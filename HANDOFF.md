@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-17 · ChatGPT · Local blossom corner test
+- Used docs/concept/look-target.png for the northwest tree, lanterns, flowering vines and amber crystals. The tree is near (-10, -9). Review the canopy and character visibility while walking underneath it.
+- Chrome loaded the normal start and the corner in a local preview without console errors. The preview placed the player beside the tree for inspection. The game retains the original spawn and tree collision.
+- No separate corner paint-over was located. Confirm the reference and framing before extending this treatment.
+
 ## 2026-12-17 · ChatGPT (chat-visuals, based on 64c54de)
 - Added procedural enemy attack poses, sword trails, Jump Attack shards, War Cry crown, a compass inlay, drifting petals and shaded paving. Rendering modules live in js/.
 - Chrome loaded the game and rendered Q/W/E/R without game console errors. In a controlled encounter both melee attacks triggered, the archer fired along the locked direction after a sidestep, and Jump Attack started a three-second crab flip.
@@ -94,3 +99,4 @@ Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
 3. Shellback Crabs (tank) and Drowned Archers (ranged, with an aim-line telegraph).
 4. Drowned Captain boss with 3 phases.
 5. Gear drops and a gear panel (never auto-equip).
+
