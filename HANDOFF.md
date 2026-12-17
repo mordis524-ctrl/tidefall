@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-17 · ChatGPT (chat-visuals, based on 64c54de)
+- Added procedural enemy attack poses, sword trails, Jump Attack shards, War Cry crown, a compass inlay, drifting petals and shaded paving. Rendering modules live in js/.
+- Chrome loaded the game and rendered Q/W/E/R without game console errors. In a controlled encounter both melee attacks triggered, the archer fired along the locked direction after a sidestep, and Jump Attack started a three-second crab flip.
+
+### Needs owner review
+- Check a surviving crab returning upright and attacking in ?wave=3. The first browser probe lost the crab after lethal damage. The second timed out because the harness loaded the default URL again. Recovery remains unverified.
+
 ## 2026-12-17 · Claude (new enemies: Shellback Crab and Drowned Archer)
 - **`ENEMIES` data table** in index.html: one definition per enemy (hp, hp per wave, speed range, damage, reach or range, attack cooldown, xp, size, special rules). `makeEnemy(type,x,z)` builds any type; `makeSailor` is gone.
 - **Shellback Crab:** code-built crab (shell, barnacles, glowing eye stalks, claws, scuttling legs). Slow, 130+ hp, takes 50% damage from the front (shown with ⛨). Jump Attack flips it for 3 seconds: upside down, stunned, double damage.

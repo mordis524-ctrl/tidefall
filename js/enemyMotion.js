@@ -1,0 +1,71 @@
+import * as THREE from 'three';
+
+// Local +Z follows the existing locked aim direction.
+export function addBow(body, wood) {
+  const bow = new THREE.Group();
+  const limb = new THREE.Mesh(new THREE.TorusGeometry(.56, .045, 6, 20, Math.PI), wood);
+  limb.rotation.x = Math.PI / 2;
+  const string = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-.56, 0, 0), new THREE.Vector3(), new THREE.Vector3(.56, 0, 0)
+  ]), new THREE.LineBasicMaterial({ color: 0xffedcd }));
+  const bolt = new THREE.Mesh(new THREE.ConeGeometry(.065, .88, 6),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(3, .36, .16) }));
+  bolt.rotation.x = Math.PI / 2;
+  bow.add(limb, string, bolt);
+  body.add(bow);
+  return (draw, recoil, aiming) => {
+    bow.position.set(-.28 + .28 * draw, 1.1, .38 + .35 * draw - .18 * recoil);
+    bow.rotation.z = .95 * (1 - draw);
+    string.geometry.attributes.position.setZ(1, -.52 * draw);
+    string.geometry.attributes.position.needsUpdate = true;
+    bolt.visible = aiming;
+    bolt.position.z = .44 - .52 * draw;
+  };
+}
+
+export function animateAttack(e, distance, jumping, time, dt) {
+  const active = e.stun <= 0 && !jumping;
+  const hit = active ? Math.min(1, e.swing * 5) ** 2 : 0;
+  // Anticipate the first strike during approach and later strikes on cooldown.
+  const approach = Math.max(0, distance - e.def.reach) / e.spd;
+  const wind = active && !e.def.ranged && !hit
+    ? THREE.MathUtils.smoothstep(.36 - Math.max(approach, e.atk), 0, .36) : 0;
+  const draw = e.aim > 0 ? THREE.MathUtils.smoothstep(1 - e.aim, 0, .88) : 0;
+
+  if (e.crab) {
+    e.crab.rotation.x = .14 * hit - .1 * wind;
+    e.crab.position.z = .24 * hit - .12 * wind;
+    e.claws.forEach((claw, i) => {
+      const open = e.flip > 0 ? .6 + .4 * Math.sin(time * 20) : wind;
+      claw.rotation.y = (i ? 1 : -1) * (.55 * wind - .82 * hit);
+      claw.rotation.x = -.55 * open;
+      claw.position.z = .75 + .32 * hit;
+      claw.userData.top.rotation.x = -.85 * open;
+      claw.userData.top.position.y = .18 + .15 * open;
+    });
+    return;
+  }
+  if (e.arm) {
+    e.arm.rotation.x = Math.sin(time * 6 + e.ph) * .2 - wind + 1.15 * hit + draw;
+    return;
+  }
+  const model = e.mdl;
+  if (!model) return;
+  const { body, mixer, run, arm, rest, bow } = model;
+  // Restore the sampled pose before advancing even when the run clip is paused.
+  if (arm) arm.quaternion.copy(rest);
+  if (run) run.timeScale = e.mv ? e.spd / 3.2 : 0;
+  mixer.update(dt);
+  if (arm) {
+    rest.copy(arm.quaternion);
+    arm.rotateX(.83 * wind - .95 * hit + .42 * draw);
+    arm.rotateZ(.51 * wind - .4 * hit);
+  }
+  if (bow) {
+    bow(draw, hit, e.aim > 0);
+    body.rotation.x = -.12 * draw - .22 * hit;
+  } else {
+    body.rotation.set(.32 * hit - .13 * wind, .56 * wind - .62 * hit, -.12 * wind);
+    body.position.z = .27 * hit - .09 * wind;
+  }
+}
