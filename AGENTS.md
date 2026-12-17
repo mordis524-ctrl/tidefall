@@ -10,7 +10,16 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 
 ## The game
 - A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.
-- Entry point: `index.html`. Play it by opening the GitHub Pages link or serving the folder locally.
+- Entry point: `index.html` (page layout only). Play it by opening the GitHub Pages link or serving the folder locally (ES modules don't load from file://).
+- **File map:**
+  - `css/game.css`: all styling.
+  - `js/data/enemies.js`, `js/data/items.js`, `js/data/abilities.js`: game data. Change values here; every copy in the game follows.
+  - `js/core.js`: renderer, scene, lights, textures, shared materials, cel-shading and outline helpers, rng.
+  - `js/models.js`: the 3D model library (`MODELS`) and `spawnModel()`.
+  - `js/world.js`: the courtyard, water, props, colliders and walkability (`collide`, `walkable`, `groundY`).
+  - `js/main.js`: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
+  - `js/combatFx.js`, `js/enemyMotion.js`, `js/courtyard.js`: ability effects, enemy attack poses, courtyard details.
+- Shared values are exported from the module that owns them. Never reassign an imported value; change it in its own module or expose a function.
 - Look: magical dusk, bright and whimsical (World of Warcraft meets glowing fantasy). Don't change the art direction, controls or ability list without the owner asking.
 - Controls: hold left click to move, hold on an enemy to attack, Q W E R abilities (R is the ultimate), Space to dodge, 2 for potions, mouse wheel or pinch to zoom.
 
@@ -29,7 +38,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - Keep changes small and focused on the task.
 - Don't rewrite systems you weren't asked to touch.
 - Test that the page loads with no console errors before saving.
-- As the game grows, split code into files under `js/` (player, enemies, loot, ui) instead of growing one giant file.
+- Keep files focused. When `js/main.js` grows, move a self-contained system into its own module (next candidates: inventory/items UI, boss, enemies).
 
 ## When you finish
 1. Update `HANDOFF.md`: date, who you are (Claude or ChatGPT), what you changed, anything broken, suggested next step.

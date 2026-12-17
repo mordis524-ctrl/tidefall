@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-17 · Claude (code split, no gameplay changes)
+- `index.html` went from about 85 KB to 4 KB; the game now loads `js/main.js` as an ES module. See the file map in AGENTS.md.
+- Data moved to `js/data/` (enemies, items, abilities). World building moved to `js/world.js`, renderer and cel-shading helpers to `js/core.js`, the model library to `js/models.js`, CSS to `css/game.css`.
+- Checked with ESLint (no undefined names, no reassigned imports) and a browser run of normal waves, loot, bag, crabs and archers (`?wave=3`) and the boss (`?boss`). No errors; it plays the same.
+- Next split candidates inside `js/main.js` (about 47 KB): the inventory and items UI, the boss system, enemy creation. They share mutable state (`st`, `wave`, `moving`), so move that state into an exported object first.
+- Known cosmetic issue: some glowing mushroom caps near the camera still render as pale blobs.
+
 ## 2026-12-17 · Claude (review of chat-visuals + Drowned Captain boss)
 - **Reviewed and merged ChatGPT's `chat-visuals`** (enemy attack poses, slash ribbons, War Cry crown, compass inlay, petals, paving). Tested: no errors. Crab recovery after a flip is handled by the main loop (rotation eases back when `flip` ends).
 - **Owner direction: PC first.** Phone support is no longer a goal (added to AGENTS.md).
@@ -68,7 +75,7 @@
 ## OVERNIGHT PLAN FOR CHATGPT / CODEX
 Do these in order. One commit per task. After EACH task: load the game, confirm no console errors and that combat still works, update this file with what you did, then commit and push. If a task breaks the game and you can't fix it, revert that task, note it here and move to the next one. Don't change the art direction, controls or ability list.
 
-1. **Split index.html into modules (no behavior change).** index.html keeps only HTML/CSS and loads js/main.js. Suggested files: js/data/ (abilities.js, enemies.js, items.js, classes.js), js/world.js, js/player.js, js/enemies.js, js/combat.js, js/loot.js, js/fx.js, js/ui.js, js/input.js. Keep game state (hp, cooldowns, positions, loot) in plain objects separate from Three.js meshes, so a co-op server can run the rules later.
+1. ~~Split index.html into modules.~~ DONE by Claude (first pass), skip. Original note: index.html keeps only HTML/CSS and loads js/main.js. Suggested files: js/data/ (abilities.js, enemies.js, items.js, classes.js), js/world.js, js/player.js, js/enemies.js, js/combat.js, js/loot.js, js/fx.js, js/ui.js, js/input.js. Keep game state (hp, cooldowns, positions, loot) in plain objects separate from Three.js meshes, so a co-op server can run the rules later.
 2. **Data-driven abilities.** Move Cleave, Spin Attack, Jump Attack, War Cry and Dodge into js/data/abilities.js (cooldown, damage multiplier, radius or arc, knockback, stun, effect color and size). js/data/classes.js lists the Warrior's kit. Changing one entry must change it everywhere.
 3. **Data-driven enemies.** js/data/enemies.js holds each enemy's stats (hp, speed, damage, attack range and cooldown, size) and look (colors, model). Port the Drowned Sailor.
 4. ~~GLB model support.~~ DONE by Claude, skip. Original note: Any data entry can name a model file (for example assets/models/warrior.glb). Load it with GLTFLoader, play its animations (idle, run, attack) with AnimationMixer, apply toon materials and outlines, and fall back to the current code-built shapes if no file exists. The owner will supply Meshy models.

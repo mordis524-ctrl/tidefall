@@ -1,0 +1,28 @@
+// 3D model library: one definition per model, used by every copy in the game.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
+// ---- model library: one definition per model, used by every copy in the game ----
+const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75}};
+const gltfLoader=new GLTFLoader();
+for(const [key,def] of Object.entries(MODELS)){
+  gltfLoader.load(def.url,g=>{const sceneM=g.scene;
+    sceneM.traverse(o=>{if(o.isMesh){o.material=toonOf(o.material);if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(def.glow??0x5a5a5a);}o.castShadow=true;o.frustumCulled=false;}});
+    const clips={};for(const c of g.animations){
+      for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
+      clips[c.name.toLowerCase()]=c;}
+    const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
+    def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;def.ready=true;
+  },undefined,err=>{console.warn('Model failed, using fallback shape:',def.url);});}
+const tintCache=new Map();
+function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;
+  const inst=SkeletonUtils.clone(def.scene);
+  if(tint)inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tint;if(!tintCache.has(ck)){const m=o.material.clone();m.color.set(tint);m.emissive.set(tint).multiplyScalar(.45);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});inst.scale.setScalar(def.scale);inst.position.y=def.lift;
+  const body=new THREE.Group();body.add(inst);outlineSkinned(inst);
+  const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
+  const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}
+  return {body,mixer,acts,run:first};}
+
+
+export {MODELS,gltfLoader,tintCache,spawnModel};
