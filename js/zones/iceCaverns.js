@@ -1,0 +1,53 @@
+// Flat fighting surface. The snow shelf rolls up into the cavern rim.
+const size=18;
+export const ICE_SHAPE={
+  heightAt(x,z){
+    const edge=Math.max(0,Math.max(Math.abs(x),Math.abs(z))-size);
+    return Math.min(7,edge*.53)*(1+.19*Math.sin(x*.41)*Math.cos(z*.39));
+  }
+};
+
+export const ICE_CAVERNS={
+  id:'iceCaverns',name:'Ice Caverns',size,shape:'ice',
+  playerStart:[0,9],bossSpawn:[0,-12],
+  enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
+  pieces:[
+    {type:'iceTerrain'},
+    {type:'iceWallRun',axis:'x',at:-18,from:-18,to:-4,height:3.6},
+    {type:'iceWallRun',axis:'x',at:-18,from:4,to:18,height:3.6},
+    {type:'iceWallRun',axis:'z',at:-18,from:-18,to:18,height:2.6},
+    {type:'iceWallRun',axis:'z',at:18,from:-18,to:18,height:2.6},
+    {type:'iceWallRun',axis:'x',at:18,from:-18,to:18,height:1.4},
+    {type:'iceArch',x:0,z:-18},
+    {type:'frozenLake',x:0,z:0,r:5.7,sigil:true},
+    {type:'frozenLake',x:-10,z:8,r:4.4,depth:2.8},
+    {type:'frozenLake',x:9,z:-9,r:3.9,depth:3},
+    {type:'icicles',x:9,z:15,length:3},
+    {type:'icicles',x:-16,z:-4,axis:'z'},
+    {type:'crystalCluster',x:-11,z:-9,size:1.5},
+    {type:'crystalCluster',x:11,z:6,size:1.25},
+    {type:'crystalCluster',x:-7,z:13,size:.84},
+    {type:'crystalCluster',x:14,z:-14,size:1.62},
+    {type:'crystalCluster',x:-15,z:13,size:.94},
+    {type:'crystalCluster',x:1,z:-22,size:1.6},
+    {type:'frostPine',x:-15,z:-14,size:1.3},
+    {type:'frostPine',x:-12,z:-15,size:.81},
+    {type:'frostPine',x:-15,z:-10,size:.72},
+    {type:'frostPine',x:15,z:13,size:1.15},
+    {type:'frostPine',x:12,z:14,size:.78},
+    {type:'frostPine',x:15,z:2,size:.8},
+    {type:'frostPine',x:8,z:-15,size:1.1},
+    {type:'frostPine',x:-12,z:14,size:.91},
+    {type:'snowDrift',x:-14,z:-8,size:2},
+    {type:'snowDrift',x:14,z:10,size:1.75},
+    {type:'snowDrift',x:11,z:-15,size:1.5},
+    {type:'snowDrift',x:-9,z:15,size:1.5},
+    {type:'glowingFrostFlowers',x:-8,z:-8},
+    {type:'glowingFrostFlowers',x:9,z:7},
+    {type:'glowingFrostFlowers',x:-6,z:11},
+    {type:'glowingFrostFlowers',x:13,z:-10},
+    {type:'glowingFrostFlowers',x:-14,z:10},
+    {type:'glowingFrostFlowers',x:7,z:-13},
+    {type:'snowfall'}
+  ]
+};

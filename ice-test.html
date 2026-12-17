@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · Ice Caverns</title>
+<style>
+body{margin:0;overflow:hidden;background:#92beff;color:white;font:16px system-ui}
+aside{position:fixed;bottom:4%;left:3%;background:#161342e8;border-radius:18px;padding:15px 22px}
+small{color:#9aeaff;font-weight:bold;letter-spacing:.25em}
+h1{font: bold 28px Georgia;margin:4px 0 12px}
+button{background:#483e84;color:white;border:none;border-radius:14px;padding:7px 16px;cursor:pointer}
+button:hover{background:#326ea1}
+</style>
+<aside><small>TIDEFALL</small><h1>Ice Caverns</h1>
+<button id="pause">Pause orbit</button> <button id="zoom">Game zoom</button></aside>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {renderer,camera,scene,sky,sun,hemi} from './js/core.js';
+import {KIT} from './js/kit.js';
+// buildZone closes over its own KIT. A separate module URL isolates that binding.
+import {KIT as preview,buildZone} from './js/kit.js?ice-preview';
+import {ICE_KIT} from './js/kit/iceKit.js';
+import {ICE_CAVERNS as zone,ICE_SHAPE} from './js/zones/iceCaverns.js';
+Object.assign(preview,{...KIT,...ICE_KIT});
+const ctx=buildZone(zone,{scene,...ICE_SHAPE});
+for(const [x,z] of [zone.playerStart,zone.bossSpawn,...zone.enemySpawns]){
+  const blocked=ctx.circles.some(c=>Math.hypot(x-c.x,z-c.z)<c.r+.7)||
+    ctx.boxes.some(b=>x>b.x0-.7&&x<b.x1+.7&&z>b.z0-.7&&z<b.z1+.7);
+  if(blocked)throw Error('Blocked spawn '+[x,z]);
+}
+sky.visible=false;
+scene.background=new T.Color('#b4deff');
+scene.fog=new T.FogExp2('#bacafa',.007);
+sun.position.set(-18,32,10);
+sun.color.set('#fff6ee');
+sun.intensity=2.1;
+hemi.color.set('#e0f5ff');
+hemi.groundColor.set('#a987fc');
+hemi.intensity=1.35;
+const shadow=sun.shadow.camera;
+Object.assign(shadow,{left:-30,right:30,top:30,bottom:-30});
+shadow.updateProjectionMatrix();
+let orbit=true,near=false,angle=-.23;
+const pause=document.querySelector('#pause'),zoom=document.querySelector('#zoom');
+pause.onclick=()=>{orbit=!orbit;pause.textContent=orbit?'Pause orbit':'Resume orbit'};
+zoom.onclick=()=>{near=!near;zoom.textContent=near?'Arena view':'Game zoom'};
+const clock=new T.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(.1,clock.getDelta());
+  if(orbit)angle+=dt*.055;
+  const scale=near?1:Math.max(3.72,4.65/camera.aspect);
+  camera.position.set(Math.sin(angle)*9.5*scale,1+11.5*scale,Math.cos(angle)*9.5*scale);
+  camera.lookAt(0,1,0);
+  ctx.handles.driftSnow(clock.elapsedTime);
+  renderer.render(scene,camera);
+});
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script></html>
