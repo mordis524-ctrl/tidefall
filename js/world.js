@@ -1,5 +1,6 @@
 // The Drowned Keep courtyard: ground, walls, towers, tree, water, props, colliders.
 import * as THREE from 'three';
+import { addWall, addBrokenWall, addTower } from './keepKit.js';
 import { addCourtyard } from './courtyard.js';
 import { addGlowFlora } from './glowFlora.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
@@ -35,22 +36,45 @@ function addBox(w,h,d,x,y,z,mat,collide=true){const g=new THREE.BoxGeometry(w,h,
   const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);if(mat===M.stone||mat===M.wood)outline(m,.06);
   if(collide)boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});return m;}
 const rubbleSpots=[];
+function registerKeepPiece(piece) {
+  boxes.push(...piece.boxes);
+  circles.push(...piece.circles);
+}
 function wallRun(axis,fixed,from,to,hMin,hMax,gaps){const seg=2.4;
   for(let a=from;a<to-.01;a+=seg){const mid=a+seg/2;if(gaps.some(([g0,g1])=>mid>g0&&mid<g1))continue;
     const h=R(hMin,hMax);
-    if(axis==='x')addBox(seg+.02,h,1.4,mid,h/2,fixed,M.stone);else addBox(1.4,h,seg+.02,fixed,h/2,mid,M.stone);
+    const build = h < 2.2 ? addBrokenWall : addWall;
+    registerKeepPiece(build(scene, {
+      axis, x: axis === 'x' ? mid : fixed, z: axis === 'x' ? fixed : mid,
+      length: seg + .02, height: h
+    }));
     for(let i=0;i<2;i++)rubbleSpots.push(axis==='x'?[mid+R(-1.2,1.2),fixed+(rng()<.5?-1:1)*R(.9,1.8)]:[fixed+(rng()<.5?-1:1)*R(.9,1.8),mid+R(-1.2,1.2)]);}}
 wallRun('x',-H,-H+2.6,H-2.6,2.6,3.6,[[-2.6,2.6]]);
 wallRun('z',-H,-H+2.6,H-2.6,1.8,3.2,[[2,6.5]]);
 wallRun('z',H,-H+2.6,H-2.6,1.6,3,[[-8.5,-4]]);
 wallRun('x',H,-H+2.6,H-2.6,.5,1.3,[[-5.5,4]]);
-addBox(1.8,5.2,2,-3.4,2.6,-H,M.stone);addBox(1.8,5.2,2,3.4,2.6,-H,M.stone);addBox(8.6,1.2,2,0,5.8,-H,M.stone,false);
-function tower(x,z,h,roof,roofMat,lean){const r=2.7;const g=new THREE.CylinderGeometry(r,r+.3,h,22,1);
-  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(2*Math.PI*r/3),uv.getY(i)*h/3);
-  const m=new THREE.Mesh(g,M.stone);m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);outline(m,.08);circles.push({x,z,r:r+.3});
-  if(roof){const c=new THREE.Mesh(new THREE.ConeGeometry(r+.8,4.5,10),roofMat);c.position.set(x+lean,h+2.1,z);c.rotation.z=-lean*.12;c.castShadow=true;scene.add(c);outline(c,.08);
-    const w=new THREE.Mesh(new THREE.BoxGeometry(.5,.8,.1),glowMat(2.6,1.5,.5));w.position.set(x,h*.7,z+r+.02);scene.add(w);}
-  else for(let i=0;i<5;i++){const a=R(0,6.28),hh=R(.3,1.2);const b=addBox(R(.6,1.4),hh,R(.5,1),x+Math.cos(a)*R(.5,r-.6),h+hh/2,z+Math.sin(a)*R(.5,r-.6),M.stone,false);b.rotation.y=R(0,3);}}
+for (const x of [-3.4, 3.4]) {
+  registerKeepPiece(addWall(scene, { x, z: -H, length: 1.8, depth: 2, height: 5.2 }));
+}
+// The lintel sits above the walkable opening.
+registerKeepPiece(addWall(scene, {
+  x: 0, y: 5.2, z: -H, length: 8.6, depth: 2, height: 1.2, lintel: true
+}));
+function tower(x, z, height, roof, roofMat, lean) {
+  // Keep the courtyard's seeded debris sequence local to the layout.
+  const debris = [];
+  if (!roof) {
+    for (let i = 0; i < 5; i++) {
+      const angle = R(0, 6.28);
+      debris.push({
+        h: R(.3, 1.2), w: R(.6, 1.4), d: R(.5, 1),
+        x: Math.cos(angle) * R(.5, 2.1), z: Math.sin(angle) * R(.5, 2.1),
+        yaw: R(0, 3)
+      });
+    }
+  }
+  registerKeepPiece(addTower(scene, { x, z, height, roofMat: roof ? roofMat : null, lean, debris }));
+}
 tower(-H,-H,7.6,true,M.roofA,.6);tower(H,-H,6,true,M.roofB,-.5);tower(-H,H,2.2,false);tower(H,H,3,false);
 {const g=new THREE.DodecahedronGeometry(1,0);for(let i=0;i<50;i++)rubbleSpots.push([R(-H+1,H-1),R(-H+1,H-1)]);
   const im=new THREE.InstancedMesh(g,M.rubble,rubbleSpots.length);const o=new THREE.Object3D(),c=new THREE.Color();

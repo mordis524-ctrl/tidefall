@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-17 · ChatGPT (chat-walls)
+- Added `addWall`, `addBrokenWall` and `addTower` in `js/keepKit.js`. Each takes a parent and placement options and returns `{ boxes, circles }`. The courtyard registers those shapes and supplies seeded tower debris. The overhead gate lintel returns empty lists.
+- Compared Chrome runs against main `327dcb8`. All 44 boxes, 38 circles (including all four towers) and 134 rubble positions matched exactly. Opening limits are north x −2.50 to 1.39, west z 1.41 to 6.19, east z −8.19 to −3.41 and south x −5.79 to 3.79.
+- Chrome loaded without console errors. Review the crenellations, gate and low shore ruins at default zoom. The upper spires extend beyond the camera frame near the north wall.
+
 ## 2026-12-17 · ChatGPT (courtyard glow flora)
 - Rebuilt the mushrooms and crystals in `js/glowFlora.js` with toon shading, instanced outlines, textured caps and facets, and a slow glow pulse. Cluster locations and collision behavior are preserved.
 - Chrome loaded the normal start and courtyard preview without console errors. Review the glow strength while playing at your usual zoom.
