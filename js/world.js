@@ -1,11 +1,11 @@
-// The Drowned Keep courtyard: ground, walls, towers, tree, water, props, colliders.
+// World builder: ground shape, collision, and building the current zone from its zone file using the world kit.
+// The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
 import * as THREE from 'three';
-import { addWall, addBrokenWall, addTower } from './keepKit.js';
-import { addCourtyard } from './courtyard.js';
-import { addGlowFlora } from './glowFlora.js';
-import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
-import {addBlossomCorner} from './blossomCorner.js';
-// ================= world shape =================
+import { scene, H } from './core.js';
+import { buildZone, boxUV } from './kit.js';
+import { DROWNED_KEEP } from './zones/drownedKeep.js';
+
+// ================= ground shape (coast) =================
 const shoreZ=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
 function heightAt(x,z){let h=0;const sz=shoreZ(x);
   if(z>sz-4){const t=z-(sz-4);h=-Math.min(t*t*.06+t*.12,5);}
@@ -13,151 +13,20 @@ function heightAt(x,z){let h=0;const sz=shoreZ(x);
   if(Math.max(Math.abs(x),Math.abs(z))>H+1)h+=.12*Math.sin(x*.35+z*.21)+.08*Math.sin(x*.9-z*.7);
   return h;}
 const WATER_Y=-.35;
-{
-  const g=new THREE.PlaneGeometry(240,240,140,140);g.rotateX(-Math.PI/2);
-  const p=g.attributes.position,col=[],c=new THREE.Color();
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=heightAt(x,z);p.setY(i,h);
-    const n=.5+.5*Math.sin(x*.5+z*.3)*Math.sin(z*.4-x*.2);
-    if(h<-.3)c.setRGB(.25,.45,.48,THREE.SRGBColorSpace);
-    else if(z>shoreZ(x)-6)c.setRGB(.82+.05*n,.68+.05*n,.55,THREE.SRGBColorSpace);
-    else if(h>1.6)c.setRGB(.45,.36,.48,THREE.SRGBColorSpace);
-    else c.setRGB(.22+.1*n,.42+.08*n,.36+.06*n,THREE.SRGBColorSpace);
-    col.push(c.r,c.g,c.b);}
-  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,map:texNoise,roughness:.95}));m.receiveShadow=true;scene.add(m);
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(2*H,2*H).rotateX(-Math.PI/2),M.floor);f.position.y=.02;f.receiveShadow=true;scene.add(f);
-}
 
-// ================= colliders & builders =================
-const boxes=[],circles=[];
-function boxUV(geo,w,h,d,s=3){const uv=geo.attributes.uv;const dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
-  for(let f=0;f<6;f++)for(let i=0;i<4;i++){const k=f*4+i;uv.setXY(k,uv.getX(k)*dims[f][0]/s,uv.getY(k)*dims[f][1]/s);}}
-function addBox(w,h,d,x,y,z,mat,collide=true){const g=new THREE.BoxGeometry(w,h,d);boxUV(g,w,h,d);
-  const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);if(mat===M.stone||mat===M.wood)outline(m,.06);
-  if(collide)boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});return m;}
-const rubbleSpots=[];
-function registerKeepPiece(piece) {
-  boxes.push(...piece.boxes);
-  circles.push(...piece.circles);
-}
-function wallRun(axis,fixed,from,to,hMin,hMax,gaps){const seg=2.4;
-  for(let a=from;a<to-.01;a+=seg){const mid=a+seg/2;if(gaps.some(([g0,g1])=>mid>g0&&mid<g1))continue;
-    const h=R(hMin,hMax);
-    const build = h < 2.2 ? addBrokenWall : addWall;
-    registerKeepPiece(build(scene, {
-      axis, x: axis === 'x' ? mid : fixed, z: axis === 'x' ? fixed : mid,
-      length: seg + .02, height: h
-    }));
-    for(let i=0;i<2;i++)rubbleSpots.push(axis==='x'?[mid+R(-1.2,1.2),fixed+(rng()<.5?-1:1)*R(.9,1.8)]:[fixed+(rng()<.5?-1:1)*R(.9,1.8),mid+R(-1.2,1.2)]);}}
-wallRun('x',-H,-H+2.6,H-2.6,2.6,3.6,[[-2.6,2.6]]);
-wallRun('z',-H,-H+2.6,H-2.6,1.8,3.2,[[2,6.5]]);
-wallRun('z',H,-H+2.6,H-2.6,1.6,3,[[-8.5,-4]]);
-wallRun('x',H,-H+2.6,H-2.6,.5,1.3,[[-5.5,4]]);
-for (const x of [-3.4, 3.4]) {
-  registerKeepPiece(addWall(scene, { x, z: -H, length: 1.8, depth: 2, height: 5.2 }));
-}
-// The lintel sits above the walkable opening.
-registerKeepPiece(addWall(scene, {
-  x: 0, y: 5.2, z: -H, length: 8.6, depth: 2, height: 1.2, lintel: true
-}));
-function tower(x, z, height, roof, roofMat, lean) {
-  // Keep the courtyard's seeded debris sequence local to the layout.
-  const debris = [];
-  if (!roof) {
-    for (let i = 0; i < 5; i++) {
-      const angle = R(0, 6.28);
-      debris.push({
-        h: R(.3, 1.2), w: R(.6, 1.4), d: R(.5, 1),
-        x: Math.cos(angle) * R(.5, 2.1), z: Math.sin(angle) * R(.5, 2.1),
-        yaw: R(0, 3)
-      });
-    }
-  }
-  registerKeepPiece(addTower(scene, { x, z, height, roofMat: roof ? roofMat : null, lean, debris }));
-}
-tower(-H,-H,7.6,true,M.roofA,.6);tower(H,-H,6,true,M.roofB,-.5);tower(-H,H,2.2,false);tower(H,H,3,false);
-{const g=new THREE.DodecahedronGeometry(1,0);for(let i=0;i<50;i++)rubbleSpots.push([R(-H+1,H-1),R(-H+1,H-1)]);
-  const im=new THREE.InstancedMesh(g,M.rubble,rubbleSpots.length);const o=new THREE.Object3D(),c=new THREE.Color();
-  rubbleSpots.forEach(([x,z],i)=>{const s=R(.12,.45);o.position.set(x,s*.35,z);o.rotation.set(R(0,3),R(0,3),R(0,3));o.scale.set(s,s*.7,s);o.updateMatrix();im.setMatrixAt(i,o.matrix);
-    c.setHSL(R(.02,.08),R(.12,.25),R(.45,.6),THREE.SRGBColorSpace);im.setColorAt(i,c);});
-  im.castShadow=im.receiveShadow=true;scene.add(im);}
-
-const driftPetals = addCourtyard(scene, makeTex, mulberry32(733), H);
-// rune dais
-const rune=new THREE.Group();scene.add(rune);
-{const d=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.4,.14,40),M.stone);d.position.y=.07;d.receiveShadow=true;scene.add(d);
-  const gm=new THREE.MeshBasicMaterial({color:new THREE.Color(.4,1.6,2.2),transparent:true,opacity:.85,toneMapped:false,depthWrite:false,side:THREE.DoubleSide});
-  for(const [a,b] of [[3.3,3.5],[2.3,2.38]]){const r=new THREE.Mesh(new THREE.RingGeometry(a,b,72).rotateX(-Math.PI/2),gm);r.position.y=.16;rune.add(r);}
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const s=new THREE.Mesh(new THREE.RingGeometry(.16,.26,3).rotateX(-Math.PI/2),gm);s.position.set(Math.cos(a)*2.85,.17,Math.sin(a)*2.85);rune.add(s);}}
-const runeLight=new THREE.PointLight('#58c8ff',14,12,2);runeLight.position.set(0,2,0);scene.add(runeLight);
-
-// blossom tree with lanterns
-const lanterns=[];
-{const tx=-10,tz=-9;
-  addBlossomCorner(scene,tx,tz,makeTex,mulberry32(421),lanterns);
-  // Keep the shared random stream the same as the old tree, so the rest of the world doesn't move.
-  for(let i=0;i<46*9+16*5;i++)rng();
-  const o=new THREE.Object3D();
-  circles.push({x:tx,z:tz,r:1.1});
-  // petals on ground
-  const pm=new THREE.InstancedMesh(new THREE.CircleGeometry(.09,5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff9ccf'}),300);
-  for(let i=0;i<300;i++){const a=R(0,6.28),r=R(0,6)*Math.sqrt(rng());o.position.set(tx+Math.cos(a)*r,.04,tz+Math.sin(a)*r);o.rotation.set(0,R(0,3),0);o.scale.setScalar(R(.7,1.4));o.updateMatrix();pm.setMatrixAt(i,o.matrix);}
-  scene.add(pm);}
-
-addGlowFlora(scene, makeTex, rng, R, heightAt, shoreZ(0)-7, H);
-
-// torches
-const torches=[];
-for(const [x,z] of [[-5,-15.8],[5,-15.8],[-9,15.6],[9,15.6]]){
-  const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.9,8),M.metal);post.position.set(x,.95,z);post.castShadow=true;scene.add(post);
-  const fl=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,8),glowMat(3,1.4,.4));fl.position.set(x,2.15,z);scene.add(fl);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ff9a4a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.8,1.8,1);sp.position.set(x,2.15,z);scene.add(sp);
-  const l=new THREE.PointLight('#ff8a3d',26,12,2);l.position.set(x,2.4,z);scene.add(l);circles.push({x,z,r:.3});torches.push({fl,l,sp,ph:R(0,9)});}
-
-// banners
-const banners=[];
-for(const x of [-9,9]){addBox(.12,4.2,.12,x,2.1,-H+.9,M.metal,false);
-  const g=new THREE.PlaneGeometry(1.4,2.8,6,14);g.translate(0,-1.4,0);
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#b02e4e',roughness:.8,side:THREE.DoubleSide,emissive:'#3a0618'}));m.position.set(x,4.05,-H+1);m.castShadow=true;scene.add(m);
-  banners.push({m,base:Float32Array.from(g.attributes.position.array)});}
-
-// flowers + grass
-{const spots=[];for(let c=0;c<240;c++){const cx=R(-60,60),cz=R(-60,24);if(Math.max(Math.abs(cx),Math.abs(cz))<H+1.5||cz>shoreZ(cx)-6)continue;for(let i=0;i<9;i++)spots.push([cx+R(-1.4,1.4),cz+R(-1.4,1.4)]);}
-  for(let i=0;i<140;i++)spots.push([R(-H+1,H-1),R(-H+1,H-1)]);
-  const o=new THREE.Object3D(),c=new THREE.Color();
-  const gr=new THREE.InstancedMesh(new THREE.ConeGeometry(.055,.45,3).translate(0,.225,0),new THREE.MeshStandardMaterial({roughness:.9}),spots.length);
-  spots.forEach(([x,z],i)=>{o.position.set(x,heightAt(x,z)+.02,z);o.rotation.set(R(-.3,.3),R(0,3),R(-.3,.3));o.scale.setScalar(R(.6,1.6));o.updateMatrix();gr.setMatrixAt(i,o.matrix);
-    c.setHSL(R(.38,.5),R(.35,.55),R(.25,.4),THREE.SRGBColorSpace);gr.setColorAt(i,c);});gr.receiveShadow=true;scene.add(gr);
-  const fn=Math.floor(spots.length*.45);const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.11,0),new THREE.MeshBasicMaterial(),fn);
-  const fc=['#ff7ab8','#ffb054','#b98cff','#6fe3d8','#ff5f6d'];
-  for(let i=0;i<fn;i++){const [x,z]=spots[Math.floor(rng()*spots.length)];const px=x+R(-.4,.4),pz=z+R(-.4,.4);o.position.set(px,heightAt(px,pz)+R(.3,.55),pz);o.rotation.set(0,0,0);o.scale.setScalar(R(.7,1.3));o.updateMatrix();fl.setMatrixAt(i,o.matrix);c.set(fc[Math.floor(rng()*fc.length)]);fl.setColorAt(i,c);}
-  scene.add(fl);}
-
-// shore rocks, dock, wreck
-for(let i=0;i<40;i++){const x=R(-62,62);if(Math.abs(x+.5)<3)continue;const z=shoreZ(x)+R(-5,4);
-  const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),M.rock);const s=R(.8,2.6);m.scale.set(s*R(.8,1.4),s*R(.5,1),s*R(.8,1.4));m.rotation.set(R(0,3),R(0,3),R(0,3));
-  m.position.set(x,heightAt(x,z)+s*.25,z);m.castShadow=m.receiveShadow=true;scene.add(m);if(heightAt(x,z)>-.45)circles.push({x,z,r:s*1.1});}
-const DOCK={x0:-2,x1:1,z0:17,z1:36};
-for(let z=17.4;z<36;z+=.5){if(z>31&&rng()<.25)continue;const p=addBox(3,.12,.44,-.5,.34,z,M.wood,false);p.rotation.y=R(-.03,.03);}
-for(let z=18;z<36;z+=3)for(const x of [-2.1,1.1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,3.2,8),M.dark);p.position.set(x,-.9,z);scene.add(p);}
-const wreck=new THREE.Group();scene.add(wreck);let sail;
-{const hull=new THREE.Mesh(new THREE.SphereGeometry(1,18,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M.dark);hull.scale.set(2.8,2,8);hull.rotation.x=Math.PI;hull.position.y=-.3;wreck.add(hull);
-  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,9,8),M.dark);mast.position.set(0,4.3,1);wreck.add(mast);
-  const g=new THREE.PlaneGeometry(3.6,3,8,8);g.translate(0,-1.5,0);sail=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#d9a07a',roughness:.95,side:THREE.DoubleSide}));sail.position.set(0,7.15,1.1);wreck.add(sail);
-  sail.userData.base=Float32Array.from(g.attributes.position.array);
-  const ll=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.36,8),glowMat(3,1.6,.5));ll.position.set(0,5,1.4);wreck.add(ll);
-  wreck.position.set(15,WATER_Y,44);wreck.rotation.set(.12,-.6,.38);}
-const waterGeo=new THREE.PlaneGeometry(300,300,110,110);waterGeo.rotateX(-Math.PI/2);
-const wBase=Float32Array.from(waterGeo.attributes.position.array);
-const water=new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({color:'#1aa0a6',emissive:'#0a3c4a',roughness:.1,metalness:.25,transparent:true,opacity:.86}));
-water.position.set(0,WATER_Y,60);scene.add(water);
-
-// drifting motes
-const MOTES=isTouch?120:240;const moteGeo=new THREE.BufferGeometry();const motePos=new Float32Array(MOTES*3),moteSeed=[];
-for(let i=0;i<MOTES;i++){motePos.set([R(-30,30),R(.5,6),R(-30,30)],i*3);moteSeed.push(R(0,9));}
-moteGeo.setAttribute('position',new THREE.BufferAttribute(motePos,3));
-const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({map:glowTex,color:new THREE.Color(2.2,1.6,.8),size:.35,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
-motes.frustumCulled=false;scene.add(motes);
+// ================= build the zone =================
+const ZONE=DROWNED_KEEP;
+const built=buildZone(ZONE,{scene,heightAt,shoreZ,waterY:WATER_Y});
+const {boxes,circles,rubbleSpots}=built;
+const {torches,banners,lanterns}=built.anim;
+const hd=built.handles;
+// Animated things the game loop moves. Fallbacks keep the game running in zones that don't have them.
+const driftPetals=hd.driftPetals||(()=>{});
+const rune=hd.rune||new THREE.Group(),runeLight=hd.runeLight||new THREE.PointLight();
+const DOCK=hd.dock||{x0:0,x1:0,z0:0,z1:0};
+const wreck=hd.wreck||new THREE.Group(),sail=hd.sail;
+const water=hd.water,waterGeo=hd.waterGeo,wBase=hd.wBase;
+const MOTES=hd.MOTES||0,moteGeo=hd.moteGeo,motePos=hd.motePos,moteSeed=hd.moteSeed,motes=hd.motes;
 
 // ================= collision helpers =================
 function onDock(x,z){return x>DOCK.x0&&x<DOCK.x1&&z>DOCK.z0&&z<DOCK.z1;}
@@ -168,5 +37,4 @@ function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,
   for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}}
 const groundY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),-.4)+.02;
 
-
-export {shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,addBox,rubbleSpots,wallRun,tower,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY};
+export {ZONE,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY};

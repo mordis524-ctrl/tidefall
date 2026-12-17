@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
-import {shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,addBox,rubbleSpots,wallRun,tower,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
+import {ZONE,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
 import { CD } from './data/abilities.js';
@@ -119,7 +119,7 @@ function updAim(e){if(!e.aimM)return;const k=1-Math.max(0,e.aim);e.aimM.material
 function clearAim(e){if(e.aimM){scene.remove(e.aimM);e.aimM.material.dispose();e.aimM=null;}}
 function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const m=new THREE.Mesh(arrowGeo,arrowM);m.position.set(e.g.position.x,1.1+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
   m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:Math.round(e.def.dmg+wave*e.def.dmgW)});}
-const SPAWNS=[[0,-14.5],[-14.5,4.2],[14.5,-6.2],[-1,15.5]];
+const SPAWNS=ZONE.enemySpawns;
 let wave=0,waveTimer=1.5,toSpawn=0,spawnTick=0;
 const START_WAVE=Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;if(new URLSearchParams(location.search).has('boss'))wave=5;
 // ================= the Drowned Captain (boss) =================
@@ -133,7 +133,7 @@ function buildAnchor(){const a=new THREE.Group();
   const hook=new THREE.Mesh(new THREE.TorusGeometry(.5,.08,8,20,Math.PI),anchorM);hook.rotation.z=Math.PI;hook.position.y=-.55;a.add(hook);
   for(const sx of[-1,1]){const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,6),anchorM);tip.position.set(.5*sx,-.45,0);a.add(tip);}
   outline(a,.03);return a;}
-function spawnBoss(){sfx('boss');makeEnemy('captain',0,-13);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
+function spawnBoss(){sfx('boss');makeEnemy('captain',ZONE.bossSpawn[0],ZONE.bossSpawn[1]);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
   boss.fg.visible=false;boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
   if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();boss.anchor=attachToBone(boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
     if(!boss.anchor){an.position.set(.6,1.1,.25);boss.mdl.body.add(an);}}

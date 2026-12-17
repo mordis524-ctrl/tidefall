@@ -1,0 +1,208 @@
+// THE WORLD KIT: every placeable piece of the world, by name.
+// A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
+// Each builder gets (ctx, opts). It adds meshes to ctx.scene, registers collision in ctx.boxes / ctx.circles,
+// and may put animated things into ctx.anim (torches, banners, lanterns) or ctx.handles (one-off objects).
+// Change a piece here once and it changes everywhere it is used.
+import * as THREE from 'three';
+import { addWall, addBrokenWall, addTower } from './keepKit.js';
+import { addCourtyard } from './courtyard.js';
+import { addGlowFlora } from './glowFlora.js';
+import { addBlossomCorner } from './blossomCorner.js';
+import { mulberry32, rng, R, makeTex, M, glowMat, glowTex, texNoise, outline, isTouch } from './core.js';
+
+const reg = (ctx, piece) => { ctx.boxes.push(...piece.boxes); ctx.circles.push(...piece.circles); };
+
+// Box with UVs scaled so textures keep the same size on any box.
+export function boxUV(geo, w, h, d, s = 3) {
+  const uv = geo.attributes.uv; const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0] / s, uv.getY(k) * dims[f][1] / s); }
+}
+export function addBox(ctx, w, h, d, x, y, z, mat, collide = true) {
+  const g = new THREE.BoxGeometry(w, h, d); boxUV(g, w, h, d);
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; ctx.scene.add(m);
+  if (mat === M.stone || mat === M.wood) outline(m, .06);
+  if (collide) ctx.boxes.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+  return m;
+}
+
+export const KIT = {
+  // ---------- ground ----------
+  // Rolling grass, a sandy shore that drops into the sea, and the paved courtyard floor.
+  coastTerrain(ctx, { floor = ctx.size }) {
+    const { heightAt, shoreZ } = ctx;
+    const g = new THREE.PlaneGeometry(240, 240, 140, 140); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, col = [], c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z); p.setY(i, h);
+      const n = .5 + .5 * Math.sin(x * .5 + z * .3) * Math.sin(z * .4 - x * .2);
+      if (h < -.3) c.setRGB(.25, .45, .48, THREE.SRGBColorSpace);
+      else if (z > shoreZ(x) - 6) c.setRGB(.82 + .05 * n, .68 + .05 * n, .55, THREE.SRGBColorSpace);
+      else if (h > 1.6) c.setRGB(.45, .36, .48, THREE.SRGBColorSpace);
+      else c.setRGB(.22 + .1 * n, .42 + .08 * n, .36 + .06 * n, THREE.SRGBColorSpace);
+      col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: texNoise, roughness: .95 })); m.receiveShadow = true; ctx.scene.add(m);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(2 * floor, 2 * floor).rotateX(-Math.PI / 2), M.floor); f.position.y = .02; f.receiveShadow = true; ctx.scene.add(f);
+  },
+
+  // ---------- walls & towers ----------
+  // A straight run of wall segments from `from` to `to` along an axis, skipping gaps. Short segments become ruins.
+  wallRun(ctx, { axis, at, from, to, height: [hMin, hMax], gaps = [] }) {
+    const seg = 2.4;
+    for (let a = from; a < to - .01; a += seg) {
+      const mid = a + seg / 2; if (gaps.some(([g0, g1]) => mid > g0 && mid < g1)) continue;
+      const h = R(hMin, hMax);
+      const build = h < 2.2 ? addBrokenWall : addWall;
+      reg(ctx, build(ctx.scene, { axis, x: axis === 'x' ? mid : at, z: axis === 'x' ? at : mid, length: seg + .02, height: h }));
+      for (let i = 0; i < 2; i++) ctx.rubbleSpots.push(axis === 'x' ? [mid + R(-1.2, 1.2), at + (rng() < .5 ? -1 : 1) * R(.9, 1.8)] : [at + (rng() < .5 ? -1 : 1) * R(.9, 1.8), mid + R(-1.2, 1.2)]);
+    }
+  },
+  wall(ctx, o) { reg(ctx, addWall(ctx.scene, o)); },
+  brokenWall(ctx, o) { reg(ctx, addBrokenWall(ctx.scene, o)); },
+  // Two tall pillars with a stone beam across the top. Walkable underneath.
+  gate(ctx, { x = 0, z, width = 6.8, height = 5.2 }) {
+    for (const s of [-1, 1]) reg(ctx, addWall(ctx.scene, { x: x + s * width / 2, z, length: 1.8, depth: 2, height }));
+    reg(ctx, addWall(ctx.scene, { x, y: height, z, length: width + 1.8, depth: 2, height: 1.2, lintel: true }));
+  },
+  // Round tower. roof: 'A' or 'B' for a pointed roof; no roof = broken top with fallen stones.
+  tower(ctx, { x, z, height, roof = null, lean = 0 }) {
+    const debris = [];
+    if (!roof) for (let i = 0; i < 5; i++) {
+      const angle = R(0, 6.28);
+      debris.push({ h: R(.3, 1.2), w: R(.6, 1.4), d: R(.5, 1), x: Math.cos(angle) * R(.5, 2.1), z: Math.sin(angle) * R(.5, 2.1), yaw: R(0, 3) });
+    }
+    reg(ctx, addTower(ctx.scene, { x, z, height, roofMat: roof ? M['roof' + roof] : null, lean, debris }));
+  },
+
+  // ---------- scatter ----------
+  // Small rocks: `count` random spots inside the area, plus spots left next to walls by wallRun.
+  rubble(ctx, { count = 50, area = ctx.size - 1 }) {
+    const g = new THREE.DodecahedronGeometry(1, 0); const spots = ctx.rubbleSpots;
+    for (let i = 0; i < count; i++) spots.push([R(-area, area), R(-area, area)]);
+    const im = new THREE.InstancedMesh(g, M.rubble, spots.length); const o = new THREE.Object3D(), c = new THREE.Color();
+    spots.forEach(([x, z], i) => {
+      const s = R(.12, .45); o.position.set(x, s * .35, z); o.rotation.set(R(0, 3), R(0, 3), R(0, 3)); o.scale.set(s, s * .7, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+      c.setHSL(R(.02, .08), R(.12, .25), R(.45, .6), THREE.SRGBColorSpace); im.setColorAt(i, c);
+    });
+    im.castShadow = im.receiveShadow = true; ctx.scene.add(im);
+  },
+  // Courtyard floor details (compass inlay, drifting petals, paving). Own random seed.
+  courtyardDetails(ctx, { seed = 733 }) { ctx.handles.driftPetals = addCourtyard(ctx.scene, makeTex, mulberry32(seed), ctx.size); },
+  // Grass tufts and flowers, outside the courtyard (not on the beach) and a few inside.
+  grassAndFlowers(ctx, { clumps = 240, inside = 140 }) {
+    const { heightAt, shoreZ } = ctx; const H = ctx.size;
+    const spots = []; for (let c = 0; c < clumps; c++) { const cx = R(-60, 60), cz = R(-60, 24); if (Math.max(Math.abs(cx), Math.abs(cz)) < H + 1.5 || cz > shoreZ(cx) - 6) continue; for (let i = 0; i < 9; i++) spots.push([cx + R(-1.4, 1.4), cz + R(-1.4, 1.4)]); }
+    for (let i = 0; i < inside; i++) spots.push([R(-H + 1, H - 1), R(-H + 1, H - 1)]);
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    const gr = new THREE.InstancedMesh(new THREE.ConeGeometry(.055, .45, 3).translate(0, .225, 0), new THREE.MeshStandardMaterial({ roughness: .9 }), spots.length);
+    spots.forEach(([x, z], i) => {
+      o.position.set(x, heightAt(x, z) + .02, z); o.rotation.set(R(-.3, .3), R(0, 3), R(-.3, .3)); o.scale.setScalar(R(.6, 1.6)); o.updateMatrix(); gr.setMatrixAt(i, o.matrix);
+      c.setHSL(R(.38, .5), R(.35, .55), R(.25, .4), THREE.SRGBColorSpace); gr.setColorAt(i, c);
+    }); gr.receiveShadow = true; ctx.scene.add(gr);
+    const fn = Math.floor(spots.length * .45); const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.11, 0), new THREE.MeshBasicMaterial(), fn);
+    const fc = ['#ff7ab8', '#ffb054', '#b98cff', '#6fe3d8', '#ff5f6d'];
+    for (let i = 0; i < fn; i++) {
+      const [x, z] = spots[Math.floor(rng() * spots.length)]; const px = x + R(-.4, .4), pz = z + R(-.4, .4);
+      o.position.set(px, heightAt(px, pz) + R(.3, .55), pz); o.rotation.set(0, 0, 0); o.scale.setScalar(R(.7, 1.3)); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); c.set(fc[Math.floor(rng() * fc.length)]); fl.setColorAt(i, c);
+    }
+    ctx.scene.add(fl);
+  },
+  // Glowing mushrooms and crystals (ChatGPT's glowFlora).
+  glowFlora(ctx, { margin = 7 }) { addGlowFlora(ctx.scene, makeTex, rng, R, ctx.heightAt, ctx.shoreZ(0) - margin, ctx.size); },
+  // Big rocks along the shoreline.
+  shoreRocks(ctx, { count = 40, skipX = -.5 }) {
+    const { heightAt, shoreZ } = ctx;
+    for (let i = 0; i < count; i++) {
+      const x = R(-62, 62); if (Math.abs(x - skipX) < 3) continue; const z = shoreZ(x) + R(-5, 4);
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), M.rock); const s = R(.8, 2.6); m.scale.set(s * R(.8, 1.4), s * R(.5, 1), s * R(.8, 1.4)); m.rotation.set(R(0, 3), R(0, 3), R(0, 3));
+      m.position.set(x, heightAt(x, z) + s * .25, z); m.castShadow = m.receiveShadow = true; ctx.scene.add(m); if (heightAt(x, z) > -.45) ctx.circles.push({ x, z, r: s * 1.1 });
+    }
+  },
+
+  // ---------- landmarks ----------
+  // Glowing rune circle on a stone dais.
+  runeDais(ctx, { x = 0, z = 0 }) {
+    const rune = new THREE.Group(); rune.position.set(x, 0, z); ctx.scene.add(rune);
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.4, .14, 40), M.stone); d.position.set(x, .07, z); d.receiveShadow = true; ctx.scene.add(d);
+    const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(.4, 1.6, 2.2), transparent: true, opacity: .85, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+    for (const [a, b] of [[3.3, 3.5], [2.3, 2.38]]) { const r = new THREE.Mesh(new THREE.RingGeometry(a, b, 72).rotateX(-Math.PI / 2), gm); r.position.y = .16; rune.add(r); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const s = new THREE.Mesh(new THREE.RingGeometry(.16, .26, 3).rotateX(-Math.PI / 2), gm); s.position.set(Math.cos(a) * 2.85, .17, Math.sin(a) * 2.85); rune.add(s); }
+    const runeLight = new THREE.PointLight('#58c8ff', 14, 12, 2); runeLight.position.set(x, 2, z); ctx.scene.add(runeLight);
+    ctx.handles.rune = rune; ctx.handles.runeLight = runeLight;
+  },
+  // ChatGPT's blossom tree with hanging lanterns, plus fallen petals around it.
+  blossomTree(ctx, { x, z, seed = 421, petals = 300, skipRng = 46 * 9 + 16 * 5 }) {
+    addBlossomCorner(ctx.scene, x, z, makeTex, mulberry32(seed), ctx.anim.lanterns);
+    for (let i = 0; i < skipRng; i++) rng(); // keeps the shared random stream identical to the original layout
+    ctx.circles.push({ x, z, r: 1.1 });
+    const o = new THREE.Object3D();
+    const pm = new THREE.InstancedMesh(new THREE.CircleGeometry(.09, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff9ccf' }), petals);
+    for (let i = 0; i < petals; i++) { const a = R(0, 6.28), r = R(0, 6) * Math.sqrt(rng()); o.position.set(x + Math.cos(a) * r, .04, z + Math.sin(a) * r); o.rotation.set(0, R(0, 3), 0); o.scale.setScalar(R(.7, 1.4)); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); }
+    ctx.scene.add(pm);
+  },
+  // Flickering torch on a post.
+  torch(ctx, { x, z }) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, 1.9, 8), M.metal); post.position.set(x, .95, z); post.castShadow = true; ctx.scene.add(post);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(.17, .55, 8), glowMat(3, 1.4, .4)); fl.position.set(x, 2.15, z); ctx.scene.add(fl);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ff9a4a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.set(1.8, 1.8, 1); sp.position.set(x, 2.15, z); ctx.scene.add(sp);
+    const l = new THREE.PointLight('#ff8a3d', 26, 12, 2); l.position.set(x, 2.4, z); ctx.scene.add(l); ctx.circles.push({ x, z, r: .3 }); ctx.anim.torches.push({ fl, l, sp, ph: R(0, 9) });
+  },
+  // Waving cloth banner on a pole.
+  banner(ctx, { x, z, color = '#b02e4e', glow = '#3a0618' }) {
+    addBox(ctx, .12, 4.2, .12, x, 2.1, z - .1, M.metal, false);
+    const g = new THREE.PlaneGeometry(1.4, 2.8, 6, 14); g.translate(0, -1.4, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: .8, side: THREE.DoubleSide, emissive: glow })); m.position.set(x, 4.05, z); m.castShadow = true; ctx.scene.add(m);
+    ctx.anim.banners.push({ m, base: Float32Array.from(g.attributes.position.array) });
+  },
+
+  // ---------- sea ----------
+  // Wooden pier you can walk on.
+  dock(ctx, { x0 = -2, x1 = 1, z0 = 17, z1 = 36 }) {
+    ctx.handles.dock = { x0, x1, z0, z1 }; const cx = (x0 + x1) / 2;
+    for (let z = z0 + .4; z < z1; z += .5) { if (z > z1 - 5 && rng() < .25) continue; const p = addBox(ctx, x1 - x0, .12, .44, cx, .34, z, M.wood, false); p.rotation.y = R(-.03, .03); }
+    for (let z = z0 + 1; z < z1; z += 3) for (const x of [x0 - .1, x1 + .1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .16, 3.2, 8), M.dark); p.position.set(x, -.9, z); ctx.scene.add(p); }
+  },
+  // Half-sunk ship with a torn sail and a glowing lantern.
+  wreck(ctx, { x = 15, z = 44 }) {
+    const wreck = new THREE.Group(); ctx.scene.add(wreck);
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.dark); hull.scale.set(2.8, 2, 8); hull.rotation.x = Math.PI; hull.position.y = -.3; wreck.add(hull);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 9, 8), M.dark); mast.position.set(0, 4.3, 1); wreck.add(mast);
+    const g = new THREE.PlaneGeometry(3.6, 3, 8, 8); g.translate(0, -1.5, 0);
+    const sail = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#d9a07a', roughness: .95, side: THREE.DoubleSide })); sail.position.set(0, 7.15, 1.1); wreck.add(sail);
+    sail.userData.base = Float32Array.from(g.attributes.position.array);
+    const ll = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, .36, 8), glowMat(3, 1.6, .5)); ll.position.set(0, 5, 1.4); wreck.add(ll);
+    wreck.position.set(x, ctx.waterY, z); wreck.rotation.set(.12, -.6, .38);
+    ctx.handles.wreck = wreck; ctx.handles.sail = sail;
+  },
+  // Animated sea surface.
+  sea(ctx, { z = 60, color = '#1aa0a6', glow = '#0a3c4a' }) {
+    const waterGeo = new THREE.PlaneGeometry(300, 300, 110, 110); waterGeo.rotateX(-Math.PI / 2);
+    const wBase = Float32Array.from(waterGeo.attributes.position.array);
+    const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: .1, metalness: .25, transparent: true, opacity: .86 }));
+    water.position.set(0, ctx.waterY, z); ctx.scene.add(water);
+    Object.assign(ctx.handles, { water, waterGeo, wBase });
+  },
+
+  // ---------- air ----------
+  // Glowing motes drifting through the air.
+  motes(ctx, { count = isTouch ? 120 : 240, color = [2.2, 1.6, .8] }) {
+    const moteGeo = new THREE.BufferGeometry(); const motePos = new Float32Array(count * 3), moteSeed = [];
+    for (let i = 0; i < count; i++) { motePos.set([R(-30, 30), R(.5, 6), R(-30, 30)], i * 3); moteSeed.push(R(0, 9)); }
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ map: glowTex, color: new THREE.Color(...color), size: .35, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    motes.frustumCulled = false; ctx.scene.add(motes);
+    Object.assign(ctx.handles, { MOTES: count, moteGeo, motePos, moteSeed, motes });
+  },
+};
+
+// Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
+export function buildZone(zone, base) {
+  const ctx = { ...base, size: zone.size, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  for (const piece of zone.pieces) {
+    const fn = KIT[piece.type];
+    if (!fn) { console.warn('Unknown kit piece:', piece.type); continue; }
+    fn(ctx, piece);
+  }
+  return ctx;
+}
