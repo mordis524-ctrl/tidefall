@@ -8,6 +8,8 @@
 - Health potions: 12% drop chance, walk over to pick up (max 5), key 1 or the potion button heals 40% max HP, 1 second cooldown. You start with 2.
 - Concept art saved as the official look target: docs/concept/look-target.png.
 
+- Zoom: mouse wheel (pinch on phones), remembered between visits. Potion key moved to 2.
+
 **Known issues:** everything is still in index.html (about 55 KB).
 
 ## OVERNIGHT PLAN FOR CHATGPT / CODEX

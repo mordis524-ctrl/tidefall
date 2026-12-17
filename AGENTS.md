@@ -12,12 +12,17 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.
 - Entry point: `index.html`. Play it by opening the GitHub Pages link or serving the folder locally.
 - Look: magical dusk, bright and whimsical (World of Warcraft meets glowing fantasy). Don't change the art direction, controls or ability list without the owner asking.
-- Controls: left click to move or attack, Q W E R abilities (R is the ultimate), Space to dodge, 1 for potions (planned).
+- Controls: hold left click to move, hold on an enemy to attack, Q W E R abilities (R is the ultimate), Space to dodge, 2 for potions, mouse wheel or pinch to zoom.
 
 ## Architecture rules (owner requirements)
 - **Data-driven: one definition, used everywhere.** Every ability, enemy, item, class and companion is defined once in a data file (planned: js/data/abilities.js, enemies.js, items.js, classes.js). Every instance reads from that definition. Changing Firebolt's size or an enemy's model in one place must change it everywhere in the game.
 - **Built for future co-op multiplayer (2 to 4 players).** Keep game rules (damage, health, cooldowns, loot rolls, enemy AI) separate from rendering and input, so a server can run them later. Don't let rendering code own game state.
 - **Zone-agnostic.** Systems and UI must work for any zone, not just Drowned Keep.
+
+## Quality and usage rules (owner requirements)
+- **Quality bar: 9 out of 10.** Every task needs a clear finish line (what "done" looks like). Aim for 9/10 against that finish line, not endless polish.
+- **Max 2 attempts per problem.** If something still isn't right after 2 tries, stop, write it in HANDOFF.md under "Needs owner review", and move to the next task.
+- **Test only what you changed.** Do a first test of your own change, plus a quick check that the game loads with no console errors. Don't re-test systems you didn't touch. The owner does the real playtesting.
 
 ## While you work
 - Keep changes small and focused on the task.

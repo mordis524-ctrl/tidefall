@@ -59,7 +59,7 @@ canvas{display:block;touch-action:none}
     <button class="ab" id="aW" type="button"><small>W</small><b>🌀</b><div class="cd"></div></button>
     <button class="ab" id="aE" type="button"><small>E</small><b>⤴</b><div class="cd"></div></button>
     <button class="ab ult" id="aR" type="button"><small>R</small><b>📯</b><div class="cd"></div></button>
-    <button class="ab" id="aP" type="button"><small>1</small><b>🧪</b><span id="potN" class="cnt">2</span><div class="cd"></div></button>
+    <button class="ab" id="aP" type="button"><small>2</small><b>🧪</b><span id="potN" class="cnt">2</span><div class="cd"></div></button>
     <button class="ab" id="aS" type="button"><small>Space</small><b>↻</b><div class="cd"></div></button>
   </div>
 </div>
@@ -67,7 +67,7 @@ canvas{display:block;touch-action:none}
 <div id="help"><div><h2>Tidefall</h2>
 <p>Click the ground to move. Hold to keep walking.</p>
 <p>Click an enemy to attack it.</p>
-<p>Hold the mouse on an enemy to keep attacking. Press <b>1</b> to drink a potion.</p>
+<p>Hold the mouse on an enemy to keep attacking. Press <b>2</b> to drink a potion. Scroll the mouse wheel (or pinch on a phone) to zoom.</p>
 <p><b>Q</b> Cleave · <b>W</b> Spin Attack · <b>E</b> Jump Attack · <b>R</b> War Cry (ultimate) · <b>Space</b> Dodge</p>
 <p>On a phone, tap the round buttons. Abilities aim at your cursor, or the nearest enemy on touch.</p>
 <p style="margin-top:12px"><button id="start" type="button">Fight</button></p></div></div>
@@ -366,11 +366,15 @@ function press(e,first){const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(st.target&&!first)return;
   st.target=null;moveTo.copy(p);moving=true;if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
 const cv=renderer.domElement;
-cv.addEventListener('pointerdown',e=>{if(st.dead)return;held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
-cv.addEventListener('pointermove',e=>{const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
-for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,()=>{held=false;});
+let zoom=1;try{zoom=+localStorage.getItem('tf_zoom')||1;}catch(e){}
+const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('tf_zoom',zoom);}catch(e){}};
+cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
+const touches=new Map();let pinchD=0;
+cv.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);held=false;moving=false;return;}if(st.dead)return;held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
+cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
+for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(e.key==='1'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -525,7 +529,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
-  const portrait=innerHeight>innerWidth;camOff.set(0,portrait?18:12.5,portrait?12.5:9.5);
+  const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);sky.position.copy(camera.position);
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
