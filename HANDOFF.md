@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-16 · Claude (items, inventory and gear panel)
+- **Items are data-driven** in index.html: `RAR` (rarities and colors), `SLOTS` (weapon, head, chest, shoulders, hands, legs, feet), `STAT` (dmg, hp, crit, ms, regen), `PREFIX` name tables, `NAMED` (Last Watch). `makeItem()` rolls rarity, main stat and affixes by wave.
+- **Drops:** about 9% per kill, the 3rd kill always drops a Magic item, Last Watch has a 2% chance from wave 3 (stand-in until the Captain exists). Ground items show a rarity-colored gem, light beam and a clickable name label. Clicking a label walks to it and picks it up.
+- **Bag + gear panel:** press I or the "Bag · I" button. 20-slot bag, 7 gear slots, stat summary. Click a bag item to equip (swaps with the old one), click a gear slot to unequip, right-click a bag item to drop it. Gear never auto-equips.
+- **Tooltips** show stats and a green/red comparison with what's equipped.
+- **Stats:** gear bonuses apply through `recalc()` (tracked in `st.gb`). Crit, move speed and regen are now real stats.
+- Item icons are emoji placeholders; swap in painted icons later. Equipped armor doesn't change the character's look yet; that's the planned modular armor system (owner's idea: armor replaces body parts).
+- Known minor issue: glowing mushroom caps near the camera can look like flat pale blobs.
+
 ## 2026-12-16 · Claude (first real 3D model + poof deaths)
 - **Model loading is done** (overnight task 4 is finished; skip it). `MODELS` in index.html is the one definition per model: `{url, height}`. `spawnModel(key)` clones it with its skeleton, plays animations with an AnimationMixer, applies toon shading, and adds a skinned outline (`outlineSkinned`, screen-space, follows the skeleton). If a model is missing or fails, the old code-built shape is used.
 - **Drowned Sailor now uses the owner's Meshy model** `assets/models/sailor.glb` (Barnacle Shield Buccaneer). Converted from Meshy FBX: 30k → 12k triangles, 1024 JPEG texture, 727 KB. Hips root motion is stripped on load so animations play in place.
@@ -37,7 +46,7 @@ Do these in order. One commit per task. After EACH task: load the game, confirm 
 6. **Shellback Crab (tank).** Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
 7. **Drowned Archer (ranged).** Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.
 8. **Drowned Captain boss.** Phases from docs/GAME_PLAN.md: anchor slam with red circle warnings; summons sailors below 50%; tide waves in lines below 25%. Boss health bar at the top. Guaranteed drop: Last Watch.
-9. **Items and gear.** Rarities: common (white), magic (blue), rare (yellow), epic (purple), legendary (orange), named (teal). Light beam and label on the ground. Click to pick up. 20-slot inventory and a gear panel (weapon, helm, chest) opened with I. Gear never auto-equips. Equipped stats change damage and health. Add Last Watch as the first named sword.
+9. ~~Items and gear.~~ DONE by Claude (inventory, gear panel, tooltips, drops). Skip. Original note: Rarities: common (white), magic (blue), rare (yellow), epic (purple), legendary (orange), named (teal). Light beam and label on the ground. Click to pick up. 20-slot inventory and a gear panel (weapon, helm, chest) opened with I. Gear never auto-equips. Equipped stats change damage and health. Add Last Watch as the first named sword.
 
 Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
 
