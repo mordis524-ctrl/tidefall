@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-16 · Claude (direction update)
+**Owner decision:** Tidefall is browser-only. The Unreal project is retired and is only a source of ideas. This repository is the one real version of the game.
+
+**Merged from the Unreal plan into docs/GAME_PLAN.md:** hold-to-attack, click-to-pick-up items, linked enemy packs (pulls), Last Watch named sword, guaranteed boss rewards, zone-agnostic systems, companions.
+
+**Updated next tasks, in order:**
+1. Hold-to-attack and smoother auto-attack, plus retargeting.
+2. Health potions (key 1, phone button), stack up to 5.
+3. Linked enemy packs placed around the courtyard instead of only endless waves (keep a wave mode for testing).
+4. Shellback Crabs and Drowned Archers.
+5. Drowned Captain boss with 3 phases, guaranteed Last Watch drop.
+6. Item drops with rarity colors, click to pick up, gear panel (never auto-equip).
+7. Split index.html into js/ modules before it grows much more.
+
 ## 2026-12-16 · Claude
 **State:** First playable. One courtyard, endless waves of Drowned Sailors, Warrior with Cleave (Q), Spin Attack (W), Jump Attack (E), War Cry ultimate (R) and dodge (Space). Gold drops, XP and level-ups (+25 max HP, full heal, +12% damage per level). Magical dusk look: blossom tree with lanterns, glowing mushrooms, crystals, rune circle, motes, turquoise water.
 

@@ -1,5 +1,7 @@
 # Tidefall: rules for AI agents
 
+**Engine decision (final, from the owner): Tidefall is a browser game. Unreal Engine is no longer used for this project.** The old Unreal prototype is retired. Use it only as a source of ideas, never as the current design, and don't suggest moving back to Unreal.
+
 Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what gets built. Work on one task at a time.
 
 ## Before you start
