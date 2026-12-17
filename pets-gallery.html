@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · Companion circle</title>
+<style>
+body{margin:0;background:#14102f;color:#fff5d7;font:16px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0}
+header,footer,button{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+header{top:24%;font: bold 3.6vh Georgia}
+footer{top:64%;font-size:1.85vh;color:#b5dafb}
+small{display:block;font:600 1.45vh system-ui;letter-spacing:.32em;color:#ffd688;margin-bottom:.5em}
+button{background:#221942;border:1px solid #8673b2;color:inherit;font:600 min(1.75vh,1.4vw) system-ui;border-radius:20px;padding:.17em .95em;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#ffce74;color:#28153c}
+</style>
+<header><small>TIDEFALL</small>Companion circle</header>
+<footer></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {renderer,scene,sun,sky,hemi} from './js/core.js';
+import {PETS} from './js/data/pets.js';
+import {buildPetModel} from './js/pets/petModels.js';
+sky.visible=false;
+scene.background=new T.Color('#221b46');
+scene.fog=null;
+sun.position.set(-5,10,8);
+sun.color.set('#fff4da');
+hemi.intensity=2;
+renderer.shadowMap.enabled=false;
+const cam=new T.OrthographicCamera(-1,1,1,-1,.1,150);
+cam.position.set(0,36,48);
+cam.lookAt(0,0,0);
+const entries=Object.keys(PETS), stations=[];
+let choice=0;
+function station(id,i){
+  const group=new T.Group();
+  for(const f of [0,1]){
+    const m=buildPetModel(id,f);
+    m.position.x=f?1.22:-1.22;
+    group.add(m);
+  }
+  const button=document.createElement('button');
+  button.textContent=PETS[id].name;
+  button.onclick=()=>select(i);
+  document.body.append(button);
+  scene.add(group);
+  stations.push({group,button});
+}
+entries.forEach(station);
+const focus=new T.Group();
+scene.add(focus);
+function select(i){
+  choice=(i+entries.length)%entries.length;
+  stations.forEach(({button},j)=>button.setAttribute('aria-pressed',j===choice));
+  for(const m of focus.children)m.userData.dispose();
+  focus.clear();
+  const id=entries[choice],p=PETS[id];
+  for(const f of [0,1]){
+    const m=buildPetModel(id,f);
+    m.position.x=f?1.38:-1.38;
+    focus.add(m);
+  }
+  document.querySelector('footer').textContent=p.stages.join('   →   ')+'   ·   '+p.zone;
+}
+const pad=new T.InstancedMesh(new T.CylinderGeometry(1,1,.14,48),new T.MeshBasicMaterial({color:'#443771'}),entries.length+1);
+scene.add(pad);
+function layout(){
+  const aspect=innerWidth/innerHeight;
+  const h=Math.max(23,36/aspect),w=h*aspect;
+  Object.assign(cam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});
+  cam.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  const o=new T.Object3D();
+  stations.forEach(({group,button},i)=>{
+    const angle=i*2*Math.PI/entries.length;
+    const x=.414*Math.sin(angle),y=-.403*Math.cos(angle);
+    group.position.set(x*w,0,(y*h+.57)/.6);
+    group.scale.setScalar(.86);
+    button.style.left=(50+x*100)+'%';
+    button.style.top=(50+y*100+4)+'%';
+    o.position.copy(group.position);
+    o.scale.set(2.06,1,1.05);
+    o.updateMatrix();
+    pad.setMatrixAt(i,o.matrix);
+  });
+  focus.scale.setScalar(h*.082);
+  focus.position.z=h*.143;
+  o.position.copy(focus.position);
+  o.scale.set(h*.24,1,h*.093);
+  o.updateMatrix();
+  pad.setMatrixAt(entries.length,o.matrix);
+  pad.instanceMatrix.needsUpdate=true;
+  pad.computeBoundingSphere();
+}
+layout();
+select(0);
+addEventListener('resize',layout);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft')select(choice+(e.key==='ArrowRight'?1:-1));
+});
+const clock=new T.Clock();
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime();
+  function pose(group,i){
+    group.children.forEach((m,j)=>{
+      m.userData.idle(t+i+j);
+      m.rotation.y=Math.sin(t*.52+i*.37)*.84;
+    });
+  }
+  stations.forEach(({group},i)=>pose(group,i));
+  pose(focus,choice);
+  renderer.render(scene,cam);
+});
+</script></html>
