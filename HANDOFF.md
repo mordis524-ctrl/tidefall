@@ -147,3 +147,15 @@ Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
 - New js/audio.js: synthesized sound effects (swing, hit, crit, block, every ability, dodge, land, potion, level up, coin, loot, rare loot, pickup, hurt, poof, arrow, boss telegraph/slam/roar, wave, victory, death, heartbeat). Throttled per sound. Volume button in the top bar (and M key) cycles full / half / mute, saved in localStorage 'tf_vol'.
 - New js/lowHealth.js: under 30% health the screen edges pulse red with a heartbeat that speeds up as health drops, and the potion button pulses if you have potions.
 - New test shortcut ?hp=20.
+
+## 2026-12-17 · ChatGPT (chat-pass-2)
+
+Based on main e673541. All gameplay additions are isolated for Claude. The only existing file changed is this requested note.
+
+- docs/design/pets.md and js/data/pets.js cover 15 pets. I chose Pip or Bud at start, four habitats including a town meadow, cosmetic evolution, shared XP and a split budget for keepers. Three habitat stamps guarantee a chosen egg.
+- docs/design/summons.md proposes earned Starseeds, shared pity at 5/10/30 draws, Petal exchange and archived festivals. No paid draws or expiring progress.
+- docs/design/town.md lays out Applebell Green with nine free services and three Timber/Prism upgrades each.
+- docs/design/cosmetics.md proposes permanent pickup unlocks, three dye channels and opt-in pixel pennants.
+- js/pets/petSystem.js, pets-test.html and docs/design/pets-integration.md prototype Pip and Nib at level one. Chrome loaded the game and demo without console errors. Both pets hit four times during their samples. Checked target exclusions, nearest selection, growth, cooldown and blink home separately. Passives, progression, co-op and the other models remain design only. Pets cross scenery. Filter idle packs before switching to linked pulls.
+- assets/art/title-dusk.png leaves the upper center open (1672 × 941, use cover at 16:9). assets/art/tidefall-logo.png has a dark navy background.
+- Next for Claude — serve pets-test.html, compare silhouettes at gameplay zoom, then follow the integration guide. The live game is unchanged.
