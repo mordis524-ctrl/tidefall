@@ -12,7 +12,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
-import {ZONE,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
+import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
 import { CD } from './data/abilities.js';
@@ -436,17 +436,17 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*.5;camera.position.y+=R(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // ambience
-  const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}
-  wp.needsUpdate=true;waterGeo.computeVertexNormals();wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;
+  if(waterGeo){const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}
+  wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
   driftPetals(t);
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;
   for(const tc of torches){const f=.75+.25*Math.sin(t*13+tc.ph)*Math.sin(t*7.3+tc.ph*2);tc.l.intensity=20+f*12;tc.fl.scale.set(1,.8+f*.4,1);tc.sp.material.opacity=.55+f*.35;}
   for(const l of lanterns)l.m.position.y+=Math.sin(t*1.5+l.ph)*.0015;
   for(const b of banners){const p=b.m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=b.base[i*3+1],x=b.base[i*3];p.array[i*3+2]=b.base[i*3+2]+Math.sin(t*2.4+y*1.6+x)*.14*(-y/2.8);}p.needsUpdate=true;}
-  {const p=sail.geometry.attributes.position,s=sail.userData.base;for(let i=0;i<p.count;i++){const y=s[i*3+1],x=s[i*3];p.array[i*3+2]=s[i*3+2]+Math.sin(t*1.8+x*1.2+y)*.25*(-y/3);}p.needsUpdate=true;}
+  if(sail){const p=sail.geometry.attributes.position,s=sail.userData.base;for(let i=0;i<p.count;i++){const y=s[i*3+1],x=s[i*3];p.array[i*3+2]=s[i*3+2]+Math.sin(t*1.8+x*1.2+y)*.25*(-y/3);}p.needsUpdate=true;}
   for(let i=0;i<MOTES;i++){const s=moteSeed[i];motePos[i*3+1]+=Math.sin(t*.7+s)*.004;motePos[i*3]+=Math.cos(t*.3+s)*.006;
     if(Math.abs(motePos[i*3]-player.position.x)>30)motePos[i*3]=player.position.x+R(-28,28);if(Math.abs(motePos[i*3+2]-player.position.z)>30)motePos[i*3+2]=player.position.z+R(-28,28);}
-  moteGeo.attributes.position.needsUpdate=true;
+  if(moteGeo)moteGeo.attributes.position.needsUpdate=true;
   // ui
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/CD[k]*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');

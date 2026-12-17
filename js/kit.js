@@ -9,6 +9,8 @@ import { addCourtyard } from './courtyard.js';
 import { addGlowFlora } from './glowFlora.js';
 import { addBlossomCorner } from './blossomCorner.js';
 import { mulberry32, rng, R, makeTex, M, glowMat, glowTex, texNoise, outline, isTouch } from './core.js';
+import { ICE_KIT } from './kit/iceKit.js';
+import { TOWN_KIT } from './kit/townKit.js';
 
 const reg = (ctx, piece) => { ctx.boxes.push(...piece.boxes); ctx.circles.push(...piece.circles); };
 
@@ -196,13 +198,62 @@ export const KIT = {
   },
 };
 
-// Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
-export function buildZone(zone, base) {
-  const ctx = { ...base, size: zone.size, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
-  for (const piece of zone.pieces) {
-    const fn = KIT[piece.type];
-    if (!fn) { console.warn('Unknown kit piece:', piece.type); continue; }
-    fn(ctx, piece);
+// ChatGPT's ice pieces keep their names; town pieces get a "town" prefix (townForge, townGate...) so they never clash.
+Object.assign(KIT, ICE_KIT);
+for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
+
+// ---------- placing pieces ----------
+// The point a piece is placed, moved and rotated around. null = the piece covers the whole zone (terrain, sea, weather).
+export function anchorOf(p) {
+  if (p.type === 'wallRun' || p.type === 'iceWallRun') { const m = (p.from + p.to) / 2; return p.axis === 'x' ? [m, p.at] : [p.at, m]; }
+  if (p.type === 'dock') return [((p.x0 ?? -2) + (p.x1 ?? 1)) / 2, ((p.z0 ?? 17) + (p.z1 ?? 36)) / 2];
+  if (typeof p.x === 'number' && typeof p.z === 'number') return [p.x, p.z];
+  return null;
+}
+// Move a piece by (dx, dz), whatever way it stores its position.
+export function shiftPiece(p, dx, dz) {
+  if (p.type === 'wallRun' || p.type === 'iceWallRun') {
+    const along = p.axis === 'x' ? dx : dz, across = p.axis === 'x' ? dz : dx;
+    p.from += along; p.to += along; p.at += across; if (p.gaps) p.gaps = p.gaps.map(([a, b]) => [a + along, b + along]);
+  } else if (p.type === 'dock') { p.x0 = (p.x0 ?? -2) + dx; p.x1 = (p.x1 ?? 1) + dx; p.z0 = (p.z0 ?? 17) + dz; p.z1 = (p.z1 ?? 36) + dz; }
+  else { p.x += dx; p.z += dz; }
+}
+const tintCache = new Map();
+function tinted(mat, hex) {
+  const key = mat.uuid + hex; if (tintCache.has(key)) return tintCache.get(key);
+  const m = mat.clone(); if (m.color) m.color.multiply(new THREE.Color(hex)); tintCache.set(key, m); return m;
+}
+// Build one piece. Every piece can also take rot (degrees), scale and tint (a color multiplied over it),
+// even if its own builder knows nothing about them. force = always wrap it in its own group (the builder uses this to move pieces).
+export function buildPiece(ctx, piece, force = false) {
+  const fn = KIT[piece.type];
+  if (!fn) { console.warn('Unknown kit piece:', piece.type); return null; }
+  const rot = (piece.rot || 0) * Math.PI / 180, sc = piece.scale || 1, anchor = anchorOf(piece);
+  if (!force && !rot && sc === 1 && !piece.tint) { fn(ctx, piece); return null; }
+  const [ax, az] = anchor || [0, 0];
+  const outer = new THREE.Group(), inner = new THREE.Group();
+  outer.position.set(ax, 0, az); outer.rotation.y = rot; outer.scale.setScalar(sc); inner.position.set(-ax, 0, -az); outer.add(inner);
+  const sub = { ...ctx, scene: inner, boxes: [], circles: [] };
+  fn(sub, piece);
+  if (piece.tint) inner.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && o.material.color) o.material = tinted(o.material, piece.tint); });
+  ctx.scene.add(outer);
+  // move this piece's colliders the same way as its meshes
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const tf = (x, z) => { const lx = (x - ax) * sc, lz = (z - az) * sc; return [ax + lx * c + lz * s, az - lx * s + lz * c]; };
+  for (const b of sub.boxes) {
+    const pts = [tf(b.x0, b.z0), tf(b.x1, b.z0), tf(b.x0, b.z1), tf(b.x1, b.z1)];
+    ctx.boxes.push({ x0: Math.min(...pts.map(q => q[0])), x1: Math.max(...pts.map(q => q[0])), z0: Math.min(...pts.map(q => q[1])), z1: Math.max(...pts.map(q => q[1])) });
   }
+  for (const cl of sub.circles) { const [x, z] = tf(cl.x, cl.z); ctx.circles.push({ x, z, r: cl.r * sc }); }
+  return outer;
+}
+
+// Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
+export function newZoneContext(zone, base) {
+  return { ...base, size: zone.size, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+}
+export function buildZone(zone, base) {
+  const ctx = newZoneContext(zone, base);
+  for (const piece of zone.pieces) buildPiece(ctx, piece);
   return ctx;
 }
