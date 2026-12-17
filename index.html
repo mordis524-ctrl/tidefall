@@ -67,10 +67,22 @@ canvas{display:block;touch-action:none}
 #tip .s{color:#dfe6ff}#tip .a{color:#8fb8ff}#tip .up{color:#6bff95}#tip .dn{color:#ff6b7a}#tip .f{color:#5fe0d0;font-style:italic;margin-top:6px}
 #tip hr{border:0;border-top:1px solid #3b3055;margin:6px 0}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(12,8,22,.9);padding:6px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+#bossBar{position:fixed;left:50%;top:54px;transform:translateX(-50%);width:min(620px,70vw);display:none;text-align:center;pointer-events:none}
+#bossBar .nm{font:700 20px Cinzel,serif;color:#ffd58a;text-shadow:0 2px 8px #000;margin-bottom:4px}
+#bossBar .bb{height:16px;background:rgba(0,0,0,.6);border:2px solid #c9a24a;border-radius:8px;overflow:hidden;position:relative}
+#bossBar .bb i{display:block;height:100%;width:100%;background:linear-gradient(#ff8a5a,#c0304a);transition:width .15s}
+#bossBar .bb b{position:absolute;top:0;bottom:0;width:2px;background:#ffd58a99}
+#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,8,30,.55);z-index:8}
+#win>div{text-align:center;background:linear-gradient(#2a1d42,#140e22);border:2px solid #c9a24a;border-radius:16px;padding:22px 30px}
+#win h2{font:700 42px Cinzel,serif;margin:0 0 6px;color:#ffd58a}#win p{margin:0 0 16px;color:#d8cbe8}
+#win button{min-height:44px;padding:0 20px;margin:0 6px;border-radius:12px;border:0;background:var(--gold);color:#2a1a08;font:700 16px Inter;cursor:pointer}
+#win button.alt{background:#3b2d5c;color:var(--ink)}
 @media (max-width:520px){.ab{width:52px;height:52px}#top h1{font-size:16px}}
 </style>
 <div id="load">Lighting the lanterns…</div>
 <div id="top"><h1>Tidefall</h1><span class="chip" id="wave">Wave 1</span><span class="chip" id="gold">0 gold</span><span class="chip" id="lvl">Lv 1</span><button class="chip" id="bagBtn" type="button">Bag · I</button></div>
+<div id="bossBar"><div class="nm">The Drowned Captain</div><div class="bb"><i></i><b style="left:50%"></b><b style="left:25%"></b></div></div>
+<div id="win"><div><h2>Victory!</h2><p>The Drowned Captain sinks back into the tide.</p><button id="winGo" type="button">Keep fighting</button><button id="winAgain" class="alt" type="button">Play again</button></div></div>
 <div id="lootL"></div><div id="tip"></div><div id="toast"></div>
 <div id="inv" role="dialog" aria-label="Character and inventory"><h3>Character <button id="invX" type="button" aria-label="Close">×</button></h3><div class="doll" id="doll"></div><div class="stats" id="stats"></div><h3 style="font-size:15px">Bag <span id="bagN" style="font:600 12px Inter;color:#a597c4"></span></h3><div class="bag" id="bag"></div><p class="hint" id="invHint">Click an item to equip it. Right-click a bag item to drop it.</p></div>
 <div id="dmg"></div>
@@ -316,8 +328,8 @@ const lanterns=[];
   const capG=new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),stemG=new THREE.CylinderGeometry(.12,.18,1,8);
   const stemM=new THREE.MeshStandardMaterial({color:'#e8dcc8',roughness:.8});
   const cols=[[.4,1.6,2],[1.6,.5,2.2],[.5,2,1.2]];
-  for(const [x,z] of spots){const cc=cols[Math.floor(rng()*3)];const tint = new THREE.Color(...cc);
-    const cm = new THREE.MeshStandardMaterial({color: tint, emissive: tint.clone().multiplyScalar(.19)});const n=3+Math.floor(rng()*4);
+  for(const [x,z] of spots){const cc=cols[Math.floor(rng()*3)];const tint = new THREE.Color(...cc).multiplyScalar(.8/Math.max(...cc));
+    const cm = new THREE.MeshStandardMaterial({color: tint, emissive: tint.clone().multiplyScalar(.45)});const n=3+Math.floor(rng()*4);
     for(let i=0;i<n;i++){const s=R(.25,.75),px=x+R(-1,1),pz=z+R(-1,1),y=heightAt(px,pz);
       const st=new THREE.Mesh(stemG,stemM);st.scale.set(s,s*1.4,s);st.position.set(px,y+s*.7,pz);scene.add(st);
       const cp=new THREE.Mesh(capG,cm);cp.scale.set(s*.9,s*.55,s*.9);cp.position.set(px,y+s*1.35,pz);scene.add(cp);}}
@@ -450,6 +462,7 @@ const hpBg=new THREE.SpriteMaterial({color:'#1a0f18',depthTest:false}),hpFgM=new
 const ENEMIES={
   sailor:{name:'Drowned Sailor',hp:40,hpW:8,spd:[2.8,3.8],dmg:6,dmgW:1.5,reach:1.25,atkCd:1.2,xp:12,size:1},
   archer:{name:'Drowned Archer',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,tint:'#9fd8ff'},
+  captain:{name:'The Drowned Captain',hp:1500,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,tint:'#ffcf8a'},
   crab:{name:'Shellback Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.5,kbMul:.3}};
 function buildSailorShape(){
   const g=new THREE.Group();
@@ -499,7 +512,66 @@ function fireArrow(e){clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const m=new THRE
   m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:Math.round(e.def.dmg+wave*e.def.dmgW)});}
 const SPAWNS=[[0,-14.5],[-14.5,4.2],[14.5,-6.2],[-1,15.5]];
 let wave=0,waveTimer=1.5,toSpawn=0,spawnTick=0;
-const START_WAVE=Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;
+const START_WAVE=Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;if(new URLSearchParams(location.search).has('boss'))wave=5;
+// ================= the Drowned Captain (boss) =================
+const BOSS_WAVE=5;const PARAMS=new URLSearchParams(location.search);
+let boss=null,bossBeaten=false,shake=0;const teles=[],tides=[];
+const anchorM=toonOf(new THREE.MeshStandardMaterial({color:'#4a4f5c',metalness:.6,roughness:.4}));
+function buildAnchor(){const a=new THREE.Group();
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.5,8),anchorM);a.add(shaft);
+  const cross=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.7,8),anchorM);cross.rotation.z=Math.PI/2;cross.position.y=.5;a.add(cross);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.13,.04,6,14),anchorM);ring.position.y=.82;a.add(ring);
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(.5,.08,8,20,Math.PI),anchorM);hook.rotation.z=Math.PI;hook.position.y=-.55;a.add(hook);
+  for(const sx of[-1,1]){const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,6),anchorM);tip.position.set(.5*sx,-.45,0);a.add(tip);}
+  outline(a,.03);return a;}
+function spawnBoss(){makeEnemy('captain',0,-13);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
+  boss.fg.visible=false;boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
+  if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();an.position.set(.6,1.1,.25);an.rotation.x=.3;boss.mdl.body.add(an);boss.anchor=an;}
+  else{boss.g.scale.setScalar(2);}
+  $('bossBar').style.display='block';banner('The Drowned Captain rises!');shake=.4;$('wave').textContent='Boss';}
+function teleCircle(x,z,r,time){const grp=new THREE.Group();
+  const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.35,.25),transparent:true,opacity:.28,depthWrite:false,toneMapped:false}));
+  const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,.3),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
+  edge.scale.setScalar(r);fill.scale.setScalar(.01);grp.add(fill,edge);grp.position.set(x,groundY(x,z)+.06,z);scene.add(grp);
+  const tl={grp,fill,edge,r,t:0,time};teles.push(tl);return tl;}
+function clearTele(tl){scene.remove(tl.grp);tl.grp.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});teles.splice(teles.indexOf(tl),1);}
+function launchTides(){const axis=rng()<.5?'x':'z',dir=rng()<.5?1:-1;
+  for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?.9:40,1.7,axis==='x'?40:.9),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(.35,1.5,1.7),transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    const start=-22*dir;if(axis==='x')m.position.set(start,.85,0);else m.position.set(0,.85,start);scene.add(m);
+    tides.push({m,axis,dir,pos:start,delay:1.1+k*1.1,hit:false});}
+  toast('Tide incoming! Dodge (Space) through the waves');}
+function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.hp/e.max;
+  if(e.phase===1&&frac<.5){e.phase=2;banner('All hands on deck!');summonCrew(e,6);}
+  if(e.phase===2&&frac<.25){e.phase=3;banner('The tide rises!');e.tideT=1.5;}
+  if(e.phase>=2){e.sumT+=dt;if(e.sumT>16){e.sumT=0;if(enemies.filter(o=>!o.dead&&o!==e).length<3)summonCrew(e,4);}}
+  if(e.phase>=3){e.tideT-=dt;if(e.tideT<=0){e.tideT=8;launchTides();}}
+  e.melee=Math.max(0,e.melee-dt);
+  if(e.slam){const s=e.slam;s.t+=dt;if(s.t>=s.time){clearTele(s.tl);e.slam=null;e.swing=.25;e.atk=e.phase>=2?2.2:2.8;shake=.35;
+      ringFx(s.x,s.z,.5,3.4,new THREE.Color(2.6,1.2,.6),.5);burst(s.x,.5,s.z,new THREE.Color(1.8,1.4,1.1),26);
+      if(Math.hypot(pp.x-s.x,pp.z-s.z)<3.3&&!st.jump)hurtPlayer(Math.round(38+(e.phase-1)*8));}
+    return false;}
+  if(e.stun>0||st.jump)return false;
+  if(d<e.def.reach&&e.melee<=0){e.melee=e.def.atkCd;e.swing=.25;hurtPlayer(e.def.dmg);return false;}
+  if(e.atk<=0&&d<9){const tl=teleCircle(pp.x,pp.z,3.3,1.15);e.slam={tl,x:pp.x,z:pp.z,t:0,time:1.15};return false;}
+  if(d>e.def.reach*.9){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;return true;}
+  return false;}
+function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;makeEnemy(rng()<.25?'archer':'sailor',e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3);}}
+function updBossSys(dt){const pp=player.position;
+  for(const tl of teles){tl.t+=dt;const k=Math.min(1,tl.t/tl.time);tl.fill.scale.setScalar(tl.r*k);tl.fill.material.opacity=.18+.25*k;tl.edge.material.opacity=.6+.4*Math.sin(t*25);}
+  for(let i=tides.length-1;i>=0;i--){const w=tides[i];
+    if(w.delay>0){w.delay-=dt;w.m.material.opacity=.15+.15*Math.sin(t*20);continue;}
+    w.m.material.opacity=.75;w.pos+=w.dir*11*dt;if(w.axis==='x')w.m.position.x=w.pos;else w.m.position.z=w.pos;
+    const pc=w.axis==='x'?pp.x:pp.z;
+    if(!w.hit&&Math.abs(pc-w.pos)<.8&&!st.dodge&&!st.jump){w.hit=true;hurtPlayer(32);const push=w.dir*2.5;const q={x:pp.x+(w.axis==='x'?push:0),z:pp.z+(w.axis==='z'?push:0)};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}burst(pp.x,1,pp.z,new THREE.Color(.6,2,2.2),14);}
+    if(Math.abs(w.pos)>23){scene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();tides.splice(i,1);}}
+  if(boss){const f=Math.max(0,boss.hp/boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
+function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
+  dropItem(namedItem('lastWatch'),x,z);for(let i=0;i<8;i++)dropGold(x+R(-2,2),z+R(-2,2),Math.floor(R(20,40)));dropItem(makeItem(rng()<.5?'epic':'rare'),x+1.5,z);
+  while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
+  boss=null;bossBeaten=true;$('bossBar').style.display='none';banner('Victory!');setTimeout(()=>{if(!st.dead)$('win').style.display='grid';},2500);}
+function resetBoss(){boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
+$('winGo').addEventListener('click',()=>{$('win').style.display='none';});
 function startWave(){wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Shellback Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Shellback Crabs over');$('wave').textContent='Wave '+wave;}
 
 // ================= effects =================
@@ -529,9 +601,9 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   e.hp-=d;num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
-  if(stun)e.stun=Math.max(e.stun,stun);
+  if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
   if(e.hp<=0)killEnemy(e);}
-function killEnemy(e){e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
+function killEnemy(e){if(e.def&&e.def.boss){onBossDeath(e);}e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,Math.floor(R(3,8)+wave));
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
@@ -603,7 +675,6 @@ function toggleInv(force){const o=force??!inv.classList.contains('open');inv.cla
 $('bagBtn').addEventListener('click',()=>toggleInv());$('invX').addEventListener('click',()=>toggleInv(false));
 function maybeDropItem(x,z){st.kills++;
   if(st.kills===3){dropItem(makeItem('magic'),x,z);return;}
-  if(wave>=3&&rng()<.02&&!st.hasLW){st.hasLW=true;dropItem(namedItem('lastWatch'),x,z);return;}
   if(rng()<.09)dropItem(makeItem(),x,z);}
 const pots=[];const potM=new THREE.MeshToonMaterial({color:'#e8364f',gradientMap:toonRamp,emissive:'#5a0010'}),corkM=new THREE.MeshToonMaterial({color:'#b88a5a',gradientMap:toonRamp});
 const potG=new THREE.SphereGeometry(.22,14,10),neckG=new THREE.CylinderGeometry(.07,.09,.18,8),corkG=new THREE.CylinderGeometry(.08,.08,.08,8);
@@ -638,10 +709,10 @@ const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.55
 function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',onResize);
 
-function reset(){st.hp=st.maxHp=200;st.lvl=1;st.xp=0;st.next=60;st.gold=0;st.dmg=22;st.buff=0;st.dead=false;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.pots=2;st.potCd=0;st.hit=null;for(const a of arrows)scene.remove(a.m);arrows.length=0;st.crit=.12;st.ms=0;st.regen=2;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};st.inv=[];st.eq={};st.kills=0;st.pick=null;st.hasLW=false;while(gLoot.length)removeGround(gLoot[0]);renderInv();toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;updPots();
+function reset(){resetBoss();st.hp=st.maxHp=200;st.lvl=1;st.xp=0;st.next=60;st.gold=0;st.dmg=22;st.buff=0;st.dead=false;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.pots=2;st.potCd=0;st.hit=null;for(const a of arrows)scene.remove(a.m);arrows.length=0;st.crit=.12;st.ms=0;st.regen=2;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};st.inv=[];st.eq={};st.kills=0;st.pick=null;st.hasLW=false;while(gLoot.length)removeGround(gLoot[0]);renderInv();toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;updPots();
   for(const e of enemies)scene.remove(e.g);enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;
   player.position.set(0,0,8);moving=false;$('dead').style.display='none';$('gold').textContent='0 gold';$('lvl').textContent='Lv 1';}
-$('again').addEventListener('click',reset);
+$('again').addEventListener('click',reset);$('winAgain').addEventListener('click',reset);
 let running=false;$('start').addEventListener('click',()=>{$('help').remove();running=true;});
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol)o.material=toonOf(o.material);});
@@ -658,7 +729,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     st.hp=Math.min(st.maxHp,st.hp+dt*st.regen);
     // waves
     const alive=enemies.filter(e=>!e.dead).length;
-    if(toSpawn===0&&alive===0){waveTimer-=dt;if(waveTimer<=0){startWave();waveTimer=3;}}
+    if(toSpawn===0&&alive===0&&!boss){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
+    updBossSys(dt);
     if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];makeEnemy(pickType(),s[0]+R(-1.5,1.5),s[1]+R(-1,1));toSpawn--;spawnTick=.35;}}
     // player movement
     let walking=false;const pp=player.position;
@@ -688,7 +760,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       const dx=pp.x-g.position.x,dz=pp.z-g.position.z,d=Math.hypot(dx,dz);
       const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
       const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;
-      if(e.stun<=0&&!st.jump){
+      if(df.boss){mvF=bossThink(e,d,dx,dz,p,dt);}
+      else if(e.stun<=0&&!st.jump){
         if(df.ranged){
           if(e.aim>0){e.aim-=dt;updAim(e);if(e.aim<=0)fireArrow(e);}
           else if(d>df.range){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
@@ -725,7 +798,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   // camera
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
-  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);sky.position.copy(camera.position);
+  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);if(shake>0){camera.position.x+=R(-1,1)*shake*.5;camera.position.y+=R(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // ambience
   const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}

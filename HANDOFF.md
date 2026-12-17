@@ -1,5 +1,20 @@
 # Handoff
 
+## 2026-12-17 · Claude (review of chat-visuals + Drowned Captain boss)
+- **Reviewed and merged ChatGPT's `chat-visuals`** (enemy attack poses, slash ribbons, War Cry crown, compass inlay, petals, paving). Tested: no errors. Crab recovery after a flip is handled by the main loop (rotation eases back when `flip` ends).
+- **Owner direction: PC first.** Phone support is no longer a goal (added to AGENTS.md).
+- **Drowned Captain boss** (`ENEMIES.captain`, boss system above `startWave`):
+  - Appears after wave 5 is cleared (`BOSS_WAVE`). Uses the Buccaneer model tinted gold at 2x size, with a code-built anchor. Boss health bar at the top with 50% and 25% marks.
+  - Phase 1: chases, melee swipes up close, and Anchor Slams: a red circle appears under the player, fills for 1.15 s, then deals heavy damage with screen shake.
+  - Phase 2 (below 50%): summons 6 crew; summons 4 more every 16 s if fewer than 3 adds are alive.
+  - Phase 3 (below 25%): every 8 s, two tide walls sweep across the courtyard (telegraphed for about 1 s). Dodge or jump through them.
+  - Stuns are capped at 0.35 s on bosses. No knockback.
+  - Death: big poof, guaranteed **Last Watch**, a Rare or Epic item, a pile of gold, then a Victory screen with "Keep fighting" (endless waves continue) or "Play again".
+  - The random Last Watch drop was removed.
+  - Test shortcut: `?boss` starts right at the boss.
+- Fixed the overbright mushroom caps (colors above 1.0 were blowing out to white).
+- Not yet tested in a browser: phases 2 and 3 (the slow test browser couldn't get the boss below 50%). Please playtest.
+
 ## 2026-12-17 · ChatGPT (chat-visuals, based on 64c54de)
 - Added procedural enemy attack poses, sword trails, Jump Attack shards, War Cry crown, a compass inlay, drifting petals and shaded paving. Rendering modules live in js/.
 - Chrome loaded the game and rendered Q/W/E/R without game console errors. In a controlled encounter both melee attacks triggered, the archer fired along the locked direction after a sidestep, and Jump Attack started a three-second crab flip.
@@ -60,7 +75,7 @@ Do these in order. One commit per task. After EACH task: load the game, confirm 
 5. **Linked enemy packs (pulls).** Place 5 to 7 packs of 3 to 6 enemies around the courtyard. Hitting or getting close to one enemy pulls its whole pack. Keep the current endless waves as an optional "wave mode" (URL ?waves).
 6. ~~Shellback Crab.~~ DONE by Claude, skip. Original note: Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
 7. ~~Drowned Archer.~~ DONE by Claude, skip. Original note: Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.
-8. **Drowned Captain boss.** Phases from docs/GAME_PLAN.md: anchor slam with red circle warnings; summons sailors below 50%; tide waves in lines below 25%. Boss health bar at the top. Guaranteed drop: Last Watch.
+8. ~~Drowned Captain boss.~~ DONE by Claude, skip. Original note: Phases from docs/GAME_PLAN.md: anchor slam with red circle warnings; summons sailors below 50%; tide waves in lines below 25%. Boss health bar at the top. Guaranteed drop: Last Watch.
 9. ~~Items and gear.~~ DONE by Claude (inventory, gear panel, tooltips, drops). Skip. Original note: Rarities: common (white), magic (blue), rare (yellow), epic (purple), legendary (orange), named (teal). Light beam and label on the ground. Click to pick up. 20-slot inventory and a gear panel (weapon, helm, chest) opened with I. Gear never auto-equips. Equipped stats change damage and health. Add Last Watch as the first named sword.
 
 Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.

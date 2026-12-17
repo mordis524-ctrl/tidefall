@@ -15,6 +15,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - Controls: hold left click to move, hold on an enemy to attack, Q W E R abilities (R is the ultimate), Space to dodge, 2 for potions, mouse wheel or pinch to zoom.
 
 ## Architecture rules (owner requirements)
+- **PC first.** The owner plays on PC with mouse and keyboard. Phone support is not required; don't spend effort on touch controls or phone performance.
 - **Data-driven: one definition, used everywhere.** Every ability, enemy, item, class and companion is defined once in a data file (planned: js/data/abilities.js, enemies.js, items.js, classes.js). Every instance reads from that definition. Changing Firebolt's size or an enemy's model in one place must change it everywhere in the game.
 - **Built for future co-op multiplayer (2 to 4 players).** Keep game rules (damage, health, cooldowns, loot rolls, enemy AI) separate from rendering and input, so a server can run them later. Don't let rendering code own game state.
 - **Zone-agnostic.** Systems and UI must work for any zone, not just Drowned Keep.
