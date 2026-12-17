@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tidefall · Companion meadow</title>
+<style>
+body{margin:0;overflow:hidden;background:#201635;color:#fff4d1;font:16px system-ui}
+main{position:fixed;left:4%;top:6%;background:#241538eb;padding:20px 24px;border-radius:20px;border:2px solid #ffdc91}
+small{letter-spacing:.24em;color:#ffcf75}h2{margin:4px 0 14px}
+button{font:inherit;font-weight:bold;cursor:pointer;padding:7px 17px;background:#514073;color:white;border:none;border-radius:16px}
+button[aria-pressed=true]{background:#ffcb69;color:#311942}
+output{display:block;margin-top:12px;color:#bbfff4}
+</style>
+<main><small>TIDEFALL</small><h2>Companion meadow</h2><div></div><output></output></main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {scene,renderer,camera,toonOf,outline,sun} from './js/core.js';
+import {PETS} from './js/data/pets.js';
+import {createPetSystem} from './js/pets/petSystem.js';
+
+camera.position.set(0,12,14);
+camera.lookAt(0,0,0);
+sun.position.set(-7,14,5);
+function shape(geo,color,x,y,z){
+  const m=new T.Mesh(geo,toonOf(new T.MeshStandardMaterial({color})));
+  m.position.set(x,y,z);
+  m.receiveShadow=m.castShadow=true;
+  scene.add(m);
+  return m;
+}
+shape(new T.CylinderGeometry(28,28,.5,64),'#71b99e',0,-.26,0);
+for(let i=0;i<48;i++){
+  const a=i*Math.PI/24;
+  shape(new T.CylinderGeometry(.43,.45,.1,6),'#c2e1aa',6*Math.cos(a),0,6*Math.sin(a));
+}
+const hero=shape(new T.CapsuleGeometry(.46,.85,6,12),'#693ceb',0,.9,0);
+outline(hero);
+const crown=shape(new T.TorusGeometry(.44,.085,8,24),'#ffdf62',0,0,0);
+crown.rotation.x=Math.PI/2;
+const enemies=[[-4,0],[4,0],[0,-4],[0,4]].map(([x,z])=>{
+  const g=shape(new T.DodecahedronGeometry(.68),'#fa5171',x,.7,z);
+  outline(g);
+  return {g,hp:30,spawn:1,dead:0};
+});
+const output=document.querySelector('output');
+let id,hits;
+const pets=createPetSystem({scene,toonOf,outline,getPlayer:()=>hero,getEnemies:()=>enemies,
+  damageEnemy(e,n){
+    e.hp-=n;
+    e.g.scale.setScalar(1.45);
+    if(e.hp<=0){e.dead=3;e.g.visible=false}
+    output.textContent=PETS[id].active.name+' · '+n+' damage · '+(++hits)+' hits';
+  }});
+for(const key of ['pip','nib']){
+  const b=document.createElement('button');
+  b.textContent=PETS[key].name;
+  b.onclick=()=>{
+    id=key;
+    hits=0;
+    pets.spawnPet(id);
+    output.textContent=PETS[id].active.name+' · Following';
+    for(const el of document.querySelectorAll('button')) el.setAttribute('aria-pressed',el===b);
+  };
+  document.querySelector('div').append(b);
+}
+document.querySelector('button').click();
+const clock=new T.Clock();
+let t=0;
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(.1,clock.getDelta());
+  t+=dt;
+  hero.position.set(3.4*Math.sin(t),.9,2.5*Math.sin(2*t));
+  crown.position.copy(hero.position);
+  crown.position.y=1.64;
+  for(const e of enemies){
+    e.g.scale.setScalar(Math.max(1,e.g.scale.x-dt*2));
+    if(e.dead && (e.dead-=dt)<=0){e.dead=0;e.hp=30;e.g.visible=true}
+  }
+  pets.update(dt);
+  renderer.render(scene,camera);
+});
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</html>
