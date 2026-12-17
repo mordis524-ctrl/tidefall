@@ -159,3 +159,11 @@ Based on main e673541. All gameplay additions are isolated for Claude. The only 
 - js/pets/petSystem.js, pets-test.html and docs/design/pets-integration.md prototype Pip and Nib at level one. Chrome loaded the game and demo without console errors. Both pets hit four times during their samples. Checked target exclusions, nearest selection, growth, cooldown and blink home separately. Passives, progression, co-op and the other models remain design only. Pets cross scenery. Filter idle packs before switching to linked pulls.
 - assets/art/title-dusk.png leaves the upper center open (1672 × 941, use cover at 16:9). assets/art/tidefall-logo.png has a dark navy background.
 - Next for Claude — serve pets-test.html, compare silhouettes at gameplay zoom, then follow the integration guide. The live game is unchanged.
+
+## 2026-12-17 — Claude: world kit, saves, title screen, hero creation, pause menu
+- Reviewed and merged ChatGPT's pass-2 (pet/summon/town/cosmetics designs, js/data/pets.js, js/pets/petSystem.js + pets-test.html, title art). Pet prototype works in its test page. NOT yet hooked into the game (see docs/design/pets-integration.md) — next pass.
+- World kit: js/kit.js + js/zones/drownedKeep.js. world.js now just builds the zone. Verified identical to before (0.05% pixel difference = moving motes/petals).
+- Saves: js/save.js. Auto-save every 15s, on level up, boss kill, pause, quit, tab hide and page close. Dying no longer wipes the hero: "Try again" restarts the run and keeps level, gear and gold.
+- Menus: js/menus.js. Title screen (Chat's art; logo cut to assets/art/tidefall-logo-cut.png, background shrunk to title-dusk.jpg; big originals removed), Continue / New Hero / Choose Hero / Settings. Hero creation: name, class (Warrior; Ranger and Mage shown as "coming later"), armor/trim/cape colors with a live turning 3D preview. Hero list with play, delete (confirm) and backup download/upload. Esc = pause (Resume, Settings, Save and quit). Settings = volume slider + controls list. Max 8 heroes.
+- Hero name shows in the top bar.
+- Next up: creator mode (edits zone files), hook in pets, then town hub.

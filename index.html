@@ -11,7 +11,7 @@
 </head>
 <body>
 <div id="load">Lighting the lanterns…</div>
-<div id="top"><h1>Tidefall</h1><span class="chip" id="wave">Wave 1</span><span class="chip" id="gold">0 gold</span><span class="chip" id="lvl">Lv 1</span><button class="chip" id="bagBtn" type="button">Bag · I</button><button class="chip" id="sndBtn" type="button" title="Sound (M)">🔊 Sound</button></div>
+<div id="top"><h1>Tidefall</h1><span class="chip" id="heroName"></span><span class="chip" id="wave">Wave 1</span><span class="chip" id="gold">0 gold</span><span class="chip" id="lvl">Lv 1</span><button class="chip" id="bagBtn" type="button">Bag · I</button><button class="chip" id="sndBtn" type="button" title="Sound (M)">🔊 Sound</button></div>
 <div id="lowhp"></div>
 <div id="bossBar"><div class="nm">The Drowned Captain</div><div class="bb"><i></i><b style="left:50%"></b><b style="left:25%"></b></div></div>
 <div id="win"><div><h2>Victory!</h2><p>The Drowned Captain sinks back into the tide.</p><button id="winGo" type="button">Keep fighting</button><button id="winAgain" class="alt" type="button">Play again</button></div></div>
@@ -31,15 +31,70 @@
     <button class="ab" id="aS" type="button"><small>Space</small><img src="assets/icons/dodge.png" alt=""><div class="cd"></div></button>
   </div>
 </div>
-<div id="dead"><div><h2>You fell</h2><button id="again" type="button">Try again</button></div></div>
-<div id="help"><div><h2>Tidefall</h2>
-<p>Click the ground to move. Hold to keep walking.</p>
-<p>Click an enemy to attack it.</p>
-<p>Hold the mouse on an enemy to keep attacking. Press <b>2</b> to drink a potion. Scroll the mouse wheel (or pinch on a phone) to zoom.</p>
-<p>Click item names on the ground to pick them up. Press <b>I</b> for your bag and gear.</p>
-<p><b>Q</b> Cleave · <b>W</b> Spin Attack · <b>E</b> Jump Attack · <b>R</b> War Cry (ultimate) · <b>Space</b> Dodge</p>
-<p>On a phone, tap the round buttons. Abilities aim at your cursor, or the nearest enemy on touch.</p>
-<p style="margin-top:12px"><button id="start" type="button">Fight</button></p></div></div>
+<div id="dead"><div><h2>You fell</h2><p>Your hero keeps their level, gear and gold.</p><button id="again" type="button">Try again</button></div></div>
+<!-- ===== menus (js/menus.js) ===== -->
+<div id="title" class="screen">
+  <img class="logo" src="assets/art/tidefall-logo-cut.png" alt="Tidefall">
+  <nav class="menu">
+    <button id="tContinue" type="button">Continue<small id="tContinueWho"></small></button>
+    <button id="tNew" type="button">New Hero</button>
+    <button id="tLoad" type="button">Choose Hero</button>
+    <button id="tSettings" type="button" class="alt">Settings</button>
+  </nav>
+</div>
+<div id="create" class="screen side">
+  <div class="panel">
+    <h2>Create your hero</h2>
+    <label class="lbl" for="cName">Name</label>
+    <input id="cName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Name your hero">
+    <div class="lbl">Class</div>
+    <div class="classes" id="cClass"></div>
+    <div class="lbl">Armor</div><div class="sw" id="cArmor"></div>
+    <div class="lbl">Trim</div><div class="sw" id="cTrim"></div>
+    <div class="lbl">Cape and plume</div><div class="sw" id="cCape"></div>
+    <div class="row"><button id="cBack" type="button" class="alt">Back</button><button id="cGo" type="button">Begin adventure</button></div>
+  </div>
+</div>
+<div id="select" class="screen">
+  <div class="panel wide">
+    <h2>Your heroes</h2>
+    <div id="sList"></div>
+    <div class="row"><button id="sBack" type="button" class="alt">Back</button><button id="sNew" type="button" class="alt">New Hero</button></div>
+    <div class="row small"><button id="sExport" type="button" class="link">Download a backup of all heroes</button><button id="sImport" type="button" class="link">Load a backup file</button><input id="sFile" type="file" accept=".json,application/json" hidden></div>
+  </div>
+</div>
+<div id="pause" class="screen dim">
+  <div class="panel">
+    <h2>Paused</h2>
+    <button id="pResume" type="button">Resume</button>
+    <button id="pSettings" type="button" class="alt">Settings</button>
+    <button id="pQuit" type="button" class="alt">Save and quit to title</button>
+  </div>
+</div>
+<div id="settings" class="screen dim">
+  <div class="panel">
+    <h2>Settings</h2>
+    <label class="lbl" for="volR">Volume <span id="volV"></span></label>
+    <input id="volR" type="range" min="0" max="100" step="5">
+    <div class="lbl">Controls</div>
+    <div class="keys">
+      <span>Move</span><b>Hold left click on the ground</b>
+      <span>Attack</span><b>Click or hold on an enemy</b>
+      <span>Cleave · Spin · Jump · War Cry</span><b>Q · W · E · R</b>
+      <span>Dodge</span><b>Space</b>
+      <span>Potion</span><b>2</b>
+      <span>Bag and gear</span><b>I</b>
+      <span>Pick up loot</span><b>Click its name</b>
+      <span>Zoom</span><b>Mouse wheel</b>
+      <span>Sound on/off</span><b>M</b>
+      <span>Pause</span><b>Esc</b>
+    </div>
+    <button id="setBack" type="button">Back</button>
+  </div>
+</div>
+<div id="confirm" class="screen dim">
+  <div class="panel"><p id="cfText"></p><div class="row"><button id="cfNo" type="button" class="alt">Cancel</button><button id="cfYes" type="button" class="danger">Delete</button></div></div>
+</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="js/main.js"></script>

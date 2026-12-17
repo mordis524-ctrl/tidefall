@@ -99,4 +99,10 @@ export function cycleVolume() {
   try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
   return vol;
 }
-export function volumeLabel() { return vol >= 1 ? '🔊 Sound' : vol > 0 ? '🔉 Sound' : '🔇 Muted'; }
+export function volumeLabel() { return vol >= .75 ? '🔊 Sound' : vol > 0 ? '🔉 Sound' : '🔇 Muted'; }
+export function getVolume() { return vol; }
+export function setVolume(v) {
+  init(); vol = Math.max(0, Math.min(1, v));
+  if (master) master.gain.value = vol * .55;
+  try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
+}

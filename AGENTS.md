@@ -11,6 +11,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 ## The game
 - A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.
 - Entry point: `index.html` (page layout only). Play it by opening the GitHub Pages link or serving the folder locally (ES modules don't load from file://).
+- **No real money inside the game, ever.** Summons, pets, skins and cosmetics are all earned by playing. Selling the game itself once is fine.
 - **File map:**
   - `css/game.css`: all styling.
   - `js/data/enemies.js`, `js/data/items.js`, `js/data/abilities.js`: game data. Change values here; every copy in the game follows.
@@ -21,7 +22,11 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
   - `js/combatFx.js`, `js/enemyMotion.js`, `js/courtyard.js`: ability effects, enemy attack poses, courtyard details.
   - `js/keepKit.js` (addWall, addBrokenWall, addTower: reusable pieces that return their colliders), `js/blossomCorner.js`, `js/glowFlora.js`: world pieces.
   - `js/audio.js`: all sound effects, synthesized in code. Call `sfx('name')`; add new sounds to the SOUNDS table. `js/lowHealth.js`: low-health warning.
-  - Test shortcuts: `?wave=N`, `?boss`, `?hp=20` (start at 20% health).
+  - **World kit:** `js/kit.js` holds every placeable world piece by name (wallRun, gate, tower, rubble, runeDais, blossomTree, glowFlora, torch, banner, grassAndFlowers, shoreRocks, dock, wreck, sea, motes, coastTerrain...). Each builder registers its own colliders.
+  - **Zone files:** `js/zones/*.js` list a zone's pieces in order plus playerStart, bossSpawn and enemySpawns. `js/world.js` builds the current zone. New areas = new zone file, not new code. Pieces share one random stream, so reordering changes later random details.
+  - **Saves:** `js/save.js` (heroes in localStorage key `tf_save_v1`, backup download/upload). Hero data has empty slots ready for pets, town, cosmetics, collection and currency.
+  - **Menus:** `js/menus.js` (title, hero creation, hero list, pause on Esc, settings). It only talks to the game through hooks passed from main.js.
+  - Test shortcuts: `?wave=N`, `?boss`, `?hp=20` (start at 20% health), `?play`. Any of these skip the menus with a throwaway "Tester" hero that is never saved.
 - Shared values are exported from the module that owns them. Never reassign an imported value; change it in its own module or expose a function.
 - Look: magical dusk, bright and whimsical (World of Warcraft meets glowing fantasy). Don't change the art direction, controls or ability list without the owner asking.
 - Controls: hold left click to move, hold on an enemy to attack, Q W E R abilities (R is the ultimate), Space to dodge, 2 for potions, mouse wheel or pinch to zoom.

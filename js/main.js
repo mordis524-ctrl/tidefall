@@ -1,4 +1,6 @@
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
+import {saveHero,newHero} from './save.js';
+import {initMenus,openPause,menuOpen,toTitle} from './menus.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
@@ -19,10 +21,10 @@ const player=new THREE.Group();scene.add(player);
 const steel=new THREE.MeshStandardMaterial({color:'#9fb0c8',metalness:.7,roughness:.3});
 const gold=new THREE.MeshStandardMaterial({color:'#e0a83a',metalness:.8,roughness:.3});
 const P={};
-{const body=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.6,6,14),steel);body.position.y=1.05;player.add(body);
-  const belt=new THREE.Mesh(new THREE.TorusGeometry(.37,.06,6,18),gold);belt.rotation.x=Math.PI/2;belt.position.y=.82;player.add(belt);
+{const body=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.6,6,14),steel);body.position.y=1.05;player.add(body);P.body=body;
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(.37,.06,6,18),gold);belt.rotation.x=Math.PI/2;belt.position.y=.82;player.add(belt);P.belt=belt;
   const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),steel);head.position.y=1.76;player.add(head);
-  const crest=new THREE.Mesh(new THREE.BoxGeometry(.06,.25,.45),new THREE.MeshStandardMaterial({color:'#d43a4a'}));crest.position.y=2.02;player.add(crest);
+  const crest=new THREE.Mesh(new THREE.BoxGeometry(.06,.25,.45),new THREE.MeshStandardMaterial({color:'#d43a4a'}));crest.position.y=2.02;player.add(crest);P.crest=crest;
   const visor=new THREE.Mesh(new THREE.BoxGeometry(.3,.05,.1),glowMat(.6,1.9,2.5));visor.position.set(0,1.77,.24);player.add(visor);
   for(const s of [-1,1]){const pad=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),gold);pad.scale.set(1.2,.8,1.1);pad.position.set(.42*s,1.47,0);player.add(pad);}
   const cape=new THREE.Mesh(new THREE.PlaneGeometry(.85,1.25,4,6).translate(0,-.62,0),new THREE.MeshStandardMaterial({color:'#c0304a',roughness:.8,side:THREE.DoubleSide}));cape.position.set(0,1.55,-.32);player.add(cape);P.cape=cape;
@@ -45,7 +47,7 @@ function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1
 const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:0,depthWrite:false}));marker.position.y=.06;scene.add(marker);
 function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
-function press(e,first){const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
+function press(e,first){if(!running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first){const en=pickEnemy(p);if(en){st.target=en;moving=false;return;}}
   if(st.target&&!first)return;
   st.target=null;moveTo.copy(p);moving=true;if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
@@ -58,7 +60,7 @@ cv.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clien
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{const kl=e.key.toLowerCase();if(kl==='i'){toggleInv();return;}if(kl==='escape'){toggleInv(false);return;}if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(menuOpen())return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}if(!running)return;if(kl==='i'){toggleInv();return;}if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -121,7 +123,7 @@ function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;con
   m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:Math.round(e.def.dmg+wave*e.def.dmgW)});}
 const SPAWNS=ZONE.enemySpawns;
 let wave=0,waveTimer=1.5,toSpawn=0,spawnTick=0;
-const START_WAVE=Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;if(new URLSearchParams(location.search).has('boss'))wave=5;
+const START_WAVE=new URLSearchParams(location.search).has('boss')?6:Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;
 // ================= the Drowned Captain (boss) =================
 const BOSS_WAVE=5;const PARAMS=new URLSearchParams(location.search);
 let boss=null,bossBeaten=false,shake=0;const teles=[],tides=[];
@@ -179,7 +181,7 @@ function updBossSys(dt){const pp=player.position;
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
   dropItem(namedItem('lastWatch'),x,z);for(let i=0;i<8;i++)dropGold(x+R(-2,2),z+R(-2,2),Math.floor(R(20,40)));dropItem(makeItem(rng()<.5?'epic':'rare'),x+1.5,z);
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
-  boss=null;bossBeaten=true;$('bossBar').style.display='none';banner('Victory!');setTimeout(()=>{if(!st.dead)$('win').style.display='grid';},2500);}
+  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;saveNow();}$('bossBar').style.display='none';banner('Victory!');setTimeout(()=>{if(!st.dead)$('win').style.display='grid';},2500);}
 function resetBoss(){boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});
 function startWave(){sfx('wave');wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Shellback Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Shellback Crabs over');$('wave').textContent='Wave '+wave;}
@@ -289,7 +291,7 @@ function updPots(){$('potN').textContent=st.pots;}
 const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
 function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}
 function gainXp(v){st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
-  banner('Level '+st.lvl+'!');ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
+  banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 function hurtPlayer(d){if(st.invuln>0||st.dead||st.dodge)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
@@ -311,23 +313,49 @@ const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.55
 function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',onResize);
 
-function reset(){resetBoss();st.hp=st.maxHp=200;st.lvl=1;st.xp=0;st.next=60;st.gold=0;st.dmg=22;st.buff=0;st.dead=false;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.pots=2;st.potCd=0;st.hit=null;for(const a of arrows)scene.remove(a.m);arrows.length=0;st.crit=.12;st.ms=0;st.regen=2;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};st.inv=[];st.eq={};st.kills=0;st.pick=null;st.hasLW=false;while(gLoot.length)removeGround(gLoot[0]);renderInv();toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;updPots();
-  for(const e of enemies)scene.remove(e.g);enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;
-  player.position.set(0,0,8);moving=false;$('dead').style.display='none';$('gold').textContent='0 gold';$('lvl').textContent='Lv 1';}
-$('again').addEventListener('click',reset);$('winAgain').addEventListener('click',reset);
-let running=false;$('start').addEventListener('click',()=>{$('help').remove();running=true;});
+// ================= heroes, saving, runs =================
+let hero=null,quickHero=false,saveT=15,saveSoon=false,paused=false,showcase=null;
+const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb','pots','inv','eq','kills','hasLW'];
+// Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
+function applyColors(c){P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
+function applyHero(h){hero=h;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyColors(h.colors);
+  $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
+function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
+function saveNow(){if(!hero||quickHero)return;heroSnapshot();saveHero(hero);saveT=15;saveSoon=false;}
+// Clear the current run (enemies, loot on the ground, boss) but keep the hero.
+function clearRun(){resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+  for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
+  for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
+  player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);player.rotation.set(0,0,0);moving=false;$('dead').style.display='none';}
+function restartRun(){clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
+$('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
+let running=false;
+initMenus({
+  play(h){quickHero=false;applyHero(h);restartRun();},
+  quit(){saveNow();clearRun();running=false;paused=false;hero=null;},
+  setPaused(p){paused=p;running=!p&&!!hero;if(p)saveNow();},
+  preview(colors){showcase=colors;if(colors){applyColors(colors);player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);}},
+  toast,
+  volumeChanged(){$('sndBtn').textContent=volumeLabel();},
+});
+addEventListener('beforeunload',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
+// Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
+if(['wave','boss','hp','play'].some(k=>PARAMS.has(k))){quickHero=true;applyHero(newHero({name:'Tester'}));restartRun();quickHero=true;
+  {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
+else toTitle();
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol)o.material=toonOf(o.material);});
 // ================= loop =================
 const clock=new THREE.Clock();let t=0,walkT=0;
 const camOff=new THREE.Vector3(),camPos=new THREE.Vector3(),dir=new THREE.Vector3();
-player.position.set(0,0,8);camera.position.set(0,17,21);
-{const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);} // test shortcut: ?hp=20 starts at 20% health
+if(!hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);camera.position.set(0,17,21);
 
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 const potCdEl=$('aP').querySelector('.cd');const cdEls={};for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 
 function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
+  if(running&&hero){hero.playTime=(hero.playTime||0)+dt;saveT-=dt;if(saveT<=0||saveSoon)saveNow();}
   if(running&&!st.dead){
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
     st.hp=Math.min(st.maxHp,st.hp+dt*st.regen);
@@ -400,9 +428,12 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
+  if(showcase){// hero creation: close-up that slowly turns the hero, framed to the right of the menu panel
+    player.rotation.y+=dt*.7;camPos.set(player.position.x,3,player.position.z+6.6);camera.position.lerp(camPos,1-Math.exp(-dt*5));camera.lookAt(player.position.x-2,1.1,player.position.z);
+  }else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
-  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);if(shake>0){camera.position.x+=R(-1,1)*shake*.5;camera.position.y+=R(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
+  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*.5;camera.position.y+=R(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // ambience
   const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}
