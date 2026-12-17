@@ -1,0 +1,102 @@
+// Sound effects, synthesized in code with Web Audio (no sound files to load).
+// Call sfx('name') anywhere. Sounds are throttled so big fights don't turn into noise.
+// Volume steps: 1 -> .5 -> 0 (muted), saved in localStorage 'tf_vol'.
+
+let ctx = null, master = null, noiseBuf = null;
+let vol = 1;
+try { const v = parseFloat(localStorage.getItem('tf_vol')); if (!isNaN(v)) vol = v; } catch (e) { /* storage blocked */ }
+
+function init() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  ctx = new AC();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4;
+  master = ctx.createGain(); master.gain.value = vol * .55;
+  master.connect(comp); comp.connect(ctx.destination);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+// Browsers only allow sound after the player clicks or presses a key.
+addEventListener('pointerdown', init); addEventListener('keydown', init);
+
+// ---- building blocks ----
+function env(g, t, a, peak, dur) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function tone({ type = 'sine', f = 440, f2 = null, dur = .2, a = .005, peak = .3, delay = 0, detune = 0 }) {
+  const t = ctx.currentTime + delay;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  env(g, t, a, peak, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+}
+function noise({ dur = .2, a = .005, peak = .3, delay = 0, type = 'bandpass', f = 1000, f2 = null, q = 1 }) {
+  const t = ctx.currentTime + delay;
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+  const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = ctx.createGain(); env(g, t, a, peak, dur);
+  s.connect(fl); fl.connect(g); g.connect(master);
+  s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+}
+const vary = (x, amt = .08) => x * (1 + (Math.random() * 2 - 1) * amt);
+
+// ---- the sounds ----
+const SOUNDS = {
+  swing: () => noise({ dur: .16, peak: .22, f: vary(900), f2: 2600, q: 1.4 }),
+  hit: () => { tone({ type: 'triangle', f: vary(170), f2: 60, dur: .12, peak: .35 }); noise({ dur: .07, peak: .25, f: 2200, q: .8 }); },
+  crit: () => { tone({ type: 'triangle', f: vary(220), f2: 70, dur: .16, peak: .42 }); noise({ dur: .1, peak: .3, f: 3200, q: .8 }); tone({ type: 'sine', f: 1320, dur: .18, peak: .08, delay: .01 }); },
+  block: () => { tone({ type: 'square', f: vary(880, .03), dur: .14, peak: .07 }); tone({ type: 'sine', f: 1760, dur: .25, peak: .08 }); },
+  cleave: () => { noise({ dur: .28, peak: .32, f: 500, f2: 3000, q: 1.2 }); tone({ type: 'sawtooth', f: 140, f2: 90, dur: .18, peak: .05 }); },
+  spin: () => { noise({ dur: .4, peak: .22, f: 500, f2: 2400, q: 1.2 }); tone({ type: 'sawtooth', f: 110, f2: 160, dur: .4, peak: .04 }); },
+  jump: () => noise({ dur: .35, peak: .18, f: 400, f2: 1800, q: 1 }),
+  land: () => { tone({ type: 'sine', f: 110, f2: 38, dur: .35, peak: .55 }); noise({ dur: .3, peak: .3, type: 'lowpass', f: 900, f2: 200 }); },
+  warcry: () => {
+    for (const [f, dt] of [[147, 0], [220, 0], [294, .02]]) tone({ type: 'sawtooth', f, f2: f * 1.04, dur: .9, a: .06, peak: .07, delay: dt });
+    tone({ type: 'sine', f: 70, f2: 40, dur: .7, peak: .5 }); noise({ dur: .6, peak: .15, type: 'lowpass', f: 700, f2: 150 });
+  },
+  dodge: () => noise({ dur: .22, peak: .2, f: 1500, f2: 4500, q: 2 }),
+  potion: () => {
+    for (let i = 0; i < 4; i++) tone({ type: 'sine', f: vary(300 + i * 90, .05), f2: 520 + i * 90, dur: .08, peak: .18, delay: i * .07 });
+    tone({ type: 'sine', f: 1046, dur: .5, peak: .1, delay: .3 }); tone({ type: 'sine', f: 1568, dur: .6, peak: .07, delay: .36 });
+  },
+  levelup: () => { [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, dur: .45, peak: .16, delay: i * .09 })); tone({ type: 'sine', f: 2093, dur: .8, peak: .06, delay: .36 }); },
+  coin: () => { tone({ type: 'square', f: vary(1318, .02), dur: .07, peak: .05 }); tone({ type: 'square', f: 1760, dur: .16, peak: .05, delay: .06 }); },
+  loot: () => { [784, 1175].forEach((f, i) => tone({ type: 'sine', f, dur: .35, peak: .1, delay: i * .08 })); },
+  lootRare: () => { [659, 988, 1318, 1760].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .11, delay: i * .07 })); noise({ dur: .6, peak: .06, type: 'highpass', f: 6000 }); },
+  pickup: () => { tone({ type: 'triangle', f: 600, f2: 900, dur: .1, peak: .14 }); },
+  hurt: () => { tone({ type: 'triangle', f: vary(130), f2: 70, dur: .14, peak: .3 }); noise({ dur: .08, peak: .15, type: 'lowpass', f: 1200 }); },
+  poof: () => noise({ dur: .3, peak: .14, type: 'lowpass', f: 1400, f2: 300 }),
+  arrow: () => { tone({ type: 'triangle', f: 330, f2: 300, dur: .12, peak: .12 }); noise({ dur: .15, peak: .08, f: 3000, f2: 5000, q: 3, delay: .02 }); },
+  telegraph: () => { tone({ type: 'sawtooth', f: 55, f2: 110, dur: .9, a: .2, peak: .09 }); noise({ dur: .9, a: .3, peak: .08, type: 'lowpass', f: 200, f2: 800 }); },
+  slam: () => { tone({ type: 'sine', f: 80, f2: 30, dur: .6, peak: .7 }); noise({ dur: .5, peak: .4, type: 'lowpass', f: 1200, f2: 120 }); },
+  wave: () => { tone({ type: 'sine', f: 196, dur: 1.4, a: .01, peak: .2 }); tone({ type: 'sine', f: 294, dur: 1.2, peak: .08, delay: .02 }); tone({ type: 'sine', f: 588, dur: .8, peak: .04 }); },
+  boss: () => { tone({ type: 'sawtooth', f: 90, f2: 60, dur: 1.2, a: .15, peak: .12 }); tone({ type: 'sawtooth', f: 134, f2: 88, dur: 1.2, a: .15, peak: .08 }); noise({ dur: 1.2, a: .2, peak: .12, type: 'lowpass', f: 500, f2: 150 }); },
+  victory: () => { [392, 523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, dur: i === 4 ? 1.2 : .3, peak: .17, delay: i * .14 })); },
+  death: () => { [392, 330, 262, 196].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .14, delay: i * .22 })); },
+  heartbeat: () => { tone({ type: 'sine', f: 62, f2: 40, dur: .14, peak: .5 }); tone({ type: 'sine', f: 58, f2: 38, dur: .16, peak: .38, delay: .2 }); },
+};
+
+// Throttle: the same sound can't restart faster than this (seconds).
+const GAP = { hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05 };
+const last = {};
+
+export function sfx(name) {
+  if (!ctx || vol <= 0 || !SOUNDS[name]) return;
+  const now = ctx.currentTime;
+  if (now - (last[name] ?? -1) < (GAP[name] ?? .03)) return;
+  last[name] = now;
+  try { SOUNDS[name](); } catch (e) { /* never let sound break the game */ }
+}
+
+export function cycleVolume() {
+  init();
+  vol = vol >= 1 ? .5 : vol > 0 ? 0 : 1;
+  if (master) master.gain.value = vol * .55;
+  try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
+  return vol;
+}
+export function volumeLabel() { return vol >= 1 ? '🔊 Sound' : vol > 0 ? '🔉 Sound' : '🔇 Muted'; }

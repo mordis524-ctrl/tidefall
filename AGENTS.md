@@ -19,6 +19,9 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
   - `js/world.js`: the courtyard, water, props, colliders and walkability (`collide`, `walkable`, `groundY`).
   - `js/main.js`: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
   - `js/combatFx.js`, `js/enemyMotion.js`, `js/courtyard.js`: ability effects, enemy attack poses, courtyard details.
+  - `js/keepKit.js` (addWall, addBrokenWall, addTower: reusable pieces that return their colliders), `js/blossomCorner.js`, `js/glowFlora.js`: world pieces.
+  - `js/audio.js`: all sound effects, synthesized in code. Call `sfx('name')`; add new sounds to the SOUNDS table. `js/lowHealth.js`: low-health warning.
+  - Test shortcuts: `?wave=N`, `?boss`, `?hp=20` (start at 20% health).
 - Shared values are exported from the module that owns them. Never reassign an imported value; change it in its own module or expose a function.
 - Look: magical dusk, bright and whimsical (World of Warcraft meets glowing fantasy). Don't change the art direction, controls or ability list without the owner asking.
 - Controls: hold left click to move, hold on an enemy to attack, Q W E R abilities (R is the ultimate), Space to dodge, 2 for potions, mouse wheel or pinch to zoom.

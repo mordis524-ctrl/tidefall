@@ -141,3 +141,9 @@ Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
 - Merged ChatGPT's glow flora (js/glowFlora.js, branch chat-glow-flora) as-is. Owner likes the colors without extra glow.
 - Ported ChatGPT's blossom corner (js/blossomCorner.js, from chat-blossom-test) into js/world.js, replacing the old tree. The amber crystal from that branch was dropped; glowFlora already places amber at [-16,-6].
 - Workflow that worked: Chat branches from latest main, puts new visuals in its own file, pushes a branch; Claude screenshots, rates and merges.
+
+## 2026-12-17 — Claude: walls, sound, low-health warning
+- Merged ChatGPT's wall kit (js/keepKit.js, branch chat-walls). Claude made the battlement caps cel-shaded with brick-matched tones (were flat tan). Barnacles/seaweed/banners from the brief were not in Chat's version; can be added to keepKit later.
+- New js/audio.js: synthesized sound effects (swing, hit, crit, block, every ability, dodge, land, potion, level up, coin, loot, rare loot, pickup, hurt, poof, arrow, boss telegraph/slam/roar, wave, victory, death, heartbeat). Throttled per sound. Volume button in the top bar (and M key) cycles full / half / mute, saved in localStorage 'tf_vol'.
+- New js/lowHealth.js: under 30% health the screen edges pulse red with a heartbeat that speeds up as health drops, and the potion button pulses if you have potions.
+- New test shortcut ?hp=20.
