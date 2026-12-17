@@ -1,11 +1,12 @@
 // Pieces use world-space base centers. Only the caller registers their footprints.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { M, glowMat, outline } from './core.js';
+import { M, glowMat, outline, toonOf, texNoise } from './core.js';
 
-const trim = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true });
+// Cel-shaded like the rest of the keep; a light noise map keeps the cap stones from looking like flat plastic.
+const trim = toonOf(new THREE.MeshStandardMaterial({ vertexColors: true, map: texNoise }));
 const amber = glowMat(2.6, 1.5, .5);
-const slate = '#51465c', limestone = '#dbc0a2', ashlar = '#998075', brass = '#e7aa54';
+const slate = '#5c4660', limestone = '#c49a82', ashlar = '#9a7068', brass = '#e7aa54';
 
 function mesh(parent, geometry, material, y, edge = 0) {
   const part = new THREE.Mesh(geometry, material);
