@@ -14,6 +14,11 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - Look: magical dusk, bright and whimsical (World of Warcraft meets glowing fantasy). Don't change the art direction, controls or ability list without the owner asking.
 - Controls: left click to move or attack, Q W E R abilities (R is the ultimate), Space to dodge, 1 for potions (planned).
 
+## Architecture rules (owner requirements)
+- **Data-driven: one definition, used everywhere.** Every ability, enemy, item, class and companion is defined once in a data file (planned: js/data/abilities.js, enemies.js, items.js, classes.js). Every instance reads from that definition. Changing Firebolt's size or an enemy's model in one place must change it everywhere in the game.
+- **Built for future co-op multiplayer (2 to 4 players).** Keep game rules (damage, health, cooldowns, loot rolls, enemy AI) separate from rendering and input, so a server can run them later. Don't let rendering code own game state.
+- **Zone-agnostic.** Systems and UI must work for any zone, not just Drowned Keep.
+
 ## While you work
 - Keep changes small and focused on the task.
 - Don't rewrite systems you weren't asked to touch.

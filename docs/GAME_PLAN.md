@@ -18,3 +18,7 @@ Full plan: https://claude.ai/artifact/YUTaMcH5rs75ZZ1PsAetBL
 - **Named items:** the first is **Last Watch**, a sword. Bosses always drop a guaranteed reward.
 - **Not hard-coded to one zone:** Drowned Keep is the first zone, but systems and UI must work for many zones.
 - **Companions and pets** are a core long-term feature.
+
+## Long-term technical goals
+- Co-op multiplayer for 2 to 4 players (needs a small game server later; GitHub Pages only hosts the game files).
+- Data-driven content: change one ability, enemy or item definition and it updates everywhere.
