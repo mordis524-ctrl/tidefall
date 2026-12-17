@@ -4,7 +4,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 // ---- model library: one definition per model, used by every copy in the game ----
-const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9}};
+// anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
+// A missing file is skipped, so the game works before it exists.
+const HERO_F_ANIMS={idle:'assets/models/anim_f_idle.glb',slash:'assets/models/anim_f_slash.glb'};
+const HERO_M_ANIMS={idle:'assets/models/anim_m_idle.glb',slash:'assets/models/anim_m_slash.glb'};
+const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9},
+  heroF:{url:'assets/models/hero_f.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroM:{url:'assets/models/hero_m.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
+  heroFRobe:{url:'assets/models/hero_f_robe.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroMRobe:{url:'assets/models/hero_m_robe.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS}};
 const gltfLoader=new GLTFLoader();
 for(const [key,def] of Object.entries(MODELS)){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
@@ -13,7 +19,11 @@ for(const [key,def] of Object.entries(MODELS)){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}
     const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
-    def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;def.ready=true;
+    def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;
+    const extra=Object.entries(def.anims||{});
+    Promise.allSettled(extra.map(([name,url])=>gltfLoader.loadAsync(url).then(a=>{const c=a.animations[0];if(!c)return;
+      c.tracks=c.tracks.filter(tr=>!/hips\.position$/i.test(tr.name)); // keep this model's own hip height
+      c.name=name;clips[name]=c;}))).then(()=>{def.ready=true;});
   },undefined,err=>{console.warn('Model failed, using fallback shape:',def.url);});}
 const tintCache=new Map();
 function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;

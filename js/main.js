@@ -1,4 +1,5 @@
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
+import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
 import {initMenus,openPause,menuOpen,toTitle} from './menus.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
@@ -33,8 +34,10 @@ const P={};
   const sword=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.1,1.3,.03),glowMat(.7,1.9,2.6));blade.position.y=.7;sword.add(blade);
   sword.add(new THREE.Mesh(new THREE.BoxGeometry(.36,.06,.08),gold));sword.rotation.set(.9,0,-.2);sword.position.set(0,-.25,.1);arm.add(sword);
   player.traverse(o=>{if(o.isMesh)o.castShadow=true;});outline(player,.06);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.58,.7,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#6fe0ff',transparent:true,opacity:.6,depthWrite:false}));ring.position.y=.04;player.add(ring);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.58,.7,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#6fe0ff',transparent:true,opacity:.6,depthWrite:false}));ring.position.y=.04;ring.userData.keep=true;player.add(ring);
   const pl=new THREE.PointLight('#7fdcff',3,4,2);pl.position.set(.5,1.4,.4);player.add(pl);}
+// The Meshy hero model (hides the code-built hero above once it has loaded).
+const heroModel=createHero(player);let heroWalk=false;
 
 const st={hp:200,maxHp:200,lvl:1,xp:0,next:60,gold:0,dmg:22,buff:0,invuln:0,dead:false,
   cd:{Q:0,W:0,E:0,R:0,S:0},crit:.12,ms:0,regen:2,gb:{dmg:0,hp:0,crit:0,ms:0,regen:0},inv:[],eq:{},kills:0,pick:null,pots:2,potCd:0,hit:null,spin:0,spinTick:0,jump:null,dodge:null,swing:0,atkCd:0,target:null};
@@ -317,8 +320,10 @@ addEventListener('resize',onResize);
 let hero=null,quickHero=false,saveT=15,saveSoon=false,paused=false,showcase=null;
 const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb','pots','inv','eq','kills','hasLW'];
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
-function applyColors(c){P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
-function applyHero(h){hero=h;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyColors(h.colors);
+function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
+// look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
+function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null});if(h.colors)applyColors(h.colors);}
+function applyHero(h){hero=h;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
 function saveNow(){if(!hero||quickHero)return;heroSnapshot();saveHero(hero);saveT=15;saveSoon=false;}
@@ -335,7 +340,7 @@ initMenus({
   quit(){saveNow();clearRun();running=false;paused=false;hero=null;},
   setPaused(p){paused=p;running=!p&&!!hero;if(p)saveNow();},
   openEditor(){saveNow();const z=ZONE.id||'';location.href=z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep');},
-  preview(colors){showcase=colors;if(colors){applyColors(colors);player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);}},
+  preview(look){showcase=look;if(look){applyLook(look);player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);}},
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},
 });
@@ -382,12 +387,12 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
       if(dir.lengthSq()>0){const sp=(st.spin>0?5:6.5)*(1+st.ms);const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
-      pp.y=groundY(pp.x,pp.z)+(walking?Math.abs(Math.cos(walkT))*.06:0);}
+      pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<2.4){visuals.strike(pp, e.g.position);damageEnemy(e,st.dmg,pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
     if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;if(st.spinTick<=0){st.spinTick=.25;sfx('swing');
         for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<3)damageEnemy(e,st.dmg*.7,pp,2);}}
     const sw=walking?Math.sin(walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(t*3)*.05;
-    P.arm.rotation.x=st.swing>0?-1.8*Math.sin((st.swing/.25)*Math.PI):(st.spin>0?-1.2:0);
+    P.arm.rotation.x=st.swing>0?-1.8*Math.sin((st.swing/.25)*Math.PI):(st.spin>0?-1.2:0);heroWalk=walking;
     // enemies
     for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
       if(e.dead){clearAim(e);e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*5));if(e.dead>.25){scene.remove(g);enemies.splice(i,1);}continue;}
@@ -432,6 +437,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
+  heroModel.update(dt,{walking:heroWalk&&running&&!st.dead,speed:1.15*(1+st.ms),swing:st.swing,spin:st.spin});
   if(editorTick){editorTick(dt,t);}
   else if(showcase){// hero creation: close-up that slowly turns the hero, framed to the right of the menu panel
     player.rotation.y+=dt*.7;camPos.set(player.position.x,3,player.position.z+6.6);camera.position.lerp(camPos,1-Math.exp(-dt*5));camera.lookAt(player.position.x-2,1.1,player.position.z);

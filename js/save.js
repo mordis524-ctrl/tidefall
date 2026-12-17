@@ -24,16 +24,16 @@ function migrate(db) {
 }
 
 // Everything a hero carries between sessions. New systems add their own empty slot here.
-export function newHero({ name, cls = 'warrior', colors }) {
+export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventurer', hair = null }) {
   const now = Date.now();
   return fillDefaults({
     id: 'h' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36),
-    name: (name || 'Hero').slice(0, 16), cls, colors, created: now, played: now, playTime: 0,
+    name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, created: now, played: now, playTime: 0,
   });
 }
 function fillDefaults(h) {
   const d = {
-    cls: 'warrior', colors: { armor: '#9fb0c8', trim: '#e0a83a', cape: '#c0304a' }, playTime: 0,
+    cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
     // hero progress
     lvl: 1, xp: 0, next: 60, gold: 0, dmg: 22, maxHp: 200, crit: .12, ms: 0, regen: 2,
     gb: { dmg: 0, hp: 0, crit: 0, ms: 0, regen: 0 }, pots: 2, inv: [], eq: {}, kills: 0, hasLW: false,

@@ -2,6 +2,7 @@
 // The game (js/main.js) passes in hooks; menus never touch game state directly.
 import { listHeroes, lastHero, newHero, saveHero, deleteHero, exportSaves, importSaves, MAX_HEROES } from './save.js';
 import { getVolume, setVolume, sfx } from './audio.js';
+import { OUTFITS, HAIR_COLORS } from './heroModel.js';
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['title', 'create', 'select', 'pause', 'settings', 'confirm'];
@@ -13,20 +14,13 @@ const CLASSES = [
   { id: 'ranger', name: 'Ranger', note: 'Coming later', locked: true },
   { id: 'mage', name: 'Mage', note: 'Coming later', locked: true },
 ];
-// Color choices for the hero (armor, trim, cape and plume).
-export const PALETTE = {
-  armor: ['#9fb0c8', '#c9d4e6', '#6c7a96', '#a8794f', '#6f9a86', '#8a6aa8'],
-  trim: ['#e0a83a', '#c8ccd6', '#c0743a', '#6fd3e0', '#e87aa8'],
-  cape: ['#c0304a', '#3a62c0', '#2f8a5a', '#7a3ab0', '#e07a2a', '#2e2a40'],
-};
-
 let hooks = null, current = null, back = 'title', draft = null, onConfirm = null;
 
 function show(id) {
   for (const s of SCREENS) $(s).classList.toggle('on', s === id);
   current = id;
   document.body.classList.toggle('inMenu', FULL.has(id));
-  hooks.preview(id === 'create' ? draft.colors : null);
+  hooks.preview(id === 'create' ? draft : null);
 }
 function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); }
 const click = (id, fn) => $(id).addEventListener('click', () => { sfx('pickup'); fn(); });
@@ -43,7 +37,7 @@ function openTitle() {
 // ---------- create ----------
 function openCreate() {
   if (listHeroes().length >= MAX_HEROES) { openSelect(); hooks.toast(`You can have up to ${MAX_HEROES} heroes. Delete one to make room.`); return; }
-  draft = { name: '', cls: 'warrior', colors: { armor: PALETTE.armor[0], trim: PALETTE.trim[0], cape: PALETTE.cape[0] } };
+  draft = { name: '', cls: 'warrior', body: 'f', outfit: 'adventurer', hair: null };
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
   for (const c of CLASSES) {
@@ -52,14 +46,25 @@ function openCreate() {
     b.addEventListener('click', () => { draft.cls = c.id; for (const x of cc.children) x.classList.toggle('on', x === b); });
     cc.appendChild(b);
   }
-  for (const part of ['armor', 'trim', 'cape']) {
-    const box = $('c' + part[0].toUpperCase() + part.slice(1)); box.innerHTML = '';
-    for (const col of PALETTE[part]) {
-      const b = document.createElement('button'); b.type = 'button'; b.style.background = col; b.setAttribute('aria-label', part + ' color ' + col);
-      b.classList.toggle('on', draft.colors[part] === col);
-      b.addEventListener('click', () => { draft.colors[part] = col; for (const x of box.children) x.classList.toggle('on', x === b); hooks.preview(draft.colors); });
+  // one-of-several buttons (hero body, outfit)
+  const choose = (boxId, opts, key) => {
+    const box = $(boxId); box.innerHTML = '';
+    for (const o of opts) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cl' + (draft[key] === o.id ? ' on' : ''); b.textContent = o.name;
+      b.addEventListener('click', () => { draft[key] = o.id; for (const x of box.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
       box.appendChild(b);
     }
+  };
+  choose('cBody', [{ id: 'f', name: 'Female' }, { id: 'm', name: 'Male' }], 'body');
+  choose('cOutfit', OUTFITS, 'outfit');
+  const hb = $('cHair'); hb.innerHTML = '';
+  for (const col of HAIR_COLORS) {
+    const b = document.createElement('button'); b.type = 'button';
+    if (col) { b.style.background = col; b.setAttribute('aria-label', 'hair color ' + col); }
+    else { b.className = 'natural'; b.textContent = '✕'; b.title = 'Natural hair color'; b.setAttribute('aria-label', 'natural hair color'); }
+    b.classList.toggle('on', draft.hair === col);
+    b.addEventListener('click', () => { draft.hair = col; for (const x of hb.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
+    hb.appendChild(b);
   }
   show('create');
   setTimeout(() => $('cName').focus(), 50);
@@ -67,7 +72,7 @@ function openCreate() {
 function createHero() {
   const name = $('cName').value.trim();
   if (!name) { $('cName').focus(); $('cName').placeholder = 'Your hero needs a name'; return; }
-  const hero = newHero({ name, cls: draft.cls, colors: { ...draft.colors } });
+  const hero = newHero({ name, cls: draft.cls, body: draft.body, outfit: draft.outfit, hair: draft.hair });
   saveHero(hero);
   play(hero);
 }
@@ -86,8 +91,8 @@ function openSelect() {
   for (const h of heroes) {
     const row = document.createElement('div'); row.className = 'hero';
     const cls = CLASSES.find(c => c.id === h.cls)?.name || h.cls;
-    row.innerHTML = `<div class="dot" style="background:${h.colors.armor};border-color:${h.colors.cape}"></div>
-      <div><b></b><span>${cls} · Level ${h.lvl} · ${h.gold} gold · played ${ago(h.played)}</span></div>
+    row.innerHTML = `<div class="dot" style="background:${h.outfit === 'robe' ? (h.body === 'f' ? '#6a2aa8' : '#2a5ab8') : '#e8dcc0'};border-color:${h.hair || (h.body === 'f' ? '#c2552a' : '#5a3418')}"></div>
+      <div><b></b><span>${h.body === 'f' ? 'Female' : 'Male'} ${cls} · Level ${h.lvl} · ${h.gold} gold · played ${ago(h.played)}</span></div>
       <div class="acts"><button type="button" class="del">Delete</button><button type="button" class="go">Play</button></div>`;
     row.querySelector('b').textContent = h.name;
     row.querySelector('.go').addEventListener('click', () => { sfx('pickup'); play(h); });

@@ -153,3 +153,6 @@ body.editing #top,body.editing #bottom,body.editing #lootL,body.editing #bossBar
 .wrow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:8px;background:#1c1532;margin-bottom:4px;font-size:13px}
 .wrow span{cursor:pointer;flex:1}.wrow button{min-height:26px!important;padding:0 8px!important}
 #edHint{position:fixed;left:230px;right:240px;bottom:0;height:34px;z-index:15;display:flex;align-items:center;justify-content:center;font:600 12.5px Inter;color:#d8cbe8;background:rgba(22,15,40,.9);border-top:2px solid #4a3a72;padding:0 10px;text-align:center}
+
+.classes.two{grid-template-columns:1fr 1fr}
+.sw button.natural{background:#2a2040;color:#b9a6e6;font:700 14px Inter}
