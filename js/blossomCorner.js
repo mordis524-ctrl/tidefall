@@ -70,7 +70,7 @@ function limb(parent,points,width,tip,material) {
   parent.add(mesh);
 }
 
-export function addBlossomCorner(scene,x,z,makeTex,random,lanterns) {
+export function addBlossomCorner(scene,x,z,makeTex,random,lanterns,opts={}) {
   const tree=new THREE.Group();
   tree.position.set(x,0,z);
   scene.add(tree);
@@ -155,8 +155,8 @@ export function addBlossomCorner(scene,x,z,makeTex,random,lanterns) {
     light.position.set(dx,2.7,1.1);
     tree.add(light);
   }
-  // Blooming vines spilling over the adjacent parapet.
-  for(const [wx,wz,h] of [[-7.24,1,3],[-7.24,-3,2.75],[-2,-8.25,3.6],[3,-8.25,3.4]]) {
+  // Blooming vines spilling over the adjacent parapet (only where the original courtyard walls are).
+  if(opts.vines!==false) for(const [wx,wz,h] of [[-7.24,1,3],[-7.24,-3,2.75],[-2,-8.25,3.6],[3,-8.25,3.4]]) {
     for(let i=0;i<88;i++) {
       const offset=(random()-.5)*2.6;
       const rise=random()**2*(h-.84*Math.abs(offset));
@@ -171,6 +171,9 @@ export function addBlossomCorner(scene,x,z,makeTex,random,lanterns) {
     cluster(radius*Math.cos(angle),.12+random()*.1,radius*Math.sin(angle),
       .19+random()*.36,i%3?0xff6db6:0xffc6da);
   }
+  // Label the parts so the builder's color shift can target just one (leaves, trunk or lanterns).
+  flowers.userData.part='leaves';
+  tree.traverse(o=>{if(o.isMesh&&!o.userData.part)o.userData.part=o.material===bark?'trunk':'lanterns';});
   flowers.count=count;
   flowers.castShadow=true;
   tree.add(flowers);

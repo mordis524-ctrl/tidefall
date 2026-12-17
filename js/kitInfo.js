@@ -16,7 +16,7 @@ export const PALETTE = [
     { label: 'Ruined tower', piece: { type: 'tower', height: 2.5 } },
   ] },
   { group: 'Nature', items: [
-    { label: 'Blossom tree', piece: { type: 'blossomTree', skipRng: 0 } },
+    { label: 'Blossom tree', piece: { type: 'blossomTree', skipRng: 0, vines: false } },
     { label: 'Frost pine', piece: { type: 'frostPine', size: 1 } },
     { label: 'Crystal cluster', piece: { type: 'crystalCluster', size: 1.2, hue: 0 } },
     { label: 'Frozen lake', piece: { type: 'frozenLake', r: 4 } },
@@ -58,3 +58,6 @@ export function labelOf(type) {
   if (type === 'wallRun') return 'Stone wall'; if (type === 'iceWallRun') return 'Ice wall';
   return type.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
 }
+
+// Pieces whose parts can be color-shifted on their own (the part names are set by the piece's builder).
+export const PARTS = { blossomTree: ['leaves', 'trunk', 'lanterns'] };

@@ -8,7 +8,7 @@ import { addWall, addBrokenWall, addTower } from './keepKit.js';
 import { addCourtyard } from './courtyard.js';
 import { addGlowFlora } from './glowFlora.js';
 import { addBlossomCorner } from './blossomCorner.js';
-import { mulberry32, rng, R, makeTex, M, glowMat, glowTex, texNoise, outline, isTouch } from './core.js';
+import { mulberry32, rng, R, makeTex, M, glowMat, glowTex, texNoise, outline, isTouch, toonOf } from './core.js';
 import { ICE_KIT } from './kit/iceKit.js';
 import { TOWN_KIT } from './kit/townKit.js';
 
@@ -134,12 +134,12 @@ export const KIT = {
     ctx.handles.rune = rune; ctx.handles.runeLight = runeLight;
   },
   // ChatGPT's blossom tree with hanging lanterns, plus fallen petals around it.
-  blossomTree(ctx, { x, z, seed = 421, petals = 300, skipRng = 46 * 9 + 16 * 5 }) {
-    addBlossomCorner(ctx.scene, x, z, makeTex, mulberry32(seed), ctx.anim.lanterns);
+  blossomTree(ctx, { x, z, seed = 421, petals = 300, skipRng = 46 * 9 + 16 * 5, vines = true }) {
+    addBlossomCorner(ctx.scene, x, z, makeTex, mulberry32(seed), ctx.anim.lanterns, { vines });
     for (let i = 0; i < skipRng; i++) rng(); // keeps the shared random stream identical to the original layout
     ctx.circles.push({ x, z, r: 1.1 });
     const o = new THREE.Object3D();
-    const pm = new THREE.InstancedMesh(new THREE.CircleGeometry(.09, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff9ccf' }), petals);
+    const pm = new THREE.InstancedMesh(new THREE.CircleGeometry(.09, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff9ccf' }), petals); pm.userData.part = 'leaves';
     for (let i = 0; i < petals; i++) { const a = R(0, 6.28), r = R(0, 6) * Math.sqrt(rng()); o.position.set(x + Math.cos(a) * r, .04, z + Math.sin(a) * r); o.rotation.set(0, R(0, 3), 0); o.scale.setScalar(R(.7, 1.4)); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); }
     ctx.scene.add(pm);
   },
@@ -218,6 +218,20 @@ export function shiftPiece(p, dx, dz) {
   } else if (p.type === 'dock') { p.x0 = (p.x0 ?? -2) + dx; p.x1 = (p.x1 ?? 1) + dx; p.z0 = (p.z0 ?? 17) + dz; p.z1 = (p.z1 ?? 36) + dz; }
   else { p.x += dx; p.z += dz; }
 }
+// Color shift: turns the colors around the color wheel (pink -> purple -> blue...) but keeps the shading and highlights.
+const hueCache = new Map();
+function hueShifted(mat, deg) {
+  const base = mat.isMeshStandardMaterial ? toonOf(mat) : mat;
+  const key = base.uuid + ':' + deg; if (hueCache.has(key)) return hueCache.get(key);
+  const m = base.clone(); const a = deg * Math.PI / 180;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uHue = { value: a };
+    sh.fragmentShader = 'uniform float uHue;\nvec3 hueRot(vec3 c,float a){const vec3 k=vec3(0.57735);float ca=cos(a);return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.0-ca);}\n' +
+      sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb=max(hueRot(diffuseColor.rgb,uHue),0.0);');
+  };
+  m.customProgramCacheKey = () => 'hue' + deg;
+  hueCache.set(key, m); return m;
+}
 const tintCache = new Map();
 function tinted(mat, hex) {
   const key = mat.uuid + hex; if (tintCache.has(key)) return tintCache.get(key);
@@ -229,13 +243,15 @@ export function buildPiece(ctx, piece, force = false) {
   const fn = KIT[piece.type];
   if (!fn) { console.warn('Unknown kit piece:', piece.type); return null; }
   const rot = (piece.rot || 0) * Math.PI / 180, sc = piece.scale || 1, anchor = anchorOf(piece);
-  if (!force && !rot && sc === 1 && !piece.tint) { fn(ctx, piece); return null; }
+  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue) { fn(ctx, piece); return null; }
   const [ax, az] = anchor || [0, 0];
   const outer = new THREE.Group(), inner = new THREE.Group();
   outer.position.set(ax, 0, az); outer.rotation.y = rot; outer.scale.setScalar(sc); inner.position.set(-ax, 0, -az); outer.add(inner);
   const sub = { ...ctx, scene: inner, boxes: [], circles: [] };
   fn(sub, piece);
   if (piece.tint) inner.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && o.material.color) o.material = tinted(o.material, piece.tint); });
+  // hue = degrees of color shift; huePart = only shift meshes labeled with that part (for example the blossom tree's 'leaves')
+  if (piece.hue) inner.traverse(o => { if ((o.isMesh || o.isPoints) && !Array.isArray(o.material) && (!piece.huePart || o.userData.part === piece.huePart)) o.material = hueShifted(o.material, piece.hue); });
   ctx.scene.add(outer);
   // move this piece's colliders the same way as its meshes
   const c = Math.cos(rot), s = Math.sin(rot);
