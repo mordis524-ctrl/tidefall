@@ -98,7 +98,7 @@ function buildCrab(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);
 const bowM=toonOf(new THREE.MeshStandardMaterial({color:'#6b4528'}));
 function makeEnemy(type,x,z){const df=ENEMIES[type];let g,arm=null,mdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=1.85;}
-  else{mdl=spawnModel('sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
+  else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
     mdl.rest = mdl.arm?.quaternion.clone();
     if(df.ranged) mdl.bow = addBow(mdl.body, bowM);}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}
   const bw=type==='crab'?1.5:1;

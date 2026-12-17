@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 // ---- model library: one definition per model, used by every copy in the game ----
-const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75}};
+const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9}};
 const gltfLoader=new GLTFLoader();
 for(const [key,def] of Object.entries(MODELS)){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;

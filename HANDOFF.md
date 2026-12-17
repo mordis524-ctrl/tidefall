@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-17 · Claude (Captain Ironscale model)
+- Added the owner's Meshy model **Captain Ironscale** as `assets/models/captain.glb` (22.8k → 12.7k triangles, 1024 JPEG texture, 779 KB, run animation only). Same pipeline as the Buccaneer (see the model pipeline note below).
+- `MODELS.captain` in js/models.js; `ENEMIES.captain.model = 'captain'` (no tint, so his navy/red/gold coat shows). `makeEnemy` now uses `def.model` (default `'sailor'`).
+- The boss is still scaled 2x and keeps the code-built anchor (the model has no weapon of its own).
+- Tested with `?boss`: loads, boss bar shows, slam telegraph works, no errors.
+
 ## 2026-12-17 · Claude (code split, no gameplay changes)
 - `index.html` went from about 85 KB to 4 KB; the game now loads `js/main.js` as an ES module. See the file map in AGENTS.md.
 - Data moved to `js/data/` (enemies, items, abilities). World building moved to `js/world.js`, renderer and cel-shading helpers to `js/core.js`, the model library to `js/models.js`, CSS to `css/game.css`.
