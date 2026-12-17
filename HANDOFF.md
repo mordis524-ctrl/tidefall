@@ -1,5 +1,9 @@
 # Handoff
 
+## 2026-12-17 · ChatGPT (courtyard glow flora)
+- Rebuilt the mushrooms and crystals in `js/glowFlora.js` with toon shading, instanced outlines, textured caps and facets, and a slow glow pulse. Cluster locations and collision behavior are preserved.
+- Chrome loaded the normal start and courtyard preview without console errors. Review the glow strength while playing at your usual zoom.
+
 ## 2026-12-17 · Claude (Captain Ironscale model)
 - Added the owner's Meshy model **Captain Ironscale** as `assets/models/captain.glb` (22.8k → 12.7k triangles, 1024 JPEG texture, 779 KB, run animation only). Same pipeline as the Buccaneer (see the model pipeline note below).
 - `MODELS.captain` in js/models.js; `ENEMIES.captain.model = 'captain'` (no tint, so his navy/red/gold coat shows). `makeEnemy` now uses `def.model` (default `'sailor'`).

@@ -1,6 +1,7 @@
 // The Drowned Keep courtyard: ground, walls, towers, tree, water, props, colliders.
 import * as THREE from 'three';
 import { addCourtyard } from './courtyard.js';
+import { addGlowFlora } from './glowFlora.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 // ================= world shape =================
 const shoreZ=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
@@ -88,22 +89,7 @@ const lanterns=[];
   for(let i=0;i<300;i++){const a=R(0,6.28),r=R(0,6)*Math.sqrt(rng());o.position.set(tx+Math.cos(a)*r,.04,tz+Math.sin(a)*r);o.rotation.set(0,R(0,3),0);o.scale.setScalar(R(.7,1.4));o.updateMatrix();pm.setMatrixAt(i,o.matrix);}
   scene.add(pm);}
 
-// glowing mushrooms
-{const spots=[[13,12],[14.5,10.5],[-14,13],[12.5,-13],[-6,15],[6,-14.5],[16,4],[-15.5,-14]];
-  for(let k=0;k<26;k++){const x=R(-50,50),z=R(-45,shoreZ(0)-7);if(Math.max(Math.abs(x),Math.abs(z))>H+2)spots.push([x,z]);}
-  const capG=new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),stemG=new THREE.CylinderGeometry(.12,.18,1,8);
-  const stemM=new THREE.MeshStandardMaterial({color:'#e8dcc8',roughness:.8});
-  const cols=[[.4,1.6,2],[1.6,.5,2.2],[.5,2,1.2]];
-  for(const [x,z] of spots){const cc=cols[Math.floor(rng()*3)];const tint = new THREE.Color(...cc).multiplyScalar(.8/Math.max(...cc));
-    const cm = new THREE.MeshStandardMaterial({color: tint, emissive: tint.clone().multiplyScalar(.45)});const n=3+Math.floor(rng()*4);
-    for(let i=0;i<n;i++){const s=R(.25,.75),px=x+R(-1,1),pz=z+R(-1,1),y=heightAt(px,pz);
-      const st=new THREE.Mesh(stemG,stemM);st.scale.set(s,s*1.4,s);st.position.set(px,y+s*.7,pz);scene.add(st);
-      const cp=new THREE.Mesh(capG,cm);cp.scale.set(s*.9,s*.55,s*.9);cp.position.set(px,y+s*1.35,pz);scene.add(cp);}}
-  for(const [x,z] of spots.slice(0,4)){const l=new THREE.PointLight('#7a7dff',6,6,2);l.position.set(x,1.2,z);scene.add(l);}}
-
-// crystals
-{const cm=glowMat(2.4,.7,.3);const g=new THREE.ConeGeometry(.22,1.4,5);
-  for(const [x,z] of [[-16,8],[15.5,-9],[7,15.8],[-7,-16],[16,15],[-16,-6]]){for(let i=0;i<5;i++){const c=new THREE.Mesh(g,cm);c.position.set(x+R(-.6,.6),R(.4,.7),z+R(-.6,.6));c.rotation.set(R(-.5,.5),0,R(-.5,.5));c.scale.setScalar(R(.6,1.3));scene.add(c);}}}
+addGlowFlora(scene, makeTex, rng, R, heightAt, shoreZ(0)-7, H);
 
 // torches
 const torches=[];
