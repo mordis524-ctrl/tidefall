@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { addCourtyard } from './courtyard.js';
 import { addGlowFlora } from './glowFlora.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
+import {addBlossomCorner} from './blossomCorner.js';
 // ================= world shape =================
 const shoreZ=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
 function heightAt(x,z){let h=0;const sz=shoreZ(x);
@@ -68,21 +69,11 @@ const runeLight=new THREE.PointLight('#58c8ff',14,12,2);runeLight.position.set(0
 
 // blossom tree with lanterns
 const lanterns=[];
-{const tx=-10,tz=-9;const bark=new THREE.MeshStandardMaterial({color:'#5a3b3a',roughness:.9,flatShading:true});
-  const pts=[];for(let i=0;i<7;i++)pts.push(new THREE.Vector3(Math.sin(i*.8)*.5,i*.85,Math.cos(i*.6)*.3));
-  const trunk=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.55,8),bark);trunk.position.set(tx,0,tz);trunk.castShadow=true;scene.add(trunk);outline(trunk,.06);
-  for(const a of [0,2.1,4.2]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.32,3.4,6),bark);b.position.set(tx+Math.cos(a)*1.3,4.6,tz+Math.sin(a)*1.3);b.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);b.castShadow=true;scene.add(b);}
-  const blobs=46,im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({roughness:.7,flatShading:true,emissive:'#5a1040',emissiveIntensity:.5}),blobs);
-  const o=new THREE.Object3D(),c=new THREE.Color();
-  for(let i=0;i<blobs;i++){const a=R(0,6.28),r=R(0,3.6);o.position.set(tx+Math.cos(a)*r,R(5,7.6)-r*.25,tz+Math.sin(a)*r);const s=R(.9,1.7);o.scale.set(s,s*.8,s);o.rotation.set(R(0,3),R(0,3),0);o.updateMatrix();im.setMatrixAt(i,o.matrix);
-    c.setHSL(R(.88,.96),R(.55,.75),R(.55,.7),THREE.SRGBColorSpace);im.setColorAt(i,c);}
-  im.castShadow=true;scene.add(im);
-  const lg=new THREE.CylinderGeometry(.16,.16,.34,8);
-  for(let i=0;i<16;i++){const a=R(0,6.28),r=R(1.5,4),warm=rng()<.75;const y=R(3.6,5);
-    const L=new THREE.Mesh(lg,warm?glowMat(3,1.6,.5):glowMat(.5,2.2,2.6));L.position.set(tx+Math.cos(a)*r,y,tz+Math.sin(a)*r);scene.add(L);
-    const str=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,7-y),M.metal);str.position.set(L.position.x,y+(7-y)/2,L.position.z);scene.add(str);
-    lanterns.push({m:L,ph:R(0,6)});}
-  for(const [dx,dz] of [[0,0],[2,1]]){const l=new THREE.PointLight('#ffa95a',22,11,2);l.position.set(tx+dx,4.2,tz+dz);scene.add(l);}
+{const tx=-10,tz=-9;
+  addBlossomCorner(scene,tx,tz,makeTex,mulberry32(421),lanterns);
+  // Keep the shared random stream the same as the old tree, so the rest of the world doesn't move.
+  for(let i=0;i<46*9+16*5;i++)rng();
+  const o=new THREE.Object3D();
   circles.push({x:tx,z:tz,r:1.1});
   // petals on ground
   const pm=new THREE.InstancedMesh(new THREE.CircleGeometry(.09,5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff9ccf'}),300);

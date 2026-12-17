@@ -131,3 +131,8 @@ Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
 - The anchor is now attached to the Captain's right-hand bone (`mixamorigRightHand`), so it swings with his arm instead of floating.
 - New reusable helper `attachToBone(root, boneName, obj, {size, rot, offset})` in js/models.js. Size is in the model's own units, so it scales with the model. Use it for future weapons/shields on any Mixamo-rigged Meshy model.
 - Falls back to the old body attachment if the bone is missing.
+
+## 2026-12-17 — Claude: merged Chat's visuals
+- Merged ChatGPT's glow flora (js/glowFlora.js, branch chat-glow-flora) as-is. Owner likes the colors without extra glow.
+- Ported ChatGPT's blossom corner (js/blossomCorner.js, from chat-blossom-test) into js/world.js, replacing the old tree. The amber crystal from that branch was dropped; glowFlora already places amber at [-16,-6].
+- Workflow that worked: Chat branches from latest main, puts new visuals in its own file, pushes a branch; Claude screenshots, rates and merges.
