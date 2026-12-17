@@ -1,0 +1,23 @@
+# Tidefall: rules for AI agents
+
+Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what gets built. Work on one task at a time.
+
+## Before you start
+1. Read `HANDOFF.md`. It says what changed last, what's broken and what's next.
+2. Read `docs/GAME_PLAN.md` if the task touches design (abilities, enemies, look).
+
+## The game
+- A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.
+- Entry point: `index.html`. Play it by opening the GitHub Pages link or serving the folder locally.
+- Look: magical dusk, bright and whimsical (World of Warcraft meets glowing fantasy). Don't change the art direction, controls or ability list without the owner asking.
+- Controls: left click to move or attack, Q W E R abilities (R is the ultimate), Space to dodge, 1 for potions (planned).
+
+## While you work
+- Keep changes small and focused on the task.
+- Don't rewrite systems you weren't asked to touch.
+- Test that the page loads with no console errors before saving.
+- As the game grows, split code into files under `js/` (player, enemies, loot, ui) instead of growing one giant file.
+
+## When you finish
+1. Update `HANDOFF.md`: date, who you are (Claude or ChatGPT), what you changed, anything broken, suggested next step.
+2. Commit with a clear message like "Add health potions and potion button".
