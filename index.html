@@ -27,11 +27,11 @@ canvas{display:block;touch-action:none}
 .bar span{position:absolute;inset:0;font:700 10px/12px Inter;text-align:center;text-shadow:0 1px 2px #000}
 #hpb i{background:linear-gradient(#ff6d82,var(--hp))}#xpb{height:7px}#xpb i{background:var(--xp)}
 #abil{display:flex;justify-content:center;gap:8px;margin-top:2px}
-.ab{position:relative;width:58px;height:58px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:var(--panel);color:var(--ink);font:700 12px Inter;cursor:pointer;overflow:hidden;padding:0;display:grid;place-items:center}
-.ab b{font-size:22px;line-height:1}.ab small{position:absolute;left:4px;top:3px;font-size:11px;opacity:.85}
-.ab .cd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0);pointer-events:none}
-.ab.ult{border-color:var(--gold)}
-.ab .cnt{position:absolute;right:5px;bottom:3px;font:800 13px Inter;text-shadow:0 1px 2px #000}
+.ab{position:relative;width:58px;height:58px;border-radius:50%;border:0;background:transparent;color:var(--ink);font:700 12px Inter;cursor:pointer;overflow:hidden;padding:0;display:grid;place-items:center}
+.ab img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}.ab small{position:absolute;left:3px;top:1px;z-index:2;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000,0 0 4px #000}
+.ab .cd{position:absolute;inset:0;z-index:1;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0);pointer-events:none}
+.ab.ult{width:66px;height:66px}
+.ab .cnt{z-index:2;position:absolute;right:5px;bottom:3px;font:800 13px Inter;text-shadow:0 1px 2px #000}
 .num.heal{color:#7dffa8;font-size:18px}
 .ab:focus-visible{outline:2px solid var(--xp)}
 #dmg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -55,12 +55,12 @@ canvas{display:block;touch-action:none}
   <div class="bar" id="hpb"><i></i><span></span></div>
   <div class="bar" id="xpb"><i></i></div>
   <div id="abil">
-    <button class="ab" id="aQ" type="button"><small>Q</small><b>⚔</b><div class="cd"></div></button>
-    <button class="ab" id="aW" type="button"><small>W</small><b>🌀</b><div class="cd"></div></button>
-    <button class="ab" id="aE" type="button"><small>E</small><b>⤴</b><div class="cd"></div></button>
-    <button class="ab ult" id="aR" type="button"><small>R</small><b>📯</b><div class="cd"></div></button>
-    <button class="ab" id="aP" type="button"><small>2</small><b>🧪</b><span id="potN" class="cnt">2</span><div class="cd"></div></button>
-    <button class="ab" id="aS" type="button"><small>Space</small><b>↻</b><div class="cd"></div></button>
+    <button class="ab" id="aQ" type="button"><small>Q</small><img src="assets/icons/cleave.png" alt=""><div class="cd"></div></button>
+    <button class="ab" id="aW" type="button"><small>W</small><img src="assets/icons/spin.png" alt=""><div class="cd"></div></button>
+    <button class="ab" id="aE" type="button"><small>E</small><img src="assets/icons/jump.png" alt=""><div class="cd"></div></button>
+    <button class="ab ult" id="aR" type="button"><small>R</small><img src="assets/icons/warcry.png" alt=""><div class="cd"></div></button>
+    <button class="ab" id="aP" type="button"><small>2</small><img src="assets/icons/potion.png" alt=""><span id="potN" class="cnt">2</span><div class="cd"></div></button>
+    <button class="ab" id="aS" type="button"><small>Space</small><img src="assets/icons/dodge.png" alt=""><div class="cd"></div></button>
   </div>
 </div>
 <div id="dead"><div><h2>You fell</h2><button id="again" type="button">Try again</button></div></div>

@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-16 · Claude (ability icons)
+- Ability bar now uses painted icons from assets/icons/ (cleave, spin, jump, warcry, potion, dodge). 160x160 round PNGs cut from the owner's ChatGPT icon sheet.
+- Buttons are round now; R (ultimate) is slightly bigger with a gold frame. Key labels, cooldown sweep and potion count still work.
+- Tested: page loads with no errors, cooldown sweep shows over icons.
+
 ## 2026-12-16 · Claude (look and feel pass)
 **Changed:**
 - Cel-shading: every lit surface uses a 4-step toon ramp (toonOf in index.html). Dark purple inverted-hull outlines on the hero, enemies, walls, towers, roofs, tree and potions (outline()).
