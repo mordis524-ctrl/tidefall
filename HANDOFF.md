@@ -1,5 +1,30 @@
 # Handoff
 
+## 2026-12-16 · Claude (look and feel pass)
+**Changed:**
+- Cel-shading: every lit surface uses a 4-step toon ramp (toonOf in index.html). Dark purple inverted-hull outlines on the hero, enemies, walls, towers, roofs, tree and potions (outline()).
+- Floor recolored to lavender stone to match the concept art. Camera moved closer.
+- Hold-to-attack: hold the mouse on an enemy to keep attacking. Hits land mid-swing (st.hit). When the target dies while held, it retargets the nearest enemy.
+- Health potions: 12% drop chance, walk over to pick up (max 5), key 1 or the potion button heals 40% max HP, 1 second cooldown. You start with 2.
+- Concept art saved as the official look target: docs/concept/look-target.png.
+
+**Known issues:** everything is still in index.html (about 55 KB).
+
+## OVERNIGHT PLAN FOR CHATGPT / CODEX
+Do these in order. One commit per task. After EACH task: load the game, confirm no console errors and that combat still works, update this file with what you did, then commit and push. If a task breaks the game and you can't fix it, revert that task, note it here and move to the next one. Don't change the art direction, controls or ability list.
+
+1. **Split index.html into modules (no behavior change).** index.html keeps only HTML/CSS and loads js/main.js. Suggested files: js/data/ (abilities.js, enemies.js, items.js, classes.js), js/world.js, js/player.js, js/enemies.js, js/combat.js, js/loot.js, js/fx.js, js/ui.js, js/input.js. Keep game state (hp, cooldowns, positions, loot) in plain objects separate from Three.js meshes, so a co-op server can run the rules later.
+2. **Data-driven abilities.** Move Cleave, Spin Attack, Jump Attack, War Cry and Dodge into js/data/abilities.js (cooldown, damage multiplier, radius or arc, knockback, stun, effect color and size). js/data/classes.js lists the Warrior's kit. Changing one entry must change it everywhere.
+3. **Data-driven enemies.** js/data/enemies.js holds each enemy's stats (hp, speed, damage, attack range and cooldown, size) and look (colors, model). Port the Drowned Sailor.
+4. **GLB model support.** Any data entry can name a model file (for example assets/models/warrior.glb). Load it with GLTFLoader, play its animations (idle, run, attack) with AnimationMixer, apply toon materials and outlines, and fall back to the current code-built shapes if no file exists. The owner will supply Meshy models.
+5. **Linked enemy packs (pulls).** Place 5 to 7 packs of 3 to 6 enemies around the courtyard. Hitting or getting close to one enemy pulls its whole pack. Keep the current endless waves as an optional "wave mode" (URL ?waves).
+6. **Shellback Crab (tank).** Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
+7. **Drowned Archer (ranged).** Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.
+8. **Drowned Captain boss.** Phases from docs/GAME_PLAN.md: anchor slam with red circle warnings; summons sailors below 50%; tide waves in lines below 25%. Boss health bar at the top. Guaranteed drop: Last Watch.
+9. **Items and gear.** Rarities: common (white), magic (blue), rare (yellow), epic (purple), legendary (orange), named (teal). Light beam and label on the ground. Click to pick up. 20-slot inventory and a gear panel (weapon, helm, chest) opened with I. Gear never auto-equips. Equipped stats change damage and health. Add Last Watch as the first named sword.
+
+Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
+
 ## 2026-12-16 · Claude (direction update)
 **Owner decision:** Tidefall is browser-only. The Unreal project is retired and is only a source of ideas. This repository is the one real version of the game.
 
