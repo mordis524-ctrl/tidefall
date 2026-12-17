@@ -122,3 +122,8 @@ Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
 3. Shellback Crabs (tank) and Drowned Archers (ranged, with an aim-line telegraph).
 4. Drowned Captain boss with 3 phases.
 5. Gear drops and a gear panel (never auto-equip).
+
+## 2026-12-17 — Claude: Captain holds his anchor
+- The anchor is now attached to the Captain's right-hand bone (`mixamorigRightHand`), so it swings with his arm instead of floating.
+- New reusable helper `attachToBone(root, boneName, obj, {size, rot, offset})` in js/models.js. Size is in the model's own units, so it scales with the model. Use it for future weapons/shields on any Mixamo-rigged Meshy model.
+- Falls back to the old body attachment if the bone is missing.

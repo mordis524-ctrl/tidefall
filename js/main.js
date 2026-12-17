@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
-import {MODELS,gltfLoader,tintCache,spawnModel} from './models.js';
+import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,addBox,rubbleSpots,wallRun,tower,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
@@ -133,7 +133,8 @@ function buildAnchor(){const a=new THREE.Group();
   outline(a,.03);return a;}
 function spawnBoss(){makeEnemy('captain',0,-13);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
   boss.fg.visible=false;boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
-  if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();an.position.set(.6,1.1,.25);an.rotation.x=.3;boss.mdl.body.add(an);boss.anchor=an;}
+  if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();boss.anchor=attachToBone(boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
+    if(!boss.anchor){an.position.set(.6,1.1,.25);boss.mdl.body.add(an);}}
   else{boss.g.scale.setScalar(2);}
   $('bossBar').style.display='block';banner('The Drowned Captain rises!');shake=.4;$('wave').textContent='Boss';}
 function teleCircle(x,z,r,time){const grp=new THREE.Group();

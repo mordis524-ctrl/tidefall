@@ -25,4 +25,10 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return n
   return {body,mixer,acts,run:first};}
 
 
-export {MODELS,gltfLoader,tintCache,spawnModel};
+// Attach an object (weapon, shield, prop) to a bone so it follows the animation.
+// size = how big it should be in the model's own units (so it grows with the model); rot = rotation in the bone's space; offset = shift inside the object (its own units).
+function attachToBone(root,boneName,obj,{size=1,rot=[0,0,0],offset=[0,0,0]}={}){
+  const bone=root.getObjectByName(boneName);if(!bone)return null;root.updateMatrixWorld(true);
+  const ps=root.getWorldScale(new THREE.Vector3()).x;const ws=bone.getWorldScale(new THREE.Vector3()).x/ps;const pivot=new THREE.Group();obj.position.set(...offset);pivot.add(obj);
+  pivot.scale.setScalar(size/ws);pivot.rotation.set(...rot);bone.add(pivot);return pivot;}
+export {attachToBone,MODELS,gltfLoader,tintCache,spawnModel};
