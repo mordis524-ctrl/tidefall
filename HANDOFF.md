@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-17 · Claude (new enemies: Shellback Crab and Drowned Archer)
+- **`ENEMIES` data table** in index.html: one definition per enemy (hp, hp per wave, speed range, damage, reach or range, attack cooldown, xp, size, special rules). `makeEnemy(type,x,z)` builds any type; `makeSailor` is gone.
+- **Shellback Crab:** code-built crab (shell, barnacles, glowing eye stalks, claws, scuttling legs). Slow, 130+ hp, takes 50% damage from the front (shown with ⛨). Jump Attack flips it for 3 seconds: upside down, stunned, double damage.
+- **Drowned Archer:** the Buccaneer model tinted blue with a bow. Keeps 5–8.5 m away, shows a glowing red aim line for 1 second (direction locked), then fires an arrow. Dodge or jump to avoid it.
+- **Mixed waves:** wave 1 sailors only, wave 2 adds archers (about 25%), wave 3+ adds crabs (about 15%). Banners and a hint toast announce them.
+- **Test shortcut:** add `?wave=3` (any number) to the URL to start at that wave.
+- `spawnModel(key, tint)` can tint a model per enemy type.
+
 ## 2026-12-16 · Claude (items, inventory and gear panel)
 - **Items are data-driven** in index.html: `RAR` (rarities and colors), `SLOTS` (weapon, head, chest, shoulders, hands, legs, feet), `STAT` (dmg, hp, crit, ms, regen), `PREFIX` name tables, `NAMED` (Last Watch). `makeItem()` rolls rarity, main stat and affixes by wave.
 - **Drops:** about 9% per kill, the 3rd kill always drops a Magic item, Last Watch has a 2% chance from wave 3 (stand-in until the Captain exists). Ground items show a rarity-colored gem, light beam and a clickable name label. Clicking a label walks to it and picks it up.
@@ -43,8 +51,8 @@ Do these in order. One commit per task. After EACH task: load the game, confirm 
 3. **Data-driven enemies.** js/data/enemies.js holds each enemy's stats (hp, speed, damage, attack range and cooldown, size) and look (colors, model). Port the Drowned Sailor.
 4. ~~GLB model support.~~ DONE by Claude, skip. Original note: Any data entry can name a model file (for example assets/models/warrior.glb). Load it with GLTFLoader, play its animations (idle, run, attack) with AnimationMixer, apply toon materials and outlines, and fall back to the current code-built shapes if no file exists. The owner will supply Meshy models.
 5. **Linked enemy packs (pulls).** Place 5 to 7 packs of 3 to 6 enemies around the courtyard. Hitting or getting close to one enemy pulls its whole pack. Keep the current endless waves as an optional "wave mode" (URL ?waves).
-6. **Shellback Crab (tank).** Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
-7. **Drowned Archer (ranged).** Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.
+6. ~~Shellback Crab.~~ DONE by Claude, skip. Original note: Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
+7. ~~Drowned Archer.~~ DONE by Claude, skip. Original note: Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.
 8. **Drowned Captain boss.** Phases from docs/GAME_PLAN.md: anchor slam with red circle warnings; summons sailors below 50%; tide waves in lines below 25%. Boss health bar at the top. Guaranteed drop: Last Watch.
 9. ~~Items and gear.~~ DONE by Claude (inventory, gear panel, tooltips, drops). Skip. Original note: Rarities: common (white), magic (blue), rare (yellow), epic (purple), legendary (orange), named (teal). Light beam and label on the ground. Click to pick up. 20-slot inventory and a gear panel (weapon, helm, chest) opened with I. Gear never auto-equips. Equipped stats change damage and health. Add Last Watch as the first named sword.
 
