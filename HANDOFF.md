@@ -181,3 +181,16 @@ Branched from c83d7ca. All additions are isolated for Claude. No live wiring or 
 - assets/art/gear-icons.png is a 1774 × 887 sheet. Use normalized sixths across and thirds down, rounding each boundary separately. Gear pairs are plain then magical. Row 1 swords, helmets, chests. Row 2 shoulders, gloves, legs. Row 3 boots, gold stack, red potion, leather bag, blank.
 
 Next for Claude — review both previews over HTTP, then wire the new controller and zone selection when ready.
+
+## 2026-12-17 · ChatGPT (chat-pass-4)
+
+Started from main edf62e2. Both previews are standalone. No live game registry, progression or save changes.
+
+- `js/kit/pieces.js` shares geometry, finishes and expanding instance batches between both kits. Core outline skips instances, so selected repeated silhouettes use a back-face batch.
+- `js/kit/iceKit.js` adds blue-lavender ground shading, layered cliffs, carved walls, a crystal arch, fissures, colored lights, fruit, frost flowers and sparkles. The combat floor and lakes stay flat. `js/zones/iceCaverns.js` assigns crystal hues and places extra flowers.
+- `ice-test.html` sets dusk lighting and northern mist, with Game zoom and Next sight controls. Keep calling driftSnow(elapsedSeconds) when integrating.
+- `js/kit/townKit.js` exports TOWN_KIT and TOWN_PROPS. Use (ctx, {x,z,tier,yaw}) with tier 1–3 and optional yaw in radians. All nine BUILDINGS keys follow town data, including Atelier for wardrobe and Garden for dyes. No separate alchemist is listed. Eleven props include separate crates and barrels. Paths and the Gate opening are walkable. Rotated box colliders use enclosing axis-aligned bounds. The Gate diorama is illustrative. Landmark services and animations remain future gameplay work.
+- `town-test.html` shows 27 variants and the props. The orthographic gallery keeps the game's elevation and gently rocks to preserve labels. Select a name then a tier for a full orbit. Arrows browse and Escape backs out.
+- `HANDOFF.md` records this batch. Chrome loaded both previews and index without console errors. Ice checked six spawns. The town grid rendered in 25 calls. Also checked rotated builders for finite instance transforms and collider registration.
+
+Next for Claude — review the previews over HTTP before live integration. Use a zone-specific registry because town Gate shares the existing keep gate key. Check overhead roof clearance when placing buildings on the playable map.

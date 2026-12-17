@@ -1,0 +1,374 @@
+// Applebell Green. Local +Z faces the visitor. yaw is in radians.
+import * as T from 'three';
+import {outline} from '../core.js';
+import {put,shapes,paints} from './pieces.js';
+import {BUILDINGS} from '../data/town.js';
+
+const wood='#743647',oak='#c16b39',cream='#ffedba',gold='#ffb526',leaf='#58bb49',
+  dark='#362443',slate='#596184',lit='#fff386',rose='#ff4678',aqua='#54fafa';
+const accents={
+  gate:'#236dff',sanctuary:'#eb254b',wishTree:'#ed53c3',hall:'#7043da',
+  atelier:'#09bdb9',forge:'#ef5016',garden:'#71ba29',kitchen:'#ff91a7',printshop:'#ffbf14'
+};
+const sides=[-1,1],tau=Math.PI*2;
+function piece(ctx,{x=0,z=0,yaw=0,tier=1},id){
+  const ground=ctx.heightAt?.(x,z)??0, scale=BUILDINGS[id] ? .63+.15*tier : 1;
+  const pavilion=tier===3&&['sanctuary','garden','kitchen','printshop'].includes(id);
+  const c=Math.cos(yaw),s=Math.sin(yaw),accent=accents[id]||'#10b2b4';
+  const pos=(u,v)=>[x+scale*(c*u+s*v),z+scale*(c*v-s*u)];
+  function draw(key,col,u,h,v,w,b,d,roll=0,turn=0,finish='stone',pitch=0){
+    const [a,f]=pos(u,v);
+    put(ctx,key,col,a,ground+h*scale,f,w*scale,b*scale,d*scale,finish,yaw+turn,roll,pitch);
+  }
+  function box(w,d,u=0,v=0){
+    const [a,b]=pos(u,v),dx=scale*(Math.abs(c)*w+Math.abs(s)*d)/2,dz=scale*(Math.abs(s)*w+Math.abs(c)*d)/2;
+    ctx.boxes.push({x0:a-dx,x1:a+dx,z0:b-dz,z1:b+dz});
+  }
+  function circle(r,u=0,v=0){
+    const [a,b]=pos(u,v);
+    ctx.circles.push({x:a,z:b,r:r*scale});
+  }
+  const block=(...a)=>draw('block',...a),round=(...a)=>draw('pillar',...a),
+    gem=(...a)=>draw('point',...a),ball=(...a)=>draw('lump',...a),
+    edged=(col,u,h,v,w,b,d,roll=0)=>block(col,u,h,v,w,b,d,roll,0,'edged');
+  const glow=(u,h,v,r,col)=>draw('halo',col,u,h,v,r,r,1,0,0,'halo',-Math.PI/2);
+  function lantern(u,h,v,r=.3,col=lit){
+    ball(col,u,h,v,r,r*1.22,r,0,0,'light');
+    for(const k of sides)round(gold,u,h+k*r,v,r*.72,r*.34,r*.72);
+    gem(rose,u,h-r*1.62,v,r*.28,r*.54,r*.28);
+    glow(u,h,v,r*6,'#ff8e27');
+  }
+  function flowers(u,h,v,n=5){
+    block(oak,u,h,v,n*.31,.29,.49);
+    for(let i=0;i<n;i++){
+      const a=u+(i-(n-1)/2)*.3;
+      ball(i%2?leaf:'#168b65',a,h+.19,v,.27,.25,.28);
+      for(let j=0;j<5;j++){
+        const t=tau*j/5;
+        ball([rose,lit,cream,'#b47fff'][i%4],a+.11*Math.cos(t),h+.38+.09*Math.sin(t),v+.11+.08*Math.sin(t),.097,.105,.09);
+      }
+      ball(gold,a,h+.41,v+.13,.08,.08,.08);
+    }
+  }
+  function flag(u,h,v){
+    round(wood,u,h,v,.055,1.86,.055);
+    gem(gold,u,h+1,v,.15,.29,.15);
+    block(accent,u+.38,h+.47,v,.77,.58,.06);
+    gem(lit,u+.37,h+.46,v+.04,.16,.21,.04,0,0,'light');
+  }
+  function stall(){
+    edged(oak,0,.52,.73,4,1,1.2);
+    edged(cream,0,1.06,.73,4.3,.15,1.32);
+    for(const k of sides)block(wood,k*1.85,1.31,0,.18,2.62,.18);
+    for(let i=-4;i<=4;i++){
+      const col=i%2?cream:accent;
+      block(col,i*.52,2.56,0,.53,.16,2.62,0,0,'stone',.19);
+      ball(col,i*.52,2.24,1.26,.31,.32,.13);
+    }
+    lantern(-1.84,1.78,1.18);
+  }
+  function cottage(){
+    edged(cream,0,1.51,0,4.9,3,3.76);
+    for(const h of [.25,2.72])edged(wood,0,h,0,5.15,.35,4);
+    edged(wood,0,1.12,1.93,1.24,2.25,.18);
+    block(accent,0,1.08,2.04,.94,1.92,.08);
+    gem(lit,0,1.49,2.1,.33,.4,.04,0,0,'light');
+    round(oak,0,.12,2.13,1.1,.24,.62);
+    for(const k of sides){
+      for(const j of sides)block(wood,2.38*k,1.52,j*1.86,.27,3,.25);
+      edged(wood,k*1.53,1.6,1.94,1.17,1.28,.15);
+      for(const j of sides)block(lit,k*1.53+j*.235,1.62,2.03,.39,.97,.08,0,0,'light');
+      flowers(1.53*k,.86,2.19,4);
+      lantern(2.42*k,2.13,2.17,.24);
+      if(pavilion)continue;
+      // Stepped rows curl upward at the eaves.
+      for(let j=0;j<5;j++){
+        const a=(j+.5)*.58,b=4.76-a*.62;
+        edged(j%2?new T.Color(accent).multiplyScalar(.76):accent,k*a,b,0,.82,.21,4.8+j*.07,-k*.56);
+        for(const end of sides)block(gold,k*a,b,end*(2.41+j*.035),.78,.28,.14,-k*.56);
+      }
+      for(let j=0;j<5;j++)block(wood,k*(.25+j*.49),3.58-j*.15,0,.5,1.44-j*.3,3.88);
+    }
+    if(pavilion){
+      for(let j=0;j<3;j++)round([wood,accent,gold][j],0,3.08+j*.21,0,3.46-j*.13,.29,2.94-j*.11);
+      for(let i=0;i<20;i++){
+        const t=i*tau/20,u=3.12*Math.cos(t),v=2.54*Math.sin(t);
+        ball(i%2?cream:accent,u,3.06,v,.53,.38,.48);
+        if(i%4===1)lantern(u,2.42,v,.23);
+      }
+    }else edged(gold,0,4.82,0,.31,.33,5.1);
+    if(tier===3){
+      flag(-2.45,4.05,-1.67);
+      for(const k of sides){
+        block(accent,k*2.36,1.27,2.06,.48,1.86,.11);
+        gem(gold,k*2.36,.94,2.15,.19,.34,.06);
+      }
+    }
+  }
+  function tree(big){
+    const h=big?2+tier*.76:2;
+    round(wood,0,h/2,0,.48,h,.47);
+    for(let i=0;i<7;i++){
+      const a=i*tau/7,r=big?1+tier*.43:1,u=r*Math.cos(a),v=-r*Math.sin(a);
+      round(oak,u*.5,h-.68,v*.5,.19,r*1.53,.19,-.81,a);
+      for(let j=0;j<4;j++){
+        const col=(big?['#a02e95','#e94196','#ff72b9','#ffb5cd']:['#16725a','#53ab36','#9edc39','#d5ed60'])[j];
+        ball(col,u*(1-j*.21),h+j*.43+.23*Math.sin(i*4),v*(1-j*.21),r*.75,.91,r*.74);
+      }
+      if(big){
+        const reach=1.7*r;
+        lantern(reach*Math.cos(a),h+.3,-reach*Math.sin(a),.29,i%2?lit:aqua);
+        for(let j=0;j<4;j++){
+          const t=a+j*.2;
+          ball(j%2?rose:'#ffbdde',r*.65*Math.cos(t),h+2.02+.28*Math.sin(t*3),-r*.65*Math.sin(t),.36,.24,.35);
+        }
+        const drop=.6+(i%3)*.31;
+        round(gold,u,h-drop*.5,v,.035,drop,.035);
+        lantern(u,h-drop,v,.31,i%2?lit:aqua);
+        for(let j=0;j<tier*3;j++){
+          const t=j*2.4+i;
+          ball(j%2?lit:cream,u+.77*Math.cos(t),h+1.55+.35*Math.sin(t*3),v+.82*Math.sin(t),.105,.1,.11);
+        }
+      }
+    }
+    if(big){
+      round(wood,0,.15,0,1.56,.29,1.56);
+      for(let j=0;j<tier*4;j++){
+        const a=j*tau/(tier*4);
+        gem(j%2?gold:aqua,1.41*Math.cos(a),.46,1.41*Math.sin(a),.21,.53,.21,0,0,'light');
+      }
+      if(tier===3)for(let i=0;i<18;i++){
+        const a=i*tau/18;
+        lantern(2.97*Math.cos(a),h+1.18+.62*Math.sin(3*a),2.97*Math.sin(a),.26,i%3?lit:aqua);
+      }
+    }
+    circle(big?1.5:.47);
+  }
+  function portal(){
+    const r=1.65+tier*.35;
+    for(const k of sides){
+      box(1.2,1.55,r*k);
+      edged(slate,r*k,1,0,1.16,2,1.44);
+      for(const h of [.23,1.9])edged(gold,r*k,h,0,1.42,.26,1.68);
+      lantern(r*k,1.22,.91);
+      if(tier>1)draw('shard',aqua,r*k,2,0,.56,tier*.89,.56,0,0,'shine');
+      if(tier===3)flag(r*k,3,.73);
+    }
+    for(let i=-8;i<=8;i++){
+      const t=i*Math.PI/16,u=r*Math.sin(t),h=2+r*Math.cos(t);
+      edged(i%2?accent:slate,u,h,0,r*.207,.76,1.17,-t);
+      gem(aqua,u,h,.62,.14,.25,.08,-t,0,'light');
+      if(tier===3&&i%2===0)draw('shard',accent,u,h,0,.35,1.65,.34,-t,0,'shine');
+    }
+    draw('ring',aqua,0,2,0,r-.47,r-.47,.9,0,0,'light');
+    draw('ball',accent,0,2,0,r-.46,r-.46,.12,0,0,'glass');
+    glow(0,2,0,5,'#005cff');
+    if(tier===3){
+      for(let i=-1;i<=1;i++){
+        draw('cone',i?accent:'#188889',i*.72,1.76,.33,.87,i?1.24:2.04,.48);
+        draw('cone',cream,i*.72,i?2.18:2.47,.33,.33,i ? .46 : .76,.22);
+      }
+      ball(lit,.84,3.23,.3,.31,.31,.21,0,0,'light');
+    }
+    // Unique portal keystone uses the core hull, which skips instanced meshes.
+    const crown=new T.Mesh(shapes.point,paints.shine);
+    crown.position.set(x+.76*s*scale,ground+(2+r)*scale,z+.76*c*scale);
+    crown.scale.set(.6*scale,scale,.6*scale);
+    outline(crown);
+    ctx.scene.add(crown);
+  }
+
+  function shop(){
+    const landmark=tier===3;
+    if(tier===1){stall();box(4.1,1.83,0,.49)}
+    else{cottage();box(5,4.28,0,.18)}
+    const h=tier===1?2.88:pavilion?3.91:4.94;
+    switch(id){
+      case 'sanctuary':
+        for(const k of sides)block(wood,1.5+k*.44,1.16,1.58,.05,2,.05);
+        block(accent,1.5,.34,1.58,1.14,.13,.55);
+        for(const k of sides)ball(accent,k*.38,h+.38,0,landmark?2.01:.8,landmark?2.14:.86,landmark?2.05:.85);
+        round(wood,0,h+(landmark?2.54:1.27),0,.14,1,.14,-.24);
+        ball(leaf,.62,h+(landmark?2.68:1.4),0,.72,.22,.39,.29);
+        if(landmark){
+          ball(dark,0,h+.29,1.87,.92,1,.21);
+          for(const k of sides)draw('cone',cream,k*.34,h+.82,2.16,.21,.53,.21);
+          ball(cream,0,h+.34,2.19,.59,.56,.46);
+          for(const k of sides)ball(dark,k*.22,h+.4,2.6,.074,.11,.07);
+          ball(rose,0,h+.23,2.65,.12,.09,.07);
+        }
+        break;
+      case 'hall':{
+        if(landmark){
+          edged(cream,0,h+.17,0,2,2.92,2);
+          draw('cone',accent,0,h+2.55,0,1.76,2.26,1.76,0,.79,'edged');
+          ball(gold,0,h+3.69,0,.27,.27,.27);
+          draw('ring',gold,0,h+.56,1.08,.86,.86,.96);
+          draw('ball',lit,0,h+.56,1.08,.83,.83,.1,0,0,'light');
+          block(dark,.18,h+.71,1.21,.1,.56,.06,-.89);
+          block(dark,-.18,h+.83,1.21,.1,.76,.06,.57);
+        }
+        const y=landmark?h-.45:h+.55,v=landmark?2.26:0;
+        round(gold,0,y-.41,v,.64,.18,.56);
+        round(oak,0,y-.11,v,.22,.54,.22);
+        round(gold,0,y+.36,v,.65,.78,.64,Math.PI);
+        for(const k of sides)draw('ring',gold,k*.59,y+.44,v,.37,.36,.95);
+        break;
+      }
+      case 'forge':{
+        const u=1.2,b=h+(landmark?1.2:0);
+        for(let i=0;i<5;i++)edged(i%2?wood:slate,u,b-i*.54,-.43,1.34,.56,1.43);
+        edged(dark,u,b+.28,-.43,1.66,.35,1.69);
+        for(let i=-2;i<=2;i++){
+          const size=landmark?2.65:1.4;
+          gem(i%2?'#ff6017':gold,u+i*.29,b+.73,-.43,.34,size*(.53-.09*Math.abs(i)),.37,-i*.36,0,'light');
+          if(landmark)for(const k of sides)gem(i%2?gold:accent,k*(1.07+i*.23),h+.71+i*.24,1.32,.36,1.13,.29,-k*1.01);
+        }
+        glow(u,b+.76,-.43,4,'#ff6111');
+        edged(slate,-.78,h+.36,0,1.74,.56,.89);
+        edged(dark,-.78,h,0,.85,.51,.68);
+        draw('cone',slate,-1.97,h+.37,0,.34,.84,.34,1.57);
+        break;
+      }
+      case 'atelier':
+        for(const k of sides){
+          block(gold,k*.37,h+.89,0,.18,2.34,.18,k*.39);
+          draw('ring',gold,k*.76,h+.02,0,.44,.43,1.36);
+        }
+        gem(rose,0,h+.97,.22,.24,.31,.19);
+        if(tier>1){
+          draw('ring',gold,0,2.94,2.6,.82,1.16,1.21);
+          draw('ball',aqua,0,2.94,2.6,.78,1.14,.14,0,0,'light');
+        }
+        if(landmark)for(let j=0;j<9;j++){
+          const t=tau*j/9;
+          ball(j%2?accent:'#2f8fbd',1.09*Math.cos(t),h-.58,1.06*Math.sin(t),.77,.81,.73);
+          gem(lit,1.68*Math.cos(t),h-.63,1.7*Math.sin(t),.16,.33,.16);
+        }
+        break;
+      case 'garden':{
+        const r=landmark?2.37:1.06;
+        draw('ball',aqua,0,h-.28,0,r,r,r,0,0,'glass');
+        for(let i=0;i<4;i++)draw('ring',gold,0,h-.28,0,r,r,.57,0,i*Math.PI/4);
+        for(let i=0;i<8;i++){
+          const t=tau*i/8;
+          ball(i%2?leaf:'#229561',r*Math.cos(t),h-.32,r*Math.sin(t),.63,.51,.64);
+        }
+        for(const k of sides){
+          ball(rose,k*.61,h+r+.42,0,.48,.85,.2,-k*.61);
+          ball(gold,k*.5,h+r-.21,0,.43,.49,.22);
+        }
+        ball(wood,0,h+r+.18,0,.16,.62,.21);
+        flowers(0,.32,2.49,8);
+        box(2.5,.5,0,2.49);
+        break;
+      }
+      case 'kitchen':
+        for(let i=0;i<(landmark?2:1);i++){
+          const r=(landmark?2.42:1.15)-i*.73,b=h+i*1.03;
+          round(oak,0,b,0,r,1.14,r);
+          round(cream,0,b+.36,0,r+.07,.48,r+.07);
+          for(let j=0;j<14;j++){
+            const t=j*tau/14;
+            ball(cream,r*Math.cos(t),b+.23,r*Math.sin(t),.25,.34,.26);
+            ball(rose,.84*r*Math.cos(t),b+.67,.84*r*Math.sin(t),.18,.22,.19);
+          }
+        }
+        ball('#e32149',0,h+(landmark?2:1),0,.52,.56,.52);
+        ball(leaf,.26,h+(landmark?2.54:1.54),0,.43,.14,.21,.36);
+        break;
+      case 'printshop':{
+        const r=landmark?2.48:1.24,b=h+(landmark?1.23:.58);
+        if(landmark){
+          round(cream,0,h,0,1.26,3,1.26);
+          draw('cone',accent,0,h+2.21,0,1.66,1.68,1.66);
+        }
+        for(let i=0;i<4;i++){
+          const t=i*tau/4+.58;
+          block(wood,-r*.5*Math.sin(t),b+r*.5*Math.cos(t),1.79,.13,r,.16,t);
+          block(i%2?cream:accent,-r*.68*Math.sin(t),b+r*.68*Math.cos(t),1.91,r*.32,r*.68,.11,t);
+        }
+        ball(rose,0,b,2.04,.31,.31,.25);
+        for(let j=-2;j<=2;j++)block([rose,gold,aqua,leaf,'#aa69ff'][j+2],j*.41,1.12,tier===1?1.41:2.32,.39,1.16,.08);
+        break;
+      }
+    }
+    if(tier>1){
+      flowers(-2.63,.19,1.55,4);
+      if(tier===3)flowers(2.63,.19,1.55,4);
+    }
+  }
+  switch(id){
+    case 'gate':portal();break;
+    case 'wishTree':tree(true);break;
+    case 'smallTree':tree(false);break;
+    case 'marketStall':stall();flowers(0,1.23,1);box(4.1,1.83,0,.49);break;
+    case 'flowerBed':flowers(0,.21,0,9);box(2.8,.51);break;
+    case 'lampPost':
+      round(wood,0,1.48,0,.13,3,.13);
+      round(slate,0,.26,0,.39,.51,.39);
+      block(oak,.33,2.95,0,1.36,.15,.18);
+      lantern(.73,2.33,0,.44);
+      draw('cone',accent,.73,2.93,0,.62,.54,.62);
+      circle(.31);break;
+    case 'bench':
+      for(const k of sides)block(wood,k,.38,0,.26,.8,.86);
+      for(let j=-1;j<=1;j++)block(oak,0,.82,j*.31,2.87,.14,.28);
+      edged(oak,0,1.25,-.39,2.87,.69,.14);box(2.89,1);break;
+    case 'well':
+      round(aqua,0,.49,0,1.21,.37,1.21,0,0,'light');
+      for(let j=0;j<12;j++){
+        const t=j*tau/12;
+        block(j%2?slate:'#9688a9',1.17*Math.sin(t),.51,1.17*Math.cos(t),.61,1,.42,0,t);
+      }
+      for(const k of sides){
+        block(wood,k,1.84,0,.19,2.24,.19);
+        edged(accent,k*.74,2.97,0,1.92,.21,2.18,-k*.51);
+      }
+      lantern(0,2.14,0);circle(1.39);break;
+    case 'fenceSegment':
+      for(const k of sides){
+        edged(oak,k*1.4,.74,0,.29,1.48,.31);
+        draw('cone',gold,k*1.4,1.57,0,.28,.34,.28);
+        block(wood,0,.83+k*.31,0,2.8,.19,.21);
+      }
+      box(3.1,.33);break;
+    case 'cobblestonePath':
+      for(let j=-2;j<=2;j++)for(let i=-1;i<=1;i++)
+        block(['#ceac91','#ada0a0','#e1c4a1'][(i+j+3)%3],i*.96,.025,j*.57,.91,.06,.51);
+      break;
+    case 'signpost':
+      round(wood,0,1,0,.12,2,.12);
+      for(const k of sides){
+        edged(k===1?oak:accent,k*.24,1.48+k*.32,0,1.76,.49,.16,k*.09);
+        gem(gold,k*1.11,1.48+k*.32,0,.34,.25,.1);
+      }
+      circle(.19);break;
+    case 'crates':
+      for(const [a,b] of [[-.69,.66],[.69,.66],[0,1.98]]){
+        edged(oak,a,b,0,1.31,1.31,1.31);
+        for(const k of sides){
+          block(wood,a+k*.51,b,0,.13,1.36,1.36);
+          block(cream,a,b,.68,.11,1.54,.05,k*.74);
+        }
+      }
+      box(2.72,1.36);break;
+    case 'barrels':
+      for(const k of sides){
+        round(oak,k*.67,.78,0,.66,1.56,.66);
+        for(const j of sides)round(slate,k*.67,.78+j*.53,0,.69,.17,.69);
+        circle(.67,k*.67);
+      }
+      break;
+    default:shop();
+  }
+}
+
+export const TOWN_PROPS={
+  lampPost:'Lamp post',marketStall:'Market stall',bench:'Bench',well:'Well',
+  fenceSegment:'Fence',cobblestonePath:'Cobblestones',flowerBed:'Flower bed',
+  signpost:'Signpost',crates:'Crates',barrels:'Barrels',smallTree:'Small tree'
+};
+export const TOWN_KIT=Object.fromEntries(
+  [...Object.keys(BUILDINGS),...Object.keys(TOWN_PROPS)].map(id=>[id,(ctx,opts)=>piece(ctx,opts,id)])
+);
