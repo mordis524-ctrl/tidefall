@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-16 · Claude (first real 3D model + poof deaths)
+- **Model loading is done** (overnight task 4 is finished; skip it). `MODELS` in index.html is the one definition per model: `{url, height}`. `spawnModel(key)` clones it with its skeleton, plays animations with an AnimationMixer, applies toon shading, and adds a skinned outline (`outlineSkinned`, screen-space, follows the skeleton). If a model is missing or fails, the old code-built shape is used.
+- **Drowned Sailor now uses the owner's Meshy model** `assets/models/sailor.glb` (Barnacle Shield Buccaneer). Converted from Meshy FBX: 30k → 12k triangles, 1024 JPEG texture, 727 KB. Hips root motion is stripped on load so animations play in place.
+- Only a **run** animation exists. Run speed follows movement; it freezes when standing; attacks are a forward lean of the body.
+- **Death is now a smoke poof** (`poof()`), no death animations needed. Bosses will get a bigger poof plus their loot.
+- `fx` cleanup now handles groups of sprites safely.
+
+**Model pipeline (for future Meshy files):** owner exports FBX with a Mixamo rig. Convert: load with FBXLoader, set the base color texture with `flipY = true`, export GLB, then `gltf-transform weld → simplify --ratio 0.4 → resample → quantize → jpeg --formats "*"`. Target about 10–15k triangles and under 1 MB. Animations share one Mixamo skeleton, so one attack/idle clip can be reused on every humanoid.
+
 ## 2026-12-16 · Claude (ability icons)
 - Ability bar now uses painted icons from assets/icons/ (cleave, spin, jump, warcry, potion, dodge). 160x160 round PNGs cut from the owner's ChatGPT icon sheet.
 - Buttons are round now; R (ultimate) is slightly bigger with a gold frame. Key labels, cooldown sweep and potion count still work.
@@ -23,7 +32,7 @@ Do these in order. One commit per task. After EACH task: load the game, confirm 
 1. **Split index.html into modules (no behavior change).** index.html keeps only HTML/CSS and loads js/main.js. Suggested files: js/data/ (abilities.js, enemies.js, items.js, classes.js), js/world.js, js/player.js, js/enemies.js, js/combat.js, js/loot.js, js/fx.js, js/ui.js, js/input.js. Keep game state (hp, cooldowns, positions, loot) in plain objects separate from Three.js meshes, so a co-op server can run the rules later.
 2. **Data-driven abilities.** Move Cleave, Spin Attack, Jump Attack, War Cry and Dodge into js/data/abilities.js (cooldown, damage multiplier, radius or arc, knockback, stun, effect color and size). js/data/classes.js lists the Warrior's kit. Changing one entry must change it everywhere.
 3. **Data-driven enemies.** js/data/enemies.js holds each enemy's stats (hp, speed, damage, attack range and cooldown, size) and look (colors, model). Port the Drowned Sailor.
-4. **GLB model support.** Any data entry can name a model file (for example assets/models/warrior.glb). Load it with GLTFLoader, play its animations (idle, run, attack) with AnimationMixer, apply toon materials and outlines, and fall back to the current code-built shapes if no file exists. The owner will supply Meshy models.
+4. ~~GLB model support.~~ DONE by Claude, skip. Original note: Any data entry can name a model file (for example assets/models/warrior.glb). Load it with GLTFLoader, play its animations (idle, run, attack) with AnimationMixer, apply toon materials and outlines, and fall back to the current code-built shapes if no file exists. The owner will supply Meshy models.
 5. **Linked enemy packs (pulls).** Place 5 to 7 packs of 3 to 6 enemies around the courtyard. Hitting or getting close to one enemy pulls its whole pack. Keep the current endless waves as an optional "wave mode" (URL ?waves).
 6. **Shellback Crab (tank).** Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
 7. **Drowned Archer (ranged).** Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.

@@ -79,6 +79,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 {
 const isTouch = matchMedia('(pointer:coarse)').matches;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -166,6 +168,31 @@ function outlineMat(th){if(olCache.has(th))return olCache.get(th);const m=new TH
   fragmentShader:`uniform vec3 col;void main(){gl_FragColor=vec4(col,1.0);}`});olCache.set(th,m);return m;}
 function outline(root,th=.035){const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ol&&!(o.material&&o.material.isMeshBasicMaterial)&&!(o.material&&o.material.isShaderMaterial))list.push(o);});
   for(const o of list){const s=new THREE.Mesh(o.geometry,outlineMat(th));s.userData.ol=true;s.castShadow=false;s.raycast=()=>{};o.add(s);}}
+// skinned (animated) models: screen-space outline that follows the skeleton
+const skinOlMat=new THREE.MeshBasicMaterial({color:OUTLINE_COL,side:THREE.BackSide});
+skinOlMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  vec4 olN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.0);
+  if(dot(olN.xy,olN.xy)>1e-8) gl_Position.xy+=normalize(olN.xy)*0.0045*gl_Position.w;`);};
+function outlineSkinned(root){const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol)list.push(o);});
+  for(const m of list){const o=m.clone();o.material=skinOlMat;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
+// ---- model library: one definition per model, used by every copy in the game ----
+const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75}};
+const gltfLoader=new GLTFLoader();
+for(const [key,def] of Object.entries(MODELS)){
+  gltfLoader.load(def.url,g=>{const sceneM=g.scene;
+    sceneM.traverse(o=>{if(o.isMesh){o.material=toonOf(o.material);if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(def.glow??0x5a5a5a);}o.castShadow=true;o.frustumCulled=false;}});
+    const clips={};for(const c of g.animations){
+      for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
+      clips[c.name.toLowerCase()]=c;}
+    const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
+    def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;def.ready=true;
+  },undefined,err=>{console.warn('Model failed, using fallback shape:',def.url);});}
+function spawnModel(key){const def=MODELS[key];if(!def||!def.ready)return null;
+  const inst=SkeletonUtils.clone(def.scene);inst.scale.setScalar(def.scale);inst.position.y=def.lift;
+  const body=new THREE.Group();body.add(inst);outlineSkinned(inst);
+  const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
+  const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}
+  return {body,mixer,acts,run:first};}
 
 // ================= world shape =================
 const shoreZ=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
@@ -387,7 +414,12 @@ for(const k in eMat)eMat[k]=toonOf(eMat[k]);
 const eGeo={body:new THREE.CapsuleGeometry(.3,.45,4,10),stripe:new THREE.TorusGeometry(.31,.05,5,14),head:new THREE.SphereGeometry(.26,12,10),
   hat:new THREE.CylinderGeometry(.18,.24,.22,8),brim:new THREE.CylinderGeometry(.42,.42,.04,10),eye:new THREE.SphereGeometry(.05,6,6),blade:new THREE.BoxGeometry(.05,.6,.03)};
 const hpBg=new THREE.SpriteMaterial({color:'#1a0f18',depthTest:false}),hpFgM=new THREE.SpriteMaterial({color:'#ff5a6e',depthTest:false});
-function makeSailor(x,z){const g=new THREE.Group();
+function makeSailor(x,z){const mdl=spawnModel('sailor');if(mdl){const g=new THREE.Group();g.add(mdl.body);
+    const bg=new THREE.Sprite(hpBg);bg.scale.set(1,.12,1);bg.position.set(0,2.15,0);bg.renderOrder=10;g.add(bg);
+    const fg=new THREE.Sprite(hpFgM);fg.scale.set(1,.1,1);fg.position.set(0,2.15,0);fg.renderOrder=11;g.add(fg);
+    g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=40+wave*8;
+    enemies.push({g,arm:null,mdl,fg,hp,max:hp,spd:R(2.8,3.8),atk:0,stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6)});return;}
+  const g=new THREE.Group();
   const b=new THREE.Mesh(eGeo.body,eMat.body);b.position.y=.75;g.add(b);
   for(const y of [.6,.82]){const s=new THREE.Mesh(eGeo.stripe,eMat.stripe);s.rotation.x=Math.PI/2;s.position.y=y;g.add(s);}
   const h=new THREE.Mesh(eGeo.head,eMat.skin);h.position.y=1.38;g.add(h);
@@ -411,6 +443,13 @@ function ringFx(x,z,r0,r1,col,life=.45,y=.1){const m=new THREE.Mesh(new THREE.Ri
   m.position.set(x,y,z);addFx(m,life,(f,k)=>{m.scale.setScalar(r0+(r1-r0)*k);m.material.opacity=1-k;});}
 function arcFx(ang){const m=new THREE.Mesh(new THREE.RingGeometry(.8,3.3,32,1,-Math.PI/3,Math.PI*2/3).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,2.2,2.8),transparent:true,toneMapped:false,depthWrite:false,side:THREE.DoubleSide}));
   m.position.copy(player.position);m.position.y+=.9;m.rotation.y=ang-Math.PI/2;addFx(m,.25,(f,k)=>{m.material.opacity=.9*(1-k);m.scale.setScalar(.8+k*.3);});}
+function poof(x,z,size=1){const grp=new THREE.Group();const parts=[];
+  for(let i=0;i<11;i++){const m=new THREE.SpriteMaterial({map:glowTex,color:i%3?'#d7eef2':'#8fe6dc',transparent:true,depthWrite:false,opacity:.9});
+    const sp=new THREE.Sprite(m);const a=i/11*Math.PI*2;sp.position.set(Math.cos(a)*.25*size,(.4+R(0,1))*size,Math.sin(a)*.25*size);grp.add(sp);
+    parts.push({sp,vx:Math.cos(a)*R(1,2.2)*size,vy:R(.6,1.6)*size,vz:Math.sin(a)*R(1,2.2)*size,s:R(.9,1.5)*size});}
+  grp.position.set(x,groundY(x,z),z);
+  addFx(grp,.65,(f,k,dt)=>{for(const p of parts){p.sp.position.x+=p.vx*dt;p.sp.position.y+=p.vy*dt;p.sp.position.z+=p.vz*dt;p.vx*=.9;p.vz*=.9;
+    const sc=p.s*(.6+k*1.4);p.sp.scale.set(sc,sc,1);p.sp.material.opacity=.9*(1-k);}});}
 function burst(x,y,z,col,n=14){const g=new THREE.BufferGeometry();const pos=new Float32Array(n*3),vel=[];for(let i=0;i<n;i++){pos.set([x,y,z],i*3);vel.push(new THREE.Vector3(R(-1,1),R(.5,2),R(-1,1)).multiplyScalar(R(2,5)));}
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));const p=new THREE.Points(g,new THREE.PointsMaterial({map:glowTex,color:col,size:.45,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
   p.frustumCulled=false;addFx(p,.7,(f,k,dt)=>{for(let i=0;i<n;i++){vel[i].y-=9*dt;pos[i*3]+=vel[i].x*dt;pos[i*3+1]+=vel[i].y*dt;pos[i*3+2]+=vel[i].z*dt;}g.attributes.position.needsUpdate=true;p.material.opacity=1-k;});}
@@ -425,7 +464,7 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce);e.kb.add(tmpV);}
   if(stun)e.stun=Math.max(e.stun,stun);
   if(e.hp<=0)killEnemy(e);}
-function killEnemy(e){e.dead=.001;burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),12);gainXp(12+wave*2);
+function killEnemy(e){e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);gainXp(12+wave*2);
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,Math.floor(R(3,8)+wave));
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));}
 const pots=[];const potM=new THREE.MeshToonMaterial({color:'#e8364f',gradientMap:toonRamp,emissive:'#5a0010'}),corkM=new THREE.MeshToonMaterial({color:'#b88a5a',gradientMap:toonRamp});
@@ -505,7 +544,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     P.arm.rotation.x=st.swing>0?-1.8*Math.sin((st.swing/.25)*Math.PI):(st.spin>0?-1.2:0);
     // enemies
     for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
-      if(e.dead){e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*2.5));g.position.y-=dt*1.5;if(e.dead>.45){scene.remove(g);enemies.splice(i,1);}continue;}
+      if(e.dead){e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*5));if(e.dead>.25){scene.remove(g);enemies.splice(i,1);}continue;}
       if(e.spawn<1){e.spawn=Math.min(1,e.spawn+dt*2.5);g.scale.setScalar(e.spawn);}
       e.stun=Math.max(0,e.stun-dt);e.atk=Math.max(0,e.atk-dt);
       const dx=pp.x-g.position.x,dz=pp.z-g.position.z,d=Math.hypot(dx,dz);
@@ -515,7 +554,10 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       collide(p,.35);if(walkable(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}
       g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0?0:Math.abs(Math.sin(t*8+e.ph))*.08);
       g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);
-      e.swing=Math.max(0,(e.swing||0)-dt);e.arm.rotation.x=e.swing>0?-1.6*Math.sin((e.swing/.25)*Math.PI):Math.sin(t*6+e.ph)*.2;
+      e.swing=Math.max(0,(e.swing||0)-dt);
+      if(e.arm)e.arm.rotation.x=e.swing>0?-1.6*Math.sin((e.swing/.25)*Math.PI):Math.sin(t*6+e.ph)*.2;
+      if(e.mdl){const mv=e.stun<=0&&!st.jump&&d>1.25;if(e.mdl.run)e.mdl.run.timeScale=mv?e.spd/3.2:0;e.mdl.mixer.update(dt);
+        e.mdl.body.rotation.x=e.swing>0?.55*Math.sin((e.swing/.25)*Math.PI):0;}
       e.fg.scale.x=Math.max(0,e.hp/e.max);}
     // coins
     for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.m.rotation.z+=dt*5;
@@ -526,7 +568,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(q.t>.4&&st.pots<5&&q.g.position.distanceTo(pp)<1.1){st.pots++;updPots();num('+1 potion',q.g.position,'heal');scene.remove(q.g);pots.splice(i,1);}}
   }
   // fx
-  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();fx.splice(i,1);}}
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
