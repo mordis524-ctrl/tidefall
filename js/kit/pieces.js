@@ -1,0 +1,60 @@
+import * as T from 'three';
+import {toonOf,OUTLINE_COL,glowTex} from '../core.js';
+
+export const shapes={
+  pillar:new T.CylinderGeometry(.87,1,1,7),
+  ball:new T.SphereGeometry(1,12,8),
+  ring:new T.TorusGeometry(1,.085,6,36),
+  halo:new T.PlaneGeometry(),
+  block:new T.BoxGeometry(),cone:new T.ConeGeometry(1,1,8),
+  lump:new T.DodecahedronGeometry(),point:new T.OctahedronGeometry(),
+  disc:new T.CylinderGeometry(1,1,1,48),
+  shard:new T.LatheGeometry([[0,0],[.84,0],[1,.68],[0,1]].map(([x,y])=>new T.Vector2(x,y)),6)
+};
+shapes.shard=shapes.shard.toNonIndexed();
+shapes.shard.computeVertexNormals();
+export const paints={
+  ink:new T.MeshBasicMaterial({color:OUTLINE_COL,side:T.BackSide}),
+  halo:new T.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),
+  glass:new T.MeshBasicMaterial({transparent:true,opacity:.42,depthWrite:false}),
+  stone:toonOf(new T.MeshStandardMaterial()),
+  shine:toonOf(new T.MeshStandardMaterial({emissive:'#145588',emissiveIntensity:.6})),
+  light:new T.MeshBasicMaterial({toneMapped:false}),
+  lake:new T.MeshStandardMaterial({roughness:.14,metalness:.24,emissive:'#08385a'})
+};
+const batches=new WeakMap(),o=new T.Object3D();
+// One growing instance buffer per context, primitive and finish.
+export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=0){
+  // Core outline skips instances. Expand only the selected silhouettes in a shared back-face batch.
+  if(finish==='edged'){
+    put(ctx,key,0xffffff,x,y,z,w+.045,h+.055,d+.045,'ink',yaw,lean,pitch);
+    finish='stone';
+  }
+  if(!batches.has(ctx)) batches.set(ctx,new Map());
+  const pool=batches.get(ctx),id=key+finish;
+  let m=pool.get(id);
+  if(!m||m.count===m.instanceMatrix.count){
+    const old=m;
+    m=new T.InstancedMesh(shapes[key],paints[finish],old?old.count*2:32);
+    m.count=old?.count||0;
+    m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine');
+    m.receiveShadow=m.castShadow;
+    ctx.scene.add(m);
+    pool.set(id,m);
+    if(old){
+      m.instanceMatrix.array.set(old.instanceMatrix.array);
+      m.setColorAt(0,new T.Color());
+      m.instanceColor.array.set(old.instanceColor.array);
+      ctx.scene.remove(old);
+      old.dispose();
+    }
+  }
+  o.position.set(x,y,z);
+  o.scale.set(w,h,d);
+  o.rotation.set(pitch,yaw,lean,'YXZ');
+  o.updateMatrix();
+  m.setMatrixAt(m.count,o.matrix);
+  m.setColorAt(m.count++,new T.Color(color));
+  m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+  m.boundingSphere=null;
+}

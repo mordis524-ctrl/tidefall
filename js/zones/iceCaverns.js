@@ -24,12 +24,12 @@ export const ICE_CAVERNS={
     {type:'frozenLake',x:9,z:-9,r:3.9,depth:3},
     {type:'icicles',x:9,z:15,length:3},
     {type:'icicles',x:-16,z:-4,axis:'z'},
-    {type:'crystalCluster',x:-11,z:-9,size:1.5},
-    {type:'crystalCluster',x:11,z:6,size:1.25},
-    {type:'crystalCluster',x:-7,z:13,size:.84},
-    {type:'crystalCluster',x:14,z:-14,size:1.62},
-    {type:'crystalCluster',x:-15,z:13,size:.94},
-    {type:'crystalCluster',x:1,z:-22,size:1.6},
+    {type:'crystalCluster',hue:2,x:-11,z:-9,size:1.5},
+    {type:'crystalCluster',hue:0,x:11,z:6,size:1.25},
+    {type:'crystalCluster',hue:1,x:-7,z:13,size:.84},
+    {type:'crystalCluster',hue:0,x:14,z:-14,size:1.62},
+    {type:'crystalCluster',hue:2,x:-15,z:13,size:.94},
+    {type:'crystalCluster',hue:1,x:1,z:-22,size:1.6},
     {type:'frostPine',x:-15,z:-14,size:1.3},
     {type:'frostPine',x:-12,z:-15,size:.81},
     {type:'frostPine',x:-15,z:-10,size:.72},
@@ -48,6 +48,8 @@ export const ICE_CAVERNS={
     {type:'glowingFrostFlowers',x:13,z:-10},
     {type:'glowingFrostFlowers',x:-14,z:10},
     {type:'glowingFrostFlowers',x:7,z:-13},
+    {type:'glowingFrostFlowers',x:-5,z:2},
+    {type:'glowingFrostFlowers',x:5,z:-3},
     {type:'snowfall'}
   ]
 };

@@ -27,17 +27,38 @@ for(const [x,z] of [zone.playerStart,zone.bossSpawn,...zone.enemySpawns]){
   if(blocked)throw Error('Blocked spawn '+[x,z]);
 }
 sky.visible=false;
+renderer.toneMappingExposure=.88;
+scene.environmentIntensity=.15;
+// Northern lights reflected in the mist above the outer shelves.
+for(let i=0;i<3;i++){
+  const veil=new T.Mesh(new T.PlaneGeometry(75,12),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 v;void main(){float a=v.y-.48-.17*sin(v.x*16.);gl_FragColor=vec4(mix(vec3(.04,.95,.83),vec3(.57,.18,1.),v.x),.25*exp(-35.*a*a)*sin(3.14159*v.x));}'
+  }));
+  veil.position.set(0,11+i,-29-i*3);
+  scene.add(veil);
+}
 scene.background=new T.Color('#b4deff');
-scene.fog=new T.FogExp2('#bacafa',.007);
+scene.fog=new T.FogExp2('#776cdc',.006);
 sun.position.set(-18,32,10);
 sun.color.set('#fff6ee');
-sun.intensity=2.1;
+sun.intensity=1.48;
 hemi.color.set('#e0f5ff');
 hemi.groundColor.set('#a987fc');
-hemi.intensity=1.35;
+hemi.intensity=.84;
 const shadow=sun.shadow.camera;
 Object.assign(shadow,{left:-30,right:30,top:30,bottom:-30});
 shadow.updateProjectionMatrix();
+const sights=[[0,1,0],[0,4,-16],[-11,2,-9],[11,2,6]];
+let spot=0;
+const focusButton=document.createElement('button');
+focusButton.textContent='Next sight';
+document.querySelector('aside').append(' ',focusButton);
+focusButton.onclick=()=>{
+  spot=(spot+1)%sights.length;
+  near=true;angle=-.16;zoom.textContent='Arena view';
+};
 let orbit=true,near=false,angle=-.23;
 const pause=document.querySelector('#pause'),zoom=document.querySelector('#zoom');
 pause.onclick=()=>{orbit=!orbit;pause.textContent=orbit?'Pause orbit':'Resume orbit'};
@@ -46,9 +67,11 @@ const clock=new T.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(.1,clock.getDelta());
   if(orbit)angle+=dt*.055;
-  const scale=near?1:Math.max(3.72,4.65/camera.aspect);
+  const scale=near?1:Math.max(3.55,4.65/camera.aspect);
   camera.position.set(Math.sin(angle)*9.5*scale,1+11.5*scale,Math.cos(angle)*9.5*scale);
-  camera.lookAt(0,1,0);
+  const [x,y,z]=sights[near?spot:0];
+  camera.position.add(new T.Vector3(x,y-1,z));
+  camera.lookAt(x,y,z);
   ctx.handles.driftSnow(clock.elapsedTime);
   renderer.render(scene,camera);
 });
