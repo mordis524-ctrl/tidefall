@@ -32,6 +32,23 @@
   </div>
 </div>
 <div id="dead"><div><h2>You fell</h2><p>Your hero keeps their level, gear and gold.</p><button id="again" type="button">Try again</button></div></div>
+<!-- ===== creator mode (js/editor.js) ===== -->
+<div id="editor">
+  <div id="edTop">
+    <b class="ttl">Creator</b>
+    <input id="edName" maxlength="40" spellcheck="false" aria-label="Zone name">
+    <button type="button" id="edUndo">Undo</button>
+    <button type="button" id="edSave">Save</button>
+    <button type="button" id="edPlay" class="go">▶ Play test</button>
+    <select id="edFrom" aria-label="Start from"></select>
+    <button type="button" id="edDown">Download</button>
+    <button type="button" id="edLoad">Load file</button><input id="edFile" type="file" accept=".json,application/json" hidden>
+    <button type="button" id="edExit">Exit</button>
+  </div>
+  <div id="edPal"></div>
+  <div id="edSide"><div id="edProps"></div><h4 class="wh">Whole zone</h4><div id="edWhole"></div></div>
+  <div id="edHint"></div>
+</div>
 <!-- ===== menus (js/menus.js) ===== -->
 <div id="title" class="screen">
   <img class="logo" src="assets/art/tidefall-logo-cut.png" alt="Tidefall">
@@ -39,6 +56,7 @@
     <button id="tContinue" type="button">Continue<small id="tContinueWho"></small></button>
     <button id="tNew" type="button">New Hero</button>
     <button id="tLoad" type="button">Choose Hero</button>
+    <button id="tEdit" type="button" class="alt">Creator</button>
     <button id="tSettings" type="button" class="alt">Settings</button>
   </nav>
 </div>
@@ -68,6 +86,7 @@
     <h2>Paused</h2>
     <button id="pResume" type="button">Resume</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
+    <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
   </div>
 </div>

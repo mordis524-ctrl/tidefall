@@ -334,6 +334,7 @@ initMenus({
   play(h){quickHero=false;applyHero(h);restartRun();},
   quit(){saveNow();clearRun();running=false;paused=false;hero=null;},
   setPaused(p){paused=p;running=!p&&!!hero;if(p)saveNow();},
+  openEditor(){saveNow();const z=ZONE.id||'';location.href=z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep');},
   preview(colors){showcase=colors;if(colors){applyColors(colors);player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);}},
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},
@@ -341,7 +342,10 @@ initMenus({
 addEventListener('beforeunload',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
-if(['wave','boss','hp','play'].some(k=>PARAMS.has(k))){quickHero=true;applyHero(newHero({name:'Tester'}));restartRun();quickHero=true;
+// Creator mode: the builder takes over the camera and builds the zone itself.
+let editorTick=null;
+if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
+else if(['wave','boss','hp','play'].some(k=>PARAMS.has(k))){quickHero=true;applyHero(newHero({name:'Tester'}));restartRun();quickHero=true;
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
 else toTitle();
 
@@ -428,7 +432,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
-  if(showcase){// hero creation: close-up that slowly turns the hero, framed to the right of the menu panel
+  if(editorTick){editorTick(dt,t);}
+  else if(showcase){// hero creation: close-up that slowly turns the hero, framed to the right of the menu panel
     player.rotation.y+=dt*.7;camPos.set(player.position.x,3,player.position.z+6.6);camera.position.lerp(camPos,1-Math.exp(-dt*5));camera.lookAt(player.position.x-2,1.1,player.position.z);
   }else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);

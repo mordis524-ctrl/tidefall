@@ -194,3 +194,9 @@ Started from main edf62e2. Both previews are standalone. No live game registry, 
 - `HANDOFF.md` records this batch. Chrome loaded both previews and index without console errors. Ice checked six spawns. The town grid rendered in 25 calls. Also checked rotated builders for finite instance transforms and collider registration.
 
 Next for Claude — review the previews over HTTP before live integration. Use a zone-specific registry because town Gate shares the existing keep gate key. Check overhead roof clearance when placing buildings on the playable map.
+
+## 2026-12-17 — Claude: creator mode (the builder) + Chat batch 4 merged
+- Merged ChatGPT's batch 4: Ice Caverns color pass (8.5/10) and the Applebell Green town kit, 9 buildings x 3 tiers + props (8.5/10).
+- Kit: any piece takes rot/scale/tint; ice and town pieces are in KIT (town ones as townForge etc.); zones pick their ground shape; game can play ?zone=iceCaverns.
+- Creator mode: title screen and pause menu have a "Creator" button. Piece menu (walls, nature, lights, town buildings and props, whole-zone pieces, enemy spawn markers), click to place, drag to move, Q/E turn 45°, size slider, tint, per-piece options (e.g. town tier), copy, delete, undo (Ctrl+Z), draw straight walls (stone or ice), drag the player start / boss / enemy spawns, WASD or right-drag to pan, wheel zoom. Auto-saves every change. Play test, back to the builder from the pause menu, download/load .zone.json, start from a copy of any preset or an empty courtyard / ice field.
+- Known: ice zone lighting is washed out in the real game (needs per-zone sky/light/fog "mood" settings). Built zones play with a throwaway Tester hero for now.

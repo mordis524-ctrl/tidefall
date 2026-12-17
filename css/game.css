@@ -124,3 +124,32 @@ body.inMenu #top,body.inMenu #bottom,body.inMenu #lootL,body.inMenu #bossBar,bod
 .keys{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:14px}.keys b{color:#ffd58a;text-align:right}
 #confirm p{margin:0;text-align:center;font-size:16px}
 #volV{color:#ffd58a}
+
+/* ===== creator mode ===== */
+body.editing #top,body.editing #bottom,body.editing #lootL,body.editing #bossBar,body.editing #dmg,body.editing #banner,body.editing #lowhp{display:none}
+#editor{display:none}#editor.on{display:block}
+#edTop{position:fixed;left:0;right:0;top:0;z-index:15;display:flex;gap:8px;align-items:center;padding:8px 12px;background:linear-gradient(rgba(30,20,52,.96),rgba(22,15,40,.92));border-bottom:2px solid #c9a24a}
+#edTop .ttl{font:700 20px Cinzel,serif;color:#ffd58a;margin-right:4px}
+#edTop input,#edTop select{height:34px;border-radius:9px;border:2px solid #5a4890;background:#150f26;color:var(--ink);font:600 14px Inter;padding:0 10px}
+#edTop input{width:200px}
+#editor button{min-height:34px;padding:0 12px;border-radius:9px;border:2px solid #7d68b8;background:linear-gradient(#4a3a72,#33275a);color:var(--ink);font:600 14px Inter;cursor:pointer}
+#editor button:hover{filter:brightness(1.15)}
+#editor button.go{background:linear-gradient(#ffd27a,#f0a83c);border-color:#f2c46a;color:#2a1a08;font-weight:700}
+#editor button.danger{background:linear-gradient(#e2566a,#b8304a);border-color:#ff8a9a;color:#fff}
+#editor button.on{border-color:#ffd84a;box-shadow:0 0 0 2px #ffd84a inset}
+#edTop #edExit{margin-left:auto}
+#edPal{position:fixed;left:0;top:54px;bottom:34px;width:230px;z-index:15;overflow:auto;padding:8px;background:rgba(22,15,40,.9);border-right:2px solid #4a3a72}
+#edPal summary{font:700 13px Inter;letter-spacing:.05em;text-transform:uppercase;color:#c9b8ee;cursor:pointer;padding:6px 2px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.pgrid button{font-size:12.5px!important;min-height:40px!important;padding:2px 6px!important;line-height:1.15}
+#edSide{position:fixed;right:0;top:54px;bottom:34px;width:240px;z-index:15;overflow:auto;padding:10px;background:rgba(22,15,40,.9);border-left:2px solid #4a3a72}
+#edSide h4{font:700 16px Cinzel,serif;color:#ffd58a;margin:2px 0 8px}#edSide h4.wh{margin-top:16px;font-size:14px}
+#edProps label{display:grid;gap:3px;font:600 12px Inter;color:#c9b8ee;margin-bottom:8px}
+#edProps input[type=number],#edProps input[type=text]{height:32px;border-radius:8px;border:2px solid #5a4890;background:#150f26;color:var(--ink);font:600 14px Inter;padding:0 8px}
+#edProps input[type=color]{width:100%;height:32px;border:0;background:none;padding:0}
+#edProps input[type=range]{width:100%;accent-color:#ffc65a}
+#edProps .row2,.row2{display:flex;gap:6px}.row2>*{flex:1}
+#edProps .hint{color:#b9a6e6;font-size:13px}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:8px;background:#1c1532;margin-bottom:4px;font-size:13px}
+.wrow span{cursor:pointer;flex:1}.wrow button{min-height:26px!important;padding:0 8px!important}
+#edHint{position:fixed;left:230px;right:240px;bottom:0;height:34px;z-index:15;display:flex;align-items:center;justify-content:center;font:600 12.5px Inter;color:#d8cbe8;background:rgba(22,15,40,.9);border-top:2px solid #4a3a72;padding:0 10px;text-align:center}
