@@ -167,3 +167,17 @@ Based on main e673541. All gameplay additions are isolated for Claude. The only 
 - Menus: js/menus.js. Title screen (Chat's art; logo cut to assets/art/tidefall-logo-cut.png, background shrunk to title-dusk.jpg; big originals removed), Continue / New Hero / Choose Hero / Settings. Hero creation: name, class (Warrior; Ranger and Mage shown as "coming later"), armor/trim/cape colors with a live turning 3D preview. Hero list with play, delete (confirm) and backup download/upload. Esc = pause (Resume, Settings, Save and quit). Settings = volume slider + controls list. Max 8 heroes.
 - Hero name shows in the top bar.
 - Next up: creator mode (edits zone files), hook in pets, then town hub.
+
+## 2026-12-17 · ChatGPT (chat-pass-3)
+
+Branched from c83d7ca. All additions are isolated for Claude. No live wiring or save changes.
+
+- js/pets/petModels.js exports buildPetModel(id, form, colors). Forms are hatchling/adult or 0/1. Colors follow PETS order. Call group.userData.idle(elapsedSeconds) and group.userData.dispose() on retirement. Shared geometry stays resident.
+- js/pets/petSystem2.js replaces the controller import in the previous guide. spawnPet(id, level, form, colors) defaults to level one hatchling. Reuses stepPet for following and damage actives with a forward nod on hit. Utility pets follow only until role callbacks exist. Forms are cosmetic.
+- pets-gallery.html shows both forms in a ring. Click a label or use arrow keys for a larger pair. Turning sweeps from side to side to keep faces visible. Chrome exercised all 30 spawns, ten damage casts and clean removal. Game and previews logged no console errors.
+- js/kit/iceKit.js exports ICE_KIT with ten builders. js/zones/iceCaverns.js exports ICE_CAVERNS and ICE_SHAPE. Flat half-width 18 arena, raised outer shelf, walkable lakes, two lanterns, passable north arch. Call ctx.handles.driftSnow(elapsedSeconds). Repeated shapes batch by finish.
+- ice-test.html uses a separate kit.js?ice-preview module because buildZone closes over KIT. Only that preview copy receives the combined registry. Chrome reported 16 render calls and all six spawn points passed clearance checks. For live integration register ICE_KIT and guard coast-specific handles in world and main.
+- js/data/summons.js uses strongest matching pity first and shared account counters. js/data/town.js maps building unlocks by index to shared incremental TOWN_TIERS costs. js/data/cosmetics.js adds 44 cosmetics and 24 dyes. Banner keys link draw pools, including four tiers per category per banner. Added themed names and direct rewards where unspecified. Verified unique IDs, pool coverage, tier counts and percentage sums.
+- assets/art/gear-icons.png is a 1774 × 887 sheet. Use normalized sixths across and thirds down, rounding each boundary separately. Gear pairs are plain then magical. Row 1 swords, helmets, chests. Row 2 shoulders, gloves, legs. Row 3 boots, gold stack, red potion, leather bag, blank.
+
+Next for Claude — review both previews over HTTP, then wire the new controller and zone selection when ready.
