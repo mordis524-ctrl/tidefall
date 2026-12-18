@@ -109,7 +109,7 @@ function openSettings(from) {
   back = from;
   const v = Math.round(getVolume() * 100); $('volR').value = v; $('volV').textContent = v + '%';
   const m = Math.round(getMusicVolume() * 100); $('musR').value = m; $('musV').textContent = m + '%';
-  $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off';
+  $('musMute').setAttribute('aria-pressed',isMusicOn()); $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off';
   show('settings');
 }
 
@@ -160,7 +160,7 @@ export function initMenus(h) {
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coin'));
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });
-  click('musMute', () => { setMusicOn(!isMusicOn()); $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off'; });
+  click('musMute', () => { setMusicOn(!isMusicOn()); $('musMute').setAttribute('aria-pressed',isMusicOn()); $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off'; });
   click('setBack', onEsc);
   click('cfNo', onEsc);
   click('cfYes', () => { const f = onConfirm; onConfirm = null; f && f(); });

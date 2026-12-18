@@ -68,11 +68,11 @@ export function createPetUi(hooks) {
       const own = p.owned.find(o => o.id === id);
       if (own) {
         const on = p.active === id;
-        return `<div class="petCard${on ? ' active' : ''}"><img src="${thumb(id)}" alt=""><b>${own.name}</b><span class="rar">${PET_RARITY[id]} · ${species(id)}</span>
+        return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard${on ? ' active' : ''}"><img src="${thumb(id)}" alt=""><b>${own.name}</b><span class="rar">${PET_RARITY[id]} · ${species(id)}</span>
           <small>${passiveText(id)}</small><button type="button" data-equip="${id}"${on ? ' class="alt"' : ''}>${on ? 'Following you · put away' : 'Take with me'}</button></div>`;
       }
       const egg = p.eggs.includes(id);
-      return `<div class="petCard locked"><img src="${thumb(id)}" alt=""><b>${egg ? 'An egg is waiting' : '???'}</b><span class="rar">${PET_RARITY[id]}</span><small>${egg ? 'Hatch it above' : hint(id)}</small></div>`;
+      return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard locked"><img src="${thumb(id)}" alt=""><b>${egg ? 'An egg is waiting' : '???'}</b><span class="rar">${PET_RARITY[id]}</span><small>${egg ? 'Hatch it above' : hint(id)}</small></div>`;
     }).join('');
     box.innerHTML = `${eggs ? `<div class="petEggRow">${eggs}</div>` : ''}<div class="petGrid">${cards}</div>
       <div class="petNote">Only one pet follows you. Its small bonus works while it is out.</div>`;

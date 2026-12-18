@@ -1,0 +1,41 @@
+.screen .panel,#inv,#tip {
+  background:transparent;border:28px solid transparent;
+  border-image:url(../assets/ui/panel_large.png) 68 fill stretch;
+  padding:6px;max-height:94vh;overflow:auto;scrollbar-color:#bc8b54 #241839;
+}
+:is(#pause,#confirm,#hatch) .panel{border-image:url(../assets/ui/panel_small.png) 52 fill stretch}
+#inv{width:416px;max-height:calc(100vh - 68px)}
+#tip{border:19px solid transparent;border-image:url(../assets/ui/tooltip.png) 39 fill stretch}
+#inv h3 #invX{background:url(../assets/ui/close_x.png) center/contain no-repeat;color:transparent;height:44px}
+#title .logo{max-height:39vh;object-fit:contain}
+#title .menu{gap:6px;margin-top:2vh}
+#title{overflow:auto}
+.screen button:not(.eggBig,.link,#cHair button){
+  background:transparent;border:12px solid transparent;border-width:11px 17px;
+  border-image:url(../assets/ui/button_normal.png) 24 35 fill stretch;
+  box-shadow:none;color:#fff1c9;text-shadow:0 2px 3px #170b29;padding:1px 5px;
+  min-height:46px;transition:filter .15s,transform .15s;
+}
+.screen button:is(.alt,.cl,.del):not(#cHair button){border-image-source:url(../assets/ui/tab_inactive.png)}
+.screen button.cl.on:not(#cHair button){border-image-source:url(../assets/ui/tab_active.png)}
+.screen button:enabled:hover:not(.eggBig,.link,#cHair button){border-image-source:url(../assets/ui/button_hover.png)}
+.screen button:enabled:active:not(.eggBig,.link,#cHair button){border-image-source:url(../assets/ui/button_pressed.png)}
+.screen button:focus-visible,.slot:focus-visible{outline:3px solid #75fff2;outline-offset:1px}
+.screen button[hidden]{display:none}
+.hero .dot{background-image:url(../assets/ui/portrait_frame.png)!important;background-size:cover!important;border:none}
+#settings input[type=range]{appearance:none;background:url(../assets/ui/slider_track.png) center/100% 24px no-repeat;height:42px;cursor:pointer}
+#settings input::-webkit-slider-thumb{appearance:none;background:url(../assets/ui/slider_thumb.png) center/contain no-repeat;width:32px;height:40px}
+#musMute::before{content:'';display:inline-block;width:26px;height:26px;vertical-align:middle;margin-right:8px;background:url(../assets/ui/checkbox_off.png) center/contain}
+#musMute[aria-pressed=true]::before{background-image:url(../assets/ui/checkbox_on.png)}
+[data-rarity]{--ring:url(../assets/ui/rarity_common.png)}
+[data-rarity=magic]{--ring:url(../assets/ui/rarity_magic.png)}
+[data-rarity=rare]{--ring:url(../assets/ui/rarity_rare.png)}
+[data-rarity=epic]{--ring:url(../assets/ui/rarity_epic.png)}
+[data-rarity=legendary]{--ring:url(../assets/ui/rarity_legendary.png)}
+[data-rarity=named]{--ring:url(../assets/ui/rarity_named.png)}
+[data-rarity="super rare"]{--ring:url(../assets/ui/rarity_named.png)}
+.slot[data-rarity]::after{content:'';position:absolute;inset:-4px;background:var(--ring) center/contain;pointer-events:none}
+.petCard img{border:6px solid transparent;border-image:var(--ring) 24 stretch}
+#select .panel{width:min(680px,94vw)}
+#create .panel{width:min(430px,46vw)}
+.screen .row{flex-wrap:wrap}

@@ -288,7 +288,7 @@ addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e);});
 // inventory UI
 const inv=$('inv');
 function slotBtn(it,label,area){const b=document.createElement('button');b.type='button';b.className='slot'+(it?'':' empty');if(area)b.style.gridArea=area;
-  if(it){b.textContent=it.icon;const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
+  if(it){b.dataset.rarity=it.rar;b.textContent=it.icon;const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
 function renderInv(){const doll=$('doll');doll.innerHTML='';
   for(const k of Object.keys(SLOTS)){const it=st.eq[k];const b=slotBtn(it,SLOTS[k].n,k);
     if(it){b.addEventListener('click',()=>{if(st.inv.length>=20){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
