@@ -332,3 +332,7 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 ## 2026-12-17 — Claude: reviewed and merged ChatGPT pass 6
 - Merged: Treasure Reveal + Gambler design/data (9/10; fixed one outdated "Keep fighting" line), pet evolutions + 15 concept images (9/10), UI art kit + ui-kit-test.html (9/10), Meshy scouting shortlist of 20 CC0 picks (9/10). Nothing wired into the game yet; no real money anywhere.
 - Owner review: the Amethystbound Raven proposal is a 0.1% roll per boss clear with a guarantee only after 999 misses; that's very grindy, worth deciding the real rate before building it. Re-check each Meshy model's license on its page before downloading.
+
+## 2026-12-17 — Claude: creation screen clipping (needs owner review)
+- The creation camera now clips anything closer than half the hero's distance (js/heroStage.js setNear), so props right in front of the lens can't block the view.
+- Needs owner review: the teal grass shard near the Keep's player start is actually beside the hero's feet, not in front of the camera, so clipping can't remove it (2 attempts, stopped per the rules). Options for later: give the creation screen its own clear spot (a "stageSpot" in the zone file) or skip grass within 2 m of the player start.

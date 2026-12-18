@@ -20,7 +20,9 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   const key = new THREE.DirectionalLight('#ffe2cc', 0), rim = new THREE.DirectionalLight('#a9c8ff', 0);
   scene.add(key, key.target, rim, rim.target);
   let on = false, dom = null, avoid = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
-  const look = new THREE.Vector3(), camPos = new THREE.Vector3();
+  const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
+  // While shown, anything much closer to the camera than the hero (grass shards, small props) is clipped away.
+  const setNear = n => { if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } };
 
   const down = e => {
     if (!on || e.button !== 0 || (avoid && avoid.contains(e.target)) || e.target.closest('button,input,select,label')) return;
@@ -45,7 +47,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       glow += ((on ? 1 : 0) - glow) * (1 - Math.exp(-dt * 6));
       key.intensity = .9 * glow; rim.intensity = 1.1 * glow;
       if (renderer) renderer.toneMappingExposure = baseExposure * (1 - (1 - dim) * glow);   // bright zones get dimmed a little while shown
-      if (!on) return false;
+      if (!on) { setNear(baseNear); return false; }
       // turn: free while dragging, then ease back to face the camera
       sinceDrag += dt;
       if (!drag && sinceDrag > EASE_BACK) { let d = yaw - facing; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw = facing + d * Math.exp(-dt * 3); }
@@ -58,6 +60,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       const side = (2 * cx - 1) * tan * camera.aspect * dist;
       look.set(p.x - side, p.y + HEIGHT * .47, p.z);
       camPos.set(look.x, p.y + HEIGHT * .55, p.z + dist);
+      setNear(dist * .5);
       const k = 1 - Math.exp(-dt * 5);
       camera.position.lerp(camPos, k); camera.lookAt(camera.position.x, look.y, look.z);
       key.position.set(p.x - 1.6, p.y + 2.6, p.z + 3.2); key.target.position.set(p.x, p.y + 1.4, p.z);
