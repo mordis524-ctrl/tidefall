@@ -1345,3 +1345,10 @@ Lamps touched up, not browser-tested.
 ## 2026-12-18 — Claude: reviewed and merged chat-town-touchup and chat-epic-ideas
 - **chat-town-touchup** (grass and lamps): merged; only HANDOFF conflicted. Grass and wildflowers now skip the paving (`avoidTiles` on grassAndFlowers in js/kit.js, fed the path tiles from js/zones/applebellGreen.js; other zones unchanged). Lamp posts: outlined shade with a gold finial, gold base band, a brace under the arm, cleaner lantern. Checked in Chrome from the spawn, the portal and up close: nothing moved, no page errors, lint clean. Rating 8.5 (lamps are tidy; the shade still reads a little large from the top camera).
 - **chat-epic-ideas**: merged `docs/EPIC_ITEMS.md` (one Epic weapon per class with stats, effect, look and a quest; three mystery collectibles). Design only, no code. No real-money wording.
+
+## 2026-12-18 — Claude: 3D treasure chest; lamp brace fix
+- **3D chest** (owner's Meshy "Legendary Chest", shrunk 8.2 MB to 0.64 MB at `assets/models/ui/chest.glb`). `js/chestStage.js` draws it in a small canvas of its own over the drawn chest (the SVG stays as the fallback if WebGL or the file fails). Its texture was plain grey stone, so the shader recolors it by shape: gold wings, crest, front emblem and feet, purple body, with the stone's brightness kept as detail and a soft glow in the best item's rarity color. Idle: slow sway and bob. Opening: rattle, swell and rise with a burst of rarity light, then the cards deal as before. The Meshy retexture route was blocked (upload host not allowed here), so a proper painted texture can be done later in Meshy.
+- Removed the focus outline box around the chest button.
+- **Lamp brace:** the brace under the lamp arm was tilted the wrong way and poked up through the arm by the post; flipped and shortened (js/kit/townKit.js).
+- Checked in Chrome: treasure screen with the 3D chest, open, cards deal, no page errors; lamp close-up clean.
+- Rating: chest 8/10 (below 9: the gold/purple split follows the shape, not painted trim, and the lid does not open because the model is one piece); lamp fix 9.

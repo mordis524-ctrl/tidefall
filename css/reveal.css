@@ -95,3 +95,8 @@ body #treasure.screen button.relic.flying.flying:not(#cHair button){
  transition:transform .5s cubic-bezier(.55,0,.85,.35) var(--fly-delay),opacity .45s ease-in var(--fly-delay);
  transform:translate(var(--fly-x),var(--fly-y)) scale(.18) rotate(-12deg);opacity:0;pointer-events:none;
 }
+
+/* Claude: 3D chest (js/chestStage.js). The canvas sits over the drawn chest; the drawn one hides once the model is in. */
+#treasure .coffer .chest3d{position:absolute;inset:-12% -6% -4%;width:112%;height:116%;pointer-events:none}
+#treasure .coffer.has3d svg{visibility:hidden}
+#treasure .coffer:focus{outline:none}
