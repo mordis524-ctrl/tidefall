@@ -8,6 +8,7 @@ export const shapes={
   halo:new T.PlaneGeometry(),
   block:new T.BoxGeometry(),cone:new T.ConeGeometry(1,1,8),
   lump:new T.DodecahedronGeometry(),point:new T.OctahedronGeometry(),
+  dome:new T.SphereGeometry(1,12,8),   // smooth round shape (town: bigger leaves, canopies, cushions)
   disc:new T.CylinderGeometry(1,1,1,48),
   shard:new T.LatheGeometry([[0,0],[.84,0],[1,.68],[0,1]].map(([x,y])=>new T.Vector2(x,y)),6)
 };

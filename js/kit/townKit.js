@@ -60,7 +60,9 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     ctx.circles.push({x:a,z:b,r:r*scale});
   }
   const block=(...a)=>draw('block',...a),round=(...a)=>draw('pillar',...a),
-    gem=(...a)=>draw('point',...a),ball=(...a)=>draw('lump',...a),
+    gem=(...a)=>draw('point',...a),
+    // Round shapes: smooth domes for anything big enough to see, faceted lumps for tiny bits (petals, berries) to keep it light.
+    ball=(col,u,h,v,w,b,d,...rest)=>draw(Math.max(w,b,d)>=.24?'dome':'lump',col,u,h,v,w,b,d,...rest),
     edged=(col,u,h,v,w,b,d,roll=0)=>block(col,u,h,v,w,b,d,roll,0,'edged');
   const glow=(u,h,v,r,col)=>draw('halo',col,u,h,v,r,r,1,0,0,'halo',-Math.PI/2);
   function shade(u,v,w,d){
@@ -77,6 +79,8 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
   }
   function flowers(u,h,v,n=5){
     block(oak,u,h,v,n*.31,.29,.49);
+    block(cream,u,h+.16,v,n*.31+.08,.05,.57);          // clean rim along the planter top
+    block('#5a3a3f',u,h+.17,v,n*.31-.06,.04,.41);       // soil
     for(let i=0;i<n;i++){
       const a=u+(i-(n-1)/2)*.3;
       ball(i%2?leaf:'#168b65',a,h+.19,v,.27,.25,.28);
@@ -426,16 +430,19 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
       for(let j=-1;j<=1;j++)block(oak,0,.82,j*.31,2.87,.14,.28);
       edged(oak,0,1.25,-.39,2.87,.69,.14);box(2.89,1);break;
     case 'well':
-      round(aqua,0,.49,0,1.21,.37,1.21,0,0,'light');
-      for(let j=0;j<12;j++){
-        const t=j*tau/12;
-        block(j%2?slate:'#9688a9',1.17*Math.sin(t),.51,1.17*Math.cos(t),.61,1,.42,0,t);
-      }
+      // Smooth stone drum with a light band of stones, a cream rim and calm water.
+      draw('disc','#8d7fa3',0,.5,0,1.4,1,1.4);
+      draw('disc','#a597ba',0,.62,0,1.43,.16,1.43);
+      draw('disc',aqua,0,.99,0,1.22,.04,1.22,0,0,'light');
+      draw('ring',cream,0,1.03,0,1.36,1.36,2.2,0,0,'stone',-Math.PI/2);
       for(const k of sides){
-        block(wood,k,1.84,0,.19,2.24,.19);
+        block(wood,k*1.1,1.84,0,.19,2.24,.19);
         edged(accent,k*.74,2.97,0,1.92,.21,2.18,-k*.51);
       }
-      lantern(0,2.14,0);circle(1.39);break;
+      block(gold,0,3.5,0,.22,.18,2.3);                    // roof ridge
+      round(oak,0,2.1,0,.09,.5,.09);                       // rope
+      round(wood,0,1.75,0,.24,.3,.24);                     // bucket
+      lantern(0,2.6,.9,.22);circle(1.39);break;
     case 'fenceSegment':
       for(const k of sides){
         edged(oak,k*1.4,.74,0,.29,1.48,.31);
