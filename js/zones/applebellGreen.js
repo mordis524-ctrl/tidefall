@@ -30,6 +30,7 @@ const paths=()=>{
   }
   return [...cells.values()];
 };
+const paving=paths();
 const fences = (x,z,dx,dz,n,rot=0) =>
   Array.from({length:n},(_,i)=>at('townFenceSegment',x+dx*i,z+dz*i,{rot}));
 const lamp = (x,z,rot=0) => at('townLampPost',x,z,{rot});
@@ -41,7 +42,7 @@ export const APPLEBELL_GREEN = {
   pieces:[
     {type:'coastTerrain',floor:.01},
     // Connected loop lanes and wider stone plazas, with no overlapping tiles.
-    ...paths(),
+    ...paving,
 
     // North: expedition gate, sanctuary, glass-fruit tree, trophies.
     building('Gate',0,-22),
@@ -82,7 +83,7 @@ export const APPLEBELL_GREEN = {
     at('torch',-3.1,-23),at('torch',3.1,-23),
     at('banner',-6,-21,{color:'#e64b88',glow:'#410f40'}),
     at('banner',6,-21,{color:'#2599b5',glow:'#092c47'}),
-    {type:'grassAndFlowers',clumps:310,inside:270},
+    {type:'grassAndFlowers',clumps:310,inside:270,avoidTiles:paving.map(({x,z})=>[x,z,1.45,1.425])},
     {type:'motes',count:160,color:[1.6,1.15,.5]},
   ]
 };

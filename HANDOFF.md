@@ -1314,3 +1314,5 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 
 ### Needs owner review
 - **Blue boxes behind some treasure card pictures** (owner's screenshot: every non-common card had a mint square behind the item and a cyan tint). Could not reproduce: all item PNGs have clear backgrounds, and the cards draw cleanly in the software browser. Likely a graphics-card drawing issue with the flipping 3D card. Owner: does it happen every time, only on colored cards, and which browser? Next try: drop the 3D flip layers after the flip ends, or draw the picture as the card face's background.
+
+- 2026-12-18 ChatGPT — Grass done. Applebell paving excludes tufts and wildflowers. Node syntax checks passed, browser tests skipped.

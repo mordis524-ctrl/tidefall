@@ -97,12 +97,18 @@ export const KIT = {
   // Courtyard floor details (compass inlay, drifting petals, paving). Own random seed.
   courtyardDetails(ctx, { seed = 733 }) { ctx.handles.driftPetals = addCourtyard(ctx.scene, makeTex, mulberry32(seed), ctx.size); },
   // Grass tufts and flowers, outside the courtyard (not on the beach) and a few inside.
-  grassAndFlowers(ctx, { clumps = 240, inside = 140 }) {
+  grassAndFlowers(ctx, { clumps = 240, inside = 140, avoidTiles }) {
     const { heightAt, shoreZ } = ctx; const H = ctx.size;
     const spots = []; for (let c = 0; c < clumps; c++) { const cx = R(-60, 60), cz = R(-60, 24); if (Math.max(Math.abs(cx), Math.abs(cz)) < H + 1.5 || cz > shoreZ(cx) - 6) continue; for (let i = 0; i < 9; i++) spots.push([cx + R(-1.4, 1.4), cz + R(-1.4, 1.4)]); }
     for (let i = 0; i < inside; i++) spots.push([R(-H + 1, H - 1), R(-H + 1, H - 1)]);
     // keep the hero's starting spot clear (the creation screen stands the hero there); random numbers are still drawn so nothing else moves
-    const ps = ctx.playerStart, clear = (x, z) => (ps && Math.hypot(x - ps[0], z - ps[1]) < 3.2 ? 0 : 1);
+    const ps = ctx.playerStart;
+    const clear = (x, z) => {
+      if (ps && Math.hypot(x - ps[0], z - ps[1]) < 3.2) return 0;
+      // Allow for leaning blades and flower heads at the paving edge.
+      return avoidTiles?.some(([cx, cz, hw, hd]) =>
+        Math.abs(x - cx) <= hw + .2 && Math.abs(z - cz) <= hd + .2) ? 0 : 1;
+    };
     const o = new THREE.Object3D(), c = new THREE.Color();
     const gr = new THREE.InstancedMesh(new THREE.ConeGeometry(.055, .45, 3).translate(0, .225, 0), new THREE.MeshStandardMaterial({ roughness: .9 }), spots.length);
     spots.forEach(([x, z], i) => {
