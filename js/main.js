@@ -32,7 +32,7 @@ import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
 import {firstBoss} from './save.js';
 import {award,claimOverflow} from './treasure.js';
-import {wallet,openTreasure} from './treasureUi.js';
+import {wallet,openTreasure,showBossEggs} from './treasureUi.js';
 import {TREASURE} from './data/treasure.js';
 let run;
 import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
@@ -255,7 +255,7 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.sp
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
   if(e.hp<=0)killEnemy(e);}
 // EGGS: bosses and mobs can drop pet eggs (chances live in data/eggDrops.js and the private drop-tuner.html page).
-function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)setTimeout(()=>{if(running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
+function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(hero.treasure,got);if(got.length)setTimeout(()=>{if(running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
 function killEnemy(e){
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}

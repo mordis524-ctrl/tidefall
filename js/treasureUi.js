@@ -5,53 +5,158 @@ import {ENEMIES} from './data/enemies.js';
 
 export const wallet=h=>Object.entries(CURRENCIES).filter(([id])=>h.currency[id]).map(([id,name])=>name+' × '+h.currency[id]).join(' · ');
 
+import {PET_NAMES,PET_RARITY} from './data/eggDrops.js';
+import {createChest,sparks} from './chestStage.js';
+
+// Boss rolls go straight to Pets. This transient association leaves the saved
+// treasure ledger and hatch queue alone. Spin eggs already belong to the ledger.
+const bossEggs=new WeakMap();
+export function showBossEggs(ledger,ids){
+  if(ledger)bossEggs.set(ledger,ids.slice());
+}
+const rank=it=>t.order.indexOf(it.rar);
+function eggReward(id){
+  const label=PET_RARITY[id]||'Common';
+  return {egg:id,name:(PET_NAMES[id]||id)+' egg',icon:'🥚',label,
+    rar:label==='Super rare'?'legendary':label.toLowerCase()};
+}
+function picture(it){
+  const icon=document.createElement('span');
+  icon.textContent=it.icon;
+  return icon;
+}
 export function openTreasure(h,bag,town){
   const dialog=document.getElementById('treasure'),ledger=h.treasure;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  dialog.innerHTML=`<div class="panel wide"><h2>Expedition treasure</h2>
-    <div class="chest">✦</div><button data-open>Open · Space</button>
-    <div class="rewards"></div><p aria-live="polite"></p>
-    <button data-all>Reveal all</button><button data-bag>Collect to bag</button>
-    <button data-town class="alt">Return to Applebell Green</button></div>`;
+  const eggs=new Set([...ledger.eggs,...(bossEggs.get(ledger)||[])]);
+  const list=[...ledger.items,...Array.from(eggs,eggReward)];
+  const best=Math.max(0,...list.map(rank));
+  const chest=createChest(RAR[t.order[best]].c);
+  const timers=new Set();
+  const later=(fn,ms)=>{
+    if(!ms||reduced)return fn();
+    const id=setTimeout(()=>{timers.delete(id);fn();},ms);
+    timers.add(id);
+  };
+  dialog.innerHTML=`<header><h2 id="prizeTitle">Expedition treasure</h2>
+    <div class="tally"></div></header>
+    <section class="vault"><div class="spread"></div>
+    <aside hidden aria-live="polite"></aside></section>
+    <footer><button data-open>Open chest · Space</button>
+    <button hidden data-all>Reveal all · Space</button>
+    <button hidden data-bag>Collect to bag</button>
+    <button hidden data-town class="alt">Return to Applebell Green</button></footer>`;
+  dialog.setAttribute('aria-labelledby','prizeTitle');
   const find=s=>dialog.querySelector(s);
-  const cards=find('.rewards'),note=find('p');
-  const list=[null,...ledger.items];
-  let timer,index=0,opened=false;
-  function draw(auto){
-    clearTimeout(timer);
-    opened=true;find('.chest').classList.add('opened');find('[data-open]').hidden=true;
-    if(index===list.length){
-      find('[data-all]').hidden=true;
-      note.textContent=[(ledger.zoneName||ledger.zone)+' · '+(ENEMIES[ledger.enemy]?.name||ledger.enemy),ledger.eggs.length?'Eggs in Pets':'',h.overflow.length?h.overflow.length+' waiting for bag space':''].filter(Boolean).join(' · ');
-      return;
-    }
-    const it=list[index++],card=document.createElement('button');
-    if(it){
-      card.dataset.rarity=it.rar;
-      card.textContent=it.icon+' '+it.name;
-      card.style.color=RAR[it.rar].c;
-      card.onclick=()=>{note.textContent=Object.entries(it.stats).map(([k,v])=>STAT[k].f(v)+' '+STAT[k].n).join(' · ');};
-    }else{
-      card.textContent=ledger.gold+' gold · '+ledger.sigils+' Boss Sigils';
-      sfx('coin');
-    }
-    cards.append(card);
-    if(auto)timer=setTimeout(()=>draw(true),index===list.length?t.final:it&&t.order.indexOf(it.rar)>=t.order.indexOf('rare')?t.special:t.normal);
+  const spread=find('.spread'),detail=find('aside'),all=find('[data-all]');
+  find('.vault').prepend(chest.element);
+  find('.tally').textContent=[ledger.zoneName||ledger.zone,ENEMIES[ledger.enemy]?.name||ledger.enemy,
+    ledger.gold+' gold',ledger.sigils+' Boss Sigils'].filter(Boolean).join('  ·  ');
+  let phase='closed',remaining=list.length,selected,auto=false;
+  const cards=[];
+  function inspect(b,it){
+    selected?.classList.remove('inspecting');
+    selected=b;b.classList.add('inspecting');
+    detail.hidden=false;detail.style.setProperty('--glint',RAR[it.rar].c);
+    detail.replaceChildren();
+    const line=(tag,value)=>{
+      const el=document.createElement(tag);el.textContent=value;detail.append(el);
+    };
+    line('strong',it.label||RAR[it.rar].n);
+    line('h3',it.name);
+    if(it.egg)line('p','Open Pets to hatch this egg.');
+    else for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);
+    if(it.flavor)line('em',it.flavor);
   }
-  function reveal(){while(index<list.length)draw(false);draw(false);}
-  function open(){
-    if(opened)return;
-    opened=true;find('.chest').classList.add('opened');sfx('pickup');
-    timer=setTimeout(()=>draw(true),t.delay);
+  function finish(){
+    phase='done';all.hidden=true;
+    find('[data-bag]').hidden=find('[data-town]').hidden=false;
   }
-  find('[data-all]').onclick=reveal;
-  find('[data-open]').onclick=open;
-  dialog.onkeydown=e=>{if(e.code==='Space'&&!opened){e.preventDefault();open();}};
-  const leave=fn=>{clearTimeout(timer);dialog.close();fn();};
+  function card(it,i){
+    const b=document.createElement('button'),r=rank(it);
+    const offset=i-(list.length-1)/2;
+    b.className='relic';b.dataset.rarity=it.rar;
+    b.style.setProperty('--glint',RAR[it.rar].c);
+    b.style.setProperty('--lean',Math.max(-7,Math.min(7,offset*3))+'deg');
+    b.style.setProperty('--deal',Math.min(i,8)*48+'ms');
+    b.setAttribute('aria-label','Reveal '+(it.label||RAR[it.rar].n)+' '+(it.egg?'egg':it.slot));
+    b.innerHTML=`<span class="tilt"><span class="turn">
+      <span class="face veil"></span><span class="face front"></span>
+      </span></span>${sparks()}`;
+    for(const face of b.querySelectorAll('.face'))face.append(picture(it));
+    const tilt=b.querySelector('.tilt');
+    let state='down';
+    b.onpointermove=e=>{
+      if(reduced)return;
+      const box=b.getBoundingClientRect();
+      tilt.style.transform='rotateY('+((e.clientX-box.left)/box.width-.5)*12+'deg) rotateX('+
+        (.5-(e.clientY-box.top)/box.height)*10+'deg)';
+    };
+    b.onpointerleave=()=>{tilt.style.transform='';};
+    b.onpointerenter=()=>{sfx('cardTick');if(state==='up')inspect(b,it);};
+    b.onfocus=()=>{if(state==='up')inspect(b,it);};
+    function flip(instant=false){
+      if(state==='up'){inspect(b,it);return;}
+      if(state!=='down')return;
+      state='turning';
+      if(r>=2&&!instant)b.classList.add('charging');
+      later(()=>{
+        b.classList.remove('charging');b.classList.add('flipped');
+        if(!instant)sfx('turn');
+        later(()=>{
+          state='up';b.setAttribute('aria-label',it.name);
+          if(!instant){
+            if(r>=3&&!auto){b.classList.add('brilliant');sfx('sparkles');}
+            if(!auto||remaining===1)sfx('reveal'+(auto?best:r));
+          }
+          if(!auto||!selected||r>=rank(list[Number(selected.dataset.index)]))inspect(b,it);
+          if(!--remaining)finish();
+        },instant?0:210);
+      },instant?0:r>=3?370:r===2?210:0);
+    }
+    b.dataset.index=i;
+    b.onclick=()=>flip();
+    spread.append(b);cards.push({flip,b});
+  }
+  function revealAll(instant=false){
+    auto=true;
+    cards.forEach(({flip,b},i)=>{
+      if(!b.classList.contains('flipped'))later(()=>flip(instant),instant?0:Math.min(i,8)*75);
+    });
+  }
+  function open(instant=false){
+    if(phase!=='closed')return;
+    phase='opening';find('[data-open]').hidden=true;
+    if(!instant){
+      chest.open();sfx('creak');
+      later(()=>sfx('sparkles'),340);
+    }
+    later(()=>{
+      phase='cards';chest.dispose();spread.classList.add('dealt');
+      if(list.length>4)spread.classList.add('many');
+      if(!instant)sfx('fan');
+      list.forEach(card);all.hidden=false;
+      if(!list.length)finish();
+      else if(auto||instant)revealAll(instant);
+      else all.focus();
+    },instant?0:740);
+  }
+  function advance(){
+    if(phase==='closed')open();
+    else if(phase==='opening')auto=true;
+    else if(phase==='cards'&&!auto)revealAll();
+  }
+  chest.element.onclick=find('[data-open]').onclick=all.onclick=advance;
+  dialog.onkeydown=e=>{
+    if(e.code==='Space'&&phase!=='done'){e.preventDefault();if(!e.repeat)advance();}
+  };
+  const leave=fn=>{
+    timers.forEach(clearTimeout);chest.dispose();dialog.close();dialog.replaceChildren();fn();
+  };
   find('[data-bag]').onclick=()=>leave(bag);
   find('[data-town]').onclick=()=>leave(town);
   dialog.oncancel=e=>{e.preventDefault();leave(bag);};
   dialog.showModal();
-  if(reduced||ledger.seen)reveal();
+  if(ledger.seen)open(true);
   ledger.seen=true;
 }
