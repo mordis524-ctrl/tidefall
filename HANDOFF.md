@@ -255,3 +255,61 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 ## 2026-12-17 — Claude: Chat batch 5 merged + weapon grip rule + Emerald Oathblade
 - Reviewed and merged ChatGPT's hub + travel batch (Applebell Green, zonePortal, js/travel.js, Pip as pet_pip.glb, 27 Meshy credits). Core-file edits are small and marked "// TRAVEL:". Smoke test: new hero lands in the hub, no errors. Owner playtests the details.
 - New js/weapons.js: automatic grip + palm glue (see AGENTS.md). The hero now holds the owner's Meshy "Emerald Oathblade" (assets/models/oathblade.glb, ~4,100 triangles, 228 KB; normals dropped to allow simplifying and recomputed on load). The old code-built sword is gone.
+
+## 2026-12-17 — ChatGPT (chat-pass-6)
+
+**Branch:** `chat-pass-6`, based on latest main at start `708d78f4ccbdf47f26633d90319e67c634f06b7b`. Review/merge belongs to Claude. No integration changes. No existing files changed except this appended handoff note; specifically left main.js, weapons.js, heroModel.js, menus.js, travel.js, all zones, world.js, index.html and css/game.css alone. No paid game currency, ads, purchase mechanics or pressure timers. **Meshy credits spent: 0** (research only; no generation/download/paid operations; no balance lookup required).
+
+### New files
+- `docs/design/treasure-gambler.md`, `js/data/gambler.js` — chest reveal timing/order/sound/color, boss-only sigils, gear spinner prices, exact odds/pity, persistent reward and spin proposals. Named Last Watch remains boss-only.
+- `docs/design/pet-evolutions.md`, `js/data/petEvolutions.js` — cosmetic stages of all 15 existing pets, original final-form designs, reserved super-rare Amethystbound Raven (description only).
+- Individual original reference renders (neutral backgrounds, all 15 <600,000 bytes):
+  - `assets/art/pets/pet_bell_final.png` (592851 bytes)
+  - `assets/art/pets/pet_bud_final.png` (527163 bytes)
+  - `assets/art/pets/pet_folio_final.png` (578194 bytes)
+  - `assets/art/pets/pet_kip_final.png` (585899 bytes)
+  - `assets/art/pets/pet_lux_final.png` (597501 bytes)
+  - `assets/art/pets/pet_nib_final.png` (581324 bytes)
+  - `assets/art/pets/pet_onyx_final.png` (591585 bytes)
+  - `assets/art/pets/pet_pip_final.png` (562036 bytes)
+  - `assets/art/pets/pet_plum_final.png` (599096 bytes)
+  - `assets/art/pets/pet_puff_final.png` (547203 bytes)
+  - `assets/art/pets/pet_scoop_final.png` (534342 bytes)
+  - `assets/art/pets/pet_sprat_final.png` (548800 bytes)
+  - `assets/art/pets/pet_tuft_final.png` (560109 bytes)
+  - `assets/art/pets/pet_wisp_final.png` (562567 bytes)
+  - `assets/art/pets/pet_zip_final.png` (584707 bytes)
+- `docs/design/ui-kit.md`, `tools/generate_ui_kit.py` (optional Pillow generator), `ui-kit-test.html` — sliced art instructions and interactive standalone preview on actual title background. Original procedural PNG art, each with alpha; chose this approach for exact slice margins, crisp scaling and reusable variants.
+  - `assets/ui/button_hover.png`
+  - `assets/ui/button_normal.png`
+  - `assets/ui/button_pressed.png`
+  - `assets/ui/checkbox_off.png`
+  - `assets/ui/checkbox_on.png`
+  - `assets/ui/close_x.png`
+  - `assets/ui/panel_large.png`
+  - `assets/ui/panel_small.png`
+  - `assets/ui/portrait_frame.png`
+  - `assets/ui/rarity_common.png`
+  - `assets/ui/rarity_epic.png`
+  - `assets/ui/rarity_legendary.png`
+  - `assets/ui/rarity_magic.png`
+  - `assets/ui/rarity_named.png`
+  - `assets/ui/rarity_rare.png`
+  - `assets/ui/slider_thumb.png`
+  - `assets/ui/slider_track.png`
+  - `assets/ui/tab_active.png`
+  - `assets/ui/tab_inactive.png`
+  - `assets/ui/tooltip.png`
+- `docs/design/meshy-scouting.md` — 20 individually linked public CC0 listings, metadata counts where visible, implementation fit and performance/license screening. Many are too heavy to ship; only visual/reference candidates until optimized. No models imported.
+
+### Choices made / needs owner review
+- Account-wide non-expiring sigils, first boss kill per boss ID 5, repeat 2, no deaths +1, no speed bonus. Shared gear spin pity on fifth consecutive attempt after four sub-Rare results; gear-only, separate from Wish Tree/Starseeds/Petals. Normal odds 44/36/15/4/1/0, pity 0/0/95/4/1/0 (existing Common/Magic/Rare/Epic/Legendary/Named). Proposed price tuning awaits run pacing. No new reward animation or actual spin transaction is wired.
+- Evolutions retain the existing names, level/hearts gates, and stat/role definitions; freely swappable cosmetic stages. All 15 images generated individually, downsampled/optimized only for file size; inspected together. Raven reserved proposal: 0.1% per unique eligible Gloam boss clear, account pity after 999 misses; owner supplies model, no Raven image/model. Review render details, proportions and actual rigging before consuming Meshy credits; poses are artistic references, not rigged assets.
+- Enamel/brass/blossom UI kit follows the palette of title-dusk art and existing item rarity colors, with transferable nine-slice source pixel margins and no baked text. Preview uses example stats/icons only; owner/Claude decides actual HUD/inventory/menu wiring.
+- Meshy shortlist based on public model pages and published license labels/triangle metadata, not checked downloaded geometry; one chest count not shown. Reconfirm individual CC0 marking, rightsholder and source at download; no recognizable franchise assets recommended. Prefer existing procedural kit for simple props over reducing million-triangle meshes.
+
+### Checks and how to review
+- Serve the repo e.g. `python -m http.server 8000`; open `http://localhost:8000/ui-kit-test.html`. All 20 art images loaded at 1280×850 in Chromium, tabs, slider, both checkbox states, Apply, rarity selection and tooltip close/reopen exercised; no overflow, console or request errors. Screenshot visually reviewed. No live menus or saves connected.
+- Visit `http://localhost:8000/`: baseline title screen smoke-tested, no console/request errors. First attempt timed out loading external CDN dependencies; second passed after extending timeout and locally routing real CDN JS during test. No game source changes or unrelated playtesting.
+- Node data check: both odds rows sum exactly to 100, seven slots match items.js, all IDs unique, pet keys match all 15 existing PETS, Raven remains separate, all concept paths exist. PIL checked 15 valid PNGs (527,163–599,096 bytes) and 20 valid RGBA PNGs with transparent and opaque pixels. Visual contact sheet checked for separate complete creatures and neutral backgrounds. Review linked concepts in pet-evolutions.md or open each file directly.
+- Read the three design docs and scouting shortlist for balance/art/model review. All four jobs delivered as design/data, concept/UI assets and research; implementation awaits Claude. No merge into main.
