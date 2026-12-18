@@ -12,7 +12,37 @@ const accents={
   atelier:'#09bdb9',forge:'#ef5016',garden:'#71ba29',kitchen:'#ff91a7',printshop:'#ffbf14'
 };
 const sides=[-1,1],tau=Math.PI*2;
-function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
+// One small buffer for all lamp clusters. No new lights or per-frame allocations.
+function fireflies(ctx,x,z){
+  const anchors=ctx.handles.lampAnchors??=[];
+  anchors.push([x,z]);
+  if(anchors.length>1)return;
+  const geometry=new T.BufferGeometry();
+  const swarm=new T.Points(geometry,new T.PointsMaterial({
+    color:'#ffeb80',map:paints.halo.map,size:.29,transparent:true,
+    blending:T.AdditiveBlending,depthWrite:false,toneMapped:false
+  }));
+  swarm.visible=false;
+  swarm.frustumCulled=false;
+  ctx.scene.add(swarm);
+  ctx.handles.driftFireflies=t=>{
+    const count=anchors.length*4;
+    let positions=geometry.attributes.position;
+    if(!positions||positions.count!==count){
+      positions=new T.BufferAttribute(new Float32Array(count*3),3);
+      geometry.setAttribute('position',positions);
+    }
+    for(let i=0;i<count;i++){
+      const center=anchors[i>>2],a=t*.58+i*2.4;
+      positions.setXYZ(i,center[0]+1.21*Math.sin(a),1+.63*Math.sin(a*1.7+i),
+        center[1]+.93*Math.cos(a*.83+i));
+    }
+    positions.needsUpdate=true;
+    swarm.visible=true;
+  };
+}
+
+function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
   const ground=ctx.heightAt?.(x,z)??0, scale=BUILDINGS[id] ? .63+.15*tier : 1;
   const pavilion=tier===3&&['sanctuary','garden','kitchen','printshop'].includes(id);
   const c=Math.cos(yaw),s=Math.sin(yaw),accent=accents[id]||'#10b2b4';
@@ -33,11 +63,17 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
     gem=(...a)=>draw('point',...a),ball=(...a)=>draw('lump',...a),
     edged=(col,u,h,v,w,b,d,roll=0)=>block(col,u,h,v,w,b,d,roll,0,'edged');
   const glow=(u,h,v,r,col)=>draw('halo',col,u,h,v,r,r,1,0,0,'halo',-Math.PI/2);
+  function shade(u,v,w,d){
+    if(!village)return;
+    paints.townShade??=new T.MeshBasicMaterial({map:paints.halo.map,transparent:true,depthWrite:false,opacity:.56});
+    draw('halo','#462547',u,.095,v,w,d,1,0,0,'townShade',-Math.PI/2);
+  }
   function lantern(u,h,v,r=.3,col=lit){
     ball(col,u,h,v,r,r*1.22,r,0,0,'light');
     for(const k of sides)round(gold,u,h+k*r,v,r*.72,r*.34,r*.72);
     gem(rose,u,h-r*1.62,v,r*.28,r*.54,r*.28);
     glow(u,h,v,r*6,'#ff8e27');
+    if(village)glow(u,.11,v,9*r,'#ae6021');
   }
   function flowers(u,h,v,n=5){
     block(oak,u,h,v,n*.31,.29,.49);
@@ -67,6 +103,31 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
       ball(col,i*.52,2.24,1.26,.31,.32,.13);
     }
     lantern(-1.84,1.78,1.18);
+    if(!village)return;
+    shade(0,.64,8,5);
+    // Contrast trim and a hanging trade pennant visible beyond the awning.
+    block(gold,0,2.36,1.38,4.65,.08,.075);
+    block(wood,2.35,2.46,.94,1.66,.09,.1);
+    block(accent,2.75,1.88,.94,.78,1.12,.09);
+    gem(accent,2.75,1.32,.94,.39,.38,.05);
+    gem(cream,2.75,1.89,1,.27,.41,.04);
+    gem(gold,2.75,1.89,1.05,.16,.26,.04,0,0,'light');
+    if(id==='marketStall')return;
+    for(const k of sides){
+      block(wood,k*.78,1.21,1.05,1.35,.15,.64);
+      for(let i=-1;i<=1;i++){
+        const a=k*.78+i*.4, col=i===0?gold:accent;
+        if(id==='garden'||id==='kitchen'){
+          ball(i===0?lit:rose,a,1.47,1.16,.21,.22,.21);
+          gem(leaf,a+.08,1.69,1.16,.13,.065,.09,.4);
+        }else if(id==='forge'||id==='sanctuary'){
+          gem(col,a,1.51,1.17,.21,i===0?.43:.29,.19,i*.28);
+        }else{
+          block(col,a,1.4,1.09,.36,.23,.52);
+          block(cream,a,1.4,1.09,.08,.25,.54);
+        }
+      }
+    }
   }
   function cottage(){
     edged(cream,0,1.51,0,4.9,3,3.76);
@@ -79,6 +140,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
       for(const j of sides)block(wood,2.38*k,1.52,j*1.86,.27,3,.25);
       edged(wood,k*1.53,1.6,1.94,1.17,1.28,.15);
       for(const j of sides)block(lit,k*1.53+j*.235,1.62,2.03,.39,.97,.08,0,0,'light');
+      if(village)draw('halo','#ff9835',k*1.53,1.62,2.12,2.7,2.7,1,0,0,'halo');
       flowers(1.53*k,.86,2.19,4);
       lantern(2.42*k,2.13,2.17,.24);
       if(pavilion)continue;
@@ -146,6 +208,50 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
     }
     circle(big?1.5:.47);
   }
+  function lane(){
+    // Local sequence keeps scenery independent of gameplay and other pieces.
+    let state=Math.round(x*100)*7919+Math.round(z*100)+173;
+    const rand=()=>((state=Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
+    const colors=['#e8c69d','#cc9980','#e1b18d','#d5a388','#efcdaa','#c6927f'];
+    for(let j=-2;j<=2;j++){
+      const seam=(j%2?.51:.97)+rand()*.28-.14;
+      const cuts=[-1.45,seam-1.45,seam-.47+rand()*.15,...(j%2?[1.02]:[]),1.45];
+      for(let i=1;i<cuts.length;i++){
+        const a=cuts[i-1],b=cuts[i];
+        block(colors[Math.floor(rand()*colors.length)],(a+b)/2,.025,j*.57,
+          b-a-.043,.054+rand()*.012,.515,0,(rand()-.5)*.047);
+      }
+    }
+    for(const [dx,dz] of verges){
+      const t=rand()*2-1;
+      for(let i=-1;i<=1;i++){
+        const offset=t+i*.29, dist=1.56+rand()*.37;
+        const a=dx*dist+dz*offset,b=dz*dist-dx*offset;
+        ball(i?'#89bd49':'#39965b',a,.045,b,.25,.14+rand()*.09,.24);
+        if(!i){
+          const col=[rose,cream,'#b58bff'][Math.floor(rand()*3)];
+          for(let k=0;k<3;k++)ball(col,a+.105*Math.cos(k*tau/3),.24,b+.105*Math.sin(k*tau/3),.1,.09,.1);
+          ball(lit,a,.31,b,.074,.07,.074);
+        }
+      }
+      round('#d5ab87',dx*1.62-dz*t,.024,dz*1.62+dx*t,.21,.056,.15);
+    }
+    if(!inlay)return;
+    const teal='#167e86';
+    if(inlay==='star'){
+      for(const [r,h,col] of [[1.19,.071,wood],[1.12,.084,gold],[1.03,.097,teal]])
+        draw('disc',col,0,h,0,r,.016,r);
+      for(let i=0;i<8;i++){
+        const t=i*tau/8;
+        gem(i%2?gold:cream,.55*Math.sin(t),.111,.55*Math.cos(t),.18,.021,i%2?.22:.44,0,t);
+      }
+      round(aqua,0,.135,0,.21,.025,.21,0,0,'light');
+    }else for(const k of sides){
+      block(teal,k*.21,.076,0,.61,.024,.18,0,-k*.57);
+      block(gold,k*.21,.078,.18,.51,.024,.082,0,-k*.57);
+    }
+  }
+
   function portal(){
     const r=1.65+tier*.35;
     for(const k of sides){
@@ -310,6 +416,8 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
       round(wood,0,1.48,0,.13,3,.13);
       round(slate,0,.26,0,.39,.51,.39);
       block(oak,.33,2.95,0,1.36,.15,.18);
+      if(village)fireflies(ctx,x,z);
+      shade(0,0,2.2,1.8);
       lantern(.73,2.33,0,.44);
       draw('cone',accent,.73,2.93,0,.62,.54,.62);
       circle(.31);break;
@@ -336,6 +444,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
       }
       box(3.1,.33);break;
     case 'cobblestonePath':
+      if(verges){lane();break;}
       for(let j=-2;j<=2;j++)for(let i=-1;i<=1;i++)
         block(['#ceac91','#ada0a0','#e1c4a1'][(i+j+3)%3],i*.96,.025,j*.57,.91,.06,.51);
       break;

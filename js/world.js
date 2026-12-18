@@ -33,7 +33,7 @@ function pickZone(){
 }
 const ZONE=pickZone();
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
-if(ZONE.kind==='town'){hemi.color.set('#fff0c9');hemi.groundColor.set('#71885d');hemi.intensity=1.35;sun.color.set('#ffe4ad');sun.intensity=2.2;scene.fog.color.set('#b6b5aa');}
+if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
 // CAVE: a zone with a walk polygon is flat ground (height 0) inside it and off-limits outside.
 function inPoly(x,z,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
 SHAPES.cave={heightAt:(x,z)=>ZONE.walk&&inPoly(x,z,ZONE.walk)?0:-1,shoreZ:()=>999};
