@@ -548,3 +548,22 @@ Started from main 6559818. All seven stages are on chat-pass-10 for Claude to re
 - Boss lines (rise, crew, final phase, wave toast) now come from `ENEMIES.<boss>.bossText`; crew list from `crew`. The bar name is set from the enemy name. Phases and rewards work like the Captain.
 - Mace size is the 2nd number in `attachIceMace(boss.mdl.body,1.1)` in js/main.js. Ice Caverns crew is still sailors and archers until the new ice enemies arrive.
 - Tested: lint, check-pass-10, boss rise, slam telegraph, phases 2 and 3, death, no console errors. Software renderer only, so FPS not measured.
+
+## 2026-12-18 — ChatGPT, Pass 11 (chat-pass-11)
+
+Based on main 626bd88. For Claude to review and merge. Local Git DNS failed, so the GitHub connector read the main commit and created and advanced the branch directly. No changes to the award, claim, save, item, enemy, model, zone or treasure data files.
+
+- Stage 1 (660c569, 8/10). Title, class choice, creation, hero list, pause, settings and delete confirmation use the chosen Storybook paper, two botanical illustrations, local OFL Nunito / Fraunces, bronze title and teal, plum, amber and rose ribbons. Kept the painted dusk title background. All original element IDs are present with no duplicates. Unfold takes 290 ms with reduced-motion support. Long class text and settings layout need visual review at 720p.
+- Stage 2 (30d4e45, 8/10). Bag, Pets, Skills, hatch popup and toasts share the paper and ink treatment. Rename and refund use a native modal styled in-game. Kept preview hooks, hid HUD clutter during close-ups. Scrolling, keyboard focus and actual 3D framing remain visually unverified.
+- Stage 3 (c86aa06, 8/10). The live world dims behind a swappable chest, a fan of actual reward silhouettes, pointer tilt, flips, compact stats and a gold/sigil tally. Space opens then reveals all. Esc keeps the original collect callback. js/chestStage.js is the seam for assets/models/ui/chest.glb. New synthesized cues use the existing master gain. The vector stand-in, sound balance and motion timing need a human playtest.
+- Stage 4 (21c6fdb, 9/10 for art, integration needs visual review). New original generated equipment paintings, exported as 18 transparent 512×512 PNGs in assets/art/items/. Name mapping and egg palettes are in js/data/itemArt.js. The five shell variants share js/eggArt.js. The Bag, tooltip and both card faces use js/itemArt.js with emoji fallback. Also adjusted readability and the deal origin for multi-row hands.
+
+All js/main.js edits:
+1. Import showBossEggs alongside wallet and openTreasure. After the original boss roll, pass its existing IDs and ledger to this transient display helper. The game's normal boss hatch popup still runs. award stores only spin eggs, so the WeakMap adds boss cards for this session without modifying the save. Reopening after a reload can show only eggs already in the saved ledger. The pet itself remains in Pets.
+2. Import picture. Prepend it to the constructed tooltip before moveTip measures it, and append it instead of setting icon text for filled equipment and Bag slots. Collection, toast text, overflow and Return callbacks are unchanged.
+
+Verification: isolated Node harness with simulated DOM, stubbed rendering, clock and world effects. Exercised actual killEnemy boss path, onBossDeath, award, revealTreasure and collection code with a throwaway Tester. Forced deterministic rolls for seven pieces plus two eggs. Individual flips, Space, reduced motion, cancel, full-bag toast, freeing space and reclaiming, and collection before town passed. Checked title/class/create, hero list and cancel delete, pause Resume/X/Escape, settings, refund and cancel, pet preview hook, rename, hatch and keep. Validated all prefixed picture mappings, 512×512 RGBA headers, error fallback, five distinct XML egg images, and inspected the contact sheet.
+
+### Needs owner review
+- Browser checks blocked. Chrome/Edge/Firefox headless launches failed here, localhost timed out from the in-app browser and its policy disallowed file previews. No rendered screen or clean browser console claim. No GPU or software frame cost measured. Node tests do not measure layout, rendering, audio or actual input feel.
+- Next: open the branch over HTTP at 1280×720 and 1920×1080, review all screens, readability, sticky Back controls, silhouettes and close-ups. Test ?boss with the Tester hero, check the console, compare frame times on the owner's PC, and verify chest replacement and the normal hatch popup timing before merging.

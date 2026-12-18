@@ -1,3 +1,4 @@
+import {picture} from './itemArt.js';
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
 import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
@@ -33,7 +34,7 @@ import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
 import {firstBoss} from './save.js';
 import {award,claimOverflow} from './treasure.js';
-import {wallet,openTreasure} from './treasureUi.js';
+import {wallet,openTreasure,showBossEggs} from './treasureUi.js';
 import {TREASURE} from './data/treasure.js';
 let run;
 import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
@@ -259,7 +260,7 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.sp
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
   if(e.hp<=0)killEnemy(e);}
 // EGGS: bosses and mobs can drop pet eggs (chances live in data/eggDrops.js and the private drop-tuner.html page).
-function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)setTimeout(()=>{if(running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
+function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(hero.treasure,got);if(got.length)setTimeout(()=>{if(running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
 function killEnemy(e){
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
@@ -302,14 +303,14 @@ function showTip(it,e,cmp){const R0=RAR[it.rar];let h=`<div class="n" style="col
       rows+=`<div class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${STAT[k].f(v).replace('+','')} ${STAT[k].n}</div>`;}
     h+=`<hr><div class="t">${eq?'Compared to equipped':'Nothing equipped in this slot'}</div>${rows}`;}
   if(it.flavor)h+=`<div class="f">${it.flavor}</div>`;
-  tip.innerHTML=h;tip.style.borderColor=R0.c;tip.style.display='block';moveTip(e);}
+  tip.innerHTML=h;tip.prepend(picture(it));tip.style.borderColor=R0.c;tip.style.display='block';moveTip(e);}
 function moveTip(e){const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+16,y=e.clientY+12;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=innerHeight-hh-8;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';}
 function hideTip(){tip.style.display='none';}
 addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e);});
 // inventory UI
 const inv=$('inv');
 function slotBtn(it,label,area){const b=document.createElement('button');b.type='button';b.className='slot'+(it?'':' empty');if(area)b.style.gridArea=area;
-  if(it){b.dataset.rarity=it.rar;b.textContent=it.icon;const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
+  if(it){b.dataset.rarity=it.rar;b.append(picture(it));const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
 function renderInv(){
   $('wallet').textContent=hero?wallet(hero):'';
   $('pastTreasure').hidden=!hero?.treasure;

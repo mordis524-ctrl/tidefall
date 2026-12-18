@@ -20,7 +20,7 @@ function show(id) {
   hooks.preview(id === 'create' ? draft : null);
 }
 function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); }
-const click = (id, fn) => $(id).addEventListener('click', () => { sfx('pickup'); fn(); });
+const click = (id, fn) => $(id).addEventListener('click', () => { fn(); });
 
 // ---------- title ----------
 function openTitle() {
@@ -100,7 +100,7 @@ function openSelect() {
       <div><b></b><span>${h.body === 'f' ? 'Female' : 'Male'} ${cls} · Level ${h.lvl} · ${h.gold} gold · played ${ago(h.played)}</span></div>
       <div class="acts"><button type="button" class="del">Delete</button><button type="button" class="go">Play</button></div>`;
     row.querySelector('b').textContent = h.name;
-    row.querySelector('.go').addEventListener('click', () => { sfx('pickup'); play(h); });
+    row.querySelector('.go').addEventListener('click', () => { play(h); });
     row.querySelector('.del').addEventListener('click', () => ask(`Delete ${h.name} forever? This can't be undone.`, () => { deleteHero(h.id); openSelect(); }));
     list.appendChild(row);
   }
@@ -136,6 +136,9 @@ function onEsc() {
 
 export function initMenus(h) {
   hooks = h;
+  document.addEventListener('click', e => {
+    if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('ribbon');
+  }, true);
   click('tContinue', () => { const last = lastHero(); if (last) play(last); });
   click('tNew', openCreate);
   click('tLoad', openSelect);
@@ -157,6 +160,7 @@ export function initMenus(h) {
     e.target.value = ''; openSelect();
   });
   click('pResume', resume);
+  click('pauseClose', resume);
   // TRAVEL: travel owns the save and fade before leaving this pause screen.
   click('pTown', () => hooks.returnTown());
   click('pSkills',()=>{show('skills');hooks.skills();});
@@ -172,5 +176,5 @@ export function initMenus(h) {
   click('setBack', onEsc);
   click('cfNo', onEsc);
   click('cfYes', () => { const f = onConfirm; onConfirm = null; f && f(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('hatch').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); onEsc(); } }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('bookAsk').open && !$('hatch').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); onEsc(); } }, true);
 }

@@ -45,7 +45,18 @@ function noise({ dur = .2, a = .005, peak = .3, delay = 0, type = 'bandpass', f 
 const vary = (x, amt = .08) => x * (1 + (Math.random() * 2 - 1) * amt);
 
 // ---- the sounds ----
+function chime(rank) {
+  [523,659,784,1047,1319,1568,2093].slice(0,rank+2).forEach((f,i)=>
+    tone({f,dur:.24+rank*.05,delay:i*.053,peak:.085/(1+i*.3)}));
+}
 const SOUNDS = {
+  ribbon(){tone({f:610,f2:340,dur:.07,peak:.065});noise({dur:.045,f:1200,peak:.045});},
+  cardTick(){tone({f:930,f2:740,dur:.045,peak:.042});},
+  fan(){noise({f:530,f2:3150,dur:.38,a:.08,peak:.13});noise({delay:.1,f:2000,f2:600,dur:.32,peak:.075});},
+  turn(){noise({f:900,f2:4200,dur:.14,peak:.11});tone({f:290,f2:160,dur:.1,peak:.07,delay:.12});},
+  creak(){[0,.07,.12,.16].forEach((delay,i)=>tone({type:'triangle',f:122+i*18,f2:186+i*12,delay,dur:.16,peak:.07}));noise({f:370,dur:.27,peak:.1});},
+  sparkles(){[1568,2093,2637,3136].forEach((f,i)=>tone({f,dur:.32,peak:.032,delay:i*.046}));},
+  ...Object.fromEntries(Array.from({length:6},(_,i)=>['reveal'+i,()=>chime(i)])),
   swing: () => noise({ dur: .16, peak: .22, f: vary(900), f2: 2600, q: 1.4 }),
   hit: () => { tone({ type: 'triangle', f: vary(170), f2: 60, dur: .12, peak: .35 }); noise({ dur: .07, peak: .25, f: 2200, q: .8 }); },
   crit: () => { tone({ type: 'triangle', f: vary(220), f2: 70, dur: .16, peak: .42 }); noise({ dur: .1, peak: .3, f: 3200, q: .8 }); tone({ type: 'sine', f: 1320, dur: .18, peak: .08, delay: .01 }); },
@@ -81,7 +92,7 @@ const SOUNDS = {
 };
 
 // Throttle: the same sound can't restart faster than this (seconds).
-const GAP = { hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05 };
+const GAP = { cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05 };
 const last = {};
 
 export function sfx(name) {
