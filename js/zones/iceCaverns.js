@@ -21,9 +21,13 @@ export const ICE_CAVERNS={
     {type:'iceWallRun',axis:'z',at:18,from:-18,to:18,height:2.6},
     {type:'iceWallRun',axis:'x',at:18,from:-18,to:18,height:1.4},
     {type:'iceArch',x:0,z:-18},
-    {type:'frozenLake',x:0,z:0,r:5.7,sigil:true},
+    {type:'frostPatches'},
+    {type:'iceArena',x:0,z:-11.5,r:6},
+    {type:'frozenLake',x:0,z:1.5,r:4.3},
+    {type:'iceLantern',x:-3.4,z:-2.6},
+    {type:'iceLantern',x:3.4,z:-2.6},
     {type:'frozenLake',x:-10,z:8,r:4.4,depth:2.8},
-    {type:'frozenLake',x:9,z:-9,r:3.9,depth:3},
+    {type:'frozenLake',x:12,z:-1.5,r:3.3,depth:2.7},
     {type:'icicles',x:9,z:15,length:3},
     {type:'icicles',x:-16,z:-4,axis:'z'},
     {type:'crystalCluster',hue:2,x:-11,z:-9,size:1.5},
@@ -49,9 +53,9 @@ export const ICE_CAVERNS={
     {type:'glowingFrostFlowers',x:-6,z:11},
     {type:'glowingFrostFlowers',x:13,z:-10},
     {type:'glowingFrostFlowers',x:-14,z:10},
-    {type:'glowingFrostFlowers',x:7,z:-13},
+    {type:'glowingFrostFlowers',x:8,z:-6},
     {type:'glowingFrostFlowers',x:-5,z:2},
-    {type:'glowingFrostFlowers',x:5,z:-3},
+    {type:'glowingFrostFlowers',x:6,z:3},
     {type:'snowfall'}
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ]
