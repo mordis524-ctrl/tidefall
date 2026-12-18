@@ -20,7 +20,9 @@ export function createPetFollow({scene, getPlayer, groundY = () => 0}) {
   function clear() {
     if (pet) { pet.dispose(); pet = null; }
   }
-  async function setPet(next) {
+  let currentForm;
+  async function setPet(next,form) {
+    currentForm=form;pet?.form(form);
     next = next && MESHY_PETS[next] ? next : null;
     if (next === id && (pet || !next)) return;
     id = next; const mine = ++token;
@@ -31,7 +33,7 @@ export function createPetFollow({scene, getPlayer, groundY = () => 0}) {
       if (mine !== token) { p.dispose(); return; }   // the choice changed while it loaded
       const o = getPlayer().position;
       x = o.x - GAP; z = o.z; yaw = 0; moving = false;
-      pet = p; pet.root.position.set(x, groundY(x, z), z); scene.add(pet.root);
+      pet = p; pet.form(currentForm); pet.root.position.set(x, groundY(x, z), z); scene.add(pet.root);
     } catch (err) { console.warn('Pet failed to load', next, err); id = null; }
   }
   function update(dt, active = true) {
@@ -60,5 +62,5 @@ export function createPetFollow({scene, getPlayer, groundY = () => 0}) {
     setPet(next);
     return next;
   }
-  return {setPet, update, cycle, current: () => id};
+  return {happy:()=>pet?.happy(),setPet, update, cycle, current: () => id};
 }

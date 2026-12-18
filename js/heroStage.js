@@ -22,7 +22,8 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   scene.add(key, key.target, rim, rim.target);
   let model, selected, generation=0;
   const rotation=new THREE.Euler();
-  async function preview(pet){
+  async function preview(pet,happy){
+    if(model && pet && selected===pet){model.form(pet.form);if(happy)model.happy();return;}
     selected=pet;
     const ticket=++generation;
     model?.dispose(); model=null;
@@ -30,7 +31,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
     try {
       const next=await createMeshyPet(pet.id);
       if(ticket!==generation){next.dispose();return;}
-      model=next;scene.add(model.root);
+      model=next;model.form(pet.form);if(happy)model.happy();scene.add(model.root);
     } catch(error){console.warn('Pet preview',error);}
   }
   let on = false, dom = null, avoid = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;

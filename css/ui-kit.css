@@ -48,3 +48,5 @@
 .petDetail{line-height:1.5;text-align:center;color:#ffe7b0}
 .petDetail progress{display:block;width:100%;accent-color:#52e3cc}
 body:has(#inv.open) canvas{cursor:grab}
+.petJoy{position:fixed;left:81%;top:52%;pointer-events:none;font-size:26px;color:#ffcada;text-shadow:0 0 9px #ff539d;animation:petJoy 1.2s both}
+@keyframes petJoy{to{transform:translateY(-95px) scale(1.35);opacity:0}}

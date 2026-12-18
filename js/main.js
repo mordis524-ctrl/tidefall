@@ -9,6 +9,7 @@ import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {startMusic} from './music.js';
 import {createPetFollow} from './pets/petFollow.js';
+import {activePet,addXp,rewardKill} from './pets/petProgress.js';
 import {createPetUi} from './pets/petUi.js';
 import {rollEggs,petState,equip,grantAll} from './pets/eggs.js';
 import {setBonusPet,bonus} from './pets/petBonuses.js';
@@ -240,9 +241,11 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
   if(e.hp<=0)killEnemy(e);}
 // EGGS: bosses and mobs can drop pet eggs (chances live in data/eggDrops.js and the private drop-tuner.html page).
-function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)setTimeout(()=>{if(!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
+function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)setTimeout(()=>{if(running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
-function killEnemy(e){sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
+function killEnemy(e){
+  if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
+  sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,Math.floor(R(3,8)+wave));
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
@@ -319,7 +322,10 @@ function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx(
 function updPots(){$('potN').textContent=st.pots;}
 const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
 function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}
-function gainXp(v){st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
+function gainXp(v){
+  const pet=activePet(hero);
+  if(addXp(pet,v)){petFollow.happy();toast(pet.name+' · Lv '+pet.lvl);}
+  st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
 function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
@@ -346,7 +352,7 @@ addEventListener('resize',onResize);
 // ================= heroes, saving, runs =================
 const petFollow=createPetFollow({scene,getPlayer:()=>player,groundY:(x,z)=>groundY(x,z)});
 // The pet that is out: shows beside the hero and its small bonus applies (see pets/petBonuses.js).
-function setActivePet(id){petFollow.setPet(id);setBonusPet(id);}
+function setActivePet(id){petFollow.setPet(id,activePet(hero)?.form);setBonusPet(id);}
 let hero=null,quickHero=false,saveT=15,saveSoon=false,paused=false,showcase=null;
 const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb','pots','inv','eq','kills','hasLW'];
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
@@ -385,8 +391,8 @@ function playSaved(h){
   if(route==='here'){applyHero(h);restartRun();}
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }
-const petUi=createPetUi({preview(pet){
-  stage.show({dom:$('pets'),avoid:$('pets').querySelector('.panel')});stage.preview(pet);
+const petUi=createPetUi({preview(pet,happy){
+  stage.show({dom:$('pets'),avoid:$('pets').querySelector('.panel')});stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);
 },getHero:()=>hero,equipPet(id){if(!hero)return;equip(hero,id);setActivePet(petState(hero).active);saveSoon=true;},save:()=>{saveNow();},setPaused:p=>{paused=p;running=!p&&!!hero;},toast:t=>toast(t)});
 initMenus({
   play:playSaved,

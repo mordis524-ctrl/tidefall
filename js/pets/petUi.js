@@ -1,7 +1,9 @@
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
 import { PETS, PET_RULES } from '../data/pets.js';
 import { PET_ORDER, PET_NAMES, PET_RARITY, getDrops, describeSource } from '../data/eggDrops.js';
-import { petState, hatch, equip } from './eggs.js';
+import {stages,feed,canEvolve,changeForm} from './petProgress.js';
+import {FRUIT} from '../data/fruitDrops.js';
+import { petState, hatch, rename } from './eggs.js';
 import { passiveText } from './petBonuses.js';
 
 const $ = id => document.getElementById(id);
@@ -39,7 +41,7 @@ export function createPetUi(hooks) {
   }
   function reveal(id) {
     const p = popup().querySelector('.panel');
-    p.innerHTML = `<h2>It hatched!</h2><div class="reveal"><img src="${thumb(id)}" alt="${species(id)}">
+    p.innerHTML = `<h2>Meet ${stages(id)[0]}!</h2><div class="reveal"><img src="${thumb(id)}" alt="${species(id)}">
       <div class="rar">${PET_RARITY[id] || ''} · ${species(id)}</div><div class="pas">${passiveText(id)}</div>
       <input type="text" maxlength="16" placeholder="Name it (optional)" aria-label="Pet name"></div>
       <div class="row"><button type="button" id="hEquip">Take it with me</button><button type="button" id="hKeep" class="alt">Keep for later</button></div>`;
@@ -62,16 +64,16 @@ export function createPetUi(hooks) {
     const where = row ? [...new Set(row.sources.map(describeSource))].join(' or ') : 'somewhere in the world';
     return `Could drop from ${where}`;
   }
-  function render() {
+  function render(effect) {
     const hero = hooks.getHero(); if (!hero) return;
     const p = petState(hero), box = $('petsBody');
     const eggs = p.eggs.map((id, i) => `<button type="button" class="alt eggBtn" data-egg="${i}"><span class="eggShape" style="width:24px;height:32px;${eggStyle(id)}"></span>Hatch ${species(id)} egg</button>`).join('');
     const pet=p.owned.find(o=>o.id===selected)||p.owned.find(o=>o.id===p.active)||p.owned[0];
     selected=pet?.id;
-    hooks.preview(pet);
+    hooks.preview(pet,effect);
     const cards=PET_ORDER.map(id=>{
       const own=p.owned.find(o=>o.id===id);
-      const label=own ? (p.active===id?'Following':PET_RARITY[id]) : p.eggs.includes(id)?'Egg ready':hint(id);
+
       return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard ${own ? (id===selected?'active':''):'locked'}">
         <img src="${thumb(id)}" alt="">${own?`<button data-id="${id}">${PETS[id]?.name||'Raven'}</button>`:''}<small></small></div>`;
     }).join('');
@@ -86,11 +88,29 @@ export function createPetUi(hooks) {
     d.className='petDetail';
     d.innerHTML=`<strong></strong> · ${species(selected)} · Lv ${pet.lvl??1}
       <progress max="${PET_RULES.xpPerLevel}" value="${pet.xp||0}"></progress>
-      ${pet.xp||0} XP · ♥ ${pet.hearts||0}/${PET_RULES.hearts}
+      ${pet.lvl===PET_RULES.levelCap?'MAX':pet.xp+' XP'} · ♥ ${pet.hearts||0}/${PET_RULES.hearts}
       <p>${passiveText(selected)}<br>${PETS[selected]?.active.name||'Astral Ward'}</p>
-      <div class="row"><button>${p.active===selected?'Put away':'Equip'}</button><button disabled>Rename</button><button disabled>Feed</button><button disabled>Evolve</button></div>`;
+      <div class="row"><button>${p.active===selected?'Put away':'Equip'}</button><button data-rename>Rename</button>
+      <button data-feed ${hero.fruit<FRUIT.cost||pet.lvl===PET_RULES.levelCap?'disabled':''}>Feed</button>
+      <button data-form ${canEvolve(pet)?'':'disabled'}>${pet.evolved?(pet.form==='adult'?'Hatchling':'Adult'):'Evolve'}</button></div>`;
     d.querySelector('strong').textContent=pet.name;
     d.querySelector('button').onclick=()=>{hooks.equipPet(p.active===selected?null:selected);hooks.save();render();};
+    const note=document.createElement('p');
+    note.textContent=`Sunapple Fruit × ${hero.fruit} · +${FRUIT.xp} XP each`+(pet.evolved?'':` · Evolve at Lv ${PET_RULES.evolveLevel} and ${PET_RULES.hearts} ♥`);
+    d.append(note);
+    d.querySelector('[data-rename]').onclick=()=>{
+      const name=prompt('Pet name',pet.name);
+      if(name!==null){rename(hero,selected,name);hooks.save();render();}
+    };
+    d.querySelector('[data-feed]').onclick=()=>{
+      const before=pet.lvl;
+      if(feed(hero,pet)){hooks.save();render(pet.lvl>before?'♥ Level up ♥':'♥  ♥  ♥');}
+    };
+    d.querySelector('[data-form]').onclick=()=>{if(changeForm(pet)){hooks.save();render('✦  ✧  ✦');}};
+    if(effect){
+      const fx=document.createElement('span');fx.className='petJoy';fx.textContent=effect;
+      fx.onanimationend=()=>fx.remove();d.append(fx);
+    }
     box.append(d);
     }
     box.querySelectorAll('[data-egg]').forEach(b => b.addEventListener('click', () => {

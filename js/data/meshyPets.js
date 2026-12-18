@@ -26,3 +26,4 @@ export const MESHY_PETS = {
   raven: { file: 'assets/models/pets/pet_raven_final.glb', height: 1.20, yaw: 0, kind: 'flyer', glow: 0x707070, hover: 0.6, head: ['Bone_023', 'Bone_022'], line: '#2a0f45',
     wings: { left: ['Bone_020', 'Bone_019', 'Bone_018'], right: ['Bone_015', 'Bone_014', 'Bone_013'] } },
 };
+export const FORMS = { hatchling:{scale:.65, glow:.55}, adult:{scale:1, glow:1} };

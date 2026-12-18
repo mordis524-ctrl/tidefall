@@ -4,6 +4,7 @@
 //   eggs:  [petId]          eggs found but not hatched yet
 //   active: petId | null    the one that follows you
 //   pity:  { petId: n }     eligible chances missed in a row (for the pity guarantee)
+import {normalizePet, stages} from './petProgress.js';
 import { getDrops, PET_NAMES } from '../data/eggDrops.js';
 
 export function petState(hero) {
@@ -12,7 +13,7 @@ export function petState(hero) {
   if (!Array.isArray(p.eggs)) p.eggs = [];
   if (p.active === undefined) p.active = null;
   if (!p.pity || typeof p.pity !== 'object') p.pity = {};
-  p.owned = p.owned.map(o => typeof o === 'string' ? { id: o, name: PET_NAMES[o] || o } : o);
+  p.owned = p.owned.filter(o=>o && (typeof o==='string'||o.id)).map(normalizePet);
   return p;
 }
 export const owns = (hero, id) => { const p = petState(hero); return p.owned.some(o => o.id === id) || p.eggs.includes(id); };
@@ -44,7 +45,7 @@ export function hatch(hero, id, name) {
   const p = petState(hero), i = p.eggs.indexOf(id);
   if (i < 0) return null;
   p.eggs.splice(i, 1);
-  const pet = { id, name: (name || '').trim().slice(0, 16) || PET_NAMES[id] || id };
+  const pet = normalizePet({id,name:(name||'').trim().slice(0,16)});
   p.owned.push(pet);
   return pet;
 }
@@ -55,10 +56,10 @@ export function equip(hero, id) {
 }
 export function rename(hero, id, name) {
   const pet = petState(hero).owned.find(o => o.id === id);
-  if (pet) pet.name = (name || '').trim().slice(0, 16) || PET_NAMES[id] || id;
+  if (pet) pet.name = (name || '').trim().slice(0, 16) || stages(id)[Number(pet.form==='adult')];
 }
 // For the private test link ?pets=all: own every pet (kept only if the hero is saved).
 export function grantAll(hero, ids) {
   const p = petState(hero);
-  for (const id of ids) if (!owns(hero, id)) p.owned.push({ id, name: PET_NAMES[id] || id });
+  for (const id of ids) if (!owns(hero, id)) p.owned.push(normalizePet({id}));
 }

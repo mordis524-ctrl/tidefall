@@ -33,6 +33,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
     name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, created: now, played: now, playTime: 0,
   });
 }
+import {petState} from './pets/eggs.js';
 function fillDefaults(h) {
   const d = {
     cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
@@ -40,7 +41,7 @@ function fillDefaults(h) {
     lvl: 1, xp: 0, next: 60, gold: 0, dmg: 22, maxHp: 200, crit: .12, ms: 0, regen: 2,
     gb: { dmg: 0, hp: 0, crit: 0, ms: 0, regen: 0 }, pots: 2, inv: [], eq: {}, kills: 0, hasLW: false,
     // records
-    bestWave: 0, bossKills: 0,
+    bestWave: 0, bossKills: 0, fruit: 0,
     // TRAVEL: old heroes started in the Keep; preserve their previous base zone.
     zone: 'drownedKeep',
     // room for systems that are coming (kept empty until they exist)
@@ -48,6 +49,7 @@ function fillDefaults(h) {
     collection: {}, currency: { starseeds: 0, petals: 0 },
   };
   for (const k in d) if (h[k] === undefined) h[k] = d[k];
+  petState(h);
   return h;
 }
 

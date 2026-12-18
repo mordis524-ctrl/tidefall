@@ -5,11 +5,12 @@
 // Walkers (fox, Reef Prince, Diamond Digger) play the model's own Walking and Idle clips and blend between them.
 // Flyers (Atlas Owl, Raven) have a skeleton but no clips, so the code flaps the wings, bobs the body while hovering
 // and leans forward when moving.
+import {PET_RULES} from '../data/pets.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { toonOf, camera } from '../core.js';
-import { MESHY_PETS } from '../data/meshyPets.js';
+import { MESHY_PETS, FORMS } from '../data/meshyPets.js';
 
 const loader = new GLTFLoader();
 const defs = new Map();   // id -> promise of the prepared model (loaded once, cloned for each pet)
@@ -72,6 +73,14 @@ export async function createMeshyPet(id) {
   holder.add(inst);
   const body = new THREE.Group(); body.add(holder);   // hover bob and lean go here
   const root = new THREE.Group(); root.add(body);
+  const materials=[];
+  inst.traverse(o=>{if(o.isMesh){o.material=o.material.clone();materials.push(o.material);}});
+  let hop=0;
+  function form(key){
+    const f=FORMS[key]||FORMS.adult;
+    root.scale.setScalar(f.scale);
+    for(const m of materials)m.emissiveIntensity=f.glow;
+  }
   const olW = petOutline(inst, def.line || '#2a1a22');
 
   let t = 0, mixer = null, walk = null, idle = null, wasMoving = null, flap = 0;
@@ -162,6 +171,8 @@ export async function createMeshyPet(id) {
   }
 
   function update(dt, moving) {
+    hop=Math.max(0,hop-dt);
+    holder.position.y=lift+Math.sin(hop*PET_RULES.hopRate)*PET_RULES.hopHeight;
     t += dt;
     unlife();
     olW.value = Math.min(OL_MAX, Math.max(OL_MIN, OL_NEAR * OL_REF / Math.max(2, camera.position.distanceTo(root.position))));
@@ -191,7 +202,8 @@ export async function createMeshyPet(id) {
   }
   function dispose() {
     root.traverse(o => { if(o.userData.ol)o.material.dispose(); else if(o.isSkinnedMesh)o.skeleton.dispose(); });
+    materials.forEach(m=>m.dispose());
     root.removeFromParent();
   }
-  return { root, update, dispose, def };
+  return { root, update, dispose, def, form, happy(){hop=Math.PI/PET_RULES.hopRate;} };
 }
