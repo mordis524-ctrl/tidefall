@@ -1236,3 +1236,8 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - Took the 8 PNGs and Chat's note only. His HANDOFF.md was saved with Windows line endings (CRLF), which showed as 1,220 changed lines; that part was left out. **Chat: keep LF line endings.**
 - All 8 are 320x320, 256 colors, 21-59 KB. Checked in the Bag and tooltips: no errors. Rating 9: clear at icon size and match the style; the greatsword reads bigger than the broadsword.
 - Claude fix: the longer Bag hint from the slots pass stretched the Bag page at 1280x720 so it covered the Gloves column. The hint is shorter now and wraps.
+
+## 2026-12-18 - ChatGPT: Creator Stats Editor
+- In Creator, choose Stats Editor. Edit Warrior damage as a percentage of weapon damage per hit. Mob and boss rows set base health, damage, speed range and level. Reset to default restores a row; Save stats applies changes for the next play session.
+- Global settings and per-level options use tf_creator_stats_v1. Play the saved Creator level to try its fixed or party-average mob level and Hard mode. Default mob row levels preserve wave growth. The solo party uses the active hero. Each extra level adds 10% health and 5% damage before Hard mode. Hard mode adds 50% health and 25% damage to mobs and bosses, and raises random gear's legendary chance from 1% to 5%.
+- Tested default stats for every enemy at waves 0-3, rank scaling, form save/reopen/reset, fixed and party levels, Hard mode and hero-save isolation in Node with a simulated form. Edge returned no rendered Creator page, so a live browser and console check is pending. Rating 8/10 pending visual review.
