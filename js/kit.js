@@ -100,17 +100,19 @@ export const KIT = {
     const { heightAt, shoreZ } = ctx; const H = ctx.size;
     const spots = []; for (let c = 0; c < clumps; c++) { const cx = R(-60, 60), cz = R(-60, 24); if (Math.max(Math.abs(cx), Math.abs(cz)) < H + 1.5 || cz > shoreZ(cx) - 6) continue; for (let i = 0; i < 9; i++) spots.push([cx + R(-1.4, 1.4), cz + R(-1.4, 1.4)]); }
     for (let i = 0; i < inside; i++) spots.push([R(-H + 1, H - 1), R(-H + 1, H - 1)]);
+    // keep the hero's starting spot clear (the creation screen stands the hero there); random numbers are still drawn so nothing else moves
+    const ps = ctx.playerStart, clear = (x, z) => (ps && Math.hypot(x - ps[0], z - ps[1]) < 3.2 ? 0 : 1);
     const o = new THREE.Object3D(), c = new THREE.Color();
     const gr = new THREE.InstancedMesh(new THREE.ConeGeometry(.055, .45, 3).translate(0, .225, 0), new THREE.MeshStandardMaterial({ roughness: .9 }), spots.length);
     spots.forEach(([x, z], i) => {
-      o.position.set(x, heightAt(x, z) + .02, z); o.rotation.set(R(-.3, .3), R(0, 3), R(-.3, .3)); o.scale.setScalar(R(.6, 1.6)); o.updateMatrix(); gr.setMatrixAt(i, o.matrix);
+      o.position.set(x, heightAt(x, z) + .02, z); o.rotation.set(R(-.3, .3), R(0, 3), R(-.3, .3)); o.scale.setScalar(R(.6, 1.6) * clear(x, z)); o.updateMatrix(); gr.setMatrixAt(i, o.matrix);
       c.setHSL(R(.38, .5), R(.35, .55), R(.25, .4), THREE.SRGBColorSpace); gr.setColorAt(i, c);
     }); gr.receiveShadow = true; ctx.scene.add(gr);
     const fn = Math.floor(spots.length * .45); const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.11, 0), new THREE.MeshBasicMaterial(), fn);
     const fc = ['#ff7ab8', '#ffb054', '#b98cff', '#6fe3d8', '#ff5f6d'];
     for (let i = 0; i < fn; i++) {
       const [x, z] = spots[Math.floor(rng() * spots.length)]; const px = x + R(-.4, .4), pz = z + R(-.4, .4);
-      o.position.set(px, heightAt(px, pz) + R(.3, .55), pz); o.rotation.set(0, 0, 0); o.scale.setScalar(R(.7, 1.3)); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); c.set(fc[Math.floor(rng() * fc.length)]); fl.setColorAt(i, c);
+      o.position.set(px, heightAt(px, pz) + R(.3, .55), pz); o.rotation.set(0, 0, 0); o.scale.setScalar(R(.7, 1.3) * clear(px, pz)); o.updateMatrix(); fl.setMatrixAt(i, o.matrix); c.set(fc[Math.floor(rng() * fc.length)]); fl.setColorAt(i, c);
     }
     ctx.scene.add(fl);
   },
@@ -292,7 +294,7 @@ export function buildPiece(ctx, piece, force = false) {
 
 // Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
 export function newZoneContext(zone, base) {
-  return { ...base, size: zone.size, scale: zone.scale || 1, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  return { ...base, size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);

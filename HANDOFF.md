@@ -335,7 +335,7 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 
 ## 2026-12-17 — Claude: creation screen clipping (needs owner review)
 - The creation camera now clips anything closer than half the hero's distance (js/heroStage.js setNear), so props right in front of the lens can't block the view.
-- Needs owner review: the teal grass shard near the Keep's player start is actually beside the hero's feet, not in front of the camera, so clipping can't remove it (2 attempts, stopped per the rules). Options for later: give the creation screen its own clear spot (a "stageSpot" in the zone file) or skip grass within 2 m of the player start.
+- RESOLVED (next entry): the teal grass shard near the Keep's player start is actually beside the hero's feet, not in front of the camera, so clipping can't remove it (2 attempts, stopped per the rules). Options for later: give the creation screen its own clear spot (a "stageSpot" in the zone file) or skip grass within 2 m of the player start.
 
 ## 2026-12-17 — ChatGPT (chat-pass-8)
 
@@ -354,3 +354,6 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 ## 2026-12-17 — Claude: reviewed and merged ChatGPT pass 8 (UI mockups)
 - Merged: ui-mock-title / heroes / create / pause / inventory / hud pages + css/ui-mockups.css. New files only; no console errors; no shop or real-money wording. Ratings: title 9, hero list 9, creation panel 9, pause 9, HUD 9, inventory 8.5 (equipment slots float loosely around the open hero space; slot labels would help).
 - The real-game element IDs are kept in every mock (tContinue, sList, cName, pResume, hpb, xpb, aQ..aP, bossBar...), so the next step is a "menu + HUD restyle" pass that moves these styles into css/game.css and index.html. Not done yet. Inventory will reuse js/heroStage.js for the 3D hero in its open space.
+
+## 2026-12-17 — Claude: grass cleared around the player start
+- kit.js grassAndFlowers now skips grass and flowers within 3.2 m of the zone's playerStart (zone context carries playerStart). Random numbers are still drawn, so no other piece moves. Fixes the teal shard beside the hero on the creation screen; the hero's spawn spot is also tidier in play. Creation screen now 9/10.
