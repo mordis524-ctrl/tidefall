@@ -1,3 +1,4 @@
+import {askStory} from '../storyDialog.js';
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
 import { PETS, PET_RULES } from '../data/pets.js';
 import { PET_ORDER, PET_NAMES, PET_RARITY, getDrops, describeSource } from '../data/eggDrops.js';
@@ -37,7 +38,7 @@ export function createPetUi(hooks) {
     const egg = p.querySelector('.eggBig');
     egg.addEventListener('click', () => {
       egg.classList.add('wobble');
-      setTimeout(() => reveal(id), 900);
+      setTimeout(() => reveal(id), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
     }, { once: true });
   }
   function reveal(id) {
@@ -99,8 +100,8 @@ export function createPetUi(hooks) {
     const note=document.createElement('p');
     note.textContent=`Sunapple Fruit × ${hero.fruit} · +${FRUIT.xp} XP each`+(pet.evolved?'':` · Evolve at Lv ${PET_RULES.evolveLevel} and ${PET_RULES.hearts} ♥`);
     d.append(note);
-    d.querySelector('[data-rename]').onclick=()=>{
-      const name=prompt('Pet name',pet.name);
+    d.querySelector('[data-rename]').onclick=async()=>{
+      const name=await askStory('Pet name','Rename',pet.name);
       if(name!==null){rename(hero,selected,name);hooks.save();render();}
     };
     d.querySelector('[data-feed]').onclick=()=>{

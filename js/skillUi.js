@@ -1,3 +1,4 @@
+import {askStory} from './storyDialog.js';
 import {slots,tiers,values,quote} from './skills.js';
 import {ABILITIES,ABILITY_RANK_RULES as ranks} from './data/abilityUpgrades.js';
 import {CLASS_PATHS,CLASS_PATH_RULES as paths} from './data/classPaths.js';
@@ -50,7 +51,7 @@ export function renderSkills(box,h,town,act){
       panel.querySelector('[data-confirm]').onclick=()=>act('choose',primary,secondary);
       panel.querySelector('[data-cancel]').onclick=()=>{primary=p.primary;secondary=p.secondary;draw();};
     }
-    panel.querySelector('[data-refund]').onclick=()=>{if(confirm('Refund all ranks for free?'))act('refund');};
+    panel.querySelector('[data-refund]').onclick=async()=>{if(await askStory('Refund all ranks for free?','Refund') !== null)act('refund');};
   }
   draw();
 }

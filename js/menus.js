@@ -173,5 +173,5 @@ export function initMenus(h) {
   click('setBack', onEsc);
   click('cfNo', onEsc);
   click('cfYes', () => { const f = onConfirm; onConfirm = null; f && f(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('hatch').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); onEsc(); } }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('bookAsk').open && !$('hatch').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); onEsc(); } }, true);
 }
