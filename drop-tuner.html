@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidefall · Egg drop tuner (private)</title>
+<style>
+body{margin:0;background:#150f26;color:#f3eaff;font:15px/1.4 system-ui,sans-serif;padding:18px;max-width:980px;margin-inline:auto}
+h1{font-size:22px;margin:0 0 4px;color:#ffd58a}.sub{color:#bba9e6;margin:0 0 16px}
+.row{background:#201736;border:2px solid #6a58a0;border-radius:14px;padding:12px;margin:12px 0;display:grid;grid-template-columns:84px 1fr;gap:12px}
+.row img{width:84px;height:84px;border-radius:10px;object-fit:cover;background:#a5a5a5}
+.row h3{margin:0 0 6px;font-size:17px;color:#ffe6b0}
+.src{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+select,input{background:#150f26;color:#f3eaff;border:2px solid #6a58a0;border-radius:8px;padding:6px 8px;font:inherit}
+input[type=number]{width:84px}
+button{background:#f0a83c;color:#2a1a08;border:0;border-radius:10px;padding:9px 14px;font:700 14px system-ui;cursor:pointer}
+button.alt{background:#4a3a72;color:#f3eaff}button.x{padding:4px 9px;background:#6a2a3a;color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.tag{display:inline-block;border-radius:8px;padding:3px 9px;font-size:13px;background:#33275a;color:#cdbff0}.tag.on{background:#7a4f10;color:#ffe6b0}
+.sim{color:#9ad8ff;font-size:13px;margin-top:6px}
+pre{background:#0d0819;border:2px solid #3b2d5c;border-radius:10px;padding:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.note{color:#bba9e6;font-size:13px}
+</style>
+<h1>Egg drop tuner</h1>
+<p class="sub">Private page. Change where eggs drop and how likely they are. "Save" keeps it in <b>this browser</b>, so you can try it in the game right away. "Copy as code" gives text to make it permanent in <code>js/data/eggDrops.js</code>.</p>
+<div class="bar"><span id="state" class="tag">Using the built-in numbers</span></div>
+<div id="rows"></div>
+<div class="bar">
+  <button id="save">Save in this browser</button>
+  <button id="reset" class="alt">Reset to built-in</button>
+  <button id="copy" class="alt">Copy as code</button>
+  <button id="sim" class="alt">Simulate how long each egg takes</button>
+</div>
+<div id="msg" class="note"></div>
+<pre id="code" hidden></pre>
+<p class="note">Chance is a percent per boss clear or enemy kill. Pity guarantees the egg after that many misses in a row (0 = off). A pet you already have, or have an egg for, does not drop again. The "end-of-boss spin" source does nothing until the Treasure Reveal is built.</p>
+<script type="module">
+import { DEFAULT_DROPS, PET_ORDER, PET_NAMES, ZONE_NAMES, getDrops, saveDrops, resetDrops, usingCustomDrops } from './js/data/eggDrops.js';
+import { ENEMIES } from './js/data/enemies.js';
+import { rollEggs } from './js/pets/eggs.js';
+const $ = id => document.getElementById(id);
+let rows = JSON.parse(JSON.stringify(getDrops()));
+for (const id of PET_ORDER) if (!rows.find(r => r.pet === id)) rows.push({ pet: id, sources: [], chance: 0, pity: 0 });
+const enemyIds = Object.keys(ENEMIES);
+const opt = (list, cur) => list.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
+const zoneOpts = Object.entries(ZONE_NAMES).map(([v, t]) => [v, t]);
+const typeOpts = [['boss', 'Boss fight ends'], ['mob', 'An enemy dies'], ['spin', 'End-of-boss spin (not built yet)']];
+const enemyOpts = [['any', 'Any enemy'], ...enemyIds.map(e => [e, ENEMIES[e].name || e])];
+
+function draw() {
+  $('state').textContent = usingCustomDrops() ? 'Using YOUR saved numbers in this browser' : 'Using the built-in numbers';
+  $('state').classList.toggle('on', usingCustomDrops());
+  $('rows').innerHTML = rows.map((r, i) => `<div class="row" data-i="${i}">
+    <img src="assets/art/pets/thumbs/${r.pet}.jpg" alt="">
+    <div><h3>${PET_NAMES[r.pet] || r.pet}</h3>
+      ${r.sources.map((s, j) => `<div class="src" data-j="${j}">
+        <select data-f="type">${opt(typeOpts, s.type)}</select>
+        ${s.type !== 'spin' ? `<select data-f="zone">${opt(zoneOpts, s.zone || 'any')}</select>` : ''}
+        ${s.type === 'mob' ? `<select data-f="enemy">${opt(enemyOpts, s.enemy || 'any')}</select>` : ''}
+        <button class="x" data-del="${j}" title="Remove this source">x</button></div>`).join('') || '<div class="note">No source: this egg cannot drop.</div>'}
+      <div class="src"><button class="alt" data-add="1">+ Add a source</button></div>
+      <div class="src">Chance <input type="number" min="0" max="100" step="0.1" data-f="chance" value="${r.chance}"> %
+        &nbsp; Pity after <input type="number" min="0" step="1" data-f="pity" value="${r.pity}"> misses</div>
+      <div class="sim" id="sim${i}"></div></div></div>`).join('');
+}
+$('rows').addEventListener('change', e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const r = rows[+row.dataset.i], f = e.target.dataset.f; if (!f) return;
+  const src = e.target.closest('.src')?.dataset.j;
+  if (f === 'chance' || f === 'pity') r[f] = Math.max(0, +e.target.value || 0);
+  else if (src !== undefined) {
+    const s = r.sources[+src]; s[f] = e.target.value;
+    if (f === 'type') { if (s.type === 'spin') { delete s.zone; delete s.enemy; } else s.zone = s.zone || 'any'; if (s.type === 'mob') s.enemy = s.enemy || 'any'; else delete s.enemy; }
+    draw();
+  }
+});
+$('rows').addEventListener('click', e => {
+  const row = e.target.closest('.row'); if (!row) return; const r = rows[+row.dataset.i];
+  if (e.target.dataset.del !== undefined) { r.sources.splice(+e.target.dataset.del, 1); draw(); }
+  if (e.target.dataset.add) { r.sources.push({ type: 'boss', zone: 'any' }); draw(); }
+});
+const clean = () => rows.map(r => ({ pet: r.pet, sources: r.sources.map(s => s.type === 'spin' ? { type: 'spin' } : s.type === 'mob' ? { type: 'mob', enemy: s.enemy || 'any', zone: s.zone || 'any' } : { type: 'boss', zone: s.zone || 'any' }), chance: +r.chance, pity: Math.round(+r.pity) }));
+$('save').onclick = () => { try { saveDrops(clean()); $('msg').textContent = 'Saved in this browser. Open the game here to try it.'; draw(); } catch (e) { $('msg').textContent = 'Could not save: ' + e.message; } };
+$('reset').onclick = () => { resetDrops(); rows = JSON.parse(JSON.stringify(DEFAULT_DROPS)); $('msg').textContent = 'Back to the built-in numbers.'; draw(); };
+$('copy').onclick = async () => {
+  const text = 'export const DEFAULT_DROPS = ' + JSON.stringify(clean(), null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'") + ';';
+  $('code').hidden = false; $('code').textContent = text;
+  try { await navigator.clipboard.writeText(text); $('msg').textContent = 'Copied. Paste it over DEFAULT_DROPS in js/data/eggDrops.js (or send it to Claude).'; } catch (e) { $('msg').textContent = 'Select the text below and copy it.'; }
+};
+// How long does each egg take? Many fake heroes each clear the first source until they get the egg.
+$('sim').onclick = () => {
+  const table = clean();
+  table.forEach((row, i) => {
+    const s = row.sources[0]; if (!s) { $('sim' + i).textContent = 'No source, so it never drops.'; return; }
+    const ev = s.type === 'spin' ? { kind: 'spin' } : { kind: s.type, zone: s.zone === 'any' ? 'any' : s.zone, enemy: s.enemy === 'any' ? undefined : s.enemy };
+    const tries = [];
+    for (let n = 0; n < 4000; n++) { const h = { pets: {} }; let c = 0; while (c < 3000) { c++; if (rollEggs(h, ev, Math.random, [row]).length) break; } tries.push(c); }
+    tries.sort((a, b) => a - b);
+    const avg = tries.reduce((a, b) => a + b, 0) / tries.length;
+    $('sim' + i).textContent = `${ev.kind === 'mob' ? 'kills' : 'clears'} to get it: average ${avg.toFixed(1)}, half of players by ${tries[tries.length >> 1]}, nine in ten by ${tries[Math.floor(tries.length * .9)]}, unluckiest ${tries[tries.length - 1]}`;
+  });
+};
+draw();
+</script>

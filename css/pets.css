@@ -1,0 +1,31 @@
+/* Pets screen, egg hatch popup. Reuses the .screen / .panel look from game.css. */
+#pets .panel{width:min(640px,95vw);max-height:92vh;overflow:auto}
+.petGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin:12px 0}
+.petCard{background:#201736;border:2px solid #6a58a0;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.petCard.active{border-color:#ffc65a;box-shadow:0 0 12px rgba(255,198,90,.45)}
+.petCard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#a5a5a5}
+.petCard.locked img{filter:brightness(0) contrast(.7);opacity:.35}
+.petCard b{font:700 15px Inter;color:#ffe6b0}
+.petCard small{font:500 12px Inter;color:#cdbff0;line-height:1.3}
+.petCard .rar{font:700 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#9ad8ff}
+.petCard button{min-height:36px;font-size:14px}
+.petEggRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.petEggRow .eggBtn{min-height:0;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:8px}
+.eggShape{display:inline-block;width:34px;height:44px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;position:relative;
+  background:radial-gradient(circle at 35% 30%,#fffbe6 0 10%,transparent 11%),radial-gradient(circle at 70% 65%,var(--spot,#ff8439) 0 12%,transparent 13%),radial-gradient(circle at 30% 70%,var(--spot,#ff8439) 0 9%,transparent 10%),linear-gradient(#fff6dc,var(--shell,#ffe9b0));
+  box-shadow:inset -5px -6px 0 rgba(0,0,0,.12),0 3px 0 rgba(0,0,0,.25)}
+#hatch{z-index:40}
+#hatch .panel{text-align:center;width:min(360px,92vw)}
+#hatch .eggBig{display:block;margin:12px auto;width:130px;height:168px;cursor:pointer;border:0;background:none;min-height:0;padding:0}
+#hatch .eggBig .eggShape{width:130px;height:168px;transition:filter .2s}
+#hatch .eggBig:hover .eggShape{filter:brightness(1.08)}
+#hatch .eggBig.wobble .eggShape{animation:eggWob .9s ease-in-out}
+@keyframes eggWob{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}30%{transform:rotate(11deg)}45%{transform:rotate(-9deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+#hatch .reveal img{width:200px;height:200px;object-fit:cover;border-radius:16px;border:3px solid #ffc65a;background:#a5a5a5;animation:popIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popIn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+#hatch .reveal .rar{font:700 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:#9ad8ff;margin-top:8px}
+#hatch .reveal .pas{font:500 13px Inter;color:#cdbff0;margin:4px 0 10px}
+#hatch .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#hatch .row button{white-space:nowrap;flex:1 1 140px}
+#hatch input{width:100%;text-align:center;margin-top:8px}
+.petNote{font:500 12px Inter;color:#bba9e6;text-align:center}

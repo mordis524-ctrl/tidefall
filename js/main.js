@@ -8,7 +8,11 @@ import {createHeroStage} from './heroStage.js';
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {startMusic} from './music.js';
-import {createPetFollow,petName} from './pets/petFollow.js';
+import {createPetFollow} from './pets/petFollow.js';
+import {createPetUi} from './pets/petUi.js';
+import {rollEggs,petState,equip,grantAll} from './pets/eggs.js';
+import {setBonusPet,bonus} from './pets/petBonuses.js';
+import {PET_ORDER} from './data/eggDrops.js';
 import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
@@ -197,7 +201,7 @@ function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burs
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
   toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
-  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;saveNow();}$('bossBar').style.display='none';
+  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);$('wave').textContent='Cleared';
   setTimeout(()=>{if(bossBeaten&&!st.dead)travel.addArena(x,z);},2200);}
 // TRAVEL: retire the temporary victory portal when a run resets.
@@ -228,14 +232,17 @@ let bannerT=0;function banner(t,cls='',dur=1.8){const b=$('banner');if(bannerT>0
   b.textContent=t;b.className=cls;b.style.opacity=1;bannerT=dur;}
 
 // ================= combat =================
-function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;const crit=rng()<st.crit;let d=Math.round(amt*(st.buff>0?2:1)*(crit?1.8:1)*R(.9,1.1));const df=e.def||ENEMIES.sailor;let blocked=false;
+function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;const crit=rng()<st.crit+bonus('critChance');let d=Math.round(amt*(st.buff>0?2:1)*(crit?1.8:1)*R(.9,1.1));const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   e.hp-=d;num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
   if(e.hp<=0)killEnemy(e);}
-function killEnemy(e){sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
+// EGGS: bosses and mobs can drop pet eggs (chances live in data/eggDrops.js and the private drop-tuner.html page).
+function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)setTimeout(()=>{if(!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
+function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
+function killEnemy(e){sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,Math.floor(R(3,8)+wave));
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
@@ -305,7 +312,7 @@ const potG=new THREE.SphereGeometry(.22,14,10),neckG=new THREE.CylinderGeometry(
 function dropPotion(x,z){const g=new THREE.Group();const b=new THREE.Mesh(potG,potM);g.add(b);const n=new THREE.Mesh(neckG,potM);n.position.y=.24;g.add(n);const c=new THREE.Mesh(corkG,corkM);c.position.y=.36;g.add(c);
   outline(g,.03);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ff4a6a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.2,1.2,1);g.add(sp);
   g.position.set(x,.5,z);scene.add(g);pots.push({g,t:0});}
-function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4);st.hp=Math.min(st.maxHp,st.hp+h);
+function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')));st.hp=Math.min(st.maxHp,st.hp+h);
   num('+'+h,player.position,'heal');burst(player.position.x,1.2,player.position.z,new THREE.Color(2.4,.6,.8),18);ringFx(player.position.x,player.position.z,.4,2.2,new THREE.Color(2.4,.6,.8),.5);updPots();}
 function updPots(){$('potN').textContent=st.pots;}
 const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
@@ -336,6 +343,8 @@ addEventListener('resize',onResize);
 
 // ================= heroes, saving, runs =================
 const petFollow=createPetFollow({scene,getPlayer:()=>player,groundY:(x,z)=>groundY(x,z)});
+// The pet that is out: shows beside the hero and its small bonus applies (see pets/petBonuses.js).
+function setActivePet(id){petFollow.setPet(id);setBonusPet(id);}
 let hero=null,quickHero=false,saveT=15,saveSoon=false,paused=false,showcase=null;
 const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb','pots','inv','eq','kills','hasLW'];
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
@@ -343,7 +352,7 @@ function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.m
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
 function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null});if(h.colors)applyColors(h.colors);}
 // TRAVEL: only real heroes record the current preset.
-function applyHero(h){hero=h;if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);petFollow.setPet(h.pets&&h.pets.active);
+function applyHero(h){hero=h;if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
@@ -374,6 +383,7 @@ function playSaved(h){
   if(route==='here'){applyHero(h);restartRun();}
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }
+const petUi=createPetUi({getHero:()=>hero,equipPet(id){if(!hero)return;equip(hero,id);setActivePet(petState(hero).active);saveSoon=true;},save:()=>{saveNow();},setPaused:p=>{paused=p;running=!p&&!!hero;},toast:t=>toast(t)});
 initMenus({
   play:playSaved,
   canReturnTown:()=>!IS_TOWN,
@@ -385,8 +395,7 @@ initMenus({
    
     if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
-  petLabel:()=>'Pet: '+petName(petFollow.current()),
-  cyclePet(){const id=petFollow.cycle();if(hero){hero.pets=hero.pets||{owned:[],active:null};hero.pets.active=id;saveSoon=true;}return 'Pet: '+petName(id);},
+  renderPets:()=>petUi.render(),
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},
 });
@@ -414,7 +423,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(running&&hero){hero.playTime=(hero.playTime||0)+dt;saveT-=dt;if(saveT<=0||saveSoon)saveNow();}
   if(running&&!st.dead){
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
-    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen);
+    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')));
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
@@ -434,7 +443,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
           const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
           if(d>1.9){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=.48;st.swing=.25;st.hit={e,t:.1};sfx('swing');}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
-      if(dir.lengthSq()>0){const sp=(st.spin>0?5:6.5)*(1+st.ms);const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
+      if(dir.lengthSq()>0){const sp=(st.spin>0?5:6.5)*(1+st.ms+bonus('moveSpeed'));const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<2.4){visuals.strike(pp, e.g.position);damageEnemy(e,st.dmg,pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
@@ -477,7 +486,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.m.rotation.z+=dt*5;
       if(c.vy>-9&&c.m.position.y>.35){c.vy-=12*dt;c.m.position.y=Math.max(.35,c.m.position.y+c.vy*dt);}
       const d=c.m.position.distanceTo(pp);if(d<4&&c.t>.4)c.m.position.lerp(pp,Math.min(1,dt*8));
-      if(d<.8&&c.t>.4){sfx('coin');st.gold+=c.v;$('gold').textContent=st.gold+' gold';num('+'+c.v,c.m.position,'gold');scene.remove(c.m);coins.splice(i,1);}}
+      if(d<.8&&c.t>.4){const gv=Math.round(c.v*(1+bonus('goldGain')));sfx('coin');st.gold+=gv;$('gold').textContent=st.gold+' gold';num('+'+gv,c.m.position,'gold');scene.remove(c.m);coins.splice(i,1);}}
     if(st.pick){if(!gLoot.includes(st.pick))st.pick=null;else if(Math.hypot(st.pick.g.position.x-pp.x,st.pick.g.position.z-pp.z)<1.5)pickUp(st.pick);}
     for(let i=pots.length-1;i>=0;i--){const q=pots[i];q.t+=dt;q.g.rotation.y+=dt*2;q.g.position.y=.5+Math.sin(t*3+i)*.08;
       if(q.t>.4&&st.pots<5&&q.g.position.distanceTo(pp)<1.1){sfx('pickup');st.pots++;updPots();num('+1 potion',q.g.position,'heal');scene.remove(q.g);pots.splice(i,1);}}
@@ -488,7 +497,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
-  heroModel.update(dt,{walking:heroWalk&&running&&!st.dead,speed:1.15*(1+st.ms),swing:st.swing,spin:st.spin});
+  heroModel.update(dt,{walking:heroWalk&&running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   if(editorTick){editorTick(dt,t);}
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
   else{

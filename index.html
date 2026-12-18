@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/game.css">
 <!-- // TRAVEL: destination menu and transition styles. -->
 <link rel="stylesheet" href="css/travel.css">
+<link rel="stylesheet" href="css/pets.css">
 <meta name="claude:search" content="Tidefall is a browser action RPG prototype with a magical dusk look: a warrior fights waves of drowned sailors in a ruined coastal courtyard with a glowing blossom tree, lanterns, mushrooms and crystals. Click or tap to move and attack, Q W E R for cleave, spin, jump attack and a war cry ultimate, Space to dodge. Collect gold and level up, like Diablo or Torchlight.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -91,12 +92,20 @@
     <button id="pResume" type="button">Resume</button>
     <!-- // TRAVEL: visible only in combat zones. -->
     <button id="pTown" type="button" class="alt" hidden>Return to town</button>
-    <button id="pPet" type="button" class="alt">Pet: None</button>
+    <button id="pPet" type="button" class="alt">Pets</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
     <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
   </div>
 </div>
+<div id="pets" class="screen dim">
+  <div class="panel wide">
+    <h2>Pets</h2>
+    <div id="petsBody"></div>
+    <button id="pPetsBack" type="button">Back</button>
+  </div>
+</div>
+<div id="hatch" class="screen dim"><div class="panel"></div></div>
 <div id="settings" class="screen dim">
   <div class="panel">
     <h2>Settings</h2>

@@ -28,7 +28,7 @@ for(let i=0;i<ids.length;i++){
   pets.push({pet,home,id:ids[i]});
 }
 let clock=0;const prev=new T.Clock();
-window.PETLIST=pets;window.MP=MESHY_PETS;window.T=T;window.CAM=camera;window.PETS_READY=true;
+window.PETLIST=pets;window.MP=MESHY_PETS;window.T=T;window.SCN=scene;window.GROUND=ground;window.CAM=camera;window.PETS_READY=true;
 window.step=(dt)=>{
   clock+=dt;
   pets.forEach((p,i)=>{
