@@ -1335,3 +1335,5 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - `wishWillow()` in js/kit/townKit.js replaces the Wish Tree's stacked-ball canopy. It uses the green trees' painted leaf sprays and trunk (js/kit/greenTree.js) in purple and lilac: an umbrella crown plus 22 strands hanging almost to the ground, hung with wish ribbons (teal, gold, rose), lanterns and glowing wish orbs, and a soft violet glow. Root ring with gems kept; tier 3 still adds the lantern ring. Same spot, same collider (circle 1.5).
 - Owner asked for it to read differently from the pink blossom trees: it is now the one purple, weeping, glowing tree in town.
 - Rating 8.5/10. Below 9: from the top camera the strands are partly hidden under the crown; frame cost on a real GPU not measured (about 370 leaf sprays). No page errors.
+
+- 2026-12-18 — ChatGPT: Added `docs/ICE_ENEMIES.md` with three Ice Caverns regular enemies, a mini-boss, suggested wave schedules and Meshy prompts. Design notes only.
