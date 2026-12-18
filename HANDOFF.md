@@ -605,3 +605,9 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 
 ### Owner idea to keep (not built)
 - **Start pedestal:** a pedestal in a level with a 10-second countdown that starts the level, for multiplayer and boss rush.
+
+## 2026-12-18 - ChatGPT: item paintings (chat-item-art-2)
+- Replaced only the eight requested PNGs in `assets/art/items/`: greatsword, warhammer, ring, earring, shield, orb, skull and tome. Each is an original transparent painting in the existing bright, outlined fantasy inventory style; the greatsword reads as a heavier two-hander than the existing broadsword.
+- All exports validated at 320x320, indexed PNG with 256 palette entries and transparency; each is under 60 KB (all below the 120 KB limit). No code or data files changed.
+- Rating: 8.5/10. The item silhouettes and colors are clear at icon size. They are a little glossier and more detailed than the existing broadsword and helm paintings; a visual in-game pass would confirm how well they sit beside them.
+- Needs owner review: the local browser test was blocked because the local HTTP server did not respond, so I could not press I and confirm the Bag and tooltip in-game or check the browser console. Suggested next step: serve this branch over HTTP, open the Bag, and inspect all eight pictures and tooltips.
