@@ -52,6 +52,13 @@ function petOutline(inst, line) {
   }
   return uniform;
 }
+// Aim helper: the horizontal direction of the spine, tail base to neck, in world space.
+const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+function spineForward(a, b, out) {
+  a.getWorldPosition(vA); b.getWorldPosition(vB);
+  return out.set(vB.x - vA.x, 0, vB.z - vA.z).normalize();
+}
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const OL_NEAR = .0022, OL_REF = 16, OL_MIN = .0006, OL_MAX = .003;
 
 const AXIS = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0), SIDE = new THREE.Vector3(1, 0, 0);
@@ -98,19 +105,53 @@ export async function createMeshyPet(id) {
 
   // Small extra movement on top of the pose: the head looks around and nods, the tail sways.
   // `moving` shrinks the look-around and adds a step nod. Bones are turned about the pet's own up and side axes.
+  // Keep the head the way the model was built (straight on the spine, nose forward, level), whatever the animation does to it.
+  // At load we remember the head's orientation relative to the spine; every frame we put it back, plus a small lift.
+  const aim = def.aim && headBones.length ? { spineA: find(def.aim.spine[0]), spineB: find(def.aim.spine[1]) } : null;
+  const qSp = new THREE.Quaternion(), qHd = new THREE.Quaternion(), qWant = new THREE.Quaternion(), qD = new THREE.Quaternion(), qWp = new THREE.Quaternion(), qI2 = new THREE.Quaternion(), dirW = new THREE.Vector3();
+  function spineFrame(out) {                       // a frame whose forward is the spine direction and whose up is world up
+    spineForward(aim.spineA, aim.spineB, dirW);
+    return out.setFromAxisAngle(Y_AXIS, Math.atan2(dirW.x, dirW.z));
+  }
+  if (aim) {
+    inst.updateMatrixWorld(true);
+    aim.rel = spineFrame(qSp).clone().invert().multiply(headBones[headBones.length - 1].getWorldQuaternion(qHd)).clone();
+  }
+  // Turn `bone` in world space by qRot (share 1 = all of it, less = part).
+  function rotateWorld(bone, qRot, share) {
+    qD.identity().slerp(qRot, share);
+    bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(qWp);
+    bone.quaternion.copy(qWp).invert().multiply(qD).multiply(qWp).multiply(bone.quaternion);
+  }
+  let aimYaw = 0;
+  function aimHead() {
+    if (!aim) return;
+    const head = headBones[headBones.length - 1];
+    spineFrame(qSp);
+    // smooth the spine direction so a swinging spine does not make the head jerk
+    const yaw = 2 * Math.atan2(qSp.y, qSp.w);
+    aimYaw += (((yaw - aimYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * .35;
+    qSp.setFromAxisAngle(Y_AXIS, aimYaw);
+    qWant.copy(qSp).multiply(qI2.setFromAxisAngle(Y_AXIS, def.aim.yaw || 0)).multiply(qI2.setFromAxisAngle(SIDE, -(def.aim.pitch || 0))).multiply(aim.rel);
+    headBones.forEach((b, i) => {
+      b.updateWorldMatrix(true, false); b.getWorldQuaternion(qHd);
+      const delta = qWant.clone().multiply(qHd.invert());       // what is still needed to reach the wanted head orientation
+      rotateWorld(b, delta, i === headBones.length - 1 ? 1 : .5);   // the neck takes half, the head finishes the job
+    });
+    head.updateWorldMatrix(true, false);
+  }
   const lifeBones = [...headBones, ...tailBones], clean = lifeBones.map(b => b.quaternion.clone());
   function unlife() { lifeBones.forEach((b, i) => b.quaternion.copy(clean[i])); }   // undo last frame's sway before the pose is rebuilt
   function life(moving) {
     lifeBones.forEach((b, i) => clean[i].copy(b.quaternion));
+    aimHead();
     if (headBones.length) {
       const look = moving ? .05 * Math.sin(t * 5 + phase) : .2 * Math.sin(t * .9 + phase) + .08 * Math.sin(t * 2.3 + phase * 2);
       const nod = moving ? .06 * Math.sin(t * 9 + phase) : .05 * Math.sin(t * 1.4 + phase);
-      const fix = def.headYaw || 0, wSum = headBones.reduce((a, _, i) => a + (i + 1) / headBones.length, 0);
       headBones.forEach((b, i) => {
         const w = (i + 1) / headBones.length;          // the head moves more than the neck
         const base = b.quaternion.clone();
-        // headYaw straightens a head the animation bakes turned to one side (spread over neck and head).
-        turn(b, base, look * w * .6 + fix * w / wSum, UP);
+        turn(b, base, look * w * .6, UP);
         turn(b, b.quaternion.clone(), nod * w * .6, SIDE);
       });
     }
