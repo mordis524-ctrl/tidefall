@@ -357,3 +357,11 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 
 ## 2026-12-17 — Claude: grass cleared around the player start
 - kit.js grassAndFlowers now skips grass and flowers within 3.2 m of the zone's playerStart (zone context carries playerStart). Random numbers are still drawn, so no other piece moves. Fixes the teal shard beside the hero on the creation screen; the hero's spawn spot is also tidier in play. Creation screen now 9/10.
+
+## 2026-12-17 — ChatGPT (chat-quality-walls)
+
+- Quality pass 1 on main 5682a29. Added beveled stone courses, flowering ivy, gold capstones, a turquoise gate crest and inlays, ribbed tower roofs, divided glowing windows and a broken compass mosaic. Self-rating 9/10 at gameplay zoom. The ivy flowers are subtle in shadow.
+- keepKit.js batches shared geometry by finish and uses a private coordinate-seeded generator. The kit.js wrappers, shared draws, options and collider returns are unchanged. kitInfo.js exposes stone, trim, ivy, gate runes, tower roof and windows. Both tower variants use one palette, so roof and window controls only affect roofed towers.
+- Chrome loaded ?play and ?edit without console errors. Placed, rotated 45 degrees and recolored a drawn wall, wall block, broken wall, both towers and gate. Verified separate roof and rune colors. No frame-rate benchmark.
+- [Before and after shots](docs/quality/walls/) use normal zoom with the camera fixed at spawn (0,8), gate (0,-18), east tower (15,-20) and south ruins (13,15). Spawn has no wall in frame. Builder after shows the test placements. Combat timing varies.
+- Next for Claude is to review the branch and merge if approved.

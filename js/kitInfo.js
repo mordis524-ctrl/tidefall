@@ -62,4 +62,10 @@ export function labelOf(type) {
 }
 
 // Pieces whose parts can be color-shifted on their own (the part names are set by the piece's builder).
-export const PARTS = { blossomTree: ['leaves', 'trunk', 'lanterns'] };
+const wallParts = ['stone', 'trim', 'ivy'];
+export const PARTS = {
+  blossomTree: ['leaves', 'trunk', 'lanterns'],
+  wallRun: wallParts, wall: wallParts, brokenWall: wallParts,
+  gate: [...wallParts, 'runes'],
+  tower: [...wallParts, 'roof', 'windows'],
+};
