@@ -444,3 +444,8 @@ Triangle counts are measured, not requested target counts; each is <8 MB and wit
 - Ratings: classes 9, ability ranks 9, class paths 8.5, farm 8.5, hard pets 8.5. Below 9 because: the docs lean hard on server/host-authority and account/idempotency wording that a browser game with no multiplayer does not need yet (treat as later notes, not requirements); all numbers are untested guesses; Keeper's up to three pets is the riskiest class idea; the Gloam boss and the Orchard rescues the hunts need do not exist yet.
 - Raven: 1% per eligible Gloam boss clear with a guarantee by clear 50 is much better than 0.1%/1000. Still needs the owner's approval before it is live.
 - Nothing is wired into the game. Next steps: owner approves the class roster, then build the class/path pick screen and save slot (`classProgress`), then ability ranks.
+
+## 2026-12-17 — Claude: pet polish (head and tail life, softer outlines)
+- `js/pets/meshyPets.js`: after the pose is built, the head and neck bones get a small look-around and nod (smaller while moving, plus a step nod); fox and Reef Prince tails sway side to side. Birds get head only, no tail. The sway is undone at the start of each frame so it never builds up. Bone names per pet are in `js/data/meshyPets.js` (`head`, `tail`).
+- Outlines: pets no longer use the shared outline. Each pet has its own thinner outline in a dark tint of its own colors (`line` in the data), and the width shrinks with camera distance (`OL_NEAR`, `OL_REF`, `OL_MIN`, `OL_MAX` at the top of meshyPets.js). Heroes and enemies are unchanged.
+- Rated before/after at close, game and far distance: far views now read as colored shapes instead of dark blobs. Tuning knobs: `OL_NEAR` (thickness), `.1`-scale sway numbers in `life()`.
