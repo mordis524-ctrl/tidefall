@@ -15,3 +15,16 @@
 
 All rigs use the Mixamo skeleton, so animations can be shared between heroes and outfits.
 Downloading works (assets.meshy.ai and api.meshy.ai are allowed). Animation downloads include a full model; strip them to bones only before adding to the repo (see HANDOFF.md).
+
+<!-- // TRAVEL: pass 5's standalone starter pet model. -->
+## 2026-12-17 — Pip hatchling (chat-pass-5)
+
+| What | Task id |
+|---|---|
+| Pip reference (Nano Banana 2) | 01a2868e-e34e-70f3-b6a1-aed6576feea6 |
+| Pip textured triangle mesh (Meshy T2.5 / N1) | 01a2868f-86d3-73b2-bf7d-67a467274fd8 |
+| Rig check (animatable quadruped) | 01a28690-415b-7107-a71b-0caa0197643d |
+| Quadruped rig (bundled Walking and Running) | 01a28690-8331-762a-a0f3-75f6653cba65 |
+
+**Charges:** 6 + 15 + 1 + 5 = **27 credits**. Balance 994 before, 967 after. No reruns or extra animation calls.
+`assets/models/pet_pip.glb` combines the two downloaded animation GLBs (same skeleton and rest pose) into one skinned mesh with 44 joints. It has 7,361 triangles, 1024×1024 JPEG base color, 727,800 bytes, clips named `Running` (0.375s) and `Walking` (0.667s). Original approximate height 0.627m; a parent node lifts the rest mesh base to y=0. `assets/models/pet_pip_reference.jpg` is a compact copy of the generation reference. Neither asset is wired into the live game yet. The rig uses Meshy quadruped bones, **not** the humanoid Mixamo skeleton; use its bundled clips and the pet controller's movement rather than humanoid hero animations.

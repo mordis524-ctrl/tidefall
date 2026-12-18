@@ -207,3 +207,47 @@ Next for Claude — review the previews over HTTP before live integration. Use a
 - Hero creation: Female/Male, Outfit (Adventurer / Mage robe), Hair color. Hero data gains body, outfit, hair. The old code-built hero only shows until the model loads.
 - Builder: pieces stay picked (click or drag to paint rows, Q/E turn new pieces, Esc or right-click to stop); "Color shift" (hue) replaces tint; the blossom tree can shift just its leaves, trunk or lanterns; new blossom trees skip the wall vines.
 - (later the same day) Downloads from Meshy work now (owner allowed assets.meshy.ai / api.meshy.ai). Idle + slash animation files are in assets/models/anim_{f,m}_{idle,slash}.glb, stripped to bones only (~35-67 KB). Clips are retargeted at load (target rest * inverse(source rest) * key) because the API rig rests its bones at different angles than the website rig; without it the hero lay sideways. Meshy's library "Idle" (action 0) turns the whole body around, so the idle uses its upper body only (upperOnly in js/models.js). A better idle from the library is worth trying.
+
+<!-- // TRAVEL: dated handoff for the complete unmerged travel batch. -->
+## 2026-12-17 · ChatGPT (chat-pass-5)
+
+Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focused commits, pushed individually to **chat-pass-5**; no merge into main. Direct GitHub push lacked CLI credentials, so the same trees were committed/pushed through the authenticated GitHub connector (remote commit SHAs differ from local ones).
+
+### Jobs completed
+
+1. **Applebell Green:** new data-driven hilltop hub, all nine tier-one buildings, town props, warm lighting, blossom orchard, three connected side lanes, a bell plaza and north expedition plaza. Compacted shops to stay visible at normal camera zoom; unique path tiles avoid z-fighting. Player faces north. The center route from arrival to portal was sampled every 0.25m and was clear.
+2. **Portals:** reusable `zonePortal` piece with a walkable stone dais, separated colliding plinths, copper edging, an animated teal/violet spiral, orbiting glyphs, sparkles and readable labels. Placed at the town gate approach and near each combat arrival. Builder supports destination and label text fields, ordinary move/rotate/scale, and play-test.
+3. **Travel and saves:** entering a portal pauses the game and shows destination cards; Ice Caverns requires `hero.bossKills > 0`. Fixed return portals lead back to town; the town chooser offers the expeditions. A save succeeds before the fade/reload, then a one-use travel URL restores the exact hero by ID and removes the arrival flag. New heroes begin in the town; pre-batch heroes missing a zone default to the Keep, the former starting location. Continue/Choose Hero use saved zones. Town disables wave/boss spawns and guards damage, and hides Wave. Boss victory adds the return button and attempts to place an extra portal near the rewards (falls back to the arrival portal if all safe candidate placements are obstructed). Pause has Return to town only in combat. Tester travel stays a Tester and never writes a save. Unclaimed ground loot is not moved between zones; collect it before leaving. Building services and upgrades are still future work.
+4. **Pip:** created a compact reference plus one textured Meshy T2.5/N1 quadruped hatchling. Combined rigged walking/running GLBs without re-rigging; JPEG texture optimized locally and grounded the rest model with a parent node. 7,361 triangles, 44 joints, 1024×1024 base color, 727,800 bytes. 27 credits used (994 → 967), well beneath 60; exact tasks in `docs/meshy-tasks.md`. Did **not** wire Pip into gameplay, per owner.
+
+### New files
+- `js/zones/applebellGreen.js`: town terrain shape and layout.
+- `js/kit/portalKit.js`: animated portal builder.
+- `js/travel.js`: route data, arrival/continue, proximity, save/transition hooks, victory portal lifecycle.
+- `css/travel.css`: chooser and transition styling.
+- `assets/models/pet_pip.glb`: standalone rigged model, both clips.
+- `assets/models/pet_pip_reference.jpg`: source image copy, for future art consistency.
+
+### Existing files changed (code edits marked TRAVEL)
+- `js/zoneStore.js`: register town and classify stock empty combat presets.
+- `js/zones/drownedKeep.js`, `js/zones/iceCaverns.js`: combat kind and return portal placement (appended to preserve random order of existing pieces).
+- `js/world.js`: town ground shape, warm light/fog, town bounds.
+- `js/kit.js`, `js/kitInfo.js`: register portal and expose to builder.
+- `js/save.js`: default zone on new and existing saves.
+- `js/menus.js`: combat-only pause action.
+- `js/main.js`: integrate travel hooks, persistent hero route, town safety/waves, portal ticking, victory return.
+- `index.html`: travel UI and pause/victory actions; links the standalone stylesheet.
+- `docs/meshy-tasks.md`: reference, model, rig check, rig task IDs and stats.
+- `HANDOFF.md`: this note. No changes to hero model files, combat data, abilities, audio, low-health code, editor code, or existing UI CSS.
+
+### Test instructions (serve the branch over HTTP)
+- Bare `/`: New Hero → name and appearance → Begin adventure. Verify same name/model, no waves, no enemy damage in Applebell Green. Click along central boulevard north to portal. Ice Caverns initially disabled; click Drowned Keep; after fade the same hero loads in combat. Press Esc → Return to town, verify same hero. Save and quit to title → Continue; hero should resume in their last zone.
+- `/?play&zone=applebellGreen`: direct Tester hub preview. `/?zone=applebellGreen` without play selects the town as the backdrop before title; this preserves the original title/zone URL behavior. Walk into the large standing portal, cancel, step away then back to reopen. `/?play&zone=iceCaverns`: Tester preview bypasses regular unlock for testing. Walk to the return portal at (5,11). `/?play&zone=drownedKeep`: return portal at (5,10). Portal trigger is proximity, not a click hitbox.
+- `/?boss`: existing boss shortcut; beat Captain, check extra return portal and Victory → Return to Applebell Green. Collect drops first if desired. Tester is unsaved. With a real hero, clear five waves and beat the Captain; town's Ice Caverns card becomes unlocked and remains unlocked after saving.
+- `/?edit&zone=applebellGreen`: creator preset. Lights and decor → Zone portal; click ground to place, edit Destination / Label, rotate or resize, click Play test; this remains a custom Tester zone. Old custom zones without kind count as combat.
+- Pip: open `assets/models/pet_pip.glb` with a GLB viewer; choose the Running or Walking animation. Main game is intentionally unchanged for Pip. Integrate with a pet-specific model definition and clips; adjust height to fit the game camera.
+
+### Verification and needs owner review
+- Chromium software-rendering with actual Three.js modules fetched via cached CDN responses: title/creation, same real hero hub → Keep → town, Continue, locked Ice card then unlocked with seeded bossKills, Ice travel/Continue/portal return, direct boss shortcut + simulated boss defeat/victory return, custom-town creator and play-test: **no console/page errors**. The test instrumented the game in memory to place the player at portal centers and trigger the boss death; the full fight and click-to-walk route were not replayed in real time. Separately checked the final polished town route for collisions and zero enemies, and visually inspected town, portal, menu and Pip across the browser tests.
+- Three.js loaded Pip as one skinned mesh; both clips moved over 30 bones. The Meshy model's ears and tail are prominent overhead. Preview and original reference inspected. Check tail/ear deformation and walking feel when Claude wires the controller.
+- No exhaustive playtest of `?wave=N`, `?hp=N`, all boss phases, combat balancing, or building services; those were not modified. Direct portal transitions restart the destination's expedition at the beginning, preserve hero progression and gear, and intentionally do not preserve the old run's enemies/ground loot. Town art still uses existing procedural stall assets rather than bespoke shop models or NPCs; owner should review visual quality at usual zoom. No real-money systems.
