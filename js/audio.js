@@ -97,12 +97,16 @@ export function cycleVolume() {
   vol = vol >= 1 ? .5 : vol > 0 ? 0 : 1;
   if (master) master.gain.value = vol * .55;
   try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
+  dispatchEvent(new Event('tf-volume'));
   return vol;
 }
 export function volumeLabel() { return vol >= .75 ? '🔊 Sound' : vol > 0 ? '🔉 Sound' : '🔇 Muted'; }
 export function getVolume() { return vol; }
+// The shared audio context (null until the player's first click or key press). Music uses it too.
+export function audioContext() { return ctx; }
 export function setVolume(v) {
   init(); vol = Math.max(0, Math.min(1, v));
   if (master) master.gain.value = vol * .55;
   try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
+  dispatchEvent(new Event('tf-volume'));
 }

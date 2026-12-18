@@ -7,6 +7,7 @@ import {initMenus,openPause,menuOpen,toTitle} from './menus.js';
 import {createHeroStage} from './heroStage.js';
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
+import {startMusic} from './music.js';
 import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
@@ -22,7 +23,7 @@ import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
 import { CD } from './data/abilities.js';
 // TRAVEL: missing kind on older custom zones means combat.
-const IS_TOWN=ZONE.kind==='town';
+const IS_TOWN=ZONE.kind==='town';startMusic(ZONE);
 // ================= player =================
 const player=new THREE.Group();scene.add(player);
 const steel=new THREE.MeshStandardMaterial({color:'#9fb0c8',metalness:.7,roughness:.3});

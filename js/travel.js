@@ -83,7 +83,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     if(!quickHero()&&!saveTo(id)){toast('Could not save your hero. Travel cancelled.');return false;}
     leaving=true;stop();pause();panel.classList.remove('on');open=false;
     $('travelArrivalName').textContent=destinationOf(id).name;
-    fade.classList.add('on');sfx('pickup');
+    fade.classList.add('on');sfx('pickup');dispatchEvent(new Event('tf-leave'));
     const url=travelURL(id,quickHero()?null:hero().id);
     setTimeout(()=>location.assign(url),650);
     return true;

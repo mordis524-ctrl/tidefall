@@ -2,6 +2,7 @@
 // The game (js/main.js) passes in hooks; menus never touch game state directly.
 import { listHeroes, lastHero, newHero, saveHero, deleteHero, exportSaves, importSaves, MAX_HEROES } from './save.js';
 import { getVolume, setVolume, sfx } from './audio.js';
+import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.js';
 import { OUTFITS, HAIR_COLORS } from './heroModel.js';
 
 const $ = id => document.getElementById(id);
@@ -107,6 +108,8 @@ function ask(text, yes) { $('cfText').textContent = text; onConfirm = yes; back 
 function openSettings(from) {
   back = from;
   const v = Math.round(getVolume() * 100); $('volR').value = v; $('volV').textContent = v + '%';
+  const m = Math.round(getMusicVolume() * 100); $('musR').value = m; $('musV').textContent = m + '%';
+  $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off';
   show('settings');
 }
 
@@ -153,6 +156,8 @@ export function initMenus(h) {
   click('pQuit', () => { hooks.quit(); openTitle(); });
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coin'));
+  $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });
+  click('musMute', () => { setMusicOn(!isMusicOn()); $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off'; });
   click('setBack', onEsc);
   click('cfNo', onEsc);
   click('cfYes', () => { const f = onConfirm; onConfirm = null; f && f(); });

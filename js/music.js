@@ -1,0 +1,73 @@
+// Background music. One looping track per zone, played with Web Audio so the loop has no gap.
+// Starts after the player's first click or key press (browsers block sound before that).
+import { audioContext, getVolume } from './audio.js';
+import { trackFor } from './data/music.js';
+
+const KEY_VOL = 'tf_music', KEY_ON = 'tf_music_on';
+let musicVol = .7, musicOn = true;
+try {
+  const v = parseFloat(localStorage.getItem(KEY_VOL)); if (!isNaN(v)) musicVol = Math.max(0, Math.min(1, v));
+  if (localStorage.getItem(KEY_ON) === '0') musicOn = false;
+} catch (e) { /* storage blocked */ }
+
+let want = null, gain = null, src = null, current = null, loading = null, ctxFor = null;
+const buffers = new Map();
+
+function target() {
+  if (document.hidden || !musicOn || getVolume() <= 0) return 0;
+  return musicVol;
+}
+function apply(fast) {
+  const ctx = audioContext(); if (!ctx || !gain) return;
+  gain.gain.setTargetAtTime(target(), ctx.currentTime, fast ? .12 : 1);
+}
+function load(track, ctx) {
+  if (!buffers.has(track.file)) {
+    buffers.set(track.file, fetch(track.file).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)));
+  }
+  return buffers.get(track.file);
+}
+async function begin() {
+  const ctx = audioContext();
+  if (!ctx || !want || current === want.name || loading === want.name) return;
+  const track = want; loading = track.name;
+  try {
+    const buf = await load(track, ctx);
+    if (want !== track) return; // the wanted track changed while loading
+    if (src) { try { src.stop(); } catch (e) { /* already stopped */ } }
+    if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); gain.connect(ctx.destination); ctxFor = ctx; }
+    gain.gain.value = 0;
+    src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.loopStart = Math.min(track.loopStart, buf.duration - 1); src.loopEnd = buf.duration;
+    src.connect(gain); src.start();
+    current = track.name;
+    apply(false);
+  } catch (e) { /* missing file or no audio: the game plays on without music */ }
+  finally { if (loading === track.name) loading = null; }
+}
+
+export function startMusic(zone) { want = trackFor(zone); begin(); }
+// Fade out quickly (used right before travelling to another zone).
+export function fadeMusic() {
+  const ctx = audioContext(); if (!ctx || !gain) return;
+  gain.gain.cancelScheduledValues(ctx.currentTime);
+  gain.gain.setTargetAtTime(0, ctx.currentTime, .2);
+}
+export function getMusicVolume() { return musicVol; }
+export function setMusicVolume(v) {
+  musicVol = Math.max(0, Math.min(1, v));
+  try { localStorage.setItem(KEY_VOL, String(musicVol)); } catch (e) { /* storage blocked */ }
+  apply(true);
+}
+export function isMusicOn() { return musicOn; }
+export function setMusicOn(on) {
+  musicOn = !!on;
+  try { localStorage.setItem(KEY_ON, musicOn ? '1' : '0'); } catch (e) { /* storage blocked */ }
+  apply(true);
+}
+export function musicState() { const ctx = audioContext(); return { want: want?.name, current, gain: gain ? gain.gain.value : null, ctx: ctx?.state, time: ctx?.currentTime }; }
+
+addEventListener('pointerdown', () => begin()); addEventListener('keydown', () => begin());
+addEventListener('tf-volume', () => apply(true));
+addEventListener('tf-leave', fadeMusic);
+document.addEventListener('visibilitychange', () => apply(true));
