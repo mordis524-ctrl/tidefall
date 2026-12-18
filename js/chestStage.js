@@ -71,6 +71,13 @@ function chest3d(element, color) {
       const tmp = new THREE.Mesh(geo, o.material), seamY = box.min.y + size.y * SEAM;
       const { base, lid } = splitAtSeam(tmp, seamY);
       const mat = o.material.clone(); mat.side = THREE.DoubleSide;
+      // Wood color: Meshy painted it pink-purple; turn those parts (red and blue both above green) into dark walnut
+      // so every rarity glow shows against it. Gold (red > green > blue) and the teal gem are left alone.
+      mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 c = diffuseColor.rgb; float pink = smoothstep(.0, .06, min(c.r, c.b) - c.g);
+          float l = dot(c, vec3(.3,.59,.11));
+          vec3 walnut = vec3(.36, .17, .08) * (.35 + 2.2 * l);
+          diffuseColor.rgb = mix(c, walnut, pink); }`); };
       holder.add(new THREE.Mesh(base, mat));
       // Hinge along the back top edge of the base; the lid hangs from it.
       hinge.position.set(0, seamY, box.min.z); holder.add(hinge);

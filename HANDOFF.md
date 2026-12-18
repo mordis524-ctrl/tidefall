@@ -1358,3 +1358,6 @@ Lamps touched up, not browser-tested.
 - **Opening lid:** `js/chestStage.js` splits the model at `SEAM` (0.62 of its height) into base and lid by triangle height, and hangs the lid on a hinge along the back edge. Idle: the chest sways and the lid peeks open a little with a faint glow. Opening (`OPEN_MS` 700): rattle, then the lid swings back (`OPEN_ANGLE`) while light in the best item's rarity color pours out (sprite + point light). The drawn SVG chest stays as the fallback.
 - **Lamp arm** shortened so it ends inside the shade (its end poked out past the shade's side).
 - Checked: the chest on its own test page (closed, mid-open, open) and on the treasure screen; no page errors; lamp close-up. Rating: chest 8.5 (below 9: the lid's inside shows plain purple when open; on a real GPU check the swing finishes as the cards deal); lamp 9.
+
+## 2026-12-18 — Claude: chest wood recolored
+- Owner asked: the pink wood hid the glow. `js/chestStage.js` turns the pink-purple wood into warm walnut brown in the shader (gold and the teal gem unchanged). Checked closed and open with a purple and an orange glow: both stand out. No page errors.
