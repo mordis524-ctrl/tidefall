@@ -157,6 +157,7 @@ export function initMenus(h) {
     e.target.value = ''; openSelect();
   });
   click('pResume', resume);
+  click('pauseClose', resume);
   // TRAVEL: travel owns the save and fade before leaving this pause screen.
   click('pTown', () => hooks.returnTown());
   click('pSkills',()=>{show('skills');hooks.skills();});

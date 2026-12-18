@@ -10,8 +10,7 @@
 <link rel="stylesheet" href="css/pets.css">
 <link rel="stylesheet" href="css/ui-kit.css">
 <meta name="claude:search" content="Tidefall is a browser action RPG prototype with a magical dusk look: a warrior fights waves of drowned sailors in a ruined coastal courtyard with a glowing blossom tree, lanterns, mushrooms and crystals. Click or tap to move and attack, Q W E R for cleave, spin, jump attack and a war cry ultimate, Space to dodge. Collect gold and level up, like Diablo or Torchlight.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/storybook.css">
 </head>
 <body>
 <div id="load">Lighting the lanterns…</div>
@@ -58,14 +57,14 @@
 </div>
 <!-- ===== menus (js/menus.js) ===== -->
 <div id="title" class="screen">
-  <img class="logo" src="assets/art/tidefall-logo-cut.png" alt="Tidefall">
+  <div class="panel"><h1>Tidefall</h1>
   <nav class="menu">
     <button id="tContinue" type="button">Continue<small id="tContinueWho"></small></button>
     <button id="tNew" type="button">New Hero</button>
     <button id="tLoad" type="button">Choose Hero</button>
     <button id="tEdit" type="button" class="alt">Creator</button>
     <button id="tSettings" type="button" class="alt">Settings</button>
-  </nav>
+  </nav></div>
 </div>
 <div id="classPick" class="screen dim">
   <div class="panel wide"><h2>Choose your class</h2>
@@ -96,7 +95,7 @@
 </div>
 <div id="pause" class="screen dim">
   <div class="panel">
-    <h2>Paused</h2>
+    <h2>Paused</h2><button id="pauseClose" aria-label="Resume">×</button>
     <button id="pResume" type="button">Resume</button>
     <!-- // TRAVEL: visible only in combat zones. -->
     <button id="pTown" type="button" class="alt" hidden>Return to town</button>
@@ -142,7 +141,7 @@
   </div>
 </div>
 <div id="confirm" class="screen dim">
-  <div class="panel"><p id="cfText"></p><div class="row"><button id="cfNo" type="button" class="alt">Cancel</button><button id="cfYes" type="button" class="danger">Delete</button></div></div>
+  <div class="panel"><h2>Delete hero?</h2><p id="cfText"></p><div class="row"><button id="cfNo" type="button" class="alt">Cancel</button><button id="cfYes" type="button" class="danger">Delete</button></div></div>
 </div>
 
 <!-- // TRAVEL: destination chooser and portal arrival overlay. -->
