@@ -83,7 +83,15 @@ body #treasure.screen button:is(.coffer,.relic):not(#cHair button){
 #treasure aside em{display:block;margin-top:12px;font-size:var(--fine)}
 
 .relic .itemArt{width:94%;display:grid;place-items:center}
-.relic .front .itemArt{filter:drop-shadow(0 4px 2px #31172f55)}
+/* no filter on the picture: a filter inside the tilting 3D card made the browser draw it in tiles with thin seam lines (seen on the boots) */
 
 /* Claude review: bigger cards when the hand is small (1 to 4 cards), easier to read */
-#treasure .spread:not(.many) .relic{width:min(18vw,31vh)}
+#treasure .spread:not(.many) .relic{width:min(15.5vw,31vh)}
+
+/* Claude: 5 to 8 cards sit in two even rows (js balanceRows), so they can be bigger */
+#treasure .spread.many.rows2 .relic{width:min(13vw,21vh)}
+/* Claude: Collect flies the cards into the Bag */
+body #treasure.screen button.relic.flying.flying:not(#cHair button){
+ transition:transform .5s cubic-bezier(.55,0,.85,.35) var(--fly-delay),opacity .45s ease-in var(--fly-delay);
+ transform:translate(var(--fly-x),var(--fly-y)) scale(.18) rotate(-12deg);opacity:0;pointer-events:none;
+}

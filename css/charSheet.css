@@ -1,0 +1,81 @@
+/* Character sheet (the Bag screen), World of Warcraft style:
+   the hero stands in a window in the middle of the page, armor slots down both sides, the weapon under the feet,
+   and stats + bag on a second page to the right. Loaded after storybook.css and reveal.css, so it wins over them.
+   The window is a real hole in the paper (a CSS mask set from js/main.js cutHeroWindow), so the live 3D hero shows through. */
+html body #inv{
+ --slot:clamp(62px,9.6vh,98px);
+ position:fixed;inset:0;width:auto;height:auto;max-height:none;margin:0;padding:0;
+ background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;animation:none;
+ display:none;pointer-events:none;color:var(--ink-brown);
+}
+html body #inv.open{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,44px)}
+html body #inv>*{grid-column:auto}
+html body #inv.open::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,transparent 35%,#1b0f2699 100%)}
+
+/* both pages share the Storybook paper */
+#inv>section{
+ position:relative;pointer-events:auto;isolation:isolate;
+ background:var(--blossoms) left top/auto clamp(64px,10vh,104px) no-repeat,
+  var(--sprig) right bottom/auto clamp(52px,8vh,82px) no-repeat,
+  radial-gradient(ellipse at 20% 5%,#fff3bb66,transparent 60%),var(--paper) center/100% 100%,#f3d79f;
+ border:3px solid #99633d;border-radius:20px 12px 24px 15px;
+ box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,inset 0 0 22px #85431d5c,3px 5px #d6ac71,5px 7px #764930,0 16px 22px #26162c7d;
+ padding:clamp(14px,2.2vh,26px) clamp(18px,1.8vw,34px);
+ animation:unfold .29s ease-out;
+}
+html body #inv h3{font:700 clamp(30px,2.3vw,42px)/1.1 Fraunces,Georgia,serif;color:#613848;text-shadow:0 2px #fff0be;
+ margin:0 0 clamp(8px,1.4vh,16px);display:flex;justify-content:center;align-items:baseline;gap:14px}
+html body #inv h3 #invX{position:absolute;right:16px;top:10px;background:none;border:0;color:#71364c;font:700 36px/1 Nunito;
+ min-height:0;padding:0 8px;cursor:pointer;box-shadow:none}
+html body #inv h3 #invX:hover{color:#ab224c}
+
+/* ---- page 1: the hero and the gear on them ---- */
+#inv .sheet{display:grid;grid-template-rows:auto 1fr;height:min(86vh,940px);
+ -webkit-mask:linear-gradient(#000 0 0) var(--hx,0) var(--hy,0)/var(--hw,0) var(--hh,0) no-repeat,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude}
+#inv .paperdoll{display:grid;min-height:0;
+ grid-template-columns:var(--slot) clamp(230px,33vh,400px) var(--slot);grid-template-rows:minmax(0,1fr) auto;
+ column-gap:clamp(18px,1.8vw,34px);row-gap:clamp(10px,1.6vh,18px)}
+#inv .dollCol{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding-bottom:1.6em}
+#inv .dollFoot{grid-column:1/-1;display:flex;justify-content:center;padding-bottom:1.5em}
+/* the window: a double ink frame around a hole in the paper */
+#inv .heroWin{position:relative;border:7px double #8a5638;border-radius:6px;cursor:grab;pointer-events:auto;
+ box-shadow:0 0 0 2px #f7d693,0 0 0 4px #b98656}
+#inv .heroWin.dragging{cursor:grabbing}
+
+/* slots: square, framed, with the slot name written under them */
+html body #inv .slot{position:relative;width:var(--slot);height:var(--slot);padding:0;border-radius:12px;
+ background:radial-gradient(ellipse at 50% 40%,#5a3d55,#36203a 75%);border:3px solid #b98656;
+ box-shadow:inset 0 0 0 2px #2a1630,0 3px #6d432f;display:grid;place-items:center;overflow:visible;cursor:pointer;color:#fff4d6}
+html body #inv .slot.empty{cursor:default;color:inherit}
+html body #inv .slot .ghost{font-size:calc(var(--slot)*.42);filter:grayscale(1);opacity:.5}
+html body #inv .slot[data-label]::before{content:attr(data-label);position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);
+ white-space:nowrap;font:700 clamp(14px,1.02vw,19px)/1.1 Nunito;color:#57313e;opacity:1;filter:none}
+html body #inv .slot[data-rarity]::after{inset:-5px;background:var(--ring) center/100% 100% no-repeat}
+html body #inv .slot .itemArt{position:absolute;inset:6%;width:auto;height:auto;margin:0}
+html body #inv .slot .itemArt img{width:100%;height:100%}
+html body #inv .slot:not(.empty):hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #2a1630,0 5px #6d432f,0 0 14px #ffd98f}
+
+/* ---- page 2: stats and bag ---- */
+#inv .pack{display:flex;flex-direction:column;gap:clamp(8px,1.3vh,14px);width:auto;max-height:86vh;overflow:auto;
+ --cell:clamp(54px,7.4vh,80px)}
+html body #inv #stats{display:grid;grid-template-columns:1fr auto;gap:4px 18px;grid-column:auto;margin:clamp(26px,4vh,44px) 0 0;
+ font:700 var(--body)/1.2 Nunito;color:#fff1cb;background:#39243a;border-radius:12px;padding:12px 18px;box-shadow:inset 0 0 0 2px #6e4a52}
+html body #inv #stats b{color:#ffd58a;text-align:right}
+html body #inv #wallet{font:700 var(--fine)/1.25 Nunito;color:#57313e;text-align:center;margin:0}
+html body #inv #wallet:empty{display:none}
+html body #inv #pastTreasure{align-self:center;min-height:44px;padding:6px 22px}
+html body #inv #pastTreasure[hidden]{display:none}
+html body #inv .pack h3{margin:4px 0 0}
+html body #inv #bagN{font:700 var(--fine) Nunito;color:#57313e}
+html body #inv #bag{display:grid;grid-template-columns:repeat(5,var(--cell));gap:8px;justify-content:center}
+html body #inv #bag .slot{width:var(--cell);height:var(--cell);border-width:2px;border-radius:10px}
+html body #inv #bag .slot.empty{opacity:1;filter:none;background:#3f2a3c;box-shadow:inset 0 2px 5px #1d0f1e}
+html body #inv #invHint{font:700 var(--fine)/1.25 Nunito;color:#57313e;text-align:center;margin:0}
+/* items that just came from the treasure glow for a few seconds */
+html body #inv #bag .slot.fresh{animation:freshGlow 1.4s ease-in-out 4}
+@keyframes freshGlow{50%{box-shadow:inset 0 0 0 2px #2a1630,0 0 0 3px #ffe28a,0 0 22px 6px #ffd56a}}
+
+/* toasts go to the bottom while the sheet is open, so they don't cover the header */
+body:has(#inv.open) #toast{top:auto;bottom:3vh}

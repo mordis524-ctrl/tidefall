@@ -42,7 +42,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   const $=id=>document.getElementById(id);
   const panel=$('travelPanel'),cards=$('travelCards'),fade=$('travelFade');
   let open=false,leaving=false,armed=true,arena=null,arenaCtx=null,arenaPiece=null;
-  const portals=()=>[...zone.pieces.filter(p=>p.type==='zonePortal'),...(arenaPiece?[arenaPiece]:[])];
+  const portals=()=>[...zone.pieces.filter(p=>p.type==='zonePortal'),...(arenaPiece&&opened?[arenaPiece]:[])];
   function close(){
     if(!open||leaving)return;open=false;panel.classList.remove('on');unpause();
   }
@@ -98,8 +98,31 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     if($('win').style.display==='grid')return;
     show(near);
   }
-  function addArena(x,z){
+  // The victory portal is built once when a boss zone loads, tiny and under the ground with its light at zero.
+  // Building it at the moment the boss died caused a hitch: its new point light made the browser recompile every
+  // lit material in the scene, plus new shapes, shaders and a painted label. Now opening it only moves it and switches it on.
+  let opened=false,arenaLight=null,arenaRoot=null;
+  function prepareArena(){
     if(arena)return;
+    arenaPiece={type:'zonePortal',x:0,z:0,destination:TOWN_ID,label:'Applebell Green'};
+    arena=new THREE.Group();base.scene.add(arena);
+    arenaCtx=newZoneContext(zone,{...base,scene:arena,heightAt:()=>0});
+    buildPiece(arenaCtx,arenaPiece);
+    arenaRoot=arena.children[0];
+    arena.traverse(o=>{if(o.isPointLight)arenaLight=o;});
+    stash();
+  }
+  function stash(){
+    // drawn every frame (so the GPU has it ready), but shrunk and buried below the start point
+    opened=false;arenaPiece.x=arenaPiece.z=1e6;
+    const [sx,sz]=zone.playerStart||[0,0];
+    arenaRoot.position.set(sx,groundY(sx,sz)-3,sz);arenaRoot.scale.setScalar(.01);
+    if(arenaLight)arenaLight.intensity=0;
+  }
+  if(zone.bossSpawn&&zone.kind!=='town')prepareArena();
+  function addArena(x,z){
+    if(!arena)prepareArena();
+    if(opened)return;
     // Offset from the boss's loot. Try several directions so columns/walls never
     // leave an inaccessible portal. The fixed fallback is the open central dais.
     const candidates=[[x+4,z],[x-4,z],[x,z+4],[x,z-4],[0,-7],[0,4]];
@@ -112,23 +135,20 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
       });
     };
     // If scenery blocks every offset, open it right where the boss fell: that spot is always reachable.
-    const pos=candidates.find(safe)||[x,z];
-    arenaPiece={type:'zonePortal',x:pos[0],z:pos[1],destination:TOWN_ID,label:'Applebell Green'};
-    arena=new THREE.Group();base.scene.add(arena);
-    arenaCtx=newZoneContext(zone,{...base,scene:arena});
-    buildPiece(arenaCtx,arenaPiece);circles.push(...arenaCtx.circles);
+    const [px,pz]=candidates.find(safe)||[x,z];
+    arenaPiece.x=px;arenaPiece.z=pz;
+    arenaRoot.position.set(px,groundY(px,pz)||0,pz);arenaRoot.scale.setScalar(1);
+    // the plinth colliders were made at (0,0): move them to the portal
+    for(const c of arenaCtx.circles){c.x0??=c.x;c.z0??=c.z;c.x=c.x0+px;c.z=c.z0+pz;if(!circles.includes(c))circles.push(c);}
+    opened=true;
     toast('A portal home to Applebell Green has opened.');
   }
   function reset(){
     armed=true;open=false;panel.classList.remove('on');
-    if(!arena)return;
+    if(!arena||!opened)return;
     for(const c of arenaCtx.circles){const i=circles.indexOf(c);if(i>=0)circles.splice(i,1);}
-    base.scene.remove(arena);
-    // Portal geometry is local, and outline meshes share their parent's geometry.
-    const geometries=new Set();arena.traverse(o=>{if(o.geometry&&!o.isSprite)geometries.add(o.geometry);if(o.isSprite&&o.material.map&&o.material.map.isCanvasTexture&&o.material.map.image.width===512)o.material.map.dispose();});
-    geometries.forEach(g=>g.dispose());
-    arena=arenaCtx=arenaPiece=null;
+    stash();
   }
-  function tick(t){if(arenaCtx)for(const f of Object.values(arenaCtx.handles))if(typeof f==='function')f(t);}
+  function tick(t){if(arenaCtx&&opened)for(const f of Object.values(arenaCtx.handles))if(typeof f==='function')f(t);}
   return {poll,go,addArena,reset,tick};
 }

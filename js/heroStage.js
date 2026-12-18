@@ -7,6 +7,7 @@
 //   stage.show({ dom: elementToDragOn, avoid: panelElementOnTheLeft, facing: .3 });
 //     avoid = UI the hero should stand beside; facing = resting turn in radians (a slight three-quarter view);
 //     exposure = how much to dim the whole picture while shown (1 = not at all), for bright zones like the town
+//     frame = an element to stand the hero inside (centered, filling its height), like the character sheet's window
 //   stage.update(dt);   // every frame while shown (moves the camera and turns the hero)
 //   stage.hide();
 import {createMeshyPet} from './pets/meshyPets.js';
@@ -34,7 +35,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       model=next;model.form(pet.form);if(happy)model.happy();scene.add(model.root);
     } catch(error){console.warn('Pet preview',error);}
   }
-  let on = false, dom = null, avoid = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
+  let on = false, dom = null, avoid = null, frame = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
   const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
   // While shown, anything much closer to the camera than the hero (grass shards, small props) is clipped away.
   const setNear = n => { if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } };
@@ -56,7 +57,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? .3; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; },
+    show(opts = {}) { facing = opts.facing ?? .3; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null; },
     hide() { if(on)target.rotation.copy(rotation); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
@@ -70,6 +71,20 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       target.rotation.set(0, yaw, 0);
       // frame the whole hero, standing in the open space to the right of the panel
       const p = target.position, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const fr = frame && frame.getBoundingClientRect();
+      if (fr && fr.width && fr.height) {
+        // stand the hero in the middle of the frame, head to toe filling about 88% of its height
+        const dist = HEIGHT / (fr.height / innerHeight * .88) / (2 * tan);
+        const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
+        look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + HEIGHT * .5 + (cy - .5) * 2 * tan * dist, p.z);
+        camPos.set(look.x, look.y + HEIGHT * .06, p.z + dist);
+        setNear(dist * .5);
+        const k = 1 - Math.exp(-dt * 5);
+        camera.position.lerp(camPos, k); camera.lookAt(camera.position.x, look.y, look.z);
+        key.position.set(p.x - 1.6, p.y + 2.6, p.z + 3.2); key.target.position.set(p.x, p.y + 1.4, p.z);
+        rim.position.set(p.x + 2.2, p.y + 2.8, p.z - 3); rim.target.position.set(p.x, p.y + 1.2, p.z);
+        return true;
+      }
       const dist = Math.max(HEIGHT/FILL, selected ? 3.65/camera.aspect/Math.max(.3,1-avoid.getBoundingClientRect().right/innerWidth) : 0) / (2*tan);
       if(model){
         model.root.position.copy(p); model.root.position.x+=1.35;

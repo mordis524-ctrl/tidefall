@@ -12,6 +12,7 @@
 <meta name="claude:search" content="Tidefall is a browser action RPG prototype with a magical dusk look: a warrior fights waves of drowned sailors in a ruined coastal courtyard with a glowing blossom tree, lanterns, mushrooms and crystals. Click or tap to move and attack, Q W E R for cleave, spin, jump attack and a war cry ultimate, Space to dodge. Collect gold and level up, like Diablo or Torchlight.">
 <link rel="stylesheet" href="css/storybook.css">
 <link rel="stylesheet" href="css/reveal.css">
+<link rel="stylesheet" href="css/charSheet.css">
 </head>
 <body>
 <div id="load">Lighting the lanterns…</div>
@@ -29,7 +30,20 @@
 </dialog>
 <dialog id="treasure" class="screen"></dialog>
 <button hidden id="treasureBtn">Open expedition treasure</button>
-<div id="inv"  role="dialog" aria-label="Character and inventory"><h3>Character <button id="invX" type="button" aria-label="Close">×</button></h3><div id="wallet"></div><button hidden id="pastTreasure">Expedition treasure</button><div class="doll" id="doll"></div><div class="stats" id="stats"></div><h3>Bag <span id="bagN"></span></h3><div class="bag" id="bag"></div><p class="hint" id="invHint">Click an item to equip it. Right-click a bag item to drop it.</p></div>
+<div id="inv" role="dialog" aria-label="Character and inventory">
+  <section class="sheet">
+    <h3>Character <button id="invX" type="button" aria-label="Close">×</button></h3>
+    <div class="paperdoll"><div class="dollCol" id="dollL"></div><div class="heroWin" id="heroWin" title="Drag to turn your hero"></div><div class="dollCol" id="dollR"></div><div class="dollFoot" id="dollB"></div></div>
+  </section>
+  <section class="pack">
+    <div class="stats" id="stats"></div>
+    <div id="wallet"></div>
+    <button hidden id="pastTreasure" type="button">Treasure waiting</button>
+    <h3>Bag <span id="bagN"></span></h3>
+    <div class="bag" id="bag"></div>
+    <p class="hint" id="invHint">Click an item to equip it. Right-click a bag item to drop it.</p>
+  </section>
+</div>
 <div id="dmg"></div>
 <div id="banner"></div>
 <div id="bottom">

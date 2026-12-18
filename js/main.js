@@ -309,19 +309,21 @@ function hideTip(){tip.style.display='none';}
 addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e);});
 // inventory UI
 const inv=$('inv');
+const fresh=new Set();   // items that just arrived from the treasure: they glow in the bag for a few seconds
 function slotBtn(it,label,area){const b=document.createElement('button');b.type='button';b.className='slot'+(it?'':' empty');if(area)b.style.gridArea=area;
   if(it){b.dataset.rarity=it.rar;b.append(picture(it));const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
 function renderInv(){
   $('wallet').textContent=hero?wallet(hero):'';
-  $('pastTreasure').hidden=!hero?.treasure;
-  if(hero?.overflow.length)$('pastTreasure').textContent='Claim overflow · '+hero.overflow.length;
-  else $('pastTreasure').textContent='Expedition treasure';
-  const doll=$('doll');doll.innerHTML='';
-  for(const k of Object.keys(SLOTS)){const it=st.eq[k];const b=slotBtn(it,SLOTS[k].n,k);
+  // the treasure button only shows while gear is still waiting to go in the bag
+  const waiting=hero?.overflow?.length||0;$('pastTreasure').hidden=!waiting;$('pastTreasure').textContent='Treasure waiting · '+waiting;
+  // character sheet: armor down the left and right of the hero, weapon under the feet
+  const cols={head:'dollL',shoulders:'dollL',chest:'dollL',hands:'dollR',legs:'dollR',feet:'dollR',weapon:'dollB'};
+  for(const id of new Set(Object.values(cols)))$(id).innerHTML='';
+  for(const k of Object.keys(SLOTS)){const it=st.eq[k];const b=slotBtn(it,'');b.dataset.label=SLOTS[k].n;if(!it)b.innerHTML=`<span class="ghost">${SLOTS[k].i}</span>`;const doll=$(cols[k]||'dollB');
     if(it){b.addEventListener('click',()=>{if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
       b.addEventListener('pointerenter',e=>showTip(it,e,false));b.addEventListener('pointerleave',hideTip);}doll.appendChild(b);}
   const bag=$('bag');bag.innerHTML='';
-  for(let i=0;i<TREASURE.bagSize;i++){const it=st.inv[i];const b=slotBtn(it);
+  for(let i=0;i<TREASURE.bagSize;i++){const it=st.inv[i];const b=slotBtn(it);if(it&&fresh.has(it))b.classList.add('fresh');
     if(it){let armed=false;
       b.addEventListener('click',e=>{if(e.pointerType==='touch'||armed===null){}const old=st.eq[it.slot];st.eq[it.slot]=it;st.inv.splice(i,1);if(old)st.inv.splice(i,0,old);recalc();renderInv();hideTip();});
       b.addEventListener('contextmenu',e=>{e.preventDefault();st.inv.splice(i,1);dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1));renderInv();hideTip();});
@@ -331,13 +333,24 @@ function renderInv(){
   $('stats').innerHTML=[['Damage',st.dmg],['Health',st.maxHp],['Crit chance',Math.round(st.crit*100)+'%'],['Move speed',Math.round((1+st.ms)*100)+'%'],['Health regen',(Math.round(st.regen*10)/10)+'/s']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
-  if(o){held=false;stage.show({dom:document.body,avoid:inv});}else stage.hide();hideTip();if(o){renderInv();inv.scrollTop=0;}}
+  if(o){held=false;showSheetStage();}else stage.hide();hideTip();if(o){renderInv();inv.scrollTop=0;}}
+function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin')});}
+// The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
+function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
+  let x=0,y=0;for(let e=w;e&&e!==sh;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}
+  const sb=parseFloat(getComputedStyle(sh).borderLeftWidth)||0,wb=parseFloat(getComputedStyle(w).borderLeftWidth)||0;
+  sh.style.setProperty('--hx',(x+sb+wb)+'px');sh.style.setProperty('--hy',(y+sb+wb)+'px');
+  sh.style.setProperty('--hw',(w.offsetWidth-2*wb)+'px');sh.style.setProperty('--hh',(w.offsetHeight-2*wb)+'px');}
+addEventListener('resize',cutHeroWindow);
 function revealTreasure(){
   if(!hero?.treasure||menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open')))return;
+  if(hero.treasure.seen&&!hero.overflow.length){$('treasureBtn').hidden=true;toast('Everything is already in your Bag');renderInv();return;}   // nothing left to pick up
   toggleInv(true);stage.hide();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
-  const collect=()=>{const n=hero.overflow.length;claimOverflow(hero,st.inv);const left=hero.overflow.length,got=n-left;
-    toast(!n?'Everything is already in your bag':left?got+' added to your bag. Bag is full: '+left+' waiting, free some space and open Expedition treasure again':got+' item'+(got===1?'':'s')+' added to your bag');
-    renderInv();if(inv.classList.contains('open'))stage.show({dom:document.body,avoid:inv});saveNow();};
+  const collect=()=>{const n=hero.overflow.length,before=new Set(st.inv);claimOverflow(hero,st.inv);const left=hero.overflow.length,got=n-left;
+    for(const it of st.inv)if(!before.has(it))fresh.add(it);
+    setTimeout(()=>{fresh.clear();if(inv.classList.contains('open'))renderInv();},6000);
+    toast(!n?'Everything is already in your bag':left?got+' added to your Bag. Bag is full: '+left+' still waiting. Free some space, then press Treasure waiting':got+' item'+(got===1?'':'s')+' added to your Bag');
+    renderInv();if(inv.classList.contains('open'))showSheetStage();saveNow();};
   openTreasure(hero,collect,()=>{collect();
     toggleInv(false);saveNow();if(!IS_TOWN)travel.go(TOWN_ID);
   });

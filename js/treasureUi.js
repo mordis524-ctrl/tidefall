@@ -25,8 +25,10 @@ function eggReward(id){
 export function openTreasure(h,bag,town){
   const dialog=document.getElementById('treasure'),ledger=h.treasure;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const eggs=new Set([...ledger.eggs,...(bossEggs.get(ledger)||[])]);
-  const list=[...ledger.items,...Array.from(eggs,eggReward)];
+  // Opened again later: show only the gear still waiting to go in the bag (eggs already wait in Pets).
+  const again=!!ledger.seen;
+  const eggs=again?new Set():new Set([...ledger.eggs,...(bossEggs.get(ledger)||[])]);
+  const list=again?[...(h.overflow||[])]:[...ledger.items,...Array.from(eggs,eggReward)];
   const best=Math.max(0,...list.map(rank));
   const chest=createChest(RAR[t.order[best]].c);
   const timers=new Set();
@@ -35,7 +37,7 @@ export function openTreasure(h,bag,town){
     const id=setTimeout(()=>{timers.delete(id);fn();},ms);
     timers.add(id);
   };
-  dialog.innerHTML=`<header><h2 id="prizeTitle">Expedition treasure</h2>
+  dialog.innerHTML=`<header><h2 id="prizeTitle">${again?'Treasure waiting':'Expedition treasure'}</h2>
     <div class="tally"></div></header>
     <section class="vault"><div class="spread"></div>
     <aside hidden aria-live="polite"></aside></section>
@@ -131,8 +133,10 @@ export function openTreasure(h,bag,town){
     later(()=>{
       phase='cards';chest.dispose();spread.classList.add('dealt');
       if(list.length>4)spread.classList.add('many');
+      if(list.length>4&&list.length<=8)spread.classList.add('rows2');
       if(!instant)sfx('fan');
       list.forEach(card);all.hidden=false;
+      balanceRows();
       if(!instant&&!reduced){
         // Read layout once after dealing. The vault is the offset parent.
         const vault=find('.vault'),cx=vault.clientWidth/2,cy=vault.clientHeight/2;
@@ -148,6 +152,33 @@ export function openTreasure(h,bag,town){
       else all.focus();
     },instant?0:740);
   }
+  // 5 to 8 cards: two even rows (4 + 3, not 6 + 1). Padding narrows the row so it wraps where we want.
+  function balanceRows(){
+    spread.style.paddingInline='';
+    if(list.length<=4||!cards.length)return;
+    const rows=list.length<=8?2:Math.ceil(list.length/5),cols=Math.ceil(list.length/rows);
+    const w=cards[0].b.offsetWidth,gap=parseFloat(getComputedStyle(spread).columnGap)||0;
+    const full=spread.getBoundingClientRect().width,rowW=cols*w+(cols-1)*gap;
+    spread.style.boxSizing='border-box';
+    spread.style.paddingInline=Math.max(0,(full-rowW)/2-2)+'px';
+  }
+  // Collect: the cards fly into the Bag before the screen closes, so it's clear where they went.
+  function flyToBag(done){
+    const target=document.getElementById('bag')?.getBoundingClientRect();
+    if(reduced||!cards.length||!target?.width)return done();
+    const tx=target.left+target.width/2,ty=target.top+target.height/2;
+    dialog.querySelectorAll('footer button').forEach(b=>b.disabled=true);
+    detail.hidden=true;
+    cards.forEach(({b},i)=>{
+      const r=b.getBoundingClientRect();
+      b.style.setProperty('--fly-x',(tx-r.left-r.width/2)+'px');
+      b.style.setProperty('--fly-y',(ty-r.top-r.height/2)+'px');
+      b.style.setProperty('--fly-delay',Math.min(i,10)*55+'ms');
+      b.classList.add('flying');
+    });
+    sfx('fan');
+    later(done,560+Math.min(cards.length,10)*55);
+  }
   function advance(){
     if(phase==='closed')open();
     else if(phase==='opening')auto=true;
@@ -160,7 +191,7 @@ export function openTreasure(h,bag,town){
   const leave=fn=>{
     timers.forEach(clearTimeout);chest.dispose();dialog.close();dialog.replaceChildren();fn();
   };
-  find('[data-bag]').onclick=()=>leave(bag);
+  find('[data-bag]').onclick=()=>flyToBag(()=>leave(bag));
   find('[data-town]').onclick=()=>leave(town);
   dialog.oncancel=e=>{e.preventDefault();leave(bag);};
   dialog.showModal();
