@@ -462,3 +462,7 @@ Triangle counts are measured, not requested target counts; each is <8 MB and wit
 - Measured head vs body after: fox 1-3 degrees off, Reef Prince 3-10. Side views show a clean forward profile for both. Diamond Digger and the birds untouched.
 - Tuning knobs: `aim.yaw` / `aim.pitch` in the data file (the test page's `window.MP` lets you change them live), and the look/nod amounts in `life()`.
 - For a new walker: set `spine` and `head` bone names, then measure and set `yaw` and `pitch` the same way.
+
+## 2026-12-17 — Claude: fox and Reef Prince heads put back to the original
+- Owner said the straightened heads looked worse. In `js/data/meshyPets.js` the fox (`pip`) and Reef Prince (`kip`) no longer have `aim`, `head` or a body `yaw`: no head work at all, the heads are exactly as the animation plays them. Tail sway and the thinner outlines stay. Diamond Digger and the two birds are unchanged.
+- The `aim` code in `js/pets/meshyPets.js` is still there but unused (it only runs when a pet has an `aim` block). It was tuned by measurement but did not look right. The true fix is a re-exported model with the head straight in the rest pose; the owner plans to re-upload models later. Do not retry the bone-aim approach on these two.
