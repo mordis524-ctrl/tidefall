@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {toonOf,outline,mulberry32,glowTex} from '../core.js';
+import {toonOf,outline,mulberry32,glowTex,hemi,sun,skyMat,skyScene,pmrem} from '../core.js';
 
-const snow='#effaff',rock='#5574b2',blue='#289df1',violet='#ad89ff',mint='#79faff';
+const snow='#dfeafb',rock='#5574b2',blue='#289df1',violet='#ad89ff',mint='#79faff';
 import {put,shapes} from './pieces.js';
 function collider(ctx,x,z,w,d){
   ctx.boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
@@ -14,15 +14,27 @@ function lamp(ctx,x,y,z){
   put(ctx,'block','#ffae32',x,y+1.74,z,.5,.68,.5,'light',.78);
   for(const h of [1.36,2.14]) put(ctx,'cone','#723856',x,y+h,z,.55,.33,.55);
   put(ctx,'cone',snow,x,y+2.25,z,.41,.26,.41);
-  halo(ctx,x,y+1.8,z,3,"#ff9637");
+  halo(ctx,x,y+1.8,z,2.2,"#d96f22");
   const light=new T.PointLight('#ff8936',32,7);
   light.position.set(x,y+1.75,z);
   ctx.scene.add(light);
   ctx.circles.push({x,z,r:.28});
 }
 
+// Ice zones get their own light: a cold moonlit cavern, so the snow stays below the bloom threshold
+// and only crystals, cracks and runes glow. (Each zone is its own page load, so nothing needs undoing.)
+function coldAtmosphere(ctx){
+  hemi.color.set('#8ea3ec');hemi.groundColor.set('#2a2560');hemi.intensity=.9;
+  sun.color.set('#d6dcff');sun.intensity=1.75;
+  if(ctx.scene.fog){ctx.scene.fog.color.set('#2c3577');ctx.scene.fog.density=.0125;}
+  const u=skyMat.uniforms;
+  u.top.value.set('#0b1034');u.mid.value.set('#2a3784');u.horizon.value.set('#6d8ee0');u.bottom.value.set('#121438');u.sunCol.value.set('#a9c9ff');
+  ctx.scene.environment=pmrem.fromScene(skyScene).texture;
+}
+
 export const ICE_KIT={
   iceTerrain(ctx,{seed=42}){
+    coldAtmosphere(ctx);
     const k=ctx.scale||1,g=new T.PlaneGeometry(144*k,144*k,144,144).rotateX(-Math.PI/2);
     const p=g.attributes.position,colors=[];
     for(let i=0;i<p.count;i++){
@@ -30,9 +42,11 @@ export const ICE_KIT={
       p.setY(i,ctx.heightAt(x,z));
       const wave=.48+.23*Math.cos(x*.5+z*.31)+.19*Math.sin(z*.94)+.1*Math.sin(2*x-z);
       const shade=T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z))/k,12,19);
-      const c=new T.Color('#7185ed').lerp(new T.Color('#c4edff'),wave)
-        .lerp(new T.Color('#b68dee'),.45*(1+Math.sin(x*.31-z*.42)))
-        .lerp(new T.Color('#38327e'),shade*.88);
+      const drift=.5+.5*Math.sin(x*.21+z*.17+Math.sin(z*.33));
+      const c=new T.Color('#5468bd').lerp(new T.Color('#9fb6ea'),wave*.9)
+        .lerp(new T.Color('#7a68c8'),.22*(1+Math.sin(x*.31-z*.42)))
+        .lerp(new T.Color('#b9ccf2'),.35*drift*drift)
+        .lerp(new T.Color('#231f5c'),shade*.9);
       colors.push(c.r,c.g,c.b);
     }
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -65,24 +79,34 @@ export const ICE_KIT={
   },
 
   iceWallRun(ctx,{axis='x',at,from,to,height=3,gaps=[]}){
-    const along=axis==='x',n=Math.ceil((to-from)/2.4),len=(to-from)/n;
+    // Glacier slabs: a dark plinth, one leaning ice body per segment, glossy veins, a pillowy snow cap.
+    const along=axis==='x',n=Math.ceil((to-from)/2.4),len=(to-from)/n,rand=mulberry32(Math.round(at*31+from*7+to));
     for(let i=0;i<n;i++){
       const mid=from+(i+.5)*len;
       if(gaps.some(([lo,hi])=>mid>=lo&&mid<=hi)) continue;
-      const x=along?mid:at,z=along?at:mid,h=height*(.95+.07*Math.cos(i*3));
-      const w=along?len:2.1,d=along?2.1:len;
+      const x=along?mid:at,z=along?at:mid,h=height*(.88+.24*rand()),y=ctx.heightAt(x,z);
+      const w=along?len:2.1,d=along?2.1:len,yaw=(rand()-.5)*.08,lean=(rand()-.5)*.05;
       collider(ctx,x,z,w,d);
-      for(let j=0;j<3;j++) put(ctx,'block',(j+i)%2?'#394482':'#617bcb',x,h*(j+.5)/3,z,w-.035,h/3-.025,d-.035,'edged');
+      put(ctx,'block','#2a2766',x,y+.28,z,w+.18,.56,d+.18,'edged');
+      put(ctx,'block',i%2?'#4f6cc8':'#5d80d6',x,y+.5+h*.42,z,w-.08,h*.84,d-.12,'edged',yaw,lean);
+      put(ctx,'block','#7ea7ec',x,y+.5+h*.86,z,w-.2,h*.16,d-.24,'edged',yaw,lean);
       for(const side of [-1,1]){
-        const a=along?x:x+side*1.06,b=along?z+side*1.06:z;
-        put(ctx,'block',blue,a,h*.62,b,along?len:.08,.16,along?.08:len,'shine');
-        put(ctx,'point','#25336a',a,h*.62,b,.62,h*.38,.62,'edged');
-        put(ctx,'point',mint,a+(along?0:side*.35),h*.62,b+(along?side*.35:0),.29,h*.24,.29,'light');
+        const off=(along?d:w)/2-.02;
+        for(let v=0;v<2;v++){
+          const s=(v?.28:-.3)*(along?w:d),vh=h*(.42+.3*rand());
+          const a=along?x+s:x+side*off,b=along?z+side*off:z+s;
+          put(ctx,'block',v?'#9fd8ff':'#78c3ff',a,y+.62+vh/2,b,along?.16:.06,vh,along?.06:.16,'shine',yaw);
+        }
+        const a=along?x:x+side*(off+.02),b=along?z+side*(off+.02):z;
+        put(ctx,'block',mint,a,y+.62,b,along?w*.7:.05,.07,along?.05:d*.7,'light',yaw);
       }
-      put(ctx,'block',snow,x,h,z,w+.22,.31,d+.22);
-      if(i%3===0) put(ctx,'block','#a3caff',x,h+.34,z,1,.55,1,'edged');
-      if(i%3===0)put(ctx,'shard',blue,x,h+.5,z,.36,.94,.36,'shine');
-      ICE_KIT.icicles(ctx,{x:along?x:x-Math.sign(x)*1.13,z:along?z-Math.sign(z)*1.13:z,y:h,axis,hanging:true,count:5,length:len});
+      put(ctx,'lump','#d9e6fb',x,y+.5+h+.06,z,(w-.1)*.56,.26,(d-.1)*.56,'stone',yaw);
+      if(rand()<.45){const s=(rand()-.5)*.6;put(ctx,'lump','#cddcf7',x+(along?s*w:0),y+.5+h+.22,z+(along?0:s*d),.42,.24,.38,'stone',rand()*3);}
+      if(i%3===1){
+        put(ctx,'shard',blue,x,y+.5+h+.2,z,.38,1.05,.38,'shine',rand()*3,.12);
+        put(ctx,'shard',mint,x+(along?.42:0),y+.5+h+.15,z+(along?0:.42),.22,.6,.22,'shine',rand()*3,-.35);
+      }
+      ICE_KIT.icicles(ctx,{x:along?x:x-Math.sign(x)*1.13,z:along?z-Math.sign(z)*1.13:z,y:y+.5+h,axis,hanging:true,count:4,length:len*.8});
     }
   },
 
@@ -114,16 +138,16 @@ export const ICE_KIT={
 
   crystalCluster(ctx,{x,z,size=1,hue=0}){
     const palette=[['#009cff','#45fcff'],['#3126ff','#609aff'],['#8b21ff','#ff75fe']][hue];
-    const light=new T.PointLight(palette[1],23*size,7*size);
+    const light=new T.PointLight(palette[1],(hue===0?8:11)*size,7*size);
     light.position.set(x,ctx.heightAt(x,z)+2*size,z+size);
     ctx.scene.add(light);
-    halo(ctx,x,light.position.y,z,5*size,new T.Color(palette[1]).multiplyScalar(.44));
+    halo(ctx,x,light.position.y,z,2.6*size,new T.Color(palette[1]).multiplyScalar(.2));
     const y=ctx.heightAt(x,z);
     for(let i=0;i<7;i++){
-      const t=i*2.4,h=size*(i?1.3+i*.32:4.6),r=i?size*.65:0;
+      const t=i*2.4,h=size*(i?1.2+i*.3:3.6),r=i?size*.65:0;
       const cx=x+Math.cos(t)*r,cz=z-Math.sin(t)*r;
       put(ctx,'shard',palette[i%2],cx,y,cz,h*.174,h,h*.174,'shine',t,i?-.53:0);
-      put(ctx,'point','#cdffff',cx+Math.cos(t)*h*(i?.38:.17),y+h*.58,cz-Math.sin(t)*h*(i?.38:.17),.07,h*.25,.07,'light',t,i?-.53:0);
+      put(ctx,'point','#8fdcff',cx+Math.cos(t)*h*(i?.38:.17),y+h*.58,cz-Math.sin(t)*h*(i?.38:.17),.07,h*.25,.07,'light',t,i?-.53:0);
     }
     ctx.circles.push({x,z,r:size*1.18});
   },
@@ -139,10 +163,10 @@ export const ICE_KIT={
 
   frozenLake(ctx,{x,z,r=5,depth=r,sigil=false}){
     const y=ctx.heightAt(x,z);
-    put(ctx,'disc','#86f4ff',x,y+.014,z,r+.22,.02,depth+.22,'shine');
+    put(ctx,'disc','#bfeaff',x,y+.014,z,r+.22,.02,depth+.22,'edged');
     for(let k=0;k<5;k++){
       const scale=1-k*.076;
-      put(ctx,'disc',['#48faff','#13defa','#09c8ef','#02b7eb','#02a4e1'][k],x,y+.024+k*.004,z,r*scale,.01,depth*scale,'lake');
+      put(ctx,'disc',['#2fb7e6','#1d93d4','#1478c2','#0e5fae','#0a4a96'][k],x,y+.024+k*.004,z,r*scale,.01,depth*scale,'lake');
     }
     const rand=mulberry32(37);
     for(let i=0;i<12;i++){
@@ -163,6 +187,58 @@ export const ICE_KIT={
       const bar=(u,v,length,angle)=>put(ctx,'block','#adfaff',x+u*Math.cos(t)-v*Math.sin(t),y+.064,z+u*Math.sin(t)+v*Math.cos(t),length,.014,.13,'light',-t-angle);
       bar(r*.35,0,r*.7,0);
       for(const s of [-1,1]) bar(r*.52,r*.09*s,r*.25,s*.8);
+    }
+  },
+
+  iceArena(ctx,{x=0,z=-11.5,r=6}){
+    // The boss ring: a flush rune dais, six frozen pylons with floating crystals, one cold light.
+    const y=ctx.heightAt(x,z),rand=mulberry32(91);
+    put(ctx,'disc','#8fb2f0',x,y+.012,z,r+.45,.02,r+.45,'edged');
+    put(ctx,'disc','#3d55ad',x,y+.02,z,r,.02,r,'stone');
+    put(ctx,'disc','#4a68c2',x,y+.026,z,r*.62,.02,r*.62,'stone');
+    for(let i=0;i<72;i++){
+      const t=i/72*Math.PI*2;
+      if(i%2)put(ctx,'block',mint,x+r*.9*Math.cos(t),y+.04,z+r*.9*Math.sin(t),.5,.012,.08,'light',-t+Math.PI/2);
+      if(i%3===0)put(ctx,'block','#c58bff',x+r*.62*Math.cos(t),y+.042,z+r*.62*Math.sin(t),.34,.012,.07,'light',-t+Math.PI/2);
+    }
+    for(let i=0;i<6;i++){
+      const t=i*Math.PI/3+Math.PI/6;
+      const bar=(u,v,len,ang,c)=>put(ctx,'block',c,x+u*Math.cos(t)-v*Math.sin(t),y+.044,z+u*Math.sin(t)+v*Math.cos(t),len,.012,.1,'light',-t-ang);
+      bar(r*.31,0,r*.6,0,'#adfaff');
+      for(const s of [-1,1])bar(r*.48,r*.08*s,r*.22,s*.8,'#adfaff');
+      put(ctx,'point','#e8c9ff',x+r*.76*Math.cos(t),y+.05,z+r*.76*Math.sin(t),.24,.01,.24,'light',-t);
+    }
+    const floaters=new T.Group(),fMat=new T.MeshBasicMaterial({color:'#9ff6ff',toneMapped:false});
+    for(let i=0;i<6;i++){
+      const t=i*Math.PI/3,px=x+(r+1.15)*Math.cos(t),pz=z+(r+1.15)*Math.sin(t),py=ctx.heightAt(px,pz);
+      put(ctx,'pillar','#2c2a6c',px,py+.35,pz,.7,.7,.7,'edged',t);
+      put(ctx,'pillar','#5f7fd6',px,py+.78,pz,.56,.18,.56,'edged',t);
+      put(ctx,'shard',i%2?'#3d6fe0':'#4c86f0',px,py+.86,pz,.44,2.4+.4*rand(),.44,'shine',t);
+      put(ctx,'shard',mint,px,py+2.4,pz,.22,1.1,.22,'shine',t);
+      put(ctx,'block',mint,px,py+1.5,pz,.09,.9,.46,'light',t);
+      put(ctx,'lump','#eef6ff',px,py+.72,pz,.62,.2,.62,'stone',t);
+      halo(ctx,px,py+3.6,pz,1.6,'#3fb8ff');
+      const f=new T.Mesh(shapes.point,fMat);f.scale.set(.22,.38,.22);f.position.set(px,py+3.6,pz);
+      outline(f,.05);floaters.add(f);
+      ctx.circles.push({x:px,z:pz,r:.62});
+    }
+    ctx.scene.add(floaters);
+    const glow=new T.PointLight('#7fdcff',34,15);glow.position.set(x,y+3.2,z);ctx.scene.add(glow);
+    ctx.handles.iceArena=t=>{floaters.children.forEach((f,i)=>{f.rotation.y=t*.9+i;f.position.y=ctx.heightAt(f.position.x,f.position.z)+3.6+.18*Math.sin(t*1.6+i*1.3);});};
+  },
+
+  iceLantern(ctx,{x,z}){ lamp(ctx,x,ctx.heightAt(x,z),z); },
+
+  frostPatches(ctx,{count=18,seed=12,spread=15}){
+    // Thin glossy ice patches and wind ridges in the snow: breaks up the flat floor without blocking anything.
+    const rand=mulberry32(seed);
+    for(let i=0;i<count;i++){
+      const x=(rand()-.5)*2*spread,z=(rand()-.5)*2*spread,y=ctx.heightAt(x,z),yaw=rand()*Math.PI;
+      put(ctx,'disc',rand()<.5?'#6a86d6':'#7b98e2',x,y+.006,z,1.4+rand()*1.8,.008,.8+rand()*1.1,'stone',yaw);
+      for(let j=0;j<2;j++){
+        const a=x+(rand()-.5)*4,b=z+(rand()-.5)*4;
+        put(ctx,'lump','#9fb4e8',a,ctx.heightAt(a,b)-.02,b,1.1+rand()*.8,.07,.5,'stone',yaw+(rand()-.5)*.4);
+      }
     }
   },
 
@@ -192,7 +268,7 @@ export const ICE_KIT={
   glowingFrostFlowers(ctx,{x,z,count=7}){
     for(let i=0;i<count;i++){
       const cx=x+.53*Math.sqrt(i)*Math.cos(i*2.4),cz=z+.53*Math.sqrt(i)*Math.sin(i*2.4),y=ctx.heightAt(cx,cz);
-      halo(ctx,cx,y+.51,cz,1.4,i%2?'#ff5bfc':mint);
+      halo(ctx,cx,y+.51,cz,.8,i%2?'#a63aa8':'#2f9fa8');
       put(ctx,'shard',i%2?violet:blue,cx+.22,y,cz,.12,.61,.12,'shine',i,-.44);
       put(ctx,'block','#147585',cx,y+.21,cz,.05,.42,.05);
       for(let j=0;j<5;j++){
@@ -208,7 +284,7 @@ export const ICE_KIT={
     const pos=new T.BufferAttribute(new Float32Array(count*3),3);
     for(let i=0;i<count;i++)pos.setXYZ(i,54*rand()-27,14*rand(),54*rand()-27);
     g.setAttribute('position',pos);
-    const flakes=new T.Points(g,new T.PointsMaterial({map:glowTex,size:.4,transparent:true,depthWrite:false,toneMapped:false}));
+    const flakes=new T.Points(g,new T.PointsMaterial({map:glowTex,size:.28,transparent:true,depthWrite:false,toneMapped:false,opacity:.85}));
     ctx.scene.add(flakes);
     const start=pos.array.slice();
     const stars=new T.Points(g,new T.PointsMaterial({size:.075,color:'#eaffff',toneMapped:false}));

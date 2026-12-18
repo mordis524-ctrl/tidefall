@@ -23,6 +23,8 @@ export const PALETTE = [
     { label: 'Snow drift', piece: { type: 'snowDrift', size: 1.5 } },
     { label: 'Frost flowers', piece: { type: 'glowingFrostFlowers', count: 7 } },
     { label: 'Icicles', piece: { type: 'icicles', length: 2, count: 7 } },
+    { label: 'Ice boss ring', piece: { type: 'iceArena', r: 6 } },
+    { label: 'Ice lantern', piece: { type: 'iceLantern' } },
   ] },
   { group: 'Lights and decor', items: [
     // TRAVEL: destination and label are editable text options in the creator.
@@ -45,6 +47,7 @@ export const PALETTE = [
     { label: 'Snowfall', whole: { type: 'snowfall' } },
     { label: 'Coast ground', whole: { type: 'coastTerrain' } },
     { label: 'Ice ground', whole: { type: 'iceTerrain' } },
+    { label: 'Frost patches', whole: { type: 'frostPatches' } },
   ] },
   { group: 'Markers', items: [{ label: 'Enemy spawn point', marker: 'enemy' }] },
 ];
