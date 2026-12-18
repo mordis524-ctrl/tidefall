@@ -1,0 +1,67 @@
+#editor #animationPickerButton {
+  width: 100%;
+  background: linear-gradient(#407c80,#215159);
+  border-color: #86ded4;
+  font: 800 19px Nunito,sans-serif;
+  min-height: 42px;
+  margin-bottom: 8px;
+}
+#animationPicker {
+  width: min(1000px,94vw);
+  height: min(790px,94vh);
+  max-height: 94vh;
+  padding: 0;
+  background: radial-gradient(ellipse at top left,#43315c,#211933 65%);
+  border: 2px solid #ddb765;
+  border-radius: 18px;
+  color: #fff5df;
+  font: 700 20px/1.25 Nunito,sans-serif;
+  box-shadow: 0 14px 42px #10092288;
+}
+#animationPicker[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+#animationPicker::backdrop { background: #100c20b5; }
+#animationPicker :is(header,footer,.apList div,label) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#animationPicker :is(header,footer) { padding: 12px 22px; background: #140e2570; }
+#animationPicker h2 { margin: 0; font: 700 32px Fraunces,serif; color: #ffe2a2; }
+#animationPicker h3 { margin: 0 0 8px; color: #ffda8a; font-size: 22px; }
+#animationPicker .apColumns { display: grid; grid-template-columns: 54% 46%; min-height: 0; }
+#animationPicker section { padding: 14px 20px; min-height: 0; min-width: 0; overflow: auto; }
+#animationPicker section + section {
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr);
+  background: #0e0b1e40;
+}
+#animationPicker canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.25;
+  background: radial-gradient(ellipse at 50% 60%,#433260,#14132d 77%);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+#animationPicker .apList { overflow: auto; padding-right: 8px; }
+#animationPicker :is(.apList div,label) { padding: 6px 0; border-bottom: 1px solid #ffffff22; }
+#animationPicker label { min-height: 58px; }
+#animationPicker :is(button,select) {
+  font: 800 18px Nunito,sans-serif;
+  color: #fff5df;
+  border: 1px solid #9981be;
+  border-radius: 9px;
+  padding: 6px 12px;
+  background: #493765;
+  cursor: pointer;
+}
+#animationPicker select { width: 56%; min-width: 0; background: #1f1936; padding: 9px; }
+#animationPicker button.save { color: #2e1720; background: linear-gradient(#ffe6a3,#e9a44a); font-size: 21px; }
+#animationPicker button:hover { color: white; background: #24666a; border-color: #9effee; }
+#animationPicker :focus-visible { outline: 3px solid #ffdc70; outline-offset: -2px; }
+#animationPicker [role=status] { font-size: 18px; }
+@media (max-width: 940px) {
+  #animationPicker label { flex-direction: column; align-items: stretch; gap: 4px; }
+  #animationPicker select { width: 100%; }
+}

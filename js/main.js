@@ -238,7 +238,7 @@ const fx=[];
 function addFx(mesh,life,upd){scene.add(mesh);fx.push({mesh,life,max:life,upd});}
 function ringFx(x,z,r0,r1,col,life=.45,y=.1){const m=new THREE.Mesh(new THREE.RingGeometry(.85,1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,toneMapped:false,depthWrite:false,side:THREE.DoubleSide}));
   m.position.set(x,y,z);addFx(m,life,(f,k)=>{m.scale.setScalar(r0+(r1-r0)*k);m.material.opacity=1-k;});}
-const visuals = combatFx(addFx);
+const visuals = combatFx(addFx, glowTex);
 function poof(x,z,size=1){const grp=new THREE.Group();const parts=[];
   for(let i=0;i<11;i++){const m=new THREE.SpriteMaterial({map:glowTex,color:i%3?'#d7eef2':'#8fe6dc',transparent:true,depthWrite:false,opacity:.9});
     const sp=new THREE.Sprite(m);const a=i/11*Math.PI*2;sp.position.set(Math.cos(a)*.25*size,(.4+R(0,1))*size,Math.sin(a)*.25*size);grp.add(sp);
@@ -395,7 +395,7 @@ function dropPotion(x,z){const g=new THREE.Group();const b=new THREE.Mesh(potG,p
   outline(g,.03);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ff4a6a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.2,1.2,1);g.add(sp);
   g.position.set(x,.5,z);scene.add(g);pots.push({g,t:0});}
 function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')));st.hp=Math.min(st.maxHp,st.hp+h);
-  num('+'+h,player.position,'heal');burst(player.position.x,1.2,player.position.z,new THREE.Color(2.4,.6,.8),18);ringFx(player.position.x,player.position.z,.4,2.2,new THREE.Color(2.4,.6,.8),.5);updPots();}
+  num('+'+h,player.position,'heal');visuals.cast('2',player);updPots();}
 function updPots(){$('potN').textContent=st.pots;}
 const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
 function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}
@@ -410,14 +410,14 @@ function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(cons
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
 function cast(k){if(st.dead||st.cd[k]>0||st.jump)return;const a=kit[k];const fp=facePoint().clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);
-  if(k==='Q'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cleave(player.position, ang);for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360))damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
-  else if(k==='W'){sfx('spin');st.spin=a.durationSeconds;st.spinTick=0;visuals.spin(player, st.spin);}
+  if(k==='Q'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360))damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
+  else if(k==='W'){sfx('spin');st.spin=a.durationSeconds;st.spinTick=0;visuals.cast('W',player,a);}
   else if(k==='E'){const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}
     const p={x:to.x,z:to.z};collide(p,.45);if(!walkable(p.x,p.z)){p.x=from.x;p.z=from.z;}sfx('jump');player.rotation.y=ang;st.jump={from,to:new THREE.Vector3(p.x,0,p.z),t:0};}
-  else if(k==='R'){sfx('warcry');const p=player.position;visuals.impact(p, a.radiusM, true);ringFx(p.x,p.z,.3,5,new THREE.Color(2.8,1.2,.4),.5,.3);burst(p.x,1.5,p.z,new THREE.Color(2.8,2,.6),30);
+  else if(k==='R'){sfx('warcry');const p=player.position;visuals.cast('R',player,a);
     for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds);st.buff=a.selfBuffSeconds;banner('War Cry!');}
   else if(k==='S'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);if(moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
-    sfx('dodge');st.dodge={dx,dz,t:0};moving=false;}
+    sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};moving=false;}
   if(k==='R'||k==='E')ward(wards,k,st,a);
   st.cd[k]=a.cooldownSeconds;}
 
@@ -535,9 +535,9 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     if(!IS_TOWN)updateCompanion(companion,hero,dt,st,pp,enemies,coins,damageEnemy,
       (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
     if(st.jump){const j=st.jump;j.t+=dt/kit.E.durationSeconds;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*kit.E.heightM;
-      if(k>=1){st.jump=null;sfx('land');visuals.impact(pp, kit.E.radiusM);burst(pp.x,.4,pp.z,new THREE.Color(1.6,1.4,1.1),20);for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<kit.E.radiusM){if(e.type==='crab'){e.flip=kit.E.crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*kit.E.damageMultiplier,pp,kit.E.knockback,kit.E.stunSeconds);}}}
+      if(k>=1){st.jump=null;sfx('land');visuals.cast('E',player,kit.E);for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<kit.E.radiusM){if(e.type==='crab'){e.flip=kit.E.crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*kit.E.damageMultiplier,pp,kit.E.knockback,kit.E.stunSeconds);}}}
     else if(st.dodge){const d=st.dodge;d.t+=dt;const p={x:pp.x+d.dx*kit.S.moveSpeedMps*dt,z:pp.z+d.dz*kit.S.moveSpeedMps*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}
-      player.rotation.x=.5*Math.sin(Math.min(d.t/kit.S.durationSeconds,1)*Math.PI);if(d.t>=kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}if(rng()<.5)burst(pp.x,.3,pp.z,new THREE.Color(1.2,1.8,2.4),3);}
+      player.rotation.x=.5*Math.sin(Math.min(d.t/kit.S.durationSeconds,1)*Math.PI);if(d.t>=kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
     else{
       dir.set(0,0,0);
       if(st.target){const e=st.target;if(e.dead){st.target=held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
@@ -636,7 +636,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
   petFollow.update(dt,!!hero&&!showcase&&!paused);
-  composer.render();requestAnimationFrame(frame);}
+  visuals.render(camera,dt,()=>composer.render());requestAnimationFrame(frame);}
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){if(heroModel.ready||(!hero&&!showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

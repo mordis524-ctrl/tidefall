@@ -1,0 +1,103 @@
+import { ABILITIES } from './abilityUpgrades.js';
+
+// RGB in linear light (values above one catch bloom). Dimensions in metres, time in seconds.
+const ice = [.16, 1.3, 2.9];
+const white = [2.4, 2.6, 3];
+const gold = [2.7, 1.14, .19];
+const slash = { color: ice, edge: white, glow: 1, thickness: .29, echoWidth: .09,
+  echoScale: .78, height: .85, sweep: .38, rise: .48 };
+const sparks = { size: .45, duration: .7, gravity: 9, speed: [2, 5] };
+
+export const ANIMATIONS = [
+  { id: 'strike', name: 'Sword strike', draw: 'slash', levels: {}, settings: {
+    ...slash, radius: 2, span: 1.55, duration: .2
+  } },
+  { id: 'cleave', name: 'Cleave', draw: 'slash', levels: {}, settings: {
+    ...slash, radius: 3.4, span: Math.PI * 2 / 3, duration: .32
+  } },
+  { id: 'spin', name: 'Spinning blades', draw: 'spin', levels: {}, settings: {
+    color: ice, edge: white, glow: 1, radius: 3, count: 3, span: 2.6, thickness: .42,
+    rise: .48, height: .42, spacing: .29, inset: .16, opacity: .84,
+    duration: ABILITIES.spinAttack.base.durationSeconds, speed: 18
+  } },
+  { id: 'impact', name: 'Jump impact', draw: 'impact', levels: {}, settings: {
+    color: ice, edge: white, glow: 1, count: 12, thickness: .26, rise: .48, span: 5.8,
+    radius: ABILITIES.jumpAttack.base.radiusM, duration: .48, height: .2,
+    shardWidth: .105, shardLength: 1, lift: .43,
+    burst: { ...sparks, color: [1.6, 1.4, 1.1], height: .4, count: 20 }
+  } },
+  { id: 'warCry', name: 'War Cry', draw: 'warCry', levels: {}, settings: {
+    radius: ABILITIES.warCry.base.radiusM, duration: .74, color: gold, edge: [4, 3.1, 1.5],
+    glow: 1.3, thickness: .14, echoDelay: .09, flashSize: 6, flashDuration: .15,
+    dust: [1, .58, .29], dustCount: 26, dustSize: 1.7, debris: [.48, .21, .1],
+    count: 34, size: .14, lift: 2, shakePerMetre: .024, shakeDuration: .21
+  } },
+  { id: 'dodge', name: 'Dodge sparks', draw: 'dodge', levels: {}, settings: {
+    duration: ABILITIES.dodge.base.durationSeconds, chance: .5,
+    burst: { ...sparks, color: [1.2, 1.8, 2.4], height: .3, count: 3 }
+  } },
+  { id: 'potion', name: 'Potion ripple', draw: 'potion', levels: {}, settings: {
+    color: [2.4, .6, .8], glow: 1, duration: .5, radius: 2.2, start: .4, thickness: .15,
+    height: .1, burst: { ...sparks, color: [2.4, .6, .8], height: 1.2, count: 18 }
+  } },
+  { id: 'fire', name: 'Fire burst', draw: 'fire', levels: {}, settings: {
+    color: [3, .21, .03], edge: [4, 2, .18], glow: 1.4, radius: 3.6, duration: .62,
+    count: 24, size: .48, length: 2.2, lift: 2.4
+  } },
+  { id: 'ice', name: 'Ice shatter', draw: 'ice', levels: {}, settings: {
+    color: [.09, 1.6, 2.7], edge: white, glow: 1.1, radius: 3, duration: .86,
+    count: 14, thickness: .34, length: 2.8, lift: 1.2
+  } },
+  { id: 'bolt', name: 'Lightning strike', draw: 'bolt', levels: {}, settings: {
+    color: [.38, .31, 3], edge: white, glow: 1.7, duration: .46, thickness: .09,
+    length: 8, spread: 1.6, count: 3, flashSize: 4
+  } },
+  { id: 'wave', name: 'Shockwave ring', draw: 'wave', levels: {}, settings: {
+    color: [.02, 1.8, 1.5], edge: white, radius: 5, thickness: .13, glow: 1.1,
+    duration: .85, delay: .12, count: 3
+  } },
+  { id: 'trail', name: 'Crimson slash trail', draw: 'trail', levels: {}, settings: {
+    color: [2.8, .04, .28], edge: [3, 1.6, .65], glow: 1.3, radius: 3.2,
+    thickness: .55, span: 2.8, rise: 2.6, duration: .47, delay: .11, sweep: 1.2
+  } },
+  { id: 'heal', name: 'Healing bloom', draw: 'heal', levels: {}, settings: {
+    color: [.14, 2, .65], edge: [2, 3, .6], glow: 1, radius: 1.8, duration: 1.25,
+    count: 10, size: .32, lift: 3, flashSize: 4
+  } },
+  { id: 'smoke', name: 'Shadow smoke', draw: 'smoke', levels: {}, settings: {
+    color: [.045, .012, .11], edge: [.69, .15, 1.6], glow: 1, radius: 2.4, duration: 1.35,
+    count: 18, size: .94, lift: 2.5, speed: 1.7
+  } },
+  { id: 'volley', name: 'Arrow volley', draw: 'volley', levels: {}, settings: {
+    color: gold, edge: [1.8, 2.6, .35], glow: 1, radius: 3, duration: .95, count: 9,
+    delay: .055, length: 2, thickness: .045, speed: 21, height: 7
+  } },
+  { id: 'wind', name: 'Whirlwind', draw: 'wind', levels: {}, settings: {
+    color: [.14, 1.4, 2], edge: white, glow: 1, radius: 2.9, duration: 1.15,
+    count: 5, thickness: .48, span: 4.9, rise: 1.7, height: 3.5, speed: 10
+  } },
+  { id: 'pillar', name: 'Holy light pillar', draw: 'pillar', levels: {}, settings: {
+    color: gold, edge: [3, 2.7, 1.6], glow: 1.2, radius: 1.5, duration: 1.15,
+    height: 8, count: 8, thickness: .09, flashSize: 5
+  } }
+];
+
+export const SLOTS = [
+  ['basic', 'Basic attack', 'strike'], ['Q', 'Cleave', 'cleave'], ['W', 'Spin Attack', 'spin'],
+  ['E', 'Jump Attack', 'impact'], ['R', 'War Cry', 'warCry'], ['Space', 'Dodge', 'dodge'],
+  ['2', 'Potion', 'potion']
+];
+const key = 'tf_animations_v1';
+export function readAnimations() {
+  const result = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    for (const [slot] of SLOTS) {
+      if (ANIMATIONS.some(a => a.id === saved?.[slot])) result[slot] = saved[slot];
+    }
+  } catch { /* Storage may be blocked. */ }
+  return result;
+}
+export function saveAnimations(choices) {
+  localStorage.setItem(key, JSON.stringify(choices));
+}

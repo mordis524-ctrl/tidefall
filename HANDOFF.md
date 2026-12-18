@@ -1248,3 +1248,10 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - **Mob level scaling, per level:** "scales with party" (party average plus an offset, default 2) or "fixed level"; **Hard mode** per level with better rewards and a higher legendary chance. Chat's Stats Editor job (branch chat-stats-editor) adds the settings.
 - **Next for Chat:** (1) Stats Editor, (2) animation list and a picker in Creator to assign an animation to each ability, plus a better War Cry look and new classes' attack animations (owner will describe each look).
 - **Cave style pass:** code can grade color, fog, lights and add our props/water; sharper rock texture would need a Meshy retexture.
+
+## 2026-12-18 - ChatGPT, Animation Library (chat-animations)
+- Creator > Animations opens the picker in the left palette. Preview an effect, choose it for any of seven actions, Save choices, then Play test. Select Default to restore an action. Browser key `tf_animations_v1` is separate from hero saves.
+- Seven defaults and ten new effects share the same renderer. War Cry uses the kit radius and the original 0.74 s visual duration, with two expanding rings, flash, dust, debris and radius-based shake respecting reduced motion. Basic contact sparks remain separate hit feedback.
+- To add an animation, append an entry with id, name, draw, settings and optional levels to ANIMATIONS in js/data/animations.js. In js/combatFx.js register its drawing function in drawings. Attach meshes to group, read settings from s and return a function of progress and elapsed seconds. The picker lists it automatically. A future Lab can call play(id, {origin, level, overrides}) directly.
+- Checked all 119 assignments in Three.js r170, level overrides, malformed storage, shake recovery, radius, duration and simulated picker save/cancel/reset. Estimated 1-3 material passes per new effect. Rating 8/10 pending visual review.
+- Needs owner review: headless Chrome exited and the in-app browser timed out connecting to localhost. Check live previews, console, War Cry feel and frame cost on hardware.

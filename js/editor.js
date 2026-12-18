@@ -6,6 +6,7 @@ import { buildPiece, anchorOf, shiftPiece, newZoneContext } from './kit.js';
 import { PALETTE, PARTS, labelOf } from './kitInfo.js';
 import { saveZone, listZones, downloadZone, readZoneFile, PRESET_NAMES, LEVEL_SIZES, newLevel } from './zoneStore.js';
 import { toonOf } from './core.js';
+import { installAnimationPicker } from './animationPicker.js';
 
 const $ = id => document.getElementById(id);
 const SNAP = .5, snap = v => Math.round(v / SNAP) * SNAP;
@@ -184,6 +185,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
 
   // ---------- palette ----------
   const pal = $('edPal'); pal.innerHTML = '';
+  installAnimationPicker(pal, toast);
   for (const g of PALETTE) {
     const sec = document.createElement('details'); sec.open = g.group === 'Walls and towers' || g.group === 'Nature';
     sec.innerHTML = `<summary>${g.group}</summary>`;
