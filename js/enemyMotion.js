@@ -34,6 +34,8 @@ export function animateAttack(e, distance, jumping, time, dt) {
   const draw = e.aim > 0 ? THREE.MathUtils.smoothstep(1 - e.aim, 0, .88) : 0;
 
   if (e.crab) {
+    // Crimson Crab model: its run clip plays while it walks, fast and flailing while flipped.
+    if (e.crabMdl) { const r = e.crabMdl.run; if (r) r.timeScale = e.flip > 0 ? 2.4 : e.mv ? e.spd / 1.6 : 0; e.crabMdl.mixer.update(dt); }
     e.crab.rotation.x = .14 * hit - .1 * wind;
     e.crab.position.z = .24 * hit - .12 * wind;
     e.claws.forEach((claw, i) => {

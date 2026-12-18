@@ -123,7 +123,11 @@ function buildSailorShape(){
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});outline(g,.055);
   return {g,arm};}
 const crabShell=toonOf(new THREE.MeshStandardMaterial({color:'#d0603e'})),crabBelly=toonOf(new THREE.MeshStandardMaterial({color:'#f2c79a'})),barnM=toonOf(new THREE.MeshStandardMaterial({color:'#e9e1cf'}));
-function buildCrab(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);
+// CRAB: the Crimson Crab model (assets/models/crimson_crab.glb, MODELS.crimsonCrab) when it has loaded; the code-built crab otherwise.
+// c is the part that flips over (Jump Attack) and lunges; flipY lifts it so it lies on its back above the ground.
+function buildCrab(){const m=spawnModel('crimsonCrab');
+  if(m){const g=new THREE.Group(),c=new THREE.Group();g.add(c);c.add(m.body);c.userData.flipY=MODELS.crimsonCrab.height*.55;return {g,crab:c,legs:[],claws:[],mdl:m};}
+  const g=new THREE.Group(),c=new THREE.Group();g.add(c);
   const shell=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),crabShell);shell.scale.set(1.3,.55,1.05);shell.position.y=.78;c.add(shell);
   const belly=new THREE.Mesh(new THREE.CylinderGeometry(.85,.7,.22,12),crabBelly);belly.scale.set(1.25,1,1);belly.position.y=.52;c.add(belly);
   for(let k=0;k<7;k++){const bn=new THREE.Mesh(new THREE.ConeGeometry(R(.08,.16),R(.12,.25),6),barnM);const a=R(0,6.28),r=R(.1,.6);bn.position.set(Math.cos(a)*r,1.12+R(-.05,.05)-r*.25,Math.sin(a)*r*.8);c.add(bn);}
@@ -137,8 +141,8 @@ function buildCrab(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);
     lg.position.set(.8*sx,.65,(k-1)*.38);lg.rotation.z=sx*1.05;c.add(lg);legs.push(lg);}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});outline(g,.05);return {g,crab:c,legs,claws};}
 const bowM=toonOf(new THREE.MeshStandardMaterial({color:'#6b4528'}));
-function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let g,arm=null,mdl=null,crab=null,legs=null,claws=null,barY=2.15;
-  if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=1.85;}
+function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
+  if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
   else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
     mdl.rest = mdl.arm?.quaternion.clone();
     if(df.ranged) mdl.bow = addBow(mdl.body, bowM);}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}
@@ -146,7 +150,7 @@ function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
   g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
-  enemies.push({type,def:df,g,arm,mdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});}
+  enemies.push({type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});}
 function pickType(){const r=rng();if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';return 'sailor';}
 // ----- archer aim lines + arrows -----
 const aimGeo=new THREE.PlaneGeometry(1,.22).rotateX(-Math.PI/2).translate(.5,0,0);
@@ -237,7 +241,7 @@ function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burs
 // TRAVEL: retire the temporary victory portal when a run resets.
 function resetBoss(){$('treasureBtn').hidden=true;travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});
-function startWave(){sfx('wave');wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Shellback Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Shellback Crabs over');$('wave').textContent='Wave '+wave;}
+function startWave(){sfx('wave');wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Crimson Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Crimson Crabs over');$('wave').textContent='Wave '+wave;}
 
 // ================= effects =================
 const fx=[];
@@ -617,7 +621,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);
       e.swing=Math.max(0,(e.swing||0)-dt);
       animateAttack(e, d, !!st.jump, t, dt);
-      if(e.crab){e.crab.rotation.z+=((e.flip>0?Math.PI:0)-e.crab.rotation.z)*Math.min(1,dt*10);e.crab.position.y=e.flip>0?1.45:0;
+      if(e.crab){e.crab.rotation.z+=((e.flip>0?Math.PI:0)-e.crab.rotation.z)*Math.min(1,dt*10);e.crab.position.y=e.flip>0?(e.crab.userData.flipY??1.45):0;
         const sc=e.mv?Math.sin(t*16+e.ph):0;e.legs.forEach((l,k)=>{l.rotation.x=(k%2?1:-1)*sc*.45;});
       }
       e.fg.scale.x=Math.max(0,e.hp/e.max)*e.bw;}
