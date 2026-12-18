@@ -34,7 +34,7 @@ export function values(h,id,rank=h.classProgress.ranks[id]){
 export function loadout(h){
   syncSkills(h);
   // id, effect, look and rank ride along so the game and the ability engine know what to run and how it looks.
-  return Object.fromEntries(Object.entries(slotsFor(h)).map(([k,id])=>[k,{...values(h,id),id,name:ABILITIES[id].name,effect:ABILITIES[id].effect,look:ABILITIES[id].look,rank:h.classProgress.ranks[id]||0}]));
+  return Object.fromEntries(Object.entries(slotsFor(h)).map(([k,id])=>[k,{...values(h,id),id,name:ABILITIES[id].name,icon:ABILITIES[id].icon,effect:ABILITIES[id].effect,look:ABILITIES[id].look,rank:h.classProgress.ranks[id]||0}]));
 }
 export function rankUp(h,id){
   const p=syncSkills(h),rank=p.ranks[id];

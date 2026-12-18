@@ -5,7 +5,7 @@
 //   named = Epic, the top tier for one-of-a-kind items like Last Watch (later: quest rewards with their own effects).
 export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:'#6aa8ff',m:1.3,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.7,a:2},
   epic:{n:'Rare',c:'#ffd84a',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Epic',c:'#c77dff',m:3,a:0}};
-export const SLOTS={weapon:{n:'Weapon',i:'🗡️',w:0,names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer']},head:{n:'Helmet',i:'🪖',w:1,names:['Helm','Sallet','Barbute']},
+export const SLOTS={weapon:{n:'Weapon',i:'🗡️',w:0,names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger']},head:{n:'Helmet',i:'🪖',w:1,names:['Helm','Sallet','Barbute']},
   chest:{n:'Chest',i:'🦺',w:1.4,names:['Breastplate','Hauberk','Cuirass']},shoulders:{n:'Shoulders',i:'🎖️',w:.8,names:['Pauldrons','Spaulders']},
   hands:{n:'Gloves',i:'🧤',w:.7,names:['Gauntlets','Grips']},legs:{n:'Legs',i:'👖',w:1.1,names:['Greaves','Legplates']},feet:{n:'Boots',i:'🥾',w:.7,names:['Sabatons','Treads']},
   // Jewelry and the off-hand. count = how many of that slot the hero has (ring count:2 gives a second ring slot, "Ring 2").
@@ -14,7 +14,11 @@ export const SLOTS={weapon:{n:'Weapon',i:'🗡️',w:0,names:['Cutlass','Broadsw
 // Where each slot sits on the character sheet: L = left of the hero, R = right, B = under the feet. Order here = order on the page.
 export const SHEET={L:['head','ear','shoulders','chest'],R:['hands','legs','feet','ring'],B:['weapon','off']};
 // Weapons: every weapon is one- or two-handed. Names not listed in TWO_HANDED are one-handed.
-export const TWO_HANDED=['Greatsword','Warhammer'];
+export const TWO_HANDED=['Greatsword','Warhammer','Longbow'];
+// Weapon kinds: a weapon drop only rolls kinds the hero's class can use (weapons in js/data/classes.js).
+export const WEAPON_KIND={Cutlass:'sword',Broadsword:'sword',Sabre:'sword',Greatsword:'sword',Warhammer:'mace','Battle Axe':'axe',
+  Staff:'staff',Wand:'wand',Longbow:'bow',Dagger:'daggers'};
+export const weaponNamesFor=kinds=>{const n=SLOTS.weapon.names.filter(x=>kinds?.includes(WEAPON_KIND[x]));return n.length?n:SLOTS.weapon.names;};
 // Off-hand items. base = the main stat it rolls; which classes may hold each kind is in js/data/classes.js (offhand).
 export const OFFHAND={shield:{n:'Shield',i:'🛡️',base:'hp',w:1.2,names:['Buckler','Kite Shield','Tower Shield']},
   orb:{n:'Orb',i:'🔮',base:'crit',w:1,names:['Orb','Scrying Orb']},

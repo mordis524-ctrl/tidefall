@@ -20,7 +20,7 @@ export const ABILITY_RANK_RULES = {
 export const ABILITIES = {
   // Warrior: rank zero matches the live prototype.
   cleave: {
-    name: 'Cleave', owner: 'warrior', slot: 'Q', effect: 'arcDamage',
+    name: 'Cleave', icon: 'cleave', owner: 'warrior', slot: 'Q', effect: 'arcDamage',
     base: { cooldownSeconds: CD.Q, damageMultiplier: 1.8, rangeM: 3.4, arcDegrees: 120, knockback: 4 },
     ranks: [
       { set: { damageMultiplier: 2.0 } }, // 180% -> 200% damage
@@ -29,7 +29,7 @@ export const ABILITIES = {
     ],
   },
   spinAttack: {
-    name: 'Spin Attack', owner: 'warrior', slot: 'W', effect: 'movingPulseDamage',
+    name: 'Spin Attack', icon: 'spin', owner: 'warrior', slot: 'W', effect: 'movingPulseDamage',
     base: { cooldownSeconds: CD.W, damageMultiplierPerTick: .7, durationSeconds: 2, tickSeconds: .25, radiusM: 3, knockback: 2, moveSpeedMps: 5 },
     ranks: [
       { set: { damageMultiplierPerTick: .76 } },
@@ -38,7 +38,7 @@ export const ABILITIES = {
     ],
   },
   jumpAttack: {
-    name: 'Jump Attack', owner: 'warrior', slot: 'E', effect: 'leapImpact',
+    name: 'Jump Attack', icon: 'jump', owner: 'warrior', slot: 'E', effect: 'leapImpact',
     base: { cooldownSeconds: CD.E, damageMultiplier: 2.2, rangeM: 9, radiusM: 4, durationSeconds: .45, heightM: 2.6, knockback: 7, stunSeconds: .6, crabFlipSeconds: 3, selfShieldDamageMultiplier: 0, shieldSeconds: 3 },
     ranks: [
       { set: { damageMultiplier: 2.4 } },
@@ -47,7 +47,7 @@ export const ABILITIES = {
     ],
   },
   warCry: {
-    name: 'War Cry', owner: 'warrior', slot: 'R', effect: 'rallyImpact',
+    name: 'War Cry', icon: 'warcry', owner: 'warrior', slot: 'R', effect: 'rallyImpact',
     base: { cooldownSeconds: CD.R, damageMultiplier: 2.6, radiusM: 7.5, knockback: 6, stunSeconds: 2, selfBuffSeconds: 8, selfDamageMultiplier: 2, allyShieldMaxHpFraction: 0, allyShieldSeconds: 4 },
     ranks: [
       { set: { damageMultiplier: 2.9 } },
@@ -97,7 +97,7 @@ export const ABILITIES = {
   },
   // Mage: base fire/ice/lightning identities with a healing path available.
   firebolt: {
-    name: 'Firebolt', owner: 'mage', slot: 'Q', effect: 'projectileSplash',
+    name: 'Firebolt', icon: 'firebolt', owner: 'mage', slot: 'Q', effect: 'projectileSplash',
     // look = Animation Library ids: travel (the flying orb), impact (the burst). A Poison Bolt = copy this, new name, new looks, burn numbers.
     look: { travel: 'fireOrb', impact: 'fire', sound: 'arrow', impactSound: 'slam' },
     base: { cooldownSeconds: 3, rangeM: 11, damageMultiplier: 1.65, splashRadiusM: 1.8, splashDamageMultiplier: .5, burnDamageMultiplierPerTick: 0, burnSeconds: 0, burnTickSeconds: 1, speedMps: 16, hitRadiusM: .6, knockback: 2 },
@@ -108,7 +108,7 @@ export const ABILITIES = {
     ],
   },
   frostNova: {
-    name: 'Frost Nova', owner: 'mage', slot: 'W', effect: 'radialDamageSlow',
+    name: 'Frost Nova', icon: 'frostnova', owner: 'mage', slot: 'W', effect: 'radialDamageSlow',
     look: { cast: 'ice', ring: 'wave', impact: null, sound: 'slam' },
     base: { cooldownSeconds: 8, damageMultiplier: 1.55, radiusM: 4, slowFraction: .30, slowSeconds: 3, allyHealDamageMultiplier: 0 },
     ranks: [
@@ -118,7 +118,7 @@ export const ABILITIES = {
     ],
   },
   arcStep: {
-    name: 'Arc Step', owner: 'mage', slot: 'E', effect: 'blinkImpact',
+    name: 'Arc Step', icon: 'arcstep', owner: 'mage', slot: 'E', effect: 'blinkImpact',
     look: { cast: null, arrive: 'bolt', impact: null, sound: 'jump' },
     base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.1, selfShieldDamageMultiplier: .8, shieldSeconds: 3 },
     ranks: [
@@ -128,7 +128,7 @@ export const ABILITIES = {
     ],
   },
   stormfall: {
-    name: 'Stormfall', owner: 'mage', slot: 'R', effect: 'groundPulseDamage',
+    name: 'Stormfall', icon: 'stormfall', owner: 'mage', slot: 'R', effect: 'groundPulseDamage',
     look: { area: 'wave', tick: 'bolt', sound: 'warcry', tickSound: 'slam' },
     base: { cooldownSeconds: 60, castRangeM: 10, radiusM: 5, durationSeconds: 4, tickSeconds: .5, damageMultiplierPerTick: .75, allyHealDamageMultiplierPerTick: 0 },
     ranks: [

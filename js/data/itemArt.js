@@ -27,6 +27,8 @@ export const ITEM_ART = {
   'Orb': 'orb.png', 'Scrying Orb': 'orb.png',
   'Skull': 'skull.png', 'Grinning Skull': 'skull.png',
   'Tome': 'tome.png', 'Codex': 'tome.png', 'Grimoire': 'tome.png',
+  // Meshy gear (models in assets/models/gear/, pictures rendered from the models).
+  'Staff': 'staff.png', 'Wand': 'wand.png', 'Longbow': 'longbow.png', 'Dagger': 'dagger.png', 'Battle Axe': 'battleaxe.png',
 };
 
 // Highlight, shell, shadow, markings, jewel. Add a row for each new pet.

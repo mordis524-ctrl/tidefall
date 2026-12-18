@@ -5,7 +5,7 @@ export const CLASSES = {
   warrior: {
     name: 'Warrior', status: 'live', role: 'frontline melee / tank',
     identity: 'Charge into a pack, sweep enemies aside and rally for a burst of damage.',
-    weapons: ['sword'], armor: 'heavy',
+    weapons: ['sword', 'mace', 'axe'], armor: 'heavy',
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['shield'], powers: [],
     // Existing level-one save/runtime defaults, not a retroactive migration.
@@ -18,21 +18,26 @@ export const CLASSES = {
     name: 'Ranger', status: 'planned', role: 'ranged damage / control',
     identity: 'Line up packs with piercing arrows, lay down volleys and keep distance.',
     weapons: ['bow'], armor: 'medium',
+    heldWeapon: 'longbow',
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: [], powers: [],
     startingStats: { maxHp: 170, dmg: 20, crit: .14, ms: .05, regen: 1.8 },
-    basicAttack: { rangeM: 8, hitRangeM: 8.5, intervalSeconds: .56, damageMultiplier: 1 },
+    basicAttack: { rangeM: 8, hitRangeM: 8.5, intervalSeconds: .56, damageMultiplier: 1,
+      bolt: { speedMps: 24, hitRadiusM: .45, knockback: .5, look: { travel: 'arrowShot', sound: 'arrow', impactSound: 'hit' } } },
     loadout: { Q: 'piercingShot', W: 'arrowRain', E: 'quickstep', R: 'starVolley' },
     companion: { maxActive: 1, outputBudget: 1 },
   },
   mage: {
     name: 'Mage', status: 'planned', role: 'elemental area damage / support',
     identity: 'Cast elemental spells, slow crowds and blink to safety; specialize into a battle healer.',
-    weapons: ['staff'], armor: 'cloth',
+    weapons: ['staff', 'wand'], armor: 'cloth',
+    heldWeapon: 'staff',   // the 3D weapon in the hero's hand (WEAPONS in js/weapons.js),
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['orb', 'skull', 'tome'], powers: [],
     startingStats: { maxHp: 155, dmg: 23, crit: .10, ms: 0, regen: 1.6 },
-    basicAttack: { rangeM: 7, hitRangeM: 7.5, intervalSeconds: .65, damageMultiplier: 1 },
+    // bolt = a ranged basic attack: a projectile the ability engine flies (same rules as Firebolt, no splash).
+    basicAttack: { rangeM: 7, hitRangeM: 7.5, intervalSeconds: .65, damageMultiplier: 1,
+      bolt: { speedMps: 18, hitRadiusM: .5, knockback: .6, look: { travel: 'arcaneBolt', impact: 'arcanePop', sound: 'arrow', impactSound: 'hit' } } },
     loadout: { Q: 'firebolt', W: 'frostNova', E: 'arcStep', R: 'stormfall' },
     companion: { maxActive: 1, outputBudget: 1 },
   },
@@ -40,6 +45,7 @@ export const CLASSES = {
     name: 'Rogue', status: 'planned', role: 'mobile melee / poison damage',
     identity: 'Slip through openings, apply poison and strike isolated foes before retreating.',
     weapons: ['daggers'], armor: 'light',
+    heldWeapon: 'dagger',
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: [], powers: ['dualWield'],
     startingStats: { maxHp: 165, dmg: 18, crit: .18, ms: .08, regen: 1.7 },
@@ -50,11 +56,12 @@ export const CLASSES = {
   keeper: {
     name: 'Keeper', status: 'planned', role: 'companion support / flexible damage',
     identity: 'Fight alongside a small pack, protect friends and direct a single shared companion budget.',
-    weapons: ['totemStaff'], armor: 'medium',
+    weapons: ['totemStaff', 'staff'], armor: 'medium',
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['orb', 'skull', 'tome'], powers: [],
     startingStats: { maxHp: 185, dmg: 19, crit: .10, ms: .02, regen: 2 },
-    basicAttack: { rangeM: 5.5, hitRangeM: 6, intervalSeconds: .60, damageMultiplier: 1 },
+    basicAttack: { rangeM: 5.5, hitRangeM: 6, intervalSeconds: .60, damageMultiplier: 1,
+      bolt: { speedMps: 18, hitRadiusM: .5, knockback: .6, look: { travel: 'arcaneBolt', impact: 'arcanePop', sound: 'arrow', impactSound: 'hit' } } },
     loadout: { Q: 'briarLash', W: 'packSignal', E: 'guardianBond', R: 'wildheartBloom' },
     // Matches docs/design/pets.md. Divide output, never clone it per companion.
     companion: { maxActive: 3, outputBudget: 1.2 },

@@ -11,6 +11,12 @@ import { toonOf, outline } from './core.js';
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
+  // Meshy gear (2026-12-18): which item names use each model is in GEAR (js/data/gear.js).
+  staff: { name: 'Mage Staff', url: 'assets/models/gear/staff.glb', length: 1.5 },
+  wand: { name: 'Star Wand', url: 'assets/models/gear/wand.glb', length: .55 },
+  longbow: { name: 'Longbow', url: 'assets/models/gear/longbow.glb', length: 1.3 },
+  dagger: { name: 'Dagger', url: 'assets/models/gear/dagger.glb', length: .6 },
+  battleaxe: { name: 'Battle Axe', url: 'assets/models/gear/battleaxe.glb', length: .95 },
 };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }

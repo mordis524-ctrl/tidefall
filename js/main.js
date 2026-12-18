@@ -35,7 +35,7 @@ import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
 import { spawnStats, attackScale, legendaryChance, RULES } from './data/creatorStats.js';
 import { ENEMIES } from './data/enemies.js';
-import { RAR,SLOTS,PREFIX,STAT,NAMED,OFFHAND,TWO_HANDED,HANDS } from './data/items.js';
+import { RAR,SLOTS,PREFIX,STAT,NAMED,OFFHAND,TWO_HANDED,HANDS,weaponNamesFor } from './data/items.js';
 import { CLASSES } from './data/classes.js';
 import { planEquip,settle,gearStats,slotKeys,sheetKeys,keyLabel,handsText,cantUse,twoHanded,powers } from './equip.js';
 import {firstBoss} from './save.js';
@@ -302,11 +302,13 @@ function killEnemy(e){
 const pick=a=>a[Math.floor(rng()*a.length)];
 function rollRarity(){const r=rng();if(r>=1-legendaryChance(ZONE.id))return 'legendary';return r<.5?'common':r<.8?'magic':r<.94?'rare':'epic';}
 // Off-hand drops only roll kinds the hero's class can hold; a class with none never gets off-hand drops.
+// BASIC ATTACK: range, speed and (for casters) the projectile come from the hero's class (basicAttack in js/data/classes.js).
+const basicAttack=()=>CLASSES[hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;
 const offKinds=()=>CLASSES[hero?.cls||'warrior']?.offhand||[];
 function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS).filter(k=>k!=='off'||offKinds().length));
   const kind=slot==='off'?pick(offKinds().length?offKinds():Object.keys(OFFHAND)):null;
   const R0=RAR[rk],S=kind?OFFHAND[kind]:SLOTS[slot],lv=Math.max(1,wave);const stats={};
-  const name=pick(S.names),two=slot==='weapon'&&TWO_HANDED.includes(name);
+  const name=pick(slot==='weapon'?weaponNamesFor(CLASSES[hero?.cls||'warrior']?.weapons):S.names),two=slot==='weapon'&&TWO_HANDED.includes(name);
   const base=slot==='weapon'?'dmg':S.base||'hp';
   stats[base]=base==='dmg'?Math.round((4+lv*1.5)*R0.m*(slot==='weapon'?(two?HANDS.twoHandDamage:1):S.w))
     :base==='crit'?Math.max(1,Math.round((3+lv*.2)*R0.m*S.w))/100
@@ -465,9 +467,11 @@ const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb'
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
 function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
-function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null});if(h.colors)applyColors(h.colors);}
+function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null,weapon:CLASSES[h.cls]?.heldWeapon});if(h.colors)applyColors(h.colors);}
 // TRAVEL: only real heroes record the current preset.
-function applyHero(h){hero=h;kit=loadout(h);if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
+// ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
+function setBarIcons(){for(const k of ['Q','W','E','R']){const ic=kit[k]?.icon,img=$('a'+k).querySelector('img');if(ic)img.src='assets/icons/'+ic+'.png';}}
+function applyHero(h){hero=h;kit=loadout(h);setBarIcons();if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
@@ -504,7 +508,7 @@ function showSkills(){
     const ok=action==='rank'?rankUp(hero,id):action==='refund'?refund(hero,IS_TOWN):choose(hero,id,second,IS_TOWN);
     if(!ok)return;
     st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
-    kit=loadout(hero);saveNow();showSkills();
+    kit=loadout(hero);setBarIcons();saveNow();showSkills();
   });
 }
 const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
@@ -533,7 +537,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 let editorTick=null;
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
 else if(['wave','boss','hp','play','lab'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;applyHero(h);}restartRun();quickHero=true;
-  if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
+  if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
 else {const arriving=arrivingHero(PARAMS,ZONE.id);if(arriving){playSaved(arriving);}else toTitle();}
@@ -572,12 +576,15 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       dir.set(0,0,0);
       if(st.target){const e=st.target;if(e.dead){st.target=held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
           const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
-          if(d>1.9){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=.48;st.swing=.25;st.hit={e,t:.1};sfx('swing');}}}}
+          const B=basicAttack();
+          if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds;st.swing=.25;
+            if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
+            else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
       if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'));const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
-    if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<2.4){visuals.strike(pp, e.g.position);damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
+    if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM){visuals.strike(pp, e.g.position);damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
     if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;if(st.spinTick<=0){st.spinTick=(st.spinA||kit.W).tickSeconds;sfx('swing');
         for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||kit.W).radiusM)damageEnemy(e,st.dmg*(st.spinA||kit.W).damageMultiplierPerTick,pp,(st.spinA||kit.W).knockback);}}
     const sw=walking?Math.sin(walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(t*3)*.05;

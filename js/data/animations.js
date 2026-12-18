@@ -86,6 +86,14 @@ export const ANIMATIONS = [
   { id: 'arrowShot', name: 'Piercing arrow (projectile)', draw: 'orb', levels: {}, settings: {
     color: [2.4, 1.7, .45], edge: [3, 3, 2.2], glow: 1, size: .14, height: 1, count: 10, flashSize: 3, spin: 0, duration: 1
   } },
+  // Mage basic attack (classes.js mage.basicAttack.bolt): a small arcane orb and a little burst where it lands.
+  { id: 'arcaneBolt', name: 'Arcane bolt (projectile)', draw: 'orb', levels: {}, settings: {
+    color: [1.5, .45, 3], edge: [2.2, 2.8, 3], glow: 1.1, size: .2, height: 1, count: 6, flashSize: 3, spin: 10, duration: 1
+  } },
+  { id: 'arcanePop', name: 'Arcane burst (small)', draw: 'fire', levels: {}, settings: {
+    color: [1.3, .35, 2.8], edge: [2.2, 2.6, 3], glow: 1.1, radius: 1, duration: .38,
+    count: 10, size: .24, length: .9, lift: 1.1
+  } },
   { id: 'pillar', name: 'Holy light pillar', draw: 'pillar', levels: {}, settings: {
     color: gold, edge: [3, 2.7, 1.6], glow: 1.2, radius: 1.5, duration: 1.15,
     height: 8, count: 8, thickness: .09, flashSize: 5
