@@ -40,7 +40,9 @@ function caveAtmosphere(ctx, fog) {
 
 export const CAVE_KIT = {
   // The whole cave model. modelScale = world units per model unit (not "scale": every piece's scale already means resize the whole piece); lakeY = the model's walkable floor height (put at y 0).
-  caveShell(ctx, { file, modelScale = 36, lakeY = 0, fog = '#26306e' }) {
+  caveShell(ctx, { file, modelScale = 36, lakeY = 0, fog = '#26306e', cutaway = true, cutRadius = 4.5 }) {
+    // cutaway: true hides rock between the camera and the hero (see-through circle); set false on a level that should keep its walls solid. cutRadius = width of the circle.
+    CUT.radius.value = cutRadius;
     caveAtmosphere(ctx, fog);
     const root = new T.Group(); ctx.scene.add(root);
     loader.load(file, g => {
@@ -49,7 +51,7 @@ export const CAVE_KIT = {
         if (!o.isMesh) return;
         o.receiveShadow = true; o.castShadow = false;
         const m = o.material; if (m.map) m.map.anisotropy = 4;
-        m.envMapIntensity = .55; m.side = T.DoubleSide; addCutaway(m);   // two-sided: a cut shows rock, not sky
+        m.envMapIntensity = .55; m.side = T.DoubleSide; if (cutaway) addCutaway(m);   // two-sided: a cut shows rock, not sky
       });
       root.add(g.scene);
     }, undefined, e => console.warn('Cave model failed to load', e));

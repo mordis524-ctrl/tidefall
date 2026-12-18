@@ -1241,3 +1241,21 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - In Creator, choose Stats Editor. Edit Warrior damage as a percentage of weapon damage per hit. Mob and boss rows set base health, damage, speed range and level. Reset to default restores a row; Save stats applies changes for the next play session.
 - Global settings and per-level options use tf_creator_stats_v1. Play the saved Creator level to try its fixed or party-average mob level and Hard mode. Default mob row levels preserve wave growth. The solo party uses the active hero. Each extra level adds 10% health and 5% damage before Hard mode. Hard mode adds 50% health and 25% damage to mobs and bosses, and raises random gear's legendary chance from 1% to 5%.
 - Tested default stats for every enemy at waves 0-3, rank scaling, form save/reopen/reset, fixed and party levels, Hard mode and hero-save isolation in Node with a simulated form. Edge returned no rendered Creator page, so a live browser and console check is pending. Rating 8/10 pending visual review.
+
+## 2026-12-18 — Claude: cave fixes (mob in the wall, per-level see-through)
+- **Mob stuck in the wall, cause:** new enemies spawn with a random offset, and in the cave that could land one on the grass bank, where it could never move. Also the lake outline hugged the bank. Fixes: `safeSpot()` in `js/main.js` retries spawns (and boss crew) until the spot is walkable and at least 1.3 from the edge; enemies now keep about 0.9 (times their size) off the edge and slide along it instead of freezing; the cave outline is smoothed (89 to 356 points); one spawn point that sat on the edge moved from [10,-12] to [8,-10]. New `edgeDist(x,z)` in `js/world.js` (distance to the walk outline).
+- **See-through circle is now a per-level setting:** `cutaway:true` (default) and `cutRadius:4.5` on the `caveShell` piece in the zone file. Set `cutaway:false` for solid walls. Look is unchanged.
+- Checked: lint clean; 30 seconds of play with the hero at the west bank, 425 enemy samples, none outside, closest to the edge 0.9; Frost Troll run has no errors. Not checked: `cutaway:false` visually, real-GPU speed.
+- Owner chose to skip the walk-area editor for now (small job later if wanted).
+
+## Owner ideas to keep (not built) - 2026-12-18
+- **Dark torch level:** a level that is dark, where you only see inside your own circle (a torch). Fits the per-level see-through setting.
+- **Mob level scaling, per level:** "scales with party" (party average plus an offset, default 2) or "fixed level"; **Hard mode** per level with better rewards and a higher legendary chance. Chat's Stats Editor job (branch chat-stats-editor) adds the settings.
+- **Next for Chat:** (1) Stats Editor, (2) animation list and a picker in Creator to assign an animation to each ability, plus a better War Cry look and new classes' attack animations (owner will describe each look).
+- **Cave style pass:** code can grade color, fog, lights and add our props/water; sharper rock texture would need a Meshy retexture.
+
+## 2026-12-18 — Claude: reviewed and merged chat-stats-editor
+- Merged with two small conflicts fixed (the imports line in `js/main.js`, and HANDOFF). Lint clean, `check-pass-10` passes. Chat's branch was based on the commit before my cave fix, so it was merged, not fast-forwarded.
+- Checked in Node: with no edits, every enemy's health and damage for waves 0-5 equal the old numbers; legendary chance is still 1%; party scaling (average 11 + 2 = level 13) and fixed level work. Checked in Chrome: Stats Editor opens from Creator, a Sailor health edit and a level setting (Fixed 5 + Hard) saved to `tf_creator_stats_v1`, and the saved level plays with the new numbers (Sailor health 225, level 5). No page errors. Cave fix still passes after the merge.
+- Rating 8.5/10. Works and keeps old balance. Below 9 because the form is plain (dark number boxes on a cream panel, long single list), and Hard mode has no reward screen yet. Stats are stored per browser; per-level settings use the saved level's id.
+- Heads up: Stats Editor opens only in Creator; to play a saved level use `?zone=custom:<id>`.
