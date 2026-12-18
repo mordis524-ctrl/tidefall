@@ -36,6 +36,7 @@ export const APPLEBELL_GREEN = {
 
     // North: expedition gate, sanctuary, glass-fruit tree, trophies.
     building('Gate',0,-22),
+    at('zonePortal',0,-17.7,{destination:'choose',label:'Expedition Portal'}),
     building('Sanctuary',-14,-13),
     building('WishTree',-4.8,-10.8),
     building('Hall',14,-13),

@@ -25,6 +25,8 @@ export const PALETTE = [
     { label: 'Icicles', piece: { type: 'icicles', length: 2, count: 7 } },
   ] },
   { group: 'Lights and decor', items: [
+    // TRAVEL: destination and label are editable text options in the creator.
+    { label: 'Zone portal', piece: { type: 'zonePortal', destination: 'choose', label: 'Travel portal' } },
     { label: 'Torch', piece: { type: 'torch' } },
     { label: 'Banner', piece: { type: 'banner', color: '#b02e4e' } },
     { label: 'Rune circle', piece: { type: 'runeDais' } },

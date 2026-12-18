@@ -49,5 +49,7 @@ export const DROWNED_KEEP = {
     { type: 'wreck', x: 15, z: 44 },
     { type: 'sea', z: 60 },
     { type: 'motes' },
+    // TRAVEL: a safe return point just east of the arrival.
+    { type: 'zonePortal', x: 5, z: 10, destination: 'applebellGreen', label: 'Applebell Green' },
   ],
 };
