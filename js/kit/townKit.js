@@ -438,7 +438,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
       round(wood,0,1.48,0,.15,3,.15);
       round(slate,0,.26,0,.31,.51,.31);
       round(gold,0,.52,0,.24,.09,.24);
-      edged(oak,.33,2.95,0,1.18,.14,.18);
+      edged(oak,.22,2.95,0,.96,.14,.18);   // arm ends inside the lamp shade (did poke out past it)
       block(wood,.2,2.68,0,.1,.5,.11,Math.PI/4);   // brace from the post up to the underside of the arm
       if(village)fireflies(ctx,x,z);
       shade(0,0,2.2,1.8);

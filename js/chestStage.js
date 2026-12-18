@@ -1,70 +1,100 @@
 // Renderer boundary for assets/models/ui/chest.glb. Keep the button as the
 // interaction target, and return {element, open, dispose} from either renderer.
-// The 3D chest (Meshy "Legendary Chest") draws in its own small canvas over the drawn chest; if the model or
-// WebGL fails, the drawn SVG chest below stays. Its stone texture is recolored by brightness: dark = deep purple,
-// light raised trim = gold, and it glows in the best item's rarity color.
+// The 3D chest (made in Meshy with a clean lid seam) draws in its own small canvas over the drawn chest; if the
+// model or WebGL fails, the drawn SVG chest below stays. The lid is split off at SEAM and swings open on a hinge,
+// with light in the best item's rarity color pouring out.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const CHEST_URL = 'assets/models/ui/chest.glb';
-const PALETTE = { low: '#2a1542', mid: '#7b3fa0', high: '#e89a1c' };   // dark, middle, light (recolor of the stone)
+// SEAM: where the lid meets the base, as a share of the chest's height from the bottom (0 = floor, 1 = top).
+// Triangles above it become the lid, which swings open on a hinge along the back edge.
+const SEAM = .62, OPEN_ANGLE = 1.95, OPEN_MS = 700;
 let chestModel;   // Promise of the loaded scene, shared by every opening
 const loadChest = () => chestModel ??= new GLTFLoader().loadAsync(CHEST_URL).then(g => g.scene);
 
-function recolor(material, glow) {
-  material.metalness = .25; material.roughness = .55; material.normalScale?.set(1.4, 1.4);
-  material.onBeforeCompile = s => {
-    s.uniforms.cLow = { value: new THREE.Color(PALETTE.low) };
-    s.uniforms.cMid = { value: new THREE.Color(PALETTE.mid) };
-    s.uniforms.cHigh = { value: new THREE.Color(PALETTE.high) };
-    s.uniforms.cGlow = glow;
-    s.vertexShader = 'varying vec3 vObj;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vObj = position;');
-    // Gold parts by shape (model units, chest about 2 wide): wings and crest on top, corner posts, feet, front emblem.
-    // Everything else is purple wood. The stone texture's brightness stays as painted detail.
-    s.fragmentShader = 'uniform vec3 cLow,cMid,cHigh,cGlow;\nvarying vec3 vObj;\n' + s.fragmentShader
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        { float l = smoothstep(.02, .35, dot(diffuseColor.rgb, vec3(.3,.59,.11)));
-          float gold = max(max(smoothstep(.4, .48, vObj.y), smoothstep(.84, .9, abs(vObj.x))), max(smoothstep(-.7, -.76, vObj.y),
-            smoothstep(.22, .17, abs(vObj.x)) * smoothstep(.5, .56, vObj.z) * step(-.5, vObj.y)));
-          vec3 wood = mix(cLow, cMid, l);
-          vec3 trim = cHigh * (.45 + .75 * l);
-          diffuseColor.rgb = mix(wood, trim, gold); diffuseColor.a = 1.; }`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += cGlow;`);
+// Split one mesh into base and lid by triangle center height (model space).
+function splitAtSeam(mesh, seamY) {
+  const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+  const pos = g.attributes.position, keep = { base: [], lid: [] };
+  for (let i = 0; i < pos.count; i += 3) {
+    const y = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
+    (y > seamY ? keep.lid : keep.base).push(i);
+  }
+  const part = list => {
+    const out = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(g.attributes)) {
+      const n = attr.itemSize, arr = new attr.array.constructor(list.length * 3 * n);
+      list.forEach((i, k) => { for (let v = 0; v < 3; v++) for (let c = 0; c < n; c++) arr[(k * 3 + v) * n + c] = attr.array[(i + v) * n + c]; });
+      out.setAttribute(name, new THREE.BufferAttribute(arr, n, attr.normalized));
+    }
+    return out;
   };
-  material.needsUpdate = true;
+  return { base: part(keep.base), lid: part(keep.lid) };
+}
+
+// Soft round light used for the glow that pours out when the lid opens.
+function glowSprite(color) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, '#ffffff'); r.addColorStop(.25, color); r.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = r; x.fillRect(0, 0, 128, 128);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+  return s;
 }
 
 function chest3d(element, color) {
   const canvas = document.createElement('canvas'); canvas.className = 'chest3d';
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: false }); } catch { return null; }
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1.26, .1, 30);
-  cam.position.set(0, 1.4, 5.6); cam.lookAt(0, .05, 0);
-  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x4a2c66, 1.8));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2.5, 3.5, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(new THREE.Color(color), 3); rim.position.set(-3, 2, -3); scene.add(rim);
+  cam.position.set(0, 1.5, 5.4); cam.lookAt(0, .1, 0);
+  scene.add(new THREE.HemisphereLight(0xfff1dc, 0x4a2c66, 2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 3.5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(new THREE.Color(color), 2.5); rim.position.set(-3, 2, -3); scene.add(rim);
+  const inner = new THREE.PointLight(new THREE.Color(color), 0, 6); scene.add(inner);
   const pivot = new THREE.Group(); scene.add(pivot);
-  const glow = { value: new THREE.Color(color).multiplyScalar(.03) };
+  const hinge = new THREE.Group(), beam = glowSprite(color);
   let live = true, start = performance.now(), opening = 0, raf = 0;
   loadChest().then(src => {
     if (!live) return;
     const m = src.clone(true);
-    m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); recolor(o.material, glow); } });
-    pivot.add(m); element.classList.add('has3d');
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    const k = 2.1 / Math.max(size.x, size.y, size.z);   // about 2 units wide on screen
+    const holder = new THREE.Group(); holder.scale.setScalar(k); holder.position.set(-mid.x * k, -box.min.y * k - .8, -mid.z * k);
+    pivot.add(holder);
+    m.updateMatrixWorld(true);
+    m.traverse(o => {
+      if (!o.isMesh) return;
+      const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      const tmp = new THREE.Mesh(geo, o.material), seamY = box.min.y + size.y * SEAM;
+      const { base, lid } = splitAtSeam(tmp, seamY);
+      const mat = o.material.clone(); mat.side = THREE.DoubleSide;
+      holder.add(new THREE.Mesh(base, mat));
+      // Hinge along the back top edge of the base; the lid hangs from it.
+      hinge.position.set(0, seamY, box.min.z); holder.add(hinge);
+      const lidMesh = new THREE.Mesh(lid, mat); lidMesh.position.set(0, -seamY, -box.min.z); hinge.add(lidMesh);
+      beam.position.set(mid.x, seamY + size.y * .05, mid.z); beam.scale.setScalar(size.x * .2); holder.add(beam);
+      inner.position.set(0, (seamY - box.min.y) * k - .8 + .3, 0);
+    });
+    element.classList.add('has3d');
     const tick = now => {
       if (!live) return;
       const t = (now - start) / 1000, w = canvas.clientWidth, h = canvas.clientHeight;
-      if (w && h && (canvas.width !== Math.round(w * devicePixelRatio))) { renderer.setPixelRatio(devicePixelRatio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      if (w && h && canvas.width !== Math.round(w * devicePixelRatio)) { renderer.setPixelRatio(devicePixelRatio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
       if (opening) {
-        const k = Math.min(1, (now - opening) / 700);
-        pivot.rotation.z = Math.sin(k * 40) * .09 * (1 - k);                 // rattle
-        pivot.scale.setScalar(1 + .28 * k * k); pivot.position.y = .3 * k;   // swell and rise
-        glow.value.set(color).multiplyScalar(.06 + 1.4 * k * k);             // burst of rarity light
+        const p = Math.min(1, (now - opening) / OPEN_MS);
+        const rattle = p < .35 ? Math.sin(p * 90) * .05 * (1 - p / .35) : 0;
+        const lift = THREE.MathUtils.smoothstep(p, .3, 1);
+        pivot.rotation.set(0, 0, rattle); pivot.position.y = .12 * lift;
+        hinge.rotation.x = -OPEN_ANGLE * (1 - Math.pow(1 - lift, 3));   // lid swings back
+        beam.material.opacity = .8 * lift; beam.scale.setScalar(size.x * (.3 + 1.1 * lift));
+        inner.intensity = 2.5 * lift;
       } else {
-        pivot.rotation.y = Math.sin(t * .7) * .35; pivot.position.y = Math.sin(t * 1.6) * .04;
-        glow.value.set(color).multiplyScalar(.03 + .03 * (1 + Math.sin(t * 2.4)));
+        pivot.rotation.y = Math.sin(t * .7) * .3; pivot.position.y = Math.sin(t * 1.6) * .04;
+        hinge.rotation.x = -.03 * (1 + Math.sin(t * 2.4));            // lid peeks a little: something is inside
+        beam.material.opacity = .2 + .12 * Math.sin(t * 2.4); inner.intensity = .5 + .4 * Math.sin(t * 2.4);
       }
       renderer.render(scene, cam); raf = requestAnimationFrame(tick);
     };

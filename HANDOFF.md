@@ -1352,3 +1352,9 @@ Lamps touched up, not browser-tested.
 - **Lamp brace:** the brace under the lamp arm was tilted the wrong way and poked up through the arm by the post; flipped and shortened (js/kit/townKit.js).
 - Checked in Chrome: treasure screen with the 3D chest, open, cards deal, no page errors; lamp close-up clean.
 - Rating: chest 8/10 (below 9: the gold/purple split follows the shape, not painted trim, and the lid does not open because the model is one piece); lamp fix 9.
+
+## 2026-12-18 — Claude: new Meshy treasure chest with an opening lid; lamp arm
+- **New chest** made in Meshy (text to 3D, Meshy T2.5 + Meshy 7 texture, about 15 credits; task 01a28b48-0672-74d3-a983-1ea28fd7b81b): purple wood, gold bands and corners, teal gem lock, with a straight lid seam. Shrunk 2.5 MB to 0.33 MB, replacing `assets/models/ui/chest.glb` (the grey stone chest and its recolor shader are gone).
+- **Opening lid:** `js/chestStage.js` splits the model at `SEAM` (0.62 of its height) into base and lid by triangle height, and hangs the lid on a hinge along the back edge. Idle: the chest sways and the lid peeks open a little with a faint glow. Opening (`OPEN_MS` 700): rattle, then the lid swings back (`OPEN_ANGLE`) while light in the best item's rarity color pours out (sprite + point light). The drawn SVG chest stays as the fallback.
+- **Lamp arm** shortened so it ends inside the shade (its end poked out past the shade's side).
+- Checked: the chest on its own test page (closed, mid-open, open) and on the treasure screen; no page errors; lamp close-up. Rating: chest 8.5 (below 9: the lid's inside shows plain purple when open; on a real GPU check the swing finishes as the cards deal); lamp 9.
