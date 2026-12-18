@@ -1,5 +1,5 @@
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
-import { PETS } from '../data/pets.js';
+import { PETS, PET_RULES } from '../data/pets.js';
 import { PET_ORDER, PET_NAMES, PET_RARITY, getDrops, describeSource } from '../data/eggDrops.js';
 import { petState, hatch, equip } from './eggs.js';
 import { passiveText } from './petBonuses.js';
@@ -12,6 +12,7 @@ const species = id => PET_NAMES[id] || (PETS[id] && PETS[id].name) || id;
 
 // hooks: getHero(), equipPet(id|null), save(), setPaused(bool), toast(text)
 export function createPetUi(hooks) {
+  let selected;
   const queue = [];
   let hatching = false, fromMenu = false;   // fromMenu: the game is already paused by the pause menu
 
@@ -45,6 +46,7 @@ export function createPetUi(hooks) {
     const done = equipIt => {
       const hero = hooks.getHero(); if (!hero) return closeHatch();
       const pet = hatch(hero, id, p.querySelector('input').value);
+      if(pet)selected=id;
       if (pet && equipIt) hooks.equipPet(id);
       closeHatch();
     };
@@ -64,19 +66,33 @@ export function createPetUi(hooks) {
     const hero = hooks.getHero(); if (!hero) return;
     const p = petState(hero), box = $('petsBody');
     const eggs = p.eggs.map((id, i) => `<button type="button" class="alt eggBtn" data-egg="${i}"><span class="eggShape" style="width:24px;height:32px;${eggStyle(id)}"></span>Hatch ${species(id)} egg</button>`).join('');
-    const cards = PET_ORDER.map(id => {
-      const own = p.owned.find(o => o.id === id);
-      if (own) {
-        const on = p.active === id;
-        return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard${on ? ' active' : ''}"><img src="${thumb(id)}" alt=""><b>${own.name}</b><span class="rar">${PET_RARITY[id]} · ${species(id)}</span>
-          <small>${passiveText(id)}</small><button type="button" data-equip="${id}"${on ? ' class="alt"' : ''}>${on ? 'Following you · put away' : 'Take with me'}</button></div>`;
-      }
-      const egg = p.eggs.includes(id);
-      return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard locked"><img src="${thumb(id)}" alt=""><b>${egg ? 'An egg is waiting' : '???'}</b><span class="rar">${PET_RARITY[id]}</span><small>${egg ? 'Hatch it above' : hint(id)}</small></div>`;
+    const pet=p.owned.find(o=>o.id===selected)||p.owned.find(o=>o.id===p.active)||p.owned[0];
+    selected=pet?.id;
+    hooks.preview(pet);
+    const cards=PET_ORDER.map(id=>{
+      const own=p.owned.find(o=>o.id===id);
+      const label=own ? (p.active===id?'Following':PET_RARITY[id]) : p.eggs.includes(id)?'Egg ready':hint(id);
+      return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard ${own ? (id===selected?'active':''):'locked'}">
+        <img src="${thumb(id)}" alt="">${own?`<button data-id="${id}">${PETS[id]?.name||'Raven'}</button>`:''}<small></small></div>`;
     }).join('');
-    box.innerHTML = `${eggs ? `<div class="petEggRow">${eggs}</div>` : ''}<div class="petGrid">${cards}</div>
-      <div class="petNote">Only one pet follows you. Its small bonus works while it is out.</div>`;
-    box.querySelectorAll('[data-equip]').forEach(b => b.addEventListener('click', () => { hooks.equipPet(p.active === b.dataset.equip ? null : b.dataset.equip); hooks.save(); render(); }));
+    box.innerHTML=`<div class="petEggRow">${eggs}</div><div class="petGrid">${cards}</div>`;
+    PET_ORDER.forEach((id,i)=>{
+      const card=box.querySelectorAll('.petCard')[i], btn=card.querySelector('button');
+      card.querySelector('small').textContent=btn?(p.active===id?'Following':PET_RARITY[id]):p.eggs.includes(id)?'Egg ready':hint(id);
+      if(btn)card.onclick=()=>{selected=id;render();};
+    });
+    if(pet){
+    const d=document.createElement('section');
+    d.className='petDetail';
+    d.innerHTML=`<strong></strong> · ${species(selected)} · Lv ${pet.lvl??1}
+      <progress max="${PET_RULES.xpPerLevel}" value="${pet.xp||0}"></progress>
+      ${pet.xp||0} XP · ♥ ${pet.hearts||0}/${PET_RULES.hearts}
+      <p>${passiveText(selected)}<br>${PETS[selected]?.active.name||'Astral Ward'}</p>
+      <div class="row"><button>${p.active===selected?'Put away':'Equip'}</button><button disabled>Rename</button><button disabled>Feed</button><button disabled>Evolve</button></div>`;
+    d.querySelector('strong').textContent=pet.name;
+    d.querySelector('button').onclick=()=>{hooks.equipPet(p.active===selected?null:selected);hooks.save();render();};
+    box.append(d);
+    }
     box.querySelectorAll('[data-egg]').forEach(b => b.addEventListener('click', () => {
       const id = p.eggs[+b.dataset.egg]; p.eggs.splice(+b.dataset.egg, 1); p.eggs.unshift(id);   // hatch the one tapped
       hatchEggs([id], true);

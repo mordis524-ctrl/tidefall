@@ -190,7 +190,7 @@ export async function createMeshyPet(id) {
     life(moving);
   }
   function dispose() {
-    root.traverse(o => { if (o.isMesh && o.userData.ol) o.geometry.dispose(); });
+    root.traverse(o => { if(o.userData.ol)o.material.dispose(); else if(o.isSkinnedMesh)o.skeleton.dispose(); });
     root.removeFromParent();
   }
   return { root, update, dispose, def };
