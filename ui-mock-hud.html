@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidefall · Combat HUD</title>
+  <link rel="icon" href="assets/ui/portrait_frame.png"><link rel="stylesheet" href="css/ui-mockups.css">
+</head>
+<body class="hud">
+  <main aria-label="Combat HUD preview">
+    <header id="top">
+      <strong id="heroName">Mira</strong><span id="lvl">Level 18</span>
+      <span id="gold" class="coins">2,480 gold</span><span id="wave"><span class="combat">Wave 8</span><span class="won">Cleared</span></span>
+      <button id="bagBtn">Bag · I</button><button id="sndBtn">Sound · M</button>
+    </header>
+    <section id="bossBar" class="combat" aria-label="Boss health">
+      <div class="nm">The Drowned Captain</div>
+      <div class="bb"><i></i><b style="left:25%"></b><b style="left:50%"></b></div>
+      <span>1,890 / 4,500 HP · Phase II</span>
+    </section>
+    <fieldset class="hud-mode"><legend>Preview state</legend>
+      <label><input type="radio" name="mode" checked> Combat</label>
+      <label><input id="victory-mode" type="radio" name="mode"> Victory</label>
+    </fieldset>
+    <div id="banner"><span class="combat">Phase II</span><span class="won">Victory</span></div>
+    <div id="toast"><span class="combat">Health is low</span><span class="won">Last Watch dropped</span></div>
+    <section id="bottom" aria-label="Hero status and abilities">
+      <div class="bar" id="hpb"><i></i><span>Health · 68 / 320</span></div>
+      <div class="bar" id="xpb"><i></i><span>Level 18 · 720 / 1,000 XP</span></div>
+      <div id="abil">
+      <button id="aQ" class="ab " aria-label="Cleave, ready" >
+        <small>Q</small><img src="assets/icons/cleave.png" alt="">
+        <span class="cd" ></span>
+        <span class="ability-name">Cleave</span>
+      </button>
+      <button id="aW" class="ab " aria-label="Spin Attack, 4 seconds remaining" >
+        <small>W</small><img src="assets/icons/spin.png" alt="">
+        <span class="cd" style="--sweep:180deg">4</span>
+        <span class="ability-name">Spin Attack</span>
+      </button>
+      <button id="aE" class="ab " aria-label="Jump Attack, 7 seconds remaining" >
+        <small>E</small><img src="assets/icons/jump.png" alt="">
+        <span class="cd" style="--sweep:252deg">7</span>
+        <span class="ability-name">Jump Attack</span>
+      </button>
+      <button id="aR" class="ab ult" aria-label="War Cry, 28 seconds remaining" >
+        <small>R</small><img src="assets/icons/warcry.png" alt="">
+        <span class="cd" style="--sweep:168deg">28</span>
+        <span class="ability-name">War Cry</span>
+      </button>
+      <button id="aS" class="ab " aria-label="Dodge, ready" >
+        <small>Space</small><img src="assets/icons/dodge.png" alt="">
+        <span class="cd" ></span>
+        <span class="ability-name">Dodge</span>
+      </button>
+      <button id="aP" class="ab " aria-label="Potion, empty" disabled>
+        <small>2</small><img src="assets/icons/potion.png" alt="">
+        <span class="cd" ></span><span id="potN">0</span>
+        <span class="ability-name">Empty</span>
+      </button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

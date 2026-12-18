@@ -340,3 +340,9 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 - Static examples use the title art, UI kit, gear sheet and illustrative inline portraits. The inventory shows seven equipped slots, 12 items in 20 bag slots and a pinned Last Watch comparison. Sample heroes and comparison values are illustrative. Creation and inventory leave the 3D view open.
 - Chrome over HTTP at 1920×1080 and 1280×720 showed no console errors or layout overflow. Reviewed screenshots, checked keyboard focus and hover, confirmed 20 bag slots and smoke-tested the game title. No known mockup issues.
 - Next for Claude after review is to scope the shared styles to live menus, replace the sample markup with game data and connect heroStage in the inventory. Keep the mock background behind the live canvas.
+
+## 2026-12-17 — ChatGPT (chat-pass-8) HUD add-on
+
+- Open `ui-mock-hud.html` over HTTP. The backdrop is a 1920×1080 capture of the running courtyard with the game's HUD hidden. The shared stylesheet scopes HUD rules to `.hud`. Health, XP, boss health, phase and cooldowns are sample values.
+- Combat shows low health, ready and cooling abilities, an enlarged ultimate, and an empty potion slot. The preview radio buttons switch to the gold Victory banner, Cleared wave label and reward toast. Existing HUD IDs are retained for Claude’s integration.
+- Checked both states in Chrome at 1920×1080, including the visibility of the boss frame on victory and the spacing between the top bar and boss frame.
