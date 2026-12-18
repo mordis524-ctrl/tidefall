@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { animateTroll } from './trollMotion.js';
 
 // Local +Z follows the existing locked aim direction.
 export function addBow(body, wood) {
@@ -51,6 +52,7 @@ export function animateAttack(e, distance, jumping, time, dt) {
   }
   const model = e.mdl;
   if (!model) return;
+  if (e.def.rig === 'troll') { animateTroll(e, dt); return; }
   const { body, mixer, run, arm, rest, bow } = model;
   // Restore the sampled pose before advancing even when the run clip is paused.
   if (arm) arm.quaternion.copy(rest);

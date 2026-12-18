@@ -3,4 +3,8 @@ export const ENEMIES={
   sailor:{name:'Drowned Sailor',hp:40,hpW:8,spd:[2.8,3.8],dmg:6,dmgW:1.5,reach:1.25,atkCd:1.2,xp:12,size:1},
   archer:{name:'Drowned Archer',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,tint:'#9fd8ff'},
   captain:{name:'The Drowned Captain',hp:1500,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
+  // Ice Caverns boss: a Meshy troll with an ice mace (js/iceMace.js). rig:'troll' = custom animation (js/trollMotion.js).
+  // bossText = the lines the fight shows; crew = what the boss calls in when hurt.
+  iceTroll:{name:'The Frost Troll',hp:1800,hpW:0,spd:[2.1,2.1],dmg:18,dmgW:0,reach:3.3,atkCd:1.8,xp:450,size:2.4,boss:true,kbMul:0,model:'iceTroll',rig:'troll',
+    bossText:{rise:'The Frost Troll rises!',crew:'The cold answers its roar!',final:'The ice cracks!',tide:'Frost wave incoming! Dodge (Space) through the waves'},crew:['sailor','archer']},
   crab:{name:'Shellback Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.5,kbMul:.3}};

@@ -21,6 +21,7 @@ import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
 import { addBow, animateAttack } from './enemyMotion.js';
+import { attachIceMace } from './iceMace.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -164,12 +165,15 @@ function buildAnchor(){const a=new THREE.Group();
   const hook=new THREE.Mesh(new THREE.TorusGeometry(.5,.08,8,20,Math.PI),anchorM);hook.rotation.z=Math.PI;hook.position.y=-.55;a.add(hook);
   for(const sx of[-1,1]){const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,6),anchorM);tip.position.set(.5*sx,-.45,0);a.add(tip);}
   outline(a,.03);return a;}
-function spawnBoss(){sfx('boss');makeEnemy('captain',ZONE.bossSpawn[0],ZONE.bossSpawn[1]);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
+const bossType=()=>ZONE.boss||'captain';
+const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'The tide rises!',tide:'Tide incoming! Dodge (Space) through the waves',...e.def.bossText});
+function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
   boss.fg.visible=false;boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
-  if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();boss.anchor=attachToBone(boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
+  if(boss.mdl&&boss.def.rig==='troll'){boss.mdl.body.scale.setScalar(2.2);boss.mace=attachIceMace(boss.mdl.body,1.1);}
+  else if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();boss.anchor=attachToBone(boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
     if(!boss.anchor){an.position.set(.6,1.1,.25);boss.mdl.body.add(an);}}
   else{boss.g.scale.setScalar(2);}
-  $('bossBar').style.display='block';banner('The Drowned Captain rises!');shake=.4;$('wave').textContent='Boss';}
+  $('bossBar').querySelector('.nm').textContent=boss.def.name;$('bossBar').style.display='block';banner(bossText(boss).rise);shake=.4;$('wave').textContent='Boss';}
 function teleCircle(x,z,r,time){sfx('telegraph');const grp=new THREE.Group();
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.35,.25),transparent:true,opacity:.28,depthWrite:false,toneMapped:false}));
   const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,.3),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
@@ -181,10 +185,10 @@ function launchTides(){const axis=rng()<.5?'x':'z',dir=rng()<.5?1:-1;
       new THREE.MeshBasicMaterial({color:new THREE.Color(.35,1.5,1.7),transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
     const start=-22*dir;if(axis==='x')m.position.set(start,.85,0);else m.position.set(0,.85,start);scene.add(m);
     tides.push({m,axis,dir,pos:start,delay:1.1+k*1.1,hit:false});}
-  toast('Tide incoming! Dodge (Space) through the waves');}
+  toast(bossText(boss).tide);}
 function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.hp/e.max;
-  if(e.phase===1&&frac<.5){e.phase=2;banner('All hands on deck!');summonCrew(e,6);}
-  if(e.phase===2&&frac<.25){e.phase=3;banner('The tide rises!');e.tideT=1.5;}
+  if(e.phase===1&&frac<.5){e.phase=2;banner(bossText(e).crew);summonCrew(e,6);}
+  if(e.phase===2&&frac<.25){e.phase=3;banner(bossText(e).final);e.tideT=1.5;}
   if(e.phase>=2){e.sumT+=dt;if(e.sumT>16){e.sumT=0;if(enemies.filter(o=>!o.dead&&o!==e).length<3)summonCrew(e,4);}}
   if(e.phase>=3){e.tideT-=dt;if(e.tideT<=0){e.tideT=8;launchTides();}}
   e.melee=Math.max(0,e.melee-dt);
@@ -197,7 +201,7 @@ function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.hp/e.ma
   if(e.atk<=0&&d<9){const tl=teleCircle(pp.x,pp.z,3.3,1.15);e.slam={tl,x:pp.x,z:pp.z,t:0,time:1.15};return false;}
   if(d>e.def.reach*.9){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;return true;}
   return false;}
-function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;makeEnemy(rng()<.25?'archer':'sailor',e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3);}}
+function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;makeEnemy((e.def.crew||['sailor','archer'])[rng()<.25?1:0],e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3);}}
 function updBossSys(dt){const pp=player.position;
   for(const tl of teles){tl.t+=dt;const k=Math.min(1,tl.t/tl.time);tl.fill.scale.setScalar(tl.r*k);tl.fill.material.opacity=.18+.25*k;tl.edge.material.opacity=.6+.4*Math.sin(t*25);}
   for(let i=tides.length-1;i>=0;i--){const w=tides[i];

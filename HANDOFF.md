@@ -541,3 +541,10 @@ Started from main 6559818. All seven stages are on chat-pass-10 for Claude to re
 - Below 9: the chest is a flat drawing, small in a big empty page, with no spin or rarity-colored burst yet; cards and the small lines (17 px at 1280x720) are small, and the owner has trouble with small text; the title is bronze ink, not real foil; selected ribbon is only a thin gold edge; the item silhouettes are generic. Flip motion was not checked frame by frame.
 - Performance: only drop-shadow filters, seven petals, no big blurs; looks cheap. Real FPS is not measured (software renderer). Owner: open the Compare FPS control on your PC at 1280x720 and 1920x1080.
 - Next for Chat (after owner OK): build this look into the real menus (title, creation, hero list, pause, settings, Bag, Skills, Pets) in css/index.html, make the chest bigger with a shake, spin and rarity burst, bigger card and small text, stronger selected ribbon.
+
+## 2026-12-18 Claude: Frost Troll boss (Ice Caverns)
+- New boss `iceTroll` (Meshy model `assets/models/ice_troll.glb`, 1.7 MB, texture shrunk to 1024). `ZONE.boss` picks the boss per zone; default is still the Drowned Captain, so Drowned Keep is unchanged. Ice Caverns sets `boss:'iceTroll'`.
+- `js/iceMace.js`: code-built ice mace held in the right hand, aimed each frame (carry / overhead / slam). `js/trollMotion.js`: idle, walking, and the Attack clip scrubbed so the ground slam lands exactly when the red circle fills (strike = 1.1 s into the clip).
+- Boss lines (rise, crew, final phase, wave toast) now come from `ENEMIES.<boss>.bossText`; crew list from `crew`. The bar name is set from the enemy name. Phases and rewards work like the Captain.
+- Mace size is the 2nd number in `attachIceMace(boss.mdl.body,1.1)` in js/main.js. Ice Caverns crew is still sailors and archers until the new ice enemies arrive.
+- Tested: lint, check-pass-10, boss rise, slam telegraph, phases 2 and 3, death, no console errors. Software renderer only, so FPS not measured.

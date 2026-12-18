@@ -9,7 +9,7 @@ import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,sky
 // upperOnly: use just the upper body (Meshy's "Idle" turns the whole body around, so the legs and hips stay still).
 const HERO_F_ANIMS={idle:{url:'assets/models/anim_f_idle.glb',upperOnly:true},slash:'assets/models/anim_f_slash.glb'};
 const HERO_M_ANIMS={idle:{url:'assets/models/anim_m_idle.glb',upperOnly:true},slash:'assets/models/anim_m_slash.glb'};
-const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9},
+const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9},iceTroll:{url:'assets/models/ice_troll.glb',height:2},
   heroF:{url:'assets/models/hero_f.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroM:{url:'assets/models/hero_m.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   heroFRobe:{url:'assets/models/hero_f_robe.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroMRobe:{url:'assets/models/hero_m_robe.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS}};
 const gltfLoader=new GLTFLoader();
