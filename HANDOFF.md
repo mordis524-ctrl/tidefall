@@ -1236,3 +1236,15 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - Took the 8 PNGs and Chat's note only. His HANDOFF.md was saved with Windows line endings (CRLF), which showed as 1,220 changed lines; that part was left out. **Chat: keep LF line endings.**
 - All 8 are 320x320, 256 colors, 21-59 KB. Checked in the Bag and tooltips: no errors. Rating 9: clear at icon size and match the style; the greatsword reads bigger than the broadsword.
 - Claude fix: the longer Bag hint from the slots pass stretched the Bag page at 1280x720 so it covered the Gloves column. The hint is shorter now and wraps.
+
+## 2026-12-18 — Claude: cave fixes (mob in the wall, per-level see-through)
+- **Mob stuck in the wall, cause:** new enemies spawn with a random offset, and in the cave that could land one on the grass bank, where it could never move. Also the lake outline hugged the bank. Fixes: `safeSpot()` in `js/main.js` retries spawns (and boss crew) until the spot is walkable and at least 1.3 from the edge; enemies now keep about 0.9 (times their size) off the edge and slide along it instead of freezing; the cave outline is smoothed (89 to 356 points); one spawn point that sat on the edge moved from [10,-12] to [8,-10]. New `edgeDist(x,z)` in `js/world.js` (distance to the walk outline).
+- **See-through circle is now a per-level setting:** `cutaway:true` (default) and `cutRadius:4.5` on the `caveShell` piece in the zone file. Set `cutaway:false` for solid walls. Look is unchanged.
+- Checked: lint clean; 30 seconds of play with the hero at the west bank, 425 enemy samples, none outside, closest to the edge 0.9; Frost Troll run has no errors. Not checked: `cutaway:false` visually, real-GPU speed.
+- Owner chose to skip the walk-area editor for now (small job later if wanted).
+
+## Owner ideas to keep (not built) - 2026-12-18
+- **Dark torch level:** a level that is dark, where you only see inside your own circle (a torch). Fits the per-level see-through setting.
+- **Mob level scaling, per level:** "scales with party" (party average plus an offset, default 2) or "fixed level"; **Hard mode** per level with better rewards and a higher legendary chance. Chat's Stats Editor job (branch chat-stats-editor) adds the settings.
+- **Next for Chat:** (1) Stats Editor, (2) animation list and a picker in Creator to assign an animation to each ability, plus a better War Cry look and new classes' attack animations (owner will describe each look).
+- **Cave style pass:** code can grade color, fog, lights and add our props/water; sharper rock texture would need a Meshy retexture.

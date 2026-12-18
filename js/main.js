@@ -29,7 +29,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
-import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
+import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED,OFFHAND,TWO_HANDED,HANDS } from './data/items.js';
 import { CLASSES } from './data/classes.js';
@@ -155,6 +155,8 @@ function clearAim(e){if(e.aimM){scene.remove(e.aimM);e.aimM.material.dispose();e
 function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const m=new THREE.Mesh(arrowGeo,arrowM);m.position.set(e.g.position.x,1.1+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
   m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:Math.round(e.def.dmg+wave*e.def.dmgW)});}
 const SPAWNS=ZONE.enemySpawns;
+// SAFE SPOT: a jittered spawn point can land on a bank in a model zone; retry until it is walkable and clear of the edge (falls back to the exact point).
+function safeSpot(x,z,jx,jz){if(!ZONE.walk)return[x+R(-jx,jx),z+R(-jz,jz)];for(let i=0;i<10;i++){const px=x+R(-jx,jx),pz=z+R(-jz,jz);if(walkable(px,pz)&&edgeDist(px,pz)>=1.3)return[px,pz];}return[x,z];}
 let wave=0,waveTimer=1.5,toSpawn=0,spawnTick=0;
 const START_WAVE=new URLSearchParams(location.search).has('boss')?6:Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;
 // ================= the Drowned Captain (boss) =================
@@ -204,7 +206,7 @@ function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.hp/e.ma
   if(e.atk<=0&&d<9){const tl=teleCircle(pp.x,pp.z,3.3,1.15);e.slam={tl,x:pp.x,z:pp.z,t:0,time:1.15};return false;}
   if(d>e.def.reach*.9){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;return true;}
   return false;}
-function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;makeEnemy((e.def.crew||['sailor','archer'])[rng()<.25?1:0],e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3);}}
+function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;{const sp=safeSpot(e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3,0,0);makeEnemy((e.def.crew||['sailor','archer'])[rng()<.25?1:0],sp[0],sp[1]);}}}
 function updBossSys(dt){const pp=player.position;
   for(const tl of teles){tl.t+=dt;const k=Math.min(1,tl.t/tl.time);tl.fill.scale.setScalar(tl.r*k);tl.fill.material.opacity=.18+.25*k;tl.edge.material.opacity=.6+.4*Math.sin(t*25);}
   for(let i=tides.length-1;i>=0;i--){const w=tides[i];
@@ -525,7 +527,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     const alive=enemies.filter(e=>!e.dead).length;
     if(toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
-    if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];makeEnemy(pickType(),s[0]+R(-1.5,1.5),s[1]+R(-1,1));toSpawn--;spawnTick=.35;}}
+    if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);}toSpawn--;spawnTick=.35;}}
     }
     // player movement
     tickWards(wards,dt);
@@ -569,7 +571,11 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       else if(e.aim>0){e.aim=0;clearAim(e);}
       e.mv=mvF;
       for(const o of enemies){if(o===e||o.dead)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=.4*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}
-      collide(p,.35*(df.size||1));if(walkable(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}
+      collide(p,.35*(df.size||1));
+      {const mg=ZONE.walk?.9*(df.size||1):0,gx=g.position.x,gz=g.position.z,d0=mg?edgeDist(gx,gz):Infinity;
+       // keep enemies off the banks: a step is fine if it stays clear of the edge, or at least moves away from it; if blocked, slide along one axis
+       const okAt=(x,z)=>walkable(x,z)&&(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
+       if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;}
       g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0?0:Math.abs(Math.sin(t*8+e.ph))*.08);
       if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);
       e.swing=Math.max(0,(e.swing||0)-dt);

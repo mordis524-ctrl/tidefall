@@ -37,6 +37,8 @@ if(ZONE.kind==='town'){hemi.color.set('#fff0c9');hemi.groundColor.set('#71885d')
 // CAVE: a zone with a walk polygon is flat ground (height 0) inside it and off-limits outside.
 function inPoly(x,z,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
 SHAPES.cave={heightAt:(x,z)=>ZONE.walk&&inPoly(x,z,ZONE.walk)?0:-1,shoreZ:()=>999};
+// EDGE DISTANCE: how far a point is from the nearest edge of the walk polygon (Infinity when the zone has none). Enemies use it to keep off the banks.
+function edgeDist(x,z){const P=ZONE.walk;if(!P)return Infinity;let m=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((x-ax)*dx+(z-az)*dz)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d;}return m;}
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
 // LEVEL SIZE: a bigger level stretches the ground shape sideways (hills keep their height).
 const K=ZONE.scale||1;
@@ -67,4 +69,4 @@ function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,
   for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}}
 const groundY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),-.4)+.02;
 
-export {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY};
+export {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist};
