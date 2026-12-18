@@ -1339,3 +1339,5 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - 2026-12-18 ChatGPT — Grass done. Applebell paving excludes tufts and wildflowers. Node syntax checks passed, browser tests skipped.
 
 Lamps touched up, not browser-tested.
+
+- 2026-12-18 — ChatGPT: Added `docs/EPIC_ITEMS.md` with five class weapon concepts, earned quest outlines and three mystery collectibles. Design notes only.
