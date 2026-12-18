@@ -307,6 +307,12 @@ function killEnemy(e){
 const pick=a=>a[Math.floor(rng()*a.length)];
 function rollRarity(){const r=rng();if(r>=1-legendaryChance(ZONE.id))return 'legendary';return r<.5?'common':r<.8?'magic':r<.94?'rare':'epic';}
 // Off-hand drops only roll kinds the hero's class can hold; a class with none never gets off-hand drops.
+// TEST SHORTCUT ?gear=Runeblade,Kite Shield: equips those item names on the throwaway Tester hero (to see models in hand).
+function testGear(){const list=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).filter(Boolean);if(!list.length)return;
+  for(const name of list){const kind=Object.keys(OFFHAND).find(k=>OFFHAND[k].names.includes(name));
+    const slot=kind?'off':SLOTS.weapon.names.includes(name)?'weapon':Object.keys(SLOTS).find(s=>SLOTS[s].names.includes(name));if(!slot)continue;
+    const it={name,rar:'rare',slot,icon:(kind?OFFHAND[kind]:SLOTS[slot]).i,stats:{dmg:1}};if(slot==='weapon')it.hands=TWO_HANDED.includes(name)?2:1;if(kind)it.kind=kind;st.eq[slot]=it;}
+  recalc();}
 // BASIC ATTACK: range, speed and (for casters) the projectile come from the hero's class (basicAttack in js/data/classes.js).
 const basicAttack=()=>CLASSES[hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;
 const offKinds=()=>CLASSES[hero?.cls||'warrior']?.offhand||[];
@@ -541,7 +547,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 // Creator mode: the builder takes over the camera and builds the zone itself.
 let editorTick=null;
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
-else if(['wave','boss','hp','play','lab'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;applyHero(h);}restartRun();quickHero=true;
+else if(['wave','boss','hp','play','lab'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;applyHero(h);testGear();}restartRun();quickHero=true;
   if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.

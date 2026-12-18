@@ -23,12 +23,16 @@ export const ITEM_ART = {
   'Warhammer': 'warhammer.png',
   'Band': 'ring.png', 'Signet': 'ring.png', 'Loop': 'ring.png',
   'Stud': 'earring.png', 'Pearl Drop': 'earring.png', 'Hoop': 'earring.png',
-  'Buckler': 'shield.png', 'Kite Shield': 'shield.png', 'Tower Shield': 'shield.png',
-  'Orb': 'orb.png', 'Scrying Orb': 'orb.png',
-  'Skull': 'skull.png', 'Grinning Skull': 'skull.png',
-  'Tome': 'tome.png', 'Codex': 'tome.png', 'Grimoire': 'tome.png',
+  'Buckler': 'buckler.png', 'Kite Shield': 'kiteshield.png', 'Tower Shield': 'towershield.png',
+  'Orb': 'orb.png', 'Scrying Orb': 'scryingorb.png',
+  'Skull': 'skull.png', 'Grinning Skull': 'grinningskull.png',
+  'Tome': 'tome.png', 'Codex': 'tome.png', 'Grimoire': 'grimoire.png',
   // Meshy gear (models in assets/models/gear/, pictures rendered from the models).
   'Staff': 'staff.png', 'Wand': 'wand.png', 'Longbow': 'longbow.png', 'Dagger': 'dagger.png', 'Battle Axe': 'battleaxe.png',
+  'Runeblade': 'runeblade.png', 'Claymore': 'claymore.png', 'Morningstar': 'morningstar.png', 'Hand Axe': 'cleaver.png',
+  'Crystal Staff': 'crystalstaff.png', 'Moon Staff': 'moonstaff.png', 'Ember Wand': 'emberwand.png', 'Shortbow': 'shortbow.png',
+  'Recurve Bow': 'recurvebow.png', 'Kris': 'kris.png', 'Stiletto': 'stiletto.png', 'Owl Totem': 'owltotem.png', 'Seed Totem': 'seedtotem.png',
+  'Circlet': 'circlet.png', 'Crown': 'crown.png', 'Robe': 'robe.png', 'Mantle': 'mantle.png', 'Wraps': 'wraps.png', 'Slippers': 'slippers.png',
 };
 
 // Highlight, shell, shadow, markings, jewel. Add a row for each new pet.

@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { gltfLoader } from './models.js';
 import { toonOf, outline } from './core.js';
 
+// How shields sit on the left hand (radians, the hand bone's own axes): stood up, face turned outward.
+const SHIELD_ROT = globalThis.TF_SHIELD_ROT || [Math.PI / 2, 0, 0];
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
   // Meshy gear (2026-12-18): which item names use each model is in GEAR (js/data/gear.js).
@@ -18,6 +20,27 @@ export const WEAPONS = {
   longbow: { name: 'Longbow', url: 'assets/models/gear/longbow.glb', length: 1.3 },
   dagger: { name: 'Dagger', url: 'assets/models/gear/dagger.glb', length: .6 },
   battleaxe: { name: 'Battle Axe', url: 'assets/models/gear/battleaxe.glb', length: .95 },
+  // Meshy gear, batch 2 (2026-12-18).
+  runeblade: { name: 'Runeblade', url: 'assets/models/gear/runeblade.glb', length: 1.05 },
+  claymore: { name: 'Claymore', url: 'assets/models/gear/claymore.glb', length: 1.45 },
+  morningstar: { name: 'Morningstar', url: 'assets/models/gear/morningstar.glb', length: .85 },
+  cleaver: { name: 'Hand Axe', url: 'assets/models/gear/cleaver.glb', length: .85 },
+  crystalstaff: { name: 'Crystal Staff', url: 'assets/models/gear/crystalstaff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  moonstaff: { name: 'Moon Staff', url: 'assets/models/gear/moonstaff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  emberwand: { name: 'Ember Wand', url: 'assets/models/gear/emberwand.glb', length: .55, grip: [0, -.3, 0], dir: [0, 1, 0] },
+  shortbow: { name: 'Shortbow', url: 'assets/models/gear/shortbow.glb', length: 1.0 },
+  recurvebow: { name: 'Recurve Bow', url: 'assets/models/gear/recurvebow.glb', length: 1.2 },
+  kris: { name: 'Kris', url: 'assets/models/gear/kris.glb', length: .6 },
+  stiletto: { name: 'Stiletto', url: 'assets/models/gear/stiletto.glb', length: .6 },
+  owltotem: { name: 'Owl Totem', url: 'assets/models/gear/owltotem.glb', length: 1.45, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  seedtotem: { name: 'Seed Totem', url: 'assets/models/gear/seedtotem.glb', length: 1.45, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  // Off-hand models (hold: 'off', see equipOffhand): length = longest side in metres.
+  buckler: { name: 'Buckler', url: 'assets/models/gear/buckler.glb', rot: SHIELD_ROT, length: .6, hold: 'off' },
+  kiteshield: { name: 'Kite Shield', url: 'assets/models/gear/kiteshield.glb', rot: SHIELD_ROT, length: .8, hold: 'off' },
+  towershield: { name: 'Tower Shield', url: 'assets/models/gear/towershield.glb', rot: SHIELD_ROT, length: 1.0, hold: 'off' },
+  scryingorb: { name: 'Scrying Orb', url: 'assets/models/gear/scryingorb.glb', length: .32, hold: 'off' },
+  grimoire: { name: 'Grimoire', url: 'assets/models/gear/grimoire.glb', length: .38, hold: 'off' },
+  grinningskull: { name: 'Grinning Skull', url: 'assets/models/gear/grinningskull.glb', length: .32, hold: 'off' },
 };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
