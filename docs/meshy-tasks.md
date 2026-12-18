@@ -14,4 +14,4 @@
 | Male sword slash (action 219) | 01a28661-8b74-7095-8e0a-a785af2271a2 |
 
 All rigs use the Mixamo skeleton, so animations can be shared between heroes and outfits.
-Downloading needs assets.meshy.ai and api.meshy.ai allowed in the workspace's network settings.
+Downloading works (assets.meshy.ai and api.meshy.ai are allowed). Animation downloads include a full model; strip them to bones only before adding to the repo (see HANDOFF.md).

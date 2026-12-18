@@ -6,8 +6,9 @@ import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,sky
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
 // A missing file is skipped, so the game works before it exists.
-const HERO_F_ANIMS={idle:'assets/models/anim_f_idle.glb',slash:'assets/models/anim_f_slash.glb'};
-const HERO_M_ANIMS={idle:'assets/models/anim_m_idle.glb',slash:'assets/models/anim_m_slash.glb'};
+// upperOnly: use just the upper body (Meshy's "Idle" turns the whole body around, so the legs and hips stay still).
+const HERO_F_ANIMS={idle:{url:'assets/models/anim_f_idle.glb',upperOnly:true},slash:'assets/models/anim_f_slash.glb'};
+const HERO_M_ANIMS={idle:{url:'assets/models/anim_m_idle.glb',upperOnly:true},slash:'assets/models/anim_m_slash.glb'};
 const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9},
   heroF:{url:'assets/models/hero_f.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroM:{url:'assets/models/hero_m.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   heroFRobe:{url:'assets/models/hero_f_robe.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroMRobe:{url:'assets/models/hero_m_robe.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS}};
@@ -21,10 +22,17 @@ for(const [key,def] of Object.entries(MODELS)){
     const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
     def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;
     const extra=Object.entries(def.anims||{});
-    Promise.allSettled(extra.map(([name,url])=>gltfLoader.loadAsync(url).then(a=>{const c=a.animations[0];if(!c)return;
-      c.tracks=c.tracks.filter(tr=>!/hips\.position$/i.test(tr.name)); // keep this model's own hip height
-      c.name=name;clips[name]=c;}))).then(()=>{def.ready=true;});
+    Promise.allSettled(extra.map(([name,spec])=>{const o=typeof spec==='string'?{url:spec}:spec;return gltfLoader.loadAsync(o.url).then(a=>{const c=a.animations[0];if(!c)return;
+      // keep only bone rotations for bones this model has, so each hero keeps its own proportions and hip height
+      c.tracks=c.tracks.filter(tr=>tr.name.endsWith('.quaternion')&&sceneM.getObjectByName(tr.name.slice(0,-11))&&!(o.upperOnly&&/Hips|UpLeg|Leg|Foot|Toe/.test(tr.name)));
+      retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>{def.ready=true;});
   },undefined,err=>{console.warn('Model failed, using fallback shape:',def.url);});}
+// Rigs made in different places can rest their bones at different angles. Apply each rotation relative to the
+// bone's resting angle (target rest * inverse(source rest) * key), so a clip from one rig plays upright on another.
+function retarget(clip,src,dst){const pre=new THREE.Quaternion(),q=new THREE.Quaternion();
+  for(const tr of clip.tracks){const n=tr.name.slice(0,-11);const a=src.getObjectByName(n),b=dst.getObjectByName(n);if(!a||!b)continue;
+    pre.copy(b.quaternion).multiply(a.quaternion.clone().invert());const v=tr.values;
+    for(let i=0;i<v.length;i+=4){q.fromArray(v,i).premultiply(pre);q.toArray(v,i);}}}
 const tintCache=new Map();
 function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;
   const inst=SkeletonUtils.clone(def.scene);
