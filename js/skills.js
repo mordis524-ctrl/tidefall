@@ -1,3 +1,4 @@
+import {attackScale} from './data/creatorStats.js';
 import {ABILITIES, ABILITY_RANK_RULES as ranks} from './data/abilityUpgrades.js';
 import {CLASS_PATHS, CLASS_PATH_RULES as paths} from './data/classPaths.js';
 import {CLASSES} from './data/classes.js';
@@ -22,6 +23,9 @@ export function values(h,id,rank=h.classProgress.ranks[id]){
   for(const tier of tiers){
     const path=CLASS_PATHS.warrior[h.classProgress[tier]];
     for(const m of path?.[tier]||[])if(m.ability===id)result[m.field]+=m.add;
+  }
+  for(const field of ['damageMultiplier','damageMultiplierPerTick']) {
+    if(field in result)result[field]*=attackScale(id);
   }
   return result;
 }

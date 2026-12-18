@@ -1,6 +1,7 @@
 // CREATOR MODE (the builder): place, move, rotate, recolor and delete kit pieces, draw walls,
 // set spawn points, then save, play-test or download the zone. Opened with ?edit (see js/world.js).
 // Every change edits the zone data (the same format as js/zones/*.js) and rebuilds only the piece that changed.
+import { openStatsEditor } from './statsEditor.js';
 import * as THREE from 'three';
 import { buildPiece, anchorOf, shiftPiece, newZoneContext } from './kit.js';
 import { PALETTE, PARTS, labelOf } from './kitInfo.js';
@@ -26,6 +27,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
   player.visible = false;
   document.body.classList.add('editing');
   $('editor').classList.add('on');
+  $('edStats').onclick = () => openStatsEditor(zone, toast, () => save(true));
   $('edName').value = zone.name || 'My zone';
 
   // ---------- building ----------
@@ -75,7 +77,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
   }
   function save(quiet) {
     zone.name = $('edName').value.trim() || 'My zone';
-    if (saveZone(zone)) { dirty = false; history.replaceState(null, '', '?edit=' + zone.id); if (!quiet) toast('Saved "' + zone.name + '"'); }
+    if (saveZone(zone)) { dirty = false; history.replaceState(null, '', '?edit=' + zone.id); if (!quiet) toast('Saved "' + zone.name + '"'); return true; }
     else toast('Could not save (browser storage is full or blocked)');
   }
 

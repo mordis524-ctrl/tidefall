@@ -30,6 +30,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
+import { spawnStats, attackScale, legendaryChance, RULES } from './data/creatorStats.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED,OFFHAND,TWO_HANDED,HANDS } from './data/items.js';
 import { CLASSES } from './data/classes.js';
@@ -133,7 +134,7 @@ function buildCrab(){const g=new THREE.Group(),c=new THREE.Group();g.add(c);
     lg.position.set(.8*sx,.65,(k-1)*.38);lg.rotation.z=sx*1.05;c.add(lg);legs.push(lg);}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});outline(g,.05);return {g,crab:c,legs,claws};}
 const bowM=toonOf(new THREE.MeshStandardMaterial({color:'#6b4528'}));
-function makeEnemy(type,x,z){const df=ENEMIES[type];let g,arm=null,mdl=null,crab=null,legs=null,claws=null,barY=2.15;
+function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let g,arm=null,mdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=1.85;}
   else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
     mdl.rest = mdl.arm?.quaternion.clone();
@@ -141,7 +142,7 @@ function makeEnemy(type,x,z){const df=ENEMIES[type];let g,arm=null,mdl=null,crab
   const bw=type==='crab'?1.5:1;
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
-  g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp+wave*df.hpW;
+  g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
   enemies.push({type,def:df,g,arm,mdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});}
 function pickType(){const r=rng();if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';return 'sailor';}
 // ----- archer aim lines + arrows -----
@@ -153,7 +154,7 @@ function startAim(e){e.aim=1;const dx=player.position.x-e.g.position.x,dz=player
 function updAim(e){if(!e.aimM)return;const k=1-Math.max(0,e.aim);e.aimM.material.opacity=.2+.6*k*(.75+.25*Math.sin(t*30));e.aimM.scale.z=.6+k*.8;e.aimM.position.x=e.g.position.x;e.aimM.position.z=e.g.position.z;}
 function clearAim(e){if(e.aimM){scene.remove(e.aimM);e.aimM.material.dispose();e.aimM=null;}}
 function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const m=new THREE.Mesh(arrowGeo,arrowM);m.position.set(e.g.position.x,1.1+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
-  m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:Math.round(e.def.dmg+wave*e.def.dmgW)});}
+  m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:e.def.dmg});}
 const SPAWNS=ZONE.enemySpawns;
 // SAFE SPOT: a jittered spawn point can land on a bank in a model zone; retry until it is walkable and clear of the edge (falls back to the exact point).
 function safeSpot(x,z,jx,jz){if(!ZONE.walk)return[x+R(-jx,jx),z+R(-jz,jz)];for(let i=0;i<10;i++){const px=x+R(-jx,jx),pz=z+R(-jz,jz);if(walkable(px,pz)&&edgeDist(px,pz)>=1.3)return[px,pz];}return[x,z];}
@@ -189,7 +190,7 @@ function launchTides(){const axis=rng()<.5?'x':'z',dir=rng()<.5?1:-1;
   for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(axis==='x'?.9:40,1.7,axis==='x'?40:.9),
       new THREE.MeshBasicMaterial({color:new THREE.Color(.35,1.5,1.7),transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
     const start=-22*dir;if(axis==='x')m.position.set(start,.85,0);else m.position.set(0,.85,start);scene.add(m);
-    tides.push({m,axis,dir,pos:start,delay:1.1+k*1.1,hit:false});}
+    tides.push({damage:Math.round(RULES.tide*boss.def.specialScale),m,axis,dir,pos:start,delay:1.1+k*1.1,hit:false});}
   toast(bossText(boss).tide);}
 function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.hp/e.max;
   if(e.phase===1&&frac<.5){e.phase=2;banner(bossText(e).crew);summonCrew(e,6);}
@@ -199,7 +200,7 @@ function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.hp/e.ma
   e.melee=Math.max(0,e.melee-dt);
   if(e.slam){const s=e.slam;s.t+=dt;if(s.t>=s.time){sfx('slam');clearTele(s.tl);e.slam=null;e.swing=.25;e.atk=e.phase>=2?2.2:2.8;shake=.35;
       ringFx(s.x,s.z,.5,3.4,new THREE.Color(2.6,1.2,.6),.5);burst(s.x,.5,s.z,new THREE.Color(1.8,1.4,1.1),26);
-      if(Math.hypot(pp.x-s.x,pp.z-s.z)<3.3&&!st.jump)hurtPlayer(Math.round(38+(e.phase-1)*8));}
+      if(Math.hypot(pp.x-s.x,pp.z-s.z)<3.3&&!st.jump)hurtPlayer(Math.round((RULES.slam+(e.phase-1)*RULES.slamPerPhase)*e.def.specialScale));}
     return false;}
   if(e.stun>0||st.jump)return false;
   if(d<e.def.reach&&e.melee<=0){e.melee=e.def.atkCd;e.swing=.25;hurtPlayer(e.def.dmg);return false;}
@@ -213,7 +214,7 @@ function updBossSys(dt){const pp=player.position;
     if(w.delay>0){w.delay-=dt;w.m.material.opacity=.15+.15*Math.sin(t*20);continue;}
     w.m.material.opacity=.75;w.pos+=w.dir*11*dt;if(w.axis==='x')w.m.position.x=w.pos;else w.m.position.z=w.pos;
     const pc=w.axis==='x'?pp.x:pp.z;
-    if(!w.hit&&Math.abs(pc-w.pos)<.8&&!st.dodge&&!st.jump){w.hit=true;hurtPlayer(32);const push=w.dir*2.5;const q={x:pp.x+(w.axis==='x'?push:0),z:pp.z+(w.axis==='z'?push:0)};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}burst(pp.x,1,pp.z,new THREE.Color(.6,2,2.2),14);}
+    if(!w.hit&&Math.abs(pc-w.pos)<.8&&!st.dodge&&!st.jump){w.hit=true;hurtPlayer(w.damage);const push=w.dir*2.5;const q={x:pp.x+(w.axis==='x'?push:0),z:pp.z+(w.axis==='z'?push:0)};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}burst(pp.x,1,pp.z,new THREE.Color(.6,2,2.2),14);}
     if(Math.abs(w.pos)>23){scene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();tides.splice(i,1);}}
   if(boss){const f=Math.max(0,boss.hp/boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
@@ -274,7 +275,7 @@ function killEnemy(e){
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
 // ================= items (one definition each, data-driven) =================
 const pick=a=>a[Math.floor(rng()*a.length)];
-function rollRarity(){const r=rng();return r<.5?'common':r<.8?'magic':r<.94?'rare':r<.99?'epic':'legendary';}
+function rollRarity(){const r=rng();if(r>=1-legendaryChance(ZONE.id))return 'legendary';return r<.5?'common':r<.8?'magic':r<.94?'rare':'epic';}
 // Off-hand drops only roll kinds the hero's class can hold; a class with none never gets off-hand drops.
 const offKinds=()=>CLASSES[hero?.cls||'warrior']?.offhand||[];
 function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS).filter(k=>k!=='off'||offKinds().length));
@@ -547,7 +548,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(dir.lengthSq()>0){const sp=(st.spin>0?kit.W.moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'));const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
-    if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<2.4){visuals.strike(pp, e.g.position);damageEnemy(e,st.dmg,pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
+    if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<2.4){visuals.strike(pp, e.g.position);damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
     if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;if(st.spinTick<=0){st.spinTick=kit.W.tickSeconds;sfx('swing');
         for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<kit.W.radiusM)damageEnemy(e,st.dmg*kit.W.damageMultiplierPerTick,pp,kit.W.knockback);}}
     const sw=walking?Math.sin(walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(t*3)*.05;
@@ -567,7 +568,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
           else if(d>df.range){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
           else if(d<df.range-3.5){p.x-=dx/d*e.spd*.7*dt;p.z-=dz/d*e.spd*.7*dt;mvF=true;}
           else if(e.atk<=0)startAim(e);}
-        else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;hurtPlayer(Math.round(df.dmg+wave*df.dmgW));e.swing=.25;}}}
+        else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;hurtPlayer(df.dmg);e.swing=.25;}}}
       else if(e.aim>0){e.aim=0;clearAim(e);}
       e.mv=mvF;
       for(const o of enemies){if(o===e||o.dead)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=.4*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}
