@@ -1,3 +1,4 @@
+import {eggArt} from '../eggArt.js';
 import {askStory} from '../storyDialog.js';
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
 import { PETS, PET_RULES } from '../data/pets.js';
@@ -9,9 +10,7 @@ import { petState, hatch, rename } from './eggs.js';
 import { passiveText } from './petBonuses.js';
 
 const $ = id => document.getElementById(id);
-const COLORS = { pip: ['#ff8439', '#fff2bf'], kip: ['#ff879a', '#68ffed'], scoop: ['#578def', '#86faff'], folio: ['#bc87ff', '#fff7ba'], raven: ['#7a2fc9', '#e6c9ff'] };
 const thumb = id => `assets/art/pets/thumbs/${id}.jpg`;
-const eggStyle = id => { const c = COLORS[id] || ['#ff8439', '#fff2bf']; return `--spot:${c[0]};--shell:${c[1]}`; };
 const species = id => PET_NAMES[id] || (PETS[id] && PETS[id].name) || id;
 
 // hooks: getHero(), equipPet(id|null), save(), setPaused(bool), toast(text)
@@ -33,7 +32,7 @@ export function createPetUi(hooks) {
     hatching = true; if (!fromMenu) hooks.setPaused(true);
     const el = popup(), p = el.querySelector('.panel');
     p.innerHTML = `<h2>You found an egg!</h2><div class="petNote">Tap the egg to hatch it</div>
-      <button class="eggBig" type="button" aria-label="Hatch the egg"><span class="eggShape" style="${eggStyle(id)}"></span></button>`;
+      <button class="eggBig" type="button" aria-label="Hatch the egg"><img class="eggShape" alt="" src="${eggArt(id)}"></button>`;
     el.classList.add('on');
     const egg = p.querySelector('.eggBig');
     egg.addEventListener('click', () => {
@@ -69,7 +68,7 @@ export function createPetUi(hooks) {
   function render(effect) {
     const hero = hooks.getHero(); if (!hero) return;
     const p = petState(hero), box = $('petsBody');
-    const eggs = p.eggs.map((id, i) => `<button type="button" class="alt eggBtn" data-egg="${i}"><span class="eggShape" style="width:24px;height:32px;${eggStyle(id)}"></span>Hatch ${species(id)} egg</button>`).join('');
+    const eggs = p.eggs.map((id, i) => `<button type="button" class="alt eggBtn" data-egg="${i}"><img class="eggShape" alt="" src="${eggArt(id)}">Hatch ${species(id)} egg</button>`).join('');
     const pet=p.owned.find(o=>o.id===selected)||p.owned.find(o=>o.id===p.active)||p.owned[0];
     selected=pet?.id;
     hooks.preview(pet,effect);

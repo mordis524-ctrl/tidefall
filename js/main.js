@@ -1,3 +1,4 @@
+import {picture} from './itemArt.js';
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
 import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
@@ -298,14 +299,14 @@ function showTip(it,e,cmp){const R0=RAR[it.rar];let h=`<div class="n" style="col
       rows+=`<div class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${STAT[k].f(v).replace('+','')} ${STAT[k].n}</div>`;}
     h+=`<hr><div class="t">${eq?'Compared to equipped':'Nothing equipped in this slot'}</div>${rows}`;}
   if(it.flavor)h+=`<div class="f">${it.flavor}</div>`;
-  tip.innerHTML=h;tip.style.borderColor=R0.c;tip.style.display='block';moveTip(e);}
+  tip.innerHTML=h;tip.prepend(picture(it));tip.style.borderColor=R0.c;tip.style.display='block';moveTip(e);}
 function moveTip(e){const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+16,y=e.clientY+12;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=innerHeight-hh-8;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';}
 function hideTip(){tip.style.display='none';}
 addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e);});
 // inventory UI
 const inv=$('inv');
 function slotBtn(it,label,area){const b=document.createElement('button');b.type='button';b.className='slot'+(it?'':' empty');if(area)b.style.gridArea=area;
-  if(it){b.dataset.rarity=it.rar;b.textContent=it.icon;const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
+  if(it){b.dataset.rarity=it.rar;b.append(picture(it));const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
 function renderInv(){
   $('wallet').textContent=hero?wallet(hero):'';
   $('pastTreasure').hidden=!hero?.treasure;

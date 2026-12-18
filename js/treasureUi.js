@@ -6,6 +6,7 @@ import {ENEMIES} from './data/enemies.js';
 export const wallet=h=>Object.entries(CURRENCIES).filter(([id])=>h.currency[id]).map(([id,name])=>name+' × '+h.currency[id]).join(' · ');
 
 import {PET_NAMES,PET_RARITY} from './data/eggDrops.js';
+import {picture} from './itemArt.js';
 import {createChest,sparks} from './chestStage.js';
 
 // Boss rolls go straight to Pets. This transient association leaves the saved
@@ -20,11 +21,7 @@ function eggReward(id){
   return {egg:id,name:(PET_NAMES[id]||id)+' egg',icon:'🥚',label,
     rar:label==='Super rare'?'legendary':label.toLowerCase()};
 }
-function picture(it){
-  const icon=document.createElement('span');
-  icon.textContent=it.icon;
-  return icon;
-}
+
 export function openTreasure(h,bag,town){
   const dialog=document.getElementById('treasure'),ledger=h.treasure;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,7 +61,7 @@ export function openTreasure(h,bag,town){
     };
     line('strong',it.label||RAR[it.rar].n);
     line('h3',it.name);
-    if(it.egg)line('p','Open Pets to hatch this egg.');
+    if(it.egg)line('p',h.pets.owned.some(p=>p.id===it.egg)?'Hatched · View in Pets':'Open Pets to hatch this egg.');
     else for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);
     if(it.flavor)line('em',it.flavor);
   }
@@ -106,7 +103,7 @@ export function openTreasure(h,bag,town){
         later(()=>{
           state='up';b.setAttribute('aria-label',it.name);
           if(!instant){
-            if(r>=3&&!auto){b.classList.add('brilliant');sfx('sparkles');}
+            if(r>=3&&(!auto||remaining===1)){b.classList.add('brilliant');sfx('sparkles');}
             if(!auto||remaining===1)sfx('reveal'+(auto?best:r));
           }
           if(!auto||!selected||r>=rank(list[Number(selected.dataset.index)]))inspect(b,it);
@@ -136,6 +133,16 @@ export function openTreasure(h,bag,town){
       if(list.length>4)spread.classList.add('many');
       if(!instant)sfx('fan');
       list.forEach(card);all.hidden=false;
+      if(!instant&&!reduced){
+        // Read layout once after dealing. The vault is the offset parent.
+        const vault=find('.vault'),cx=vault.clientWidth/2,cy=vault.clientHeight/2;
+        const origins=cards.map(({b})=>[cx-b.offsetLeft-b.offsetWidth/2,cy-b.offsetTop-b.offsetHeight/2]);
+        cards.forEach(({b},i)=>{
+          b.style.setProperty('--origin-x',origins[i][0]+'px');
+          b.style.setProperty('--origin-y',origins[i][1]+'px');
+        });
+        spread.classList.add('dealing');
+      }
       if(!list.length)finish();
       else if(auto||instant)revealAll(instant);
       else all.focus();

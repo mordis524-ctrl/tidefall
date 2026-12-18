@@ -43,11 +43,15 @@ body #treasure.screen button:is(.coffer,.relic):not(#cHair button){
 .spread{display:none}
 .spread.dealt{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center;
  width:71%;height:100%;min-height:0;justify-self:start;gap:2vh 1.15vw;padding:3vh 1vw}
-#treasure .relic{width:min(15vw,25vh);aspect-ratio: .70;perspective:950px;transform:rotate(var(--lean));animation:deal .43s var(--deal) backwards}
+#treasure .relic{width:min(15vw,25vh);aspect-ratio: .70;perspective:950px;transform:rotate(var(--lean))}
+#treasure .dealing .relic{animation:deal .43s var(--deal) backwards}
 #treasure .many .relic{width:min(11.7vw,18vh)}
-#treasure .spread:has(:nth-child(11)){overflow:auto;align-content:safe center}
+#treasure .spread:has(:nth-child(6):last-child) .relic,
+#treasure .spread:has(:nth-child(11)) .relic{width:min(9.8vw,16vh)}
+#treasure .spread:has(:nth-child(7)):not(:has(:nth-child(9))) .relic{width:min(13.6vw,19vh)}
+#treasure .spread:has(:nth-child(13)){overflow:auto;align-content:safe center}
 #treasure .relic:is(:hover,:focus-visible){transform:translateY(-1.7vh) scale(1.06);z-index:3}
-@keyframes deal{from{transform:translate(12vw,16vh) rotate(-22deg) scale(.12);opacity:0}to{opacity:1}}
+@keyframes deal{from{transform:translate(var(--origin-x),var(--origin-y)) rotate(-22deg) scale(.12);opacity:0}to{opacity:1}}
 .relic .tilt,.relic .turn,.relic .face{position:absolute;inset:0;border-radius:9% / 6%;transform-style:preserve-3d}
 .relic .tilt{transition:transform .18s ease-out}
 .relic .turn{transition:transform .46s cubic-bezier(.25,.7,.3,1)}
@@ -77,3 +81,6 @@ body #treasure.screen button:is(.coffer,.relic):not(#cHair button){
 #treasure aside h3{font:700 clamp(26px,2.1vw,40px)/1.1 Fraunces;margin:6px 0 14px}
 #treasure aside p{margin:4px 0;color:#aef0cd}
 #treasure aside em{display:block;margin-top:12px;font-size:var(--fine)}
+
+.relic .itemArt{width:94%;display:grid;place-items:center}
+.relic .front .itemArt{filter:drop-shadow(0 4px 2px #31172f55)}

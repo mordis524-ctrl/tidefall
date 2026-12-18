@@ -13,6 +13,7 @@
  --action:clamp(22px,1.65vw,29px);
 }
 body,button,input{font-family:Nunito,Arial,sans-serif}
+body{font-size:var(--body)}
 body :is(#top,#bottom,#banner,#bossBar,#lootL,#dead,#win,#travelPanel,#travelFade,#dmg) :is(button,span,small,b,div,p,h1),#treasureBtn{
  font-family:Nunito,sans-serif;font-size:var(--body)
 }
@@ -104,14 +105,14 @@ body :is(#title,#select,#pause,#classPick,#settings,#confirm,#create,#pets,#hatc
 body:has(#inv.open,#skills.on,#pets.on,#hatch.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#treasureBtn),
 body:has(#treasure[open]) :is(#inv,#tip){visibility:hidden}
 body #inv{
- position:fixed;top:2.5vh;right:2vw;width:clamp(538px,43vw,740px);max-height:94vh;
+ position:fixed;top:2.5vh;right:2vw;width:clamp(586px,46vw,760px);max-height:94vh;
  display:none;gap:5px;padding:20px 26px;
 }
-body #inv.open{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+body #inv.open{display:grid;grid-template-columns:1.22fr 1fr;align-items:center}
 #inv>*{grid-column:1/-1}
 #inv h3{font:700 clamp(28px,2.1vw,38px) Fraunces;justify-content:center;gap:18px}
 #inv h3 #invX{position:absolute;right:20px;background:none;color:#71364c;font:700 34px Nunito}
-#inv #doll{grid-column:1;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,56px);padding:4px;gap:4px;background:#462a3980}
+#inv #doll{grid-column:1;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:repeat(3,clamp(56px,7vh,76px));padding:4px;gap:4px;background:#462a3980}
 #doll .slot{width:100%;height:100%}
 #inv .slot.empty{font:700 var(--fine)/1 Nunito;color:#f8dfbb;background:#40293d;overflow-wrap:anywhere}
 #inv #stats{grid-column:2;grid-template-columns:1fr auto;gap:5px;font:700 var(--body) Nunito;color:#fff1cb;background:#39243a;padding:12px}
@@ -147,3 +148,30 @@ body #pets .petCard button[data-id]:not(#cHair button){font:700 20px/1.15 Nunito
 #skills .skillRow{border-bottom:1px solid #a7754e;padding:10px 0;gap:8px;grid-template-columns:1fr 140px}
 #skills #skillBody h3{font:700 28px Fraunces;margin:12px 0}
 #skills #skillsBack,#pets #pPetsBack{position:sticky;bottom:0;z-index:1}
+
+.itemArt,.itemArt img{display:block;width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
+#inv .slot .itemArt{position:absolute;inset:3px;width:auto;height:calc(100% - 6px);margin:auto}
+#inv .slot .itemArt img{height:100%}
+#tip .itemArt{float:right;width:92px;margin:0 0 6px 8px}
+#tip{max-height:96vh}
+#tip:after{content:'';clear:both;display:block}
+#pets .eggShape,#hatch .eggBig .eggShape{background:none;box-shadow:none;object-fit:contain;border-radius:0;transition:none}
+#hatch .eggBig,#hatch .eggBig .eggShape{width:190px;height:190px}
+#pets .eggShape{width:44px;height:44px}
+#bottom #hpb{height:calc(var(--body) + 6px)}
+#bottom #hpb span{line-height:calc(var(--body) + 4px)}
+#bottom .ab{overflow:visible}
+#bottom .ab .cnt{bottom:0}
+#bottom #abil{margin-top:6px}
+#travelPanel .travelText small,#travelPanel .travelState,#win .travelHint{font:700 var(--fine) Nunito}
+#dead h2,#win h2{font-family:Fraunces,Georgia,serif}
+#top :is(#bagBtn,#sndBtn){font:700 var(--body) Nunito}
+#dmg .num.big{font-size:calc(var(--body) + 6px)}
+#settings .panel .lbl{margin-top:0}
+#settings #setBack{position:sticky;bottom:0}
+#skills #skillBody .row button{padding-inline:12px}
+#bookAsk input[hidden]{display:none}
+#inv .slot.empty{overflow-wrap:normal}
+#inv .slot.empty:empty{background:#39243a}
+#inv #pastTreasure[hidden]{display:none}
+#bottom .ab small{left:50%;top:-4px;transform:translateX(-50%);background:#251b30ef;padding:1px 5px;border-radius:6px;color:#fff7db}
