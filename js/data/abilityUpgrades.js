@@ -1,0 +1,220 @@
+// One proposed definition per ability, including its three earned rank patches.
+// Warrior cooldowns reuse the existing live CD table. Other Warrior base combat numbers
+// are transcribed from main.js until Claude moves the literals into this catalog.
+// Units: seconds, metres, fractions (0.15 = 15%), multipliers of current hero damage.
+// Each rank's set is an absolute replacement, applied cumulatively in rank order.
+// Ability upgrades are data only; no live imports, damage, motion or UI are changed.
+import { CD } from './abilities.js';
+
+export const ABILITY_RANK_RULES = {
+  rankLevels: [4, 10, 18],
+  pointPerLevels: 2,
+  firstPointLevel: 2,
+  lastPointLevel: 40,
+  pointPerRank: 1,
+  maxRank: 3,
+  refundAt: 'town',
+  refundReturnsAllSpentPoints: true,
+};
+
+export const ABILITIES = {
+  // Warrior: rank zero matches the live prototype.
+  cleave: {
+    name: 'Cleave', owner: 'warrior', slot: 'Q', effect: 'arcDamage',
+    base: { cooldownSeconds: CD.Q, damageMultiplier: 1.8, rangeM: 3.4, arcDegrees: 120, knockback: 4 },
+    ranks: [
+      { set: { damageMultiplier: 2.0 } }, // 180% -> 200% damage
+      { set: { rangeM: 3.8, arcDegrees: 140 } },
+      { set: { cooldownSeconds: 2.6, damageMultiplier: 2.2 } },
+    ],
+  },
+  spinAttack: {
+    name: 'Spin Attack', owner: 'warrior', slot: 'W', effect: 'movingPulseDamage',
+    base: { cooldownSeconds: CD.W, damageMultiplierPerTick: .7, durationSeconds: 2, tickSeconds: .25, radiusM: 3, knockback: 2, moveSpeedMps: 5 },
+    ranks: [
+      { set: { damageMultiplierPerTick: .76 } },
+      { set: { radiusM: 3.4 } },
+      { set: { durationSeconds: 2.25, cooldownSeconds: 7.5 } },
+    ],
+  },
+  jumpAttack: {
+    name: 'Jump Attack', owner: 'warrior', slot: 'E', effect: 'leapImpact',
+    base: { cooldownSeconds: CD.E, damageMultiplier: 2.2, rangeM: 9, radiusM: 4, durationSeconds: .45, heightM: 2.6, knockback: 7, stunSeconds: .6, crabFlipSeconds: 3, selfShieldDamageMultiplier: 0, shieldSeconds: 3 },
+    ranks: [
+      { set: { damageMultiplier: 2.4 } },
+      { set: { radiusM: 4.5, rangeM: 10 } },
+      { set: { cooldownSeconds: 9, damageMultiplier: 2.6 } },
+    ],
+  },
+  warCry: {
+    name: 'War Cry', owner: 'warrior', slot: 'R', effect: 'rallyImpact',
+    base: { cooldownSeconds: CD.R, damageMultiplier: 2.6, radiusM: 7.5, knockback: 6, stunSeconds: 2, selfBuffSeconds: 8, selfDamageMultiplier: 2, allyShieldMaxHpFraction: 0, allyShieldSeconds: 4 },
+    ranks: [
+      { set: { damageMultiplier: 2.9 } },
+      { set: { selfBuffSeconds: 9, radiusM: 8 } },
+      { set: { cooldownSeconds: 55, selfBuffSeconds: 10 } },
+    ],
+  },
+  // Ranger: proposed projectile kits.
+  piercingShot: {
+    name: 'Piercing Shot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile',
+    base: { cooldownSeconds: 3, damageMultiplier: 1.65, rangeM: 12, widthM: .9, maxTargets: 3 },
+    ranks: [
+      { set: { damageMultiplier: 1.85 } },
+      { set: { widthM: 1.2, maxTargets: 4 } },
+      { set: { cooldownSeconds: 2.7, damageMultiplier: 2.05 } },
+    ],
+  },
+  arrowRain: {
+    name: 'Arrow Rain', owner: 'ranger', slot: 'W', effect: 'groundPulseDamage',
+    base: { cooldownSeconds: 8, castRangeM: 10, radiusM: 3, durationSeconds: 3, tickSeconds: .5, damageMultiplierPerTick: .65, slowFraction: 0, slowSeconds: 0 },
+    ranks: [
+      { set: { radiusM: 3.4 } },
+      { set: { damageMultiplierPerTick: .75 } },
+      { set: { durationSeconds: 3.5, cooldownSeconds: 7.5 } },
+    ],
+  },
+  quickstep: {
+    name: 'Quickstep', owner: 'ranger', slot: 'E', effect: 'dashAndHaste',
+    base: { cooldownSeconds: 10, rangeM: 5, durationSeconds: .25, selfMoveSpeedBonusFraction: .12, selfBuffSeconds: 3 },
+    ranks: [
+      { set: { rangeM: 5.8 } },
+      { set: { selfMoveSpeedBonusFraction: .18, selfBuffSeconds: 4 } },
+      { set: { cooldownSeconds: 8.5 } },
+    ],
+  },
+  starVolley: {
+    name: 'Star Volley', owner: 'ranger', slot: 'R', effect: 'targetedVolley',
+    base: { cooldownSeconds: 60, castRangeM: 12, radiusM: 5, volleys: 4, intervalSeconds: .5, damageMultiplierPerVolley: 1.15 },
+    ranks: [
+      { set: { damageMultiplierPerVolley: 1.3 } },
+      { set: { radiusM: 5.8 } },
+      { set: { volleys: 5, cooldownSeconds: 55 } },
+    ],
+  },
+  // Mage: base fire/ice/lightning identities with a healing path available.
+  firebolt: {
+    name: 'Firebolt', owner: 'mage', slot: 'Q', effect: 'projectileSplash',
+    base: { cooldownSeconds: 3, rangeM: 11, damageMultiplier: 1.65, splashRadiusM: 1.8, splashDamageMultiplier: .5, burnDamageMultiplierPerTick: 0, burnSeconds: 0, burnTickSeconds: 1 },
+    ranks: [
+      { set: { damageMultiplier: 1.85 } },
+      { set: { splashRadiusM: 2.3, splashDamageMultiplier: .6 } },
+      { set: { cooldownSeconds: 2.7, damageMultiplier: 2.05 } },
+    ],
+  },
+  frostNova: {
+    name: 'Frost Nova', owner: 'mage', slot: 'W', effect: 'radialDamageSlow',
+    base: { cooldownSeconds: 8, damageMultiplier: 1.55, radiusM: 4, slowFraction: .30, slowSeconds: 3, allyHealDamageMultiplier: 0 },
+    ranks: [
+      { set: { radiusM: 4.5 } },
+      { set: { damageMultiplier: 1.8, slowSeconds: 3.5 } },
+      { set: { cooldownSeconds: 7, slowFraction: .4 } },
+    ],
+  },
+  arcStep: {
+    name: 'Arc Step', owner: 'mage', slot: 'E', effect: 'blinkImpact',
+    base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.1, selfShieldDamageMultiplier: .8, shieldSeconds: 3 },
+    ranks: [
+      { set: { rangeM: 7 } },
+      { set: { selfShieldDamageMultiplier: 1.1, radiusM: 2.4 } },
+      { set: { cooldownSeconds: 8.5, damageMultiplier: 1.35 } },
+    ],
+  },
+  stormfall: {
+    name: 'Stormfall', owner: 'mage', slot: 'R', effect: 'groundPulseDamage',
+    base: { cooldownSeconds: 60, castRangeM: 10, radiusM: 5, durationSeconds: 4, tickSeconds: .5, damageMultiplierPerTick: .75, allyHealDamageMultiplierPerTick: 0 },
+    ranks: [
+      { set: { damageMultiplierPerTick: .85 } },
+      { set: { radiusM: 6 } },
+      { set: { durationSeconds: 4.5, cooldownSeconds: 55 } },
+    ],
+  },
+  // Rogue: manual strike, poison area, mobility and a burst ultimate.
+  twinStrike: {
+    name: 'Twin Strike', owner: 'rogue', slot: 'Q', effect: 'arcMultiHit',
+    base: { cooldownSeconds: 3, rangeM: 2.8, arcDegrees: 100, hits: 2, damageMultiplierPerHit: .95 },
+    ranks: [
+      { set: { damageMultiplierPerHit: 1.08 } },
+      { set: { rangeM: 3.1, arcDegrees: 120 } },
+      { set: { cooldownSeconds: 2.6, damageMultiplierPerHit: 1.18 } },
+    ],
+  },
+  venomCloud: {
+    name: 'Venom Cloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage',
+    base: { cooldownSeconds: 8, castRangeM: 5, radiusM: 3, durationSeconds: 4, tickSeconds: 1, damageMultiplierPerTick: .9, slowFraction: .15, slowSeconds: 1.2 },
+    ranks: [
+      { set: { damageMultiplierPerTick: 1.05 } },
+      { set: { radiusM: 3.6, slowFraction: .20 } },
+      { set: { durationSeconds: 5, cooldownSeconds: 7.5 } },
+    ],
+  },
+  shadowstep: {
+    name: 'Shadowstep', owner: 'rogue', slot: 'E', effect: 'blinkImpact',
+    base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.25, selfShieldDamageMultiplier: 0, shieldSeconds: 0 },
+    ranks: [
+      { set: { rangeM: 7 } },
+      { set: { damageMultiplier: 1.55, radiusM: 2.5 } },
+      { set: { cooldownSeconds: 8.5 } },
+    ],
+  },
+  nightfall: {
+    name: 'Nightfall', owner: 'rogue', slot: 'R', effect: 'radialMultiHit',
+    base: { cooldownSeconds: 60, radiusM: 5, hits: 4, intervalSeconds: .25, damageMultiplierPerHit: 1.25 },
+    ranks: [
+      { set: { damageMultiplierPerHit: 1.4 } },
+      { set: { radiusM: 5.8 } },
+      { set: { hits: 5, cooldownSeconds: 55 } },
+    ],
+  },
+  // Keeper: pet-themed effects are one hero-owned cast, NOT one copy per pet.
+  briarLash: {
+    name: 'Briar Lash', owner: 'keeper', slot: 'Q', effect: 'lineProjectile',
+    base: { cooldownSeconds: 3, rangeM: 8, widthM: 1.2, damageMultiplier: 1.65, maxTargets: 3 },
+    ranks: [
+      { set: { damageMultiplier: 1.85 } },
+      { set: { widthM: 1.5, maxTargets: 4 } },
+      { set: { cooldownSeconds: 2.7, damageMultiplier: 2.05 } },
+    ],
+  },
+  packSignal: {
+    name: 'Pack Signal', owner: 'keeper', slot: 'W', effect: 'commandPulse',
+    base: { cooldownSeconds: 8, castRangeM: 8, radiusM: 3.5, damageMultiplier: 2.4, slowFraction: .2, slowSeconds: 2 },
+    ranks: [
+      { set: { damageMultiplier: 2.7 } },
+      { set: { radiusM: 4.2, slowSeconds: 2.5 } },
+      { set: { cooldownSeconds: 7, damageMultiplier: 3 } },
+    ],
+  },
+  guardianBond: {
+    name: 'Guardian Bond', owner: 'keeper', slot: 'E', effect: 'partyShield',
+    base: { cooldownSeconds: 10, radiusM: 6, shieldSeconds: 4, selfShieldDamageMultiplier: 1.4, allyShieldDamageMultiplier: 1.0 },
+    ranks: [
+      { set: { selfShieldDamageMultiplier: 1.65, allyShieldDamageMultiplier: 1.2 } },
+      { set: { radiusM: 7, shieldSeconds: 5 } },
+      { set: { cooldownSeconds: 9, allyShieldDamageMultiplier: 1.4 } },
+    ],
+  },
+  wildheartBloom: {
+    name: 'Wildheart Bloom', owner: 'keeper', slot: 'R', effect: 'radialHealDamage',
+    base: { cooldownSeconds: 60, radiusM: 6, damageMultiplier: 3.5, allyHealDamageMultiplier: 2.1 },
+    ranks: [
+      { set: { damageMultiplier: 3.9 } },
+      { set: { radiusM: 7, allyHealDamageMultiplier: 2.5 } },
+      { set: { cooldownSeconds: 55, damageMultiplier: 4.4 } },
+    ],
+  },
+  dodge: {
+    name: 'Dodge', owner: 'shared', slot: 'S', effect: 'dodge',
+    base: { cooldownSeconds: CD.S, durationSeconds: .3, moveSpeedMps: 16 },
+    ranks: [
+      { set: { moveSpeedMps: 17 } }, // nominal distance 4.8 -> 5.1 m, collisions still apply
+      { set: { cooldownSeconds: 2.8 } },
+      { set: { durationSeconds: .32, cooldownSeconds: 2.6 } },
+    ],
+  },
+};
+
+// Convenience view derived from the catalog: do not create another independent rank table.
+export const ABILITY_UPGRADES = Object.fromEntries(
+  Object.entries(ABILITIES).map(([id, ability]) => [id, ability.ranks]),
+);
