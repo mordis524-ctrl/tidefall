@@ -605,3 +605,16 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 
 ### Owner idea to keep (not built)
 - **Start pedestal:** a pedestal in a level with a 10-second countdown that starts the level, for multiplayer and boss rush.
+
+## 2026-12-18 — Claude: Crystal Cavern test zone (whole-zone Meshy model as a shell)
+- Play: `?zone=crystalCavern` (add `&boss` for the Frost Troll). Not on the travel map yet; it is a test.
+- Model: the owner's cavern diorama, remeshed in Meshy to 150k triangles and retextured by the owner. Compressed with gltf-transform (textures 2048 WebP, meshopt geometry): 14.6 MB -> **2.7 MB** at `assets/models/zones/crystal_cavern.glb`. Loaded with the meshopt decoder from three's own addons (no new library).
+- New `js/kit/caveKit.js` pieces: `caveShell` (loads the model; `modelScale` = world units per model unit, `lakeY` = the model's floor height put at ground level; sets cave lighting, fog and sky), `caveIslands` (solid rock circles), `caveWater` (soft moving ripple lines over the walkable water), `caveLights` (4 colored lights in a ring). Note: the field is `modelScale`, not `scale`, because every piece's `scale` already resizes the whole piece.
+- **Walkable area is hand data** in `js/zones/crystalCavern.js`: `walk` (the lake edge as [x,z] points) and `islands` ([x,z,radius]). Traced by raycasting the model from above, keeping the flat lake floor (one height), shrinking it a little, and finding the three rock islands. Edit these numbers to change where heroes and enemies can go. `world.js` has a new `cave` shape: flat inside the polygon, off-limits outside.
+- **Cutaway:** rock above 2.6 m that sits between the camera and the hero is hidden in a narrow tunnel (shader on the cave material), so tall walls never block the view. Rock is two-sided so the cut shows rock, not sky. Tunables: `radius` and `minY` in `CUT` at the top of caveKit.js.
+- Start at the south bridge (0,17), boss at (0,-8), Ice Caverns music, Frost Troll boss, sailor/archer crew for now.
+- Speed (software renderer only, for comparison): about 470-510 ms a frame vs 387 ms for Ice Caverns in the same test, so roughly 25% heavier. Real GPU speed not measured: **owner, please check FPS on your PC.**
+- Tested: lint clean, no page errors, walking stops at the lake edge, islands block, enemies spawn on the water, boss rises and slams.
+- Below 9 (rating 8.5): small ragged edges where the cutaway passes through crystals near the camera; the ring path and bridges are scenery only; lights are placed in a fixed ring, not on the actual crystals.
+- Next ideas: put it on the travel map, make the outer ring path a second walkable loop, place lights on the big crystals, ice enemies here.
+- Chat's item art branch (chat-item-art-2) was not on GitHub at the time of this pass, so it is not reviewed yet.

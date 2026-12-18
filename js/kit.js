@@ -10,6 +10,7 @@ import { addGlowFlora } from './glowFlora.js';
 import { addBlossomCorner } from './blossomCorner.js';
 import { mulberry32, rng, R, makeTex, M, glowMat, glowTex, texNoise, outline, isTouch, toonOf } from './core.js';
 import { ICE_KIT } from './kit/iceKit.js';
+import { CAVE_KIT } from './kit/caveKit.js';
 import { TOWN_KIT } from './kit/townKit.js';
 // TRAVEL: reusable animated zone portal.
 import { PORTAL_KIT } from './kit/portalKit.js';
@@ -206,6 +207,7 @@ export const KIT = {
 
 // ChatGPT's ice pieces keep their names; town pieces get a "town" prefix (townForge, townGate...) so they never clash.
 Object.assign(KIT, ICE_KIT);
+Object.assign(KIT, CAVE_KIT);
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
 for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
@@ -294,7 +296,7 @@ export function buildPiece(ctx, piece, force = false) {
 
 // Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
 export function newZoneContext(zone, base) {
-  return { ...base, size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  return { ...base, size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);

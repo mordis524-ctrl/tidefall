@@ -2,6 +2,7 @@
 // Each zone is plain data in the same format as js/zones/*.js.
 import { DROWNED_KEEP } from './zones/drownedKeep.js';
 import { ICE_CAVERNS } from './zones/iceCaverns.js';
+import { CRYSTAL_CAVERN } from './zones/crystalCavern.js';
 // TRAVEL: register the town as a playable and editable preset.
 import { APPLEBELL_GREEN } from './zones/applebellGreen.js';
 
@@ -11,6 +12,7 @@ export const PRESETS = {
   applebellGreen: APPLEBELL_GREEN,
   drownedKeep: DROWNED_KEEP,
   iceCaverns: ICE_CAVERNS,
+  crystalCavern: CRYSTAL_CAVERN,   // test zone: ?zone=crystalCavern
   emptyCoast: { id: 'emptyCoast', name: 'Empty courtyard', kind:'combat', size: 18, shape: 'coast', playerStart: [0, 8], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0], [0, 14]],
     pieces: [{ type: 'coastTerrain' }, { type: 'sea', z: 60 }, { type: 'motes' }] },
   emptyIce: { id: 'emptyIce', name: 'Empty ice field', kind:'combat', size: 18, shape: 'ice', playerStart: [0, 9], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0], [0, 14]],
