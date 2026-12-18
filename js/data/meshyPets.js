@@ -5,15 +5,16 @@
 //   yaw:    turn applied so the pet's head points along +Z (the game's "forward")
 //   kind:   'walker' plays the model's own Walking/Idle clips; 'flyer' has no clips, so the code flaps the wings.
 //   glow:   how much the painted texture glows (hex grey); a bigger number reads better on dark models.
+//   headYaw: turns the head (radians) to undo a turn baked into the walk/idle animation. yaw above also squares the whole body.
 //   head:   bones from the neck up to the head; the code sways them a little so the pet does not look stiff.
 //   tail:   walkers with a tail: bones from the base outward; they sway side to side (the birds get none).
 //   line:   outline color (a dark tint of the pet's own colors, softer than pure black).
 //   wings:  flyers only. Bone chains from the shoulder outward (Meshy names them Bone_0xx). The code turns the
 //           first bones of each chain about the pet's forward axis. hover = feet height above ground (metres).
 export const MESHY_PETS = {
-  pip:   { file: 'assets/models/pets/pet_pip_final.glb',   height: 1.12, yaw: 0, kind: 'walker', glow: 0x4a4a4a,
+  pip:   { file: 'assets/models/pets/pet_pip_final.glb',   height: 1.12, yaw: .29, headYaw: .9, kind: 'walker', glow: 0x4a4a4a,
     head: ['neck1', 'head'], tail: ['tail1', 'tail2', 'tail3', 'tail4'], line: '#4a1d0e' },
-  kip:   { file: 'assets/models/pets/pet_kip_final.glb',   height: 0.90, yaw: 0, kind: 'walker', glow: 0x4a4a4a,
+  kip:   { file: 'assets/models/pets/pet_kip_final.glb',   height: 0.90, yaw: .45, headYaw: .42, kind: 'walker', glow: 0x4a4a4a,
     head: ['neck1', 'head'], tail: ['tail1', 'tail2', 'tail3', 'tail4'], line: '#5a1f35' },
   scoop: { file: 'assets/models/pets/pet_scoop_final.glb', height: 0.95, yaw: 0, kind: 'walker', glow: 0x4a4a4a,
     head: ['mixamorigNeck', 'mixamorigHead'], line: '#141c55' },

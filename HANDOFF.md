@@ -449,3 +449,9 @@ Triangle counts are measured, not requested target counts; each is <8 MB and wit
 - `js/pets/meshyPets.js`: after the pose is built, the head and neck bones get a small look-around and nod (smaller while moving, plus a step nod); fox and Reef Prince tails sway side to side. Birds get head only, no tail. The sway is undone at the start of each frame so it never builds up. Bone names per pet are in `js/data/meshyPets.js` (`head`, `tail`).
 - Outlines: pets no longer use the shared outline. Each pet has its own thinner outline in a dark tint of its own colors (`line` in the data), and the width shrinks with camera distance (`OL_NEAR`, `OL_REF`, `OL_MIN`, `OL_MAX` at the top of meshyPets.js). Heroes and enemies are unchanged.
 - Rated before/after at close, game and far distance: far views now read as colored shapes instead of dark blobs. Tuning knobs: `OL_NEAR` (thickness), `.1`-scale sway numbers in `life()`.
+
+## 2026-12-17 — Claude: straightened the fox and Reef Prince heads
+- Owner reported the head sitting turned to one side. Measured (head direction from the head-skinned vertices vs tail-to-neck body direction, 90 frames of idle and walk): fox head was 47-52 degrees off its body, Reef Prince 23-26 degrees; both bodies also sat 17-32 degrees off +Z.
+- Fix in `js/data/meshyPets.js`: `yaw` (.29 fox, .45 Reef Prince) squares the body; new `headYaw` (.9 fox, .42 Reef Prince) turns the neck and head back, applied in `life()`. Re-measured after: fox head within 2-6 degrees of the body, Reef Prince 14 degrees idle and 2 walking.
+- Diamond Digger and the two birds untouched (owner said they feel good). `meshy-pets-test.html` now exposes `window.MP` and `window.T` for tuning and measuring from the console.
+- If another pet is added, measure it the same way before setting `yaw` and `headYaw`.

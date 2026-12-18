@@ -105,10 +105,12 @@ export async function createMeshyPet(id) {
     if (headBones.length) {
       const look = moving ? .05 * Math.sin(t * 5 + phase) : .2 * Math.sin(t * .9 + phase) + .08 * Math.sin(t * 2.3 + phase * 2);
       const nod = moving ? .06 * Math.sin(t * 9 + phase) : .05 * Math.sin(t * 1.4 + phase);
+      const fix = def.headYaw || 0, wSum = headBones.reduce((a, _, i) => a + (i + 1) / headBones.length, 0);
       headBones.forEach((b, i) => {
         const w = (i + 1) / headBones.length;          // the head moves more than the neck
         const base = b.quaternion.clone();
-        turn(b, base, look * w * .6, UP);
+        // headYaw straightens a head the animation bakes turned to one side (spread over neck and head).
+        turn(b, base, look * w * .6 + fix * w / wSum, UP);
         turn(b, b.quaternion.clone(), nod * w * .6, SIDE);
       });
     }
