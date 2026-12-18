@@ -520,3 +520,9 @@ Started from main 6559818. All seven stages are on chat-pass-10 for Claude to re
 - Owner check: Chat's notes say the owner approved 30 XP per fruit; Claude could not confirm that. Raven drop rule still unapproved.
 - claude-ice-caverns merged after (no conflicts). Ice Caverns play and the builder (new Ice boss ring, Ice lantern, Frost patches) load with no errors.
 - Next for Chat: polish pass on the items above (hide HUD and banners behind close-ups, in-game rename/refund windows, a real chest opening).
+
+## 2026-12-18 — Claude: loot fix (gear only from the boss treasure)
+- Enemies no longer drop gear while you fight (gold and potions still drop). The old "3rd kill" and 9% gear drops are gone; `maybeDropItem` now only counts kills.
+- Boss treasure gear = Last Watch + one rare/epic + bonus pieces: 1 per 15 kills in the run (max 4) + 1 if you did not die. Numbers live in `js/data/treasure.js` (`killsPerGear`, `maxBonusGear`, `flawlessGear`).
+- Gear now waits in the hero's overflow until you press "Collect to bag" (or "Return to Applebell Green", which collects first). A toast says how many went in, or that the bag is full and how many are waiting; the Bag's "Claim overflow" button picks them up later. Closing the game mid-reveal loses nothing.
+- Tested in a real browser: 40 kills leave no gear on the ground; boss gives 5 pieces, Collect moves all 5 into the bag; with a bag at 19/20, 1 goes in and 2 wait with the right message and button. Lint and check-pass-10 pass.

@@ -11,7 +11,7 @@ export function openTreasure(h,bag,town){
   dialog.innerHTML=`<div class="panel wide"><h2>Expedition treasure</h2>
     <div class="chest">✦</div><button data-open>Open · Space</button>
     <div class="rewards"></div><p aria-live="polite"></p>
-    <button data-all>Reveal all</button><button data-bag>Collect / View bag</button>
+    <button data-all>Reveal all</button><button data-bag>Collect to bag</button>
     <button data-town class="alt">Return to Applebell Green</button></div>`;
   const find=s=>dialog.querySelector(s);
   const cards=find('.rewards'),note=find('p');

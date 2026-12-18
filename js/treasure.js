@@ -12,7 +12,6 @@ export function award(h,run,event,gear,first,random=Math.random){
   h.currency.bossSigils+=sigils;
   h.gold+=gold;
   (h.overflow??=[]).push(...gear);
-  claimOverflow(h,h.inv);
   const eggs=rollEggs(h,{...event,kind:'spin'},random);
   h.treasure={id:run.id,enemy:event.enemy,zone:event.zone,zoneName:event.zoneName,gold:run.gold+gold,sigils,
     items:[...run.items,...gear].sort((a,b)=>t.order.indexOf(a.rar)-t.order.indexOf(b.rar)),eggs};

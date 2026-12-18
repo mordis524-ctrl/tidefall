@@ -208,7 +208,8 @@ function updBossSys(dt){const pp=player.position;
     if(Math.abs(w.pos)>23){scene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();tides.splice(i,1);}}
   if(boss){const f=Math.max(0,boss.hp/boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
-  const gear=[namedItem('lastWatch'),makeItem(rng()<TREASURE.epicChance?'epic':'rare')];
+  const extra=Math.min(TREASURE.maxBonusGear,Math.floor(run.kills/TREASURE.killsPerGear))+(run.died?0:TREASURE.flawlessGear);
+  const gear=[namedItem('lastWatch'),makeItem(rng()<TREASURE.epicChance?'epic':'rare'),...Array.from({length:extra},()=>makeItem())];
   award(heroSnapshot(),run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type},gear,!quickHero&&firstBoss(e.type),rng);
   st.inv=hero.inv;st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
@@ -329,16 +330,18 @@ function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===
 function revealTreasure(){
   if(!hero?.treasure||menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open')))return;
   toggleInv(true);$('treasureBtn').hidden=true;
-  openTreasure(hero,()=>{claimOverflow(hero,st.inv);renderInv();saveNow();},()=>{
+  const collect=()=>{const n=hero.overflow.length;claimOverflow(hero,st.inv);const left=hero.overflow.length,got=n-left;
+    toast(!n?'Everything is already in your bag':left?got+' added to your bag. Bag is full: '+left+' waiting, free some space and open Expedition treasure again':got+' item'+(got===1?'':'s')+' added to your bag');
+    renderInv();saveNow();};
+  openTreasure(hero,collect,()=>{collect();
     toggleInv(false);saveNow();if(!IS_TOWN)travel.go(TOWN_ID);
   });
   saveNow();
 }
 $('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
 $('bagBtn').addEventListener('click',()=>toggleInv());$('sndBtn').textContent=volumeLabel();$('sndBtn').addEventListener('click',()=>{cycleVolume();$('sndBtn').textContent=volumeLabel();});$('invX').addEventListener('click',()=>toggleInv(false));
-function maybeDropItem(x,z){st.kills++;
-  if(st.kills===3){dropItem(makeItem('magic'),x,z);return;}
-  if(rng()<.09)dropItem(makeItem(),x,z);}
+// Gear no longer drops from enemies: every piece comes from the boss treasure at the end of the run.
+function maybeDropItem(){st.kills++;if(!bossBeaten)run.kills++;}
 const pots=[];const potM=new THREE.MeshToonMaterial({color:'#e8364f',gradientMap:toonRamp,emissive:'#5a0010'}),corkM=new THREE.MeshToonMaterial({color:'#b88a5a',gradientMap:toonRamp});
 const potG=new THREE.SphereGeometry(.22,14,10),neckG=new THREE.CylinderGeometry(.07,.09,.18,8),corkG=new THREE.CylinderGeometry(.08,.08,.08,8);
 function dropPotion(x,z){const g=new THREE.Group();const b=new THREE.Mesh(potG,potM);g.add(b);const n=new THREE.Mesh(neckG,potM);n.position.y=.24;g.add(n);const c=new THREE.Mesh(corkG,corkM);c.position.y=.36;g.add(c);
@@ -399,7 +402,7 @@ function clearRun(){wards={};companion.shield=companion.cooldown=0;resetBoss();s
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
-function restartRun(){run={id:hero.id+'-'+Date.now(),gold:0,items:[],test:quickHero,died:false};clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
+function restartRun(){run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
 let running=false;
 // TRAVEL: a single controller owns portal detection, navigation, and the arena portal.
