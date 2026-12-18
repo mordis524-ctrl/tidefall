@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidefall · UI kit preview</title>
+<style>
+:root{color-scheme:dark;--ink:#f5e8d8;--gold:#ffdc9a;--muted:#cbbad6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(90deg,#160f2e55,#1e153126 45%,#170f2d77),url('assets/art/title-dusk.jpg') center/cover fixed;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;color:var(--gold)}button,input{font:inherit}button{color:var(--ink);cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #a9f6dd;outline-offset:3px}
+main{max-width:1330px;margin:auto;padding:28px 28px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0 8px 22px;filter:drop-shadow(0 2px 5px #180b2b)}
+header h1{font-size:33px;letter-spacing:.02em;color:#fff0c5}header p{color:#fff1e3;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(560px,1.4fr) minmax(350px,1fr);gap:16px;align-items:stretch}
+.frame{border:36px solid transparent;border-image:url('assets/ui/panel_large.png') 68 fill stretch;position:relative;filter:drop-shadow(0 7px 12px #10072080);min-width:0}
+.frame.small{border-width:27px;border-image:url('assets/ui/panel_small.png') 52 fill stretch}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:17px}
+.panel-head h2{font-size:26px}.subtitle{font-size:13px;color:var(--muted)}
+.close{width:38px;height:38px;flex:none;border:0;background:url('assets/ui/close_x.png') center/contain no-repeat}
+.close:hover{filter:brightness(1.25)}
+.tabs{display:flex;gap:7px;margin:0 0 16px}
+.art-button,.tab{border:18px solid transparent;border-image:url('assets/ui/button_normal.png') 24 35 fill stretch;padding:0 13px;min-height:44px;font-weight:650;color:#fff2d4;text-shadow:0 1px 2px #24132b;background:none;line-height:1.1}
+.art-button:hover,.art-button.demo-hover{border-image-source:url('assets/ui/button_hover.png')}
+.art-button:active,.art-button.demo-pressed{border-image-source:url('assets/ui/button_pressed.png')}
+.tab{border-image-source:url('assets/ui/tab_inactive.png');border-width:14px 19px;flex:1}
+.tab[aria-selected=true]{border-image-source:url('assets/ui/tab_active.png')}
+.character{display:grid;grid-template-columns:142px 1fr;gap:18px;align-items:center;padding:12px 8px 16px;border-bottom:1px solid #a9879260}
+.portrait{position:relative;width:136px;height:136px}
+.portrait img.subject{position:absolute;inset:12px;width:112px;height:112px;object-fit:cover;border-radius:50%;background:#503962}
+.portrait img.ring{position:absolute;inset:0;width:100%;height:100%}
+.hero-info h3{font-size:23px;margin-bottom:3px}.hero-info p{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px 17px;margin-top:12px}
+.stat{display:flex;justify-content:space-between;gap:8px;font-size:13px}.stat strong{color:#ffe0a4}
+.gear h3{font-size:18px;margin:15px 0 9px}.rarities{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.item{display:grid;justify-items:center;gap:4px;min-width:0;background:none;border:0;padding:0}
+.item .box{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;background:radial-gradient(#61506c,#1b132a);border-radius:11px}
+.item .box span{font-size:31px;filter:drop-shadow(0 2px 3px #000)}
+.item img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.item:hover .box{filter:brightness(1.2)}
+.item small{font-size:11px;font-weight:700}
+.tooltip{margin:14px 0 0;border:25px solid transparent;border-image:url('assets/ui/tooltip.png') 39 fill stretch;filter:drop-shadow(0 3px 4px #180b26);min-height:110px}
+.tooltip h3{font:700 17px Georgia;margin-bottom:4px}.tooltip .info{font-size:13px;color:#bfb1d3;margin-bottom:5px}.tooltip .statline{font-size:13px;color:#d0eedc}
+.side{display:grid;gap:16px}
+.controls{display:grid;gap:15px}
+.control{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.control strong{font-weight:650;color:#f4d9bc}
+.control .toggle{display:flex;align-items:center;gap:6px}
+.check{appearance:none;width:33px;height:33px;margin:0;border:0;background:url('assets/ui/checkbox_off.png') center/contain no-repeat;cursor:pointer}
+.check:checked{background-image:url('assets/ui/checkbox_on.png')}
+.range{appearance:none;width:62%;min-width:120px;height:20px;background:transparent;cursor:pointer}
+.range::-webkit-slider-runnable-track{height:16px;border:8px solid transparent;border-image:url('assets/ui/slider_track.png') 12 fill stretch}
+.range::-webkit-slider-thumb{appearance:none;width:24px;height:29px;background:url('assets/ui/slider_thumb.png') center/contain;margin-top:-14px}
+.range::-moz-range-track{height:16px;background:url('assets/ui/slider_track.png') center/100% 100% no-repeat}
+.range::-moz-range-thumb{width:24px;height:29px;background:url('assets/ui/slider_thumb.png') center/contain;border:0}
+.states{display:grid;grid-template-columns:1fr;gap:9px}.states .demo{display:flex;align-items:center;gap:10px}.states .demo label{width:68px;font-size:12px;color:var(--muted)}
+.states .art-button{flex:1}
+#info{font-size:12px;color:#d7c4d7;min-height:17px}
+footer{margin-top:18px;text-align:center;color:#ffecd7;text-shadow:0 1px 4px #170c2b;font-size:12px}
+@media(max-width:970px){main{padding:20px 12px}.layout{grid-template-columns:1fr}.frame{border-width:29px}.rarities{gap:7px}header{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:540px){.character{grid-template-columns:1fr}.rarities{grid-template-columns:repeat(3,1fr)}.tabs{flex-wrap:wrap}}
+</style></head>
+<body><main>
+<header><div><h1>Tidefall — UI art kit</h1><p>Standalone preview · magical dusk collection</p></div><p>Wood, brass, amethyst enamel &amp; apple blossoms</p></header>
+<div class="layout">
+<section class="frame" aria-labelledby="inventory-title">
+<div class="panel-head"><div><h2 id="inventory-title">Character &amp; Gear</h2><p class="subtitle">Large panel frame</p></div><button class="close" id="closeTooltip" aria-label="Toggle item tooltip"></button></div>
+<div class="tabs" role="tablist" aria-label="Character preview tabs"><button class="tab" role="tab" aria-selected="true">Inventory</button><button class="tab" role="tab" aria-selected="false">Companions</button><button class="tab" role="tab" aria-selected="false">Wardrobe</button></div>
+<div class="character">
+<div class="portrait"><img class="subject" src="assets/art/pets/pet_pip_final.png" alt="Bonfire Fox"><img class="ring" src="assets/ui/portrait_frame.png" alt="Portrait frame"></div>
+<div class="hero-info"><h3 id="tabTitle">Bonfire Fox</h3><p id="tabDesc">Companion · Level 5</p><div class="stats"><div class="stat">Health <strong>66</strong></div><div class="stat">Damage <strong>14</strong></div><div class="stat">Move speed <strong>+3%</strong></div><div class="stat">Form <strong>Final</strong></div></div></div>
+</div>
+<div class="gear"><h3>Item rarity borders</h3><div id="rarities" class="rarities"></div></div>
+<div id="tooltip" class="tooltip" role="status" aria-live="polite"><h3 id="itemName">Last Watch</h3><p id="itemInfo" class="info">Named · Weapon</p><p id="itemStats" class="statline">+28 Damage &nbsp; +8% Crit chance &nbsp; +40 Health</p></div>
+</section>
+<div class="side">
+<section class="frame small" aria-label="Controls">
+<div class="panel-head"><div><h2>Settings</h2><p class="subtitle">Small panel frame</p></div></div>
+<div class="controls">
+<div class="control"><label for="volume"><strong>Sound volume</strong> <output id="volumeVal">70%</output></label><input class="range" type="range" id="volume" value="70" min="0" max="100"></div>
+<div class="control"><label for="glow">Show pet glow</label><input class="check" id="glow" type="checkbox" checked></div>
+<div class="control"><label for="motion">Reduce motion</label><input class="check" id="motion" type="checkbox"></div>
+<button class="art-button" id="apply">Apply settings</button><p id="info" aria-live="polite"></p>
+</div>
+</section>
+<section class="frame small" aria-label="Button state samples"><div class="panel-head"><h2>Button states</h2></div><div class="states">
+<div class="demo"><label>Normal</label><button class="art-button state">Begin adventure</button></div>
+<div class="demo"><label>Hover</label><button class="art-button demo-hover state">Begin adventure</button></div>
+<div class="demo"><label>Pressed</label><button class="art-button demo-pressed state">Begin adventure</button></div></div></section>
+</div></div>
+<footer>Each texture is a separate transparent PNG. This preview is not connected to live saves or gameplay.</footer>
+</main>
+<script type="module">
+import { RAR, NAMED } from './js/data/items.js';
+const icons=['🪖','🧤','🛡️','🗡️','👢','⚔️'],names=['Plain Helm','Salted Gauntlets','Coral-Forged Breastplate','Moonlit Sabre','Starfall Treads',NAMED.lastWatch.name];
+const list=document.querySelector('#rarities'),tip=document.querySelector('#tooltip');
+const entries=Object.entries(RAR);
+function inspect(i){const [id,r]=entries[i];tip.hidden=false;const label=document.querySelector('#itemName');label.textContent=names[i];label.style.color=r.c;
+document.querySelector('#itemInfo').textContent=r.n+' · '+(id==='named'?'Weapon':'Sample gear');
+document.querySelector('#itemStats').textContent=id==='named'?'+28 Damage   +8% Crit chance   +40 Health':'Sample gear · inspect rarity appearance';}
+entries.forEach(([id,r],i)=>{const b=document.createElement('button');b.type='button';b.className='item';b.innerHTML='<div class="box"><span>'+icons[i]+'</span><img src="assets/ui/rarity_'+id+'.png" alt=""></div><small style="color:'+r.c+'">'+r.n+'</small>';b.setAttribute('aria-label','Inspect '+r.n+' gear');b.onclick=()=>inspect(i);list.append(b);});inspect(entries.length-1);
+document.querySelector('#closeTooltip').onclick=()=>{tip.hidden=!tip.hidden;};
+const vol=document.querySelector('#volume'),vv=document.querySelector('#volumeVal');vol.oninput=()=>{vv.textContent=vol.value+'%';};
+document.querySelector('#apply').onclick=()=>document.querySelector('#info').textContent='Preview settings applied.';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelector('#tabTitle').textContent=b.textContent==='Companions'?'Bonfire Fox':b.textContent==='Wardrobe'?'Blossom finery':'Bonfire Fox';document.querySelector('#tabDesc').textContent=b.textContent==='Wardrobe'?'Cosmetic preview':'Companion · Level 5';});
+document.querySelectorAll('.state').forEach(b=>b.onclick=()=>document.querySelector('#info').textContent='Button state previewed.');
+</script></body></html>
