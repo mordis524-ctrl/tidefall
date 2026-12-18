@@ -174,43 +174,61 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
   }
   function tree(big){
     if(!big){addGreenTree(ctx,{x,z,y:ground,yaw,seed});circle(.47);return;}
-    const h=big?2+tier*.76:2;
-    round(wood,0,h/2,0,.48,h,.47);
-    for(let i=0;i<7;i++){
-      const a=i*tau/7,r=big?1+tier*.43:1,u=r*Math.cos(a),v=-r*Math.sin(a);
-      round(oak,u*.5,h-.68,v*.5,.19,r*1.53,.19,-.81,a);
-      for(let j=0;j<4;j++){
-        const col=(big?['#a02e95','#e94196','#ff72b9','#ffb5cd']:['#16725a','#53ab36','#9edc39','#d5ed60'])[j];
-        ball(col,u*(1-j*.21),h+j*.43+.23*Math.sin(i*4),v*(1-j*.21),r*.75,.91,r*.74);
-      }
-      if(big){
-        const reach=1.7*r;
-        lantern(reach*Math.cos(a),h+.3,-reach*Math.sin(a),.29,i%2?lit:aqua);
-        for(let j=0;j<4;j++){
-          const t=a+j*.2;
-          ball(j%2?rose:'#ffbdde',r*.65*Math.cos(t),h+2.02+.28*Math.sin(t*3),-r*.65*Math.sin(t),.36,.24,.35);
-        }
-        const drop=.6+(i%3)*.31;
-        round(gold,u,h-drop*.5,v,.035,drop,.035);
-        lantern(u,h-drop,v,.31,i%2?lit:aqua);
-        for(let j=0;j<tier*3;j++){
-          const t=j*2.4+i;
-          ball(j%2?lit:cream,u+.77*Math.cos(t),h+1.55+.35*Math.sin(t*3),v+.82*Math.sin(t),.105,.1,.11);
-        }
-      }
+    wishWillow();circle(1.5);
+  }
+  // WISH TREE: a lilac and silver weeping willow (the one glowing tree in town). Same painted leaf sprays as the
+  // green trees (js/kit/greenTree.js), but long strands hang almost to the ground, hung with wish ribbons,
+  // lanterns and glowing wish orbs, so it reads differently from the round pink blossom trees.
+  function wishWillow(){
+    let state=(Math.round(x*100)*7919+Math.round(z*100)*31+911)|0;
+    const rand=()=>((state=Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
+    const leafCol=['#5a3aa8','#8b62e0','#bb98ff','#f1e4ff'];
+    const W=1.25,Hh=1.18;   // trunk spread and height relative to the green-tree skeleton
+    const leaf=(u,h,v,k,col,turn,roll,pitch)=>{const [a,f]=pos(u,v);
+      put(ctx,'greenSpray',col,a,ground+h*scale,f,k*scale,k*scale*(.85+rand()*.3),scale,'greenLeaves',yaw+turn,roll,pitch,'leaves');};
+    {const [a,f]=pos(0,0);
+      put(ctx,'greenTrunk',0xffffff,a,ground,f,W*scale,Hh*scale,W*scale,'greenBark',yaw,0,0,'trunk');
+      put(ctx,'greenTrunkHull',0xffffff,a,ground,f,W*scale,Hh*scale,W*scale,'ink',yaw,0,0,'trunk');}
+    // Umbrella crown: a dark core mass with sprays over it, lighter on top.
+    const top=3.75;
+    for(let i=0;i<5;i++){const a=i*tau/5;const [cx,cz]=[.8*Math.cos(a),.8*Math.sin(a)];
+      const [aa,ff]=pos(cx,cz);put(ctx,'greenCrown',leafCol[0],aa,ground+(top-.1)*scale,ff,.85*scale,.42*scale,.85*scale,'greenMass',yaw+a,0,0,'leaves');}
+    for(let i=0;i<150;i++){
+      const a=rand()*tau,r=Math.sqrt(rand())*1.75,rise=rand();
+      const h=top+.55*(1-(r/1.75)**2)+(rise-.5)*.5;
+      leaf(r*Math.cos(a),h,r*Math.sin(a),.55+rand()*.35,leafCol[rise<.25?1:rise<.7?2:3],rand()*tau,rand()*tau,-.5-rand()*.8);
     }
-    if(big){
-      round(wood,0,.15,0,1.56,.29,1.56);
-      for(let j=0;j<tier*4;j++){
-        const a=j*tau/(tier*4);
-        gem(j%2?gold:aqua,1.41*Math.cos(a),.46,1.41*Math.sin(a),.21,.53,.21,0,0,'light');
+    // Weeping strands: from the crown rim down to about knee height, curving slightly outward.
+    const tips=[];
+    for(let s=0;s<22;s++){
+      const a=s*tau/22+rand()*.18,r0=1.55+rand()*.45,len=2.1+rand()*.9,n=10;
+      for(let j=0;j<n;j++){
+        const t=j/(n-1),r=r0+.75*Math.sqrt(t),h=top-.1-len*t;
+        const col=leafCol[t<.3?1:t<.65?2:3];
+        leaf(r*Math.cos(a)+(rand()-.5)*.12,h,r*Math.sin(a)+(rand()-.5)*.12,.42+(1-t)*.2,col,-a+Math.PI/2+(rand()-.5)*.8,(rand()-.5)*.6,-.08-(rand()*.25));
       }
-      if(tier===3)for(let i=0;i<18;i++){
-        const a=i*tau/18;
-        lantern(2.97*Math.cos(a),h+1.18+.62*Math.sin(3*a),2.97*Math.sin(a),.26,i%3?lit:aqua);
-      }
+      tips.push([a,r0+.75,top-.1-len]);
     }
-    circle(big?1.5:.47);
+    // Wish ribbons on some strands, lanterns and glowing wish orbs.
+    tips.forEach(([a,r,h],i)=>{
+      const u=r*Math.cos(a),v=r*Math.sin(a);
+      if(i%3===0){const col=[aqua,gold,rose][(i/3)%3|0];
+        block(col,u*.93,h+.9,v*.93,.07,1.4,.025,0,-a);
+        gem(col,u*.93,h+.15,v*.93,.08,.16,.05,0,-a);}
+      else if(i%3===1)lantern(u*.96,h+.35,v*.96,.22,i%2?lit:aqua);
+      else{draw('dome',i%4?aqua:gold,u*.97,h+.75,v*.97,.13,.13,.13,0,0,'light');glow(u*.97,h+.75,v*.97,.9,i%4?'#5ef8ff':'#ffcf55');}
+    });
+    // Root ring with gems, as before.
+    round(wood,0,.15,0,1.56,.29,1.56);
+    for(let j=0;j<tier*4;j++){
+      const a=j*tau/(tier*4);
+      gem(j%2?gold:aqua,1.41*Math.cos(a),.46,1.41*Math.sin(a),.21,.53,.21,0,0,'light');
+    }
+    glow(0,1.4,0,3.4,'#a98cff');
+    if(tier===3)for(let i=0;i<18;i++){
+      const a=i*tau/18;
+      lantern(2.97*Math.cos(a),4.2+.62*Math.sin(3*a),2.97*Math.sin(a),.26,i%3?lit:aqua);
+    }
   }
   function lane(){
     // Local sequence keeps scenery independent of gameplay and other pieces.
