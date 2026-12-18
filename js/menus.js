@@ -6,15 +6,11 @@ import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.j
 import { OUTFITS, HAIR_COLORS } from './heroModel.js';
 
 const $ = id => document.getElementById(id);
-const SCREENS = ['title', 'create', 'select', 'pause', 'skills', 'pets', 'settings', 'confirm'];
-const FULL = new Set(['title', 'create', 'select']);   // screens that hide the game HUD
+const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'pets', 'settings', 'confirm'];
+const FULL = new Set(['title', 'classPick', 'create', 'select']);   // screens that hide the game HUD
 
 // Class list: only the Warrior is playable for now.
-const CLASSES = [
-  { id: 'warrior', name: 'Warrior', note: 'Sword and steel' },
-  { id: 'ranger', name: 'Ranger', note: 'Coming later', locked: true },
-  { id: 'mage', name: 'Mage', note: 'Coming later', locked: true },
-];
+import {CLASSES} from './data/classes.js';
 let hooks = null, current = null, back = 'title', draft = null, onConfirm = null;
 
 function show(id) {
@@ -41,13 +37,22 @@ function openCreate() {
   draft = { name: '', cls: 'warrior', body: 'f', outfit: 'adventurer', hair: null };
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
-  for (const c of CLASSES) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'cl' + (c.id === draft.cls ? ' on' : '');
-    b.innerHTML = `${c.name}<small>${c.note}</small>`; b.disabled = !!c.locked;
-    b.addEventListener('click', () => { draft.cls = c.id; for (const x of cc.children) x.classList.toggle('on', x === b); });
-    cc.appendChild(b);
+  for (const [id,c] of Object.entries(CLASSES)) {
+    const b=document.createElement('button'),stats=c.startingStats;
+    b.type='button';b.disabled=c.status!=='live';
+    b.className=b.disabled?'cl':'cl on';
+    b.innerHTML=`<b>${c.name} · ${b.disabled?'Coming soon':'Choose'}</b>
+      <span>${c.role}</span><p>${c.identity}</p>
+      <small>${stats.maxHp} HP · ${stats.dmg} damage · ${Math.round(stats.crit*100)}% crit<br>
+      +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s</small>`;
+    b.onclick=()=>{
+      if(c.status!=='live')return;
+      draft.cls=id;
+      $('chosenClass').textContent=c.name;
+      show('create');$('cName').focus();
+    };
+    cc.append(b);
   }
-  // one-of-several buttons (hero body, outfit)
   const choose = (boxId, opts, key) => {
     const box = $(boxId); box.innerHTML = '';
     for (const o of opts) {
@@ -67,8 +72,7 @@ function openCreate() {
     b.addEventListener('click', () => { draft.hair = col; for (const x of hb.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
     hb.appendChild(b);
   }
-  show('create');
-  setTimeout(() => $('cName').focus(), 50);
+  show('classPick');
 }
 function createHero() {
   const name = $('cName').value.trim();
@@ -91,7 +95,7 @@ function openSelect() {
   if (!heroes.length) list.innerHTML = '<div class="empty">No heroes yet. Make your first one!</div>';
   for (const h of heroes) {
     const row = document.createElement('div'); row.className = 'hero';
-    const cls = CLASSES.find(c => c.id === h.cls)?.name || h.cls;
+    const cls = CLASSES[h.cls]?.name || 'Warrior';
     row.innerHTML = `<div class="dot" style="background:${h.outfit === 'robe' ? (h.body === 'f' ? '#6a2aa8' : '#2a5ab8') : '#e8dcc0'};border-color:${h.hair || (h.body === 'f' ? '#c2552a' : '#5a3418')}"></div>
       <div><b></b><span>${h.body === 'f' ? 'Female' : 'Male'} ${cls} · Level ${h.lvl} · ${h.gold} gold · played ${ago(h.played)}</span></div>
       <div class="acts"><button type="button" class="del">Delete</button><button type="button" class="go">Play</button></div>`;
@@ -126,7 +130,8 @@ function onEsc() {
   if (current === 'pause') resume();
   else if (current === 'pets' || current === 'skills') show('pause');
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
-  else if (current === 'create' || current === 'select') openTitle();
+  else if (current === 'create') show('classPick');
+  else if (current === 'classPick' || current === 'select') openTitle();
 }
 
 export function initMenus(h) {
@@ -137,7 +142,8 @@ export function initMenus(h) {
   click('tSettings', () => openSettings('title'));
   click('tEdit', () => hooks.openEditor(true));   // from the title: open the New level window
   click('pEdit', () => { hooks.quit(); hooks.openEditor(); });
-  click('cBack', openTitle);
+  click('classBack',openTitle);
+  click('cBack',()=>show('classPick'));
   click('cGo', createHero);
   $('cName').addEventListener('keydown', e => { if (e.key === 'Enter') createHero(); e.stopPropagation(); });
   click('sBack', openTitle);

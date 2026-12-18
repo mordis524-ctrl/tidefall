@@ -65,13 +65,18 @@
     <button id="tSettings" type="button" class="alt">Settings</button>
   </nav>
 </div>
-<div id="create" class="screen side">
+<div id="classPick" class="screen dim">
+  <div class="panel wide"><h2>Choose your class</h2>
+    <div class="classes" id="cClass"></div>
+    <button id="classBack" class="alt">Back</button>
+  </div>
+</div>
+<div id="create"  class="screen side">
   <div class="panel">
     <h2>Create your hero</h2>
     <label class="lbl" for="cName">Name</label>
     <input id="cName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Name your hero">
-    <div class="lbl">Class</div>
-    <div class="classes" id="cClass"></div>
+    <div class="lbl" id="chosenClass"></div>
     <div class="lbl">Hero</div><div class="classes two" id="cBody"></div>
     <div class="lbl">Outfit</div><div class="classes two" id="cOutfit"></div>
     <div class="lbl">Hair color</div><div class="sw" id="cHair"></div>
