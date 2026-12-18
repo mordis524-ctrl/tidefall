@@ -365,3 +365,8 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 - Chrome loaded ?play and ?edit without console errors. Placed, rotated 45 degrees and recolored a drawn wall, wall block, broken wall, both towers and gate. Verified separate roof and rune colors. No frame-rate benchmark.
 - [Before and after shots](docs/quality/walls/) use normal zoom with the camera fixed at spawn (0,8), gate (0,-18), east tower (15,-20) and south ruins (13,15). Spawn has no wall in frame. Builder after shows the test placements. Combat timing varies.
 - Next for Claude is to review the branch and merge if approved.
+
+## 2026-12-17 — Claude: reviewed and merged chat-quality-walls
+- Fast-forward merge of 0b93824, no changes to Chat's code. Lint clean; game (?play) and builder (?edit) load with no page errors. Compared before/after from the same spots (gate, east tower, south ruins).
+- Ratings: gate 9, towers 9, ruins and broken walls 8.5 (ivy and flowers are subtle in shadow; lower tower stonework reads dark), builder part colors 9. No prices or premium wording.
+- Next for Chat: quality pass 2 (rocks, rubble, ground details), matching the gold-and-teal accents used here.
