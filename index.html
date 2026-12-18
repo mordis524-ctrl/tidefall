@@ -20,7 +20,9 @@
 <div id="bossBar"><div class="nm">The Drowned Captain</div><div class="bb"><i></i><b style="left:50%"></b><b style="left:25%"></b></div></div>
 <div id="win"><div><h2>Victory!</h2><p>The Drowned Captain sinks back into the tide.</p><button id="winGo" type="button">Keep fighting</button><button id="winAgain" class="alt" type="button">Play again</button><!-- // TRAVEL: leave after picking up the rewards. --><button id="winTown" class="travelWin" type="button">Return to Applebell Green</button><p class="travelHint">Collect your loot before leaving.</p></div></div>
 <div id="lootL"></div><div id="tip"></div><div id="toast"></div>
-<div id="inv" role="dialog" aria-label="Character and inventory"><h3>Character <button id="invX" type="button" aria-label="Close">×</button></h3><div class="doll" id="doll"></div><div class="stats" id="stats"></div><h3 style="font-size:15px">Bag <span id="bagN" style="font:600 12px Inter;color:#a597c4"></span></h3><div class="bag" id="bag"></div><p class="hint" id="invHint">Click an item to equip it. Right-click a bag item to drop it.</p></div>
+<dialog id="treasure" class="screen"></dialog>
+<button hidden id="treasureBtn">Open expedition treasure</button>
+<div id="inv"  role="dialog" aria-label="Character and inventory"><h3>Character <button id="invX" type="button" aria-label="Close">×</button></h3><div id="wallet"></div><button hidden id="pastTreasure">Expedition treasure</button><div class="doll" id="doll"></div><div class="stats" id="stats"></div><h3 style="font-size:15px">Bag <span id="bagN" style="font:600 12px Inter;color:#a597c4"></span></h3><div class="bag" id="bag"></div><p class="hint" id="invHint">Click an item to equip it. Right-click a bag item to drop it.</p></div>
 <div id="dmg"></div>
 <div id="banner"></div>
 <div id="bottom">

@@ -2,6 +2,7 @@
 // Each hero is plain data (JSON). Bump VERSION and add a step to migrate() if the format ever changes.
 // Backups: exportSaves() downloads every hero as a file; importSaves(file) loads one back (merging by hero id).
 
+import {CURRENCIES} from './data/treasure.js';
 const KEY = 'tf_save_v1';
 const VERSION = 1;
 export const MAX_HEROES = 8;
@@ -19,7 +20,11 @@ function migrate(db) {
   if (!db || typeof db !== 'object' || !db.heroes) return blank();
   // future: if (db.version < 2) { ...upgrade each hero... }
   db.version = VERSION;
-  for (const h of Object.values(db.heroes)) fillDefaults(h);
+  db.bosses??=[];
+  for (const h of Object.values(db.heroes)){
+    fillDefaults(h);
+    h.currency.bossSigils=db.bossSigils??h.currency.bossSigils;
+  }
   return db;
 }
 
@@ -50,6 +55,9 @@ function fillDefaults(h) {
     collection: {}, currency: { starseeds: 0, petals: 0 },
   };
   for (const k in d) if (h[k] === undefined) h[k] = d[k];
+  h.currency??={};
+  for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
+  h.overflow??=[];
   petState(h);syncSkills(h);
   return h;
 }
@@ -57,8 +65,14 @@ function fillDefaults(h) {
 export function listHeroes() { return Object.values(read().heroes).sort((a, b) => b.played - a.played); }
 export function loadHero(id) { return read().heroes[id] || null; }
 export function lastHero() { const db = read(); return db.last && db.heroes[db.last] ? db.heroes[db.last] : null; }
+export const firstBoss=id=>!read().bosses?.includes(id);
 export function saveHero(hero) {
-  const db = read(); hero.played = Date.now(); db.heroes[hero.id] = hero; db.last = hero.id; return write(db);
+  const db = read(); hero.played = Date.now();
+  db.bosses??=[];
+  if(hero.treasure&&!db.bosses.includes(hero.treasure.enemy))db.bosses.push(hero.treasure.enemy);
+  if(hero.treasure?.id!==db.heroes[hero.id]?.treasure?.id && hero.treasure)db.bossSigils=hero.currency.bossSigils;
+  hero.currency.bossSigils=db.bossSigils??0;
+  db.heroes[hero.id] = hero; db.last = hero.id; return write(db);
 }
 export function deleteHero(id) { const db = read(); delete db.heroes[id]; if (db.last === id) db.last = null; return write(db); }
 
@@ -72,5 +86,7 @@ export async function importSaves(file) {
   const incoming = migrate(JSON.parse(await file.text()));
   const db = read(); let n = 0;
   for (const h of Object.values(incoming.heroes)) { db.heroes[h.id] = h; n++; }
+  db.bosses=[...new Set([...(db.bosses||[]),...(incoming.bosses||[])])];
+  db.bossSigils=Math.max(db.bossSigils||0,incoming.bossSigils||0);
   write(db); return n;
 }

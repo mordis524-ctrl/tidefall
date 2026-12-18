@@ -30,6 +30,11 @@ import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
+import {firstBoss} from './save.js';
+import {award,claimOverflow} from './treasure.js';
+import {wallet,openTreasure} from './treasureUi.js';
+import {TREASURE} from './data/treasure.js';
+let run;
 import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
 import {renderSkills} from './skillUi.js';
 import {CLASS_PATH_RULES} from './data/classPaths.js';
@@ -84,7 +89,7 @@ cv.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clien
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(menuOpen())return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}if(kl==='i'&&(running||inv.classList.contains('open'))){toggleInv();return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}if(kl==='i'&&(running||inv.classList.contains('open'))){toggleInv();return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -203,16 +208,18 @@ function updBossSys(dt){const pp=player.position;
     if(Math.abs(w.pos)>23){scene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();tides.splice(i,1);}}
   if(boss){const f=Math.max(0,boss.hp/boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
-  dropItem(namedItem('lastWatch'),x,z);for(let i=0;i<8;i++)dropGold(x+R(-2,2),z+R(-2,2),Math.floor(R(20,40)));dropItem(makeItem(rng()<.5?'epic':'rare'),x+1.5,z);
+  const gear=[namedItem('lastWatch'),makeItem(rng()<TREASURE.epicChance?'epic':'rare')];
+  award(heroSnapshot(),run,{zone:ZONE.id,enemy:e.type},gear,!quickHero&&firstBoss(e.type),rng);
+  st.inv=hero.inv;st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
   toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
   boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);$('wave').textContent='Cleared';
-  setTimeout(()=>{if(bossBeaten&&!st.dead)travel.addArena(x,z);},2200);}
+  setTimeout(()=>{if(bossBeaten&&!st.dead){travel.addArena(x,z);$('treasureBtn').hidden=false;}},2200);}
 // TRAVEL: retire the temporary victory portal when a run resets.
-function resetBoss(){travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
+function resetBoss(){$('treasureBtn').hidden=true;travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});
 function startWave(){sfx('wave');wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Shellback Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Shellback Crabs over');$('wave').textContent='Wave '+wave;}
 
@@ -251,7 +258,7 @@ function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
 function killEnemy(e){
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
-  sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);
+  sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);if(e.def?.boss){saveNow();return;}
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,Math.floor(R(3,8)+wave));
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
@@ -278,7 +285,7 @@ function dropItem(it,x,z){sfx(['rare','epic','legendary'].includes(it.rar)?'loot
   const gi={it,g,gem,beam,l};l.addEventListener('pointerdown',e=>{e.stopPropagation();if(st.dead)return;st.pick=gi;st.target=null;moveTo.set(g.position.x,0,g.position.z);moving=true;});
   l.addEventListener('pointerenter',e=>showTip(it,e,true));l.addEventListener('pointerleave',hideTip);gLoot.push(gi);}
 function removeGround(gi){scene.remove(gi.g);gi.g.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});gi.l.remove();gLoot.splice(gLoot.indexOf(gi),1);}
-function pickUp(gi){if(st.inv.length>=20){toast('Bag is full');st.pick=null;return;}sfx('pickup');st.inv.push(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
+function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.pick=null;return;}sfx('pickup');if(!bossBeaten)run.items.push(gi.it);st.inv.push(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
 let toastT=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;toastT=1.6;}
 // tooltip
 const tip=$('tip');
@@ -298,12 +305,17 @@ addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e);});
 const inv=$('inv');
 function slotBtn(it,label,area){const b=document.createElement('button');b.type='button';b.className='slot'+(it?'':' empty');if(area)b.style.gridArea=area;
   if(it){b.dataset.rarity=it.rar;b.textContent=it.icon;const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
-function renderInv(){const doll=$('doll');doll.innerHTML='';
+function renderInv(){
+  $('wallet').textContent=hero?wallet(hero):'';
+  $('pastTreasure').hidden=!hero?.treasure;
+  if(hero?.overflow.length)$('pastTreasure').textContent='Claim overflow · '+hero.overflow.length;
+  else $('pastTreasure').textContent='Expedition treasure';
+  const doll=$('doll');doll.innerHTML='';
   for(const k of Object.keys(SLOTS)){const it=st.eq[k];const b=slotBtn(it,SLOTS[k].n,k);
-    if(it){b.addEventListener('click',()=>{if(st.inv.length>=20){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
+    if(it){b.addEventListener('click',()=>{if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
       b.addEventListener('pointerenter',e=>showTip(it,e,false));b.addEventListener('pointerleave',hideTip);}doll.appendChild(b);}
   const bag=$('bag');bag.innerHTML='';
-  for(let i=0;i<20;i++){const it=st.inv[i];const b=slotBtn(it);
+  for(let i=0;i<TREASURE.bagSize;i++){const it=st.inv[i];const b=slotBtn(it);
     if(it){let armed=false;
       b.addEventListener('click',e=>{if(e.pointerType==='touch'||armed===null){}const old=st.eq[it.slot];st.eq[it.slot]=it;st.inv.splice(i,1);if(old)st.inv.splice(i,0,old);recalc();renderInv();hideTip();});
       b.addEventListener('contextmenu',e=>{e.preventDefault();st.inv.splice(i,1);dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1));renderInv();hideTip();});
@@ -314,6 +326,15 @@ function renderInv(){const doll=$('doll');doll.innerHTML='';
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
   if(o){held=false;stage.show({dom:document.body,avoid:inv});}else stage.hide();hideTip();if(o){renderInv();inv.scrollTop=0;}}
+function revealTreasure(){
+  if(!hero?.treasure||menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open')))return;
+  toggleInv(true);$('treasureBtn').hidden=true;
+  openTreasure(hero,()=>{claimOverflow(hero,st.inv);renderInv();saveNow();},()=>{
+    toggleInv(false);saveNow();if(!IS_TOWN)travel.go(TOWN_ID);
+  });
+  saveNow();
+}
+$('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
 $('bagBtn').addEventListener('click',()=>toggleInv());$('sndBtn').textContent=volumeLabel();$('sndBtn').addEventListener('click',()=>{cycleVolume();$('sndBtn').textContent=volumeLabel();});$('invX').addEventListener('click',()=>toggleInv(false));
 function maybeDropItem(x,z){st.kills++;
   if(st.kills===3){dropItem(makeItem('magic'),x,z);return;}
@@ -334,7 +355,7 @@ function gainXp(v){
   st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);if(Object.values(CLASS_PATH_RULES.unlockLevels).includes(st.lvl))toast("Path unlocked · Skills in town");st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
-function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
+function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
@@ -378,7 +399,7 @@ function clearRun(){wards={};companion.shield=companion.cooldown=0;resetBoss();s
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
-function restartRun(){clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
+function restartRun(){run={id:hero.id+'-'+Date.now(),gold:0,items:[],test:quickHero,died:false};clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
 let running=false;
 // TRAVEL: a single controller owns portal detection, navigation, and the arena portal.
@@ -516,7 +537,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.m.rotation.z+=dt*5;
       if(c.vy>-9&&c.m.position.y>.35){c.vy-=12*dt;c.m.position.y=Math.max(.35,c.m.position.y+c.vy*dt);}
       const d=c.m.position.distanceTo(pp);if(d<4&&c.t>.4)c.m.position.lerp(pp,Math.min(1,dt*8));
-      if(d<.8&&c.t>.4){const gv=Math.round(c.v*(1+bonus('goldGain')));sfx('coin');st.gold+=gv;$('gold').textContent=st.gold+' gold';num('+'+gv,c.m.position,'gold');scene.remove(c.m);coins.splice(i,1);}}
+      if(d<.8&&c.t>.4){const gv=Math.round(c.v*(1+bonus('goldGain')));sfx('coin');if(!bossBeaten)run.gold+=gv;st.gold+=gv;$('gold').textContent=st.gold+' gold';num('+'+gv,c.m.position,'gold');scene.remove(c.m);coins.splice(i,1);}}
     if(st.pick){if(!gLoot.includes(st.pick))st.pick=null;else if(Math.hypot(st.pick.g.position.x-pp.x,st.pick.g.position.z-pp.z)<1.5)pickUp(st.pick);}
     for(let i=pots.length-1;i>=0;i--){const q=pots[i];q.t+=dt;q.g.rotation.y+=dt*2;q.g.position.y=.5+Math.sin(t*3+i)*.08;
       if(q.t>.4&&st.pots<5&&q.g.position.distanceTo(pp)<1.1){sfx('pickup');st.pots++;updPots();num('+1 potion',q.g.position,'heal');scene.remove(q.g);pots.splice(i,1);}}
