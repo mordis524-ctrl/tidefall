@@ -65,6 +65,7 @@ export function labelOf(type) {
 const wallParts = ['stone', 'trim', 'ivy'];
 export const PARTS = {
   blossomTree: ['leaves', 'trunk', 'lanterns'],
+  townSmallTree: ['leaves', 'trunk'],
   wallRun: wallParts, wall: wallParts, brokenWall: wallParts,
   gate: [...wallParts, 'runes'],
   tower: [...wallParts, 'roof', 'windows'],
