@@ -24,20 +24,22 @@ export const paints={
 };
 const batches=new WeakMap(),o=new T.Object3D();
 // One growing instance buffer per context, primitive and finish.
-export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=0){
+export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=0,part=''){
   // Core outline skips instances. Expand only the selected silhouettes in a shared back-face batch.
   if(finish==='edged'){
-    put(ctx,key,0xffffff,x,y,z,w+.045,h+.055,d+.045,'ink',yaw,lean,pitch);
+    put(ctx,key,0xffffff,x,y,z,w+.045,h+.055,d+.045,'ink',yaw,lean,pitch,part);
     finish='stone';
   }
   if(!batches.has(ctx)) batches.set(ctx,new Map());
-  const pool=batches.get(ctx),id=key+finish;
+  const pool=batches.get(ctx),id=key+finish+':'+part;
   let m=pool.get(id);
   if(!m||m.count===m.instanceMatrix.count){
     const old=m;
     m=new T.InstancedMesh(shapes[key],paints[finish],old?old.count*2:32);
     m.count=old?.count||0;
-    m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine');
+    m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine')||['greenBark','greenMass','greenLeaves'].includes(finish);
+    if(part)m.userData.part=part;
+    if(finish==='ink'&&part)m.userData.ol=true;
     m.receiveShadow=m.castShadow;
     ctx.scene.add(m);
     pool.set(id,m);

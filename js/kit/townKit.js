@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {outline} from '../core.js';
 import {put,shapes,paints} from './pieces.js';
+import {addGreenTree} from './greenTree.js';
 import {BUILDINGS} from '../data/town.js';
 
 const wood='#743647',oak='#c16b39',cream='#ffedba',gold='#ffb526',leaf='#58bb49',
@@ -11,7 +12,7 @@ const accents={
   atelier:'#09bdb9',forge:'#ef5016',garden:'#71ba29',kitchen:'#ff91a7',printshop:'#ffbf14'
 };
 const sides=[-1,1],tau=Math.PI*2;
-function piece(ctx,{x=0,z=0,yaw=0,tier=1},id){
+function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed},id){
   const ground=ctx.heightAt?.(x,z)??0, scale=BUILDINGS[id] ? .63+.15*tier : 1;
   const pavilion=tier===3&&['sanctuary','garden','kitchen','printshop'].includes(id);
   const c=Math.cos(yaw),s=Math.sin(yaw),accent=accents[id]||'#10b2b4';
@@ -106,6 +107,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1},id){
     }
   }
   function tree(big){
+    if(!big){addGreenTree(ctx,{x,z,y:ground,yaw,seed});circle(.47);return;}
     const h=big?2+tier*.76:2;
     round(wood,0,h/2,0,.48,h,.47);
     for(let i=0;i<7;i++){
