@@ -9,6 +9,7 @@ export const TOWN_SHAPE = {
 const at = (type,x,z,opts={}) => {
   // Native yaw keeps rotated town props in the shared instance batches.
   if(type.startsWith('town') && opts.rot){const {rot,...rest}=opts;opts={...rest,yaw:rot*Math.PI/180};}
+  if(type.startsWith('town'))opts.village=true;
   return {type,x,z,...opts};
 };
 const building = (name,x,z,yaw=0) => at('town'+name,x,z,{tier:1,yaw});
@@ -21,6 +22,12 @@ const paths=()=>{
   for(const z of [-3,0,4])for(let x=-3;x<=3;x++)put(x,z);
   for(let z=-1;z<=2;z++)for(let x=-1;x<=1;x++)put(x,z);
   for(let z=-7;z<=-5;z++)for(let x=-1;x<=1;x++)put(x,z);
+  // Decorate exposed verges only. Keep all intersections open.
+  for(const [key,tile] of cells){
+    const [x,z]=key.split(',').map(Number);
+    tile.verges=[[1,0],[-1,0],[0,1],[0,-1]].filter(([i,j])=>!cells.has((x+i)+','+(z+j)));
+    if(x===0 && z>=-5 && z<=4)tile.inlay=[4,0,-5].includes(z)?'star':'north';
+  }
   return [...cells.values()];
 };
 const fences = (x,z,dx,dz,n,rot=0) =>
