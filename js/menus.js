@@ -116,7 +116,7 @@ function openSettings(from) {
 // ---------- play / pause ----------
 function play(hero) { hideAll(); hooks.play(hero); }
 // TRAVEL: return-to-town shortcut only in a combat zone.
-export function openPause() { if (current) return; hooks.setPaused(true); $('pTown').hidden = !hooks.canReturnTown(); show('pause'); }
+export function openPause() { if (current) return; hooks.setPaused(true); $('pTown').hidden = !hooks.canReturnTown(); $('pPet').textContent = hooks.petLabel(); show('pause'); }
 function resume() { hideAll(); hooks.setPaused(false); }
 export function menuOpen() { return current !== null; }
 export function toTitle() { openTitle(); }
@@ -152,6 +152,7 @@ export function initMenus(h) {
   click('pResume', resume);
   // TRAVEL: travel owns the save and fade before leaving this pause screen.
   click('pTown', () => hooks.returnTown());
+  click('pPet', () => { $('pPet').textContent = hooks.cyclePet(); });
   click('pSettings', () => openSettings('pause'));
   click('pQuit', () => { hooks.quit(); openTitle(); });
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });

@@ -8,6 +8,7 @@ import {createHeroStage} from './heroStage.js';
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {startMusic} from './music.js';
+import {createPetFollow,petName} from './pets/petFollow.js';
 import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
@@ -334,6 +335,7 @@ function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjection
 addEventListener('resize',onResize);
 
 // ================= heroes, saving, runs =================
+const petFollow=createPetFollow({scene,getPlayer:()=>player,groundY:(x,z)=>groundY(x,z)});
 let hero=null,quickHero=false,saveT=15,saveSoon=false,paused=false,showcase=null;
 const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb','pots','inv','eq','kills','hasLW'];
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
@@ -341,7 +343,7 @@ function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.m
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
 function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null});if(h.colors)applyColors(h.colors);}
 // TRAVEL: only real heroes record the current preset.
-function applyHero(h){hero=h;if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);
+function applyHero(h){hero=h;if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);petFollow.setPet(h.pets&&h.pets.active);
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
@@ -383,6 +385,8 @@ initMenus({
    
     if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
+  petLabel:()=>'Pet: '+petName(petFollow.current()),
+  cyclePet(){const id=petFollow.cycle();if(hero){hero.pets=hero.pets||{owned:[],active:null};hero.pets.active=id;saveSoon=true;}return 'Pet: '+petName(id);},
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},
 });
@@ -517,6 +521,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     const vis=tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1;gi.l.style.display=vis?'block':'none';if(vis){gi.l.style.left=((tmpV.x+1)/2*innerWidth)+'px';gi.l.style.top=((1-tmpV.y)/2*innerHeight)+'px';}}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
+  petFollow.update(dt,!!hero&&!showcase&&!paused);
   composer.render();requestAnimationFrame(frame);}
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);

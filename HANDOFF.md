@@ -423,3 +423,9 @@ Triangle counts are measured, not requested target counts; each is <8 MB and wit
 - Ratings: Owl 8.5 (reads well, wing tips squash a little at the extremes), Raven 8 (very dark body; the purple edge glow carries it, and the flap looks slightly uneven left to right at the bottom of a stroke). Not yet 9: needs a look at the real camera while moving in the game.
 - Raven stays the super-rare pet; its acquisition rule is still unapproved. Recheck both Meshy private license labels before public release (see docs/design/pet-test-license.md).
 - Not wired into the game yet. Next: pet follower that uses `createMeshyPet` plus `PET_RULES`, then the egg/hatch flow.
+
+## 2026-12-17 — Claude: pets follow the hero in the game
+- New `js/pets/petFollow.js`; small hooks in js/main.js (import, `petFollow` after groundY, `applyHero` sets the saved pet, `petLabel`/`cyclePet` menu hooks, one `petFollow.update` before the render), js/menus.js and index.html (a "Pet: ..." button in the Pause menu). Pet choice is saved on the hero as `hero.pets.active` (the slot already existed).
+- Looks only: no attacks, heals or passives yet. Wait for pass 9 (hard pets) and pass 11 (balance), then connect `PETS` roles.
+- TEMPORARY: the pause-menu button cycles through all five pets for free, Raven included. Replace it with the egg/hatch flow and an owned list (`hero.pets.owned`) before friends test.
+- Tested: town and Drowned Keep, saved hero reloads its pet (Raven), switching saves (Owl). Pet walks over walls (no collision) and snaps to the hero if farther than 14 m.
