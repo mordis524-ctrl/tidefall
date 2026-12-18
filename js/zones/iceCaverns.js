@@ -52,8 +52,7 @@ export const ICE_CAVERNS={
     {type:'glowingFrostFlowers',x:7,z:-13},
     {type:'glowingFrostFlowers',x:-5,z:2},
     {type:'glowingFrostFlowers',x:5,z:-3},
-    {type:'snowfall'},
-    // TRAVEL: the portal sits clear of the arrival and the frozen ponds.
-    {type:'zonePortal',x:5,z:11,destination:'applebellGreen',label:'Applebell Green'}
+    {type:'snowfall'}
+    // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ]
 };

@@ -24,6 +24,8 @@ canvas{display:block;touch-action:none}
 .num{position:absolute;font:800 16px Inter;color:#fff;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);transform:translate(-50%,-50%);white-space:nowrap}
 .num.big{color:#ffd36b;font-size:22px}.num.hurt{color:#ff6d82}.num.gold{color:var(--gold);font-size:14px}
 #banner{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:700 34px Cinzel,serif;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
+#banner.victory{top:18%;font-size:64px;letter-spacing:.06em;color:#ffd58a;text-shadow:0 0 24px rgba(255,190,90,.75),0 4px 18px #000;animation:victoryIn .9s ease-out both}
+@keyframes victoryIn{from{transform:translateX(-50%) scale(1.5);filter:blur(6px)}to{transform:translateX(-50%) scale(1);filter:none}}
 #dead{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,8,30,.6)}
 #dead div{text-align:center}#dead h2{font:700 40px Cinzel,serif;margin:0 0 12px}
 #dead button{min-height:44px;padding:0 22px;border-radius:12px;border:0;background:var(--gold);color:#2a1a08;font:700 16px Inter;cursor:pointer}
@@ -105,7 +107,9 @@ body.inMenu #top,body.inMenu #bottom,body.inMenu #lootL,body.inMenu #bossBar,bod
 .panel input:not([type]),.panel input[type=text]{height:44px;border-radius:10px;border:2px solid #6a58a0;background:#150f26;color:var(--ink);font:600 17px Inter;padding:0 12px;outline:none}
 .panel input:not([type]):focus{border-color:#ffc65a}
 .panel input[type=range]{width:100%;accent-color:#ffc65a}
-#create.side{place-items:center start;padding-left:4vw}
+#create.side{place-items:center start;padding-left:4vw;background:linear-gradient(90deg,rgba(18,8,36,.5),transparent 42%),radial-gradient(ellipse at 62% 55%,transparent 45%,rgba(18,8,36,.45))}
+.heroStage{cursor:grab}.heroStage.dragging{cursor:grabbing}
+#create .dragHint{position:fixed;left:62%;bottom:4vh;transform:translateX(-50%);font:600 13px Inter;color:#e8dcff;opacity:.7;pointer-events:none;text-shadow:0 2px 6px #000}
 #create .panel{width:min(360px,92vw)}
 .classes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .classes .cl{border:2px solid #5a4890;border-radius:12px;padding:8px 6px;text-align:center;background:#1c1532;font:700 14px Inter;min-height:0;box-shadow:none;color:var(--ink)}

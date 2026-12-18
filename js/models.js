@@ -26,7 +26,7 @@ for(const [key,def] of Object.entries(MODELS)){
       // keep only bone rotations for bones this model has, so each hero keeps its own proportions and hip height
       c.tracks=c.tracks.filter(tr=>tr.name.endsWith('.quaternion')&&sceneM.getObjectByName(tr.name.slice(0,-11))&&!(o.upperOnly&&/Hips|UpLeg|Leg|Foot|Toe/.test(tr.name)));
       retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>{def.ready=true;});
-  },undefined,err=>{console.warn('Model failed, using fallback shape:',def.url);});}
+  },undefined,err=>{def.failed=true;console.warn('Model failed, using fallback shape:',def.url);});}
 // Rigs made in different places can rest their bones at different angles. Apply each rotation relative to the
 // bone's resting angle (target rest * inverse(source rest) * key), so a clip from one rig plays upright on another.
 function retarget(clip,src,dst){const pre=new THREE.Quaternion(),q=new THREE.Quaternion();

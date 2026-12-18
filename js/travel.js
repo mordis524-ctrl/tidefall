@@ -111,14 +111,13 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
         const before={...q};collide(q,.55);return Math.hypot(q.x-before.x,q.z-before.z)<.04;
       });
     };
-    const pos=candidates.find(safe);
-    // The start portal always remains available if scenery is too dense.
-    if(!pos){toast('The arrival portal is open to Applebell Green.');return;}
+    // If scenery blocks every offset, open it right where the boss fell: that spot is always reachable.
+    const pos=candidates.find(safe)||[x,z];
     arenaPiece={type:'zonePortal',x:pos[0],z:pos[1],destination:TOWN_ID,label:'Applebell Green'};
     arena=new THREE.Group();base.scene.add(arena);
     arenaCtx=newZoneContext(zone,{...base,scene:arena});
     buildPiece(arenaCtx,arenaPiece);circles.push(...arenaCtx.circles);
-    toast('A return portal has opened near the Captain.');
+    toast('A portal home to Applebell Green has opened.');
   }
   function reset(){
     armed=true;open=false;panel.classList.remove('on');

@@ -1,9 +1,9 @@
 // WEAPONS: the "glue spot" rule.
 // 1. Every weapon model gets a grip point found automatically: its long axis is the blade or shaft, the widest
 //    slice near one end is the crossguard (or axe head / mace head), and the grip sits on the handle just past it.
-// 2. Every hero hand gets a palm point found from its finger bones (between the wrist and the knuckles), and
-//    the direction a held handle runs through a closed fist (from the little finger toward the index finger).
-// 3. The weapon's grip is glued to the palm, blade pointing out of the thumb side of the fist.
+// 2. The hero's weapon hand is curled into a fist every frame (fistOf below), and the glue point is the center
+//    of that fist; a held handle runs through it from the little finger toward the index finger.
+// 3. The weapon's grip is glued into the fist, blade pointing out of the thumb side.
 // A weapon can override the automatic grip with grip: [x, y, z] and dir: [x, y, z] in its own units.
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
@@ -55,15 +55,54 @@ function loadProto(id) {
   return protos[id];
 }
 
-// Where a closed fist holds a handle, in the hand bone's own space: { palm, through }.
-// palm = 55% of the way from the wrist to the middle knuckle; through = little-finger knuckle toward index knuckle.
-function handFrame(hand, side) {
-  const get = n => hand.getObjectByName('mixamorig' + side + 'Hand' + n);
-  const mid = get('Middle1'), idx = get('Index1'), pinky = get('Pinky1');
-  const palm = new THREE.Vector3(), through = new THREE.Vector3(1, 0, 0);
-  if (mid) palm.copy(mid.position).multiplyScalar(.55);
+// GRIP POSE: Meshy's animations keep the hands open, so the weapon hand is closed into a fist every frame,
+// after the animation has played (fist.apply()). The fist is built once from the hand's rest pose:
+//   - palm normal = the side of the hand the thumb sits on;
+//   - each finger joint bends toward the palm around its own knuckle axis (CURL angles below);
+//   - the thumb folds over the front of the fingers (THUMB angles).
+// The weapon's grip is glued to the center of that fist, so any weapon on any Mixamo-named hero works.
+const CURL = [1.2, 1.5, 1.1];       // radians, finger joints 1 (knuckle), 2 and 3
+const THUMB = [.35, .55, .5];       // thumb joints 1, 2 and 3
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+const wpos = o => o.getWorldPosition(new THREE.Vector3());
+
+export function fistOf(root, side = 'Right') {
+  const hand = root.getObjectByName('mixamorig' + side + 'Hand'); if (!hand) return null;
+  if (hand.userData.fist) return hand.userData.fist;
+  const bone = n => hand.getObjectByName('mixamorig' + side + 'Hand' + n);
+  const idx = bone('Index1'), mid = bone('Middle1'), pinky = bone('Pinky1') || bone('Ring1'), thumb = bone('Thumb1');
+  const through = new THREE.Vector3(1, 0, 0);
   if (idx && pinky) through.copy(idx.position).sub(pinky.position).normalize();
-  return { palm, through };
+  if (!idx || !mid || !pinky) { const f = { hand, center: mid ? mid.position.clone().multiplyScalar(.55) : new THREE.Vector3(), through, apply() {} }; hand.userData.fist = f; return f; }
+  root.updateMatrixWorld(true);
+  const wrist = wpos(hand), along = wpos(mid).sub(wrist).normalize(), across = wpos(idx).sub(wpos(pinky)).normalize();
+  const palm = new THREE.Vector3().crossVectors(along, across).normalize();
+  if (thumb && wpos(thumb).sub(wrist).dot(palm) < 0) palm.negate();   // palm faces the thumb's side
+  const joints = [];
+  const chain = (name, angles, bend) => {
+    for (let j = 1; j <= 3; j++) {
+      const b = bone(name + j); if (!b) break;
+      const next = bone(name + (j + 1)) || b.children.find(c => c.isBone);
+      const dir = next ? wpos(next).sub(wpos(b)).normalize() : along.clone();
+      const axis = new THREE.Vector3().crossVectors(dir, bend(dir)).normalize();   // turning +angle moves dir toward bend
+      if (axis.lengthSq() < .5) continue;
+      axis.applyQuaternion(b.getWorldQuaternion(_q).invert());                    // into the bone's own space
+      joints.push({ b, q: b.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis, angles[j - 1])) });
+    }
+  };
+  for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) chain(f, CURL, () => palm);
+  // the thumb folds toward the palm and across, toward the little finger
+  chain('Thumb', THUMB, () => _v.copy(palm).addScaledVector(across, -.8).normalize());
+  const rest = joints.map(J => J.b.quaternion.clone());
+  const apply = () => { for (const J of joints) J.b.quaternion.copy(J.q); };
+  // fist center: the middle of the ring the curled middle finger makes with the palm
+  apply(); root.updateMatrixWorld(true);
+  const pts = [mid, bone('Middle2'), bone('Middle3'), bone('Middle4')].filter(Boolean).map(wpos);
+  const center = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+  hand.worldToLocal(center);
+  joints.forEach((J, i) => J.b.quaternion.copy(rest[i])); root.updateMatrixWorld(true);
+  const f = { hand, center, through, apply };
+  hand.userData.fist = f; return f;
 }
 
 // Glue a weapon into a hero's hand. root = the model group (its scale doesn't matter), side = 'Right' or 'Left'.
@@ -71,13 +110,13 @@ function handFrame(hand, side) {
 export function equipWeapon(root, id, side = 'Right') {
   const hand = root.getObjectByName('mixamorig' + side + 'Hand'); if (!hand || !WEAPONS[id]) return null;
   const pivot = new THREE.Group(); pivot.userData.weapon = id; hand.add(pivot);
+  const fist = fistOf(root, side);   // built now, while the hand is still in its rest pose
   loadProto(id).then(({ obj, length }) => {
     if (!pivot.parent) return;   // hero changed while loading
     root.updateMatrixWorld(true);
     const rootScale = root.getWorldScale(new THREE.Vector3()).x, handScale = hand.getWorldScale(new THREE.Vector3()).x / rootScale;
-    const { palm, through } = handFrame(hand, side);
-    pivot.position.copy(palm);
-    pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), through);
+    pivot.position.copy(fist.center);
+    pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fist.through);
     pivot.scale.setScalar(length / handScale);
     pivot.add(obj.clone(true));
   }).catch(err => console.warn('Weapon failed to load:', id, err));

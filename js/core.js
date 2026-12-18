@@ -87,11 +87,13 @@ function outlineMat(th){if(olCache.has(th))return olCache.get(th);const m=new TH
 function outline(root,th=.035){const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ol&&!(o.material&&o.material.isMeshBasicMaterial)&&!(o.material&&o.material.isShaderMaterial))list.push(o);});
   for(const o of list){const s=new THREE.Mesh(o.geometry,outlineMat(th));s.userData.ol=true;s.castShadow=false;s.raycast=()=>{};o.add(s);}}
 // skinned (animated) models: screen-space outline that follows the skeleton
+// OL_WIDTH = outline thickness on screen; main.js thins it when the camera is close (character screens), so faces stay clean.
+const OL_WIDTH={value:.0045};
 const skinOlMat=new THREE.MeshBasicMaterial({color:OUTLINE_COL,side:THREE.BackSide});
-skinOlMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+skinOlMat.onBeforeCompile=sh=>{sh.uniforms.olW=OL_WIDTH;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float olW;').replace('#include <project_vertex>',`#include <project_vertex>
   vec4 olN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.0);
-  if(dot(olN.xy,olN.xy)>1e-8) gl_Position.xy+=normalize(olN.xy)*0.0045*gl_Position.w;`);};
+  if(dot(olN.xy,olN.xy)>1e-8) gl_Position.xy+=normalize(olN.xy)*olW*gl_Position.w;`);};
 function outlineSkinned(root){const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol)list.push(o);});
   for(const m of list){const o=m.clone();o.material=skinOlMat;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
 
-export {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned};
+export {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH};

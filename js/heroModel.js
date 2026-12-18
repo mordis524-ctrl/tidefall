@@ -1,9 +1,9 @@
 // THE HERO'S 3D MODEL: picks the right Meshy model (male/female, outfit), plays run / idle / sword slash,
-// puts a weapon in the right hand (js/weapons.js), and recolors the hair. The old code-built hero stays as a fallback
-// until the model has loaded.
+// puts a weapon in the right hand (js/weapons.js), and recolors the hair. The old code-built hero is hidden from
+// the start and only comes back if the model file fails to load.
 import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
-import { equipWeapon } from './weapons.js';
+import { equipWeapon, fistOf } from './weapons.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -48,19 +48,22 @@ function hairMaterial(mat, hex) {
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
+  const oldHero = show => { for (const c of player.children) if (c !== hero.mdl?.body && !keep(c)) c.visible = show; };
 
   function build() {
     const look = hero.look; const key = HERO_LOOKS[look.body]?.[look.outfit] || 'heroM';
-    const def = MODELS[key]; if (!def || !def.ready) return false;
+    const def = MODELS[key];
+    if (!def || def.failed) { oldHero(true); hero.fallback = true; return true; }   // no model file: fall back to the code-built hero
+    if (!def.ready) return false;
     if (hero.mdl) player.remove(hero.mdl.body);
     markHead(def);
     const mdl = spawnModel(key); if (!mdl) return false;
     if (look.hair) mdl.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) o.material = hairMaterial(o.material, look.hair); });
     mdl.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
     player.add(mdl.body); hero.mdl = mdl; hero.key = key;
-    // hide the old code-built hero (keep the ground ring and the little light)
-    for (const c of player.children) if (c !== mdl.body && !keep(c)) c.visible = false;
-    equipWeapon(mdl.body, look.weapon || 'oathblade', 'Right');   // glued into the palm by the grip rule (js/weapons.js)
+    oldHero(false);   // hide the old code-built hero (keeps the ground ring)
+    equipWeapon(mdl.body, look.weapon || 'oathblade', 'Right');   // glued into the fist by the grip rule (js/weapons.js)
+    hero.fist = fistOf(mdl.body, 'Right');
     for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
     if (!mdl.acts.idle && mdl.acts.run) { hero.freeze = true; }
@@ -69,8 +72,8 @@ export function createHero(player) {
 
   return {
     // look = { body: 'm' | 'f', outfit: 'adventurer' | 'robe', hair: '#hex' | null }
-    setLook(look) { hero.look = { body: 'm', outfit: 'adventurer', hair: null, ...look }; hero.pending = !build(); },
-    get ready() { return !!hero.mdl; },
+    setLook(look) { hero.look = { body: 'm', outfit: 'adventurer', hair: null, ...look }; if (!hero.mdl) oldHero(false); hero.pending = !build(); },
+    get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
       if (hero.pending && hero.look) hero.pending = !build();
       const mdl = hero.mdl; if (!mdl) return;
@@ -92,6 +95,7 @@ export function createHero(player) {
         A.run.setEffectiveTimeScale(walking ? speed : 1);
       }
       mdl.mixer.update(dt);
+      hero.fist?.apply();   // close the sword hand over the grip (the animations keep it open)
     },
   };
 }

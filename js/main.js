@@ -4,6 +4,8 @@ import {saveHero,newHero} from './save.js';
 // TRAVEL: zone handoffs keep the saved hero rather than creating a Tester.
 import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
 import {initMenus,openPause,menuOpen,toTitle} from './menus.js';
+import {createHeroStage} from './heroStage.js';
+import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
@@ -42,6 +44,8 @@ const P={};
   const pl=new THREE.PointLight('#7fdcff',3,4,2);pl.position.set(.5,1.4,.4);player.add(pl);}
 // The Meshy hero model (hides the code-built hero above once it has loaded).
 const heroModel=createHero(player);let heroWalk=false;
+// Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
+const stage=createHeroStage({scene,camera,target:player});
 
 const st={hp:200,maxHp:200,lvl:1,xp:0,next:60,gold:0,dmg:22,buff:0,invuln:0,dead:false,
   cd:{Q:0,W:0,E:0,R:0,S:0},crit:.12,ms:0,regen:2,gb:{dmg:0,hp:0,crit:0,ms:0,regen:0},inv:[],eq:{},kills:0,pick:null,pots:2,potCd:0,hit:null,spin:0,spinTick:0,jump:null,dodge:null,swing:0,atkCd:0,target:null};
@@ -188,9 +192,12 @@ function updBossSys(dt){const pp=player.position;
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
   dropItem(namedItem('lastWatch'),x,z);for(let i=0;i<8;i++)dropGold(x+R(-2,2),z+R(-2,2),Math.floor(R(20,40)));dropItem(makeItem(rng()<.5?'epic':'rare'),x+1.5,z);
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
-  // TRAVEL: offer a return portal near the Captain's rewards.
-  travel.addArena(x,z);
-  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;saveNow();}$('bossBar').style.display='none';banner('Victory!');setTimeout(()=>{if(!st.dead&&bossBeaten&&hero)$('win').style.display='grid';},2500);}
+  // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
+  toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
+  for(const a of arrows)scene.remove(a.m);arrows.length=0;
+  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;saveNow();}$('bossBar').style.display='none';
+  banner('Victory!','victory',4);$('wave').textContent='Cleared';
+  setTimeout(()=>{if(bossBeaten&&!st.dead)travel.addArena(x,z);},2200);}
 // TRAVEL: retire the temporary victory portal when a run resets.
 function resetBoss(){travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});
@@ -215,7 +222,8 @@ function burst(x,y,z,col,n=14){const g=new THREE.BufferGeometry();const pos=new 
 // damage numbers
 const dmgLayer=$('dmg'),nums=[];const tmpV=new THREE.Vector3();
 function num(txt,pos,cls=''){const d=document.createElement('div');d.className='num '+cls;d.textContent=txt;dmgLayer.appendChild(d);nums.push({d,p:pos.clone().add(new THREE.Vector3(R(-.3,.3),2,R(-.3,.3))),t:0});}
-let bannerT=0;function banner(t){$('banner').textContent=t;$('banner').style.opacity=1;bannerT=1.8;}
+let bannerT=0;function banner(t,cls='',dur=1.8){const b=$('banner');if(bannerT>0&&b.className==='victory'&&cls!=='victory'){toast(t);return;}   // nothing covers the victory banner
+  b.textContent=t;b.className=cls;b.style.opacity=1;bannerT=dur;}
 
 // ================= combat =================
 function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;const crit=rng()<st.crit;let d=Math.round(amt*(st.buff>0?2:1)*(crit?1.8:1)*R(.9,1.1));const df=e.def||ENEMIES.sailor;let blocked=false;
@@ -370,7 +378,10 @@ initMenus({
   quit(){saveNow();clearRun();running=false;paused=false;hero=null;},
   setPaused(p){paused=p;running=!p&&!!hero;if(p)saveNow();},
   openEditor(){saveNow();const z=ZONE.id||'';location.href=z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep');},
-  preview(look){showcase=look;if(look){applyLook(look);player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);}},
+  preview(look){showcase=look;for(const c of player.children)if(c.userData.keep)c.visible=!look;   // no ground ring on the character screen
+   
+    if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel')});}
+    else stage.hide();},
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},
 });
@@ -402,7 +413,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
-    if(toSpawn===0&&alive===0&&!boss){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
+    if(toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
     if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];makeEnemy(pickType(),s[0]+R(-1.5,1.5),s[1]+R(-1,1));toSpawn--;spawnTick=.35;}}
     }
@@ -474,12 +485,13 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   // camera
   heroModel.update(dt,{walking:heroWalk&&running&&!st.dead,speed:1.15*(1+st.ms),swing:st.swing,spin:st.spin});
   if(editorTick){editorTick(dt,t);}
-  else if(showcase){// hero creation: close-up that slowly turns the hero, framed to the right of the menu panel
-    player.rotation.y+=dt*.7;camPos.set(player.position.x,3,player.position.z+6.6);camera.position.lerp(camPos,1-Math.exp(-dt*5));camera.lookAt(player.position.x-2,1.1,player.position.z);
-  }else{
+  else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
+  else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*.5;camera.position.y+=R(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
+  // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
+  {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // ambience
   if(waterGeo){const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}
@@ -505,4 +517,6 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
   composer.render();requestAnimationFrame(frame);}
-requestAnimationFrame(()=>{frame();const l=$('load');l.style.opacity=0;setTimeout(()=>l.remove(),700);});
+// Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
+{const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
+  (function lift(){if(heroModel.ready||(!hero&&!showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}
