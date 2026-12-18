@@ -12,8 +12,17 @@ const at = (type,x,z,opts={}) => {
   return {type,x,z,...opts};
 };
 const building = (name,x,z,yaw=0) => at('town'+name,x,z,{tier:1,yaw});
-const line = (x,z,dx,dz,n,rot=0) =>
-  Array.from({length:n},(_,i)=>at('townCobblestonePath',x+dx*i,z+dz*i,{rot}));
+// TRAVEL: compact the lanes at the real gameplay camera scale.
+// Tile a single connected network; deduplicate intersections to avoid coplanar stones.
+const paths=()=>{
+  const cells=new Map(),put=(x,z)=>cells.set(x+','+z,at('townCobblestonePath',x*2.90,z*2.85));
+  for(let z=-8;z<=8;z++)put(0,z);
+  for(const x of [-2,2])for(let z=-4;z<=4;z++)put(x,z);
+  for(const z of [-3,0,4])for(let x=-3;x<=3;x++)put(x,z);
+  for(let z=-1;z<=2;z++)for(let x=-1;x<=1;x++)put(x,z);
+  for(let z=-7;z<=-5;z++)for(let x=-1;x<=1;x++)put(x,z);
+  return [...cells.values()];
+};
 const fences = (x,z,dx,dz,n,rot=0) =>
   Array.from({length:n},(_,i)=>at('townFenceSegment',x+dx*i,z+dz*i,{rot}));
 const lamp = (x,z,rot=0) => at('townLampPost',x,z,{rot});
@@ -24,51 +33,45 @@ export const APPLEBELL_GREEN = {
   playerStart:[0,12], bossSpawn:[0,-19], enemySpawns:[],
   pieces:[
     {type:'coastTerrain',floor:.01},
-    // Main boulevard, with side lanes forming three loops around the plaza.
-    ...line(0,-21,0,2.8,16),
-    ...line(-15,-8,3,0,5,90), ...line(3,-8,3,0,5,90),
-    ...line(-15,2,3,0,5,90), ...line(3,2,3,0,5,90),
-    ...line(-15,12,3,0,5,90), ...line(3,12,3,0,5,90),
-    ...line(-9,-5,0,2.8,6), ...line(9,-5,0,2.8,6),
-    // Wider bell plaza with open centre, and a broad approach to the gate.
-    ...line(-3,-3,0,2.8,4), ...line(3,-3,0,2.8,4),
-    ...line(-3,-20,0,2.8,3), ...line(3,-20,0,2.8,3),
+    // Connected loop lanes and wider stone plazas, with no overlapping tiles.
+    ...paths(),
 
     // North: expedition gate, sanctuary, glass-fruit tree, trophies.
     building('Gate',0,-22),
     at('zonePortal',0,-17.7,{destination:'choose',label:'Expedition Portal'}),
-    building('Sanctuary',-14,-13),
+    building('Sanctuary',-10,-12.6),
     building('WishTree',-4.8,-10.8),
-    building('Hall',14,-13),
+    building('Hall',10,-12.6),
     // Middle and south stalls face into the clear plaza / arrival lane.
-    building('Atelier',-14,-2),
-    building('Forge',14,-2),
-    building('Garden',-14,8),
-    building('Kitchen',14,8),
+    building('Atelier',-9,-1.8),
+    building('Forge',9,-1.8),
+    building('Garden',-9,8.7),
+    building('Kitchen',9,8.7),
     building('Printshop',0,21,Math.PI),
     at('townWell',5.5,-11),
-    at('townMarketStall',-15,17,{yaw:Math.PI}),
-    at('townMarketStall',15,17,{yaw:Math.PI}),
+    at('townMarketStall',-9.5,17,{yaw:Math.PI}),
+    at('townMarketStall',9.5,17,{yaw:Math.PI}),
     at('townSignpost',2.7,13.6),
+    at('townSmallTree',-4,12.8,{scale:1.25}),at('townSmallTree',4,12.8,{scale:1.25}),
     at('townSignpost',4.8,-17,{rot:180}),
     // Warm lighting and small resting pockets along the streets.
-    ...[[-4,-19],[4,-19],[-5,-5],[5,-5],[-5,8],[5,8],
-      [-10,-11],[10,-11],[-10,5],[10,5],[-5,19],[5,19]].map(([x,z],i)=>lamp(x,z,i%2?180:0)),
-    ...[[-7,-12],[7,-12],[-16,3],[16,3],[-5,16],[5,16],[-9,-18],[9,-18]].map(([x,z],i)=>flowers(x,z,i%2?90:0)),
-    at('townBench',-5.5,-7,{rot:90}), at('townBench',6,-7,{rot:-90}),
-    at('townBench',-6,5,{rot:90}), at('townBench',6,5,{rot:-90}),
-    at('townCrates',17,-2,{rot:20,scale:.8}),at('townBarrels',17,8),
-    at('townCrates',-18,17,{scale:.8}),at('townBarrels',-18,-2),
+    ...[[-4,-19],[4,-19],[-4,-5],[4,-5],[-3.8,8],[3.8,8],
+      [-7.3,-11],[7.3,-11],[-7.3,5],[7.3,5],[-4,19],[4,19]].map(([x,z],i)=>lamp(x,z,i%2?180:0)),
+    ...[[-6.5,-13],[6.5,-13],[-10,3],[10,3],[-4.3,15.5],[4.3,15.5],[-8,-18],[8,-18],[-8.6,12.5],[8.6,12.5]].map(([x,z],i)=>flowers(x,z,i%2?90:0)),
+    at('townBench',-4.3,-7,{rot:90}), at('townBench',4.3,-7,{rot:-90}),
+    at('townBench',-4.2,5,{rot:90}), at('townBench',4.2,5,{rot:-90}),
+    at('townCrates',12,-2,{rot:20,scale:.8}),at('townBarrels',12,8),
+    at('townCrates',-12,17,{scale:.8}),at('townBarrels',-12,-2),
     at('townBarrels',3,21,{scale:.8}),
     // Orchard edges and a flower-lined village enclosure (open through the north and south paths).
-    ...fences(-21,-20,0,3,14,90), ...fences(21,-20,0,3,14,90),
-    ...fences(-18,-24,3,0,5), ...fences(6,-24,3,0,5),
-    ...fences(-18,24,3,0,5), ...fences(6,24,3,0,5),
-    ...[[-18,-20],[18,-20],[-19,5],[19,5],[-18,21],[18,21],[-10,20],[10,20],[-24,-12],[24,-12],[-24,13],[24,13]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
+    ...fences(-15,-20,0,3,14,90), ...fences(15,-20,0,3,14,90),
+    ...fences(-12,-24,3,0,3), ...fences(6,-24,3,0,3),
+    ...fences(-12,24,3,0,3), ...fences(6,24,3,0,3),
+    ...[[-13,-20],[13,-20],[-13,5],[13,5],[-13,21],[13,21],[-7,21],[7,21],[-17,-12],[17,-12],[-17,13],[17,13]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
     at('blossomTree',-11,-21,{seed:451,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',11,-21,{seed:452,vines:false,skipRng:0,petals:150,scale:.8}),
-    at('blossomTree',-20,-8,{seed:453,vines:false,skipRng:0,petals:110,scale:.72}),
-    at('blossomTree',20,12,{seed:454,vines:false,skipRng:0,petals:110,scale:.72}),
+    at('blossomTree',-13,-8,{seed:453,vines:false,skipRng:0,petals:110,scale:.72}),
+    at('blossomTree',13,12,{seed:454,vines:false,skipRng:0,petals:110,scale:.72}),
     at('torch',-3.1,-23),at('torch',3.1,-23),
     at('banner',-6,-21,{color:'#e64b88',glow:'#410f40'}),
     at('banner',6,-21,{color:'#2599b5',glow:'#092c47'}),

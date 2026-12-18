@@ -1,6 +1,7 @@
 // World builder: ground shape, collision, and building the current zone from its zone file using the world kit.
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
 import * as THREE from 'three';
+// TRAVEL: hub lighting uses the existing shared lights.
 import { scene, H, hemi, sun } from './core.js';
 import { buildZone, newZoneContext, boxUV } from './kit.js';
 import { ICE_SHAPE } from './zones/iceCaverns.js';
@@ -53,7 +54,8 @@ function zoneTick(t){for(const f of tickers)f(t);}
 
 // ================= collision helpers =================
 function onDock(x,z){return x>DOCK.x0&&x<DOCK.x1&&z>DOCK.z0&&z<DOCK.z1;}
-function walkable(x,z){if(Math.abs(x)>55||z<-55)return false;return onDock(x,z)||heightAt(x,z)>-.45;}
+// TRAVEL: keep the town inside the landscaped hilltop.
+function walkable(x,z){if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25))return false;if(Math.abs(x)>55||z<-55)return false;return onDock(x,z)||heightAt(x,z)>-.45;}
 function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,b.x1)),cz=Math.max(b.z0,Math.min(p.z,b.z1));const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
     if(d<r){if(d<1e-4){const pen=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z];const k=pen.indexOf(Math.min(...pen));if(k===0)p.x=b.x0-r;else if(k===1)p.x=b.x1+r;else if(k===2)p.z=b.z0-r;else p.z=b.z1+r;}
       else{p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}

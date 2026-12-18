@@ -1,6 +1,8 @@
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
 import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
+// TRAVEL: zone handoffs keep the saved hero rather than creating a Tester.
+import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
 import {initMenus,openPause,menuOpen,toTitle} from './menus.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {updLowHealth} from './lowHealth.js';
@@ -17,6 +19,8 @@ import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubb
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
 import { CD } from './data/abilities.js';
+// TRAVEL: missing kind on older custom zones means combat.
+const IS_TOWN=ZONE.kind==='town';
 // ================= player =================
 const player=new THREE.Group();scene.add(player);
 const steel=new THREE.MeshStandardMaterial({color:'#9fb0c8',metalness:.7,roughness:.3});
@@ -184,8 +188,11 @@ function updBossSys(dt){const pp=player.position;
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
   dropItem(namedItem('lastWatch'),x,z);for(let i=0;i<8;i++)dropGold(x+R(-2,2),z+R(-2,2),Math.floor(R(20,40)));dropItem(makeItem(rng()<.5?'epic':'rare'),x+1.5,z);
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
-  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;saveNow();}$('bossBar').style.display='none';banner('Victory!');setTimeout(()=>{if(!st.dead)$('win').style.display='grid';},2500);}
-function resetBoss(){boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
+  // TRAVEL: offer a return portal near the Captain's rewards.
+  travel.addArena(x,z);
+  boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;saveNow();}$('bossBar').style.display='none';banner('Victory!');setTimeout(()=>{if(!st.dead&&bossBeaten&&hero)$('win').style.display='grid';},2500);}
+// TRAVEL: retire the temporary victory portal when a run resets.
+function resetBoss(){travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});
 function startWave(){sfx('wave');wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Shellback Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Shellback Crabs over');$('wave').textContent='Wave '+wave;}
 
@@ -295,7 +302,8 @@ const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new 
 function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}
 function gainXp(v){st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
-function hurtPlayer(d){if(st.invuln>0||st.dead||st.dodge)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
+// TRAVEL: town is a safe zone even if damage is called by a future system.
+function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
@@ -323,20 +331,42 @@ const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb'
 function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
 function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null});if(h.colors)applyColors(h.colors);}
-function applyHero(h){hero=h;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);
+// TRAVEL: only real heroes record the current preset.
+function applyHero(h){hero=h;if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
-function saveNow(){if(!hero||quickHero)return;heroSnapshot();saveHero(hero);saveT=15;saveSoon=false;}
+// TRAVEL: report failed saves so travel can cancel rather than lose progress.
+function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
 function clearRun(){resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
-  player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);player.rotation.set(0,0,0);moving=false;$('dead').style.display='none';}
+  player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
+  player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
 function restartRun(){clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
 let running=false;
+// TRAVEL: a single controller owns portal detection, navigation, and the arena portal.
+const travel=createTravel({zone:ZONE,base:BASE,circles,walkable,collide,groundY,player,
+  hero:()=>hero,quickHero:()=>quickHero,
+  saveTo(id){const previous=hero.zone;hero.zone=id;if(saveNow())return true;hero.zone=previous;return false;},
+  stop(){moving=false;held=false;st.target=null;st.pick=null;heroWalk=false;toggleInv(false);},
+  pause(){running=false;paused=true;},
+  unpause(){paused=false;running=!!hero&&!st.dead;},
+  toast
+});
+$('wave').hidden=IS_TOWN;
+$('winTown').onclick=()=>travel.go(TOWN_ID);
+function playSaved(h){
+  quickHero=false;
+  const route=routeHero(h,ZONE.id);
+  if(route==='here'){applyHero(h);restartRun();}
+  else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
+}
 initMenus({
-  play(h){quickHero=false;applyHero(h);restartRun();},
+  play:playSaved,
+  canReturnTown:()=>!IS_TOWN,
+  returnTown:()=>travel.go(TOWN_ID),
   quit(){saveNow();clearRun();running=false;paused=false;hero=null;},
   setPaused(p){paused=p;running=!p&&!!hero;if(p)saveNow();},
   openEditor(){saveNow();const z=ZONE.id||'';location.href=z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep');},
@@ -352,7 +382,8 @@ let editorTick=null;
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
 else if(['wave','boss','hp','play'].some(k=>PARAMS.has(k))){quickHero=true;applyHero(newHero({name:'Tester'}));restartRun();quickHero=true;
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
-else toTitle();
+// TRAVEL: consume the arrival flag and load that exact saved hero.
+else {const arriving=arrivingHero(PARAMS,ZONE.id);if(arriving){playSaved(arriving);}else toTitle();}
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol)o.material=toonOf(o.material);});
 // ================= loop =================
@@ -368,11 +399,13 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(running&&!st.dead){
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
     st.hp=Math.min(st.maxHp,st.hp+dt*st.regen);
-    // waves
+    // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
+    if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
     if(toSpawn===0&&alive===0&&!boss){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
     if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];makeEnemy(pickType(),s[0]+R(-1.5,1.5),s[1]+R(-1,1));toSpawn--;spawnTick=.35;}}
+    }
     // player movement
     let walking=false;const pp=player.position;
     if(st.jump){const j=st.jump;j.t+=dt/.45;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*2.6;
@@ -432,6 +465,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     if(st.pick){if(!gLoot.includes(st.pick))st.pick=null;else if(Math.hypot(st.pick.g.position.x-pp.x,st.pick.g.position.z-pp.z)<1.5)pickUp(st.pick);}
     for(let i=pots.length-1;i>=0;i--){const q=pots[i];q.t+=dt;q.g.rotation.y+=dt*2;q.g.position.y=.5+Math.sin(t*3+i)*.08;
       if(q.t>.4&&st.pots<5&&q.g.position.distanceTo(pp)<1.1){sfx('pickup');st.pots++;updPots();num('+1 potion',q.g.position,'heal');scene.remove(q.g);pots.splice(i,1);}}
+    // TRAVEL: collision-based arrival in the portal; paused while choosing.
+    travel.poll();
   }
   // fx
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
@@ -449,6 +484,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   // ambience
   if(waterGeo){const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}
   wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
+  // TRAVEL: dynamically spawned victory portal uses the same animation kit.
+  travel.tick(t);
   driftPetals(t);
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;
   for(const tc of torches){const f=.75+.25*Math.sin(t*13+tc.ph)*Math.sin(t*7.3+tc.ph*2);tc.l.intensity=20+f*12;tc.fl.scale.set(1,.8+f*.4,1);tc.sp.material.opacity=.55+f*.35;}

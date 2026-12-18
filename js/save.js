@@ -28,6 +28,8 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
   const now = Date.now();
   return fillDefaults({
     id: 'h' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+    // TRAVEL: new heroes always begin in Applebell Green.
+    zone: 'applebellGreen',
     name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, created: now, played: now, playTime: 0,
   });
 }
@@ -39,6 +41,8 @@ function fillDefaults(h) {
     gb: { dmg: 0, hp: 0, crit: 0, ms: 0, regen: 0 }, pots: 2, inv: [], eq: {}, kills: 0, hasLW: false,
     // records
     bestWave: 0, bossKills: 0,
+    // TRAVEL: old heroes started in the Keep; preserve their previous base zone.
+    zone: 'drownedKeep',
     // room for systems that are coming (kept empty until they exist)
     pets: { owned: [], active: null }, town: { buildings: {} }, cosmetics: { owned: [], wardrobe: {} },
     collection: {}, currency: { starseeds: 0, petals: 0 },
