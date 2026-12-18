@@ -1352,3 +1352,5 @@ Lamps touched up, not browser-tested.
 - **Lamp brace:** the brace under the lamp arm was tilted the wrong way and poked up through the arm by the post; flipped and shortened (js/kit/townKit.js).
 - Checked in Chrome: treasure screen with the 3D chest, open, cards deal, no page errors; lamp close-up clean.
 - Rating: chest 8/10 (below 9: the gold/purple split follows the shape, not painted trim, and the lid does not open because the model is one piece); lamp fix 9.
+
+- 2026-12-18 — ChatGPT: Added painted Mage ability icons for Firebolt, Frost Nova, Arc Step and Stormfall. 160×160 transparent PNGs. No code changed.
