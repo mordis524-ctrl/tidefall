@@ -71,9 +71,9 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     draw('halo','#462547',u,.095,v,w,d,1,0,0,'townShade',-Math.PI/2);
   }
   function lantern(u,h,v,r=.3,col=lit){
-    ball(col,u,h,v,r,r*1.22,r,0,0,'light');
-    for(const k of sides)round(gold,u,h+k*r,v,r*.72,r*.34,r*.72);
-    gem(rose,u,h-r*1.62,v,r*.28,r*.54,r*.28);
+    draw('ball',col,u,h,v,r,r*1.22,r,0,0,'light');
+    for(const k of sides)round(gold,u,h+k*r,v,r*.78,r*.26,r*.78);
+    gem(rose,u,h-r*1.51,v,r*.29,r*.44,r*.29);
     glow(u,h,v,r*6,'#ff8e27');
     if(village)glow(u,.11,v,9*r,'#ae6021');
   }
@@ -435,13 +435,16 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     case 'marketStall':stall();flowers(0,1.23,1);box(4.1,1.83,0,.49);break;
     case 'flowerBed':flowers(0,.21,0,9);box(2.8,.51);break;
     case 'lampPost':
-      round(wood,0,1.48,0,.13,3,.13);
-      round(slate,0,.26,0,.39,.51,.39);
-      block(oak,.33,2.95,0,1.36,.15,.18);
+      round(wood,0,1.48,0,.15,3,.15);
+      round(slate,0,.26,0,.31,.51,.31);
+      round(gold,0,.52,0,.24,.09,.24);
+      edged(oak,.33,2.95,0,1.18,.14,.18);
+      block(wood,.22,2.68,0,.11,.62,.12,-Math.PI/4);
       if(village)fireflies(ctx,x,z);
       shade(0,0,2.2,1.8);
       lantern(.73,2.33,0,.44);
-      draw('cone',accent,.73,2.93,0,.62,.54,.62);
+      draw('cone',accent,.73,2.93,0,.55,.36,.55,0,0,'edged');
+      draw('ball',gold,.73,3.12,0,.085,.105,.085);
       circle(.31);break;
     case 'bench':
       for(const k of sides)block(wood,k,.38,0,.26,.8,.86);
