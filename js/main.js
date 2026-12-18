@@ -209,7 +209,7 @@ function updBossSys(dt){const pp=player.position;
   if(boss){const f=Math.max(0,boss.hp/boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
   const gear=[namedItem('lastWatch'),makeItem(rng()<TREASURE.epicChance?'epic':'rare')];
-  award(heroSnapshot(),run,{zone:ZONE.id,enemy:e.type},gear,!quickHero&&firstBoss(e.type),rng);
+  award(heroSnapshot(),run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type},gear,!quickHero&&firstBoss(e.type),rng);
   st.inv=hero.inv;st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
@@ -321,7 +321,7 @@ function renderInv(){
       b.addEventListener('contextmenu',e=>{e.preventDefault();st.inv.splice(i,1);dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1));renderInv();hideTip();});
       b.addEventListener('pointerenter',e=>showTip(it,e,true));b.addEventListener('pointerleave',hideTip);}
     bag.appendChild(b);}
-  $('bagN').textContent=st.inv.length+' / 20';
+  $('bagN').textContent=st.inv.length+' / '+TREASURE.bagSize;
   $('stats').innerHTML=[['Damage',st.dmg],['Health',st.maxHp],['Crit chance',Math.round(st.crit*100)+'%'],['Move speed',Math.round((1+st.ms)*100)+'%'],['Health regen',(Math.round(st.regen*10)/10)+'/s']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;

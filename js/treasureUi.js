@@ -1,6 +1,7 @@
 import {TREASURE as t,CURRENCIES} from './data/treasure.js';
 import {RAR,STAT} from './data/items.js';
 import {sfx} from './audio.js';
+import {ENEMIES} from './data/enemies.js';
 
 export const wallet=h=>Object.entries(CURRENCIES).filter(([id])=>h.currency[id]).map(([id,name])=>name+' × '+h.currency[id]).join(' · ');
 
@@ -21,7 +22,7 @@ export function openTreasure(h,bag,town){
     opened=true;find('.chest').classList.add('opened');find('[data-open]').hidden=true;
     if(index===list.length){
       find('[data-all]').hidden=true;
-      note.textContent=[ledger.zone+' · '+ledger.enemy,ledger.eggs.length?'Eggs in Pets':'',h.overflow.length?h.overflow.length+' waiting for bag space':''].filter(Boolean).join(' · ');
+      note.textContent=[(ledger.zoneName||ledger.zone)+' · '+(ENEMIES[ledger.enemy]?.name||ledger.enemy),ledger.eggs.length?'Eggs in Pets':'',h.overflow.length?h.overflow.length+' waiting for bag space':''].filter(Boolean).join(' · ');
       return;
     }
     const it=list[index++],card=document.createElement('button');

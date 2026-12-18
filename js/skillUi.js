@@ -3,8 +3,17 @@ import {ABILITIES,ABILITY_RANK_RULES as ranks} from './data/abilityUpgrades.js';
 import {CLASS_PATHS,CLASS_PATH_RULES as paths} from './data/classPaths.js';
 
 const names=CLASS_PATHS.warrior;
-const label=k=>k.replace(/([A-Z])/g,' $1').replace('Multiplier','×').replace('Seconds','s').replace('Degrees','°').toLowerCase();
-const fmt=n=>Number(n.toFixed(3));
+// Plain-English names for ability numbers. pct = shown as a percent (1.8 -> 180%), unit = suffix.
+const FIELDS={
+  damageMultiplier:['damage','pct'],damageMultiplierPerTick:['damage per hit','pct'],
+  allyShieldMaxHpFraction:['shield (of max health)','pct'],selfShieldDamageMultiplier:['shield (of your damage)','pct'],
+  rangeM:['range',' m'],radiusM:['area',' m'],arcDegrees:['swing width','°'],moveSpeedMps:['speed',''],
+  cooldownSeconds:['cooldown',' s'],durationSeconds:['duration',' s'],selfBuffSeconds:['damage boost',' s'],stunSeconds:['stun',' s'],
+};
+const label=k=>FIELDS[k]?.[0]??k.replace(/([A-Z])/g,' $1').toLowerCase();
+const num=n=>String(Number(n.toFixed(2)));
+const fmtField=(k,v)=>FIELDS[k]?.[1]==='pct'?Math.round(v*100)+'%':num(v)+(FIELDS[k]?.[1]??'');
+const fmtAdd=(k,v)=>(v>0?'+':'')+fmtField(k,v);
 export function renderSkills(box,h,town,act){
   const p=h.classProgress;
   let primary=p.primary,secondary=p.secondary;
@@ -15,7 +24,7 @@ export function renderSkills(box,h,town,act){
     const row=document.createElement('div');
     row.className='skillRow';
     row.innerHTML=`<div><b>${key==='S'?'Space':key} · ${a.name} · ${rank}/${ranks.maxRank}</b>
-      <small>${patch?Object.keys(patch.set).map(k=>label(k)+' '+fmt(now[k])+' → '+fmt(next[k])).join(' · '):'Fully ranked'}</small></div>
+      <small>${patch?Object.keys(patch.set).map(k=>label(k)+' '+fmtField(k,now[k])+' → '+fmtField(k,next[k])).join(' · '):'Fully ranked'}</small></div>
       <button ${!patch||h.lvl<gate||p.points<ranks.pointPerRank?'disabled':''}>${!patch?'Max':h.lvl<gate?'Lv '+gate:'Rank up'}</button>`;
     row.querySelector('button').onclick=()=>act('rank',id);
     box.append(row);
@@ -27,7 +36,7 @@ export function renderSkills(box,h,town,act){
     panel.innerHTML=`<h3>Paths · ${h.gold} gold</h3>${town?'':'Visit town to choose paths or refund ranks.'}
       ${tiers.map(t=>`<p>${t} · Lv ${paths.unlockLevels[t]}</p><div class="row">${Object.entries(names).map(([id,path])=>
         `<button class="cl ${(t==='primary'?primary:secondary)===id?'on':''}" data-tier="${t}" data-path="${id}" ${!town||h.lvl<paths.unlockLevels[t]||(t==='secondary'&&!primary)?'disabled':''}>${path.name}</button>`).join('')}</div>
-        <small>${Object.values(names).map(path=>path.name+' · '+path[t].map(m=>ABILITIES[m.ability].name+' '+label(m.field)+' '+(m.add>0?'+':'')+m.add).join(', ')).join('<br>')}</small>`).join('')}
+        <small>${Object.values(names).map(path=>path.name+' · '+path[t].map(m=>ABILITIES[m.ability].name+' '+label(m.field)+' '+fmtAdd(m.field,m.add)).join(', ')).join('<br>')}</small>`).join('')}
       ${q?`<p>${names[primary].name} ${secondary?' + '+names[secondary].name:''} · ${q.cost?q.cost+' gold':q.free?'Free re-pick':'Free'}</p>
       <button data-confirm ${h.gold<q.cost?'disabled':''}>Confirm paths</button><button class="alt" data-cancel>Cancel</button>`:''}
       <button class="alt" data-refund ${town?'':'disabled'}>Refund ranks</button>`;
