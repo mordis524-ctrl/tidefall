@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidefall · Choose Hero</title>
+  <link rel="icon" href="assets/ui/portrait_frame.png">
+  <link rel="stylesheet" href="css/ui-mockups.css">
+</head>
+<body>
+<main id="select" class="screen dim">
+  <svg width="0" height="0" aria-hidden="true" class="defs">
+    <symbol id="portrait" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="49" fill="#386383"/>
+      <circle cx="55" cy="48" r="39" fill="#73bdc1"/>
+      <path fill="currentColor" d="M15 85Q22 70 20 42Q18 10 51 9Q84 9 81 47L87 84Z"/>
+      <path fill="#29315e" stroke="#ffd77c" stroke-width="3" d="M10 95Q17 70 49 70Q81 70 91 95Z"/>
+      <path fill="var(--skin)" d="M29 33H72V51Q71 67 51 75Q30 68 29 51Z"/>
+      <path fill="currentColor" d="M23 54Q15 14 52 14Q86 16 76 56L62 32Q54 42 38 44L45 35Z"/>
+      <path fill="#ffe497" opacity=".6" d="M26 37Q32 15 56 20Q39 22 26 37"/>
+      <path stroke="#351e34" stroke-width="5" stroke-linecap="round" d="M41 51v4m20-4v4"/>
+      <path fill="none" stroke="#8d403f" stroke-width="2" d="M46 63q5 4 10-1"/>
+      <path fill="#47f6ec" stroke="#ffc969" stroke-width="3" d="M50 77l7 6-7 9-7-9Z"/>
+    </symbol>
+  </svg>
+  <section class="panel wide">
+    <h2>Choose Hero</h2>
+    <div id="sList">
+      <article class="hero">
+        <div class="dot"><svg aria-hidden="true" style="color:#a43722; --skin:#ffce99"><use href="#portrait"/></svg></div>
+        <div><b>Mira</b><span>Warrior · Level 18</span></div>
+        <div class="coins">2,480 gold</div>
+        <div>Last played<span>Today</span></div>
+        <div class="acts">
+          <button class="go" aria-label="Play as Mira">Play</button>
+          <button class="del" aria-label="Delete Mira">Delete</button>
+        </div>
+      </article>
+      <article class="hero">
+        <div class="dot"><svg aria-hidden="true" style="color:#382435; --skin:#c8825e"><use href="#portrait"/></svg></div>
+        <div><b>Rowan</b><span>Warrior · Level 12</span></div>
+        <div class="coins">946 gold</div>
+        <div>Last played<span>Yesterday</span></div>
+        <div class="acts">
+          <button class="go" aria-label="Play as Rowan">Play</button>
+          <button class="del" aria-label="Delete Rowan">Delete</button>
+        </div>
+      </article>
+      <article class="hero">
+        <div class="dot"><svg aria-hidden="true" style="color:#673f99; --skin:#ffdaae"><use href="#portrait"/></svg></div>
+        <div><b>Lyra</b><span>Warrior · Level 4</span></div>
+        <div class="coins">120 gold</div>
+        <div>Last played<span>3 days ago</span></div>
+        <div class="acts">
+          <button class="go" aria-label="Play as Lyra">Play</button>
+          <button class="del" aria-label="Delete Lyra">Delete</button>
+        </div>
+      </article>
+    </div>
+    <div class="row">
+      <button id="sBack" class="alt">Back</button>
+      <button id="sNew">New Hero</button>
+    </div>
+    <div class="row small">
+      <button id="sExport" class="link">Download a backup of all heroes</button>
+      <button id="sImport" class="link">Load a backup file</button>
+      <input id="sFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </section>
+</main>
+</body>
+</html>

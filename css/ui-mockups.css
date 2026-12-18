@@ -1,0 +1,147 @@
+/* 54rem high at 16:9. All art paths resolve relative to css/. */
+* { box-sizing: border-box }
+html { font-size: clamp(14px, min(1.042vw, 1.852vh), 26px) }
+body {
+  margin: 0;
+  color: #fff4df;
+  font: 1rem/1.35 "Segoe UI", sans-serif;
+  background: #262043 url(../assets/art/title-dusk.jpg) center / cover fixed;
+}
+.screen { min-height: 100vh; display: grid; place-content: center }
+.dim::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #100b32a8; backdrop-filter: blur(5px) }
+.panel {
+  border: 2.3rem solid transparent;
+  border-image: url(../assets/ui/panel_large.png) 68 fill stretch;
+  padding: .5rem 1.2rem;
+  filter: drop-shadow(0 .8rem 1rem #08062370);
+}
+h2, h3 { margin: 0; font: bold 2.25rem Georgia, serif; color: #ffe4a2; text-align: center; text-shadow: 0 2px 3px #100924 }
+h2::after {
+  content: ""; display: block; height: 2px; margin: .85rem auto 1rem;
+  background: linear-gradient(90deg, transparent, #bc8754, #ffe6a3, #bc8754, transparent);
+}
+button {
+  border: .85rem solid transparent;
+  border-image: url(../assets/ui/button_normal.png) 24 35 fill stretch;
+  padding: 0 .45rem; min-height: max(44px, 3.6rem);
+  font: bold 1.25rem/1.15 Georgia, serif;
+  cursor: pointer; color: inherit; text-shadow: 0 2px 3px #0e0925;
+  background: none;
+}
+button.alt, button.cl { border-image-source: url(../assets/ui/tab_inactive.png) }
+button.on, #tContinue, #pResume, #cGo, .go { border-image-source: url(../assets/ui/tab_active.png) }
+button:enabled:hover { border-image-source: url(../assets/ui/button_hover.png); filter: brightness(1.16) }
+button:enabled:active { border-image-source: url(../assets/ui/button_pressed.png); transform: translateY(2px) }
+button:disabled { cursor: default; filter: grayscale(.6); color: #cec5d6 }
+:focus-visible { outline: 3px solid #82fff8; outline-offset: 2px }
+small { display: block; font: 500 .95rem/1.3 "Segoe UI", sans-serif; margin-top: .18rem }
+.row, .classes, .acts, .sw { display: flex; gap: .55rem }
+.row, .sw { justify-content: space-between }
+.row { margin-top: 1.4rem }
+.row button { flex: 1 }
+
+/* Keep the castle and sunset visible between the wordmark and menu. */
+#title {
+  justify-items: center; align-content: space-between; padding: 5vh 0 4vh;
+  background: linear-gradient(transparent 58%, #130d394d);
+}
+.logo { width: 37rem; filter: drop-shadow(0 .45rem .45rem #1c0a3d99) }
+.menu, #pause .panel { display: grid; gap: .45rem; grid-template-columns: repeat(2,1fr) }
+.menu { width: 24rem; filter: drop-shadow(0 .45rem .55rem #140b33cc) }
+.menu button:not(.alt), #pause .panel > * { grid-column: 1/-1 }
+#tContinue { font-size: 1.6rem; min-height: 5rem }
+#tContinueWho { color: #fff0b4 }
+#pause .panel { width: 27rem; padding-block: 1.4rem }
+#pQuit { margin-top: .7rem; color: #ffcaba }
+
+/* Hero selection */
+.defs { position: absolute }
+.wide { width: 66rem }
+.hero {
+  display: grid; align-items: center; grid-template-columns: 6rem 1.25fr 1fr 1fr auto;
+  padding: .65rem 1rem; gap: .8rem; background: #0b0a234f;
+  border-bottom: 1px solid #d2ae765c;
+}
+.hero:first-child { background: linear-gradient(95deg,#279da24a,transparent) }
+.hero b { font: bold 1.55rem Georgia,serif; color: #ffe1a4 }
+.hero span { display: block; color: #d2cee9; margin-top: .25rem }
+.dot { width: 5.6rem; aspect-ratio: 1; position: relative }
+.dot svg { width: 78%; height: 78%; margin: 11%; border-radius: 50% }
+.dot::after { content: ""; position: absolute; inset: 0; background: url(../assets/ui/portrait_frame.png) center / contain }
+.acts button { width: 7rem; font-size: 1.1rem }
+.del, .link { border: none; color: #ffb8bb; font: 600 1rem "Segoe UI",sans-serif }
+.link { color: #d5d1ef; font-weight: 400; min-height: 44px }
+.link:hover, .del:hover { text-decoration: underline }
+.wide .row { width: 32rem; margin-inline: auto }
+.wide .small { margin-top: .45rem; width: 40rem }
+
+/* Creation */
+.side { justify-content: start; padding-left: 5vw; background: linear-gradient(90deg,#180e3c80,transparent 60%) }
+.side .panel { width: 36rem }
+.lbl { display: block; margin: 1rem 0 .35rem; color: #ffe1a4; font-weight: 600 }
+#cName { width: 100%; background: #110d29; color: inherit; border: 1px solid #b48c5b; padding: .55rem .85rem; font: inherit; border-radius: .35rem }
+.cl { flex: 1; font-size: 1.1rem; padding: 0; border-width: .65rem }
+.cl small { font-size: .86rem }
+#cClass .cl { min-height: 4.4rem }
+.sw button { width: max(44px,2.65rem); aspect-ratio: 1; min-height: 0; border: 2px solid #bd9b71; border-radius: 50% }
+.sw .on { outline: 2px solid #62f7e5; outline-offset: 2px }
+.sw button:focus-visible { outline: 3px solid white }
+#cGo { flex: 2 }
+.dragHint { position: absolute; bottom: 4vh; left: 70%; transform: translateX(-50%); padding: .5rem 1.25rem; background: #110d29cd; border-radius: 2rem }
+
+/* Equipment stays clear of the live canvas. */
+#inv { grid-template-columns: 44rem 36rem; gap: 4rem; align-items: center }
+.equipment { text-align: center; text-shadow: 0 2px 4px #100822 }
+.equipment header { font-size: 1.15rem }
+.equipment h2::after, .pack h2::after { display: none }
+.doll { display: grid; grid-template-columns: auto 1fr auto; margin: 2rem 0 }
+.doll > div { display: grid; align-content: center; gap: 1.4rem }
+.doll .slot { width: 6rem }
+.stats { background: #100e2cbd; padding: 1rem; border-block: 1px solid #d7ac65 }
+.stats b { color: #ffdc89; margin: 0 1rem 0 .25rem }
+.pack { position: relative; padding: 0 1.1rem }
+#invX { position: absolute; right: 0; top: 0; width: 2.8rem; height: 2.8rem; min-height: 44px; min-width: 44px; border: none; background: url(../assets/ui/close_x.png) center / contain no-repeat }
+#bagN { font: 600 1rem "Segoe UI",sans-serif; color: #d0cae7; vertical-align: middle }
+.bag { display: grid; grid-template-columns: repeat(5,1fr); gap: .4rem; margin: .85rem 0 }
+.slot {
+  width: 100%; aspect-ratio: 1; min-height: 0; padding: 0; border: none; position: relative;
+  background: radial-gradient(#38335b,#0e0b27); border-radius: 16%;
+}
+.slot::after { content: ""; position: absolute; inset: 0; background: var(--rim) center / contain }
+.empty { box-shadow: inset 0 0 0 2px #9680b155; opacity: .75 }
+.empty::after { display: none }
+.common { --rim: url(../assets/ui/rarity_common.png) }
+.magic { --rim: url(../assets/ui/rarity_magic.png) }
+.rare { --rim: url(../assets/ui/rarity_rare.png) }
+.epic { --rim: url(../assets/ui/rarity_epic.png) }
+.legendary { --rim: url(../assets/ui/rarity_legendary.png) }
+.named { --rim: url(../assets/ui/rarity_named.png); box-shadow: 0 0 .8rem #3fe0d0 }
+/* Six columns by three rows, with enchanted art one cell to the right. */
+.slot i, .coins::before, #aP::before {
+  display: block; width: 82%; aspect-ratio: 1; margin: auto;
+  background: url(../assets/art/gear-icons.png) calc(var(--x,0%) + var(--shift,20%)) var(--y,0%) / 600% 300%;
+}
+.common { --shift: 0% }
+.head, .hands { --x: 40% }
+.chest, .legs { --x: 80% }
+.shoulders, .hands, .legs { --y: 50% }
+.feet { --y: 100% }
+.resources, .coins, #aP { display: flex; align-items: center }
+.resources { justify-content: space-between; margin-bottom: .55rem }
+.coins { color: #ffda78 }
+.coins::before, #aP::before { content: ""; width: 2.25rem; margin: 0 .45rem 0 0; --x: 20%; --y: 100%; mix-blend-mode: screen; border-radius: 50% }
+#aP::before { --x: 40% }
+#potN { margin-right: .3em }
+#tip {
+  border: 1.25rem solid transparent;
+  border-image: url(../assets/ui/tooltip.png) 39 fill stretch;
+  font-size: .94rem; padding-inline: .35rem;
+}
+#tip h3 { font-size: 1.45rem; color: #3fe0d0; text-align: left }
+table { width: 100%; margin-top: .4rem; text-align: right; font-variant-numeric: tabular-nums }
+th { font-weight: 500 }
+th:first-child { text-align: left }
+thead { color: #cbc1da }
+td:last-child { color: #85efb3 }
+td.loss:last-child { color: #ff969d }
+.hint { text-align: center; margin: .5rem 0 0; color: #d6cce7 }

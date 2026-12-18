@@ -332,3 +332,11 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 ## 2026-12-17 — Claude: reviewed and merged ChatGPT pass 6
 - Merged: Treasure Reveal + Gambler design/data (9/10; fixed one outdated "Keep fighting" line), pet evolutions + 15 concept images (9/10), UI art kit + ui-kit-test.html (9/10), Meshy scouting shortlist of 20 CC0 picks (9/10). Nothing wired into the game yet; no real money anywhere.
 - Owner review: the Amethystbound Raven proposal is a 0.1% roll per boss clear with a guarantee only after 999 misses; that's very grindy, worth deciding the real rate before building it. Re-check each Meshy model's license on its page before downloading.
+
+## 2026-12-17 — ChatGPT (chat-pass-8)
+
+- Owner approved starting from current main `c7cf1cc` before pass 7 was available. Claude reviews and merges.
+- Five standalone screens share `css/ui-mockups.css`. Serve the repo over HTTP and open `ui-mock-title.html`, `ui-mock-heroes.html`, `ui-mock-create.html`, `ui-mock-pause.html` and `ui-mock-inventory.html`. Existing screen and control IDs are retained. No live game files changed.
+- Static examples use the title art, UI kit, gear sheet and illustrative inline portraits. The inventory shows seven equipped slots, 12 items in 20 bag slots and a pinned Last Watch comparison. Sample heroes and comparison values are illustrative. Creation and inventory leave the 3D view open.
+- Chrome over HTTP at 1920×1080 and 1280×720 showed no console errors or layout overflow. Reviewed screenshots, checked keyboard focus and hover, confirmed 20 bag slots and smoke-tested the game title. No known mockup issues.
+- Next for Claude after review is to scope the shared styles to live menus, replace the sample markup with game data and connect heroStage in the inventory. Keep the mock background behind the live canvas.
