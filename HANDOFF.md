@@ -567,3 +567,17 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 ### Needs owner review
 - Browser checks blocked. Chrome/Edge/Firefox headless launches failed here, localhost timed out from the in-app browser and its policy disallowed file previews. No rendered screen or clean browser console claim. No GPU or software frame cost measured. Node tests do not measure layout, rendering, audio or actual input feel.
 - Next: open the branch over HTTP at 1280×720 and 1920×1080, review all screens, readability, sticky Back controls, silhouettes and close-ups. Test ?boss with the Tester hero, check the console, compare frame times on the owner's PC, and verify chest replacement and the normal hatch popup timing before merging.
+
+## 2026-12-18 — Claude: reviewed and merged chat-pass-11
+- Merged as a normal merge onto main `c2a5f95` (Chat started from `626bd88`, before the Frost Troll). Only HANDOFF.md conflicted; both notes kept. The troll, mace and per-zone boss are intact. Lint clean, check-pass-9 and check-pass-10 pass, no real-money wording.
+- Browser-checked at 1280x720 and 1920x1080 with no page errors: title, settings, class pick, creation, Keep boss kill -> Victory -> treasure (chest, flip, inspect, Reveal all, Collect to bag), Bag with item pictures and tooltip, Pause, Skills, Pets, in-game rename window (renamed Pip to Ember), and the same treasure flow on the Frost Troll in Ice Caverns.
+- Claude's fixes (separate commit):
+  - Card-count selectors in css/reveal.css used `:has(:nth-child(N))`, which also matched pieces inside the cards, so every hand used the 7-card size. Now `:has(> :nth-child(N))`. Hands of 1 to 4 cards are bigger (`min(18vw,31vh)`, about 220 px at 720p, was 137).
+  - The treasure reveal no longer shows the Bag's hero close-up behind it (the hero was cropped and under the cards); it plays over the dimmed world. The close-up comes back when the Bag shows after Collect.
+  - "Open expedition treasure" moved from the top (it covered the Victory banner) to above the health bar.
+  - Skills (and Pets) panels now scroll inside their frame; text used to spill below the Back button at 720p.
+  - Creation panel wider at 1080p ("Begin adventure" no longer wraps); empty Bag slot labels ("Weapon") fit; loading screen and boss name use Fraunces (Cinzel was removed with Google Fonts).
+  - Item pictures shrunk from 512 px to 320 px, 256 colors: 5.9 MB -> 0.48 MB, no visible loss at card size.
+- Ratings: menus (title, class, creation, settings, pause) 9; Bag/Pets/Skills skin 8.5; rename/refund windows 9; treasure reveal 8.5; item pictures 9.
+- Below 9: the chest is still the flat drawing (swap in the Meshy chest through `js/chestStage.js`); Bag gear slots are tight at 720p; "Create your hero" title wraps at 1080p.
+- Not checked: a boss egg card in the reveal and the hatch popup timing (no egg dropped in three kills), hands of 5+ cards, the refund window, the new sounds. Raven drop rule and 30 XP per fruit are still unapproved.

@@ -334,10 +334,10 @@ function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===
   if(o){held=false;stage.show({dom:document.body,avoid:inv});}else stage.hide();hideTip();if(o){renderInv();inv.scrollTop=0;}}
 function revealTreasure(){
   if(!hero?.treasure||menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open')))return;
-  toggleInv(true);$('treasureBtn').hidden=true;
+  toggleInv(true);stage.hide();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
   const collect=()=>{const n=hero.overflow.length;claimOverflow(hero,st.inv);const left=hero.overflow.length,got=n-left;
     toast(!n?'Everything is already in your bag':left?got+' added to your bag. Bag is full: '+left+' waiting, free some space and open Expedition treasure again':got+' item'+(got===1?'':'s')+' added to your bag');
-    renderInv();saveNow();};
+    renderInv();if(inv.classList.contains('open'))stage.show({dom:document.body,avoid:inv});saveNow();};
   openTreasure(hero,collect,()=>{collect();
     toggleInv(false);saveNow();if(!IS_TOWN)travel.go(TOWN_ID);
   });

@@ -175,3 +175,11 @@ body #pets .petCard button[data-id]:not(#cHair button){font:700 20px/1.15 Nunito
 #inv .slot.empty:empty{background:#39243a}
 #inv #pastTreasure[hidden]{display:none}
 #bottom .ab small{left:50%;top:-4px;transform:translateX(-50%);background:#251b30ef;padding:1px 5px;border-radius:6px;color:#fff7db}
+
+/* Claude review fixes (pass 11) */
+body #load,body #bossBar .nm{font-family:Fraunces,Georgia,serif}
+body #treasureBtn{top:auto;bottom:24vh}   /* was on top of the Victory banner */
+#create .panel{width:clamp(520px,30vw,640px)}
+#inv .slot.empty{font-size:clamp(15px,1.05vw,20px)}
+/* Sticky Back buttons sit flush with the panel's bottom edge, so scrolled text can't peek out below them */
+#skills .panel,#pets .panel{padding-bottom:6px;max-height:92vh;overflow-y:auto}
