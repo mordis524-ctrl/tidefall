@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidefall — Storybook prototype</title><link rel="stylesheet" href="docs/design/menu-looks/storybook-prototype/storybook.css"></head>
+<body data-initial-screen="treasure">
+<iframe id="world" title="Live Tidefall game scene" src="index.html?zone=applebellGreen&play" tabindex="-1"></iframe>
+<div class="ambient"></div>
+<main id="book" aria-label="Storybook menu prototype">
+<section id="title" class="screen title" aria-labelledby="titleHeading">
+ <div class="paper"><div class="corners" aria-hidden="true"></div><img class="flora branch" src="docs/design/menu-looks/storybook-prototype/art/botanical.svg" alt=""><img class="flora sprig" src="docs/design/menu-looks/storybook-prototype/art/sprig.svg" alt="">
+ <header class="title-head"><span class="crest" aria-hidden="true">❧</span><h1 id="titleHeading">Tidefall</h1><div class="rule" aria-hidden="true"><span>◆</span></div></header>
+ <nav aria-label="Title menu" class="ribbons"><button class="ribbon chosen" id="tContinue" type="button">Continue<small id="tContinueWho">Rowan · Level 12 Warrior</small></button><button class="ribbon" id="tNew" type="button">New Hero</button><button class="ribbon" id="tLoad" type="button">Choose Hero</button><button class="ribbon" id="tEdit" type="button">Creator</button><button class="ribbon" id="tSettings" type="button">Settings</button></nav>
+ <div class="page-footer" aria-hidden="true">❦</div></div>
+</section>
+<section id="pause" class="screen pause" hidden aria-labelledby="pauseHeading">
+ <div class="paper"><div class="corners" aria-hidden="true"></div><img class="flora branch" src="docs/design/menu-looks/storybook-prototype/art/botanical.svg" alt=""><img class="flora sprig" src="docs/design/menu-looks/storybook-prototype/art/sprig.svg" alt="">
+ <button class="close" id="pauseClose" aria-label="Resume" type="button">×</button>
+ <h2 id="pauseHeading">Paused</h2><div class="rule"><span>◆</span></div>
+ <nav class="ribbons" aria-label="Pause menu"><button id="pResume" class="ribbon chosen">Resume</button><button id="pTown" class="ribbon">Return to town</button><button id="pSkills" class="ribbon">Skills</button><button id="pPet" class="ribbon">Pets</button><button id="pSettings" class="ribbon">Settings</button><button id="pEdit" class="ribbon">Creator</button><button id="pQuit" class="ribbon">Save and quit to title</button></nav><p class="hint">Esc · Resume adventure</p>
+ </div>
+</section>
+<section id="treasure" class="screen treasure" hidden aria-labelledby="treasureHeading">
+ <div class="paper"><div class="corners" aria-hidden="true"></div><img class="flora branch" src="docs/design/menu-looks/storybook-prototype/art/botanical.svg" alt=""><img class="flora sprig" src="docs/design/menu-looks/storybook-prototype/art/sprig.svg" alt="">
+ <button class="close" id="treasureClose" aria-label="Close treasure">×</button><h2 id="treasureHeading">Expedition treasure</h2><p class="subtitle">The Drowned Keep · The Drowned Captain</p><div class="rule"><span>◆</span></div>
+ <div class="chest-stage" id="chestStage"><p class="hint" id="chestHint">A legendary reward awaits</p>
+ <button class="chest" aria-label="Open chest" data-open><svg viewBox="0 0 380 250" aria-hidden="true"><defs><linearGradient id="oak" x2="0" y2="1"><stop stop-color="#ba8357"/><stop offset="1" stop-color="#704c3b"/></linearGradient><linearGradient id="brass"><stop stop-color="#967142"/><stop offset=".45" stop-color="#f0ca78"/><stop offset="1" stop-color="#a26b42"/></linearGradient></defs>
+ <ellipse cx="190" cy="220" rx="156" ry="18" fill="#51333b" opacity=".22"/><g class="light"><ellipse cx="190" cy="113" rx="135" ry="35" fill="#ff9a2e" opacity=".8"/><path d="M64 113 130 25 154 113 185 0 215 113 265 20 305 113Z" fill="#ffcb69" opacity=".65"/></g>
+ <g class="base" stroke="#4b3036" stroke-width="3" stroke-linejoin="round"><path d="M47 123 301 123 337 105 337 194 302 220 47 218Z" fill="url(#oak)"/><path d="M301 123 337 105 337 194 302 220Z" fill="#704934"/><path d="M50 156 300 156M50 191 301 191" fill="none" opacity=".62"/><path d="M81 123 101 123 101 218 81 218ZM268 123 287 123 287 219 268 219Z" fill="url(#brass)"/><g fill="#ead489"><circle cx="91" cy="165" r="3"/><circle cx="91" cy="202" r="3"/><circle cx="278" cy="165" r="3"/><circle cx="278" cy="202" r="3"/></g></g>
+ <g class="lid" stroke="#4b3036" stroke-width="3" stroke-linejoin="round"><path d="M47 124Q45 52 88 49L277 50Q317 59 317 123Z" fill="url(#oak)"/><path d="M277 50 310 35Q338 57 337 105L317 123Q318 70 277 50Z" fill="#81563c"/><path d="M88 49 124 34 310 35 277 50Z" fill="#d5a46c"/><path d="M78 123Q77 68 100 49L118 48Q95 81 100 123ZM265 50Q298 76 297 123L276 123Q276 73 245 50Z" fill="url(#brass)"/><path d="M47 123 317 123 337 105" class="rarity-seam" stroke="#ff9a2e" stroke-width="9"/><path d="M47 123 317 123 337 105" stroke="#ffdf9d" stroke-width="3"/><path d="M166 111 205 111 213 130 202 151 174 151 162 130Z" fill="url(#brass)"/><path d="M184 120 192 120 196 127 191 134 191 140 184 140 184 134 180 127Z" fill="#55384a"/></g></svg></button>
+ <button class="ribbon open-button" data-open>Open · Space</button></div>
+ <div class="reveal-stage" id="revealStage" hidden><div class="cards-area"><h3>Choose a card</h3><p class="hint">Select to reveal the item</p><div class="rewards" id="rewards"></div><button class="ribbon" data-all>Reveal all</button></div><article id="itemDetail" aria-live="polite" class="item-detail"><h3>Hidden treasure</h3><p>Pick a card to inspect its contents.</p></article></div>
+ <div class="actions"><button class="ribbon" data-bag disabled>Collect to bag</button><button class="ribbon" data-town>Return to town</button></div>
+ </div>
+</section>
+<div id="petals" aria-hidden="true"></div>
+</main>
+<aside class="test-tools" aria-label="Prototype test controls"><div class="test-row"><span class="test-name">Storybook preview</span><button data-screen="title" aria-pressed="true">Title</button><button data-screen="pause" aria-pressed="false">Pause</button><button data-screen="treasure" aria-pressed="false">Treasure</button><button data-screen="scene" aria-pressed="false">Scene only</button></div><div class="test-row"><select id="zone" aria-label="Backdrop zone"><option value="applebellGreen">Applebell Green</option><option value="drownedKeep">Drowned Keep</option><option value="iceCaverns">Ice Caverns</option></select><output id="fps" aria-live="off">Loading live scene…</output><button id="measure">Compare FPS</button></div><output id="benchResult" hidden aria-live="polite"></output></aside>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="docs/design/menu-looks/storybook-prototype/prototype.js"></script></body></html>
