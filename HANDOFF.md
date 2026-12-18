@@ -1361,3 +1361,16 @@ Lamps touched up, not browser-tested.
 
 ## 2026-12-18 — Claude: chest wood recolored
 - Owner asked: the pink wood hid the glow. `js/chestStage.js` turns the pink-purple wood into warm walnut brown in the shader (gold and the teal gem unchanged). Checked closed and open with a purple and an orange glow: both stand out. No page errors.
+
+## 2026-12-18 — Claude: one-hour run (held gear, Mage pose, 25 Meshy items, playthrough check, review skill)
+- **The hero holds the equipped gear:** `heroModel.setGear()` (called from `recalc()` in js/main.js) puts the equipped weapon's model in the right hand and the off-hand model on the left hand, swapping live when gear changes. Item → model mapping: `modelFor()` in js/data/gear.js (longest name match; older items borrow a model via `BORROWED_MODELS`, e.g. Cutlass → Oathblade, Warhammer → Morningstar). No model → the class weapon (`heldWeapon`), then the Oathblade. Off-hands: `equipOffhand()` / `clearHands()` in js/weapons.js (rows with `hold: 'off'`; shields stand on edge via `SHIELD_ROT`).
+- **Caster pose** (classes.js `castPose`: Mage, Keeper): the staff is held upright at the side and each cast thrusts it up and forward instead of the sword slash (`CAST` in js/heroModel.js, bone turns after the animation). Staffs, wands and totems have a hand-set grip so the head is up.
+- **25 Meshy items** (about 375 credits; one extra untextured Leggings preview, 5 credits, was left unused): weapons Runeblade, Claymore (2H), Morningstar, Hand Axe, Crystal Staff, Moon Staff, Ember Wand, Shortbow (2H), Recurve Bow (2H), Kris, Stiletto, Owl Totem, Seed Totem; off-hands Buckler, Kite Shield, Tower Shield, Scrying Orb, Grimoire, Grinning Skull (all shown in hand); cloth armor Circlet, Crown, Robe, Mantle, Wraps, Slippers (drop, equip and give stats with their card picture; **not shown on the body** until the armor-fitting work; their .glb files are kept in assets/models/gear/). All rows in js/data/gear.js with their Meshy task ids. Models about 130-240 KB each (assets/models/gear/ is 4.5 MB). Card pictures rendered from the models (flat items face-on).
+- **Test shortcut `?gear=Name,Name`** equips items by base name on the Tester hero, e.g. `?play&cls=mage&gear=Crystal Staff,Grimoire`.
+- **Chest file** now loads as `chest.glb?v=2` (bump when the file changes so browsers fetch the new one).
+- **Playthrough check (Chrome, software GL):** title, Applebell Green as a Mage with staff and orb, Bag (hero shows the staff), `?boss`, Ice Caverns wave 3, Keep wave 3: no page errors. check-pass-10 passes, lint clean.
+- **Review skill:** the browser test setup is now scripts inside the tidefall-chat-review skill (setup.sh, lint.sh, shot.py with --spawn/--zoom, sheet.py), sent to the owner as a .skill file.
+- Ratings: held gear 8.5 (below 9: the off-hand hand stays open, shields need a real grip pose); caster pose 8; Meshy batch 8.5 (Hand Axe is plain grey, the Mantle reads more like a tunic, the Wraps show hands inside).
+
+### Needs owner review
+- **Class starting stats are not applied:** `startingStats` in js/data/classes.js (Mage 155 health, 23 damage...) is only shown on the class pick screen; every class plays with the Warrior's numbers. Applying them is a balance change, so it waits for the owner.
