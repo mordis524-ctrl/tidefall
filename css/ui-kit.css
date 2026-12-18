@@ -50,3 +50,11 @@
 body:has(#inv.open) canvas{cursor:grab}
 .petJoy{position:fixed;left:81%;top:52%;pointer-events:none;font-size:26px;color:#ffcada;text-shadow:0 0 9px #ff539d;animation:petJoy 1.2s both}
 @keyframes petJoy{to{transform:translateY(-95px) scale(1.35);opacity:0}}
+#skills{place-items:center start;padding-left:2vw;backdrop-filter:none;background:linear-gradient(90deg,#160c26ad,transparent)}
+#skills .panel{width:min(600px,53vw)}
+#skillBody small{display:block;color:#d9d0fa;line-height:1.55;font-size:14px}
+#skillBody b,#skillBody h3{color:#ffdb90}
+.skillRow{display:grid;grid-template-columns:1fr 120px;align-items:center;border-bottom:1px solid #ffcf7840;padding:6px 0}
+#skillBody p{text-transform:capitalize;margin:8px 0}
+#skillBody section button{margin:4px 0}
+#skillsBack{position:sticky;bottom:0}

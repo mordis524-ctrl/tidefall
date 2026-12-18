@@ -6,7 +6,7 @@ import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.j
 import { OUTFITS, HAIR_COLORS } from './heroModel.js';
 
 const $ = id => document.getElementById(id);
-const SCREENS = ['title', 'create', 'select', 'pause', 'pets', 'settings', 'confirm'];
+const SCREENS = ['title', 'create', 'select', 'pause', 'skills', 'pets', 'settings', 'confirm'];
 const FULL = new Set(['title', 'create', 'select']);   // screens that hide the game HUD
 
 // Class list: only the Warrior is playable for now.
@@ -124,7 +124,7 @@ export function toTitle() { openTitle(); }
 // Esc inside menus: step back one screen.
 function onEsc() {
   if (current === 'pause') resume();
-  else if (current === 'pets') show('pause');
+  else if (current === 'pets' || current === 'skills') show('pause');
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
   else if (current === 'create' || current === 'select') openTitle();
 }
@@ -153,6 +153,8 @@ export function initMenus(h) {
   click('pResume', resume);
   // TRAVEL: travel owns the save and fade before leaving this pause screen.
   click('pTown', () => hooks.returnTown());
+  click('pSkills',()=>{show('skills');hooks.skills();});
+  click('skillsBack',()=>show('pause'));
   click('pPet', () => { show('pets'); hooks.renderPets(); });
   click('pPetsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));

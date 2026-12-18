@@ -3,6 +3,7 @@
 // No new skills/slots or duplicate kits; classPaths references ABILITIES by stable id.
 export const CLASS_PATH_RULES = {
   unlockLevels: { primary: 20, secondary: 40 },
+  shieldCap: .25,
   distinctPaths: true,
   selectAt: 'town',
   firstSelectionFree: true,

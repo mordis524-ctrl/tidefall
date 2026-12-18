@@ -35,3 +35,27 @@ for(const [id,effect] of Object.entries({kip:'heal',scoop:'collectGold',folio:'s
   assert.equal(petAction(state,{id,lvl:1},10,stats,targets,targets).effect,effect);
 }
 assert.equal(absorb(state,24),4);
+import {loadout,rankUp,choose,refund,ward,tickWards} from '../js/skills.js';
+const warrior={lvl:2,gold:300};
+loadout(warrior);
+assert(!rankUp(warrior,'cleave'));
+warrior.lvl=4;
+assert(rankUp(warrior,'cleave'));
+assert.equal(warrior.classProgress.points,1);
+assert(!rankUp(warrior,'cleave'));
+assert(!choose(warrior,'paladin',null,true));
+warrior.lvl=20;
+assert(!choose(warrior,'paladin',null,false));
+assert(choose(warrior,'paladin',null,true));
+const pool={};ward(pool,'R',{maxHp:200},loadout(warrior).R);
+assert.equal(pool.R.shield,24);tickWards(pool,5);assert(!pool.R);
+assert(choose(warrior,'gladiator',null,true));
+assert.equal(loadout(warrior).Q.damageMultiplier,2.35);
+assert(choose(warrior,'vanguard',null,true));
+assert.equal(warrior.gold,50);
+warrior.lvl=40;
+assert(!choose(warrior,'vanguard','vanguard',true));
+assert(choose(warrior,'vanguard','paladin',true));
+assert(!choose(warrior,'paladin','vanguard',true));
+assert(refund(warrior,true));
+assert.equal(warrior.classProgress.points,20);

@@ -33,6 +33,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
     name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, created: now, played: now, playTime: 0,
   });
 }
+import {syncSkills} from './skills.js';
 import {petState} from './pets/eggs.js';
 function fillDefaults(h) {
   const d = {
@@ -49,7 +50,7 @@ function fillDefaults(h) {
     collection: {}, currency: { starseeds: 0, petals: 0 },
   };
   for (const k in d) if (h[k] === undefined) h[k] = d[k];
-  petState(h);
+  petState(h);syncSkills(h);
   return h;
 }
 
