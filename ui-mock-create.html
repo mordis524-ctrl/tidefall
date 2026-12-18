@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidefall · Create your hero</title>
+  <link rel="icon" href="assets/ui/portrait_frame.png">
+  <link rel="stylesheet" href="css/ui-mockups.css">
+</head>
+<body>
+<main id="create" class="screen side">
+  <section class="panel">
+    <h2>Create your hero</h2>
+    <label class="lbl" for="cName">Name</label>
+    <input id="cName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Name your hero" value="Mira">
+    <div class="lbl">Class</div>
+    <div class="classes" id="cClass">
+      <button class="cl on" aria-pressed="true">Warrior<small>Sword and steel</small></button>
+      <button class="cl" disabled>Ranger<small>Coming later</small></button>
+      <button class="cl" disabled>Mage<small>Coming later</small></button>
+    </div>
+    <div class="lbl">Hero</div>
+    <div class="classes two" id="cBody">
+      <button class="cl on" aria-pressed="true">Female</button>
+      <button class="cl" aria-pressed="false">Male</button>
+    </div>
+    <div class="lbl">Outfit</div>
+    <div class="classes two" id="cOutfit">
+      <button class="cl on" aria-pressed="true">Adventurer</button>
+      <button class="cl" aria-pressed="false">Mage robe</button>
+    </div>
+    <div class="lbl">Hair color</div>
+    <div class="sw" id="cHair">
+      <button class="natural on" aria-label="Natural hair color" aria-pressed="true">✕</button>
+      <button style="background:#2b1d16" aria-label="Black hair"></button>
+      <button style="background:#5a3418" aria-label="Brown hair"></button>
+      <button style="background:#c2552a" aria-label="Copper hair"></button>
+      <button style="background:#e8c06a" aria-label="Blonde hair"></button>
+      <button style="background:#f2efe6" aria-label="White hair"></button>
+      <button style="background:#3a6fd8" aria-label="Blue hair"></button>
+      <button style="background:#c04fd0" aria-label="Purple hair"></button>
+    </div>
+    <div class="row">
+      <button id="cBack" class="alt">Back</button>
+      <button id="cGo">Begin adventure</button>
+    </div>
+  </section>
+  <div class="dragHint">Drag to turn your hero</div>
+</main>
+</body>
+</html>

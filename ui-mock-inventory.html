@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidefall · Inventory</title>
+  <link rel="icon" href="assets/ui/portrait_frame.png">
+  <link rel="stylesheet" href="css/ui-mockups.css">
+</head>
+<body>
+<main id="inv" class="screen dim">
+  <section class="equipment">
+    <header><h2 id="heroName">Mira</h2>Warrior · <span id="lvl">Level 18</span></header>
+    <div class="doll" id="doll">
+      <div>
+        <button class="slot magic" aria-label="Equipped magic head"><i class="head"></i></button>
+        <button class="slot epic" aria-label="Equipped epic shoulders"><i class="shoulders"></i></button>
+        <button class="slot rare" aria-label="Equipped rare chest"><i class="chest"></i></button>
+        <button class="slot common" aria-label="Equipped common hands"><i class="hands"></i></button>
+      </div>
+      <!-- Leave this region transparent for heroStage. -->
+      <div class="stage"></div>
+      <div>
+        <button class="slot rare" aria-label="Equipped rare weapon"><i class="weapon"></i></button>
+        <button class="slot magic" aria-label="Equipped magic legs"><i class="legs"></i></button>
+        <button class="slot legendary" aria-label="Equipped legendary feet"><i class="feet"></i></button>
+      </div>
+    </div>
+    <div id="stats" class="stats">Damage <b>64</b> Health <b>320</b> Crit chance <b>14%</b></div>
+  </section>
+  <section class="panel pack">
+    <button id="invX" aria-label="Close"></button>
+    <h2>Bag <span id="bagN">12 / 20</span></h2>
+    <div class="bag" id="bag">
+        <button class="slot named" aria-label="named weapon" aria-describedby="tip"><i class="weapon"></i></button>
+        <button class="slot magic" aria-label="magic head"><i class="head"></i></button>
+        <button class="slot rare" aria-label="rare feet"><i class="feet"></i></button>
+        <button class="slot common" aria-label="common hands"><i class="hands"></i></button>
+        <button class="slot epic" aria-label="epic chest"><i class="chest"></i></button>
+        <button class="slot legendary" aria-label="legendary shoulders"><i class="shoulders"></i></button>
+        <button class="slot common" aria-label="common legs"><i class="legs"></i></button>
+        <button class="slot magic" aria-label="magic weapon"><i class="weapon"></i></button>
+        <button class="slot rare" aria-label="rare hands"><i class="hands"></i></button>
+        <button class="slot epic" aria-label="epic legs"><i class="legs"></i></button>
+        <button class="slot common" aria-label="common head"><i class="head"></i></button>
+        <button class="slot magic" aria-label="magic chest"><i class="chest"></i></button>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+        <span class="slot empty" aria-label="Empty slot"></span>
+    </div>
+    <div class="resources">
+      <span id="gold" class="coins">2,480 gold</span>
+      <span id="aP"><span id="potN">3</span> / 5 potions</span>
+    </div>
+    <aside id="tip" role="tooltip">
+      <h3>Last Watch</h3>
+      <div>Named weapon · Compared with Stormwake Sabre</div>
+      <table>
+        <thead><tr><th>Stat</th><th>Equipped</th><th>New</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><th>Damage</th><td>22</td><td>28</td><td>+6</td></tr>
+          <tr><th>Crit chance</th><td>5%</td><td>8%</td><td>+3 pp</td></tr>
+          <tr><th>Health</th><td>50</td><td>40</td><td class="loss">−10</td></tr>
+        </tbody>
+      </table>
+    </aside>
+    <p class="hint" id="invHint">Click to equip · Right-click to drop</p>
+  </section>
+</main>
+</body>
+</html>

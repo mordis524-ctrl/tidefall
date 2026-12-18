@@ -336,3 +336,21 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 ## 2026-12-17 — Claude: creation screen clipping (needs owner review)
 - The creation camera now clips anything closer than half the hero's distance (js/heroStage.js setNear), so props right in front of the lens can't block the view.
 - Needs owner review: the teal grass shard near the Keep's player start is actually beside the hero's feet, not in front of the camera, so clipping can't remove it (2 attempts, stopped per the rules). Options for later: give the creation screen its own clear spot (a "stageSpot" in the zone file) or skip grass within 2 m of the player start.
+
+## 2026-12-17 — ChatGPT (chat-pass-8)
+
+- Owner approved starting from current main `c7cf1cc` before pass 7 was available. Claude reviews and merges.
+- Five standalone screens share `css/ui-mockups.css`. Serve the repo over HTTP and open `ui-mock-title.html`, `ui-mock-heroes.html`, `ui-mock-create.html`, `ui-mock-pause.html` and `ui-mock-inventory.html`. Existing screen and control IDs are retained. No live game files changed.
+- Static examples use the title art, UI kit, gear sheet and illustrative inline portraits. The inventory shows seven equipped slots, 12 items in 20 bag slots and a pinned Last Watch comparison. Sample heroes and comparison values are illustrative. Creation and inventory leave the 3D view open.
+- Chrome over HTTP at 1920×1080 and 1280×720 showed no console errors or layout overflow. Reviewed screenshots, checked keyboard focus and hover, confirmed 20 bag slots and smoke-tested the game title. No known mockup issues.
+- Next for Claude after review is to scope the shared styles to live menus, replace the sample markup with game data and connect heroStage in the inventory. Keep the mock background behind the live canvas.
+
+## 2026-12-17 — ChatGPT (chat-pass-8) HUD add-on
+
+- Open `ui-mock-hud.html` over HTTP. The backdrop is a 1920×1080 capture of the running courtyard with the game's HUD hidden. The shared stylesheet scopes HUD rules to `.hud`. Health, XP, boss health, phase and cooldowns are sample values.
+- Combat shows low health, ready and cooling abilities, an enlarged ultimate, and an empty potion slot. The preview radio buttons switch to the gold Victory banner, Cleared wave label and reward toast. Existing HUD IDs are retained for Claude’s integration.
+- Checked both states in Chrome at 1920×1080, including the visibility of the boss frame on victory and the spacing between the top bar and boss frame.
+
+## 2026-12-17 — Claude: reviewed and merged ChatGPT pass 8 (UI mockups)
+- Merged: ui-mock-title / heroes / create / pause / inventory / hud pages + css/ui-mockups.css. New files only; no console errors; no shop or real-money wording. Ratings: title 9, hero list 9, creation panel 9, pause 9, HUD 9, inventory 8.5 (equipment slots float loosely around the open hero space; slot labels would help).
+- The real-game element IDs are kept in every mock (tContinue, sList, cName, pResume, hpb, xpb, aQ..aP, bossBar...), so the next step is a "menu + HUD restyle" pass that moves these styles into css/game.css and index.html. Not done yet. Inventory will reuse js/heroStage.js for the 3D hero in its open space.
