@@ -1,9 +1,9 @@
 // THE HERO'S 3D MODEL: picks the right Meshy model (male/female, outfit), plays run / idle / sword slash,
-// puts a sword in the right hand, and recolors the hair. The old code-built hero stays as a fallback
+// puts a weapon in the right hand (js/weapons.js), and recolors the hair. The old code-built hero stays as a fallback
 // until the model has loaded.
 import * as THREE from 'three';
-import { MODELS, spawnModel, attachToBone } from './models.js';
-import { glowMat, toonOf } from './core.js';
+import { MODELS, spawnModel } from './models.js';
+import { equipWeapon } from './weapons.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -45,17 +45,6 @@ function hairMaterial(mat, hex) {
   hairCache.set(key, m); return m;
 }
 
-function makeSword() {
-  const g = new THREE.Group();
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(.11, 1.25, .035), glowMat(.75, 1.9, 2.6)); blade.position.y = .78; g.add(blade);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(.078, .22, 4).rotateY(Math.PI / 4), glowMat(.75, 1.9, 2.6)); tip.scale.z = .32; tip.position.y = 1.51; g.add(tip);
-  const gold = toonOf(new THREE.MeshStandardMaterial({ color: '#e0a83a' }));
-  const guard = new THREE.Mesh(new THREE.BoxGeometry(.42, .07, .1), gold); guard.position.y = .14; g.add(guard);
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .26, 8), toonOf(new THREE.MeshStandardMaterial({ color: '#5a3418' }))); grip.position.y = 0; g.add(grip);
-  const pommel = new THREE.Mesh(new THREE.SphereGeometry(.065, 10, 8), gold); pommel.position.y = -.15; g.add(pommel);
-  return g;
-}
-
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
@@ -71,7 +60,7 @@ export function createHero(player) {
     player.add(mdl.body); hero.mdl = mdl; hero.key = key;
     // hide the old code-built hero (keep the ground ring and the little light)
     for (const c of player.children) if (c !== mdl.body && !keep(c)) c.visible = false;
-    attachToBone(mdl.body, 'mixamorigRightHand', makeSword(), { size: .55, rot: [Math.PI / 2, 0, 0], offset: [0, -.05, 0] });
+    equipWeapon(mdl.body, look.weapon || 'oathblade', 'Right');   // glued into the palm by the grip rule (js/weapons.js)
     for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
     if (!mdl.acts.idle && mdl.acts.run) { hero.freeze = true; }
