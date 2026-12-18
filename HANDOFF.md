@@ -1345,3 +1345,5 @@ Lamps touched up, not browser-tested.
 ## 2026-12-18 — Claude: reviewed and merged chat-town-touchup and chat-epic-ideas
 - **chat-town-touchup** (grass and lamps): merged; only HANDOFF conflicted. Grass and wildflowers now skip the paving (`avoidTiles` on grassAndFlowers in js/kit.js, fed the path tiles from js/zones/applebellGreen.js; other zones unchanged). Lamp posts: outlined shade with a gold finial, gold base band, a brace under the arm, cleaner lantern. Checked in Chrome from the spawn, the portal and up close: nothing moved, no page errors, lint clean. Rating 8.5 (lamps are tidy; the shade still reads a little large from the top camera).
 - **chat-epic-ideas**: merged `docs/EPIC_ITEMS.md` (one Epic weapon per class with stats, effect, look and a quest; three mystery collectibles). Design only, no code. No real-money wording.
+
+- 2026-12-18 — ChatGPT: Added `docs/MULTIPLAYER_PLAN.md` with a line-numbered rules/rendering audit, 2–4 player ownership model, server approach, staged implementation jobs and risks. Design notes only.
