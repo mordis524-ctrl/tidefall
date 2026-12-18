@@ -4,13 +4,15 @@ import {CLASS_PATHS, CLASS_PATH_RULES as paths} from './data/classPaths.js';
 import {CLASSES} from './data/classes.js';
 
 export const slots={...CLASSES.warrior.loadout,S:'dodge'};
+// The four ability keys for this hero's class (plus Space = dodge). Giving a class another ability is a loadout edit in classes.js.
+export const slotsFor=h=>({...(CLASSES[h?.cls]||CLASSES.warrior).loadout,S:'dodge'});
 export const tiers=Object.keys(paths.unlockLevels);
 export function syncSkills(h){
   const p=h.classProgress??={};
   p.primary??=null;p.secondary??=null;p.freeRepicksUsed??=0;p.ranks??={};
   const earned=h.lvl<ranks.firstPointLevel?0:1+Math.floor((Math.min(h.lvl,ranks.lastPointLevel)-ranks.firstPointLevel)/ranks.pointPerLevels);
   p.points=earned;
-  for(const id of Object.values(slots)){
+  for(const id of Object.values(slotsFor(h))){
     const n=p.ranks[id];
     p.ranks[id]=Number.isInteger(n)?Math.max(0,Math.min(n,ranks.rankLevels.filter(l=>l<=h.lvl).length,Math.floor(p.points/ranks.pointPerRank))):0;
     p.points-=p.ranks[id]*ranks.pointPerRank;
@@ -31,11 +33,12 @@ export function values(h,id,rank=h.classProgress.ranks[id]){
 }
 export function loadout(h){
   syncSkills(h);
-  return Object.fromEntries(Object.entries(slots).map(([k,id])=>[k,values(h,id)]));
+  // id, effect, look and rank ride along so the game and the ability engine know what to run and how it looks.
+  return Object.fromEntries(Object.entries(slotsFor(h)).map(([k,id])=>[k,{...values(h,id),id,name:ABILITIES[id].name,effect:ABILITIES[id].effect,look:ABILITIES[id].look,rank:h.classProgress.ranks[id]||0}]));
 }
 export function rankUp(h,id){
   const p=syncSkills(h),rank=p.ranks[id];
-  if(!Object.values(slots).includes(id)||rank>=ranks.maxRank||h.lvl<ranks.rankLevels[rank]||p.points<ranks.pointPerRank)return false;
+  if(!Object.values(slotsFor(h)).includes(id)||rank>=ranks.maxRank||h.lvl<ranks.rankLevels[rank]||p.points<ranks.pointPerRank)return false;
   p.ranks[id]++;syncSkills(h);return true;
 }
 export function refund(h,town){

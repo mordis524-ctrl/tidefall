@@ -76,6 +76,16 @@ export const ANIMATIONS = [
     color: [.14, 1.4, 2], edge: white, glow: 1, radius: 2.9, duration: 1.15,
     count: 5, thickness: .48, span: 4.9, rise: 1.7, height: 3.5, speed: 10
   } },
+  // Projectiles: the ability engine (js/abilityEngine.js) moves them; these only draw the flying part.
+  // levels: what changes at ability rank 1, 2, 3 (level 2, 3, 4), so a ranked-up Firebolt looks stronger.
+  { id: 'fireOrb', name: 'Fire orb (projectile)', draw: 'orb', levels: {
+    2: { size: .38, count: 9 }, 3: { size: .44, count: 11, flashSize: 6 }, 4: { size: .52, count: 14, flashSize: 7, glow: 1.6 }
+  }, settings: {
+    color: [3, .45, .04], edge: [4, 2.6, .6], glow: 1.3, size: .32, height: .95, count: 7, flashSize: 5, spin: 14, duration: 1
+  } },
+  { id: 'arrowShot', name: 'Piercing arrow (projectile)', draw: 'orb', levels: {}, settings: {
+    color: [2.4, 1.7, .45], edge: [3, 3, 2.2], glow: 1, size: .14, height: 1, count: 10, flashSize: 3, spin: 0, duration: 1
+  } },
   { id: 'pillar', name: 'Holy light pillar', draw: 'pillar', levels: {}, settings: {
     color: gold, edge: [3, 2.7, 1.6], glow: 1.2, radius: 1.5, duration: 1.15,
     height: 8, count: 8, thickness: .09, flashSize: 5

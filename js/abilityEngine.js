@@ -1,0 +1,96 @@
+// ABILITY ENGINE: each effect type is coded once here. It reads its numbers from the ability's data
+// (js/data/abilityUpgrades.js) and its looks from the ability's `look` block (ids from the Animation Library,
+// js/data/animations.js). So a Firebolt copied into a Poison Bolt only needs a new data entry and a new look.
+//
+// Rules only: no Three.js and no page code, so a future co-op server can run the same rules.
+// The game hands in a `world` with:
+//   targets()                              living enemies as [{ref, x, z, r}]
+//   alive(ref)                             false once that enemy is gone
+//   hit(ref, amount, from, knockback, stun) deal damage (the game adds crits, buffs and damage numbers)
+//   solid(x, z)                            true for walls, rock and water edges (projectiles stop there)
+//   look(id, {x, z, follow, level, overrides}) play an animation; `follow` is an object with x, z and done that it tracks
+//   sound(name)
+//
+// The caster is {x, z, dmg, level}: position, current hero damage, and the ability's rank + 1 (level 1-4 looks).
+// TO ADD AN EFFECT TYPE: write a function with the same shape as bolt() below and list it in EFFECTS.
+
+const DEFAULT_SPEED = 16, DEFAULT_HIT = .6, STEP = .4;
+
+export function createAbilityEngine(world) {
+  const live = [];
+
+  // Projectiles: projectileSplash (Firebolt) bursts on the first enemy it touches, at a wall, or at full range;
+  // lineProjectile (Piercing Shot) passes through up to maxTargets enemies.
+  function bolt(a, c, aim, pierce) {
+    let ux = aim.x - c.x, uz = aim.z - c.z; const d = Math.hypot(ux, uz) || 1; ux /= d; uz /= d;
+    const p = {
+      a, c, ux, uz, pierce, x: c.x + ux * .6, z: c.z + uz * .6, travelled: 0,
+      range: a.rangeM ?? 10, speed: a.speedMps ?? DEFAULT_SPEED,
+      r: pierce ? (a.widthM ?? 1) / 2 : (a.hitRadiusM ?? DEFAULT_HIT),
+      left: pierce ? (a.maxTargets ?? 1) : 1, hits: new Set(), done: false,
+    };
+    world.look(a.look?.travel, { x: p.x, z: p.z, follow: p, level: c.level, overrides: { duration: p.range / p.speed + .25 } });
+    world.sound(a.look?.sound ?? 'arrow');
+    live.push({ update: dt => moveBolt(p, dt), stop: () => { p.done = true; } });
+    return true;
+  }
+
+  function moveBolt(p, dt) {
+    const { a, c } = p;
+    let go = p.speed * dt;
+    while (go > 0 && !p.done) {
+      const s = Math.min(STEP, go); go -= s;
+      p.x += p.ux * s; p.z += p.uz * s; p.travelled += s;
+      if (world.solid(p.x, p.z)) { if (!p.pierce) burst(p); p.done = true; break; }
+      for (const t of world.targets()) {
+        if (p.hits.has(t.ref) || Math.hypot(t.x - p.x, t.z - p.z) > p.r + t.r) continue;
+        p.hits.add(t.ref);
+        if (!p.pierce) { burst(p, t.ref); p.done = true; break; }
+        world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0);
+        world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
+        if (--p.left <= 0) { p.done = true; break; }
+      }
+      if (!p.done && p.travelled >= p.range) { if (!p.pierce) burst(p); p.done = true; }
+    }
+    return p.done;
+  }
+
+  // The burst at the end of a projectileSplash: full damage to the enemy it struck, splash damage around it,
+  // and an optional burn (damage over time) on everything it touched.
+  function burst(p, direct) {
+    const { a, c } = p, R = a.splashRadiusM ?? 0, from = { x: p.x - p.ux, z: p.z - p.uz };
+    world.look(a.look?.impact, { x: p.x, z: p.z, level: c.level, overrides: R ? { radius: R } : {} });
+    world.sound(a.look?.impactSound ?? 'slam');
+    const touched = [];
+    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0); touched.push(direct); }
+    if (R > 0) for (const t of world.targets()) {
+      if (t.ref === direct || Math.hypot(t.x - p.x, t.z - p.z) > R + t.r) continue;
+      world.hit(t.ref, c.dmg * (a.splashDamageMultiplier ?? .5), { x: p.x, z: p.z }, a.knockback ?? 2, 0);
+      touched.push(t.ref);
+    }
+    const per = c.dmg * (a.burnDamageMultiplierPerTick ?? 0);
+    if (per > 0 && a.burnSeconds > 0) for (const ref of touched) burn(ref, per, a.burnSeconds, a.burnTickSeconds ?? 1);
+  }
+
+  function burn(ref, per, seconds, every) {
+    let left = seconds, tick = every;
+    live.push({ update: dt => {
+      if (!world.alive(ref)) return true;
+      left -= dt; tick -= dt;
+      if (tick <= 0) { tick += every; world.hit(ref, per, null, 0, 0); }
+      return left <= 0;
+    }, stop() {} });
+  }
+
+  const EFFECTS = {
+    projectileSplash: (a, c, aim) => bolt(a, c, aim, false),
+    lineProjectile: (a, c, aim) => bolt(a, c, aim, true),
+  };
+
+  return {
+    handles: effect => Object.hasOwn(EFFECTS, effect),
+    cast: (a, caster, aim) => EFFECTS[a.effect]?.(a, caster, aim) ?? false,
+    update(dt) { for (let i = live.length - 1; i >= 0; i--) if (live[i].update(dt)) live.splice(i, 1); },
+    clear() { for (const x of live) x.stop(); live.length = 0; },
+  };
+}

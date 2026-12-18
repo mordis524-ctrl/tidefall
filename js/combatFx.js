@@ -377,7 +377,30 @@ function pillar(ctx) {
   };
 }
 
-const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar };
+// A flying projectile: glowing core, halo and a fading trail. The ability engine moves it (as the actor); this only draws it.
+function orb(ctx) {
+  const {s,group} = ctx;
+  group.rotation.y = 0;
+  const core = mesh(group,new THREE.IcosahedronGeometry(1,1),tint(s.edge,s.glow),{toneMapped:false});
+  core.position.y = s.height;
+  const halo = flash(ctx,s.color);
+  const trail = batch(group,new THREE.IcosahedronGeometry(1,0),s.count,tint(s.color,s.glow),{toneMapped:false,blending:THREE.AdditiveBlending});
+  const seen = [];
+  return (k,t) => {
+    seen.unshift([group.position.x,group.position.z]);
+    if (seen.length > s.count+1) seen.length = s.count+1;
+    core.scale.setScalar(s.size*(1+.12*Math.sin(t*30)));
+    core.rotation.set(t*s.spin,t*s.spin*.7,0);
+    halo(s.size*s.flashSize,.85);
+    trail(.75,(p,i) => {
+      const [x,z] = seen[Math.min(seen.length-1,i+1)], f = 1-i/s.count;
+      p.position.set(x-group.position.x,s.height,z-group.position.z);
+      p.scale.setScalar(s.size*.75*f);
+    });
+  };
+}
+
+const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb };
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
@@ -427,6 +450,7 @@ export function combatFx(addFx, texture) {
     const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake});
     const height = group.position.y-origin.y;
     addFx(group,s.duration,(_,k) => {
+      if (actor?.done) { group.visible = false; return; }   // a projectile that already hit stops drawing
       if (actor) {
         group.position.copy(actor.position);
         group.position.y += height;

@@ -58,7 +58,9 @@ export const ABILITIES = {
   // Ranger: proposed projectile kits.
   piercingShot: {
     name: 'Piercing Shot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile',
-    base: { cooldownSeconds: 3, damageMultiplier: 1.65, rangeM: 12, widthM: .9, maxTargets: 3 },
+    // look = Animation Library ids: travel (the flying part), impact (on each hit). Sounds are optional.
+    look: { travel: 'arrowShot', impact: null, sound: 'arrow' },
+    base: { cooldownSeconds: 3, damageMultiplier: 1.65, rangeM: 12, widthM: .9, maxTargets: 3, speedMps: 26, knockback: 1 },
     ranks: [
       { set: { damageMultiplier: 1.85 } },
       { set: { widthM: 1.2, maxTargets: 4 } },
@@ -95,7 +97,9 @@ export const ABILITIES = {
   // Mage: base fire/ice/lightning identities with a healing path available.
   firebolt: {
     name: 'Firebolt', owner: 'mage', slot: 'Q', effect: 'projectileSplash',
-    base: { cooldownSeconds: 3, rangeM: 11, damageMultiplier: 1.65, splashRadiusM: 1.8, splashDamageMultiplier: .5, burnDamageMultiplierPerTick: 0, burnSeconds: 0, burnTickSeconds: 1 },
+    // look = Animation Library ids: travel (the flying orb), impact (the burst). A Poison Bolt = copy this, new name, new looks, burn numbers.
+    look: { travel: 'fireOrb', impact: 'fire', sound: 'arrow', impactSound: 'slam' },
+    base: { cooldownSeconds: 3, rangeM: 11, damageMultiplier: 1.65, splashRadiusM: 1.8, splashDamageMultiplier: .5, burnDamageMultiplierPerTick: 0, burnSeconds: 0, burnTickSeconds: 1, speedMps: 16, hitRadiusM: .6, knockback: 2 },
     ranks: [
       { set: { damageMultiplier: 1.85 } },
       { set: { splashRadiusM: 2.3, splashDamageMultiplier: .6 } },

@@ -1,5 +1,5 @@
 import {askStory} from './storyDialog.js';
-import {slots,tiers,values,quote} from './skills.js';
+import {slotsFor,tiers,values,quote} from './skills.js';
 import {ABILITIES,ABILITY_RANK_RULES as ranks} from './data/abilityUpgrades.js';
 import {CLASS_PATHS,CLASS_PATH_RULES as paths} from './data/classPaths.js';
 
@@ -19,7 +19,7 @@ export function renderSkills(box,h,town,act){
   const p=h.classProgress;
   let primary=p.primary,secondary=p.secondary;
   box.innerHTML=`<h2>Skills · ${p.points} points</h2>`;
-  for(const [key,id] of Object.entries(slots)){
+  for(const [key,id] of Object.entries(slotsFor(h))){
     const a=ABILITIES[id],rank=p.ranks[id],patch=a.ranks[rank],gate=ranks.rankLevels[rank];
     const now=values(h,id),next=values(h,id,rank+1);
     const row=document.createElement('div');
