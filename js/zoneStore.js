@@ -2,17 +2,22 @@
 // Each zone is plain data in the same format as js/zones/*.js.
 import { DROWNED_KEEP } from './zones/drownedKeep.js';
 import { ICE_CAVERNS } from './zones/iceCaverns.js';
+// TRAVEL: register the town as a playable and editable preset.
+import { APPLEBELL_GREEN } from './zones/applebellGreen.js';
 
 const KEY = 'tf_zones_v1';
 export const PRESETS = {
+  // TRAVEL: town and combat presets.
+  applebellGreen: APPLEBELL_GREEN,
   drownedKeep: DROWNED_KEEP,
   iceCaverns: ICE_CAVERNS,
-  emptyCoast: { id: 'emptyCoast', name: 'Empty courtyard', size: 18, shape: 'coast', playerStart: [0, 8], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0]],
+  emptyCoast: { id: 'emptyCoast', name: 'Empty courtyard', kind:'combat', size: 18, shape: 'coast', playerStart: [0, 8], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0]],
     pieces: [{ type: 'coastTerrain' }, { type: 'sea', z: 60 }, { type: 'motes' }] },
-  emptyIce: { id: 'emptyIce', name: 'Empty ice field', size: 18, shape: 'ice', playerStart: [0, 9], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0]],
+  emptyIce: { id: 'emptyIce', name: 'Empty ice field', kind:'combat', size: 18, shape: 'ice', playerStart: [0, 9], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0]],
     pieces: [{ type: 'iceTerrain' }, { type: 'snowfall' }] },
 };
-export const PRESET_NAMES = { drownedKeep: 'The Drowned Keep', iceCaverns: 'Ice Caverns', emptyCoast: 'Empty courtyard', emptyIce: 'Empty ice field' };
+// TRAVEL: surface the hub in the creator's preset menu.
+export const PRESET_NAMES = { applebellGreen: 'Applebell Green', drownedKeep: 'The Drowned Keep', iceCaverns: 'Ice Caverns', emptyCoast: 'Empty courtyard', emptyIce: 'Empty ice field' };
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || { zones: {} }; } catch (e) { return { zones: {} }; } }
 function write(db) { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e) { console.warn('Could not save zone', e); return false; } }

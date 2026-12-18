@@ -9,6 +9,8 @@ export const ICE_SHAPE={
 
 export const ICE_CAVERNS={
   id:'iceCaverns',name:'Ice Caverns',size,shape:'ice',
+  // TRAVEL: mark expedition zones.
+  kind:'combat',
   playerStart:[0,9],bossSpawn:[0,-12],
   enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
   pieces:[

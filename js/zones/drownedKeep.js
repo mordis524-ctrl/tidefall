@@ -6,6 +6,8 @@
 export const DROWNED_KEEP = {
   id: 'drownedKeep',
   name: 'The Drowned Keep',
+  // TRAVEL: mark expedition zones.
+  kind: 'combat',
   size: 18,                // courtyard half-width (walls sit at +/- size)
   shape: 'coast',          // ground shape: grass with a shoreline to the south
   playerStart: [0, 8],

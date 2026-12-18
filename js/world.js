@@ -1,9 +1,11 @@
 // World builder: ground shape, collision, and building the current zone from its zone file using the world kit.
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
 import * as THREE from 'three';
-import { scene, H } from './core.js';
+import { scene, H, hemi, sun } from './core.js';
 import { buildZone, newZoneContext, boxUV } from './kit.js';
 import { ICE_SHAPE } from './zones/iceCaverns.js';
+// TRAVEL: the hilltop has a flat village green instead of a shoreline.
+import { TOWN_SHAPE } from './zones/applebellGreen.js';
 import { PRESETS, loadZone, copyOfPreset } from './zoneStore.js';
 
 // ================= ground shapes =================
@@ -13,7 +15,8 @@ function coastHeight(x,z){let h=0;const sz=coastShore(x);
   h+=(Math.max(0,Math.abs(x)-38)*.3+Math.max(0,-z-34)*.3)*(1+.4*Math.sin(x*.13+z*.11));
   if(Math.max(Math.abs(x),Math.abs(z))>H+1)h+=.12*Math.sin(x*.35+z*.21)+.08*Math.sin(x*.9-z*.7);
   return h;}
-const SHAPES={coast:{heightAt:coastHeight,shoreZ:coastShore},ice:{heightAt:ICE_SHAPE.heightAt,shoreZ:()=>999}};
+// TRAVEL: town terrain, including in the creator.
+const SHAPES={coast:{heightAt:coastHeight,shoreZ:coastShore},ice:{heightAt:ICE_SHAPE.heightAt,shoreZ:()=>999},town:{heightAt:TOWN_SHAPE.heightAt,shoreZ:()=>999}};
 const WATER_Y=-.35;
 
 // ================= pick the zone =================
@@ -28,6 +31,8 @@ function pickZone(){
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
 const ZONE=pickZone();
+// TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
+if(ZONE.kind==='town'){hemi.color.set('#fff0c9');hemi.groundColor.set('#71885d');hemi.intensity=1.35;sun.color.set('#ffe4ad');sun.intensity=2.2;scene.fog.color.set('#b6b5aa');}
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
 const heightAt=(x,z)=>SHAPE.heightAt(x,z),shoreZ=x=>SHAPE.shoreZ(x);
 const BASE={scene,heightAt,shoreZ,waterY:WATER_Y};
