@@ -618,3 +618,621 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - Below 9 (rating 8.5): small ragged edges where the cutaway passes through crystals near the camera; the ring path and bridges are scenery only; lights are placed in a fixed ring, not on the actual crystals.
 - Next ideas: put it on the travel map, make the outer ring path a second walkable loop, place lights on the big crystals, ice enemies here.
 - Chat's item art branch (chat-item-art-2) was not on GitHub at the time of this pass, so it is not reviewed yet.
+# Handoff
+
+## 2026-12-17 · ChatGPT (chat-walls)
+- Added `addWall`, `addBrokenWall` and `addTower` in `js/keepKit.js`. Each takes a parent and placement options and returns `{ boxes, circles }`. The courtyard registers those shapes and supplies seeded tower debris. The overhead gate lintel returns empty lists.
+- Compared Chrome runs against main `327dcb8`. All 44 boxes, 38 circles (including all four towers) and 134 rubble positions matched exactly. Opening limits are north x −2.50 to 1.39, west z 1.41 to 6.19, east z −8.19 to −3.41 and south x −5.79 to 3.79.
+- Chrome loaded without console errors. Review the crenellations, gate and low shore ruins at default zoom. The upper spires extend beyond the camera frame near the north wall.
+
+## 2026-12-17 · ChatGPT (courtyard glow flora)
+- Rebuilt the mushrooms and crystals in `js/glowFlora.js` with toon shading, instanced outlines, textured caps and facets, and a slow glow pulse. Cluster locations and collision behavior are preserved.
+- Chrome loaded the normal start and courtyard preview without console errors. Review the glow strength while playing at your usual zoom.
+
+## 2026-12-17 · Claude (Captain Ironscale model)
+- Added the owner's Meshy model **Captain Ironscale** as `assets/models/captain.glb` (22.8k → 12.7k triangles, 1024 JPEG texture, 779 KB, run animation only). Same pipeline as the Buccaneer (see the model pipeline note below).
+- `MODELS.captain` in js/models.js; `ENEMIES.captain.model = 'captain'` (no tint, so his navy/red/gold coat shows). `makeEnemy` now uses `def.model` (default `'sailor'`).
+- The boss is still scaled 2x and keeps the code-built anchor (the model has no weapon of its own).
+- Tested with `?boss`: loads, boss bar shows, slam telegraph works, no errors.
+
+## 2026-12-17 · Claude (code split, no gameplay changes)
+- `index.html` went from about 85 KB to 4 KB; the game now loads `js/main.js` as an ES module. See the file map in AGENTS.md.
+- Data moved to `js/data/` (enemies, items, abilities). World building moved to `js/world.js`, renderer and cel-shading helpers to `js/core.js`, the model library to `js/models.js`, CSS to `css/game.css`.
+- Checked with ESLint (no undefined names, no reassigned imports) and a browser run of normal waves, loot, bag, crabs and archers (`?wave=3`) and the boss (`?boss`). No errors; it plays the same.
+- Next split candidates inside `js/main.js` (about 47 KB): the inventory and items UI, the boss system, enemy creation. They share mutable state (`st`, `wave`, `moving`), so move that state into an exported object first.
+- Known cosmetic issue: some glowing mushroom caps near the camera still render as pale blobs.
+
+## 2026-12-17 · Claude (review of chat-visuals + Drowned Captain boss)
+- **Reviewed and merged ChatGPT's `chat-visuals`** (enemy attack poses, slash ribbons, War Cry crown, compass inlay, petals, paving). Tested: no errors. Crab recovery after a flip is handled by the main loop (rotation eases back when `flip` ends).
+- **Owner direction: PC first.** Phone support is no longer a goal (added to AGENTS.md).
+- **Drowned Captain boss** (`ENEMIES.captain`, boss system above `startWave`):
+  - Appears after wave 5 is cleared (`BOSS_WAVE`). Uses the Buccaneer model tinted gold at 2x size, with a code-built anchor. Boss health bar at the top with 50% and 25% marks.
+  - Phase 1: chases, melee swipes up close, and Anchor Slams: a red circle appears under the player, fills for 1.15 s, then deals heavy damage with screen shake.
+  - Phase 2 (below 50%): summons 6 crew; summons 4 more every 16 s if fewer than 3 adds are alive.
+  - Phase 3 (below 25%): every 8 s, two tide walls sweep across the courtyard (telegraphed for about 1 s). Dodge or jump through them.
+  - Stuns are capped at 0.35 s on bosses. No knockback.
+  - Death: big poof, guaranteed **Last Watch**, a Rare or Epic item, a pile of gold, then a Victory screen with "Keep fighting" (endless waves continue) or "Play again".
+  - The random Last Watch drop was removed.
+  - Test shortcut: `?boss` starts right at the boss.
+- Fixed the overbright mushroom caps (colors above 1.0 were blowing out to white).
+- Not yet tested in a browser: phases 2 and 3 (the slow test browser couldn't get the boss below 50%). Please playtest.
+
+## 2026-12-17 · ChatGPT (chat-visuals, based on 64c54de)
+- Added procedural enemy attack poses, sword trails, Jump Attack shards, War Cry crown, a compass inlay, drifting petals and shaded paving. Rendering modules live in js/.
+- Chrome loaded the game and rendered Q/W/E/R without game console errors. In a controlled encounter both melee attacks triggered, the archer fired along the locked direction after a sidestep, and Jump Attack started a three-second crab flip.
+
+### Needs owner review
+- Check a surviving crab returning upright and attacking in ?wave=3. The first browser probe lost the crab after lethal damage. The second timed out because the harness loaded the default URL again. Recovery remains unverified.
+
+## 2026-12-17 · Claude (new enemies: Shellback Crab and Drowned Archer)
+- **`ENEMIES` data table** in index.html: one definition per enemy (hp, hp per wave, speed range, damage, reach or range, attack cooldown, xp, size, special rules). `makeEnemy(type,x,z)` builds any type; `makeSailor` is gone.
+- **Shellback Crab:** code-built crab (shell, barnacles, glowing eye stalks, claws, scuttling legs). Slow, 130+ hp, takes 50% damage from the front (shown with ⛨). Jump Attack flips it for 3 seconds: upside down, stunned, double damage.
+- **Drowned Archer:** the Buccaneer model tinted blue with a bow. Keeps 5–8.5 m away, shows a glowing red aim line for 1 second (direction locked), then fires an arrow. Dodge or jump to avoid it.
+- **Mixed waves:** wave 1 sailors only, wave 2 adds archers (about 25%), wave 3+ adds crabs (about 15%). Banners and a hint toast announce them.
+- **Test shortcut:** add `?wave=3` (any number) to the URL to start at that wave.
+- `spawnModel(key, tint)` can tint a model per enemy type.
+
+## 2026-12-16 · Claude (items, inventory and gear panel)
+- **Items are data-driven** in index.html: `RAR` (rarities and colors), `SLOTS` (weapon, head, chest, shoulders, hands, legs, feet), `STAT` (dmg, hp, crit, ms, regen), `PREFIX` name tables, `NAMED` (Last Watch). `makeItem()` rolls rarity, main stat and affixes by wave.
+- **Drops:** about 9% per kill, the 3rd kill always drops a Magic item, Last Watch has a 2% chance from wave 3 (stand-in until the Captain exists). Ground items show a rarity-colored gem, light beam and a clickable name label. Clicking a label walks to it and picks it up.
+- **Bag + gear panel:** press I or the "Bag · I" button. 20-slot bag, 7 gear slots, stat summary. Click a bag item to equip (swaps with the old one), click a gear slot to unequip, right-click a bag item to drop it. Gear never auto-equips.
+- **Tooltips** show stats and a green/red comparison with what's equipped.
+- **Stats:** gear bonuses apply through `recalc()` (tracked in `st.gb`). Crit, move speed and regen are now real stats.
+- Item icons are emoji placeholders; swap in painted icons later. Equipped armor doesn't change the character's look yet; that's the planned modular armor system (owner's idea: armor replaces body parts).
+- Known minor issue: glowing mushroom caps near the camera can look like flat pale blobs.
+
+## 2026-12-16 · Claude (first real 3D model + poof deaths)
+- **Model loading is done** (overnight task 4 is finished; skip it). `MODELS` in index.html is the one definition per model: `{url, height}`. `spawnModel(key)` clones it with its skeleton, plays animations with an AnimationMixer, applies toon shading, and adds a skinned outline (`outlineSkinned`, screen-space, follows the skeleton). If a model is missing or fails, the old code-built shape is used.
+- **Drowned Sailor now uses the owner's Meshy model** `assets/models/sailor.glb` (Barnacle Shield Buccaneer). Converted from Meshy FBX: 30k → 12k triangles, 1024 JPEG texture, 727 KB. Hips root motion is stripped on load so animations play in place.
+- Only a **run** animation exists. Run speed follows movement; it freezes when standing; attacks are a forward lean of the body.
+- **Death is now a smoke poof** (`poof()`), no death animations needed. Bosses will get a bigger poof plus their loot.
+- `fx` cleanup now handles groups of sprites safely.
+
+**Model pipeline (for future Meshy files):** owner exports FBX with a Mixamo rig. Convert: load with FBXLoader, set the base color texture with `flipY = true`, export GLB, then `gltf-transform weld → simplify --ratio 0.4 → resample → quantize → jpeg --formats "*"`. Target about 10–15k triangles and under 1 MB. Animations share one Mixamo skeleton, so one attack/idle clip can be reused on every humanoid.
+
+## 2026-12-16 · Claude (ability icons)
+- Ability bar now uses painted icons from assets/icons/ (cleave, spin, jump, warcry, potion, dodge). 160x160 round PNGs cut from the owner's ChatGPT icon sheet.
+- Buttons are round now; R (ultimate) is slightly bigger with a gold frame. Key labels, cooldown sweep and potion count still work.
+- Tested: page loads with no errors, cooldown sweep shows over icons.
+
+## 2026-12-16 · Claude (look and feel pass)
+**Changed:**
+- Cel-shading: every lit surface uses a 4-step toon ramp (toonOf in index.html). Dark purple inverted-hull outlines on the hero, enemies, walls, towers, roofs, tree and potions (outline()).
+- Floor recolored to lavender stone to match the concept art. Camera moved closer.
+- Hold-to-attack: hold the mouse on an enemy to keep attacking. Hits land mid-swing (st.hit). When the target dies while held, it retargets the nearest enemy.
+- Health potions: 12% drop chance, walk over to pick up (max 5), key 1 or the potion button heals 40% max HP, 1 second cooldown. You start with 2.
+- Concept art saved as the official look target: docs/concept/look-target.png.
+
+- Zoom: mouse wheel (pinch on phones), remembered between visits. Potion key moved to 2.
+
+**Known issues:** everything is still in index.html (about 55 KB).
+
+## OVERNIGHT PLAN FOR CHATGPT / CODEX
+Do these in order. One commit per task. After EACH task: load the game, confirm no console errors and that combat still works, update this file with what you did, then commit and push. If a task breaks the game and you can't fix it, revert that task, note it here and move to the next one. Don't change the art direction, controls or ability list.
+
+1. ~~Split index.html into modules.~~ DONE by Claude (first pass), skip. Original note: index.html keeps only HTML/CSS and loads js/main.js. Suggested files: js/data/ (abilities.js, enemies.js, items.js, classes.js), js/world.js, js/player.js, js/enemies.js, js/combat.js, js/loot.js, js/fx.js, js/ui.js, js/input.js. Keep game state (hp, cooldowns, positions, loot) in plain objects separate from Three.js meshes, so a co-op server can run the rules later.
+2. **Data-driven abilities.** Move Cleave, Spin Attack, Jump Attack, War Cry and Dodge into js/data/abilities.js (cooldown, damage multiplier, radius or arc, knockback, stun, effect color and size). js/data/classes.js lists the Warrior's kit. Changing one entry must change it everywhere.
+3. **Data-driven enemies.** js/data/enemies.js holds each enemy's stats (hp, speed, damage, attack range and cooldown, size) and look (colors, model). Port the Drowned Sailor.
+4. ~~GLB model support.~~ DONE by Claude, skip. Original note: Any data entry can name a model file (for example assets/models/warrior.glb). Load it with GLTFLoader, play its animations (idle, run, attack) with AnimationMixer, apply toon materials and outlines, and fall back to the current code-built shapes if no file exists. The owner will supply Meshy models.
+5. **Linked enemy packs (pulls).** Place 5 to 7 packs of 3 to 6 enemies around the courtyard. Hitting or getting close to one enemy pulls its whole pack. Keep the current endless waves as an optional "wave mode" (URL ?waves).
+6. ~~Shellback Crab.~~ DONE by Claude, skip. Original note: Slow, high HP, takes 50% less damage from the front. Jump Attack flips it over: it takes double damage for 3 seconds.
+7. ~~Drowned Archer.~~ DONE by Claude, skip. Original note: Keeps 7 to 9 meters away, shows a glowing aim line for 1 second, then fires an arrow you can dodge.
+8. ~~Drowned Captain boss.~~ DONE by Claude, skip. Original note: Phases from docs/GAME_PLAN.md: anchor slam with red circle warnings; summons sailors below 50%; tide waves in lines below 25%. Boss health bar at the top. Guaranteed drop: Last Watch.
+9. ~~Items and gear.~~ DONE by Claude (inventory, gear panel, tooltips, drops). Skip. Original note: Rarities: common (white), magic (blue), rare (yellow), epic (purple), legendary (orange), named (teal). Light beam and label on the ground. Click to pick up. 20-slot inventory and a gear panel (weapon, helm, chest) opened with I. Gear never auto-equips. Equipped stats change damage and health. Add Last Watch as the first named sword.
+
+Use High effort for tasks 1, 4, 8 and 9. Medium is fine for the rest.
+
+## 2026-12-16 · Claude (direction update)
+**Owner decision:** Tidefall is browser-only. The Unreal project is retired and is only a source of ideas. This repository is the one real version of the game.
+
+**Merged from the Unreal plan into docs/GAME_PLAN.md:** hold-to-attack, click-to-pick-up items, linked enemy packs (pulls), Last Watch named sword, guaranteed boss rewards, zone-agnostic systems, companions.
+
+**Updated next tasks, in order:**
+1. Hold-to-attack and smoother auto-attack, plus retargeting.
+2. Health potions (key 1, phone button), stack up to 5.
+3. Linked enemy packs placed around the courtyard instead of only endless waves (keep a wave mode for testing).
+4. Shellback Crabs and Drowned Archers.
+5. Drowned Captain boss with 3 phases, guaranteed Last Watch drop.
+6. Item drops with rarity colors, click to pick up, gear panel (never auto-equip).
+7. Split index.html into js/ modules before it grows much more.
+
+## 2026-12-16 · Claude
+**State:** First playable. One courtyard, endless waves of Drowned Sailors, Warrior with Cleave (Q), Spin Attack (W), Jump Attack (E), War Cry ultimate (R) and dodge (Space). Gold drops, XP and level-ups (+25 max HP, full heal, +12% damage per level). Magical dusk look: blossom tree with lanterns, glowing mushrooms, crystals, rune circle, motes, turquoise water.
+
+**Owner feedback:** feels good. Wants auto-attack (click an enemy) to feel smoother.
+
+**Known issues:**
+- Everything is in one file (`index.html`, about 48 KB). Split into `js/` modules soon.
+- Models are simple code shapes; swap in free stylized 3D models later.
+
+**Next tasks, in order:**
+1. Smoother auto-attack: keep attacking the clicked target, hold click on an enemy to keep fighting, retarget the nearest enemy when the target dies.
+2. Health potions: sometimes drop from enemies, stack up to 5, press 1 (or a phone button) to heal.
+3. Shellback Crabs (tank) and Drowned Archers (ranged, with an aim-line telegraph).
+4. Drowned Captain boss with 3 phases.
+5. Gear drops and a gear panel (never auto-equip).
+
+## 2026-12-17 — Claude: Captain holds his anchor
+- The anchor is now attached to the Captain's right-hand bone (`mixamorigRightHand`), so it swings with his arm instead of floating.
+- New reusable helper `attachToBone(root, boneName, obj, {size, rot, offset})` in js/models.js. Size is in the model's own units, so it scales with the model. Use it for future weapons/shields on any Mixamo-rigged Meshy model.
+- Falls back to the old body attachment if the bone is missing.
+
+## 2026-12-17 — Claude: merged Chat's visuals
+- Merged ChatGPT's glow flora (js/glowFlora.js, branch chat-glow-flora) as-is. Owner likes the colors without extra glow.
+- Ported ChatGPT's blossom corner (js/blossomCorner.js, from chat-blossom-test) into js/world.js, replacing the old tree. The amber crystal from that branch was dropped; glowFlora already places amber at [-16,-6].
+- Workflow that worked: Chat branches from latest main, puts new visuals in its own file, pushes a branch; Claude screenshots, rates and merges.
+
+## 2026-12-17 — Claude: walls, sound, low-health warning
+- Merged ChatGPT's wall kit (js/keepKit.js, branch chat-walls). Claude made the battlement caps cel-shaded with brick-matched tones (were flat tan). Barnacles/seaweed/banners from the brief were not in Chat's version; can be added to keepKit later.
+- New js/audio.js: synthesized sound effects (swing, hit, crit, block, every ability, dodge, land, potion, level up, coin, loot, rare loot, pickup, hurt, poof, arrow, boss telegraph/slam/roar, wave, victory, death, heartbeat). Throttled per sound. Volume button in the top bar (and M key) cycles full / half / mute, saved in localStorage 'tf_vol'.
+- New js/lowHealth.js: under 30% health the screen edges pulse red with a heartbeat that speeds up as health drops, and the potion button pulses if you have potions.
+- New test shortcut ?hp=20.
+
+## 2026-12-17 · ChatGPT (chat-pass-2)
+
+Based on main e673541. All gameplay additions are isolated for Claude. The only existing file changed is this requested note.
+
+- docs/design/pets.md and js/data/pets.js cover 15 pets. I chose Pip or Bud at start, four habitats including a town meadow, cosmetic evolution, shared XP and a split budget for keepers. Three habitat stamps guarantee a chosen egg.
+- docs/design/summons.md proposes earned Starseeds, shared pity at 5/10/30 draws, Petal exchange and archived festivals. No paid draws or expiring progress.
+- docs/design/town.md lays out Applebell Green with nine free services and three Timber/Prism upgrades each.
+- docs/design/cosmetics.md proposes permanent pickup unlocks, three dye channels and opt-in pixel pennants.
+- js/pets/petSystem.js, pets-test.html and docs/design/pets-integration.md prototype Pip and Nib at level one. Chrome loaded the game and demo without console errors. Both pets hit four times during their samples. Checked target exclusions, nearest selection, growth, cooldown and blink home separately. Passives, progression, co-op and the other models remain design only. Pets cross scenery. Filter idle packs before switching to linked pulls.
+- assets/art/title-dusk.png leaves the upper center open (1672 × 941, use cover at 16:9). assets/art/tidefall-logo.png has a dark navy background.
+- Next for Claude — serve pets-test.html, compare silhouettes at gameplay zoom, then follow the integration guide. The live game is unchanged.
+
+## 2026-12-17 — Claude: world kit, saves, title screen, hero creation, pause menu
+- Reviewed and merged ChatGPT's pass-2 (pet/summon/town/cosmetics designs, js/data/pets.js, js/pets/petSystem.js + pets-test.html, title art). Pet prototype works in its test page. NOT yet hooked into the game (see docs/design/pets-integration.md) — next pass.
+- World kit: js/kit.js + js/zones/drownedKeep.js. world.js now just builds the zone. Verified identical to before (0.05% pixel difference = moving motes/petals).
+- Saves: js/save.js. Auto-save every 15s, on level up, boss kill, pause, quit, tab hide and page close. Dying no longer wipes the hero: "Try again" restarts the run and keeps level, gear and gold.
+- Menus: js/menus.js. Title screen (Chat's art; logo cut to assets/art/tidefall-logo-cut.png, background shrunk to title-dusk.jpg; big originals removed), Continue / New Hero / Choose Hero / Settings. Hero creation: name, class (Warrior; Ranger and Mage shown as "coming later"), armor/trim/cape colors with a live turning 3D preview. Hero list with play, delete (confirm) and backup download/upload. Esc = pause (Resume, Settings, Save and quit). Settings = volume slider + controls list. Max 8 heroes.
+- Hero name shows in the top bar.
+- Next up: creator mode (edits zone files), hook in pets, then town hub.
+
+## 2026-12-17 · ChatGPT (chat-pass-3)
+
+Branched from c83d7ca. All additions are isolated for Claude. No live wiring or save changes.
+
+- js/pets/petModels.js exports buildPetModel(id, form, colors). Forms are hatchling/adult or 0/1. Colors follow PETS order. Call group.userData.idle(elapsedSeconds) and group.userData.dispose() on retirement. Shared geometry stays resident.
+- js/pets/petSystem2.js replaces the controller import in the previous guide. spawnPet(id, level, form, colors) defaults to level one hatchling. Reuses stepPet for following and damage actives with a forward nod on hit. Utility pets follow only until role callbacks exist. Forms are cosmetic.
+- pets-gallery.html shows both forms in a ring. Click a label or use arrow keys for a larger pair. Turning sweeps from side to side to keep faces visible. Chrome exercised all 30 spawns, ten damage casts and clean removal. Game and previews logged no console errors.
+- js/kit/iceKit.js exports ICE_KIT with ten builders. js/zones/iceCaverns.js exports ICE_CAVERNS and ICE_SHAPE. Flat half-width 18 arena, raised outer shelf, walkable lakes, two lanterns, passable north arch. Call ctx.handles.driftSnow(elapsedSeconds). Repeated shapes batch by finish.
+- ice-test.html uses a separate kit.js?ice-preview module because buildZone closes over KIT. Only that preview copy receives the combined registry. Chrome reported 16 render calls and all six spawn points passed clearance checks. For live integration register ICE_KIT and guard coast-specific handles in world and main.
+- js/data/summons.js uses strongest matching pity first and shared account counters. js/data/town.js maps building unlocks by index to shared incremental TOWN_TIERS costs. js/data/cosmetics.js adds 44 cosmetics and 24 dyes. Banner keys link draw pools, including four tiers per category per banner. Added themed names and direct rewards where unspecified. Verified unique IDs, pool coverage, tier counts and percentage sums.
+- assets/art/gear-icons.png is a 1774 × 887 sheet. Use normalized sixths across and thirds down, rounding each boundary separately. Gear pairs are plain then magical. Row 1 swords, helmets, chests. Row 2 shoulders, gloves, legs. Row 3 boots, gold stack, red potion, leather bag, blank.
+
+Next for Claude — review both previews over HTTP, then wire the new controller and zone selection when ready.
+
+## 2026-12-17 · ChatGPT (chat-pass-4)
+
+Started from main edf62e2. Both previews are standalone. No live game registry, progression or save changes.
+
+- `js/kit/pieces.js` shares geometry, finishes and expanding instance batches between both kits. Core outline skips instances, so selected repeated silhouettes use a back-face batch.
+- `js/kit/iceKit.js` adds blue-lavender ground shading, layered cliffs, carved walls, a crystal arch, fissures, colored lights, fruit, frost flowers and sparkles. The combat floor and lakes stay flat. `js/zones/iceCaverns.js` assigns crystal hues and places extra flowers.
+- `ice-test.html` sets dusk lighting and northern mist, with Game zoom and Next sight controls. Keep calling driftSnow(elapsedSeconds) when integrating.
+- `js/kit/townKit.js` exports TOWN_KIT and TOWN_PROPS. Use (ctx, {x,z,tier,yaw}) with tier 1–3 and optional yaw in radians. All nine BUILDINGS keys follow town data, including Atelier for wardrobe and Garden for dyes. No separate alchemist is listed. Eleven props include separate crates and barrels. Paths and the Gate opening are walkable. Rotated box colliders use enclosing axis-aligned bounds. The Gate diorama is illustrative. Landmark services and animations remain future gameplay work.
+- `town-test.html` shows 27 variants and the props. The orthographic gallery keeps the game's elevation and gently rocks to preserve labels. Select a name then a tier for a full orbit. Arrows browse and Escape backs out.
+- `HANDOFF.md` records this batch. Chrome loaded both previews and index without console errors. Ice checked six spawns. The town grid rendered in 25 calls. Also checked rotated builders for finite instance transforms and collider registration.
+
+Next for Claude — review the previews over HTTP before live integration. Use a zone-specific registry because town Gate shares the existing keep gate key. Check overhead roof clearance when placing buildings on the playable map.
+
+## 2026-12-17 — Claude: creator mode (the builder) + Chat batch 4 merged
+- Merged ChatGPT's batch 4: Ice Caverns color pass (8.5/10) and the Applebell Green town kit, 9 buildings x 3 tiers + props (8.5/10).
+- Kit: any piece takes rot/scale/tint; ice and town pieces are in KIT (town ones as townForge etc.); zones pick their ground shape; game can play ?zone=iceCaverns.
+- Creator mode: title screen and pause menu have a "Creator" button. Piece menu (walls, nature, lights, town buildings and props, whole-zone pieces, enemy spawn markers), click to place, drag to move, Q/E turn 45°, size slider, tint, per-piece options (e.g. town tier), copy, delete, undo (Ctrl+Z), draw straight walls (stone or ice), drag the player start / boss / enemy spawns, WASD or right-drag to pan, wheel zoom. Auto-saves every change. Play test, back to the builder from the pause menu, download/load .zone.json, start from a copy of any preset or an empty courtyard / ice field.
+- Known: ice zone lighting is washed out in the real game (needs per-zone sky/light/fog "mood" settings). Built zones play with a throwaway Tester hero for now.
+
+## 2026-12-17 — Claude: Meshy heroes in the game + builder fixes
+- Meshy is connected to Claude (owner's Pro account). Rigged the base heroes through the API and made idle + right-hand sword slash clips (22 credits). Task ids in docs/meshy-tasks.md. Claude's workspace can't download from assets.meshy.ai yet; owner downloads the files and uploads them.
+- New js/heroModel.js: the hero is now the owner's Meshy model (male/female x adventurer/mage robe, assets/models/hero_*.glb, ~12k triangles each). Run animation now; idle and slash load automatically from assets/models/anim_{f,m}_{idle,slash}.glb once those files exist (missing files are skipped). Sword attached to mixamorigRightHand. Hair color: shader recolors dark warm pixels in the top 20% of the body (hair, brows, beard).
+- Hero creation: Female/Male, Outfit (Adventurer / Mage robe), Hair color. Hero data gains body, outfit, hair. The old code-built hero only shows until the model loads.
+- Builder: pieces stay picked (click or drag to paint rows, Q/E turn new pieces, Esc or right-click to stop); "Color shift" (hue) replaces tint; the blossom tree can shift just its leaves, trunk or lanterns; new blossom trees skip the wall vines.
+- (later the same day) Downloads from Meshy work now (owner allowed assets.meshy.ai / api.meshy.ai). Idle + slash animation files are in assets/models/anim_{f,m}_{idle,slash}.glb, stripped to bones only (~35-67 KB). Clips are retargeted at load (target rest * inverse(source rest) * key) because the API rig rests its bones at different angles than the website rig; without it the hero lay sideways. Meshy's library "Idle" (action 0) turns the whole body around, so the idle uses its upper body only (upperOnly in js/models.js). A better idle from the library is worth trying.
+
+<!-- // TRAVEL: dated handoff for the complete unmerged travel batch. -->
+## 2026-12-17 · ChatGPT (chat-pass-5)
+
+Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focused commits, pushed individually to **chat-pass-5**; no merge into main. Direct GitHub push lacked CLI credentials, so the same trees were committed/pushed through the authenticated GitHub connector (remote commit SHAs differ from local ones).
+
+### Jobs completed
+
+1. **Applebell Green:** new data-driven hilltop hub, all nine tier-one buildings, town props, warm lighting, blossom orchard, three connected side lanes, a bell plaza and north expedition plaza. Compacted shops to stay visible at normal camera zoom; unique path tiles avoid z-fighting. Player faces north. The center route from arrival to portal was sampled every 0.25m and was clear.
+2. **Portals:** reusable `zonePortal` piece with a walkable stone dais, separated colliding plinths, copper edging, an animated teal/violet spiral, orbiting glyphs, sparkles and readable labels. Placed at the town gate approach and near each combat arrival. Builder supports destination and label text fields, ordinary move/rotate/scale, and play-test.
+3. **Travel and saves:** entering a portal pauses the game and shows destination cards; Ice Caverns requires `hero.bossKills > 0`. Fixed return portals lead back to town; the town chooser offers the expeditions. A save succeeds before the fade/reload, then a one-use travel URL restores the exact hero by ID and removes the arrival flag. New heroes begin in the town; pre-batch heroes missing a zone default to the Keep, the former starting location. Continue/Choose Hero use saved zones. Town disables wave/boss spawns and guards damage, and hides Wave. Boss victory adds the return button and attempts to place an extra portal near the rewards (falls back to the arrival portal if all safe candidate placements are obstructed). Pause has Return to town only in combat. Tester travel stays a Tester and never writes a save. Unclaimed ground loot is not moved between zones; collect it before leaving. Building services and upgrades are still future work.
+4. **Pip:** created a compact reference plus one textured Meshy T2.5/N1 quadruped hatchling. Combined rigged walking/running GLBs without re-rigging; JPEG texture optimized locally and grounded the rest model with a parent node. 7,361 triangles, 44 joints, 1024×1024 base color, 727,800 bytes. 27 credits used (994 → 967), well beneath 60; exact tasks in `docs/meshy-tasks.md`. Did **not** wire Pip into gameplay, per owner.
+
+### New files
+- `js/zones/applebellGreen.js`: town terrain shape and layout.
+- `js/kit/portalKit.js`: animated portal builder.
+- `js/travel.js`: route data, arrival/continue, proximity, save/transition hooks, victory portal lifecycle.
+- `css/travel.css`: chooser and transition styling.
+- `assets/models/pet_pip.glb`: standalone rigged model, both clips.
+- `assets/models/pet_pip_reference.jpg`: source image copy, for future art consistency.
+
+### Existing files changed (code edits marked TRAVEL)
+- `js/zoneStore.js`: register town and classify stock empty combat presets.
+- `js/zones/drownedKeep.js`, `js/zones/iceCaverns.js`: combat kind and return portal placement (appended to preserve random order of existing pieces).
+- `js/world.js`: town ground shape, warm light/fog, town bounds.
+- `js/kit.js`, `js/kitInfo.js`: register portal and expose to builder.
+- `js/save.js`: default zone on new and existing saves.
+- `js/menus.js`: combat-only pause action.
+- `js/main.js`: integrate travel hooks, persistent hero route, town safety/waves, portal ticking, victory return.
+- `index.html`: travel UI and pause/victory actions; links the standalone stylesheet.
+- `docs/meshy-tasks.md`: reference, model, rig check, rig task IDs and stats.
+- `HANDOFF.md`: this note. No changes to hero model files, combat data, abilities, audio, low-health code, editor code, or existing UI CSS.
+
+### Test instructions (serve the branch over HTTP)
+- Bare `/`: New Hero → name and appearance → Begin adventure. Verify same name/model, no waves, no enemy damage in Applebell Green. Click along central boulevard north to portal. Ice Caverns initially disabled; click Drowned Keep; after fade the same hero loads in combat. Press Esc → Return to town, verify same hero. Save and quit to title → Continue; hero should resume in their last zone.
+- `/?play&zone=applebellGreen`: direct Tester hub preview. `/?zone=applebellGreen` without play selects the town as the backdrop before title; this preserves the original title/zone URL behavior. Walk into the large standing portal, cancel, step away then back to reopen. `/?play&zone=iceCaverns`: Tester preview bypasses regular unlock for testing. Walk to the return portal at (5,11). `/?play&zone=drownedKeep`: return portal at (5,10). Portal trigger is proximity, not a click hitbox.
+- `/?boss`: existing boss shortcut; beat Captain, check extra return portal and Victory → Return to Applebell Green. Collect drops first if desired. Tester is unsaved. With a real hero, clear five waves and beat the Captain; town's Ice Caverns card becomes unlocked and remains unlocked after saving.
+- `/?edit&zone=applebellGreen`: creator preset. Lights and decor → Zone portal; click ground to place, edit Destination / Label, rotate or resize, click Play test; this remains a custom Tester zone. Old custom zones without kind count as combat.
+- Pip: open `assets/models/pet_pip.glb` with a GLB viewer; choose the Running or Walking animation. Main game is intentionally unchanged for Pip. Integrate with a pet-specific model definition and clips; adjust height to fit the game camera.
+
+### Verification and needs owner review
+- Chromium software-rendering with actual Three.js modules fetched via cached CDN responses: title/creation, same real hero hub → Keep → town, Continue, locked Ice card then unlocked with seeded bossKills, Ice travel/Continue/portal return, direct boss shortcut + simulated boss defeat/victory return, custom-town creator and play-test: **no console/page errors**. The test instrumented the game in memory to place the player at portal centers and trigger the boss death; the full fight and click-to-walk route were not replayed in real time. Separately checked the final polished town route for collisions and zero enemies, and visually inspected town, portal, menu and Pip across the browser tests.
+- Three.js loaded Pip as one skinned mesh; both clips moved over 30 bones. The Meshy model's ears and tail are prominent overhead. Preview and original reference inspected. Check tail/ear deformation and walking feel when Claude wires the controller.
+- No exhaustive playtest of `?wave=N`, `?hp=N`, all boss phases, combat balancing, or building services; those were not modified. Direct portal transitions restart the destination's expedition at the beginning, preserve hero progression and gear, and intentionally do not preserve the old run's enemies/ground loot. Town art still uses existing procedural stall assets rather than bespoke shop models or NPCs; owner should review visual quality at usual zoom. No real-money systems.
+
+## 2026-12-17 — Claude: Chat batch 5 merged + weapon grip rule + Emerald Oathblade
+- Reviewed and merged ChatGPT's hub + travel batch (Applebell Green, zonePortal, js/travel.js, Pip as pet_pip.glb, 27 Meshy credits). Core-file edits are small and marked "// TRAVEL:". Smoke test: new hero lands in the hub, no errors. Owner playtests the details.
+- New js/weapons.js: automatic grip + palm glue (see AGENTS.md). The hero now holds the owner's Meshy "Emerald Oathblade" (assets/models/oathblade.glb, ~4,100 triangles, 228 KB; normals dropped to allow simplifying and recomputed on load). The old code-built sword is gone.
+
+## 2026-12-17 — Claude: sword grip, boss ending, creation close-up, old hero flash
+- Sword grip: the right hand now closes into a fist around the weapon every frame (Meshy's clips keep it open). Fist is built once from the rest pose (palm side = thumb side, each finger joint bends toward the palm, thumb folds across); glue point = center of the fist. Works for any weapon in WEAPONS on any Mixamo-named hero. Checked idle, run and slash on both bodies.
+- Combat zones: the return portal at the start of the Drowned Keep and Ice Caverns is gone. Boss death = level over: waves stop, leftover enemies fade out, big "Victory!" banner (level-up text goes to a toast so it can't cover it), wave label shows "Cleared", then 2.2 s later the portal home opens near the rewards (if scenery blocks every offset it opens where the boss fell). The old Victory popup with "Keep fighting" no longer appears (its markup is still in index.html, unused). Esc → Return to town still works mid-fight.
+- Old hero flash: the code-built stand-in hero is hidden from the start, and the loading screen stays up until the Meshy hero is ready (10 s cap). The stand-in only appears if the model file fails to load.
+- Hero creation: new reusable js/heroStage.js. Full-body close-up, idle, slight three-quarter turn, centered in the space right of the panel, drag to turn (eases back after 1.2 s), warm front light + cool rim light, soft vignette, "Drag to turn your hero" hint, no ground ring. Keeps the existing world backdrop.
+- Face up close: skinned outline width is now a uniform (OL_WIDTH in core.js), scaled down with camera distance; gameplay distance keeps full width.
+- Known/owner review: a teal grass shard sometimes sits in the foreground of the creation view; in the stage's idle the sword points slightly toward the camera (that's the idle clip's arm pose).
+- Next: menus/UI redesign with Chat's UI art, then pets (Pip + Amethystbound Raven), Treasure Reveal + Gambler. Chat is on chat-pass-6 (gambler/treasure design, pet evolutions, UI kit, Meshy scouting).
+
+## 2026-12-17 — Claude: creation brightness, builder colors, New level window
+- Creation screen: stage lights softer (front .9, rim 1.1) and exposure dips while it's open (town 0.78×, other zones 0.95×), restored when you play. Town no longer washes out.
+- Builder colors: the Color shift slider is replaced by real colors per part: 12 swatches + a full color picker + ✕ reset per part. Blossom tree has Leaves / Trunk / Lanterns; every other piece has one Color row. Saved as piece.colors. Old hue/tint values still load (with Remove buttons).
+- New level: "＋ New level" on the builder top bar, and the title's Creator button opens the builder with this window. Choose a name, start (empty courtyard / ice field / town meadow, or a copy of Keep / Ice Caverns / Applebell), Combat or Town, and size Small 0.75× / Normal / Large 1.5× / Huge 2×. Empty starts come with a player start, boss spot and four enemy spawns. Bigger sizes stretch the ground and spread every piece out (pieces keep their own size); floor tiles keep the same size.
+- Owner wants: built levels playable with the real hero later (show on the town portal, marked town/combat). Not done yet; they still play with the Tester hero.
+
+## 2026-12-17 — ChatGPT (chat-pass-6)
+
+**Branch:** `chat-pass-6`, based on latest main at start `708d78f4ccbdf47f26633d90319e67c634f06b7b`. Review/merge belongs to Claude. No integration changes. No existing files changed except this appended handoff note; specifically left main.js, weapons.js, heroModel.js, menus.js, travel.js, all zones, world.js, index.html and css/game.css alone. No paid game currency, ads, purchase mechanics or pressure timers. **Meshy credits spent: 0** (research only; no generation/download/paid operations; no balance lookup required).
+
+### New files
+- `docs/design/treasure-gambler.md`, `js/data/gambler.js` — chest reveal timing/order/sound/color, boss-only sigils, gear spinner prices, exact odds/pity, persistent reward and spin proposals. Named Last Watch remains boss-only.
+- `docs/design/pet-evolutions.md`, `js/data/petEvolutions.js` — cosmetic stages of all 15 existing pets, original final-form designs, reserved super-rare Amethystbound Raven (description only).
+- Individual original reference renders (neutral backgrounds, all 15 <600,000 bytes):
+  - `assets/art/pets/pet_bell_final.png` (592851 bytes)
+  - `assets/art/pets/pet_bud_final.png` (527163 bytes)
+  - `assets/art/pets/pet_folio_final.png` (578194 bytes)
+  - `assets/art/pets/pet_kip_final.png` (585899 bytes)
+  - `assets/art/pets/pet_lux_final.png` (597501 bytes)
+  - `assets/art/pets/pet_nib_final.png` (581324 bytes)
+  - `assets/art/pets/pet_onyx_final.png` (591585 bytes)
+  - `assets/art/pets/pet_pip_final.png` (562036 bytes)
+  - `assets/art/pets/pet_plum_final.png` (599096 bytes)
+  - `assets/art/pets/pet_puff_final.png` (547203 bytes)
+  - `assets/art/pets/pet_scoop_final.png` (534342 bytes)
+  - `assets/art/pets/pet_sprat_final.png` (548800 bytes)
+  - `assets/art/pets/pet_tuft_final.png` (560109 bytes)
+  - `assets/art/pets/pet_wisp_final.png` (562567 bytes)
+  - `assets/art/pets/pet_zip_final.png` (584707 bytes)
+- `docs/design/ui-kit.md`, `tools/generate_ui_kit.py` (optional Pillow generator), `ui-kit-test.html` — sliced art instructions and interactive standalone preview on actual title background. Original procedural PNG art, each with alpha; chose this approach for exact slice margins, crisp scaling and reusable variants.
+  - `assets/ui/button_hover.png`
+  - `assets/ui/button_normal.png`
+  - `assets/ui/button_pressed.png`
+  - `assets/ui/checkbox_off.png`
+  - `assets/ui/checkbox_on.png`
+  - `assets/ui/close_x.png`
+  - `assets/ui/panel_large.png`
+  - `assets/ui/panel_small.png`
+  - `assets/ui/portrait_frame.png`
+  - `assets/ui/rarity_common.png`
+  - `assets/ui/rarity_epic.png`
+  - `assets/ui/rarity_legendary.png`
+  - `assets/ui/rarity_magic.png`
+  - `assets/ui/rarity_named.png`
+  - `assets/ui/rarity_rare.png`
+  - `assets/ui/slider_thumb.png`
+  - `assets/ui/slider_track.png`
+  - `assets/ui/tab_active.png`
+  - `assets/ui/tab_inactive.png`
+  - `assets/ui/tooltip.png`
+- `docs/design/meshy-scouting.md` — 20 individually linked public CC0 listings, metadata counts where visible, implementation fit and performance/license screening. Many are too heavy to ship; only visual/reference candidates until optimized. No models imported.
+
+### Choices made / needs owner review
+- Account-wide non-expiring sigils, first boss kill per boss ID 5, repeat 2, no deaths +1, no speed bonus. Shared gear spin pity on fifth consecutive attempt after four sub-Rare results; gear-only, separate from Wish Tree/Starseeds/Petals. Normal odds 44/36/15/4/1/0, pity 0/0/95/4/1/0 (existing Common/Magic/Rare/Epic/Legendary/Named). Proposed price tuning awaits run pacing. No new reward animation or actual spin transaction is wired.
+- Evolutions retain the existing names, level/hearts gates, and stat/role definitions; freely swappable cosmetic stages. All 15 images generated individually, downsampled/optimized only for file size; inspected together. Raven reserved proposal: 0.1% per unique eligible Gloam boss clear, account pity after 999 misses; owner supplies model, no Raven image/model. Review render details, proportions and actual rigging before consuming Meshy credits; poses are artistic references, not rigged assets.
+- Enamel/brass/blossom UI kit follows the palette of title-dusk art and existing item rarity colors, with transferable nine-slice source pixel margins and no baked text. Preview uses example stats/icons only; owner/Claude decides actual HUD/inventory/menu wiring.
+- Meshy shortlist based on public model pages and published license labels/triangle metadata, not checked downloaded geometry; one chest count not shown. Reconfirm individual CC0 marking, rightsholder and source at download; no recognizable franchise assets recommended. Prefer existing procedural kit for simple props over reducing million-triangle meshes.
+
+### Checks and how to review
+- Serve the repo e.g. `python -m http.server 8000`; open `http://localhost:8000/ui-kit-test.html`. All 20 art images loaded at 1280×850 in Chromium, tabs, slider, both checkbox states, Apply, rarity selection and tooltip close/reopen exercised; no overflow, console or request errors. Screenshot visually reviewed. No live menus or saves connected.
+- Visit `http://localhost:8000/`: baseline title screen smoke-tested, no console/request errors. First attempt timed out loading external CDN dependencies; second passed after extending timeout and locally routing real CDN JS during test. No game source changes or unrelated playtesting.
+- Node data check: both odds rows sum exactly to 100, seven slots match items.js, all IDs unique, pet keys match all 15 existing PETS, Raven remains separate, all concept paths exist. PIL checked 15 valid PNGs (527,163–599,096 bytes) and 20 valid RGBA PNGs with transparent and opaque pixels. Visual contact sheet checked for separate complete creatures and neutral backgrounds. Review linked concepts in pet-evolutions.md or open each file directly.
+- Read the three design docs and scouting shortlist for balance/art/model review. All four jobs delivered as design/data, concept/UI assets and research; implementation awaits Claude. No merge into main.
+
+## 2026-12-17 — Claude: reviewed and merged ChatGPT pass 6
+- Merged: Treasure Reveal + Gambler design/data (9/10; fixed one outdated "Keep fighting" line), pet evolutions + 15 concept images (9/10), UI art kit + ui-kit-test.html (9/10), Meshy scouting shortlist of 20 CC0 picks (9/10). Nothing wired into the game yet; no real money anywhere.
+- Owner review: the Amethystbound Raven proposal is a 0.1% roll per boss clear with a guarantee only after 999 misses; that's very grindy, worth deciding the real rate before building it. Re-check each Meshy model's license on its page before downloading.
+
+## 2026-12-17 — Claude: creation screen clipping (needs owner review)
+- The creation camera now clips anything closer than half the hero's distance (js/heroStage.js setNear), so props right in front of the lens can't block the view.
+- RESOLVED (next entry): the teal grass shard near the Keep's player start is actually beside the hero's feet, not in front of the camera, so clipping can't remove it (2 attempts, stopped per the rules). Options for later: give the creation screen its own clear spot (a "stageSpot" in the zone file) or skip grass within 2 m of the player start.
+
+## 2026-12-17 — ChatGPT (chat-pass-8)
+
+- Owner approved starting from current main `c7cf1cc` before pass 7 was available. Claude reviews and merges.
+- Five standalone screens share `css/ui-mockups.css`. Serve the repo over HTTP and open `ui-mock-title.html`, `ui-mock-heroes.html`, `ui-mock-create.html`, `ui-mock-pause.html` and `ui-mock-inventory.html`. Existing screen and control IDs are retained. No live game files changed.
+- Static examples use the title art, UI kit, gear sheet and illustrative inline portraits. The inventory shows seven equipped slots, 12 items in 20 bag slots and a pinned Last Watch comparison. Sample heroes and comparison values are illustrative. Creation and inventory leave the 3D view open.
+- Chrome over HTTP at 1920×1080 and 1280×720 showed no console errors or layout overflow. Reviewed screenshots, checked keyboard focus and hover, confirmed 20 bag slots and smoke-tested the game title. No known mockup issues.
+- Next for Claude after review is to scope the shared styles to live menus, replace the sample markup with game data and connect heroStage in the inventory. Keep the mock background behind the live canvas.
+
+## 2026-12-17 — ChatGPT (chat-pass-8) HUD add-on
+
+- Open `ui-mock-hud.html` over HTTP. The backdrop is a 1920×1080 capture of the running courtyard with the game's HUD hidden. The shared stylesheet scopes HUD rules to `.hud`. Health, XP, boss health, phase and cooldowns are sample values.
+- Combat shows low health, ready and cooling abilities, an enlarged ultimate, and an empty potion slot. The preview radio buttons switch to the gold Victory banner, Cleared wave label and reward toast. Existing HUD IDs are retained for Claude’s integration.
+- Checked both states in Chrome at 1920×1080, including the visibility of the boss frame on victory and the spacing between the top bar and boss frame.
+
+## 2026-12-17 — Claude: reviewed and merged ChatGPT pass 8 (UI mockups)
+- Merged: ui-mock-title / heroes / create / pause / inventory / hud pages + css/ui-mockups.css. New files only; no console errors; no shop or real-money wording. Ratings: title 9, hero list 9, creation panel 9, pause 9, HUD 9, inventory 8.5 (equipment slots float loosely around the open hero space; slot labels would help).
+- The real-game element IDs are kept in every mock (tContinue, sList, cName, pResume, hpb, xpb, aQ..aP, bossBar...), so the next step is a "menu + HUD restyle" pass that moves these styles into css/game.css and index.html. Not done yet. Inventory will reuse js/heroStage.js for the 3D hero in its open space.
+
+## 2026-12-17 — Claude: grass cleared around the player start
+- kit.js grassAndFlowers now skips grass and flowers within 3.2 m of the zone's playerStart (zone context carries playerStart). Random numbers are still drawn, so no other piece moves. Fixes the teal shard beside the hero on the creation screen; the hero's spawn spot is also tidier in play. Creation screen now 9/10.
+
+## 2026-12-17 — ChatGPT (chat-quality-walls)
+
+- Quality pass 1 on main 5682a29. Added beveled stone courses, flowering ivy, gold capstones, a turquoise gate crest and inlays, ribbed tower roofs, divided glowing windows and a broken compass mosaic. Self-rating 9/10 at gameplay zoom. The ivy flowers are subtle in shadow.
+- keepKit.js batches shared geometry by finish and uses a private coordinate-seeded generator. The kit.js wrappers, shared draws, options and collider returns are unchanged. kitInfo.js exposes stone, trim, ivy, gate runes, tower roof and windows. Both tower variants use one palette, so roof and window controls only affect roofed towers.
+- Chrome loaded ?play and ?edit without console errors. Placed, rotated 45 degrees and recolored a drawn wall, wall block, broken wall, both towers and gate. Verified separate roof and rune colors. No frame-rate benchmark.
+- [Before and after shots](docs/quality/walls/) use normal zoom with the camera fixed at spawn (0,8), gate (0,-18), east tower (15,-20) and south ruins (13,15). Spawn has no wall in frame. Builder after shows the test placements. Combat timing varies.
+- Next for Claude is to review the branch and merge if approved.
+
+## 2026-12-17 — Claude: reviewed and merged chat-quality-walls
+- Fast-forward merge of 0b93824, no changes to Chat's code. Lint clean; game (?play) and builder (?edit) load with no page errors. Compared before/after from the same spots (gate, east tower, south ruins).
+- Ratings: gate 9, towers 9, ruins and broken walls 8.5 (ivy and flowers are subtle in shadow; lower tower stonework reads dark), builder part colors 9. No prices or premium wording.
+- Next for Chat: quality pass 2 (rocks, rubble, ground details), matching the gold-and-teal accents used here.
+
+## 2026-12-17 — Claude: background music
+- Three Suno tracks (made by the owner on a paid plan): town = Springtime in the Village, keep = Tidestone Ruins, ice = Frozen Bell Cave. `tools/mkloop.py` finds a loop point (beat-aligned, matched by sound), bakes a 3 s crossfade, levels to about -24 LUFS and encodes 128 kbps MP3 (about 2 MB each). First play starts at 0 so the intro is heard once, then it loops from `loopStart` in `js/data/music.js` to the end of the file.
+- `js/music.js` plays the track for the current zone with Web Audio (no gap), starting after the first click or key press. Built levels use their kind (town = town track, combat = keep track). Settings screen has a Music slider (default 70%) and a Music on/off button; the Sound M key / volume 0 also silences music; music fades out when travelling and when the tab is hidden. audio.js now exports `audioContext()` and fires a `tf-volume` event; travel.js fires `tf-leave`.
+- Checked: lint clean; each zone loads and plays its track with no page errors; decoded lengths match the loop files exactly; seam energy and spectrum are within normal variation. Not checked by ear: the owner should listen for the loop joins and the volume. Default level is a tuning point (music gain in `js/music.js`, file level in `tools/mkloop.py`).
+## 2026-12-17 — ChatGPT (chat-pass-7)
+
+- Branch `chat-pass-7`, based on main `d1479f090f8758642d590f661f6c8ead14467b4a` (latest at start). Claude reviews/merges; no live game code, pet controller, existing data or existing assets edited. New files only plus this note.
+- Three test GLBs in `assets/models/pets/`, three actual rendered pose/overhead previews in `assets/art/pets/tests/`, plus a clearly named diagnostic image for the rejected Atlas Owl. `docs/design/pet-colors.md` and `js/data/petVariants.js` describe 3 alternate palettes + 1 rare shiny per family (15 playable family IDs + reserved Raven = 64 palettes; Raven stays reserved). `docs/design/pet-test-license.md` lists sources and caveats. Everything in-game is earned only through play. No purchases, paid currency or premium rewards.
+- Followed Pip's documented Meshy T2.5 triangle smart topology/N1 2k base-color pipeline, 8,000 target faces, no extra PBR or high-resolution texture charges. Scoop received a T-pose for its biped rig; the two quadrupeds retained the reference poses. Model files contain a single skinned mesh and both `Walking` and `Idle` clips on the same skeleton. Locally retained only one copy of geometry/texture, compressed to 1024 JPEG, grounded the quadruped rest meshes and made horizontal root/hip translation in place. Reef Prince rest heading rotated ~43° around Y to align head/hips toward +Z (preview angles are arbitrary). Fox/cat idle tail tracks initially lowered oversized tails into the floor; locally damped just the tail channels to 10% of stock movement around rest pose, retaining the original silhouette and other joints. No paid rerun.
+
+### Meshy ledger — 88 credits of 120 cap
+
+Start balance **967**; end **879**; exact observed debit **88**. Geometry 5 + N1 texture 10 = 15 per image-to-3D; check 1; rig with bundled walk/run 5; one idle action 3. Downloads, previews, assembling/packing and orientation corrections cost 0. All generation inputs were the original Tidefall concept PNGs, no new concept or community/library import.
+
+| Pet | Image-to-3D (15) | Rig check (1) | Rig + bundled walk (5) | Idle action (3) | Total |
+|---|---|---|---|---|---:|
+| Bonfire Fox / pip | 01a28746-d78e-7535-a5e3-61353ace1a3a | 01a28747-7ff1-75fb-9e66-31f1eafc1e7b | 01a28748-12b0-7484-a2fb-8258566d9552 | 01a28749-4523-7028-93eb-db48b42d8f8c (1146 Fox-Idle) | 24 |
+| Reef Prince / kip | 01a28746-ba9c-7619-ac19-2cc38663e3bb | 01a28747-7632-763a-a511-3880f062d01c | 01a28748-2cea-737a-86bd-450fa936c3a6 | 01a28749-2bb8-71d1-9bef-092160ec9ff0 (1055 Cat-Idle) | 24 |
+| Diamond Digger / scoop | 01a28748-447f-73d2-9f88-098a208444f9 | 01a28749-3b5c-75d3-b221-f12ba5f1ace5 | 01a28749-72ae-7061-8e2f-6efee7368bf8 | 01a28749-c796-74c3-8508-a8b759800fb9 (11 Idle 1) | 24 |
+| Atlas Owl / folio (rejected) | 01a28746-a99c-72e5-b9a4-190229e95fa1 | 01a28747-8b4c-70ca-9f3d-348c2d681088 | Not attempted: unsupported body type | — | 16 |
+
+Atlas Owl visually looks excellent (9/10 in its Meshy static thumbnail, not an overhead/animated score), but its check explicitly returned `other`, riggable=false, animatable=false, unsupported bird body. Not accepted for a playable pet; no final owl GLB imported. The rejected thumbnail is `pet_folio_rig_rejected_preview.jpg`. Need a bespoke winged/bird skeleton later. Chose Scoop instead to test a distinct two-legged biped; chose Kip to test gill frills and a tall curled tail. No extra paid retries.
+
+### Final model review
+
+| Model file | Triangle count | Joints / rig | GLB bytes | Clips / duration | Honest overhead-size estimate |
+|---|---:|---|---:|---|---|
+| pet_pip_final.glb | 8,418 | 52 Meshy quadruped | 946,576 | Walking 0.667 s; Idle 1.667 s | **9/10** — strong tail and ear outline, clean palette, readable at small size after idle fix. Tiny paw contact dip and tail movement is intentionally restrained in idle. |
+| pet_kip_final.glb | 8,425 | 65 Meshy quadruped | 1,028,872 | Walking 0.667 s; Idle 1.600 s | **8.5/10** — striking pink/teal and gills; cat-style gait not purpose-built for axolotl, small tail/foot ground penetration in some walk frames, fine details soften overhead. Idle tail repaired locally. |
+| pet_scoop_final.glb | 8,400 | 28 Mixamo biped (no fingers) | 796,704 | Walking 1.033 s; Idle 1.867 s | **8.5/10** — clear cyan crown and claws against blue; T-pose/stock humanoid clips reduce the original big shovel-claw silhouette with arms lowered; uneven foot contact. |
+
+Triangle counts are measured, not requested target counts; each is <8 MB and within the scouting target ≤10k. Same baked single atlas/material as Pip; no PBR or separate emissive maps. Mask candidates/limitations per part are in pet-colors.md. Set target heights from PET_EVOLUTIONS (1.12 / 0.90 / 0.95 m) when integrating; keep the original models and stats unchanged. Use embedded Idle and Walking; the biped uses its own Mixamo rig, not Pip's quadruped clips. No live imports or registry changes.
+
+### Verification / needs owner review
+
+- Opened all three packed GLBs in Blender 4.3.2. Sampled every integer frame at 24 fps of both clips: all evaluated vertices finite, all 52/65/28 rig bones changed over their clips, and local minimum vertical bounds after idle tail correction were Pip −0.0154 m idle / −0.018 m walk, Kip −0.0052 m idle / −0.0448 m walk, Scoop −0.043 m idle / −0.0429 m walk before in-game height normalization. No major tail-floor intersection remains in idle; small foot/tail contact dips remain, test in-game.
+- Preview JPEGs show actual animated-model poses and native-pixel approximations of the 720p game camera (45° vertical FOV, 12.5 up / 9.5 back), not concept art. Blender lighting is a dusk approximation, not the live Three.js toon shader; final ratings are provisional until Claude tests real rendering and movement. Tested data with Node: 16 keys, all 15 existing IDs match, 3 standard + 1 shiny per row with unique IDs and valid per-part hex values. No runtime dependencies in new data.
+- Browser smoke test could not run: installed Chromium wrapper had no executable behind it. No existing HTML/JS changed; no claim of console-error-free live game. Claude should smoke-test baseline and preview candidate models through the actual loader before wiring. Inspect the previews and prioritize the fox for integration. Verify real-game foot planting, heading, outline thickness and idle/walk transitions. Do not ship rejected owl or assume it can fly with the standard rig.
+- Palette targets are data only (no masks authored yet); single baked atlas means per-part color requires semantic UV masks. No purchases or real-money systems. See license record; API task records omit per-model license field, so recheck individual private labels in owner's Meshy account before public release.
+
+## 2026-12-17 — Claude: reviewed and merged chat-pass-7 (pet test models)
+- Merged f21447c (new files only; no existing code touched). Lint clean. Loaded all three GLBs through the real GLTFLoader at the game camera's distance: each has 1 skinned mesh, Walking + Idle clips, 8.4k triangles, no console errors. Meshy credits 88 of 120 matches Chat's ledger (balance 967 -> 879).
+- Ratings: Bonfire Fox (pet_pip_final) 9, Reef Prince (pet_kip_final) 8.5, Diamond Digger (pet_scoop_final) 8.5. Atlas Owl was rejected by Meshy's rig check (bird body unsupported): plan = keep it a static model with hover bob/tilt in code, or build wing parts later. Palettes and shiny plan (`js/data/petVariants.js`, `docs/design/pet-colors.md`) are data only; per-part recolor needs UV masks on the single atlas, not made yet. Shiny rate 0.5% per eligible earned egg is a proposal.
+- Not wired into the game yet. Next: pet controller that follows the hero (set heights 1.12 / 0.90 / 0.95 m, face +Z), check foot planting in the real toon shader, then the egg/hatch flow. Recheck each model's private license label in the owner's Meshy account before any public release.
+
+## 2026-12-17 — Claude: Owl and Raven added as pets, flying done in code
+- New: `js/data/meshyPets.js`, `js/pets/meshyPets.js`, `meshy-pets-test.html`, `assets/models/pets/pet_folio_final.glb` (702 KB) and `pet_raven_final.glb` (1.7 MB, shrunk from 47 MB). Lint clean, no page errors.
+- All five pets (fox, Reef Prince, Diamond Digger, Owl, Raven) load in the real engine with the game's toon shader. Every one already faces +Z, so yaw is 0 for all.
+- Flyers have a skeleton but no clips, so the code turns the first three bones of each wing about the forward axis (outer bones lag behind, so the wing bends), adds a hover bob and leans forward when moving. Moving: faster, wider flap. Idle: slow gentle flap.
+- Ratings: Owl 8.5 (reads well, wing tips squash a little at the extremes), Raven 8 (very dark body; the purple edge glow carries it, and the flap looks slightly uneven left to right at the bottom of a stroke). Not yet 9: needs a look at the real camera while moving in the game.
+- Raven stays the super-rare pet; its acquisition rule is still unapproved. Recheck both Meshy private license labels before public release (see docs/design/pet-test-license.md).
+- Not wired into the game yet. Next: pet follower that uses `createMeshyPet` plus `PET_RULES`, then the egg/hatch flow.
+
+## 2026-12-17 — Claude: pets follow the hero in the game
+- New `js/pets/petFollow.js`; small hooks in js/main.js (import, `petFollow` after groundY, `applyHero` sets the saved pet, `petLabel`/`cyclePet` menu hooks, one `petFollow.update` before the render), js/menus.js and index.html (a "Pet: ..." button in the Pause menu). Pet choice is saved on the hero as `hero.pets.active` (the slot already existed).
+- Looks only: no attacks, heals or passives yet. Wait for pass 9 (hard pets) and pass 11 (balance), then connect `PETS` roles.
+- TEMPORARY: the pause-menu button cycles through all five pets for free, Raven included. Replace it with the egg/hatch flow and an owned list (`hero.pets.owned`) before friends test.
+- Tested: town and Drowned Keep, saved hero reloads its pet (Raven), switching saves (Owl). Pet walks over walls (no collision) and snaps to the hero if farther than 14 m.
+## 2026-12-17 — ChatGPT (chat-pass-9)
+
+- Based on latest main at start (`003ff55a72b0459df9f132e28d93f74c375976d4`). New files only plus this handoff; no live game code, menu, CSS, save data, original pet definitions or assets changed. Claude reviews and merges.
+- `js/data/classes.js`: five base classes (live Warrior; proposed Ranger, Mage, Rogue and Keeper), identities, starting values, weapons, QWER IDs, and companion output budgets. `js/data/classPaths.js` / `docs/design/class-paths.md`: 15 paths; choose at 20, then a distinct secondary at 40 with weaker modifiers. Both initial choices and the first re-pick per hero are free; later re-picks cost earned gold (250 primary / 500 secondary). All changes are town-only. Existing Warrior remains the default and only wired class.
+- `js/data/abilityUpgrades.js` and `docs/design/ability-upgrades.md`: 21 abilities (20 class QWER abilities and shared Dodge), each with three ranked numeric patches, presented as absolute values and reviewable before/after steps. Warrior base values preserve current behavior; read existing cooldown constants rather than redefine them. One proposed ability point per two hero levels through 40, rank gates 4/10/18. The new catalog is the proposed future owner of ability values, not an additional active implementation. Balance and progression rates require actual playtesting.
+- `js/data/farm.js` and `docs/design/farm.md`: four free town plots, six renewable crops, six recipes, grow by participating in adventures (4–12 active minutes), no offline wait, crop decay or monetization. Existing garden cosmetic progression remains unchanged. Farm owned per account, seed/item effects awarded exactly once by host-authoritative events.
+- `js/data/hardPets.js` and `docs/design/hard-pets.md`: five hunts using the five existing Meshy visuals; Fox/Reef Prince/Diamond Digger/Atlas Owl retain their current family rarity and ordinary egg/evolution routes. Hard hunts add cosmetic prestige titles and palette unlocks, not stronger stats. Raven stays reserved; **proposed** replacement for earlier unapproved acquisition odds is Gloam boss 1% with guarantee on the 50th distinct eligible clear, not a second roll. Same proposed combat output as Folio. No new Meshy calls or asset/license changes. All rewards earned through play.
+- Verification: `node tools/check-pass-9.mjs` passed (5 classes, 15 paths, 21 abilities, 63 rank steps, 120 legal ordered path/rank combinations, 6 crops, 6 recipes, 5 pet hunts; IDs, numeric fields, existing pet/model references, Warrior cooldowns and data ownership checked). All five new data modules pass `node --check`. Browser smoke test attempted but Chromium wrapper's executable is absent (`/usr/lib/chromium/chromium`); no claim of successful live load/console check. Runtime files are unchanged.
+- Open: approve class roster, rank/path balance, gold costs, farm yields and existing-system recipes, Raven acquisition and stats; test live base page; integrate the catalog as the single ability owner, then class/path UI, save migrations, farm inventory/clock, hunt progress and pet controller (plus UV recolor masks). Preserve co-op host authority and idempotent rewards. No systems are playable from these files yet.
+
+## 2026-12-17 — Claude: reviewed and merged chat-pass-9
+- Merged 59a5296 onto the latest main (it was one commit behind; only HANDOFF.md conflicted, both sides kept). New files only; no game code touched. Lint clean; `node tools/check-pass-9.mjs` passes (5 classes, 15 paths, 21 abilities, 63 rank steps, 6 crops, 6 recipes, 5 pet hunts). No prices or real money (the word "paid" only appears in "never paid currency").
+- Ratings: classes 9, ability ranks 9, class paths 8.5, farm 8.5, hard pets 8.5. Below 9 because: the docs lean hard on server/host-authority and account/idempotency wording that a browser game with no multiplayer does not need yet (treat as later notes, not requirements); all numbers are untested guesses; Keeper's up to three pets is the riskiest class idea; the Gloam boss and the Orchard rescues the hunts need do not exist yet.
+- Raven: 1% per eligible Gloam boss clear with a guarantee by clear 50 is much better than 0.1%/1000. Still needs the owner's approval before it is live.
+- Nothing is wired into the game. Next steps: owner approves the class roster, then build the class/path pick screen and save slot (`classProgress`), then ability ranks.
+
+## 2026-12-17 — Claude: pet polish (head and tail life, softer outlines)
+- `js/pets/meshyPets.js`: after the pose is built, the head and neck bones get a small look-around and nod (smaller while moving, plus a step nod); fox and Reef Prince tails sway side to side. Birds get head only, no tail. The sway is undone at the start of each frame so it never builds up. Bone names per pet are in `js/data/meshyPets.js` (`head`, `tail`).
+- Outlines: pets no longer use the shared outline. Each pet has its own thinner outline in a dark tint of its own colors (`line` in the data), and the width shrinks with camera distance (`OL_NEAR`, `OL_REF`, `OL_MIN`, `OL_MAX` at the top of meshyPets.js). Heroes and enemies are unchanged.
+- Rated before/after at close, game and far distance: far views now read as colored shapes instead of dark blobs. Tuning knobs: `OL_NEAR` (thickness), `.1`-scale sway numbers in `life()`.
+
+## 2026-12-17 — Claude: straightened the fox and Reef Prince heads
+- Owner reported the head sitting turned to one side. Measured (head direction from the head-skinned vertices vs tail-to-neck body direction, 90 frames of idle and walk): fox head was 47-52 degrees off its body, Reef Prince 23-26 degrees; both bodies also sat 17-32 degrees off +Z.
+- Fix in `js/data/meshyPets.js`: `yaw` (.29 fox, .45 Reef Prince) squares the body; new `headYaw` (.9 fox, .42 Reef Prince) turns the neck and head back, applied in `life()`. Re-measured after: fox head within 2-6 degrees of the body, Reef Prince 14 degrees idle and 2 walking.
+- Diamond Digger and the two birds untouched (owner said they feel good). `meshy-pets-test.html` now exposes `window.MP` and `window.T` for tuning and measuring from the console.
+- If another pet is added, measure it the same way before setting `yaw` and `headYaw`.
+
+## 2026-12-17 — Claude: heads now held straight on the spine (replaces the fixed headYaw)
+- The earlier fixed `headYaw` made the fox worse (the animation moves the head differently each frame, and the model's own rest pose has the head turned too). `headYaw` is gone.
+- New `aim` block per walker in `js/data/meshyPets.js` and `aimHead()` in `js/pets/meshyPets.js`: at load we remember the head's orientation relative to the spine (tail base to neck, flattened to the ground); every frame, after the animation plays, the neck (half) and head (rest) are put back to that orientation. That also removes roll (sideways tilt). On top: `aim.yaw` (fox .85, Reef Prince .38) because the rest pose of those two heads is itself turned to one side, and `aim.pitch` (fox .1, Reef Prince -.15) for a level, alert look. The small look-around and nod then happen around that straight line.
+- Measured head vs body after: fox 1-3 degrees off, Reef Prince 3-10. Side views show a clean forward profile for both. Diamond Digger and the birds untouched.
+- Tuning knobs: `aim.yaw` / `aim.pitch` in the data file (the test page's `window.MP` lets you change them live), and the look/nod amounts in `life()`.
+- For a new walker: set `spine` and `head` bone names, then measure and set `yaw` and `pitch` the same way.
+
+## 2026-12-17 — Claude: fox and Reef Prince heads put back to the original
+- Owner said the straightened heads looked worse. In `js/data/meshyPets.js` the fox (`pip`) and Reef Prince (`kip`) no longer have `aim`, `head` or a body `yaw`: no head work at all, the heads are exactly as the animation plays them. Tail sway and the thinner outlines stay. Diamond Digger and the two birds are unchanged.
+- The `aim` code in `js/pets/meshyPets.js` is still there but unused (it only runs when a pet has an `aim` block). It was tuned by measurement but did not look right. The true fix is a re-exported model with the head straight in the rest pose; the owner plans to re-upload models later. Do not retry the bone-aim approach on these two.
+
+## 2026-12-18 — Claude: pet eggs, hatching, Pets screen, passives, drop tuner
+- Eggs are a chance, never guaranteed. Bosses and mobs can drop them (`killEnemy` in main.js calls `rollEggs`); a boss egg opens a tap-to-hatch popup about 2 s after the victory banner, a mob egg only shows a toast and waits in the Pets screen. Pity (a guarantee after N misses) is on by default and adjustable. A pet already owned or already pending as an egg does not drop again. No starter pet, no real money, no timers.
+- Only the five pets with models: Fox, Reef Prince, Diamond Digger, Atlas Owl, Raven. Defaults live in `js/data/eggDrops.js` (`DEFAULT_DROPS`). The Raven row is a stand-in on the Ice Caverns boss until the Gloam boss exists, and the Raven rule is still unapproved by the owner. The `spin` source type is inactive until the Treasure Reveal is built.
+- Pause menu: the old free pet picker is gone. The button now opens the Pets screen (owned pets, equip or put away, pending eggs to hatch, locked pets with a hint for where they can drop).
+- Passives are small and work as soon as the pet is out: Fox +3% move speed, Reef Prince +6% healing received (potions and regen), Diamond Digger +5% gold, Owl +2% crit, Raven +2% crit. Attacks, heals, levels, hearts and evolving wait for the balance pass.
+- `drop-tuner.html` (private page, not linked from the game): set each egg's source, zone, enemy, chance and pity; "Save in this browser" writes `tf_drops` so the real game uses it on that browser; "Copy as code" makes text to paste over `DEFAULT_DROPS`; "Simulate" shows how many clears it takes.
+- `?pets=all` grants all five (kept only if the hero is saved). A saved active pet that is not owned is treated as none.
+- Tested: lint clean; boss kill -> popup -> hatch -> equip; mob kill -> toast -> hatch from the Pets screen; equip switching; the fox follows; tuner save/copy/simulate; `?pets=all`. Ice Caverns with pets was not played.
+
+## 2026-12-17 — ChatGPT (chat-quality-trees)
+- Based on main `c58f847`. Improved the green broadleaf `townSmallTree` (all 14 placements in Applebell Green). Audited KIT (including TOWN_KIT and ICE_KIT), builder palette and zone placements: this is the only green broadleaf type. Left the pink Wish Tree, pink blossomTree / blossomCorner.js and blue snow-covered Frost Pine unchanged. No zone placements, gameplay files, or shared RNG stream changed.
+- New `js/kit/greenTree.js`: tapered, ridged curved trunk, five spreading roots, six boughs and seven irregular layered crowns. Hand-painted leaf alpha atlas, 58 feathered leaf sprays per crown, light/dark greens and fine leaf rims. Orchard lime, jade, honey green and sage palettes plus rotation and small scale variation are deterministic from position (optional seed). Second visual pass made the filler clumps smaller, brighter and covered by more sprays. Shared geometry/materials and existing growing instance batches; thin bark-only backface outline. Builder now exposes leaves/trunk independently via PARTS. Same function/placement calls, heightAt, tier, yaw, size/scale/rot/tint/hue/colors behavior and .47 trunk collider as before.
+- [Before and after](docs/quality/trees/): 1280×720 JPEGs at Applebell Green spawn (0,12), identical 45° camera at (0,12.5,21.5) looking at (0,1,12). They are **offline Blender renders of the actual before/after Three.js r170 zone meshes, instance transforms, colors and canvas textures**, not concept images or live screenshots. Town lighting is approximate; HUD, live postprocessing, outlines, animation, distant objects and translucent halos are omitted. Both use the same renderer/settings. Visually the leaf layering and palette variety are now near the reference; provisional **8.5/10 overall** (canopy 9, bark detail is subtler from overhead). No more visual retries after this second pass.
+- Tests: compiled the actual zone with Three.js r170 in Node and a canvas backend, before and after. All 44 circular and 68 box colliders exactly match. Rotated, scaled, recolored small tree builds successfully; four non-empty part-labeled batches and scaled collider confirmed. All modified JS passes node --check, diff --check clean. Counted Applebell meshes before/after excluding ShaderMaterial, transparent and tagged tree outline draws: 381 → 390 draws and 227,984 → 269,928 submitted triangles, before frustum culling; 14 added shared trunk-hull instances (in the same per-context batching scheme). No frame-rate benchmark. Alpha cards use alphaTest, not transparent sorting; no new lights/animation.
+- Needs owner review: live browser smoke and laptop FPS not verified: local Chromium executable is missing and cloud browser refused the local server connection. Claude should load ?zone=applebellGreen&play and ?edit&zone=applebellGreen, inspect at normal camera zoom, confirm colors/rot/scale, and compare FPS. No protected files altered; no merge.
+
+## 2026-12-18 — Claude: reviewed and merged chat-quality-trees
+- Rated 8.5/10. Real game (Applebell Green) and the Creator builder both checked: new `townSmallTree` shows, no errors, lint clean, only tree files changed (js/kit/greenTree.js, pieces.js, townKit.js, kitInfo.js).
+- Below 9: leaf colors read a little pale and soft next to the bold cel-shaded buildings; the trees have no ink outline like most other pieces; about 20% fewer frames in the slow software renderer (14 trees; real GPU speed not measured, so the owner should check on his laptop and phone).
+- Not checked: recoloring the tree in the builder's color panel.
+
+## 2026-12-18 — ChatGPT chat-pass-10
+
+Started from main 6559818. All seven stages are on chat-pass-10 for Claude to review. No merge. GitHub commits were created through the connector with each tree checked against the local commit. The remote commit IDs below are the review history.
+
+- Stage 1 (1bdc7a6) — Done, 8/10. css/ui-kit.css skins title, creation, selection, pause, settings, confirmation, Bag and Pets. Check spacing, rings, font contrast and scrolling with the real fonts.
+- Stage 2 (7ecd2b9) — Done, 8/10. Bag pauses and frames the current hero. The existing look system uses outfit, body and hair. Inventory equipment has no appearance mapping. The Pets camera adds a separately loaded idle pet with shared drag rotation. Preview cleanup disposes cloned skeletons and materials and preserves cached geometry. Check occlusion near walls and large wings, camera return and repeated switching.
+- Stage 3 (993e935) — Done, 8/10. Old pets normalize in place. Full XP, capped boss hearts, fruit drops, feeding, naming, form unlock and free toggles. Owner-approved change to pets.md gives 30 XP per fruit. Mob chance 6%, one fruit per boss. Adults stand in for hatchlings at 65% with softer glow. Replace with real hatchling models later. Raven names come from petEvolutions.js because hardPets.js only supplies stats and identity. Hearts and sparkle use a brief UI overlay. Check effect placement and the full hatch-to-evolve loop.
+- Stage 4 (322222d) — Done, 8/10. Pip targets the nearest live enemy within 3 m of the owner. Power 10 + level minus one every 1.6 s gives 18.1 DPS at pet level 20 before the cap. PET_DAMAGE_SHARE caps damage to 18% of unbuffed basic DPS (22 / .48 at start), with no hero crit or War Cry amplification. Higher level gear and skill bursts can push the fraction below 10%. Kip heals up to 29 before the healing passive every 4 s. Folio and Raven refresh a ward up to 39 every 8 s. Scoop retrieves up to five nearby coin pickups every 3 s. No new role needed. All ranges use owner position, independent of rendered follower. Balance estimates only.
+- Stage 5 (7fe42ce) — Done, 8/10. Pause > Skills. QWER and shared Dodge, rank previews, levels 4/10/18, points derived and stored from levels and spending, free town refunds. Confirm primary and secondary in town at 20/40. Swap by selecting the opposite path. One free re-pick then earned gold. Solo Paladin shields apply to the caster. Check high-level live encounters and long descriptions.
+- Stage 6 (6c5c2c6) — Done, 9/10. New Hero opens five cards from unchanged classes.js. Only Warrior is enabled.
+- Stage 7 (390caae) — Partial, 7/10. Bag shows nonzero wallet entries. Boss rewards go straight to inventory or persistent overflow. The latest clear summary reopens from the Bag. Boss Sigils shared in tf_save_v1, first and repeat rewards plus flawless bonus, throwaway heroes excluded. Separate spin egg roll at grant, pending in Pets. Open, Space, Reveal all, stat inspection, collect and town actions. No changes to eggDrops.js, tf_drops or the tuner.
+
+### Needs owner review
+
+- Verify real fonts and the visual finish at 720p and 1080p. Inspect drag, animation, hero clipping, paused combat poses, pet particles and framerate. No completed screenshot review. The rename and refund prompts use browser dialogs.
+- Confirm balance by comparing timed fights with and without each pet. Test old real saves after backup, hatching from both screens, switching heroes and paid-in-gold path swaps. Roster and existing Raven acquisition still await approval.
+- Treasure retains only the latest summary per hero. Overflow survives subsequent clears. Death restarts the run, so a fresh attempt counts as flawless. Confirm this interpretation. No historical ledger, concurrent-tab protection or online validation. Spin eggs surface in Pets. Chest animation is simple and rarity-specific audio is incomplete. Verify saved reward recovery, backup import, the portal and full bags on real expeditions. The town Gambler is outside this pass.
+
+### Checks
+
+- ESLint no-undef / no-import-assign over all requested globs before stage pushes. node tools/check-pass-10.mjs covers old pet fields, duplicate prevention, XP, hearts, feeding, caps, forms, actives, rank costs, paths, shields and treasure replay/overflow.
+- Chromium smoke checks per stage used a temporary Playwright harness serving workspace files, local Three r170 and fallback fonts. Render frames were capped for software WebGL. No console errors on successful runs. Exercised title to creation, Bag and Pets selection, Ice Caverns equip and resume, Applebell Skills and QWER input, class lock count and back navigation. Simulated a boss kill via temporary harness in ?boss, revealed and reopened two items, Bag stayed 2/20. No full fight, sustained animation check, high-level browser progression or multiplayer test. Next job is a real PC playthrough and visual review before merge.
+
+## 2026-12-18 — Claude: reviewed and merged chat-pass-10, then merged claude-ice-caverns
+- Pass 10 merged whole (fast-forward of 7c1c896) plus one fix commit. Lint clean; `node tools/check-pass-10.mjs` passes; no page errors in title, class pick, creation, Keep play, Bag, Pause, Skills (Keep and town), Pets, boss kill and treasure. No prices or real money.
+- Checked: an old main-format save (level 22, two pets, one egg) loads and gains classProgress, pet levels, fruit and currencies with nothing lost. Level 1 Warrior ability numbers from skills.js match the old constants exactly. Every path + rank combo gives finite numbers. Fox hits, Reef Prince heals and Owl wards all fire next to enemies. Town path pick (first one free), confirm and rank-up work. Boss treasure saves once, adds 6 Boss Sigils, gear goes to the bag.
+- Claude's fixes: Skills screen numbers are now plain English (180% damage, 3.4 m range, 8 s) instead of field names; treasure shows "The Drowned Keep · The Drowned Captain" instead of ids; bag counter reads the bag size from data.
+- Ratings: menu skin 8.5, hero and pet close-ups 8.5, pet levels/feeding/evolving 8.5, pet combat 8.5, skills and class paths 9 (after the fix), class pick 9, boss treasure 8.
+- Below 9: the HUD bars and the Victory banner show on top of the Bag close-up; hatchlings are only shrunk adults; rename and refund use plain browser pop-ups; the treasure chest is a flat box with no opening animation; pet numbers are untuned guesses.
+- Owner check: Chat's notes say the owner approved 30 XP per fruit; Claude could not confirm that. Raven drop rule still unapproved.
+- claude-ice-caverns merged after (no conflicts). Ice Caverns play and the builder (new Ice boss ring, Ice lantern, Frost patches) load with no errors.
+- Next for Chat: polish pass on the items above (hide HUD and banners behind close-ups, in-game rename/refund windows, a real chest opening).
+
+## 2026-12-18 — Claude: loot fix (gear only from the boss treasure)
+- Enemies no longer drop gear while you fight (gold and potions still drop). The old "3rd kill" and 9% gear drops are gone; `maybeDropItem` now only counts kills.
+- Boss treasure gear = Last Watch + one rare/epic + bonus pieces: 1 per 15 kills in the run (max 4) + 1 if you did not die. Numbers live in `js/data/treasure.js` (`killsPerGear`, `maxBonusGear`, `flawlessGear`).
+- Gear now waits in the hero's overflow until you press "Collect to bag" (or "Return to Applebell Green", which collects first). A toast says how many went in, or that the bag is full and how many are waiting; the Bag's "Claim overflow" button picks them up later. Closing the game mid-reveal loses nothing.
+- Tested in a real browser: 40 kills leave no gear on the ground; boss gives 5 pieces, Collect moves all 5 into the bag; with a bag at 19/20, 1 goes in and 2 wait with the right message and button. Lint and check-pass-10 pass.
+
+## 2026-12-18 — ChatGPT (chat-menu-looks)
+- Owner picked Storybook and requested a reviewable prototype on the existing remote branch. Based on its unchanged start commit `abc609fe`; no changes to existing game files. Root entrypoints `ui-proto-title.html`, `ui-proto-pause.html`, `ui-proto-treasure.html` use the same new stylesheet, JS and original art in `docs/design/menu-looks/storybook-prototype/`. README and six actual browser renders (1920×1080 and 1280×720) in `docs/design/menu-looks/`.
+- Live Three.js scene in an isolated throwaway-hero iframe; zone selector, scene-only mode and frame-cadence comparison. Textured layered parchment, independent botanicals, bronze-ink title, warm lighting, swaying branches/petals, rose hover and green/gold selected ribbons. Animated SVG chest and four rarity-bordered clickable silhouette cards, flip and stat inspection. Existing menu IDs and item rarity/stat definitions preserved; all actions are visual demo only.
+- Earlier native and final reduced-world-resolution tests (both UI sizes) rendered all screens, tested selection/hover, chest opening, four cards, sword stats and Reveal all, no page errors. Native software-only FPS 0.99 scene/0.71 title (6/4 intervals); final reduced world-render resolution 1.38/1.16 (24/21). Insufficient samples and not representative of real hardware; test on owner PC.
+- Needs owner review: 8.8/10; the title treatment is bronze ink, not real foil; chest and non-sword art are simple. Do not integrate without approval. No merge.
+- Review-branch HTTP smoke: all three root entrypoints opened their intended screen over the running game at 1280×720 (software test-only pixel ratio 0.32); treasure revealed Starfall Broadsword and all dynamic card images loaded; zero 404s, console errors or page errors. No benchmark claim from this smoke test.
+
+## 2026-12-18 — Claude: reviewed and merged chat-menu-looks (Storybook prototype)
+- Merged as new files only (prototype pages `ui-proto-title.html`, `ui-proto-pause.html`, `ui-proto-treasure.html` + `docs/design/menu-looks/`). No game file changed, nothing wired into the live menus yet. No prices or real-money wording. All real menu IDs are kept. Fonts Fraunces and Nunito are OFL.
+- Opened all three in a browser over the live town scene: no page errors, chest opens, four silhouette cards flip, Reveal all shows stats.
+- Ratings: title 8.5, pause 8.5, treasure 8.5.
+- Below 9: the chest is a flat drawing, small in a big empty page, with no spin or rarity-colored burst yet; cards and the small lines (17 px at 1280x720) are small, and the owner has trouble with small text; the title is bronze ink, not real foil; selected ribbon is only a thin gold edge; the item silhouettes are generic. Flip motion was not checked frame by frame.
+- Performance: only drop-shadow filters, seven petals, no big blurs; looks cheap. Real FPS is not measured (software renderer). Owner: open the Compare FPS control on your PC at 1280x720 and 1920x1080.
+- Next for Chat (after owner OK): build this look into the real menus (title, creation, hero list, pause, settings, Bag, Skills, Pets) in css/index.html, make the chest bigger with a shake, spin and rarity burst, bigger card and small text, stronger selected ribbon.
+
+## 2026-12-18 Claude: Frost Troll boss (Ice Caverns)
+- New boss `iceTroll` (Meshy model `assets/models/ice_troll.glb`, 1.7 MB, texture shrunk to 1024). `ZONE.boss` picks the boss per zone; default is still the Drowned Captain, so Drowned Keep is unchanged. Ice Caverns sets `boss:'iceTroll'`.
+- `js/iceMace.js`: code-built ice mace held in the right hand, aimed each frame (carry / overhead / slam). `js/trollMotion.js`: idle, walking, and the Attack clip scrubbed so the ground slam lands exactly when the red circle fills (strike = 1.1 s into the clip).
+- Boss lines (rise, crew, final phase, wave toast) now come from `ENEMIES.<boss>.bossText`; crew list from `crew`. The bar name is set from the enemy name. Phases and rewards work like the Captain.
+- Mace size is the 2nd number in `attachIceMace(boss.mdl.body,1.1)` in js/main.js. Ice Caverns crew is still sailors and archers until the new ice enemies arrive.
+- Tested: lint, check-pass-10, boss rise, slam telegraph, phases 2 and 3, death, no console errors. Software renderer only, so FPS not measured.
+
+## 2026-12-18 — ChatGPT, Pass 11 (chat-pass-11)
+
+Based on main 626bd88. For Claude to review and merge. Local Git DNS failed, so the GitHub connector read the main commit and created and advanced the branch directly. No changes to the award, claim, save, item, enemy, model, zone or treasure data files.
+
+- Stage 1 (660c569, 8/10). Title, class choice, creation, hero list, pause, settings and delete confirmation use the chosen Storybook paper, two botanical illustrations, local OFL Nunito / Fraunces, bronze title and teal, plum, amber and rose ribbons. Kept the painted dusk title background. All original element IDs are present with no duplicates. Unfold takes 290 ms with reduced-motion support. Long class text and settings layout need visual review at 720p.
+- Stage 2 (30d4e45, 8/10). Bag, Pets, Skills, hatch popup and toasts share the paper and ink treatment. Rename and refund use a native modal styled in-game. Kept preview hooks, hid HUD clutter during close-ups. Scrolling, keyboard focus and actual 3D framing remain visually unverified.
+- Stage 3 (c86aa06, 8/10). The live world dims behind a swappable chest, a fan of actual reward silhouettes, pointer tilt, flips, compact stats and a gold/sigil tally. Space opens then reveals all. Esc keeps the original collect callback. js/chestStage.js is the seam for assets/models/ui/chest.glb. New synthesized cues use the existing master gain. The vector stand-in, sound balance and motion timing need a human playtest.
+- Stage 4 (21c6fdb, 9/10 for art, integration needs visual review). New original generated equipment paintings, exported as 18 transparent 512×512 PNGs in assets/art/items/. Name mapping and egg palettes are in js/data/itemArt.js. The five shell variants share js/eggArt.js. The Bag, tooltip and both card faces use js/itemArt.js with emoji fallback. Also adjusted readability and the deal origin for multi-row hands.
+
+All js/main.js edits:
+1. Import showBossEggs alongside wallet and openTreasure. After the original boss roll, pass its existing IDs and ledger to this transient display helper. The game's normal boss hatch popup still runs. award stores only spin eggs, so the WeakMap adds boss cards for this session without modifying the save. Reopening after a reload can show only eggs already in the saved ledger. The pet itself remains in Pets.
+2. Import picture. Prepend it to the constructed tooltip before moveTip measures it, and append it instead of setting icon text for filled equipment and Bag slots. Collection, toast text, overflow and Return callbacks are unchanged.
+
+Verification: isolated Node harness with simulated DOM, stubbed rendering, clock and world effects. Exercised actual killEnemy boss path, onBossDeath, award, revealTreasure and collection code with a throwaway Tester. Forced deterministic rolls for seven pieces plus two eggs. Individual flips, Space, reduced motion, cancel, full-bag toast, freeing space and reclaiming, and collection before town passed. Checked title/class/create, hero list and cancel delete, pause Resume/X/Escape, settings, refund and cancel, pet preview hook, rename, hatch and keep. Validated all prefixed picture mappings, 512×512 RGBA headers, error fallback, five distinct XML egg images, and inspected the contact sheet.
+
+### Needs owner review
+- Browser checks blocked. Chrome/Edge/Firefox headless launches failed here, localhost timed out from the in-app browser and its policy disallowed file previews. No rendered screen or clean browser console claim. No GPU or software frame cost measured. Node tests do not measure layout, rendering, audio or actual input feel.
+- Next: open the branch over HTTP at 1280×720 and 1920×1080, review all screens, readability, sticky Back controls, silhouettes and close-ups. Test ?boss with the Tester hero, check the console, compare frame times on the owner's PC, and verify chest replacement and the normal hatch popup timing before merging.
+
+## 2026-12-18 — Claude: reviewed and merged chat-pass-11
+- Merged as a normal merge onto main `c2a5f95` (Chat started from `626bd88`, before the Frost Troll). Only HANDOFF.md conflicted; both notes kept. The troll, mace and per-zone boss are intact. Lint clean, check-pass-9 and check-pass-10 pass, no real-money wording.
+- Browser-checked at 1280x720 and 1920x1080 with no page errors: title, settings, class pick, creation, Keep boss kill -> Victory -> treasure (chest, flip, inspect, Reveal all, Collect to bag), Bag with item pictures and tooltip, Pause, Skills, Pets, in-game rename window (renamed Pip to Ember), and the same treasure flow on the Frost Troll in Ice Caverns.
+- Claude's fixes (separate commit):
+  - Card-count selectors in css/reveal.css used `:has(:nth-child(N))`, which also matched pieces inside the cards, so every hand used the 7-card size. Now `:has(> :nth-child(N))`. Hands of 1 to 4 cards are bigger (`min(18vw,31vh)`, about 220 px at 720p, was 137).
+  - The treasure reveal no longer shows the Bag's hero close-up behind it (the hero was cropped and under the cards); it plays over the dimmed world. The close-up comes back when the Bag shows after Collect.
+  - "Open expedition treasure" moved from the top (it covered the Victory banner) to above the health bar.
+  - Skills (and Pets) panels now scroll inside their frame; text used to spill below the Back button at 720p.
+  - Creation panel wider at 1080p ("Begin adventure" no longer wraps); empty Bag slot labels ("Weapon") fit; loading screen and boss name use Fraunces (Cinzel was removed with Google Fonts).
+  - Item pictures shrunk from 512 px to 320 px, 256 colors: 5.9 MB -> 0.48 MB, no visible loss at card size.
+- Ratings: menus (title, class, creation, settings, pause) 9; Bag/Pets/Skills skin 8.5; rename/refund windows 9; treasure reveal 8.5; item pictures 9.
+- Below 9: the chest is still the flat drawing (swap in the Meshy chest through `js/chestStage.js`); Bag gear slots are tight at 720p; "Create your hero" title wraps at 1080p.
+- Not checked: a boss egg card in the reveal and the hatch popup timing (no egg dropped in three kills), hands of 5+ cards, the refund window, the new sounds. Raven drop rule and 30 XP per fruit are still unapproved.
+
+## 2026-12-18 — Claude: character sheet, treasure follow-ups, boss-death hitch
+- **Character sheet (Bag, press I):** rebuilt WoW-style in `css/charSheet.css` (new, loaded last) + new markup in index.html. Left page: the live hero in a framed window (a real hole in the paper: CSS mask set by `cutHeroWindow()` in main.js), Helmet/Chest/Shoulders down the left, Gloves/Legs/Boots down the right, Weapon under the feet, slot names under each slot, faded slot icons when empty. Right page: stats, wallet, Bag grid. `js/heroStage.js` has a new `frame` option that stands the hero in an element's box. Fixed the repeating rarity-ring frames (no-repeat).
+- **Treasure:** Collect flies the cards into the Bag (`flyToBag` in treasureUi.js); new items glow in the Bag for ~6 s; toasts sit at the bottom while the sheet is open. Reopening shows only gear still waiting (overflow), titled "Treasure waiting"; the Bag button only appears while something waits ("Treasure waiting · N"). 5 to 8 cards sit in two even rows (4+3, 3+2...) with bigger cards; 1 to 4 cards stay on one row at 1080p.
+- **Card seam lines (owner saw them on the boots):** removed the drop-shadow filter on the card picture (a filter inside the tilting 3D card is the likely cause). Could not reproduce in the software renderer, so owner please confirm.
+- **Boss-death hitch:** the victory portal used to be built when the boss died, and its new point light made the browser rebuild every lit shader (measured: +17 shader programs in the Keep, +14 in Ice Caverns, worst frame 430 ms). Now `js/travel.js` builds it once when a boss zone loads, tiny and buried at the start point with its light at 0, and just moves/turns it on at victory (and stashes it again on Play again). Measured after: 0 new shader programs at boss death. Portal position, walk-in travel panel and colliders checked.
+- Tested in Chrome (software GL), 1280x720 and 1920x1080: lint clean, check-pass-10 passes, no page errors.
+- Not done: Off-hand slot (no data yet); hero model doesn't show equipped gear (needs the Lego armor work). Next from the owner's list: Boss Lab, crimson crab, troll weapon swap (good time to render real weapon models into card pictures), cave shell test, ice enemies + 3D chest.
+
+## 2026-12-18 — Claude: Ring, Earring and Off-hand slots; one- and two-handed weapons; dual wield and Titan's Grip
+- **New slots** on the character sheet, with labels and faded icons: Earring (left, under Helmet), Ring (right, under Boots), Off-hand (under the feet, next to Weapon). Slot positions come from `SHEET` in `js/data/items.js`. A second ring = change `count:1` to `count:2` on `ring` in `SLOTS`; it shows as "Ring 2" under the first. Check it still fits the right column at 720p.
+- **Weapons:** every weapon is one- or two-handed (`hands` on the item; old saved weapons go by name, see `TWO_HANDED`). New two-handers: Greatsword, Warhammer. They roll `HANDS.twoHandDamage` (1.6x) weapon damage and lock the off-hand (striped slot).
+- **Off-hand items:** shield (Health), orb (Crit), skull (Damage), tome (Regen) in `OFFHAND`. Stats only, no blocking. Which class holds which: `offhand` in `js/data/classes.js` (Warrior: shield; Mage and Keeper: orb, skull, tome; Ranger and Rogue: none). Off-hand drops only roll kinds the hero's class can hold.
+- **Powers:** `dualWield` and `titanGrip`. Granted by the class (`powers` in classes.js: Rogue has dualWield), the main class path (`powers` in classPaths.js: Gladiator has both), any item with `powers:[...]`, or a pet via `PET_POWERS` in items.js (empty for now, e.g. `pip:['dualWield']`).
+- **THE HANDS SETTINGS** (one place, `HANDS` in items.js): `twoHandDamage` 1.6, `offHandWeapon` .5 (a weapon in the off-hand gives half its stats), `titanGrip` .8 (two two-handers each give 80%).
+- **Rules** live in new `js/equip.js` (no DOM, ready for a co-op server): `planEquip`, `settle`, `gearStats`. Click a Bag item to equip; Shift+click puts a weapon in the off-hand; a weapon goes there by itself when the main hand is full, the off-hand is empty and the hero may dual wield. Anything that does not fit is swapped to the bag with a toast. If a hero loses a power (path change), the Bag opening moves the gear to the bag (or treasure waiting if full).
+- **Old saves:** no format change; `tf_save_v1` gear keys are the same, new keys are simply empty. Checked by loading an old-format hero.
+- **Placeholder pictures:** greatsword, warhammer, ring, earring, shield, orb, skull, tome (simple drawings, `assets/art/items/`). Mapped in `js/data/itemArt.js`; name matching now tries longer names first. Gambler data got costs for the new slots.
+- Tested: lint clean, check-pass-10 passes, 25 rule checks in Node, and in Chrome at 1280x720 and 1920x1080 for a Warrior and a level 22 Gladiator: shield swap, orb refused, two-hander pushes the shield out (and the reverse), locked off-hand, ring and earring, dual wield, Titan's Grip stats, save keeps the new keys, no page errors.
+- Not checked: new item kinds rolling in a real boss treasure (the code path is the same `makeItem`).
+- Not now (per owner): real blocking, a second weapon shown on the hero, the Meshy shield pass.
+
+### Owner idea to keep (not built)
+- **Start pedestal:** a pedestal in a level with a 10-second countdown that starts the level, for multiplayer and boss rush.
+
+## 2026-12-18 - ChatGPT: item paintings (chat-item-art-2)
+- Replaced only the eight requested PNGs in `assets/art/items/`: greatsword, warhammer, ring, earring, shield, orb, skull and tome. Each is an original transparent painting in the existing bright, outlined fantasy inventory style; the greatsword reads as a heavier two-hander than the existing broadsword.
+- All exports validated at 320x320, indexed PNG with 256 palette entries and transparency; each is under 60 KB (all below the 120 KB limit). No code or data files changed.
+- Rating: 8.5/10. The item silhouettes and colors are clear at icon size. They are a little glossier and more detailed than the existing broadsword and helm paintings; a visual in-game pass would confirm how well they sit beside them.
+- Needs owner review: the local browser test was blocked because the local HTTP server did not respond, so I could not press I and confirm the Bag and tooltip in-game or check the browser console. Suggested next step: serve this branch over HTTP, open the Bag, and inspect all eight pictures and tooltips.
+
+## 2026-12-18 — Claude: reviewed and merged chat-item-art-2
+- Took the 8 PNGs and Chat's note only. His HANDOFF.md was saved with Windows line endings (CRLF), which showed as 1,220 changed lines; that part was left out. **Chat: keep LF line endings.**
+- All 8 are 320x320, 256 colors, 21-59 KB. Checked in the Bag and tooltips: no errors. Rating 9: clear at icon size and match the style; the greatsword reads bigger than the broadsword.
+- Claude fix: the longer Bag hint from the slots pass stretched the Bag page at 1280x720 so it covered the Gloves column. The hint is shorter now and wraps.

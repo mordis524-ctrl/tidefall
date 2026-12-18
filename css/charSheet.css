@@ -72,7 +72,7 @@ html body #inv #bagN{font:700 var(--fine) Nunito;color:#57313e}
 html body #inv #bag{display:grid;grid-template-columns:repeat(5,var(--cell));gap:8px;justify-content:center}
 html body #inv #bag .slot{width:var(--cell);height:var(--cell);border-width:2px;border-radius:10px}
 html body #inv #bag .slot.empty{opacity:1;filter:none;background:#3f2a3c;box-shadow:inset 0 2px 5px #1d0f1e}
-html body #inv #invHint{font:700 var(--fine)/1.25 Nunito;color:#57313e;text-align:center;margin:0}
+html body #inv #invHint{font:700 var(--fine)/1.25 Nunito;color:#57313e;text-align:center;margin:0;max-width:calc(5*var(--cell) + 32px);align-self:center}
 /* items that just came from the treasure glow for a few seconds */
 html body #inv #bag .slot.fresh{animation:freshGlow 1.4s ease-in-out 4}
 @keyframes freshGlow{50%{box-shadow:inset 0 0 0 2px #2a1630,0 0 0 3px #ffe28a,0 0 22px 6px #ffd56a}}
