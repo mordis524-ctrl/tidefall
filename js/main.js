@@ -22,6 +22,8 @@ import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
 import { createAbilityEngine } from './abilityEngine.js';
+import './data/abilityOverrides.js';   // Ability Lab edits, applied over the default ability and animation data
+import { openAbilityLab } from './abilityLab.js';
 import { addBow, animateAttack } from './enemyMotion.js';
 import { attachIceMace } from './iceMace.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -163,6 +165,8 @@ let wave=0,waveTimer=1.5,toSpawn=0,spawnTick=0;
 const START_WAVE=new URLSearchParams(location.search).has('boss')?6:Math.max(1,Math.min(50,parseInt(new URLSearchParams(location.search).get('wave'))||1));wave=START_WAVE-1;
 // ================= the Drowned Captain (boss) =================
 const BOSS_WAVE=5;const PARAMS=new URLSearchParams(location.search);
+// ABILITY LAB (?lab): practice room with training dummies that never die, no waves, and the Lab panel. Add &cls=mage for another class.
+const LAB=PARAMS.has('lab');
 let boss=null,bossBeaten=false,shake=0;const teles=[],tides=[];
 const anchorM=toonOf(new THREE.MeshStandardMaterial({color:'#4a4f5c',metalness:.6,roughness:.4}));
 function buildAnchor(){const a=new THREE.Group();
@@ -256,6 +260,11 @@ const engine = createAbilityEngine({
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;moving=false;st.target=null;},
 });
+// Lab dummies: a few Sailors that never die, never move and never attack, placed in front of the hero.
+function labDummies(n){for(const e of enemies)if(e.lab){scene.remove(e.g);e.dead=1;}
+  const px=player.position.x,pz=player.position.z;
+  for(let i=0;i<n;i++){const x=px+(i-(n-1)/2)*1.6,z=pz-7-(i%2)*.8;makeEnemy('sailor',x,z);const e=enemies[enemies.length-1];Object.assign(e,{lab:true,labX:x,labZ:z,hp:99999,max:99999,spd:0,baseSpd:0});}}
+function labTick(){st.invuln=999;st.hp=st.maxHp;for(const e of enemies)if(e.lab&&!e.dead){e.hp=e.max;e.atk=99;e.kb.set(0,0,0);e.g.position.x=e.labX;e.g.position.z=e.labZ;}}
 function poof(x,z,size=1){const grp=new THREE.Group();const parts=[];
   for(let i=0;i<11;i++){const m=new THREE.SpriteMaterial({map:glowTex,color:i%3?'#d7eef2':'#8fe6dc',transparent:true,depthWrite:false,opacity:.9});
     const sp=new THREE.Sprite(m);const a=i/11*Math.PI*2;sp.position.set(Math.cos(a)*.25*size,(.4+R(0,1))*size,Math.sin(a)*.25*size);grp.add(sp);
@@ -427,7 +436,7 @@ function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(cons
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
-function cast(k){if(st.dead||st.cd[k]>0||st.jump)return;const a=kit[k];const fp=facePoint().clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const eff=a.effect;
+function cast(k,at){if(st.dead||st.cd[k]>0||st.jump)return;const a=kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const eff=a.effect;
   if(eff==='arcDamage'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360))damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
   else if(eff==='movingPulseDamage'){st.spinA=a;sfx('spin');st.spin=a.durationSeconds;st.spinTick=0;visuals.cast('W',player,a);}
   else if(eff==='leapImpact'){st.jumpA=a;const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}
@@ -523,7 +532,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 // Creator mode: the builder takes over the camera and builds the zone itself.
 let editorTick=null;
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
-else if(['wave','boss','hp','play'].some(k=>PARAMS.has(k))){quickHero=true;applyHero(newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'}));restartRun();quickHero=true;
+else if(['wave','boss','hp','play','lab'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;applyHero(h);}restartRun();quickHero=true;
+  if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
 else {const arriving=arrivingHero(PARAMS,ZONE.id);if(arriving){playSaved(arriving);}else toTitle();}
@@ -545,7 +555,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
-    if(toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
+    if(!LAB&&toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
     if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);}toSpawn--;spawnTick=.35;}}
     }
@@ -619,7 +629,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     travel.poll();
   }
   // fx
-  engine.update(dt);
+  engine.update(dt);if(LAB)labTick();
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera

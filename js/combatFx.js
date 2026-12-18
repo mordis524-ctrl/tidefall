@@ -441,7 +441,7 @@ export function combatFx(addFx, texture) {
   }
 
   function play(id, {origin, facing=0, actor, level=1, overrides={}}) {
-    const animation = library.get(id);
+    const animation = library.get(id) ?? ANIMATIONS.find(x => x.id === id);   // Lab-made animations are added later
     if (!animation) return;
     const s = {...animation.settings,...animation.levels?.[level],...overrides};
     const group = new THREE.Group();
