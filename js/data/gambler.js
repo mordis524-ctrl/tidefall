@@ -9,7 +9,7 @@ export const BOSS_SIGILS = {
 
 export const GAMBLER = {
   id: 'townGambler', name: 'Merry Copperluck', currency: BOSS_SIGILS.id,
-  costBySlot: { weapon: 5, head: 3, chest: 5, shoulders: 3, hands: 2, legs: 4, feet: 2 },
+  costBySlot: { weapon: 5, head: 3, chest: 5, shoulders: 3, hands: 2, legs: 4, feet: 2, ring: 3, ear: 3, off: 4 },
   rarityOrder: Object.keys(RAR),
   namedPolicy: 'bossDropsOnly',
   pity: { minimum: 'rare', guaranteeAfterMisses: 4, scope: 'account', sharedAcrossSlots: true },

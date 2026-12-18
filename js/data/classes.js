@@ -6,6 +6,8 @@ export const CLASSES = {
     name: 'Warrior', status: 'live', role: 'frontline melee / tank',
     identity: 'Charge into a pack, sweep enemies aside and rally for a burst of damage.',
     weapons: ['sword'], armor: 'heavy',
+    // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
+    offhand: ['shield'], powers: [],
     // Existing level-one save/runtime defaults, not a retroactive migration.
     startingStats: { maxHp: 200, dmg: 22, crit: .12, ms: 0, regen: 2 },
     basicAttack: { rangeM: 1.9, hitRangeM: 2.4, intervalSeconds: .48, damageMultiplier: 1 },
@@ -16,6 +18,8 @@ export const CLASSES = {
     name: 'Ranger', status: 'planned', role: 'ranged damage / control',
     identity: 'Line up packs with piercing arrows, lay down volleys and keep distance.',
     weapons: ['bow'], armor: 'medium',
+    // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
+    offhand: [], powers: [],
     startingStats: { maxHp: 170, dmg: 20, crit: .14, ms: .05, regen: 1.8 },
     basicAttack: { rangeM: 8, hitRangeM: 8.5, intervalSeconds: .56, damageMultiplier: 1 },
     loadout: { Q: 'piercingShot', W: 'arrowRain', E: 'quickstep', R: 'starVolley' },
@@ -25,6 +29,8 @@ export const CLASSES = {
     name: 'Mage', status: 'planned', role: 'elemental area damage / support',
     identity: 'Cast elemental spells, slow crowds and blink to safety; specialize into a battle healer.',
     weapons: ['staff'], armor: 'cloth',
+    // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
+    offhand: ['orb', 'skull', 'tome'], powers: [],
     startingStats: { maxHp: 155, dmg: 23, crit: .10, ms: 0, regen: 1.6 },
     basicAttack: { rangeM: 7, hitRangeM: 7.5, intervalSeconds: .65, damageMultiplier: 1 },
     loadout: { Q: 'firebolt', W: 'frostNova', E: 'arcStep', R: 'stormfall' },
@@ -34,6 +40,8 @@ export const CLASSES = {
     name: 'Rogue', status: 'planned', role: 'mobile melee / poison damage',
     identity: 'Slip through openings, apply poison and strike isolated foes before retreating.',
     weapons: ['daggers'], armor: 'light',
+    // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
+    offhand: [], powers: ['dualWield'],
     startingStats: { maxHp: 165, dmg: 18, crit: .18, ms: .08, regen: 1.7 },
     basicAttack: { rangeM: 1.8, hitRangeM: 2.2, intervalSeconds: .40, damageMultiplier: 1 },
     loadout: { Q: 'twinStrike', W: 'venomCloud', E: 'shadowstep', R: 'nightfall' },
@@ -43,6 +51,8 @@ export const CLASSES = {
     name: 'Keeper', status: 'planned', role: 'companion support / flexible damage',
     identity: 'Fight alongside a small pack, protect friends and direct a single shared companion budget.',
     weapons: ['totemStaff'], armor: 'medium',
+    // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
+    offhand: ['orb', 'skull', 'tome'], powers: [],
     startingStats: { maxHp: 185, dmg: 19, crit: .10, ms: .02, regen: 2 },
     basicAttack: { rangeM: 5.5, hitRangeM: 6, intervalSeconds: .60, damageMultiplier: 1 },
     loadout: { Q: 'briarLash', W: 'packSignal', E: 'guardianBond', R: 'wildheartBloom' },

@@ -31,7 +31,9 @@ import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,sky
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY} from './world.js';
 import { ENEMIES } from './data/enemies.js';
-import { RAR,SLOTS,PREFIX,STAT,NAMED } from './data/items.js';
+import { RAR,SLOTS,PREFIX,STAT,NAMED,OFFHAND,TWO_HANDED,HANDS } from './data/items.js';
+import { CLASSES } from './data/classes.js';
+import { planEquip,settle,gearStats,slotKeys,sheetKeys,keyLabel,handsText,cantUse,twoHanded,powers } from './equip.js';
 import {firstBoss} from './save.js';
 import {award,claimOverflow} from './treasure.js';
 import {wallet,openTreasure,showBossEggs} from './treasureUi.js';
@@ -271,14 +273,25 @@ function killEnemy(e){
 // ================= items (one definition each, data-driven) =================
 const pick=a=>a[Math.floor(rng()*a.length)];
 function rollRarity(){const r=rng();return r<.5?'common':r<.8?'magic':r<.94?'rare':r<.99?'epic':'legendary';}
-function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS));const R0=RAR[rk],S=SLOTS[slot],lv=Math.max(1,wave);const stats={};
-  if(slot==='weapon')stats.dmg=Math.round((4+lv*1.5)*R0.m);else stats.hp=Math.round((10+lv*4)*R0.m*S.w);
+// Off-hand drops only roll kinds the hero's class can hold; a class with none never gets off-hand drops.
+const offKinds=()=>CLASSES[hero?.cls||'warrior']?.offhand||[];
+function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS).filter(k=>k!=='off'||offKinds().length));
+  const kind=slot==='off'?pick(offKinds().length?offKinds():Object.keys(OFFHAND)):null;
+  const R0=RAR[rk],S=kind?OFFHAND[kind]:SLOTS[slot],lv=Math.max(1,wave);const stats={};
+  const name=pick(S.names),two=slot==='weapon'&&TWO_HANDED.includes(name);
+  const base=slot==='weapon'?'dmg':S.base||'hp';
+  stats[base]=base==='dmg'?Math.round((4+lv*1.5)*R0.m*(slot==='weapon'?(two?HANDS.twoHandDamage:1):S.w))
+    :base==='crit'?Math.max(1,Math.round((3+lv*.2)*R0.m*S.w))/100
+    :base==='regen'?Math.max(.1,Math.round((.6+lv*.12)*R0.m*S.w*10)/10)
+    :Math.round((10+lv*4)*R0.m*S.w);
   const pool=['dmg','hp','crit','ms','regen'].filter(k=>!(k in stats));
   for(let i=0;i<R0.a&&pool.length;i++){const k=pool.splice(Math.floor(rng()*pool.length),1)[0];
     stats[k]=k==='dmg'?Math.round(2+lv*.8):k==='hp'?Math.round(8+lv*3):k==='crit'?Math.round(R(2,5))/100:k==='ms'?Math.round(R(3,6))/100:Math.round(R(1,2.5)*10)/10;}
-  return {name:pick(PREFIX[rk])+' '+pick(S.names),rar:rk,slot,icon:S.i,stats};}
+  const it={name:pick(PREFIX[rk])+' '+name,rar:rk,slot,icon:S.i,stats};
+  if(slot==='weapon')it.hands=two?2:1;if(kind)it.kind=kind;
+  return it;}
 function namedItem(id){const d=NAMED[id];return {...d,stats:{...d.stats}};}
-function recalc(){const g={dmg:0,hp:0,crit:0,ms:0,regen:0};for(const it of Object.values(st.eq))for(const k in it.stats)g[k]+=it.stats[k];
+function recalc(){const g=gearStats(hero,st.eq);
   st.dmg+=g.dmg-st.gb.dmg;st.maxHp+=g.hp-st.gb.hp;st.crit+=g.crit-st.gb.crit;st.ms+=g.ms-st.gb.ms;st.regen+=g.regen-st.gb.regen;st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
@@ -296,8 +309,10 @@ let toastT=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity
 // tooltip
 const tip=$('tip');
 function statLines(it,cls){return Object.entries(it.stats).map(([k,v],i)=>`<div class="${i?'a':'s'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');}
-function showTip(it,e,cmp){const R0=RAR[it.rar];let h=`<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot].n}</div>${statLines(it)}`;
-  const eq=st.eq[it.slot];
+function showTip(it,e,cmp){const R0=RAR[it.rar];const hands=handsText(it);
+  let h=`<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot].n}${hands?' · '+hands:''}</div>${statLines(it)}`;
+  const no=cmp&&cantUse(hero,st.eq,it);if(no)h+=`<div class="dn">${no}</div>`;
+  const eq=st.eq[it.slot==='off'?'off':slotKeys(it.slot)[0]];
   if(cmp&&eq!==it){const keys=new Set([...Object.keys(it.stats),...Object.keys(eq?eq.stats:{})]);let rows='';
     for(const k of keys){const d=(it.stats[k]||0)-(eq?eq.stats[k]||0:0);if(Math.abs(d)<1e-6)continue;const v=Math.round(Math.abs(d)*100)/100;
       rows+=`<div class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${STAT[k].f(v).replace('+','')} ${STAT[k].n}</div>`;}
@@ -317,23 +332,35 @@ function renderInv(){
   // the treasure button only shows while gear is still waiting to go in the bag
   const waiting=hero?.overflow?.length||0;$('pastTreasure').hidden=!waiting;$('pastTreasure').textContent='Treasure waiting · '+waiting;
   // character sheet: armor down the left and right of the hero, weapon under the feet
-  const cols={head:'dollL',shoulders:'dollL',chest:'dollL',hands:'dollR',legs:'dollR',feet:'dollR',weapon:'dollB'};
-  for(const id of new Set(Object.values(cols)))$(id).innerHTML='';
-  for(const k of Object.keys(SLOTS)){const it=st.eq[k];const b=slotBtn(it,'');b.dataset.label=SLOTS[k].n;if(!it)b.innerHTML=`<span class="ghost">${SLOTS[k].i}</span>`;const doll=$(cols[k]||'dollB');
-    if(it){b.addEventListener('click',()=>{if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
-      b.addEventListener('pointerenter',e=>showTip(it,e,false));b.addEventListener('pointerleave',hideTip);}doll.appendChild(b);}
+  // slot positions come from SHEET in js/data/items.js; a two-handed weapon without Titan's Grip greys out the off-hand
+  const locked=twoHanded(st.eq.weapon)&&!powers(hero,st.eq).has('titanGrip');
+  for(const [side,id] of [['L','dollL'],['R','dollR'],['B','dollB']]){const doll=$(id);doll.innerHTML='';
+    for(const k of sheetKeys(side)){const it=st.eq[k];const slot=k.replace(/\d+$/,'');const b=slotBtn(it,'');b.dataset.label=keyLabel(k);
+      if(!it){b.innerHTML=`<span class="ghost">${SLOTS[slot].i}</span>`;if(k==='off'&&locked){b.classList.add('locked');b.title='Your two-handed weapon uses both hands';}}
+      if(it){b.addEventListener('click',()=>{if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
+        b.addEventListener('pointerenter',e=>showTip(it,e,false));b.addEventListener('pointerleave',hideTip);}doll.appendChild(b);}}
   const bag=$('bag');bag.innerHTML='';
   for(let i=0;i<TREASURE.bagSize;i++){const it=st.inv[i];const b=slotBtn(it);if(it&&fresh.has(it))b.classList.add('fresh');
     if(it){let armed=false;
-      b.addEventListener('click',e=>{if(e.pointerType==='touch'||armed===null){}const old=st.eq[it.slot];st.eq[it.slot]=it;st.inv.splice(i,1);if(old)st.inv.splice(i,0,old);recalc();renderInv();hideTip();});
+      b.addEventListener('click',e=>equipFromBag(i,e.shiftKey));
       b.addEventListener('contextmenu',e=>{e.preventDefault();st.inv.splice(i,1);dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1));renderInv();hideTip();});
       b.addEventListener('pointerenter',e=>showTip(it,e,true));b.addEventListener('pointerleave',hideTip);}
     bag.appendChild(b);}
   $('bagN').textContent=st.inv.length+' / '+TREASURE.bagSize;
   $('stats').innerHTML=[['Damage',st.dmg],['Health',st.maxHp],['Crit chance',Math.round(st.crit*100)+'%'],['Move speed',Math.round((1+st.ms)*100)+'%'],['Health regen',(Math.round(st.regen*10)/10)+'/s']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
+// Click a Bag item to wear it (Shift+click puts a weapon in the off-hand). Anything it pushes off goes back in the bag.
+function equipFromBag(i,wantOff){const it=st.inv[i];const p=planEquip(hero,st.eq,it,wantOff);
+  if(p.error){toast(p.error);return;}
+  if(st.inv.length-1+p.out.length>TREASURE.bagSize){toast('Bag is full');return;}
+  st.eq=p.eq;st.inv.splice(i,1,...p.out.slice(0,1));st.inv.push(...p.out.slice(1));
+  if(p.note)toast(p.note);recalc();renderInv();hideTip();}
+// Take off gear the hero may no longer hold (lost a power, changed path). It goes to the bag, or waits with the treasure if the bag is full.
+function settleGear(){const out=settle(hero,st.eq);if(!out.length)return;
+  for(const it of out){if(st.inv.length<TREASURE.bagSize)st.inv.push(it);else if(hero){hero.overflow??=[];hero.overflow.push(it);}}
+  recalc();toast(out.map(it=>it.name).join(', ')+' went to your bag');}
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
-  if(o){held=false;showSheetStage();}else stage.hide();hideTip();if(o){renderInv();inv.scrollTop=0;}}
+  if(o){held=false;showSheetStage();}else stage.hide();hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
 function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin')});}
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
@@ -409,7 +436,7 @@ function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.m
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
 function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null});if(h.colors)applyColors(h.colors);}
 // TRAVEL: only real heroes record the current preset.
-function applyHero(h){hero=h;kit=loadout(h);if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
+function applyHero(h){hero=h;kit=loadout(h);if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.

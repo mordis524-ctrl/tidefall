@@ -29,6 +29,8 @@ export const CLASS_PATHS = {
     },
     gladiator: {
       name: 'Gladiator', role: 'melee damage',
+      // Powers this path gives while it is the hero's main (primary) path.
+      powers: ['dualWield', 'titanGrip'],
       identity: 'Lean into sweeping attacks and relentless spinning pressure.',
       primary: [
         { ability: 'cleave', field: 'damageMultiplier', add: .35 },

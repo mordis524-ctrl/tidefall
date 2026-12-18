@@ -18,6 +18,15 @@ export const ITEM_ART = {
   'Sabatons': 'sabatons.png',
   'Treads': 'treads.png',
   'Last Watch': 'last-watch.png',
+  // Placeholder pictures (simple drawings) until real art is made.
+  'Greatsword': 'greatsword.png',
+  'Warhammer': 'warhammer.png',
+  'Band': 'ring.png', 'Signet': 'ring.png', 'Loop': 'ring.png',
+  'Stud': 'earring.png', 'Pearl Drop': 'earring.png', 'Hoop': 'earring.png',
+  'Buckler': 'shield.png', 'Kite Shield': 'shield.png', 'Tower Shield': 'shield.png',
+  'Orb': 'orb.png', 'Scrying Orb': 'orb.png',
+  'Skull': 'skull.png', 'Grinning Skull': 'skull.png',
+  'Tome': 'tome.png', 'Codex': 'tome.png', 'Grimoire': 'tome.png',
 };
 
 // Highlight, shell, shadow, markings, jewel. Add a row for each new pet.

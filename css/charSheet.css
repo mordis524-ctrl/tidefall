@@ -38,7 +38,7 @@ html body #inv h3 #invX:hover{color:#ab224c}
  grid-template-columns:var(--slot) clamp(230px,33vh,400px) var(--slot);grid-template-rows:minmax(0,1fr) auto;
  column-gap:clamp(18px,1.8vw,34px);row-gap:clamp(10px,1.6vh,18px)}
 #inv .dollCol{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding-bottom:1.6em}
-#inv .dollFoot{grid-column:1/-1;display:flex;justify-content:center;padding-bottom:1.5em}
+#inv .dollFoot{grid-column:1/-1;display:flex;justify-content:center;gap:clamp(22px,2.4vw,46px);padding-bottom:1.5em}
 /* the window: a double ink frame around a hole in the paper */
 #inv .heroWin{position:relative;border:7px double #8a5638;border-radius:6px;cursor:grab;pointer-events:auto;
  box-shadow:0 0 0 2px #f7d693,0 0 0 4px #b98656}
@@ -79,3 +79,8 @@ html body #inv #bag .slot.fresh{animation:freshGlow 1.4s ease-in-out 4}
 
 /* toasts go to the bottom while the sheet is open, so they don't cover the header */
 body:has(#inv.open) #toast{top:auto;bottom:3vh}
+
+/* the off-hand while a two-handed weapon uses both hands: crossed out and dimmer */
+html body #inv .slot.locked{background:repeating-linear-gradient(135deg,#36203a 0 9px,#2b1830 9px 18px);cursor:not-allowed}
+html body #inv .slot.locked .ghost{opacity:.22}
+html body #inv .slot.locked[data-label]::before{color:#8a6470}
