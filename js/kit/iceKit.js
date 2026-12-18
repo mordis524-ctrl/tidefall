@@ -23,13 +23,13 @@ function lamp(ctx,x,y,z){
 
 export const ICE_KIT={
   iceTerrain(ctx,{seed=42}){
-    const g=new T.PlaneGeometry(144,144,144,144).rotateX(-Math.PI/2);
+    const k=ctx.scale||1,g=new T.PlaneGeometry(144*k,144*k,144,144).rotateX(-Math.PI/2);
     const p=g.attributes.position,colors=[];
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),z=p.getZ(i);
       p.setY(i,ctx.heightAt(x,z));
       const wave=.48+.23*Math.cos(x*.5+z*.31)+.19*Math.sin(z*.94)+.1*Math.sin(2*x-z);
-      const shade=T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z)),12,19);
+      const shade=T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z))/k,12,19);
       const c=new T.Color('#7185ed').lerp(new T.Color('#c4edff'),wave)
         .lerp(new T.Color('#b68dee'),.45*(1+Math.sin(x*.31-z*.42)))
         .lerp(new T.Color('#38327e'),shade*.88);

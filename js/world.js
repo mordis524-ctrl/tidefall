@@ -35,7 +35,9 @@ const ZONE=pickZone();
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff0c9');hemi.groundColor.set('#71885d');hemi.intensity=1.35;sun.color.set('#ffe4ad');sun.intensity=2.2;scene.fog.color.set('#b6b5aa');}
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
-const heightAt=(x,z)=>SHAPE.heightAt(x,z),shoreZ=x=>SHAPE.shoreZ(x);
+// LEVEL SIZE: a bigger level stretches the ground shape sideways (hills keep their height).
+const K=ZONE.scale||1;
+const heightAt=(x,z)=>SHAPE.heightAt(x/K,z/K),shoreZ=x=>SHAPE.shoreZ(x/K)*K;
 const BASE={scene,heightAt,shoreZ,waterY:WATER_Y};
 const built=EDIT?newZoneContext(ZONE,BASE):buildZone(ZONE,BASE);
 const {boxes,circles,rubbleSpots}=built;
@@ -55,7 +57,7 @@ function zoneTick(t){for(const f of tickers)f(t);}
 // ================= collision helpers =================
 function onDock(x,z){return x>DOCK.x0&&x<DOCK.x1&&z>DOCK.z0&&z<DOCK.z1;}
 // TRAVEL: keep the town inside the landscaped hilltop.
-function walkable(x,z){if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25))return false;if(Math.abs(x)>55||z<-55)return false;return onDock(x,z)||heightAt(x,z)>-.45;}
+function walkable(x,z){if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K)return false;return onDock(x,z)||heightAt(x,z)>-.45;}
 function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,b.x1)),cz=Math.max(b.z0,Math.min(p.z,b.z1));const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
     if(d<r){if(d<1e-4){const pen=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z];const k=pen.indexOf(Math.min(...pen));if(k===0)p.x=b.x0-r;else if(k===1)p.x=b.x1+r;else if(k===2)p.z=b.z0-r;else p.z=b.z1+r;}
       else{p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}

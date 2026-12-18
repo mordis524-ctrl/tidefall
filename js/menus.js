@@ -131,7 +131,7 @@ export function initMenus(h) {
   click('tNew', openCreate);
   click('tLoad', openSelect);
   click('tSettings', () => openSettings('title'));
-  click('tEdit', () => hooks.openEditor());
+  click('tEdit', () => hooks.openEditor(true));   // from the title: open the New level window
   click('pEdit', () => { hooks.quit(); hooks.openEditor(); });
   click('cBack', openTitle);
   click('cGo', createHero);

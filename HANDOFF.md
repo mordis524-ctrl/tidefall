@@ -264,3 +264,9 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 - Face up close: skinned outline width is now a uniform (OL_WIDTH in core.js), scaled down with camera distance; gameplay distance keeps full width.
 - Known/owner review: a teal grass shard sometimes sits in the foreground of the creation view; in the stage's idle the sword points slightly toward the camera (that's the idle clip's arm pose).
 - Next: menus/UI redesign with Chat's UI art, then pets (Pip + Amethystbound Raven), Treasure Reveal + Gambler. Chat is on chat-pass-6 (gambler/treasure design, pet evolutions, UI kit, Meshy scouting).
+
+## 2026-12-17 — Claude: creation brightness, builder colors, New level window
+- Creation screen: stage lights softer (front .9, rim 1.1) and exposure dips while it's open (town 0.78×, other zones 0.95×), restored when you play. Town no longer washes out.
+- Builder colors: the Color shift slider is replaced by real colors per part: 12 swatches + a full color picker + ✕ reset per part. Blossom tree has Leaves / Trunk / Lanterns; every other piece has one Color row. Saved as piece.colors. Old hue/tint values still load (with Remove buttons).
+- New level: "＋ New level" on the builder top bar, and the title's Creator button opens the builder with this window. Choose a name, start (empty courtyard / ice field / town meadow, or a copy of Keep / Ice Caverns / Applebell), Combat or Town, and size Small 0.75× / Normal / Large 1.5× / Huge 2×. Empty starts come with a player start, boss spot and four enemy spawns. Bigger sizes stretch the ground and spread every piece out (pieces keep their own size); floor tiles keep the same size.
+- Owner wants: built levels playable with the real hero later (show on the town portal, marked town/combat). Not done yet; they still play with the Tester hero.

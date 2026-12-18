@@ -5,7 +5,8 @@
 //
 //   const stage = createHeroStage({ scene, camera, target: player });
 //   stage.show({ dom: elementToDragOn, avoid: panelElementOnTheLeft, facing: .3 });
-//     avoid = UI the hero should stand beside; facing = resting turn in radians (a slight three-quarter view)
+//     avoid = UI the hero should stand beside; facing = resting turn in radians (a slight three-quarter view);
+//     exposure = how much to dim the whole picture while shown (1 = not at all), for bright zones like the town
 //   stage.update(dt);   // every frame while shown (moves the camera and turns the hero)
 //   stage.hide();
 import * as THREE from 'three';
@@ -14,11 +15,11 @@ const HEIGHT = 1.9;        // hero height the framing is built for (meters)
 const FILL = .74;          // how much of the screen height the hero takes up
 const EASE_BACK = 1.2;     // seconds after letting go before the hero turns back to the front
 
-export function createHeroStage({ scene, camera, target }) {
+export function createHeroStage({ scene, camera, target, renderer = null }) {
   // soft warm front light (for the face) and a cool rim light from behind; both off until the stage is shown
   const key = new THREE.DirectionalLight('#ffe2cc', 0), rim = new THREE.DirectionalLight('#a9c8ff', 0);
   scene.add(key, key.target, rim, rim.target);
-  let on = false, dom = null, avoid = null, facing = 0, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
+  let on = false, dom = null, avoid = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
   const look = new THREE.Vector3(), camPos = new THREE.Vector3();
 
   const down = e => {
@@ -37,12 +38,13 @@ export function createHeroStage({ scene, camera, target }) {
 
   return {
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? .3; if (!on) { yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; },
+    show(opts = {}) { facing = opts.facing ?? .3; dim = opts.exposure ?? .9; if (!on) { yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; },
     hide() { on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
       glow += ((on ? 1 : 0) - glow) * (1 - Math.exp(-dt * 6));
-      key.intensity = 1.5 * glow; rim.intensity = 2.4 * glow;
+      key.intensity = .9 * glow; rim.intensity = 1.1 * glow;
+      if (renderer) renderer.toneMappingExposure = baseExposure * (1 - (1 - dim) * glow);   // bright zones get dimmed a little while shown
       if (!on) return false;
       // turn: free while dragging, then ease back to face the camera
       sinceDrag += dt;

@@ -45,7 +45,7 @@ const P={};
 // The Meshy hero model (hides the code-built hero above once it has loaded).
 const heroModel=createHero(player);let heroWalk=false;
 // Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
-const stage=createHeroStage({scene,camera,target:player});
+const stage=createHeroStage({scene,camera,target:player,renderer});
 
 const st={hp:200,maxHp:200,lvl:1,xp:0,next:60,gold:0,dmg:22,buff:0,invuln:0,dead:false,
   cd:{Q:0,W:0,E:0,R:0,S:0},crit:.12,ms:0,regen:2,gb:{dmg:0,hp:0,crit:0,ms:0,regen:0},inv:[],eq:{},kills:0,pick:null,pots:2,potCd:0,hit:null,spin:0,spinTick:0,jump:null,dodge:null,swing:0,atkCd:0,target:null};
@@ -377,10 +377,10 @@ initMenus({
   returnTown:()=>travel.go(TOWN_ID),
   quit(){saveNow();clearRun();running=false;paused=false;hero=null;},
   setPaused(p){paused=p;running=!p&&!!hero;if(p)saveNow();},
-  openEditor(){saveNow();const z=ZONE.id||'';location.href=z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep');},
+  openEditor(fresh){saveNow();const z=ZONE.id||'';location.href=(z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep'))+(fresh?'&new':'');},
   preview(look){showcase=look;for(const c of player.children)if(c.userData.keep)c.visible=!look;   // no ground ring on the character screen
    
-    if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel')});}
+    if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},

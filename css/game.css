@@ -160,3 +160,14 @@ body.editing #top,body.editing #bottom,body.editing #lootL,body.editing #bossBar
 
 .classes.two{grid-template-columns:1fr 1fr}
 .sw button.natural{background:#2a2040;color:#b9a6e6;font:700 14px Inter}
+/* builder: per-part color pickers */
+#editor .edColor{margin:6px 0 10px}#editor .edColorName{display:block;font:600 12px Inter;opacity:.85;margin-bottom:4px}
+#editor .edSw{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#editor .edSw .sw{width:22px;height:22px;min-height:0;padding:0;border-radius:6px;border:2px solid rgba(255,255,255,.25)}
+#editor .edSw .sw.on{border-color:#ffd27a;box-shadow:0 0 6px #ffd27a}
+#editor .edSw input[type=color]{width:30px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+#editor .edSw .reset{min-height:24px;height:24px;padding:0 7px;font-size:12px}
+/* builder: New level window */
+#edNewDlg .panel{width:min(520px,94vw)}
+#edNewDlg .classes.three{grid-template-columns:repeat(3,1fr)}#edNewDlg .classes.four{grid-template-columns:repeat(4,1fr)}
+#edNewDlg .nlNote{font:500 12px Inter;opacity:.75;margin:10px 0 0;min-height:16px}

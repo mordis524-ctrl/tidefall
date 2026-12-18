@@ -4,12 +4,14 @@
 import * as THREE from 'three';
 import { buildPiece, anchorOf, shiftPiece, newZoneContext } from './kit.js';
 import { PALETTE, PARTS, labelOf } from './kitInfo.js';
-import { saveZone, listZones, downloadZone, readZoneFile, PRESET_NAMES } from './zoneStore.js';
+import { saveZone, listZones, downloadZone, readZoneFile, PRESET_NAMES, LEVEL_SIZES, newLevel } from './zoneStore.js';
 import { toonOf } from './core.js';
 
 const $ = id => document.getElementById(id);
 const SNAP = .5, snap = v => Math.round(v / SNAP) * SNAP;
-const SKIP = new Set(['type', 'rot', 'scale', 'tint', 'hue', 'huePart', 'x', 'z', 'skipRng']);   // options not shown as plain fields
+const SKIP = new Set(['type', 'rot', 'scale', 'tint', 'hue', 'huePart', 'colors', 'x', 'z', 'skipRng']);
+// Color swatches offered for every part (plus a full color picker for any exact color).
+const SWATCHES = ['#141018', '#5a1020', '#e0283a', '#f08a2a', '#f2c94c', '#3fae5a', '#2bb5b0', '#3a6fd8', '#8a3fd0', '#ff77b2', '#f4f0ea', '#7a7486'];   // options not shown as plain fields
 
 export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
   const zone = ZONE;
@@ -105,8 +107,14 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
       h += `<label>Turn<span class="row2"><button type="button" id="edRotL">⟲ 45°</button><button type="button" id="edRotR">45° ⟳</button></span></label>`;
       h += `<label>Size <b id="edScV">${(pc.scale || 1).toFixed(2)}</b><input id="edSc" type="range" min="0.25" max="3" step="0.05" value="${pc.scale || 1}"></label>`;
     }
-    h += `<label>Color shift <b id="edHueV">${pc.hue || 0}°</b><input id="edHue" type="range" min="-180" max="180" step="5" value="${pc.hue || 0}"></label>`;
-    if (PARTS[pc.type]) h += `<label>Shift only<select id="edHuePart"><option value="">The whole piece</option>${PARTS[pc.type].map(n => `<option value="${n}" ${pc.huePart === n ? 'selected' : ''}>${nice(n)}</option>`).join('')}</select></label>`;
+    // one color row per part (or one for the whole piece): swatches, a full picker, and reset
+    for (const part of PARTS[pc.type] || ['all']) {
+      const cur = pc.colors?.[part];
+      h += `<div class="edColor" data-part="${part}"><span class="edColorName">${part === 'all' ? 'Color' : nice(part)}</span>
+        <div class="edSw">${SWATCHES.map(c => `<button type="button" class="sw${cur === c ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}
+        <input type="color" value="${cur || '#ffffff'}" title="Pick any color"><button type="button" class="reset" title="Back to the original colors">✕</button></div></div>`;
+    }
+    if (pc.hue) h += `<button type="button" id="edHueX">Remove old color shift</button>`;
     if (pc.tint) h += `<button type="button" id="edTintX">Remove old tint</button>`;
     h += `<div class="row2"><button type="button" id="edDup">Copy</button><button type="button" id="edDel" class="danger">Delete</button></div>`;
     p.innerHTML = h;
@@ -123,9 +131,19 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
       $('edSc').oninput = ev => { $('edScV').textContent = (+ev.target.value).toFixed(2); e.outer.scale.setScalar(+ev.target.value); box.setFromObject(e.outer); };
       $('edSc').onchange = ev => { change(); pc.scale = +ev.target.value; if (pc.scale === 1) delete pc.scale; rebuildEntry(e); changed(); };
     }
-    $('edHue').oninput = ev => { $('edHueV').textContent = ev.target.value + '°'; };
-    $('edHue').onchange = ev => { change(); pc.hue = +ev.target.value; if (!pc.hue) delete pc.hue; rebuildEntry(e); changed(); };
-    if ($('edHuePart')) $('edHuePart').onchange = ev => { change(); if (ev.target.value) pc.huePart = ev.target.value; else delete pc.huePart; if (pc.hue) rebuildEntry(e); changed(); };
+    const setColor = (part, hex) => {
+      change(); pc.colors = { ...(pc.colors || {}) };
+      if (hex) pc.colors[part] = hex; else delete pc.colors[part];
+      if (!Object.keys(pc.colors).length) delete pc.colors;
+      rebuildEntry(e); changed(); renderProps();
+    };
+    p.querySelectorAll('.edColor').forEach(row => {
+      const part = row.dataset.part;
+      row.querySelectorAll('.sw').forEach(b => b.onclick = () => setColor(part, b.dataset.c));
+      row.querySelector('input[type=color]').onchange = ev => setColor(part, ev.target.value);
+      row.querySelector('.reset').onclick = () => setColor(part, null);
+    });
+    if ($('edHueX')) $('edHueX').onclick = () => { change(); delete pc.hue; delete pc.huePart; rebuildEntry(e); changed(); renderProps(); };
     if ($('edTintX')) $('edTintX').onclick = () => { change(); delete pc.tint; rebuildEntry(e); changed(); };
     $('edDup').onclick = duplicate; $('edDel').onclick = deleteSelected;
   }
@@ -318,6 +336,41 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
     location.href = v.startsWith('p:') ? '?edit&zone=' + v.slice(2) : '?edit=' + v.slice(2);
   };
   addEventListener('beforeunload', () => { if (dirty) save(true); });
+
+  // ---------- New level window: name, starting point, combat or town, size ----------
+  const START_OPTS = [['emptyCoast', 'Empty courtyard'], ['emptyIce', 'Empty ice field'], ['emptyTown', 'Empty town meadow'],
+    ['drownedKeep', 'Copy of the Keep'], ['iceCaverns', 'Copy of Ice Caverns'], ['applebellGreen', 'Copy of Applebell']];
+  const pickRow = (boxId, opts, get, set) => {
+    const box = $(boxId); box.innerHTML = '';
+    for (const [id, label, note] of opts) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cl' + (get() === id ? ' on' : '');
+      b.innerHTML = label + (note ? `<small>${note}</small>` : '');
+      b.onclick = () => { set(id); for (const x of box.children) x.classList.toggle('on', x === b); noteNL(); };
+      box.appendChild(b);
+    }
+  };
+  const nl = { start: 'emptyCoast', kind: 'combat', size: 1 };
+  function noteNL() {
+    $('nlNote').textContent = (nl.start.startsWith('empty') ? 'Starts with ground, a player start, a boss spot and four enemy spawns.' : 'A full copy you can remix. The original stays as it is.') +
+      (nl.size !== 1 ? ' Everything spreads out to fit the new size; pieces keep their own size.' : '');
+  }
+  function openNewLevel() {
+    $('nlName').value = '';
+    pickRow('nlStart', START_OPTS, () => nl.start, v => nl.start = v);
+    pickRow('nlKind', [['combat', 'Combat', 'Waves and a boss'], ['town', 'Town', 'Safe, no enemies']], () => nl.kind, v => nl.kind = v);
+    pickRow('nlSize', LEVEL_SIZES.map(o => [o.id, o.name, o.id === 1 ? 'Like the Keep' : o.id + '×']), () => nl.size, v => nl.size = v);
+    noteNL(); $('edNewDlg').classList.add('on'); setTimeout(() => $('nlName').focus(), 50);
+  }
+  const closeNL = () => $('edNewDlg').classList.remove('on');
+  $('edNew').onclick = openNewLevel;
+  $('nlCancel').onclick = closeNL;
+  $('nlName').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') $('nlGo').click(); if (ev.key === 'Escape') closeNL(); });
+  $('nlGo').onclick = () => {
+    save(true);
+    const z = newLevel({ name: $('nlName').value.trim() || 'My level', ...nl });
+    location.href = '?edit=' + z.id;
+  };
+  if (new URLSearchParams(location.search).has('new')) openNewLevel();
 
   rebuildAll();
   save(true);

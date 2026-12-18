@@ -34,7 +34,7 @@ export const KIT = {
   // Rolling grass, a sandy shore that drops into the sea, and the paved courtyard floor.
   coastTerrain(ctx, { floor = ctx.size }) {
     const { heightAt, shoreZ } = ctx;
-    const g = new THREE.PlaneGeometry(240, 240, 140, 140); g.rotateX(-Math.PI / 2);
+    const k = ctx.scale || 1, g = new THREE.PlaneGeometry(240 * k, 240 * k, 140, 140); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position, col = [], c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), h = heightAt(x, z); p.setY(i, h);
@@ -47,7 +47,9 @@ export const KIT = {
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: texNoise, roughness: .95 })); m.receiveShadow = true; ctx.scene.add(m);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(2 * floor, 2 * floor).rotateX(-Math.PI / 2), M.floor); f.position.y = .02; f.receiveShadow = true; ctx.scene.add(f);
+    const fg = new THREE.PlaneGeometry(2 * floor, 2 * floor).rotateX(-Math.PI / 2);
+    { const uv = fg.attributes.uv, r = floor / 18; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * r, uv.getY(i) * r); }   // same tile size at any level size
+    const f = new THREE.Mesh(fg, M.floor); f.position.y = .02; f.receiveShadow = true; ctx.scene.add(f);
   },
 
   // ---------- walls & towers ----------
@@ -236,6 +238,21 @@ function hueShifted(mat, deg) {
   m.customProgramCacheKey = () => 'hue' + deg;
   hueCache.set(key, m); return m;
 }
+// Recolor: paints a part in a chosen color but keeps its light and dark detail (bright spots stay brighter,
+// shadows darker). Glowing parts (lanterns) glow in the new color too.
+const recolorCache = new Map();
+function recolored(mat, hex) {
+  const key = mat.uuid + ':' + hex; if (recolorCache.has(key)) return recolorCache.get(key);
+  const m = mat.clone(); const col = new THREE.Color(hex);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uRecol = { value: col };
+    sh.fragmentShader = 'uniform vec3 uRecol;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  { float l=dot(diffuseColor.rgb,vec3(.299,.587,.114)); diffuseColor.rgb=uRecol*(.4+1.2*l)+vec3(.09*l); }')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance=uRecol*max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b));');
+  };
+  m.customProgramCacheKey = () => 'recol';
+  recolorCache.set(key, m); return m;
+}
 const tintCache = new Map();
 function tinted(mat, hex) {
   const key = mat.uuid + hex; if (tintCache.has(key)) return tintCache.get(key);
@@ -247,7 +264,7 @@ export function buildPiece(ctx, piece, force = false) {
   const fn = KIT[piece.type];
   if (!fn) { console.warn('Unknown kit piece:', piece.type); return null; }
   const rot = (piece.rot || 0) * Math.PI / 180, sc = piece.scale || 1, anchor = anchorOf(piece);
-  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue) { fn(ctx, piece); return null; }
+  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue && !piece.colors) { fn(ctx, piece); return null; }
   const [ax, az] = anchor || [0, 0];
   const outer = new THREE.Group(), inner = new THREE.Group();
   outer.position.set(ax, 0, az); outer.rotation.y = rot; outer.scale.setScalar(sc); inner.position.set(-ax, 0, -az); outer.add(inner);
@@ -256,6 +273,11 @@ export function buildPiece(ctx, piece, force = false) {
   if (piece.tint) inner.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && o.material.color) o.material = tinted(o.material, piece.tint); });
   // hue = degrees of color shift; huePart = only shift meshes labeled with that part (for example the blossom tree's 'leaves')
   if (piece.hue) inner.traverse(o => { if ((o.isMesh || o.isPoints) && !Array.isArray(o.material) && (!piece.huePart || o.userData.part === piece.huePart)) o.material = hueShifted(o.material, piece.hue); });
+  // colors = { partName: '#hex' } paints each labeled part (blossom tree: leaves, trunk, lanterns); 'all' paints the whole piece
+  if (piece.colors) inner.traverse(o => {
+    if (!(o.isMesh || o.isPoints) || o.userData.ol || Array.isArray(o.material) || o.material.isShaderMaterial) return;
+    const hex = piece.colors[o.userData.part] || piece.colors.all; if (hex) o.material = recolored(o.material, hex);
+  });
   ctx.scene.add(outer);
   // move this piece's colliders the same way as its meshes
   const c = Math.cos(rot), s = Math.sin(rot);
@@ -270,7 +292,7 @@ export function buildPiece(ctx, piece, force = false) {
 
 // Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
 export function newZoneContext(zone, base) {
-  return { ...base, size: zone.size, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  return { ...base, size: zone.size, scale: zone.scale || 1, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);

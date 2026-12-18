@@ -40,6 +40,7 @@
     <b class="ttl">Creator</b>
     <input id="edName" maxlength="40" spellcheck="false" aria-label="Zone name">
     <button type="button" id="edUndo">Undo</button>
+<button type="button" id="edNew" class="go">＋ New level</button>
     <button type="button" id="edSave">Save</button>
     <button type="button" id="edPlay" class="go">▶ Play test</button>
     <select id="edFrom" aria-label="Start from"></select>
@@ -125,6 +126,15 @@
   <div class="panel wide"><h2 id="travelTitle">Choose your destination</h2><div id="travelCards"></div><button id="travelCancel" class="alt" type="button">Stay here</button></div>
 </div>
 <div id="travelFade" role="status"><span id="travelArrivalName"></span></div>
+<div id="edNewDlg" class="screen dim" role="dialog" aria-label="New level"><div class="panel">
+  <h2>New level</h2>
+  <label class="lbl" for="nlName">Name</label><input id="nlName" maxlength="40" spellcheck="false" placeholder="Name your level">
+  <div class="lbl">Start from</div><div class="classes three" id="nlStart"></div>
+  <div class="lbl">Type</div><div class="classes two" id="nlKind"></div>
+  <div class="lbl">Size</div><div class="classes four" id="nlSize"></div>
+  <p class="nlNote" id="nlNote"></p>
+  <div class="row"><button id="nlCancel" type="button" class="alt">Cancel</button><button id="nlGo" type="button">Create level</button></div>
+</div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="js/main.js"></script>
 
