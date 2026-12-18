@@ -1,6 +1,7 @@
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
 import { PETS, PET_RULES } from '../data/pets.js';
 import { PET_ORDER, PET_NAMES, PET_RARITY, getDrops, describeSource } from '../data/eggDrops.js';
+import {describeActive} from './petCombat.js';
 import {stages,feed,canEvolve,changeForm} from './petProgress.js';
 import {FRUIT} from '../data/fruitDrops.js';
 import { petState, hatch, rename } from './eggs.js';
@@ -89,7 +90,7 @@ export function createPetUi(hooks) {
     d.innerHTML=`<strong></strong> · ${species(selected)} · Lv ${pet.lvl??1}
       <progress max="${PET_RULES.xpPerLevel}" value="${pet.xp||0}"></progress>
       ${pet.lvl===PET_RULES.levelCap?'MAX':pet.xp+' XP'} · ♥ ${pet.hearts||0}/${PET_RULES.hearts}
-      <p>${passiveText(selected)}<br>${PETS[selected]?.active.name||'Astral Ward'}</p>
+      <p>${passiveText(selected)}<br>${describeActive(pet,hooks.damage())}</p>
       <div class="row"><button>${p.active===selected?'Put away':'Equip'}</button><button data-rename>Rename</button>
       <button data-feed ${hero.fruit<FRUIT.cost||pet.lvl===PET_RULES.levelCap?'disabled':''}>Feed</button>
       <button data-form ${canEvolve(pet)?'':'disabled'}>${pet.evolved?(pet.form==='adult'?'Hatchling':'Adult'):'Evolve'}</button></div>`;

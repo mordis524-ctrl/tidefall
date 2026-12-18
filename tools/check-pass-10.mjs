@@ -27,3 +27,11 @@ assert.equal(pet.form,'hatchling');
 addXp(pet,5000);
 assert.equal(pet.lvl,20);
 assert.equal(feed(h,pet),false);
+import {petAction,absorb} from '../js/pets/petCombat.js';
+const stats={dmg:22,hp:20,maxHp:100}, targets=[{distance:3},{distance:1}], state={};
+assert.equal(petAction(state,pet,0,stats,targets,[]).targets[0].distance,1);
+assert(!petAction(state,pet,.1,stats,targets,[]));
+for(const [id,effect] of Object.entries({kip:'heal',scoop:'collectGold',folio:'shield',raven:'shield'})){
+  assert.equal(petAction(state,{id,lvl:1},10,stats,targets,targets).effect,effect);
+}
+assert.equal(absorb(state,24),4);

@@ -9,6 +9,9 @@ import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {startMusic} from './music.js';
 import {createPetFollow} from './pets/petFollow.js';
+import {absorb} from './pets/petCombat.js';
+import {updateCompanion} from './pets/petCombatView.js';
+const companion={};
 import {activePet,addXp,rewardKill} from './pets/petProgress.js';
 import {createPetUi} from './pets/petUi.js';
 import {rollEggs,petState,equip,grantAll} from './pets/eggs.js';
@@ -233,7 +236,7 @@ let bannerT=0;function banner(t,cls='',dur=1.8){const b=$('banner');if(bannerT>0
   b.textContent=t;b.className=cls;b.style.opacity=1;bannerT=dur;}
 
 // ================= combat =================
-function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0){if(e.dead||e.spawn<1)return;const crit=rng()<st.crit+bonus('critChance');let d=Math.round(amt*(st.buff>0?2:1)*(crit?1.8:1)*R(.9,1.1));const df=e.def||ENEMIES.sailor;let blocked=false;
+function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.spawn<1)return;const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?amt:Math.round(amt*(st.buff>0?2:1)*(crit?1.8:1)*R(.9,1.1));const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   e.hp-=d;num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
@@ -328,7 +331,7 @@ function gainXp(v){
   st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
-function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
+function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;d=absorb(companion,d);if(!d)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;st.dead=true;sfx('death');$('dead').style.display='grid';}}
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
@@ -352,7 +355,7 @@ addEventListener('resize',onResize);
 // ================= heroes, saving, runs =================
 const petFollow=createPetFollow({scene,getPlayer:()=>player,groundY:(x,z)=>groundY(x,z)});
 // The pet that is out: shows beside the hero and its small bonus applies (see pets/petBonuses.js).
-function setActivePet(id){petFollow.setPet(id,activePet(hero)?.form);setBonusPet(id);}
+function setActivePet(id){if(id!==petFollow.current())companion.shield=0;petFollow.setPet(id,activePet(hero)?.form);setBonusPet(id);}
 let hero=null,quickHero=false,saveT=15,saveSoon=false,paused=false,showcase=null;
 const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb','pots','inv','eq','kills','hasLW'];
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
@@ -366,7 +369,7 @@ function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringi
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-function clearRun(){resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+function clearRun(){companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
@@ -391,7 +394,7 @@ function playSaved(h){
   if(route==='here'){applyHero(h);restartRun();}
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }
-const petUi=createPetUi({preview(pet,happy){
+const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
   stage.show({dom:$('pets'),avoid:$('pets').querySelector('.panel')});stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);
 },getHero:()=>hero,equipPet(id){if(!hero)return;equip(hero,id);setActivePet(petState(hero).active);saveSoon=true;},save:()=>{saveNow();},setPaused:p=>{paused=p;running=!p&&!!hero;},toast:t=>toast(t)});
 initMenus({
@@ -443,6 +446,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     }
     // player movement
     let walking=false;const pp=player.position;
+    if(!IS_TOWN)updateCompanion(companion,hero,dt,st,pp,enemies,coins,damageEnemy,
+      (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
     if(st.jump){const j=st.jump;j.t+=dt/.45;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*2.6;
       if(k>=1){st.jump=null;sfx('land');visuals.impact(pp, 4);burst(pp.x,.4,pp.z,new THREE.Color(1.6,1.4,1.1),20);for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<4){if(e.type==='crab'){e.flip=3;e.stun=Math.max(e.stun,3);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*2.2,pp,7,.6);}}}
     else if(st.dodge){const d=st.dodge;d.t+=dt;const p={x:pp.x+d.dx*16*dt,z:pp.z+d.dz*16*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}

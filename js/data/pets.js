@@ -49,3 +49,4 @@ export const PETS={
     hp:50,hpPerLevel:4,active:{name:'Star Fall',effect:'damage',power:15,perLevel:1,cd:2.5,range:5},
     passive:{name:'Lucky Star',stat:'critChance',percent:2}},
 };
+export const PET_DAMAGE_SHARE=.18;
