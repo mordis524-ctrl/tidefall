@@ -31,7 +31,8 @@ export const CLASSES = {
     name: 'Mage', status: 'planned', role: 'elemental area damage / support',
     identity: 'Cast elemental spells, slow crowds and blink to safety; specialize into a battle healer.',
     weapons: ['staff', 'wand'], armor: 'cloth',
-    heldWeapon: 'staff',   // the 3D weapon in the hero's hand (WEAPONS in js/weapons.js),
+    heldWeapon: 'staff',   // the 3D weapon in the hero's hand (WEAPONS in js/weapons.js)
+    castPose: true,        // raises the staff to cast instead of the sword slash (js/heroModel.js CAST),
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['orb', 'skull', 'tome'], powers: [],
     startingStats: { maxHp: 155, dmg: 23, crit: .10, ms: 0, regen: 1.6 },
@@ -56,7 +57,7 @@ export const CLASSES = {
   keeper: {
     name: 'Keeper', status: 'planned', role: 'companion support / flexible damage',
     identity: 'Fight alongside a small pack, protect friends and direct a single shared companion budget.',
-    weapons: ['totemStaff', 'staff'], armor: 'medium',
+    weapons: ['totemStaff', 'staff'], armor: 'medium', castPose: true,
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['orb', 'skull', 'tome'], powers: [],
     startingStats: { maxHp: 185, dmg: 19, crit: .10, ms: .02, regen: 2 },

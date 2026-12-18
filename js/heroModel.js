@@ -3,7 +3,7 @@
 // the start and only comes back if the model file fails to load.
 import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
-import { equipWeapon, fistOf } from './weapons.js';
+import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -45,11 +45,32 @@ function hairMaterial(mat, hex) {
   hairCache.set(key, m); return m;
 }
 
+// Caster pose numbers (see pose() below). hold* = always, cast* = added at the peak of a cast.
+export const CAST = { seconds: .35, holdArm: [.45, 0, 0], holdFore: [0, 0, 0], castArm: [.85, 0, 0], castFore: [0, 0, 0] };
+
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
   const oldHero = show => { for (const c of player.children) if (c !== hero.mdl?.body && !keep(c)) c.visible = show; };
 
+  // CASTER POSE (Mage, Keeper): the staff is held upright at the side, and each cast thrusts it forward and up.
+  // Applied on top of the animation, after the mixer, as extra bone turns (radians, bone's own axes).
+  function pose(body, dt) {
+    const arm = body.getObjectByName('mixamorigRightArm'), fore = body.getObjectByName('mixamorigRightForeArm');
+    if (!arm || !fore) return;
+    const C = globalThis.TF_CAST || CAST;
+    hero.castT = Math.max(0, (hero.castT || 0) - dt);
+    const k = hero.castT > 0 ? Math.sin(Math.PI * (1 - hero.castT / C.seconds)) : 0;
+    arm.rotateX(C.holdArm[0] + k * C.castArm[0]); arm.rotateY(C.holdArm[1] + k * C.castArm[1]); arm.rotateZ(C.holdArm[2] + k * C.castArm[2]);
+    fore.rotateX(C.holdFore[0] + k * C.castFore[0]); fore.rotateY(C.holdFore[1] + k * C.castFore[1]); fore.rotateZ(C.holdFore[2] + k * C.castFore[2]);
+  }
+  // HELD GEAR: the equipped weapon's model (falls back to the class weapon, then the Oathblade) and the off-hand.
+  function holdGear(body) {
+    clearHands(body);
+    const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
+    equipWeapon(body, w, 'Right');
+    if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
+  }
   function build() {
     const look = hero.look; const key = HERO_LOOKS[look.body]?.[look.outfit] || 'heroM';
     const def = MODELS[key];
@@ -62,7 +83,7 @@ export function createHero(player) {
     mdl.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
     player.add(mdl.body); hero.mdl = mdl; hero.key = key;
     oldHero(false);   // hide the old code-built hero (keeps the ground ring)
-    equipWeapon(mdl.body, look.weapon || 'oathblade', 'Right');   // glued into the fist by the grip rule (js/weapons.js)
+    holdGear(mdl.body);   // weapon glued into the fist by the grip rule, off-hand on the left hand (js/weapons.js)
     hero.fist = fistOf(mdl.body, 'Right');
     for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
@@ -73,13 +94,21 @@ export function createHero(player) {
   return {
     // look = { body: 'm' | 'f', outfit: 'adventurer' | 'robe', hair: '#hex' | null }
     setLook(look) { hero.look = { body: 'm', outfit: 'adventurer', hair: null, ...look }; if (!hero.mdl) oldHero(false); hero.pending = !build(); },
+    // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor)
+    setGear(gear) {
+      const key = (gear.weapon || '') + '|' + (gear.off || '');
+      if (key === hero.gearKey) return; hero.gearKey = key; hero.gear = gear;
+      if (hero.mdl) holdGear(hero.mdl.body);
+    },
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
       if (hero.pending && hero.look) hero.pending = !build();
       const mdl = hero.mdl; if (!mdl) return;
       const A = mdl.acts;
       // start a sword slash when the attack timer starts (swing jumps up from zero)
-      if (swing > hero.swingPrev + .1 && A.slash) { A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
+      const caster = !!hero.look?.caster;
+      if (caster && swing > hero.swingPrev + .1) hero.castT = CAST.seconds;   // casters raise the staff instead of slashing
+      if (!caster && swing > hero.swingPrev + .1 && A.slash) { A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;
@@ -96,6 +125,7 @@ export function createHero(player) {
       }
       mdl.mixer.update(dt);
       hero.fist?.apply();   // close the sword hand over the grip (the animations keep it open)
+      if (caster) pose(mdl.body, dt);
     },
   };
 }

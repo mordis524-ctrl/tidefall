@@ -22,6 +22,7 @@ import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
 import { createAbilityEngine } from './abilityEngine.js';
+import { modelFor } from './data/gear.js';
 import './data/abilityOverrides.js';   // Ability Lab edits, applied over the default ability and animation data
 import { openAbilityLab } from './abilityLab.js';
 import { addBow, animateAttack } from './enemyMotion.js';
@@ -325,7 +326,7 @@ function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS
   if(slot==='weapon')it.hands=two?2:1;if(kind)it.kind=kind;
   return it;}
 function namedItem(id){const d=NAMED[id];return {...d,stats:{...d.stats}};}
-function recalc(){const g=gearStats(hero,st.eq);
+function recalc(){heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});const g=gearStats(hero,st.eq);
   st.dmg+=g.dmg-st.gb.dmg;st.maxHp+=g.hp-st.gb.hp;st.crit+=g.crit-st.gb.crit;st.ms+=g.ms-st.gb.ms;st.regen+=g.regen-st.gb.regen;st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
@@ -471,7 +472,7 @@ const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb'
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
 function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
-function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null,weapon:CLASSES[h.cls]?.heldWeapon});if(h.colors)applyColors(h.colors);}
+function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null,weapon:CLASSES[h.cls]?.heldWeapon,caster:!!CLASSES[h.cls]?.castPose});if(h.colors)applyColors(h.colors);}
 // TRAVEL: only real heroes record the current preset.
 // ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
 function setBarIcons(){for(const k of ['Q','W','E','R']){const ic=kit[k]?.icon,img=$('a'+k).querySelector('img');if(ic)img.src='assets/icons/'+ic+'.png';}}

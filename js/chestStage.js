@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const CHEST_URL = 'assets/models/ui/chest.glb';
+const CHEST_URL = 'assets/models/ui/chest.glb?v=2';   // bump v when the chest file changes, so browsers fetch the new one
 // SEAM: where the lid meets the base, as a share of the chest's height from the bottom (0 = floor, 1 = top).
 // Triangles above it become the lid, which swings open on a hinge along the back edge.
 const SEAM = .62, OPEN_ANGLE = 1.95, OPEN_MS = 700;

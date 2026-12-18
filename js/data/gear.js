@@ -12,3 +12,13 @@ export const GEAR = [
   { model: 'dagger', item: 'Dagger', kind: 'daggers', picture: 'dagger.png', meshy: '01a28b03-c515-72b9-af21-3c9292a6a03d' },
   { model: 'battleaxe', item: 'Battle Axe', kind: 'axe', picture: 'battleaxe.png', meshy: '01a28b03-d77a-75df-a77b-2a2e615e4626' },
 ];
+
+// Older item names that have no model of their own yet borrow the closest one.
+export const BORROWED_MODELS = { Cutlass: 'oathblade', Broadsword: 'oathblade', Sabre: 'oathblade', Greatsword: 'oathblade',
+  'Last Watch': 'oathblade', Warhammer: 'morningstar' };
+// Which 3D model an item shows in the hero's hands (by item base name, longest match first), or null.
+export function modelFor(name) {
+  if (!name) return null;
+  const rows = [...GEAR.map(g => [g.item, g.model]), ...Object.entries(BORROWED_MODELS)].sort((a, b) => b[0].length - a[0].length);
+  return rows.find(([k]) => name === k || name.endsWith(' ' + k))?.[1] ?? null;
+}

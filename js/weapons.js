@@ -12,8 +12,9 @@ import { toonOf, outline } from './core.js';
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
   // Meshy gear (2026-12-18): which item names use each model is in GEAR (js/data/gear.js).
-  staff: { name: 'Mage Staff', url: 'assets/models/gear/staff.glb', length: 1.5 },
-  wand: { name: 'Star Wand', url: 'assets/models/gear/wand.glb', length: .55 },
+  // Staffs and wands: the head is not a sword guard, so the grip is set by hand (model units, shaft along Y, head up).
+  staff: { name: 'Mage Staff', url: 'assets/models/gear/staff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  wand: { name: 'Star Wand', url: 'assets/models/gear/wand.glb', length: .55, grip: [0, -.3, 0], dir: [0, 1, 0] },
   longbow: { name: 'Longbow', url: 'assets/models/gear/longbow.glb', length: 1.3 },
   dagger: { name: 'Dagger', url: 'assets/models/gear/dagger.glb', length: .6 },
   battleaxe: { name: 'Battle Axe', url: 'assets/models/gear/battleaxe.glb', length: .95 },
@@ -127,4 +128,44 @@ export function equipWeapon(root, id, side = 'Right') {
     pivot.add(obj.clone(true));
   }).catch(err => console.warn('Weapon failed to load:', id, err));
   return pivot;
+}
+
+// OFF-HAND MODELS (shields, orbs, tomes, skulls): not gripped like a weapon. Each is centered, sized so its
+// longest side is `length`, and hung on the left hand (shields face outward from the forearm). Rows live in
+// WEAPONS with hold: 'off'. rot/offset per model can fine-tune how it sits.
+const offProtos = {};
+function loadOff(id) {
+  if (offProtos[id]) return offProtos[id];
+  const def = WEAPONS[id];
+  offProtos[id] = gltfLoader.loadAsync(def.url).then(g => {
+    const m = g.scene;
+    m.traverse(o => { if (!o.isMesh) return; o.material = toonOf(o.material); if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(def.glow ?? 0x262626); } o.castShadow = true; });
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+    const inner = new THREE.Group(); inner.add(m); m.position.sub(box.getCenter(new THREE.Vector3()));
+    const norm = new THREE.Group(); norm.add(inner); norm.scale.setScalar(1 / Math.max(size.x, size.y, size.z));
+    outline(norm, .012);
+    return norm;
+  });
+  return offProtos[id];
+}
+export function equipOffhand(root, id) {
+  const def = WEAPONS[id], hand = root.getObjectByName('mixamorigLeftHand'); if (!hand || !def) return null;
+  if (def.hold !== 'off') return equipWeapon(root, id, 'Left');   // a weapon in the off-hand (dual wield)
+  const pivot = new THREE.Group(); pivot.userData.weapon = id; hand.add(pivot);
+  loadOff(id).then(obj => {
+    if (!pivot.parent) return;
+    root.updateMatrixWorld(true);
+    const handScale = hand.getWorldScale(new THREE.Vector3()).x / root.getWorldScale(new THREE.Vector3()).x;
+    pivot.scale.setScalar(def.length / handScale);
+    pivot.rotation.set(...(def.rot || [0, 0, 0])); pivot.position.set(...(def.offset || [0, 0, 0]).map(v => v / handScale));
+    pivot.add(obj.clone(true));
+  }).catch(err => console.warn('Off-hand failed to load:', id, err));
+  return pivot;
+}
+// Take every weapon and off-hand model off a hero's hands (before putting new ones on).
+export function clearHands(root) {
+  for (const side of ['Right', 'Left']) {
+    const hand = root.getObjectByName('mixamorig' + side + 'Hand'); if (!hand) continue;
+    for (const c of [...hand.children]) if (c.userData.weapon) hand.remove(c);
+  }
 }
