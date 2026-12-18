@@ -251,6 +251,10 @@ const engine = createAbilityEngine({
     const actor=f?{get position(){return pos.set(f.x,groundY(f.x,f.z),f.z);},get done(){return f.done;}}:null;
     visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});},
   sound:n=>sfx(n),
+  // SLOW: an enemy moves slower for a while (Frost Nova). The original speed comes back when the timer runs out.
+  slow:(e,f,sec)=>{e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.5,1.6,2.6),6);},
+  canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;moving=false;st.target=null;},
 });
 function poof(x,z,size=1){const grp=new THREE.Group();const parts=[];
   for(let i=0;i<11;i++){const m=new THREE.SpriteMaterial({map:glowTex,color:i%3?'#d7eef2':'#8fe6dc',transparent:true,depthWrite:false,opacity:.9});
@@ -434,7 +438,7 @@ function cast(k){if(st.dead||st.cd[k]>0||st.jump)return;const a=kit[k];const fp=
     sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};moving=false;}
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}
-  if(eff==='rallyImpact'||eff==='leapImpact')ward(wards,k,st,a);
+  if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(wards,eff==='blinkImpact'?'E':k,st,a);
   st.cd[k]=a.cooldownSeconds;}
 
 // ================= post =================
@@ -575,7 +579,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       e.stun=Math.max(0,e.stun-dt);e.atk=Math.max(0,e.atk-dt);
       const dx=pp.x-g.position.x,dz=pp.z-g.position.z,d=Math.hypot(dx,dz);
       const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
-      const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;
+      const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
       if(df.boss){mvF=bossThink(e,d,dx,dz,p,dt);}
       else if(e.stun<=0&&!st.jump){
         if(df.ranged){

@@ -69,6 +69,7 @@ export const ABILITIES = {
   },
   arrowRain: {
     name: 'Arrow Rain', owner: 'ranger', slot: 'W', effect: 'groundPulseDamage',
+    look: { area: 'wave', tick: 'volley', sound: 'arrow', tickSound: 'arrow' },
     base: { cooldownSeconds: 8, castRangeM: 10, radiusM: 3, durationSeconds: 3, tickSeconds: .5, damageMultiplierPerTick: .65, slowFraction: 0, slowSeconds: 0 },
     ranks: [
       { set: { radiusM: 3.4 } },
@@ -108,6 +109,7 @@ export const ABILITIES = {
   },
   frostNova: {
     name: 'Frost Nova', owner: 'mage', slot: 'W', effect: 'radialDamageSlow',
+    look: { cast: 'ice', ring: 'wave', impact: null, sound: 'slam' },
     base: { cooldownSeconds: 8, damageMultiplier: 1.55, radiusM: 4, slowFraction: .30, slowSeconds: 3, allyHealDamageMultiplier: 0 },
     ranks: [
       { set: { radiusM: 4.5 } },
@@ -117,6 +119,7 @@ export const ABILITIES = {
   },
   arcStep: {
     name: 'Arc Step', owner: 'mage', slot: 'E', effect: 'blinkImpact',
+    look: { cast: null, arrive: 'bolt', impact: null, sound: 'jump' },
     base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.1, selfShieldDamageMultiplier: .8, shieldSeconds: 3 },
     ranks: [
       { set: { rangeM: 7 } },
@@ -126,6 +129,7 @@ export const ABILITIES = {
   },
   stormfall: {
     name: 'Stormfall', owner: 'mage', slot: 'R', effect: 'groundPulseDamage',
+    look: { area: 'wave', tick: 'bolt', sound: 'warcry', tickSound: 'slam' },
     base: { cooldownSeconds: 60, castRangeM: 10, radiusM: 5, durationSeconds: 4, tickSeconds: .5, damageMultiplierPerTick: .75, allyHealDamageMultiplierPerTick: 0 },
     ranks: [
       { set: { damageMultiplierPerTick: .85 } },
@@ -145,6 +149,7 @@ export const ABILITIES = {
   },
   venomCloud: {
     name: 'Venom Cloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage',
+    look: { area: 'smoke', tick: 'smoke', sound: 'spin' },
     base: { cooldownSeconds: 8, castRangeM: 5, radiusM: 3, durationSeconds: 4, tickSeconds: 1, damageMultiplierPerTick: .9, slowFraction: .15, slowSeconds: 1.2 },
     ranks: [
       { set: { damageMultiplierPerTick: 1.05 } },
@@ -154,6 +159,7 @@ export const ABILITIES = {
   },
   shadowstep: {
     name: 'Shadowstep', owner: 'rogue', slot: 'E', effect: 'blinkImpact',
+    look: { cast: 'smoke', arrive: 'trail', impact: null, sound: 'dodge' },
     base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.25, selfShieldDamageMultiplier: 0, shieldSeconds: 0 },
     ranks: [
       { set: { rangeM: 7 } },

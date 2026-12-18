@@ -10,6 +10,9 @@
 //   solid(x, z)                            true for walls, rock and water edges (projectiles stop there)
 //   look(id, {x, z, follow, level, overrides}) play an animation; `follow` is an object with x, z and done that it tracks
 //   sound(name)
+//   slow(ref, fraction, seconds)           slow an enemy's movement (0.3 = 30% slower)
+//   canStand(x, z)                         true where the hero may stand
+//   moveCaster(x, z)                       put the hero there (blinks)
 //
 // The caster is {x, z, dmg, level}: position, current hero damage, and the ability's rank + 1 (level 1-4 looks).
 // TO ADD AN EFFECT TYPE: write a function with the same shape as bolt() below and list it in EFFECTS.
@@ -82,9 +85,74 @@ export function createAbilityEngine(world) {
     }, stop() {} });
   }
 
+  // Everything within radius of a point: damage, optional slow and stun, a look on each one hit. Returns how many.
+  function blast(a, c, x, z, R, mult, from = { x, z }) {
+    let n = 0;
+    for (const t of world.targets()) {
+      if (Math.hypot(t.x - x, t.z - z) > R + t.r) continue;
+      world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0);
+      if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds);
+      world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
+      n++;
+    }
+    return n;
+  }
+
+  // Frost Nova: an instant blast around the hero that damages and slows.
+  function nova(a, c) {
+    const R = a.radiusM ?? 4;
+    world.look(a.look?.cast, { x: c.x, z: c.z, level: c.level, overrides: { radius: R } });
+    world.look(a.look?.ring, { x: c.x, z: c.z, level: c.level, overrides: { radius: R } });
+    world.sound(a.look?.sound ?? 'slam');
+    blast(a, c, c.x, c.z, R, a.damageMultiplier ?? 1);
+    return true;
+  }
+
+  // Arc Step / Shadowstep: blink toward the aim point (up to rangeM, stopping short of walls), then a blast on arrival.
+  function blink(a, c, aim) {
+    let dx = aim.x - c.x, dz = aim.z - c.z; const d = Math.hypot(dx, dz);
+    if (d < .01) return false;
+    const go = Math.min(d, a.rangeM ?? 6); dx /= d; dz /= d;
+    let x = c.x, z = c.z;
+    for (let s = .25; s <= go + 1e-6; s += .25) { const nx = c.x + dx * s, nz = c.z + dz * s; if (!world.canStand(nx, nz)) break; x = nx; z = nz; }
+    world.look(a.look?.cast, { x: c.x, z: c.z, level: c.level });
+    world.moveCaster(x, z);
+    world.look(a.look?.arrive, { x, z, level: c.level, overrides: { radius: a.radiusM ?? 2 } });
+    world.sound(a.look?.sound ?? 'jump');
+    blast(a, c, x, z, a.radiusM ?? 2, a.damageMultiplier ?? 1);
+    return true;
+  }
+
+  // Stormfall / Arrow Rain / Venom Cloud: an area at the aim point (up to castRangeM away) that strikes every tickSeconds
+  // for durationSeconds. Each tick hits everything inside and plays the tick look on one random enemy in the area (or a random spot).
+  function field(a, c, aim) {
+    let x = aim.x, z = aim.z; const d = Math.hypot(x - c.x, z - c.z), max = a.castRangeM ?? 10;
+    if (d > max) { x = c.x + (x - c.x) / d * max; z = c.z + (z - c.z) / d * max; }
+    const R = a.radiusM ?? 4, every = a.tickSeconds ?? .5;
+    let left = a.durationSeconds ?? 3, tick = 0;
+    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration: left } });
+    world.sound(a.look?.sound ?? 'warcry');
+    live.push({ update: dt => {
+      left -= dt; tick -= dt;
+      if (tick <= 0 && left > -1e-6) {
+        tick += every;
+        const inside = world.targets().filter(t => Math.hypot(t.x - x, t.z - z) <= R + t.r);
+        const at = inside.length ? inside[Math.floor(Math.random() * inside.length)] : (() => { const ang = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R; return { x: x + Math.cos(ang) * r, z: z + Math.sin(ang) * r }; })();
+        world.look(a.look?.tick, { x: at.x, z: at.z, level: c.level });
+        if (a.look?.tickSound) world.sound(a.look.tickSound);
+        blast({ ...a, look: { ...a.look, impact: null } }, c, x, z, R, a.damageMultiplierPerTick ?? .5);
+      }
+      return left <= 0;
+    }, stop() {} });
+    return true;
+  }
+
   const EFFECTS = {
     projectileSplash: (a, c, aim) => bolt(a, c, aim, false),
     lineProjectile: (a, c, aim) => bolt(a, c, aim, true),
+    radialDamageSlow: (a, c) => nova(a, c),
+    blinkImpact: (a, c, aim) => blink(a, c, aim),
+    groundPulseDamage: (a, c, aim) => field(a, c, aim),
   };
 
   return {
