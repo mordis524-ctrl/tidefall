@@ -1,6 +1,10 @@
 // Item rarities, slots, stats, name tables and named items.
-export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Magic',c:'#6aa8ff',m:1.3,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.7,a:2},
-  epic:{n:'Epic',c:'#c77dff',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Named',c:'#3fe0d0',m:3,a:0}};
+// Tiers the player sees (owner, 2026-12-18): Common, Uncommon, Rare, Legendary, then Epic on top.
+// The keys stay the same so old saves and drop rates keep working:
+//   magic = Uncommon; epic = a strong Rare (same name, color and frame as Rare);
+//   named = Epic, the top tier for one-of-a-kind items like Last Watch (later: quest rewards with their own effects).
+export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:'#6aa8ff',m:1.3,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.7,a:2},
+  epic:{n:'Rare',c:'#ffd84a',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Epic',c:'#c77dff',m:3,a:0}};
 export const SLOTS={weapon:{n:'Weapon',i:'🗡️',w:0,names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer']},head:{n:'Helmet',i:'🪖',w:1,names:['Helm','Sallet','Barbute']},
   chest:{n:'Chest',i:'🦺',w:1.4,names:['Breastplate','Hauberk','Cuirass']},shoulders:{n:'Shoulders',i:'🎖️',w:.8,names:['Pauldrons','Spaulders']},
   hands:{n:'Gloves',i:'🧤',w:.7,names:['Gauntlets','Grips']},legs:{n:'Legs',i:'👖',w:1.1,names:['Greaves','Legplates']},feet:{n:'Boots',i:'🥾',w:.7,names:['Sabatons','Treads']},

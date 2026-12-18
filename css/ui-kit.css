@@ -30,9 +30,9 @@
 [data-rarity]{--ring:url(../assets/ui/rarity_common.png)}
 [data-rarity=magic]{--ring:url(../assets/ui/rarity_magic.png)}
 [data-rarity=rare]{--ring:url(../assets/ui/rarity_rare.png)}
-[data-rarity=epic]{--ring:url(../assets/ui/rarity_epic.png)}
+[data-rarity=epic]{--ring:url(../assets/ui/rarity_rare.png)}
 [data-rarity=legendary]{--ring:url(../assets/ui/rarity_legendary.png)}
-[data-rarity=named]{--ring:url(../assets/ui/rarity_named.png)}
+[data-rarity=named]{--ring:url(../assets/ui/rarity_epic.png)}
 [data-rarity="super rare"]{--ring:url(../assets/ui/rarity_named.png)}
 .slot[data-rarity]::after{content:'';position:absolute;inset:-4px;background:var(--ring) center/contain;pointer-events:none}
 .petCard img{border:6px solid transparent;border-image:var(--ring) 24 stretch}

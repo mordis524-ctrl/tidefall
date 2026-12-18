@@ -19,7 +19,7 @@ const rank=it=>t.order.indexOf(it.rar);
 function eggReward(id){
   const label=PET_RARITY[id]||'Common';
   return {egg:id,name:(PET_NAMES[id]||id)+' egg',icon:'🥚',label,
-    rar:label==='Super rare'?'legendary':label.toLowerCase()};
+    rar:label==='Super rare'?'legendary':label==='Epic'?'named':label.toLowerCase()};   // 'named' is the purple Epic tier
 }
 
 export function openTreasure(h,bag,town){
