@@ -49,32 +49,35 @@ export const ORCHARD_KIT={
     const group=new T.Group();
     group.position.set(x,ctx.heightAt(x,z),z);
     ctx.scene.add(group);
-    const wing=new T.ConeGeometry(.13,.41,3), flock=[];
-    for(let i=0;i<14;i++){
-      const bird=i<4,obj=new T.Group(),mat=new T.MeshBasicMaterial({color:bird?plum:i%2?'#ff4ea0':'#fff551'});
-      for(const s of [-1,1]){
-        const m=new T.Mesh(wing,mat);
-        m.position.x=s*.15;
-        obj.add(m);
-      }
-      obj.scale.setScalar(bird?1.2:.55);
-      group.add(obj);
-      flock.push(obj);
-    }
+    // One moving batch for the whole flock. Its flight envelope is fixed.
+    const wings=new T.InstancedMesh(new T.ConeGeometry(.13,.41,3),new T.MeshBasicMaterial(),28);
+    wings.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    wings.boundingSphere=new T.Sphere(new T.Vector3(-2,3.5,3),12);
+    const wing=new T.Object3D();
+    for(let i=0;i<28;i++)wings.setColorAt(i,new T.Color(i<8?plum:i%4<2?'#fff551':'#ff4ea0'));
+    group.add(wings);
     const mist=new T.SpriteMaterial({map:paints.halo.map,color:'#ffe5d4',opacity:.36,depthWrite:false});
     const smoke=Array.from({length:6},()=>{const puff=new T.Sprite(mist);group.add(puff);return puff;});
     ctx.handles['villageLife'+group.id]=t=>{
-      flock.forEach((o,i)=>{
-        const a=t*.64+i*3.7;
-        o.position.set(Math.sin(a)*(i<4?8:3)+i%5-4,(i<4?6:1.1)+.41*Math.sin(3*a),Math.cos(a)*2+2+i%3);
-        o.children[0].rotation.z=1.57+Math.sin(12*t+i)*.85;
-        o.children[1].rotation.z=-o.children[0].rotation.z;
-      });
+      for(let i=0;i<14;i++){
+        const a=t*.64+i*3.7,k=i<4?1.2:.55,flap=1.57+Math.sin(12*t+i)*.85;
+        const u=Math.sin(a)*(i<4?8:3)+i%5-4,h=(i<4?6:1.1)+.41*Math.sin(3*a),v=Math.cos(a)*2+2+i%3;
+        wing.scale.setScalar(k);
+        for(let j=0;j<2;j++){
+          const side=j*2-1;
+          wing.position.set(u+side*.15*k,h,v);
+          wing.rotation.z=-side*flap;
+          wing.updateMatrix();
+          wings.setMatrixAt(2*i+j,wing.matrix);
+        }
+      }
+      wings.instanceMatrix.needsUpdate=true;
       smoke.forEach((o,i)=>{
         const u=(t*.34+i/6)%1;
         o.position.set(u*1.4,3.7+u*3,0);
         o.scale.setScalar(2.6*Math.sin(Math.PI*u));
       });
     };
+    ctx.handles['villageLife'+group.id](0);
   }
 };

@@ -1491,3 +1491,9 @@ Lamps touched up, not browser-tested.
 - Second pass 8/10. Center 8, foundry and spillways 8.5, banks 8. Low-contrast anvil mosaic for orientation, varied crust heights to reduce flicker, twin lava falls behind the boss. No new combat-floor colliders. All new builders passed the mock scene check. Verify readability of combat warnings and frame times on hardware.
 - Test http://localhost:8000/?play&zone=emberDepths
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
+
+
+## 2026-12-19 — ChatGPT — Applebell road clearance and four-zone scene checks
+- Moved two solid flower beds off the east and west roads, extended the cobblestone pattern and kept grass and verge plants out of junctions. Batched wings per flock. Town mesh objects dropped from 494 to 440 compared with 7ffebe0, with no claim about rendered FPS.
+- Ran the Three.js world builder with stubbed browser canvas and renderer for Applebell Green, Ice Caverns, Drowned Keep and Ember Depths. All registered pieces built, ticks ran at 0, 1 and 20 seconds, and transforms were finite. Spawn samples passed at radius 0.5. Three lava samples rejected. Town road passed at z=2.35 and 2.85 from x=-17 to 33.5 in half-unit steps. Benches still border the south side near the plaza.
+- Needs owner review — ratings above remain provisional. Headless browsers exited before capture and local preview timed out. No WebGL screenshots, live console or performance results. Check the roads and portal round trip in play. No changes to combat or saves.
