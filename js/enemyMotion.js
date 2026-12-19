@@ -55,6 +55,7 @@ export function animateAttack(e, distance, jumping, time, dt) {
   const model = e.mdl;
   if (!model) return;
   if (e.def.rig === 'troll') { animateTroll(e, dt); return; }
+  if (e.def.rig === 'clips') { animateClips(e, model, wind, hit, dt); return; }
   const { body, mixer, run, arm, rest, bow } = model;
   // Restore the sampled pose before advancing even when the run clip is paused.
   if (arm) arm.quaternion.copy(rest);
@@ -72,4 +73,23 @@ export function animateAttack(e, distance, jumping, time, dt) {
     body.rotation.set(.32 * hit - .13 * wind, .56 * wind - .62 * hit, -.12 * wind);
     body.position.z = .27 * hit - .09 * wind;
   }
+}
+
+// Enemies whose model has its own clips (rig:'clips'): Idle when still, Running while moving, Attack when it swings.
+function animateClips(e, model, wind, hit, dt) {
+  const { acts, mixer } = model;
+  if (model.now === undefined) { mixer.stopAllAction(); model.now = null; }
+  const want = (wind > 0 || hit > 0) && acts.attack ? 'attack' : e.mv ? (acts.running ? 'running' : 'walking') : (acts.idle ? 'idle' : 'running');
+  if (model.now !== want) {
+    const next = acts[want], prev = model.now && acts[model.now];
+    if (next) {
+      next.reset(); next.setLoop(want === 'attack' ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true; next.play();
+      if (prev) prev.crossFadeTo(next, .15, false);
+      // speed the attack up to fit the enemy's swing timing
+      if (want === 'attack') next.timeScale = Math.max(1, next.getClip().duration / Math.max(.4, e.def.atkCd * .8));
+    }
+    model.now = want;
+  }
+  if (want === 'running' && acts.running) acts.running.timeScale = e.spd / 3.6;
+  mixer.update(dt);
 }

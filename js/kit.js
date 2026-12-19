@@ -11,6 +11,7 @@ import { addBlossomCorner } from './blossomCorner.js';
 import { mulberry32, rng, R, makeTex, M, glowMat, glowTex, texNoise, outline, isTouch, toonOf } from './core.js';
 import { ICE_KIT } from './kit/iceKit.js';
 import { CAVE_KIT } from './kit/caveKit.js';
+import { TREE_KIT } from './kit/treeKit.js';
 import { TOWN_KIT } from './kit/townKit.js';
 // TRAVEL: reusable animated zone portal.
 import { PORTAL_KIT } from './kit/portalKit.js';
@@ -214,6 +215,7 @@ export const KIT = {
 // ChatGPT's ice pieces keep their names; town pieces get a "town" prefix (townForge, townGate...) so they never clash.
 Object.assign(KIT, ICE_KIT);
 Object.assign(KIT, CAVE_KIT);
+Object.assign(KIT, TREE_KIT);
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
 for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
