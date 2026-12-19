@@ -1403,3 +1403,5 @@ Lamps touched up, not browser-tested.
 - `GRIPS.types[type]` holds shared placement and fingers for the whole type; `GRIPS.items[id]` is an optional nudge on top (slide and turn add up, size multiplies; an item's own fingers win, then the type's, then the default). `placementFor(id)` and `fistFor(id)` combine them; `setAdj` in js/weapons.js uses `placementFor`.
 - Editor: "Edit all <type>" (default) or "Just <item>"; a handle drag stores only the difference from the other layer; reset buttons reset the type or the item. "Copy for Claude" now gives `types` and `items`.
 - Checked in Chrome: a staff-type turn shows on both staffs, an item-only nudge stays on its item, the copy text has both. No page errors; lint clean.
+## 2026-12-18 — ChatGPT: modular armor search
+- Imported five standalone Quaternius GLBs (CC0 1.0, no credit required). Three cuirasses, one helmet and one glove. Each has one mesh, 17–58 KB. Meshy Community opened successfully. Catalog and source links: docs/ARMOR_CANDIDATES.md. Overall 7/10 pending hero fitting. Independent shoulders, leg guards and boots are still missing. No generation credits spent.
