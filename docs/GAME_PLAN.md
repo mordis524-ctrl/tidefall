@@ -22,3 +22,6 @@ Full plan: https://claude.ai/artifact/YUTaMcH5rs75ZZ1PsAetBL
 ## Long-term technical goals
 - Co-op multiplayer for 2 to 4 players (needs a small game server later; GitHub Pages only hosts the game files).
 - Data-driven content: change one ability, enemy or item definition and it updates everywhere.
+
+## Bosses
+See docs/design/BOSSES.md: every boss gets a Q W E R kit (R = ultimate) from the same ability data as heroes, its own spell-effect look, three phases, a free-hits window and a signature arena trick.

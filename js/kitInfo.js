@@ -23,7 +23,7 @@ export const PALETTE = [
     piece('chainPost','Hanging chain post'),
     piece('anvil','Anvil'),
     piece('foundrySeal','Foundry seal'),
-    piece('slagFall','Molten spillway'),
+    piece('slagFall','Molten spillway (cliff edge)'),
     { label: 'Lava basin', whole: { type: 'caldera' } },
     piece('forgeArch','Broken foundry arch'),
     piece('cinderSeam','Cinder seam'),

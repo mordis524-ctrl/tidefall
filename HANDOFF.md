@@ -1508,3 +1508,8 @@ Lamps touched up, not browser-tested.
 ## 2026-12-19 — Claude review of chat-zone-beauty (round 2)
 - Rated: Applebell Green 9, Ice Caverns 9, Ember Depths 9, Drowned Keep 8.5 -> 9 after Claude thinned the tide pools (10 -> 7, the four nearest the middle removed) in js/kit/tideKit.js harbor().
 - Lint clean, no page errors in any zone, nothing paid. Merged to main.
+
+## 2026-12-19 — Claude review of chat-creator-pieces
+- Rated 9. Zones look identical before/after (13 matched spots). Every new Fire/Tide/Orchard/Town/Ice palette piece builds with no console errors, and per-part colors work on all tested pieces. Old bundle types (harbor, workshop) kept, so old saves still load.
+- Claude relabeled slagFall to "Molten spillway (cliff edge)", since it's huge on flat floor.
+- New: docs/design/BOSSES.md (boss Q W E R kits, ultimates, effects, phases). Next planned: Ice Giant fight + boss test mode.
