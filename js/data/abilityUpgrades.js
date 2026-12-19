@@ -141,8 +141,9 @@ export const ABILITIES = {
   },
   // Rogue: manual strike, poison area, mobility and a burst ultimate.
   twinStrike: {
-    name: 'Twin Strike', owner: 'rogue', slot: 'Q', effect: 'arcMultiHit',
-    base: { cooldownSeconds: 3, rangeM: 2.8, arcDegrees: 100, hits: 2, damageMultiplierPerHit: .95 },
+    name: 'Twin Strike', icon: 'twinstrike', owner: 'rogue', slot: 'Q', effect: 'arcMultiHit',
+    look: { cast: 'trail', sound: 'swing' },
+    base: { cooldownSeconds: 3, rangeM: 2.8, arcDegrees: 100, hits: 2, intervalSeconds: .13, damageMultiplierPerHit: .95 },
     ranks: [
       { set: { damageMultiplierPerHit: 1.08 } },
       { set: { rangeM: 3.1, arcDegrees: 120 } },
@@ -150,7 +151,7 @@ export const ABILITIES = {
     ],
   },
   venomCloud: {
-    name: 'Venom Cloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage',
+    name: 'Venom Cloud', icon: 'venomcloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage',
     look: { area: 'smoke', tick: 'smoke', sound: 'spin' },
     base: { cooldownSeconds: 8, castRangeM: 5, radiusM: 3, durationSeconds: 4, tickSeconds: 1, damageMultiplierPerTick: .9, slowFraction: .15, slowSeconds: 1.2 },
     ranks: [
@@ -160,7 +161,7 @@ export const ABILITIES = {
     ],
   },
   shadowstep: {
-    name: 'Shadowstep', owner: 'rogue', slot: 'E', effect: 'blinkImpact',
+    name: 'Shadowstep', icon: 'shadowstep', owner: 'rogue', slot: 'E', effect: 'blinkImpact',
     look: { cast: 'smoke', arrive: 'trail', impact: null, sound: 'dodge' },
     base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.25, selfShieldDamageMultiplier: 0, shieldSeconds: 0 },
     ranks: [
@@ -170,12 +171,13 @@ export const ABILITIES = {
     ],
   },
   nightfall: {
-    name: 'Nightfall', owner: 'rogue', slot: 'R', effect: 'radialMultiHit',
-    base: { cooldownSeconds: 60, radiusM: 5, hits: 4, intervalSeconds: .25, damageMultiplierPerHit: 1.25 },
+    name: 'Nightfall', icon: 'nightfall', owner: 'rogue', slot: 'R', effect: 'groundPulseDamage',
+    look: { area: 'smoke', tick: 'trail', sound: 'warcry', tickSound: 'cleave' },
+    base: { cooldownSeconds: 60, castRangeM: 0, radiusM: 5, durationSeconds: 1, tickSeconds: .25, damageMultiplierPerTick: 1.25 },
     ranks: [
-      { set: { damageMultiplierPerHit: 1.4 } },
+      { set: { damageMultiplierPerTick: 1.4 } },
       { set: { radiusM: 5.8 } },
-      { set: { hits: 5, cooldownSeconds: 55 } },
+      { set: { durationSeconds: 1.25, cooldownSeconds: 55 } },
     ],
   },
   // Keeper: pet-themed effects are one hero-owned cast, NOT one copy per pet.

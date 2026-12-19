@@ -44,8 +44,8 @@ export const CLASSES = {
     companion: { maxActive: 1, outputBudget: 1 },
   },
   rogue: {
-    name: 'Rogue', status: 'planned', role: 'mobile melee / poison damage',
-    identity: 'Slip through openings, apply poison and strike isolated foes before retreating.',
+    name: 'Rogue', status: 'live', role: 'mobile melee / poison damage',
+    identity: 'Shadowstep into a pack, poison it and finish with Nightfall.',
     weapons: ['daggers'], armor: 'light',
     heldWeapon: 'dagger',
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).

@@ -147,7 +147,32 @@ export function createAbilityEngine(world) {
     return true;
   }
 
+  // Lock the cone to the cast point. Enemies can move out between cuts.
+  function arcMultiHit(a, c, aim) {
+    const facing = Math.atan2(aim.x - c.x, aim.z - c.z);
+    const edge = Math.cos(a.arcDegrees * Math.PI / 360);
+    let hits = 0, next = 0;
+    function strike(dt) {
+      next -= dt;
+      if (next > 0) return false;
+      next += a.intervalSeconds;
+      world.sound(a.look.sound);
+      world.look(a.look.cast, { x: c.x, z: c.z, level: c.level,
+        overrides: { radius: a.rangeM, duration: .22 } });
+      for (const t of world.targets()) {
+        const dx = t.x - c.x, dz = t.z - c.z;
+        if (Math.hypot(dx, dz) > a.rangeM + t.r) continue;
+        if ((dx || dz) && Math.cos(Math.atan2(dx, dz) - facing) < edge) continue;
+        world.hit(t.ref, c.dmg * a.damageMultiplierPerHit, c, 0, 0);
+      }
+      return ++hits >= a.hits;
+    }
+    if (!strike(0)) live.push({ update: strike, stop() {} });
+    return true;
+  }
+
   const EFFECTS = {
+    arcMultiHit,
     projectileSplash: (a, c, aim) => bolt(a, c, aim, false),
     lineProjectile: (a, c, aim) => bolt(a, c, aim, true),
     radialDamageSlow: (a, c) => nova(a, c),

@@ -9,7 +9,7 @@ import { CLASSES } from './data/classes.js';
 import { DEFAULTS, readLab, saveLab } from './data/abilityOverrides.js';
 
 const BUILT = ['arcDamage', 'movingPulseDamage', 'leapImpact', 'rallyImpact', 'dodge',
-  'projectileSplash', 'lineProjectile', 'radialDamageSlow', 'blinkImpact', 'groundPulseDamage'];
+  'arcMultiHit', 'projectileSplash', 'lineProjectile', 'radialDamageSlow', 'blinkImpact', 'groundPulseDamage'];
 const KEYS = ['Q', 'W', 'E', 'R'];
 // Plain names for common numbers; anything else is spelled out from its code name.
 const NAMES = {
