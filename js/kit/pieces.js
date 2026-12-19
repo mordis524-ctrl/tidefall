@@ -37,6 +37,7 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
   if(!m||m.count===m.instanceMatrix.count){
     const old=m;
     m=new T.InstancedMesh(shapes[key],paints[finish],old?old.count*2:32);
+    if(part && m.material.isMeshStandardMaterial)m.material=toonOf(m.material);
     m.count=old?.count||0;
     m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine')||['greenBark','greenMass','greenLeaves'].includes(finish);
     if(part)m.userData.part=part;
@@ -60,4 +61,11 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
   m.setColorAt(m.count++,new T.Color(color));
   m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
   m.boundingSphere=null;
+}
+
+// Creator and customized placements get separate batches for each paintable
+// part. Untouched scenery goes straight to the world scene, where combining
+// identical finishes preserves the original draw order and instance count.
+export function part(ctx,name,key,color,x,y,z,w,h,d,finish,yaw,lean,pitch){
+  put(ctx,key,color,x,y,z,w,h,d,finish,yaw,lean,pitch,ctx.scene.isScene?'':name);
 }

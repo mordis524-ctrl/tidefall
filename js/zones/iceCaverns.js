@@ -1,3 +1,4 @@
+import { winterPieces } from './scenery.js';
 // Flat fighting surface. The snow shelf rolls up into the cavern rim.
 const size=18;
 export const ICE_SHAPE={
@@ -66,7 +67,7 @@ export const ICE_CAVERNS={
       {type:'auroraVein',x:s*6,z:10},
       ...Array.from({length:7},(_,j)=>({type:'frostPine',x:s*20.05,z:j*5-16,size:.78+j%3*.11}))
     ]),
-    {type:'winterTrail'}
+    ...winterPieces
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ]
 };

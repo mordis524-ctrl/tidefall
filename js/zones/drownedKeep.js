@@ -1,3 +1,4 @@
+import { harborPieces } from './scenery.js';
 // ZONE FILE: The Drowned Keep courtyard.
 // Everything in the zone is a kit piece from js/kit.js, built in this order.
 // To change the level: edit, add or remove entries here. (The creator mode will write files like this.)
@@ -53,7 +54,7 @@ export const DROWNED_KEEP = {
       .map(([x,z])=>({type:'reefGarden',x,z})),
     ...[[-10,-23,6],[10,-23,6],[-23,-7,5],[23,5,5]]
       .map(([x,z,height])=>({type:'watchSpire',x,z,height})),
-    {type:'harbor'},
+    ...harborPieces,
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ],
 };

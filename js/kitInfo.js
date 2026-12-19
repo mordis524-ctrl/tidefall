@@ -6,28 +6,72 @@ import { TREES } from './kit/treeKit.js';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export const PALETTE = [
-  { group: 'fire scenery', items: [
-    { label: 'Foundry seal', piece: { type: 'foundrySeal' } },
-    { label: 'Molten spillway', piece: { type: 'slagFall' } },
+  { group: 'Fire', items: [
+    { label: 'Basalt hex floor', whole: { type: 'fireFloor' } },
+    { label: 'Draw obsidian wall', draw: 'obsidianWall', make: obsidianRun },
+    piece('obsidianGate','Obsidian gate'),
+    piece('lavaRiver','Lava river',{length:12,width:4,bridgeOpening:0}),
+    piece('basaltBridge','Basalt bridge',{length:6,width:3.6}),
+    piece('forgeChimney','Forge chimney'),
+    piece('basaltPillar','Basalt pillar',{height:3.8,radius:1.3}),
+    piece('brazier','Brazier'),
+    piece('mineCart','Mine cart',{track:true}),
+    piece('mineRail','Short mine rail'),
+    piece('steamVent','Steam vent'),
+    piece('emberMushrooms','Ember mushrooms'),
+    piece('lavaStone','Lava stepping stone'),
+    piece('chainPost','Hanging chain post'),
+    piece('anvil','Anvil'),
+    piece('foundrySeal','Foundry seal'),
+    piece('slagFall','Molten spillway'),
     { label: 'Lava basin', whole: { type: 'caldera' } },
-    { label: 'Broken foundry arch', piece: { type: 'forgeArch' } },
-    { label: 'Cinder seam', piece: { type: 'cinderSeam' } },
-    { label: 'Obsidian fan', piece: { type: 'obsidianFan' } },
+    piece('forgeArch','Broken foundry arch'),
+    piece('cinderSeam','Cinder seam'),
+    piece('obsidianFan','Obsidian fan')
   ] },
-  { group: 'tide scenery', items: [
-    { label: 'Sea fan garden', piece: { type: 'reefGarden' } },
-    { label: 'Offshore watch spire', piece: { type: 'watchSpire' } },
+  { group: 'Tide', items: [
+    piece('harborLantern','Harbor lantern post'),
+    piece('tidePool','Tide pool'),
+    piece('brokenColumn','Broken column',{height:2.4}),
+    piece('tornPennant','Torn pennant'),
+    piece('netBarrels','Net and barrels'),
+    piece('beachedAnchor','Beached anchor'),
+    piece('rowboat','Rowboat'),
+    piece('gulls','Circling gulls'),
+    piece('seaSpray','Sea spray'),
+    piece('reefGarden','Sea fan garden'),
+    piece('watchSpire','Offshore watch spire',{height:8}),
+    piece('tidalBoulder','Tidal boulder',{size:1.3})
   ] },
-  { group: 'Glacier', items: [
-    { label: 'Frozen cascade', piece: { type: 'iceCascade' } },
-    { label: 'Aurora vein', piece: { type: 'auroraVein' } },
+  { group: 'Orchard', items: [
+    piece('lilyPool','Lily pond'),
+    piece('haystack','Haystack'),
+    piece('orchardLights','Lantern string'),
+    piece('petalBank','Petal bank'),
+    piece('orchardWall','Orchard rampart'),
+    piece('bellTurret','Bell turret'),
+    piece('strawTarget','Straw target'),
+    piece('penBunny','Pen rabbit'),
+    piece('swallows','Swallows'),
+    piece('butterflies','Butterflies')
   ] },
-  { group: 'orchard scenery', items: [
-    { label: 'Orchard rampart', piece: { type: 'orchardWall' } },
-    { label: 'Bell turret', piece: { type: 'bellTurret' } },
-    { label: 'Straw target', piece: { type: 'strawTarget' } },
-    { label: 'Pen rabbit', piece: { type: 'penBunny' } },
-    { label: 'Swallows, butterflies and smoke', piece: { type: 'villageLife' } },
+  { group: 'Town', items: [
+    ...Object.entries(TOWN_PROPS).map(([id,name])=>piece('town'+cap(id),name)),
+    piece('chimneySmoke','Chimney smoke')
+  ] },
+  { group: 'Ice', items: [
+    piece('frozenLantern','Frozen lantern'),
+    piece('frozenBarrel','Frozen barrel'),
+    piece('iceCascade','Frozen cascade'),
+    piece('auroraVein','Aurora vein'),
+    { label: 'Frost pine', piece: { type: 'frostPine', size: 1 } },
+    { label: 'Crystal cluster', piece: { type: 'crystalCluster', size: 1.2, hue: 0 } },
+    { label: 'Frozen lake', piece: { type: 'frozenLake', r: 4 } },
+    { label: 'Snow drift', piece: { type: 'snowDrift', size: 1.5 } },
+    { label: 'Frost flowers', piece: { type: 'glowingFrostFlowers', count: 7 } },
+    { label: 'Icicles', piece: { type: 'icicles', length: 2, count: 7 } },
+    { label: 'Ice boss ring', piece: { type: 'iceArena', r: 6 } },
+    { label: 'Ice lantern', piece: { type: 'iceLantern' } },
   ] },
   { group: 'Walls and towers', items: [
     { label: 'Draw stone wall', draw: 'wallRun', make: (a, b) => ({ type: 'wallRun', ...run(a, b), height: [2.4, 3.4], gaps: [] }) },
@@ -42,14 +86,6 @@ export const PALETTE = [
   { group: 'Nature', items: [
     { label: 'Blossom tree', piece: { type: 'blossomTree', skipRng: 0, vines: false } },
     ...Object.entries(TREES).map(([model, t]) => ({ label: t.name[0].toUpperCase() + t.name.slice(1), piece: { type: 'modelTree', model, height: t.height } })),
-    { label: 'Frost pine', piece: { type: 'frostPine', size: 1 } },
-    { label: 'Crystal cluster', piece: { type: 'crystalCluster', size: 1.2, hue: 0 } },
-    { label: 'Frozen lake', piece: { type: 'frozenLake', r: 4 } },
-    { label: 'Snow drift', piece: { type: 'snowDrift', size: 1.5 } },
-    { label: 'Frost flowers', piece: { type: 'glowingFrostFlowers', count: 7 } },
-    { label: 'Icicles', piece: { type: 'icicles', length: 2, count: 7 } },
-    { label: 'Ice boss ring', piece: { type: 'iceArena', r: 6 } },
-    { label: 'Ice lantern', piece: { type: 'iceLantern' } },
   ] },
   { group: 'Lights and decor', items: [
     // TRAVEL: destination and label are editable text options in the creator.
@@ -60,7 +96,6 @@ export const PALETTE = [
     { label: 'Shipwreck', piece: { type: 'wreck' } },
   ] },
   { group: 'Town buildings', items: Object.entries(BUILDINGS).map(([id, b]) => ({ label: b.name, piece: { type: 'town' + cap(id), tier: 1 } })) },
-  { group: 'Town props', items: Object.entries(TOWN_PROPS).map(([id, name]) => ({ label: name, piece: { type: 'town' + cap(id) } })) },
   { group: 'Whole zone', items: [
     { label: 'Grass and flowers', whole: { type: 'grassAndFlowers' } },
     { label: 'Rubble', whole: { type: 'rubble', count: 50 } },
@@ -76,6 +111,16 @@ export const PALETTE = [
   ] },
   { group: 'Markers', items: [{ label: 'Enemy spawn point', marker: 'enemy' }] },
 ];
+function piece(type,label,options={}) { return {label,piece:{type,...options}}; }
+
+// The editor checks from/to for minimum drag distance. Store the actual
+// geometry at the midpoint so the normal move, copy and rotate tools work.
+function obsidianRun(a,b){
+  const {axis,at,from,to}=run(a,b),mid=(from+to)/2;
+  const wall={type:'obsidianWall',length:to-from,height:3,
+    x:axis==='x'?mid:at,z:axis==='x'?at:mid,rot:axis==='x'?0:-90};
+  return Object.defineProperties(wall,{from:{value:from},to:{value:to}});
+}
 // Straight wall from point a to point b, snapped to the main direction.
 function run(a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
@@ -92,9 +137,89 @@ export function labelOf(type) {
 // Pieces whose parts can be color-shifted on their own (the part names are set by the piece's builder).
 const wallParts = ['stone', 'trim', 'ivy'];
 export const PARTS = {
+  zonePortal:['stone','brass','crystals','glow','vortex'],
+  fireFloor:['basalt','bevel','seams','flecks'],
+  obsidianWall:['stone','cap','cracks','glow'],
+  obsidianGate:['stone','trim','runes','chain','glow'],
+  lavaRiver:['lava','current','bank','glow'],
+  basaltBridge:['deck','curb','trim','runes','glow'],
+  forgeChimney:['brick','bands','grate','fire','glow','sparks','smoke'],
+  brazier:['bowl','legs','flame'],
+  mineCart:['wood','metal','wheels','ore','rails','ties'],
+  mineRail:['rails','ties'],
+  anvil:['metal','wood'],
+  steamVent:['metal','vents','steam'],
+  emberMushrooms:['caps','stems','glow'],
+  lavaStone:['basalt','crust'],
+  chainPost:['post','trim','chain','gem','glow'],
+  foundrySeal:['rings','ticks','spokes','emblem'],
+  slagFall:['stone','lava'],
+  caldera:['basalt','stone','seams','lava','embers'],
+  forgeArch:['stone','trim','chains','runes','flame'],
+  cinderSeam:['crack','glow'],
+  obsidianFan:['obsidian','crystals','glow'],
+  harborLantern:['post','cap','glow'],
+  tidePool:['water','ripples','rocks','kelp','shells'],
+  brokenColumn:['stone','trim','moss'],
+  tornPennant:['pole','cloth','trim'],
+  netBarrels:['wood','bands','net'],
+  beachedAnchor:['iron','ring'],
+  rowboat:['hull','rim','seats'],
+  gulls:['leftWing','rightWing'],
+  seaSpray:['spray','foam'],
+  tidalRocks:['rocks'],
+  tidalBoulder:['rocks','shells'],
+  basaltPillar:['stone','seams'],
+  reefGarden:['coral','fronds','shells','glow'],
+  watchSpire:['stone','trim','roof','glow'],
+  lilyPool:['water','rocks','pads','flowers','ripples'],
+  haystack:['hay','twine'],
+  orchardLights:['posts','string','glow'],
+  petalBank:['leaves','petals'],
+  orchardWall:['stone','trim'],
+  bellTurret:['stone','roof','bell','finial'],
+  strawTarget:['post','red','rings'],
+  penBunny:['fur','ears','eyes'],
+  butterflies:['flockA','flockB'],
+  swallows:['flockA','flockB'],
+  chimneySmoke:['smoke','wisps'],
+  frozenLantern:['post','cap','glow'],
+  frozenBarrel:['wood','bands','snow'],
+  icicles:['blue','frost'],
+  glowingFrostFlowers:['petals','leaves','stems','centers','glow'],
+  iceCascade:['stone','water','snow','crystals','glow','mist'],
+  auroraVein:['runes','glow'],
+  iceLantern:['post','cap','glow','snow'],
+  frostPine:['trunk','leaves','snow','ice','glow'],
+  iceWallRun:['stone','ice','snow','veins','runes','crystals','blue','frost'],
+  iceArch:['stone','post','cap','rim','glow','crystals','blue','frost','snow'],
+  iceTerrain:['floor','stone','snow','crystals','blue','frost'],
+  crystalCluster:['crystals','glow'],
+  frozenLake:['rim','ice','runes','glow'],
+  iceArena:['rim','floor','runes','stone','crystals','snow','glow'],
+  frostPatches:['ice','ridges'],
+  snowfall:['flakes','stars'],
+  snowDrift:['snow'],
+  townLampPost:['post','cap','trim','glow'],
+  townWell:['stone','roof','wood','water','trim','glow'],
+  townMarketStall:['wood','awning','trim','glow'],
+  townBench:['boards','legs'],
+  townBarrels:['wood','bands'],
+  townCrates:['boards','frame','straps'],
+  townFenceSegment:['posts','rails','caps'],
+  townSignpost:['post','arrows','studs'],
+  townCobblestonePath:['stone','pavers'],
+  townFlowerBed:['planter','leaves','flowers'],
+  townGate:['stone','trim','glow'],
+  townWishTree:['leaves','trunk','ribbons','glow'],
   blossomTree: ['leaves', 'trunk', 'lanterns'],
   townSmallTree: ['leaves', 'trunk'],
   wallRun: wallParts, wall: wallParts, brokenWall: wallParts,
   gate: [...wallParts, 'runes'],
   tower: [...wallParts, 'roof', 'windows'],
 };
+for(const id of Object.keys(BUILDINGS)){
+  PARTS['town'+cap(id)]??=['walls','wood','roof','trim','glow'];
+}
+// Keep the whole-object picker alongside the individual paint controls.
+for(const parts of new Set(Object.values(PARTS)))parts.push('all');

@@ -119,7 +119,9 @@ export const APPLEBELL_GREEN = {
     ...fences(-21.55,6.15,3.1,0,2),...fences(-21.55,12.85,3.1,0,2),
     at('penBunny',-21,8),at('penBunny',-22,10),at('penBunny',-20,11),
     at('townForge',18,-9),at('townCrates',18,-2),at('townBarrels',18,-5.3),
-    at('villageLife',9.94,-3.09),at('villageLife',18.94,-9.34),
+    ...[[9.94,-3.09],[18.94,-9.34]].flatMap(([x,z])=>[
+      at('swallows',x,z),at('butterflies',x,z),at('chimneySmoke',x,z)
+    ]),
     ...[16.8,18.9,20.8].map(x=>at('strawTarget',x,10)),
     ...fences(16.9,8,3.1,0,2),at('townBench',20,18),
     at('lilyPool',-19.45,20.4),at('lilyPool',19.45,-20.5),

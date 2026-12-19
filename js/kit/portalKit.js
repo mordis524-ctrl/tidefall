@@ -13,6 +13,8 @@ const torus = (r,t) => new THREE.TorusGeometry(r,t,8,64);
 
 function mesh(parent,geo,mat,x,y,z,edge=0) {
   const o=new THREE.Mesh(geo,mat); o.position.set(x,y,z); parent.add(o);
+  o.userData.part=stone.includes(mat)?'stone':mat===brass?'brass':
+    mat===crystal?'crystals':mat.isShaderMaterial?'vortex':'glow';
   o.castShadow=!!edge; o.receiveShadow=!!edge;
   if(edge) outline(o,edge);
   return o;
@@ -28,11 +30,11 @@ function nameplate(parent,label) {
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false}));
   s.position.y=4.65;s.scale.set(4.55,.98,1);parent.add(s);
 }
-function portalSurface() {
+function portalSurface(color) {
   return new THREE.ShaderMaterial({
-    side:THREE.DoubleSide,uniforms:{time:{value:0}},
+    side:THREE.DoubleSide,uniforms:{time:{value:0},paint:{value:new THREE.Color(color||0xffffff)},painted:{value:!!color}},
     vertexShader:`varying vec2 p;void main(){p=uv*2.0-1.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`varying vec2 p;uniform float time;
+    fragmentShader:`varying vec2 p;uniform float time;uniform vec3 paint;uniform bool painted;
     void main(){
       float r=length(p), a=atan(p.y,p.x);
       float twist=a+5.7*r-time*.85;
@@ -43,6 +45,7 @@ function portalSurface() {
       c+=vec3(.18,.72,.85)*pow(finer,9.0)*.66;
       c=mix(c,vec3(.57,1.1,1.07),smoothstep(.84,.99,r)*.82);
       c+=vec3(.53,.9,1.0)*exp(-r*8.0)*.85;
+      if(painted)c=paint*max(c.r,max(c.g,c.b));
       gl_FragColor=vec4(c,1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -51,7 +54,7 @@ function portalSurface() {
 }
 
 export const PORTAL_KIT={
-  zonePortal(ctx,{x=0,z=0,destination='choose',label='Travel portal'}={}) {
+  zonePortal(ctx,{x=0,z=0,destination='choose',label='Travel portal',colors={}}={}) {
     const g=new THREE.Group();g.position.set(x,ctx.heightAt?.(x,z)||0,z);ctx.scene.add(g);
     const radius=1.57,cy=2.12;
     // A low, walkable stepped dais and golden inlaid seal.
@@ -76,11 +79,12 @@ export const PORTAL_KIT={
       mesh(g,torus(radius-.06,.052),brass,0,cy,face*.32,.012);
       mesh(g,torus(radius-.15,.027),gleam,0,cy,face*.34);
     }
-    const surface=mesh(g,new THREE.CircleGeometry(radius-.13,64),portalSurface(),0,cy,0);
+    const surface=mesh(g,new THREE.CircleGeometry(radius-.13,64),portalSurface(colors.vortex||colors.all),0,cy,0);
     const crown=mesh(g,new THREE.OctahedronGeometry(.37),crystal,0,cy+radius+.32,0,.027);crown.scale.set(.82,1.45,.82);
-    const halo= new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#32c9ff',opacity:.48,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    const halo= new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:colors.glow||colors.all||'#32c9ff',opacity:.48,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    halo.userData.part='glow';
     halo.position.set(0,cy,-.12);halo.scale.set(5.2,5.2,1);g.add(halo);
-    const light=new THREE.PointLight('#64e7ff',6,7,2);light.position.set(0,cy,.65);g.add(light);
+    const light=new THREE.PointLight(colors.glow||colors.all||'#64e7ff',6,7,2);light.position.set(0,cy,.65);g.add(light);
     // Orbital wisps, alternating glyph rings and diamond-shaped sparks.
     const particles=[];
     for(let i=0;i<12;i++){

@@ -1,7 +1,7 @@
 // Applebell Green. Local +Z faces the visitor. yaw is in radians.
 import * as T from 'three';
 import {outline} from '../core.js';
-import {put,shapes,paints} from './pieces.js';
+import {part,put,shapes,paints} from './pieces.js';
 import {addGreenTree} from './greenTree.js';
 import {BUILDINGS} from '../data/town.js';
 
@@ -22,6 +22,7 @@ function fireflies(ctx,x,z){
     color:'#ffeb80',map:paints.halo.map,size:.29,transparent:true,
     blending:T.AdditiveBlending,depthWrite:false,toneMapped:false
   }));
+  swarm.userData.part='glow';
   swarm.visible=false;
   swarm.frustumCulled=false;
   ctx.scene.add(swarm);
@@ -47,9 +48,33 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
   const pavilion=tier===3&&['sanctuary','garden','kitchen','printshop'].includes(id);
   const c=Math.cos(yaw),s=Math.sin(yaw),accent=accents[id]||'#10b2b4';
   const pos=(u,v)=>[x+scale*(c*u+s*v),z+scale*(c*v-s*u)];
+  function surface(key,col,h,finish){
+    if(finish==='light'||finish==='halo'||finish==='shine'||finish==='glass')
+      return id==='well'&&col===aqua?'water':'glow';
+    switch(id){
+      case 'well': return key==='disc'||key==='ring'?'stone':h>=2.9?'roof':h<2.6?'wood':'trim';
+      case 'lampPost': return h>=2.9&&key==='cone'?'cap':col===wood||col===oak?'post':'trim';
+      case 'smallTree': return 'leaves';
+      case 'wishTree': return 'ribbons';
+      case 'bench': return col===wood?'legs':'boards';
+      case 'barrels': return col===slate?'bands':'wood';
+      case 'crates': return col===wood?'frame':col===cream?'straps':'boards';
+      case 'fenceSegment': return col===wood?'rails':col===gold?'caps':'posts';
+      case 'signpost': return col===wood?'post':col===gold?'studs':'arrows';
+      case 'cobblestonePath': return col==='#ada0a0'||col==='#cc9980'||col==='#c6927f'?'pavers':'stone';
+      case 'flowerBed': return h<=.38?'planter':h<.54?'leaves':'flowers';
+      case 'marketStall': return h>=2.2?'awning':col===wood||col===oak?'wood':'trim';
+      case 'gate': return col===gold?'trim':'stone';
+      default:
+        if(col===wood||col===oak)return 'wood';
+        if(col===gold)return 'trim';
+        if((tier===1 && h>=2.2 && h<=2.56) || (h>2.9&&(col===accent||col?.isColor)))return 'roof';
+        return 'walls';
+    }
+  }
   function draw(key,col,u,h,v,w,b,d,roll=0,turn=0,finish='stone',pitch=0){
     const [a,f]=pos(u,v);
-    put(ctx,key,col,a,ground+h*scale,f,w*scale,b*scale,d*scale,finish,yaw+turn,roll,pitch);
+    part(ctx,surface(key,col,h,finish),key,col,a,ground+h*scale,f,w*scale,b*scale,d*scale,finish,yaw+turn,roll,pitch);
   }
   function box(w,d,u=0,v=0){
     const [a,b]=pos(u,v),dx=scale*(Math.abs(c)*w+Math.abs(s)*d)/2,dz=scale*(Math.abs(s)*w+Math.abs(c)*d)/2;
@@ -304,6 +329,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     const crown=new T.Mesh(shapes.point,paints.shine);
     crown.position.set(x+.76*s*scale,ground+(2+r)*scale,z+.76*c*scale);
     crown.scale.set(.6*scale,scale,.6*scale);
+    crown.userData.part='glow';
     outline(crown);
     ctx.scene.add(crown);
   }

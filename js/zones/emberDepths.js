@@ -1,3 +1,4 @@
+import { workshopPieces } from './scenery.js';
 // Both the triangulated basalt shelf and world.js use these banks.
 export const EMBER_DEPTHS={
   id:'emberDepths',name:'Ember Depths',kind:'combat',shape:'cave',size:18,
@@ -18,6 +19,6 @@ export const EMBER_DEPTHS={
     {type:'foundrySeal',x:0,z:-2},
     {type:'slagFall',x:-11,z:-23},
     {type:'slagFall',x:11,z:-23},
-    {type:'workshop'}
+    ...workshopPieces
   ]
 };
