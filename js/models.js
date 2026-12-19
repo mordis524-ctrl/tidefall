@@ -15,7 +15,9 @@ const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'
   // armor outfits (chest piece = the whole look): Meshy model rigged by Meshy, run clip borrowed from hero_m
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
-  crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true}};
+  crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
+  // Meshy skeleton with its own clips (Running, Walking, Attack, Dead, Idle); shrunk from 278k to 25k triangles.
+  skeleton:{url:'assets/models/skeleton.glb',height:1.8}};
 const gltfLoader=new GLTFLoader();
 for(const [key,def] of Object.entries(MODELS)){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;

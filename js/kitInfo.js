@@ -2,6 +2,7 @@
 // A piece with no x/z (terrain, sea, weather...) covers the whole zone and is listed under "Whole zone".
 import { BUILDINGS } from './data/town.js';
 import { TOWN_PROPS } from './kit/townKit.js';
+import { TREES } from './kit/treeKit.js';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export const PALETTE = [
@@ -40,6 +41,7 @@ export const PALETTE = [
   ] },
   { group: 'Nature', items: [
     { label: 'Blossom tree', piece: { type: 'blossomTree', skipRng: 0, vines: false } },
+    ...Object.entries(TREES).map(([model, t]) => ({ label: t.name[0].toUpperCase() + t.name.slice(1), piece: { type: 'modelTree', model, height: t.height } })),
     { label: 'Frost pine', piece: { type: 'frostPine', size: 1 } },
     { label: 'Crystal cluster', piece: { type: 'crystalCluster', size: 1.2, hue: 0 } },
     { label: 'Frozen lake', piece: { type: 'frozenLake', r: 4 } },

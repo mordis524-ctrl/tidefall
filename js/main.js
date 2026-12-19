@@ -152,7 +152,7 @@ function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
   g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
   enemies.push({type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});}
-function pickType(){const r=rng();if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';return 'sailor';}
+function pickType(){const r=rng();if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';if(r>.7)return 'skeleton';return 'sailor';}
 // ----- archer aim lines + arrows -----
 const aimGeo=new THREE.PlaneGeometry(1,.22).rotateX(-Math.PI/2).translate(.5,0,0);
 const arrows=[];const arrowGeo=new THREE.CylinderGeometry(.03,.03,.9,5).rotateX(Math.PI/2),arrowM=glowMat(2.4,1.4,.6);
