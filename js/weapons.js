@@ -9,35 +9,33 @@ import * as THREE from 'three';
 import { gltfLoader } from './models.js';
 import { toonOf, outline } from './core.js';
 
-// How shields sit on the left hand (radians, the hand bone's own axes): stood up, face turned outward.
-const SHIELD_ROT = globalThis.TF_SHIELD_ROT || [Math.PI / 2, 0, 0];
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
   // Meshy gear (2026-12-18): which item names use each model is in GEAR (js/data/gear.js).
   // Staffs and wands: the head is not a sword guard, so the grip is set by hand (model units, shaft along Y, head up).
   staff: { name: 'Mage Staff', url: 'assets/models/gear/staff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
   wand: { name: 'Star Wand', url: 'assets/models/gear/wand.glb', length: .55, grip: [0, -.3, 0], dir: [0, 1, 0] },
-  longbow: { name: 'Longbow', url: 'assets/models/gear/longbow.glb', length: 1.3 },
+  longbow: { name: 'Longbow', url: 'assets/models/gear/longbow.glb', hold: 'middle', length: 1.3 },
   dagger: { name: 'Dagger', url: 'assets/models/gear/dagger.glb', length: .6 },
-  battleaxe: { name: 'Battle Axe', url: 'assets/models/gear/battleaxe.glb', length: .95 },
+  battleaxe: { name: 'Battle Axe', url: 'assets/models/gear/battleaxe.glb', hold: 'haft', length: .95 },
   // Meshy gear, batch 2 (2026-12-18).
   runeblade: { name: 'Runeblade', url: 'assets/models/gear/runeblade.glb', length: 1.05 },
   claymore: { name: 'Claymore', url: 'assets/models/gear/claymore.glb', length: 1.45 },
-  morningstar: { name: 'Morningstar', url: 'assets/models/gear/morningstar.glb', length: .85 },
-  cleaver: { name: 'Hand Axe', url: 'assets/models/gear/cleaver.glb', length: .85 },
+  morningstar: { name: 'Morningstar', url: 'assets/models/gear/morningstar.glb', hold: 'haft', length: .85 },
+  cleaver: { name: 'Hand Axe', url: 'assets/models/gear/cleaver.glb', hold: 'haft', length: .85 },
   crystalstaff: { name: 'Crystal Staff', url: 'assets/models/gear/crystalstaff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
   moonstaff: { name: 'Moon Staff', url: 'assets/models/gear/moonstaff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
   emberwand: { name: 'Ember Wand', url: 'assets/models/gear/emberwand.glb', length: .55, grip: [0, -.3, 0], dir: [0, 1, 0] },
-  shortbow: { name: 'Shortbow', url: 'assets/models/gear/shortbow.glb', length: 1.0 },
-  recurvebow: { name: 'Recurve Bow', url: 'assets/models/gear/recurvebow.glb', length: 1.2 },
+  shortbow: { name: 'Shortbow', url: 'assets/models/gear/shortbow.glb', hold: 'middle', length: 1.0 },
+  recurvebow: { name: 'Recurve Bow', url: 'assets/models/gear/recurvebow.glb', hold: 'middle', length: 1.2 },
   kris: { name: 'Kris', url: 'assets/models/gear/kris.glb', length: .6 },
   stiletto: { name: 'Stiletto', url: 'assets/models/gear/stiletto.glb', length: .6 },
-  owltotem: { name: 'Owl Totem', url: 'assets/models/gear/owltotem.glb', length: 1.45, grip: [0, -.12, 0], dir: [0, 1, 0] },
-  seedtotem: { name: 'Seed Totem', url: 'assets/models/gear/seedtotem.glb', length: 1.45, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  owltotem: { name: 'Owl Totem', url: 'assets/models/gear/owltotem.glb', length: 1.45, slim: .6, grip: [0, -.12, 0], dir: [0, 1, 0] },
+  seedtotem: { name: 'Seed Totem', url: 'assets/models/gear/seedtotem.glb', length: 1.45, slim: .6, grip: [0, -.12, 0], dir: [0, 1, 0] },
   // Off-hand models (hold: 'off', see equipOffhand): length = longest side in metres.
-  buckler: { name: 'Buckler', url: 'assets/models/gear/buckler.glb', rot: SHIELD_ROT, length: .6, hold: 'off' },
-  kiteshield: { name: 'Kite Shield', url: 'assets/models/gear/kiteshield.glb', rot: SHIELD_ROT, length: .8, hold: 'off' },
-  towershield: { name: 'Tower Shield', url: 'assets/models/gear/towershield.glb', rot: SHIELD_ROT, length: 1.0, hold: 'off' },
+  buckler: { name: 'Buckler', url: 'assets/models/gear/buckler.glb', shield: true, length: .6, hold: 'off' },
+  kiteshield: { name: 'Kite Shield', url: 'assets/models/gear/kiteshield.glb', shield: true, length: .8, hold: 'off' },
+  towershield: { name: 'Tower Shield', url: 'assets/models/gear/towershield.glb', shield: true, length: 1.0, hold: 'off' },
   scryingorb: { name: 'Scrying Orb', url: 'assets/models/gear/scryingorb.glb', length: .32, hold: 'off' },
   grimoire: { name: 'Grimoire', url: 'assets/models/gear/grimoire.glb', length: .38, hold: 'off' },
   grinningskull: { name: 'Grinning Skull', url: 'assets/models/gear/grinningskull.glb', length: .32, hold: 'off' },
@@ -58,7 +56,7 @@ export function findGrip(root) {
   const hiltLow = bi < N / 2, guardPos = lo + (bi + .5) / N * len, endPos = hiltLow ? lo : lo + len;
   const grip = box.getCenter(new THREE.Vector3()); grip[ax] = guardPos + (endPos - guardPos) * .45;
   const dir = new THREE.Vector3(); dir[ax] = hiltLow ? 1 : -1;
-  return { grip, dir, length: len };
+  return { grip, dir, length: len, center: box.getCenter(new THREE.Vector3()) };
 }
 
 function loadProto(id) {
@@ -73,12 +71,17 @@ function loadProto(id) {
       o.castShadow = true;
     });
     const G = findGrip(m);
-    const grip = def.grip ? new THREE.Vector3(...def.grip) : G.grip, dir = def.dir ? new THREE.Vector3(...def.dir).normalize() : G.dir;
+    let grip = def.grip ? new THREE.Vector3(...def.grip) : G.grip, dir = def.dir ? new THREE.Vector3(...def.dir).normalize() : G.dir;
+    // hold: 'haft' (maces, axes) = hand low on the handle, head up: the widest part is the head, not a guard.
+    // hold: 'middle' (bows) = hand at the middle of the long side.
+    if (def.hold === 'haft') { dir = G.dir.clone().negate(); grip = G.center.clone().addScaledVector(dir, -G.length * (.5 - (def.gripAt ?? .14))); }
+    if (def.hold === 'middle') grip = G.center.clone();
     // normalize: grip at the origin, blade along +Y, 1 unit long
     const inner = new THREE.Group(); inner.add(m); m.position.sub(grip);
     const norm = new THREE.Group(); norm.add(inner);
     inner.quaternion.setFromUnitVectors(dir, new THREE.Vector3(0, 1, 0));
     norm.scale.setScalar(1 / G.length);
+    if (def.slim) { norm.scale.x *= def.slim; norm.scale.z *= def.slim; }   // thinner shaft so it doesn't poke through the fingers
     outline(norm, .012);
     return { obj: norm, length: def.length };
   });
@@ -92,7 +95,7 @@ function loadProto(id) {
 //   - the thumb folds over the front of the fingers (THUMB angles).
 // The weapon's grip is glued to the center of that fist, so any weapon on any Mixamo-named hero works.
 const CURL = [1.2, 1.5, 1.1];       // radians, finger joints 1 (knuckle), 2 and 3
-const THUMB = [.35, .55, .5];       // thumb joints 1, 2 and 3
+const THUMB = globalThis.TF_THUMB || [1.2, 1.3, 1.1];   // thumb joints 1, 2 and 3 (curled around the grip)
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 const wpos = o => o.getWorldPosition(new THREE.Vector3());
 
@@ -122,7 +125,7 @@ export function fistOf(root, side = 'Right') {
   };
   for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) chain(f, CURL, () => palm);
   // the thumb folds toward the palm and across, toward the little finger
-  chain('Thumb', THUMB, () => _v.copy(palm).addScaledVector(across, -.8).normalize());
+  chain('Thumb', THUMB, () => _v.copy(palm).addScaledVector(across, -(globalThis.TF_THUMB_ACROSS ?? 1.5)).normalize());
   const rest = joints.map(J => J.b.quaternion.clone());
   const apply = () => { for (const J of joints) J.b.quaternion.copy(J.q); };
   // fist center: the middle of the ring the curled middle finger makes with the palm
@@ -174,21 +177,38 @@ function loadOff(id) {
 export function equipOffhand(root, id) {
   const def = WEAPONS[id], hand = root.getObjectByName('mixamorigLeftHand'); if (!hand || !def) return null;
   if (def.hold !== 'off') return equipWeapon(root, id, 'Left');   // a weapon in the off-hand (dual wield)
-  const pivot = new THREE.Group(); pivot.userData.weapon = id; hand.add(pivot);
+  const shield = def.shield, fore = root.getObjectByName('mixamorigLeftForeArm');
+  const bone = shield && fore ? fore : hand;
+  const pivot = new THREE.Group(); pivot.userData.weapon = id; bone.add(pivot);
+  const fist = shield ? null : fistOf(root, 'Left');   // the palm centre, measured in the rest pose
   loadOff(id).then(obj => {
     if (!pivot.parent) return;
     root.updateMatrixWorld(true);
-    const handScale = hand.getWorldScale(new THREE.Vector3()).x / root.getWorldScale(new THREE.Vector3()).x;
-    pivot.scale.setScalar(def.length / handScale);
-    pivot.rotation.set(...(def.rot || [0, 0, 0])); pivot.position.set(...(def.offset || [0, 0, 0]).map(v => v / handScale));
+    const s = bone.getWorldScale(new THREE.Vector3()).x / root.getWorldScale(new THREE.Vector3()).x;
+    pivot.scale.setScalar(def.length / s);
+    if (shield) {
+      // Strapped along the outside of the forearm, from the elbow to the wrist (SHIELD in this file).
+      const S = globalThis.TF_SHIELD || SHIELD, toWrist = hand.position.clone(), len = toWrist.length();
+      pivot.position.copy(toWrist).multiplyScalar(S.along).add(new THREE.Vector3(...S.out).multiplyScalar(len));
+      pivot.rotation.set(...S.rot);
+    } else {
+      // Resting in the palm: the cupped hand's centre, nudged out of the palm by `lift` (hand lengths).
+      pivot.position.copy(fist.center).add(new THREE.Vector3(...(def.offset || [0, 0, 0])).multiplyScalar(fist.center.length()));
+      pivot.rotation.set(...(def.rot || [0, 0, 0]));
+    }
     pivot.add(obj.clone(true));
   }).catch(err => console.warn('Off-hand failed to load:', id, err));
   return pivot;
 }
+// SHIELD MOUNT on the left forearm bone: along = how far from elbow to wrist (0 to 1), out = sideways push
+// (in forearm lengths, the bone's own axes), rot = turn of the shield face (radians).
+export const SHIELD = { along: .55, out: [.25, 0, 0], rot: [0, Math.PI / 2, 0] };
 // Take every weapon and off-hand model off a hero's hands (before putting new ones on).
 export function clearHands(root) {
   for (const side of ['Right', 'Left']) {
     const hand = root.getObjectByName('mixamorig' + side + 'Hand'); if (!hand) continue;
     for (const c of [...hand.children]) if (c.userData.weapon) hand.remove(c);
   }
+  const fore = root.getObjectByName('mixamorigLeftForeArm');
+  if (fore) for (const c of [...fore.children]) if (c.userData.weapon) fore.remove(c);
 }

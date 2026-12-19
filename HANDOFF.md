@@ -1377,3 +1377,14 @@ Lamps touched up, not browser-tested.
 - 2026-12-18 — ChatGPT: Added painted Mage ability icons for Firebolt, Frost Nova, Arc Step and Stormfall. 160×160 transparent PNGs. No code changed.
 - 2026-12-18 — ChatGPT: Added `docs/ICE_ENEMIES.md` with three Ice Caverns regular enemies, a mini-boss, suggested wave schedules and Meshy prompts. Design notes only.
 - 2026-12-18 — ChatGPT: Added `docs/MULTIPLAYER_PLAN.md` with a line-numbered rules/rendering audit, 2–4 player ownership model, server approach, staged implementation jobs and risks. Design notes only.
+
+## 2026-12-18 — Claude: Chat branches merged; grip, shield and off-hand fixes (owner's playtest notes)
+- **Merged:** chat-mage-icons (painted Mage icons, 9/10, replace the code-drawn ones), chat-ice-enemies-plan (docs/ICE_ENEMIES.md: Snowcap Skipper swarm, Glaze Guard tank, Skittle Slinger ranged, The Tinselback mini-boss, with stats rows and Meshy prompts), chat-multiplayer-plan (docs/MULTIPLAYER_PLAN.md: Node WebSocket server owning one simulation per party, 12 steps starting with pulling rules out of main.js; needs a hosted server, weeks of work).
+- **Thumb:** the fist curls the thumb in toward the little finger (`THUMB` and the across factor in js/weapons.js); it no longer sticks up off the grip.
+- **Maces and axes** (`hold: 'haft'`): hand low on the handle, head up (Morningstar, Hand Axe, Battle Axe; were held by the head).
+- **Bows** (`hold: 'middle'`): gripped at the middle; the Ranger now uses the raised hold (`castPose`), so the bow stands upright in the game view. In the Bag's close-up the bow angles across the body (resting pose).
+- **Shields** (`shield: true`): strapped to the outside of the left forearm (`SHIELD` in js/weapons.js), and with a shield equipped the left arm holds a guard pose out in front (`GUARD` in js/heroModel.js), which the run and swing animations no longer move much.
+- **Orb, Grimoire, Skull:** placed at the palm centre instead of the wrist. The skull sits a little into the fingers.
+- **Totems:** shafts slimmed (`slim: .6`) so they poke through the fingers less.
+- Checked in Chrome (Bag close-up and game camera): all of the above; no page errors; lint clean.
+- Ratings: thumbs 8, maces/axes 8.5, shields 8.5 (the hand shows a little behind the shield), off-hands 8, bows 7.5 (upright in play, angled in the Bag close-up).

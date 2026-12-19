@@ -19,6 +19,7 @@ export const CLASSES = {
     identity: 'Line up packs with piercing arrows, lay down volleys and keep distance.',
     weapons: ['bow'], armor: 'medium',
     heldWeapon: 'longbow',
+    castPose: true,         // holds the bow up by its middle and raises it to shoot
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: [], powers: [],
     startingStats: { maxHp: 170, dmg: 20, crit: .14, ms: .05, regen: 1.8 },

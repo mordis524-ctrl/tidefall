@@ -48,6 +48,9 @@ function hairMaterial(mat, hex) {
 // Caster pose numbers (see pose() below). hold* = always, cast* = added at the peak of a cast.
 export const CAST = { seconds: .35, holdArm: [.45, 0, 0], holdFore: [0, 0, 0], castArm: [.85, 0, 0], castFore: [0, 0, 0] };
 
+// Shield guard pose (radians, bone's own axes), see guard() below.
+export const GUARD = { arm: [.7, 0, 0], fore: [0, 0, 1.2] };
+
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
@@ -63,6 +66,15 @@ export function createHero(player) {
     const k = hero.castT > 0 ? Math.sin(Math.PI * (1 - hero.castT / C.seconds)) : 0;
     arm.rotateX(C.holdArm[0] + k * C.castArm[0]); arm.rotateY(C.holdArm[1] + k * C.castArm[1]); arm.rotateZ(C.holdArm[2] + k * C.castArm[2]);
     fore.rotateX(C.holdFore[0] + k * C.castFore[0]); fore.rotateY(C.holdFore[1] + k * C.castFore[1]); fore.rotateZ(C.holdFore[2] + k * C.castFore[2]);
+  }
+  // SHIELD GUARD: with a shield equipped, the left arm holds it out in front (bone turns after the animation, so
+  // running and swinging barely move it). Numbers in GUARD below.
+  function guard(body) {
+    const arm = body.getObjectByName('mixamorigLeftArm'), fore = body.getObjectByName('mixamorigLeftForeArm');
+    if (!arm || !fore) return;
+    const G = globalThis.TF_GUARD || GUARD;
+    arm.rotateX(G.arm[0]); arm.rotateY(G.arm[1]); arm.rotateZ(G.arm[2]);
+    fore.rotateX(G.fore[0]); fore.rotateY(G.fore[1]); fore.rotateZ(G.fore[2]);
   }
   // HELD GEAR: the equipped weapon's model (falls back to the class weapon, then the Oathblade) and the off-hand.
   function holdGear(body) {
@@ -126,6 +138,7 @@ export function createHero(player) {
       mdl.mixer.update(dt);
       hero.fist?.apply();   // close the sword hand over the grip (the animations keep it open)
       if (caster) pose(mdl.body, dt);
+      if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
     },
   };
 }
