@@ -1419,3 +1419,10 @@ Lamps touched up, not browser-tested.
 - Save keeps edits in this browser and they apply in the game; **Copy for Claude** gives `{hero, pets}` JSON for Claude to write into `POSE_DEFAULTS`.
 - Meant for the pets whose heads look off to the side (the fox Pip and the pink one) without new Meshy models. Bosses can be added later the same way (any rigged model).
 - Checked in Chrome: hero and Pip load, the head bone turns, the copy text is right; `?play` and `?wave=3` load; check-pass-10 passes; lint clean. Rating 8/10 (sliders only, no drag rings; the hero always stands still in the editor).
+
+## 2026-12-18 — ChatGPT — Ranger, Rogue and Keeper skills (8/10)
+- Preserved the existing Q/W/E/R IDs and three rank upgrades per ability. Twelve new 160x160 transparent PNG badges under 17 KB each.
+- Ranger: Piercing Shot, slowing Arrow Rain, Quickstep (short reposition with pushback), Star Volley (staggering barrage).
+- Rogue: Twin Strike (two timed cuts in the aimed cone), Venom Cloud, Shadowstep, Nightfall (rapid slashes around the cast point). Lab recognizes arcMultiHit.
+- Keeper: Briar Lash briefly stuns, Pack Signal sends one spirit projectile with splash, Guardian Bond and Wildheart Bloom heal and shield the caster. Zero-range blinkImpact runs a stationary pulse and uses the existing E ward pool. The wards share the shield cap. Pack Signal is a single cast, not a persistent pet.
+- The class plan path returned 404, so the existing class catalog guided the kits. Fixed field damage ticking at expiration. All six edited JS modules passed node --check. Node simulations passed 192 casts across all four ranks at 30/60/144 FPS including Mage, plus Keeper ward and healing checks. Browser timed out connecting to the temporary Lab server. Next: review effects and balance in ?lab&cls=ranger, rogue and keeper. Move close for Twin Strike. Lab forces full HP, so check healing in combat.
