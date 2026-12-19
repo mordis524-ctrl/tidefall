@@ -59,7 +59,8 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - Keep changes small and focused on the task.
 - Don't rewrite systems you weren't asked to touch.
 - Test that the page loads with no console errors before saving.
-- Keep files focused. When `js/main.js` grows, move a self-contained system into its own module (next candidates: inventory/items UI, boss, enemies).
+- **File size rule (owner):** when a code file passes about 1,000 lines or mixes different systems, split it into smaller files with clear names (like js/boss/, js/pets/, js/zones/). Smaller files cost less usage to work on.
+- Keep files focused. When `js/main.js` grows, move a self-contained system into its own module (next candidates: inventory/items UI, enemy creation, the old generic boss code).
 
 ## When you finish
 1. Update `HANDOFF.md`: date, who you are (Claude or ChatGPT), what you changed, anything broken, suggested next step.
