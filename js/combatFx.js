@@ -79,9 +79,11 @@ function slash(ctx) {
   const {group, s, facing} = ctx;
   group.position.y += s.height;
   ribbon(ctx, s.radius, s.span, s.radius*s.thickness);
-  const echo = ribbon(ctx, s.radius*s.echoScale, s.span*.8, s.echoWidth);
-  echo.position.y = -.18;
-  echo.rotation.y = -.17;
+  for (let i = 1; i <= (s.echoes ?? 1); i++) {   // echo ribbons; higher levels add more
+    const echo = ribbon(ctx, s.radius*s.echoScale**i, s.span*(.88-.08*i), s.echoWidth);
+    echo.position.y = -.18*i;
+    echo.rotation.y = -.17*i;
+  }
   return k => {
     group.rotation.y = facing + s.sweep*(k-.5);
     group.scale.setScalar(.76 + .24*ease(k));
@@ -627,6 +629,10 @@ export function combatFx(addFx, texture) {
     group.position.copy(origin);
     group.rotation.y = facing;
     const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake});
+    // Level extras (set in an animation's levels): extraSparks = one more spark burst (negative gravity floats up);
+    // also = other looks played with it, e.g. a shockwave ring (inherit scales their radius from this look's radius).
+    if (s.extraSparks) sparks(origin, s.extraSparks);
+    for (const x of s.also ?? []) play(x.id, {origin, facing, actor, overrides: {...x.overrides, ...(x.inherit ? {radius: s.radius*x.inherit} : {})}});
     const height = group.position.y-origin.y;
     addFx(group,s.duration,(_,k) => {
       if (actor?.done) { group.visible = false; return; }   // a projectile that already hit stops drawing
@@ -639,8 +645,8 @@ export function combatFx(addFx, texture) {
   }
 
   // Contact sparks belong to the hit feedback in main, independent of the equipped swing.
-  function strike(origin, target) {
-    play(choices.basic ?? defaults.basic,{origin,facing:Math.atan2(target.x-origin.x,target.z-origin.z)});
+  function strike(origin, target, level = 1) {
+    play(choices.basic ?? defaults.basic,{origin,level,facing:Math.atan2(target.x-origin.x,target.z-origin.z)});
   }
 
   function cast(slot, player, ability, facing=player.rotation.y) {
@@ -650,7 +656,8 @@ export function combatFx(addFx, texture) {
       if (slot === 'W' || slot === 'Space') overrides.duration = ability.durationSeconds;
       if (slot === 'E' || slot === 'R') overrides.radius = ability.radiusM;
     }
-    play(id,{origin:player.position, facing, overrides,
+    // ability rank 0-3 shows as look level 1-4 (bigger and brighter as the skill is ranked up)
+    play(id,{origin:player.position, facing, overrides, level: (ability?.rank ?? 0) + 1,
       actor:slot === 'W' || slot === 'Space' ? player : null});
   }
 

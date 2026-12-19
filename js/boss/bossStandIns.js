@@ -33,6 +33,8 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
     play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, actor: o.actor, level: o.level || 1, overrides: o.overrides || {} });
     return true;
   }
+  // Falling looks (icicleBurst, glacierDrop) land `fall` of the way through their duration: start them that much early.
+  const lead = id => { const a = ANIMATIONS.find(x => x.id === id)?.settings; return a?.fall ? a.fall * a.duration : .35; };
   function add(obj, life, upd, onEnd) {
     if (obj) scene.add(obj);
     const it = { obj, life, t: 0, upd, onEnd, gone: false, remove() { it.t = it.life; } };
@@ -90,8 +92,8 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
   }
 
   // ---- Hammer Slam ----
-  function runes(id, actor, time, level) {
-    if (lib(id, actor.position.x, actor.position.z, { actor, level, overrides: { duration: time } })) return;
+  function runes(id, actor, time, level, anchor) {
+    if (lib(id, actor.position.x, actor.position.z, { actor, level, overrides: anchor ? { duration: time, anchor } : { duration: time } })) return;
     const g = new THREE.Group(); const marks = [];
     for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col([1.2, 2.2, 3.2]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(.7); g.add(s); marks.push(s); }
     add(g, time, (k, t) => {
@@ -112,7 +114,7 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
   function mistRing(id, x, z, speed, maxR, width, level) {
     sfx('frostMist');
     const life = maxR / speed;
-    if (lib(id, x, z, { level, overrides: { speed, maxRadius: maxR, height: width * 1.6, duration: life } })) return;
+    if (lib(id, x, z, { level, overrides: { speed, maxRadius: maxR } })) return;
     const g = atGround(new THREE.Group(), x, z, .05);
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.4, 64, 1, true).translate(0, .7, 0), basic([.45, .7, 1], .45, { blending: THREE.AdditiveBlending }));
     const foot = new THREE.Mesh(GEO.ring, basic([.9, 1.3, 1.8], .8)); g.add(wall, foot);
@@ -129,8 +131,8 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
       add(g, time, (k, t) => { shadow.scale.setScalar(Math.max(.01, r * k)); shadow.material.opacity = .25 + .4 * k; rim.material.opacity = .5 + .5 * Math.abs(Math.sin(t * 16)); });
     }
     // the icicle itself falls in during the last 0.35 s, then bursts
-    const fall = .35;
-    if (has(ids.burst)) add(null, Math.max(0, time - fall), null, () => lib(ids.burst, x, z, { level, overrides: { radius: r } }));
+    const fall = has(ids.burst) ? lead(ids.burst) : .35;
+    if (has(ids.burst)) add(null, Math.max(.01, time - fall), null, () => lib(ids.burst, x, z, { level }));
     else {
       const m = new THREE.Mesh(GEO.icicle, ice(.85));
       add(m, time, (k, t) => { const f = Math.max(0, (t - (time - fall)) / fall); m.visible = f > 0; m.position.set(x, groundY(x, z) + 14 * (1 - f), z); },
@@ -147,8 +149,8 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
   // ---- Avalanche ----
   function glacier(ids, x, z, r, time, level) {
     lib(ids.warn, x, z, { level, overrides: { shape: 'circle', radius: r, duration: time } }) || warnCircle(null, x, z, r, time);
-    const fall = .45;
-    if (has(ids.glacier)) { add(null, Math.max(0, time - fall), null, () => lib(ids.glacier, x, z, { level, overrides: { radius: r } })); return; }
+    const fall = has(ids.glacier) ? lead(ids.glacier) : .45;
+    if (has(ids.glacier)) { add(null, Math.max(.01, time - fall), null, () => lib(ids.glacier, x, z, { level })); return; }
     const m = new THREE.Mesh(GEO.glacier, ice(.85)); const S = [2.3, 1.9, 2.3]; m.scale.set(...S);
     add(m, time + .75, (k, t) => {
       const f = Math.min(1, Math.max(0, (t - (time - fall)) / fall)); m.visible = f > 0;
@@ -196,16 +198,23 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
 
   // ---- phase 3 blizzard crust: a ring from `inner` outward ----
   function crust(id) {
+    let inner = 30, cx = 0, cz = 0, replay = 0, done = false;
+    if (has(id)) {
+      // one long look that reads the live radius every frame; replayed before it runs out
+      const anchor = { get position() { return { x: cx, y: groundY(cx, cz), z: cz }; }, get done() { return done; } };
+      return {
+        set(x, z, r, dt) { cx = x; cz = z; inner = r; replay -= dt;
+          if (replay <= 0) { replay = 58; lib(id, x, z, { actor: anchor, overrides: { innerRadius: () => inner, radius: 32, duration: 60 } }); } },
+        remove() { done = true; },
+      };
+    }
     const m = new THREE.Mesh(GEO.crust, basic([1.7, 2.1, 2.6], 0)); scene.add(m);
     const edge = new THREE.Mesh(GEO.thinRing, basic([2.6, 2.8, 3.2], 0)); scene.add(edge);
-    let replay = 0;
     return {
-      set(x, z, inner, dt, alpha = 1) {
+      set(x, z, r, dt, alpha = 1) {
         const y = groundY(x, z) + .09; m.position.set(x, y, z); edge.position.set(x, y + .01, z);
-        // crust ring: inner edge at `inner` (geometry inner radius is 1, so scale = inner)
-        m.scale.set(inner, 1, inner); edge.scale.setScalar(inner);
+        m.scale.set(r, 1, r); edge.scale.setScalar(r);
         m.material.opacity = .42 * alpha; edge.material.opacity = (.6 + .3 * Math.sin(performance.now() / 160)) * alpha;
-        replay -= dt; if (replay <= 0 && has(id)) { replay = 2; lib(id, x, z, { overrides: { innerRadius: inner, duration: 2.2 } }); }
       },
       remove() { dispose(m); dispose(edge); },
     };
@@ -221,7 +230,7 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
     return {
       play(id, color, strength, fadeIn, hold, fadeOut) {
         if (lib(id, 0, 0, { overrides: { color, strength, fadeIn, hold, fadeOut } })) return;
-        save(); tint.set(color); anim = { t: 0, strength, fadeIn, hold, fadeOut };
+        save(); tint.setRGB(color[0], color[1], color[2]); anim = { t: 0, strength, fadeIn, hold, fadeOut };
       },
       update(dt) {
         if (!anim) return; anim.t += dt; const a = anim, t = a.t;

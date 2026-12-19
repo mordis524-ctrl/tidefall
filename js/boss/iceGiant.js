@@ -65,13 +65,13 @@ export function createIceGiant(env) {
     } else if (kind === 'W') {
       const w = K.W;
       looks.warnCircle(w.look.warn, x, z, w.radiusM, w.windup, lvl);
-      looks.runes(w.look.runes, actorOf(e), w.windup, lvl);
+      looks.runes(w.look.runes, actorOf(e), w.windup, lvl, e.mace?.mace?.userData.core);
       e.slam = { t: 0, time: w.windup };            // drives the troll's slam pose (js/trollMotion.js)
       e.act = { kind, t: 0, x, z, landed: false };
       e.face = ang; e.cds.W = cd(w.cooldown);
     } else if (kind === 'E') {
       const k = K.E, n = Math.max(k.icicles[ph()], 6);
-      looks.mood.play(k.look.mood, '#7d9cd6', .45, .5, 3.2, .8);
+      looks.mood.play(k.look.mood, [.05, .1, .3], .34, .5, 3.2, .8);
       sfx('roar'); toast('Icefall! Watch for the shadows');
       for (let i = 0; i < n; i++) {
         let tx, tz;
@@ -87,7 +87,7 @@ export function createIceGiant(env) {
     } else if (kind === 'R') {
       const r = K.R; pendingR = false;
       sfx('roar'); banner('Avalanche! Get in a golden circle!'); env.shake(.3);
-      looks.mood.play(r.look.mood, '#2c4a9a', .85, .4, r.windup, 1.2);
+      looks.mood.play(r.look.mood, [.015, .049, .24], .58, .4, r.windup, 1.2);
       // safe circles: one near you, the others spread around the arena
       const safe = [];
       for (let i = 0; i < r.safeCircles; i++) {
@@ -270,6 +270,7 @@ export function createIceGiant(env) {
     fire(kind) { if (!boss || boss.dead) return; if (boss.act) { boss.slam = null; boss.lift = 0; finish(boss); } boss.stun = 0; boss.gcd = 0; begin(kind); },
     setAi(on) { ai = on; }, get ai() { return ai; },
     heal() { if (boss) boss.hp = boss.max; },
+    skipBlizzard(sec) { if (blizzard) blizzard.t += sec; },   // for automated checks
   };
 
   return { start, think, update, constrain, clear, test, get boss() { return boss; } };

@@ -9,24 +9,49 @@ const slash = { color: ice, edge: white, glow: 1, thickness: .29, echoWidth: .09
 const sparks = { size: .45, duration: .7, gravity: 9, speed: [2, 5] };
 
 export const ANIMATIONS = [
-  { id: 'strike', name: 'Sword strike', draw: 'slash', levels: {}, settings: {
+  { id: 'strike', name: 'Sword strike', draw: 'slash', levels: {
+    2: { glow: 1.25, thickness: .33, radius: 2.15, echoWidth: .11 },
+    3: { glow: 1.45, thickness: .36, radius: 2.3, echoes: 2, echoWidth: .13 },
+    4: { glow: 1.7, thickness: .4, radius: 2.45, echoes: 3, echoWidth: .14, edge: [3, 2.7, 2],
+      extraSparks: { ...sparks, color: [.7, 1.8, 3], height: .9, count: 10, size: .4, duration: .9, gravity: -.4, speed: [.8, 2] } } }, settings: {
     ...slash, radius: 2, span: 1.55, duration: .2
   } },
-  { id: 'cleave', name: 'Cleave', draw: 'slash', levels: {}, settings: {
+  { id: 'cleave', name: 'Cleave', draw: 'slash', levels: {
+    2: { glow: 1.25, thickness: .33, radius: 3.65, echoes: 2, echoWidth: .11 },
+    3: { glow: 1.45, thickness: .37, radius: 3.9, span: 2.3, echoes: 2, echoWidth: .13,
+      extraSparks: { ...sparks, color: [1.4, 2.2, 3], height: .9, count: 18, size: .42, duration: .8, gravity: 5, speed: [2.5, 5] } },
+    4: { glow: 1.7, thickness: .41, radius: 4.15, span: 2.45, echoes: 3, echoWidth: .15, edge: [3, 2.7, 2],
+      extraSparks: { ...sparks, color: [.6, 1.7, 3], height: .7, count: 34, size: .4, duration: 1.7, gravity: -.6, speed: [1, 2.6] } } }, settings: {
     ...slash, radius: 3.4, span: Math.PI * 2 / 3, duration: .32
   } },
-  { id: 'spin', name: 'Spinning blades', draw: 'spin', levels: {}, settings: {
+  { id: 'spin', name: 'Spinning blades', draw: 'spin', levels: {
+    2: { glow: 1.15, thickness: .46 },
+    3: { glow: 1.3, thickness: .48, count: 4 },
+    4: { glow: 1.5, thickness: .5, count: 5, edge: [3, 2.7, 2],
+      extraSparks: { ...sparks, color: [.6, 1.7, 3], height: .8, count: 18, size: .3, duration: 1.3, gravity: -.5, speed: [1, 2.5] } } }, settings: {
     color: ice, edge: white, glow: 1, radius: 3, count: 3, span: 2.6, thickness: .42,
     rise: .48, height: .42, spacing: .29, inset: .16, opacity: .84,
     duration: ABILITIES.spinAttack.base.durationSeconds, speed: 18
   } },
-  { id: 'impact', name: 'Jump impact', draw: 'impact', levels: {}, settings: {
+  { id: 'impact', name: 'Jump impact', draw: 'impact', levels: {
+    2: { glow: 1.15, count: 14, shardLength: 1.15, burst: { ...sparks, color: [1.6, 1.4, 1.1], height: .4, count: 26 } },
+    3: { glow: 1.3, count: 16, shardLength: 1.3, lift: .55, burst: { ...sparks, color: [1.6, 1.4, 1.1], height: .4, count: 32 },
+      also: [{ id: 'wave', inherit: 1.2, overrides: { color: ice, count: 1, duration: .6 } }] },
+    4: { glow: 1.5, count: 20, shardLength: 1.5, lift: .65, burst: { ...sparks, color: [1.8, 1.6, 1.2], height: .4, count: 40 },
+      also: [{ id: 'wave', inherit: 1.3, overrides: { color: ice, count: 2, duration: .75 } },
+        { id: 'wave', inherit: .9, overrides: { color: gold, edge: [4, 3.1, 1.5], count: 1, duration: .5 } }] } }, settings: {
     color: ice, edge: white, glow: 1, count: 12, thickness: .26, rise: .48, span: 5.8,
     radius: ABILITIES.jumpAttack.base.radiusM, duration: .48, height: .2,
     shardWidth: .105, shardLength: 1, lift: .43,
     burst: { ...sparks, color: [1.6, 1.4, 1.1], height: .4, count: 20 }
   } },
-  { id: 'warCry', name: 'War Cry', draw: 'warCry', levels: {}, settings: {
+  { id: 'warCry', name: 'War Cry', draw: 'warCry', levels: {
+    2: { glow: 1.45, count: 40, dustCount: 30 },
+    3: { glow: 1.6, count: 48, dustCount: 34, flashSize: 7,
+      extraSparks: { ...sparks, color: gold, height: 1.6, count: 14, size: .38, duration: 1, gravity: -1, speed: [1, 2.4] } },
+    4: { glow: 1.8, count: 56, dustCount: 40, flashSize: 8,
+      extraSparks: { ...sparks, color: gold, height: 2.2, count: 28, size: .42, duration: 1.3, gravity: -1.2, speed: [1, 3] },
+      also: [{ id: 'wave', inherit: 1, overrides: { color: gold, edge: [4, 3.1, 1.5], count: 2, duration: .7 } }] } }, settings: {
     radius: ABILITIES.warCry.base.radiusM, duration: .74, color: gold, edge: [4, 3.1, 1.5],
     glow: 1.3, thickness: .14, echoDelay: .09, flashSize: 6, flashDuration: .15,
     dust: [1, .58, .29], dustCount: 26, dustSize: 1.7, debris: [.48, .21, .1],
@@ -176,8 +201,8 @@ ANIMATIONS.push(
     count: 6, thickness: .05, segments: 4, puddle: 1.6, crackStart: .24
   }, { count: 8, height: 2.1 }, { count: 10, height: 2.4 }),
   boss('glacierDrop', 'Avalanche glacier', {
-    ...fracture, ...fog, duration: 3.25, radius: 2.95, height: 7, facets: 7,
-    altitude: 17, fall: .23, meltAt: .64, wave: 11, shake: .42, shakeDuration: .52,
+    ...fracture, ...fog, duration: 2.3, radius: 1.9, height: 4.6, facets: 7,
+    altitude: 17, fall: .23, meltAt: .42, wave: 11, shake: .42, shakeDuration: .52,
     peaks: 9, count: 72, spread: 7, lift: 4.5, shardSize: .26, puffs: 78, puffSize: 3.25
   }, { peaks: 12, count: 88 }, { peaks: 15, count: 108 }),
   boss('safeCircle', 'Safe zone', {
