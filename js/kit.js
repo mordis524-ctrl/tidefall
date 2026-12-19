@@ -1,3 +1,4 @@
+import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.

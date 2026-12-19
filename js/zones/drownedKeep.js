@@ -49,6 +49,10 @@ export const DROWNED_KEEP = {
     { type: 'wreck', x: 15, z: 44 },
     { type: 'sea', z: 60 },
     { type: 'motes' },
+    ...[[-14,-16],[12,-16],[-16,-5],[16,1],[-16,11],[16,12],[-12,16],[12,16]]
+      .map(([x,z])=>({type:'reefGarden',x,z})),
+    ...[[-16,34,12],[8,38,8],[29,37,14],[-28,-32,11],[21,-34,14],[-39,6,13],[39,-3,10]]
+      .map(([x,z,height])=>({type:'watchSpire',x,z,height})),
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ],
 };

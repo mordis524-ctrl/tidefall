@@ -5,6 +5,10 @@ import { TOWN_PROPS } from './kit/townKit.js';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export const PALETTE = [
+  { group: 'tide scenery', items: [
+    { label: 'Sea fan garden', piece: { type: 'reefGarden' } },
+    { label: 'Offshore watch spire', piece: { type: 'watchSpire' } },
+  ] },
   { group: 'Glacier', items: [
     { label: 'Frozen cascade', piece: { type: 'iceCascade' } },
     { label: 'Aurora vein', piece: { type: 'auroraVein' } },

@@ -1473,3 +1473,9 @@ Lamps touched up, not browser-tested.
 - 8.5/10. North falls 9, central frost and southern approach 8, side shelves 8. Mist sprites, crystal fans, snow caps, pines and luminous veins use existing lighting and snow. No new solid objects on the fighting floor. Check vein depth against lake surfaces and north arch sightline.
 - Test http://localhost:8000/?play&zone=iceCaverns
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
+
+
+## 2026-12-19 — ChatGPT — Add reef gardens and dusk watch lights to Drowned Keep
+- 8.5/10. Court 9, wall gardens 8, skyline and dock 8.5. Preserved original layout and spawns. Low accents are passable. Check lighthouse visibility in fog and side approaches.
+- Test http://localhost:8000/?play&zone=drownedKeep
+- Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
