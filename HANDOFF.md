@@ -1450,3 +1450,9 @@ Lamps touched up, not browser-tested.
 - Checked in Chrome: three dyes idle, side-view run vs normal hero, neck and wrists close up, helm + kite shield, Mage staff with Gilded Plate, ?gear=Shadow Plate,Knight Helm equips and shows on the sheet; no page errors; lint clean.
 - Rating 8.5/10. Below 9: the Knight Helm card picture is a plain grey placeholder and the helm sits a little off the face (tune in the Grip Editor, Helmets type); a small skin patch shows at the collar on the chest card pictures; the run's planted foot can hover about 3 cm on some frames (knight legs are longer).
 
+## 2026-12-18 — Claude: Chat's asset scout reviewed and merged; armor set rules
+- chat-asset-scout (30 CC0 Quaternius props): **15 Keep, 15 Drop**, batch 6/10. Seven files were broken (scrambled data cut off at 180 KB: bag, book 7, book stack 2, wooden chest, large pouch, wooden shield, bronze sword), the size column was wrong, the helmet was a byte-for-byte copy of our knight helmet, and several were near duplicates. Kept: books, coins, keys, chalice, three potions, a scroll, a small bottle (7/10, a little dark; tint when placing). Dropped files deleted; docs/ASSET_QUEUE.md marked.
+- Owner's armor set rules written into AGENTS.md (whole-model sets; heavy = own helm and covered face; light = hero face, no helm or hat; standard hands later).
+- Next for Chat (prompt given to the owner, posted when Chat's limit resets): painted Mage badges (firebolt/frostnova/arcstep/stormfall *_painted.png) and docs/design/ARMOR_SETS.md (10 sets with Meshy prompts). Then: first pass of the asset catalog with tags.
+- Suggested next for Claude: an `own head` / `hero face` switch per outfit (js/data/armor.js) for the first fully helmed Meshy set.
+
