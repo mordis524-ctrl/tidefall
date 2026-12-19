@@ -12,6 +12,8 @@ const HERO_M_ANIMS={idle:{url:'assets/models/anim_m_idle.glb',upperOnly:true},sl
 const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9},iceTroll:{url:'assets/models/ice_troll.glb',height:2},
   heroF:{url:'assets/models/hero_f.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroM:{url:'assets/models/hero_m.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   heroFRobe:{url:'assets/models/hero_f_robe.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroMRobe:{url:'assets/models/hero_m_robe.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
+  // armor outfits (chest piece = the whole look): Meshy model rigged by Meshy, run clip borrowed from hero_m
+  heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true}};
 const gltfLoader=new GLTFLoader();

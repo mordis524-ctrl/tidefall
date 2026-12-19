@@ -7,11 +7,13 @@ import { WEAPONS, equipWeapon, equipOffhand, equipArmor, clearHands, fistOf } fr
 import { GRIPS, rad, fistFor, typeOf } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
+import { ARMOR } from './data/armor.js';
+import { dyeMaterial } from './armorDye.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
   f: { adventurer: 'heroF', robe: 'heroFRobe' },
-  m: { adventurer: 'heroM', robe: 'heroMRobe' },
+  m: { adventurer: 'heroM', robe: 'heroMRobe', knight: 'heroMKnight' },   // knight = armor outfit (no female model yet)
 };
 export const OUTFITS = [{ id: 'adventurer', name: 'Adventurer' }, { id: 'robe', name: 'Mage robe' }];
 export const HAIR_COLORS = [null, '#2b1d16', '#5a3418', '#c2552a', '#e8c06a', '#f2efe6', '#3a6fd8', '#c04fd0'];
@@ -50,6 +52,10 @@ function hairMaterial(mat, hex) {
 
 
 
+// The worn chest piece that changes the whole look, if any: { outfit, dye }.
+function outfitOf(gear) { for (const a of gear?.armor || []) if (ARMOR[a]?.outfit) return ARMOR[a]; return null; }
+const wearKey = gear => { const w = outfitOf(gear); return w ? w.outfit + ':' + (w.dye || '') : ''; };
+
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
@@ -83,10 +89,11 @@ export function createHero(player) {
     const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
     equipWeapon(body, w, 'Right');
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
-    for (const a of hero.gear?.armor || []) equipArmor(body, a);
+    for (const a of hero.gear?.armor || []) if (!ARMOR[a]?.outfit) equipArmor(body, a);   // outfit armor is the body itself
   }
   function build() {
-    const look = hero.look; const key = HERO_LOOKS[look.body]?.[look.outfit] || 'heroM';
+    const look = hero.look; const wear = outfitOf(hero.gear);
+    const key = (wear && HERO_LOOKS[look.body]?.[wear.outfit]) || HERO_LOOKS[look.body]?.[look.outfit] || 'heroM';
     const def = MODELS[key];
     if (!def || def.failed) { oldHero(true); hero.fallback = true; return true; }   // no model file: fall back to the code-built hero
     if (!def.ready) return false;
@@ -94,6 +101,8 @@ export function createHero(player) {
     markHead(def);
     const mdl = spawnModel(key); if (!mdl) return false;
     if (look.hair) mdl.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) o.material = hairMaterial(o.material, look.hair); });
+    if (wear?.dye && key === HERO_LOOKS[look.body]?.[wear.outfit]) mdl.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) o.material = dyeMaterial(o.material, wear.dye); });
+    hero.wearKey = wearKey(hero.gear);
     mdl.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
     player.add(mdl.body); hero.mdl = mdl; hero.key = key;
     oldHero(false);   // hide the old code-built hero (keeps the ground ring)
@@ -118,6 +127,7 @@ export function createHero(player) {
     setGear(gear) {
       const key = (gear.weapon || '') + '|' + (gear.off || '') + '|' + (gear.armor || []).join(',');
       if (key === hero.gearKey) return; hero.gearKey = key; hero.gear = gear;
+      if (hero.look && wearKey(gear) !== hero.wearKey) { hero.pending = !build(); return; }   // new armor outfit or dye: swap the body
       if (hero.mdl) holdGear(hero.mdl.body);
     },
     get ready() { return !!hero.mdl || !!hero.fallback; },
