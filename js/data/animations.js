@@ -127,6 +127,83 @@ export const ANIMATIONS = [
   } }
 ];
 
+
+// Boss looks have independent draw ids. Increase intensity without changing
+// attack footprints or timing. The fight supplies those as play() overrides.
+function boss(id, name, options, second = {}, third = {}) {
+  const settings = {
+    color: [.018, .43, 1.67], edge: [.82, 1.47, 1.92], shadow: [.004, .012, .082],
+    glow: 1, haloStrength: .44, ...options
+  };
+  return { id, name, draw: id, settings, levels: {
+    1: {}, 2: { glow: 1.09, ...second }, 3: { glow: 1.18, ...third }
+  } };
+}
+const sanctuary = { color: [2.1, .86, .08], edge: [3, 2.55, 1.34], shadow: [.27, .083, .01] };
+const fracture = { count: 24, spread: 2.2, lift: 1.8, shardSize: .14, thickness: .072 };
+const fog = { puffs: 42, puffSize: 1.85, drift: 1.7, opacity: .58, mistColor: [.39, .79, 1.05] };
+ANIMATIONS.push(
+  boss('bossTelegraph', 'Boss ground warning', {
+    shape: 'circle', duration: 1, radius: 3.4, innerRadius: 2, length: 7, width: 2.3,
+    span: 1.45, thickness: .12, opacity: .58, pulse: 8, ticks: 12
+  }, { ticks: 16 }, { ticks: 20 }),
+  boss('iceFrostCreep', 'Frost creep', {
+    duration: 1.14, length: 7.5, width: 1.68, thickness: .14, count: 38, size: .105, branches: 16, travel: .8
+  }, { count: 52, branches: 20 }, { count: 72, branches: 26 }),
+  boss('iceSpike', 'Ice spike', {
+    ...fracture, duration: 1.38, radius: .78, height: 4.3, rise: .16, breakAt: .57, facets: 6
+  }, { height: 4.9, count: 31 }, { height: 5.45, count: 40 }),
+  boss('iceHammerRunes', 'Hammer runes', {
+    duration: 1.3, radius: 1.54, height: 2.55, count: 8, size: .42, thickness: .069, speed: 2.7, tilt: .42
+  }, { count: 10, speed: 3.2 }, { count: 12, speed: 4 }),
+  boss('iceCrack', 'Hammer slam crack', {
+    ...fog, duration: 1.35, radius: 5.3, thickness: .091, count: 9, segments: 7,
+    shake: .21, shakeDuration: .26, lift: 1.3, burst: .21
+  }, { count: 11, puffs: 52 }, { count: 14, puffs: 64 }),
+  boss('iceMistRing', 'Frost mist wall', {
+    ...fog, duration: 2.4, speed: 5, maxRadius: 12, height: 1.72,
+    thickness: .16, puffs: 84, count: 78, size: .075
+  }, { height: 2, puffs: 98 }, { height: 2.32, puffs: 118 }),
+  boss('icicleMark', 'Icicle shadow', {
+    duration: 1, radius: 1.52, thickness: .085, opacity: .81, ticks: 4, pulse: 6
+  }, { ticks: 6 }, { ticks: 8 }),
+  boss('icicleBurst', 'Icicle impact', {
+    ...fracture, duration: 1.08, radius: .52, height: 3.6, altitude: 10, fall: .34,
+    facets: 6, splash: 2.3
+  }, { count: 32, height: 4.3 }, { count: 45, height: 5.1 }),
+  boss('iceChunk', 'Ice chunk', {
+    duration: 4, radius: 1.07, height: 1.86, facets: 6, meltAt: .68,
+    count: 6, thickness: .05, segments: 4, puddle: 1.6, crackStart: .24
+  }, { count: 8, height: 2.1 }, { count: 10, height: 2.4 }),
+  boss('glacierDrop', 'Avalanche glacier', {
+    ...fracture, ...fog, duration: 3.25, radius: 2.95, height: 7, facets: 7,
+    altitude: 17, fall: .23, meltAt: .64, wave: 11, shake: .42, shakeDuration: .52,
+    peaks: 9, count: 72, spread: 7, lift: 4.5, shardSize: .26, puffs: 78, puffSize: 3.25
+  }, { peaks: 12, count: 88 }, { peaks: 15, count: 108 }),
+  boss('safeCircle', 'Safe zone', {
+    ...sanctuary, duration: 3, radius: 2.7, thickness: .14, opacity: .58, pulse: 4,
+    count: 22, size: .12, height: 1.25, ticks: 8
+  }, { count: 30 }, { count: 38 }),
+  boss('frozenSolid', 'Frozen solid', {
+    ...fracture, duration: 2, radius: 1.08, height: 2.55, breakAt: .82, rise: .1, facets: 5, opacity: .43
+  }, { count: 32 }, { count: 44 }),
+  boss('blizzardCrust', 'Blizzard edge', {
+    duration: 5, radius: 9, innerRadius: 5.6, thickness: .18, height: 2.5,
+    speed: 1.12, count: 205, size: .105, teeth: 90, opacity: .57
+  }, { count: 265, speed: 1.35 }, { count: 330, speed: 1.65 }),
+  boss('freeHitShine', 'Free hits shine', {
+    ...sanctuary, duration: 3, radius: 2.13, height: 4.2, count: 30,
+    size: .23, pulse: 4, speed: .54, thickness: .075, opacity: .58
+  }, { count: 36 }, { count: 42 }),
+  boss('bossDizzy', 'Dizzy', {
+    ...sanctuary, duration: 3, radius: 1.38, height: 5.1, count: 4,
+    size: .39, speed: 3.25, thickness: .055, tilt: .22
+  }, { count: 5 }, { count: 6 }),
+  boss('arenaTint', 'Arena mood', {
+    duration: 3, color: [.015, .049, .24], strength: .52, fadeIn: .52, hold: 1.74, fadeOut: .74
+  }, { strength: .59 }, { strength: .66 })
+);
+
 export const SLOTS = [
   ['basic', 'Basic attack', 'strike'], ['Q', 'Cleave', 'cleave'], ['W', 'Spin Attack', 'spin'],
   ['E', 'Jump Attack', 'impact'], ['R', 'War Cry', 'warCry'], ['Space', 'Dodge', 'dodge'],
