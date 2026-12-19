@@ -5,8 +5,12 @@
 // Defaults are here; the owner's edits are kept per browser (localStorage tf_poses_v1) and layered on top.
 // "Copy for Claude" in the editor prints the edits so they can be written into POSE_DEFAULTS.
 export const POSE_DEFAULTS = {
-  hero: {},
-  pets: {},   // petId (js/data/meshyPets.js): { boneName: [nod, turn, tilt] }
+  // The owner's poses, set in the Pose Editor (2026-12-18).
+  hero: { mixamorigHead: [-8, -18, -2] },
+  pets: {   // petId (js/data/meshyPets.js): { boneName: [nod, turn, tilt] }
+    pip: { neck1: [0, -60, 0], jaw_01: [0, 28, 7], jaw_02: [0, 28, 7] },
+    kip: { head: [0, -40, 0] },
+  },
 };
 
 const KEY = 'tf_poses_v1';

@@ -1419,3 +1419,8 @@ Lamps touched up, not browser-tested.
 - Save keeps edits in this browser and they apply in the game; **Copy for Claude** gives `{hero, pets}` JSON for Claude to write into `POSE_DEFAULTS`.
 - Meant for the pets whose heads look off to the side (the fox Pip and the pink one) without new Meshy models. Bosses can be added later the same way (any rigged model).
 - Checked in Chrome: hero and Pip load, the head bone turns, the copy text is right; `?play` and `?wave=3` load; check-pass-10 passes; lint clean. Rating 8/10 (sliders only, no drag rings; the hero always stands still in the editor).
+
+## 2026-12-18 — Claude: owner grips and poses are now the defaults
+- Owner's Grip Editor edits written into `GRIP_DEFAULTS` (js/data/grips.js): default fingers, and placement for every type (swords, two-handed swords, axes, maces, daggers, staffs, totems, bows, shields, orbs, books, skulls; the sword and skull types have their own fingers). Helmet type nudge kept.
+- Owner's Pose Editor edits written into `POSE_DEFAULTS` (js/data/poses.js): hero head [-8, -18, -2]; Pip neck1 and both jaw bones; Kip head.
+- Loads with no errors (?play with gear, ?grip); lint clean.
