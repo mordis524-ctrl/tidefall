@@ -131,20 +131,22 @@ export function createAbilityEngine(world) {
     let x = aim.x, z = aim.z; const d = Math.hypot(x - c.x, z - c.z), max = a.castRangeM ?? 10;
     if (d > max) { x = c.x + (x - c.x) / d * max; z = c.z + (z - c.z) / d * max; }
     const R = a.radiusM ?? 4, every = a.tickSeconds ?? .5;
-    let left = a.durationSeconds ?? 3, tick = 0;
-    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration: left } });
+    const duration = a.durationSeconds ?? 3;
+    let elapsed = 0, pulse = 0;
+    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration } });
     world.sound(a.look?.sound ?? 'warcry');
     live.push({ update: dt => {
-      left -= dt; tick -= dt;
-      if (tick <= 0 && left > -1e-6) {
-        tick += every;
+      elapsed += dt;
+      // Count from time zero, excluding the end boundary even on a long frame.
+      while (every > 0 && pulse * every < duration && pulse * every <= elapsed) {
+        pulse++;
         const inside = world.targets().filter(t => Math.hypot(t.x - x, t.z - z) <= R + t.r);
         const at = inside.length ? inside[Math.floor(Math.random() * inside.length)] : (() => { const ang = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R; return { x: x + Math.cos(ang) * r, z: z + Math.sin(ang) * r }; })();
         world.look(a.look?.tick, { x: at.x, z: at.z, level: c.level });
         if (a.look?.tickSound) world.sound(a.look.tickSound);
         blast({ ...a, look: { ...a.look, impact: null } }, c, x, z, R, a.damageMultiplierPerTick ?? .5);
       }
-      return left <= 0;
+      return elapsed >= duration;
     }, stop() {} });
     return true;
   }
