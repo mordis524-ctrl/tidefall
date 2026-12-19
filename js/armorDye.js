@@ -4,11 +4,11 @@
 // soft shine that follows the light, stronger for fancier dyes. Skin, hair and leather are left alone.
 import * as THREE from 'three';
 
-// metal / cloth = new colors, shine = 0..1 extra highlight on metal, glow = faint self-light on metal
+// metal / cloth = new colors, glove = leather color of the hero's gloved hands (js/outfitGraft.js), shine = 0..1 extra highlight on metal, glow = faint self-light on metal
 export const DYES = {
-  iron: { name: 'Iron', metal: '#c9d2dc', cloth: '#2f5fb8', shine: .25, glow: 0 },
-  gold: { name: 'Gilded', metal: '#d99a1e', cloth: '#b8263a', shine: .55, glow: .08 },
-  dark: { name: 'Shadow', metal: '#353048', cloth: '#2a1840', shine: .45, glow: .1 },
+  iron: { name: 'Iron', metal: '#c9d2dc', cloth: '#2f5fb8', glove: '#5a3b26', shine: .25, glow: 0 },
+  gold: { name: 'Gilded', metal: '#d99a1e', cloth: '#b8263a', glove: '#6e2230', shine: .55, glow: .08 },
+  dark: { name: 'Shadow', metal: '#353048', cloth: '#2a1840', glove: '#2b2233', shine: .45, glow: .1 },
 };
 
 const cache = new Map();

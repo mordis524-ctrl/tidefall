@@ -9,6 +9,7 @@ import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
 import { ARMOR } from './data/armor.js';
 import { dyeMaterial } from './armorDye.js';
+import { maskBody, gloveMaterial, createGraft, addCuffs } from './outfitGraft.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -59,7 +60,7 @@ const wearKey = gear => { const w = outfitOf(gear); return w ? w.outfit + ':' + 
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
-  const oldHero = show => { for (const c of player.children) if (c !== hero.mdl?.body && !keep(c)) c.visible = show; };
+  const oldHero = show => { for (const c of player.children) if (c !== hero.mdl?.body && c !== hero.parts?.body && !keep(c)) c.visible = show; };
 
   // CASTER POSE (Mage, Keeper): the staff is held upright at the side, and each cast thrusts it forward and up.
   // Applied on top of the animation, after the mixer, as extra bone turns (radians, bone's own axes).
@@ -84,7 +85,8 @@ export function createHero(player) {
     fore.rotateX(f[0]); fore.rotateY(f[1]); fore.rotateZ(f[2]);
   }
   // HELD GEAR: the equipped weapon's model (falls back to the class weapon, then the Oathblade) and the off-hand.
-  function holdGear(body) {
+  function holdGear(outfitBody) {
+    const body = hero.parts?.body || outfitBody;   // with an outfit, the gear sits in the hero's own (grafted) hands
     clearHands(body);
     const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
     equipWeapon(body, w, 'Right');
@@ -97,20 +99,39 @@ export function createHero(player) {
     const def = MODELS[key];
     if (!def || def.failed) { oldHero(true); hero.fallback = true; return true; }   // no model file: fall back to the code-built hero
     if (!def.ready) return false;
+    // OUTFIT GRAFT (js/outfitGraft.js): an armor outfit wears the hero's own head and hands, from the normal model
+    const isOutfit = !!wear && key === HERO_LOOKS[look.body]?.[wear.outfit];
+    const partsKey = isOutfit ? (HERO_LOOKS[look.body]?.[look.outfit] || 'heroM') : null, partsDef = partsKey && MODELS[partsKey];
+    if (partsDef && !partsDef.failed && !partsDef.ready) return false;
+    const graft = partsDef && partsDef.ready;
     if (hero.mdl) player.remove(hero.mdl.body);
+    if (hero.parts) { player.remove(hero.parts.body); hero.parts = null; hero.graft = null; }
     markHead(def);
     const mdl = spawnModel(key); if (!mdl) return false;
-    if (look.hair) mdl.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) o.material = hairMaterial(o.material, look.hair); });
-    if (wear?.dye && key === HERO_LOOKS[look.body]?.[wear.outfit]) mdl.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) o.material = dyeMaterial(o.material, wear.dye); });
+    const paint = (body, fn) => body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) o.material = fn(o.material); });
+    if (look.hair && !graft) paint(mdl.body, m => hairMaterial(m, look.hair));
+    if (isOutfit && wear.dye) paint(mdl.body, m => dyeMaterial(m, wear.dye));
+    if (graft) {
+      markHead(partsDef);
+      const parts = spawnModel(partsKey);
+      maskBody(def, mdl.body, 'outfit'); maskBody(partsDef, parts.body, 'parts');
+      paint(parts.body, m => gloveMaterial(look.hair ? hairMaterial(m, look.hair) : m, wear.dye));
+      parts.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      player.add(parts.body); hero.parts = parts;
+      addCuffs(parts.body, wear.dye);
+    }
     hero.wearKey = wearKey(hero.gear);
     mdl.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
     player.add(mdl.body); hero.mdl = mdl; hero.key = key;
+    if (hero.parts) hero.graft = createGraft(mdl.body, hero.parts.body);   // both stand in the same spot now
     oldHero(false);   // hide the old code-built hero (keeps the ground ring)
     holdGear(mdl.body);   // weapon glued into the fist by the grip rule, off-hand on the left hand (js/weapons.js)
-    hero.fist = fistOf(mdl.body, 'Right'); hero.fistL = fistOf(mdl.body, 'Left');
-    for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
-    if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
-    if (!mdl.acts.idle && mdl.acts.run) { hero.freeze = true; }
+    const hands = hero.parts?.body || mdl.body;
+    hero.fist = fistOf(hands, 'Right'); hero.fistL = fistOf(hands, 'Left');
+    const drv = hero.parts || mdl;   // with an outfit, the hero's normal model plays the animations and the armor copies it
+    for (const k in drv.acts) { const a = drv.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!drv.acts.idle && k === 'run') ? 1 : 0); a.play(); }
+    if (drv.acts.slash) { const s = drv.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
+    if (!drv.acts.idle && drv.acts.run) { hero.freeze = true; }
     return true;
   }
 
@@ -121,7 +142,8 @@ export function createHero(player) {
     set paused(v) { hero.paused = !!v; },
     get paused() { return !!hero.paused; },
     regear() { if (hero.mdl) holdGear(hero.mdl.body); },
-    get body() { return hero.mdl?.body || null; },
+    // the model that plays the animations and holds the gear (with an outfit: the hero's own, grafted onto the armor)
+    get body() { return hero.parts?.body || hero.mdl?.body || null; },
     cast() { hero.castT = GRIPS.cast.seconds; },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor)
     setGear(gear) {
@@ -133,7 +155,8 @@ export function createHero(player) {
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
       if (hero.pending && hero.look) hero.pending = !build();
-      const mdl = hero.mdl; if (!mdl) return;
+      if (!hero.mdl) return;
+      const mdl = hero.parts || hero.mdl;   // the model that plays the animations (see build)
       const A = mdl.acts;
       // start a sword slash when the attack timer starts (swing jumps up from zero)
       const caster = !!hero.look?.caster;
@@ -164,6 +187,7 @@ export function createHero(player) {
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
       hero.poser.after();    // Pose Editor corrections on top of everything
+      hero.graft?.sync();   // outfit: move the hero's own head and hands onto the armor (fingers were curled above)
     },
   };
 }
