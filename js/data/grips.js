@@ -18,12 +18,23 @@
 //               lengths [x, y, z], rot = turn of the shield face in degrees
 
 export const GRIP_DEFAULTS = {
-  fist: {
-    Thumb: [69, 74, 63], Index: [69, 86, 63], Middle: [69, 86, 63], Ring: [69, 86, 63], Pinky: [69, 86, 63], thumbSpread: 0,
-  },
+  // The owner's grips, set in the Grip Editor (2026-12-18).
+  fist: {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26},
   types: {
-    helmet: { pos: [0, .13, .02] },   // sit the helmet on the head, not over the face
-  },   // same shape as items[id], shared by every item of a gear type (TYPE_OF below)
+    sword: {"pos": [-0.0225, -0.0226, -0.0128], "rot": [0, 0, 0], "size": 1, "fist": {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26}},
+    bow: {"pos": [-0.0761, -0.0633, 0.1147], "rot": [22, 74, -14], "size": 1},
+    dagger: {"pos": [-0.0464, 0.026, 0], "rot": [0, 0, 0], "size": 1},
+    axe: {"pos": [-0.0831, -0.0563, 0.0083], "rot": [0, 0, 0], "size": 1.25},
+    sword2h: {"pos": [-0.0201, 0, 0], "rot": [0, 0, 0], "size": 1},
+    mace: {"pos": [-0.0514, -0.0799, 0], "rot": [0, 0, 0], "size": 1},
+    staff: {"pos": [-0.0726, 0.0704, 0], "rot": [0, 0, 0], "size": 1},
+    totem: {"pos": [-0.0452, 0, -0.0341], "rot": [0, 0, 0], "size": 1},
+    shield: {"pos": [0.02, 0.11, -0.22], "rot": [5, -180, -180], "size": 0.84},
+    orb: {"size": 0.99, "pos": [0.0838, -0.0583, -0.0857], "rot": [12, -10, 0]},
+    tome: {"pos": [0.079, 0.035, -0.0122], "rot": [158, -180, 77], "size": 0.74},
+    skull: {"pos": [0.0799, 0.02, -0.0004], "rot": [98, 142, 0], "size": 1, "fist": {"Thumb": [-4, 19, -5], "Index": [10, -32, 2], "Middle": [10, -32, 2], "Ring": [10, -31, 2], "Pinky": [10, -32, 2], "thumbSpread": 26}},
+    helmet: {"pos": [0, 0.13, 0.02]},
+  },
   items: {},
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },
   guard: { arm: [40, 0, 0], fore: [0, 0, 69] },

@@ -1420,6 +1420,19 @@ Lamps touched up, not browser-tested.
 - Meant for the pets whose heads look off to the side (the fox Pip and the pink one) without new Meshy models. Bosses can be added later the same way (any rigged model).
 - Checked in Chrome: hero and Pip load, the head bone turns, the copy text is right; `?play` and `?wave=3` load; check-pass-10 passes; lint clean. Rating 8/10 (sliders only, no drag rings; the hero always stands still in the editor).
 
+## 2026-12-18 — Claude: owner grips and poses are now the defaults
+- Owner's Grip Editor edits written into `GRIP_DEFAULTS` (js/data/grips.js): default fingers, and placement for every type (swords, two-handed swords, axes, maces, daggers, staffs, totems, bows, shields, orbs, books, skulls; the sword and skull types have their own fingers). Helmet type nudge kept.
+- Owner's Pose Editor edits written into `POSE_DEFAULTS` (js/data/poses.js): hero head [-8, -18, -2]; Pip neck1 and both jaw bones; Kip head.
+- Loads with no errors (?play with gear, ?grip); lint clean.
+
+## 2026-12-18 — Claude: outfit armor test (chest piece = whole look) and armor dyes
+- Owner's plan: only the **chest piece** and the **helm** change the look. The chest piece swaps the whole hero to an armored body; helms stay on the head bone; gloves, leggings, boots, earrings and rings are stats only.
+- New Meshy outfit: `assets/models/hero_m_knight.glb` (knight plate, Meshy T2.5 preview + refine + Mixamo rig, about 20 credits; preview 01a28c72-a74a-7384-8192-25d2e8b185db, refine 01a28c73-3cd2-7663-aed1-dc55ecfdf031, rig 01a28c73-c88d-746c-b6f8-9bb823ad78cd). Model key `heroMKnight` in js/models.js; it borrows the run clip from hero_m.glb (idle and slash as usual).
+- js/data/armor.js: `knightPlate`, `knightPlateGold`, `knightPlateDark` (type chest, `outfit: 'knight'`, `dye`). js/heroModel.js: `outfitOf(gear)` picks the body; changing outfit or dye rebuilds the hero; outfit pieces are not glued on as rigid armor.
+- New js/armorDye.js: `DYES` (iron, gold "Gilded", dark "Shadow") and `dyeMaterial()`. Shader sorts texture pixels into metal (grey), cloth (blue) and other (skin, hair, leather untouched), repaints metal and cloth keeping light and shade, and adds a rim shine and faint glow on metal for fancier dyes. One Meshy outfit = many drops for free.
+- Known: Meshy's rig gives each hand one finger chain only, so the knight's hands don't curl into a fist (weapon still sits in the hand). No female knight model yet (female heroes keep their own outfit). Not wired to item drops yet; test with `?armor=`.
+- Checked: three dyes load with sword and shield, idle and running look right, no page errors; lint clean; check-pass-10 passes.
+
 ## 2026-12-18 — ChatGPT — Ranger, Rogue and Keeper skills (8/10)
 - Preserved the existing Q/W/E/R IDs and three rank upgrades per ability. Twelve new 160x160 transparent PNG badges under 17 KB each.
 - Ranger: Piercing Shot, slowing Arrow Rain, Quickstep (short reposition with pushback), Star Volley (staggering barrage).
