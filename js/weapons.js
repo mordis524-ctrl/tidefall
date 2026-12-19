@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
 import { toonOf, outline } from './core.js';
+import { GRIPS, rad } from './data/grips.js';
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
@@ -94,8 +95,8 @@ function loadProto(id) {
 //   - each finger joint bends toward the palm around its own knuckle axis (CURL angles below);
 //   - the thumb folds over the front of the fingers (THUMB angles).
 // The weapon's grip is glued to the center of that fist, so any weapon on any Mixamo-named hero works.
-const CURL = [1.2, 1.5, 1.1];       // radians, finger joints 1 (knuckle), 2 and 3
-const THUMB = globalThis.TF_THUMB || [1.2, 1.3, 1.1];   // thumb joints 1, 2 and 3 (curled around the grip)
+// Finger curl angles live in js/data/grips.js (GRIPS.fist, or an item's own fist), editable in the Grip Editor.
+const THUMB_ACROSS = 1.5;   // the thumb folds toward the palm and this far across it, toward the little finger
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 const wpos = o => o.getWorldPosition(new THREE.Vector3());
 
@@ -111,29 +112,38 @@ export function fistOf(root, side = 'Right') {
   const wrist = wpos(hand), along = wpos(mid).sub(wrist).normalize(), across = wpos(idx).sub(wpos(pinky)).normalize();
   const palm = new THREE.Vector3().crossVectors(along, across).normalize();
   if (thumb && wpos(thumb).sub(wrist).dot(palm) < 0) palm.negate();   // palm faces the thumb's side
+  // Each joint: its rest turn, the axis that bends it toward the palm (in the bone's own space) and, for the
+  // thumb's base, a second axis that swings it across the palm (thumbSpread).
   const joints = [];
-  const chain = (name, angles, bend) => {
+  const chain = (name, bend) => {
     for (let j = 1; j <= 3; j++) {
       const b = bone(name + j); if (!b) break;
       const next = bone(name + (j + 1)) || b.children.find(c => c.isBone);
       const dir = next ? wpos(next).sub(wpos(b)).normalize() : along.clone();
       const axis = new THREE.Vector3().crossVectors(dir, bend(dir)).normalize();   // turning +angle moves dir toward bend
       if (axis.lengthSq() < .5) continue;
-      axis.applyQuaternion(b.getWorldQuaternion(_q).invert());                    // into the bone's own space
-      joints.push({ b, q: b.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(axis, angles[j - 1])) });
+      const inv = b.getWorldQuaternion(_q).invert();
+      const spread = name === 'Thumb' && j === 1 ? palm.clone().applyQuaternion(inv).normalize() : null;
+      joints.push({ b, name, j, rest: b.quaternion.clone(), axis: axis.applyQuaternion(inv), spread });
     }
   };
-  for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) chain(f, CURL, () => palm);
-  // the thumb folds toward the palm and across, toward the little finger
-  chain('Thumb', THUMB, () => _v.copy(palm).addScaledVector(across, -(globalThis.TF_THUMB_ACROSS ?? 1.5)).normalize());
-  const rest = joints.map(J => J.b.quaternion.clone());
-  const apply = () => { for (const J of joints) J.b.quaternion.copy(J.q); };
-  // fist center: the middle of the ring the curled middle finger makes with the palm
+  for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) chain(f, () => palm);
+  chain('Thumb', () => _v.copy(palm).addScaledVector(across, -THUMB_ACROSS).normalize());
+  const qa = new THREE.Quaternion(), qs = new THREE.Quaternion();
+  // apply(curl) sets every joint from a curl table (degrees), on top of the rest pose, every frame.
+  const apply = (curl = GRIPS.fist) => {
+    for (const J of joints) {
+      const deg = (curl[J.name] || GRIPS.fist[J.name] || [0, 0, 0])[J.j - 1] || 0;
+      J.b.quaternion.copy(J.rest).multiply(qa.setFromAxisAngle(J.axis, rad(deg)));
+      if (J.spread) J.b.quaternion.multiply(qs.setFromAxisAngle(J.spread, rad(curl.thumbSpread ?? GRIPS.fist.thumbSpread ?? 0)));
+    }
+  };
+  // fist center: the middle of the ring the curled middle finger makes with the palm (default curl)
   apply(); root.updateMatrixWorld(true);
   const pts = [mid, bone('Middle2'), bone('Middle3'), bone('Middle4')].filter(Boolean).map(wpos);
   const center = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
   hand.worldToLocal(center);
-  joints.forEach((J, i) => J.b.quaternion.copy(rest[i])); root.updateMatrixWorld(true);
+  for (const J of joints) J.b.quaternion.copy(J.rest); root.updateMatrixWorld(true);
   const f = { hand, center, through, apply };
   hand.userData.fist = f; return f;
 }
@@ -151,11 +161,23 @@ export function equipWeapon(root, id, side = 'Right') {
     pivot.position.copy(fist.center);
     pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fist.through);
     pivot.scale.setScalar(length / handScale);
-    pivot.add(obj.clone(true));
+    pivot.add(adjGroup(id, obj.clone(true), length));
   }).catch(err => console.warn('Weapon failed to load:', id, err));
   return pivot;
 }
 
+// ITEM ADJUSTMENT (Grip Editor): a group between the grip and the model holding the item's own slide, turn and
+// size from GRIPS.items[id]. pos is in metres, so it is divided by the item's display length (the parent's scale).
+function adjGroup(id, obj, length) {
+  const adj = new THREE.Group(); adj.name = 'gripAdj'; adj.userData.length = length; adj.userData.item = id;
+  adj.add(obj); setAdj(adj); return adj;
+}
+export function setAdj(adj) {
+  const it = GRIPS.items[adj.userData.item] || {}, L = adj.userData.length || 1;
+  adj.position.set(...(it.pos || [0, 0, 0]).map(v => v / L));
+  adj.rotation.set(...rad(it.rot || [0, 0, 0]));
+  adj.scale.setScalar(it.size || 1);
+}
 // OFF-HAND MODELS (shields, orbs, tomes, skulls): not gripped like a weapon. Each is centered, sized so its
 // longest side is `length`, and hung on the left hand (shields face outward from the forearm). Rows live in
 // WEAPONS with hold: 'off'. rot/offset per model can fine-tune how it sits.
@@ -187,22 +209,20 @@ export function equipOffhand(root, id) {
     const s = bone.getWorldScale(new THREE.Vector3()).x / root.getWorldScale(new THREE.Vector3()).x;
     pivot.scale.setScalar(def.length / s);
     if (shield) {
-      // Strapped along the outside of the forearm, from the elbow to the wrist (SHIELD in this file).
-      const S = globalThis.TF_SHIELD || SHIELD, toWrist = hand.position.clone(), len = toWrist.length();
+      // Strapped along the outside of the forearm, from the elbow to the wrist (GRIPS.shield in js/data/grips.js).
+      const S = GRIPS.shield, toWrist = hand.position.clone(), len = toWrist.length();
       pivot.position.copy(toWrist).multiplyScalar(S.along).add(new THREE.Vector3(...S.out).multiplyScalar(len));
-      pivot.rotation.set(...S.rot);
+      pivot.rotation.set(...rad(S.rot));
     } else {
       // Resting in the palm: the cupped hand's centre, nudged out of the palm by `lift` (hand lengths).
       pivot.position.copy(fist.center).add(new THREE.Vector3(...(def.offset || [0, 0, 0])).multiplyScalar(fist.center.length()));
       pivot.rotation.set(...(def.rot || [0, 0, 0]));
     }
-    pivot.add(obj.clone(true));
+    pivot.add(adjGroup(id, obj.clone(true), def.length));
   }).catch(err => console.warn('Off-hand failed to load:', id, err));
   return pivot;
 }
-// SHIELD MOUNT on the left forearm bone: along = how far from elbow to wrist (0 to 1), out = sideways push
-// (in forearm lengths, the bone's own axes), rot = turn of the shield face (radians).
-export const SHIELD = { along: .55, out: [.25, 0, 0], rot: [0, Math.PI / 2, 0] };
+// The shield strap on the forearm and the guard pose are in js/data/grips.js (GRIPS.shield, GRIPS.guard).
 // Take every weapon and off-hand model off a hero's hands (before putting new ones on).
 export function clearHands(root) {
   for (const side of ['Right', 'Left']) {

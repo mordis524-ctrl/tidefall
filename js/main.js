@@ -92,13 +92,13 @@ function press(e,first){if(!running)return;const p=ground(e);if(!p)return;aim.co
 const cv=renderer.domElement;
 let zoom=1;try{zoom=+localStorage.getItem('tf_zoom')||1;}catch(e){}
 const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('tf_zoom',zoom);}catch(e){}};
-cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(GRIP)return;setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
 const touches=new Map();let pinchD=0;
-cv.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);held=false;moving=false;return;}if(st.dead)return;held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
+cv.addEventListener('pointerdown',e=>{if(GRIP)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);held=false;moving=false;return;}if(st.dead)return;held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}if(kl==='i'&&(running||inv.classList.contains('open'))){toggleInv();return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(GRIP||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}if(kl==='i'&&(running||inv.classList.contains('open'))){toggleInv();return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -172,6 +172,8 @@ const START_WAVE=new URLSearchParams(location.search).has('boss')?6:Math.max(1,M
 const BOSS_WAVE=5;const PARAMS=new URLSearchParams(location.search);
 // ABILITY LAB (?lab): practice room with training dummies that never die, no waves, and the Lab panel. Add &cls=mage for another class.
 const LAB=PARAMS.has('lab');
+// GRIP EDITOR (?grip): position gear in the hands, curl fingers, tune holding poses (js/gripEditor.js).
+const GRIP=PARAMS.has('grip');
 let boss=null,bossBeaten=false,shake=0;const teles=[],tides=[];
 const anchorM=toonOf(new THREE.MeshStandardMaterial({color:'#4a4f5c',metalness:.6,roughness:.4}));
 function buildAnchor(){const a=new THREE.Group();
@@ -332,7 +334,7 @@ function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS
   if(slot==='weapon')it.hands=two?2:1;if(kind)it.kind=kind;
   return it;}
 function namedItem(id){const d=NAMED[id];return {...d,stats:{...d.stats}};}
-function recalc(){heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});const g=gearStats(hero,st.eq);
+function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});const g=gearStats(hero,st.eq);
   st.dmg+=g.dmg-st.gb.dmg;st.maxHp+=g.hp-st.gb.hp;st.crit+=g.crit-st.gb.crit;st.ms+=g.ms-st.gb.ms;st.regen+=g.regen-st.gb.regen;st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
@@ -546,8 +548,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
 let editorTick=null;
+if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,
+  setClass:cls=>applyHero(newHero({name:'Tester',cls})),
+  swing:()=>{if(CLASSES[hero.cls]?.castPose)heroModel.cast();else st.swing=.25;}});}).catch(err=>{console.error(err);toast('Grip Editor failed to load');});}
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
-else if(['wave','boss','hp','play','lab'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;applyHero(h);testGear();}restartRun();quickHero=true;
+else if(['wave','boss','hp','play','lab','grip'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;applyHero(h);testGear();}restartRun();quickHero=true;
   if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.

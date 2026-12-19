@@ -62,3 +62,5 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 ## When you finish
 1. Update `HANDOFF.md`: date, who you are (Claude or ChatGPT), what you changed, anything broken, suggested next step.
 2. Commit with a clear message like "Add health potions and potion button".
+- `?grip&zone=applebellGreen` opens the Grip Editor (gear position in the hands, finger curl, holding poses); numbers in js/data/grips.js.
+- `?gear=Name,Name` equips items by base name on the Tester hero (e.g. `?play&cls=mage&gear=Crystal Staff,Grimoire`).

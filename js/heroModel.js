@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
+import { GRIPS, rad, fistFor } from './data/grips.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -45,11 +46,7 @@ function hairMaterial(mat, hex) {
   hairCache.set(key, m); return m;
 }
 
-// Caster pose numbers (see pose() below). hold* = always, cast* = added at the peak of a cast.
-export const CAST = { seconds: .35, holdArm: [.45, 0, 0], holdFore: [0, 0, 0], castArm: [.85, 0, 0], castFore: [0, 0, 0] };
 
-// Shield guard pose (radians, bone's own axes), see guard() below.
-export const GUARD = { arm: [.7, 0, 0], fore: [0, 0, 1.2] };
 
 export function createHero(player) {
   const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
@@ -61,20 +58,22 @@ export function createHero(player) {
   function pose(body, dt) {
     const arm = body.getObjectByName('mixamorigRightArm'), fore = body.getObjectByName('mixamorigRightForeArm');
     if (!arm || !fore) return;
-    const C = globalThis.TF_CAST || CAST;
+    const C = GRIPS.cast, R = rad;
     hero.castT = Math.max(0, (hero.castT || 0) - dt);
     const k = hero.castT > 0 ? Math.sin(Math.PI * (1 - hero.castT / C.seconds)) : 0;
-    arm.rotateX(C.holdArm[0] + k * C.castArm[0]); arm.rotateY(C.holdArm[1] + k * C.castArm[1]); arm.rotateZ(C.holdArm[2] + k * C.castArm[2]);
-    fore.rotateX(C.holdFore[0] + k * C.castFore[0]); fore.rotateY(C.holdFore[1] + k * C.castFore[1]); fore.rotateZ(C.holdFore[2] + k * C.castFore[2]);
+    for (let i = 0; i < 3; i++) {
+      const a = R(C.holdArm[i] + k * C.castArm[i]), f = R(C.holdFore[i] + k * C.castFore[i]);
+      if (i === 0) { arm.rotateX(a); fore.rotateX(f); } else if (i === 1) { arm.rotateY(a); fore.rotateY(f); } else { arm.rotateZ(a); fore.rotateZ(f); }
+    }
   }
   // SHIELD GUARD: with a shield equipped, the left arm holds it out in front (bone turns after the animation, so
-  // running and swinging barely move it). Numbers in GUARD below.
+  // running and swinging barely move it). Numbers in GRIPS.guard (js/data/grips.js).
   function guard(body) {
     const arm = body.getObjectByName('mixamorigLeftArm'), fore = body.getObjectByName('mixamorigLeftForeArm');
     if (!arm || !fore) return;
-    const G = globalThis.TF_GUARD || GUARD;
-    arm.rotateX(G.arm[0]); arm.rotateY(G.arm[1]); arm.rotateZ(G.arm[2]);
-    fore.rotateX(G.fore[0]); fore.rotateY(G.fore[1]); fore.rotateZ(G.fore[2]);
+    const G = GRIPS.guard, a = rad(G.arm), f = rad(G.fore);
+    arm.rotateX(a[0]); arm.rotateY(a[1]); arm.rotateZ(a[2]);
+    fore.rotateX(f[0]); fore.rotateY(f[1]); fore.rotateZ(f[2]);
   }
   // HELD GEAR: the equipped weapon's model (falls back to the class weapon, then the Oathblade) and the off-hand.
   function holdGear(body) {
@@ -96,7 +95,7 @@ export function createHero(player) {
     player.add(mdl.body); hero.mdl = mdl; hero.key = key;
     oldHero(false);   // hide the old code-built hero (keeps the ground ring)
     holdGear(mdl.body);   // weapon glued into the fist by the grip rule, off-hand on the left hand (js/weapons.js)
-    hero.fist = fistOf(mdl.body, 'Right');
+    hero.fist = fistOf(mdl.body, 'Right'); hero.fistL = fistOf(mdl.body, 'Left');
     for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
     if (!mdl.acts.idle && mdl.acts.run) { hero.freeze = true; }
@@ -106,6 +105,12 @@ export function createHero(player) {
   return {
     // look = { body: 'm' | 'f', outfit: 'adventurer' | 'robe', hair: '#hex' | null }
     setLook(look) { hero.look = { body: 'm', outfit: 'adventurer', hair: null, ...look }; if (!hero.mdl) oldHero(false); hero.pending = !build(); },
+    // Grip Editor helpers: pause the animation on its current frame, rebuild the held gear, reach the model.
+    set paused(v) { hero.paused = !!v; },
+    get paused() { return !!hero.paused; },
+    regear() { if (hero.mdl) holdGear(hero.mdl.body); },
+    get body() { return hero.mdl?.body || null; },
+    cast() { hero.castT = GRIPS.cast.seconds; },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor)
     setGear(gear) {
       const key = (gear.weapon || '') + '|' + (gear.off || '');
@@ -119,7 +124,7 @@ export function createHero(player) {
       const A = mdl.acts;
       // start a sword slash when the attack timer starts (swing jumps up from zero)
       const caster = !!hero.look?.caster;
-      if (caster && swing > hero.swingPrev + .1) hero.castT = CAST.seconds;   // casters raise the staff instead of slashing
+      if (caster && swing > hero.swingPrev + .1) hero.castT = GRIPS.cast.seconds;   // casters raise the staff instead of slashing
       if (!caster && swing > hero.swingPrev + .1 && A.slash) { A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
@@ -135,8 +140,11 @@ export function createHero(player) {
         if (!A.idle) { A.run.setEffectiveWeight(1); A.run.paused = !walking && !spin; if (!walking) A.run.time = .1; }   // no idle clip yet: stand on a run frame
         A.run.setEffectiveTimeScale(walking ? speed : 1);
       }
-      mdl.mixer.update(dt);
-      hero.fist?.apply();   // close the sword hand over the grip (the animations keep it open)
+      mdl.mixer.update(hero.paused ? 0 : dt);   // paused (Grip Editor): hold the current frame, but keep re-posing it
+      // close the hands over the grips (the animations keep them open); each item can have its own finger curl
+      const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
+      hero.fist?.apply(fistFor(wId));
+      if (hero.gear?.off && GRIPS.items[hero.gear.off]?.fist) hero.fistL?.apply(GRIPS.items[hero.gear.off].fist);
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
     },
