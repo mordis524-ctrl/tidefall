@@ -66,7 +66,7 @@ export const FIRE_KIT={
       const x=(r()-.5)*39*k,z=(r()-.5)*38*k;
       if(ctx.heightAt(x,z)<0)continue;
       const s=.08+r()**3*.72;
-      put(ctx,'pillar',['#694f64','#563f5b','#624760'][i%3],x,.003,z,s,.006,.61*s,'stone',r()*3);
+      put(ctx,'pillar',['#694f64','#563f5b','#624760'][i%3],x,.002+r()*.003,z,s,.006,.61*s,'stone',r()*3);
     }
     // Two rings of columns, low in the foreground to preserve sight lines.
     for(let i=0;i<154;i++){
@@ -87,6 +87,38 @@ export const FIRE_KIT={
       for(let i=0;i<data.count;i++)data.setY(i,(9+i*.729+t*(.4+i%4*.15))%9);
       data.needsUpdate=true;
     };
+  },
+  foundrySeal(ctx,{x,z}){
+    // Flush, muted brass inlay. Keep hot orange reserved for the banks.
+    const y=ctx.heightAt(x,z);
+    for(const [j,r] of [4.35,4.2,3.92,3.85,1.36,1.24].entries()){
+      put(ctx,'disc',['#392b48','#90605c','#b57e54','#53435c','#ba8052','#433349'][j],
+        x,y+.01+j*.002,z,r,.002,r);
+    }
+    for(let i=0;i<32;i++){
+      const a=i*Math.PI/16,s=Math.sin(a),c=Math.cos(a);
+      put(ctx,'block',i%4?'#4e3452':'#ffb65a',x+4.07*s,y+.021,z+4.07*c,.09,.004,.31,'stone',a);
+      if(i%4===0){
+        put(ctx,'point','#a06b5a',x+2.56*s,y+.022,z+2.56*c,.33,.004,1.06,'stone',a);
+        put(ctx,'point','#e6a35a',x+2.83*s,y+.028,z+2.83*c,.12,.002,.48,'stone',a);
+      }
+    }
+    for(const [u,v,w,d] of [[0,-.37,1.15,.38],[0,.02,.48,.45],[0,.38,.95,.26],[.61,-.46,.47,.2]])
+      put(ctx,'block','#cf8e56',x+u,y+.026,z+v,w,.004,d);
+  },
+  slagFall(ctx,{x,z}){
+    const y=ctx.heightAt(x,z);
+    for(let i=-3;i<=3;i++){
+      const h=10-Math.abs(i)*.9;
+      put(ctx,'pillar','#462345',x+i*1.18,y+h*.5,z,1.16,h,1.18,'stone');
+      put(ctx,'pillar','#d44315',x+i*1.18,y+h,z,.95,.16,.98,'light');
+      for(let j=0;j<3;j++){
+        const u=x+i*1.18+(j-1)*.31;
+        put(ctx,'block',['#e44a1e','#ffac20','#ff6418'][j],u,y+h*.5,z+1.12,.32,h,.32,'light');
+        put(ctx,'halo','#cf3706',u,y+1.2,z+1.5,3.8,2.7,1,'halo');
+      }
+    }
+    ctx.boxes.push({x0:x-4.55,x1:x+4.55,z0:z-1,z1:z+1.25});
   },
   obsidianFan(ctx,{x,z}){
     const y=ctx.heightAt(x,z);

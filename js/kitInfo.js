@@ -6,6 +6,8 @@ import { TOWN_PROPS } from './kit/townKit.js';
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export const PALETTE = [
   { group: 'fire scenery', items: [
+    { label: 'Foundry seal', piece: { type: 'foundrySeal' } },
+    { label: 'Molten spillway', piece: { type: 'slagFall' } },
     { label: 'Lava basin', whole: { type: 'caldera' } },
     { label: 'Broken foundry arch', piece: { type: 'forgeArch' } },
     { label: 'Cinder seam', piece: { type: 'cinderSeam' } },
