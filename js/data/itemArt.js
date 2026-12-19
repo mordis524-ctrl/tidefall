@@ -33,6 +33,8 @@ export const ITEM_ART = {
   'Crystal Staff': 'crystalstaff.png', 'Moon Staff': 'moonstaff.png', 'Ember Wand': 'emberwand.png', 'Shortbow': 'shortbow.png',
   'Recurve Bow': 'recurvebow.png', 'Kris': 'kris.png', 'Stiletto': 'stiletto.png', 'Owl Totem': 'owltotem.png', 'Seed Totem': 'seedtotem.png',
   'Circlet': 'circlet.png', 'Crown': 'crown.png', 'Robe': 'robe.png', 'Mantle': 'mantle.png', 'Wraps': 'wraps.png', 'Slippers': 'slippers.png',
+  // Outfit armor (worn on the hero, js/data/gear.js armorFor); pictures rendered from the models.
+  'Knight Plate': 'knightplate.png', 'Gilded Plate': 'gildedplate.png', 'Shadow Plate': 'shadowplate.png', 'Knight Helm': 'knighthelm.png',
 };
 
 // Highlight, shell, shadow, markings, jewel. Add a row for each new pet.

@@ -6,12 +6,13 @@
 export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:'#6aa8ff',m:1.3,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.7,a:2},
   epic:{n:'Rare',c:'#ffd84a',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Epic',c:'#c77dff',m:3,a:0}};
 export const SLOTS={weapon:{n:'Weapon',i:'🗡️',w:0,names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger',
-  'Runeblade','Claymore','Morningstar','Hand Axe','Crystal Staff','Moon Staff','Ember Wand','Shortbow','Recurve Bow','Kris','Stiletto','Owl Totem','Seed Totem']},head:{n:'Helmet',i:'🪖',w:1,names:['Helm','Sallet','Barbute','Circlet','Crown']},
-  chest:{n:'Chest',i:'🦺',w:1.4,names:['Breastplate','Hauberk','Cuirass','Robe']},shoulders:{n:'Shoulders',i:'🎖️',w:.8,names:['Pauldrons','Spaulders','Mantle']},
+  'Runeblade','Claymore','Morningstar','Hand Axe','Crystal Staff','Moon Staff','Ember Wand','Shortbow','Recurve Bow','Kris','Stiletto','Owl Totem','Seed Totem']},head:{n:'Helmet',i:'🪖',w:1,names:['Helm','Sallet','Barbute','Circlet','Crown','Knight Helm']},
+  chest:{n:'Chest',i:'🦺',w:1.4,names:['Breastplate','Hauberk','Cuirass','Robe','Knight Plate','Gilded Plate','Shadow Plate']},shoulders:{n:'Shoulders',i:'🎖️',w:.8,names:['Pauldrons','Spaulders','Mantle']},
   hands:{n:'Gloves',i:'🧤',w:.7,names:['Gauntlets','Grips','Wraps']},legs:{n:'Legs',i:'👖',w:1.1,names:['Greaves','Legplates']},feet:{n:'Boots',i:'🥾',w:.7,names:['Sabatons','Treads','Slippers']},
   // Jewelry and the off-hand. count = how many of that slot the hero has (ring count:2 gives a second ring slot, "Ring 2").
   ring:{n:'Ring',i:'💍',w:.5,base:'crit',count:1,names:['Band','Signet','Loop']},ear:{n:'Earring',i:'🦪',w:.5,base:'regen',count:1,names:['Stud','Pearl Drop','Hoop']},
   off:{n:'Off-hand',i:'🛡️',w:1,names:[]}};
+// Knight Plate / Gilded Plate / Shadow Plate and Knight Helm change the hero's look when worn (armorFor in js/data/gear.js).
 // Where each slot sits on the character sheet: L = left of the hero, R = right, B = under the feet. Order here = order on the page.
 export const SHEET={L:['head','ear','shoulders','chest'],R:['hands','legs','feet','ring'],B:['weapon','off']};
 // Weapons: every weapon is one- or two-handed. Names not listed in TWO_HANDED are one-handed.

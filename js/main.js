@@ -22,7 +22,7 @@ import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
 import { createAbilityEngine } from './abilityEngine.js';
-import { modelFor } from './data/gear.js';
+import { modelFor, armorFor } from './data/gear.js';
 import './data/abilityOverrides.js';   // Ability Lab edits, applied over the default ability and animation data
 import { openAbilityLab } from './abilityLab.js';
 import { addBow, animateAttack } from './enemyMotion.js';
@@ -338,7 +338,7 @@ function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS
   if(slot==='weapon')it.hands=two?2:1;if(kind)it.kind=kind;
   return it;}
 function namedItem(id){const d=NAMED[id];return {...d,stats:{...d.stats}};}
-function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name),armor:TEST_ARMOR});const g=gearStats(hero,st.eq);
+function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name),armor:[...new Set([...TEST_ARMOR,armorFor(st.eq.chest?.name),armorFor(st.eq.head?.name)].filter(Boolean))]});const g=gearStats(hero,st.eq);
   st.dmg+=g.dmg-st.gb.dmg;st.maxHp+=g.hp-st.gb.hp;st.crit+=g.crit-st.gb.crit;st.ms+=g.ms-st.gb.ms;st.regen+=g.regen-st.gb.regen;st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');

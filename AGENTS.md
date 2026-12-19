@@ -66,3 +66,4 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - `?gear=Name,Name` equips items by base name on the Tester hero (e.g. `?play&cls=mage&gear=Crystal Staff,Grimoire`).
 - `?pose&zone=applebellGreen` opens the Pose Editor (bone corrections for the hero and pets on top of animations); numbers in js/data/poses.js.
 - `?armor=knightHelmet,gildedChest` wears test armor pieces from js/data/armor.js on the Tester hero.
+- **Outfit armor** (chest piece = whole armored body): `js/outfitGraft.js`. The hero's normal model plays the animations and keeps its head and hands; the outfit copies its pose. Item names that change the look: `armorFor` in js/data/gear.js (Knight Plate, Gilded Plate, Shadow Plate, Knight Helm).
