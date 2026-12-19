@@ -1,3 +1,87 @@
+import {lamps,moving} from './accents.js';
+
+// ExtrudeGeometry's cap UVs are in world units. Paint the bevels and
+// hairline seams into one repeating tile so the entire shelf stays flat.
+function basalt(){
+  const canvas=document.createElement('canvas'),r=mulberry32(534);
+  canvas.width=canvas.height=1024;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#45293b';
+  c.fillRect(0,0,1024,1024);
+  const palette=['#dc8057','#ce7050','#bc624b','#a65549','#795060','#db8b65'];
+  for(let j=-1;j<=12;j++)for(let i=-1;i<=10;i++){
+    const x=(i+.5*(j&1))*102.4,y=j*1024/12;
+    function hex(size,dy,color){
+      c.beginPath();
+      for(let k=0;k<6;k++){
+        const a=k*Math.PI/3;
+        c.lineTo(x+59.12*size*Math.sin(a),y+dy+56.89*size*Math.cos(a));
+      }
+      c.closePath();
+      c.fillStyle=color;c.fill();
+    }
+    hex(.973,0,r()<.23?'#ff923c':'#713740');
+    hex(.923,2,'#f29a66');
+    hex(.894,-1,palette[Math.floor(r()*palette.length)]);
+    for(let k=0;k<15;k++){
+      c.fillStyle=k%2?'#ffdc8922':'#52213724';
+      c.fillRect(x+r()*62-31,y+r()*54-27,2+r()*8,r()*4);
+    }
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.repeat.set(1/15,1/15);
+  return map;
+}
+
+function workshop(ctx){
+  lamps(ctx,[[-7.7,12],[7.8,10.6],[-9,-13],[9,-12],[-15,7],[15,-7]],'fire');
+  const metal='#473650',gold='#f79d36';
+  for(const [x,z] of [[-14,9],[12,-11]]){
+    for(const s of [-1,1]){
+      put(ctx,'block',metal,x,.12,z+s*.55,5,.13,.14);
+      for(const a of [-.68,.68])put(ctx,'disc',metal,x+a,.47,z+s*.71,.44,.19,.44,'edged',0,0,Math.PI/2);
+    }
+    for(let i=-3;i<=3;i++)put(ctx,'block','#8f4942',x+i*.73,.05,z,.28,.1,1.75);
+    put(ctx,'block','#914349',x,1.08,z,2.35,1.08,1.34,'edged');
+    for(const h of [.69,1.58])put(ctx,'block',gold,x,h,z,2.51,.14,1.44,'edged');
+    for(let i=-3;i<=3;i++)put(ctx,'shard',i%2?'#ff6e26':'#ffce57',x+i*.3,1.62,z+.22*Math.sin(i),.28,.77+.24*Math.cos(i*2),.3,'light',0,-i*.16);
+    ctx.boxes.push({x0:x-1.22,x1:x+1.22,z0:z-.86,z1:z+.86});
+  }
+  for(const [x,z] of [[-15,-11],[15.6,11.7]]){
+    put(ctx,'pillar','#94472f',x,.43,z,.69,.86,.69,'edged');
+    for(const [h,w,d] of [[.94,1.36,.22],[1.19,.72,.4],[1.51,1.66,.34]])
+      put(ctx,'block',metal,x,h,z,w,d,.76,'edged');
+    put(ctx,'cone','#797697',x-.99,1.53,z,.36,.98,.36,'edged',0,Math.PI/2);
+    ctx.circles.push({x,z,r:.84});
+  }
+  const vents=[[-10,6],[11,7],[-10,-8],[14,-1.8]];
+  for(const [x,z] of vents){
+    put(ctx,'disc',metal,x,.04,z,.62,.08,.62);
+    for(let i=-2;i<=2;i++)put(ctx,'block','#ff9b31',x+i*.18,.09,z,.081,.02,1-i*i*.06,'light');
+  }
+  moving(ctx,'halo','halo',Array(20).fill('#697393'),(o,i,t)=>{
+    const [x,z]=vents[i%4],f=(i*.31+t*.51)%1;
+    o.position.set(x+.48*f*Math.sin(t+i),.2+2.4*f,z);
+    o.scale.setScalar(2.1*Math.sin(f*Math.PI));
+  });
+  for(const [x,z] of [[-6,14.5],[5,16],[-16,6],[9,4],[13,-6],[-9,-7],[-15,-9],[8,-15],[12,13],[-9,3]]){
+    for(let i=0;i<9;i++){
+      const u=x+Math.sin(i*2.4)*i*.15,v=z+.47*Math.cos(i*2.4);
+      if(ctx.heightAt(u,v)<0)continue;
+      const h=.31+i%3*.15;
+      put(ctx,'pillar','#ffbc51',u,h/2,v,.081,h,.081);
+      put(ctx,'lump',i%2?'#ff4541':'#ff9429',u,h,v,.3,.21,.3,'edged');
+      put(ctx,'ball','#ffe355',u,h+.16,v,.09,.06,.09,'light');
+    }
+    put(ctx,'halo','#fa3c14',x,.43,z,3,2,1,'halo');
+  }
+  for(const [x,z] of [[-15,-4],[-13,-4.8],[-11.5,-4],[12,3],[14,4],[16,3],[18,5],[-3,18],[0,17],[3,19]]){
+    put(ctx,'pillar','#4d3548',x,-.46,z,1,.56,.96,'edged');
+    put(ctx,'pillar','#99463e',x,-.17,z,.75,.035,.7);
+  }
+}
 import * as T from 'three';
 import { put } from './pieces.js';
 import { mulberry32, hemi, sun } from '../core.js';
@@ -27,6 +111,7 @@ function currents(rand){
 }
 
 export const FIRE_KIT={
+  workshop,
   caldera(ctx){
     const r=mulberry32(851),k=ctx.scale||1;
     const bank=(ctx.walk||[[-18,-18],[18,-18],[18,18],[-18,18]]).map(([x,z])=>[x*k,z*k]);
@@ -34,7 +119,7 @@ export const FIRE_KIT={
     const geo=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});
     geo.rotateX(-Math.PI/2);
     geo.translate(0,-1,0);
-    const floor=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#60455e',roughness:.93}));
+    const floor=new T.Mesh(geo,new T.MeshStandardMaterial({map:basalt(),roughness:.93}));
     floor.receiveShadow=true;
     ctx.scene.add(floor);
     hemi.color.set('#ffc69c');
@@ -62,12 +147,6 @@ export const FIRE_KIT={
         put(ctx,'halo','#d43408',u,.11,v,2.8,2.8,1,'halo',0,0,-Math.PI/2);
       }
     });
-    for(let i=0;i<760;i++){
-      const x=(r()-.5)*39*k,z=(r()-.5)*38*k;
-      if(ctx.heightAt(x,z)<0)continue;
-      const s=.08+r()**3*.72;
-      put(ctx,'pillar',['#694f64','#563f5b','#624760'][i%3],x,.002+r()*.003,z,s,.006,.61*s,'stone',r()*3);
-    }
     // Two rings of columns, low in the foreground to preserve sight lines.
     for(let i=0;i<154;i++){
       const a=i*2.4,d=(26+9*r())*k,x=Math.sin(a)*d,z=Math.cos(a)*d;
@@ -132,17 +211,26 @@ export const FIRE_KIT={
   },
   forgeArch(ctx,{x,z}){
     const y=ctx.heightAt(x,z);
+    put(ctx,'block','#ff6521',x,y+1.74,z,6,3.48,.14,'light');
+    for(let i=-7;i<=7;i++){
+      const h=2.5-.22*Math.abs(i)+.3*Math.sin(i*7);
+      put(ctx,'shard','#ffcb39',x+i*.39,y,z+.13,.41,h,.16,'light');
+    }
+    put(ctx,'halo','#ff8a17',x,y+1.7,z+.33,10,7,1,'halo');
+    ctx.boxes.push({x0:x-3.1,x1:x+3.1,z0:z-.12,z1:z+.12});
     for(const s of [-1,1]){
       const u=x+4*s;
-      for(let i=0;i<6;i++){
-        put(ctx,'block',i%2?'#763d53':'#52334c',u,y+.5+i,z,1.77,.98,1.8,'edged');
-        put(ctx,'block','#ff9129',u,y+.5+i,z+.92,.17,.82,.06,'light');
+      for(let i=0;i<4;i++){
+        put(ctx,'block',i%2?'#763d53':'#52334c',u,y+.46+i*.88,z,1.77,.87,1.8,'edged');
+        put(ctx,'block','#ff9129',u,y+.46+i*.88,z+.92,.17,.72,.06,'light');
       }
-      for(const h of [.36,4.8,6])put(ctx,'block','#ba7442',u,y+h,z,2.2,.38,2,'edged');
-      put(ctx,'block','#442743',x+s*2.88,y+6.56,z,4.25,.81,1.77,'edged');
-      put(ctx,'point','#ffbf34',u,y+7.8,z,.61,1.15,.61,'light');
+      for(const h of [.26,3.43])put(ctx,'block','#da8741',u,y+h,z,2.2,.38,2,'edged');
+      for(let j=0;j<7;j++)put(ctx,'ring','#473650',x+s*2.32,y+3.51-j*.235,z+.59,.14,.22,.14,'edged',j%2*1.22);
+      put(ctx,'point','#ffbf34',u,y+4.16,z,.51,.72,.51,'light');
       ctx.boxes.push({x0:u-1.1,x1:u+1.1,z0:z-1,z1:z+1});
     }
+    put(ctx,'block','#442743',x,y+3.79,z,9.91,.61,1.77,'edged');
+    put(ctx,'point','#ffbf34',x,y+3.82,z+.88,.66,.67,.31,'light');
   },
   cinderSeam(ctx,{x,z}){
     const y=ctx.heightAt(x,z)+.024,r=mulberry32(Math.floor(x*281+z*27));

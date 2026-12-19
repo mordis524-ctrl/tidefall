@@ -11,12 +11,13 @@ export const EMBER_DEPTHS={
   ],
   pieces:[
     {type:'caldera'},
-    {type:'forgeArch',x:0,z:-17},
-    ...[[-12,-12],[13,10],[-12,12],[14,-10]].map(([x,z])=>({type:'obsidianFan',x,z})),
+    {type:'forgeArch',x:0,z:-15},
+    ...[[-12,-12],[12.8,11.5],[-11.8,13],[16,-9]].map(([x,z])=>({type:'obsidianFan',x,z})),
     ...[[-6,10],[6,8],[7,-7],[-5,-9],[-12,1],[11,-2],[0,3]].map(([x,z])=>({type:'cinderSeam',x,z})),
     {type:'motes',count:180,color:[3,.74,.16]},
     {type:'foundrySeal',x:0,z:-2},
     {type:'slagFall',x:-11,z:-23},
-    {type:'slagFall',x:11,z:-23}
+    {type:'slagFall',x:11,z:-23},
+    {type:'workshop'}
   ]
 };

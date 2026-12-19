@@ -15,14 +15,14 @@ export const ICE_CAVERNS={
   enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
   pieces:[
     {type:'iceTerrain'},
-    {type:'iceWallRun',axis:'x',at:-18,from:-18,to:-4,height:3.6},
-    {type:'iceWallRun',axis:'x',at:-18,from:4,to:18,height:3.6},
+    {type:'iceWallRun',axis:'x',at:-18,from:-18,to:-4,height:3.6,gaps:[[-13.4,-6.2]]},
+    {type:'iceWallRun',axis:'x',at:-18,from:4,to:18,height:3.6,gaps:[[6.2,13.4]]},
     {type:'iceWallRun',axis:'z',at:-18,from:-18,to:18,height:2.6},
     {type:'iceWallRun',axis:'z',at:18,from:-18,to:18,height:2.6},
     {type:'iceWallRun',axis:'x',at:18,from:-18,to:18,height:1.4},
     {type:'iceArch',x:0,z:-18},
     {type:'frostPatches'},
-    {type:'iceArena',x:0,z:-11.5,r:6},
+    {type:'iceArena',x:0,z:-10.55,r:6,gateClearance:1.15},
     {type:'frozenLake',x:0,z:1.5,r:4.3},
     {type:'iceLantern',x:-3.4,z:-2.6},
     {type:'iceLantern',x:3.4,z:-2.6},
@@ -35,16 +35,16 @@ export const ICE_CAVERNS={
     {type:'crystalCluster',hue:1,x:-7,z:13,size:.84},
     {type:'crystalCluster',hue:0,x:14,z:-14,size:1.62},
     {type:'crystalCluster',hue:2,x:-15,z:13,size:.94},
-    {type:'crystalCluster',hue:1,x:1,z:-22,size:1.6},
-    {type:'frostPine',x:-15,z:-14,size:1.3},
-    {type:'frostPine',x:-12,z:-15,size:.81},
+    {type:'crystalCluster',hue:1,x:1,z:-21,size:1.25},
+    {type:'frostPine',x:-15.6,z:-14.65,size:.84},
+    {type:'frostPine',x:-13.2,z:-12.35,size:.52},
     {type:'frostPine',x:-15,z:-10,size:.72},
-    {type:'frostPine',x:15,z:13,size:1.15},
+    {type:'frostPine',x:15.45,z:14.9,size:.83},
     {type:'frostPine',x:12,z:14,size:.78},
     {type:'frostPine',x:15,z:2,size:.8},
-    {type:'frostPine',x:8,z:-15,size:1.1},
-    {type:'frostPine',x:-12,z:14,size:.91},
-    {type:'snowDrift',x:-14,z:-8,size:2},
+    {type:'frostPine',x:6,z:-13,size:1.1},
+    {type:'frostPine',x:-12.2,z:14.8,size:.68},
+    {type:'snowDrift',x:-14.65,z:-7.6,size:1.45},
     {type:'snowDrift',x:14,z:10,size:1.75},
     {type:'snowDrift',x:11,z:-15,size:1.5},
     {type:'snowDrift',x:-9,z:15,size:1.5},
@@ -57,15 +57,16 @@ export const ICE_CAVERNS={
     {type:'glowingFrostFlowers',x:-5,z:2},
     {type:'glowingFrostFlowers',x:6,z:3},
     {type:'snowfall'},
-    ...[-9,9].map(x=>({type:'iceCascade',x,z:-17.85})),
+    ...[-9.83,9.83].map(x=>({type:'iceCascade',x,z:-17.85})),
     ...[-1,1].flatMap(s=>[
       {type:'snowDrift',x:s*16,z:6,size:1.25},
-      {type:'snowDrift',x:s*6,z:-16,size:1.46},
+      {type:'snowDrift',x:s*7.55,z:-15.12,size:.78},
       {type:'auroraVein',x:s*7,z:-12},
       {type:'auroraVein',x:s*11,z:4},
       {type:'auroraVein',x:s*6,z:10},
-      ...Array.from({length:7},(_,j)=>({type:'frostPine',x:s*(21+j%2),z:j*5-16,size:1.1+j%3*.33}))
-    ])
+      ...Array.from({length:7},(_,j)=>({type:'frostPine',x:s*20.05,z:j*5-16,size:.78+j%3*.11}))
+    ]),
+    {type:'winterTrail'}
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ]
 };

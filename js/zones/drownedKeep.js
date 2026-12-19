@@ -33,7 +33,7 @@ export const DROWNED_KEEP = {
     { type: 'rubble', count: 50 },
     { type: 'courtyardDetails', seed: 733 },
     { type: 'runeDais', x: 0, z: 0 },
-    { type: 'blossomTree', x: -10, z: -9 },
+    { type: 'blossomTree', x: -9.8, z: -12.3, scale: .63 },
     { type: 'glowFlora' },
 
     { type: 'torch', x: -5, z: -15.8 },
@@ -44,15 +44,16 @@ export const DROWNED_KEEP = {
     { type: 'banner', x: 9, z: -17 },
 
     { type: 'grassAndFlowers' },
-    { type: 'shoreRocks', count: 40 },
+    { type: 'tidalRocks', count: 40 },
     { type: 'dock', x0: -2, x1: 1, z0: 17, z1: 36 },
     { type: 'wreck', x: 15, z: 44 },
     { type: 'sea', z: 60 },
     { type: 'motes' },
-    ...[[-14,-16],[12,-16],[-16,-5],[16,1],[-16,11],[16,12],[-12,16],[12,16]]
+    ...[[-8,-15.6],[11,-15.65],[-14.5,-5],[14.6,0],[-14.6,9.6],[14.7,8.1],[-12,15.5],[5,15.6]]
       .map(([x,z])=>({type:'reefGarden',x,z})),
-    ...[[-16,34,12],[8,38,8],[29,37,14],[-28,-32,11],[21,-34,14],[-39,6,13],[39,-3,10]]
+    ...[[-10,-23,6],[10,-23,6],[-23,-7,5],[23,5,5]]
       .map(([x,z,height])=>({type:'watchSpire',x,z,height})),
+    {type:'harbor'},
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ],
 };
