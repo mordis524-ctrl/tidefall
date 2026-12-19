@@ -37,7 +37,7 @@ const lamp = (x,z,rot=0) => at('townLampPost',x,z,{rot});
 const flowers = (x,z,rot=0) => at('townFlowerBed',x,z,{rot});
 
 export const APPLEBELL_GREEN = {
-  id:'applebellGreen', name:'Applebell Green', kind:'town', size:23, shape:'town',
+  id:'applebellGreen', name:'Applebell Green', kind:'town', size:34.5, scale:1.5, shape:'town',
   playerStart:[0,12], bossSpawn:[0,-19], enemySpawns:[],
   pieces:[
     {type:'coastTerrain',floor:.01},
@@ -72,10 +72,12 @@ export const APPLEBELL_GREEN = {
     at('townCrates',-12,17,{scale:.8}),at('townBarrels',-12,-2),
     at('townBarrels',3,21,{scale:.8}),
     // Orchard edges and a flower-lined village enclosure (open through the north and south paths).
-    ...fences(-15,-20,0,3,14,90), ...fences(15,-20,0,3,14,90),
+    // Move two rails per side to the pen, opening the east and west roads.
+    ...[-15,15].flatMap(x=>fences(x,-20,0,3,14,90).map((p,i)=>
+      i===7||i===8?at('townFenceSegment',x<0?-23:-17,8+(i-7)*3,{rot:90}):p)),
     ...fences(-12,-24,3,0,3), ...fences(6,-24,3,0,3),
     ...fences(-12,24,3,0,3), ...fences(6,24,3,0,3),
-    ...[[-13,-20],[13,-20],[-13,5],[13,5],[-13,21],[13,21],[-7,21],[7,21],[-17,-12],[17,-12],[-17,13],[17,13]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
+    ...[[-13,-20],[13,-20],[-13,5],[13,5],[-13,21],[13,21],[-7,21],[7,21],[-22,-12],[17,-12],[-20,15],[17,16]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
     at('blossomTree',-11,-21,{seed:451,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',11,-21,{seed:452,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',-13,-8,{seed:453,vines:false,skipRng:0,petals:110,scale:.72}),
@@ -83,7 +85,32 @@ export const APPLEBELL_GREEN = {
     at('torch',-3.1,-23),at('torch',3.1,-23),
     at('banner',-6,-21,{color:'#e64b88',glow:'#410f40'}),
     at('banner',6,-21,{color:'#2599b5',glow:'#092c47'}),
-    {type:'grassAndFlowers',clumps:310,inside:270,avoidTiles:paving.map(({x,z})=>[x,z,1.45,1.425])},
+    {type:'grassAndFlowers',clumps:310,inside:270,extent:23,avoidTiles:paving.map(({x,z})=>[x,z,1.45,1.425])},
     {type:'motes',count:160,color:[1.6,1.15,.5]},
+    // Keep new scenery after the original random sequence.
+    ...[-1,1].flatMap(s=>[
+      ...Array.from({length:12},(_,i)=>at('orchardWall',-22+i*4,s*28)),
+      ...Array.from({length:14},(_,i)=>i*4-26)
+        .filter(z=>s<0||z!==2&&z!==-2&&z!==6).map(z=>at('orchardWall',24*s,z,{vertical:true})),
+      at('bellTurret',24*s,-28),at('bellTurret',24*s,28),
+      ...Array.from({length:5},(_,i)=>at('townCobblestonePath',s*(8.7+i*2.9),2.85)),
+      ...[-21,-16,-7,8,17,22].map(z=>at('townSmallTree',s*27,z)),
+      ...[-24,5,20].map(z=>lamp(s*15.9,z)),
+      ...[-25,16,22].map(z=>flowers(s*21.8,z,90))
+    ]),
+    at('bellTurret',24,-4),at('bellTurret',24,8),
+    ...[23.2,26.1,29,31.9].map(x=>at('townCobblestonePath',x,2.85)),
+    ...[-1,1].flatMap(s=>Array.from({length:11},(_,i)=>at('townSmallTree',s*35,-35+i*7))),
+    ...[-1,1].flatMap(s=>Array.from({length:11},(_,i)=>at('townSmallTree',-32+i*6.4,s*38))),
+    // West bazaar, rabbit run and east smithy annex.
+    ...[-5,-10,-15,-20].map(z=>at('townMarketStall',-21,z,{yaw:Math.PI/2})),
+    ...Array.from({length:8},(_,i)=>at('townCobblestonePath',-17.4,-i*2.85)),
+    at('townBarrels',-21,-23),at('townCrates',-19,-24),
+    ...fences(-21.5,6.5,2.5,0,2),...fences(-21.5,12.5,2.5,0,2),
+    at('penBunny',-21,8),at('penBunny',-22,10),at('penBunny',-20,11),
+    at('townForge',20,-5),at('townCrates',21,-1),at('townBarrels',17,-5),
+    at('villageLife',10.2,-2.23),at('villageLife',21.2,-5.43),
+    ...[17,19.4,21.8].map(x=>at('strawTarget',x,10)),
+    ...fences(17,8,3,0,2),at('townBench',20,18),
   ]
 };

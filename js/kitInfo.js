@@ -5,6 +5,13 @@ import { TOWN_PROPS } from './kit/townKit.js';
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export const PALETTE = [
+  { group: 'orchard scenery', items: [
+    { label: 'Orchard rampart', piece: { type: 'orchardWall' } },
+    { label: 'Bell turret', piece: { type: 'bellTurret' } },
+    { label: 'Straw target', piece: { type: 'strawTarget' } },
+    { label: 'Pen rabbit', piece: { type: 'penBunny' } },
+    { label: 'Swallows, butterflies and smoke', piece: { type: 'villageLife' } },
+  ] },
   { group: 'Walls and towers', items: [
     { label: 'Draw stone wall', draw: 'wallRun', make: (a, b) => ({ type: 'wallRun', ...run(a, b), height: [2.4, 3.4], gaps: [] }) },
     { label: 'Draw ice wall', draw: 'iceWallRun', make: (a, b) => ({ type: 'iceWallRun', ...run(a, b), height: 3, gaps: [] }) },

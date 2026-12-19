@@ -1461,3 +1461,9 @@ Lamps touched up, not browser-tested.
 - **Star Volley (Ranger R):** new draw `stars` in js/combatFx.js. Area look `starRain` (12 puffy five-point stars fall at a slant across the cast, each with a twinkling trail and a burst of little stars plus a soft flash where it lands) and hit look `starStrike` (one bigger star on the enemy each tick hits). Replaces `starfall` + `volley` in starVolley.look. Gold, toned so bloom doesn't wash it white.
 - **Wildheart Bloom (Keeper R):** new draw `bloom`, look `wildBloom` (js/data/animations.js). A big flower rises out of the ground (green leaves, pink petals, inner cream petals, gold glowing heart and pollen), opens, then the petals come loose, spread, turn over and drift up as they fade. Size follows the ability radius (6 m, 7 m at rank 2). Green healing pluses (`heal` on arrive) unchanged. Old `starfall` / `bloomLight` entries removed.
 - Damage, timing and balance unchanged (looks only). Checked in the Lab for both classes: no page errors; lint clean. Rating 9/10 stars, 8.5/10 flower (seen from the overhead camera the drift reads mostly as petals spreading out and fading).
+
+
+## 2026-12-19 — ChatGPT — Expand Applebell Green and open the east siege road
+- 8/10. Core and portal 9, west market 8, forge yard 8, rabbit pen 8, training 8, walls and field 8. Width and depth +50%, original grass extent retained. Relocated four fence panels in place for access. Added lamp-lined roads, watchtowers, wildlife and chimney smoke. Check east road clearance and outer districts.
+- Test http://localhost:8000/?play&zone=applebellGreen
+- Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.

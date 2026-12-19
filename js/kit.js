@@ -1,3 +1,4 @@
+import { ORCHARD_KIT } from './kit/orchardKit.js';
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
 // Each builder gets (ctx, opts). It adds meshes to ctx.scene, registers collision in ctx.boxes / ctx.circles,
@@ -97,8 +98,8 @@ export const KIT = {
   // Courtyard floor details (compass inlay, drifting petals, paving). Own random seed.
   courtyardDetails(ctx, { seed = 733 }) { ctx.handles.driftPetals = addCourtyard(ctx.scene, makeTex, mulberry32(seed), ctx.size); },
   // Grass tufts and flowers, outside the courtyard (not on the beach) and a few inside.
-  grassAndFlowers(ctx, { clumps = 240, inside = 140, avoidTiles }) {
-    const { heightAt, shoreZ } = ctx; const H = ctx.size;
+  grassAndFlowers(ctx, { clumps = 240, inside = 140, extent = ctx.size, avoidTiles }) {
+    const { heightAt, shoreZ } = ctx; const H = extent;
     const spots = []; for (let c = 0; c < clumps; c++) { const cx = R(-60, 60), cz = R(-60, 24); if (Math.max(Math.abs(cx), Math.abs(cz)) < H + 1.5 || cz > shoreZ(cx) - 6) continue; for (let i = 0; i < 9; i++) spots.push([cx + R(-1.4, 1.4), cz + R(-1.4, 1.4)]); }
     for (let i = 0; i < inside; i++) spots.push([R(-H + 1, H - 1), R(-H + 1, H - 1)]);
     // keep the hero's starting spot clear (the creation screen stands the hero there); random numbers are still drawn so nothing else moves
@@ -212,7 +213,7 @@ export const KIT = {
 };
 
 // ChatGPT's ice pieces keep their names; town pieces get a "town" prefix (townForge, townGate...) so they never clash.
-Object.assign(KIT, ICE_KIT);
+Object.assign(KIT, ICE_KIT, ORCHARD_KIT);
 Object.assign(KIT, CAVE_KIT);
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
