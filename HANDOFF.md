@@ -1456,3 +1456,8 @@ Lamps touched up, not browser-tested.
 - Next for Chat (prompt given to the owner, posted when Chat's limit resets): painted Mage badges (firebolt/frostnova/arcstep/stormfall *_painted.png) and docs/design/ARMOR_SETS.md (10 sets with Meshy prompts). Then: first pass of the asset catalog with tags.
 - Suggested next for Claude: an `own head` / `hero face` switch per outfit (js/data/armor.js) for the first fully helmed Meshy set.
 
+
+## 2026-12-18 — Claude: Star Volley stars and Wildheart Bloom flower
+- **Star Volley (Ranger R):** new draw `stars` in js/combatFx.js. Area look `starRain` (12 puffy five-point stars fall at a slant across the cast, each with a twinkling trail and a burst of little stars plus a soft flash where it lands) and hit look `starStrike` (one bigger star on the enemy each tick hits). Replaces `starfall` + `volley` in starVolley.look. Gold, toned so bloom doesn't wash it white.
+- **Wildheart Bloom (Keeper R):** new draw `bloom`, look `wildBloom` (js/data/animations.js). A big flower rises out of the ground (green leaves, pink petals, inner cream petals, gold glowing heart and pollen), opens, then the petals come loose, spread, turn over and drift up as they fade. Size follows the ability radius (6 m, 7 m at rank 2). Green healing pluses (`heal` on arrive) unchanged. Old `starfall` / `bloomLight` entries removed.
+- Damage, timing and balance unchanged (looks only). Checked in the Lab for both classes: no page errors; lint clean. Rating 9/10 stars, 8.5/10 flower (seen from the overhead camera the drift reads mostly as petals spreading out and fading).

@@ -108,14 +108,22 @@ export const ANIMATIONS = [
     color: gold, edge: [3, 2.7, 1.6], glow: 1.2, radius: 1.5, duration: 1.15,
     height: 8, count: 8, thickness: .09, flashSize: 5
   } },
-  // Wide ultimates (Star Volley, Wildheart Bloom): the pillar look made soft enough to cover 5-7 m without washing out the screen.
-  { id: 'starfall', name: 'Starfall (wide, soft)', draw: 'pillar', levels: {}, settings: {
-    color: [1.4, 1.1, .5], edge: [1.6, 1.5, 1], glow: .35, radius: 5, duration: .9,
-    height: 4, count: 10, thickness: .05, flashSize: .8
+  // Star Volley (Ranger R): real stars fall at a slant over the area, each with a twinkling trail and a little star burst on landing.
+  // The area version spreads `count` stars across the whole cast; the strike version is one bigger star on the enemy each hit lands on.
+  { id: 'starRain', name: 'Star rain (Star Volley area)', draw: 'stars', levels: {}, settings: {
+    color: [1.5, .8, .12], edge: [1.7, 1.4, .6], glow: .75, radius: 5, duration: 2, count: 12, size: .42,
+    height: 9, slant: .5, fall: .5, trail: 12, trailGap: .022, burst: 6, burstSpread: 1.1, burstTime: .45
   } },
-  { id: 'bloomLight', name: 'Wildheart bloom (wide, soft)', draw: 'pillar', levels: {}, settings: {
-    color: [.35, 1.3, .45], edge: [1.1, 1.7, .8], glow: .35, radius: 6, duration: .9,
-    height: 4, count: 10, thickness: .05, flashSize: .8
+  { id: 'starStrike', name: 'Falling star (Star Volley hit)', draw: 'stars', levels: {}, settings: {
+    color: [1.5, .8, .12], edge: [1.7, 1.4, .6], glow: .8, radius: 0, duration: 1, count: 1, size: .65,
+    height: 10, slant: .5, fall: .42, trail: 16, trailGap: .02, burst: 8, burstSpread: 1.6, burstTime: .5
+  } },
+  // Wildheart Bloom (Keeper R): a big flower grows up out of the ground, opens, and its petals drift up and fade.
+  { id: 'wildBloom', name: 'Wildheart flower', draw: 'bloom', levels: {}, settings: {
+    radius: 6, petal: .42, duration: 2.6, glow: .9, open: .22, drift: .5, lift: 5,
+    leaves: 7, petals: 8, innerPetals: 6, pollen: 30,
+    leafBase: [.05, .25, .06], leafTip: [.25, .75, .2],
+    petalBase: [.5, .06, .3], petalTip: [.95, .42, .68], innerTip: [1, .75, .55], heart: [1.6, 1.15, .25]
   } }
 ];
 

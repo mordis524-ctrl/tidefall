@@ -400,7 +400,184 @@ function orb(ctx) {
   };
 }
 
-const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb };
+// Small fixed-random helper so every cast scatters its stars the same way for the same index.
+const hash = n => { const x = Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+
+// A puffy five-point star: bright face, warmer sides.
+function starGeometry(s) {
+  const shape = new THREE.Shape();
+  for (let i=0; i<10; i++) {
+    const a = i*Math.PI/5, r = i%2 ? .45 : 1;
+    shape[i ? 'lineTo' : 'moveTo'](Math.sin(a)*r, Math.cos(a)*r);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape,{depth:.18,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:1});
+  geo.center();
+  const normal = geo.attributes.normal, shades = [];
+  for (let i=0; i<normal.count; i++) {
+    const c = tint(Math.abs(normal.getZ(i)) > .7 ? s.edge : s.color, s.glow);
+    shades.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(shades,3));
+  return geo;
+}
+
+// Glowing dots with their own brightness each (additive, so dark = invisible).
+function glowPoints(group, texture, count, size) {
+  const pos = new Float32Array(count*3), col = new Float32Array(count*3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const points = new THREE.Points(geo,new THREE.PointsMaterial({map:texture, size, vertexColors:true,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
+  points.frustumCulled = false;
+  group.add(points);
+  return {pos, col, done() { geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true; }};
+}
+
+// Star Volley: real stars fall at a slant across the area, each with a twinkling trail and a little star burst where it lands.
+// count = stars, radius = area, fall = seconds in the air, burstTime = seconds of the landing burst.
+function stars(ctx) {
+  const {s,group,texture} = ctx;
+  group.rotation.y = 0;
+  const n = s.count, T = s.trail, B = s.burst;
+  const geo = starGeometry(s);
+  const mat = {vertexColors:true, blending:THREE.AdditiveBlending, toneMapped:false};
+  const big = mesh(group,geo,0xffffff,mat,n), small = mesh(group,geo,0xffffff,mat,n*B);
+  for (const m of [big,small]) { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); }
+  const trail = glowPoints(group,texture,n*T,s.size*1.1);
+  const flashes = glowPoints(group,texture,n,s.size*4);
+  const span = Math.max(0,s.duration-s.fall-s.burstTime);
+  const plan = Array.from({length:n},(_,i) => {
+    const a = hash(i)*tau, r = s.radius*Math.sqrt(hash(i+50));
+    return {start: n>1 ? span*i/(n-1)+hash(i+9)*.06 : 0, x:Math.sin(a)*r, z:Math.cos(a)*r, spin:hash(i+3)*tau};
+  });
+  const pose = new THREE.Object3D(), color = new THREE.Color(), dark = new THREE.Color(0,0,0);
+  // Where star i is at time t: starts high and up-wind, slides down a slanted line to its landing spot.
+  const at = (p,t) => { const f = clamp((t-p.start)/s.fall), h = s.height*(1-f*f); return [p.x-h*s.slant, h+.15, p.z-h*s.slant*.4]; };
+  return (_,t) => {
+    plan.forEach((p,i) => {
+      const f = (t-p.start)/s.fall, landed = (t-p.start-s.fall)/s.burstTime;
+      // The falling star
+      const [x,y,z] = at(p,t);
+      pose.position.set(x,y,z);
+      pose.rotation.set(-1.05,0,p.spin+t*7);
+      pose.scale.setScalar(f>=0 && f<1 ? s.size*(1+.08*Math.sin(t*30+i)) : 0);
+      pose.updateMatrix(); big.setMatrixAt(i,pose.matrix);
+      // Trail: dots along the path a moment behind the star, twinkling and fading toward the tail
+      for (let j=0; j<T; j++) {
+        const tj = t-(j+1)*s.trailGap, live = tj>=p.start && tj<=p.start+s.fall;
+        const [tx,ty,tz] = at(p,tj), k = i*T+j, wob = .12*(j+1)/T;
+        trail.pos.set([tx+Math.sin(j*2.3+i)*wob, ty, tz+Math.cos(j*1.7+i)*wob],k*3);
+        const b = live ? (1-j/T)*(.55+.45*Math.sin(t*40+j*2.1+i)) : 0;
+        trail.col.set([s.edge[0]*b*.7,s.edge[1]*b*.6,s.edge[2]*b*.4],k*3);
+      }
+      // Landing flash and burst of little stars
+      const lb = landed>=0 && landed<1 ? 1-landed : 0;
+      flashes.pos.set([p.x,.5,p.z],i*3);
+      const fb = lb*lb;
+      flashes.col.set([s.color[0]*fb*.6,s.color[1]*fb*.6,s.color[2]*fb*.6],i*3);
+      for (let j=0; j<B; j++) {
+        const a = j*tau/B+hash(i)*2, e = ease(landed), k = i*B+j;
+        pose.position.set(p.x+Math.sin(a)*e*s.burstSpread, .3+pulse(landed)*s.burstSpread*.45*(.7+.3*hash(j+i)), p.z+Math.cos(a)*e*s.burstSpread);
+        pose.rotation.set(-1.05,0,a+t*9);
+        pose.scale.setScalar(lb ? s.size*.32*lb : 0);
+        pose.updateMatrix(); small.setMatrixAt(k,pose.matrix);
+        small.setColorAt(k,lb ? color.setScalar(.4+.6*lb) : dark);
+      }
+    });
+    big.instanceMatrix.needsUpdate = small.instanceMatrix.needsUpdate = true;
+    if (small.instanceColor) small.instanceColor.needsUpdate = true;
+    trail.done(); flashes.done();
+  };
+}
+
+// One flower petal along +Y with its face toward +Z: cupped across, tip curling outward, darker at the base.
+function petalGeometry(length, width, base, tip, cup = .35) {
+  const U = 10, V = 6, positions = [], colors = [], indices = [];
+  for (let i=0; i<=U; i++) {
+    const u = i/U, w = width*Math.sin(Math.PI*Math.min(1,u**.75*1.02))*(.35+.65*Math.sin(Math.PI*u*.5+.3));
+    for (let j=0; j<=V; j++) {
+      const v = j/V*2-1;
+      positions.push(v*w*.5, u*length, -cup*v*v*w*.5+.18*length*u*u);
+      const k = Math.min(1,u*1.3)*(1-.25*Math.abs(v));
+      colors.push(base[0]+(tip[0]-base[0])*k, base[1]+(tip[1]-base[1])*k, base[2]+(tip[2]-base[2])*k);
+      if (i && j) { const a = i*(V+1)+j; indices.push(a-V-2,a-1,a, a-V-2,a,a-V-1); }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);
+  return geo;
+}
+
+// Wildheart Bloom: a big flower rises out of the ground, opens its petals, then the petals come loose and drift up.
+// radius = flower size; grow / open / drift are the fractions of the duration where each part starts.
+function bloom(ctx) {
+  const {s,group,texture} = ctx;
+  group.rotation.y = 0;
+  const L = s.radius*s.petal;
+  const flower = new THREE.Group(); group.add(flower);
+  const layers = [
+    {count:s.leaves, length:L*1.15, width:L*.42, base:s.leafBase, tip:s.leafTip, open:1.45, rise:false},
+    {count:s.petals, length:L, width:L*.62, base:s.petalBase, tip:s.petalTip, open:1.15, rise:true},
+    {count:s.innerPetals, length:L*.68, width:L*.5, base:s.petalBase, tip:s.innerTip, open:.75, rise:true},
+  ];
+  const parts = [];
+  layers.forEach((layer,li) => {
+    const geo = petalGeometry(layer.length,layer.width,layer.base,layer.tip);
+    for (let i=0; i<layer.count; i++) {
+      const pivot = new THREE.Group(), angle = (i+li*.5)*tau/layer.count;
+      pivot.rotation.y = angle;
+      const petal = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide,
+        transparent:true, depthWrite:false}));
+      pivot.add(petal); flower.add(pivot);
+      parts.push({pivot, petal, layer, li, angle, delay:hash(i*3+li)*.35, wob:hash(i+li*9)});
+    }
+  });
+  const heart = mesh(flower,new THREE.IcosahedronGeometry(1,1),tint(s.heart,s.glow),{toneMapped:false});
+  const light = flash(ctx,s.heart);
+  const pollen = glowPoints(group,texture,s.pollen,.35);
+  return k => {
+    const grow = ease(k/s.open), opening = ease((k-s.open)/(s.drift-s.open)), late = clamp((k-s.drift)/(1-s.drift));
+    flower.position.y = -L*.9*(1-grow);
+    flower.scale.setScalar(.25+.75*grow);
+    heart.scale.setScalar(L*.2*grow*(1-late*.7));
+    heart.position.y = L*.12;
+    heart.material.opacity = 1-late;
+    light(L*1.4*(.4+.6*opening),.35*pulse(clamp(k/s.drift*.9))+.1*(1-late));
+    for (const p of parts) {
+      const {pivot,petal,layer} = p;
+      // Closed bud points up; open tips lean outward.
+      const tilt = .12+(layer.open-.12)*opening;
+      pivot.position.set(0,0,0);
+      petal.rotation.set(tilt,0,0);
+      petal.position.set(0,0,0);
+      let alpha = Math.min(1,grow*1.5);
+      if (layer.rise) {
+        const f = clamp((late-p.delay)/(1-p.delay));
+        if (f > 0) {
+          // Loose petal: drifts up and out, sways, turns over and fades.
+          const r = L*(.5+1.1*f), sway = Math.sin(f*7+p.wob*6)*.6*f;
+          pivot.position.set(Math.sin(p.angle)*r*.8, s.lift*f**1.1, Math.cos(p.angle)*r*.8);
+          petal.rotation.set(tilt+f*2.2, sway, sway*1.4);
+          petal.scale.setScalar(1-.45*f);
+          alpha *= 1-f*f;
+        } else petal.scale.setScalar(1);
+      } else alpha *= 1-late;
+      petal.material.opacity = alpha;
+    }
+    for (let i=0; i<s.pollen; i++) {
+      const f = (k*1.6+hash(i))%1, a = hash(i+7)*tau, r = L*(.2+.8*hash(i+2))*opening;
+      pollen.pos.set([Math.sin(a)*r, .3+f*s.lift*.8, Math.cos(a)*r],i*3);
+      const b = opening*pulse(f)*(1-late*.5);
+      pollen.col.set([s.heart[0]*b*.5,s.heart[1]*b*.5,s.heart[2]*b*.5],i*3);
+    }
+    pollen.done();
+  };
+}
+
+const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
