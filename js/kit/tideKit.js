@@ -44,7 +44,7 @@ export const TIDE_KIT={
   harbor(ctx){
     lamps(ctx,[[-8,5],[8,5],[-6,-7],[6,-7],[-7,12],[7,12]],'harbor');
     // Tide pools, scallops and low ribbons of kelp.
-    for(const [x,z] of [[-11,4],[10.5,9],[-5,11],[5,13],[10,-4],[-5,-11],[5,-12],[-10,11.5],[-13,-2],[13,2]]){
+    for(const [x,z] of [[-11,4],[10.5,9],[10,-4],[5,-12],[-10,11.5],[-13,-2],[13,2]]){
       for(let i=0;i<3;i++){
         const u=x+i*.83-.83,v=z+.29*Math.sin(i+x);
         put(ctx,'disc','#378893',u,.055+i*.004,v,1.1,.012,.72,'lake',x);
