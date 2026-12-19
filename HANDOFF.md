@@ -1388,3 +1388,6 @@ Lamps touched up, not browser-tested.
 - **Totems:** shafts slimmed (`slim: .6`) so they poke through the fingers less.
 - Checked in Chrome (Bag close-up and game camera): all of the above; no page errors; lint clean.
 - Ratings: thumbs 8, maces/axes 8.5, shields 8.5 (the hand shows a little behind the shield), off-hands 8, bows 7.5 (upright in play, angled in the Bag close-up).
+
+## 2026-12-18 — ChatGPT: modular armor search
+- Imported five standalone Quaternius GLBs (CC0 1.0, no credit required). Three cuirasses, one helmet and one glove. Each has one mesh, 17–58 KB. Meshy Community opened successfully. Catalog and source links: docs/ARMOR_CANDIDATES.md. Overall 7/10 pending hero fitting. Independent shoulders, leg guards and boots are still missing. No generation credits spent.
