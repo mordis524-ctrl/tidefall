@@ -1,9 +1,8 @@
-// One proposed definition per ability, including its three earned rank patches.
+// One definition per ability, including its three earned rank patches.
 // Warrior cooldowns reuse the existing live CD table. Other Warrior base combat numbers
 // are transcribed from main.js until Claude moves the literals into this catalog.
 // Units: seconds, metres, fractions (0.15 = 15%), multipliers of current hero damage.
 // Each rank's set is an absolute replacement, applied cumulatively in rank order.
-// Ability upgrades are data only; no live imports, damage, motion or UI are changed.
 import { CD } from './abilities.js';
 
 export const ABILITY_RANK_RULES = {
@@ -182,8 +181,9 @@ export const ABILITIES = {
   },
   // Keeper: pet-themed effects are one hero-owned cast, NOT one copy per pet.
   briarLash: {
-    name: 'Briar Lash', owner: 'keeper', slot: 'Q', effect: 'lineProjectile',
-    base: { cooldownSeconds: 3, rangeM: 8, widthM: 1.2, damageMultiplier: 1.65, maxTargets: 3 },
+    name: 'Briar Lash', icon: 'briarlash', owner: 'keeper', slot: 'Q', effect: 'lineProjectile',
+    look: { travel: 'briar', impact: 'roots', sound: 'arrow' },
+    base: { cooldownSeconds: 3, speedMps: 18, stunSeconds: .55, knockback: 0, rangeM: 8, widthM: 1.2, damageMultiplier: 1.65, maxTargets: 3 },
     ranks: [
       { set: { damageMultiplier: 1.85 } },
       { set: { widthM: 1.5, maxTargets: 4 } },
@@ -191,29 +191,32 @@ export const ABILITIES = {
     ],
   },
   packSignal: {
-    name: 'Pack Signal', owner: 'keeper', slot: 'W', effect: 'commandPulse',
-    base: { cooldownSeconds: 8, castRangeM: 8, radiusM: 3.5, damageMultiplier: 2.4, slowFraction: .2, slowSeconds: 2 },
+    name: 'Pack Signal', icon: 'packsignal', owner: 'keeper', slot: 'W', effect: 'projectileSplash',
+    look: { travel: 'packSpirit', impact: 'wave', sound: 'warcry', impactSound: 'slam' },
+    base: { cooldownSeconds: 8, rangeM: 8, splashRadiusM: 3.5, damageMultiplier: 2.4, splashDamageMultiplier: 1.4, speedMps: 13, hitRadiusM: .7, knockback: 2, stunSeconds: .8 },
     ranks: [
       { set: { damageMultiplier: 2.7 } },
-      { set: { radiusM: 4.2, slowSeconds: 2.5 } },
+      { set: { splashRadiusM: 4.2, splashDamageMultiplier: 1.7 } },
       { set: { cooldownSeconds: 7, damageMultiplier: 3 } },
     ],
   },
   guardianBond: {
-    name: 'Guardian Bond', owner: 'keeper', slot: 'E', effect: 'partyShield',
-    base: { cooldownSeconds: 10, radiusM: 6, shieldSeconds: 4, selfShieldDamageMultiplier: 1.4, allyShieldDamageMultiplier: 1.0 },
+    name: 'Guardian Bond', icon: 'guardianbond', owner: 'keeper', slot: 'E', effect: 'blinkImpact',
+    look: { cast: 'heal', arrive: 'wave', sound: 'potion' },
+    base: { cooldownSeconds: 10, rangeM: 0, radiusM: 3, damageMultiplier: .5, knockback: 5, shieldSeconds: 4, selfShieldDamageMultiplier: 1.4, selfHealDamageMultiplier: 1 },
     ranks: [
-      { set: { selfShieldDamageMultiplier: 1.65, allyShieldDamageMultiplier: 1.2 } },
-      { set: { radiusM: 7, shieldSeconds: 5 } },
-      { set: { cooldownSeconds: 9, allyShieldDamageMultiplier: 1.4 } },
+      { set: { selfShieldDamageMultiplier: 1.65, selfHealDamageMultiplier: 1.2 } },
+      { set: { radiusM: 4, shieldSeconds: 5 } },
+      { set: { cooldownSeconds: 9, selfHealDamageMultiplier: 1.4 } },
     ],
   },
   wildheartBloom: {
-    name: 'Wildheart Bloom', owner: 'keeper', slot: 'R', effect: 'radialHealDamage',
-    base: { cooldownSeconds: 60, radiusM: 6, damageMultiplier: 3.5, allyHealDamageMultiplier: 2.1 },
+    name: 'Wildheart Bloom', icon: 'wildheartbloom', owner: 'keeper', slot: 'R', effect: 'blinkImpact',
+    look: { cast: 'pillar', arrive: 'heal', sound: 'warcry' },
+    base: { cooldownSeconds: 60, rangeM: 0, radiusM: 6, damageMultiplier: 3.5, selfHealDamageMultiplier: 2.1, selfShieldDamageMultiplier: 1, shieldSeconds: 4, slowFraction: .6, slowSeconds: 3 },
     ranks: [
       { set: { damageMultiplier: 3.9 } },
-      { set: { radiusM: 7, allyHealDamageMultiplier: 2.5 } },
+      { set: { radiusM: 7, selfHealDamageMultiplier: 2.5 } },
       { set: { cooldownSeconds: 55, damageMultiplier: 4.4 } },
     ],
   },

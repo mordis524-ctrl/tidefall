@@ -111,6 +111,8 @@ export function createAbilityEngine(world) {
   // Arc Step / Shadowstep: blink toward the aim point (up to rangeM, stopping short of walls), then a blast on arrival.
   function blink(a, c, aim) {
     let dx = aim.x - c.x, dz = aim.z - c.z; const d = Math.hypot(dx, dz);
+    // A zero-range ward pulses in place, even with the cursor directly over the hero.
+    if (a.rangeM === 0) return nova({ ...a, look: { ...a.look, ring: a.look.arrive } }, c);
     if (d < .01) return false;
     const go = Math.min(d, a.rangeM ?? 6); dx /= d; dz /= d;
     let x = c.x, z = c.z;

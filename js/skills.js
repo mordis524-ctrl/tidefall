@@ -64,6 +64,9 @@ export function choose(h,primary,secondary,town){
   return true;
 }
 export function ward(pool,key,stats,a){
+  if(a.selfHealDamageMultiplier>0){
+    stats.hp=Math.min(stats.maxHp,stats.hp+Math.round(a.selfHealDamageMultiplier*stats.dmg));
+  }
   const amount=Math.round(key==='E'?a.selfShieldDamageMultiplier*stats.dmg:a.allyShieldMaxHpFraction*stats.maxHp);
   if(!amount)return;
   const other=pool[key==='E'?'R':'E']?.shield||0;

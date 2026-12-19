@@ -83,6 +83,16 @@ export const ANIMATIONS = [
   }, settings: {
     color: [3, .45, .04], edge: [4, 2.6, .6], glow: 1.3, size: .32, height: .95, count: 7, flashSize: 5, spin: 14, duration: 1
   } },
+  { id: 'briar', name: 'Briar thorn', draw: 'orb', levels: {}, settings: {
+    color: [.2, 1.8, .14], edge: [2, 3, .45], glow: 1, size: .22, height: .9, count: 8, flashSize: 3, spin: 12, duration: 1
+  } },
+  { id: 'roots', name: 'Snaring roots', draw: 'ice', levels: {}, settings: {
+    color: [.12, .85, .08], edge: [1.6, 2.4, .3], glow: .8, radius: .85, duration: .55,
+    count: 6, thickness: .14, length: 1.2, lift: .4
+  } },
+  { id: 'packSpirit', name: 'Pack spirit', draw: 'orb', levels: {}, settings: {
+    color: [.05, 2, 1.5], edge: white, glow: 1.4, size: .46, height: 1, count: 16, flashSize: 6, spin: 8, duration: 1
+  } },
   { id: 'arrowShot', name: 'Piercing arrow (projectile)', draw: 'orb', levels: {}, settings: {
     color: [2.4, 1.7, .45], edge: [3, 3, 2.2], glow: 1, size: .14, height: 1, count: 10, flashSize: 3, spin: 0, duration: 1
   } },

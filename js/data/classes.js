@@ -56,8 +56,8 @@ export const CLASSES = {
     companion: { maxActive: 1, outputBudget: 1 },
   },
   keeper: {
-    name: 'Keeper', status: 'planned', role: 'companion support / flexible damage',
-    identity: 'Fight alongside a small pack, protect friends and direct a single shared companion budget.',
+    name: 'Keeper', status: 'live', role: 'companion support / flexible damage',
+    identity: 'Bind enemies with briars, call a pack spirit and recover behind a healing ward.',
     weapons: ['totemStaff', 'staff'], armor: 'medium', castPose: true,
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['orb', 'skull', 'tome'], powers: [],
