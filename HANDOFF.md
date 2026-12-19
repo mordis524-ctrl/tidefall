@@ -1504,3 +1504,7 @@ Lamps touched up, not browser-tested.
 - Test page: models-test.html (all four trees and the skeleton cycling its clips).
 - Waiting on the owner: Frost Titan and Frostshard Colossus need rigging in Meshy (rig the original files) before they can replace ice enemies.
 - Checked: trees and skeleton render, skeletons spawn and run in ?play&wave=2; no page errors. Rating 8.5/10 (skeleton death uses the fade, not its Dead clip).
+
+## 2026-12-19 — Claude review of chat-zone-beauty (round 2)
+- Rated: Applebell Green 9, Ice Caverns 9, Ember Depths 9, Drowned Keep 8.5 -> 9 after Claude thinned the tide pools (10 -> 7, the four nearest the middle removed) in js/kit/tideKit.js harbor().
+- Lint clean, no page errors in any zone, nothing paid. Merged to main.
