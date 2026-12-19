@@ -459,3 +459,6 @@ export const bossFx={
   frozenSolid:ctx=>encase(ctx,true), blizzardCrust, freeHitShine:ctx=>shimmer(ctx,false),
   bossDizzy:ctx=>orbit(ctx,true), arenaTint
 };
+
+// Shared helpers, reused by other bosses' looks (js/fx/captainFx.js) so every boss shares one style.
+export { paint, batch, halo, rim, spray, mist, veins, star, tint, sat, ease, pulse, frac, envelope, countOf };

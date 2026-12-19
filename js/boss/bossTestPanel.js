@@ -8,7 +8,7 @@ export function openBossTestPanel({ name, kit, test, god, respawn }) {
   const row = (label, items) => `<div style="margin:6px 0 2px;opacity:.75;font-size:11px;letter-spacing:.06em;text-transform:uppercase">${label}</div>
     <div style="display:flex;flex-wrap:wrap;gap:4px">${items}</div>`;
   const btn = (id, text, title = '') => `<button data-b="${id}" title="${title}" style="flex:1 0 auto;min-width:36px;padding:5px 7px;border-radius:7px;border:1px solid #5aa7d8;background:#1e3358;color:#fff;font:600 12px system-ui;cursor:pointer">${text}</button>`;
-  const moves = ['Q', 'W', 'E', 'R'].map(k => btn('fire:' + k, k, kit[k].name)).join('') + btn('fire:charge', 'Charge', 'Frost Charge');
+  const moves = ['Q', 'W', 'E', 'R'].map(k => btn('fire:' + k, k, kit[k].name)).join('') + (kit.extraMoves || []).map(m => btn('fire:' + m.key, m.name)).join('');
   box.innerHTML = `<div style="font:700 15px Cinzel,serif;color:#bfe6ff">Boss test · ${name}</div>
     ${row('Phase', btn('phase:1', '1') + btn('phase:2', '2 (66%)') + btn('phase:3', '3 (33%)'))}
     ${row('Fire one attack', moves)}

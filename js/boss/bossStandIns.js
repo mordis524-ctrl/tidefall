@@ -241,5 +241,5 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
     };
   })();
 
-  return { has, update: dt => { update(dt); mood.update(dt); }, clear, add, warnCircle, warnLine, creep, spike, runes, crack, mistRing, icicle, chunk, glacier, safeCircle, frozen, shine, dizzy, crust, mood };
+  return { has, play: lib, update: dt => { update(dt); mood.update(dt); }, clear, add, warnCircle, warnLine, creep, spike, runes, crack, mistRing, icicle, chunk, glacier, safeCircle, frozen, shine, dizzy, crust, mood };
 }

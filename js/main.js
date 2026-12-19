@@ -23,6 +23,8 @@ import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
 import { createAbilityEngine } from './abilityEngine.js';
 import { createIceGiant } from './boss/iceGiant.js';
+import { createDrownedCaptain } from './boss/drownedCaptain.js';
+import { captainProps } from './boss/captainProps.js';
 import { bossLooks } from './boss/bossStandIns.js';
 import { openBossTestPanel } from './boss/bossTestPanel.js';
 import { BOSS_KITS } from './data/bossKits.js';
@@ -276,7 +278,24 @@ const BRAINS = { iceTroll: createIceGiant({
   knock:(x,z,force)=>{const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
     for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
-}) };
+}),
+  captain: createDrownedCaptain({
+    player, st, sfx, banner, toast, groundY, rand:R,
+    looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
+    props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:buildAnchor}),
+    hurt:d=>hurtPlayer(d),
+    shake:v=>{shake=Math.max(shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    push:(dx,dz)=>{const pp=player.position;for(let i=0;i<6;i++){const q={x:pp.x+dx/6,z:pp.z+dz/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+    summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
+    aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
+    tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
+  }),
+};
+// push the player away from (x,z) by `force` metres, stopping at walls
+function BRAIN_KNOCK(x,z,force){const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
+  for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
 const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
@@ -516,7 +535,7 @@ function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringi
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-function clearRun(){st.frozen=0;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+function clearRun(){st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
@@ -630,7 +649,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
             if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
             else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
-      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'));const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
+      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(st.slowMul??1);const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     for(const b of Object.values(BRAINS))b.constrain(pp);

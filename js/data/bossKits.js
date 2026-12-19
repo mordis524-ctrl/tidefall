@@ -44,5 +44,44 @@ export const BOSS_KITS = {
     freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
     // Signature trick: charging into a leftover ice chunk stuns him.
     chunkStun: { seconds: 2.6 },
+    extraMoves: [{ key: 'charge', name: 'Charge' }],   // shown in the boss test panel
+  },
+
+  // THE DROWNED CAPTAIN, Drowned Keep (js/boss/drownedCaptain.js). Colors: sea green and lantern gold. The sea is to the south (+z).
+  captain: {
+    name: 'Drowned Captain',
+    colors: { danger: [.03, .55, .45], edge: [1.5, 1.35, .55], safe: [1.5, 1.1, .3] },
+    phases: { at: [.66, .33], banners: ['', 'All hands on deck!', 'The tide rises!'] },
+    speed: [1, 1.08, 1.25],
+    cooldownScale: [1, .85, .72],
+    pause: [1.1, .95, .8],
+    arena: { x: 0, z: 0, half: 16.5 },          // the courtyard inside the walls
+    melee: { reach: 2.8, damage: 16, cooldown: 1.6 },
+
+    // Q: hurls his anchor on a chain, then yanks himself to where it landed.
+    Q: { name: 'Anchor Throw', cooldown: 7, range: 15, windup: .8, flight: .45, radiusM: 2.2, damage: 26,
+      pause: .35, yankSpeed: 18, yankWidthM: 1.8, yankDamage: 18, wrenchSeconds: 2.2,
+      look: { warn: 'tideTelegraph', crash: 'anchorCrash' } },
+
+    // W: barnacle columns rise, then a wall of water rolls in from the sea. Get behind a column (north side of it).
+    W: { name: 'Tide Surge', cooldown: 15, columns: [3, 4, 4], columnRadiusM: .75, columnRise: .7, columnLinger: 6,
+      waveDelay: 2.4, waveSpeed: 9, waveFrom: 19, waveTo: -19, damage: 34, knockback: 3, shadowM: .55,
+      look: { wave: 'tideWave', warn: 'tideTelegraph' } },
+
+    // E: drowned sailors climb out of the tide pools.
+    E: { name: 'Call the Crew', cooldown: 17, count: [3, 4, 6], crew: ['sailor', 'sailor', 'skeleton', 'archer'], maxAlive: 8,
+      look: { splash: 'tideSplash' } },
+
+    // R: a ghost ship rises offshore and fires three salvos across the courtyard. Find the gaps.
+    R: { name: 'Ghost Ship Broadside', castAtPhase: [2, 3], cooldown: 36, rise: 1.8, salvos: 3, salvoEvery: 1.5,
+      shotsPerSalvo: 8, gaps: 2, warnSeconds: 1.25, radiusM: 2, damage: 28, saluteSeconds: 3,
+      look: { ship: 'ghostShip', warn: 'tideTelegraph', shot: 'cannonShot', blast: 'cannonBlast', mood: 'arenaTint' } },
+
+    // Phase 3: the courtyard floods ankle-deep. You slow down, he speeds up.
+    flood: { fromPhase: 3, rise: 2.5, playerSpeed: .72, look: { water: 'floodWater' } },
+
+    freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
+    // Signature trick: if his anchor's chain crosses a barnacle column it snags; he yanks himself into the stone and is stunned.
+    snagStun: { seconds: 2.6, dizzy: 'bossDizzy' },
   },
 };

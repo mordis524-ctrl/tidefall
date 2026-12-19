@@ -229,6 +229,49 @@ ANIMATIONS.push(
   }, { strength: .59 }, { strength: .66 })
 );
 
+// THE DROWNED CAPTAIN (js/fx/captainFx.js + two of the Ice Giant's draws recolored). Sea green and lantern gold.
+// Same shape as boss(): settings, then phase 2 and phase 3 changes. `draw` picks the drawing code.
+function captain(id, name, draw, options, second = {}, third = {}) {
+  const settings = {
+    color: [.03, 1.05, .82], edge: [1.6, 1.45, .62], shadow: [.004, .05, .05],
+    glow: 1, haloStrength: .44, ...options
+  };
+  return { id, name, draw, settings, levels: { 1: {}, 2: { glow: 1.09, ...second }, 3: { glow: 1.18, ...third } } };
+}
+const brine = { mistColor: [.25, .75, .7], puffs: 40, puffSize: 1.7, drift: 1.4, opacity: .5 };
+const chips = { count: 22, spread: 2.4, lift: 1.9, shardSize: .15, thickness: .07 };
+ANIMATIONS.push(
+  captain('tideTelegraph', 'Captain ground warning', 'bossTelegraph', {
+    shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2,
+    span: 1.45, thickness: .12, opacity: .6, pulse: 8, ticks: 12
+  }, { ticks: 16 }, { ticks: 20 }),
+  captain('anchorCrash', 'Anchor crash', 'iceCrack', {
+    ...brine, edge: [1.9, 1.6, .7], duration: 1.2, radius: 3, thickness: .085, count: 8, segments: 6,
+    shake: .2, shakeDuration: .24, lift: 1.1, burst: .2
+  }, { count: 10 }, { count: 12 }),
+  captain('tideWave', 'Tide surge wave', 'tideWave', {
+    ...brine, color: [.03, .5, .56], edge: [1.05, 1.25, 1.2], shadow: [.005, .09, .14], mistColor: [.16, .42, .42],
+    duration: 4.2, width: 40, height: 2.1, curl: .55, travel: 38, trail: 7, opacity: .88,
+    count: 120, size: .16, puffSize: 1.3, puffs: 36
+  }, { height: 2.35, count: 140 }, { height: 2.6, count: 170 }),
+  captain('ghostShip', 'Ghost ship', 'ghostShip', {
+    ...brine, sail: [.25, .95, .8], lantern: [2.2, 1.5, .45], duration: 8,
+    length: 12, hullHeight: 2.4, beam: 3, mastHeight: 6.5, ports: 7, depthBelow: 9,
+    riseAt: .2, sinkAt: .86, puffSize: 1.6, puffs: 24, float: 2.6
+  }, { length: 12.8 }, { length: 13.6, mastHeight: 7 }),
+  captain('cannonShot', 'Cannonball', 'cannonShot', {
+    color: [.15, 1.6, 1.1], shadow: [.03, .04, .05], duration: 1.1, radius: .32, arc: 6, count: 14
+  }),
+  captain('cannonBlast', 'Cannon blast', 'cannonBlast', {
+    ...brine, ...chips, lantern: [1.5, .95, .3], shadow: [.03, .04, .05], color: [.04, .75, .5], edge: [1.4, 1.2, .5],
+    mistColor: [.1, .24, .24], haloStrength: .3, duration: .95, radius: 2, flames: 10, flameHeight: 2.2,
+    shake: .16, shakeDuration: .2, puffs: 14
+  }, { flames: 12 }, { flames: 14 }),
+  captain('tideSplash', 'Tide pool splash', 'tideSplash', {
+    ...chips, color: [.1, 1.2, 1.1], edge: [2.2, 2.5, 2.4], duration: .9, radius: 1, height: 2.6, count: 16, spread: 1.8, lift: 2.2, shardSize: .12
+  })
+);
+
 export const SLOTS = [
   ['basic', 'Basic attack', 'strike'], ['Q', 'Cleave', 'cleave'], ['W', 'Spin Attack', 'spin'],
   ['E', 'Jump Attack', 'impact'], ['R', 'War Cry', 'warCry'], ['Space', 'Dodge', 'dodge'],
