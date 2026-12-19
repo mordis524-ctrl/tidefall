@@ -1374,3 +1374,4 @@ Lamps touched up, not browser-tested.
 
 ### Needs owner review
 - **Class starting stats are not applied:** `startingStats` in js/data/classes.js (Mage 155 health, 23 damage...) is only shown on the class pick screen; every class plays with the Warrior's numbers. Applying them is a balance change, so it waits for the owner.
+- 2026-12-18 — ChatGPT: Added painted Mage ability icons for Firebolt, Frost Nova, Arc Step and Stormfall. 160×160 transparent PNGs. No code changed.
