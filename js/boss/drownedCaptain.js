@@ -270,5 +270,5 @@ export function createDrownedCaptain(env) {
     heal() { if (boss) boss.hp = boss.max; },
   };
 
-  return { start, think, update, constrain, clear, test, get boss() { return boss; } };
+  return { start, think, update, constrain, clear, test, props, get boss() { return boss; } };
 }
