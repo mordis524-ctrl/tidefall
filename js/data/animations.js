@@ -107,6 +107,15 @@ export const ANIMATIONS = [
   { id: 'pillar', name: 'Holy light pillar', draw: 'pillar', levels: {}, settings: {
     color: gold, edge: [3, 2.7, 1.6], glow: 1.2, radius: 1.5, duration: 1.15,
     height: 8, count: 8, thickness: .09, flashSize: 5
+  } },
+  // Wide ultimates (Star Volley, Wildheart Bloom): the pillar look made soft enough to cover 5-7 m without washing out the screen.
+  { id: 'starfall', name: 'Starfall (wide, soft)', draw: 'pillar', levels: {}, settings: {
+    color: [1.4, 1.1, .5], edge: [1.6, 1.5, 1], glow: .35, radius: 5, duration: .9,
+    height: 4, count: 10, thickness: .05, flashSize: .8
+  } },
+  { id: 'bloomLight', name: 'Wildheart bloom (wide, soft)', draw: 'pillar', levels: {}, settings: {
+    color: [.35, 1.3, .45], edge: [1.1, 1.7, .8], glow: .35, radius: 6, duration: .9,
+    height: 4, count: 10, thickness: .05, flashSize: .8
   } }
 ];
 

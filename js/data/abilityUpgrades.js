@@ -88,7 +88,7 @@ export const ABILITIES = {
   },
   starVolley: {
     name: 'Star Volley', icon: 'starvolley', owner: 'ranger', slot: 'R', effect: 'groundPulseDamage',
-    look: { area: 'pillar', tick: 'volley', sound: 'warcry', tickSound: 'arrow' },
+    look: { area: 'starfall', tick: 'volley', sound: 'warcry', tickSound: 'arrow' },
     base: { cooldownSeconds: 60, castRangeM: 12, radiusM: 5, durationSeconds: 2, tickSeconds: .5, damageMultiplierPerTick: 1.35, stunSeconds: .2 },
     ranks: [
       { set: { damageMultiplierPerTick: 1.55 } },
@@ -212,7 +212,7 @@ export const ABILITIES = {
   },
   wildheartBloom: {
     name: 'Wildheart Bloom', icon: 'wildheartbloom', owner: 'keeper', slot: 'R', effect: 'blinkImpact',
-    look: { cast: 'pillar', arrive: 'heal', sound: 'warcry' },
+    look: { cast: 'bloomLight', arrive: 'heal', sound: 'warcry' },
     base: { cooldownSeconds: 60, rangeM: 0, radiusM: 6, damageMultiplier: 3.5, selfHealDamageMultiplier: 2.1, selfShieldDamageMultiplier: 1, shieldSeconds: 4, slowFraction: .6, slowSeconds: 3 },
     ranks: [
       { set: { damageMultiplier: 3.9 } },
