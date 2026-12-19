@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { WEAPONS, setAdj } from './weapons.js';
 import { CLASSES } from './data/classes.js';
-import { GRIPS, GRIP_DEFAULTS, gripEdits, saveGrips, resetGrips } from './data/grips.js';
+import { GRIPS, GRIP_DEFAULTS, gripEdits, saveGrips, resetGrips, typeOf, TYPE_NAMES } from './data/grips.js';
 
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -17,7 +17,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   link.href = new URL('../css/gripEditor.css', import.meta.url).href; document.head.append(link);
   document.body.classList.add('gripMode');   // hides the game's top and bottom bars (css/gripEditor.css)
 
-  const S = { cls: 'warrior', main: '', off: '', slot: 'main', focus: 'hand', mode: 'translate' };
+  const S = { cls: 'warrior', main: '', off: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type' };
   heroModel.paused = true;
 
   // ---- camera: circles the focus point (the hand being edited, or the whole hero) ----
@@ -40,14 +40,20 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
 
   const itemId = () => S.slot === 'off' ? S.off : (S.main || CLASSES[S.cls]?.heldWeapon || 'oathblade');
   const itemOf = (id, make) => GRIPS.items[id] || (make ? (GRIPS.items[id] = {}) : {});
+  const typeSet = (id, make) => { const k = typeOf(id); return GRIPS.types[k] || (make ? (GRIPS.types[k] = {}) : {}); };
+  // What the sliders and handles change: the whole type (default) or just this item (a tweak on top of the type).
+  const target = (id, make) => S.scope === 'type' ? typeSet(id, make) : itemOf(id, make);
+  const other = id => S.scope === 'type' ? itemOf(id) : typeSet(id);
   const findAdj = id => { let found = null; heroModel.body?.traverse(o => { if (!found && o.name === 'gripAdj' && o.userData.item === id) found = o; }); return found; };
+  // A handle drag gives the combined placement; keep the other layer as it is and store the difference.
   function writeAdj(a) {
-    const it = itemOf(a.userData.item, true), L = a.userData.length || 1;
-    it.pos = a.position.toArray().map(v => +(v * L).toFixed(4));
-    it.rot = [a.rotation.x, a.rotation.y, a.rotation.z].map(v => +THREE.MathUtils.radToDeg(v).toFixed(1));
-    it.size = +a.scale.x.toFixed(3);
+    const id = a.userData.item, tg = target(id, true), o = other(id), L = a.userData.length || 1;
+    tg.pos = a.position.toArray().map((v, i) => +(v * L - (o.pos?.[i] || 0)).toFixed(4));
+    tg.rot = [a.rotation.x, a.rotation.y, a.rotation.z].map((v, i) => +(THREE.MathUtils.radToDeg(v) - (o.rot?.[i] || 0)).toFixed(1));
+    tg.size = +(a.scale.x / (o.size ?? 1)).toFixed(3);
   }
-  function refreshAdj() { const a = findAdj(itemId()); if (a) setAdj(a); }
+  // every held item can share the edited type, so refresh them all
+  function refreshAdj() { heroModel.body?.traverse(o => { if (o.name === 'gripAdj') setAdj(o); }); }
 
   // ---- panel ----
   const panel = document.createElement('div'); panel.id = 'gripEd'; document.body.append(panel);
@@ -81,6 +87,11 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   bFocus.onclick = () => { S.focus = S.focus === 'hand' ? 'body' : 'hand'; cam.dist = S.focus === 'hand' ? .9 : 3.2; bFocus.textContent = 'View: ' + (S.focus === 'hand' ? 'hand' : 'whole hero'); };
   bar2.append(bMove, bTurn, bHide, bFocus); panel.append(bar2);
 
+  const barS = el('div', 'ge-bar');
+  const bType = el('button', null, 'Edit the whole type'), bItem = el('button', null, 'Just this item');
+  bType.onclick = () => { S.scope = 'type'; rebuild(); }; bItem.onclick = () => { S.scope = 'item'; rebuild(); };
+  barS.append(bType, bItem); panel.append(barS);
+
   const bar3 = el('div', 'ge-bar');
   const bFreeze = el('button', 'ge-on', 'Freeze pose'), bSwing = el('button', null, 'Play attack');
   bFreeze.onclick = () => { heroModel.paused = !heroModel.paused; bFreeze.classList.toggle('ge-on', heroModel.paused); };
@@ -106,31 +117,39 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
 
   function rebuild() {
     body.textContent = ''; sliders.length = 0;
-    const id = itemId(), name = WEAPONS[id]?.name || id;
+    const id = itemId(), itemName = WEAPONS[id]?.name || id, typeName = TYPE_NAMES[typeOf(id)] || 'Other';
+    const name = S.scope === 'type' ? typeName + ' (all of them)' : itemName + ' only';
     bMain.classList.toggle('ge-on', S.slot === 'main'); bOff.classList.toggle('ge-on', S.slot === 'off');
+    bType.classList.toggle('ge-on', S.scope === 'type'); bItem.classList.toggle('ge-on', S.scope === 'item');
+    bType.textContent = 'Edit all ' + typeName; bItem.textContent = 'Just ' + itemName;
 
     // item placement
-    const sItem = section('Item: ' + name, true);
-    const it = () => itemOf(id, true);
+    const sItem = section('Placing: ' + name, true);
+    sItem.append(el('div', 'ge-hint', S.scope === 'type' ? 'Changes here move every item of this type. Use "Just ' + itemName + '" for a small extra nudge on one item.' : 'A nudge on top of the ' + typeName.toLowerCase() + ' settings, for this item only.'));
+    const it = () => target(id, true), cur = () => target(id);
     const xyz = ['X (side)', 'Y (along)', 'Z (front)'];
-    for (let i = 0; i < 3; i++) row(sItem, 'Slide ' + xyz[i], () => (itemOf(id).pos || [0, 0, 0])[i], v => { const p = it().pos || (it().pos = [0, 0, 0]); p[i] = v; refreshAdj(); }, -.4, .4, .005);
-    for (let i = 0; i < 3; i++) row(sItem, 'Turn ' + 'XYZ'[i], () => (itemOf(id).rot || [0, 0, 0])[i], v => { const p = it().rot || (it().rot = [0, 0, 0]); p[i] = v; refreshAdj(); }, -180, 180, 1);
-    row(sItem, 'Size', () => itemOf(id).size ?? 1, v => { it().size = v; refreshAdj(); }, .3, 2.5, .01);
-    const bReset = el('button', null, 'Reset this item');
-    bReset.onclick = () => { delete GRIPS.items[id]; if (GRIP_DEFAULTS.items[id]) GRIPS.items[id] = clone(GRIP_DEFAULTS.items[id]); refreshAdj(); rebuild(); };
+    for (let i = 0; i < 3; i++) row(sItem, 'Slide ' + xyz[i], () => (cur().pos || [0, 0, 0])[i], v => { const p = it().pos || (it().pos = [0, 0, 0]); p[i] = v; refreshAdj(); }, -.4, .4, .005);
+    for (let i = 0; i < 3; i++) row(sItem, 'Turn ' + 'XYZ'[i], () => (cur().rot || [0, 0, 0])[i], v => { const p = it().rot || (it().rot = [0, 0, 0]); p[i] = v; refreshAdj(); }, -180, 180, 1);
+    row(sItem, 'Size', () => cur().size ?? 1, v => { it().size = v; refreshAdj(); }, .3, 2.5, .01);
+    const bReset = el('button', null, S.scope === 'type' ? 'Reset all ' + typeName : 'Reset this item');
+    bReset.onclick = () => {
+      const [bag, key] = S.scope === 'type' ? ['types', typeOf(id)] : ['items', id];
+      delete GRIPS[bag][key]; if (GRIP_DEFAULTS[bag][key]) GRIPS[bag][key] = clone(GRIP_DEFAULTS[bag][key]);
+      refreshAdj(); rebuild();
+    };
     sItem.append(bReset);
 
     // fingers
     const hand = S.slot === 'off' ? 'left' : 'right';
     const sF = section('Fingers (' + hand + ' hand)', true);
-    const own = !!itemOf(id).fist;
+    const own = !!cur().fist;
     const chk = el('label', 'ge-check'); const box = el('input'); box.type = 'checkbox'; box.checked = own;
-    chk.append(box, document.createTextNode(S.slot === 'off' ? 'Curl the left hand for this item' : 'This item has its own fingers'));
+    chk.append(box, document.createTextNode((S.slot === 'off' ? 'Curl the left hand for ' : 'Own fingers for ') + (S.scope === 'type' ? 'all ' + typeName.toLowerCase() : itemName)));
     box.onchange = () => { if (box.checked) it().fist = clone(GRIPS.fist); else delete it().fist; rebuild(); };
     sF.append(chk);
     if (own || S.slot === 'main') {
-      const curl = () => own ? GRIPS.items[id].fist : GRIPS.fist;
-      sF.append(el('div', 'ge-hint', own ? 'These fingers are only for ' + name + '.' : 'These are the default fingers for every item without its own.'));
+      const curl = () => own ? cur().fist : GRIPS.fist;
+      sF.append(el('div', 'ge-hint', own ? 'These fingers are only for ' + name + '.' : 'These are the default fingers for every item and type without its own.'));
       for (const f of FINGERS) {
         sF.append(el('div', 'ge-sub', f));
         for (let j = 0; j < 3; j++) row(sF, ['Base', 'Middle', 'Tip'][j], () => curl()[f][j], v => { curl()[f][j] = v; }, -40, 130, 1);

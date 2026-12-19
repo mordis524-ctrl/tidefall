@@ -5,6 +5,8 @@
 //
 //   fist        finger curl in degrees, joints 1 (knuckle), 2 and 3, for every hand that grips something.
 //               thumbSpread = extra turn of the thumb's base joint across the palm (degrees).
+//   types[type] shared settings for every item of one gear type (one-handed sword, staff, bow...), same shape as
+//               items[id]; an item's own settings are added on top (slide and turn add up, size multiplies)
 //   items[id]   per gear model (WEAPONS id in js/weapons.js), all optional:
 //               pos  = slide [x, y, z] in metres, in the grip's own frame (y runs along the blade or shaft)
 //               rot  = turn [x, y, z] in degrees, size = scale multiplier,
@@ -19,6 +21,7 @@ export const GRIP_DEFAULTS = {
   fist: {
     Thumb: [69, 74, 63], Index: [69, 86, 63], Middle: [69, 86, 63], Ring: [69, 86, 63], Pinky: [69, 86, 63], thumbSpread: 0,
   },
+  types: {},   // same shape as items[id], shared by every item of a gear type (TYPE_OF below)
   items: {},
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },
   guard: { arm: [40, 0, 0], fore: [0, 0, 69] },
@@ -58,5 +61,23 @@ export function resetGrips() {
 
 const RAD = Math.PI / 180;
 export const rad = v => Array.isArray(v) ? v.map(n => n * RAD) : v * RAD;
-// The finger curl for an item (its own, or the default).
-export const fistFor = id => GRIPS.items[id]?.fist || GRIPS.fist;
+// GEAR TYPES: every gear model (WEAPONS id) belongs to one type; a new model without a row here is 'other'.
+export const TYPE_NAMES = {
+  sword: 'One-handed swords', sword2h: 'Two-handed swords', axe: 'Axes', mace: 'Maces', dagger: 'Daggers',
+  staff: 'Staffs', wand: 'Wands', totem: 'Totems', bow: 'Bows',
+  shield: 'Shields', orb: 'Orbs', tome: 'Books', skull: 'Skulls', other: 'Other',
+};
+export const TYPE_OF = {
+  oathblade: 'sword', runeblade: 'sword', claymore: 'sword2h', battleaxe: 'axe', cleaver: 'axe', morningstar: 'mace',
+  dagger: 'dagger', kris: 'dagger', stiletto: 'dagger', staff: 'staff', crystalstaff: 'staff', moonstaff: 'staff',
+  wand: 'wand', emberwand: 'wand', owltotem: 'totem', seedtotem: 'totem', longbow: 'bow', shortbow: 'bow', recurvebow: 'bow',
+  buckler: 'shield', kiteshield: 'shield', towershield: 'shield', scryingorb: 'orb', grimoire: 'tome', grinningskull: 'skull',
+};
+export const typeOf = id => TYPE_OF[id] || 'other';
+// Where an item sits: its type's settings with the item's own added on top.
+export function placementFor(id) {
+  const T = GRIPS.types[typeOf(id)] || {}, I = GRIPS.items[id] || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
+  return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1) };
+}
+// The finger curl for an item: its own, else its type's, else the default.
+export const fistFor = id => GRIPS.items[id]?.fist || GRIPS.types[typeOf(id)]?.fist || GRIPS.fist;

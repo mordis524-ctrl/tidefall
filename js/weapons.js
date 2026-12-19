@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
 import { toonOf, outline } from './core.js';
-import { GRIPS, rad } from './data/grips.js';
+import { GRIPS, rad, placementFor } from './data/grips.js';
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
@@ -166,17 +166,17 @@ export function equipWeapon(root, id, side = 'Right') {
   return pivot;
 }
 
-// ITEM ADJUSTMENT (Grip Editor): a group between the grip and the model holding the item's own slide, turn and
-// size from GRIPS.items[id]. pos is in metres, so it is divided by the item's display length (the parent's scale).
+// ITEM ADJUSTMENT (Grip Editor): a group between the grip and the model holding the slide, turn and size from
+// GRIPS (the item's type, plus the item's own tweak). pos is in metres, so it is divided by the item's display length (the parent's scale).
 function adjGroup(id, obj, length) {
   const adj = new THREE.Group(); adj.name = 'gripAdj'; adj.userData.length = length; adj.userData.item = id;
   adj.add(obj); setAdj(adj); return adj;
 }
 export function setAdj(adj) {
-  const it = GRIPS.items[adj.userData.item] || {}, L = adj.userData.length || 1;
-  adj.position.set(...(it.pos || [0, 0, 0]).map(v => v / L));
-  adj.rotation.set(...rad(it.rot || [0, 0, 0]));
-  adj.scale.setScalar(it.size || 1);
+  const P = placementFor(adj.userData.item), L = adj.userData.length || 1;   // type settings + the item's own
+  adj.position.set(...P.pos.map(v => v / L));
+  adj.rotation.set(...rad(P.rot));
+  adj.scale.setScalar(P.size);
 }
 // OFF-HAND MODELS (shields, orbs, tomes, skulls): not gripped like a weapon. Each is centered, sized so its
 // longest side is `length`, and hung on the left hand (shields face outward from the forearm). Rows live in

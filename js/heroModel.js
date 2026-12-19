@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
-import { GRIPS, rad, fistFor } from './data/grips.js';
+import { GRIPS, rad, fistFor, typeOf } from './data/grips.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -144,7 +144,8 @@ export function createHero(player) {
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
       hero.fist?.apply(fistFor(wId));
-      if (hero.gear?.off && GRIPS.items[hero.gear.off]?.fist) hero.fistL?.apply(GRIPS.items[hero.gear.off].fist);
+      const offFist = hero.gear?.off && (GRIPS.items[hero.gear.off]?.fist || GRIPS.types[typeOf(hero.gear.off)]?.fist);
+      if (offFist) hero.fistL?.apply(offFist);
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
     },
