@@ -1467,3 +1467,9 @@ Lamps touched up, not browser-tested.
 - 8/10. Core and portal 9, west market 8, forge yard 8, rabbit pen 8, training 8, walls and field 8. Width and depth +50%, original grass extent retained. Relocated four fence panels in place for access. Added lamp-lined roads, watchtowers, wildlife and chimney smoke. Check east road clearance and outer districts.
 - Test http://localhost:8000/?play&zone=applebellGreen
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
+
+
+## 2026-12-19 — ChatGPT — Frame Ice Caverns with twin frozen cascades
+- 8.5/10. North falls 9, central frost and southern approach 8, side shelves 8. Mist sprites, crystal fans, snow caps, pines and luminous veins use existing lighting and snow. No new solid objects on the fighting floor. Check vein depth against lake surfaces and north arch sightline.
+- Test http://localhost:8000/?play&zone=iceCaverns
+- Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.

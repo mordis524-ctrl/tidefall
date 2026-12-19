@@ -56,7 +56,16 @@ export const ICE_CAVERNS={
     {type:'glowingFrostFlowers',x:8,z:-6},
     {type:'glowingFrostFlowers',x:-5,z:2},
     {type:'glowingFrostFlowers',x:6,z:3},
-    {type:'snowfall'}
+    {type:'snowfall'},
+    ...[-9,9].map(x=>({type:'iceCascade',x,z:-17.85})),
+    ...[-1,1].flatMap(s=>[
+      {type:'snowDrift',x:s*16,z:6,size:1.25},
+      {type:'snowDrift',x:s*6,z:-16,size:1.46},
+      {type:'auroraVein',x:s*7,z:-12},
+      {type:'auroraVein',x:s*11,z:4},
+      {type:'auroraVein',x:s*6,z:10},
+      ...Array.from({length:7},(_,j)=>({type:'frostPine',x:s*(21+j%2),z:j*5-16,size:1.1+j%3*.33}))
+    ])
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ]
 };

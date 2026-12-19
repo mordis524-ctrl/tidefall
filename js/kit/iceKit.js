@@ -33,6 +33,41 @@ function coldAtmosphere(ctx){
 }
 
 export const ICE_KIT={
+  iceCascade(ctx,{x,z}){
+    const y=ctx.heightAt(x,z),rand=mulberry32(417);
+    collider(ctx,x,z,6,1.8);
+    for(let i=-7;i<=7;i++){
+      const u=x+i*.39,h=8.2-Math.abs(i)*.47+rand(),v=z+rand()*.44;
+      put(ctx,'pillar',i%2?'#368dda':'#6261ce',u,y+h/2-.3,v,.48,h+.6,.53,'shine');
+      put(ctx,'pillar',i%3?mint:'#bcb9ff',u,y+h*.47,v+.46,.09,h*.94,.13,'light');
+      put(ctx,'ball',snow,u,y+h,v,.61,.43,.66);
+      put(ctx,'cone',mint,u,y+h-.84,v+.51,.17,1.84,.18,'shine',0,Math.PI);
+      put(ctx,'ball',snow,u,y+.25,v+.48,.63,.56+rand()*.45,.65);
+    }
+    for(const s of [-1,1])for(let i=0;i<6;i++){
+      const u=x+s*(2+.2*i),h=1.4+rand()*3;
+      put(ctx,'shard',[violet,mint,blue][i%3],u,y-.14,z+.6,.42,h,.49,'shine',0,-s*rand()*.55);
+      halo(ctx,u,y+.84,z+1,3,i%2?'#14268c':'#463089');
+    }
+    const fog=new T.Group();
+    ctx.scene.add(fog);
+    const mat=new T.SpriteMaterial({map:glowTex,color:'#98eaff',opacity:.29,depthWrite:false});
+    for(let i=0;i<8;i++)fog.add(new T.Sprite(mat));
+    ctx.handles['fallMist'+fog.id]=t=>fog.children.forEach((p,i)=>{
+      const a=t*.48+i*2.4;
+      p.position.set(x+i*.85-3+.56*Math.sin(a),y+1.2+.38*Math.cos(a),z+1.35);
+      p.scale.set(4,2+Math.sin(a),1);
+    });
+  },
+  auroraVein(ctx,{x,z}){
+    const y=ctx.heightAt(x,z)+.09;
+    for(let i=0;i<7;i++){
+      const u=x+(i-3)*.58,v=z+(i%2)*.18;
+      put(ctx,'block',i%3?mint:violet,u,y,v,.71,.012,.051,'light',i%2?.31:-.31);
+      if(i%2)put(ctx,'block',mint,u+.1,y+.003,v+.33,.84,.009,.035,'light',-1.1);
+      halo(ctx,u,y+.01,v,1.7,'#0a4868');
+    }
+  },
   iceTerrain(ctx,{seed=42}){
     coldAtmosphere(ctx);
     const k=ctx.scale||1,g=new T.PlaneGeometry(144*k,144*k,144,144).rotateX(-Math.PI/2);
