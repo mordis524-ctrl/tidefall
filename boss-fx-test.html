@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidefall · Ice Giant effects</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1630;color:#f6f6ff;font:15px system-ui;display:flex;height:100vh}
+aside{width:246px;flex:none;overflow:auto;padding:24px 16px;background:linear-gradient(145deg,#20264a,#0e122d);border-right:1px solid #445688}
+small,h2{font:bold 11px system-ui;color:#8ee9f4;letter-spacing:2px;text-transform:uppercase}
+h1{margin:5px 0 21px;font: bold 28px Georgia;color:#ffe2a0}
+h2{margin:19px 6px 8px;color:#a4acd2}
+button,select{font:inherit;border:1px solid #485883;color:inherit;background:#20294b;border-radius:8px;cursor:pointer;padding:8px 11px}
+button:hover,select:hover{border-color:#9cddff}
+button[aria-pressed=true]{color:#132441;background:#8de9ff;border-color:#c2f8ff;font-weight:bold}
+aside button{display:block;text-align:left;width:100%;margin:3px 0;font-size:14px;border-color:transparent;background:#33426a55}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;gap:12px;padding:11px 18px;flex-wrap:wrap}
+header{border-bottom:1px solid #4a5b88}footer{border-top:1px solid #4a5b88}
+strong{font: bold 21px Georgia;color:#ffe4ab;margin-right:auto}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+input{accent-color:#83e2fd}input[type=range]{flex:1}
+#progress{font-variant-numeric:tabular-nums;color:#c6d2ee}
+#status{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#ranks button{margin-left:4px} label{white-space:nowrap}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<aside><small>Tidefall · FX studio</small><h1>Ice Giant</h1>
+<nav id="looks" aria-label="Effects"></nav></aside>
+<main>
+<header><strong id="name">Ice Caverns</strong>
+<select id="shape" aria-label="Warning shape"><option>circle</option><option>line</option><option>cone</option><option>ring</option></select>
+<span id="ranks"></span>
+<select id="zoom" aria-label="Camera"><option value="1">Normal game zoom</option><option value=".66">Close camera</option></select></header>
+<div id="stage"><span id="status">Preparing the ice…</span></div>
+<footer><button id="replay">↻ Replay</button><button id="pause">Pause</button>
+<input aria-label="Effect time" id="time" type="range" min="0" max="1000" value="0">
+<span id="progress"></span><label><input type="checkbox" id="loop" checked> Loop</label></footer>
+</main>
+<script type="module">
+import * as T from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { scene,renderer,camera,sky,glowTex,toonOf,outlineSkinned } from './js/core.js';
+import { ICE_KIT } from './js/kit/iceKit.js';
+import { attachIceMace,aimIceMace } from './js/iceMace.js';
+import { combatFx } from './js/combatFx.js';
+import { ANIMATIONS } from './js/data/animations.js';
+import { bossFx } from './js/fx/bossFx.js';
+
+const $=id=>document.getElementById(id), stage=$('stage');
+stage.prepend(renderer.domElement);
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new T.Vector2(1,1),.6,.55,.88));
+composer.addPass(new OutputPass());
+let dirty=true;
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h,false);composer.setSize(w,h);
+  camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+const ctx={scene,size:18,scale:1,boxes:[],circles:[],handles:{},heightAt:()=>0};
+ICE_KIT.iceTerrain(ctx,{});
+ICE_KIT.frostPatches(ctx,{seed:36,count:25});
+for(const side of [-1,1]){
+  for(const z of [-6,1,6]){
+    ICE_KIT.crystalCluster(ctx,{x:side*9,z,size:1.2,hue:z===1?2:0});
+    ICE_KIT.snowDrift(ctx,{x:side*9,z:z+.6,size:1.9});
+  }
+  ICE_KIT.frostPine(ctx,{x:side*7,z:-8,size:1.15});
+  ICE_KIT.auroraVein(ctx,{x:side*6,z:4.7});
+}
+const gltf=await new GLTFLoader().loadAsync('assets/models/ice_troll.glb');
+const troll=new T.Group(), model=gltf.scene;
+const box=new T.Box3().setFromObject(model), scale=4.4/(box.max.y-box.min.y);
+model.scale.multiplyScalar(scale);
+model.position.y=-box.min.y*scale;
+model.traverse(o=>{
+  if(!o.isMesh)return;
+  o.material=toonOf(o.material);
+  o.material.emissiveMap=o.material.map;o.material.emissive.set(0x525278);
+  o.castShadow=true;
+});
+troll.add(model);scene.add(troll);outlineSkinned(model);
+const idle=gltf.animations.find(a=>/idle/i.test(a));
+if(idle){
+  const mixer=new T.AnimationMixer(model);
+  mixer.clipAction(idle).play();mixer.update(.12);
+}
+const mace=attachIceMace(troll,2.42);
+aimIceMace(mace,new T.Vector3(-.7,.56,.48).normalize());
+$('status').hidden=true;
+
+const active=[];
+const fx=combatFx((mesh,life,update)=>{
+  active.push({mesh,life,update});scene.add(mesh);
+},glowTex);
+function release(i){
+  const [{mesh}]=active.splice(i,1);
+  scene.remove(mesh);
+  mesh.traverse(o=>{
+    if(o.isInstancedMesh)o.dispose();
+    if(!o.isSprite)o.geometry?.dispose();
+    o.material?.dispose();
+  });
+}
+const buttons=new Map();
+let id='bossTelegraph',rank=1,elapsed=0,duration=1,paused=false;
+function section(title,ids){
+  const h=document.createElement('h2');h.textContent=title;$('looks').append(h);
+  for(const key of ids){
+    const b=document.createElement('button');
+    b.textContent=ANIMATIONS.find(a=>a.id===key).name;b.dataset.look=key;
+    b.onclick=()=>{id=key;start();};
+    $('looks').append(b);buttons.set(key,b);
+  }
+}
+section('Boss spells',Object.keys(bossFx));
+function setupRanks(){
+  const bar=$('ranks');
+  bar.textContent='Phase';
+  for(let i=1;i<=3;i++){
+    const b=document.createElement('button');
+    b.textContent=i;b.setAttribute('aria-pressed',i===rank);
+    b.onclick=()=>{rank=i;start();};bar.append(b);
+  }
+}
+function setPause(value){
+  paused=value;$('pause').textContent=paused?'Play':'Pause';
+}
+function start(){
+  while(active.length)release(active.length-1);
+  elapsed=0;dirty=true;setPause(false);
+  setupRanks();
+  for(const [key,b] of buttons)b.setAttribute('aria-pressed',key===id);
+  $('name').textContent=buttons.get(id).textContent;
+  $('shape').hidden=id!=='bossTelegraph';
+  const follow=['iceHammerRunes','freeHitShine','bossDizzy','frozenSolid'].includes(id);
+  const along=id==='iceFrostCreep'||(id==='bossTelegraph'&&['line','cone'].includes($('shape').value));
+  troll.position.set(follow||along?0:-3.8,0,follow?0:along?-3.6:-3.4);
+  const origin=follow||along?troll.position.clone():new T.Vector3();
+  const overrides={};
+  if(id==='bossTelegraph')overrides.shape=$('shape').value;
+  if(id==='iceFrostCreep')overrides.target=new T.Vector3(2,0,3.6);
+  if(id==='blizzardCrust')overrides.innerRadius=t=>6.2-.7*t;
+  if(id==='frozenSolid')Object.assign(overrides,{height:4.85,radius:2.08});
+  fx.play(id,{origin,actor:follow?troll:null,level:rank,overrides});
+  duration=Math.max(...active.map(e=>e.life));
+  advance(0);
+}
+function advance(dt){
+  elapsed+=dt;
+  for(let i=active.length-1;i>=0;i--){
+    const e=active[i];
+    e.update(e,Math.min(1,elapsed/e.life),dt);
+    if(elapsed>=e.life)release(i);
+  }
+  $('time').value=1000*elapsed/duration;
+  $('progress').textContent=Math.min(elapsed,duration).toFixed(2)+' / '+duration.toFixed(2)+' s';
+  dirty=true;
+}
+$('shape').onchange=start;
+$('zoom').onchange=()=>{dirty=true;};
+$('replay').onclick=start;
+$('pause').onclick=()=>{if(elapsed>=duration)start();else setPause(!paused);};
+$('time').oninput=()=>{
+  const f=+$('time').value/1000;
+  start();setPause(true);
+  const target=f*duration;
+  while(target-elapsed>1/60)advance(1/60);
+  advance(target-elapsed);
+};
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused){
+    if(elapsed<duration)advance(dt);
+    else if($('loop').checked){elapsed+=dt;if(elapsed>duration+.48)start();}
+    else setPause(true);
+  }
+  if(dirty){
+    const z=+$('zoom').value;
+    camera.position.set(0,12.5*z,9.5*z);
+    camera.lookAt(0,1,0);sky.position.copy(camera.position);
+    fx.render(camera,dt,()=>composer.render());
+    dirty=false;
+  }
+  requestAnimationFrame(frame);
+}
+start();requestAnimationFrame(frame);
+</script>
+</body></html>
