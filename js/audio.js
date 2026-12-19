@@ -88,11 +88,23 @@ const SOUNDS = {
   boss: () => { tone({ type: 'sawtooth', f: 90, f2: 60, dur: 1.2, a: .15, peak: .12 }); tone({ type: 'sawtooth', f: 134, f2: 88, dur: 1.2, a: .15, peak: .08 }); noise({ dur: 1.2, a: .2, peak: .12, type: 'lowpass', f: 500, f2: 150 }); },
   victory: () => { [392, 523, 659, 784, 1046].forEach((f, i) => tone({ type: 'triangle', f, dur: i === 4 ? 1.2 : .3, peak: .17, delay: i * .14 })); },
   death: () => { [392, 330, 262, 196].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .14, delay: i * .22 })); },
+  // Ice Giant (js/boss/iceGiant.js): each big boss hit has its own sound.
+  iceSpike: () => { noise({ dur: .18, peak: .22, f: 3800, f2: 1600, q: 2 }); tone({ type: 'triangle', f: vary(1400), f2: 700, dur: .14, peak: .07 }); noise({ dur: .12, peak: .12, type: 'lowpass', f: 700, f2: 200, delay: .01 }); },
+  iceCrack: () => { tone({ type: 'sine', f: 70, f2: 26, dur: .8, peak: .75 }); noise({ dur: .6, peak: .45, type: 'lowpass', f: 1400, f2: 110 });
+    for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .16, f: vary(4200, .25), q: 4, delay: .05 + i * .055 }); },
+  frostMist: () => { noise({ dur: 1.1, a: .15, peak: .16, type: 'bandpass', f: 600, f2: 2400, q: .7 }); tone({ type: 'sine', f: 880, f2: 1320, dur: .8, a: .2, peak: .04 }); },
+  icicle: () => { tone({ type: 'sine', f: 2200, f2: 500, dur: .35, peak: .05 }); noise({ dur: .22, peak: .26, f: 3200, f2: 900, q: 1.5, delay: .3 }); tone({ type: 'triangle', f: vary(1900), dur: .3, peak: .06, delay: .3 }); },
+  glacier: () => { tone({ type: 'sine', f: 52, f2: 20, dur: 1.6, peak: .85 }); tone({ type: 'sawtooth', f: 70, f2: 32, dur: 1.2, a: .01, peak: .1 }); noise({ dur: 1.4, peak: .5, type: 'lowpass', f: 1600, f2: 80 });
+    for (let i = 0; i < 7; i++) noise({ dur: .07, peak: .14, f: vary(3600, .3), q: 3, delay: .1 + i * .09 }); },
+  freeze: () => { [1760, 1480, 1175, 988].forEach((f, i) => tone({ type: 'triangle', f, dur: .4, peak: .07, delay: i * .05 })); noise({ dur: .4, peak: .12, f: 5000, q: 2 }); },
+  shatter: () => { for (let i = 0; i < 6; i++) { noise({ dur: .08, peak: .15, f: vary(3000, .35), q: 3, delay: i * .035 }); tone({ type: 'triangle', f: vary(2400, .3), dur: .12, peak: .04, delay: i * .035 }); } },
+  roar: () => { tone({ type: 'sawtooth', f: 110, f2: 55, dur: 1.4, a: .08, peak: .16 }); tone({ type: 'sawtooth', f: 117, f2: 60, dur: 1.4, a: .08, peak: .12 }); noise({ dur: 1.4, a: .1, peak: .2, type: 'bandpass', f: 380, f2: 180, q: .8 }); },
+  freeHits: () => { [784, 988, 1175].forEach((f, i) => tone({ f, dur: .3, peak: .07, delay: i * .07 })); },
   heartbeat: () => { tone({ type: 'sine', f: 62, f2: 40, dur: .14, peak: .5 }); tone({ type: 'sine', f: 58, f2: 38, dur: .16, peak: .38, delay: .2 }); },
 };
 
 // Throttle: the same sound can't restart faster than this (seconds).
-const GAP = { cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05 };
+const GAP = { iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05 };
 const last = {};
 
 export function sfx(name) {

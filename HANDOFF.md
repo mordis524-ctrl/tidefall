@@ -1513,3 +1513,19 @@ Lamps touched up, not browser-tested.
 - Rated 9. Zones look identical before/after (13 matched spots). Every new Fire/Tide/Orchard/Town/Ice palette piece builds with no console errors, and per-part colors work on all tested pieces. Old bundle types (harbor, workshop) kept, so old saves still load.
 - Claude relabeled slagFall to "Molten spillway (cliff edge)", since it's huge on flat floor.
 - New: docs/design/BOSSES.md (boss Q W E R kits, ultimates, effects, phases). Next planned: Ice Giant fight + boss test mode.
+
+## 2026-12-19 — Claude: Ice Giant fight + boss test mode
+- **The fight** (js/boss/iceGiant.js, numbers in js/data/bossKits.js `iceTroll`; plan in docs/design/BOSSES.md). Phases at 66% and 33% (bar marks moved to match).
+  - Q Spike Trail: frost lane(s) toward you, then spikes punch up in a row (1 / 2 / 3 lanes per phase). Jumping clears it.
+  - W Hammer Slam: runes + ground circle around him (1.2 s), crack, then a frost mist ring rolls outward: dodge (Space) or jump through it. His hammer then stays stuck for 3 s: gold shine, free hits (+50% damage taken).
+  - E Icefall (phase 2+): arena dims, 8 / 11 icicles (3 aimed at you), shadows with white rings, then ice chunks that block movement for 4.5 s.
+  - R Avalanche (on reaching 66% and 33%, then every 34 s): he roars and leaps out of sight, 3 golden safe circles (one near you), a glacier slams the middle. Outside a circle = damage + frozen solid 2 s. He lands dizzy for 4 s: free hits.
+  - Phase 3 Blizzard: an icy crust closes in from the edges (radius 21 to 9.5 over 45 s); standing in it hurts.
+  - Frost Charge (new, not in the plan): if you stay over 11 m away he rushes you. Signature trick: charging into an ice chunk stuns him 2.6 s (free hits).
+- **Boss test mode:** http://localhost:8000/?bossTest=iceTroll (or the GitHub Pages link + `?bossTest=iceTroll`). Panel on the left: Phase 1 / 2 / 3, fire Q W E R or Charge, Boss AI on/off, God mode, Heal boss, Respawn boss. The Tester starts 8 m in front of the boss.
+- **Looks:** every boss visual goes through js/boss/bossStandIns.js. It plays the Animation Library ids from the kit (`bossTelegraph`, `iceFrostCreep`, `iceSpike`, `iceHammerRunes`, `iceCrack`, `iceMistRing`, `icicleMark`, `icicleBurst`, `iceChunk`, `glacierDrop`, `safeCircle`, `frozenSolid`, `blizzardCrust`, `freeHitShine`, `bossDizzy`, `arenaTint`). Until ChatGPT's chat-boss-fx branch adds them, simple stand-ins draw instead. New sounds in js/audio.js: iceSpike, iceCrack, frostMist, icicle, glacier, freeze, shatter, roar, freeHits.
+- Main.js changes are small: `BRAINS` (boss type to brain), free-hits damage multiplier in damageEnemy, `e.lift` / `e.face` on enemies, `st.frozen` (no moving, attacks or abilities), chunks push the player out. The Drowned Captain still uses the old bossThink (checked ?boss: no errors, bar marks at 50/25).
+- Checked in headless Chrome: every move fired from the panel, phase 1 to 3 by damage with the AI on, the charge-into-chunk stun, freeze, god mode; no page errors; lint clean. Headless runs the game slower than real time, so the owner should judge timing and feel.
+- Rating: fight rules 9, stand-in looks 7.5 (they're placeholders; Chat's looks replace them). Needs owner review: damage numbers and cooldowns at real speed; the Avalanche dim is subtle (Chat's `arenaTint` will do it properly).
+- Next: review ChatGPT's chat-boss-fx (boss looks + Warrior level looks), plug in, rate. Then the Drowned Captain upgrade with the same brain system.
+

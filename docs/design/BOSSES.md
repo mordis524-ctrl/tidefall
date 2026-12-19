@@ -10,6 +10,7 @@
 - Effects go through the effect engine / ability editor, so the owner can tweak color, size and intensity himself.
 
 ## Ice Giant (Frost Troll), Ice Caverns. Colors: icy blue and white
+**Status (Dec 19): fight built** in js/boss/iceGiant.js, numbers in js/data/bossKits.js. Phases at 66% and 33%. Added a Frost Charge (gap closer) so the icicle-chunk trick has something to trigger it. Spell effects are simple stand-ins until ChatGPT's chat-boss-fx looks land.
 - **Q, Spike Trail:** He drags the hammer and a line of glittering frost creeps toward the player. Tall see-through ice spikes then punch up one after another with a crunch, and shatter into shards.
 - **W, Hammer Slam:** Frost runes glow around the hammer while he winds up. On impact, a jagged blue-white crack bursts outward, the screen shakes and snow puffs up in a ring. A wall of frosty mist rolls out as a ring; dodge through it with Space.
 - **E, Icefall (from phase 2):** The arena dims under a soft blue glow. Icicles fall, each one marked by a growing shadow with a white ring. They burst in a frosty splash and leave glowing ice chunks that block movement for a few seconds.
