@@ -7,6 +7,9 @@ export const ENEMIES={
   // bossText = the lines the fight shows; crew = what the boss calls in when hurt.
   iceTroll:{name:'The Frost Troll',hp:1800,hpW:0,spd:[2.1,2.1],dmg:18,dmgW:0,reach:3.3,atkCd:1.8,xp:450,size:2.4,boss:true,kbMul:0,model:'iceTroll',rig:'troll',
     bossText:{rise:'The Frost Troll rises!',crew:'The cold answers its roar!',final:'The ice cracks!',tide:'Frost wave incoming! Dodge (Space) through the waves'},crew:['sailor','archer']},
+  // Ember Depths boss. STAND-IN look: the troll tinted molten with a magma mace, until the owner's Meshy fire boss arrives.
+  emberTyrant:{name:'The Forge Tyrant',hp:2000,hpW:0,spd:[2.2,2.2],dmg:18,dmgW:0,reach:3.2,atkCd:1.8,xp:500,size:2.4,boss:true,kbMul:0,model:'iceTroll',tint:'#c95a3c',rig:'troll',
+    mace:{ice:'#ffc46b',deep:'#d9480f',haft:'#3b2a2a',glow:[2.6,1,.2]}},
   // rig:'clips' = plays the model's own Idle / Running / Attack clips (js/enemyMotion.js).
   skeleton:{name:'Rattling Skeleton',hp:32,hpW:7,spd:[3.2,4.2],dmg:7,dmgW:1.6,reach:1.3,atkCd:1.1,xp:14,size:1,model:'skeleton',rig:'clips'},
   crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.5,kbMul:.3}};

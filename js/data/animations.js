@@ -272,6 +272,32 @@ ANIMATIONS.push(
   })
 );
 
+// THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
+const forge = { color: [2.2, .55, .06], edge: [2.6, 1.7, .4], shadow: [.07, .02, .01], mistColor: [.16, .12, .12] };
+ANIMATIONS.push(
+  captain('emberTelegraph', 'Forge ground warning', 'bossTelegraph', {
+    ...forge, color: [.9, .2, .02], edge: [1.9, 1.05, .25], shadow: [.05, .01, .004],
+    shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.9, thickness: .12, opacity: .62, pulse: 9, ticks: 12
+  }, { ticks: 16 }, { ticks: 20 }),
+  captain('magmaLob', 'Magma blob', 'cannonShot', { color: [2.4, .7, .08], shadow: [.25, .05, .01], duration: 1.1, radius: .42, arc: 5, count: 16 }),
+  captain('meteor', 'Ember meteor', 'cannonShot', { color: [2.6, .9, .12], shadow: [.12, .04, .02], duration: .95, radius: .55, arc: .5, count: 20 }),
+  captain('magmaSplash', 'Magma splash', 'cannonBlast', {
+    ...forge, lantern: [1.1, .45, .08], color: [1.3, .32, .04], edge: [1.5, .85, .22], haloStrength: .2,
+    count: 20, spread: 2, lift: 1.7, shardSize: .15, thickness: .07, puffs: 12, puffSize: 1.4, drift: 1.2, opacity: .45,
+    duration: .9, radius: 1.7, flames: 12, flameHeight: 2, shake: .12, shakeDuration: .18
+  }, { flames: 14 }, { flames: 16 }),
+  captain('magmaPuddle', 'Burning puddle', 'magmaPuddle', {
+    ...forge, color: [1.7, .42, .04], edge: [2.4, 1.5, .3], shadow: [.12, .04, .03], thickness: .09,
+    duration: 5, radius: 1.35, count: 7, size: .12, flames: 6, flameHeight: .8, haloStrength: .3
+  }),
+  captain('flameSweep', 'Flame sweep', 'flameSweep', {
+    ...forge, duration: .75, radius: 7.5, span: 1.92, count: 22, thickness: .55, embers: 40, size: .2, puffs: 14, puffSize: 1.6, haloStrength: .35
+  }, { count: 26 }, { count: 30 }),
+  captain('steamBurst', 'Steam burst', 'steamBurst', {
+    color: [.75, .78, .8], edge: [1.4, 1.1, .7], thickness: .08, duration: 1.6, radius: 1.8, height: 5, count: 22, size: 1.6, haloStrength: .25
+  })
+);
+
 export const SLOTS = [
   ['basic', 'Basic attack', 'strike'], ['Q', 'Cleave', 'cleave'], ['W', 'Spin Attack', 'spin'],
   ['E', 'Jump Attack', 'impact'], ['R', 'War Cry', 'warCry'], ['Space', 'Dodge', 'dodge'],

@@ -66,11 +66,11 @@ export function maceDirection(clipName, time) {
   return CARRY;
 }
 // body = the model's root group; size = how big the mace is in the model's own units (1.4 is a big club on this troll)
-export function attachIceMace(body, size = 1.4) {
+export function attachIceMace(body, size = 1.4, colors) {
   const bone = body.getObjectByName('mixamorigRightHand');
   if (!bone) return null;
   body.updateMatrixWorld(true);
-  const mace = buildIceMace();
+  const mace = buildIceMace(colors);
   mace.position.y = -GRIP;
   const pivot = new THREE.Group();
   pivot.add(mace);

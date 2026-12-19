@@ -25,6 +25,8 @@ import { createAbilityEngine } from './abilityEngine.js';
 import { createIceGiant } from './boss/iceGiant.js';
 import { createDrownedCaptain } from './boss/drownedCaptain.js';
 import { captainProps } from './boss/captainProps.js';
+import { createForgeTyrant } from './boss/forgeTyrant.js';
+import { forgeFloor } from './boss/forgeProps.js';
 import { bossLooks } from './boss/bossStandIns.js';
 import { openBossTestPanel } from './boss/bossTestPanel.js';
 import { BOSS_KITS } from './data/bossKits.js';
@@ -199,7 +201,7 @@ const bossType=()=>ZONE.boss||'captain';
 const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'The tide rises!',tide:'Tide incoming! Dodge (Space) through the waves',...e.def.bossText});
 function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
   boss.fg.visible=false;boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
-  if(boss.mdl&&boss.def.rig==='troll'){boss.mdl.body.scale.setScalar(2.2);boss.mace=attachIceMace(boss.mdl.body,1.1);}
+  if(boss.mdl&&boss.def.rig==='troll'){boss.mdl.body.scale.setScalar(2.2);boss.mace=attachIceMace(boss.mdl.body,1.1,boss.def.mace);}
   else if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();boss.anchor=attachToBone(boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
     if(!boss.anchor){an.position.set(.6,1.1,.25);boss.mdl.body.add(an);}}
   else{boss.g.scale.setScalar(2);}
@@ -291,6 +293,15 @@ const BRAINS = { iceTroll: createIceGiant({
     summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
     aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
     tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
+  }),
+  emberTyrant: createForgeTyrant({
+    player, st, sfx, banner, toast, groundY, rand:R,
+    looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.emberTyrant.colors,lights:{hemi,sun}}),
+    makeFloor:()=>forgeFloor({scene,groundY,walkable,edgeDist,floor:BOSS_KITS.emberTyrant.floor}),
+    vents:()=>(ZONE.pieces||[]).filter(p=>p.type==='steamVent').map(p=>({x:p.x,z:p.z})),
+    hurt:d=>hurtPlayer(d),
+    shake:v=>{shake=Math.max(shake,v);},
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
 };
 // push the player away from (x,z) by `force` metres, stopping at walls

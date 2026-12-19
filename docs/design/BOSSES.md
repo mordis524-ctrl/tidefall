@@ -20,6 +20,7 @@
 - **Signature trick:** If he charges into a leftover icicle chunk, he gets stunned.
 
 ## Fire boss (model from the owner), Ember Depths. Colors: orange and molten gold
+**Status (Dec 19): fight built** as The Forge Tyrant (js/boss/forgeTyrant.js), using a stand-in model (the troll tinted molten with a magma mace) until the owner's Meshy model is in: change `model` on ENEMIES.emberTyrant. Free hits = a heat meter: every move heats him; at full heat he overheats.
 - **Q, Magma Lob:** He throws molten blobs that leave burning puddles.
 - **W, Flame Sweep:** A wide cone of fire.
 - **E, Floor Eruption:** Hex tiles glow in a pattern, then turn to lava, so players hop to the safe tiles.
@@ -37,6 +38,7 @@
 - **Signature trick:** His beam reflects off crystals, so players can angle it back into him.
 
 ## Drowned Captain (upgrade), Drowned Keep. Colors: sea green and lantern gold
+**Status (Dec 19): built** (js/boss/drownedCaptain.js). Added free hits (wrenching his anchor free; saluting after the broadside) and a signature trick (his chain snags on a barnacle column and he slams into it). Columns rise for Tide Surge. The ghost ship hovers at the far end of the courtyard so it's on screen.
 - **Q, Anchor Throw:** He hurls his anchor on a chain, then yanks himself to where it lands.
 - **W, Tide Surge:** Waves sweep in from the sea, and players shelter behind the broken columns.
 - **E, Call the Crew:** Drowned sailors climb out of the tide pools.

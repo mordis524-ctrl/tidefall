@@ -1538,3 +1538,23 @@ ChatGPT ran out of usage after Part 1 and left no handoff note, so Claude review
 - Checked: lint clean; no page errors in ?bossTest=iceTroll (all moves), ?lab (Q W E R and potion), ?play&zone=iceCaverns&wave=2, ?boss.
 - Needs owner review: boss-fx-test.html's footer buttons can sit under the 3D view on some window sizes (preview page only). Feel and timing at real speed.
 
+## 2026-12-19 — Claude: Drowned Captain upgrade + fire boss (The Forge Tyrant)
+Both use the boss-brain system from the Ice Giant (js/boss/, numbers in js/data/bossKits.js, test panel with ?bossTest=).
+- **Drowned Captain** (js/boss/drownedCaptain.js, props js/boss/captainProps.js, looks js/fx/captainFx.js). Phases at 66% / 33%.
+  - Q Anchor Throw: chain line + landing circle, the anchor flies on a chain, crash (26 dmg), then he yanks himself to it (hits you if you're in the way) and wrenches it free: 2.2 s free hits.
+  - W Tide Surge: 3-4 barnacle columns rise (real colliders), one near you, then a wall of water rolls in from the sea (south). Stand on the north side of a column or take 34 and get pushed.
+  - E Call the Crew (phase 2+): sailors, skeletons and archers climb out of the tide pools with a splash (max 8 alive).
+  - R Ghost Ship Broadside (at 66% and 33%, then every 36 s): a ghost ship rises at the far end, three salvos of cannonballs in rows with 2 gaps each. He salutes after: 3 s free hits.
+  - Phase 3 Flood: the courtyard floods; you move at 72% speed, he gets faster.
+  - Signature trick: if the anchor chain crosses a column it snags; he slams into the column, stunned 2.6 s.
+  - Ratings: Anchor Throw 9, Tide Surge wave 8.5, columns 8.5, crew splash 8, cannon blasts 8.5, flood 8, ghost ship 7 (from the overhead camera it reads as a big teal hull at the top of the screen; a Meshy ship model would do better).
+- **Fire boss: The Forge Tyrant** (js/boss/forgeTyrant.js, lava floor js/boss/forgeProps.js, looks js/fx/fireFx.js). Ember Depths now has `boss: 'emberTyrant'` (it was spawning the Captain).
+  - STAND-IN MODEL: the troll tinted molten with a magma mace (`attachIceMace` now takes colors). When the owner's Meshy fire boss is in, change `model` (and drop `tint`, `rig`, `mace`) on ENEMIES.emberTyrant.
+  - Q Magma Lob: 3/4/5 blobs, burning puddles for 5 s. W Flame Sweep: cone warning, then a fan of fire (110 degrees, 7.5 m). E Floor Eruption: hex tiles glow dark red in a pattern (rings, stripes, checker or halves), then turn to lava for 2.6 s. R Cataclysm (66% / 33%, then every 40 s): lava spirals in from the edges until 3 safe tiles are left (gold circles). Phase 3 Ember Rain: meteors every 1.25 s, half aimed at you.
+  - Free hits: a heat meter. Each move heats him (Q 20, W 25, E 25, R 40, +3/s in phase 3); at 100 he overheats in a burst of steam: 3.5 s free hits. Toast at 70%.
+  - Signature trick: a hot Tyrant (heat 35+) walking over a steam vent cools at once (3 s free hits).
+  - Ratings: cone warning 9, Flame Sweep 8.5, Magma Lob 8, lava floor 8 (my lava hexes are bigger than, and don't line up with, the floor's painted hexes), Cataclysm 8, overheat/vent 8.5, stand-in model 6 (placeholder).
+- Test links: http://localhost:8000/?bossTest=captain and http://localhost:8000/?bossTest=emberTyrant (panel: phases, each move, Overheat for the Tyrant, AI on/off, god mode).
+- Checked in headless Chrome: every move, phases, Captain snag trick, Tyrant overheat and vent trick, AI running in phase 3; ?boss, ?play&zone=emberDepths&boss, ?play&zone=iceCaverns&boss and ?lab load with no errors; lint clean.
+- Needs owner review: damage and timing at real speed; the ghost ship's look; whether the lava hexes should match the floor's painted hexes.
+

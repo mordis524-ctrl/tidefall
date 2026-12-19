@@ -84,4 +84,44 @@ export const BOSS_KITS = {
     // Signature trick: if his anchor's chain crosses a barnacle column it snags; he yanks himself into the stone and is stunned.
     snagStun: { seconds: 2.6, dizzy: 'bossDizzy' },
   },
+
+  // THE FORGE TYRANT, Ember Depths (js/boss/forgeTyrant.js). Colors: orange and molten gold.
+  // Stand-in model: the troll tinted molten (ENEMIES.emberTyrant). Swap `model` there when the owner's Meshy fire boss is in.
+  emberTyrant: {
+    name: 'Forge Tyrant',
+    colors: { danger: [.6, .12, .02], edge: [2.2, 1.2, .3], safe: [1.5, 1.1, .3] },
+    phases: { at: [.66, .33], banners: ['', 'The forge roars!', 'Embers fall from the sky!'] },
+    speed: [1, 1.06, 1.22],
+    cooldownScale: [1, .85, .72],
+    pause: [1.1, .95, .8],
+    floor: { x: 0, z: -1, half: 17, tile: 2.1 },     // hex tiles over the walkable floor (radius = centre to corner, metres)
+    melee: { reach: 3.2, damage: 18, cooldown: 1.8 },
+
+    // Q: lobs molten blobs that leave burning puddles.
+    Q: { name: 'Magma Lob', cooldown: 6, range: 15, blobs: [3, 4, 5], spread: 3.2, warnSeconds: 1.15, radiusM: 1.6, damage: 22,
+      puddleSeconds: 5, puddleRadiusM: 1.35, puddleDps: 10, heat: 20,
+      look: { warn: 'emberTelegraph', shot: 'magmaLob', splash: 'magmaSplash', puddle: 'magmaPuddle' } },
+
+    // W: a wide cone of fire in front of him.
+    W: { name: 'Flame Sweep', cooldown: 8, range: 7.5, spanDeg: 110, windup: 1.05, damage: 32, damagePerPhase: 6, heat: 25,
+      look: { warn: 'emberTelegraph', fire: 'flameSweep' } },
+
+    // E: hex tiles glow in a pattern, then turn to lava. Hop to the dark tiles.
+    E: { name: 'Floor Eruption', cooldown: 13, warnSeconds: [1.7, 1.5, 1.35], lavaSeconds: 2.6, touchDamage: 20, tickDamage: 12, heat: 25 },
+
+    // R: tiles turn to lava in a spiral from the edges in, until only a few safe tiles are left.
+    R: { name: 'Cataclysm', castAtPhase: [2, 3], cooldown: 40, spiralSeconds: 5, warnSeconds: .9, holdSeconds: 2.2, safeTiles: 3,
+      touchDamage: 22, tickDamage: 14, heat: 40, look: { mood: 'arenaTint', safe: 'safeCircle' } },
+
+    // Phase 3: meteors fall everywhere and he moves faster.
+    emberRain: { fromPhase: 3, every: 1.25, aimed: .5, warnSeconds: .95, radiusM: 1.5, damage: 18,
+      look: { warn: 'emberTelegraph', shot: 'meteor', blast: 'magmaSplash' } },
+
+    // Free hits: when his heat fills up he overheats, vents steam and cools to rock.
+    heat: { max: 100, perSecondPhase3: 3, overheatSeconds: 3.5, warnAt: 70, look: { steam: 'steamBurst' } },
+    // Signature trick: lure him over a steam vent while he is hot and he cools early.
+    vent: { radiusM: 1.6, minHeat: 35, coolSeconds: 3 },
+    extraMoves: [{ key: 'overheat', name: 'Overheat' }],
+    freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
+  },
 };

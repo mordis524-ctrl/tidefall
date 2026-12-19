@@ -1,5 +1,6 @@
 import { bossFx } from './fx/bossFx.js';
 import { captainFx } from './fx/captainFx.js';
+import { fireFx } from './fx/fireFx.js';
 import * as THREE from 'three';
 import { ANIMATIONS, SLOTS, readAnimations } from './data/animations.js';
 
@@ -582,7 +583,7 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, bossFx, captainFx);
+Object.assign(drawings, bossFx, captainFx, fireFx);
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
