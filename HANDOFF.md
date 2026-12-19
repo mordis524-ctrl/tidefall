@@ -1376,3 +1376,4 @@ Lamps touched up, not browser-tested.
 - **Class starting stats are not applied:** `startingStats` in js/data/classes.js (Mage 155 health, 23 damage...) is only shown on the class pick screen; every class plays with the Warrior's numbers. Applying them is a balance change, so it waits for the owner.
 - 2026-12-18 — ChatGPT: Added painted Mage ability icons for Firebolt, Frost Nova, Arc Step and Stormfall. 160×160 transparent PNGs. No code changed.
 - 2026-12-18 — ChatGPT: Added `docs/ICE_ENEMIES.md` with three Ice Caverns regular enemies, a mini-boss, suggested wave schedules and Meshy prompts. Design notes only.
+- 2026-12-18 — ChatGPT: Added `docs/MULTIPLAYER_PLAN.md` with a line-numbered rules/rendering audit, 2–4 player ownership model, server approach, staged implementation jobs and risks. Design notes only.
