@@ -1412,3 +1412,10 @@ Lamps touched up, not browser-tested.
 - **Test it:** `?play&zone=applebellGreen&armor=knightHelmet,gildedChest` (any ids from js/data/armor.js). In the **Grip Editor**, pick a piece under "Armor" and "Edit armor": slide, turn and size it per armor type (Helmets, Chest armor, Gloves) or per piece, same Save / Copy for Claude.
 - Results: scout jerkin sits on the torso; knight helmet sits on the head (default type nudge up 13 cm); gilded cuirass shows its gold shoulders but its plate sinks into the body (needs Size up in the editor); **knight cuirass does not show** (its file has a 100x scale on an inner node; not fixed after two tries); the scout glove is untested on the hand.
 - Not wired to items yet: armor drops still change only stats.
+
+## 2026-12-18 — Claude: Pose Editor (?pose)
+- **Open it:** `?pose&zone=applebellGreen`. Pick "Hero" or a pet, then a bone (grouped: head and neck, tail, spine and hips, arms and wings, hands, legs and feet). Sliders: Nod (up/down), Turn (left/right), Tilt (side), in degrees around the model's own axes, so they mean the same on any model. "Pet: show walking" previews the walk; "View" switches between the whole body and a close-up on the bone (a gold dot marks it). Bones with a correction get a • in the list.
+- The correction rides on top of every animation (and on top of the pets' head look-around): new js/poser.js (`createPoser`: `before()` puts back last frame's turns, `after()` applies the table), used by js/heroModel.js and js/pets/meshyPets.js each frame. Numbers in new js/data/poses.js (`POSE_DEFAULTS`, owner edits in localStorage `tf_poses_v1`).
+- Save keeps edits in this browser and they apply in the game; **Copy for Claude** gives `{hero, pets}` JSON for Claude to write into `POSE_DEFAULTS`.
+- Meant for the pets whose heads look off to the side (the fox Pip and the pink one) without new Meshy models. Bosses can be added later the same way (any rigged model).
+- Checked in Chrome: hero and Pip load, the head bone turns, the copy text is right; `?play` and `?wave=3` load; check-pass-10 passes; lint clean. Rating 8/10 (sliders only, no drag rings; the hero always stands still in the editor).

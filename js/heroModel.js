@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, equipArmor, clearHands, fistOf } from './weapons.js';
 import { GRIPS, rad, fistFor, typeOf } from './data/grips.js';
+import { POSES } from './data/poses.js';
+import { createPoser } from './poser.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
 export const HERO_LOOKS = {
@@ -141,6 +143,8 @@ export function createHero(player) {
         if (!A.idle) { A.run.setEffectiveWeight(1); A.run.paused = !walking && !spin; if (!walking) A.run.time = .1; }   // no idle clip yet: stand on a run frame
         A.run.setEffectiveTimeScale(walking ? speed : 1);
       }
+      if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => POSES.hero); hero.poser.root = mdl.body; }
+      hero.poser.before();   // undo last frame's Pose Editor corrections (js/data/poses.js)
       mdl.mixer.update(hero.paused ? 0 : dt);   // paused (Grip Editor): hold the current frame, but keep re-posing it
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
@@ -149,6 +153,7 @@ export function createHero(player) {
       if (offFist) hero.fistL?.apply(offFist);
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
+      hero.poser.after();    // Pose Editor corrections on top of everything
     },
   };
 }

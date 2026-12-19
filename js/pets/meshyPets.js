@@ -11,6 +11,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { toonOf, camera } from '../core.js';
 import { MESHY_PETS, FORMS } from '../data/meshyPets.js';
+import { POSES } from '../data/poses.js';
+import { createPoser } from '../poser.js';
 
 const loader = new GLTFLoader();
 const defs = new Map();   // id -> promise of the prepared model (loaded once, cloned for each pet)
@@ -170,7 +172,9 @@ export async function createMeshyPet(id) {
     });
   }
 
+  const poser = createPoser(inst, () => POSES.pets[id]);   // Pose Editor corrections (js/data/poses.js)
   function update(dt, moving) {
+    poser.before();
     hop=Math.max(0,hop-dt);
     holder.position.y=lift+Math.sin(hop*PET_RULES.hopRate)*PET_RULES.hopHeight;
     t += dt;
@@ -184,6 +188,7 @@ export async function createMeshyPet(id) {
       }
       mixer.update(dt);
       life(moving);
+      poser.after();
       return;
     }
     // Flyers: flap faster and wider while travelling, slow and gentle while hovering.
@@ -199,11 +204,12 @@ export async function createMeshyPet(id) {
       });
     }
     life(moving);
+    poser.after();
   }
   function dispose() {
     root.traverse(o => { if(o.userData.ol)o.material.dispose(); else if(o.isSkinnedMesh)o.skeleton.dispose(); });
     materials.forEach(m=>m.dispose());
     root.removeFromParent();
   }
-  return { root, update, dispose, def, form, happy(){hop=Math.PI/PET_RULES.hopRate;} };
+  return { root, update, dispose, def, form, poser, happy(){hop=Math.PI/PET_RULES.hopRate;} };
 }
