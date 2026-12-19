@@ -55,9 +55,9 @@ export const ABILITIES = {
       { set: { cooldownSeconds: 55, selfBuffSeconds: 10 } },
     ],
   },
-  // Ranger: proposed projectile kits.
+  // Ranger: pin a pack in Arrow Rain, reposition and fire through the line.
   piercingShot: {
-    name: 'Piercing Shot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile',
+    name: 'Piercing Shot', icon: 'piercingshot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile',
     // look = Animation Library ids: travel (the flying part), impact (on each hit). Sounds are optional.
     look: { travel: 'arrowShot', impact: null, sound: 'arrow' },
     base: { cooldownSeconds: 3, damageMultiplier: 1.65, rangeM: 12, widthM: .9, maxTargets: 3, speedMps: 26, knockback: 1 },
@@ -68,9 +68,9 @@ export const ABILITIES = {
     ],
   },
   arrowRain: {
-    name: 'Arrow Rain', owner: 'ranger', slot: 'W', effect: 'groundPulseDamage',
+    name: 'Arrow Rain', icon: 'arrowrain', owner: 'ranger', slot: 'W', effect: 'groundPulseDamage',
     look: { area: 'wave', tick: 'volley', sound: 'arrow', tickSound: 'arrow' },
-    base: { cooldownSeconds: 8, castRangeM: 10, radiusM: 3, durationSeconds: 3, tickSeconds: .5, damageMultiplierPerTick: .65, slowFraction: 0, slowSeconds: 0 },
+    base: { cooldownSeconds: 8, castRangeM: 10, radiusM: 3, durationSeconds: 3, tickSeconds: .5, damageMultiplierPerTick: .65, slowFraction: .35, slowSeconds: .8 },
     ranks: [
       { set: { radiusM: 3.4 } },
       { set: { damageMultiplierPerTick: .75 } },
@@ -78,21 +78,23 @@ export const ABILITIES = {
     ],
   },
   quickstep: {
-    name: 'Quickstep', owner: 'ranger', slot: 'E', effect: 'dashAndHaste',
-    base: { cooldownSeconds: 10, rangeM: 5, durationSeconds: .25, selfMoveSpeedBonusFraction: .12, selfBuffSeconds: 3 },
+    name: 'Quickstep', icon: 'quickstep', owner: 'ranger', slot: 'E', effect: 'blinkImpact',
+    look: { cast: 'dodge', arrive: 'wind', sound: 'dodge' },
+    base: { cooldownSeconds: 10, rangeM: 5, radiusM: 1.6, damageMultiplier: .6, knockback: 4 },
     ranks: [
       { set: { rangeM: 5.8 } },
-      { set: { selfMoveSpeedBonusFraction: .18, selfBuffSeconds: 4 } },
+      { set: { radiusM: 2, knockback: 5 } },
       { set: { cooldownSeconds: 8.5 } },
     ],
   },
   starVolley: {
-    name: 'Star Volley', owner: 'ranger', slot: 'R', effect: 'targetedVolley',
-    base: { cooldownSeconds: 60, castRangeM: 12, radiusM: 5, volleys: 4, intervalSeconds: .5, damageMultiplierPerVolley: 1.15 },
+    name: 'Star Volley', icon: 'starvolley', owner: 'ranger', slot: 'R', effect: 'groundPulseDamage',
+    look: { area: 'pillar', tick: 'volley', sound: 'warcry', tickSound: 'arrow' },
+    base: { cooldownSeconds: 60, castRangeM: 12, radiusM: 5, durationSeconds: 2, tickSeconds: .5, damageMultiplierPerTick: 1.35, stunSeconds: .2 },
     ranks: [
-      { set: { damageMultiplierPerVolley: 1.3 } },
+      { set: { damageMultiplierPerTick: 1.55 } },
       { set: { radiusM: 5.8 } },
-      { set: { volleys: 5, cooldownSeconds: 55 } },
+      { set: { durationSeconds: 2.5, cooldownSeconds: 55 } },
     ],
   },
   // Mage: base fire/ice/lightning identities with a healing path available.

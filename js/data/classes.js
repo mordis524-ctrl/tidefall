@@ -15,8 +15,8 @@ export const CLASSES = {
     companion: { maxActive: 1, outputBudget: 1 },
   },
   ranger: {
-    name: 'Ranger', status: 'planned', role: 'ranged damage / control',
-    identity: 'Line up packs with piercing arrows, lay down volleys and keep distance.',
+    name: 'Ranger', status: 'live', role: 'ranged damage / control',
+    identity: 'Slow packs with Arrow Rain, dash clear and line up piercing shots.',
     weapons: ['bow'], armor: 'medium',
     heldWeapon: 'longbow',
     castPose: true,         // holds the bow up by its middle and raises it to shoot
