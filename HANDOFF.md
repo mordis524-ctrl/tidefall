@@ -1479,3 +1479,9 @@ Lamps touched up, not browser-tested.
 - 8.5/10. Court 9, wall gardens 8, skyline and dock 8.5. Preserved original layout and spawns. Low accents are passable. Check lighthouse visibility in fog and side approaches.
 - Test http://localhost:8000/?play&zone=drownedKeep
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
+
+
+## 2026-12-19 — ChatGPT — Open Ember Depths through expedition travel
+- 7.5/10. Forge 8, banks 8, central shelf 7. Shared town destination beside Ice with same unlock, Captain and standard post-victory return. Warm currents, violet glass, ash and embers. Also corrected tide kit registration in the shared dispatch. JS smoke test with renderer doubles exercised new builders and ticks. Verified six spawn points on rock and three lava samples outside. Check return travel, arena contrast, combat near inlets and menu height. No pre-existing fire map for a before image.
+- Test http://localhost:8000/?play&zone=emberDepths
+- Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.

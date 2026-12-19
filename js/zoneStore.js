@@ -1,3 +1,4 @@
+import { EMBER_DEPTHS } from './zones/emberDepths.js';
 // Zones made in the builder (creator mode), stored in the browser under one key.
 // Each zone is plain data in the same format as js/zones/*.js.
 import { DROWNED_KEEP } from './zones/drownedKeep.js';
@@ -12,6 +13,7 @@ export const PRESETS = {
   applebellGreen: APPLEBELL_GREEN,
   drownedKeep: DROWNED_KEEP,
   iceCaverns: ICE_CAVERNS,
+  emberDepths: EMBER_DEPTHS,
   crystalCavern: CRYSTAL_CAVERN,   // test zone: ?zone=crystalCavern
   emptyCoast: { id: 'emptyCoast', name: 'Empty courtyard', kind:'combat', size: 18, shape: 'coast', playerStart: [0, 8], bossSpawn: [0, -12], enemySpawns: [[0, -14], [-14, 0], [14, 0], [0, 14]],
     pieces: [{ type: 'coastTerrain' }, { type: 'sea', z: 60 }, { type: 'motes' }] },
@@ -21,7 +23,7 @@ export const PRESETS = {
     pieces: [{ type: 'coastTerrain', floor: .01 }, { type: 'grassAndFlowers', clumps: 310, inside: 270 }, { type: 'motes', count: 160, color: [1.6, 1.15, .5] }] },
 };
 // TRAVEL: surface the hub in the creator's preset menu.
-export const PRESET_NAMES = { applebellGreen: 'Applebell Green', drownedKeep: 'The Drowned Keep', iceCaverns: 'Ice Caverns', emptyCoast: 'Empty courtyard', emptyIce: 'Empty ice field', emptyTown: 'Empty town meadow' };
+export const PRESET_NAMES = { applebellGreen: 'Applebell Green', drownedKeep: 'The Drowned Keep', iceCaverns: 'Ice Caverns', emberDepths: 'Ember Depths', emptyCoast: 'Empty courtyard', emptyIce: 'Empty ice field', emptyTown: 'Empty town meadow' };
 
 function read() { try { return JSON.parse(localStorage.getItem(KEY)) || { zones: {} }; } catch (e) { return { zones: {} }; } }
 function write(db) { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (e) { console.warn('Could not save zone', e); return false; } }

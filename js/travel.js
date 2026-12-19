@@ -9,12 +9,13 @@ export const TOWN_ID='applebellGreen';
 export const DESTINATIONS=[
   {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'✿'},
   {id:'drownedKeep',name:'The Drowned Keep',line:'Storm-worn ruins and the Drowned Captain.',icon:'⚓'},
-  {id:'iceCaverns',name:'Ice Caverns',line:'Frozen passages lit by ancient crystals.',icon:'❄'}
+  {id:'iceCaverns',name:'Ice Caverns',line:'Frozen passages lit by ancient crystals.',icon:'❄'},
+  {id:'emberDepths',name:'Ember Depths',line:'An obsidian foundry above rivers of fire.',icon:'♨'}
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
 export const zoneForHero=h=>destinationOf(h?.zone)?.id||TOWN_ID;
 export function isUnlocked(id,h){
-  return !!destinationOf(id)&&(id!=='iceCaverns'||(h?.bossKills||0)>0);
+  return !!destinationOf(id)&&(!['iceCaverns','emberDepths'].includes(id)||(h?.bossKills||0)>0);
 }
 export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
