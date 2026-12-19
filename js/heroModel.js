@@ -3,7 +3,7 @@
 // the start and only comes back if the model file fails to load.
 import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
-import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
+import { WEAPONS, equipWeapon, equipOffhand, equipArmor, clearHands, fistOf } from './weapons.js';
 import { GRIPS, rad, fistFor, typeOf } from './data/grips.js';
 
 // Which model file each look uses. Outfits are whole models (see docs/GAME_PLAN.md: "whole-outfit" gear).
@@ -81,6 +81,7 @@ export function createHero(player) {
     const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
     equipWeapon(body, w, 'Right');
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
+    for (const a of hero.gear?.armor || []) equipArmor(body, a);
   }
   function build() {
     const look = hero.look; const key = HERO_LOOKS[look.body]?.[look.outfit] || 'heroM';
@@ -113,7 +114,7 @@ export function createHero(player) {
     cast() { hero.castT = GRIPS.cast.seconds; },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor)
     setGear(gear) {
-      const key = (gear.weapon || '') + '|' + (gear.off || '');
+      const key = (gear.weapon || '') + '|' + (gear.off || '') + '|' + (gear.armor || []).join(',');
       if (key === hero.gearKey) return; hero.gearKey = key; hero.gear = gear;
       if (hero.mdl) holdGear(hero.mdl.body);
     },

@@ -21,7 +21,9 @@ export const GRIP_DEFAULTS = {
   fist: {
     Thumb: [69, 74, 63], Index: [69, 86, 63], Middle: [69, 86, 63], Ring: [69, 86, 63], Pinky: [69, 86, 63], thumbSpread: 0,
   },
-  types: {},   // same shape as items[id], shared by every item of a gear type (TYPE_OF below)
+  types: {
+    helmet: { pos: [0, .13, .02] },   // sit the helmet on the head, not over the face
+  },   // same shape as items[id], shared by every item of a gear type (TYPE_OF below)
   items: {},
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },
   guard: { arm: [40, 0, 0], fore: [0, 0, 69] },
@@ -61,11 +63,13 @@ export function resetGrips() {
 
 const RAD = Math.PI / 180;
 export const rad = v => Array.isArray(v) ? v.map(n => n * RAD) : v * RAD;
+import { ARMOR } from './armor.js';
 // GEAR TYPES: every gear model (WEAPONS id) belongs to one type; a new model without a row here is 'other'.
 export const TYPE_NAMES = {
   sword: 'One-handed swords', sword2h: 'Two-handed swords', axe: 'Axes', mace: 'Maces', dagger: 'Daggers',
   staff: 'Staffs', wand: 'Wands', totem: 'Totems', bow: 'Bows',
-  shield: 'Shields', orb: 'Orbs', tome: 'Books', skull: 'Skulls', other: 'Other',
+  shield: 'Shields', orb: 'Orbs', tome: 'Books', skull: 'Skulls',
+  helmet: 'Helmets', chest: 'Chest armor', glove: 'Gloves', other: 'Other',
 };
 export const TYPE_OF = {
   oathblade: 'sword', runeblade: 'sword', claymore: 'sword2h', battleaxe: 'axe', cleaver: 'axe', morningstar: 'mace',
@@ -73,7 +77,7 @@ export const TYPE_OF = {
   wand: 'wand', emberwand: 'wand', owltotem: 'totem', seedtotem: 'totem', longbow: 'bow', shortbow: 'bow', recurvebow: 'bow',
   buckler: 'shield', kiteshield: 'shield', towershield: 'shield', scryingorb: 'orb', grimoire: 'tome', grinningskull: 'skull',
 };
-export const typeOf = id => TYPE_OF[id] || 'other';
+export const typeOf = id => TYPE_OF[id] || ARMOR[id]?.type || 'other';
 // Where an item sits: its type's settings with the item's own added on top.
 export function placementFor(id) {
   const T = GRIPS.types[typeOf(id)] || {}, I = GRIPS.items[id] || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));

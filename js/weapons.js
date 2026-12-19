@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { gltfLoader } from './models.js';
 import { toonOf, outline } from './core.js';
 import { GRIPS, rad, placementFor } from './data/grips.js';
+import { ARMOR } from './data/armor.js';
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
@@ -222,6 +223,40 @@ export function equipOffhand(root, id) {
   }).catch(err => console.warn('Off-hand failed to load:', id, err));
   return pivot;
 }
+// ARMOR (js/data/armor.js): each piece is centered on its bone and scaled to its width. Its fine placement is
+// the Grip Editor's (type and item layers, like gear); a mirrored copy goes on the other side for pairs.
+const armorProtos = {};
+function loadArmor(id) {
+  return armorProtos[id] ??= gltfLoader.loadAsync(ARMOR[id].url).then(g => {
+    const m = g.scene; m.updateMatrixWorld(true);
+    m.traverse(o => {
+      if (!o.isMesh) return;
+      o.material = toonOf(o.material); if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(0x262626); }
+      o.material.transparent = false; o.material.opacity = 1; o.material.depthWrite = true; o.material.side = THREE.DoubleSide;   // some free models are saved see-through
+      o.castShadow = true;
+    });
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+    const inner = new THREE.Group(); inner.add(m); m.position.sub(box.getCenter(new THREE.Vector3()));
+    const norm = new THREE.Group(); norm.add(inner); norm.scale.setScalar(1 / Math.max(size.x, size.z));
+    return norm;
+  });
+}
+export function equipArmor(root, id) {
+  const def = ARMOR[id]; if (!def) return [];
+  const sides = [[def.bone, 1], ...(def.mirror ? [[def.mirror, -1]] : [])];
+  return sides.map(([boneName, flip]) => {
+    const bone = root.getObjectByName(boneName); if (!bone) return null;
+    const pivot = new THREE.Group(); pivot.userData.weapon = id; pivot.userData.armor = true; bone.add(pivot);
+    loadArmor(id).then(obj => {
+      if (!pivot.parent) return;
+      root.updateMatrixWorld(true);
+      const s = bone.getWorldScale(new THREE.Vector3()).x / root.getWorldScale(new THREE.Vector3()).x;
+      pivot.scale.set(flip * def.width / s, def.width / s, def.width / s);
+      pivot.add(adjGroup(id, obj.clone(true), def.width));
+    }).catch(err => console.warn('Armor failed to load:', id, err));
+    return pivot;
+  }).filter(Boolean);
+}
 // The shield strap on the forearm and the guard pose are in js/data/grips.js (GRIPS.shield, GRIPS.guard).
 // Take every weapon and off-hand model off a hero's hands (before putting new ones on).
 export function clearHands(root) {
@@ -231,4 +266,5 @@ export function clearHands(root) {
   }
   const fore = root.getObjectByName('mixamorigLeftForeArm');
   if (fore) for (const c of [...fore.children]) if (c.userData.weapon) fore.remove(c);
+  const worn = []; root.traverse(o => { if (o.userData.armor) worn.push(o); }); for (const o of worn) o.parent.remove(o);
 }

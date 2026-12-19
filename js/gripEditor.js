@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { WEAPONS, setAdj } from './weapons.js';
+import { ARMOR } from './data/armor.js';
 import { CLASSES } from './data/classes.js';
 import { GRIPS, GRIP_DEFAULTS, gripEdits, saveGrips, resetGrips, typeOf, TYPE_NAMES } from './data/grips.js';
 
@@ -17,7 +18,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   link.href = new URL('../css/gripEditor.css', import.meta.url).href; document.head.append(link);
   document.body.classList.add('gripMode');   // hides the game's top and bottom bars (css/gripEditor.css)
 
-  const S = { cls: 'warrior', main: '', off: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type' };
+  const S = { cls: 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type' };
   heroModel.paused = true;
 
   // ---- camera: circles the focus point (the hand being edited, or the whole hero) ----
@@ -38,7 +39,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   const helper = gizmo.getHelper ? gizmo.getHelper() : gizmo; scene.add(helper);
   gizmo.addEventListener('objectChange', () => { const a = gizmo.object; if (!a) return; writeAdj(a); syncSliders(); });
 
-  const itemId = () => S.slot === 'off' ? S.off : (S.main || CLASSES[S.cls]?.heldWeapon || 'oathblade');
+  const itemId = () => S.slot === 'off' ? S.off : S.slot === 'armor' ? S.armor : (S.main || CLASSES[S.cls]?.heldWeapon || 'oathblade');
   const itemOf = (id, make) => GRIPS.items[id] || (make ? (GRIPS.items[id] = {}) : {});
   const typeSet = (id, make) => { const k = typeOf(id); return GRIPS.types[k] || (make ? (GRIPS.types[k] = {}) : {}); };
   // What the sliders and handles change: the whole type (default) or just this item (a tweak on top of the type).
@@ -71,12 +72,14 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   const clsSel = sel('Class', Object.entries(CLASSES).map(([k, c]) => [k, c.name || k]), S.cls, v => { S.cls = v; setClass(v); setTimeout(applyGear, 50); rebuild(); });
   const mainSel = sel('Main hand', [['', '(class weapon)'], ...mains.map(([k, d]) => [k, d.name || k])], '', v => { S.main = v; applyGear(); rebuild(); });
   const offSel = sel('Off hand', [['', '(empty)'], ...offs.map(([k, d]) => [k, d.name || k])], '', v => { S.off = v; if (!v) S.slot = 'main'; applyGear(); rebuild(); });
-  panel.append(clsSel.w, mainSel.w, offSel.w);
+  const armSel = sel('Armor', [['', '(none)'], ...Object.entries(ARMOR).map(([k, d]) => [k, d.name || k])], '', v => { S.armor = v; S.slot = v ? 'armor' : 'main'; applyGear(); rebuild(); });
+  panel.append(clsSel.w, mainSel.w, offSel.w, armSel.w);
 
   const bar1 = el('div', 'ge-bar');
-  const slotBtn = (slot, text) => { const b = el('button', null, text); b.onclick = () => { if (slot === 'off' && !S.off) return toast('Pick an off-hand item first'); S.slot = slot; rebuild(); }; return b; };
+  const slotBtn = (slot, text) => { const b = el('button', null, text); b.onclick = () => { if (slot === 'off' && !S.off) return toast('Pick an off-hand item first'); if (slot === 'armor' && !S.armor) return toast('Pick an armor piece first'); S.slot = slot; rebuild(); }; return b; };
   const bMain = slotBtn('main', 'Edit main hand'), bOff = slotBtn('off', 'Edit off hand');
-  bar1.append(bMain, bOff); panel.append(bar1);
+  const bArm = slotBtn('armor', 'Edit armor');
+  bar1.append(bMain, bOff, bArm); panel.append(bar1);
 
   const bar2 = el('div', 'ge-bar');
   const bMove = el('button', null, 'Move'), bTurn = el('button', null, 'Turn'), bHide = el('button', null, 'Hide handles');
@@ -117,9 +120,9 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
 
   function rebuild() {
     body.textContent = ''; sliders.length = 0;
-    const id = itemId(), itemName = WEAPONS[id]?.name || id, typeName = TYPE_NAMES[typeOf(id)] || 'Other';
+    const id = itemId(), itemName = WEAPONS[id]?.name || ARMOR[id]?.name || id, typeName = TYPE_NAMES[typeOf(id)] || 'Other';
     const name = S.scope === 'type' ? typeName + ' (all of them)' : itemName + ' only';
-    bMain.classList.toggle('ge-on', S.slot === 'main'); bOff.classList.toggle('ge-on', S.slot === 'off');
+    bMain.classList.toggle('ge-on', S.slot === 'main'); bOff.classList.toggle('ge-on', S.slot === 'off'); bArm.classList.toggle('ge-on', S.slot === 'armor');
     bType.classList.toggle('ge-on', S.scope === 'type'); bItem.classList.toggle('ge-on', S.scope === 'item');
     bType.textContent = 'Edit all ' + typeName; bItem.textContent = 'Just ' + itemName;
 
@@ -141,7 +144,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
 
     // fingers
     const hand = S.slot === 'off' ? 'left' : 'right';
-    const sF = section('Fingers (' + hand + ' hand)', true);
+    const sF = S.slot === 'armor' ? el('div') : section('Fingers (' + hand + ' hand)', true);
     const own = !!cur().fist;
     const chk = el('label', 'ge-check'); const box = el('input'); box.type = 'checkbox'; box.checked = own;
     chk.append(box, document.createTextNode((S.slot === 'off' ? 'Curl the left hand for ' : 'Own fingers for ') + (S.scope === 'type' ? 'all ' + typeName.toLowerCase() : itemName)));
@@ -189,7 +192,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     marks();
   }
   function marks() { bMove.classList.toggle('ge-on', S.mode === 'translate'); bTurn.classList.toggle('ge-on', S.mode === 'rotate'); bHide.classList.toggle('ge-on', S.mode === 'none'); }
-  function applyGear() { heroModel.setGear({ weapon: S.main || null, off: S.off || null }); }
+  function applyGear() { heroModel.setGear({ weapon: S.main || null, off: S.off || null, armor: S.armor ? [S.armor] : [] }); }
 
   applyGear(); rebuild();
   gizmo.setMode('translate');
@@ -202,7 +205,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     // camera
     const b = heroModel.body;
     if (S.focus === 'hand' && b) {
-      const bone = b.getObjectByName(S.slot === 'off' ? 'mixamorigLeftHand' : 'mixamorigRightHand');
+      const bone = b.getObjectByName(S.slot === 'off' ? 'mixamorigLeftHand' : S.slot === 'armor' ? ARMOR[S.armor]?.bone : 'mixamorigRightHand');
       if (bone) bone.getWorldPosition(want); else want.copy(player.position).setY(player.position.y + 1);
     } else want.copy(player.position).setY(player.position.y + 1);
     cam.focus.lerp(want, 1 - Math.exp(-dt * 10));

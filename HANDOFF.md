@@ -1405,3 +1405,10 @@ Lamps touched up, not browser-tested.
 - Checked in Chrome: a staff-type turn shows on both staffs, an item-only nudge stays on its item, the copy text has both. No page errors; lint clean.
 ## 2026-12-18 — ChatGPT: modular armor search
 - Imported five standalone Quaternius GLBs (CC0 1.0, no credit required). Three cuirasses, one helmet and one glove. Each has one mesh, 17–58 KB. Meshy Community opened successfully. Catalog and source links: docs/ARMOR_CANDIDATES.md. Overall 7/10 pending hero fitting. Independent shoulders, leg guards and boots are still missing. No generation credits spent.
+
+## 2026-12-18 — Claude: chat-armor-search merged; first Lego armor test
+- **Merged chat-armor-search:** five free CC0 Quaternius pieces in assets/models/armor/incoming/ (knight helmet, knight/gilded/scout chest pieces, scout glove), catalog in docs/ARMOR_CANDIDATES.md. Rating 7/10: no full set; shoulders, legs and boots still missing.
+- **Armor on the hero:** new js/data/armor.js (`ARMOR`: piece → bone, worn width, editor type, optional mirrored copy); `equipArmor()` in js/weapons.js glues a piece to its bone, centered and scaled to its width, drawn solid (some free models are saved see-through), no outline (the outline shell broke apart on these models). `clearHands()` also removes worn armor. heroModel `setGear({ armor: [...] })`.
+- **Test it:** `?play&zone=applebellGreen&armor=knightHelmet,gildedChest` (any ids from js/data/armor.js). In the **Grip Editor**, pick a piece under "Armor" and "Edit armor": slide, turn and size it per armor type (Helmets, Chest armor, Gloves) or per piece, same Save / Copy for Claude.
+- Results: scout jerkin sits on the torso; knight helmet sits on the head (default type nudge up 13 cm); gilded cuirass shows its gold shoulders but its plate sinks into the body (needs Size up in the editor); **knight cuirass does not show** (its file has a 100x scale on an inner node; not fixed after two tries); the scout glove is untested on the hand.
+- Not wired to items yet: armor drops still change only stats.

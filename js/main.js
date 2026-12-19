@@ -174,6 +174,8 @@ const BOSS_WAVE=5;const PARAMS=new URLSearchParams(location.search);
 const LAB=PARAMS.has('lab');
 // GRIP EDITOR (?grip): position gear in the hands, curl fingers, tune holding poses (js/gripEditor.js).
 const GRIP=PARAMS.has('grip');
+// TEST SHORTCUT ?armor=knightHelmet,gildedChest: wear armor pieces from js/data/armor.js (not wired to items yet).
+const TEST_ARMOR=(PARAMS.get('armor')||'').split(',').filter(Boolean);
 let boss=null,bossBeaten=false,shake=0;const teles=[],tides=[];
 const anchorM=toonOf(new THREE.MeshStandardMaterial({color:'#4a4f5c',metalness:.6,roughness:.4}));
 function buildAnchor(){const a=new THREE.Group();
@@ -310,7 +312,7 @@ const pick=a=>a[Math.floor(rng()*a.length)];
 function rollRarity(){const r=rng();if(r>=1-legendaryChance(ZONE.id))return 'legendary';return r<.5?'common':r<.8?'magic':r<.94?'rare':'epic';}
 // Off-hand drops only roll kinds the hero's class can hold; a class with none never gets off-hand drops.
 // TEST SHORTCUT ?gear=Runeblade,Kite Shield: equips those item names on the throwaway Tester hero (to see models in hand).
-function testGear(){const list=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).filter(Boolean);if(!list.length)return;
+function testGear(){const list=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).filter(Boolean);if(!list.length){recalc();return;}
   for(const name of list){const kind=Object.keys(OFFHAND).find(k=>OFFHAND[k].names.includes(name));
     const slot=kind?'off':SLOTS.weapon.names.includes(name)?'weapon':Object.keys(SLOTS).find(s=>SLOTS[s].names.includes(name));if(!slot)continue;
     const it={name,rar:'rare',slot,icon:(kind?OFFHAND[kind]:SLOTS[slot]).i,stats:{dmg:1}};if(slot==='weapon')it.hands=TWO_HANDED.includes(name)?2:1;if(kind)it.kind=kind;st.eq[slot]=it;}
@@ -334,7 +336,7 @@ function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS
   if(slot==='weapon')it.hands=two?2:1;if(kind)it.kind=kind;
   return it;}
 function namedItem(id){const d=NAMED[id];return {...d,stats:{...d.stats}};}
-function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});const g=gearStats(hero,st.eq);
+function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name),armor:TEST_ARMOR});const g=gearStats(hero,st.eq);
   st.dmg+=g.dmg-st.gb.dmg;st.maxHp+=g.hp-st.gb.hp;st.crit+=g.crit-st.gb.crit;st.ms+=g.ms-st.gb.ms;st.regen+=g.regen-st.gb.regen;st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
