@@ -18,22 +18,24 @@
 //               lengths [x, y, z], rot = turn of the shield face in degrees
 
 export const GRIP_DEFAULTS = {
-  // The owner's grips, set in the Grip Editor (2026-12-18).
+  // The owner's grips, set in the Grip Editor (2026-12-18; updated 2026-12-19 for the Blue Tide Knight Warrior model).
   fist: {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26},
   types: {
-    sword: {"pos": [-0.0225, -0.0226, -0.0128], "rot": [0, 0, 0], "size": 1, "fist": {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26}},
-    bow: {"pos": [-0.0761, -0.0633, 0.1147], "rot": [22, 74, -14], "size": 1},
-    dagger: {"pos": [-0.0464, 0.026, 0], "rot": [0, 0, 0], "size": 1},
-    axe: {"pos": [-0.0831, -0.0563, 0.0083], "rot": [0, 0, 0], "size": 1.25},
-    sword2h: {"pos": [-0.0201, 0, 0], "rot": [0, 0, 0], "size": 1},
-    mace: {"pos": [-0.0514, -0.0799, 0], "rot": [0, 0, 0], "size": 1},
-    staff: {"pos": [-0.0726, 0.0704, 0], "rot": [0, 0, 0], "size": 1},
-    totem: {"pos": [-0.0452, 0, -0.0341], "rot": [0, 0, 0], "size": 1},
+    sword: {"pos": [0.0397, 0.0553, -0.009], "rot": [0, 0, 0], "size": 1, "fist": {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26}},
+    bow: {"pos": [0.1242, -0.1174, -0.0545], "rot": [-152.8, 4.6, -150.9], "size": 1},
+    dagger: {"pos": [0.0397, -0.0133, -0.0299], "rot": [0, 0, 0], "size": 1},
+    axe: {"pos": [-0.0186, -0.0723, -0.0046], "rot": [0, 0, 0], "size": 1.25},
+    sword2h: {"pos": [0.0566, 0.02, -0.0156], "rot": [0, 0, 0], "size": 1},
+    mace: {"pos": [0.0395, -0.1102, -0.0027], "rot": [0, 0, 0], "size": 1},
+    staff: {"pos": [0.0182, 0.197, 0.0008], "rot": [0, 0, 0], "size": 1},
+    totem: {"pos": [0.044, 0.1935, -0.0105], "rot": [0, 0, 0], "size": 1},
     shield: {"pos": [0.02, 0.11, -0.22], "rot": [5, -180, -180], "size": 0.84},
     orb: {"size": 0.99, "pos": [0.0838, -0.0583, -0.0857], "rot": [12, -10, 0]},
     tome: {"pos": [0.079, 0.035, -0.0122], "rot": [158, -180, 77], "size": 0.74},
     skull: {"pos": [0.0799, 0.02, -0.0004], "rot": [98, 142, 0], "size": 1, "fist": {"Thumb": [-4, 19, -5], "Index": [10, -32, 2], "Middle": [10, -32, 2], "Ring": [10, -31, 2], "Pinky": [10, -32, 2], "thumbSpread": 26}},
     helmet: {"pos": [0, 0.13, 0.02]},
+    chest: {"pos": [0.0006, 0, 0.0539], "rot": [0, 0, 0], "size": 1.59},
+    wand: {"pos": [0.032, -0.012, -0.0014], "rot": [0, 0, 0], "size": 1},
   },
   items: {},
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },
