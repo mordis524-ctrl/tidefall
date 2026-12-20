@@ -7,10 +7,12 @@ import { HAIR_COLORS } from './heroModel.js';
 import { DYES, STARTING_DYES } from './data/dyes.js';
 import { CLASS_LINES, lineOf, formOf } from './data/classLines.js';
 import { initTideGlass, tideGlassRefresh } from './ui/tideGlass.js';   // TIDEGLASS: water light, bubbles, ripples
+import { titleBackdrop, disposeTitleScene } from './title/titleScene.js';   // TITLESCENE: living 3D backdrop
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'wardrobe', 'classMaster', 'pets', 'settings', 'confirm', 'stonecutter', 'souls'];   // STONES + SOULS + LOOKS
 const FULL = new Set(['title', 'classPick', 'create', 'select']);   // screens that hide the game HUD
+const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: screens shown over the 3D title scene (create shows the hero in the world)
 
 // Class list (js/data/classes.js); each class is the start of a class line (js/data/classLines.js).
 import {CLASSES} from './data/classes.js';
@@ -23,8 +25,9 @@ function show(id) {
   document.body.classList.toggle('inMenu', FULL.has(id));
   hooks.preview(id === 'create' ? draft : null);
   tideGlassRefresh();   // TIDEGLASS: light up the new screen's glass
+  titleBackdrop(BACKDROP.has(id) || ((id === 'settings' || id === 'confirm') && back !== 'pause'));   // TITLESCENE: the 3D dusk scene behind the front menus
 }
-function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); tideGlassRefresh(); }   // TIDEGLASS
+function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); tideGlassRefresh(); disposeTitleScene(); }   // TIDEGLASS + TITLESCENE: a game is starting, free the backdrop
 const click = (id, fn) => $(id).addEventListener('click', () => { fn(); });
 
 // ---------- title ----------

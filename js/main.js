@@ -5,6 +5,7 @@ import {saveHero,newHero} from './save.js';
 // TRAVEL: zone handoffs keep the saved hero rather than creating a Tester.
 import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
 import {initMenus,openPause,menuOpen,toTitle,closeMenus,openClassMaster} from './menus.js';   // LOOKS: Class Master screen
+import {titleFrame} from './title/titleScene.js';   // TITLESCENE: 3D title backdrop
 import {createHeroStage} from './heroStage.js';
 import {createWeaponLooks} from './stones/weaponLooks.js';   // STONEFX:
 import {OL_WIDTH} from './core.js';
@@ -638,6 +639,7 @@ const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('
 const potCdEl=$('aP').querySelector('.cd');const cdEls={};for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 
 function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
+  if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(running&&hero){hero.playTime=(hero.playTime||0)+dt;saveT-=dt;if(saveT<=0||saveSoon)saveNow();}
   if(running&&!st.dead){
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
