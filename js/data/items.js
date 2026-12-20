@@ -1,20 +1,18 @@
-// Item rarities, slots, stats, name tables and named items.
+// Item rarities, the weapon slot, weapon stats, name tables and named weapons.
 // Tiers the player sees (owner, 2026-12-18): Common, Uncommon, Rare, Legendary, then Epic on top.
 // The keys stay the same so old saves and drop rates keep working:
 //   magic = Uncommon; epic = a strong Rare (same name, color and frame as Rare);
 //   named = Epic, the top tier for one-of-a-kind items like Last Watch (later: quest rewards with their own effects).
+// STONES redesign (2026-12-19): the only gear is ONE weapon with Tidestone sockets. No armor, rings, earrings or off-hand loot.
+// A weapon's base gives damage and attack speed only; everything else comes from Tidestones (js/data/tidestones.js).
 export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:'#6aa8ff',m:1.3,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.7,a:2},
   epic:{n:'Rare',c:'#ffd84a',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Epic',c:'#c77dff',m:3,a:0}};
-export const SLOTS={weapon:{n:'Weapon',i:'🗡️',w:0,names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger',
-  'Runeblade','Claymore','Morningstar','Hand Axe','Crystal Staff','Moon Staff','Ember Wand','Shortbow','Recurve Bow','Kris','Stiletto','Owl Totem','Seed Totem']},head:{n:'Helmet',i:'🪖',w:1,names:['Helm','Sallet','Barbute','Circlet','Crown','Knight Helm']},
-  chest:{n:'Chest',i:'🦺',w:1.4,names:['Breastplate','Hauberk','Cuirass','Robe','Knight Plate','Gilded Plate','Shadow Plate']},shoulders:{n:'Shoulders',i:'🎖️',w:.8,names:['Pauldrons','Spaulders','Mantle']},
-  hands:{n:'Gloves',i:'🧤',w:.7,names:['Gauntlets','Grips','Wraps']},legs:{n:'Legs',i:'👖',w:1.1,names:['Greaves','Legplates']},feet:{n:'Boots',i:'🥾',w:.7,names:['Sabatons','Treads','Slippers']},
-  // Jewelry and the off-hand. count = how many of that slot the hero has (ring count:2 gives a second ring slot, "Ring 2").
-  ring:{n:'Ring',i:'💍',w:.5,base:'crit',count:1,names:['Band','Signet','Loop']},ear:{n:'Earring',i:'🦪',w:.5,base:'regen',count:1,names:['Stud','Pearl Drop','Hoop']},
-  off:{n:'Off-hand',i:'🛡️',w:1,names:[]}};
-// Knight Plate / Gilded Plate / Shadow Plate and Knight Helm change the hero's look when worn (armorFor in js/data/gear.js).
-// Where each slot sits on the character sheet: L = left of the hero, R = right, B = under the feet. Order here = order on the page.
-export const SHEET={L:['head','ear','shoulders','chest'],R:['hands','legs','feet','ring'],B:['weapon','off']};
+// Sockets by rarity key (REDESIGN: Common 1, Magic 2, Rare 3, Epic 3, Legendary 4). Named weapons set their own (NAMED.sockets).
+export const SOCKETS={common:1,magic:2,rare:3,epic:3,legendary:4,named:3};
+export const SLOTS={weapon:{n:'Weapon',i:'🗡️',names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger',
+  'Runeblade','Claymore','Morningstar','Hand Axe','Crystal Staff','Moon Staff','Ember Wand','Shortbow','Recurve Bow','Kris','Stiletto','Owl Totem','Seed Totem']}};
+// Old gear slots (before the Tidestones redesign). Only the one-time save conversion reads this (js/stones/migrate.js).
+export const OLD_SLOTS=['head','chest','shoulders','hands','legs','feet','ring','ear','off'];
 // Weapons: every weapon is one- or two-handed. Names not listed in TWO_HANDED are one-handed.
 export const TWO_HANDED=['Greatsword','Warhammer','Longbow','Claymore','Shortbow','Recurve Bow'];
 // Weapon kinds: a weapon drop only rolls kinds the hero's class can use (weapons in js/data/classes.js).
@@ -23,21 +21,19 @@ export const WEAPON_KIND={Cutlass:'sword',Broadsword:'sword',Sabre:'sword',Great
   Runeblade:'sword',Claymore:'sword',Morningstar:'mace','Hand Axe':'axe','Crystal Staff':'staff','Moon Staff':'staff','Ember Wand':'wand',
   Shortbow:'bow','Recurve Bow':'bow',Kris:'daggers',Stiletto:'daggers','Owl Totem':'totemStaff','Seed Totem':'totemStaff'};
 export const weaponNamesFor=kinds=>{const n=SLOTS.weapon.names.filter(x=>kinds?.includes(WEAPON_KIND[x]));return n.length?n:SLOTS.weapon.names;};
-// Off-hand items. base = the main stat it rolls; which classes may hold each kind is in js/data/classes.js (offhand).
-export const OFFHAND={shield:{n:'Shield',i:'🛡️',base:'hp',w:1.2,names:['Buckler','Kite Shield','Tower Shield']},
-  orb:{n:'Orb',i:'🔮',base:'crit',w:1,names:['Orb','Scrying Orb']},
-  skull:{n:'Skull',i:'💀',base:'dmg',w:.5,names:['Skull','Grinning Skull']},
-  tome:{n:'Tome',i:'📖',base:'regen',w:1,names:['Tome','Codex','Grimoire']}};
-// THE HANDS SETTINGS: tune the trade-offs here.
-//  twoHandDamage: two-handed weapons roll this much more weapon damage than one-handed ones.
-//  offHandWeapon: a weapon held in the off-hand (dual wield) gives this share of its stats.
-//  titanGrip: with Titan's Grip and a two-handed weapon in each hand, both weapons give this share of their stats.
-export const HANDS={twoHandDamage:1.6,offHandWeapon:.5,titanGrip:.8};
-// Powers a hero can have: dualWield (a one-handed weapon in the off-hand), titanGrip (two-handed weapons in one hand each).
-// Classes and class paths grant them in classes.js / classPaths.js; an item grants one with powers:['dualWield'];
-// a pet grants one with a row here, for example pip:['dualWield'] (only while that pet is out).
-export const PET_POWERS={};
-export const POWER_NAMES={dualWield:'Dual Wield',titanGrip:"Titan's Grip"};
+// WEAPON NUMBERS: tune drops here.
+//  damage: base = (base + perLevel*level) * rarity m, two-handed weapons x twoHand.
+//  speed: attack speed by weapon kind (+ faster, - slower), two-handed adds twoHand, rarity adds byRarity.
+//  Attack speed shortens the basic attack's interval: interval / (1 + speed).
+export const WEAPON={damage:{base:4,perLevel:1.5,twoHand:1.6},
+  speed:{sword:0,mace:-.05,axe:-.03,staff:0,wand:.08,bow:0,daggers:.12,totemStaff:0,twoHand:-.1,
+    byRarity:{common:0,magic:.02,rare:.04,epic:.06,legendary:.08,named:0}}};
 export const PREFIX={common:['Worn','Rusty','Plain'],magic:['Salted','Tidecaller\'s','Brined'],rare:['Coral-Forged','Stormwake','Gullwing'],epic:['Abyssal','Leviathan\'s','Moonlit'],legendary:['Drowned King\'s','Maelstrom','Starfall']};
-export const STAT={dmg:{n:'Damage',f:v=>'+'+v},hp:{n:'Health',f:v=>'+'+v},crit:{n:'Crit chance',f:v=>'+'+Math.round(v*100)+'%'},ms:{n:'Move speed',f:v=>'+'+Math.round(v*100)+'%'},regen:{n:'Health regen',f:v=>'+'+v+'/s'}};
-export const NAMED={lastWatch:{name:'Last Watch',rar:'named',slot:'weapon',icon:'⚔️',stats:{dmg:28,crit:.08,hp:40},flavor:'Sword of the Drowned Keep\'s night guard. It never sleeps.'}};
+const signed=v=>(v<0?'−':'+')+Math.round(Math.abs(v)*100)+'%';
+export const STAT={dmg:{n:'Damage',f:v=>'+'+v},as:{n:'Attack speed',f:signed},hp:{n:'Health',f:v=>'+'+v},def:{n:'Defense',f:v=>Math.round(v*100)+'%'},
+  crit:{n:'Crit chance',f:v=>'+'+Math.round(v*100)+'%'},ms:{n:'Move speed',f:v=>'+'+Math.round(v*100)+'%'},regen:{n:'Health regen',f:v=>'+'+v+'/s'},
+  cdr:{n:'Cooldown speed',f:v=>'+'+Math.round(v*100)+'%'},gold:{n:'Gold found',f:v=>'+'+Math.round(v*100)+'%'},heal:{n:'Healing received',f:v=>'+'+Math.round(v*100)+'%'}};
+// Named weapons: fixed sockets and one power (the power's rule is in js/stones/stoneCombat.js POWERS).
+export const NAMED={lastWatch:{name:'Last Watch',rar:'named',slot:'weapon',icon:'⚔️',hands:1,stats:{dmg:28,as:.05},sockets:3,
+  power:'neverSleeps',powerName:'Never Sleeps',powerText:'The first hit you take every 8 s is halved.',
+  flavor:'Sword of the Drowned Keep\'s night guard. It never sleeps.'}};

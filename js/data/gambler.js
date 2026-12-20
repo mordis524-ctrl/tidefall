@@ -9,7 +9,10 @@ export const BOSS_SIGILS = {
 
 export const GAMBLER = {
   id: 'townGambler', name: 'Merry Copperluck', currency: BOSS_SIGILS.id,
-  costBySlot: { weapon: 5, head: 3, chest: 5, shoulders: 3, hands: 2, legs: 4, feet: 2, ring: 3, ear: 3, off: 4 },
+  // STONES redesign: the Gambler spins for a weapon of your class or a Tidestone (rules: js/stones/gambler.js).
+  costBySlot: { weapon: 5, stone: 3 },
+  // A Tidestone spin: chance of rank I, II, III (no pity; stones are cheap).
+  stoneRanks: [.72, .23, .05],
   rarityOrder: Object.keys(RAR),
   namedPolicy: 'bossDropsOnly',
   pity: { minimum: 'rare', guaranteeAfterMisses: 4, scope: 'account', sharedAcrossSlots: true },
@@ -33,7 +36,8 @@ export const TREASURE_REVEAL = {
 };
 
 // Read-only labels for the individual slot cards; consume the existing name pools.
-export const GAMBLER_SLOTS = Object.entries(SLOTS).map(([id,slot]) => ({
-  id, name: slot.n, icon: slot.i, names: slot.names, cost: GAMBLER.costBySlot[id]
-}));
+export const GAMBLER_SLOTS = [
+  { id: 'weapon', name: SLOTS.weapon.n, icon: SLOTS.weapon.i, names: SLOTS.weapon.names, cost: GAMBLER.costBySlot.weapon },
+  { id: 'stone', name: 'Tidestone', icon: '◆', names: [], cost: GAMBLER.costBySlot.stone },
+];
 export const BOSS_REWARD_EXAMPLE = { id: TREASURE_REVEAL.signatureLootId, ...NAMED.lastWatch };

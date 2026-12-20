@@ -1,19 +1,23 @@
 import {TREASURE as t} from './data/treasure.js';
 import {rollEggs} from './pets/eggs.js';
+import {giveStone} from './stones/stoneRules.js';
+import {stoneItem} from './data/tidestones.js';
 
 export function claimOverflow(h,bag){
   const extras=h.overflow??=[];
   bag.push(...extras.splice(0,Math.max(0,t.bagSize-bag.length)));
 }
-export function award(h,run,event,gear,first,random=Math.random){
+// stones = [{stone, rank}] (1-2 Tidestones per boss): they go straight into the hero's stone pouch and show as treasure cards.
+export function award(h,run,event,gear,first,random=Math.random,stones=[]){
   if(h.treasure?.id===run.id)return null;
   const gold=Array.from({length:t.goldRolls},()=>t.min+Math.floor(random()*(t.max-t.min))).reduce((a,b)=>a+b,0);
   const sigils=run.test?0:(first?t.first:t.repeat)+(run.died?0:t.flawless);
   h.currency.bossSigils+=sigils;
   h.gold+=gold;
   (h.overflow??=[]).push(...gear);
+  for(const s of stones)giveStone(h,s);
   const eggs=rollEggs(h,{...event,kind:'spin'},random);
   h.treasure={id:run.id,enemy:event.enemy,zone:event.zone,zoneName:event.zoneName,gold:run.gold+gold,sigils,
-    items:[...run.items,...gear].sort((a,b)=>t.order.indexOf(a.rar)-t.order.indexOf(b.rar)),eggs};
+    items:[...run.items,...gear,...stones.map(s=>stoneItem(s.stone,s.rank))].sort((a,b)=>t.order.indexOf(a.rar)-t.order.indexOf(b.rar)),eggs};
   return h.treasure;
 }

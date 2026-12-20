@@ -1,4 +1,6 @@
-/* Character sheet (the Bag screen), World of Warcraft style:
+/* Character sheet (the Bag screen). STONES redesign (2026-12-19): one weapon + Tidestone sockets under the hero;
+   the slot columns below are no longer drawn (css/stones.css lays out the new sheet and the pouch/book tabs).
+   Original notes: World of Warcraft style:
    the hero stands in a window in the middle of the page, armor slots down both sides, the weapon under the feet,
    and stats + bag on a second page to the right. Loaded after storybook.css and reveal.css, so it wins over them.
    The window is a real hole in the paper (a CSS mask set from js/main.js cutHeroWindow), so the live 3D hero shows through. */

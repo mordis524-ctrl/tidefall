@@ -5,8 +5,6 @@
 //   meshy   = the Meshy task, to find or retexture it later
 // HOW TO ADD ONE: shrink the .glb (gltf-transform optimize in.glb out.glb --texture-compress webp --texture-size 512),
 // put it in assets/models/gear/, add a WEAPONS line, a row here, the item name in items.js and the picture in itemArt.js.
-import { ARMOR } from './armor.js';
-
 export const GEAR = [
   { model: 'staff', item: 'Staff', kind: 'staff', picture: 'staff.png', meshy: '01a28b03-8d22-70e0-b3ee-8a8ae508217a' },
   { model: 'wand', item: 'Wand', kind: 'wand', picture: 'wand.png', meshy: '01a28b03-ad61-7258-80c2-0aceb1abf9fc' },
@@ -52,11 +50,5 @@ export function modelFor(name) {
   return rows.find(([k]) => name === k || name.endsWith(' ' + k))?.[1] ?? null;
 }
 
-// WORN LOOKS: which armor piece (js/data/armor.js) an item shows on the hero, by item base name, or null.
-// Only outfit chest pieces (the whole armored body) and helms change the look; other armor is stats only.
-// The item names are the ARMOR names (Knight Plate, Gilded Plate, Shadow Plate, Knight Helm), listed in SLOTS (items.js).
-export function armorFor(name) {
-  if (!name) return null;
-  const rows = Object.entries(ARMOR).filter(([, a]) => a.outfit || a.type === 'helmet').sort((a, b) => b[1].name.length - a[1].name.length);
-  return rows.find(([, a]) => name === a.name || name.endsWith(' ' + a.name))?.[0] ?? null;
-}
+// STONES redesign (2026-12-19): armor no longer drops or changes the look (class models do that), so armorFor is gone.
+// The armor and off-hand rows above stay as a record of the Meshy models; only weapon names drop now.

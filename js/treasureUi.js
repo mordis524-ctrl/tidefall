@@ -8,6 +8,10 @@ export const wallet=h=>Object.entries(CURRENCIES).filter(([id])=>h.currency[id])
 import {PET_NAMES,PET_RARITY} from './data/eggDrops.js';
 import {picture} from './itemArt.js';
 import {createChest,sparks} from './chestStage.js';
+import {stonePicture,goldPicture} from './stones/stoneArt.js';
+import {stoneText} from './data/tidestones.js';
+// Treasure cards: weapons, Tidestones (it.stone), eggs (it.egg) and the gold card (it.goldCard).
+const art=it=>it.stone?stonePicture(it):it.goldCard?goldPicture():picture(it);
 
 // Boss rolls go straight to Pets. This transient association leaves the saved
 // treasure ledger and hatch queue alone. Spin eggs already belong to the ledger.
@@ -28,7 +32,7 @@ export function openTreasure(h,bag,town){
   // Opened again later: show only the gear still waiting to go in the bag (eggs already wait in Pets).
   const again=!!ledger.seen;
   const eggs=again?new Set():new Set([...ledger.eggs,...(bossEggs.get(ledger)||[])]);
-  const list=again?[...(h.overflow||[])]:[...ledger.items,...Array.from(eggs,eggReward)];
+  const list=again?[...(h.overflow||[])]:[...(ledger.gold?[{goldCard:true,name:ledger.gold+' gold',rar:'common',label:'Gold'}]:[]),...ledger.items,...Array.from(eggs,eggReward)];
   const best=Math.max(0,...list.map(rank));
   const chest=createChest(RAR[t.order[best]].c);
   const timers=new Set();
@@ -64,7 +68,10 @@ export function openTreasure(h,bag,town){
     line('strong',it.label||RAR[it.rar].n);
     line('h3',it.name);
     if(it.egg)line('p',h.pets.owned.some(p=>p.id===it.egg)?'Hatched · View in Pets':'Open Pets to hatch this egg.');
+    else if(it.goldCard)line('p','Added to your purse');
+    else if(it.stone){line('p',stoneText(it.stone,it.rank));line('em','Tidestone · in your stone pouch (Bag)');}
     else for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);
+    if(it.slot==='weapon'&&it.sockets)line('p',it.sockets+' socket'+(it.sockets>1?'s':'')+(it.powerName?' · '+it.powerName+': '+it.powerText:''));
     if(it.flavor)line('em',it.flavor);
   }
   function finish(){
@@ -78,11 +85,11 @@ export function openTreasure(h,bag,town){
     b.style.setProperty('--glint',RAR[it.rar].c);
     b.style.setProperty('--lean',Math.max(-7,Math.min(7,offset*3))+'deg');
     b.style.setProperty('--deal',Math.min(i,8)*48+'ms');
-    b.setAttribute('aria-label','Reveal '+(it.label||RAR[it.rar].n)+' '+(it.egg?'egg':it.slot));
+    b.setAttribute('aria-label','Reveal '+(it.label||RAR[it.rar].n)+' '+(it.egg?'egg':it.goldCard?'gold':it.stone?'Tidestone':it.slot));
     b.innerHTML=`<span class="tilt"><span class="turn">
       <span class="face veil"></span><span class="face front"></span>
       </span></span>${sparks()}`;
-    for(const face of b.querySelectorAll('.face'))face.append(picture(it));
+    for(const face of b.querySelectorAll('.face'))face.append(art(it));
     const tilt=b.querySelector('.tilt');
     let state='down';
     b.onpointermove=e=>{
