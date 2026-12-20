@@ -23,8 +23,10 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Nunito,Arial,sans-ser
 #about b{font-family:Fraunces}
 .stage{position:fixed;inset:56px 0 44px;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);perspective:1400px;flex-wrap:wrap;overflow:auto;padding:12px}
 .panel{position:relative;isolation:isolate}
-.pause{width:min(400px,92vw);padding:34px 34px 30px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pause{width:min(400px,92vw);padding:34px 40px 44px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pause>*{grid-column:1/-1}
+/* the effect layers must cover the whole panel: a grid child with a grid-column gets only the content area */
+.pause>.inner,.pause>.deco{grid-column:auto}
 .pause .side{grid-column:auto}
 .card{width:min(300px,92vw);padding:26px 26px 24px;display:grid;gap:10px;justify-items:center;text-align:center}
 .panel h2{margin:0 0 8px;text-align:center;font:700 52px/1 Fraunces,Georgia,serif}
