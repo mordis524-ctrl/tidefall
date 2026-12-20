@@ -67,11 +67,13 @@ export function layoutRun(run) {
   }
   // ---- kit pieces: the run floor (all rooms + corridors in one piece) + each room's decor and lava falls ----
   const walks = [...out.filter(R => R.poly).map(R => R.poly), ...corridors];
-  const pieces = [{ type: 'runFloor', polys: walks, rooms: out.filter(R => R.poly).map(R => ({ c: R.c, rx: R.rx, rz: R.rz, type: R.type })) }];
+  // the floor piece comes from the run (Ember: runFloor; the keep's causeway and the ice canyon have their own, js/kit/runFloors.js)
+  const pieces = [{ type: run.floor || 'runFloor', polys: walks, rooms: out.filter(R => R.poly).map(R => ({ c: R.c, rx: R.rx, rz: R.rz, type: R.type })), gates: gates.map(g => ({ x: g.x, z: g.z })) }];
   for (const R of out) for (const d of R.def.decor || []) pieces.push({ ...d, x: +(R.c[0] + d.x).toFixed(2), z: +(R.c[1] + d.z).toFixed(2) });
-  // a molten fall out in the lava beside each room, on the side away from the path onward (skipped if it would crowd a floor)
+  // a molten fall out in the lava beside each room, on the side away from the path onward (skipped if it would crowd a floor);
+  // only runs that ask for it (run.sideFall: Ember Depths)
   const clear = (x, z, m) => walks.every(P => !inPoly(x, z, P) && polyEdgeDist(x, z, P) > m);
-  for (const R of out) {
+  for (const R of run.sideFall ? out : []) {
     if (!R.poly || R.type === 'treasure') continue;
     const side = R.toNext[0] > 0 ? -1 : 1, x = +(R.c[0] + side * (R.rx + 5.5)).toFixed(2), z = +(R.c[1] - R.rz * .3).toFixed(2);
     if (clear(x, z, 4) && clear(x, z - 2, 4)) pieces.push({ type: 'lavaFall', x, z, width: 3.6, height: 6.5, rot: side > 0 ? -90 : 90 });

@@ -43,12 +43,18 @@ const WALKS=ZONE.walk?[ZONE.walk,...(ZONE.walkMore||[])]:null;
 SHAPES.cave={heightAt:(x,z)=>WALKS&&WALKS.some(P=>inPoly(x,z,P))?0:-1,shoreZ:()=>999};
 // EDGE DISTANCE: how far a point is from the nearest edge of the walk polygon (Infinity when the zone has none). Enemies use it to keep off the banks.
 // RUNS: with several floor polygons, the distance inside the floor is the largest distance among the polygons the point is in.
-function edgeDist(x,z){if(!ZONE.walkMore)return edgeDist1(x,z,ZONE.walk);let best=-1,out=Infinity;for(const P of WALKS){const d=edgeDist1(x,z,P);if(inPoly(x,z,P))best=Math.max(best,d);else out=Math.min(out,d);}return best>=0?best:out;}
+function edgeDist(x,z){if(!ZONE.walkMore||!WALKS)return edgeDist1(x,z,ZONE.walk);let best=-1,out=Infinity;for(const P of WALKS){const d=edgeDist1(x,z,P);if(inPoly(x,z,P))best=Math.max(best,d);else out=Math.min(out,d);}return best>=0?best:out;}
 function edgeDist1(x,z,P){if(!P)return Infinity;let m=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((x-ax)*dx+(z-az)*dz)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d;}return m;}
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
 // LEVEL SIZE: a bigger level stretches the ground shape sideways (hills keep their height).
 const K=ZONE.scale||1;
-const heightAt=(x,z)=>SHAPE.heightAt(x/K,z/K),shoreZ=x=>SHAPE.shoreZ(x/K)*K;
+// RUNS (Dec 20): a run in an open zone (no walk polygon: Drowned Keep, Ice Caverns) lays its rooms and corridors over the
+// zone's own ground: inside them the ground is flat (height 0), the sea stays sea around them, and raised ground (the ice
+// shelf) is carved into canyon walls that rise with the distance from the path (ZONE.runWall = rise per metre).
+const RUN_POLYS=!ZONE.walk&&ZONE.walkMore||null;
+function runHeight(x,z,h){if(!RUN_POLYS)return h;let d=Infinity;for(const P of RUN_POLYS){if(inPoly(x,z,P))return 0;if(h>0)d=Math.min(d,edgeDist1(x,z,P));}
+  return h>0?Math.min(h,d*(ZONE.runWall||.8)):h;}
+const heightAt=(x,z)=>runHeight(x,z,SHAPE.heightAt(x/K,z/K)),shoreZ=x=>SHAPE.shoreZ(x/K)*K;
 const BASE={scene,heightAt,shoreZ,waterY:WATER_Y};
 const built=EDIT?newZoneContext(ZONE,BASE):buildZone(ZONE,BASE);
 const {boxes,circles,rubbleSpots}=built;

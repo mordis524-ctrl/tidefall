@@ -20,7 +20,8 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   }
 
   // ---------- rooms ----------
-  const label = i => ROOM_TEXT[rooms[i].type]?.(i + 1, before, hooks.bossName?.()) || `Room ${i + 1}`;
+  // a room with a name (def.name, e.g. 'The Sea Wall') shows it after its number
+  const label = i => { const t = ROOM_TEXT[rooms[i].type]?.(i + 1, before, hooks.bossName?.()) || `Room ${i + 1}`, nm = rooms[i].def?.name; return nm && rooms[i].type !== 'boss' ? `${t} · ${nm}` : t; };
   function progress() { looks.progress(cur, state, rooms.map(r => r.type)); hooks.hud(rooms[cur].type === 'boss' ? 'Boss' : rooms[cur].type === 'treasure' ? 'Treasure' : `Room ${cur + 1} / ${before}`); }
   function enter(i, quiet = false) {
     cur = i; state[i] = 'active'; const R = rooms[i];

@@ -15,7 +15,7 @@
 //   loot    treasure rooms: { gold: [min, max], coins, stones, potions }
 export const RUNS = {
   emberDepths: {
-    id: 'emberDepths', name: 'Ember Depths',
+    id: 'emberDepths', name: 'Ember Depths', floor: 'runFloor', sideFall: true,
     corridor: { length: 5, width: 4.6 },          // between rooms (metres)
     rooms: [
       { type: 'fight', layout: 'round', radius: 8.5, level: 1, swing: 22,
@@ -37,6 +37,59 @@ export const RUNS = {
         loot: { gold: [90, 140], coins: 14, stones: 2, potions: 2 },
         decor: [{ type: 'brazier', x: -4, z: -3.4 }, { type: 'brazier', x: 4, z: -3.4 }] },
       { type: 'boss', layout: 'arena', level: 5, door: [0, 15] },   // the zone's own boss arena; door = where the path meets it (its south notch)
+    ],
+  },
+  // Dec 20: The Drowned Keep as a run. You land on the outer rocks and fight along a drowned causeway of flagstone
+  // platforms in the sea, back to the keep, where the Captain waits in the courtyard. Signature room: the Sea Wall horde.
+  drownedKeep: {
+    id: 'drownedKeep', name: 'The Drowned Keep', floor: 'keepRunFloor', gates: 'keep',
+    corridor: { length: 5, width: 4.6 },
+    rooms: [
+      { type: 'fight', layout: 'round', radius: 8, level: 1, swing: 20, name: 'The Outer Rocks',
+        waves: [{ count: 6, mix: { sailor: 3, skeleton: 2 } }, { count: 6, mix: { sailor: 3, skeleton: 3 } }],
+        decor: [{ type: 'harborLantern', x: -5, z: -3 }, { type: 'tidePool', x: 3.6, z: 2.4 }, { type: 'brokenColumn', x: 5.4, z: -3.6, height: 1.8 }] },
+      { type: 'fight', layout: 'wide', radius: 9, level: 2, swing: -24, name: 'The Drowned Steps',
+        waves: [{ count: 6, mix: { sailor: 2, skeleton: 2, archer: 2 } }, { count: 7, mix: { sailor: 3, archer: 2, skeleton: 2 } }],
+        decor: [{ type: 'brokenColumn', x: -5, z: -1, height: 2.6 }, { type: 'keepFallenColumn', x: 4.2, z: 1.2, dx: 2.6, dz: -1.6 }, { type: 'harborLantern', x: 6.4, z: -3.4 }, { type: 'netBarrels', x: -6.8, z: 2.6 }] },
+      { type: 'horde', layout: 'long', radius: 10, level: 3, swing: 18, name: 'The Sea Wall',
+        waves: [{ count: 5, mix: { sailor: 3, skeleton: 2 }, next: 6 }, { count: 5, mix: { sailor: 2, skeleton: 2, archer: 1 }, next: 6 },
+          { count: 5, mix: { sailor: 2, archer: 2, skeleton: 1 }, next: 6 }, { count: 4, mix: { crab: 1, sailor: 2, skeleton: 1 }, next: 'clear' }],
+        decor: [{ type: 'harborLantern', x: -4.6, z: -6 }, { type: 'harborLantern', x: 4.6, z: -6 }, { type: 'harborLantern', x: -4.6, z: 5 }, { type: 'harborLantern', x: 4.6, z: 5 },
+          { type: 'beachedAnchor', x: -3.2, z: .6 }] },
+      { type: 'elite', layout: 'wide', radius: 10, level: 4, swing: -20, name: 'The Barnacle Court',
+        waves: [{ count: 6, mix: { sailor: 2, archer: 2, skeleton: 1 }, elites: 2, eliteMix: { crab: 2, archer: 1, sailor: 1 } },
+          { count: 5, mix: { sailor: 2, archer: 2, skeleton: 1 }, elites: 1, eliteMix: { crab: 1, skeleton: 1 } }],
+        decor: [{ type: 'keepGlow', x: 0, z: 0, size: 7, color: '#0f8f95' }, { type: 'harborLantern', x: -7.4, z: 0 }, { type: 'harborLantern', x: 7.4, z: 0 }, { type: 'brokenColumn', x: -5, z: -5.5, height: 2.2 }, { type: 'brokenColumn', x: 5, z: -5.5, height: 1.6 }] },
+      { type: 'treasure', layout: 'small', radius: 6.5, level: 4, swing: 0, name: 'The Old Pier',
+        loot: { gold: [80, 120], coins: 12, stones: 2, potions: 2 },
+        decor: [{ type: 'harborLantern', x: -3.8, z: -3.4 }, { type: 'harborLantern', x: 3.8, z: -3.4 }, { type: 'netBarrels', x: -4.6, z: 1.6 }] },
+      { type: 'boss', layout: 'arena', level: 5, door: [-.75, 16.6] },   // the courtyard; the path comes in through the broken south wall
+    ],
+  },
+  // Dec 20: Ice Caverns as a run. Canyons carved into the ice shelf lead to the Frost Troll's hall.
+  // Signature room: the Glacier Bridge (a long, narrow room).
+  iceCaverns: {
+    id: 'iceCaverns', name: 'Ice Caverns', floor: 'iceRunFloor', gates: 'ice',
+    corridor: { length: 5, width: 4.6 },
+    rooms: [
+      { type: 'fight', layout: 'round', radius: 8, level: 1, swing: -20, name: 'The Frozen Mouth',
+        waves: [{ count: 6, mix: { sailor: 3, skeleton: 3 } }, { count: 6, mix: { skeleton: 3, sailor: 2, archer: 1 } }],
+        decor: [{ type: 'crystalCluster', hue: 1, x: -5.2, z: -2.6, size: .9 }, { type: 'glowingFrostFlowers', x: 4.4, z: 2 }, { type: 'iceLantern', x: 5.4, z: -3.4 }] },
+      { type: 'fight', layout: 'long', radius: 9.5, level: 2, swing: 24, name: 'The Glacier Bridge',
+        waves: [{ count: 6, mix: { skeleton: 2, sailor: 2, archer: 2 } }, { count: 6, mix: { archer: 3, skeleton: 2, frostTitan: 1 } }],
+        decor: [{ type: 'iceLantern', x: -3.2, z: -5 }, { type: 'iceLantern', x: 3.2, z: 5 }, { type: 'auroraVein', x: 0, z: 0 }] },
+      { type: 'fight', layout: 'wide', radius: 9.5, level: 3, swing: -22, name: 'Crystal Hollow',
+        waves: [{ count: 6, mix: { skeleton: 2, archer: 2, sailor: 2 } }, { count: 6, mix: { frostTitan: 1, skeleton: 2, archer: 2, sailor: 1 } },
+          { count: 5, mix: { frostColossus: 1, skeleton: 2, archer: 2 } }],
+        decor: [{ type: 'crystalCluster', hue: 2, x: -6, z: -2.4, size: 1.2 }, { type: 'crystalCluster', hue: 0, x: 6.4, z: 1.8, size: 1 }, { type: 'frozenLake', x: 0, z: 0, r: 2.6, depth: 1.8 }, { type: 'glowingFrostFlowers', x: -3, z: 4 }] },
+      { type: 'elite', layout: 'wide', radius: 10, level: 4, swing: 20, name: 'The Frost Court',
+        waves: [{ count: 6, mix: { skeleton: 2, archer: 2, sailor: 1 }, elites: 2, eliteMix: { frostTitan: 2, archer: 1, skeleton: 1 } },
+          { count: 5, mix: { skeleton: 2, archer: 2, sailor: 1 }, elites: 1, eliteMix: { frostColossus: 1, frostTitan: 1 } }],
+        decor: [{ type: 'iceLantern', x: -7, z: 0 }, { type: 'iceLantern', x: 7, z: 0 }, { type: 'crystalCluster', hue: 1, x: 0, z: -6, size: 1.1 }, { type: 'auroraVein', x: 0, z: 2 }] },
+      { type: 'treasure', layout: 'small', radius: 6.5, level: 4, swing: 0, name: 'The Frozen Cache',
+        loot: { gold: [80, 120], coins: 12, stones: 2, potions: 2 },
+        decor: [{ type: 'iceLantern', x: -3.8, z: -3.4 }, { type: 'iceLantern', x: 3.8, z: -3.4 }, { type: 'glowingFrostFlowers', x: -4, z: 2 }] },
+      { type: 'boss', layout: 'arena', level: 5, door: [0, 16.8] },   // the cavern hall; the path comes in through a gap in the south ice wall
     ],
   },
 };

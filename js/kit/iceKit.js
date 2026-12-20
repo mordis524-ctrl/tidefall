@@ -26,9 +26,10 @@ function lamp(ctx,x,y,z,colors){
 // Ice zones get their own light: a cold moonlit cavern, so the snow stays below the bloom threshold
 // and only crystals, cracks and runes glow. (Each zone is its own page load, so nothing needs undoing.)
 function coldAtmosphere(ctx){
-  hemi.color.set('#8ea3ec');hemi.groundColor.set('#2a2560');hemi.intensity=.9;
-  sun.color.set('#d6dcff');sun.intensity=1.75;
-  if(ctx.scene.fog){ctx.scene.fog.color.set('#2c3577');ctx.scene.fog.density=.0125;}
+  // Dec 20 look pass: a little less fill and sun (the floor read washed out), deeper fog
+  hemi.color.set('#8296e6');hemi.groundColor.set('#221d55');hemi.intensity=.6;
+  sun.color.set('#d2dbff');sun.intensity=1.15;
+  if(ctx.scene.fog){ctx.scene.fog.color.set('#202a6a');ctx.scene.fog.density=.0135;}
   const u=skyMat.uniforms;
   u.top.value.set('#0b1034');u.mid.value.set('#2a3784');u.horizon.value.set('#6d8ee0');u.bottom.value.set('#121438');u.sunCol.value.set('#a9c9ff');
   ctx.scene.environment=pmrem.fromScene(skyScene).texture;
@@ -88,18 +89,23 @@ export const ICE_KIT={
   },
   iceTerrain(ctx,{seed=42}){
     coldAtmosphere(ctx);
-    const k=ctx.scale||1,g=new T.PlaneGeometry(144*k,144*k,144,144).rotateX(-Math.PI/2);
+    // RUNS: with a run the ground reaches past its far rooms (the run's canyons are carved by ctx.heightAt, js/world.js)
+    const run=ctx.walkMore&&!ctx.walk?ctx.walkMore:null;
+    const far=run?Math.max(72,...run.flat().map(([x,z])=>Math.max(Math.abs(x),Math.abs(z))+30)):72;
+    const k=ctx.scale||1,g=new T.PlaneGeometry(2*far*k,2*far*k,Math.round(2*far),Math.round(2*far)).rotateX(-Math.PI/2);
     const p=g.attributes.position,colors=[];
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),z=p.getZ(i);
       p.setY(i,ctx.heightAt(x,z));
       const wave=.48+.23*Math.cos(x*.5+z*.31)+.19*Math.sin(z*.94)+.1*Math.sin(2*x-z);
-      const shade=T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z))/k,12,19);
+      // RUNS: with a run the dark shade follows the height (canyon walls and shelf), not the square courtyard edge
+      const shade=run?Math.max(T.MathUtils.smoothstep(p.getY(i),.4,5)*.95,Math.max(Math.abs(x),Math.abs(z))/k>19.5&&p.getY(i)>.2?.6:0):T.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z))/k,12,19);
       const drift=.5+.5*Math.sin(x*.21+z*.17+Math.sin(z*.33));
-      const c=new T.Color('#5468bd').lerp(new T.Color('#9fb6ea'),wave*.9)
-        .lerp(new T.Color('#7a68c8'),.22*(1+Math.sin(x*.31-z*.42)))
-        .lerp(new T.Color('#b9ccf2'),.35*drift*drift)
-        .lerp(new T.Color('#231f5c'),shade*.9);
+      // Dec 20 look pass: deeper glacier blues (was pale lavender-white, enemies and the hero got lost on it)
+      const c=new T.Color('#3a4aa0').lerp(new T.Color('#6f8ad2'),wave*.85)
+        .lerp(new T.Color('#5d4fb0'),.2*(1+Math.sin(x*.31-z*.42)))
+        .lerp(new T.Color('#9bb2ea'),.22*drift*drift)
+        .lerp(new T.Color('#1a1648'),shade*.92);
       colors.push(c.r,c.g,c.b);
     }
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
@@ -114,6 +120,7 @@ export const ICE_KIT={
     for(const side of [-1,1])for(const along of [true,false])for(let i=-6;i<=6;i++){
       const edge=side*(ctx.size+7+rand()*3),x=along?4*i:edge,z=along?edge:4*i;
       const foreground=along&&side===1;
+      if(run&&run.some(P=>{for(const [px,pz] of P)if(Math.hypot(px-x,pz-z)<7)return true;return false;}))continue;   // RUNS: keep the canyon mouth open
       const h=(4+rand()*8)*(foreground?.25:1),yaw=rand()*.5;
       for(let j=0;j<3;j++){
         const r=4.3-j*(.32+.64*rand());
@@ -127,8 +134,9 @@ export const ICE_KIT={
       ctx.circles.push({x,z,r:3.65});
     }
     for(let i=0;i<340;i++){
-      const x=(rand()-.5)*36,z=(rand()-.5)*36;
-      part(ctx,'snow','lump',i%3?snow:'#a6dfff',x,.005,z,.04+rand()*.14,.022,.08);
+      const x=(rand()-.5)*36,z=(rand()-.5)*36,keep=i%2===0;   // half the snow specks (same random draws, so nothing else moves)
+      const sx=.04+rand()*.14;
+      if(keep)part(ctx,'snow','lump',i%3?'#c9d8f6':'#8fc9f2',x,.005,z,sx,.022,.08);
     }
   },
 
@@ -220,7 +228,7 @@ export const ICE_KIT={
     part(ctx,'rim','disc','#bfeaff',x,y+.014,z,r+.22,.02,depth+.22,'edged');
     for(let k=0;k<5;k++){
       const scale=1-k*.076;
-      part(ctx,'ice','disc',['#2fb7e6','#1d93d4','#1478c2','#0e5fae','#0a4a96'][k],x,y+.024+k*.004,z,r*scale,.01,depth*scale,'lake');
+      part(ctx,'ice','disc',['#2a9fd0','#1a80c0','#1466ad','#0e4f98','#0a3a80'][k],x,y+.024+k*.004,z,r*scale,.01,depth*scale,'lake');
     }
     const rand=mulberry32(37);
     for(let i=0;i<12;i++){
@@ -229,10 +237,11 @@ export const ICE_KIT={
       for(let j=0;j<4;j++){
         const angle=t+(rand()-.5)*1.5,len=.14*Math.min(r,depth);
         const dx=len*Math.cos(angle),dz=len*Math.sin(angle);
-        for(const w of [.13,.044])part(ctx,'runes','block',w>.1?'#03eaff':'#daffff',x+a-dx/2,y+(w>.1?.051:.058),z+b-dz/2,len+.026,.006,w,'light',-angle);
+        // Dec 20: the wide crack is a matte teal (no bloom), only the thin core glows: the lakes stop shouting over the fight
+        for(const w of [.1,.036])part(ctx,'runes','block',w>.08?'#1f9fd0':'#bff6ff',x+a-dx/2,y+(w>.08?.051:.058),z+b-dz/2,len+.026,.006,w,w>.08?'shine':'light',-angle);
         a-=dx;b-=dz;
       }
-      halo(ctx,x+a,y+.07,z+b,.94,'#18baff');
+      halo(ctx,x+a,y+.07,z+b,.6,'#1290d8');
       part(ctx,'runes','block','#a2f6ff',x+r*.8*Math.cos(t),y+.05,z+depth*.8*Math.sin(t),r*.23,.01,.052,'shine',-t+.72);
     }
     if(!sigil)return;

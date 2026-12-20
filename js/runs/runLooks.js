@@ -9,19 +9,26 @@ import { createLootChest } from '../fx/lootChest.js';   // the chest itself (sha
 const BARS = 6, ease = k => k * k * (3 - 2 * k);
 const RED = new THREE.Color(2.6, .5, .12), GOLD = new THREE.Color(2.2, 1.6, .45);
 
-export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx }) {
+// Gate looks per run (run.gates in js/data/runs.js): post, cap, bar and bar-glow colors. Runes stay red (sealed) / gold (open).
+const GATE_LOOKS = {
+  ember: { post: '#3f2739', cap: '#d98a3e', capGlow: '#3a1a06', bar: '#4a2a30', barGlow: '#ff4810', tip: [2.4, 1, .25] },
+  keep: { post: '#4c4e66', cap: '#2f8f86', capGlow: '#062a26', bar: '#3a3644', barGlow: '#1a8f96', tip: [.6, 2.2, 2.2] },     // slate posts, copper caps, iron bars with a teal glow
+  ice: { post: '#344a94', cap: '#cfeaff', capGlow: '#0a2a55', bar: '#5f8fe0', barGlow: '#2a8fd0', tip: [.9, 2.2, 2.6] },     // glacier posts, frost caps, ice bars
+};
+export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gateLook = 'ember' }) {
+  const GL = GATE_LOOKS[gateLook] || GATE_LOOKS.ember;
   const gates = layout.gates, n = gates.length;
   const ink = new THREE.MeshBasicMaterial({ color: OUTLINE_COL, side: THREE.BackSide });
   const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: toonRamp, ...extra });
   const inst = (geo, mat, count, shadow = false) => { const m = new THREE.InstancedMesh(geo, mat, count); m.castShadow = shadow; m.frustumCulled = false; scene.add(m); return m; };
   // ---------- gates: shared instanced pieces for every gate ----------
   const postGeo = new THREE.CylinderGeometry(.62, .7, 3.4, 6).translate(0, 1.7, 0), capGeo = new THREE.CylinderGeometry(.78, .66, .32, 6).translate(0, 3.5, 0);
-  const posts = inst(postGeo, toon('#3f2739'), n * 2, true), postInk = inst(postGeo, ink, n * 2);
-  const caps = inst(capGeo, toon('#d98a3e', { emissive: '#3a1a06' }), n * 2, true), capInk = inst(capGeo, ink, n * 2);
+  const posts = inst(postGeo, toon(GL.post), n * 2, true), postInk = inst(postGeo, ink, n * 2);
+  const caps = inst(capGeo, toon(GL.cap, { emissive: GL.capGlow }), n * 2, true), capInk = inst(capGeo, ink, n * 2);
   const runeGeo = new THREE.OctahedronGeometry(.26).scale(1, 1.5, .5), runes = inst(runeGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), n * 2);
   const barGeo = new THREE.CylinderGeometry(.09, .09, 2.6, 8).translate(0, 1.3, 0), tipGeo = new THREE.ConeGeometry(.17, .42, 6).translate(0, 2.78, 0);
-  const bars = inst(barGeo, toon('#4a2a30', { emissive: '#ff4810', emissiveIntensity: .55 }), n * BARS, true), barInk = inst(barGeo, ink, n * BARS);
-  const tips = inst(tipGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1, .25), toneMapped: false }), n * BARS);
+  const bars = inst(barGeo, toon(GL.bar, { emissive: GL.barGlow, emissiveIntensity: .55 }), n * BARS, true), barInk = inst(barGeo, ink, n * BARS);
+  const tips = inst(tipGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(...GL.tip), toneMapped: false }), n * BARS);
   const glowMat = () => new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   const seal = inst(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glowMat(), n);
   const o = new THREE.Object3D(), inkScale = 1.06;

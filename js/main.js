@@ -363,8 +363,8 @@ function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,total=Ma
   for(let i=0;i<(L.potions||0);i++)dropPotion(x+R(-1.4,1.4),z+R(.9,1.6));
   if(hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
   saveSoon=true;}
-const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx});
-  const d=createRunDirector({run:RUN_DEF,layout,arena:ZONE.walk,colliders:circles,rng,looks,hooks:{
+const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
+  const d=createRunDirector({run:RUN_DEF,layout,arena:ZONE.walk||(s=>[[-s,-s],[s,-s],[s,s],[-s,s]])(ZONE.size||18),colliders:circles,rng,looks,hooks:{
     heroPos:()=>player.position,
     teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;moving=false;st.target=null;},
     spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else elites.maybe(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},

@@ -1,4 +1,8 @@
 import { harborPieces } from './scenery.js';
+// RUNS (Dec 20): the keep is a run now: rooms on a drowned causeway in the sea lead back to the courtyard (the boss room).
+import { RUNS } from '../data/runs.js';
+import { layoutRun } from '../runs/runLayout.js';
+const RUN = layoutRun(RUNS.drownedKeep);
 // ZONE FILE: The Drowned Keep courtyard.
 // Everything in the zone is a kit piece from js/kit.js, built in this order.
 // To change the level: edit, add or remove entries here. (The creator mode will write files like this.)
@@ -9,6 +13,7 @@ export const DROWNED_KEEP = {
   name: 'The Drowned Keep',
   // TRAVEL: mark expedition zones.
   kind: 'combat',
+  run: 'drownedKeep', walkMore: RUN.walks,   // RUNS: the causeway's rooms and corridors (js/data/runs.js)
   size: 18,                // courtyard half-width (walls sit at +/- size)
   shape: 'coast',          // ground shape: grass with a shoreline to the south
   playerStart: [0, 8],
@@ -49,9 +54,9 @@ export const DROWNED_KEEP = {
 
     { type: 'grassAndFlowers' },
     { type: 'tidalRocks', count: 40 },
-    { type: 'dock', x0: -2, x1: 1, z0: 17, z1: 36 },
-    { type: 'wreck', x: 15, z: 44 },
-    { type: 'sea', z: 60 },
+    // RUNS: the old dock is gone (the causeway runs where it stood); the wreck sits clear of the rooms
+    { type: 'wreck', x: 24, z: 60 },
+    { type: 'sea', z: 60, rough: .55, color: '#138e98' },   // RUNS: softer sun glare, a touch deeper teal
     { type: 'motes' },
     ...[[-8,-15.6],[11,-15.65],[-14.5,-5],[14.6,0],[-14.6,9.6],[14.7,8.1],[-12,15.5],[5,15.6]]
       .map(([x,z])=>({type:'reefGarden',x,z})),
@@ -75,6 +80,7 @@ export const DROWNED_KEEP = {
     ...[[-6,17],[4.5,17.2],[-15.2,16.2],[15.6,15.8]].map(([x,z])=>({type:'keepGlow',x,z,size:6,color:'#127e8c'})),
     { type: 'keepFireflies' },
     ...[[-3.4,16.8],[3.2,17],[-15.4,15.4],[15.3,13.8],[-12.4,-.2],[12.4,-2.2]].map(([x,z])=>({type:'keepKelp',x,z})),
+    ...RUN.pieces,   // RUNS: causeway floor + room decor
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ],
 };

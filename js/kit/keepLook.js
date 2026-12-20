@@ -38,7 +38,7 @@ const FLAG_COLORS = [
   [218, 13, 54, .34], [248, 10, 59, .26], [30, 17, 58, .17], [188, 12, 52, .15], [205, 8, 64, .08],
 ];
 function pickColor(r) { let a = 0; for (const c of FLAG_COLORS) { a += c[3]; if (r < a) return c; } return FLAG_COLORS[0]; }
-function flagTextures(size = 1024, seed = 91) {
+export function flagTextures(size = 1024, seed = 91) {   // RUNS: also the keep causeway floor (js/kit/runFloors.js)
   const rnd = mulberry32(seed);
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c; };
   const cc = mk(), mc = mk(), g = cc.getContext('2d'), m = mc.getContext('2d');

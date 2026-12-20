@@ -1,4 +1,8 @@
 import { winterPieces } from './scenery.js';
+// RUNS (Dec 20): Ice Caverns is a run now: canyons carved into the ice shelf lead to the hall (the boss room).
+import { RUNS } from '../data/runs.js';
+import { layoutRun } from '../runs/runLayout.js';
+const RUN = layoutRun(RUNS.iceCaverns);
 // Flat fighting surface. The snow shelf rolls up into the cavern rim.
 const size=18;
 export const ICE_SHAPE={
@@ -12,6 +16,7 @@ export const ICE_CAVERNS={
   id:'iceCaverns',name:'Ice Caverns',boss:'iceTroll',size,shape:'ice',
   // TRAVEL: mark expedition zones.
   kind:'combat',
+  run:'iceCaverns',walkMore:RUN.walks,runWall:.75,   // RUNS: the canyons (js/data/runs.js); runWall = how steeply the canyon walls rise
   playerStart:[0,9],bossSpawn:[0,-12],
   enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
   pieces:[
@@ -20,15 +25,15 @@ export const ICE_CAVERNS={
     {type:'iceWallRun',axis:'x',at:-18,from:4,to:18,height:3.6,gaps:[[6.2,13.4]]},
     {type:'iceWallRun',axis:'z',at:-18,from:-18,to:18,height:2.6},
     {type:'iceWallRun',axis:'z',at:18,from:-18,to:18,height:2.6},
-    {type:'iceWallRun',axis:'x',at:18,from:-18,to:18,height:1.4},
+    {type:'iceWallRun',axis:'x',at:18,from:-18,to:18,height:1.4,gaps:[[-3.4,3.4]]},   // RUNS: gap where the canyon path comes in
     {type:'iceArch',x:0,z:-18},
     {type:'frostPatches'},
     {type:'iceArena',x:0,z:-10.55,r:6,gateClearance:1.15},
-    {type:'frozenLake',x:0,z:1.5,r:4.3},
+    {type:'frozenLake',x:0,z:1.5,r:3.4},
     {type:'iceLantern',x:-3.4,z:-2.6},
     {type:'iceLantern',x:3.4,z:-2.6},
-    {type:'frozenLake',x:-10,z:8,r:4.4,depth:2.8},
-    {type:'frozenLake',x:12,z:-1.5,r:3.3,depth:2.7},
+    {type:'frozenLake',x:-10,z:8,r:3.5,depth:2.3},
+    {type:'frozenLake',x:12,z:-1.5,r:2.7,depth:2.2},
     {type:'icicles',x:9,z:15,length:3},
     {type:'icicles',x:-16,z:-4,axis:'z'},
     {type:'crystalCluster',hue:2,x:-11,z:-9,size:1.5},
@@ -67,7 +72,8 @@ export const ICE_CAVERNS={
       {type:'auroraVein',x:s*6,z:10},
       ...Array.from({length:7},(_,j)=>({type:'frostPine',x:s*20.05,z:j*5-16,size:.78+j%3*.11}))
     ]),
-    ...winterPieces
+    ...winterPieces,
+    ...RUN.pieces   // RUNS: canyon floor dressing + room decor
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ]
 };

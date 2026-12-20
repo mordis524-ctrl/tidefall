@@ -2,6 +2,7 @@ import { FORGE_KIT } from './kit/forgeKit.js';
 import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
 import { RUN_KIT } from './kit/runKit.js';   // RUNS: dungeon-run floors (rooms + corridors)
+import { RUN_FLOORS } from './kit/runFloors.js';   // RUNS: the keep causeway and ice canyon run floors
 import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
@@ -199,10 +200,10 @@ export const KIT = {
     ctx.handles.wreck = wreck; ctx.handles.sail = sail;
   },
   // Animated sea surface.
-  sea(ctx, { z = 60, color = '#1aa0a6', glow = '#0a3c4a' }) {
+  sea(ctx, { z = 60, color = '#1aa0a6', glow = '#0a3c4a', rough = .1 }) {   // RUNS: rough = less sun glare (the keep's causeway run looks across open water)
     const waterGeo = new THREE.PlaneGeometry(300, 300, 110, 110); waterGeo.rotateX(-Math.PI / 2);
     const wBase = Float32Array.from(waterGeo.attributes.position.array);
-    const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: .1, metalness: .25, transparent: true, opacity: .86 }));
+    const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: rough, metalness: .25, transparent: true, opacity: .86 }));
     water.position.set(0, ctx.waterY, z); ctx.scene.add(water);
     Object.assign(ctx.handles, { water, waterGeo, wBase });
   },
@@ -224,6 +225,7 @@ Object.assign(KIT, ICE_KIT, ORCHARD_KIT, TIDE_KIT, FIRE_KIT, FORGE_KIT);
 Object.assign(KIT, CAVE_KIT);
 Object.assign(KIT, EMBER_KIT);   // EMBERLOOK
 Object.assign(KIT, RUN_KIT);   // RUNS
+Object.assign(KIT, RUN_FLOORS);   // RUNS: keepRunFloor, iceRunFloor
 Object.assign(KIT, TREE_KIT);
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
