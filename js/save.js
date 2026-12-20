@@ -22,7 +22,7 @@ function migrate(db) {
   db.version = VERSION;
   db.bosses??=[];
   for (const h of Object.values(db.heroes)){
-    fillDefaults(h);
+    fillDefaults(h, db.bosses);   // SCALING: account boss kills seed old heroes' Hard unlocks
     h.currency.bossSigils=db.bossSigils??h.currency.bossSigils;
   }
   return db;
@@ -43,11 +43,12 @@ import {petState} from './pets/eggs.js';
 import {migrateStones} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
 import {migrateLooks} from './looks/heroLooks.js';
-function fillDefaults(h) {
+import {xpToNext,scalingState} from './scaling.js';   // SCALING: XP curve + hero.scaling (tier, bosses beaten per zone)
+function fillDefaults(h, bosses = []) {
   const d = {
     cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
     // hero progress
-    lvl: 1, xp: 0, next: 60, gold: 0, dmg: 22, maxHp: 200, crit: .12, ms: 0, regen: 2,
+    lvl: 1, xp: 0, next: xpToNext(1), gold: 0, dmg: 22, maxHp: 200, crit: .12, ms: 0, regen: 2,
     gb: { dmg: 0, hp: 0, crit: 0, ms: 0, regen: 0 }, pots: 2, inv: [], eq: {}, kills: 0, hasLW: false,
     // records
     bestWave: 0, bossKills: 0, fruit: 0,
@@ -64,6 +65,7 @@ function fillDefaults(h) {
   migrateLooks(h);petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
   migrateStones(h);   // STONES
   soulState(h);   // SOULS: adds hero.souls to old and new heroes
+  scalingState(h, bosses);   // SCALING: hero.scaling = { tier, beaten }
   return h;
 }
 

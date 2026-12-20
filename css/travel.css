@@ -34,3 +34,9 @@
 @media(prefers-reduced-motion:reduce){#travelFade::before{animation:none}}
 #win .travelWin{display:block;margin:14px auto 0}
 #win .travelHint{font-size:12px;margin:11px 0 0;color:#c7b7dc}
+/* SCALING: the Normal / Hard toggle under the destination cards (js/travel.js tierRow) */
+#travelTier{display:flex;align-items:center;justify-content:center;gap:8px;font:700 12px Inter,sans-serif;letter-spacing:.04em;color:#d9cfe8}
+#travelTier span{margin-right:4px;text-transform:uppercase}
+#travelTier button{min-width:84px;padding:6px 14px;font:700 14px Inter,sans-serif;border-radius:999px;background:#ffffff10;color:#d9cfe8;border:1px solid #ffffff33;box-shadow:none}
+#travelTier button.on{background:linear-gradient(180deg,#ffe3a0,#d9a64e);color:#2a1d08;border-color:#ffe9b8}
+#travelTier button:disabled{opacity:.45;cursor:not-allowed}

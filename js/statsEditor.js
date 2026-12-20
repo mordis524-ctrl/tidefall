@@ -1,4 +1,5 @@
 import { attacks, enemyTypes, RULES, readSettings, saveSettings } from './data/creatorStats.js';
+import { TIERS } from './data/scaling.js';   // SCALING: the Hard tier's numbers
 
 export function openStatsEditor(zone, toast, saveLevel) {
   const config = readSettings();
@@ -57,11 +58,11 @@ export function openStatsEditor(zone, toast, saveLevel) {
         ['min','Min speed',e.spd[0],0,'any'],['max','Max speed',e.spd[1],0,'any'],['level','Level',RULES.level,1,1]]);
     }
   }
-  add(form,'p','Mob levels below override the level in each mob row. Bosses use their own row level.');
-  add(form,'p',`Hard mode gives enemies ${Math.round((RULES.hardHealth-1)*100)}% more health and ${Math.round((RULES.hardDamage-1)*100)}% more damage. Legendary chance on random gear rises from ${RULES.legendaryChance*100}% to ${(RULES.legendaryChance+RULES.hardLegendaryBonus)*100}%.`);
+  add(form,'p','Enemies follow the hero\'s level (never below the zone\'s floor, js/data/scaling.js). A row Level above 1 pins that enemy to it; the zone row below can fix every mob\'s level instead.');
+  add(form,'p',`Hard mode gives enemies ${Math.round((TIERS.hard.hp-1)*100)}% more health and ${Math.round((TIERS.hard.dmg-1)*100)}% more damage (and ${Math.round((TIERS.hard.xp-1)*100)}% more XP and gold). Legendary chance on random gear rises from ${RULES.legendaryChance*100}% to ${(RULES.legendaryChance+RULES.hardLegendaryBonus)*100}%.`);
   const zoneRow = row(zone.name), rule = config.zones?.[zone.id] || {};
   const mode = add(add(zoneRow,'label','Mob level '),'select','');
-  for (const [key,label] of [['enemy','Use mob row levels'],['party','Scales with party'],['fixed','Fixed level']]) add(mode,'option',label).value = key;
+  for (const [key,label] of [['enemy','Follow the hero (default)'],['party','Scales with party'],['fixed','Fixed level']]) add(mode,'option',label).value = key;
   const offset = number(zoneRow,'Party level offset',rule.offset ?? RULES.offset,-999,1);
   const fixed = number(zoneRow,'Fixed level',rule.fixed ?? RULES.level,1,1);
   const hard = add(add(zoneRow,'label','Hard mode '),'input','');

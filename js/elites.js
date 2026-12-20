@@ -173,7 +173,7 @@ export function createElites(ctx) {
     ringFx(x, z, .4, 4, new THREE.Color(el.color), .6, groundY(x, z) + .1);
     el.tag.material.map.dispose(); el.tag.material.dispose(); el.tag.visible = el.ring.visible = false; dropGlow(el);
     if (el.child) return;
-    for (let i = 1; i < K.gold; i++) ctx.dropGold?.(x + (rng() - .5) * 1.2, z + (rng() - .5) * 1.2);
+    for (let i = 1; i < K.gold; i++) ctx.dropGold?.(x + (rng() - .5) * 1.2, z + (rng() - .5) * 1.2, e);   // SCALING: e = coin value follows its level
     // TODO(lead): Tidestones merge -> ctx.onEliteStone should call rollTidestone(...) and drop it here.
     if (rng() < K.stoneChance) ctx.onEliteStone?.(e, x, z);
   }

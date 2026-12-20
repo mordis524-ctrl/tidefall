@@ -11,14 +11,15 @@ export function rollRarity(rng, legendary = .02) {
   const r = rng(); if (r >= 1 - legendary) return 'legendary';
   return r < .5 ? 'common' : r < .8 ? 'magic' : r < .94 ? 'rare' : 'epic';
 }
-// A weapon of one of `kinds` (the class's weapon kinds; any weapon if none). level = drop level (wave).
+// A weapon of one of `kinds` (the class's weapon kinds; any weapon if none). level = drop level (the boss's enemy level, js/scaling.js).
 export function makeWeapon(rng, { rar, kinds, level = 1, legendary } = {}) {
   rar = rar || rollRarity(rng, legendary);
   const base = pick(rng, weaponNamesFor(kinds)), two = TWO_HANDED.includes(base), lv = Math.max(1, level);
   const D = WEAPON.damage, S = WEAPON.speed;
   const dmg = Math.round((D.base + lv * D.perLevel) * RAR[rar].m * (two ? D.twoHand : 1));
   const as = Math.round(((S[WEAPON_KIND[base]] || 0) + (two ? S.twoHand : 0) + (S.byRarity[rar] || 0)) * 100) / 100;
-  const it = { name: pick(rng, PREFIX[rar] || PREFIX.common) + ' ' + base, rar, slot: 'weapon', icon: SLOTS.weapon.i, hands: two ? 2 : 1, stats: { dmg, as } };
+  // ilvl = item level (the level it dropped at: the boss's level since level scaling); shown nowhere yet.
+  const it = { name: pick(rng, PREFIX[rar] || PREFIX.common) + ' ' + base, rar, slot: 'weapon', icon: SLOTS.weapon.i, hands: two ? 2 : 1, ilvl: lv, stats: { dmg, as } };
   return fitSockets(it);
 }
 export function namedWeapon(id) { const d = NAMED[id]; return fitSockets({ ...d, stats: { ...d.stats } }); }
