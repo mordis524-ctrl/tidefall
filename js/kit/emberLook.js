@@ -59,12 +59,16 @@ function floorTextures(){
 }
 
 // World-space heat: 1 near the lava banks and along a few winding veins, low in calm middle areas.
-function heatMap(bank){
-  const xs=bank.map(p=>p[0]),zs=bank.map(p=>p[1]);
+// RUNS: `edges` (optional) = [ax, az, bx, bz] bank pieces to use instead of the polygon's own edges (several floors joined into one).
+function heatMap(bank,edges){
+  const E=edges||bank.map(([ax,az],i)=>[ax,az,...bank[(i+1)%bank.length]]);
+  const xs=E.flatMap(p=>[p[0],p[2]]),zs=E.flatMap(p=>[p[1],p[3]]);
   const x0=Math.min(...xs)-2,z0=Math.min(...zs)-2,size=Math.max(Math.max(...xs)-x0,Math.max(...zs)-z0)+2;
   const n=256,[hc,h]=canvas(n),img=h.createImageData(n,n),r=mulberry32(77);
-  const veins=Array.from({length:7},()=>({x:x0+r()*size,z:z0+r()*size,a:r()*6.28,f:.15+r()*.2,w:1.2+r()*1.4}));
-  const edge=(x,z)=>{ let m=1e9; for(let i=0,j=bank.length-1;i<bank.length;j=i++){ const [ax,az]=bank[j],[bx,bz]=bank[i],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;
+  const veins=Array.from({length:Math.max(7,Math.round(size*size/900))},   // RUNS: a big run floor gets more veins (the caldera keeps 7)
+   ()=>({x:x0+r()*size,z:z0+r()*size,a:r()*6.28,f:.15+r()*.2,w:1.2+r()*1.4}));
+  const edge=(x,z)=>{ let m=1e9; for(const [ax,az,bx,bz] of E){ if((x<ax-3.3&&x<bx-3.3)||(x>ax+3.3&&x>bx+3.3)||(z<az-3.3&&z<bz-3.3)||(z>az+3.3&&z>bz+3.3))continue;   // RUNS: only edges within the 3.2 m glow reach matter
+    const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;
     let t=l?((x-ax)*dx+(z-az)*dz)/l:0; t=t<0?0:t>1?1:t; m=Math.min(m,Math.hypot(x-ax-dx*t,z-az-dz*t)); } return m; };
   for(let py=0;py<n;py++)for(let px=0;px<n;px++){
     const x=x0+(px+.5)/n*size,z=z0+(py+.5)/n*size;
@@ -79,8 +83,9 @@ function heatMap(bank){
   return { tex:t, origin:new T.Vector2(x0,z0), size };
 }
 
-export function basaltFloor(bank){
-  const { map, glow }=floorTextures(), heat=heatMap(bank);
+let FLOOR_TEX;   // RUNS: the tile textures are the same for every floor (and world-mapped), so build them once
+export function basaltFloor(bank,edges){
+  const { map, glow }=FLOOR_TEX??=floorTextures(), heat=heatMap(bank,edges);
   const mat=new T.MeshToonMaterial({ map, gradientMap:toonRamp, emissive:new T.Color(1,1,1), emissiveMap:glow, emissiveIntensity:1.5 });
   const uni={ heatMap:{value:heat.tex}, heatO:{value:heat.origin}, heatS:{value:heat.size}, heatT:{value:0} };
   mat.onBeforeCompile=sh=>{

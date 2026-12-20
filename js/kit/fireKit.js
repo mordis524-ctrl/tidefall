@@ -5,6 +5,7 @@ import { workshopPieces } from '../zones/scenery.js';
 import {lamps,moving} from './accents.js';
 import { basaltFloor, lavaLayers, emberLight } from './emberLook.js';   // EMBERLOOK
 import { emberDrift } from './emberKit.js';   // EMBERLOOK
+import { inPoly, polyEdgeDist } from '../runs/runLayout.js';   // RUNS
 
 const metal='#473650',gold='#f79d36';
 
@@ -83,12 +84,16 @@ export const FIRE_KIT={
     emberLight(ctx.scene);
     const lava=lavaLayers(k);
     for(const m of lava.meshes)ctx.scene.add(m);
+    ctx.lavaMeshes=lava.meshes;   // RUNS: a dungeon run's floor extends this lava further out (js/kit/runKit.js)
+    // RUNS: a run's corridors open into the caldera: no lip across the opening, no far columns over the run's floors
+    const more=ctx.walkMore||[],opening=(x,z)=>more.some(P=>inPoly(x,z,P)),nearRun=(x,z)=>more.some(P=>inPoly(x,z,P)||polyEdgeDist(x,z,P)<3.5);
     // Broken hexagonal crust and a thin luminous line around the actual drop.
     bank.forEach(([x,z],i)=>{
       const [a,b]=bank[(i+1)%bank.length],len=Math.hypot(a-x,b-z);
-      part(ctx,'seams','block','#ff7428',(x+a)/2,.005,(z+b)/2,len,.028,.16,'light',Math.atan2(z-b,a-x));   // EMBERLOOK: hot orange lip, not a pale line
+      if(!opening((x+a)/2,(z+b)/2))part(ctx,'seams','block','#ff7428',(x+a)/2,.005,(z+b)/2,len,.028,.16,'light',Math.atan2(z-b,a-x));   // EMBERLOOK: hot orange lip, not a pale line
       for(let j=0;j<len;j++){
         const u=x+(a-x)*j/len,v=z+(b-z)*j/len;
+        if(opening(u,v)){r();continue;}   // RUNS
         part(ctx,'stone','pillar',j%2?'#3a2537':'#4c2f43',u,-.3,v,.55,.5,.52,'stone',r());   // EMBERLOOK: dark basalt lip
         if(j%2)part(ctx,'seams','halo','#b8340a',u,-.2,v,2.4,2.4,1,'halo',0,0,-Math.PI/2);
       }
@@ -97,6 +102,7 @@ export const FIRE_KIT={
     for(let i=0;i<154;i++){
       const a=i*2.4,d=(26+9*r())*k,x=Math.sin(a)*d,z=Math.cos(a)*d;
       const h=(z>10?.9:3.5)+r()*(z>10?1.7:10),w=1+r()*1.7;
+      if(nearRun(x,z))continue;   // RUNS
       FIRE_KIT.basaltPillar(ctx,{x,z,height:h,radius:w,angle:a,far:true,dark:i%3!==0});
     }
     emberDrift(ctx,{});   // EMBERLOOK: rising embers and smoke (js/kit/emberKit.js)

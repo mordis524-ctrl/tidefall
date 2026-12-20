@@ -6,6 +6,9 @@ import * as T from 'three';
 import { mulberry32 } from '../core.js';
 import { part, shapes } from './pieces.js';
 import { moving } from './accents.js';
+import { inPoly, polyEdgeDist } from '../runs/runLayout.js';   // RUNS
+// RUNS: true when (x, z) is on or within m metres of a dungeon run's extra floors (keeps the caldera's frame out of the openings)
+const onRun = (ctx, x, z, m) => (ctx.walkMore || []).some(P => inPoly(x, z, P) || polyEdgeDist(x, z, P) < m);
 
 shapes.hexPrism ??= new T.CylinderGeometry(1, 1, 1, 6);
 const frac = v => v - Math.floor(v);
@@ -133,6 +136,7 @@ export const EMBER_KIT = {
         const out = 1.3 + r() * 2.2 + j * .9, x = ex + nx * out + (r() - .5) * 1.2, z = ez + nz * out + (r() - .5) * 1.2;
         const low = front || !outsideHull(hull, x, z, 1.2);   // inside the floor's outline (lava inlets) = low, so the hero is never hidden
         const ht = low ? .2 + r() * .45 : (.8 + r() * tall) * (j ? .6 : 1), rad = .55 + r() * .55;
+        if (onRun(ctx, x, z, 1.2)) continue;   // RUNS
         part(ctx, 'stone', 'hexPrism', r() < .5 ? basaltA : basaltB, x, -.34 + ht / 2, z, rad, ht + .3, rad, 'edged', r());
         part(ctx, 'stone', 'hexPrism', '#553447', x, -.34 + ht + .16, z, rad * .9, .08, rad * .9, 'stone', r());
         if (!low && r() < .45) part(ctx, 'glow', 'block', hot, x + nx * -.02, -.34 + ht * .35, z, .07, ht * .5, rad * 1.75, 'light', Math.atan2(nx, nz) + Math.PI / 2);
@@ -148,7 +152,7 @@ export const EMBER_KIT = {
     for (let i = 0; i < count; i++) {
       const [ex, ez, nx, nz] = edge.at(r() * edge.total), inset = .5 + r() * r() * 2.6, x = ex - nx * inset + (r() - .5) * .6, z = ez - nz * inset + (r() - .5) * .6;
       const s = .2 + r() * r() * .35, y = ctx.heightAt(x, z);
-      if (y < 0 || Math.hypot(x - ps[0] * k, z - ps[1] * k) < 3) { r(); r(); continue; }
+      if (y < 0 || Math.hypot(x - ps[0] * k, z - ps[1] * k) < 3 || onRun(ctx, x, z, .8)) { r(); r(); continue; }   // RUNS: not in a run's corridor
       const hotLump = r() < .22;
       part(ctx, 'rocks', 'lump', hotLump ? '#4a2428' : (r() < .5 ? '#6a4656' : '#5a3a4a'), x, y + s * .3, z, s * 1.2, s * .75, s, 'edged', r() * 6);
       if (hotLump) part(ctx, 'glow', 'lump', r() < .5 ? hot : gold, x, y + s * .55, z, s * .45, s * .3, s * .4, 'light', r() * 6);

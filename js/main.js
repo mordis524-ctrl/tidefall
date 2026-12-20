@@ -68,6 +68,7 @@ import {heroBase} from './heroStats.js';   // BALANCE: class base stats + level 
 import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
 import {createFireLooks} from './fire/fireLooks.js';   // FIRE: moving flames, embers and lava glow on the fire enemies
 import {equipWeapon} from './weapons.js';   // FIRE: enemies that hold a weapon (def.weapon)
+import {RUNS} from './data/runs.js';import {layoutRun} from './runs/runLayout.js';import {createRunDirector} from './runs/runDirector.js';import {createRunLooks} from './runs/runLooks.js';   // RUNS: dungeon runs (rooms, gates, treasure, boss)
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
 const IS_TOWN=ZONE.kind==='town';startMusic(ZONE);
@@ -282,7 +283,7 @@ function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burs
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
-  banner('Victory!','victory',4);$('wave').textContent='Cleared';
+  banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   setTimeout(()=>{if(bossBeaten&&!st.dead){travel.addArena(x,z);$('treasureBtn').hidden=false;}},2200);}
 // TRAVEL: retire the temporary victory portal when a run resets.
 function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
@@ -348,6 +349,28 @@ const souls=createSouls({scene,glowTex,groundY,player,st,enemies,sfx,burst,ringF
   unlockAura:(h,id)=>unlockAura(h,id),
   changed:()=>{saveSoon=true;}});
 globalThis.tfSouls={elites,souls,st,enemies,player,hero:()=>hero,hit:(e,a)=>damageEnemy(e,a,null),cast:k=>{st.cd[k]=0;cast(k);}};   // for automated checks
+// RUNS: a zone with a run (Ember Depths) plays its rooms instead of the endless waves; the director (js/runs/) owns the
+// rules, main.js only lends it these hooks. ?wave=N, ?boss, ?bossTest and the Lab keep the old waves. ?room=3 starts in room 3, ?room=boss at the boss.
+const RUN_DEF=!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]||null;
+const START_ROOM=(()=>{const v=PARAMS.get('room');if(!RUN_DEF||!v)return 0;return v==='boss'?RUN_DEF.rooms.length-1:Math.max(0,(parseInt(v)||1)-1);})();
+function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,total=Math.round(R(g0,g1)*(1+wave*.1));
+  for(let i=0;i<n;i++){const a=i/n*6.283,d=R(.5,1.7);dropGold(x+Math.cos(a)*d,z+Math.sin(a)*d,Math.max(1,Math.round(total/n)));}
+  for(let i=0;i<(L.potions||0);i++)dropPotion(x+R(-1.4,1.4),z+R(.9,1.6));
+  if(hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
+  saveSoon=true;}
+const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx});
+  const d=createRunDirector({run:RUN_DEF,layout,arena:ZONE.walk,colliders:circles,rng,looks,hooks:{
+    heroPos:()=>player.position,
+    teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;moving=false;st.target=null;},
+    spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else elites.maybe(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
+    alive:()=>enemies.filter(e=>!e.dead).length,setWave:n=>{wave=n;},
+    banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
+    bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!boss&&!bossBeaten)spawnBoss();},
+    treasure:(Rm,x,z)=>runTreasure(Rm.def.loot||{},x,z)}});
+  d.looks=looks;
+  globalThis.tfRun={info:d.info,layout,player,enemies,start:i=>d.start(i),   // for automated checks
+    killAll:()=>{for(const e of enemies)if(!e.dead&&!e.def?.boss)killEnemy(e);},go:(x,z)=>{player.position.set(x,0,z);}};
+  return d;})():null;
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
 const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
@@ -560,7 +583,7 @@ function clearRun(){stones.clear();/* STONES */elites.clear();souls.clear();/* E
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
-function restartRun(){engine.clear();run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};clearRun();st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
+function restartRun(){engine.clear();run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};clearRun();if(dungeon)dungeon.start(START_ROOM);/* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
 let running=false;
 // TRAVEL: a single controller owns portal detection, navigation, and the arena portal.
@@ -656,7 +679,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
-    if(!LAB&&toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
+    if(dungeon){dungeon.update(dt);dungeon.looks.update(dt,t);}   // RUNS: rooms instead of the wave loop
+    else if(!LAB&&toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
     elites.update(dt,t);souls.update(dt,t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
     if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);elites.maybe(enemies[enemies.length-1]);}   // ELITES: 1 in 40 wave spawns (?elite: all)
@@ -685,6 +709,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     for(const b of Object.values(BRAINS))b.constrain(pp);
+    dungeon?.constrain(pp);   // RUNS: closed gates hold the hero (walk, dodge or jump)
     if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM){visuals.strike(pp, e.g.position, 1+Math.min(3,Math.floor(st.lvl/10)));damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
     if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;if(st.spinTick<=0){st.spinTick=(st.spinA||kit.W).tickSeconds;sfx('swing');
         for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||kit.W).radiusM)damageEnemy(e,st.dmg*(st.spinA||kit.W).damageMultiplierPerTick,pp,(st.spinA||kit.W).knockback);}}

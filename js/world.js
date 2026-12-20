@@ -38,9 +38,13 @@ const ZONE=pickZone();
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
 // CAVE: a zone with a walk polygon is flat ground (height 0) inside it and off-limits outside.
 function inPoly(x,z,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
-SHAPES.cave={heightAt:(x,z)=>ZONE.walk&&inPoly(x,z,ZONE.walk)?0:-1,shoreZ:()=>999};
+// RUNS: a dungeon-run zone adds more floor polygons (rooms and corridors) in ZONE.walkMore; walkable = inside any of them.
+const WALKS=ZONE.walk?[ZONE.walk,...(ZONE.walkMore||[])]:null;
+SHAPES.cave={heightAt:(x,z)=>WALKS&&WALKS.some(P=>inPoly(x,z,P))?0:-1,shoreZ:()=>999};
 // EDGE DISTANCE: how far a point is from the nearest edge of the walk polygon (Infinity when the zone has none). Enemies use it to keep off the banks.
-function edgeDist(x,z){const P=ZONE.walk;if(!P)return Infinity;let m=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((x-ax)*dx+(z-az)*dz)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d;}return m;}
+// RUNS: with several floor polygons, the distance inside the floor is the largest distance among the polygons the point is in.
+function edgeDist(x,z){if(!ZONE.walkMore)return edgeDist1(x,z,ZONE.walk);let best=-1,out=Infinity;for(const P of WALKS){const d=edgeDist1(x,z,P);if(inPoly(x,z,P))best=Math.max(best,d);else out=Math.min(out,d);}return best>=0?best:out;}
+function edgeDist1(x,z,P){if(!P)return Infinity;let m=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((x-ax)*dx+(z-az)*dz)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d;}return m;}
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
 // LEVEL SIZE: a bigger level stretches the ground shape sideways (hills keep their height).
 const K=ZONE.scale||1;

@@ -113,6 +113,10 @@ const SOUNDS = {
   // ELITES and SOULS (js/elites.js, js/souls/)
   eliteSpawn: () => { tone({ type: 'sawtooth', f: 98, f2: 196, dur: .55, a: .05, peak: .1 }); tone({ type: 'sawtooth', f: 104, f2: 208, dur: .55, a: .05, peak: .07 });
     tone({ type: 'triangle', f: 880, dur: .18, peak: .07, delay: .42 }); tone({ type: 'triangle', f: 740, dur: .3, peak: .07, delay: .58 }); noise({ dur: .7, a: .1, peak: .12, type: 'lowpass', f: 300, f2: 1800 }); },
+  // RUNS: dungeon-run gates and the treasure chest
+  gateOpen: () => { tone({ type: 'sine', f: 70, f2: 45, dur: 1.1, a: .05, peak: .35 }); noise({ dur: 1, a: .1, peak: .16, type: 'lowpass', f: 900, f2: 160 }); [523, 659, 784].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .07, delay: .5 + i * .12 })); },
+  gateShut: () => { tone({ type: 'sine', f: 95, f2: 40, dur: .5, peak: .45 }); noise({ dur: .35, peak: .25, type: 'lowpass', f: 1400, f2: 200 }); tone({ type: 'square', f: 180, f2: 150, dur: .12, peak: .05, delay: .05 }); },
+  chestOpen: () => { noise({ dur: .4, peak: .12, type: 'bandpass', f: 700, f2: 300, q: 2 }); [659, 784, 988, 1318, 1568].forEach((f, i) => tone({ type: 'triangle', f, dur: .45, peak: .1, delay: .25 + i * .09 })); },
   eliteSplit: () => { noise({ dur: .3, peak: .25, type: 'bandpass', f: 600, f2: 200, q: 1.2 }); tone({ type: 'sine', f: 300, f2: 120, dur: .3, peak: .2 }); },
   soulChime: () => { [1175, 1568, 2349].forEach((f, i) => tone({ f, dur: .9, a: .02, peak: .05, delay: i * .12 })); },
   soulGet: () => { [784, 1047, 1319].forEach((f, i) => tone({ type: 'triangle', f, dur: .45, peak: .09, delay: i * .06 })); noise({ dur: .4, peak: .04, type: 'highpass', f: 6000 }); },

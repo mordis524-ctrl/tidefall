@@ -1,6 +1,7 @@
 import { FORGE_KIT } from './kit/forgeKit.js';
 import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
+import { RUN_KIT } from './kit/runKit.js';   // RUNS: dungeon-run floors (rooms + corridors)
 import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
@@ -222,6 +223,7 @@ export const KIT = {
 Object.assign(KIT, ICE_KIT, ORCHARD_KIT, TIDE_KIT, FIRE_KIT, FORGE_KIT);
 Object.assign(KIT, CAVE_KIT);
 Object.assign(KIT, EMBER_KIT);   // EMBERLOOK
+Object.assign(KIT, RUN_KIT);   // RUNS
 Object.assign(KIT, TREE_KIT);
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
@@ -311,8 +313,9 @@ export function buildPiece(ctx, piece, force = false) {
 }
 
 // Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
+// RUNS: walkMore = a dungeon run's extra floor polygons (rooms + corridors), so edge pieces can leave the openings clear.
 export function newZoneContext(zone, base) {
-  return { ...base, size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  return { ...base, size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, walkMore: zone.walkMore, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);

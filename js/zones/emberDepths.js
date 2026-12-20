@@ -1,7 +1,13 @@
 import { workshopPieces } from './scenery.js';
+// RUNS: Ember Depths is a dungeon run (js/data/runs.js): 3 fight rooms, an elite room and a treasure room on a path
+// that ends in this caldera, which is the boss room. The rooms' floors, corridors and decor come from the layout.
+import { RUNS } from '../data/runs.js';
+import { layoutRun } from '../runs/runLayout.js';
+const RUN=layoutRun(RUNS.emberDepths);
 // Both the triangulated basalt shelf and world.js use these banks.
 export const EMBER_DEPTHS={
   id:'emberDepths',name:'Ember Depths',kind:'combat',shape:'cave',size:18,boss:'emberTyrant',
+  run:'emberDepths',walkMore:RUN.walks,   // RUNS: the run's rooms and corridors (walkable floor besides `walk`)
   playerStart:[0,9],bossSpawn:[0,-12],
   enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
   walk:[
@@ -27,6 +33,7 @@ export const EMBER_DEPTHS={
     {type:'brassPipes',x:-8.5,z:-16.9,length:5},
     {type:'brassPipes',x:6.8,z:-16.9,length:4.5},
     {type:'crucible',x:14.3,z:-13.2},
-    ...workshopPieces
+    ...workshopPieces,
+    ...RUN.pieces   // RUNS: run floor + room decor + lava falls
   ]
 };
