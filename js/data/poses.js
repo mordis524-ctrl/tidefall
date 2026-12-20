@@ -3,7 +3,7 @@
 // (nod = around its side-to-side axis, turn = around its up axis, tilt = around its front-to-back axis), so the
 // numbers mean the same on any model whatever the bone's own axes are.
 // Defaults are here; the owner's edits are kept per browser (localStorage tf_poses_v1) and layered on top.
-// "Copy for Claude" in the editor prints the edits so they can be written into POSE_DEFAULTS.
+// "Copy numbers" in the editor prints the edits so they can be written into POSE_DEFAULTS.
 export const POSE_DEFAULTS = {
   // The owner's poses, set in the Pose Editor (2026-12-18).
   hero: { mixamorigHead: [-8, -18, -2] },

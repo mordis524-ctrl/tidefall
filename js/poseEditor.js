@@ -1,7 +1,7 @@
 // POSE EDITOR (?pose): fixed bone corrections for the hero and the pets, laid on top of every animation.
 // Pick who to edit, pick a bone, then nod / turn / tilt it with the sliders. The pet or hero keeps animating,
 // so you see the correction while it idles or walks. Save keeps the edits in this browser (they apply in the
-// game right away); "Copy for Claude" gives the text to paste to Claude so they become the default for everyone.
+// game right away); "Copy numbers" gives the text to paste into js/data so they become the default for everyone.
 // Numbers live in js/data/poses.js (POSES), which js/heroModel.js and js/pets/meshyPets.js read every frame.
 import * as THREE from 'three';
 import { MESHY_PETS } from './data/meshyPets.js';
@@ -110,14 +110,14 @@ export function startPoseEditor({ scene, camera, dom, player, heroModel, toast }
 
     const s = el('details'); s.open = true; s.append(el('summary', null, 'Save and share')); body.append(s);
     const b2 = el('div', 'ge-bar');
-    const bSave = el('button', 'ge-go', 'Save'), bCopy = el('button', null, 'Copy for Claude'), bAll = el('button', null, 'Reset everything'), bBack = el('button', null, 'Back to game');
+    const bSave = el('button', 'ge-go', 'Save'), bCopy = el('button', null, 'Copy numbers'), bAll = el('button', null, 'Reset everything'), bBack = el('button', null, 'Back to game');
     const out = el('textarea'); out.readOnly = true; out.hidden = true;
     bSave.onclick = () => { toast(savePoses() ? 'Poses saved in this browser' : 'Could not save (browser storage is blocked)'); fillBones(); };
     bCopy.onclick = () => {
       savePoses();
       const text = 'Tidefall pose edits for js/data/poses.js:\n' + JSON.stringify(poseEdits(), null, 1);
       out.value = text; out.hidden = false; out.select();
-      navigator.clipboard?.writeText(text).then(() => toast('Copied. Paste it to Claude.'), () => toast('Select the text below and copy it'));
+      navigator.clipboard?.writeText(text).then(() => toast('Numbers copied'), () => toast('Select the text below and copy it'));
     };
     bAll.onclick = () => { if (!confirm('Reset every pose correction (hero and all pets)?')) return; resetPoses(); rebuild(); fillBones(); toast('Back to the defaults'); };
     bBack.onclick = () => { location.href = location.pathname + '?play&zone=applebellGreen'; };
