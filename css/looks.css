@@ -1,0 +1,125 @@
+/* LOOKS: Wardrobe screen (dye + aura), Class Master screen, evolution screen and its title card, the class summary
+   on the Skills screen, starting dye at hero creation. Matches the Storybook UI (css/storybook.css): parchment panels,
+   Fraunces titles, Nunito text, cloth buttons. */
+
+/* ---------- Wardrobe (Pause -> Wardrobe) ---------- */
+body #wardrobe{background:linear-gradient(90deg,#24142e88,transparent 80%);padding-left:2vw;place-items:center start}
+#wardrobe .panel{
+ position:relative;isolation:isolate;align-content:start;display:grid;gap:6px;
+ width:min(40vw,640px);max-height:92vh;overflow-y:auto;padding:24px 30px 8px;
+ background:var(--blossoms) left top/auto clamp(72px,11vh,114px) no-repeat,
+  var(--sprig) right bottom/auto clamp(58px,9vh,90px) no-repeat,
+  radial-gradient(ellipse at 20% 5%,#fff3bb66,transparent 60%),var(--paper) center/100% 100%,#f3d79f;
+ color:var(--ink-brown);font:400 var(--body)/1.25 Nunito,sans-serif;
+ border:3px solid #99633d;border-radius:20px 12px 24px 15px;
+ box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,inset 0 0 22px #85431d5c,
+  3px 5px #d6ac71,5px 7px #764930,-4px 8px #b78b58,0 16px 22px #26162c7d;
+ scrollbar-color:#88523b #f4d69f;animation:unfold .29s ease-out;
+}
+#wardrobe h3{font:700 28px Fraunces,Georgia,serif;color:#20524c;margin:10px 0 2px}
+#wardrobe .wrZone{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:4px 12px;padding:6px 0;border-bottom:1px solid #a7754e66}
+#wardrobe .wrZone b{font:700 var(--body) Nunito;color:#563347}
+#wardrobe .wrZone small{display:block;font:400 var(--fine)/1.1 Nunito;color:#6a4a50}
+#wardrobe .sw,#create .sw.dye{gap:7px}
+/* ui-kit.css and storybook.css style every .screen button; swatches, tiles and Back opt out of the frame images */
+#wardrobe button,body #create #cDye.dye button{border-image:none!important;transition:transform .14s}
+body #wardrobe .sw button,body #create #cDye.dye button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;
+ border:3px solid #fff4d6;box-shadow:0 0 0 2px #99633d;cursor:pointer;clip-path:none}
+body #wardrobe .sw button.on,body #create #cDye.dye button.on{box-shadow:0 0 0 3px #1f6f5f,0 0 10px 2px #ffd27a}
+body #wardrobe .sw button.natural,body #create #cDye.dye button.natural{background:repeating-linear-gradient(45deg,#e8d2a4 0 5px,#d2b37f 5px 10px);color:#5a3a30;font:700 15px Nunito}
+body #wardrobe .sw button.rare{border-color:#ffe9a8;box-shadow:0 0 0 2px #b8862a,0 0 8px #ffd27a}
+#wardrobe .auras{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+body #wardrobe .aura{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid #c39c6d;
+ background:#fff1cead;color:#492d38;font:700 var(--fine)/1.2 Nunito;cursor:pointer;min-height:0;box-shadow:none;clip-path:none;text-shadow:none}
+#wardrobe .aura i{display:block;width:26px;height:26px;border-radius:50%;box-shadow:0 0 12px 4px var(--c);background:radial-gradient(circle,#fff 0 20%,var(--c) 60%,transparent 72%)}
+#wardrobe .aura small{font:400 16px/1.2 Nunito;color:#6a4a50}
+body #wardrobe .aura.on{background:linear-gradient(150deg,#316e5e,#193b41);color:#ffde89;border:3px double #f0b960}
+#wardrobe .aura.on small{color:#e9f3e4}
+#wardrobe .aura.none i{background:none;box-shadow:inset 0 0 0 2px #99633d}
+#wardrobe .wrHint{font:400 var(--fine)/1.25 Nunito;color:#6a4a50;margin:0}
+body #wardrobe #wrBack{position:sticky;bottom:0;z-index:1;margin-top:8px;
+ border:0;min-height:clamp(48px,6.9vh,72px);padding:8px 22px;cursor:pointer;
+ --cloth:linear-gradient(#94c6ad,#357869 11%,#235955 75%,#163b40 94%,#caad68);
+ background:linear-gradient(#ffda8d,#ffda8d) center 12%/84% 1px no-repeat,linear-gradient(#edc580,#edc580) center 88%/84% 1px no-repeat,var(--cloth);
+ color:#fff9df;text-shadow:0 2px 2px #30192b99;font:700 var(--action)/1.16 Nunito,sans-serif;
+ clip-path:polygon(0 7%,15% 3%,55% 5%,85% 1%,100% 6%,97% 52%,100% 95%,78% 99%,29% 96%,0 98%,3% 50%)}
+body #wardrobe #wrBack:hover{--cloth:linear-gradient(#ffc3ae,#b34c68 15%,#862e57 84%,#55263a)}
+body:has(#wardrobe.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#treasureBtn){visibility:hidden}
+
+/* ---------- Class summary (Skills screen) ---------- */
+#skills .classLine .clNote{margin:0 0 8px;font:400 var(--fine)/1.3 Nunito;color:#432b33}
+
+/* ---------- Class-up title card (end of the evolution screen) ---------- */
+#classUpCard{position:fixed;left:50%;top:9vh;z-index:61;pointer-events:none;display:grid;justify-items:center;gap:2px;
+ transform:translateX(-50%);opacity:0;padding:22px 64px 26px;min-width:min(560px,80vw);
+ background:var(--sprig) right bottom/auto 64px no-repeat,radial-gradient(ellipse at 50% 0,#fff3bb99,transparent 70%),var(--paper) center/100% 100%,#f3d79f;
+ border:3px solid #99633d;border-radius:20px 12px 24px 15px;
+ box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,0 0 60px 10px #ffd27a88,0 16px 22px #26162c7d}
+#classUpCard small{font:700 var(--fine) Nunito;letter-spacing:.14em;text-transform:uppercase;color:#8a5a2e}
+#classUpCard b{font:700 clamp(54px,5.4vw,96px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.03em;
+ background:linear-gradient(166deg,#56372f 6%,#93623c 26%,#715036 30%,#b18046 52%,#5c3930 55%,#86603b 76%,#56372f 92%);
+ background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 2px #ffe5a0)}
+#classUpCard span{font:700 var(--body) Nunito;color:#20524c}
+#classUpCard span:before,#classUpCard span:after{content:' ◆ ';color:#a36b38}
+#classUpCard.go{animation:cuCard 4.2s ease-out both}
+@keyframes cuCard{0%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.86)}
+ 10%{opacity:1;transform:translateX(-50%) scale(1.04)}16%{transform:translateX(-50%) scale(1)}
+ 82%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#classUpCard.go{animation-name:cuFade}
+ @keyframes cuFade{0%,100%{opacity:0}10%,85%{opacity:1}}}
+
+/* ---------- Class Master screen ---------- */
+#classMaster{place-items:stretch;background:radial-gradient(ellipse at 50% 42%,transparent 30%,#1e112ca8 85%)}
+#classMaster.on{display:block}
+#cmFrame{position:absolute;left:0;right:0;top:15.5vh;height:54vh;pointer-events:none}
+#classMasterBody{position:absolute;inset:0;pointer-events:none}
+#classMasterBody>*{pointer-events:auto}
+#classMaster .cmTalk{position:absolute;left:50%;top:1.6vh;transform:translateX(-50%);width:min(860px,80vw);text-align:center;
+ padding:12px 30px 14px;background:radial-gradient(ellipse at 20% 5%,#fff3bb66,transparent 60%),var(--paper) center/100% 100%,#f3d79f;
+ border:3px solid #99633d;border-radius:20px 12px 24px 15px;color:var(--ink-brown);
+ box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,0 10px 18px #26162c7d;animation:unfold .29s ease-out}
+#classMaster .cmTalk b{display:block;font:700 clamp(26px,2.2vw,38px)/1.1 Fraunces,Georgia,serif;color:#613848}
+#classMaster .cmTalk p{margin:2px 0 0;font:400 var(--fine)/1.3 Nunito}
+#classMaster .cmCards{position:absolute;left:3vw;right:3vw;bottom:3vh;display:grid;grid-template-columns:1fr minmax(160px,22vw) 1fr;gap:12px;align-items:end}
+#classMaster .cmCard{display:grid;gap:4px;padding:14px 18px;border-radius:18px;border:3px solid #c39c6d;color:#432b33;
+ background:radial-gradient(ellipse at 20% 5%,#fff3bb88,transparent 60%),var(--paper) center/100% 100%,#f3d79f;box-shadow:0 10px 18px #26162c7d;animation:unfold .29s ease-out}
+#classMaster .cmCard:nth-child(2){grid-column:3}
+#classMaster .cmCard.on{border:4px double #f0b960;box-shadow:0 0 22px #ffd27a99,0 10px 18px #26162c7d}
+#classMaster .cmCard b{font:700 clamp(28px,2.4vw,42px)/1.05 Fraunces,Georgia,serif;color:#613848}
+#classMaster .cmCard small{font:700 var(--fine) Nunito;color:#20524c}
+#classMaster .cmCard p{margin:0;font:400 var(--fine)/1.25 Nunito}
+#classMaster .cmCard .kit span{font-weight:700;color:#7a4a2a}
+body #classMaster #classMasterBody button{border:0;min-height:clamp(46px,6vh,64px);padding:8px 20px;cursor:pointer;border-image:none!important;
+ --cloth:linear-gradient(#8c759c,#634968 14%,#462d52 90%,#af8563);
+ background:linear-gradient(#ffda8d,#ffda8d) center 12%/84% 1px no-repeat,linear-gradient(#edc580,#edc580) center 88%/84% 1px no-repeat,var(--cloth);
+ color:#fff9df;text-shadow:0 2px 2px #30192b99;font:700 var(--action)/1.16 Nunito,sans-serif;transition:transform .14s;
+ clip-path:polygon(0 7%,15% 3%,55% 5%,85% 1%,100% 6%,97% 52%,100% 95%,78% 99%,29% 96%,0 98%,3% 50%)}
+body #classMaster #classMasterBody button.go{--cloth:linear-gradient(#ffd98f,#ba6829 12%,#89391e 86%,#5d2b29)}
+body #classMaster #classMasterBody button:enabled:hover{--cloth:linear-gradient(#ffc3ae,#b34c68 15%,#862e57 84%,#55263a);transform:translateY(-3px)}
+body #classMaster #classMasterBody button:disabled{opacity:.68;cursor:default}
+body #classMaster #classMasterBody .cmClose{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);min-width:min(300px,22vw)}
+body #classMaster #classMasterBody .cmClose:enabled:hover{transform:translateX(-50%) translateY(-3px)}
+#classMasterBody.evolving>*{display:none}
+body:has(#classMaster.on,#evoScreen.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#treasureBtn,#toast){visibility:hidden}
+
+/* ---------- Evolution screen ---------- */
+#evoScreen{position:fixed;inset:0;z-index:58;display:none;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 48%,transparent 18%,#0c0618d9 62%);animation:evoDim 1.2s ease-out both}
+#evoScreen.on{display:block}
+#evoScreen.done{animation:none;background:radial-gradient(ellipse at 50% 48%,transparent 30%,#0c061899 80%);transition:background .8s}
+#evoScreen.gone{opacity:0;transition:opacity .5s}
+@keyframes evoDim{from{background-color:transparent;opacity:0}to{opacity:1}}
+#evoScreen .evoLine{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);margin:0;width:min(820px,84vw);text-align:center;
+ padding:14px 26px;font:700 var(--action)/1.25 Nunito;color:var(--ink-brown);
+ background:var(--paper) center/100% 100%,#f3d79f;border:3px solid #99633d;border-radius:14px;box-shadow:0 10px 18px #0008}
+#evoScreen .evoLine:empty{display:none}
+body #evoScreen .evoStop{position:absolute;right:3vw;bottom:3vh;pointer-events:auto;border:0;cursor:pointer;padding:10px 22px;border-radius:12px;
+ font:700 var(--fine) Nunito;color:#fff9df;background:#462d52e0;box-shadow:0 0 0 2px #af8563}
+#evoScreen .evoStop small{opacity:.75;font-size:.85em}
+#evoScreen .evoStop:hover{background:#862e57}
+
+/* Pause menu: stones, souls, wardrobe and Class Master made it too tall for short screens,
+   so the side buttons sit two per row; Resume, Skills and Save and quit stay full width. */
+#pause .panel{display:grid;grid-template-columns:1fr 1fr;column-gap:1.2vw}
+#pause .panel > *{grid-column:1/-1}
+#pause .panel > button.alt:not(#pQuit,#pTown){grid-column:auto;font-size:clamp(15px,1.15vw,20px)}

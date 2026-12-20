@@ -1,0 +1,14 @@
+// AURAS: looping cosmetic effects around the hero (docs/design/REDESIGN.md, Looks). One at a time, picked in the
+// Wardrobe, saved per hero (hero.cosmetics.wardrobe.aura). Earned, never bought; the souls system grants them with
+// unlockAura(hero, id) from js/looks/heroLooks.js.
+//   look     Animation Library id (js/data/animations.js); drawn by js/fx/auraFx.js
+//   starter  every hero owns it from the start (alpha: so the owner can try them; set false to make it earned)
+//   color    swatch color in the Wardrobe
+export const AURAS = {
+  petalDrift: { name: 'Petal Drift', look: 'auraPetalDrift', starter: true, color: '#ff9ccf',
+    blurb: 'Blossom petals drift around you on a soft breeze.' },
+  runeOrbit:  { name: 'Rune Orbit', look: 'auraRuneOrbit', starter: true, color: '#8fd8ff',
+    blurb: 'Glowing runes circle your waist.' },
+  frostBreath:{ name: 'Frost Breath', look: 'auraFrostBreath', starter: true, color: '#cfeeff',
+    blurb: 'Cold mist and snow sparkles curl around your feet.' },
+};

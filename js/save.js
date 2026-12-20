@@ -42,6 +42,7 @@ import {syncSkills} from './skills.js';
 import {petState} from './pets/eggs.js';
 import {migrateStones} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
+import {migrateLooks} from './looks/heroLooks.js';
 function fillDefaults(h) {
   const d = {
     cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
@@ -60,7 +61,7 @@ function fillDefaults(h) {
   h.currency??={};
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
   h.overflow??=[];
-  petState(h);syncSkills(h);
+  migrateLooks(h);petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
   migrateStones(h);   // STONES
   soulState(h);   // SOULS: adds hero.souls to old and new heroes
   return h;

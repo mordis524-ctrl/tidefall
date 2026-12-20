@@ -1,9 +1,8 @@
 import {askStory} from './storyDialog.js';
-import {slotsFor,tiers,values,quote} from './skills.js';
+import {slotsFor,values} from './skills.js';
 import {ABILITIES,ABILITY_RANK_RULES as ranks} from './data/abilityUpgrades.js';
-import {CLASS_PATHS,CLASS_PATH_RULES as paths} from './data/classPaths.js';
-
-const names=CLASS_PATHS.warrior;
+import {LINE_RULES,lineOf,formOf} from './data/classLines.js';
+import {nextStep} from './looks/heroLooks.js';
 // Plain-English names for ability numbers. pct = shown as a percent (1.8 -> 180%), unit = suffix.
 const FIELDS={
   damageMultiplier:['damage','pct'],damageMultiplierPerTick:['damage per hit','pct'],
@@ -14,10 +13,8 @@ const FIELDS={
 const label=k=>FIELDS[k]?.[0]??k.replace(/([A-Z])/g,' $1').toLowerCase();
 const num=n=>String(Number(n.toFixed(2)));
 const fmtField=(k,v)=>FIELDS[k]?.[1]==='pct'?Math.round(v*100)+'%':num(v)+(FIELDS[k]?.[1]??'');
-const fmtAdd=(k,v)=>(v>0?'+':'')+fmtField(k,v);
 export function renderSkills(box,h,town,act){
   const p=h.classProgress;
-  let primary=p.primary,secondary=p.secondary;
   box.innerHTML=`<h2>Skills · ${p.points} points</h2>`;
   for(const [key,id] of Object.entries(slotsFor(h))){
     const a=ABILITIES[id],rank=p.ranks[id],patch=a.ranks[rank],gate=ranks.rankLevels[rank];
@@ -30,28 +27,19 @@ export function renderSkills(box,h,town,act){
     row.querySelector('button').onclick=()=>act('rank',id);
     box.append(row);
   }
-  const panel=document.createElement('section');
+  // CLASS: branches are picked and evolved at the Class Master in town (js/looks/classMaster.js); this is a summary.
+  const panel=document.createElement('section');panel.className='classLine';
   box.append(panel);
-  function draw(){
-    const q=quote(h,primary,secondary,town);
-    panel.innerHTML=`<h3>Paths · ${h.gold} gold</h3>${town?'':'Visit town to choose paths or refund ranks.'}
-      ${tiers.map(t=>`<p>${t} · Lv ${paths.unlockLevels[t]}</p><div class="row">${Object.entries(names).map(([id,path])=>
-        `<button class="cl ${(t==='primary'?primary:secondary)===id?'on':''}" data-tier="${t}" data-path="${id}" ${!town||h.lvl<paths.unlockLevels[t]||(t==='secondary'&&!primary)?'disabled':''}>${path.name}</button>`).join('')}</div>
-        <small>${Object.values(names).map(path=>path.name+' · '+path[t].map(m=>ABILITIES[m.ability].name+' '+label(m.field)+' '+fmtAdd(m.field,m.add)).join(', ')).join('<br>')}</small>`).join('')}
-      ${q?`<p>${names[primary].name} ${secondary?' + '+names[secondary].name:''} · ${q.cost?q.cost+' gold':q.free?'Free re-pick':'Free'}</p>
-      <button data-confirm ${h.gold<q.cost?'disabled':''}>Confirm paths</button><button class="alt" data-cancel>Cancel</button>`:''}
-      <button class="alt" data-refund ${town?'':'disabled'}>Refund ranks</button>`;
-    for(const b of panel.querySelectorAll('[data-path]'))b.onclick=()=>{
-      const {tier,path}=b.dataset;
-      if(tier==='primary'){if(path===secondary)secondary=primary;primary=path;}
-      else {if(path===primary){if(!secondary)return;primary=secondary;}secondary=path;}
-      draw();
-    };
-    if(q){
-      panel.querySelector('[data-confirm]').onclick=()=>act('choose',primary,secondary);
-      panel.querySelector('[data-cancel]').onclick=()=>{primary=p.primary;secondary=p.secondary;draw();};
-    }
-    panel.querySelector('[data-refund]').onclick=async()=>{if(await askStory('Refund all ranks for free?','Refund') !== null)act('refund');};
-  }
-  draw();
+  const line=lineOf(h.cls),form=formOf(h),step=nextStep(h);
+  const paths=Object.values(line.branches).map(b=>b.name).join(' or ');
+  panel.innerHTML=`<h3>Class · ${form.title}</h3><p class="clNote">${{
+    locked:`At level ${LINE_RULES.advanceLevel} your ${line.name} can walk the path of the ${paths}. Talk to the Class Master in Applebell Green.`,
+    advance:`Your ${line.name} is ready to choose a path (${paths}). Talk to the Class Master in Applebell Green.`,
+    wait:`Your ${form.title} evolves at level ${LINE_RULES.evolveLevel} at the Class Master in Applebell Green.`,
+    evolve:`Your ${form.title} is ready to evolve! Talk to the Class Master in Applebell Green.`,
+    final:`Your ${form.title} has reached its final form. The Class Master can still change your path for gold.`,
+  }[step]}</p>`;
+  const refundBtn=document.createElement('button');refundBtn.className='alt';refundBtn.textContent='Refund ranks';refundBtn.disabled=!town;
+  refundBtn.onclick=async()=>{if(await askStory('Refund all ranks for free?','Refund') !== null)act('refund');};
+  panel.append(refundBtn);
 }

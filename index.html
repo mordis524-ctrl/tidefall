@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/charSheet.css">
 <link rel="stylesheet" href="css/stones.css">
 <link rel="stylesheet" href="css/souls.css">
+<link rel="stylesheet" href="css/looks.css">
 </head>
 <body>
 <div id="load">Lighting the lanterns…</div>
@@ -106,9 +107,8 @@
     <label class="lbl" for="cName">Name</label>
     <input id="cName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Name your hero">
     <div class="lbl" id="chosenClass"></div>
-    <div class="lbl">Hero</div><div class="classes two" id="cBody"></div>
-    <div class="lbl">Outfit</div><div class="classes two" id="cOutfit"></div>
     <div class="lbl">Hair color</div><div class="sw" id="cHair"></div>
+    <div class="lbl">Starting dye</div><div class="sw dye" id="cDye"></div>
     <div class="row"><button id="cBack" type="button" class="alt">Back</button><button id="cGo" type="button">Begin adventure</button></div>
   </div>
   <div class="dragHint">Drag to turn your hero</div>
@@ -133,12 +133,16 @@
     <button id="pStone" type="button" class="alt" hidden>Stonecutter</button>
     <!-- SOULS: Soul Altar, Spirit Medium (town), Soul Codex (js/souls/soulUi.js) -->
     <button id="pSouls" type="button" class="alt">Souls</button>
+    <button id="pWardrobe" type="button" class="alt">Wardrobe</button>
+    <button id="pMaster" type="button" class="alt" hidden>Class Master</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
     <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
   </div>
 </div>
 <div id="skills" class="screen dim"><div class="panel wide"><div id="skillBody"></div><button id="skillsBack">Back</button></div></div>
+<div id="classMaster" class="screen"><div id="cmFrame"></div><div id="classMasterBody"></div></div>
+<div id="wardrobe" class="screen dim"><div class="panel"><div id="wardrobeBody"></div><button id="wrBack" type="button">Back</button></div></div>
 <div id="pets"  class="screen dim">
   <div class="panel wide">
     <h2>Pets</h2>

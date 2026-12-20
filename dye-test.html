@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · Dye test</title>
+<style>
+body{margin:0;background:#1c1430;color:#fff5d7;font:15px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0}
+#ui{position:fixed;left:14px;top:14px;width:330px;max-height:calc(100vh - 28px);overflow:auto;background:#241a3ae8;border:2px solid #c9a24a;border-radius:14px;padding:12px 16px;display:grid;gap:8px}
+#ui h1{font:700 20px Georgia;margin:0;color:#ffd98f}
+#ui label{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px}
+#ui select,#ui button{font:600 14px system-ui;border-radius:8px;border:1px solid #c9a24a;background:#3a2a55;color:#fff5d7;padding:5px 8px;cursor:pointer}
+.zone{display:grid;grid-template-columns:62px 44px 1fr;gap:6px;align-items:center;border-top:1px solid #ffffff22;padding-top:6px}
+.zone input[type=color]{width:44px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+.sw{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+.sw button{width:22px;height:22px;padding:0!important;border-radius:50%!important;border:2px solid #fff6!important}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+small{opacity:.75;line-height:1.35}
+</style>
+<div id="ui">
+  <h1>Dye test</h1>
+  <label>Model <select id="model"></select></label>
+  <div id="zones"></div>
+  <div class="row"><button id="zonesView">Show zones</button><button id="natural">All natural</button><button id="random">Random</button></div>
+  <label>Hair <select id="hair"><option value="">natural</option><option>#2b1d16</option><option>#c2552a</option><option>#e8c06a</option><option>#f2efe6</option><option>#3a6fd8</option><option>#c04fd0</option></select></label>
+  <label>Aura <select id="aura"><option value="">none</option></select></label>
+  <label>Turn <select id="spin"><option value="1">turntable</option><option value="0">still (drag to turn)</option></select></label>
+  <small>Zones come from each model's dye map (assets/models/&lt;name&gt;.dye.png, made by tools/dyemap.py). Red = main, green = trim, blue = metal. Skin, face, hair and eyes never take dye. Add ?top for the overhead game view.</small>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { renderer, scene, camera, sky, sun, hemi, glowTex } from './js/core.js';
+import { MODELS, spawnModel } from './js/models.js';
+import { DYES, DYE_ZONES } from './js/data/dyes.js';
+import { AURAS } from './js/data/auras.js';
+import { CLASS_LINES } from './js/data/classLines.js';
+import { dyeMap, markHead, lookMaterial, tickDyes } from './js/looks/dye.js';
+import { createAuraView } from './js/looks/auras.js';
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TOP = Q.has('top');
+sky.visible = false; scene.background = new T.Color('#2a2150'); scene.fog = null; hemi.intensity = 1.5; sun.position.set(-4, 9, 7);
+const ground = new T.Mesh(new T.CircleGeometry(6, 48).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#4d6a4a' }));
+ground.receiveShadow = true; scene.add(ground);
+camera.fov = 35; camera.updateProjectionMatrix();
+if (TOP) { camera.position.set(0, 11, 8); camera.lookAt(0, .6, 0); } else { camera.position.set(1.1, 1.35, 4.6); camera.lookAt(1.1, .95, 0); }
+
+// models: every key a class form uses (stand-ins now), plus any other hero with a dye map
+const keys = [...new Set(Object.values(CLASS_LINES).flatMap(l => [l.start, ...Object.values(l.branches).flatMap(b => [b.advanced, b.evolved])]).map(f => f.model))];
+for (const k of keys) $('model').add(new Option(`${k} (${Object.values(CLASS_LINES).filter(l => l.start.model === k).map(l => l.name).join(', ')})`, k));
+if (Q.get('model')) $('model').value = Q.get('model');
+for (const [id, a] of Object.entries(AURAS)) $('aura').add(new Option(a.name, id));
+
+// zone controls: on/off + color picker + finish + the game's dye swatches
+const S = { main: null, trim: null, metal: null }, finish = { main: '', trim: '', metal: '' };
+let n = 0;
+for (const z of DYE_ZONES) {
+  const d = document.createElement('div'); d.className = 'zone';
+  d.innerHTML = `<b>${z.name}</b><input type="color" value="#a3202c"><select><option value="">plain</option><option value="metallic">metallic</option><option value="shift">shift</option><option value="glow">glow</option></select><div class="sw"></div>`;
+  const col = d.querySelector('input'), fin = d.querySelector('select'), sw = d.querySelector('.sw');
+  const set = hex => { S[z.id] = hex; if (hex) col.value = hex; apply(); };
+  col.oninput = () => set(col.value);
+  fin.onchange = () => { finish[z.id] = fin.value; apply(); };
+  const off = document.createElement('button'); off.textContent = '✕'; off.title = 'natural'; off.style.background = '#3a2a55'; off.onclick = () => set(null); sw.append(off);
+  for (const [id, dd] of Object.entries(DYES)) { const b = document.createElement('button'); b.title = dd.name; b.style.background = dd.hex; b.onclick = () => { fin.value = dd.finish || ''; finish[z.id] = fin.value; set(dd.hex); }; sw.append(b); }
+  z.ui = { col, fin }; $('zones').append(d);
+}
+$('zonesView').onclick = () => { for (const [z, h] of [['main', '#ff2020'], ['trim', '#20e040'], ['metal', '#2060ff']]) { S[z] = h; finish[z] = ''; } apply(); };
+$('natural').onclick = () => { S.main = S.trim = S.metal = null; apply(); };
+$('random').onclick = () => { const ids = Object.keys(DYES).filter(i => DYES[i].tier === 'basic'); for (const z of ['main', 'trim', 'metal']) S[z] = DYES[ids[Math.floor(Math.random() * ids.length)]].hex; apply(); };
+$('hair').onchange = apply; $('model').onchange = () => build();
+const aura = createAuraView({ scene, texture: glowTex });
+$('aura').onchange = () => aura.set($('aura').value || null);
+
+let hero = null, holder = new T.Group(); scene.add(holder); holder.position.x = TOP ? 0 : 1.1;
+function apply() {
+  if (!hero) return;
+  // temporary dye entries for the picked colors (the game uses ids from js/data/dyes.js)
+  const dye = {};
+  for (const z of ['main', 'trim', 'metal']) {
+    if (!S[z]) { dye[z] = null; continue; }
+    const id = '__test' + (++n); DYES[id] = { name: 'test', hex: S[z], hex2: '#7a4fe0', tier: 'basic', finish: finish[z] || undefined };
+    dye[z] = id;
+  }
+  const map = dyeMap(hero.key), look = { hair: $('hair').value || null, dye };
+  hero.mdl.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) { o.userData.baseMat ??= o.material; o.material = lookMaterial(o.userData.baseMat, look, map); } });
+  for (const id of Object.keys(DYES)) if (id.startsWith('__test')) delete DYES[id];   // the materials already hold their colors
+}
+async function build() {
+  const key = $('model').value, def = MODELS[key];
+  while (!def.ready || dyeMap(key).state === 'loading') { if (def.failed) return; await new Promise(r => setTimeout(r, 100)); }
+  if (hero) holder.remove(hero.mdl.body);
+  markHead(def);
+  const mdl = spawnModel(key); holder.add(mdl.body);
+  for (const k in mdl.acts) mdl.acts[k].setEffectiveWeight(k === 'idle' ? 1 : 0);
+  mdl.acts.idle?.play();
+  hero = { key, mdl }; apply();
+  document.title = 'Dye test · ' + key + (dyeMap(key).state === 'ready' ? '' : ' (no dye map)');
+  globalThis.tfDyeTest = { ready: true, key, map: dyeMap(key).state };
+}
+let drag = null, yaw = .4;
+addEventListener('pointerdown', e => { if (!e.target.closest('#ui')) drag = e.clientX; });
+addEventListener('pointermove', e => { if (drag !== null) { yaw += (e.clientX - drag) * .01; drag = e.clientX; } });
+addEventListener('pointerup', () => { drag = null; });
+const clock = new T.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05); tickDyes(dt);
+  if ($('spin').value === '1' && drag === null) yaw += dt * .5;
+  holder.rotation.y = yaw;
+  hero?.mdl.mixer.update(dt);
+  aura.update(dt, holder);
+  renderer.render(scene, camera);
+});
+build();
+</script>

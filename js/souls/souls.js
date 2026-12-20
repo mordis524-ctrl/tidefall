@@ -40,8 +40,8 @@ export function createSouls(ctx) {
     ringFx(pp.x, pp.z, .3, 2.6, col, .6, groundY(pp.x, pp.z) + .1); burst(pp.x, 1.3, pp.z, col.clone().multiplyScalar(1.3), 22);
     if (got.first) { ctx.banner?.('Soul found!'); ctx.toast?.(`${d.name} · new in your Soul Codex`); }
     else ctx.toast?.(`+1 ${d.name} (${soulState(h).owned[o.id]} held)`);
-    // Cosmetic souls unlock an aura. TODO(lead): auras merge -> ctx.unlockAura should call unlockAura(hero, id).
-    if (got.aura) { ctx.unlockAura?.(h, got.aura); setTimeout(() => ctx.toast?.('A new aura stirs around you'), 1700); }
+    // Cosmetic souls unlock an aura (js/looks/heroLooks.js); the toast only shows when it was new.
+    if (got.aura && ctx.unlockAura?.(h, got.aura)) { setTimeout(() => ctx.toast?.('A new aura stirs around you'), 1700); }
     refreshBonuses(h); ctx.changed?.();
   }
   function removeOrb(o) { scene.remove(o.g, o.pool); o.g.traverse(m => m.material?.dispose()); o.pool.material.dispose(); o.pool.geometry.dispose(); }

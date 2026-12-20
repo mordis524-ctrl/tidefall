@@ -55,9 +55,11 @@ export const CLASSES = {
     loadout: { Q: 'twinStrike', W: 'venomCloud', E: 'shadowstep', R: 'nightfall' },
     companion: { maxActive: 1, outputBudget: 1 },
   },
-  keeper: {
-    name: 'Keeper', status: 'live', role: 'companion support / flexible damage',
-    identity: 'Bind enemies with briars, call a pack spirit and recover behind a healing ward.',
+  // Summoner (was Keeper until the class lines redesign; old saves convert in js/looks/heroLooks.js). Keeps the
+  // Keeper's abilities for now; branch kits (Elementalist, Necromancer) come later (js/data/classLines.js).
+  summoner: {
+    name: 'Summoner', status: 'live', role: 'companion support / flexible damage',
+    identity: 'Bind enemies with briars, call a spirit to fight and recover behind a healing ward.',
     weapons: ['totemStaff', 'staff'], armor: 'medium', castPose: true,
     // Off-hand kinds this class can hold (see OFFHAND in items.js) and powers it starts with (POWER_NAMES).
     offhand: ['orb', 'skull', 'tome'], powers: [],

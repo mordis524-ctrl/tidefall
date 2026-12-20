@@ -49,6 +49,7 @@ function chime(rank) {
   [523,659,784,1047,1319,1568,2093].slice(0,rank+2).forEach((f,i)=>
     tone({f,dur:.24+rank*.05,delay:i*.053,peak:.085/(1+i*.3)}));
 }
+let evoStep = 0;   // evolveTick climbs one semitone per flip
 const SOUNDS = {
   ribbon(){tone({f:610,f2:340,dur:.07,peak:.065});noise({dur:.045,f:1200,peak:.045});},
   cardTick(){tone({f:930,f2:740,dur:.045,peak:.042});},
@@ -100,6 +101,14 @@ const SOUNDS = {
   shatter: () => { for (let i = 0; i < 6; i++) { noise({ dur: .08, peak: .15, f: vary(3000, .35), q: 3, delay: i * .035 }); tone({ type: 'triangle', f: vary(2400, .3), dur: .12, peak: .04, delay: i * .035 }); } },
   roar: () => { tone({ type: 'sawtooth', f: 110, f2: 55, dur: 1.4, a: .08, peak: .16 }); tone({ type: 'sawtooth', f: 117, f2: 60, dur: 1.4, a: .08, peak: .12 }); noise({ dur: 1.4, a: .1, peak: .2, type: 'bandpass', f: 380, f2: 180, q: .8 }); },
   freeHits: () => { [784, 988, 1175].forEach((f, i) => tone({ f, dur: .3, peak: .07, delay: i * .07 })); },
+  // Evolution screen (js/looks/evolution.js): a rising pad, a shimmer per silhouette flip (each one a step higher),
+  // a swell near the end, the reveal chord and a soft fall when the player stops it.
+  evolveStart: () => { evoStep = 0; tone({ type: 'sine', f: 220, f2: 330, dur: 1.6, a: .5, peak: .09 }); tone({ type: 'triangle', f: 330, f2: 495, dur: 1.6, a: .6, peak: .05 }); noise({ dur: 1.4, a: .6, peak: .06, f: 3000, f2: 7000, q: 1.5 }); },
+  evolveTick: () => { const f = 523 * 2 ** (Math.min(evoStep++, 24) / 12); tone({ type: 'triangle', f, dur: .16, peak: .07 }); tone({ type: 'sine', f: f * 2, dur: .1, peak: .025 }); },
+  evolveSwell: () => { for (const [f, d] of [[262, 0], [330, .05], [392, .1], [523, .15]]) tone({ type: 'sawtooth', f, f2: f * 1.5, dur: 2.3, a: 1.8, peak: .035, delay: d }); noise({ dur: 2.3, a: 1.9, peak: .1, f: 800, f2: 6000, q: .8 }); },
+  evolveBurst: () => { tone({ type: 'sine', f: 65, f2: 40, dur: 1, peak: .5 }); noise({ dur: .9, peak: .3, type: 'lowpass', f: 3000, f2: 300 });
+    [523, 659, 784, 1046, 1318].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.6, peak: .1, delay: .08 + i * .04 })); tone({ type: 'sine', f: 2093, dur: 2, peak: .05, delay: .3 }); },
+  evolveStop: () => { [659, 523, 440, 330].forEach((f, i) => tone({ type: 'triangle', f, dur: .3, peak: .08, delay: i * .1 })); },
   heartbeat: () => { tone({ type: 'sine', f: 62, f2: 40, dur: .14, peak: .5 }); tone({ type: 'sine', f: 58, f2: 38, dur: .16, peak: .38, delay: .2 }); },
   // ELITES and SOULS (js/elites.js, js/souls/)
   eliteSpawn: () => { tone({ type: 'sawtooth', f: 98, f2: 196, dur: .55, a: .05, peak: .1 }); tone({ type: 'sawtooth', f: 104, f2: 208, dur: .55, a: .05, peak: .07 });
@@ -118,7 +127,7 @@ const SOUNDS = {
 };
 
 // Throttle: the same sound can't restart faster than this (seconds).
-const GAP = { iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25 };
+const GAP = { evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25 };
 const last = {};
 
 export function sfx(name) {

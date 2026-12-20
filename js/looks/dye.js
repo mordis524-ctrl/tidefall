@@ -1,0 +1,113 @@
+// DYE + HAIR SHADER for class models. One material patch does both:
+//  - DYE: each model has a dye map next to its file (assets/models/<name>.dye.png, made by tools/dyemap.py):
+//    red = main, green = trim, blue = metal. A dyed zone takes the dye's color at the zone's average brightness and
+//    keeps every texel's own light and shade (texel brightness / zone brightness, from <name>.dye.json).
+//    Rare finishes: metallic (rim shine), shift (slow drift toward hex2), glow (faint self-light).
+//  - HAIR: dark warm texels near the top of the body (aHead, marked by markHead) take the hair color.
+//    Dyed texels are never hair.
+// Rendering only; the hero's dye choice lives in hero.cosmetics.wardrobe (js/looks/heroLooks.js).
+import * as THREE from 'three';
+import { MODELS } from '../models.js';
+import { DYES } from '../data/dyes.js';
+
+const ZONES = ['main', 'trim', 'metal'];
+const maps = new Map();
+export const DYE_TIME = { value: 0 };   // shared clock for the 'shift' finish
+// 0..1: turns every hero-look material into a glowing white silhouette (the evolution screen, js/looks/evolution.js)
+export const LOOK_FLASH = { value: 0 };
+export function tickDyes(dt) { DYE_TIME.value += dt; }
+
+// The dye map of a model: { state: 'loading' | 'ready' | 'none', tex, lum: [main, trim, metal] }. Starts loading on first ask.
+export function dyeMap(key) {
+  if (maps.has(key)) return maps.get(key);
+  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2] };
+  maps.set(key, entry);
+  const url = MODELS[key]?.url;
+  if (!url) { entry.state = 'none'; return entry; }
+  const base = url.replace(/\.glb$/i, '');
+  Promise.all([
+    fetch(base + '.dye.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    new THREE.TextureLoader().loadAsync(base + '.dye.png'),
+  ]).then(([info, tex]) => {
+    tex.flipY = false; tex.colorSpace = THREE.NoColorSpace; tex.needsUpdate = true;   // same layout as the glTF texture
+    entry.tex = tex; entry.lum = ZONES.map(z => Math.max(.01, info.zones?.[z]?.lum ?? .2)); entry.state = 'ready';
+  }).catch(() => { entry.state = 'none'; });   // no dye map yet: the model just can't be dyed
+  return entry;
+}
+export const dyeReady = key => dyeMap(key).state !== 'loading';
+
+// Hair zone: every vertex in the top 20% of the body gets aHead = 1 (once per model, from its rest pose).
+export function markHead(def) {
+  def.scene.traverse(o => {
+    if (!o.isSkinnedMesh || o.geometry.getAttribute('aHead')) return;
+    const p = o.geometry.attributes.position; o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox, axis = (b.max.y - b.min.y) >= (b.max.z - b.min.z) ? 'y' : 'z';
+    const lo = b.min[axis], hi = b.max[axis], cut = lo + (hi - lo) * .8;
+    const a = new Float32Array(p.count); const get = axis === 'y' ? i => p.getY(i) : i => p.getZ(i);
+    for (let i = 0; i < p.count; i++) a[i] = Math.min(1, Math.max(0, (get(i) - cut) / ((hi - lo) * .03)));
+    o.geometry.setAttribute('aHead', new THREE.BufferAttribute(a, 1));
+  });
+}
+
+const cache = new Map();
+const dyeKey = d => ZONES.map(z => d?.[z] || '-').join(',');
+
+// mat = the model's own material; look = { hair: '#hex' | null, dye: { main, trim, metal } }; map = dyeMap(key).
+export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) {
+  const ids = ZONES.map(z => (DYES[dye?.[z]] ? dye[z] : null));
+  const useDye = map?.state === 'ready' && !!mat.map && ids.some(Boolean);
+  const key = mat.uuid + '|' + (hair || '') + '|' + (useDye ? dyeKey(dye) : '');
+  if (cache.has(key)) return cache.get(key);
+  const m = mat.clone();
+  const col = ids.map(id => new THREE.Color(DYES[id]?.hex || '#ffffff'));
+  const col2 = ids.map(id => new THREE.Color(DYES[id]?.hex2 || DYES[id]?.hex || '#ffffff'));
+  const fin = f => new THREE.Vector3(...ids.map(id => (DYES[id]?.finish === f ? 1 : 0)));
+  const uniforms = {
+    uHair: { value: new THREE.Color(hair || '#000000') }, uHairOn: { value: hair ? 1 : 0 },
+    uMask: { value: useDye ? map.tex : null }, uDyeOn: { value: new THREE.Vector3(...ids.map(id => (id && useDye ? 1 : 0))) },
+    uLum: { value: new THREE.Vector3(...(map?.lum || [.2, .2, .2])) },
+    uC0: { value: col[0] }, uC1: { value: col[1] }, uC2: { value: col[2] },
+    uD0: { value: col2[0] }, uD1: { value: col2[1] }, uD2: { value: col2[2] },
+    uShine: { value: fin('metallic') }, uShift: { value: fin('shift') }, uGlow: { value: fin('glow') },
+    uTime: DYE_TIME, uFlash: LOOK_FLASH,
+  };
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHead;\nvarying float vHead;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHead = aHead;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform vec3 uHair; uniform float uHairOn; varying float vHead;
+      uniform sampler2D uMask; uniform vec3 uDyeOn, uLum, uC0, uC1, uC2, uD0, uD1, uD2, uShine, uShift, uGlow; uniform float uTime, uFlash;
+      vec3 dyeCol = vec3(0.), lookCol = vec3(0.); float dyeAmt = 0., dyeShine = 0., dyeGlow = 0., lookAmt = 0.;
+      vec3 dyeZone(vec3 a, vec3 b, float shift, float ratio) {
+        vec3 c = mix(a, b, shift * (.5 + .5 * sin(uTime * .7)));
+        return min(c * ratio, vec3(1.25));
+      }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 c = diffuseColor.rgb;
+        float lumL = dot(c, vec3(.2126, .7152, .0722));
+        ${useDye ? `vec3 w = texture2D(uMask, vMapUv).rgb * uDyeOn;` : 'vec3 w = vec3(0.);'}
+        float tot = w.r + w.g + w.b;
+        if (tot > .001) {
+          vec3 r = clamp(vec3(lumL) / uLum, .1, 2.4);
+          dyeCol = (dyeZone(uC0, uD0, uShift.x, r.x) * w.r + dyeZone(uC1, uD1, uShift.y, r.y) * w.g + dyeZone(uC2, uD2, uShift.z, r.z) * w.b) / tot;
+          dyeAmt = clamp(tot, 0., 1.); dyeShine = dot(w, uShine) / tot; dyeGlow = dot(w, uGlow) / tot;
+          c = mix(c, dyeCol, dyeAmt);
+        }
+        float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+        float hw = uHairOn * vHead * smoothstep(.34, .16, lum) * step(diffuseColor.g, diffuseColor.r * 1.02) * (1. - dyeAmt);
+        diffuseColor.rgb = mix(c, uHair * clamp(lum / .11, .25, 2.2), hw);
+        lookCol = diffuseColor.rgb; lookAmt = max(dyeAmt, hw); }`)
+      // the hero's soft self-light uses the texture (emissiveMap = map, js/models.js): follow the new colors there too
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance = mix(totalEmissiveRadiance, emissive * lookCol, lookAmt);
+      totalEmissiveRadiance += dyeCol * dyeAmt * dyeGlow * (.45 + .15 * sin(uTime * 2.));`)
+      .replace('#include <opaque_fragment>', `
+      { vec3 V = normalize(vViewPosition); float rim = pow(1. - abs(dot(normalize(normal), V)), 3.);
+        outgoingLight += dyeAmt * dyeShine * (rim * .9 + .18) * dyeCol;
+        outgoingLight = mix(outgoingLight, vec3(2.2, 2.1, 1.9) * (.75 + .25 * rim), uFlash); }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '');
+  cache.set(key, m); return m;
+}

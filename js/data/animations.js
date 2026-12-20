@@ -143,7 +143,7 @@ export const ANIMATIONS = [
     color: [1.5, .8, .12], edge: [1.7, 1.4, .6], glow: .8, radius: 0, duration: 1, count: 1, size: .65,
     height: 10, slant: .5, fall: .42, trail: 16, trailGap: .02, burst: 8, burstSpread: 1.6, burstTime: .5
   } },
-  // Wildheart Bloom (Keeper R): a big flower grows up out of the ground, opens, and its petals drift up and fade.
+  // Wildheart Bloom (Summoner R): a big flower grows up out of the ground, opens, and its petals drift up and fade.
   { id: 'wildBloom', name: 'Wildheart flower', draw: 'bloom', levels: {}, settings: {
     radius: 6, petal: .42, duration: 2.6, glow: .9, open: .22, drift: .5, lift: 5,
     leaves: 7, petals: 8, innerPetals: 6, pollen: 30,
@@ -296,6 +296,20 @@ ANIMATIONS.push(
   captain('steamBurst', 'Steam burst', 'steamBurst', {
     color: [.75, .78, .8], edge: [1.4, 1.1, .7], thickness: .08, duration: 1.6, radius: 1.8, height: 5, count: 22, size: 1.6, haloStrength: .25
   })
+);
+
+// AURAS (js/fx/auraFx.js, worn through js/looks/auras.js; catalog in js/data/auras.js). Looping cosmetic looks around
+// the hero. `duration` is only for previews in the Animation Library; worn auras loop forever.
+ANIMATIONS.push(
+  { id: 'auraPetalDrift', name: 'Aura: Petal Drift', draw: 'auraPetals', settings: {
+    duration: 6, glow: 1, color: [1, .2, .5], edge: [1, .5, .68], sparkle: [1.15, .85, .3],
+    count: 18, size: .23, radius: 1, height: 2.3, speed: .55, opacity: 1, sparkles: 10, sparkleSize: .2 } },
+  { id: 'auraRuneOrbit', name: 'Aura: Rune Orbit', draw: 'auraRunes', settings: {
+    duration: 6, glow: 1, color: [.35, .85, 1.25], edge: [.45, .75, 1.2], count: 6, size: .3, radius: .85, height: 1.05,
+    speed: .7, opacity: .9, ringRadius: .78, ringWidth: .035, ticks: 18, motes: 10 } },
+  { id: 'auraFrostBreath', name: 'Aura: Frost Breath', draw: 'auraFrost', settings: {
+    duration: 6, glow: 1, color: [.7, .88, 1.05], edge: [1, 1.25, 1.45], count: 14, size: .07, radius: .95, height: 1.9,
+    speed: .45, opacity: .3, puffs: 9, puffSize: .9, breathEvery: 3.2, breathHeight: 1.62 } }
 );
 
 export const SLOTS = [

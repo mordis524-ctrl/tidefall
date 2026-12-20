@@ -3,13 +3,15 @@
 import { listHeroes, lastHero, newHero, saveHero, deleteHero, exportSaves, importSaves, MAX_HEROES } from './save.js';
 import { getVolume, setVolume, sfx } from './audio.js';
 import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.js';
-import { OUTFITS, HAIR_COLORS } from './heroModel.js';
+import { HAIR_COLORS } from './heroModel.js';
+import { DYES, STARTING_DYES } from './data/dyes.js';
+import { CLASS_LINES, lineOf, formOf } from './data/classLines.js';
 
 const $ = id => document.getElementById(id);
-const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'pets', 'settings', 'confirm', 'stonecutter', 'souls'];   // STONES: + stonecutter · SOULS: + souls
+const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'wardrobe', 'classMaster', 'pets', 'settings', 'confirm', 'stonecutter', 'souls'];   // STONES + SOULS + LOOKS
 const FULL = new Set(['title', 'classPick', 'create', 'select']);   // screens that hide the game HUD
 
-// Class list: only the Warrior is playable for now.
+// Class list (js/data/classes.js); each class is the start of a class line (js/data/classLines.js).
 import {CLASSES} from './data/classes.js';
 let hooks = null, current = null, back = 'title', draft = null, onConfirm = null;
 
@@ -34,35 +36,36 @@ function openTitle() {
 // ---------- create ----------
 function openCreate() {
   if (listHeroes().length >= MAX_HEROES) { openSelect(); hooks.toast(`You can have up to ${MAX_HEROES} heroes. Delete one to make room.`); return; }
-  draft = { name: '', cls: 'warrior', body: 'f', outfit: 'adventurer', hair: null };
+  // Gender comes from the class line in the alpha, so there is no separate male/female pick.
+  draft = { name: '', cls: 'warrior', hair: null, dye: { main: null, trim: null, metal: null } };
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
   for (const [id,c] of Object.entries(CLASSES)) {
-    const b=document.createElement('button'),stats=c.startingStats;
+    if (!CLASS_LINES[id]) continue;
+    const b=document.createElement('button'),stats=c.startingStats,br=Object.values(lineOf(id).branches).map(x=>x.name).join(' or ');
     b.type='button';b.disabled=c.status!=='live';
     b.className=b.disabled?'cl':'cl on';
     b.innerHTML=`<b>${c.name} · ${b.disabled?'Coming soon':'Choose'}</b>
       <span>${c.role}</span><p>${c.identity}</p>
       <small>${stats.maxHp} HP · ${stats.dmg} damage · ${Math.round(stats.crit*100)}% crit<br>
-      +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s</small>`;
+      +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s<br>Level 20 path: ${br}</small>`;
     b.onclick=()=>{
       if(c.status!=='live')return;
-      draft.cls=id;
-      $('chosenClass').textContent=c.name;
+      draft.cls=id;draft.body=lineOf(id).gender;
+      $('chosenClass').textContent=c.name;hooks.preview(draft);
       show('create');$('cName').focus();
     };
     cc.append(b);
   }
-  const choose = (boxId, opts, key) => {
-    const box = $(boxId); box.innerHTML = '';
-    for (const o of opts) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'cl' + (draft[key] === o.id ? ' on' : ''); b.textContent = o.name;
-      b.addEventListener('click', () => { draft[key] = o.id; for (const x of box.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
-      box.appendChild(b);
-    }
-  };
-  choose('cBody', [{ id: 'f', name: 'Female' }, { id: 'm', name: 'Male' }], 'body');
-  choose('cOutfit', OUTFITS, 'outfit');
+  const db = $('cDye'); db.innerHTML = '';   // starting dye (main zone); more colors in the Wardrobe later
+  for (const id of STARTING_DYES) {
+    const b = document.createElement('button'); b.type = 'button';
+    if (id) { b.style.background = DYES[id].hex; b.title = DYES[id].name; b.setAttribute('aria-label', 'dye ' + DYES[id].name); }
+    else { b.className = 'natural'; b.textContent = '✕'; b.title = 'Outfit colors'; b.setAttribute('aria-label', 'outfit colors'); }
+    b.classList.toggle('on', draft.dye.main === id);
+    b.addEventListener('click', () => { draft.dye = { ...draft.dye, main: id }; for (const x of db.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
+    db.appendChild(b);
+  }
   const hb = $('cHair'); hb.innerHTML = '';
   for (const col of HAIR_COLORS) {
     const b = document.createElement('button'); b.type = 'button';
@@ -77,7 +80,8 @@ function openCreate() {
 function createHero() {
   const name = $('cName').value.trim();
   if (!name) { $('cName').focus(); $('cName').placeholder = 'Your hero needs a name'; return; }
-  const hero = newHero({ name, cls: draft.cls, body: draft.body, outfit: draft.outfit, hair: draft.hair });
+  const hero = newHero({ name, cls: draft.cls, body: lineOf(draft.cls).gender, hair: draft.hair });
+  hero.cosmetics.wardrobe.dye = { ...draft.dye };
   saveHero(hero);
   play(hero);
 }
@@ -95,9 +99,9 @@ function openSelect() {
   if (!heroes.length) list.innerHTML = '<div class="empty">No heroes yet. Make your first one!</div>';
   for (const h of heroes) {
     const row = document.createElement('div'); row.className = 'hero';
-    const cls = CLASSES[h.cls]?.name || 'Warrior';
-    row.innerHTML = `<div class="dot" style="background:${h.outfit === 'robe' ? (h.body === 'f' ? '#6a2aa8' : '#2a5ab8') : '#e8dcc0'};border-color:${h.hair || (h.body === 'f' ? '#c2552a' : '#5a3418')}"></div>
-      <div><b></b><span>${h.body === 'f' ? 'Female' : 'Male'} ${cls} · Level ${h.lvl} · ${h.gold} gold · played ${ago(h.played)}</span></div>
+    const cls = formOf(h).title, dye = DYES[h.cosmetics?.wardrobe?.dye?.main]?.hex;
+    row.innerHTML = `<div class="dot" style="background:${dye || '#e8dcc0'};border-color:${h.hair || '#5a3418'}"></div>
+      <div><b></b><span>${cls} · Level ${h.lvl} · ${h.gold} gold · played ${ago(h.played)}</span></div>
       <div class="acts"><button type="button" class="del">Delete</button><button type="button" class="go">Play</button></div>`;
     row.querySelector('b').textContent = h.name;
     row.querySelector('.go').addEventListener('click', () => { play(h); });
@@ -120,15 +124,19 @@ function openSettings(from) {
 // ---------- play / pause ----------
 function play(hero) { hideAll(); hooks.play(hero); }
 // TRAVEL: return-to-town shortcut only in a combat zone.
-export function openPause() { if (current) return; hooks.setPaused(true); $('pTown').hidden = !hooks.canReturnTown(); $('pStone').hidden = hooks.canReturnTown(); show('pause'); }   // STONES: Stonecutter in town only
+export function openPause() { if (current) return; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
+// LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
+export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
 function resume() { hideAll(); hooks.setPaused(false); }
 export function menuOpen() { return current !== null; }
+// LOOKS: close any pause screen and resume (the class-up moment plays in the world).
+export function closeMenus() { if (current && !FULL.has(current)) resume(); }
 export function toTitle() { openTitle(); }
 
 // Esc inside menus: step back one screen.
 function onEsc() {
-  if (current === 'pause') resume();
-  else if (current === 'pets' || current === 'skills' || current === 'stonecutter' || current === 'souls') show('pause');   // STONES + SOULS
+  if (current === 'pause' || current === 'classMaster') resume();
+  else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls') show('pause');   // STONES + SOULS + LOOKS
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
   else if (current === 'create') show('classPick');
   else if (current === 'classPick' || current === 'select') openTitle();
@@ -165,6 +173,9 @@ export function initMenus(h) {
   click('pTown', () => hooks.returnTown());
   click('pSkills',()=>{show('skills');hooks.skills();});
   click('skillsBack',()=>show('pause'));
+  click('pWardrobe',()=>{show('wardrobe');hooks.wardrobe();});
+  click('wrBack',()=>show('pause'));
+  click('pMaster',()=>{show('classMaster');hooks.classMaster();});
   click('pPet', () => { show('pets'); hooks.renderPets(); });
   click('pPetsBack', () => show('pause'));
   click('pStone', () => { show('stonecutter'); hooks.stonecutter(); });   // STONES
@@ -180,5 +191,5 @@ export function initMenus(h) {
   click('setBack', onEsc);
   click('cfNo', onEsc);
   click('cfYes', () => { const f = onConfirm; onConfirm = null; f && f(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('bookAsk').open && !$('hatch').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); onEsc(); } }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !$('evoScreen')?.classList.contains('on') && !$('bookAsk').open && !$('hatch').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); onEsc(); } }, true);
 }
