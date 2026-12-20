@@ -8,9 +8,10 @@ export const ENEMIES={
   // Ice Caverns boss: a Meshy troll with an ice mace (js/iceMace.js). rig:'troll' = custom animation (js/trollMotion.js).
   // bossText = the lines the fight shows; crew = what the boss calls in when hurt.
   iceTroll:{name:'The Frost Troll',hp:1800,hpW:0,spd:[2.1,2.1],dmg:18,dmgW:0,reach:3.3,atkCd:1.8,xp:450,size:2.4,boss:true,kbMul:0,model:'iceTroll',rig:'troll',
-    bossText:{rise:'The Frost Troll rises!',crew:'The cold answers its roar!',final:'The ice cracks!',tide:'Frost wave incoming! Dodge (Space) through the waves'},crew:['sailor','archer']},
+    bossText:{rise:'The Frost Troll breaks free',crew:'Frozen sailors join the fight',final:'The ice cracks under him',tide:'Frost wave. Dodge (Space) through it'},crew:['sailor','archer']},
   // Ember Depths boss. STAND-IN look: the troll tinted molten with a magma mace, until the owner's Meshy fire boss arrives.
   emberTyrant:{name:'The Forge Tyrant',hp:2000,hpW:0,spd:[2.2,2.2],dmg:18,dmgW:0,reach:3.2,atkCd:1.8,xp:500,size:2.4,boss:true,kbMul:0,model:'forgeTyrant',rig:'tyrant',weapon:'forgeHammer',bossScale:1.35,
+    bossText:{rise:'The Forge Tyrant heats up'},   // POLISH: his own entrance line (the generic one is "<name> rises!")
     // moves: [Meshy clip, from s, to s, hit at s, speed] per kit move (js/fire/tyrantMotion.js); W is stretched to land on the cone
     moves:{Q:['crouch_pull_and_throw',3.2,4.6,3.95,1.5],W:['reaping_swing',1.6,3.7,3.05],E:['charged_ground_slam',.7,2.7,1.95,1.25],R:['charged_spell_cast',0,2.7,1.9],
       melee:['heavy_hammer_swing',1,1.8,1.45],phase:['chest_pound_taunt',0,4.6]},
