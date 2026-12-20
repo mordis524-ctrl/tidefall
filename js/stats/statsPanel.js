@@ -1,6 +1,6 @@
 // STATS PANEL in the Bag (key I): the hero's total stats and what each source adds (class and level, weapon,
 // Tidestones, souls, pet), plus a green/red preview of how a weapon in the Bag would change them before you swap.
-// Reads the real numbers from the last recalc in js/main.js (st, st.gb) through info() = main.js statsInfo() (`// STATS:`);
+// Reads the real numbers from the last recalc in js/main.js (st, st.base, st.gb, st.as, st.dr) through info() = main.js statsInfo() (`// STATS:`);
 // it never rebuilds the hero's stats its own way. Only the weapon preview recomputes gear, with the same gearStats.
 //   const panel = createStatsPanel(info)
 //   panel.totals(el)        the compact totals box (#stats) at the top of the Bag page
@@ -9,7 +9,7 @@
 import { gearStats } from '../equip.js';
 import { stoneStats } from '../stones/stoneRules.js';
 
-export const CRIT_MULT = 1.8;   // crit hits deal x1.8 (damageEnemy in js/main.js); no item changes it yet
+const CRIT_MULT = 1.8;   // fallback only: the real crit multiplier is st.critMul (class, js/data/classStats.js)
 const SOURCES = [['cls', 'Class', 'Your class and level'], ['weapon', 'Weapon', 'The weapon itself'], ['stones', 'Stones', 'Tidestones set in your weapon'],
   ['souls', 'Souls', 'Souls on your Soul Altar'], ['pet', 'Pet', 'Your active pet']];
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -25,32 +25,34 @@ function withMovedStones(it, from) {
 }
 
 // Every stat as { key, label, kind: 'num'|'pct'|'regen', total, parts{source: value}, note }.
-// g = gear stats to use (the equipped weapon's by default, or a preview weapon's).
+// The class part is st.base (js/heroStats.js heroBase, set by recalcStats in js/main.js); st.gb is gear + souls, and
+// info.gear is gear alone (same gearStats), so souls = st.gb - gear. g = a preview weapon's gear stats (else the equipped one).
 function breakdown(info, g = null) {
-  const { st, pet, soul } = info, gb = st.gb || {}, cur = info.gear, w = g ? g.weapon : st.eq.weapon;
+  const { st, pet, soul } = info, gb = st.gb || {}, cur = info.gear, b = st.base || {}, w = g ? g.weapon : st.eq.weapon;
   g = g ? g.stats : cur;
   const diff = k => (g[k] || 0) - (cur[k] || 0);   // what the preview weapon changes compared with the equipped one
-  const base = k => ({ hp: st.maxHp, dmg: st.dmg, crit: st.crit, ms: st.ms, regen: st.regen }[k] - (gb[k] || 0));
   const fromSouls = k => r3((gb[k] || 0) - (cur[k] || 0));
-  const leech = stoneStats(w).leech || 0;
+  const leech = stoneStats(w).leech || 0, dr = st.dr || 0, critMul = st.critMul || CRIT_MULT, petMul = st.petMul || 1;
   const rows = [
-    { key: 'dmg', label: 'Damage', kind: 'num', parts: { cls: base('dmg'), weapon: g.dmg, souls: fromSouls('dmg') }, total: st.dmg + diff('dmg') },
-    { key: 'hp', label: 'Health', kind: 'num', parts: { cls: base('hp'), stones: g.hp, souls: fromSouls('hp') }, total: st.maxHp + diff('hp') },
-    { key: 'as', label: 'Attack speed', kind: 'pct', sign: true, parts: { weapon: g.as }, total: g.as || 0, note: 'Faster basic attacks' },
-    { key: 'def', label: 'Defense', kind: 'pct', parts: { stones: g.def }, total: g.def || 0, note: 'Less damage taken' },
-    { key: 'crit', label: 'Crit chance', kind: 'pct', parts: { cls: base('crit'), stones: g.crit, souls: fromSouls('crit'), pet: pet('critChance') },
+    { key: 'dmg', label: 'Damage', kind: 'num', parts: { cls: b.dmg, weapon: g.dmg, souls: fromSouls('dmg') }, total: st.dmg + diff('dmg') },
+    { key: 'hp', label: 'Health', kind: 'num', parts: { cls: b.maxHp, stones: g.hp, souls: fromSouls('hp') }, total: st.maxHp + diff('hp') },
+    { key: 'as', label: 'Attack speed', kind: 'pct', sign: true, parts: { cls: b.as, weapon: g.as }, total: (st.as ?? gb.as ?? 0) + diff('as'), note: 'Faster basic attacks' },
+    { key: 'def', label: 'Defense', kind: 'pct', parts: { cls: dr, stones: g.def }, total: 1 - (1 - dr) * (1 - (g.def || 0)),
+      note: 'Less damage taken (class armor and Bulwark stones)' },
+    { key: 'crit', label: 'Crit chance', kind: 'pct', parts: { cls: b.crit, stones: g.crit, souls: fromSouls('crit'), pet: pet('critChance') },
       total: st.crit + diff('crit') + pet('critChance') },
-    { key: 'critDmg', label: 'Crit damage', kind: 'pct', parts: { cls: CRIT_MULT }, total: CRIT_MULT, note: 'A crit hit deals this much' },
-    { key: 'ms', label: 'Move speed', kind: 'pct', parts: { cls: 1 + base('ms'), stones: g.ms, souls: fromSouls('ms'), pet: pet('moveSpeed') },
+    { key: 'critDmg', label: 'Crit damage', kind: 'pct', parts: { cls: critMul }, total: critMul, note: 'A crit hit deals this much' },
+    { key: 'ms', label: 'Move speed', kind: 'pct', parts: { cls: 1 + (b.ms || 0), stones: g.ms, souls: fromSouls('ms'), pet: pet('moveSpeed') },
       total: 1 + st.ms + diff('ms') + pet('moveSpeed') },
-    { key: 'regen', label: 'Health regen', kind: 'regen', parts: { cls: base('regen'), souls: fromSouls('regen') }, total: st.regen + diff('regen') },
+    { key: 'regen', label: 'Health regen', kind: 'regen', parts: { cls: b.regen, souls: fromSouls('regen') }, total: st.regen + diff('regen') },
     { key: 'cdr', label: 'Cooldown reduction', kind: 'pct', extra: true, parts: { stones: cdrOf(g.cdr || 0) }, total: cdrOf(g.cdr || 0), note: 'Abilities come back sooner' },
-    { key: 'heal', label: 'Healing', kind: 'pct', sign: true, extra: true, parts: { stones: g.heal, souls: soul('healing'), pet: pet('healingReceived') },
-      total: (g.heal || 0) + soul('healing') + pet('healingReceived'), note: 'More from potions and regen' },
+    { key: 'heal', label: 'Healing', kind: 'pct', sign: true, extra: true, parts: { cls: st.healBonus, stones: g.heal, souls: soul('healing'), pet: pet('healingReceived') },
+      total: (st.healBonus || 0) + (g.heal || 0) + soul('healing') + pet('healingReceived'), note: 'More from potions and regen' },
     { key: 'gold', label: 'Gold find', kind: 'pct', sign: true, extra: true, parts: { stones: g.gold, souls: soul('gold'), pet: pet('goldGain') },
       total: (g.gold || 0) + soul('gold') + pet('goldGain') },
     { key: 'leech', label: 'Life steal', kind: 'pct', extra: true, parts: { stones: leech }, total: leech, note: 'Heals a part of the damage you deal' },
-  ];
+    { key: 'pet', label: 'Pet damage', kind: 'pct', extra: true, parts: { cls: petMul }, total: petMul, note: 'How hard your pets and summons hit' },
+  ].filter(r => r.key !== 'pet' || petMul !== 1);   // pet damage only for classes that change it (Summoner)
   for (const r of rows) for (const k in r.parts) if (!r.parts[k] || Math.abs(r.parts[k]) < 1e-6) delete r.parts[k];
   return rows;
 }
