@@ -128,6 +128,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   }
   return {
     start, update, constrain,
+    won() { state[last] = 'cleared'; progress(); },   // the boss is down (main.js onBossDeath)
     // for tests and the HUD
     info: () => ({ cur, type: rooms[cur].type, state: [...state], gates: [...gateOpen], wave, queued: queue.length, chest: chest && { ...chest } }),
     rooms, gates,

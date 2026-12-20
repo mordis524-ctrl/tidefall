@@ -282,7 +282,7 @@ function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burs
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
-  banner('Victory!','victory',4);$('wave').textContent='Cleared';
+  banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   setTimeout(()=>{if(bossBeaten&&!st.dead){travel.addArena(x,z);$('treasureBtn').hidden=false;}},2200);}
 // TRAVEL: retire the temporary victory portal when a run resets.
 function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
