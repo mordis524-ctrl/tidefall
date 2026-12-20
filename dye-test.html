@@ -93,7 +93,7 @@ async function build() {
   mdl.acts.idle?.play();
   hero = { key, mdl }; apply();
   document.title = 'Dye test · ' + key + (dyeMap(key).state === 'ready' ? '' : ' (no dye map)');
-  globalThis.tfDyeTest = { ready: true, key, map: dyeMap(key).state };
+  globalThis.tfDyeTest = { ready: true, key, map: dyeMap(key).state, hero, holder, renderer, scene, camera };
 }
 let drag = null, yaw = Q.has('yaw') ? +Q.get('yaw') : .4;
 addEventListener('pointerdown', e => { if (!e.target.closest('#ui')) drag = e.clientX; });

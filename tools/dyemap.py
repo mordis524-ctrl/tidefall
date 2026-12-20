@@ -177,13 +177,16 @@ def classify(groups):
 
 
 def main():
+    global SIZE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('glb'); ap.add_argument('--k', type=int, default=12, help='number of color groups')
     ap.add_argument('--set', action='append', default=[], help='N=zone (main, trim, metal, skip) to fix a group by hand')
     ap.add_argument('--keep-head', action='store_true', help='let dye reach the head (full helms); by default the head is never dyed')
     ap.add_argument('--preview', action='store_true', help='also write a picture of the zones over the texture')
+    ap.add_argument('--size', type=int, default=SIZE, help='mask size in texels (1024 gives crisper emblem and seam edges)')
     ap.add_argument('--no-emblems', action='store_true', help="don't protect light emblems painted on the main cloth")
     args = ap.parse_args()
+    SIZE = args.size
     j, b, bin0 = read_glb(args.glb)
     prim = j['meshes'][0]['primitives'][0]
     tex = base_texture(j, b, bin0, prim).resize((SIZE, SIZE), Image.LANCZOS)
@@ -192,8 +195,12 @@ def main():
     cut = head_cut(j, b, bin0, prim)
     used = hm >= 0
     pix = rgb[used]; lab = to_lab(pix); hv = hm[used]
-    sample = np.random.default_rng(2).choice(len(lab), min(len(lab), 40000), replace=False)
-    cent, _ = kmeans(lab[sample], args.k)
+    if SIZE == 512: base_lab = lab
+    else:   # color groups always come from the 512 version, so group numbers (and --set fixes) match at any --size
+        t5 = np.asarray(base_texture(j, b, bin0, prim).resize((512, 512), Image.LANCZOS), dtype=np.float64) / 255
+        base_lab = to_lab(t5[heights(j, b, bin0, prim, 512) >= 0])
+    sample = np.random.default_rng(2).choice(len(base_lab), min(len(base_lab), 40000), replace=False)
+    cent, _ = kmeans(base_lab[sample], args.k)
     group = ((lab[:, None] - cent[None]) ** 2).sum(-1).argmin(1)
     groups = []
     for i in range(args.k):
@@ -222,7 +229,7 @@ def main():
     if not args.keep_head: z = np.where(hv > cut, -1, z)   # face, hair and hats keep their own colors
     # clean up speckles where two color groups mix in one painted area: each texel takes its neighbors' most common zone
     lab_img = np.full((SIZE, SIZE), 4, np.uint8); lab_img[used] = np.where(z < 0, 3, z)
-    smooth = np.asarray(Image.fromarray(lab_img).filter(ImageFilter.ModeFilter(5)))
+    smooth = np.asarray(Image.fromarray(lab_img).filter(ImageFilter.ModeFilter(5 if SIZE <= 512 else 9)))
     keep = used & (smooth < 4)
     z = np.where(keep[used], np.where(smooth[used] == 3, -1, smooth[used].astype(int)), z)
     if not args.keep_head: z = np.where(hv > cut, -1, z)
@@ -230,18 +237,40 @@ def main():
     # color, so dyeing trim or metal doesn't blotch it. Tiny bits (rivets) and big areas are left alone.
     if not args.no_emblems:
         from scipy import ndimage
+        k = SIZE / 512                                     # tidy-up sizes were tuned at 512
         zi = np.full((SIZE, SIZE), -2); zi[used] = z
-        li = np.zeros((SIZE, SIZE), bool); li[used] = (lab[:, 0] > 55) & (np.hypot(lab[:, 1], lab[:, 2]) < 18)
-        lbl, n = ndimage.label(li & (zi > 0))
-        kept = 0
+        Li = np.zeros((SIZE, SIZE)); Li[used] = lab[:, 0]
+        Ci = np.zeros((SIZE, SIZE)); Ci[used] = np.hypot(lab[:, 1], lab[:, 2])
+        mainL = float(np.median(Li[zi == 0])) if (zi == 0).any() else 30.
+        # pale = clearly lighter than the main cloth and not colorful, in any zone (part of a stroke can land in main)
+        pale = used & (zi >= 0) & (Li > mainL + 14) & (Ci < 22)
+        lbl, n = ndimage.label(pale)
+        kept = 0; protect = np.zeros((SIZE, SIZE), bool)
         for i, sl in enumerate(ndimage.find_objects(lbl), 1):
             comp = lbl[sl] == i; area = int(comp.sum())
-            if area < 30 or area > .03 * used.sum(): continue
-            pad = tuple(slice(max(a.start - 3, 0), a.stop + 3) for a in sl)
+            if area < 30 * k * k or area > .03 * used.sum(): continue
+            r = int(round(3 * k)) + 1
+            pad = tuple(slice(max(a.start - r, 0), a.stop + r) for a in sl)
             cp = lbl[pad] == i
-            ring = ndimage.binary_dilation(cp, iterations=2) & ~cp & (zi[pad] > -2)
-            if ring.any() and (zi[pad][ring] == 0).mean() > .6:
-                sub = zi[pad]; sub[cp] = -1; kept += 1
+            ring = ndimage.binary_dilation(cp, iterations=max(2, int(round(2 * k)))) & ~cp & (zi[pad] > -2)
+            if not ring.any() or (zi[pad][ring] == 0).mean() <= .5: continue
+            # the shape plus its soft painted edge: neighbors a bit lighter than the cloth belong to the stroke too
+            # follow the stroke into its shaded parts (still lighter than the cloth), staying near this shape
+            near = ndimage.binary_dilation(cp, iterations=r) & used[pad] & (zi[pad] >= 0)
+            body = ndimage.binary_propagation(cp, mask=near & (Li[pad] > mainL + 8) & (Ci[pad] < 24))
+            edge = ndimage.binary_dilation(body, iterations=max(1, int(round(1.5 * k)))) & near & (Li[pad] > mainL + 4)
+            protect[pad] |= body | edge; kept += 1
+        # small pale bits right next to a kept emblem (a short stroke segment cut off by shading) belong to it too
+        if kept:
+            close = ndimage.binary_dilation(protect, iterations=max(2, int(round(4 * k))))
+            for i, sl in enumerate(ndimage.find_objects(lbl), 1):
+                comp = lbl[sl] == i
+                if comp.sum() >= 4 and (close[sl] & comp).any() and not (protect[sl] & comp).all():
+                    grow = ndimage.binary_dilation(comp, iterations=max(1, int(round(1.5 * k)))) & used[sl] & (Li[sl] > mainL + 4)
+                    protect[sl] |= comp | grow
+        # fill pinholes inside strokes so no dyed specks sit in the white
+        protect = ndimage.binary_closing(protect, iterations=max(1, int(round(k)))) & used
+        zi[protect] = -1
         if kept: print(f"  kept {kept} emblem shape(s) on the main cloth out of the dye")
         z = zi[used]
     mask = np.zeros((SIZE, SIZE, 3), np.uint8)

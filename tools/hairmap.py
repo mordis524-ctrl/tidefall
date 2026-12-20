@@ -56,6 +56,39 @@ def position_maps(j, b, bin0, prim, size):
     return pm, P
 
 
+def island_map(j, b, bin0, prim, size):
+    """Per texel: id of the connected mesh piece (UV island) drawn there, -1 where none. Pieces = triangles joined by
+    shared vertices, so every separate hair strand/clump is its own piece."""
+    uv = accessor(j, b, bin0, prim['attributes']['TEXCOORD_0'])
+    idx = accessor(j, b, bin0, prim['indices']).astype(np.int64).reshape(-1, 3) if 'indices' in prim else np.arange(len(uv)).reshape(-1, 3)
+    par = np.arange(len(uv))
+    def find(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for t in idx:
+        r0 = find(t[0])
+        for v in t[1:]:
+            r = find(v)
+            if r != r0: par[r] = r0
+    comp = np.array([find(t[0]) for t in idx])
+    im = np.full((size, size), -1, np.int64)
+    px = uv * size
+    for t, c in zip(idx, comp):
+        p = px[t]; x0, y0 = np.floor(p.min(0)).astype(int); x1, y1 = np.ceil(p.max(0)).astype(int)
+        x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, size - 1), min(y1, size - 1)
+        if x1 < x0 or y1 < y0: continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+        (ax, ay), (bx, by), (cx, cy) = p
+        d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(d) < 1e-12: continue
+        w0 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / d
+        w1 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / d
+        e = -.6 / size * max(1, abs(d) ** -.5)
+        inside = (w0 >= e) & (w1 >= e) & (1 - w0 - w1 >= e)
+        im[y0:y1 + 1, x0:x1 + 1][inside] = c
+    return im
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('glb')
@@ -65,6 +98,7 @@ def main():
     ap.add_argument('--brows', action='store_true', help='let the hair color reach the eyebrows too')
     ap.add_argument('--front', type=float, default=0, help='+1 if the model faces +Z, -1 if it faces -Z; 0 = find it from where the face skin is')
     ap.add_argument('--match', type=float, default=14, help='how close (Lab distance) a texel must be to some color found on top of the head')
+    ap.add_argument('--islands', type=float, default=.25, help='a strand piece that is at least this share hair becomes hair whole (catches darker painted tips and edges); 0 = off')
     ap.add_argument('--preview', action='store_true')
     args = ap.parse_args()
 
@@ -123,6 +157,15 @@ def main():
     img = img.filter(ImageFilter.ModeFilter(5))
     img = img.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))   # fill small holes (bright strand highlights)
     m = (np.asarray(img) > 127) & head & ~skin
+    if args.islands > 0:   # whole strands: darker tips and painted edges of a mostly-hair piece take the color too
+        isl = island_map(j, b, bin0, prim, SIZE)
+        n = isl.max() + 2
+        tot = np.bincount(isl[used & head] + 1, minlength=n); hs = np.bincount(isl[m] + 1, minlength=len(tot)); sk = np.bincount(isl[used & head & skin] + 1, minlength=len(tot))
+        allc = np.bincount(isl[used] + 1, minlength=len(tot))   # the whole piece must sit on the head
+        frac = hs / np.maximum(tot, 1)
+        good = (frac >= args.islands) & (sk / np.maximum(tot, 1) < .08) & (tot >= allc * .9)
+        good[0] = False
+        m = m | (good[isl + 1] & used & ~whites)
     out = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))
     out = np.where(used, m * 255, out).astype(np.uint8)   # grow past UV island edges only, so filtering stays clean
     Image.fromarray(out).save(args.glb[:-4] + '.hair.png', optimize=True)

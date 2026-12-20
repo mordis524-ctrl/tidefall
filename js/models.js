@@ -21,9 +21,10 @@ const MODELS={
   // and rests, so `cuts` keeps only the action part: [clip, start s, end s, {flat: pin the hips height, noHipTurn: drop the
   // hips spin (the game spins the hero itself)}]. `abilities` = which cut each ability plays: [cut, seconds or 0 = the
   // ability's own duration]. Every Warrior form uses it until its own model arrives.
-  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},
+  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{run:'running'},   // idle = Meshy's plain Idle (Idle_4 kept in the file, unused)
     cuts:{slash:['Left_Slash',.5,1.35],ab_cleave:['Triple_Combo_Attack',1.1,1.95],ab_spin:['Double_Blade_Spin',.5,1.8,{flat:1,noHipTurn:1}],
-      ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7]},
+      ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7],
+      idle:['Idle',0,4,{faceFwd:.15}]},   // plain Idle turns the whole body ~90 deg; keep head turns, body faces the run's way
     abilities:{cleave:['ab_cleave',.5],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',0],warCry:['ab_shout',1.1]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
@@ -49,6 +50,7 @@ for(const [key,def] of Object.entries(MODELS)){
       const sub=THREE.AnimationUtils.subclip(c,k,Math.round(a*30),Math.round(z*30),30);
       for(const tr of sub.tracks)if(o.flat&&/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3)v[i+1]=v[1];}
       if(o.noHipTurn)sub.tracks=sub.tracks.filter(tr=>!/hips\.quaternion$/i.test(tr.name));
+      if(o.faceFwd!=null)faceForward(sub,sceneM,o.faceFwd,clips[o.ref||'running']);
       clips[k]=sub;}
     const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
     def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;
@@ -64,6 +66,21 @@ function retarget(clip,src,dst){const pre=new THREE.Quaternion(),q=new THREE.Qua
   for(const tr of clip.tracks){const n=tr.name.slice(0,-11);const a=src.getObjectByName(n),b=dst.getObjectByName(n);if(!a||!b)continue;
     pre.copy(b.quaternion).multiply(a.quaternion.clone().invert());const v=tr.values;
     for(let i=0;i<v.length;i+=4){q.fromArray(v,i).premultiply(pre);q.toArray(v,i);}}}
+// faceFwd: take the hips' turn around the up axis out of a clip so the body faces its resting way (keep = share of
+// the clip's own back-and-forth turn that stays, 0..1). Tilts and every other bone are untouched.
+function faceForward(clip,root,keep,ref){root.updateMatrixWorld(true);
+  for(const tr of clip.tracks){if(!/hips\.quaternion$/i.test(tr.name))continue;const hips=root.getObjectByName(tr.name.slice(0,-11));if(!hips)continue;
+    const pq=new THREE.Quaternion();hips.parent.getWorldQuaternion(pq);const up=new THREE.Vector3(0,1,0).applyQuaternion(pq.invert());
+    const twistAng=q=>{const d=q.x*up.x+q.y*up.y+q.z*up.z;return 2*Math.atan2(d,q.w);};
+    const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),v=tr.values,q=new THREE.Quaternion(),tw=new THREE.Quaternion();
+    // facing to aim for: the average turn of a reference clip that already faces forward (the run), else the bind pose
+    const avg=vals=>{let x=0,y=0;for(let i=0;i<vals.length;i+=4){q.fromArray(vals,i);const a=twistAng(q);x+=Math.cos(a);y+=Math.sin(a);}return Math.atan2(y,x);};
+    const rt=ref?.tracks.find(t=>t.name===tr.name);const rest=rt?avg(rt.values):twistAng(hips.quaternion);let sx=0,sy=0;const angs=[];
+    for(let i=0;i<v.length;i+=4){q.fromArray(v,i);const a=twistAng(q);angs.push(a);sx+=Math.cos(a);sy+=Math.sin(a);}
+    const mean=Math.atan2(sy,sx);
+    angs.forEach((a,n)=>{const i=n*4;q.fromArray(v,i);
+      const swing=tw.setFromAxisAngle(up,a).invert().multiply(q);                    // q = twist * swing (up is in parent space)
+      q.copy(tw.setFromAxisAngle(up,rest+wrap(a-mean)*keep)).multiply(swing);q.toArray(v,i);});}}
 const tintCache=new Map();
 // tint: a color ('#hex'), or (LOOK) an object of look overrides for this enemy: {color?, recolor?, glow?, sparkles?} (see js/fx/enemyGlow.js).
 function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;
