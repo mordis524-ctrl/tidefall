@@ -50,7 +50,7 @@ function shared() {
     barBg: new THREE.SpriteMaterial({ color: '#0d1a12', transparent: true, opacity: .85, depthTest: false }),
     barFg: new THREE.SpriteMaterial({ color: '#3ee070', depthTest: false }),
     barShield: new THREE.SpriteMaterial({ color: hot('#e8fff0', 1.2), depthTest: false, toneMapped: false }),
-    shardMat: new THREE.MeshToonMaterial({ color: '#f4f1e2', emissive: new THREE.Color('#3dff86'), emissiveIntensity: .22 }),
+    shardMat: new THREE.MeshToonMaterial({ color: '#f4f1e2', emissive: new THREE.Color('#d8f5dc'), emissiveIntensity: .4 }),
     // bone armor shell: a soft green rim (fresnel), clear in the middle so the hero underneath keeps its colors
     shellMat: new THREE.ShaderMaterial({ uniforms: { col: { value: new THREE.Color('#3dff86') }, a: { value: .5 } },
       vertexShader: 'varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
@@ -109,7 +109,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
   }
   function pulseRing(x, z, from, to, life, col = '#5dff9a') {
     const mat = ringMat(col).clone();
-    const thin = to > 2.5, m = new THREE.Mesh(thin ? S.thinRingGeo : S.ringGeo, mat); m.position.set(x, gy(x, z) + .06, z);   // big pulses: thin ring (no fat white band)
+    const thin = to > 1.5, m = new THREE.Mesh(thin ? S.thinRingGeo : S.ringGeo, mat); m.position.set(x, gy(x, z) + .06, z);   // big pulses: thin ring (no fat white band)
     addFx(m, life, k => { const s = (from + (to - from) * (1 - (1 - k) ** 2)) / (thin ? 1 : .5); m.scale.set(s, 1, s); mat.opacity = (thin ? .7 : .9) * (1 - k); }, [mat]);
   }
   // a quick green streak from a to b (command line)
@@ -142,10 +142,10 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
     const { mixer, acts } = body; mixer.stopAllAction();
     return { root, g, body, mixer, acts, ring, bar, fg, sh, h, now: null, atkT: 0, trailT: 0, sink: 0 };
   }
-  function play(o, want, { once = false, speed = 1, fade = .15 } = {}) {
+  function play(o, want, { once = false, speed = 1, fade = .15, restart = false } = {}) {
     const next = o.acts[want]; if (!next) return;
-    if (o.now === want) { next.timeScale = speed; return; }
-    const prev = o.now && o.acts[o.now]; if (prev) prev.fadeOut(fade);
+    if (o.now === want && !restart) { next.timeScale = speed; return; }
+    const prev = o.now && o.acts[o.now]; if (prev && prev !== next) prev.fadeOut(fade);
     next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true;
     next.timeScale = speed; next.fadeIn(fade); next.play(); o.now = want;
   }
@@ -155,7 +155,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
     else if (m.rise > 0) { play(o, 'idle', { speed: .6 }); }
     else if (m.swing > 0 && o.atkT <= 0 && a.attack) {
       const dur = a.attack.getClip().duration, sp = Math.max(1, dur / (m.def.windSeconds + .45));
-      o.now = null; play(o, 'attack', { once: true, speed: sp, fade: .08 }); o.atkT = dur / sp;
+      play(o, 'attack', { once: true, speed: sp, fade: .08, restart: true }); o.atkT = dur / sp;
     }
     else if (o.atkT > 0) { /* let the swing finish */ }
     else if (m.mv) { if (m.speed > 4.2 && a.running) play(o, 'running', { speed: m.speed / 3.6 }); else play(o, a.walking ? 'walking' : 'running', { speed: Math.max(.6, m.speed / 2.2) }); }

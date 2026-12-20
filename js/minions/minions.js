@@ -17,7 +17,7 @@ import { createMinionView } from './minionView.js';
 import { LINE_RULES, CLASS_LINES } from '../data/classLines.js';
 import { CLASSES } from '../data/classes.js';
 
-export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown }) {
+export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown, kit: heroKit = () => ({}) }) {
   const V = (x, z) => ({ x, y: 0, z, clone() { return this; } });
   const foes = () => enemies.filter(e => !e.dead && e.spawn >= 1).map(e => ({ ref: e, x: e.g.position.x, z: e.g.position.z,
     r: .45 * ((e.def && e.def.size) || 1), boss: !!e.def?.boss, ranged: !!e.def?.ranged, aiming: e.aim > 0 && !e.mt }));
@@ -49,8 +49,19 @@ export function createMinions({ scene, spawnModel, MODELS, groundY, collide, wal
     look: (type, d) => view.look(type, d),
   });
 
+  // HUD: "2/3" on the ability button that raises minions (live count / cap), like Diablo's minion counter
+  let badge = null, badgeTxt = '';
+  function countBadge() {
+    const k = heroKit(), key = Object.keys(k).find(x => k[x]?.effect === 'raiseMinions');
+    const btn = key && document.getElementById('a' + key);
+    if (!btn) { if (badge) { badge.remove(); badge = null; badgeTxt = ''; } return; }
+    if (!badge || badge.parentNode !== btn) { badge?.remove(); badge = document.createElement('span'); badge.className = 'cnt';
+      badge.style.cssText = 'color:#b8ffcf;font-size:12px;right:auto;left:50%;transform:translateX(-50%);bottom:2px'; btn.append(badge); badgeTxt = ''; }
+    const t = rules.count('q') + '/' + (k[key].maxMinions ?? '?');
+    if (t !== badgeTxt) { badge.textContent = t; badgeTxt = t; }
+  }
   const api = {
-    rules, view,
+    rules, view, wards,
     handles: eff => kit.handles(eff),
     cast(a, aim) {
       if (isTown()) { toast('No raising the dead in town'); return false; }
@@ -68,6 +79,7 @@ export function createMinions({ scene, spawnModel, MODELS, groundY, collide, wal
     heroHit: e => rules.heroHit(e),
     update(dt) {
       if (!isTown()) rules.update(dt);
+      countBadge();
       view.update(rules, dt, { shieldUp: (wards().E?.shield || 0) > 0 });
     },
     clear() { rules.clear(); view.clear(); },
