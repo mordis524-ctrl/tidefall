@@ -1637,3 +1637,31 @@ Your class is your look (docs/design/REDESIGN.md "Class lines" + "Looks"), ready
 - Ratings: class lines data 9, model follows class 9, Class Master + branch screen 8.5, evolution screen 9, hero creation 9, dye tool 8.5, dye shader 9, Wardrobe 8.5, auras 8.5 (petals 8, runes 9, frost 8.5).
 - **Needs owner review**: evolution timing and music at real speed (headless runs slow); aura strength from the game camera (Petal Drift is subtle by design); the Class Master spot in town; town props close to the camera can poke into the branch screen's side previews; the knight stand-in's idle holds its arms out; Summoner has no `heldWeapon` so it shows the Oathblade (pre-existing); dye maps are auto-made: re-run tools/dyemap.py with `--set N=zone` on the real class models.
 - Next: run tools/dyemap.py on each Meshy class model as it lands and change `model` in js/data/classLines.js; branch kits via `kit` (Warrior line first); rare dye sources; Soul -> aura grants.
+
+## 2026-12-19 — Claude helper (Helper 2) - Class balance: own stats and level growth per class
+Branch `claude-balance`. Design, research, ChatGPT branch review and test tables: docs/design/CLASS_BALANCE.md.
+- **Problem fixed:** every class used the Warrior's 200 health / 22 damage (the class pick numbers were never read), and damage grew x1.12 per level, compounding (about 1,830 at level 40).
+- **New:** js/data/classStats.js holds each class's stats as `[level 1, gain per level, curve]`. The stats are health, damage, crit, crit damage, attack speed, move speed, regen, armor, healing received and pet power. It also has branch/evolution bonuses (`FORM_STATS`, e.g. Gladiator +damage/attack speed, Emperor +health/armor) and caps. Rules: js/heroStats.js (`classStatsAt`, `heroBase`).
+- Warrior level 1 is unchanged (200 / 22 / 12% crit / 2 regen, +25 health per level), so the bosses stay fair. Mage: least health, most damage by 40. Rogue: crits and speed. Ranger: balanced. Summoner: sturdy, low own damage, pet x1.25 → x2.5, +healing.
+- Stats are worked out fresh from class + level + form in `recalc` (and on level-up, and after a Class Master pick), with gear, stones and souls on top. Old saves' stored dmg/maxHp are replaced on load.
+- The class pick screen reads the same numbers and shows a "Grows:" line.
+- New st fields (added, none renamed): `st.base`, `st.critMul`, `st.as` (class + weapon attack speed), `st.dr` (class armor), `st.healBonus`, `st.petMul`.
+- Test links: https://mordis524-ctrl.github.io/tidefall/?play&wave=2&cls=mage · https://mordis524-ctrl.github.io/tidefall/?play&wave=2&cls=rogue&lvl=20 · https://mordis524-ctrl.github.io/tidefall/?play&wave=2&cls=summoner&lvl=40 · https://mordis524-ctrl.github.io/tidefall/?play&wave=2&cls=warrior&lvl=40 · https://mordis524-ctrl.github.io/tidefall/?play&wave=2&cls=ranger · https://mordis524-ctrl.github.io/tidefall/ (New Hero → class cards). Open the Bag (I) to see Damage and Health.
+- **Checked in headless Chrome:**
+  - All 5 classes at levels 1, 20 and 40 have their own real health and damage (table in the doc).
+  - Form bonuses at 40 (Gladiator, Champion, Emperor, Warlord, Necromancer, Lich King, Archon).
+  - Level-up in play (Rogue 165 → 183, Summoner 185 → 207).
+  - A wave-2 survival bot run for each class: none died, and the biggest single hit was 13.
+  - ?bossTest=captain Warrior still 200 / 28.
+  - Class pick screen. No page errors; lint clean.
+- **Ratings:** research + doc 9, data file 9, wiring 9, class pick 9, tests 8.5 (headless runs slowly, so real-speed feel is untested).
+- **Needs owner review:**
+  - How each class feels at real speed: is the Mage at 155 health too fragile in melee, and is the Rogue's crit damage too spiky?
+  - Old Warriors above about level 12 lose some damage (the old compounding growth ran away).
+  - Enemies only scale with wave, not hero level, so later zones need the "party" level mode.
+  - The Mage card still says "Coming soon" (`status: 'planned'`).
+- **Merge notes (shared files, tag `BALANCE:`):**
+  - js/main.js: import heroBase; recalc split into recalc + recalcStats (the souls `addSoulStats(g,st)` line is kept); level-up line; damageEnemy (crit damage, pet power); hurtPlayer (class armor after stones.onHurt); basic attack interval (`st.as`); 3 healing formulas (`st.healBonus`); Class Master `committed` → recalc(); test hook `globalThis.tfStats` (test heroes only).
+  - js/menus.js: class card numbers.
+  - js/data/classes.js: `startingStats` removed (only menus.js read it).
+  - Bag stats panel helper: the "Attack speed" row in js/stones/bagUi.js still reads `st.gb.as` (weapon only); `st.as` is the total. Defense could show `st.dr` next to the stones' `gb.def`.
