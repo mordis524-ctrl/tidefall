@@ -1,7 +1,7 @@
 {
  "model": "hero_warrior.glb",
- "lum": 0.0398,
- "share": 0.0478,
+ "lum": 0.0397,
+ "share": 0.0489,
  "color": "#4c3121",
  "note": "made by tools/hairmap.py; white = hair on top of the head"
 }

@@ -95,6 +95,8 @@ def main():
     ap.add_argument('--hairline', type=float, default=.66, help='on the face side, hair starts this far up the head (0 = chin level, 1 = top)')
     ap.add_argument('--back', type=float, default=.06, help='on the back of the head, hair reaches down to this height of the head')
     ap.add_argument('--side', type=float, default=.45, help='on the sides (by the ears and jaw), hair reaches down to this height')
+    ap.add_argument('--sideburns', type=float, default=.22, help='sideburns take the hair color down to this height of the head (1 = off)')
+    ap.add_argument('--burn-width', type=float, default=.38, help='how far out from the middle of the face (0..1) sideburns start')
     ap.add_argument('--brows', action='store_true', help='let the hair color reach the eyebrows too')
     ap.add_argument('--front', type=float, default=0, help='+1 if the model faces +Z, -1 if it faces -Z; 0 = find it from where the face skin is')
     ap.add_argument('--match', type=float, default=14, help='how close (Lab distance) a texel must be to some color found on top of the head')
@@ -151,6 +153,12 @@ def main():
     ref = np.median(lab[top], 0) if top.any() else np.array([25, 8, 12])
     hairline = args.hairline - (.12 if args.brows else 0)
     zone = np.where(front > .18, rel > hairline, np.where(front > -.12, rel > args.side, rel > args.back))
+    if args.sideburns < 1:   # sideburns: the outer edges of the face by the ears, above the jaw (chin stubble stays out)
+        dx = max(hv[:, 0].max() - hv[:, 0].min(), 1e-6)
+        fm = head & skin & (front > .25) & (rel > .25) & (rel < .7)   # centered on the face (the hair skews the head's own middle)
+        fc = float(np.median(pm[..., 0][fm])) if fm.sum() > 20 else cx
+        lateral = np.abs(pm[..., 0] - fc) / (dx / 2)
+        zone = zone | ((front > -.12) & (lateral > args.burn_width) & (rel > args.sideburns))
     hair = head & ~skin & ~whites & near & zone
     # tidy: drop specks, close small holes
     img = Image.fromarray((hair * 255).astype(np.uint8))

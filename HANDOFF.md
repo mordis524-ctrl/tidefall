@@ -1751,3 +1751,8 @@ Branch `claude-menus`. The owner picked "Tide Glass" (menu-styles.html?look=glas
 - Checked headless: idle at 5 moments (no arm clipping), Bag close-up with a sword, tabard front/back in black/red/white, town + Ice Caverns wave 2 load with no errors.
 - Ratings: idle 9, emblem 9 (on white cloth the wave is light grey: clean but low contrast).
 - Owner's fire enemy Meshy animation picks are in the test list doc (Meshy guide: fire enemy animations).
+
+## Dec 20 (late) – Claude: Warrior sideburns take the hair color
+- tools/hairmap.py: new sideburn rule. Hair-colored texels on the outer edges of the face by the ears (`--burn-width`, default .38 out from the middle of the FACE, which is found from the face skin because the hair skews the head's own middle) and above the jaw (`--sideburns`, default .22 of the head height; 1 = off) count as hair, on the face side and the sides of the head. Beard, stubble and brows stay natural. Warrior hair map rebuilt (default flags). hero_f and hero_m_robe were not rebuilt (their next rebuild picks up the rule).
+- Checked headless with the hair map shown in green from both sides and the front.
+- Rating: hair 9.
