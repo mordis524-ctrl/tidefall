@@ -1728,3 +1728,10 @@ Branch `claude-menus`. The owner picked "Tide Glass" (menu-styles.html?look=glas
 - **Dye emblems:** tools/dyemap.py now keeps light, pale shapes painted on the main cloth out of the dye (`--no-emblems` to turn off). Warrior dye map rebuilt: `python3 tools/dyemap.py assets/models/hero_warrior.glb --set 5=main --set 0=main --set 11=main --set 1=trim --set 7=trim --set 9=trim --set 6=metal`.
 - **Also:** preview puppets (Class Master side views) now play their idle instead of standing in the bind pose. dye-test.html: `?face` close-up and `?yaw=`.
 - Ratings: per-class grips 9, Warrior hair 9, robe hair 9, Rogue stand-in hair 8 (a few highlight specks), previews 9, emblem 9.
+
+## Dec 19 (end of session) – where things stand
+- Game-direction doc (dungeon runs + Horde mode, what to borrow from Diablo 4 / PoE / Stardew / WoW, endgame map of zones, Steam notes): https://claude.ai/artifact/AV4EkKCkwtKkkr3XbxHUFF
+- Owner's test list: https://claude.ai/artifact/VFbaqwNcaGiVW6QMurDDJb
+- Fire enemies picked (owner making them in Meshy): lava beetle (swarm, animate in code), salamander (ranged), basalt hammer brute (melee), flame skull (floating, no rig), brass armored knight = the Forge Tyrant's real model. Obsidian slab golem skipped for now.
+- Open from the owner: the tabard emblem may still blotch when dyeing (he'll send a screenshot; hard-refresh first), plus one more issue he noticed.
+- Next likely build: Ember Depths as the first dungeon run (3–5 rooms, elite room, treasure room, boss), then Horde mode with boons.
