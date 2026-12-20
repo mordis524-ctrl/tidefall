@@ -178,16 +178,16 @@ export function initMenus(h) {
   click('pauseClose', resume);
   // TRAVEL: travel owns the save and fade before leaving this pause screen.
   click('pTown', () => hooks.returnTown());
-  click('pSkills',()=>{show('skills');hooks.skills();});
+  click('pSkills',()=>{resume();hooks.openHub('skills');});   // HUB: opens the hub on its tab
   click('skillsBack',()=>show('pause'));
-  click('pWardrobe',()=>{show('wardrobe');hooks.wardrobe();});
+  click('pWardrobe',()=>{resume();hooks.openHub('looks');});
   click('wrBack',()=>show('pause'));
   click('pMaster',()=>{show('classMaster');hooks.classMaster();});
-  click('pPet', () => { show('pets'); hooks.renderPets(); });
+  click('pPet', () => { resume(); hooks.openHub('pets'); });
   click('pPetsBack', () => show('pause'));
   click('pStone', () => { show('stonecutter'); hooks.stonecutter(); });   // STONES
   click('stoneBack', () => show('pause'));   // STONES
-  click('pSouls', () => { show('souls'); hooks.souls?.(); });   // SOULS: Soul Altar / Spirit Medium / Codex
+  click('pSouls', () => { resume(); hooks.openHub('souls'); });   // SOULS: Soul Altar / Spirit Medium / Codex
   click('soulsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));
   click('pQuit', () => { hooks.quit(); openTitle(); });

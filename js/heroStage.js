@@ -67,7 +67,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
     new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false, toneMapped: false }));
   floor.visible = false; floor.renderOrder = -1; scene.add(floor);
   let iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
-  const keep = o => o === target || o === floor || o.isLight;   // lights stay on; everything else waits behind the backdrop
+  const keep = o => o === target || o === floor || o.isLight || (model && o === model.root);   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
   function isolateOn(fr) {
     if (!iso) {
       iso = true; saved = { bg: scene.background, fog: scene.fog };
@@ -101,6 +101,14 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       for (let i = 0; i < 4; i++) { corner.set(i & 1 ? box.max.x : box.min.x, 0, i & 2 ? box.max.z : box.min.z); r = Math.max(r, Math.hypot(corner.x - p.x, corner.z - p.z)); }
     });
     reach = Math.min(1.4, r);
+    if (iso && model) reach = Math.max(reach, 1.45);   // HUB: room for the pet beside him
+  }
+  // the previewed pet: beside the hero (Pets screen), or at his front right inside the hero window (HUB)
+  function placePet(dt, p) {
+    if (!model) return;
+    model.root.position.copy(p);
+    if (iso) { model.root.position.x += .85; model.root.position.z += .55; } else model.root.position.x += 1.35;
+    model.root.rotation.y = yaw; model.update(dt, false);
   }
   let on = false, dom = null, avoid = null, frame = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
   const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
@@ -141,6 +149,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       const fr = frame && frame.getBoundingClientRect();
       if (fr && fr.width && fr.height) {
         if (iso) isolateOn(fr);
+        placePet(dt, p);
         if ((reachT -= dt) <= 0) { measureReach(); reachT = .5; }
         // stand the hero in the middle of the frame, head to toe filling most of its height, but far enough back that
         // his reach (weapon included) fits the frame's width at any turn
@@ -159,10 +168,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
         return true;
       }
       const dist = Math.max(HEIGHT/FILL, selected ? 3.65/camera.aspect/Math.max(.3,1-avoid.getBoundingClientRect().right/innerWidth) : 0) / (2*tan);
-      if(model){
-        model.root.position.copy(p); model.root.position.x+=1.35;
-        model.root.rotation.y=yaw; model.update(dt,false);
-      }
+      placePet(dt, p);
       let cx = .5;
       if (avoid) { const r = avoid.getBoundingClientRect(); if (r.width && r.right < innerWidth * .65) cx = (r.right + innerWidth) / 2 / innerWidth; else if(r.left>0)cx=r.left/2/innerWidth; }
       const side = (2 * cx - 1) * tan * camera.aspect * dist;

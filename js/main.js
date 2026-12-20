@@ -70,7 +70,7 @@ import {renderSkills} from './skillUi.js';
 import {heroBase} from './heroStats.js';   // BALANCE: class base stats + level growth (js/data/classStats.js)
 import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
 import {createFireLooks} from './fire/fireLooks.js';   // FIRE: moving flames, embers and lava glow on the fire enemies
-import {equipWeapon} from './weapons.js';   // FIRE: enemies that hold a weapon (def.weapon)
+import {equipWeapon} from './weapons.js';import {createHub} from './hub.js';   // HUB: one inventory hub with tabs   // FIRE: enemies that hold a weapon (def.weapon)
 import {RUNS} from './data/runs.js';import {layoutRun} from './runs/runLayout.js';import {createRunDirector} from './runs/runDirector.js';import {createRunLooks} from './runs/runLooks.js';   // RUNS: dungeon runs (rooms, gates, treasure, boss)
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
@@ -127,7 +127,7 @@ cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}if(kl==='i'&&(running||inv.classList.contains('open'))){toggleInv();return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(running||inv.classList.contains('open'))){hubKey(hk);return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -481,7 +481,7 @@ function removeGround(gi){scene.remove(gi.g);gi.g.traverse(o=>{o.geometry?.dispo
 function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.pick=null;return;}sfx('pickup');if(!bossBeaten)run.items.push(gi.it);st.inv.push(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
 let toastT=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;toastT=1.6;}
 // STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
-const inv=$('inv');
+const inv=$('inv');let hub=null;   // HUB: set up below (createHub)
 // STATS: the real numbers from the last recalc, for the Bag's stats panel (js/stats/statsPanel.js splits them by source)
 function statsInfo(){return {st,hero,gear:hero?gearStats(hero,st.eq):{},pet:bonus,soul:soulBonus};}
 const bag=createBag({st,hero:()=>hero,recalc,toast,sfx,banner,wallet,stats:statsInfo,saveSoon:()=>{saveSoon=true;},   // STATS: stats
@@ -489,7 +489,7 @@ const bag=createBag({st,hero:()=>hero,recalc,toast,sfx,banner,wallet,stats:stats
 const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
-  if(o){held=false;showSheetStage();}else stage.hide();hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
+  if(o){held=false;showSheetStage();}else{stage.hide();hub?.reset();}hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
 function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true});}   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
@@ -632,12 +632,35 @@ function showSkills(){
   });
 }
 const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
+  if(inv.classList.contains('open')){showSheetStage();stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);return;}   // HUB: the pet stands beside the hero in the hero window
   stage.show({dom:$('pets'),avoid:$('pets').querySelector('.panel')});stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);
 },getHero:()=>hero,equipPet(id){if(!hero)return;equip(hero,id);setActivePet(petState(hero).active);saveSoon=true;},save:()=>{saveNow();},setPaused:p=>{paused=p;running=!p&&!!hero;},toast:t=>toast(t)});
 // SOULS: the Soul Altar / Spirit Medium / Soul Codex screen (Pause menu: Souls). Swaps, ranks and trades only in town.
 const soulUi=createSoulUi({getHero:()=>hero,inTown:()=>IS_TOWN,toast:t=>toast(t),save:()=>{saveNow();},
   changed:()=>{refreshBonuses(hero);recalc();renderInv();}});
+// HUB (Dec 20): the Bag screen is the inventory hub. Tabs: Bag, Skills, Souls, Pets, Minions, Looks (js/hub.js).
+// The old screens are moved into it while their tab is open; the hero window stays on the left for every tab.
+const HUB_KEYS={i:'bag',k:'skills',o:'souls',p:'pets'};
+hub=createHub({inv,pages:{
+  skills:{screen:'skills',open:showSkills},
+  souls:{screen:'souls',open:()=>soulUi.open()},
+  pets:{screen:'pets',open:()=>petUi.render()},
+  minions:{screen:'minionsPage',open:renderMinionPage},
+  looks:{screen:'wardrobe',open:()=>looks.wardrobe(hero,$('wardrobeBody'),()=>{saveNow();})},
+},onTab(id){if(id!=='pets')stage.preview(null);hideTip();if(id==='bag')renderInv();
+  if(inv.classList.contains('open'))requestAnimationFrame(showSheetStage);}});   // the hero window moves when the right page changes width
+function openHub(tab){if(!inv.classList.contains('open'))toggleInv(true);if(inv.classList.contains('open'))hub.select(tab);}
+function hubKey(tab){if(!inv.classList.contains('open'))openHub(tab);else if(hub.tab===tab)toggleInv(false);else hub.select(tab);}
+// Minions tab: who is up right now and how many the hero can raise (living list from js/minions/minionRules.js)
+function renderMinionPage(){const box=$('minionsBody');if(!box||!hero)return;
+  const k=kit||{},key=Object.keys(k).find(x=>k[x]?.effect==='raiseMinions'),army=Object.keys(k).find(x=>k[x]?.effect==='armyOfDead'),up=minions.rules.living();
+  const head=key?`<p class="mnHead"><b>${up.filter(m=>m.group==='q').length} of ${k[key].maxMinions??'?'}</b> skeletons raised<br><kbd>${key}</kbd> raises more${army?`, <kbd>${army}</kbd> calls the Army of the Dead`:''}</p>`
+    :`<p class="mnHead">Your class has no minions yet. The Necromancer line raises the dead.</p>`;
+  const rows=up.map(m=>`<li><span class="mnName">${m.def.name}${m.rank?` <i>Rank ${m.rank+1}</i>`:''}</span><span class="mnBar"><span style="width:${Math.round(100*m.hp/m.max)}%"></span></span><span class="mnHp">${Math.ceil(m.hp)} / ${Math.round(m.max)}</span>${m.life!=null?`<span class="mnLife">${Math.ceil(m.life)}s</span>`:''}</li>`).join('');
+  clearTimeout(renderMinionPage.t);if(hub?.tab==='minions'&&inv.classList.contains('open'))renderMinionPage.t=setTimeout(renderMinionPage,500);   // live health while the tab is open
+  box.innerHTML=head+(rows?`<ul class="mnList">${rows}</ul>`:key?'<p class="mnNone">None raised right now.'+(IS_TOWN?' Minions rest while you are in town.':'')+'</p>':'');}
 initMenus({
+  openHub,   // HUB: pause menu Skills / Pets / Souls / Wardrobe open the hub on that tab
   souls:()=>soulUi.open(),   // SOULS: Pause menu > Souls
   play:playSaved,
   canReturnTown:()=>!IS_TOWN,
