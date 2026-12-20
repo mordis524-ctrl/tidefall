@@ -26,7 +26,7 @@ const ONE = Q.get('m');
 // ?grip=x,y,z,size: try a hand placement for the held weapon on this model (rotation in degrees)
 if (Q.get('grip') && ONE) { const [x, y, z, sz] = Q.get('grip').split(',').map(Number); (GRIPS.models ??= {})[ONE] = { types: {}, items: { [ENEMIES[Object.keys(ENEMIES).find(t => ENEMIES[t].model === ONE)]?.weapon]: { pos: [0, 0, 0], rot: [x, y, z], size: sz || 1 } } }; }
 const lineup = ONE ? [[ONE, 0]] : [['lavaBeetle', -9], ['flameSkull', -5.5], ['salamander', -2], ['basaltBrute', 2.5], ['forgeTyrant', 8]];
-if (ONE) { const h = MODELS[ONE].height; camera.position.set(0, h * .7, h * 2.4 + 1.5); camera.lookAt(0, h * .5, 0); }
+if (ONE) { const df = ENEMIES[Object.keys(ENEMIES).find(t => ENEMIES[t].model === ONE)] || {}, h = MODELS[ONE].height + (df.hover || 0); camera.position.set(0, h * .7, h * 2.4 + 1.5); camera.lookAt(0, h * .55, 0); }
 else if (Q.has('top')) { camera.position.set(0, 16, 14); camera.lookAt(0, 1, 0); }
 else { camera.position.set(0, 4.5, 17); camera.lookAt(0, 1.6, 0); }
 const fire = Q.has('nofire') ? null : createFireLooks(scene);

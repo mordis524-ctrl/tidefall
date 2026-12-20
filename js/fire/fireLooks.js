@@ -14,7 +14,7 @@ import { MODELS } from '../models.js';
 const MAX = 2400;
 // particle presets: life (s), rise speed (m/s), size (m) start->end, color start->end (HDR, the game blooms), jitter
 const KIND = {
-  flame: { life: [.32, .55], up: [1.3, 2.1], size: [.55, .1], c0: [3.2, 2.2, .7], c1: [2.2, .45, .08], jit: .22, drag: 1.5 },
+  flame: { life: [.32, .55], up: [1.3, 2.1], size: [.46, .08], c0: [2.6, 1.35, .32], c1: [1.9, .32, .05], jit: .22, drag: 1.5 },
   embers: { life: [.9, 1.8], up: [.6, 1.3], size: [.07, .02], c0: [3.4, 1.7, .4], c1: [1.6, .3, .05], jit: .5, drag: .3 },
   drip: { life: [.35, .6], up: [-1.2, -.4], size: [.08, .03], c0: [3.4, 1.9, .5], c1: [1.8, .35, .05], jit: .35, drag: .2, grav: -6 },
   sparks: { life: [.35, .7], up: [2.5, 5], size: [.1, .03], c0: [3.6, 2.4, .9], c1: [2.2, .5, .1], jit: 3.2, drag: .6, grav: -9 },

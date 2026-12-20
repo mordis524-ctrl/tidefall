@@ -38,7 +38,7 @@ const MODELS={
     cuts:{attack:['Heavy_Hammer_Swing',.7,1.8],slam:['Charged_Ground_Slam',.7,2.7]}},
   salamander:{url:'assets/models/fire/salamander.glb',height:2.1,alias:{idle:'idle_02',cast:'charged_spell_cast'},cuts:{attack:['Crouch_Pull_and_Throw',2.45,4.4]}},
   lavaBeetle:{url:'assets/models/fire/lava_beetle.glb',height:.95},
-  flameSkull:{url:'assets/models/fire/flame_skull.glb',height:.9},
+  flameSkull:{url:'assets/models/fire/flame_skull.glb',height:1.15},
   // Ice Caverns enemies (owner's Meshy models). alias = extra names for clips (attack, idle).
   // LOOK: recolor / glow / sparkles are optional look fields for any model (see js/fx/enemyGlow.js).
   frostTitan:{url:'assets/models/frost_titan.glb',height:3.1,alias:{attack:'right_hand_sword_slash',idle:'walking'},
