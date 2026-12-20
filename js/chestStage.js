@@ -9,12 +9,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const CHEST_URL = 'assets/models/ui/chest.glb?v=2';   // bump v when the chest file changes, so browsers fetch the new one
 // SEAM: where the lid meets the base, as a share of the chest's height from the bottom (0 = floor, 1 = top).
 // Triangles above it become the lid, which swings open on a hinge along the back edge.
-const SEAM = .62, OPEN_ANGLE = 1.95, OPEN_MS = 700;
+export const SEAM = .62, OPEN_ANGLE = 1.95, OPEN_MS = 700;
 let chestModel;   // Promise of the loaded scene, shared by every opening
-const loadChest = () => chestModel ??= new GLTFLoader().loadAsync(CHEST_URL).then(g => g.scene);
+export const loadChest = () =>   // RUNS: also used by the treasure-room chest (js/runs/runLooks.js)
+  chestModel ??= new GLTFLoader().loadAsync(CHEST_URL).then(g => g.scene);
 
 // Split one mesh into base and lid by triangle center height (model space).
-function splitAtSeam(mesh, seamY) {
+export function splitAtSeam(mesh, seamY) {   // RUNS: exported for the treasure-room chest
   const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
   const pos = g.attributes.position, keep = { base: [], lid: [] };
   for (let i = 0; i < pos.count; i += 3) {

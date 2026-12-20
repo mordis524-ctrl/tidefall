@@ -1,0 +1,10 @@
+/* RUNS: dungeon-run room pips on the top bar (js/runs/runLooks.js) */
+#runPips { display: inline-flex; align-items: center; gap: 0; padding-inline: 10px; font-style: normal; }
+#runPips i { font-style: normal; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 50%;
+  font-size: 12px; line-height: 1; color: rgba(255, 236, 214, .55); background: rgba(20, 8, 20, .45); border: 1px solid rgba(255, 190, 120, .25); }
+#runPips b { width: 8px; height: 2px; background: rgba(255, 190, 120, .3); }
+#runPips i.done { color: #ffd98a; background: rgba(120, 60, 20, .55); border-color: rgba(255, 200, 110, .6); }
+#runPips i.now { color: #fff6e0; background: radial-gradient(circle, #ff8a2a 0%, #a8300e 80%); border-color: #ffd27a;
+  box-shadow: 0 0 10px rgba(255, 140, 40, .9); transform: scale(1.18); }
+#runPips i.elite.now { background: radial-gradient(circle, #ff5ab0 0%, #7a1450 80%); box-shadow: 0 0 10px rgba(255, 80, 180, .9); }
+#runPips i.boss { font-size: 13px; }
