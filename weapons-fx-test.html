@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidefall · Stoneword weapon looks</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1838; font-family: system-ui, sans-serif; color: #f3ecff; }
+  canvas { display: block; }
+  #bar { position: fixed; left: 10px; top: 8px; right: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; z-index: 2; }
+  #bar a, #bar button { color: #f3ecff; background: #3a2f66cc; border: 1px solid #8f7fd6; border-radius: 8px; padding: 4px 9px; text-decoration: none; cursor: pointer; font: inherit; }
+  #bar a.on { background: #8f7fd6; color: #1d1838; }
+  .lbl { position: fixed; transform: translate(-50%, 0); pointer-events: none; font-size: 12px; text-shadow: 0 1px 2px #000, 0 0 6px #000; white-space: nowrap; z-index: 1; }
+  .row { position: fixed; left: 12px; pointer-events: none; z-index: 1; max-width: 190px; text-shadow: 0 1px 2px #000; }
+  .row b { display: block; font-size: 15px; } .row small { font-size: 11px; opacity: .85; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// STONEWORD WEAPON LOOKS, side by side: every stoneword (rows) on several weapon types (columns), close up, turning
+// slowly and swinging now and then (the swing shows the trail). Same code as the game (js/fx/weaponFx.js).
+//   ?word=wildfire  one stoneword, bigger      ?still  no swings      ?wake  flash every look now and then
+//   ?bright         a sunny town-tile floor (looks must read on bright ground too)
+import * as T from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { renderer, scene, camera, sky, sun, hemi } from './js/core.js';
+import { WEAPONS, loadWeaponModel } from './js/weapons.js';
+import { STONEWORDS, STONEWORD_ORDER } from './js/data/stonewords.js';
+import { createWeaponLook } from './js/fx/weaponFx.js';
+
+const Q = new URLSearchParams(location.search), ONE = STONEWORDS[Q.get('word')] ? Q.get('word') : null;
+const STILL = Q.has('still'), WAKE = Q.has('wake'), BRIGHT = Q.has('bright');
+const words = ONE ? [ONE] : STONEWORD_ORDER;
+const kinds = ['oathblade', 'claymore', 'battleaxe', 'morningstar', 'dagger', 'crystalstaff', 'longbow'];
+const $ = id => document.getElementById(id);
+
+// links
+const bar = $('bar');
+const link = (txt, q, on) => { const a = document.createElement('a'); a.textContent = txt; a.href = '?' + q; if (on) a.className = 'on'; bar.append(a); };
+link('All', '', !ONE);
+for (const w of STONEWORD_ORDER) link(STONEWORDS[w].name, 'word=' + w, ONE === w);
+link('Bright floor', (ONE ? 'word=' + ONE + '&' : '') + 'bright', BRIGHT);
+link('Wake flash', (ONE ? 'word=' + ONE + '&' : '') + 'wake', WAKE);
+
+sky.visible = false; scene.fog = null; hemi.intensity = 1.4; sun.position.set(-4, 9, 7);
+scene.background = new T.Color(BRIGHT ? '#c9b48f' : '#2a2150');
+const gx = 1.55, gy = ONE ? 2.3 : 2.05, W = kinds.length, H = words.length;
+const back = new T.Mesh(new T.PlaneGeometry(40, 30), new T.MeshStandardMaterial({ color: BRIGHT ? '#d8bc92' : '#2a2150' }));
+back.position.z = -3; scene.add(back);
+camera.fov = 30;
+const fit = () => {
+  const w = (W - 1) * gx + 2.6, h = (H - 1) * gy + 2.6;
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  const d = Math.max(h / 2 / Math.tan(T.MathUtils.degToRad(camera.fov / 2)), w / 2 / Math.tan(T.MathUtils.degToRad(camera.fov / 2)) / camera.aspect) * 1.02;
+  camera.position.set(.55, 0, d); camera.lookAt(.55, 0, 0);
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+};
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), .6, .55, .88));   // the game's bloom
+composer.addPass(new OutputPass());
+fit(); addEventListener('resize', fit);
+
+// one cell = arm (swings) > pivot (grip at origin, blade up, like the hero's hand) > weapon model
+const cells = [];
+words.forEach((word, r) => {
+  const y = ((H - 1) / 2 - r) * gy - .55;
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<b>${STONEWORDS[word].name}</b><small>${STONEWORDS[word].weaponLook.name}: ${STONEWORDS[word].weaponLook.text}</small>`;
+  document.body.append(row);
+  cells.push({ row, y });
+  kinds.forEach((id, c) => {
+    const arm = new T.Group(); arm.position.set((c - (W - 1) / 2) * gx + 1.1, y, 0); scene.add(arm);
+    const pivot = new T.Group(); pivot.scale.setScalar(WEAPONS[id].length * (ONE ? 1.2 : 1)); arm.add(pivot);
+    const cell = { arm, pivot, word, id, phase: (r * 3 + c) * .37, fx: null };
+    cells.push(cell);
+    loadWeaponModel(id).then(({ obj }) => {
+      pivot.add(obj.clone(true));
+      cell.fx = createWeaponLook({ pivot, look: STONEWORDS[word].weaponLook, scene, bow: WEAPONS[id].hold === 'middle' });
+    }).catch(e => console.warn(e));
+    if (r === H - 1 || ONE) { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = WEAPONS[id].name; document.body.append(l); cell.lbl = l; }
+  });
+});
+
+const clock = new T.Clock(); let t = 0;
+const v = new T.Vector3();
+function frame() {
+  const dt = Math.min(.05, clock.getDelta()); t += dt;
+  for (const c of cells) {
+    if (c.row) { v.set(0, c.y + .55, 0).project(camera); c.row.style.top = ((-v.y + 1) / 2 * innerHeight - 30) + 'px'; continue; }
+    // slow turn, plus a quick swing every few seconds (the trail only shows on fast swings)
+    const ph = (t + c.phase) % 3.2;
+    c.arm.rotation.y = Math.sin(t * .6 + c.phase) * .7;
+    c.arm.rotation.z = STILL ? -.15 : ph < .28 ? -.15 + Math.sin(ph / .28 * Math.PI) * 1.6 : -.15;
+    if (WAKE && c.fx && Math.floor((t - dt + c.phase) / 4) !== Math.floor((t + c.phase) / 4)) c.fx.flash();
+    c.fx?.update(dt, {});
+    if (c.lbl) { v.set(c.arm.position.x, c.arm.position.y - .3, 0).project(camera); c.lbl.style.left = (v.x + 1) / 2 * innerWidth + 'px'; c.lbl.style.top = (-v.y + 1) / 2 * innerHeight + 'px'; }
+  }
+  composer.render(dt);
+  requestAnimationFrame(frame);
+}
+frame();
+globalThis.tfWeaponFxTest = { cells };
+</script>
+</body>
+</html>

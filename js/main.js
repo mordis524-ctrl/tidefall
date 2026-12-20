@@ -6,6 +6,7 @@ import {saveHero,newHero} from './save.js';
 import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
 import {initMenus,openPause,menuOpen,toTitle,closeMenus,openClassMaster} from './menus.js';   // LOOKS: Class Master screen
 import {createHeroStage} from './heroStage.js';
+import {createWeaponLooks} from './stones/weaponLooks.js';   // STONEFX:
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
 import {startMusic} from './music.js';
@@ -91,6 +92,7 @@ const heroModel=createHero(player);const looks=createLooksGame({scene,texture:gl
 let heroWalk=false;
 // Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
 const stage=createHeroStage({scene,camera,target:player,renderer});
+const weaponLooks=createWeaponLooks({scene,heroModel,player,sfx});globalThis.tfWeaponLooks=weaponLooks;   // STONEFX: stoneword looks on the held weapon (js/stones/weaponLooks.js)
 
 const st={hp:200,maxHp:200,lvl:1,xp:0,next:60,gold:0,dmg:22,buff:0,invuln:0,dead:false,
   cd:{Q:0,W:0,E:0,R:0,S:0},crit:.12,ms:0,regen:2,gb:{dmg:0,hp:0,crit:0,ms:0,regen:0},inv:[],eq:{},kills:0,pick:null,pots:2,potCd:0,hit:null,spin:0,spinTick:0,jump:null,dodge:null,swing:0,atkCd:0,target:null};
@@ -730,6 +732,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   // camera
   looks.update(dt,!!hero||!!showcase,!!hero&&running&&!paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:heroWalk&&running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0});   // STONEFX: on/off live as stones or weapons change
   if(editorTick){editorTick(dt,t);}
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
   else{

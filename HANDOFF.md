@@ -1687,3 +1687,27 @@ Branch `claude-fixes` (main merged in, incl. the class balance recalc split).
 - **Grip:** the old one-handed grip carries over and sits in the fist; owner fine-tunes in the Grip Editor.
 - Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen · https://mordis524-ctrl.github.io/tidefall/?lab · https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen
 - Ratings: model in game 9, moves 8.5 (cut points picked from frame strips; owner judges real speed), grip 8.5, dye zones 8.5.
+
+## 2026-12-19 — Claude helper (Helper 3) - Stoneword weapon looks
+Branch `claude-stonefx`. When a stoneword wakes, the weapon in the hero's hand changes look.
+- **Looks** (data: `weaponLook` on each stoneword in js/data/stonewords.js; draw code js/fx/weaponFx.js):
+  - Wildfire, *Living flame*: molten orange blade, flame tongues lick up it (the glow shell flickers outward), flames and embers rise off it.
+  - Frostbite Edge, *Rimed edge*: frosted ice-blue edge with winking glints, snow sparkles drift down, a breath of cold mist.
+  - Thunderspin, *Crawling sparks*: violet lightning veins flicker in the blade, little arcs crawl along it and leap off it, sparks spit out; doubles up while you spin.
+  - Undertow, *Pulling tide*: sea-teal water bands flow down the blade toward the hand, drips fall, bubbles rise.
+  - Stormcaller's Crown, *Storm crown*: storm-blue, gold-rimmed blade with a crown of 5 gold sparks circling the tip that zap down into it.
+  - All: a soft colored halo along the blade so the color reads from the game camera (it fades out when the camera is close, e.g. the Bag), a colored swing trail on fast swings only, and the hilt/grip stays plain. Fits any weapon by its own shape (swords, axes, maces, daggers, staffs glow above the hand, bows on both limbs). Particles are light (about 10-40 per look).
+- **Live on/off** (js/stones/weaponLooks.js): checks the equipped weapon every frame; stones set or taken out, weapon swapped, class model swapped: the look follows at once. Shows in the Bag close-up too (same hero model).
+- **Wake flourish:** when a stoneword wakes while playing (not on load, not when the same word just moves to a new weapon): the weapon flashes, a sparkle burst, and a wake sound (new in js/audio.js: wakeFire, wakeFrost, wakeStorm, wakeTide, wakeCrown). The first-ever discovery fanfare from the Tidestones work still plays too.
+- **Test page:** weapons-fx-test.html shows every stoneword on 7 weapon types side by side, turning and swinging (`?word=wildfire` one row bigger, `?bright` sunny floor, `?wake` flash now and then, `?still`).
+- **Test links:** https://mordis524-ctrl.github.io/tidefall/weapons-fx-test.html ·
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones=wildfire ·
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones=frostbiteEdge ·
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones=thunderspin ·
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones=undertow ·
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones=stormcallersCrown ·
+  fights: https://mordis524-ctrl.github.io/tidefall/?play&wave=2&stones=wildfire (any stoneword id works). Wake flash: open the Bag (I), take a stone out and put it back.
+- Checked in headless Chrome: all 5 looks in town and in wave 2 at game camera distance, swing, Bag close-up, Mage staff and Ranger bow, stone out = look off, stone back = look on + 1 flash, no flash on load; no page errors; lint clean.
+- Ratings: Wildfire 9, Frostbite Edge 8.5, Thunderspin 8.5, Undertow 8.5, Stormcaller's Crown 8.5, live on/off 9, wake flourish 8.5, test page 9.
+- **Needs owner review:** strength at real speed (headless runs at about 2 frames a second, so swing trails were only seen as rough fans); on the bright town floor the thin Oathblade looks are subtler than in combat zones; the crown's gold sparks are small from the overhead camera.
+- Merge notes: shared-file edits are tagged `// STONEFX:` — js/main.js (1 import, create `weaponLooks` after the hero stage, 1 update line after heroModel.update), js/audio.js (5 wake sounds), js/weapons.js (exports `loadWeaponModel` for the test page).

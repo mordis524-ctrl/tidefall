@@ -89,6 +89,8 @@ function loadProto(id) {
   });
   return protos[id];
 }
+// STONEFX: the normalized weapon model (grip at 0, blade along +Y, 1 long) for test pages (weapons-fx-test.html).
+export const loadWeaponModel = id => (WEAPONS[id] ? loadProto(id) : Promise.reject(new Error('no weapon ' + id)));
 
 // GRIP POSE: Meshy's animations keep the hands open, so the weapon hand is closed into a fist every frame,
 // after the animation has played (fist.apply()). The fist is built once from the hand's rest pose:
