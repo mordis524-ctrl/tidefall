@@ -17,8 +17,16 @@ export const EMBER_DEPTHS={
     ...[[-6,10],[6,8],[7,-7],[-5,-9],[-12,1],[11,-2],[0,3]].map(([x,z])=>({type:'cinderSeam',x,z})),
     {type:'motes',count:180,color:[3,.74,.16]},
     {type:'foundrySeal',x:0,z:-2},
-    {type:'slagFall',x:-11,z:-23},
-    {type:'slagFall',x:11,z:-23},
+    // EMBERLOOK: molten falls and a basalt column rim frame the floor; brass forge pipes and a pouring crucible
+    {type:'lavaFall',x:-11,z:-24,width:4.5,height:10},
+    {type:'lavaFall',x:11,z:-24,width:4.5,height:10},
+    {type:'lavaFall',x:27,z:2,width:4,height:8,rot:-90},
+    {type:'lavaFall',x:-27,z:-4,width:4,height:8,rot:90},
+    {type:'basaltRim'},
+    {type:'slagScatter'},
+    {type:'brassPipes',x:-8.5,z:-16.9,length:5},
+    {type:'brassPipes',x:6.8,z:-16.9,length:4.5},
+    {type:'crucible',x:14.3,z:-13.2},
     ...workshopPieces
   ]
 };

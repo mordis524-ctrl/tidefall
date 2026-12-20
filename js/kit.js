@@ -1,5 +1,6 @@
 import { FORGE_KIT } from './kit/forgeKit.js';
 import { FIRE_KIT } from './kit/fireKit.js';
+import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
 import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 // THE WORLD KIT: every placeable piece of the world, by name.
@@ -219,6 +220,7 @@ export const KIT = {
 // ChatGPT's ice pieces keep their names; town pieces get a "town" prefix (townForge, townGate...) so they never clash.
 Object.assign(KIT, ICE_KIT, ORCHARD_KIT, TIDE_KIT, FIRE_KIT, FORGE_KIT);
 Object.assign(KIT, CAVE_KIT);
+Object.assign(KIT, EMBER_KIT);   // EMBERLOOK
 Object.assign(KIT, TREE_KIT);
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
