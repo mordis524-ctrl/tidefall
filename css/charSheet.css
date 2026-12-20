@@ -18,14 +18,9 @@ html body #inv.open::before{content:'';position:fixed;inset:0;z-index:-1;pointer
 /* both pages share the Storybook paper */
 #inv>section{
  position:relative;pointer-events:auto;isolation:isolate;
- background:var(--blossoms) left top/auto clamp(64px,10vh,104px) no-repeat,
-  var(--sprig) right bottom/auto clamp(52px,8vh,82px) no-repeat,
-  radial-gradient(ellipse at 20% 5%,#fff3bb66,transparent 60%),var(--paper) center/100% 100%,#f3d79f;
- border:3px solid #99633d;border-radius:20px 12px 24px 15px;
- box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,inset 0 0 22px #85431d5c,3px 5px #d6ac71,5px 7px #764930,0 16px 22px #26162c7d;
  padding:clamp(14px,2.2vh,26px) clamp(18px,1.8vw,34px);
- animation:unfold .29s ease-out;
 }
+/* TIDEGLASS: parchment removed; glass in css/tideglass.css */
 html body #inv h3{font:700 clamp(30px,2.3vw,42px)/1.1 Fraunces,Georgia,serif;color:#613848;text-shadow:0 2px #fff0be;
  margin:0 0 clamp(8px,1.4vh,16px);display:flex;justify-content:center;align-items:baseline;gap:14px}
 html body #inv h3 #invX{position:absolute;right:16px;top:10px;background:none;border:0;color:#71364c;font:700 36px/1 Nunito;

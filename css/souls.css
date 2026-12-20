@@ -4,26 +4,9 @@ body:has(#souls.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#treasu
 #souls.screen.dim{background:radial-gradient(ellipse at 50% 30%,#6b2f8a40,transparent 60%),#160b24b8}
 #souls .panel{
  position:relative;isolation:isolate;width:min(1200px,95vw);max-height:94vh;overflow:auto;display:grid;gap:12px;align-content:start;
- background:var(--sprig) right bottom/auto clamp(58px,9vh,90px) no-repeat,
-  radial-gradient(ellipse at 50% 0%,#c79cff2e,transparent 55%),radial-gradient(ellipse at 20% 5%,#fff3bb66,transparent 60%),var(--paper) center/100% 100%,#f3d79f;
- color:var(--ink-brown);font:400 var(--body)/1.25 Nunito,sans-serif;
- border:3px solid #99633d;border-radius:20px 12px 24px 15px;padding:clamp(20px,3vh,40px) clamp(24px,2.4vw,50px);
- box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,inset 0 0 22px #85431d5c,3px 5px #d6ac71,5px 7px #764930,-4px 8px #b78b58,0 16px 22px #26162c7d;
- scrollbar-color:#88523b #f4d69f;animation:unfold .29s ease-out;
+ font:400 var(--body)/1.25 Nunito,sans-serif;padding:clamp(20px,3vh,40px) clamp(24px,2.4vw,50px);
 }
-/* Cloth buttons, same as the Storybook menus (css/storybook.css). The trailing :not(#cHair button) only lifts the
-   rule above css/ui-kit.css's framed buttons, exactly like storybook.css does. */
-body #souls button:where(:not(.altarSlot,.soulRow)):not(#cHair button){
- --cloth:linear-gradient(#94c6ad,#357869 11%,#235955 75%,#163b40 94%,#caad68);
- border:0;border-radius:0;box-shadow:none;min-height:clamp(46px,6vh,64px);padding:8px 22px;
- background:linear-gradient(#ffda8d,#ffda8d) center 12%/84% 1px no-repeat,linear-gradient(#edc580,#edc580) center 88%/84% 1px no-repeat,var(--cloth);
- color:#fff9df;text-shadow:0 2px 2px #30192b99;font:700 var(--fine)/1.16 Nunito,sans-serif;
- clip-path:polygon(0 7%,15% 3%,55% 5%,85% 1%,100% 6%,97% 52%,100% 95%,78% 99%,29% 96%,0 98%,3% 50%);cursor:pointer;transition:transform .14s;filter:none;
- &.alt,&.cl{--cloth:linear-gradient(#8c759c,#634968 14%,#462d52 90%,#af8563)}
- &.on{--cloth:linear-gradient(#ffd98f,#ba6829 12%,#89391e 86%,#5d2b29);color:#fff}
- &:enabled:is(:hover,:focus-visible){--cloth:linear-gradient(#ffc3ae,#b34c68 15%,#862e57 84%,#55263a);transform:translateY(-3px)}
- &:disabled{opacity:.55;cursor:default}
-}
+/* TIDEGLASS: parchment and cloth buttons removed; glass look in css/tideglass.css + css/tideglass-screens.css */
 #souls .acts button{font:700 var(--fine)/1.1 Nunito}
 body #souls #soulsBack{justify-self:center;min-width:280px;font-size:var(--action)}
 
