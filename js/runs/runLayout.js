@@ -4,6 +4,7 @@
 // point, spawn points), gates (one per corridor) and kit pieces (the floor piece + each room's decor).
 const SHAPES = {               // x and z stretch of each floor shape
   round: [1, 1], small: [1, 1], wide: [1.25, .82], long: [.8, 1.25],
+  hall: [.62, 1.5],            // Dec 20: a long narrow hall (enemies come at you down its length)
 };
 function rand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // distance from the centre of an (rx, rz) ellipse to its edge along unit direction (ux, uz)

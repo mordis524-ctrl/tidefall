@@ -74,7 +74,8 @@ export const APPLEBELL_GREEN = {
     at('townMarketStall',-9.5,17,{yaw:Math.PI}),
     at('townMarketStall',9.5,17,{yaw:Math.PI}),
     at('townSignpost',2.35,14.5),
-    at('townSmallTree',-4.15,13.9,{scale:1.25}),at('townSmallTree',4.3,14,{scale:1.25}),
+    // Dec 20: the two trees by the arrival path were big enough to hide the hero's first steps: smaller and a bit wider apart
+    at('townSmallTree',-5.2,14.3,{scale:.9}),at('townSmallTree',5.3,14.4,{scale:.9}),
     at('townSignpost',4.8,-17,{rot:180}),
     // Warm lighting and small resting pockets along the streets.
     ...[[-4,-19],[4,-19],[-3.65,-4.78],[3.65,-4.78],[-3.75,9.48],[3.75,9.48],
