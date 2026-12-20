@@ -1,7 +1,8 @@
 // TITLESCENE: the title screen's living backdrop, a 3D scene built in code from the game's own kit.
 // A fairytale keep on a sea cliff at magical dusk: lit windows, a waterfall pouring into a gently rolling sea,
 // blossom trees with lanterns, glowing flowers, drifting petals and motes, sky lanterns rising over the water,
-// painted cel clouds, stars and a crescent moon. The camera drifts slowly and leans a little toward the mouse.
+// painted cel clouds, stars and a crescent moon, and a lighthouse on its own rock sweeping its beam over the sea
+// (js/title/lighthouse.js). The camera drifts slowly on its own (no mouse lean: the owner found it disorienting).
 //
 // Wiring (both tagged TITLESCENE):
 //   js/menus.js  calls titleBackdrop(true/false) as screens change, and disposeTitleScene() when a game starts.
@@ -16,6 +17,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { KIT } from '../kit.js';
 import { toonOf, scene as gameScene } from '../core.js';
+import { makeLighthouse } from './lighthouse.js';
+import { makeButterfly } from '../fx/butterflyLook.js';
 import { U, FOG, makeSky, makeSea, makeCliff, makeFoam, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, soft } from './titleArt.js';
 
 let want = false, S = null;            // S = the built scene (null until the title first shows)
@@ -41,6 +44,7 @@ export function disposeTitleScene() {
 // ------------------------------------------------------------------------------------------------ layout
 const CASTLE = [24, -40];               // the keep's island (x, z)
 const CLIFF_H = 13;
+const LIGHT = [58, -46];                // the lighthouse's rock (x, z): right of the keep, against the bright horizon
 const SUN = new THREE.Vector3(.1, .06, -1).normalize();
 const MOON = new THREE.Vector3(.55, .3, -1).normalize();
 const ISLES = [                          // x, z, top radius, height above the sea, seed, flare
@@ -70,11 +74,9 @@ function build(renderer) {
     const c = makeCliff({ radius: r, height: h + 2, seed, flare, sea: 2, grass: seed === 3 ? '#5fae6a' : '#6aa87a' });
     c.position.set(x, -2, z); c.rotation.y = seed; scene.add(c);
   }
-  // a little lighthouse with a turning beacon on the far isle
-  const lh = new THREE.Group(); lh.position.set(-34, 8.3, -96); lh.scale.setScalar(.42); scene.add(lh);
-  KIT.tower(ctxFor(lh), { x: 0, z: 0, height: 9, roof: 'A' });
-  const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: '#ffd38a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  beacon.position.set(-34, 8.3 + 9 * .42 - .9, -96); beacon.scale.setScalar(5); scene.add(beacon);
+  // the lighthouse on its own rock (js/title/lighthouse.js)
+  { const c = makeCliff({ radius: 6.2, height: 6, seed: 29, flare: 1.5, sea: 2, grass: '#6aa87a' }); c.position.set(LIGHT[0], -2, LIGHT[1]); c.rotation.y = 1.1; scene.add(c); }
+  const lh = makeLighthouse({ x: LIGHT[0], z: LIGHT[1], top: 4.3, yaw: -.25, scale: 1.25 }); scene.add(lh.group, lh.world);
 
   // ---------- the keep on its cliff
   const top = CLIFF_H + .35;
@@ -112,7 +114,7 @@ function build(renderer) {
   const fgR = makeCliff({ radius: 10, height: 5.4, seed: 13, flare: 1.15, sea: 2, grass: '#62b46c' }); fgR.position.set(FR[0], -2, FR[1]); scene.add(fgR);
   const fgL = makeCliff({ radius: 12, height: 5, seed: 17, flare: 1.15, sea: 2, grass: '#5aa866' }); fgL.position.set(FL[0], -2, FL[1]); scene.add(fgL);
   const fgTop = 3.75, fgTopL = 3.35;
-  { const t = new THREE.Group(); t.position.set(FR[0] - 2, fgTop, FR[1] - 1); t.rotation.y = 2.2; scene.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 421, petals: 160, skipRng: 0, vines: false }); }
+  { const t = new THREE.Group(); t.position.set(FR[0] + 4, fgTop, FR[1] - 1.5); t.rotation.y = 2.2; scene.add(t);   /* pushed right so the lighthouse stands clear */ KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 421, petals: 160, skipRng: 0, vines: false }); }
   { const t = new THREE.Group(); t.position.set(FL[0] + 3, fgTopL, FL[1] - 4); t.rotation.y = .4; t.scale.setScalar(.9); scene.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 433, petals: 120, skipRng: 0, vines: false }); }
   { const g = new THREE.Group(); g.position.set(FR[0] - 6.5, fgTop, FR[1] + 4); scene.add(g); KIT.townLampPost(ctxFor(g), { x: 0, z: 0, yaw: -.8 }); }
   const onTop = (cx, cz, r, y) => rr => { const a = rr() * 6.28, d = Math.sqrt(rr()) * r; return [cx + Math.cos(a) * d, y, cz + Math.sin(a) * d]; };
@@ -128,6 +130,9 @@ function build(renderer) {
     { c: [foot[0], 0, foot[1]], r: 6, n: 26, color: '#7ff4ff', h: 6 },
     { c: [FL[0] + 2, fgTopL, FL[1]], r: 9, n: 30, color: '#9fe8ff', h: 5 },
   ]); scene.add(motes);
+  // the blue butterfly (the game's secret) drifting over the right headland's flowers, in a slow looping path
+  const fly = makeButterfly({ size: 1.1, glow: 1.4 }); scene.add(fly.root);
+  const flyAt = tt => { const a = tt * .32; return [FR[0] - 8.5 + Math.sin(a) * 2.6, fgTop + 2.3 + Math.sin(a * 2.3) * .45 + Math.sin(tt * 3.1) * .08, FR[1] + 1.5 + Math.sin(a * 2) * 1.4]; };
   const skyLanterns = makeSkyLanterns(18, { x: [-40, 10], z: [-70, -10], y: [1, 40] }); scene.add(skyLanterns);
 
   // ---------- light: warm low sun, violet sky fill, pink rim from behind
@@ -141,20 +146,17 @@ function build(renderer) {
   scene.traverse(o => { if (o.isMesh && o.material && !o.material.isShaderMaterial) o.material = toonOf(o.material); });
 
   // still pieces share a handful of materials: merge them into a few big meshes (hundreds of draw calls -> dozens)
-  const live = new Set([...anim.banners.map(b => b.m), ...anim.torches.flatMap(tc => [tc.fl, tc.sp]), skyLanterns, clouds]);   // tree lanterns hang still here
+  const live = new Set([fly.root, ...lh.live, ...anim.banners.map(b => b.m), ...anim.torches.flatMap(tc => [tc.fl, tc.sp]), skyLanterns, clouds]);   // tree lanterns hang still here
   bake(scene, live);
 
   // ---------- post: own bloom pass on the shared renderer
   const size = renderer.getSize(new THREE.Vector2());
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .55, .45, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .68, .5, .95);   // Dec 20: a little more glow on windows, lamps, the lighthouse composer.addPass(bloom); composer.addPass(new OutputPass());
   let w = 0, h = 0;
 
-  // ---------- camera: slow drift around a fixed view, a gentle push-in on open, a little mouse parallax
+  // ---------- camera: slow drift around a fixed view and a gentle push-in on open (no mouse lean)
   const base = new THREE.Vector3(-3, 9, 40), look = new THREE.Vector3(14, 11, -40);
-  const mouse = new THREE.Vector2(), lean = new THREE.Vector2();
-  const onMove = e => mouse.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5);
-  addEventListener('pointermove', onMove);
   let t = 0, intro = 0, probe = null;
   const tmp = new THREE.Vector3();
   document.body.classList.add('titleLive');
@@ -164,14 +166,14 @@ function build(renderer) {
     r.getSize(size); if (size.x !== w || size.y !== h) { w = size.x; h = size.y; composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     // wide screens see more; narrow ones pull back a bit so the keep stays in frame
     const back = Math.max(0, 1.6 - cam.aspect) * 14;
-    lean.lerp(mouse, 1 - Math.exp(-dt * 2));
     const e = 1 - Math.pow(1 - intro, 3);
-    cam.position.set(base.x + Math.sin(t * .045) * 3.2 - lean.x * 2.2 - back * .3, base.y + Math.sin(t * .07) * .5 + lean.y * .9 + (1 - e) * 1.6, base.z + Math.cos(t * .045) * 1.4 + (1 - e) * 7 + back);
-    tmp.copy(look); tmp.x += Math.sin(t * .03) * 1.2 + lean.x * 1.2 - back * .9; tmp.y += lean.y * -.4;
+    cam.position.set(base.x + Math.sin(t * .045) * 3.2 - back * .3, base.y + Math.sin(t * .07) * .5 + (1 - e) * 1.6, base.z + Math.cos(t * .045) * 1.4 + (1 - e) * 7 + back);
+    tmp.copy(look); tmp.x += Math.sin(t * .03) * 1.2 - back * .9;
     cam.lookAt(tmp);
     sky.position.copy(cam.position);
     clouds.userData.update(t, cam); skyLanterns.userData.update(t);
-    beacon.material.opacity = .55 + .45 * Math.max(0, Math.sin(t * 1.3)); beacon.scale.setScalar(4 + 2 * Math.max(0, Math.sin(t * 1.3)));
+    lh.update(t, cam);
+    { const p = flyAt(t), q = flyAt(t + .05); fly.root.position.set(...p); fly.root.rotation.y = Math.atan2(-(q[0] - p[0]), -(q[2] - p[2])); fly.update(dt, { flap: 7, open: .3 }); }
     for (const tc of anim.torches) { const f = .75 + .25 * Math.sin(t * 13 + tc.ph) * Math.sin(t * 7.3 + tc.ph * 2); tc.l.intensity = 20 + f * 12; tc.fl.scale.set(1, .8 + f * .4, 1); tc.sp.material.opacity = .55 + f * .35; }
     for (const b of anim.banners) { const p = b.m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = b.base[i * 3 + 1], x = b.base[i * 3]; p.array[i * 3 + 2] = b.base[i * 3 + 2] + Math.sin(t * 2.4 + y * 1.6 + x) * .14 * (-y / 2.8); } p.needsUpdate = true; }
     handles.driftFireflies?.(t);
@@ -184,7 +186,6 @@ function build(renderer) {
   }
 
   function dispose() {
-    removeEventListener('pointermove', onMove);
     document.body.classList.remove('titleLive');
     // never free anything the game world is still using (kit pieces share some geometry, materials and textures)
     const keepSet = new Set();

@@ -7,7 +7,8 @@ import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
 import {initMenus,openPause,menuOpen,toTitle,closeMenus,openClassMaster} from './menus.js';   // LOOKS: Class Master screen
 import {titleFrame} from './title/titleScene.js';   // TITLESCENE: 3D title backdrop
 import {createHeroStage} from './heroStage.js';
-import {createBossChest} from './bossChest.js';   // BOSSCHEST: the glowing chest a boss leaves behind
+import {createBossChest} from './bossChest.js';
+import {createBlueButterfly} from './secrets/blueButterfly.js';   // BUTTERFLY: the secret blue butterfly (looks only for now)   // BOSSCHEST: the glowing chest a boss leaves behind
 import {createWeaponLooks} from './stones/weaponLooks.js';   // STONEFX:
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
@@ -112,6 +113,7 @@ const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2
 function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function press(e,first){if(!running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
+  if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
   if(first){const en=pickEnemy(p);if(en){st.target=en;moving=false;return;}}
   if(st.target&&!first)return;
@@ -512,6 +514,9 @@ function revealTreasure(){
 }
 $('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
 // BOSSCHEST: the chest a boss leaves (js/bossChest.js); opening it plays the treasure reveal
+// BUTTERFLY: always somewhere quiet in town, sometimes in a combat zone (?butterfly forces one). It does nothing yet:
+// clicking it only startles it; touched() is the hook for the secret the owner will decide later.
+const butterfly=EDIT?null:createBlueButterfly({scene,groundY,walkable,zone:ZONE,isTown:IS_TOWN,hooks:{touched(){}}});globalThis.tfButterfly=butterfly;
 const bossChest=createBossChest({scene,groundY,burst,ringFx,sfx,walkable,collide,onOpen:()=>revealTreasure()});globalThis.tfBossChest=bossChest;   // for automated checks
 $('bagBtn').addEventListener('click',()=>toggleInv());$('sndBtn').textContent=volumeLabel();$('sndBtn').addEventListener('click',()=>{cycleVolume();$('sndBtn').textContent=volumeLabel();});$('invX').addEventListener('click',()=>toggleInv(false));
 // Gear no longer drops from enemies: every piece comes from the boss treasure at the end of the run.
@@ -800,7 +805,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
   // TRAVEL: dynamically spawned victory portal uses the same animation kit.
   travel.tick(t);
-  bossChest.update(running?dt:0,t,player.position);   // BOSSCHEST: glow, walk-up / click to open
+  bossChest.update(running?dt:0,t,player.position);
+  butterfly?.update(running?dt:0,player.position);   // BUTTERFLY   // BOSSCHEST: glow, walk-up / click to open
   driftPetals(t);
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;
   for(const tc of torches){const f=.75+.25*Math.sin(t*13+tc.ph)*Math.sin(t*7.3+tc.ph*2);tc.l.intensity=20+f*12;tc.fl.scale.set(1,.8+f*.4,1);tc.sp.material.opacity=.55+f*.35;}

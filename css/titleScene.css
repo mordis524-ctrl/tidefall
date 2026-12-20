@@ -3,7 +3,11 @@
 body #title,body #select{background:radial-gradient(ellipse at 70% 90%,#ff9d7a55,transparent 60%),linear-gradient(#241a55,#7d4fb4 55%,#f08fae 85%,#ffb184)}
 body.titleScene #title,body.titleScene #select{background:transparent}
 /* a soft shade behind the left-hand panel so the menu reads on the bright sky, nothing more */
-body.titleScene #title{background:linear-gradient(90deg,#140a2a66 0%,#140a2a33 28%,transparent 48%)}
+body.titleScene #title{background:radial-gradient(ellipse 80% 75% at 64% 42%,transparent 58%,#10052a80 100%),linear-gradient(90deg,#140a2a66 0%,#140a2a33 28%,transparent 48%)}
+/* Dec 20 (owner: make the title pop): a soft vignette above (depth), and the logo gets a warm glow with a slow gold glint */
+body.titleScene #title h1{background:linear-gradient(105deg,transparent 40%,#fffdf2 50%,transparent 60%) -150% 0/250% 100% no-repeat,linear-gradient(180deg,#fffbe9 0%,#ffe3a0 40%,#e0a64e 72%,#b67a32 100%);
+ -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 8px #000c) drop-shadow(0 0 22px #ffb54a55);animation:logoGlint 7s ease-in-out 1.5s infinite}
+@keyframes logoGlint{0%,62%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}
 body.titleScene #select::before{background:#0a0c2a55}
 /* Settings / confirm opened from the title also sit over the backdrop: keep the game HUD hidden there too */
 body.titleScene #top,body.titleScene #bottom,body.titleScene #lootL,body.titleScene #bossBar,body.titleScene #dmg,body.titleScene #banner,body.titleScene #lowhp{visibility:hidden}
