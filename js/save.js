@@ -41,6 +41,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
 import {syncSkills} from './skills.js';
 import {petState} from './pets/eggs.js';
 import {migrateStones} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
+import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
 function fillDefaults(h) {
   const d = {
     cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
@@ -61,6 +62,7 @@ function fillDefaults(h) {
   h.overflow??=[];
   petState(h);syncSkills(h);
   migrateStones(h);   // STONES
+  soulState(h);   // SOULS: adds hero.souls to old and new heroes
   return h;
 }
 

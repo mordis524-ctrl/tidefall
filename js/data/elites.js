@@ -1,0 +1,31 @@
+// ELITES: rare, tougher versions of normal enemies. Every number here is tunable; js/elites.js reads it.
+// Colors are plain 0..1 hex colors (the outline and glow stay readable under bloom; nothing goes above ~1).
+export const ELITE_RULES = {
+  chance: 1 / 40,        // chance that a normal wave spawn is an elite (?elite makes it 1)
+  twoTraitChance: .35,   // chance of a second trait
+  size: 1.3,             // model size multiplier
+  hp: 3,                 // health multiplier
+  dmg: 1.25,             // damage multiplier (all traits)
+  xp: 3,                 // xp multiplier
+  gold: 3,               // gold multiplier (coins dropped)
+  soulChance: 1 / 25,    // its own enemy soul
+  stoneChance: 1 / 4,    // a Tidestone (Tidestones helper's rollTidestone, through a guarded hook)
+  outlineWidth: 1.6,     // outline thickness compared with normal enemies
+};
+
+// Elite title for each enemy type: the name over its head is "<trait prefix> <title>" (e.g. "Frenzied Shellback").
+export const ELITE_TITLES = {
+  sailor: 'Bosun', archer: 'Sharpshooter', skeleton: 'Bonecaller', crab: 'Shellback',
+  frostTitan: 'Rimeguard', frostColossus: 'Glacierheart',
+};
+
+// Traits. The first trait picked is the main one: it colors the outline, glow and name prefix.
+export const ELITE_TRAITS = {
+  frenzied: { name: 'Frenzied', prefix: 'Frenzied', color: '#ff4a32', atkCd: .55, speed: 1.2 },
+  frost:    { name: 'Frost-Touched', prefix: 'Frostbound', color: '#5ad2ff', slow: .45, slowSeconds: 2.2 },
+  shielded: { name: 'Shielded', prefix: 'Warded', color: '#ffd23c', hits: 4 },
+  vampiric: { name: 'Vampiric', prefix: 'Bloodthirsty', color: '#e0285a', heal: 1.5 },  // heals this many times the damage it deals
+  splitting:{ name: 'Splitting', prefix: 'Splitting', color: '#7cf05a', at: .5, childSize: .78 },
+  molten:   { name: 'Molten', prefix: 'Molten', color: '#ff8a1e', every: .4, radius: 1.05, life: 4, damage: 5, tick: .5 },
+};
+export const TRAIT_ORDER = Object.keys(ELITE_TRAITS);

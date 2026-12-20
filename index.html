@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/reveal.css">
 <link rel="stylesheet" href="css/charSheet.css">
 <link rel="stylesheet" href="css/stones.css">
+<link rel="stylesheet" href="css/souls.css">
 </head>
 <body>
 <div id="load">Lighting the lanterns…</div>
@@ -130,6 +131,8 @@
     <button id="pPet" type="button" class="alt">Pets</button>
     <!-- STONES: the Stonecutter, town only (js/stones/stoneUi.js) -->
     <button id="pStone" type="button" class="alt" hidden>Stonecutter</button>
+    <!-- SOULS: Soul Altar, Spirit Medium (town), Soul Codex (js/souls/soulUi.js) -->
+    <button id="pSouls" type="button" class="alt">Souls</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
     <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
@@ -146,6 +149,8 @@
 <!-- STONES: the Stonecutter (town service) -->
 <div id="stonecutter" class="screen dim"><div class="panel wide"><h2>The Stonecutter</h2><div id="stoneBody"></div><button id="stoneBack" type="button">Back</button></div></div>
 <div id="hatch" class="screen dim"><div class="panel"></div></div>
+<!-- SOULS: js/souls/soulUi.js fills #soulsBody; css/souls.css -->
+<div id="souls" class="screen dim"><div class="panel wide"><div id="soulsBody"></div><button id="soulsBack" type="button">Back</button></div></div>
 <div id="settings" class="screen dim">
   <div class="panel">
     <h2>Settings</h2>

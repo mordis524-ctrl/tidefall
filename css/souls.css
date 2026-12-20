@@ -1,0 +1,113 @@
+/* SOULS: Soul Altar / Spirit Medium / Soul Codex (js/souls/soulUi.js). Storybook paper, with a fortune-teller's
+   velvet table, a crystal ball and tarot-style soul cards. Shares the Storybook fonts and art (css/storybook.css). */
+body:has(#souls.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#treasureBtn){visibility:hidden}
+#souls.screen.dim{background:radial-gradient(ellipse at 50% 30%,#6b2f8a40,transparent 60%),#160b24b8}
+#souls .panel{
+ position:relative;isolation:isolate;width:min(1200px,95vw);max-height:94vh;overflow:auto;display:grid;gap:12px;align-content:start;
+ background:var(--sprig) right bottom/auto clamp(58px,9vh,90px) no-repeat,
+  radial-gradient(ellipse at 50% 0%,#c79cff2e,transparent 55%),radial-gradient(ellipse at 20% 5%,#fff3bb66,transparent 60%),var(--paper) center/100% 100%,#f3d79f;
+ color:var(--ink-brown);font:400 var(--body)/1.25 Nunito,sans-serif;
+ border:3px solid #99633d;border-radius:20px 12px 24px 15px;padding:clamp(20px,3vh,40px) clamp(24px,2.4vw,50px);
+ box-shadow:inset 0 0 0 7px #f7d69355,inset 0 0 0 9px #97623378,inset 0 0 22px #85431d5c,3px 5px #d6ac71,5px 7px #764930,-4px 8px #b78b58,0 16px 22px #26162c7d;
+ scrollbar-color:#88523b #f4d69f;animation:unfold .29s ease-out;
+}
+/* Cloth buttons, same as the Storybook menus (css/storybook.css). The trailing :not(#cHair button) only lifts the
+   rule above css/ui-kit.css's framed buttons, exactly like storybook.css does. */
+body #souls button:where(:not(.altarSlot,.soulRow)):not(#cHair button){
+ --cloth:linear-gradient(#94c6ad,#357869 11%,#235955 75%,#163b40 94%,#caad68);
+ border:0;border-radius:0;box-shadow:none;min-height:clamp(46px,6vh,64px);padding:8px 22px;
+ background:linear-gradient(#ffda8d,#ffda8d) center 12%/84% 1px no-repeat,linear-gradient(#edc580,#edc580) center 88%/84% 1px no-repeat,var(--cloth);
+ color:#fff9df;text-shadow:0 2px 2px #30192b99;font:700 var(--fine)/1.16 Nunito,sans-serif;
+ clip-path:polygon(0 7%,15% 3%,55% 5%,85% 1%,100% 6%,97% 52%,100% 95%,78% 99%,29% 96%,0 98%,3% 50%);cursor:pointer;transition:transform .14s;filter:none;
+ &.alt,&.cl{--cloth:linear-gradient(#8c759c,#634968 14%,#462d52 90%,#af8563)}
+ &.on{--cloth:linear-gradient(#ffd98f,#ba6829 12%,#89391e 86%,#5d2b29);color:#fff}
+ &:enabled:is(:hover,:focus-visible){--cloth:linear-gradient(#ffc3ae,#b34c68 15%,#862e57 84%,#55263a);transform:translateY(-3px)}
+ &:disabled{opacity:.55;cursor:default}
+}
+#souls .acts button{font:700 var(--fine)/1.1 Nunito}
+body #souls #soulsBack{justify-self:center;min-width:280px;font-size:var(--action)}
+
+/* ---------- header: the Medium's crystal ball ---------- */
+#souls .medium{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+#souls .medium h2{font:700 clamp(34px,2.8vw,54px)/1.05 Fraunces,Georgia,serif;color:#5a2d5e;text-shadow:0 2px #fff0be;margin:0;text-align:left}
+#souls .medium .say{margin:4px 0 0;font:700 var(--fine)/1.3 Nunito;color:#6a3b5c;font-style:italic}
+#souls .ball{position:relative;width:96px;height:112px}
+#souls .ball b{position:absolute;left:4px;top:0;width:88px;height:88px;border-radius:50%;overflow:hidden;
+ background:radial-gradient(circle at 34% 28%,#fffbe8 0 7%,transparent 18%),radial-gradient(circle at 50% 60%,#9fe6ff 0,#7b4ad1 45%,#2a1450 80%);
+ box-shadow:0 0 22px #b88cff,0 0 4px #fff inset,inset -10px -12px 22px #1a0a3a;animation:ballGlow 3.2s ease-in-out infinite}
+#souls .ball b:after{content:'';position:absolute;inset:-20%;background:conic-gradient(from 0deg,transparent,#d6b8ff55,transparent 40%,#8ff0ff44,transparent 70%);animation:swirl 7s linear infinite}
+#souls .ball:after{content:'';position:absolute;left:14px;bottom:0;width:68px;height:28px;border-radius:8px 8px 14px 14px;
+ background:linear-gradient(#e4b05a,#9a6428 60%,#5e3a1c);box-shadow:0 3px 0 #3d2412}
+@keyframes ballGlow{50%{box-shadow:0 0 34px #d0b0ff,0 0 4px #fff inset,inset -10px -12px 22px #1a0a3a}}
+@keyframes swirl{to{transform:rotate(360deg)}}
+#souls .purse{display:grid;gap:6px;justify-items:end}
+#souls .purse span{font:700 var(--fine)/1 Nunito;color:#fff4d2;background:linear-gradient(#5a3470,#3a1f4c);border:2px solid #d9a85a;border-radius:18px;padding:8px 16px;white-space:nowrap}
+
+/* ---------- tabs ---------- */
+#souls .soulTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#souls .soulTabs button{flex:1 1 150px;max-width:240px}
+#souls .soulNote{margin:4px 0;font:700 var(--fine)/1.3 Nunito;color:#5b3550;text-align:center}
+#souls .soulNote.big{font-size:var(--body);padding:30px 10px}
+
+/* ---------- orbs ---------- */
+.soulOrb{--c:#9fe6ff;--s:58px;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);border-radius:50%;
+ background:radial-gradient(circle at 36% 30%,#fff 0 8%,transparent 22%),radial-gradient(circle,#fffdf4 0 18%,var(--c) 52%,color-mix(in srgb,var(--c) 40%,#1b0d2b) 100%);
+ box-shadow:0 0 14px var(--c),0 0 30px color-mix(in srgb,var(--c) 60%,transparent),inset 0 -6px 10px #2a114466;animation:orbBob 3s ease-in-out infinite}
+.soulOrb i{font:700 calc(var(--s)*.46)/1 Georgia,serif;font-style:normal;color:#2b1440;text-shadow:0 0 6px #fff,0 0 2px #fff}
+.soulOrb.big{--s:84px}
+.soulOrb.dark{background:radial-gradient(circle at 40% 35%,#4a3f58 0,#15101d 70%);box-shadow:0 0 0 2px #2a2233,inset 0 -6px 10px #000;animation:none}
+.soulOrb.dark i{color:#05030a;text-shadow:0 0 1px #6c6177}
+.soulOrb.hollow{background:#2a183a55;box-shadow:inset 0 0 0 3px #e8c67a88;animation:none}
+.soulOrb.hollow i{color:#f0d79a;text-shadow:none}
+@keyframes orbBob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.soulOrb,#souls .ball b,#souls .ball b:after{animation:none}}
+
+/* ---------- altar: a velvet table, boss soul in the middle, five minion souls in a ring ---------- */
+#souls .altarWrap{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;margin-top:8px}
+#souls .altar{--R:clamp(118px,11vw,160px);position:relative;width:calc(var(--R)*2 + 120px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#ffffff14 0 1px,transparent 2px) 0 0/26px 26px,radial-gradient(circle at 50% 45%,#6d2f7e,#3b1550 58%,#220b30 100%);
+ box-shadow:0 0 0 6px #c99545,0 0 0 9px #6b3f1f,0 10px 24px #2a103a99,inset 0 0 40px #12041d}
+#souls .altar:before{content:'';position:absolute;inset:16%;border-radius:50%;border:2px dashed #e7c07a77}
+#souls.screen button.altarSlot{border:0;border-image:none;text-shadow:none;position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:0;padding:0;cursor:pointer;
+ background:radial-gradient(circle,#2c143d,#1a0b26);box-shadow:0 0 0 3px #b98a46;display:grid;place-items:center;min-height:0;transition:transform .15s,box-shadow .15s}
+#souls.screen button.altarSlot.ring{transform:rotate(var(--a)) translate(var(--R)) rotate(calc(var(--a)*-1))}
+#souls.screen button.altarSlot.center{width:124px;height:124px;margin:-62px 0 0 -62px;box-shadow:0 0 0 4px #e0b25a,0 0 26px #d6a0ff88}
+#souls.screen button.altarSlot:is(:hover,:focus-visible){filter:none;box-shadow:0 0 0 4px #ffe29a,0 0 22px #ffe29a}
+#souls.screen button.altarSlot.sel{box-shadow:0 0 0 5px #ffd36a,0 0 26px #ffd36a}
+#souls.screen button.altarSlot em{position:absolute;bottom:-6px;font:700 var(--fine)/1 Fraunces,serif;font-style:normal;color:#ffe3a2;background:#3b1b4b;border:2px solid #d9a85a;border-radius:10px;padding:2px 8px}
+#souls .altarSide h3{margin:0 0 8px;font:700 clamp(24px,1.9vw,34px)/1.1 Fraunces,serif;color:#5a2d5e}
+#souls .soulNow{display:flex;gap:14px;align-items:center;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#3b1b4bdd;color:#fff0d2}
+#souls .soulNow b{display:block;font:700 var(--body) Nunito;color:#ffd98a}
+#souls .soulNow small,#souls .soulRow small{display:block;font:700 var(--fine)/1.25 Nunito}
+#souls .soulPick{display:grid;gap:8px;max-height:44vh;overflow:auto;padding:2px 4px 2px 0}
+#souls.screen button.soulRow{border-image:none;text-shadow:none;display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:0;padding:8px 14px;border-radius:14px;cursor:pointer;
+ background:#fff3d4cc;border:2px solid #c39c6d;color:#4a2d3a;box-shadow:none;font:inherit}
+#souls .soulRow b{display:block;font:700 var(--body) Nunito;color:#4d2850}
+#souls .soulRow em{margin-left:auto;font:700 var(--fine) Nunito;font-style:normal;color:#8b4a2a;white-space:nowrap}
+#souls.screen button.soulRow:enabled:is(:hover,:focus-visible){filter:none;border-color:#8a3e6a;background:#fff8e4;transform:translateY(-2px)}
+#souls.screen button.soulRow.on{opacity:1;border-color:#d9a85a;background:#f3e0b0;cursor:default}
+#souls.screen button.soulRow.clearSlot{justify-content:center;font:700 var(--fine) Nunito;color:#6a3b5c}
+
+/* ---------- tarot-style cards (ranks, trade) ---------- */
+#souls .soulCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:12px}
+#souls .soulCard{--c:#9fe6ff;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;padding:12px 14px;border-radius:14px;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 35%,transparent) 0 6px,transparent 6px),#fff1cfd9;border:2px solid #c39c6d}
+#souls .soulCard b{display:block;font:700 var(--body) Nunito;color:#4d2850}
+#souls .soulCard .rk{display:block;font:700 var(--fine) Nunito;color:#8b4a2a}
+#souls .soulCard small{display:block;font:700 var(--fine)/1.25 Nunito;color:#4a2d3a}
+#souls .soulCard small.next{color:#2e6a5e}
+#souls .soulCard .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#souls .soulCard .acts button{flex:1 1 180px}
+#souls .soulCard.unknown{opacity:.8;background:#d9c8a8aa}
+
+/* ---------- codex ---------- */
+#souls .codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+#souls .codexCard{--c:#6c6177;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;padding:16px 12px 14px;border-radius:18px 18px 12px 12px;min-height:250px;
+ background:radial-gradient(circle at 50% 22%,#ffffff10,transparent 50%),linear-gradient(#3a2148,#211029);border:3px solid #7d6a55;color:#d8cbe0;
+ box-shadow:inset 0 0 0 4px #00000033}
+#souls .codexCard.found{border-color:#e0b25a;background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--c) 40%,transparent),transparent 55%),linear-gradient(#4a2560,#261131);color:#fff0d6}
+#souls .codexCard b{font:700 var(--body)/1.15 Fraunces,Georgia,serif;color:#ffe2a0}
+#souls .codexCard:not(.found) b{color:#b8a9c4}
+#souls .codexCard .rk{font:700 var(--fine) Nunito;color:#c9a7e8}
+#souls .codexCard small{font:700 var(--fine)/1.25 Nunito}
+@media (max-width:1100px){#souls .altarWrap{grid-template-columns:1fr;justify-items:center}#souls .soulCards{grid-template-columns:1fr}}

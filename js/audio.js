@@ -101,10 +101,24 @@ const SOUNDS = {
   roar: () => { tone({ type: 'sawtooth', f: 110, f2: 55, dur: 1.4, a: .08, peak: .16 }); tone({ type: 'sawtooth', f: 117, f2: 60, dur: 1.4, a: .08, peak: .12 }); noise({ dur: 1.4, a: .1, peak: .2, type: 'bandpass', f: 380, f2: 180, q: .8 }); },
   freeHits: () => { [784, 988, 1175].forEach((f, i) => tone({ f, dur: .3, peak: .07, delay: i * .07 })); },
   heartbeat: () => { tone({ type: 'sine', f: 62, f2: 40, dur: .14, peak: .5 }); tone({ type: 'sine', f: 58, f2: 38, dur: .16, peak: .38, delay: .2 }); },
+  // ELITES and SOULS (js/elites.js, js/souls/)
+  eliteSpawn: () => { tone({ type: 'sawtooth', f: 98, f2: 196, dur: .55, a: .05, peak: .1 }); tone({ type: 'sawtooth', f: 104, f2: 208, dur: .55, a: .05, peak: .07 });
+    tone({ type: 'triangle', f: 880, dur: .18, peak: .07, delay: .42 }); tone({ type: 'triangle', f: 740, dur: .3, peak: .07, delay: .58 }); noise({ dur: .7, a: .1, peak: .12, type: 'lowpass', f: 300, f2: 1800 }); },
+  eliteSplit: () => { noise({ dur: .3, peak: .25, type: 'bandpass', f: 600, f2: 200, q: 1.2 }); tone({ type: 'sine', f: 300, f2: 120, dur: .3, peak: .2 }); },
+  soulChime: () => { [1175, 1568, 2349].forEach((f, i) => tone({ f, dur: .9, a: .02, peak: .05, delay: i * .12 })); },
+  soulGet: () => { [784, 1047, 1319].forEach((f, i) => tone({ type: 'triangle', f, dur: .45, peak: .09, delay: i * .06 })); noise({ dur: .4, peak: .04, type: 'highpass', f: 6000 }); },
+  soulFirst: () => { [523, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone({ type: 'triangle', f, dur: .7, peak: .09, delay: i * .08 })); tone({ f: 262, dur: 1.4, a: .1, peak: .08 }); noise({ dur: .9, a: .2, peak: .05, type: 'highpass', f: 5000 }); },
+  soulRank: () => { [392, 523, 659, 784, 1047].forEach((f, i) => tone({ type: 'sine', f, dur: .6, peak: .09, delay: i * .07 })); tone({ type: 'triangle', f: 196, dur: .9, a: .05, peak: .1 }); },
+  soulRelease: () => { [1319, 988, 784].forEach((f, i) => tone({ f, dur: .6, a: .03, peak: .06, delay: i * .1 })); noise({ dur: .8, a: .2, peak: .05, type: 'bandpass', f: 2400, f2: 600, q: .7 }); },
+  soulPlace: () => { tone({ type: 'sine', f: 330, f2: 660, dur: .3, peak: .1 }); tone({ f: 1320, dur: .5, peak: .05, delay: .12 }); },
+  soulGhost: () => { tone({ type: 'sine', f: 440, f2: 330, dur: .9, a: .15, peak: .07, detune: 12 }); tone({ type: 'sine', f: 660, f2: 495, dur: .9, a: .15, peak: .05 }); },
+  soulCannon: () => { [0, .22, .44].forEach(d => { tone({ type: 'sine', f: 70, f2: 40, dur: .35, peak: .35, delay: d }); noise({ dur: .25, peak: .2, type: 'lowpass', f: 900, f2: 200, delay: d }); }); },
+  soulFire: () => { noise({ dur: .6, peak: .35, type: 'lowpass', f: 2400, f2: 300 }); tone({ type: 'sawtooth', f: 120, f2: 50, dur: .5, peak: .12 }); },
+  soulTide: () => { noise({ dur: 1, a: .15, peak: .2, type: 'bandpass', f: 400, f2: 1600, q: .6 }); [523, 659, 784].forEach((f, i) => tone({ f, dur: .7, peak: .08, delay: .2 + i * .08 })); },
 };
 
 // Throttle: the same sound can't restart faster than this (seconds).
-const GAP = { iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05 };
+const GAP = { iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25 };
 const last = {};
 
 export function sfx(name) {
