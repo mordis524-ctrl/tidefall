@@ -40,6 +40,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
 }
 import {syncSkills} from './skills.js';
 import {petState} from './pets/eggs.js';
+import {migrateStones} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 function fillDefaults(h) {
   const d = {
     cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
@@ -59,6 +60,7 @@ function fillDefaults(h) {
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
   h.overflow??=[];
   petState(h);syncSkills(h);
+  migrateStones(h);   // STONES
   return h;
 }
 

@@ -1,4 +1,4 @@
-import {picture} from './itemArt.js';
+// STONES: item pictures are drawn by js/stones/bagUi.js now
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
 import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
@@ -30,7 +30,7 @@ import { forgeFloor } from './boss/forgeProps.js';
 import { bossLooks } from './boss/bossStandIns.js';
 import { openBossTestPanel } from './boss/bossTestPanel.js';
 import { BOSS_KITS } from './data/bossKits.js';
-import { modelFor, armorFor } from './data/gear.js';
+import { modelFor } from './data/gear.js';
 import './data/abilityOverrides.js';   // Ability Lab edits, applied over the default ability and animation data
 import { openAbilityLab } from './abilityLab.js';
 import { addBow, animateAttack } from './enemyMotion.js';
@@ -44,9 +44,12 @@ import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
 import { spawnStats, attackScale, legendaryChance, RULES } from './data/creatorStats.js';
 import { ENEMIES } from './data/enemies.js';
-import { RAR,SLOTS,PREFIX,STAT,NAMED,OFFHAND,TWO_HANDED,HANDS,weaponNamesFor } from './data/items.js';
+import { RAR,SLOTS,TWO_HANDED } from './data/items.js';
 import { CLASSES } from './data/classes.js';
-import { planEquip,settle,gearStats,slotKeys,sheetKeys,keyLabel,handsText,cantUse,twoHanded,powers } from './equip.js';
+import { gearStats } from './equip.js';
+// STONES: one weapon + Tidestones (js/stones/, js/fx/stoneFx.js): Bag UI, combat effects, drops, the Stonecutter.
+import {createBag} from './stones/bagUi.js';import {createStoneCombat} from './stones/stoneCombat.js';import {createStoneFx} from './fx/stoneFx.js';
+import {bossLoot} from './stones/weaponDrops.js';import {renderStonecutter} from './stones/stoneUi.js';import {fitSockets} from './stones/stoneRules.js';import {stoneTestKit} from './stones/testKit.js';
 import {firstBoss} from './save.js';
 import {award,claimOverflow} from './treasure.js';
 import {wallet,openTreasure,showBossEggs} from './treasureUi.js';
@@ -192,8 +195,6 @@ const BOSS_TEST=PARAMS.has('bossTest');let godMode=false;
 const GRIP=PARAMS.has('grip');
 // POSE EDITOR (?pose): bone corrections for the hero and pets (js/poseEditor.js). EDITING = either editor is open.
 const POSE=PARAMS.has('pose'),EDITING=GRIP||POSE;
-// TEST SHORTCUT ?armor=knightHelmet,gildedChest: wear armor pieces from js/data/armor.js (not wired to items yet).
-const TEST_ARMOR=(PARAMS.get('armor')||'').split(',').filter(Boolean);
 let boss=null,bossBeaten=false,shake=0;const teles=[],tides=[];
 const anchorM=toonOf(new THREE.MeshStandardMaterial({color:'#4a4f5c',metalness:.6,roughness:.4}));
 function buildAnchor(){const a=new THREE.Group();
@@ -252,9 +253,9 @@ function updBossSys(dt){const pp=player.position;for(const b of Object.values(BR
     if(Math.abs(w.pos)>23){scene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();tides.splice(i,1);}}
   if(boss){const f=Math.max(0,boss.hp/boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
-  const extra=Math.min(TREASURE.maxBonusGear,Math.floor(run.kills/TREASURE.killsPerGear))+(run.died?0:TREASURE.flawlessGear);
-  const gear=[namedItem('lastWatch'),makeItem(rng()<TREASURE.epicChance?'epic':'rare'),...Array.from({length:extra},()=>makeItem())];
-  award(heroSnapshot(),run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type},gear,!quickHero&&firstBoss(e.type),rng);
+  // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
+  const loot=bossLoot(rng,{kinds:CLASSES[hero?.cls||'warrior']?.weapons,level:wave,legendary:legendaryChance(ZONE.id),run});
+  award(heroSnapshot(),run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type},loot.gear,!quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=hero.inv;st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;for(const b of Object.values(BRAINS))b.clear();
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
@@ -328,6 +329,16 @@ const engine = createAbilityEngine({
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;moving=false;st.target=null;},
 });
+// STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
+const stones=createStoneCombat({st,rng,
+  origin:()=>({x:player.position.x,z:player.position.z}),
+  targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
+  alive:e=>!e.dead,slowed:e=>e.slowT>0,
+  hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
+  heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')));},
+  slow:(e,f,sec)=>{e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
+  freeze:(e,sec)=>{e.stun=Math.max(e.stun,sec);sfx('freeze');},
+  look:createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player}),toast,sfx});
 // Lab dummies: a few Sailors that never die, never move and never attack, placed in front of the hero.
 function labDummies(n){for(const e of enemies)if(e.lab){scene.remove(e.g);e.dead=1;}
   const px=player.position.x,pz=player.position.z;
@@ -354,7 +365,8 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.sp
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
-  e.hp-=d;num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
+  e.hp-=d;if(!petHit)stones.onHit(e,d,crit);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
+  num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
   if(e.hp<=0)killEnemy(e);}
@@ -363,41 +375,23 @@ function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
 function killEnemy(e){
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
+  stones.onKill(e);   // STONES: Wildfire
   sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp((e.def?e.def.xp:12)+wave*2);if(e.def?.boss){saveNow();return;}
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,Math.floor(R(3,8)+wave));
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
 // ================= items (one definition each, data-driven) =================
-const pick=a=>a[Math.floor(rng()*a.length)];
-function rollRarity(){const r=rng();if(r>=1-legendaryChance(ZONE.id))return 'legendary';return r<.5?'common':r<.8?'magic':r<.94?'rare':'epic';}
-// Off-hand drops only roll kinds the hero's class can hold; a class with none never gets off-hand drops.
-// TEST SHORTCUT ?gear=Runeblade,Kite Shield: equips those item names on the throwaway Tester hero (to see models in hand).
-function testGear(){const list=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).filter(Boolean);if(!list.length){recalc();return;}
-  for(const name of list){const kind=Object.keys(OFFHAND).find(k=>OFFHAND[k].names.includes(name));
-    const slot=kind?'off':SLOTS.weapon.names.includes(name)?'weapon':Object.keys(SLOTS).find(s=>SLOTS[s].names.includes(name));if(!slot)continue;
-    const it={name,rar:'rare',slot,icon:(kind?OFFHAND[kind]:SLOTS[slot]).i,stats:{dmg:1}};if(slot==='weapon')it.hands=TWO_HANDED.includes(name)?2:1;if(kind)it.kind=kind;st.eq[slot]=it;}
-  recalc();}
+// STONES: weapons are made in js/stones/weaponDrops.js (one weapon slot, sockets by rarity).
+// TEST SHORTCUT ?gear=Runeblade: equips that weapon (by base name) on the throwaway Tester hero (to see models in hand).
+function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n));
+  if(name)st.eq.weapon=fitSockets({name,rar:'rare',slot:'weapon',icon:SLOTS.weapon.i,hands:TWO_HANDED.includes(name)?2:1,stats:{dmg:1,as:0}});
+  if(PARAMS.has('stones')){stoneTestKit(hero,st,PARAMS.get('stones'),{kinds:CLASSES[hero.cls]?.weapons,rng});globalThis.tfStones={combat:stones,st,hero:()=>hero,enemies,player};}   // ?stones / ?stones=wildfire: test Tidestones
+  recalc();renderInv();}
 // BASIC ATTACK: range, speed and (for casters) the projectile come from the hero's class (basicAttack in js/data/classes.js).
 const basicAttack=()=>CLASSES[hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;
-const offKinds=()=>CLASSES[hero?.cls||'warrior']?.offhand||[];
-function makeItem(rk,slot){rk=rk||rollRarity();slot=slot||pick(Object.keys(SLOTS).filter(k=>k!=='off'||offKinds().length));
-  const kind=slot==='off'?pick(offKinds().length?offKinds():Object.keys(OFFHAND)):null;
-  const R0=RAR[rk],S=kind?OFFHAND[kind]:SLOTS[slot],lv=Math.max(1,wave);const stats={};
-  const name=pick(slot==='weapon'?weaponNamesFor(CLASSES[hero?.cls||'warrior']?.weapons):S.names),two=slot==='weapon'&&TWO_HANDED.includes(name);
-  const base=slot==='weapon'?'dmg':S.base||'hp';
-  stats[base]=base==='dmg'?Math.round((4+lv*1.5)*R0.m*(slot==='weapon'?(two?HANDS.twoHandDamage:1):S.w))
-    :base==='crit'?Math.max(1,Math.round((3+lv*.2)*R0.m*S.w))/100
-    :base==='regen'?Math.max(.1,Math.round((.6+lv*.12)*R0.m*S.w*10)/10)
-    :Math.round((10+lv*4)*R0.m*S.w);
-  const pool=['dmg','hp','crit','ms','regen'].filter(k=>!(k in stats));
-  for(let i=0;i<R0.a&&pool.length;i++){const k=pool.splice(Math.floor(rng()*pool.length),1)[0];
-    stats[k]=k==='dmg'?Math.round(2+lv*.8):k==='hp'?Math.round(8+lv*3):k==='crit'?Math.round(R(2,5))/100:k==='ms'?Math.round(R(3,6))/100:Math.round(R(1,2.5)*10)/10;}
-  const it={name:pick(PREFIX[rk])+' '+name,rar:rk,slot,icon:S.i,stats};
-  if(slot==='weapon')it.hands=two?2:1;if(kind)it.kind=kind;
-  return it;}
-function namedItem(id){const d=NAMED[id];return {...d,stats:{...d.stats}};}
-function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name),armor:[...new Set([...TEST_ARMOR,armorFor(st.eq.chest?.name),armorFor(st.eq.head?.name)].filter(Boolean))]});const g=gearStats(hero,st.eq);
-  st.dmg+=g.dmg-st.gb.dmg;st.maxHp+=g.hp-st.gb.hp;st.crit+=g.crit-st.gb.crit;st.ms+=g.ms-st.gb.ms;st.regen+=g.regen-st.gb.regen;st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
+// STONES: the weapon is the only gear (no armor look); gearStats adds the socketed Tidestones (js/equip.js).
+function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});const g=gearStats(hero,st.eq),o=st.gb||{};
+  st.dmg+=g.dmg-(o.dmg||0);st.maxHp+=g.hp-(o.hp||0);st.crit+=g.crit-(o.crit||0);st.ms+=g.ms-(o.ms||0);st.regen+=g.regen-(o.regen||0);st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
 function dropItem(it,x,z){sfx(['rare','epic','legendary'].includes(it.rar)?'lootRare':'loot');const col=new THREE.Color(RAR[it.rar].c);const g=new THREE.Group();
@@ -411,58 +405,11 @@ function dropItem(it,x,z){sfx(['rare','epic','legendary'].includes(it.rar)?'loot
 function removeGround(gi){scene.remove(gi.g);gi.g.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});gi.l.remove();gLoot.splice(gLoot.indexOf(gi),1);}
 function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.pick=null;return;}sfx('pickup');if(!bossBeaten)run.items.push(gi.it);st.inv.push(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
 let toastT=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;toastT=1.6;}
-// tooltip
-const tip=$('tip');
-function statLines(it,cls){return Object.entries(it.stats).map(([k,v],i)=>`<div class="${i?'a':'s'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');}
-function showTip(it,e,cmp){const R0=RAR[it.rar];const hands=handsText(it);
-  let h=`<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot].n}${hands?' · '+hands:''}</div>${statLines(it)}`;
-  const no=cmp&&cantUse(hero,st.eq,it);if(no)h+=`<div class="dn">${no}</div>`;
-  const eq=st.eq[it.slot==='off'?'off':slotKeys(it.slot)[0]];
-  if(cmp&&eq!==it){const keys=new Set([...Object.keys(it.stats),...Object.keys(eq?eq.stats:{})]);let rows='';
-    for(const k of keys){const d=(it.stats[k]||0)-(eq?eq.stats[k]||0:0);if(Math.abs(d)<1e-6)continue;const v=Math.round(Math.abs(d)*100)/100;
-      rows+=`<div class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${STAT[k].f(v).replace('+','')} ${STAT[k].n}</div>`;}
-    h+=`<hr><div class="t">${eq?'Compared to equipped':'Nothing equipped in this slot'}</div>${rows}`;}
-  if(it.flavor)h+=`<div class="f">${it.flavor}</div>`;
-  tip.innerHTML=h;tip.prepend(picture(it));tip.style.borderColor=R0.c;tip.style.display='block';moveTip(e);}
-function moveTip(e){const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+16,y=e.clientY+12;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+hh>innerHeight-8)y=innerHeight-hh-8;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';}
-function hideTip(){tip.style.display='none';}
-addEventListener('pointermove',e=>{if(tip.style.display==='block')moveTip(e);});
-// inventory UI
+// STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
 const inv=$('inv');
-const fresh=new Set();   // items that just arrived from the treasure: they glow in the bag for a few seconds
-function slotBtn(it,label,area){const b=document.createElement('button');b.type='button';b.className='slot'+(it?'':' empty');if(area)b.style.gridArea=area;
-  if(it){b.dataset.rarity=it.rar;b.append(picture(it));const c=RAR[it.rar].c;b.style.borderColor=c;b.style.boxShadow=`inset 0 0 14px ${c}66`;b.setAttribute('aria-label',it.name);}else b.textContent=label||'';return b;}
-function renderInv(){
-  $('wallet').textContent=hero?wallet(hero):'';
-  // the treasure button only shows while gear is still waiting to go in the bag
-  const waiting=hero?.overflow?.length||0;$('pastTreasure').hidden=!waiting;$('pastTreasure').textContent='Treasure waiting · '+waiting;
-  // character sheet: armor down the left and right of the hero, weapon under the feet
-  // slot positions come from SHEET in js/data/items.js; a two-handed weapon without Titan's Grip greys out the off-hand
-  const locked=twoHanded(st.eq.weapon)&&!powers(hero,st.eq).has('titanGrip');
-  for(const [side,id] of [['L','dollL'],['R','dollR'],['B','dollB']]){const doll=$(id);doll.innerHTML='';
-    for(const k of sheetKeys(side)){const it=st.eq[k];const slot=k.replace(/\d+$/,'');const b=slotBtn(it,'');b.dataset.label=keyLabel(k);
-      if(!it){b.innerHTML=`<span class="ghost">${SLOTS[slot].i}</span>`;if(k==='off'&&locked){b.classList.add('locked');b.title='Your two-handed weapon uses both hands';}}
-      if(it){b.addEventListener('click',()=>{if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');return;}delete st.eq[k];st.inv.push(it);recalc();renderInv();hideTip();});
-        b.addEventListener('pointerenter',e=>showTip(it,e,false));b.addEventListener('pointerleave',hideTip);}doll.appendChild(b);}}
-  const bag=$('bag');bag.innerHTML='';
-  for(let i=0;i<TREASURE.bagSize;i++){const it=st.inv[i];const b=slotBtn(it);if(it&&fresh.has(it))b.classList.add('fresh');
-    if(it){let armed=false;
-      b.addEventListener('click',e=>equipFromBag(i,e.shiftKey));
-      b.addEventListener('contextmenu',e=>{e.preventDefault();st.inv.splice(i,1);dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1));renderInv();hideTip();});
-      b.addEventListener('pointerenter',e=>showTip(it,e,true));b.addEventListener('pointerleave',hideTip);}
-    bag.appendChild(b);}
-  $('bagN').textContent=st.inv.length+' / '+TREASURE.bagSize;
-  $('stats').innerHTML=[['Damage',st.dmg],['Health',st.maxHp],['Crit chance',Math.round(st.crit*100)+'%'],['Move speed',Math.round((1+st.ms)*100)+'%'],['Health regen',(Math.round(st.regen*10)/10)+'/s']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');}
-// Click a Bag item to wear it (Shift+click puts a weapon in the off-hand). Anything it pushes off goes back in the bag.
-function equipFromBag(i,wantOff){const it=st.inv[i];const p=planEquip(hero,st.eq,it,wantOff);
-  if(p.error){toast(p.error);return;}
-  if(st.inv.length-1+p.out.length>TREASURE.bagSize){toast('Bag is full');return;}
-  st.eq=p.eq;st.inv.splice(i,1,...p.out.slice(0,1));st.inv.push(...p.out.slice(1));
-  if(p.note)toast(p.note);recalc();renderInv();hideTip();}
-// Take off gear the hero may no longer hold (lost a power, changed path). It goes to the bag, or waits with the treasure if the bag is full.
-function settleGear(){const out=settle(hero,st.eq);if(!out.length)return;
-  for(const it of out){if(st.inv.length<TREASURE.bagSize)st.inv.push(it);else if(hero){hero.overflow??=[];hero.overflow.push(it);}}
-  recalc();toast(out.map(it=>it.name).join(', ')+' went to your bag');}
+const bag=createBag({st,hero:()=>hero,recalc,toast,sfx,banner,wallet,saveSoon:()=>{saveSoon=true;},
+  drop:it=>dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1))});
+const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
   if(o){held=false;showSheetStage();}else stage.hide();hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
@@ -497,7 +444,8 @@ const potG=new THREE.SphereGeometry(.22,14,10),neckG=new THREE.CylinderGeometry(
 function dropPotion(x,z){const g=new THREE.Group();const b=new THREE.Mesh(potG,potM);g.add(b);const n=new THREE.Mesh(neckG,potM);n.position.y=.24;g.add(n);const c=new THREE.Mesh(corkG,corkM);c.position.y=.36;g.add(c);
   outline(g,.03);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ff4a6a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.2,1.2,1);g.add(sp);
   g.position.set(x,.5,z);scene.add(g);pots.push({g,t:0});}
-function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')));st.hp=Math.min(st.maxHp,st.hp+h);
+function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')+stones.stat('heal')));   // STONES: Bloom
+ st.hp=Math.min(st.maxHp,st.hp+h);
   num('+'+h,player.position,'heal');visuals.cast('2',player);updPots();}
 function updPots(){$('potN').textContent=st.pots;}
 const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
@@ -508,7 +456,8 @@ function gainXp(v){
   st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);if(Object.values(CLASS_PATH_RULES.unlockLevels).includes(st.lvl))toast("Path unlocked · Skills in town");st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
-function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
+function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
+  st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
@@ -525,7 +474,7 @@ function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}
   if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(wards,eff==='blinkImpact'?'E':k,st,a);
-  st.cd[k]=a.cooldownSeconds;}
+  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);}   // STONES: Echo, Thunderspin, Stormcaller's Crown
 
 // ================= post =================
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
@@ -547,12 +496,14 @@ function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adve
 // ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
 function setBarIcons(){for(const k of ['Q','W','E','R']){const ic=kit[k]?.icon,img=$('a'+k).querySelector('img');if(ic)img.src='assets/icons/'+ic+'.png';}}
 function applyHero(h){hero=h;kit=loadout(h);setBarIcons();if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
-  $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();}
+  $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();
+  // STONES: one-time message after the save conversion (js/stones/migrate.js)
+  if(h.stonesNote){const n=h.stonesNote;delete h.stonesNote;saveSoon=true;setTimeout(()=>{toast(`Armor is gone: your ${n.pieces} piece${n.pieces>1?'s':''} became ${n.gold} gold${n.stones?' and '+n.stones+' Tidestone'+(n.stones>1?'s':'')+(n.set?' (set in your weapon, see Bag)':' (Bag › Tidestones)'):''}`);toastT=7;},1800);}}
 function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringify(st[k]));hero.bestWave=Math.max(hero.bestWave||0,wave);return hero;}
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-function clearRun(){st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+function clearRun(){stones.clear();/* STONES */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
@@ -600,6 +551,7 @@ initMenus({
    
     if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
+  stonecutter(){renderStonecutter($('stoneBody'),{...bag.ctx,changed(){bag.ctx.changed();saveNow();},weaponTip:(w,e)=>showTip(w,e,false)});},   // STONES: town service
   skills(){stage.show({dom:$('skills'),avoid:$('skills').querySelector('.panel')});showSkills();},
   renderPets:()=>petUi.render(),
   toast,
@@ -639,7 +591,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(running&&hero){hero.playTime=(hero.playTime||0)+dt;saveT-=dt;if(saveT<=0||saveSoon)saveNow();}
   if(running&&!st.dead){
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
-    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')));
+    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')));   // STONES: Bloom
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
@@ -648,7 +600,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);}toSpawn--;spawnTick=.35;}}
     }
     // player movement
-    tickWards(wards,dt);
+    tickWards(wards,dt);if(!IS_TOWN)stones.tick(dt);   // STONES
     let walking=false;const pp=player.position;
     if(!IS_TOWN)updateCompanion(companion,hero,dt,st,pp,enemies,coins,damageEnemy,
       (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
@@ -662,7 +614,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(st.target){const e=st.target;if(e.dead){st.target=held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
           const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
           const B=basicAttack();
-          if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds;st.swing=.25;
+          if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.gb.as||0));/* STONES: weapon attack speed */st.swing=.25;
             if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
             else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
@@ -714,7 +666,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.m.rotation.z+=dt*5;
       if(c.vy>-9&&c.m.position.y>.35){c.vy-=12*dt;c.m.position.y=Math.max(.35,c.m.position.y+c.vy*dt);}
       const d=c.m.position.distanceTo(pp);if(d<4&&c.t>.4)c.m.position.lerp(pp,Math.min(1,dt*8));
-      if(d<.8&&c.t>.4){const gv=Math.round(c.v*(1+bonus('goldGain')));sfx('coin');if(!bossBeaten)run.gold+=gv;st.gold+=gv;$('gold').textContent=st.gold+' gold';num('+'+gv,c.m.position,'gold');scene.remove(c.m);coins.splice(i,1);}}
+      if(d<.8&&c.t>.4){const gv=Math.round(c.v*(1+bonus('goldGain')+stones.stat('gold')));/* STONES: Gold */sfx('coin');if(!bossBeaten)run.gold+=gv;st.gold+=gv;$('gold').textContent=st.gold+' gold';num('+'+gv,c.m.position,'gold');scene.remove(c.m);coins.splice(i,1);}}
     if(st.pick){if(!gLoot.includes(st.pick))st.pick=null;else if(Math.hypot(st.pick.g.position.x-pp.x,st.pick.g.position.z-pp.z)<1.5)pickUp(st.pick);}
     for(let i=pots.length-1;i>=0;i--){const q=pots[i];q.t+=dt;q.g.rotation.y+=dt*2;q.g.position.y=.5+Math.sin(t*3+i)*.08;
       if(q.t>.4&&st.pots<5&&q.g.position.distanceTo(pp)<1.1){sfx('pickup');st.pots++;updPots();num('+1 potion',q.g.position,'heal');scene.remove(q.g);pots.splice(i,1);}}

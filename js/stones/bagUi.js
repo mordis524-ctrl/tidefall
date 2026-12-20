@@ -1,0 +1,128 @@
+// THE BAG (character sheet, key I): page 1 = the hero in a window + the weapon with its Tidestone sockets;
+// page 2 = stats, then tabs: Bag (weapons), Tidestones (the pouch), Stonewords (the book).
+// Moved out of js/main.js for the Tidestones redesign. It changes gear only through js/equip.js and js/stones/stoneRules.js.
+//   deps = { st, hero(), recalc(), toast(t), sfx(n), banner(t,cls,sec), drop(it), saveSoon(), wallet(hero) }
+import { RAR, STAT, SLOTS } from '../data/items.js';
+import { TREASURE } from '../data/treasure.js';
+import { equipWeapon, unequipWeapon, settle, handsText } from '../equip.js';
+import { activeStoneword, fitSockets } from './stoneRules.js';
+import { STONEWORDS } from '../data/stonewords.js';
+import { stoneTipHtml, renderWeapon, renderPouch, renderBook, checkStoneword } from './stoneUi.js';
+import { picture } from '../itemArt.js';
+import { stonePicture } from './stoneArt.js';
+
+const $ = id => document.getElementById(id);
+const HINTS = {
+  bag: 'Click a weapon to equip it (your stones move with you) · Right-click: drop',
+  stones: 'Click a stone to set it in your weapon · Click a set stone to take it out',
+  words: 'Stones set in the right order wake a stoneword. Found ones are written here.',
+};
+
+export function createBag(deps) {
+  const { st } = deps;
+  const fresh = new Set();   // items that just arrived from the treasure: they glow in the bag for a few seconds
+  let tab = 'bag';
+  const tip = $('tip');
+
+  // ---- tooltip ----
+  function moveTip(e) { const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
+  function hideTip() { tip.style.display = 'none'; }
+  function showHtml(h, e, color, pic) { tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
+  const statRows = it => Object.entries(it.stats || {}).filter(([k]) => STAT[k]).map(([k, v], i) => `<div class="${i ? 'a' : 's'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');
+  function socketsLine(it) {
+    if (!it.sockets) return '';
+    const gems = (it.stones || []).map(k => k ? '◆' : '◇').join(' ');
+    return `<div class="sk">${gems} &nbsp;${it.sockets} socket${it.sockets > 1 ? 's' : ''}</div>`;
+  }
+  // it = an item (weapon, or anything with a name) or a stone item; cmp = compare with the equipped weapon.
+  function showTip(it, e, cmp) {
+    if (it.stone) return showHtml(stoneTipHtml(it.key || it.stone + ':' + it.rank), e, RAR[it.rar]?.c || '#fff', stonePicture(it));
+    const R0 = RAR[it.rar] || RAR.common, hands = handsText(it);
+    let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${statRows(it)}${socketsLine(it)}`;
+    if (it.powerName) h += `<div class="pw">${it.powerName}: ${it.powerText}</div>`;
+    const word = it === st.eq.weapon && activeStoneword(it);
+    if (word) h += `<div class="pw">✦ ${STONEWORDS[word].name}: ${STONEWORDS[word].text}</div>`;
+    const eq = st.eq.weapon;
+    if (cmp && it.slot === 'weapon' && eq !== it) {
+      const keys = new Set([...Object.keys(it.stats || {}), ...Object.keys(eq?.stats || {})]); let rows = '';
+      for (const k of keys) { if (!STAT[k]) continue; const d = (it.stats?.[k] || 0) - (eq?.stats?.[k] || 0); if (Math.abs(d) < 1e-6) continue; const v = Math.round(Math.abs(d) * 100) / 100;
+        rows += `<div class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${STAT[k].f(v).replace(/^[+−]/, '')} ${STAT[k].n}</div>`; }
+      const ds = (it.sockets || 0) - (eq?.sockets || 0); if (ds) rows += `<div class="${ds > 0 ? 'up' : 'dn'}">${ds > 0 ? '▲' : '▼'} ${Math.abs(ds)} socket${Math.abs(ds) > 1 ? 's' : ''}</div>`;
+      h += `<hr><div class="t">${eq ? 'Compared to your weapon' : 'You have no weapon equipped'}</div>${rows}`;
+    }
+    if (it.flavor) h += `<div class="f">${it.flavor}</div>`;
+    showHtml(h, e, R0.c, picture(it));
+  }
+  addEventListener('pointermove', e => { if (tip.style.display === 'block') moveTip(e); });
+  const tipApi = { show: (html, e, color) => showHtml(html, e, color), hide: hideTip };
+
+  // ---- actions ----
+  function changed() { deps.recalc(); render(); deps.saveSoon(); checkStoneword(ctx); }
+  const ctx = { hero: deps.hero, weapon: () => st.eq.weapon, changed, toast: deps.toast, sfx: deps.sfx, banner: deps.banner, tip: tipApi };
+  function equipFromBag(i) {
+    const it = st.inv[i]; const p = equipWeapon(deps.hero(), st.eq, it);
+    if (p.error) { deps.toast(p.error); return; }
+    st.eq = p.eq; st.inv.splice(i, 1, ...p.out);
+    deps.sfx('pickup'); if (p.note) deps.toast(p.note);
+    hideTip(); changed();
+  }
+  function unequip() {
+    if (st.inv.length >= TREASURE.bagSize) { deps.toast('Bag is full'); return; }
+    const had = st.eq.weapon?.stones?.some(Boolean); const p = unequipWeapon(deps.hero(), st.eq); if (!p) return;
+    st.eq = p.eq; st.inv.push(...p.out); if (had) deps.toast('Your Tidestones went to your pouch');
+    hideTip(); changed();
+  }
+  // Anything the hero may no longer hold goes to the bag (or waits with the treasure if the bag is full). Always recalcs,
+  // so a hero loaded from an old save gets stats without the old armor.
+  function settleGear() {
+    const out = settle(deps.hero(), st.eq);
+    for (const it of st.inv) fitSockets(it);
+    for (const it of out) { if (st.inv.length < TREASURE.bagSize) st.inv.push(it); else { const h = deps.hero(); if (h) { h.overflow ??= []; h.overflow.push(it); } } }
+    deps.recalc();
+    if (out.length) deps.toast(out.map(it => it.name).join(', ') + ' went to your bag');
+  }
+
+  // ---- drawing ----
+  function slotBtn(it) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (it ? '' : ' empty');
+    if (it) { b.dataset.rarity = it.rar; b.append(picture(it)); const c = RAR[it.rar]?.c || '#fff'; b.style.borderColor = c; b.style.boxShadow = `inset 0 0 14px ${c}66`; b.setAttribute('aria-label', it.name);
+      if (it.sockets) { const s = document.createElement('span'); s.className = 'pips'; s.textContent = (it.stones || []).map(k => k ? '◆' : '◇').join(''); b.append(s); } }
+    return b;
+  }
+  function render() {
+    const hero = deps.hero();
+    $('wallet').textContent = hero ? deps.wallet(hero) : '';
+    // the treasure button only shows while gear is still waiting to go in the bag
+    const waiting = hero?.overflow?.length || 0; $('pastTreasure').hidden = !waiting; $('pastTreasure').textContent = 'Treasure waiting · ' + waiting;
+    // page 1: the weapon and its sockets under the hero
+    if (hero) renderWeapon($('weaponCard'), ctx, { onWeapon: unequip, onTip: (w, e) => showTip(w, e, false) });
+    // page 2: stats (two columns), then the open tab
+    const g = st.gb || {}, pct = v => Math.round(v * 100) + '%';
+    const rows = [['Damage', st.dmg], ['Health', st.maxHp], ['Attack speed', (g.as >= 0 ? '+' : '−') + pct(Math.abs(g.as || 0))], ['Defense', pct(g.def || 0)],
+      ['Crit chance', pct(st.crit)], ['Move speed', Math.round((1 + st.ms) * 100) + '%'], ['Health regen', (Math.round(st.regen * 10) / 10) + '/s']];
+    if (g.cdr) rows.push(['Cooldown speed', '+' + pct(g.cdr)]); if (g.gold) rows.push(['Gold found', '+' + pct(g.gold)]); if (g.heal) rows.push(['Healing', '+' + pct(g.heal)]);
+    $('stats').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
+    for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
+    for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab;
+    $('invHint').textContent = HINTS[tab];
+    const n = hero?.stones ? Object.values(hero.stones.pouch).reduce((a, b) => a + b, 0) : 0;
+    document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? ' · ' + n : '');
+    if (tab === 'bag') {
+      const bag = $('bag'); bag.innerHTML = '';
+      for (let i = 0; i < TREASURE.bagSize; i++) {
+        const it = st.inv[i]; const b = slotBtn(it); if (it && fresh.has(it)) b.classList.add('fresh');
+        if (it) {
+          b.addEventListener('click', () => equipFromBag(i));
+          b.addEventListener('contextmenu', e => { e.preventDefault(); st.inv.splice(i, 1); deps.drop(it); render(); hideTip(); });
+          b.addEventListener('pointerenter', e => showTip(it, e, true)); b.addEventListener('pointerleave', hideTip);
+        }
+        bag.appendChild(b);
+      }
+      $('bagN').textContent = st.inv.length + ' / ' + TREASURE.bagSize;
+    } else if (tab === 'stones' && hero) renderPouch($('pouch'), ctx);
+    else if (tab === 'words') renderBook($('book'), hero);
+  }
+  for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
+
+  return { render, showTip, hideTip, settleGear, fresh, ctx, setTab(t) { tab = t; } };
+}
