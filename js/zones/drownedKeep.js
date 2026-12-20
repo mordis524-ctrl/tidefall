@@ -16,7 +16,10 @@ export const DROWNED_KEEP = {
   enemySpawns: [[0, -14.5], [-14.5, 4.2], [14.5, -6.2], [-1, 15.5]],
 
   pieces: [
-    { type: 'coastTerrain' },
+    // KEEPLOOK: the paved floor is its own piece (keepFloor) and the keep has its own dusk light.
+    { type: 'coastTerrain', floor: .01 },
+    { type: 'keepDusk' },
+    { type: 'keepFloor' },
 
     // walls: north, west, east, south (south is low and broken)
     { type: 'wallRun', axis: 'x', at: -18, from: -15.4, to: 15.4, height: [2.6, 3.6], gaps: [[-2.6, 2.6]] },
@@ -31,7 +34,7 @@ export const DROWNED_KEEP = {
     { type: 'tower', x: -18, z: 18, height: 2.2 },
     { type: 'tower', x: 18, z: 18, height: 3 },
 
-    { type: 'rubble', count: 50 },
+    { type: 'rubble', count: 50, cool: true },   // KEEPLOOK: slate rubble instead of brown
     { type: 'courtyardDetails', seed: 733 },
     { type: 'runeDais', x: 0, z: 0 },
     { type: 'blossomTree', x: -9.8, z: -12.3, scale: .63 },
@@ -55,6 +58,23 @@ export const DROWNED_KEEP = {
     ...[[-10,-23,6],[10,-23,6],[-23,-7,5],[23,5,5]]
       .map(([x,z,height])=>({type:'watchSpire',x,z,height})),
     ...harborPieces,
+    // KEEPLOOK: frame, height and wet ground.
+    // Raised ledges along the inside of the walls (gaps left for the side gates, reefs, columns and torches).
+    ...[[-17.3,-13.3,4.2],[-17.3,-7.7,2.2],[-17.3,-.9,5.4],[-17.3,7.5,1.4],[-17.3,13.2,4.4]].map(([x,z,length])=>({type:'keepLedge',x,z,length,face:'e'})),
+    ...[[17.3,-12.1,6.6],[17.3,-2.55,2.5],[17.3,4.05,5.5],[17.3,12.45,5.9]].map(([x,z,length])=>({type:'keepLedge',x,z,length,face:'w'})),
+    ...[[-12.4,-17.3,6],[7.6,-17.3,4],[14.1,-17.3,2.6]].map(([x,z,length])=>({type:'keepLedge',x,z,length,face:'s'})),
+    { type: 'keepFallenColumn', x: -10.2, z: -5.2, dx: 3.4, dz: 2.6 },
+    { type: 'keepFallenColumn', x: 11.6, z: 3.4, dx: -2.6, dz: -2.6, stump: false },
+    { type: 'keepSlabs', count: 12, avoid: [[0,8,2.6],[-10.2,-5.2,4],[11,2,3],[-9.8,-12.3,2],[-14,2,2],[-11,7,1.6],[11,15,1.6],[8.8,-11.2,2],[6,20,3]] },
+    // Puddles just south of the lanterns, so they catch the lantern light from the game camera.
+    ...[[-8.2,6.7,2,1.1,.3],[7.7,6.8,1.7,1,-.4],[-5.5,-5.3,1.5,.9,.6],[6.5,-5.5,1.9,1.1,-.2],[-6.6,13.7,2.1,1.2,.1],[7.4,13.6,1.6,1,.5],
+       [5.2,-14.2,1.6,.9,.2],[-4.7,-14.1,1.4,.8,-.3],[-2.8,16.3,1.3,.7,0],[2.6,10.4,1.2,.7,.8]]
+      .map(([x,z,w,d,rot])=>({type:'keepPuddle',x,z,w:w*1.3,d:d*1.3,rot})),
+    // Teal sea glow by the pools and the broken sea wall; kelp in the wet corners.
+    ...[[-11,4],[10.5,9],[10,-4],[5,-12],[-10,11.5],[-13,-2],[13,2]].map(([x,z])=>({type:'keepGlow',x,z,size:5.5,color:'#0f8f95'})),
+    ...[[-6,17],[4.5,17.2],[-15.2,16.2],[15.6,15.8]].map(([x,z])=>({type:'keepGlow',x,z,size:6,color:'#127e8c'})),
+    { type: 'keepFireflies' },
+    ...[[-3.4,16.8],[3.2,17],[-15.4,15.4],[15.3,13.8],[-12.4,-.2],[12.4,-2.2]].map(([x,z])=>({type:'keepKelp',x,z})),
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ],
 };

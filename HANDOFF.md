@@ -1760,3 +1760,20 @@ Branch `claude-menus`. The owner picked "Tide Glass" (menu-styles.html?look=glas
 ## Dec 20 (late) – Claude: last hair spot (crown)
 - tools/hairmap.py: small notches between strand tips are closed in the hair map (binary closing, never onto skin or whites), and the map spreads 3 texels into unused texture space (was 1), so the 3D surface no longer catches a dark gap on top of the head. Warrior hair map rebuilt.
 - Checked with the hair map shown in green from 5 angles (outlines hidden). Left as is: a few thin painted crease lines where strands overlap (they read like the ink outlines).
+
+## Dec 20 (night) – Claude helper (Helper C) - Drowned Keep look pass
+Branch `claude-keep`. The plaza was a flat, evenly lit pinkish brick floor; now it has varied stone, wet and worn ground, a frame along the walls and teal-against-warm light.
+- **New file `js/kit/keepLook.js`** (all new pieces, registered in js/kit.js and js/kitInfo.js):
+  - `keepFloor`: replaces the old tiled floor in this zone (coastTerrain now `floor: .01`). Irregular flagstones in slate, lavender-grey, teal-grey and some sandstone with bevels, chips and cracks (canvas texture + a mask for joints/cracks), plus a plaza-wide paint layer: worn, lighter paths (north gate → dais → dock, both side gates, a ring round the dais), moss that creeps out of the joints near walls/pools/the blossom tree, wet darker stone toward the sea and round the tide pools, sand blown in at the broken sea wall, shade where the floor meets the walls. One mesh, own toon ramp.
+  - `keepDusk`: the keep's light. Cooler sky light, warm gold sun, a teal fill light from the sea side (1 directional light, no shadows), cooler fog. Much less pink.
+  - `keepPuddle`: dark water that mirrors the dusk and shows a small warm reflection of the nearest lanterns/torches (moves with the camera), plus a drip ring now and then. Placed just south of the lanterns so the reflection shows from the game camera.
+  - `keepLedge`: raised broken stone ledge + step along the inside of the walls (moss, shells, candle glows, fallen blocks). Collider box. Gaps left for both side gates, the gate, reefs, columns and torches.
+  - `keepFallenColumn`: toppled column (stump + drums + capital), circle colliders. One west of the dais, one east (top of the existing broken column).
+  - `keepSlabs` (heaved paving, 12, no collision), `keepGlow` (teal sea-glow pools by tide pools and the sea wall), `keepKelp` (swaying kelp by the water), `keepFireflies` (teal/gold sparks over the tide pools).
+- **Zone file:** js/zones/drownedKeep.js lists the new pieces (all marked KEEPLOOK); spawn points, boss spawn, player start and the arena are unchanged. The shared random stream is untouched (new pieces use their own seeds), so every old piece is where it was.
+- **Shared-file edits (tag `// KEEPLOOK:`):** js/kit.js (1 import, 1 Object.assign, `rubble` gets a `cool` option = slate stones with the same random draws), js/kitInfo.js (5 Tide pieces + 4 Whole-zone entries in the builder).
+- **Cost:** no new point lights; +~20 draw calls and a few thousand triangles; headless frame rate same as before.
+- **Test links:** https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep · https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&wave=2 · https://mordis524-ctrl.github.io/tidefall/?bossTest=captain · https://mordis524-ctrl.github.io/tidefall/?edit (builder: new pieces under Tide and Whole zone)
+- Checked headless at game camera (zoom .55, 1, 1.7) all over the plaza, wave 2, captain boss test, builder: no page errors, enemies easy to see.
+- **Ratings:** floor 9, light 9, puddles 8.5, wall ledges 8.5, fallen columns 9, slabs 7.5 (kept few), zone overall at game camera 8.5-9 (was 7).
+- **Needs owner review:** puddle reflections at real speed (they slide with the camera, which is the point); whether the ledges should be taller; the `keepDusk` light is global, so if the builder switches from a Drowned Keep copy to another preset without reloading, the keep light stays until reload.
