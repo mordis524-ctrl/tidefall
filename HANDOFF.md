@@ -1885,3 +1885,9 @@ Branch `claude-minions`. Real minions (summoned fighters, not the cute pets in j
 - **Level scaling:** research + plan doc only (no code): https://claude.ai/artifact/B3uKLbDtJNsv8Ah6iRmKsR
 - **Ratings:** title 9, lighthouse 9, butterfly 9, Ice Caverns look 8 (was 6.5), Keep run 8.5, Ice run 8, Ember rooms 8.5, town 9.
 - **Needs owner review:** run pacing at real speed (Sea Wall horde: 4 timed waves 6 s apart); `?wave=N` and `?boss` still play the old single-arena mode in every zone; the Keep's run floor shows a few loose slates and shells only (no sand) at real speed.
+
+## Dec 20 (day) – Claude: skill tree design (doc only, no code)
+- Design doc for the owner to approve: https://claude.ai/artifact/RW7GnMSgXAJEPnQ9D5vbKR (tab "Design" = rules, tab "Class trees" = every style, mastery and passive). Nothing is built; wait for the owner's answers to its "Decisions" list.
+- Shape: each ability keeps its 3 ranks, then takes 1 of 2 **styles** (changes how it works and looks; Q at 6, W at 9, E at 12, Dodge at 15), then a **mastery** (Q/W/E at 24/27/30). The ultimate's style and mastery come free from the class branch at 20 and its evolution at 40. 8 class passives (3 ranks, two each at levels 3/8/14/22) + 2 branch passives. Points: 1 per level 2-40 + 1 per first boss kill = 42 against 52 to buy. Free respec in town. Tags on abilities/styles so stones, stonewords, souls and passives react to tags, not ability names.
+- **Finding (needs fixing with level scaling):** st.next starts at 60 and grows x1.35 per level (js/main.js gainXp), so level 20 needs ~50,700 XP in total (roughly 30 runs) and level 40 ~20.6 million (over 10,000 runs). The level 40 evolution and the back half of any tree are unreachable until the curve is flattened.
+- Suggested build order once approved: data + rules + Skills tab in the inventory hub + Warrior, then one class per session (Mage, Rogue, Ranger, Summoner + Necromancer kit).
