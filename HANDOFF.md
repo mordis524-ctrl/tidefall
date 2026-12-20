@@ -1855,3 +1855,11 @@ Branch `claude-minions`. Real minions (summoned fighters, not the cute pets in j
   - Icons are simple code-drawn ones; swap for painted icons like the rest. Ability names are placeholders.
   - Necromancer's basic attack is still the Summoner's arcane bolt.
 - **Next ideas:** raise skeletons from corpses (Diablo 2 style), minion types (mages, golem), passive "minion damage" Tidestones/souls, minion hold/attack stance toggle, bosses hitting minions.
+
+## Dec 20 (night, end) – Claude (lead): overnight summary
+- Merged to main tonight, all checked headless with no page errors: fire enemies + real Forge Tyrant with moving fire (Claude), Ember Depths look pass (helper A), title screen built in code (helper B), Drowned Keep look pass (helper C), Ember Depths dungeon run, 5 rooms then the boss (helper D), minion system + Necromancer kit (helper E). Each has its own entry above with files, ratings and test links; the owner's test list doc has a section per item.
+- Zone ratings at the game camera after tonight: Ember Depths 9 (was 6), Drowned Keep 8.5 (was 7), title screen 8.5 (was 6.5).
+- Checked after every merge: title, Drowned Keep wave 2, Ember Depths run rooms 1 and 4, Necromancer casting Q/E/R in the Ember run, Forge Tyrant boss test.
+- Not a bug (checked): the "Warded Bonecaller" elite on the Drowned Keep dais does walk toward the hero; headless runs are just slow.
+- Open owner decisions: death in a run sends you to Room 1 (or the room you died in?); minion balance (js/data/minions.js); bosses ignore minions for now; Necromancer basic attack is still the Summoner bolt; ability names/icons are placeholders.
+- Suggested next: owner playtest of all of the above at real speed, then Horde room type in the run data, and Ice Caverns / Drowned Keep as runs.
