@@ -4,7 +4,7 @@ import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
 // TRAVEL: zone handoffs keep the saved hero rather than creating a Tester.
 import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
-import {initMenus,openPause,menuOpen,toTitle} from './menus.js';
+import {initMenus,openPause,menuOpen,toTitle,closeMenus,openClassMaster} from './menus.js';   // LOOKS: Class Master screen
 import {createHeroStage} from './heroStage.js';
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
@@ -54,7 +54,7 @@ import {TREASURE} from './data/treasure.js';
 let run;
 import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
 import {renderSkills} from './skillUi.js';
-import {CLASS_PATH_RULES} from './data/classPaths.js';
+import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
 const IS_TOWN=ZONE.kind==='town';startMusic(ZONE);
@@ -78,7 +78,8 @@ const P={};
   const ring=new THREE.Mesh(new THREE.RingGeometry(.58,.7,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#6fe0ff',transparent:true,opacity:.6,depthWrite:false}));ring.position.y=.04;ring.userData.keep=true;player.add(ring);
   const pl=new THREE.PointLight('#7fdcff',3,4,2);pl.position.set(.5,1.4,.4);player.add(pl);}
 // The Meshy hero model (hides the code-built hero above once it has loaded).
-const heroModel=createHero(player);let heroWalk=false;
+const heroModel=createHero(player);const looks=createLooksGame({scene,texture:glowTex,player,heroModel,sfx,toast:m=>toast(m),zone:ZONE,groundY,circles,talk:()=>openClassMaster()});   // LOOKS:
+let heroWalk=false;
 // Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
 const stage=createHeroStage({scene,camera,target:player,renderer});
 
@@ -505,7 +506,7 @@ function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.P
 function gainXp(v){
   const pet=activePet(hero);
   if(addXp(pet,v)){petFollow.happy();toast(pet.name+' · Lv '+pet.lvl);}
-  st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);if(Object.values(CLASS_PATH_RULES.unlockLevels).includes(st.lvl))toast("Path unlocked · Skills in town");st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
+  st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);looks.levelUp(hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
 function hurtPlayer(d){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;st.hp-=d;num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
@@ -542,7 +543,7 @@ const HERO_KEYS=['lvl','xp','next','gold','dmg','maxHp','crit','ms','regen','gb'
 // Hero colors: armor (body+helmet), trim (belt, shoulder pads, sword guard), cape + plume.
 function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.material.color.set(c.trim);P.cape.material.color.set(c.cape);P.crest.material.color.set(c.cape);}
 // look = { body:'m'|'f', outfit, hair } picks and recolors the Meshy hero model
-function applyLook(h){heroModel.setLook({body:h.body||'m',outfit:h.outfit||'adventurer',hair:h.hair||null,weapon:CLASSES[h.cls]?.heldWeapon,caster:!!CLASSES[h.cls]?.castPose});if(h.colors)applyColors(h.colors);}
+function applyLook(h){looks.apply(h);if(h.colors)applyColors(h.colors);}   // LOOKS: model from the class form (js/data/classLines.js)
 // TRAVEL: only real heroes record the current preset.
 // ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
 function setBarIcons(){for(const k of ['Q','W','E','R']){const ic=kit[k]?.icon,img=$('a'+k).querySelector('img');if(ic)img.src='assets/icons/'+ic+'.png';}}
@@ -574,7 +575,7 @@ $('winTown').onclick=()=>travel.go(TOWN_ID);
 function playSaved(h){
   quickHero=false;
   const route=routeHero(h,ZONE.id);
-  if(route==='here'){applyHero(h);restartRun();}
+  if(route==='here'){applyHero(h);restartRun();looks.arrive(h,IS_TOWN);}   // LOOKS: branch reminder in town
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }
 function showSkills(){
@@ -601,6 +602,10 @@ initMenus({
     if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
   skills(){stage.show({dom:$('skills'),avoid:$('skills').querySelector('.panel')});showSkills();},
+  wardrobe(){stage.show({dom:$('wardrobe'),avoid:$('wardrobe').querySelector('.panel')});looks.wardrobe(hero,$('wardrobeBody'),()=>{saveNow();});},   // LOOKS: Wardrobe (dye, aura)
+  classMaster(){heroSnapshot();   // LOOKS: Class Master (branch pick, evolution)
+    looks.openMaster(hero,{box:$('classMasterBody'),town:IS_TOWN,close:closeMenus,committed(){st.gold=hero.gold;$('gold').textContent=st.gold+' gold';kit=loadout(hero);setBarIcons();saveNow();}});
+    stage.show({dom:$('classMaster'),frame:$('cmFrame'),facing:0,exposure:IS_TOWN?.8:.95});},
   renderPets:()=>petUi.render(),
   toast,
   volumeChanged(){$('sndBtn').textContent=volumeLabel();},
@@ -726,6 +731,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
+  looks.update(dt,!!hero||!!showcase,!!hero&&running&&!paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:heroWalk&&running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   if(editorTick){editorTick(dt,t);}
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}

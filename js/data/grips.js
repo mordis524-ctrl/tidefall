@@ -11,7 +11,7 @@
 //               pos  = slide [x, y, z] in metres, in the grip's own frame (y runs along the blade or shaft)
 //               rot  = turn [x, y, z] in degrees, size = scale multiplier,
 //               fist = this item's own finger curl (same shape as fist above), used instead of the default
-//   cast        caster hold (Mage, Keeper, Ranger): holdArm/holdFore = always, castArm/castFore = added at the
+//   cast        caster hold (Mage, Summoner, Ranger): holdArm/holdFore = always, castArm/castFore = added at the
 //               peak of a cast; degrees, each bone's own axes; seconds = length of a cast
 //   guard       left arm turns while a shield is equipped (degrees)
 //   shield      shield strap on the left forearm: along = elbow (0) to wrist (1), out = push in forearm

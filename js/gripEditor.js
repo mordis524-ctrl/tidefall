@@ -163,7 +163,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     // poses
     const sP = section('Poses');
     const vec = (parent, label, obj, key, min, max) => { for (let i = 0; i < 3; i++) row(parent, label + ' ' + 'XYZ'[i], () => obj()[key][i], v => { obj()[key][i] = v; }, min, max, 1); };
-    sP.append(el('div', 'ge-sub', 'Caster hold (Mage, Keeper, Ranger)'));
+    sP.append(el('div', 'ge-sub', 'Caster hold (Mage, Summoner, Ranger)'));
     vec(sP, 'Upper arm', () => GRIPS.cast, 'holdArm', -120, 120); vec(sP, 'Forearm', () => GRIPS.cast, 'holdFore', -120, 120);
     sP.append(el('div', 'ge-sub', 'Cast thrust (added at the peak)'));
     vec(sP, 'Upper arm', () => GRIPS.cast, 'castArm', -120, 120); vec(sP, 'Forearm', () => GRIPS.cast, 'castFore', -120, 120);

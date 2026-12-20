@@ -50,6 +50,8 @@ const flowers = (x,z,rot=0) => at('townFlowerBed',x,z,{rot});
 export const APPLEBELL_GREEN = {
   id:'applebellGreen', name:'Applebell Green', kind:'town', size:34.5, scale:1.5, shape:'town',
   playerStart:[0,12], bossSpawn:[0,-19], enemySpawns:[],
+  // LOOKS: where the Class Master stands (js/looks/classMaster.js): branch picks at 20, evolution at 40.
+  classMaster:[-3.4,5.4],
   pieces:[
     {type:'coastTerrain',floor:.01},
     // Connected loop lanes and wider stone plazas, with no overlapping tiles.

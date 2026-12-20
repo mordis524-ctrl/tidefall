@@ -40,6 +40,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
 }
 import {syncSkills} from './skills.js';
 import {petState} from './pets/eggs.js';
+import {migrateLooks} from './looks/heroLooks.js';
 function fillDefaults(h) {
   const d = {
     cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
@@ -58,7 +59,7 @@ function fillDefaults(h) {
   h.currency??={};
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
   h.overflow??=[];
-  petState(h);syncSkills(h);
+  migrateLooks(h);petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
   return h;
 }
 

@@ -179,9 +179,9 @@ export const ABILITIES = {
       { set: { durationSeconds: 1.25, cooldownSeconds: 55 } },
     ],
   },
-  // Keeper: pet-themed effects are one hero-owned cast, NOT one copy per pet.
+  // Summoner (was Keeper): pet-themed effects are one hero-owned cast, NOT one copy per pet.
   briarLash: {
-    name: 'Briar Lash', icon: 'briarlash', owner: 'keeper', slot: 'Q', effect: 'lineProjectile',
+    name: 'Briar Lash', icon: 'briarlash', owner: 'summoner', slot: 'Q', effect: 'lineProjectile',
     look: { travel: 'briar', impact: 'roots', sound: 'arrow' },
     base: { cooldownSeconds: 3, speedMps: 18, stunSeconds: .55, knockback: 0, rangeM: 8, widthM: 1.2, damageMultiplier: 1.65, maxTargets: 3 },
     ranks: [
@@ -191,7 +191,7 @@ export const ABILITIES = {
     ],
   },
   packSignal: {
-    name: 'Pack Signal', icon: 'packsignal', owner: 'keeper', slot: 'W', effect: 'projectileSplash',
+    name: 'Pack Signal', icon: 'packsignal', owner: 'summoner', slot: 'W', effect: 'projectileSplash',
     look: { travel: 'packSpirit', impact: 'wave', sound: 'warcry', impactSound: 'slam' },
     base: { cooldownSeconds: 8, rangeM: 8, splashRadiusM: 3.5, damageMultiplier: 2.4, splashDamageMultiplier: 1.4, speedMps: 13, hitRadiusM: .7, knockback: 2, stunSeconds: .8 },
     ranks: [
@@ -201,7 +201,7 @@ export const ABILITIES = {
     ],
   },
   guardianBond: {
-    name: 'Guardian Bond', icon: 'guardianbond', owner: 'keeper', slot: 'E', effect: 'blinkImpact',
+    name: 'Guardian Bond', icon: 'guardianbond', owner: 'summoner', slot: 'E', effect: 'blinkImpact',
     look: { cast: 'heal', arrive: 'wave', sound: 'potion' },
     base: { cooldownSeconds: 10, rangeM: 0, radiusM: 3, damageMultiplier: .5, knockback: 5, shieldSeconds: 4, selfShieldDamageMultiplier: 1.4, selfHealDamageMultiplier: 1 },
     ranks: [
@@ -211,7 +211,7 @@ export const ABILITIES = {
     ],
   },
   wildheartBloom: {
-    name: 'Wildheart Bloom', icon: 'wildheartbloom', owner: 'keeper', slot: 'R', effect: 'blinkImpact',
+    name: 'Wildheart Bloom', icon: 'wildheartbloom', owner: 'summoner', slot: 'R', effect: 'blinkImpact',
     look: { cast: 'wildBloom', arrive: 'heal', sound: 'warcry' },
     base: { cooldownSeconds: 60, rangeM: 0, radiusM: 6, damageMultiplier: 3.5, selfHealDamageMultiplier: 2.1, selfShieldDamageMultiplier: 1, shieldSeconds: 4, slowFraction: .6, slowSeconds: 3 },
     ranks: [
