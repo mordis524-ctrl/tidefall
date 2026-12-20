@@ -28,6 +28,7 @@ import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
 import { createAbilityEngine } from './abilityEngine.js';
+import { createMinions, testForm } from './minions/minions.js';   // MINIONS: summoned fighters (js/minions/)
 import { createIceGiant } from './boss/iceGiant.js';
 import { createDrownedCaptain } from './boss/drownedCaptain.js';
 import { captainProps } from './boss/captainProps.js';
@@ -189,7 +190,7 @@ function pickType(){const r=rng();
 // ----- archer aim lines + arrows -----
 const aimGeo=new THREE.PlaneGeometry(1,.22).rotateX(-Math.PI/2).translate(.5,0,0);
 const arrows=[];const arrowGeo=new THREE.CylinderGeometry(.03,.03,.9,5).rotateX(Math.PI/2),arrowM=glowMat(2.4,1.4,.6);
-function startAim(e){e.aim=1;const dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,l=Math.hypot(dx,dz)||1;e.ux=dx/l;e.uz=dz/l;
+function startAim(e){e.aim=1;const tp=minions.aimAt(e)||player.position/* MINIONS */,dx=tp.x-e.g.position.x,dz=tp.z-e.g.position.z,l=Math.hypot(dx,dz)||1;e.ux=dx/l;e.uz=dz/l;
   const m=new THREE.Mesh(aimGeo,new THREE.MeshBasicMaterial({color:new THREE.Color(2.8,.7,.35),transparent:true,opacity:.2,depthWrite:false,toneMapped:false}));
   m.scale.set(15,1,1);m.rotation.y=Math.atan2(-e.uz,e.ux);m.position.set(e.g.position.x,groundY(e.g.position.x,e.g.position.z)+.08,e.g.position.z);scene.add(m);e.aimM=m;}
 function updAim(e){if(!e.aimM)return;const k=1-Math.max(0,e.aim);e.aimM.material.opacity=.2+.6*k*(.75+.25*Math.sin(t*30));e.aimM.scale.z=.6+k*.8;e.aimM.position.x=e.g.position.x;e.aimM.position.z=e.g.position.z;}
@@ -362,6 +363,8 @@ const engine = createAbilityEngine({
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;moving=false;st.target=null;},
 });
+// MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
+const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>wards,toast,isTown:()=>IS_TOWN});
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
@@ -395,7 +398,7 @@ let bannerT=0;function banner(t,cls='',dur=1.8){const b=$('banner');if(bannerT>0
 
 // ================= combat =================
 function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.spawn<1)return;
-  if(e.elite&&elites.blocks(e))return;if(!petHit)souls.onHit(e);   // ELITES: Shielded blocks the first hits · SOULS: Forge Heat counts hero hits
+  if(e.elite&&elites.blocks(e))return;if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Shielded blocks the first hits · SOULS: Forge Heat counts hero hits
   const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*(st.buff>0?(st.buffA||kit.R).selfDamageMultiplier??1:1)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
@@ -519,6 +522,7 @@ function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=
     for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds);st.buff=a.selfBuffSeconds;banner('War Cry!');}
   else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);if(moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
     sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};moving=false;}
+  else if(minions.handles(eff)){if(!minions.cast(a,fp))return;player.rotation.y=ang;st.swing=.25;}   // MINIONS: Necromancer kit
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}
   if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(wards,eff==='blinkImpact'?'E':k,st,a);
@@ -554,7 +558,7 @@ function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringi
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-function clearRun(){stones.clear();/* STONES */elites.clear();souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+function clearRun(){stones.clear();/* STONES */minions.clear();/* MINIONS */elites.clear();souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
@@ -626,7 +630,7 @@ if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,
   swing:()=>{if(CLASSES[hero.cls]?.castPose)heroModel.cast();else st.swing=.25;}});}).catch(err=>{console.error(err);toast('Grip Editor failed to load');});}
 if(POSE){import('./poseEditor.js').then(m=>{editorTick=m.startPoseEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast});}).catch(err=>{console.error(err);toast('Pose Editor failed to load');});}
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
-else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(99,lv);}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();globalThis.tfStats={st,hero:()=>hero,recalc,enemies};/* BALANCE: test hook for stat checks (test heroes only) */}restartRun();quickHero=true;
+else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){quickHero=true;{const tf=testForm(PARAMS.get('cls'));/* MINIONS: ?cls=necromancer (any branch form) */const h=newHero({name:'Tester',cls:tf?tf.cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(tf){h.line={...h.line,...tf.line};h.lvl=tf.lvl;}if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(99,lv);}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();globalThis.tfStats={st,hero:()=>hero,recalc,enemies};/* BALANCE: test hook for stat checks (test heroes only) */}restartRun();quickHero=true;
   if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}
   if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
@@ -693,7 +697,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(e.dead){clearAim(e);e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*5));if(e.dead>.25){scene.remove(g);enemies.splice(i,1);}continue;}
       if(e.spawn<1){e.spawn=Math.min(1,e.spawn+dt*2.5);g.scale.setScalar(e.spawn);}
       e.stun=Math.max(0,e.stun-dt);e.atk=Math.max(0,e.atk-dt);
-      const dx=pp.x-g.position.x,dz=pp.z-g.position.z,d=Math.hypot(dx,dz);
+      const mt=minions.aggro(e,dt),dx=(mt?mt.x:pp.x)-g.position.x,dz=(mt?mt.z:pp.z)-g.position.z,d=Math.hypot(dx,dz);   // MINIONS: mt = the minion it goes for (null = hero)
       const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
       const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
       if(df.boss){mvF=BRAINS[e.type]?BRAINS[e.type].think(e,d,dx,dz,p,dt):bossThink(e,d,dx,dz,p,dt);}
@@ -704,7 +708,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
           else if(d>df.range){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
           else if(d<df.range-3.5){p.x-=dx/d*e.spd*.7*dt;p.z-=dz/d*e.spd*.7*dt;mvF=true;}
           else if(e.atk<=0)startAim(e);}
-        else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;hurtPlayer(df.dmg,e);e.swing=.25;}}}   // ELITES: e = attacker
+        else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
       else if(e.aim>0){e.aim=0;clearAim(e);}
       e.mv=mvF;
       for(const o of enemies){if(o===e||o.dead)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=.4*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}
@@ -724,6 +728,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     fireFx.update(dt,t,enemies);   // FIRE
     for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];const sp=20*dt;a.m.position.x+=a.ux*sp;a.m.position.z+=a.uz*sp;a.dist+=sp;
       if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<.7&&!st.dodge&&!st.jump){hurtPlayer(a.dmg,a.src);burst(a.m.position.x,1,a.m.position.z,new THREE.Color(2.4,1.2,.5),6);scene.remove(a.m);arrows.splice(i,1);continue;}   // ELITES: a.src = shooter
+      if(minions.shot(a.m.position,a.dmg,a.src)){burst(a.m.position.x,1,a.m.position.z,new THREE.Color(2.4,1.2,.5),6);scene.remove(a.m);arrows.splice(i,1);continue;}   // MINIONS: minions block shots
       if(a.dist>17){scene.remove(a.m);arrows.splice(i,1);}}
     // coins
     for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.m.rotation.z+=dt*5;
@@ -737,7 +742,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     travel.poll();
   }
   // fx
-  engine.update(dt);if(LAB)labTick();if(godMode&&!st.dead)st.hp=st.maxHp;
+  engine.update(dt);if(running&&!paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(godMode&&!st.dead)st.hp=st.maxHp;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
