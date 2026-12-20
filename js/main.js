@@ -154,13 +154,19 @@ function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let
   if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
   else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
     mdl.rest = mdl.arm?.quaternion.clone();
-    if(df.ranged) mdl.bow = addBow(mdl.body, bowM);}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}
+    if(df.ranged) mdl.bow = addBow(mdl.body, bowM);
+    // health bar above tall models' heads
+    if(!df.boss)barY=Math.max(barY,(MODELS[df.model||'sailor']?.height||1.8)+.4);}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}
   const bw=type==='crab'?1.5:1;
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
   g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
   enemies.push({type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});}
-function pickType(){const r=rng();if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';if(r>.7)return 'skeleton';return 'sailor';}
+function pickType(){const r=rng();
+  if(PARAMS.get('enemy')&&ENEMIES[PARAMS.get('enemy')])return PARAMS.get('enemy');   // test shortcut: ?enemy=frostTitan spawns only that enemy
+  // Ice Caverns: its own big enemies replace the crabs (Frost Titan from wave 2, Frostshard Colossus from wave 4)
+  if(ZONE.id==='iceCaverns'){if(wave>=4&&r<.1)return 'frostColossus';if(wave>=2&&r<.24)return 'frostTitan';if(wave>=2&&r<.45)return 'archer';if(r>.7)return 'skeleton';return 'sailor';}
+  if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';if(r>.7)return 'skeleton';return 'sailor';}
 // ----- archer aim lines + arrows -----
 const aimGeo=new THREE.PlaneGeometry(1,.22).rotateX(-Math.PI/2).translate(.5,0,0);
 const arrows=[];const arrowGeo=new THREE.CylinderGeometry(.03,.03,.9,5).rotateX(Math.PI/2),arrowM=glowMat(2.4,1.4,.6);

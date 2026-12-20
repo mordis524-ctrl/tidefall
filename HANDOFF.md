@@ -1558,3 +1558,14 @@ Both use the boss-brain system from the Ice Giant (js/boss/, numbers in js/data/
 - Checked in headless Chrome: every move, phases, Captain snag trick, Tyrant overheat and vent trick, AI running in phase 3; ?boss, ?play&zone=emberDepths&boss, ?play&zone=iceCaverns&boss and ?lab load with no errors; lint clean.
 - Needs owner review: damage and timing at real speed; the ghost ship's look; whether the lava hexes should match the floor's painted hexes.
 
+## 2026-12-19 — Claude: Frost Titan and Frostshard Colossus (Ice Caverns enemies)
+- Owner's Meshy models, rigged with Running, Walking and an attack each (no Idle clip).
+  - Frost Titan: 57.9 MB / 30k triangles -> assets/models/frost_titan.glb, 1.7 MB / 18k. Attack: Right_Hand_Sword_Slash.
+  - Frostshard Colossus: 22.2 MB / 21.4k -> assets/models/frostshard_colossus.glb, 1.7 MB / 18.2k. Attack: Double_Combo_Attack.
+- MODELS (js/models.js) has a new `alias` option that gives clips extra names (attack, idle). Their idle is a slowed walk (`idleSpeed` on the enemy, played in animateClips).
+- Enemies (js/data/enemies.js): `frostTitan` (tank: 170 hp, slow, 16 dmg) and `frostColossus` (bruiser: 230 hp, 22 dmg, 2.4 s attack). Ice Caverns only (pickType in main.js): Titans from wave 2 (about 24%), Colossi from wave 4 (about 10%); crabs no longer spawn there.
+- Health bars now sit above tall models' heads (based on the model's height).
+- New test shortcut `?enemy=<id>` spawns only that enemy (e.g. ?play&zone=iceCaverns&wave=2&enemy=frostTitan).
+- models-test.html shows both, cycling idle, running and attack.
+- Checked: both load, animate and fight; no page errors; lint clean. Rating 8.5/10 (no real idle clip; the walk-as-idle can look like slow-motion walking).
+

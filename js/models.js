@@ -17,7 +17,10 @@ const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
   // Meshy skeleton with its own clips (Running, Walking, Attack, Dead, Idle); shrunk from 278k to 25k triangles.
-  skeleton:{url:'assets/models/skeleton.glb',height:1.8}};
+  skeleton:{url:'assets/models/skeleton.glb',height:1.8},
+  // Ice Caverns enemies (owner's Meshy models). alias = extra names for clips (attack, idle).
+  frostTitan:{url:'assets/models/frost_titan.glb',height:3.1,alias:{attack:'right_hand_sword_slash',idle:'walking'}},
+  frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'}}};
 const gltfLoader=new GLTFLoader();
 for(const [key,def] of Object.entries(MODELS)){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
@@ -25,6 +28,7 @@ for(const [key,def] of Object.entries(MODELS)){
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}
+    for(const [k,src] of Object.entries(def.alias||{}))if(clips[src]&&!clips[k])clips[k]=clips[src];
     const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
     def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;
     const extra=Object.entries(def.anims||{});

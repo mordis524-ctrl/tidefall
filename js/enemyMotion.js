@@ -91,5 +91,6 @@ function animateClips(e, model, wind, hit, dt) {
     model.now = want;
   }
   if (want === 'running' && acts.running) acts.running.timeScale = e.spd / 3.6;
+  if (want === 'idle' && e.def.idleSpeed) acts.idle.timeScale = e.def.idleSpeed;   // a slowed walk stands in for a missing Idle clip
   mixer.update(dt);
 }

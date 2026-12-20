@@ -10,6 +10,9 @@ export const ENEMIES={
   // Ember Depths boss. STAND-IN look: the troll tinted molten with a magma mace, until the owner's Meshy fire boss arrives.
   emberTyrant:{name:'The Forge Tyrant',hp:2000,hpW:0,spd:[2.2,2.2],dmg:18,dmgW:0,reach:3.2,atkCd:1.8,xp:500,size:2.4,boss:true,kbMul:0,model:'iceTroll',tint:'#c95a3c',rig:'troll',
     mace:{ice:'#ffc46b',deep:'#d9480f',haft:'#3b2a2a',glow:[2.6,1,.2]}},
+  // Ice Caverns enemies (owner's Meshy models). idleSpeed: their idle is a slowed walk (no Idle clip).
+  frostTitan:{name:'Frost Titan',hp:170,hpW:26,spd:[1.5,1.9],dmg:16,dmgW:3,reach:2.3,atkCd:2,xp:42,size:1.9,kbMul:.3,model:'frostTitan',rig:'clips',idleSpeed:.25},
+  frostColossus:{name:'Frostshard Colossus',hp:230,hpW:34,spd:[1.6,2],dmg:22,dmgW:4,reach:2.5,atkCd:2.4,xp:58,size:2.1,kbMul:.2,model:'frostColossus',rig:'clips',idleSpeed:.25},
   // rig:'clips' = plays the model's own Idle / Running / Attack clips (js/enemyMotion.js).
   skeleton:{name:'Rattling Skeleton',hp:32,hpW:7,spd:[3.2,4.2],dmg:7,dmgW:1.6,reach:1.3,atkCd:1.1,xp:14,size:1,model:'skeleton',rig:'clips'},
   crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.5,kbMul:.3}};

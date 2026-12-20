@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Tidefall · new trees and skeleton</title>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · new models</title>
 <style>
 body{margin:0;background:#14102f;color:#fff5d7;font:14px system-ui;overflow:hidden}
 canvas{position:fixed;inset:0}
 #names{position:fixed;left:0;right:0;bottom:12px;text-align:center;letter-spacing:.06em}
 </style>
-<div id="names">Nebula evergreen · Midnight maple · Icebolt tree · Indigo twilight · Skeleton (cycles Idle, Running, Attack, Dead)</div>
+<div id="names">Nebula evergreen · Midnight maple · Icebolt tree · Indigo twilight · Skeleton · Frost Titan · Frostshard Colossus (enemies cycle their clips)</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -18,11 +18,13 @@ ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 camera.fov=45; camera.updateProjectionMatrix(); camera.position.set(0,9,22); camera.lookAt(0,3,0);
 const ctx={scene,circles:[],boxes:[],heightAt:()=>0};
 Object.keys(TREES).forEach((model,i)=>TREE_KIT.modelTree(ctx,{model,x:-12+i*6.5,z:-2}));
-let sk=null,clip=0;const order=['idle','running','attack','dead'];
-const wait=setInterval(()=>{if(!MODELS.skeleton.ready&&!MODELS.skeleton.scene)return;clearInterval(wait);
-  sk=spawnModel('skeleton');sk.body.position.set(13,0,2);sk.body.rotation.y=-.5;scene.add(sk.body);sk.mixer.stopAllAction();play();setInterval(play,2500);},100);
-function play(){sk.mixer.stopAllAction();const a=sk.acts[order[clip++%order.length]];if(a){a.reset();a.clampWhenFinished=true;a.setLoop(a===sk.acts.dead?T.LoopOnce:T.LoopRepeat);a.play();}}
+const enemies=[],order=['idle','running','attack','dead'];let clip=0;
+const want=[['skeleton',13,2],['frostTitan',17,0],['frostColossus',22,-2]];
+const wait=setInterval(()=>{if(!want.every(([k])=>MODELS[k].ready))return;clearInterval(wait);
+  for(const [k,x,z] of want){const m=spawnModel(k);m.body.position.set(x,0,z);m.body.rotation.y=-.5;scene.add(m.body);m.mixer.stopAllAction();enemies.push(m);}
+  camera.position.set(4,10,26);camera.lookAt(6,3,0);play();setInterval(play,2500);},100);
+function play(){const name=order[clip++%order.length];for(const m of enemies){m.mixer.stopAllAction();const a=m.acts[name]||m.acts.walking;if(a){a.reset();a.timeScale=name==='idle'&&!m.acts.idle?.getClip().name.match(/idle/i)?.25:1;a.clampWhenFinished=true;a.setLoop(name==='dead'?T.LoopOnce:T.LoopRepeat);a.play();}}}
 const clock=new T.Clock();
-renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(sk)sk.mixer.update(dt);renderer.render(scene,camera);});
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();for(const m of enemies)m.mixer.update(dt);renderer.render(scene,camera);});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
