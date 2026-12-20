@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { animateTroll } from './trollMotion.js';
+import { animateTyrant } from './fire/tyrantMotion.js';      // FIRE
+import { animateFireBody } from './fire/fireMotion.js';      // FIRE
+import { fistOf } from './weapons.js';
+import { fistFor } from './data/grips.js';
 
 // Local +Z follows the existing locked aim direction.
 export function addBow(body, wood) {
@@ -55,6 +59,8 @@ export function animateAttack(e, distance, jumping, time, dt) {
   const model = e.mdl;
   if (!model) return;
   if (e.def.rig === 'troll') { animateTroll(e, dt); return; }
+  if (e.def.rig === 'tyrant') { animateTyrant(e, dt); return; }                                   // FIRE
+  if (e.def.rig === 'scuttle' || e.def.rig === 'float') { animateFireBody(e, wind, hit, dt, time); return; }   // FIRE
   if (e.def.rig === 'clips') { animateClips(e, model, wind, hit, dt); return; }
   const { body, mixer, run, arm, rest, bow } = model;
   // Restore the sampled pose before advancing even when the run clip is paused.
@@ -79,18 +85,34 @@ export function animateAttack(e, distance, jumping, time, dt) {
 function animateClips(e, model, wind, hit, dt) {
   const { acts, mixer } = model;
   if (model.now === undefined) { mixer.stopAllAction(); model.now = null; }
-  const want = (wind > 0 || hit > 0) && acts.attack ? 'attack' : e.mv ? (acts.running ? 'running' : 'walking') : (acts.idle ? 'idle' : 'running');
+  // FIRE: a spawn taunt plays once first (e.hold keeps the enemy still meanwhile, js/main.js)
+  if (e.def.tauntOnSpawn && acts.taunt && !model.taunted) { model.taunted = true; e.hold = Math.min(2.4, acts.taunt.getClip().duration / 1.6);
+    acts.taunt.reset(); acts.taunt.setLoop(THREE.LoopOnce); acts.taunt.clampWhenFinished = true; acts.taunt.timeScale = 1.6; acts.taunt.play(); model.now = 'taunt'; }
+  if (model.now === 'taunt' && e.hold > 0) { mixer.update(dt); holdGrip(e, model); return; }
+  const aiming = e.def.ranged && e.aim > 0;   // FIRE: ranged enemies with a throw clip play it while they aim
+  const want = (wind > 0 || hit > 0 || aiming) && acts.attack ? 'attack' : e.mv ? (acts.running ? 'running' : 'walking') : (acts.idle ? 'idle' : 'running');
   if (model.now !== want) {
-    const next = acts[want], prev = model.now && acts[model.now];
+    let next = acts[want]; const prev = model.now && acts[model.now];
+    // FIRE: every Nth swing is the big ground slam instead (slamEvery on the enemy)
+    if (want === 'attack' && acts.slam && e.def.slamEvery) { model.atkN = (model.atkN || 0) + 1; if (model.atkN % e.def.slamEvery === 0) next = acts.slam; }
+    if (prev && prev !== next) prev.fadeOut(.15);
     if (next) {
       next.reset(); next.setLoop(want === 'attack' ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = true; next.play();
-      if (prev) prev.crossFadeTo(next, .15, false);
-      // speed the attack up to fit the enemy's swing timing
-      if (want === 'attack') next.timeScale = Math.max(1, next.getClip().duration / Math.max(.4, e.def.atkCd * .8));
+      next.fadeIn(.15);
+      // speed the attack up to fit the enemy's swing timing (ranged: the throw releases as the shot fires)
+      if (want === 'attack') next.timeScale = aiming && e.def.releaseAt ? e.def.releaseAt / Math.max(.3, e.aim)
+        : Math.max(1, next.getClip().duration / Math.max(.4, e.def.atkCd * .8));
     }
     model.now = want;
   }
   if (want === 'running' && acts.running) acts.running.timeScale = e.spd / 3.6;
   if (want === 'idle' && e.def.idleSpeed) acts.idle.timeScale = e.def.idleSpeed;   // a slowed walk stands in for a missing Idle clip
   mixer.update(dt);
+  holdGrip(e, model);
+}
+// FIRE: enemies holding a weapon (e.def.weapon) close their hand around it after the animation
+function holdGrip(e, model) {
+  if (!e.def.weapon) return;
+  const f = model.fist ??= fistOf(model.body, 'Right');
+  f?.apply(fistFor(e.def.weapon, e.def.model));
 }

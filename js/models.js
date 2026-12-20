@@ -30,6 +30,15 @@ const MODELS={
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
   // Meshy skeleton with its own clips (Running, Walking, Attack, Dead, Idle); shrunk from 278k to 25k triangles.
   skeleton:{url:'assets/models/skeleton.glb',height:1.8},
+  // FIRE: Ember Depths enemies + the Forge Tyrant (owner's Meshy models, 2026-12-20). Rigged ones play their own clips
+  // (js/enemyMotion.js 'clips', js/fire/tyrantMotion.js); the beetle and skull have no rig and move in code (js/fire/fireMotion.js).
+  // Moving fire on every one of them: js/fire/fireLooks.js (looks set per enemy in js/data/enemies.js `fire`).
+  forgeTyrant:{url:'assets/models/fire/forge_tyrant.glb',height:3.4,alias:{idle:'idle_02'}},
+  basaltBrute:{url:'assets/models/fire/basalt_brute.glb',height:2.6,alias:{idle:'idle_02',taunt:'chest_pound_taunt'},
+    cuts:{attack:['Heavy_Hammer_Swing',.7,1.8],slam:['Charged_Ground_Slam',.7,2.7]}},
+  salamander:{url:'assets/models/fire/salamander.glb',height:2.1,alias:{idle:'idle_02',cast:'charged_spell_cast'},cuts:{attack:['Crouch_Pull_and_Throw',2.45,4.4]}},
+  lavaBeetle:{url:'assets/models/fire/lava_beetle.glb',height:.95},
+  flameSkull:{url:'assets/models/fire/flame_skull.glb',height:.9},
   // Ice Caverns enemies (owner's Meshy models). alias = extra names for clips (attack, idle).
   // LOOK: recolor / glow / sparkles are optional look fields for any model (see js/fx/enemyGlow.js).
   frostTitan:{url:'assets/models/frost_titan.glb',height:3.1,alias:{attack:'right_hand_sword_slash',idle:'walking'},

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · fire enemies</title>
+<style>
+body{margin:0;background:#1d1020;color:#ffe9cf;font:14px system-ui;overflow:hidden}
+canvas{position:fixed;inset:0}
+#names{position:fixed;left:0;right:0;bottom:12px;text-align:center;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+</style>
+<div id="names">Lava Beetle · Flame Skull · Salamander Fire-Caller · Basalt Hammer Brute · The Forge Tyrant — each plays its moves in turn ·
+  ?m=forgeTyrant one model up close · ?clip=name&amp;t=1.2 hold one frame · ?top game camera · ?nofire without the moving fire</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { renderer, scene, camera, sky, sun, hemi } from './js/core.js';
+import { MODELS, spawnModel } from './js/models.js';
+import { ENEMIES } from './js/data/enemies.js';
+import { equipWeapon } from './js/weapons.js';
+import { GRIPS } from './js/data/grips.js';
+import { createFireLooks } from './js/fire/fireLooks.js';
+import { animateFireBody } from './js/fire/fireMotion.js';
+const Q = new URLSearchParams(location.search);
+sky.visible = false; scene.background = new T.Color('#2b1626'); scene.fog = null; hemi.intensity = 1.4; sun.position.set(-5, 10, 8);
+const ground = new T.Mesh(new T.CircleGeometry(30, 48).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#4a3436' }));
+ground.receiveShadow = true; scene.add(ground);
+camera.fov = 40; camera.updateProjectionMatrix();
+const ONE = Q.get('m');
+// ?grip=x,y,z,size: try a hand placement for the held weapon on this model (rotation in degrees)
+if (Q.get('grip') && ONE) { const [x, y, z, sz] = Q.get('grip').split(',').map(Number); (GRIPS.models ??= {})[ONE] = { types: {}, items: { [ENEMIES[Object.keys(ENEMIES).find(t => ENEMIES[t].model === ONE)]?.weapon]: { pos: [0, 0, 0], rot: [x, y, z], size: sz || 1 } } }; }
+const lineup = ONE ? [[ONE, 0]] : [['lavaBeetle', -9], ['flameSkull', -5.5], ['salamander', -2], ['basaltBrute', 2.5], ['forgeTyrant', 8]];
+if (ONE) { const h = MODELS[ONE].height; camera.position.set(0, h * .7, h * 2.4 + 1.5); camera.lookAt(0, h * .5, 0); }
+else if (Q.has('top')) { camera.position.set(0, 16, 14); camera.lookAt(0, 1, 0); }
+else { camera.position.set(0, 4.5, 17); camera.lookAt(0, 1.6, 0); }
+const fire = Q.has('nofire') ? null : createFireLooks(scene);
+const list = [];
+const wait = setInterval(() => {
+  if (!lineup.every(([k]) => MODELS[k]?.ready || MODELS[k]?.failed)) return;
+  clearInterval(wait);
+  for (const [k, x] of lineup) {
+    const m = spawnModel(k); if (!m) continue;
+    const g = new T.Group(); g.add(m.body); g.position.set(x, 0, 0); g.rotation.y = ONE ? .5 : -.25; scene.add(g);
+    m.mixer.stopAllAction();
+    const type = Object.keys(ENEMIES).find(t => ENEMIES[t].model === k) || k;
+    if (ENEMIES[type]?.weapon) equipWeapon(m.body, ENEMIES[type].weapon, 'Right');
+    const e = { type, def: ENEMIES[type] || {}, g, mdl: m, mv: false, swing: 0, stun: 0, ph: x, spd: 2 };
+    fire?.attach(e);
+    list.push(e);
+  }
+  globalThis.tfFire = { ready: true, list, hold };
+  if (Q.get('clip')) hold(Q.get('clip'), +(Q.get('t') || 0)); else next();
+}, 100);
+// cycle every clip of every model, one after another
+let n = 0;
+function next() {
+  for (const e of list) {
+    const names = Object.keys(e.mdl.acts);
+    e.mdl.mixer.stopAllAction();
+    if (!names.length) { e.code = ['idle', 'move', 'attack'][n % 3]; continue; }
+    const a = e.mdl.acts[names[n % names.length]]; a.reset(); a.play();
+  }
+  n++; setTimeout(next, 3200);
+}
+function hold(name, t) {
+  for (const e of list) {
+    e.mdl.mixer.stopAllAction();
+    const a = e.mdl.acts[name]; if (!a) { e.code = name; continue; }
+    a.reset(); a.play(); a.paused = true; a.time = t; e.mdl.mixer.update(0);
+  }
+}
+const clock = new T.Clock(); let time = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05); time += dt;
+  for (const e of list) {
+    if (Object.keys(e.mdl.acts).length) e.mdl.mixer.update(dt);
+    else { e.mv = e.code === 'move'; e.swing = e.code === 'attack' ? Math.max(0, .25 - ((time * 1.2) % 1.2)) : 0; animateFireBody(e, 0, e.swing * 4, dt, time); }
+  }
+  fire?.update(dt, time, list);
+  renderer.render(scene, camera);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>

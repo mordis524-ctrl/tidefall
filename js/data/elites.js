@@ -17,6 +17,7 @@ export const ELITE_RULES = {
 export const ELITE_TITLES = {
   sailor: 'Bosun', archer: 'Sharpshooter', skeleton: 'Bonecaller', crab: 'Shellback',
   frostTitan: 'Rimeguard', frostColossus: 'Glacierheart',
+  lavaBeetle: 'Magmaback', flameSkull: 'Hellfire Skull', salamander: 'Pyrecaller', basaltBrute: 'Obsidian Crusher',   // FIRE
 };
 
 // Traits. The first trait picked is the main one: it colors the outline, glow and name prefix.

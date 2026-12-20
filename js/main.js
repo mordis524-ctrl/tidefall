@@ -65,6 +65,8 @@ import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.j
 import {renderSkills} from './skillUi.js';
 import {heroBase} from './heroStats.js';   // BALANCE: class base stats + level growth (js/data/classStats.js)
 import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
+import {createFireLooks} from './fire/fireLooks.js';   // FIRE: moving flames, embers and lava glow on the fire enemies
+import {equipWeapon} from './weapons.js';   // FIRE: enemies that hold a weapon (def.weapon)
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
 const IS_TOWN=ZONE.kind==='town';startMusic(ZONE);
@@ -166,18 +168,22 @@ function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id);let
   if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
   else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
     mdl.rest = mdl.arm?.quaternion.clone();
-    if(df.ranged) mdl.bow = addBow(mdl.body, bowM);
+    if(df.ranged&&!df.noBow) mdl.bow = addBow(mdl.body, bowM);   // FIRE: noBow = throws instead (salamander)
+    if(df.weapon) equipWeapon(mdl.body, df.weapon, 'Right');   // FIRE: the forge hammer
     // health bar above tall models' heads
-    if(!df.boss)barY=Math.max(barY,(MODELS[df.model||'sailor']?.height||1.8)+.4);}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}
+    if(!df.boss)barY=Math.max(barY,(MODELS[df.model||'sailor']?.height||1.8)+.4+(df.hover||0));}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}   // FIRE: floaters (df.hover) get their bar higher
   const bw=type==='crab'?1.5:1;
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
   g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
   enemies.push({type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});
+  fireFx.attach(enemies[enemies.length-1]);   // FIRE
   souls.seen(type);}   // SOULS: the Codex learns this enemy's name
 function pickType(){const r=rng();
   if(PARAMS.get('enemy')&&ENEMIES[PARAMS.get('enemy')])return PARAMS.get('enemy');   // test shortcut: ?enemy=frostTitan spawns only that enemy
   // Ice Caverns: its own big enemies replace the crabs (Frost Titan from wave 2, Frostshard Colossus from wave 4)
+  // FIRE: Ember Depths has its own fire enemies: beetle swarms and flame skulls, salamanders from wave 2, brutes from wave 3
+  if(ZONE.id==='emberDepths'){if(wave>=3&&r<.12)return 'basaltBrute';if(wave>=2&&r<.3)return 'salamander';if(r<.55)return 'flameSkull';return 'lavaBeetle';}
   if(ZONE.id==='iceCaverns'){if(wave>=4&&r<.1)return 'frostColossus';if(wave>=2&&r<.24)return 'frostTitan';if(wave>=2&&r<.45)return 'archer';if(r>.7)return 'skeleton';return 'sailor';}
   if(wave>=3&&r<.15)return 'crab';if(wave>=2&&r<.4)return 'archer';if(r>.7)return 'skeleton';return 'sailor';}
 // ----- archer aim lines + arrows -----
@@ -188,7 +194,8 @@ function startAim(e){e.aim=1;const dx=player.position.x-e.g.position.x,dz=player
   m.scale.set(15,1,1);m.rotation.y=Math.atan2(-e.uz,e.ux);m.position.set(e.g.position.x,groundY(e.g.position.x,e.g.position.z)+.08,e.g.position.z);scene.add(m);e.aimM=m;}
 function updAim(e){if(!e.aimM)return;const k=1-Math.max(0,e.aim);e.aimM.material.opacity=.2+.6*k*(.75+.25*Math.sin(t*30));e.aimM.scale.z=.6+k*.8;e.aimM.position.x=e.g.position.x;e.aimM.position.z=e.g.position.z;}
 function clearAim(e){if(e.aimM){scene.remove(e.aimM);e.aimM.material.dispose();e.aimM=null;}}
-function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const m=new THREE.Mesh(arrowGeo,arrowM);m.position.set(e.g.position.x,1.1+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
+const fireballGeo=new THREE.SphereGeometry(.22,10,8),fireballM=glowMat(3.2,1.6,.35);   // FIRE: salamander fireballs
+function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const m=e.def.shot==='fireball'?new THREE.Mesh(fireballGeo,fireballM):new THREE.Mesh(arrowGeo,arrowM);if(e.def.shot==='fireball')fireFx.follow(m,'flame',60,.9);m.position.set(e.g.position.x,1.1+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
   m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:e.def.dmg,src:e});}   // ELITES: src = shooter (elite traits on hit)
 const SPAWNS=ZONE.enemySpawns;
 // SAFE SPOT: a jittered spawn point can land on a bank in a model zone; retry until it is walkable and clear of the edge (falls back to the exact point).
@@ -219,6 +226,7 @@ const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'T
 function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);boss=enemies[enemies.length-1];boss.phase=1;boss.sumT=0;boss.tideT=4;boss.slam=null;boss.melee=0;
   boss.fg.visible=false;boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
   if(boss.mdl&&boss.def.rig==='troll'){boss.mdl.body.scale.setScalar(2.2);boss.mace=attachIceMace(boss.mdl.body,1.1,boss.def.mace);}
+  else if(boss.mdl&&boss.def.bossScale){boss.mdl.body.scale.setScalar(boss.def.bossScale);}   // FIRE: the Forge Tyrant carries his own hammer (def.weapon)
   else if(boss.mdl){boss.mdl.body.scale.setScalar(2);const an=buildAnchor();boss.anchor=attachToBone(boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
     if(!boss.anchor){an.position.set(.6,1.1,.25);boss.mdl.body.add(an);}}
   else{boss.g.scale.setScalar(2);}
@@ -326,6 +334,7 @@ const BRAINS = { iceTroll: createIceGiant({
 function BRAIN_KNOCK(x,z,force){const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
   for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}
 // ELITES + SOULS: one controller each (rules and looks in js/elites.js and js/souls/). Main.js only calls their marked hooks.
+const fireFx=createFireLooks(scene);   // FIRE
 const elites=createElites({scene,camera,glowTex,groundY,player,st,enemies,sfx,burst,ringFx,num,rng,addFx,toast,olWidth:OL_WIDTH,
   all:PARAMS.has('elite'),   // test shortcut ?elite: every normal wave spawn is an elite
   makeEnemy:(type,x,z)=>makeEnemy(type,x,z),hurt:d=>hurtPlayer(d),dropGold:(x,z)=>dropGold(x,z,Math.floor(R(3,8)+wave)),
@@ -688,6 +697,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
       const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
       if(df.boss){mvF=BRAINS[e.type]?BRAINS[e.type].think(e,d,dx,dz,p,dt):bossThink(e,d,dx,dz,p,dt);}
+      else if(e.hold>0)e.hold-=dt;   // FIRE: a spawn taunt holds the enemy in place
       else if(e.stun<=0&&!st.jump){
         if(df.ranged){
           if(e.aim>0){e.aim-=dt;updAim(e);if(e.aim<=0)fireArrow(e);}
@@ -711,6 +721,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
         const sc=e.mv?Math.sin(t*16+e.ph):0;e.legs.forEach((l,k)=>{l.rotation.x=(k%2?1:-1)*sc*.45;});
       }
       e.fg.scale.x=Math.max(0,e.hp/e.max)*e.bw;}
+    fireFx.update(dt,t,enemies);   // FIRE
     for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];const sp=20*dt;a.m.position.x+=a.ux*sp;a.m.position.z+=a.uz*sp;a.dist+=sp;
       if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<.7&&!st.dodge&&!st.jump){hurtPlayer(a.dmg,a.src);burst(a.m.position.x,1,a.m.position.z,new THREE.Color(2.4,1.2,.5),6);scene.remove(a.m);arrows.splice(i,1);continue;}   // ELITES: a.src = shooter
       if(a.dist>17){scene.remove(a.m);arrows.splice(i,1);}}

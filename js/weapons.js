@@ -13,6 +13,8 @@ import { ARMOR } from './data/armor.js';
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
+  // FIRE: the Forge Tyrant's hammer (owner's Meshy prop). Can become a collectible boss weapon later.
+  forgeHammer: { name: 'Forge Tyrant\'s Hammer', url: 'assets/models/fire/forge_hammer.glb', hold: 'haft', length: 1.6 },
   // Meshy gear (2026-12-18): which item names use each model is in GEAR (js/data/gear.js).
   // Staffs and wands: the head is not a sword guard, so the grip is set by hand (model units, shaft along Y, head up).
   staff: { name: 'Mage Staff', url: 'assets/models/gear/staff.glb', length: 1.5, grip: [0, -.12, 0], dir: [0, 1, 0] },
@@ -164,7 +166,8 @@ export function equipWeapon(root, id, side = 'Right') {
     pivot.position.copy(fist.center);
     pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fist.through);
     pivot.scale.setScalar(length / handScale);
-    pivot.add(adjGroup(id, obj.clone(true), length));
+    const adj = adjGroup(id, obj.clone(true), length); pivot.add(adj);
+    setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
   return pivot;
 }
