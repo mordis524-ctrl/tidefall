@@ -1756,3 +1756,7 @@ Branch `claude-menus`. The owner picked "Tide Glass" (menu-styles.html?look=glas
 - tools/hairmap.py: new sideburn rule. Hair-colored texels on the outer edges of the face by the ears (`--burn-width`, default .38 out from the middle of the FACE, which is found from the face skin because the hair skews the head's own middle) and above the jaw (`--sideburns`, default .22 of the head height; 1 = off) count as hair, on the face side and the sides of the head. Beard, stubble and brows stay natural. Warrior hair map rebuilt (default flags). hero_f and hero_m_robe were not rebuilt (their next rebuild picks up the rule).
 - Checked headless with the hair map shown in green from both sides and the front.
 - Rating: hair 9.
+
+## Dec 20 (late) – Claude: last hair spot (crown)
+- tools/hairmap.py: small notches between strand tips are closed in the hair map (binary closing, never onto skin or whites), and the map spreads 3 texels into unused texture space (was 1), so the 3D surface no longer catches a dark gap on top of the head. Warrior hair map rebuilt.
+- Checked with the hair map shown in green from 5 angles (outlines hidden). Left as is: a few thin painted crease lines where strands overlap (they read like the ink outlines).

@@ -174,7 +174,10 @@ def main():
         good = (frac >= args.islands) & (sk / np.maximum(tot, 1) < .08) & (tot >= allc * .9)
         good[0] = False
         m = m | (good[isl + 1] & used & ~whites)
-    out = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)))
+    # close small notches between strand tips (the 3D surface can catch the dark gap there), never onto skin or whites
+    from scipy import ndimage
+    m = m | (ndimage.binary_closing(m, structure=np.ones((3, 3)), iterations=2) & head & ~skin & ~whites)
+    out = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7)))   # spread into unused texture space
     out = np.where(used, m * 255, out).astype(np.uint8)   # grow past UV island edges only, so filtering stays clean
     Image.fromarray(out).save(args.glb[:-4] + '.hair.png', optimize=True)
     lin = srgb_to_linear(rgb[m]) if m.any() else np.array([[.05, .04, .03]])
