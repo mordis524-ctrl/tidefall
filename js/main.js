@@ -7,6 +7,7 @@ import {createTravel,arrivingHero,routeHero,TOWN_ID} from './travel.js';
 import {initMenus,openPause,menuOpen,toTitle,closeMenus,openClassMaster} from './menus.js';   // LOOKS: Class Master screen
 import {titleFrame} from './title/titleScene.js';   // TITLESCENE: 3D title backdrop
 import {createHeroStage} from './heroStage.js';
+import {createBossChest} from './bossChest.js';   // BOSSCHEST: the glowing chest a boss leaves behind
 import {createWeaponLooks} from './stones/weaponLooks.js';   // STONEFX:
 import {OL_WIDTH} from './core.js';
 import {sfx,cycleVolume,volumeLabel} from './audio.js';
@@ -111,6 +112,7 @@ const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2
 function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function press(e,first){if(!running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
+  if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
   if(first){const en=pickEnemy(p);if(en){st.target=en;moving=false;return;}}
   if(st.target&&!first)return;
   st.target=null;moveTo.copy(p);moving=true;if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
@@ -285,9 +287,9 @@ function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burs
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   boss=null;bossBeaten=true;if(hero){hero.bossKills=(hero.bossKills||0)+1;eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
-  setTimeout(()=>{if(bossBeaten&&!st.dead){travel.addArena(x,z);$('treasureBtn').hidden=false;}},2200);}
+  setTimeout(()=>{if(bossBeaten&&!st.dead){travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
 // TRAVEL: retire the temporary victory portal when a run resets.
-function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
+function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();boss=null;bossBeaten=false;shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});
 function startWave(){sfx('wave');wave++;toSpawn=5+wave*3;banner(wave===2?'Wave 2 · Archers!':wave===3?'Wave 3 · Crimson Crabs!':'Wave '+wave);if(wave===3)toast('Jump Attack (E) flips Crimson Crabs over');$('wave').textContent='Wave '+wave;}
 
@@ -388,7 +390,7 @@ const engine = createAbilityEngine({
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;moving=false;st.target=null;},
 });
 // MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
-const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>wards,toast,isTown:()=>IS_TOWN,kit:()=>kit});
+const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>wards,toast,isTown:()=>IS_TOWN,kit:()=>kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
@@ -486,7 +488,7 @@ const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideT
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
   if(o){held=false;showSheetStage();}else stage.hide();hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
-function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin')});}
+function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true});}   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
   let x=0,y=0;for(let e=w;e&&e!==sh;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}
@@ -509,6 +511,8 @@ function revealTreasure(){
   saveNow();
 }
 $('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
+// BOSSCHEST: the chest a boss leaves (js/bossChest.js); opening it plays the treasure reveal
+const bossChest=createBossChest({scene,groundY,burst,ringFx,sfx,walkable,collide,onOpen:()=>revealTreasure()});globalThis.tfBossChest=bossChest;   // for automated checks
 $('bagBtn').addEventListener('click',()=>toggleInv());$('sndBtn').textContent=volumeLabel();$('sndBtn').addEventListener('click',()=>{cycleVolume();$('sndBtn').textContent=volumeLabel();});$('invX').addEventListener('click',()=>toggleInv(false));
 // Gear no longer drops from enemies: every piece comes from the boss treasure at the end of the run.
 function maybeDropItem(){st.kills++;if(!bossBeaten)run.kills++;}
@@ -593,7 +597,7 @@ let running=false;
 // TRAVEL: a single controller owns portal detection, navigation, and the arena portal.
 const travel=createTravel({zone:ZONE,base:BASE,circles,walkable,collide,groundY,player,
   hero:()=>hero,quickHero:()=>quickHero,
-  saveTo(id){const previous=hero.zone;hero.zone=id;if(saveNow())return true;hero.zone=previous;return false;},
+  saveTo(id){collectOnLeave();const previous=hero.zone;hero.zone=id;if(saveNow())return true;hero.zone=previous;return false;},
   stop(){moving=false;held=false;st.target=null;st.pick=null;heroWalk=false;toggleInv(false);},
   pause(){running=false;paused=true;},
   unpause(){paused=false;running=!!hero&&!st.dead;},
@@ -601,10 +605,16 @@ const travel=createTravel({zone:ZONE,base:BASE,circles,walkable,collide,groundY,
 });
 $('wave').hidden=IS_TOWN;
 $('winTown').onclick=()=>travel.go(TOWN_ID);
+// BOSSCHEST: leaving through the portal without opening the boss treasure never loses it: the gear goes into the Bag
+// for you (anything that doesn't fit waits behind the Bag's "Treasure waiting" button) and a note shows on arrival.
+function collectOnLeave(){if(!hero?.treasure||hero.treasure.seen||!bossBeaten)return;const n=hero.overflow?.length||0;
+  if(n)claimOverflow(hero,st.inv);hero.treasure.seen=true;hero.lootNote={got:n-(hero.overflow?.length||0),left:hero.overflow?.length||0,gold:hero.treasure.gold||0};}
+function lootNoteToast(h){const n=h.lootNote;if(!n)return;delete h.lootNote;saveSoon=true;
+  setTimeout(()=>toast('Boss treasure collected: '+(n.got?n.got+' item'+(n.got===1?'':'s')+' in your Bag':'')+(n.got&&n.left?', ':'')+(n.left?n.left+' waiting (Bag is full)':'')+(!n.got&&!n.left?n.gold+' gold':'')),1800);}
 function playSaved(h){
   quickHero=false;
   const route=routeHero(h,ZONE.id);
-  if(route==='here'){applyHero(h);restartRun();looks.arrive(h,IS_TOWN);}   // LOOKS: branch reminder in town
+  if(route==='here'){applyHero(h);restartRun();looks.arrive(h,IS_TOWN);lootNoteToast(h);}   // LOOKS: branch reminder in town
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }
 function showSkills(){
@@ -790,6 +800,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
   // TRAVEL: dynamically spawned victory portal uses the same animation kit.
   travel.tick(t);
+  bossChest.update(running?dt:0,t,player.position);   // BOSSCHEST: glow, walk-up / click to open
   driftPetals(t);
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;
   for(const tc of torches){const f=.75+.25*Math.sin(t*13+tc.ph)*Math.sin(t*7.3+tc.ph*2);tc.l.intensity=20+f*12;tc.fl.scale.set(1,.8+f*.4,1);tc.sp.material.opacity=.55+f*.35;}

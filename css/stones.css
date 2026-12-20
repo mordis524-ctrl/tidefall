@@ -3,7 +3,7 @@
    (storybook.css) doesn't turn sockets and stone tiles into ribbons. */
 
 /* ---- page 1: hero window on top, the weapon under it ---- */
-#inv .paperdoll{grid-template-columns:clamp(340px,46vh,480px);grid-template-rows:minmax(0,1fr) auto;justify-content:center;row-gap:clamp(10px,1.8vh,20px)}
+#inv .paperdoll{grid-template-columns:clamp(380px,56vh,560px);grid-template-rows:minmax(0,1fr) auto;justify-content:center;row-gap:clamp(10px,1.8vh,20px)}
 #inv .sheet{height:min(88vh,960px)}
 
 .weaponCard{display:flex;align-items:center;gap:clamp(12px,1.2vw,20px);padding:10px 14px;border-radius:14px;
@@ -40,10 +40,14 @@ html body:not(#_):not(#__) #inv .packTabs button{min-height:0;padding:6px 16px;f
 #inv .tabPage{min-height:calc(4*var(--cell) + 60px)}
 html body #inv .pack h3{margin:0}
 /* socket gems on bag tiles: a dark pill above the tile frame (z-index over the ::after rim), one diamond per socket */
-html body #inv .bag .slot .pips{position:absolute;z-index:2;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px 5px;
- border-radius:8px;background:#1c0f1ccc;box-shadow:0 0 0 1px #ffe3a055;line-height:0}
-html body #inv .bag .slot .pips i{width:7px;height:7px;transform:rotate(45deg);border:1.5px solid #ffe3a0;border-radius:1px;box-sizing:border-box}
-html body #inv .bag .slot .pips i.on{background:var(--g);border-color:#fff4cf;box-shadow:0 0 5px var(--g)}
+/* socket dots on every weapon picture (js/itemArt.js addPips): empty = ring, filled = the stone's color; sized from the picture */
+.itemArt.hasPips{position:relative;container-type:inline-size}
+html body .itemArt .pips{position:absolute;z-index:2;bottom:1%;left:50%;transform:translateX(-50%);display:flex;gap:clamp(3px,6cqw,8px);
+ padding:clamp(3px,4cqw,6px) clamp(4px,6cqw,9px);border-radius:999px;background:#06142bd9;box-shadow:0 0 0 1px #ffe3a066;line-height:0;pointer-events:none}
+html body .itemArt .pips i{display:block;width:clamp(10px,17cqw,20px);height:clamp(10px,17cqw,20px);border-radius:50%;box-sizing:border-box;
+ border:clamp(2px,3cqw,3.5px) solid #ffe3a0;background:#0b1830}
+html body .itemArt .pips i.on{background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--g) 45%,color-mix(in srgb,var(--g) 60%,#000));
+ border-color:#fff4cf;box-shadow:0 0 clamp(3px,6cqw,8px) var(--g)}
 
 /* the stone pouch (Bag tab and the Stonecutter) */
 .pouch{display:grid;grid-template-columns:repeat(5,var(--cell,72px));gap:10px;justify-content:center;align-content:start}

@@ -176,3 +176,6 @@ body #tip{background:linear-gradient(160deg,#16586af2,#0b2142f5 60%,#081a35f8);b
   var(--tg-c-bl) left 2px bottom 2px/40px 40px no-repeat,var(--tg-c-br) right 2px bottom 2px/40px 40px no-repeat,var(--tg-crown),var(--tg-glass)}
 }
 @media (prefers-reduced-motion:reduce){.tgLight,#tgBubbles{display:none}}
+/* BOSSCHEST: the old treasure button (still used as a fallback) is centered without a transform, so the shared button
+   hover (translateY) no longer throws away its translateX(-50%) and slides it sideways */
+body #treasureBtn{left:0;right:0;margin:0 auto;width:max-content;transform:none}

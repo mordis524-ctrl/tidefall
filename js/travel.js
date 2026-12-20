@@ -151,5 +151,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     stash();
   }
   function tick(t){if(arenaCtx&&opened)for(const f of Object.values(arenaCtx.handles))if(typeof f==='function')f(t);}
-  return {poll,go,addArena,reset,tick};
+  // where the victory portal home stands (null until it opens): the boss chest keeps clear of it
+  const arenaSpot=()=>opened&&arenaPiece?[arenaPiece.x,arenaPiece.z]:null;
+  return {poll,go,addArena,reset,tick,arenaSpot};
 }

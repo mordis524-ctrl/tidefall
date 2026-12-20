@@ -10,7 +10,6 @@ import { STONEWORDS } from '../data/stonewords.js';
 import { stoneTipHtml, renderWeapon, renderPouch, renderBook, checkStoneword } from './stoneUi.js';
 import { picture } from '../itemArt.js';
 import { stonePicture } from './stoneArt.js';
-import { STONES, parseKey } from '../data/tidestones.js';
 import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
 
 const $ = id => document.getElementById(id);
@@ -90,15 +89,8 @@ export function createBag(deps) {
   function slotBtn(it) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (it ? '' : ' empty');
     if (it) { b.dataset.rarity = it.rar; b.append(picture(it)); const c = RAR[it.rar]?.c || '#fff'; b.style.borderColor = c; b.style.boxShadow = `inset 0 0 14px ${c}66`; b.setAttribute('aria-label', it.name);
-      if (it.sockets) {   // socket gems: small diamonds above the frame (filled in the stone's color, empty = hollow)
-        const s = document.createElement('span'); s.className = 'pips';
-        for (let i = 0; i < it.sockets; i++) {
-          const k = it.stones?.[i], g = document.createElement('i'), c = k && STONES[parseKey(k)?.id]?.color;
-          if (k) { g.className = 'on'; g.style.setProperty('--g', c || '#ffe08a'); }
-          s.append(g);
-        }
-        s.setAttribute('aria-label', `${(it.stones || []).filter(Boolean).length} of ${it.sockets} sockets filled`); b.append(s);
-      } }
+      if (it.sockets) b.setAttribute('aria-label', `${it.name}, ${(it.stones || []).filter(Boolean).length} of ${it.sockets} sockets filled`);   // the dots themselves come with picture() (js/itemArt.js)
+    }
     return b;
   }
   function render() {

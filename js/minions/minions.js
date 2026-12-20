@@ -17,7 +17,7 @@ import { createMinionView } from './minionView.js';
 import { LINE_RULES, CLASS_LINES } from '../data/classLines.js';
 import { CLASSES } from '../data/classes.js';
 
-export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown, kit: heroKit = () => ({}) }) {
+export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown, kit: heroKit = () => ({}), blocked = () => false }) {
   const V = (x, z) => ({ x, y: 0, z, clone() { return this; } });
   const foes = () => enemies.filter(e => !e.dead && e.spawn >= 1).map(e => ({ ref: e, x: e.g.position.x, z: e.g.position.z,
     r: .45 * ((e.def && e.def.size) || 1), boss: !!e.def?.boss, ranged: !!e.def?.ranged, aiming: e.aim > 0 && !e.mt }));
@@ -35,6 +35,7 @@ export function createMinions({ scene, spawnModel, MODELS, groundY, collide, wal
       return [x, z];
     },
     free,
+    blocked,   // the wrong side of a sealed dungeon gate
   });
   const view = createMinionView({ scene, spawnModel, MODELS, groundY, sfx, player,
     enemyPos: e => (e && !e.dead ? e.g.position : null) });

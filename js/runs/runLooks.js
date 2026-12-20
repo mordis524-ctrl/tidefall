@@ -4,7 +4,7 @@
 // pips on the top bar. Rules live in js/runs/runDirector.js; this file only draws what it is told.
 import * as THREE from 'three';
 import { toonRamp, glowTex, OUTLINE_COL } from '../core.js';
-import { loadChest, splitAtSeam, SEAM, OPEN_ANGLE } from '../chestStage.js';
+import { createLootChest } from '../fx/lootChest.js';   // the chest itself (shared with the boss treasure)
 
 const BARS = 6, ease = k => k * k * (3 - 2 * k);
 const RED = new THREE.Color(2.6, .5, .12), GOLD = new THREE.Color(2.2, 1.6, .45);
@@ -65,40 +65,8 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx }) {
     s.position.set(x, y, z); s.scale.set(sx, sy, 1); scene.add(s); temp.push({ m: s, t: 0, life, upd }); return s;
   }
 
-  // ---------- treasure chest ----------
-  let chest = null;
-  function makeChest(x, z, yaw) {
-    const root = new THREE.Group(); root.position.set(x, groundY(x, z), z); root.rotation.y = yaw; scene.add(root);
-    const hinge = new THREE.Group(), glow = sprite(x, 1.3, z, new THREE.Color(1.6, 1.1, .35), 3.2, 3.2, 1e9, (q, t) => { q.m.material.opacity = chest?.open ? .9 : .45 + .25 * Math.sin(t * 2.6); });
-    const shaft = sprite(x, 3.2, z, new THREE.Color(1.3, .9, .3), 1.4, 7, 1e9, (q, t) => { q.m.material.opacity = chest?.open ? Math.max(0, .8 - (t - chest.openT) * .25) : .22 + .1 * Math.sin(t * 2.6); });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.45, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: .6, depthWrite: false, toneMapped: false }));
-    ring.position.set(x, root.position.y + .04, z); scene.add(ring);
-    chest = { root, hinge, glow, shaft, ring, open: false, openT: 0, t: 0, ready: false };
-    const mine = chest;
-    loadChest().then(src => {
-      if (chest !== mine) return;
-      const m = src.clone(true); m.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
-      const k = 1.5 / Math.max(size.x, size.z), holder = new THREE.Group(); holder.scale.setScalar(k); holder.position.set(-mid.x * k, -box.min.y * k, -mid.z * k); root.add(holder);
-      const seamY = box.min.y + size.y * SEAM;
-      m.traverse(c => {
-        if (!c.isMesh) return;
-        const geo = c.geometry.clone(); geo.applyMatrix4(c.matrixWorld);
-        const { base, lid } = splitAtSeam(new THREE.Mesh(geo, c.material), seamY);
-        const mat = c.material.clone(); mat.side = THREE.DoubleSide;
-        const b = new THREE.Mesh(base, mat); b.castShadow = true; holder.add(b);
-        hinge.position.set(0, seamY, box.min.z); holder.add(hinge);
-        const l = new THREE.Mesh(lid, mat); l.position.set(0, -seamY, -box.min.z); l.castShadow = true; hinge.add(l);
-      });
-      mine.ready = true;
-    }).catch(err => console.warn('Treasure chest model failed:', err));
-  }
-  function dropChest() {
-    if (!chest) return;
-    scene.remove(chest.root, chest.ring, chest.glow, chest.shaft);
-    for (const q of [chest.glow, chest.shaft]) { const i = temp.findIndex(e => e.m === q); if (i >= 0) temp.splice(i, 1); }
-    chest = null;
-  }
+  // ---------- treasure chest (js/fx/lootChest.js) ----------
+  const chest = createLootChest({ scene, groundY, burst, ringFx });
 
   // ---------- top-bar pips (one per room) ----------
   let pips = null;
@@ -143,13 +111,10 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx }) {
       ringFx(x, z, r * .2, r * 1.05, new THREE.Color(2.6, .35, .8), 1.4, y + .1); ringFx(x, z, r * .1, r * .7, new THREE.Color(2.8, 1.2, .3), 1, y + .12);
       sfx('eliteSpawn');
     },
-    chest: makeChest,
-    chestOpen() {
-      if (!chest) return; chest.open = true; chest.openT = time;
-      const p = chest.root.position; burst(p.x, 1.1, p.z, new THREE.Color(2.6, 2, .7), 40); ringFx(p.x, p.z, .4, 5, new THREE.Color(2.4, 1.8, .5), .9, p.y + .1);
-    },
+    chest: (x, z, yaw) => chest.make(x, z, yaw),
+    chestOpen: () => chest.open(),
     reset() {
-      for (const q of temp) scene.remove(q.m); temp.length = 0; dropChest();
+      for (const q of temp) scene.remove(q.m); temp.length = 0; chest.remove();
     },
     update(dt, t) {
       time = t;
@@ -158,11 +123,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx }) {
       runes.material.color.setScalar(.85 + .15 * Math.sin(t * 3)); seal.material.opacity = .75 + .25 * Math.sin(t * 4);
       if (glyph) { glyph.children[1].rotation.y = t * .4; glyph.children[0].material.opacity = .5 + .2 * Math.sin(t * 2); }
       for (let i = temp.length - 1; i >= 0; i--) { const q = temp[i]; q.t += dt; q.upd(q, t); if (q.t >= q.life) { scene.remove(q.m); temp.splice(i, 1); } }
-      if (chest) {
-        const c = chest; c.t += dt;
-        if (c.open) { const k = Math.min(1, (t - c.openT) / .8), lift = ease(Math.max(0, (k - .25) / .75)); c.hinge.rotation.x = -OPEN_ANGLE * (1 - Math.pow(1 - lift, 3)); c.root.rotation.z = k < .3 ? Math.sin(k * 80) * .04 : 0; c.ring.material.opacity = Math.max(0, .6 - (t - c.openT) * .3); }
-        else { c.hinge.rotation.x = -.04 * (1 + Math.sin(t * 2.4)); c.ring.scale.setScalar(1 + .06 * Math.sin(t * 3)); }
-      }
+      chest.update(dt, t);
     },
   };
 }

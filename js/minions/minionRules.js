@@ -9,6 +9,7 @@
 //   hit(ref, amount, from)    minion damage (counts as the hero's: kills, xp, souls); the game adds pet power
 //   move(x, z, nx, nz, r)     walls/water: returns [x, z] where a step from x,z toward nx,nz ends
 //   free(x, z)                true where a minion may stand
+//   blocked(x, z)             optional: true where a minion is shut out (the wrong side of a sealed dungeon gate); it blinks to the hero
 import { MINIONS, MINION_RULES as RU } from '../data/minions.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -39,7 +40,7 @@ export function createMinionRules(world) {
       rise: def.riseSeconds, life: duration ?? def.duration, riseHit,
       atk: rand(0, .3), swing: 0, pending: null, target: null, retarget: 0,
       rush: 0, rushRef: null, rushDmg: 1, rushSpeed: 1,
-      shield: 0, shieldT: 0, stuck: 0, returning: false, mv: false, speed: 0, dead: 0, why: null, lastHitRef: null, lastHitT: 0, hurtT: 0,
+      shield: 0, shieldT: 0, stuck: 0, returning: false, backT: 0, home: false, mv: false, speed: 0, dead: 0, why: null, lastHitRef: null, lastHitT: 0, hurtT: 0,
     };
     list.push(m); emit('rise', m);
     return m;
@@ -98,12 +99,14 @@ export function createMinionRules(world) {
     return moved;
   }
 
+  const okSpot = p => world.free(p.x, p.z) && !world.blocked?.(p.x, p.z);
   function blinkHome(m, i) {
     const h = world.hero(); let p = slotOf(i);
-    if (!world.free(p.x, p.z)) p = { x: h.x + rand(-1, 1), z: h.z + rand(-1, 1) };
-    if (!world.free(p.x, p.z)) p = { x: h.x, z: h.z };
+    // the formation slot can sit behind a gate that just sealed: then try a ring around the hero, front first
+    for (let k = 0; !okSpot(p) && k < 10; k++) { const a = h.face + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .63 + rand(-.15, .15), r = 1.3 + (k > 5 ? .6 : 0); p = { x: h.x + Math.sin(a) * r, z: h.z + Math.cos(a) * r }; }
+    if (!okSpot(p)) p = { x: h.x, z: h.z };
     emit('blinkOut', m, { x: m.x, z: m.z });
-    m.x = p.x; m.z = p.z; m.stuck = 0; m.target = null; m.returning = false; m.swing = 0; m.pending = null;
+    m.x = p.x; m.z = p.z; m.stuck = 0; m.backT = 0; m.home = false; m.target = null; m.returning = false; m.swing = 0; m.pending = null;
     emit('blinkIn', m);
   }
 
@@ -155,15 +158,18 @@ export function createMinionRules(world) {
       }
 
       const dh = dist(m, h);
-      if (dh > RU.teleportM || m.stuck > RU.stuckSeconds) { blinkHome(m, mySlot); continue; }
+      // shut out by a sealed gate, too far, stuck, or running back for too long: blink to the hero (Diablo/WoW style)
+      if (world.blocked?.(m.x, m.z) || dh > RU.teleportM || m.stuck > RU.stuckSeconds || m.backT > RU.backBlinkSeconds) { blinkHome(m, mySlot); continue; }
       if (dh > RU.leashM && !(m.rush > 0)) { m.returning = true; m.target = null; }
       if (m.returning && dh < RU.followM + 1.5) m.returning = false;
+      m.backT = m.returning ? m.backT + dt : 0;
 
       m.target = (m.returning || h.dead) ? null : choose(m, foes, crowd, h);
       const f = m.target && foes.find(f => f.ref === m.target);
       if (!f) m.target = null;
       const speed = m.def.speed * m.rushSpeed;
       if (f) {
+        m.home = false;
         const d = dist(f, m), reach = m.def.reach + f.r;
         if (d > reach) {
           // approach from its own side so a pack gets surrounded, not stacked
@@ -177,8 +183,12 @@ export function createMinionRules(world) {
           }
         }
       } else {
+        // follow with a settle zone: once at its slot it stands (idle) until the slot is really away, so small slot
+        // drifts (the formation turning with the hero) don't make it shuffle its legs on the spot
         const p = slotOf(mySlot), d = dist(p, m);
-        if (d > .45) stepToward(m, p.x, p.z, Math.min(speed * (d > RU.followM * 1.5 ? RU.catchUp : 1), 1.2 + d * 2.6), dt);
+        if (m.home && d > RU.wakeM) m.home = false;
+        if (!m.home && d <= RU.settleM) m.home = true;
+        if (!m.home) stepToward(m, p.x, p.z, Math.min(speed * (d > RU.followM * 1.5 ? RU.catchUp : 1), 1.4 + d * 2.6), dt);
         else { m.stuck = 0; let da = h.face - m.face; da = Math.atan2(Math.sin(da), Math.cos(da)); m.face += da * Math.min(1, dt * 4); }
       }
     }

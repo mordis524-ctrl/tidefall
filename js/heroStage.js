@@ -8,6 +8,9 @@
 //     avoid = UI the hero should stand beside; facing = starting turn in radians (0 = straight at the camera);
 //     exposure = how much to dim the whole picture while shown (1 = not at all), for bright zones like the town
 //     frame = an element to stand the hero inside (centered, filling its height), like the character sheet's window
+//     isolate = a clean stage (the Bag, Dec 20 owner pick "A"): only the hero is drawn, on a soft lit floor in front of
+//       a dusk backdrop; minions, pets, enemies, health bars and props are hidden while it shows (they come back on hide).
+//       The framing also keeps the hero's weapon inside the frame at any turn.
 //   stage.update(dt);   // every frame while shown (moves the camera and turns the hero)
 //   stage.hide();
 import {createMeshyPet} from './pets/meshyPets.js';
@@ -15,6 +18,31 @@ import * as THREE from 'three';
 
 const HEIGHT = 1.9;        // hero height the framing is built for (meters)
 const FILL = .74;          // how much of the screen height the hero takes up
+const FRAME_FILL = .93;    // in a frame (the Bag window): head to toe fills this much of its height
+const ISO_FILL = .965;     // ...a little more on the clean stage, so the hero stands big and up front
+
+// ---- clean stage pieces (isolate) ----
+// The backdrop: a screen-sized gradient with a soft teal glow behind the frame's center (drawn small, stretched by WebGL).
+function backdropTexture(cx, cy) {
+  const W = 256, H = Math.max(64, Math.round(256 * innerHeight / innerWidth));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const lin = g.createLinearGradient(0, 0, 0, H); lin.addColorStop(0, '#1a1540'); lin.addColorStop(.45, '#0c2440'); lin.addColorStop(1, '#050c1c');
+  g.fillStyle = lin; g.fillRect(0, 0, W, H);
+  const r = g.createRadialGradient(cx * W, cy * H * .85, 0, cx * W, cy * H, H * .55);
+  r.addColorStop(0, 'rgba(70,190,200,.55)'); r.addColorStop(.35, 'rgba(40,110,150,.32)'); r.addColorStop(1, 'rgba(10,20,40,0)');
+  g.fillStyle = r; g.fillRect(0, 0, W, H);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// The floor: a pool of light under the hero with a thin gold ring, fading out at its edge.
+function floorTexture() {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const r = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  r.addColorStop(0, 'rgba(150,235,235,.75)'); r.addColorStop(.38, 'rgba(60,150,180,.45)'); r.addColorStop(.7, 'rgba(25,60,100,.25)'); r.addColorStop(1, 'rgba(10,20,40,0)');
+  g.fillStyle = r; g.fillRect(0, 0, S, S);
+  g.strokeStyle = 'rgba(255,227,160,.8)'; g.lineWidth = 2.2; g.beginPath(); g.arc(S / 2, S / 2, S * .3, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(198,255,246,.35)'; g.lineWidth = 1.2; g.beginPath(); g.arc(S / 2, S / 2, S * .36, 0, Math.PI * 2); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 
 export function createHeroStage({ scene, camera, target, renderer = null }) {
   // soft warm front light (for the face) and a cool rim light from behind; both off until the stage is shown
@@ -33,6 +61,46 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       if(ticket!==generation){next.dispose();return;}
       model=next;model.form(pet.form);if(happy)model.happy();scene.add(model.root);
     } catch(error){console.warn('Pet preview',error);}
+  }
+  // clean stage (isolate): the floor disc, what was hidden, the scene's own background/fog to put back
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false, toneMapped: false }));
+  floor.visible = false; floor.renderOrder = -1; scene.add(floor);
+  let iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
+  const keep = o => o === target || o === floor || o.isLight;   // lights stay on; everything else waits behind the backdrop
+  function isolateOn(fr) {
+    if (!iso) {
+      iso = true; saved = { bg: scene.background, fog: scene.fog };
+      for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
+      scene.fog = null; floor.visible = true; reachT = 0;
+    }
+    // keep anything new (an effect spawned on the frame the Bag opened) hidden too
+    for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
+    const cx = fr ? (fr.left + fr.width / 2) / innerWidth : .5, cy = fr ? (fr.top + fr.height / 2) / innerHeight : .5;
+    const k = cx.toFixed(2) + cy.toFixed(2) + innerWidth + 'x' + innerHeight;
+    if (k !== backFor) { backdrop?.dispose(); backdrop = backdropTexture(cx, cy); backFor = k; }
+    scene.background = backdrop;
+    floor.position.set(target.position.x, target.position.y + .02, target.position.z);
+  }
+  function isolateOff() {
+    if (!iso) return; iso = false;
+    for (const o of hidden) o.visible = true; hidden = [];
+    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false;
+  }
+  // How far the hero (weapon included) reaches out from his middle: used so a turn never swings the weapon out of frame.
+  const box = new THREE.Box3(), corner = new THREE.Vector3();
+  function measureReach() {
+    let r = .5; const p = target.position;
+    target.updateMatrixWorld(true);
+    target.traverse(o => {
+      // skinned body meshes are measured in their bind pose (arms out), so only rigid parts count: the weapon in the hand
+      if (!o.isMesh || o.isSkinnedMesh || !o.visible || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      if (box.max.y - box.min.y < .08) return;   // flat ground pieces (the hero's selection ring, shadow) don't count
+      for (let i = 0; i < 4; i++) { corner.set(i & 1 ? box.max.x : box.min.x, 0, i & 2 ? box.max.z : box.min.z); r = Math.max(r, Math.hypot(corner.x - p.x, corner.z - p.z)); }
+    });
+    reach = Math.min(1.4, r);
   }
   let on = false, dom = null, avoid = null, frame = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
   const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
@@ -56,8 +124,9 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? 0; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null; },
-    hide() { if(on)target.rotation.copy(rotation); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
+    show(opts = {}) { facing = opts.facing ?? 0; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
+      if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },
+    hide() { if(on)target.rotation.copy(rotation); isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
       glow += ((on ? 1 : 0) - glow) * (1 - Math.exp(-dt * 6));
@@ -71,10 +140,16 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       const p = target.position, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const fr = frame && frame.getBoundingClientRect();
       if (fr && fr.width && fr.height) {
-        // stand the hero in the middle of the frame, head to toe filling about 88% of its height
-        const dist = HEIGHT / (fr.height / innerHeight * .88) / (2 * tan);
+        if (iso) isolateOn(fr);
+        if ((reachT -= dt) <= 0) { measureReach(); reachT = .5; }
+        // stand the hero in the middle of the frame, head to toe filling most of its height, but far enough back that
+        // his reach (weapon included) fits the frame's width at any turn
+        const tanW = tan * camera.aspect * (fr.width / innerWidth);
+        const dist = Math.max(HEIGHT / (fr.height / innerHeight * (iso ? ISO_FILL : FRAME_FILL)) / (2 * tan), (reach + .06) / tanW);
         const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
-        look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + HEIGHT * .5 + (cy - .5) * 2 * tan * dist, p.z);
+        // when the width sets the distance there is room to spare above and below: stand him a bit lower (feet nearer the floor of the frame)
+        const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - HEIGHT * .5 / ISO_FILL) * .45 : 0;
+        look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + HEIGHT * .5 + low + (cy - .5) * 2 * tan * dist, p.z);
         camPos.set(look.x, look.y + HEIGHT * .06, p.z + dist);
         setNear(dist * .5);
         const k = 1 - Math.exp(-dt * 5);

@@ -42,9 +42,12 @@ export const MINION_RULES = {
   followM: 3.2,          // a follower is "home" inside this distance of its formation slot
   guardM: 9,             // defends the hero: picks enemies within this distance of the hero
   assistM: 13,           // attacks the hero's target if it is within this distance of the hero
-  leashM: 15,            // farther than this from the hero: drops its target and runs back
-  teleportM: 26,         // farther than this (or stuck): blinks back next to the hero
-  stuckSeconds: 1.6,     // blocked this long while trying to move: blinks back
+  leashM: 12,            // farther than this from the hero: drops its target and runs back
+  teleportM: 16,         // farther than this (or stuck): blinks back next to the hero (Dec 20: was 26, owner wants Diablo/WoW-quick)
+  stuckSeconds: .9,      // blocked this long while trying to move: blinks back (was 1.6)
+  backBlinkSeconds: 2.2, // running back to the hero this long without getting there: blinks back
+  settleM: .3,           // a follower stops walking once this close to its slot...
+  wakeM: 1.15,           // ...and only walks again once the slot is this far away (no foot-shuffling on the spot)
   catchUp: 1.45,         // speed boost while far from its slot
   retargetSeconds: .5,   // how often it reconsiders its target (stops jitter)
   crowdPenaltyM: 1.6,    // per minion already on an enemy: spreads them over a pack instead of one stack

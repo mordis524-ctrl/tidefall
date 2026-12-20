@@ -103,7 +103,13 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   }
   // Keep the hero on the open side of every closed gate (also stops a jump or dodge through one).
   function constrain(p) {
-    let bad = false;
+    const bad = shutOut(p.x, p.z);
+    if (bad && lastGood) { p.x = lastGood.x; p.z = lastGood.z; } else lastGood = { x: p.x, z: p.z };
+  }
+  // True when x,z is on the wrong side of a closed gate (outside the room the hero is fighting in). Minions left
+  // behind when a room seals use it to jump in with the hero (js/minions/minionRules.js `blocked`).
+  function shutOut(x, z) {
+    const p = { x, z }; let bad = false;
     for (let k = 0; k < gates.length && !bad; k++) {
       if (gateOpen[k]) continue;
       const g = gates[k], d = (p.x - g.x) * g.ux + (p.z - g.z) * g.uz, side = Math.abs((p.x - g.x) * g.nx + (p.z - g.z) * g.nz);
@@ -112,7 +118,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
       const wrongRoom = rooms[want < 0 ? k + 1 : k]; const P = wrongRoom.poly || arena;
       if (!bad && (want < 0 ? cur <= k : cur > k) && inPoly(p.x, p.z, P) && (wrongRoom !== rooms[cur])) bad = true;
     }
-    if (bad && lastGood) { p.x = lastGood.x; p.z = lastGood.z; } else lastGood = { x: p.x, z: p.z };
+    return bad;
   }
 
   // Start (or restart) the run at room i (0-based): earlier rooms count as cleared, the hero stands at its door.
@@ -127,7 +133,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     else enter(i, true);
   }
   return {
-    start, update, constrain,
+    start, update, constrain, shutOut,
     won() { state[last] = 'cleared'; progress(); },   // the boss is down (main.js onBossDeath)
     // for tests and the HUD
     info: () => ({ cur, type: rooms[cur].type, state: [...state], gates: [...gateOpen], wave, queued: queue.length, chest: chest && { ...chest } }),
