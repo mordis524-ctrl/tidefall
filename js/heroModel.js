@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { MODELS, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
-import { GRIPS, rad, fistFor, typeOf } from './data/grips.js';
+import { GRIPS, rad, fistFor, offFistFor } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
@@ -156,8 +156,8 @@ export function createHero(player) {
       mdl.mixer.update(hero.paused ? 0 : dt);   // paused (Grip Editor): hold the current frame, but keep re-posing it
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
-      hero.fist?.apply(fistFor(wId));
-      const offFist = hero.gear?.off && (GRIPS.items[hero.gear.off]?.fist || GRIPS.types[typeOf(hero.gear.off)]?.fist);
+      hero.fist?.apply(fistFor(wId, hero.key));
+      const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
       if (offFist) hero.fistL?.apply(offFist);
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);

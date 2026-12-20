@@ -176,7 +176,8 @@ function adjGroup(id, obj, length) {
   adj.add(obj); setAdj(adj); return adj;
 }
 export function setAdj(adj) {
-  const P = placementFor(adj.userData.item), L = adj.userData.length || 1;   // type settings + the item's own
+  let m = adj; while (m && !m.userData.modelKey) m = m.parent;   // which hero model holds it (per-model grips)
+  const P = placementFor(adj.userData.item, m?.userData.modelKey), L = adj.userData.length || 1;   // type settings + the item's own
   adj.position.set(...P.pos.map(v => v / L));
   adj.rotation.set(...rad(P.rot));
   adj.scale.setScalar(P.size);

@@ -72,7 +72,7 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return n
   const look=tObj?{...def,...tObj}:{...def,recolor:null};   // a plain color tint replaces the model's own recolor
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
-  const body=new THREE.Group();body.add(inst);outlineSkinned(inst);
+  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst);   // modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}

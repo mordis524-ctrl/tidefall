@@ -18,7 +18,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   link.href = new URL('../css/gripEditor.css', import.meta.url).href; document.head.append(link);
   document.body.classList.add('gripMode');   // hides the game's top and bottom bars (css/gripEditor.css)
 
-  const S = { cls: 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type' };
+  const S = { cls: 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type', shared: false };
   heroModel.paused = true;
 
   // ---- camera: circles the focus point (the hand being edited, or the whole hero) ----
@@ -40,8 +40,23 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   gizmo.addEventListener('objectChange', () => { const a = gizmo.object; if (!a) return; writeAdj(a); syncSliders(); });
 
   const itemId = () => S.slot === 'off' ? S.off : S.slot === 'armor' ? S.armor : (S.main || CLASSES[S.cls]?.heldWeapon || 'oathblade');
-  const itemOf = (id, make) => GRIPS.items[id] || (make ? (GRIPS.items[id] = {}) : {});
-  const typeSet = (id, make) => { const k = typeOf(id); return GRIPS.types[k] || (make ? (GRIPS.types[k] = {}) : {}); };
+  // PER-MODEL GRIPS: by default edits go to the picked class's own model (GRIPS.models[key]), starting from a copy
+  // of the shared settings; "All classes" edits the shared settings every model without its own falls back to.
+  const layer = make => {
+    if (S.shared) return GRIPS;
+    const k = heroModel.modelKey; if (!k) return null;
+    GRIPS.models ||= {};
+    return GRIPS.models[k] || (make ? (GRIPS.models[k] = { types: {}, items: {} }) : null);
+  };
+  const pick = (bag, key, make) => {
+    const L = layer(make); if (!L) return GRIPS[bag][key] || {};
+    L[bag] ||= {};
+    if (L[bag][key]) return L[bag][key];
+    if (!make) return GRIPS[bag][key] || {};
+    return (L[bag][key] = clone(GRIPS[bag][key] || {}));
+  };
+  const itemOf = (id, make) => pick('items', id, make);
+  const typeSet = (id, make) => pick('types', typeOf(id), make);
   // What the sliders and handles change: the whole type (default) or just this item (a tweak on top of the type).
   const target = (id, make) => S.scope === 'type' ? typeSet(id, make) : itemOf(id, make);
   const other = id => S.scope === 'type' ? itemOf(id) : typeSet(id);
@@ -69,7 +84,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   };
   const mains = Object.entries(WEAPONS).filter(([, d]) => d.hold !== 'off');
   const offs = Object.entries(WEAPONS).filter(([, d]) => d.hold === 'off');
-  const clsSel = sel('Class', Object.entries(CLASSES).map(([k, c]) => [k, c.name || k]), S.cls, v => { S.cls = v; setClass(v); setTimeout(applyGear, 50); rebuild(); });
+  const clsSel = sel('Class', Object.entries(CLASSES).map(([k, c]) => [k, c.name || k]), S.cls, v => { S.cls = v; setClass(v); setTimeout(() => { applyGear(); rebuild(); }, 60); rebuild(); });
   const mainSel = sel('Main hand', [['', '(class weapon)'], ...mains.map(([k, d]) => [k, d.name || k])], '', v => { S.main = v; applyGear(); rebuild(); });
   const offSel = sel('Off hand', [['', '(empty)'], ...offs.map(([k, d]) => [k, d.name || k])], '', v => { S.off = v; if (!v) S.slot = 'main'; applyGear(); rebuild(); });
   const armSel = sel('Armor', [['', '(none)'], ...Object.entries(ARMOR).map(([k, d]) => [k, d.name || k])], '', v => { S.armor = v; S.slot = v ? 'armor' : 'main'; applyGear(); rebuild(); });
@@ -89,6 +104,11 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   const bFocus = el('button', null, 'View: hand');
   bFocus.onclick = () => { S.focus = S.focus === 'hand' ? 'body' : 'hand'; cam.dist = S.focus === 'hand' ? .9 : 3.2; bFocus.textContent = 'View: ' + (S.focus === 'hand' ? 'hand' : 'whole hero'); };
   bar2.append(bMove, bTurn, bHide, bFocus); panel.append(bar2);
+
+  const barM = el('div', 'ge-bar');
+  const bOwn = el('button', null, 'This class only'), bShared = el('button', null, 'All classes');
+  bOwn.onclick = () => { S.shared = false; rebuild(); }; bShared.onclick = () => { S.shared = true; rebuild(); };
+  barM.append(bOwn, bShared); panel.append(barM);
 
   const barS = el('div', 'ge-bar');
   const bType = el('button', null, 'Edit the whole type'), bItem = el('button', null, 'Just this item');
@@ -124,10 +144,14 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     const name = S.scope === 'type' ? typeName + ' (all of them)' : itemName + ' only';
     bMain.classList.toggle('ge-on', S.slot === 'main'); bOff.classList.toggle('ge-on', S.slot === 'off'); bArm.classList.toggle('ge-on', S.slot === 'armor');
     bType.classList.toggle('ge-on', S.scope === 'type'); bItem.classList.toggle('ge-on', S.scope === 'item');
+    bOwn.classList.toggle('ge-on', !S.shared); bShared.classList.toggle('ge-on', S.shared);
+    const own = GRIPS.models?.[heroModel.modelKey], cname = CLASSES[S.cls]?.name || S.cls;
     bType.textContent = 'Edit all ' + typeName; bItem.textContent = 'Just ' + itemName;
 
     // item placement
     const sItem = section('Placing: ' + name, true);
+    sItem.append(el('div', 'ge-hint', S.shared ? 'Editing the shared grips: every class model without its own grips uses these.'
+      : 'Editing the ' + cname + ' model only (' + (heroModel.modelKey || 'loading') + ')' + (own ? '.' : '. It starts from the shared grips until you change something.')));
     sItem.append(el('div', 'ge-hint', S.scope === 'type' ? 'Changes here move every item of this type. Use "Just ' + itemName + '" for a small extra nudge on one item.' : 'A nudge on top of the ' + typeName.toLowerCase() + ' settings, for this item only.'));
     const it = () => target(id, true), cur = () => target(id);
     const xyz = ['X (side)', 'Y (along)', 'Z (front)'];
@@ -137,6 +161,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     const bReset = el('button', null, S.scope === 'type' ? 'Reset all ' + typeName : 'Reset this item');
     bReset.onclick = () => {
       const [bag, key] = S.scope === 'type' ? ['types', typeOf(id)] : ['items', id];
+      if (!S.shared) { const L = layer(false); if (L?.[bag]) delete L[bag][key]; const D = GRIP_DEFAULTS.models?.[heroModel.modelKey]?.[bag]?.[key]; if (D && L) L[bag][key] = clone(D); refreshAdj(); rebuild(); return; }   // back to the shared grips (or this model's defaults)
       delete GRIPS[bag][key]; if (GRIP_DEFAULTS[bag][key]) GRIPS[bag][key] = clone(GRIP_DEFAULTS[bag][key]);
       refreshAdj(); rebuild();
     };
@@ -145,14 +170,14 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     // fingers
     const hand = S.slot === 'off' ? 'left' : 'right';
     const sF = S.slot === 'armor' ? el('div') : section('Fingers (' + hand + ' hand)', true);
-    const own = !!cur().fist;
-    const chk = el('label', 'ge-check'); const box = el('input'); box.type = 'checkbox'; box.checked = own;
+    const ownFist = !!cur().fist;
+    const chk = el('label', 'ge-check'); const box = el('input'); box.type = 'checkbox'; box.checked = ownFist;
     chk.append(box, document.createTextNode((S.slot === 'off' ? 'Curl the left hand for ' : 'Own fingers for ') + (S.scope === 'type' ? 'all ' + typeName.toLowerCase() : itemName)));
     box.onchange = () => { if (box.checked) it().fist = clone(GRIPS.fist); else delete it().fist; rebuild(); };
     sF.append(chk);
-    if (own || S.slot === 'main') {
-      const curl = () => own ? cur().fist : GRIPS.fist;
-      sF.append(el('div', 'ge-hint', own ? 'These fingers are only for ' + name + '.' : 'These are the default fingers for every item and type without its own.'));
+    if (ownFist || S.slot === 'main') {
+      const curl = () => ownFist ? cur().fist : GRIPS.fist;
+      sF.append(el('div', 'ge-hint', ownFist ? 'These fingers are only for ' + name + '.' : 'These are the default fingers for every item and type without its own.'));
       for (const f of FINGERS) {
         sF.append(el('div', 'ge-sub', f));
         for (let j = 0; j < 3; j++) row(sF, ['Base', 'Middle', 'Tip'][j], () => curl()[f][j], v => { curl()[f][j] = v; }, -40, 130, 1);
@@ -200,6 +225,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   const tmp = new THREE.Vector3(), want = new THREE.Vector3();
   return function tick(dt) {
     // keep the handles on the item being edited (the model loads a moment after it is picked)
+    if (heroModel.modelKey !== S.key) { S.key = heroModel.modelKey; rebuild(); }   // the class model finished loading or changed
     const a = findAdj(itemId());
     if (a !== gizmo.object) { if (a) gizmo.attach(a); else gizmo.detach(); syncSliders(); }
     // camera

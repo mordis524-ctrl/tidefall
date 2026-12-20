@@ -182,6 +182,7 @@ def main():
     ap.add_argument('--set', action='append', default=[], help='N=zone (main, trim, metal, skip) to fix a group by hand')
     ap.add_argument('--keep-head', action='store_true', help='let dye reach the head (full helms); by default the head is never dyed')
     ap.add_argument('--preview', action='store_true', help='also write a picture of the zones over the texture')
+    ap.add_argument('--no-emblems', action='store_true', help="don't protect light emblems painted on the main cloth")
     args = ap.parse_args()
     j, b, bin0 = read_glb(args.glb)
     prim = j['meshes'][0]['primitives'][0]
@@ -225,6 +226,24 @@ def main():
     keep = used & (smooth < 4)
     z = np.where(keep[used], np.where(smooth[used] == 3, -1, smooth[used].astype(int)), z)
     if not args.keep_head: z = np.where(hv > cut, -1, z)
+    # EMBLEMS: a light, pale shape painted on the main cloth (the tide wave on the Warrior's tabard) keeps its own
+    # color, so dyeing trim or metal doesn't blotch it. Tiny bits (rivets) and big areas are left alone.
+    if not args.no_emblems:
+        from scipy import ndimage
+        zi = np.full((SIZE, SIZE), -2); zi[used] = z
+        li = np.zeros((SIZE, SIZE), bool); li[used] = (lab[:, 0] > 55) & (np.hypot(lab[:, 1], lab[:, 2]) < 18)
+        lbl, n = ndimage.label(li & (zi > 0))
+        kept = 0
+        for i, sl in enumerate(ndimage.find_objects(lbl), 1):
+            comp = lbl[sl] == i; area = int(comp.sum())
+            if area < 30 or area > .03 * used.sum(): continue
+            pad = tuple(slice(max(a.start - 3, 0), a.stop + 3) for a in sl)
+            cp = lbl[pad] == i
+            ring = ndimage.binary_dilation(cp, iterations=2) & ~cp & (zi[pad] > -2)
+            if ring.any() and (zi[pad][ring] == 0).mean() > .6:
+                sub = zi[pad]; sub[cp] = -1; kept += 1
+        if kept: print(f"  kept {kept} emblem shape(s) on the main cloth out of the dye")
+        z = zi[used]
     mask = np.zeros((SIZE, SIZE, 3), np.uint8)
     flat = np.zeros((len(z), 3), np.uint8)
     for c in range(3): flat[z == c, c] = 255

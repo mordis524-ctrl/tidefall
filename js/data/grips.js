@@ -11,6 +11,9 @@
 //               pos  = slide [x, y, z] in metres, in the grip's own frame (y runs along the blade or shaft)
 //               rot  = turn [x, y, z] in degrees, size = scale multiplier,
 //               fist = this item's own finger curl (same shape as fist above), used instead of the default
+//   models[key] PER-MODEL GRIPS (Dec 19): { types, items } for one hero model (MODELS key, e.g. heroWarrior). A type
+//               or item set here REPLACES the shared one above for that model only, so tuning a dagger on the Rogue
+//               never moves the Warrior's dagger. Models without their own entry use the shared settings.
 //   cast        caster hold (Mage, Summoner, Ranger): holdArm/holdFore = always, castArm/castFore = added at the
 //               peak of a cast; degrees, each bone's own axes; seconds = length of a cast
 //   guard       left arm turns while a shield is equipped (degrees)
@@ -38,6 +41,7 @@ export const GRIP_DEFAULTS = {
     wand: {"pos": [0.032, -0.012, -0.0014], "rot": [0, 0, 0], "size": 1},
   },
   items: {},
+  models: {},
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },
   guard: { arm: [40, 0, 0], fore: [0, 0, 69] },
   shield: { along: .55, out: [.25, 0, 0], rot: [0, 90, 0] },
@@ -91,10 +95,16 @@ export const TYPE_OF = {
   buckler: 'shield', kiteshield: 'shield', towershield: 'shield', scryingorb: 'orb', grimoire: 'tome', grinningskull: 'skull',
 };
 export const typeOf = id => TYPE_OF[id] || ARMOR[id]?.type || 'other';
-// Where an item sits: its type's settings with the item's own added on top.
-export function placementFor(id) {
-  const T = GRIPS.types[typeOf(id)] || {}, I = GRIPS.items[id] || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
+// The grips layer of one hero model (null = shared settings only).
+export const modelGrips = model => (model && GRIPS.models?.[model]) || null;
+const typeFor = (id, model) => modelGrips(model)?.types?.[typeOf(id)] || GRIPS.types[typeOf(id)];
+const itemFor = (id, model) => modelGrips(model)?.items?.[id] || GRIPS.items[id];
+// Where an item sits: its type's settings with the item's own added on top (the model's own layer first).
+export function placementFor(id, model) {
+  const T = typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
   return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1) };
 }
 // The finger curl for an item: its own, else its type's, else the default.
-export const fistFor = id => GRIPS.items[id]?.fist || GRIPS.types[typeOf(id)]?.fist || GRIPS.fist;
+export const fistFor = (id, model) => itemFor(id, model)?.fist || typeFor(id, model)?.fist || GRIPS.fist;
+// The left-hand curl for an off-hand item, or null to leave the hand open.
+export const offFistFor = (id, model) => itemFor(id, model)?.fist || typeFor(id, model)?.fist || null;

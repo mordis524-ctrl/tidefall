@@ -40,6 +40,7 @@ const ground = new T.Mesh(new T.CircleGeometry(6, 48).rotateX(-Math.PI / 2), new
 ground.receiveShadow = true; scene.add(ground);
 camera.fov = 35; camera.updateProjectionMatrix();
 if (TOP) { camera.position.set(0, 11, 8); camera.lookAt(0, .6, 0); } else { camera.position.set(1.1, 1.35, 4.6); camera.lookAt(1.1, .95, 0); }
+if (Q.has('face')) { camera.position.set(1.1, 1.72, 1.5); camera.lookAt(1.1, 1.62, 0); }   // ?face: close-up on the head (hair checks)
 
 // models: every key a class form uses (stand-ins now), plus any other hero with a dye map
 const keys = [...new Set(Object.values(CLASS_LINES).flatMap(l => [l.start, ...Object.values(l.branches).flatMap(b => [b.advanced, b.evolved])]).map(f => f.model))];
@@ -94,7 +95,7 @@ async function build() {
   document.title = 'Dye test · ' + key + (dyeMap(key).state === 'ready' ? '' : ' (no dye map)');
   globalThis.tfDyeTest = { ready: true, key, map: dyeMap(key).state };
 }
-let drag = null, yaw = .4;
+let drag = null, yaw = Q.has('yaw') ? +Q.get('yaw') : .4;
 addEventListener('pointerdown', e => { if (!e.target.closest('#ui')) drag = e.clientX; });
 addEventListener('pointermove', e => { if (drag !== null) { yaw += (e.clientX - drag) * .01; drag = e.clientX; } });
 addEventListener('pointerup', () => { drag = null; });

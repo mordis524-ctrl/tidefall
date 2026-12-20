@@ -4,8 +4,8 @@
 // Reusable: hero creation uses it now, and the inventory can call show() with its own element and panel later.
 //
 //   const stage = createHeroStage({ scene, camera, target: player });
-//   stage.show({ dom: elementToDragOn, avoid: panelElementOnTheLeft, facing: .3 });
-//     avoid = UI the hero should stand beside; facing = resting turn in radians (a slight three-quarter view);
+//   stage.show({ dom: elementToDragOn, avoid: panelElementOnTheLeft, facing: 0 });
+//     avoid = UI the hero should stand beside; facing = starting turn in radians (0 = straight at the camera);
 //     exposure = how much to dim the whole picture while shown (1 = not at all), for bright zones like the town
 //     frame = an element to stand the hero inside (centered, filling its height), like the character sheet's window
 //   stage.update(dt);   // every frame while shown (moves the camera and turns the hero)
@@ -15,7 +15,6 @@ import * as THREE from 'three';
 
 const HEIGHT = 1.9;        // hero height the framing is built for (meters)
 const FILL = .74;          // how much of the screen height the hero takes up
-const EASE_BACK = 1.2;     // seconds after letting go before the hero turns back to the front
 
 export function createHeroStage({ scene, camera, target, renderer = null }) {
   // soft warm front light (for the face) and a cool rim light from behind; both off until the stage is shown
@@ -57,7 +56,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? .3; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null; },
+    show(opts = {}) { facing = opts.facing ?? 0; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null; },
     hide() { if(on)target.rotation.copy(rotation); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
@@ -65,9 +64,8 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       key.intensity = .9 * glow; rim.intensity = 1.1 * glow;
       if (renderer) renderer.toneMappingExposure = baseExposure * (1 - (1 - dim) * glow);   // bright zones get dimmed a little while shown
       if (!on) { setNear(baseNear); return false; }
-      // turn: free while dragging, then ease back to face the camera
+      // turn: starts facing the camera; a drag turns the hero and he stays where he is left (owner's wish, Dec 19)
       sinceDrag += dt;
-      if (!drag && sinceDrag > EASE_BACK) { let d = yaw - facing; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw = facing + d * Math.exp(-dt * 3); }
       target.rotation.set(0, yaw, 0);
       // frame the whole hero, standing in the open space to the right of the panel
       const p = target.position, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
