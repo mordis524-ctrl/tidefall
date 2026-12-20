@@ -48,7 +48,12 @@ export const PALETTE = [
     piece('seaSpray','Sea spray'),
     piece('reefGarden','Sea fan garden'),
     piece('watchSpire','Offshore watch spire',{height:8}),
-    piece('tidalBoulder','Tidal boulder',{size:1.3})
+    piece('tidalBoulder','Tidal boulder',{size:1.3}),
+    piece('keepPuddle','Puddle (mirrors lanterns)',{w:1.8,d:1.1}),   // KEEPLOOK
+    piece('keepLedge','Stone ledge by a wall',{length:4,face:'s'}),   // KEEPLOOK
+    piece('keepFallenColumn','Fallen column',{dx:3.4,dz:2}),   // KEEPLOOK
+    piece('keepGlow','Glow pool on the ground',{size:5,color:'#1fb5b0'}),   // KEEPLOOK
+    piece('keepKelp','Kelp clump',{count:7})   // KEEPLOOK
   ] },
   { group: 'Orchard', items: [
     piece('lilyPool','Lily pond'),
@@ -113,6 +118,10 @@ export const PALETTE = [
     { label: 'Drifting motes', whole: { type: 'motes' } },
     { label: 'Snowfall', whole: { type: 'snowfall' } },
     { label: 'Coast ground', whole: { type: 'coastTerrain' } },
+    { label: 'Keep flagstone floor', whole: { type: 'keepFloor' } },   // KEEPLOOK
+    { label: 'Keep dusk light', whole: { type: 'keepDusk' } },   // KEEPLOOK
+    { label: 'Heaved slabs', whole: { type: 'keepSlabs', count: 30 } },   // KEEPLOOK
+    { label: 'Sea fireflies', whole: { type: 'keepFireflies' } },   // KEEPLOOK
     { label: 'Ice ground', whole: { type: 'iceTerrain' } },
     { label: 'Frost patches', whole: { type: 'frostPatches' } },
   ] },

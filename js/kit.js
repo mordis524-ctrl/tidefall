@@ -3,6 +3,7 @@ import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
 import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
+import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
 // Each builder gets (ctx, opts). It adds meshes to ctx.scene, registers collision in ctx.boxes / ctx.circles,
@@ -90,13 +91,13 @@ export const KIT = {
 
   // ---------- scatter ----------
   // Small rocks: `count` random spots inside the area, plus spots left next to walls by wallRun.
-  rubble(ctx, { count = 50, area = ctx.size - 1 }) {
+  rubble(ctx, { count = 50, area = ctx.size - 1, cool = false }) {   // KEEPLOOK: cool = slate grey stones (same random draws)
     const g = new THREE.DodecahedronGeometry(1, 0); const spots = ctx.rubbleSpots;
     for (let i = 0; i < count; i++) spots.push([R(-area, area), R(-area, area)]);
     const im = new THREE.InstancedMesh(g, M.rubble, spots.length); const o = new THREE.Object3D(), c = new THREE.Color();
     spots.forEach(([x, z], i) => {
       const s = R(.12, .45); o.position.set(x, s * .35, z); o.rotation.set(R(0, 3), R(0, 3), R(0, 3)); o.scale.set(s, s * .7, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      c.setHSL(R(.02, .08), R(.12, .25), R(.45, .6), THREE.SRGBColorSpace); im.setColorAt(i, c);
+      if (cool) c.setHSL(R(.6, .7), R(.05, .14), R(.62, .78), THREE.SRGBColorSpace); else c.setHSL(R(.02, .08), R(.12, .25), R(.45, .6), THREE.SRGBColorSpace);   // KEEPLOOK im.setColorAt(i, c);
     });
     im.castShadow = im.receiveShadow = true; ctx.scene.add(im);
   },
@@ -222,6 +223,7 @@ Object.assign(KIT, ICE_KIT, ORCHARD_KIT, TIDE_KIT, FIRE_KIT, FORGE_KIT);
 Object.assign(KIT, CAVE_KIT);
 Object.assign(KIT, EMBER_KIT);   // EMBERLOOK
 Object.assign(KIT, TREE_KIT);
+Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
 for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
