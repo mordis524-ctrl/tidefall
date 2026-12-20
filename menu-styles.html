@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidefall menu styles</title>
+<!-- MENU STYLE OPTIONS: three code-drawn menu looks for the owner to pick from (no painted images).
+     Each look is a body class (s-glass, s-rune, s-book) over the same markup, so the winner's CSS can move into the game. -->
+<style>
+@font-face{font-family:Fraunces;src:url(docs/design/menu-looks/storybook-prototype/fonts/Fraunces_700Bold.ttf);font-weight:700}
+@font-face{font-family:Nunito;src:url(docs/design/menu-looks/storybook-prototype/fonts/Nunito_400Regular.ttf);font-weight:400}
+@font-face{font-family:Nunito;src:url(docs/design/menu-looks/storybook-prototype/fonts/Nunito_700Bold.ttf);font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Nunito,Arial,sans-serif}
+#bg{position:fixed;inset:-12px;background:#1a1330 center/cover no-repeat;filter:blur(3px) brightness(.62) saturate(1.1);transition:background-image .3s}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+/* picker bar (not part of any look) */
+#pick{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px;background:#0009;color:#fff;font:700 14px Nunito}
+#pick button{font:700 14px Nunito;border:1px solid #fff5;background:#fff1;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+#pick button.on{background:#fff;color:#222}
+#pick .sep{width:1px;height:24px;background:#fff4;margin:0 6px}
+#about{position:fixed;left:0;right:0;bottom:10px;z-index:5;text-align:center;color:#fff;font:400 15px Nunito;text-shadow:0 1px 3px #000;padding:0 12px}
+#about b{font-family:Fraunces}
+.stage{position:fixed;inset:56px 0 44px;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);perspective:1400px;flex-wrap:wrap;overflow:auto;padding:12px}
+.panel{position:relative;isolation:isolate}
+.pause{width:min(400px,92vw);padding:34px 34px 30px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pause>*{grid-column:1/-1}
+.pause .side{grid-column:auto}
+.card{width:min(300px,92vw);padding:26px 26px 24px;display:grid;gap:10px;justify-items:center;text-align:center}
+.panel h2{margin:0 0 8px;text-align:center;font:700 52px/1 Fraunces,Georgia,serif}
+.card h3{margin:0;font:700 24px/1.15 Fraunces,Georgia,serif}
+.kicker{font:700 12px Nunito;letter-spacing:.16em;text-transform:uppercase}
+.card p{margin:0;font-size:15px;line-height:1.4}
+.stats{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:4px;font-size:14px}
+.stats li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px}
+.up{color:#4ee08a}.down{color:#ff6b6b}
+.orb{width:84px;height:84px;border-radius:50%;margin:4px 0}
+.btn{position:relative;cursor:pointer;border:0;font:700 17px Nunito;padding:11px 14px;user-select:none}
+.btn.side{font-size:15px;padding:9px 8px}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:3}
+.inner{position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;overflow:hidden}
+.inner canvas{width:100%;height:100%;display:block}
+
+/* ================= A. TIDE GLASS ================= */
+.s-glass .panel{border-radius:26px;background:linear-gradient(160deg,#2f8fa055,#0d2a4f99 60%,#0a1d3dcc);
+  backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
+  border:1px solid #b9fff355;box-shadow:0 0 0 1px #0a2a3a88,inset 0 1px 0 #ffffff55,inset 0 0 40px #5ff2ff22,0 24px 60px #02081899,0 0 50px #46e0ff22;color:#e8fffb}
+.s-glass .panel h2,.s-glass .card h3{background:linear-gradient(180deg,#fff8e1 0%,#ffd98a 45%,#d9a24a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #0008)}
+.s-glass .panel h2{letter-spacing:.02em}
+.s-glass .kicker{color:#8ff3ff}
+.s-glass .stats li{background:#ffffff10;border:1px solid #ffffff14}
+.s-glass .orb{background:radial-gradient(circle at 36% 30%,#fff 0 8%,#bff6ff 16%,#4cc9f0 42%,#1d4e89 72%,#0b1d40 100%);box-shadow:0 0 30px #5be7ffaa,inset 0 -8px 18px #0b1d40}
+.s-glass .btn{border-radius:14px;color:#eafffb;background:linear-gradient(180deg,#ffffff2e,#ffffff0c);border:1px solid #c6fff666;
+  box-shadow:inset 0 1px 0 #ffffff66,inset 0 -6px 12px #00203a44,0 4px 12px #00102044;text-shadow:0 1px 3px #003344;overflow:hidden;transition:transform .15s,box-shadow .2s}
+.s-glass .btn::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);transition:left .5s}
+.s-glass .btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #ffffff88,inset 0 0 18px #7ff6ff44,0 8px 18px #00102066,0 0 16px #61f0ff55}
+.s-glass .btn:hover::after{left:120%}
+.s-glass .btn.primary{background:linear-gradient(180deg,#5fe3d8,#1b9aa8 55%,#137087);border-color:#ffe3a0aa;color:#fffdf2;text-shadow:0 1px 3px #064050}
+.s-glass .btn.quit{background:linear-gradient(180deg,#ffffff18,#ffffff06);color:#cfe9ee}
+.s-glass .ripple{position:absolute;border-radius:50%;border:2px solid #bffcffcc;transform:translate(-50%,-50%) scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.s-glass .inner canvas{opacity:.55;mix-blend-mode:screen;filter:blur(6px)}
+.s-glass.opening .panel{animation:glassIn .7s cubic-bezier(.2,.8,.2,1) both}
+.s-glass.opening .card{animation-delay:.12s}
+@keyframes glassIn{from{opacity:0;transform:translateY(40px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+
+/* ================= B. RUNESTONE ================= */
+.s-rune .panel{color:#e6dfcf;border-radius:4px;
+  clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px);
+  background:radial-gradient(ellipse at 50% 0%,#3d4456 0%,transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .55 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#2c303b,#1b1d25 70%,#15161c);
+  box-shadow:inset 0 0 0 2px #0c0d11,inset 0 0 0 4px #4a5062,inset 0 0 0 6px #121318,inset 0 0 60px #000a}
+.s-rune .panel h2,.s-rune .card h3{color:#d9d1bf;text-shadow:0 -1px 0 #000,0 1px 0 #6b6f7c,0 0 22px #ffb35a33;letter-spacing:.06em}
+.s-rune .panel h2{font-size:46px;text-transform:uppercase}
+.s-rune .panel h2::after{content:'';display:block;height:2px;margin:10px auto 0;width:60%;background:linear-gradient(90deg,transparent,#ffb04a,#fff0c0,#ffb04a,transparent);box-shadow:0 0 12px #ff9a3a;animation:pulseLine 3s ease-in-out infinite}
+@keyframes pulseLine{50%{opacity:.55}}
+.s-rune .kicker{color:#ffb862}
+.s-rune .stats li{background:#0006;box-shadow:inset 0 1px 0 #ffffff10,inset 0 -1px 0 #000}
+.s-rune .orb{background:radial-gradient(circle at 50% 50%,#fff6d8 0 6%,#ffc35e 18%,#e0661c 42%,#3a1408 70%,#120604);box-shadow:0 0 0 3px #0d0e12,0 0 0 5px #545a6a,0 0 26px #ff8a2a99}
+.s-rune .btn{color:#ddd5c4;font-family:Fraunces,Georgia,serif;letter-spacing:.05em;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  background:linear-gradient(180deg,#4a5062,#2b2f3a 48%,#20232b 52%,#2a2d37);box-shadow:inset 0 1px 0 #7d8396,inset 0 -2px 0 #0b0c10;transition:color .2s,filter .2s}
+.s-rune .btn::before{content:'';position:absolute;left:50%;bottom:5px;height:2px;width:18%;transform:translateX(-50%);background:#ffb04a;box-shadow:0 0 8px #ff9a3a,0 0 14px #ff9a3a;border-radius:2px;transition:width .3s}
+.s-rune .btn:hover{color:#fff2d0;filter:brightness(1.15)}
+.s-rune .btn:hover::before{width:78%}
+.s-rune .btn.primary{color:#fff4dc;background:linear-gradient(180deg,#6b4a2a,#46301c 48%,#38261a 52%,#4a3220)}
+.s-rune .btn.primary::before{background:#7ff3ff;box-shadow:0 0 8px #3fdcff,0 0 16px #3fdcff;width:40%}
+.s-rune .btn.quit{color:#a9a290}
+.s-rune .btn:active{filter:brightness(.9);transform:translateY(1px)}
+.s-rune .rune{fill:none;stroke:#ffae4a;stroke-width:1.6;stroke-linecap:round;opacity:.18;filter:drop-shadow(0 0 3px #ff8a2a);animation:runeGlow 4.2s ease-in-out infinite}
+@keyframes runeGlow{0%,100%{opacity:.16}12%{opacity:1}30%{opacity:.16}}
+.s-rune .gem{fill:#7ff3ff;filter:drop-shadow(0 0 6px #3fdcff)}
+.s-rune.opening .panel{animation:runeIn .55s cubic-bezier(.3,1.4,.5,1) both}
+.s-rune.opening .card{animation-delay:.1s}
+@keyframes runeIn{from{opacity:0;transform:scale(.9) translateY(-14px)}60%{opacity:1}to{transform:none}}
+
+/* ================= C. LIVING STORYBOOK ================= */
+.s-book .panel{color:#4a2c22;border-radius:6px 14px 14px 6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .2 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23p)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 45%,#fbf1d9 0%,#f2e0b8 62%,#dcc08a 100%);
+  box-shadow:inset 0 0 0 1px #b9925a,inset 0 0 30px #b07d3a55,inset 10px 0 18px -8px #8a5a2a66,0 2px 0 #c9a86a,0 4px 0 #b08d55,0 6px 0 #9a7742,0 22px 50px #1a0d1888;transform-origin:left center}
+.s-book .panel::before{content:'';position:absolute;left:12px;top:12px;right:12px;bottom:12px;border:1.5px solid #a7773f88;border-radius:4px 10px 10px 4px;pointer-events:none;box-shadow:inset 0 0 0 4px transparent,inset 0 0 0 5px #a7773f44}
+.s-book .panel h2,.s-book .card h3{color:#5a2a35}
+.s-book svg.ink{width:100%;height:64px;overflow:visible}
+.s-book svg.ink text{font:700 54px Fraunces,Georgia,serif;fill:#5a2a35;fill-opacity:0;stroke:#5a2a35;stroke-width:1.2;stroke-dasharray:700;stroke-dashoffset:700}
+.s-book.opening svg.ink text,.s-book.inked svg.ink text{animation:ink 1.6s .45s ease-out forwards}
+@keyframes ink{70%{stroke-dashoffset:0;fill-opacity:.2}to{stroke-dashoffset:0;fill-opacity:1;stroke-width:.3}}
+.s-book .kicker{color:#a24a4a}
+.s-book .stats li{border-bottom:1px dashed #a7773f77;border-radius:0}
+.s-book .up{color:#2f8a4a}.s-book .down{color:#b8323a}
+.s-book .orb{background:radial-gradient(circle at 36% 30%,#fff 0 7%,#d8f4ff 15%,#7cc6e8 38%,#3a6f9a 68%,#22385a);box-shadow:0 0 0 4px #f6e7c6,0 0 0 6px #a7773f,0 6px 14px #6a4a2a66}
+.s-book .btn{color:#fffaf0;text-align:left;padding-left:44px;padding-right:28px;border-radius:2px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%);
+  background:linear-gradient(180deg,#7b4f8f,#5d3a70 55%,#4e2f60);box-shadow:inset 0 0 0 3px #00000018;text-shadow:0 1px 2px #2a1030;transition:transform .2s}
+.s-book .btn::after{content:'';position:absolute;inset:4px 18px 4px 4px;border:1px dashed #ffffff55;border-radius:1px;pointer-events:none}
+.s-book .btn::before{content:'';position:absolute;left:10px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#ffd27a 0 10%,#d4973a 32%,#9a5a1a 70%,#6a3a10);box-shadow:0 1px 2px #0006,inset 0 0 0 2px #00000022;transition:transform .35s}
+.s-book .btn:hover{transform:translateX(7px)}
+.s-book .btn:hover::before{transform:rotate(200deg) scale(1.1)}
+.s-book .btn.primary{background:linear-gradient(180deg,#d0633f,#ad4530 55%,#94372a)}
+.s-book .btn.primary::before{background:radial-gradient(circle at 38% 34%,#ffb0b0 0 10%,#d84a4a 32%,#8a1a24 70%,#5a0c14)}
+.s-book .btn.teal{background:linear-gradient(180deg,#2f8f86,#20726c 55%,#185e5a)}
+.s-book .btn.quit{background:linear-gradient(180deg,#8a6a4a,#6e5236 55%,#5c4430)}
+.s-book .blossom{position:absolute;width:92px;height:92px}
+.s-book.opening .pause{animation:bookOpen .9s cubic-bezier(.2,.7,.2,1) both}
+.s-book.opening .card{animation:pageIn .7s .25s ease-out both}
+@keyframes bookOpen{from{opacity:0;transform:rotateY(-80deg)}40%{opacity:1}to{transform:none}}
+@keyframes pageIn{from{opacity:0;transform:translateY(18px) rotate(-2deg)}to{opacity:1;transform:none}}
+
+/* hide the look-specific bits of the other looks */
+body:not(.s-book) .bookOnly,body.s-book .notBook{display:none}
+body:not(.s-glass) .inner{display:none}
+@media (max-width:760px){.panel h2{font-size:40px}.s-book svg.ink text{font-size:44px}.stage{align-items:flex-start}}
+</style>
+</head>
+<body class="s-glass">
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+<div id="pick">
+  <button data-style="s-glass" class="on">A · Tide Glass</button>
+  <button data-style="s-rune">B · Runestone</button>
+  <button data-style="s-book">C · Living Storybook</button>
+  <span class="sep"></span>
+  <button data-bg="applebellGreen" class="on">Town</button>
+  <button data-bg="iceCaverns">Ice</button>
+  <button data-bg="emberDepths">Fire</button>
+  <span class="sep"></span>
+  <button id="replay">Replay opening</button>
+</div>
+
+<div class="stage">
+  <section class="panel pause">
+    <div class="inner"><canvas id="caustics" width="120" height="150"></canvas></div>
+    <svg class="deco" id="decoPause"></svg>
+    <h2 class="notBook">Paused</h2>
+    <svg class="ink bookOnly" viewBox="0 0 332 64"><text x="166" y="54" text-anchor="middle">Paused</text></svg>
+    <button class="btn primary">Resume</button>
+    <button class="btn teal">Skills</button>
+    <button class="btn side">Pets</button>
+    <button class="btn side">Stonecutter</button>
+    <button class="btn side">Souls</button>
+    <button class="btn side">Wardrobe</button>
+    <button class="btn side">Class Master</button>
+    <button class="btn side">Settings</button>
+    <button class="btn quit">Save and quit to title</button>
+  </section>
+
+  <section class="panel card">
+    <svg class="deco" id="decoCard"></svg>
+    <div class="kicker">Boss soul · Rare</div>
+    <h3>Soul of the Ice Giant</h3>
+    <div class="orb"></div>
+    <p>Your area abilities leave 3 icicle chunks that hurt and slow enemies.</p>
+    <ul class="stats"><li>Damage <b class="up">+4%</b></li><li>Health <b class="up">+30</b></li><li>Move speed <b class="down">−2%</b></li></ul>
+    <button class="btn primary">Set in altar</button>
+  </section>
+</div>
+<div id="about"></div>
+
+<script>
+const ABOUT = {
+  's-glass': '<b>A · Tide Glass:</b> frosted sea glass with moving water light inside, gold filigree corners, pearly buttons that shine and ripple when pressed. Bubbles drift up.',
+  's-rune':  '<b>B · Runestone:</b> carved slate with runes around the edge that light up in a wave, glowing ember lines that grow under buttons. Embers float up.',
+  's-book':  '<b>C · Living Storybook:</b> our storybook grown up: a book that swings open, a title written in ink, ribbon bookmarks with wax seals, pressed blossoms. Petals fall.'
+};
+const body = document.body, about = document.getElementById('about');
+function setStyle(s) {
+  body.classList.remove('s-glass', 's-rune', 's-book'); body.classList.add(s);
+  document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === s));
+  about.innerHTML = ABOUT[s]; buildDeco(); replay(); resetFx();
+}
+function setBg(z) {
+  document.getElementById('bg').style.backgroundImage = `url(docs/design/menu-looks/styles/bg-${z}.jpg)`;
+  document.querySelectorAll('[data-bg]').forEach(b => b.classList.toggle('on', b.dataset.bg === z));
+}
+function replay() { body.classList.remove('opening', 'inked'); void body.offsetWidth; body.classList.add('opening'); }
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => setStyle(b.dataset.style));
+document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => setBg(b.dataset.bg));
+document.getElementById('replay').onclick = replay;
+
+/* ripple on press (Tide Glass) */
+document.querySelectorAll('.btn').forEach(b => b.addEventListener('pointerdown', e => {
+  if (!body.classList.contains('s-glass')) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+  s.className = 'ripple'; s.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${d}px;height:${d}px`;
+  b.append(s); setTimeout(() => s.remove(), 650);
+}));
+
+/* ---------- decorations drawn per look ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.append(n); return n; }
+function rand(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function buildDeco() {
+  for (const id of ['decoPause', 'decoCard']) {
+    const svg = document.getElementById(id), box = svg.parentElement.getBoundingClientRect();
+    const W = box.width, H = box.height; svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+    if (body.classList.contains('s-glass')) glassCorners(svg, W, H);
+    if (body.classList.contains('s-rune')) runeRing(svg, W, H, id === 'decoPause' ? 7 : 11);
+    if (body.classList.contains('s-book')) blossoms(svg, W, H, id === 'decoCard');
+  }
+}
+function glassCorners(svg, W, H) {
+  const g = el('g', { fill: 'none', stroke: '#ffd98a', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: .9 }, svg);
+  const corner = 'M6 44 C6 20 20 6 44 6 M14 40 C14 24 24 14 40 14 M44 6 c8 0 12 6 8 11 c-3 4 -9 2 -8 -3 M6 44 c0 8 6 12 11 8 c4 -3 2 -9 -3 -8';
+  [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]].forEach(([x, y, sx, sy]) => el('path', { d: corner, transform: `translate(${x} ${y}) scale(${sx} ${sy})` }, g));
+  el('circle', { cx: W / 2, cy: 7, r: 3, fill: '#ffe7b0', stroke: 'none' }, g);
+  el('path', { d: `M${W / 2 - 40} 7 H${W / 2 - 8} M${W / 2 + 8} 7 H${W / 2 + 40}`, opacity: .7 }, g);
+}
+function runeGlyph(g, x, y, r, rnd) {
+  const s = 7; let d = `M${x} ${y - s} L${x} ${y + s}`;
+  const n = 1 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) { const yy = y - s + rnd() * s * 1.6, dir = rnd() < .5 ? -1 : 1; d += ` M${x} ${yy} L${x + dir * 5} ${yy + (rnd() < .5 ? 4 : -4)}`; }
+  if (rnd() < .3) d += ` M${x - 4} ${y} L${x + 4} ${y}`;
+  return el('path', { d, class: 'rune' }, g);
+}
+function runeRing(svg, W, H, seed) {
+  const g = el('g', {}, svg), rnd = rand(seed * 97 + 13), m = 15, step = 26, pts = [];
+  for (let x = 34; x < W - 34; x += step) pts.push([x, m]);
+  for (let y = 34; y < H - 34; y += step) pts.push([W - m, y]);
+  for (let x = W - 34; x > 34; x -= step) pts.push([x, H - m]);
+  for (let y = H - 34; y > 34; y -= step) pts.push([m, y]);
+  pts.forEach(([x, y], i) => { const p = runeGlyph(g, x, y, 7, rnd); p.style.animationDelay = (i / pts.length * 4.2).toFixed(2) + 's'; });
+  [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]].forEach(([x, y]) => el('path', { d: `M${x} ${y - 6} L${x + 6} ${y} L${x} ${y + 6} L${x - 6} ${y}Z`, class: 'gem' }, g));
+}
+function flower(g, x, y, r, col) {
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; el('ellipse', { cx: x + Math.cos(a) * r * .55, cy: y + Math.sin(a) * r * .55, rx: r * .48, ry: r * .32, fill: col, transform: `rotate(${a * 180 / Math.PI} ${x + Math.cos(a) * r * .55} ${y + Math.sin(a) * r * .55})`, opacity: .92 }, g); }
+  el('circle', { cx: x, cy: y, r: r * .22, fill: '#f6c95a' }, g);
+}
+function blossoms(svg, W, H, small) {
+  const g = el('g', {}, svg);
+  el('path', { d: 'M-4 70 C 20 40, 40 30, 74 24 M30 42 C 34 30, 44 22, 52 12', stroke: '#6a4a2a', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, g);
+  el('path', { d: 'M58 22 c6 -8 16 -8 20 -4 c-6 6 -14 8 -20 4z', fill: '#7aa35a' }, g);
+  flower(g, 26, 50, 13, '#f4a7c0'); flower(g, 56, 18, 11, '#f7bfd2'); flower(g, 78, 28, 8, '#f4a7c0');
+  if (!small) { const g2 = el('g', { transform: `translate(${W} ${H}) scale(-1 -1)` }, svg); el('path', { d: 'M-4 50 C 20 34, 40 30, 60 26', stroke: '#6a4a2a', 'stroke-width': 2.5, fill: 'none' }, g2); flower(g2, 24, 38, 10, '#f7bfd2'); flower(g2, 50, 26, 8, '#f4a7c0'); }
+  /* ribbon tail for the card */
+  if (small) el('path', { d: `M${W - 46} 0 h24 v46 l-12 -9 l-12 9z`, fill: '#ad4530', stroke: '#7a2a20', 'stroke-width': 1 }, g);
+}
+
+/* ---------- Tide Glass caustics (moving water light inside the panel) ---------- */
+const cc = document.getElementById('caustics'), cg = cc.getContext('2d'), img = cg.createImageData(cc.width, cc.height);
+function caustics(t) {
+  const w = cc.width, h = cc.height, d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / 14, v = y / 14;
+    let c = Math.sin(u + t * .7 + Math.sin(v * .8 + t * .5)) + Math.sin(v * 1.1 - t * .6 + Math.sin(u * .9 - t * .4)) + Math.sin((u + v) * .7 + t * .3);
+    c = Math.max(0, 1 - Math.abs(c) * .9); c = c * c * c;
+    const i = (y * w + x) * 4; d[i] = 90 * c; d[i + 1] = 255 * c; d[i + 2] = 240 * c; d[i + 3] = 255;
+  }
+  cg.putImageData(img, 0, 0);
+}
+
+/* ---------- floating particles per look ---------- */
+const fx = document.getElementById('fx'), g = fx.getContext('2d'); let parts = [];
+function size() { fx.width = innerWidth; fx.height = innerHeight; }
+addEventListener('resize', () => { size(); buildDeco(); }); size();
+function spawn(initial) {
+  const W = fx.width, H = fx.height, s = body.className;
+  if (s.includes('s-glass')) return { x: Math.random() * W, y: initial ? Math.random() * H : H + 10, r: 1.5 + Math.random() * 4, vy: -(12 + Math.random() * 22), vx: 0, w: Math.random() * 6, kind: 'bubble' };
+  if (s.includes('s-rune')) { const cyan = Math.random() < .2; return { x: Math.random() * W, y: initial ? Math.random() * H : H + 10, r: .8 + Math.random() * 2.2, vy: -(18 + Math.random() * 30), vx: 0, w: Math.random() * 6, kind: cyan ? 'mote' : 'ember', life: Math.random() }; }
+  return { x: Math.random() * W, y: initial ? Math.random() * H : -14, r: 5 + Math.random() * 5, vy: 22 + Math.random() * 26, vx: 10 + Math.random() * 18, w: Math.random() * 6, a: Math.random() * 6, kind: 'petal' };
+}
+function resetFx() { parts = Array.from({ length: 46 }, () => spawn(true)); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+  if (body.classList.contains('s-glass')) caustics(t);
+  g.clearRect(0, 0, fx.width, fx.height);
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i]; p.w += dt; p.y += p.vy * dt; p.x += (p.vx + Math.sin(p.w * 1.3) * 12) * dt;
+    if (p.y < -20 || p.y > fx.height + 20 || p.x > fx.width + 20) { parts[i] = spawn(false); continue; }
+    if (p.kind === 'bubble') { g.strokeStyle = 'rgba(190,250,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(p.x - p.r * .35, p.y - p.r * .35, p.r * .25, 0, 7); g.fill(); }
+    else if (p.kind === 'ember' || p.kind === 'mote') { const f = .55 + .45 * Math.sin(p.w * 7 + p.life * 9); g.fillStyle = p.kind === 'ember' ? `rgba(255,${150 + 60 * f | 0},70,${.35 + .55 * f})` : `rgba(130,240,255,${.3 + .5 * f})`; g.shadowColor = p.kind === 'ember' ? '#ff8a2a' : '#3fdcff'; g.shadowBlur = 10; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.shadowBlur = 0; }
+    else { p.a += dt * 1.8; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, .55 + .45 * Math.sin(p.a * 1.7)); g.fillStyle = 'rgba(247,180,205,.85)'; g.beginPath(); g.ellipse(0, 0, p.r, p.r * .6, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,225,235,.7)'; g.beginPath(); g.ellipse(-p.r * .25, -p.r * .1, p.r * .4, p.r * .2, 0, 0, 7); g.fill(); g.restore(); }
+  }
+  requestAnimationFrame(frame);
+}
+const q = new URLSearchParams(location.search);
+setBg(['applebellGreen', 'iceCaverns', 'emberDepths'].includes(q.get('bg')) ? q.get('bg') : 'applebellGreen');
+setStyle({ glass: 's-glass', rune: 's-rune', book: 's-book' }[q.get('look')] || 's-glass');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
