@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidefall skill tree: three looks</title>
+<!-- SKILL TREE LOOKS (Dec 20): three mock-ups of the "crystal tree of light" Skills tab for the owner to pick from.
+     Same Warrior data in all three (from the skill tree design doc); only the shape and mood change.
+     Not part of the game: the chosen look gets built into the hub's Skills tab (js/skillTree*.js) later. -->
+<style>
+@font-face{font-family:Fraunces;src:url(../menu-looks/storybook-prototype/fonts/Fraunces_700Bold.ttf);font-weight:700}
+@font-face{font-family:Nunito;src:url(../menu-looks/storybook-prototype/fonts/Nunito_400Regular.ttf);font-weight:400}
+@font-face{font-family:Nunito;src:url(../menu-looks/storybook-prototype/fonts/Nunito_700Bold.ttf);font-weight:700}
+:root{--c:#ffc46b;--c2:#ff9d3d;--deep:#5a3410;--ink:#f4ead7}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07060d;color:var(--ink);font:400 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+body{display:grid;grid-template-rows:auto 1fr}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px;background:linear-gradient(#0d0b18,#07060d00);z-index:2}
+h1{font:700 22px/1 Fraunces,Georgia,serif;margin:0;letter-spacing:.01em;color:#fff3dc}
+h1 small{font:700 13px Nunito;color:#a99f8e;margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff14}
+.seg button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;font:700 14px Nunito;color:#b9ae9c}
+.seg button[aria-pressed=true]{background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.seg button:hover{color:#fff}
+.pts{margin-left:auto;font:700 15px Nunito;color:#d8ccb7}
+.pts b{font:700 24px Fraunces,serif;color:var(--c);text-shadow:0 0 14px var(--c2);margin-right:4px}
+.stage{position:relative;min-height:0}
+svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.node{cursor:pointer}
+.node .hit{fill:transparent}
+.lbl{font:700 15px Nunito;fill:#e9dfcc;text-anchor:middle;paint-order:stroke;stroke:#07060dcc;stroke-width:4px;pointer-events:none}
+.lbl.small{font-size:12.5px;fill:#b5aa96}
+.lbl.dim{fill:#7d7566}
+.key{font:700 12px Nunito;fill:#1b1206;text-anchor:middle;pointer-events:none}
+.flow{fill:none;stroke-linecap:round;stroke-dasharray:1.5 16;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-35}}
+.pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.25;transform:scale(1.25)}}
+.ripple{fill:none;stroke-width:3;animation:ripple .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes ripple{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(3.2)}}
+.spark{animation:spark 1.1s ease-out forwards}
+@keyframes spark{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.mote{animation:mote linear infinite}
+@keyframes mote{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-150px)}}
+.spin{animation:spin 140s linear infinite;transform-origin:600px 430px}
+.spinr{animation:spin 200s linear infinite reverse;transform-origin:600px 430px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shaft{animation:shaft 6s ease-in-out infinite}
+@keyframes shaft{50%{opacity:.35}}
+.card{position:absolute;left:16px;bottom:16px;width:min(380px,calc(100% - 32px));padding:14px 16px 14px;border-radius:14px;
+ background:linear-gradient(#17131fee,#0d0b14f2);border:1px solid #ffffff1f;box-shadow:0 12px 40px #000a,0 0 0 1px #0006;z-index:3;
+ transition:opacity .2s,transform .2s}
+.card.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.card .kind{font:700 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.card h2{font:700 21px/1.15 Fraunces,Georgia,serif;margin:2px 0 6px;color:#fff6e4}
+.card p{margin:0 0 8px;color:#d6cbb8}
+.card .state{font-weight:700;color:#a99f8e;margin:0 0 10px}
+.card .row{display:flex;gap:8px}
+.card button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;font:700 14px Nunito;color:#1b1206;background:linear-gradient(var(--c),var(--c2))}
+.card button.alt{color:#e9dfcc;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26}
+.card button[disabled]{opacity:.35;cursor:default}
+.hint{position:absolute;right:16px;bottom:14px;font:700 13px Nunito;color:#8d8473;text-align:right;z-index:2;pointer-events:none}
+.about{position:absolute;right:16px;top:8px;width:min(300px,40%);font:400 13.5px/1.4 Nunito;color:#a99f8e;text-align:right;z-index:2;pointer-events:none}
+.about b{color:#e9dfcc}
+@media (max-width:760px){.about{display:none}h1 small{display:none}.pts{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Skill tree looks <small>Warrior, level 26</small></h1>
+  <div class="seg" id="looks" role="group" aria-label="Look">
+    <button data-look="tree" aria-pressed="true">A: Crystal Tree</button>
+    <button data-look="bloom" aria-pressed="false">B: Star Bloom</button>
+    <button data-look="spires" aria-pressed="false">C: Light Spires</button>
+  </div>
+  <div class="seg" id="colors" role="group" aria-label="Class light">
+    <button data-col="warrior" aria-pressed="true">Warrior</button>
+    <button data-col="mage" aria-pressed="false">Mage</button>
+    <button data-col="necro" aria-pressed="false">Necromancer</button>
+  </div>
+  <div class="pts"><b id="pts">4</b>points to spend</div>
+</header>
+<div class="stage">
+  <svg id="svg" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet" aria-label="Skill tree"></svg>
+  <div class="about" id="about"></div>
+  <div class="card hide" id="card"></div>
+  <div class="hint" id="hint">Click a crystal to see it. Spend points from the card.</div>
+</div>
+<script>
+// ---------- data: the Warrior tree from the design doc (names and numbers are first drafts) ----------
+const ICON = n => `../../../assets/icons/${n}.png`;
+const RANK_LV = [4, 10, 18];
+const LEVEL = 26, POINTS = (LEVEL - 1) + 2;   // 1 per level from 2, plus 2 first boss kills
+const ABIL = [
+  { k: 'Q', name: 'Cleave', icon: 'cleave', aw: 6, ap: 24, rank: 3, pick: 0, apex: true, A: [
+    { name: 'Rending Cleave', text: 'Enemies you hit bleed for 60% of the hit over 4 s.', apN: 'Open Wounds', apT: 'Your hits on bleeding enemies do 30% more.' },
+    { name: 'Tidal Cleave', text: 'The swing also throws a wave 8 m forward for 70% damage.', apN: 'Undertow', apT: 'The wave drags the enemies it hits back toward you.' }] },
+  { k: 'W', name: 'Spin Attack', icon: 'spin', aw: 9, ap: 27, rank: 3, pick: 0, apex: false, A: [
+    { name: 'Cyclone', text: 'The spin pulls in enemies within 5 m.', apN: 'Eye of the Storm', apT: 'The spin ends in a 150% burst that knocks everything away.' },
+    { name: 'Iron Whirl', text: 'You take 30% less damage while spinning and heal 1% health per enemy hit.', apN: 'Unstoppable', apT: 'Nothing can slow or stun you while spinning, and it lasts 1 s longer.' }] },
+  { k: 'E', name: 'Jump Attack', icon: 'jump', aw: 12, ap: 30, rank: 2, pick: 1, apex: false, A: [
+    { name: 'Earthshaker', text: 'The landing cracks the ground for 4 s; enemies on it are slowed 40% and take damage.', apN: 'Aftershock', apT: 'A second quake hits for 60% a second after you land.' },
+    { name: 'Guardian Leap', text: 'Landing gives you a shield worth 150% of your damage for 3 s.', apN: 'Stand Together', apT: 'Nearby allies and minions get the shield too, and landing on 3 or more enemies cuts the cooldown by 3 s.' }] },
+  { k: 'Space', name: 'Dodge', icon: 'dodge', aw: 15, ap: null, rank: 1, pick: null, apex: false, A: [
+    { name: 'Double Step', text: 'You hold two dodges, and each recharges on its own.' },
+    { name: 'Riptide Roll', text: 'Rolling through enemies hits them for 80% of your damage and slows them 30% for 2 s.' }] },
+];
+const PASS = [
+  { lv: 3, name: 'Thick Hide', text: '+4 / 8 / 12% health', rank: 2 }, { lv: 3, name: 'Heavy Hands', text: '+3 / 6 / 9% damage', rank: 3 },
+  { lv: 8, name: 'Momentum', text: '+5 / 10 / 15% move speed for 3 s after an ability', rank: 1 }, { lv: 8, name: 'Second Wind', text: 'Heal 0.5 / 1 / 1.5% health on each kill', rank: 0 },
+  { lv: 14, name: 'Crusher', text: '+8 / 16 / 24% damage to slowed or stunned enemies', rank: 3 }, { lv: 14, name: 'Iron Guard', text: 'Take 3 / 6 / 9% less damage with 3 or more enemies close', rank: 0 },
+  { lv: 22, name: 'Battle Rhythm', text: 'Abilities recharge 3 / 6 / 9% faster', rank: 1 }, { lv: 22, name: 'Executioner', text: '+8 / 16 / 24% damage to enemies under 30% health', rank: 0 },
+];
+const ULT = { name: 'War Cry', icon: 'warcry', key: 'R' };
+const START = JSON.stringify({ ABIL, PASS });
+const COLORS = {
+  warrior: { c: '#ffc46b', c2: '#ff9d3d', deep: '#5a3410', bg: '#1a0f08' },
+  mage: { c: '#c7a6ff', c2: '#8f63ff', deep: '#2c1866', bg: '#0f0b22' },
+  necro: { c: '#7dffbf', c2: '#24d07e', deep: '#0c4a33', bg: '#06140f' },
+};
+let look = 'tree', col = COLORS.warrior, sel = null;
+
+const spent = () => ABIL.reduce((s, a) => s + a.rank + (a.pick != null ? 1 : 0) + (a.apex ? 1 : 0), 0) + PASS.reduce((s, p) => s + p.rank, 0);
+const free = () => POINTS - spent();
+
+// ---------- node graph (same for every look; each look only places it) ----------
+function graph() {
+  const N = [], E = [];
+  ABIL.forEach((a, i) => {
+    const id = a.k;
+    N.push({ id: id + 'b', t: 'base', a: i });
+    for (let r = 1; r <= 3; r++) N.push({ id: id + 'r' + r, t: 'rank', a: i, r });
+    N.push({ id: id + 'f', t: 'fork', a: i });
+    for (let j = 0; j < 2; j++) { N.push({ id: id + 'w' + j, t: 'aw', a: i, j }); if (a.ap) N.push({ id: id + 'x' + j, t: 'apex', a: i, j }); }
+    E.push(['trunk' + id, id + 'b', true], [id + 'b', id + 'r1', a.rank >= 1], [id + 'r1', id + 'r2', a.rank >= 2], [id + 'r2', id + 'r3', a.rank >= 3], [id + 'r3', id + 'f', a.pick != null]);
+    for (let j = 0; j < 2; j++) { E.push([id + 'f', id + 'w' + j, a.pick === j]); if (a.ap) E.push([id + 'w' + j, id + 'x' + j, a.pick === j && a.apex]); }
+  });
+  PASS.forEach((p, i) => { N.push({ id: 'p' + i, t: 'pass', p: i }); E.push(['twig' + i, 'p' + i, p.rank > 0]); });
+  N.push({ id: 'ult', t: 'ult' });
+  return { N, E };
+}
+
+// ---------- three layouts ----------
+const L = {};
+L.tree = () => {   // A: a tree of light growing up from a crystal seed; the ultimate is the crown
+  const T = 600, P = { root: [T, 712], ult: [T, 92] }, cols = [150, 410, 790, 1050], baseY = [600, 575, 575, 600];
+  ABIL.forEach((a, i) => {
+    const c = cols[i], k = a.k, by = baseY[i], fy = 395;
+    P['trunk' + k] = [T, i === 0 || i === 3 ? 672 : 648];
+    P[k + 'b'] = [c, by];
+    for (let r = 1; r <= 3; r++) { const t = .2 + r * .22; P[k + 'r' + r] = [c + Math.sin(t * 3.1) * (i < 2 ? -10 : 10), by + (fy - by) * t]; }
+    P[k + 'f'] = [c, fy];
+    P[k + 'w0'] = [c - 64, 300]; P[k + 'w1'] = [c + 64, 300];
+    P[k + 'x0'] = [c - 74, 158]; P[k + 'x1'] = [c + 74, 158];
+  });
+  PASS.forEach((p, i) => { const y = [560, 470, 380, 290][i >> 1], x = i & 1 ? T + 50 : T - 50; P['p' + i] = [x, y]; P['twig' + i] = [T, y + 22]; });
+  return { P, view: '0 0 1200 760', curve: 'organic', T };
+};
+L.bloom = () => {   // B: a star bloom; the class heart (ultimate) in the middle, abilities fan out like a constellation
+  const cx = 600, cy = 430, P = { ult: [cx, cy] }, ang = [-50, 50, 130, -130];
+  const at = (deg, r) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+  ABIL.forEach((a, i) => {
+    const k = a.k, th = ang[i];
+    P['trunk' + k] = at(th, 52); P[k + 'b'] = at(th, 125);
+    P[k + 'r1'] = at(th, 170); P[k + 'r2'] = at(th, 225); P[k + 'r3'] = at(th, 240); P[k + 'f'] = at(th, 262);
+    P[k + 'w0'] = at(th - 17, 318); P[k + 'w1'] = at(th + 17, 318);
+    P[k + 'x0'] = at(th - 14, 398); P[k + 'x1'] = at(th + 14, 398);
+  });
+  const pa = [180, 270, 90, 0];
+  PASS.forEach((p, i) => { const th = pa[i >> 1] + (i & 1 ? 9 : -9); P['p' + i] = at(th, 225); P['twig' + i] = at(pa[i >> 1], 66); });
+  return { P, view: '0 0 1200 860', curve: 'arc', cy };
+};
+L.spires = () => {   // C: crystal spires; each ability is a column of light that fills up as you spend on it
+  const SC = [340, 575, 810, 1045, 1235], P = { ult: [SC[4], 640], ultw: [SC[4], 380], ultx: [SC[4], 205] };
+  ABIL.forEach((a, i) => {
+    const c = SC[i], k = a.k;
+    P['trunk' + k] = [c, 700]; P[k + 'b'] = [c, 640];
+    P[k + 'r1'] = [c, 575]; P[k + 'r2'] = [c, 530]; P[k + 'r3'] = [c, 485]; P[k + 'f'] = [c, 450];
+    P[k + 'w0'] = [c - 64, 380]; P[k + 'w1'] = [c + 64, 380];
+    P[k + 'x0'] = [c - 64, 205]; P[k + 'x1'] = [c + 64, 205];
+  });
+  PASS.forEach((p, i) => { const y = [640, 520, 400, 280][i >> 1]; P['p' + i] = [i & 1 ? 175 : 85, y]; P['twig' + i] = [130, y]; });
+  return { P, view: '0 0 1320 760', curve: 'straight', SC };
+};
+
+// ---------- drawing ----------
+const svg = document.getElementById('svg'), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
+function gem(g, x, y, s, lit, avail, shape = 'gem') {
+  // a faceted crystal: lit ones glow in the class light, the rest are dark glass
+  const pts = shape === 'diamond' ? [[0, -1], [.72, 0], [0, 1], [-.72, 0]] : [[0, -1.12], [.86, -.42], [.86, .5], [0, 1.12], [-.86, .5], [-.86, -.42]];
+  const d = pts.map(([a, b]) => `${x + a * s},${y + b * s}`).join(' ');
+  if (lit) el('circle', { cx: x, cy: y, r: s * 1.9, fill: 'url(#halo)', opacity: .75 }, g);
+  if (avail && !lit) el('circle', { cx: x, cy: y, r: s * 1.25, fill: 'none', stroke: col.c, 'stroke-width': 2, class: 'pulse', opacity: .8 }, g);
+  el('polygon', { points: d, fill: lit ? 'url(#gemLit)' : 'url(#gemDim)', stroke: lit ? col.c : avail ? col.c : '#ffffff30', 'stroke-width': lit ? 1.6 : 1.2, 'stroke-opacity': lit ? .95 : avail ? .7 : 1 }, g);
+  // facets
+  const f = shape === 'diamond' ? `M${x},${y - s} L${x},${y + s} M${x - .72 * s},${y} L${x + .72 * s},${y}` :
+    `M${x - .86 * s},${y - .42 * s} L${x},${y - .1 * s} L${x + .86 * s},${y - .42 * s} M${x},${y - .1 * s} L${x},${y + 1.12 * s} M${x},${y - 1.12 * s} L${x},${y - .1 * s}`;
+  el('path', { d: f, stroke: lit ? '#fff' : '#ffffff', 'stroke-opacity': lit ? .35 : .09, 'stroke-width': 1, fill: 'none' }, g);
+  if (lit) el('polygon', { points: `${x - .55 * s},${y - .62 * s} ${x - .1 * s},${y - .95 * s} ${x - .25 * s},${y - .3 * s}`, fill: '#fff', opacity: .45 }, g);
+}
+function icon(g, x, y, r, name, lit) {
+  const id = 'c' + Math.random().toString(36).slice(2, 8);
+  const cp = el('clipPath', { id }, g); el('circle', { cx: x, cy: y, r }, cp);
+  el('image', { href: ICON(name), x: x - r, y: y - r, width: r * 2, height: r * 2, 'clip-path': `url(#${id})`, opacity: lit ? 1 : .38, filter: lit ? '' : 'url(#gray)' }, g);
+  el('circle', { cx: x, cy: y, r, fill: 'none', stroke: lit ? '#fff' : '#ffffff40', 'stroke-opacity': lit ? .55 : 1, 'stroke-width': 1.4 }, g);
+}
+function bloomShape(g, x, y, s, lit, avail) {   // the Apex: a crystal flower
+  if (lit) el('circle', { cx: x, cy: y, r: s * 2.3, fill: 'url(#halo)' }, g);
+  if (avail && !lit) el('circle', { cx: x, cy: y, r: s * 1.5, fill: 'none', stroke: col.c, 'stroke-width': 2, class: 'pulse' }, g);
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, px = x + Math.sin(a) * s * .62, py = y - Math.cos(a) * s * .62;
+    const tip = [x + Math.sin(a) * s * 1.35, y - Math.cos(a) * s * 1.35], l = [x + Math.sin(a - .5) * s * .55, y - Math.cos(a - .5) * s * .55], r = [x + Math.sin(a + .5) * s * .55, y - Math.cos(a + .5) * s * .55];
+    el('polygon', { points: `${l} ${tip} ${r} ${x},${y}`, fill: lit ? 'url(#gemLit)' : 'url(#gemDim)', stroke: lit ? col.c : '#ffffff2a', 'stroke-width': 1.1 }, g);
+  }
+  gem(g, x, y, s * .45, lit, false, 'diamond');
+}
+
+function state(n) {   // owned / can buy now / why not
+  const pts = free() > 0;
+  if (n.t === 'base' || n.t === 'ult') return { own: true };
+  if (n.t === 'pass') { const p = PASS[n.p]; return { own: p.rank > 0, avail: pts && LEVEL >= p.lv && p.rank < 3 }; }
+  const a = ABIL[n.a];
+  if (n.t === 'rank') return { own: a.rank >= n.r, avail: pts && a.rank === n.r - 1 && LEVEL >= RANK_LV[n.r - 1] };
+  if (n.t === 'fork') return { own: a.pick != null };
+  if (n.t === 'aw') return { own: a.pick === n.j, avail: (a.pick == null && pts && a.rank >= 1 && LEVEL >= a.aw) || (a.pick != null && a.pick !== n.j), swap: a.pick != null && a.pick !== n.j };
+  if (n.t === 'apex') return { own: a.pick === n.j && a.apex, avail: a.pick === n.j && !a.apex && pts && a.rank === 3 && LEVEL >= a.ap, other: a.pick != null && a.pick !== n.j };
+}
+
+function draw() {
+  const lay = L[look](), P = lay.P, { N, E } = graph();
+  svg.setAttribute('viewBox', lay.view);
+  svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  defs.innerHTML = `
+   <radialGradient id="gemLit" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fffdf5"/><stop offset=".28" stop-color="${col.c}"/><stop offset=".75" stop-color="${col.c2}"/><stop offset="1" stop-color="${col.deep}"/></radialGradient>
+   <linearGradient id="gemDim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a3d" stop-opacity=".85"/><stop offset="1" stop-color="#0c0c16" stop-opacity=".9"/></linearGradient>
+   <radialGradient id="halo"><stop offset="0" stop-color="${col.c}" stop-opacity=".55"/><stop offset=".45" stop-color="${col.c2}" stop-opacity=".18"/><stop offset="1" stop-color="${col.c2}" stop-opacity="0"/></radialGradient>
+   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+   <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+   <filter id="gray"><feColorMatrix type="saturate" values=".1"/></filter>
+   <radialGradient id="bgGlow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="${col.bg}" stop-opacity="1"/><stop offset="1" stop-color="#07060d" stop-opacity="1"/></radialGradient>
+   <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col.c}" stop-opacity="0"/><stop offset="1" stop-color="${col.c}" stop-opacity=".22"/></linearGradient>`;
+  const [vx, vy, vw, vh] = lay.view.split(' ').map(Number);
+  el('rect', { x: vx - 400, y: vy - 200, width: vw + 800, height: vh + 400, fill: 'url(#bgGlow)' }, svg);
+  const back = el('g', {}, svg), edges = el('g', {}, svg), nodes = el('g', {}, svg), fx = el('g', { id: 'fx' }, svg);
+  // a few stars for every look
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 70; i++) el('circle', { cx: rnd() * vw, cy: rnd() * vh * .8, r: rnd() * 1.3 + .3, fill: '#fff', opacity: rnd() * .4 + .1 }, back);
+
+  backdrop[look](back, P, vw, vh, rnd);
+
+  // edges: a soft glow under a bright line, with light flowing along lit ones
+  const path = (a, b, kind) => {
+    const [x1, y1] = a, [x2, y2] = b;
+    if (kind === 'straight') return `M${x1},${y1} L${x2},${y2}`;
+    if (kind === 'arc') { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1; return `M${x1},${y1} Q${mx - dy * .12},${my + dx * .12} ${x2},${y2}`; }
+    const dy = (y2 - y1) * .55; return `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}`;
+  };
+  for (const [a, b, lit] of E) {
+    if (!P[a] || !P[b]) continue;
+    const d = path(P[a], P[b], lay.curve);
+    if (lit) {
+      el('path', { d, stroke: col.c2, 'stroke-width': 9, fill: 'none', opacity: .35, filter: 'url(#glow)' }, edges);
+      el('path', { d, stroke: col.c, 'stroke-width': 3, fill: 'none', opacity: .95, 'stroke-linecap': 'round' }, edges);
+      el('path', { d, stroke: '#fff', 'stroke-width': 3.2, class: 'flow' }, edges);
+    } else el('path', { d, stroke: '#ffffff', 'stroke-opacity': .13, 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '4 6' }, edges);
+  }
+  if (look === 'spires') {   // the ultimate's own spire: Awakens free with your branch at 20, Apex at 40
+    const u = [P.ult, P.ultw, P.ultx];
+    el('path', { d: `M${u[0]} L${u[1]}`, stroke: col.c, 'stroke-width': 3, fill: 'none' }, edges);
+    el('path', { d: `M${u[0]} L${u[1]}`, stroke: '#fff', 'stroke-width': 3.2, class: 'flow' }, edges);
+    el('path', { d: `M${u[1]} L${u[2]}`, stroke: '#ffffff', 'stroke-opacity': .13, 'stroke-width': 2, fill: 'none', 'stroke-dasharray': '4 6' }, edges);
+  }
+
+  for (const n of N) {
+    if (n.t === 'fork' || !P[n.id]) continue;
+    const [x, y] = P[n.id], s = state(n), g = el('g', { class: 'node', 'data-id': n.id }, nodes);
+    g.addEventListener('click', e => { e.stopPropagation(); select(n); });
+    g.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) show(n); });
+    g.addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) show(sel); });
+    const a = ABIL[n.a];
+    if (n.t === 'base') {
+      gem(g, x, y, 40, true, false); icon(g, x, y, 25, a.icon, true);
+      const kw = a.k.length > 1 ? 52 : 22;
+      let kx = x + 30, ky = y + 22;
+      if (look === 'bloom') { const dx = x - lay.P.ult[0], dy = y - lay.P.ult[1], l = Math.hypot(dx, dy); kx = x - dy / l * 46 * (dx > 0 ? -1 : 1); ky = y + dx / l * 46 * (dx > 0 ? -1 : 1) - 9; }   // beside the spoke, clear of the rank beads
+      el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 19, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 14, class: 'key' }, g).textContent = a.k;
+      el('text', { x, y: y + 64, class: 'lbl' }, g).textContent = a.name;
+      el('circle', { cx: x, cy: y, r: 48, class: 'hit' }, g);
+    } else if (n.t === 'rank') {
+      gem(g, x, y, 9, s.own, s.avail, 'diamond'); el('circle', { cx: x, cy: y, r: 18, class: 'hit' }, g);
+    } else if (n.t === 'aw') {
+      gem(g, x, y, 30, s.own, s.avail && !s.swap); icon(g, x, y, 17, a.icon, s.own);
+      const up = look === 'bloom' && y > lay.cy, t = el('text', { x, y: up ? y - 42 : y + 50, class: 'lbl' + (s.own ? '' : ' dim') }, g); t.textContent = a.A[n.j].name;
+      if (look === 'bloom' || look === 'tree') t.setAttribute('font-size', 14);
+      el('circle', { cx: x, cy: y, r: 38, class: 'hit' }, g);
+    } else if (n.t === 'apex') {
+      bloomShape(g, x, y, 24, s.own, s.avail);
+      el('text', { x, y: look === 'bloom' && y > lay.cy ? y + 50 : y - 40, class: 'lbl small' + (s.own ? '' : ' dim') }, g).textContent = a.A[n.j].apN;
+      el('circle', { cx: x, cy: y, r: 36, class: 'hit' }, g);
+    } else if (n.t === 'pass') {
+      const p = PASS[n.p], locked = LEVEL < p.lv;
+      gem(g, x, y, 15, s.own, s.avail, 'diamond');
+      for (let r = 0; r < 3; r++) el('circle', { cx: x - 9 + r * 9, cy: y + 24, r: 2.6, fill: r < p.rank ? col.c : '#ffffff30' }, g);
+      if (!(n.p & 1)) el('text', { x: look === 'spires' ? 130 : (look === 'tree' ? x + 50 : x + (P['p' + (n.p + 1)][0] - x) / 2), y: look === 'spires' ? y - 30 : look === 'tree' ? y - 22 : y - 26, class: 'lbl small' + (locked ? ' dim' : '') }, nodes).textContent = 'Lv ' + p.lv;
+      el('circle', { cx: x, cy: y, r: 24, class: 'hit' }, g);
+    } else if (n.t === 'ult') {
+      const big = look === 'bloom' ? 50 : 42;
+      gem(g, x, y, big, true, false); icon(g, x, y, big * .6, ULT.icon, true);
+      el('rect', { x: x - 11, y: y - big - 24, width: 22, height: 18, rx: 6, fill: col.c }, g); el('text', { x, y: y - big - 10.5, class: 'key' }, g).textContent = 'R';
+      el('text', { x, y: y + big + 26, class: 'lbl' }, g).textContent = ULT.name;
+      el('circle', { cx: x, cy: y, r: big + 8, class: 'hit' }, g);
+    }
+  }
+  if (look === 'spires') {
+    for (const [k, t, own, txt] of [['ultw', 'ultw', LEVEL >= 20, 'Gladiator'], ['ultx', 'ultx', false, 'Champion']]) {
+      const [x, y] = P[k], g = el('g', { class: 'node' }, nodes);
+      const n = { t: k }; g.addEventListener('click', e => { e.stopPropagation(); select(n); });
+      g.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) show(n); });
+      g.addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) show(sel); });
+      if (k === 'ultx') bloomShape(g, x, y, 24, false, false); else { gem(g, x, y, 30, own, false); icon(g, x, y, 17, ULT.icon, own); }
+      el('text', { x, y: k === 'ultx' ? y - 40 : y + 50, class: 'lbl' + (k === 'ultx' ? ' small dim' : '') }, g).textContent = txt;
+      el('circle', { cx: x, cy: y, r: 38, class: 'hit' }, g);
+    }
+  }
+  if (sel) { const g = nodes.querySelector(`[data-id="${sel.id}"]`); if (g) el('circle', { cx: P[sel.id][0], cy: P[sel.id][1], r: sel.t === 'rank' ? 16 : sel.t === 'pass' ? 24 : 48, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '3 5', opacity: .8 }, nodes); }
+  document.getElementById('pts').textContent = free();
+}
+
+// look-specific backgrounds
+const backdrop = {
+  tree(g, P, vw, vh, rnd) {
+    el('ellipse', { cx: 600, cy: 400, rx: 420, ry: 330, fill: col.c2, opacity: .07, filter: 'url(#soft)' }, g);
+    el('ellipse', { cx: 600, cy: 110, rx: 140, ry: 80, fill: col.c, opacity: .16, filter: 'url(#soft)' }, g);
+    // the trunk: braided strands of light from the seed to the crown
+    for (const [w, o, dx] of [[16, .12, 0], [5, .5, -4], [3, .7, 5]]) el('path', { d: `M600,712 C${600 + dx * 3},560 ${600 - dx * 3},300 600,${92}`, stroke: col.c, 'stroke-width': w, fill: 'none', opacity: o, filter: w > 10 ? 'url(#glow)' : '' }, g);
+    el('path', { d: 'M600,712 C612,560 588,300 600,92', stroke: '#fff', 'stroke-width': 3, class: 'flow' }, g);
+    // the seed and its roots
+    for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4; el('path', { d: `M600,712 q${Math.sin(a) * 60},${20} ${Math.sin(a) * 130},${32 + Math.abs(Math.cos(a)) * 8}`, stroke: col.c, 'stroke-opacity': .25, 'stroke-width': 2, fill: 'none' }, g); }
+    gem(g, 600, 712, 20, true, false);
+    el('rect', { x: -400, y: 690, width: 2000, height: 80, fill: 'url(#fade)' }, g);
+    for (let i = 0; i < 26; i++) { const m = el('circle', { cx: 120 + rnd() * 960, cy: 260 + rnd() * 430, r: rnd() * 2 + .8, fill: col.c, class: 'mote' }, g); m.style.animationDuration = (5 + rnd() * 6) + 's'; m.style.animationDelay = (-rnd() * 10) + 's'; }
+  },
+  bloom(g, P, vw, vh, rnd) {
+    el('circle', { cx: 600, cy: 430, r: 330, fill: col.c2, opacity: .06, filter: 'url(#soft)' }, g);
+    const ring = el('g', { class: 'spin' }, g), ring2 = el('g', { class: 'spinr' }, g);
+    for (const r of [125, 262, 398]) el('circle', { cx: 600, cy: 430, r, fill: 'none', stroke: col.c, 'stroke-opacity': .12, 'stroke-width': 1.2, 'stroke-dasharray': r === 262 ? '2 10' : '' }, ring);
+    for (let i = 0; i < 72; i++) { const a = i * 5 * Math.PI / 180, r1 = 440, r2 = i % 6 ? 448 : 462; el('line', { x1: 600 + r1 * Math.sin(a), y1: 430 - r1 * Math.cos(a), x2: 600 + r2 * Math.sin(a), y2: 430 - r2 * Math.cos(a), stroke: col.c, 'stroke-opacity': .3 }, ring2); }
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; el('line', { x1: 600, y1: 430, x2: 600 + 470 * Math.sin(a), y2: 430 - 470 * Math.cos(a), stroke: col.c, 'stroke-opacity': .025, 'stroke-width': 30 }, g); }
+    for (let i = 0; i < 40; i++) { const s = el('circle', { cx: 60 + rnd() * 1080, cy: 30 + rnd() * 800, r: rnd() * 1.6 + .6, fill: '#fff', class: 'pulse' }, g); s.style.animationDuration = (2 + rnd() * 4) + 's'; s.style.animationDelay = (-rnd() * 4) + 's'; }
+  },
+  spires(g, P, vw, vh, rnd) {
+    // light shafts from above, a polished floor, and one tall crystal behind each column that fills with light
+    for (let i = 0; i < 7; i++) { const x = 120 + i * 190; el('polygon', { points: `${x - 30},-60 ${x + 30},-60 ${x + 120},760 ${x - 60},760`, fill: col.c, opacity: .03, class: 'shaft', style: `animation-delay:${-i * 1.3}s` }, g); }
+    el('rect', { x: -400, y: 700, width: 2100, height: 60, fill: 'url(#fade)' }, g);
+    el('line', { x1: 30, y1: 700, x2: 1290, y2: 700, stroke: col.c, 'stroke-opacity': .35 }, g);
+    // the passive spine
+    el('line', { x1: 130, y1: 700, x2: 130, y2: 240, stroke: col.c, 'stroke-opacity': .5, 'stroke-width': 3 }, g);
+    el('text', { x: 130, y: 205, class: 'lbl small' }, g).textContent = 'Passives';
+    const SC = L.spires().SC;
+    SC.forEach((c, i) => {
+      const w = i < 4 ? 190 : 110, top = 130;
+      const shard = `${c},${top - 40} ${c + w / 2},${top + 30} ${c + w / 2},700 ${c - w / 2},700 ${c - w / 2},${top + 30}`;
+      let y = 640;
+      if (i < 4) { const a = ABIL[i]; y = a.apex ? 205 : a.pick != null ? 380 : a.rank ? [575, 530, 485][a.rank - 1] : 640; } else y = LEVEL >= 20 ? 380 : 640;
+      const id = 'sc' + i, cp = el('clipPath', { id }, g); el('polygon', { points: shard }, cp);
+      const lg = el('linearGradient', { id: 'fill' + i, x1: 0, y1: 0, x2: 0, y2: 1 }, g);
+      el('stop', { offset: 0, 'stop-color': col.c, 'stop-opacity': .32 }, lg); el('stop', { offset: .1, 'stop-color': col.c2, 'stop-opacity': .13 }, lg); el('stop', { offset: 1, 'stop-color': col.deep, 'stop-opacity': .22 }, lg);
+      el('polygon', { points: shard, fill: '#ffffff', 'fill-opacity': .025, stroke: '#ffffff', 'stroke-opacity': .12 }, g);
+      el('rect', { x: c - w, y: y - 46, width: w * 2, height: 760 - y, fill: `url(#fill${i})`, 'clip-path': `url(#${id})` }, g);
+      el('rect', { x: c - w, y: y - 47, width: w * 2, height: 2, fill: '#fff', opacity: .5, 'clip-path': `url(#${id})` }, g);
+      // facet lines on the crystal
+      el('path', { d: `M${c},${top - 40} L${c},700 M${c - w / 2},${top + 30} L${c},${top + 80} L${c + w / 2},${top + 30}`, stroke: '#fff', 'stroke-opacity': .05, fill: 'none' }, g);
+    });
+    for (let i = 0; i < 30; i++) { const m = el('circle', { cx: 230 + rnd() * 1060, cy: 300 + rnd() * 400, r: rnd() * 1.8 + .6, fill: col.c, class: 'mote' }, g); m.style.animationDuration = (6 + rnd() * 6) + 's'; m.style.animationDelay = (-rnd() * 10) + 's'; }
+  },
+};
+
+// ---------- the card: what a crystal does and what you can do with it ----------
+const card = document.getElementById('card');
+function info(n) {
+  if (!n) return null;
+  const a = ABIL[n.a], s = state(n) || {};
+  if (n.t === 'base') return { kind: 'Ability (' + a.k + ')', name: a.name, text: 'Ranks make it stronger: more damage, more reach, a shorter cooldown. Then it Awakens into one of two forms.', st: `Rank ${a.rank} of 3` };
+  if (n.t === 'rank') { const lv = RANK_LV[n.r - 1]; return { kind: a.name, name: 'Rank ' + n.r, text: 'More damage, reach and a shorter cooldown for ' + a.name + '.', st: s.own ? 'Owned' : LEVEL < lv ? 'Opens at level ' + lv : a.rank < n.r - 1 ? 'Needs rank ' + (n.r - 1) + ' first' : '1 point', buy: s.avail && 'Rank up', refund: s.own && a.rank === n.r && 'Take back' }; }
+  if (n.t === 'aw') { const w = a.A[n.j]; return { kind: 'Awakening of ' + a.name, name: w.name, text: w.text, st: s.own ? 'Awakened' : s.swap ? 'Free to swap in town' : LEVEL < a.aw ? 'Opens at level ' + a.aw : a.rank < 1 ? 'Needs rank 1' : '1 point', buy: s.avail && (s.swap ? 'Swap to this' : 'Awaken'), refund: s.own && 'Take back' }; }
+  if (n.t === 'apex') { const w = a.A[n.j]; return { kind: 'Apex of ' + w.name, name: w.apN, text: w.apT, st: s.own ? 'Reached' : s.other ? 'Awaken ' + w.name + ' to reach this' : LEVEL < a.ap ? 'Opens at level ' + a.ap : a.rank < 3 ? 'Needs rank 3' : '1 point', buy: s.avail && 'Reach Apex', refund: s.own && 'Take back' }; }
+  if (n.t === 'pass') { const p = PASS[n.p]; return { kind: 'Passive, rank ' + p.rank + ' of 3', name: p.name, text: p.text + '.', st: LEVEL < p.lv ? 'Opens at level ' + p.lv : p.rank === 3 ? 'Full' : '1 point', buy: s.avail && 'Add a rank', refund: p.rank > 0 && 'Take back' }; }
+  if (n.t === 'ult') return { kind: 'Ultimate (R)', name: ULT.name, text: 'Your ultimate grows with your class, for free: it Awakens with your class branch at level 20 and reaches its Apex when the branch evolves at 40.', st: 'Gladiator War Cry' };
+  if (n.t === 'ultw') return { kind: 'Ultimate Awakening', name: 'Gladiator War Cry', text: 'Free from your class branch at level 20, picked at the Class Master.', st: 'Awakened' };
+  if (n.t === 'ultx') return { kind: 'Ultimate Apex', name: 'Champion War Cry', text: 'Free when your Gladiator evolves into a Champion at level 40.', st: 'Opens at level 40' };
+}
+function show(n) {
+  const i = info(n);
+  if (!i) { card.classList.add('hide'); return; }
+  card.classList.remove('hide');
+  card.innerHTML = `<div class="kind">${i.kind}</div><h2>${i.name}</h2><p>${i.text}</p><p class="state">${i.st}</p>` +
+    (i.buy || i.refund ? `<div class="row">${i.buy ? `<button id="buy">${i.buy}</button>` : ''}${i.refund ? `<button class="alt" id="refund">${i.refund}</button>` : ''}</div>` : '');
+  card.querySelector('#buy')?.addEventListener('click', () => act(n, 1));
+  card.querySelector('#refund')?.addEventListener('click', () => act(n, -1));
+}
+function select(n) { sel = n; draw(); show(n); }
+svg.addEventListener('click', () => { sel = null; draw(); show(null); });
+
+function act(n, dir) {
+  const a = ABIL[n.a];
+  let big = false;
+  if (n.t === 'rank') a.rank += dir;
+  if (n.t === 'pass') PASS[n.p].rank += dir;
+  if (n.t === 'aw') { if (dir > 0) a.pick = n.j; else { a.pick = null; a.apex = false; } }
+  if (n.t === 'apex') { a.apex = dir > 0; big = dir > 0; }
+  draw(); show(n);
+  if (dir > 0) burst(n, big);
+}
+
+// ---------- small moments: a ripple and a chime, a bloom for an Apex ----------
+let actx;
+function chime(big) {
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const notes = big ? [523.3, 659.3, 784, 1046.5, 1318.5] : [784, 1174.7];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * (big ? .07 : .05);
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (big ? 1.6 : .9));
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1.7);
+    });
+  } catch {}
+}
+function burst(n, big) {
+  const P = L[look]().P, p = P[n.id]; if (!p) return;
+  const fx = svg.querySelector('#fx');
+  for (let i = 0; i < (big ? 3 : 1); i++) { const r = el('circle', { cx: p[0], cy: p[1], r: big ? 40 : 26, stroke: big ? '#fff' : col.c, class: 'ripple' }, fx); r.style.animationDelay = i * .15 + 's'; setTimeout(() => r.remove(), 1400); }
+  const count = big ? 22 : 9;
+  for (let i = 0; i < count; i++) {
+    const a = Math.PI * 2 * i / count, d = (big ? 90 : 45) * (.7 + Math.random() * .6);
+    const s = el('polygon', { points: `${p[0]},${p[1] - 5} ${p[0] + 3},${p[1]} ${p[0]},${p[1] + 5} ${p[0] - 3},${p[1]}`, fill: i % 3 ? col.c : '#fff', class: 'spark' }, fx);
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px'); s.style.transformBox = 'fill-box';
+    setTimeout(() => s.remove(), 1200);
+  }
+  chime(big);
+}
+
+// ---------- the switches ----------
+const ABOUT = {
+  tree: '<b>A: Crystal Tree.</b> Each ability is a branch growing out of one glowing trunk; passives are the leaves on it and your ultimate is the crown. The most "alive" of the three.',
+  bloom: '<b>B: Star Bloom.</b> Your class heart sits in the middle and the abilities open outward like a constellation, with slow turning rings. Feels magical and big.',
+  spires: '<b>C: Light Spires.</b> Each ability is a tall crystal that fills with light as you spend on it, passives on the left and the ultimate on the right. The easiest to read at a glance.',
+};
+function pick(group, attr, val) { for (const b of document.querySelectorAll(`#${group} button`)) b.setAttribute('aria-pressed', b.dataset[attr] === val); }
+document.getElementById('looks').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; look = b.dataset.look; pick('looks', 'look', look); sel = null; show(null); draw(); document.getElementById('about').innerHTML = ABOUT[look]; });
+document.getElementById('colors').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; col = COLORS[b.dataset.col]; pick('colors', 'col', b.dataset.col);
+  const r = document.documentElement.style; r.setProperty('--c', col.c); r.setProperty('--c2', col.c2); draw();
+});
+const q = new URLSearchParams(location.search).get('look'); if (L[q]) { look = q; pick('looks', 'look', q); }
+document.getElementById('about').innerHTML = ABOUT[look];
+draw();
+</script>
+</body>
+</html>
