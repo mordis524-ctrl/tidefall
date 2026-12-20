@@ -5,6 +5,7 @@
 // The old outfit-armor graft (js/outfitGraft.js, js/armorDye.js, js/data/armor.js) is retired: armor no longer
 // shows on the hero. Those files stay for reference only.
 import * as THREE from 'three';
+import { idleArms } from './looks/idleArms.js';
 import { MODELS, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
 import { GRIPS, rad, fistFor, offFistFor } from './data/grips.js';
@@ -154,6 +155,7 @@ export function createHero(player) {
       if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => POSES.hero); hero.poser.root = mdl.body; }
       hero.poser.before();   // undo last frame's Pose Editor corrections (js/data/poses.js)
       mdl.mixer.update(hero.paused ? 0 : dt);   // paused (Grip Editor): hold the current frame, but keep re-posing it
+      if (A.idle) idleArms(mdl.body, hero.weights.idle - (A.slash?.getEffectiveWeight() || 0));   // lower Idle_4's half-raised arms
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
       hero.fist?.apply(fistFor(wId, hero.key));

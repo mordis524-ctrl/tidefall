@@ -34,6 +34,7 @@ import { AURAS } from './js/data/auras.js';
 import { CLASS_LINES } from './js/data/classLines.js';
 import { dyeMap, markHead, lookMaterial, tickDyes } from './js/looks/dye.js';
 import { createAuraView } from './js/looks/auras.js';
+import { idleArms } from './js/looks/idleArms.js';
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), TOP = Q.has('top');
 sky.visible = false; scene.background = new T.Color('#2a2150'); scene.fog = null; hemi.intensity = 1.5; sun.position.set(-4, 9, 7);
 const ground = new T.Mesh(new T.CircleGeometry(6, 48).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#4d6a4a' }));
@@ -104,7 +105,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .05); tickDyes(dt);
   if ($('spin').value === '1' && drag === null) yaw += dt * .5;
   holder.rotation.y = yaw;
-  hero?.mdl.mixer.update(dt);
+  hero?.mdl.mixer.update(dt); if (hero && !Q.has('rawIdle')) idleArms(hero.mdl.body, 1);
   aura.update(dt, holder);
   renderer.render(scene, camera);
 });

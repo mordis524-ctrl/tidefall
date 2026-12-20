@@ -188,5 +188,10 @@
    "why": "set by hand"
   }
  ],
- "note": "made by tools/dyemap.py; red = main, green = trim, blue = metal; fix with --set N=zone"
+ "note": "made by tools/dyemap.py; red = main, green = trim, blue = metal; fix with --set N=zone",
+ "emblem": {
+  "color": "#9aa1aa",
+  "lum": 0.3526,
+  "map": "hero_warrior.emblem.png"
+ }
 }

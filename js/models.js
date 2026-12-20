@@ -21,10 +21,9 @@ const MODELS={
   // and rests, so `cuts` keeps only the action part: [clip, start s, end s, {flat: pin the hips height, noHipTurn: drop the
   // hips spin (the game spins the hero itself)}]. `abilities` = which cut each ability plays: [cut, seconds or 0 = the
   // ability's own duration]. Every Warrior form uses it until its own model arrives.
-  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{run:'running'},   // idle = Meshy's plain Idle (Idle_4 kept in the file, unused)
+  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},idleArms:{down:24},   // Idle_4 (calm sway); idleArms lowers its half-raised arms (js/looks/idleArms.js). Plain 'Idle' is in the file but twists the body and warps the face when the head turns
     cuts:{slash:['Left_Slash',.5,1.35],ab_cleave:['Triple_Combo_Attack',1.1,1.95],ab_spin:['Double_Blade_Spin',.5,1.8,{flat:1,noHipTurn:1}],
-      ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7],
-      idle:['Idle',0,4,{faceFwd:.15}]},   // plain Idle turns the whole body ~90 deg; keep head turns, body faces the run's way
+      ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7]},
     abilities:{cleave:['ab_cleave',.5],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',0],warCry:['ab_shout',1.1]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
@@ -44,7 +43,7 @@ for(const [key,def] of Object.entries(MODELS)){
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}
-    for(const [k,src] of Object.entries(def.alias||{}))if(clips[src]&&!clips[k])clips[k]=clips[src];
+    for(const [k,src] of Object.entries(def.alias||{}))if(clips[src])clips[k]=clips[src];   // an alias set by hand wins over a clip of the same name
     // HEROCLIPS: cut the action part out of long Meshy clips (see heroWarrior)
     for(const [k,[src,a,z,o={}]] of Object.entries(def.cuts||{})){const c=clips[src.toLowerCase()];if(!c)continue;
       const sub=THREE.AnimationUtils.subclip(c,k,Math.round(a*30),Math.round(z*30),30);

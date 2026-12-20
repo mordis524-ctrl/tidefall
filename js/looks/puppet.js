@@ -5,6 +5,7 @@
 //   p.ready  false until the model file (and its dye map) has loaded; the puppet builds itself when it can
 import * as THREE from 'three';
 import { MODELS, spawnModel } from '../models.js';
+import { idleArms } from './idleArms.js';
 import { WEAPONS, equipWeapon, fistOf } from '../weapons.js';
 import { GRIPS, rad, fistFor } from '../data/grips.js';
 import { dyeMap, dyeReady, markHead, lookMaterial } from './dye.js';
@@ -44,7 +45,7 @@ export function createPuppet(look) {
     get ready() { return !!mdl; },
     update(dt) {
       build(); if (!mdl) return;
-      mdl.mixer.update(dt); fist?.apply(fistFor(fist.w, key));
+      mdl.mixer.update(dt); idleArms(mdl.body, 1); fist?.apply(fistFor(fist.w, key));
       if (look.caster) hold(mdl.body);
     },
     dispose() { gone = true; root.parent?.remove(root); },

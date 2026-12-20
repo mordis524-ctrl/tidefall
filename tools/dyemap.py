@@ -184,6 +184,7 @@ def main():
     ap.add_argument('--keep-head', action='store_true', help='let dye reach the head (full helms); by default the head is never dyed')
     ap.add_argument('--preview', action='store_true', help='also write a picture of the zones over the texture')
     ap.add_argument('--size', type=int, default=SIZE, help='mask size in texels (1024 gives crisper emblem and seam edges)')
+    ap.add_argument('--hard-emblems', action='store_true', help='old way: leave emblems undyed with a hard edge (no .emblem.png)')
     ap.add_argument('--no-emblems', action='store_true', help="don't protect light emblems painted on the main cloth")
     args = ap.parse_args()
     SIZE = args.size
@@ -235,6 +236,7 @@ def main():
     if not args.keep_head: z = np.where(hv > cut, -1, z)
     # EMBLEMS: a light, pale shape painted on the main cloth (the tide wave on the Warrior's tabard) keeps its own
     # color, so dyeing trim or metal doesn't blotch it. Tiny bits (rivets) and big areas are left alone.
+    emblem = None
     if not args.no_emblems:
         from scipy import ndimage
         k = SIZE / 512                                     # tidy-up sizes were tuned at 512
@@ -270,8 +272,21 @@ def main():
                     protect[sl] |= comp | grow
         # fill pinholes inside strokes so no dyed specks sit in the white
         protect = ndimage.binary_closing(protect, iterations=max(1, int(round(k)))) & used
-        zi[protect] = -1
-        if kept: print(f"  kept {kept} emblem shape(s) on the main cloth out of the dye")
+        # SOFT EMBLEM: the cloth under and around the emblem takes the main dye like the rest of the cloth, and a grey
+        # emblem map (<name>.emblem.png, white = emblem) lays a clean neutral emblem color back on top in the shader
+        # (js/looks/dye.js). Edge texels get a share by how pale they are, so the edge fades from dye to emblem with
+        # none of the original cloth color left over (a dark rim on black dye, a blue rim on white).
+        if protect.any() and not args.hard_emblems:
+            core = protect & (Li > mainL + 14) & (Ci < 22)
+            coreL = float(np.median(Li[core])) if core.any() else mainL + 30
+            ev = np.where(core, 1., np.clip((Li - mainL - 3) / max(coreL - mainL - 3, 1), 0, 1)) * protect
+            soft = np.asarray(Image.fromarray((ev * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.5 * k))).astype(np.float64)
+            ev = np.where(ndimage.binary_dilation(protect, iterations=1), np.maximum(soft, ev * 255 * core), 0)
+            emblem = dict(mask=protect.copy(), map=ev.astype(np.uint8), rgb=np.median(rgb[core if core.any() else protect], 0))
+            zi[protect] = 0
+        else:
+            zi[protect] = -1
+        if kept: print(f"  kept {kept} emblem shape(s) on the main cloth out of the dye ({'soft' if emblem else 'hard'})")
         z = zi[used]
     mask = np.zeros((SIZE, SIZE, 3), np.uint8)
     flat = np.zeros((len(z), 3), np.uint8)
@@ -284,13 +299,22 @@ def main():
     Image.fromarray(out.astype(np.uint8)).save(args.glb[:-4] + '.dye.png', optimize=True)
     lum = srgb_to_linear(pix) @ np.array([.2126, .7152, .0722])
     zones = {}
+    emb_used = emblem['mask'][used] if emblem else np.zeros(len(z), bool)
     for c, name in enumerate(['main', 'trim', 'metal']):
-        sel = z == c
+        sel = (z == c) & ~emb_used   # the emblem doesn't count toward the cloth's brightness
         zones[name] = {'lum': round(float(np.median(lum[sel])), 4) if sel.any() else .2, 'share': round(float(sel.mean()), 3),
                        'color': '#%02x%02x%02x' % tuple(int(v * 255) for v in pix[sel].mean(0)) if sel.any() else None}
     info = {'model': args.glb.split('/')[-1], 'size': SIZE, 'zones': zones,
             'groups': [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in g.items()} for g in real],
             'note': 'made by tools/dyemap.py; red = main, green = trim, blue = metal; fix with --set N=zone'}
+    import os
+    if emblem:
+        Image.fromarray(emblem['map']).save(args.glb[:-4] + '.emblem.png', optimize=True)
+        lin = srgb_to_linear(emblem['rgb'][None])[0]
+        info['emblem'] = {'color': '#%02x%02x%02x' % tuple(int(v * 255) for v in emblem['rgb']),
+                          'lum': round(float(lin @ np.array([.2126, .7152, .0722])), 4), 'map': args.glb.split('/')[-1][:-4] + '.emblem.png'}
+    elif os.path.exists(args.glb[:-4] + '.emblem.png'):
+        os.remove(args.glb[:-4] + '.emblem.png')   # no soft emblem this time: don't leave an old map behind
     json.dump(info, open(args.glb[:-4] + '.dye.json', 'w'), indent=1)
     print(f"{args.glb}: {used.mean():.0%} of the texture is used, head starts at {cut:.2f} of the height")
     for g in sorted(real, key=lambda g: -g['share']):

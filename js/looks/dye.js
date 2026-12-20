@@ -2,6 +2,7 @@
 //  - DYE: each model has a dye map next to its file (assets/models/<name>.dye.png, made by tools/dyemap.py):
 //    red = main, green = trim, blue = metal. A dyed zone takes the dye's color at the zone's average brightness and
 //    keeps every texel's own light and shade (texel brightness / zone brightness, from <name>.dye.json).
+//    Soft emblems: <name>.emblem.png (white = emblem) puts a clean emblem color back over dyed main cloth.
 //    Rare finishes: metallic (rim shine), shift (slow drift toward hex2), glow (faint self-light).
 //  - HAIR: models with a hair map (assets/models/<name>.hair.png, made by tools/hairmap.py) recolor exactly those
 //    texels: the hair on top of the head, never stubble, brows, eyes or armor. Models without one fall back to the
@@ -21,7 +22,7 @@ export function tickDyes(dt) { DYE_TIME.value += dt; }
 // The dye map of a model: { state: 'loading' | 'ready' | 'none', tex, lum: [main, trim, metal] }. Starts loading on first ask.
 export function dyeMap(key) {
   if (maps.has(key)) return maps.get(key);
-  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], hair: null, hairLum: .11 };
+  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], hair: null, hairLum: .11, emb: null, embCol: null, embLum: .35 };
   maps.set(key, entry);
   const url = MODELS[key]?.url;
   if (!url) { entry.state = 'none'; return entry; }
@@ -29,7 +30,11 @@ export function dyeMap(key) {
   const raw = t => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };   // same layout as the glTF texture
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const dye = Promise.all([json(base + '.dye.json'), new THREE.TextureLoader().loadAsync(base + '.dye.png')])
-    .then(([info, tex]) => { entry.tex = raw(tex); entry.lum = ZONES.map(z => Math.max(.01, info.zones?.[z]?.lum ?? .2)); return true; })
+    .then(([info, tex]) => { entry.tex = raw(tex); entry.lum = ZONES.map(z => Math.max(.01, info.zones?.[z]?.lum ?? .2));
+      if (!info.emblem) return true;   // SOFT EMBLEM (tools/dyemap.py): a grey map of the emblem on the main cloth
+      return new THREE.TextureLoader().loadAsync(base + '.emblem.png').then(t => {
+        entry.emb = raw(t); entry.embCol = new THREE.Color(info.emblem.color); entry.embLum = Math.max(.02, info.emblem.lum ?? .35); return true;
+      }).catch(() => true); })
     .catch(() => false);   // no dye map yet: the model just can't be dyed
   const hair = Promise.all([json(base + '.hair.json'), new THREE.TextureLoader().loadAsync(base + '.hair.png')])
     .then(([info, tex]) => { entry.hair = raw(tex); entry.hairLum = Math.max(.005, info.lum ?? .11); })
@@ -60,7 +65,8 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
   const ids = ZONES.map(z => (DYES[dye?.[z]] ? dye[z] : null));
   const useDye = map?.state === 'ready' && !!mat.map && ids.some(Boolean);
   const hairMap = hair && mat.map && map?.hair ? map.hair : null;
-  const key = mat.uuid + '|' + (hair || '') + (hairMap ? 'M' : '') + '|' + (useDye ? dyeKey(dye) : '');
+  const emb = useDye && map.emb ? map.emb : null;
+  const key = mat.uuid + '|' + (hair || '') + (hairMap ? 'M' : '') + '|' + (useDye ? dyeKey(dye) : '') + (emb ? 'E' : '');
   if (cache.has(key)) return cache.get(key);
   const m = mat.clone();
   const col = ids.map(id => new THREE.Color(DYES[id]?.hex || '#ffffff'));
@@ -75,6 +81,7 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
     uD0: { value: col2[0] }, uD1: { value: col2[1] }, uD2: { value: col2[2] },
     uShine: { value: fin('metallic') }, uShift: { value: fin('shift') }, uGlow: { value: fin('glow') },
     uTime: DYE_TIME, uFlash: LOOK_FLASH,
+    uEmb: { value: emb }, uEmbCol: { value: map?.embCol || new THREE.Color(1, 1, 1) }, uEmbLum: { value: map?.embLum ?? .35 },
   };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uniforms);
@@ -82,7 +89,7 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHead = aHead;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform vec3 uHair; uniform float uHairOn, uHairLum; varying float vHead; uniform sampler2D uHairMask;
-      uniform sampler2D uMask; uniform vec3 uDyeOn, uLum, uC0, uC1, uC2, uD0, uD1, uD2, uShine, uShift, uGlow; uniform float uTime, uFlash;
+      uniform sampler2D uMask, uEmb; uniform vec3 uEmbCol; uniform float uEmbLum; uniform vec3 uDyeOn, uLum, uC0, uC1, uC2, uD0, uD1, uD2, uShine, uShift, uGlow; uniform float uTime, uFlash;
       vec3 dyeCol = vec3(0.), lookCol = vec3(0.); float dyeAmt = 0., dyeShine = 0., dyeGlow = 0., lookAmt = 0.;
       vec3 dyeZone(vec3 a, vec3 b, float shift, float ratio) {
         vec3 c = mix(a, b, shift * (.5 + .5 * sin(uTime * .7)));
@@ -95,9 +102,11 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
         float tot = w.r + w.g + w.b;
         if (tot > .001) {
           vec3 r = clamp(vec3(lumL) / uLum, .1, 2.4);
+          ${emb ? `float e = texture2D(uEmb, vMapUv).r * uDyeOn.x; r.x = mix(r.x, 1., e);   // under the emblem: plain dyed cloth` : ''}
           dyeCol = (dyeZone(uC0, uD0, uShift.x, r.x) * w.r + dyeZone(uC1, uD1, uShift.y, r.y) * w.g + dyeZone(uC2, uD2, uShift.z, r.z) * w.b) / tot;
           dyeAmt = clamp(tot, 0., 1.); dyeShine = dot(w, uShine) / tot; dyeGlow = dot(w, uGlow) / tot;
           c = mix(c, dyeCol, dyeAmt);
+          ${emb ? `c = mix(c, uEmbCol * clamp(lumL / uEmbLum, .55, 1.25), e);   // then the clean emblem on top, faded at its edge` : ''}
         }
         float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
         ${hairMap ? `float hw = uHairOn * texture2D(uHairMask, vMapUv).r * (1. - dyeAmt);
@@ -115,6 +124,6 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
         outgoingLight = mix(outgoingLight, vec3(2.2, 2.1, 1.9) * (.75 + .25 * rim), uFlash); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '');
+  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '') + (emb ? 'E' : '');
   cache.set(key, m); return m;
 }
