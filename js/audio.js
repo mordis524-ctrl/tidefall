@@ -124,6 +124,12 @@ const SOUNDS = {
   soulCannon: () => { [0, .22, .44].forEach(d => { tone({ type: 'sine', f: 70, f2: 40, dur: .35, peak: .35, delay: d }); noise({ dur: .25, peak: .2, type: 'lowpass', f: 900, f2: 200, delay: d }); }); },
   soulFire: () => { noise({ dur: .6, peak: .35, type: 'lowpass', f: 2400, f2: 300 }); tone({ type: 'sawtooth', f: 120, f2: 50, dur: .5, peak: .12 }); },
   soulTide: () => { noise({ dur: 1, a: .15, peak: .2, type: 'bandpass', f: 400, f2: 1600, q: .6 }); [523, 659, 784].forEach((f, i) => tone({ f, dur: .7, peak: .08, delay: .2 + i * .08 })); },
+  // STONEFX: a stoneword wakes in your weapon (js/stones/weaponLooks.js; which one plays is the look's `wake` list)
+  wakeFire: () => { noise({ dur: .7, a: .08, peak: .26, type: 'lowpass', f: 300, f2: 3200, q: .7 }); tone({ type: 'sawtooth', f: 90, f2: 180, dur: .5, a: .05, peak: .06 }); tone({ type: 'triangle', f: 660, f2: 990, dur: .4, peak: .06, delay: .25 }); },
+  wakeFrost: () => { [2093, 1760, 1568, 2349].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .06, delay: i * .07 })); noise({ dur: .8, a: .1, peak: .08, type: 'highpass', f: 5000 }); tone({ f: 523, dur: .9, a: .1, peak: .05 }); },
+  wakeStorm: () => { for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .2, f: vary(2600, .4), q: 2.5, delay: i * .045 }); tone({ type: 'sawtooth', f: 880, f2: 110, dur: .35, peak: .07 }); tone({ type: 'square', f: 55, dur: .4, peak: .05, delay: .05 }); },
+  wakeTide: () => { tone({ f: 196, f2: 392, dur: .9, a: .25, peak: .12 }); noise({ dur: 1, a: .3, peak: .14, type: 'lowpass', f: 400, f2: 1400, q: .5 }); [587, 784].forEach((f, i) => tone({ f, dur: .5, peak: .05, delay: .45 + i * .1 })); },
+  wakeCrown: () => { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f, dur: .6, peak: .08, delay: i * .06 })); tone({ f: 2093, dur: 1, peak: .04, delay: .3 }); },
 };
 
 // Throttle: the same sound can't restart faster than this (seconds).

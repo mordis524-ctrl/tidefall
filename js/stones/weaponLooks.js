@@ -1,0 +1,49 @@
+// STONEWORD LOOKS ON THE HERO'S WEAPON: watches the equipped weapon every frame and keeps its stoneword look
+// (js/data/stonewords.js weaponLook, drawn by js/fx/weaponFx.js) on the weapon model in the hero's hand.
+// Turns on/off live: stones set or taken out, weapon swapped, weapon model reloaded. When a stoneword wakes
+// (it wasn't on a moment ago), the weapon flashes and plays the look's wake sound. Rendering only.
+//   const wl = createWeaponLooks({ scene, heroModel, player, sfx });
+//   wl.update(dt, { weapon: st.eq.weapon, boost: st.spin > 0 });   // after heroModel.update
+import { STONEWORDS } from '../data/stonewords.js';
+import { activeStoneword } from './stoneRules.js';
+import { createWeaponLook } from '../fx/weaponFx.js';
+import { WEAPONS } from '../weapons.js';
+
+// The loaded weapon pivot in a model's right hand (js/weapons.js equipWeapon), or null while it loads.
+export function heldPivot(body) {
+  const hand = body?.userData.wlHand?.parent ? body.userData.wlHand : body?.getObjectByName('mixamorigRightHand');
+  if (!hand) return null; body.userData.wlHand = hand;
+  const p = hand.children.find(c => c.userData.weapon && !c.userData.armor);
+  return p && p.children.length ? p : null;
+}
+
+export function createWeaponLooks({ scene, heroModel, player, sfx }) {
+  let fx = null, fxPivot = null, fxWord = null, lastWord = null, known = false;
+  const S = { word: null, flashes: 0 };   // for automated checks (globalThis.tfWeaponLooks)
+  function clear() { fx?.dispose(); fx = null; fxPivot = null; fxWord = null; }
+  return {
+    state: S,
+    get fx() { return fx; },
+    update(dt, { weapon, boost = false } = {}) {
+      const word = activeStoneword(weapon), look = word && STONEWORDS[word]?.weaponLook;
+      const pivot = look ? heldPivot(heroModel.body) : null;
+      if (!look || !pivot) { if (fx && (!look || fxPivot?.parent == null)) clear(); }
+      else if (pivot !== fxPivot || word !== fxWord) {
+        clear();
+        fx = createWeaponLook({ pivot, look, scene, bow: WEAPONS[pivot.userData.weapon]?.hold === 'middle' }); fxPivot = pivot; fxWord = word;
+      }
+      // the flourish: only when the word changes while playing (not on load, not when the same word moves to a new weapon).
+      // Decided once the look is showing (a new weapon model loads for a moment first).
+      if (!look || fx) {
+        if (fx && known && word !== lastWord) {
+          fx.flash(); S.flashes++;
+          for (const [i, n] of (look.wake || []).entries()) setTimeout(() => sfx?.(n), i * 180);   // STONEFX: wake sounds in js/audio.js
+        }
+        lastWord = word; known = true;
+      }
+      S.word = fx ? word : null;
+      fx?.update(dt, { root: player, boost });
+    },
+    dispose: clear,
+  };
+}
