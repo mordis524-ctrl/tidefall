@@ -134,10 +134,17 @@ const SOUNDS = {
   wakeStorm: () => { for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .2, f: vary(2600, .4), q: 2.5, delay: i * .045 }); tone({ type: 'sawtooth', f: 880, f2: 110, dur: .35, peak: .07 }); tone({ type: 'square', f: 55, dur: .4, peak: .05, delay: .05 }); },
   wakeTide: () => { tone({ f: 196, f2: 392, dur: .9, a: .25, peak: .12 }); noise({ dur: 1, a: .3, peak: .14, type: 'lowpass', f: 400, f2: 1400, q: .5 }); [587, 784].forEach((f, i) => tone({ f, dur: .5, peak: .05, delay: .45 + i * .1 })); },
   wakeCrown: () => { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f, dur: .6, peak: .08, delay: i * .06 })); tone({ f: 2093, dur: 1, peak: .04, delay: .3 }); },
+  // MINIONS: necromancy (bones rattling up out of the ground, crumbling, commands, bone armor, the army)
+  boneRise: () => { noise({ dur: .45, a: .05, peak: .16, type: 'lowpass', f: 300, f2: 1400, q: .7 }); for (let i = 0; i < 4; i++) noise({ dur: .04, peak: .14, f: vary(2200, .3), q: 4, delay: .15 + i * .06 }); tone({ type: 'sine', f: 196, f2: 294, dur: .5, a: .1, peak: .05, detune: 15 }); },
+  boneCrumble: () => { for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .12, f: vary(1800, .4), q: 3, delay: i * .045 }); noise({ dur: .4, peak: .1, type: 'lowpass', f: 900, f2: 200, delay: .05 }); },
+  boneCommand: () => { tone({ type: 'sawtooth', f: 147, f2: 220, dur: .35, a: .02, peak: .07 }); tone({ type: 'sawtooth', f: 156, f2: 233, dur: .35, a: .02, peak: .05 }); noise({ dur: .3, peak: .12, f: 700, f2: 2400, q: 1.2 }); },
+  boneArmor: () => { for (let i = 0; i < 6; i++) noise({ dur: .05, peak: .1, f: vary(2600, .3), q: 4, delay: i * .05 }); tone({ type: 'triangle', f: 392, f2: 523, dur: .5, peak: .06, delay: .1 }); },
+  armyRise: () => { tone({ type: 'sawtooth', f: 65, f2: 98, dur: 1.4, a: .3, peak: .1 }); tone({ type: 'sawtooth', f: 69, f2: 104, dur: 1.4, a: .3, peak: .08 }); noise({ dur: 1.4, a: .2, peak: .2, type: 'lowpass', f: 250, f2: 1200, q: .6 }); [294, 349, 440].forEach((f, i) => tone({ f, dur: .9, a: .1, peak: .04, delay: .4 + i * .1, detune: 20 })); },
 };
 
 // Throttle: the same sound can't restart faster than this (seconds).
-const GAP = { evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25 };
+// MINIONS: boneRise/boneCrumble throttled
+const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25 };
 const last = {};
 
 export function sfx(name) {

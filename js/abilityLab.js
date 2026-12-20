@@ -7,9 +7,11 @@ import { ABILITIES } from './data/abilityUpgrades.js';
 import { ANIMATIONS } from './data/animations.js';
 import { CLASSES } from './data/classes.js';
 import { DEFAULTS, readLab, saveLab } from './data/abilityOverrides.js';
+import { formOf } from './data/classLines.js';   // MINIONS: branch forms bring their own kit (Necromancer)
+import { NECRO_EFFECTS } from './minions/necroKit.js';   // MINIONS:
 
 const BUILT = ['arcDamage', 'movingPulseDamage', 'leapImpact', 'rallyImpact', 'dodge',
-  'arcMultiHit', 'projectileSplash', 'lineProjectile', 'radialDamageSlow', 'blinkImpact', 'groundPulseDamage'];
+  'arcMultiHit', 'projectileSplash', 'lineProjectile', 'radialDamageSlow', 'blinkImpact', 'groundPulseDamage', ...NECRO_EFFECTS];   // MINIONS
 const KEYS = ['Q', 'W', 'E', 'R'];
 // Plain names for common numbers; anything else is spelled out from its code name.
 const NAMES = {
@@ -51,7 +53,9 @@ export function openAbilityLab({ hero, kit, refresh, cast, dummies, toast }) {
   });
   const changed = { abilities: new Set(), animations: new Set(), loadout: false };
   const cls = () => hero().cls || 'warrior';
-  let current = CLASSES[cls()].loadout.Q, level = 1;
+  // MINIONS: the hero's real keys (class loadout + its form's kit). Loadout edits still go to the class loadout.
+  const keyOf = () => ({ ...CLASSES[cls()].loadout, ...(formOf(hero()).kit || {}) });
+  let current = keyOf().Q, level = 1;
 
   function setRankFor(id) {
     const p = hero().classProgress; p.ranks ??= {};
@@ -79,12 +83,14 @@ export function openAbilityLab({ hero, kit, refresh, cast, dummies, toast }) {
     // class + keys
     const top = el('div', 'labBar');
     const clsSel = el('select');
-    for (const [id, c] of Object.entries(CLASSES)) clsSel.add(new Option(c.name, id, false, id === cls()));
+    const form = formOf(hero()), formId = form.id !== cls() ? form.id : null;   // MINIONS: e.g. Necromancer (?cls=necromancer)
+    for (const [id, c] of Object.entries(CLASSES)) clsSel.add(new Option(c.name, id, false, !formId && id === cls()));
+    for (const id of ['necromancer']) clsSel.add(new Option('Necromancer (Summoner branch)', id, false, formId === id));
     clsSel.onchange = () => { const u = new URL(location.href); u.searchParams.set('cls', clsSel.value); location.href = u.href; };
     top.append(el('span', '', 'Class'), clsSel); box.append(top);
     const keys = el('div', 'labKeys');
     for (const k of KEYS) {
-      const id = CLASSES[cls()].loadout[k], b = el('button', id === current ? 'on' : '', k + ' · ' + ABILITIES[id].name);
+      const id = keyOf()[k], b = el('button', id === current ? 'on' : '', k + ' · ' + ABILITIES[id].name);
       b.onclick = () => { current = id; level = 1; setRankFor(id); draw(); }; keys.append(b);
     }
     box.append(keys);
@@ -97,7 +103,7 @@ export function openAbilityLab({ hero, kit, refresh, cast, dummies, toast }) {
     const card = el('section', 'labCard');
     const nameIn = el('input'); nameIn.value = a.name; nameIn.onchange = () => { a.name = nameIn.value.trim() || a.name; touchAbility(current); draw(); };
     card.append(nameIn, el('small', '', `${a.effect}${BUILT.includes(a.effect) ? '' : ' · not built yet (numbers save, but it cannot be cast)'}`));
-    const onKey = KEYS.find(k => CLASSES[cls()].loadout[k] === current);
+    const onKey = KEYS.find(k => keyOf()[k] === current);
     const row = el('div', 'labBar');
     if (onKey) {
       const go = el('button', 'labGo', `Cast at dummy (${onKey})`); go.onclick = () => cast(onKey); row.append(go);

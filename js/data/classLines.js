@@ -15,6 +15,8 @@
 //             through js/data/classPaths.js)
 //   blurb     one line for the branch picker
 
+// MINIONS: Q Raise Skeleton, W Bone Rush, E Bone Armor, R Army of the Dead (js/data/abilityUpgrades.js)
+const NECRO_KIT = { Q: 'raiseSkeleton', W: 'boneRush', E: 'boneArmor', R: 'armyOfTheDead' };
 const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: { id: null, name: 'Coming soon' }, kit: null, powers: [], ...extra });
 
 export const CLASS_LINES = {
@@ -67,7 +69,8 @@ export const CLASS_LINES = {
       elementalist: { name: 'Elementalist', blurb: 'Calls living storms, flames and stone to fight beside you.',
         advanced: form('elementalist', 'Elementalist', 'heroMRobe'), evolved: form('archon', 'Archon', 'heroMRobe') },
       necromancer: { name: 'Necromancer', blurb: 'Raises the fallen and feeds on their souls.',
-        advanced: form('necromancer', 'Necromancer', 'heroMRobe'), evolved: form('lichKing', 'Lich King', 'heroMRobe') },
+        // MINIONS: the Necromancer kit (skeleton minions, js/minions/); the Lich King keeps it until its own is designed
+        advanced: form('necromancer', 'Necromancer', 'heroMRobe', { kit: NECRO_KIT }), evolved: form('lichKing', 'Lich King', 'heroMRobe', { kit: NECRO_KIT }) },
     },
   },
 };

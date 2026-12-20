@@ -220,6 +220,44 @@ export const ABILITIES = {
       { set: { cooldownSeconds: 55, damageMultiplier: 4.4 } },
     ],
   },
+  // MINIONS: Necromancer kit (Summoner line, Necromancer branch; js/data/classLines.js `kit`). Placeholder names.
+  // Effects run in js/minions/necroKit.js; minion stats in js/data/minions.js.
+  raiseSkeleton: {
+    name: 'Raise Skeleton', icon: 'raiseskeleton', owner: 'necromancer', slot: 'Q', effect: 'raiseMinions',
+    base: { cooldownSeconds: 1.6, minion: 'skeletonWarrior', perCast: 2, maxMinions: 3, castRangeM: 7, healOnRecast: .3 },
+    ranks: [
+      { set: { maxMinions: 4 } },
+      { set: { maxMinions: 5, healOnRecast: .4 } },
+      { set: { maxMinions: 6, cooldownSeconds: 1.2 } },
+    ],
+  },
+  boneRush: {
+    name: 'Bone Rush', icon: 'bonerush', owner: 'necromancer', slot: 'W', effect: 'commandMinions',
+    base: { cooldownSeconds: 7, rangeM: 14, durationSeconds: 4, speedMultiplier: 1.6, damageMultiplier: 1.5 },
+    ranks: [
+      { set: { damageMultiplier: 1.7 } },
+      { set: { durationSeconds: 5, speedMultiplier: 1.8 } },
+      { set: { cooldownSeconds: 6, damageMultiplier: 1.9 } },
+    ],
+  },
+  boneArmor: {
+    name: 'Bone Armor', icon: 'bonearmor', owner: 'necromancer', slot: 'E', effect: 'boneArmor',
+    base: { cooldownSeconds: 12, shieldMaxHpFraction: .2, shieldSeconds: 6, minionShieldFraction: .25 },
+    ranks: [
+      { set: { shieldMaxHpFraction: .22 } },
+      { set: { shieldSeconds: 8, minionShieldFraction: .35 } },
+      { set: { cooldownSeconds: 10, shieldMaxHpFraction: .25 } },
+    ],
+  },
+  armyOfTheDead: {
+    name: 'Army of the Dead', icon: 'armyofthedead', owner: 'necromancer', slot: 'R', effect: 'armyOfDead',
+    base: { cooldownSeconds: 60, minion: 'armySkeleton', count: 5, durationSeconds: 12, radiusM: 4.5, riseDamageMultiplier: 1.2, riseRadiusM: 1.6, knockback: 3 },
+    ranks: [
+      { set: { count: 6, riseDamageMultiplier: 1.4 } },
+      { set: { count: 7, durationSeconds: 14 } },
+      { set: { count: 8, cooldownSeconds: 50, riseDamageMultiplier: 1.6 } },
+    ],
+  },
   dodge: {
     name: 'Dodge', owner: 'shared', slot: 'S', effect: 'dodge',
     base: { cooldownSeconds: CD.S, durationSeconds: .3, moveSpeedMps: 16 },
