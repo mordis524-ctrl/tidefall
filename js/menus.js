@@ -6,6 +6,7 @@ import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.j
 import { HAIR_COLORS } from './heroModel.js';
 import { DYES, STARTING_DYES } from './data/dyes.js';
 import { CLASS_LINES, lineOf, formOf } from './data/classLines.js';
+import { initTideGlass, tideGlassRefresh } from './ui/tideGlass.js';   // TIDEGLASS: water light, bubbles, ripples
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'wardrobe', 'classMaster', 'pets', 'settings', 'confirm', 'stonecutter', 'souls'];   // STONES + SOULS + LOOKS
@@ -21,8 +22,9 @@ function show(id) {
   current = id;
   document.body.classList.toggle('inMenu', FULL.has(id));
   hooks.preview(id === 'create' ? draft : null);
+  tideGlassRefresh();   // TIDEGLASS: light up the new screen's glass
 }
-function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); }
+function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); tideGlassRefresh(); }   // TIDEGLASS
 const click = (id, fn) => $(id).addEventListener('click', () => { fn(); });
 
 // ---------- title ----------
@@ -145,6 +147,7 @@ function onEsc() {
 
 export function initMenus(h) {
   hooks = h;
+  initTideGlass();   // TIDEGLASS
   document.addEventListener('click', e => {
     if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('ribbon');
   }, true);

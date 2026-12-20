@@ -1,0 +1,227 @@
+/* TIDEGLASS (Dec 19): screen-by-screen fixes for the Tide Glass look (css/tideglass.css has the tokens and shared parts).
+   Mostly text colors: the older screen files were written for light parchment (dark brown ink); glass is dark, so ink turns light.
+   Selectors copy the originals so this file (loaded last) wins at equal specificity. */
+
+/* positioned so the water-light layer sits inside (absolute/fixed panels keep their own position) */
+.screen .panel,#inv>section,#win>div,#dead>div{position:relative}
+
+/* ---------- title / hero list / create / confirm ---------- */
+#select::before{background:#04102255}
+#select .hero{background:var(--tg-row);border:1px solid var(--tg-row-edge)}
+#select .hero b{color:#fff}
+.screen .panel .hero span{color:var(--tg-ink-3)}
+.hero .acts button.del{color:#ff9a9a;text-shadow:none}
+.hero .acts button.del:hover{color:#ffd0d0}
+.hero .dot{box-shadow:0 0 0 2px #c6fff655,0 0 12px #46e0ff33}
+#create .dragHint{background:linear-gradient(160deg,#1d6f80aa,#0a1d3dcc);border:1px solid var(--tg-edge);color:var(--tg-ink);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body #wardrobe .sw button,body #create #cDye.dye button{border:2px solid #eafffbcc;box-shadow:0 0 0 1px #0a1d3d,0 2px 6px #0008}
+body #wardrobe .sw button.on,body #create #cDye.dye button.on{box-shadow:0 0 0 3px var(--tg-aqua),0 0 12px 2px #61f0ffaa}
+body #wardrobe .sw button.natural,body #create #cDye.dye button.natural{background:repeating-linear-gradient(45deg,#3a6a78 0 5px,#244a5a 5px 10px);color:var(--tg-ink)}
+.sw button{border-color:#eafffb66}
+.sw button.on{border-color:#fff;box-shadow:0 0 0 3px var(--tg-aqua),0 0 10px #61f0ff99}
+#cHair button{border-color:#eafffbaa}
+#cHair button.on{box-shadow:0 0 0 3px var(--tg-aqua),0 0 10px #61f0ff99}
+.sw button.natural{background:#0d2a4f;color:var(--tg-ink-2)}
+
+/* ---------- class pick: glass cards; open classes teal, coming-soon ones dim ---------- */
+#classPick #cClass button.cl{background:linear-gradient(180deg,#ffffff14,#ffffff06);border:1px solid #c6fff633;border-radius:18px;color:var(--tg-ink-2);
+ box-shadow:inset 0 1px 0 #ffffff22;text-shadow:none;transition:transform .15s,box-shadow .2s}
+#classPick #cClass button.on{background:linear-gradient(160deg,#2a9aa855,#0d3a5a99 60%,#0a2240aa);color:var(--tg-ink);border:1px solid #ffe3a0aa;
+ box-shadow:inset 0 1px 0 #ffffff55,inset 0 0 30px #5ff2ff1f,0 6px 16px #02081866}
+#classPick #cClass button.on:is(:hover,:focus-visible){background:linear-gradient(160deg,#3fc2cc77,#12507aaa 60%,#0a2a4abb);transform:translateY(-3px);
+ box-shadow:inset 0 1px 0 #ffffff88,inset 0 0 30px #7ff6ff33,0 10px 22px #02081888,0 0 20px #61f0ff55}
+#cClass button.on b{background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000a)}
+#cClass button.on:before{color:var(--tg-gold);text-shadow:0 0 18px #ffc46a66}
+#cClass span{color:var(--tg-aqua)}
+#cClass button:disabled{opacity:.75}
+#cClass button:disabled span{color:#8fd6dd}
+#cClass button:disabled b{color:#d8eef0}
+
+/* ---------- pause ---------- */
+#pause .panel > button.alt:not(#pQuit,#pTown){font-size:clamp(15px,1.15vw,20px)}
+
+/* ---------- Skills ---------- */
+#skills #skillBody small,#skills .classLine .clNote{color:var(--tg-ink-2)}
+#skills #skillBody b{color:var(--tg-gold)}
+#skills .skillRow{border-bottom:1px solid #8ff3ff26}
+#skillBody p{color:var(--tg-aqua)}
+
+/* ---------- Pets and the hatch ---------- */
+#pets .petCard{background:var(--tg-row);border:1px solid var(--tg-row-edge)}
+#pets .petCard.active{background:linear-gradient(160deg,#2a9aa855,#0d3a5a99);border:1px solid #ffe3a0cc;box-shadow:0 0 14px #61f0ff44}
+#pets .petCard small{color:var(--tg-ink-2)}
+.petCard b{color:#fff}
+.petCard .rar,#hatch .reveal .rar{color:var(--tg-aqua)}
+#hatch .reveal :is(.rar,.pas),#hatch .petNote,#pets .petDetail{color:var(--tg-ink)}
+#hatch .reveal .rar{color:var(--tg-aqua)}
+.petNote{color:var(--tg-ink-3)}
+#pets .petDetail progress{accent-color:#5fe3d8}
+#hatch .reveal img{border:2px solid #ffe3a0;box-shadow:0 0 24px #61f0ff66}
+
+/* ---------- Stonecutter, stone pouch, Stonewords book ---------- */
+#stonecutter .cutIntro,#stonecutter .cutHint{color:var(--tg-ink-2)}
+#stonecutter .stoneTile .need{color:var(--tg-ink-3)}
+.pouch .pouchEmpty,.book .bookCount{color:var(--tg-ink-2)}
+html body:not(#_):not(#__) .pouch .slot.stone{background:radial-gradient(ellipse at 50% 35%,#1d4e6a,#0a1d3d 75%);border-width:1.5px}
+.pouch .slot.stone .cnt,.pouch .slot.stone .rk{background:#04122ad9;color:#fff;box-shadow:0 0 0 1px #c6fff633}
+.book .wordPage{background:var(--tg-row);box-shadow:none;color:var(--tg-ink)}
+.book .wordPage b{color:var(--tg-gold)}
+.book .wordPage small{color:var(--tg-ink-3)}
+.book .wordPage.found{background:linear-gradient(160deg,#ffd98a2a,#ffd98a0e);border-color:#ffd98a88;box-shadow:inset 0 0 18px #ffd35a1a,0 0 10px #ffd35a33}
+.book .wordPage:not(.found){opacity:.85;background:repeating-linear-gradient(0deg,#ffffff0c 0 22px,#ffffff05 22px 23px)}
+.book .wordPage:not(.found) b{color:#b9cfd4}
+.book .rumor{color:var(--tg-ink-3)}
+.book .recipe .arrow{color:var(--tg-gold)}
+
+/* ---------- the Bag / character sheet ---------- */
+html body #inv.open::before{background:radial-gradient(ellipse at 50% 50%,transparent 35%,#02081a99 100%)}
+#inv .heroWin{border:1px solid #ffe3a0aa;border-radius:16px;box-shadow:0 0 0 4px #0a1d3d88,0 0 0 5px #c6fff633,inset 0 0 30px #00000055}
+html body #inv .slot{background:radial-gradient(ellipse at 50% 35%,#1d4e6a,#0a1d3d 75%);border:2px solid #c6fff644;box-shadow:inset 0 1px 0 #ffffff22,0 3px 8px #02081866;color:#fff}
+html body #inv .slot[data-label]::before{color:var(--tg-ink-2)}
+html body #inv .slot:not(.empty):hover{box-shadow:inset 0 1px 0 #ffffff44,0 5px 12px #02081888,0 0 14px #61f0ff88}
+html body #inv #bag .slot.empty{background:#04122288;box-shadow:inset 0 2px 6px #000a;border-color:#c6fff61f}
+html body #inv #bag .slot.fresh{animation:tgFresh 1.4s ease-in-out 4}
+@keyframes tgFresh{50%{box-shadow:0 0 0 3px #ffe28a,0 0 22px 6px #ffd56a}}
+html body #inv .slot.locked{background:repeating-linear-gradient(135deg,#0d2a4f 0 9px,#0a1d3d 9px 18px)}
+html body #inv #stats{background:var(--tg-well);color:var(--tg-ink);box-shadow:inset 0 0 0 1px #8ff3ff2a,inset 0 2px 8px #0008}
+html body #inv #stats b{color:var(--tg-gold)}
+html body #inv #stats.previewing{box-shadow:inset 0 0 0 1.5px #ffd98a,inset 0 2px 8px #0008}
+html body #inv #wallet{color:var(--tg-gold)}
+html body #inv #bagN,html body #inv #invHint{color:var(--tg-ink-2)}
+.weaponCard{background:var(--tg-row);box-shadow:inset 0 0 0 1px var(--tg-row-edge),inset 0 1px 0 #ffffff1c}
+html body .weaponCard .slot.wSlot{background:radial-gradient(ellipse at 50% 35%,#1d4e6a,#0a1d3d 75%);border:2px solid #c6fff666}
+.weaponCard .wName{-webkit-text-stroke:0;text-shadow:0 2px 4px #000c;filter:none}
+.weaponCard .wName[style*="107, 85, 96"]{color:#e6e6e6!important}   /* common weapons get a dark ink color from js/stones/stoneUi.js */
+.weaponCard.none .wName{color:var(--tg-ink-3)}
+.weaponCard .wLine{color:var(--tg-ink-2)}
+.weaponCard .wWord{color:#ffe08a;text-shadow:0 0 10px #ffb92a99,0 1px 2px #000}
+.weaponCard .wPower{color:#e2b8ff}
+html body:not(#_):not(#__) .weaponCard .socket{background:radial-gradient(circle at 50% 42%,#04122a,#0d2a4f 62%,#3a7a8a 64%,#c6fff6 70%,#1b5a6a 100%);box-shadow:inset 0 3px 6px #0009,0 2px 6px #0008}
+html body:not(#_):not(#__) .weaponCard .socket.full{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--gem) 35%,#04122a),#04122a 62%,#3a7a8a 64%,#ffe3a0 70%,#7a5a2a 100%);
+ box-shadow:inset 0 3px 6px #0008,0 2px 6px #0008,0 0 12px color-mix(in srgb,var(--gem) 70%,transparent)}
+@keyframes wordFound{0%{box-shadow:inset 0 0 0 1px #c6fff633,0 0 0 0 #ffd35a}40%{box-shadow:inset 0 0 0 2px #ffe08a,0 0 26px 10px #ffd35a}100%{box-shadow:inset 0 0 0 1px #c6fff633,0 0 0 0 #ffd35a00}}
+html body:not(#_):not(#__) #inv .packTabs button{min-height:0;padding:6px 16px;font:700 var(--fine)/1.2 Nunito}
+html body #inv .bag .slot .pips{background:#04122ad9;box-shadow:0 0 0 1px #c6fff655}
+/* the Stats tab table */
+#inv .statsPage .statsIntro{color:var(--tg-ink-2)}
+#inv .statsTable{background:var(--tg-well);color:var(--tg-ink);box-shadow:inset 0 0 0 1px #8ff3ff2a}
+#inv .statsTable thead th{background:#1b9aa855;color:#fff;border-bottom:1px solid #8ff3ff33}
+#inv .statsTable tbody th{color:var(--tg-ink-2)}
+#inv .statsTable tbody tr:nth-child(even){background:#ffffff0a}
+#inv .statsTable td.none{color:#6f8f99}
+#inv .statsTable .tot{color:var(--tg-gold);background:#ffd98a14}
+#inv .statsTable thead .tot{background:#ffd98a33;color:#ffe9b8}
+html body #inv #stats b em.up{color:#062a14;background:var(--tg-up)}
+html body #inv #stats b em.dn{color:#3a0808;background:var(--tg-down)}
+
+/* ---------- Souls (Soul Altar / Spirit Medium / Codex) ---------- */
+#souls.screen.dim{background:radial-gradient(ellipse at 50% 30%,#6b4aa833,transparent 60%),#04102299}
+#souls .medium .say{color:#c9b8ff}
+#souls .soulNote{color:var(--tg-ink-2)}
+#souls .purse span{background:linear-gradient(180deg,#1d6f80aa,#0a1d3dcc);border:1px solid #ffe3a0aa;color:var(--tg-ink)}
+#souls .altar{background:radial-gradient(circle,#ffffff14 0 1px,transparent 2px) 0 0/26px 26px,radial-gradient(circle at 50% 45%,#1f5f7a,#0d2a4f 58%,#071630 100%);
+ box-shadow:0 0 0 2px #ffd98a,0 0 0 7px #0a1d3d,0 0 0 8px #c6fff655,0 10px 24px #02081899,inset 0 0 40px #02081a,0 0 40px #46e0ff22}
+#souls .altar:before{border-color:#ffd98a66}
+#souls.screen button.altarSlot{background:radial-gradient(circle,#0d2a4f,#061530);box-shadow:0 0 0 2px #c6fff677}
+#souls.screen button.altarSlot.center{box-shadow:0 0 0 3px #ffd98a,0 0 26px #61f0ff66}
+#souls.screen button.altarSlot em{background:#0a1d3d;border:1px solid #ffd98a;color:#ffe3a2}
+#souls .soulNow{background:var(--tg-well);box-shadow:inset 0 0 0 1px #8ff3ff2a;color:var(--tg-ink)}
+#souls.screen button.soulRow{background:var(--tg-row);border:1px solid var(--tg-row-edge);color:var(--tg-ink)}
+#souls .soulRow b,#souls .soulCard b{color:#fff}
+#souls .soulRow em{color:var(--tg-gold)}
+#souls.screen button.soulRow:enabled:is(:hover,:focus-visible){background:#ffffff1c;border-color:#8ff3ffaa;box-shadow:0 0 12px #61f0ff44}
+#souls.screen button.soulRow.on{background:linear-gradient(160deg,#2a9aa855,#0d3a5a99);border-color:#ffe3a0cc}
+#souls.screen button.soulRow.clearSlot{color:var(--tg-ink-2)}
+#souls .soulCard{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,transparent) 0 5px,transparent 5px),var(--tg-row);border:1px solid var(--tg-row-edge)}
+#souls .soulCard .rk{color:var(--tg-gold)}
+#souls .soulCard small{color:var(--tg-ink-2)}
+#souls .soulCard small.next{color:#7ff0c8}
+#souls .soulCard.unknown{background:#ffffff08;opacity:.75}
+#souls .codexCard{background:radial-gradient(circle at 50% 22%,#ffffff10,transparent 50%),linear-gradient(#0d2a4fcc,#061530dd);border:1px solid #c6fff633;color:var(--tg-ink-2);box-shadow:inset 0 1px 0 #ffffff1c}
+#souls .codexCard.found{border:1px solid #ffd98aaa;background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--c) 40%,transparent),transparent 55%),linear-gradient(#123a5ccc,#071a36dd);color:var(--tg-ink)}
+#souls .codexCard .rk{color:var(--tg-aqua)}
+body #souls #soulsBack{justify-self:center;min-width:280px}
+#souls .acts button{font:700 var(--fine)/1.1 Nunito}
+
+/* ---------- Wardrobe ---------- */
+#wardrobe .wrZone{border-bottom:1px solid #8ff3ff22}
+#wardrobe .wrZone b{color:#fff}
+#wardrobe .wrZone small,#wardrobe .wrHint,#wardrobe .aura small{color:var(--tg-ink-3)}
+body #wardrobe .aura{color:var(--tg-ink)}
+body #wardrobe .aura.on{background:linear-gradient(160deg,#2a9aa855,#0d3a5a99);color:var(--tg-gold);border:1px solid #ffe3a0cc;box-shadow:0 0 12px #61f0ff44}
+body #wardrobe .aura:hover{border-color:#8ff3ffaa}
+#wardrobe .aura.none i{box-shadow:inset 0 0 0 2px #c6fff666}
+
+/* ---------- Class Master, evolution and its title card ---------- */
+#classMaster{background:radial-gradient(ellipse at 50% 42%,transparent 30%,#02081a99 85%)}
+#classMaster .cmTalk{border-radius:22px;padding:14px 34px 16px}
+#classMaster .cmTalk p{color:var(--tg-ink-2)}
+#classMaster .cmCard{border-radius:20px;color:var(--tg-ink)}
+#classMaster .cmCard.on{border:1px solid #ffd98a;box-shadow:var(--tg-shadow),0 0 26px #ffd27a66}
+#classMaster .cmCard small{color:var(--tg-aqua)}
+#classMaster .cmCard p{color:var(--tg-ink-2)}
+#classMaster .cmCard .kit span{color:var(--tg-gold)}
+#classUpCard{padding:22px 64px 26px;box-shadow:var(--tg-shadow),0 0 60px 10px #46e0ff44}
+#classUpCard small{color:var(--tg-aqua)}
+#classUpCard span{color:var(--tg-ink)}
+#classUpCard span:before,#classUpCard span:after{color:var(--tg-gold)}
+#classUpCard b{background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent}
+#evoScreen .evoLine{color:var(--tg-ink);border-radius:18px}
+
+/* ---------- boss treasure reveal: sea-glass card backs, rarity glint kept on every card ---------- */
+#treasure::backdrop{background:#02081aa6}
+body #treasure[open]{background:radial-gradient(ellipse at center,#2a8a9c2a,transparent 70%)}
+#treasure h2{background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 6px #000c)}
+#treasure .tally{color:var(--tg-ink);text-shadow:0 2px 4px #02081a}
+.relic .face{background:radial-gradient(ellipse at 45% 35%,#2f8fa0,#0d2a4f 65%,#071630);
+ box-shadow:inset 0 0 0 3px #071630,inset 0 0 0 4px #ffe3a0aa,inset 0 0 30px #5ff2ff33,0 5px #04102a,0 10px 14px #02081a99}
+#treasure aside{border:2px solid var(--glint);color:var(--tg-ink)}
+#treasure aside h3{background:none;-webkit-text-fill-color:currentColor;color:var(--glint);filter:drop-shadow(0 2px 4px #000c)}
+#treasure aside p{color:#9ff0cd}
+
+/* ---------- travel ---------- */
+#travelPanel .travelCard{background:var(--tg-row);border:1px solid var(--tg-row-edge);color:var(--tg-ink);box-shadow:inset 0 1px 0 #ffffff1c,0 3px 10px #02081855;border-radius:var(--tg-r-s)}
+#travelPanel .travelCard:not(:disabled):hover{border-color:#ffe3a0cc;box-shadow:inset 0 1px 0 #ffffff44,0 0 16px #61f0ff55;filter:none;transform:translateY(-2px)}
+.travelText b{font:700 21px Fraunces,Georgia,serif;color:var(--tg-gold)}
+.travelText small{color:var(--tg-ink-2)}
+#travelFade::before{background:repeating-conic-gradient(from 30deg,#0a1d3d 0deg,#1b5a8a 24deg,#1b9aa8 48deg,#8ff3ff 61deg,#0a1d3d 80deg)}
+#travelFade::after{background:radial-gradient(ellipse,#04122ab0 4%,#0a1d3d50 45%,#020a1a 100%)}
+#travelArrivalName{font-family:Fraunces,Georgia,serif;background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px #000)}
+
+/* ---------- death and victory ---------- */
+#dead{background:radial-gradient(ellipse at center,transparent 30%,#2a050c88 100%),#02081a77}
+#dead>div{padding:30px 48px 34px;min-width:min(420px,90vw)}
+#dead p,#win p{color:var(--tg-ink-2)}
+#win{background:#02081a77}
+#win>div{padding:28px 40px 32px}
+#win button{margin:6px}
+#win .travelHint{color:var(--tg-ink-3)}
+
+/* ---------- name-the-book dialog ---------- */
+#bookAsk::backdrop{background:#02081aaa}
+
+/* ---------- narrow screens (phones): the glass keeps its corners but loses some padding ---------- */
+@media (max-width:760px){
+ /* phones: the menus were sized for desktop (a 462 px minimum pause panel, a side-by-side Bag); let them fit and stack */
+ #title .panel,#pause .panel{width:min(94vw,462px);padding:32px 22px 30px}
+ body #title{place-content:center;padding:0}
+ #souls .medium{grid-template-columns:auto 1fr;gap:12px}
+ #souls .medium .purse{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap}
+ html body #inv.open{flex-wrap:wrap;align-content:flex-start;overflow:auto;pointer-events:auto;padding:10px 6px;gap:12px}
+ #inv .pack{min-width:0;width:min(96vw,520px);max-height:none}
+ #inv .sheet{height:min(80vh,640px);width:min(96vw,520px)}
+ #inv .paperdoll{grid-template-columns:minmax(0,1fr)}
+ #inv .packTabs{flex-wrap:wrap}
+}
+@media (max-width:520px){
+ .screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)){padding:8px 12px}
+}
+/* the turned-over card face: light pearl so the item picture pops (was cream paper) */
+.relic .front{background:radial-gradient(ellipse at 50% 40%,#fbfffd,#d6f3f2 55%,#8fc9d0)}
+.relic .front:before,.relic .front:after{color:#2a6a7a}
+/* option tiles in small choosers (Creator's New level window) */
+.screen .classes .cl{background:var(--tg-row);border:1px solid var(--tg-row-edge);color:var(--tg-ink);box-shadow:none;text-shadow:none}
+.screen .classes .cl.on{background:linear-gradient(160deg,#2a9aa855,#0d3a5a99);border-color:#ffe3a0cc;box-shadow:0 0 12px #61f0ff44}
+.screen .classes .cl small{color:var(--tg-ink-3)}
+#edNewDlg .nlNote{color:var(--tg-ink-2)}

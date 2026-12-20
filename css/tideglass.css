@@ -1,0 +1,178 @@
+/* TIDEGLASS (Dec 19): the "Tide Glass" menu look, chosen by the owner from menu-styles.html?look=glass.
+   Frosted sea-glass panels with moving water light (js/ui/tideGlass.js draws the caustics, bubbles and ripples),
+   gold filigree in all four corners, gold Fraunces titles, pearly glass buttons, a teal primary button.
+   Loaded LAST in index.html so it wins over game.css / storybook.css / ui-kit.css at equal specificity.
+   Screen-by-screen colors and fixes: css/tideglass-screens.css. */
+:root{
+ --tg-c-tl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23ffd98a' stroke-width='1.5' stroke-linecap='round' opacity='.95' transform='translate(0 0)'%3E%3Cpath d='M6 44 C6 20 20 6 44 6 M14 40 C14 24 24 14 40 14 M44 6 c8 0 12 6 8 11 c-3 4 -9 2 -8 -3 M6 44 c0 8 6 12 11 8 c4 -3 2 -9 -3 -8 M22 22 l3 -3 l3 3 l-3 3z'/%3E%3C/g%3E%3C/svg%3E");
+ --tg-c-tr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23ffd98a' stroke-width='1.5' stroke-linecap='round' opacity='.95' transform='translate(60 0) scale(-1 1)'%3E%3Cpath d='M6 44 C6 20 20 6 44 6 M14 40 C14 24 24 14 40 14 M44 6 c8 0 12 6 8 11 c-3 4 -9 2 -8 -3 M6 44 c0 8 6 12 11 8 c4 -3 2 -9 -3 -8 M22 22 l3 -3 l3 3 l-3 3z'/%3E%3C/g%3E%3C/svg%3E");
+ --tg-c-bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23ffd98a' stroke-width='1.5' stroke-linecap='round' opacity='.95' transform='translate(0 60) scale(1 -1)'%3E%3Cpath d='M6 44 C6 20 20 6 44 6 M14 40 C14 24 24 14 40 14 M44 6 c8 0 12 6 8 11 c-3 4 -9 2 -8 -3 M6 44 c0 8 6 12 11 8 c4 -3 2 -9 -3 -8 M22 22 l3 -3 l3 3 l-3 3z'/%3E%3C/g%3E%3C/svg%3E");
+ --tg-c-br:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23ffd98a' stroke-width='1.5' stroke-linecap='round' opacity='.95' transform='translate(60 60) scale(-1 -1)'%3E%3Cpath d='M6 44 C6 20 20 6 44 6 M14 40 C14 24 24 14 40 14 M44 6 c8 0 12 6 8 11 c-3 4 -9 2 -8 -3 M6 44 c0 8 6 12 11 8 c4 -3 2 -9 -3 -8 M22 22 l3 -3 l3 3 l-3 3z'/%3E%3C/g%3E%3C/svg%3E");
+ --tg-crest:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='14' viewBox='0 0 100 14'%3E%3Cg stroke='%23ffd98a' stroke-width='1.4' stroke-linecap='round' fill='none' opacity='.8'%3E%3Cpath d='M10 7 H42 M58 7 H90'/%3E%3C/g%3E%3Ccircle cx='50' cy='7' r='3.2' fill='%23ffe7b0'/%3E%3C/svg%3E");
+ --tg-ink:#eafffb;--tg-ink-2:#c5e6ea;--tg-ink-3:#9fc4cc;--tg-aqua:#8ff3ff;--tg-gold:#ffd98a;--tg-gold-2:#d9a24a;
+ --tg-title:linear-gradient(180deg,#fff8e1 0%,#ffd98a 45%,#d9a24a 100%);
+ /* more tint than the mockup (its background was pre-darkened); keeps text readable over bright town/ice/fire */
+ --tg-glass:linear-gradient(160deg,#2a8a9c70,#0d2a4fc4 55%,#0a1d3de6);
+ --tg-glass-solid:linear-gradient(160deg,#1d6f80f0,#0d2a4ff2 55%,#0a1d3df6);
+ --tg-edge:#b9fff366;
+ --tg-shadow:0 0 0 1px #0a2a3a88,inset 0 1px 0 #ffffff55,inset 0 0 40px #5ff2ff22,0 24px 60px #02081899,0 0 50px #46e0ff22;
+ --tg-blur:blur(16px) saturate(1.35);
+ --tg-r:26px;--tg-r-s:14px;
+ --tg-corners:var(--tg-c-tl) left 3px top 3px/54px 54px no-repeat,var(--tg-c-tr) right 3px top 3px/54px 54px no-repeat,
+  var(--tg-c-bl) left 3px bottom 3px/54px 54px no-repeat,var(--tg-c-br) right 3px bottom 3px/54px 54px no-repeat;
+ --tg-crown:var(--tg-crest) center 4px/100px 14px no-repeat;
+ --tg-btn:linear-gradient(180deg,#ffffff2e,#ffffff0c);
+ --tg-btn-edge:#c6fff666;
+ --tg-btn-shadow:inset 0 1px 0 #ffffff66,inset 0 -6px 12px #00203a44,0 4px 12px #00102044;
+ --tg-btn-hover:inset 0 1px 0 #ffffff88,inset 0 0 18px #7ff6ff44,0 8px 18px #00102066,0 0 16px #61f0ff55;
+ --tg-primary:linear-gradient(180deg,#5fe3d8,#1b9aa8 55%,#137087);
+ --tg-well:#04122688;        /* sunken boxes inside a panel (stats, lists) */
+ --tg-row:#ffffff10;--tg-row-edge:#ffffff1c;
+ --tg-up:#4ee08a;--tg-down:#ff6b6b;
+ --ink-brown:var(--tg-ink);   /* older screen files color text with this */
+ scrollbar-color:#5fd8e0aa #0a1d3d88;
+}
+
+/* ---------- the dim layer behind pause-style screens: deep sea instead of dusk purple ---------- */
+body .screen.dim{background:radial-gradient(ellipse at 50% 35%,#2a8a9c26,transparent 65%),#04102299}
+body #pets,body #skills,body #wardrobe{background:linear-gradient(90deg,#04102299,transparent 80%)}
+
+/* ---------- glass surfaces ---------- */
+.screen .panel,#inv>section,#bookAsk .panel,#classMaster .cmTalk,#classMaster .cmCard,#classUpCard,#evoScreen .evoLine,
+#treasure aside,#win>div,#dead>div{
+ isolation:isolate;color:var(--tg-ink);
+ background:var(--tg-corners),var(--tg-crown),var(--tg-glass);
+ -webkit-backdrop-filter:var(--tg-blur);backdrop-filter:var(--tg-blur);
+ border:1px solid var(--tg-edge);border-radius:var(--tg-r);box-shadow:var(--tg-shadow);
+ scrollbar-color:#5fd8e0aa transparent;
+}
+/* the opening: rises in, blur to sharp */
+.screen.on .panel,#inv.open>section,#bookAsk[open] .panel,#classMaster.on .cmCard,#treasure[open] aside,#win>div,#dead>div{animation:tgIn .6s cubic-bezier(.2,.8,.2,1) both}
+#inv.open>section+section,#classMaster.on .cmCard+.cmCard{animation-delay:.1s}
+@keyframes tgIn{from{opacity:0;transform:translateY(34px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+#classMaster.on .cmTalk{animation:tgInX .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tgInX{from{opacity:0;transform:translateX(-50%) translateY(-24px) scale(.96);filter:blur(10px)}to{opacity:1;transform:translateX(-50%);filter:none}}
+/* water light layer and bubbles (js/ui/tideGlass.js) */
+.tgLight{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit;overflow:hidden}
+.tgLight canvas{display:block;width:100%;height:100%;opacity:.45;mix-blend-mode:screen;filter:blur(6px)}
+#tgBubbles{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+.tgRipple{position:absolute;border-radius:50%;border:2px solid #bffcffcc;transform:translate(-50%,-50%) scale(0);animation:tgRip .6s ease-out forwards;pointer-events:none}
+@keyframes tgRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* ---------- titles: gold-gradient Fraunces ---------- */
+.screen .panel h2,#bookAsk h2,#treasure h2,#win h2,#dead h2,#inv h3,#classUpCard b,#classMaster .cmTalk b,#classMaster .cmCard b,#treasure aside h3,
+#souls .medium h2,#souls .altarSide h3,#stonecutter .cutCols h3,#wardrobe h3,#skills #skillBody h3{
+ background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ text-shadow:none;-webkit-text-stroke:0;filter:drop-shadow(0 2px 5px #000a);letter-spacing:.01em
+}
+.screen .panel h2,#bookAsk h2{font-family:Fraunces,Georgia,serif}
+/* the hero name in the title logo keeps its letterforms; only the ink turns gold for the glass */
+#title h1{background:linear-gradient(180deg,#fffbe9 0%,#ffe3a0 40%,#e0a64e 72%,#b67a32 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:1px #7a4a1c;filter:drop-shadow(0 3px 8px #000c)}
+#title .menu:before,#pause h2:after{color:var(--tg-gold);background:linear-gradient(90deg,transparent 10%,#ffd98aaa 43%,transparent 43% 57%,#ffd98aaa 57%,transparent 90%) center/100% 1.5px no-repeat}
+.screen .panel :is(.lbl,.keys,.empty,.hero span,.hero b,.link),#confirm p,#volV,#musV{color:var(--tg-ink-2)}
+.screen .panel .lbl.lbl{color:var(--tg-aqua);letter-spacing:.02em}
+#settings .keys b{color:var(--tg-gold)}
+#volV,#musV{color:var(--tg-gold)}
+
+/* ---------- glass buttons ---------- */
+.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
+#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn{
+ position:relative;overflow:hidden;cursor:pointer;
+ min-height:clamp(44px,6vh,58px);padding:8px 20px;border-radius:var(--tg-r-s);clip-path:none;border-image:none;
+ background:var(--tg-btn);border:1px solid var(--tg-btn-edge);box-shadow:var(--tg-btn-shadow);
+ color:var(--tg-ink);text-shadow:0 1px 3px #003344;font:700 clamp(17px,1.3vw,23px)/1.16 Nunito,sans-serif;
+ transition:transform .15s,box-shadow .2s,background-color .2s;filter:none;
+}
+:is(.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
+#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn)::after{
+ content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+ background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);transition:left .5s
+}
+:is(.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
+#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn):enabled:is(:hover,:focus-visible){
+ transform:translateY(-2px);box-shadow:var(--tg-btn-hover);filter:none
+}
+:is(.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
+#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn):enabled:is(:hover,:focus-visible)::after{left:120%}
+.screen.screen button:enabled:active,#inv button:enabled:active{transform:translateY(1px)}
+.screen.screen button:disabled{opacity:.5;cursor:default;transform:none}
+/* primary: teal filled, warm gold rim */
+.screen.screen :is(#pResume,#tContinue,#cGo,#nlGo,.go,#tContinue[style*=none]+#tNew),#win #winGo,#dead #again,#classMaster #classMasterBody button.go{
+ background:var(--tg-primary);border-color:#ffe3a0aa;color:#fffdf2;text-shadow:0 1px 3px #064050
+}
+/* quieter: quit, back, links in a row */
+.screen.screen :is(#pQuit,#classBack,#sBack,#cBack,#cfNo,#nlCancel,#travelCancel),#win button.alt{background:linear-gradient(180deg,#ffffff18,#ffffff06);color:#cfe9ee}
+/* Back buttons that stick to the bottom of a scrolling panel: near-solid glass so text scrolling under them can't show through */
+.screen.screen :is(#skillsBack,#pPetsBack,#wrBack,#setBack,#stoneBack){background:linear-gradient(180deg,#3a8798,#123a5e 60%,#0d2a4f);border-color:#c6fff688}
+/* danger: red sea glass */
+.screen.screen button.danger,#souls.screen button.danger{background:linear-gradient(180deg,#ff8a8a55,#a02a3a88);border-color:#ffb0b0aa;color:#fff3f3}
+/* selected (tabs, toggles) */
+.screen.screen button:is(.on,[aria-pressed=true]):where(:not(.classes .cl,.aura,.altarSlot,.soulRow,.sw button)),#inv .packTabs button:is(.on,[aria-pressed=true]){
+ background:linear-gradient(180deg,#7ff3ff55,#1b9aa866);border-color:#ffe3a0cc;color:#fffdf2;box-shadow:inset 0 1px 0 #ffffff88,0 0 14px #61f0ff55
+}
+.screen .panel button small{color:var(--tg-ink-2)}
+.screen button.link{color:var(--tg-aqua);font:700 var(--fine,16px) Nunito;text-decoration:underline;text-underline-offset:3px}
+.screen button.link:hover{color:#fff}
+/* close crosses */
+#pause #pauseClose,html body #inv h3 #invX{color:var(--tg-aqua);background:none;border:0;box-shadow:none;text-shadow:0 0 8px #00303a;filter:none}
+#pause #pauseClose:hover,html body #inv h3 #invX:hover{color:#fff}
+/* text inside a gold title (close cross, Bag count) keeps its own ink */
+:is(.screen .panel h2,#inv h3,#souls .medium h2) *{-webkit-text-fill-color:currentColor}
+
+/* ---------- fields, sliders, checkbox ---------- */
+.screen .panel input:not([type=range]),#bookAsk input{background:#04122699;color:var(--tg-ink);border:1px solid #8ff3ff66;border-radius:12px;
+ box-shadow:inset 0 2px 6px #00000066;font:700 var(--body,18px) Nunito}
+.screen .panel input:not([type=range])::placeholder{color:#9fc4cc99}
+.screen .panel input:focus-visible,#bookAsk input:focus-visible{outline:2px solid var(--tg-aqua);outline-offset:1px;border-color:var(--tg-aqua)}
+.screen .panel input[type=range]{appearance:none;-webkit-appearance:none;height:32px;background:transparent;cursor:pointer}
+.screen .panel input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,#5fe3d8,#1b9aa8);box-shadow:inset 0 1px 3px #0008,0 0 0 1px #c6fff655}
+.screen .panel input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,#5fe3d8,#1b9aa8)}
+.screen .panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;
+ background:radial-gradient(circle at 36% 30%,#fff 0 12%,#bff6ff 26%,#4cc9f0 60%,#1d4e89);border:2px solid #ffe3a0;box-shadow:0 0 12px #5be7ffaa}
+.screen .panel input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#bff6ff 26%,#4cc9f0 60%,#1d4e89);border:2px solid #ffe3a0}
+#musMute::before{content:'';display:inline-block;width:20px;height:20px;margin-right:10px;vertical-align:-3px;border-radius:6px;
+ border:1.5px solid #c6fff6aa;background:#04122688;box-shadow:inset 0 1px 3px #000a}
+#settings #musMute::before{display:inline-block}
+#musMute[aria-pressed=true]::before{background:radial-gradient(circle,#fff 0 22%,#5fe3d8 48%,#1b9aa8 100%);box-shadow:0 0 10px #61f0ffaa}
+
+/* ---------- list rows and cards (hero list, pet cards, codex, etc. share these) ---------- */
+#select .hero,.petCard,#souls .soulCard,#souls.screen button.soulRow,body #wardrobe .aura,#travelPanel .travelCard,.book .wordPage{
+ background:var(--tg-row);border:1px solid var(--tg-row-edge);border-radius:var(--tg-r-s);color:var(--tg-ink);box-shadow:inset 0 1px 0 #ffffff14;text-shadow:none
+}
+
+/* ---------- rarity rings (were painted PNG rings): colors match RAR in js/data/items.js ---------- */
+[data-rarity]{--ring-c:#e6e6e6}
+[data-rarity=magic]{--ring-c:#6aa8ff}
+[data-rarity=rare],[data-rarity=epic]{--ring-c:#ffd84a}
+[data-rarity=legendary]{--ring-c:#ff9a2e}
+[data-rarity=named]{--ring-c:#c77dff}
+[data-rarity="super rare"]{--ring-c:#ff6fae}
+.slot[data-rarity]::after{content:'';position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+ box-shadow:0 0 0 2px var(--ring-c),0 0 10px color-mix(in srgb,var(--ring-c) 55%,transparent)}
+html body #inv .slot[data-rarity]::after{inset:-4px;background:none}
+.petCard img{border:3px solid var(--ring-c,#c6fff666);border-radius:12px}
+
+/* ---------- toast, banner, tooltip ---------- */
+body #toast,body #treasureBtn{background:linear-gradient(160deg,#1d6f80cc,#0a1d3ddd);border:1px solid var(--tg-edge);border-radius:16px;color:var(--tg-ink);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff44,0 8px 22px #02081888,0 0 20px #46e0ff22;text-shadow:0 1px 3px #003344}
+body #banner:not(.victory){width:max-content;max-width:92vw;padding:6px 30px 8px;border-radius:999px;color:#fff4d6;text-shadow:0 2px 6px #02081a;
+ background:linear-gradient(160deg,#1d6f80b3,#0a1d3dd9);border:1px solid var(--tg-edge);box-shadow:inset 0 1px 0 #ffffff44,0 8px 22px #02081888,0 0 24px #46e0ff33}
+body #banner.victory{background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #ffc46a99) drop-shadow(0 4px 10px #000)}
+body #tip{background:linear-gradient(160deg,#16586af2,#0b2142f5 60%,#081a35f8);border:1px solid var(--tg-edge);border-radius:16px;color:var(--tg-ink);
+ box-shadow:inset 0 1px 0 #ffffff44,0 10px 30px #020818aa}
+#tip .t{color:var(--tg-ink-3)}
+#tip hr{border-top-color:#8ff3ff33}
+
+/* ---------- light touches on the gameplay HUD: glass pills ---------- */
+#top .chip{background:linear-gradient(180deg,#1d6f80aa,#0a1d3dcc);border:1px solid #b9fff344;box-shadow:inset 0 1px 0 #ffffff33,0 2px 8px #02081866;
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#bottom .bar{border-color:#b9fff355;box-shadow:inset 0 1px 0 #ffffff22,0 2px 8px #02081866}
+#bossBar .bb{box-shadow:0 0 12px #46e0ff33}
+
+@media (max-width:760px){
+ :root{--tg-r:20px}
+ .screen .panel{background:var(--tg-c-tl) left 2px top 2px/40px 40px no-repeat,var(--tg-c-tr) right 2px top 2px/40px 40px no-repeat,
+  var(--tg-c-bl) left 2px bottom 2px/40px 40px no-repeat,var(--tg-c-br) right 2px bottom 2px/40px 40px no-repeat,var(--tg-crown),var(--tg-glass)}
+}
+@media (prefers-reduced-motion:reduce){.tgLight,#tgBubbles{display:none}}
