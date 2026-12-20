@@ -7,7 +7,9 @@
 //   looks.arrive(hero, town)         on entering a zone: reminder when a class step is waiting
 //   looks.openMaster(hero, { box, town, committed, close })   draw the Class Master screen + side previews
 //   looks.wardrobe(hero, box, onChange)   render the Wardrobe panel
-//   looks.update(dt, visible, canTalk)    every frame (aura, Class Master NPC, walking up to talk opens it)
+//   looks.update(dt, visible, canTalk)    every frame (aura, Class Master NPC; a clicked Class Master opens when the hero reaches him)
+//   looks.clickAt(x, y, camera, groundPoint) / npcSpot() / cancelTalk()   click-to-talk (main.js press)
+import * as THREE from 'three';
 import { lookOf, setDye, setAura, nextStep, stepReady, chooseBranch, evolve, formAfter } from './heroLooks.js';
 import { lineOf, formOf } from '../data/classLines.js';
 import { createAuraView } from './auras.js';
@@ -23,7 +25,7 @@ const SIDE = 1.65;   // metres from the hero to each branch preview on the Class
 export function createLooksGame({ scene, texture, player, heroModel, sfx, toast, zone, groundY, circles, talk }) {
   const aura = createAuraView({ scene, texture });
   const npc = zone?.kind === 'town' && Array.isArray(zone.classMaster) ? createMasterNpc({ scene, pos: zone.classMaster, groundY, circles }) : null;
-  let hero = null, armed = true, master = null, side = [], evo = null;
+  let hero = null, master = null, side = [], evo = null, asked = false;   // asked: the player clicked the Class Master and is walking over
   const clearView = createClearView({ scene, camera });   // hides props between the camera and the hero/previews while the screen is open
   const clearSides = () => { for (const p of side) p.dispose(); side = []; };
 
@@ -95,11 +97,27 @@ export function createLooksGame({ scene, texture, player, heroModel, sfx, toast,
       if (!npc) return;
       npc.root.visible = !master;   // while the Class Master screen is open the NPC steps aside (out of the close-up)
       npc.update(dt, !!hero && stepReady(hero));
-      const near = npc.near(player);
-      if (!near) armed = true;
-      else if (armed && canTalk) { armed = false; talk?.(); }
+      // CLICK TO TALK (Dec 20): bumping into the Class Master does nothing; clicking him walks the hero over and opens the screen on arrival
+      if (asked && npc.near(player) && canTalk) { asked = false; talk?.(); }
     },
   };
+  // clickAt(clientX, clientY, camera, groundPoint): true when the click is on the Class Master (his body on screen, or the ground at his feet).
+  // The caller then walks the hero to npcSpot(); the screen opens when he gets there. cancelTalk(): any other click.
+  const tmp = new THREE.Vector3();
+  api.clickAt = (cx, cy, camera, p) => {
+    if (!npc || !npc.root.visible) return false;
+    const r = npc.root.position, el = document.querySelector('canvas'), b = el?.getBoundingClientRect();
+    let hit = p && Math.hypot(p.x - r.x, p.z - r.z) < 1.3;
+    if (!hit && b) for (const h of [.4, 1, 1.6]) {
+      tmp.set(r.x, r.y + h, r.z).project(camera);
+      const sx = b.left + (tmp.x + 1) / 2 * b.width, sy = b.top + (1 - tmp.y) / 2 * b.height;
+      if (Math.hypot(sx - cx, sy - cy) < b.height * .05) { hit = true; break; }
+    }
+    if (hit) asked = true;
+    return hit;
+  };
+  api.npcSpot = () => npc?.root.position;
+  api.cancelTalk = () => { asked = false; };
   api.clearView = clearView;
   globalThis.tfLooks = api;   // for automated checks
   return api;

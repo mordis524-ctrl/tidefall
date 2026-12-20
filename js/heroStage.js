@@ -11,6 +11,7 @@
 //     isolate = a clean stage (the Bag, Dec 20 owner pick "A"): only the hero is drawn, on a soft lit floor in front of
 //       a dusk backdrop; minions, pets, enemies, health bars and props are hidden while it shows (they come back on hide).
 //       The framing also keeps the hero's weapon inside the frame at any turn.
+//       zoom: the hero window starts from the knees up; mouse wheel / pinch zooms from head-to-toe (0) to the face (1), double-click jumps.
 //   stage.update(dt);   // every frame while shown (moves the camera and turns the hero)
 //   stage.hide();
 import {createMeshyPet} from './pets/meshyPets.js';
@@ -66,13 +67,15 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false, toneMapped: false }));
   floor.visible = false; floor.renderOrder = -1; scene.add(floor);
-  let iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
-  const keep = o => o === target || o === floor || o.isLight || (model && o === model.root);   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
+  let shadowLights = [], iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
+  const keep = o => o === target || o === floor || o.isLight || o.userData.stageKeep || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
   function isolateOn(fr) {
     if (!iso) {
       iso = true; saved = { bg: scene.background, fog: scene.fog };
       for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
       scene.fog = null; floor.visible = true; reachT = 0;
+      // no sun shadows on the clean stage: up close, the hero's own hair and armor shadows sat on his face as dark smudges
+      for (const o of scene.children) if (o.isLight && o.castShadow) { o.castShadow = false; shadowLights.push(o); }
     }
     // keep anything new (an effect spawned on the frame the Bag opened) hidden too
     for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
@@ -86,6 +89,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
     if (!iso) return; iso = false;
     for (const o of hidden) o.visible = true; hidden = [];
     scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false;
+    for (const l of shadowLights) l.castShadow = true; shadowLights = [];
   }
   // How far the hero (weapon included) reaches out from his middle: used so a turn never swings the weapon out of frame.
   const box = new THREE.Box3(), corner = new THREE.Vector3();
@@ -112,27 +116,38 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   }
   let on = false, dom = null, avoid = null, frame = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
   const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
+  // ZOOM (Dec 20, owner: "start a lot more zoomed in ... look around at how cool he looks"): only in a frame (the hub's
+  // hero window). 0 = head to toe, 1 = face. Mouse wheel or a two-finger pinch zooms; a double-click jumps between close and full.
+  const ZOOM_START = .42, zoomRange = { far: HEIGHT / ISO_FILL, near: .5, lookFar: HEIGHT * .5, lookNear: HEIGHT * .875 };
+  let zoom = ZOOM_START, zoomNow = ZOOM_START;
+  const pinch = new Map();
+  const wheel = e => { if (!on || !frame) return; e.preventDefault(); zoom = THREE.MathUtils.clamp(zoom - e.deltaY * .0016, 0, 1); };
+  const dbl = e => { if (!on || !frame || e.target.closest('button,input,select,label')) return; zoom = zoom > .2 ? 0 : ZOOM_START; };
   // While shown, anything much closer to the camera than the hero (grass shards, small props) is clipped away.
   const setNear = n => { if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } };
 
   const down = e => {
+    if (on && frame && e.pointerType === 'touch') { pinch.set(e.pointerId, e.clientX + ',' + e.clientY); if (pinch.size === 2) { drag = null; return; } }
     if (!on || e.button !== 0 || (avoid && avoid.contains(e.target)) || e.target.closest('button,input,select,label')) return;
     drag = { x: e.clientX, id: e.pointerId }; dom.setPointerCapture(e.pointerId); dom.classList.add('dragging');
   };
-  const move = e => { if (!drag || e.pointerId !== drag.id) return; yaw += (e.clientX - drag.x) * .012; drag.x = e.clientX; sinceDrag = 0; };
-  const up = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; sinceDrag = 0; dom.classList.remove('dragging'); };
+  const pinchGap = () => { const [a, b] = [...pinch.values()].map(v => v.split(',').map(Number)); return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  const move = e => {
+    if (pinch.has(e.pointerId) && pinch.size === 2) { const before = pinchGap(); pinch.set(e.pointerId, e.clientX + ',' + e.clientY); zoom = THREE.MathUtils.clamp(zoom + (pinchGap() - before) * .004, 0, 1); return; }
+    if (!drag || e.pointerId !== drag.id) return; yaw += (e.clientX - drag.x) * .012; drag.x = e.clientX; sinceDrag = 0; };
+  const up = e => { pinch.delete(e.pointerId); if (!drag || e.pointerId !== drag.id) return; drag = null; sinceDrag = 0; dom.classList.remove('dragging'); };
 
   function attach(el) {
     if (dom === el) return;
-    if (dom) { dom.removeEventListener('pointerdown', down); dom.removeEventListener('pointermove', move); dom.removeEventListener('pointerup', up); dom.removeEventListener('pointercancel', up); dom.classList.remove('heroStage'); }
+    if (dom) { dom.removeEventListener('pointerdown', down); dom.removeEventListener('pointermove', move); dom.removeEventListener('pointerup', up); dom.removeEventListener('pointercancel', up); dom.removeEventListener('wheel', wheel); dom.removeEventListener('dblclick', dbl); dom.classList.remove('heroStage'); }
     dom = el;
-    if (dom) { dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.classList.add('heroStage'); }
+    if (dom) { dom.addEventListener('pointerdown', down); dom.addEventListener('pointermove', move); dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up); dom.addEventListener('wheel', wheel, { passive: false }); dom.addEventListener('dblclick', dbl); dom.classList.add('heroStage'); }
   }
 
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? 0; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
+    show(opts = {}) { facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
       if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },
     hide() { if(on)target.rotation.copy(rotation); isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
@@ -154,12 +169,17 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
         // stand the hero in the middle of the frame, head to toe filling most of its height, but far enough back that
         // his reach (weapon included) fits the frame's width at any turn
         const tanW = tan * camera.aspect * (fr.width / innerWidth);
-        const dist = Math.max(HEIGHT / (fr.height / innerHeight * (iso ? ISO_FILL : FRAME_FILL)) / (2 * tan), (reach + .06) / tanW);
+        // ZOOM: z eases toward the wanted zoom; 0 frames head to toe (weapon reach kept in), 1 frames the face
+        zoomNow += ((model ? 0 : zoom) - zoomNow) * (1 - Math.exp(-dt * 8));   // a previewed pet (Pets tab) pulls back to full body so it fits
+        const z = iso ? zoomNow : 0, ez = z * z * (3 - 2 * z);
+        const tall = THREE.MathUtils.lerp(iso ? zoomRange.far : HEIGHT / FRAME_FILL, zoomRange.near, ez);   // meters of hero the frame's height shows
+        const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (reach + .06) / tanW * (1 - ez));
         const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
         // when the width sets the distance there is room to spare above and below: stand him a bit lower (feet nearer the floor of the frame)
-        const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - HEIGHT * .5 / ISO_FILL) * .45 : 0;
-        look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + HEIGHT * .5 + low + (cy - .5) * 2 * tan * dist, p.z);
-        camPos.set(look.x, look.y + HEIGHT * .06, p.z + dist);
+        const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - tall * .5) * .45 * (1 - ez) : 0;
+        const aimY = THREE.MathUtils.lerp(zoomRange.lookFar, zoomRange.lookNear, ez);
+        look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + aimY + low + (cy - .5) * 2 * tan * dist, p.z);
+        camPos.set(look.x, look.y + HEIGHT * .06 * (1 - ez), p.z + dist);
         setNear(dist * .5);
         const k = 1 - Math.exp(-dt * 5);
         camera.position.lerp(camPos, k); camera.lookAt(camera.position.x, look.y, look.z);

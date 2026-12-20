@@ -47,19 +47,22 @@ svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:
 @keyframes spin{to{transform:rotate(360deg)}}
 .shaft{animation:shaft 6s ease-in-out infinite}
 @keyframes shaft{50%{opacity:.35}}
-.card{position:absolute;left:16px;bottom:16px;width:min(380px,calc(100% - 32px));padding:14px 16px 14px;border-radius:14px;
- background:linear-gradient(#17131fee,#0d0b14f2);border:1px solid #ffffff1f;box-shadow:0 12px 40px #000a,0 0 0 1px #0006;z-index:3;
- transition:opacity .2s,transform .2s}
-.card.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.card{position:absolute;left:0;top:0;width:min(300px,calc(100% - 24px));padding:12px 14px;border-radius:14px;
+ background:linear-gradient(#1b1624f4,#0e0c15f8);border:1px solid color-mix(in srgb,var(--c) 45%,#ffffff22);box-shadow:0 12px 40px #000c,0 0 18px color-mix(in srgb,var(--c) 22%,transparent);z-index:3;
+ transition:opacity .15s;pointer-events:none}
+.card.touch{pointer-events:auto}
+.card.hide{opacity:0}
+.card .how{font:700 12.5px Nunito;color:var(--c);margin:0}
 .card .kind{font:700 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
-.card h2{font:700 21px/1.15 Fraunces,Georgia,serif;margin:2px 0 6px;color:#fff6e4}
+.card h2{font:700 19px/1.15 Fraunces,Georgia,serif;margin:2px 0 5px;color:#fff6e4}
+.card p{font-size:14.5px}
 .card p{margin:0 0 8px;color:#d6cbb8}
 .card .state{font-weight:700;color:#a99f8e;margin:0 0 10px}
 .card .row{display:flex;gap:8px}
 .card button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;font:700 14px Nunito;color:#1b1206;background:linear-gradient(var(--c),var(--c2))}
 .card button.alt{color:#e9dfcc;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26}
 .card button[disabled]{opacity:.35;cursor:default}
-.hint{position:absolute;right:16px;bottom:14px;font:700 13px Nunito;color:#8d8473;text-align:right;z-index:2;pointer-events:none}
+.hint{position:absolute;right:16px;bottom:14px;font:700 14px/1.45 Nunito;color:#b9ae9c;text-align:right;z-index:2;pointer-events:none}
 .about{position:absolute;right:16px;top:8px;width:min(300px,40%);font:400 13.5px/1.4 Nunito;color:#a99f8e;text-align:right;z-index:2;pointer-events:none}
 .about b{color:#e9dfcc}
 @media (max-width:760px){.about{display:none}h1 small{display:none}.pts{margin-left:0}}
@@ -84,7 +87,7 @@ svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:
   <svg id="svg" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet" aria-label="Skill tree"></svg>
   <div class="about" id="about"></div>
   <div class="card hide" id="card"></div>
-  <div class="hint" id="hint">Click a crystal to see it. Spend points from the card.</div>
+  <div class="hint" id="hint"><b style="color:var(--c)">Double-click</b> a crystal to learn it. <b style="color:var(--c)">Right-click</b> to take it back.<br>Changes are free in town.</div>
 </div>
 <script>
 // ---------- data: the Warrior tree from the design doc (names and numbers are first drafts) ----------
@@ -276,9 +279,7 @@ function draw() {
   for (const n of N) {
     if (n.t === 'fork' || !P[n.id]) continue;
     const [x, y] = P[n.id], s = state(n), g = el('g', { class: 'node', 'data-id': n.id }, nodes);
-    g.addEventListener('click', e => { e.stopPropagation(); select(n); });
-    g.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) show(n); });
-    g.addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) show(sel); });
+    wire(g, n);
     const a = ABIL[n.a];
     if (n.t === 'base') {
       gem(g, x, y, 40, true, false); icon(g, x, y, 25, a.icon, true);
@@ -316,15 +317,13 @@ function draw() {
   if (look === 'spires') {
     for (const [k, t, own, txt] of [['ultw', 'ultw', LEVEL >= 20, 'Gladiator'], ['ultx', 'ultx', false, 'Champion']]) {
       const [x, y] = P[k], g = el('g', { class: 'node' }, nodes);
-      const n = { t: k }; g.addEventListener('click', e => { e.stopPropagation(); select(n); });
-      g.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) show(n); });
-      g.addEventListener('mouseleave', () => { if (matchMedia('(hover:hover)').matches) show(sel); });
+      const n = { t: k, id: k }; g.setAttribute('data-id', k); wire(g, n);
       if (k === 'ultx') bloomShape(g, x, y, 24, false, false); else { gem(g, x, y, 30, own, false); icon(g, x, y, 17, ULT.icon, own); }
       el('text', { x, y: k === 'ultx' ? y - 40 : y + 50, class: 'lbl' + (k === 'ultx' ? ' small dim' : '') }, g).textContent = txt;
       el('circle', { cx: x, cy: y, r: 38, class: 'hit' }, g);
     }
   }
-  if (sel) { const g = nodes.querySelector(`[data-id="${sel.id}"]`); if (g) el('circle', { cx: P[sel.id][0], cy: P[sel.id][1], r: sel.t === 'rank' ? 16 : sel.t === 'pass' ? 24 : 48, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '3 5', opacity: .8 }, nodes); }
+  markSel();
   document.getElementById('pts').textContent = free();
 }
 
@@ -391,17 +390,48 @@ function info(n) {
   if (n.t === 'ultw') return { kind: 'Ultimate Awakening', name: 'Gladiator War Cry', text: 'Free from your class branch at level 20, picked at the Class Master.', st: 'Awakened' };
   if (n.t === 'ultx') return { kind: 'Ultimate Apex', name: 'Champion War Cry', text: 'Free when your Gladiator evolves into a Champion at level 40.', st: 'Opens at level 40' };
 }
+// Input (owner, Dec 20): double-click learns, right-click takes back, hovering shows a bubble right beside the crystal.
+// On a phone: tap shows the bubble with buttons, double-tap learns.
+const touch = () => !matchMedia('(hover:hover)').matches;
+function wire(g, n) {
+  g.addEventListener('click', e => { e.stopPropagation(); sel = n; markSel(); show(n); });
+  g.addEventListener('dblclick', e => { e.stopPropagation(); const i = info(n); if (i?.buy) act(n, 1); });
+  g.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); const i = info(n); if (i?.refund) act(n, -1); });
+  g.addEventListener('mouseenter', () => { if (!touch()) show(n); });
+  g.addEventListener('mouseleave', () => { if (!touch()) show(sel); });
+}
+svg.addEventListener('contextmenu', e => e.preventDefault());
+function markSel() {
+  svg.querySelector('#selRing')?.remove();
+  if (!sel) return;
+  const g = svg.querySelector(`[data-id="${sel.id}"]`), hit = g?.querySelector('.hit'); if (!hit) return;
+  const c = el('circle', { id: 'selRing', cx: hit.getAttribute('cx'), cy: hit.getAttribute('cy'), r: +hit.getAttribute('r') + 4, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '3 5', opacity: .85 });
+  g.parentNode.append(c);
+}
 function show(n) {
   const i = info(n);
   if (!i) { card.classList.add('hide'); return; }
-  card.classList.remove('hide');
+  const t = touch();
+  card.classList.remove('hide'); card.classList.toggle('touch', t);
+  const how = !t && (i.buy ? 'Double-click to ' + i.buy.toLowerCase() : '') + (!t && i.buy && i.refund ? '. ' : '') + (!t && i.refund ? 'Right-click to ' + i.refund.toLowerCase() : '');
   card.innerHTML = `<div class="kind">${i.kind}</div><h2>${i.name}</h2><p>${i.text}</p><p class="state">${i.st}</p>` +
-    (i.buy || i.refund ? `<div class="row">${i.buy ? `<button id="buy">${i.buy}</button>` : ''}${i.refund ? `<button class="alt" id="refund">${i.refund}</button>` : ''}</div>` : '');
+    (how ? `<p class="how">${how}</p>` : '') +
+    (t && (i.buy || i.refund) ? `<div class="row">${i.buy ? `<button id="buy">${i.buy}</button>` : ''}${i.refund ? `<button class="alt" id="refund">${i.refund}</button>` : ''}</div>` : '');
   card.querySelector('#buy')?.addEventListener('click', () => act(n, 1));
   card.querySelector('#refund')?.addEventListener('click', () => act(n, -1));
+  place(n);
 }
-function select(n) { sel = n; draw(); show(n); }
-svg.addEventListener('click', () => { sel = null; draw(); show(null); });
+// the bubble sits beside the crystal: to its right, or its left when there's no room, and kept inside the stage
+function place(n) {
+  const g = svg.querySelector(`[data-id="${n.id}"] .hit`); if (!g) return;
+  const st = card.parentNode.getBoundingClientRect(), r = g.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, gap = 10;
+  let x = r.right - st.left + gap; if (x + w > st.width - 8) x = r.left - st.left - gap - w;
+  x = Math.max(8, Math.min(st.width - w - 8, x));
+  let y = r.top - st.top + r.height / 2 - h / 2; y = Math.max(8, Math.min(st.height - h - 8, y));
+  card.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+}
+function select(n) { sel = n; markSel(); show(n); }
+svg.addEventListener('click', () => { sel = null; markSel(); show(null); });
 
 function act(n, dir) {
   const a = ABIL[n.a];
@@ -411,7 +441,7 @@ function act(n, dir) {
   if (n.t === 'aw') { if (dir > 0) a.pick = n.j; else { a.pick = null; a.apex = false; } }
   if (n.t === 'apex') { a.apex = dir > 0; big = dir > 0; }
   draw(); show(n);
-  if (dir > 0) burst(n, big);
+  if (dir > 0) burst(n, big); else chimeDown();
 }
 
 // ---------- small moments: a ripple and a chime, a bloom for an Apex ----------
@@ -426,6 +456,11 @@ function chime(big) {
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1.7);
     });
   } catch {}
+}
+function chimeDown() {   // taking a point back: a soft falling note
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(330, t + .25); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + .4);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .45); } catch {}
 }
 function burst(n, big) {
   const P = L[look]().P, p = P[n.id]; if (!p) return;

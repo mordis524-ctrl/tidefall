@@ -35,7 +35,8 @@ export function createPuppet(look) {
     const w = WEAPONS[look.weapon] ? look.weapon : 'oathblade';
     equipWeapon(mdl.body, w, 'Right');
     fist = fistOf(mdl.body, 'Right'); if (fist) fist.w = w;
-    for (const k in mdl.acts) { const on = k === 'idle' || (!mdl.acts.idle && k === 'run'), a = mdl.acts[k]; if (on) { a.setEffectiveWeight(1); a.play(); } else a.stop(); }   // play the idle (other clips off)
+    const keep = mdl.acts.idle || mdl.acts.run;   // one clip can sit under two names: never stop the one that plays
+    for (const k in mdl.acts) { const a = mdl.acts[k]; if (a === keep) { a.setEffectiveWeight(1); a.play(); } else if (a !== keep) a.stop(); }   // play the idle (other clips off)
     if (!mdl.acts.idle && mdl.acts.run) mdl.acts.run.paused = true;
     root.add(mdl.body);
   }

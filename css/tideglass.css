@@ -77,7 +77,7 @@ body #pets,body #skills,body #wardrobe{background:linear-gradient(90deg,#0410229
 
 /* ---------- glass buttons ---------- */
 .screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
-#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn{
+#inv button:where(:not(.slot,.socket,.stone,#invX,.hubPage *)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn{
  position:relative;overflow:hidden;cursor:pointer;
  min-height:clamp(44px,6vh,58px);padding:8px 20px;border-radius:var(--tg-r-s);clip-path:none;border-image:none;
  background:var(--tg-btn);border:1px solid var(--tg-btn-edge);box-shadow:var(--tg-btn-shadow);
@@ -85,17 +85,17 @@ body #pets,body #skills,body #wardrobe{background:linear-gradient(90deg,#0410229
  transition:transform .15s,box-shadow .2s,background-color .2s;filter:none;
 }
 :is(.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
-#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn)::after{
+#inv button:where(:not(.slot,.socket,.stone,#invX,.hubPage *)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn)::after{
  content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
  background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);transition:left .5s
 }
 :is(.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
-#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn):enabled:is(:hover,:focus-visible){
+#inv button:where(:not(.slot,.socket,.stone,#invX,.hubPage *)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn):enabled:is(:hover,:focus-visible){
  transform:translateY(-2px);box-shadow:var(--tg-btn-hover);filter:none
 }
 :is(.screen.screen button:where(:not(.link,.eggBig,.slot,.socket,.stone,.relic,.coffer,.altarSlot,.soulRow,.aura,.travelCard,.classes .cl,.del,#invX,#pauseClose,.sw button)),
-#inv button:where(:not(.slot,.socket,.stone,#invX)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn):enabled:is(:hover,:focus-visible)::after{left:120%}
-.screen.screen button:enabled:active,#inv button:enabled:active{transform:translateY(1px)}
+#inv button:where(:not(.slot,.socket,.stone,#invX,.hubPage *)),#win button,#dead button,body #evoScreen .evoStop,#treasureBtn):enabled:is(:hover,:focus-visible)::after{left:120%}
+.screen.screen button:enabled:active,#inv button:where(:not(.hubPage *)):enabled:active{transform:translateY(1px)}   /* HUB: pages moved into the hub keep their own screen styles */
 .screen.screen button:disabled{opacity:.5;cursor:default;transform:none}
 /* primary: teal filled, warm gold rim */
 .screen.screen :is(#pResume,#tContinue,#cGo,#nlGo,.go,#tContinue[style*=none]+#tNew),#win #winGo,#dead #again,#classMaster #classMasterBody button.go{

@@ -25,7 +25,7 @@ export function createAuraView({ scene, texture }) {
       const look = id && ANIMATIONS.find(a => a.id === AURAS[id].look);
       const draw = look && auraFx[look.draw];
       if (!draw) return;
-      group = new THREE.Group(); group.name = 'aura';
+      group = new THREE.Group(); group.name = 'aura'; group.userData.stageKeep = true;   // HUB: the hero window (clean stage) keeps showing the worn aura
       update = draw({ group, s: { ...look.settings, loop: true }, texture });
       scene.add(group);
     },

@@ -78,7 +78,9 @@ export function createHero(player) {
     for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
     // HEROCLIPS: ability moves (ab_*) play once on demand; walking and other extra clips stay off
-    for (const k in mdl.acts) if (k.startsWith('ab_') || !['idle', 'run', 'slash'].includes(k)) { const a = mdl.acts[k]; a.setLoop(k === 'ab_spin' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.stop(); }
+    // a clip can sit under two names ("running" and "run" are ONE action): never stop the idle, run or slash that way, or the hero glides
+    const core = new Set([mdl.acts.idle, mdl.acts.run, mdl.acts.slash]);
+    for (const k in mdl.acts) if ((k.startsWith('ab_') || !['idle', 'run', 'slash'].includes(k)) && !core.has(mdl.acts[k])) { const a = mdl.acts[k]; a.setLoop(k === 'ab_spin' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.stop(); }
     hero.oneShot = null;
     hero.freeze = !mdl.acts.idle && !!mdl.acts.run;
     return true;

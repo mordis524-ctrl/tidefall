@@ -97,7 +97,7 @@ const P={};
   const pl=new THREE.PointLight('#7fdcff',3,4,2);pl.position.set(.5,1.4,.4);player.add(pl);}
 // The Meshy hero model (hides the code-built hero above once it has loaded).
 const heroModel=createHero(player);const looks=createLooksGame({scene,texture:glowTex,player,heroModel,sfx,toast:m=>toast(m),zone:ZONE,groundY,circles,talk:()=>openClassMaster()});   // LOOKS:
-let heroWalk=false;
+let heroWalk=false;const stuck={t:0,want:0,x:0,z:0};   // STUCK: see the hero movement update
 // Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
 const stage=createHeroStage({scene,camera,target:player,renderer});
 const weaponLooks=createWeaponLooks({scene,heroModel,player,sfx});globalThis.tfWeaponLooks=weaponLooks;   // STONEFX: stoneword looks on the held weapon (js/stones/weaponLooks.js)
@@ -116,6 +116,7 @@ function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)con
 function press(e,first){if(!running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
+  if(first){if(looks.clickAt?.(e.clientX,e.clientY,camera,p)){const n=looks.npcSpot();st.target=null;moveTo.set(n.x,0,n.z);moving=true;return;}looks.cancelTalk?.();}   // LOOKS: click the Class Master = walk over and talk (bumping him does nothing)
   if(first){const en=pickEnemy(p);if(en){st.target=en;moving=false;return;}}
   if(st.target&&!first)return;
   st.target=null;moveTo.copy(p);moving=true;if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
@@ -751,11 +752,15 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
             if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
             else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
-      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(st.slowMul??1);const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
+      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(st.slowMul??1);if(moving&&!st.target)stuck.want=sp*dt;const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     for(const b of Object.values(BRAINS))b.constrain(pp);
     dungeon?.constrain(pp);   // RUNS: closed gates hold the hero (walk, dodge or jump)
+    // STUCK (Dec 20): a click past a wall, tree, gate or NPC no longer leaves the hero walking in place forever.
+    // If he makes under a third of his normal progress for 0.3 s, he stops (holding the mouse still steers him).
+    if(stuck.want>0){const got=Math.hypot(pp.x-stuck.x,pp.z-stuck.z);stuck.t=got<stuck.want*.33?stuck.t+dt:0;if(stuck.t>.3&&!held){moving=false;stuck.t=0;}}
+    stuck.want=0;stuck.x=pp.x;stuck.z=pp.z;
     if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM){visuals.strike(pp, e.g.position, 1+Math.min(3,Math.floor(st.lvl/10)));damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
     if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;if(st.spinTick<=0){st.spinTick=(st.spinA||kit.W).tickSeconds;sfx('swing');
         for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||kit.W).radiusM)damageEnemy(e,st.dmg*(st.spinA||kit.W).damageMultiplierPerTick,pp,(st.spinA||kit.W).knockback);}}

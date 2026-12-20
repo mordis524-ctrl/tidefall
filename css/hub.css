@@ -51,3 +51,9 @@ html body #inv #minionsPage>.panel{display:flex;flex-direction:column;justify-co
 /* the right page keeps one width on every tab, so the Character window never jumps when tabs change */
 html body #inv{--hubW:clamp(560px,46vw,820px)}
 @media (min-width:901px){html body #inv .pack{width:var(--hubW);height:min(calc(86vh - 56px),880px);box-sizing:border-box;align-items:center}}
+/* Crisp titles in the hub (Dec 20, owner: "Character" and the page titles looked blurry): the gold gradient text with a
+   soft drop-shadow filter renders soft over the moving glass, so hub titles use solid gold ink and a sharp 1px shadow,
+   like the Bag heading. */
+html body:not(#_):not(#__) #inv :is(.sheet h3,.hubPage .panel h2,.hubPage h3,#souls .medium h2){background:none;-webkit-background-clip:border-box;background-clip:border-box;
+ filter:none;color:#ffe3a0;-webkit-text-fill-color:#ffe3a0;text-shadow:0 1px 0 #06142b,0 2px 3px #000a;-webkit-font-smoothing:antialiased}
+html body:not(#_):not(#__) #inv .hubPage :is(.aura,.aura *){filter:none;text-shadow:none;-webkit-font-smoothing:antialiased}
