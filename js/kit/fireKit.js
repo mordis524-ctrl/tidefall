@@ -1,69 +1,12 @@
-import { mulberry32, hemi, sun, toonOf } from '../core.js';
+import { mulberry32 } from '../core.js';
 import { part } from './pieces.js';
 import * as T from 'three';
 import { workshopPieces } from '../zones/scenery.js';
 import {lamps,moving} from './accents.js';
-
-// ExtrudeGeometry's cap UVs are in world units. Paint the bevels and
-// hairline seams into one repeating tile so the entire shelf stays flat.
-function basalt(){
-  const canvas=document.createElement('canvas'),r=mulberry32(534);
-  canvas.width=canvas.height=1024;
-  const c=canvas.getContext('2d');
-  c.fillStyle='#45293b';
-  c.fillRect(0,0,1024,1024);
-  const palette=['#dc8057','#ce7050','#bc624b','#a65549','#795060','#db8b65'];
-  for(let j=-1;j<=12;j++)for(let i=-1;i<=10;i++){
-    const x=(i+.5*(j&1))*102.4,y=j*1024/12;
-    function hex(size,dy,color){
-      c.beginPath();
-      for(let k=0;k<6;k++){
-        const a=k*Math.PI/3;
-        c.lineTo(x+59.12*size*Math.sin(a),y+dy+56.89*size*Math.cos(a));
-      }
-      c.closePath();
-      c.fillStyle=color;c.fill();
-    }
-    hex(.973,0,r()<.23?'#ff923c':'#713740');
-    hex(.923,2,'#f29a66');
-    hex(.894,-1,palette[Math.floor(r()*palette.length)]);
-    for(let k=0;k<15;k++){
-      c.fillStyle=k%2?'#ffdc8922':'#52213724';
-      c.fillRect(x+r()*62-31,y+r()*54-27,2+r()*8,r()*4);
-    }
-  }
-  const map=new T.CanvasTexture(canvas);
-  map.colorSpace=T.SRGBColorSpace;
-  map.wrapS=map.wrapT=T.RepeatWrapping;
-  map.repeat.set(1/15,1/15);
-  return map;
-}
+import { basaltFloor, lavaLayers, emberLight } from './emberLook.js';   // EMBERLOOK
+import { emberDrift } from './emberKit.js';   // EMBERLOOK
 
 const metal='#473650',gold='#f79d36';
-
-// Tileable currents. Two offset layers drift at different rates without
-// rebuilding vertices, sampling the framebuffer or adding point lights.
-function currents(rand){
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=512;
-  const c=canvas.getContext('2d');
-  c.fillStyle='#dc3219';
-  c.fillRect(0,0,512,512);
-  for(let i=0;i<400;i++){
-    const x=rand()*512,y=rand()*512,r=4+rand()*37;
-    c.fillStyle=['#ff6417','#ffac24','#912039','#ffdb49'][i%4];
-    for(const u of [-512,0,512])for(const v of [-512,0,512]){
-      c.beginPath();
-      c.ellipse(x+u,y+v,r,r*.36,.53*Math.sin(y*Math.PI/128),0,Math.PI*2);
-      c.fill();
-    }
-  }
-  const map=new T.CanvasTexture(canvas);
-  map.wrapS=map.wrapT=T.RepeatWrapping;
-  map.repeat.set(14,14);
-  map.colorSpace=T.SRGBColorSpace;
-  return map;
-}
 
 export const FIRE_KIT={
   // Read pre-split Creator saves. New maps only store individual props.
@@ -131,34 +74,23 @@ export const FIRE_KIT={
     const geo=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});
     geo.rotateX(-Math.PI/2);
     geo.translate(0,-1,0);
-    const floor=new T.Mesh(geo,toonOf(new T.MeshStandardMaterial({map:basalt(),roughness:.93})));
+    // EMBERLOOK: dark basalt hexes with glowing seams, crusted lava, dim warm light (js/kit/emberLook.js)
+    const look=basaltFloor(bank);
+    const floor=new T.Mesh(geo,look.mat);
     floor.userData.part='basalt';
     floor.receiveShadow=true;
     ctx.scene.add(floor);
-    hemi.color.set('#ffc69c');
-    hemi.groundColor.set('#8557bb');
-    sun.color.set('#ffd099');
-    if(ctx.scene.fog)ctx.scene.fog.color.set('#bd5666');
-    const map=currents(r),foam=map.clone();
-    foam.repeat.set(23,23);
-    const plane=new T.PlaneGeometry(200*k,200*k).rotateX(-Math.PI/2);
-    for(const layer of [0,1]){
-      const m=new T.Mesh(plane,new T.MeshBasicMaterial({
-        map:layer?foam:map,color:new T.Color(1.55,1.08,.85),
-        transparent:!!layer,opacity:layer?.32:1,depthWrite:!layer
-      }));
-      m.userData.part='lava';
-      m.position.y=-.34+layer*.02;
-      ctx.scene.add(m);
-    }
+    emberLight(ctx.scene);
+    const lava=lavaLayers(k);
+    for(const m of lava.meshes)ctx.scene.add(m);
     // Broken hexagonal crust and a thin luminous line around the actual drop.
     bank.forEach(([x,z],i)=>{
       const [a,b]=bank[(i+1)%bank.length],len=Math.hypot(a-x,b-z);
-      part(ctx,'seams','block','#ffb54a',(x+a)/2,.005,(z+b)/2,len,.028,.12,'light',Math.atan2(z-b,a-x));
+      part(ctx,'seams','block','#ff7428',(x+a)/2,.005,(z+b)/2,len,.028,.16,'light',Math.atan2(z-b,a-x));   // EMBERLOOK: hot orange lip, not a pale line
       for(let j=0;j<len;j++){
         const u=x+(a-x)*j/len,v=z+(b-z)*j/len;
-        part(ctx,'stone','pillar',j%2?'#392440':'#723553',u,-.27,v,.6,.56,.58,'stone',r());
-        part(ctx,'seams','halo','#d43408',u,.11,v,2.8,2.8,1,'halo',0,0,-Math.PI/2);
+        part(ctx,'stone','pillar',j%2?'#3a2537':'#4c2f43',u,-.3,v,.55,.5,.52,'stone',r());   // EMBERLOOK: dark basalt lip
+        if(j%2)part(ctx,'seams','halo','#b8340a',u,-.2,v,2.4,2.4,1,'halo',0,0,-Math.PI/2);
       }
     });
     // Two rings of columns, low in the foreground to preserve sight lines.
@@ -167,19 +99,8 @@ export const FIRE_KIT={
       const h=(z>10?.9:3.5)+r()*(z>10?1.7:10),w=1+r()*1.7;
       FIRE_KIT.basaltPillar(ctx,{x,z,height:h,radius:w,angle:a,far:true,dark:i%3!==0});
     }
-    const data=new T.BufferAttribute(new Float32Array(360*3),3);
-    for(let i=0;i<data.count;i++)data.setXYZ(i,r()*42-21,r()*9,r()*42-21);
-    const ash=new T.Points(new T.BufferGeometry().setAttribute('position',data),
-      new T.PointsMaterial({size:.065,color:'#ffe0be',transparent:true,opacity:.68,depthWrite:false}));
-    ash.userData.part='embers';
-    ash.frustumCulled=false;
-    ctx.scene.add(ash);
-    ctx.handles['heat'+ash.id]=t=>{
-      map.offset.set(.012*t,.021*t);
-      foam.offset.set(-.017*t,.032*t);
-      for(let i=0;i<data.count;i++)data.setY(i,(9+i*.729+t*(.4+i%4*.15))%9);
-      data.needsUpdate=true;
-    };
+    emberDrift(ctx,{});   // EMBERLOOK: rising embers and smoke (js/kit/emberKit.js)
+    ctx.handles['heat'+floor.id]=t=>{ look.tick(t); lava.tick(t); };
   },
   foundrySeal(ctx,{x,z}){
     // Flush, muted brass inlay. Keep hot orange reserved for the banks.
@@ -226,10 +147,13 @@ export const FIRE_KIT={
   forgeArch(ctx,{x,z}){
     const y=ctx.heightAt(x,z);
     part(ctx,'flame','block','#ff6521',x,y+1.74,z,6,3.48,.14,'light');
-    for(let i=-7;i<=7;i++){
-      const h=2.5-.22*Math.abs(i)+.3*Math.sin(i*7);
-      part(ctx,'flame','shard','#ffcb39',x+i*.39,y,z+.13,.41,h,.16,'light');
-    }
+    // EMBERLOOK: the flame tongues lick and flicker (they used to stand still)
+    moving(ctx,'shard','light',Array.from({length:15},(_,i)=>i%3?'#ffcb39':'#ff8a24'),(o,j,t)=>{
+      const i=j-7,h=2.5-.22*Math.abs(i)+.3*Math.sin(i*7),f=Math.sin(t*6.3+j*1.9)+.5*Math.sin(t*13.7+j*.7);
+      o.position.set(x+i*.39,y,z+.13+(j%2)*.04);
+      o.scale.set(.41,h*(1+.14*f),.16);
+      o.rotation.set(0,0,.06*Math.sin(t*4.1+j));
+    },'flame','forgeArch');
     part(ctx,'flame','halo','#ff8a17',x,y+1.7,z+.33,10,7,1,'halo');
     ctx.boxes.push({x0:x-3.1,x1:x+3.1,z0:z-.12,z1:z+.12});
     for(const s of [-1,1]){

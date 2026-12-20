@@ -27,7 +27,14 @@ export const PALETTE = [
     { label: 'Lava basin', whole: { type: 'caldera' } },
     piece('forgeArch','Broken foundry arch'),
     piece('cinderSeam','Cinder seam'),
-    piece('obsidianFan','Obsidian fan')
+    piece('obsidianFan','Obsidian fan'),
+    // EMBERLOOK: fire-zone frame and atmosphere (js/kit/emberKit.js)
+    piece('lavaFall','Lava fall (cliff)',{width:4,height:9}),
+    piece('brassPipes','Brass forge pipes',{length:6}),
+    piece('crucible','Pouring crucible'),
+    { label: 'Basalt column rim', whole: { type: 'basaltRim' } },
+    { label: 'Slag along the edge', whole: { type: 'slagScatter' } },
+    { label: 'Rising embers and smoke', whole: { type: 'emberDrift' } }
   ] },
   { group: 'Tide', items: [
     piece('harborLantern','Harbor lantern post'),
@@ -157,6 +164,8 @@ export const PARTS = {
   caldera:['basalt','stone','seams','lava','embers'],
   forgeArch:['stone','trim','chains','runes','flame'],
   cinderSeam:['crack','glow'],
+  lavaFall:['stone','lava'], brassPipes:['pipes','trim','stands','glow','steam'], crucible:['frame','trim','chain','crucible','mold','glow','sparks'],   // EMBERLOOK
+  basaltRim:['stone','glow'], slagScatter:['rocks','glow'], emberDrift:['embers','smoke'],   // EMBERLOOK
   obsidianFan:['obsidian','crystals','glow'],
   harborLantern:['post','cap','glow'],
   tidePool:['water','ripples','rocks','kelp','shells'],
