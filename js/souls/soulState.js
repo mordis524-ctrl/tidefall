@@ -131,9 +131,16 @@ export function addSoulStats(g, st) {
   g.regen = Math.round((g.regen + soulBonus('regen')) * 10) / 10;
   return g;
 }
-// Test shortcut ?souls=all: one of every soul (plus spare copies, essence and tokens) so the screens can be checked.
-export function grantAllSouls(hero) {
+// Test shortcut ?souls=all: one of every soul (plus spare copies, essence and tokens) so the screens can be checked,
+// and the altar filled so soul powers work right away in a fight (the altar can only be changed in town):
+// the best boss soul in the center (or `center`, e.g. ?souls=all&altar=captain), five minion souls around it
+// (souls with a power first, then by rarity).
+export function grantAllSouls(hero, center = null) {
   const s = soulState(hero);
   for (const id of Object.keys(SOULS)) { addSoul(hero, id); addSoul(hero, id); if (SOULS[id].enemy) markSeen(hero, SOULS[id].enemy); }
   s.essence = Math.max(s.essence, 300); s.tokens = Math.max(s.tokens, 25);
+  const order = Object.keys(SOUL_RARITY), score = id => (SOULS[id].power ? 10 : 0) + order.indexOf(SOULS[id].rarity);
+  const best = kind => Object.keys(SOULS).filter(id => SOULS[id].kind === kind).sort((a, b) => score(b) - score(a));
+  s.altar.boss = SOULS[center]?.kind === 'boss' ? center : best('boss')[0] || null;
+  s.altar.minions = Array.from({ length: SOUL_RULES.minionSlots }, (_, i) => best('minion')[i] || null);
 }

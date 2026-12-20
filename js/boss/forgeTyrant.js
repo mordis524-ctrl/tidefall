@@ -108,7 +108,10 @@ export function createForgeTyrant(env) {
         const t = F.tiles[c.i]; if (safe.some(j => dist(F.tiles[j].x, F.tiles[j].z, t.x, t.z) < K.floor.tile * 2.6)) continue;
         safe.push(c.i);
       }
-      for (const i of safe) play(r.look.safe, F.tiles[i].x, F.tiles[i].z, { overrides: { radius: K.floor.tile * .8, duration: r.spiralSeconds + r.warnSeconds + r.holdSeconds } });
+      for (const i of safe) {
+        play(r.look.safe, F.tiles[i].x, F.tiles[i].z, { overrides: { radius: K.floor.tile * .72, duration: r.spiralSeconds + r.warnSeconds + r.holdSeconds } });
+        F.markSafe(i, t0, r.spiralSeconds + r.warnSeconds + r.holdSeconds);   // the whole hex glows cyan too
+      }
       // spiral from the outside in: order by distance (outer first), then by angle
       const order = F.tiles.map((t, i) => ({ i, d: Math.hypot(t.x - cx, t.z - cz), a: Math.atan2(t.z - cz, t.x - cx) }))
         .filter(o => !safe.includes(o.i)).sort((p, q) => (q.d + q.a * .35) - (p.d + p.a * .35));

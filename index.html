@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/reveal.css">
 <link rel="stylesheet" href="css/charSheet.css">
 <link rel="stylesheet" href="css/stones.css">
+<link rel="stylesheet" href="css/stats.css"><!-- STATS: Bag stats panel -->
 <link rel="stylesheet" href="css/souls.css">
 <link rel="stylesheet" href="css/looks.css">
 </head>
@@ -43,10 +44,11 @@
     <div class="stats" id="stats"></div>
     <div id="wallet"></div>
     <button hidden id="pastTreasure" type="button">Treasure waiting</button>
-    <nav class="packTabs" id="packTabs"><button type="button" data-tab="bag">Bag</button><button type="button" data-tab="stones">Tidestones</button><button type="button" data-tab="words">Stonewords</button></nav>
+    <nav class="packTabs" id="packTabs"><button type="button" data-tab="bag">Bag</button><button type="button" data-tab="stones">Tidestones</button><button type="button" data-tab="words">Stonewords</button><button type="button" data-tab="stats">Stats</button></nav><!-- STATS: Stats tab -->
     <div class="tabPage" data-tab="bag"><h3>Bag <span id="bagN"></span></h3><div class="bag" id="bag"></div></div>
     <div class="tabPage pouch" data-tab="stones" id="pouch" hidden></div>
     <div class="tabPage book" data-tab="words" id="book" hidden></div>
+    <div class="tabPage statsPage" data-tab="stats" id="statsPage" hidden></div><!-- STATS: js/stats/statsPanel.js -->
     <p class="hint" id="invHint"></p>
   </section>
 </div>

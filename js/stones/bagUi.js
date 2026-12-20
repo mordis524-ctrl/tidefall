@@ -10,12 +10,15 @@ import { STONEWORDS } from '../data/stonewords.js';
 import { stoneTipHtml, renderWeapon, renderPouch, renderBook, checkStoneword } from './stoneUi.js';
 import { picture } from '../itemArt.js';
 import { stonePicture } from './stoneArt.js';
+import { STONES, parseKey } from '../data/tidestones.js';
+import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
 
 const $ = id => document.getElementById(id);
 const HINTS = {
   bag: 'Click a weapon to equip it (your stones move with you) · Right-click: drop',
   stones: 'Click a stone to set it in your weapon · Click a set stone to take it out',
   words: 'Stones set in the right order wake a stoneword. Found ones are written here.',
+  stats: 'Class = your class and level · Stones = Tidestones in your weapon · Souls = your Soul Altar',
 };
 
 export function createBag(deps) {
@@ -23,6 +26,7 @@ export function createBag(deps) {
   const fresh = new Set();   // items that just arrived from the treasure: they glow in the bag for a few seconds
   let tab = 'bag';
   const tip = $('tip');
+  const stats = deps.stats ? createStatsPanel(deps.stats) : null;   // STATS: deps.stats = statsInfo() in js/main.js
 
   // ---- tooltip ----
   function moveTip(e) { const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
@@ -86,7 +90,15 @@ export function createBag(deps) {
   function slotBtn(it) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (it ? '' : ' empty');
     if (it) { b.dataset.rarity = it.rar; b.append(picture(it)); const c = RAR[it.rar]?.c || '#fff'; b.style.borderColor = c; b.style.boxShadow = `inset 0 0 14px ${c}66`; b.setAttribute('aria-label', it.name);
-      if (it.sockets) { const s = document.createElement('span'); s.className = 'pips'; s.textContent = (it.stones || []).map(k => k ? '◆' : '◇').join(''); b.append(s); } }
+      if (it.sockets) {   // socket gems: small diamonds above the frame (filled in the stone's color, empty = hollow)
+        const s = document.createElement('span'); s.className = 'pips';
+        for (let i = 0; i < it.sockets; i++) {
+          const k = it.stones?.[i], g = document.createElement('i'), c = k && STONES[parseKey(k)?.id]?.color;
+          if (k) { g.className = 'on'; g.style.setProperty('--g', c || '#ffe08a'); }
+          s.append(g);
+        }
+        s.setAttribute('aria-label', `${(it.stones || []).filter(Boolean).length} of ${it.sockets} sockets filled`); b.append(s);
+      } }
     return b;
   }
   function render() {
@@ -97,11 +109,7 @@ export function createBag(deps) {
     // page 1: the weapon and its sockets under the hero
     if (hero) renderWeapon($('weaponCard'), ctx, { onWeapon: unequip, onTip: (w, e) => showTip(w, e, false) });
     // page 2: stats (two columns), then the open tab
-    const g = st.gb || {}, pct = v => Math.round(v * 100) + '%';
-    const rows = [['Damage', st.dmg], ['Health', st.maxHp], ['Attack speed', (g.as >= 0 ? '+' : '−') + pct(Math.abs(g.as || 0))], ['Defense', pct(g.def || 0)],
-      ['Crit chance', pct(st.crit)], ['Move speed', Math.round((1 + st.ms) * 100) + '%'], ['Health regen', (Math.round(st.regen * 10) / 10) + '/s']];
-    if (g.cdr) rows.push(['Cooldown speed', '+' + pct(g.cdr)]); if (g.gold) rows.push(['Gold found', '+' + pct(g.gold)]); if (g.heal) rows.push(['Healing', '+' + pct(g.heal)]);
-    $('stats').innerHTML = rows.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
+    if (stats) { stats.preview(null); stats.totals($('stats')); }   // STATS: totals from the real recalc (js/stats/statsPanel.js)
     for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
     for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab;
     $('invHint').textContent = HINTS[tab];
@@ -114,13 +122,16 @@ export function createBag(deps) {
         if (it) {
           b.addEventListener('click', () => equipFromBag(i));
           b.addEventListener('contextmenu', e => { e.preventDefault(); st.inv.splice(i, 1); deps.drop(it); render(); hideTip(); });
-          b.addEventListener('pointerenter', e => showTip(it, e, true)); b.addEventListener('pointerleave', hideTip);
+          b.addEventListener('pointerenter', e => { showTip(it, e, true); stats?.preview(it); });
+          b.addEventListener('pointerleave', () => { hideTip(); stats?.preview(null); });
+          b.addEventListener('focus', () => stats?.preview(it)); b.addEventListener('blur', () => stats?.preview(null));
         }
         bag.appendChild(b);
       }
       $('bagN').textContent = st.inv.length + ' / ' + TREASURE.bagSize;
     } else if (tab === 'stones' && hero) renderPouch($('pouch'), ctx);
     else if (tab === 'words') renderBook($('book'), hero);
+    else if (tab === 'stats' && stats) stats.table($('statsPage'));
   }
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
 

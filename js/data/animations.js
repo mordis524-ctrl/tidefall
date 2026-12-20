@@ -275,10 +275,17 @@ ANIMATIONS.push(
 // THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
 const forge = { color: [2.2, .55, .06], edge: [2.6, 1.7, .4], shadow: [.07, .02, .01], mistColor: [.16, .12, .12] };
 ANIMATIONS.push(
+  // Warnings are amber/yellow with a near-black outline (not red), so they read against the red lava. Fill stays under
+  // the bloom threshold (~0.88) so it doesn't wash to white; the edge goes just over it to glow.
   captain('emberTelegraph', 'Forge ground warning', 'bossTelegraph', {
-    ...forge, color: [.9, .2, .02], edge: [1.9, 1.05, .25], shadow: [.05, .01, .004],
-    shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.9, thickness: .12, opacity: .62, pulse: 9, ticks: 12
+    ...forge, color: [1, .58, .03], edge: [1.05, .74, .08], shadow: [.03, .012, .004],
+    shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.9, thickness: .16, opacity: .75, pulse: 9, ticks: 12
   }, { ticks: 16 }, { ticks: 20 }),
+  // Cataclysm safe tiles: cool cyan-white with a bright rim and a slow, gentle pulse (the opposite of the lava's colors).
+  captain('forgeSafe', 'Forge safe tile', 'safeCircle', {
+    color: [.12, .68, 1], edge: [.8, 1.12, 1.25], shadow: [.01, .04, .12], haloStrength: .3,
+    duration: 3, radius: 1.5, thickness: .14, opacity: .72, pulse: 3, count: 14, size: .12, height: 1.4, ticks: 8, speed: .45
+  }, { count: 16 }, { count: 18 }),
   captain('magmaLob', 'Magma blob', 'cannonShot', { color: [2.4, .7, .08], shadow: [.25, .05, .01], duration: 1.1, radius: .42, arc: 5, count: 16 }),
   captain('meteor', 'Ember meteor', 'cannonShot', { color: [2.6, .9, .12], shadow: [.12, .04, .02], duration: .95, radius: .55, arc: .5, count: 20 }),
   captain('magmaSplash', 'Magma splash', 'cannonBlast', {

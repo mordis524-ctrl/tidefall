@@ -13,13 +13,21 @@ const MASTER_LOOK = { model: 'heroMRobe', hair: '#f2efe6', dye: { main: 'violet'
 const TALK_RADIUS = 1.9;
 export const article = word => (/^[AEIOU]/i.test(word) ? 'an' : 'a');
 
-// Gold star (or "!" when the hero has a step waiting) and the name, drawn into one small canvas sprite.
+// Star (or "!" when the hero has a step waiting) and the name, drawn into one small canvas sprite. Bright sky blue with a
+// thick dark navy outline so it reads on the warm, golden town (the old gold "!" blended in).
 function markerTexture(ready) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
-  const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.shadowColor = ready ? '#ffcf5a' : '#b9a0ff'; g.shadowBlur = 18;
-  g.fillStyle = ready ? '#ffe08a' : '#e6dcff'; g.font = '700 78px Georgia'; g.fillText(ready ? '!' : '✦', 128, 52);
-  g.shadowBlur = 6; g.shadowColor = '#1c1028'; g.font = '700 30px Georgia'; g.fillStyle = '#fff3d0'; g.fillText('Class Master', 128, 128);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 176;
+  const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const glyph = (text, font, fill, glow, y) => {
+    g.font = font;
+    g.shadowColor = glow; g.shadowBlur = 22; g.lineWidth = 16; g.strokeStyle = '#0b1a3a'; g.strokeText(text, 128, y);   // soft glow + navy outline
+    g.shadowBlur = 0; g.lineWidth = 7; g.strokeStyle = '#06112a'; g.strokeText(text, 128, y);
+    g.fillStyle = fill; g.fillText(text, 128, y);
+  };
+  if (ready) glyph('!', '900 92px Georgia', '#3cb4ff', '#7fd4ff', 62);
+  else glyph('✦', '700 70px Georgia', '#a9dcff', '#5aa8ff', 62);
+  g.font = '700 30px Georgia'; g.lineWidth = 6; g.strokeStyle = '#10142a'; g.strokeText('Class Master', 128, 146);
+  g.fillStyle = '#fff6dc'; g.fillText('Class Master', 128, 146);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -29,10 +37,10 @@ export function createMasterNpc({ scene, pos, groundY, circles }) {
   const body = createPuppet(MASTER_LOOK); body.root.scale.setScalar(1.04); root.add(body.root);
   const tex = [markerTexture(false), markerTexture(true)];
   const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[0], transparent: true, depthWrite: false, toneMapped: false }));
-  mark.scale.set(2.2, 1.375, 1); mark.position.y = 2.9; root.add(mark);
+  mark.scale.set(2.6, 1.7875, 1); mark.position.y = 3.05; root.add(mark);
   // a soft rune circle on the ground
   const rune = new THREE.Mesh(new THREE.RingGeometry(.75, .82, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
-    color: new THREE.Color(.75, .6, 1.3), transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending }));
+    color: new THREE.Color(.4, .75, 1.35), transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending }));
   rune.position.y = .04; root.add(rune);
   scene.add(root);
   circles?.push({ x, z, r: .45 });
@@ -42,8 +50,8 @@ export function createMasterNpc({ scene, pos, groundY, circles }) {
     update(dt, ready) {
       t += dt; body.update(dt);
       mark.material.map = tex[ready ? 1 : 0];
-      mark.position.y = 2.9 + Math.sin(t * 2) * .07;
-      mark.material.opacity = ready ? .95 : .75;
+      mark.position.y = 3.05 + Math.sin(t * 2) * .07;
+      mark.material.opacity = ready ? 1 : .9;
       rune.material.opacity = (ready ? .6 : .35) + .1 * Math.sin(t * 1.5);
       rune.rotation.y = t * .3;
     },

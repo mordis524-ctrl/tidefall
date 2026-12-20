@@ -15,6 +15,8 @@ import { renderWardrobe } from './wardrobe.js';
 import { createMasterNpc, renderClassMaster, sideForm } from './classMaster.js';
 import { createPuppet } from './puppet.js';
 import { playEvolution } from './evolution.js';
+import { createClearView } from './occluders.js';
+import { camera } from '../core.js';
 
 const SIDE = 1.65;   // metres from the hero to each branch preview on the Class Master screen
 
@@ -22,6 +24,7 @@ export function createLooksGame({ scene, texture, player, heroModel, sfx, toast,
   const aura = createAuraView({ scene, texture });
   const npc = zone?.kind === 'town' && Array.isArray(zone.classMaster) ? createMasterNpc({ scene, pos: zone.classMaster, groundY, circles }) : null;
   let hero = null, armed = true, master = null, side = [], evo = null;
+  const clearView = createClearView({ scene, camera });   // hides props between the camera and the hero/previews while the screen is open
   const clearSides = () => { for (const p of side) p.dispose(); side = []; };
 
   const api = {
@@ -87,6 +90,8 @@ export function createLooksGame({ scene, texture, player, heroModel, sfx, toast,
         p.root.position.set(player.position.x + p.root.userData.offset, player.position.y, player.position.z - .2);
         p.update(dt);
       }
+      if (master || evo) clearView.update(dt, [player.position, ...(side.length ? side.map(p => p.root.position) : [-1.1, 1.1].map(o => player.position.clone().setX(player.position.x + o)))], [player, ...side.map(p => p.root), ...(npc ? [npc.root] : [])]);
+      else if (clearView.count) clearView.restore();
       if (!npc) return;
       npc.root.visible = !master;   // while the Class Master screen is open the NPC steps aside (out of the close-up)
       npc.update(dt, !!hero && stepReady(hero));
@@ -95,6 +100,7 @@ export function createLooksGame({ scene, texture, player, heroModel, sfx, toast,
       else if (armed && canTalk) { armed = false; talk?.(); }
     },
   };
+  api.clearView = clearView;
   globalThis.tfLooks = api;   // for automated checks
   return api;
 }

@@ -39,7 +39,11 @@ html body:not(#_):not(#__) #inv .packTabs button{min-height:0;padding:6px 16px;f
 #inv .tabPage[hidden]{display:none}
 #inv .tabPage{min-height:calc(4*var(--cell) + 60px)}
 html body #inv .pack h3{margin:0}
-html body #inv .bag .slot .pips{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font:700 11px/1 Nunito;color:#ffe9b0;letter-spacing:1px;text-shadow:0 1px 2px #000}
+/* socket gems on bag tiles: a dark pill above the tile frame (z-index over the ::after rim), one diamond per socket */
+html body #inv .bag .slot .pips{position:absolute;z-index:2;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:3px 5px;
+ border-radius:8px;background:#1c0f1ccc;box-shadow:0 0 0 1px #ffe3a055;line-height:0}
+html body #inv .bag .slot .pips i{width:7px;height:7px;transform:rotate(45deg);border:1.5px solid #ffe3a0;border-radius:1px;box-sizing:border-box}
+html body #inv .bag .slot .pips i.on{background:var(--g);border-color:#fff4cf;box-shadow:0 0 5px var(--g)}
 
 /* the stone pouch (Bag tab and the Stonecutter) */
 .pouch{display:grid;grid-template-columns:repeat(5,var(--cell,72px));gap:10px;justify-content:center;align-content:start}

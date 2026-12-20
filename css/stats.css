@@ -1,0 +1,27 @@
+/* STATS: the Bag's totals box (#stats) and the Stats tab (js/stats/statsPanel.js). Storybook look: plum box on the
+   paper page, ink table on paper. Loaded after stones.css. */
+
+/* totals box: green/red change badges while you hover a weapon in the Bag */
+html body #inv #stats b{white-space:nowrap}
+html body #inv #stats b em{font:800 calc(var(--fine) - 2px)/1 Nunito;font-style:normal;margin-left:5px;padding:1px 4px;border-radius:6px;vertical-align:1px}
+html body #inv #stats b em.up{color:#0f3d1a;background:#8ff0a0}
+html body #inv #stats b em.dn{color:#4a0d0d;background:#ffa093}
+html body #inv #stats.previewing{box-shadow:inset 0 0 0 2px #e8c06a}
+html body #inv #stats span[title]:not([title=""]){cursor:help}
+
+/* the Stats tab (the table has its own Total column, so the totals box steps aside to make room) */
+html body #inv:has(#statsPage:not([hidden])) #stats{display:none}
+#inv:has(#statsPage:not([hidden])) .packTabs{margin-top:clamp(18px,3vh,36px)}
+#inv .statsPage{display:flex;flex-direction:column;gap:6px}
+#inv .statsPage .statsIntro{margin:0 auto;max-width:calc(5*var(--cell) + 40px);text-align:center;font:700 var(--fine)/1.25 Nunito;color:#57313e}
+#inv .statsTable{border-collapse:separate;border-spacing:0;width:100%;font:700 calc(var(--fine) - 1px)/1.15 Nunito;color:#3e2430;
+ background:#fff3d4b0;border-radius:12px;box-shadow:inset 0 0 0 2px #c49d6a;overflow:hidden}
+#inv .statsTable th,#inv .statsTable td{padding:4px 6px;text-align:right;white-space:nowrap}
+#inv .statsTable thead th{font:800 calc(var(--fine) - 3px)/1.1 Nunito;text-transform:uppercase;letter-spacing:.04em;color:#fff1cb;background:#39243a;padding:6px}
+#inv .statsTable thead th[title]{cursor:help}
+#inv .statsTable tbody th{text-align:left;font:700 calc(var(--fine) - 1px)/1.15 Nunito;color:#4a2632}
+#inv .statsTable tbody tr:nth-child(even){background:#f0d9a866}
+#inv .statsTable td.none{color:#b49a86;text-align:center}
+#inv .statsTable .tot{color:#6b3a22;font-weight:800;background:#ffe7a866}
+#inv .statsTable thead .tot{background:#5a3448;color:#ffd58a}
+#inv .statsTable tr.zero{opacity:.55}

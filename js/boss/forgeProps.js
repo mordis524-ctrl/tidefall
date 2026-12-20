@@ -1,5 +1,5 @@
-// THE FORGE TYRANT'S FLOOR: a hex grid over the walkable floor of Ember Depths. Tiles warn (glow dark red), then turn
-// to lava. Rules (which tiles, when, damage) live in js/boss/forgeTyrant.js; this file only keeps tile state and draws it.
+// THE FORGE TYRANT'S FLOOR: a hex grid over the walkable floor of Ember Depths. Tiles warn (pulse amber-yellow with a
+// dark outline, so they stand out from the red lava), then turn to lava. Cataclysm safe tiles glow cool cyan-white. Rules (which tiles, when, damage) live in js/boss/forgeTyrant.js; this file only keeps tile state and draws it.
 import * as THREE from 'three';
 
 export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
@@ -14,16 +14,23 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
   const n = tiles.length;
   const fillGeo = new THREE.CircleGeometry(r * .93, 6).rotateX(-Math.PI / 2);
   const rimGeo = new THREE.RingGeometry(r * .86, r * .95, 6, 1).rotateX(-Math.PI / 2);
+  const inkGeo = new THREE.RingGeometry(r * .8, r * 1.01, 6, 1).rotateX(-Math.PI / 2);   // dark outline under the bright rim
   const mk = geo => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: .9, depthWrite: false, toneMapped: false }), n);
     m.frustumCulled = false; m.renderOrder = 1; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
-  const fill = mk(fillGeo), rim = mk(rimGeo);
+  const fill = mk(fillGeo), ink = mk(inkGeo), rim = mk(rimGeo);
+  ink.material.opacity = .8; ink.renderOrder = 1; rim.renderOrder = 2;
   const pose = new THREE.Object3D(), col = new THREE.Color();
-  const WARN = new THREE.Color(.22, .03, .03), WARN2 = new THREE.Color(.5, .08, .03), LAVA = new THREE.Color(1, .28, .03), LAVA2 = new THREE.Color(1.45, .6, .1);
-  const RIM_IDLE = new THREE.Color(.5, .3, .12), RIM_WARN = new THREE.Color(1.4, .55, .12), RIM_LAVA = new THREE.Color(1.6, .9, .25);
+  // Bloom starts near 0.88: warn fill stays under it (reads amber, not white); rims go a little over to glow.
+  // Lava stays deep red-orange (under the bloom too, or it washes to pale yellow and looks like a warning).
+  const WARN = new THREE.Color(.55, .3, .02), WARN2 = new THREE.Color(1, .7, .06), LAVA = new THREE.Color(.55, .035, .006), LAVA2 = new THREE.Color(.95, .1, .012);
+  const RIM_IDLE = new THREE.Color(.5, .3, .12), RIM_WARN = new THREE.Color(1.2, .88, .12), RIM_LAVA = new THREE.Color(1.2, .17, .02);
+  const SAFE = new THREE.Color(.04, .3, .5), SAFE2 = new THREE.Color(.1, .52, .78), RIM_SAFE = new THREE.Color(.85, 1.2, 1.35), INK = new THREE.Color(.025, .01, .006);
   let shown = 0, t = 0;
 
   // schedule tile i: warn from `start` for `warn` seconds, then lava for `lava` seconds (times are fight seconds)
   function schedule(i, start, warn, lava) { const k = tiles[i]; k.warnAt = start; k.lavaAt = start + warn; k.until = start + warn + lava; }
+  // mark tile i safe (cyan) from `start` for `time` seconds (Cataclysm)
+  function markSafe(i, start, time) { const k = tiles[i]; k.safeAt = start; k.safeUntil = start + time; }
   const now = () => t;
   function tileAt(x, z) {
     let best = -1, bd = r * .9;
@@ -39,27 +46,34 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
       const k = tiles[i], y = groundY(k.x, k.z) + .16;
       let state = 'idle';
       if (k.until > t && k.warnAt <= t) state = t >= k.lavaAt ? 'lava' : 'warn';
-      if (k.until > t) any++;
+      else if (k.safeUntil > t && k.safeAt <= t) state = 'safe';
+      if (k.until > t || k.safeUntil > t) any++;
       pose.position.set(k.x, y, k.z); pose.rotation.set(0, 0, 0);
       const flick = .5 + .5 * Math.sin(t * 9 + i * 1.7);
       if (state === 'idle') { pose.scale.setScalar(.0001); pose.updateMatrix(); fill.setMatrixAt(i, pose.matrix); }
       else {
         const grow = state === 'warn' ? .35 + .65 * Math.min(1, (t - k.warnAt) / Math.max(.01, k.lavaAt - k.warnAt)) : 1;
         pose.scale.set(grow, 1, grow); pose.updateMatrix(); fill.setMatrixAt(i, pose.matrix);
-        if (state === 'warn') col.copy(WARN).lerp(WARN2, .5 + .5 * Math.sin(t * 14)); else col.copy(LAVA).lerp(LAVA2, flick * .6);
+        if (state === 'warn') col.copy(WARN).lerp(WARN2, .5 + .5 * Math.sin(t * 14));
+        else if (state === 'safe') col.copy(SAFE).lerp(SAFE2, .5 + .5 * Math.sin(t * 3));   // gentle pulse
+        else col.copy(LAVA).lerp(LAVA2, flick * .6);
         fill.setColorAt(i, col);
       }
+      pose.scale.setScalar(state !== 'idle' ? 1 : .0001); pose.position.y = y + .005; pose.updateMatrix(); ink.setMatrixAt(i, pose.matrix);
+      ink.setColorAt(i, INK);
       // rims: shown on every tile while the floor is active, so you can see the safe ones
       pose.scale.setScalar(state !== 'idle' ? 1 : .0001); pose.position.y = y + .01; pose.updateMatrix(); rim.setMatrixAt(i, pose.matrix);
-      rim.setColorAt(i, state === 'warn' ? col.copy(RIM_WARN).multiplyScalar(.7 + .3 * Math.sin(t * 14)) : state === 'lava' ? RIM_LAVA : RIM_IDLE);
+      rim.setColorAt(i, state === 'warn' ? col.copy(RIM_WARN).multiplyScalar(.75 + .25 * Math.sin(t * 14)) : state === 'lava' ? RIM_LAVA
+        : state === 'safe' ? col.copy(RIM_SAFE).multiplyScalar(.85 + .15 * Math.sin(t * 3)) : RIM_IDLE);
     }
     shown += ((any ? 1 : 0) - shown) * Math.min(1, dt * 4);
     rim.material.opacity = .9;
-    fill.instanceMatrix.needsUpdate = rim.instanceMatrix.needsUpdate = true;
+    fill.instanceMatrix.needsUpdate = rim.instanceMatrix.needsUpdate = ink.instanceMatrix.needsUpdate = true;
     if (fill.instanceColor) fill.instanceColor.needsUpdate = true;
+    if (ink.instanceColor) ink.instanceColor.needsUpdate = true;
     if (rim.instanceColor) rim.instanceColor.needsUpdate = true;
   }
-  function clear() { for (const k of tiles) k.until = 0; }
-  function dispose() { scene.remove(fill, rim); fill.dispose(); rim.dispose(); }
-  return { tiles, schedule, tileAt, isLava, update, clear, dispose, now, radius: r };
+  function clear() { for (const k of tiles) k.until = k.safeUntil = 0; }
+  function dispose() { scene.remove(fill, ink, rim); fill.dispose(); ink.dispose(); rim.dispose(); }
+  return { tiles, schedule, markSafe, tileAt, isLava, update, clear, dispose, now, radius: r };
 }

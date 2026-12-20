@@ -89,7 +89,8 @@ export const BOSS_KITS = {
   // Stand-in model: the troll tinted molten (ENEMIES.emberTyrant). Swap `model` there when the owner's Meshy fire boss is in.
   emberTyrant: {
     name: 'Forge Tyrant',
-    colors: { danger: [.6, .12, .02], edge: [2.2, 1.2, .3], safe: [1.5, 1.1, .3] },
+    // Warnings are amber/yellow with dark outlines and safe spots cool cyan, so both read against the red lava.
+    colors: { danger: [.85, .5, .04], edge: [1.25, 1, .22], safe: [.6, 1.05, 1.25] },
     phases: { at: [.66, .33], banners: ['', 'The forge roars!', 'Embers fall from the sky!'] },
     speed: [1, 1.06, 1.22],
     cooldownScale: [1, .85, .72],
@@ -111,7 +112,7 @@ export const BOSS_KITS = {
 
     // R: tiles turn to lava in a spiral from the edges in, until only a few safe tiles are left.
     R: { name: 'Cataclysm', castAtPhase: [2, 3], cooldown: 40, spiralSeconds: 5, warnSeconds: .9, holdSeconds: 2.2, safeTiles: 3,
-      touchDamage: 22, tickDamage: 14, heat: 40, look: { mood: 'arenaTint', safe: 'safeCircle' } },
+      touchDamage: 22, tickDamage: 14, heat: 40, look: { mood: 'arenaTint', safe: 'forgeSafe' } },
 
     // Phase 3: meteors fall everywhere and he moves faster.
     emberRain: { fromPhase: 3, every: 1.25, aimed: .5, warnSeconds: .95, radiusM: 1.5, damage: 18,

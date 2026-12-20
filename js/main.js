@@ -433,7 +433,9 @@ function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.
 let toastT=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;toastT=1.6;}
 // STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
 const inv=$('inv');
-const bag=createBag({st,hero:()=>hero,recalc,toast,sfx,banner,wallet,saveSoon:()=>{saveSoon=true;},
+// STATS: the real numbers from the last recalc, for the Bag's stats panel (js/stats/statsPanel.js splits them by source)
+function statsInfo(){return {st,hero,gear:hero?gearStats(hero,st.eq):{},pet:bonus,soul:soulBonus};}
+const bag=createBag({st,hero:()=>hero,recalc,toast,sfx,banner,wallet,stats:statsInfo,saveSoon:()=>{saveSoon=true;},   // STATS: stats
   drop:it=>dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1))});
 const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
@@ -523,7 +525,7 @@ function applyLook(h){looks.apply(h);if(h.colors)applyColors(h.colors);}   // LO
 // TRAVEL: only real heroes record the current preset.
 // ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
 function setBarIcons(){for(const k of ['Q','W','E','R']){const ic=kit[k]?.icon,img=$('a'+k).querySelector('img');if(ic)img.src='assets/icons/'+ic+'.png';}}
-function applyHero(h){hero=h;souls.setHero(h);if(PARAMS.get('souls')==='all'){grantAllSouls(h);refreshBonuses(h);}   // SOULS: altar bonuses (?souls=all for tests)
+function applyHero(h){hero=h;souls.setHero(h);if(PARAMS.get('souls')==='all'){grantAllSouls(h,PARAMS.get('altar'));refreshBonuses(h);}   // SOULS: altar bonuses (?souls=all fills the altar too; &altar=captain picks the center) // SOULFIX:
   kit=loadout(h);setBarIcons();if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();
   // STONES: one-time message after the save conversion (js/stones/migrate.js)
