@@ -3,13 +3,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
+import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
 // A missing file is skipped, so the game works before it exists.
 // upperOnly: use just the upper body (Meshy's "Idle" turns the whole body around, so the legs and hips stay still).
 const HERO_F_ANIMS={idle:{url:'assets/models/anim_f_idle.glb',upperOnly:true},slash:'assets/models/anim_f_slash.glb'};
 const HERO_M_ANIMS={idle:{url:'assets/models/anim_m_idle.glb',upperOnly:true},slash:'assets/models/anim_m_slash.glb'};
-const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'assets/models/captain.glb',height:1.9},iceTroll:{url:'assets/models/ice_troll.glb',height:2},
+const MODELS={
+  // LOOK: drowned sailors (and archers, same model): grey cloth turned sea-teal, barnacles glow faintly, a teal edge light, a few rising bubbles
+  sailor:{url:'assets/models/sailor.glb',height:1.75,recolor:[{from:'#635b5c',to:'#4f8086',range:.24}],
+    glow:{color:'#5ff0d8',strength:.45,pulse:.5,lo:.7,hi:.9,rim:.3},sparkles:{count:6,color:'#a8fff0',size:.14,spread:.28}},captain:{url:'assets/models/captain.glb',height:1.9},iceTroll:{url:'assets/models/ice_troll.glb',height:2},
   heroF:{url:'assets/models/hero_f.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroM:{url:'assets/models/hero_m.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   heroFRobe:{url:'assets/models/hero_f_robe.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroMRobe:{url:'assets/models/hero_m_robe.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   // armor outfits (chest piece = the whole look): Meshy model rigged by Meshy, run clip borrowed from hero_m
@@ -19,12 +23,15 @@ const MODELS={sailor:{url:'assets/models/sailor.glb',height:1.75},captain:{url:'
   // Meshy skeleton with its own clips (Running, Walking, Attack, Dead, Idle); shrunk from 278k to 25k triangles.
   skeleton:{url:'assets/models/skeleton.glb',height:1.8},
   // Ice Caverns enemies (owner's Meshy models). alias = extra names for clips (attack, idle).
-  frostTitan:{url:'assets/models/frost_titan.glb',height:3.1,alias:{attack:'right_hand_sword_slash',idle:'walking'}},
-  frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'}}};
+  // LOOK: recolor / glow / sparkles are optional look fields for any model (see js/fx/enemyGlow.js).
+  frostTitan:{url:'assets/models/frost_titan.glb',height:3.1,alias:{attack:'right_hand_sword_slash',idle:'walking'},
+    glow:{color:'#6fdcff',strength:1.05,pulse:.6,lo:.7,hi:.95,rim:.45},sparkles:{count:14,color:'#cfefff',size:.26,spread:.32}},
+  frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'},
+    recolor:[{from:'#33363f',to:'#46296f',range:.3}],glow:{color:'#4fa8ff',strength:.4,pulse:.6,lo:.55,hi:.85,rim:.45},sparkles:{count:16,color:'#d4c4ff',size:.26,spread:.32}}};
 const gltfLoader=new GLTFLoader();
 for(const [key,def] of Object.entries(MODELS)){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){o.material=toonOf(o.material);if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(def.glow??0x5a5a5a);}if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}o.castShadow=true;o.frustumCulled=false;}});
+    sceneM.traverse(o=>{if(o.isMesh){o.material=toonOf(o.material);if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(def.glow??0x5a5a5a);}if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;}});
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}
@@ -44,10 +51,15 @@ function retarget(clip,src,dst){const pre=new THREE.Quaternion(),q=new THREE.Qua
     pre.copy(b.quaternion).multiply(a.quaternion.clone().invert());const v=tr.values;
     for(let i=0;i<v.length;i+=4){q.fromArray(v,i).premultiply(pre);q.toArray(v,i);}}}
 const tintCache=new Map();
+// tint: a color ('#hex'), or (LOOK) an object of look overrides for this enemy: {color?, recolor?, glow?, sparkles?} (see js/fx/enemyGlow.js).
 function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;
   const inst=SkeletonUtils.clone(def.scene);
-  if(tint)inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tint;if(!tintCache.has(ck)){const m=o.material.clone();m.color.set(tint);m.emissive.set(tint).multiplyScalar(.45);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});inst.scale.setScalar(def.scale);inst.position.y=def.lift;
+  const tObj=tint&&typeof tint==='object'?tint:null,tCol=tObj?tObj.color:tint;
+  const look=tObj?{...def,...tObj}:{...def,recolor:null};   // a plain color tint replaces the model's own recolor
+  if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
+  inst.scale.setScalar(def.scale);inst.position.y=def.lift;
   const body=new THREE.Group();body.add(inst);outlineSkinned(inst);
+  if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}
   return {body,mixer,acts,run:first};}

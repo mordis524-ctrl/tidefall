@@ -1569,3 +1569,18 @@ Both use the boss-brain system from the Ice Giant (js/boss/, numbers in js/data/
 - models-test.html shows both, cycling idle, running and attack.
 - Checked: both load, animate and fight; no page errors; lint clean. Rating 8.5/10 (no real idle clip; the walk-as-idle can look like slow-motion walking).
 
+
+## 2026-12-19 — Helper 4 (Claude) - Enemy look pass
+- **New look fields on any model** (js/fx/enemyGlow.js, applied in js/models.js, marked `// LOOK:`). They're visual only:
+  - `recolor:[{from,to,range}]`: texture colors near `from` become `to`, keeping light/dark detail.
+  - `glow:{color,strength,pulse,speed,lo,hi,rim}`: soft inner glow on the brightest texture areas (shimmers and breathes), plus a faint edge light. Keep color x strength under ~1.5, or bloom washes it white.
+  - `sparkles:{count,color,size,spread}`: a few motes drift up off the body. They're animated on the GPU, with no per-frame JS and one small Points object per enemy.
+  - An enemy's `tint` (js/data/enemies.js) can still be a color, or now an object of look overrides `{color?, recolor?, glow?, sparkles?}` for that enemy only. A plain color tint drops the model's own recolor.
+- **Frost Titan:** its white frost veins glow cyan and pulse, with an icy edge light and ice motes. Before 6.5, after 9.
+- **Frostshard Colossus:** the grey/brown rock is now deep purple-indigo and its crystals glow soft blue, with violet motes. Before 6.5, after 9. (On the first try the glow was too strong and the crystals went white, so it was toned down.)
+- **Drowned Sailor:** its grey cloth is now drowned sea-teal, barnacles glow faintly, with a teal edge light and a few bubbles. Before 7 (muddy brown, blended into the brick floor), after 8.5.
+- **Drowned Archer:** it was the sailor tinted '#9fd8ff', which read as dark, dull steel. Now it's a ghostly violet recolor with its own glow and motes, so it stands apart from the teal sailors. Before 6.5, after 8.5.
+- Not changed, already fitting: skeleton 8.5, Crimson Crab 8.5, Drowned Captain 8.5, Frost Troll 8.5. The Forge Tyrant stand-in is 7, but it's a placeholder until the owner's Meshy fire boss arrives, so it was left alone. No boss code touched.
+- models-test.html: `?close` (close-up of the Ice Caverns pair) and `?lineup` (every enemy model with its enemies.js tint).
+- Checked in headless Chrome: models-test (`?close`, `?lineup`), ?play&zone=iceCaverns&wave=2&enemy=frostTitan / frostColossus, ?play&wave=2/3, ?play&zone=emberDepths&wave=2, ?bossTest=captain, ?play&zone=iceCaverns&boss. No page errors; lint clean.
+- Needs owner review: the sailor/archer colors at real speed (teal sailors, violet archers). The sparkles look like large soft dots when zoomed all the way in.
