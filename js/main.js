@@ -62,6 +62,7 @@ import {TREASURE} from './data/treasure.js';
 let run;
 import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
 import {renderSkills} from './skillUi.js';
+import {heroBase} from './heroStats.js';   // BALANCE: class base stats + level growth (js/data/classStats.js)
 import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
@@ -356,7 +357,7 @@ const stones=createStoneCombat({st,rng,
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
   alive:e=>!e.dead,slowed:e=>e.slowT>0,
   hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
-  heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')));},
+  heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
   slow:(e,f,sec)=>{e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
   freeze:(e,sec)=>{e.stun=Math.max(e.stun,sec);sfx('freeze');},
   look:createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player}),toast,sfx});
@@ -384,7 +385,7 @@ let bannerT=0;function banner(t,cls='',dur=1.8){const b=$('banner');if(bannerT>0
 // ================= combat =================
 function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.spawn<1)return;
   if(e.elite&&elites.blocks(e))return;if(!petHit)souls.onHit(e);   // ELITES: Shielded blocks the first hits · SOULS: Forge Heat counts hero hits
-  const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?amt:Math.round(amt*(st.buff>0?(st.buffA||kit.R).selfDamageMultiplier??1:1)*(crit?1.8:1)*R(.9,1.1));const df=e.def||ENEMIES.sailor;let blocked=false;
+  const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*(st.buff>0?(st.buffA||kit.R).selfDamageMultiplier??1:1)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
@@ -415,9 +416,15 @@ function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim
 // BASIC ATTACK: range, speed and (for casters) the projectile come from the hero's class (basicAttack in js/data/classes.js).
 const basicAttack=()=>CLASSES[hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;
 // STONES: the weapon is the only gear (no armor look); gearStats adds the socketed Tidestones (js/equip.js).
-function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});const g=gearStats(hero,st.eq),o=st.gb||{};
+function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});recalcStats();}
+// BALANCE: the hero's own stats come from class + level + form (js/data/classStats.js via js/heroStats.js), worked out
+// fresh every time (old saves' stored dmg/maxHp are replaced). Gear, Tidestones and souls go on top (st.gb).
+// Extra fields: st.base (class part), st.critMul, st.as (class + weapon attack speed), st.dr (class armor), st.healBonus, st.petMul.
+function recalcStats(){const b=heroBase(hero),g=gearStats(hero,st.eq),r3=v=>Math.round(v*1000)/1000;st.base=b;
+  st.dmg=b.dmg;st.maxHp=b.maxHp;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};   // BALANCE: soul % stats read the hero's base from st
   addSoulStats(g,st);   // SOULS: altar stats ride along with gear stats (st.gb keeps track)
-  st.dmg+=g.dmg-(o.dmg||0);st.maxHp+=g.hp-(o.hp||0);st.crit+=g.crit-(o.crit||0);st.ms+=g.ms-(o.ms||0);st.regen+=g.regen-(o.regen||0);st.gb=g;st.hp=Math.min(st.hp,st.maxHp);}
+  st.dmg=b.dmg+g.dmg;st.maxHp=b.maxHp+g.hp;st.crit=r3(b.crit+g.crit);st.ms=r3(b.ms+g.ms);st.regen=Math.round((b.regen+g.regen)*10)/10;st.gb=g;
+  st.critMul=b.critMul;st.as=r3(b.as+(g.as||0));st.dr=b.dr;st.healBonus=b.heal;st.petMul=b.pet;st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
 function dropItem(it,x,z){sfx(['rare','epic','legendary'].includes(it.rar)?'lootRare':'loot');const col=new THREE.Color(RAR[it.rar].c);const g=new THREE.Group();
@@ -472,7 +479,7 @@ const potG=new THREE.SphereGeometry(.22,14,10),neckG=new THREE.CylinderGeometry(
 function dropPotion(x,z){const g=new THREE.Group();const b=new THREE.Mesh(potG,potM);g.add(b);const n=new THREE.Mesh(neckG,potM);n.position.y=.24;g.add(n);const c=new THREE.Mesh(corkG,corkM);c.position.y=.36;g.add(c);
   outline(g,.03);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ff4a6a',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(1.2,1.2,1);g.add(sp);
   g.position.set(x,.5,z);scene.add(g);pots.push({g,t:0});}
-function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')));   // STONES: Bloom · SOULS: healing
+function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
  st.hp=Math.min(st.maxHp,st.hp+h);
   num('+'+h,player.position,'heal');visuals.cast('2',player);updPots();}
 function updPots(){$('potN').textContent=st.pots;}
@@ -481,10 +488,11 @@ function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.P
 function gainXp(v){
   const pet=activePet(hero);
   if(addXp(pet,v)){petFollow.happy();toast(pet.name+' · Lv '+pet.lvl);}
-  st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);looks.levelUp(hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=Math.round(st.next*1.35);st.maxHp+=25;st.hp=st.maxHp;st.dmg=Math.round((st.dmg-st.gb.dmg)*1.12)+st.gb.dmg;
+  st.xp+=v;while(st.xp>=st.next){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);looks.levelUp(hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=Math.round(st.next*1.35);recalcStats();st.hp=st.maxHp;/* BALANCE: growth per class (js/data/classStats.js) */
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
 function hurtPlayer(d,src){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
+  if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frost-Touched, Vampiric
   num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
@@ -590,7 +598,7 @@ initMenus({
   skills(){stage.show({dom:$('skills'),avoid:$('skills').querySelector('.panel')});showSkills();},
   wardrobe(){stage.show({dom:$('wardrobe'),avoid:$('wardrobe').querySelector('.panel')});looks.wardrobe(hero,$('wardrobeBody'),()=>{saveNow();});},   // LOOKS: Wardrobe (dye, aura)
   classMaster(){heroSnapshot();   // LOOKS: Class Master (branch pick, evolution)
-    looks.openMaster(hero,{box:$('classMasterBody'),town:IS_TOWN,close:closeMenus,committed(){st.gold=hero.gold;$('gold').textContent=st.gold+' gold';kit=loadout(hero);setBarIcons();saveNow();}});
+    looks.openMaster(hero,{box:$('classMasterBody'),town:IS_TOWN,close:closeMenus,committed(){recalc();/* BALANCE: branch/evolution stats */st.gold=hero.gold;$('gold').textContent=st.gold+' gold';kit=loadout(hero);setBarIcons();saveNow();}});
     stage.show({dom:$('classMaster'),frame:$('cmFrame'),facing:0,exposure:IS_TOWN?.8:.95});},
   renderPets:()=>petUi.render(),
   toast,
@@ -606,7 +614,7 @@ if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,
   swing:()=>{if(CLASSES[hero.cls]?.castPose)heroModel.cast();else st.swing=.25;}});}).catch(err=>{console.error(err);toast('Grip Editor failed to load');});}
 if(POSE){import('./poseEditor.js').then(m=>{editorTick=m.startPoseEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast});}).catch(err=>{console.error(err);toast('Pose Editor failed to load');});}
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
-else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(99,lv);}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();}restartRun();quickHero=true;
+else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){quickHero=true;{const h=newHero({name:'Tester',cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(99,lv);}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();globalThis.tfStats={st,hero:()=>hero,recalc,enemies};/* BALANCE: test hook for stat checks (test heroes only) */}restartRun();quickHero=true;
   if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}
   if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
@@ -630,7 +638,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(running&&hero){hero.playTime=(hero.playTime||0)+dt;saveT-=dt;if(saveT<=0||saveSoon)saveNow();}
   if(running&&!st.dead){
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
-    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')));   // STONES: Bloom · SOULS: healing
+    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
@@ -655,7 +663,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(st.target){const e=st.target;if(e.dead){st.target=held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
           const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
           const B=basicAttack();
-          if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.gb.as||0));/* STONES: weapon attack speed */st.swing=.25;
+          if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
             if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
             else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
