@@ -37,7 +37,7 @@ export function createElites(ctx) {
       fragmentShader: 'uniform vec3 col;void main(){gl_FragColor=vec4(col,1.0);}' });
     shapeMats.set(key, m); return m;
   }
-  // Shielded: a soft golden bubble, bright at the rim and clear in the middle (fresnel), so the enemy stays readable.
+  // Warded (shielded): a soft golden bubble, bright at the rim and clear in the middle (fresnel), so the enemy stays readable.
   function shieldMat() {
     return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { col: { value: new THREE.Color(TRAITS.shielded.color) }, a: { value: .55 } },
@@ -88,7 +88,7 @@ export function createElites(ctx) {
     const traits = opts.traits || pickTraits(), main = TRAITS[traits[0]];
     e.elite = { traits, color: main.color, shield: opts.shield ?? (traits.includes('shielded') ? TRAITS.shielded.hits : 0), child: !!opts.child,
       split: !!opts.child, moltenT: 0, lx: e.g.position.x, lz: e.g.position.z, scale: 1, ph: rng() * 6 };
-    e.def.name = `${main.prefix} ${ELITE_TITLES[e.type] || e.def.name}`;
+    e.def.name = `${main.name} ${ELITE_TITLES[e.type] || e.def.name}`;
     e.max = e.hp = Math.round(e.max * K.hp);
     e.def.dmg = Math.round(e.def.dmg * K.dmg); e.def.xp = Math.round((e.def.xp || 12) * K.xp);
     if (traits.includes('frenzied')) { e.def.atkCd *= TRAITS.frenzied.atkCd; e.spd *= TRAITS.frenzied.speed; }
@@ -126,7 +126,7 @@ export function createElites(ctx) {
   function maybe(e) { if (e && !e.def?.boss && !e.lab && (ctx.all || rng() < K.chance)) makeElite(e); }
 
   // ---------- combat hooks ----------
-  // Shielded: blocks the first few hits. Returns true when the hit is blocked.
+  // Warded (shielded): blocks the first few hits. Returns true when the hit is blocked.
   function blocks(e) {
     const el = e.elite; if (!el || el.shield <= 0) return false;
     el.shield--; num('Blocked', e.g.position, 'big'); sfx('block');
@@ -227,7 +227,7 @@ export function createElites(ctx) {
     }
     burnT = Math.max(0, burnT - dt);
     if (inFire && burnT <= 0 && !st.jump) { burnT = M.tick; ctx.hurt(M.damage); burst(pp.x, .5, pp.z, new THREE.Color(M.color), 6); }
-    // Frost-Touched slow on the hero: scale whatever st.slowMul other systems set (e.g. the Captain's flood), then restore it.
+    // Frostbound slow on the hero: scale whatever st.slowMul other systems set (e.g. the Captain's flood), then restore it.
     if (slow.t > 0) {
       if (slow.wrote !== null && st.slowMul !== slow.wrote) slow.base = st.slowMul ?? 1;
       slow.t -= dt;
