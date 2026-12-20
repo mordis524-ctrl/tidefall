@@ -1,0 +1,225 @@
+// TITLESCENE: the title screen's living backdrop, a 3D scene built in code from the game's own kit.
+// A fairytale keep on a sea cliff at magical dusk: lit windows, a waterfall pouring into a gently rolling sea,
+// blossom trees with lanterns, glowing flowers, drifting petals and motes, sky lanterns rising over the water,
+// painted cel clouds, stars and a crescent moon. The camera drifts slowly and leans a little toward the mouse.
+//
+// Wiring (both tagged TITLESCENE):
+//   js/menus.js  calls titleBackdrop(true/false) as screens change, and disposeTitleScene() when a game starts.
+//   js/main.js   calls titleFrame(renderer, dt) at the top of its frame loop; while it returns true the game world
+//                is not updated or drawn (the backdrop covers it), so the menu only pays for one scene.
+// It uses the game's one WebGL renderer (no second canvas) with its own small bloom pass.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { KIT } from '../kit.js';
+import { toonOf, scene as gameScene } from '../core.js';
+import { U, FOG, makeSky, makeSea, makeCliff, makeFoam, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, soft } from './titleArt.js';
+
+let want = false, S = null;            // S = the built scene (null until the title first shows)
+
+// Show or hide the backdrop. Building waits for the next frame (it needs the renderer).
+export function titleBackdrop(on) { want = !!on; document.body.classList.toggle('titleScene', want); }
+
+// Called by the game loop every frame. Returns true when it drew the title (the game should skip its own frame).
+export function titleFrame(renderer, dt) {
+  if (!want) return false;
+  try { if (!S) S = build(renderer); }
+  catch (err) { console.error('Title scene failed to build', err); want = false; document.body.classList.remove('titleScene', 'titleLive'); return false; }
+  S.update(dt, renderer);
+  return true;
+}
+
+// Free everything the backdrop made (kept while menus are open; dropped once a game starts).
+export function disposeTitleScene() {
+  titleBackdrop(false);
+  if (!S) return; S.dispose(); S = null;
+}
+
+// ------------------------------------------------------------------------------------------------ layout
+const CASTLE = [24, -40];               // the keep's island (x, z)
+const CLIFF_H = 13;
+const SUN = new THREE.Vector3(.1, .06, -1).normalize();
+const MOON = new THREE.Vector3(.55, .3, -1).normalize();
+const ISLES = [                          // x, z, top radius, height above the sea, seed, flare
+  [CASTLE[0], CASTLE[1], 13, CLIFF_H, 3, 1.28],
+  [-34, -96, 6, 8, 41, 1.4], [-78, -150, 11, 10, 52, 1.5], [70, -130, 9, 12, 61, 1.35],
+  [-6, -64, 2.6, 3.2, 71, 1.5], [46, -72, 3.6, 5.5, 83, 1.4], [-48, -60, 3.2, 3.6, 97, 1.5],
+];
+
+function build(renderer) {
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(FOG.fogCol.value.clone(), FOG.fogDen.value);
+  const cam = new THREE.PerspectiveCamera(42, 1, .3, 1400);
+  const anim = { torches: [], banners: [], lanterns: [] }, handles = {};
+  const ctxFor = root => ({ scene: root, boxes: [], circles: [], rubbleSpots: [], anim, handles, heightAt: () => 0, waterY: 0, size: 20, shoreZ: () => 99, scale: 1 });
+
+  // ---------- sky, sea, clouds
+  const sky = makeSky(SUN, MOON); scene.add(sky);
+  scene.add(makeSea(SUN));
+  const clouds = makeClouds([
+    [-.62, .045, 600, 150, 1, .0016], [-.2, .07, 620, 120, 2, .0012], [.12, .1, 640, 170, 3, .001],
+    [.5, .05, 600, 140, 4, .0014], [-.95, .12, 640, 190, 5, .001], [.75, .16, 650, 150, 6, .0012], [-.4, .2, 660, 110, 7, .0018], [.3, .26, 680, 130, 8, .0009],
+  ]);
+  scene.add(clouds);
+
+  // ---------- islands
+  for (const [x, z, r, h, seed, flare] of ISLES) {
+    const c = makeCliff({ radius: r, height: h + 2, seed, flare, sea: 2, grass: seed === 3 ? '#5fae6a' : '#6aa87a' });
+    c.position.set(x, -2, z); c.rotation.y = seed; scene.add(c);
+  }
+  // a little lighthouse with a turning beacon on the far isle
+  const lh = new THREE.Group(); lh.position.set(-34, 8.3, -96); lh.scale.setScalar(.42); scene.add(lh);
+  KIT.tower(ctxFor(lh), { x: 0, z: 0, height: 9, roof: 'A' });
+  const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: '#ffd38a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  beacon.position.set(-34, 8.3 + 9 * .42 - .9, -96); beacon.scale.setScalar(5); scene.add(beacon);
+
+  // ---------- the keep on its cliff
+  const top = CLIFF_H + .35;
+  const keep = new THREE.Group(); keep.position.set(CASTLE[0], top, CASTLE[1]); keep.rotation.y = -.35; scene.add(keep);
+  const kctx = ctxFor(keep);
+  const tower = (x, z, height, roof, s = 1) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); keep.add(g); KIT.tower(ctxFor(g), { x: 0, z: 0, height, roof }); };
+  tower(0, -3, 13, 'A', 1.3);                       // great keep
+  tower(-9, 1.5, 8.5, 'B'); tower(9.5, 0, 10.5, 'A');
+  tower(-5, -9.5, 10, 'B', .95); tower(6.5, -10, 8, 'B', .85);
+  tower(-2.5, 6.6, 6.2, 'A', .62); tower(2.5, 6.6, 6.2, 'A', .62);   // gatehouse turrets
+  KIT.gate(kctx, { x: 0, z: 6.4, width: 4.2, height: 4.4 });
+  for (const x of [-7.4, -5, 5, 7.4]) KIT.wall(kctx, { x, z: 5.2, length: 2.42, height: 3.6 });
+  for (const z of [-1.6, -4, -6.4]) { KIT.wall(kctx, { axis: 'z', x: -9.6, z, length: 2.42, height: 3.4 }); KIT.wall(kctx, { axis: 'z', x: 10, z, length: 2.42, height: 3.4 }); }
+  KIT.banner(kctx, { x: -1.4, z: 7.9, color: '#2a8f96', glow: '#082a33' }); KIT.banner(kctx, { x: 1.4, z: 7.9, color: '#2a8f96', glow: '#082a33' });
+  KIT.townLampPost(kctx, { x: -3.6, z: 8.6, yaw: 0 }); KIT.townLampPost(kctx, { x: 3.6, z: 8.6, yaw: Math.PI });
+  { const t = new THREE.Group(); t.position.set(-6.5, 0, 9.5); t.scale.setScalar(.55); keep.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 77, petals: 60, skipRng: 0, vines: false }); }
+  { const t = new THREE.Group(); t.position.set(8.5, 0, 8.6); t.scale.setScalar(.5); keep.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 91, petals: 60, skipRng: 0, vines: false }); }
+  // lit windows and glowing runes: the keep is lived in
+  const win = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.55, .7), toneMapped: false });
+  const rune = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 2.2, 2.4), toneMapped: false });
+  keep.traverse(o => { if (o.isMesh && o.userData.part === 'windows') o.material = win; else if (o.isMesh && o.userData.part === 'runes') o.material = rune; });
+  const gateGlow = new THREE.PointLight('#ffb066', 40, 16, 2); gateGlow.position.set(0, 2.5, 9); keep.add(gateGlow);
+
+  // waterfall off the keep's cliff, foaming into the sea
+  const wa = Math.PI * .58, wr = 14.6;
+  const wx = CASTLE[0] + Math.cos(wa) * wr, wz = CASTLE[1] + Math.sin(wa) * wr * 1;
+  const fall = makeWaterfall({ x: wx, z: wz, top: top - .25, width: 3.2, out: [Math.cos(wa), 0, Math.sin(wa)], drop: top + .4 });
+  scene.add(fall);
+  const foot = [wx + Math.cos(wa) * 3.2, wz + Math.sin(wa) * 3.2];
+  scene.add(makeMist(foot[0], foot[1], 16, 2.4));
+  { const pts = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * 6.283; pts.push([Math.cos(a) * 1.6, Math.sin(a) * 1.1]); } const f = makeFoam(pts, 3); f.position.set(foot[0], .3, foot[1]); f.rotation.y = -wa; scene.add(f); }
+
+  // ---------- foreground: two grassy headlands framing the view
+  const FR = [23, 15], FL = [-13, 17];
+  const fgR = makeCliff({ radius: 10, height: 5.4, seed: 13, flare: 1.15, sea: 2, grass: '#62b46c' }); fgR.position.set(FR[0], -2, FR[1]); scene.add(fgR);
+  const fgL = makeCliff({ radius: 12, height: 5, seed: 17, flare: 1.15, sea: 2, grass: '#5aa866' }); fgL.position.set(FL[0], -2, FL[1]); scene.add(fgL);
+  const fgTop = 3.75, fgTopL = 3.35;
+  { const t = new THREE.Group(); t.position.set(FR[0] - 2, fgTop, FR[1] - 1); t.rotation.y = 2.2; scene.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 421, petals: 160, skipRng: 0, vines: false }); }
+  { const t = new THREE.Group(); t.position.set(FL[0] + 3, fgTopL, FL[1] - 4); t.rotation.y = .4; t.scale.setScalar(.9); scene.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 433, petals: 120, skipRng: 0, vines: false }); }
+  { const g = new THREE.Group(); g.position.set(FR[0] - 6.5, fgTop, FR[1] + 4); scene.add(g); KIT.townLampPost(ctxFor(g), { x: 0, z: 0, yaw: -.8 }); }
+  const onTop = (cx, cz, r, y) => rr => { const a = rr() * 6.28, d = Math.sqrt(rr()) * r; return [cx + Math.cos(a) * d, y, cz + Math.sin(a) * d]; };
+  const placeFg = rr => (rr() < .55 ? onTop(FR[0], FR[1], 8.2, fgTop) : onTop(FL[0], FL[1], 9.8, fgTopL))(rr);
+  scene.add(makeFlowers(150, placeFg)); scene.add(makeGrass(420, placeFg));
+  scene.add(makeFlowers(70, onTop(CASTLE[0], CASTLE[1], 11.5, top), ['#5ff7ff', '#ff7ccf', '#ffd36a']));
+
+  // ---------- life in the air
+  const petals = makePetals(220, [[-30, 0, -30], [80, 30, 80]]); scene.add(petals);
+  const motes = makeMotes([
+    { c: [CASTLE[0], top, CASTLE[1] + 4], r: 14, n: 60, color: '#ffd27a', h: 10 },
+    { c: [FR[0] - 2, fgTop, FR[1]], r: 9, n: 40, color: '#ffc46a', h: 6 },
+    { c: [foot[0], 0, foot[1]], r: 6, n: 26, color: '#7ff4ff', h: 6 },
+    { c: [FL[0] + 2, fgTopL, FL[1]], r: 9, n: 30, color: '#9fe8ff', h: 5 },
+  ]); scene.add(motes);
+  const skyLanterns = makeSkyLanterns(18, { x: [-40, 10], z: [-70, -10], y: [1, 40] }); scene.add(skyLanterns);
+
+  // ---------- light: warm low sun, violet sky fill, pink rim from behind
+  const hemi = new THREE.HemisphereLight('#c3a9ff', '#5b3a63', .95); scene.add(hemi);
+  const key = new THREE.DirectionalLight('#ffc9a0', 2.9); key.position.set(CASTLE[0] - 40, 46, CASTLE[1] + 52); key.target.position.set(CASTLE[0], 8, CASTLE[1]);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 10, far: 160 });
+  key.shadow.bias = -.0006; key.shadow.normalBias = .04; scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight('#ffa0b8', 1.6); rim.position.set(CASTLE[0] + 10, 12, CASTLE[1] - 90); scene.add(rim);
+
+  // kit pieces come as standard materials; the game shows them cel shaded, so do the same here
+  scene.traverse(o => { if (o.isMesh && o.material && !o.material.isShaderMaterial) o.material = toonOf(o.material); });
+
+  // still pieces share a handful of materials: merge them into a few big meshes (hundreds of draw calls -> dozens)
+  const live = new Set([...anim.banners.map(b => b.m), ...anim.torches.flatMap(tc => [tc.fl, tc.sp]), skyLanterns, clouds]);   // tree lanterns hang still here
+  bake(scene, live);
+
+  // ---------- post: own bloom pass on the shared renderer
+  const size = renderer.getSize(new THREE.Vector2());
+  const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .55, .45, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
+  let w = 0, h = 0;
+
+  // ---------- camera: slow drift around a fixed view, a gentle push-in on open, a little mouse parallax
+  const base = new THREE.Vector3(-3, 9, 40), look = new THREE.Vector3(14, 11, -40);
+  const mouse = new THREE.Vector2(), lean = new THREE.Vector2();
+  const onMove = e => mouse.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5);
+  addEventListener('pointermove', onMove);
+  let t = 0, intro = 0, probe = null;
+  const tmp = new THREE.Vector3();
+  document.body.classList.add('titleLive');
+
+  function update(dt, r) {
+    t += dt; intro = Math.min(1, intro + dt / 5); U.time.value = t;
+    r.getSize(size); if (size.x !== w || size.y !== h) { w = size.x; h = size.y; composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    // wide screens see more; narrow ones pull back a bit so the keep stays in frame
+    const back = Math.max(0, 1.6 - cam.aspect) * 14;
+    lean.lerp(mouse, 1 - Math.exp(-dt * 2));
+    const e = 1 - Math.pow(1 - intro, 3);
+    cam.position.set(base.x + Math.sin(t * .045) * 3.2 - lean.x * 2.2 - back * .3, base.y + Math.sin(t * .07) * .5 + lean.y * .9 + (1 - e) * 1.6, base.z + Math.cos(t * .045) * 1.4 + (1 - e) * 7 + back);
+    tmp.copy(look); tmp.x += Math.sin(t * .03) * 1.2 + lean.x * 1.2 - back * .9; tmp.y += lean.y * -.4;
+    cam.lookAt(tmp);
+    sky.position.copy(cam.position);
+    clouds.userData.update(t, cam); skyLanterns.userData.update(t);
+    beacon.material.opacity = .55 + .45 * Math.max(0, Math.sin(t * 1.3)); beacon.scale.setScalar(4 + 2 * Math.max(0, Math.sin(t * 1.3)));
+    for (const tc of anim.torches) { const f = .75 + .25 * Math.sin(t * 13 + tc.ph) * Math.sin(t * 7.3 + tc.ph * 2); tc.l.intensity = 20 + f * 12; tc.fl.scale.set(1, .8 + f * .4, 1); tc.sp.material.opacity = .55 + f * .35; }
+    for (const b of anim.banners) { const p = b.m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = b.base[i * 3 + 1], x = b.base[i * 3]; p.array[i * 3 + 2] = b.base[i * 3 + 2] + Math.sin(t * 2.4 + y * 1.6 + x) * .14 * (-y / 2.8); } p.needsUpdate = true; }
+    handles.driftFireflies?.(t);
+    gateGlow.intensity = 36 + Math.sin(t * 3.1) * 4;
+    const ex = r.toneMappingExposure, tm = r.toneMapping; r.toneMappingExposure = 1; r.toneMapping = THREE.NeutralToneMapping;   // Neutral keeps the dusk colors rich
+    if (probe) { r.info.autoReset = false; r.info.reset(); }
+    composer.render(dt);
+    if (probe) { probe({ calls: r.info.render.calls, triangles: r.info.render.triangles, points: r.info.render.points, programs: r.info.programs?.length, geometries: r.info.memory.geometries, textures: r.info.memory.textures }); probe = null; r.info.autoReset = true; }
+    r.toneMappingExposure = ex; r.toneMapping = tm;
+  }
+
+  function dispose() {
+    removeEventListener('pointermove', onMove);
+    document.body.classList.remove('titleLive');
+    // never free anything the game world is still using (kit pieces share some geometry, materials and textures)
+    const keepSet = new Set();
+    gameScene.traverse(o => { if (o.geometry) keepSet.add(o.geometry); for (const m of [].concat(o.material || [])) { keepSet.add(m); for (const k in m) if (m[k]?.isTexture) keepSet.add(m[k]); } });
+    const free = new Set();
+    scene.traverse(o => { if (o.geometry) free.add(o.geometry); for (const m of [].concat(o.material || [])) { free.add(m); for (const k in m) if (m[k]?.isTexture) free.add(m[k]); if (m.uniforms) for (const k in m.uniforms) if (m.uniforms[k].value?.isTexture) free.add(m.uniforms[k].value); } });
+    for (const x of free) if (!keepSet.has(x) && x.dispose) x.dispose();
+    composer.dispose(); bloom.dispose();
+    scene.clear();
+  }
+  return { update, dispose, scene, cam, setTime(v) { t = v; intro = 1; }, stats: () => new Promise(res => { probe = res; }) };
+}
+
+// Merge every still, single-material mesh into one mesh per (material, layout), baked in world space.
+// Runs once before the first draw, so the originals were never uploaded to the GPU.
+function bake(scene, live) {
+  scene.updateMatrixWorld(true);
+  const groups = new Map(), done = [];
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || o.material.isShaderMaterial && !o.userData.ol) return;
+    for (let p = o; p; p = p.parent) if (live.has(p)) return;
+    const g = o.geometry; if (g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return;
+    const key = [o.material.uuid, Object.keys(g.attributes).sort().join(','), !!g.index, o.castShadow, o.receiveShadow, o.renderOrder].join('|');
+    if (!groups.has(key)) groups.set(key, { o, list: [] });
+    const c = g.clone().applyMatrix4(o.matrixWorld); c.groups = []; groups.get(key).list.push(c); done.push(o);
+  });
+  for (const o of done) o.removeFromParent();
+  for (const { o, list } of groups.values()) {
+    const merged = list.length > 1 ? mergeGeometries(list, false) : list[0];
+    if (!merged) continue;
+    if (list.length > 1) for (const c of list) c.dispose();
+    const m = new THREE.Mesh(merged, o.material); Object.assign(m, { castShadow: o.castShadow, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder });
+    m.raycast = () => {}; scene.add(m);
+  }
+}
+
+// For automated checks: globalThis.tfTitle.state() -> { want, built }.
+globalThis.tfTitle = { state: () => ({ want, built: !!S }), cam: () => S?.cam, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };

@@ -1,0 +1,9 @@
+/* TITLESCENE: the title and hero list sit over the living 3D backdrop (js/title/titleScene.js), drawn on the game canvas.
+   The painted title image is retired; a dusk gradient only shows if the 3D scene can't start. */
+body #title,body #select{background:radial-gradient(ellipse at 70% 90%,#ff9d7a55,transparent 60%),linear-gradient(#241a55,#7d4fb4 55%,#f08fae 85%,#ffb184)}
+body.titleScene #title,body.titleScene #select{background:transparent}
+/* a soft shade behind the left-hand panel so the menu reads on the bright sky, nothing more */
+body.titleScene #title{background:linear-gradient(90deg,#140a2a66 0%,#140a2a33 28%,transparent 48%)}
+body.titleScene #select::before{background:#0a0c2a55}
+/* Settings / confirm opened from the title also sit over the backdrop: keep the game HUD hidden there too */
+body.titleScene #top,body.titleScene #bottom,body.titleScene #lootL,body.titleScene #bossBar,body.titleScene #dmg,body.titleScene #banner,body.titleScene #lowhp{visibility:hidden}
