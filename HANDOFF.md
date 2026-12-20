@@ -1678,3 +1678,12 @@ Branch `claude-fixes` (main merged in, incl. the class balance recalc split).
 - **Checked (headless Chrome, 1280x760):** Cataclysm, Floor Eruption, Flame Sweep, Magma Lob, Ember Rain; Class Master screen at the new spot and at the old spot (bench + lamp hidden, 40 pieces restored on close), mid-evolution; Bag pips, totals, hover preview, Stats tab fits without scrolling; altar filled (health 200 -> 218 from souls). No page errors; lint clean.
 - **Ratings:** forge warnings 9, safe tiles 9, Class Master marker 8.5 (reads well; small from the far game camera by nature), clear view 9, Class Master spot 9, bag gems 9, souls=all altar 9, stats panel 9.
 - **Needs owner review:** the hidden props pop out instantly (no fade); the warning yellow vs. the orange floor at real speed; whether Heart of the Tide is the center soul you want for tests (use `&altar=`).
+
+## Dec 19 (late) – Claude: the owner's Warrior model is in
+- **Model:** owner's Meshy "Blue Tide Knight" (rigged and animated in Meshy) → assets/models/hero_warrior.glb. 26.6 MB → 1.9 MB (textures 1024 webp, shape untouched, 9.7k triangles). MODELS key `heroWarrior`; all 5 Warrior forms in js/data/classLines.js use it until their own models arrive.
+- **Clips:** Idle_4 (idle), Running (run), and `cuts` that keep only the action part of Meshy's long clips (js/models.js, HEROCLIPS): basic attack = Left_Slash 0.5–1.35 s, Cleave = Triple_Combo_Attack 1.1–1.95, Spin = Double_Blade_Spin 0.5–1.8 looped (hips pinned, hip spin dropped since the game spins the hero), Jump Attack = Basic_Jump 1.5–2.7 (hips height pinned, the game does the arc), War Cry = Sword_Shout 0.5–1.7. Unused for now: Charged_Ground_Slam, Walking (saved for Emperor/Gladiator ultimates).
+- **Code:** heroModel.ability(id, seconds) plays a model's move for an ability (MODELS[key].abilities); main.js cast() calls it (HEROCLIPS). Any future class model gets moves the same way: add `cuts` and `abilities` to its MODELS entry.
+- **Dye:** tools/dyemap.py with hand fixes so the blue tunic is main, brown leather is trim, silver plate is metal.
+- **Grip:** the old one-handed grip carries over and sits in the fist; owner fine-tunes in the Grip Editor.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen · https://mordis524-ctrl.github.io/tidefall/?lab · https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen
+- Ratings: model in game 9, moves 8.5 (cut points picked from frame strips; owner judges real speed), grip 8.5, dye zones 8.5.

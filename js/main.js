@@ -511,6 +511,7 @@ function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}
   if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(wards,eff==='blinkImpact'?'E':k,st,a);
+  heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
   st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);}   // STONES: Echo, Thunderspin, Stormcaller's Crown
 

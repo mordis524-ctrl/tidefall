@@ -76,6 +76,9 @@ export function createHero(player) {
     hero.fist = fistOf(mdl.body, 'Right'); hero.fistL = fistOf(mdl.body, 'Left');
     for (const k in mdl.acts) { const a = mdl.acts[k]; a.enabled = true; a.setEffectiveWeight(k === 'idle' || (!mdl.acts.idle && k === 'run') ? 1 : 0); a.play(); }
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
+    // HEROCLIPS: ability moves (ab_*) play once on demand; walking and other extra clips stay off
+    for (const k in mdl.acts) if (k.startsWith('ab_') || !['idle', 'run', 'slash'].includes(k)) { const a = mdl.acts[k]; a.setLoop(k === 'ab_spin' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.stop(); }
+    hero.oneShot = null;
     hero.freeze = !mdl.acts.idle && !!mdl.acts.run;
     return true;
   }
@@ -99,6 +102,16 @@ export function createHero(player) {
     // the weapon model in the hero's hand right now (WEAPONS id), for look-alike previews (js/looks/puppet.js)
     get weaponId() { return WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look?.weapon] ? hero.look.weapon : 'oathblade'; },
     cast() { hero.castT = GRIPS.cast.seconds; },
+    // HEROCLIPS: play this model's move for an ability (MODELS[key].abilities, e.g. the Warrior's Sword Shout on War
+    // Cry). seconds = the ability's own duration, used when the model doesn't set one. Spin loops while spinning.
+    ability(id, seconds) {
+      const mdl = hero.mdl, spec = MODELS[hero.key]?.abilities?.[id]; if (!mdl || !spec) return;
+      const A = mdl.acts[spec[0]]; if (!A || spec[0] === 'ab_spin') return;
+      const dur = spec[1] || seconds || A.getClip().duration;
+      if (hero.oneShot && hero.oneShot.A !== A) hero.oneShot.A.stop();
+      A.reset(); A.setEffectiveTimeScale(A.getClip().duration / dur); A.setEffectiveWeight(1); A.play();
+      hero.oneShot = { A, t: dur };
+    },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor).
     // gear.armor is ignored: armor never changes the hero's body.
     setGear(gear) {
@@ -120,8 +133,15 @@ export function createHero(player) {
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;
+      // HEROCLIPS: a playing ability move or the spin loop takes over the body
+      if (hero.oneShot) { hero.oneShot.t -= dt; if (hero.oneShot.t <= 0) { const o = hero.oneShot.A; o.setEffectiveWeight(Math.max(0, o.getEffectiveWeight() - dt * 8)); if (o.getEffectiveWeight() <= 0) { o.stop(); hero.oneShot = null; } } }
+      const spinning = spin > 0 && A.ab_spin;
+      if (spinning) { if (!A.ab_spin.isRunning()) { A.ab_spin.reset(); A.ab_spin.play(); } A.ab_spin.setEffectiveWeight(1); }
+      else if (A.ab_spin?.isRunning()) { const w = A.ab_spin.getEffectiveWeight() - dt * 8; if (w <= 0) A.ab_spin.stop(); else A.ab_spin.setEffectiveWeight(w); }
+      const busy = spinning || (hero.oneShot && hero.oneShot.t > 0);
       const target = { run: walking ? 1 : 0, idle: walking ? 0 : 1, slash: slashing ? 1 : 0 };
       if (slashing) { target.run *= .25; target.idle *= .25; }
+      if (busy) { target.run = 0; target.idle = 0; if (A.slash && !slashing) A.slash.setEffectiveWeight(0); }
       const k = 1 - Math.exp(-dt * 12);
       for (const n of ['run', 'idle']) {
         if (!A[n]) continue; hero.weights[n] += (target[n] - hero.weights[n]) * k; A[n].setEffectiveWeight(hero.weights[n]);

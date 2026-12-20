@@ -6,7 +6,7 @@
 // tools/dyemap.py on its file for the dye map).
 //
 //   gender    the line's fixed gender in the alpha ('m' | 'f'); hero creation has no separate pick
-//   model     MODELS key of that form's body (stand-ins now: heroMKnight, heroF, heroMRobe)
+//   model     MODELS key of that form's body (Warrior: heroWarrior, the owner's model; stand-ins: heroF, heroMRobe)
 //   title     shown on the class-up title card ("Warrior" -> "Gladiator" -> "Champion")
 //   ultimate  placeholder for the form's new ultimate (designed later; the alpha keeps the class's current R)
 //   kit       per-form ability override, e.g. { R: 'gladiatorUlt', Q: 'brutalCleave' } (ABILITIES ids in
@@ -20,14 +20,14 @@ const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: { 
 export const CLASS_LINES = {
   warrior: {
     name: 'Warrior', gender: 'm',
-    start: form('warrior', 'Warrior', 'heroMKnight'),
+    start: form('warrior', 'Warrior', 'heroWarrior'),
     branches: {
       gladiator: { name: 'Gladiator', blurb: 'Arena fighter: wild sweeping blows and two weapons at once.',
-        advanced: form('gladiator', 'Gladiator', 'heroMKnight', { powers: ['dualWield', 'titanGrip'] }),
-        evolved: form('champion', 'Champion', 'heroMKnight', { powers: ['dualWield', 'titanGrip'] }) },
+        advanced: form('gladiator', 'Gladiator', 'heroWarrior', { powers: ['dualWield', 'titanGrip'] }),
+        evolved: form('champion', 'Champion', 'heroWarrior', { powers: ['dualWield', 'titanGrip'] }) },
       emperor: { name: 'Emperor', blurb: 'Commander in plate: rallies, shields and holds the line.',
-        advanced: form('emperor', 'Emperor', 'heroMKnight'),
-        evolved: form('warlord', 'Warlord', 'heroMKnight') },
+        advanced: form('emperor', 'Emperor', 'heroWarrior'),
+        evolved: form('warlord', 'Warlord', 'heroWarrior') },
     },
   },
   rogue: {

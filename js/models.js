@@ -17,6 +17,14 @@ const MODELS={
   heroF:{url:'assets/models/hero_f.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroM:{url:'assets/models/hero_m.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   heroFRobe:{url:'assets/models/hero_f_robe.glb',height:1.8,glow:0x2e2e2e,anims:HERO_F_ANIMS},heroMRobe:{url:'assets/models/hero_m_robe.glb',height:1.9,glow:0x2e2e2e,anims:HERO_M_ANIMS},
   // armor outfits (chest piece = the whole look): Meshy model rigged by Meshy, run clip borrowed from hero_m
+  // WARRIOR (owner's Meshy "Blue Tide Knight", rigged and animated in Meshy, Dec 19). Meshy clips carry long wind-ups
+  // and rests, so `cuts` keeps only the action part: [clip, start s, end s, {flat: pin the hips height, noHipTurn: drop the
+  // hips spin (the game spins the hero itself)}]. `abilities` = which cut each ability plays: [cut, seconds or 0 = the
+  // ability's own duration]. Every Warrior form uses it until its own model arrives.
+  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},
+    cuts:{slash:['Left_Slash',.5,1.35],ab_cleave:['Triple_Combo_Attack',1.1,1.95],ab_spin:['Double_Blade_Spin',.5,1.8,{flat:1,noHipTurn:1}],
+      ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7]},
+    abilities:{cleave:['ab_cleave',.5],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',0],warCry:['ab_shout',1.1]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
@@ -36,6 +44,12 @@ for(const [key,def] of Object.entries(MODELS)){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}
     for(const [k,src] of Object.entries(def.alias||{}))if(clips[src]&&!clips[k])clips[k]=clips[src];
+    // HEROCLIPS: cut the action part out of long Meshy clips (see heroWarrior)
+    for(const [k,[src,a,z,o={}]] of Object.entries(def.cuts||{})){const c=clips[src.toLowerCase()];if(!c)continue;
+      const sub=THREE.AnimationUtils.subclip(c,k,Math.round(a*30),Math.round(z*30),30);
+      for(const tr of sub.tracks)if(o.flat&&/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3)v[i+1]=v[1];}
+      if(o.noHipTurn)sub.tracks=sub.tracks.filter(tr=>!/hips\.quaternion$/i.test(tr.name));
+      clips[k]=sub;}
     const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
     def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;
     const extra=Object.entries(def.anims||{});
