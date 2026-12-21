@@ -1,3 +1,4 @@
+import {clearStops,chorus} from './chorus.js';
 import {streamers} from './streamers.js';
 import {renderer} from '../core.js';
 import {breeze} from './breeze.js';
@@ -176,10 +177,10 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land);
-  const draw=chart(env,trip);
+  const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env);
   env.kits.orison=song;env.types.orison=whale;
   env.brains.orison=createOrison(env,trip.state,fx);
@@ -189,7 +190,7 @@ export function createVale(env){
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
       const {x,z}=player.position,d=dist(x,z,den);
-      return (3.1+3.3*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
+      return (3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
         *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
     frameScale(zoom){
@@ -197,10 +198,10 @@ export function createVale(env){
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
-    reset(){land.cancel();trip.reset();},
+    reset(){if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
     update(dt,t,boss,won){
       trip.update(dt,boss,won);land.update();
-      wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
+      music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
 }

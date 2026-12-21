@@ -18,9 +18,9 @@ export function sightline(player,petals){
       '#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       float edge=length(valeOffset.xy*vec2(.85,1.));
       #ifndef USE_MAP
-        edge*=1.64;
+        edge*=2.05;
       #endif
-      if(valeOffset.z>.48 && valeOffset.w>-.42 && edge<4.4){
+      if(valeOffset.z>1.08 && valeOffset.w>-.42 && edge<4.4){
         float stipple=fract(dot(floor(gl_FragCoord.xy),vec2(.61,.37)));
         if(edge<2.15 || stipple>smoothstep(2.15,4.4,edge)) discard;
       }`);

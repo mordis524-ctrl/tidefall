@@ -36,6 +36,9 @@ export function chart({player,hud},journey){
         g.moveTo(u-3,v+8);g.lineTo(u-3,v-10);g.lineTo(u+12,v-5);g.lineTo(u-3,v);g.stroke();g.fill();
       }else if(dist(x,z,[c.x,c.z])<36)disc(c.x,c.z,3,p.rose);
     }
+    for(const [name,at] of s.instruments)if(dist(x,z,at)<24&&!s.heard.has(name)){
+      disc(...at,5,p.ink);disc(...at,3.6,p.light);
+    }
     for(const i of s.freed){const [a,b]=kites[i].end;disc(a,b,4.7,p.ink);disc(a,b,3.4,p.rose);}
     posts.forEach(([a,b],i)=>{
       disc(a,b,8.3,p.ink);disc(a,b,6,s.known.has(i)?p.sun:p.paper);
