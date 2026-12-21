@@ -193,7 +193,7 @@ export const PARTS = {
   seaSpray:['spray','foam'],
   tidalRocks:['rocks'],
   tidalBoulder:['rocks','shells'],
-  basaltPillar:['stone','seams'],
+  basaltPillar:['stone','seams','gems','glow'],
   reefGarden:['coral','fronds','shells','glow'],
   watchSpire:['stone','trim','roof','glow'],
   lilyPool:['water','rocks','pads','flowers','ripples'],

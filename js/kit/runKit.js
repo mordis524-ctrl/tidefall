@@ -4,14 +4,14 @@
 // (low on the camera side, so they never hide the hero), slag lumps, embers and smoke per room, and a second
 // lava sheet joined seamlessly to the caldera's so the lava reaches past the far rooms.
 import * as T from 'three';
-import { part, shapes } from './pieces.js';
+import { part } from './pieces.js';
+import { addLavaColumn } from './basaltPillar.js';   // BASALT
 import { basaltFloor } from './emberLook.js';
 import { emberDrift } from './emberKit.js';
 import { inPoly } from '../runs/runLayout.js';
 
-shapes.hexPrism ??= new T.CylinderGeometry(1, 1, 1, 6);
 function rand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const basaltA = '#3a2537', basaltB = '#4c2f43', hot = '#ff6a1c', gold = '#ffcf5a';
+const hot = '#ff6a1c', gold = '#ffcf5a';
 
 // Outer bank pieces (about 1 m each) of a set of overlapping floor polygons: the parts of each edge that are not
 // inside another polygon. Each piece carries its outward normal.
@@ -60,11 +60,9 @@ export const RUN_KIT = {
       const front = b.nz > .1 || b.poly >= rooms.length, cluster = front ? (r() < .5 ? 1 : 0) : 1 + Math.floor(r() * 2.4);
       for (let j = 0; j < cluster; j++) {
         const out = 1.4 + r() * 2.2 + j * .9, x = b.mx + b.nx * out + (r() - .5) * 1.2, z = b.mz + b.nz * out + (r() - .5) * 1.2;
-        const ht = front ? .2 + r() * .45 : (.8 + r() * (b.nz < -.35 ? 3 : 2.4)) * (j ? .6 : 1), rad = .55 + r() * .55, rot = r(), tall = !front && r() < .45;
+        const ht = front ? .2 + r() * .45 : (.8 + r() * (b.nz < -.35 ? 3 : 2.4)) * (j ? .6 : 1), rad = .55 + r() * .55, rot = r(); if (!front) r();   // (second draw kept: the layout's random order must not move)
         if (near(x, z, 1.1)) continue;
-        part(ctx, 'stone', 'hexPrism', rot < .5 ? basaltA : basaltB, x, -.34 + ht / 2, z, rad, ht + .3, rad, 'edged', rot * 6);
-        part(ctx, 'stone', 'hexPrism', '#553447', x, -.34 + ht + .16, z, rad * .9, .08, rad * .9, 'stone', rot * 6);
-        if (tall) part(ctx, 'glow', 'block', hot, x, -.34 + ht * .35, z, .07, ht * .5, rad * 1.75, 'light', Math.atan2(b.nx, b.nz) + Math.PI / 2);
+        addLavaColumn(ctx, x, -.49, z, rad, ht + .35, rot * 6, rot >= .5);   // BASALT
         part(ctx, 'glow', 'halo', '#e2400c', x, -.28, z, rad * 4.4, rad * 4.4, 1, 'halo', 0, 0, -Math.PI / 2);
       }
     }

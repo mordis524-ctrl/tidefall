@@ -5,6 +5,7 @@ import { workshopPieces } from '../zones/scenery.js';
 import {lamps,moving} from './accents.js';
 import { basaltFloor, lavaLayers, emberLight } from './emberLook.js';   // EMBERLOOK
 import { emberDrift } from './emberKit.js';   // EMBERLOOK
+import { addBasaltPillar } from './basaltPillar.js';
 import { inPoly, polyEdgeDist } from '../runs/runLayout.js';   // RUNS
 
 const metal='#473650',gold='#f79d36';
@@ -62,12 +63,7 @@ export const FIRE_KIT={
     part(ctx,'basalt','pillar','#4d3548',x,y-.46,z,1,.56,.96,'edged');
     part(ctx,'crust','pillar','#99463e',x,y-.17,z,.75,.035,.7);
   },
-  basaltPillar(ctx,{x,z,height=3.8,radius=1.3,angle=0,far=false,dark=true}){
-    const base=far?-1:ctx.heightAt(x,z);
-    part(ctx,'stone','pillar',dark?'#352340':'#502e55',x,height/2+base,z,radius,height,radius,'stone',angle);
-    part(ctx,'seams','pillar','#ff6227',x,height*.62+base,z,radius*.94,.13,radius*.94,'light',angle);
-    if(!far)ctx.circles.push({x,z,r:radius});
-  },
+  basaltPillar(ctx,o){ addBasaltPillar(ctx,o); },   // BASALT: js/kit/basaltPillar.js
   caldera(ctx){
     const r=mulberry32(851),k=ctx.scale||1;
     const bank=(ctx.walk||[[-18,-18],[18,-18],[18,18],[-18,18]]).map(([x,z])=>[x*k,z*k]);

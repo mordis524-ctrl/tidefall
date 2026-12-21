@@ -10,7 +10,7 @@ import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
 import { GROVE_KIT } from './kit/groveTree.js';   // LOOKSTD: look-standard prototype pieces (not used by live zones yet)
-import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass (not used by live zones yet)
+import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass (the town's grass)
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
 // Each builder gets (ctx, opts). It adds meshes to ctx.scene, registers collision in ctx.boxes / ctx.circles,
@@ -289,6 +289,13 @@ function tinted(mat, hex) {
   const key = mat.uuid + hex; if (tintCache.has(key)) return tintCache.get(key);
   const m = mat.clone(); if (m.color) m.color.multiply(new THREE.Color(hex)); tintCache.set(key, m); return m;
 }
+// Run a builder and give every mesh it adds to the scene the zone's paint finish.
+function paintNew(ctx, piece, run) {
+  const roots = [], track = e => roots.push(e.child);
+  ctx.scene.addEventListener('childadded', track);
+  try { run(); } finally { ctx.scene.removeEventListener('childadded', track); }
+  if (ctx.look) for (const root of roots) if (root.parent === ctx.scene) paintGroup(ctx, root, piece);
+}
 // Build one piece. Every piece can also take rot (degrees), scale and tint (a color multiplied over it),
 // even if its own builder knows nothing about them. force = always wrap it in its own group (the builder uses this to move pieces).
 export function buildPiece(ctx, piece, force = false) {
@@ -299,10 +306,7 @@ export function buildPiece(ctx, piece, force = false) {
     if(!ctx.look) { fn(ctx,piece); return null; }
     // Keep the fast path and its growing instance buffers. Only finish new roots.
     ctx.surface=piece.type==='townCobblestonePath'?'floor':'';
-    const roots=[], track=e=>roots.push(e.child);
-    ctx.scene.addEventListener('childadded',track);
-    try { fn(ctx,piece); } finally { ctx.surface=''; ctx.scene.removeEventListener('childadded',track); }
-    for(const root of roots) if(root.parent===ctx.scene) paintGroup(ctx,root,piece);
+    try { paintNew(ctx,piece,()=>fn(ctx,piece)); } finally { ctx.surface=''; }
     return null;
   }
   const [ax, az] = anchor || [0, 0];
@@ -338,7 +342,10 @@ export function newZoneContext(zone, base) {
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);
+  ctx.later = [];   // LOOKSTD: ground cover that waits until every collider is known (meadowGrass keepClear)
   for (const piece of zone.pieces) buildPiece(ctx, piece);
+  for (const { piece, run } of ctx.later) paintNew(ctx, piece, run);
+  ctx.later = null;
   lightZone(ctx.scene,ctx.look);
   return ctx;
 }

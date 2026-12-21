@@ -100,7 +100,8 @@ export const APPLEBELL_GREEN = {
     at('torch',-3.1,-23),at('torch',3.1,-23),
     at('banner',-6,-21,{color:'#e64b88',glow:'#410f40'}),
     at('banner',6,-21,{color:'#2599b5',glow:'#092c47'}),
-    {type:'grassAndFlowers',clumps:310,inside:270,extent:23,avoidTiles:network.map(({x,z})=>[x,z,1.45,1.425])},
+    // LOOKSTD: same spots and random numbers as the old grassAndFlowers; clumps keep off paths, stalls, the rabbit pen and the ponds
+    {type:'meadowGrass',look:'clumps',keepClear:true,fill:900,clumps:310,inside:270,extent:23,avoid:[[-20,9.5,3.2,3.6],[-19.45,20.4,2.2,1.8],[19.45,-20.5,2.2,1.8]],avoidTiles:network.map(({x,z})=>[x,z,1.45,1.425])},
     {type:'motes',count:160,color:[1.6,1.15,.5]},
     // Keep new scenery after the original random sequence.
     ...[-1,1].flatMap(s=>[

@@ -138,7 +138,7 @@ export function lavaLayers(k=1){
   const lava=new T.Mesh(plane,new T.MeshBasicMaterial({ map:base, color:new T.Color(1.35,1.02,.9) }));
   lava.position.y=-.34; meshes.push(lava);
   const top=new T.Mesh(plane,new T.MeshBasicMaterial({ map:crust, transparent:true, depthWrite:false }));
-  top.position.y=-.33; meshes.push(top);
+  top.position.y=-.33; top.renderOrder=-1; meshes.push(top);   // before every glow: otherwise one sheet hides the glows on the lava and the next does not (a hard dark line)
   for(const m of meshes)m.userData.part='lava';
   return { meshes, base, tick:t=>{ base.offset.set(.006*t,.011*t); crust.offset.set(-.0045*t,.0035*t); } };
 }

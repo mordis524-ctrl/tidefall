@@ -96,7 +96,7 @@ function finish(src,kind,paint,ctx,repaint) {
   const m=src.clone(), look=ctx.look;
   m.onBeforeCompile=src.onBeforeCompile;
   if(m.isShaderMaterial) m.uniforms={...src.uniforms};
-  if (kind==='leaf' && m.isMeshBasicMaterial) {
+  if (kind==='leaf' && (m.isMeshBasicMaterial || m.userData.unlit)) {
     const previous=m.onBeforeCompile;
     m.customProgramCacheKey=()=>src.customProgramCacheKey()+'-wind';
     m.onBeforeCompile=(sh,r)=>{

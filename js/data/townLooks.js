@@ -53,6 +53,7 @@ export const MEADOW = {
 // colors; root and tip push its ends further apart than MEADOW so clumps stand out from the painted ground.
 export const MEADOW_CLUMPS = {
   root: '#0b4a4a', tip: '#fff59a', shade: '#1a5a4c',
+  inShade: '#b2c9cc',                  // multiplies blades standing in a shadow (cool, never grey-black)
   radius: [.3, 1.05], gap: .98,        // clump size in metres; gap = how far apart (1 = touching)
   loose: .5,                           // share of the leftover spots that grow a small single tuft
   cards: 24, height: [.4, .92], tilt: .55,   // blade cards in the biggest clump, short edge / tall middle, lean back toward the camera (radians)

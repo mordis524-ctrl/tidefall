@@ -1,5 +1,5 @@
 // LOOKSTD: three town pieces rebuilt to the Tidefall look standard (docs/LOOK_STANDARD.md), next to the
-// grove tree (js/kit/groveTree.js). Not used by any live zone yet: compare them on look-test.html?row=3.
+// grove tree (js/kit/groveTree.js). Live: meadowGrass look:'clumps' in town. Compare them all on look-test.html?row=3.
 //  lanternPost   (was townLampPost)   painted paper lantern on a short chain (swings through ctx.anim.lanterns),
 //                                     teal pagoda cap with a gold finial, scroll arm, fluted post, stone plinth,
 //                                     warm ground pool; optional hanging flower basket (basket: true/false, default 1 in 3)
@@ -169,10 +169,22 @@ function prepare(){
     lsPlank:toonOf(new T.MeshStandardMaterial({map:makeTex(256,paintGrain),roughness:.92})),
     lsFlowers:flowers,lsLeaves:leaves,
     lsGrass:new T.MeshBasicMaterial({map:makeTex(256,paintBlades),alphaTest:.5,side:T.DoubleSide}),
-    lsFan:new T.MeshBasicMaterial({map:makeTex(256,paintFan),alphaTest:.5,side:T.DoubleSide}),
+    lsFan:shadedCards(makeTex(256,paintFan)),
     lsShade:new T.MeshBasicMaterial({map:paints.halo.map,transparent:true,depthWrite:false,opacity:.55}),
   });
   paints.lsWood.userData.castShadow=paints.lsPlank.userData.castShadow=true;
+}
+// Unlit foliage cards that still go cooler and darker inside a tree's or building's shadow.
+function shadedCards(map){
+  const m=new T.MeshLambertMaterial({map,alphaTest:.5,side:T.DoubleSide});
+  m.userData.unlit=true;   // js/graphics/materials.js: treat like an unlit leaf (wind only, no paint wash)
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.leafShade={value:new T.Color(MC.inShade)};
+    sh.fragmentShader='uniform vec3 leafShade;\n'+sh.fragmentShader.replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>').replace('#include <opaque_fragment>',
+      'outgoingLight=diffuseColor.rgb*mix(leafShade,vec3(1.),getShadowMask());\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey=()=>'lsShadedCards';
+  return m;
 }
 // Flower cards: the painted petals take the instance color; the centers (painted r=255,g=0) stay gold.
 export function flowerMaterial(map){
@@ -337,7 +349,7 @@ export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,
 // avoidTiles, the hero's start kept clear). keepRng: draw the shared zone random numbers exactly as the old
 // piece did, so it can replace grassAndFlowers without moving any later piece. Looks use their own random.
 // look: 'scatter' (default, single tufts) or 'clumps' (addMeadowClumps: full clumps with clear ground between them).
-export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidTiles,keepRng=true,density=1,seed=811,look='scatter'}){
+export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidTiles,keepRng=true,density=1,seed=811,look='scatter',keepClear=false,avoid=[],fill=0}){
   prepare();
   const {heightAt=()=>0,shoreZ=()=>999}=ctx,H=extent,spots=[];
   for(let k=0;k<clumps;k++){const cx=R(-60,60),cz=R(-60,24);if(Math.max(Math.abs(cx),Math.abs(cz))<H+1.5||cz>shoreZ(cx)-6)continue;for(let i=0;i<9;i++)spots.push([cx+R(-1.4,1.4),cz+R(-1.4,1.4)]);}
@@ -346,7 +358,31 @@ export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidT
   if(keepRng)for(let i=0,n=spots.length*7+fn*6;i<n;i++)rng();
   const ps=ctx.playerStart,clear=(x,z)=>!(ps&&Math.hypot(x-ps[0],z-ps[1])<3.2)&&
     !avoidTiles?.some(([cx,cz,hw,hd])=>Math.abs(x-cx)<=hw+.2&&Math.abs(z-cz)<=hd+.2);
-  if(look==='clumps')return addMeadowClumps(ctx,spots,clear,{density,seed});
+  if(look==='clumps'){
+    // How much room a clump has here, so it can shrink at a path edge or a stall instead of growing through it.
+    // keepClear: also stay off everything solid in the zone (waits for the whole zone when buildZone runs it);
+    // avoid: extra [x, z, half width, half depth] patches to leave bare (animal pens, ponds).
+    const room=(x,z)=>{
+      if(!clear(x,z))return 0;
+      const box=(x0,x1,z0,z1)=>Math.hypot(Math.max(x0-x,0,x-x1),Math.max(z0-z,0,z-z1));
+      let d=9;
+      for(const [cx,cz,hw,hd] of [...(avoidTiles||[]),...avoid])d=Math.min(d,box(cx-hw,cx+hw,cz-hd,cz+hd));
+      if(keepClear){
+        for(const c of ctx.circles||[])d=Math.min(d,Math.hypot(x-c.x,z-c.z)-c.r);
+        for(const b of ctx.boxes||[])d=Math.min(d,box(b.x0,b.x1,b.z0,b.z1));
+      }
+      return Math.max(0,d);
+    };
+    // fill: extra spots in loose drifts, from the piece's own random (the shared zone numbers stay as they were)
+    const more=mulberry32(seed+5);
+    for(let k=0;k<fill;k++){
+      const x=(more()*2-1)*extent,z=(more()*2-1)*extent;
+      if(more()<.35+.65*(.5+.5*Math.sin(x*.31+z*.17)*Math.sin(z*.27-x*.12)))spots.push([x,z]);
+    }
+    const run=()=>addMeadowClumps(ctx,spots,room,{density,seed});
+    if(keepClear&&ctx.later&&ctx.scene.isScene)ctx.later.push({piece:{type:'meadowGrass'},run});else run();
+    return;
+  }
   const random=mulberry32(seed);
   // Blade ramp from the zone look's verge (dark root -> sunlit tip), so each zone's grass matches its verges.
   const verge=ctx.look?.verge||MEADOW.fallback,main=new T.Color(verge.main),acc=new T.Color(verge.accent);
@@ -382,15 +418,17 @@ export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidT
 // The clumped meadow. Every few scatter spots become one clump: short dark blades round the edge, tall lit blades in the
 // middle, all tipped back toward the game camera so it sees their faces; a soft dark pool under each clump; flowers of
 // ONE color family on some clumps, plus a few loose petals. Numbers and colors: MEADOW_CLUMPS in js/data/townLooks.js.
-function addMeadowClumps(ctx,spots,clear,{density,seed}){
+function addMeadowClumps(ctx,spots,room,{density,seed}){
   const {heightAt=()=>0}=ctx,random=mulberry32(seed+17),o=new T.Object3D(),col=new T.Color();
   const verge=ctx.look?.verge||MEADOW.fallback,main=new T.Color(verge.main),acc=new T.Color(verge.accent);
   const root=new T.Color(MC.root),tip=new T.Color(MC.tip);
   const ramp=[main.clone().lerp(root,.4),main.clone().lerp(acc,.12),main.clone().lerp(acc,.5),acc.clone().lerp(tip,.12),acc.clone().lerp(tip,.6)];
   const loose=[],hearts=[];
   for(const [x,z] of spots){   // hearts keep their distance, so bare ground shows between clumps
-    if(!clear(x,z)||random()>density)continue;
-    const r=MC.radius[0]+random()**1.4*(MC.radius[1]-MC.radius[0]);
+    const free=room(x,z);
+    if(free<.22||random()>density)continue;
+    const r=Math.min(MC.radius[0]+random()**1.4*(MC.radius[1]-MC.radius[0]),free*1.05);
+    if(r<MC.radius[0]*.75){if(random()<MC.loose)loose.push([x,z]);continue;}
     if(hearts.every(h=>Math.hypot(h.x-x,h.z-z)>(h.r+r)*MC.gap))hearts.push({x,z,r});
     else if(random()<MC.loose&&hearts.every(h=>Math.hypot(h.x-x,h.z-z)>h.r*1.05))loose.push([x,z]);   // small tufts in the gaps
   }
@@ -398,6 +436,7 @@ function addMeadowClumps(ctx,spots,clear,{density,seed}){
   const make=(paint,n,name)=>{const m=new T.InstancedMesh(shapes.lsCard,paint,Math.max(1,n));m.count=0;m.userData.part=name;m.frustumCulled=false;ctx.scene.add(m);return m;};
   const add=(m,c)=>{o.updateMatrix();m.setMatrixAt(m.count,o.matrix);m.setColorAt(m.count++,c);};
   const shade=make(paints.lsShade,hearts.length,'shade'),grass=make(paints.lsFan,cards,'leaves'),flowers=make(paints.lsFlowers,hearts.length*14,'flowers');
+  grass.receiveShadow=true;
   for(const {x,z,r} of hearts){
     o.position.set(x,heightAt(x,z)+.1,z+.06);o.rotation.set(-Math.PI/2,0,0);o.scale.set(r*3.5,r*2.9,1);add(shade,col.set(MC.shade));
     const n=Math.round(MC.cards*r/MC.radius[1])+4,big=r/MC.radius[1];
