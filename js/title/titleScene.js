@@ -2,7 +2,9 @@
 // A fairytale keep on a sea cliff at magical dusk: lit windows, a waterfall pouring into a gently rolling sea,
 // blossom trees with lanterns, glowing flowers, drifting petals and motes, sky lanterns rising over the water,
 // painted cel clouds, stars and a crescent moon, and a lighthouse on its own rock sweeping its beam over the sea
-// (js/title/lighthouse.js). The camera drifts slowly on its own (no mouse lean: the owner found it disorienting).
+// (js/title/lighthouse.js) whose beam glints across the water as it sweeps. Depth pieces (js/title/titleDepth.js): foam,
+// spray and mist where the waterfall lands, dark soft-focus branches and grass at the frame edges, fireflies by the lens.
+// The camera drifts slowly on its own in a long loop (no mouse lean: the owner found it disorienting).
 //
 // Wiring (both tagged TITLESCENE):
 //   js/menus.js  calls titleBackdrop(true/false) as screens change, and disposeTitleScene() when a game starts.
@@ -13,13 +15,15 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { CopyShader } from 'three/addons/shaders/CopyShader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { KIT } from '../kit.js';
 import { toonOf, scene as gameScene } from '../core.js';
 import { makeLighthouse } from './lighthouse.js';
 import { makeButterfly } from '../fx/butterflyLook.js';
-import { U, FOG, makeSky, makeSea, makeCliff, makeFoam, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, soft } from './titleArt.js';
+import { makeFallFoot, makeSpray, makeNearLayer } from './titleDepth.js';
+import { U, FOG, makeSky, makeSea, makeCliff, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, soft } from './titleArt.js';
 
 let want = false, S = null;            // S = the built scene (null until the title first shows)
 
@@ -62,7 +66,8 @@ function build(renderer) {
 
   // ---------- sky, sea, clouds
   const sky = makeSky(SUN, MOON); scene.add(sky);
-  scene.add(makeSea(SUN));
+  const seaBeam = { lhPos: { value: new THREE.Vector2(LIGHT[0], LIGHT[1]) }, beamAng: { value: 0 }, beamK: { value: 1 } };   // the beam's glint on the water
+  scene.add(makeSea(SUN, seaBeam));
   const clouds = makeClouds([
     [-.62, .045, 600, 150, 1, .0016], [-.2, .07, 620, 120, 2, .0012], [.12, .1, 640, 170, 3, .001],
     [.5, .05, 600, 140, 4, .0014], [-.95, .12, 640, 190, 5, .001], [.75, .16, 650, 150, 6, .0012], [-.4, .2, 660, 110, 7, .0018], [.3, .26, 680, 130, 8, .0009],
@@ -76,7 +81,7 @@ function build(renderer) {
   }
   // the lighthouse on its own rock (js/title/lighthouse.js)
   { const c = makeCliff({ radius: 6.2, height: 6, seed: 29, flare: 1.5, sea: 2, grass: '#6aa87a' }); c.position.set(LIGHT[0], -2, LIGHT[1]); c.rotation.y = 1.1; scene.add(c); }
-  const lh = makeLighthouse({ x: LIGHT[0], z: LIGHT[1], top: 4.3, yaw: -.25, scale: 1.25 }); scene.add(lh.group, lh.world);
+  const lh = makeLighthouse({ x: LIGHT[0], z: LIGHT[1], top: 4.3, yaw: -.25, scale: 1.25, sea: seaBeam }); scene.add(lh.group, lh.world);
 
   // ---------- the keep on its cliff
   const top = CLIFF_H + .35;
@@ -106,8 +111,10 @@ function build(renderer) {
   const fall = makeWaterfall({ x: wx, z: wz, top: top - .25, width: 3.2, out: [Math.cos(wa), 0, Math.sin(wa)], drop: top + .4 });
   scene.add(fall);
   const foot = [wx + Math.cos(wa) * 3.2, wz + Math.sin(wa) * 3.2];
-  scene.add(makeMist(foot[0], foot[1], 16, 2.4));
-  { const pts = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * 6.283; pts.push([Math.cos(a) * 1.6, Math.sin(a) * 1.1]); } const f = makeFoam(pts, 3); f.position.set(foot[0], .3, foot[1]); f.rotation.y = -wa; scene.add(f); }
+  // where it lands: a churning foam pool with ripple rings, spray thrown up and out, and mist billowing off it
+  scene.add(makeFallFoot(foot[0] - Math.cos(wa) * .6, foot[1] - Math.sin(wa) * .6, 4.4));
+  scene.add(makeSpray(foot[0], foot[1], [Math.cos(wa), Math.sin(wa)], 150, 3.2));
+  scene.add(makeMist(foot[0] + Math.cos(wa) * 1.2, foot[1] + Math.sin(wa) * 1.2, 34, 3.4));
 
   // ---------- foreground: two grassy headlands framing the view
   const FR = [23, 15], FL = [-13, 17];
@@ -123,7 +130,7 @@ function build(renderer) {
   scene.add(makeFlowers(70, onTop(CASTLE[0], CASTLE[1], 11.5, top), ['#5ff7ff', '#ff7ccf', '#ffd36a']));
 
   // ---------- life in the air
-  const petals = makePetals(220, [[-30, 0, -30], [80, 30, 80]]); scene.add(petals);
+  const petals = makePetals(220, [[-30, 0, -30], [80, 30, 62]])   /* stops short of the lens: no big blurry petal blobs */; scene.add(petals);
   const motes = makeMotes([
     { c: [CASTLE[0], top, CASTLE[1] + 4], r: 14, n: 60, color: '#ffd27a', h: 10 },
     { c: [FR[0] - 2, fgTop, FR[1]], r: 9, n: 40, color: '#ffc46a', h: 6 },
@@ -149,27 +156,46 @@ function build(renderer) {
   const live = new Set([fly.root, ...lh.live, ...anim.banners.map(b => b.m), ...anim.torches.flatMap(tc => [tc.fl, tc.sp]), skyLanterns, clouds]);   // tree lanterns hang still here
   bake(scene, live);
 
+  // ---------- the near layer: dark soft-focus branches and grass at the frame edges + fireflies by the lens (js/title/titleDepth.js).
+  // Added after the bake and the toon pass on purpose: it is unlit and moves with the camera.
+  const near = makeNearLayer(); scene.add(near.root);
+
   // ---------- post: own bloom pass on the shared renderer
   const size = renderer.getSize(new THREE.Vector2());
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .68, .5, .95);   // Dec 20: a little more glow on windows, lamps, the lighthouse composer.addPass(bloom); composer.addPass(new OutputPass());
+  // The scene's colors were tuned drawing straight to the screen (kit materials tone map + encode in their shaders, the
+  // hand-made shaders write their colors as is). To keep exactly that look under bloom, the composer's buffers are
+  // flagged so three.js treats them like the screen (isXRRenderTarget: tone mapping + sRGB happen in each material, as
+  // before), and the last pass is a plain copy instead of OutputPass (which would encode a second time and wash it out).
+  for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.isXRRenderTarget = true; rt.texture.colorSpace = renderer.outputColorSpace; }
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .5, .45, .95);   // glow on windows, lamps, the lighthouse, fireflies, foam
+  composer.addPass(bloom); composer.addPass(new ShaderPass(CopyShader));
   let w = 0, h = 0;
 
-  // ---------- camera: slow drift around a fixed view and a gentle push-in on open (no mouse lean)
+  // ---------- camera: a slow looping drift across the view and a gentle push-in on open (no mouse lean).
+  // One loop takes DRIFT seconds: the camera glides side to side on a flat ellipse (a little closer as it crosses the
+  // middle) while its aim follows part of the way, so near things slide against far ones. Sine paths: it eases at the
+  // ends and never jerks. The near layer lags the camera by NEAR_LAG of that drift (parallax at the frame edges).
   const base = new THREE.Vector3(-3, 9, 40), look = new THREE.Vector3(14, 11, -40);
+  const DRIFT = 96, SWAY = 4.2, NEAR_LAG = .1;
   let t = 0, intro = 0, probe = null;
-  const tmp = new THREE.Vector3();
+  const tmp = new THREE.Vector3(), drift = new THREE.Vector3();
   document.body.classList.add('titleLive');
 
   function update(dt, r) {
     t += dt; intro = Math.min(1, intro + dt / 5); U.time.value = t;
-    r.getSize(size); if (size.x !== w || size.y !== h) { w = size.x; h = size.y; composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    r.getSize(size); if (size.x !== w || size.y !== h) { w = size.x; h = size.y; composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+      U.px.value = r.getDrawingBufferSize(tmp).y / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))); }   // point sprites keep their real size
     // wide screens see more; narrow ones pull back a bit so the keep stays in frame
-    const back = Math.max(0, 1.6 - cam.aspect) * 14;
+    const back = Math.max(0, 1.6 - cam.aspect) * 22;
+    const sway = SWAY * THREE.MathUtils.clamp((cam.aspect - 1.1) / .68, .45, 1);   // narrow screens drift less, so the lighthouse never leaves the frame
     const e = 1 - Math.pow(1 - intro, 3);
-    cam.position.set(base.x + Math.sin(t * .045) * 3.2 - back * .3, base.y + Math.sin(t * .07) * .5 + (1 - e) * 1.6, base.z + Math.cos(t * .045) * 1.4 + (1 - e) * 7 + back);
-    tmp.copy(look); tmp.x += Math.sin(t * .03) * 1.2 - back * .9;
+    const a = t / DRIFT * Math.PI * 2;
+    drift.set(Math.sin(a) * sway, Math.sin(a * 2 + .6) * .4, -Math.cos(a * 2) * .9 + Math.cos(a) * .5);
+    cam.position.set(base.x - back * .3, base.y + (1 - e) * 1.6, base.z + (1 - e) * 7 + back).add(drift);
+    tmp.copy(look); tmp.x += Math.sin(a) * sway * .45 - back * .55; tmp.y += Math.sin(a * 2 + .6) * .25;
     cam.lookAt(tmp);
+    near.root.position.copy(cam.position).addScaledVector(drift, -NEAR_LAG); near.root.quaternion.copy(cam.quaternion); near.update(t, cam);
     sky.position.copy(cam.position);
     clouds.userData.update(t, cam); skyLanterns.userData.update(t);
     lh.update(t, cam);
@@ -196,7 +222,7 @@ function build(renderer) {
     composer.dispose(); bloom.dispose();
     scene.clear();
   }
-  return { update, dispose, scene, cam, setTime(v) { t = v; intro = 1; }, stats: () => new Promise(res => { probe = res; }) };
+  return { update, dispose, scene, cam, bloom, setTime(v) { t = v; intro = 1; }, stats: () => new Promise(res => { probe = res; }) };
 }
 
 // Merge every still, single-material mesh into one mesh per (material, layout), baked in world space.
@@ -223,4 +249,4 @@ function bake(scene, live) {
 }
 
 // For automated checks: globalThis.tfTitle.state() -> { want, built }.
-globalThis.tfTitle = { state: () => ({ want, built: !!S }), cam: () => S?.cam, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };
+globalThis.tfTitle = { state: () => ({ want, built: !!S }), cam: () => S?.cam, bloom: () => S?.bloom, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };

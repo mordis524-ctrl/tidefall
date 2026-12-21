@@ -24,7 +24,7 @@ function stripeTexture() {
 
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .8, ...extra });
 
-export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1 }) {
+export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null }) {   // sea = the sea's beam uniforms (glint on the water)
   const group = new THREE.Group(); group.position.set(x, top, z); group.rotation.y = yaw; group.scale.setScalar(scale);
   const stone = mat('#7d6a86'), stoneDark = mat('#5a4a66'), copper = mat('#2f8f86'), iron = mat('#2a2236'), cream = mat('#f1e4cc');
   const add = (geo, m, px = 0, py = 0, pz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; o.receiveShadow = true; group.add(o); return o; };
@@ -94,8 +94,10 @@ export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1 }) {
   const beamMat = new THREE.ShaderMaterial({
     uniforms: { k: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: `varying float vA;varying vec3 vN;varying vec3 vV;void main(){vA=uv.y;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform float k;varying float vA;varying vec3 vN;varying vec3 vV;void main(){float along=vA;float edge=pow(abs(dot(normalize(vN),normalize(vV))),1.6);
-      float a=pow(along,1.6)*edge*.7*k;gl_FragColor=vec4(vec3(1.0,.82,.5)*a,a);}`,
+    // guarded: a zero-length normal near the apex gave NaN, which the title's bloom smeared into big black blocks
+    fragmentShader: `uniform float k;varying float vA;varying vec3 vN;varying vec3 vV;void main(){float along=clamp(vA,0.0,1.0);
+      vec3 nn=vN/max(length(vN),1e-4),vv=vV/max(length(vV),1e-4);float edge=pow(min(abs(dot(nn,vv)),1.0)+1e-5,1.6);
+      float a=pow(along+1e-5,1.6)*edge*.7*k;a=a>0.0?min(a,1.0):0.0;gl_FragColor=vec4(vec3(1.0,.82,.5)*a,a);}`,
   });
   const LEN = 70, beamGeo = new THREE.ConeGeometry(7, LEN, 24, 1, true);   // apex at +y; uv.y = 1 at the apex
   beamGeo.translate(0, -LEN / 2, 0); beamGeo.rotateZ(Math.PI / 2);          // apex at the lamp, opening toward +x
@@ -118,11 +120,12 @@ export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1 }) {
     tmp.set(x, top + lampY * scale, z); dir.copy(cam.position).sub(tmp); const toCam = Math.atan2(-dir.z, dir.x) - yaw;
     const face = Math.max(Math.cos(spin - toCam), Math.cos(spin + Math.PI - toCam));
     const f = Math.pow(Math.max(0, face), 18);
-    lamp.scale.setScalar(2.4 + f * 7); lamp.material.opacity = .85 + f * .15;
-    halo.material.opacity = .45 + f * .45; halo.scale.setScalar(9 + f * 10);
+    lamp.scale.setScalar(2.4 + f * 4.2); lamp.material.opacity = .85 + f * .15;   // Dec 20: gentler flare now the bloom really runs
+    halo.material.opacity = .4 + f * .3; halo.scale.setScalar(9 + f * 7);
     beamMat.uniforms.k.value = .85 + .15 * Math.sin(t * 2.3);
     shimmer.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z);
     shimmer.material.uniforms.k.value = .6 + f * .9;
+    if (sea) { sea.beamAng.value = spin + yaw; sea.beamK.value = .85 + .15 * Math.sin(t * 2.3) + f * .6; }
   }
   return { group, world, update, live: [beam, lamp, halo, shimmer, world] };
 }
