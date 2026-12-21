@@ -163,7 +163,9 @@ export function cycleVolume() {
   dispatchEvent(new Event('tf-volume'));
   return vol;
 }
-export function volumeLabel() { return vol >= .75 ? '🔊 Sound' : vol > 0 ? '🔉 Sound' : '🔇 Muted'; }
+export function volumeLabel() { return vol > 0 ? 'Sound' : 'Muted'; }
+// The HUD button's drawn icon (a name from js/ui/icons.js) for the current volume.
+export function volumeIcon() { return vol >= .75 ? 'soundHigh' : vol > 0 ? 'soundLow' : 'soundOff'; }
 export function getVolume() { return vol; }
 // The shared audio context (null until the player's first click or key press). Music uses it too.
 export function audioContext() { return ctx; }

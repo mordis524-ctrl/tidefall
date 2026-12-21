@@ -8,6 +8,7 @@ import { PALETTE, PARTS, labelOf } from './kitInfo.js';
 import { saveZone, listZones, downloadZone, readZoneFile, PRESET_NAMES, LEVEL_SIZES, newLevel } from './zoneStore.js';
 import { toonOf } from './core.js';
 import { installAnimationPicker } from './animationPicker.js';
+import { icon } from './ui/icons.js';   // ICONS: turn / reset / remove / play buttons
 
 const $ = id => document.getElementById(id);
 const SNAP = .5, snap = v => Math.round(v / SNAP) * SNAP;
@@ -107,7 +108,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
       else if (Array.isArray(v) && v.every(n => typeof n === 'number')) h += `<label>${nice(k)}<input data-k="${k}" data-arr="1" type="text" value="${v.join(', ')}"></label>`;
     }
     if (!e.whole) {
-      h += `<label>Turn<span class="row2"><button type="button" id="edRotL">⟲ 45°</button><button type="button" id="edRotR">45° ⟳</button></span></label>`;
+      h += `<label>Turn<span class="row2"><button type="button" id="edRotL">${icon('rotL')} 45°</button><button type="button" id="edRotR">45° ${icon('rotR')}</button></span></label>`;
       h += `<label>Size <b id="edScV">${(pc.scale || 1).toFixed(2)}</b><input id="edSc" type="range" min="0.25" max="3" step="0.05" value="${pc.scale || 1}"></label>`;
     }
     // one color row per part (or one for the whole piece): swatches, a full picker, and reset
@@ -115,7 +116,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
       const cur = pc.colors?.[part];
       h += `<div class="edColor" data-part="${part}"><span class="edColorName">${part === 'all' ? 'Color' : nice(part)}</span>
         <div class="edSw">${SWATCHES.map(c => `<button type="button" class="sw${cur === c ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}
-        <input type="color" value="${cur || '#ffffff'}" title="Pick any color"><button type="button" class="reset" title="Back to the original colors">✕</button></div></div>`;
+        <input type="color" value="${cur || '#ffffff'}" title="Pick any color"><button type="button" class="reset" title="Back to the original colors" aria-label="Reset colors">${icon('close')}</button></div></div>`;
     }
     if (pc.hue) h += `<button type="button" id="edHueX">Remove old color shift</button>`;
     if (pc.tint) h += `<button type="button" id="edTintX">Remove old tint</button>`;
@@ -178,7 +179,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
     for (const e of entries) {
       if (!e.whole) continue;
       const row = document.createElement('div'); row.className = 'wrow';
-      row.innerHTML = `<span>${labelOf(e.piece.type)}</span><button type="button" title="Remove">✕</button>`;
+      row.innerHTML = `<span>${labelOf(e.piece.type)}</span><button type="button" title="Remove" aria-label="Remove">${icon('close')}</button>`;
       row.querySelector('span').onclick = () => select(e);
       row.querySelector('button').onclick = () => { select(e); deleteSelected(); };
       list.appendChild(row);
@@ -322,6 +323,7 @@ export function startEditor({ scene, camera, dom, BASE, ZONE, player, toast }) {
   // ---------- top bar ----------
   $('edUndo').onclick = doUndo;
   $('edSave').onclick = () => save();
+  $('edPlay').insertAdjacentHTML('afterbegin', icon('play') + ' ');
   $('edPlay').onclick = () => { save(true); location.href = '?zone=custom:' + zone.id + '&play'; };
   $('edDown').onclick = () => { save(true); downloadZone(zone); };
   $('edLoad').onclick = () => $('edFile').click();

@@ -45,7 +45,7 @@ body #title:after{display:none}
  background:linear-gradient(166deg,#56372f 6%,#93623c 26%,#715036 30%,#b18046 52%,#5c3930 55%,#86603b 76%,#56372f 92%);
  background-clip:text;color:transparent;-webkit-text-stroke:1px #603524;filter:drop-shadow(0 2px #ffe5a0)}
 #title .menu{width:100%;gap:1.6vh;margin-top:0;animation:none}
-#title .menu:before,#pause h2:after{content:'◆';display:block;color:#a36b38;text-align:center;font:18px/1.2 Georgia;
+#title .menu:before,#pause h2:after{content:'';display:block;color:#a36b38;text-align:center;font:18px/1.2 Georgia;
  background:linear-gradient(90deg,transparent 10%,#9f6946 43%,transparent 43% 57%,#9f6946 57%,transparent 90%) center/100% 2px no-repeat}
 #pause h2{font-size:clamp(48px,4vw,74px)}
 #title button small{font:700 var(--fine)/1.2 Nunito;opacity:1;margin:0}
@@ -80,7 +80,7 @@ body #title:after{display:none}
 #cClass button :is(b,small,span){color:inherit;font:700 var(--fine)/1.2 Nunito}
 #cClass button b{font-size:var(--action)}
 #cClass button.on b{color:#ffde89;font-size:1.45em}
-#cClass button.on:before{content:'⚔';font:80px Georgia;color:#f6c979}
+/* class glyph: drawn per class in js/menus.js (.clIcon, css/icons.css) */
 #cClass button:disabled span{color:#285c51}
 
 /* Close-ups retain the game's camera and avoid rectangles. */

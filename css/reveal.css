@@ -62,7 +62,7 @@ body #treasure.screen button:is(.coffer,.relic):not(#cHair button){
  border:4px solid var(--glint);box-shadow:inset 0 0 0 3px #38243d,inset 0 0 0 5px #e5bc7c,0 5px #321d37,0 10px 12px #130a1d99;
  font-size:clamp(62px,7vw,126px);
 }
-.face:before,.face:after{content:'✦';position:absolute;inset:5% 0 auto;color:var(--glint);font:700 var(--fine)/1 Georgia}
+.face:before,.face:after{content:'';position:absolute;inset:5% 0 auto;color:var(--glint);font:700 var(--fine)/1 Georgia}
 .face:after{top:auto;bottom:5%}
 .relic .front{transform:rotateY(180deg);background:radial-gradient(ellipse,#fffadb,#ebbd79 68%,#915632)}
 .relic .front:before,.relic .front:after{color:#76432d}

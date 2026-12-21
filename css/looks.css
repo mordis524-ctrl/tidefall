@@ -48,7 +48,7 @@ body:has(#wardrobe.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#tre
  background:linear-gradient(166deg,#56372f 6%,#93623c 26%,#715036 30%,#b18046 52%,#5c3930 55%,#86603b 76%,#56372f 92%);
  background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 2px #ffe5a0)}
 #classUpCard span{font:700 var(--body) Nunito;color:#20524c}
-#classUpCard span:before,#classUpCard span:after{content:' ◆ ';color:#a36b38}
+#classUpCard span:before,#classUpCard span:after{color:#a36b38}   /* drawn diamond: css/icons.css */
 #classUpCard.go{animation:cuCard 4.2s ease-out both}
 @keyframes cuCard{0%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.86)}
  10%{opacity:1;transform:translateX(-50%) scale(1.04)}16%{transform:translateX(-50%) scale(1)}

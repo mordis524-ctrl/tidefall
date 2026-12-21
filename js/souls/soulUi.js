@@ -5,6 +5,7 @@ import { SOULS, SOUL_ORDER, SOUL_RARITY, soulText } from '../data/souls.js';
 import { ENEMIES } from '../data/enemies.js';
 import { soulState, owns, rankOf, place, rankUp, rankCost, release, releaseValue, forSale, buy, onAltar } from './soulState.js';
 import { sfx } from '../audio.js';
+import { icon } from '../ui/icons.js';   // ICONS: soul orb glyphs, essence and boss-token marks
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 const SAYINGS = [
@@ -22,7 +23,7 @@ export function createSoulUi(hooks) {
 
   function orb(id, { dark = false, big = false, unknown = false } = {}) {
     const d = SOULS[id], c = SOUL_RARITY[d.rarity].color;
-    return `<span class="soulOrb${dark ? ' dark' : ''}${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true"><i>${unknown ? '?' : d.glyph}</i></span>`;
+    return `<span class="soulOrb${dark ? ' dark' : ''}${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true"><i>${unknown ? '?' : icon(d.icon)}</i></span>`;
   }
   const nameOf = id => SOULS[id].name;
   const rar = id => SOUL_RARITY[SOULS[id].rarity];
@@ -36,7 +37,7 @@ export function createSoulUi(hooks) {
         <div class="ball" aria-hidden="true"><b></b></div>
         <div><h2>${town ? 'The Spirit Medium' : 'Soul Altar'}</h2>
         <p class="say">${town ? '“' + SAYINGS[saying % SAYINGS.length] + '”' : 'The altar travels with you. Visit the Spirit Medium in Applebell Green to swap, rank or trade souls.'}</p></div>
-        <div class="purse"><span title="Spirit essence: release souls you don't need">✧ ${s.essence} essence</span><span title="Boss tokens: one for every boss you defeat">◈ ${s.tokens} boss tokens</span></div>
+        <div class="purse"><span title="Spirit essence: release souls you don't need">${icon('essence')}${s.essence} essence</span><span title="Boss tokens: one for every boss you defeat">${icon('token')}${s.tokens} boss tokens</span></div>
       </header>
       <nav class="soulTabs" role="tablist">${tabs.map(([id, n]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}" class="cl${tab === id ? ' on' : ''}">${n}</button>`).join('')}</nav>
       <section class="soulPane">${tab === 'altar' ? altar(h, s, town) : tab === 'medium' ? medium(h, s, town) : tab === 'trade' ? trade(h, s, town) : codex(h, s)}</section>`;
@@ -88,8 +89,8 @@ export function createSoulUi(hooks) {
           <span class="rk">Rank ${ROMAN[r]} · ${n} held${onAltar(h, id) ? ' · on altar' : ''}</span>
           <small>${esc(soulText(id, r))}</small>
           ${c ? `<small class="next">Next rank: ${esc(soulText(id, r + 1))}</small>` : '<small class="next">Fully awakened</small>'}</div>
-          <div class="acts">${c ? `<button type="button" data-rank="${id}" ${can ? '' : 'disabled'} title="${c.copies} extra cop${c.copies === 1 ? 'y' : 'ies'} + ${c.essence} essence">Rank up · ${c.copies} + ✧${c.essence}</button>` : ''}
-          ${val ? `<button type="button" class="alt" data-free="${id}" ${n === 1 && onAltar(h, id) ? 'disabled' : ''}>Release · +✧${val}</button>` : ''}</div></article>`;
+          <div class="acts">${c ? `<button type="button" data-rank="${id}" ${can ? '' : 'disabled'} title="${c.copies} extra cop${c.copies === 1 ? 'y' : 'ies'} + ${c.essence} essence">Rank up · ${c.copies} + <span class="icTxt">${icon('essence', { cls: 'inherit' })}${c.essence}</span></button>` : ''}
+          ${val ? `<button type="button" class="alt" data-free="${id}" ${n === 1 && onAltar(h, id) ? 'disabled' : ''}>Release · +<span class="icTxt">${icon('essence', { cls: 'inherit' })}${val}</span></button>` : ''}</div></article>`;
       }).join('')}</div>`;
   }
 
@@ -103,7 +104,7 @@ export function createSoulUi(hooks) {
         if (!met) return `<article class="soulCard unknown">${orb(id, { dark: true, unknown: true })}<div><b>???</b><small>A spirit you have not met yet.</small></div></article>`;
         return `<article class="soulCard" style="--c:${rar(id).color}">${orb(id)}<div><b>${esc(d.name)}</b><span class="rk">${rar(id).name} · ${owns(h, id) ? s.owned[id] + ' held' : 'not owned'}</span>
           <small>${esc(soulText(id, 1))}</small></div>
-          <div class="acts"><button type="button" data-buy="${id}" ${s.tokens >= d.price ? '' : 'disabled'}>Trade · ◈${d.price}</button></div></article>`;
+          <div class="acts"><button type="button" data-buy="${id}" ${s.tokens >= d.price ? '' : 'disabled'}>Trade · <span class="icTxt">${icon('token', { cls: 'inherit' })}${d.price}</span></button></div></article>`;
       }).join('')}</div>`;
   }
 

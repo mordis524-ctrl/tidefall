@@ -8,6 +8,7 @@ import { STONEWORDS, STONEWORD_ORDER } from '../data/stonewords.js';
 import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword, discover, fitSockets } from './stoneRules.js';
 import { stonePicture } from './stoneArt.js';
 import { picture } from '../itemArt.js';
+import { icon } from '../ui/icons.js';   // ICONS: empty-slot ghost, stoneword mark
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -46,7 +47,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
     slot.setAttribute('aria-label', w.name);
     slot.onpointerenter = e => onTip?.(w, e); slot.onpointerleave = () => ctx.tip?.hide();
     if (onWeapon) slot.onclick = onWeapon; else slot.classList.add('still');
-  } else { slot.innerHTML = '<span class="ghost">🗡️</span>'; slot.classList.add('empty'); }
+  } else { slot.innerHTML = `<span class="ghost">${icon('sword')}</span>`; slot.classList.add('empty'); }
   const info = el('div', 'wInfo');
   info.append(el('b', 'wName', w ? w.name : 'No weapon'));
   if (w) info.lastChild.style.color = w.rar === 'common' ? '#6b5560' : RAR[w.rar].c;
@@ -66,7 +67,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   }
   info.append(sockets);
   const id = activeStoneword(w);
-  if (id) info.append(el('div', 'wWord', '✦ ' + STONEWORDS[id].name));
+  if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name); info.append(ww); }
   if (w?.powerName) info.append(el('div', 'wPower', w.powerName + ': ' + w.powerText));
   box.append(slot, info);
 }

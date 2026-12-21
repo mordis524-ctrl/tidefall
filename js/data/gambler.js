@@ -38,6 +38,6 @@ export const TREASURE_REVEAL = {
 // Read-only labels for the individual slot cards; consume the existing name pools.
 export const GAMBLER_SLOTS = [
   { id: 'weapon', name: SLOTS.weapon.n, icon: SLOTS.weapon.i, names: SLOTS.weapon.names, cost: GAMBLER.costBySlot.weapon },
-  { id: 'stone', name: 'Tidestone', icon: '◆', names: [], cost: GAMBLER.costBySlot.stone },
+  { id: 'stone', name: 'Tidestone', icon: 'gem', names: [], cost: GAMBLER.costBySlot.stone },
 ];
 export const BOSS_REWARD_EXAMPLE = { id: TREASURE_REVEAL.signatureLootId, ...NAMED.lastWatch };

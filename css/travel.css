@@ -15,6 +15,7 @@
   color:#ffeca5;background:radial-gradient(circle at 40% 25%,#73ac79,#31534d 80%);border:1px solid #e5d49b;text-shadow:0 2px 3px #1a1734}
 .drownedKeep .travelIcon{color:#c5f4ec;background:radial-gradient(circle at 45% 20%,#538eaa,#31405e 80%)}
 .iceCaverns .travelIcon{color:#e2faff;background:radial-gradient(circle at 45% 20%,#91c8e9,#43518b 80%)}
+.emberDepths .travelIcon{color:#ffd08a;background:radial-gradient(circle at 45% 20%,#c8683a,#55222e 80%)}
 .travelText{display:grid;gap:4px;min-width:0}
 .travelText b{font:700 19px Cinzel,serif;color:#ffe2a5}
 .travelText small{font:400 13px Inter,sans-serif;color:#d9cfe8}

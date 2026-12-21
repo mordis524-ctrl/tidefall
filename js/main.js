@@ -11,7 +11,8 @@ import {createBossChest} from './bossChest.js';
 import {createBlueButterfly} from './secrets/blueButterfly.js';   // BUTTERFLY: the secret blue butterfly (looks only for now)   // BOSSCHEST: the glowing chest a boss leaves behind
 import {createWeaponLooks} from './stones/weaponLooks.js';   // STONEFX:
 import {OL_WIDTH} from './core.js';
-import {sfx,cycleVolume,volumeLabel} from './audio.js';
+import {sfx,cycleVolume,volumeLabel,volumeIcon} from './audio.js';
+import {icon} from './ui/icons.js';   // ICONS: the drawn icon set
 import {startMusic} from './music.js';
 import {createPetFollow} from './pets/petFollow.js';
 import {absorb} from './pets/petCombat.js';
@@ -445,7 +446,7 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.sp
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   if(!petHit)d=Math.round(d*treeCombat.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
   e.hp-=d;if(!petHit)stones.onHit(e,d,crit);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
-  num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
+  num(blocked?'Blocked '+d:String(d),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
   if(e.elite)elites.afterHit(e);   // ELITES: Splitting at half health
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
@@ -534,7 +535,7 @@ $('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
 // clicking it only startles it; touched() is the hook for the secret the owner will decide later.
 const butterfly=EDIT?null:createBlueButterfly({scene,groundY,walkable,zone:ZONE,isTown:IS_TOWN,hooks:{touched(){}}});globalThis.tfButterfly=butterfly;
 const bossChest=createBossChest({scene,groundY,burst,ringFx,sfx,walkable,collide,onOpen:()=>revealTreasure()});globalThis.tfBossChest=bossChest;   // for automated checks
-$('bagBtn').addEventListener('click',()=>toggleInv());$('sndBtn').textContent=volumeLabel();$('sndBtn').addEventListener('click',()=>{cycleVolume();$('sndBtn').textContent=volumeLabel();});$('invX').addEventListener('click',()=>toggleInv(false));
+$('bagBtn').addEventListener('click',()=>toggleInv());const sndLabel=()=>{$('sndBtn').innerHTML=icon(volumeIcon())+volumeLabel();};sndLabel();$('sndBtn').addEventListener('click',()=>{cycleVolume();sndLabel();});$('invX').innerHTML=icon('close',{cls:'inherit'});$('invX').addEventListener('click',()=>toggleInv(false));
 // Gear no longer drops from enemies: every piece comes from the boss treasure at the end of the run.
 function maybeDropItem(){st.kills++;if(!bossBeaten)run.kills++;}
 const pots=[];const potM=new THREE.MeshToonMaterial({color:'#e8364f',gradientMap:toonRamp,emissive:'#5a0010'}),corkM=new THREE.MeshToonMaterial({color:'#b88a5a',gradientMap:toonRamp});
@@ -700,7 +701,7 @@ initMenus({
     stage.show({dom:$('classMaster'),frame:$('cmFrame'),facing:0,exposure:IS_TOWN?.8:.95});},
   renderPets:()=>petUi.render(),
   toast,
-  volumeChanged(){$('sndBtn').textContent=volumeLabel();},
+  volumeChanged(){sndLabel();},
 });
 addEventListener('beforeunload',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});

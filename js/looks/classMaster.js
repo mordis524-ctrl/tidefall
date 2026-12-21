@@ -8,12 +8,13 @@ import * as THREE from 'three';
 import { createPuppet } from './puppet.js';
 import { LINE_RULES, lineOf, formOf, formAt } from '../data/classLines.js';
 import { nextStep, branchQuote } from './heroLooks.js';
+import { drawIcon } from '../ui/icons.js';   // ICONS: the marker's sparkle
 
 const MASTER_LOOK = { model: 'heroMRobe', hair: '#f2efe6', dye: { main: 'violet', trim: 'snow', metal: 'sunGold' }, weapon: 'moonstaff' };
 const TALK_RADIUS = 1.9;
 export const article = word => (/^[AEIOU]/i.test(word) ? 'an' : 'a');
 
-// Star (or "!" when the hero has a step waiting) and the name, drawn into one small canvas sprite. Bright sky blue with a
+// Sparkle (or "!" when the hero has a step waiting) and the name, drawn into one small canvas sprite. Bright sky blue with a
 // thick dark navy outline so it reads on the warm, golden town (the old gold "!" blended in).
 function markerTexture(ready) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 176;
@@ -25,7 +26,7 @@ function markerTexture(ready) {
     g.fillStyle = fill; g.fillText(text, 128, y);
   };
   if (ready) glyph('!', '900 92px Georgia', '#3cb4ff', '#7fd4ff', 62);
-  else glyph('✦', '700 70px Georgia', '#a9dcff', '#5aa8ff', 62);
+  else drawIcon(g, 'sparkle', { x: 128, y: 62, size: 78, ink: '#a9dcff', halo: '#06112a', haloWidth: 12, glow: '#5aa8ff', glowBlur: 22, tint: 1 });
   g.font = '700 30px Georgia'; g.lineWidth = 6; g.strokeStyle = '#10142a'; g.strokeText('Class Master', 128, 146);
   g.fillStyle = '#fff6dc'; g.fillText('Class Master', 128, 146);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;

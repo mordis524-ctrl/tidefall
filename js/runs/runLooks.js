@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { toonRamp, glowTex, OUTLINE_COL } from '../core.js';
 import { createLootChest } from '../fx/lootChest.js';   // the chest itself (shared with the boss treasure)
+import { icon } from '../ui/icons.js';   // ICONS: room pip glyphs
 
 const BARS = 6, ease = k => k * k * (3 - 2 * k);
 const RED = new THREE.Color(2.6, .5, .12), GOLD = new THREE.Color(2.2, 1.6, .45);
@@ -77,13 +78,13 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
 
   // ---------- top-bar pips (one per room) ----------
   let pips = null;
-  const ICON = { fight: '⚔', horde: '⚔', elite: '★', treasure: '◆', boss: '☠' };
+  const ICON = { fight: 'sword', horde: 'sword', elite: 'star', treasure: 'chest', boss: 'skull' };   // js/ui/icons.js names
   function progress(cur, states, types) {
     if (!pips) {
       pips = document.createElement('span'); pips.id = 'runPips'; pips.className = 'chip';
       const top = document.getElementById('wave'); top?.after(pips);
     }
-    pips.innerHTML = types.map((t, i) => `<i class="${t} ${i === cur ? 'now' : states[i] === 'cleared' ? 'done' : ''}" title="${t}">${ICON[t] || '•'}</i>`).join('<b></b>');
+    pips.innerHTML = types.map((t, i) => `<i class="${t} ${i === cur ? 'now' : states[i] === 'cleared' ? 'done' : ''}" title="${t}">${icon(ICON[t] || 'diamond')}</i>`).join('<b></b>');
   }
 
   let time = 0, glyph = null;

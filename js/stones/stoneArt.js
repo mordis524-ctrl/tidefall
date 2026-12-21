@@ -1,6 +1,7 @@
-// TIDESTONE PICTURES: a cut gem drawn as SVG in the stone's own color, its glyph in the middle and the rank as pips.
+// TIDESTONE PICTURES: a cut gem drawn as SVG in the stone's own color, its drawn icon (js/ui/icons.js) in the middle and the rank as pips.
 // Used by the Bag, the Stonecutter, the treasure cards and tooltips. No image files needed.
 import { STONES, ROMAN, parseKey } from '../data/tidestones.js';
+import { iconInner } from '../ui/icons.js';
 
 let n = 0;
 // stone = 'ember:2' or { stone, rank }. Returns a <span class="itemArt stoneArt"> like picture() in js/itemArt.js.
@@ -21,8 +22,7 @@ export function stonePicture(stone, { pips = true } = {}) {
     <path d="M50 10 L80 30 L80 66 L50 86 L20 66 L20 30 Z" fill="url(#${id})" stroke="${shade(c, -.7)}" stroke-width="3" stroke-linejoin="round"/>
     <path d="M50 10 L64 34 L50 47 L36 34 Z M20 30 L36 34 L50 47 L20 66 Z" fill="#fff" opacity=".18"/>
     <path d="M80 30 L64 34 L50 47 L80 66 Z M50 86 L50 47 L20 66 Z" fill="#000" opacity=".14"/>
-    <text x="50" y="58" text-anchor="middle" font-size="25" font-family="Segoe UI Symbol,Noto Sans Symbols 2,sans-serif" fill="#fffbe9"
-      stroke="${shade(c, -.75)}" stroke-width="1.2" paint-order="stroke">${d.glyph}</text>${dots}</svg>`;
+    <g transform="translate(31 29) scale(1.58)">${iconInner(d.icon, { ink: '#fffbe9', halo: shade(c, -.75), haloA: .9, tint: .4 })}</g>${dots}</svg>`;
   box.title = d.name + ' ' + ROMAN[s.rank];
   return box;
 }

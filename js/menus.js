@@ -16,6 +16,9 @@ const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: scr
 
 // Class list (js/data/classes.js); each class is the start of a class line (js/data/classLines.js).
 import {CLASSES} from './data/classes.js';
+import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
+// Each class card's drawn glyph (js/ui/icons.js).
+const CLASS_ICON = { warrior: 'sword', rogue: 'daggers', ranger: 'bow', mage: 'staff', summoner: 'orb' };
 import {classStatsAt} from './heroStats.js';import {GROWTH_TEXT} from './data/classStats.js';const growthOf=id=>GROWTH_TEXT[id]||'';   // BALANCE: class pick numbers
 let hooks = null, current = null, back = 'title', draft = null, onConfirm = null;
 
@@ -51,7 +54,7 @@ function openCreate() {
     const b=document.createElement('button'),stats=classStatsAt(id,1),/* BALANCE: same numbers as the game (js/data/classStats.js) */br=Object.values(lineOf(id).branches).map(x=>x.name).join(' or ');
     b.type='button';
     b.className='cl on';
-    b.innerHTML=`<b>${c.name}</b>
+    b.innerHTML=`<span class="clIcon">${icon(CLASS_ICON[id]||'sword')}</span><b>${c.name}</b>
       <span>${c.role}</span><p>${c.identity}</p>
       <small>${stats.maxHp} HP · ${stats.dmg} damage · ${Math.round(stats.crit*100)}% crit<br>
       +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s${stats.dr?' · '+Math.round(stats.dr*100)+'% armor':''}<br>Grows: ${growthOf(id)}<br>Level 20 path: ${br}</small>`;
@@ -67,7 +70,7 @@ function openCreate() {
   for (const id of STARTING_DYES) {
     const b = document.createElement('button'); b.type = 'button';
     if (id) { b.style.background = DYES[id].hex; b.title = DYES[id].name; b.setAttribute('aria-label', 'dye ' + DYES[id].name); }
-    else { b.className = 'natural'; b.textContent = '✕'; b.title = 'Outfit colors'; b.setAttribute('aria-label', 'outfit colors'); }
+    else { b.className = 'natural'; b.innerHTML = icon('none'); b.title = 'Outfit colors'; b.setAttribute('aria-label', 'outfit colors'); }
     b.classList.toggle('on', draft.dye.main === id);
     b.addEventListener('click', () => { draft.dye = { ...draft.dye, main: id }; for (const x of db.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
     db.appendChild(b);
@@ -76,7 +79,7 @@ function openCreate() {
   for (const col of HAIR_COLORS) {
     const b = document.createElement('button'); b.type = 'button';
     if (col) { b.style.background = col; b.setAttribute('aria-label', 'hair color ' + col); }
-    else { b.className = 'natural'; b.textContent = '✕'; b.title = 'Natural hair color'; b.setAttribute('aria-label', 'natural hair color'); }
+    else { b.className = 'natural'; b.innerHTML = icon('none'); b.title = 'Natural hair color'; b.setAttribute('aria-label', 'natural hair color'); }
     b.classList.toggle('on', draft.hair === col);
     b.addEventListener('click', () => { draft.hair = col; for (const x of hb.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
     hb.appendChild(b);
@@ -175,7 +178,7 @@ export function initMenus(h) {
     e.target.value = ''; openSelect();
   });
   click('pResume', resume);
-  click('pauseClose', resume);
+  $('pauseClose').innerHTML = icon('close', { cls: 'inherit' }); click('pauseClose', resume);
   // TRAVEL: travel owns the save and fade before leaving this pause screen.
   click('pTown', () => hooks.returnTown());
   click('pSkills',()=>{resume();hooks.openHub('skills');});   // HUB: opens the hub on its tab
