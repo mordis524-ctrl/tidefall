@@ -1,3 +1,5 @@
+import { surge, rupture } from './fx/impact.js';   // GRAPHICS
+import { paintFor } from './data/zoneLooks.js';
 import { graphics } from './graphics/preferences.js';   // GRAPHICS
 import { bossFx } from './fx/bossFx.js';
 import { captainFx } from './fx/captainFx.js';
@@ -585,11 +587,11 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, bossFx, captainFx, fireFx, auraFx);
+Object.assign(drawings, {surge,rupture}, bossFx, captainFx, fireFx, auraFx);
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
-export function combatFx(addFx, texture) {
+export function combatFx(addFx, texture, impact=()=>{}) {
   const choices = readAnimations();
   let shakeTime = 0, shakeLife = 0, amplitude = 0;
   function shake(amount, duration) {
@@ -629,14 +631,24 @@ export function combatFx(addFx, texture) {
     const animation = library.get(id) ?? ANIMATIONS.find(x => x.id === id);   // Lab-made animations are added later
     if (!animation) return;
     const s = {...animation.settings,...animation.levels?.[level],...overrides};
+    // GRAPHICS: the same paint contract works for older library drawings as well.
+    if(s.paint) {
+      const paint=s.paint=paintFor(s.paint);
+      const rgb=c=>new THREE.Color(c).toArray();
+      s.color=rgb(paint.main); s.edge=rgb(paint.accent); s.glow=paint.intensity;
+      s.shadow=s.color.map(v=>v*.09);
+      for(const name of ['heart','lantern','highlight','light','hot','mistColor','foam','sparkColor'])
+        if(Array.isArray(s[name])) s[name]=rgb(paint.glow);
+      if(s.extraSparks) s.extraSparks={...s.extraSparks,color:rgb(paint.glow)};
+    }
     const group = new THREE.Group();
     group.position.copy(origin);
     group.rotation.y = facing;
-    const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake});
+    const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});
     // Level extras (set in an animation's levels): extraSparks = one more spark burst (negative gravity floats up);
     // also = other looks played with it, e.g. a shockwave ring (inherit scales their radius from this look's radius).
-    if (s.extraSparks) sparks(origin, s.extraSparks);
-    for (const x of s.also ?? []) play(x.id, {origin, facing, actor, overrides: {...x.overrides, ...(x.inherit ? {radius: s.radius*x.inherit} : {})}});
+    if (s.extraSparks && graphics.high) sparks(origin, s.extraSparks);
+    for (const x of s.also ?? []) play(x.id, {origin, facing, actor, overrides: {...(s.paint?{paint:s.paint}:{}),...x.overrides, ...(x.inherit ? {radius: s.radius*x.inherit} : {})}});
     const height = group.position.y-origin.y;
     addFx(group,s.duration,(_,k) => {
       if (actor?.done) { group.visible = false; return; }   // a projectile that already hit stops drawing

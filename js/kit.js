@@ -291,7 +291,7 @@ export function buildPiece(ctx, piece, force = false) {
   const fn = KIT[piece.type];
   if (!fn) { console.warn('Unknown kit piece:', piece.type); return null; }
   const rot = (piece.rot || 0) * Math.PI / 180, sc = piece.scale || 1, anchor = anchorOf(piece);
-  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue && !piece.colors && !piece.paint && !ctx.look?.pieces[piece.type]) {
+  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue && !piece.colors && !piece.paint && !ctx.look?.pieces?.[piece.type]) {
     if(!ctx.look) { fn(ctx,piece); return null; }
     // Keep the fast path and its growing instance buffers. Only finish new roots.
     ctx.surface=piece.type==='townCobblestonePath'?'floor':'';

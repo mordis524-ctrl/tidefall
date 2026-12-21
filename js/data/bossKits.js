@@ -33,7 +33,7 @@ export const BOSS_KITS = {
 
     R: { name: 'Avalanche', castAtPhase: [2, 3], cooldown: 34, windup: 2.8, safeCircles: 3, safeRadiusM: 2.5,
       damage: 30, freezeSeconds: 2, dizzySeconds: 4,
-      look: { warn: 'bossTelegraph', glacier: 'glacierDrop', safe: 'safeCircle', frozen: 'frozenSolid', dizzy: 'bossDizzy', mood: 'arenaTint' },
+      look: { warn: 'snowVeil', impact: 'iceRupture', glacier: 'glacierDrop', safe: 'safeCircle', frozen: 'frozenSolid', dizzy: 'bossDizzy', mood: 'arenaTint' },
       sound: 'glacier' },
 
     // Phase 3: an icy crust creeps in from the edges; standing in it hurts.
@@ -75,7 +75,7 @@ export const BOSS_KITS = {
     // R: a ghost ship rises offshore and fires three salvos across the courtyard. Find the gaps.
     R: { name: 'Ghost Ship Broadside', castAtPhase: [2, 3], cooldown: 36, rise: 1.8, salvos: 3, salvoEvery: 1.5,
       shotsPerSalvo: 8, gaps: 2, warnSeconds: 1.25, radiusM: 2, damage: 28, saluteSeconds: 3,
-      look: { ship: 'ghostShip', warn: 'tideTelegraph', shot: 'cannonShot', blast: 'cannonBlast', mood: 'arenaTint' } },
+      look: { ship: 'ghostShip', charge: 'seaFuse', impact: 'seaRupture', warn: 'tideTelegraph', shot: 'cannonShot', blast: 'cannonBlast', mood: 'arenaTint' } },
 
     // Phase 3: the courtyard floods ankle-deep. You slow down, he speeds up.
     flood: { fromPhase: 3, rise: 2.5, playerSpeed: .72, look: { water: 'floodWater' } },
@@ -112,7 +112,7 @@ export const BOSS_KITS = {
 
     // R: tiles turn to lava in a spiral from the edges in, until only a few safe tiles are left.
     R: { name: 'Cataclysm', castAtPhase: [2, 3], cooldown: 40, spiralSeconds: 5, warnSeconds: .9, holdSeconds: 2.2, safeTiles: 3,
-      touchDamage: 22, tickDamage: 14, heat: 40, look: { mood: 'arenaTint', safe: 'forgeSafe' } },
+      touchDamage: 22, tickDamage: 14, heat: 40, look: { mood: 'arenaTint', safe: 'forgeSafe', charge: 'forgeHeart', impact: 'forgeRupture' } },
 
     // Phase 3: meteors fall everywhere and he moves faster.
     emberRain: { fromPhase: 3, every: 1.25, aimed: .5, warnSeconds: .95, radiusM: 1.5, damage: 18,

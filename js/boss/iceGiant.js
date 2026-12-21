@@ -100,7 +100,9 @@ export function createIceGiant(env) {
         }
       }
       for (const s of safe) looks.safeCircle(r.look.safe, s.x, s.z, r.safeRadiusM, r.windup, lvl);
-      looks.glacier({ warn: r.look.warn, glacier: r.look.glacier }, A.x, A.z, 4.5, r.windup, lvl);
+      // GRAPHICS: all ground is dangerous except the very same holes used by inSafe.
+      looks.play(r.look.warn,A.x,A.z,{overrides:{safe,safeRadius:r.safeRadiusM,radius:A.radius,duration:r.windup}});
+      looks.glacier({glacier:r.look.glacier},A.x,A.z,4.5,r.windup,lvl);
       e.act = { kind, t: 0, safe, landed: false, fromX: x, fromZ: z };
       e.cds.R = r.cooldown;
     } else if (kind === 'charge') {
@@ -161,6 +163,7 @@ export function createIceGiant(env) {
       }
       if (!a.landed && a.t >= r.windup) {
         a.landed = true; e.lift = 0; env.shake(.7); sfx('glacier');
+        looks.play(r.look.impact,A.x,A.z);   // GRAPHICS
         const inSafe = a.safe.some(s => dist(pp.x, pp.z, s.x, s.z) < r.safeRadiusM);
         if (!inSafe) { env.hurt(dmg(r.damage)); env.freeze(r.freezeSeconds); looks.frozen(r.look.frozen, playerActor, r.freezeSeconds); }
         e.stun = Math.max(e.stun, r.dizzySeconds);

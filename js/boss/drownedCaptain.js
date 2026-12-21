@@ -186,6 +186,7 @@ export function createDrownedCaptain(env) {
         s.fired = true; sfx('boss');
         for (const tg of s.targets) {
           looks.warnCircle(r.look.warn, tg.x, tg.z, r.radiusM, r.warnSeconds, e.phase);
+          play(r.look.charge,tg.x,tg.z,{overrides:{radius:r.radiusM,duration:r.warnSeconds}});  // GRAPHICS
           const shotTime = Math.min(1.1, r.warnSeconds);
           looks.add(null, r.warnSeconds - shotTime + .01, null, () => play(r.look.shot, tg.x, tg.z, { overrides: { from: { x: a.ship.x + (tg.x - a.ship.x) * .35, y: 7, z: a.ship.z + 1.5 }, duration: shotTime } }));
           shots.push({ x: tg.x, z: tg.z, t: r.warnSeconds });
@@ -240,7 +241,8 @@ export function createDrownedCaptain(env) {
     for (let i = shots.length - 1; i >= 0; i--) {
       const s = shots[i]; s.t -= dt; if (s.t > 0) continue;
       shots.splice(i, 1);
-      play(K.R.look.blast, s.x, s.z, { level: boss?.phase || 2 }); sfx('slam');
+      play(K.R.look.blast, s.x, s.z, { level: boss?.phase || 2, overrides:{radius:K.R.radiusM} }); sfx('slam');
+      play(K.R.look.impact,s.x,s.z,{overrides:{radius:K.R.radiusM}});   // GRAPHICS
       if (dist(pp.x, pp.z, s.x, s.z) < K.R.radiusM) env.hurt(dmg(K.R.damage));
     }
     env.st.slowMul = flooded && boss && !boss.dead && props.inFlood(pp.x, pp.z) ? K.flood.playerSpeed : 1;

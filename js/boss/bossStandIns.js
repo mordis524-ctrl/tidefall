@@ -148,7 +148,7 @@ export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, c
 
   // ---- Avalanche ----
   function glacier(ids, x, z, r, time, level) {
-    lib(ids.warn, x, z, { level, overrides: { shape: 'circle', radius: r, duration: time } }) || warnCircle(null, x, z, r, time);
+    if (ids.warn) warnCircle(ids.warn,x,z,r,time,level);  // GRAPHICS: optional local marker for other glaciers
     const fall = has(ids.glacier) ? lead(ids.glacier) : .45;
     if (has(ids.glacier)) { add(null, Math.max(.01, time - fall), null, () => lib(ids.glacier, x, z, { level })); return; }
     const m = new THREE.Mesh(GEO.glacier, ice(.85)); const S = [2.3, 1.9, 2.3]; m.scale.set(...S);

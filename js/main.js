@@ -3,6 +3,7 @@
 // GRAPHICS: session independent visual settings and wind.
 import { graphics, graphicsKey } from './graphics/preferences.js';
 import { lookFor } from './data/zoneLooks.js';
+import { impactCamera } from './graphics/impactCamera.js';   // GRAPHICS
 import { actorLight } from './graphics/actors.js';
 import { breeze } from './graphics/materials.js';
 import {createHero} from './heroModel.js';
@@ -306,7 +307,8 @@ const fx=[];
 function addFx(mesh,life,upd){scene.add(mesh);fx.push({mesh,life,max:life,upd});}
 function ringFx(x,z,r0,r1,col,life=.45,y=.1){const m=new THREE.Mesh(new THREE.RingGeometry(.85,1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,toneMapped:false,depthWrite:false,side:THREE.DoubleSide}));
   m.position.set(x,y,z);addFx(m,life,(f,k)=>{m.scale.setScalar(r0+(r1-r0)*k);m.material.opacity=1-k;});}
-const visuals = combatFx(addFx, glowTex);
+const lens=impactCamera(scene,player);   // GRAPHICS
+const visuals = combatFx(addFx, glowTex, lens.impact);
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
 // `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
 const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.iceTroll.colors,lights:{hemi,sun}});
@@ -727,7 +729,7 @@ else {const arriving=arrivingHero(PARAMS,ZONE.id);if(arriving){playSaved(arrivin
 // SCALING: say when this visit plays above Normal
 if(hero&&!IS_TOWN&&!EDIT&&TIER()!=='normal'){const T=tierOf(TIER());setTimeout(()=>toast(T.name+' difficulty: enemies are tougher, +'+Math.round((T.xp-1)*100)+'% XP and gold'),2800);}
 
-scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol)o.material=toonOf(o.material);});
+scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
 // ================= loop =================
 const clock=new THREE.Clock();let t=0,walkT=0;
 const camOff=new THREE.Vector3(),camPos=new THREE.Vector3(),dir=new THREE.Vector3();
@@ -883,7 +885,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
   petFollow.update(dt,!!hero&&!showcase&&!paused);
-  visuals.render(camera,dt,()=>composer.render());requestAnimationFrame(frame);}
+  lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+  requestAnimationFrame(frame);}
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){if(heroModel.ready||(!hero&&!showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

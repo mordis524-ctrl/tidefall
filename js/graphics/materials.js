@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { brush, edgeField } from './brush.js';
 import { paintFor, PAINTS } from '../data/zoneLooks.js';
-import { skyMat, sun, hemi, renderer } from '../core.js';
+import { skyMat, sun, hemi } from '../core.js';
 
 export const breeze = { value:0 };
 export function lightZone(scene, look) {
@@ -12,7 +12,7 @@ export function lightZone(scene, look) {
   scene.fog.color.set(look.fog.color); scene.fog.density=look.fog.density;
   hemi.color.set(look.fill.sky); hemi.groundColor.set(look.fill.ground); hemi.intensity=look.fill.strength;
   sun.color.set(look.sun.color); sun.intensity=look.sun.strength;
-  renderer.shadowMap.type=T.PCFShadowMap; sun.shadow.radius=look.sun.softness;
+  sun.shadow.radius=look.sun.softness;
   const fill=new T.DirectionalLight(look.fill.bounce,look.fill.intensity);
   fill.position.set(6,7,30); scene.add(fill);
 }
@@ -152,7 +152,7 @@ function finish(src,kind,paint,ctx,repaint) {
 }
 
 export function paintGroup(ctx,root,piece) {
-  const look=ctx.look, preset=look?.pieces[piece.type];
+  const look=ctx.look, preset=look?.pieces?.[piece.type];
   const cache=ctx.materials;
   root.traverse(o=>{
     if (o.userData.ol) return;
@@ -175,6 +175,7 @@ export function paintGroup(ctx,root,piece) {
       if(!cache.has(key)) cache.set(key,finish(src,kind,p,ctx,!!override));
       return cache.get(key);
     }
+    o.userData.painted=true;  // GRAPHICS: preserve the shader through the legacy final toon conversion.
     o.material=Array.isArray(o.material)?o.material.map(apply):apply(o.material);
   });
 }

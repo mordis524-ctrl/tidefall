@@ -92,6 +92,8 @@ export function gamePost(renderer,scene,camera,look) {
       grade.uniforms.ao.value=high?look.ao:0;
       grade.uniforms.rays.value=high?look.rays:0;
     }
-    composer.render();
+    const shadow=renderer.shadowMap.type;
+    if(look) renderer.shadowMap.type=T.PCFShadowMap;
+    try { composer.render(); } finally { renderer.shadowMap.type=shadow; }
   }};
 }

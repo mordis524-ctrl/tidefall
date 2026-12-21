@@ -345,3 +345,30 @@ export function readAnimations() {
 export function saveAnimations(choices) {
   localStorage.setItem(key, JSON.stringify(choices));
 }
+
+// GRAPHICS: independent Animation Library layers. Paint is sRGB and can be
+// overridden at play time. The caller supplies the live footprint and duration.
+export const FINISH_PAINTS = {
+  avalanche:{main:'#399eff', accent:'#c4f8ff', glow:'#79faff', intensity:1.55},
+  broadside:{main:'#18cea8', accent:'#ffe4a4', glow:'#75ffde', intensity:1.35},
+  cataclysm:{main:'#ff521e', accent:'#ffcf51', glow:'#ff9a31', intensity:1.65},
+};
+const finish = (id,name,draw,paint,options)=>({id,name,draw,settings:{paint,...options}});
+const surge = {duration:1.2,radius:2,count:18,height:2.8};
+const strike = { duration:3.2,radius:3,lift:2.8,shardSize:.13,count:25,puffs:14,
+  cracks:7,segments:6,thickness:.06,light:45,shake:.18,shakeDuration:.28,
+  punch:.05,hold:.043,flash:.13,smoke:.44 };
+ANIMATIONS.push(
+  finish('snowVeil','Blizzard warning','surge',FINISH_PAINTS.avalanche,
+    {...surge,blanket:true,radius:18,height:6,count:72}),
+  finish('seaFuse','Spectral fuse','surge',FINISH_PAINTS.broadside,
+    {...surge,count:10,height:1.7}),
+  finish('forgeHeart','Furnace spiral','surge',FINISH_PAINTS.cataclysm,
+    {...surge,height:4,count:36}),
+  finish('iceRupture','Glacial rupture','rupture',FINISH_PAINTS.avalanche,
+    {...strike,radius:12,lift:5,count:48,cracks:15,thickness:.11,light:180,shake:.29,punch:.071}),
+  finish('seaRupture','Spectral detonation','rupture',FINISH_PAINTS.broadside,
+    {...strike,radius:2,lift:2.2,count:14,cracks:6,puffs:8,light:42,punch:.036,flash:.08}),
+  finish('forgeRupture','Furnace rupture','rupture',FINISH_PAINTS.cataclysm,
+    {...strike,radius:6,lift:5,shardSize:.19,count:62,puffs:26,light:160,shake:.38,cracks:12,punch:.075}),
+);

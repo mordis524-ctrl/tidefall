@@ -116,6 +116,14 @@ export function createForgeTyrant(env) {
       const order = F.tiles.map((t, i) => ({ i, d: Math.hypot(t.x - cx, t.z - cz), a: Math.atan2(t.z - cz, t.x - cx) }))
         .filter(o => !safe.includes(o.i)).sort((p, q) => (q.d + q.a * .35) - (p.d + p.a * .35));
       order.forEach((o, n) => F.schedule(o.i, t0 + n / order.length * r.spiralSeconds, r.warnSeconds, r.spiralSeconds * (1 - n / order.length) + r.holdSeconds));
+      // GRAPHICS: the final live tile ignites after the boss has left his casting pose.
+      // Read the floor's actual timestamp, including any change in the number of tiles.
+      const last=F.tiles[order.at(-1)?.i];
+      if(last) {
+        const delay=last.lavaAt-t0;
+        play(r.look.charge,last.x,last.z,{overrides:{duration:delay,radius:K.floor.tile}});
+        looks.add(null,delay,null,()=>play(r.look.impact,last.x,last.z));
+      }
       e.act = { kind, t: 0, end: 1.2 }; e.swing = .25; e.cds.R = r.cooldown; addHeat(e, r.heat);
     }
   }
