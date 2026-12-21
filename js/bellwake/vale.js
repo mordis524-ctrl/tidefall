@@ -11,7 +11,9 @@ import * as T from 'three';
 import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
 import {ground} from './ground.js';
 import {span,near,corridor} from './brush.js';
-import {finish,tree,flowers,crag,torch,belfry,carve} from './carve.js';
+import {finish,flowers,crag,torch,belfry,carve} from './carve.js';
+
+import {orchard,petals,meadow} from './bloom.js';
 
 const shadow=carve(o=>o('disc',P.shadow,0,.018,0,1,1,.74));
 const shade=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.31,depthWrite:false});
@@ -37,9 +39,9 @@ const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
 const flora=new Map(),crowns=new Set();
 function palette(key){
   if(!flora.has(key)){
-    const p=regions[key],trees=[tree(p,7),tree(p,125)];
-    for(const geo of trees)crowns.add(geo);
-    flora.set(key,{trees,flowers:flowers(p)});
+    const p=regions[key],trees=[orchard(p,7),orchard(p,125)];
+    for(const geo of trees.flat())crowns.add(geo);
+    flora.set(key,{trees,flowers:flowers(p),bed:meadow(p)});
   }
   return flora.get(key);
 }
@@ -67,17 +69,18 @@ function tile(i,j,clearings,bitmap){
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
     if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
-      add(pal.trees[k%2],a,b,s,R()*6,2.46);trunks.push([a,b,s*.39]);
+      const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
+      add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
     }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(crag,a,b,s,R()*6,1.19);
     else if((key==='hollow'||key==='reef')&&k%5===0)add(shroom,a,b,s,R()*6,.81);
-    else add(pal.flowers,a,b,s,R()*6);
+    else {const yaw=R()*6;add(pal.flowers,a,b,s,yaw);add(pal.bed,a,b,s,yaw);}
   }
   for(const [geo,list] of batches){
-    const batch=new T.InstancedMesh(geo,geo===shadow?shade:finish,list.length);
+    const batch=new T.InstancedMesh(geo,geo===shadow?shade:geo.userData.petals?petals:finish,list.length);
     list.forEach((m,k)=>batch.setMatrixAt(k,m));
     batch.computeBoundingSphere();batch.frustumCulled=false;
     batch.userData={bounds:batch.boundingSphere,list,tree:crowns.has(geo)};
-    batch.receiveShadow=geo!==shadow;
+    batch.receiveShadow=batch.material===finish;
     group.add(batch);
   }
   return {group,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){
@@ -148,7 +151,7 @@ function terrain({scene,circles,player},clearings){
 export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
-  sightline(player);
+  sightline(player,petals);
   const land=terrain(env,[...camps.map(c=>[c.x,c.z]),mouth,exit,secret,[94,37],[-8,104]]);
   const dress=landmarks(env),wind=breeze(env);
   const trip=journey(env,{arrive:()=>land.update(true)});

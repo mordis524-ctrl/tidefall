@@ -2,8 +2,8 @@ import * as T from 'three';
 import {finish} from './carve.js';
 
 // Small dithered window between the camera and the hero. No transparent object sorting.
-export function sightline(player){
-  finish.onBeforeCompile=shader=>{
+export function sightline(player,petals){
+  petals.onBeforeCompile=finish.onBeforeCompile=shader=>{
     shader.uniforms.traveller={value:player.position};
     shader.vertexShader='varying vec3 valeOffset; uniform vec3 traveller;\n'+shader.vertexShader.replace(
       '#include <project_vertex>',`#include <project_vertex>
@@ -45,7 +45,7 @@ export function clipping(live,player){
             const d=Math.hypot(dx,dz-3.35);
             if(d<6.4){
               // Lower the near canopy smoothly. Roots and collision stay in place.
-              const f=.12+.88*T.MathUtils.smoothstep(d,3.45,6.4);
+              const f=.64+.36*T.MathUtils.smoothstep(d,3.45,6.4);
               short.copy(mat);short.elements[5]*=f;
               m.setMatrixAt(n++,short);continue;
             }
