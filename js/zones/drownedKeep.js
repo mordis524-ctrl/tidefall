@@ -2,7 +2,8 @@ import { harborPieces } from './scenery.js';
 // RUNS (Dec 20): the keep is a run now: rooms on a drowned causeway in the sea lead back to the courtyard (the boss room).
 import { RUNS } from '../data/runs.js';
 import { layoutRun } from '../runs/runLayout.js';
-const RUN = layoutRun(RUNS.drownedKeep);
+import { pickRun, runSeed } from '../runs/runPicker.js';   // SHUFFLE: rooms picked from the run's pool by this page's seed
+const SEED = runSeed(), RUN = layoutRun(pickRun(RUNS.drownedKeep, SEED));
 // ZONE FILE: The Drowned Keep courtyard.
 // Everything in the zone is a kit piece from js/kit.js, built in this order.
 // To change the level: edit, add or remove entries here. (The creator mode will write files like this.)
@@ -13,7 +14,7 @@ export const DROWNED_KEEP = {
   name: 'The Drowned Keep',
   // TRAVEL: mark expedition zones.
   kind: 'combat',
-  run: 'drownedKeep', walkMore: RUN.walks,   // RUNS: the causeway's rooms and corridors (js/data/runs.js)
+  run: 'drownedKeep', walkMore: RUN.walks, runSeed: SEED,   // RUNS: the causeway's rooms and corridors (js/data/runs.js)
   size: 18,                // courtyard half-width (walls sit at +/- size)
   shape: 'coast',          // ground shape: grass with a shoreline to the south
   playerStart: [0, 8],

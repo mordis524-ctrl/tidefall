@@ -66,6 +66,7 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
   m.setColorAt(m.count++,new T.Color(color));
   m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
   m.boundingSphere=null;
+  return {pool,id,i:m.count-1};   // LOOKSTD: lets a piece move its own instances later (lantern swing, js/kit/townLook.js)
 }
 
 // Creator and customized placements get separate batches for each paintable

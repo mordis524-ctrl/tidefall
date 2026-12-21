@@ -113,6 +113,23 @@ const SOUNDS = {
   // ELITES and SOULS (js/elites.js, js/souls/)
   eliteSpawn: () => { tone({ type: 'sawtooth', f: 98, f2: 196, dur: .55, a: .05, peak: .1 }); tone({ type: 'sawtooth', f: 104, f2: 208, dur: .55, a: .05, peak: .07 });
     tone({ type: 'triangle', f: 880, dur: .18, peak: .07, delay: .42 }); tone({ type: 'triangle', f: 740, dur: .3, peak: .07, delay: .58 }); noise({ dur: .7, a: .1, peak: .12, type: 'lowpass', f: 300, f2: 1800 }); },
+  // RARES (js/rares/): a deep two-note "dun, DON" when a rare appears (the second note lower, louder and longer, with a soft
+  // bell shimmer), and a bright rising sparkle when its loot drops (higher and longer than lootRare).
+  rareSpawn: () => {
+    tone({ type: 'sine', f: 98, f2: 94, dur: .5, a: .01, peak: .32 }); tone({ type: 'triangle', f: 196, dur: .4, a: .01, peak: .1 }); tone({ type: 'triangle', f: 294, dur: .3, peak: .035 });
+    noise({ dur: .25, peak: .1, type: 'lowpass', f: 700, f2: 150 });
+    const d = .42;
+    tone({ type: 'sine', f: 73.4, f2: 70, dur: 1.9, a: .012, peak: .48, delay: d }); tone({ type: 'triangle', f: 146.8, dur: 1.5, a: .012, peak: .15, delay: d });
+    tone({ type: 'triangle', f: 220, dur: 1.1, peak: .055, delay: d }); tone({ type: 'sine', f: 389, dur: 1.4, a: .02, peak: .035, delay: d, detune: 8 });
+    noise({ dur: .4, peak: .16, type: 'lowpass', f: 600, f2: 120, delay: d });
+    [1175, 1568].forEach((f, i) => tone({ f, dur: 1.2, a: .08, peak: .018, delay: d + .2 + i * .14 }));
+  },
+  rareDrop: () => {
+    [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone({ type: 'triangle', f, dur: .55, peak: .085, delay: i * .065 }));
+    [2093, 2637, 3136].forEach((f, i) => tone({ f, dur: 1.3, a: .03, peak: .035, delay: .36 + i * .05 }));
+    tone({ type: 'sine', f: 262, f2: 523, dur: .7, a: .05, peak: .12 }); tone({ type: 'triangle', f: 523, dur: 1.2, a: .1, peak: .05, delay: .3 });
+    noise({ dur: 1, a: .2, peak: .06, type: 'highpass', f: 6500 });
+  },
   // RUNS: dungeon-run gates and the treasure chest
   gateOpen: () => { tone({ type: 'sine', f: 70, f2: 45, dur: 1.1, a: .05, peak: .35 }); noise({ dur: 1, a: .1, peak: .16, type: 'lowpass', f: 900, f2: 160 }); [523, 659, 784].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .07, delay: .5 + i * .12 })); },
   gateShut: () => { tone({ type: 'sine', f: 95, f2: 40, dur: .5, peak: .45 }); noise({ dur: .35, peak: .25, type: 'lowpass', f: 1400, f2: 200 }); tone({ type: 'square', f: 180, f2: 150, dur: .12, peak: .05, delay: .05 }); },
@@ -144,7 +161,7 @@ const SOUNDS = {
 
 // Throttle: the same sound can't restart faster than this (seconds).
 // MINIONS: boneRise/boneCrumble throttled
-const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25 };
+const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25, rareSpawn: 1.2, rareDrop: .3 };
 const last = {};
 
 export function sfx(name) {

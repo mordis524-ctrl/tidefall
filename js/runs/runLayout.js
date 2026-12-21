@@ -5,6 +5,7 @@
 const SHAPES = {               // x and z stretch of each floor shape
   round: [1, 1], small: [1, 1], wide: [1.25, .82], long: [.8, 1.25],
   hall: [.62, 1.5],            // Dec 20: a long narrow hall (enemies come at you down its length)
+  broad: [1.45, .72],          // Dec 21: a wide, shallow gallery (you cross its short side, the fight spreads sideways)
 };
 function rand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // distance from the centre of an (rx, rz) ellipse to its edge along unit direction (ux, uz)
@@ -37,9 +38,10 @@ export function layoutRun(run) {
     const rx = r * sx, rz = r * sz;
     const d = (next.rx ? reach(next.rx, next.rz, ux, uz) : 0) + L + reach(rx, rz, ux, uz);
     const c = [next.c[0] + ux * d, next.c[1] + uz * d];
-    // floor: a soft, lumpy oval (22 corners)
-    const rr = rand(1000 + i * 77), poly = [], p1 = rr() * 6.3, p2 = rr() * 6.3;
-    for (let k = 0; k < 22; k++) { const t = k / 22 * Math.PI * 2, j = .95 + .07 * Math.sin(2 * t + p1) + .05 * Math.sin(3 * t + p2) + (rr() - .5) * .06; poly.push([+(c[0] + Math.sin(t) * rx * j).toFixed(2), +(c[1] + Math.cos(t) * rz * j).toFixed(2)]); }
+    // floor: a soft, lumpy oval (22 corners). SHUFFLE (Dec 21): the lumps follow the run's seed (js/runs/runPicker.js),
+    // so a room looks a little different each run; no seed = the classic lumps. def.rough (default 1) = lumpier edge.
+    const rr = rand((run.seed ?? 0) * 7919 + 1000 + i * 77), poly = [], p1 = rr() * 6.3, p2 = rr() * 6.3, g = def.rough ?? 1;
+    for (let k = 0; k < 22; k++) { const t = k / 22 * Math.PI * 2, j = .95 + g * (.07 * Math.sin(2 * t + p1) + .05 * Math.sin(3 * t + p2) + (rr() - .5) * .06); poly.push([+(c[0] + Math.sin(t) * rx * j).toFixed(2), +(c[1] + Math.cos(t) * rz * j).toFixed(2)]); }
     Object.assign(out[i], { c, rx, rz, poly, toNext: [-ux, -uz] });
     next = out[i];
   }

@@ -3,11 +3,12 @@ import { workshopPieces } from './scenery.js';
 // that ends in this caldera, which is the boss room. The rooms' floors, corridors and decor come from the layout.
 import { RUNS } from '../data/runs.js';
 import { layoutRun } from '../runs/runLayout.js';
-const RUN=layoutRun(RUNS.emberDepths);
+import { pickRun, runSeed } from '../runs/runPicker.js';   // SHUFFLE: rooms picked from the run's pool by this page's seed
+const SEED = runSeed(), RUN = layoutRun(pickRun(RUNS.emberDepths, SEED));
 // Both the triangulated basalt shelf and world.js use these banks.
 export const EMBER_DEPTHS={
   id:'emberDepths',name:'Ember Depths',kind:'combat',shape:'cave',size:18,boss:'emberTyrant',
-  run:'emberDepths',walkMore:RUN.walks,   // RUNS: the run's rooms and corridors (walkable floor besides `walk`)
+  run:'emberDepths',walkMore:RUN.walks,runSeed:SEED,   // RUNS: the run's rooms and corridors (walkable floor besides `walk`)
   playerStart:[0,9],bossSpawn:[0,-12],
   enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
   walk:[
