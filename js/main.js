@@ -31,6 +31,7 @@ import {setBonusPet,bonus} from './pets/petBonuses.js';
 import {PET_ORDER} from './data/eggDrops.js';
 // ELITES + SOULS (js/elites.js, js/souls/): rare elite enemies, soul drops, the Soul Altar and the Spirit Medium.
 import {createElites} from './elites.js';   // ELITES:
+import {createRares} from './rares/rares.js';   // RARES: 1 in 100 wave spawns (js/data/rares.js)
 import {createSouls} from './souls/souls.js';   // SOULS:
 import {createSoulUi} from './souls/soulUi.js';   // SOULS:
 import {soulBonus,addSoulStats,refreshBonuses,grantAllSouls,altarHint} from './souls/soulState.js';   // SOULS:
@@ -63,7 +64,7 @@ import { CLASSES } from './data/classes.js';
 import { gearStats } from './equip.js';
 // STONES: one weapon + Tidestones (js/stones/, js/fx/stoneFx.js): Bag UI, combat effects, drops, the Stonecutter.
 import {createBag} from './stones/bagUi.js';import {createStoneCombat} from './stones/stoneCombat.js';import {createStoneFx} from './fx/stoneFx.js';
-import {bossLoot} from './stones/weaponDrops.js';import {unlockAura} from './looks/heroLooks.js';import {rollTidestone,stoneName} from './data/tidestones.js';import {giveStone} from './stones/stoneRules.js';import {renderStonecutter} from './stones/stoneUi.js';import {fitSockets} from './stones/stoneRules.js';import {stoneTestKit} from './stones/testKit.js';
+import {bossLoot,makeWeapon} from './stones/weaponDrops.js';/* RARES: makeWeapon */import {unlockAura} from './looks/heroLooks.js';import {rollTidestone,stoneName} from './data/tidestones.js';import {giveStone} from './stones/stoneRules.js';import {renderStonecutter} from './stones/stoneUi.js';import {fitSockets} from './stones/stoneRules.js';import {stoneTestKit} from './stones/testKit.js';
 import {firstBoss} from './save.js';
 import {award,claimOverflow} from './treasure.js';
 import {wallet,openTreasure,showBossEggs} from './treasureUi.js';
@@ -359,6 +360,18 @@ const elites=createElites({scene,camera,glowTex,groundY,player,st,enemies,sfx,bu
   makeEnemy:(type,x,z)=>makeEnemy(type,x,z),hurt:d=>hurtPlayer(d),dropGold:(x,z,e)=>dropGold(x,z,killGold(e?.def?.level,e?.def?.tier,wave,rng())),/* SCALING: gold follows the enemy level */
   // ELITES + STONES: an elite kill can drop a Tidestone straight into the pouch
   onEliteStone:(e,x,z)=>{if(!hero)return;const t=rollTidestone(rng,{source:'elite'});giveStone(hero,t);sfx('lootRare');burst(x,1.2,z,new THREE.Color(1.2,.9,1.4),18);toast('+ '+stoneName(t.stone,t.rank));saveSoon=true;}});
+// RARES: one controller (rules in js/rares/rareRules.js, looks in js/rares/rareLooks.js). ?rare: every normal wave spawn is a rare.
+const rares=createRares({scene,glowTex,groundY,enemies,sfx,burst,ringFx,rng,addFx,toast,
+  all:PARAMS.has('rare'),off:PARAMS.has('elite')&&!PARAMS.has('rare'),   // ?elite alone: every spawn an elite, so no rares
+  dropGold:(x,z,e)=>dropGold(x,z,killGold(e?.def?.level,e?.def?.tier,wave,rng())),/* SCALING: gold follows the enemy level */
+  onRareStone:(e,x,z)=>{if(!hero)return;const t=rollTidestone(rng,{source:'elite'});giveStone(hero,t);toast('+ '+stoneName(t.stone,t.rank));saveSoon=true;},
+  onRareWeapon:(e,rar,x,z)=>dropItem(makeWeapon(rng,{rar,kinds:CLASSES[hero?.cls||'warrior']?.weapons,level:e.def?.level||wave}),x+R(-.4,.4),z+R(-.4,.4),true),   // quiet: the rare drop has its own sound
+  itemOnGround:gi=>gLoot.includes(gi)});
+globalThis.tfRares={rares,enemies,player,hero:()=>hero,gLoot:()=>gLoot.length,   // for automated checks
+  list:()=>enemies.filter(e=>e.rare&&!e.dead).map(e=>({type:e.type,name:e.def.name,hp:e.hp,max:e.max,dmg:e.def.dmg,xp:e.def.xp,elite:!!e.elite})),
+  kill:()=>{const e=enemies.find(e=>e.rare&&!e.dead);if(e)killEnemy(e);return !!e;},
+  make:()=>{const e=enemies.find(e=>!e.dead&&!e.rare&&!e.elite&&!e.def?.boss);return e?rares.makeRare(e):false;},
+  spawn:(type,x,z,kind)=>{makeEnemy(type,x,z);const e=enemies.at(-1);if(kind==='rare')rares.makeRare(e);else if(kind==='elite')elites.makeElite(e);return e.def.name;}};
 const souls=createSouls({scene,glowTex,groundY,player,st,enemies,sfx,burst,ringFx,num,rng,toast,banner,toonRamp,spawnModel,
   damageEnemy:(...a)=>damageEnemy(...a),shake:v=>{shake=Math.max(shake,v);},hero:()=>hero,
   lucky:PARAMS.get('souls')==='lucky',   // test shortcut ?souls=lucky: every soul chance x50
@@ -382,7 +395,7 @@ const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks
   const d=createRunDirector({run:RUN_DEF,layout,arena:ARENA,/* LEVEL WALLS: the same arena as the walk fence (js/world.js) */colliders:circles,rng,looks,hooks:{
     heroPos:()=>player.position,
     teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;moving=false;st.target=null;},
-    spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else elites.maybe(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
+    spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first, never both */burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
     alive:()=>enemies.filter(e=>!e.dead).length,setWave:n=>{wave=n;},
     banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!boss&&!bossBeaten)spawnBoss();},
@@ -464,7 +477,7 @@ function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
 function killEnemy(e){
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
-  souls.onKill(e);elites.onKill(e);   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
+  souls.onKill(e);elites.onKill(e);rares.onKill(e);/* RARES: gold, Tidestone, weapon chance, drop beam */   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
   stones.onKill(e);   // STONES: Wildfire
   sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp(e.def?.xp??12,petKillXp(e.def?.xp??12,e.def?.level,e.def?.tier,wave));/* SCALING: xp already scaled by level and tier (enemyStats); pets get it without the level bonus */if(e.def&&!e.def.boss)runFoe={level:e.def.level,tier:e.def.tier};/* SCALING: treasure-room gold level */if(e.def?.boss){saveNow();return;}
@@ -494,14 +507,14 @@ function recalcStats(){const b=heroBase(hero),g=gearStats(hero,st.eq),r3=v=>Math
   st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
-function dropItem(it,x,z){sfx(['rare','epic','legendary'].includes(it.rar)?'lootRare':'loot');const col=new THREE.Color(RAR[it.rar].c);const g=new THREE.Group();
+function dropItem(it,x,z,quiet){if(!quiet)sfx(['rare','epic','legendary'].includes(it.rar)?'lootRare':'loot');/* RARES: quiet = the caller plays its own sound */const col=new THREE.Color(RAR[it.rar].c);const g=new THREE.Group();
   const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.8),toneMapped:false}));gem.position.y=.45;g.add(gem);
   const tall=it.rar==='common'?1.6:it.rar==='magic'?3:5.5;
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.3,tall,10,1,true),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.5),transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));
   beam.position.y=tall/2;g.add(beam);g.position.set(x,groundY(x,z),z);scene.add(g);
   const l=document.createElement('div');l.className='loot';l.textContent=it.name;l.style.color=RAR[it.rar].c;l.style.borderColor=RAR[it.rar].c;lootL.appendChild(l);
   const gi={it,g,gem,beam,l};l.addEventListener('pointerdown',e=>{e.stopPropagation();if(st.dead)return;st.pick=gi;st.target=null;moveTo.set(g.position.x,0,g.position.z);moving=true;});
-  l.addEventListener('pointerenter',e=>showTip(it,e,true));l.addEventListener('pointerleave',hideTip);gLoot.push(gi);}
+  l.addEventListener('pointerenter',e=>showTip(it,e,true));l.addEventListener('pointerleave',hideTip);gLoot.push(gi);return gi;}   // RARES: returns the ground item
 function removeGround(gi){scene.remove(gi.g);gi.g.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});gi.l.remove();gLoot.splice(gLoot.indexOf(gi),1);}
 function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.pick=null;return;}sfx('pickup');if(!bossBeaten)run.items.push(gi.it);st.inv.push(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
 let toastT=0;function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;toastT=1.6;}
@@ -626,7 +639,7 @@ function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringi
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-function clearRun(){stones.clear();treeCombat.clear();/* SKILLTREE *//* STONES */minions.clear();/* MINIONS */elites.clear();souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+function clearRun(){stones.clear();treeCombat.clear();/* SKILLTREE *//* STONES */minions.clear();/* MINIONS */elites.clear();rares.clear();/* RARES */souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
@@ -727,7 +740,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 // Creator mode: the builder takes over the camera and builds the zone itself.
 const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
-  spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else elites.maybe(e);return e;}, // OPENWORLD:
+  spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
   reward:runTreasure,spawnBoss(){wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 let editorTick=null;
 if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>hero,
@@ -771,8 +784,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     if(dungeon){dungeon.update(dt);dungeon.looks.update(dt,t);}   // RUNS: rooms instead of the wave loop
     else if(!LAB&&toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
-    elites.update(dt,t);souls.update(dt,t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
-    if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);elites.maybe(enemies[enemies.length-1]);}   // ELITES: 1 in 40 wave spawns (?elite: all)
+    elites.update(dt,t);rares.update(dt,t);/* RARES: glow pulse, drop beams */souls.update(dt,t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
+    if(toSpawn>0){spawnTick-=dt;if(spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);if(!rares.maybe(enemies[enemies.length-1]))elites.maybe(enemies[enemies.length-1]);}/* RARES: 1 in 100 first (?rare: all), then the elite roll */   // ELITES: 1 in 40 wave spawns (?elite: all)
    toSpawn--;spawnTick=.35;}}
     }
     // player movement
