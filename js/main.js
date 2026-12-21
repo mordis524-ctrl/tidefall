@@ -178,6 +178,7 @@ function buildCrab(){const m=spawnModel('crimsonCrab');
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});outline(g,.05);return {g,crab:c,legs,claws};}
 const bowM=toonOf(new THREE.MeshStandardMaterial({color:'#6b4528'}));
 function makeEnemy(type,x,z){const df=spawnStats(type,wave,[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
+  if(ZONE.openVale&&type==='orison')g=new THREE.Group();else // OPENWORLD: the brain attaches the articulated whale
   if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
   else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
     mdl.rest = mdl.arm?.quaternion.clone();
@@ -627,6 +628,7 @@ function clearRun(){stones.clear();treeCombat.clear();/* SKILLTREE *//* STONES *
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
+  vale?.reset(); // OPENWORLD: new expedition
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
 function restartRun(){engine.clear();run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(START_ROOM);/* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
@@ -721,6 +723,10 @@ addEventListener('beforeunload',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
+const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+  travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
+  spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else elites.maybe(e);return e;}, // OPENWORLD:
+  reward:runTreasure,spawnBoss(){wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 let editorTick=null;
 if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>hero,
   setClass:cls=>applyHero(newHero({name:'Tester',cls})),
@@ -745,6 +751,7 @@ scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o
 const clock=new THREE.Clock();let t=0,walkT=0;
 const camOff=new THREE.Vector3(),camPos=new THREE.Vector3(),dir=new THREE.Vector3();
 if(!hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);camera.position.set(0,17,21);
+if(vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
 
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 const potCdEl=$('aP').querySelector('.cd');const cdEls={};for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
@@ -758,6 +765,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
+    if(vale)vale.update(dt,t,boss,bossBeaten);else // OPENWORLD: camps instead of waves
     if(dungeon){dungeon.update(dt);dungeon.looks.update(dt,t);}   // RUNS: rooms instead of the wave loop
     else if(!LAB&&toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
@@ -863,10 +871,12 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
+  if(vale)camOff.multiplyScalar(vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*shake*(graphics.reduceShake?0:.5);shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
   {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
+  vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=t; actorLight(lookFor(ZONE),running);

@@ -1,0 +1,121 @@
+import {paint as P,regions,region,roads,brook,along,posts,den,grotto,radius,stream,dist} from '../zones/bellwake.js';
+
+export const span=32;
+function samples(lines){
+  return lines.flatMap(l=>Array.from({length:81},(_,i)=>along(l,i/80)));
+}
+const streams=samples(brook), paths=samples(roads);
+export const near=(x,z,list,d)=>list.some(([a,b])=>Math.abs(a-x)<d && (a-x)**2+(b-z)**2<d*d);
+// Cheap local queries for dense foliage placement.
+export function corridor(x,z){
+  const here=([a,b])=>a>x-6&&b>z-6&&a<x+span+6&&b<z+span+6;
+  const water=streams.filter(here),dirt=paths.filter(here);
+  return {wet:(u,v)=>near(u,v,water,4),path:(u,v)=>near(u,v,dirt,3)};
+}
+const boundary=new Path2D(), cave=new Path2D();
+for(let i=0;i<=360;i++){
+  const a=i*Math.PI/180,u=Math.cos(a),v=Math.sin(a);
+  let r=radius;
+  for(let j=0;j<6;j++)r=radius+3*Math.sin(r*u*.09)*Math.cos(r*v*.12);
+  boundary.lineTo(r*u,r*v);
+}
+boundary.closePath();cave.arc(...grotto,17,0,Math.PI*2);
+
+function banks(g,lines,col,width){
+  g.strokeStyle=col;g.lineWidth=width;g.beginPath();
+  for(const [x,z,c,d,u,v] of lines){g.moveTo(x,z);g.quadraticCurveTo(c,d,u,v);}
+  g.stroke();
+}
+
+// One painted ground texture per tile. Draw in world coordinates with a gutter for linear filtering.
+export function paintTile(x,z,seed){
+  const n=span*12,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n+8,n+8):document.createElement('canvas');
+  cv.width=cv.height=n+8;
+  const local=paths.filter(([u,v])=>u>=x-4&&u<=x+span+4&&v>=z-4&&v<=z+span+4);
+  const g=cv.getContext('2d'),R=stream(seed);
+  g.setTransform(12,0,0,12,4-x*12,4-z*12);
+  g.lineCap='round';g.lineJoin='round';
+  function oval(a,b,w,h,col,rot=0){
+    g.fillStyle=col;g.beginPath();g.ellipse(a,b,w,h,rot,0,Math.PI*2);g.fill();
+  }
+  g.fillStyle=P.sea;g.fillRect(x-1,z-1,span+2,span+2);
+  const rim=x<-160?cave:boundary;
+  for(const [w,c] of [[24,P.pool],[13,P.shallows],[5,P.foam],[4,P.pool],[1,P.foam]]){
+    g.lineWidth=w;g.strokeStyle=c;g.stroke(rim);
+  }
+  g.save();g.clip(rim);
+  // Overlapping meadow colours feather across district lines.
+  g.fillStyle=regions.orchard[0];g.fill(rim);
+  for(let i=Math.floor(x/8)-3;i<=x/8+7;i++)for(let j=Math.floor(z/8)-3;j<=z/8+7;j++){
+    const a=i*8,b=j*8,col=regions[region(a,b)][0],f=g.createRadialGradient(a,b,4,a,b,16);
+    f.addColorStop(0,col);f.addColorStop(1,col+'00');g.fillStyle=f;g.fillRect(a-16,b-16,32,32);
+  }
+  for(let i=0;i<980;i++){
+    const a=x+R()*span,b=z+R()*span,p=regions[region(a,b)],s=R()**4;
+    g.globalAlpha=.16+.23*R();oval(a,b,.18+s*1.4,.08+s*.6,p[1+(i%2)],R()*1.4-.7);
+  }
+  g.globalAlpha=1;
+  for(const [w,c] of [[9,P.moss],[8.4,P.foam],[8,P.shallows],[6.4,P.pool],[3.9,P.sea]])banks(g,brook,c,w);
+  for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
+    g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,roads,c,w);
+  }
+  // Mooring pool at Petal Ferry, with a short tongue of sand for the landing.
+  if(x<=0&&x+span>=-18&&z<=114&&z+span>=96){
+    for(const [r,c] of [[8.2,P.dust],[7.7,P.foam],[7.45,P.shallows],[6.9,P.pool],[5.76,P.sea]]){
+      g.globalAlpha=1;oval(-10,105,r*.87,r,c,.47);
+    }
+    const wake=stream(774);g.globalAlpha=.61;
+    for(let i=0;i<49;i++){
+      const t=wake()*6.28,r=wake()*6;
+      oval(-10+r*Math.sin(t),105+r*Math.cos(t),.11+wake()*.55,.041,P.foam);
+    }
+  }
+  // Grass, petals and small worn stones break up the edges of the dirt tracks.
+  for(let i=0;i<1600;i++){
+    const a=x+R()*span,b=z+R()*span;
+    if(Math.hypot(a+10,b-105)<6.9||!near(a,b,local,3.14)||near(a,b,local,1.94)||dist(a,b,den)<14)continue;
+    const palette=regions[region(a,b)];
+    g.globalAlpha=.68;
+    oval(a,b,R()*.41+.07,R()*.27+.05,i%5?palette[i%3]:palette[5],R()*3);
+  }
+  for(let i=0;i<100;i++){
+    const a=x+R()*span,b=z+R()*span;
+    if(Math.hypot(a+10,b-105)<6.9||!near(a,b,local,1.68)||dist(a,b,den)<14)continue;
+    g.globalAlpha=.49;
+    for(let j=0;j<3;j++){
+      const w=.15+R()*.34,h=.13+R()*.14;
+      oval(a+j*.58,b,w,h,P.rut);oval(a+j*.58,b-.061,w,h,P.chalk);
+    }
+  }
+  g.globalAlpha=1;
+  for(const [a,b] of posts){
+    oval(a,b,5,5,P.rut);oval(a,b,4.75,4.75,P.road);
+  }
+  for(const [a,b,r] of [[...den,14],[...grotto,10],...posts.map(([u,v])=>[u,v,3.6])]){
+    if(a<x-r||a>x+span+r||b<z-r||b>z+span+r)continue;
+    g.globalAlpha=.75;oval(a,b,r,r,P.slate);
+    for(let i=0;i<48;i++){
+      const t=i*Math.PI/24;g.beginPath();g.arc(a,b,r-.58,t+.008,t+.122);
+      g.lineWidth=1;g.strokeStyle=i%3?P.chalk:P.sun;g.stroke();
+    }
+    for(const k of [.82,.55,.51,.21]){
+      g.beginPath();g.arc(a,b,r*k,0,Math.PI*2);g.lineWidth=.09;g.strokeStyle=P.light;g.stroke();
+    }
+    for(let i=0;i<12;i++){
+      const t=i*Math.PI/6;oval(a+Math.sin(t)*r*.68,b+Math.cos(t)*r*.68,r*.03,r*.1,P.sun,-t);
+    }
+  }
+  g.globalAlpha=.48;
+  for(let i=0;i<450;i++){
+    const a=x+R()*span,b=z+R()*span;
+    if(near(a,b,local,3)){if(!near(a,b,posts,3.8)&&dist(a,b,den)>14)oval(a,b,.08+R()*.33,.06+R()*.12,i%3?P.dust:P.rut,R()-.5);}
+    else if(near(a,b,streams,4))oval(a,b,.08+R()*.7,.04,P.foam);
+    else oval(a,b,.05,.13,regions[region(a,b)][2],R()-.5);
+  }
+  g.restore();
+  for(let i=0;i<300;i++){
+    const a=x+R()*span,b=z+R()*span;
+    if(Math.hypot(a,b)>136&&dist(a,b,grotto)>18)oval(a,b,R()*.7,.04,P.shallows);
+  }
+  return cv;
+}

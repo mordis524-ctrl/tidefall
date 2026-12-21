@@ -33,7 +33,7 @@ function pickZone(){
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-const ZONE=pickZone();
+const ZONE=!EDIT&&PARAMS.has('play')&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: test link only
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
 // CAVE: a zone with a walk polygon is flat ground (height 0) inside it and off-limits outside.
@@ -45,6 +45,7 @@ SHAPES.cave={heightAt:(x,z)=>WALKS&&WALKS.some(P=>inPoly(x,z,P))?0:-1,shoreZ:()=
 // RUNS: with several floor polygons, the distance inside the floor is the largest distance among the polygons the point is in.
 function edgeDist(x,z){if(!ZONE.walkMore||!WALKS)return edgeDist1(x,z,ZONE.walk);let best=-1,out=Infinity;for(const P of WALKS){const d=edgeDist1(x,z,P);if(inPoly(x,z,P))best=Math.max(best,d);else out=Math.min(out,d);}return best>=0?best:out;}
 function edgeDist1(x,z,P){if(!P)return Infinity;let m=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((x-ax)*dx+(z-az)*dz)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d;}return m;}
+if(ZONE.openVale) SHAPES.bellwake={heightAt:()=>0,shoreZ:()=>999}; // OPENWORLD: shallow ford
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
 // LEVEL SIZE: a bigger level stretches the ground shape sideways (hills keep their height).
 const K=ZONE.scale||1;
@@ -82,7 +83,8 @@ const ARENA=ZONE.walk||ZONE.arena||(s=>[[-s,-s],[s,-s],[s,s],[-s,s]])((ZONE.size
 const FENCE=!EDIT&&ZONE.run&&ZONE.walkMore?[ARENA,...ZONE.walkMore]:null;
 const onFloor=(x,z)=>FENCE.some(P=>inPoly(x,z,P));
 // TRAVEL: keep the town inside the landscaped hilltop.
-function walkable(x,z){if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K||z>200*K)return false;
+function walkable(x,z){if(ZONE.openVale)return ZONE.openVale(x,z); // OPENWORLD: outer reef
+  if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K||z>200*K)return false;
   if(FENCE&&!onFloor(x,z))return false;
   return onDock(x,z)||heightAt(x,z)>-.45;}
 function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,b.x1)),cz=Math.max(b.z0,Math.min(p.z,b.z1));const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);

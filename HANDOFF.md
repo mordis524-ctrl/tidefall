@@ -2059,3 +2059,9 @@ Branch `chat/graphics-look` from `f1bf36a`, for Claude to review. See [graphics 
 ### Needs owner review
 
 Check frame rate on a mid-range laptop and the hero silhouette during peak Avalanche brightness. Some older builders still have source colours under the repaint layer. Claude can apply a preset to Ice Caverns and Ember Depths after review.
+
+## 2026-12-20 · ChatGPT · Bellwake Vale (chat/open-world)
+- Test only with `?play&zone=bellwake`. From Petal Ferry follow lanterns, light seven waypoints and click gold on the map while at a bell. Twenty camps, pearl showers, Echo Vault through the northwest arch and a hidden trail west of Cider Hill. Discoveries survive retries until reload.
+- Four optional guard flags weaken Orison at the northern crown. Each cuts 7.5% HP and grants 85 ms more warning. Three phases, Q split lanes, W hollow ring, E tracking comets, R mint shelter then free hits. Uses normal victory loot. Palette/layout in js/zones/bellwake.js, kit in js/bellwake/orisonKit.js, brain in js/boss/orison.js.
+- Both test URLs (Bellwake and drownedKeep) loaded without console errors. Headless Chromium 1280x720 SwiftShader, no GPU, local Three 0.170.0. Bellwake 2.65 FPS at ferry (12 frames), 1.13 FPS moving across Honeyfields (24 frames, 15–16 live tiles), Keep 1.16 FPS at start (24 frames). Isolated zone update + culling p99 5.8 ms over 960 steps after worker change, excludes rendering. Triggered phases and victory with test damage.
+- Needs owner review on a gaming PC for FPS, camera and fight balance. Fast travel builds the nearest tiles synchronously and can hitch. Water is a shallow ford. Try a full unassisted route before integrating. A bell keeper at Threewinds could introduce the guard quest.
