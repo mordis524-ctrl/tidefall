@@ -12,14 +12,12 @@ export function chimes({scene,player}){
     if(state.active||state.won){sky.visible=false;return;}
     if(whale.body.parent!==sky)sky.add(whale.body);
     const {x,z}=player.position,d=dist(x,z,den);
-    // First glimpse at the ferry. A returning flyover follows the player between storms.
-    const pass=(t%47)-5;
-    sky.visible=d<36||(!state.cave&&Math.abs(pass)<5);
-    if(d<36){
-      sky.position.set(0,1.55+Math.sin(t),den[1]);sky.rotation.y=Math.sin(t*.54)*.53;
-    }else{
-      sky.position.set(x+pass*5,2.65,z-.55+pass*.52);sky.rotation.y=1.45;
-    }
+    // Patrol the southern lip of the crown. Settle onto the exact spawn on approach.
+    sky.visible=d<55;
+    if(!sky.visible)return;
+    const patrol=T.MathUtils.smoothstep(d,12,26);
+    sky.position.set(den[0]+patrol*3.4*Math.sin(.55*t),patrol*(1.4+.52*Math.sin(t)),den[1]+patrol*9);
+    sky.rotation.y=patrol*(1.25+.45*Math.cos(.55*t));
     whale.move(t,false,false);
   }
   function paint(geo,col,opacity){

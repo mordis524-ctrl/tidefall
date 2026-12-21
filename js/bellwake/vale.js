@@ -162,8 +162,14 @@ export function createVale(env){
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
     cull:land.cull,
+    // Open a view down the last stretch of road, easing back to combat framing before aggro.
+    lookout(){
+      const {x,z}=player.position,d=dist(x,z,den);
+      return 4.6*T.MathUtils.smoothstep(d,12,25)*(1-T.MathUtils.smoothstep(d,32,51))
+        *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*(z>den[1]?1:0);
+    },
     frameScale(zoom){
-      const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,16,34);
+      const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);
       return T.MathUtils.lerp(Math.max(zoom,1.69),zoom,w)/zoom;
     },
     reset(){trip.reset();land.update(true);},

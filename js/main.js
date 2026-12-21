@@ -872,7 +872,9 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   if(vale)camOff.multiplyScalar(vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
-  camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
+  camPos.set(player.position.x,0,player.position.z).add(camOff);
+  if(vale)camPos.z-=vale.lookout(); // OPENWORLD: see the crown from the approach road
+  camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*shake*(graphics.reduceShake?0:.5);shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
   {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
