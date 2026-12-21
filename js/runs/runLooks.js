@@ -6,16 +6,11 @@ import * as THREE from 'three';
 import { toonRamp, glowTex, OUTLINE_COL } from '../core.js';
 import { createLootChest } from '../fx/lootChest.js';   // the chest itself (shared with the boss treasure)
 import { icon } from '../ui/icons.js';   // ICONS: room pip glyphs
+import { GATE_LOOKS } from '../data/runs.js';   // LEVEL WALLS: gate and arrow colors are settings now (repaint per run)
 
 const BARS = 6, ease = k => k * k * (3 - 2 * k);
 const RED = new THREE.Color(2.6, .5, .12), GOLD = new THREE.Color(2.2, 1.6, .45);
 
-// Gate looks per run (run.gates in js/data/runs.js): post, cap, bar and bar-glow colors. Runes stay red (sealed) / gold (open).
-const GATE_LOOKS = {
-  ember: { post: '#3f2739', cap: '#d98a3e', capGlow: '#3a1a06', bar: '#4a2a30', barGlow: '#ff4810', tip: [2.4, 1, .25] },
-  keep: { post: '#4c4e66', cap: '#2f8f86', capGlow: '#062a26', bar: '#3a3644', barGlow: '#1a8f96', tip: [.6, 2.2, 2.2] },     // slate posts, copper caps, iron bars with a teal glow
-  ice: { post: '#344a94', cap: '#cfeaff', capGlow: '#0a2a55', bar: '#5f8fe0', barGlow: '#2a8fd0', tip: [.9, 2.2, 2.6] },     // glacier posts, frost caps, ice bars
-};
 export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gateLook = 'ember' }) {
   const GL = GATE_LOOKS[gateLook] || GATE_LOOKS.ember;
   const gates = layout.gates, n = gates.length;
@@ -60,12 +55,22 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
   // ---------- temporary effects (chevrons, arrival flash, elite warning) ----------
   const temp = [];
   const chevGeo = (() => { const s = new THREE.Shape(); s.moveTo(-.9, 0); s.lineTo(0, -.7); s.lineTo(.9, 0); s.lineTo(.9, .38); s.lineTo(0, -.32); s.lineTo(-.9, .38); s.closePath(); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();
+  // ARROWS (Dec 21): a trail of chevrons from the middle of the cleared room, through gate k and on into the corridor, every
+  // one pointing along the path to the next room (u = room k -> room k + 1; the chevron's tip is its local +z, so the
+  // yaw is atan2(ux, uz); it used to add half a turn, which pointed them back at the room you just cleared).
+  // They stay until the hero walks into the next room (entered), then fade. Color: GL.arrow (js/data/runs.js).
+  const arrowCol = new THREE.Color(...(GL.arrow || [1.5, .85, .2]));
   function chevrons(k) {
     const g = gates[k]; if (!g) return;
-    for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(chevGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, .85, .2), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-      const d = 1.6 + i * 1.3; m.position.set(g.x + g.ux * d, groundY(g.x, g.z) + .04, g.z + g.uz * d); m.rotation.y = Math.atan2(g.ux, g.uz) + Math.PI; m.userData.gate = k;
-      scene.add(m); temp.push({ m, t: 0, life: 9, upd: (q, t) => { const p = (t * 1.4 - i * .3) % 1.4; q.m.material.opacity = Math.max(0, Math.sin(Math.max(0, p) / 1.4 * Math.PI)) * .85 * Math.min(1, (q.life - q.t) / 2); } });
+    // from near the room's centre (past the treasure chest) to 3.3 m beyond the gate, one chevron every 1.45 m
+    const R = layout.rooms[k], D = Math.hypot(g.x - R.c[0], g.z - R.c[1]), s0 = R.type === 'treasure' ? Math.min(R.rx, R.rz) * .3 + 1.5 : 1.5;
+    const yaw = Math.atan2(g.ux, g.uz), N = Math.max(4, Math.floor((D + 3.3 - s0) / 1.45) + 1);
+    for (let i = 0; i < N; i++) {
+      const m = new THREE.Mesh(chevGeo, new THREE.MeshBasicMaterial({ color: arrowCol, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+      const d = D + 3.3 - (N - 1 - i) * 1.45, x = g.x + g.ux * (d - D), z = g.z + g.uz * (d - D);   // d = distance from the room centre
+      m.position.set(x, groundY(x, z) + .04, z); m.rotation.y = yaw; m.userData.gate = k;
+      // a pulse that runs along the trail toward the next room
+      scene.add(m); temp.push({ m, t: 0, life: Infinity, gate: k, upd: (q, t) => { const p = ((t * .9 - i * .09) % 1 + 1) % 1; q.m.material.opacity = (.25 + .65 * Math.sin(p * Math.PI) ** 2) * Math.min(1, q.t / .4, (q.life - q.t) / .8); } });
     }
   }
   function sprite(x, y, z, color, sx, sy, life, upd) {
@@ -98,6 +103,8 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
       ringFx(g.x, g.z, .4, g.w * .9, open ? new THREE.Color(2.2, 1.5, .4) : new THREE.Color(2.4, .5, .12), .6, y + .1);
     },
     cleared(i) { chevrons(i); },
+    // the hero walked into room i: the arrows that led here (gate i - 1) fade out
+    entered(i) { for (const q of temp) if (q.gate === i - 1 && q.life === Infinity) q.life = q.t + .8; },
     progress,
     arrive(x, z) {
       const y = groundY(x, z);
