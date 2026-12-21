@@ -33,7 +33,7 @@ import {PET_ORDER} from './data/eggDrops.js';
 import {createElites} from './elites.js';   // ELITES:
 import {createSouls} from './souls/souls.js';   // SOULS:
 import {createSoulUi} from './souls/soulUi.js';   // SOULS:
-import {soulBonus,addSoulStats,refreshBonuses,grantAllSouls} from './souls/soulState.js';   // SOULS:
+import {soulBonus,addSoulStats,refreshBonuses,grantAllSouls,altarHint} from './souls/soulState.js';   // SOULS:
 import {updLowHealth} from './lowHealth.js';
 import * as THREE from 'three';
 import { combatFx } from './combatFx.js';
@@ -511,7 +511,7 @@ const bag=createBag({st,hero:()=>hero,recalc,toast,sfx,banner,wallet,stats:stats
 const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
-  if(o){held=false;showSheetStage();}else{stage.hide();hub?.reset();}hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
+  if(o){held=false;showSheetStage();soulDot();}else{stage.hide();hub?.reset();}hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
 function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,petOnly:hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
@@ -671,7 +671,8 @@ const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
 },getHero:()=>hero,equipPet(id){if(!hero)return;equip(hero,id);setActivePet(petState(hero).active);saveSoon=true;},save:()=>{saveNow();},setPaused:p=>{paused=p;running=!p&&!!hero;},toast:t=>toast(t)});
 // SOULS: the Soul Altar / Spirit Medium / Soul Codex screen (Pause menu: Souls). Swaps, ranks and trades only in town.
 const soulUi=createSoulUi({getHero:()=>hero,inTown:()=>IS_TOWN,toast:t=>toast(t),save:()=>{saveNow();},
-  changed:()=>{refreshBonuses(hero);recalc();renderInv();}});
+  changed:()=>{refreshBonuses(hero);recalc();renderInv();soulDot();}});
+function soulDot(){hub?.alert('souls',IS_TOWN&&!!hero&&altarHint(hero));}   // SOULS: dot on the Souls tab in town while a soul waits for the altar
 // HUB (Dec 20): the Bag screen is the inventory hub. Tabs: Bag, Skills, Souls, Pets, Minions, Looks (js/hub.js).
 // The old screens are moved into it while their tab is open; the hero window stays on the left for every tab.
 const HUB_KEYS={i:'bag',k:'skills',o:'souls',p:'pets'};

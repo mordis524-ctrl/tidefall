@@ -40,6 +40,12 @@ export function addSoul(hero, id) {
   if (newAura) s.auras.push(aura);
   return { first, aura: newAura ? aura : null };
 }
+// Owner (Dec 21: "I got one and couldn't find it"): true when the hero holds a soul that isn't on the altar and a slot
+// of its kind is empty. The Souls hub tab shows a glowing dot in town while this is true.
+export function altarHint(hero) {
+  const s = soulState(hero), a = s.altar;
+  return Object.keys(s.owned).some(id => !onAltar(hero, id) && (SOULS[id].kind === 'boss' ? !a.boss : a.minions.includes(null)));
+}
 export function markSeen(hero, enemy) { const s = soulState(hero); if (enemy && !s.seen.includes(enemy)) { s.seen.push(enemy); return true; } return false; }
 
 // Place a soul in a slot ('boss' or 0..4); id null empties it. Returns an error text or ''.

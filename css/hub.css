@@ -66,3 +66,8 @@ html body:not(#_) #inv .pack .weaponCard{margin:0 0 10px}
 /* the hero stands in the whole panel below the title, edge to edge (no inner box) */
 html body:not(#_):not(#__) #inv .sheet{padding:14px 0 0;overflow:hidden}
 html body:not(#_):not(#__) #inv .sheet .heroWin{border-radius:0 0 22px 22px}
+
+/* SOULS (Dec 21): glowing dot on a hub tab (js/hub.js alert), e.g. a soul waiting for the altar in town */
+html body:not(#_):not(#__) #inv .hubTabs .hubDot{position:absolute;top:3px;right:5px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#fff8d0 0 25%,#ffd36a 45%,#ff9e3d 100%);box-shadow:0 0 8px 2px #ffcf6acc;animation:hubDot 1.6s ease-in-out infinite;pointer-events:none;z-index:2}
+@keyframes hubDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.75}}

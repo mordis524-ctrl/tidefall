@@ -62,7 +62,7 @@ export function formAfter(h, branch = null) {
 // Price of picking or switching to `branch`: null = not allowed; { cost, free }. First pick free, then gold.
 export function branchQuote(h, branch, town) {
   if (!town || (h.lvl || 1) < LINE_RULES.advanceLevel || !lineOf(h.cls).branches[branch] || h.line.branch === branch) return null;
-  const free = !h.line.branch && !(h.line.picks > 0);
+  const free = (!h.line.branch && !(h.line.picks > 0)) || !(LINE_RULES.repickGold > 0);
   return { cost: free ? 0 : LINE_RULES.repickGold, free };
 }
 // Commit a branch pick or switch (call when the evolution screen finishes). Keeps level, weapons, pets, souls.

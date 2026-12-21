@@ -10,9 +10,16 @@
 
 **Standing owner rule:** if anyone's change makes something look worse, say so, show before/after, recommend switching back, and only revert after the owner says yes.
 
-**Owner's open decisions:** ice ledge height and a town hedge; pet XP on Hard; Class Master re-pick cost; switching the live site to the release copy (needs a clear go).
+**Owner's decisions (Dec 21):** ice ledge stays as is (as long as nobody can get past it); no town hedge; pets get no Hard XP bonus; Class Master re-pick is free (maybe earned reset tokens later, with crafting/salvage); live site stays as it is (no release copy yet); zone graphics passes wait until the rest of the game is settled.
 **Design talks coming (each in its own chat):** class kits and branches (the Summoner still has the old Keeper kit; every evolution should play differently; carrying an old skill over could be a quest reward); open world and NPC quests with a storyline.
 **Next job for ChatGPT (suggested):** give Ice Caverns and Ember Depths their own zone looks like the Keep and town got.
+
+## 2026-12-21 - Claude (owner decisions: pet XP, free re-pick, soul altar hints)
+- **Pet XP on Hard:** off (`PET_XP.tier: false` in js/data/scaling.js). Pets level at Normal pace on every tier; a pet-raising system will replace kill XP later.
+- **Class Master re-pick is free:** `LINE_RULES.repickGold: 0` (js/data/classLines.js). `branchQuote` (js/looks/heroLooks.js) treats 0 as free; the Class Master's lines and the button ("Switch to the Emperor path") follow the number, so setting a price again brings the gold text back.
+- **Souls were hard to find** (owner got one and couldn't find where to equip it): a first-time soul now also says "Put it on your Soul Altar in town: press O". In town, the Souls hub tab shows a glowing dot while a held soul isn't on the altar and a slot of its kind is empty (`altarHint` in js/souls/soulState.js, `hub.alert(id, on)` in js/hub.js, `soulDot()` in main.js, `.hubDot` in css/hub.css).
+- Future ideas noted by the owner: crafting / salvage of extra loot (Diablo-like but not a copy), earned reset tokens, an in-game casino (in-game gold/tokens only), a Phantasy Star style endgame.
+- Tested: rules in node (altarHint, petKillXp), town at lvl 40 Class Master text and buttons, the dot in the hub, no page errors.
 
 ## 2026-12-21 - Claude (staff grip, Grip Editor label, Keep floor back)
 - **Summoner staff grip** (owner's Grip Editor numbers) is now the default: `models.heroSummoner.types.staff` in js/data/grips.js. Covers every staff on Summoner, Elementalist, Archon, Necromancer and Lich King.

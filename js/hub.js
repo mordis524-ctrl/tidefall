@@ -57,7 +57,14 @@ export function createHub({ inv, pages, onTab }) {
     }
     onTab?.(id);
   }
+  // A glowing dot on a tab (e.g. Souls: a soul is waiting for the altar). css/hub.css .hubTabs button.alert
+  function alert(id, on) {
+    const b = nav.querySelector(`[data-hub="${id}"]`); if (!b) return;
+    const dot = b.querySelector('.hubDot');
+    if (on && !dot) { const i = document.createElement('i'); i.className = 'hubDot'; i.setAttribute('aria-hidden', 'true'); b.append(i); }
+    if (!on && dot) dot.remove();
+  }
   function reset() { release(); tab = 'bag'; inv.classList.remove('hubOther'); inv.dataset.hub = 'bag'; mark(); }
   mark();
-  return { select, reset, get tab() { return tab; } };
+  return { select, reset, alert, get tab() { return tab; } };
 }

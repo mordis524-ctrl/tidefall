@@ -73,4 +73,5 @@ export const CHEST_GOLD = { perLevel: .05, roomStep: .1 };
 // higher-level enemies, or they max out far faster than before. A pet gets the kill's XP without the level bonus
 // (the enemy's own xp, elite bonus included) + perRoom x the room level: exactly what pets got before level scaling.
 // tier: true = pets share the tier's XP bonus (Hard +40%), false = Normal pace on every tier.
-export const PET_XP = { perRoom: 2, tier: true };
+// Owner (Dec 21): false. Pets should not level faster on Hard; a new pet-raising system will replace kill XP later.
+export const PET_XP = { perRoom: 2, tier: false };

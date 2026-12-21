@@ -67,9 +67,9 @@ export function renderClassMaster(box, h, { town, pick, evolve }) {
   const say = {
     locked: `Come back when you are stronger. At level ${LINE_RULES.advanceLevel} your ${line.name} may walk the path of the ${names.join(' or the ')}.`,
     advance: `You have grown strong, ${h.name}. Choose your path: ${names.join(' or ')}. The first choice is free.`,
-    wait: `Your path is set, ${form.title}. At level ${LINE_RULES.evolveLevel} I can awaken your true form. You may also change paths for ${LINE_RULES.repickGold} gold.`,
+    wait: `Your path is set, ${form.title}. At level ${LINE_RULES.evolveLevel} I can awaken your true form. ${LINE_RULES.repickGold > 0 ? `You may also change paths for ${LINE_RULES.repickGold} gold.` : 'You may also change paths whenever you wish.'}`,
     evolve: `Your power has peaked, ${form.title}. Are you ready to evolve?`,
-    final: `You have reached your final form. If your heart wants another path, it costs ${LINE_RULES.repickGold} gold.`,
+    final: `You have reached your final form. If your heart wants another path, ${LINE_RULES.repickGold > 0 ? `it costs ${LINE_RULES.repickGold} gold` : 'you need only ask'}.`,
   }[step];
   box.innerHTML = `<div class="cmTalk"><b>Class Master</b><p></p></div><div class="cmCards"></div>
     <button type="button" class="cmClose">${step === 'locked' ? 'Farewell' : 'Come back later'}</button>`;
@@ -91,7 +91,7 @@ export function renderClassMaster(box, h, { town, pick, evolve }) {
     else if (step === 'locked') { btn.textContent = `Level ${LINE_RULES.advanceLevel}`; btn.disabled = true; }
     else if (!q) { btn.textContent = 'In town only'; btn.disabled = true; }
     else {
-      btn.textContent = q.free ? `Become ${article(b.advanced.title)} ${b.advanced.title}` : `Switch for ${q.cost} gold`;
+      btn.textContent = !q.free ? `Switch for ${q.cost} gold` : h.line.branch ? `Switch to the ${b.name} path` : `Become ${article(b.advanced.title)} ${b.advanced.title}`;
       btn.disabled = (h.gold || 0) < q.cost;
       if (q.free) btn.classList.add('go');
       btn.onclick = () => pick(id);

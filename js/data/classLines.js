@@ -79,7 +79,7 @@ export const CLASS_LINES = {
 export const LINE_RULES = {
   advanceLevel: 20,     // pick a branch at the Class Master (town)
   evolveLevel: 40,      // the branch can evolve at the Class Master from this level
-  repickGold: 500,      // re-picking a branch in town; the first pick is free. Normal earned gold only.
+  repickGold: 0,        // re-picking a branch in town (0 = free; owner Dec 21: free for now, maybe earned reset tokens later)
   shieldCap: .25,       // most a hero can be shielded, as a share of max health (was in classPaths.js)
 };
 

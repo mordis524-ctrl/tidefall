@@ -3,7 +3,7 @@
 // Rules live in soulState.js, numbers in js/data/souls.js, powers in soulPowers.js, screens in soulUi.js.
 import * as THREE from 'three';
 import { SOULS, SOUL_RARITY, SOUL_RULES } from '../data/souls.js';
-import { soulState, addSoul, markSeen, killChance, rollBoss, refreshBonuses } from './soulState.js';
+import { soulState, addSoul, markSeen, killChance, rollBoss, refreshBonuses, altarHint } from './soulState.js';
 import { createSoulPowers } from './soulPowers.js';
 
 export function createSouls(ctx) {
@@ -38,7 +38,8 @@ export function createSouls(ctx) {
     const d = SOULS[o.id], got = addSoul(h, o.id), pp = player.position, col = new THREE.Color(SOUL_RARITY[d.rarity].color);
     sfx(got.first ? 'soulFirst' : 'soulGet');
     ringFx(pp.x, pp.z, .3, 2.6, col, .6, groundY(pp.x, pp.z) + .1); burst(pp.x, 1.3, pp.z, col.clone().multiplyScalar(1.3), 22);
-    if (got.first) { ctx.banner?.('Soul found!'); ctx.toast?.(`${d.name} · new in your Soul Codex`); }
+    if (got.first) { ctx.banner?.('Soul found!'); ctx.toast?.(`${d.name} · new in your Soul Codex`);
+      if (altarHint(h)) setTimeout(() => ctx.toast?.('Put it on your Soul Altar in town: press O'), 3200); }   // owner Dec 21: say where souls go
     else ctx.toast?.(`+1 ${d.name} (${soulState(h).owned[o.id]} held)`);
     // Cosmetic souls unlock an aura (js/looks/heroLooks.js); the toast only shows when it was new.
     if (got.aura && ctx.unlockAura?.(h, got.aura)) { setTimeout(() => ctx.toast?.('A new aura stirs around you'), 1700); }
