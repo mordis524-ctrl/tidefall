@@ -1,3 +1,4 @@
+import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 // THE HERO'S 3D MODEL: shows the model of the hero's current class form (js/data/classLines.js: your class is your
 // look; gear never changes the body), plays run / idle / sword slash, puts the weapon in the right hand
 // (js/weapons.js), and paints the hair color and the dye (js/looks/dye.js). The old code-built hero is hidden from
@@ -57,6 +58,7 @@ export function createHero(player) {
       if (!o.isSkinnedMesh || o.userData.ol) return;
       o.userData.baseMat ??= o.material;
       o.material = lookMaterial(o.userData.baseMat, look, map);
+      actorMaterial(o.material);   // GRAPHICS
     });
   }
   function build() {

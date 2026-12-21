@@ -6,6 +6,7 @@
 //   iceRunFloor   Ice Caverns: the run is carved into the ice shelf as canyons (js/world.js runWall); this adds a frosted
 //                 rim along the canyon floor, ice crystals and icicles on the walls, snow and faint glowing veins.
 import * as T from 'three';
+import { shoreDetails } from './shoreDetails.js';   // GRAPHICS
 import { part } from './pieces.js';
 import { bankPieces } from './runKit.js';
 import { flagTextures } from './keepLook.js';
@@ -37,6 +38,7 @@ export const RUN_FLOORS = {
       if (r() < .25) part(ctx, 'shells', 'lump', '#d9cdb8', b.mx + b.nx * .05, -.1, b.mz + b.nz * .05, .12, .08, .1, 'stone', r() * 6);
       if(!ctx.look) part(ctx, 'foam', 'halo', '#d8fff8', b.mx + b.nx * .45, wy + .04, b.mz + b.nz * .45, b.len * 1.6, .9, 1, 'halo', yaw, 0, -Math.PI / 2);
     });
+    if(ctx.look) shoreDetails(ctx,bank,rooms);   // GRAPHICS
     // ---- the shallows: column stumps and rocks (low toward the camera, never on the floor), teal glow in the water ----
     const near = (x, z, m) => inAny(polys, x, z) || bank.some(b => Math.hypot(b.mx - x, b.mz - z) < m);
     for (let i = 0; i < bank.length; i += 3) {

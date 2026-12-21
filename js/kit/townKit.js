@@ -270,6 +270,8 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
       }
     }
     for(const [dx,dz] of verges){
+      // GRAPHICS: only blend exposed pavers. The kit already knows which edges join a road.
+      if(ctx.look) for(let i=-3;i<=3;i++) ctx.edges.push(pos(dx*1.55+dz*i*.48,dz*1.55+dx*i*.48));
       const t=rand()*2-1;
       for(let i=-1;i<=1;i++){
         const offset=t+i*.29, dist=1.56+rand()*.37;

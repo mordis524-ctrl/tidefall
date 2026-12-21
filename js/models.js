@@ -91,11 +91,13 @@ function faceForward(clip,root,keep,ref){root.updateMatrixWorld(true);
       q.copy(tw.setFromAxisAngle(up,rest+wrap(a-mean)*keep)).multiply(swing);q.toArray(v,i);});}}
 const tintCache=new Map();
 // tint: a color ('#hex'), or (LOOK) an object of look overrides for this enemy: {color?, recolor?, glow?, sparkles?} (see js/fx/enemyGlow.js).
+import { actorMaterial } from './graphics/actors.js';   // GRAPHICS
 function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;
   const inst=SkeletonUtils.clone(def.scene);
   const tObj=tint&&typeof tint==='object'?tint:null,tCol=tObj?tObj.color:tint;
   const look=tObj?{...def,...tObj}:{...def,recolor:null};   // a plain color tint replaces the model's own recolor
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
+  inst.traverse(o=>{if(o.isSkinnedMesh)actorMaterial(o.material);});  // GRAPHICS
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
   const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst);   // modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK

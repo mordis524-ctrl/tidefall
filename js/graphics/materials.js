@@ -39,7 +39,8 @@ vec3 basePaint = outgoingLight;
   float lightness = dot(basePaint,vec3(.25,.6,.15));
   basePaint = mix(pigment,trimPaint, smoothstep(.065,.48,lightness)*wash*.8)*(.34+1.45*lightness);
 #else
-  basePaint = mix(basePaint, mix(pigment,trimPaint,wash)*(.28+field),.065);
+  basePaint = mix(basePaint, mix(pigment,trimPaint,wash)*(.28+field),.05);
+  basePaint *= .77+.41*smoothstep(.23,.73,wash);
 #endif
 #ifdef SEA_WASH
   float phase = washTime*waveRate;
@@ -57,9 +58,12 @@ vec3 basePaint = outgoingLight;
   basePaint = mix(basePaint,trimPaint, .26*wash+.28*smoothstep(.59,.93,edge+.15*dab.g));
   basePaint += shinePaint*emission*(.23*vein+rimPaint+.09*smoothstep(.6,.92,dab.g)*(.5+.5*sin(washTime+paper.x)));
 #else
+  #ifdef MEADOW
+    basePaint=mix(basePaint,mix(mossA,mossB,smoothstep(.21,.82,wash)),.79);
+  #endif
   #ifdef VERGE
-    float vergeBlend = smoothstep(.38,.88,edge+(wash-.53)*.9+(dab.g-.5)*.36);
-    basePaint=mix(basePaint,mix(mossA,mossB, .68*dab.r+.32*field),vergeBlend*.78);
+    float vergeBlend = smoothstep(.53,1.0,edge+(wash-.53)*.76+(dab.g-.5)*.36);
+    basePaint=mix(basePaint,mix(mossA,mossB, .68*dab.r+.32*field),vergeBlend*.56);
   #endif
   basePaint += shinePaint*emission*rimPaint;
 #endif
@@ -92,6 +96,22 @@ function finish(src,kind,paint,ctx,repaint) {
   const m=src.clone(), look=ctx.look;
   m.onBeforeCompile=src.onBeforeCompile;
   if(m.isShaderMaterial) m.uniforms=src.uniforms;
+  if (kind==='leaf' && m.isMeshBasicMaterial) {
+    const previous=m.onBeforeCompile;
+    m.customProgramCacheKey=()=>src.customProgramCacheKey()+'-wind';
+    m.onBeforeCompile=(sh,r)=>{
+      previous.call(m,sh,r);
+      Object.assign(sh.uniforms,{washTime:breeze,windPower:{value:look?.wind??1}});
+      sh.vertexShader='uniform float washTime,windPower;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+        #ifdef USE_INSTANCING
+          vec3 stem=instanceMatrix[3].xyz;
+          transformed.x+=windPower*.065*sin(washTime*2.+stem.z+.7*stem.x)*(position.y+.5);
+        #endif
+        #include <project_vertex>`);
+    };
+    if(repaint) paintOutput(m,paint);
+    return m;
+  }
   if (!(m.isMeshStandardMaterial || m.isMeshToonMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) {
     if (repaint) paintOutput(m,paint);
     else return src;
@@ -100,6 +120,7 @@ function finish(src,kind,paint,ctx,repaint) {
   if (m.isMeshToonMaterial) m.gradientMap=ramp;
   const defines={sea:'SEA_WASH',ice:'FROST_WASH',floor:'VERGE',meadow:'VERGE'};
   if(defines[kind]) m.defines={...m.defines,[defines[kind]]:1};
+  if(kind==='meadow') m.defines={...m.defines,MEADOW:1};
   if(repaint) m.defines={...m.defines,REPAINT:1};
   const key=src.customProgramCacheKey();
   m.customProgramCacheKey=()=>key+'-wash-'+kind;
@@ -142,10 +163,11 @@ export function paintGroup(ctx,root,piece) {
     }
     if(!o.material || (!look && !override)) return;
     let kind=o.userData.finish || 'solid';
+    if(kind==='floor' && o.geometry?.type!=='BoxGeometry') kind='solid';
     if(/^(leaves|flowers|ribbons|cloth|kelp)$/.test(part) || piece.type==='grassAndFlowers') kind='leaf';
     if(piece.type==='sea') kind='sea';
     if(piece.type==='coastTerrain') kind='meadow';
-    if(part==='floor' || piece.type==='townCobblestonePath') kind='floor';
+    if(part==='floor' || (piece.type==='townCobblestonePath' && o.geometry?.type==='BoxGeometry')) kind='floor';
     if(/^(ice|frost|crystals|snow|veins)$/.test(part) || /^(icicles|frozenLake|iceTerrain|snowDrift|frostPatches)/.test(piece.type)) kind='ice';
     const p=paintFor(override,kind==='sea'?look?.water:kind==='ice'?look?.ice:look?.surface);
     function apply(src) {

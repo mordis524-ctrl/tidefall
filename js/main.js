@@ -3,6 +3,7 @@
 // GRAPHICS: session independent visual settings and wind.
 import { graphics, graphicsKey } from './graphics/preferences.js';
 import { lookFor } from './data/zoneLooks.js';
+import { actorLight } from './graphics/actors.js';
 import { breeze } from './graphics/materials.js';
 import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
@@ -854,7 +855,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // GRAPHICS: continuous world time, including while the camera moves.
-  breeze.value=t;
+  breeze.value=t; actorLight(lookFor(ZONE),running);
   if(motes)motes.visible=graphics.high;
   // ambience
   if(waterGeo){const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}

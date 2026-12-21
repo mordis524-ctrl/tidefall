@@ -59,7 +59,7 @@ export const KIT = {
       col.push(c.r, c.g, c.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: texNoise, roughness: .95 })); m.receiveShadow = true; ctx.scene.add(m);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: ctx.look ? null : texNoise, roughness: .95 })); m.receiveShadow = true; ctx.scene.add(m);
     const fg = new THREE.PlaneGeometry(2 * floor, 2 * floor).rotateX(-Math.PI / 2);
     { const uv = fg.attributes.uv, r = floor / 18; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * r, uv.getY(i) * r); }   // same tile size at any level size
     const f = new THREE.Mesh(fg, M.floor); f.position.y = .02; f.receiveShadow = true; ctx.scene.add(f);
@@ -294,9 +294,10 @@ export function buildPiece(ctx, piece, force = false) {
   if (!force && !rot && sc === 1 && !piece.tint && !piece.hue && !piece.colors && !piece.paint && !ctx.look?.pieces[piece.type]) {
     if(!ctx.look) { fn(ctx,piece); return null; }
     // Keep the fast path and its growing instance buffers. Only finish new roots.
+    ctx.surface=piece.type==='townCobblestonePath'?'floor':'';
     const roots=[], track=e=>roots.push(e.child);
     ctx.scene.addEventListener('childadded',track);
-    try { fn(ctx,piece); } finally { ctx.scene.removeEventListener('childadded',track); }
+    try { fn(ctx,piece); } finally { ctx.surface=''; ctx.scene.removeEventListener('childadded',track); }
     for(const root of roots) if(root.parent===ctx.scene) paintGroup(ctx,root,piece);
     return null;
   }

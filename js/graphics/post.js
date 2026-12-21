@@ -56,7 +56,7 @@ void main(){
 export function gamePost(renderer,scene,camera,look) {
   const composer=new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene,camera));
-  const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),look?.bloom??.6,.55,look?.grade?.saturation ? .94 : .88);
+  const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),look?.bloom??.6,.55,look ? .94 : .88);
   composer.addPass(bloom);
   let grade;
   if(look) {
