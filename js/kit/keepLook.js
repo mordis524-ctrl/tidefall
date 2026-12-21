@@ -34,9 +34,7 @@ const tidePools = harborPieces.filter(p => p.type === 'tidePool').map(p => [p.x,
 const harborLamps = harborPieces.filter(p => p.type === 'harborLantern').map(p => [p.x, p.z]);
 
 // ---------- the flagstone texture (tiles) + its mask (r = grout, g = per-stone random, b = cracks) ----------
-const FLAG_COLORS = [
-  [218, 13, 54, .34], [248, 10, 59, .26], [30, 17, 58, .17], [188, 12, 52, .15], [205, 8, 64, .08],
-];
+import { FLAG_COLORS } from '../data/zoneLooks.js';   // GRAPHICS
 function pickColor(r) { let a = 0; for (const c of FLAG_COLORS) { a += c[3]; if (r < a) return c; } return FLAG_COLORS[0]; }
 export function flagTextures(size = 1024, seed = 91) {   // RUNS: also the keep causeway floor (js/kit/runFloors.js)
   const rnd = mulberry32(seed);

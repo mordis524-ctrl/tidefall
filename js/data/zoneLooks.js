@@ -45,3 +45,31 @@ export function paintFor(value, base = PAINTS.twilight) {
   if (typeof value === 'string') return PAINTS[value] || base;
   return { ...base, ...value };
 }
+
+// GRAPHICS: source pigments retain the small differences between individual stones,
+// leaves and shop signs. Piece and zone paints are applied on top.
+export const CAUSEWAY = {
+  top:'#c9cfe0',  side:'#3f4459',  kerb:'#565b74',
+  kerbDark:'#4a4e66',  moss:'#3f7a4a',  mossDeep:'#2f6448',
+  shell:'#d9cdb8',  foam:'#d8fff8',  pillar:'#6d6f88',
+  cap:'#7d7f99',  rock:'#4d5068',  rockLight:'#5d5f78',
+  pool:'#0f8f95',  slate:'#4f536b',  pearl:'#e3d6c2',
+};
+export const FLAG_COLORS = [
+  [218, 13, 54, .34], [248, 10, 59, .26], [30, 17, 58, .17], [188, 12, 52, .15], [205, 8, 64, .08],
+];
+export const ORCHARD_LEAVES = [
+  ['#234e3d','#367d48','#71b54b','#c5df79'], // orchard lime
+  ['#184c4d','#28876a','#55be8b','#b0e8a2'], // mint / jade
+  ['#3a5433','#688d37','#aac94b','#e0dc83'], // honey green
+  ['#214c49','#3a8462','#81bb79','#c7ebaf'], // cool sage
+];
+export const TOWN_PAINT = {
+  wood:'#743647',oak:'#c16b39',cream:'#ffedba',gold:'#ffb526',leaf:'#58bb49',
+  dark:'#362443',slate:'#596184',lit:'#fff386',rose:'#ff4678',aqua:'#54fafa',
+  accents:{
+    gate:'#236dff',sanctuary:'#eb254b',wishTree:'#ed53c3',hall:'#7043da',
+    atelier:'#09bdb9',forge:'#ef5016',garden:'#71ba29',kitchen:'#ff91a7',printshop:'#ffbf14'
+  },
+  lane:['#e8c69d','#cc9980','#e1b18d','#d5a388','#efcdaa','#c6927f'],
+};

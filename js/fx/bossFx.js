@@ -50,7 +50,7 @@ function star(points = 4) {
   return new T.ShapeGeometry(path);
 }
 
-function halo({group, s, texture}, color = s.color) {
+function halo({group, s, texture}, color = s.paintGlow ?? s.color) {
   const m = paint(group, new T.PlaneGeometry(), tint(color, s.glow),
     {map: texture, blending: T.AdditiveBlending, side: T.DoubleSide});
   m.rotation.x = -.93;

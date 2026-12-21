@@ -5,12 +5,7 @@ import {makeTex, mulberry32, toonOf} from '../core.js';
 import {put, shapes, paints} from './pieces.js';
 
 const tau = Math.PI * 2;
-const palettes = [
-  ['#234e3d','#367d48','#71b54b','#c5df79'], // orchard lime
-  ['#184c4d','#28876a','#55be8b','#b0e8a2'], // mint / jade
-  ['#3a5433','#688d37','#aac94b','#e0dc83'], // honey green
-  ['#214c49','#3a8462','#81bb79','#c7ebaf'], // cool sage
-];
+import { ORCHARD_LEAVES as palettes } from '../data/zoneLooks.js';   // GRAPHICS
 // One crooked main trunk, spreading roots and ascending boughs. Points are
 // local to the tree so yaws, scales and builder transforms remain independent.
 const boughs = [

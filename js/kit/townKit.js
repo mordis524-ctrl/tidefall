@@ -5,12 +5,8 @@ import {part,put,shapes,paints} from './pieces.js';
 import {addGreenTree} from './greenTree.js';
 import {BUILDINGS} from '../data/town.js';
 
-const wood='#743647',oak='#c16b39',cream='#ffedba',gold='#ffb526',leaf='#58bb49',
-  dark='#362443',slate='#596184',lit='#fff386',rose='#ff4678',aqua='#54fafa';
-const accents={
-  gate:'#236dff',sanctuary:'#eb254b',wishTree:'#ed53c3',hall:'#7043da',
-  atelier:'#09bdb9',forge:'#ef5016',garden:'#71ba29',kitchen:'#ff91a7',printshop:'#ffbf14'
-};
+import { TOWN_PAINT } from '../data/zoneLooks.js';   // GRAPHICS
+const {wood,oak,cream,gold,leaf,dark,slate,lit,rose,aqua,accents}=TOWN_PAINT;
 const sides=[-1,1],tau=Math.PI*2;
 // One small buffer for all lamp clusters. No new lights or per-frame allocations.
 function fireflies(ctx,x,z){
@@ -61,7 +57,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
       case 'crates': return col===wood?'frame':col===cream?'straps':'boards';
       case 'fenceSegment': return col===wood?'rails':col===gold?'caps':'posts';
       case 'signpost': return col===wood?'post':col===gold?'studs':'arrows';
-      case 'cobblestonePath': return col==='#ada0a0'||col==='#cc9980'||col==='#c6927f'?'pavers':'stone';
+      case 'cobblestonePath': return col==='#ada0a0'||col===TOWN_PAINT.lane[1]||col===TOWN_PAINT.lane[5]?'pavers':'stone';
       case 'flowerBed': return h<=.38?'planter':h<.54?'leaves':'flowers';
       case 'marketStall': return h>=2.2?'awning':col===wood||col===oak?'wood':'trim';
       case 'gate': return col===gold?'trim':'stone';
@@ -259,7 +255,7 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     // Local sequence keeps scenery independent of gameplay and other pieces.
     let state=Math.round(x*100)*7919+Math.round(z*100)+173;
     const rand=()=>((state=Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
-    const colors=['#e8c69d','#cc9980','#e1b18d','#d5a388','#efcdaa','#c6927f'];
+    const colors=TOWN_PAINT.lane;
     for(let j=-2;j<=2;j++){
       const seam=(j%2?.51:.97)+rand()*.28-.14;
       const cuts=[-1.45,seam-1.45,seam-.47+rand()*.15,...(j%2?[1.02]:[]),1.45];

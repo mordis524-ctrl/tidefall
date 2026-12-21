@@ -40,7 +40,7 @@ function batch(group, geometry, count, color, options) {
   };
 }
 
-function flash({group, texture, s}, color = s.edge) {
+function flash({group, texture, s}, color = s.paintGlow ?? s.edge) {
   const light = new THREE.Sprite(new THREE.SpriteMaterial({
     map: texture, color: tint(color, s.glow), transparent: true,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
@@ -635,7 +635,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     if(s.paint) {
       const paint=s.paint=paintFor(s.paint);
       const rgb=c=>new THREE.Color(c).toArray();
-      s.color=rgb(paint.main); s.edge=rgb(paint.accent); s.glow=paint.intensity;
+      s.color=rgb(paint.main); s.edge=rgb(paint.accent); s.paintGlow=rgb(paint.glow); s.glow=paint.intensity;
       s.shadow=s.color.map(v=>v*.09);
       for(const name of ['petalBase','leafBase','sail']) if(Array.isArray(s[name])) s[name]=s.color;
       for(const name of ['petalTip','leafTip','innerTip','sparkle']) if(Array.isArray(s[name])) s[name]=s.edge;

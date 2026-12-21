@@ -6,6 +6,7 @@
 //   iceRunFloor   Ice Caverns: the run is carved into the ice shelf as canyons (js/world.js runWall); this adds a frosted
 //                 rim along the canyon floor, ice crystals and icicles on the walls, snow and faint glowing veins.
 import * as T from 'three';
+import { CAUSEWAY as bankPaint } from '../data/zoneLooks.js';   // GRAPHICS
 import { shoreDetails } from './shoreDetails.js';   // GRAPHICS
 import { part } from './pieces.js';
 import { bankPieces } from './runKit.js';
@@ -23,8 +24,8 @@ export const RUN_FLOORS = {
     // ---- the platforms: flagstone tops (world-scaled texture), slate sides down into the water ----
     const { tex } = flagTextures(512, 57);
     const top = tex.clone(); top.needsUpdate = true; top.repeat.set(1 / 6.2, 1 / 6.2);
-    const topMat = new T.MeshToonMaterial({ map: top, color: '#c9cfe0', gradientMap: toonRamp });
-    const sideMat = toonOf(new T.MeshStandardMaterial({ color: '#3f4459' }));
+    const topMat = new T.MeshToonMaterial({ map: top, color: bankPaint.top, gradientMap: toonRamp });
+    const sideMat = toonOf(new T.MeshStandardMaterial({ color: bankPaint.side }));
     const geo = new T.ExtrudeGeometry(polys.map(P => new T.Shape(P.map(([x, z]) => new T.Vector2(x, -z)))), { depth: 1.6, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2); geo.translate(0, -1.6 + .02, 0);
     const floor = new T.Mesh(geo, [topMat, sideMat]); floor.receiveShadow = true; floor.userData.part = 'floor'; ctx.scene.add(floor);
@@ -33,10 +34,10 @@ export const RUN_FLOORS = {
       // GRAPHICS: include both ends of the segment so the foam follows tight bends.
       if(ctx.look) ctx.edges.push([b.x0,b.z0],[b.mx,b.mz],[b.x1,b.z1]);
       const yaw = Math.atan2(b.z0 - b.z1, b.x1 - b.x0);
-      part(ctx, 'stone', 'block', i % 3 ? '#565b74' : '#4a4e66', b.mx - b.nx * .18, .06, b.mz - b.nz * .18, b.len + .08, .16, .42, 'stone', yaw);
-      if (r() < .35) part(ctx, 'moss', 'lump', r() < .5 ? '#3f7a4a' : '#2f6448', b.mx - b.nx * .3, .12, b.mz - b.nz * .3, .3 + r() * .3, .1, .22, 'stone', r() * 6);
-      if (r() < .25) part(ctx, 'shells', 'lump', '#d9cdb8', b.mx + b.nx * .05, -.1, b.mz + b.nz * .05, .12, .08, .1, 'stone', r() * 6);
-      if(!ctx.look) part(ctx, 'foam', 'halo', '#d8fff8', b.mx + b.nx * .45, wy + .04, b.mz + b.nz * .45, b.len * 1.6, .9, 1, 'halo', yaw, 0, -Math.PI / 2);
+      part(ctx, 'stone', 'block', i % 3 ? bankPaint.kerb : bankPaint.kerbDark, b.mx - b.nx * .18, .06, b.mz - b.nz * .18, b.len + .08, .16, .42, 'stone', yaw);
+      if (r() < .35) part(ctx, 'moss', 'lump', r() < .5 ? bankPaint.moss : bankPaint.mossDeep, b.mx - b.nx * .3, .12, b.mz - b.nz * .3, .3 + r() * .3, .1, .22, 'stone', r() * 6);
+      if (r() < .25) part(ctx, 'shells', 'lump', bankPaint.shell, b.mx + b.nx * .05, -.1, b.mz + b.nz * .05, .12, .08, .1, 'stone', r() * 6);
+      if(!ctx.look) part(ctx, 'foam', 'halo', bankPaint.foam, b.mx + b.nx * .45, wy + .04, b.mz + b.nz * .45, b.len * 1.6, .9, 1, 'halo', yaw, 0, -Math.PI / 2);
     });
     if(ctx.look) shoreDetails(ctx,bank,rooms);   // GRAPHICS
     // ---- the shallows: column stumps and rocks (low toward the camera, never on the floor), teal glow in the water ----
@@ -48,18 +49,18 @@ export const RUN_FLOORS = {
       const front = b.nz > .3, tall = !front && r() < .4;
       if (tall) {
         const h = 1.4 + r() * 2.6;
-        part(ctx, 'stone', 'pillar', '#6d6f88', x, wy + h / 2 - .3, z, .48, h, .48, 'edged', r() * 6);
-        part(ctx, 'stone', 'block', '#7d7f99', x, wy + h - .2, z, .75, .26, .75, 'edged', r() * 6);
-        part(ctx, 'moss', 'lump', '#3f7a4a', x, wy + h - .05, z, .45, .14, .4, 'stone', r() * 6);
-      } else part(ctx, 'rocks', 'lump', r() < .5 ? '#4d5068' : '#5d5f78', x, wy + .05, z, .4 + r() * .5, .25 + r() * (front ? .12 : .35), .45 + r() * .4, 'edged', r() * 6);
-      if (r() < .5) part(ctx, 'glow', 'halo', '#0f8f95', x, wy + .05, z, 3.4, 3.4, 1, 'halo', 0, 0, -Math.PI / 2);
+        part(ctx, 'stone', 'pillar', bankPaint.pillar, x, wy + h / 2 - .3, z, .48, h, .48, 'edged', r() * 6);
+        part(ctx, 'stone', 'block', bankPaint.cap, x, wy + h - .2, z, .75, .26, .75, 'edged', r() * 6);
+        part(ctx, 'moss', 'lump', bankPaint.moss, x, wy + h - .05, z, .45, .14, .4, 'stone', r() * 6);
+      } else part(ctx, 'rocks', 'lump', r() < .5 ? bankPaint.rock : bankPaint.rockLight, x, wy + .05, z, .4 + r() * .5, .25 + r() * (front ? .12 : .35), .45 + r() * .4, 'edged', r() * 6);
+      if (r() < .5) part(ctx, 'glow', 'halo', bankPaint.pool, x, wy + .05, z, 3.4, 3.4, 1, 'halo', 0, 0, -Math.PI / 2);
     }
     // ---- a few loose slate flags and shells on each platform (small, so they read as detail, not blobs) ----
     rooms.forEach(R => {
       for (let k = 0; k < 6; k++) {
         const a = r() * 6.28, d = Math.sqrt(r()) * Math.min(R.rx, R.rz) * .8, x = R.c[0] + Math.cos(a) * d, z = R.c[1] + Math.sin(a) * d;
-        if (k < 3) part(ctx, 'stone', 'block', '#4f536b', x, .05, z, .6 + r() * .5, .08, .4 + r() * .4, 'stone', r() * 6);
-        else part(ctx, 'shells', 'lump', '#e3d6c2', x, .04, z, .1, .06, .09, 'stone', r() * 6);
+        if (k < 3) part(ctx, 'stone', 'block', bankPaint.slate, x, .05, z, .6 + r() * .5, .08, .4 + r() * .4, 'stone', r() * 6);
+        else part(ctx, 'shells', 'lump', bankPaint.pearl, x, .04, z, .1, .06, .09, 'stone', r() * 6);
       }
     });
   },
