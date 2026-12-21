@@ -1,3 +1,4 @@
+import {streamers} from './streamers.js';
 import {renderer} from '../core.js';
 import {breeze} from './breeze.js';
 import {clipping,sightline} from './visibility.js';
@@ -7,7 +8,7 @@ import {chimes} from './chimes.js';
 import {journey} from './journey.js';
 import {landmarks} from './landmarks.js';
 import {chart} from './chart.js';
-import {camps,mouth,exit,secret} from '../zones/bellwake.js';
+import {kites,ford,camps,mouth,exit,secret} from '../zones/bellwake.js';
 import * as T from 'three';
 import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
 import {ground} from './ground.js';
@@ -170,8 +171,8 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...camps.map(c=>[c.x,c.z]),mouth,exit,secret,[94,37],[-8,104]]);
-  const dress=landmarks(env),wind=breeze(env);
+  const land=terrain(env,[...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land);
   const draw=chart(env,trip);
   const fx=chimes(env);
@@ -193,7 +194,7 @@ export function createVale(env){
     reset(){land.cancel();trip.reset();},
     update(dt,t,boss,won){
       trip.update(dt,boss,won);land.update();
-      wind(t);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
+      wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
 }

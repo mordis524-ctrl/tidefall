@@ -74,3 +74,17 @@ export const fields={
   bellLoot:{gold:[38,56],stones:1,potions:1},cache:{gold:[12,20],n:5,potions:1},
   bonus:{gold:[58,90],stones:2,potions:1},secret:{gold:[100,140],stones:3,potions:2}
 };
+
+// Wind-koi streamers are caught in low branches. A flight of moths marks each approach.
+// Endpoints and hints stay off the chart until the fish is freed.
+export const kites=[
+  {name:'Peachfin',start:[-5,69],end:[5,65],color:paint.rose},
+  {name:'Moonfin',start:[-8,34],end:[-20,39],color:paint.violet},
+  {name:'Dawnfin',start:[12,-40],end:[24,-46],color:paint.glow},
+];
+export const ford=[-3.7,12.65];
+export const gifts={
+  bell:{gold:[16,24],stones:1,potions:1},
+  kite:{gold:[25,40],stones:1},
+  flock:{gold:[90,120],stones:3,potions:2}
+};

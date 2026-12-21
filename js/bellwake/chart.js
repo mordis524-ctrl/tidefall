@@ -1,9 +1,9 @@
-import {paint as p,posts,camps,roads,brook,region,mouth,dist} from '../zones/bellwake.js';
+import {paint as p,kites,posts,camps,roads,brook,region,mouth,dist} from '../zones/bellwake.js';
 
 export function chart({player,hud},journey){
   const map=document.createElement('canvas'),s=journey.state,g=map.getContext('2d');
-  map.width=420;map.height=498;
-  map.style.cssText='position:fixed;top:12px;right:15px;width:min(24vh,210px);z-index:6;filter:drop-shadow(0 4px 6px '+p.ink+'88)';
+  map.width=420;map.height=518;
+  map.style.cssText='position:fixed;top:12px;right:15px;width:clamp(166px,26vh,226px);z-index:6;filter:drop-shadow(0 4px 6px '+p.ink+'88)';
   map.setAttribute('aria-label','Bellwake travel chart. Click a lit bell while at a waypoint.');
   document.body.append(map);
   function post(e){
@@ -22,7 +22,7 @@ export function chart({player,hud},journey){
   return function paint(t){
     if(t-last<.12)return;last=t;
     const {x,z}=player.position;
-    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,420,498);
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,420,518);
     g.translate(210,210);g.scale(420/324,420/324);
     disc(0,0,158,p.ink);disc(0,0,155,p.sun);disc(0,0,152,p.roof);disc(0,0,134,p.shallows);disc(0,0,131,p.moss);
     for(const list of [brook,roads]){
@@ -36,6 +36,7 @@ export function chart({player,hud},journey){
         g.moveTo(u-3,v+8);g.lineTo(u-3,v-10);g.lineTo(u+12,v-5);g.lineTo(u-3,v);g.stroke();g.fill();
       }else if(dist(x,z,[c.x,c.z])<36)disc(c.x,c.z,3,p.rose);
     }
+    for(const i of s.freed){const [a,b]=kites[i].end;disc(a,b,4.7,p.ink);disc(a,b,3.4,p.rose);}
     posts.forEach(([a,b],i)=>{
       disc(a,b,8.3,p.ink);disc(a,b,6,s.known.has(i)?p.sun:p.paper);
       if(!s.known.has(i))disc(a,b,4,p.roof);
@@ -46,11 +47,11 @@ export function chart({player,hud},journey){
     }
     const [a,b]=s.cave?mouth:[x,z];disc(a,b,9,p.ink);disc(a,b,6.8,p.aqua);disc(a,b,3.5,p.light);
     g.textAlign='center';g.fillStyle=p.paper;g.font='bold 17px Georgia';g.fillText('N',0,-136);
-    g.fillStyle=p.ink;g.beginPath();g.roundRect(-156,153,312,62,15);g.fill();
-    g.fillStyle=p.sun;g.font='bold 23px Georgia';
-    g.fillText(s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,178);
-    g.fillStyle=p.paper;g.font='20px Georgia';
-    g.fillText(s.crossing?'Calling the bell…':s.active?'Stay inside the crown':s.cave?'South arch to return':s.shower?'Run through the pearls':s.near>=0?'Click gold to travel':'Flags weaken the boss',0,202);
+    g.fillStyle=p.ink;g.beginPath();g.roundRect(-156,153,312,78,15);g.fill();
+    g.fillStyle=p.sun;g.font='bold 28px Georgia';
+    g.fillText(s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
+    g.fillStyle=p.paper;g.font='bold 23px Georgia';
+    g.fillText(s.crossing?'Calling the bell…':s.active?'Stay inside the crown':s.cave?'South arch to return':s.shower?'Run through the pearls':s.near>=0?'Click gold to travel':'Flags weaken Orison',0,216);
     const name=s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
     if(name!==label||s.active||s.won){label=name;hud(s.won?'Cleared':s.active?'Orison':name);}
   };

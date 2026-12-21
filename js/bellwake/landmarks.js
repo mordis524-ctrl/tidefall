@@ -81,6 +81,30 @@ const float=sculpture((o,line,lamp)=>{
     o('gem','+'+p.rose,x*.72,-1.42-(i%3)*.45,z*.72,.1,.28,.1);
   }
 });
+// The same pennant changes from coral to sunrise when the guard falls.
+function standard(cloth,trim){
+  return sculpture((o,line,lamp)=>{
+    o('rod',p.roof,0,2.15,0,.09,4.3,.09);
+    o('rod',p.stone,0,.21,0,.48,.42,.48);
+    o('rod',p.gold,0,.5,0,.33,.17,.33);
+    lamp(0,4.51,0,1.2);
+    for(let j=0;j<7;j++){
+      const x=.17+.28*j,z=.19*Math.sin(j*.91),y=3.27-.042*j;
+      const h=j<5?1.55:1.55-(j-4)*.48;
+      o('box',cloth,x,y,z,.32,h,.1,0,-.4*Math.cos(j*.91));
+      for(const u of [-1,1])o('box',trim,x,y+u*(h*.5-.06),z,.32,.09,.12,0,-.4*Math.cos(j*.91));
+    }
+    o('gem',trim,.82,3.15,.32,.32,.52,.11);
+    o('bud','+'+p.light,.8,3.18,.4,.12);
+  });
+}
+const ward=standard(p.rose,p.paper),won=standard(p.roof,p.sun);
+const wake=sculpture(o=>{
+  for(let i=0;i<14;i++){
+    const a=i*Math.PI/7;
+    o('gem','+'+(i%2?p.sun:p.aqua),Math.sin(a),.1+(i%3)*.32,Math.cos(a),.044,.28,.044);
+  }
+});
 export function landmarks({scene,player}){
   const list=[],R=stream(481);
   function add(mesh,x,z,animate=null,yaw=0,scale=1){
@@ -95,10 +119,15 @@ export function landmarks({scene,player}){
   },0,.34+R()*.57);
   for(const [x,z] of trail)add(pearl,x,z,(m,t,s)=>{m.visible=!s.found;m.position.y=.39+.18*Math.sin(t*3+x);},0,.29);
   for(const [i,[x,z]] of posts.entries())add(marker,x,z,(m,t,s)=>{m.visible=s.known.has(i);m.rotation.y=t*.26;});
-  for(const c of camps)add(c.title?totem:flag,c.x,c.z,(m,t,s)=>{
-    m.visible=!s.won&&(!c.title||!s.claimed.has(c.id));
-    if(c.title)m.rotation.y=t*.7;
-  });
+  for(const c of camps){
+    if(!c.title){add(flag,c.x,c.z,(m,t,s)=>{m.visible=!s.won;});continue;}
+    add(ward,c.x,c.z,(m,t,s)=>{
+      const lit=s.claimed.has(c.id);
+      m.geometry=lit?won.geometry:ward.geometry;m.rotation.y=.21*Math.sin(2*t+c.id);
+    });
+    add(marker,c.x,c.z,(m,t,s)=>{m.visible=s.claimed.has(c.id);m.rotation.y=t*.48;});
+  }
+  const wave=wake.clone(),ring=marker.clone();scene.add(wave,ring);
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6;
     add(totem,Math.sin(a)*16,den[1]+Math.cos(a)*16,null,a,i%3?.76:1.56);
@@ -106,6 +135,14 @@ export function landmarks({scene,player}){
   const drops=orbs.map(()=>pearl.clone());
   return function update(t,s){
     const {x,z}=player.position;
+    const hit=s.chime,u=hit?(s.time-hit.at)/1.7:1;
+    wave.visible=ring.visible=u>=0&&u<1;
+    if(wave.visible){
+      wave.position.set(hit.x,.23+u*4,hit.z);wave.rotation.y=u*2;
+      wave.scale.setScalar((.8+3*u)*(1-u**5));
+      ring.position.set(hit.x,.04,hit.z);ring.scale.setScalar(.3+2.4*u);
+      ring.rotation.y=u*1.7;
+    }
     for(const a of list){
       if(Math.abs(a.x-x)>33||Math.abs(a.z-z)>33){if(a.m.parent)a.m.removeFromParent();continue;}
       if(!a.m.parent)scene.add(a.m);

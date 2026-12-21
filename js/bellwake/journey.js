@@ -1,18 +1,18 @@
-import {camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs} from '../zones/bellwake.js';
+import {kites,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs} from '../zones/bellwake.js';
 
 // Progress belongs to this test visit. A retry keeps discoveries and collected rewards.
 // Only the combat engine grants kills. Fading a pack at its leash never pays it out.
 export function journey(env,view){
   const {player,st,travelTo,reward,spawn,toast,banner,sfx}=env;
-  const state={known:new Set([0]),claimed:new Set(),bells:0,checkpoint:0,near:-1,
+  const state={known:new Set([0]),freed:new Set(),claimed:new Set(),bells:0,checkpoint:0,near:-1,
     found:false,won:false,active:false,shower:null,cave:false};
   const pos=()=>player.position;
   const range=([x,z])=>Math.hypot(x-pos().x,z-pos().z);
   let packs=[],gate=0,clock=0,nextShower=14;
   function reset(){
     packs=camps.map(c=>({...c,group:null,ready:0}));
-    if(state.won){state.claimed.clear();state.bells=0;state.found=state.won=false;state.checkpoint=0;}
-    state.active=false;state.shower=null;state.cave=false;clock=0;nextShower=14;
+    if(state.won){hints.clear();state.claimed.clear();state.freed.clear();state.bells=0;state.found=state.won=false;state.checkpoint=0;}
+    state.chime=null;state.active=false;state.shower=null;state.cave=false;clock=0;nextShower=14;
     const [x,z]=posts[state.checkpoint];travelTo(x,z+1.8);
     state.near=state.checkpoint;gate=2;
     state.crossing=false;banner(posts[state.checkpoint][2]);
@@ -37,6 +37,23 @@ export function journey(env,view){
     const [x,z,name]=posts[i];
     jump(x,z+1.8,()=>{state.near=state.checkpoint=i;banner(name);});
   }
+  function ring(x,z,guard=false){
+    state.chime={x,z,guard,at:clock};sfx('lootRare');
+  }
+  function rescue(){
+    for(const [i,{start,end,name}] of kites.entries()){
+      if(state.freed.has(i))continue;
+      if(range(start)<3.1&&!hints.has(i)){
+        hints.add(i);toast('Follow the moths to a tangled wind-koi');
+      }
+      if(range(end)>1.95)continue;
+      state.freed.add(i);ring(...end);
+      const all=state.freed.size===kites.length;
+      banner(all?'Flight of the wind-koi':name+' flies free  ·  '+state.freed.size+' / '+kites.length);
+      reward(all?gifts.flock:gifts.kite,...end);
+    }
+  }
+  const hints=new Set();
   function camp(c){
     const d=range([c.x,c.z]);
     if(c.group){
@@ -45,7 +62,8 @@ export function journey(env,view){
         if(state.claimed.has(c.id))return;
         state.claimed.add(c.id);
         if(c.title){
-          state.bells++;banner('Bell awakened  '+state.bells+' / 4');sfx('lootRare');
+          state.bells++;ring(c.x,c.z,true);banner(c.title+'  ·  '+state.bells+' / 4');
+          toast('Orison weakened · Less health and longer warnings');
           reward(F.bellLoot,c.x,c.z);
         }else reward(F.cache,c.x,c.z);
       }else if(d>F.campLeash){
@@ -81,7 +99,10 @@ export function journey(env,view){
     state.near=posts.findIndex(p=>range(p)<F.postRange);
     if(state.near>=0&&state.checkpoint!==state.near){
       const i=state.checkpoint=state.near;
-      if(!state.known.has(i)){state.known.add(i);banner(posts[i][2]);sfx('lootRare');toast('Waypoint lit · Click a gold bell on the map');}
+      if(!state.known.has(i)){
+        state.known.add(i);banner(posts[i][2]);ring(...posts[i].slice(0,2));
+        reward(gifts.bell,posts[i][0],posts[i][1]);toast('Waypoint lit · Click gold to travel');
+      }
     }
     if(!boss&&gate<=0&&!env.enemies.some(e=>!e.dead)){
       if(range(mouth)<1.7)jump(grotto[0],8);
@@ -91,6 +112,7 @@ export function journey(env,view){
     if(!state.found&&range(secret)<1.8){
       state.found=true;banner('The Foxfire Hoard');sfx('lootRare');reward(F.secret,...secret);
     }
+    rescue();
     for(const c of packs)camp(c);
     pearls();
     if(!boss&&range(den)<12){state.active=true;env.spawnBoss();}
