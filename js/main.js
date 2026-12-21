@@ -77,7 +77,7 @@ import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form mod
 import {createFireLooks} from './fire/fireLooks.js';   // FIRE: moving flames, embers and lava glow on the fire enemies
 import {equipWeapon} from './weapons.js';import {createTreeCombat} from './skillTreeCombat.js';import {renderTree} from './skillTreeUi.js';import {learn as learnNode,takeBack as takeBackNode} from './skillTree.js';import {skillIconUrl} from './data/skillTree.js';   // SKILLTREE: Awakenings, Apex and passives in combat
 import {createHub} from './hub.js';   // HUB: one inventory hub with tabs   // FIRE: enemies that hold a weapon (def.weapon)
-import {RUNS} from './data/runs.js';import {layoutRun} from './runs/runLayout.js';import {createRunDirector} from './runs/runDirector.js';import {createRunLooks} from './runs/runLooks.js';   // RUNS: dungeon runs (rooms, gates, treasure, boss)
+import {RUNS} from './data/runs.js';import {layoutRun} from './runs/runLayout.js';import {pickRun} from './runs/runPicker.js';import {createRunDirector} from './runs/runDirector.js';import {createRunLooks} from './runs/runLooks.js';   // RUNS: dungeon runs (rooms, gates, treasure, boss)
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
 const IS_TOWN=ZONE.kind==='town';startMusic(ZONE);
@@ -382,7 +382,9 @@ globalThis.tfWorld={walkable,collide,heightAt,groundY,zone:ZONE,camera,scene};  
 globalThis.tfSouls={elites,souls,st,enemies,player,hero:()=>hero,hit:(e,a)=>damageEnemy(e,a,null),cast:k=>{st.cd[k]=0;cast(k);}};   // for automated checks
 // RUNS: a zone with a run (Ember Depths) plays its rooms instead of the endless waves; the director (js/runs/) owns the
 // rules, main.js only lends it these hooks. ?wave=N, ?boss, ?bossTest and the Lab keep the old waves. ?room=3 starts in room 3, ?room=boss at the boss.
-const RUN_DEF=!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]||null;
+// SHUFFLE (Dec 21): the rooms come from the run's pool, picked by the zone's seed (js/runs/runPicker.js; the zone file used the same
+// seed for its floors). ?seed=123 replays a layout; a zone saved from the builder before shuffling has no seed and plays the classic run.
+const RUN_DEF=!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]?pickRun(RUNS[ZONE.run],ZONE.runSeed??null):null;
 const START_ROOM=(()=>{const v=PARAMS.get('room');if(!RUN_DEF||!v)return 0;return v==='boss'?RUN_DEF.rooms.length-1:Math.max(0,(parseInt(v)||1)-1);})();
 // SCALING: treasure-room gold follows the run's enemy level and tier (the last mob killed; no kill yet = the level a mob would spawn at)
 let runFoe=null;
@@ -401,7 +403,7 @@ const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!boss&&!bossBeaten)spawnBoss();},
     treasure:(Rm,x,z)=>runTreasure(Rm.def.loot||{},x,z)}});
   d.looks=looks;
-  globalThis.tfRun={info:d.info,layout,player,enemies,start:i=>d.start(i),   // for automated checks
+  globalThis.tfRun={info:()=>({...d.info(),seed:RUN_DEF.seed,rooms:RUN_DEF.rooms.map(r=>r.name||r.type)}),/* SHUFFLE: + seed and room names */layout,player,enemies,start:i=>d.start(i),   // for automated checks
     killAll:()=>{for(const e of enemies)if(!e.dead&&!e.def?.boss)killEnemy(e);},go:(x,z)=>{player.position.set(x,0,z);}};
   return d;})():null;
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
