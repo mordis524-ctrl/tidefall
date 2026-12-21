@@ -84,7 +84,7 @@ export function createElites(ctx) {
 
   // Turn enemy e into an elite. opts.traits forces traits; opts.child = a split half (no drops, no flare).
   function makeElite(e, opts = {}) {
-    if (!e || e.elite || e.def?.boss) return;
+    if (!e || e.elite || e.rare || e.def?.boss) return;   // RARES: a rare is never also an elite
     const traits = opts.traits || pickTraits(), main = TRAITS[traits[0]];
     e.elite = { traits, color: main.color, shield: opts.shield ?? (traits.includes('shielded') ? TRAITS.shielded.hits : 0), child: !!opts.child,
       split: !!opts.child, moltenT: 0, lx: e.g.position.x, lz: e.g.position.z, scale: 1, ph: rng() * 6 };

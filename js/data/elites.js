@@ -4,8 +4,8 @@ export const ELITE_RULES = {
   chance: 1 / 40,        // chance that a normal wave spawn is an elite (?elite makes it 1)
   twoTraitChance: .35,   // chance of a second trait
   size: 1.3,             // model size multiplier
-  hp: 3,                 // health multiplier
-  dmg: 1.25,             // damage multiplier (all traits)
+  hp: 4,                 // health multiplier (owner, Dec 21: was 3)
+  dmg: 1.5,              // damage multiplier, all traits (owner, Dec 21: was 1.25)
   xp: 3,                 // xp multiplier
   gold: 3,               // gold multiplier (coins dropped)
   soulChance: 1 / 25,    // its own enemy soul

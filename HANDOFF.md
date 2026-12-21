@@ -1,5 +1,17 @@
 # Handoff
 
+## 2026-12-21 - Claude helper (rares)
+- **Elite buff (owner):** elites now x4 health (was x3) and x1.5 damage (was x1.25), in js/data/elites.js. Nothing else about elites changed.
+- **Rares, a new kind of enemy:** 1 in 100 normal wave spawns (rolled before the elite roll, so a spawn is never both). x1.2 size, x5 health, x1.5 damage, x6 xp and x6 gold (elites x3). Name "Rare <title>" per enemy type (Rare Tidecaller, Rare Grave Lord, Rare Cinder Scarab...).
+- **Look (apart from elites):** the body tinted magenta-pink with a slow breathing glow and a glowing edge, a soft light column rising out of it, a pink pool of light and ring under it, a pink name tag and health bar. Elites keep their flat trait-colored outline, backlight and gold tag. Pink is outside every elite trait color and the boss danger colors. All colors in RARE_LOOK (js/data/rares.js).
+- **Sounds:** `rareSpawn` = a deep "dun, DON" (second note lower, louder, longer, soft bell shimmer), throttled to once per 1.2 s; plus a toast "A Rare <name> appears!". `rareDrop` = a bright rising sparkle when its loot drops.
+- **Drops:** 5 extra coins, a Tidestone every time (straight to the pouch, like elites), and 1 in 3 a Rare-or-better weapon on the ground (rare 70 / epic 24 / legendary 6 shares, at the enemy's level, for the hero's class). The drop spot gets a gold beam with a pink halo, a ground glow and rising motes; it stays while the weapon is on the ground, otherwise about 7 seconds.
+- Files: js/data/rares.js, js/rares/rareRules.js, js/rares/rareLooks.js, js/rares/rares.js (new); js/main.js (`// RARES:` hooks, dropItem can be quiet and returns the ground item), js/audio.js, js/elites.js (a rare can't become an elite), js/data/elites.js.
+- Later (not built): special abilities and attacks for elites and rares go in `RARE_RULES.abilities` and the `ABILITIES` table in js/rares/rares.js (one brain per id, already called every frame).
+- Tested (Chromium SwiftShader, headless): `?play&wave=2&rare`, `?play&zone=iceCaverns&rare`, `?play&zone=emberDepths&rare`, `?play&zone=iceCaverns&wave=2&rare`, `?play&wave=2&elite` (elite hp x4, dmg x1.5, no rares), plain `?play`: no page errors. Killed rares through `tfRares.kill()`: coins, Tidestone, weapon on the ground with its drop beam. Node checks: rare rate 1%, never both, stats x5/x1.5/x6, stone 100%, weapon about 1 in 3; both sounds run in a mock audio context.
+- Owner to check on PC: how loud the "dun, DON" is next to the music, the drop beam brightness with real bloom, and whether 1 in 100 feels right.
+- Test links: https://mordis524-ctrl.github.io/tidefall/?play&wave=2&rare , https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&rare , https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&rare , https://mordis524-ctrl.github.io/tidefall/?play&wave=2&elite
+
 ## 2026-12-21 - Claude (review of chat/open-world-3, merged)
 - Merged ChatGPT's third Bellwake pass (fast-forward, only Bellwake files touched). Still test link only (`?play&zone=bellwake`). Lint clean, no page errors on Bellwake or `?play`, nothing paid.
 - **Rating 8.5/10** (ChatGPT said 8.8). Twicewelcome reads well from the game camera: teapot cottages, a big flower plaza, lantern posts, flowering banks; Petal Ferry and its bell look better than pass two. Below 9: the three villagers are simple capsule shapes (need real models), and Sunskip, Bell Squall and the village fight were not played here (headless). Owner to play on PC: the story, the chase, the raid, frame rate.
