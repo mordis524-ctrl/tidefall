@@ -1,5 +1,19 @@
 # Handoff
 
+## NEXT UP (start of a new chat, Dec 20 late) - owner approved this list; give the plan + model, then wait for "go"
+1. **Staff grip for the Summoner model** (owner made it in the Grip Editor). Put this into js/data/grips.js as the default:
+   `models.heroSummoner.types.staff = { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 }` (items: {}). Covers every staff on Summoner, Necromancer, Lich King, Elementalist, Archon.
+2. **Grip Editor class label bug:** js/gripEditor.js starts with `S.cls = 'warrior'`, so `?grip&cls=necromancer` loads the right model (heroSummoner) but the Class menu and note say Warrior. Start S.cls from the loaded hero (pass hero.cls from main.js where startGripEditor is called).
+3. **Drowned Keep floor back to the old look** (owner: keep ChatGPT's other improvements). ChatGPT's merge turned the Keep stones a hazy blue-grey with weaker tile lines; the old floor had warm tan/brown stones mixed in and clear dark joints. Keep the new sea, shore foam, edge flowers and lighting. Likely place: js/data/zoneLooks.js `paving` paint + `pieces: { keepRunFloor: { floor: PAINTS.paving } }`, applied through js/kit.js / js/kit/runFloors.js. Compare before/after from the same spot (old look = commit 1c17b3c), rate it, show the owner.
+4. **Town paving:** check whether the merge changed it the same way; if the old one looked better, tell the owner and ask before changing.
+5. Test, push, update this file.
+
+**Standing owner rule:** if anyone's change makes something look worse, say so, show before/after, recommend switching back, and only revert after the owner says yes.
+
+**Owner's open decisions:** ice ledge height and a town hedge; pet XP on Hard; Class Master re-pick cost; switching the live site to the release copy (needs a clear go).
+**Design talks coming (each in its own chat):** class kits and branches (the Summoner still has the old Keeper kit; every evolution should play differently; carrying an old skill over could be a quest reward); open world and NPC quests with a storyline.
+**Next job for ChatGPT (suggested):** give Ice Caverns and Ember Depths their own zone looks like the Keep and town got.
+
 ## 2026-12-20 (night) - Claude (Chat review, Summoner model, Skills and Pets tabs)
 - **Merged ChatGPT's `chat/graphics-look`** (zone looks in js/data/zoneLooks.js, js/graphics/ materials + post pass, boss ultimate surge/rupture layers, G/J/H keys for quality/shake/flash). Lint clean, no page errors. Before/after headless: Keep water and shore much better (sparkling sea, flowers on the edges) but the floor stone lost some warm color and contrast; town brighter and sunnier; Ice Caverns and Ember Depths unchanged; Avalanche whites the screen out a bit at its peak. Ratings: Keep 8, town 8.5, boss ultimates 7.5, graphics keys 8. **Fixed:** Forge Cataclysm safe/warning tiles had turned into rounded blobs; back to hexes (colors still come from FORGE_TILES).
 - **Summoner model** (owner's Meshy "Arcane Wayfarer"): assets/models/hero_summoner.glb, 23 MB -> 1.4 MB (textures 1024 webp, animation resampled, shape untouched). MODELS key `heroSummoner`, used by every Summoner-line form (Summoner, Elementalist, Archon, Necromancer, Lich King) until their own models land. Idle_4 + idleArms {down:20, spread:8}. `spellClips:1` = plays its own casts instead of the code staff-raise. Cuts: basic attack = mage_soell_cast 0.2-0.75 (forward thrust); ab_ground = mage_soell_cast_2 0.85-1.75 (hands up, then down at the ground: Briar Lash, Raise Skeleton); ab_point = mage_soell_cast 0.6-1.5 (arm up then forward: Pack Signal, Bone Rush); ab_wide = mage_soell_cast_1 0.6-1.7 (arms flung wide: Guardian Bond, Bone Armor); ab_charge = Charged_Spell_Cast 0.45-2.15 (the ultimates). Dye map (gold piping set to metal) and hair map made.
