@@ -1,5 +1,44 @@
 # Handoff
 
+## 2026-12-21 · ChatGPT · Larkglass Castle (chat/bellwake-castle)
+
+Started from chat/bellwake-doors at 5cb014c and merged main through 3c57823. Claude reviews before merge. Exploration notes and sources are in [bellwake-exploration.md](docs/design/bellwake-exploration.md). No purchased assets, Meshy calls or changes to Claude’s reserved files.
+
+1. **Castle 8.8/10.** From Threewinds take the raspberry banners northeast to the gate (49, −83). Larkglass Castle fills the existing headland around (49, −94). Nine spires, a rotating sun dial, a tiled hour court and ten lantern trees with 1,458 flower clusters per crown. The court and avenue paint with the terrain tiles. The castle builds within 55 m or on a lookout, then unloads beyond 78 m. The flat coastline could use a little more depth.
+2. **Views 9/10.** Stand still on the gold rings (22, −18) and (35, −48) for half a second. Moving cancels. The camera returns to its normal pose between draws so click steering keeps working.
+3. **Castle life 8.5/10.** Visit Vessa (27, −32), read the receipt (43, −55) and watch book (58, −81). Clear the approach, enter the courtyard, beat the three Lacquer Watch enemies and walk to the dial. Orren paints crossing clock hands and a ring with a safe centre. Win to release the choir and change Vessa’s greeting. The encounter uses the same enemy, XP and Tidestone systems without claiming Orison’s victory.
+4. **World bosses 8.5/10.** Brasscap the Burrower (−62, −7), level 26, guards an Ember Stone III. Mistralune (41, 45), level 38, guards a Storm Stone IV. Their patrols span 14 by 10 metres. A warning at 16 m precedes a 2.2 second grace period and a painted wind-up. Run more than 12 m from an attacking giant to interrupt it and reset its health. The ferry, bell posts, doors and Twicewelcome have exclusion zones. Both giant rewards use the existing pouch.
+5. **Seven finds 8.5/10.** No chart mark until discovery. The paper flotilla (−25, 105) points north to a hidden tin between three foxes (−24, 69). Step on one, two, then three lights at the honeycomb scale (−63, 37). Stand still in the listening lily (−23, −44) for two seconds. Look for airborne fish in the brook (67, −19) and snow under glass (−68, −81). Pass through the backwards gate (25, −67) heading south. The paper boats and fish are story and scenery. Five finds pay loot. Finds and victories follow the existing per-expedition rules and survive a retry.
+
+**Test links after merge** · On the branch use the same queries on a local HTTP server. The optional valeSpot parameter is for ?play Testers and only changes the initial position.
+
+- [Normal play](https://mordis524-ctrl.github.io/tidefall/?play) · [Town](https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen) · [Ferry](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake)
+- [First view](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=view) · [Second view](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=spire) · [Vessa](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=vessa) · [Gate](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=gate) · [Courtyard](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=court&lvl=12)
+- [Brasscap](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=26) · [Mistralune](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=38)
+- [Flotilla](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mail) · [Foxes](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=foxes) · [Honeycomb](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=steps) · [Lily](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=lotus) · [Shoal](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=drift) · [Snow](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=glass) · [Backwards gate](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=arch)
+
+**Checks**
+
+- Headless Chromium, SwiftShader, pinned Three.js 0.170.0 served locally. Clean browser loads for the ferry, normal play and Applebell Green. Separate review run started at the first lookout, activated Twicewelcome, lit all three doors on the Tester and spawned Orison.
+- Inspected both views, the gate, court, a clock attack, a giant and a discovery. Automated gameplay checks used position jumps, skipped intermediate draws and triggered kills through the game’s kill handler. Saw the NPC and both notes, the three guards, Orren, changed ending dialogue, both patrols at hero level 40, retreat and both guaranteed stone keys in the pouch. Triggered all seven finds, including incorrect approaches first.
+- Local rules checks covered the road and gate, loading and unloading, camera timing and movement cancellation, clock hit areas, fixed giant stats at hero levels 1 and 50, sanctuary locations, escape during wind-up, puzzle resets and once-only rewards. Syntax checked the changed modules.
+
+**Draw calls per frame** · Chromium at 896×504. Median of five full frames per spot, renderer.info across all passes including shadows and postprocessing. Same tester and jump order on the merged doors base (7526887) and this branch. Camera framing and active enemies change with the content.
+
+| Location | Before | After |
+| --- | ---: | ---: |
+| Petal Ferry | 177 | 177 |
+| Court (44, −94), now with three Watch enemies | 80 | 106 |
+| Back out to the gate (49, −81), Watch and existing road camp both active | 78 | 137 |
+
+The two lookout snapshots measured 182 and 151 calls. They have no equivalent camera on the old build. These are draw counts, not FPS.
+
+**Needs owner review**
+
+- Please play the approach on PC and check frame pacing, especially pulling the Watch back to the road camp. Check the two lookouts at your usual zoom and resolution. Software rendering cannot establish gaming PC performance.
+- Check unassisted fight balance, nameplate overlap at close range and whether the warning gives enough time on a fast build. I did not fight through the full route manually, finish Orison or Twicewelcome, retest saved-hero persistence, enter the dungeons or test mobile. Only the first review deep link was loaded directly. The other sites were reached with the position test harness.
+- The castle is an outdoor court. Vessa shares an existing resident outfit and Orren uses a tinted Titan. A bespoke clockwork warden with a birdcage chest would make the mystery more legible if an original model becomes available.
+
 ## 2026-12-21 - ChatGPT · Bellwake doors (chat/bellwake-doors)
 
 - **8.7/10.** The expedition portal in Applebell Green offers Bellwake from the start. Approach a lighthouse within seven metres to save its shortcut on that hero (`doorLights`). Walk between the pillars to fade straight into the normal run. Old heroes can resume their saved zone. Boss kills still govern Hard, but never light a door.
