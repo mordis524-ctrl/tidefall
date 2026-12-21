@@ -1,4 +1,4 @@
-import {camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs,dist,region} from '../zones/bellwake.js';
+import {camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs} from '../zones/bellwake.js';
 
 // Progress belongs to this test visit. A retry keeps discoveries and collected rewards.
 // Only the combat engine grants kills. Fading a pack at its leash never pays it out.
@@ -76,7 +76,7 @@ export function journey(env,view){
       if(range(mouth)<1.7)jump(grotto[0],8);
       else if(range(exit)<1.7)jump(mouth[0]+3,mouth[1]+2);
     }
-    if(won)return;
+    if(won){state.shower=null;return;}
     if(!state.found&&range(secret)<1.8){
       state.found=true;banner('The Foxfire Hoard');sfx('lootRare');reward(F.secret,...secret);
     }

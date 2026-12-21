@@ -13,12 +13,12 @@ export function chimes({scene,player}){
     if(whale.body.parent!==sky)sky.add(whale.body);
     const {x,z}=player.position,d=dist(x,z,den);
     // First glimpse at the ferry. A returning flyover follows the player between storms.
-    const pass=(t%47)-4;
+    const pass=(t%47)-5;
     sky.visible=d<36||(!state.cave&&Math.abs(pass)<5);
     if(d<36){
       sky.position.set(0,1.55+Math.sin(t),den[1]);sky.rotation.y=Math.sin(t*.54)*.53;
     }else{
-      sky.position.set(x+pass*6,3.7,z-7+pass*.52);sky.rotation.y=1.45;
+      sky.position.set(x+pass*5,2.65,z-.55+pass*.52);sky.rotation.y=1.45;
     }
     whale.move(t,false,false);
   }

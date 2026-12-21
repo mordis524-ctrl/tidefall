@@ -11,7 +11,7 @@ export function hits(p,m){
 export function createOrison({player,hurt,sfx,banner,toast},state,fx){
   let boss,step,wait,cast;
   function start(e){
-    boss=e;step=0;wait=1.6;cast=null;
+    boss=e;e.phase=1;step=0;wait=1.6;cast=null;
     e.hp=e.max=Math.round(e.max*(1-state.bells*K.aid.health));
     e.exposed=0;e.exposedMul=K.freeHits.damageTaken;
     fx.land(e);
@@ -32,7 +32,7 @@ export function createOrison({player,hurt,sfx,banner,toast},state,fx){
     }else if(key==='W'){
       marks.push({x:b.x,z:b.z,inner:k.inner,r:k.outer});
     }else if(key==='R'){
-      const a=Math.atan2(p.x-A.x,p.z-A.z)+1.04;
+      const a=Math.atan2(p.x-A.x,p.z-A.z)+.84;
       marks.push({x:A.x+Math.sin(a)*k.offset,z:A.z+Math.cos(a)*k.offset,safe:true,r:k.safe});
       banner('Hush of Heaven · Find the mint ring');
     }

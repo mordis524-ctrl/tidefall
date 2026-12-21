@@ -1,4 +1,4 @@
-import {paint as p,posts,camps,roads,brook,den,region,mouth,dist} from '../zones/bellwake.js';
+import {paint as p,posts,camps,roads,brook,region,mouth,dist} from '../zones/bellwake.js';
 
 export function chart({player,hud},journey){
   const map=document.createElement('canvas'),s=journey.state,g=map.getContext('2d');

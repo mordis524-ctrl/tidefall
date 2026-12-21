@@ -725,7 +725,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
   spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else elites.maybe(e);return e;}, // OPENWORLD:
-  reward:runTreasure,spawnBoss,brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
+  reward:runTreasure,spawnBoss(){wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 let editorTick=null;
 if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>hero,
   setClass:cls=>applyHero(newHero({name:'Tester',cls})),
@@ -870,10 +870,12 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
+  if(vale)camOff.multiplyScalar(vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*shake*(graphics.reduceShake?0:.5);shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
   {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
+  vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=t; actorLight(lookFor(ZONE),running);
