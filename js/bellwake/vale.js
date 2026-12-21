@@ -1,3 +1,6 @@
+import {village} from './story.js';
+import {villageLooks,clearVillage} from './villageLooks.js';
+import {dialogue} from './dialogue.js';
 import {eventLooks} from './eventLooks.js';
 import {clearStops,chorus} from './chorus.js';
 import {streamers} from './streamers.js';
@@ -178,9 +181,10 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land);
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue(quest);
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
@@ -200,9 +204,9 @@ export function createVale(env){
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
-    reset(){if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
+    reset(){quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
     update(dt,t,boss,won){
-      trip.update(dt,boss,won);land.update();
+      quest.update();trip.update(dt,boss,won);land.update();hamlet(t);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };

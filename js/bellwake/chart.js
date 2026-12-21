@@ -1,3 +1,4 @@
+import {square,letters,folk} from './story.js';
 import {encounters} from './events.js';
 import {paint as p,kites,posts,camps,roads,brook,region,mouth,dist} from '../zones/bellwake.js';
 
@@ -49,21 +50,32 @@ export function chart({player,hud},journey){
       g.fillStyle=p.sun;g.beginPath();g.moveTo(-12,-110);g.lineTo(-5,-104);g.lineTo(0,-115);
       g.lineTo(5,-104);g.lineTo(12,-110);g.lineTo(9,-98);g.lineTo(-9,-98);g.fill();
     }
+    const q=s.story,inTown=dist(x,z,square)<16;
+    g.fillStyle=p.paper;g.fillRect(square[0]-6,square[1]-3,12,10);
+    g.fillStyle=p.rose;g.beginPath();g.moveTo(-49,41);g.lineTo(-40,33);g.lineTo(-31,41);g.fill();
+    if(!q.free&&!s.won){
+      for(const n of letters)if(!q.read.has(n)&&(q.seen||dist(x,z,n.at)<20)){
+        disc(...n.at,5,p.ink);disc(...n.at,3.3,p.sun);
+      }
+      if(inTown)for(const n of folk)if(!q.met.has(n))disc(...n.at,3.5,p.paper);
+    }
     const event=s.event,ray=event?.kind==='sunskip';
     if(event){disc(event.x,event.z,9,p.ink);disc(event.x,event.z,7,ray?p.sun:p.rose);}
     const [a,b]=s.cave?mouth:[x,z];disc(a,b,9,p.ink);disc(a,b,6.8,p.aqua);disc(a,b,3.5,p.light);
     g.textAlign='center';g.fillStyle=p.paper;g.font='bold 17px Georgia';g.fillText('N',0,-136);
     g.fillStyle=p.ink;g.beginPath();g.roundRect(-156,153,312,78,15);g.fill();
     g.fillStyle=p.sun;g.font='bold 28px Georgia';
-    g.fillText(event?encounters[event.kind].name+'   '+Math.ceil(event.end-s.time)+'s':s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
+    g.fillText(event?encounters[event.kind].name+'   '+Math.ceil(event.end-s.time)+'s':s.won?'The Vale sings again':inTown&&!s.shower?'Twicewelcome':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
     g.fillStyle=p.paper;g.font='bold 23px Georgia';
     const hint=event?(ray?'Catch the ray   '+event.count+'/3':'Hold the bell   '+(event.pack?event.wave:event.wave+1)+'/2'):
       s.crossing?'Calling the bell…':s.active?'Stay inside the crown':
       s.cave?'South arch to return':s.shower?'Run through the pearls':
+      inTown&&!s.won?(q.pack?'Defeat the bailiffs':q.ending?'Else is free':q.free?'Return to Else':
+        q.read.size>=2&&q.met.size===3?'Ring with Nim':('Talk '+q.met.size+'/3   ·   Clues '+Math.min(q.read.size,2)+'/2')):
       s.near>=0?(s.known.size>1?'Click gold to travel':'Find bells on foot'):
       s.won?'The crown is quiet':s.bells===4?'Orison waits north':'Flags weaken Orison';
     g.fillText(hint,0,216,298);
-    const name=s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
+    const name=inTown?'Twicewelcome':s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
     if(name!==label||s.active||s.won){label=name;hud(s.won?'Cleared':s.active?'Orison':name);}
   };
 }
