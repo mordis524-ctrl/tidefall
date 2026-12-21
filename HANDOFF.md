@@ -7,13 +7,12 @@
 - Owner picks: keep it as a flag, make night the default, or switch by time of day. Could still improve: the moon path is hidden behind the right headland for part of the loop; moon seas are faint; night grass is still a fairly vivid green.
 - Test: https://mordis524-ctrl.github.io/tidefall/?night
 
-## NEXT UP (start of a new chat, Dec 20 late) - DONE Dec 21 (items 1-5, see the Dec 21 entry below); next: owner's open decisions and the design talks
-1. **Staff grip for the Summoner model** (owner made it in the Grip Editor). Put this into js/data/grips.js as the default:
-   `models.heroSummoner.types.staff = { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 }` (items: {}). Covers every staff on Summoner, Necromancer, Lich King, Elementalist, Archon.
-2. **Grip Editor class label bug:** js/gripEditor.js starts with `S.cls = 'warrior'`, so `?grip&cls=necromancer` loads the right model (heroSummoner) but the Class menu and note say Warrior. Start S.cls from the loaded hero (pass hero.cls from main.js where startGripEditor is called).
-3. **Drowned Keep floor back to the old look** (owner: keep ChatGPT's other improvements). ChatGPT's merge turned the Keep stones a hazy blue-grey with weaker tile lines; the old floor had warm tan/brown stones mixed in and clear dark joints. Keep the new sea, shore foam, edge flowers and lighting. Likely place: js/data/zoneLooks.js `paving` paint + `pieces: { keepRunFloor: { floor: PAINTS.paving } }`, applied through js/kit.js / js/kit/runFloors.js. Compare before/after from the same spot (old look = commit 1c17b3c), rate it, show the owner.
-4. **Town paving:** check whether the merge changed it the same way; if the old one looked better, tell the owner and ask before changing.
-5. Test, push, update this file.
+## NEXT UP (new chat, after the Dec 21 overnight batch)
+1. **Go over the documents together with the owner** (he wants to walk through them together, not just read them): RPG/world design https://claude.ai/artifact/TDC4iw8WTw8YrESDfd2Mih (source: copy in docs/design/rpg-world-design.md) and the look standard https://claude.ai/artifact/Bg7ZQAJFQzd1xrddqDvfkh (docs/LOOK_STANDARD.md).
+2. **Owner decisions waiting:** night title (`?night`): keep as an option, make it the default, or switch by time of day; grove tree (look-test.html): swap into town or not (then check the two arrival-path trees and town fps, `density:.6` for far rows).
+3. **Review ChatGPT's `chat/open-world` branch** (big open world zone + world boss, made overnight), rate it, merge the good parts.
+4. **Then split js/main.js** (after the ChatGPT merge, to avoid conflicts).
+5. Design talks (own chats): class kits and branches; open world, NPC quests and storyline.
 
 **Standing owner rule:** if anyone's change makes something look worse, say so, show before/after, recommend switching back, and only revert after the owner says yes.
 
@@ -36,6 +35,12 @@
 - Tested headless: look-test.html, `?play`, `?play&zone=applebellGreen` and `?edit&zone=applebellGreen` load with no page errors; town looks the same as before.
 - **Needs owner review:** say yes/no to the grove tree on look-test.html. If yes, swapping it in is one line in `tree()` in js/kit/townKit.js; check the two arrival-path trees (bigger crown) and town fps (use `density:.6` for the far border rows). Next by the doc's order: grass/flower cards, lamp post, flower bed.
 - Test: https://mordis524-ctrl.github.io/tidefall/look-test.html · https://mordis524-ctrl.github.io/tidefall/look-test.html?view=close&x=4.5 · https://mordis524-ctrl.github.io/tidefall/look-test.html?row=2&view=close
+
+## 2026-12-21 - Claude helper (bugsweep)
+- **Result: clean build.** `node --check` passes on all 196 js files. 48 page loads in headless Chrome (plus 12 extra below) with **0 page errors, 0 console errors, 0 404s**: the title, all 23 test pages (*.html), every game link on the sweep list (play, every zone, wave/lvl, all three `?bossTest`, Ember boss room, lab, both Creator links, Grip and Pose Editors, necromancer/summoner/mage, pets=all, souls=all, lvl=40, `?play&wave=2&elite`, `?tier=hard&play`). In each game page the sweep opened the hub tabs (I, K, O, P) and the pause menu (Esc), and fired Q W E R and Space in fight zones.
+- **Extra checks, also clean:** `?play&stones`, `?play&stones=wildfire`, town + stones, `?boss`, `?wave=2&stones`, `?lab&cls=necromancer`, `?butterfly&play`; a room-by-room walk through all three runs (Drowned Keep, Ice Caverns, Ember Depths) with `tfRun.start/killAll`, from the first room through the treasure room to the boss; boss kills in `?bossTest=iceTroll` (egg hatch popup came up) and in the Ember boss room (Victory banner, boss chest, portal home, gold).
+- **Fixed (doc only):** AGENTS.md said `?stones`, but `stones` alone doesn't skip the menus (it isn't in the quick-test list in main.js), so that link only shows the title. Changed it to `?play&stones` / `?play&stones=wildfire`, matching the HANDOFF test links. No game code changed.
+- **Needs owner review / bigger bugs:** none found. Not covered: the real-speed feel (headless runs at about 2 frames a second), walking into the portal home and the travel handoff, and saves from real (non-Tester) heroes.
 
 ## 2026-12-21 - Claude (staff grip, Grip Editor label, Keep floor back)
 - **Summoner staff grip** (owner's Grip Editor numbers) is now the default: `models.heroSummoner.types.staff` in js/data/grips.js. Covers every staff on Summoner, Elementalist, Archon, Necromancer and Lich King.
