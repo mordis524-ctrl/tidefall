@@ -22,6 +22,8 @@ const FIELDS = { damageMultiplier: ['Damage', 'pct'], damageMultiplierPerTick: [
 const fmt = (k, v) => FIELDS[k][1] === 'pct' ? Math.round(v * 100) + '%' : String(Number((+v).toFixed(2))) + FIELDS[k][1];
 const KEYNAME = k => k === 'S' ? 'Space' : k;
 const touch = () => !matchMedia('(hover:hover)').matches;
+// the owner's painted icon when there is one, else the ability's older picture (other classes, until theirs are painted)
+const abilityPic = id => SKILL_ICONS[id] ? skillIconUrl(SKILL_ICONS[id]) : `assets/icons/${ABILITIES[id].icon}.png`;
 
 let selId = null;   // the selected crystal survives a redraw (learning re-renders the tree)
 let pending = null; // a learn's sparkle burst, played on the redrawn tree
@@ -115,7 +117,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
   let clipN = 0;
   function icon(g, x, y, r, name, lit) {
     const id = 'stc' + (++clipN), cp = el('clipPath', { id }, g); el('circle', { cx: x, cy: y, r }, cp);
-    el('image', { href: skillIconUrl(name), x: x - r, y: y - r, width: r * 2, height: r * 2, 'clip-path': `url(#${id})`, opacity: lit ? 1 : .42, filter: lit ? '' : 'url(#stGray)' }, g);
+    el('image', { href: name.includes('/') ? name : skillIconUrl(name), x: x - r, y: y - r, width: r * 2, height: r * 2, 'clip-path': `url(#${id})`, opacity: lit ? 1 : .42, filter: lit ? '' : 'url(#stGray)' }, g);
     el('circle', { cx: x, cy: y, r, fill: 'none', stroke: lit ? '#fff' : '#ffffff40', 'stroke-opacity': lit ? .55 : 1, 'stroke-width': 1.4 }, g);
   }
   function bloom(g, x, y, s, lit, avail) {
@@ -132,13 +134,13 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     const g = el('g', { class: 'stNode', 'data-id': nodeId(n) }, ng);
     const a = ABILITIES[n.id], aw = n.j != null && AWAKENINGS[n.id]?.[n.j];
     if (n.kind === 'base') {
-      gem(g, x, y, 40, true, false); icon(g, x, y, 26, SKILL_ICONS[n.id] || a.icon, true);
+      gem(g, x, y, 40, true, false); icon(g, x, y, 26, abilityPic(n.id), true);
       const kw = n.key === 'S' ? 56 : 24, kx = x + 30, ky = y + 22;
       el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = KEYNAME(n.key);
       el('text', { x, y: y + 66, class: 'stLbl' }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 48, class: 'stHit' }, g);
     } else if (n.kind === 'ult') {
-      gem(g, x, y, 42, true, false); icon(g, x, y, 26, SKILL_ICONS[n.id] || a.icon, true);
+      gem(g, x, y, 42, true, false); icon(g, x, y, 26, abilityPic(n.id), true);
       el('rect', { x: x - 12, y: y - 66, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 51, class: 'stKey' }, g).textContent = 'R';
       el('text', { x, y: y + 66, class: 'stLbl' }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 50, class: 'stHit' }, g);
