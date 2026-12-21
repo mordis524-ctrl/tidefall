@@ -10,7 +10,7 @@
 ## NEXT UP (new chat, after the Dec 21 overnight batch)
 1. **Go over the documents together with the owner** (he wants to walk through them together, not just read them): RPG/world design https://claude.ai/artifact/TDC4iw8WTw8YrESDfd2Mih (source: copy in docs/design/rpg-world-design.md) and the look standard https://claude.ai/artifact/Bg7ZQAJFQzd1xrddqDvfkh (docs/LOOK_STANDARD.md).
 2. **Owner decisions waiting:** night title (`?night`): keep as an option, make it the default, or switch by time of day; grove tree (look-test.html): swap into town or not (then check the two arrival-path trees and town fps, `density:.6` for far rows).
-3. **Review ChatGPT's `chat/open-world` branch** (big open world zone + world boss, made overnight), rate it, merge the good parts.
+3. **ChatGPT's open world (Bellwake Vale) is merged as a test zone** (`?play&zone=bellwake`, 6.5/10 first look). Owner plays it, then decide what to keep and grow.
 4. **Then split js/main.js** (after the ChatGPT merge, to avoid conflicts).
 5. Design talks (own chats): class kits and branches; open world, NPC quests and storyline.
 
