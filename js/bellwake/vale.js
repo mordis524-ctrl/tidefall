@@ -1,0 +1,111 @@
+import * as T from 'three';
+import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
+import {ground,span,near,path,wet} from './ground.js';
+import {finish,tree,flowers,crag,torch,belfry,carve} from './carve.js';
+
+const shadow=carve(o=>o('disc',P.shadow,0,.018,0,1,1,.74));
+const shade=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.31,depthWrite:false});
+const shroom=carve((o,line,lamp,r)=>{
+  for(let i=0;i<5;i++){
+    const x=r()*1.44-.72,z=r()-.5,h=r()*.78+.28;
+    o('rod',P.chalk,x,h*.5,z,h*.11,h,h*.11);
+    o('puff','+'+(i%2?P.aqua:P.violet),x,h,z,.44*h,.27*h,.44*h);
+    o('bud',P.light,x-.14*h,h*1.2,z,.09*h);
+  }
+});
+const lily=carve(o=>{
+  for(let i=0;i<5;i++){
+    const x=Math.sin(2.4*i)*.6,z=Math.cos(2.4*i)*.5;
+    o('rod',i%2?P.reed:P.moss,x,.041,z,.31,.054,.3);
+    if(i%2)o('puff',P.rose,x,.17,z,.18,.15,.18);
+  }
+});
+const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
+  const [x,z]=along(r,t),[a,b]=along(r,t+.01),f=3.22*(i%2?1:-1)/Math.hypot(a-x,b-z);
+  return [x+(b-z)*f,z-(a-x)*f];
+}));
+const flora=new Map();
+function palette(key){
+  if(!flora.has(key)){
+    const p=regions[key];flora.set(key,{trees:[tree(p,7),tree(p,125)],flowers:flowers(p)});
+  }
+  return flora.get(key);
+}
+function tile(i,j,clearings){
+  const x=i*span,z=j*span,seed=i*60493+j*177903+5417,R=stream(seed);
+  const group=new T.Group(),floor=ground(x,z,seed),batches=new Map(),trunks=[];
+  const insideTile=(a,b)=>a>=x&&a<x+span&&b>=z&&b<z+span;
+  group.add(floor);
+  function add(geo,a,b,s=1,yaw=0,foot=0){
+    let list=batches.get(geo);
+    if(!list)batches.set(geo,list=[]);
+    const m=new T.Matrix4().makeRotationY(yaw);m.scale(new T.Vector3(s,s,s));m.setPosition(a,0,b);list.push(m);
+    if(foot)add(shadow,a,b,foot*s);
+  }
+  for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
+  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16)add(torch,a,b,1,a>0?Math.PI:0,.45);
+  for(let k=0;k<202;k++){
+    const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
+    if(!inside(a,b)){
+      if(dist(a,b,grotto)<21||Math.abs(Math.hypot(a,b)-135)<4)add(crag,a,b,s*(a<-160?3.9:1.5),R()*6);
+      continue;
+    }
+    if(path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
+    if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
+    const key=region(a,b),pal=palette(key),cave=a<-160;
+    if(k<22&&!cave&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
+      add(pal.trees[k%2],a,b,s,R()*6,2.46);trunks.push([a,b,s*.39]);
+    }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(crag,a,b,s,R()*6,1.19);
+    else if((key==='hollow'||key==='reef')&&k%5===0)add(shroom,a,b,s,R()*6,.81);
+    else add(pal.flowers,a,b,s,R()*6);
+  }
+  for(const [geo,list] of batches){
+    const batch=new T.InstancedMesh(geo,geo===shadow?shade:finish,list.length);
+    list.forEach((m,k)=>batch.setMatrixAt(k,m));
+    batch.receiveShadow=geo!==shadow;
+    group.add(batch);
+  }
+  return {group,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){
+    group.removeFromParent();floor.material.map.dispose();floor.material.dispose();
+    for(const m of group.children)if(m.isInstancedMesh)m.dispose();
+  }};
+}
+
+// Keep the nearest tiles warm, with a second, wider eviction boundary to avoid thrashing.
+function terrain({scene,circles,player},clearings){
+  const live=new Map();
+  let queue=[],last='';
+  function update(snap=false){
+    const {x,z}=player.position,u=Math.round(x/8),v=Math.round(z/8),key=u+','+v;
+    if(last!==key){
+      last=key;queue=[];
+      const range=(i,j)=>Math.hypot((i+.5)*span-x,(j+.5)*span-z);
+      for(const [id,m] of live)if(range(m.i,m.j)>79){
+        for(const c of m.colliders)circles.splice(circles.indexOf(c),1);
+        m.dispose();live.delete(id);
+      }
+      const a=Math.floor(x/span),b=Math.floor(z/span);
+      for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
+        const d=range(i,j),id=i+','+j;
+        if(!live.has(id)&&d<65)queue.push({id,i,j,d});
+      }
+      queue.sort((a,b)=>a.d-b.d);
+    }
+    do{
+      if(!queue.length)break;
+      const e=queue.shift(),m=Object.assign(tile(e.i,e.j,clearings),e);
+      live.set(e.id,m);scene.add(m.group);circles.push(...m.colliders);
+    }while(snap&&queue[0]?.d<47);
+  }
+  return {update,count:()=>live.size};
+}
+export function createVale(env){
+  const {scene,player,hud}=env;
+  scene.fog.color.set(P.mist);
+  const land=terrain(env,[]);
+  globalThis.tfVale={player,chunks:land.count};
+  return {
+    reset(){land.update(true);hud('Petal Ferry');},
+    update(){land.update();}
+  };
+}

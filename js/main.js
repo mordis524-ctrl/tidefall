@@ -627,6 +627,7 @@ function clearRun(){stones.clear();treeCombat.clear();/* SKILLTREE *//* STONES *
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
+  vale?.reset(); // OPENWORLD: new expedition
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
 function restartRun(){engine.clear();run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(START_ROOM);/* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
@@ -720,6 +721,10 @@ addEventListener('beforeunload',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
+const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+  travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
+  spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else elites.maybe(e);return e;}, // OPENWORLD:
+  reward:runTreasure,spawnBoss,brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 let editorTick=null;
 if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>hero,
   setClass:cls=>applyHero(newHero({name:'Tester',cls})),
@@ -757,6 +762,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
+    if(vale)vale.update(dt,t,boss,bossBeaten);else // OPENWORLD: camps instead of waves
     if(dungeon){dungeon.update(dt);dungeon.looks.update(dt,t);}   // RUNS: rooms instead of the wave loop
     else if(!LAB&&toSpawn===0&&alive===0&&!boss&&!bossBeaten){waveTimer-=dt;if(waveTimer<=0){if(wave===BOSS_WAVE&&!bossBeaten)spawnBoss();else startWave();waveTimer=3;}}
     updBossSys(dt);
