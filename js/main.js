@@ -516,8 +516,11 @@ function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(
   sh.style.setProperty('--hx',(x+sb+wb)+'px');sh.style.setProperty('--hy',(y+sb+wb)+'px');
   sh.style.setProperty('--hw',(w.offsetWidth-2*wb)+'px');sh.style.setProperty('--hh',(w.offsetHeight-2*wb)+'px');}
 addEventListener('resize',cutHeroWindow);
+let revealLater=false;
 function revealTreasure(){
-  if(!hero?.treasure||menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open')))return;
+  if(!hero?.treasure)return;
+  if(menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open'))){revealLater=true;return;}   // BOSSCHEST: a menu or hatch screen is up; reveal once it closes
+  revealLater=false;
   if(hero.treasure.seen&&!hero.overflow.length){$('treasureBtn').hidden=true;toast('Everything is already in your Bag');renderInv();return;}   // nothing left to pick up
   toggleInv(true);stage.hide();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
   const collect=()=>{const n=hero.overflow.length,before=new Set(st.inv);claimOverflow(hero,st.inv);const left=hero.overflow.length,got=n-left;
@@ -866,7 +869,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
   // TRAVEL: dynamically spawned victory portal uses the same animation kit.
   travel.tick(t);
-  bossChest.update(running?dt:0,t,player.position);
+  bossChest.update(dt,t,player.position,running);
+  if(revealLater&&running&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
   butterfly?.update(running?dt:0,player.position);   // BUTTERFLY   // BOSSCHEST: glow, walk-up / click to open
   driftPetals(t);
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;
