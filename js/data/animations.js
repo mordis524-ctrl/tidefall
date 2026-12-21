@@ -129,6 +129,13 @@ export const ANIMATIONS = [
     color: [1.3, .35, 2.8], edge: [2.2, 2.6, 3], glow: 1.1, radius: 1, duration: .38,
     count: 10, size: .24, length: .9, lift: 1.1
   } },
+  // SKILLTREE: Warrior Awakenings (js/data/skillTree.js): Tidal Cleave's wave and Earthshaker's cracked ground.
+  { id: 'tideWave', name: 'Tidal wave (Tidal Cleave projectile)', draw: 'orb', levels: {}, settings: {
+    color: [.1, 1.6, 2.4], edge: [2.4, 3, 3], glow: 1.2, size: .62, height: .7, count: 18, flashSize: 5, spin: 6, duration: 1
+  } },
+  { id: 'groundCrack', name: 'Cracked ground (Earthshaker)', draw: 'fire', levels: {}, settings: {
+    color: [2.6, .9, .12], edge: [3.2, 1.8, .4], glow: 1, radius: 4, duration: .9, count: 18, size: .5, length: .8, lift: .5
+  } },
   { id: 'pillar', name: 'Holy light pillar', draw: 'pillar', levels: {}, settings: {
     color: gold, edge: [3, 2.7, 1.6], glow: 1.2, radius: 1.5, duration: 1.15,
     height: 8, count: 8, thickness: .09, flashSize: 5

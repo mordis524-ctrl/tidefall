@@ -1,0 +1,60 @@
+/* SKILL TREE: the hub's Skills tab, look A "Crystal Tree" (js/skillTreeUi.js). Its own material: a night of light, not
+   the glass card, so the tree reads as part of the world. --c / --c2 = the class light (js/data/skillTree.js TREE_COLORS). */
+/* the Skills page is wider than the other hub pages: the tree needs room */
+html body #inv[data-hub=skills]{--hubW:min(1180px,calc(100vw - clamp(380px,56vh,560px) - 110px))}
+html body #inv[data-hub=skills] #skills>.panel{padding:12px 16px 10px;display:flex;flex-direction:column;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 40%,#1c1410f2,#0b0910f8 70%);border-color:color-mix(in srgb,var(--stc,#ffc46b) 35%,#ffffff22)}
+#skillBody{height:100%;min-height:0}
+.stWrap{display:flex;flex-direction:column;height:100%;min-height:0;color:#efe5d2;font:400 16px/1.4 Nunito,sans-serif}
+.stHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 6px}
+html body:not(#_):not(#__) .stWrap .stHead h2{margin:0;font:700 clamp(26px,2vw,34px)/1.1 Fraunces,Georgia,serif;color:#ffe3a0;-webkit-text-fill-color:#ffe3a0;
+ background:none;filter:none;text-shadow:0 1px 0 #06142b,0 2px 3px #000a}
+.stPts{font:700 16px Nunito;color:#d8ccb7}
+.stPts b{font:700 26px Fraunces,serif;color:var(--c);text-shadow:0 0 14px var(--c2);margin-right:4px}
+.stStage{position:relative;flex:1;min-height:0}
+.stSvg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.stNode{cursor:pointer}
+.stHit{fill:transparent}
+.stLbl{font:700 17px Nunito,sans-serif;fill:#ece2cf;text-anchor:middle;paint-order:stroke;stroke:#07060dd0;stroke-width:4px;pointer-events:none}
+.stLbl.small{font-size:14.5px;fill:#c3b8a3}
+.stLbl.dim{fill:#857c6c}
+.stKey{font:800 13px Nunito,sans-serif;fill:#1b1206;text-anchor:middle;pointer-events:none}
+.stFlow{fill:none;stroke-linecap:round;stroke-dasharray:1.5 16;animation:stFlow 1.6s linear infinite}
+@keyframes stFlow{to{stroke-dashoffset:-35}}
+.stPulse{animation:stPulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes stPulse{50%{opacity:.25;transform:scale(1.25)}}
+.stMote{animation:stMote linear infinite}
+@keyframes stMote{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-150px)}}
+.stRipple{fill:none;stroke-width:3;animation:stRipple .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes stRipple{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(3.2)}}
+.stSpark{transform-box:fill-box;animation:stSpark 1.1s ease-out forwards}
+@keyframes stSpark{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+/* the bubble beside the hovered crystal */
+.stBubble{position:absolute;left:0;top:0;width:min(290px,calc(100% - 12px));padding:11px 13px;border-radius:13px;z-index:3;pointer-events:none;
+ background:linear-gradient(#1d1726f6,#0f0c16fa);border:1px solid color-mix(in srgb,var(--c) 50%,#ffffff22);
+ box-shadow:0 12px 34px #000c,0 0 18px color-mix(in srgb,var(--c) 22%,transparent);transition:opacity .12s}
+.stBubble.touch{pointer-events:auto}
+.stBubble.hide{opacity:0}
+.stBubble .stKind{font:800 11.5px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+html body:not(#_):not(#__) .stBubble h3{margin:2px 0 5px;font:700 19px/1.15 Fraunces,Georgia,serif;color:#fff6e4;-webkit-text-fill-color:#fff6e4;background:none;filter:none;text-shadow:none}
+.stBubble p{margin:0 0 6px;font-size:14.5px;color:#d9cfbd}
+.stBubble .stStats{color:#f1e6cf}
+.stBubble .stState{font-weight:800;color:#aaa08f}
+.stBubble .stHow{font:800 12.5px Nunito;color:var(--c);margin:0}
+.stBubble .stWarn{font:800 12.5px Nunito;color:#ff9a8a;margin:4px 0 0}
+.stBubble .stBtns{display:flex;gap:8px;margin-top:4px}
+html body:not(#_):not(#__) .stBubble .stBtns button{all:unset;cursor:pointer;padding:7px 13px;border-radius:10px;font:800 14px Nunito;color:#1b1206;background:linear-gradient(var(--c),var(--c2))}
+html body:not(#_):not(#__) .stBubble .stBtns button.alt{color:#e9dfcc;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26}
+.stFoot{display:flex;align-items:center;gap:14px;padding:4px 6px 0;flex-wrap:wrap}
+.stFoot p{margin:0;font-size:14px;color:#b9ae9c}
+.stFoot .stHint b{color:var(--c)}
+.stFoot .stClass{flex:1;min-width:220px;text-align:right}
+html body:not(#_):not(#__) .stFoot .stAll{all:unset;cursor:pointer;padding:7px 13px;border-radius:10px;font:800 13.5px Nunito;color:#e9dfcc;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff26}
+html body:not(#_):not(#__) .stFoot .stAll:disabled{opacity:.4;cursor:default}
+/* floating combat number for a bleed tick (Rending Cleave) */
+.num.bleed{color:#ff5d6c;font-size:14px}
+/* the ability bar's painted icons (owner's set): fill the round button */
+.ab img.painted{border-radius:50%;object-fit:cover}
+/* the glass panel's moving water light is off behind the tree (the tree has its own night) */
+html body #inv[data-hub=skills] #skills .tgLight{display:none}
+html body #skillBody .stWrap p{text-transform:none}

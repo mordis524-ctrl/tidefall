@@ -7,7 +7,7 @@ import { CD } from './abilities.js';
 
 export const ABILITY_RANK_RULES = {
   rankLevels: [4, 10, 18],
-  pointPerLevels: 2,
+  pointPerLevels: 1,   // SKILLTREE (Dec 20, owner): 1 point per level; the full count is js/skillTree.js treePoints
   firstPointLevel: 2,
   lastPointLevel: 40,
   pointPerRank: 1,

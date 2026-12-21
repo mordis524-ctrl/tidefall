@@ -65,13 +65,13 @@ import {award,claimOverflow} from './treasure.js';
 import {wallet,openTreasure,showBossEggs} from './treasureUi.js';
 import {TREASURE} from './data/treasure.js';
 let run;
-import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
-import {renderSkills} from './skillUi.js';
+import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills,slotsFor} from './skills.js';
 import {heroBase} from './heroStats.js';
 import {xpToNext,convertXp,killGold,tierFor,tierOf,markBossBeaten,MAX_LEVEL} from './scaling.js';   // SCALING: XP curve, enemy levels, tiers (numbers: js/data/scaling.js)   // BALANCE: class base stats + level growth (js/data/classStats.js)
 import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
 import {createFireLooks} from './fire/fireLooks.js';   // FIRE: moving flames, embers and lava glow on the fire enemies
-import {equipWeapon} from './weapons.js';import {createHub} from './hub.js';   // HUB: one inventory hub with tabs   // FIRE: enemies that hold a weapon (def.weapon)
+import {equipWeapon} from './weapons.js';import {createTreeCombat} from './skillTreeCombat.js';import {renderTree} from './skillTreeUi.js';import {learn as learnNode,takeBack as takeBackNode} from './skillTree.js';import {skillIconUrl} from './data/skillTree.js';   // SKILLTREE: Awakenings, Apex and passives in combat
+import {createHub} from './hub.js';   // HUB: one inventory hub with tabs   // FIRE: enemies that hold a weapon (def.weapon)
 import {RUNS} from './data/runs.js';import {layoutRun} from './runs/runLayout.js';import {createRunDirector} from './runs/runDirector.js';import {createRunLooks} from './runs/runLooks.js';   // RUNS: dungeon runs (rooms, gates, treasure, boss)
 let kit=loadout({lvl:1}),wards={};
 // TRAVEL: missing kind on older custom zones means combat.
@@ -311,7 +311,8 @@ const BRAINS = { iceTroll: createIceGiant({
   player, st, looks:bossFxLooks, sfx, banner, toast, groundY, rand:R,
   hurt:d=>hurtPlayer(d),
   shake:v=>{shake=Math.max(shake,v);},
-  freeze:sec=>{if(st.invuln>0||st.dead)return;st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;moving=false;},
+  freeze:sec=>{if(st.invuln>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
+   st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;moving=false;},
   // push the player away from (x,z) by `force` metres, stopping at walls
   knock:(x,z,force)=>{const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
     for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
@@ -390,12 +391,18 @@ const engine = createAbilityEngine({
     visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});},
   sound:n=>sfx(n),
   // SLOW: an enemy moves slower for a while (Frost Nova). The original speed comes back when the timer runs out.
-  slow:(e,f,sec)=>{e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.5,1.6,2.6),6);},
+  slow:(e,f,sec)=>slowEnemy(e,f,sec),
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;moving=false;st.target=null;},
 });
 // MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
 const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>wards,toast,isTown:()=>IS_TOWN,kit:()=>kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
+// SLOW: an enemy moves slower for a while (Frost Nova, Riptide Roll). The original speed comes back when the timer runs out.
+function slowEnemy(e,f,sec){e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.5,1.6,2.6),6);}
+// SKILLTREE: what the Warrior's Awakenings, Apexes and passives do in a fight (js/skillTreeCombat.js; numbers js/data/skillTree.js)
+const treeCombat=createTreeCombat({st,enemies,player,kit:()=>kit,hero:()=>hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
+  engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o}),
+  sfx,burst,num,minions,companion});
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
@@ -434,6 +441,7 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.sp
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
+  if(!petHit)d=Math.round(d*treeCombat.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
   e.hp-=d;if(!petHit)stones.onHit(e,d,crit);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
   num(String(d)+(blocked?' ⛨':''),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
   if(e.elite)elites.afterHit(e);   // ELITES: Splitting at half health
@@ -444,6 +452,7 @@ function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.sp
 function eggsFromBoss(e){const got=rollEggs(hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(hero.treasure,got);if(got.length)setTimeout(()=>{if(running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!hero)return;const got=rollEggs(hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){saveSoon=true;petUi.eggToast(got);}}
 function killEnemy(e){
+  treeCombat.onKill(e);   // SKILLTREE: Second Wind
   souls.onKill(e);elites.onKill(e);   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
   stones.onKill(e);   // STONES: Wildfire
@@ -469,7 +478,9 @@ function recalcStats(){const b=heroBase(hero),g=gearStats(hero,st.eq),r3=v=>Math
   st.dmg=b.dmg;st.maxHp=b.maxHp;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};   // BALANCE: soul % stats read the hero's base from st
   addSoulStats(g,st);   // SOULS: altar stats ride along with gear stats (st.gb keeps track)
   st.dmg=b.dmg+g.dmg;st.maxHp=b.maxHp+g.hp;st.crit=r3(b.crit+g.crit);st.ms=r3(b.ms+g.ms);st.regen=Math.round((b.regen+g.regen)*10)/10;st.gb=g;
-  st.critMul=b.critMul;st.as=r3(b.as+(g.as||0));st.dr=b.dr;st.healBonus=b.heal;st.petMul=b.pet;st.hp=Math.min(st.hp,st.maxHp);}
+  st.critMul=b.critMul;st.as=r3(b.as+(g.as||0));st.dr=b.dr;st.healBonus=b.heal;st.petMul=b.pet;
+  st.maxHp=Math.round(st.maxHp*treeCombat.statMul('hpPct'));st.dmg=Math.round(st.dmg*treeCombat.statMul('dmgPct'));   // SKILLTREE: Thick Hide, Heavy Hands
+  st.hp=Math.min(st.hp,st.maxHp);}
 // gLoot loot
 const gLoot=[];const lootL=$('lootL');
 function dropItem(it,x,z){sfx(['rare','epic','legendary'].includes(it.rar)?'lootRare':'loot');const col=new THREE.Color(RAR[it.rar].c);const g=new THREE.Group();
@@ -541,7 +552,8 @@ function gainXp(v){
   st.xp+=v;while(st.xp>=st.next&&st.lvl<MAX_LEVEL/* SCALING: level cap */){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);looks.levelUp(hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=xpToNext(st.lvl);/* SCALING: flat curve (js/data/scaling.js) */recalcStats();st.hp=st.maxHp;/* BALANCE: growth per class (js/data/classStats.js) */
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;/* SCALING: full bar at the cap */}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
-function hurtPlayer(d,src){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
+function hurtPlayer(d,src){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
+  for(const w of Object.values(wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frost-Touched, Vampiric
   num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
@@ -550,7 +562,8 @@ function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(cons
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
 function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const eff=a.effect;
-  if(eff==='arcDamage'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360))damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
+  if(eff==='arcDamage'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);const hits=[];for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360)){hits.push(e);damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
+    treeCombat.afterCleave(hits,a,fp);}   // SKILLTREE: Rending Cleave bleed, Tidal Cleave wave
   else if(eff==='movingPulseDamage'){st.spinA=a;sfx('spin');st.spin=a.durationSeconds;st.spinTick=0;visuals.cast('W',player,a);}
   else if(eff==='leapImpact'){st.jumpA=a;const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}
     const p={x:to.x,z:to.z};collide(p,.45);if(!walkable(p.x,p.z)){p.x=from.x;p.z=from.z;}sfx('jump');player.rotation.y=ang;st.jump={from,to:new THREE.Vector3(p.x,0,p.z),t:0};}
@@ -564,7 +577,7 @@ function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=
   if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(wards,eff==='blinkImpact'?'E':k,st,a);
   heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
-  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);}   // STONES: Echo, Thunderspin, Stormcaller's Crown
+  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);}   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown
 
 // ================= post =================
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
@@ -584,7 +597,7 @@ function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.m
 function applyLook(h){looks.apply(h);if(h.colors)applyColors(h.colors);}   // LOOKS: model from the class form (js/data/classLines.js)
 // TRAVEL: only real heroes record the current preset.
 // ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
-function setBarIcons(){for(const k of ['Q','W','E','R']){const ic=kit[k]?.icon,img=$('a'+k).querySelector('img');if(ic)img.src='assets/icons/'+ic+'.png';}}
+function setBarIcons(){for(const k of ['Q','W','E','R','S']){const a=kit[k],img=$('a'+k)?.querySelector('img');if(!img||!a)continue;img.src=a.skillIcon?skillIconUrl(a.skillIcon):a.icon?'assets/icons/'+a.icon+'.png':img.src;img.classList.toggle('painted',!!a.skillIcon);}}   // SKILLTREE: the owner's painted icons (an Awakening shows its own)
 function applyHero(h){hero=h;souls.setHero(h);if(PARAMS.get('souls')==='all'){grantAllSouls(h,PARAMS.get('altar'));refreshBonuses(h);}   // SOULS: altar bonuses (?souls=all fills the altar too; &altar=captain picks the center) // SOULFIX:
   kit=loadout(h);setBarIcons();if(!quickHero)hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));{const c=convertXp(st.lvl,st.xp,st.next);if(st.next!==c.next){st.xp=c.xp;st.next=c.next;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;}/* SCALING: old saves keep their bar share on the new curve */settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();
@@ -594,7 +607,7 @@ function heroSnapshot(){for(const k of HERO_KEYS)hero[k]=JSON.parse(JSON.stringi
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 function saveNow(){if(!hero||quickHero)return true;heroSnapshot();const ok=saveHero(hero);saveT=15;saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-function clearRun(){stones.clear();/* STONES */minions.clear();/* MINIONS */elites.clear();souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
+function clearRun(){stones.clear();treeCombat.clear();/* SKILLTREE *//* STONES */minions.clear();/* MINIONS */elites.clear();souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
@@ -625,14 +638,16 @@ function playSaved(h){
   if(route==='here'){applyHero(h);restartRun();looks.arrive(h,IS_TOWN);lootNoteToast(h);}   // LOOKS: branch reminder in town
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }
+// SKILLTREE (Dec 20): the Skills tab is the Crystal Tree (js/skillTreeUi.js; rules js/skillTree.js). Learning works anywhere,
+// taking back is free in town. Passives change stats, so stats are worked out again after every change.
 function showSkills(){
-  heroSnapshot();
-  renderSkills($('skillBody'),hero,IS_TOWN,(action,id,second)=>{
-    const ok=action==='rank'?rankUp(hero,id):action==='refund'?refund(hero,IS_TOWN):choose(hero,id,second,IS_TOWN);
-    if(!ok)return;
-    st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
-    kit=loadout(hero);setBarIcons();saveNow();showSkills();
-  });
+  heroSnapshot();syncSkills(hero);
+  renderTree($('skillBody'),hero,{town:IS_TOWN,slots:slotsFor(hero),sfx,act:(op,node)=>{
+    const sl=slotsFor(hero),ok=op==='learn'?(syncSkills(hero),learnNode(hero,sl,node,IS_TOWN)):op==='back'?takeBackNode(hero,sl,node,IS_TOWN):op==='backAll'?refund(hero,IS_TOWN):false;
+    if(!ok)return false;
+    sfx(op==='learn'?(node.kind==='apex'?'lootRare':'loot'):'swing');
+    syncSkills(hero);kit=loadout(hero);setBarIcons();recalcStats();saveNow();showSkills();return true;
+  }});
 }
 const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
   if(inv.classList.contains('open')){showSheetStage();stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);return;}   // HUB: the pet stands beside the hero in the hero window
@@ -740,8 +755,10 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
     if(st.frozen>0){st.frozen-=dt;moving=false;st.target=null;}   // frozen solid (Ice Giant's Avalanche)
     else if(st.jump){const j=st.jump;j.t+=dt/(st.jumpA||kit.E).durationSeconds;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*(st.jumpA||kit.E).heightM;
-      if(k>=1){st.jump=null;sfx('land');visuals.cast('E',player,(st.jumpA||kit.E));for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||kit.E).damageMultiplier,pp,(st.jumpA||kit.E).knockback,(st.jumpA||kit.E).stunSeconds);}}}
-    else if(st.dodge){const d=st.dodge;d.t+=dt;const p={x:pp.x+d.dx*kit.S.moveSpeedMps*dt,z:pp.z+d.dz*kit.S.moveSpeedMps*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}
+      if(k>=1){st.jump=null;treeCombat.landed(st.jumpA||kit.E,pp);   // SKILLTREE: Earthshaker, Aftershock, Stand Together
+        sfx('land');visuals.cast('E',player,(st.jumpA||kit.E));for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||kit.E).damageMultiplier,pp,(st.jumpA||kit.E).knockback,(st.jumpA||kit.E).stunSeconds);}}}
+    else if(st.dodge){const d=st.dodge;d.t+=dt;treeCombat.dodgeFrame(d);   // SKILLTREE: Riptide Roll
+      const p={x:pp.x+d.dx*kit.S.moveSpeedMps*dt,z:pp.z+d.dz*kit.S.moveSpeedMps*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}
       player.rotation.x=.5*Math.sin(Math.min(d.t/kit.S.durationSeconds,1)*Math.PI);if(d.t>=kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
     else{
       dir.set(0,0,0);
@@ -752,7 +769,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
             if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
             else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
-      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(st.slowMul??1);if(moving&&!st.target)stuck.want=sp*dt;const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
+      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1))*treeCombat.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(moving&&!st.target)stuck.want=sp*dt;const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     for(const b of Object.values(BRAINS))b.constrain(pp);
@@ -762,8 +779,9 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     if(stuck.want>0){const got=Math.hypot(pp.x-stuck.x,pp.z-stuck.z);stuck.t=got<stuck.want*.33?stuck.t+dt:0;if(stuck.t>.3&&!held){moving=false;stuck.t=0;}}
     stuck.want=0;stuck.x=pp.x;stuck.z=pp.z;
     if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM){visuals.strike(pp, e.g.position, 1+Math.min(3,Math.floor(st.lvl/10)));damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
-    if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;if(st.spinTick<=0){st.spinTick=(st.spinA||kit.W).tickSeconds;sfx('swing');
-        for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||kit.W).radiusM)damageEnemy(e,st.dmg*(st.spinA||kit.W).damageMultiplierPerTick,pp,(st.spinA||kit.W).knockback);}}
+    if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||kit.W).tickSeconds;sfx('swing');let n=0;
+        for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||kit.W).damageMultiplierPerTick,pp,(st.spinA||kit.W).knockback);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
+    treeCombat.tick(dt);   // SKILLTREE: bleeds, Aftershock, Eye of the Storm, dodge charges, Momentum
     const sw=walking?Math.sin(walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(t*3)*.05;
     P.arm.rotation.x=st.swing>0?-1.8*Math.sin((st.swing/.25)*Math.PI):(st.spin>0?-1.2:0);heroWalk=walking;
     // enemies

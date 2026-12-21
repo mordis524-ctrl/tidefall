@@ -64,6 +64,8 @@ export function createMinions({ scene, spawnModel, MODELS, groundY, collide, wal
   const api = {
     rules, view, wards,
     handles: eff => kit.handles(eff),
+    // SKILLTREE: Stand Together (Guardian Leap Apex) shields every living minion
+    shieldAll(amount, seconds) { for (const m of rules.list) if (!m.dead) { m.shield = Math.max(m.shield || 0, amount); m.shieldT = Math.max(m.shieldT || 0, seconds); } },
     cast(a, aim) {
       if (isTown()) { toast('No raising the dead in town'); return false; }
       return kit.cast(a, { x: player.position.x, z: player.position.z, dmg: st.dmg, level: (a.rank || 0) + 1, lvl: st.lvl || 1,
