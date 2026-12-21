@@ -1,3 +1,4 @@
+import {finds} from '../data/valeFinds.js';
 import {avenue,court} from '../data/larkglass.js';
 import {DOORS,lit} from '../data/bellwakeDoors.js';
 import {square,letters,folk} from './story.js';
@@ -51,6 +52,11 @@ export function chart({player,hud,hero},journey){
     }
     for(const [name,at] of s.instruments)if(dist(x,z,at)<24&&!s.heard.has(name)){
       disc(...at,5,p.ink);disc(...at,3.6,p.light);
+    }
+    for(const f of finds)if(s.finds.has(f.id)){
+      g.save();g.translate(...f.at);g.rotate(Math.PI/4);
+      g.fillStyle=p.ink;g.fillRect(-5,-5,10,10);
+      g.fillStyle=p.aqua;g.fillRect(-3,-3,6,6);g.restore();
     }
     for(const i of s.freed){const [a,b]=kites[i].end;disc(a,b,4.7,p.ink);disc(a,b,3.4,p.rose);}
     posts.forEach(([a,b],i)=>{

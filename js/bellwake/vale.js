@@ -1,3 +1,5 @@
+import {finds} from '../data/valeFinds.js';
+import {discoveries} from './finds.js';
 import {wanderers} from '../boss/valeGiants.js';
 import {giants} from '../data/valeGiants.js';
 import {aviary} from './aviary.js';
@@ -196,10 +198,11 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
   const palace=castle(env);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land),doors=doorways(env);
+  const hidden=discoveries(env,trip.state);
   const roam=wanderers(env,trip.state);
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
@@ -217,6 +220,16 @@ export function createVale(env){
     }
     return 0;
   }
+  // Review links position a disposable Tester once. Retries still use the bells.
+  const query=new URLSearchParams(location.search);
+  const starts=new Map([
+    ['view',perches[0]],['spire',perches[1]],['vessa',clues[0].at],
+    ['gate',[court[0],court[1]+12]],['court',[court[0],court[1]+5]],
+    ['brass',[giants[0].at[0],giants[0].at[1]+11]],
+    ['mist',[giants[1].at[0],giants[1].at[1]+11]],
+    ...finds.map(f=>[f.id,[f.at[0],f.at[1]+4]])
+  ]);
+  let review=query.has('play')&&starts.get(query.get('valeSpot'));
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
     vista:vista.frame,restore:vista.restore,
@@ -243,9 +256,16 @@ export function createVale(env){
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
-    reset(){roam.reset();birds.reset();vista.reset();quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
+    reset(){
+      hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
+      if(trip.state.won)trip.state.heard.clear();
+      land.cancel();trip.reset();
+      if(review){env.travelTo(...review);review=null;}
+    },
     update(dt,t,boss,won){
-      vista.update(dt);palace(t,vista.watching());quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);birds.update(t,dt);roam.update(dt);talk();
+      vista.update(dt);palace(t,vista.watching());
+      quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
+      birds.update(t,dt);roam.update(dt);hidden.update(t,dt);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
