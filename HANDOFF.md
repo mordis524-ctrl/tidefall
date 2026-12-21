@@ -1,5 +1,9 @@
 # Handoff
 
+## 2026-12-21 - Claude (review of chat/open-world-3, merged)
+- Merged ChatGPT's third Bellwake pass (fast-forward, only Bellwake files touched). Still test link only (`?play&zone=bellwake`). Lint clean, no page errors on Bellwake or `?play`, nothing paid.
+- **Rating 8.5/10** (ChatGPT said 8.8). Twicewelcome reads well from the game camera: teapot cottages, a big flower plaza, lantern posts, flowering banks; Petal Ferry and its bell look better than pass two. Below 9: the three villagers are simple capsule shapes (need real models), and Sunskip, Bell Squall and the village fight were not played here (headless). Owner to play on PC: the story, the chase, the raid, frame rate.
+
 ## 2026-12-21 - ChatGPT · Bellwake Vale third pass (chat/open-world-3)
 - Test only at `?play&zone=bellwake`. Camera-aware canopy clearing, flowering banks, ferry and bell trim, wider High Roost view, six hidden instruments. Sunskip is a three-catch sky ray chase. Bell Squall brings two waves to a waypoint. No shared game files changed.
 - Twicewelcome is west of the ferry road at (−40,44). Inspect two clues, talk to all three villagers and ring with Nim. Defeat the bailiffs and choose a key or map for Else. Visit-only, before Orison. See docs/design/bellwake-story.md.
