@@ -1,10 +1,32 @@
 import {paint as P,regions,region,roads,brook,along,posts,den,grotto,radius,stream,dist} from '../zones/bellwake.js';
 
+import {avenue,court,lacquer as p} from '../data/larkglass.js';
+const [cx,cz]=court;
+// Keep the court painted on the streamed ground so there is no separate floor pass.
+function inlay(g,x,z,span){
+  if(x>cx+16||x+span<cx-16||z>cz+13||z+span<cz-13)return;
+  g.save();g.translate(cx,cz);g.globalAlpha=1;
+  g.fillStyle=p.base;g.fillRect(-15,-12,30,24);
+  for(let j=-6;j<6;j++)for(let i=-7;i<7;i++){
+    g.fillStyle=[p.mortar,p.slate,p.eave,p.mortar][(i*i+j*j+2*i+4)&3];
+    g.fillRect(i*2+.04,j*2+.04,1.93,1.93);
+  }
+  for(const [r,c,w] of [[9.9,p.ink,.74],[10.1,p.sun,.12],[9.65,p.gold,.12],[8.7,p.crest,.24],[7.9,p.sun,.07],[2.6,p.jade,1],[3.1,p.sun,.15],[2.1,p.sun,.15]]){
+    g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.strokeStyle=c;g.lineWidth=w;g.stroke();
+  }
+  for(let j=0;j<24;j++){
+    g.rotate(Math.PI/12);g.fillStyle=j%3?p.crest:p.sun;
+    g.beginPath();g.moveTo(0,9.6);g.lineTo(.25,9.2);g.lineTo(0,j%3?8.9:5.8);
+    g.lineTo(-.25,9.2);g.fill();
+  }
+  g.restore();
+}
+
 export const span=32;
 function samples(lines){
   return lines.flatMap(l=>Array.from({length:81},(_,i)=>along(l,i/80)));
 }
-const streams=samples(brook), paths=samples(roads);
+const streams=samples(brook), trails=[...roads,...avenue],paths=samples(trails);
 export const near=(x,z,list,d)=>list.some(([a,b])=>Math.abs(a-x)<d && (a-x)**2+(b-z)**2<d*d);
 // Cheap local queries for dense foliage placement.
 export function corridor(x,z){
@@ -57,7 +79,7 @@ export function paintTile(x,z,seed){
   g.globalAlpha=1;
   for(const [w,c] of [[9,P.moss],[8.4,P.foam],[8,P.shallows],[6.4,P.pool],[3.9,P.sea]])banks(g,brook,c,w);
   for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
-    g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,roads,c,w);
+    g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,trails,c,w);
   }
   // Mooring pool at Petal Ferry, with a short tongue of sand for the landing.
   if(x<=0&&x+span>=-18&&z<=114&&z+span>=96){
@@ -112,6 +134,7 @@ export function paintTile(x,z,seed){
     else if(near(a,b,streams,4))oval(a,b,.08+R()*.7,.04,P.foam);
     else oval(a,b,.05,.13,regions[region(a,b)][2],R()-.5);
   }
+  inlay(g,x,z,span);
   g.restore();
   for(let i=0;i<300;i++){
     const a=x+R()*span,b=z+R()*span;

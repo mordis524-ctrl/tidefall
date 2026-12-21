@@ -897,6 +897,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*shake*(graphics.reduceShake?0:.5);shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
   {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
+  vale?.vista(camera);
   vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
   // GRAPHICS: continuous world time, including while the camera moves.
@@ -930,6 +931,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
   petFollow.update(dt,!!hero&&!showcase&&!paused);
   lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+  vale?.restore(camera);
   requestAnimationFrame(frame);}
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);

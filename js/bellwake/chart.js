@@ -1,3 +1,4 @@
+import {avenue,court} from '../data/larkglass.js';
 import {DOORS,lit} from '../data/bellwakeDoors.js';
 import {square,letters,folk} from './story.js';
 import {encounters} from './events.js';
@@ -33,10 +34,14 @@ export function chart({player,hud,hero},journey){
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,420,518);
     g.translate(210,210);g.scale(420/324,420/324);
     disc(0,0,158,p.ink);disc(0,0,155,p.sun);disc(0,0,152,p.roof);disc(0,0,134,p.shallows);disc(0,0,131,p.moss);
-    for(const list of [brook,roads]){
+    for(const list of [brook,[...roads,...avenue]]){
       g.strokeStyle=list===brook?p.glass:p.dust;g.lineWidth=list===brook?7:2.3;
       for(const [a,b,c,d,e,f] of list){g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(c,d,e,f);g.stroke();}
     }
+    const [cx,cz]=court;
+    g.fillStyle=p.ink;g.fillRect(cx-10,cz-6,20,13);
+    g.fillStyle=p.sun;
+    for(const i of [-1,0,1])g.fillRect(cx+i*6-2,cz-(i?7:12),4,i?12:17);
     for(const c of camps)if(!s.claimed.has(c.id)){
       if(c.title){
         const [u,v]=c.x<-160?mouth:[c.x,c.z];
@@ -86,7 +91,7 @@ export function chart({player,hud,hero},journey){
       s.near>=0?(s.known.size>1?'Click gold to travel':'Find bells on foot'):
       s.won?'The crown is quiet':s.bells===4?'Orison waits north':'Flags weaken Orison';
     g.fillText(hint,0,216,298);
-    const name=inTown?'Twicewelcome':s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
+    const name=dist(x,z,court)<20?'Larkglass Castle':inTown?'Twicewelcome':s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
     if(name!==label||s.active||s.won){label=name;hud(s.won?'Cleared':s.active?'Orison':name);}
   };
 }

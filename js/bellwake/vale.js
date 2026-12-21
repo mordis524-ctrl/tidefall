@@ -1,3 +1,6 @@
+import {overlooks,signs} from './overlooks.js';
+import {court,perches} from '../data/larkglass.js';
+import {castle,reserved,lanternTrees} from './larkglass.js';
 import {DOORS} from '../data/bellwakeDoors.js';
 import {doorways} from './doors.js';
 import {village} from './story.js';
@@ -67,6 +70,8 @@ function tile(i,j,clearings,bitmap){
     const m=new T.Matrix4().makeRotationY(yaw);m.scale(new T.Vector3(s,s,s));m.setPosition(a,0,b);list.push(m);
     if(foot)add(shadow,a,b,foot*s);
   }
+  signs(insideTile,add);
+  lanternTrees(insideTile,add,crowns);
   for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
   for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b))add(torch,a,b,1,a>0?Math.PI:0,.45);
   for(let k=0;k<202;k++){
@@ -75,7 +80,7 @@ function tile(i,j,clearings,bitmap){
       if(dist(a,b,grotto)<21||Math.abs(Math.hypot(a,b)-135)<4)add(crag,a,b,s*(a<-160?3.9:1.5),R()*6);
       continue;
     }
-    if(byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
+    if(reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
     if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
@@ -134,16 +139,19 @@ function terrain({scene,circles,player},clearings){
     const {x,z}=crossing||player.position,u=Math.round(x/8),v=Math.round(z/8),key=u+','+v;
     if(last!==key){
       last=key;queue=[];
+      // Warm the backdrop only while approaching a lookout.
+      const viewing=!crossing&&near(x,z,perches,14);
+      const backdrop=(i,j)=>viewing&&i>=0&&i<=2&&j>=-4&&j<=-2;
       const range=(i,j)=>Math.hypot((i+.5)*span-x,(j+.5)*span-z);
-      for(const [id,m] of pending)if(range(m.i,m.j)>79)pending.delete(id);
-      for(const [id,m] of live)if(range(m.i,m.j)>79&&!crossing){
+      for(const [id,m] of pending)if(!backdrop(m.i,m.j)&&range(m.i,m.j)>79)pending.delete(id);
+      for(const [id,m] of live)if(!backdrop(m.i,m.j)&&range(m.i,m.j)>79&&!crossing){
         for(const c of m.colliders)circles.splice(circles.indexOf(c),1);
         m.dispose();live.delete(id);
       }
       const a=Math.floor(x/span),b=Math.floor(z/span);
-      for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
+      for(let i=a-2;i<=a+2;i++)for(let j=viewing?-4:b-2;j<=b+2;j++){
         const d=range(i,j),id=i+','+j;
-        if(!live.has(id)&&(d<65||needed(i,j,x,z)))queue.push({id,i,j,d});
+        if(!live.has(id)&&(d<65||backdrop(i,j)||needed(i,j,x,z)))queue.push({id,i,j,d});
       }
       queue.sort((a,b)=>needed(b.i,b.j,x,z)-needed(a.i,a.j,x,z)||a.d-b.d);
     }
@@ -184,9 +192,11 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const palace=castle(env);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land),doors=doorways(env);
+  const vista=overlooks(env,trip.state);
   const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue(quest);
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
@@ -203,6 +213,7 @@ export function createVale(env){
   }
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
+    vista:vista.frame,restore:vista.restore,
     pollDoors:doors.poll,
     cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
@@ -213,15 +224,17 @@ export function createVale(env){
     },
     frameScale(zoom){
       if(trip.state.event)return Math.max(zoom,1.44)/zoom;
+      const range=dist(player.position.x,player.position.z,court);
+      if(range<32)return T.MathUtils.lerp(Math.max(zoom,1.72),zoom,T.MathUtils.smoothstep(range,14,32))/zoom;
       const gate=approach();
       if(gate)return T.MathUtils.lerp(zoom,Math.max(zoom,1.57),gate)/zoom;
       const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
-    reset(){quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
+    reset(){vista.reset();quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
     update(dt,t,boss,won){
-      quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);talk();
+      vista.update(dt);palace(t,vista.watching());quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
