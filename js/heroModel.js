@@ -132,7 +132,7 @@ export function createHero(player) {
       const mdl = hero.mdl;
       const A = mdl.acts;
       // start a sword slash when the attack timer starts (swing jumps up from zero)
-      const caster = !!hero.look?.caster;
+      const caster = !!hero.look?.caster && !MODELS[hero.key]?.spellClips;   // a model with its own spell casts plays them instead of the staff raise
       if (caster && swing > hero.swingPrev + .1) hero.castT = GRIPS.cast.seconds;   // casters raise the staff instead of slashing
       if (!caster && swing > hero.swingPrev + .1 && A.slash) { A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
       hero.swingPrev = swing;

@@ -512,7 +512,7 @@ const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideT
 function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!running||st.dead)))return;
   inv.classList.toggle('open',o);paused=o;running=!o&&!!hero&&!st.dead;
   if(o){held=false;showSheetStage();}else{stage.hide();hub?.reset();}hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
-function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true});}   // clean stage: only the hero (owner pick A, Dec 20)
+function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,petOnly:hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
   let x=0,y=0;for(let e=w;e&&e!==sh;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}
@@ -666,7 +666,7 @@ function showSkills(){
   }});
 }
 const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
-  if(inv.classList.contains('open')){showSheetStage();stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);return;}   // HUB: the pet stands beside the hero in the hero window
+  if(inv.classList.contains('open')){showSheetStage();stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);return;}   // HUB: on the Pets tab the pet stands alone in the hero window
   stage.show({dom:$('pets'),avoid:$('pets').querySelector('.panel')});stage.preview(pet,happy);if(pet?.id===hero.pets.active)setActivePet(pet.id);
 },getHero:()=>hero,equipPet(id){if(!hero)return;equip(hero,id);setActivePet(petState(hero).active);saveSoon=true;},save:()=>{saveNow();},setPaused:p=>{paused=p;running=!p&&!!hero;},toast:t=>toast(t)});
 // SOULS: the Soul Altar / Spirit Medium / Soul Codex screen (Pause menu: Souls). Swaps, ranks and trades only in town.

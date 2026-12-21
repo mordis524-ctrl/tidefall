@@ -1,0 +1,7 @@
+{
+ "model": "hero_summoner.glb",
+ "lum": 0.0146,
+ "share": 0.0578,
+ "color": "#1d202a",
+ "note": "made by tools/hairmap.py; white = hair on top of the head"
+}

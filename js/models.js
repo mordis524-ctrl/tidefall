@@ -25,6 +25,16 @@ const MODELS={
     cuts:{slash:['Left_Slash',.5,1.35],ab_cleave:['Triple_Combo_Attack',1.1,1.95],ab_spin:['Double_Blade_Spin',.5,1.8,{flat:1,noHipTurn:1}],
       ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7]},
     abilities:{cleave:['ab_cleave',.5],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',0],warCry:['ab_shout',1.1]}},
+  // SUMMONER (owner's Meshy "Arcane Wayfarer", Dec 20): plays its own spell casts (spellClips: no staff-raise pose).
+  // Cuts: cast = quick forward thrust (basic attack); ab_ground = both hands up, then down at the ground (Briar Lash,
+  // Raise Skeleton); ab_point = arm up, then swings forward (Pack Signal, Bone Rush); ab_wide = arms flung wide
+  // (Guardian Bond, Bone Armor); ab_charge = crouch, gather, both hands high (the ultimates). The Necromancer and
+  // Lich King use it until their own models arrive.
+  heroSummoner:{url:'assets/models/hero_summoner.glb',height:1.9,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},idleArms:{down:20,spread:8},spellClips:1,
+    cuts:{slash:['mage_soell_cast',.2,.75],ab_ground:['mage_soell_cast_2',.85,1.75],ab_point:['mage_soell_cast',.6,1.5],
+      ab_wide:['mage_soell_cast_1',.6,1.7],ab_charge:['Charged_Spell_Cast',.45,2.15]},
+    abilities:{briarLash:['ab_ground',.6],packSignal:['ab_point',.6],guardianBond:['ab_wide',.7],wildheartBloom:['ab_charge',1.2],
+      raiseSkeleton:['ab_ground',.6],boneRush:['ab_point',.55],boneArmor:['ab_wide',.7],armyOfTheDead:['ab_charge',1.2]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},

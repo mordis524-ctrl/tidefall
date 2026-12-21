@@ -60,15 +60,16 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
     try {
       const next=await createMeshyPet(pet.id);
       if(ticket!==generation){next.dispose();return;}
-      model=next;model.form(pet.form);if(happy)model.happy();scene.add(model.root);
+      model=next;reachT=0;model.form(pet.form);if(happy)model.happy();scene.add(model.root);
     } catch(error){console.warn('Pet preview',error);}
   }
   // clean stage (isolate): the floor disc, what was hidden, the scene's own background/fog to put back
   const floor = new THREE.Mesh(new THREE.CircleGeometry(.95, 48).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false, toneMapped: false }));
   floor.visible = false; floor.renderOrder = -1; scene.add(floor);
+  let petOnly = false, petH = 1;   // PETS TAB: the hero is hidden and the pet stands alone in the middle, framed close
   let shadowLights = [], iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
-  const keep = o => o === target || o === floor || o.isLight || o.userData.stageKeep || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
+  const keep = o => o === target || o === floor || o.isLight || (o.userData.stageKeep && !petOnly) || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
   function isolateOn(fr) {
     if (!iso) {
       iso = true; saved = { bg: scene.background, fog: scene.fog };
@@ -105,14 +106,18 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       for (let i = 0; i < 4; i++) { corner.set(i & 1 ? box.max.x : box.min.x, 0, i & 2 ? box.max.z : box.min.z); r = Math.max(r, Math.hypot(corner.x - p.x, corner.z - p.z)); }
     });
     reach = Math.min(1.4, r);
-    if (iso && model) reach = Math.max(reach, 1.45);   // HUB: room for the pet beside him
+    if (iso && model && petOnly) {   // PETS TAB: measure the pet as it stands (forms and hatchlings change its size)
+      model.root.updateMatrixWorld(true); box.setFromObject(model.root); petH = Math.max(.3, box.max.y - box.min.y);
+      reach = Math.min(1.4, Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * .5);
+    } else if (iso && model) reach = Math.max(reach, 1.45);   // HUB: room for the pet beside him
   }
   // the previewed pet: beside the hero (Pets screen), or at his front right inside the hero window (HUB)
   function placePet(dt, p) {
     if (!model) return;
     model.root.position.copy(p);
-    if (iso) { model.root.position.x += .85; model.root.position.z += .55; } else model.root.position.x += 1.35;
-    model.root.rotation.y = yaw; model.update(dt, false);
+    if (petOnly) { /* centre of the floor disc, where the hero stood */ }
+    else if (iso) { model.root.position.x += .85; model.root.position.z += .55; } else model.root.position.x += 1.35;
+    model.root.rotation.y = yaw; model.update(dt, false, { still: petOnly });   // close up: the model as built, head held still
   }
   let on = false, dom = null, avoid = null, frame = null, facing = 0, dim = 1, baseExposure = renderer ? renderer.toneMappingExposure : 1, yaw = 0, drag = null, sinceDrag = 99, glow = 0;
   const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
@@ -147,9 +152,11 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
+    show(opts = {}) { facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
+      if (!petOnly) hidden = hidden.filter(o => { if (!o.userData.stageKeep) return true; o.visible = true; return false; });   // the worn aura comes back with the hero
+      attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
       if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },
-    hide() { if(on)target.rotation.copy(rotation); isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
+    hide() { if(on)target.rotation.copy(rotation); petOnly = false; target.visible = true; isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
       glow += ((on ? 1 : 0) - glow) * (1 - Math.exp(-dt * 6));
@@ -158,6 +165,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
       if (!on) { setNear(baseNear); return false; }
       // turn: starts facing the camera; a drag turns the hero and he stays where he is left (owner's wish, Dec 19)
       sinceDrag += dt;
+      target.visible = !(petOnly && model);   // PETS TAB: the hero steps away once the pet is there
       target.rotation.set(0, yaw, 0);
       // frame the whole hero, standing in the open space to the right of the panel
       const p = target.position, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -170,16 +178,17 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
         // his reach (weapon included) fits the frame's width at any turn
         const tanW = tan * camera.aspect * (fr.width / innerWidth);
         // ZOOM: z eases toward the wanted zoom; 0 frames head to toe (weapon reach kept in), 1 frames the face
-        zoomNow += ((model ? 0 : zoom) - zoomNow) * (1 - Math.exp(-dt * 8));   // a previewed pet (Pets tab) pulls back to full body so it fits
+        zoomNow += ((model && !petOnly ? 0 : zoom) - zoomNow) * (1 - Math.exp(-dt * 8));   // a pet beside the hero pulls back to full body so it fits; a pet alone can zoom
         const z = iso ? zoomNow : 0, ez = z * z * (3 - 2 * z);
-        const tall = THREE.MathUtils.lerp(iso ? zoomRange.far : HEIGHT / FRAME_FILL, zoomRange.near, ez);   // meters of hero the frame's height shows
+        const solo = petOnly && model, PH = solo ? petH : HEIGHT;   // PETS TAB: frame the pet's own height
+        const tall = solo ? THREE.MathUtils.lerp(PH * 1.2, PH * .7, ez) : THREE.MathUtils.lerp(iso ? zoomRange.far : HEIGHT / FRAME_FILL, zoomRange.near, ez);   // meters of hero the frame's height shows
         const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (Math.min(reach, iso && !model ? .95 : 9) + .06) / tanW * (1 - ez));   // a long weapon may poke past the edge when he turns; he stays big
         const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
         // when the width sets the distance there is room to spare above and below: stand him a bit lower (feet nearer the floor of the frame)
         const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - tall * .5) * .45 * (1 - ez) : 0;
-        const aimY = THREE.MathUtils.lerp(zoomRange.lookFar, zoomRange.lookNear, ez);
+        const aimY = solo ? THREE.MathUtils.lerp(PH * .52, PH * .66, ez) : THREE.MathUtils.lerp(zoomRange.lookFar, zoomRange.lookNear, ez);
         look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + aimY + low + (cy - .5) * 2 * tan * dist, p.z);
-        camPos.set(look.x, look.y + HEIGHT * .06 * (1 - ez), p.z + dist);
+        camPos.set(look.x, look.y + (solo ? PH * .12 : HEIGHT * .06) * (1 - ez), p.z + dist);
         setNear(dist * .5);
         const k = 1 - Math.exp(-dt * 5);
         camera.position.lerp(camPos, k); camera.lookAt(camera.position.x, look.y, look.z);

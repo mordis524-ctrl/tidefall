@@ -1,0 +1,197 @@
+{
+ "model": "hero_summoner.glb",
+ "size": 512,
+ "zones": {
+  "main": {
+   "lum": 0.0435,
+   "share": 0.382,
+   "color": "#363a5e"
+  },
+  "trim": {
+   "lum": 0.0595,
+   "share": 0.449,
+   "color": "#54413b"
+  },
+  "metal": {
+   "lum": 0.2267,
+   "share": 0.046,
+   "color": "#89776b"
+  }
+ },
+ "groups": [
+  {
+   "id": 0,
+   "L": 23.597,
+   "a": 8.752,
+   "b": 11.458,
+   "C": 14.418,
+   "hue": 52.625,
+   "share": 0.16,
+   "head": 0.004,
+   "face": 0.005,
+   "rgb": "#4a3327",
+   "zone": "trim",
+   "why": "second color"
+  },
+  {
+   "id": 1,
+   "L": 32.951,
+   "a": 4.366,
+   "b": 3.35,
+   "C": 5.503,
+   "hue": 37.501,
+   "share": 0.135,
+   "head": 0.007,
+   "face": 0.011,
+   "rgb": "#564b48",
+   "zone": "trim",
+   "why": "second color"
+  },
+  {
+   "id": 2,
+   "L": 24.761,
+   "a": 6.796,
+   "b": -22.014,
+   "C": 23.039,
+   "hue": 287.156,
+   "share": 0.188,
+   "head": 0.002,
+   "face": 0.011,
+   "rgb": "#30395b",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 3,
+   "L": 60.208,
+   "a": 4.468,
+   "b": 16.666,
+   "C": 17.255,
+   "hue": 74.992,
+   "share": 0.036,
+   "head": 0.086,
+   "face": 0.141,
+   "rgb": "#a38d74",
+   "zone": "metal",
+   "why": "set by hand"
+  },
+  {
+   "id": 4,
+   "L": 34.098,
+   "a": 8.935,
+   "b": 13.472,
+   "C": 16.166,
+   "hue": 56.445,
+   "share": 0.105,
+   "head": 0.006,
+   "face": 0.007,
+   "rgb": "#654a3b",
+   "zone": "trim",
+   "why": "second color"
+  },
+  {
+   "id": 5,
+   "L": 12.168,
+   "a": 2.152,
+   "b": -7.004,
+   "C": 7.327,
+   "hue": 287.081,
+   "share": 0.067,
+   "head": 0.89,
+   "face": 0.608,
+   "rgb": "#1d1f29",
+   "zone": "skip",
+   "why": "head only (hair, eyes, face)"
+  },
+  {
+   "id": 6,
+   "L": 79.23,
+   "a": 15.827,
+   "b": 20.998,
+   "C": 26.294,
+   "hue": 52.993,
+   "share": 0.033,
+   "head": 0.416,
+   "face": 0.533,
+   "rgb": "#eeb89e",
+   "zone": "skip",
+   "why": "skin"
+  },
+  {
+   "id": 7,
+   "L": 49.842,
+   "a": 5.586,
+   "b": -2.459,
+   "C": 6.104,
+   "hue": 336.24,
+   "share": 0.026,
+   "head": 0.026,
+   "face": 0.061,
+   "rgb": "#7e737b",
+   "zone": "metal",
+   "why": "grey / silver"
+  },
+  {
+   "id": 8,
+   "L": 33.649,
+   "a": 6.494,
+   "b": -21.84,
+   "C": 22.785,
+   "hue": 286.56,
+   "share": 0.064,
+   "head": 0.0,
+   "face": 0.013,
+   "rgb": "#444d71",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 9,
+   "L": 27.886,
+   "a": 12.536,
+   "b": -21.897,
+   "C": 25.231,
+   "hue": 299.792,
+   "share": 0.062,
+   "head": 0.015,
+   "face": 0.09,
+   "rgb": "#423c63",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 10,
+   "L": 20.217,
+   "a": 10.271,
+   "b": -21.402,
+   "C": 23.739,
+   "hue": 295.636,
+   "share": 0.071,
+   "head": 0.007,
+   "face": 0.175,
+   "rgb": "#2d2d50",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 11,
+   "L": 26.519,
+   "a": 6.805,
+   "b": -8.751,
+   "C": 11.086,
+   "hue": 307.868,
+   "share": 0.053,
+   "head": 0.048,
+   "face": 0.05,
+   "rgb": "#423b4c",
+   "zone": "trim",
+   "why": "second color"
+  }
+ ],
+ "note": "made by tools/dyemap.py; red = main, green = trim, blue = metal; fix with --set N=zone",
+ "emblem": {
+  "color": "#7d7279",
+  "lum": 0.1778,
+  "map": "hero_summoner.emblem.png"
+ }
+}

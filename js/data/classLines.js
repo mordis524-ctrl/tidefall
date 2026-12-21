@@ -65,13 +65,13 @@ export const CLASS_LINES = {
   },
   summoner: {
     name: 'Summoner', gender: 'm',
-    start: form('summoner', 'Summoner', 'heroMRobe'),
+    start: form('summoner', 'Summoner', 'heroSummoner'),
     branches: {
       elementalist: { name: 'Elementalist', blurb: 'Calls living storms, flames and stone to fight beside you.',
-        advanced: form('elementalist', 'Elementalist', 'heroMRobe'), evolved: form('archon', 'Archon', 'heroMRobe') },
+        advanced: form('elementalist', 'Elementalist', 'heroSummoner'), evolved: form('archon', 'Archon', 'heroSummoner') },
       necromancer: { name: 'Necromancer', blurb: 'Raises the fallen and feeds on their souls.',
         // MINIONS: the Necromancer kit (skeleton minions, js/minions/); the Lich King keeps it until its own is designed
-        advanced: form('necromancer', 'Necromancer', 'heroMRobe', { kit: NECRO_KIT }), evolved: form('lichKing', 'Lich King', 'heroMRobe', { kit: NECRO_KIT }) },
+        advanced: form('necromancer', 'Necromancer', 'heroSummoner', { kit: NECRO_KIT }), evolved: form('lichKing', 'Lich King', 'heroSummoner', { kit: NECRO_KIT }) },
     },
   },
 };

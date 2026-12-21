@@ -61,5 +61,6 @@ html body #skillBody .stWrap p{text-transform:none}
 /* FULL SCREEN (owner, Dec 20, "Diablo style"): nothing in the tree changes the hero's look, so the Skills tab hides the
    hero window and the tree takes the whole screen. */
 html body #inv[data-hub=skills]{--hubW:min(1560px,96vw);background:radial-gradient(130% 100% at 50% 45%,#140f0ae6,#07060df2 70%)}
-html body #inv[data-hub=skills] .sheet{display:none}
+/* the hero window's own rules in hub.css use :not(#_) for weight, so this needs more to win (owner: the empty Character frame still showed) */
+html body:not(#_):not(#__):not(#___) #inv[data-hub=skills] .sheet{display:none}
 html body #inv[data-hub=skills] #skills>.panel{height:min(calc(100vh - 90px),980px)}

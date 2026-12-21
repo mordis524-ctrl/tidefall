@@ -173,7 +173,14 @@ export async function createMeshyPet(id) {
   }
 
   const poser = createPoser(inst, () => POSES.pets[id]);   // Pose Editor corrections (js/data/poses.js)
-  function update(dt, moving) {
+  let stillOn = false;
+  // opts.still (Pets tab close-up): the model exactly as built, no clips, no head look-around, no flapping
+  function update(dt, moving, opts) {
+    if (opts?.still) {
+      if (!stillOn) { stillOn = true; unlife(); mixer?.stopAllAction(); inst.traverse(o => { if (o.isSkinnedMesh) o.skeleton.pose(); }); }
+      holder.position.y = lift; return;
+    }
+    if (stillOn) { stillOn = false; wasMoving = !moving; }   // restart the clips next frame
     poser.before();
     hop=Math.max(0,hop-dt);
     holder.position.y=lift+Math.sin(hop*PET_RULES.hopRate)*PET_RULES.hopHeight;
