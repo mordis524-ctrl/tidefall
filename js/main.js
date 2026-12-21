@@ -247,7 +247,9 @@ function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bos
   else{boss.g.scale.setScalar(2);}
   BRAINS[boss.type]?.start?.(boss);
   {const at=BOSS_KITS[boss.type]?.phases.at||[.5,.25];$('bossBar').querySelectorAll('b').forEach((m,i)=>{m.style.left=(at[i]*100)+'%';});}   // phase marks on the health bar
-  $('bossBar').querySelector('.nm').textContent=boss.def.name;$('bossBar').style.display='block';banner(bossText(boss).rise);shake=.4;$('wave').textContent='Boss';}
+  $('bossBar').querySelector('.nm').textContent=boss.def.name;$('bossBar').style.display='block';
+  if(!ZONE.openVale)banner(bossText(boss).rise); // OPENWORLD: the boss bar leaves Orison visible
+  shake=.4;$('wave').textContent='Boss';}
 function teleCircle(x,z,r,time){sfx('telegraph');const grp=new THREE.Group();
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.35,.25),transparent:true,opacity:.28,depthWrite:false,toneMapped:false}));
   const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,.3),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));

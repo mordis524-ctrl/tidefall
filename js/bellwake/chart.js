@@ -51,7 +51,11 @@ export function chart({player,hud},journey){
     g.fillStyle=p.sun;g.font='bold 28px Georgia';
     g.fillText(s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
     g.fillStyle=p.paper;g.font='bold 23px Georgia';
-    g.fillText(s.crossing?'Calling the bell…':s.active?'Stay inside the crown':s.cave?'South arch to return':s.shower?'Run through the pearls':s.near>=0?'Click gold to travel':'Flags weaken Orison',0,216);
+    const hint=s.crossing?'Calling the bell…':s.active?'Stay inside the crown':
+      s.cave?'South arch to return':s.shower?'Run through the pearls':
+      s.near>=0?(s.known.size>1?'Click gold to travel':'Find bells on foot'):
+      s.won?'The crown is quiet':s.bells===4?'Orison waits north':'Flags weaken Orison';
+    g.fillText(hint,0,216,298);
     const name=s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
     if(name!==label||s.active||s.won){label=name;hud(s.won?'Cleared':s.active?'Orison':name);}
   };

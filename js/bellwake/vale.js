@@ -135,9 +135,9 @@ function terrain({scene,circles,player},clearings){
       const a=Math.floor(x/span),b=Math.floor(z/span);
       for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
         const d=range(i,j),id=i+','+j;
-        if(!live.has(id)&&d<65)queue.push({id,i,j,d});
+        if(!live.has(id)&&(d<65||needed(i,j,x,z)))queue.push({id,i,j,d});
       }
-      queue.sort((a,b)=>a.d-b.d);
+      queue.sort((a,b)=>needed(b.i,b.j,x,z)-needed(a.i,a.j,x,z)||a.d-b.d);
     }
     // One install (including texture upload) per frame, also on the non-worker path.
     let installed=false;
@@ -154,15 +154,20 @@ function terrain({scene,circles,player},clearings){
       if(pending.size>=3)break;
       queue.shift();pending.set(e.id,e);worker.postMessage(e);
     }
-    if(crossing&&!queue.some(e=>e.d<51)&&![...pending.values()].some(e=>Math.hypot((e.i+.5)*span-x,(e.j+.5)*span-z)<51)){
+    if(crossing&&covered(x,z)){
       const {arrive}=crossing;cancel();arrive();
     }
   }
-  // At boot and on retry, keep the landing covered until the player and adjoining tiles exist.
-  function covered(){
-    const {x,z}=player.position;
-    for(const dx of [-18,0,18])for(const dz of [-18,0,18])
-      if(!live.has(Math.floor((x+dx)/span)+','+Math.floor((z+dz)/span)))return false;
+  // The roost vista sees past the first row of tiles. Warm its whole view before travel.
+  function needed(i,j,x,z){
+    const wide=Math.abs(x)<24&&z<-50&&z>-93;
+    const dx=(i+.5)*span-x,dz=(j+.5)*span-z;
+    return Math.abs(dx)<span/2+(wide?43:32)&&dz>-(span/2+(wide?41:28))&&dz<span/2+16;
+  }
+  function covered(x=player.position.x,z=player.position.z){
+    const a=Math.floor(x/span),b=Math.floor(z/span);
+    for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++)
+      if(needed(i,j,x,z)&&!live.has(i+','+j))return false;
     return true;
   }
   return {covered,prepare,cancel,update,cull:clipping(live,player),count:()=>live.size};
@@ -184,12 +189,13 @@ export function createVale(env){
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
       const {x,z}=player.position,d=dist(x,z,den);
-      return 4.6*T.MathUtils.smoothstep(d,12,25)*(1-T.MathUtils.smoothstep(d,32,51))
-        *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*(z>den[1]?1:0);
+      return (3.1+3.3*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
+        *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
     frameScale(zoom){
       const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);
-      return T.MathUtils.lerp(Math.max(zoom,1.69),zoom,w)/zoom;
+      const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
+      return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
     reset(){land.cancel();trip.reset();},
     update(dt,t,boss,won){

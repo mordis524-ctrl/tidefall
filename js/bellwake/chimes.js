@@ -16,7 +16,8 @@ export function chimes({scene,player}){
     sky.visible=d<55;
     if(!sky.visible)return;
     const patrol=T.MathUtils.smoothstep(d,12,26);
-    sky.position.set(den[0]+patrol*3.4*Math.sin(.55*t),patrol*(1.4+.52*Math.sin(t)),den[1]+patrol*9);
+    sky.position.set(den[0]+patrol*3.4*Math.sin(.55*t),patrol*(1.4+.52*Math.sin(t)),den[1]+patrol*11);
+    sky.scale.setScalar(1.45);
     sky.rotation.y=patrol*(1.25+.45*Math.cos(.55*t));
     whale.move(t,false,false);
   }
@@ -63,7 +64,7 @@ export function chimes({scene,player}){
     }};
     effects.add(fx);
   }
-  return {preview,land(e){sky.visible=false;e.g.add(whale.body);},
+  return {preview,land(e){sky.visible=false;e.g.scale.setScalar(1.45);e.g.add(whale.body);},
     warn:(m,d)=>mark(m,d,false),strike:(m,k)=>mark(m,.44,true,k),
     tick(dt,e,cast){
       whale.move(time,e.exposed>0,!!cast);

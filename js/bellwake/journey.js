@@ -1,4 +1,4 @@
-import {kites,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs} from '../zones/bellwake.js';
+import {kites,ford,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs} from '../zones/bellwake.js';
 
 // Progress belongs to this test visit. A retry keeps discoveries and collected rewards.
 // Only the combat engine grants kills. Fading a pack at its leash never pays it out.
@@ -21,7 +21,7 @@ export function journey(env,view){
     if(state.crossing||st.jump||st.dodge||st.dead)return;
     state.crossing=true;
     const origin=[pos().x,pos().z];
-    sfx('coin');
+    sfx('reveal1');
     view.prepare(x,z,()=>{
       state.crossing=false;
       if(range(origin)>4||st.dead||st.jump||st.dodge||state.active||env.enemies.some(e=>!e.dead))return;
@@ -38,7 +38,7 @@ export function journey(env,view){
     jump(x,z+1.8,()=>{state.near=state.checkpoint=i;banner(name);});
   }
   function ring(x,z,guard=false){
-    state.chime={x,z,guard,at:clock};sfx('lootRare');
+    state.chime={x,z,at:clock};sfx(guard?'reveal5':'reveal3');
   }
   function rescue(){
     for(const [i,{start,end,name}] of kites.entries()){
@@ -72,7 +72,7 @@ export function journey(env,view){
       }
     }else if(d<F.campWake&&clock>=c.ready&&!state.active&&(!c.title||!state.claimed.has(c.id))){
       c.group=c.foes.map((foe,i)=>spawn(foe,c.x+Math.sin(i*2.4)*2.2,c.z+Math.cos(i*2.4)*2.2,c.tier,!!c.title&&i===0));
-      if(c.title)banner(c.title);
+      if(c.title){banner(c.title);toast('Clear the flag to weaken Orison');}
     }
   }
   function pearls(){
@@ -100,8 +100,9 @@ export function journey(env,view){
     if(state.near>=0&&state.checkpoint!==state.near){
       const i=state.checkpoint=state.near;
       if(!state.known.has(i)){
-        state.known.add(i);banner(posts[i][2]);ring(...posts[i].slice(0,2));
-        reward(gifts.bell,posts[i][0],posts[i][1]);toast('Waypoint lit · Click gold to travel');
+        state.known.add(i);if(i!==6)banner(posts[i][2]);ring(...posts[i].slice(0,2));
+        reward(gifts.bell,posts[i][0],posts[i][1]);
+        if(i!==6)toast('Waypoint lit · Click gold to travel');
       }
     }
     if(!boss&&gate<=0&&!env.enemies.some(e=>!e.dead)){
@@ -111,6 +112,10 @@ export function journey(env,view){
     if(won){state.shower=null;return;}
     if(!state.found&&range(secret)<1.8){
       state.found=true;banner('The Foxfire Hoard');sfx('lootRare');reward(F.secret,...secret);
+    }
+    if(!hints.has('ford')&&range(ford)<5){
+      hints.add('ford');sfx('sparkles');
+      toast('Lantern Ford · Cross to Threewinds');
     }
     rescue();
     for(const c of packs)camp(c);
