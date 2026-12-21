@@ -7,6 +7,7 @@ import { DYES, DYE_ZONES } from '../data/dyes.js';
 import { AURAS } from '../data/auras.js';
 import { formOf } from '../data/classLines.js';
 import { ownedDyes, ownedAuras } from './heroLooks.js';
+import { icon } from '../ui/icons.js';   // ICONS: the 'model colors' swatch glyph
 
 const swatch = (cls, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.title = title; b.setAttribute('aria-label', title); return b; };
 
@@ -20,7 +21,7 @@ export function renderWardrobe(box, h, act) {
     row.innerHTML = `<div><b>${z.name}</b><small>${z.hint}</small></div><div class="sw"></div>`;
     const sw = row.querySelector('.sw');
     const pick = (b, id) => { b.classList.toggle('on', (w.dye[z.id] || null) === id); b.onclick = () => act('dye', z.id, id); sw.append(b); };
-    const nat = swatch('natural', 'Model colors'); nat.textContent = '✕'; pick(nat, null);
+    const nat = swatch('natural', 'Model colors'); nat.innerHTML = icon('none'); pick(nat, null);
     for (const id of dyes) {
       const d = DYES[id], b = swatch(d.tier === 'rare' ? 'rare' : '', d.name + (d.finish ? ' (' + d.finish + ')' : ''));
       b.style.background = d.hex2 ? `linear-gradient(135deg,${d.hex},${d.hex2})` : d.hex; pick(b, id);

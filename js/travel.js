@@ -6,13 +6,14 @@ import { loadHero, saveHero } from './save.js';
 import { sfx } from './audio.js';
 import { TIERS } from './data/scaling.js';   // SCALING: the Normal / Hard toggle
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
+import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
 export const TOWN_ID='applebellGreen';
 export const DESTINATIONS=[
-  {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'✿'},
-  {id:'drownedKeep',name:'The Drowned Keep',line:'Storm-worn ruins and the Drowned Captain.',icon:'⚓'},
-  {id:'iceCaverns',name:'Ice Caverns',line:'Frozen passages lit by ancient crystals.',icon:'❄'},
-  {id:'emberDepths',name:'Ember Depths',line:'An obsidian foundry above rivers of fire.',icon:'♨'}
+  {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'bell'},
+  {id:'drownedKeep',name:'The Drowned Keep',line:'Storm-worn ruins and the Drowned Captain.',icon:'anchor'},
+  {id:'iceCaverns',name:'Ice Caverns',line:'Frozen passages lit by ancient crystals.',icon:'snowflake'},
+  {id:'emberDepths',name:'Ember Depths',line:'An obsidian foundry above rivers of fire.',icon:'flame'}
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
 export const zoneForHero=h=>destinationOf(h?.zone)?.id||TOWN_ID;
@@ -86,7 +87,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
       const reason=status(dest,portal,h),button=document.createElement('button');
       button.type='button';button.className='travelCard '+dest.id;
       button.disabled=!!reason;
-      const icon=document.createElement('span');icon.className='travelIcon';icon.textContent=dest.icon;icon.setAttribute('aria-hidden','true');
+      const icon=document.createElement('span');icon.className='travelIcon';icon.innerHTML=drawIcon(dest.icon);icon.setAttribute('aria-hidden','true');
       const text=document.createElement('span');text.className='travelText';
       const title=document.createElement('b');title.textContent=dest.name;
       const line=document.createElement('small');line.textContent=dest.line;

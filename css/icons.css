@@ -1,0 +1,56 @@
+/* ICONS: sizing and color for the drawn icon set (js/ui/icons.js). Ink = currentColor, gold by default. */
+.ic{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-.24em;overflow:visible;color:var(--ic-ink,#ffd98a)}
+.ic .h{stroke:var(--ic-halo,#05222e)}
+.ic .h [fill]:not([fill=none]),.ic .d{fill:var(--ic-halo,#05222e)}
+.ic.inherit{color:inherit}
+/* a glyph drawn by a stylesheet (:before/:after): content:'' plus this mask; the color is the element's background */
+.icMask{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+
+/* HUD sound button */
+#sndBtn .ic{margin-right:.35em}
+/* stat change arrows in tooltips and the stats panel */
+.ic-up,.ic-down{width:.8em;height:.8em;vertical-align:-.04em}
+.up .ic,.dn .ic{color:inherit}
+.up .ic .h,.dn .ic .h{stroke-opacity:.25}
+/* the tooltip's socket row */
+.gems .ic{width:.9em;height:.9em;margin-right:.12em;vertical-align:-.1em}
+/* empty weapon slot ghost */
+.slot .ghost .ic{width:1em;height:1em;color:#d8eef0}
+/* "no dye / natural color" swatch */
+.sw button.natural .ic,#cDye button.natural .ic,#cHair button.natural .ic{width:74%;height:74%;color:inherit;vertical-align:middle}
+.sw button.natural .ic .h,#cDye button.natural .ic .h,#cHair button.natural .ic .h{stroke-opacity:.2}
+/* soul orbs: dark ink on the glowing orb, white halo */
+.soulOrb i .ic{width:calc(var(--s)*.56);height:calc(var(--s)*.56);vertical-align:middle;color:#2b1440;--ic-halo:#fff}
+.soulOrb.dark i .ic{color:#05030a;--ic-halo:#6c6177}
+.soulOrb.hollow i .ic{color:#f0d79a;--ic-halo:#2a183a}
+/* travel cards */
+.travelIcon .ic{width:66%;height:66%;color:inherit}
+/* run room pips */
+#runPips i .ic{width:15px;height:15px;color:inherit;vertical-align:middle}
+#runPips i .ic .h{stroke-opacity:.4}
+/* class pick cards: each class's own glyph */
+#cClass .clIcon{display:block;align-self:center;line-height:0;margin:2px 0 4px}
+#cClass .clIcon .ic{width:30px;height:30px;color:#9fc4cc}
+#cClass button.on .clIcon .ic{width:84px;height:84px;color:var(--tg-gold,#f6c979);filter:drop-shadow(0 0 14px #ffc46a55)}
+/* inline currency / bullet glyphs */
+.icTxt .ic,.purse .ic,.wWord .ic,#tip .pw .ic{width:1.05em;height:1.05em;margin-right:.2em}
+.petJoy .ic{width:1.1em;height:1.1em;margin:0 .15em;color:#ffcada;--ic-halo:#6a1440}
+.petDetail .ic-heart{color:#ff9ac0}
+/* builder buttons */
+#editor button .ic,#edPlay .ic{width:1.05em;height:1.05em;color:inherit}
+/* item pictures without an image file (js/itemArt.js) */
+.itemArt .itemIc{width:70%;height:70%;margin:auto}
+/* treasure reveal sparks (js/chestStage.js sparks()) */
+.sparks i .ic{width:1em;height:1em;color:inherit;filter:drop-shadow(0 0 6px var(--glint,#ffd98a))}
+.sparks i .ic .h{display:none}
+
+/* Ornaments drawn by stylesheets: the --ic-* / --icg-* variables are set on :root by js/ui/icons.js */
+#title .menu:before,#pause h2:after{content:'';height:22px;
+ background:var(--icg-diamond) center/13px 13px no-repeat,linear-gradient(90deg,transparent 10%,#ffd98aaa 43%,transparent 43% 57%,#ffd98aaa 57%,transparent 90%) center/100% 1.5px no-repeat}
+#classUpCard span:before,#classUpCard span:after{content:'';display:inline-block;width:.62em;height:.62em;margin:0 .55em;vertical-align:.08em;
+ background:currentColor;-webkit-mask:var(--ic-diamond) center/contain no-repeat;mask:var(--ic-diamond) center/contain no-repeat}
+.face:before,.face:after{content:'';left:0;right:0;margin-inline:auto;width:var(--fine);height:var(--fine);
+ background:currentColor;-webkit-mask:var(--ic-sparkle) center/contain no-repeat;mask:var(--ic-sparkle) center/contain no-repeat}
+/* close buttons on the Bag and the pause menu */
+#invX .ic,#pauseClose .ic{width:.62em;height:.62em;vertical-align:-.06em}
+#invX .ic .h,#pauseClose .ic .h{stroke-opacity:.35}

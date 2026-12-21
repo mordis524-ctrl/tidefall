@@ -8,6 +8,7 @@
 //   panel.preview(item)     show what equipping `item` would change (null = clear)
 import { gearStats } from '../equip.js';
 import { stoneStats } from '../stones/stoneRules.js';
+import { icon } from '../ui/icons.js';   // ICONS: up/down change arrows
 
 const CRIT_MULT = 1.8;   // fallback only: the real crit multiplier is st.critMul (class, js/data/classStats.js)
 const SOURCES = [['cls', 'Class', 'Your class and level'], ['weapon', 'Weapon', 'The weapon itself'], ['stones', 'Stones', 'Tidestones set in your weapon'],
@@ -70,7 +71,7 @@ export function createStatsPanel(info) {
     now.forEach((r, n) => {
       if (r.extra && !(Math.abs(r.total) > 1e-6)) return;   // the Stats tab always lists these; the box only when you have them
       const d = next ? next[n].total - r.total : 0, big = Math.abs(d) > (r.kind === 'num' ? .5 : r.kind === 'regen' ? .05 : .0005);
-      const delta = big ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'}${showDelta(r, d)}</em>` : '';
+      const delta = big ? `<em class="${d > 0 ? 'up' : 'dn'}">${icon(d > 0 ? 'up' : 'down')}${showDelta(r, d)}</em>` : '';
       html += `<span title="${esc(r.note || '')}">${r.label}</span><b>${show(r)}${delta}</b>`;
     });
     el.innerHTML = html;

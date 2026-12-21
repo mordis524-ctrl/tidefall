@@ -5,6 +5,7 @@
 // with light in the best item's rarity color pouring out.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { icon } from './ui/icons.js';   // ICONS: reveal sparks
 
 const CHEST_URL = 'assets/models/ui/chest.glb?v=2';   // bump v when the chest file changes, so browsers fetch the new one
 // SEAM: where the lid meets the base, as a share of the chest's height from the bottom (0 = floor, 1 = top).
@@ -151,5 +152,5 @@ export function createChest(color) {
 
 export function sparks(){
   return '<span class="sparks" aria-hidden="true">'+Array.from({length:8},(_,i)=>
-    `<i style="--angle:${i*45}deg">✦</i>`).join('')+'</span>';
+    `<i style="--angle:${i*45}deg">${icon('sparkle')}</i>`).join('')+'</span>';
 }

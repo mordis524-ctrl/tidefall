@@ -9,7 +9,7 @@ export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:
   epic:{n:'Rare',c:'#ffd84a',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Epic',c:'#c77dff',m:3,a:0}};
 // Sockets by rarity key (REDESIGN: Common 1, Magic 2, Rare 3, Epic 3, Legendary 4). Named weapons set their own (NAMED.sockets).
 export const SOCKETS={common:1,magic:2,rare:3,epic:3,legendary:4,named:3};
-export const SLOTS={weapon:{n:'Weapon',i:'🗡️',names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger',
+export const SLOTS={weapon:{n:'Weapon',i:'sword',names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger',
   'Runeblade','Claymore','Morningstar','Hand Axe','Crystal Staff','Moon Staff','Ember Wand','Shortbow','Recurve Bow','Kris','Stiletto','Owl Totem','Seed Totem']}};
 // Old gear slots (before the Tidestones redesign). Only the one-time save conversion reads this (js/stones/migrate.js).
 export const OLD_SLOTS=['head','chest','shoulders','hands','legs','feet','ring','ear','off'];
@@ -34,6 +34,6 @@ export const STAT={dmg:{n:'Damage',f:v=>'+'+v},as:{n:'Attack speed',f:signed},hp
   crit:{n:'Crit chance',f:v=>'+'+Math.round(v*100)+'%'},ms:{n:'Move speed',f:v=>'+'+Math.round(v*100)+'%'},regen:{n:'Health regen',f:v=>'+'+v+'/s'},
   cdr:{n:'Cooldown speed',f:v=>'+'+Math.round(v*100)+'%'},gold:{n:'Gold found',f:v=>'+'+Math.round(v*100)+'%'},heal:{n:'Healing received',f:v=>'+'+Math.round(v*100)+'%'}};
 // Named weapons: fixed sockets and one power (the power's rule is in js/stones/stoneCombat.js POWERS).
-export const NAMED={lastWatch:{name:'Last Watch',rar:'named',slot:'weapon',icon:'⚔️',hands:1,stats:{dmg:28,as:.05},sockets:3,
+export const NAMED={lastWatch:{name:'Last Watch',rar:'named',slot:'weapon',icon:'sword',hands:1,stats:{dmg:28,as:.05},sockets:3,
   power:'neverSleeps',powerName:'Never Sleeps',powerText:'The first hit you take every 8 s is halved.',
   flavor:'Sword of the Drowned Keep\'s night guard. It never sleeps.'}};

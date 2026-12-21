@@ -11,6 +11,8 @@ import { stoneTipHtml, renderWeapon, renderPouch, renderBook, checkStoneword } f
 import { picture } from '../itemArt.js';
 import { stonePicture } from './stoneArt.js';
 import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
+import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
+import { STONES, parseKey } from '../data/tidestones.js';
 
 const $ = id => document.getElementById(id);
 const HINTS = {
@@ -34,8 +36,8 @@ export function createBag(deps) {
   const statRows = it => Object.entries(it.stats || {}).filter(([k]) => STAT[k]).map(([k, v], i) => `<div class="${i ? 'a' : 's'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');
   function socketsLine(it) {
     if (!it.sockets) return '';
-    const gems = (it.stones || []).map(k => k ? '◆' : '◇').join(' ');
-    return `<div class="sk">${gems} &nbsp;${it.sockets} socket${it.sockets > 1 ? 's' : ''}</div>`;
+    const gems = Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? icon('gem', { color: STONES[parseKey(k)?.id]?.color }) : icon('gemEmpty'); }).join('');
+    return `<div class="sk"><span class="gems">${gems}</span> ${it.sockets} socket${it.sockets > 1 ? 's' : ''}</div>`;
   }
   // it = an item (weapon, or anything with a name) or a stone item; cmp = compare with the equipped weapon.
   function showTip(it, e, cmp) {
@@ -44,13 +46,13 @@ export function createBag(deps) {
     let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${statRows(it)}${socketsLine(it)}`;
     if (it.powerName) h += `<div class="pw">${it.powerName}: ${it.powerText}</div>`;
     const word = it === st.eq.weapon && activeStoneword(it);
-    if (word) h += `<div class="pw">✦ ${STONEWORDS[word].name}: ${STONEWORDS[word].text}</div>`;
+    if (word) h += `<div class="pw">${icon('sparkle')}${STONEWORDS[word].name}: ${STONEWORDS[word].text}</div>`;
     const eq = st.eq.weapon;
     if (cmp && it.slot === 'weapon' && eq !== it) {
       const keys = new Set([...Object.keys(it.stats || {}), ...Object.keys(eq?.stats || {})]); let rows = '';
       for (const k of keys) { if (!STAT[k]) continue; const d = (it.stats?.[k] || 0) - (eq?.stats?.[k] || 0); if (Math.abs(d) < 1e-6) continue; const v = Math.round(Math.abs(d) * 100) / 100;
-        rows += `<div class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${STAT[k].f(v).replace(/^[+−]/, '')} ${STAT[k].n}</div>`; }
-      const ds = (it.sockets || 0) - (eq?.sockets || 0); if (ds) rows += `<div class="${ds > 0 ? 'up' : 'dn'}">${ds > 0 ? '▲' : '▼'} ${Math.abs(ds)} socket${Math.abs(ds) > 1 ? 's' : ''}</div>`;
+        rows += `<div class="${d > 0 ? 'up' : 'dn'}">${icon(d > 0 ? 'up' : 'down')} ${STAT[k].f(v).replace(/^[+−]/, '')} ${STAT[k].n}</div>`; }
+      const ds = (it.sockets || 0) - (eq?.sockets || 0); if (ds) rows += `<div class="${ds > 0 ? 'up' : 'dn'}">${icon(ds > 0 ? 'up' : 'down')} ${Math.abs(ds)} socket${Math.abs(ds) > 1 ? 's' : ''}</div>`;
       h += `<hr><div class="t">${eq ? 'Compared to your weapon' : 'You have no weapon equipped'}</div>${rows}`;
     }
     if (it.flavor) h += `<div class="f">${it.flavor}</div>`;

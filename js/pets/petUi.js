@@ -1,4 +1,5 @@
 import {eggArt} from '../eggArt.js';
+import {icon} from '../ui/icons.js';   // ICONS: hearts and sparkles
 import {askStory} from '../storyDialog.js';
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
 import { PETS, PET_RULES } from '../data/pets.js';
@@ -89,7 +90,7 @@ export function createPetUi(hooks) {
     d.className='petDetail';
     d.innerHTML=`<strong></strong> · ${species(selected)} · Lv ${pet.lvl??1}
       <progress max="${PET_RULES.xpPerLevel}" value="${pet.xp||0}"></progress>
-      ${pet.lvl===PET_RULES.levelCap?'MAX':pet.xp+' XP'} · ♥ ${pet.hearts||0}/${PET_RULES.hearts}
+      ${pet.lvl===PET_RULES.levelCap?'MAX':pet.xp+' XP'} · ${icon('heart')} ${pet.hearts||0}/${PET_RULES.hearts}
       <p>${passiveText(selected)}<br>${describeActive(pet,hooks.damage())}</p>
       <div class="row"><button>${p.active===selected?'Put away':'Equip'}</button><button data-rename>Rename</button>
       <button data-feed ${hero.fruit<FRUIT.cost||pet.lvl===PET_RULES.levelCap?'disabled':''}>Feed</button>
@@ -97,7 +98,7 @@ export function createPetUi(hooks) {
     d.querySelector('strong').textContent=pet.name;
     d.querySelector('button').onclick=()=>{hooks.equipPet(p.active===selected?null:selected);hooks.save();render();};
     const note=document.createElement('p');
-    note.textContent=`Sunapple Fruit × ${hero.fruit} · +${FRUIT.xp} XP each`+(pet.evolved?'':` · Evolve at Lv ${PET_RULES.evolveLevel} and ${PET_RULES.hearts} ♥`);
+    note.textContent=`Sunapple Fruit × ${hero.fruit} · +${FRUIT.xp} XP each`+(pet.evolved?'':` · Evolve at Lv ${PET_RULES.evolveLevel} and ${PET_RULES.hearts} hearts`);
     d.append(note);
     d.querySelector('[data-rename]').onclick=async()=>{
       const name=await askStory('Pet name','Rename',pet.name);
@@ -105,11 +106,12 @@ export function createPetUi(hooks) {
     };
     d.querySelector('[data-feed]').onclick=()=>{
       const before=pet.lvl;
-      if(feed(hero,pet)){hooks.save();render(pet.lvl>before?'♥ Level up ♥':'♥  ♥  ♥');}
+      if(feed(hero,pet)){hooks.save();render(pet.lvl>before?'level':'fed');}
     };
-    d.querySelector('[data-form]').onclick=()=>{if(changeForm(pet)){hooks.save();render('✦  ✧  ✦');}};
+    d.querySelector('[data-form]').onclick=()=>{if(changeForm(pet)){hooks.save();render('form');}};
     if(effect){
-      const fx=document.createElement('span');fx.className='petJoy';fx.textContent=effect;
+      const fx=document.createElement('span');fx.className='petJoy';const h=icon('heart'),sp=icon('sparkle');
+      fx.innerHTML=effect==='level'?h+' Level up '+h:effect==='form'?sp+sp+sp:h+h+h;   // effect: 'level' | 'fed' | 'form'
       fx.onanimationend=()=>fx.remove();d.append(fx);
     }
     box.append(d);

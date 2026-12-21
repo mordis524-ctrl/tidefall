@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tidefall icons</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/souls.css">
+<link rel="stylesheet" href="css/tideglass.css">
+<link rel="stylesheet" href="css/icons.css">
+<style>
+ body{margin:0;padding:18px;background:linear-gradient(160deg,#0d3a5a,#0a2240);color:#eafffb;font:14px Nunito,sans-serif;overflow:auto;height:auto}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+ .cell{background:linear-gradient(180deg,#ffffff14,#ffffff06);border:1px solid #c6fff633;border-radius:12px;padding:8px;display:flex;gap:8px;align-items:end}
+ .cell small{display:block;width:100%;color:#9fc4cc}
+ .parch .cell{background:#f3e2bd;border-color:#c39c6d;color:#492d38}
+ .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0}
+ .itemArt{width:64px;height:64px;display:inline-block}
+ h3{margin:14px 0 6px;color:#ffd98a}
+</style></head><body>
+<h3>Every icon at 16 / 22 / 28 / 56 px (teal glass)</h3><div class="grid" id="g1"></div>
+<h3>On parchment</h3><div class="grid parch" id="g2"></div>
+<h3>Tidestones</h3><div class="row" id="stones"></div>
+<h3>Soul orbs</h3><div class="row" id="souls"></div>
+<script type="module">
+import { ICON_NAMES, icon, drawIcon } from './js/ui/icons.js';
+import { STONES } from './js/data/tidestones.js';
+import { SOULS } from './js/data/souls.js';
+import { stonePicture } from './js/stones/stoneArt.js';
+for (const id of ['g1', 'g2']) document.getElementById(id).innerHTML = ICON_NAMES.map(n =>
+  `<div class="cell">${[16, 22, 28, 56].map(s => icon(n, { size: s })).join('')}<small>${n}</small></div>`).join('');
+const st = document.getElementById('stones');
+for (const id of Object.keys(STONES)) st.append(stonePicture(id + ':3'));
+document.getElementById('souls').innerHTML = Object.values(SOULS).map(d => `<span class="soulOrb" style="--c:${d.rarity === 'legendary' ? '#ffa81e' : '#9fe6ff'}"><i>${icon(d.icon)}</i></span>`).join('');
+const cv = document.createElement('canvas'); cv.width = 400; cv.height = 90; document.body.append(cv);
+const g = cv.getContext('2d'); ['sparkle', 'star', 'skull', 'wheel'].forEach((n, i) => drawIcon(g, n, { x: 50 + i * 95, y: 45, size: 70, ink: '#a9dcff', halo: '#06112a', haloWidth: 8, glow: '#5aa8ff', glowBlur: 18 }));
+</script></body></html>

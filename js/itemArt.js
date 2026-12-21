@@ -1,6 +1,11 @@
 import {ITEM_ART} from './data/itemArt.js';
 import {eggArt} from './eggArt.js';
 import {STONES,parseKey} from './data/tidestones.js';
+import {icon,ICON_NAMES} from './ui/icons.js';
+
+// No picture file: draw the item's icon instead (js/ui/icons.js). Old saves can still carry emoji in it.icon, so any
+// value that isn't an icon name falls back by kind.
+const drawn=it=>icon(ICON_NAMES.includes(it.icon)?it.icon:it.egg?'egg':it.stone?(STONES[it.stone]?.icon||'gem'):'sword',{cls:'itemIc'});
 
 const bases=Object.keys(ITEM_ART).sort((a,b)=>b.length-a.length);   // longest first, so 'Scrying Orb' wins over 'Orb'
 export function itemURL(name){
@@ -12,10 +17,10 @@ export function picture(it){
   box.className='itemArt';
   box.setAttribute('aria-hidden','true');
   const url=it.egg ? eggArt(it.egg) : itemURL(it.name);
-  if(!url){box.textContent=it.icon;addPips(box,it);return box;}
+  if(!url){box.innerHTML=drawn(it);addPips(box,it);return box;}
   const img=document.createElement('img');
   img.alt='';img.draggable=false;
-  img.onerror=()=>{img.replaceWith(it.icon||'');};
+  img.onerror=()=>{img.outerHTML=drawn(it);};
   img.src=url;
   box.append(img);
   addPips(box,it);
