@@ -115,6 +115,7 @@ export const PALETTE = [
   { group: 'Whole zone', items: [
     { label: 'Grass and flowers', whole: { type: 'grassAndFlowers' } },
     { label: 'Meadow grass (look standard)', whole: { type: 'meadowGrass' } },   // LOOKSTD
+    { label: 'Meadow grass (clumps)', whole: { type: 'meadowGrass', look: 'clumps' } },   // LOOKSTD
     { label: 'Rubble', whole: { type: 'rubble', count: 50 } },
     { label: 'Courtyard details', whole: { type: 'courtyardDetails', seed: 733 } },
     { label: 'Glowing mushrooms', whole: { type: 'glowFlora' } },

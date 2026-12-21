@@ -49,3 +49,12 @@ export const MEADOW = {
   fallback: { main: '#357853', accent: '#9dce56' },   // when the zone has no look
   blooms: ['rose', 'sun', 'lilac', 'aqua', 'coral'],
 };
+// Meadow grass, clumped version (meadowGrass with look:'clumps'). The blade ramp still starts from the zone's verge
+// colors; root and tip push its ends further apart than MEADOW so clumps stand out from the painted ground.
+export const MEADOW_CLUMPS = {
+  root: '#0b4a4a', tip: '#fff59a', shade: '#1a5a4c',
+  radius: [.3, 1.05], gap: .98,        // clump size in metres; gap = how far apart (1 = touching)
+  loose: .5,                           // share of the leftover spots that grow a small single tuft
+  cards: 24, height: [.4, .92], tilt: .55,   // blade cards in the biggest clump, short edge / tall middle, lean back toward the camera (radians)
+  flowering: .6, bloomSize: .42, blooms: ['rose', 'sun', 'lilac', 'coral', 'cream'],
+};

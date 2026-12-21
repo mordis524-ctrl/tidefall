@@ -64,13 +64,20 @@ export const RUNS = {
           decor: [{ type: 'mineRail', x: -5, z: -1 }, { type: 'mineRail', x: 0, z: -1 }, { type: 'mineRail', x: 5, z: -1 }, { type: 'mineCart', x: -5.4, z: -1, track: false },
             { type: 'mineCart', x: 6.2, z: -1, track: false }, { type: 'brazier', x: -9.2, z: 1.6 }, { type: 'brazier', x: 9.2, z: 1.6 },
             { type: 'emberMushrooms', x: 7.4, z: 3 }, { type: 'steamVent', x: -7.4, z: 2.8 }, { type: 'cinderSeam', x: 2, z: 3.2 }] },
-        // four basalt pillars round a hissing vent: the fight circles the ring
+        // a brass floor seal round a hissing vent, four stacks of basalt and violet obsidian at its corners: the fight circles the ring
         { type: 'fight', layout: 'round', radius: 9, rough: 1.3, name: 'The Bellows Ring',
           waves: [{ count: 6, mix: { flameSkull: 3, lavaBeetle: 2, salamander: 1 } }, { count: 6, mix: { flameSkull: 2, lavaBeetle: 2, salamander: 2 } },
             { count: 5, mix: { flameSkull: 2, salamander: 2, basaltBrute: 1 } }],
-          decor: [{ type: 'basaltPillar', x: -4.8, z: -2.8, height: 3.2, radius: .9 }, { type: 'basaltPillar', x: 4.8, z: -2.8, height: 2.7, radius: .85 },
-            { type: 'basaltPillar', x: -4.8, z: 2.8, height: 1.5, radius: .8 }, { type: 'basaltPillar', x: 4.8, z: 2.8, height: 1.7, radius: .85 },   // low on the camera side
-            { type: 'steamVent', x: 0, z: -.3 }, { type: 'cinderSeam', x: -.4, z: 1.6 }, { type: 'brazier', x: -6, z: .3 }, { type: 'brazier', x: 6, z: .3 }] },
+          decor: [{ type: 'foundrySeal', x: 0, z: 0 }, { type: 'steamVent', x: 0, z: 0 },
+            // cracks in the stone outside the seal, on the near and far side
+            { type: 'cinderSeam', x: -1.6, z: 5.6, rot: -12 }, { type: 'cinderSeam', x: 1.2, z: -5.6, rot: 8 },
+            // far stacks: tall, with two shorter shoulders on the inner side (nothing toward the edge: enemies must not get boxed in); near stacks stay low on the camera side
+            { type: 'basaltPillar', x: -4.8, z: -2.8, height: 3.9, radius: .9 }, { type: 'basaltPillar', x: -4.1, z: -2.1, height: 2.1, radius: .5, dark: false, angle: .4 }, { type: 'basaltPillar', x: -4.2, z: -3.7, height: 1.5, radius: .45, dark: false, angle: .9 },
+            { type: 'basaltPillar', x: 4.8, z: -2.8, height: 3.3, radius: .85, angle: .3 }, { type: 'basaltPillar', x: 4.1, z: -2.1, height: 1.4, radius: .5, dark: false }, { type: 'basaltPillar', x: 4.2, z: -3.7, height: 2.2, radius: .45, dark: false, angle: .6 },
+            { type: 'basaltPillar', x: -4.8, z: 2.8, height: 1.5, radius: .8 }, { type: 'obsidianFan', x: -4.1, z: 3.2, scale: .55, rot: 18 },   // violet = the cool accent against all the orange
+            { type: 'basaltPillar', x: 4.8, z: 2.8, height: 1.3, radius: .8, angle: .5 }, { type: 'obsidianFan', x: 4.1, z: 3.2, scale: .55, rot: -18 },
+            { type: 'brazier', x: -5.3, z: .2 }, { type: 'brazier', x: 5.3, z: .2 },
+            { type: 'emberMushrooms', x: -6.2, z: 1.7 }, { type: 'emberMushrooms', x: 5.6, z: 1.6 }] },
         // a narrow hall hung with chains, two by two
         { type: 'fight', layout: 'hall', radius: 9.5, turn: 16, name: 'The Chain Gallery',
           waves: [{ count: 6, mix: { flameSkull: 2, lavaBeetle: 2, salamander: 2 } }, { count: 6, mix: { lavaBeetle: 3, salamander: 2, flameSkull: 1 } },
@@ -215,13 +222,23 @@ export const RUNS = {
             { count: 5, mix: { frostColossus: 1, skeleton: 2, archer: 2 } }],
           decor: [{ type: 'crystalCluster', hue: 2, x: -6, z: -2.4, size: 1.2 }, { type: 'crystalCluster', hue: 0, x: 6.4, z: 1.8, size: 1 }, { type: 'frozenLake', x: 0, z: 0, r: 2.6, depth: 1.8 }, { type: 'glowingFrostFlowers', x: -3, z: 4 }] },
         // SHUFFLE (Dec 21): new rooms
-        // a wide shelf under snow-laden pines
+        // a pine grove closing in on both sides of a wide shelf, a small frozen pond and a lantern camp
         { type: 'fight', layout: 'broad', radius: 9, name: 'The Pine Shelf',
           waves: [{ count: 6, mix: { sailor: 3, skeleton: 2, archer: 1 } }, { count: 6, mix: { skeleton: 2, archer: 2, sailor: 2 } },
             { count: 5, mix: { frostTitan: 1, skeleton: 2, archer: 2 } }],
-          decor: [{ type: 'frostPine', x: -8.6, z: -1.2, size: .7 }, { type: 'frostPine', x: 8.6, z: -1.2, size: .66 }, { type: 'frostPine', x: -6.2, z: -3.4, size: .55 },
-            { type: 'snowDrift', x: 6, z: 2.6, size: 1.1 }, { type: 'snowDrift', x: -4.4, z: 3.4, size: .9 }, { type: 'iceLantern', x: 4.8, z: -3.2 },
-            { type: 'glowingFrostFlowers', x: 2.4, z: 3.4 }, { type: 'glowingFrostFlowers', x: -9, z: 1.8 }, { type: 'auroraVein', x: 0, z: -.4 }] },
+          decor: [
+            // left grove: the big pine and its young ones, snow banked at their feet
+            { type: 'frostPine', x: -8.9, z: -1.5, size: 1 }, { type: 'frostPine', x: -6.4, z: -3.7, size: .62 }, { type: 'frostPine', x: -9.3, z: 1, size: .5 },
+            { type: 'snowDrift', x: -8.2, z: -.6, size: 1.1 }, { type: 'snowDrift', x: -9, z: 0, size: .9 }, { type: 'glowingFrostFlowers', x: -7.2, z: -.9 },
+            // right grove
+            { type: 'frostPine', x: 9.1, z: -1.2, size: .82 }, { type: 'frostPine', x: 9.3, z: 1, size: .46 }, { type: 'snowDrift', x: 8.9, z: 0, size: 1 }, { type: 'glowingFrostFlowers', x: 8, z: .9, count: 5 },
+            // lantern camp under the far wall
+            { type: 'iceLantern', x: 5.5, z: -3.4 }, { type: 'frozenBarrel', x: 6.6, z: -3.5 }, { type: 'frozenBarrel', x: 4.6, z: -3 },
+            // the pond, reeds of frost flowers on its shore
+            { type: 'frozenLake', x: 3.6, z: 1, r: 2.5, depth: 1.45 }, { type: 'glowingFrostFlowers', x: 6.5, z: 2.7, count: 5 },
+            // one low violet crystal on the near side
+            { type: 'crystalCluster', hue: 2, x: -5.9, z: 3.1, size: .5 }, { type: 'glowingFrostFlowers', x: -4.5, z: 3, count: 5 },
+            { type: 'auroraVein', x: -2.4, z: -.6 }] },
         // a narrow stair of ice spikes and crystals
         { type: 'fight', layout: 'hall', radius: 9.5, turn: 16, name: 'The Icefall Stair',
           waves: [{ count: 6, mix: { skeleton: 3, archer: 2, sailor: 1 } }, { count: 6, mix: { archer: 2, skeleton: 2, sailor: 2 } },

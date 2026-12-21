@@ -9,7 +9,7 @@ import { layoutRun, inPoly, polyEdgeDist } from '../js/runs/runLayout.js';
 
 const N = +process.argv[2] || 200;
 // pieces that block the way (have colliders) and how big they are
-const SIZED = { crystalCluster: d => 1.18 * (d.size ?? 1), snowDrift: d => .78 * (d.size ?? 1), frostPine: d => .78 * (d.size ?? 1), basaltPillar: d => d.radius ?? 1.3 };
+const SIZED = { crystalCluster: d => 1.18 * (d.size ?? 1), snowDrift: d => .78 * (d.size ?? 1), frostPine: d => .78 * (d.size ?? 1), basaltPillar: d => d.radius ?? 1.3, obsidianFan: d => 1.24 * (d.scale ?? 1) };
 const SOLID = { brazier: .62, harborLantern: .46, iceLantern: .46, frozenLantern: .62, anvil: .84, basaltPillar: 1, brokenColumn: 1, crystalCluster: 1.2, mineCart: 1.3,
   crucible: 2, chainPost: .55, forgeChimney: 1.65, reefGarden: 1.7, beachedAnchor: 1.3, rowboat: 2.1, snowDrift: .9, frostPine: .8, frozenBarrel: .6, icicles: .4, keepFallenColumn: 1 };
 let bad = 0;

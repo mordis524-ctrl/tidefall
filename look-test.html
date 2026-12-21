@@ -15,7 +15,7 @@ button:hover,button[aria-pressed=true]{background:#914372;border-color:#ffda81}
 // LOOKSTD: side-by-side check of a piece before and after the Tidefall look standard (docs/LOOK_STANDARD.md),
 // built with the town's own zone look (sky, fog, sun, fill, paint wash, bloom and grade).
 // Query: ?view=game|close|side|near, ?spin, ?x=<world x> to centre one piece, ?row=2 for the other common pieces,
-// ?row=3 for the lamp post / flower bed / grass before and after, ?focus=lamp|lantern|basket|bed|planter|grass|meadow.
+// ?row=3 for the lamp post / flower bed / grass before and after, ?focus=lamp|lantern|basket|bed|planter|grass|meadow|clumps|meadows (both meadows).
 import * as T from 'three';
 import {scene,camera,renderer,toonOf,sun,sunDir} from './js/core.js';
 import {KIT,buildPiece,newZoneContext} from './js/kit.js';
@@ -46,9 +46,10 @@ const ROW3=[
   [-3,'Flower bed (live)',{type:'townFlowerBed',village:true}],
   [2,'Flower planter (new)',{type:'flowerPlanter'}],
   [9,'Grass bits (live)',{type:'grassAndFlowers',clumps:0,inside:120,extent:3.4},true],
-  [16,'Meadow grass (new)',{type:'meadowGrass',clumps:0,inside:120,extent:3.4},true],
+  [16,'Meadow grass (current)',{type:'meadowGrass',clumps:0,inside:120,extent:3.4},true],
+  [23,'Meadow grass (clumps, new)',{type:'meadowGrass',look:'clumps',clumps:0,inside:120,extent:3.4},true],
 ];
-const Z3=-24,FOCUS={lamp:-17,lantern:-13,basket:-9,bed:-3,planter:2,grass:9,meadow:16};
+const Z3=-24,FOCUS={lamp:-17,lantern:-13,basket:-9,bed:-3,planter:2,grass:9,meadow:16,clumps:23,meadows:19.5};
 const zone={id:'applebellGreen',size:34.5,shape:'town',pieces:[]};
 const base={scene,heightAt:TOWN_SHAPE.heightAt,shoreZ:()=>999,waterY:-1};
 const ctx=newZoneContext(zone,base);
