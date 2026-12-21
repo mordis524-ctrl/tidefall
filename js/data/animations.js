@@ -209,7 +209,7 @@ ANIMATIONS.push(
   }, { count: 8, height: 2.1 }, { count: 10, height: 2.4 }),
   boss('glacierDrop', 'Avalanche glacier', {
     ...fracture, ...fog, duration: 2.3, radius: 1.9, height: 4.6, facets: 7,
-    altitude: 17, fall: .23, meltAt: .42, wave: 11, shake: .42, shakeDuration: .52,
+    clearHero:true, altitude: 17, fall: .23, meltAt: .42, wave: 11, shake: .42, shakeDuration: .52,
     peaks: 9, count: 72, spread: 7, lift: 4.5, shardSize: .26, puffs: 78, puffSize: 3.25
   }, { peaks: 12, count: 88 }, { peaks: 15, count: 108 }),
   boss('safeCircle', 'Safe zone', {
@@ -217,7 +217,7 @@ ANIMATIONS.push(
     count: 22, size: .12, height: 1.25, ticks: 8
   }, { count: 30 }, { count: 38 }),
   boss('frozenSolid', 'Frozen solid', {
-    ...fracture, duration: 2, radius: 1.08, height: 2.55, breakAt: .82, rise: .1, facets: 5, opacity: .43
+    ...fracture, clearHero:true, duration: 2, radius: 1.08, height: 2.55, breakAt: .82, rise: .1, facets: 5, opacity: .43
   }, { count: 32 }, { count: 44 }),
   boss('blizzardCrust', 'Blizzard edge', {
     duration: 5, radius: 9, innerRadius: 5.6, thickness: .18, height: 2.5,
@@ -270,7 +270,7 @@ ANIMATIONS.push(
     color: [.15, 1.6, 1.1], shadow: [.03, .04, .05], duration: 1.1, radius: .32, arc: 6, count: 14
   }),
   captain('cannonBlast', 'Cannon blast', 'cannonBlast', {
-    ...brine, ...chips, lantern: [1.5, .95, .3], shadow: [.03, .04, .05], color: [.04, .75, .5], edge: [1.4, 1.2, .5],
+    ...brine, ...chips, clearHero:true, lantern: [1.5, .95, .3], shadow: [.03, .04, .05], color: [.04, .75, .5], edge: [1.4, 1.2, .5],
     mistColor: [.1, .24, .24], haloStrength: .3, duration: .95, radius: 2, flames: 10, flameHeight: 2.2,
     shake: .16, shakeDuration: .2, puffs: 14
   }, { flames: 12 }, { flames: 14 }),
@@ -355,7 +355,7 @@ export const FINISH_PAINTS = {
 };
 const finish = (id,name,draw,paint,options)=>({id,name,draw,settings:{paint,...options}});
 const surge = {duration:1.2,radius:2,count:18,height:2.8};
-const strike = { duration:3.2,radius:3,lift:2.8,shardSize:.13,count:25,puffs:14,
+const strike = { clearHero:true, duration:3.2,radius:3,lift:2.8,shardSize:.13,count:25,puffs:14,
   cracks:7,segments:6,thickness:.06,light:45,shake:.18,shakeDuration:.28,
   punch:.05,hold:.043,flash:.13,smoke:.44 };
 ANIMATIONS.push(
@@ -370,5 +370,5 @@ ANIMATIONS.push(
   finish('seaRupture','Spectral detonation','rupture',FINISH_PAINTS.broadside,
     {...strike,radius:2,lift:2.2,count:14,cracks:6,puffs:8,light:42,punch:.036,flash:.08}),
   finish('forgeRupture','Furnace rupture','rupture',FINISH_PAINTS.cataclysm,
-    {...strike,radius:6,lift:5,shardSize:.19,count:62,puffs:26,light:160,shake:.38,cracks:12,punch:.075}),
+    {...strike,crown:18,radius:6,lift:5,shardSize:.19,count:62,puffs:26,light:160,shake:.38,cracks:12,punch:.075}),
 );

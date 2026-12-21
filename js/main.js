@@ -308,7 +308,7 @@ function addFx(mesh,life,upd){scene.add(mesh);fx.push({mesh,life,max:life,upd});
 function ringFx(x,z,r0,r1,col,life=.45,y=.1){const m=new THREE.Mesh(new THREE.RingGeometry(.85,1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,toneMapped:false,depthWrite:false,side:THREE.DoubleSide}));
   m.position.set(x,y,z);addFx(m,life,(f,k)=>{m.scale.setScalar(r0+(r1-r0)*k);m.material.opacity=1-k;});}
 const lens=impactCamera(scene,player);   // GRAPHICS
-const visuals = combatFx(addFx, glowTex, lens.impact);
+const visuals = combatFx(addFx, glowTex, lens.impact, player.position);
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
 // `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
 const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.iceTroll.colors,lights:{hemi,sun}});

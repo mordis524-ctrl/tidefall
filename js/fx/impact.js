@@ -52,17 +52,29 @@ export function surge(source) {
 
 export function rupture(source) {
   const ctx=palette(source), {group,s,impact,origin}=ctx;
+  // Keep the impact above transparent floor overlays (the Forge uses orders 1 and 2).
+  group.renderOrder=3;
+  const crown=s.crown ? batch(group,new T.ConeGeometry(1,1,5).translate(0,.5,0),
+    tint(s.edge,s.glow),s.crown,{blending:T.AdditiveBlending}) : null;
   const shock=rim(ctx,s.radius,.26), echo=rim(ctx,s.radius,.31,s.color);
   const light=halo(ctx,new T.Color(s.paint.glow).toArray());
   const dust=graphics.high?mist(ctx):null;
   const shards=spray({...ctx,s:{...s,spread:s.radius*.9,count:graphics.high?s.count:6}});
   const cracks=veins({...ctx,s:{...s,count:s.cracks,radius:s.radius*.87}});
+  // The contact marks sit just above the tile fill.
+  if(s.crown) group.position.y+=.07;
   const scorch=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({map:ctx.texture,color:tint(s.shadow),depthWrite:false,transparent:true}));
   scorch.position.y=.128;group.add(scorch);
   impact(s,origin);
   return (k,t)=>{
     const age=sat(t/.68), expand=ease(age);
+    crown?.(.88*(1-age),(o,i,a)=>{
+      const d=s.radius*(.19+.29*expand), h=s.lift*(.65+.25*Math.sin(7*i))*Math.sin(Math.PI*Math.sqrt(age));
+      o.position.set(d*Math.sin(a),.26,d*Math.cos(a));
+      o.rotation.set(.42+age*.35,a,0,'YXZ');
+      o.scale.set(.28*(1-age),h,.34*(1-age));
+    });
     shock(s.radius*expand,(1-age)**2);
     const tail=sat((t-.09)/.74);
     echo(s.radius*ease(tail),.78*(1-tail));
@@ -72,4 +84,26 @@ export function rupture(source) {
     scorch.scale.setScalar(s.radius*.97*expand); scorch.material.opacity=.86*(1-k);
     cracks(ease(t/.42),(.44+.56*(1-age))*(1-k*k));
   };
+}
+
+// GRAPHICS: soften large translucent foreground spells where they cover the
+// hero. Project the actual position so camera movement and zoom stay aligned.
+export function keepHeroVisible(group,position) {
+  group.traverse(o=>{
+    const m=o.material;
+    if(!m?.isMeshBasicMaterial || !m.transparent) return;
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.heroPosition={value:position};
+      sh.vertexShader='uniform vec3 heroPosition; varying vec3 focusDelta;\n'+sh.vertexShader
+        .replace('#include <project_vertex>',`#include <project_vertex>
+          vec4 focusPoint=projectionMatrix*viewMatrix*vec4(heroPosition+vec3(0.,.93,0.),1.);
+          vec2 focal=vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+          focusDelta=vec3((gl_Position.xy*focusPoint.w-focusPoint.xy*gl_Position.w)/focal,gl_Position.w);`);
+      sh.fragmentShader='varying vec3 focusDelta;\n'+sh.fragmentShader
+        .replace('#include <opaque_fragment>',`
+          vec2 screenOffset=focusDelta.xy/max(.01,focusDelta.z);
+          diffuseColor.a*=.09+.91*smoothstep(.48,1.16,length(screenOffset*vec2(1.,.79)));
+          #include <opaque_fragment>`);
+    };
+  });
 }

@@ -1,4 +1,4 @@
-import { surge, rupture } from './fx/impact.js';   // GRAPHICS
+import { surge, rupture, keepHeroVisible } from './fx/impact.js';   // GRAPHICS
 import { paintFor } from './data/zoneLooks.js';
 import { graphics } from './graphics/preferences.js';   // GRAPHICS
 import { bossFx } from './fx/bossFx.js';
@@ -591,7 +591,7 @@ Object.assign(drawings, {surge,rupture}, bossFx, captainFx, fireFx, auraFx);
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
-export function combatFx(addFx, texture, impact=()=>{}) {
+export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   const choices = readAnimations();
   let shakeTime = 0, shakeLife = 0, amplitude = 0;
   function shake(amount, duration) {
@@ -637,6 +637,8 @@ export function combatFx(addFx, texture, impact=()=>{}) {
       const rgb=c=>new THREE.Color(c).toArray();
       s.color=rgb(paint.main); s.edge=rgb(paint.accent); s.glow=paint.intensity;
       s.shadow=s.color.map(v=>v*.09);
+      for(const name of ['petalBase','leafBase','sail']) if(Array.isArray(s[name])) s[name]=s.color;
+      for(const name of ['petalTip','leafTip','innerTip','sparkle']) if(Array.isArray(s[name])) s[name]=s.edge;
       for(const name of ['heart','lantern','highlight','light','hot','mistColor','foam','sparkColor'])
         if(Array.isArray(s[name])) s[name]=rgb(paint.glow);
       if(s.extraSparks) s.extraSparks={...s.extraSparks,color:rgb(paint.glow)};
@@ -645,6 +647,7 @@ export function combatFx(addFx, texture, impact=()=>{}) {
     group.position.copy(origin);
     group.rotation.y = facing;
     const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});
+    if(focus && s.clearHero) keepHeroVisible(group,focus);
     // Level extras (set in an animation's levels): extraSparks = one more spark burst (negative gravity floats up);
     // also = other looks played with it, e.g. a shockwave ring (inherit scales their radius from this look's radius).
     if (s.extraSparks && graphics.high) sparks(origin, s.extraSparks);

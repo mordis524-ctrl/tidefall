@@ -157,7 +157,8 @@ export function paintGroup(ctx,root,piece) {
   root.traverse(o=>{
     if (o.userData.ol) return;
     const part=o.userData.part;
-    const override=piece.paint || preset?.[part] || preset?.all;
+    const swatch=piece.colors?.[part] || piece.colors?.all;
+    const override=piece.paint || (swatch ? {main:swatch,accent:swatch,glow:swatch} : preset?.[part] || preset?.all);
     if(o.isLight && override) {
       const p=paintFor(override); o.color.set(p.glow); o.intensity*=p.intensity;
     }
