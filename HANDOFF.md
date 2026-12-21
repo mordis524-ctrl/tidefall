@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-21 - ChatGPT · Bellwake Vale third pass (chat/open-world-3)
+- Test only at `?play&zone=bellwake`. Camera-aware canopy clearing, flowering banks, ferry and bell trim, wider High Roost view, six hidden instruments. Sunskip is a three-catch sky ray chase. Bell Squall brings two waves to a waypoint. No shared game files changed.
+- Twicewelcome is west of the ferry road at (−40,44). Inspect two clues, talk to all three villagers and ring with Nim. Defeat the bailiffs and choose a key or map for Else. Visit-only, before Orison. See docs/design/bellwake-story.md.
+- Chromium, accelerated input tests with intermediate draws skipped: all seven bells on foot, both vault crossings, all instruments, whale preview and aggro at the crown, chase, raid start and retreat. Won the village fight with Warrior inputs. Tested endings with simulated clears and raid completion in rules tests. Both launch links loaded without console errors.
+- **8.8/10**. Petal Ferry, Chromium SwiftShader at 960×540, 20 rendered frames, all passes: 3.05 FPS, 174 draw calls, 105,569 triangles. Software rendering only. Needs owner review on PC for GPU pacing, tree shrinking at close range and full raid / Orison balance. No full boss kill here. Claude to review before merge.
+
 ## 2026-12-21 - ChatGPT · Bellwake Vale second pass (chat/open-world-2)
 - Test only at `?play&zone=bellwake`. Painted flower sprays, lantern ford, three wind-koi rescues, waypoint gifts and changing guard flags. Orison patrols the crown only. The approach opens up at High Roost. Crossings hold the old view and stage one tile per frame.
 - Walked Petal Ferry → Threewinds → High Roost → Orison with normal Warrior inputs (160/200 HP at aggro, no guards). Adjusted the bridge, camera and messages afterward. Both test link and `?play` loaded without console errors. Separate crossing tests covered worker and fallback.
