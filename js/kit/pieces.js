@@ -32,7 +32,10 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
     finish='stone';
   }
   if(!batches.has(ctx)) batches.set(ctx,new Map());
-  const pool=batches.get(ctx),id=key+finish+':'+part;
+  // GRAPHICS: a single batch must share one surface response.
+  const surface = ctx.look || ctx.paint ? (finish==='lake' ? 'sea' : finish==='greenLeaves' ? 'leaf'
+    : /^(ice|veins|crystals|snow|frost)$/.test(part) ? 'ice' : ctx.surface || '') : '';
+  const pool=batches.get(ctx),id=key+finish+':'+part+':'+surface;
   let m=pool.get(id);
   if(!m||m.count===m.instanceMatrix.count){
     const old=m;
@@ -41,6 +44,7 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
     m.count=old?.count||0;
     m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine')||['greenBark','greenMass','greenLeaves'].includes(finish);
     if(part)m.userData.part=part;
+    if(surface)m.userData.finish=surface;
     if(finish==='ink'&&part)m.userData.ol=true;
     m.receiveShadow=m.castShadow;
     ctx.scene.add(m);
@@ -67,5 +71,5 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
 // part. Untouched scenery goes straight to the world scene, where combining
 // identical finishes preserves the original draw order and instance count.
 export function part(ctx,name,key,color,x,y,z,w,h,d,finish,yaw,lean,pitch){
-  put(ctx,key,color,x,y,z,w,h,d,finish,yaw,lean,pitch,ctx.scene.isScene?'':name);
+  put(ctx,key,color,x,y,z,w,h,d,finish,yaw,lean,pitch,ctx.scene.isScene && !(ctx.look && /^(leaves|flowers|cloth|kelp|ice|snow|frost|crystals|veins)$/.test(name))?'':name);
 }

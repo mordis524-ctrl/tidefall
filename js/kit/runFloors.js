@@ -29,11 +29,13 @@ export const RUN_FLOORS = {
     const floor = new T.Mesh(geo, [topMat, sideMat]); floor.receiveShadow = true; floor.userData.part = 'floor'; ctx.scene.add(floor);
     // ---- the lip: slate kerb stones, moss and barnacles, foam on the water outside ----
     bank.forEach((b, i) => {
+      // GRAPHICS: include both ends of the segment so the foam follows tight bends.
+      if(ctx.look) ctx.edges.push([b.x0,b.z0],[b.mx,b.mz],[b.x1,b.z1]);
       const yaw = Math.atan2(b.z0 - b.z1, b.x1 - b.x0);
       part(ctx, 'stone', 'block', i % 3 ? '#565b74' : '#4a4e66', b.mx - b.nx * .18, .06, b.mz - b.nz * .18, b.len + .08, .16, .42, 'stone', yaw);
       if (r() < .35) part(ctx, 'moss', 'lump', r() < .5 ? '#3f7a4a' : '#2f6448', b.mx - b.nx * .3, .12, b.mz - b.nz * .3, .3 + r() * .3, .1, .22, 'stone', r() * 6);
       if (r() < .25) part(ctx, 'shells', 'lump', '#d9cdb8', b.mx + b.nx * .05, -.1, b.mz + b.nz * .05, .12, .08, .1, 'stone', r() * 6);
-      part(ctx, 'foam', 'halo', '#d8fff8', b.mx + b.nx * .45, wy + .04, b.mz + b.nz * .45, b.len * 1.6, .9, 1, 'halo', yaw, 0, -Math.PI / 2);
+      if(!ctx.look) part(ctx, 'foam', 'halo', '#d8fff8', b.mx + b.nx * .45, wy + .04, b.mz + b.nz * .45, b.len * 1.6, .9, 1, 'halo', yaw, 0, -Math.PI / 2);
     });
     // ---- the shallows: column stumps and rocks (low toward the camera, never on the floor), teal glow in the water ----
     const near = (x, z, m) => inAny(polys, x, z) || bank.some(b => Math.hypot(b.mx - x, b.mz - z) < m);
@@ -66,6 +68,8 @@ export const RUN_FLOORS = {
     const blue = '#289df1', violet = '#ad89ff', mint = '#79faff';
     // ---- frosted rim where the canyon floor meets its walls ----
     bank.forEach((b, i) => {
+      // GRAPHICS: include both ends of the segment so the foam follows tight bends.
+      if(ctx.look) ctx.edges.push([b.x0,b.z0],[b.mx,b.mz],[b.x1,b.z1]);
       const yaw = Math.atan2(b.z0 - b.z1, b.x1 - b.x0);
       part(ctx, 'frost', 'block', i % 2 ? '#8fb8f0' : '#a9c8f6', b.mx - b.nx * .2, .03, b.mz - b.nz * .2, b.len + .06, .05, .5, 'stone', yaw);
       if (i % 3 === 0) part(ctx, 'frost', 'block', '#9ef0ff', b.mx - b.nx * .05, .06, b.mz - b.nz * .05, b.len * .8, .02, .06, 'light', yaw);

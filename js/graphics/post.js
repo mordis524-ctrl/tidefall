@@ -1,0 +1,97 @@
+// GRAPHICS: gameplay only. The title owns its own composer. For painted zones
+// match its screen-space buffers and finish with a copy/grade (no second OETF).
+import * as T from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { graphics } from './preferences.js';
+
+const fragmentShader=`
+uniform sampler2D tDiffuse, zMap;
+uniform vec2 planes, pixel;
+uniform vec3 shade, light;
+uniform float contrast, saturation, ao, rays;
+varying vec2 vUv;
+float metres(vec2 p) {
+  float d=texture2D(zMap,p).r;
+  return planes.x*planes.y / max(planes.x,planes.y-d*(planes.y-planes.x));
+}
+// Opposite tap pairs cancel the slope of a plane. Ignore large discontinuities.
+float contact(vec2 p,float z,vec2 stepUV) {
+  vec2 dz=z-vec2(metres(p+stepUV),metres(p-stepUV));
+  vec2 w=1.-smoothstep(vec2(.45),vec2(1.35),abs(dz));
+  return clamp(dot(clamp(dz*4.,-1.,1.),w)-.045,0.,1.);
+}
+void main(){
+  vec3 c=texture2D(tDiffuse,vUv).rgb;
+  float z=metres(vUv);
+  if(ao>0.){
+    vec2 tap=pixel*clamp(90./z,2.,10.);
+    float occlusion=contact(vUv,z,tap*vec2(1.,0.))+contact(vUv,z,tap*vec2(0.,1.))
+      +contact(vUv,z,tap*vec2(1.45,1.45))+contact(vUv,z,tap*vec2(1.45,-1.45));
+    c*=1.-ao*.20*occlusion;
+  }
+  float l=dot(c,vec3(.24,.67,.09));
+  c=mix(vec3(l),c,saturation);
+  c=(c-.5)*contrast+.5;
+  c+=shade*(1.-smoothstep(.05,.48,l))*.052 + light*smoothstep(.52,1.,l)*.028;
+  if(rays>0.){
+    vec2 delta=vec2(-.23,1.35)-vUv;
+    float shaft=0.;
+    for(int i=1;i<=6;i++){
+      vec2 q=vUv+delta*(float(i)*.043);
+      shaft+=smoothstep(13.,22.,metres(q))*(1.-smoothstep(.94,1.04,q.y));
+    }
+    c+=light*(shaft/6.)*rays*(1.-vUv.x)*vUv.y;
+  }
+  // A cool wash recedes behind the play plane. Keep the near corners quieter.
+  c=mix(c,shade,.09*smoothstep(19.,32.,z));
+  vec2 d=vUv-.5;
+  c*=1.-.14*smoothstep(.1,.5,dot(d,d));
+  gl_FragColor=vec4(c,1.);
+}`;
+
+export function gamePost(renderer,scene,camera,look) {
+  const composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),look?.bloom??.6,.55,look?.grade?.saturation ? .94 : .88);
+  composer.addPass(bloom);
+  let grade;
+  if(look) {
+    for(const rt of [composer.renderTarget1,composer.renderTarget2]) {
+      rt.isXRRenderTarget=true;
+      rt.texture.colorSpace=renderer.outputColorSpace;
+    }
+    const rt=composer.readBuffer;
+    rt.depthTexture=new T.DepthTexture(rt.width,rt.height);
+    grade=new ShaderPass({
+      uniforms:{tDiffuse:{value:null},zMap:{value:null},planes:{value:new T.Vector2()},pixel:{value:new T.Vector2()},
+        ao:{value:0},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},
+        light:{value:new T.Color(look.grade.highlights)},saturation:{value:look.grade.saturation},contrast:{value:look.grade.contrast}},
+      vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader
+    });
+    grade.needsSwap=false; // bloom blends in place. The same depth attachment survives through grade.
+    grade.uniforms.zMap.value=rt.depthTexture;
+    composer.addPass(grade);
+  } else composer.addPass(new OutputPass());
+  let high;
+  function resize() {
+    high=graphics.high;
+    composer.setPixelRatio(Math.min(renderer.getPixelRatio(),high?1.5:1));
+    composer.setSize(innerWidth,innerHeight);
+    if(grade) grade.uniforms.pixel.value.set(1/composer.readBuffer.width,1/composer.readBuffer.height);
+    bloom.enabled=high;
+  }
+  return {setSize:resize,render(){
+    if(high!==graphics.high) resize();
+    if(grade) {
+      grade.uniforms.planes.value.set(camera.near,camera.far);
+      grade.uniforms.ao.value=high?look.ao:0;
+      grade.uniforms.rays.value=high?look.rays:0;
+    }
+    composer.render();
+  }};
+}

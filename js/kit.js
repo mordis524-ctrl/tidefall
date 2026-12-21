@@ -1,3 +1,6 @@
+// GRAPHICS: use shared palettes on every builder, including Creator placements.
+import { lookFor } from './data/zoneLooks.js';
+import { paintGroup, lightZone } from './graphics/materials.js';
 import { FORGE_KIT } from './kit/forgeKit.js';
 import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
@@ -288,11 +291,19 @@ export function buildPiece(ctx, piece, force = false) {
   const fn = KIT[piece.type];
   if (!fn) { console.warn('Unknown kit piece:', piece.type); return null; }
   const rot = (piece.rot || 0) * Math.PI / 180, sc = piece.scale || 1, anchor = anchorOf(piece);
-  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue && !piece.colors) { fn(ctx, piece); return null; }
+  if (!force && !rot && sc === 1 && !piece.tint && !piece.hue && !piece.colors && !piece.paint && !ctx.look?.pieces[piece.type]) {
+    if(!ctx.look) { fn(ctx,piece); return null; }
+    // Keep the fast path and its growing instance buffers. Only finish new roots.
+    const roots=[], track=e=>roots.push(e.child);
+    ctx.scene.addEventListener('childadded',track);
+    try { fn(ctx,piece); } finally { ctx.scene.removeEventListener('childadded',track); }
+    for(const root of roots) if(root.parent===ctx.scene) paintGroup(ctx,root,piece);
+    return null;
+  }
   const [ax, az] = anchor || [0, 0];
   const outer = new THREE.Group(), inner = new THREE.Group();
   outer.position.set(ax, 0, az); outer.rotation.y = rot; outer.scale.setScalar(sc); inner.position.set(-ax, 0, -az); outer.add(inner);
-  const sub = { ...ctx, scene: inner, boxes: [], circles: [] };
+  const sub = { ...ctx, paint:piece.paint, scene: inner, boxes: [], circles: [] };
   fn(sub, piece);
   if (piece.tint) inner.traverse(o => { if (o.isMesh && !Array.isArray(o.material) && o.material.color) o.material = tinted(o.material, piece.tint); });
   // hue = degrees of color shift; huePart = only shift meshes labeled with that part (for example the blossom tree's 'leaves')
@@ -302,6 +313,7 @@ export function buildPiece(ctx, piece, force = false) {
     if (!(o.isMesh || o.isPoints) || o.userData.ol || Array.isArray(o.material) || o.material.isShaderMaterial) return;
     const hex = piece.colors[o.userData.part] || piece.colors.all; if (hex) o.material = recolored(o.material, hex);
   });
+  paintGroup(ctx,inner,piece);
   ctx.scene.add(outer);
   // move this piece's colliders the same way as its meshes
   const c = Math.cos(rot), s = Math.sin(rot);
@@ -317,10 +329,11 @@ export function buildPiece(ctx, piece, force = false) {
 // Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
 // RUNS: walkMore = a dungeon run's extra floor polygons (rooms + corridors), so edge pieces can leave the openings clear.
 export function newZoneContext(zone, base) {
-  return { ...base, size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, walkMore: zone.walkMore, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  return { ...base, look:lookFor(zone), edges:[], materials:new Map(), size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, walkMore: zone.walkMore, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);
   for (const piece of zone.pieces) buildPiece(ctx, piece);
+  lightZone(ctx.scene,ctx.look);
   return ctx;
 }

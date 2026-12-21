@@ -1,3 +1,4 @@
+import { graphics } from './graphics/preferences.js';   // GRAPHICS
 import { bossFx } from './fx/bossFx.js';
 import { captainFx } from './fx/captainFx.js';
 import { fireFx } from './fx/fireFx.js';
@@ -666,6 +667,7 @@ export function combatFx(addFx, texture) {
 
   // Restore the exact camera position after drawing, so aiming and camera smoothing stay independent.
   function render(camera,dt,draw) {
+    if (graphics.reduceShake) shakeTime=0;
     if (shakeTime<=0) return draw();
     const {x,y} = camera.position;
     shakeTime = Math.max(0,shakeTime-dt);

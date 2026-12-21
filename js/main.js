@@ -1,5 +1,9 @@
 // STONES: item pictures are drawn by js/stones/bagUi.js now
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
+// GRAPHICS: session independent visual settings and wind.
+import { graphics, graphicsKey } from './graphics/preferences.js';
+import { lookFor } from './data/zoneLooks.js';
+import { breeze } from './graphics/materials.js';
 import {createHero} from './heroModel.js';
 import {saveHero,newHero} from './save.js';
 // TRAVEL: zone handoffs keep the saved hero rather than creating a Tester.
@@ -46,10 +50,7 @@ import './data/abilityOverrides.js';   // Ability Lab edits, applied over the de
 import { openAbilityLab } from './abilityLab.js';
 import { addBow, animateAttack } from './enemyMotion.js';
 import { attachIceMace } from './iceMace.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { gamePost } from "./graphics/post.js";  // GRAPHICS
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
 import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
@@ -130,7 +131,7 @@ cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(running||inv.classList.contains('open'))){hubKey(hk);return;}if(!running)return;if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(running||inv.classList.contains('open'))){hubKey(hk);return;}if(!running)return;graphicsKey(e,toast);if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -583,8 +584,7 @@ function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=
   st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);}   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown
 
 // ================= post =================
-const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.55,.88);composer.addPass(bloom);composer.addPass(new OutputPass());
+const composer=gamePost(renderer,scene,camera,lookFor(ZONE));   // GRAPHICS
 function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',onResize);
 
@@ -849,10 +849,13 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   camPos.set(player.position.x,0,player.position.z).add(camOff);camera.position.lerp(camPos,1-Math.exp(-dt*6));
-  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*.5;camera.position.y+=R(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
+  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(shake>0){camera.position.x+=R(-1,1)*shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*shake*(graphics.reduceShake?0:.5);shake=Math.max(0,shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
   {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
   sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
+  // GRAPHICS: continuous world time, including while the camera moves.
+  breeze.value=t;
+  if(motes)motes.visible=graphics.high;
   // ambience
   if(waterGeo){const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+t*1.1)+.09*Math.sin(z*.22+t*1.4+x*.05);}
   wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
@@ -864,8 +867,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;
   for(const tc of torches){const f=.75+.25*Math.sin(t*13+tc.ph)*Math.sin(t*7.3+tc.ph*2);tc.l.intensity=20+f*12;tc.fl.scale.set(1,.8+f*.4,1);tc.sp.material.opacity=.55+f*.35;}
   for(const l of lanterns)l.m.position.y+=Math.sin(t*1.5+l.ph)*.0015;
-  for(const b of banners){const p=b.m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=b.base[i*3+1],x=b.base[i*3];p.array[i*3+2]=b.base[i*3+2]+Math.sin(t*2.4+y*1.6+x)*.14*(-y/2.8);}p.needsUpdate=true;}
-  if(sail){const p=sail.geometry.attributes.position,s=sail.userData.base;for(let i=0;i<p.count;i++){const y=s[i*3+1],x=s[i*3];p.array[i*3+2]=s[i*3+2]+Math.sin(t*1.8+x*1.2+y)*.25*(-y/3);}p.needsUpdate=true;}
+  for(const b of banners){const p=b.m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=b.base[i*3+1],x=b.base[i*3];p.array[i*3+2]=b.base[i*3+2]+Math.sin(t*2.4+y*1.6+x)*.14*(lookFor(ZONE)?.wind??1)*(-y/2.8);}p.needsUpdate=true;}
+  if(sail){const p=sail.geometry.attributes.position,s=sail.userData.base;for(let i=0;i<p.count;i++){const y=s[i*3+1],x=s[i*3];p.array[i*3+2]=s[i*3+2]+Math.sin(t*1.8+x*1.2+y)*.25*(lookFor(ZONE)?.wind??1)*(-y/3);}p.needsUpdate=true;}
   for(let i=0;i<MOTES;i++){const s=moteSeed[i];motePos[i*3+1]+=Math.sin(t*.7+s)*.004;motePos[i*3]+=Math.cos(t*.3+s)*.006;
     if(Math.abs(motePos[i*3]-player.position.x)>30)motePos[i*3]=player.position.x+R(-28,28);if(Math.abs(motePos[i*3+2]-player.position.z)>30)motePos[i*3+2]=player.position.z+R(-28,28);}
   if(moteGeo)moteGeo.attributes.position.needsUpdate=true;

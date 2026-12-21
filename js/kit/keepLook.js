@@ -188,6 +188,7 @@ uniform sampler2D uFlag, uMask, uMacro; uniform float uRep; varying vec2 vKUv;`)
 
   // The keep's light. Cooler sky light, warm low sun, a teal fill from the sea (south). One extra directional light, no shadows.
   keepDusk(ctx, { sky = '#9fb6e6', ground = '#3b4658', skyI = 1.02, sunColor = '#ffc48c', sunI = 2.3, sea = '#4fd2cf', seaI = .55, fog = '#5f6c9e' }) {
+    if(ctx.look) return;  // GRAPHICS: the zone owns the fill light.
     hemi.color.set(sky); hemi.groundColor.set(ground); hemi.intensity = skyI;
     sun.color.set(sunColor); sun.intensity = sunI;
     if (ctx.scene.fog) ctx.scene.fog.color.set(fog);
