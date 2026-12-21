@@ -21,7 +21,7 @@ const MODELS={
   // and rests, so `cuts` keeps only the action part: [clip, start s, end s, {flat: pin the hips height, noHipTurn: drop the
   // hips spin (the game spins the hero itself)}]. `abilities` = which cut each ability plays: [cut, seconds or 0 = the
   // ability's own duration]. Every Warrior form uses it until its own model arrives.
-  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},idleArms:{down:24},   // Idle_4 (calm sway); idleArms lowers its half-raised arms (js/looks/idleArms.js). Plain 'Idle' is in the file but twists the body and warps the face when the head turns
+  heroWarrior:{url:'assets/models/hero_warrior.glb',height:1.9,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},idleArms:{down:24,spread:10},   // Idle_4 (calm sway); idleArms lowers its half-raised arms and spreads them 10 deg so hands and weapon clear the legs (owner, Dec 20) (js/looks/idleArms.js). Plain 'Idle' is in the file but twists the body and warps the face when the head turns
     cuts:{slash:['Left_Slash',.5,1.35],ab_cleave:['Triple_Combo_Attack',1.1,1.95],ab_spin:['Double_Blade_Spin',.5,1.8,{flat:1,noHipTurn:1}],
       ab_jump:['Basic_Jump',1.5,2.7,{flat:1}],ab_shout:['Sword_Shout',.5,1.7]},
     abilities:{cleave:['ab_cleave',.5],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',0],warCry:['ab_shout',1.1]}},
