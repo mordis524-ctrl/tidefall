@@ -4,33 +4,6 @@ import * as THREE from 'three';
 import { FORGE_TILES } from '../data/animations.js';   // GRAPHICS
 import { graphics } from '../graphics/preferences.js';
 
-// GRAPHICS: tileAt accepts the nearest centre within .9 radii. Clip the
-// circle against the bisectors of existing neighbours, including at banks.
-// The six instance attributes are static. No extra draws or per-frame CPU work.
-function tileGeometry(tiles,r,inner,outer) {
-  const geo=new THREE.RingGeometry(inner,outer,60).rotateX(-Math.PI/2);
-  const present=new Set(tiles.map(k=>k.q+','+k.s));
-  const mask=[];
-  for(const t of tiles) for(const [q,s] of [[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]])
-    mask.push(present.has((t.q+q)+','+(t.s+s))?1:0);
-  const sides=new THREE.InstancedInterleavedBuffer(new Float32Array(mask),6);
-  geo.setAttribute('nearA',new THREE.InterleavedBufferAttribute(sides,3,0));
-  geo.setAttribute('nearB',new THREE.InterleavedBufferAttribute(sides,3,3));
-  geo.scale(r,r,r);
-  return geo;
-}
-
-function contour(sh) {
-  sh.vertexShader='attribute vec3 nearA,nearB;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
-    #include <begin_vertex>
-    if(length(position.xz)>0.){
-      vec2 d=normalize(position.xz);
-      vec3 cosines=vec3(dot(d,vec2(.8660254,.5)),d.y,dot(d,vec2(-.8660254,.5)));
-      vec3 sides=max(cosines*nearA,-cosines*nearB);
-      transformed.xz*=min(.9,.8660254/max(.001,max(sides.x,max(sides.y,sides.z))));
-    }`);
-}
-
 export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
   const r = floor.tile, tiles = [];
   // flat-top hex grid (a corner points along +x), centred on the floor centre
@@ -41,11 +14,11 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
     tiles.push({ x, z, q, s, state: 'idle', at: 0, until: 0 });
   }
   const n = tiles.length;
-  const fillGeo=tileGeometry(tiles,r,0,1);
-  const rimGeo=tileGeometry(tiles,r,.88,.965);
-  const inkGeo=tileGeometry(tiles,r,.83,1);
+  // Hex tiles (owner review Dec 20: the rounded contour shapes no longer matched the hex floor)
+  const fillGeo = new THREE.CircleGeometry(r * .93, 6).rotateX(-Math.PI / 2);
+  const rimGeo = new THREE.RingGeometry(r * .86, r * .95, 6, 1).rotateX(-Math.PI / 2);
+  const inkGeo = new THREE.RingGeometry(r * .8, r * 1.01, 6, 1).rotateX(-Math.PI / 2);   // dark outline under the bright rim
   const mk = geo => { const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: .9, depthWrite: false, toneMapped: false }), n);
-    m.material.onBeforeCompile=contour;
     m.frustumCulled = false; m.renderOrder = 1; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
   const fill = mk(fillGeo), ink = mk(inkGeo), rim = mk(rimGeo);
   ink.material.opacity = .8; ink.renderOrder = 1; rim.renderOrder = 2;
