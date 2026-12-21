@@ -26,7 +26,7 @@ export function createLootChest({ scene, groundY, burst, ringFx }) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.25 * k, 1.45 * k, 40).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: .6, depthWrite: false, toneMapped: false }));
     ring.position.set(x, y + .04, z); scene.add(ring);
-    chest = { root, hinge, glow, shaft, ring, open: false, openT: 0, ready: false, bright };
+    chest = { root, hinge, glow, shaft, ring, open: false, openT: 0, ready: false, bright, glowSize: glow.scale.x };
     const mine = chest;
     loadChest().then(src => {
       if (chest !== mine) return;
@@ -64,10 +64,14 @@ export function createLootChest({ scene, groundY, burst, ringFx }) {
       const k = Math.min(1, (t - c.openT) / .8), lift = ease(Math.max(0, (k - .25) / .75));
       c.hinge.rotation.x = -OPEN_ANGLE * (1 - Math.pow(1 - lift, 3)); c.root.rotation.z = k < .3 ? Math.sin(k * 80) * .04 : 0;
       c.ring.material.opacity = Math.max(0, .6 - (t - c.openT) * .3);
-      c.glow.material.opacity = .9; c.shaft.material.opacity = Math.max(0, .8 - (t - c.openT) * .25);
+      // the light bursts out as the lid lifts, then fades away (owner, Dec 20: the glow hid the chest before)
+      const since = t - c.openT, burst = Math.max(0, 1 - since * .6);
+      c.glow.material.opacity = Math.min(1, burst * 1.1 * b); c.glow.scale.setScalar(c.glowSize * (1 + since * .8));
+      c.shaft.material.opacity = Math.max(0, .9 - since * .5);
     } else {
       c.hinge.rotation.x = -.04 * (1 + Math.sin(t * 2.4)); c.ring.scale.setScalar(1 + .06 * Math.sin(t * 3));
-      c.glow.material.opacity = Math.min(1, (.45 + .25 * Math.sin(t * 2.6)) * b); c.shaft.material.opacity = Math.min(1, (.22 + .1 * Math.sin(t * 2.6)) * b);
+      // closed: only a soft hint of light and the ground ring, so the chest itself reads clearly
+      c.glow.material.opacity = Math.min(.25, (.12 + .06 * Math.sin(t * 2.6)) * b); c.shaft.material.opacity = Math.min(.18, (.08 + .05 * Math.sin(t * 2.6)) * b);
     }
   }
   return { make, open, remove, update, get root() { return chest?.root || null; }, get isOpen() { return !!chest?.open; } };

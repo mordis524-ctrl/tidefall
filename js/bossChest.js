@@ -26,6 +26,7 @@ export function createBossChest({ scene, groundY, burst, ringFx, sfx, walkable, 
   return {
     spawn,
     get waiting() { return !!spot && !opened; },
+    get spot() { return spot; },   // for automated checks
     clickAt(p) {
       if (!spot || opened || Math.hypot(p.x - spot.x, p.z - spot.z) > CLICK_M) return null;
       clicked = true; return spot;
