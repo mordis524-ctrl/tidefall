@@ -4,9 +4,9 @@
 
 /* Live paper surfaces. Artwork and local OFL fonts shared with the approved prototype. */
 :root{
- --paper:url(../docs/design/menu-looks/storybook-prototype/art/parchment.jpg);
- --blossoms:url(../docs/design/menu-looks/storybook-prototype/art/botanical.svg);
- --sprig:url(../docs/design/menu-looks/storybook-prototype/art/sprig.svg);
+ --paper:url(../assets/ui/storybook/parchment.jpg);
+ --blossoms:url(../assets/ui/storybook/botanical.svg);
+ --sprig:url(../assets/ui/storybook/sprig.svg);
  --ink-brown:#462b34;
  --body:clamp(20px,1.46vw,25px);
  --fine:clamp(18px,1.26vw,22px);
