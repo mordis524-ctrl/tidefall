@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · Look standard test</title>
+<style>
+body{margin:0;overflow:hidden;background:#2a2140;color:#fff6d9;font:14px system-ui}
+header{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#241938d0;z-index:2}
+strong{font:bold 20px Georgia}
+button{background:#4e396c;color:inherit;cursor:pointer;border:1px solid #836294;border-radius:18px;padding:5px 13px;font-weight:600}
+button:hover,button[aria-pressed=true]{background:#914372;border-color:#ffda81}
+.tag{position:fixed;transform:translate(-50%,0);background:#25193bd8;border:1px solid #ffc87d88;border-radius:12px;padding:3px 10px;font-size:13px;pointer-events:none;white-space:nowrap}
+</style>
+<header><strong>Look standard</strong>
+<button data-view="game">Game camera</button><button data-view="close">Close</button><button data-view="side">Eye level</button><button id="spin">Turn</button></header>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// LOOKSTD: side-by-side check of a piece before and after the Tidefall look standard (docs/LOOK_STANDARD.md),
+// built with the town's own zone look (sky, fog, sun, fill, paint wash, bloom and grade).
+// Query: ?view=game|close|side, ?spin, ?x=<world x> to centre one piece, ?row=2 for the other common pieces.
+import * as T from 'three';
+import {scene,camera,renderer,toonOf,sun,sunDir} from './js/core.js';
+import {KIT,buildPiece,newZoneContext} from './js/kit.js';
+import {lightZone,breeze} from './js/graphics/materials.js';
+import {gamePost} from './js/graphics/post.js';
+import {TOWN_SHAPE} from './js/zones/applebellGreen.js';
+
+const ROW=[   // x, label, piece
+  [-9,'Blossom tree (reference)',{type:'blossomTree',seed:453,vines:false,skipRng:0,petals:110,scale:.8}],
+  [0,'Green tree (live: townSmallTree)',{type:'townSmallTree',village:true}],
+  [9,'Grove tree (new, not live)',{type:'groveTree'}],
+];
+// Second row (?row=2): the other most-seen pieces ranked in docs/LOOK_STANDARD.md, as they look today.
+const ROW2=[
+  [-15,'Lamp post',{type:'townLampPost',village:true}],
+  [-9.5,'Flower bed',{type:'townFlowerBed',village:true}],
+  [-4,'Fence',{type:'townFenceSegment',village:true}],
+  [1,'Bench',{type:'townBench',village:true}],
+  [6,'Orchard wall',{type:'orchardWall'}],
+  [11,'Torch',{type:'torch'}],
+  [15.5,'Wall (keep)',{type:'wall',axis:'x',length:2.42,height:3}],
+];
+const zone={id:'applebellGreen',size:34.5,shape:'town',pieces:[]};
+const base={scene,heightAt:TOWN_SHAPE.heightAt,shoreZ:()=>999,waterY:-1};
+const ctx=newZoneContext(zone,base);
+buildPiece(ctx,{type:'coastTerrain',floor:.01});
+for(let i=-6;i<=6;i++)buildPiece(ctx,{type:'townCobblestonePath',x:i*2.9,z:5.7,village:true,verges:[[0,-1],[0,1]]});
+for(const [x,,p] of ROW)if(KIT[p.type])buildPiece(ctx,{...p,x,z:0});
+for(const [x,,p] of ROW2)buildPiece(ctx,{...p,x,z:-12});
+buildPiece(ctx,{type:'grassAndFlowers',clumps:0,inside:160,extent:6});   // grass + flower bits near the first row
+lightZone(scene,ctx.look);
+scene.traverse(o=>{if(o.isMesh&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
+const composer=gamePost(renderer,scene,camera,ctx.look);
+composer.setSize();
+
+const q=new URLSearchParams(location.search);
+let view=q.get('view')||'game',spin=q.has('spin'),focusX=q.has('x')?+q.get('x'):0,focusZ=q.get('row')==='2'?-12:0,angle=0;
+const tags=[...ROW.map(r=>[...r,0]),...ROW2.map(r=>[...r,-12])].map(([x,label,,z])=>{const d=document.createElement('div');d.className='tag';d.textContent=label;document.body.append(d);return {d,at:new T.Vector3(x,-.2,z+3.4)};});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;mark();});
+document.getElementById('spin').onclick=()=>{spin=!spin;mark();};
+function mark(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));document.getElementById('spin').setAttribute('aria-pressed',spin);}
+mark();
+const clock=new T.Clock(),v=new T.Vector3();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
+  breeze.value=t; if(spin)angle+=dt*.25;
+  for(const l of ctx.anim.lanterns)l.m.position.y+=Math.sin(t*1.5+l.ph)*.0015;
+  ctx.handles.driftFireflies?.(t);
+  // game camera = main.js offset (0, 12.5, 9.5) at zoom 1, looking 1 unit above the hero
+  const off=view==='close'?[0,6.5,10.5]:view==='side'?[0,2.6,13]:[0,12.5*1.35,9.5*1.35];
+  const s=Math.sin(angle),c=Math.cos(angle);
+  camera.position.set(focusX+off[2]*s,off[1],focusZ+off[2]*c);
+  camera.lookAt(focusX,view==='side'?2.6:1.5,focusZ);
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  composer.render();
+  for(const {d,at} of tags){v.copy(at).project(camera);d.style.left=((1+v.x)*innerWidth/2)+'px';d.style.top=((1-v.y)*innerHeight/2)+'px';d.style.display=v.z<1?'':'none';}
+});
+// sun follows the camera focus like the game does
+sun.position.set(focusX,0,focusZ).addScaledVector(sunDir,70);sun.target.position.set(focusX,0,focusZ);scene.add(sun.target);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);composer.setSize();});
+</script></html>

@@ -8,7 +8,8 @@ import { RUN_KIT } from './kit/runKit.js';   // RUNS: dungeon-run floors (rooms 
 import { RUN_FLOORS } from './kit/runFloors.js';   // RUNS: the keep causeway and ice canyon run floors
 import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
-import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
+import { KEEP_LOOK } from './kit/keepLook.js';
+import { GROVE_KIT } from './kit/groveTree.js';   // LOOKSTD: look-standard prototype pieces (not used by live zones yet)   // KEEPLOOK: Drowned Keep look pieces
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
 // Each builder gets (ctx, opts). It adds meshes to ctx.scene, registers collision in ctx.boxes / ctx.circles,
@@ -230,6 +231,7 @@ Object.assign(KIT, EMBER_KIT);   // EMBERLOOK
 Object.assign(KIT, RUN_KIT);   // RUNS
 Object.assign(KIT, RUN_FLOORS);   // RUNS: keepRunFloor, iceRunFloor
 Object.assign(KIT, TREE_KIT);
+Object.assign(KIT, GROVE_KIT);   // LOOKSTD: groveTree
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);

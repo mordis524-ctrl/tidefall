@@ -97,6 +97,7 @@ export const PALETTE = [
   ] },
   { group: 'Nature', items: [
     { label: 'Blossom tree', piece: { type: 'blossomTree', skipRng: 0, vines: false } },
+    { label: 'Grove tree (look standard)', piece: { type: 'groveTree' } },   // LOOKSTD
     ...Object.entries(TREES).map(([model, t]) => ({ label: t.name[0].toUpperCase() + t.name.slice(1), piece: { type: 'modelTree', model, height: t.height } })),
   ] },
   { group: 'Lights and decor', items: [
@@ -232,6 +233,7 @@ export const PARTS = {
   townWishTree:['leaves','trunk','ribbons','glow'],
   blossomTree: ['leaves', 'trunk', 'lanterns'],
   townSmallTree: ['leaves', 'trunk'],
+  groveTree: ['leaves', 'trunk', 'fruit'],   // LOOKSTD
   wallRun: wallParts, wall: wallParts, brokenWall: wallParts,
   gate: [...wallParts, 'runes'],
   tower: [...wallParts, 'roof', 'windows'],
