@@ -721,7 +721,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
 let editorTick=null;
-if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,
+if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>hero,
   setClass:cls=>applyHero(newHero({name:'Tester',cls})),
   swing:()=>{if(CLASSES[hero.cls]?.castPose)heroModel.cast();else st.swing=.25;}});}).catch(err=>{console.error(err);toast('Grip Editor failed to load');});}
 if(POSE){import('./poseEditor.js').then(m=>{editorTick=m.startPoseEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast});}).catch(err=>{console.error(err);toast('Pose Editor failed to load');});}

@@ -36,7 +36,8 @@ export const ZONE_LOOKS = {
     water: { ...PAINTS.tide, speed:.74, scale:1 },
     ice: { ...PAINTS.rime, scale:1.4 },
     surface: PAINTS.twilight, verge: PAINTS.moss, inlay: PAINTS.compass,
-    pieces: { keepRunFloor:{ floor:PAINTS.paving } },
+    // Owner (Dec 20): the Keep floor keeps its own warm/cool flagstones and dark joints; no paving repaint here.
+    // (PAINTS.paving stays available for any piece that wants it.)
   },
 };
 

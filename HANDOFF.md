@@ -1,6 +1,6 @@
 # Handoff
 
-## NEXT UP (start of a new chat, Dec 20 late) - owner approved this list; give the plan + model, then wait for "go"
+## NEXT UP (start of a new chat, Dec 20 late) - DONE Dec 21 (items 1-5, see the Dec 21 entry below); next: owner's open decisions and the design talks
 1. **Staff grip for the Summoner model** (owner made it in the Grip Editor). Put this into js/data/grips.js as the default:
    `models.heroSummoner.types.staff = { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 }` (items: {}). Covers every staff on Summoner, Necromancer, Lich King, Elementalist, Archon.
 2. **Grip Editor class label bug:** js/gripEditor.js starts with `S.cls = 'warrior'`, so `?grip&cls=necromancer` loads the right model (heroSummoner) but the Class menu and note say Warrior. Start S.cls from the loaded hero (pass hero.cls from main.js where startGripEditor is called).
@@ -13,6 +13,14 @@
 **Owner's open decisions:** ice ledge height and a town hedge; pet XP on Hard; Class Master re-pick cost; switching the live site to the release copy (needs a clear go).
 **Design talks coming (each in its own chat):** class kits and branches (the Summoner still has the old Keeper kit; every evolution should play differently; carrying an old skill over could be a quest reward); open world and NPC quests with a storyline.
 **Next job for ChatGPT (suggested):** give Ice Caverns and Ember Depths their own zone looks like the Keep and town got.
+
+## 2026-12-21 - Claude (staff grip, Grip Editor label, Keep floor back)
+- **Summoner staff grip** (owner's Grip Editor numbers) is now the default: `models.heroSummoner.types.staff` in js/data/grips.js. Covers every staff on Summoner, Elementalist, Archon, Necromancer and Lich King.
+- **Grip Editor label:** it now starts on the class that actually loaded (main.js passes `hero`). `?grip&cls=necromancer` shows Summoner in the Class menu and "Editing the Necromancer (Summoner line) model" in the note. Plain `?grip` still opens on Warrior.
+- **Drowned Keep floor back to the old look:** removed the `keepRunFloor: PAINTS.paving` repaint from the Keep in js/data/zoneLooks.js. That repaint swapped every stone's color for a blue-grey by brightness, which wiped the warm tan stones and the dark joints. The floor now matches commit 1c17b3c (same camera spot compared). ChatGPT's sea, shore foam, edge flowers and lighting are kept. `PAINTS.paving` is still there for any piece that wants it. Rating 9/10.
+- **Town paving checked, not changed:** same warm tan lanes as before the merge, just sunnier light and a bit softer joints. Old and new look about equal, so nothing to switch back.
+- Tested headless: Keep and town load with no page errors; Grip Editor with cls=necromancer / summoner / none.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep · https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&cls=necromancer · https://mordis524-ctrl.github.io/tidefall/?play&cls=necromancer&wave=2
 
 ## 2026-12-20 (night) - Claude (Chat review, Summoner model, Skills and Pets tabs)
 - **Merged ChatGPT's `chat/graphics-look`** (zone looks in js/data/zoneLooks.js, js/graphics/ materials + post pass, boss ultimate surge/rupture layers, G/J/H keys for quality/shake/flash). Lint clean, no page errors. Before/after headless: Keep water and shore much better (sparkling sea, flowers on the edges) but the floor stone lost some warm color and contrast; town brighter and sunnier; Ice Caverns and Ember Depths unchanged; Avalanche whites the screen out a bit at its peak. Ratings: Keep 8, town 8.5, boss ultimates 7.5, graphics keys 8. **Fixed:** Forge Cataclysm safe/warning tiles had turned into rounded blobs; back to hexes (colors still come from FORGE_TILES).

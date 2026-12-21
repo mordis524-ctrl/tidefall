@@ -8,17 +8,19 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { WEAPONS, setAdj } from './weapons.js';
 import { ARMOR } from './data/armor.js';
 import { CLASSES } from './data/classes.js';
+import { formOf } from './data/classLines.js';
 import { GRIPS, GRIP_DEFAULTS, gripEdits, saveGrips, resetGrips, typeOf, TYPE_NAMES } from './data/grips.js';
 
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 const clone = o => JSON.parse(JSON.stringify(o));
 
-export function startGripEditor({ scene, camera, dom, player, heroModel, setClass, swing, toast }) {
+export function startGripEditor({ scene, camera, dom, player, heroModel, setClass, swing, toast, hero }) {
   const link = document.createElement('link'); link.rel = 'stylesheet';
   link.href = new URL('../css/gripEditor.css', import.meta.url).href; document.head.append(link);
   document.body.classList.add('gripMode');   // hides the game's top and bottom bars (css/gripEditor.css)
 
-  const S = { cls: 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type', shared: false };
+  // Start on the class that actually loaded (?grip&cls=necromancer -> Summoner line, Necromancer form), not always Warrior.
+  const startCls = hero?.()?.cls, S = { cls: CLASSES[startCls] ? startCls : 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type', shared: false };
   heroModel.paused = true;
 
   // ---- camera: circles the focus point (the hand being edited, or the whole hero) ----
@@ -145,7 +147,8 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     bMain.classList.toggle('ge-on', S.slot === 'main'); bOff.classList.toggle('ge-on', S.slot === 'off'); bArm.classList.toggle('ge-on', S.slot === 'armor');
     bType.classList.toggle('ge-on', S.scope === 'type'); bItem.classList.toggle('ge-on', S.scope === 'item');
     bOwn.classList.toggle('ge-on', !S.shared); bShared.classList.toggle('ge-on', S.shared);
-    const own = GRIPS.models?.[heroModel.modelKey], cname = CLASSES[S.cls]?.name || S.cls;
+    const own = GRIPS.models?.[heroModel.modelKey], cname = (() => { const base = CLASSES[S.cls]?.name || S.cls, f = hero?.() && hero().cls === S.cls ? formOf(hero()) : null;
+      return f && f.title && f.title !== base ? f.title + ' (' + base + ' line)' : base; })();
     bType.textContent = 'Edit all ' + typeName; bItem.textContent = 'Just ' + itemName;
 
     // item placement
