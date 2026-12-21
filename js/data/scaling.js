@@ -60,3 +60,17 @@ export const TIERS = {
   hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, xp: 1.4, gold: 1.4, unlock: 'zoneBoss' },
 };
 export const DEFAULT_TIER = 'normal';
+
+// ---------- chest gold (SCALING, Dec 20 level fix) ----------
+// Treasure-room coins and the boss treasure's gold follow the enemy level and the tier, the same way kill gold does:
+//   gold x (1 + perLevel x (level - 1)) x the tier's gold (Hard +40%).
+//   Treasure room: level = the run's mobs (the last one you killed); boss treasure: the boss's own level.
+// roomStep: treasure-room gold also grows +10% per run room level (the rule it always had: room 4 = +40%).
+export const CHEST_GOLD = { perLevel: .05, roomStep: .1 };
+
+// ---------- pet XP (SCALING, Dec 20 level fix) ----------
+// Pets have their own flat curve (js/data/pets.js PET_RULES.xpPerLevel), so they must NOT get the hero's extra XP for
+// higher-level enemies, or they max out far faster than before. A pet gets the kill's XP without the level bonus
+// (the enemy's own xp, elite bonus included) + perRoom x the room level: exactly what pets got before level scaling.
+// tier: true = pets share the tier's XP bonus (Hard +40%), false = Normal pace on every tier.
+export const PET_XP = { perRoom: 2, tier: true };

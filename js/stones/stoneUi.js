@@ -51,6 +51,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   info.append(el('b', 'wName', w ? w.name : 'No weapon'));
   if (w) info.lastChild.style.color = w.rar === 'common' ? '#6b5560' : RAR[w.rar].c;
   info.append(el('small', 'wLine', w ? `${RAR[w.rar].n} weapon · ${w.stats?.dmg || 0} damage · ${w.sockets} socket${w.sockets > 1 ? 's' : ''}` : 'Pick one from your Bag'));
+  if (w?.ilvl) info.append(el('small', 'wLine', `Item level ${w.ilvl}`));   // SCALING: item level
   const sockets = el('div', 'sockets');
   for (let i = 0; i < (w?.sockets || 0); i++) {
     const key = w.stones[i], b = el('button', 'socket' + (key ? ' full' : '')); b.type = 'button';
