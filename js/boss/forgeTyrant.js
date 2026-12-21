@@ -45,7 +45,7 @@ export function createForgeTyrant(env) {
   // ---------- heat: the free-hits clock ----------
   function addHeat(e, v) {
     e.heat = Math.min(K.heat.max, e.heat + v);
-    if (!heatWarned && e.heat >= K.heat.warnAt) { heatWarned = true; toast("He's running hot! Lure him over a steam vent"); }
+    if (!heatWarned && e.heat >= K.heat.warnAt) { heatWarned = true; toast("He's running hot. Lure him over a steam vent"); }
   }
   function cool(e, seconds, text) {
     e.heat = 0; heatWarned = false; e.act = null; e.slam = null; e.face = null;
@@ -94,11 +94,11 @@ export function createForgeTyrant(env) {
         if (flip && pattern !== 'halves') lava = !lava;
         if (lava) F.schedule(i, t0, warn, k.lavaSeconds);
       });
-      sfx('telegraph'); toast('The floor is erupting! Stand on the dark tiles');
+      sfx('telegraph'); toast('Tiles are glowing. Stand on the dark ones');
       e.act = { kind, t: 0, end: .8 }; e.swing = .25; e.cds.E = cd(k.cooldown); addHeat(e, k.heat);
     } else if (kind === 'R') {
       const r = K.R, F = getFloor(), t0 = F.now(); pendingR = false;
-      sfx('roar'); banner('Cataclysm! Find a safe tile!'); env.shake(.3);
+      sfx('roar'); banner('Cataclysm. Get to a blue tile'); env.shake(.3);
       looks.mood.play(r.look.mood, [.2, .04, .01], .45, .5, r.spiralSeconds + r.holdSeconds, 1);
       // safe tiles: a few near the middle, not next to each other
       const cx = K.floor.x, cz = K.floor.z, byDist = F.tiles.map((t, i) => ({ i, d: Math.hypot(t.x - cx, t.z - cz) })).sort((a, b) => a.d - b.d);
@@ -155,11 +155,11 @@ export function createForgeTyrant(env) {
     e.gcd -= dt; e.melee = Math.max(0, e.melee - dt); e.exposed = Math.max(0, e.exposed - dt);
     checkPhase();
     if (e.phase >= 3) { if (e.stun <= 0) addHeat(e, K.heat.perSecondPhase3 * dt); if (e.cds.R <= 0 && !pendingR && !e.act) pendingR = true; }
-    if (e.heat >= K.heat.max && e.stun <= 0) { cool(e, K.heat.overheatSeconds, 'He overheats! Free hits!'); return false; }
+    if (e.heat >= K.heat.max && e.stun <= 0) { cool(e, K.heat.overheatSeconds, 'Overheated. Crack him open'); return false; }
     // signature trick: a hot Tyrant walking over a steam vent cools at once
     if (e.heat >= K.vent.minHeat && e.stun <= 0) {
       const v = env.vents().find(v => dist(v.x, v.z, e.g.position.x, e.g.position.z) < K.vent.radiusM);
-      if (v) { play(K.heat.look.steam, v.x, v.z); cool(e, K.vent.coolSeconds, 'The steam vent cooled him off!'); return false; }
+      if (v) { play(K.heat.look.steam, v.x, v.z); cool(e, K.vent.coolSeconds, 'Cooled by the vent. Break him'); return false; }
     }
     if (e.act) return runAct(e, p, dt);
     if (e.stun > 0 || !ai) return false;

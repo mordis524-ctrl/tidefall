@@ -1,7 +1,7 @@
 // GRIP EDITOR (?grip): position gear in the hero's hands, curl the fingers, and tune the holding poses, live.
 // Drag empty space to circle the camera around the hand, scroll to zoom. The arrows/rings on the item move and
 // turn it; the sliders do the same with exact numbers. "Save" keeps the edits in this browser (they apply in the
-// game right away); "Copy for Claude" gives the text to paste to Claude so they become the default for everyone.
+// game right away); "Copy numbers" gives the text to paste into js/data so they become the default for everyone.
 // All numbers live in js/data/grips.js (GRIPS), which js/weapons.js and js/heroModel.js read every frame.
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
@@ -202,14 +202,14 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     // save
     const sS = section('Save and share', true);
     const bar = el('div', 'ge-bar');
-    const bSave = el('button', 'ge-go', 'Save'), bCopy = el('button', null, 'Copy for Claude'), bAll = el('button', null, 'Reset everything'), bBack = el('button', null, 'Back to game');
+    const bSave = el('button', 'ge-go', 'Save'), bCopy = el('button', null, 'Copy numbers'), bAll = el('button', null, 'Reset everything'), bBack = el('button', null, 'Back to game');
     const out = el('textarea'); out.readOnly = true; out.hidden = true;
     bSave.onclick = () => toast(saveGrips() ? 'Grips saved in this browser' : 'Could not save (browser storage is blocked)');
     bCopy.onclick = () => {
       saveGrips();
       const text = 'Tidefall grip edits for js/data/grips.js:\n' + JSON.stringify(gripEdits(), null, 1);
       out.value = text; out.hidden = false; out.select();
-      navigator.clipboard?.writeText(text).then(() => toast('Copied. Paste it to Claude.'), () => toast('Select the text below and copy it'));
+      navigator.clipboard?.writeText(text).then(() => toast('Numbers copied'), () => toast('Select the text below and copy it'));
     };
     bAll.onclick = () => { if (!confirm('Reset every grip, finger and pose back to the defaults?')) return; resetGrips(); heroModel.regear(); rebuild(); toast('Back to the defaults'); };
     bBack.onclick = () => { location.href = location.pathname + '?play&zone=applebellGreen&cls=' + S.cls; };

@@ -1,6 +1,6 @@
 // GRIPS: how gear sits in the hero's hands, how the fingers close, and the poses that go with it.
 // Edited live in the Grip Editor (?grip). The defaults are here; the owner's edits are kept per browser
-// (localStorage tf_grips_v1) and layered on top at startup. "Copy for Claude" in the editor prints the edits
+// (localStorage tf_grips_v1) and layered on top at startup. "Copy numbers" in the editor prints the edits
 // so they can be written into GRIP_DEFAULTS below and become the default for everyone.
 //
 //   fist        finger curl in degrees, joints 1 (knuckle), 2 and 3, for every hand that grips something.

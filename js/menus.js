@@ -47,22 +47,22 @@ function openCreate() {
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
   for (const [id,c] of Object.entries(CLASSES)) {
-    if (!CLASS_LINES[id]) continue;
+    if (!CLASS_LINES[id] || c.status!=='live') continue;   // POLISH: classes that aren't playable yet stay hidden (no "Coming soon" cards)
     const b=document.createElement('button'),stats=classStatsAt(id,1),/* BALANCE: same numbers as the game (js/data/classStats.js) */br=Object.values(lineOf(id).branches).map(x=>x.name).join(' or ');
-    b.type='button';b.disabled=c.status!=='live';
-    b.className=b.disabled?'cl':'cl on';
-    b.innerHTML=`<b>${c.name} · ${b.disabled?'Coming soon':'Choose'}</b>
+    b.type='button';
+    b.className='cl on';
+    b.innerHTML=`<b>${c.name}</b>
       <span>${c.role}</span><p>${c.identity}</p>
       <small>${stats.maxHp} HP · ${stats.dmg} damage · ${Math.round(stats.crit*100)}% crit<br>
       +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s${stats.dr?' · '+Math.round(stats.dr*100)+'% armor':''}<br>Grows: ${growthOf(id)}<br>Level 20 path: ${br}</small>`;
     b.onclick=()=>{
-      if(c.status!=='live')return;
       draft.cls=id;draft.body=lineOf(id).gender;
       $('chosenClass').textContent=c.name;hooks.preview(draft);
       show('create');$('cName').focus();
     };
     cc.append(b);
   }
+  cc.style.setProperty('--cols', cc.children.length);   // POLISH: one row of equal cards, however many classes are open
   const db = $('cDye'); db.innerHTML = '';   // starting dye (main zone); more colors in the Wardrobe later
   for (const id of STARTING_DYES) {
     const b = document.createElement('button'); b.type = 'button';

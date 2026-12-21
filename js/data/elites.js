@@ -21,12 +21,13 @@ export const ELITE_TITLES = {
 };
 
 // Traits. The first trait picked is the main one: it colors the outline, glow and name prefix.
+// `name` is the ONE word the player sees for a trait: the name prefix ("Frostbound Rimeguard") and the trait line under it.
 export const ELITE_TRAITS = {
-  frenzied: { name: 'Frenzied', prefix: 'Frenzied', color: '#ff4a32', atkCd: .55, speed: 1.2 },
-  frost:    { name: 'Frost-Touched', prefix: 'Frostbound', color: '#5ad2ff', slow: .45, slowSeconds: 2.2 },
-  shielded: { name: 'Shielded', prefix: 'Warded', color: '#ffd23c', hits: 4 },
-  vampiric: { name: 'Vampiric', prefix: 'Bloodthirsty', color: '#e0285a', heal: 1.5 },  // heals this many times the damage it deals
-  splitting:{ name: 'Splitting', prefix: 'Splitting', color: '#7cf05a', at: .5, childSize: .78 },
-  molten:   { name: 'Molten', prefix: 'Molten', color: '#ff8a1e', every: .4, radius: 1.05, life: 4, damage: 5, tick: .5 },
+  frenzied: { name: 'Frenzied', color: '#ff4a32', atkCd: .55, speed: 1.2 },
+  frost:    { name: 'Frostbound', color: '#5ad2ff', slow: .45, slowSeconds: 2.2 },
+  shielded: { name: 'Warded', color: '#ffd23c', hits: 4 },
+  vampiric: { name: 'Bloodthirsty', color: '#e0285a', heal: 1.5 },  // heals this many times the damage it deals
+  splitting:{ name: 'Splitting', color: '#7cf05a', at: .5, childSize: .78 },
+  molten:   { name: 'Molten', color: '#ff8a1e', every: .4, radius: 1.05, life: 4, damage: 5, tick: .5 },
 };
 export const TRAIT_ORDER = Object.keys(ELITE_TRAITS);

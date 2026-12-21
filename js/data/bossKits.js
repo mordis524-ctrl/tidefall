@@ -7,7 +7,7 @@ export const BOSS_KITS = {
   iceTroll: {
     name: 'Ice Giant',
     colors: { danger: [.16, .42, 1.05], edge: [1.05, 1.55, 2.2], safe: [1.5, 1.1, .3] },
-    phases: { at: [.66, .33], banners: ['', 'The cold answers his roar!', 'A blizzard closes in!'] },
+    phases: { at: [.66, .33], banners: ['', 'The ceiling starts to fall', 'Blizzard. Keep to the middle'] },
     speed: [1, 1.05, 1.18],          // move speed multiplier per phase
     cooldownScale: [1, .85, .7],     // ability cooldowns shrink as he gets meaner
     pause: [1.2, 1, .8],             // breather between moves
@@ -91,7 +91,7 @@ export const BOSS_KITS = {
     name: 'Forge Tyrant',
     // Warnings are amber/yellow with dark outlines and safe spots cool cyan, so both read against the red lava.
     colors: { danger: [.85, .5, .04], edge: [1.25, 1, .22], safe: [.6, 1.05, 1.25] },
-    phases: { at: [.66, .33], banners: ['', 'The forge roars!', 'Embers fall from the sky!'] },
+    phases: { at: [.66, .33], banners: ['', 'The forge roars. Watch the floor', 'Embers rain down. Keep moving'] },
     speed: [1, 1.06, 1.22],
     cooldownScale: [1, .85, .72],
     pause: [1.1, .95, .8],

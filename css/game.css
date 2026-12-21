@@ -23,7 +23,7 @@ canvas{display:block;touch-action:none}
 #dmg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .num{position:absolute;font:800 16px Inter;color:#fff;text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.6);transform:translate(-50%,-50%);white-space:nowrap}
 .num.big{color:#ffd36b;font-size:22px}.num.hurt{color:#ff6d82}.num.gold{color:var(--gold);font-size:14px}
-#banner{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:700 34px Cinzel,serif;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
+#banner{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:90vw;font:700 34px Cinzel,serif;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
 #banner.victory{top:18%;font-size:64px;letter-spacing:.06em;color:#ffd58a;text-shadow:0 0 24px rgba(255,190,90,.75),0 4px 18px #000;animation:victoryIn .9s ease-out both}
 @keyframes victoryIn{from{transform:translateX(-50%) scale(1.5);filter:blur(6px)}to{transform:translateX(-50%) scale(1);filter:none}}
 #dead{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,8,30,.6)}

@@ -37,6 +37,9 @@ body #wardrobe .sw button.natural,body #create #cDye.dye button.natural{backgrou
 #cClass button:disabled{opacity:.75}
 #cClass button:disabled span{color:#8fd6dd}
 #cClass button:disabled b{color:#d8eef0}
+/* POLISH: only playable classes show, so lay them out as one row of equal cards (menus.js sets --cols) */
+#classPick #cClass{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+#classPick #cClass button.cl:first-child{grid-row:auto;justify-content:flex-start}
 
 /* ---------- pause ---------- */
 #pause .panel > button.alt:not(#pQuit,#pTown){font-size:clamp(15px,1.15vw,20px)}

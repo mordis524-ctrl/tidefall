@@ -79,7 +79,7 @@ export function renderClassMaster(box, h, { town, pick, evolve }) {
     const shows = sideForm(h, id);
     const card = document.createElement('div'); card.className = 'cmCard' + (mine ? ' on' : '');
     card.innerHTML = `<b></b><small></small><p class="blurb"></p>
-      <p class="kit"><span>New ultimate:</span> ${shows.ultimate?.name || 'Coming soon'}<br><span>Skills:</span> ${shows.kit ? 'changed by this path' : 'your class skills for now'}</p>
+      ${kitLine(shows)}
       <button type="button"></button>`;
     card.querySelector('b').textContent = shows.title;
     card.querySelector('small').textContent = `Lv ${LINE_RULES.advanceLevel} ${b.advanced.title} → Lv ${LINE_RULES.evolveLevel} ${b.evolved.title}`;
@@ -90,13 +90,21 @@ export function renderClassMaster(box, h, { town, pick, evolve }) {
     else if (step === 'locked') { btn.textContent = `Level ${LINE_RULES.advanceLevel}`; btn.disabled = true; }
     else if (!q) { btn.textContent = 'In town only'; btn.disabled = true; }
     else {
-      btn.textContent = q.free ? `Become ${article(b.advanced.title)} ${b.advanced.title}` : `Switch · ${q.cost} gold`;
+      btn.textContent = q.free ? `Become ${article(b.advanced.title)} ${b.advanced.title}` : `Switch for ${q.cost} gold`;
       btn.disabled = (h.gold || 0) < q.cost;
       if (q.free) btn.classList.add('go');
       btn.onclick = () => pick(id);
     }
     cards.append(card);
   }
+}
+
+// POLISH: only say what a path really changes; nothing is shown for parts that aren't designed yet.
+function kitLine(f) {
+  const bits = [];
+  if (f.ultimate?.name) bits.push(`<span>New ultimate:</span> ${f.ultimate.name}`);
+  if (f.kit) bits.push('<span>Skills:</span> changed by this path');
+  return bits.length ? `<p class="kit">${bits.join('<br>')}</p>` : '';
 }
 
 // Which form a branch's side shows: your own branch shows its next form (evolved if you can evolve), the other

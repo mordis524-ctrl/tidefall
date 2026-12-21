@@ -8,7 +8,8 @@
 //   gender    the line's fixed gender in the alpha ('m' | 'f'); hero creation has no separate pick
 //   model     MODELS key of that form's body (Warrior: heroWarrior, the owner's model; stand-ins: heroF, heroMRobe)
 //   title     shown on the class-up title card ("Warrior" -> "Gladiator" -> "Champion")
-//   ultimate  placeholder for the form's new ultimate (designed later; the alpha keeps the class's current R)
+//   ultimate  the form's new ultimate { id, name } once designed; null until then (the alpha keeps the class's current R,
+//             and the Class Master shows no ultimate line)
 //   kit       per-form ability override, e.g. { R: 'gladiatorUlt', Q: 'brutalCleave' } (ABILITIES ids in
 //             js/data/abilityUpgrades.js). null = the class loadout from js/data/classes.js. Read by js/skills.js.
 //   powers    extra powers while in this form (POWER_NAMES), e.g. the Gladiator's dual wield (read by js/equip.js
@@ -17,7 +18,7 @@
 
 // MINIONS: Q Raise Skeleton, W Bone Rush, E Bone Armor, R Army of the Dead (js/data/abilityUpgrades.js)
 const NECRO_KIT = { Q: 'raiseSkeleton', W: 'boneRush', E: 'boneArmor', R: 'armyOfTheDead' };
-const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: { id: null, name: 'Coming soon' }, kit: null, powers: [], ...extra });
+const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: null, kit: null, powers: [], ...extra });
 
 export const CLASS_LINES = {
   warrior: {

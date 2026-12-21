@@ -1,3 +1,4 @@
 *.dye-preview.png
 __pycache__/
 *.hair-preview.png
+dist/

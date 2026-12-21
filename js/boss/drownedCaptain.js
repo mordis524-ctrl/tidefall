@@ -66,7 +66,7 @@ export function createDrownedCaptain(env) {
       e.face = ang; e.cds.Q = cd(q.cooldown);
     } else if (kind === 'W') {
       const w = K.W, n = w.columns[ph()];
-      sfx('roar'); toast('Tide surge! Get behind a column, on the side away from the sea!');
+      sfx('roar'); toast('Tide surge! Hide behind a column, away from the sea');
       // columns spread across the courtyard, one near you
       const spots = [];
       for (let i = 0; i < n; i++) for (let tries = 0; tries < 30; tries++) {
@@ -87,11 +87,11 @@ export function createDrownedCaptain(env) {
         looks.add(null, delay + .01, null, () => { play(k.look.splash, sx, sz, { level: lvl }); sfx('frostMist'); });
         looks.add(null, delay + .35, null, () => { if (boss && !boss.dead) env.summon(k.crew[Math.floor(rand(0, k.crew.length - .001))], sx, sz); });
       }
-      banner(n ? 'All hands! The crew climbs out of the tide!' : 'The crew is already here!');
+      banner(n ? 'The crew climbs aboard!' : 'His crew is already on deck');
       e.act = { kind, t: 0, end: .9 }; e.swing = .25; e.cds.E = cd(k.cooldown);
     } else if (kind === 'R') {
       const r = K.R; pendingR = false;
-      sfx('boss'); banner('Ghost Ship Broadside! Find the gaps!'); env.shake(.25);
+      sfx('boss'); banner('Broadside! Stand in the gaps'); env.shake(.25);
       // the ghost ship rises out of the air above the far end of the courtyard (top of the screen) and fires toward the sea
       const shipX = Math.max(-6, Math.min(6, p.x + rand(-3, 3))), shipZ = Math.max(-A.half - 1, p.z - 5.5);
       const total = r.rise + r.salvos * r.salvoEvery + r.warnSeconds + 2.2;
@@ -149,10 +149,10 @@ export function createDrownedCaptain(env) {
           if (a.snag) {
             props.crumble(a.snag); env.shake(.45); sfx('iceCrack');
             e.stun = Math.max(e.stun, K.snagStun.seconds); looks.dizzy(K.snagStun.dizzy, actorOf(e), K.snagStun.seconds);
-            expose(e, K.snagStun.seconds); banner('He slammed into the column!');
+            expose(e, K.snagStun.seconds); banner('Snagged on the column!');
             finish(e); e.gcd = K.snagStun.seconds + K.pause[ph()];
           } else {
-            a.stage = 'wrench'; a.t = 0; e.slam = null; expose(e, q.wrenchSeconds); toast('He wrenches his anchor free! Free hits!');
+            a.stage = 'wrench'; a.t = 0; e.slam = null; expose(e, q.wrenchSeconds); toast('He is hauling his anchor out. Board him');
           }
           return false;
         }
@@ -192,7 +192,7 @@ export function createDrownedCaptain(env) {
         }
       }
       if (a.t >= a.end) {
-        expose(e, r.saluteSeconds); toast('The Captain salutes his ship! Free hits!');
+        expose(e, r.saluteSeconds); toast('He stops to salute his ship. Cut him down');
         finish(e); e.gcd = r.saluteSeconds + K.pause[ph()];
       }
       return false;

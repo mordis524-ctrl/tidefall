@@ -44,7 +44,7 @@ export function createIceGiant(env) {
     if (boss.phase === 1 && f < K.phases.at[0]) enterPhase(2);
     if (boss.phase === 2 && f < K.phases.at[1]) enterPhase(3);
   }
-  function startBlizzard() { if (blizzard) return; blizzard = { t: 0 }; crustFx = looks.crust(K.blizzard.look.edge); toast('Stay off the creeping ice!'); }
+  function startBlizzard() { if (blizzard) return; blizzard = { t: 0 }; crustFx = looks.crust(K.blizzard.look.edge); toast('Ice creeps in from the edges. Stay off it'); }
   function stopBlizzard() { blizzard = null; crustFx?.remove(); crustFx = null; }
   const blizzardRadius = () => { const b = K.blizzard, k = Math.min(1, blizzard.t / b.shrinkSeconds); return b.startRadius + (b.endRadius - b.startRadius) * k; };
 
@@ -72,7 +72,7 @@ export function createIceGiant(env) {
     } else if (kind === 'E') {
       const k = K.E, n = Math.max(k.icicles[ph()], 6);
       looks.mood.play(k.look.mood, [.05, .1, .3], .34, .5, 3.2, .8);
-      sfx('roar'); toast('Icefall! Watch for the shadows');
+      sfx('roar'); toast('Icicles falling. Step out of the shadows');
       for (let i = 0; i < n; i++) {
         let tx, tz;
         if (i < k.aimed) { tx = p.x + rand(-1.2, 1.2); tz = p.z + rand(-1.2, 1.2); }
@@ -86,7 +86,7 @@ export function createIceGiant(env) {
       e.cds.E = cd(k.cooldown);
     } else if (kind === 'R') {
       const r = K.R; pendingR = false;
-      sfx('roar'); banner('Avalanche! Get in a golden circle!'); env.shake(.3);
+      sfx('roar'); banner('Avalanche. Find a gold circle'); env.shake(.3);
       looks.mood.play(r.look.mood, [.015, .049, .24], .58, .4, r.windup, 1.2);
       // safe circles: one near you, the others spread around the arena
       const safe = [];
@@ -143,7 +143,7 @@ export function createIceGiant(env) {
         mists.push({ x: a.x, z: a.z, r: .5, hit: false });
         looks.mistRing(w.look.mist, a.x, a.z, w.mist.speed, w.mist.maxRadius, w.mist.width, e.phase);
         expose(e, w.stuckSeconds);
-        toast('His hammer is stuck! Free hits!');
+        toast('His hammer is stuck in the ice. Hit him now');
       }
       if (a.landed && a.t >= w.windup + w.stuckSeconds) { e.slam = null; finish(e); }
       return false;
@@ -166,7 +166,7 @@ export function createIceGiant(env) {
         e.stun = Math.max(e.stun, r.dizzySeconds);
         looks.dizzy(r.look.dizzy, actorOf(e), r.dizzySeconds);
         expose(e, r.dizzySeconds);
-        toast('He landed dizzy! Free hits!');
+        toast('The fall left him dizzy. Get in close');
         finish(e); e.gcd = r.dizzySeconds + K.pause[ph()];
       }
       return false;
@@ -184,7 +184,7 @@ export function createIceGiant(env) {
       if (ch) {
         shatterChunk(ch); env.shake(.4); sfx('iceCrack');
         e.stun = Math.max(e.stun, K.chunkStun.seconds); looks.dizzy(K.R.look.dizzy, actorOf(e), K.chunkStun.seconds);
-        expose(e, K.chunkStun.seconds); banner('He crashed into the ice!');
+        expose(e, K.chunkStun.seconds); banner('Stunned by the ice. Strike');
         finish(e); e.gcd = K.chunkStun.seconds + K.pause[ph()];
       }
       return true;
