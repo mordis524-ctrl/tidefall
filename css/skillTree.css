@@ -58,3 +58,8 @@ html body:not(#_):not(#__) .stFoot .stAll:disabled{opacity:.4;cursor:default}
 /* the glass panel's moving water light is off behind the tree (the tree has its own night) */
 html body #inv[data-hub=skills] #skills .tgLight{display:none}
 html body #skillBody .stWrap p{text-transform:none}
+/* FULL SCREEN (owner, Dec 20, "Diablo style"): nothing in the tree changes the hero's look, so the Skills tab hides the
+   hero window and the tree takes the whole screen. */
+html body #inv[data-hub=skills]{--hubW:min(1560px,96vw);background:radial-gradient(130% 100% at 50% 45%,#140f0ae6,#07060df2 70%)}
+html body #inv[data-hub=skills] .sheet{display:none}
+html body #inv[data-hub=skills] #skills>.panel{height:min(calc(100vh - 90px),980px)}

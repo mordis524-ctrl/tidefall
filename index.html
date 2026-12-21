@@ -46,9 +46,10 @@
   <!-- STONES: one weapon with Tidestone sockets under the hero (js/stones/bagUi.js) -->
   <section class="sheet">
     <h3>Character <button id="invX" type="button" aria-label="Close">×</button></h3>
-    <div class="paperdoll"><div class="heroWin" id="heroWin" title="Drag to turn your hero"></div><div id="weaponCard" class="weaponCard"></div></div>
+    <div class="paperdoll"><div class="heroWin" id="heroWin" title="Drag to turn, scroll to zoom"></div></div>
   </section>
   <section class="pack">
+    <div id="weaponCard" class="weaponCard"></div><!-- HUB (Dec 20, owner): the weapon card lives on the Bag page so it never covers the hero -->
     <div class="stats" id="stats"></div>
     <div id="wallet"></div>
     <button hidden id="pastTreasure" type="button">Treasure waiting</button>

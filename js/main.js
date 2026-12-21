@@ -669,7 +669,7 @@ hub=createHub({inv,pages:{
   minions:{screen:'minionsPage',open:renderMinionPage},
   looks:{screen:'wardrobe',open:()=>looks.wardrobe(hero,$('wardrobeBody'),()=>{saveNow();})},
 },onTab(id){if(id!=='pets')stage.preview(null);hideTip();if(id==='bag')renderInv();
-  if(inv.classList.contains('open'))requestAnimationFrame(showSheetStage);}});   // the hero window moves when the right page changes width
+  if(inv.classList.contains('open'))requestAnimationFrame(()=>{if(hub.tab==='skills')stage.hide();else showSheetStage();});}});   // the hero window moves when the right page changes width; the Skills tab is full screen (no hero window)
 function openHub(tab){if(!inv.classList.contains('open'))toggleInv(true);if(inv.classList.contains('open'))hub.select(tab);}
 function hubKey(tab){if(!inv.classList.contains('open'))openHub(tab);else if(hub.tab===tab)toggleInv(false);else hub.select(tab);}
 // Minions tab: who is up right now and how many the hero can raise (living list from js/minions/minionRules.js)

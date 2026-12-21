@@ -27,6 +27,7 @@ const abilityPic = id => SKILL_ICONS[id] ? skillIconUrl(SKILL_ICONS[id]) : `asse
 
 let selId = null;   // the selected crystal survives a redraw (learning re-renders the tree)
 let pending = null; // a learn's sparkle burst, played on the redrawn tree
+let hoverId = null; // desktop: the crystal under the mouse (its bubble comes back after a redraw)
 
 export function renderTree(box, h, { town, slots, act, sfx }) {
   const col = TREE_COLORS[h.cls] || TREE_COLORS.warrior;
@@ -162,16 +163,18 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     }
     wire(g, n);
   }
-  if (selId) { const n = nodes.find(q => nodeId(q) === selId); if (n) { markSel(n); requestAnimationFrame(() => show(n)); } else selId = null; }
+  // touch keeps a tapped crystal selected; on desktop the bubble only follows the mouse (owner: a stuck bubble blocks what you reach for)
+  if (touch() && selId) { const n = nodes.find(q => nodeId(q) === selId); if (n) { markSel(n); requestAnimationFrame(() => show(n)); } else selId = null; }
+  else if (hoverId) { const n = nodes.find(q => nodeId(q) === hoverId); if (n) requestAnimationFrame(() => show(n)); }
   if (pending) { const n = nodes.find(q => nodeId(q) === pending.id), big = pending.big; pending = null; if (n) requestAnimationFrame(() => burst(n, big)); }
 
   // ---------- input ----------
   function wire(g, n) {
-    g.addEventListener('click', e => { e.stopPropagation(); selId = nodeId(n); markSel(n); show(n); });
+    g.addEventListener('click', e => { e.stopPropagation(); if (!touch()) return; selId = nodeId(n); markSel(n); show(n); });
     g.addEventListener('dblclick', e => { e.stopPropagation(); go(n, 'learn'); });
     g.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); go(n, 'back'); });
-    g.addEventListener('mouseenter', () => { if (!touch()) show(n); });
-    g.addEventListener('mouseleave', () => { if (!touch()) show(selId && nodes.find(q => nodeId(q) === selId)); });
+    g.addEventListener('mouseenter', () => { if (!touch()) { hoverId = nodeId(n); show(n); } });
+    g.addEventListener('mouseleave', () => { if (!touch()) { hoverId = null; show(null); } });
   }
   svg.addEventListener('contextmenu', e => e.preventDefault());
   svg.addEventListener('click', () => { selId = null; markSel(null); show(null); });
