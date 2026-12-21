@@ -1,0 +1,46 @@
+import {DOORS,lit} from '../data/bellwakeDoors.js';
+import {doorLook} from './doorLooks.js';
+
+// Discover at the foot of the lighthouse. Only the opening itself starts a run.
+// Latch a failed save until the player steps back out, so we never spam storage.
+export function doorways({hero,player,st,enter,save,toast,sfx,scene,circles}){
+  const gates=DOORS.map(d=>{
+    const [x,z]=d.at,look=doorLook(d);
+    scene.add(look.root);
+    for(const side of [-1,1])circles.push({x:x+side*3.15,z,r:1.08});
+    circles.push({x:x-5,z:z+1.65,r:.83});
+    return {d,look,blocked:false};
+  });
+  function poll(){
+    const h=hero();
+    if(!h||st.dead||st.jump)return;
+    for(const gate of gates){
+      const {d,look}=gate,dx=player.position.x-d.at[0],dz=player.position.z-d.at[1];
+      if(dx*dx+dz*dz>49){gate.blocked=false;continue;}
+      const inside=Math.abs(dx)<1.82&&Math.abs(dz)<1.24;
+      if(gate.blocked){
+        if(!inside&&lit(h,d.id))gate.blocked=false;
+        continue;
+      }
+      if(!lit(h,d.id)){
+        h.doorLights??={};
+        h.doorLights[d.id]=true;
+        if(!save()){
+          delete h.doorLights[d.id];gate.blocked=true;
+          toast('Could not save the waypoint. Step away and try again.');continue;
+        }
+        look.ignite();sfx('reveal3');toast(d.name+(d.open?' lit':' lit · Now reachable from town'));
+      }
+      if(inside)gate.blocked=!enter(d.id);
+    }
+  }
+  function update(t){
+    const {x,z}=player.position;
+    for(const {d,look} of gates){
+      const dx=x-d.at[0],dz=z-d.at[1];
+      look.root.visible=dx*dx+dz*dz<45*45;
+      if(look.root.visible)look.update(t,lit(hero(),d.id),dx,dz);
+    }
+  }
+  return {poll,update};
+}

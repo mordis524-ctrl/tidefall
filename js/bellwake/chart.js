@@ -1,8 +1,11 @@
+import {finds} from '../data/valeFinds.js';
+import {avenue,court} from '../data/larkglass.js';
+import {DOORS,lit,reachable} from '../data/bellwakeDoors.js';
 import {square,letters,folk} from './story.js';
 import {encounters} from './events.js';
 import {paint as p,kites,posts,camps,roads,brook,region,mouth,dist} from '../zones/bellwake.js';
 
-export function chart({player,hud},journey){
+export function chart({player,hud,hero},journey){
   const map=document.createElement('canvas'),s=journey.state,g=map.getContext('2d');
   map.width=420;map.height=518;
   map.style.cssText='position:fixed;top:12px;right:15px;width:clamp(166px,26vh,226px);z-index:6;filter:drop-shadow(0 4px 6px '+p.ink+'88)';
@@ -10,11 +13,16 @@ export function chart({player,hud},journey){
   document.body.append(map);
   function post(e){
     const r=map.getBoundingClientRect(),x=(e.clientX-r.left)*324/r.width-162,z=(e.clientY-r.top)*324/r.width-162;
-    return posts.findIndex(a=>dist(x,z,a)<13);
+    return DOORS.find(d=>dist(x,z,d.at)<10)??posts.findIndex(a=>dist(x,z,a)<13);
   }
-  map.onpointerdown=e=>{e.stopPropagation();const i=post(e);if(i>=0)journey.visit(i);};
+  map.onpointerdown=e=>{e.stopPropagation();const i=post(e);if(typeof i==='number'&&i>=0)journey.visit(i);};
   map.onmousemove=e=>{
-    const i=post(e);map.title=i<0?'Red flags guard bells. Find all four to weaken Orison.':posts[i][2]+(s.known.has(i)?' · Travel at a bell':' · Undiscovered');
+    const i=post(e);
+    if(typeof i==='object'){
+      map.title=i.name+(reachable(hero(),i.id)?' · Travel from town':' · Walk through to enter');
+      map.style.cursor='default';return;
+    }
+    map.title=i<0?'Red flags guard bells. Find all four to weaken Orison.':posts[i][2]+(s.known.has(i)?' · Travel at a bell':' · Undiscovered');
     map.style.cursor=s.near>=0&&s.known.has(i)?'pointer':'default';
   };
   function disc(x,z,r,c){
@@ -27,10 +35,14 @@ export function chart({player,hud},journey){
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,420,518);
     g.translate(210,210);g.scale(420/324,420/324);
     disc(0,0,158,p.ink);disc(0,0,155,p.sun);disc(0,0,152,p.roof);disc(0,0,134,p.shallows);disc(0,0,131,p.moss);
-    for(const list of [brook,roads]){
+    for(const list of [brook,[...roads,...avenue]]){
       g.strokeStyle=list===brook?p.glass:p.dust;g.lineWidth=list===brook?7:2.3;
       for(const [a,b,c,d,e,f] of list){g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(c,d,e,f);g.stroke();}
     }
+    const [cx,cz]=court;
+    g.fillStyle=p.ink;g.fillRect(cx-10,cz-6,20,13);
+    g.fillStyle=p.sun;
+    for(const i of [-1,0,1])g.fillRect(cx+i*6-2,cz-(i?7:12),4,i?12:17);
     for(const c of camps)if(!s.claimed.has(c.id)){
       if(c.title){
         const [u,v]=c.x<-160?mouth:[c.x,c.z];
@@ -41,11 +53,21 @@ export function chart({player,hud},journey){
     for(const [name,at] of s.instruments)if(dist(x,z,at)<24&&!s.heard.has(name)){
       disc(...at,5,p.ink);disc(...at,3.6,p.light);
     }
+    for(const f of finds)if(s.finds.has(f.id)){
+      g.save();g.translate(...f.at);g.rotate(Math.PI/4);
+      g.fillStyle=p.ink;g.fillRect(-5,-5,10,10);
+      g.fillStyle=p.aqua;g.fillRect(-3,-3,6,6);g.restore();
+    }
     for(const i of s.freed){const [a,b]=kites[i].end;disc(a,b,4.7,p.ink);disc(a,b,3.4,p.rose);}
     posts.forEach(([a,b],i)=>{
       disc(a,b,8.3,p.ink);disc(a,b,6,s.known.has(i)?p.sun:p.paper);
       if(!s.known.has(i))disc(a,b,4,p.roof);
     });
+    for(const {at:[u,v],id,light} of DOORS){
+      g.fillStyle=p.ink;g.beginPath();g.roundRect(u-9,v-10,18,18,[9,9,1,1]);g.fill();
+      g.fillStyle=light;g.beginPath();g.roundRect(u-6,v-7,12,13,[6,6,0,0]);g.fill();
+      g.fillStyle=lit(hero(),id)?p.sun:p.ink;g.fillRect(u-3,v-3,6,9);
+    }
     if(!s.won){
       g.fillStyle=p.sun;g.beginPath();g.moveTo(-12,-110);g.lineTo(-5,-104);g.lineTo(0,-115);
       g.lineTo(5,-104);g.lineTo(12,-110);g.lineTo(9,-98);g.lineTo(-9,-98);g.fill();
@@ -75,7 +97,7 @@ export function chart({player,hud},journey){
       s.near>=0?(s.known.size>1?'Click gold to travel':'Find bells on foot'):
       s.won?'The crown is quiet':s.bells===4?'Orison waits north':'Flags weaken Orison';
     g.fillText(hint,0,216,298);
-    const name=inTown?'Twicewelcome':s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
+    const name=dist(x,z,court)<20?'Larkglass Castle':inTown?'Twicewelcome':s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
     if(name!==label||s.active||s.won){label=name;hud(s.won?'Cleared':s.active?'Orison':name);}
   };
 }

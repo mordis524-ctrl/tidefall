@@ -59,6 +59,9 @@ function fillDefaults(h, bosses = []) {
     collection: {}, currency: { starseeds: 0, petals: 0 },
   };
   for (const k in d) if (h[k] === undefined) h[k] = d[k];
+  // DOORS: the lamps in Bellwake Vale unlock dungeons per hero. Heroes from before the lamps (no doorLights yet) keep
+  // what the old rule had opened for them: beating any boss opened the Ice Caverns and the Ember Depths.
+  h.doorLights??=h.bossKills>0?{iceCaverns:true,emberDepths:true}:{};
   h.currency??={};
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
   h.overflow??=[];

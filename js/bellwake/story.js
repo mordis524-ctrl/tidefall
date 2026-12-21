@@ -2,13 +2,13 @@ import {paint as p,dist} from '../zones/bellwake.js';
 
 export const square=[-40,44];
 export const folk=[
-  {name:'Pella · baker',at:[-35,47],color:p.rose,
+  {job:'baker',name:'Pella · baker',at:[-35,47],color:p.rose,
     line:'Welcome home! Two buns, as usual. One for you, and one for… Oh. Is she still outside?',
     after:'Two buns again tomorrow. This time she can pick her own filling.'},
-  {name:'Wick · cobbler',at:[-46,46],color:p.tile,
+  {job:'cobbler',name:'Wick · cobbler',at:[-46,46],color:p.tile,
     line:'Someone left a pair of shoes on my step. Worn through on the insides. The soles have never touched the road.',
     after:'She took the red ones. I stitched a little map inside each toe.'},
-  {name:'Nim · bell keeper',at:[-40,40],color:p.violet,
+  {job:'keeper',name:'Nim · bell keeper',at:[-40,40],color:p.violet,
     line:'At a fork, the bell catches the step you almost took. We keep the little sounds in jars. Lately, they’ve been asking for breakfast.',
     after:'I used to hear a hundred feet in there. Now I can pick out her laugh.'}
 ];

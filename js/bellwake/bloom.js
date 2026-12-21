@@ -44,13 +44,13 @@ function cards(){
   }
   return {add,bake};
 }
-export function orchard(pal,seed){
+export function orchard(pal,seed,density=108){
   const r=stream(seed),sprays=cards(),limbs=[];
   for(let i=0;i<9;i++){
     const a=i*2.4+r()*.42,d=i===8?.31:1.39+r()*.65,x=Math.cos(a)*d,z=Math.sin(a)*d;
     const y=3.1+i*.195+r()*.38,s=1.03+r()*.32;
     limbs.push([x,y,z]);
-    for(let j=0;j<108;j++){
+    for(let j=0;j<density;j++){
       const h=r()*2-1,b=j*2.4,u=Math.sqrt(1-h*h),nx=u*Math.cos(b),nz=u*Math.sin(b);
       const depth=.46+.56*Math.pow(r(),.44),k=depth*s;
       const value=.26*(y-3)+.65*h+.16*(nz-nx)+.45*(depth-.8)+r()*.23;

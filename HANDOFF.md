@@ -1,5 +1,20 @@
 # Handoff
 
+## 2026-12-21 - Claude (Opus 5.6): town meadow grass, new basalt pillars, Bellwake castle and doors merged
+- **Town grass: 4 -> 9.** `grassAndFlowers` in Applebell Green is now `meadowGrass` with `look:'clumps'`. New options: `keepClear` (clumps wait until the zone is built, then shrink or stay away from paths, stalls, fences and anything solid), `avoid` (rabbit pen, ponds), `fill` (extra clumps from the piece's own random). The shared zone random is untouched, so nothing else in town moved. Blades now go darker inside shadows (`shadedCards`, js/kit/townLook.js; color `inShade` in js/data/townLooks.js). Draw calls +1 per view (278 -> 279 at the start spot, 316 -> 317 at the busiest).
+- **`basaltPillar`: 5 -> 9** (js/kit/basaltPillar.js, colors and steps in js/data/basaltLook.js). A honeycomb bundle stepping down toward the camera, worn light edges, glowing cracks, chips and warm light at the foot, small amethysts on some; thin pillars are a stack of three. Same height, radius and circle collider. The plain columns in the lava round every Ember room and the caldera (`basaltRim`, `runFloor`) use the same look, same spots and sizes (`addLavaColumn`).
+- **The Bellows Ring: 8.5 -> 9. The Split Forge: 7.5 -> 9.** Decor lists unchanged. Draw calls: Bellows 123 -> 132, Split Forge 104 -> 113 (hero stood 2.6 m further left in the after shot), Forge Tyrant arena 220 -> 228. Triangles about 240k -> 435k in the Bellows Ring.
+- **Lava fix:** a hard dark line across the lava near far rooms (one lava sheet hid the glows, the next did not) is gone (`renderOrder` in js/kit/emberLook.js).
+- **Merged chat/bellwake-castle** (includes chat/bellwake-doors). Only HANDOFF.md conflicted; both sides kept. Claude's ratings: castle and views 9, courtyard fight 8.5, doors 9, finds 8.5, world bosses 8.
+- **Unlock rules (owner):** heroes from before the lamps keep the Ice Caverns and Ember Depths if they had beaten a boss (one-time step in `fillDefaults`, js/save.js, writes `hero.doorLights`). The Drowned Keep is open to everyone (`open:true` in js/data/bellwakeDoors.js; `reachable()` is the travel rule, `lit()` is only the lamp). New heroes unlock Ice and Ember at their lamps in Bellwake, no longer by beating a boss.
+- **Tests (headless, software renderer):** `node tools/check-runs.mjs` at 200 and 1000 seeds all good; lint clean; no page errors in the title, town, builder, all three runs, five more Ember rooms, wave mode and 9 Bellwake spots. Saved heroes checked at the portal: old hero with boss kills sees all four places, hero with none sees Bellwake and the Keep, hero who lit only Ember sees Bellwake, Keep and Ember. Watch -> Orren -> dawn ending ran through with forced kills; Brasscap paid its Ember Stone III.
+- **Needs owner review:** frame rate on the PC (town, Bellows Ring, castle), Orren and giant fight balance by hand. In the castle gate and courtyard the two front towers cover part of the view.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=6&room=1
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=12&room=1
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=spire
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=court&lvl=12
+
 ## 2026-12-21 - Claude (Opus 5.6): clumped meadow grass, The Bellows Ring and The Pine Shelf
 - **Meadow grass, clumped version (test page only, town unchanged): 8.5 -> 9.** `meadowGrass` takes `look: 'clumps'` (`addMeadowClumps`, js/kit/townLook.js); the default `scatter` is the version from earlier today, unchanged. Full clumps of slim blades with bare ground between them, tipped back toward the game camera, dark teal feet to sunlit tips, a soft shade pool under each clump, flowers of one color family per clump, small loose tufts in the gaps. Numbers and colors: `MEADOW_CLUMPS` (js/data/townLooks.js). Same spots option list, `keepRng` still holds. Creator menu: Whole zone, Meadow grass (clumps). Two attempts used.
 - **The Bellows Ring (live): 7.5 -> 8.5, below the 9 target.** Brass foundry seal round the vent, basalt in stacks of different heights, two small violet obsidian fans as the cool accent, mushrooms, cracks outside the seal. Two look attempts used.
@@ -12,6 +27,54 @@
   https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=6&room=1
   https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&seed=3&room=1
 
+## 2026-12-21 · ChatGPT · Larkglass Castle (chat/bellwake-castle)
+
+Started from chat/bellwake-doors at 5cb014c and merged main through 3c57823. Claude reviews before merge. Exploration notes and sources are in [bellwake-exploration.md](docs/design/bellwake-exploration.md). No purchased assets, Meshy calls or changes to Claude’s reserved files.
+
+1. **Castle 8.8/10.** From Threewinds take the raspberry banners northeast to the gate (49, −83). Larkglass Castle fills the existing headland around (49, −94). Nine spires, a rotating sun dial, a tiled hour court and ten lantern trees with 1,458 flower clusters per crown. The court and avenue paint with the terrain tiles. The castle builds within 55 m or on a lookout, then unloads beyond 78 m. The flat coastline could use a little more depth.
+2. **Views 9/10.** Stand still on the gold rings (22, −18) and (35, −48) for half a second. Moving cancels. The camera returns to its normal pose between draws so click steering keeps working.
+3. **Castle life 8.5/10.** Visit Vessa (27, −32), read the receipt (43, −55) and watch book (58, −81). Clear the approach, enter the courtyard, beat the three Lacquer Watch enemies and walk to the dial. Orren paints crossing clock hands and a ring with a safe centre. Win to release the choir and change Vessa’s greeting. The encounter uses the same enemy, XP and Tidestone systems without claiming Orison’s victory.
+4. **World bosses 8.5/10.** Brasscap the Burrower (−62, −7), level 26, guards an Ember Stone III. Mistralune (41, 45), level 38, guards a Storm Stone IV. Their patrols span 14 by 10 metres. A warning at 16 m precedes a 2.2 second grace period and a painted wind-up. Run more than 12 m from an attacking giant to interrupt it and reset its health. The ferry, bell posts, doors and Twicewelcome have exclusion zones. Both giant rewards use the existing pouch.
+5. **Seven finds 8.5/10.** No chart mark until discovery. The paper flotilla (−25, 105) points north to a hidden tin between three foxes (−24, 69). Step on one, two, then three lights at the honeycomb scale (−63, 37). Stand still in the listening lily (−23, −44) for two seconds. Look for airborne fish in the brook (67, −19) and snow under glass (−68, −81). Pass through the backwards gate (25, −67) heading south. The paper boats and fish are story and scenery. Five finds pay loot. Finds and victories follow the existing per-expedition rules and survive a retry.
+
+**Test links after merge** · On the branch use the same queries on a local HTTP server. The optional valeSpot parameter is for ?play Testers and only changes the initial position.
+
+- [Normal play](https://mordis524-ctrl.github.io/tidefall/?play) · [Town](https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen) · [Ferry](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake)
+- [First view](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=view) · [Second view](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=spire) · [Vessa](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=vessa) · [Gate](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=gate) · [Courtyard](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=court&lvl=12)
+- [Brasscap](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=26) · [Mistralune](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=38)
+- [Flotilla](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mail) · [Foxes](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=foxes) · [Honeycomb](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=steps) · [Lily](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=lotus) · [Shoal](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=drift) · [Snow](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=glass) · [Backwards gate](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=arch)
+
+**Checks**
+
+- Headless Chromium, SwiftShader, pinned Three.js 0.170.0 served locally. Clean browser loads for the ferry, normal play and Applebell Green. Separate review run started at the first lookout, activated Twicewelcome, lit all three doors on the Tester and spawned Orison.
+- Inspected both views, the gate, court, a clock attack, a giant and a discovery. Automated gameplay checks used position jumps, skipped intermediate draws and triggered kills through the game’s kill handler. Saw the NPC and both notes, the three guards, Orren, changed ending dialogue, both patrols at hero level 40, retreat and both guaranteed stone keys in the pouch. Triggered all seven finds, including incorrect approaches first.
+- Local rules checks covered the road and gate, loading and unloading, camera timing and movement cancellation, clock hit areas, fixed giant stats at hero levels 1 and 50, sanctuary locations, escape during wind-up, puzzle resets and once-only rewards. Syntax checked the changed modules.
+
+**Draw calls per frame** · Chromium at 896×504. Median of five full frames per spot, renderer.info across all passes including shadows and postprocessing. Same tester and jump order on the merged doors base (7526887) and this branch. Camera framing and active enemies change with the content.
+
+| Location | Before | After |
+| --- | ---: | ---: |
+| Petal Ferry | 177 | 177 |
+| Court (44, −94), now with three Watch enemies | 80 | 106 |
+| Back out to the gate (49, −81), Watch and existing road camp both active | 78 | 137 |
+
+The two lookout snapshots measured 182 and 151 calls. They have no equivalent camera on the old build. These are draw counts, not FPS.
+
+**Needs owner review**
+
+- Please play the approach on PC and check frame pacing, especially pulling the Watch back to the road camp. Check the two lookouts at your usual zoom and resolution. Software rendering cannot establish gaming PC performance.
+- Check unassisted fight balance, nameplate overlap at close range and whether the warning gives enough time on a fast build. I did not fight through the full route manually, finish Orison or Twicewelcome, retest saved-hero persistence, enter the dungeons or test mobile. Only the first review deep link was loaded directly. The other sites were reached with the position test harness.
+- The castle is an outdoor court. Vessa shares an existing resident outfit and Orren uses a tinted Titan. A bespoke clockwork warden with a birdcage chest would make the mystery more legible if an original model becomes available.
+
+## 2026-12-21 - ChatGPT · Bellwake doors (chat/bellwake-doors)
+
+- **8.7/10.** The expedition portal in Applebell Green offers Bellwake from the start. Approach a lighthouse within seven metres to save its shortcut on that hero (`doorLights`). Walk between the pillars to fade straight into the normal run. Old heroes can resume their saved zone. Boss kills still govern Hard, but never light a door.
+- Follow the arch marks on the chart. The Keep (19, 74) branches off the eastern ferry road, Ice (−67, −62) is east of Whisper Shell, and Ember (75, 7) is north of Saffron Mill. Positions, approaches and palettes live in `js/data/bellwakeDoors.js`. Twicewelcome uses unarmed, dyed, animated character models with individual headwear. The Vale's seven bell stops and story still reset between visits.
+- **Test persistence with a saved hero** at https://mordis524-ctrl.github.io/tidefall/ after merge. Reach a lamp, use Pause → Return to town, then check the expedition portal. Quick links use disposable Testers and start fresh on navigation.
+- Quick checks after merge • https://mordis524-ctrl.github.io/tidefall/?play • https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake • https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen
+- Run starts • https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep • https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns • https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths
+- Chromium with SwiftShader, pinned Three.js served locally. All three quick links loaded without uncaught page errors. Standalone Bellwake rendered all three doors and villagers. Checked discovery and failed-save rollback for all doors in rules tests. With intermediate draws skipped, a saved hero visited the Vale from town, unlocked Keep, returned to town, lit Ice and Ember, and entered the Ember run. Separate travel UI check at 1280×720 with a saved hero verified all four cards and the Ice fade and arrival data.
+- **Needs owner review** • Switching pages quickly in the browser tests logged GLTFLoader blob texture failures (four during the town → Bellwake switch). Standalone Bellwake was clean. The full test timed out on the second town return, from Ember. Please check transitions and GPU pacing on PC. Tests moved the hero to the approaches and did not play whole runs. Claude to review before merge.
 ## 2026-12-21 - Claude helper (shuffle): shuffled dungeon rooms
 - **What changed:** every dungeon run (Drowned Keep, Ice Caverns, Ember Depths) now picks its rooms fresh on each trip, Hades style, from hand-made rooms. Each run has a room pool and a plan in `js/data/runs.js`: 3 or 4 fight rooms (the 4th is a coin flip; a horde room can take a fight slot), then the elite room, the treasure room and the boss. New `js/runs/runPicker.js` picks one room per slot from the page's seed (no repeats, no two same-shape rooms back to back), picks each turn between rooms, lays the run out and rerolls the turns (then the rooms) until no rooms cross or crowd. Boss arenas stay fixed; the treasure room always sits straight in front of the boss door.
 - **Difficulty comes from the slot:** room level = its place in the plan (fight rooms 1, 2, 3, 4; elite next; treasure same as elite; boss 5). The first room plays at most 2 waves, big enemies (Brute, Titan, Colossus, Crab, Salamander) stay out of early rooms (`heavy`), and a level 5 room adds 1 enemy per wave (`SLOT_RULES`).

@@ -49,7 +49,7 @@ Ratings are how each looks today (1-10), judged at the game camera and close up 
 | # | Piece (kit name, file) | Where / how many | Now | What to change |
 |---|---|---|---|---|
 | 1 | Green tree (`townSmallTree` -> `addGreenTree`, js/kit/greenTree.js) | Town, about 70 copies | 5.5 | **Prototype done: `groveTree` (js/kit/groveTree.js), 8.5.** Swap it in once the owner likes it (it is about 1.4x wider; check the two arrival-path trees and the border rows, use `density:.6` far out). |
-| 2 | Grass and flower bits (`grassAndFlowers`, js/kit.js) | Every grassy zone, hundreds | 4 | **Prototype done: `meadowGrass` (js/kit/townLook.js), 8.5; with `look:'clumps'`, 9.** Was: three-sided green cones and icosahedron "flowers". Replace with painted blade cards (3-5 blades per card, dark base -> light tip, ramp by height) and 5-petal flower cards (reuse `paintBlossoms` style), part `leaves` for wind. Colors from the zone look. |
+| 2 | Grass and flower bits (`grassAndFlowers`, js/kit.js) | Every grassy zone, hundreds | 4 | **Live in town (Dec 21): `meadowGrass` with `look:'clumps'` (js/kit/townLook.js), 9.** The Drowned Keep zone still uses the old one. Was: three-sided green cones and icosahedron "flowers". Replace with painted blade cards (3-5 blades per card, dark base -> light tip, ramp by height) and 5-petal flower cards (reuse `paintBlossoms` style), part `leaves` for wind. Colors from the zone look. |
 | 3 | Lamp post (`townLampPost`, js/kit/townKit.js) | Town, 26 | 6 | **Prototype done: `lanternPost` (js/kit/townLook.js), 9.** Was: good glow, blocky body. Give the lantern a painted paper/glass texture (blossom `paper`), a tapered cap with a gold finial, a short chain so it can bob in `ctx.anim.lanterns`, a hanging flower basket on some, keep the ground glow pool. |
 | 4 | Flower bed (`townFlowerBed`, townKit `flowers()`) | Town, about 37, plus every stall and cottage | 4.5 | **Prototype done: `flowerPlanter` (js/kit/townLook.js), 9** (stalls and cottages still use the old `flowers()`). Was: green balls and tiny lumps. Use the leaf card + flower cards with a ramp, a wood-grain planter (canvas grain like the blossom bark), soil darker at the rim, a few fallen petals on the path. |
 | 5 | Cobblestone lanes (`townCobblestonePath`) | The town floor you walk on | 7 | Already good (painted wash, warm stones). Add a slight per-stone value ramp, a few moss and petal bits in the joints near verges, small round bevels on edge stones. |
@@ -58,6 +58,8 @@ Ratings are how each looks today (1-10), judged at the game camera and close up 
 | 8 | Fence (`townFenceSegment`) | Town pens and paths, about 46 | 5 | Plain boxes. Slightly crooked posts, wood-grain texture, tufts and a flower at the post feet, gold caps keep. |
 | 9 | Bench (`townBench`) | Town plaza, 5 | 5 | Plain boxes. Curved backrest, armrests, grain texture, a cushion or a cat as the accent, fallen petals under it. |
 | 10 | Shore and causeway rocks (`shoreRocks`, keep rocks) | Drowned Keep, all around the rooms | 5 | Plain grey low-poly lumps. Toon rock with a top-light value ramp (vertex colors), moss caps in the zone's verge color, foam ring where they meet the water. |
+
+Also done (Dec 21): `basaltPillar` and the lava columns of the Ember zones (js/kit/basaltPillar.js), 5 -> 9.
 
 ## Order of work suggested
 1. Owner looks at `look-test.html` and says yes/no to the grove tree.

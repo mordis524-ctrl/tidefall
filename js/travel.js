@@ -8,17 +8,17 @@ import { TIERS } from './data/scaling.js';   // SCALING: the Normal / Hard toggl
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
 import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
+import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
+
 export const TOWN_ID='applebellGreen';
 export const DESTINATIONS=[
   {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'bell'},
-  {id:'drownedKeep',name:'The Drowned Keep',line:'Storm-worn ruins and the Drowned Captain.',icon:'anchor'},
-  {id:'iceCaverns',name:'Ice Caverns',line:'Frozen passages lit by ancient crystals.',icon:'snowflake'},
-  {id:'emberDepths',name:'Ember Depths',line:'An obsidian foundry above rivers of fire.',icon:'flame'}
+  VALE_ROUTE,...DOORS // OPENWORLD: lamps replace the old Captain gate
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
 export const zoneForHero=h=>destinationOf(h?.zone)?.id||TOWN_ID;
 export function isUnlocked(id,h){
-  return !!destinationOf(id)&&(!['iceCaverns','emberDepths'].includes(id)||(h?.bossKills||0)>0);
+  return id===TOWN_ID||id===VALE_ROUTE.id||reachable(h,id); // OPENWORLD: hero-specific
 }
 export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
@@ -56,9 +56,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   },true);
 
   // A fixed-destination portal offers its route; the hub's choose portal has all routes.
-  function status(dest,portal,h){
-    if(dest.id===zone.id)return 'You are here';
-    if(!isUnlocked(dest.id,h))return 'Defeat the Drowned Captain to unlock';
+  function status(dest,portal){ // OPENWORLD: current zone and unlit routes are omitted
     if(portal.destination!=='choose'&&dest.id!==portal.destination)return 'Choose at the town portal';
     return '';
   }
@@ -84,7 +82,8 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function render(portal,h){
     cards.replaceChildren();
     for(const dest of DESTINATIONS){
-      const reason=status(dest,portal,h),button=document.createElement('button');
+      if(!isUnlocked(dest.id,h)||dest.id===zone.id)continue; // OPENWORLD: list only discovered routes
+      const reason=status(dest,portal),button=document.createElement('button');
       button.type='button';button.className='travelCard '+dest.id;
       button.disabled=!!reason;
       const icon=document.createElement('span');icon.className='travelIcon';icon.innerHTML=drawIcon(dest.icon);icon.setAttribute('aria-hidden','true');
@@ -99,7 +98,8 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   }
   // SCALING: ' · Hard' when the card's zone plays above Normal, or why it doesn't.
   function tierNote(id,h){
-    if(id===TOWN_ID)return '';const want=h.scaling?.tier||TIER_IDS[0],got=tierFor(h,id);
+    if(id===TOWN_ID||id===VALE_ROUTE.id)return ''; // OPENWORLD: no dungeon tier hint for the Vale
+    const want=h.scaling?.tier||TIER_IDS[0],got=tierFor(h,id);
     if(got!==TIER_IDS[0])return ' · '+TIERS[got].name;
     return want!==TIER_IDS[0]&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
   }

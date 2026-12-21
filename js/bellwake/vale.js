@@ -1,3 +1,14 @@
+import {finds} from '../data/valeFinds.js';
+import {discoveries} from './finds.js';
+import {wanderers} from '../boss/valeGiants.js';
+import {giants} from '../data/valeGiants.js';
+import {aviary} from './aviary.js';
+import {clues} from '../data/larkglassWatch.js';
+import {overlooks,signs} from './overlooks.js';
+import {court,perches} from '../data/larkglass.js';
+import {castle,reserved,lanternTrees} from './larkglass.js';
+import {DOORS} from '../data/bellwakeDoors.js';
+import {doorways} from './doors.js';
 import {village} from './story.js';
 import {villageLooks,clearVillage} from './villageLooks.js';
 import {dialogue} from './dialogue.js';
@@ -39,6 +50,7 @@ const lily=carve(o=>{
     if(i%2)o('puff',P.rose,x,.17,z,.18,.15,.18);
   }
 });
+const byGate=(x,z)=>DOORS.some(d=>dist(x,z,d.at)<9);
 const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
   const [x,z]=along(r,t),[a,b]=along(r,t+.01),f=3.22*(i%2?1:-1)/Math.hypot(a-x,b-z);
   return [x+(b-z)*f,z-(a-x)*f];
@@ -64,18 +76,20 @@ function tile(i,j,clearings,bitmap){
     const m=new T.Matrix4().makeRotationY(yaw);m.scale(new T.Vector3(s,s,s));m.setPosition(a,0,b);list.push(m);
     if(foot)add(shadow,a,b,foot*s);
   }
+  signs(insideTile,add);
+  lanternTrees(insideTile,add,crowns);
   for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
-  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16)add(torch,a,b,1,a>0?Math.PI:0,.45);
+  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b))add(torch,a,b,1,a>0?Math.PI:0,.45);
   for(let k=0;k<202;k++){
     const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
     if(!inside(a,b)){
       if(dist(a,b,grotto)<21||Math.abs(Math.hypot(a,b)-135)<4)add(crag,a,b,s*(a<-160?3.9:1.5),R()*6);
       continue;
     }
-    if(Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
+    if(reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
-    if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
+    if(k<22&&!giants.some(g=>dist(a,b,g.at)<10)&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
       const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
     }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(pal.cushion,a,b,s,R()*6,1.39);
@@ -131,16 +145,19 @@ function terrain({scene,circles,player},clearings){
     const {x,z}=crossing||player.position,u=Math.round(x/8),v=Math.round(z/8),key=u+','+v;
     if(last!==key){
       last=key;queue=[];
+      // Warm the backdrop only while approaching a lookout.
+      const viewing=!crossing&&near(x,z,perches,14);
+      const backdrop=(i,j)=>viewing&&i>=0&&i<=2&&j>=-4&&j<=-2;
       const range=(i,j)=>Math.hypot((i+.5)*span-x,(j+.5)*span-z);
-      for(const [id,m] of pending)if(range(m.i,m.j)>79)pending.delete(id);
-      for(const [id,m] of live)if(range(m.i,m.j)>79&&!crossing){
+      for(const [id,m] of pending)if(!backdrop(m.i,m.j)&&range(m.i,m.j)>79)pending.delete(id);
+      for(const [id,m] of live)if(!backdrop(m.i,m.j)&&range(m.i,m.j)>79&&!crossing){
         for(const c of m.colliders)circles.splice(circles.indexOf(c),1);
         m.dispose();live.delete(id);
       }
       const a=Math.floor(x/span),b=Math.floor(z/span);
-      for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
+      for(let i=a-2;i<=a+2;i++)for(let j=viewing?-4:b-2;j<=b+2;j++){
         const d=range(i,j),id=i+','+j;
-        if(!live.has(id)&&(d<65||needed(i,j,x,z)))queue.push({id,i,j,d});
+        if(!live.has(id)&&(d<65||backdrop(i,j)||needed(i,j,x,z)))queue.push({id,i,j,d});
       }
       queue.sort((a,b)=>needed(b.i,b.j,x,z)-needed(a.i,a.j,x,z)||a.d-b.d);
     }
@@ -181,32 +198,74 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const palace=castle(env);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
-  const trip=journey(env,land);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue(quest);
+  const trip=journey(env,land),doors=doorways(env);
+  const hidden=discoveries(env,trip.state);
+  const roam=wanderers(env,trip.state);
+  const birds=aviary(env,trip.state);
+  const vista=overlooks(env,trip.state);
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.reading||quest.lines(),act:id=>quest.act(id)});
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
   env.brains.orison=createOrison(env,trip.state,fx);
+  // Leave room for both the lantern and the crest as the road reaches an arch.
+  function approach(){
+    const {x,z}=player.position;
+    for(const {at} of DOORS){
+      const d=dist(x,z,at);
+      if(d<17)return 1-T.MathUtils.smoothstep(d,7,17);
+    }
+    return 0;
+  }
+  // Review links position a disposable Tester once. Retries still use the bells.
+  const query=new URLSearchParams(location.search);
+  const starts=new Map([
+    ['view',perches[0]],['spire',perches[1]],['vessa',clues[0].at],
+    ['gate',[court[0],court[1]+12]],['court',[court[0],court[1]+5]],
+    ['brass',[giants[0].at[0],giants[0].at[1]+11]],
+    ['mist',[giants[1].at[0],giants[1].at[1]+11]],
+    ...finds.map(f=>[f.id,[f.at[0],f.at[1]+4]])
+  ]);
+  let review=query.has('play')&&starts.get(query.get('valeSpot'));
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
+    vista:vista.frame,restore:vista.restore,
+    pollDoors:doors.poll,
     cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
       const {x,z}=player.position,d=dist(x,z,den);
-      return (3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
+      return approach()*2.25+(3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
         *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
     frameScale(zoom){
       if(trip.state.event)return Math.max(zoom,1.44)/zoom;
+      // Fit the whole silhouette and warning before either giant can engage.
+      for(const giant of giants){
+        const d=dist(player.position.x,player.position.z,giant.at);
+        if(d<26)return T.MathUtils.lerp(Math.max(zoom,1.9),zoom,T.MathUtils.smoothstep(d,13,26))/zoom;
+      }
+      const range=dist(player.position.x,player.position.z,court);
+      if(range<32)return T.MathUtils.lerp(Math.max(zoom,1.72),zoom,T.MathUtils.smoothstep(range,14,32))/zoom;
+      const gate=approach();
+      if(gate)return T.MathUtils.lerp(zoom,Math.max(zoom,1.57),gate)/zoom;
       const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
-    reset(){quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
+    reset(){
+      hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
+      if(trip.state.won)trip.state.heard.clear();
+      land.cancel();trip.reset();
+      if(review){env.travelTo(...review);review=null;}
+    },
     update(dt,t,boss,won){
-      quest.update();trip.update(dt,boss,won);land.update();hamlet(t);talk();
+      vista.update(dt);palace(t,vista.watching());
+      quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
+      birds.update(t,dt);roam.update(dt);hidden.update(t,dt);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };

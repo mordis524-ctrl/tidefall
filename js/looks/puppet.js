@@ -32,9 +32,11 @@ export function createPuppet(look) {
       if (o.isMesh) o.castShadow = true;
       if (o.isSkinnedMesh && !o.userData.ol) o.material = lookMaterial(o.material, look, map);
     });
-    const w = WEAPONS[look.weapon] ? look.weapon : 'oathblade';
-    equipWeapon(mdl.body, w, 'Right');
-    fist = fistOf(mdl.body, 'Right'); if (fist) fist.w = w;
+    if (look.weapon !== null) { // OPENWORLD: explicit null leaves a villager's hands empty
+      const w = WEAPONS[look.weapon] ? look.weapon : 'oathblade';
+      equipWeapon(mdl.body, w, 'Right');
+      fist = fistOf(mdl.body, 'Right'); if (fist) fist.w = w;
+    }
     const keep = mdl.acts.idle || mdl.acts.run;   // one clip can sit under two names: never stop the one that plays
     for (const k in mdl.acts) { const a = mdl.acts[k]; if (a === keep) { a.setEffectiveWeight(1); a.play(); } else if (a !== keep) a.stop(); }   // play the idle (other clips off)
     if (!mdl.acts.idle && mdl.acts.run) mdl.acts.run.paused = true;

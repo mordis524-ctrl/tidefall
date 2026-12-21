@@ -2,7 +2,7 @@ import {paint as p} from '../zones/bellwake.js';
 
 export function dialogue(quest){
   const box=document.createElement('section');
-  box.setAttribute('aria-label','Twicewelcome');box.hidden=true;
+  box.setAttribute('aria-label','Bellwake conversation');box.hidden=true;
   box.style.cssText=`position:fixed;left:3%;bottom:max(25%,135px);width:min(355px,37vw);z-index:8;
     padding:12px 17px;border:2px solid ${p.sun};outline:3px solid ${p.ink};
     border-radius:6px 20px;background:linear-gradient(120deg,${p.light},${p.paper} 48%,${p.road});
