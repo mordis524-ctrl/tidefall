@@ -57,7 +57,25 @@ const vessel=sculpture((o,line,lamp)=>{
     o('box',i%2?p.paper:p.rose,0,y,z,3.55-i*.28,.61,.18,.44*Math.cos(i*.61));
     line(p.gold,[-1.9+i*.14,y-.26,z],[1.9-i*.14,y-.26,z],.052);
   }
-  lamp(0,5.96,0,1.14);lamp(0,1.95,3,1.29);
+  // The ferry is the first thing in view. Braid the rails and hang a garland from the mast.
+  for(let i=-5;i<=5;i++){
+    const z=i*.48,w=1.33-.107*Math.abs(i);
+    o('box',i%2?p.road:p.cut,0,1.69,z,w*2,.1,.451);
+    for(const u of [-1,1]){
+      const x=w*u;
+      o('rod',p.bark,x,1.85,z,.061,.5,.061);
+      o('bud','+'+(i%2?p.sun:p.aqua),x,2.12,z,.075);
+      if(i<5)line(p.gold,[x,2,z],[u*(1.33-.107*Math.abs(i+1)),2,z+.48],.048);
+    }
+  }
+  for(const u of [-1,1]){
+    line(p.sun,[0,5.92,0],[u*1.85,1.93,.2],.03);
+    for(let i=1;i<6;i++)o('gem','+'+(i%2?p.glow:p.rose),u*.32*i,5.88-.68*i,.19,.13,.22,.09);
+    lamp(u*1.39,2.42,.98,.91);
+    for(let i=0;i<12;i++)o('disc',p.foam,u*(1.8-.032*(i-6)**2),.04,(i-6)*.62,.075,1,.23);
+  }
+  line(p.bark,[0,1.22,2.9],[0,2.93,3.25],.105);
+  lamp(0,5.96,0,1.14);lamp(0,2.64,3.28,1.29);
 });
 const marker=sculpture(o=>{
   o('hoop','+'+p.aqua,0,.08,0,2,2,2,Math.PI/2);

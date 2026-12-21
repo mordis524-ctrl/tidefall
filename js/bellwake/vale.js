@@ -15,7 +15,7 @@ import {ground} from './ground.js';
 import {span,near,corridor} from './brush.js';
 import {finish,flowers,crag,torch,belfry,carve} from './carve.js';
 
-import {orchard,petals,meadow} from './bloom.js';
+import {orchard,petals,meadow,cushion} from './bloom.js';
 
 const shadow=carve(o=>o('disc',P.shadow,0,.018,0,1,1,.74));
 const shade=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.31,depthWrite:false});
@@ -43,7 +43,7 @@ function palette(key){
   if(!flora.has(key)){
     const p=regions[key],trees=[orchard(p,7),orchard(p,125)];
     for(const geo of trees.flat())crowns.add(geo);
-    flora.set(key,{trees,flowers:flowers(p),bed:meadow(p)});
+    flora.set(key,{trees,cushion:cushion(p),flowers:flowers(p),bed:meadow(p)});
   }
   return flora.get(key);
 }
@@ -73,7 +73,7 @@ function tile(i,j,clearings,bitmap){
     if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
       const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
-    }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(crag,a,b,s,R()*6,1.19);
+    }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(pal.cushion,a,b,s,R()*6,1.39);
     else if((key==='hollow'||key==='reef')&&k%5===0)add(shroom,a,b,s,R()*6,.81);
     else {const yaw=R()*6;add(pal.flowers,a,b,s,yaw);add(pal.bed,a,b,s,yaw);}
   }

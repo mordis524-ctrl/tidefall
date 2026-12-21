@@ -85,3 +85,22 @@ export function meadow(pal){
   for(let i=0;i<7;i++)bed.add(i%3?pal[7]:pal[5],r()*1.44-.72,.15+r()*.18,r()-.5,.23+r()*.29,r()*.94,i*2.4,r()*.6);
   return bed.bake();
 }
+
+// A rock garden with an uneven skirt of saxifrage. One shared card mesh per biome.
+// The bare stone is reserved for outcrops beyond the surf.
+export function cushion(pal){
+  const b=cards(),r=stream(713);
+  for(const [x,z,h] of [[-.54,.03,.84],[.46,-.24,.66],[.38,.48,.45]]){
+    for(let i=0;i<58;i++){
+      const a=i*2.4,v=r(),u=Math.sqrt(1-v*v),dx=Math.cos(a)*u,dz=Math.sin(a)*u;
+      const tint=v+.22*(dz-dx)+r()*.31;
+      const col=i%7===0?pal[7]:i%11===0?pal[5]:tint<.38?p.moss:tint<.72?pal[1]:tint<1.1?pal[0]:pal[2];
+      b.add(col,x+dx*h*.95,h*(.55+.69*v),z+dz*h*.91,h*(.41+r()*.45),.87*u,Math.PI/2-a,r()*.64-.32);
+    }
+  }
+  for(let i=0;i<36;i++){
+    const a=i*2.4,s=.82+r()*.68;
+    b.add(i%3?pal[2]:pal[7],1.18*s*Math.sin(a),.04,s*Math.cos(a),.11+r()*.19,0,a,0);
+  }
+  return b.bake();
+}

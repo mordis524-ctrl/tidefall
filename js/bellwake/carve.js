@@ -46,7 +46,7 @@ export function flowers(pal){
   return carve((o,line,lamp,r)=>{
     for(let i=0;i<12;i++){
       const x=r()*1.6-.8,z=r()*1.1-.55,h=.16+r()*.23;
-      o('gem',i%2?pal[2]:p.reed,x,h*.57,z,.083,h*.67,.058,0,i*2.39,.42);
+      o('gem','+'+(i%2?pal[2]:p.reed),x,h*.57,z,.083,h*.67,.058,0,i*2.39,.42);
     }
   });
 }
@@ -79,11 +79,18 @@ export const belfry=carve((o,line,lamp)=>{
     o('cap',p.gold,0,y,0,s,.62,s*.73);
     o('cap',p.roof,0,y+.13,0,s,.68,s*.73);
     o('cap',p.tile,0,y+.28,0,s*.83,.65,s*.61);
+    for(let j=0;j<8;j++){
+      const x=Math.sin(j*Math.PI/4)*s,z=Math.cos(j*Math.PI/4)*s*.73;
+      line(p.sun,[x,y-.16,z],[x*.19,y+.56,z*.19],.033);
+      o('gem','+'+(j%2?p.glow:p.aqua),x,y-.18,z,.072,.13,.072);
+    }
   }
   o('gem','+'+p.aqua,0,5.99,0,.23,.61,.23);
   o('hoop',p.gold,0,3.51,0,.29,.3,.29);
   o('puff',p.sun,0,2.88,0,.69,.63,.69);
   o('cap',p.gold,0,2.51,0,.78,1.46,.78);
+  for(const y of [2.05,2.19,2.96])o('rod','+'+p.glow,0,y,0,.8-(y-1.94)*.425,.055,.8-(y-1.94)*.425);
+  o('gem','+'+p.aqua,0,2.52,.505,.17,.27,.11);
   o('rod',p.sun,0,1.84,0,.87,.17,.87);
   o('rod',p.ink,0,1.72,0,.76,.08,.76);o('bud','+'+p.aqua,0,1.61,0,.24);
 });
