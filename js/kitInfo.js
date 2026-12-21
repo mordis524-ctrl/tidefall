@@ -69,6 +69,9 @@ export const PALETTE = [
   ] },
   { group: 'Town', items: [
     ...Object.entries(TOWN_PROPS).map(([id,name])=>piece('town'+cap(id),name)),
+    piece('lanternPost','Lantern post (look standard)'),   // LOOKSTD
+    piece('lanternPost','Lantern post with basket (look standard)',{basket:true}),   // LOOKSTD
+    piece('flowerPlanter','Flower planter (look standard)'),   // LOOKSTD
     piece('chimneySmoke','Chimney smoke')
   ] },
   { group: 'Ice', items: [
@@ -111,6 +114,7 @@ export const PALETTE = [
   { group: 'Town buildings', items: Object.entries(BUILDINGS).map(([id, b]) => ({ label: b.name, piece: { type: 'town' + cap(id), tier: 1 } })) },
   { group: 'Whole zone', items: [
     { label: 'Grass and flowers', whole: { type: 'grassAndFlowers' } },
+    { label: 'Meadow grass (look standard)', whole: { type: 'meadowGrass' } },   // LOOKSTD
     { label: 'Rubble', whole: { type: 'rubble', count: 50 } },
     { label: 'Courtyard details', whole: { type: 'courtyardDetails', seed: 733 } },
     { label: 'Glowing mushrooms', whole: { type: 'glowFlora' } },
@@ -234,6 +238,9 @@ export const PARTS = {
   blossomTree: ['leaves', 'trunk', 'lanterns'],
   townSmallTree: ['leaves', 'trunk'],
   groveTree: ['leaves', 'trunk', 'fruit'],   // LOOKSTD
+  lanternPost: ['post', 'base', 'arm', 'cap', 'lantern', 'trim', 'glow', 'basket', 'leaves', 'flowers'],   // LOOKSTD
+  flowerPlanter: ['planter', 'soil', 'leaves', 'flowers', 'trim'],   // LOOKSTD
+  meadowGrass: ['leaves', 'flowers'],   // LOOKSTD
   wallRun: wallParts, wall: wallParts, brokenWall: wallParts,
   gate: [...wallParts, 'runes'],
   tower: [...wallParts, 'roof', 'windows'],

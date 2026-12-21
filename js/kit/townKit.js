@@ -9,7 +9,7 @@ import { TOWN_PAINT } from '../data/zoneLooks.js';   // GRAPHICS
 const {wood,oak,cream,gold,leaf,dark,slate,lit,rose,aqua,accents}=TOWN_PAINT;
 const sides=[-1,1],tau=Math.PI*2;
 // One small buffer for all lamp clusters. No new lights or per-frame allocations.
-function fireflies(ctx,x,z){
+export function fireflies(ctx,x,z){   // LOOKSTD: shared with js/kit/townLook.js
   const anchors=ctx.handles.lampAnchors??=[];
   anchors.push([x,z]);
   if(anchors.length>1)return;

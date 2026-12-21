@@ -10,6 +10,7 @@ import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
 import { GROVE_KIT } from './kit/groveTree.js';   // LOOKSTD: look-standard prototype pieces (not used by live zones yet)
+import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass (not used by live zones yet)
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
 // Each builder gets (ctx, opts). It adds meshes to ctx.scene, registers collision in ctx.boxes / ctx.circles,
@@ -232,6 +233,7 @@ Object.assign(KIT, RUN_KIT);   // RUNS
 Object.assign(KIT, RUN_FLOORS);   // RUNS: keepRunFloor, iceRunFloor
 Object.assign(KIT, TREE_KIT);
 Object.assign(KIT, GROVE_KIT);   // LOOKSTD: groveTree
+Object.assign(KIT, TOWN_LOOK_KIT);   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
