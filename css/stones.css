@@ -102,3 +102,10 @@ html body:not(#_):not(#__) #stonecutter .stoneTile .cut:disabled{opacity:.45;fil
 
 /* while the Bag is open, toasts sit at the top so they don't cover the weapon and its sockets */
 body:has(#inv.open) #toast{top:1.2vh;bottom:auto}
+/* POLISH: the Stonewords tab fits the Bag: the stat totals step aside (as on the Stats tab) and the pages scroll inside the
+   panel, so the hint under them always shows in full, even when found pages add their stone recipes. The Stats tab's
+   table scrolls the same way on short screens. */
+html body #inv:has(#book:not([hidden])) #stats{display:none}
+#inv:has(#book:not([hidden])) .packTabs{margin-top:clamp(18px,3vh,36px)}
+#inv .pack>:is(.book,.statsPage):not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+html body #inv #invHint{max-width:min(100%,540px)}   /* POLISH: wider hint line (two lines, not three) */

@@ -24,7 +24,9 @@ function withMovedStones(it, from) {
   return { ...it, stones };
 }
 
-// Every stat as { key, label, kind: 'num'|'pct'|'regen', total, parts{source: value}, note }.
+// Every stat as { key, label, kind: 'num'|'pct'|'regen', sign, total, parts{source: value}, note }.
+// POLISH: one convention: bonuses on top of a base (attack speed, move speed, healing, gold, pet damage) have sign: true and
+// show as +X%; plain amounts (crit chance, defense, crit damage, life steal, cooldown reduction) show without a sign.
 // The class part is st.base (js/heroStats.js heroBase, set by recalcStats in js/main.js); st.gb is gear + souls, and
 // info.gear is gear alone (same gearStats), so souls = st.gb - gear. g = a preview weapon's gear stats (else the equipped one).
 function breakdown(info, g = null) {
@@ -42,8 +44,8 @@ function breakdown(info, g = null) {
     { key: 'crit', label: 'Crit chance', kind: 'pct', parts: { cls: b.crit, stones: g.crit, souls: fromSouls('crit'), pet: pet('critChance') },
       total: st.crit + diff('crit') + pet('critChance') },
     { key: 'critDmg', label: 'Crit damage', kind: 'pct', parts: { cls: critMul }, total: critMul, note: 'A crit hit deals this much' },
-    { key: 'ms', label: 'Move speed', kind: 'pct', parts: { cls: 1 + (b.ms || 0), stones: g.ms, souls: fromSouls('ms'), pet: pet('moveSpeed') },
-      total: 1 + st.ms + diff('ms') + pet('moveSpeed') },
+    { key: 'ms', label: 'Move speed', kind: 'pct', sign: true, parts: { cls: b.ms, stones: g.ms, souls: fromSouls('ms'), pet: pet('moveSpeed') },
+      total: st.ms + diff('ms') + pet('moveSpeed'), note: 'Faster than normal walking speed' },
     { key: 'regen', label: 'Health regen', kind: 'regen', parts: { cls: b.regen, souls: fromSouls('regen') }, total: st.regen + diff('regen') },
     { key: 'cdr', label: 'Cooldown reduction', kind: 'pct', extra: true, parts: { stones: cdrOf(g.cdr || 0) }, total: cdrOf(g.cdr || 0), note: 'Abilities come back sooner' },
     { key: 'heal', label: 'Healing', kind: 'pct', sign: true, extra: true, parts: { cls: st.healBonus, stones: g.heal, souls: soul('healing'), pet: pet('healingReceived') },
@@ -51,7 +53,7 @@ function breakdown(info, g = null) {
     { key: 'gold', label: 'Gold find', kind: 'pct', sign: true, extra: true, parts: { stones: g.gold, souls: soul('gold'), pet: pet('goldGain') },
       total: (g.gold || 0) + soul('gold') + pet('goldGain') },
     { key: 'leech', label: 'Life steal', kind: 'pct', extra: true, parts: { stones: leech }, total: leech, note: 'Heals a part of the damage you deal' },
-    { key: 'pet', label: 'Pet damage', kind: 'pct', extra: true, parts: { cls: petMul }, total: petMul, note: 'How hard your pets and summons hit' },
+    { key: 'pet', label: 'Pet damage', kind: 'pct', sign: true, extra: true, parts: { cls: petMul - 1 }, total: petMul - 1, note: 'How much harder your pets and summons hit' },
   ].filter(r => r.key !== 'pet' || petMul !== 1);   // pet damage only for classes that change it (Summoner)
   for (const r of rows) for (const k in r.parts) if (!r.parts[k] || Math.abs(r.parts[k]) < 1e-6) delete r.parts[k];
   return rows;
@@ -81,8 +83,8 @@ export function createStatsPanel(info) {
     const i = info(); if (!i.hero) { el.innerHTML = ''; return; }
     const rows = breakdown(i), cols = SOURCES.filter(([k]) => k !== 'pet' || rows.some(r => 'pet' in r.parts));   // Pet column only with a pet bonus
     const head = cols.map(([k, n, t]) => `<th scope="col" title="${t}">${n}</th>`).join('');
-    const body = rows.map(r => `<tr${r.total || r.key === 'as' ? '' : ' class="zero"'}><th scope="row" title="${esc(r.note || '')}">${r.label}</th>${
-      cols.map(([k]) => k in r.parts ? `<td>${show(r, r.parts[k], k !== 'cls')}</td>` : '<td class="none">·</td>').join('')
+    const body = rows.map(r => `<tr${r.total || r.key === 'as' || r.key === 'ms' ? '' : ' class="zero"'}><th scope="row" title="${esc(r.note || '')}">${r.label}</th>${
+      cols.map(([k]) => k in r.parts ? `<td>${show(r, r.parts[k], k !== 'cls' || r.sign)}</td>` : '<td class="none">·</td>').join('')
     }<td class="tot">${show(r)}</td></tr>`).join('');
     el.innerHTML = `<p class="statsIntro">Where each stat comes from. Hover a weapon in the Bag tab to preview a swap.</p>
       <table class="statsTable"><thead><tr><th></th>${head}<th scope="col" class="tot">Total</th></tr></thead><tbody>${body}</tbody></table>`;
