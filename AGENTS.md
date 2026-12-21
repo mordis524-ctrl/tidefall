@@ -63,6 +63,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - **Data-driven: one definition, used everywhere.** Every ability, enemy, item, class and companion is defined once in a data file (planned: js/data/abilities.js, enemies.js, items.js, classes.js). Every instance reads from that definition. Changing Firebolt's size or an enemy's model in one place must change it everywhere in the game.
 - **Built for future co-op multiplayer (2 to 4 players).** Keep game rules (damage, health, cooldowns, loot rolls, enemy AI) separate from rendering and input, so a server can run them later. Don't let rendering code own game state.
 - **Zone-agnostic.** Systems and UI must work for any zone, not just Drowned Keep.
+- **Everything recolorable (owner, Dec 20).** No baked-in colors on assets, effects, enemies, bosses or attacks. Colors come from data (a palette or a `colors`/tint setting), so one asset can be reused with a new look: black icicles with a purple tint for a dark cave, a fire attack turned frost blue, a boss in a new zone's colors. Keep enemy danger telegraphs in their own color range that player dyes can't use.
 
 ## Quality and usage rules (owner requirements)
 - **Quality bar: 9 out of 10.** Every task needs a clear finish line (what "done" looks like). Aim for 9/10 against that finish line, not endless polish.

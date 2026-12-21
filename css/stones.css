@@ -109,3 +109,10 @@ html body #inv:has(#book:not([hidden])) #stats{display:none}
 #inv:has(#book:not([hidden])) .packTabs{margin-top:clamp(18px,3vh,36px)}
 #inv .pack>:is(.book,.statsPage):not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
 html body #inv #invHint{max-width:min(100%,540px)}   /* POLISH: wider hint line (two lines, not three) */
+/* DRAG (owner, Dec 20): the picture that follows the pointer, and the spots that take it */
+.dragGhost{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;width:64px;height:64px;margin:-32px 0 0 -32px;filter:drop-shadow(0 8px 14px #000a);opacity:.92}
+.dragGhost>*{width:100%;height:100%;object-fit:contain}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+html body:not(#_):not(#__) .dropCan{outline:2px dashed #e8bd7888;outline-offset:3px;transition:outline-color .15s}
+html body:not(#_):not(#__) .dropOver{outline:2px solid #ffd98a;outline-offset:3px;box-shadow:0 0 18px #ffd98a66}
+html body:not(#_):not(#__) #bag .slot:not(.empty),html body:not(#_):not(#__) .pouch .slot.stone,html body:not(#_):not(#__) .weaponCard .wSlot:not(.empty):not(.still),html body:not(#_):not(#__) .weaponCard .socket.full{cursor:grab}
