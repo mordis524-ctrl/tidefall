@@ -1969,3 +1969,16 @@ Branch `levelfix`. All new code tagged `// SCALING:`; new numbers in js/data/sca
 - Combat: Rending Cleave bleed (red numbers) + Open Wounds; Tidal Cleave wave (`tideWave` look) + Undertow pull; Cyclone pull + Eye of the Storm end burst; Iron Whirl damage cut/heal + Unstoppable (+1 s, no slow/freeze); Earthshaker cracks (`groundCrack`, ground field) + Aftershock; Guardian Leap shield + Stand Together (minions `shieldAll`, pet shield, -3 s cooldown on 3+ hits); Double Step charges; Riptide Roll hits and slows. Passives: health, damage, Momentum, Second Wind, Crusher, Iron Guard, Battle Rhythm, Executioner. Tested headless with both sides; numbers need the owner's playtest.
 - Merged helper branches: quickwins (placeholders hidden, Copy numbers, meta tag, fonts in assets/fonts, elite names, boss lines, Bag slips, `tools/build-release.sh`), levelfix (chest gold by level/tier, Gambler at hero level, "Item level" lines, pet XP pace, ?lvl clamp), drawnicons (`js/ui/icons.js` drawn set replaces emoji), titledepth (bloom fixed, waterfall foam/spray/mist, beam glint, foreground branches, fireflies, camera drift; `js/title/titleDepth.js`).
 - Next: owner playtests the tree numbers; other classes' Awakenings and passives; new ability icons for other classes; the UI redesign (title menu panel included).
+
+## Dec 20, 2026 — ChatGPT · shared graphics and boss attacks
+
+Branch `chat/graphics-look` from `f1bf36a`, for Claude to review. See [graphics notes and examples](docs/GRAPHICS_LOOK.md). Integration comments use `GRAPHICS`.
+
+- The Drowned Keep and Applebell Green use the presets in `js/data/zoneLooks.js`. Shared material and post passes live under `js/graphics/`. The title scene, screens, skill tree, saves and other zone layouts are unchanged.
+- G switches High/Low, J reduces shake, H reduces flashes during play. Browser preferences live in `tf_graphics`. The owner chose shortcuts to leave menus untouched.
+- The Animation Library has surge and rupture layers for Avalanche, Ghost Ship Broadside and Cataclysm. The camera hold is visual only. Boss kit values outside look mappings match the base revision.
+- Chromium checks passed for the title, Keep, town, all three bossTest R attacks, quality switches, resize, saved preferences and the obsidian recolour. Software WebGL was used. No page errors in the final checks.
+
+### Needs owner review
+
+Check frame rate on a mid-range laptop and the hero silhouette during peak Avalanche brightness. Some older builders still have source colours under the repaint layer. Claude can apply a preset to Ice Caverns and Ember Depths after review.
