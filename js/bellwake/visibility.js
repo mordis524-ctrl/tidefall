@@ -32,13 +32,13 @@ const frustum=new T.Frustum(),proj=new T.Matrix4(),sphere=new T.Sphere();
 // buffer only when the camera moves. Bounds are per tree/tuft, not per 32m patch.
 export function clipping(live,player){
   const size=new T.Vector3(),last=new T.Matrix4(),short=new T.Matrix4();
-  return function cull(camera){
+  return function cull(camera,ray){
     camera.updateMatrixWorld();
     proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     const changed=!last.equals(proj);last.copy(proj);frustum.setFromProjectionMatrix(proj);
     for(const {group} of live.values()){
-      if(!changed&&group.userData.clipped)continue;
-      group.userData.clipped=true;
+      if(!changed&&!ray&&!group.userData.chase&&group.userData.clipped)continue;
+      group.userData.clipped=true;group.userData.chase=!!ray;
       for(const m of group.children){
         if(!m.isInstancedMesh)continue;
         const {bounds,list}=m.userData;
@@ -49,7 +49,8 @@ export function clipping(live,player){
           if(!frustum.intersectsSphere(sphere))continue;
           if(m.userData.tree){
             const dx=mat.elements[12]-player.position.x,dz=mat.elements[14]-player.position.z;
-            const d=Math.hypot(dx,dz-3.35);
+            let d=Math.hypot(dx,dz-3.35);
+            if(ray)d=Math.min(d,Math.hypot(mat.elements[12]-ray.x,mat.elements[14]-ray.z-2.5));
             if(d<8.6){
               // Lower the near canopy smoothly. Roots and collision stay in place.
               const f=.22+.78*T.MathUtils.smoothstep(d,3.3,8.6);

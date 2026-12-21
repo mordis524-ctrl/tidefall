@@ -1,3 +1,4 @@
+import {happenings} from './events.js';
 import {kites,ford,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,orbs} from '../zones/bellwake.js';
 
 // Progress belongs to this test visit. A retry keeps discoveries and collected rewards.
@@ -6,10 +7,12 @@ export function journey(env,view){
   const {player,st,travelTo,reward,spawn,toast,banner,sfx}=env;
   const state={known:new Set([0]),freed:new Set(),claimed:new Set(),bells:0,checkpoint:0,near:-1,
     found:false,won:false,active:false,shower:null,cave:false};
+  const events=happenings(env,state);
   const pos=()=>player.position;
   const range=([x,z])=>Math.hypot(x-pos().x,z-pos().z);
   let packs=[],gate=0,clock=0,nextShower=14;
   function reset(){
+    events.reset();
     packs=camps.map(c=>({...c,group:null,ready:0}));
     if(state.won){hints.clear();state.claimed.clear();state.freed.clear();state.bells=0;state.found=state.won=false;state.checkpoint=0;}
     state.chime=null;state.active=false;state.shower=null;state.cave=false;clock=0;nextShower=14;
@@ -33,6 +36,7 @@ export function journey(env,view){
     if(state.crossing||i===state.near)return;
     if(!state.known.has(i))return toast('Reach this bell on foot first');
     if(state.near<0)return toast('Stand by a bell to travel');
+    if(state.event)return toast('Finish the event or walk away to travel');
     if(state.active||env.enemies.some(e=>!e.dead))return toast('Finish the fight to travel');
     const [x,z,name]=posts[i];
     jump(x,z+1.8,()=>{state.near=state.checkpoint=i;banner(name);});
@@ -76,7 +80,7 @@ export function journey(env,view){
     }
   }
   function pearls(){
-    if(Math.hypot(pos().x,pos().z)<121&&!state.shower&&clock>nextShower&&!state.active&&!state.cave&&range(den)>28){
+    if(events.rainReady()&&!state.busy&&Math.hypot(pos().x,pos().z)<121&&!state.shower&&clock>nextShower&&!state.active&&!state.cave&&range(den)>28){
       state.shower={x:pos().x,z:pos().z,end:clock+F.duration,remaining:new Set(orbs.keys())};
       banner('Pearl rain');toast('Gather six pearls before they float away');
     }
@@ -109,7 +113,7 @@ export function journey(env,view){
       if(range(mouth)<1.7)jump(grotto[0],8);
       else if(range(exit)<1.7)jump(mouth[0]+3,mouth[1]+2);
     }
-    if(won){state.shower=null;return;}
+    if(won){state.shower=null;events.update();return;}
     if(!state.found&&range(secret)<1.8){
       state.found=true;banner('The Foxfire Hoard');sfx('lootRare');reward(F.secret,...secret);
     }
@@ -119,6 +123,7 @@ export function journey(env,view){
     }
     rescue();
     for(const c of packs)camp(c);
+    events.update();
     pearls();
     if(!boss&&range(den)<12){state.active=true;env.spawnBoss();}
   }

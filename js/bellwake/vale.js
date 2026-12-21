@@ -1,3 +1,4 @@
+import {eventLooks} from './eventLooks.js';
 import {clearStops,chorus} from './chorus.js';
 import {streamers} from './streamers.js';
 import {renderer} from '../core.js';
@@ -181,12 +182,12 @@ export function createVale(env){
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land);
   const draw=chart(env,trip),music=chorus(env,trip.state);
-  const fx=chimes(env);
+  const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
   env.brains.orison=createOrison(env,trip.state,fx);
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
-    cull:land.cull,covered:land.covered,
+    cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
       const {x,z}=player.position,d=dist(x,z,den);
@@ -194,6 +195,7 @@ export function createVale(env){
         *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
     frameScale(zoom){
+      if(trip.state.event)return Math.max(zoom,1.44)/zoom;
       const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
@@ -201,7 +203,7 @@ export function createVale(env){
     reset(){if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
     update(dt,t,boss,won){
       trip.update(dt,boss,won);land.update();
-      music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
+      weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
 }

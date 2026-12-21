@@ -1,3 +1,4 @@
+import {encounters} from './events.js';
 import {paint as p,kites,posts,camps,roads,brook,region,mouth,dist} from '../zones/bellwake.js';
 
 export function chart({player,hud},journey){
@@ -48,13 +49,16 @@ export function chart({player,hud},journey){
       g.fillStyle=p.sun;g.beginPath();g.moveTo(-12,-110);g.lineTo(-5,-104);g.lineTo(0,-115);
       g.lineTo(5,-104);g.lineTo(12,-110);g.lineTo(9,-98);g.lineTo(-9,-98);g.fill();
     }
+    const event=s.event,ray=event?.kind==='sunskip';
+    if(event){disc(event.x,event.z,9,p.ink);disc(event.x,event.z,7,ray?p.sun:p.rose);}
     const [a,b]=s.cave?mouth:[x,z];disc(a,b,9,p.ink);disc(a,b,6.8,p.aqua);disc(a,b,3.5,p.light);
     g.textAlign='center';g.fillStyle=p.paper;g.font='bold 17px Georgia';g.fillText('N',0,-136);
     g.fillStyle=p.ink;g.beginPath();g.roundRect(-156,153,312,78,15);g.fill();
     g.fillStyle=p.sun;g.font='bold 28px Georgia';
-    g.fillText(s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
+    g.fillText(event?encounters[event.kind].name+'   '+Math.ceil(event.end-s.time)+'s':s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
     g.fillStyle=p.paper;g.font='bold 23px Georgia';
-    const hint=s.crossing?'Calling the bell…':s.active?'Stay inside the crown':
+    const hint=event?(ray?'Catch the ray   '+event.count+'/3':'Hold the bell   '+(event.pack?event.wave:event.wave+1)+'/2'):
+      s.crossing?'Calling the bell…':s.active?'Stay inside the crown':
       s.cave?'South arch to return':s.shower?'Run through the pearls':
       s.near>=0?(s.known.size>1?'Click gold to travel':'Find bells on foot'):
       s.won?'The crown is quiet':s.bells===4?'Orison waits north':'Flags weaken Orison';
