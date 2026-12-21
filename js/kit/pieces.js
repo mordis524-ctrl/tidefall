@@ -42,7 +42,8 @@ export function put(ctx,key,color,x,y,z,w,h,d,finish='stone',yaw=0,lean=0,pitch=
     m=new T.InstancedMesh(shapes[key],paints[finish],old?old.count*2:32);
     if(part && m.material.isMeshStandardMaterial)m.material=toonOf(m.material);
     m.count=old?.count||0;
-    m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine')||['greenBark','greenMass','greenLeaves'].includes(finish);
+    m.castShadow=finish==='stone'||(key==='shard'&&finish==='shine')||['greenBark','greenMass','greenLeaves'].includes(finish)
+      ||!!paints[finish].userData.castShadow;   // LOOKSTD: a paint can opt in to shadows (js/kit/groveTree.js)
     if(part)m.userData.part=part;
     if(surface)m.userData.finish=surface;
     if(finish==='ink'&&part)m.userData.ol=true;
