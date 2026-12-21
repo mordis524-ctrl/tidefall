@@ -6,7 +6,7 @@
 //   lh.live = objects that move (keep them out of the title's bake)
 import * as THREE from 'three';
 import { outline } from '../core.js';
-import { soft, U } from './titleArt.js';
+import { soft, U, noiseGLSL } from './titleArt.js';
 
 const H = 15;                 // tower height above the plinth
 const STRIPES = ['#f6ead6', '#cf4a3f'];
@@ -24,7 +24,8 @@ function stripeTexture() {
 
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .8, ...extra });
 
-export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null }) {   // sea = the sea's beam uniforms (glint on the water)
+export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null, look = null }) {   // sea = the sea's beam uniforms (glint on the water); look = NIGHT.lighthouse (?night)
+  const L = look || {}, rgb = (v, d) => new THREE.Color(...(v || d));
   const group = new THREE.Group(); group.position.set(x, top, z); group.rotation.y = yaw; group.scale.setScalar(scale);
   const stone = mat('#7d6a86'), stoneDark = mat('#5a4a66'), copper = mat('#2f8f86'), iron = mat('#2a2236'), cream = mat('#f1e4cc');
   const add = (geo, m, px = 0, py = 0, pz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; o.receiveShadow = true; group.add(o); return o; };
@@ -42,7 +43,7 @@ export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null }
   // door + lit windows facing the sea (+z) and a little to the side
   add(new THREE.BoxGeometry(.9, 1.5, .2), iron, 0, 2.4, 2.05).rotation.x = -.04;
   add(new THREE.CylinderGeometry(.45, .45, .2, 12, 1, false, 0, Math.PI), iron, 0, 3.15, 2.05).rotation.x = Math.PI / 2;
-  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.7, .75), toneMapped: false });
+  const glow = new THREE.MeshBasicMaterial({ color: rgb(L.windows, [2.6, 1.7, .75]), toneMapped: false });
   const windows = [[5.4, .25], [9.2, -.55], [12.6, .4]];
   for (const [y, a] of windows) {
     const r = 2.15 - (y - 1.66) / H * .75 + .02, w = add(new THREE.BoxGeometry(.42, .7, .12), glow, Math.sin(a) * r, y, Math.cos(a) * r); w.rotation.y = a;
@@ -61,13 +62,13 @@ export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null }
   const ly = gy + .2, LH = 2.3;
   add(new THREE.CylinderGeometry(1.25, 1.25, .35, 16), cream, 0, ly + .18, 0);
   const glass = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, LH, 16, 1, true),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.45, .8), transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    new THREE.MeshBasicMaterial({ color: rgb(L.glass, [1.9, 1.45, .8]), transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
   glass.position.y = ly + .35 + LH / 2; group.add(glass);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new THREE.BoxGeometry(.09, LH, .09), iron, Math.cos(a) * 1.14, ly + .35 + LH / 2, Math.sin(a) * 1.14); }
   const lampY = ly + .35 + LH * .5;
-  const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: new THREE.Color(3, 2.3, 1.2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+  const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: rgb(L.lamp, [3, 2.3, 1.2]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
   lamp.position.set(0, lampY, 0); lamp.scale.setScalar(2.4); group.add(lamp);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: new THREE.Color(1.6, 1.05, .45), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .5, toneMapped: false }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: rgb(L.halo, [1.6, 1.05, .45]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .5, toneMapped: false }));
   halo.position.copy(lamp.position); halo.scale.setScalar(9); group.add(halo);
 
   // ---- dome, vent and finial
@@ -92,14 +93,15 @@ export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null }
 
   // ---- the beam: two soft cones that sweep round, fading out with distance and at their edges
   const beamMat = new THREE.ShaderMaterial({
-    uniforms: { k: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: `varying float vA;varying vec3 vN;varying vec3 vV;void main(){vA=uv.y;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+    uniforms: { k: { value: 1 }, bCol: { value: rgb(L.beam, [1.0, .82, .5]) }, time: U.time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `varying float vA;varying vec3 vN;varying vec3 vV;varying vec3 vW;void main(){vA=uv.y;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
     // guarded: a zero-length normal near the apex gave NaN, which the title's bloom smeared into big black blocks
-    fragmentShader: `uniform float k;varying float vA;varying vec3 vN;varying vec3 vV;void main(){float along=clamp(vA,0.0,1.0);
+    fragmentShader: `uniform float k,time;uniform vec3 bCol;varying float vA;varying vec3 vN;varying vec3 vV;varying vec3 vW;${L.haze ? noiseGLSL : ''}void main(){float along=clamp(vA,0.0,1.0);
       vec3 nn=vN/max(length(vN),1e-4),vv=vV/max(length(vV),1e-4);float edge=pow(min(abs(dot(nn,vv)),1.0)+1e-5,1.6);
-      float a=pow(along+1e-5,1.6)*edge*.7*k;a=a>0.0?min(a,1.0):0.0;gl_FragColor=vec4(vec3(1.0,.82,.5)*a,a);}`,
+      float a=pow(along+1e-5,1.6)*edge*.7*k;${L.haze ? `a*=1.0-${L.haze.toFixed(2)}*(1.0-(vn(vW.xz*.11+vec2(time*.25,time*.1))*.6+vn(vW.xy*.23-vec2(time*.3,0.0))*.4));` : ''}
+      a=a>0.0?min(a,1.0):0.0;gl_FragColor=vec4(bCol*a,a);}`,
   });
-  const LEN = 70, beamGeo = new THREE.ConeGeometry(7, LEN, 24, 1, true);   // apex at +y; uv.y = 1 at the apex
+  const LEN = L.beamLen || 70, beamGeo = new THREE.ConeGeometry(7, LEN, 24, 1, true);   // apex at +y; uv.y = 1 at the apex
   beamGeo.translate(0, -LEN / 2, 0); beamGeo.rotateZ(Math.PI / 2);          // apex at the lamp, opening toward +x
   const beam = new THREE.Group(); beam.position.set(0, lampY, 0); group.add(beam);
   for (const s of [0, Math.PI]) { const b = new THREE.Mesh(beamGeo, beamMat); b.rotation.y = s; b.rotation.z = -.05; b.renderOrder = 5; beam.add(b); }
@@ -122,9 +124,9 @@ export function makeLighthouse({ x, z, top = 0, yaw = 0, scale = 1, sea = null }
     const f = Math.pow(Math.max(0, face), 18);
     lamp.scale.setScalar(2.4 + f * 4.2); lamp.material.opacity = .85 + f * .15;   // Dec 20: gentler flare now the bloom really runs
     halo.material.opacity = .4 + f * .3; halo.scale.setScalar(9 + f * 7);
-    beamMat.uniforms.k.value = .85 + .15 * Math.sin(t * 2.3);
+    beamMat.uniforms.k.value = (.85 + .15 * Math.sin(t * 2.3)) * (L.beamK || 1);
     shimmer.rotation.y = Math.atan2(cam.position.x - x, cam.position.z - z);
-    shimmer.material.uniforms.k.value = .6 + f * .9;
+    shimmer.material.uniforms.k.value = (.6 + f * .9) * (L.shimmer || 1);
     if (sea) { sea.beamAng.value = spin + yaw; sea.beamK.value = .85 + .15 * Math.sin(t * 2.3) + f * .6; }
   }
   return { group, world, update, live: [beam, lamp, halo, shimmer, world] };

@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-21 - Claude helper (titlenight): bright moonlit night title (`?night`)
+- **New: a night version of the title backdrop, picked by `?night`.** The default title (no flag) is unchanged (same picture, same 202 draw calls). Night: deep blue to violet sky with two layers of twinkling stars in a few tints, a soft milky band, a shooting star every 8 s, a big full moon with a halo and a silver moon path on the sea, brighter windows/lamps/lanterns, the lighthouse beam stronger and longer with drifting haze in it, low sea-mist banks that light up as the beam sweeps over them, the blue butterfly bigger and glowing over the channel (tilted toward the viewer, blue light + a spark trail), yellow-green fireflies, cool moonlight keeping the keep, cliffs, waterfall and trees readable. Logo, drift, no mouse lean, bloom setup all kept; new shaders NaN-guarded.
+- **All night colors and strengths in one settings object:** `NIGHT` in js/title/titleNight.js (sky, moon, stars, milky band, sea, mist, clouds, waterfall, petals, grass, lights, glows, lighthouse, butterfly, fireflies, near layer). The pieces take optional look params with the dusk values as defaults (titleArt.js `makeSky/makeSea/makeWaterfall/makeClouds/makePetals` + new `makeNightSky`, `makeSeaMist`; lighthouse.js `look`; titleDepth.js `makeNearLayer(look)` + new `makeSparkTrail`).
+- Checked 1600x900, 1200x900, 2100x900, menu on and off, several moments of the 96 s drift: ~186-206 draw calls (dusk 186-202). No page errors on `?night`, the default title or `?play`. Ratings: night 9/10, dusk 8.5/10.
+- Owner picks: keep it as a flag, make night the default, or switch by time of day. Could still improve: the moon path is hidden behind the right headland for part of the loop; moon seas are faint; night grass is still a fairly vivid green.
+- Test: https://mordis524-ctrl.github.io/tidefall/?night
+
 ## NEXT UP (start of a new chat, Dec 20 late) - DONE Dec 21 (items 1-5, see the Dec 21 entry below); next: owner's open decisions and the design talks
 1. **Staff grip for the Summoner model** (owner made it in the Grip Editor). Put this into js/data/grips.js as the default:
    `models.heroSummoner.types.staff = { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 }` (items: {}). Covers every staff on Summoner, Necromancer, Lich King, Elementalist, Archon.
