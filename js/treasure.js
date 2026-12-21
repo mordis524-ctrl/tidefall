@@ -2,15 +2,17 @@ import {TREASURE as t} from './data/treasure.js';
 import {rollEggs} from './pets/eggs.js';
 import {giveStone} from './stones/stoneRules.js';
 import {stoneItem} from './data/tidestones.js';
+import {chestGold} from './scaling.js';   // SCALING: boss treasure gold follows the boss's level and tier
 
 export function claimOverflow(h,bag){
   const extras=h.overflow??=[];
   bag.push(...extras.splice(0,Math.max(0,t.bagSize-bag.length)));
 }
+// event = {zone, zoneName, enemy, level, tier}: level and tier = the boss's (js/scaling.js chestGold).
 // stones = [{stone, rank}] (1-2 Tidestones per boss): they go straight into the hero's stone pouch and show as treasure cards.
 export function award(h,run,event,gear,first,random=Math.random,stones=[]){
   if(h.treasure?.id===run.id)return null;
-  const gold=Array.from({length:t.goldRolls},()=>t.min+Math.floor(random()*(t.max-t.min))).reduce((a,b)=>a+b,0);
+  const gold=chestGold(Array.from({length:t.goldRolls},()=>t.min+Math.floor(random()*(t.max-t.min))).reduce((a,b)=>a+b,0),event.level,event.tier);   // SCALING: x boss level and tier
   const sigils=run.test?0:(first?t.first:t.repeat)+(run.died?0:t.flawless);
   h.currency.bossSigils+=sigils;
   h.gold+=gold;

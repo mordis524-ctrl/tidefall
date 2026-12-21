@@ -1,6 +1,6 @@
 // THE GAMBLER (rules only, no screen yet): spend Boss Sigils to spin for a weapon of your class or a Tidestone.
 // Numbers in js/data/gambler.js (GAMBLER: costBySlot, odds with pity, stoneRanks). Pure: pass the rng, a co-op server can run it.
-// gamble(hero, 'weapon' | 'stone', rng, { kinds, level }) -> { item } (a weapon, added to hero.overflow so it waits like treasure)
+// gamble(hero, 'weapon' | 'stone', rng, { kinds, level }) -> { item }   (SCALING: level defaults to the hero's level) (a weapon, added to hero.overflow so it waits like treasure)
 //   or { stone } (added to the stone pouch) or { error }.
 import { GAMBLER } from '../data/gambler.js';
 import { rollTidestone } from '../data/tidestones.js';
@@ -12,7 +12,7 @@ function weighted(rng, weights) {
   for (const [k, w] of Object.entries(weights)) { if (r < w) return k; r -= w; }
   return Object.keys(weights)[0];
 }
-export function gamble(hero, what, rng = Math.random, { kinds, level = 1 } = {}) {
+export function gamble(hero, what, rng = Math.random, { kinds, level = hero?.lvl || 1 } = {}) {   // SCALING: weapons roll at the hero's level (was 1)
   const cost = GAMBLER.costBySlot[what]; if (!cost) return { error: 'The Gambler only spins weapons and Tidestones' };
   if ((hero.currency?.bossSigils || 0) < cost) return { error: `You need ${cost} Boss Sigils` };
   hero.currency.bossSigils -= cost;

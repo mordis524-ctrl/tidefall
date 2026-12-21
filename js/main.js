@@ -68,7 +68,7 @@ let run;
 import {loadout,rankUp,choose,refund,ward,tickWards,syncSkills} from './skills.js';
 import {renderSkills} from './skillUi.js';
 import {heroBase} from './heroStats.js';
-import {xpToNext,convertXp,killGold,tierFor,tierOf,markBossBeaten,MAX_LEVEL} from './scaling.js';   // SCALING: XP curve, enemy levels, tiers (numbers: js/data/scaling.js)   // BALANCE: class base stats + level growth (js/data/classStats.js)
+import {xpToNext,convertXp,killGold,tierFor,tierOf,markBossBeaten,MAX_LEVEL,enemyLevel,chestGold,petKillXp} from './scaling.js';   // SCALING: XP curve, enemy levels, tiers (numbers: js/data/scaling.js)   // BALANCE: class base stats + level growth (js/data/classStats.js)
 import {createLooksGame} from './looks/looksGame.js';   // LOOKS: class form model, dye, aura, Class Master, Wardrobe
 import {createFireLooks} from './fire/fireLooks.js';   // FIRE: moving flames, embers and lava glow on the fire enemies
 import {equipWeapon} from './weapons.js';import {createHub} from './hub.js';   // HUB: one inventory hub with tabs   // FIRE: enemies that hold a weapon (def.weapon)
@@ -102,7 +102,7 @@ let heroWalk=false;const stuck={t:0,want:0,x:0,z:0};   // STUCK: see the hero mo
 const stage=createHeroStage({scene,camera,target:player,renderer});
 const weaponLooks=createWeaponLooks({scene,heroModel,player,sfx});globalThis.tfWeaponLooks=weaponLooks;   // STONEFX: stoneword looks on the held weapon (js/stones/weaponLooks.js)
 
-const st={hp:200,maxHp:200,lvl:1,xp:0,next:60,gold:0,dmg:22,buff:0,invuln:0,dead:false,
+const st={hp:200,maxHp:200,lvl:1,xp:0,next:xpToNext(1)/* SCALING: was 60 */,gold:0,dmg:22,buff:0,invuln:0,dead:false,
   cd:{Q:0,W:0,E:0,R:0,S:0},crit:.12,ms:0,regen:2,gb:{dmg:0,hp:0,crit:0,ms:0,regen:0},inv:[],eq:{},kills:0,pick:null,pots:2,potCd:0,hit:null,spin:0,spinTick:0,jump:null,dodge:null,swing:0,atkCd:0,target:null};
 
 
@@ -283,7 +283,7 @@ function updBossSys(dt){const pp=player.position;for(const b of Object.values(BR
 function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);shake=.6;
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
   const loot=bossLoot(rng,{kinds:CLASSES[hero?.cls||'warrior']?.weapons,level:e.def.level||wave,/* SCALING: gear at the boss's level */legendary:legendaryChance(ZONE.id),run});
-  award(heroSnapshot(),run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type},loot.gear,!quickHero&&firstBoss(e.type),rng,loot.stones);
+  award(heroSnapshot(),run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=hero.inv;st.gold=hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;for(const b of Object.values(BRAINS))b.clear();
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
@@ -361,7 +361,9 @@ globalThis.tfSouls={elites,souls,st,enemies,player,hero:()=>hero,hit:(e,a)=>dama
 // rules, main.js only lends it these hooks. ?wave=N, ?boss, ?bossTest and the Lab keep the old waves. ?room=3 starts in room 3, ?room=boss at the boss.
 const RUN_DEF=!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]||null;
 const START_ROOM=(()=>{const v=PARAMS.get('room');if(!RUN_DEF||!v)return 0;return v==='boss'?RUN_DEF.rooms.length-1:Math.max(0,(parseInt(v)||1)-1);})();
-function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,total=Math.round(R(g0,g1)*(1+wave*.1));
+// SCALING: treasure-room gold follows the run's enemy level and tier (the last mob killed; no kill yet = the level a mob would spawn at)
+let runFoe=null;
+function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,foe=runFoe||{level:enemyLevel(st.lvl,ZONE.id),tier:TIER()},total=chestGold(R(g0,g1),foe.level,foe.tier,wave);   // SCALING: was x(1 + room x 10%) only
   for(let i=0;i<n;i++){const a=i/n*6.283,d=R(.5,1.7);dropGold(x+Math.cos(a)*d,z+Math.sin(a)*d,Math.max(1,Math.round(total/n)));}
   for(let i=0;i<(L.potions||0);i++)dropPotion(x+R(-1.4,1.4),z+R(.9,1.6));
   if(hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
@@ -447,7 +449,7 @@ function killEnemy(e){
   souls.onKill(e);elites.onKill(e);   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
   if(hero && rewardKill(hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');saveSoon=true;}
   stones.onKill(e);   // STONES: Wildfire
-  sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp(e.def?.xp??12);/* SCALING: xp already scaled by level and tier (enemyStats) */if(e.def?.boss){saveNow();return;}
+  sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp(e.def?.xp??12,petKillXp(e.def?.xp??12,e.def?.level,e.def?.tier,wave));/* SCALING: xp already scaled by level and tier (enemyStats); pets get it without the level bonus */if(e.def&&!e.def.boss)runFoe={level:e.def.level,tier:e.def.tier};/* SCALING: treasure-room gold level */if(e.def?.boss){saveNow();return;}
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,killGold(e.def?.level,e.def?.tier,wave,rng()));   // SCALING: gold follows the enemy level
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
@@ -535,9 +537,9 @@ function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx(
 function updPots(){$('potN').textContent=st.pots;}
 const coins=[];const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
 function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}
-function gainXp(v){
+function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.js petKillXp)
   const pet=activePet(hero);
-  if(addXp(pet,v)){petFollow.happy();toast(pet.name+' · Lv '+pet.lvl);}
+  if(addXp(pet,pv)){petFollow.happy();toast(pet.name+' · Lv '+pet.lvl);}
   st.xp+=v;while(st.xp>=st.next&&st.lvl<MAX_LEVEL/* SCALING: level cap */){sfx('levelup');st.xp-=st.next;st.lvl++;hero.lvl=st.lvl;syncSkills(hero);looks.levelUp(hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=xpToNext(st.lvl);/* SCALING: flat curve (js/data/scaling.js) */recalcStats();st.hp=st.maxHp;/* BALANCE: growth per class (js/data/classStats.js) */
   banner('Level '+st.lvl+'!');saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;/* SCALING: full bar at the cap */}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
@@ -599,7 +601,7 @@ function clearRun(){stones.clear();/* STONES */minions.clear();/* MINIONS */elit
   for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;wave=START_WAVE-1;waveTimer=1.5;toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);moving=false;$('dead').style.display='none';}
-function restartRun(){engine.clear();run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};clearRun();if(dungeon)dungeon.start(START_ROOM);/* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
+function restartRun(){engine.clear();run={id:hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:quickHero,died:false};runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(START_ROOM);/* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();running=true;paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);$('winAgain').addEventListener('click',restartRun);
 let running=false;
 // TRAVEL: a single controller owns portal detection, navigation, and the arena portal.
@@ -695,7 +697,7 @@ if(GRIP){import('./gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,
   swing:()=>{if(CLASSES[hero.cls]?.castPose)heroModel.cast();else st.swing=.25;}});}).catch(err=>{console.error(err);toast('Grip Editor failed to load');});}
 if(POSE){import('./poseEditor.js').then(m=>{editorTick=m.startPoseEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast});}).catch(err=>{console.error(err);toast('Pose Editor failed to load');});}
 if(EDIT){import('./editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
-else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){quickHero=true;{const tf=testForm(PARAMS.get('cls'));/* MINIONS: ?cls=necromancer (any branch form) */const h=newHero({name:'Tester',cls:tf?tf.cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(tf){h.line={...h.line,...tf.line};h.lvl=tf.lvl;}if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(99,lv);}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();globalThis.tfStats={st,hero:()=>hero,recalc,enemies};/* BALANCE: test hook for stat checks (test heroes only) */}restartRun();quickHero=true;
+else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){quickHero=true;{const tf=testForm(PARAMS.get('cls'));/* MINIONS: ?cls=necromancer (any branch form) */const h=newHero({name:'Tester',cls:tf?tf.cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(tf){h.line={...h.line,...tf.line};h.lvl=tf.lvl;}if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(MAX_LEVEL,lv);/* SCALING: the level cap (was 99) */}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();globalThis.tfStats={st,hero:()=>hero,recalc,enemies};/* BALANCE: test hook for stat checks (test heroes only) */}restartRun();quickHero=true;
   if(LAB){labDummies(1);openAbilityLab({hero:()=>hero,kit:()=>kit,refresh:()=>{kit=loadout(hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}
   if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him

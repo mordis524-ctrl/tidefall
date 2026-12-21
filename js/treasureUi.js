@@ -70,7 +70,7 @@ export function openTreasure(h,bag,town){
     if(it.egg)line('p',h.pets.owned.some(p=>p.id===it.egg)?'Hatched · View in Pets':'Open Pets to hatch this egg.');
     else if(it.goldCard)line('p','Added to your purse');
     else if(it.stone){line('p',stoneText(it.stone,it.rank));line('em','Tidestone · in your stone pouch (Bag)');}
-    else for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);
+    else{if(it.ilvl)line('p','Item level '+it.ilvl);/* SCALING: item level */for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);}
     if(it.slot==='weapon'&&it.sockets)line('p',it.sockets+' socket'+(it.sockets>1?'s':'')+(it.powerName?' · '+it.powerName+': '+it.powerText:''));
     if(it.flavor)line('em',it.flavor);
   }

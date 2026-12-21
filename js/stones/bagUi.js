@@ -41,7 +41,7 @@ export function createBag(deps) {
   function showTip(it, e, cmp) {
     if (it.stone) return showHtml(stoneTipHtml(it.key || it.stone + ':' + it.rank), e, RAR[it.rar]?.c || '#fff', stonePicture(it));
     const R0 = RAR[it.rar] || RAR.common, hands = handsText(it);
-    let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${statRows(it)}${socketsLine(it)}`;
+    let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${it.ilvl ? `<div class="t">Item level ${it.ilvl}</div>` : ''}${statRows(it)}${socketsLine(it)}`;   // SCALING: item level (named weapons have none)
     if (it.powerName) h += `<div class="pw">${it.powerName}: ${it.powerText}</div>`;
     const word = it === st.eq.weapon && activeStoneword(it);
     if (word) h += `<div class="pw">✦ ${STONEWORDS[word].name}: ${STONEWORDS[word].text}</div>`;

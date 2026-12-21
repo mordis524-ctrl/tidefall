@@ -4,8 +4,10 @@
 //   enemyLevel(heroLevel, zoneId, boss)  the level an enemy spawns at
 //   enemyStats(def, level, tier, room)   an enemy's health, damage and kill XP at that level, tier and run room
 //   killGold(level, tier, room, roll)    gold in one coin drop (roll = a random number 0-1)
+//   chestGold(gold, level, tier, room)   treasure-room / boss treasure gold at that enemy level and tier
+//   petKillXp(xp, level, tier, room)     a pet's XP from one kill (the hero's kill XP without the level bonus)
 //   tierFor / tierUnlocked / markBossBeaten / scalingState   the hero's difficulty tier and what it has unlocked
-import { XP_CURVE, ENEMY_LEVEL, ZONE_BOSSES, ENEMY_GROWTH, KILL_REWARDS, TIERS, DEFAULT_TIER } from './data/scaling.js';
+import { XP_CURVE, ENEMY_LEVEL, ZONE_BOSSES, ENEMY_GROWTH, KILL_REWARDS, TIERS, DEFAULT_TIER, CHEST_GOLD, PET_XP } from './data/scaling.js';
 
 export const MAX_LEVEL = XP_CURVE.cap;
 export const tierOf = id => TIERS[id] || TIERS[DEFAULT_TIER];
@@ -49,6 +51,21 @@ export function killGold(level = 1, tier = DEFAULT_TIER, room = 1, roll = .5) {
   const g = KILL_REWARDS.gold, L = Math.max(1, level);
   const base = g.min + (g.max - g.min) * roll;
   return Math.max(1, Math.floor(base * (1 + g.perLevel * (L - 1)) * tierOf(tier).gold + g.perRoom * Math.max(0, room || 0)));
+}
+
+// SCALING: chest gold (treasure room, boss treasure). gold = the unscaled amount; room = run room level (0 = none).
+export function chestGold(gold, level = 1, tier = DEFAULT_TIER, room = 0) {
+  const L = Math.max(1, level || 1);
+  return Math.max(0, Math.round(gold * (1 + CHEST_GOLD.roomStep * Math.max(0, room || 0)) * (1 + CHEST_GOLD.perLevel * (L - 1)) * tierOf(tier).gold));
+}
+
+// SCALING: pet XP from one kill. xp = the kill XP the hero got (already x level and tier, elites included).
+// Takes the level bonus back out so the pet's flat curve keeps its old pace, then adds the old per-room bonus.
+export function petKillXp(xp, level = 1, tier = DEFAULT_TIER, room = 0) {
+  const L = Math.max(1, level || 1);
+  let v = (xp || 0) / (1 + KILL_REWARDS.xpPerLevel * (L - 1));
+  if (!PET_XP.tier) v /= tierOf(tier).xp;
+  return Math.max(0, Math.round(v + PET_XP.perRoom * Math.max(0, room || 0)));
 }
 
 // ---------- difficulty tiers (kept on the hero: hero.scaling = { tier, beaten: { zoneId: [tier ids beaten] } }) ----------
