@@ -20,6 +20,12 @@
 **Design talks coming (each in its own chat):** class kits and branches (the Summoner still has the old Keeper kit; every evolution should play differently; carrying an old skill over could be a quest reward); open world and NPC quests with a storyline.
 **Next job for ChatGPT (suggested):** give Ice Caverns and Ember Depths their own zone looks like the Keep and town got.
 
+## 2026-12-21 - Claude (review of ChatGPT's chat/open-world: Bellwake Vale)
+- Merged ChatGPT's open world prototype **Bellwake Vale** (test link only: `?play&zone=bellwake`; nothing else loads it). Built on the latest main, hooks in main.js/world.js are small and all gated by `ZONE.openVale` (marked `// OPENWORLD:`). No page errors on Bellwake or `?play`; nothing paid.
+- What it has (ChatGPT's notes, below): streamed tiles, a ferry start, seven waypoint bells with a map (click gold at a bell to travel), twenty camps, pearl showers, Echo Vault, a hidden trail, and a flying whale world boss **Orison** (3 phases, Q W E R, guard flags that weaken it). Code in js/bellwake/, js/zones/bellwake.js, js/boss/orison.js.
+- First look (headless, slow renderer): bright and readable, nice paths, ponds and pavilion bell; the flying whale is a fun, chunky stand-in. Below 9: the blossom trees are big faceted low-poly blobs (well under the real blossom tree; look standard applies), and the whale showed up near the start rather than at the far north crown. Rating 6.5/10 as a prototype: a good base with ideas worth keeping (bells as waypoints, guard flags that weaken the boss, map travel).
+- Owner to play it on his PC: frame rate, camera, whether the whale's place is right, fight balance.
+
 ## 2026-12-21 - Claude (owner decisions: pet XP, free re-pick, soul altar hints)
 - **Pet XP on Hard:** off (`PET_XP.tier: false` in js/data/scaling.js). Pets level at Normal pace on every tier; a pet-raising system will replace kill XP later.
 - **Class Master re-pick is free:** `LINE_RULES.repickGold: 0` (js/data/classLines.js). `branchQuote` (js/looks/heroLooks.js) treats 0 as free; the Class Master's lines and the button ("Switch to the Emperor path") follow the number, so setting a price again brings the gold text back.
