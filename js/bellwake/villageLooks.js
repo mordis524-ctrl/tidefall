@@ -1,3 +1,4 @@
+import {resident} from './residents.js';
 import * as T from 'three';
 import {paint as p,dist} from '../zones/bellwake.js';
 import {carve,sculpture} from './carve.js';
@@ -38,29 +39,6 @@ function cottage(color){
   });
 }
 const cloth=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
-function villager(c,hat){
-  return new T.Mesh(carve((o,line)=>{
-    for(const u of [-1,1]){
-      o('puff',p.grain,.22*u,.12,.08,.2,.14,.32);
-      line(p.paper,[u*.24,.8,0],[u*.56,.77,.14],.1);
-      o('bud',p.sun,u*.55,.75,.15,.14);
-    }
-    o('cap',p.ink,0,.57,0,.56,.89,.56);
-    o('cap',c,0,.65,0,.55,.92,.55);
-    o('rod',p.sun,0,.35,0,.47,.09,.47);
-    for(let i=-2;i<=2;i++)o('gem',p.sun,i*.138,.49,.36-.037*i*i,.045,.09,.06);
-    o('puff',p.road,0,1.25,0,.49,.5,.47);
-    for(const u of [-1,1]){
-      o('bud',p.ink,u*.16,1.28,.413,.069,.1,.067);
-      o('puff',p.rose,u*.28,1.16,.355,.081,.05,.05);
-    }
-    o('rod',p.grain,0,1.57,0,.62,.11,.62);
-    o('cap',c,0,1.86,0,.56,.54,.56);
-    if(hat===0)for(let i=-1;i<2;i++)o('puff',p.chalk,i*.22,1.92,0,.29);
-    if(hat===1)o('gem',p.rose,.34,2.04,0,.12,.4,.1,0,0,-.51);
-    if(hat>=2)o('gem','+'+p.aqua,0,2.2,0,.15,.28,.15);
-  }),cloth);
-}
 const homes=[[-47,39,p.tile],[-33,35,p.rose],[-41,35,p.violet]];
 export const clearVillage=[square,...homes,...folk.map(n=>n.at),...letters.map(n=>n.at),[-42,49]];
 export function villageLooks({scene,player,circles},s){
@@ -97,8 +75,10 @@ export function villageLooks({scene,player,circles},s){
     o('rod','+'+p.sun,0,3,-1,.8,.16,.8);o('bud',p.glow,0,2.75,-1,.22);
   }),-40,40);
   for(const {at:[x,z]} of folk)circles.push({x,z,r:.63});
-  const people=folk.map((n,i)=>place(town,villager(n.color,i),...n.at));
-  const elseStep=place(town,villager(p.aqua,3),-39,40);
+  const actors=folk.map(resident);
+  const people=actors.map((actor,i)=>place(town,actor.root,...folk[i].at));
+  const elseActor=resident({job:'else',name:'Else',color:p.aqua});
+  const elseStep=place(town,elseActor.root,-39,40);
   const scraps=letters.map(n=>place(scene,new T.Mesh(carve(o=>{
     o('rod',p.bark,0,.65,0,.079,1.3,.079);
     o('box',p.wood,0,1,0,1.54,.83,.18);
@@ -116,19 +96,19 @@ export function villageLooks({scene,player,circles},s){
       o('cap',p.roof,i*2,1.46,.28*i,.27,.19,.27);
     }
   }),cloth),-35,43);
-  return t=>{
+  return (t,dt)=>{
     const {x,z}=player.position,q=s.story;
     scraps.forEach((m,i)=>{m.visible=dist(x,z,letters[i].at)<29&&!q.read.has(letters[i]);});
     town.visible=dist(x,z,square)<41;
     if(!town.visible)return;
     people.forEach((m,i)=>{
-      m.position.y=.04+.04*Math.sin(t*3+i);
+      actors[i].update(dt);
       m.rotation.y=Math.atan2(x-m.position.x,z-m.position.z);
     });
     keys.visible=q.ending==='inn';post.visible=q.ending==='road';
     elseStep.visible=q.free;
     people.forEach((m,i)=>{m.visible=!q.pack&&(!q.free||i!==2||!!q.ending);});
-    elseStep.position.y=.29+.13*Math.sin(t*3);
+    if(q.free)elseActor.update(dt);
     elseStep.position.x=post.visible?-33+2*Math.sin(t*.75):keys.visible?-35:-40;
     elseStep.position.z=q.ending?43:40;
   };

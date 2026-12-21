@@ -726,6 +726,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();}
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
 const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+  hero:()=>hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
   spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else elites.maybe(e);return e;}, // OPENWORLD:
   reward:runTreasure,spawnBoss(){wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
@@ -859,6 +860,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     for(let i=pots.length-1;i>=0;i--){const q=pots[i];q.t+=dt;q.g.rotation.y+=dt*2;q.g.position.y=.5+Math.sin(t*3+i)*.08;
       if(q.t>.4&&st.pots<5&&q.g.position.distanceTo(pp)<1.1){sfx('pickup');st.pots++;updPots();num('+1 potion',q.g.position,'heal');scene.remove(q.g);pots.splice(i,1);}}
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
+    vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
     travel.poll();
   }
   // fx

@@ -1,9 +1,10 @@
+import {DOORS,VALE_ROUTE} from '../data/bellwakeDoors.js';
 // All positions are x,z. North is up. The shallows are wadeable up to the white surf.
 export const radius=132, grotto=[-202,0], den=[0,-104], landing=[0,104];
 export function inside(x,z){
   return Math.hypot(x-grotto[0],z)<17 || Math.hypot(x,z)<radius+3*Math.sin(x*.09)*Math.cos(z*.12);
 }
-export const vale={id:'bellwake',name:'Bellwake Vale',shape:'bellwake',openVale:inside,
+export const vale={id:VALE_ROUTE.id,name:VALE_ROUTE.name,shape:'bellwake',openVale:inside,
   size:radius,playerStart:landing,bossSpawn:den,boss:'orison',enemySpawns:[],pieces:[]};
 
 export const posts=[
@@ -16,7 +17,8 @@ export const roads=[
   [-86,42,-47,-1,0,0],[86,42,47,-1,0,0],[-86,42,-113,-8,-86,-53],
   [86,42,113,-8,86,-53],[-86,-53,-26,-49,0,0],[86,-53,26,-49,0,0],
   [-86,-53,-55,-91,0,-78],[86,-53,55,-91,0,-78],[0,0,17,-43,0,-78],
-  [0,-78,0,-88,0,-104],[-9,48,-23,44,-40,44],[-40,44,-51,58,-54,81]
+  [0,-78,0,-88,0,-104],[-9,48,-23,44,-40,44],[-40,44,-51,58,-54,81],
+  ...DOORS.map(d=>[...d.trail,...d.at])
 ];
 export const brook=[[-151,5,-63,47,-23,24],[-23,24,26,-6,47,-12],[47,-12,104,-27,144,10]];
 export function along([x,z,c,d,u,v],t){

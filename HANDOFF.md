@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-21 - ChatGPT · Bellwake doors (chat/bellwake-doors)
+
+- **8.7/10.** The expedition portal in Applebell Green offers Bellwake from the start. Approach a lighthouse within seven metres to save its shortcut on that hero (`doorLights`). Walk between the pillars to fade straight into the normal run. Old heroes can resume their saved zone. Boss kills still govern Hard, but never light a door.
+- Follow the arch marks on the chart. The Keep (19, 74) branches off the eastern ferry road, Ice (−67, −62) is east of Whisper Shell, and Ember (75, 7) is north of Saffron Mill. Positions, approaches and palettes live in `js/data/bellwakeDoors.js`. Twicewelcome uses unarmed, dyed, animated character models with individual headwear. The Vale's seven bell stops and story still reset between visits.
+- **Test persistence with a saved hero** at https://mordis524-ctrl.github.io/tidefall/ after merge. Reach a lamp, use Pause → Return to town, then check the expedition portal. Quick links use disposable Testers and start fresh on navigation.
+- Quick checks after merge • https://mordis524-ctrl.github.io/tidefall/?play • https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake • https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen
+- Run starts • https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep • https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns • https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths
+- Chromium with SwiftShader, pinned Three.js served locally. All three quick links loaded without uncaught page errors. Standalone Bellwake rendered all three doors and villagers. Checked discovery and failed-save rollback for all doors in rules tests. With intermediate draws skipped, a saved hero visited the Vale from town, unlocked Keep, returned to town, lit Ice and Ember, and entered the Ember run. Separate travel UI check at 1280×720 with a saved hero verified all four cards and the Ice fade and arrival data.
+- **Needs owner review** • Switching pages quickly in the browser tests logged GLTFLoader blob texture failures (four during the town → Bellwake switch). Standalone Bellwake was clean. The full test timed out on the second town return, from Ember. Please check transitions and GPU pacing on PC. Tests moved the hero to the approaches and did not play whole runs. Claude to review before merge.
+
 ## 2026-12-21 - Claude (review of chat/open-world-3, merged)
 - Merged ChatGPT's third Bellwake pass (fast-forward, only Bellwake files touched). Still test link only (`?play&zone=bellwake`). Lint clean, no page errors on Bellwake or `?play`, nothing paid.
 - **Rating 8.5/10** (ChatGPT said 8.8). Twicewelcome reads well from the game camera: teapot cottages, a big flower plaza, lantern posts, flowering banks; Petal Ferry and its bell look better than pass two. Below 9: the three villagers are simple capsule shapes (need real models), and Sunskip, Bell Squall and the village fight were not played here (headless). Owner to play on PC: the story, the chase, the raid, frame rate.

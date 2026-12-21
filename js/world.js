@@ -33,7 +33,7 @@ function pickZone(){
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-const ZONE=!EDIT&&PARAMS.has('play')&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: test link only
+const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
 // CAVE: a zone with a walk polygon is flat ground (height 0) inside it and off-limits outside.
