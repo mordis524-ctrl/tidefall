@@ -4,7 +4,7 @@ export function inside(x,z){
   return Math.hypot(x-grotto[0],z)<17 || Math.hypot(x,z)<radius+3*Math.sin(x*.09)*Math.cos(z*.12);
 }
 export const vale={id:'bellwake',name:'Bellwake Vale',shape:'bellwake',openVale:inside,
-  size:radius,playerStart:landing,bossSpawn:den,boss:'captain',enemySpawns:[],pieces:[]};
+  size:radius,playerStart:landing,bossSpawn:den,boss:'orison',enemySpawns:[],pieces:[]};
 
 export const posts=[
   [0,104,'Petal Ferry'],[0,0,'Threewinds'],[-86,42,'Cider Hill'],[86,42,'Saffron Mill'],

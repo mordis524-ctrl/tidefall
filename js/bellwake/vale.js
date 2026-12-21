@@ -1,3 +1,6 @@
+import {createOrison} from '../boss/orison.js';
+import {whale,song} from './orisonKit.js';
+import {chimes} from './chimes.js';
 import {journey} from './journey.js';
 import {landmarks} from './landmarks.js';
 import {chart} from './chart.js';
@@ -110,12 +113,15 @@ export function createVale(env){
   const dress=landmarks(env);
   const trip=journey(env,{arrive:()=>land.update(true)});
   const draw=chart(env,trip);
+  const fx=chimes(env);
+  env.kits.orison=song;env.types.orison=whale;
+  env.brains.orison=createOrison(env,trip.state,fx);
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
     reset(){trip.reset();land.update(true);},
     update(dt,t,boss,won){
       trip.update(dt,boss,won);land.update();
-      dress(t,trip.state);draw(t);
+      dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
 }
