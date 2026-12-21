@@ -14,6 +14,12 @@
 **Design talks coming (each in its own chat):** class kits and branches (the Summoner still has the old Keeper kit; every evolution should play differently; carrying an old skill over could be a quest reward); open world and NPC quests with a storyline.
 **Next job for ChatGPT (suggested):** give Ice Caverns and Ember Depths their own zone looks like the Keep and town got.
 
+## 2026-12-21 - Claude helper (bugsweep)
+- **Result: clean build.** `node --check` passes on all 196 js files. 48 page loads in headless Chrome (plus 12 extra below) with **0 page errors, 0 console errors, 0 404s**: the title, all 23 test pages (*.html), every game link on the sweep list (play, every zone, wave/lvl, all three `?bossTest`, Ember boss room, lab, both Creator links, Grip and Pose Editors, necromancer/summoner/mage, pets=all, souls=all, lvl=40, `?play&wave=2&elite`, `?tier=hard&play`). In each game page the sweep opened the hub tabs (I, K, O, P) and the pause menu (Esc), and fired Q W E R and Space in fight zones.
+- **Extra checks, also clean:** `?play&stones`, `?play&stones=wildfire`, town + stones, `?boss`, `?wave=2&stones`, `?lab&cls=necromancer`, `?butterfly&play`; a room-by-room walk through all three runs (Drowned Keep, Ice Caverns, Ember Depths) with `tfRun.start/killAll`, from the first room through the treasure room to the boss; boss kills in `?bossTest=iceTroll` (egg hatch popup came up) and in the Ember boss room (Victory banner, boss chest, portal home, gold).
+- **Fixed (doc only):** AGENTS.md said `?stones`, but `stones` alone doesn't skip the menus (it isn't in the quick-test list in main.js), so that link only shows the title. Changed it to `?play&stones` / `?play&stones=wildfire`, matching the HANDOFF test links. No game code changed.
+- **Needs owner review / bigger bugs:** none found. Not covered: the real-speed feel (headless runs at about 2 frames a second), walking into the portal home and the travel handoff, and saves from real (non-Tester) heroes.
+
 ## 2026-12-21 - Claude (staff grip, Grip Editor label, Keep floor back)
 - **Summoner staff grip** (owner's Grip Editor numbers) is now the default: `models.heroSummoner.types.staff` in js/data/grips.js. Covers every staff on Summoner, Elementalist, Archon, Necromancer and Lich King.
 - **Grip Editor label:** it now starts on the class that actually loaded (main.js passes `hero`). `?grip&cls=necromancer` shows Summoner in the Class menu and "Editing the Necromancer (Summoner line) model" in the note. Plain `?grip` still opens on Warrior.
