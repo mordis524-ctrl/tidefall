@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-20 · Claude (titledepth: title scene depth pass)
+- **Bloom was silently off** since the Dec 20 lighthouse commit (the addPass calls ended up inside a comment). Turning it back on the normal way (OutputPass) washed out every hand-made shader, so the composer's two buffers are now flagged `isXRRenderTarget` (three.js then tone maps + encodes in each material exactly like drawing to the screen) and the chain ends on a plain copy pass. Same colors as before, plus real glow. Bloom .5 / .45 / threshold .95.
+- **Waterfall:** smooth flowing noise ribbons instead of the blocky stripes, ragged edges that ripple down, whiter aerated bottom; churning foam pool with ripple rings at the foot, 150 spray droplets, 34 mist billows (`js/title/titleDepth.js`, `makeMist` in titleArt.js).
+- **Lighthouse beam glints on the sea:** a warm glittering fan that sweeps over the water under both beams (sea shader uniforms `lhPos`, `beamAng`, `beamK`, fed by `lh.update`). Flare when the beam faces the camera made gentler now that bloom runs. Beam shader made NaN-safe (it was producing NaN pixels that bloom smeared into black blocks).
+- **Near layer** (`makeNearLayer`): blurred dark cherry branches at the top corners and grass at the bottom corners, with a pink rim; sized per screen shape so they hug the edges at 4:3 / 16:9 / 21:9; sway gently; lag the camera drift 10% (parallax). 16 fireflies drifting 6 to 16 units from the lens.
+- **Camera drift:** 96 s loop, side to side on a flat ellipse with the aim following 45%; narrow screens drift less and pull back further so the lighthouse never leaves the frame.
+- Motes now use a real pixel scale (`U.px`); they were 1 to 2 px dots. Sharp sun spot on the water fades up close (no lone white blobs). Petals stop short of the lens.
+- Checked headless (swiftshader) at 1600x900, 1200x900, 2100x900, many frames over time, menu on and off; no page errors; `?play` still loads. Draw calls 182 -> 202, triangles unchanged.
+- Next: owner looks at it live. Possible polish: a soft god-ray when the beam faces the camera; a second butterfly path near the lens.
+
 ## 2026-12-17 · ChatGPT (chat-walls)
 - Added `addWall`, `addBrokenWall` and `addTower` in `js/keepKit.js`. Each takes a parent and placement options and returns `{ boxes, circles }`. The courtyard registers those shapes and supplies seeded tower debris. The overhead gate lintel returns empty lists.
 - Compared Chrome runs against main `327dcb8`. All 44 boxes, 38 circles (including all four towers) and 134 rubble positions matched exactly. Opening limits are north x −2.50 to 1.39, west z 1.41 to 6.19, east z −8.19 to −3.41 and south x −5.79 to 3.79.
