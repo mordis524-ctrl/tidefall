@@ -25,6 +25,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   function progress() { looks.progress(cur, state, rooms.map(r => r.type)); hooks.hud(rooms[cur].type === 'boss' ? 'Boss' : rooms[cur].type === 'treasure' ? 'Treasure' : `Room ${cur + 1} / ${before}`); }
   function enter(i, quiet = false) {
     cur = i; state[i] = 'active'; const R = rooms[i];
+    looks.entered?.(i);                                            // ARROWS: the trail that led here fades
     hooks.setWave(R.def.level || i + 1);
     setGate(i - 1, false, quiet); setGate(i, false, quiet);        // seal behind and ahead
     if (R.type === 'treasure') {

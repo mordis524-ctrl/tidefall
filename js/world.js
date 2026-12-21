@@ -73,12 +73,22 @@ function zoneTick(t){for(const f of tickers)f(t);}
 
 // ================= collision helpers =================
 function onDock(x,z){return x>DOCK.x0&&x<DOCK.x1&&z>DOCK.z0&&z<DOCK.z1;}
+// LEVEL WALLS (Dec 21): a zone with a run is walkable ONLY on its floors: every run room and corridor (ZONE.walkMore)
+// plus the boss arena (ARENA: the zone's walk polygon, else ZONE.arena, else the square inside its walls, +/- size).
+// Ice slopes, beaches, sea cliffs and the grass outside the keep are all off-limits, for the hero, enemies, minions,
+// dashes, leaps and knockbacks alike (they all ask walkable). Rooms added to js/data/runs.js later are covered by this
+// automatically, since the floor polygons come from the run layout. The builder (EDIT) keeps the old open rule.
+const ARENA=ZONE.walk||ZONE.arena||(s=>[[-s,-s],[s,-s],[s,s],[-s,s]])((ZONE.size||H)*K);
+const FENCE=!EDIT&&ZONE.run&&ZONE.walkMore?[ARENA,...ZONE.walkMore]:null;
+const onFloor=(x,z)=>FENCE.some(P=>inPoly(x,z,P));
 // TRAVEL: keep the town inside the landscaped hilltop.
-function walkable(x,z){if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K)return false;return onDock(x,z)||heightAt(x,z)>-.45;}
+function walkable(x,z){if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K||z>200*K)return false;
+  if(FENCE&&!onFloor(x,z))return false;
+  return onDock(x,z)||heightAt(x,z)>-.45;}
 function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,b.x1)),cz=Math.max(b.z0,Math.min(p.z,b.z1));const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
     if(d<r){if(d<1e-4){const pen=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z];const k=pen.indexOf(Math.min(...pen));if(k===0)p.x=b.x0-r;else if(k===1)p.x=b.x1+r;else if(k===2)p.z=b.z0-r;else p.z=b.z1+r;}
       else{p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}
   for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}}
 const groundY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),-.4)+.02;
 
-export {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist};
+export {ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist};

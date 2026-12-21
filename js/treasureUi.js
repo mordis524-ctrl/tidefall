@@ -130,10 +130,12 @@ export function openTreasure(h,bag,town){
       if(!b.classList.contains('flipped'))later(()=>flip(instant),instant?0:Math.min(i,8)*75);
     });
   }
-  function open(instant=false){
+  // skip = the chest in the world already opened (owner, Dec 20): no second chest here, the cards deal straight away
+  function open(instant=false,skip=false){
     if(phase!=='closed')return;
     phase='opening';find('[data-open]').hidden=true;
-    if(!instant){
+    if(skip)chest.element.hidden=true;
+    if(!instant&&!skip){
       chest.open();sfx('creak');
       later(()=>sfx('sparkles'),340);
     }
@@ -157,7 +159,7 @@ export function openTreasure(h,bag,town){
       if(!list.length)finish();
       else if(auto||instant)revealAll(instant);
       else all.focus();
-    },instant?0:740);
+    },instant?0:skip?120:740);
   }
   // 5 to 8 cards: two even rows (4 + 3, not 6 + 1). Padding narrows the row so it wraps where we want.
   function balanceRows(){
@@ -202,6 +204,6 @@ export function openTreasure(h,bag,town){
   find('[data-town]').onclick=()=>leave(town);
   dialog.oncancel=e=>{e.preventDefault();leave(bag);};
   dialog.showModal();
-  if(ledger.seen)open(true);
+  if(ledger.seen)open(true);else open(false,true);   // BOSSCHEST: the world chest was the opening; go straight to the loot
   ledger.seen=true;
 }

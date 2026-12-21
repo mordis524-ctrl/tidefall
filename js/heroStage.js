@@ -11,7 +11,7 @@
 //     isolate = a clean stage (the Bag, Dec 20 owner pick "A"): only the hero is drawn, on a soft lit floor in front of
 //       a dusk backdrop; minions, pets, enemies, health bars and props are hidden while it shows (they come back on hide).
 //       The framing also keeps the hero's weapon inside the frame at any turn.
-//       zoom: the hero window starts from the knees up; mouse wheel / pinch zooms from head-to-toe (0) to the face (1), double-click jumps.
+//       zoom: the hero window starts head to toe (owner, Dec 20: up close he looked distorted); mouse wheel / pinch zooms from head-to-toe (0) to the face (1), double-click jumps.
 //   stage.update(dt);   // every frame while shown (moves the camera and turns the hero)
 //   stage.hide();
 import {createMeshyPet} from './pets/meshyPets.js';
@@ -64,7 +64,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
     } catch(error){console.warn('Pet preview',error);}
   }
   // clean stage (isolate): the floor disc, what was hidden, the scene's own background/fog to put back
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48).rotateX(-Math.PI / 2),
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(.95, 48).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: floorTexture(), transparent: true, depthWrite: false, toneMapped: false }));
   floor.visible = false; floor.renderOrder = -1; scene.add(floor);
   let shadowLights = [], iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
@@ -118,7 +118,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   const look = new THREE.Vector3(), camPos = new THREE.Vector3(), baseNear = camera.near;
   // ZOOM (Dec 20, owner: "start a lot more zoomed in ... look around at how cool he looks"): only in a frame (the hub's
   // hero window). 0 = head to toe, 1 = face. Mouse wheel or a two-finger pinch zooms; a double-click jumps between close and full.
-  const ZOOM_START = .42, zoomRange = { far: HEIGHT / ISO_FILL, near: .5, lookFar: HEIGHT * .5, lookNear: HEIGHT * .875 };
+  const ZOOM_START = 0, zoomRange = { far: HEIGHT / ISO_FILL, near: .8, lookFar: HEIGHT * .5, lookNear: HEIGHT * .875 };
   let zoom = ZOOM_START, zoomNow = ZOOM_START;
   const pinch = new Map();
   const wheel = e => { if (!on || !frame) return; e.preventDefault(); zoom = THREE.MathUtils.clamp(zoom - e.deltaY * .0016, 0, 1); };
@@ -173,7 +173,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
         zoomNow += ((model ? 0 : zoom) - zoomNow) * (1 - Math.exp(-dt * 8));   // a previewed pet (Pets tab) pulls back to full body so it fits
         const z = iso ? zoomNow : 0, ez = z * z * (3 - 2 * z);
         const tall = THREE.MathUtils.lerp(iso ? zoomRange.far : HEIGHT / FRAME_FILL, zoomRange.near, ez);   // meters of hero the frame's height shows
-        const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (reach + .06) / tanW * (1 - ez));
+        const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (Math.min(reach, iso && !model ? .95 : 9) + .06) / tanW * (1 - ez));   // a long weapon may poke past the edge when he turns; he stays big
         const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
         // when the width sets the distance there is room to spare above and below: stand him a bit lower (feet nearer the floor of the frame)
         const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - tall * .5) * .45 * (1 - ez) : 0;

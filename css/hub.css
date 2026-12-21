@@ -57,3 +57,12 @@ html body #inv{--hubW:clamp(560px,46vw,820px)}
 html body:not(#_):not(#__) #inv :is(.sheet h3,.hubPage .panel h2,.hubPage h3,#souls .medium h2){background:none;-webkit-background-clip:border-box;background-clip:border-box;
  filter:none;color:#ffe3a0;-webkit-text-fill-color:#ffe3a0;text-shadow:0 1px 0 #06142b,0 2px 3px #000a;-webkit-font-smoothing:antialiased}
 html body:not(#_):not(#__) #inv .hubPage :is(.aura,.aura *){filter:none;text-shadow:none;-webkit-font-smoothing:antialiased}
+/* HERO WINDOW (Dec 20, owner: "get rid of that one frame around him and just have him be there"): no frame, the hero
+   stands in the whole Character panel; the weapon card moved to the Bag page so nothing covers him. */
+html body:not(#_) #inv .sheet .paperdoll{display:flex;flex:1;min-height:0;padding:0}
+html body:not(#_) #inv .sheet .heroWin{border:0;border-radius:12px;box-shadow:none;background:none;flex:1;height:auto;min-height:0;width:100%}
+html body:not(#_) #inv .sheet{display:flex;flex-direction:column;width:clamp(440px,40vw,640px);box-sizing:border-box}
+html body:not(#_) #inv .pack .weaponCard{margin:0 0 10px}
+/* the hero stands in the whole panel below the title, edge to edge (no inner box) */
+html body:not(#_):not(#__) #inv .sheet{padding:14px 0 0;overflow:hidden}
+html body:not(#_):not(#__) #inv .sheet .heroWin{border-radius:0 0 22px 22px}

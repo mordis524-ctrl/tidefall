@@ -4,7 +4,7 @@
 //   const chest = createBossChest({ scene, groundY, burst, ringFx, sfx, walkable, collide, onOpen });
 //   chest.spawn(x, z, avoid)   avoid = [x, z] to keep clear of (the portal home)
 //   chest.clickAt(p)           a click at ground point p: returns the chest's spot if the click was on it, else null
-//   chest.update(dt, t, heroPos)   chest.clear()   chest.waiting (true while it stands unopened)
+//   chest.update(dt, t, heroPos, live)   chest.clear()   chest.waiting (true while it stands unopened)
 import * as THREE from 'three';
 import { createLootChest } from './fx/lootChest.js';
 
@@ -26,14 +26,18 @@ export function createBossChest({ scene, groundY, burst, ringFx, sfx, walkable, 
   return {
     spawn,
     get waiting() { return !!spot && !opened; },
+    get spot() { return spot; },   // for automated checks
     clickAt(p) {
       if (!spot || opened || Math.hypot(p.x - spot.x, p.z - spot.z) > CLICK_M) return null;
       clicked = true; return spot;
     },
-    update(dt, t, hp) {
-      look.update(dt, t);
+    // live = the game is running (not paused). The lid's short wait before the reveal counts even while paused
+    // (an egg hatch screen can pause the game right then); the reveal itself waits until the game is free.
+    update(dt, t, hp, live = true) {
+      look.update(live ? dt : 0, t);
       if (!spot) return;
       if (opened) { if (openT >= 0 && (openT -= dt) <= 0) { openT = -1; onOpen(); } return; }
+      if (!live) return;
       const d = Math.hypot(hp.x - spot.x, hp.z - spot.z);
       if (d > AWAY_M) wasAway = true;
       // opens when you walk up to it (after being away from it once, so it doesn't pop open under the hero

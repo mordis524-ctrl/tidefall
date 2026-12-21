@@ -9,6 +9,7 @@ import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword,
 import { stonePicture } from './stoneArt.js';
 import { picture } from '../itemArt.js';
 import { icon } from '../ui/icons.js';   // ICONS: empty-slot ghost, stoneword mark
+import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): stones and weapons move by dragging
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -36,7 +37,7 @@ export function checkStoneword(ctx, root) {
   return id;
 }
 
-// The weapon card: picture, name, line, and its sockets. Click a socketed stone to take it out.
+// The weapon card: picture, name, line, and its sockets. Drag a set stone to the pouch (or double-click it) to take it out.
 export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   box.replaceChildren();
   const w = ctx.weapon(); box.className = 'weaponCard' + (w ? '' : ' none');
@@ -46,7 +47,9 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
     slot.dataset.rarity = w.rar; slot.style.borderColor = c; slot.style.boxShadow = `inset 0 0 16px ${c}66`; slot.append(picture(w));
     slot.setAttribute('aria-label', w.name);
     slot.onpointerenter = e => onTip?.(w, e); slot.onpointerleave = () => ctx.tip?.hide();
-    if (onWeapon) slot.onclick = onWeapon; else slot.classList.add('still');
+    slot.onclick = e => onTip?.(w, e);   // DRAG: a click only shows the weapon; it never takes it off
+    if (onWeapon) draggable(slot, { kind: 'worn', picture: () => picture(w), onStart: () => ctx.tip?.hide(), onDrop: spot => { if (spot) onWeapon(); } });
+    else slot.classList.add('still');
   } else { slot.innerHTML = `<span class="ghost">${icon('sword')}</span>`; slot.classList.add('empty'); }
   const info = el('div', 'wInfo');
   info.append(el('b', 'wName', w ? w.name : 'No weapon'));
@@ -58,11 +61,14 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
     const key = w.stones[i], b = el('button', 'socket' + (key ? ' full' : '')); b.type = 'button';
     if (key) {
       const s = parseKey(key); b.style.setProperty('--gem', STONES[s.id].color); b.append(stonePicture(key));
-      b.setAttribute('aria-label', stoneName(s.id, s.rank) + ', click to take out');
-      b.onclick = () => { unsocket(ctx.hero(), w, i); ctx.sfx('pickup'); ctx.tip?.hide(); ctx.changed(); };
-      b.onpointerenter = e => ctx.tip?.show(stoneTipHtml(key) + '<div class="t">Click to take it out</div>', e, STONES[s.id].color);
-      b.onpointerleave = () => ctx.tip?.hide();
-    } else { b.setAttribute('aria-label', 'Empty socket'); b.title = 'Empty socket: click a Tidestone in your pouch'; }
+      b.setAttribute('aria-label', stoneName(s.id, s.rank) + ', drag to your pouch or double-click to take out');
+      const tipOf = e => ctx.tip?.show(stoneTipHtml(key) + '<div class="t">Drag it to your pouch, or double-click, to take it out</div>', e, STONES[s.id].color);
+      const takeOut = () => { unsocket(ctx.hero(), w, i); ctx.sfx('pickup'); ctx.tip?.hide(); ctx.changed(); };
+      b.onclick = tipOf; b.ondblclick = takeOut;   // DRAG: a click only shows the stone
+      b.onpointerenter = tipOf; b.onpointerleave = () => ctx.tip?.hide();
+      draggable(b, { kind: 'setStone', picture: () => stonePicture(key, { pips: false }), onStart: () => ctx.tip?.hide(), onDrop: spot => { if (spot) takeOut(); } });
+    } else { b.setAttribute('aria-label', 'Empty socket'); b.title = 'Empty socket: drag a Tidestone here'; }
+    b.dataset.socket = i; dropSpot(b, ['stone']);
     sockets.append(b);
   }
   info.append(sockets);
@@ -70,12 +76,23 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name); info.append(ww); }
   if (w?.powerName) info.append(el('div', 'wPower', w.powerName + ': ' + w.powerText));
   box.append(slot, info);
+  dropSpot(box, ['stone', 'bagWeapon']);   // DRAG: a stone dropped on the card goes in the first empty socket (or the socket under it)
 }
 
-// The stone pouch: one tile per stack (stone + rank) with its count. Click to set it in the weapon.
+// DRAG: a stone from the pouch was let go over `spot` (a socket, the weapon card, or nothing).
+function dropStone(ctx, key, spot) {
+  if (!spot) return;
+  const w = ctx.weapon();
+  if (!w) { ctx.toast('Equip a weapon first, then set stones in its sockets'); return; }
+  const at = spot.dataset.socket != null ? +spot.dataset.socket : undefined;   // a full socket swaps: its stone goes back to the pouch
+  if (socketStone(ctx.hero(), w, key, at) < 0) { ctx.toast('No empty socket. Drop it on a set stone to swap them'); return; }
+  ctx.sfx('loot'); ctx.tip?.hide(); ctx.changed(); checkStoneword(ctx);
+}
+
+// The stone pouch: one tile per stack (stone + rank) with its count. Drag one onto a socket (or double-click) to set it.
 // combine:true (the Stonecutter) adds a "Cut 3 into II" button under stacks that can be combined.
 export function renderPouch(box, ctx, { combine: cutter = false } = {}) {
-  box.replaceChildren();
+  box.replaceChildren(); dropSpot(box, ['setStone']);   // DRAG: a set stone dropped here comes out of the weapon
   const list = pouchList(ctx.hero());
   if (!list.length) { box.append(el('p', 'pouchEmpty', 'No Tidestones yet. Bosses always drop some; elites sometimes.')); return; }
   for (const s of list) {
@@ -84,13 +101,16 @@ export function renderPouch(box, ctx, { combine: cutter = false } = {}) {
     b.dataset.rarity = stoneItem(s.id, s.rank).rar; b.style.borderColor = c; b.style.boxShadow = `inset 0 0 12px ${STONES[s.id].color}88`;
     b.append(stonePicture(s.key, { pips: false }), el('span', 'rk', ROMAN[s.rank])); if (s.n > 1) b.append(el('span', 'cnt', '×' + s.n));
     b.setAttribute('aria-label', stoneName(s.id, s.rank) + ' × ' + s.n);
-    b.onclick = () => {
+    const tipOf = e => ctx.tip?.show(stoneTipHtml(s.key, s.n) + '<div class="t">Drag it onto a socket, or double-click, to set it in your weapon</div>', e, STONES[s.id].color);
+    b.onclick = tipOf;   // DRAG: a click only shows the stone
+    b.ondblclick = () => {
       const w = ctx.weapon();
       if (!w) { ctx.toast('Equip a weapon first, then set stones in its sockets'); return; }
-      if (socketStone(ctx.hero(), w, s.key) < 0) { ctx.toast('No empty socket · click a stone in the weapon to take it out'); return; }
+      if (socketStone(ctx.hero(), w, s.key) < 0) { ctx.toast('No empty socket. Drag a stone onto a set one to swap them'); return; }
       ctx.sfx('loot'); ctx.tip?.hide(); ctx.changed(); checkStoneword(ctx);
     };
-    b.onpointerenter = e => ctx.tip?.show(stoneTipHtml(s.key, s.n) + '<div class="t">Click to set it in your weapon</div>', e, STONES[s.id].color);
+    draggable(b, { kind: 'stone', picture: () => stonePicture(s.key, { pips: false }), onStart: () => ctx.tip?.hide(), onDrop: spot => dropStone(ctx, s.key, spot) });
+    b.onpointerenter = tipOf;
     b.onpointerleave = () => ctx.tip?.hide();
     tile.append(b);
     if (cutter) {

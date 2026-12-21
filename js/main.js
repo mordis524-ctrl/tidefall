@@ -55,7 +55,7 @@ import { attachIceMace } from './iceMace.js';
 import { gamePost } from "./graphics/post.js";  // GRAPHICS
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {MODELS,gltfLoader,tintCache,spawnModel,attachToBone} from './models.js';
-import {ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
+import {ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist} from './world.js';
 import { spawnStats, attackScale, legendaryChance, RULES } from './data/creatorStats.js';
 import { ENEMIES } from './data/enemies.js';
 import { RAR,SLOTS,TWO_HANDED } from './data/items.js';
@@ -362,6 +362,7 @@ const souls=createSouls({scene,glowTex,groundY,player,st,enemies,sfx,burst,ringF
   // SOULS + LOOKS: a cosmetic soul unlocks its aura in the Wardrobe (unknown aura ids do nothing until that aura is built)
   unlockAura:(h,id)=>unlockAura(h,id),
   changed:()=>{saveSoon=true;}});
+globalThis.tfWorld={walkable,collide,heightAt,groundY,zone:ZONE,camera,scene};   // LEVEL WALLS: for automated edge checks
 globalThis.tfSouls={elites,souls,st,enemies,player,hero:()=>hero,hit:(e,a)=>damageEnemy(e,a,null),cast:k=>{st.cd[k]=0;cast(k);}};   // for automated checks
 // RUNS: a zone with a run (Ember Depths) plays its rooms instead of the endless waves; the director (js/runs/) owns the
 // rules, main.js only lends it these hooks. ?wave=N, ?boss, ?bossTest and the Lab keep the old waves. ?room=3 starts in room 3, ?room=boss at the boss.
@@ -375,7 +376,7 @@ function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,foe=runF
   if(hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
   saveSoon=true;}
 const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
-  const d=createRunDirector({run:RUN_DEF,layout,arena:ZONE.walk||(s=>[[-s,-s],[s,-s],[s,s],[-s,s]])(ZONE.size||18),colliders:circles,rng,looks,hooks:{
+  const d=createRunDirector({run:RUN_DEF,layout,arena:ARENA,/* LEVEL WALLS: the same arena as the walk fence (js/world.js) */colliders:circles,rng,looks,hooks:{
     heroPos:()=>player.position,
     teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;moving=false;st.target=null;},
     spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else elites.maybe(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
@@ -519,8 +520,11 @@ function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(
   sh.style.setProperty('--hx',(x+sb+wb)+'px');sh.style.setProperty('--hy',(y+sb+wb)+'px');
   sh.style.setProperty('--hw',(w.offsetWidth-2*wb)+'px');sh.style.setProperty('--hh',(w.offsetHeight-2*wb)+'px');}
 addEventListener('resize',cutHeroWindow);
+let revealLater=false;
 function revealTreasure(){
-  if(!hero?.treasure||menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open')))return;
+  if(!hero?.treasure)return;
+  if(menuOpen()||$('hatch').classList.contains('on')||(!running&&!inv.classList.contains('open'))){revealLater=true;return;}   // BOSSCHEST: a menu or hatch screen is up; reveal once it closes
+  revealLater=false;
   if(hero.treasure.seen&&!hero.overflow.length){$('treasureBtn').hidden=true;toast('Everything is already in your Bag');renderInv();return;}   // nothing left to pick up
   toggleInv(true);stage.hide();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
   const collect=()=>{const n=hero.overflow.length,before=new Set(st.inv);claimOverflow(hero,st.inv);const left=hero.overflow.length,got=n-left;
@@ -567,6 +571,12 @@ function hurtPlayer(d,src){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)return;d=M
 function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
+// LEVEL WALLS (Dec 21): one step of hero movement. Tries the full step, then each axis alone, so a diagonal walk into
+// a floor edge, wall or gate slides along it instead of stopping. Returns false only when no part of the step fits.
+function stepHero(pp,x,z){for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z)){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}}return false;}
+// Last safety net: if anything put the hero off the walkable floor, put them back where they last stood on it.
+let heroSafe=null;
+function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
 function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const eff=a.effect;
   if(eff==='arcDamage'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);const hits=[];for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360)){hits.push(e);damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
@@ -672,7 +682,7 @@ hub=createHub({inv,pages:{
   minions:{screen:'minionsPage',open:renderMinionPage},
   looks:{screen:'wardrobe',open:()=>looks.wardrobe(hero,$('wardrobeBody'),()=>{saveNow();})},
 },onTab(id){if(id!=='pets')stage.preview(null);hideTip();if(id==='bag')renderInv();
-  if(inv.classList.contains('open'))requestAnimationFrame(showSheetStage);}});   // the hero window moves when the right page changes width
+  if(inv.classList.contains('open'))requestAnimationFrame(()=>{if(hub.tab==='skills')stage.hide();else showSheetStage();});}});   // the hero window moves when the right page changes width; the Skills tab is full screen (no hero window)
 function openHub(tab){if(!inv.classList.contains('open'))toggleInv(true);if(inv.classList.contains('open'))hub.select(tab);}
 function hubKey(tab){if(!inv.classList.contains('open'))openHub(tab);else if(hub.tab===tab)toggleInv(false);else hub.select(tab);}
 // Minions tab: who is up right now and how many the hero can raise (living list from js/minions/minionRules.js)
@@ -764,7 +774,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       if(k>=1){st.jump=null;treeCombat.landed(st.jumpA||kit.E,pp);   // SKILLTREE: Earthshaker, Aftershock, Stand Together
         sfx('land');visuals.cast('E',player,(st.jumpA||kit.E));for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||kit.E).damageMultiplier,pp,(st.jumpA||kit.E).knockback,(st.jumpA||kit.E).stunSeconds);}}}
     else if(st.dodge){const d=st.dodge;d.t+=dt;treeCombat.dodgeFrame(d);   // SKILLTREE: Riptide Roll
-      const p={x:pp.x+d.dx*kit.S.moveSpeedMps*dt,z:pp.z+d.dz*kit.S.moveSpeedMps*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}
+      stepHero(pp,pp.x+d.dx*kit.S.moveSpeedMps*dt,pp.z+d.dz*kit.S.moveSpeedMps*dt);   // LEVEL WALLS: slides along the edge
       player.rotation.x=.5*Math.sin(Math.min(d.t/kit.S.durationSeconds,1)*Math.PI);if(d.t>=kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
     else{
       dir.set(0,0,0);
@@ -775,11 +785,12 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
             if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
             else{st.hit={e,t:.1};sfx('swing');}}}}}
       else if(moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){moving=held;dir.set(0,0,0);}else dir.divideScalar(d);}
-      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1))*treeCombat.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(moving&&!st.target)stuck.want=sp*dt;const p={x:pp.x+dir.x*sp*dt,z:pp.z+dir.z*sp*dt};collide(p,.45);if(walkable(p.x,p.z)){pp.x=p.x;pp.z=p.z;}else moving=false;
+      if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1))*treeCombat.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(moving&&!st.target)stuck.want=sp*dt;if(!stepHero(pp,pp.x+dir.x*sp*dt,pp.z+dir.z*sp*dt))moving=false;   // LEVEL WALLS: slides along a floor edge instead of stopping dead
         if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;walkT+=dt*9;}
       pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(walkT))*.06:0);}
     for(const b of Object.values(BRAINS))b.constrain(pp);
     dungeon?.constrain(pp);   // RUNS: closed gates hold the hero (walk, dodge or jump)
+    heroFence(pp);   // LEVEL WALLS: nothing (boss shove, blink, knockback) leaves the hero off the floor
     // STUCK (Dec 20): a click past a wall, tree, gate or NPC no longer leaves the hero walking in place forever.
     // If he makes under a third of his normal progress for 0.3 s, he stops (holding the mouse still steers him).
     if(stuck.want>0){const got=Math.hypot(pp.x-stuck.x,pp.z-stuck.z);stuck.t=got<stuck.want*.33?stuck.t+dt:0;if(stuck.t>.3&&!held){moving=false;stuck.t=0;}}
@@ -864,7 +875,8 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(t*.7)*.08;zoneTick(t);
   // TRAVEL: dynamically spawned victory portal uses the same animation kit.
   travel.tick(t);
-  bossChest.update(running?dt:0,t,player.position);
+  bossChest.update(dt,t,player.position,running);
+  if(revealLater&&running&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
   butterfly?.update(running?dt:0,player.position);   // BUTTERFLY   // BOSSCHEST: glow, walk-up / click to open
   driftPetals(t);
   rune.rotation.y=t*.15;runeLight.intensity=12+Math.sin(t*2.2)*4;

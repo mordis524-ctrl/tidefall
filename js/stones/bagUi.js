@@ -13,11 +13,12 @@ import { stonePicture } from './stoneArt.js';
 import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
 import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
 import { STONES, parseKey } from '../data/tidestones.js';
+import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
 
 const $ = id => document.getElementById(id);
 const HINTS = {
-  bag: 'Click a weapon to equip it (your stones move with you) · Right-click: drop',
-  stones: 'Click a stone to set it in your weapon · Click a set stone to take it out',
+  bag: 'Click a weapon to see it. Drag it onto your weapon (or double-click) to equip it; your stones move with you. Right-click to drop it.',
+  stones: 'Drag a stone onto a socket (or double-click it). Drag a set stone back here to take it out.',
   words: 'Stones set in the right order wake a stoneword. Found ones are written here.',
   stats: 'Class = your class and level · Stones = Tidestones in your weapon · Souls = your Soul Altar',
 };
@@ -110,11 +111,13 @@ export function createBag(deps) {
     const n = hero?.stones ? Object.values(hero.stones.pouch).reduce((a, b) => a + b, 0) : 0;
     document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? ' · ' + n : '');
     if (tab === 'bag') {
-      const bag = $('bag'); bag.innerHTML = '';
+      const bag = $('bag'); bag.innerHTML = ''; dropSpot(bag, ['worn']);   // DRAG: the worn weapon dropped on the Bag comes off
       for (let i = 0; i < TREASURE.bagSize; i++) {
         const it = st.inv[i]; const b = slotBtn(it); if (it && fresh.has(it)) b.classList.add('fresh');
         if (it) {
-          b.addEventListener('click', () => equipFromBag(i));
+          b.addEventListener('click', e => showTip(it, e, true));   // DRAG: a click only shows the weapon
+          b.addEventListener('dblclick', () => equipFromBag(i));
+          draggable(b, { kind: 'bagWeapon', picture: () => picture(it), onStart: hideTip, onDrop: spot => { if (spot) equipFromBag(i); } });
           b.addEventListener('contextmenu', e => { e.preventDefault(); st.inv.splice(i, 1); deps.drop(it); render(); hideTip(); });
           b.addEventListener('pointerenter', e => { showTip(it, e, true); stats?.preview(it); });
           b.addEventListener('pointerleave', () => { hideTip(); stats?.preview(null); });
@@ -128,6 +131,7 @@ export function createBag(deps) {
     else if (tab === 'stats' && stats) stats.table($('statsPage'));
   }
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
+  dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
   return { render, showTip, hideTip, settleGear, fresh, ctx, setTab(t) { tab = t; } };
 }

@@ -81,6 +81,13 @@ export const DROWNED_KEEP = {
     { type: 'keepFireflies' },
     ...[[-3.4,16.8],[3.2,17],[-15.4,15.4],[15.3,13.8],[-12.4,-.2],[12.4,-2.2]].map(([x,z])=>({type:'keepKelp',x,z})),
     ...RUN.pieces,   // RUNS: causeway floor + room decor
+    // LEVEL WALLS (Dec 21): the courtyard is the boss room and nothing past its walls is walkable (js/world.js FENCE),
+    // so the side gaps and the north gate are choked with fallen masonry: you can see why you can't walk out.
+    // Plain brokenWall pieces: repaint them with `colors` like any wall (js/kitInfo.js wallParts). Kept last so the
+    // pieces above keep their random details.
+    ...[[-18, 3.15], [-18, 5.35]].map(([x, z], i) => ({ type: 'brokenWall', axis: 'z', x, z, length: 2.3, height: i ? 1.1 : .85 })),
+    ...[[18, -7.35], [18, -5.15]].map(([x, z], i) => ({ type: 'brokenWall', axis: 'z', x, z, length: 2.3, height: i ? .9 : 1.15 })),
+    ...[[-1.3, -18], [1.3, -18]].map(([x, z], i) => ({ type: 'brokenWall', axis: 'x', x, z, length: 2.6, height: i ? .95 : 1.2 })),
     // No return portal at the start: the way home opens when the boss falls (js/travel.js addArena).
   ],
 };

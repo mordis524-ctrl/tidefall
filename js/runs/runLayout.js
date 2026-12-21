@@ -49,8 +49,12 @@ export function layoutRun(run) {
   for (let k = 0; k < rooms.length - 1; k++) {
     const A = out[k], B = out[k + 1], [ux, uz] = A.toNext, nx = -uz, nz = ux;
     const ea = reach(A.rx, A.rz, ux, uz), eb = B.rx ? reach(B.rx, B.rz, -ux, -uz) : 0;
-    const a0 = [A.c[0] + ux * (ea - 1.4), A.c[1] + uz * (ea - 1.4)];                 // starts inside room A
-    const b0 = B.rx ? [B.c[0] - ux * (eb - 1.4), B.c[1] - uz * (eb - 1.4)] : [B.c[0] + ux * .6, B.c[1] + uz * .6];   // ends inside room B (or inside the arena door)
+    // LEVEL WALLS (Dec 21): the corridor reaches well inside each room. A room's edge is lumpy (up to ~17% in), and a fixed
+    // 1.4 m overlap left a notch of non-floor right at the mouth of long rooms (Ember's Long Hall); now the floor is walkable
+    // (js/world.js), so the overlap grows with the room's reach.
+    const ia = Math.max(1.4, ea * .3), ib = Math.max(1.4, eb * .3);
+    const a0 = [A.c[0] + ux * (ea - ia), A.c[1] + uz * (ea - ia)];                   // starts inside room A
+    const b0 = B.rx ? [B.c[0] - ux * (eb - ib), B.c[1] - uz * (eb - ib)] : [B.c[0] + ux * .6, B.c[1] + uz * .6];   // ends inside room B (or inside the arena door)
     const sa = [A.c[0] + ux * ea, A.c[1] + uz * ea], sb = B.rx ? [B.c[0] - ux * eb, B.c[1] - uz * eb] : B.c;   // the open span between the two floors
     const mid = [(sa[0] + sb[0]) / 2, (sa[1] + sb[1]) / 2], hw = W / 2, fa = hw + .9, fb = B.rx ? hw + .9 : hw - .1;
     const P = (p, s) => [+(p[0] + nx * s).toFixed(2), +(p[1] + nz * s).toFixed(2)];
@@ -69,7 +73,8 @@ export function layoutRun(run) {
   // ---- kit pieces: the run floor (all rooms + corridors in one piece) + each room's decor and lava falls ----
   const walks = [...out.filter(R => R.poly).map(R => R.poly), ...corridors];
   // the floor piece comes from the run (Ember: runFloor; the keep's causeway and the ice canyon have their own, js/kit/runFloors.js)
-  const pieces = [{ type: run.floor || 'runFloor', polys: walks, rooms: out.filter(R => R.poly).map(R => ({ c: R.c, rx: R.rx, rz: R.rz, type: R.type })), gates: gates.map(g => ({ x: g.x, z: g.z })) }];
+  // LEVEL WALLS: run.floorLook = the floor piece's color settings (edge ledges etc.), so a run can repaint its floor
+  const pieces = [{ type: run.floor || 'runFloor', ...(run.floorLook ? { look: run.floorLook } : {}), polys: walks, rooms: out.filter(R => R.poly).map(R => ({ c: R.c, rx: R.rx, rz: R.rz, type: R.type })), gates: gates.map(g => ({ x: g.x, z: g.z })) }];
   for (const R of out) for (const d of R.def.decor || []) pieces.push({ ...d, x: +(R.c[0] + d.x).toFixed(2), z: +(R.c[1] + d.z).toFixed(2) });
   // a molten fall out in the lava beside each room, on the side away from the path onward (skipped if it would crowd a floor);
   // only runs that ask for it (run.sideFall: Ember Depths)

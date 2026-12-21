@@ -72,6 +72,9 @@ export const RUNS = {
   // Signature room: the Glacier Bridge (a long, narrow room).
   iceCaverns: {
     id: 'iceCaverns', name: 'Ice Caverns', floor: 'iceRunFloor', gates: 'ice',
+    // LEVEL WALLS (Dec 21): colors of the ice ledge that rims every canyon floor (js/kit/runFloors.js iceRunFloor).
+    // Repaint here for another place (e.g. black ice with a purple top for a dark cave); leave `ledge` out for no ledge.
+    floorLook: { ledgeBase: '#2a2766', ledge: '#4f6cc8', ledgeAlt: '#5d80d6', ledgeTop: '#7ea7ec', ledgeSnow: '#d9e6fb', ledgeGlow: '#79faff' },
     corridor: { length: 5, width: 4.6 },
     rooms: [
       { type: 'fight', layout: 'round', radius: 8, level: 1, swing: -20, name: 'The Frozen Mouth',
@@ -103,4 +106,13 @@ export const ROOM_TEXT = {
   elite: (n, of) => `Room ${n} of ${of} · Elite room!`,
   treasure: () => 'Treasure',
   boss: (n, of, name) => `${name || 'The boss'} awaits`,
+};
+
+// Gate looks per run (run.gates above; drawn by js/runs/runLooks.js): post, cap, bar and bar-glow colors, the bar tips
+// (bright RGB, may go past 1 for glow) and the floor arrows that point the way on after a room is cleared.
+// Runes stay red (sealed) / gold (open). LEVEL WALLS (Dec 21): moved here from runLooks.js so every color is a setting.
+export const GATE_LOOKS = {
+  ember: { post: '#3f2739', cap: '#d98a3e', capGlow: '#3a1a06', bar: '#4a2a30', barGlow: '#ff4810', tip: [2.4, 1, .25], arrow: [1.5, .85, .2] },
+  keep: { post: '#4c4e66', cap: '#2f8f86', capGlow: '#062a26', bar: '#3a3644', barGlow: '#1a8f96', tip: [.6, 2.2, 2.2], arrow: [1.5, .9, .25] },     // slate posts, copper caps, iron bars with a teal glow
+  ice: { post: '#344a94', cap: '#cfeaff', capGlow: '#0a2a55', bar: '#5f8fe0', barGlow: '#2a8fd0', tip: [.9, 2.2, 2.6], arrow: [1.6, 1.1, .35] },     // glacier posts, frost caps, ice bars
 };

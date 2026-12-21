@@ -65,7 +65,7 @@ export const RUN_FLOORS = {
     });
   },
 
-  iceRunFloor(ctx, { polys = [], rooms = [] }) {
+  iceRunFloor(ctx, { polys = [], rooms = [], look = {} }) {
     if (!polys.length) return;
     const bank = bankPieces(polys), r = rand(7373);
     const blue = '#289df1', violet = '#ad89ff', mint = '#79faff';
@@ -77,6 +77,25 @@ export const RUN_FLOORS = {
       part(ctx, 'frost', 'block', i % 2 ? '#8fb8f0' : '#a9c8f6', b.mx - b.nx * .2, .03, b.mz - b.nz * .2, b.len + .06, .05, .5, 'stone', yaw);
       if (i % 3 === 0) part(ctx, 'frost', 'block', '#9ef0ff', b.mx - b.nx * .05, .06, b.mz - b.nz * .05, b.len * .8, .02, .06, 'light', yaw);
     });
+    // ---- LEVEL WALLS (Dec 21): a broken ice ledge along every floor edge, so the edge reads as a wall you can't climb ----
+    // (the walk rule itself is in js/world.js FENCE). Colors come only from `look` (run.floorLook in js/data/runs.js),
+    // and every part is named (ledgeBase, ledge, ledgeTop, ledgeSnow, ledgeGlow) so the builder's `colors` can repaint it.
+    // Edges facing the camera stay low so they never hide the hero. Edges that open into the boss arena get none.
+    if (look.ledge) {
+      const s = (ctx.size || 18) * (ctx.scale || 1) + .3, r2 = rand(4242);
+      const inArena = (x, z) => Math.abs(x) < s && Math.abs(z) < s;
+      bank.forEach((b, i) => {
+        const ox = b.mx + b.nx * .85, oz = b.mz + b.nz * .85;   // inner face just clear of the hero standing at the edge
+        if (inArena(ox, oz)) return;
+        const yaw = Math.atan2(b.z0 - b.z1, b.x1 - b.x0), front = b.nz > .35;
+        const h = front ? .2 + r2() * .15 : .7 + r2() * .6, y = Math.max(0, ctx.heightAt(ox, oz)) - .08, lean = (r2() - .5) * .12;
+        part(ctx, 'ledgeBase', 'block', look.ledgeBase || look.ledge, ox, y + .12, oz, b.len + .3, .26, 1.05, 'stone', yaw);
+        part(ctx, 'ledge', 'block', i % 2 ? look.ledge : (look.ledgeAlt || look.ledge), ox + b.nx * .05, y + .2 + h / 2, oz + b.nz * .05, b.len + .18, h, .85, 'edged', yaw + (r2() - .5) * .1, lean);
+        part(ctx, 'ledgeTop', 'block', look.ledgeTop || look.ledge, ox + b.nx * .05, y + .2 + h + .04, oz + b.nz * .05, b.len + .05, .1, .72, 'stone', yaw, lean);
+        if (r2() < .55) part(ctx, 'ledgeSnow', 'lump', look.ledgeSnow || look.ledgeTop || look.ledge, ox + b.nx * .1, y + .26 + h, oz + b.nz * .1, (b.len + .1) * .5, .14, .34, 'stone', r2() * 3);
+        if (!front && i % 4 === 0 && look.ledgeGlow) part(ctx, 'ledgeGlow', 'block', look.ledgeGlow, ox - b.nx * .42, y + .2 + h * .45, oz - b.nz * .42, .05, h * .7, .05, 'light', yaw);
+      });
+    }
     // ---- crystals and icicles on the canyon walls (out of the path), taller on the far side ----
     const near = (x, z, m) => inAny(polys, x, z) || bank.some(b => Math.hypot(b.mx - x, b.mz - z) < m);
     for (let i = 0; i < bank.length; i += 2) {
