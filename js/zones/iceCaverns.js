@@ -2,7 +2,8 @@ import { winterPieces } from './scenery.js';
 // RUNS (Dec 20): Ice Caverns is a run now: canyons carved into the ice shelf lead to the hall (the boss room).
 import { RUNS } from '../data/runs.js';
 import { layoutRun } from '../runs/runLayout.js';
-const RUN = layoutRun(RUNS.iceCaverns);
+import { pickRun, runSeed } from '../runs/runPicker.js';   // SHUFFLE: rooms picked from the run's pool by this page's seed
+const SEED = runSeed(), RUN = layoutRun(pickRun(RUNS.iceCaverns, SEED));
 // Flat fighting surface. The snow shelf rolls up into the cavern rim.
 const size=18;
 export const ICE_SHAPE={
@@ -16,7 +17,7 @@ export const ICE_CAVERNS={
   id:'iceCaverns',name:'Ice Caverns',boss:'iceTroll',size,shape:'ice',
   // TRAVEL: mark expedition zones.
   kind:'combat',
-  run:'iceCaverns',walkMore:RUN.walks,runWall:.75,   // RUNS: the canyons (js/data/runs.js); runWall = how steeply the canyon walls rise
+  run:'iceCaverns',walkMore:RUN.walks,runSeed:SEED,runWall:.75,   // RUNS: the canyons (js/data/runs.js); runWall = how steeply the canyon walls rise
   playerStart:[0,9],bossSpawn:[0,-12],
   enemySpawns:[[-14,3],[14,-4],[-6,-14],[6,14]],
   pieces:[
