@@ -15,16 +15,27 @@ export function journey(env,view){
     state.active=false;state.shower=null;state.cave=false;clock=0;nextShower=14;
     const [x,z]=posts[state.checkpoint];travelTo(x,z+1.8);
     state.near=state.checkpoint;gate=2;
-    view.arrive();banner(posts[state.checkpoint][2]);
+    state.crossing=false;banner(posts[state.checkpoint][2]);
   }
-  function jump(x,z){
-    if(st.jump||st.dodge||st.dead)return false;
-    travelTo(x,z);gate=2;view.arrive();sfx('lootRare');return true;
+  function jump(x,z,arrive){
+    if(state.crossing||st.jump||st.dodge||st.dead)return;
+    state.crossing=true;
+    const origin=[pos().x,pos().z];
+    sfx('coin');
+    view.prepare(x,z,()=>{
+      state.crossing=false;
+      if(range(origin)>4||st.dead||st.jump||st.dodge||state.active||env.enemies.some(e=>!e.dead))return;
+      travelTo(x,z);gate=2;state.shower=null;nextShower=clock+F.interval;
+      arrive?.();sfx('lootRare');
+    });
   }
   function visit(i){
-    if(!state.known.has(i)||state.near<0||state.active||env.enemies.some(e=>!e.dead))return;
+    if(state.crossing||i===state.near)return;
+    if(!state.known.has(i))return toast('Reach this bell on foot first');
+    if(state.near<0)return toast('Stand by a bell to travel');
+    if(state.active||env.enemies.some(e=>!e.dead))return toast('Finish the fight to travel');
     const [x,z,name]=posts[i];
-    if(jump(x,z+1.8)){state.near=state.checkpoint=i;banner(name);}
+    jump(x,z+1.8,()=>{state.near=state.checkpoint=i;banner(name);});
   }
   function camp(c){
     const d=range([c.x,c.z]);

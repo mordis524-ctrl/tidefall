@@ -914,4 +914,6 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
   requestAnimationFrame(frame);}
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
-  (function lift(){if(heroModel.ready||(!hero&&!showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}
+  (function lift(){
+    if(vale&&!vale.covered()&&performance.now()-t0<10000){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
+    if(heroModel.ready||(!hero&&!showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

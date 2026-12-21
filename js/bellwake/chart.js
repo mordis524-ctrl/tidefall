@@ -50,7 +50,7 @@ export function chart({player,hud},journey){
     g.fillStyle=p.sun;g.font='bold 23px Georgia';
     g.fillText(s.won?'The Vale sings again':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,178);
     g.fillStyle=p.paper;g.font='20px Georgia';
-    g.fillText(s.active?'Stay inside the crown':s.cave?'South arch to return':s.shower?'Run through the pearls':s.near>=0?'Click gold to travel':'Flags weaken the boss',0,202);
+    g.fillText(s.crossing?'Calling the bell…':s.active?'Stay inside the crown':s.cave?'South arch to return':s.shower?'Run through the pearls':s.near>=0?'Click gold to travel':'Flags weaken the boss',0,202);
     const name=s.near>=0?posts[s.near][2]:s.cave?'Echo Vault':({orchard:'Rosewater',honey:'Honeyfields',reef:'Kite Lagoon',hollow:'Starcap Woods',crown:'The High Roost'})[region(x,z)];
     if(name!==label||s.active||s.won){label=name;hud(s.won?'Cleared':s.active?'Orison':name);}
   };

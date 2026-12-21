@@ -1,3 +1,4 @@
+import {renderer} from '../core.js';
 import {breeze} from './breeze.js';
 import {clipping,sightline} from './visibility.js';
 import {createOrison} from '../boss/orison.js';
@@ -96,6 +97,7 @@ function terrain({scene,circles,player},clearings){
   const pending=new Map(),ready=[];
   function install(e,image){
     const m=Object.assign(tile(e.i,e.j,clearings,image),e);
+    renderer.initTexture(m.group.children[0].material.map);
     live.set(e.id,m);scene.add(m.group);circles.push(...m.colliders);
   }
   function fallback(){
@@ -113,13 +115,19 @@ function terrain({scene,circles,player},clearings){
       };
     }catch{fallback();}
   }
-  function update(snap=false){
-    const {x,z}=player.position,u=Math.round(x/8),v=Math.round(z/8),key=u+','+v;
+  // Keep both shores resident until the destination is ready. Never expose a half-painted floor.
+  let crossing=null;
+  function prepare(x,z,arrive){
+    crossing={x,z,arrive};last='';
+  }
+  function cancel(){crossing=null;last='';}
+  function update(){
+    const {x,z}=crossing||player.position,u=Math.round(x/8),v=Math.round(z/8),key=u+','+v;
     if(last!==key){
       last=key;queue=[];
       const range=(i,j)=>Math.hypot((i+.5)*span-x,(j+.5)*span-z);
       for(const [id,m] of pending)if(range(m.i,m.j)>79)pending.delete(id);
-      for(const [id,m] of live)if(range(m.i,m.j)>79){
+      for(const [id,m] of live)if(range(m.i,m.j)>79&&!crossing){
         for(const c of m.colliders)circles.splice(circles.indexOf(c),1);
         m.dispose();live.delete(id);
       }
@@ -130,23 +138,33 @@ function terrain({scene,circles,player},clearings){
       }
       queue.sort((a,b)=>a.d-b.d);
     }
-    // Only block for the visible core on a teleport. Drain one completed tile per frame.
+    // One install (including texture upload) per frame, also on the non-worker path.
+    let installed=false;
     while(ready.length){
       const {id,image}=ready.shift(),e=pending.get(id);
       if(!e||live.has(id)){image.close();continue;}
-      pending.delete(id);install(e,image);break;
+      pending.delete(id);install(e,image);installed=true;break;
     }
     while(queue.length){
       const e=queue[0];
       if(live.has(e.id)){queue.shift();continue;}
-      if(snap&&e.d<47){queue.shift();pending.delete(e.id);install(e);continue;}
-      if(!worker){install(queue.shift());break;}
+      if(!worker){if(!installed)install(queue.shift());break;}
       if(pending.has(e.id)){queue.shift();continue;}
       if(pending.size>=3)break;
       queue.shift();pending.set(e.id,e);worker.postMessage(e);
     }
+    if(crossing&&!queue.some(e=>e.d<51)&&![...pending.values()].some(e=>Math.hypot((e.i+.5)*span-x,(e.j+.5)*span-z)<51)){
+      const {arrive}=crossing;cancel();arrive();
+    }
   }
-  return {update,cull:clipping(live,player),count:()=>live.size};
+  // At boot and on retry, keep the landing covered until the player and adjoining tiles exist.
+  function covered(){
+    const {x,z}=player.position;
+    for(const dx of [-18,0,18])for(const dz of [-18,0,18])
+      if(!live.has(Math.floor((x+dx)/span)+','+Math.floor((z+dz)/span)))return false;
+    return true;
+  }
+  return {covered,prepare,cancel,update,cull:clipping(live,player),count:()=>live.size};
 }
 export function createVale(env){
   const {scene,player}=env;
@@ -154,14 +172,14 @@ export function createVale(env){
   sightline(player,petals);
   const land=terrain(env,[...camps.map(c=>[c.x,c.z]),mouth,exit,secret,[94,37],[-8,104]]);
   const dress=landmarks(env),wind=breeze(env);
-  const trip=journey(env,{arrive:()=>land.update(true)});
+  const trip=journey(env,land);
   const draw=chart(env,trip);
   const fx=chimes(env);
   env.kits.orison=song;env.types.orison=whale;
   env.brains.orison=createOrison(env,trip.state,fx);
   globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
-    cull:land.cull,
+    cull:land.cull,covered:land.covered,
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
       const {x,z}=player.position,d=dist(x,z,den);
@@ -172,7 +190,7 @@ export function createVale(env){
       const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);
       return T.MathUtils.lerp(Math.max(zoom,1.69),zoom,w)/zoom;
     },
-    reset(){trip.reset();land.update(true);},
+    reset(){land.cancel();trip.reset();},
     update(dt,t,boss,won){
       trip.update(dt,boss,won);land.update();
       wind(t);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
