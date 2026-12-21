@@ -372,3 +372,12 @@ ANIMATIONS.push(
   finish('forgeRupture','Furnace rupture','rupture',FINISH_PAINTS.cataclysm,
     {...strike,crown:18,radius:6,lift:5,shardSize:.19,count:62,puffs:26,light:160,shake:.38,cracks:12,punch:.075}),
 );
+
+// GRAPHICS: the animated tile overlay shares the warning and shelter colours
+// between Floor Eruption and Cataclysm. These HDR triples use linear light.
+export const FORGE_TILES = {
+  warning:{main:[.55,.3,.02],accent:[1,.7,.06],glow:[1.2,.88,.12],intensity:1},
+  lava:{main:[.55,.035,.006],accent:[.95,.1,.012],glow:[1.2,.17,.02],intensity:1},
+  safe:{main:[.04,.3,.5],accent:[.1,.52,.78],glow:[.85,1.2,1.35],intensity:1},
+  idle:[.5,.3,.12], ink:[.025,.01,.006],
+};

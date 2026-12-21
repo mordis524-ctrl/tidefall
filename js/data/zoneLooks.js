@@ -40,7 +40,7 @@ export const ZONE_LOOKS = {
   },
 };
 
-export const lookFor = zone => ZONE_LOOKS[zone.look ?? zone.id];
+export const lookFor = zone => ZONE_LOOKS[zone.look ?? zone.id] ?? ZONE_LOOKS[zone.base];
 export function paintFor(value, base = PAINTS.twilight) {
   if (typeof value === 'string') return PAINTS[value] || base;
   return { ...base, ...value };

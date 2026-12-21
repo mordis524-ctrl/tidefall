@@ -95,7 +95,7 @@ function channels(p) {
 function finish(src,kind,paint,ctx,repaint) {
   const m=src.clone(), look=ctx.look;
   m.onBeforeCompile=src.onBeforeCompile;
-  if(m.isShaderMaterial) m.uniforms=src.uniforms;
+  if(m.isShaderMaterial) m.uniforms={...src.uniforms};
   if (kind==='leaf' && m.isMeshBasicMaterial) {
     const previous=m.onBeforeCompile;
     m.customProgramCacheKey=()=>src.customProgramCacheKey()+'-wind';
@@ -121,7 +121,7 @@ function finish(src,kind,paint,ctx,repaint) {
   const defines={sea:'SEA_WASH',ice:'FROST_WASH',floor:'VERGE',meadow:'VERGE'};
   if(defines[kind]) m.defines={...m.defines,[defines[kind]]:1};
   if(kind==='meadow') m.defines={...m.defines,MEADOW:1};
-  if(repaint) m.defines={...m.defines,REPAINT:1};
+  if(repaint || kind==='ice') m.defines={...m.defines,REPAINT:1};
   const key=src.customProgramCacheKey();
   m.customProgramCacheKey=()=>key+'-wash-'+kind;
   const verge=look?.verge || PAINTS.moss;

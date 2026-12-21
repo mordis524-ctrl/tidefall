@@ -15,7 +15,7 @@ function palette(ctx) {
 // local warning under the ice model. Shader loop size follows the cast.
 function blanket({group,origin,s}) {
   const holes=(s.safe||[]).map(q=>new T.Vector2(q.x-origin.x,q.z-origin.z));
-  const uniforms={holes:{value:holes},safeR:{value:s.safeRadius??0},progress:{value:0},
+  const uniforms={holes:{value:holes.length?holes:[new T.Vector2()]},safeR:{value:s.safeRadius??0},progress:{value:0},
     base:{value:tint(s.color)},edge:{value:tint(s.edge,s.glow)}};
   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
     vertexShader:`varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
