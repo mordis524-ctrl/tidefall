@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-20 (late) - Claude (owner playtest fixes)
+- Skills tab is full screen (no hero window); the skill bubble shows on hover only and never sticks after a click (touch still pins it).
+- Hero window: no frame, edge to edge, starts at full body (furthest zoom). The weapon card moved to the top of the Bag page.
+- Boss chest (js/fx/lootChest.js, js/bossChest.js, js/treasureUi.js): soft glow while closed, a light burst on opening that fades, then the loot cards deal straight away (no second chest in the dialog). Opening it again later still works as before.
+- Idle pose: js/looks/idleArms.js takes `spread` (and `min`); the Warrior uses `{down:24, spread:10}` so hands and weapon clear the hips and legs.
+- Bag and Tidestones (js/ui/drag.js, new): a click only shows details. Drag a weapon from the Bag onto the weapon card to equip it (double-click also works); drag the worn weapon onto the Bag (or the Bag tab) to take it off. Drag a stone onto a socket (a full socket swaps); drag a set stone to the pouch (or the Tidestones tab) to take it out; double-click works for both. Same in the Stonecutter.
+- AGENTS.md: new rule, everything recolorable.
+- Research doc (co-op scaling and pet raising): https://claude.ai/artifact/YCEnMQKaoap1U5tTRpuNxN
+
 ## 2026-12-20 · Claude (titledepth: title scene depth pass)
 - **Bloom was silently off** since the Dec 20 lighthouse commit (the addPass calls ended up inside a comment). Turning it back on the normal way (OutputPass) washed out every hand-made shader, so the composer's two buffers are now flagged `isXRRenderTarget` (three.js then tone maps + encodes in each material exactly like drawing to the screen) and the chain ends on a plain copy pass. Same colors as before, plus real glow. Bloom .5 / .45 / threshold .95.
 - **Waterfall:** smooth flowing noise ribbons instead of the blocky stripes, ragged edges that ripple down, whiter aerated bottom; churning foam pool with ripple rings at the foot, 150 spray droplets, 34 mist billows (`js/title/titleDepth.js`, `makeMist` in titleArt.js).
