@@ -19,7 +19,8 @@ vec3 fogIt(vec3 c,vec3 wp){float d=length(cameraPosition-wp);float f=1.0-exp(-fo
 // ---------------------------------------------------------------- sky
 // Gradient dusk: peach horizon under the sun, pink band, violet, then deep indigo with a teal cast away from
 // the sun. Twinkling stars up high, a soft crescent moon with a halo, and the low sun's glow.
-export function makeSky(sunDir, moonDir) {
+export function makeSky(sunDir, moonDir, night = null) {
+  if (night) return makeNightSky(moonDir, night);
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
@@ -65,17 +66,18 @@ export function makeSky(sunDir, moonDir) {
 // path toward the sun. Shore foam is its own mesh (makeFoam) that hugs each island's real outline.
 // beam (optional, from the lighthouse): { lhPos: vec2 x,z, beamAng: world angle of its beam } -> a warm band of
 // glitter that sweeps across the water under the beam.
-export function makeSea(sunDir, beam = { lhPos: { value: new THREE.Vector2(0, 0) }, beamAng: { value: 0 }, beamK: { value: 0 } }) {
+export function makeSea(sunDir, beam = { lhPos: { value: new THREE.Vector2(0, 0) }, beamAng: { value: 0 }, beamK: { value: 0 } }, night = null) {   // night = NIGHT.sea (js/title/titleNight.js)
   const g = new THREE.PlaneGeometry(900, 900, 160, 160); g.rotateX(-Math.PI / 2);
   const m = new THREE.ShaderMaterial({
     uniforms: { time: U.time, sunDir: { value: sunDir }, ...FOG, ...beam,
-      cDeep: { value: col('#1a3a78') }, cShallow: { value: col('#0f8fa0') }, cSky: { value: col('#8e5cc0') }, cSun: { value: col('#ffd7a0') } },
+      cDeep: { value: col(night?.deep || '#1a3a78') }, cShallow: { value: col(night?.shallow || '#0f8fa0') }, cSky: { value: col(night?.sky || '#8e5cc0') }, cSun: { value: col(night?.glint || '#ffd7a0') },
+      cPath: { value: col(night?.moonPath || '#000000') }, pathW: { value: night?.moonPathWidth || .05 } },
     vertexShader: `uniform float time;varying vec3 vW;varying vec3 vN;
       float wave(vec2 p){return .22*sin(p.x*.09+time*.8)+.16*sin(p.y*.13-time*1.1+p.x*.03)+.07*sin((p.x+p.y)*.31+time*1.7);}
       void main(){vec4 w=modelMatrix*vec4(position,1.0);float fall=clamp(1.0-length(w.xz-cameraPosition.xz)/260.0,0.0,1.0);
         float h=wave(w.xz)*fall;float e=.5;float hx=wave(w.xz+vec2(e,0))*fall,hz=wave(w.xz+vec2(0,e))*fall;
         w.y+=h;vN=normalize(vec3(h-hx,e,h-hz));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform float time,beamAng,beamK;uniform vec2 lhPos;uniform vec3 sunDir,cDeep,cShallow,cSky,cSun;varying vec3 vW;varying vec3 vN;${fogGLSL}${noiseGLSL}
+    fragmentShader: `uniform float time,beamAng,beamK,pathW;uniform vec2 lhPos;uniform vec3 sunDir,cDeep,cShallow,cSky,cSun,cPath;varying vec3 vW;varying vec3 vN;${fogGLSL}${noiseGLSL}
       float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*12345.67);}
       void main(){vec3 v=normalize(cameraPosition-vW);vec3 n=normalize(vN);
         float fr=pow(1.0-max(dot(v,n),0.0),3.0);
@@ -96,7 +98,13 @@ export function makeSea(sunDir, beam = { lhPos: { value: new THREE.Vector2(0, 0)
         float gl2=vn(vW.xz*vec2(1.3,2.6)+n.xz*12.0+vec2(time*.9,-time*.6))*.65+vn(vW.xz*3.1-vec2(time*1.3,0.0))*.35;
         float spark=smoothstep(.56,.78,gl2)*(1.0-smoothstep(70.0,130.0,dist));
         c+=vec3(1.0,.72,.4)*fan*reach*beamK*(.32+spark*1.9)*(.45+.55*smoothstep(15.0,55.0,dist));   // calmer right under the viewer
-        gl_FragColor=vec4(fogIt(c,vW),1.0);}`,
+${night ? `        // NIGHT: the moon path, a column of broken silver light on the swell running from the horizon toward the viewer
+        vec2 tp=vW.xz-cameraPosition.xz;tp/=max(length(tp),1e-4);vec2 md2=sunDir.xz/max(length(sunDir.xz),1e-4);
+        float daz=tp.x*md2.y-tp.y*md2.x;float wP=pathW*(1.0+1.2*(1.0-smoothstep(25.0,160.0,dist)));
+        float col2=exp(-daz*daz/(wP*wP))*step(0.0,dot(tp,md2));
+        float rip=vn(vec2(vW.x*.55,vW.z*2.4)+n.xz*6.0+vec2(time*.35,-time*.5))*.7+vn(vec2(vW.x*1.4,vW.z*5.0)-vec2(time*.6,0.0))*.3;
+        c+=cPath*col2*(.18+1.6*smoothstep(.5,.8,rip))*(.55+.45*smoothstep(30.0,140.0,dist));
+` : ''}        gl_FragColor=vec4(fogIt(c,vW),1.0);}`,
   });
   const sea = new THREE.Mesh(g, m); sea.frustumCulled = false;
   return sea;
@@ -188,7 +196,7 @@ export function makeMeadow({ w = 60, d = 34, seed = 9, h = (x, z) => 0 }) {
 // ---------------------------------------------------------------- waterfall
 // A ribbon that pours off a cliff edge and curves down to the sea: scrolling streaks, bright lip, soft edges,
 // with churning mist puffs and a glow at the foot.
-export function makeWaterfall({ x, z, top, width = 3.2, out = [0, 0, 1], drop = top }) {
+export function makeWaterfall({ x, z, top, width = 3.2, out = [0, 0, 1], drop = top, colors = {} }) {
   const segs = 24, g = new THREE.PlaneGeometry(1, 1, 6, segs), p = g.attributes.position;
   const dir = new THREE.Vector3(...out).normalize();
   for (let i = 0; i < p.count; i++) {
@@ -200,7 +208,7 @@ export function makeWaterfall({ x, z, top, width = 3.2, out = [0, 0, 1], drop = 
   g.computeVertexNormals();
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { time: U.time, ...FOG, cA: { value: col('#9ff3ff') }, cB: { value: col('#ffffff') }, cC: { value: col('#3aa6c8') } },
+    uniforms: { time: U.time, ...FOG, cA: { value: col(colors.a || '#9ff3ff') }, cB: { value: col(colors.b || '#ffffff') }, cC: { value: col(colors.c || '#3aa6c8') } },
     vertexShader: `varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `uniform float time;uniform vec3 cA,cB,cC;varying vec2 vUv;varying vec3 vW;${fogGLSL}${noiseGLSL}
       void main(){float v=1.0-vUv.y;float u=vUv.x;
@@ -248,24 +256,25 @@ export function makeMist(x, z, n = 22, spread = 2.6) {
 // ---------------------------------------------------------------- clouds
 // Painted cel clouds: a puffy two-tone shape (lit peach-pink top, lavender belly, gold rim) on a canvas,
 // shown on far billboards that drift slowly across the sky.
-function cloudTex(seed) {
+const CLOUD_DUSK = ['#ffe6b8', '#b98ad0', '#ffadc8', '#ffd2d8'];   // gold rim, lavender shade, pink lit tops, highlight
+function cloudTex(seed, pal = CLOUD_DUSK) {
   const W = 512, H = 200, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), rnd = mulberry32(seed);
   const puffs = []; const n = 9 + Math.floor(rnd() * 5);
   for (let i = 0; i < n; i++) { const t = i / (n - 1); const r = 26 + rnd() * 34 + Math.sin(t * Math.PI) * 38; puffs.push([60 + t * (W - 120) + (rnd() - .5) * 30, H - 46 - r * .55 - rnd() * 12, r]); }
   const shape = (dx, dy, k) => { x.beginPath(); for (const [px, py, r] of puffs) { x.moveTo(px + dx + r * k, py + dy); x.arc(px + dx, py + dy, r * k, 0, 7); }
     x.moveTo(W - 60 + dx, H - 52 + dy); x.ellipse(W / 2 + dx, H - 52 + dy, (W - 120) / 2 * k, 18 * k, 0, 0, 7); x.fill(); };
-  x.fillStyle = '#ffe6b8'; shape(0, -4, 1.03);                     // warm gold rim, lit from the sun
-  x.fillStyle = '#b98ad0'; shape(0, 0, 1);                         // lavender shade
-  x.fillStyle = '#ffadc8'; shape(-7, -9, .86);                     // pink lit tops (cel step)
-  x.fillStyle = '#ffd2d8'; shape(-12, -15, .6);                    // brightest highlight
+  x.fillStyle = pal[0]; shape(0, -4, 1.03);                     // warm gold rim, lit from the sun
+  x.fillStyle = pal[1]; shape(0, 0, 1);                         // lavender shade
+  x.fillStyle = pal[2]; shape(-7, -9, .86);                     // pink lit tops (cel step)
+  x.fillStyle = pal[3]; shape(-12, -15, .6);                    // brightest highlight
   x.globalCompositeOperation = 'destination-out';
   const fade = x.createLinearGradient(0, H - 60, 0, H); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = fade; x.fillRect(0, H - 60, W, 60);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-export function makeClouds(list) {
+export function makeClouds(list, look = null) {   // look = NIGHT.clouds { colors, opacity }
   const grp = new THREE.Group(), drift = [];
   list.forEach(([az, el, dist, w, seed, speed], i) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 512), new THREE.MeshBasicMaterial({ map: cloudTex(seed), transparent: true, depthWrite: false, fog: false, opacity: .95 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 512), new THREE.MeshBasicMaterial({ map: cloudTex(seed, look?.colors), transparent: true, depthWrite: false, fog: false, opacity: look?.opacity ?? .95 }));
     m.renderOrder = -5; drift.push({ m, az, el, dist, speed }); grp.add(m);
   });
   grp.userData.update = (t, cam) => { for (const d of drift) { const a = d.az + t * d.speed; d.m.position.set(Math.sin(a) * d.dist, Math.sin(d.el) * d.dist, -Math.cos(a) * d.dist); d.m.lookAt(cam.position.x, d.m.position.y, cam.position.z); } };
@@ -274,7 +283,7 @@ export function makeClouds(list) {
 
 // ---------------------------------------------------------------- petals
 // Cherry petals blowing through a box in front of the camera. Each petal tumbles; all motion is in the shader.
-export function makePetals(n, box) {
+export function makePetals(n, box, colors = {}) {
   const base = new THREE.PlaneGeometry(.3, .19), g = new THREE.InstancedBufferGeometry();
   g.index = base.index; g.attributes.position = base.attributes.position; g.attributes.uv = base.attributes.uv;
   const rnd = mulberry32(5), st = [], sd = [];
@@ -283,7 +292,7 @@ export function makePetals(n, box) {
   g.instanceCount = n;
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false,
     uniforms: { time: U.time, bMin: { value: new THREE.Vector3(...box[0]) }, bSize: { value: new THREE.Vector3(...box[1]) }, ...FOG,
-      cA: { value: col('#ff8fc4') }, cB: { value: col('#ffe7f0') } },
+      cA: { value: col(colors.a || '#ff8fc4') }, cB: { value: col(colors.b || '#ffe7f0') } },
     vertexShader: `uniform float time;uniform vec3 bMin,bSize;attribute vec3 aStart;attribute vec4 aSeed;varying vec2 vUv;varying float vL;varying vec3 vW;varying float vEdge;
       mat3 rot(vec3 a){float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y),cz=cos(a.z),sz=sin(a.z);
         return mat3(cy*cz,cy*sz,-sy, sx*sy*cz-cx*sz,sx*sy*sz+cx*cz,sx*cy, cx*sy*cz+sx*sz,cx*sy*sz-sx*cz,cx*cy);}
@@ -381,4 +390,105 @@ export function makeGrass(n, place) {
     m.setColorAt(k, col(['#4f9f5c', '#5fb86a', '#3f8a5a', '#78c46c'][Math.floor(rnd() * 4)])); k++;
   }
   m.count = k; m.receiveShadow = true; return m;
+}
+
+// ---------------------------------------------------------------- NIGHT sky (?night, colors from NIGHT.sky in js/title/titleNight.js)
+// Deep blue to violet, brighter at the horizon and under the moon; far hills; a soft milky band with dark dust lanes;
+// many twinkling stars in a few tints; a big full moon with soft seas and a wide halo; a shooting star every few seconds.
+// NaN-safe: every normalize / pow / asin is guarded (the title's bloom spreads one bad pixel into black blocks).
+export function makeNightSky(moonDir, s) {
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      time: U.time, moonDir: { value: moonDir },
+      cHor: { value: col(s.horizon) }, cHorMoon: { value: col(s.horizonMoon) }, cBand: { value: col(s.band) }, cMid: { value: col(s.mid) },
+      cTop: { value: col(s.top) }, cTopSide: { value: col(s.topSide) }, cBelow: { value: col(s.below) },
+      cHillF: { value: col(s.hillsFar) }, cHillN: { value: col(s.hillsNear) }, cMoon: { value: col(s.moon) }, cMoonGlow: { value: col(s.moonGlow) },
+      cMilky: { value: col(s.milky) }, milkyK: { value: s.milkyStrength }, bandN: { value: new THREE.Vector3(...s.milkyAxis).normalize() }, moonR: { value: THREE.MathUtils.degToRad(s.moonSize) },
+      starDen: { value: s.stars }, starK: { value: s.starBright }, shootEvery: { value: s.shootEvery },
+    },
+    vertexShader: `varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader: `uniform float time,milkyK,moonR,starDen,starK,shootEvery;uniform vec3 bandN,moonDir,cHor,cHorMoon,cBand,cMid,cTop,cTopSide,cBelow,cHillF,cHillN,cMoon,cMoonGlow,cMilky;varying vec3 vDir;
+    ${noiseGLSL}
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    void main(){vec3 d=vDir/max(length(vDir),1e-4);float h=d.y;
+      vec2 mxz=moonDir.xz/max(length(moonDir.xz),1e-4);
+      float az=dot(d.xz/max(length(d.xz),1e-4),mxz)*.5+.5;
+      vec3 hor=mix(cHor,cHorMoon,pow(az,3.0));
+      vec3 c=mix(hor,cBand,smoothstep(.02,.14,h));
+      c=mix(c,cMid,smoothstep(.1,.32,h));
+      c=mix(c,mix(cTop,cTopSide,(1.0-az)*.6),smoothstep(.28,.75,h));
+      if(h<0.0)c=mix(hor,cBelow,clamp(-h*5.0,0.0,1.0));
+      float lon=atan(d.z,d.x),lat=asin(clamp(h,-1.0,1.0));
+      // the milky band: a tilted great circle, cloudy and lumpy, with darker dust lanes
+      float bd=dot(d,bandN);
+      float bandN=vn(vec2(lon*5.0,lat*7.0))*.6+vn(vec2(lon*13.0,lat*16.0)+4.0)*.4;
+      float band=exp(-bd*bd/.012)*(.45+.75*bandN)+exp(-bd*bd/.05)*.25;
+      band*=1.0-.55*smoothstep(.55,.75,vn(vec2(lon*9.0+2.0,lat*11.0)))*exp(-bd*bd/.004);
+      band*=smoothstep(.04,.3,h);
+      c+=cMilky*band*milkyK;
+      // far hills on the horizon (two layers)
+      float m1=.022+.018*sin(lon*7.0+1.3)+.012*sin(lon*17.0+.4)+.006*sin(lon*41.0);
+      float m2=.012+.01*sin(lon*11.0+2.1)+.007*sin(lon*23.0+1.7);
+      c=mix(c,cHillF,step(h,m1)*step(0.0,h)*.7);
+      c=mix(c,cHillN,step(h,m2)*step(0.0,h)*.75);
+      // moon: wide soft glow, halo ring, then the disc with soft darker seas
+      float md=dot(d,moonDir);float mg=max(md,0.0);
+      c+=cMoonGlow*(pow(mg,6.0)*.1+pow(mg,70.0)*.28+pow(mg,700.0)*.45);
+      vec3 sd=cross(moonDir,vec3(0.0,1.0,0.0));sd/=max(length(sd),1e-4);vec3 up2=cross(sd,moonDir);
+      vec2 q=vec2(dot(d,sd),dot(d,up2))/max(sin(moonR),1e-4);float r=length(q);
+      float disc=(1.0-smoothstep(.9,1.0,r))*step(0.0,md);
+      float sea=vn(q*2.1+3.0)*.6+vn(q*4.7+1.0)*.4;
+      vec3 mc=cMoon*(1.0-.3*smoothstep(.4,.72,sea))*(1.0-.14*r*r)*1.08;
+      c=mix(c,mc,disc);
+      // stars: two layers of cells, several tints, twinkling; fewer near the moon and at the horizon, more in the band
+      float fade=smoothstep(.06,.4,h)*(1.0-smoothstep(.96,.995,md))*(1.0-disc);
+      for(int L=0;L<2;L++){float sc=L==0?110.0:190.0;vec2 sp=vec2(lon*sc,lat*sc);vec2 cell=floor(sp);float rr=hash(cell+float(L)*17.0);
+        float den=starDen*(L==0?1.0:1.6)*(1.0+band*3.0);
+        if(rr>1.0-den){vec2 o=vec2(hash(cell+3.1),hash(cell+7.7))*.6+.2;float dd=length(fract(sp)-o);
+          float tw=.5+.5*sin(time*(1.2+rr*3.5)+rr*60.0);float big=L==0?pow(hash(cell+9.4),3.0):0.0;
+          vec3 tint=mix(vec3(.72,.82,1.0),vec3(1.0,.9,.74),hash(cell+5.5));
+          c+=tint*smoothstep(.16+big*.12,.0,dd)*(.35+.65*tw)*(L==0?1.0+big*1.6:.55)*starK*fade;}}
+      // a shooting star now and then: a bright head and a fading tail in a random part of the view
+      float k=floor(time/shootEvery),ph=time-k*shootEvery;
+      if(ph<1.0){float s1=hash(vec2(k,1.7)),s2=hash(vec2(k,9.3));
+        vec2 st=vec2(-.05+s1*.7,.22+s2*.14);vec2 dv=normalize(vec2(s2>.5?.85:-.85,-.5));
+        float pr=ph;vec2 head=st+dv*pr*.32;
+        vec2 p=vec2(atan(d.x,-d.z),lat);vec2 rel=p-head;
+        float al=dot(rel,-dv),ac=abs(dot(rel,vec2(-dv.y,dv.x)));
+        float tl=.09*min(pr*4.0,1.0);
+        float m=step(0.0,al)*(1.0-smoothstep(0.0,tl,al))*smoothstep(.0022,.0,ac)+smoothstep(.004,.0,length(rel))*.8;
+        c+=vec3(.92,.96,1.0)*m*sin(clamp(pr,0.0,1.0)*3.14159)*2.2*step(0.0,-d.z);}
+      gl_FragColor=vec4(max(c,vec3(0.0)),1.0);}`,
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 40, 20), m); sky.renderOrder = -10; sky.frustumCulled = false;
+  return sky;
+}
+
+// ---------------------------------------------------------------- NIGHT sea mist (?night)
+// Low drifting banks of mist over the water (one big plane per layer, soft noise). The lighthouse beam lights them as it
+// sweeps past (same fan as its glint on the sea), so you can follow the beam through the haze.
+// look = NIGHT.seaMist; beam = the sea's beam uniforms { lhPos, beamAng, beamK }.
+export function makeSeaMist(look, beam) {
+  const grp = new THREE.Group();
+  for (const [y, scale, seed] of look.layers) {
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+      uniforms: { time: U.time, ...FOG, ...beam, col: { value: col(look.color) }, bCol: { value: new THREE.Color(...look.beam) }, op: { value: look.opacity }, sc: { value: scale }, sd: { value: seed } },
+      vertexShader: `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `uniform float time,op,sc,sd,beamAng,beamK;uniform vec2 lhPos;uniform vec3 col,bCol;varying vec3 vW;${fogGLSL}${noiseGLSL}
+        void main(){float dist=length(cameraPosition-vW);
+          vec2 p=vW.xz*sc+vec2(time*.018+sd,time*.007);
+          float n=vn(p)*.55+vn(p*2.6+5.0+sd)*.3+vn(p*6.3-vec2(time*.04,0.0))*.15;
+          float a=smoothstep(.38,.82,n)*op*smoothstep(10.0,40.0,dist)*(1.0-smoothstep(240.0,420.0,dist));
+          vec2 bd=vW.xz-lhPos;float br=length(bd);
+          float da=mod(atan(-bd.y,bd.x+1e-4)-beamAng+1.5708,3.14159)-1.5708;
+          float wdt=.08+4.0/(br+6.0);float fan=exp(-da*da/(wdt*wdt))*smoothstep(3.0,12.0,br)*(1.0-smoothstep(60.0,130.0,br));
+          float lit=fan*beamK*smoothstep(.25,.75,n);
+          vec3 c=fogIt(col,vW)+bCol*lit*.75;
+          gl_FragColor=vec4(c,clamp(a+lit*.12,0.0,1.0));}`,
+    });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-Math.PI / 2), m);
+    plane.position.set(10, y, -60); plane.renderOrder = 2; plane.frustumCulled = false; grp.add(plane);
+  }
+  return grp;
 }

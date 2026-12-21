@@ -22,8 +22,9 @@ import { KIT } from '../kit.js';
 import { toonOf, scene as gameScene } from '../core.js';
 import { makeLighthouse } from './lighthouse.js';
 import { makeButterfly } from '../fx/butterflyLook.js';
-import { makeFallFoot, makeSpray, makeNearLayer } from './titleDepth.js';
-import { U, FOG, makeSky, makeSea, makeCliff, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, soft } from './titleArt.js';
+import { makeFallFoot, makeSpray, makeNearLayer, makeSparkTrail } from './titleDepth.js';
+import { TITLE_NIGHT, NIGHT } from './titleNight.js';
+import { U, FOG, makeSky, makeSea, makeCliff, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, makeSeaMist, soft } from './titleArt.js';
 
 let want = false, S = null;            // S = the built scene (null until the title first shows)
 
@@ -58,6 +59,10 @@ const ISLES = [                          // x, z, top radius, height above the s
 ];
 
 function build(renderer) {
+  // ?night = the bright moonlit night version (all its colors in NIGHT, js/title/titleNight.js); N is null for the dusk
+  const N = TITLE_NIGHT ? NIGHT : null;
+  if (N) { FOG.fogCol.value.set(N.fog.color); FOG.fogDen.value = N.fog.density; }
+  const moonDir = N ? new THREE.Vector3(...N.moonDir).normalize() : MOON;
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(FOG.fogCol.value.clone(), FOG.fogDen.value);
   const cam = new THREE.PerspectiveCamera(42, 1, .3, 1400);
@@ -65,23 +70,24 @@ function build(renderer) {
   const ctxFor = root => ({ scene: root, boxes: [], circles: [], rubbleSpots: [], anim, handles, heightAt: () => 0, waterY: 0, size: 20, shoreZ: () => 99, scale: 1 });
 
   // ---------- sky, sea, clouds
-  const sky = makeSky(SUN, MOON); scene.add(sky);
+  const sky = makeSky(SUN, moonDir, N?.sky); scene.add(sky);
   const seaBeam = { lhPos: { value: new THREE.Vector2(LIGHT[0], LIGHT[1]) }, beamAng: { value: 0 }, beamK: { value: 1 } };   // the beam's glint on the water
-  scene.add(makeSea(SUN, seaBeam));
+  scene.add(makeSea(N ? moonDir : SUN, seaBeam, N?.sea));   // at night the sea glitters under the moon
+  if (N) scene.add(makeSeaMist(N.seaMist, seaBeam));   // low mist banks the beam lights up as it sweeps
   const clouds = makeClouds([
     [-.62, .045, 600, 150, 1, .0016], [-.2, .07, 620, 120, 2, .0012], [.12, .1, 640, 170, 3, .001],
     [.5, .05, 600, 140, 4, .0014], [-.95, .12, 640, 190, 5, .001], [.75, .16, 650, 150, 6, .0012], [-.4, .2, 660, 110, 7, .0018], [.3, .26, 680, 130, 8, .0009],
-  ]);
+  ], N?.clouds);
   scene.add(clouds);
 
   // ---------- islands
   for (const [x, z, r, h, seed, flare] of ISLES) {
-    const c = makeCliff({ radius: r, height: h + 2, seed, flare, sea: 2, grass: seed === 3 ? '#5fae6a' : '#6aa87a' });
+    const c = makeCliff({ radius: r, height: h + 2, seed, flare, sea: 2, grass: seed === 3 ? (N?.grass.keep || '#5fae6a') : (N?.grass.isles || '#6aa87a') });
     c.position.set(x, -2, z); c.rotation.y = seed; scene.add(c);
   }
   // the lighthouse on its own rock (js/title/lighthouse.js)
-  { const c = makeCliff({ radius: 6.2, height: 6, seed: 29, flare: 1.5, sea: 2, grass: '#6aa87a' }); c.position.set(LIGHT[0], -2, LIGHT[1]); c.rotation.y = 1.1; scene.add(c); }
-  const lh = makeLighthouse({ x: LIGHT[0], z: LIGHT[1], top: 4.3, yaw: -.25, scale: 1.25, sea: seaBeam }); scene.add(lh.group, lh.world);
+  { const c = makeCliff({ radius: 6.2, height: 6, seed: 29, flare: 1.5, sea: 2, grass: N?.grass.isles || '#6aa87a' }); c.position.set(LIGHT[0], -2, LIGHT[1]); c.rotation.y = 1.1; scene.add(c); }
+  const lh = makeLighthouse({ x: LIGHT[0], z: LIGHT[1], top: 4.3, yaw: -.25, scale: 1.25, sea: seaBeam, look: N?.lighthouse }); scene.add(lh.group, lh.world);
 
   // ---------- the keep on its cliff
   const top = CLIFF_H + .35;
@@ -100,15 +106,15 @@ function build(renderer) {
   { const t = new THREE.Group(); t.position.set(-6.5, 0, 9.5); t.scale.setScalar(.55); keep.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 77, petals: 60, skipRng: 0, vines: false }); }
   { const t = new THREE.Group(); t.position.set(8.5, 0, 8.6); t.scale.setScalar(.5); keep.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 91, petals: 60, skipRng: 0, vines: false }); }
   // lit windows and glowing runes: the keep is lived in
-  const win = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.55, .7), toneMapped: false });
-  const rune = new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 2.2, 2.4), toneMapped: false });
+  const win = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(N?.windows || [2.4, 1.55, .7])), toneMapped: false });
+  const rune = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(N?.runes || [.5, 2.2, 2.4])), toneMapped: false });
   keep.traverse(o => { if (o.isMesh && o.userData.part === 'windows') o.material = win; else if (o.isMesh && o.userData.part === 'runes') o.material = rune; });
-  const gateGlow = new THREE.PointLight('#ffb066', 40, 16, 2); gateGlow.position.set(0, 2.5, 9); keep.add(gateGlow);
+  const gateI = N?.gateGlow || 40, gateGlow = new THREE.PointLight('#ffb066', gateI, 16, 2); gateGlow.position.set(0, 2.5, 9); keep.add(gateGlow);
 
   // waterfall off the keep's cliff, foaming into the sea
   const wa = Math.PI * .58, wr = 14.6;
   const wx = CASTLE[0] + Math.cos(wa) * wr, wz = CASTLE[1] + Math.sin(wa) * wr * 1;
-  const fall = makeWaterfall({ x: wx, z: wz, top: top - .25, width: 3.2, out: [Math.cos(wa), 0, Math.sin(wa)], drop: top + .4 });
+  const fall = makeWaterfall({ x: wx, z: wz, top: top - .25, width: 3.2, out: [Math.cos(wa), 0, Math.sin(wa)], drop: top + .4, colors: N?.waterfall });
   scene.add(fall);
   const foot = [wx + Math.cos(wa) * 3.2, wz + Math.sin(wa) * 3.2];
   // where it lands: a churning foam pool with ripple rings, spray thrown up and out, and mist billowing off it
@@ -118,8 +124,8 @@ function build(renderer) {
 
   // ---------- foreground: two grassy headlands framing the view
   const FR = [23, 15], FL = [-13, 17];
-  const fgR = makeCliff({ radius: 10, height: 5.4, seed: 13, flare: 1.15, sea: 2, grass: '#62b46c' }); fgR.position.set(FR[0], -2, FR[1]); scene.add(fgR);
-  const fgL = makeCliff({ radius: 12, height: 5, seed: 17, flare: 1.15, sea: 2, grass: '#5aa866' }); fgL.position.set(FL[0], -2, FL[1]); scene.add(fgL);
+  const fgR = makeCliff({ radius: 10, height: 5.4, seed: 13, flare: 1.15, sea: 2, grass: N?.grass.fgRight || '#62b46c' }); fgR.position.set(FR[0], -2, FR[1]); scene.add(fgR);
+  const fgL = makeCliff({ radius: 12, height: 5, seed: 17, flare: 1.15, sea: 2, grass: N?.grass.fgLeft || '#5aa866' }); fgL.position.set(FL[0], -2, FL[1]); scene.add(fgL);
   const fgTop = 3.75, fgTopL = 3.35;
   { const t = new THREE.Group(); t.position.set(FR[0] + 4, fgTop, FR[1] - 1.5); t.rotation.y = 2.2; scene.add(t);   /* pushed right so the lighthouse stands clear */ KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 421, petals: 160, skipRng: 0, vines: false }); }
   { const t = new THREE.Group(); t.position.set(FL[0] + 3, fgTopL, FL[1] - 4); t.rotation.y = .4; t.scale.setScalar(.9); scene.add(t); KIT.blossomTree(ctxFor(t), { x: 0, z: 0, seed: 433, petals: 120, skipRng: 0, vines: false }); }
@@ -130,35 +136,58 @@ function build(renderer) {
   scene.add(makeFlowers(70, onTop(CASTLE[0], CASTLE[1], 11.5, top), ['#5ff7ff', '#ff7ccf', '#ffd36a']));
 
   // ---------- life in the air
-  const petals = makePetals(220, [[-30, 0, -30], [80, 30, 62]])   /* stops short of the lens: no big blurry petal blobs */; scene.add(petals);
+  const petals = makePetals(N?.petals.n || 220, [[-30, 0, -30], [80, 30, 62]], N?.petals)   /* stops short of the lens: no big blurry petal blobs */; scene.add(petals);
   const motes = makeMotes([
     { c: [CASTLE[0], top, CASTLE[1] + 4], r: 14, n: 60, color: '#ffd27a', h: 10 },
     { c: [FR[0] - 2, fgTop, FR[1]], r: 9, n: 40, color: '#ffc46a', h: 6 },
     { c: [foot[0], 0, foot[1]], r: 6, n: 26, color: '#7ff4ff', h: 6 },
     { c: [FL[0] + 2, fgTopL, FL[1]], r: 9, n: 30, color: '#9fe8ff', h: 5 },
+    ...(N ? N.motes.map(m => ({ ...m, c: { fgRight: [FR[0] - 3, fgTop, FR[1]], fgLeft: [FL[0] + 2, fgTopL, FL[1]], keep: [CASTLE[0], top, CASTLE[1] + 4] }[m.at] })) : []),   // night fireflies
   ]); scene.add(motes);
   // the blue butterfly (the game's secret) drifting over the right headland's flowers, in a slow looping path
-  const fly = makeButterfly({ size: 1.1, glow: 1.4 }); scene.add(fly.root);
-  const flyAt = tt => { const a = tt * .32; return [FR[0] - 8.5 + Math.sin(a) * 2.6, fgTop + 2.3 + Math.sin(a * 2.3) * .45 + Math.sin(tt * 3.1) * .08, FR[1] + 1.5 + Math.sin(a * 2) * 1.4]; };
-  const skyLanterns = makeSkyLanterns(18, { x: [-40, 10], z: [-70, -10], y: [1, 40] }); scene.add(skyLanterns);
+  const fly = makeButterfly({ size: N?.butterfly.size || 1.1, glow: N?.butterfly.glow || 1.4 }); scene.add(fly.root);
+  // night: it lights the flowers under it in soft blue and leaves a short trail of sparks
+  const flyLight = N ? new THREE.PointLight(N.butterfly.light, N.butterfly.lightI, N.butterfly.lightDist, 2) : null; if (flyLight) scene.add(flyLight);
+  const flyTrail = N ? makeSparkTrail(N.butterfly.trailN, N.butterfly.trail) : null; if (flyTrail) scene.add(flyTrail.points);
+  const FA = N?.butterfly.at || [-8.5, 2.3, 1.5];
+  const flyAt = tt => { const a = tt * .32; return [FR[0] + FA[0] + Math.sin(a) * 2.6, fgTop + FA[1] + Math.sin(a * 2.3) * .45 + Math.sin(tt * 3.1) * .08, FR[1] + FA[2] + Math.sin(a * 2) * 1.4]; };
+  const skyLanterns = makeSkyLanterns(N?.skyLanterns || 18, { x: [-40, 10], z: [-70, -10], y: [1, 40] }); scene.add(skyLanterns);
 
   // ---------- light: warm low sun, violet sky fill, pink rim from behind
-  const hemi = new THREE.HemisphereLight('#c3a9ff', '#5b3a63', .95); scene.add(hemi);
-  const key = new THREE.DirectionalLight('#ffc9a0', 2.9); key.position.set(CASTLE[0] - 40, 46, CASTLE[1] + 52); key.target.position.set(CASTLE[0], 8, CASTLE[1]);
+  // (night: cool moonlight from the same angles, so the keep, cliffs and trees stay clearly readable)
+  const NL = N?.light;
+  const hemi = new THREE.HemisphereLight(NL?.hemiSky || '#c3a9ff', NL?.hemiGround || '#5b3a63', NL?.hemi || .95); scene.add(hemi);
+  const key = new THREE.DirectionalLight(NL?.key || '#ffc9a0', NL?.keyI || 2.9); key.position.set(CASTLE[0] - 40, 46, CASTLE[1] + 52); key.target.position.set(CASTLE[0], 8, CASTLE[1]);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 10, far: 160 });
   key.shadow.bias = -.0006; key.shadow.normalBias = .04; scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight('#ffa0b8', 1.6); rim.position.set(CASTLE[0] + 10, 12, CASTLE[1] - 90); scene.add(rim);
+  const rim = new THREE.DirectionalLight(NL?.rim || '#ffa0b8', NL?.rimI || 1.6); rim.position.set(CASTLE[0] + 10, 12, CASTLE[1] - 90); scene.add(rim);
 
   // kit pieces come as standard materials; the game shows them cel shaded, so do the same here
   scene.traverse(o => { if (o.isMesh && o.material && !o.material.isShaderMaterial) o.material = toonOf(o.material); });
+  // night: kit lamps and lanterns burn brighter (not the glowing flowers: they already glow) (copies: the toon materials are shared with the game world)
+  if (N) {
+    const own = new Set([win, rune]), skip = new Set([lh.group, fly.root]), done = new Map();
+    scene.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || !o.material || Array.isArray(o.material) || o.material.isShaderMaterial || own.has(o.material)) return;
+      for (let p = o; p; p = p.parent) if (skip.has(p)) return;
+      const m = o.material;
+      if (!done.has(m)) {
+        let b = null;
+        if (m.isMeshBasicMaterial && m.toneMapped === false) { b = m.clone(); b.color.multiplyScalar(N.glowBoost); }
+        else if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > .15) { b = m.clone(); b.emissiveIntensity *= N.glowBoost; }
+        done.set(m, b);
+      }
+      if (done.get(m)) o.material = done.get(m);
+    });
+  }
 
   // still pieces share a handful of materials: merge them into a few big meshes (hundreds of draw calls -> dozens)
-  const live = new Set([fly.root, ...lh.live, ...anim.banners.map(b => b.m), ...anim.torches.flatMap(tc => [tc.fl, tc.sp]), skyLanterns, clouds]);   // tree lanterns hang still here
+  const live = new Set([fly.root, ...(flyTrail ? [flyTrail.points] : []), ...lh.live, ...anim.banners.map(b => b.m), ...anim.torches.flatMap(tc => [tc.fl, tc.sp]), skyLanterns, clouds]);   // tree lanterns hang still here
   bake(scene, live);
 
   // ---------- the near layer: dark soft-focus branches and grass at the frame edges + fireflies by the lens (js/title/titleDepth.js).
   // Added after the bake and the toon pass on purpose: it is unlit and moves with the camera.
-  const near = makeNearLayer(); scene.add(near.root);
+  const near = makeNearLayer(N?.near); scene.add(near.root);
 
   // ---------- post: own bloom pass on the shared renderer
   const size = renderer.getSize(new THREE.Vector2());
@@ -168,7 +197,7 @@ function build(renderer) {
   // flagged so three.js treats them like the screen (isXRRenderTarget: tone mapping + sRGB happen in each material, as
   // before), and the last pass is a plain copy instead of OutputPass (which would encode a second time and wash it out).
   for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.isXRRenderTarget = true; rt.texture.colorSpace = renderer.outputColorSpace; }
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), .5, .45, .95);   // glow on windows, lamps, the lighthouse, fireflies, foam
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), N?.bloom.strength ?? .5, N?.bloom.radius ?? .45, N?.bloom.threshold ?? .95);   // glow on windows, lamps, the lighthouse, fireflies, foam
   composer.addPass(bloom); composer.addPass(new ShaderPass(CopyShader));
   let w = 0, h = 0;
 
@@ -199,12 +228,13 @@ function build(renderer) {
     sky.position.copy(cam.position);
     clouds.userData.update(t, cam); skyLanterns.userData.update(t);
     lh.update(t, cam);
-    { const p = flyAt(t), q = flyAt(t + .05); fly.root.position.set(...p); fly.root.rotation.y = Math.atan2(-(q[0] - p[0]), -(q[2] - p[2])); fly.update(dt, { flap: 7, open: .3 }); }
+    { const p = flyAt(t), q = flyAt(t + .05); fly.root.position.set(...p); fly.root.rotation.y = Math.atan2(-(q[0] - p[0]), -(q[2] - p[2])); if (N) fly.root.rotation.x = N.butterfly.tilt; fly.update(dt, { flap: 7, open: .3 });
+      if (flyLight) flyLight.position.set(p[0], p[1] - .6, p[2]); if (flyTrail) flyTrail.update(dt, p); }
     for (const tc of anim.torches) { const f = .75 + .25 * Math.sin(t * 13 + tc.ph) * Math.sin(t * 7.3 + tc.ph * 2); tc.l.intensity = 20 + f * 12; tc.fl.scale.set(1, .8 + f * .4, 1); tc.sp.material.opacity = .55 + f * .35; }
     for (const b of anim.banners) { const p = b.m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = b.base[i * 3 + 1], x = b.base[i * 3]; p.array[i * 3 + 2] = b.base[i * 3 + 2] + Math.sin(t * 2.4 + y * 1.6 + x) * .14 * (-y / 2.8); } p.needsUpdate = true; }
     handles.driftFireflies?.(t);
-    gateGlow.intensity = 36 + Math.sin(t * 3.1) * 4;
-    const ex = r.toneMappingExposure, tm = r.toneMapping; r.toneMappingExposure = 1; r.toneMapping = THREE.NeutralToneMapping;   // Neutral keeps the dusk colors rich
+    gateGlow.intensity = gateI * .9 + Math.sin(t * 3.1) * gateI * .1;
+    const ex = r.toneMappingExposure, tm = r.toneMapping; r.toneMappingExposure = N?.exposure || 1; r.toneMapping = THREE.NeutralToneMapping;   // Neutral keeps the dusk colors rich
     if (probe) { r.info.autoReset = false; r.info.reset(); }
     composer.render(dt);
     if (probe) { probe({ calls: r.info.render.calls, triangles: r.info.render.triangles, points: r.info.render.points, programs: r.info.programs?.length, geometries: r.info.memory.geometries, textures: r.info.memory.textures }); probe = null; r.info.autoReset = true; }
