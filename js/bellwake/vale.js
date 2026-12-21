@@ -1,3 +1,7 @@
+import {wanderers} from '../boss/valeGiants.js';
+import {giants} from '../data/valeGiants.js';
+import {aviary} from './aviary.js';
+import {clues} from '../data/larkglassWatch.js';
 import {overlooks,signs} from './overlooks.js';
 import {court,perches} from '../data/larkglass.js';
 import {castle,reserved,lanternTrees} from './larkglass.js';
@@ -83,7 +87,7 @@ function tile(i,j,clearings,bitmap){
     if(reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
-    if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
+    if(k<22&&!giants.some(g=>dist(a,b,g.at)<10)&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
       const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
     }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(pal.cushion,a,b,s,R()*6,1.39);
@@ -192,12 +196,14 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
   const palace=castle(env);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land),doors=doorways(env);
+  const roam=wanderers(env,trip.state);
+  const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue(quest);
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.reading||quest.lines(),act:id=>quest.act(id)});
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
@@ -224,6 +230,11 @@ export function createVale(env){
     },
     frameScale(zoom){
       if(trip.state.event)return Math.max(zoom,1.44)/zoom;
+      // Fit the whole silhouette and warning before either giant can engage.
+      for(const giant of giants){
+        const d=dist(player.position.x,player.position.z,giant.at);
+        if(d<26)return T.MathUtils.lerp(Math.max(zoom,1.9),zoom,T.MathUtils.smoothstep(d,13,26))/zoom;
+      }
       const range=dist(player.position.x,player.position.z,court);
       if(range<32)return T.MathUtils.lerp(Math.max(zoom,1.72),zoom,T.MathUtils.smoothstep(range,14,32))/zoom;
       const gate=approach();
@@ -232,9 +243,9 @@ export function createVale(env){
       const vista=.5*T.MathUtils.smoothstep(d,13,25)*(1-T.MathUtils.smoothstep(Math.abs(x),7,22));
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
-    reset(){vista.reset();quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
+    reset(){roam.reset();birds.reset();vista.reset();quest.reset();if(trip.state.won)trip.state.heard.clear();land.cancel();trip.reset();},
     update(dt,t,boss,won){
-      vista.update(dt);palace(t,vista.watching());quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);talk();
+      vista.update(dt);palace(t,vista.watching());quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);birds.update(t,dt);roam.update(dt);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };

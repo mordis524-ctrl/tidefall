@@ -1,0 +1,31 @@
+import * as T from 'three';
+import {enemyStats,enemyLevel} from '../scaling.js';
+import {lacquer as p} from '../data/larkglass.js';
+
+// The original type keeps soul and egg rewards working. Named foes have their
+// own stats and palette, and never roll a second elite or rare modifier.
+export function localStats(types,spec,heroLevel){
+  const base=types[spec.base],level=spec.level??enemyLevel(heroLevel,'bellwake');
+  const def={...base,hp:spec.hp??base.hp,dmg:spec.dmg??base.dmg,xp:spec.xp??base.xp};
+  return {...def,...enemyStats(def,level,'normal',3),name:spec.name,size:spec.size??base.size,
+    kbMul:spec.size?0:base.kbMul,tint:{color:spec.color,glow:{color:spec.color,strength:.58,pulse:.5,lo:.6,hi:1,rim:.38}}};
+}
+export function named(env,spec,at=spec.at){
+  const def=localStats(env.types,spec,env.st.lvl);
+  const e=env.local(spec.base,...at,def);
+  if(spec.scale){
+    e.mdl?.body.scale.setScalar(spec.scale);
+    for(const m of e.g.children)if(m.isSprite)m.position.y*=spec.scale;
+  }
+  const cv=document.createElement('canvas');cv.width=512;cv.height=64;
+  const g=cv.getContext('2d'),name=(spec.level?'Lv '+def.level+'  ·  ':'')+spec.name;
+  g.fillStyle=p.ink;g.beginPath();g.roundRect(2,2,508,60,22);g.fill();
+  g.font='bold 38px Georgia';g.textAlign='center';g.fillStyle=spec.level?p.sun:p.ivory;g.fillText(name,256,45,478);
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
+  const tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false,toneMapped:false}));
+  const width=spec.level?5.85:spec.size?6.7:4.5;
+  tag.scale.set(width,width/8,1);tag.renderOrder=14;tag.position.y=e.fg.position.y+.69;e.g.add(tag);
+  e.g.addEventListener('removed',()=>{map.dispose();tag.material.dispose();});
+  return e;
+}
+export function retire(e){if(e&&!e.dead)e.dead=.001;}
