@@ -1,3 +1,7 @@
+import {journey} from './journey.js';
+import {landmarks} from './landmarks.js';
+import {chart} from './chart.js';
+import {camps,mouth,exit,secret} from '../zones/bellwake.js';
 import * as T from 'three';
 import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
 import {ground,span,near,path,wet} from './ground.js';
@@ -102,10 +106,16 @@ function terrain({scene,circles,player},clearings){
 export function createVale(env){
   const {scene,player,hud}=env;
   scene.fog.color.set(P.mist);
-  const land=terrain(env,[]);
-  globalThis.tfVale={player,chunks:land.count};
+  const land=terrain(env,[...camps.map(c=>[c.x,c.z]),mouth,exit,secret,[94,37],[-8,104]]);
+  const dress=landmarks(env);
+  const trip=journey(env,{arrive:()=>land.update(true)});
+  const draw=chart(env,trip);
+  globalThis.tfVale={player,chunks:land.count,state:trip.state};
   return {
-    reset(){land.update(true);hud('Petal Ferry');},
-    update(){land.update();}
+    reset(){trip.reset();land.update(true);},
+    update(dt,t,boss,won){
+      trip.update(dt,boss,won);land.update();
+      dress(t,trip.state);draw(t);
+    }
   };
 }
