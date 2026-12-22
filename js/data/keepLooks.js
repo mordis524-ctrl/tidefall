@@ -19,3 +19,10 @@ export const SEA_MEADOW = {
   blooms:['cream','rose','sun','cream','lilac'], flowering:.68,
   radius:[.27,.84], height:[.32,.73], bloomSize:.37,
 };
+
+export const ROCK = {
+  sides: ['#142942','#214259','#3c6079','#65839a','#9eb6be','#b1c6cc'],
+  cap: ['#195455','#36856a','#73ac65','#b9d776'],
+  tints: ['#fff3ed','#e4f8ff','#edf0ff'],
+  foam: '#dcfff2', wash:'#6de4cf', ink:'#1f2642',
+};

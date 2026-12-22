@@ -13,6 +13,7 @@ const SEED = runSeed(), RUN = layoutRun(pickRun(RUNS.drownedKeep, SEED));
 export const DROWNED_KEEP = {
   id: 'drownedKeep',
   name: 'The Drowned Keep',
+  seaSlate: true, // opt the shared shoreline and masonry pieces into the Keep palette
   // TRAVEL: mark expedition zones.
   kind: 'combat',
   run: 'drownedKeep', walkMore: RUN.walks, runSeed: SEED,   // RUNS: the causeway's rooms and corridors (js/data/runs.js)

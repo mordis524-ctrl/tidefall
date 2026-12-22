@@ -7,6 +7,7 @@
 //                 rim along the canyon floor, ice crystals and icicles on the walls, snow and faint glowing veins.
 import * as T from 'three';
 import { CAUSEWAY as bankPaint } from '../data/zoneLooks.js';   // GRAPHICS
+import { tideRock } from './keepRocks.js';
 import { shoreDetails } from './shoreDetails.js';   // GRAPHICS
 import { part } from './pieces.js';
 import { bankPieces } from './runKit.js';
@@ -54,7 +55,10 @@ export const RUN_FLOORS = {
         part(ctx, 'stone', 'pillar', bankPaint.pillar, x, wy + h / 2 - .3, z, .48, h, .48, 'edged', r() * 6);
         part(ctx, 'stone', 'block', bankPaint.cap, x, wy + h - .2, z, .75, .26, .75, 'edged', r() * 6);
         part(ctx, 'moss', 'lump', bankPaint.moss, x, wy + h - .05, z, .45, .14, .4, 'stone', r() * 6);
-      } else part(ctx, 'rocks', 'lump', r() < .5 ? bankPaint.rock : bankPaint.rockLight, x, wy + .05, z, .4 + r() * .5, .25 + r() * (front ? .12 : .35), .45 + r() * .4, 'edged', r() * 6);
+      } else {
+        r(); // original light/dark roll, before size and yaw
+        tideRock(ctx, x, wy + .05, z, .4 + r() * .5, .25 + r() * (front ? .12 : .35), .45 + r() * .4, r() * 6);
+      }
       if (r() < .5) part(ctx, 'glow', 'halo', bankPaint.pool, x, wy + .05, z, 3.4, 3.4, 1, 'halo', 0, 0, -Math.PI / 2);
     }
     // ---- a few loose slate flags and shells on each platform (small, so they read as detail, not blobs) ----

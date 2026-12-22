@@ -6,6 +6,7 @@ import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
 import { RUN_KIT } from './kit/runKit.js';   // RUNS: dungeon-run floors (rooms + corridors)
 import { RUN_FLOORS } from './kit/runFloors.js';   // RUNS: the keep causeway and ice canyon run floors
+import { tideRock } from './kit/keepRocks.js';
 import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
@@ -144,8 +145,15 @@ export const KIT = {
     const { heightAt, shoreZ } = ctx;
     for (let i = 0; i < count; i++) {
       const x = R(-62, 62); if (Math.abs(x - skipX) < 3) continue; const z = shoreZ(x) + R(-5, 4);
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), M.rock); const s = R(.8, 2.6); m.scale.set(s * R(.8, 1.4), s * R(.5, 1), s * R(.8, 1.4)); m.rotation.set(R(0, 3), R(0, 3), R(0, 3));
-      m.position.set(x, heightAt(x, z) + s * .25, z); m.castShadow = m.receiveShadow = true; ctx.scene.add(m); if (heightAt(x, z) > -.45) ctx.circles.push({ x, z, r: s * 1.1 });
+      const s = R(.8, 2.6), w = s * R(.8, 1.4), h = s * R(.5, 1), d = s * R(.8, 1.4);
+      const pitch = R(0, 3), yaw = R(0, 3), roll = R(0, 3), base = heightAt(x, z);
+      if (ctx.seaSlate) tideRock(ctx, x, base + s * .25, z, w, h, d, yaw);
+      else {
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), M.rock);
+        m.scale.set(w, h, d); m.rotation.set(pitch, yaw, roll);
+        m.position.set(x, base + s * .25, z); m.castShadow = m.receiveShadow = true; ctx.scene.add(m);
+      }
+      if (base > -.45) ctx.circles.push({ x, z, r: s * 1.1 });
     }
   },
 
@@ -338,7 +346,7 @@ export function buildPiece(ctx, piece, force = false) {
 // Build every piece of a zone, in order. Returns the context (colliders, animated things, handles).
 // RUNS: walkMore = a dungeon run's extra floor polygons (rooms + corridors), so edge pieces can leave the openings clear.
 export function newZoneContext(zone, base) {
-  return { ...base, look:lookFor(zone), edges:[], materials:new Map(), size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, walkMore: zone.walkMore, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
+  return { ...base, seaSlate:zone.seaSlate, look:lookFor(zone), edges:[], materials:new Map(), size: zone.size, scale: zone.scale || 1, playerStart: zone.playerStart, walk: zone.walk, walkMore: zone.walkMore, islands: zone.islands, boxes: [], circles: [], rubbleSpots: [], anim: { torches: [], banners: [], lanterns: [] }, handles: {} };
 }
 export function buildZone(zone, base) {
   const ctx = newZoneContext(zone, base);

@@ -1,3 +1,4 @@
+import { tideRock } from './keepRocks.js';
 import { harborPieces } from '../zones/scenery.js';
 import {R} from '../core.js';
 import { part } from './pieces.js';
@@ -8,7 +9,8 @@ export const TIDE_KIT={
   harbor(ctx){ for(const p of harborPieces) TIDE_KIT[p.type](ctx,p); },
   tidalBoulder(ctx,{x,z,size=1.3,w=size,h=size*.8,d=size,yaw=0,barnacles=true}){
     const y=ctx.heightAt(x,z);
-    part(ctx,'rocks','lump','#58506d',x,y+.25*size,z,w,h,d,'edged',yaw);
+    if(ctx.seaSlate) tideRock(ctx,x,y+.25*size,z,w,h,d,yaw);
+    else part(ctx,'rocks','lump','#58506d',x,y+.25*size,z,w,h,d,'edged',yaw);
     if(barnacles)for(let i=0;i<6;i++){
       const a=i*2.4;
       part(ctx,'shells','pillar',i%2?'#ffcd93':'#ff9e7b',x+.34*w*Math.cos(a),
