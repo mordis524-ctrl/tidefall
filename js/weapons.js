@@ -47,7 +47,7 @@ export const WEAPONS = {
 };
 
 // NEW LOOKS: weapons made in Blender (js/data/newLooks.js): one unit tall, standing up, with the grip height given
-for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim };
+for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
 
@@ -83,7 +83,7 @@ function loadProto(id) {
     // hold: 'haft' (maces, axes) = hand low on the handle, head up: the widest part is the head, not a guard.
     // hold: 'middle' (bows) = hand at the middle of the long side.
     if (def.hold === 'haft') { dir = G.dir.clone().negate(); grip = G.center.clone().addScaledVector(dir, -G.length * (.5 - (def.gripAt ?? .14))); }
-    if (def.hold === 'middle') grip = G.center.clone();
+    if (def.hold === 'middle' && !def.grip) grip = G.center.clone();   // the Blender bows give their own grip
     // normalize: grip at the origin, blade along +Y, 1 unit long
     const inner = new THREE.Group(); inner.add(m); m.position.sub(grip);
     const norm = new THREE.Group(); norm.add(inner);

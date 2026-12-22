@@ -106,9 +106,10 @@ export const typeOf = id => TYPE_OF[id] || ARMOR[id]?.type || 'other';
 export const modelGrips = model => (model && GRIPS.models?.[model]) || null;
 const typeFor = (id, model) => modelGrips(model)?.types?.[typeOf(id)] || GRIPS.types[typeOf(id)];
 const itemFor = (id, model) => modelGrips(model)?.items?.[id] || GRIPS.items[id];
+// (NEW LOOKS: a Blender bow, axe or totem can bring its own placement, `hand` in js/data/newLooks.js, used instead of its type's.)
 // Where an item sits: its type's settings with the item's own added on top (the model's own layer first).
 export function placementFor(id, model) {
-  const T = typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
+  const T = ARMS[id]?.hand || typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
   return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1) };
 }
 // The finger curl for an item: its own, else its type's, else the default.

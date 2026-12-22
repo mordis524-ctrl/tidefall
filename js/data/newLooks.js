@@ -24,6 +24,8 @@ export const NEW = {
   // weapons and gems (made by ChatGPT)
   cutlass: true, broadsword: true, sabre: true, greatsword: true, warhammer: true, lastWatch: true,
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
+  longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
+  owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
 };
 {
@@ -113,6 +115,8 @@ export const NEW_GUARD = {
 // model; fx = the lowest point a stoneword's fire, frost or lightning covers, so the handle stays plain;
 // slim = width (above 1 = broader: the sabre's blade got lost next to its ink line).
 const W = 'assets/models/blender/';
+const BOW = { pos: [-0.04, 0.0, -0.01], rot: [-130.0, 55.0, -180.0], size: 1 };
+const AXE = { pos: [.0395, -.1, -.0027], rot: [0, 0, 0], size: 1 }, TOTEM = { pos: [.064, .12, -.017], rot: [0, 0, 0], size: 1 };
 export const NEW_ARMS = {
   cutlass: { item: 'Cutlass', type: 'sword', url: W + 'cutlass.glb', length: 1.04, grip: -.335, fx: -.141 },
   broadsword: { item: 'Broadsword', type: 'sword', url: W + 'broadsword.glb', length: 1.23, grip: -.343, fx: -.106 },
@@ -129,6 +133,18 @@ export const NEW_ARMS = {
   dagger: { item: 'Dagger', type: 'dagger', url: W + 'dagger.glb', length: .79, grip: -.32, fx: -.05 },
   kris: { item: 'Kris', type: 'dagger', url: W + 'kris.glb', length: .86, grip: -.321, fx: -.051 },
   stiletto: { item: 'Stiletto', type: 'dagger', url: W + 'stiletto.glb', length: .89, grip: -.324, fx: -.03 },
+  // Dec 22, made by Claude. hold 'middle' = held in the middle, both limbs count for stoneword effects.
+  // hand = where it sits in the fist (metres, degrees), used instead of its type's numbers (js/data/grips.js), which were tuned for the old models.
+  longbow: { item: 'Longbow', type: 'bow', hold: 'middle', url: W + 'longbow.glb', length: 1.5, grip: 0, fx: .12, hand: BOW },
+  shortbow: { item: 'Shortbow', type: 'bow', hold: 'middle', url: W + 'shortbow.glb', length: 1.15, grip: 0, fx: .13, hand: BOW },
+  recurvebow: { item: 'Recurve Bow', type: 'bow', hold: 'middle', url: W + 'recurvebow.glb', length: 1.35, grip: 0, fx: .12, hand: BOW },
+  battleaxe: { item: 'Battle Axe', type: 'axe', url: W + 'battleaxe.glb', length: 1.3, grip: -.36, fx: 0, hand: AXE },
+  cleaver: { item: 'Hand Axe', type: 'axe', url: W + 'cleaver.glb', length: 1.13, grip: -.36, fx: .05, hand: AXE },
+  morningstar: { item: 'Morningstar', type: 'mace', url: W + 'morningstar.glb', length: 1.15, grip: -.36, fx: .09 },
+  runeblade: { item: 'Runeblade', type: 'sword', url: W + 'runeblade.glb', length: 1.22, grip: -.345, fx: -.105 },
+  claymore: { item: 'Claymore', type: 'sword2h', url: W + 'claymore.glb', length: 1.66, grip: -.34, fx: -.005 },
+  owltotem: { item: 'Owl Totem', type: 'totem', url: W + 'owltotem.glb', length: 1.6, grip: -.12, fx: .07, hand: TOTEM },
+  seedtotem: { item: 'Seed Totem', type: 'totem', url: W + 'seedtotem.glb', length: 1.6, grip: -.12, fx: .06, hand: TOTEM },
   // Future quest rewards (docs/EPIC_ITEMS.md): they never drop. Hold one with ?gear=Bellringer.
   bellringer: { item: 'Bellringer', type: 'mace', url: W + 'bellringer.glb', length: 1.43, grip: -.36, fx: .034, later: true },
   cometwick: { item: 'Cometwick', type: 'wand', url: W + 'cometwick.glb', length: .88, grip: -.305, fx: .037, later: true },
