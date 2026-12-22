@@ -5,6 +5,7 @@ export const PAVING = {
     ['#46547a','#64789a','#829bbb'], ['#415374','#587893','#82a9b5'],
     ['#47577a','#697d99','#94aabe'], ['#494b71','#6e7395','#999db7'],
     ['#374f6a','#4e7783','#7ea7a6'], ['#574f70','#827689','#bba6a2'],
+    ['#66566a','#97806f','#cfb58f'],   // warm sandstone: the owner likes the Keep's warm and cool mix
   ],
   moss: ['#174951','#227064','#539567','#a5c978'],
   shell: ['#714c61','#df916a','#ffe2ab'],
@@ -22,16 +23,17 @@ export const SEA_MEADOW = {
 
 export const ROCK = {
   sides: ['#142942','#214259','#3c6079','#65839a','#9eb6be','#b1c6cc'],
-  cap: ['#195455','#36856a','#73ac65','#b9d776'],
-  tints: ['#fff3ed','#e4f8ff','#edf0ff'],
+  cap: ['#17474f','#286a61','#458a68','#74aa72'],
+  tints: ['#fff0e4','#d6ecff','#ffe2ec','#d2e8dc','#e6dcff'],
   foam: '#dcfff2', wash:'#6de4cf', ink:'#1f2642',
 };
 
 export const MASONRY = {
-  slate:'#293653', limestone:'#9ac9c6', ashlar:'#527b93', brass:'#e6ae59',
-  course:['#245969','#416587','#427994','#54869e','#76a5b5'],
-  face:['#7184ad','#bfcdd7','#eaf6f2','#ffefcc'],
-  patina:'#247576', crest:'#52bba8', roof:'#166568',
+  // The Keep's warm rose and gold stone (owner, Dec 21), so the walls stand out from the blue floor and sea.
+  slate:'#443654', limestone:'#ffcb92', ashlar:'#a66d78', brass:'#ffaf44',
+  course:['#6b5480','#866283','#a37183','#b8807f','#c79388'],   // tide-dark at the foot to sunlit at the top
+  face:['#8f84ad','#cfc6d2','#f6eee8','#ffefcc'],
+  patina:'#247576', crest:'#52bba8',
   fronds:['#0b4852','#18756c','#3eaa79','#8bcc76','#d0e997'],
   blooms:['#f67e92','#ffb7b1','#ffe0c0'],
   shell:['#8d5c63','#de9b75','#ffe4ba','#493a56'],

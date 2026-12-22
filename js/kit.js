@@ -18,7 +18,6 @@ import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, fl
 // and may put animated things into ctx.anim (torches, banners, lanterns) or ctx.handles (one-off objects).
 // Change a piece here once and it changes everywhere it is used.
 import * as THREE from 'three';
-import { MASONRY } from './data/keepLooks.js';
 import { addWall, addBrokenWall, addTower } from './keepKit.js';
 import { addCourtyard } from './courtyard.js';
 import { addGlowFlora } from './glowFlora.js';
@@ -95,8 +94,7 @@ export const KIT = {
       const angle = R(0, 6.28);
       debris.push({ h: R(.3, 1.2), w: R(.6, 1.4), d: R(.5, 1), x: Math.cos(angle) * R(.5, 2.1), z: Math.sin(angle) * R(.5, 2.1), yaw: R(0, 3) });
     }
-    const roofMat = roof && ctx.seaSlate ? new THREE.MeshStandardMaterial({color:MASONRY.roof, flatShading:true}) : M['roof' + roof];
-    reg(ctx, addTower(ctx.scene, { sea: ctx.seaSlate && ctx, x, z, height, roofMat: roof ? roofMat : null, lean, debris }));
+    reg(ctx, addTower(ctx.scene, { sea: ctx.seaSlate && ctx, x, z, height, roofMat: roof ? M['roof' + roof] : null, lean, debris }));
   },
 
   // ---------- scatter ----------

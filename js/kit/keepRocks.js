@@ -1,13 +1,15 @@
-// Tide-worn boulders. One shared stone profile with an off-centre crown and
-// a skirt of moss scalloped into its upper rings. Placement still belongs to the caller.
+// Tide-worn boulders. Three shared stone profiles (mossy, half mossy, bare) with an off-centre crown and
+// a skirt of moss scalloped into the upper rings. Placement still belongs to the caller.
 import * as T from 'three';
 import { mulberry32, toonOf } from '../core.js';
 import { ROCK } from '../data/keepLooks.js';
 import { part, put, shapes, paints } from './pieces.js';
 import { breeze } from '../graphics/materials.js';
 
-function boulder() {
-  const p=[], c=[], r=mulberry32(8422), n=11;
+// moss: 1 = full cap, .5 = moss on the crown only, 0 = bare stone
+function boulder(seed,moss01) {
+  const p=[], c=[], r=mulberry32(seed), n=11;
+  const cap=moss01>.75?ROCK.cap:moss01>.25?[ROCK.sides[4],ROCK.sides[5],ROCK.cap[1],ROCK.cap[2]]:[ROCK.sides[4],ROCK.sides[5],ROCK.sides[5],ROCK.sides[5]];
   const ribs=Array.from({length:n},(_,i)=>({
     a:(i+r()*.28)*Math.PI*2/n, radius:.76+r()*.26, lean:r()*.29-.145, drop:r()*.25,
   }));
@@ -32,11 +34,11 @@ function boulder() {
   const rim=ring[4].map(([x,y,z])=>[x*1.06,y+.065,z*1.06]);
   const crown=ring[5].map(([x,y,z])=>[x,y+.065,z]);
   strip(ring[3],moss,ROCK.sides[3],ROCK.sides[4]);
-  strip(moss,rim,ROCK.cap[0],ROCK.cap[1]);
-  strip(rim,crown,ROCK.cap[1],ROCK.cap[2]);
-  strip(crown,Array(n).fill([-.23,1.01,.09]),ROCK.cap[2],ROCK.cap[3]);
+  strip(moss,rim,cap[0],cap[1]);
+  strip(rim,crown,cap[1],cap[2]);
+  strip(crown,Array(n).fill([-.23,1.01,.09]),cap[2],cap[3]);
   // A few overlapping cushions interrupt the outline, all baked into the same batch.
-  for(const [x,y,z,size] of [[-.52,.87,.17,.34],[-.36,.88,.42,.25],[-.54,.89,-.14,.21],[.08,.94,.32,.16]]) {
+  if(moss01>.25) for(const [x,y,z,size] of [[-.52,.87,.17,.34],[-.36,.88,.42,.25],[-.54,.89,-.14,.21],[.08,.94,.32,.16]]) {
     const tuft=new T.IcosahedronGeometry(size,0).attributes.position;
     for(let i=0;i<tuft.count;i++) {
       const h=tuft.getY(i);
@@ -79,8 +81,8 @@ function surf() {
   return material;
 }
 function prepare() {
-  if(shapes.tideStone) return;
-  shapes.tideStone=boulder();
+  if(shapes.tideStone0) return;
+  [[8422,1],[2719,.5],[5163,0]].forEach(([seed,moss],i)=>{shapes['tideStone'+i]=boulder(seed,moss);});
   shapes.tideFoam=new T.PlaneGeometry(1,1,4,4);
   paints.tideStone=toonOf(new T.MeshStandardMaterial({vertexColors:true}));
   paints.tideStone.userData.castShadow=true;
@@ -92,8 +94,9 @@ export function tideRock(ctx,x,y,z,w,h,d,yaw) {
   prepare();
   const r=mulberry32(Math.round(x*7331+z*1237));
   const tint=ROCK.tints[Math.floor(r()*ROCK.tints.length)];
-  part(ctx,'rocks','tideStone',tint,x,y,z,w,h,d,'tideStone',yaw);
-  part(ctx,'rocks','tideStone',ROCK.ink,x,y,z,w+.026,h+.027,d+.026,'tideInk',yaw);
+  const key='tideStone'+Math.floor(r()*3), roll=(r()-.5)*.36, pitch=(r()-.5)*.3;   // three shapes, each a little tipped
+  part(ctx,'rocks',key,tint,x,y,z,w,h,d,'tideStone',yaw,roll,pitch);
+  part(ctx,'rocks',key,ROCK.ink,x,y,z,w+.026,h+.027,d+.026,'tideInk',yaw,roll,pitch);
   const water=ctx.waterY??-.35;
   if(Math.abs(y-water)>h || ctx.heightAt(x,z)>water+.09) return;
   const scale=3.16*Math.sqrt(Math.max(.18,1-((water-y)/h)**2));
