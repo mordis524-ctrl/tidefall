@@ -13,7 +13,7 @@ def silk(u,v):
 def gold(u,v):
     f=.47+.19*np.cos(17*u+v*3)+.13*np.sin(36*u-v*4)+.035*np.sin(103*u+9*v)
     f+=.18*np.cos(v*7)+.07*np.sin(54*u+3*v)+.016*np.sin(240*u-v*7)
-    return ramp(f,(0,'62311f'),(.29,'9d5624'),(.56,'d08d34'),(.78,'f4bc57'),(1,'ffea9c'))
+    return ramp(f,(0,'62311f'),(.29,'a5702e'),(.56,'ce993f'),(.78,'f6cc70'),(1,'ffea9c'))
 
 def paint(a):
     from mesh import out
@@ -41,7 +41,7 @@ def paint(a):
     d=np.where(front&(v<.56),abs(x+.48-.95*v)/.095,99)
     border(body,z,d,trim)
     collar=front&(abs(x)<(.39-v*1.2))
-    body[collar]=ramp(v,(0,'9d523c'),(.15,'df9366'),(.48,'f7bf90'))[collar]
+    body[collar]=ramp(v,(0,'9d523c'),(.15,'df9366'),(.48,'eeba8a'))[collar]
     z[collar]=0
     d=np.where(front,abs(x-.48+.96*v)/.128,abs(v-.032)/.055)
     border(body,z,d,trim)
@@ -50,13 +50,13 @@ def paint(a):
     draw=ImageDraw.Draw(art)
     def star(draw,x,y,r,n=5):
         draw.polygon([(x+np.sin(i*pi/n)*r*(.45 if i%2 else 1),y-np.cos(i*pi/n)*r*(.45 if i%2 else 1)) for i in range(2*n)],fill=255)
-    star(draw,454,148,26)
+    star(draw,454,148,31)
     for p in [[(456,129),(473,100),(499,78),(530,62),(496,92),(468,130)],
               [(467,132),(491,105),(517,92),(492,113)],[(450,120),(455,99),(488,72),(462,102)],
               [(479,134),(502,120),(511,119)]]:
         draw.polygon(p,fill=255)
     m=np.array(art)>0
-    body[m]=gold(u,v)[m]*1.34
+    body[m]=gold(u,v)[m]*1.46
     z[m]=2
     overlay(0,312,body,z)
     u,v=tile(0,0,236,305)
@@ -84,8 +84,8 @@ def paint(a):
         x,y=rng.integers([36,138],[474,366])
         draw.ellipse((x-1,y-1,x+1,y+1),fill=int(rng.integers(60,190)))
     for path in [[(52,325),(95,287),(138,299),(182,242),(210,262),(251,195)],
-                 [(251,195),(287,231),(347,215),(382,282),(440,308),(467,277)]]:
-        draw.line(path,fill=147,width=2)
+                 [(251,195),(287,231),(347,215),(382,282),(431,308),(459,277)]]:
+        draw.line(path,fill=213,width=3)
         for i,(cx,cy) in enumerate(path):
             r=[7,18,5,13,5,17][i]
             draw.ellipse((cx-3,cy-3,cx+3,cy+3),fill=255)
@@ -98,10 +98,18 @@ def paint(a):
     sky=sky*(1-alpha)+alpha*[255,221,126]
     z[alpha[:,:,0]>.5]=2
     border(sky,z,np.minimum(np.minimum(abs(u-.013),abs(u-.987))/.019,abs(v-.984)/.028),gold(u,v))
+    # Fine companion line above the main gold hem.
+    piping=(abs(v-.935)<.004)&(u>.035)&(u<.965)
+    sky[piping]=[238,186,96]
+    z[piping]=2
     overlay(0,621,sky,z)
     u,v=tile(0,0,270,156)
-    belt=gold(u,v)
-    for d in [abs(v-.1),abs(v-.9),abs(v-.5+.28*np.sin(2*pi*u)),abs(v-.51-.34*np.sin(2*pi*u))]:
+    # The sash seam sits under the left arm. Broad wraps cross the waist.
+    u=(u*269-12)/246
+    belt=gold(u+.08,v)*.94
+    braid=(np.abs(np.sin(48*pi*u+v*4))<.18)&(np.abs(v-.5-.34*np.sin(2*pi*(u-.21)))<.105)
+    belt[braid]*=1.25
+    for d in [abs(v-.1),abs(v-.9),abs(v-.5+.28*np.sin(2*pi*(u-.21))),abs(v-.51-.34*np.sin(2*pi*(u-.21)))]:
         belt[d<.055]*=.7
         belt[d<.024]*=1.85
     overlay(510,621,belt,3)
@@ -111,16 +119,18 @@ def paint(a):
     f+=.13*np.cos(v*19)
     leather=ramp(f,(0,'261822'),(.27,'3a2225'),(.54,'633728'),(.8,'945531'),(1,'cb8350'))
     leather[v>.83]*=.52
+    leather[v<.265]*=[1.14,1.23,1.24]
+    leather[(v<.265)&(abs(v-.224)<.009)]*=[1.53,1.71,1.64]
     for t in [.10,.265,.81,.93]:
         leather[abs(v-t)<.019]*=.54
         leather[abs(v-t-.016)<.008]*=2.3
     overlay(510,777,leather,0)
     u,v=tile(0,0,244,200)
-    overlay(780,621,silk(u,v)*[.61,.55,.54],0)
+    overlay(780,621,silk(u,v)*[.71,.64,.61],0)
     u,v=tile(0,0,244,203)
     cap=silk(u,v)
-    cap[abs(v-.72+.06*np.cos(32*u))<.019]=[223,157,64]
-    overlay(780,821,cap,np.where(abs(v-.72+.06*np.cos(32*u))<.019,2,1))
+    cap[abs(v-.54+.055*np.cos(32*u))<.016]=[223,157,64]
+    overlay(780,821,cap,np.where(abs(v-.54+.055*np.cos(32*u))<.016,2,1))
     a[312:]+=rng.normal(0,1.65,(712,1024,1))
     # Temporary UV-region IDs consumed by finish.py after the game's clustering step.
     Image.fromarray(mask).save(out.with_suffix('.regions.png'))

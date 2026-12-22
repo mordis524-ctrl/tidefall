@@ -4,18 +4,18 @@
   "zones": {
     "main": {
       "lum": 0.03657,
-      "share": 0.4371,
+      "share": 0.4352,
       "color": "#2a3667"
     },
     "trim": {
-      "lum": 0.38187,
-      "share": 0.0572,
-      "color": "#cf9a54"
+      "lum": 0.45437,
+      "share": 0.0591,
+      "color": "#d3aa61"
     },
     "metal": {
-      "lum": 0.24202,
+      "lum": 0.27667,
       "share": 0.0829,
-      "color": "#b87d36"
+      "color": "#b68940"
     }
   },
   "note": "dyemap.py with zone corrections by UV island. RGB = cloth, braid, brass."
