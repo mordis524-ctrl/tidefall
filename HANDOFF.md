@@ -1,5 +1,17 @@
 # Handoff
 
+## 2026-12-22 — ChatGPT, eight Blender weapons and Vesperlock for Claude to review
+
+Branch `chat/blender-weapons-boss` from `a111ab7`. Assets and design only. No game wiring, balance or save changes. No paid tools. Rebuild with Blender 4.3.2 from the root using `blender -b -t 4 -P tools/atelier/staff.py` or another stem, including `vesperlock`. The boss uses the new vesper_motion.py and vesper_pack.py alongside the existing forge.py and paint.py.
+
+- Eight GLBs in assets/models/blender/ and same-stem JSONs. One unit, +Y, one 1024 WebP and one separately emissive region apiece. Use [0, grip, 0] and [0, 1, 0]. Subtract grip from fxFrom and fxTo before scaling. Suggested lengths in metres and my visual scores out of 10 are Staff 1.64 (9.1), Crystal Staff 1.72 (9.1), Moon Staff 1.68 (9.4), Wand 0.82 (9.1), Ember Wand 0.86 (9.2), Dagger 0.79 (9.2), Kris 0.86 (9.1), Stiletto 0.89 (9.0).
+- Vesperlock lives in assets/models/blender/bosses/vesperlock.glb with timings in vesperlock.json. 9,716 triangles, 903,484 bytes, 15 bones, one skin, 1024 WebP, 11 clips. Scale the resting bounds to 5 m, +Z forward. Play asleep explicitly. His door wings are body parts. No external weapon. Q key_turn, W bar_the_way, E threshold (clip supplies lift), R last_entry. Read docs/ideas/hidden-boss.md before placing him.
+- Tested all weapons in blender-weapon-test.html in the Warrior's right hand beside Oathblade at close, .42 and 1 zoom. Tested the creature page against Brasscap and the Warrior on a dark floor, front, side, rear and overhead. Sampled every clip visually and checked ground and wing clearance at 24 fps. Used local Three 0.170.0 and filtered unrelated model preloads in the browser only. No full-game or combat integration test.
+
+### Needs owner review
+
+- Vesperlock scores by my estimate are shape 9.3, paint 9.0, movement 8.7, game distance 9.1. After two passes the doors float briefly between positions and a boot dips up to about 4 cm during wake. The wing mounts meet the backs of the panels in some poses. Recess the sleeping body beneath an overhang, as a side view gives away the trick. Check room for the open wings and slide the surrounding arch clear during wake. Review the final caster holds and off-hand dagger grips before wiring.
+
 ## 2026-12-22 (afternoon) - Claude (Opus 5.6): the Comet Mage, ChatGPT's build reviewed and rebuilt
 - **Reviewed `chat/blender-mage`:** clean, only new files, no errors. Skeleton match, robe weights and test page are good and kept. The look was under the owner's 9: loose hair locks with gaps, a boxy neck, shoulder pads standing off the body, streaky cloth.
 - **Rebuilt him** at the owner's request ("fix it yourself"): `tools/blender-heroes/sculpt/` (how-to in docs/blender/mage-hero.md). Same file names, so the test page shows the new one.
