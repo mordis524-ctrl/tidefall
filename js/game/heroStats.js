@@ -1,0 +1,33 @@
+// The hero's numbers: basic attack data, recalc from class, weapon, Tidestones, souls and tree.
+import { rng } from '../core.js';
+import { addSoulStats } from '../souls/soulState.js';
+import { modelFor } from '../data/gear.js';
+import { SLOTS, TWO_HANDED } from '../data/items.js';
+import { CLASSES } from '../data/classes.js';
+import { gearStats } from '../equip.js';
+import { fitSockets } from '../stones/stoneRules.js';
+import { stoneTestKit } from '../stones/testKit.js';
+import { heroBase } from '../heroStats.js';
+import { G, GRIP, PARAMS, enemies, heroModel, player, renderInv, st, stones, treeCombat } from './index.js';
+
+// ================= items (one definition each, data-driven) =================
+// STONES: weapons are made in js/stones/weaponDrops.js (one weapon slot, sockets by rarity).
+// TEST SHORTCUT ?gear=Runeblade: equips that weapon (by base name) on the throwaway Tester hero (to see models in hand).
+export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n));
+  if(name)st.eq.weapon=fitSockets({name,rar:'rare',slot:'weapon',icon:SLOTS.weapon.i,hands:TWO_HANDED.includes(name)?2:1,stats:{dmg:1,as:0}});
+  if(PARAMS.has('stones')){stoneTestKit(G.hero,st,PARAMS.get('stones'),{kinds:CLASSES[G.hero.cls]?.weapons,rng});globalThis.tfStones={combat:stones,st,hero:()=>G.hero,enemies,player};}   // ?stones / ?stones=wildfire: test Tidestones
+  recalc();renderInv();}
+// BASIC ATTACK: range, speed and (for casters) the projectile come from the hero's class (basicAttack in js/data/classes.js).
+export const basicAttack=()=>CLASSES[G.hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;
+// STONES: the weapon is the only gear (no armor look); gearStats adds the socketed Tidestones (js/equip.js).
+export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});recalcStats();}
+// BALANCE: the hero's own stats come from class + level + form (js/data/classStats.js via js/heroStats.js), worked out
+// fresh every time (old saves' stored dmg/maxHp are replaced). Gear, Tidestones and souls go on top (st.gb).
+// Extra fields: st.base (class part), st.critMul, st.as (class + weapon attack speed), st.dr (class armor), st.healBonus, st.petMul.
+export function recalcStats(){const b=heroBase(G.hero),g=gearStats(G.hero,st.eq),r3=v=>Math.round(v*1000)/1000;st.base=b;
+  st.dmg=b.dmg;st.maxHp=b.maxHp;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};   // BALANCE: soul % stats read the hero's base from st
+  addSoulStats(g,st);   // SOULS: altar stats ride along with gear stats (st.gb keeps track)
+  st.dmg=b.dmg+g.dmg;st.maxHp=b.maxHp+g.hp;st.crit=r3(b.crit+g.crit);st.ms=r3(b.ms+g.ms);st.regen=Math.round((b.regen+g.regen)*10)/10;st.gb=g;
+  st.critMul=b.critMul;st.as=r3(b.as+(g.as||0));st.dr=b.dr;st.healBonus=b.heal;st.petMul=b.pet;
+  st.maxHp=Math.round(st.maxHp*treeCombat.statMul('hpPct'));st.dmg=Math.round(st.dmg*treeCombat.statMul('dmgPct'));   // SKILLTREE: Thick Hide, Heavy Hands
+  st.hp=Math.min(st.hp,st.maxHp);}

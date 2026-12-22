@@ -1,0 +1,110 @@
+// Builds the open world if this zone is one, starts the game (js/game/boot.js) and runs the frame loop.
+import { createAtlas } from '../map/atlas.js';
+import { graphics } from '../graphics/preferences.js';
+import { lookFor } from '../data/zoneLooks.js';
+import { actorLight } from '../graphics/actors.js';
+import { breeze } from '../graphics/materials.js';
+import { menuOpen } from '../menus.js';
+import { titleFrame } from '../title/titleScene.js';
+import { $, camera, renderer, rng, scene, sun, sunDir, toonOf } from '../core.js';
+import { sfx } from '../audio.js';
+import { bonus } from '../pets/petBonuses.js';
+import { soulBonus } from '../souls/soulState.js';
+import * as THREE from 'three';
+import { BOSS_KITS } from '../data/bossKits.js';
+import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
+import { ENEMIES } from '../data/enemies.js';
+import { CLASSES } from '../data/classes.js';
+import { makeWeapon } from '../stones/weaponDrops.js';
+import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
+  elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
+  petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
+  st, startGame, startWave, stones, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
+  updateHud, updatePickups, updateScenery, updateWater, visuals, weaponLooks } from './index.js';
+
+// Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
+// Creator mode: the builder takes over the camera and builds the zone itself.
+const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>G.hero, // MAP:
+  ready:()=>G.running&&!!G.hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
+  pause:on=>{G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on)saveNow();}}); // MAP:
+G.vale=ZONE.openVale?(await import("../bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+  atlas, // MAP: give the chart access to this journey
+  hero:()=>G.hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
+  travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
+  local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
+  shake(v){G.shake=Math.max(G.shake,v);},soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
+  weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
+  bar(e,name,marks=[]){if(G.boss)return;const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
+    b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';
+    b.querySelectorAll('b').forEach((m,i)=>{m.style.left=(marks[i]??2)*100+'%';});},
+  spawn(type,x,z,tier,elite){G.wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
+  reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
+startGame();
+
+scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
+// ================= loop =================
+const clock=new THREE.Clock();
+if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
+camera.position.set(0,17,21);
+if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
+function frame(){const dt=Math.min(clock.getDelta(),.05);
+  if(atlas?.isOpen()){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
+  G.t+=dt;
+  if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
+  if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
+  if(G.running&&!st.dead){
+    for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
+    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
+    // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
+    if(!IS_TOWN){
+    const alive=enemies.filter(e=>!e.dead).length;
+    if(G.vale)G.vale.update(dt,G.t,G.boss,G.bossBeaten);else // OPENWORLD: camps instead of waves
+    if(dungeon){dungeon.update(dt);dungeon.looks.update(dt,G.t);}   // RUNS: rooms instead of the wave loop
+    else if(!LAB&&G.toSpawn===0&&alive===0&&!G.boss&&!G.bossBeaten){G.waveTimer-=dt;if(G.waveTimer<=0){if(G.wave===BOSS_WAVE&&!G.bossBeaten)spawnBoss();else startWave();G.waveTimer=3;}}
+    updBossSys(dt);
+    elites.update(dt,G.t);rares.update(dt,G.t);/* RARES: glow pulse, drop beams */souls.update(dt,G.t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
+    if(G.toSpawn>0){G.spawnTick-=dt;if(G.spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);if(!rares.maybe(enemies[enemies.length-1]))elites.maybe(enemies[enemies.length-1]);}/* RARES: 1 in 100 first (?rare: all), then the elite roll */   // ELITES: 1 in 40 wave spawns (?elite: all)
+   G.toSpawn--;G.spawnTick=.35;}}
+    }
+    updateHero(dt);
+    updateEnemies(dt);
+    fireFx.update(dt,G.t,enemies);   // FIRE
+    updateArrows(dt);
+    updatePickups(dt);
+    // TRAVEL: collision-based arrival in the portal; paused while choosing.
+    G.vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
+    travel.poll();
+  }
+  // fx
+  atlas?.update(G.t); // MAP: sample after movement
+  engine.update(dt);if(G.running&&!G.paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
+  if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
+  // camera
+  looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
+  heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0});   // STONEFX: on/off live as stones or weapons change
+  updateCamera(dt);
+  G.vale?.vista(camera);
+  G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
+  sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
+  // GRAPHICS: continuous world time, including while the camera moves.
+  breeze.value=G.t; actorLight(lookFor(ZONE),G.running);
+  if(motes)motes.visible=graphics.high;
+  updateWater();
+  // TRAVEL: dynamically spawned victory portal uses the same animation kit.
+  travel.tick(G.t);
+  bossChest.update(dt,G.t,player.position,G.running);
+  if(revealLater&&G.running&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
+  butterfly?.update(G.running?dt:0,player.position);   // BUTTERFLY   // BOSSCHEST: glow, walk-up / click to open
+  updateScenery();
+  updateHud(dt);
+  petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
+  lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+  G.vale?.restore(camera);
+  requestAnimationFrame(frame);}
+// Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
+{const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
+  (function lift(){
+    if(G.vale&&!G.vale.covered()&&performance.now()-t0<10000){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
+    if(heroModel.ready||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

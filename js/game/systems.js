@@ -1,0 +1,53 @@
+// Ability engine, minions, skill tree combat, Tidestone combat, and the Ability Lab dummies.
+import { rng, scene } from '../core.js';
+import { sfx } from '../audio.js';
+import { bonus } from '../pets/petBonuses.js';
+import * as THREE from 'three';
+import { createAbilityEngine } from '../abilityEngine.js';
+import { createMinions } from '../minions/minions.js';
+import { MODELS, spawnModel } from '../models.js';
+import { collide, groundY, walkable } from '../world.js';
+import { createStoneCombat } from '../stones/stoneCombat.js';
+import { createStoneFx } from '../fx/stoneFx.js';
+import { createTreeCombat } from '../skillTreeCombat.js';
+import { G, IS_TOWN, addFx, burst, companion, damageEnemy, dungeon, enemies, killEnemy, makeEnemy, num, player, st, toast, 
+  visuals } from './index.js';
+
+// ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
+export const engine = createAbilityEngine({
+  targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
+  alive:e=>!e.dead,
+  hit:(e,amt,from,kb,stun)=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0),
+  solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
+  look:(id,o)=>{if(!id)return;const pos=new THREE.Vector3(o.x,groundY(o.x,o.z),o.z),f=o.follow;
+    const actor=f?{get position(){return pos.set(f.x,groundY(f.x,f.z),f.z);},get done(){return f.done;}}:null;
+    visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});},
+  sound:n=>sfx(n),
+  // SLOW: an enemy moves slower for a while (Frost Nova). The original speed comes back when the timer runs out.
+  slow:(e,f,sec)=>slowEnemy(e,f,sec),
+  canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;G.moving=false;st.target=null;},
+});
+// MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
+export const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>G.wards,toast,isTown:()=>IS_TOWN,kit:()=>G.kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
+// SLOW: an enemy moves slower for a while (Frost Nova, Riptide Roll). The original speed comes back when the timer runs out.
+function slowEnemy(e,f,sec){e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.5,1.6,2.6),6);}
+// SKILLTREE: what the Warrior's Awakenings, Apexes and passives do in a fight (js/skillTreeCombat.js; numbers js/data/skillTree.js)
+export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
+  engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o}),
+  sfx,burst,num,minions,companion});
+// STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
+export const stones=createStoneCombat({st,rng,
+  origin:()=>({x:player.position.x,z:player.position.z}),
+  targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
+  alive:e=>!e.dead,slowed:e=>e.slowT>0,
+  hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
+  heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
+  slow:(e,f,sec)=>{e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
+  freeze:(e,sec)=>{e.stun=Math.max(e.stun,sec);sfx('freeze');},
+  look:createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player}),toast,sfx});
+// Lab dummies: a few Sailors that never die, never move and never attack, placed in front of the hero.
+export function labDummies(n){for(const e of enemies)if(e.lab){scene.remove(e.g);e.dead=1;}
+  const px=player.position.x,pz=player.position.z;
+  for(let i=0;i<n;i++){const x=px+(i-(n-1)/2)*1.6,z=pz-7-(i%2)*.8;makeEnemy('sailor',x,z);const e=enemies[enemies.length-1];Object.assign(e,{lab:true,labX:x,labZ:z,hp:99999,max:99999,spd:0,baseSpd:0});}}
+export function labTick(){st.invuln=999;st.hp=st.maxHp;for(const e of enemies)if(e.lab&&!e.dead){e.hp=e.max;e.atk=99;e.kb.set(0,0,0);e.g.position.x=e.labX;e.g.position.z=e.labZ;}}

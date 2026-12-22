@@ -1,0 +1,28 @@
+// Camera, screen shake, post effects, resize.
+import { graphics } from '../graphics/preferences.js';
+import { lookFor } from '../data/zoneLooks.js';
+import { OL_WIDTH, R, camera, renderer, scene, sky } from '../core.js';
+import * as THREE from 'three';
+import { gamePost } from '../graphics/post.js';
+import { ZONE } from '../world.js';
+import { G, editorTick, player, stage, zoom } from './index.js';
+
+// ================= post =================
+export const composer=gamePost(renderer,scene,camera,lookFor(ZONE));   // GRAPHICS
+function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);}
+addEventListener('resize',onResize);
+export const camOff=new THREE.Vector3(),camPos=new THREE.Vector3(),dir=new THREE.Vector3();
+// The follow camera (or an editor / close-up stage), screen shake, and outline width by distance.
+export function updateCamera(dt){
+  if(editorTick){editorTick(dt,G.t);}
+  else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
+  else{
+  const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
+  if(G.vale)camOff.multiplyScalar(G.vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
+  camPos.set(player.position.x,0,player.position.z).add(camOff);
+  if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
+  camera.position.lerp(camPos,1-Math.exp(-dt*6));
+  camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(G.shake>0){camera.position.x+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);G.shake=Math.max(0,G.shake-dt*1.5);}sky.position.copy(camera.position);
+  // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
+  {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
+}

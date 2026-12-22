@@ -1,0 +1,45 @@
+// Aiming, walking along walls, the safety fence, and cast(): one entry point for every ability.
+import { isTouch } from '../core.js';
+import { sfx } from '../audio.js';
+import * as THREE from 'three';
+import { circles, collide, walkable } from '../world.js';
+import { ward } from '../skills.js';
+import { G, aim, banner, damageEnemy, enemies, engine, hasAim, heroModel, minions, moveTo, player, souls, st, stones, tmpV, 
+  toast, treeCombat, visuals } from './index.js';
+
+function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
+  if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
+function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
+// LEVEL WALLS (Dec 21): one step of hero movement. Tries the full step, then each axis alone, so a diagonal walk into
+// a floor edge, wall or gate slides along it instead of stopping. Returns false only when no part of the step fits.
+export function stepHero(pp,x,z){const x0=pp.x,z0=pp.z,want=Math.hypot(x-x0,z-z0),ok=stepTo(pp,x,z);
+  // TRUNKS: walking straight into a round thing (tree, pillar) pushed him straight back. If a step gets almost nowhere
+  // and exactly one round collider is in the way, go round it on the nearer side. Not when the click is on the thing itself.
+  if(want<1e-4||Math.hypot(pp.x-x0,pp.z-z0)>want*.35)return ok;
+  const ux=(x-x0)/want,uz=(z-z0)/want;let hit=null,n=0;
+  for(const c of circles){const dx=c.x-x0,dz=c.z-z0;if(Math.hypot(dx,dz)<c.r+.45+want+.03&&dx*ux+dz*uz>0){hit=c;n++;}}
+  if(n!==1||(G.moving&&Math.hypot(moveTo.x-hit.x,moveTo.z-hit.z)<hit.r+.6))return ok;
+  const dx=hit.x-x0,dz=hit.z-z0,d=Math.hypot(dx,dz)||1,side=ux*dz-uz*dx>0?1:-1;pp.x=x0;pp.z=z0;
+  return stepTo(pp,x0+side*dz/d*want,z0-side*dx/d*want)||ok;}
+function stepTo(pp,x,z){for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z)){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}}return false;}
+// Last safety net: if anything put the hero off the walkable floor, put them back where they last stood on it.
+let heroSafe=null;
+export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
+// Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
+export function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const eff=a.effect;
+  if(eff==='arcDamage'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);const hits=[];for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360)){hits.push(e);damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback);}
+    treeCombat.afterCleave(hits,a,fp);}   // SKILLTREE: Rending Cleave bleed, Tidal Cleave wave
+  else if(eff==='movingPulseDamage'){st.spinA=a;sfx('spin');st.spin=a.durationSeconds;st.spinTick=0;visuals.cast('W',player,a);}
+  else if(eff==='leapImpact'){st.jumpA=a;const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}
+    const p={x:to.x,z:to.z};collide(p,.45);if(!walkable(p.x,p.z)){p.x=from.x;p.z=from.z;}sfx('jump');player.rotation.y=ang;st.jump={from,to:new THREE.Vector3(p.x,0,p.z),t:0};}
+  else if(eff==='rallyImpact'){st.buffA=a;sfx('warcry');const p=player.position;visuals.cast('R',player,a);
+    for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds);st.buff=a.selfBuffSeconds;banner('War Cry!');}
+  else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);if(G.moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
+    sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};G.moving=false;}
+  else if(minions.handles(eff)){if(!minions.cast(a,fp))return;player.rotation.y=ang;st.swing=.25;}   // MINIONS: Necromancer kit
+  else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
+  else{toast(a.name+' is not built yet');return;}
+  if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(G.wards,eff==='blinkImpact'?'E':k,st,a);
+  heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
+  souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
+  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);}   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown

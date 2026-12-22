@@ -1,0 +1,53 @@
+// Wires each boss brain in js/boss/ to the game (BRAINS[enemyType]).
+import { R, glowTex, hemi, scene, sun } from '../core.js';
+import { sfx } from '../audio.js';
+import { createIceGiant } from '../boss/iceGiant.js';
+import { createDrownedCaptain } from '../boss/drownedCaptain.js';
+import { captainProps } from '../boss/captainProps.js';
+import { createForgeTyrant } from '../boss/forgeTyrant.js';
+import { forgeFloor } from '../boss/forgeProps.js';
+import { bossLooks } from '../boss/bossStandIns.js';
+import { BOSS_KITS } from '../data/bossKits.js';
+import { ZONE, circles, collide, edgeDist, groundY, walkable } from '../world.js';
+import { G, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
+
+// ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
+// `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
+const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.iceTroll.colors,lights:{hemi,sun}});
+export const BRAINS = { iceTroll: createIceGiant({
+  player, st, looks:bossFxLooks, sfx, banner, toast, groundY, rand:R,
+  hurt:d=>hurtPlayer(d),
+  shake:v=>{G.shake=Math.max(G.shake,v);},
+  freeze:sec=>{if(st.invuln>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
+   st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
+  // push the player away from (x,z) by `force` metres, stopping at walls
+  knock:(x,z,force)=>{const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
+    for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
+  canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+}),
+  captain: createDrownedCaptain({
+    player, st, sfx, banner, toast, groundY, rand:R,
+    looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
+    props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:buildAnchor}),
+    hurt:d=>hurtPlayer(d),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    push:(dx,dz)=>{const pp=player.position;for(let i=0;i<6;i++){const q={x:pp.x+dx/6,z:pp.z+dz/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+    summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
+    aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
+    tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
+  }),
+  emberTyrant: createForgeTyrant({
+    player, st, sfx, banner, toast, groundY, rand:R,
+    looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.emberTyrant.colors,lights:{hemi,sun}}),
+    makeFloor:()=>forgeFloor({scene,groundY,walkable,edgeDist,floor:BOSS_KITS.emberTyrant.floor}),
+    vents:()=>(ZONE.pieces||[]).filter(p=>p.type==='steamVent').map(p=>({x:p.x,z:p.z})),
+    hurt:d=>hurtPlayer(d),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  }),
+};
+// push the player away from (x,z) by `force` metres, stopping at walls
+function BRAIN_KNOCK(x,z,force){const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
+  for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}

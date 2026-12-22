@@ -1,0 +1,54 @@
+// One frame of the hero: movement, dodge, jump, basic attack, spin.
+import { sfx } from '../audio.js';
+import { updateCompanion } from '../pets/petCombatView.js';
+import { bonus } from '../pets/petBonuses.js';
+import * as THREE from 'three';
+import { groundY } from '../world.js';
+import { attackScale } from '../data/creatorStats.js';
+import { tickWards } from '../skills.js';
+import { BRAINS, G, IS_TOWN, P, aim, basicAttack, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, 
+  ground, hasAim, heroFence, heroModel, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
+  treeCombat, visuals } from './index.js';
+
+// One frame of the hero: wards, companion, frozen / jump / dodge / walk, the basic attack, spin, stuck check.
+export function updateHero(dt){const pp=player.position;
+  tickWards(G.wards,dt);if(!IS_TOWN)stones.tick(dt);   // STONES
+  let walking=false;
+  if(!IS_TOWN)updateCompanion(companion,G.hero,dt,st,pp,enemies,coins,damageEnemy,
+    (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
+  if(st.frozen>0){st.frozen-=dt;G.moving=false;st.target=null;}   // frozen solid (Ice Giant's Avalanche)
+  else if(st.jump){const j=st.jump;j.t+=dt/(st.jumpA||G.kit.E).durationSeconds;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*(st.jumpA||G.kit.E).heightM;
+    if(k>=1){st.jump=null;treeCombat.landed(st.jumpA||G.kit.E,pp);   // SKILLTREE: Earthshaker, Aftershock, Stand Together
+      sfx('land');visuals.cast('E',player,(st.jumpA||G.kit.E));for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||G.kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||G.kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||G.kit.E).damageMultiplier,pp,(st.jumpA||G.kit.E).knockback,(st.jumpA||G.kit.E).stunSeconds);}}}
+  else if(st.dodge){const d=st.dodge;d.t+=dt;treeCombat.dodgeFrame(d);   // SKILLTREE: Riptide Roll
+    stepHero(pp,pp.x+d.dx*G.kit.S.moveSpeedMps*dt,pp.z+d.dz*G.kit.S.moveSpeedMps*dt);   // LEVEL WALLS: slides along the edge
+    player.rotation.x=.5*Math.sin(Math.min(d.t/G.kit.S.durationSeconds,1)*Math.PI);if(d.t>=G.kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
+  else{
+    // STEER: the mouse button is held: keep running toward the cursor even when the mouse itself is still
+    // (the target used to update only when the mouse moved, so the hero caught up with it and stopped)
+    if(G.held&&steer&&!st.target){const p=ground(steer);if(p){moveTo.copy(p);aim.copy(p);G.moving=true;}}
+    dir.set(0,0,0);
+    if(st.target){const e=st.target;if(e.dead){st.target=G.held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
+        const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
+        const B=basicAttack();
+        if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
+          if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
+          else{st.hit={e,t:.1};sfx('swing');}}}}}
+    else if(G.moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){G.moving=G.held;dir.set(0,0,0);}else dir.divideScalar(d);}
+    if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||G.kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1))*treeCombat.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(G.moving&&!st.target)stuck.want=sp*dt;if(!stepHero(pp,pp.x+dir.x*sp*dt,pp.z+dir.z*sp*dt))G.moving=false;   // LEVEL WALLS: slides along a floor edge instead of stopping dead
+      if(st.spin<=0){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;G.walkT+=dt*9;}
+    pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(G.walkT))*.06:0);}
+  for(const b of Object.values(BRAINS))b.constrain(pp);
+  dungeon?.constrain(pp);   // RUNS: closed gates hold the hero (walk, dodge or jump)
+  heroFence(pp);   // LEVEL WALLS: nothing (boss shove, blink, knockback) leaves the hero off the floor
+  // STUCK (Dec 20): a click past a wall, tree, gate or NPC no longer leaves the hero walking in place forever.
+  // If he makes under a third of his normal progress for 0.3 s, he stops (holding the mouse still steers him).
+  if(stuck.want>0){const got=Math.hypot(pp.x-stuck.x,pp.z-stuck.z);stuck.t=got<stuck.want*.33?stuck.t+dt:0;if(stuck.t>.3&&!G.held){G.moving=false;stuck.t=0;}}
+  stuck.want=0;stuck.x=pp.x;stuck.z=pp.z;
+  if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM){visuals.strike(pp, e.g.position, 1+Math.min(3,Math.floor(st.lvl/10)));damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
+  if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||G.kit.W).tickSeconds;sfx('swing');let n=0;
+      for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
+  treeCombat.tick(dt);   // SKILLTREE: bleeds, Aftershock, Eye of the Storm, dodge charges, Momentum
+  const sw=walking?Math.sin(G.walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(G.t*3)*.05;
+  P.arm.rotation.x=st.swing>0?-1.8*Math.sin((st.swing/.25)*Math.PI):(st.spin>0?-1.2:0);G.heroWalk=walking;
+}

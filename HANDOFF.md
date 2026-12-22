@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-21 (night) - Claude (Opus 5.6): js/main.js split into js/game/
+- **js/main.js (960 lines, 107 KB) is now 27 small files in `js/game/`**, the biggest about 9 KB. No gameplay change. File list and rules: AGENTS.md, file map. The split was done by a script that moved each piece whole, so comments and tags (`// SOULS:`, `// RUNS:`...) are all still there.
+- **How it was checked:** old and new game replayed the same scripted 10 to 25 second fights with the same clock and random numbers in 8 scenes (Keep run, waves, Captain, Frost Troll, Ember with a Necromancer, Bellwake by Brasscap, town, Ice with a Mage). Health, XP, gold, kills, cooldowns, and hero and enemy positions match; the leftover differences are 0.1 mm rounding, or ones that two runs of the old game also show. Also: builder, Grip and Pose editors, Lab, a new hero saved, reloaded and continued. No page errors.
+- Branches started before this still edit the old js/main.js: move their main.js changes into the matching js/game/ file when merging.
+
 ## 2026-12-21 (night) - Claude (Opus 5.6): map branch reviewed and merged
 - **Merged chat/world-map.** Claude's ratings: minimap 9, zone map 9, world map 8.5 (one or two lonely islands until more lands are visited).
 - **Fixed on the way in:** the room count now matches the top bar (it said 6 where the bar says 5; the boss arena is not numbered); fight zones without a run (boss test, wave mode, built levels) drew the town garden, now a plain floor (`arena` mode, js/map/explore.js); the window title is "Map"; the footer text clears the corner ornaments.

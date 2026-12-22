@@ -18,7 +18,13 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
   - `js/core.js`: renderer, scene, lights, textures, shared materials, cel-shading and outline helpers, rng.
   - `js/models.js`: the 3D model library (`MODELS`) and `spawnModel()`.
   - `js/world.js`: the courtyard, water, props, colliders and walkability (`collide`, `walkable`, `groundY`).
-  - `js/main.js`: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
+  - `js/main.js`: only starts the game. **The game itself is in `js/game/`, one file per job** (split Dec 21; `js/game/index.js` lists them in start order). Notes below that say "main.js" for a hook or a tag mean these files: search `js/game/` for the tag.
+    - State: `setup.js` (`G` = every value several files change, always read and write it as `G.name`: `G.hero`, `G.kit`, `G.wave`, `G.boss`, `G.running`, `G.moving`...; `st` = the hero's live fight numbers; the page options LAB, BOSS_TEST, EDITING...), `boot.js` (test links, editors, arriving heroes), `start.js` (open world hookup and the frame loop), `session.js` (load, save, restart, travel).
+    - Hero: `heroBody.js`, `input.js` (mouse and keys), `heroMoves.js` (walking along walls, `cast`), `heroUpdate.js` (one frame of the hero, basic attack included), `heroStats.js` (`recalc`).
+    - Enemies: `enemyShapes.js`, `enemySpawn.js`, `enemyUpdate.js`, `rarities.js` (elites, rares, souls, fire looks), `bossFight.js`, `bossBrains.js`, `dungeon.js` (runs).
+    - Fighting and loot: `combat.js` (damage both ways, kills, XP), `systems.js` (ability engine, minions, skill tree, Tidestones), `loot.js`, `pickups.js`.
+    - Screen: `effects.js` (bursts, rings, numbers, banner, toast), `hud.js`, `view.js` (camera, post), `scenery.js`, `bagScreen.js`, `hubScreens.js`, `menuHooks.js`.
+    - **Rules:** files in `js/game/` import each other ONLY through `./index.js`, never directly (they need each other, so the list keeps the start order fixed). No top-level `await` in anything they import; `js/world.js` is the one exception and main.js loads it first.
   - `js/combatFx.js`, `js/enemyMotion.js`, `js/courtyard.js`: ability effects, enemy attack poses, courtyard details.
   - `js/keepKit.js` (addWall, addBrokenWall, addTower: reusable pieces that return their colliders), `js/blossomCorner.js`, `js/glowFlora.js`: world pieces.
   - `js/audio.js`: all sound effects, synthesized in code. Call `sfx('name')`; add new sounds to the SOUNDS table. `js/lowHealth.js`: low-health warning.
@@ -79,7 +85,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - Don't rewrite systems you weren't asked to touch.
 - Test that the page loads with no console errors before saving.
 - **File size rule (owner):** when a code file passes about 1,000 lines or mixes different systems, split it into smaller files with clear names (like js/boss/, js/pets/, js/zones/). Smaller files cost less usage to work on.
-- Keep files focused. When `js/main.js` grows, move a self-contained system into its own module (next candidates: inventory/items UI, enemy creation, the old generic boss code).
+- Keep files focused. New self-contained systems get their own folder or file; `js/game/` only wires them together.
 
 ## When you finish
 1. Update `HANDOFF.md`: date, who you are (Claude or ChatGPT), what you changed, anything broken, suggested next step.

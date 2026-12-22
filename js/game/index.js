@@ -1,0 +1,28 @@
+// Every game file, in the order it must start. The files in this folder use each other's functions, so they all import
+// from this one file, never from each other: that keeps the start order fixed. New file = add a line in the right place.
+export * from './setup.js';           // Shared state and page options
+export * from './heroBody.js';        // The hero in the world
+export * from './input.js';           // Mouse and keyboard
+export * from './enemyShapes.js';     // Enemy bodies built in code
+export * from './enemySpawn.js';      // Making enemies
+export * from './bossFight.js';       // Boss arrival, the old generic boss moves, danger circles, tides, boss death and reset
+export * from './effects.js';         // Small shared effects
+export * from './bossBrains.js';      // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType])
+export * from './rarities.js';        // Fire looks, elites, rares and souls
+export * from './dungeon.js';         // Dungeon runs
+export * from './systems.js';         // Ability engine, minions, skill tree combat, Tidestone combat, and the Ability Lab dummies
+export * from './combat.js';          // Damage in both directions
+export * from './heroStats.js';       // The hero's numbers
+export * from './loot.js';            // Things on the ground
+export * from './bagScreen.js';       // The Bag window, the hero window in it, the boss treasure reveal, the boss chest and the blue butterfly
+export * from './heroMoves.js';       // Aiming, walking along walls, the safety fence, and cast()
+export * from './session.js';         // Heroes and runs
+export * from './hubScreens.js';      // The inventory hub tabs
+export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do
+export * from './boot.js';            // Starting up
+export * from './heroUpdate.js';      // One frame of the hero
+export * from './enemyUpdate.js';     // One frame of every enemy, and of arrows and fireballs
+export * from './pickups.js';         // One frame of coins, loot being walked to, and potions
+export * from './view.js';            // Camera, screen shake, post effects, resize
+export * from './scenery.js';         // Moving scenery
+export * from './hud.js';             // Health and cooldown bars, damage numbers, loot labels, toast and banner fade
