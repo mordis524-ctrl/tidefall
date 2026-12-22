@@ -248,7 +248,7 @@ function trailRibbon(group, t) {
 }
 
 // ---------- the whole look ----------
-export function createWeaponLook({ pivot, look, scene, bow = false }) {
+export function createWeaponLook({ pivot, look, scene, bow = false, from }) {   // from = where the blade starts on this weapon (0 = hand, 1 = tip)
   const L = look;
   pivot.updateWorldMatrix(true, true);
   const inv = pivot.matrixWorld.clone().invert();
@@ -266,7 +266,7 @@ export function createWeaponLook({ pivot, look, scene, bow = false }) {
   const box = new T.Box3().setFromPoints(all.length ? all : [new T.Vector3(), new T.Vector3(0, 1, 0)]);
   const sym = bow;   // bows are held in the middle: both limbs count as "blade" (staffs only glow above the hand)
   const top = Math.max(1e-3, sym ? Math.max(box.max.y, -box.min.y) : box.max.y);
-  const start = L.start ?? (sym ? .08 : .2);   // below this fraction of the length (hilt, grip) nothing glows
+  const start = L.start ?? from ?? (sym ? .08 : .2);   // below this fraction of the length (hilt, grip) nothing glows
   const alongOf = p => (sym ? Math.abs(p.y) : p.y) / top;
   // emission points on the blade, picked more often toward the tip (sword tips, axe and mace heads, staff tops)
   const samples = all.filter(p => alongOf(p) > start + .12);

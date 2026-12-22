@@ -10,6 +10,7 @@ import { gltfLoader } from './models.js';
 import { toonOf, outline } from './core.js';
 import { GRIPS, rad, placementFor } from './data/grips.js';
 import { ARMOR } from './data/armor.js';
+import { ARMS } from './data/newLooks.js';
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
@@ -44,6 +45,9 @@ export const WEAPONS = {
   grimoire: { name: 'Grimoire', url: 'assets/models/gear/grimoire.glb', length: .38, hold: 'off' },
   grinningskull: { name: 'Grinning Skull', url: 'assets/models/gear/grinningskull.glb', length: .32, hold: 'off' },
 };
+
+// NEW LOOKS: weapons made in Blender (js/data/newLooks.js): one unit tall, standing up, with the grip height given
+for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
 

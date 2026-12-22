@@ -85,6 +85,7 @@ export function resetGrips() {
 const RAD = Math.PI / 180;
 export const rad = v => Array.isArray(v) ? v.map(n => n * RAD) : v * RAD;
 import { ARMOR } from './armor.js';
+import { ARMS } from './newLooks.js';
 // GEAR TYPES: every gear model (WEAPONS id) belongs to one type; a new model without a row here is 'other'.
 export const TYPE_NAMES = {
   sword: 'One-handed swords', sword2h: 'Two-handed swords', axe: 'Axes', mace: 'Maces', dagger: 'Daggers',
@@ -98,6 +99,7 @@ export const TYPE_OF = {
   wand: 'wand', emberwand: 'wand', owltotem: 'totem', seedtotem: 'totem', longbow: 'bow', shortbow: 'bow', recurvebow: 'bow',
   buckler: 'shield', kiteshield: 'shield', towershield: 'shield', scryingorb: 'orb', grimoire: 'tome', grinningskull: 'skull',
 };
+for (const [id, a] of Object.entries(ARMS)) TYPE_OF[id] = a.type;   // NEW LOOKS
 export const typeOf = id => TYPE_OF[id] || ARMOR[id]?.type || 'other';
 // The grips layer of one hero model (null = shared settings only).
 export const modelGrips = model => (model && GRIPS.models?.[model]) || null;

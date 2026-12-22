@@ -20,7 +20,7 @@ export const RARE_RULES = {
 export const RARE_TITLES = {
   sailor: 'Tidecaller', archer: 'Wraith Archer', skeleton: 'Grave Lord', crab: 'Pearlback',
   frostTitan: 'Frost Warden', frostColossus: 'Crystal Colossus',
-  lavaBeetle: 'Cinder Scarab', flameSkull: 'Wailing Skull', salamander: 'Flame Oracle', snowglobeImp: 'Blizzard Imp', icicleLobber: 'Glacier Gunner', basaltBrute: 'Basalt Warlord',
+  lavaBeetle: 'Cinder Scarab', flameSkull: 'Wailing Skull', salamander: 'Flame Oracle', cinderSnail: 'Hearthkeeper', snowglobeImp: 'Blizzard Imp', icicleLobber: 'Glacier Gunner', basaltBrute: 'Basalt Warlord',
 };
 
 // Looks. The rare color range is magenta-pink: no elite trait uses it (red, cyan, gold, crimson, green, orange) and

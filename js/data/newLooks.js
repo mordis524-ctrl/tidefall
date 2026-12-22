@@ -18,6 +18,10 @@ export const NEW = {
   basaltBrute: true,    // Basalt Hammer Brute
   iceMobs: true,        // Ice Caverns: Snowglobe Imps and Icicle Lobbers instead of sailors, skeletons and archers
   castleGuards: true,   // Lacquer Guard, Gilt Rattler, Roseglass Bow
+  cinderSnail: true,    // Ember Depths: Cinder Snails among the Lava Beetles (made by ChatGPT)
+  // weapons and gems (made by ChatGPT)
+  cutlass: true, broadsword: true, sabre: true, greatsword: true, warhammer: true, lastWatch: true,
+  tidestones: true,     // the five gem pictures, one per rank
 };
 {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('old') : null;
@@ -52,6 +56,7 @@ export const NEW_MODELS = {
   icicleLobber: { url: E + 'icicle_lobber.glb', height: 1.85, alias: { run: 'running' }, lean: true },
   lacquerGuard: { url: E + 'lacquer_guard.glb', height: 1.95, alias: { run: 'running' }, lean: true },
   giltRattler: { url: E + 'gilt_rattler.glb', height: 1.75, alias: { run: 'running' }, lean: true },
+  cinderSnail: { url: 'assets/models/blender/cinder_snail_game.glb', height: 1.45, alias: { run: 'slide', running: 'slide', walking: 'slide' }, lean: true },   // 6,400 triangles; the full one (18,500) is cinder_snail.glb
   roseglassBow: { url: E + 'roseglass_bow.glb', height: 1.85, alias: { run: 'running' }, lean: true },
 };
 
@@ -94,11 +99,38 @@ export const ICE_MOBS = {
   imp: mob('snowglobeImp', 2.85),
   lobber: shooter('icicleLobber', 1.9, 'icicle'),
 };
+export const SNAIL = mob('cinderSnail', 3, { fire: { sparksOnHit: 14, emit: [{ kind: 'embers', bone: 'flare', at: [0, .1, 0], rate: 5, spread: .12 }, { kind: 'drip', bone: '@body', at: [0, .12, -.6], rate: 5, when: 'move', spread: .3 }] } });
 export const NEW_GUARD = {
   sailor: mob('lacquerGuard', 2),
   skeleton: mob('giltRattler', 2.6),
   archer: shooter('roseglassBow', 2, 'rose'),
 };
+// ---- weapons: item name -> the model in the hand (js/weapons.js) and the card picture. grip = the hand's height on the 1-unit
+// model; fx = the lowest point a stoneword's fire, frost or lightning covers, so the handle stays plain;
+// slim = width (above 1 = broader: the sabre's blade got lost next to its ink line).
+const W = 'assets/models/blender/';
+export const NEW_ARMS = {
+  cutlass: { item: 'Cutlass', type: 'sword', url: W + 'cutlass.glb', length: 1.04, grip: -.335, fx: -.141 },
+  broadsword: { item: 'Broadsword', type: 'sword', url: W + 'broadsword.glb', length: 1.23, grip: -.343, fx: -.106 },
+  sabre: { item: 'Sabre', type: 'sword', url: W + 'sabre.glb', length: 1.28, grip: -.355, fx: -.1945, slim: 1.3 },
+  greatsword: { item: 'Greatsword', type: 'sword2h', url: W + 'greatsword.glb', length: 1.69, grip: -.313, fx: -.058 },
+  warhammer: { item: 'Warhammer', type: 'mace', url: W + 'warhammer.glb', length: 1.46, grip: -.36, fx: .231 },
+  lastWatch: { item: 'Last Watch', type: 'sword', url: W + 'last_watch.glb', length: 1.26, grip: -.341, fx: -.042 },
+  // Future quest rewards (docs/EPIC_ITEMS.md): they never drop. Hold one with ?gear=Bellringer.
+  bellringer: { item: 'Bellringer', type: 'mace', url: W + 'bellringer.glb', length: 1.43, grip: -.36, fx: .034, later: true },
+  cometwick: { item: 'Cometwick', type: 'wand', url: W + 'cometwick.glb', length: .88, grip: -.305, fx: .037, later: true },
+  winkBetween: { item: 'The Wink Between', type: 'dagger', url: W + 'the_wink_between.glb', length: .836, grip: -.299, fx: -.007, slim: 1.25, later: true },
+  pocketParade: { item: 'Pocket Parade', type: 'totem', url: W + 'pocket_parade.glb', length: 1.675, grip: -.121, fx: .18, later: true },
+};
+// the ones in use: id -> row
+export const ARMS = Object.fromEntries(Object.entries(NEW_ARMS).filter(([id, a]) => a.later || NEW[id]));
 // Who stands in for whom in a zone. The rooms (js/data/runs.js) keep asking for sailors, skeletons and archers.
-export const STAND_INS = NEW.iceMobs ? { iceCaverns: { sailor: 'snowglobeImp', skeleton: 'snowglobeImp', archer: 'icicleLobber' } } : {};
-export const standIn = (type, zone) => STAND_INS[zone]?.[type] || type;
+// [who, share]: share 1 = always, 1/3 = one in three.
+export const STAND_INS = {
+  ...(NEW.iceMobs ? { iceCaverns: { sailor: ['snowglobeImp', 1], skeleton: ['snowglobeImp', 1], archer: ['icicleLobber', 1] } } : {}),
+  ...(NEW.cinderSnail ? { emberDepths: { lavaBeetle: ['cinderSnail', 1 / 3] } } : {}),
+};
+// the type that really appears. roll = 0..1 (js/game/enemySpawn.js)
+export const standIn = (type, zone, roll) => { const s = STAND_INS[zone]?.[type]; return s && roll < s[1] ? s[0] : type; };
+// everyone who can appear for a type, for the loading screen
+export const allFor = (type, zone) => { const s = STAND_INS[zone]?.[type]; return !s ? [type] : s[1] >= 1 ? [s[0]] : [type, s[0]]; };

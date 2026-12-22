@@ -4,7 +4,7 @@ import { needModel } from './models.js';
 import { modelOf } from './enemyPool.js';
 import { ENEMIES, OLD_LOOKS } from './data/enemies.js';
 import { RUNS } from './data/runs.js';
-import { NEW, NEW_BOSS, NEW_GUARD, standIn } from './data/newLooks.js';
+import { NEW, NEW_BOSS, NEW_GUARD, allFor } from './data/newLooks.js';
 
 // models worn by the named foes of the open world
 export const NAMED_MODELS = [
@@ -17,6 +17,6 @@ export function preloadFoes(zone) {
   const run = RUNS[zone.run], rooms = run?.pool ? Object.values(run.pool).flat() : [];
   for (const r of rooms) for (const w of r.waves || []) for (const t of Object.keys({ ...w.mix, ...w.eliteMix })) types.add(t);
   if (zone.openVale) for (const t of ['sailor', 'archer', 'skeleton', 'crab', 'frostTitan']) types.add(t);
-  for (const t of types) { const id = standIn(t, zone.id); if (ENEMIES[id]) needModel(modelOf(id, ENEMIES[id])); }
+  for (const t of types) for (const id of allFor(t, zone.id)) if (ENEMIES[id]) needModel(modelOf(id, ENEMIES[id]));
   if (zone.openVale) NAMED_MODELS.forEach(needModel);
 }

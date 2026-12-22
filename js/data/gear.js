@@ -40,13 +40,14 @@ export const GEAR = [
   { model: null, item: 'Slippers', kind: 'feet', picture: 'slippers.png', meshy: '01a28b69-caf6-778a-b2c7-bcec8d54bc25' },
 ];
 
+import { ARMS } from './newLooks.js';
 // Older item names that have no model of their own yet borrow the closest one.
 export const BORROWED_MODELS = { Cutlass: 'oathblade', Broadsword: 'oathblade', Sabre: 'oathblade', Greatsword: 'oathblade',
   'Last Watch': 'oathblade', Warhammer: 'morningstar' };
 // Which 3D model an item shows in the hero's hands (by item base name, longest match first), or null.
 export function modelFor(name) {
   if (!name) return null;
-  const rows = [...GEAR.filter(g => g.model).map(g => [g.item, g.model]), ...Object.entries(BORROWED_MODELS)].sort((a, b) => b[0].length - a[0].length);
+  const rows = [...GEAR.filter(g => g.model).map(g => [g.item, g.model]), ...Object.entries({ ...BORROWED_MODELS, ...Object.fromEntries(Object.entries(ARMS).map(([id, a]) => [a.item, id])) })].sort((a, b) => b[0].length - a[0].length);
   return rows.find(([k]) => name === k || name.endsWith(' ' + k))?.[1] ?? null;
 }
 

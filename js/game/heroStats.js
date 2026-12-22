@@ -2,6 +2,7 @@
 import { rng } from '../core.js';
 import { addSoulStats } from '../souls/soulState.js';
 import { modelFor } from '../data/gear.js';
+import { ARMS } from '../data/newLooks.js';
 import { SLOTS, TWO_HANDED } from '../data/items.js';
 import { CLASSES } from '../data/classes.js';
 import { gearStats } from '../equip.js';
@@ -13,7 +14,7 @@ import { G, GRIP, PARAMS, enemies, heroModel, player, renderInv, st, stones, tre
 // ================= items (one definition each, data-driven) =================
 // STONES: weapons are made in js/stones/weaponDrops.js (one weapon slot, sockets by rarity).
 // TEST SHORTCUT ?gear=Runeblade: equips that weapon (by base name) on the throwaway Tester hero (to see models in hand).
-export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n));
+export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n)||Object.values(ARMS).some(a=>a.item===n));
   if(name)st.eq.weapon=fitSockets({name,rar:'rare',slot:'weapon',icon:SLOTS.weapon.i,hands:TWO_HANDED.includes(name)?2:1,stats:{dmg:1,as:0}});
   if(PARAMS.has('stones')){stoneTestKit(G.hero,st,PARAMS.get('stones'),{kinds:CLASSES[G.hero.cls]?.weapons,rng});globalThis.tfStones={combat:stones,st,hero:()=>G.hero,enemies,player};}   // ?stones / ?stones=wildfire: test Tidestones
   recalc();renderInv();}

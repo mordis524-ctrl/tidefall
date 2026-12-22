@@ -1,7 +1,7 @@
 # Blender bosses
 
 Seven bosses and four boss weapons, sculpted, painted, rigged and animated from scratch in Blender (Python only, no Meshy).
-**Nothing here is wired into the game yet.** `all_bosses.jpg` shows each one beside the boss it would replace, at the real camera angle.
+**In the game since Dec 22 2026 (js/data/newLooks.js), all but the geode boss.** `all_bosses.jpg` shows each one beside the boss it would replace, at the real camera angle.
 
 | File | Boss | Height in the game | Size | Clips | Claude's rating |
 |---|---|---|---|---|---|

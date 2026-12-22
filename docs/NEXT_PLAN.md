@@ -1,16 +1,19 @@
 # Next plan
 
-## START HERE (new chat, updated 2026-12-22, 12:45 am)
-The owner stopped for the night. Everything is on main; no unfinished branch from this chat.
-- **Done:** speed fixes (live) and the trim list (docs/TRIM_LIST.md). Numbers and test links: the top entry of HANDOFF.md.
-- **Waiting for the owner, start nothing without him:**
-  1. Does a busy Keep fight feel smoother, and does loading feel longer? He has not tested yet.
-  2. Trim list: which codes are a yes? Go over it with him. Remove nothing before that.
-  3. Balance: DONE Dec 22 (see HANDOFF.md). Left for him: enemies for heroes above a dungeon's level. The old question was: should the boss always be the hardest fight in a run? Claude's suggestion (9 out of 10): tougher bosses, elite rooms 10 to 15% softer.
-  4. Two small Keep fixes to offer: brown floor stones that were meant to be slate, and plain white gulls (details in docs/TRIM_LIST.md).
-- **Then** the order of work below, from step 3. Other chats may also have been working: fetch main and read newer HANDOFF.md entries first.
-- **How he likes it:** one question at a time, short answers, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.
-- **Speed checks:** tools/speed/README.md.
+## START HERE (updated 2026-12-22, morning)
+The Blender models are all in the game (four entries at the top of HANDOFF.md). One switch per model: js/data/newLooks.js.
+- **Going through with the owner, one short question at a time:**
+  1. A name for the geode boss, then his fight.
+  2. What the Lighthouse Crab should be in the game.
+  3. Is Mistralune the right size at 7.4 m?
+  4. Does a busy Keep fight feel smoother, and does loading feel longer?
+  5. The trim list (docs/TRIM_LIST.md): which codes are a yes?
+  6. Should enemies get tougher when the hero is over a dungeon's level? (idea: +6% health, +2% damage per level)
+  7. Two small Keep fixes: brown stones that should be slate, plain white gulls.
+  8. Zone title screens (docs/ideas/zone-title-screens.md), with open-world enemies already standing there.
+- **Then, in this order:** the two-player co-op test, ring research, the rest of the story document's "Still to decide" list.
+- **Later:** real sound effects, painted wall and floor textures, stronger sun and shadows, Ice Caverns floor paint, dungeon gate post tops, Halloween ideas for Chapter 3.
+- **How he likes it:** short answers, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.
 
 Written 2026-12-21 (late night) by Claude (Opus 5.6) in the planning chat. No game code was changed.
 This is its own file so it doesn't clash with other chats adding to the top of HANDOFF.md. For what has already been built, read the top entries of HANDOFF.md.

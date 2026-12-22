@@ -61,6 +61,11 @@ html body:not(#_):not(#__) .pouch .slot.stone:hover{transform:translateY(-2px)}
 .pouch .stoneTile{display:flex;flex-direction:column;align-items:center;gap:4px}
 .pouch .pouchEmpty{grid-column:1/-1;font:700 var(--fine)/1.3 Nunito;color:#57313e;text-align:center;margin:20px 8px}
 .stoneArt svg{display:block;overflow:visible}
+/* NEW LOOKS: sculpted gems = setting, painted crystal, symbol, stacked */
+.stoneArt.sculpted{position:relative;aspect-ratio:1}
+.weaponCard .socket .stoneArt.sculpted,.pouch .slot.stone .stoneArt.sculpted{position:absolute}
+.stoneArt.sculpted .gemLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stoneArt.sculpted svg{filter:drop-shadow(0 1px 1px #130d33)}
 
 /* the Stonewords book */
 #inv .book{display:flex;flex-direction:column;gap:8px}

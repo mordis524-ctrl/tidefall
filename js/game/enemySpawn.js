@@ -12,7 +12,7 @@ import { SHOTS, makeShot } from '../fx/enemyShots.js';
 import { G, PARAMS, TIER, banner, bowM, buildCrab, buildSailorShape, enemies, fireFx, hpBg, hpFgM, minions, player, souls, 
   st, toast } from './index.js';
 
-export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn(type,ZONE.id);/* NEW LOOKS: Ice Caverns has its own small enemies */const df=local??spawnStats(type,G.wave,[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
+export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn(type,ZONE.id,rng());/* NEW LOOKS: Ice Caverns has its own small enemies */const df=local??spawnStats(type,G.wave,[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(ZONE.openVale&&type==='orison')g=new THREE.Group();else // OPENWORLD: the brain attaches the articulated whale
   if(type==='crab'){const c=buildCrab(takeBody(type,df)||undefined,df.flipY);g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
   else{mdl=local?buildBody(type,df,bowM):takeBody(type,df,bowM);if(mdl){g=new THREE.Group();g.add(mdl.body);   // SPEED: a ready body (js/enemyPool.js); named foes get their own

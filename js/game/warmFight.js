@@ -4,7 +4,7 @@ import { glowTex, renderer, scene, toonOf } from '../core.js';
 import * as THREE from 'three';
 import { ZONE } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
-import { standIn } from '../data/newLooks.js';
+import { allFor } from '../data/newLooks.js';
 import { NAMED_MODELS } from '../preloadFoes.js';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
@@ -14,7 +14,7 @@ import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, f
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
-  const n = {}, more = (t, k) => { t = standIn(t, ZONE.id); if (ENEMIES[t]) n[t] = Math.max(n[t] || 0, k); };
+  const n = {}, more = (type, k) => { for (const t of allFor(type, ZONE.id)) if (ENEMIES[t]) n[t] = Math.max(n[t] || 0, k); };
   if (dungeon) for (const room of dungeon.rooms) for (const w of room.def?.waves || []) {
     const sum = Object.values(w.mix).reduce((a, b) => a + b, 0);
     for (const t in w.mix) more(t, Math.min(8, Math.ceil(w.count * w.mix[t] / sum) + 1));

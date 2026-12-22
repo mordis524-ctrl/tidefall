@@ -1,6 +1,6 @@
 # Blender enemies
 
-Eleven enemies made from scratch in Blender (Claude, Dec 22 2026). **Not hooked into the game yet.** Nothing here changes game code.
+Eleven enemies made from scratch in Blender (Claude, Dec 22 2026). **In the game since Dec 22 2026: switches and settings are in js/data/newLooks.js.**
 `preview.jpg` shows each one (left) beside the one it replaces (right), in the game's own shader.
 
 Every file has bones, one small texture, and the clips `idle`, `walking`, `running`, `attack`. All face +Z like the current models.

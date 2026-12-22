@@ -1,5 +1,24 @@
 # Handoff
 
+## 2026-12-22 (morning) - Claude (Opus 5.6): Step 4, ChatGPT's weapons, gems and snail are in
+- **Claude's ratings, in the real game:** Tidestones I 9, II 9, III 9, IV 9, V 9.5. Cutlass 9, Broadsword 9, Sabre 8.5 -> 9 (blade widened by 30%), Greatsword 9.5, Last Watch 9, Warhammer 9.5. Bellringer 9.5, Cometwick 9, The Wink Between 8.5 -> 9 (widened by 25%), Pocket Parade 9. Cinder Snail 9.
+- **Weapons:** the six above replace the borrowed Emerald Oathblade and Morningstar looks on the items with those names. Same items, drops and numbers. Their cards now show the real weapon (tools/item-pictures.mjs draws them). A stoneword's fire, frost or lightning covers only the blade or head. Grips checked at rest, walking stance, swing, Q and W; the four one-handed swords sit 2 cm deeper in the fist.
+- **The four legendaries do NOT drop.** docs/EPIC_ITEMS.md plans them as quest rewards with their own powers, so adding them is a balance decision for the owner. The models are ready: hold one with `?gear=Bellringer`.
+- **Tidestones:** js/stones/stoneArt.js paints each rank's gem in the stone's own color, everywhere a stone is shown.
+- **Cinder Snail:** one in three Lava Beetles in the Ember Depths, with the beetle's own numbers. Slimmed from 18,500 to 6,400 triangles (cinder_snail_game.glb; the full one is kept).
+- **Switches for all of it:** js/data/newLooks.js, `NEW`. The old models and pictures are still there.
+- **Not used yet:** Lighthouse Crab, Lightkeeper's Blade, the Blender treasure chest, the geode boss.
+- **Checks:** 24 pages (title, town, all dungeons and their bosses, Bellwake, castle, boss tests, builder, grip editor, lab, wave mode, and the old looks with `&old=all`): no page errors. check-runs clean.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&gear=Greatsword
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&gear=Warhammer
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&gear=Cutlass&stones=wildfire
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&gear=Bellringer
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=mage&gear=Cometwick
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=rogue&gear=The%20Wink%20Between
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=summoner&gear=Pocket%20Parade
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=123&lvl=16
+
 ## 2026-12-22 (morning) - Claude (Opus 5.6): Step 3, the new enemies are in
 - **In the game:** Drowned Sailor, Drowned Archer (the pufferfish gunner), Crimson Crab (the barrel crab), Rattling Skeleton, Frost Titan, Basalt Hammer Brute, the three castle guards, and two new Ice Caverns enemies: **Snowglobe Imp** and **Icicle Lobber**. Camps in Bellwake use the same new models. Switches: js/data/newLooks.js, `NEW`.
 - **Ice Caverns:** wherever a room asks for a sailor or skeleton an Imp comes, and a Lobber for an archer (`STAND_INS`). Their numbers are those enemies' numbers (Imp = halfway between sailor and skeleton), and they still drop those enemies' souls and eggs (`soulOf`). Saves are untouched.

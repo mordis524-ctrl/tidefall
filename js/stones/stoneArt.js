@@ -2,6 +2,27 @@
 // Used by the Bag, the Stonecutter, the treasure cards and tooltips. No image files needed.
 import { STONES, ROMAN, parseKey } from '../data/tidestones.js';
 import { iconInner } from '../ui/icons.js';
+import { NEW } from '../data/newLooks.js';
+
+// NEW LOOKS: each rank has its own sculpted gem (ChatGPT, tools/atelier/tidestones.py): a setting picture and a grey crystal
+// that is painted in the stone's own color here, once per stone and rank. Switch: `tidestones` in js/data/newLooks.js.
+const ART = r => 'assets/models/blender/tidestone_' + r, SYMBOL = [0, .34, .37, .42, .42, .38], greys = {}, painted = {};
+const greyOf = r => greys[r] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = ART(r) + '_crystal.png'; });
+function crystal(id, rank) {
+  return painted[id + rank] ??= greyOf(rank).then(img => {
+    const c = document.createElement('canvas'); c.width = c.height = 192; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 192, 192);
+    const d = g.getImageData(0, 0, 192, 192), a = d.data, v = parseInt(STONES[id].color.slice(1), 16), rgb = [v >> 16, v >> 8 & 255, v & 255];
+    // deep shadows stay deep, the brightest facets catch warm white
+    for (let i = 0; i < a.length; i += 4) { const t = a[i] / 255; for (let k = 0; k < 3; k++) a[i + k] = t < .7 ? rgb[k] * t / .7 : rgb[k] + (255 - rgb[k]) * (t - .7) / .3; }
+    g.putImageData(d, 0, 0); return c.toDataURL();
+  });
+}
+function sculpted(box, id, rank, dots) {
+  const s = SYMBOL[rank] * 100, y = rank === 2 ? 43.5 : 50, img = src => { const i = document.createElement('img'); i.alt = ''; i.draggable = false; i.className = 'gemLayer'; if (src) i.src = src; return i; };
+  const gem = img(); crystal(id, rank).then(u => { gem.src = u; }, () => {});
+  box.classList.add('sculpted'); box.append(img(ART(rank) + '_setting.png'), gem);
+  box.insertAdjacentHTML('beforeend', `<svg class="gemLayer" viewBox="0 0 100 100"><g transform="translate(${50 - s / 2} ${y - s / 2}) scale(${s / 24})">${iconInner(STONES[id].icon, { ink: '#fffbe9', halo: '#221438', haloA: 1, tint: .4 })}</g>${dots}</svg>`);
+}
 
 let n = 0;
 // stone = 'ember:2' or { stone, rank }. Returns a <span class="itemArt stoneArt"> like picture() in js/itemArt.js.
@@ -14,6 +35,7 @@ export function stonePicture(stone, { pips = true } = {}) {
     const x = 50 + (i - (s.rank - 1) / 2) * 11;
     return `<circle cx="${x}" cy="91" r="3.6" fill="#fff6d8" stroke="#3a2132" stroke-width="1.4"/>`;
   }).join('') : '';
+  if (NEW.tidestones) { sculpted(box, s.id, s.rank, dots); box.title = d.name + ' ' + ROMAN[s.rank]; return box; }
   box.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%">
     <defs><radialGradient id="${id}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/>
       <stop offset=".28" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -.55)}"/></radialGradient>

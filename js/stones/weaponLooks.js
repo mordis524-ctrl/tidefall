@@ -30,7 +30,7 @@ export function createWeaponLooks({ scene, heroModel, player, sfx }) {
       if (!look || !pivot) { if (fx && (!look || fxPivot?.parent == null)) clear(); }
       else if (pivot !== fxPivot || word !== fxWord) {
         clear();
-        fx = createWeaponLook({ pivot, look, scene, bow: WEAPONS[pivot.userData.weapon]?.hold === 'middle' }); fxPivot = pivot; fxWord = word;
+        fx = createWeaponLook({ pivot, look, scene, bow: WEAPONS[pivot.userData.weapon]?.hold === 'middle', from: WEAPONS[pivot.userData.weapon]?.fxStart }); fxPivot = pivot; fxWord = word;
       }
       // the flourish: only when the word changes while playing (not on load, not when the same word moves to a new weapon).
       // Decided once the look is showing (a new weapon model loads for a moment first).
