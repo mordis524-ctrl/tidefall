@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {paint as p,camps,posts,den,mouth,exit,trail,orbs,dist,stream} from '../zones/bellwake.js';
+import {paint as p,camps,posts,den,mouth,exit,trail,stream} from '../zones/bellwake.js';
 import {sculpture} from './carve.js';
 
 // Landmark templates stay shared. Attach only nearby instances and animate those.
@@ -150,7 +150,6 @@ export function landmarks({scene,player}){
     const a=i*Math.PI/6;
     add(totem,Math.sin(a)*16,den[1]+Math.cos(a)*16,null,a,i%3?.76:1.56);
   }
-  const drops=orbs.map(()=>pearl.clone());
   return function update(t,s){
     const {x,z}=player.position;
     const hit=s.chime,u=hit?(s.time-hit.at)/1.7:1;
@@ -166,11 +165,5 @@ export function landmarks({scene,player}){
       if(!a.m.parent)scene.add(a.m);
       a.animate?.(a.m,t,s);
     }
-    drops.forEach((m,i)=>{
-      if(!s.shower?.remaining.has(i)){m.removeFromParent();return;}
-      if(!m.parent)scene.add(m);
-      const [a,b]=orbs[i];m.position.set(s.shower.x+a,.89+.21*Math.sin(t*3+i),s.shower.z+b);
-      m.rotation.y=t*2;
-    });
   };
 }

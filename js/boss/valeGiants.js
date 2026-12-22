@@ -1,11 +1,12 @@
 import * as T from 'three';
-import {posts,landing,dist,paint as p} from '../zones/bellwake.js';
+import {posts,landing,dist,paint as p,firm} from '../zones/bellwake.js';
 import {DOORS} from '../data/bellwakeDoors.js';
-import {giants,patrol} from '../data/valeGiants.js';
+import {giants,patrol,giantRules as G} from '../data/valeGiants.js';
 import {giveStone} from '../stones/stoneRules.js';
 import {stoneName} from '../data/tidestones.js';
 import {square} from '../bellwake/story.js';
 import {named,retire} from '../bellwake/foes.js';
+import {memorial} from '../bellwake/memorial.js';
 
 const havens=[landing,...posts,...DOORS.map(d=>d.at)];
 export function safe(x,z){
@@ -19,95 +20,170 @@ function stride(e,pos,x,z,step){
   pos.x+=dx*f;pos.z+=dz*f;
   return true;
 }
+// Is (dx, dz) from the middle of the mark inside it?
+export const caught=(m,dx,dz)=>{const d=Math.hypot(dx,dz);return d<=m.r&&d>=(m.inner||0);};
 
-// A patrol never uses the normal chase AI. Recheck the sanctuary and leash
-// during the wind-up as well as on impact, including after a dash or bell jump.
-export function patrolBrain(env,e,spec,time){
-  let aggro=false,wait=0,age=0,cast=0,warned=false;
-  const group=new T.Group();
-  for(const inner of [0,spec.radius-.14]){
-    const m=new T.Mesh(new T.RingGeometry(inner,spec.radius,48).rotateX(-Math.PI/2),
-      new T.MeshBasicMaterial({color:inner?p.edge:p.danger,transparent:true,depthWrite:false,toneMapped:false}));
-    group.add(m);
+// Painted warnings on the ground. Each one fills up over its wind-up, then lands once.
+function marks(env){
+  const live=[];
+  function add(move,x,z,land){
+    const root=new T.Group();root.position.set(x,.15,z);env.scene.add(root);
+    const film=(geo,color,opacity)=>{
+      const m=new T.Mesh(geo.rotateX(-Math.PI/2),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false}));
+      root.add(m);return m;
+    };
+    const fill=film(new T.RingGeometry(move.inner||0,move.r,56),p.danger,.22);
+    film(new T.RingGeometry(move.r-.14,move.r,56),p.edge,.95);
+    if(move.inner)film(new T.RingGeometry(move.inner,move.inner+.14,48),p.edge,.95);
+    live.push({move,x,z,root,fill,land,age:0});
   }
-  group.visible=false;env.scene.add(group);
-  function stop(){
-    aggro=warned=false;age=cast=0;wait=1;group.visible=false;
-    e.hp=e.max;
+  function drop(m){
+    m.root.removeFromParent();
+    for(const c of m.root.children){c.geometry.dispose();c.material.dispose();}
   }
-  function think(pos,dt){
-    const {x,z}=env.player.position,d=Math.hypot(x-pos.x,z-pos.z);
-    const far=dist(x,z,spec.at)>19||dist(pos.x,pos.z,spec.at)>17;
-    if(far||safe(x,z)||safe(pos.x,pos.z)||d>16){
-      stop();return stride(e,pos,...patrol(spec,time()),dt*spec.pace);
+  function clear(){while(live.length)drop(live.pop());}
+  function update(dt){
+    for(let i=live.length-1;i>=0;i--){
+      const m=live[i];m.age+=dt;
+      m.fill.material.opacity=.2+.45*Math.min(1,m.age/m.move.wind);
+      if(m.age<m.move.wind)continue;
+      live.splice(i,1);drop(m);m.land(m);
     }
-    if(!warned){
-      env.toast('Danger · '+spec.name+' · Lv '+spec.level+' · Keep your distance');
-      env.sfx('telegraph');warned=true;
-    }
-    age+=dt;wait-=dt;
-    if(!aggro&&age>=2.2&&(d<6.8||e.hp<e.max))aggro=true;
-    if(!aggro)return stride(e,pos,...patrol(spec,time()),dt*1.62);
-    if(d>12){stop();return false;}
-    e.face=Math.atan2(x-pos.x,z-pos.z);
-    if(e.stun>0)return false;
-    if(cast>0){
-      cast=Math.max(0,cast-dt);
-      group.children[0].material.opacity=.22+.43*(1-cast/spec.wind);
-      if(!cast){
-        group.visible=false;e.swing=.38;wait=1.9;env.sfx('reveal1');
-        if(Math.hypot(x-group.position.x,z-group.position.z)<=spec.radius)env.hurt(e.def.dmg);
-      }
-      return false;
-    }
-    if(d<(spec.target?9:3.85)&&wait<=0){
-      cast=spec.wind;env.toast(spec.warning);env.sfx('telegraph');
-      group.position.set(spec.target?x:pos.x,.15,spec.target?z:pos.z);
-      group.children[0].material.opacity=.22;group.visible=true;
-      return false;
-    }
-    return d>2.65&&stride(e,pos,x,z,spec.pace*dt);
   }
-  function dispose(){
-    group.removeFromParent();
-    for(const m of group.children){m.geometry.dispose();m.material.dispose();}
-  }
-  return {think,dispose};
+  return {add,update,clear,count:()=>live.length};
 }
 
+// Three states. roam: walks its patrol. fight: until the hero really leaves. home: walks back and mends.
+// It never snaps back to full health in the middle of a fight, and a stun only holds it for a moment.
+export function patrolBrain(env,e,spec,time){
+  let state='roam',seen=0,wait=G.grace,turn=0,busy=0,queue=[],fury=false,dive=null;
+  const warn=marks(env);
+  const hero=()=>env.player.position;
+  function calm(){warn.clear();queue=[];busy=0;dive=null;e.lift=0;env.bar(null);}
+  function leave(){state='home';seen=0;calm();env.toast(spec.name+' loses interest');}
+  function strike(move,x,z){
+    warn.add(move,x,z,m=>{
+      if(e.dead)return;
+      const h=hero();env.sfx('reveal1');env.shake(.3);e.swing=.38;
+      if(move.dive){dive=null;e.lift=0;}
+      if(caught(move,h.x-m.x,h.z-m.z)&&!env.st.jump&&!env.st.dodge)env.hurt(Math.round(e.def.dmg*move.hit));
+    });
+  }
+  function start(move,pos){
+    const h=hero();
+    env.sfx('telegraph');env.toast(move.name);
+    const n=move.count||1;busy=move.wind+(n-1)*(move.gap||0)+.25;
+    if(move.dive){
+      const [x,z]=firm(h.x,h.z,pos.x,pos.z);dive={x,z,t:0,wind:move.wind};strike(move,x,z);return;
+    }
+    if(move.at==='self'){strike(move,pos.x,pos.z);return;}
+    strike(move,h.x,h.z);
+    for(let i=1;i<n;i++)queue.push({at:i*move.gap,move});
+  }
+  function think(pos,dt){
+    const h=hero(),d=Math.hypot(h.x-pos.x,h.z-pos.z);
+    const gone=env.st.dead||safe(h.x,h.z)||dist(h.x,h.z,spec.at)>G.leash;
+    if(state==='fight'){
+      env.bar(e,spec.name,[.5]);
+      if(gone){leave();return false;}
+      warn.update(dt);
+      if(!fury&&e.hp<=e.max/2){fury=true;turn=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);}
+      for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0)strike(queue.splice(i,1)[0].move,h.x,h.z);
+      if(dive){   // down, across, and up under the mark
+        const u=Math.min(1,(dive.t+=dt)/dive.wind);
+        e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));
+        if(u>.35){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
+        busy-=dt;return true;
+      }
+      if(busy>0){busy-=dt;return false;}
+      e.face=Math.atan2(h.x-pos.x,h.z-pos.z);
+      if(e.stun>0)return false;
+      wait-=dt;
+      if(wait<=0){
+        const list=fury?spec.fury.moves:spec.moves,move=list[turn%list.length];
+        if(!move.reach||d<move.reach){turn++;wait=fury?spec.fury.pause:spec.pause;start(move,pos);return false;}
+        if(wait<-2.2)turn++;   // the hero keeps away from a close-range move: go on to the next one
+      }
+      return d>2.9&&stride(e,pos,h.x,h.z,spec.pace*(fury?1.25:1)*dt);
+    }
+    if(state==='home'){
+      e.hp=Math.min(e.max,e.hp+e.max*G.mend*dt);
+      if(!gone&&d<G.wake){state='fight';wait=.8;return false;}
+      if(e.hp<e.max||dist(pos.x,pos.z,spec.at)>9)return stride(e,pos,...spec.at,dt*spec.pace*1.5);
+      state='roam';fury=false;turn=0;
+    }
+    if(!gone&&d<G.notice){
+      if(!seen){env.toast('Danger · '+spec.name+' · Lv '+spec.level);env.sfx('telegraph');}
+      seen+=dt;
+      if(d<G.wake||e.hp<e.max){state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');return false;}
+    }else seen=0;
+    return stride(e,pos,...patrol(spec,time()),dt*1.62);
+  }
+  return {think,dispose:calm,state:()=>state,fury:()=>fury};
+}
+
+const pick=(table,roll)=>{for(const k of ['legendary','epic','rare']){if(roll<table[k])return k;roll-=table[k];}return null;};
+export function giantSpoils(first,rnd=Math.random){
+  const L=first?G.first:G.again;
+  return {gold:L.gold,potions:L.potions,stones:L.stones,weapon:pick(L.weapon,rnd()),soul:rnd()<L.soul};
+}
+// A beaten giant stays beaten (saved on the hero: worldBosses). Its memorial calls it back for a rematch.
 export function wanderers(env,state){
-  const live=new Map(),won=new Set();
-  let clock=0;
+  const live=new Map(),called=new Set(),stones=new Map();
+  let clock=0,open=null;
+  const wins=spec=>env.hero()?.worldBosses?.[spec.id]||0;
+  const spot=spec=>[spec.at[0],spec.at[1]+G.marker];
   function remove(spec){
     const entry=live.get(spec);
     if(!entry)return;
     entry.brain.dispose();retire(entry.e);live.delete(spec);
   }
-  function update(dt){
+  function reward(spec,e){
+    const h=env.hero(),{x,z}=e.g.position,first=!wins(spec),got=giantSpoils(first);
+    (h.worldBosses??={})[spec.id]=wins(spec)+1;
+    const rank=first?spec.rank:spec.rank-1;
+    giveStone(h,{stone:spec.stone,rank});
+    env.paid({level:spec.level,tier:'normal'});env.reward(got,x,z);
+    const drop=(dx,dz)=>firm(x+dx,z+dz,x,z);
+    if(got.weapon)env.weapon(got.weapon,spec.level,...drop(1.8,1.2));
+    if(got.soul)env.soul(spec.id,...drop(-1.8,1.6));
+    env.save();env.sfx('victory');env.banner(spec.name+(first?' falls!':' falls again'));
+    env.toast('Added to pouch · '+stoneName(spec.stone,rank));
+  }
+  function update(dt,t=clock){
     clock+=dt;
-    const {x,z}=env.player.position;
+    const {x,z}=env.player.position,quiet=!env.enemies.some(e=>!e.dead);
+    let near=null;
     for(const spec of giants){
-      const e=live.get(spec)?.e;
-      if(e?.dead&&e.hp<=0){
-        won.add(spec);remove(spec);
-        giveStone(env.hero(),{stone:spec.stone,rank:spec.rank});
-        env.reward({gold:[155,215],potions:2},e.g.position.x,e.g.position.z);
-        env.sfx('victory');env.banner(spec.name+' defeated');
-        env.toast('Added to pouch · '+stoneName(spec.stone,spec.rank));
-        continue;
+      const entry=live.get(spec),e=entry?.e,d=dist(x,z,spec.at);
+      let m=stones.get(spec);
+      if(wins(spec)&&d<42){
+        const [a,b]=spot(spec);
+        if(!m){m=memorial(spec);m.root.position.set(a,0,b);stones.set(spec,m);}
+        if(!m.root.parent)env.scene.add(m.root);
+        m.update(t);
+        if(!e&&quiet&&dist(x,z,[a,b])<3)near=spec;
+      }else m?.root.removeFromParent();
+      if(e?.dead&&e.hp<=0){called.delete(spec);remove(spec);reward(spec,e);continue;}
+      if(e?.dead){remove(spec);continue;}   // cleared away by something else (Orison's fall): no reward, no bar left behind
+      const fighting=!!entry&&entry.brain.state()!=='roam';
+      if(state.active||state.crossing||env.st.dead||d>(fighting?48:34)||(!fighting&&safe(x,z))){
+        remove(spec);if(d>48)called.delete(spec);continue;
       }
-      const d=dist(x,z,spec.at);
-      if(d>31||safe(x,z)||state.active||state.crossing){remove(spec);continue;}
-      if(e||d>25||won.has(spec))continue;
-      const mob=named(env,spec,patrol(spec,clock));
+      if(e||d>28||(wins(spec)&&!called.has(spec)))continue;
+      const mob=named(env,spec,called.has(spec)?spec.at:patrol(spec,clock));
+      mob.def.steady=true;
       const brain=patrolBrain(env,mob,spec,()=>clock);
-      mob.valeThink=brain.think;
-      live.set(spec,{e:mob,brain});
+      mob.valeThink=brain.think;live.set(spec,{spec,e:mob,brain});
     }
+    if(near!==open)open=near;
+    if(near&&!state.reading)state.reading=[near.name,
+      `Beaten ${wins(near)} ${wins(near)===1?'time':'times'}. Lay your hand on the stone to call it back.`,[['Fight again','rematch']]];
   }
-  function reset(){
-    for(const spec of giants)remove(spec);
-    if(state.won)won.clear();
+  function act(id){
+    if(id!=='rematch'||!open)return false;
+    called.add(open);env.sfx('boss');env.banner(open.name+' answers');open=null;return true;
   }
-  return {reset,update};
+  function reset(){for(const spec of giants)remove(spec);called.clear();open=null;}
+  return {reset,update,act,brains:()=>[...live.values()]};
 }

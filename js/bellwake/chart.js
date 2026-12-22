@@ -87,11 +87,11 @@ export function chart({player,hud,hero},journey){
     g.textAlign='center';g.fillStyle=p.paper;g.font='bold 17px Georgia';g.fillText('N',0,-136);
     g.fillStyle=p.ink;g.beginPath();g.roundRect(-156,153,312,78,15);g.fill();
     g.fillStyle=p.sun;g.font='bold 28px Georgia';
-    g.fillText(event?encounters[event.kind].name+'   '+Math.ceil(event.end-s.time)+'s':s.won?'The Vale sings again':inTown&&!s.shower?'Twicewelcome':s.shower?'Pearls   '+(6-s.shower.remaining.size)+'/6    '+Math.ceil(s.shower.end-s.time)+'s':'Guard bells   '+s.bells+' / 4',0,184);
+    g.fillText(event?encounters[event.kind].name+'   '+Math.ceil(event.end-s.time)+'s':s.won?'The Vale sings again':inTown?'Twicewelcome':'Guard bells   '+s.bells+' / 4',0,184);
     g.fillStyle=p.paper;g.font='bold 23px Georgia';
     const hint=event?(ray?'Catch the ray   '+event.count+'/3':'Hold the bell   '+(event.pack?event.wave:event.wave+1)+'/2'):
       s.crossing?'Calling the bell…':s.active?'Stay inside the crown':
-      s.cave?'South arch to return':s.shower?'Run through the pearls':
+      s.cave?'South arch to return':
       inTown&&!s.won?(q.pack?'Defeat the bailiffs':q.ending?'Else is free':q.free?'Return to Else':
         q.read.size>=2&&q.met.size===3?'Ring with Nim':('Talk '+q.met.size+'/3   ·   Clues '+Math.min(q.read.size,2)+'/2')):
       s.near>=0?(s.known.size>1?'Click gold to travel':'Find bells on foot'):

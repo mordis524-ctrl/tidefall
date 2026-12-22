@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {paint as p,kites,ford,dist} from '../zones/bellwake.js';
+import {paint as p,kites,bridges,dist} from '../zones/bellwake.js';
 import {sculpture} from './carve.js';
 
-// Low, flush planks over the shallow brook. The road and ford stay fully walkable.
+// Low, flush planks over the brook. One bridge per road crossing (bridges in js/zones/bellwake.js).
 function crossing(){
   return sculpture((o,line,lamp,r)=>{
     for(let i=-10;i<=10;i++){
@@ -83,7 +83,9 @@ function wings(scene,n){
   };
 }
 export function streamers({scene,player}){
-  const bridge=crossing();bridge.position.set(ford[0],0,ford[1]);bridge.rotation.y=-.24;scene.add(bridge);
+  const model=crossing(),spans=bridges.map(({at:[x,z],yaw,long})=>{
+    const m=model.clone();m.position.set(x,0,z);m.rotation.y=yaw;m.scale.z=long;scene.add(m);return {m,x,z};
+  });
   const fish=kites.map(({color,end:[x,z]})=>{
     const m=koi(color);m.position.set(x,0,z);scene.add(m);return m;
   });
@@ -91,6 +93,7 @@ export function streamers({scene,player}){
   let bank=104,cycle=-1;
   return (t,s)=>{
     const {x,z}=player.position;
+    for(const b of spans)b.m.visible=dist(x,z,[b.x,b.z])<48;
     kites.forEach(({start,end,color},i)=>{
       const m=fish[i],a=t*2.5+i;
       const age=s.chime?s.time-s.chime.at:10;

@@ -61,7 +61,7 @@ export function village(env,state){
     }
     if(!open||near!==folk[2]||!ready()||story.ending)return;
     if(id==='ring'&&!story.free&&!story.pack){
-      open=false;state.shower=null;
+      open=false;
       story.pack=[spawn('crab',-40,48,2,true),spawn('crab',-44,49,2,false),spawn('crab',-36,49,2,false)];
       sfx('telegraph');banner('The brass bailiffs');toast('Break the bell’s spell · Stay in the square');
     }else if(story.free&&Object.hasOwn(ending,id)){

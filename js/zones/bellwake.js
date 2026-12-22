@@ -4,7 +4,7 @@ export const radius=132, grotto=[-202,0], den=[0,-104], landing=[0,104];
 export function inside(x,z){
   return Math.hypot(x-grotto[0],z)<17 || Math.hypot(x,z)<radius+3*Math.sin(x*.09)*Math.cos(z*.12);
 }
-export const vale={id:VALE_ROUTE.id,name:VALE_ROUTE.name,shape:'bellwake',openVale:inside,
+export const vale={id:VALE_ROUTE.id,name:VALE_ROUTE.name,shape:'bellwake',openVale:(x,z)=>stand(x,z),
   size:radius,playerStart:landing,bossSpawn:den,boss:'orison',enemySpawns:[],pieces:[]};
 
 export const posts=[
@@ -33,6 +33,34 @@ export function region(x,z){
   if(x>28)return 'honey';
   return 'orchard';
 }
+// WATER: nobody walks on the brook or the ferry's mooring pool. Every road that meets the brook has a bridge.
+// at = middle, yaw = direction along the planks, long = stretch of the 13 m bridge model.
+export const bridges=[
+  {at:[-3.7,12.65],yaw:-.24,long:1},     // Lantern Ford (Petal Ferry - Threewinds)
+  {at:[-74.8,30.8],yaw:2.31,long:1},     // Cider Hill - Threewinds
+  {at:[16.5,1.4],yaw:1.42,long:1.2},     // Saffron Mill - Threewinds
+  {at:[-92.9,27.1],yaw:.36,long:1},      // Cider Hill - Whisper Shell
+  {at:[99,-14.1],yaw:.09,long:1},        // Saffron Mill - Jellyfish Strand
+];
+const bank=3.9,pool={at:[-10,105],rx:6.3,rz:7.2,rot:.47};
+const water=brook.flatMap(b=>Array.from({length:121},(_,i)=>along(b,i/120)));
+export function onBridge(x,z){
+  return bridges.some(({at:[a,b],yaw,long})=>{
+    const dx=x-a,dz=z-b,s=Math.sin(yaw),c=Math.cos(yaw);
+    return Math.abs(dx*c-dz*s)<2.2&&Math.abs(dx*s+dz*c)<6.6*long;
+  });
+}
+export function wet(x,z){
+  const dx=x-pool.at[0],dz=z-pool.at[1],c=Math.cos(pool.rot),s=Math.sin(pool.rot);
+  if(((dx*c+dz*s)/pool.rx)**2+((dz*c-dx*s)/pool.rz)**2<1)return true;
+  return x>-160&&water.some(([a,b])=>Math.abs(a-x)<bank&&(a-x)**2+(b-z)**2<bank*bank)&&!onBridge(x,z);
+}
+export function stand(x,z){return inside(x,z)&&!wet(x,z);}
+// The nearest dry spot on the way from (x, z) back to (a, b), for anything that is spawned near a bank.
+export function firm(x,z,a,b){
+  for(let k=0;k<=1;k+=.1)if(stand(x+(a-x)*k,z+(b-z)*k))return [x+(a-x)*k,z+(b-z)*k];
+  return [a,b];
+}
 export const regions={
   // turf, shade, sunlit grass, canopy depths to highlights, wildflowers
   orchard:['#73b976','#399382','#b0d86e','#803d70','#df5989','#ff96ad','#ffdcbb','#fff0bc'],
@@ -59,22 +87,21 @@ export const camps=[
   [35,88,1,'sailor crab sailor'],[-9,54,1,'skeleton sailor sailor archer'],
   [-58,68,2,'crab crab sailor'],[61,68,2,'skeleton archer skeleton sailor'],
   [-57,18,2,'sailor sailor crab archer'],[57,18,2,'skeleton sailor archer archer'],
-  [-87,26,2,'sailor sailor crab','Cider Guard'],
+  [-98,13,2,'sailor sailor crab','Cider Guard'],
   [91,27,2,'skeleton archer sailor','Mill Guard'],
   [3,-23,2,'skeleton sailor archer crab'],[53,-36,3,'crab crab archer sailor'],
   [-55,-36,3,'frostTitan sailor archer'],[-98,-18,3,'skeleton archer skeleton sailor'],
-  [99,-18,3,'crab archer crab archer'],[-47,-74,4,'frostTitan sailor archer skeleton'],
+  [99,-26,3,'crab archer crab archer'],[-47,-74,4,'frostTitan sailor archer skeleton'],
   [47,-74,4,'crab skeleton archer crab'],[7,-56,3,'skeleton crab archer sailor'],
   [89,-68,4,'crab crab archer','Pearl Guard'],
   [-202,-6,4,'frostTitan skeleton archer','Echo Guard']
 ].map(([x,z,tier,foes,title],id)=>({id,x,z,tier,foes:foes.split(' '),title}));
 export const mouth=[-94,-60], exit=[-202,12];
 export const secret=[-113,53],trail=[[-91,49],[-97,51],[-102,55],[-106,55],[-110,54],secret];
-export const orbs=[[0,-4],[4,-2],[5,2],[2,5],[-3,4],[-5,0]];
 export const fields={
-  campWake:11,campLeash:23,rest:85,postRange:4.6,interval:65,duration:22,
+  campWake:11,campLeash:23,rest:85,postRange:4.6,
   bellLoot:{gold:[38,56],stones:1,potions:1},cache:{gold:[12,20],n:5,potions:1},
-  bonus:{gold:[58,90],stones:2,potions:1},secret:{gold:[100,140],stones:3,potions:2}
+  secret:{gold:[100,140],stones:3,potions:2}
 };
 
 // Wind-koi streamers are caught in low branches. A flight of moths marks each approach.

@@ -113,25 +113,26 @@ const st={hp:200,maxHp:200,lvl:1,xp:0,next:xpToNext(1)/* SCALING: was 60 */,gold
 
 // ================= input =================
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
-const moveTo=new THREE.Vector3().copy(player.position);let moving=false,held=false;const aim=new THREE.Vector3();let hasAim=false;
+const moveTo=new THREE.Vector3().copy(player.position);let moving=false,held=false,steer=null;const aim=new THREE.Vector3();let hasAim=false;
 function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(gplane,hit)?hit:null;}
 const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:0,depthWrite:false}));marker.position.y=.06;scene.add(marker);
 function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function press(e,first){if(!running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
+  if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
   if(first){if(looks.clickAt?.(e.clientX,e.clientY,camera,p)){const n=looks.npcSpot();st.target=null;moveTo.set(n.x,0,n.z);moving=true;return;}looks.cancelTalk?.();}   // LOOKS: click the Class Master = walk over and talk (bumping him does nothing)
-  if(first){const en=pickEnemy(p);if(en){st.target=en;moving=false;return;}}
+  if(first){const en=pickEnemy(p);if(en){st.target=en;moving=false;steer={clientX:e.clientX,clientY:e.clientY};return;}}
   if(st.target&&!first)return;
-  st.target=null;moveTo.copy(p);moving=true;if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
+  st.target=null;moveTo.copy(p);moving=true;steer={clientX:e.clientX,clientY:e.clientY};if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
 const cv=renderer.domElement;
 let zoom=1;try{zoom=+localStorage.getItem('tf_zoom')||1;}catch(e){}
 const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('tf_zoom',zoom);}catch(e){}};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(EDITING)return;setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
 const touches=new Map();let pinchD=0;
 cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);held=false;moving=false;return;}if(st.dead)return;held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
-cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(held&&!st.target)press(e,false);});
+cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(steer&&held)steer={clientX:e.clientX,clientY:e.clientY};if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
 addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(running||inv.classList.contains('open'))){hubKey(hk);return;}if(!running)return;graphicsKey(e,toast);if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
@@ -591,7 +592,16 @@ function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(cons
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
 // LEVEL WALLS (Dec 21): one step of hero movement. Tries the full step, then each axis alone, so a diagonal walk into
 // a floor edge, wall or gate slides along it instead of stopping. Returns false only when no part of the step fits.
-function stepHero(pp,x,z){for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z)){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}}return false;}
+function stepHero(pp,x,z){const x0=pp.x,z0=pp.z,want=Math.hypot(x-x0,z-z0),ok=stepTo(pp,x,z);
+  // TRUNKS: walking straight into a round thing (tree, pillar) pushed him straight back. If a step gets almost nowhere
+  // and exactly one round collider is in the way, go round it on the nearer side. Not when the click is on the thing itself.
+  if(want<1e-4||Math.hypot(pp.x-x0,pp.z-z0)>want*.35)return ok;
+  const ux=(x-x0)/want,uz=(z-z0)/want;let hit=null,n=0;
+  for(const c of circles){const dx=c.x-x0,dz=c.z-z0;if(Math.hypot(dx,dz)<c.r+.45+want+.03&&dx*ux+dz*uz>0){hit=c;n++;}}
+  if(n!==1||(moving&&Math.hypot(moveTo.x-hit.x,moveTo.z-hit.z)<hit.r+.6))return ok;
+  const dx=hit.x-x0,dz=hit.z-z0,d=Math.hypot(dx,dz)||1,side=ux*dz-uz*dx>0?1:-1;pp.x=x0;pp.z=z0;
+  return stepTo(pp,x0+side*dz/d*want,z0-side*dx/d*want)||ok;}
+function stepTo(pp,x,z){for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z)){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}}return false;}
 // Last safety net: if anything put the hero off the walkable floor, put them back where they last stood on it.
 let heroSafe=null;
 function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
@@ -744,6 +754,11 @@ const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,
   hero:()=>hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
+  shake(v){shake=Math.max(shake,v);},soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{runFoe=foe;}, // OPENWORLD: world boss rewards
+  weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
+  bar(e,name,marks=[]){if(boss)return;const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
+    b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';
+    b.querySelectorAll('b').forEach((m,i)=>{m.style.left=(marks[i]??2)*100+'%';});},
   spawn(type,x,z,tier,elite){wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
   reward:runTreasure,spawnBoss(){wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 let editorTick=null;
@@ -805,6 +820,9 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
       stepHero(pp,pp.x+d.dx*kit.S.moveSpeedMps*dt,pp.z+d.dz*kit.S.moveSpeedMps*dt);   // LEVEL WALLS: slides along the edge
       player.rotation.x=.5*Math.sin(Math.min(d.t/kit.S.durationSeconds,1)*Math.PI);if(d.t>=kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
     else{
+      // STEER: the mouse button is held: keep running toward the cursor even when the mouse itself is still
+      // (the target used to update only when the mouse moved, so the hero caught up with it and stopped)
+      if(held&&steer&&!st.target){const p=ground(steer);if(p){moveTo.copy(p);aim.copy(p);moving=true;}}
       dir.set(0,0,0);
       if(st.target){const e=st.target;if(e.dead){st.target=held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
           const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
@@ -856,7 +874,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
        const okAt=(x,z)=>walkable(x,z)&&(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
        if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;}
       g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0?0:Math.abs(Math.sin(t*8+e.ph))*.08)+(e.lift||0);
-      if(e.face!=null&&!(e.stun>0))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);
+      if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);
       e.swing=Math.max(0,(e.swing||0)-dt);
       animateAttack(e, d, !!st.jump, t, dt);
       if(e.crab){e.crab.rotation.z+=((e.flip>0?Math.PI:0)-e.crab.rotation.z)*Math.min(1,dt*10);e.crab.position.y=e.flip>0?(e.crab.userData.flipY??1.45):0;

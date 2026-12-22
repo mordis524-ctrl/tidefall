@@ -290,7 +290,7 @@ export function createWeaponLook({ pivot, look, scene, bow = false }) {
   });
 
   // world-space pieces (particles, trail, crown) live in one group in the scene
-  const world = new T.Group(); world.name = 'weaponLook'; scene.add(world);
+  const world = new T.Group(); world.name = 'weaponLook'; world.userData.stageKeep = true; scene.add(world);   // stageKeep: the hero window (js/heroStage.js) shows the flames and trail too
   const emitters = (L.motes || []).map(e => emitter(world, e));
   const flashFx = emitter(world, { shape: 'star', rate: 0, life: [.4, .75], size: [.09, .16], burst: 28, drag: 3, gravity: -.4, c0: L.rim, c1: L.color, power: 1.1 });
   const trail = L.trail ? trailRibbon(world, L.trail) : null;

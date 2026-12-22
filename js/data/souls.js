@@ -28,6 +28,11 @@ export const SOULS = {
     text: r => `When you are hit: a frost burst hits nearby enemies for ${pct(.6 * rankMul(r))} damage and slows them (6 s cooldown)` },
   frostColossus: { enemy: 'frostColossus', name: 'Frostshard Soul', kind: 'minion', tier: 'strong', rarity: 'epic', icon: 'crystal', price: 6,
     give: { damage: .04 }, aura: 'frostBreath' },
+  // WORLD BOSSES (js/data/valeGiants.js): sure to drop on the first win, a chance on rematches. Never for sale.
+  brasscap: { enemy: null, name: 'Soul of Brasscap', kind: 'minion', tier: 'world', rarity: 'epic', icon: 'shield',
+    give: { health: .08, damage: .04 } },
+  mistralune: { enemy: null, name: 'Soul of Mistralune', kind: 'minion', tier: 'world', rarity: 'epic', icon: 'star',
+    give: { crit: .04, moveSpeed: .05 } },
   // boss souls: one big power each
   captain: { enemy: 'captain', name: 'Soul of the Drowned Captain', kind: 'boss', tier: 'boss', rarity: 'epic', icon: 'wheel', odds: 1 / 15, price: 10,
     power: { id: 'ghostSalvo', name: 'Ghost Cannon Salvo', shots: 4, damage: 1.1, radius: 2.3, gap: .22 },
@@ -43,7 +48,7 @@ export const SOULS = {
     power: { id: 'undyingTide', name: 'Undying Tide', below: .25, heal: .35, cooldown: 90 }, give: { health: .04 }, aura: 'starfallCrown',
     text: r => `+4% health. When a hit leaves you under 25% health, the tide heals ${pct(.35 * rankMul(r))} of your health (90 s cooldown)` },
 };
-export const SOUL_ORDER = ['sailor', 'archer', 'skeleton', 'crab', 'frostTitan', 'frostColossus', 'captain', 'iceTroll', 'emberTyrant', 'heartOfTide'];
+export const SOUL_ORDER = ['sailor', 'archer', 'skeleton', 'crab', 'frostTitan', 'frostColossus', 'brasscap', 'mistralune', 'captain', 'iceTroll', 'emberTyrant', 'heartOfTide'];
 
 export const SOUL_RULES = {
   odds: { normal: 1 / 150, strong: 1 / 400, elite: 1 / 25 },   // boss and legendary odds are on the soul (odds)

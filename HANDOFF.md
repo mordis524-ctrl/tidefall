@@ -1,5 +1,21 @@
 # Handoff
 
+## 2026-12-21 (evening) - Claude (Opus 5.6): owner playtest fixes, Bellwake bridges, world boss rework
+- **Running hiccup fixed (all zones).** Holding the mouse still used to stop the hero once he reached the spot; the target only moved when the mouse moved. Now it follows the cursor every frame while the button is held (`STEER` in js/main.js). Clicks on chests and NPCs still walk to them.
+- **Tree trunks:** running straight into one round thing (tree, pillar) now slides round it (`stepHero`, `TRUNKS`). The shrinking trees are unchanged.
+- **Water:** nobody walks on the brook or the ferry pool (`wet`, `stand`, `firm` in js/zones/bellwake.js). Five bridges, one per road (`bridges`, same list for looks and collision). Two camps moved off the bank: Cider Guard to (-98, 13), the east road camp to (99, -26). Spawns near a bank are pushed to dry ground.
+- **World bosses** (js/data/valeGiants.js data, js/boss/valeGiants.js brain): health about 7x (Brasscap 27,619, Mistralune 47,887), more damage, a move list each and a second phase at half health. Brasscap burrows and comes up under the hero; Mistralune drops chains of stars and a ring with a safe middle. No spinning when stunned, no instant heal: they walk home and mend if you really leave (27 m). They use the big health bar.
+- **Boss rewards:** first win = gold, 2 Tidestones, its set stone, a Rare or better weapon and its own soul (`brasscap`, `mistralune` in js/data/souls.js, never for sale). The win is saved on the hero (`worldBosses`); a memorial stands there and "Fight again" calls it back, with a chance at the weapon (30%) and soul (10%) and a set stone one rank lower.
+- **Events:** Pearl rain removed. First timed event after 100 s, then every 4 to 6 minutes (`pacing`, js/bellwake/events.js). `?event=sunskip` or `?event=squall` starts that one right away.
+- **Hero window** shows the Stoneword flames, sparks and trail (`stageKeep` on the weapon effects).
+- **Tests (headless):** every post, camp, find, door, boss and kite is reachable on foot without touching water; all five bridges connect; held-still running, four head-on tree runs, both boss fights with rewards, a rematch, both events and the Bag checked; lint and check-runs clean.
+- **Needs owner review:** boss difficulty by hand (hero health was topped up in tests), frame rate, and whether 4 to 6 minutes between events feels right.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=26
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=38
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&event=sunskip
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&stones=wildfire
+
 ## 2026-12-21 - Claude (Opus 5.6): town meadow grass, new basalt pillars, Bellwake castle and doors merged
 - **Town grass: 4 -> 9.** `grassAndFlowers` in Applebell Green is now `meadowGrass` with `look:'clumps'`. New options: `keepClear` (clumps wait until the zone is built, then shrink or stay away from paths, stalls, fences and anything solid), `avoid` (rabbit pen, ponds), `fill` (extra clumps from the piece's own random). The shared zone random is untouched, so nothing else in town moved. Blades now go darker inside shadows (`shadedCards`, js/kit/townLook.js; color `inShade` in js/data/townLooks.js). Draw calls +1 per view (278 -> 279 at the start spot, 316 -> 317 at the busiest).
 - **`basaltPillar`: 5 -> 9** (js/kit/basaltPillar.js, colors and steps in js/data/basaltLook.js). A honeycomb bundle stepping down toward the camera, worn light edges, glowing cracks, chips and warm light at the foot, small amethysts on some; thin pillars are a stack of three. Same height, radius and circle collider. The plain columns in the lava round every Ember room and the caldera (`basaltRim`, `runFloor`) use the same look, same spots and sizes (`addLavaColumn`).

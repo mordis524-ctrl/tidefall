@@ -24,7 +24,7 @@ import {chimes} from './chimes.js';
 import {journey} from './journey.js';
 import {landmarks} from './landmarks.js';
 import {chart} from './chart.js';
-import {kites,ford,camps,mouth,exit,secret} from '../zones/bellwake.js';
+import {kites,ford,camps,mouth,exit,secret,bridges,onBridge} from '../zones/bellwake.js';
 import * as T from 'three';
 import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
 import {ground} from './ground.js';
@@ -79,7 +79,7 @@ function tile(i,j,clearings,bitmap){
   signs(insideTile,add);
   lanternTrees(insideTile,add,crowns);
   for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
-  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b))add(torch,a,b,1,a>0?Math.PI:0,.45);
+  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b)&&!wet(a,b)&&!onBridge(a,b))add(torch,a,b,1,a>0?Math.PI:0,.45);
   for(let k=0;k<202;k++){
     const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
     if(!inside(a,b)){
@@ -198,7 +198,7 @@ export function createVale(env){
   const {scene,player}=env;
   scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104]]);
   const palace=castle(env);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land),doors=doorways(env);
@@ -206,7 +206,7 @@ export function createVale(env){
   const roam=wanderers(env,trip.state);
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.reading||quest.lines(),act:id=>quest.act(id)});
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.reading||quest.lines(),act:id=>{if(!roam.act(id))quest.act(id);}});
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
@@ -225,12 +225,12 @@ export function createVale(env){
   const starts=new Map([
     ['view',perches[0]],['spire',perches[1]],['vessa',clues[0].at],
     ['gate',[court[0],court[1]+12]],['court',[court[0],court[1]+5]],
-    ['brass',[giants[0].at[0],giants[0].at[1]+11]],
-    ['mist',[giants[1].at[0],giants[1].at[1]+11]],
+    ['brass',[giants[0].at[0],giants[0].at[1]+15]],
+    ['mist',[giants[1].at[0],giants[1].at[1]+15]],
     ...finds.map(f=>[f.id,[f.at[0],f.at[1]+4]])
   ]);
   let review=query.has('play')&&starts.get(query.get('valeSpot'));
-  globalThis.tfVale={player,chunks:land.count,state:trip.state};
+  globalThis.tfVale={player,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     vista:vista.frame,restore:vista.restore,
     pollDoors:doors.poll,
@@ -245,6 +245,7 @@ export function createVale(env){
       if(trip.state.event)return Math.max(zoom,1.44)/zoom;
       // Fit the whole silhouette and warning before either giant can engage.
       for(const giant of giants){
+        if(!roam.brains().some(b=>b.spec===giant))continue; // beaten and resting: keep the normal view
         const d=dist(player.position.x,player.position.z,giant.at);
         if(d<26)return T.MathUtils.lerp(Math.max(zoom,1.9),zoom,T.MathUtils.smoothstep(d,13,26))/zoom;
       }
@@ -265,7 +266,7 @@ export function createVale(env){
     update(dt,t,boss,won){
       vista.update(dt);palace(t,vista.watching());
       quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
-      birds.update(t,dt);roam.update(dt);hidden.update(t,dt);talk();
+      birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
