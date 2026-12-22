@@ -1,0 +1,16 @@
+{
+  "clips": {
+    "idle": {
+      "seconds": 4,
+      "loop": true
+    },
+    "swim": {
+      "seconds": 2,
+      "loop": true
+    },
+    "star_bank": {
+      "seconds": 3,
+      "loop": false
+    }
+  }
+}
