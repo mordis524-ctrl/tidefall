@@ -2,29 +2,25 @@
 import { $, R, glowMat, rng, scene } from '../core.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
-import { addBow } from '../enemyMotion.js';
-import { MODELS, spawnModel } from '../models.js';
+import { MODELS } from '../models.js';
+import { buildBody, takeBody } from '../enemyPool.js';
 import { ZONE, edgeDist, groundY, walkable } from '../world.js';
 import { spawnStats } from '../data/creatorStats.js';
 import { ENEMIES } from '../data/enemies.js';
-import { equipWeapon } from '../weapons.js';
 import { G, PARAMS, TIER, banner, bowM, buildCrab, buildSailorShape, enemies, fireFx, hpBg, hpFgM, minions, player, souls, 
   st, toast } from './index.js';
 
 export function makeEnemy(type,x,z,local){const df=local??spawnStats(type,G.wave,[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(ZONE.openVale&&type==='orison')g=new THREE.Group();else // OPENWORLD: the brain attaches the articulated whale
-  if(type==='crab'){const c=buildCrab();g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
-  else{mdl=spawnModel(df.model||'sailor',df.tint);if(mdl){g=new THREE.Group();g.add(mdl.body);mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
-    mdl.rest = mdl.arm?.quaternion.clone();
-    if(df.ranged&&!df.noBow) mdl.bow = addBow(mdl.body, bowM);   // FIRE: noBow = throws instead (salamander)
-    if(df.weapon) equipWeapon(mdl.body, df.weapon, 'Right');   // FIRE: the forge hammer
+  if(type==='crab'){const c=buildCrab(takeBody(type,df)||undefined);g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
+  else{mdl=local?buildBody(type,df,bowM):takeBody(type,df,bowM);if(mdl){g=new THREE.Group();g.add(mdl.body);   // SPEED: a ready body (js/enemyPool.js); named foes get their own
     // health bar above tall models' heads
     if(!df.boss)barY=Math.max(barY,(MODELS[df.model||'sailor']?.height||1.8)+.4+(df.hover||0));}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}   // FIRE: floaters (df.hover) get their bar higher
   const bw=type==='crab'?1.5:1;
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
   g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
-  enemies.push({type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0});
+  enemies.push({type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0,pooled:!local});
   fireFx.attach(enemies[enemies.length-1]);   // FIRE
   souls.seen(type);}   // SOULS: the Codex learns this enemy's name
 export function pickType(){const r=rng();

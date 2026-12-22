@@ -27,7 +27,7 @@ export function buildSailorShape(){
 const crabShell=toonOf(new THREE.MeshStandardMaterial({color:'#d0603e'})),crabBelly=toonOf(new THREE.MeshStandardMaterial({color:'#f2c79a'})),barnM=toonOf(new THREE.MeshStandardMaterial({color:'#e9e1cf'}));
 // CRAB: the Crimson Crab model (assets/models/crimson_crab.glb, MODELS.crimsonCrab) when it has loaded; the code-built crab otherwise.
 // c is the part that flips over (Jump Attack) and lunges; flipY lifts it so it lies on its back above the ground.
-export function buildCrab(){const m=spawnModel('crimsonCrab');
+export function buildCrab(m=spawnModel('crimsonCrab')){   // SPEED: m = a ready body from js/enemyPool.js
   if(m){const g=new THREE.Group(),c=new THREE.Group();g.add(c);c.add(m.body);c.userData.flipY=MODELS.crimsonCrab.height*.55;return {g,crab:c,legs:[],claws:[],mdl:m};}
   const g=new THREE.Group(),c=new THREE.Group();g.add(c);
   const shell=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),crabShell);shell.scale.set(1.3,.55,1.05);shell.position.y=.78;c.add(shell);

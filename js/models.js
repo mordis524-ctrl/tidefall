@@ -38,7 +38,7 @@ const MODELS={
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
-  // Meshy skeleton with its own clips (Running, Walking, Attack, Dead, Idle); shrunk from 278k to 25k triangles.
+  // Meshy skeleton with its own clips (Running, Walking, Attack, Dead, Idle); shrunk from 278k to 25k triangles, then to 9k (Dec 22, same look).
   skeleton:{url:'assets/models/skeleton.glb',height:1.8},
   // FIRE: Ember Depths enemies + the Forge Tyrant (owner's Meshy models, 2026-12-20). Rigged ones play their own clips
   // (js/enemyMotion.js 'clips', js/fire/tyrantMotion.js); the beetle and skull have no rig and move in code (js/fire/fireMotion.js).

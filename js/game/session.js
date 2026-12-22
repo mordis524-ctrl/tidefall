@@ -3,6 +3,7 @@ import { saveHero } from '../save.js';
 import { TOWN_ID, createTravel, routeHero } from '../travel.js';
 import { toTitle } from '../menus.js';
 import { $, scene } from '../core.js';
+import { giveBody } from '../enemyPool.js';
 import { createPetFollow } from '../pets/petFollow.js';
 import { activePet } from '../pets/petProgress.js';
 import { grantAll, petState } from '../pets/eggs.js';
@@ -43,7 +44,7 @@ export function saveNow(){if(!G.hero||G.quickHero)return true;heroSnapshot();con
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
 export function clearRun(){stones.clear();treeCombat.clear();/* SKILLTREE *//* STONES */minions.clear();/* MINIONS */elites.clear();rares.clear();/* RARES */souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;G.wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;resetStreak(st.streak);/* COMBO */st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
-  for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;G.wave=START_WAVE-1;G.waveTimer=1.5;G.toSpawn=0;$('wave').textContent='Wave 1';
+  for(const e of enemies){clearAim(e);scene.remove(e.g);giveBody(e);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;G.wave=START_WAVE-1;G.waveTimer=1.5;G.toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   G.vale?.reset(); // OPENWORLD: new expedition
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);G.moving=false;$('dead').style.display='none';}

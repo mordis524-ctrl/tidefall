@@ -695,5 +695,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     camera.position.y = y;
     camera.updateMatrixWorld();
   }
-  return {cast,strike,play,render};
+  // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
+  const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
+  return {cast,strike,play,render,samples};
 }

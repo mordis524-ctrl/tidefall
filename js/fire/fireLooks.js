@@ -133,7 +133,7 @@ export function createFireLooks(scene) {
       if (!F || !body || e.fire) return;
       const key = e.def.model;
       if (F.hot) body.traverse(o => {
-        if (!o.isMesh || o.userData.ol || !o.material?.map) return;
+        if (!o.isMesh || o.userData.ol || !o.material?.map || o.material.userData.hotU) return;   // SPEED: a reused body already glows
         o.material = hotMaterial(o.material, key, F.hot); if (o.material.userData.hotU) hotMats.add(o.material);
       });
       e.fire = { emit: (F.emit || []).map(em => ({ ...em, boneObj: boneOf(body, em.bone), acc: Math.random() })), body,

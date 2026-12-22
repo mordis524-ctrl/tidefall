@@ -24,6 +24,7 @@ export * from './boot.js';            // Starting up
 export * from './heroCombo.js';       // The basic attack landing, and the Gladiator's combo
 export * from './heroUpdate.js';      // One frame of the hero
 export * from './enemyUpdate.js';     // One frame of every enemy, and of arrows and fireballs
+export * from './warmFight.js';       // Builds enemies and warms up effects under the loading screen
 export * from './pickups.js';         // One frame of coins, loot being walked to, and potions
 export * from './view.js';            // Camera, screen shake, post effects, resize
 export * from './scenery.js';         // Moving scenery
