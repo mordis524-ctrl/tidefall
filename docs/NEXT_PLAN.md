@@ -13,8 +13,8 @@ This is its own file so it doesn't clash with other chats adding to the top of H
 - **The town should get lighter to draw.** First try simpler far-away trees and grass, and skip what the camera can't see. Remove things only if that isn't enough.
 
 ## Order of work
-1. **Speed fixes.** Build enemies during the loading screen and reuse them. Warm up effects before fights. Slim down skeleton.glb. Make the town lighter to draw. Numbers are in the HANDOFF.md entry "Drowned Keep look pass reviewed and merged".
-2. **Trim list.** For each zone, list props that could be removed or painted instead, with a reason for each. List only: the owner approves before anything is removed.
+1. **Speed fixes. DONE Dec 22, see HANDOFF.md.** Build enemies during the loading screen and reuse them. Warm up effects before fights. Slim down skeleton.glb. Make the town lighter to draw. Numbers are in the HANDOFF.md entry "Drowned Keep look pass reviewed and merged".
+2. **Trim list. WRITTEN Dec 22: docs/TRIM_LIST.md, waiting for the owner's yes.** For each zone, list props that could be removed or painted instead, with a reason for each. List only: the owner approves before anything is removed.
 3. **Balance.** Elite rooms are much harder than the bosses after them. Suggestion: tougher bosses, elite rooms 10 to 15% softer. Ask the owner before changing it.
 4. **Co-op, the two-player test.** The rules are in the owner's story document. Write the build prompt when he asks for it. No other game code changes while co-op is being built.
 5. **Five rings.** Research how other games handle something like it, then design our own system with the owner.

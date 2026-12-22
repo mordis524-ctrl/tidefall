@@ -1,5 +1,25 @@
 # Handoff
 
+## 2026-12-22 (overnight) - Claude (Opus 5.6): speed fixes live, trim list written
+- **Checked first:** main was at fc8837f and no other chat had started either job.
+- **1. Only what is on screen gets drawn (js/graphics/viewCull.js, started in js/world.js).** Each heavy shared batch (trees, stones, flowers, grass) is split into 5 m ground cells; cells that are off screen and whose shadow can't reach the screen are skipped, for the picture and for the shadows. Works in every zone except Bellwake (it has its own) and the builder. `mesh.count` is now only what is drawn; the full number is `mesh.userData.total`. Moving a copy with `setMatrixAt` still works. The pink tree's trunk, roots and boughs are one mesh (was 19 draws). `?nocull` turns it off.
+- **2. Skeleton:** 25,068 -> 9,000 triangles, file 1.8 MB -> 0.9 MB. Same animations and look.
+- **3. Enemies are built under the loading screen and reused (js/enemyPool.js).** Elites, rares, bosses and named foes get a body from the pool but theirs is not reused.
+- **4. Effects warm up under the loading screen (js/graphics/warmUp.js, js/game/warmFight.js):** one of every enemy, drop and ability/boss look is drawn once, far under the floor. Shader programs are kept instead of being thrown away with each finished effect (the same ones were rebuilt on every cast). `?nowarm` turns the warm-up off. New hand-drawn effects need nothing extra if they are in ANIMATIONS (js/data/animations.js).
+- **Numbers, before -> after (headless, 960x540, triangles per frame / draw calls):** town 1,872,681 / 276 -> 702,767 / 164. Keep first room 633,961 / 133 -> 270,435 / 126. Keep room 4: 883,697 / 227 -> 339,902 / 207. Courtyard gate 882,973 / 476 -> 394,143 / 431. Ice 497,249 / 72 -> 289,381 / 64. Ember 352,859 / 104 -> 124,675 / 102. Bellwake unchanged.
+- **Shaders built in the middle of a scripted 14 second fight:** Keep 39 -> 2, Ember (mage) 25 -> 1, Frost Troll 45 -> 1, Captain 51 -> 2.
+- **Checks:** old and new pictures compared pixel by pixel in the town, Keep, Ice and Ember: only moving things (petals, fireflies, a walking boss) differ. Ten pages load with no page errors (title, builder, lab, grip editor, every zone, elites, rares, boss test). A reused body has the same pose as a new one, bone by bone. check-runs clean.
+- **Not measured:** real frame rate (no graphics card here). Loading does a little more work now, so it may take slightly longer.
+- **Needs owner review:** smoothness in a busy Keep fight and walking through town; whether loading feels longer.
+- **Trim list: docs/TRIM_LIST.md.** A list only, nothing removed. The owner approves by code.
+- **Seen, not changed:** the Keep's rubble is brown, not slate, because `im.setColorAt` sits inside a comment in js/kit.js `rubble`; the Keep's gulls draw as plain white.
+- **Stopped here.** Balance is next and waits for the owner.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&room=boss
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&seed=123
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=123
+
 ## 2026-12-21 (late night) - Claude (Opus 5.6): Drowned Keep look pass reviewed and merged
 - **Merged chat/keep-look.** Claude's ratings: paving 9, meadow 9, pearl shell 9.5, helm 9, walls 7.5 (now 9), rocks 7.5 (now 9).
 - **Changed on the way in (js/data/keepLooks.js, js/kit/keepRocks.js):** the walls, gate and towers are warm rose and gold again (owner: the warm walls are the standard; they stand out from the blue floor and sea), with ChatGPT's new vines, barnacles and lamps kept, and the towers have their old roof colors; warm sandstone flags are back in the paving mix; the rocks have a darker green and three shapes (mossy, half mossy, bare), each a little tipped.
