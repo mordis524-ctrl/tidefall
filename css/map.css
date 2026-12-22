@@ -1,0 +1,61 @@
+/* The same glass, engraved corners and type as the other Tide Glass screens. */
+#tfMini,#tfAtlas{color:var(--tg-ink);font:700 15px/1.32 Nunito,sans-serif;user-select:none}
+#tfMini [hidden],#tfAtlas [hidden],body.inMenu #tfMini{display:none}
+.chartGlass,.chartNote{
+ background:var(--tg-glass-solid);border:1px solid var(--tg-edge);
+ backdrop-filter:var(--tg-blur);box-shadow:var(--tg-shadow);border-radius:var(--tg-r)
+}
+.chartGlass{position:relative;isolation:isolate;overflow:hidden}
+.chartGlass::after{content:"";position:absolute;inset:0;background:var(--tg-corners);pointer-events:none}
+.chartGlass button{
+ color:var(--tg-ink);font:inherit;border-radius:22px;border:1px solid var(--tg-btn-edge);
+ background:var(--tg-btn);box-shadow:var(--tg-btn-shadow);padding:7px 16px;cursor:pointer
+}
+.chartGlass button:hover:not(:disabled),.chartGlass button.marked{background:var(--tg-row);box-shadow:var(--tg-btn-hover);color:var(--tg-gold)}
+.chartGlass button:focus-visible{outline:2px solid var(--tg-aqua);outline-offset:2px}
+.chartGlass kbd{color:var(--tg-gold);font:inherit}
+.chartGlass canvas{width:100%;height:100%;border-radius:inherit}
+#tfMini{position:fixed;top:12px;right:15px;width:clamp(172px,25vh,var(--chart-size));z-index:6}
+#tfMini .chartGlass{padding:8px;aspect-ratio:1;box-sizing:border-box;background:var(--tg-glass)}
+#tfMini .chartGlass::after{background-size:36px 36px}
+#tfMini canvas{cursor:pointer;border-radius:18px;outline:1px solid var(--tg-edge)}
+#tfMini button{font-size:13px;padding:3px 10px;position:absolute;bottom:3px;left:50%;transform:translateX(-50%);background:var(--tg-glass-solid)}
+.chartNote{border-radius:var(--tg-r-s);padding:6px 5px;text-align:center;margin-top:6px;pointer-events:none}
+.chartNote b{display:block;color:var(--tg-gold);font:700 16px/1.25 Fraunces,serif}
+.chartNote span{font-size:13px}
+#tfAtlas{padding:0;border:none;background:none;width:min(94vw,1190px);height:min(91vh,805px);max-width:none;max-height:none;margin:auto;overflow:visible}
+#tfAtlas::backdrop{background:var(--tg-well);backdrop-filter:blur(4px)}
+#tfAtlas .chartGlass{height:100%;box-sizing:border-box;padding:0 22px;background:var(--tg-glass);display:grid;grid-template-rows:76px 1fr 50px}
+#tfAtlas header,#tfAtlas footer{display:flex;justify-content:space-between;align-items:center;padding:0 22px;gap:12px}
+#tfAtlas header{display:grid;grid-template-columns:1fr auto 1fr}
+#tfAtlas h2,#tfAtlas h3{margin:0;font:700 28px/1.1 Fraunces,serif;color:var(--tg-gold)}
+#tfAtlas h2{background:var(--tg-title);background-clip:text;color:transparent;font-size:32px}
+#tfAtlas nav{display:flex;gap:6px;border-radius:24px;background:var(--tg-well);padding:4px}
+#tfAtlas nav button{min-width:118px;box-shadow:none;border-color:transparent;background:none}
+#tfAtlas nav [aria-pressed=true]{background:var(--tg-primary);border-color:var(--tg-edge);box-shadow:var(--tg-btn-shadow)}
+#tfAtlas .chartClose{justify-self:end;display:flex;align-items:center;gap:6px}
+#tfAtlas section{display:grid;grid-template-columns:1fr clamp(240px,23vw,298px);gap:16px;min-height:0}
+#tfAtlas aside,.chartArea{border-radius:18px;border:1px solid var(--tg-edge);background:var(--tg-well);min-height:0;min-width:0}
+.chartArea{position:relative;overflow:hidden}
+.chartArea canvas{position:absolute;inset:0}
+.chartArea::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 32px var(--tg-well);pointer-events:none}
+.chartScale{position:absolute;bottom:12px;right:12px;background:var(--tg-glass-solid);border-radius:22px;padding:4px;z-index:1}
+.chartScale button{padding:5px 12px;margin:0 2px}
+.chartScale button:disabled{opacity:.55}
+#tfAtlas aside{padding:20px 15px 14px;display:flex;flex-direction:column}
+#tfAtlas aside small{color:var(--tg-aqua);text-transform:uppercase;letter-spacing:.18em;font-size:12px}
+#tfAtlas h3{margin:6px 0 16px}
+#tfAtlas .chartHere{background:var(--tg-primary);display:flex;align-items:center;justify-content:center;gap:6px}
+.chartList{overflow:auto;margin-top:14px;flex:1;scrollbar-width:thin;scrollbar-color:var(--tg-edge) transparent}
+#tfAtlas .chartList button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--tg-row-edge);border-radius:8px;padding:10px 7px;box-shadow:none;background:transparent}
+#tfAtlas .chartList button:is(.marked,:hover){background:var(--tg-row)}
+#tfAtlas .chartList button:disabled{cursor:default}
+#tfAtlas .chartList svg{color:var(--pin);width:24px;height:24px;flex:none}
+#tfAtlas em{display:block;color:var(--tg-ink-2);font:700 13px Nunito,sans-serif}
+#tfAtlas p{font-size:14px;color:var(--tg-gold);margin:10px 0 0;padding-top:16px;background:var(--tg-crown);text-align:center}
+#tfAtlas footer{font-size:14px;color:var(--tg-ink-2)}
+@media(max-height:660px){
+ #tfAtlas .chartGlass{grid-template-rows:60px 1fr 38px}
+ #tfAtlas aside{padding:12px}
+ #tfAtlas h3{font-size:22px}
+}

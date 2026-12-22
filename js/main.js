@@ -1,3 +1,4 @@
+import {createAtlas} from './map/atlas.js'; // MAP: shared charts
 // STONES: item pictures are drawn by js/stones/bagUi.js now
 // Tidefall main game: player, input, enemies, boss, combat, loot, inventory, UI and the game loop.
 // GRAPHICS: session independent visual settings and wind.
@@ -135,7 +136,9 @@ cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||held;}if(steer&&held)steer={clientX:e.clientX,clientY:e.clientY};if(held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;held=false;});
 const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(running||inv.classList.contains('open'))){hubKey(hk);return;}if(!running)return;graphicsKey(e,toast);if(kl==='m'){$('sndBtn').textContent=(cycleVolume(),volumeLabel());return;}if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(running||inv.classList.contains('open'))){hubKey(hk);return;}if(!running)return;graphicsKey(e,toast);
+  if(kl==='n'){cycleVolume();sndLabel();return;} // MAP: M opens the map
+  if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());
 
@@ -750,7 +753,11 @@ addEventListener('beforeunload',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow();});
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
+const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>hero, // MAP:
+  ready:()=>running&&!!hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
+  pause:on=>{paused=on;running=!on&&!!hero&&!st.dead;if(on)saveNow();}}); // MAP:
 const vale=ZONE.openVale?(await import("./bellwake/vale.js")).createVale({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+  atlas, // MAP: give the chart access to this journey
   hero:()=>hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);moving=held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
@@ -790,7 +797,9 @@ if(vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OP
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 const potCdEl=$('aP').querySelector('.cd');const cdEls={};for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 
-function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
+function frame(){const dt=Math.min(clock.getDelta(),.05);
+  if(atlas?.isOpen()){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
+  t+=dt;
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(running&&hero){hero.playTime=(hero.playTime||0)+dt;saveT-=dt;if(saveT<=0||saveSoon)saveNow();}
   if(running&&!st.dead){
@@ -899,6 +908,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);t+=dt;
     travel.poll();
   }
   // fx
+  atlas?.update(t); // MAP: sample after movement
   engine.update(dt);if(running&&!paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(godMode&&!st.dead)st.hp=st.maxHp;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}

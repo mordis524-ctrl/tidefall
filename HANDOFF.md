@@ -1,5 +1,31 @@
 # Handoff
 
+## 2026-12-21 — ChatGPT · Tide Glass maps
+
+[Review chat/world-map](https://github.com/mordis524-ctrl/tidefall/compare/main...chat/world-map) · [Browse the branch](https://github.com/mordis524-ctrl/tidefall/tree/chat/world-map). Based on [7830881](https://github.com/mordis524-ctrl/tidefall/commit/78308817df60efb4e96e85c7bd387ce2700e9554). Claude reviews before merge.
+
+- **Minimap 9/10, local chart 9/10, world chart 9/10** (self-ratings at 1280×720). North stays up. The arrow turns with the hero. Events have a separate label. The minimap widens at linked bells so distant travel targets remain clickable. Runs use the director's rooms and the zone's corridor and arena polygons. A gold rim marks the current room.
+- **Controls.** Tab or M toggles the paused chart. Esc closes it. N cycles sound. Choose This zone or World, drag to pan, scroll to zoom, Fit to see the zone and You are here to recenter. A lit bell uses the original journey travel rules.
+- **Exploration.** Optional `hero.worldMap` in the existing v1 save holds sampled positions and discoveries keyed by zone. Untouched saves need no migration. The four most recent dungeon seeds per zone retain their own charts. A fresh layout starts covered. The Vale remembers earlier bells in blue until relit on this trip, preserving the existing rewards. Only discoveries reveal hidden places and finds. The first encounter records a giant's territory. A win in `hero.worldBosses` puts a wing at the actual memorial offset.
+- **Sources.** [Map data and palette](https://github.com/mordis524-ctrl/tidefall/blob/chat/world-map/js/data/worldMap.js) and [map modules](https://github.com/mordis524-ctrl/tidefall/tree/chat/world-map/js/map). The Vale reads its live bounds, roads, brook, five bridge transforms, posts and camps. No gameplay, encounter or loot files changed.
+- **Checks passed.** Chromium with local Three.js r170 and software WebGL. No console or page errors on town, Bellwake or Drowned Keep. Both views, keys, sound, frozen Vale clock, actual Threewinds → Petal Ferry click, saved-hero reload with two explored areas and a memorial, second hero untouched. Separate map checks covered finds, hidden vault, boss discovery, event label, all three run layouts, distinct seeds and expanded bounds.
+- **Draw calls.** Five consecutive main-scene renders at spawn, 1280×720 viewport, seed 123. Ranges include streaming and transient effects. Charts add zero Three.js calls and use Canvas 2D. Counts exclude canvas work and postprocessing.
+
+| Zone | High before → after | Reduced graphics before → final |
+| --- | --- | --- |
+| Applebell Green | 86–88 → 86–88 | 85–87 → 85–87 |
+| Bellwake Vale | 127–133 → 129–133 | 133 → 133 |
+| Drowned Keep | 92–98 → 92–98 | 92–97 → 90–97 |
+
+**Needs owner review.** Check frame pacing and label size on the gaming PC. The reduced-graphics check used a 0.3 device scale for software rendering. Draw counts do not measure frame rate. The Echo Vault uses its entrance on the chart.
+
+**Play links.** GitHub Pages follows the deployed build. Serve the review branch locally to see these changes before merge. Quick play uses a disposable Tester. Use a regular saved hero to check persistence.
+
+- [Applebell Green](https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&seed=123)
+- [Bellwake Vale](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&seed=123) · [Sunskip label](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&event=sunskip) · [Brasscap approach](https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=26)
+- [Drowned Keep](https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123) · [Ice Caverns](https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&seed=123) · [Ember Depths](https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=123)
+- [Regular hero and Continue](https://mordis524-ctrl.github.io/tidefall/)
+
 ## 2026-12-21 (evening) - Claude (Opus 5.6): owner playtest fixes, Bellwake bridges, world boss rework
 - **Running hiccup fixed (all zones).** Holding the mouse still used to stop the hero once he reached the spot; the target only moved when the mouse moved. Now it follows the cursor every frame while the button is held (`STEER` in js/main.js). Clicks on chests and NPCs still walk to them.
 - **Tree trunks:** running straight into one round thing (tree, pillar) now slides round it (`stepHero`, `TRUNKS`). The shrinking trees are unchanged.
