@@ -11,6 +11,7 @@ import { stoneTipHtml, renderWeapon, renderPouch, renderBook, checkStoneword } f
 import { picture } from '../itemArt.js';
 import { stonePicture } from './stoneArt.js';
 import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
+import { createBagStage } from '../items3d/bagStage.js';   // 3D ITEM: the weapon turns in its hover card (switch: js/data/itemShow.js)
 import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
 import { STONES, parseKey } from '../data/tidestones.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
@@ -27,13 +28,13 @@ export function createBag(deps) {
   const { st } = deps;
   const fresh = new Set();   // items that just arrived from the treasure: they glow in the bag for a few seconds
   let tab = 'bag';
-  const tip = $('tip');
+  const tip = $('tip'), view = createBagStage();
   const stats = deps.stats ? createStatsPanel(deps.stats) : null;   // STATS: deps.stats = statsInfo() in js/main.js
 
   // ---- tooltip ----
   function moveTip(e) { const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
-  function hideTip() { tip.style.display = 'none'; }
-  function showHtml(h, e, color, pic) { tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
+  function hideTip() { tip.style.display = 'none'; view.hide(); }
+  function showHtml(h, e, color, pic) { view.hide(); tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
   const statRows = it => Object.entries(it.stats || {}).filter(([k]) => STAT[k]).map(([k, v], i) => `<div class="${i ? 'a' : 's'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');
   function socketsLine(it) {
     if (!it.sockets) return '';
@@ -57,7 +58,10 @@ export function createBag(deps) {
       h += `<hr><div class="t">${eq ? 'Compared to your weapon' : 'You have no weapon equipped'}</div>${rows}`;
     }
     if (it.flavor) h += `<div class="f">${it.flavor}</div>`;
-    showHtml(h, e, R0.c, picture(it));
+    const pic = picture(it);
+    if (!view.can(it)) return showHtml(h, e, R0.c, pic);
+    const box = document.createElement('div'); box.className = 'tip3d'; box.style.setProperty('--glint', R0.c); box.append(pic);   // the picture shows until the 3D weapon is in
+    showHtml(h, e, R0.c, box); view.show(it, box);
   }
   addEventListener('pointermove', e => { if (tip.style.display === 'block') moveTip(e); });
   const tipApi = { show: (html, e, color) => showHtml(html, e, color), hide: hideTip };
@@ -91,7 +95,7 @@ export function createBag(deps) {
   // ---- drawing ----
   function slotBtn(it) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (it ? '' : ' empty');
-    if (it) { b.dataset.rarity = it.rar; b.append(picture(it)); const c = RAR[it.rar]?.c || '#fff'; b.style.borderColor = c; b.style.boxShadow = `inset 0 0 14px ${c}66`; b.setAttribute('aria-label', it.name);
+    if (it) { b.dataset.rarity = it.rar; b.append(picture(it)); const c = RAR[it.rar]?.c || '#fff'; b.style.setProperty('--glint', c); b.style.borderColor = c; b.style.boxShadow = `inset 0 0 14px ${c}66`; b.setAttribute('aria-label', it.name);
       if (it.sockets) b.setAttribute('aria-label', `${it.name}, ${(it.stones || []).filter(Boolean).length} of ${it.sockets} sockets filled`);   // the dots themselves come with picture() (js/itemArt.js)
     }
     return b;
@@ -121,7 +125,9 @@ export function createBag(deps) {
           b.addEventListener('contextmenu', e => { e.preventDefault(); st.inv.splice(i, 1); deps.drop(it); render(); hideTip(); });
           b.addEventListener('pointerenter', e => { showTip(it, e, true); stats?.preview(it); });
           b.addEventListener('pointerleave', () => { hideTip(); stats?.preview(null); });
-          b.addEventListener('focus', () => stats?.preview(it)); b.addEventListener('blur', () => stats?.preview(null));
+          // keyboard: a focused weapon opens the same card beside its slot
+          b.addEventListener('focus', () => { stats?.preview(it); if (b.matches(':focus-visible')) { const r = b.getBoundingClientRect(); showTip(it, { clientX: r.right, clientY: r.top }, true); } });
+          b.addEventListener('blur', () => { stats?.preview(null); hideTip(); });
         }
         bag.appendChild(b);
       }
@@ -133,5 +139,5 @@ export function createBag(deps) {
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
-  return { render, showTip, hideTip, settleGear, fresh, ctx, setTab(t) { tab = t; } };
+  return { render, showTip, hideTip, close3d: view.dispose, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
 }
