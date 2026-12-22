@@ -12,6 +12,7 @@ import { nodeState, passivesFor, tree } from './skillTree.js';
 import { values } from './skills.js';
 import { lineOf, formOf, LINE_RULES } from './data/classLines.js';
 import { nextStep } from './looks/heroLooks.js';
+import { keyLabel } from './controls/scheme.js';   // WASD: key names of the chosen mode
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
@@ -20,7 +21,6 @@ const FIELDS = { damageMultiplier: ['Damage', 'pct'], damageMultiplierPerTick: [
   arcDegrees: ['Swing width', '°'], cooldownSeconds: ['Cooldown', ' s'], durationSeconds: ['Duration', ' s'], selfBuffSeconds: ['Damage boost', ' s'],
   stunSeconds: ['Stun', ' s'], moveSpeedMps: ['Speed', ''], count: ['Minions', ''] };
 const fmt = (k, v) => FIELDS[k][1] === 'pct' ? Math.round(v * 100) + '%' : String(Number((+v).toFixed(2))) + FIELDS[k][1];
-const KEYNAME = k => k === 'S' ? 'Space' : k;
 const touch = () => !matchMedia('(hover:hover)').matches;
 // the owner's painted icon when there is one, else the ability's older picture (other classes, until theirs are painted)
 const abilityPic = id => SKILL_ICONS[id] ? skillIconUrl(SKILL_ICONS[id]) : `assets/icons/${ABILITIES[id].icon}.png`;
@@ -137,7 +137,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     if (n.kind === 'base') {
       gem(g, x, y, 40, true, false); icon(g, x, y, 26, abilityPic(n.id), true);
       const kw = n.key === 'S' ? 56 : 24, kx = x + 30, ky = y + 22;
-      el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = KEYNAME(n.key);
+      el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = keyLabel(n.key);
       el('text', { x, y: y + 66, class: 'stLbl' }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 48, class: 'stHit' }, g);
     } else if (n.kind === 'ult') {
@@ -202,7 +202,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     if (n.kind === 'base' || n.kind === 'ult') {
       const v = values(h, n.id), keys = Object.keys(v).filter(k => FIELDS[k]).slice(0, 4);
       const awName = t.aw[n.id] != null ? AWAKENINGS[n.id]?.[t.aw[n.id]]?.name : null;
-      return { kind: n.kind === 'ult' ? 'Ultimate (R)' : `Ability (${KEYNAME(n.key)})`, name: awName || a.name,
+      return { kind: n.kind === 'ult' ? 'Ultimate (R)' : `Ability (${keyLabel(n.key)})`, name: awName || a.name,
         text: (n.kind === 'ult' ? 'Grows with your class: it Awakens with your class path at level ' + LINE_RULES.advanceLevel + ' and reaches its Apex when you evolve at ' + LINE_RULES.evolveLevel + '.' : 'Rank it up, then pick one of two Awakenings that change how it works.'),
         st: `Rank ${p.ranks[n.id] || 0} of ${R.maxRank}`, stats: keys.map(k => `${FIELDS[k][0]} ${fmt(k, v[k])}`) };
     }

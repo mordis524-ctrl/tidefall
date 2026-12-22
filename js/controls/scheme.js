@@ -1,0 +1,32 @@
+// WASD: which way of moving is on (js/data/controls.js). A machine preference like js/graphics/preferences.js: it stays
+// outside the hero saves. ?wasd on a link turns WASD on for that visit without saving it (?wasd=0: click to move).
+import { DEFAULT_SCHEME, SCHEMES } from '../data/controls.js';
+
+const key = 'tf_controls', listeners = [];
+let id = DEFAULT_SCHEME;
+try { const saved = localStorage.getItem(key); if (Object.hasOwn(SCHEMES, saved)) id = saved; } catch { /* storage may be disabled */ }
+const trial = new URLSearchParams(location.search).get('wasd');
+if (trial !== null) id = trial === '0' ? 'click' : 'wasd';
+
+export const schemeId = () => id;
+export const scheme = () => SCHEMES[id];
+export const isWasd = () => id === 'wasd';
+// The key that casts an ability slot right now, as the player reads it: 'W' -> 'F' in WASD mode, 'S' -> 'Space'.
+export const keyLabel = slot => SCHEMES[id].labels[slot] ?? slot;
+export const onScheme = fn => { listeners.push(fn); };
+// The player picked one in Settings: save it, and drop ?wasd from the address so the pick wins from now on.
+export function setScheme(next) {
+  if (!Object.hasOwn(SCHEMES, next)) return;
+  try { localStorage.setItem(key, next); } catch { /* session only */ }
+  const url = new URL(location.href);
+  if (url.searchParams.has('wasd')) { url.searchParams.delete('wasd'); history.replaceState(null, '', url); }
+  if (next === id) return;
+  id = next;
+  for (const fn of listeners) fn(id);
+}
+// Travelling loads a new page: a ?wasd test link stays on for the next zone.
+export function carryScheme(params) {
+  const v = new URLSearchParams(location.search).get('wasd');
+  if (v !== null) params.set('wasd', v);
+  return params;
+}

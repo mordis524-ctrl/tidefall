@@ -4,10 +4,12 @@ import { sfx } from '../audio.js';
 import * as THREE from 'three';
 import { circles, collide, walkable } from '../world.js';
 import { ward } from '../skills.js';
-import { G, aim, banner, damageEnemy, enemies, engine, hasAim, heroModel, minions, moveTo, player, souls, st, stones, tmpV, 
+import { isWasd } from '../controls/scheme.js';
+import { moveDir } from '../controls/moveKeys.js';
+import { G, aim, banner, damageEnemy, enemies, engine, hasAim, heroModel, minions, moveTo, player, refreshAim, souls, st, stones, tmpV, 
   toast, treeCombat, visuals } from './index.js';
 
-function facePoint(){if(hasAim&&!isTouch)return aim;let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
+function facePoint(){if(hasAim&&!isTouch){if(isWasd())refreshAim();return aim;}let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
 function inArc(e,ang,range,half){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,d=Math.hypot(dx,dz);if(d>range)return false;let da=Math.atan2(dx,dz)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<half||d<.8;}
 // LEVEL WALLS (Dec 21): one step of hero movement. Tries the full step, then each axis alone, so a diagonal walk into
@@ -34,7 +36,7 @@ export function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;c
     const p={x:to.x,z:to.z};collide(p,.45);if(!walkable(p.x,p.z)){p.x=from.x;p.z=from.z;}sfx('jump');player.rotation.y=ang;st.jump={from,to:new THREE.Vector3(p.x,0,p.z),t:0};}
   else if(eff==='rallyImpact'){st.buffA=a;sfx('warcry');const p=player.position;visuals.cast('R',player,a);
     for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds);st.buff=a.selfBuffSeconds;banner('War Cry!');}
-  else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);if(G.moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
+  else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);const keys=isWasd()&&moveDir();if(keys){dx=keys.x;dz=keys.z;}/* WASD: dodge the way the keys point */else if(G.moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
     sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};G.moving=false;}
   else if(minions.handles(eff)){if(!minions.cast(a,fp))return;player.rotation.y=ang;st.swing=.25;}   // MINIONS: Necromancer kit
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}

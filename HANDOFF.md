@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-21 (night) - Claude (Opus 5.6): WASD option merged
+- **Settings, Movement: Click to move (default) or WASD.** Works at once, saved per machine. In WASD mode F casts the W ability, holding left click attacks the enemy nearest the cursor in range, clicks still walk to chests, villagers and loot. Click mode replays the same as before.
+- Settings is wider, with the controls list in two columns.
+- **Needs owner review:** feel of moving while attacking (no backpedal animation yet); G (graphics High/Low) sits next to F and could be pressed by accident.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&wasd
+
 ## 2026-12-21 (night) - Claude (Opus 5.6): js/main.js split into js/game/
 - **js/main.js (960 lines, 107 KB) is now 27 small files in `js/game/`**, the biggest about 9 KB. No gameplay change. File list and rules: AGENTS.md, file map. The split was done by a script that moved each piece whole, so comments and tags (`// SOULS:`, `// RUNS:`...) are all still there.
 - **How it was checked:** old and new game replayed the same scripted 10 to 25 second fights with the same clock and random numbers in 8 scenes (Keep run, waves, Captain, Frost Troll, Ember with a Necromancer, Bellwake by Brasscap, town, Ice with a Mage). Health, XP, gold, kills, cooldowns, and hero and enemy positions match; the leftover differences are 0.1 mm rounding, or ones that two runs of the old game also show. Also: builder, Grip and Pose editors, Lab, a new hero saved, reloaded and continued. No page errors.

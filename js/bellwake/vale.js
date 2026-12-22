@@ -9,7 +9,7 @@ import {court,perches} from '../data/larkglass.js';
 import {castle,reserved,lanternTrees} from './larkglass.js';
 import {DOORS} from '../data/bellwakeDoors.js';
 import {doorways} from './doors.js';
-import {village} from './story.js';
+import {village,folk,letters} from './story.js';
 import {villageLooks,clearVillage} from './villageLooks.js';
 import {dialogue} from './dialogue.js';
 import {eventLooks} from './eventLooks.js';
@@ -232,6 +232,7 @@ export function createVale(env){
   let review=query.has('play')&&starts.get(query.get('valeSpot'));
   globalThis.tfVale={player,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
+    people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
     vista:vista.frame,restore:vista.restore,
     pollDoors:doors.poll,
     cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,

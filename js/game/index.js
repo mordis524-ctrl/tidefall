@@ -16,6 +16,7 @@ export * from './heroStats.js';       // The hero's numbers
 export * from './loot.js';            // Things on the ground
 export * from './bagScreen.js';       // The Bag window, the hero window in it, the boss treasure reveal, the boss chest and the blue butterfly
 export * from './heroMoves.js';       // Aiming, walking along walls, the safety fence, and cast()
+export * from './wasd.js';            // WASD movement mode (Settings)
 export * from './session.js';         // Heroes and runs
 export * from './hubScreens.js';      // The inventory hub tabs
 export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do

@@ -15,6 +15,7 @@ const FULL = new Set(['title', 'classPick', 'create', 'select']);   // screens t
 const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: screens shown over the 3D title scene (create shows the hero in the world)
 
 // Class list (js/data/classes.js); each class is the start of a class line (js/data/classLines.js).
+import { initControls } from './controls/controlsUi.js';   // WASD: the Movement choice in Settings
 import {CLASSES} from './data/classes.js';
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
 // Each class card's drawn glyph (js/ui/icons.js).
@@ -154,6 +155,7 @@ function onEsc() {
 export function initMenus(h) {
   hooks = h;
   initTideGlass();   // TIDEGLASS
+  initControls();   // WASD: Movement choice, controls list, ability bar key names
   document.addEventListener('click', e => {
     if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('ribbon');
   }, true);

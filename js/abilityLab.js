@@ -3,6 +3,7 @@
 // Level 1 = the ability as learned; levels 2-4 = after rank 1-3. A number set on a level carries on to higher levels
 // unless a higher level sets it again (same rule as the rank patches in abilityUpgrades.js).
 import * as THREE from 'three';
+import { keyLabel } from './controls/scheme.js';   // WASD: the key names of the chosen mode
 import { ABILITIES } from './data/abilityUpgrades.js';
 import { ANIMATIONS } from './data/animations.js';
 import { CLASSES } from './data/classes.js';
@@ -90,7 +91,7 @@ export function openAbilityLab({ hero, kit, refresh, cast, dummies, toast }) {
     top.append(el('span', '', 'Class'), clsSel); box.append(top);
     const keys = el('div', 'labKeys');
     for (const k of KEYS) {
-      const id = keyOf()[k], b = el('button', id === current ? 'on' : '', k + ' · ' + ABILITIES[id].name);
+      const id = keyOf()[k], b = el('button', id === current ? 'on' : '', keyLabel(k) + ' · ' + ABILITIES[id].name);
       b.onclick = () => { current = id; level = 1; setRankFor(id); draw(); }; keys.append(b);
     }
     box.append(keys);
@@ -106,10 +107,10 @@ export function openAbilityLab({ hero, kit, refresh, cast, dummies, toast }) {
     const onKey = KEYS.find(k => keyOf()[k] === current);
     const row = el('div', 'labBar');
     if (onKey) {
-      const go = el('button', 'labGo', `Cast at dummy (${onKey})`); go.onclick = () => cast(onKey); row.append(go);
+      const go = el('button', 'labGo', `Cast at dummy (${keyLabel(onKey)})`); go.onclick = () => cast(onKey); row.append(go);
     } else {
       const put = el('select'); put.add(new Option('Put on key…', ''));
-      for (const k of KEYS) put.add(new Option(k + ' (replaces ' + ABILITIES[CLASSES[cls()].loadout[k]].name + ')', k));
+      for (const k of KEYS) put.add(new Option(keyLabel(k) + ' (replaces ' + ABILITIES[CLASSES[cls()].loadout[k]].name + ')', k));
       put.onchange = () => { if (!put.value) return; CLASSES[cls()].loadout[put.value] = current; changed.loadout = true; setRankFor(current); draw(); };
       row.append(put);
     }
@@ -195,7 +196,7 @@ export function openAbilityLab({ hero, kit, refresh, cast, dummies, toast }) {
       if (!confirm('Remove every Ability Lab change and reload?')) return; saveLab({}); location.reload();
     };
     foot.append(save, copy, reset, resetAll); card.append(foot);
-    card.append(el('small', 'labNote', 'Changes play right away. Save keeps them for the real game in this browser. Q W E R also cast.'));
+    card.append(el('small', 'labNote', 'Changes play right away. Save keeps them for the real game in this browser. ' + KEYS.map(keyLabel).join(' ') + ' also cast.'));
     box.append(card);
   }
   setRankFor(current); draw();
