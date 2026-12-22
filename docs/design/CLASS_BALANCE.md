@@ -78,9 +78,9 @@ New hero-state fields (added, none renamed): `st.base` (the class part), `st.cri
 | Warrior | 1 | 200 | 28 | 12% | 1.8 | +0% | +0% | 2 | 0% | 0 | 1 |
 | Warrior | 20 | 675 | 110 | 13.5% | 1.8 | +0% | +0% | 3.5 | 4.9% | 0 | 1 |
 | Warrior | 40 | 1175 | 196 | 15.1% | 1.8 | +0% | +0% | 5 | 10.1% | 0 | 1 |
-| Rogue | 1 | 165 | 24 | 18% | 2.0 | +12% | +8% | 1.7 | 0% | 0 | 1 |
-| Rogue | 20 | 507 | 89 | 24.8% | 2.15 | +18.8% | +11.3% | 2.8 | 0% | 0 | 1 |
-| Rogue | 40 | 867 | 157 | 32% | 2.3 | +24.1% | +13.9% | 4 | 0% | 0 | 1 |
+| Rogue | 1 | 180 | 26 | 18% | 2.0 | +12% | +8% | 1.7 | 0% | 0 | 1 |
+| Rogue | 20 | 560 | 96 | 24.8% | 2.15 | +18.8% | +11.3% | 2.8 | 0% | 0 | 1 |
+| Rogue | 40 | 960 | 170 | 32% | 2.3 | +24.1% | +13.9% | 4 | 0% | 0 | 1 |
 | Ranger | 1 | 170 | 29 | 14% | 1.8 | −10% | +5% | 1.8 | 0% | 0 | 1 |
 | Ranger | 20 | 550 | 105 | 18% | 1.8 | −5.1% | +6.9% | 2.9 | 0% | 0 | 1 |
 | Ranger | 40 | 950 | 185 | 22.2% | 1.8 | +0.1% | +8.9% | 4 | 0% | 0 | 1 |
@@ -127,6 +127,11 @@ A bot attacks the nearest enemy with basic attacks only: no abilities, no dodge,
 | Summoner | 30 / 185 (reached level 2: 207 health) | — | no |
 
 Level-up was checked in play: Rogue 1 → 2 went to 183 health (165 + 18), and the Summoner went to 207 (185 + 22). The health bar refills.
+
+## Dungeon pass, Dec 21 (bot runs as a new hero)
+
+- Rogue: health 165 + 18 per level -> 180 + 20, damage 18 + 3.4 -> 20 + 3.7. It was the only class a careful bot could not get past the Keep's elite room with. The table above already shows the new numbers; the survival check below it is from the old ones.
+- Crimson Crab `frontArmor` .5 -> .6 (js/data/enemies.js): only the Warrior's jump flips crabs, so every other class always hits the shell.
 
 ## Notes and open points
 
