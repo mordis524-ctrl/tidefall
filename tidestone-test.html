@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidefall · The Stonecutter</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#243353,#12152c 74%) fixed;color:#ffe9bb;margin:0;font:15px system-ui}
+main{max-width:1080px;padding:24px 32px;margin:auto}header,nav{display:flex;align-items:center;gap:10px}header{justify-content:space-between}
+h1{font:normal 32px Georgia;margin:3px 0}small{color:#83dfd9;letter-spacing:3px}
+button{background:#21243e;color:#fbe4ba;border:1px solid #897059;border-radius:20px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#ffda90;color:#2d1c37}
+section{display:grid;grid-template-columns:repeat(6,minmax(112px,1fr));gap:12px;margin-top:16px}
+article{text-align:center;border-top:1px solid #efc47766;background:#2e36585e;padding:8px 0 4px;border-radius:10px}
+h2{font:20px Georgia;margin:0 0 6px}figure{margin:0;display:grid;grid-template-columns:26px var(--size,60px);place-content:center;align-items:center;gap:10px;padding:2px}
+figure:nth-child(even){background:#0e153334}figcaption{font:16px Georgia;color:#dbc299}
+span{display:grid;width:var(--size,60px);aspect-ratio:1;place-items:center;position:relative;filter:drop-shadow(0 3px 3px #0d0b24)}
+img,canvas,svg{width:100%;grid-area:1/1;display:block}
+svg{width:var(--symbol);filter:drop-shadow(0 1px 1px #130d33)}
+figure:nth-of-type(2) svg{transform:translateY(-18%)}
+.hide svg{display:none}.large{--size:144px}.large section{grid-template-columns:repeat(4,1fr)}
+p{color:#b7cfdd;margin:6px 0 10px}button:focus-visible{outline:3px solid cyan}
+</style>
+<main>
+<header><div><small>TIDEFALL &nbsp; / &nbsp; ART REVIEW</small><h1>The Stonecutter</h1></div>
+<nav><button id="size" aria-pressed="false">Enlarge</button><button id="symbols" aria-pressed="true">Symbols</button></nav></header>
+<p>Compare ranks I–V at Bag size (60 px). Toggle symbols to inspect the facets.</p>
+<section></section>
+</main>
+<script type="module">
+import { STONES, STONE_ORDER, ROMAN, MAX_RANK } from './js/data/tidestones.js';
+import { iconInner } from './js/ui/icons.js';
+const grid=document.querySelector('section');
+const load=async src=>{const img=new Image();img.src=src;await img.decode();return img};
+async function show(){
+  const art=await Promise.all(Array.from({length:MAX_RANK},(_,i)=>{
+    const stem='./assets/models/blender/tidestone_'+(i+1);
+    return Promise.all([load(stem+'_setting.png'),load(stem+'_crystal.png')]);
+  }));
+  for(const id of STONE_ORDER){
+    const {name,color,icon}=STONES[id],tile=document.createElement('article');
+    tile.innerHTML='<h2>'+name+'</h2>';
+    for(const [i,[setting,crystal]] of art.entries()){
+      const figure=document.createElement('figure'),span=document.createElement('span');
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+      const ctx=canvas.getContext('2d');ctx.drawImage(crystal,0,0);
+      const im=ctx.getImageData(0,0,256,256),rgb=color.match(/\w\w/g).map(v=>parseInt(v,16));
+      // Preserve deep shadows and let the highest facets catch warm white.
+      for(let j=0;j<im.data.length;j+=4){
+        const t=im.data[j]/255;
+        for(let k=0;k<3;k++)im.data[j+k]=t<.7?rgb[k]*t/.7:rgb[k]+(255-rgb[k])*(t-.7)/.3;
+      }
+      ctx.putImageData(im,0,0);span.append(setting.cloneNode(),canvas);
+      span.style.setProperty('--symbol',[34,37,42,42,38][i]+'%');
+      span.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true">'+
+        iconInner(icon,{ink:'#fffbe9',halo:'#221438',haloA:1,tint:.4})+'</svg>');
+      figure.innerHTML='<figcaption>'+ROMAN[i+1]+'</figcaption>';
+      figure.append(span);tile.append(figure);
+    }
+    grid.append(tile);
+  }
+}
+for(const [id,cls] of [['size','large'],['symbols','hide']]){
+  const button=document.getElementById(id);
+  button.onclick=()=>{document.body.classList.toggle(cls);button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')!=='true')};
+}
+show().catch(err=>{grid.textContent='Could not load the art. '+err.message;throw err});
+</script>
+</html>
