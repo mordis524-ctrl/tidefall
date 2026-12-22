@@ -1,16 +1,19 @@
 // Mouse and keyboard: click to move, hold to attack, zoom, ability keys, menu keys.
+import { SCHEMES } from '../data/controls.js';
+import { isWasd } from '../controls/scheme.js';
 import { graphicsKey } from '../graphics/preferences.js';
 import { menuOpen, openPause } from '../menus.js';
 import { $, camera, renderer, scene } from '../core.js';
 import { cycleVolume } from '../audio.js';
 import * as THREE from 'three';
 import { EDITING, G, HUB_KEYS, bossChest, butterfly, cast, drink, enemies, hubKey, inv, looks, player, sndLabel, st, toast, 
-  toggleInv } from './index.js';
+  toggleInv, wasdKey, wasdPress } from './index.js';
 
 // ================= input =================
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
 export const moveTo=new THREE.Vector3().copy(player.position);
 export let steer=null;
+export const dropSteer=()=>{steer=null;};   // WASD: switching modes
 export const aim=new THREE.Vector3();
 export let hasAim=false;
 export function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(gplane,hit)?hit:null;}
@@ -18,28 +21,33 @@ export const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Ma
 marker.position.y=.06;
 scene.add(marker);
 export function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
-function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
+export function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);G.moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
   if(first){if(looks.clickAt?.(e.clientX,e.clientY,camera,p)){const n=looks.npcSpot();st.target=null;moveTo.set(n.x,0,n.z);G.moving=true;return;}looks.cancelTalk?.();}   // LOOKS: click the Class Master = walk over and talk (bumping him does nothing)
+  if(isWasd()){if(first)wasdPress(p);return;}   // WASD: a click fights or walks to a chest or villager, never to bare ground
   if(first){const en=pickEnemy(p);if(en){st.target=en;G.moving=false;steer={clientX:e.clientX,clientY:e.clientY};return;}}
   if(st.target&&!first)return;
   st.target=null;moveTo.copy(p);G.moving=true;steer={clientX:e.clientX,clientY:e.clientY};if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
 const cv=renderer.domElement;
+// WASD: the hero moves under a still mouse, so the aim point is worked out again from where the cursor is on screen.
+let cursor=null;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')cursor={clientX:e.clientX,clientY:e.clientY};},true);
+export function refreshAim(){const p=cursor&&ground(cursor);if(p)aim.copy(p);}
 export let zoom=1;
 try{zoom=+localStorage.getItem('tf_zoom')||1;}catch(e){}
 const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('tf_zoom',zoom);}catch(e){}};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(EDITING)return;setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
 const touches=new Map();
 let pinchD=0;
-cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);G.held=false;G.moving=false;return;}if(st.dead)return;G.held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
+cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);G.held=false;G.moving=false;return;}if(st.dead||(isWasd()&&e.button))return;/* WASD: left button only */G.held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||G.held;}if(steer&&G.held)steer={clientX:e.clientX,clientY:e.clientY};if(G.held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;G.held=false;});
-const keyMap={q:'Q',w:'W',e:'E',r:'R',' ':'S'};
-addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(G.running&&!st.dead)openPause();return;}const hk=HUB_KEYS[kl];if(hk&&(G.running||inv.classList.contains('open'))){hubKey(hk);return;}if(!G.running)return;graphicsKey(e,toast);
+const keyMap=SCHEMES.click.abilities;
+addEventListener('keydown',e=>{if(EDITING||menuOpen()||$('treasure').open)return;const kl=e.key.toLowerCase();if(kl==='escape'){if(inv.classList.contains('open'))toggleInv(false);else if(G.running&&!st.dead)openPause();return;}if(G.running&&wasdKey(e))return;/* WASD */const hk=HUB_KEYS[kl];if(hk&&(G.running||inv.classList.contains('open'))){hubKey(hk);return;}if(!G.running)return;graphicsKey(e,toast);
   if(kl==='n'){cycleVolume();sndLabel();return;} // MAP: M opens the map
-  if(e.key==='2'){drink();return;}const k=keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
+  if(e.key==='2'){drink();return;}const k=!isWasd()&&keyMap[e.key.toLowerCase()];if(k){e.preventDefault();cast(k);}});
 for(const k of ['Q','W','E','R','S'])$('a'+k).addEventListener('click',()=>cast(k));
 $('aP').addEventListener('click',()=>drink());

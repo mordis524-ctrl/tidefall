@@ -178,20 +178,11 @@
     <input id="musR" type="range" min="0" max="100" step="5">
     <button id="musMute" type="button" class="alt">Music: on</button>
     <div class="lbl">Music made with Suno</div>
+    <!-- WASD: js/controls/controlsUi.js fills both from js/data/controls.js -->
+    <div class="lbl">Movement</div>
+    <div class="row" id="moveMode" role="group" aria-label="Movement"></div>
     <div class="lbl">Controls</div>
-    <div class="keys">
-      <span>Move</span><b>Hold left click on the ground</b>
-      <span>Attack</span><b>Click or hold on an enemy</b>
-      <span>Cleave · Spin · Jump · War Cry</span><b>Q · W · E · R</b>
-      <span>Dodge</span><b>Space</b>
-      <span>Potion</span><b>2</b>
-      <span>Bag and gear</span><b>I</b>
-      <span>Pick up loot</span><b>Click its name</b>
-      <span>Zoom</span><b>Mouse wheel</b>
-      <span>Map</span><b>Tab or M</b>
-      <span>Sound volume</span><b>N</b>
-      <span>Pause</span><b>Esc</b>
-    </div>
+    <div class="keys" id="keyList"></div>
     <button id="setBack" type="button">Back</button>
   </div>
 </div>

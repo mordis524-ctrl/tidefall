@@ -233,3 +233,12 @@ html body:not(#_) #inv .pack h3{background:none;-webkit-background-clip:border-b
  color:#ffe3a0;-webkit-text-fill-color:#ffe3a0;text-shadow:0 1px 0 #06142b,0 2px 3px #000a;-webkit-font-smoothing:antialiased}
 html body:not(#_) #inv .pack h3 #bagN{font:800 clamp(17px,1.15vw,21px)/1 Nunito,sans-serif;color:#d8f4ef;-webkit-text-fill-color:#d8f4ef;
  text-shadow:0 1px 0 #06142b;letter-spacing:.02em}
+
+/* WASD: the Movement choice in Settings, and the controls list in two columns so the page still fits without scrolling */
+#settings #moveMode{margin:0;gap:12px}
+#settings #keyList{grid-template-columns:1fr}
+#settings #keyList div{display:flex;justify-content:space-between;gap:12px}
+@media (min-width:900px){
+ #settings .panel{width:min(880px,92vw)}
+ #settings #keyList{grid-template-columns:1fr 1fr;column-gap:36px}
+}

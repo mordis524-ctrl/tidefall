@@ -8,6 +8,7 @@ import { TIERS } from './data/scaling.js';   // SCALING: the Normal / Hard toggl
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
 import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
+import { carryScheme } from './controls/scheme.js';   // WASD:
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
 export const TOWN_ID='applebellGreen';
@@ -23,6 +24,7 @@ export function isUnlocked(id,h){
 export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
   if(heroId)p.set('travel',heroId);else p.set('play','');
+  carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }
 // Use the saved ID, not the last-selected hero, and consume the arrival flag.

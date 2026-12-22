@@ -8,6 +8,7 @@ import { altarHint, refreshBonuses } from '../souls/soulState.js';
 import { loadout, refund, slotsFor, syncSkills } from '../skills.js';
 import { renderTree } from '../skillTreeUi.js';
 import { learn as learnNode, takeBack as takeBackNode } from '../skillTree.js';
+import { keyLabel } from '../controls/scheme.js';
 import { createHub } from '../hub.js';
 import { G, IS_TOWN, heroSnapshot, hideTip, inv, looks, minions, recalc, recalcStats, renderInv, saveNow, setActivePet, 
   setBarIcons, showSheetStage, st, stage, toast, toggleInv } from './index.js';
@@ -47,7 +48,7 @@ export function hubKey(tab){if(!inv.classList.contains('open'))openHub(tab);else
 // Minions tab: who is up right now and how many the hero can raise (living list from js/minions/minionRules.js)
 function renderMinionPage(){const box=$('minionsBody');if(!box||!G.hero)return;
   const k=G.kit||{},key=Object.keys(k).find(x=>k[x]?.effect==='raiseMinions'),army=Object.keys(k).find(x=>k[x]?.effect==='armyOfDead'),up=minions.rules.living();
-  const head=key?`<p class="mnHead"><b>${up.filter(m=>m.group==='q').length} of ${k[key].maxMinions??'?'}</b> skeletons raised<br><kbd>${key}</kbd> raises more${army?`, <kbd>${army}</kbd> calls the Army of the Dead`:''}</p>`
+  const head=key?`<p class="mnHead"><b>${up.filter(m=>m.group==='q').length} of ${k[key].maxMinions??'?'}</b> skeletons raised<br><kbd>${keyLabel(key)}</kbd> raises more${army?`, <kbd>${keyLabel(army)}</kbd> calls the Army of the Dead`:''}</p>`
     :`<p class="mnHead">Your class has no minions yet. The Necromancer line raises the dead.</p>`;
   const rows=up.map(m=>`<li><span class="mnName">${m.def.name}${m.rank?` <i>Rank ${m.rank+1}</i>`:''}</span><span class="mnBar"><span style="width:${Math.round(100*m.hp/m.max)}%"></span></span><span class="mnHp">${Math.ceil(m.hp)} / ${Math.round(m.max)}</span>${m.life!=null?`<span class="mnLife">${Math.ceil(m.life)}s</span>`:''}</li>`).join('');
   clearTimeout(renderMinionPage.t);if(G.hub?.tab==='minions'&&inv.classList.contains('open'))renderMinionPage.t=setTimeout(renderMinionPage,500);   // live health while the tab is open
