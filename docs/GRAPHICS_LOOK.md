@@ -9,7 +9,7 @@ The Drowned Keep uses cool stone, turquoise water, flowering banks and a compass
 - `js/data/zoneLooks.js` holds the two presets and reusable paints. `js/kit.js` and `js/kit/` apply them to kit builds.
 - `js/graphics/brush.js` and `materials.js` generate colourless texture detail and handle surfaces, wind, water and ice. `actors.js`, `js/models.js` and `js/heroModel.js` add a rim over the existing character materials.
 - `js/graphics/post.js` handles contact shading, shafts, bloom and grading. Painted zones use screen-colour buffers and a final grading pass without a second output transform. The title retains its own composer.
-- `js/main.js` wires in gameplay controls from `js/graphics/preferences.js`. **G** changes quality, **J** reduces shake and punch, **H** reduces flashes. The preferences use `tf_graphics` in local storage. Low skips bloom, ambient occlusion and shafts, hides the ambient motes and reduces effect particles.
+- `js/main.js` wires in gameplay controls from `js/graphics/preferences.js`. Quality (High / Low) is a row in Settings, **J** reduces shake and punch, **H** reduces flashes. The preferences use `tf_graphics` in local storage. Low skips bloom, ambient occlusion and shafts, hides the ambient motes and reduces effect particles.
 
 ### Give another zone a look
 

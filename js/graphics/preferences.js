@@ -11,11 +11,11 @@ export function toggleGraphics(k) {
   try { localStorage.setItem(key, JSON.stringify(graphics)); } catch { /* session only */ }
 }
 
-const keys = { g:'high', j:'reduceShake', h:'reduceFlash' };
+// High / Low is a row in Settings (js/graphics/settingsRow.js), not a key.
+const keys = { j:'reduceShake', h:'reduceFlash' };
 export function graphicsKey(event, toast) {
   const k = keys[event.key.toLowerCase()];
   if (!k || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
   toggleGraphics(k);
-  if (k === 'high') toast('Graphics · ' + (graphics.high ? 'High' : 'Low'));
-  else toast((k === 'reduceShake' ? 'Reduced shake' : 'Reduced flashes') + (graphics[k] ? ' on' : ' off'));
+  toast((k === 'reduceShake' ? 'Reduced shake' : 'Reduced flashes') + (graphics[k] ? ' on' : ' off'));
 }
