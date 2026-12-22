@@ -69,10 +69,11 @@ def main():
     want=None if job=='export' else [a.split(':')[0] for a in sys.argv[6:]]
     for k,c in bk.CLIPS.items():
         if want is None or k in want: R[k]=bk.solve(c)
-    pickle.dump({k:[{b:d[b] for b in d} for d in v] for k,v in R.items()},open(WK+name+'_anim.pkl','wb')) if job=='export' else None
+    # the game pins the sideways movement of any bone called hips (js/models.js), so ours is called pelvis
+    nm=lambda b:'pelvis' if b=='hips' else b;W={nm(b):v for b,v in W.items()};R={k:[{nm(b):m for b,m in d.items()} for d in v] for k,v in R.items()};BN=[(nm(n),p and nm(p),v) for n,p,v in bk.BONES]
     if not bk.BONES:
         ar,acts=None,{}
-    else: ar,acts=rig(ob,W,bk.BONES,R)
+    else: ar,acts=rig(ob,W,BN,R)
     print('rigged',round(time.time()-t,1),flush=True)
     if job=='export': export(name,D,sys.argv[3],int(sys.argv[4]) if len(sys.argv)>4 else 84,bk);return
     import addon_utils;addon_utils.enable('cycles');s=bpy.context.scene;H=ob['z'][1];stage(H);size,spp=int(sys.argv[4]),int(sys.argv[5]);s.render.engine='CYCLES';s.cycles.samples=spp;s.cycles.use_denoising=True;s.cycles.max_bounces=3;s.render.resolution_x=s.render.resolution_y=size;s.view_settings.view_transform='Standard'
