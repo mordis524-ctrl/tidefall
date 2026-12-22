@@ -146,7 +146,7 @@ def _spread(d):
             for s in 'LR': o[k.replace('*',s)]=(v,s=='R')
         else: o[k]=(v,False)
     return o
-def mirv(ch,v): v=np.asarray(v,float);return v*((-1,1,1) if ch.endswith(('.t','.w')) else (1,1,1) if ch.endswith('.s') else (1,-1,-1))
+def mirv(ch,v): v=np.asarray(v,float);return v*((-1,1,1) if ch.endswith(('.t','.w','.p')) else (1,1,1) if ch.endswith('.s') else (1,-1,-1))
 def solve(cl):
     PIV={n:np.array(v) for n,_,v in BONES};PAR={n:p for n,p,_ in BONES};ORD=[n for n,_,_ in BONES];n=cl['n'];loop=cl['loop'];HO={**HOLD,**cl.get('hold',{})}
     K={k:(keyed(v),m) for k,(v,m) in _spread(cl['keys']).items()};lo={i['lo'] for i in IKS.values()};en={i['end'] for i in IKS.values()};S={s[0]:s for s in SPR}
