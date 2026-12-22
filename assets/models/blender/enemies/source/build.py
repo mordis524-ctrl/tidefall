@@ -58,7 +58,7 @@ for n,p in P.items():
             Vw=xf(M,p['V']);tri=Vw[p['F']];r=np.random.default_rng(0);k=np.repeat(np.arange(len(tri)),10);u=r.random((len(k),2));u=np.where(u.sum(1)[:,None]>1,1-u,u);pt=(tri[k,0]+(tri[k,1]-tri[k,0])*u[:,:1]+(tri[k,2]-tri[k,0])*u[:,1:]).astype(F)
             nn=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-12;nn=nn*(np.sign(np.linalg.det(M[:3,:3])));dd,i=cKDTree(pt).query(q,workers=-1);sg=((q-pt[i])*nn[k[i]]).sum(1);d=np.where(sg<0,-np.minimum(dd,.05),dd)
         AOG[s]=np.minimum(AOG[s],d.reshape(gg[s].shape[:3]))
-if C.ground: AOG=np.minimum(AOG,gg[...,2])
+if C.ground: AOG=np.minimum(AOG,gg[...,2]-getattr(C,'gz',0.))
 def sampAO(pw_,nw):
     o=np.zeros(len(pw_),F);W_=0
     for d,wt in((.07,1.),(.14,.9),(.25,.7)):
