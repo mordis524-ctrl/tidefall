@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tidefall · Comet Mage study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#12162a;color:#fff8dc;font:14px system-ui}
+canvas{display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+nav,footer{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;flex-wrap:wrap;
+ justify-content:center;width:max-content;max-width:98%;background:#101930ee;border:1px solid #b48e4eab;box-shadow:0 4px 18px #080b1e55;border-radius:13px;padding:7px}
+nav{top:12px}footer{bottom:12px}
+strong{font: bold 17px Georgia;letter-spacing:.05em;padding:0 12px;color:#ffda8c}
+button{font:600 13px system-ui;background:#263753;border:1px solid #526787;color:#e7f4ff;padding:7px 10px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true],button:hover{color:#181c37;background:#ffda8c;border-color:#ffedae}
+label{display:flex;gap:4px;align-items:center;margin:0 6px}
+input{accent-color:#eabc63}
+#clips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.tag,#status{position:fixed;pointer-events:none;transform:translate(-50%,0);color:white;text-shadow:0 1px 3px #13112b;
+ background:#0b1538cc;border-radius:8px;font-size:13px;padding:4px 9px;white-space:nowrap}
+#status{top:46%;left:50%;font-size:16px;padding:14px}
+</style>
+<nav><strong>COMET MAGE</strong><div id="views"></div><div id="angles"></div>
+<label><input type="checkbox" id="staff" checked>Staff</label>
+<label><input type="checkbox" id="dye">Dye test</label></nav>
+<footer><div id="clips"></div><button id="toggle">Pause</button>
+<input aria-label="Clip position" id="time" type="range" min="0" max="1000" value="0"></footer>
+<div id="status">Loading the four models…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {renderer,scene,camera,sky,sun,hemi,M,toonOf,OL_WIDTH} from './js/core.js';
+import {MODELS,spawnModel,needModel,gltfLoader} from './js/models.js';
+import {equipWeapon,fistOf} from './js/weapons.js';
+import {dyeMap,lookMaterial,markHead} from './js/looks/dye.js';
+import {gamePost} from './js/graphics/post.js';
+import {actorMaterial,actorLight} from './js/graphics/actors.js';
+import {ZONE_LOOKS} from './js/data/zoneLooks.js';
+
+const $=id=>document.getElementById(id);
+const look=ZONE_LOOKS.drownedKeep;
+sun.color.set(look.sun.color);sun.intensity=look.sun.strength;
+hemi.color.set(look.fill.sky);hemi.groundColor.set(look.fill.ground);hemi.intensity=look.fill.strength;
+const post=gamePost(renderer,scene,camera,look);
+sun.position.set(-7,14,9);
+const floor=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),toonOf(M.floor));
+floor.receiveShadow=true;
+scene.add(floor);
+MODELS.cometMage={url:'assets/models/blender/heroes/mage.glb',height:1.9,glow:0x2e2e2e};
+const keys=['cometMage','heroMRobe','drownedGunner','barrelCrab'];
+const names=['Blender Mage','Current Mage','Puffer Gunner','Plunder Crab'];
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const button=(parent,label,run)=>{
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=run;
+  $(parent).append(b);
+  return b;
+};
+function select(parent,label){
+  for(const b of $(parent).children)b.setAttribute('aria-pressed',b.textContent===label);
+}
+async function start(){
+  keys.forEach(k=>needModel(k));
+  const map=dyeMap(keys[0]);
+  // A fresh loader result keeps even the source hip translations, before the
+  // game's clip cuts. The display group follows the hips to keep the mage in shot.
+  const {animations}=await gltfLoader.loadAsync(MODELS.heroSummoner.url);
+  for(let n=0;;n++){
+    const bad=keys.find(k=>MODELS[k].failed);
+    if(bad || n>600)throw Error('Could not load '+(bad||'models and dye maps'));
+    if(keys.every(k=>MODELS[k].ready)&&map.state!=='loading')break;
+    await wait(50);
+  }
+  const actors=keys.map((key,i)=>{
+    const p=spawnModel(key);
+    p.mixer.stopAllAction();
+    const turn=new T.Group();
+    turn.add(p.body);
+    scene.add(turn);
+    const tag=document.createElement('span');
+    tag.className='tag';
+    tag.textContent=names[i];
+    document.body.append(tag);
+    return {...p,turn,tag};
+  });
+  const hero=actors[0];
+  // Both heroes wear neutral wardrobe materials. This keeps the underlying
+  // light identical when toggling the four dye regions.
+  for(const p of actors.slice(0,2)){
+    markHead({scene:p.body});
+    p.body.traverse(o=>{
+      if(!o.isSkinnedMesh||o.userData.ol||!o.material.map)return;
+      o.material=lookMaterial(o.material,{});
+      actorMaterial(o.material);
+    });
+  }
+  const painted=[];
+  hero.body.traverse(o=>{
+    if(!o.isSkinnedMesh||!o.material.map||o.userData.ol)return;
+    const dyed=lookMaterial(o.material,{hair:'#25d5bd',dye:{main:'crimson',trim:'snow',metal:'teal'}},map);
+    actorMaterial(dyed);
+    painted.push([o,o.material,dyed]);
+  });
+  $('dye').disabled=!map.hair||map.state!=='ready';
+  $('dye').onchange=()=>painted.forEach(([o,plain,tint])=>o.material=$('dye').checked?tint:plain);
+  const fist=fistOf(hero.body), wand=equipWeapon(hero.body,'crystalstaff');
+  const fingers=[];
+  fist.hand.traverse(o=>{if(o.isBone)fingers.push([o,o.quaternion.clone()])});
+  const hips=hero.body.getObjectByName('mixamorigHips');
+  const head=hero.body.getObjectByName('mixamorigHead');
+  const extra=actors.slice(1);
+
+  let view='Lineup',angle=0,paused=false,action,seconds;
+  const angles={'Front':0,'Left':Math.PI/2,'Back':Math.PI,'Right':-Math.PI/2};
+  function rotate(a){
+    angle=a;
+    actors.forEach(p=>p.turn.rotation.y=a);
+    select('angles',Object.keys(angles).find(k=>angles[k]===a));
+  }
+  function frame(v){
+    view=v;
+    select('views',v);
+    actorLight(ZONE_LOOKS.drownedKeep,v==='Game');
+    actors.forEach((p,i)=>{
+      p.turn.visible=i===0||v==='Lineup'||v==='Game';
+      p.turn.position.x=v==='Lineup'||v==='Game'?(i-1.5)*2.18:0;
+      p.tag.hidden=!p.turn.visible||v==='Face'||v==='Body';
+    });
+  }
+  function clip(c){
+    hero.mixer.stopAllAction();
+    action=hero.mixer.clipAction(c).reset().play();
+    seconds=c.duration;
+    select('clips',c.name);
+    for(const p of extra){
+      p.mixer.stopAllAction();
+      (p.acts[c.name.toLowerCase()]||p.acts.idle||Object.values(p.acts)[0])?.reset().play();
+    }
+  }
+  function pause(on){
+    paused=on;
+    $('toggle').textContent=on?'Play':'Pause';
+  }
+  for(const v of ['Lineup','Body','Face','Game'])button('views',v,()=>frame(v));
+  for(const [k,a] of Object.entries(angles))button('angles',k,()=>rotate(a));
+  for(const c of animations)button('clips',c.name,()=>clip(c));
+  $('toggle').onclick=()=>pause(!paused);
+  $('time').oninput=()=>{pause(true);action.time=seconds*$('time').value/1000};
+  const canvas=renderer.domElement;
+  canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))rotate(angle+e.movementX*.011)};
+  function resize(){
+    renderer.setSize(innerWidth,innerHeight);
+    camera.aspect=innerWidth/innerHeight;
+    post.setSize();
+  }
+  addEventListener('resize',resize);
+  resize();
+  frame('Lineup');rotate(0);clip(animations.find(c=>c.name==='Idle_4'));
+  const clock=new T.Clock(),target=new T.Vector3();
+  function draw(){
+    const delta=paused?0:Math.min(.075,clock.getDelta());
+    actors.forEach(p=>p.mixer.update(delta));
+    wand.visible=$('staff').checked;
+    if(wand.visible){
+      fingers.forEach(([o,q])=>q.copy(o.quaternion));
+      fist.apply();
+    }
+    hero.body.position.set(-hips.position.x*MODELS.cometMage.scale,0,-hips.position.z*MODELS.cometMage.scale);
+    $('time').value=1000*action.time/seconds;
+    camera.fov=45;
+    target.set(0,1,0);
+    if(view==='Face'){
+      head.getWorldPosition(target);
+      target.y+=.09;
+      camera.fov=29;
+      camera.position.copy(target).add(new T.Vector3(0,0,1.1));
+    }else if(view==='Game'){
+      camera.position.set(0,12.5,9.5);
+    }else if(view==='Body'){
+      camera.position.set(0,1.23,3.1);
+    }else{
+      camera.position.set(0,1.75,Math.max(3.4,12.6/camera.aspect));
+    }
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    sky.position.copy(camera.position);
+    OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(camera.position.length()-1.5)/7.5));
+    for(const p of actors)if(!p.tag.hidden){
+      const at=p.turn.position.clone().project(camera);
+      p.tag.style.left=(1+at.x)*innerWidth/2+'px';
+      p.tag.style.top=(1-at.y)*innerHeight/2+8+'px';
+    }
+    post.render();
+    if(wand.visible)fingers.forEach(([o,q])=>o.quaternion.copy(q));
+    requestAnimationFrame(draw);
+  }
+  $('status').hidden=true;
+  draw();
+}
+start().catch(e=>{$('status').hidden=false;$('status').textContent=e.message;console.error(e)});
+</script>
+</html>
