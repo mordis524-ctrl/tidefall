@@ -5,6 +5,6 @@
 //   friend  the other hero as this browser knows it (null while nobody is connected)
 export const coop = {
   on: false, host: false, guest: false, live: false,
-  code: '', name: 'Hero', seed: 0, link: null, friend: null,
+  code: '', name: 'Hero', seed: 0, strong: false, link: null, friend: null,
 };
 globalThis.tfCoop = coop;   // for automated checks

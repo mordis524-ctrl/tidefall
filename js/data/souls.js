@@ -45,7 +45,7 @@ export const SOULS = {
     text: r => `Your hits build heat; every 20 hits it bursts into flame around you for ${pct(1.6 * rankMul(r))} damage` },
   // secret legendary: any boss, about 1 in 100 boss kills
   heartOfTide: { enemy: null, name: 'Heart of the Tide', kind: 'boss', tier: 'legendary', rarity: 'legendary', icon: 'tideHeart', secret: true, odds: 1 / 100,
-    power: { id: 'undyingTide', name: 'Undying Tide', below: .25, heal: .35, cooldown: 90 }, give: { health: .04 }, aura: 'starfallCrown',
+    power: { id: 'undyingTide', name: 'Undying Tide', below: .25, heal: .35, cooldown: 90, protect: 1 }, give: { health: .04 }, aura: 'starfallCrown',
     text: r => `+4% health. When a hit leaves you under 25% health, the tide heals ${pct(.35 * rankMul(r))} of your health (90 s cooldown)` },
 };
 export const SOUL_ORDER = ['sailor', 'archer', 'skeleton', 'crab', 'frostTitan', 'frostColossus', 'brasscap', 'mistralune', 'captain', 'iceTroll', 'emberTyrant', 'heartOfTide'];

@@ -52,12 +52,12 @@ export function openLobby() {
     // Both sides greet each other; the host's greeting carries the seed.
     function shake(link) {
       let said = false;
-      const hello = () => { if (said) return; said = true; link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed }); };
+      const hello = () => { if (said) return; said = true; link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong }); };
       link.onMessage = m => {
         if (m.k === 'full') { fail('full'); return; }
         if (m.k !== 'hello') return;
         if (m.build !== COOP.build) { fail('build'); return; }
-        if (coop.guest) coop.seed = m.seed;
+        if (coop.guest) { coop.seed = m.seed; coop.strong = !!m.strong; }   // the host picks the rooms and the kind of test heroes
         coop.friendName = String(m.name || 'Friend').slice(0, 14);
         hello(); start(link);   // the friend's greeting can get here before our own channels report open
       };
@@ -69,7 +69,7 @@ export function openLobby() {
       coop.early = []; link.onMessage = m => { if (m.k !== 'hello') coop.early.push(m); }; link.onOpen = () => {}; link.onClose = () => { coop.lostEarly = true; };
       coop.on = true;
       const p = new URLSearchParams(location.search);
-      p.set('coop', coop.host ? '' : coop.code); p.set('zone', COOP.zone); p.set('seed', coop.seed);
+      p.set('coop', coop.host ? '' : coop.code); p.set('zone', COOP.zone); p.set('seed', coop.seed); if (coop.strong) p.set('strong', ''); else p.delete('strong');
       for (const k of ['play', 'wave', 'boss', 'lab', 'edit', 'grip', 'pose', 'bossTest', 'travel', 'auto']) p.delete(k);
       history.replaceState(null, '', '?' + p);
       document.body.classList.add('coop');
@@ -78,7 +78,7 @@ export function openLobby() {
     async function host() {
       if (busy) return; lock(true); coop.host = true; coop.guest = false; coop.name = name(); store.set('tf_coop_name', coop.name);
       coop.seed = params.has('seed') ? +params.get('seed') : Math.floor(Math.random() * 1e9);
-      coop.code = LOCAL && given ? given : newCode(); say('Making your code…');
+      coop.strong = params.has('strong'); coop.code = LOCAL && given ? given : newCode(); say('Making your code…');
       try { coop.link = await openLink(coop.code, true); } catch (e) { if (e.why === 'taken' && ++tries < 3) { lock(false); host(); return; } fail(e.why); return; }
       $('.coStart').hidden = true; $('.coWait').hidden = false; $('#coMine').textContent = coop.code;
       say('Give your friend this code. The game starts when they join. Keep this tab open.');

@@ -11,6 +11,7 @@ import { createStoneCombat } from '../stones/stoneCombat.js';
 import { createStoneFx } from '../fx/stoneFx.js';
 import { createTreeCombat } from '../skillTreeCombat.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
 import { G, IS_TOWN, addFx, burst, companion, damageEnemy, dungeon, enemies, killEnemy, makeEnemy, num, player, st, toast, 
   visuals } from './index.js';
 
@@ -22,8 +23,8 @@ export const engine = createAbilityEngine({
   solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
   look:(id,o)=>{if(!id)return;const pos=new THREE.Vector3(o.x,groundY(o.x,o.z),o.z),f=o.follow;
     const actor=f?{get position(){return pos.set(f.x,groundY(f.x,f.z),f.z);},get done(){return f.done;}}:null;
-    visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});},
-  sound:n=>sfx(n),
+    visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});share.look(id,o);},
+  sound:n=>{if(!n)return;sfx(n);share.sound(n);},
   // SLOW: an enemy moves slower for a while (Frost Nova). The original speed comes back when the timer runs out.
   slow:(e,f,sec)=>slowEnemy(e,f,sec),
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
@@ -32,11 +33,11 @@ export const engine = createAbilityEngine({
 // MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
 export const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>G.wards,toast,isTown:()=>IS_TOWN,kit:()=>G.kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
 // SLOW: an enemy moves slower for a while (Frost Nova, Riptide Roll). The original speed comes back when the timer runs out.
-function slowEnemy(e,f,sec){if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.5,1.6,2.6),6);}
+function slowEnemy(e,f,sec){if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));const c=new THREE.Color(.5,1.6,2.6);burst(e.g.position.x,1,e.g.position.z,c,6);share.burst(e.g.position.x,1,e.g.position.z,c,6);}
 // SKILLTREE: what the Warrior's Awakenings, Apexes and passives do in a fight (js/skillTreeCombat.js; numbers js/data/skillTree.js)
 export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
-  engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o}),
-  sfx,burst,num,minions,companion});
+  engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
+  sfx:n=>{sfx(n);share.sound(n);},burst:(...a)=>{burst(...a);share.burst(...a);},num,minions,companion});
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 export const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
@@ -45,8 +46,8 @@ export const stones=createStoneCombat({st,rng,
   hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
   slow:(e,f,sec)=>{if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
-  freeze:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');},
-  look:createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player}),toast,sfx});
+  freeze:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},
+  look:share.stones(createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player})),toast,sfx:n=>{sfx(n);share.sound(n);}});
 // Lab dummies: a few Sailors that never die, never move and never attack, placed in front of the hero.
 export function labDummies(n){for(const e of enemies)if(e.lab){scene.remove(e.g);e.dead=1;}
   const px=player.position.x,pz=player.position.z;

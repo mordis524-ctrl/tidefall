@@ -9,7 +9,7 @@ export function createSoulPowers(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
   const cd = { ghostShipmate: 0, frostBurst: 0, icicleChunks: 0, undyingTide: 0 };
   const ghosts = [], chunks = [], balls = [];
-  let heat = 0, heatGlow = null;
+  let heat = 0, heatGlow = null, guard = 0;   // guard = seconds of Undying Tide protection left
   const alive = () => enemies.filter(e => !e.dead && e.spawn >= 1);
   const hitEnemy = (e, amt, from, kb = 0, stun = 0) => ctx.damageEnemy(e, Math.max(1, Math.round(amt)), from, kb, stun, true);
   const slowEnemy = (e, f, sec) => { if (e.def?.boss) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, sec); e.spd = e.baseSpd * (1 - f); };
@@ -145,13 +145,14 @@ export function createSoulPowers(ctx) {
     const T = soulPower('undyingTide');
     if (T && cd.undyingTide <= 0 && st.hp < st.maxHp * T.below) {
       cd.undyingTide = T.cooldown; const h = Math.round(st.maxHp * T.heal * T.mul);
-      st.hp = Math.min(st.maxHp, Math.max(st.hp, 0) + h); st.invuln = Math.max(st.invuln || 0, 1);
+      st.hp = Math.min(st.maxHp, Math.max(st.hp, 0) + h); st.invuln = Math.max(st.invuln || 0, 1); guard = T.protect;
       const pp = player.position; num('+' + h, pp, 'heal'); sfx('soulTide'); ctx.banner?.('Undying Tide!');
       ringFx(pp.x, pp.z, .3, 4, new THREE.Color(.4, 1.3, 1.6), .8, groundY(pp.x, pp.z) + .12); burst(pp.x, 1.2, pp.z, new THREE.Color(.5, 1.5, 1.7), 30);
     }
   }
   function update(dt, t) {
     for (const k in cd) cd[k] = Math.max(0, cd[k] - dt);
+    if (guard > 0 && (guard -= dt) <= 0 && st.invuln === 1) st.invuln = 0;   // Undying Tide wears off (1 = ours; test modes use bigger numbers)
     updGhosts(dt); updBalls(dt); updChunks(dt);
     if (heatGlow) { const P = soulPower('forgeHeat'); const f = P ? heat / P.heat : 0; heatGlow.material.opacity = f * f * (.55 + .15 * Math.sin(t * 12)); if (!P) heat = 0; }
   }
@@ -159,7 +160,7 @@ export function createSoulPowers(ctx) {
     for (const g of ghosts) scene.remove(g.g); ghosts.length = 0;
     for (const b of balls) scene.remove(b.m, b.mark); balls.length = 0;
     for (const c of chunks) scene.remove(c.m); chunks.length = 0;
-    heat = 0; for (const k in cd) cd[k] = 0;
+    heat = 0; guard = 0; for (const k in cd) cd[k] = 0;
   }
   return { onKill, onCast, onHit, onHurt, update, clear, get heat() { return heat; } };
 }

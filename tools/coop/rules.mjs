@@ -2,6 +2,7 @@
 import { openDuo, server } from './run.mjs';
 const d = await openDuo({ seed: 123, lag: 60, jitter: 30 }), P = d.page; let bad = 0;
 const ok = (name, yes, more = '') => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, yes ? '' : JSON.stringify(more)); };
+await P.evaluate(() => localStorage.setItem('tf_drops', '[]'));   // no pet eggs: the hatch popup would cover the boss chest
 const s = () => d.state(), run = (t, o = {}) => P.evaluate(([t, o]) => run(t, { bots: false, ...o }), [t, o]);
 let a = await s(); ok('both in the same room, side by side', a.host.live && a.guest.live && Math.hypot(a.host.x - a.guest.x, a.host.z - a.guest.z) > 1.2, a);
 ok('each sees the other where they stand', Math.hypot(a.host.friend.x - a.guest.x, a.host.friend.z - a.guest.z) < .3, a);
