@@ -23,6 +23,7 @@ export const NEW = {
   cinderSnail: true,    // Ember Depths: Cinder Snails among the Lava Beetles (made by ChatGPT)
   // weapons and gems (made by ChatGPT)
   cutlass: true, broadsword: true, sabre: true, greatsword: true, warhammer: true, lastWatch: true,
+  staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   tidestones: true,     // the five gem pictures, one per rank
 };
 {
@@ -119,6 +120,15 @@ export const NEW_ARMS = {
   greatsword: { item: 'Greatsword', type: 'sword2h', url: W + 'greatsword.glb', length: 1.69, grip: -.313, fx: -.058 },
   warhammer: { item: 'Warhammer', type: 'mace', url: W + 'warhammer.glb', length: 1.46, grip: -.36, fx: .231 },
   lastWatch: { item: 'Last Watch', type: 'sword', url: W + 'last_watch.glb', length: 1.26, grip: -.341, fx: -.042 },
+  // Same ids as the older Meshy models in js/weapons.js, so switching one off brings its old model back.
+  staff: { item: 'Staff', type: 'staff', url: W + 'staff.glb', length: 1.5, grip: -.12, fx: .1 },
+  crystalstaff: { item: 'Crystal Staff', type: 'staff', url: W + 'crystal_staff.glb', length: 1.68, grip: -.12, fx: .12 },
+  moonstaff: { item: 'Moon Staff', type: 'staff', url: W + 'moon_staff.glb', length: 1.68, grip: -.12, fx: .14 },
+  wand: { item: 'Wand', type: 'wand', url: W + 'wand.glb', length: .82, grip: -.284, fx: .07 },
+  emberwand: { item: 'Ember Wand', type: 'wand', url: W + 'ember_wand.glb', length: .86, grip: -.291, fx: .06 },
+  dagger: { item: 'Dagger', type: 'dagger', url: W + 'dagger.glb', length: .79, grip: -.32, fx: -.05 },
+  kris: { item: 'Kris', type: 'dagger', url: W + 'kris.glb', length: .86, grip: -.321, fx: -.051 },
+  stiletto: { item: 'Stiletto', type: 'dagger', url: W + 'stiletto.glb', length: .89, grip: -.324, fx: -.03 },
   // Future quest rewards (docs/EPIC_ITEMS.md): they never drop. Hold one with ?gear=Bellringer.
   bellringer: { item: 'Bellringer', type: 'mace', url: W + 'bellringer.glb', length: 1.43, grip: -.36, fx: .034, later: true },
   cometwick: { item: 'Cometwick', type: 'wand', url: W + 'cometwick.glb', length: .88, grip: -.305, fx: .037, later: true },

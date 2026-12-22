@@ -1,5 +1,16 @@
 # Handoff
 
+## 2026-12-22 (late afternoon) - Claude (Opus 5.6): ChatGPT's eight weapons reviewed and live, Vesperlock reviewed (files only)
+- **Reviewed `chat/blender-weapons-boss`:** clean, only new files, based on the latest main, nothing paid. My scores: Moon Staff 9.3, Crystal Staff 9.2, Ember Wand 9.2, Dagger 9.2, Kris 9.1, Stiletto 9, Wand 9, Staff 8.7 (its big cap hides the lit cottage window when the staff points at you).
+- **Weapons are in the game:** eight rows in `NEW_ARMS` and eight switches in `NEW` (js/data/newLooks.js). They keep the old ids, so `false` or `&old=staff` brings a Meshy model back. Staff shortened to 1.5 m, Crystal Staff to 1.68; `fx` moved so stoneword effects cover the whole head or blade. Card pictures drawn (`node tools/item-pictures.mjs <ids>` now draws only the ones named).
+- **Vesperlock is NOT in the game yet.** Shape 9.2, paint 9.1, movement 8.4, game distance 9.2. Boot dip in `wake` is under 4 cm on a 5 m boss: leave it. For the fight build:
+  - `asleep` seen from the game camera shows his back and shoulders behind the doors: he needs a deep arch and a stone roof over him.
+  - The keyhole and gems (material `Witchlight`) glow while asleep and give the secret away: turn them down until he wakes.
+  - `wake` 1.0-1.4 s and `last_entry` near 1.0 s: the doors fly free of the body. Join them with a mint light effect.
+  - `walk` barely lifts the feet: match its speed to a slow boss, or redo that clip.
+  - Lore: the siege of Larkglass is new and doesn't clash with Orren, Vessa or the story document. The owner hasn't approved the story, the footprints secret or the Homeward Wings aura yet.
+- Tested: weapons on Mage and Rogue in town, one fight room each in the Keep and Ice Caverns, no errors. Bows and totems still use the Meshy models.
+
 ## 2026-12-22 — ChatGPT, eight Blender weapons and Vesperlock for Claude to review
 
 Branch `chat/blender-weapons-boss` from `a111ab7`. Assets and design only. No game wiring, balance or save changes. No paid tools. Rebuild with Blender 4.3.2 from the root using `blender -b -t 4 -P tools/atelier/staff.py` or another stem, including `vesperlock`. The boss uses the new vesper_motion.py and vesper_pack.py alongside the existing forge.py and paint.py.
