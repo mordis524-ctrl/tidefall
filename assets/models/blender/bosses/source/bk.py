@@ -38,7 +38,7 @@ def join(ms):
 def moved(m,M): V=np.asarray(m[0],float)@M[:3,:3].T+M[:3,3];return V,(np.asarray(m[1])[:,::-1] if np.linalg.det(M[:3,:3])<0 else m[1])
 def ring(R,r,seg=24,sides=6,z=0): a=np.arange(seg)/seg*2*PI;return tube(np.stack([np.sin(a)*R,-np.cos(a)*R,a*0+z],1),r,sides,closed=True)
 def slab(outline,t,bevel=.0,z=0):   # flat outline (xy) made thick along z, with an optional bevel
-    o=np.array(outline,float);n=len(o);c=o.mean(0);ar=np.cross(o-c,np.roll(o,-1,0)-c).sum();o=o if ar>0 else o[::-1]
+    o=np.array(outline,float);n=len(o);c=o.mean(0);_a=o-c;_b=np.roll(o,-1,0)-c;ar=(_a[:,0]*_b[:,1]-_a[:,1]*_b[:,0]).sum();o=o if ar>0 else o[::-1]
     e=np.roll(o,-1,0)-np.roll(o,1,0);nr=np.stack([e[:,1],-e[:,0]],1);nr/=np.linalg.norm(nr,axis=1)[:,None]+1e-9;ins=o-nr*bevel
     L=[(ins,-t/2),(o,-t/2+bevel),(o,t/2-bevel),(ins,t/2)] if bevel else [(o,-t/2),(o,t/2)]
     V=np.vstack([np.c_[q,np.full(n,z+h)] for q,h in L]);Fc=[]
@@ -46,7 +46,8 @@ def slab(outline,t,bevel=.0,z=0):   # flat outline (xy) made thick along z, with
         for k in range(n): a=i*n+k;b=i*n+(k+1)%n;Fc+=[(a,b,b+n),(a,b+n,a+n)]
     import mapbox_earcut as me
     T=me.triangulate_float64(ins,np.array([n],np.uint32)).reshape(-1,3).astype(int)
-    if len(T) and np.cross(ins[T[0,1]]-ins[T[0,0]],ins[T[0,2]]-ins[T[0,0]])<0: T=T[:,::-1]
+    _u,_v=(ins[T[0,1]]-ins[T[0,0]],ins[T[0,2]]-ins[T[0,0]]) if len(T) else (np.zeros(2),np.zeros(2))
+    if _u[0]*_v[1]-_u[1]*_v[0]<0: T=T[:,::-1]
     Fc+=[tuple(t_[::-1]) for t_ in T]+[tuple(t_+(len(L)-1)*n) for t_ in T];return V,np.array(Fc)
 def onto(o,n,s=1.,spin=0,hint=(0,1,.3)):   # frame on a surface, z along the normal
     n=np.array(n,float);n/=np.linalg.norm(n);x=np.cross(hint,n);x/=np.linalg.norm(x);m=np.eye(4);m[:3,0]=x;m[:3,1]=np.cross(n,x);m[:3,2]=n;m[:3,3]=o;return m@rot('z',spin)@sc(s)
@@ -87,7 +88,7 @@ def both(M,b): return [(M,b+'L'),(MIR@M,b+'R')]      # the same part on both sid
 def bone(n,p,v): BONES.append((n,p,tuple(float(x) for x in np.asarray(v,float)[:3])))
 def bones2(n,p,v,pside=False):
     for s,k in((1,'L'),(-1,'R')): bone(n+k,p+k if pside else p,(s*v[0],v[1],v[2]))
-def glow(name,color,strength=1.5,alpha=1.): GLOW[name]=dict(color=color,strength=strength,alpha=alpha)
+def glow(name,color,strength=1.5,alpha=1.,base=1.): GLOW[name]=dict(color=color,strength=strength,alpha=alpha,base=base)   # base below 1 keeps the color rich once the game's light is added
 def ik(up,lo,end,pole,length=None): IKS[up]=dict(up=up,lo=lo,end=end,pole=np.array(pole,float))
 def spring(n,tip,freq=1.8,damp=.18,limit=35,grav=0.): SPR.append((n,np.array(tip,float),freq,damp,limit,grav))
 def segw(V,segs,p=5.):   # smooth skin weights from bone segments [(bone,a,b,radius)]
@@ -219,3 +220,21 @@ def quad(o,f,n,L=.42,st=.62,lift=.32,ph=(0,.5,.75,.25),legs=('ffL','ffR','hfL','
         if a<st: y=-L/2+L*a/st;z=0;r=0
         else: u=(a-st)/(1-st);e=u*u*(3-2*u);y=L/2-L*e;z=lift*np.sin(PI*u)**.9;r=turn*-np.sin(PI*u)
         o[k+'.w']=(0,y,z);o[k]=(r,0,0)
+def aim(rest,to,roll=0.):   # the turn (degrees) that points a held thing's rest direction at `to`
+    from scipy.spatial.transform import Rotation as Ro
+    to=np.asarray(to,float);to=to/np.linalg.norm(to);M=raa(to,np.radians(roll))@between(np.asarray(rest,float),to);return tuple(Ro.from_matrix(M[:3,:3]).as_euler('xyz',degrees=True))
+def aims(rest,*rows):   # [(frame, direction[, roll])] -> keys without spins the long way round
+    from scipy.spatial.transform import Rotation as Ro
+    out=[];last=np.zeros(3)
+    for r in rows:
+        e=np.array(aim(rest,r[1],r[2] if len(r)>2 else 0.)) if r[1] is not None else np.zeros(3);alt=np.array([e[0]+180,180-e[1],e[2]+180]);best=None
+        for c in(e,alt):
+            c=c-360*np.round((c-last)/360);d=np.abs(c-last).sum()
+            if best is None or d<best[0]: best=(d,c)
+        last=best[1];out.append((r[0],tuple(last)))
+    return out
+def gear(R,r,n,t,hub=.0):   # flat toothed wheel, facing +Z
+    o=[]
+    for i in range(n):
+        for a,q in((-.32,r),(-.18,R),(.18,R),(.32,r)): b=(i+a)/n*2*PI;o.append((np.sin(b)*q,-np.cos(b)*q))
+    return slab(o,t,t*.22)

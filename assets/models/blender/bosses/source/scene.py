@@ -7,7 +7,7 @@ def srgb(h): h=h.lstrip('#');return [((c+.055)/1.055)**2.4 if c>.04045 else c/12
 def load(name,D):
     M=[];order=['atlas']+list(D['glow']);m=bpy.data.materials.new(name);n,l=nodes(m);b=n['Principled BSDF'];t=n.new('ShaderNodeTexImage');t.image=bpy.data.images.load(WK+name+'_atlas.png');l.new(t.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.62;b.inputs['Metallic'].default_value=0;M.append(m)
     for k,g in D['glow'].items():
-        m=bpy.data.materials.new('glow_'+k);n,l=nodes(m);b=n['Principled BSDF'];c=srgb(g['color']);b.inputs['Base Color'].default_value=(*c,1);b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=g['strength'];b.inputs['Roughness'].default_value=.4
+        m=bpy.data.materials.new('glow_'+k);n,l=nodes(m);b=n['Principled BSDF'];c=srgb(g['color']);b.inputs['Base Color'].default_value=(*[x*g.get('base',1) for x in c],1);b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=g['strength'];b.inputs['Roughness'].default_value=.4
         if g['alpha']<1: b.inputs['Alpha'].default_value=g['alpha'];m.surface_render_method='BLENDED'
         M.append(m)
     V=[];N=[];Fc=[];UV=[];MI=[];W={};o=0
