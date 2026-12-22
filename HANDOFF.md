@@ -1,5 +1,22 @@
 # Handoff
 
+## 2026-12-22 (overnight) - Claude (Opus 5.6): tougher bosses, softer elite rooms, graphics switch in Settings
+- **Bosses (js/data/enemies.js, js/data/bossKits.js):** level 1 health Captain 1875 -> 3000, Frost Troll 2250 -> 4900, Forge Tyrant 2500 -> 5800. All their damage about +10%. Warning times unchanged.
+- **Full move sets:** the Captain opens with Tide Surge, calls his crew when phase 2 starts (before the ghost ship), and throws his anchor past a hero who stands close, then yanks through. The Frost Troll now uses Spike Trail up close too. Start times: `firstUse` in the Captain's kit.
+- **Bug fixed (js/boss/captainProps.js):** the Captain's columns sank but left their invisible walls behind for the rest of the fight; they blocked walking and shots.
+- **Elite rooms (`ELITE_ROOM` in js/data/runs.js):** in a run's elite room elites get x0.94 health and damage, normal enemies x0.95 health and x0.85 damage. Elites elsewhere unchanged.
+- **Settings has a Graphics High / Low row (js/graphics/settingsRow.js); G does nothing.** G was never in the controls list. J (less shake) and H (fewer flashes) still work and are not listed anywhere in the game.
+- **Test bots are now in the repo: tools/bots/** (run.mjs has the how-to). They play the real game without drawing. They compare builds; they are not people.
+- **Numbers (Warrior, Ranger, Mage, careful and clumsy, at the dungeon's level, 5 potions), before -> after:** boss fight Keep 19 -> 35 s, Ice 14 -> 37 s, Ember 12 -> 35 s; potions per boss fight 0 -> 1.2 / 0.9 / 1.8. Elite rooms: about 14% less health lost over all three dungeons.
+- **Still open:** in the Keep and Ice the elite room still costs a Warrior more potions than the boss (about 4.5 vs 1.2, and 2.7 vs 1.6). Two elite crabs at once in the Barnacle Court is the worst case. Clumsy bots mostly still die in Keep elite rooms.
+- **Hero over the dungeon's level (measured, NOT changed):** enemies always match the hero's level (floors 1 / 8 / 15), but heroes grow faster than enemies. Boss fight at the right level / about 5 over / about 10 over: Keep 35 / 24 / 18 s, Ice 37 / 28 / 24 s, Ember 35 / 28 / 24 s, with less health lost each time. Suggestion waiting for the owner (not tested): +6% enemy health and +2% damage for each level above the dungeon's own.
+- **Seen, not changed:** a potion can land just off the floor where nobody can reach it.
+- Not run: Hard (its x1.6 health makes boss fights roughly 55 to 60 s).
+- Test: https://mordis524-ctrl.github.io/tidefall/?bossTest=captain
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=iceTroll
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=emberTyrant
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&room=4
+
 ## 2026-12-22 (overnight) - Claude (Opus 5.6): speed fixes live, trim list written
 - **Checked first:** main was at fc8837f and no other chat had started either job.
 - **1. Only what is on screen gets drawn (js/graphics/viewCull.js, started in js/world.js).** Each heavy shared batch (trees, stones, flowers, grass) is split into 5 m ground cells; cells that are off screen and whose shadow can't reach the screen are skipped, for the picture and for the shadows. Works in every zone except Bellwake (it has its own) and the builder. `mesh.count` is now only what is drawn; the full number is `mesh.userData.total`. Moving a copy with `setMatrixAt` still works. The pink tree's trunk, roots and boughs are one mesh (was 19 draws). `?nocull` turns it off.

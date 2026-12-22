@@ -6,7 +6,7 @@ The owner stopped for the night. Everything is on main; no unfinished branch fro
 - **Waiting for the owner, start nothing without him:**
   1. Does a busy Keep fight feel smoother, and does loading feel longer? He has not tested yet.
   2. Trim list: which codes are a yes? Go over it with him. Remove nothing before that.
-  3. Balance, first question already asked, not answered: should the boss always be the hardest fight in a run? Claude's suggestion (9 out of 10): tougher bosses, elite rooms 10 to 15% softer.
+  3. Balance: DONE Dec 22 (see HANDOFF.md). Left for him: enemies for heroes above a dungeon's level. The old question was: should the boss always be the hardest fight in a run? Claude's suggestion (9 out of 10): tougher bosses, elite rooms 10 to 15% softer.
   4. Two small Keep fixes to offer: brown floor stones that were meant to be slate, and plain white gulls (details in docs/TRIM_LIST.md).
 - **Then** the order of work below, from step 3. Other chats may also have been working: fetch main and read newer HANDOFF.md entries first.
 - **How he likes it:** one question at a time, short answers, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.
@@ -27,7 +27,7 @@ This is its own file so it doesn't clash with other chats adding to the top of H
 ## Order of work
 1. **Speed fixes. DONE Dec 22, see HANDOFF.md.** Build enemies during the loading screen and reuse them. Warm up effects before fights. Slim down skeleton.glb. Make the town lighter to draw. Numbers are in the HANDOFF.md entry "Drowned Keep look pass reviewed and merged".
 2. **Trim list. WRITTEN Dec 22: docs/TRIM_LIST.md, waiting for the owner's yes.** For each zone, list props that could be removed or painted instead, with a reason for each. List only: the owner approves before anything is removed.
-3. **Balance.** Elite rooms are much harder than the bosses after them. Suggestion: tougher bosses, elite rooms 10 to 15% softer. Ask the owner before changing it.
+3. **Balance. DONE Dec 22, see HANDOFF.md** (the owner's go came in another chat). It was: Elite rooms are much harder than the bosses after them. Suggestion: tougher bosses, elite rooms 10 to 15% softer. Ask the owner before changing it.
 4. **Co-op, the two-player test.** The rules are in the owner's story document. Write the build prompt when he asks for it. No other game code changes while co-op is being built.
 5. **Five rings.** Research how other games handle something like it, then design our own system with the owner.
 6. **The rest of "Still to decide"** in the story document, with the owner.
