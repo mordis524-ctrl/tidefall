@@ -1,0 +1,212 @@
+// BALANCE BOTS: plays a dungeon by itself inside the real game (loaded by tools/bots/run.mjs, never by the game).
+// The bot only does what a player can: walk, attack, cast, dodge, drink. Two players:
+//   careful  reacts in a third of a second, steps out of nearly every warning, drinks early, keeps its distance if ranged
+//   clumsy   reacts slowly, misses almost half of the warnings, drinks late, holds abilities too long, never backs off
+import * as I from '/js/game/index.js';
+import { newHero } from '/js/save.js';
+import { learn } from '/js/skillTree.js';
+import { slotsFor, syncSkills, loadout } from '/js/skills.js';
+import { PASSIVES, AWAKENINGS } from '/js/data/skillTree.js';
+import { makeWeapon } from '/js/stones/weaponDrops.js';
+import { CLASSES } from '/js/data/classes.js';
+import { walkable, collide } from '/js/world.js';
+import { rng } from '/js/core.js';
+
+const { G, st, player, enemies, moveTo } = I;
+export const SKILLS = {
+  careful: { react: .33, miss: .05, think: .1, drink: .45, hold: .12, dodgeMiss: .08, kite: true, step: true },
+  clumsy: { react: .75, miss: .45, think: .3, drink: .28, hold: 1.1, dodgeMiss: .5, kite: false },
+};
+const DT = 1 / 30, V = globalThis.__v;
+const hyp = Math.hypot, P = () => player.position;
+const RANGED = c => !!CLASSES[c].basicAttack.bolt;
+
+// A hero of `lvl` with every skill point spent and, above level 1, a rare weapon from about the level before.
+function makeHero(cls, lvl, weapon) {
+  const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; spend(h);
+  if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
+  return h;
+}
+function spend(h) {
+  syncSkills(h); const s = slotsFor(h), order = ['Q', 'W', 'R', 'E'];
+  for (let i = 0; i < 80; i++) {
+    const nodes = [...order.flatMap(k => [1, 2, 3].map(r => ({ kind: 'rank', id: s[k], r }))),
+      ...order.map(k => ({ kind: 'awaken', id: s[k], j: 0 })).filter(n => AWAKENINGS[n.id] && h.classProgress.tree?.aw?.[n.id] == null),
+      ...(PASSIVES[h.cls] || []).map(p => ({ kind: 'passive', id: p.id }))];
+    if (!nodes.some(n => learn(h, s, n, true) && (syncSkills(h), true))) break;
+  }
+}
+
+// ---------- what is dangerous right now: { key, t: seconds until it lands, in(x, z), stay } ----------
+function hazards() {
+  const out = [], b = G.boss, brain = b && I.BRAINS[b.type], pp = P();
+  const circle = (key, x, z, r, t, stay) => out.push({ key, t, stay, in: (px, pz) => hyp(px - x, pz - z) < r + .25 });
+  const line = (key, x, z, ang, from, to, w, t, arrow) => { const ux = Math.sin(ang), uz = Math.cos(ang);
+    out.push({ key, t, arrow, in: (px, pz) => { const a = (px - x) * ux + (pz - z) * uz; return a > from - w && a < to + w && Math.abs((px - x) * uz - (pz - z) * ux) < w + .2; } }); };
+  for (const e of enemies) if (!e.dead && e.aim > 0) line(e.aimM, e.g.position.x, e.g.position.z, Math.atan2(e.ux, e.uz), 0, 16, .7, e.aim + hyp(e.g.position.x - pp.x, e.g.position.z - pp.z) / 20, true);
+  for (const a of I.arrows) line(a, a.m.position.x, a.m.position.z, Math.atan2(a.ux, a.uz), 0, 17 - a.dist, .7, Math.max(0, hyp(a.m.position.x - pp.x, a.m.position.z - pp.z) / 20 - .05), true);
+  for (const p of globalThis.__patches || []) circle(p, p.x, p.z, 1.05, 0, true);
+  if (!brain?.haz) return out;
+  const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
+  if (b.type === 'iceTroll') {
+    if (a?.kind === 'Q') for (const g of a.angs) line(a, a.x, a.z, g, .8, K.Q.lengthM, K.Q.widthM / 2 + .45, Math.max(0, K.Q.windup - a.t));
+    if (a?.kind === 'W' && !a.landed) circle(a, a.x, a.z, K.W.radiusM, K.W.windup - a.t);
+    if (a?.kind === 'charge') line(a, x, z, a.ang, 0, K.charge.lengthM - a.went, K.charge.widthM / 2 + .6, Math.max(0, K.charge.windup - a.t));
+    if (a?.kind === 'R' && !a.landed) out.push({ key: a, t: K.R.windup - a.t, goto: a.safe, in: (px, pz) => !a.safe.some(s => hyp(px - s.x, pz - s.z) < K.R.safeRadiusM - .4) });
+    for (const m of H.mists) if (!m.hit) { const d = hyp(pp.x - m.x, pp.z - m.z) - m.r - K.W.mist.width / 2 - .3; if (d > 0 && d < 3) out.push({ key: m, t: d / K.W.mist.speed, roll: true, in: () => true }); }
+    for (const c of H.icicles) circle(c, c.x, c.z, K.E.radiusM, c.t);
+    if (H.blizzard()) { const r = H.radius(); out.push({ key: 'crust', t: 0, stay: true, in: (px, pz) => hyp(px - K.arena.x, pz - K.arena.z) > r - .5 }); }
+  } else if (b.type === 'captain') {
+    if (a?.kind === 'Q' && a.stage !== 'wrench') {
+      const t = a.stage === 'windup' ? K.Q.windup - a.t + K.Q.flight : a.stage === 'flight' ? K.Q.flight - a.t : 9;
+      if (t < 5) circle(a, a.tx, a.tz, K.Q.radiusM, t);
+      const ang = Math.atan2(a.tx - x, a.tz - z), len = hyp(a.tx - x, a.tz - z);
+      if (len > 1.5) line(a, x, z, ang, 0, len, K.Q.yankWidthM / 2 + .6, t > 5 ? Math.max(0, .35 - a.t) : t + .35);
+    }
+    for (const w of H.waves) if (!w.hit && w.z > pp.z - .5) {
+      const c = w.cols.filter(c => !c.gone).sort((p, q) => hyp(p.x - pp.x, p.z - 1.6 - pp.z) - hyp(q.x - pp.x, q.z - 1.6 - pp.z))[0];
+      const safe = (px, pz) => w.cols.some(c => !c.gone && pz < c.z && pz > c.z - 5.5 && Math.abs(px - c.x) < c.r + .4);
+      out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
+    }
+    for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
+  } else {
+    for (const s of H.blobs) circle(s, s.x, s.z, K.Q.radiusM, s.t);
+    for (const s of H.puddles) circle(s, s.x, s.z, K.Q.puddleRadiusM, 0, true);
+    for (const s of H.meteors) circle(s, s.x, s.z, K.emberRain.radiusM, s.t);
+    if (a?.kind === 'W' && !a.fired) out.push({ key: a, t: K.W.windup - a.t, in: (px, pz) => { const d = hyp(px - a.x, pz - a.z); let q = Math.atan2(px - a.x, pz - a.z) - a.ang; q = Math.atan2(Math.sin(q), Math.cos(q)); return d < K.W.range + .3 && Math.abs(q) < K.W.spanDeg * Math.PI / 360 + .1; } });
+    const F = H.floor(), now = F?.now();
+    if (F) { const hot = F.tiles.filter(k => k.until > now && k.warnAt <= now + .8);
+      if (hot.length) { const here = F.tiles[F.tileAt(pp.x, pp.z)];
+        out.push({ key: 'lava' + hot[0].until.toFixed(2), t: here && here.until > now ? Math.max(0, here.lavaAt - now) : 1, stay: true, goto: F.tiles.filter(k => k.safeUntil > now), in: (px, pz) => { const k = F.tiles[F.tileAt(px, pz)]; return !!k && k.until > now && k.warnAt <= now + .8; } }); } }
+  }
+  return out;
+}
+const canStand = (x, z) => { const p = { x, z }; collide(p, .45); return hyp(p.x - x, p.z - z) < .05 && walkable(x, z); };
+
+// the nearest potion that can be reached (one can fall off the floor), given up on after a few seconds
+const given = new WeakMap();
+function potion() { let b = null, bd = 1e9; for (const q of I.pots) { const p = q.g.position, n = given.get(q) || 0, d = hyp(p.x - P().x, p.z - P().z); if (n > 40 || !canStand(p.x, p.z) || d > bd) continue; b = q; bd = d; } if (b) given.set(b, (given.get(b) || 0) + (bd > 25 ? 0 : 1)); return b?.g.position; }
+
+export function createBot(cls, skill) {
+  const S = SKILLS[skill], ranged = RANGED(cls), seen = new Map();
+  let think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
+  const v = (x, z) => P().clone().set(x, 0, z);
+  const walk = (x, z) => { st.target = null; moveTo.set(x, 0, z); G.moving = true; };
+  function noticed(list, dt) {   // hazards the player has had time to see (and did not miss)
+    const keep = new Map(), out = [];
+    for (const h of list) { const k = seen.get(h.key) || keep.get(h.key) || { t: 0, miss: Math.random() < S.miss, roll: Math.random() >= S.dodgeMiss }; if (!keep.has(h.key)) { k.t += dt; keep.set(h.key, k); }
+      h.memo = k; if (k.t >= S.react && (!k.miss || k.t > 3)) out.push(h); }
+    seen.clear(); for (const [k, x] of keep) seen.set(k, x); return out;
+  }
+  function escape(list) {        // nearest spot outside every noticed hazard
+    const pp = P(), bad = (x, z) => list.reduce((n, h) => n + (!h.roll && h.in(x, z) ? 1 : 0), 0);
+    let best = null, score = bad(pp.x, pp.z) * 100;
+    for (const h of list) for (const g of h.goto || []) { const s = bad(g.x, g.z) * 100 + hyp(g.x - pp.x, g.z - pp.z); if (s < score) { score = s; best = g; } }
+    for (let r = .8; r <= 9; r += .8) for (let i = 0; i < 14; i++) { const q = i / 14 * 6.283, x = pp.x + Math.sin(q) * r, z = pp.z + Math.cos(q) * r, s = bad(x, z) * 100 + r; if (s < score && canStand(x, z)) { score = s; best = { x, z }; } }
+    return best;
+  }
+  return function tick(dt, goal) {
+    if (st.dead) return;
+    const pp = P(), noted = noticed(hazards(), dt);
+    drinkWait -= dt; if (st.hp / st.maxHp < S.drink && drinkWait <= 0) { drinkWait = S.think * 3; if (S.kite || Math.random() < .5) I.drink(); }
+    // the last-moment dodge roll
+    const now = noted.filter(h => h.in(pp.x, pp.z));
+    if (st.cd.S <= 0 && !st.dodge && !st.jump) for (const h of now) if (!h.stay && h.t < .16 && h.memo.roll) { I.cast('S'); return; }
+    // a careful melee hero also rolls through the big swing of an elite or a heavy enemy
+    if (S.kite && !ranged && st.cd.S <= 0 && !st.dodge && !st.jump && !st.spin) for (const e of enemies) {
+      if (e.dead || e.stun > 0 || e.aim > 0 || e.def.ranged || e.def.boss || !(e.elite || e.def.dmg > st.maxHp * .07) || e.atk > .1 || hyp(e.g.position.x - pp.x, e.g.position.z - pp.z) > e.def.reach + .1) continue;
+      if (Math.random() < .5) { I.cast('S'); return; } }
+    think -= dt; if (think > 0) return; think = S.think;
+    // stuck on scenery: walk sideways for a moment
+    const far = st.target && hyp(st.target.g.position.x - pp.x, st.target.g.position.z - pp.z) > I.basicAttack().rangeM;
+    if ((G.moving || far) && hyp(pp.x - last[0], pp.z - last[1]) < .06) stuckT += S.think; else stuckT = 0;
+    last = [pp.x, pp.z]; if (stuckT > .5) { stuckT = 0; wiggle = .7; side = -side; }
+    if (wiggle > 0) { wiggle -= S.think; const q = Math.random() * 6.283; walk(pp.x + Math.sin(q) * 3, pp.z + Math.cos(q) * 3); return; }
+    if (now.some(h => !h.roll && !(h.arrow && h.t > .45))) { const to = escape(noted); if (to) { walk(to.x, to.z); return; } }
+    // who to fight: the boss while he is open, else the closest
+    const live = enemies.filter(e => !e.dead && e.spawn >= 1), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
+    let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
+    if (G.boss && !G.boss.dead && G.boss.spawn >= 1 && G.boss.exposed > .4) foe = G.boss;
+    if (!foe) { if (goal) walk(goal.x, goal.z); return; }
+    const near = r => live.filter(e => d(e) < r + (e.def.size || 1) * .2).length, D = d(foe), at = v(foe.g.position.x, foe.g.position.z), big = foe === G.boss || foe.elite;
+    // a careful melee hero fights heavies like this: hit, back off before the big swing, roll in through it when the roll is ready
+    if (S.kite && !ranged && !st.spin && !st.jump && st.cd.S > .15) { const h = live.find(e => e !== G.boss && !(e.stun > 0) && !e.def.ranged && e.spd < 2.6 && (e.elite || e.type === 'crab' || e.def.dmg > st.maxHp * .07) && e.atk < .3 && d(e) < e.def.reach + .8);
+      if (h) { const q = Math.atan2(pp.x - h.g.position.x, pp.z - h.g.position.z); for (const o of [0, .6, -.6, 1.2, -1.2]) { const x = pp.x + Math.sin(q + o) * 2, z = pp.z + Math.cos(q + o) * 2; if (canStand(x, z)) { walk(x, z); return; } } } }
+    // abilities
+    hold -= S.think;
+    if (hold <= 0 && !st.spin && !st.jump) {
+      const use = (k, to) => { if (st.cd[k] > 0) return false; I.cast(k, to); hold = S.hold * (1 + Math.random()); return true; };
+      if (cls === 'warrior') {
+        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
+        if (S.kite && !G.boss && D <= 3 && (near(4) >= 2 || foe.elite) && use('E', at)) return;
+        if (D > 3 && D < 8 && (S.kite || Math.random() < .5) && !noted.some(h => !h.arrow && h.in(at.x, at.z)) && use('E', at)) return;
+        if ((near(3) >= 2 || (big && D < 2.8)) && use('W', at)) return;
+        if (D < 3.1 && use('Q', at)) return;
+      } else {
+        const melee = live.filter(e => !e.def.ranged && d(e) < e.def.reach + 1.1).length;
+        if (S.kite && melee && st.cd.E <= 0) { const q = Math.atan2(pp.x - at.x, pp.z - at.z); for (const o of [0, .6, -.6, 1.2, -1.2]) { const x = pp.x + Math.sin(q + o) * 5, z = pp.z + Math.cos(q + o) * 5; if (canStand(x, z)) { use('E', v(x, z)); return; } } }
+        if ((foe === G.boss || near(8) >= 4) && D < 9 && use('R', at)) return;
+        if (cls === 'mage' ? near(3.6) >= 1 && use('W', at) : D < 9 && (big || near(9) >= 2) && use('W', at)) return;
+        if (D < 9 && use('Q', at)) return;
+      }
+    }
+    // potions on the ground, when it is quiet
+    if (S.kite && st.pots < 5 && D > 5) { const q = potion(); if (q) { walk(q.x, q.z); return; } }
+    // a careful hero steps back between hits (ranged: keeps its distance; melee: out of a normal enemy's reach, never from the boss)
+    if (S.kite && st.atkCd > .12 && !st.spin && (ranged || S.step && !G.boss && !foe.elite)) {
+      let ax = 0, az = 0; for (const e of live) { const k = d(e), r = e === G.boss ? 5.2 : (e.def.ranged ? 0 : e.def.reach + (ranged ? 2.2 : .45)); if (k < r) { ax += (pp.x - e.g.position.x) / k * (r - k); az += (pp.z - e.g.position.z) / k * (r - k); } }
+      if (hyp(ax, az) > .2) { const q = Math.atan2(ax, az); let best = null, bs = -1e9;
+        for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6]) for (const L of [ranged ? 2.4 : 1.2]) { const x = pp.x + Math.sin(q + o) * L, z = pp.z + Math.cos(q + o) * L; if (!canStand(x, z) || noted.some(h => h.in(x, z))) continue;
+          let s = -Math.abs(o) * .3; for (const e of live) s += Math.min(6, hyp(e.g.position.x - x, e.g.position.z - z)) * .3; if (s > bs) { bs = s; best = { x, z }; } }
+        if (best) { walk(best.x, best.z); return; } }
+    }
+    // do not walk into a noticed hazard to reach a target
+    if (!ranged && noted.some(h => !h.roll && !h.arrow && h.in(at.x, at.z) && h.t < 1) && D > 2.6) { G.moving = false; st.target = null; return; }
+    st.target = foe; G.moving = false;
+  };
+}
+
+// ---------- one try: from room `from` (0 = the first) until the boss falls, the hero dies or time runs out ----------
+export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null, pots = 2, hero = null, seed = 1, limit = 330 }) {
+  let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < seed * 13; i++) rng();
+  V.clearTimers(); G.quickHero = true;
+  const h = hero || makeHero(cls, lvl, weapon); h.pots = pots;
+  if (hero) {   // a hero from an earlier dungeon: the strongest weapon it found, and its new skill points
+    const best = [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || [])].filter(w => w?.slot === 'weapon' && w.stats && !w.power).sort((a, b) => b.stats.dmg - a.stats.dmg)[0]; if (best) h.eq = { ...h.eq, weapon: best };
+    h.inv = []; h.overflow = []; spend(h); }
+  I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.();
+  const run = globalThis.tfRun, rooms = run.layout.rooms, gates = run.layout.gates, lastRoom = rooms.length - 1;
+  if (from) run.start(from === 'boss' ? lastRoom : from === 'elite' ? rooms.findIndex(r => r.type === 'elite') : from);
+  st.hp = st.maxHp; st.pots = pots;
+  const bot = createBot(cls, skill), log = [], moves = {}; let rec = null, act = null, hp = st.hp, pn = st.pots, t = 0, bossT = 0, bossUp = false, done = false; let potT = 0, potAt = null; let n = 0; const dbg = []; let lvls = st.lvl, rest = 0; const way = { best: 1e9, t: 0, tries: 0, via: null };
+  const lvl0 = st.lvl, by = {};
+  globalThis.__hurt = (d, src) => { const k = rec.type[0] + ':' + (src ? (src.elite ? 'elite ' : '') + src.type : G.boss?.act?.kind || 'other'); by[k] = (by[k] || 0) + d / st.maxHp; };
+  while (t < limit && !st.dead && !done) {
+    const inf = run.info(), R = rooms[inf.cur], state = inf.state[inf.cur];
+    if (!rec || rec.i !== inf.cur) { if (only != null && rec) break; rec = { i: inf.cur, type: R.type, t: 0, hurt: 0, pots: 0, low: 1, lvl: st.lvl }; log.push(rec); way.best = 1e9; way.t = 0; way.via = null; rest = 0; }
+    let goal = null;
+    if (R.type === 'treasure' && inf.chest && !inf.chest.open) goal = inf.chest;
+    else if (state === 'cleared' && inf.cur < lastRoom) { const g = gates[inf.cur], n = rooms[inf.cur + 1], past = (P().x - g.x) * R.toNext[0] + (P().z - g.z) * R.toNext[1];
+      const pot = SKILLS[skill].kite && st.pots < 5 && (potT > 0 || (potT = .3, potAt = potion())) && potAt && I.pots.length && potAt; potT -= DT;
+      goal = pot ? pot : past < -.4 ? { x: g.x + R.toNext[0] * .8, z: g.z + R.toNext[1] * .8 } : n.type === 'boss' ? { x: 0, z: 5 } : { x: n.c[0], z: n.c[1] };
+      // no progress for a while: go by the middle of the room, then a random spot, and try again
+      const far = hyp(goal.x - P().x, goal.z - P().z); if (far < way.best - .4) { way.best = far; way.t = 0; } else way.t += DT;
+      if (way.t > 1.5) { way.t = 0; way.best = 1e9; way.tries++; const q = Math.random() * 6.283, r = way.tries % 3 === 1 ? 0 : 5; way.via = { x: R.c[0] + Math.sin(q) * r, z: R.c[1] + Math.cos(q) * r, t: 1.4 }; }
+      if (way.via && (way.via.t -= DT) > 0) goal = way.via; }
+    else if (R.type === 'boss' && !G.boss) goal = { x: 0, z: 5 };
+    // a careful hero spends new skill points and catches a breath before the next door
+    if (st.lvl !== lvls) { lvls = st.lvl; I.heroSnapshot(); spend(G.hero); G.kit = loadout(G.hero); I.recalcStats(); }
+    if (state === 'cleared' && SKILLS[skill].kite && st.hp < st.maxHp * .75 && rest < 15 && goal !== potAt) { rest += DT; goal = null; G.moving = false; }
+    bot(DT, goal); V.step(DT); t += DT;
+    if (state === 'active' || R.type === 'boss') rec.t += DT;
+    if (globalThis.__dbg && rec.t > 60 && dbg.length < 60 && (n++ % 6 === 0)) dbg.push([G.boss ? [G.boss.act?.kind, +(G.boss.hp / G.boss.max).toFixed(2), G.boss.phase].join() : '', st.hp, P().x, P().z, G.moving, !!st.target, st.atkCd, moveTo.x, moveTo.z, ...enemies.filter(e => !e.dead).map(e => [e.type, e.g.position.x, e.g.position.z, e.hp, e.aim, e.spawn])].map(x => typeof x === 'number' ? +x.toFixed(1) : Array.isArray(x) ? x.map(y => y.toFixed ? +y.toFixed(1) : y).join() : x).join(' '));
+    if (st.hp < hp) rec.hurt += (hp - st.hp) / st.maxHp; if (st.pots < pn) rec.pots++; hp = st.hp; pn = st.pots; rec.low = Math.min(rec.low, st.hp / st.maxHp);
+    if (G.boss) { bossUp = true; bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
+    else if (bossUp && G.bossBeaten) { done = true; rec.left = 0; }
+  }
+  const out = { cls, skill, lvl: lvl0, end: st.lvl, died: st.dead, won: done, t: +t.toFixed(0), bossT: +bossT.toFixed(1), moves, by, dbg, log, potsLeft: st.pots };
+  if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
+  G.boss = null; return out;
+}
+export { spend };
