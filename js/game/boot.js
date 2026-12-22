@@ -13,7 +13,7 @@ import { loadout } from '../skills.js';
 import { MAX_LEVEL, tierOf } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { BOSS_TEST, BRAINS, G, GRIP, IS_TOWN, LAB, PARAMS, POSE, TIER, applyHero, bossType, cast, clearAim, enemies, 
-  heroModel, labDummies, playSaved, player, recalc, resetBoss, restartRun, setBarIcons, spawnBoss, st, testGear, 
+  heroModel, labDummies, playSaved, player, recalc, resetBoss, restartRun, revealTreasure, setBarIcons, spawnBoss, st, testGear, 
   toast } from './index.js';
 
 export let editorTick=null;
@@ -26,6 +26,7 @@ if(GRIP){import('../gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene
 if(POSE){import('../poseEditor.js').then(m=>{editorTick=m.startPoseEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast});}).catch(err=>{console.error(err);toast('Pose Editor failed to load');});}
 if(EDIT){import('../editor.js').then(m=>{editorTick=m.startEditor({scene,camera,dom:renderer.domElement,BASE,ZONE,player,toast});}).catch(err=>{console.error(err);toast('Creator mode failed to load');});}
 else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAMS.has(k))){G.quickHero=true;{const tf=testForm(PARAMS.get('cls'));/* MINIONS: ?cls=necromancer (any branch form) */const h=newHero({name:'Tester',cls:tf?tf.cls:CLASSES[PARAMS.get('cls')]?PARAMS.get('cls'):'warrior'});if(tf){h.line={...h.line,...tf.line};h.lvl=tf.lvl;}if(LAB)h.lvl=40;{const lv=parseInt(PARAMS.get('lvl'));if(lv>0)h.lvl=Math.min(MAX_LEVEL,lv);/* SCALING: the level cap (was 99) */}/* ?lvl=20 or 40: test the Class Master */applyHero(h);testGear();globalThis.tfStats={st,hero:()=>G.hero,recalc,enemies};/* BALANCE: test hook for stat checks (test heroes only) */}restartRun();G.quickHero=true;
+  if(PARAMS.has('reveal'))import('../revealTest.js').then(m=>{m.testTreasure(G.hero,CLASSES[G.hero.cls]?.weapons,PARAMS.get('reveal'),PARAMS.get('gear'));setTimeout(revealTreasure,900);}).catch(err=>console.error(err));   // 3D CARDS: ?play&reveal opens a treasure straight away
   if(LAB){labDummies(1);openAbilityLab({hero:()=>G.hero,kit:()=>G.kit,refresh:()=>{G.kit=loadout(G.hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}
   if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
