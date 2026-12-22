@@ -2,6 +2,7 @@
 import { scene } from '../core.js';
 import * as THREE from 'three';
 import { animateAttack } from '../enemyMotion.js';
+import { giveBody } from '../enemyPool.js';
 import { ZONE, collide, edgeDist, groundY, walkable } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { BRAINS, G, arrows, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, minions, player, st, startAim, 
@@ -10,7 +11,7 @@ import { BRAINS, G, arrows, bossThink, burst, clearAim, enemies, fireArrow, hurt
 // One frame of every enemy: fade in and out, who it goes for, its brain, crowding, walls, facing, attack pose, health bar.
 export function updateEnemies(dt){const pp=player.position;
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
-    if(e.dead){clearAim(e);e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*5));if(e.dead>.25){scene.remove(g);enemies.splice(i,1);}continue;}
+    if(e.dead){clearAim(e);e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*5));if(e.dead>.25){scene.remove(g);giveBody(e);enemies.splice(i,1);}continue;}
     if(e.spawn<1){e.spawn=Math.min(1,e.spawn+dt*2.5);g.scale.setScalar(e.spawn);}
     e.stun=Math.max(0,e.stun-dt);e.atk=Math.max(0,e.atk-dt);
     const mt=minions.aggro(e,dt),dx=(mt?mt.x:pp.x)-g.position.x,dz=(mt?mt.z:pp.z)-g.position.z,d=Math.hypot(dx,dz);   // MINIONS: mt = the minion it goes for (null = hero)

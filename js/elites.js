@@ -122,6 +122,14 @@ export function createElites(ctx) {
     ctx.toast?.(`An elite ${e.def.name} appears!`);
   }
 
+  // SPEED: things drawn once under the loading screen (js/game/warmFight.js), so the first elite doesn't stutter
+  function warm(body) {
+    const color = TRAITS[TRAIT_ORDER[0]].color, out = [new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shieldMat()), new THREE.Mesh(new THREE.BoxGeometry(), shapeOutline(color, .05))];
+    let skin = null; body?.traverse(o => { if (!skin && o.isSkinnedMesh) skin = o; });
+    if (skin) { const o = skin.clone(); o.material = skinOutline(color); o.castShadow = false; o.bind(skin.skeleton, skin.bindMatrix); out.push(o); }
+    return out;
+  }
+
   // Roll a wave spawn. ?elite makes every normal spawn an elite.
   function maybe(e) { if (e && !e.def?.boss && !e.lab && (ctx.all || rng() < K.chance)) makeElite(e); }
 
@@ -238,5 +246,5 @@ export function createElites(ctx) {
   function dropGlow(el) { if (el.glow.parent) { scene.remove(el.glow); el.glow.material.dispose(); } }
   function clear() { for (const e of live) dropGlow(e.elite); live.length = 0; while (patches.length) dropPatch(0); if (slow.t > 0) { st.slowMul = slow.base; slow.t = 0; slow.wrote = null; } burnT = 0; }
 
-  return { maybe, makeElite, blocks, afterHit, onHitPlayer, onKill, update, clear, slowed: () => slow.t > 0, patches: () => patches.length };
+  return { warm, maybe, makeElite, blocks, afterHit, onHitPlayer, onKill, update, clear, slowed: () => slow.t > 0, patches: () => patches.length };
 }
