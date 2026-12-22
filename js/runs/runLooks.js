@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { toonRamp, glowTex, OUTLINE_COL } from '../core.js';
 import { createLootChest } from '../fx/lootChest.js';   // the chest itself (shared with the boss treasure)
 import { icon } from '../ui/icons.js';   // ICONS: room pip glyphs
+import { NEW } from '../data/newLooks.js';
+import { carvedPost } from './gateTops.js';   // GATE TOPS: the carved posts
 import { GATE_LOOKS } from '../data/runs.js';   // LEVEL WALLS: gate and arrow colors are settings now (repaint per run)
 
 const BARS = 6, ease = k => k * k * (3 - 2 * k);
@@ -19,8 +21,13 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
   const inst = (geo, mat, count, shadow = false) => { const m = new THREE.InstancedMesh(geo, mat, count); m.castShadow = shadow; m.frustumCulled = false; scene.add(m); return m; };
   // ---------- gates: shared instanced pieces for every gate ----------
   const postGeo = new THREE.CylinderGeometry(.62, .7, 3.4, 6).translate(0, 1.7, 0), capGeo = new THREE.CylinderGeometry(.78, .66, .32, 6).translate(0, 3.5, 0);
-  const posts = inst(postGeo, toon(GL.post), n * 2, true), postInk = inst(postGeo, ink, n * 2);
-  const caps = inst(capGeo, toon(GL.cap, { emissive: GL.capGlow }), n * 2, true), capInk = inst(capGeo, ink, n * 2);
+  // GATE TOPS: `still` parts stand as they are; `blown` = the plain post's ink line, the same shape a little bigger
+  const carved = NEW.gateTops ? carvedPost(GL) : null, still = [], blown = [];
+  if (carved) {
+    still.push(inst(carved.solid, toon('#ffffff', { vertexColors: true }), n * 2, true), inst(carved.ink, ink, n * 2), inst(carved.glow, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), n * 2));
+  } else {
+    still.push(inst(postGeo, toon(GL.post), n * 2, true), inst(capGeo, toon(GL.cap, { emissive: GL.capGlow }), n * 2, true)); blown.push(inst(postGeo, ink, n * 2), inst(capGeo, ink, n * 2));
+  }
   const runeGeo = new THREE.OctahedronGeometry(.26).scale(1, 1.5, .5), runes = inst(runeGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), n * 2);
   const barGeo = new THREE.CylinderGeometry(.09, .09, 2.6, 8).translate(0, 1.3, 0), tipGeo = new THREE.ConeGeometry(.17, .42, 6).translate(0, 2.78, 0);
   const bars = inst(barGeo, toon(GL.bar, { emissive: GL.barGlow, emissiveIntensity: .55 }), n * BARS, true), barInk = inst(barGeo, ink, n * BARS);
@@ -35,10 +42,10 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
     for (let s = 0; s < 2; s++) {
       const off = (s ? 1 : -1) * (g.w / 2 + .75), x = g.x + g.nx * off, z = g.z + g.nz * off;
       o.position.set(x, y - .05, z); o.rotation.set(0, yaw, 0); o.scale.set(1, 1, 1); o.updateMatrix();
-      posts.setMatrixAt(k * 2 + s, o.matrix); caps.setMatrixAt(k * 2 + s, o.matrix);
-      o.scale.set(inkScale, 1.02, inkScale); o.updateMatrix(); postInk.setMatrixAt(k * 2 + s, o.matrix); capInk.setMatrixAt(k * 2 + s, o.matrix);
+      for (const m of still) m.setMatrixAt(k * 2 + s, o.matrix);
+      o.scale.set(inkScale, 1.02, inkScale); o.updateMatrix(); for (const m of blown) m.setMatrixAt(k * 2 + s, o.matrix);
       // rune on the camera side of the post, near the top
-      o.position.set(x + g.ux * 0 + 0, y + 2.6, z + .64); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.updateMatrix(); runes.setMatrixAt(k * 2 + s, o.matrix);
+      o.position.set(x + g.ux * 0 + 0, y + (carved ? 2.3 : 2.6), z + .64); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.updateMatrix(); runes.setMatrixAt(k * 2 + s, o.matrix);
       runes.setColorAt(k * 2 + s, col.copy(RED).lerp(GOLD, e));
     }
     for (let b = 0; b < BARS; b++) {
@@ -48,7 +55,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
     }
     o.position.set(g.x, y + .03, g.z); o.rotation.set(0, yaw, 0); const sv = 1 - e; o.scale.set(Math.max(.001, (g.w + 1.4) * (.6 + .4 * sv)), 1, Math.max(.001, 1.3 * sv)); o.updateMatrix(); seal.setMatrixAt(k, o.matrix);
     seal.setColorAt(k, col.copy(RED).multiplyScalar(.5 + .2 * sv));
-    for (const m of [posts, postInk, caps, capInk, runes, bars, barInk, tips, seal]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    for (const m of [...still, ...blown, runes, bars, barInk, tips, seal]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
   for (let k = 0; k < n; k++) placeGate(k);
 

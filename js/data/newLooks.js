@@ -26,6 +26,7 @@ export const NEW = {
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   tidestones: true,     // the five gem pictures, one per rank
   // places
+  gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
 };
 {

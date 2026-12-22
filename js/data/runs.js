@@ -308,8 +308,12 @@ export const ROOM_TEXT = {
 // Gate looks per run (run.gates above; drawn by js/runs/runLooks.js): post, cap, bar and bar-glow colors, the bar tips
 // (bright RGB, may go past 1 for glow) and the floor arrows that point the way on after a room is cleared.
 // Runes stay red (sealed) / gold (open). LEVEL WALLS (Dec 21): moved here from runLooks.js so every color is a setting.
+// top (Dec 22) = the carved top of its posts (shapes in js/runs/gateTops.js) and its colors.
 export const GATE_LOOKS = {
-  ember: { post: '#3f2739', cap: '#d98a3e', capGlow: '#3a1a06', bar: '#4a2a30', barGlow: '#ff4810', tip: [2.4, 1, .25], arrow: [1.5, .85, .2] },
-  keep: { post: '#4c4e66', cap: '#2f8f86', capGlow: '#062a26', bar: '#3a3644', barGlow: '#1a8f96', tip: [.6, 2.2, 2.2], arrow: [1.5, .9, .25] },     // slate posts, copper caps, iron bars with a teal glow
-  ice: { post: '#344a94', cap: '#cfeaff', capGlow: '#0a2a55', bar: '#5f8fe0', barGlow: '#2a8fd0', tip: [.9, 2.2, 2.6], arrow: [1.6, 1.1, .35] },     // glacier posts, frost caps, ice bars
+  ember: { post: '#3f2739', cap: '#d98a3e', capGlow: '#3a1a06', bar: '#4a2a30', barGlow: '#ff4810', tip: [2.4, 1, .25], arrow: [1.5, .85, .2],
+    top: { style: 'basalt', foot: '#2a1a2c', trim: '#6b3d3c', collar: '#3a2438', rim: '#6d4558', stone: '#7a4f66', light: '#b07a86', iron: '#e0964a', ironDark: '#8a4a2c', glowDeep: '#ff3c06', glow: '#ff8a1e', hot: '#ffd45e' } },
+  keep: { post: '#4c4e66', cap: '#2f8f86', capGlow: '#062a26', bar: '#3a3644', barGlow: '#1a8f96', tip: [.6, 2.2, 2.2], arrow: [1.5, .9, .25],
+    top: { style: 'lantern', foot: '#34364e', trim: '#6d7090', collar: '#565a7c', rim: '#8b8db0', stone: '#b7abc4', light: '#efe0dc', copper: '#2f9f92', copperDark: '#1c5f62', copperLight: '#7fdcc4', glowDeep: '#ff9d2b', glow: '#ffe9a0' } },     // slate posts, copper caps, iron bars with a teal glow
+  ice: { post: '#344a94', cap: '#cfeaff', capGlow: '#0a2a55', bar: '#5f8fe0', barGlow: '#2a8fd0', tip: [.9, 2.2, 2.6], arrow: [1.6, 1.1, .35],
+    top: { style: 'crystal', foot: '#232f74', trim: '#6f90e0', collar: '#3c56b0', rim: '#86a8ec', snow: '#e4f0ff', blue: '#1566ea', violet: '#7a3cf0', mint: '#1fb4e6', tip: '#7ccfff', glow: '#58e6ff' } },     // glacier posts, frost caps, ice bars
 };
