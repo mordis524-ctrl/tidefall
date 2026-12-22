@@ -12,32 +12,32 @@ export const BOSS_KITS = {
     cooldownScale: [1, .85, .7],     // ability cooldowns shrink as he gets meaner
     pause: [1.2, 1, .8],             // breather between moves
     arena: { x: 0, z: -1, radius: 20 },
-    melee: { reach: 3.3, damage: 21, cooldown: 1.8 },
+    melee: { reach: 3.3, damage: 23, cooldown: 1.8 },
 
     // Frost Charge (gap closer): if you keep your distance he lowers his head and rushes you.
-    charge: { minRange: 11, cooldown: 9, windup: .75, speed: 14, lengthM: 17, widthM: 2.2, damage: 22, knockback: 4,
+    charge: { minRange: 11, cooldown: 9, windup: .75, speed: 14, lengthM: 17, widthM: 2.2, damage: 24, knockback: 4,
       look: { warn: 'bossTelegraph' } },
 
     Q: { name: 'Spike Trail', cooldown: 7, range: 16, windup: .9, lengthM: 15, widthM: 1.7,
-      trails: [1, 2, 3], spreadDeg: 22, spikeEvery: 1.15, spikeDelay: .075, damage: 24,
+      trails: [1, 2, 3], spreadDeg: 22, spikeEvery: 1.15, spikeDelay: .075, damage: 26,
       look: { warn: 'bossTelegraph', creep: 'iceFrostCreep', spike: 'iceSpike' }, sound: 'iceSpike' },
 
-    W: { name: 'Hammer Slam', cooldown: 9, range: 7, windup: 1.2, radiusM: 4.4, damage: 38, damagePerPhase: 8,
-      mist: { speed: 6.5, maxRadius: 17, width: .9, damage: 18 },
+    W: { name: 'Hammer Slam', cooldown: 9, range: 7, windup: 1.2, radiusM: 4.4, damage: 42, damagePerPhase: 9,
+      mist: { speed: 6.5, maxRadius: 17, width: .9, damage: 20 },
       stuckSeconds: 3,                 // the free-hits window: hammer stuck in the ice
       look: { warn: 'bossTelegraph', runes: 'iceHammerRunes', crack: 'iceCrack', mist: 'iceMistRing' }, sound: 'iceCrack' },
 
     E: { name: 'Icefall', fromPhase: 2, cooldown: 13, icicles: [0, 8, 11], aimed: 3, markSeconds: [1.1, 1.7],
-      radiusM: 1.5, damage: 26, chunkSeconds: 4.5, chunkRadiusM: .95,
+      radiusM: 1.5, damage: 29, chunkSeconds: 4.5, chunkRadiusM: .95,
       look: { mark: 'icicleMark', burst: 'icicleBurst', chunk: 'iceChunk', mood: 'arenaTint' }, sound: 'icicle' },
 
     R: { name: 'Avalanche', castAtPhase: [2, 3], cooldown: 34, windup: 2.8, safeCircles: 3, safeRadiusM: 2.5,
-      damage: 30, freezeSeconds: 2, dizzySeconds: 4,
+      damage: 33, freezeSeconds: 2, dizzySeconds: 4,
       look: { warn: 'snowVeil', impact: 'iceRupture', glacier: 'glacierDrop', safe: 'safeCircle', frozen: 'frozenSolid', dizzy: 'bossDizzy', mood: 'arenaTint' },
       sound: 'glacier' },
 
     // Phase 3: an icy crust creeps in from the edges; standing in it hurts.
-    blizzard: { fromPhase: 3, startRadius: 21, endRadius: 9.5, shrinkSeconds: 45, damagePerSecond: 9,
+    blizzard: { fromPhase: 3, startRadius: 21, endRadius: 9.5, shrinkSeconds: 45, damagePerSecond: 10,
       look: { edge: 'blizzardCrust' } },
 
     // Free hits: the same gold shine on every boss. He takes extra damage while it shows.
@@ -55,17 +55,18 @@ export const BOSS_KITS = {
     speed: [1, 1.08, 1.25],
     cooldownScale: [1, .85, .72],
     pause: [1.1, .95, .8],
+    firstUse: { Q: 4.5, W: 2.5, E: 6 },         // seconds into the fight before each move can come (Tide Surge opens the fight)
     arena: { x: 0, z: 0, half: 16.5 },          // the courtyard inside the walls
-    melee: { reach: 2.8, damage: 19, cooldown: 1.6 },
+    melee: { reach: 2.8, damage: 21, cooldown: 1.6 },
 
     // Q: hurls his anchor on a chain, then yanks himself to where it landed.
-    Q: { name: 'Anchor Throw', cooldown: 7, range: 15, windup: .8, flight: .45, radiusM: 2.2, damage: 26,
-      pause: .35, yankSpeed: 18, yankWidthM: 1.8, yankDamage: 18, wrenchSeconds: 2.2,
+    Q: { name: 'Anchor Throw', cooldown: 7, range: 15, minThrowM: 6, windup: .8, flight: .45, radiusM: 2.2, damage: 29,
+      pause: .35, yankSpeed: 18, yankWidthM: 1.8, yankDamage: 20, wrenchSeconds: 2.2,
       look: { warn: 'tideTelegraph', crash: 'anchorCrash' } },
 
     // W: barnacle columns rise, then a wall of water rolls in from the sea. Get behind a column (north side of it).
     W: { name: 'Tide Surge', cooldown: 15, columns: [3, 4, 4], columnRadiusM: .75, columnRise: .7, columnLinger: 6,
-      waveDelay: 2.4, waveSpeed: 9, waveFrom: 19, waveTo: -19, damage: 34, knockback: 3, shadowM: .55,
+      waveDelay: 2.4, waveSpeed: 9, waveFrom: 19, waveTo: -19, damage: 37, knockback: 3, shadowM: .55,
       look: { wave: 'tideWave', warn: 'tideTelegraph' } },
 
     // E: drowned sailors climb out of the tide pools.
@@ -74,7 +75,7 @@ export const BOSS_KITS = {
 
     // R: a ghost ship rises offshore and fires three salvos across the courtyard. Find the gaps.
     R: { name: 'Ghost Ship Broadside', castAtPhase: [2, 3], cooldown: 36, rise: 1.8, salvos: 3, salvoEvery: 1.5,
-      shotsPerSalvo: 8, gaps: 2, warnSeconds: 1.25, radiusM: 2, damage: 28, saluteSeconds: 3,
+      shotsPerSalvo: 8, gaps: 2, warnSeconds: 1.25, radiusM: 2, damage: 31, saluteSeconds: 3,
       look: { ship: 'ghostShip', charge: 'seaFuse', impact: 'seaRupture', warn: 'tideTelegraph', shot: 'cannonShot', blast: 'cannonBlast', mood: 'arenaTint' } },
 
     // Phase 3: the courtyard floods ankle-deep. You slow down, he speeds up.
@@ -96,26 +97,26 @@ export const BOSS_KITS = {
     cooldownScale: [1, .85, .72],
     pause: [1.1, .95, .8],
     floor: { x: 0, z: -1, half: 17, tile: 2.1 },     // hex tiles over the walkable floor (radius = centre to corner, metres)
-    melee: { reach: 3.2, damage: 21, cooldown: 1.8 },
+    melee: { reach: 3.2, damage: 23, cooldown: 1.8 },
 
     // Q: lobs molten blobs that leave burning puddles.
-    Q: { name: 'Magma Lob', cooldown: 6, range: 15, blobs: [3, 4, 5], spread: 3.2, warnSeconds: 1.15, radiusM: 1.6, damage: 22,
-      puddleSeconds: 5, puddleRadiusM: 1.35, puddleDps: 10, heat: 20,
+    Q: { name: 'Magma Lob', cooldown: 6, range: 15, blobs: [3, 4, 5], spread: 3.2, warnSeconds: 1.15, radiusM: 1.6, damage: 24,
+      puddleSeconds: 5, puddleRadiusM: 1.35, puddleDps: 11, heat: 20,
       look: { warn: 'emberTelegraph', shot: 'magmaLob', splash: 'magmaSplash', puddle: 'magmaPuddle' } },
 
     // W: a wide cone of fire in front of him.
-    W: { name: 'Flame Sweep', cooldown: 8, range: 7.5, spanDeg: 110, windup: 1.05, damage: 32, damagePerPhase: 6, heat: 25,
+    W: { name: 'Flame Sweep', cooldown: 8, range: 7.5, spanDeg: 110, windup: 1.05, damage: 35, damagePerPhase: 7, heat: 25,
       look: { warn: 'emberTelegraph', fire: 'flameSweep' } },
 
     // E: hex tiles glow in a pattern, then turn to lava. Hop to the dark tiles.
-    E: { name: 'Floor Eruption', cooldown: 13, warnSeconds: [1.7, 1.5, 1.35], lavaSeconds: 2.6, touchDamage: 20, tickDamage: 12, heat: 25 },
+    E: { name: 'Floor Eruption', cooldown: 13, warnSeconds: [1.7, 1.5, 1.35], lavaSeconds: 2.6, touchDamage: 22, tickDamage: 13, heat: 25 },
 
     // R: tiles turn to lava in a spiral from the edges in, until only a few safe tiles are left.
     R: { name: 'Cataclysm', castAtPhase: [2, 3], cooldown: 40, spiralSeconds: 5, warnSeconds: .9, holdSeconds: 2.2, safeTiles: 3,
-      touchDamage: 22, tickDamage: 14, heat: 40, look: { mood: 'arenaTint', safe: 'forgeSafe', charge: 'forgeHeart', impact: 'forgeRupture' } },
+      touchDamage: 24, tickDamage: 15, heat: 40, look: { mood: 'arenaTint', safe: 'forgeSafe', charge: 'forgeHeart', impact: 'forgeRupture' } },
 
     // Phase 3: meteors fall everywhere and he moves faster.
-    emberRain: { fromPhase: 3, every: 1.25, aimed: .5, warnSeconds: .95, radiusM: 1.5, damage: 18,
+    emberRain: { fromPhase: 3, every: 1.25, aimed: .5, warnSeconds: .95, radiusM: 1.5, damage: 20,
       look: { warn: 'emberTelegraph', shot: 'meteor', blast: 'magmaSplash' } },
 
     // Free hits: when his heat fills up he overheats, vents steam and cools to rock.

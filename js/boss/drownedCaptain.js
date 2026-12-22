@@ -32,7 +32,7 @@ export function createDrownedCaptain(env) {
   function start(e) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null;
     e.exposedMul = K.freeHits.damageTaken;
-    e.cds = { Q: 3, W: 7, E: 6, R: 99 };
+    e.cds = { ...K.firstUse, R: 99 };
     pendingR = false; flooded = false; env.st.slowMul = 1;
   }
 
@@ -59,6 +59,9 @@ export function createDrownedCaptain(env) {
     if (kind === 'Q') {
       const q = K.Q; let tx = p.x, tz = p.z; const d = dist(x, z, tx, tz);
       if (d > q.range) { tx = x + (tx - x) / d * q.range; tz = z + (tz - z) / d * q.range; }
+      else if (d < q.minThrowM && d > .1) {   // you are right in front of him: he throws past you, so his yank comes through you
+        for (let r = d + .5; r <= q.minThrowM; r += .5) { const fx = x + (p.x - x) / d * r, fz = z + (p.z - z) / d * r; if (!env.canStand(fx, fz)) break; tx = fx; tz = fz; }
+      }
       const ang = Math.atan2(tx - x, tz - z), len = dist(x, z, tx, tz);
       looks.warnLine(q.look.warn, x, z, ang, len, .5, q.windup, lvl);
       looks.warnCircle(q.look.warn, tx, tz, q.radiusM, q.windup + q.flight, lvl);
@@ -203,10 +206,12 @@ export function createDrownedCaptain(env) {
 
   function choose(e, d) {
     const c = e.cds;
+    const crew = e.phase >= 2 && c.E <= 0 && env.aliveCount() < K.E.maxAlive;
+    if (crew && e.phase === 2) return 'E';   // "All hands on deck!": the crew climbs aboard first, then the ghost ship
     if (pendingR) return 'R';
     if (c.W <= 0) return 'W';
-    if (e.phase >= 2 && c.E <= 0 && env.aliveCount() < K.E.maxAlive) return 'E';
-    if (d < K.Q.range && d > 4 && c.Q <= 0) return 'Q';
+    if (crew) return 'E';
+    if (d < K.Q.range && c.Q <= 0) return 'Q';
     return null;
   }
 
