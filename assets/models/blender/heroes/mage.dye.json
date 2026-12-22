@@ -1,0 +1,22 @@
+{
+  "model": "mage.glb",
+  "size": 1024,
+  "zones": {
+    "main": {
+      "lum": 0.03657,
+      "share": 0.4371,
+      "color": "#2a3667"
+    },
+    "trim": {
+      "lum": 0.38187,
+      "share": 0.0572,
+      "color": "#cf9a54"
+    },
+    "metal": {
+      "lum": 0.24202,
+      "share": 0.0829,
+      "color": "#b87d36"
+    }
+  },
+  "note": "dyemap.py with zone corrections by UV island. RGB = cloth, braid, brass."
+}
