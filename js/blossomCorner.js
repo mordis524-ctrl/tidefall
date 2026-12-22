@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const tau = Math.PI * 2;
 
@@ -171,6 +172,12 @@ export function addBlossomCorner(scene,x,z,makeTex,random,lanterns,opts={}) {
     cluster(radius*Math.cos(angle),.12+random()*.1,radius*Math.sin(angle),
       .19+random()*.36,i%3?0xff6db6:0xffc6da);
   }
+  // SPEED: the trunk, roots and boughs share one bark, so they are drawn as one piece (was 19 draws, twice with the shadow).
+  const limbs=tree.children.filter(o=>o.material===bark);
+  const wood=new THREE.Mesh(mergeGeometries(limbs.map(o=>o.geometry)),bark);
+  wood.castShadow=wood.receiveShadow=true;
+  for(const o of limbs){tree.remove(o);o.geometry.dispose();}
+  tree.add(wood);
   // Label the parts so the builder's color shift can target just one (leaves, trunk or lanterns).
   flowers.userData.part='leaves';
   tree.traverse(o=>{if(o.isMesh&&!o.userData.part)o.userData.part=o.material===bark?'trunk':'lanterns';});

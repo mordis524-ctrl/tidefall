@@ -2,7 +2,8 @@
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
 import * as THREE from 'three';
 // TRAVEL: hub lighting uses the existing shared lights.
-import { scene, H, hemi, sun } from './core.js';
+import { scene, H, hemi, sun, sunDir } from './core.js';
+import { createViewCull } from './graphics/viewCull.js';   // SPEED: draw only what is on screen
 import { buildZone, newZoneContext, boxUV } from './kit.js';
 import { ICE_SHAPE } from './zones/iceCaverns.js';
 // TRAVEL: the hilltop has a flat village green instead of a shoreline.
@@ -58,6 +59,7 @@ function runHeight(x,z,h){if(!RUN_POLYS)return h;let d=Infinity;for(const P of R
 const heightAt=(x,z)=>runHeight(x,z,SHAPE.heightAt(x/K,z/K)),shoreZ=x=>SHAPE.shoreZ(x/K)*K;
 const BASE={scene,heightAt,shoreZ,waterY:WATER_Y};
 const built=EDIT?newZoneContext(ZONE,BASE):buildZone(ZONE,BASE);
+if(!EDIT&&!ZONE.openVale&&!PARAMS.has('nocull')){let low=0;for(let x=-70;x<=70;x+=2)for(let z=-70;z<=70;z+=2)low=Math.min(low,heightAt(x,z));createViewCull(scene,sunDir,low-.5);}   // SPEED: the open world has its own (js/bellwake/)
 const {boxes,circles,rubbleSpots}=built;
 const {torches,banners,lanterns}=built.anim;
 const hd=built.handles;

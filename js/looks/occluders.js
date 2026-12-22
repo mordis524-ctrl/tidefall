@@ -36,9 +36,10 @@ export function createClearView({ scene, camera }) {
       if (!(o.isMesh || o.isSprite) || hidden.get(o) === true || isKept(o, keep)) return;
       if (o.isInstancedMesh) {
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        if (o.count > 6000) return;
+        const n = o.userData.total ?? o.count;   // SPEED: count is only what is drawn right now (js/graphics/viewCull.js)
+        if (n > 6000) return;
         let mine = hidden.get(o);
-        for (let i = 0; i < o.count; i++) {
+        for (let i = 0; i < n; i++) {
           if (mine?.has(i)) continue;
           o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld);
           box.copy(o.geometry.boundingBox).applyMatrix4(m4);
