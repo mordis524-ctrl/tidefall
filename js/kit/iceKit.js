@@ -5,6 +5,7 @@ import {toonOf,outline,mulberry32,glowTex,hemi,sun,skyMat,skyScene,pmrem} from '
 const snow='#dfeafb',rock='#5574b2',blue='#289df1',violet='#ad89ff',mint='#79faff';
 import {lamps,cask,moving} from './accents.js';
 import {part,shapes} from './pieces.js';
+import {iceGroundReady} from './icePaint.js';
 function collider(ctx,x,z,w,d){
   ctx.boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
 }
@@ -87,7 +88,8 @@ export const ICE_KIT={
       halo(ctx,u,y+.01,v,1.82,'#0d6395');
     }
   },
-  iceTerrain(ctx,{seed=42}){
+  // painted: the ground gets its paint from iceGround (js/kit/icePaint.js), so the loose snow specks stay out
+  iceTerrain(ctx,{seed=42,painted=false}){
     coldAtmosphere(ctx);
     // RUNS: with a run the ground reaches past its far rooms (the run's canyons are carved by ctx.heightAt, js/world.js)
     const run=ctx.walkMore&&!ctx.walk?ctx.walkMore:null;
@@ -114,7 +116,7 @@ export const ICE_KIT={
     mat.vertexColors=true;
     const floor=new T.Mesh(g,mat);
     floor.userData.part='floor';floor.receiveShadow=true;
-    ctx.scene.add(floor);
+    ctx.scene.add(floor);if(painted)iceGroundReady(floor);   // ICE PAINT
     const rand=mulberry32(seed);
     // Stacked basalt shelves, bright seams and overhanging cornices.
     for(const side of [-1,1])for(const along of [true,false])for(let i=-6;i<=6;i++){
@@ -134,7 +136,7 @@ export const ICE_KIT={
       ctx.circles.push({x,z,r:3.65});
     }
     for(let i=0;i<340;i++){
-      const x=(rand()-.5)*36,z=(rand()-.5)*36,keep=i%2===0;   // half the snow specks (same random draws, so nothing else moves)
+      const x=(rand()-.5)*36,z=(rand()-.5)*36,keep=i%2===0&&!painted;   // half the snow specks (same random draws, so nothing else moves)
       const sx=.04+rand()*.14;
       if(keep)part(ctx,'snow','lump',i%3?'#c9d8f6':'#8fc9f2',x,.005,z,sx,.022,.08);
     }

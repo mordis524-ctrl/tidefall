@@ -71,7 +71,8 @@ export const RUN_FLOORS = {
     });
   },
 
-  iceRunFloor(ctx, { polys = [], rooms = [], look = {} }) {
+  // painted: snow, cracks and curls are painted on the ground (iceGround, js/kit/icePaint.js), so the flat rim blocks, light sticks and specks stay out
+  iceRunFloor(ctx, { polys = [], rooms = [], look = {}, painted = false }) {
     if (!polys.length) return;
     const bank = bankPieces(polys), r = rand(7373);
     const blue = '#289df1', violet = '#ad89ff', mint = '#79faff';
@@ -79,6 +80,7 @@ export const RUN_FLOORS = {
     bank.forEach((b, i) => {
       // GRAPHICS: include both ends of the segment so the foam follows tight bends.
       if(ctx.look) ctx.edges.push([b.x0,b.z0],[b.mx,b.mz],[b.x1,b.z1]);
+      if (painted) return;
       const yaw = Math.atan2(b.z0 - b.z1, b.x1 - b.x0);
       part(ctx, 'frost', 'block', i % 2 ? '#8fb8f0' : '#a9c8f6', b.mx - b.nx * .2, .03, b.mz - b.nz * .2, b.len + .06, .05, .5, 'stone', yaw);
       if (i % 3 === 0) part(ctx, 'frost', 'block', '#9ef0ff', b.mx - b.nx * .05, .06, b.mz - b.nz * .05, b.len * .8, .02, .06, 'light', yaw);
@@ -115,6 +117,7 @@ export const RUN_FLOORS = {
       if (!front && r() < .4) part(ctx, 'glow', 'halo', '#2a7fe0', x, y + .3, z, 2.6, 2.6, 1, 'halo', 0, 0, -Math.PI / 2);
     }
     // ---- snow specks and a few faint glowing veins on each floor ----
+    if (painted) return;
     rooms.forEach(R => {
       for (let k = 0; k < 40; k++) {
         const a = r() * 6.28, d = Math.sqrt(r()) * Math.min(R.rx, R.rz) * .9, x = R.c[0] + Math.cos(a) * d, z = R.c[1] + Math.sin(a) * d;

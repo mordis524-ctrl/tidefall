@@ -11,6 +11,7 @@ import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
 import { GROVE_KIT } from './kit/groveTree.js';   // LOOKSTD: look-standard prototype pieces (not used by live zones yet)
+import { ICE_PAINTER } from './kit/icePaint.js';   // ICE PAINT: the painted ground of the Ice Caverns
 import { FLOOR_PAINT } from './kit/floorPaint.js';   // TRIM: flat details painted into the ground
 import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass (the town's grass)
 // THE WORLD KIT: every placeable piece of the world, by name.
@@ -249,6 +250,7 @@ Object.assign(KIT, RUN_FLOORS);   // RUNS: keepRunFloor, iceRunFloor
 Object.assign(KIT, TREE_KIT);
 Object.assign(KIT, GROVE_KIT);   // LOOKSTD: groveTree
 Object.assign(KIT, TOWN_LOOK_KIT);   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass
+Object.assign(KIT, ICE_PAINTER);   // ICE PAINT: iceGround
 Object.assign(KIT, FLOOR_PAINT);   // TRIM: keepFloorPaint, iceFloorPaint, petalPaint
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.

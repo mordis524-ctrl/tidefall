@@ -180,7 +180,7 @@ export const PARTS = {
   foundrySeal:['rings','ticks','spokes','emblem'],
   slagFall:['stone','lava'],
   caldera:['basalt','stone','seams','lava','embers'],
-  keepFloorPaint:['paint'], iceFloorPaint:['paint'], petalPaint:['petals'],   // TRIM
+  keepFloorPaint:['paint'], iceFloorPaint:['paint'], petalPaint:['petals'], iceGround:[],   // TRIM; iceGround: colors in js/data/icePaint.js
   forgeArch:['stone','trim','chains','runes','flame'],
   cinderSeam:['crack','glow'],
   lavaFall:['stone','lava'], brassPipes:['pipes','trim','stands','glow','steam'], crucible:['frame','trim','chain','crucible','mold','glow','sparks'],   // EMBERLOOK

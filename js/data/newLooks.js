@@ -25,6 +25,8 @@ export const NEW = {
   cutlass: true, broadsword: true, sabre: true, greatsword: true, warhammer: true, lastWatch: true,
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   tidestones: true,     // the five gem pictures, one per rank
+  // places
+  iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
