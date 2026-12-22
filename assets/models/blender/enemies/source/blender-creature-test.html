@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- BLENDER CREATURE TEST: creatures with the game's own shader, outline, lights, post and camera. Driven from outside through window.T. -->
+<meta charset=utf-8><style>body{margin:0;overflow:hidden;background:#000}canvas{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {renderer,scene,camera,sky,sun,hemi,M,toonOf,OL_WIDTH,makeTex,FOG,skyMat} from './js/core.js';
+import {MODELS,spawnModel,gltfLoader} from './js/models.js';
+import {applyLook} from './js/fx/enemyGlow.js';
+import {lookFor} from './js/data/zoneLooks.js';import {actorLight} from './js/graphics/actors.js';import {gamePost} from './js/graphics/post.js';
+import {lacquer as LQ} from './js/data/larkglass.js';
+const zone=new URLSearchParams(location.search).get('zone')||'keep';
+const look=zone==='keep'?lookFor({id:'drownedKeep'}):zone==='castle'?lookFor({id:'applebellGreen'}):null;
+sun.position.set(-7,14,9);sun.target.position.set(0,0,0);
+let gm;
+if(zone==='ice'){hemi.color.set('#8296e6');hemi.groundColor.set('#221d55');hemi.intensity=.62;sun.color.set('#d2dbff');sun.intensity=1.15;scene.fog.color.set('#202a6a');scene.fog.density=.0135;
+ gm=new T.MeshStandardMaterial({map:makeTex(512,(g,s)=>{g.fillStyle='#7f86f0';g.fillRect(0,0,s,s);for(let i=0;i<260;i++){const x=Math.random()*s,y=Math.random()*s,r=20+Math.random()*60,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,['rgba(130,150,240,.35)','rgba(60,60,175,.35)','rgba(95,105,215,.35)'][i%3]);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);}g.strokeStyle='rgba(215,240,255,.35)';for(let i=0;i<14;i++){g.beginPath();let x=Math.random()*s,y=Math.random()*s;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(Math.random()-.5)*140;y+=(Math.random()-.5)*140;g.lineTo(x,y);}g.stroke();}},7)});
+ for(const k of ['top','mid','horizon','bottom'])skyMat.uniforms[k].value.set({top:'#141b52',mid:'#3a3f9a',horizon:'#6f8fe0',bottom:'#20285f'}[k]);}
+else if(zone==='ember'){hemi.color.set('#c4a2dc');hemi.groundColor.set('#ff6a2e');hemi.intensity=1.25;sun.color.set('#ffbe8a');sun.intensity=2.4;scene.fog.color.set('#4a1d33');scene.fog.density=.0125;
+ gm=new T.MeshStandardMaterial({map:makeTex(512,(g,s)=>{g.fillStyle='#b0482a';g.fillRect(0,0,s,s);const r=s/8/Math.sqrt(3),W=s/8,H=r*1.5;for(let j=-1;j<14;j++)for(let i=-1;i<9;i++){const x=i*W+(j%2?W/2:0),y=j*H,v=96+Math.random()*34;g.fillStyle=`rgb(${v+14},${v*.55},${v*.66})`;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3,q=r*(Math.random()<.06?.86:.965);g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a));}g.fill();}},8)});
+ for(const k of ['top','mid','horizon','bottom'])skyMat.uniforms[k].value.set({top:'#1c0f33',mid:'#5a2348',horizon:'#ff8a4a',bottom:'#3a1526'}[k]);}
+else{scene.fog.color.set(look.fog.color);scene.fog.density=look.fog.density;hemi.color.set(look.fill.sky);hemi.groundColor.set(look.fill.ground);hemi.intensity=look.fill.strength;sun.color.set(look.sun.color);sun.intensity=look.sun.strength;gm=M.floor;
+ if(zone==='castle')gm=new T.MeshStandardMaterial({map:makeTex(512,(g,s)=>{g.fillStyle=LQ.mortar;g.fillRect(0,0,s,s);const n=6,w=s/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=(i+j)%2?LQ.stone:'#8f7a9c';g.fillRect(i*w+3,j*w+3,w-6,w-6);g.fillStyle='rgba(255,235,200,.12)';g.fillRect(i*w+3,j*w+3,w-6,8);}},9)});
+ for(const k of ['top','mid','horizon','bottom','sunCol'])skyMat.uniforms[k].value.set(look.sky[k]);}
+const g=new T.Mesh(new T.PlaneGeometry(90,90).rotateX(-Math.PI/2),toonOf(gm));if(zone==='ice'){g.material.emissive.set('#12206a');}g.receiveShadow=true;scene.add(g);
+actorLight(look,true);
+const post=gamePost(renderer,scene,camera,look);
+const act=[];
+globalThis.G={T,scene,camera,act,MODELS,renderer,
+ async load(key,url,height){const gl=await gltfLoader.loadAsync(url),s=gl.scene,def=MODELS[key]={url,height};
+  s.traverse(o=>{if(o.isMesh){o.material=toonOf(o.material);if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(0x5a5a5a);}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;}});
+  const c={};for(const a of gl.animations)c[a.name.toLowerCase()]=a;const b=new T.Box3().setFromObject(s),z=b.getSize(new T.Vector3());def.scale=height/z.y;def.lift=-b.min.y*def.scale;def.scene=s;def.clips=c;def.ready=true;
+  return {size:z.toArray().map(x=>+(x*def.scale).toFixed(2)),clips:Object.values(c).map(a=>[a.name,+a.duration.toFixed(3)])};},
+ ready(k){return MODELS[k]?.ready;},
+ add(key,o={}){const m=spawnModel(key,o.tint);const w=new T.Group(),c=new T.Group();w.add(c);c.add(m.body);w.position.set(o.x||0,0,o.z||0);w.rotation.y=o.yaw||0;if(o.scale)w.scale.setScalar(o.scale);if(o.flip){c.rotation.z=Math.PI;c.position.y=o.flip;}scene.add(w);
+  m.mixer.stopAllAction();const a={m,w,c,cur:null,key};act.push(a);if(o.clip)G.play(act.length-1,o.clip,0,o.t);return act.length-1;},
+ play(i,clip,fade=0,t){const a=act[i],n=a.m.acts[clip]||a.m.acts.running||a.m.acts.run||Object.values(a.m.acts)[0];if(!n)return;if(a.cur&&a.cur!==n){fade?a.cur.fadeOut(fade):a.cur.stop();}n.reset().play();n.paused=false;if(fade)n.fadeIn(fade);if(t!=null)n.time=t;a.cur=n;a.m.mixer.update(0);},
+ clear(){for(const a of act)scene.remove(a.w);act.length=0;},
+ cam(p,t,f){camera.position.set(...p);camera.lookAt(...t);camera.fov=f||45;camera.updateProjectionMatrix();const d=camera.position.distanceTo(new T.Vector3(...t));OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));sky.position.copy(camera.position);},
+ game(z=1){G.cam([0,12.5*z,9.5*z],[0,1,0]);},
+ step(dt){for(const a of act)a.m.mixer.update(dt);},
+ shot(q=.92){post.render();return renderer.domElement.toDataURL('image/jpeg',q);},
+ info(){post.render();const r={};scene.traverse(o=>{});return renderer.info.render;}};
+post.setSize();post.render();globalThis.done=1;
+</script>
