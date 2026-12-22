@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-22 (early morning) - Claude (Opus 5.6): Step 1, the three Blender branches are on main
+- **Merged:** claude/blender-bosses, claude/blender-enemies, chat/blender-pieces. New files only (models, sources, test pages, tools, notes). No file in js/, css/ or index.html changed, so the game looks and plays the same.
+- HANDOFF.md clashed; both sides are kept. ChatGPT's notes are the next long entry below.
+- **Checks:** town, Keep and Captain test load with no page errors.
+- **Next:** step 2 bosses, step 3 enemies, step 4 ChatGPT's pieces.
+
 ## 2026-12-22 (overnight) - Claude (Opus 5.6): tougher bosses, softer elite rooms, graphics switch in Settings
 - **Bosses (js/data/enemies.js, js/data/bossKits.js):** level 1 health Captain 1875 -> 3000, Frost Troll 2250 -> 4900, Forge Tyrant 2500 -> 5800. All their damage about +10%. Warning times unchanged.
 - **Full move sets:** the Captain opens with Tide Surge, calls his crew when phase 2 starts (before the ghost ship), and throws his anchor past a hero who stands close, then yanks through. The Frost Troll now uses Spike Trail up close too. Start times: `firstUse` in the Captain's kit.
