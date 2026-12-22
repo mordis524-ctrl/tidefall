@@ -11,13 +11,15 @@ import { ZONE } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { showBossEggs } from '../treasureUi.js';
 import { syncSkills } from '../skills.js';
+import { resetStreak } from '../comboRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { G, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
   onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat } from './index.js';
 
 // ================= combat =================
-export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dead||e.spawn<1)return;
+// Returns true when the hit did damage. style = a look for the number (COMBO: { color, outline, size }).
+export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null){if(e.dead||e.spawn<1)return;
   if(e.elite&&elites.blocks(e))return;if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Warded blocks the first hits · SOULS: Forge Heat counts hero hits
   const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
@@ -25,11 +27,12 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false){if(e.dea
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   if(!petHit)d=Math.round(d*treeCombat.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
   e.hp-=d;if(!petHit)stones.onHit(e,d,crit);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
-  num(blocked?'Blocked '+d:String(d),e.g.position,crit||d>60?'big':'');sfx(blocked?'block':crit?'crit':'hit');
+  num(blocked?'Blocked '+d:String(d),e.g.position,!style&&(crit||d>60)?'big':'',style);sfx(blocked?'block':crit?'crit':'hit');
   if(e.elite)elites.afterHit(e);   // ELITES: Splitting at half health
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);
-  if(e.hp<=0)killEnemy(e);}
+  if(e.hp<=0)killEnemy(e);
+  return true;}
 // EGGS: bosses and mobs can drop pet eggs (chances live in data/eggDrops.js and the private drop-tuner.html page).
 export function eggsFromBoss(e){const got=rollEggs(G.hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(G.hero.treasure,got);if(got.length)setTimeout(()=>{if(G.running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){G.saveSoon=true;petUi.eggToast(got);}}
@@ -52,4 +55,4 @@ export function hurtPlayer(d,src){if(IS_TOWN||st.invuln>0||st.dead||st.dodge)ret
   for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
-  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;G.run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';}}
+  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;G.run.died=true;st.dead=true;sfx('death');$('dead').style.display='grid';resetStreak(st.streak);/* COMBO */}}

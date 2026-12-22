@@ -6,9 +6,9 @@ import * as THREE from 'three';
 import { groundY } from '../world.js';
 import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
-import { BRAINS, G, IS_TOWN, P, aim, basicAttack, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, 
+import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, 
   ground, hasAim, heroFence, heroModel, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
-  treeCombat, visuals } from './index.js';
+  tickCombo, treeCombat, visuals } from './index.js';
 
 // One frame of the hero: wards, companion, frozen / jump / dodge / walk, the basic attack, spin, stuck check.
 export function updateHero(dt){const pp=player.position;
@@ -45,7 +45,8 @@ export function updateHero(dt){const pp=player.position;
   // If he makes under a third of his normal progress for 0.3 s, he stops (holding the mouse still steers him).
   if(stuck.want>0){const got=Math.hypot(pp.x-stuck.x,pp.z-stuck.z);stuck.t=got<stuck.want*.33?stuck.t+dt:0;if(stuck.t>.3&&!G.held){G.moving=false;stuck.t=0;}}
   stuck.want=0;stuck.x=pp.x;stuck.z=pp.z;
-  if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM){visuals.strike(pp, e.g.position, 1+Math.min(3,Math.floor(st.lvl/10)));damageEnemy(e,st.dmg*attackScale('basic'),pp,1.5);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(1.6,2,2.6),5);}}}
+  if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM)basicHit(e);}}   // COMBO: the hit itself is in js/game/heroCombo.js
+  tickCombo(dt);
   if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||G.kit.W).tickSeconds;sfx('swing');let n=0;
       for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
   treeCombat.tick(dt);   // SKILLTREE: bleeds, Aftershock, Eye of the Storm, dodge charges, Momentum

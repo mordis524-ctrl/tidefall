@@ -62,6 +62,13 @@ const SOUNDS = {
   hit: () => { tone({ type: 'triangle', f: vary(170), f2: 60, dur: .12, peak: .35 }); noise({ dur: .07, peak: .25, f: 2200, q: .8 }); },
   crit: () => { tone({ type: 'triangle', f: vary(220), f2: 70, dur: .16, peak: .42 }); noise({ dur: .1, peak: .3, f: 3200, q: .8 }); tone({ type: 'sine', f: 1320, dur: .18, peak: .08, delay: .01 }); },
   block: () => { tone({ type: 'square', f: vary(880, .03), dur: .14, peak: .07 }); tone({ type: 'sine', f: 1760, dur: .25, peak: .08 }); },
+  // COMBO: a soft "ting" when the next hit is the big one, then steel, a deep thump and a bright ring for the hit itself.
+  comboReady: () => { tone({ f: 1760, dur: .16, peak: .035 }); tone({ f: 2637, dur: .22, peak: .025, delay: .04 }); },
+  comboFinisher: () => {
+    noise({ dur: .2, peak: .3, f: 700, f2: 4200, q: 1.1 }); tone({ f: vary(105, .05), f2: 38, dur: .34, peak: .5 });
+    noise({ dur: .13, peak: .28, type: 'lowpass', f: 1800, f2: 250, delay: .02 });
+    [1175, 1760, 2349].forEach((f, i) => tone({ type: 'triangle', f, dur: .42 - i * .06, peak: .075 - i * .015, delay: .02 + i * .025 }));
+  },
   cleave: () => { noise({ dur: .28, peak: .32, f: 500, f2: 3000, q: 1.2 }); tone({ type: 'sawtooth', f: 140, f2: 90, dur: .18, peak: .05 }); },
   spin: () => { noise({ dur: .4, peak: .22, f: 500, f2: 2400, q: 1.2 }); tone({ type: 'sawtooth', f: 110, f2: 160, dur: .4, peak: .04 }); },
   jump: () => noise({ dur: .35, peak: .18, f: 400, f2: 1800, q: 1 }),

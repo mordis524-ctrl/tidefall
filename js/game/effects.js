@@ -26,7 +26,9 @@ export function burst(x,y,z,col,n=14){const g=new THREE.BufferGeometry();const p
 // damage numbers
 export const dmgLayer=$('dmg'),nums=[];
 export const tmpV=new THREE.Vector3();
-export function num(txt,pos,cls=''){const d=document.createElement('div');d.className='num '+cls;d.textContent=txt;dmgLayer.appendChild(d);nums.push({d,p:pos.clone().add(new THREE.Vector3(R(-.3,.3),2,R(-.3,.3))),t:0});}
+export function num(txt,pos,cls='',style=null){const d=document.createElement('div');d.className='num '+cls;
+  if(style){d.classList.add('combo');d.style.setProperty('--ink',style.color);d.style.setProperty('--line',style.outline);d.style.setProperty('--size',style.size+'px');}   // COMBO: the big hit's number
+  d.textContent=txt;dmgLayer.appendChild(d);nums.push({d,p:pos.clone().add(new THREE.Vector3(R(-.3,.3),2+(style?.lift||0),R(-.3,.3))),t:0});}
 export function banner(t,cls='',dur=1.8){const b=$('banner');if(G.bannerT>0&&b.className==='victory'&&cls!=='victory'){toast(t);return;}   // nothing covers the victory banner
   b.textContent=t;b.className=cls;b.style.opacity=1;G.bannerT=dur;}
 export function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;G.toastT=1.6;}
