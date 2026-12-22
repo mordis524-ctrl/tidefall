@@ -2,11 +2,14 @@
 // waves inside that room, opening the way on when it is cleared, the treasure chest and starting the boss.
 // No drawing here: every visual goes through `looks` (js/runs/runLooks.js) and every game action through `hooks`
 // (main.js), so a server can run this later for co-op.
+// CO-OP: hooks.party() = every hero still standing, hooks.tell(what, ...) = tell the friend's browser, whose own director
+// only follows (follow(what, ...)): same gates, banners and chest, but no spawning and no deciding.
 import { ROOM_TEXT } from '../data/runs.js';
 import { inPoly, polyEdgeDist } from './runLayout.js';
 
 export function createRunDirector({ run, layout, arena, hooks, looks, colliders, rng }) {
   const rooms = layout.rooms, gates = layout.gates, last = rooms.length - 1, before = last;   // rooms before the boss
+  const party = () => hooks.party?.() || [hooks.heroPos()], tell = (...a) => hooks.tell?.(...a);
   let cur = 0, state = [], gateOpen = [], wait = 0, spawnT = 0, queue = [], wave = -1, waveT = 0, chest = null, bossT = -1, lastGood = null;
 
   // ---------- gates (colliders are a row of circles across the corridor, so any angle works) ----------
@@ -61,21 +64,23 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     wave = w; waveT = 0; spawnT = 0;
   }
   function spawnOne(i, q) {
-    const R = rooms[i], h = hooks.heroPos();
-    const far = R.spawns.filter(([x, z]) => Math.hypot(x - h.x, z - h.z) > 5.5), pool = far.length ? far : R.spawns;
+    const R = rooms[i], all = party();
+    const far = R.spawns.filter(([x, z]) => all.every(h => Math.hypot(x - h.x, z - h.z) > 5.5)), pool = far.length ? far : R.spawns;
     const [x, z] = pool[Math.floor(rng() * pool.length)];
     hooks.spawn(q.type, x + (rng() - .5) * 1.6, z + (rng() - .5) * 1.6, { elite: q.elite, room: R.type });
   }
 
   // ---------- per frame ----------
   function update(dt) {
-    const h = hooks.heroPos();
+    const all = party();
     // walking into the next room (well inside its floor, past the gate)
     for (let i = cur + 1; i <= Math.min(last, cur + 1); i++) {
       if (state[i] !== 'ahead' || (state[cur] !== 'cleared' && rooms[cur].type !== 'treasure')) continue;
       if (rooms[cur].type === 'treasure' && !gateOpen[cur]) continue;
       const P = rooms[i].poly || arena;
-      if (inPoly(h.x, h.z, P) && polyEdgeDist(h.x, h.z, P) > (rooms[i].poly ? 1.8 : 2.5)) enter(i);
+      const inside = all.filter(h => inPoly(h.x, h.z, P) && polyEdgeDist(h.x, h.z, P) > (rooms[i].poly ? 1.8 : 2.5));
+      if (all.length && inside.length === all.length && !hooks.hold?.(inside)) { enter(i); tell('enter', i); }
+      else if (inside.length) hooks.waiting?.(inside, dt);   // CO-OP: the gate waits until everyone is through
     }
     const R = rooms[cur];
     if (R.type === 'fight' || R.type === 'elite' || R.type === 'horde') {
@@ -87,21 +92,27 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
           else {
             const W = R.def.waves[wave], alive = hooks.alive();
             const more = wave + 1 < R.def.waves.length, next = W.next ?? 'clear';
-            if (more && (next === 'clear' ? alive <= (W.left ?? 1) : waveT >= next)) { startWave(cur, wave + 1); if (rooms[cur].def.waves.length > 1) hooks.toast(`Wave ${wave + 1} of ${rooms[cur].def.waves.length}`); }
-            else if (!more && alive === 0) cleared(cur);
+            if (more && (next === 'clear' ? alive <= (W.left ?? 1) : waveT >= next)) { startWave(cur, wave + 1); if (rooms[cur].def.waves.length > 1) { const say = `Wave ${wave + 1} of ${rooms[cur].def.waves.length}`; hooks.toast(say); tell('say', say); } }
+            else if (!more && alive === 0) { cleared(cur); tell('cleared', cur); }
           }
         }
       }
     } else if (R.type === 'treasure' && chest && !chest.open) {
-      if (Math.hypot(h.x - chest.x, h.z - chest.z) < 2.1) {
-        chest.open = true; state[cur] = 'cleared';
-        looks.chestOpen(); hooks.sfx('chestOpen');
-        hooks.treasure(R, chest.x, chest.z);
-        setTimeout(() => { if (rooms[cur] === R) { setGate(cur, true); looks.cleared(cur); hooks.banner(`The way to ${hooks.bossName?.() || 'the boss'} is open`, '', 2); progress(); } }, 1400);
-      }
+      if (all.some(h => Math.hypot(h.x - chest.x, h.z - chest.z) < 2.1)) { openChest(); tell('chest'); }
     } else if (R.type === 'boss' && bossT > 0) {
       bossT -= dt; if (bossT <= 0) { bossT = -1; hooks.spawnBoss(); }
     }
+  }
+  function openChest() {
+    const R = rooms[cur]; if (!chest || chest.open) return;
+    chest.open = true; state[cur] = 'cleared';
+    looks.chestOpen(); hooks.sfx('chestOpen');
+    hooks.treasure(R, chest.x, chest.z);
+    setTimeout(() => { if (rooms[cur] === R) { setGate(cur, true); looks.cleared(cur); hooks.banner(`The way to ${hooks.bossName?.() || 'the boss'} is open`, '', 2); progress(); } }, 1400);
+  }
+  // CO-OP: the host's director said this happened
+  function follow(what, v) {
+    if (what === 'enter') enter(v); else if (what === 'cleared') cleared(v); else if (what === 'chest') openChest(); else if (what === 'say') hooks.toast(v);
   }
   // Keep the hero on the open side of every closed gate (also stops a jump or dodge through one).
   function constrain(p) {
@@ -135,7 +146,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     else enter(i, true);
   }
   return {
-    start, update, constrain, shutOut,
+    start, update, constrain, shutOut, follow,
     won() { state[last] = 'cleared'; progress(); },   // the boss is down (main.js onBossDeath)
     // for tests and the HUD
     info: () => ({ cur, type: rooms[cur].type, state: [...state], gates: [...gateOpen], wave, queued: queue.length, chest: chest && { ...chest } }),

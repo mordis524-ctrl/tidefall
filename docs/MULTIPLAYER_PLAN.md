@@ -1,5 +1,7 @@
 # Multiplayer Plan — 2 to 4 Player Co-op
 
+**Update, Dec 22, 2026:** the two-player test took a simpler road than this plan: the host's browser runs the fight and the friend connects straight to it (no server). What was built is in AGENTS.md, "Co-op". The server idea below is still the way to go if the game ever needs strangers playing together, cheat protection, or runs that survive the host leaving.
+
 Design plan only. This is based on main commit `2c97e986`. The line references below refer to `js/main.js` at that commit and will move as code changes.
 
 ## Current architecture audit

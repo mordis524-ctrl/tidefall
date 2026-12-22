@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { groundY } from '../world.js';
 import { RAR } from '../data/items.js';
 import { TREASURE } from '../data/treasure.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, hideTip, moveTo, num, player, renderInv, showTip, st, stones, toast, visuals } from './index.js';
 
 // gLoot loot
@@ -21,7 +22,7 @@ export function dropItem(it,x,z,quiet){if(!quiet)sfx(['rare','epic','legendary']
   const gi={it,g,gem,beam,l};l.addEventListener('pointerdown',e=>{e.stopPropagation();if(st.dead)return;st.pick=gi;st.target=null;moveTo.set(g.position.x,0,g.position.z);G.moving=true;});
   l.addEventListener('pointerenter',e=>showTip(it,e,true));l.addEventListener('pointerleave',hideTip);gLoot.push(gi);return gi;}   // RARES: returns the ground item
 export function removeGround(gi){scene.remove(gi.g);gi.g.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});gi.l.remove();gLoot.splice(gLoot.indexOf(gi),1);}
-export function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.pick=null;return;}sfx('pickup');if(!G.bossBeaten)G.run.items.push(gi.it);st.inv.push(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
+export function pickUp(gi){if(st.inv.length>=TREASURE.bagSize){toast('Bag is full');st.pick=null;return;}sfx('pickup');if(!G.bossBeaten)G.run.items.push(gi.it);st.inv.push(gi.it);if(coop.on)coop.found(gi.it);removeGround(gi);st.pick=null;num(gi.it.name,player.position,'gold');renderInv();hideTip();}
 // Gear no longer drops from enemies: every piece comes from the boss treasure at the end of the run.
 export function maybeDropItem(){st.kills++;if(!G.bossBeaten)G.run.kills++;}
 export const pots=[];

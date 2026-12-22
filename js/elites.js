@@ -156,7 +156,7 @@ export function createElites(ctx) {
     c.kb.set(side * 6, 0, 2); e.kb.set(-side * 6, 0, -2);
     sfx('eliteSplit'); burst(x, 1, z, new THREE.Color(TRAITS.splitting.color), 24);
     ringFx(x, z, .3, 3, new THREE.Color(TRAITS.splitting.color), .5, groundY(x, z) + .1);
-    num('Split!', e.g.position, 'big');
+    num('Split!', e.g.position, 'big'); ctx.split?.(e);
   }
   // An elite's hit landed on the hero (d = damage taken).
   function onHitPlayer(e, d) {
@@ -169,7 +169,7 @@ export function createElites(ctx) {
     }
     if (el.traits.includes('vampiric') && !e.dead) {
       const h = Math.min(e.max - e.hp, Math.round(d * TRAITS.vampiric.heal));
-      if (h > 0) { e.hp += h; num('+' + h, e.g.position, 'heal'); burst(e.g.position.x, heightOf(e) * .6, e.g.position.z, new THREE.Color(TRAITS.vampiric.color), 10); }
+      if (h > 0) { e.hp += h; ctx.healed?.(e, h); num('+' + h, e.g.position, 'heal'); burst(e.g.position.x, heightOf(e) * .6, e.g.position.z, new THREE.Color(TRAITS.vampiric.color), 10); }
     }
   }
   // Kill: extra gold, and a Tidestone about 1 in 4 (the Tidestones system plugs in through ctx.onEliteStone).
@@ -245,5 +245,6 @@ export function createElites(ctx) {
   function dropGlow(el) { if (el.glow.parent) { scene.remove(el.glow); el.glow.material.dispose(); } }
   function clear() { for (const e of live) dropGlow(e.elite); live.length = 0; while (patches.length) dropPatch(0); if (slow.t > 0) { st.slowMul = slow.base; slow.t = 0; slow.wrote = null; } burnT = 0; }
 
-  return { warm, maybe, makeElite, blocks, afterHit, onHitPlayer, onKill, update, clear, slowed: () => slow.t > 0, patches: () => patches.length };
+  return { sizeTo: (e, s) => resize(e, s / (e.def.size || 1)),   // CO-OP: match the size the host's browser says
+    warm, maybe, makeElite, blocks, afterHit, onHitPlayer, onKill, update, clear, slowed: () => slow.t > 0, patches: () => patches.length };
 }

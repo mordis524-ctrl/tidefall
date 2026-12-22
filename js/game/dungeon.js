@@ -12,6 +12,7 @@ import { layoutRun } from '../runs/runLayout.js';
 import { pickRun } from '../runs/runPicker.js';
 import { createRunDirector } from '../runs/runDirector.js';
 import { createRunLooks } from '../runs/runLooks.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { BOSS_TEST, G, LAB, PARAMS, TIER, banner, bossType, burst, dropGold, dropPotion, elites, enemies, killEnemy, 
   makeEnemy, player, rares, ringFx, safeSpot, spawnBoss, st, toast } from './index.js';
 
@@ -33,11 +34,12 @@ function soften(e){const m=ELITE_ROOM[e.elite||e.rare?'elite':'normal'];
 export const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
   const d=createRunDirector({run:RUN_DEF,layout,arena:ARENA,/* LEVEL WALLS: the same arena as the walk fence (js/world.js) */colliders:circles,rng,looks,hooks:{
     heroPos:()=>player.position,
-    teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;G.moving=false;st.target=null;},
+    teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;if(coop.on)[x,z]=coop.place(x,z,yaw);player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;G.moving=false;st.target=null;},
     spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first, never both */if(o.room==='elite')soften(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
     alive:()=>enemies.filter(e=>!e.dead).length,setWave:n=>{G.wave=n;},
     banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!G.boss&&!G.bossBeaten)spawnBoss();},
+    ...(coop.on?{party:()=>coop.heroes(),tell:(...a)=>coop.tell('room',...a),waiting:(...a)=>coop.waiting(...a),hold:()=>coop.hold()}:{}),   // CO-OP
     treasure:(Rm,x,z)=>runTreasure(Rm.def.loot||{},x,z)}});
   d.looks=looks;
   globalThis.tfRun={info:()=>({...d.info(),seed:RUN_DEF.seed,rooms:RUN_DEF.rooms.map(r=>r.name||r.type)}),/* SHUFFLE: + seed and room names */layout,player,enemies,start:i=>d.start(i),   // for automated checks

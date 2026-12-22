@@ -5,6 +5,7 @@ import { $ } from '../core.js';
 import { ZONE, groundY } from '../world.js';
 import { renderStonecutter } from '../stones/stoneUi.js';
 import { loadout } from '../skills.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, IS_TOWN, applyLook, bag, clearRun, heroSnapshot, looks, openHub, petUi, playSaved, player, recalc, saveNow, 
   setBarIcons, showSkills, showTip, sndLabel, soulUi, st, stage, toast, travel } from './index.js';
 
@@ -12,9 +13,9 @@ initMenus({
   openHub,   // HUB: pause menu Skills / Pets / Souls / Wardrobe open the hub on that tab
   souls:()=>soulUi.open(),   // SOULS: Pause menu > Souls
   play:playSaved,
-  canReturnTown:()=>!IS_TOWN,
+  canReturnTown:()=>!IS_TOWN&&!coop.on,
   returnTown:()=>travel.go(TOWN_ID),
-  quit(){saveNow();clearRun();G.running=false;G.paused=false;G.hero=null;},
+  quit(){if(coop.on){coop.leave();return;}saveNow();clearRun();G.running=false;G.paused=false;G.hero=null;},
   setPaused(p){G.paused=p;G.running=!p&&!!G.hero;if(p)saveNow();},
   openEditor(fresh){saveNow();const z=ZONE.id||'';location.href=(z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep'))+(fresh?'&new':'');},
   preview(look){G.showcase=look;for(const c of player.children)if(c.userData.keep)c.visible=!look;   // no ground ring on the character screen

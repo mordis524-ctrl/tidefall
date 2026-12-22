@@ -14,6 +14,7 @@ import { rollTidestone, stoneName } from '../data/tidestones.js';
 import { giveStone } from '../stones/stoneRules.js';
 import { killGold } from '../scaling.js';
 import { createFireLooks } from '../fire/fireLooks.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, PARAMS, addFx, banner, burst, cast, damageEnemy, dropGold, dropItem, enemies, gLoot, hurtPlayer, killEnemy, 
   makeEnemy, num, player, ringFx, st, toast } from './index.js';
 
@@ -21,6 +22,7 @@ import { G, PARAMS, addFx, banner, burst, cast, damageEnemy, dropGold, dropItem,
 export const fireFx=createFireLooks(scene);   // FIRE
 export const elites=createElites({scene,camera,glowTex,groundY,player,st,enemies,sfx,burst,ringFx,num,rng,addFx,toast,olWidth:OL_WIDTH,
   all:PARAMS.has('elite'),   // test shortcut ?elite: every normal wave spawn is an elite
+  healed:(e,h)=>{if(coop.guest)coop.tellFoe('heal',e,h);},split:e=>{if(coop.host)coop.tellFoe('split',e,e.def.size,e.max);},   // CO-OP
   makeEnemy:(type,x,z)=>makeEnemy(type,x,z),hurt:d=>hurtPlayer(d),dropGold:(x,z,e)=>dropGold(x,z,killGold(e?.def?.level,e?.def?.tier,G.wave,rng())),/* SCALING: gold follows the enemy level */
   // ELITES + STONES: an elite kill can drop a Tidestone straight into the pouch
   onEliteStone:(e,x,z)=>{if(!G.hero)return;const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);sfx('lootRare');burst(x,1.2,z,new THREE.Color(1.2,.9,1.4),18);toast('+ '+stoneName(t.stone,t.rank));G.saveSoon=true;}});

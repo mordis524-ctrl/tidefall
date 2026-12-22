@@ -11,6 +11,7 @@ import { BASE, EDIT, ZONE } from '../world.js';
 import { CLASSES } from '../data/classes.js';
 import { loadout } from '../skills.js';
 import { MAX_LEVEL, tierOf } from '../scaling.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { BOSS_TEST, BRAINS, G, GRIP, IS_TOWN, LAB, PARAMS, POSE, TIER, applyHero, bossType, cast, clearAim, enemies, 
   heroModel, labDummies, playSaved, player, recalc, resetBoss, restartRun, setBarIcons, spawnBoss, st, testGear, 
   toast } from './index.js';
@@ -18,6 +19,7 @@ import { BOSS_TEST, BRAINS, G, GRIP, IS_TOWN, LAB, PARAMS, POSE, TIER, applyHero
 export let editorTick=null;
 // Runs once, after the zone is built: an editor, a quick test hero, the hero who just travelled here, or the title screen.
 export function startGame(){
+if(coop.on){coop.begin();return;}   // CO-OP: js/game/coopGame.js
 if(GRIP){import('../gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>G.hero,
   setClass:cls=>applyHero(newHero({name:'Tester',cls})),
   swing:()=>{if(CLASSES[G.hero.cls]?.castPose)heroModel.cast();else st.swing=.25;}});}).catch(err=>{console.error(err);toast('Grip Editor failed to load');});}

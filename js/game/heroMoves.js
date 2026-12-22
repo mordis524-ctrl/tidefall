@@ -6,6 +6,7 @@ import { circles, collide, walkable } from '../world.js';
 import { ward } from '../skills.js';
 import { isWasd } from '../controls/scheme.js';
 import { moveDir } from '../controls/moveKeys.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, aim, banner, damageEnemy, enemies, engine, hasAim, heroModel, minions, moveTo, player, refreshAim, souls, st, stones, tmpV, 
   toast, treeCombat, visuals } from './index.js';
 
@@ -49,6 +50,7 @@ export function cast(k,at){if(st.dead||st.cd[k]>0||st.jump||st.frozen>0)return;c
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}
   if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))ward(G.wards,eff==='blinkImpact'?'E':k,st,a);
+  if(coop.on)coop.cast(k,a,ang);   // CO-OP: the friend sees it
   heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
   st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);}   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown

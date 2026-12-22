@@ -13,6 +13,7 @@ import { CLASSES } from '../data/classes.js';
 import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
 import { markBossBeaten } from '../scaling.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
   hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
 
@@ -82,7 +83,8 @@ export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
-  setTimeout(()=>{if(G.bossBeaten&&!st.dead){travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
+  if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
+  setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
 // TRAVEL: retire the temporary victory portal when a run resets.
 export function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});

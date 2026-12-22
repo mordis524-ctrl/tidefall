@@ -9,10 +9,11 @@ import { spawnStats } from '../data/creatorStats.js';
 import { ENEMIES } from '../data/enemies.js';
 import { standIn } from '../data/newLooks.js';
 import { SHOTS, makeShot } from '../fx/enemyShots.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, PARAMS, TIER, banner, bowM, buildCrab, buildSailorShape, enemies, fireFx, hpBg, hpFgM, minions, player, souls, 
   st, toast } from './index.js';
 
-export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn(type,ZONE.id,rng());/* NEW LOOKS: Ice Caverns has its own small enemies */const df=local??spawnStats(type,G.wave,[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
+export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn(type,ZONE.id,rng());/* NEW LOOKS: Ice Caverns has its own small enemies */const df=local??spawnStats(type,G.wave,coop.on?coop.levels():[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(ZONE.openVale&&type==='orison')g=new THREE.Group();else // OPENWORLD: the brain attaches the articulated whale
   if(type==='crab'){const c=buildCrab(takeBody(type,df)||undefined,df.flipY);g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
   else{mdl=local?buildBody(type,df,bowM):takeBody(type,df,bowM);if(mdl){g=new THREE.Group();g.add(mdl.body);   // SPEED: a ready body (js/enemyPool.js); named foes get their own
@@ -21,7 +22,7 @@ export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn
   const bw=type==='crab'?1.5:1;
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
-  g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=df.hp;
+  g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=coop.on?coop.health(df):df.hp;/* CO-OP: more health for two */
   enemies.push({type,soulOf:slot!==type?slot:df.soulOf||type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0,pooled:!local});
   fireFx.attach(enemies[enemies.length-1]);   // FIRE
   souls.seen(enemies[enemies.length-1].soulOf);}   // SOULS: the Codex learns this enemy's name
@@ -36,13 +37,13 @@ export function pickType(){const r=rng();
 const aimGeo=new THREE.PlaneGeometry(1,.22).rotateX(-Math.PI/2).translate(.5,0,0);
 export const arrows=[];
 const arrowGeo=new THREE.CylinderGeometry(.03,.03,.9,5).rotateX(Math.PI/2),arrowM=glowMat(2.4,1.4,.6);
-export function startAim(e){e.aim=1;const tp=minions.aimAt(e)||player.position/* MINIONS */,dx=tp.x-e.g.position.x,dz=tp.z-e.g.position.z,l=Math.hypot(dx,dz)||1;e.ux=dx/l;e.uz=dz/l;
+export function startAim(e,at){e.aim=1;const tp=at||minions.aimAt(e)||(coop.host&&coop.prey(e))||player.position/* MINIONS + CO-OP */,dx=tp.x-e.g.position.x,dz=tp.z-e.g.position.z,l=Math.hypot(dx,dz)||1;e.ux=dx/l;e.uz=dz/l;
   const m=new THREE.Mesh(aimGeo,new THREE.MeshBasicMaterial({color:new THREE.Color(2.8,.7,.35),transparent:true,opacity:.2,depthWrite:false,toneMapped:false}));
-  m.scale.set(15,1,1);m.rotation.y=Math.atan2(-e.uz,e.ux);m.position.set(e.g.position.x,groundY(e.g.position.x,e.g.position.z)+.08,e.g.position.z);scene.add(m);e.aimM=m;}
+  m.scale.set(15,1,1);m.rotation.y=Math.atan2(-e.uz,e.ux);m.position.set(e.g.position.x,groundY(e.g.position.x,e.g.position.z)+.08,e.g.position.z);scene.add(m);e.aimM=m;if(coop.host)coop.tellFoe('aim',e,e.ux,e.uz);}
 export function updAim(e){if(!e.aimM)return;const k=1-Math.max(0,e.aim);e.aimM.material.opacity=.2+.6*k*(.75+.25*Math.sin(G.t*30));e.aimM.scale.z=.6+k*.8;e.aimM.position.x=e.g.position.x;e.aimM.position.z=e.g.position.z;}
 export function clearAim(e){if(e.aimM){scene.remove(e.aimM);e.aimM.material.dispose();e.aimM=null;}}
 const fireballGeo=new THREE.SphereGeometry(.22,10,8),fireballM=glowMat(3.2,1.6,.35);   // FIRE: salamander fireballs
-export function fireArrow(e){sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const S=SHOTS[e.def.shot],m=S?makeShot(e.def.shot):e.def.shot==='fireball'?new THREE.Mesh(fireballGeo,fireballM):new THREE.Mesh(arrowGeo,arrowM);if(e.def.shot==='fireball')fireFx.follow(m,'flame',60,.9);if(S)fireFx.follow(m,S.trail,S.rate,S.size);m.position.set(e.g.position.x,(S?.y??1.1)+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
+export function fireArrow(e){if(coop.host)coop.tellFoe('shot',e,e.ux,e.uz,e.g.position.x,e.g.position.z);sfx('arrow');clearAim(e);e.atk=e.def.atkCd;e.swing=.25;const S=SHOTS[e.def.shot],m=S?makeShot(e.def.shot):e.def.shot==='fireball'?new THREE.Mesh(fireballGeo,fireballM):new THREE.Mesh(arrowGeo,arrowM);if(e.def.shot==='fireball')fireFx.follow(m,'flame',60,.9);if(S)fireFx.follow(m,S.trail,S.rate,S.size);m.position.set(e.g.position.x,(S?.y??1.1)+groundY(e.g.position.x,e.g.position.z),e.g.position.z);
   m.rotation.y=Math.atan2(e.ux,e.uz);scene.add(m);arrows.push({m,ux:e.ux,uz:e.uz,dist:0,dmg:e.def.dmg,src:e,look:S});}   // ELITES: src = shooter (elite traits on hit)
 export const SPAWNS=ZONE.enemySpawns;
 // SAFE SPOT: a jittered spawn point can land on a bank in a model zone; retry until it is walkable and clear of the edge (falls back to the exact point).

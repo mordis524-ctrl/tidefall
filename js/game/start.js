@@ -16,6 +16,7 @@ import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon } from '../stones/weaponDrops.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
@@ -47,34 +48,35 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
-function frame(){const dt=Math.min(clock.getDelta(),.05);
-  if(atlas?.isOpen()){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
+function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+  if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
-  if(G.running&&!st.dead&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
+  if((coop.on?coop.live:G.running&&!st.dead)&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
-    st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
+    if(!st.dead)st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
     if(G.vale)G.vale.update(dt,G.t,G.boss,G.bossBeaten);else // OPENWORLD: camps instead of waves
-    if(dungeon){dungeon.update(dt);dungeon.looks.update(dt,G.t);}   // RUNS: rooms instead of the wave loop
+    if(dungeon){if(!coop.guest)dungeon.update(dt);dungeon.looks.update(dt,G.t);}   // RUNS: rooms instead of the wave loop
     else if(!LAB&&G.toSpawn===0&&alive===0&&!G.boss&&!G.bossBeaten){G.waveTimer-=dt;if(G.waveTimer<=0){if(G.wave===BOSS_WAVE&&!G.bossBeaten)spawnBoss();else startWave();G.waveTimer=3;}}
     updBossSys(dt);
     elites.update(dt,G.t);rares.update(dt,G.t);/* RARES: glow pulse, drop beams */souls.update(dt,G.t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
     if(G.toSpawn>0){G.spawnTick-=dt;if(G.spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);if(!rares.maybe(enemies[enemies.length-1]))elites.maybe(enemies[enemies.length-1]);}/* RARES: 1 in 100 first (?rare: all), then the elite roll */   // ELITES: 1 in 40 wave spawns (?elite: all)
    G.toSpawn--;G.spawnTick=.35;}}
     }
-    updateHero(dt);
-    updateEnemies(dt);
+    if(!st.dead)updateHero(dt);
+    if(coop.guest)coop.updateFoes(dt);else updateEnemies(dt);
     fireFx.update(dt,G.t,enemies);   // FIRE
     updateArrows(dt);
-    updatePickups(dt);
+    if(!st.dead)updatePickups(dt);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
     G.vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
-    travel.poll();
+    if(!coop.on)travel.poll();
   }
+  if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
   // fx
   atlas?.update(G.t); // MAP: sample after movement
   engine.update(dt);if(G.running&&!G.paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
@@ -101,10 +103,11 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);
   updateScenery();
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
-  lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+  if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
   keepShaders();   // SPEED
   G.vale?.restore(camera);
-  requestAnimationFrame(frame);}
+  if(!hidden)requestAnimationFrame(frame);}
+if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){

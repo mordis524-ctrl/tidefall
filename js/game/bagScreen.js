@@ -13,6 +13,7 @@ import { gearStats } from '../equip.js';
 import { createBag } from '../stones/bagUi.js';
 import { claimOverflow } from '../treasure.js';
 import { openTreasure, wallet } from '../treasureUi.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, IS_TOWN, banner, burst, dropItem, player, recalc, ringFx, saveNow, soulDot, st, stage, toast, travel } from './index.js';
 
 // STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
@@ -42,12 +43,12 @@ export function revealTreasure(){
   if(G.hero.treasure.seen&&!G.hero.overflow.length){$('treasureBtn').hidden=true;toast('Everything is already in your Bag');renderInv();return;}   // nothing left to pick up
   toggleInv(true);stage.hide();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
   const collect=()=>{const n=G.hero.overflow.length,before=new Set(st.inv);claimOverflow(G.hero,st.inv);const left=G.hero.overflow.length,got=n-left;
-    for(const it of st.inv)if(!before.has(it))fresh.add(it);
+    for(const it of st.inv)if(!before.has(it)){fresh.add(it);if(coop.on)coop.found(it);}
     setTimeout(()=>{fresh.clear();if(inv.classList.contains('open'))renderInv();},6000);
     toast(!n?'Everything is already in your bag':left?got+' added to your Bag. Bag is full: '+left+' still waiting. Free some space, then press Treasure waiting':got+' item'+(got===1?'':'s')+' added to your Bag');
     renderInv();if(inv.classList.contains('open'))showSheetStage();saveNow();};
   openTreasure(G.hero,collect,()=>{collect();
-    toggleInv(false);saveNow();if(!IS_TOWN)travel.go(TOWN_ID);
+    toggleInv(false);saveNow();if(!IS_TOWN&&!coop.on)travel.go(TOWN_ID);
   });
   saveNow();
 }

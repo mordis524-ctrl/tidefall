@@ -18,7 +18,9 @@ The eight questions are answered and the small approved changes are live (top en
 
 **Waiting until the owner is at his PC:** is Mistralune the right size at 7.4 m? Does a busy Keep fight feel smoother, and does loading feel longer?
 
-**Then, in this order:** the two-player co-op test, ring research, the rest of the story document's "Still to decide" list.
+**Two-player co-op test: BUILT Dec 22 (first try), see the top of HANDOFF.md.** Waiting for the owner and a friend to play it from two homes: https://mordis524-ctrl.github.io/tidefall/?coop . If it works: the Ice Giant and Forge Tyrant for two, saved heroes, other classes, then 3 to 4 players.
+
+**Then, in this order:** the owner's co-op playtest, ring research, the rest of the story document's "Still to decide" list.
 **Bigger builds after co-op:** Glimmergut's fight, the secret crab boss, connecting the zone titles, the legendary quests, the boss pass.
 **Later:** real sound effects, painted wall and floor textures, stronger sun and shadows, Ice Caverns floor paint, dungeon gate post tops, Halloween ideas for Chapter 3.
 **How he likes it:** one short question at a time, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.

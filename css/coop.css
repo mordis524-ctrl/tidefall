@@ -1,0 +1,52 @@
+/* CO-OP: the lobby (js/coop/lobby.js) and the in-game parts (js/coop/panel.js). Loaded after tideglass.css, uses its colors. */
+#coopLobby{background:#1a1330 url(../assets/art/title-dusk.jpg) center/cover no-repeat;z-index:30}
+#coopLobby .panel{width:min(440px,calc(100vw - 24px));text-align:center;display:grid;gap:12px}
+#coopLobby h2,#coopLobby p{margin:0}
+#coopLobby .coSub{color:var(--tg-ink-2);font-size:15px}
+#coopLobby input{width:100%;min-height:46px;text-align:center;font:700 18px Nunito,Inter,sans-serif;color:var(--tg-ink);background:var(--tg-well);border:1px solid var(--tg-btn-edge);border-radius:var(--tg-r-s);padding:0 12px;user-select:text;-webkit-user-select:text}
+#coopLobby input:focus{outline:2px solid var(--tg-aqua)}
+#coopLobby .coStart{display:grid;gap:10px}
+#coopLobby .coStart[hidden],#coopLobby .coWait[hidden]{display:none}
+#coopLobby .coOr{color:var(--tg-ink-3);font-size:14px}
+#coopLobby .coJoin{display:grid;grid-template-columns:1fr auto;gap:8px}
+#coopLobby .coJoin input{letter-spacing:.28em;text-transform:uppercase}
+#coopLobby .coJoin input::placeholder{letter-spacing:0;text-transform:none;opacity:.6}
+#coopLobby .coJoin button{margin:0;width:auto;padding:0 24px}
+#coopLobby.invited .coStart{display:flex;flex-direction:column-reverse}
+#coopLobby .coWait{display:grid;gap:8px}
+#coopLobby .coCode{font:700 clamp(40px,12vw,58px)/1.1 Fraunces,Georgia,serif;letter-spacing:.16em;padding-left:.16em;color:var(--tg-gold);user-select:all;-webkit-user-select:all}
+#coopLobby .coSay{min-height:42px;color:var(--tg-ink-2);font-size:15px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#coopLobby .coSay.bad{color:#ffc2b4}
+#coopLobby button:disabled{opacity:.5}
+
+#coop{position:fixed;inset:0;pointer-events:none;z-index:7}
+#coop [hidden]{display:none!important}
+#coop .bar i{transition:width .15s}
+.coFriend{position:absolute;left:12px;top:60px;width:210px;padding:8px 12px 7px;border-radius:14px;background:rgba(9,29,54,.72);border:1px solid #b9fff344}
+.coFriend .coWho{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+.coFriend b{font:700 16px Fraunces,Georgia,serif;color:#bfe9ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coFriend .coWho span{font-size:13px;color:#c5e6ea;white-space:nowrap}
+.coFriend .bar{height:14px}
+.coFriend .bar i{background:linear-gradient(#7ff0e0,#2aa59a)}
+.coFriend .bar em{position:absolute;inset:0;font:700 11px/13px Nunito,Inter,sans-serif;font-style:normal;text-align:center;text-shadow:0 1px 2px #000}
+.coFriend small{display:block;margin-top:4px;font-size:12px;color:#9fc4cc}
+.coFriend.down{border-color:#ff9a88;animation:coPulse 1s ease-in-out infinite alternate}
+.coFriend.down b{color:#ffb3a8}
+@keyframes coPulse{to{box-shadow:0 0 18px 2px #ff7a6688}}
+.coFeed{position:absolute;left:12px;bottom:18px;width:min(330px,calc(50vw - 300px));min-width:220px;display:grid;gap:5px;justify-items:start}
+.coFeed p{margin:0;padding:5px 11px;border-radius:10px;background:rgba(9,20,40,.78);font-size:14px;line-height:1.35;transition:opacity .9s;animation:coIn .25s ease-out}
+.coFeed p.old{opacity:0}
+.coFeed .it{font-weight:800}
+@keyframes coIn{from{opacity:0;transform:translateX(-14px)}}
+.coDown{position:absolute;left:50%;bottom:158px;transform:translateX(-50%);width:min(420px,88vw);text-align:center;padding:14px 20px 16px;border-radius:18px;background:rgba(9,20,40,.72);border:1px solid #b9fff355}
+.coDown h3{margin:0 0 4px;font:700 28px Fraunces,Georgia,serif;color:#ffd98a}
+.coDown p{margin:0;font-size:16px;color:#eafffb}
+.coDown .bar{margin-top:10px;height:14px}
+.coDown .bar i{background:linear-gradient(#fffdf0,#bfeff0)}
+#coop .coCard{pointer-events:auto;background:#04102299}
+#coop .coCard .panel{width:min(430px,calc(100vw - 24px));text-align:center}
+#coop .coCard p{font-size:16px;margin:0 0 14px}
+#coop .coCard.small{inset:auto auto 150px 50%;transform:translateX(-50%);background:none;display:block}
+#coop .coCard.small .panel{padding:16px 22px}
+/* co-op has no town to go back to */
+body.coop #treasure [data-town],body.coop #pEdit{display:none!important}

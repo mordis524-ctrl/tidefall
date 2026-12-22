@@ -10,6 +10,7 @@ import { forgeFloor } from '../boss/forgeProps.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { ZONE, circles, collide, edgeDist, groundY, walkable } from '../world.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
 
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
@@ -36,7 +37,8 @@ export const BRAINS = { iceTroll: createIceGiant({
     hurt:d=>hurtPlayer(d),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
-    push:(dx,dz)=>{const pp=player.position;for(let i=0;i<6;i++){const q={x:pp.x+dx/6,z:pp.z+dz/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
+    push:(dx,dz)=>{if(st.dead)return;const pp=player.position;for(let i=0;i<6;i++){const q={x:pp.x+dx/6,z:pp.z+dz/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
+    ...(coop.on?{share:(name,a)=>coop.tell('boss',name,...a),prey:e=>coop.prey(e),heroes:()=>coop.heroes(),strike:(e,d)=>coop.strike(e,d)}:{}),   // CO-OP
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
     summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
     aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
@@ -53,5 +55,5 @@ export const BRAINS = { iceTroll: createIceGiant({
   }),
 };
 // push the player away from (x,z) by `force` metres, stopping at walls
-function BRAIN_KNOCK(x,z,force){const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
+function BRAIN_KNOCK(x,z,force){if(st.dead)return;const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
   for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}

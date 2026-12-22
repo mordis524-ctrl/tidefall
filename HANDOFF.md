@@ -1,5 +1,19 @@
 # Handoff
 
+## 2026-12-22 (morning) - Claude (Opus 5.6): two-player co-op test, first try
+- **Play it:** https://mordis524-ctrl.github.io/tidefall/?coop . One player presses Host and gets a 5-letter code (or copies a link), the other presses Join. Two Warriors, the Drowned Keep, room 1 through the Captain. Test heroes, never saved. Solo play is untouched.
+- **How it connects:** browser to browser (WebRTC, PeerJS 1.5.5 in js/vendor/). The free PeerJS service introduces the two by code, and its built-in relay is there for networks that block direct connections. No server of ours, no account, $0. The host's browser runs rooms, enemies and the boss (js/coop/, js/game/coopGame.js, js/game/coopFoes.js). This replaces the Node server idea in docs/MULTIPLAYER_PLAN.md for the test.
+- **Fair with lag:** each browser moves its own hero and checks every danger against its own screen. The guest sees the host's fight about a tenth of a second plus the trip late, and warnings, waves and hits are all late by the same amount.
+- **The Captain** says everything both must see through `share()` (js/boss/drownedCaptain.js) and the other browser plays it with `mirror()`. The Ice Giant and Forge Tyrant are NOT done yet; do them the same way.
+- **The owner's rules, all in:** click a downed friend for 3 s (back at half health), soul light and tide pool on the body, both down = that room, or only the boss, starts over, menus don't pause, own loot and own boss chest, a message with name and item for Rare or better, the gate waits for both (after 12 s it brings the other over).
+- **Also in:** a lost connection finds its way back into the same fight, the guest can refresh the page, and the host's tab may go to the background.
+- **Numbers (js/data/coop.js):** with two players, enemies have x1.4 health, elites and rares x1.2, the Captain x1.8.
+- **Bots, careful + clumsy Warrior from level 1:** 4 whole runs with the final numbers, all won, 169 to 393 s, Captain 44 to 97 s, 0 to 2 downs each, no page errors. One of them had a bad connection (150 to 210 ms each way). Enemies stand 0.2 to 0.3 m apart on the two screens on average. The same bots alone at level 1 usually die in the elite room.
+- **Checked:** tools/coop/rules.mjs plays every rule on two screens (17 of 17 hold). A real WebRTC connection between two separate browsers: wrong code, third player, refresh, closed tab. Solo: the balance bots repeat the old runs second for second.
+- **Not checked, only the owner can:** two homes over the real internet through the public PeerJS service (this workspace can't reach it).
+- **Left out on purpose:** pets, souls, other classes, 3 to 4 players, saved heroes. The skill tree works, but a friend sees only the basic looks of your abilities.
+- **Found on the way, not fixed (no other game changes during co-op):** the soul power Undying Tide sets `st.invuln` (js/souls/soulPowers.js) and nothing counts it down, so the hero looks invulnerable until the run restarts. Check it afterwards.
+
 ## 2026-12-22 (morning) - Claude (Opus 5.6): the approved trims, tougher bosses for over-leveled heroes, thinner outline, new names
 - **Trim list:** the 27 lines the owner approved (all rated 7 or higher) are done, see docs/TRIM_LIST.md. Flat things are painted now: js/kit/floorPaint.js (`keepFloorPaint` puddles and cracked tiles, `iceFloorPaint`, `petalPaint`). Kept on purpose: the netted barrels in the two Keep treasure rooms (no fight there) and Bellwake's trees and rocks. To bring a prop back, look for `TRIM` in js/zones/.
 - **Bellwake flowers** grow in drifts (js/bellwake/vale.js `drifts`). Trees, rocks and mushrooms did not move.

@@ -18,6 +18,8 @@ export * from './bagScreen.js';       // The Bag window, the hero window in it, 
 export * from './heroMoves.js';       // Aiming, walking along walls, the safety fence, and cast()
 export * from './wasd.js';            // WASD movement mode (Settings)
 export * from './session.js';         // Heroes and runs
+export * from './coopFoes.js';        // CO-OP: the same enemies on both screens
+export * from './coopGame.js';        // CO-OP: the friend, going down and raising, restarts, messages
 export * from './hubScreens.js';      // The inventory hub tabs
 export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do
 export * from './boot.js';            // Starting up

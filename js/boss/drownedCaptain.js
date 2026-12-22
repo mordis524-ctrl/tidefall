@@ -6,6 +6,9 @@
 //  Phase 3 Flood: the courtyard floods; you slow down, he speeds up.
 //  Signature trick: if his anchor chain crosses a barnacle column it snags; he yanks himself into the stone and is stunned.
 // Rules only here. Looks go through `looks` (js/boss/bossStandIns.js) and `props` (js/boss/captainProps.js).
+// CO-OP: everything both players must see goes through share(): it happens here and is told to the friend's browser, which
+// plays it with mirror(). Each browser checks its own hero against the danger on its own screen, so lag never hits you unfairly.
+// Solo play: share() just does the thing.
 import * as THREE from 'three';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { cue, enter } from './sculptMotion.js';   // NEW LOOKS: tells the boss's body which move to show
@@ -15,6 +18,10 @@ export function createDrownedCaptain(env) {
   const { looks, props, sfx, banner, toast, rand } = env;
   let boss = null, ai = true, pendingR = false, flooded = false;
   const waves = [], shots = [];
+  let hand0 = null;   // CO-OP: guest only, the anchor in flight
+  // the hero he is after ({ x, z, jump }) and every hero still standing
+  const me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
+  const prey = () => env.prey?.(boss) || me, heroes = () => env.heroes?.() || [me];
   const hand = new THREE.Vector3(), tmp = new THREE.Vector3();
 
   const P = () => env.player.position;
@@ -30,34 +37,108 @@ export function createDrownedCaptain(env) {
     return Math.hypot(px - ax - vx * k, pz - az - vz * k);
   }
 
+  // ---------- what both players see ----------
+  const SHOW = {
+    cue(move, hitIn) { if (boss) cue(boss, move, hitIn); },
+    phase(n) {
+      const e = boss; if (!e) return;
+      e.phase = n;
+      if (K.phases.banners[n - 1]) banner(K.phases.banners[n - 1]);
+      if (n >= K.flood.fromPhase && !flooded) { flooded = true; props.startFlood(A.half, K.flood.rise); sfx('frostMist'); toast('The courtyard floods! You move slower in the water'); }
+      if (n < K.flood.fromPhase && flooded) { flooded = false; props.stopFlood(); }
+    },
+    expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
+    aimThrow(x, z, ang, len, tx, tz, lvl) {
+      const q = K.Q;
+      looks.warnLine(q.look.warn, x, z, ang, len, .5, q.windup, lvl);
+      looks.warnCircle(q.look.warn, tx, tz, q.radiusM, q.windup + q.flight, lvl);
+      if (mirrored) boss.act = { kind: 'Q', t: 0, x, z, tx, tz, stage: 'windup' };
+    },
+    throwAnchor() { boss.swing = .25; if (boss.anchor) boss.anchor.visible = false; sfx('swing'); if (mirrored && boss.act) { boss.act.stage = 'flight'; boss.act.t = 0; } },
+    crash(tx, tz, lvl) {
+      const q = K.Q, pp = P();
+      env.shake(.3); sfx('slam');
+      play(q.look.crash, tx, tz, { level: lvl, overrides: { radius: q.radiusM * 1.3 } });
+      if (dist(pp.x, pp.z, tx, tz) < q.radiusM && !env.st.jump) { env.hurt(dmg(q.damage)); env.knock(tx, tz, 2.5); }
+      if (mirrored && boss.act) { boss.act.stage = 'stuck'; boss.act.t = 0; }
+    },
+    snag(x, z) { toast('The chain snagged on a column!'); if (mirrored && boss.act) { boss.act.tx = x; boss.act.tz = z; } },
+    yank() { cue(boss, 'yank'); sfx('spin'); if (mirrored && boss.act) { boss.act.stage = 'yank'; boss.act.t = 0; boss.act.hit = false; } },
+    yankEnd(sx, sz) {   // sx, sz = the column he yanked himself into (null = he reached his anchor)
+      const e = boss;
+      props.stowAnchor(); if (e.anchor) e.anchor.visible = true;
+      if (sx !== null) {
+        const c = props.columns.filter(c => !c.gone).sort((a, b) => dist(a.x, a.z, sx, sz) - dist(b.x, b.z, sx, sz))[0];
+        cue(e, null); if (c) props.crumble(c); env.shake(.45); sfx('iceCrack');
+        e.stun = Math.max(e.stun, K.snagStun.seconds); looks.dizzy(K.snagStun.dizzy, actorOf(e), K.snagStun.seconds);
+        SHOW.expose(K.snagStun.seconds); banner('Snagged on the column!');
+        if (mirrored) e.act = null;
+      } else {
+        cue(e, 'wrench'); SHOW.expose(K.Q.wrenchSeconds); toast('He is hauling his anchor out. Board him');
+        if (mirrored && e.act) { e.act.stage = 'wrench'; e.act.t = 0; }
+      }
+    },
+    surge() { sfx('roar'); toast('Tide surge! Hide behind a column, away from the sea'); },
+    column(x, z) { return props.column(x, z, K.W.columnRadiusM, K.W.columnRise); },
+    wave(lvl, cols) {
+      const w = K.W, life = (w.waveFrom - w.waveTo) / w.waveSpeed;
+      cols ??= props.columns.filter(c => !c.gone && c.life === Infinity);
+      play(w.look.wave, 0, w.waveFrom, { facing: Math.PI, level: lvl, overrides: { travel: w.waveFrom - w.waveTo, duration: life } });
+      sfx('frostMist'); sfx('wave');
+      waves.push({ z: w.waveFrom, hit: false, cols });
+      for (const c of cols) c.life = c.t + life + w.columnLinger;
+    },
+    crew(spots, lvl) {
+      for (const [sx, sz, delay] of spots) looks.add(null, delay + .01, null, () => { play(K.E.look.splash, sx, sz, { level: lvl }); sfx('frostMist'); });
+      banner(spots.length ? 'The crew climbs aboard!' : 'His crew is already on deck');
+    },
+    ship(shipX, shipZ, total, fireTimes, lvl) {
+      const r = K.R;
+      sfx('boss'); banner('Broadside! Stand in the gaps'); env.shake(.25);
+      play(r.look.ship, shipX, shipZ, { facing: Math.PI, level: lvl, overrides: { duration: total, fireTimes } });
+      looks.mood.play(r.look.mood, [.01, .07, .09], .5, .5, total - 1.5, 1);
+    },
+    salvo(targets, shipX, shipZ, lvl) {
+      const r = K.R;
+      sfx('boss');
+      for (const [x, z] of targets) {
+        looks.warnCircle(r.look.warn, x, z, r.radiusM, r.warnSeconds, lvl);
+        play(r.look.charge,x,z,{overrides:{radius:r.radiusM,duration:r.warnSeconds}});  // GRAPHICS
+        const shotTime = Math.min(1.1, r.warnSeconds);
+        looks.add(null, r.warnSeconds - shotTime + .01, null, () => play(r.look.shot, x, z, { overrides: { from: { x: shipX + (x - shipX) * .35, y: 7, z: shipZ + 1.5 }, duration: shotTime } }));
+        shots.push({ x, z, t: r.warnSeconds });
+      }
+    },
+    salute() { cue(boss, 'salute'); SHOW.expose(K.R.saluteSeconds); toast('He stops to salute his ship. Cut him down'); },
+  };
+  let mirrored = false;   // CO-OP: true in the friend's browser, where the host's words are all that moves him
+  const share = (name, ...a) => { env.share?.(name, a); return SHOW[name](...a); };
+  function mirror(name, a) { if (!boss) return; mirrored = true; SHOW[name]?.(...a); }
+
   function start(e) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null;
     e.exposedMul = K.freeHits.damageTaken;
     e.cds = { ...K.firstUse, R: 99 };
-    pendingR = false; flooded = false; env.st.slowMul = 1; enter(e);
+    pendingR = false; flooded = false; mirrored = false; env.st.slowMul = 1; enter(e);
   }
 
   // ---------- phases ----------
   function enterPhase(n) {
     const e = boss; if (!e || n === e.phase) return;
-    e.phase = n;
-    if (K.phases.banners[n - 1]) banner(K.phases.banners[n - 1]);
     if (K.R.castAtPhase.includes(n)) pendingR = true;
-    if (n >= K.flood.fromPhase && !flooded) { flooded = true; props.startFlood(A.half, K.flood.rise); sfx('frostMist'); toast('The courtyard floods! You move slower in the water'); }
-    if (n < K.flood.fromPhase && flooded) { flooded = false; props.stopFlood(); }
+    share('phase', n);
   }
   function checkPhase() {
     const f = boss.hp / boss.max;
     if (boss.phase === 1 && f < K.phases.at[0]) enterPhase(2);
     if (boss.phase === 2 && f < K.phases.at[1]) enterPhase(3);
   }
-  function expose(e, seconds) { e.exposed = Math.max(e.exposed, seconds); looks.shine(K.freeHits.look, actorOf(e), seconds); }
 
   // ---------- the moves ----------
   function begin(kind) {
-    const e = boss, p = P(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
+    const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
     const cd = s => s * K.cooldownScale[ph()];
-    cue(e, kind, { Q: K.Q.windup, W: K.W.waveDelay, R: K.R.rise }[kind]);
+    share('cue', kind, { Q: K.Q.windup, W: K.W.waveDelay, R: K.R.rise }[kind]);
     if (kind === 'Q') {
       const q = K.Q; let tx = p.x, tz = p.z; const d = dist(x, z, tx, tz);
       if (d > q.range) { tx = x + (tx - x) / d * q.range; tz = z + (tz - z) / d * q.range; }
@@ -65,19 +146,18 @@ export function createDrownedCaptain(env) {
         for (let r = d + .5; r <= q.minThrowM; r += .5) { const fx = x + (p.x - x) / d * r, fz = z + (p.z - z) / d * r; if (!env.canStand(fx, fz)) break; tx = fx; tz = fz; }
       }
       const ang = Math.atan2(tx - x, tz - z), len = dist(x, z, tx, tz);
-      looks.warnLine(q.look.warn, x, z, ang, len, .5, q.windup, lvl);
-      looks.warnCircle(q.look.warn, tx, tz, q.radiusM, q.windup + q.flight, lvl);
+      share('aimThrow', x, z, ang, len, tx, tz, lvl);
       e.act = { kind, t: 0, x, z, tx, tz, stage: 'windup' };
       e.face = ang; e.cds.Q = cd(q.cooldown);
     } else if (kind === 'W') {
-      const w = K.W, n = w.columns[ph()];
-      sfx('roar'); toast('Tide surge! Hide behind a column, away from the sea');
-      // columns spread across the courtyard, one near you
+      const w = K.W, n = w.columns[ph()], all = heroes();
+      share('surge');
+      // columns spread across the courtyard, one near you (CO-OP: one near each hero)
       const spots = [];
       for (let i = 0; i < n; i++) for (let tries = 0; tries < 30; tries++) {
-        const cx = i === 0 ? p.x + rand(-2.5, 2.5) : rand(-A.half + 2.5, A.half - 2.5), cz = i === 0 ? p.z + rand(-3.5, -1.5) : rand(-A.half + 4, A.half - 4);
+        const h = all[i], cx = h ? h.x + rand(-2.5, 2.5) : rand(-A.half + 2.5, A.half - 2.5), cz = h ? h.z + rand(-3.5, -1.5) : rand(-A.half + 4, A.half - 4);
         if (!env.canStand(cx, cz) || spots.some(s => dist(s.x, s.z, cx, cz) < 5)) continue;
-        if (dist(cx, cz, p.x, p.z) < 1.4 || dist(cx, cz, x, z) < 2) continue;
+        if (all.some(q => dist(cx, cz, q.x, q.z) < 1.4) || dist(cx, cz, x, z) < 2) continue;
         spots.push({ x: cx, z: cz }); break;
       }
       e.act = { kind, t: 0, spots, cols: [], waved: false };
@@ -85,28 +165,26 @@ export function createDrownedCaptain(env) {
     } else if (kind === 'E') {
       const k = K.E, alive = env.aliveCount();
       const n = Math.max(0, Math.min(k.count[ph()], k.maxAlive - alive));
-      const pools = env.tidePools().slice().sort(() => rand(-1, 1));
+      const pools = env.tidePools().slice().sort(() => rand(-1, 1)), spots = [];
       for (let i = 0; i < n; i++) {
         const pool = pools[i % Math.max(1, pools.length)] || { x: rand(-10, 10), z: rand(-8, 10) };
         const sx = pool.x + rand(-.6, .6), sz = pool.z + rand(-.6, .6), delay = i * .28;
-        looks.add(null, delay + .01, null, () => { play(k.look.splash, sx, sz, { level: lvl }); sfx('frostMist'); });
+        spots.push([sx, sz, delay]);
         looks.add(null, delay + .35, null, () => { if (boss && !boss.dead) env.summon(k.crew[Math.floor(rand(0, k.crew.length - .001))], sx, sz); });
       }
-      banner(n ? 'The crew climbs aboard!' : 'His crew is already on deck');
+      share('crew', spots, lvl);
       e.act = { kind, t: 0, end: .9 }; e.swing = .25; e.cds.E = cd(k.cooldown);
     } else if (kind === 'R') {
       const r = K.R; pendingR = false;
-      sfx('boss'); banner('Broadside! Stand in the gaps'); env.shake(.25);
       // the ghost ship rises out of the air above the far end of the courtyard (top of the screen) and fires toward the sea
       const shipX = Math.max(-6, Math.min(6, p.x + rand(-3, 3))), shipZ = Math.max(-A.half - 1, p.z - 5.5);
       const total = r.rise + r.salvos * r.salvoEvery + r.warnSeconds + 2.2;
       const fireTimes = Array.from({ length: r.salvos }, (_, i) => r.rise + i * r.salvoEvery);
-      play(r.look.ship, shipX, shipZ, { facing: Math.PI, level: lvl, overrides: { duration: total, fireTimes } });
-      looks.mood.play(r.look.mood, [.01, .07, .09], .5, .5, total - 1.5, 1);
+      share('ship', shipX, shipZ, total, fireTimes, lvl);
       // salvos: each one a row of shots across the courtyard at a different depth, with gaps to stand in
-      const salvos = [];
+      const salvos = [], other = heroes().find(h => dist(h.x, h.z, p.x, p.z) > .01);   // CO-OP: the row before the last goes for the other hero
       for (let i = 0; i < r.salvos; i++) {
-        const rowZ = i === r.salvos - 1 ? Math.max(-A.half + 2, Math.min(A.half - 3, p.z)) : -A.half + 3 + (A.half * 2 - 6) * ((i + rand(.15, .85)) / r.salvos);
+        const rowZ = i === r.salvos - 1 ? Math.max(-A.half + 2, Math.min(A.half - 3, p.z)) : other && i === r.salvos - 2 ? Math.max(-A.half + 2, Math.min(A.half - 3, other.z)) : -A.half + 3 + (A.half * 2 - 6) * ((i + rand(.15, .85)) / r.salvos);
         const n = r.shotsPerSalvo, gapAt = new Set();
         while (gapAt.size < r.gaps) gapAt.add(Math.floor(rand(0, n - .001)));
         const targets = [];
@@ -129,37 +207,29 @@ export function createDrownedCaptain(env) {
     if (a.kind === 'Q') {
       const q = K.Q;
       if (e.anchor) e.anchor.getWorldPosition(hand); else hand.set(e.g.position.x, 2, e.g.position.z);
-      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; e.swing = .25; if (e.anchor) e.anchor.visible = false; sfx('swing'); } return false; }
+      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); } return false; }
       if (a.stage === 'flight') {
         const k = Math.min(1, a.t / q.flight);
         tmp.set(hand.x + (a.tx - hand.x) * k, (hand.y + (.6 - hand.y) * k) + 3 * k * (1 - k) + env.groundY(a.tx, a.tz) * k, hand.z + (a.tz - hand.z) * k);
         props.placeAnchor(hand, tmp, k * 14);
         if (k >= 1) {
-          a.stage = 'stuck'; a.t = 0; env.shake(.3); sfx('slam');
-          play(q.look.crash, a.tx, a.tz, { level: e.phase, overrides: { radius: q.radiusM * 1.3 } });
-          if (dist(pp.x, pp.z, a.tx, a.tz) < q.radiusM && !env.st.jump) { env.hurt(dmg(q.damage)); env.knock(a.tx, a.tz, 2.5); }
+          a.stage = 'stuck'; a.t = 0; share('crash', a.tx, a.tz, e.phase);
           // signature trick: the chain crosses a barnacle column -> it snags there
           a.snag = props.columns.find(c => !c.gone && segDist(c.x, c.z, e.g.position.x, e.g.position.z, a.tx, a.tz) < c.r + .25);
-          if (a.snag) { a.tx = a.snag.x; a.tz = a.snag.z; toast('The chain snagged on a column!'); }
+          if (a.snag) { a.tx = a.snag.x; a.tz = a.snag.z; share('snag', a.tx, a.tz); }
         }
         return false;
       }
       if (a.stage === 'wrench') { if (a.t >= q.wrenchSeconds) finish(e); return false; }   // it is back in his hand (the thrown one used to be put back here, and stayed on the floor)
       tmp.set(a.tx, env.groundY(a.tx, a.tz) + .6, a.tz); props.placeAnchor(hand, tmp, 0);
-      if (a.stage === 'stuck') { if (a.t >= q.pause) { a.stage = 'yank'; a.t = 0; a.hit = false; cue(e, 'yank'); sfx('spin'); } return false; }
+      if (a.stage === 'stuck') { if (a.t >= q.pause) { a.stage = 'yank'; a.t = 0; a.hit = false; share('yank'); } return false; }
       if (a.stage === 'yank') {
         const ex = e.g.position.x, ez = e.g.position.z, d = dist(ex, ez, a.tx, a.tz), stop = a.snag ? a.snag.r + 1.1 : 1.3;
         e.face = Math.atan2(a.tx - ex, a.tz - ez);
         if (d <= stop || a.t > 2) {
-          props.stowAnchor(); if (e.anchor) e.anchor.visible = true;
-          if (a.snag) {
-            cue(e, null); props.crumble(a.snag); env.shake(.45); sfx('iceCrack');
-            e.stun = Math.max(e.stun, K.snagStun.seconds); looks.dizzy(K.snagStun.dizzy, actorOf(e), K.snagStun.seconds);
-            expose(e, K.snagStun.seconds); banner('Snagged on the column!');
-            finish(e); e.gcd = K.snagStun.seconds + K.pause[ph()];
-          } else {
-            a.stage = 'wrench'; a.t = 0; e.slam = null; cue(e, 'wrench'); expose(e, q.wrenchSeconds); toast('He is hauling his anchor out. Board him');
-          }
+          share('yankEnd', a.snag ? a.snag.x : null, a.snag ? a.snag.z : null);
+          if (a.snag) { finish(e); e.gcd = K.snagStun.seconds + K.pause[ph()]; }
+          else { a.stage = 'wrench'; a.t = 0; e.slam = null; }
           return false;
         }
         const step = Math.min(d - stop, q.yankSpeed * dt), ux = (a.tx - ex) / d, uz = (a.tz - ez) / d;
@@ -171,14 +241,10 @@ export function createDrownedCaptain(env) {
     if (a.kind === 'W') {
       const w = K.W;
       // columns rise one after another, then the wave rolls in from the sea
-      while (a.cols.length < a.spots.length && a.t > a.cols.length * .18) { const s = a.spots[a.cols.length]; a.cols.push(props.column(s.x, s.z, w.columnRadiusM, w.columnRise)); }
+      while (a.cols.length < a.spots.length && a.t > a.cols.length * .18) { const s = a.spots[a.cols.length]; a.cols.push(share('column', s.x, s.z)); }
       if (!a.waved && a.t >= w.waveDelay) {
         a.waved = true;
-        const life = (w.waveFrom - w.waveTo) / w.waveSpeed;
-        play(w.look.wave, 0, w.waveFrom, { facing: Math.PI, level: e.phase, overrides: { travel: w.waveFrom - w.waveTo, duration: life } });
-        sfx('frostMist'); sfx('wave');
-        waves.push({ z: w.waveFrom, hit: false, cols: a.cols });
-        for (const c of a.cols) c.life = c.t + life + w.columnLinger;
+        env.share?.('wave', [e.phase]); SHOW.wave(e.phase, a.cols);
         finish(e); e.gcd = 1.2;
       }
       return false;
@@ -188,17 +254,10 @@ export function createDrownedCaptain(env) {
       const r = K.R;
       for (const s of a.salvos) {
         if (s.fired || a.t < s.at) continue;
-        s.fired = true; sfx('boss');
-        for (const tg of s.targets) {
-          looks.warnCircle(r.look.warn, tg.x, tg.z, r.radiusM, r.warnSeconds, e.phase);
-          play(r.look.charge,tg.x,tg.z,{overrides:{radius:r.radiusM,duration:r.warnSeconds}});  // GRAPHICS
-          const shotTime = Math.min(1.1, r.warnSeconds);
-          looks.add(null, r.warnSeconds - shotTime + .01, null, () => play(r.look.shot, tg.x, tg.z, { overrides: { from: { x: a.ship.x + (tg.x - a.ship.x) * .35, y: 7, z: a.ship.z + 1.5 }, duration: shotTime } }));
-          shots.push({ x: tg.x, z: tg.z, t: r.warnSeconds });
-        }
+        s.fired = true; share('salvo', s.targets.map(t => [t.x, t.z]), a.ship.x, a.ship.z, e.phase);
       }
       if (a.t >= a.end) {
-        cue(e, 'salute'); expose(e, r.saluteSeconds); toast('He stops to salute his ship. Cut him down');
+        share('salute');
         finish(e); e.gcd = r.saluteSeconds + K.pause[ph()];
       }
       return false;
@@ -227,8 +286,8 @@ export function createDrownedCaptain(env) {
     if (e.stun > 0 || !ai) return false;
     if ((e.roar -= dt) > 0) return false;   // NEW LOOKS: he roars before he comes for you
     if (e.gcd <= 0) { const m = choose(e, d); if (m) { begin(m); return false; } }
-    if (env.st.jump) return false;
-    if (d < K.melee.reach && e.melee <= 0) { e.melee = K.melee.cooldown; e.swing = .25; env.hurt(dmg(K.melee.damage)); return false; }
+    if (prey().jump) return false;
+    if (d < K.melee.reach && e.melee <= 0) { e.melee = K.melee.cooldown; e.swing = .25; if (env.strike) env.strike(e, dmg(K.melee.damage)); else env.hurt(dmg(K.melee.damage)); return false; }
     if (d > K.melee.reach * .9) { const s = e.spd * K.speed[ph()]; p.x += dx / d * s * dt; p.z += dz / d * s * dt; return true; }
     return false;
   }
@@ -236,6 +295,7 @@ export function createDrownedCaptain(env) {
   function update(dt) {
     looks.update(dt); props.update(dt);
     const pp = P(), w = K.W;
+    if (mirrored && boss && !boss.dead) mirrorFrame(dt);
     for (let i = waves.length - 1; i >= 0; i--) {
       const v = waves[i]; v.z -= w.waveSpeed * dt;
       if (!v.hit && Math.abs(pp.z - v.z) < .9) {
@@ -256,10 +316,24 @@ export function createDrownedCaptain(env) {
     env.st.slowMul = flooded && boss && !boss.dead && props.inFlood(pp.x, pp.z) ? K.flood.playerSpeed : 1;
   }
 
+  // CO-OP, the friend's browser: his anchor in flight, and the yank that runs you over
+  function mirrorFrame(dt) {
+    const e = boss, a = e.act, q = K.Q, pp = P();
+    e.exposed = Math.max(0, e.exposed - dt);
+    if (a?.kind !== 'Q') { if (hand0) { hand0 = null; props.stowAnchor(); if (e.anchor) e.anchor.visible = true; } return; }
+    a.t += dt; if (a.stage === 'windup' || a.stage === 'wrench') return;
+    hand0 = hand;
+    if (e.anchor) e.anchor.getWorldPosition(hand); else hand.set(e.g.position.x, 2, e.g.position.z);
+    const k = a.stage === 'flight' ? Math.min(1, a.t / q.flight) : 1, y = env.groundY(a.tx, a.tz);
+    tmp.set(hand.x + (a.tx - hand.x) * k, hand.y + (.6 - hand.y) * k + 3 * k * (1 - k) + y * k, hand.z + (a.tz - hand.z) * k);
+    props.placeAnchor(hand, tmp, a.stage === 'flight' ? k * 14 : 0);
+    if (a.stage === 'yank' && !a.hit && dist(pp.x, pp.z, e.g.position.x, e.g.position.z) < q.yankWidthM / 2 + .6 && !env.st.jump) { a.hit = true; env.hurt(dmg(q.yankDamage)); env.knock(e.g.position.x, e.g.position.z, 3); }
+  }
+
   function constrain() {}
 
   function clear() {
-    waves.length = shots.length = 0; looks.clear(); props.clear(); pendingR = false; flooded = false; env.st.slowMul = 1;
+    waves.length = shots.length = 0; looks.clear(); props.clear(); pendingR = false; flooded = false; hand0 = null; env.st.slowMul = 1;
     if (boss) { if (boss.anchor) boss.anchor.visible = true; boss.act = null; boss.face = null; boss.lift = 0; }
     boss = null;
   }
@@ -280,5 +354,5 @@ export function createDrownedCaptain(env) {
     heal() { if (boss) boss.hp = boss.max; },
   };
 
-  return { start, think, update, constrain, clear, test, props, get boss() { return boss; } };
+  return { start, think, mirror, update, constrain, clear, test, props, get boss() { return boss; } };
 }

@@ -7,6 +7,7 @@ import { collide, groundY, walkable } from '../world.js';
 import { isWasd } from '../controls/scheme.js';
 import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, 
   ground, hasAim, heroFence, heroModel, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
   tickCombo, treeCombat, visuals, wasdStep } from './index.js';
@@ -39,7 +40,7 @@ export function updateHero(dt){const pp=player.position;
   if(st.frozen>0){st.frozen-=dt;G.moving=false;st.target=null;}   // frozen solid (Ice Giant's Avalanche)
   else if(st.jump){const j=st.jump;j.t+=dt/(st.jumpA||G.kit.E).durationSeconds;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*(st.jumpA||G.kit.E).heightM;
     if(k>=1){st.jump=null;treeCombat.landed(st.jumpA||G.kit.E,pp);   // SKILLTREE: Earthshaker, Aftershock, Stand Together
-      sfx('land');visuals.cast('E',player,(st.jumpA||G.kit.E));for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||G.kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||G.kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||G.kit.E).damageMultiplier,pp,(st.jumpA||G.kit.E).knockback,(st.jumpA||G.kit.E).stunSeconds);}}}
+      sfx('land');visuals.cast('E',player,(st.jumpA||G.kit.E));if(coop.on)coop.tell('land');for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||G.kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||G.kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);if(coop.guest)coop.tellFoe('flip',e,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||G.kit.E).damageMultiplier,pp,(st.jumpA||G.kit.E).knockback,(st.jumpA||G.kit.E).stunSeconds);}}}
   else if(st.dodge){const d=st.dodge;d.t+=dt;treeCombat.dodgeFrame(d);   // SKILLTREE: Riptide Roll
     stepHero(pp,pp.x+d.dx*G.kit.S.moveSpeedMps*dt,pp.z+d.dz*G.kit.S.moveSpeedMps*dt);   // LEVEL WALLS: slides along the edge
     player.rotation.x=.5*Math.sin(Math.min(d.t/G.kit.S.durationSeconds,1)*Math.PI);if(d.t>=G.kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
