@@ -1,0 +1,78 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 2.67,
+   "loop": true,
+   "note": "breathes like bellows, fire flickering in the crown"
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "note": "rolls from foot to foot like a stove that learned to walk"
+  },
+  "attack": {
+   "seconds": 1.4,
+   "loop": false,
+   "hit": 0.6,
+   "note": "hammer swat, the melee swing"
+  },
+  "magma_lob": {
+   "seconds": 1.4,
+   "loop": false,
+   "hit": 0.33,
+   "note": "three coughs, three magma blobs out of the furnace: 0.33, 0.57 and 0.8 s"
+  },
+  "flame_sweep": {
+   "seconds": 2.2,
+   "loop": false,
+   "hit": 1.07,
+   "note": "swells for 1.05 s, then breathes fire from right to left"
+  },
+  "floor_eruption": {
+   "seconds": 1.8,
+   "loop": false,
+   "hit": 0.67,
+   "note": "brands the floor with the hammer and the tiles light up"
+  },
+  "cataclysm": {
+   "seconds": 3.2,
+   "loop": false,
+   "hit": 1.17,
+   "note": "stamps, arms to the sky, the whole crown roars into flame"
+  },
+  "overheat": {
+   "seconds": 3.6,
+   "loop": false,
+   "hit": 0.2,
+   "note": "boils over, then sags with his door hanging open and his crown almost out: 3.5 s of free hits"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "note": "entrance and new phase: two hammer knocks, then the furnace door flies open"
+  },
+  "stunned": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "rattled, crown slipping"
+  }
+ },
+ "weapons": [
+  {
+   "file": "forge_tyrant_hammer.glb",
+   "bone": "weapon",
+   "length": 3.15,
+   "grip": -0.265,
+   "dir": [
+    -0.3005,
+    0.9116,
+    0.2805
+   ],
+   "face": [
+    -0.2,
+    -0.25,
+    1.0
+   ]
+  }
+ ]
+}
