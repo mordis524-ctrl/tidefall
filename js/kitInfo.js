@@ -157,7 +157,7 @@ export function labelOf(type) {
 }
 
 // Pieces whose parts can be color-shifted on their own (the part names are set by the piece's builder).
-const wallParts = ['stone', 'trim', 'ivy'];
+const wallParts = ['stone', 'trim', 'ivy', 'leaves', 'flowers', 'shells'];
 export const PARTS = {
   zonePortal:['stone','brass','crystals','glow','vortex'],
   fireFloor:['basalt','bevel','seams','flecks'],
@@ -244,7 +244,7 @@ export const PARTS = {
   flowerPlanter: ['planter', 'soil', 'leaves', 'flowers', 'trim'],   // LOOKSTD
   meadowGrass: ['leaves', 'flowers'],   // LOOKSTD
   wallRun: wallParts, wall: wallParts, brokenWall: wallParts,
-  gate: [...wallParts, 'runes'],
+  gate: [...wallParts, 'runes', 'glow'],
   tower: [...wallParts, 'roof', 'windows'],
 };
 for(const id of Object.keys(BUILDINGS)){

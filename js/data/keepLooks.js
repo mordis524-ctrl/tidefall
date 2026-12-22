@@ -26,3 +26,14 @@ export const ROCK = {
   tints: ['#fff3ed','#e4f8ff','#edf0ff'],
   foam: '#dcfff2', wash:'#6de4cf', ink:'#1f2642',
 };
+
+export const MASONRY = {
+  slate:'#293653', limestone:'#9ac9c6', ashlar:'#527b93', brass:'#e6ae59',
+  course:['#245969','#416587','#427994','#54869e','#76a5b5'],
+  face:['#7184ad','#bfcdd7','#eaf6f2','#ffefcc'],
+  patina:'#247576', crest:'#52bba8', roof:'#166568',
+  fronds:['#0b4852','#18756c','#3eaa79','#8bcc76','#d0e997'],
+  blooms:['#f67e92','#ffb7b1','#ffe0c0'],
+  shell:['#8d5c63','#de9b75','#ffe4ba','#493a56'],
+  lamp:'#ffac46', spill:'#f78632', core:'#fff1a1',
+};

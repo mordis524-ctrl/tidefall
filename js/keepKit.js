@@ -1,4 +1,6 @@
 // Pieces use world-space base centers. Only the caller registers their footprints.
+import { seaMasonry } from './kit/keepMasonry.js';
+import { MASONRY } from './data/keepLooks.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32, glowMat, outline, toonOf, texNoise } from './core.js';
@@ -7,6 +9,7 @@ import { mulberry32, glowMat, outline, toonOf, texNoise } from './core.js';
 const trim = toonOf(new THREE.MeshStandardMaterial({ vertexColors: true, map: texNoise }));
 const amber = glowMat(1.7, .78, .22), tide = glowMat(.16, 1.55, 1.65);
 const slate = '#443654', limestone = '#ffcb92', ashlar = '#a66d78', brass = '#ffaf44';
+const classic = { slate, limestone, ashlar, brass };
 const gold = new THREE.MeshStandardMaterial({ color: brass });
 const stones = ['#876688', '#b8878b', '#976f86', '#aa808d', '#765e83'];
 // Match the indexed block geometry so these can share a draw call.
@@ -91,7 +94,10 @@ function wall(parent, options, broken) {
   if (axis === 'z') group.rotation.y = -Math.PI / 2;
   parent.add(group);
 
-  const { block, stone, ivy, finish, random } = masonry(x, z);
+  const kit = masonry(x, z), { block, finish, random } = kit;
+  const sea = options.sea && seaMasonry(options.sea, group, height, cut);
+  const { stone, ivy } = sea || kit;
+  const { slate, limestone, brass } = sea ? MASONRY : classic;
   const rows = Math.max(1, Math.round(height / .65));
   const step = height / rows;
   block(length - .04, height - .03, depth - .09, 0, height / 2, 0, slate, 0, 0, 'stone');
@@ -107,6 +113,7 @@ function wall(parent, options, broken) {
   }
   block(length - .025, .24, depth + .14, 0, .13, 0, slate);
   if (lintel) {
+    sea?.pendants(length, depth);
     block(length + .24, .22, depth + .32, 0, height, 0, limestone);
     block(length + .16, .08, depth + .36, 0, height - .15, 0, brass);
     block(1.44, height + .6, depth + .5, 0, height / 2, 0, slate, 0, 0, 'trim', cut);
@@ -116,12 +123,12 @@ function wall(parent, options, broken) {
       const span = length / 2 - .84;
       const mid = side * (.76 + span / 2);
       block(span, .045, depth * .68, mid, height + .12, 0, slate, 0, 0, 'trim', cut);
-      block(span - .16, .05, depth * .54, mid, height + .15, 0, '#236276', 0, 0, 'trim', cut);
+      block(span - .16, .05, depth * .54, mid, height + .15, 0, sea ? MASONRY.patina : '#236276', 0, 0, 'trim', cut);
       block(span - .26, .04, .08, mid, height + .18, 0, brass);
       block(.64, .06, .64, mid, height + .19, 0, brass, Math.PI / 4);
       block(.46, .06, .46, mid, height + .23, 0, slate, Math.PI / 4);
       block(.12, .09, .23, mid, height + .27, 0, 'white', 0, 0, 'runes', jewel);
-      for (const [size, offset, color] of [[1.1, 0, brass], [.86, .07, slate], [.61, .14, '#16818f']]) {
+      for (const [size, offset, color] of [[1.1, 0, brass], [.86, .07, slate], [.61, .14, sea ? MASONRY.patina : '#16818f']]) {
         block(size, size, .12, 0, height / 2, face + side * offset, color, 0, Math.PI / 4);
       }
       block(.21, .49, .19, 0, height / 2, face + side * .27, 'white', 0, 0, 'runes', jewel);
@@ -172,12 +179,14 @@ export function addBrokenWall(parent, options) {
   return wall(parent, options, true);
 }
 
-export function addTower(parent, { x, y = 0, z, height, roofMat, lean = 0, debris = [] }) {
+export function addTower(parent, { x, y = 0, z, height, roofMat, lean = 0, debris = [], sea }) {
   const group = new THREE.Group();
   group.position.set(x, y, z);
   parent.add(group);
   const radius = 2.7, base = radius + .3;
-  const { block, stone, ring, ivy, finish, add } = masonry(x, z);
+  const kit = masonry(x, z), { block, ring, finish, add } = kit;
+  const { stone, ivy } = sea ? seaMasonry(sea, group, height, cut) : kit;
+  const { slate, limestone, ashlar, brass } = sea ? MASONRY : classic;
   ring(radius - .09, base - .09, height, height / 2, slate, 'stone');
   const rows = Math.max(1, Math.round(height / .74));
   const step = height / rows;
@@ -192,6 +201,12 @@ export function addTower(parent, { x, y = 0, z, height, roofMat, lean = 0, debri
   for (const side of [-1, 1]) {
     ivy(-.65, .37, side * 3, 8);
     ivy(.8, height - .27, side * 2.77, 8, true);
+  }
+  if (sea) {
+    for (const side of [-1,1]) {
+      ivy(side * 2.4 - .48, .23, 1.91, 6);
+      ivy(side * 2.18, height - .18, 1.84, 5, true);
+    }
   }
   ring(2.96, 3.05, .42, .23, slate);
   ring(2.95, 2.68, .33, height - .34, slate);
@@ -238,14 +253,14 @@ export function addTower(parent, { x, y = 0, z, height, roofMat, lean = 0, debri
         2.45 * Math.cos(a), i % 2 ? ashlar : limestone, a, 0, 'trim', cut);
     }
     ring(2.15, 2.15, .09, height + .06, slate);
-    ring(1.92, 1.92, .1, height + .07, '#386179');
+    ring(1.92, 1.92, .1, height + .07, sea ? MASONRY.patina : '#386179');
     ring(1.55, 1.55, .08, height + .12, brass);
     ring(1.44, 1.44, .08, height + .14, slate);
     for (let i = 0; i < 8; i++) {
       const a = i * Math.PI / 4;
       block(.18, .08, .62, .87 * Math.sin(a), height + .2, .87 * Math.cos(a), limestone, a);
     }
-    block(.42, .22, .42, 0, height + .22, 0, '#42dace', 0, 0, 'trim', jewel);
+    block(.42, .22, .42, 0, height + .22, 0, sea ? MASONRY.crest : '#42dace', 0, 0, 'trim', jewel);
     for (const a of [.3, 2.5, 4.3]) {
       ivy(2.24 * Math.sin(a) - .52, height + .38, 2.24 * Math.cos(a), 7);
     }

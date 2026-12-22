@@ -18,6 +18,7 @@ import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, fl
 // and may put animated things into ctx.anim (torches, banners, lanterns) or ctx.handles (one-off objects).
 // Change a piece here once and it changes everywhere it is used.
 import * as THREE from 'three';
+import { MASONRY } from './data/keepLooks.js';
 import { addWall, addBrokenWall, addTower } from './keepKit.js';
 import { addCourtyard } from './courtyard.js';
 import { addGlowFlora } from './glowFlora.js';
@@ -76,16 +77,16 @@ export const KIT = {
       const mid = a + seg / 2; if (gaps.some(([g0, g1]) => mid > g0 && mid < g1)) continue;
       const h = R(hMin, hMax);
       const build = h < 2.2 ? addBrokenWall : addWall;
-      reg(ctx, build(ctx.scene, { axis, x: axis === 'x' ? mid : at, z: axis === 'x' ? at : mid, length: seg + .02, height: h }));
+      reg(ctx, build(ctx.scene, { sea: ctx.seaSlate && ctx, axis, x: axis === 'x' ? mid : at, z: axis === 'x' ? at : mid, length: seg + .02, height: h }));
       for (let i = 0; i < 2; i++) ctx.rubbleSpots.push(axis === 'x' ? [mid + R(-1.2, 1.2), at + (rng() < .5 ? -1 : 1) * R(.9, 1.8)] : [at + (rng() < .5 ? -1 : 1) * R(.9, 1.8), mid + R(-1.2, 1.2)]);
     }
   },
-  wall(ctx, o) { reg(ctx, addWall(ctx.scene, o)); },
-  brokenWall(ctx, o) { reg(ctx, addBrokenWall(ctx.scene, o)); },
+  wall(ctx, o) { reg(ctx, addWall(ctx.scene, { ...o, sea: ctx.seaSlate && ctx })); },
+  brokenWall(ctx, o) { reg(ctx, addBrokenWall(ctx.scene, { ...o, sea: ctx.seaSlate && ctx })); },
   // Two tall pillars with a stone beam across the top. Walkable underneath.
   gate(ctx, { x = 0, z, width = 6.8, height = 5.2 }) {
-    for (const s of [-1, 1]) reg(ctx, addWall(ctx.scene, { x: x + s * width / 2, z, length: 1.8, depth: 2, height }));
-    reg(ctx, addWall(ctx.scene, { x, y: height, z, length: width + 1.8, depth: 2, height: 1.2, lintel: true }));
+    for (const s of [-1, 1]) reg(ctx, addWall(ctx.scene, { sea: ctx.seaSlate && ctx, x: x + s * width / 2, z, length: 1.8, depth: 2, height }));
+    reg(ctx, addWall(ctx.scene, { sea: ctx.seaSlate && ctx, x, y: height, z, length: width + 1.8, depth: 2, height: 1.2, lintel: true }));
   },
   // Round tower. roof: 'A' or 'B' for a pointed roof; no roof = broken top with fallen stones.
   tower(ctx, { x, z, height, roof = null, lean = 0 }) {
@@ -94,7 +95,8 @@ export const KIT = {
       const angle = R(0, 6.28);
       debris.push({ h: R(.3, 1.2), w: R(.6, 1.4), d: R(.5, 1), x: Math.cos(angle) * R(.5, 2.1), z: Math.sin(angle) * R(.5, 2.1), yaw: R(0, 3) });
     }
-    reg(ctx, addTower(ctx.scene, { x, z, height, roofMat: roof ? M['roof' + roof] : null, lean, debris }));
+    const roofMat = roof && ctx.seaSlate ? new THREE.MeshStandardMaterial({color:MASONRY.roof, flatShading:true}) : M['roof' + roof];
+    reg(ctx, addTower(ctx.scene, { sea: ctx.seaSlate && ctx, x, z, height, roofMat: roof ? roofMat : null, lean, debris }));
   },
 
   // ---------- scatter ----------

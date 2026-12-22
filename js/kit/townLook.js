@@ -476,3 +476,6 @@ export const TOWN_LOOK_KIT={
   flowerPlanter(ctx,o){addFlowerPlanter(ctx,o);},
   meadowGrass(ctx,o){addMeadowGrass(ctx,o);},
 };
+
+// The Keep's vines share the meadow card art and materials.
+export { prepare as prepareGardenCards };
