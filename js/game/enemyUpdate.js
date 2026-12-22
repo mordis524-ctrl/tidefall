@@ -32,7 +32,8 @@ export function updateEnemies(dt){const pp=player.position;
     collide(p,.35*(df.size||1));
     {const mg=ZONE.walk?.9*(df.size||1):0,gx=g.position.x,gz=g.position.z,d0=mg?edgeDist(gx,gz):Infinity;
      // keep enemies off the banks: a step is fine if it stays clear of the edge, or at least moves away from it; if blocked, slide along one axis
-     const okAt=(x,z)=>walkable(x,z)&&(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
+     const lost=!walkable(gx,gz);   // off the floor (a Splitting elite's half can land there): let it walk back in, or it stands there forever and the room never clears
+     const okAt=(x,z)=>lost||walkable(x,z)&&(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
      if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;}
     g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0?0:Math.abs(Math.sin(G.t*8+e.ph))*.08)+(e.lift||0);
     if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);

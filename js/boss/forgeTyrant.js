@@ -10,7 +10,7 @@ import { BOSS_KITS } from '../data/bossKits.js';
 export function createForgeTyrant(env) {
   const K = BOSS_KITS.emberTyrant;
   const { looks, sfx, banner, toast, rand } = env;
-  let boss = null, ai = true, pendingR = false, floor = null, heatWarned = false, rainT = 0, lavaTick = 0, onLava = -1;
+  let boss = null, ai = true, pendingR = false, floor = null, heatWarned = false, rainT = 0, lavaTick = 0, onLava = -1, offLava = 0;
   const blobs = [], puddles = [], meteors = [];
 
   const P = () => env.player.position;
@@ -197,9 +197,12 @@ export function createForgeTyrant(env) {
     const F = getFloor(), tile = F.tileAt(pp.x, pp.z);
     if (F.isLava(tile) && !env.st.jump) {
       const k = F.tiles[tile].until - F.tiles[tile].lavaAt > K.E.lavaSeconds + .5 ? K.R : K.E;   // Cataclysm tiles hurt a little more
-      if (onLava !== tile) { onLava = tile; lavaTick = .5; env.hurt(dmg(k.touchDamage)); }
+      // the big hit comes once, when you first touch lava; after that it ticks. (It used to hit in full on every new tile,
+      // so running out cost more than standing still.)
+      if (onLava < 0) { lavaTick = .5; env.hurt(dmg(k.touchDamage)); }
       else { lavaTick -= dt; if (lavaTick <= 0) { lavaTick = .5; env.hurt(dmg(k.tickDamage)); } }
-    } else onLava = -1;
+      onLava = tile; offLava = 0;
+    } else if (onLava >= 0 && (offLava += dt) > .3) onLava = -1;   // the seams between tiles don't count as leaving
     // phase 3 ember rain
     if (boss.phase >= K.emberRain.fromPhase) {
       const r = K.emberRain; rainT -= dt;

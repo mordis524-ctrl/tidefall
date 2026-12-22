@@ -159,7 +159,7 @@ export function createIceGiant(env) {
       if (!a.moved && a.t > .6) {      // drift over to the landing spot while out of sight
         a.moved = true; const ang = Math.atan2(pp.x - A.x, pp.z - A.z);
         const lx = A.x + Math.sin(ang) * 5.5, lz = A.z + Math.cos(ang) * 5.5;
-        if (env.canStand(lx, lz)) { e.g.position.x = lx; e.g.position.z = lz; }
+        if (env.canStand(lx, lz)) { e.g.position.x = p.x = lx; e.g.position.z = p.z = lz; }   // p too: the game writes p back to the boss after this, which used to undo the move
       }
       if (!a.landed && a.t >= r.windup) {
         a.landed = true; e.lift = 0; env.shake(.7); sfx('glacier');

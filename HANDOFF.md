@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-21 (late night) - Claude (Opus 5.6): dungeon bug and balance pass merged
+Bots played full Keep, Ice, Ember chains as a brand-new hero (all five starter classes, a careful player and a clumsy one). Bots compare rooms and classes; they are not people.
+- **Bugs fixed:** Mage, Ranger and Summoner fired into a pillar or tree forever when an enemy stood behind it (click mode: they now step to a spot with a clear shot, `CLEAR SHOT` in js/game/heroUpdate.js; WASD leaves it to the player); an enemy that landed off the floor never came back, which could keep a room from clearing; the hero stopped dead at slanted floor edges; Ice Giant's Avalanche leap was undone every time; Forge Tyrant's lava hit in full on every new tile; Molten elites' fire did 5 damage at every level.
+- **Balance:** dungeon bosses +25% health and basic hits 16/18/18 -> 19/21/21; Frost Titan, Frostshard Colossus, Basalt Brute hit 10-14% softer; Crimson Crab shell lets 60% through from the front (was 50%); Rogue +9% health, +11% damage at level 1.
+- **Result:** every class wins all three dungeons when played carefully, without dying. Boss fights last about 15 to 25 s (were 8 to 25).
+- **Open, needs owner decision:** elite rooms are still much harder than the bosses after them (Warrior: about 4 potions in an elite room, 0 to 1 on a boss). A clumsy Ranger still cannot get past elite rooms. Suggest: bosses tougher again, elite rooms 10 to 15% softer.
+- Test: https://mordis524-ctrl.github.io/tidefall/
+
 ## 2026-12-21 (night) - Claude (Opus 5.6): Gladiator third-hit combo merged
 - **Gladiator and Champion: every third basic attack in a row hits for 1.6x** with a big gold and crimson finisher, its own number and sound; a twinkle on the weapon says the next one is big. Tune it at the top of `js/data/combos.js`. Works in both movement modes; other forms unchanged.
 - **Needs owner review:** sound volume, shake strength, whether the star hides small enemies too much. Not tested with a dual-wield pair or Tidestones.
