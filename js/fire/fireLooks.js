@@ -19,6 +19,10 @@ const KIND = {
   drip: { life: [.35, .6], up: [-1.2, -.4], size: [.08, .03], c0: [3.4, 1.9, .5], c1: [1.8, .35, .05], jit: .35, drag: .2, grav: -6 },
   sparks: { life: [.35, .7], up: [2.5, 5], size: [.1, .03], c0: [3.6, 2.4, .9], c1: [2.2, .5, .1], jit: 3.2, drag: .6, grav: -9 },
   fireball: { life: [.18, .3], up: [.2, .6], size: [.5, .14], c0: [3.6, 2.6, 1], c1: [2.6, .7, .12], jit: .12, drag: 2 },
+  // NEW LOOKS: trails of the water ball, the icicle and the rose glass dart (js/fx/enemyShots.js)
+  water: { life: [.25, .5], up: [-.2, .8], size: [.2, .05], c0: [.45, 1.5, 2.2], c1: [.05, .4, 1], jit: .35, drag: .6, grav: -5 },
+  frost: { life: [.3, .6], up: [-.1, .3], size: [.17, .03], c0: [1.2, 1.8, 2.4], c1: [.25, .55, 1.3], jit: .2, drag: 1.5 },
+  rose: { life: [.25, .5], up: [0, .4], size: [.17, .03], c0: [2.4, .8, 1.3], c1: [1.1, .12, .5], jit: .2, drag: 1.5 },
 };
 const RATE = { flame: 30, embers: 6, drip: 9, fireball: 60 };
 

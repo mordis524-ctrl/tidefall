@@ -20,7 +20,7 @@ import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest,
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, startGame, startWave, stones, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  updateHud, updatePickups, updateScenery, updateWater, visuals, warmFight, weaponLooks, keepShaders } from './index.js';
+  updateHud, updatePickups, updateScenery, updateWater, visuals, warmFight, WAIT, weaponLooks, keepShaders } from './index.js';
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
@@ -52,7 +52,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);
   G.t+=dt;
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
-  if(G.running&&!st.dead){
+  if(G.running&&!st.dead&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
     st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
@@ -109,4 +109,4 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){
     if(G.vale&&!G.vale.covered()&&performance.now()-t0<10000){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
-    if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>10000){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}
+    if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>(G.warm?10000:WAIT+1000)){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

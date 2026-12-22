@@ -3,41 +3,49 @@
 import { glowTex, renderer, scene, toonOf } from '../core.js';
 import * as THREE from 'three';
 import { ZONE } from '../world.js';
-import { ENEMIES } from '../data/enemies.js';
+import { ENEMIES, OLD_LOOKS } from '../data/enemies.js';
+import { NEW, NEW_BOSS, NEW_GUARD, standIn } from '../data/newLooks.js';
+import { MODELS, needModel, spawnModel } from '../models.js';
 import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
+import { SHOTS, makeShot } from '../fx/enemyShots.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
 import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, fx, visuals } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
-  const n = {}, more = (t, k) => { if (ENEMIES[t]) n[t] = Math.max(n[t] || 0, k); };
+  const n = {}, more = (t, k) => { t = standIn(t, ZONE.id); if (ENEMIES[t]) n[t] = Math.max(n[t] || 0, k); };
   if (dungeon) for (const room of dungeon.rooms) for (const w of room.def?.waves || []) {
     const sum = Object.values(w.mix).reduce((a, b) => a + b, 0);
     for (const t in w.mix) more(t, Math.min(8, Math.ceil(w.count * w.mix[t] / sum) + 1));
     if (w.elites) for (const t in w.eliteMix || {}) more(t, 2);
   } else if (ZONE.openVale) Object.assign(n, { sailor: 5, archer: 4, skeleton: 3, crab: 3, frostTitan: 1 });   // its biggest camps (js/zones/bellwake.js)
-  else for (const t of [PARAMS.get('enemy'), 'sailor', 'archer', 'skeleton', ZONE.id === 'drownedKeep' ? 'crab' : null]) if (t) more(t, 3);
+  else for (const t of ZONE.id === 'emberDepths' ? ['lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute'] : ['sailor', 'archer', 'skeleton', ...(ZONE.id === 'iceCaverns' ? ['frostTitan', 'frostColossus'] : ['crab'])]) more(t, 3);
+  if (PARAMS.get('enemy')) more(PARAMS.get('enemy'), 3);
   if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); }
   return n;
 }
 
+// NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
+const NAMED = ZONE.openVale ? [...Object.entries({ brasscap: 'basaltBrute', mistralune: 'frostColossus', orren: 'frostTitan' }).map(([k, base]) => NEW[k] ? NEW_BOSS[k].model : OLD_LOOKS[base].model), ...(NEW.castleGuards ? Object.values(NEW_GUARD).map(g => g.model) : [])] : [];
 let state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null;
 const t0 = performance.now();
+export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
 export function warmFight() {
   if (state === 'done') return true;
   if (state === 'wait') {
+    // start the downloads right away, also while a hero is still being picked
+    if (!list) { list = wanted(); for (const t in list) bodyReady(t, ENEMIES[t]); for (const k of NAMED) needModel(k); }
     if (!G.hero) return false;
-    list ??= wanted();
-    if (Object.keys(list).some(t => !bodyReady(t, ENEMIES[t])) && performance.now() - t0 < 9000) return false;
+    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed)) && performance.now() - t0 < WAIT) return false;
     for (const t in list) for (let i = 0; i < list[t]; i++) {
       const mdl = buildBody(t, ENEMIES[t], bowM); if (!mdl) break;
       fireFx.attach({ def: ENEMIES[t], mdl, g: new THREE.Group() });   // FIRE: the lava glow picture is made here, not at the first spawn
       store(t, mdl);
     }
-    const all = []; let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
+    const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
     // far under the floor: drawn, never seen
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...elites.warm(one), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...elites.warm(one), ...Object.keys(SHOTS).map(makeShot), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples()) visuals.play(id, { origin: at });

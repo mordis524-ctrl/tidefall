@@ -1,6 +1,7 @@
 // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType]).
 import { R, glowTex, hemi, scene, sun } from '../core.js';
 import { sfx } from '../audio.js';
+import * as THREE from 'three';
 import { createIceGiant } from '../boss/iceGiant.js';
 import { createDrownedCaptain } from '../boss/drownedCaptain.js';
 import { captainProps } from '../boss/captainProps.js';
@@ -14,6 +15,9 @@ import { G, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, 
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
 // `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
 const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.iceTroll.colors,lights:{hemi,sun}});
+// NEW LOOKS: he throws the anchor he holds (a copy of it, at the same size); the old model throws the old one
+function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held)return buildAnchor();
+  const g=new THREE.Group(),m=held.children[0].clone(true);m.position.set(0,0,0);m.scale.setScalar(held.getWorldScale(new THREE.Vector3()).x/1.6);g.add(m);return g;}   // 1.6 = the size js/boss/captainProps.js gives it
 export const BRAINS = { iceTroll: createIceGiant({
   player, st, looks:bossFxLooks, sfx, banner, toast, groundY, rand:R,
   hurt:d=>hurtPlayer(d),
@@ -28,7 +32,7 @@ export const BRAINS = { iceTroll: createIceGiant({
   captain: createDrownedCaptain({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
-    props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:buildAnchor}),
+    props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:thrownAnchor}),
     hurt:d=>hurtPlayer(d),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),

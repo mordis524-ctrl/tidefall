@@ -6,6 +6,7 @@
 // The game passes in `env` (see main.js, "ICE GIANT"): player position, player state, hurt, freeze, knock, canStand,
 // groundY, looks, sfx, banner, toast, shake and rand.
 import { BOSS_KITS } from '../data/bossKits.js';
+import { cue, enter } from './sculptMotion.js';   // NEW LOOKS: tells the boss's body which move to show
 
 export function createIceGiant(env) {
   const K = BOSS_KITS.iceTroll;
@@ -28,7 +29,7 @@ export function createIceGiant(env) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null;
     e.exposedMul = K.freeHits.damageTaken;
     e.cds = { Q: 3, W: 4, E: 4, R: 99, charge: 5 };
-    pendingR = false; blizzard = null;
+    pendingR = false; blizzard = null; enter(e);
   }
 
   // ---------- phases ----------
@@ -56,6 +57,7 @@ export function createIceGiant(env) {
     const e = boss, p = P(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
     const ang = Math.atan2(p.x - x, p.z - z);
     const cd = s => s * K.cooldownScale[ph()];
+    cue(e, kind, K[kind].windup);
     if (kind === 'Q') {
       const q = K.Q, n = q.trails[ph()], spread = q.spreadDeg * Math.PI / 180;
       const angs = Array.from({ length: n }, (_, i) => ang + (i - (n - 1) / 2) * spread);
@@ -187,7 +189,7 @@ export function createIceGiant(env) {
       if (ch) {
         shatterChunk(ch); env.shake(.4); sfx('iceCrack');
         e.stun = Math.max(e.stun, K.chunkStun.seconds); looks.dizzy(K.R.look.dizzy, actorOf(e), K.chunkStun.seconds);
-        expose(e, K.chunkStun.seconds); banner('Stunned by the ice. Strike');
+        cue(e, null); expose(e, K.chunkStun.seconds); banner('Stunned by the ice. Strike');
         finish(e); e.gcd = K.chunkStun.seconds + K.pause[ph()];
       }
       return true;
@@ -214,6 +216,7 @@ export function createIceGiant(env) {
     if (e.phase >= 3 && e.cds.R <= 0 && !pendingR && !e.act) pendingR = true;
     if (e.act) return runAct(e, p, dt);
     if (e.stun > 0 || !ai) return false;
+    if ((e.roar -= dt) > 0) return false;   // NEW LOOKS: he roars before he comes for you
     if (e.gcd <= 0) { const m = choose(e, d); if (m) { begin(m); return false; } }
     if (env.st.jump) return false;
     if (d < K.melee.reach && e.melee <= 0) { e.melee = K.melee.cooldown; e.swing = .25; env.hurt(dmg(K.melee.damage)); return false; }

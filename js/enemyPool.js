@@ -4,7 +4,7 @@
 //   give(e)          a dead enemy's body comes back, reset; the next one of that type wears it
 // Elites, rares, bosses and named foes change their body's size or colors, so theirs is never used again.
 import * as THREE from 'three';
-import { MODELS, spawnModel } from './models.js';
+import { MODELS, needModel, spawnModel } from './models.js';
 import { addBow } from './enemyMotion.js';
 import { equipWeapon } from './weapons.js';
 
@@ -13,11 +13,11 @@ const waiting = new Map();       // type -> [body]
 const list = type => { if (!waiting.has(type)) waiting.set(type, []); return waiting.get(type); };
 export const poolStats = { built: 0, reused: 0 };
 
-export const modelOf = (type, def) => type === 'crab' ? 'crimsonCrab' : def.model || 'sailor';
-export const bodyReady = (type, def) => { const m = MODELS[modelOf(type, def)]; return !m || !!(m.ready || m.failed); };
+export const modelOf = (type, def) => def.model || (type === 'crab' ? 'crimsonCrab' : 'sailor');
+export const bodyReady = (type, def) => { needModel(modelOf(type, def)); const m = MODELS[modelOf(type, def)]; return !m || !!(m.ready || m.failed); };
 
 export function buildBody(type, def, bowMaterial) {
-  const mdl = type === 'crab' ? spawnModel('crimsonCrab') : spawnModel(def.model || 'sailor', def.tint);
+  const mdl = type === 'crab' ? spawnModel(modelOf(type, def)) : spawnModel(def.model || 'sailor', def.tint);
   if (!mdl) return null;
   poolStats.built++;
   if (type === 'crab') return mdl;

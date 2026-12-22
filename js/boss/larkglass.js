@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {paint as p} from '../zones/bellwake.js';
 import {strokes} from '../data/larkglassWatch.js';
+import {cue,enter} from './sculptMotion.js';   // NEW LOOKS
 
 // Lock the pattern to the warden's feet at the wind-up. The same dimensions
 // drive both the painted warning and its single hit, including the safe centre.
@@ -22,7 +23,7 @@ export function clockFight(env,e){
   }
   function clear(){
     for(const m of root.children)m.geometry.dispose();
-    root.clear();move=null;
+    root.clear();move=null;e.face=null;
   }
   function cast(){
     move=strokes[index++%strokes.length];age=0;
@@ -37,10 +38,15 @@ export function clockFight(env,e){
         for(const s of [-1,1])add(new T.PlaneGeometry(20,.105),rim,s*1.22*Math.sin(a),s*1.22*Math.cos(a),a);
       }
     }
+    cue(e,move.name,move.time);
+    // the painted hands follow the compass: he squares up to the nearest one, so his swords point along them
+    if(e.def.sculpt?.square){const h=env.player.position;e.face=Math.round(Math.atan2(h.x-e.g.position.x,h.z-e.g.position.z)/(Math.PI/2))*Math.PI/2;}
     env.sfx('telegraph');env.toast(move.name+(move.kind==='ring'?' · Close in or run out':' · Step between the hands'));
   }
+  enter(e);
   e.valeThink=(pos,dt)=>{
     if(e.stun>0)return false;
+    if((e.roar-=dt)>0){wait-=dt;return false;}   // NEW LOOKS: bows and chimes before he comes for you
     const hero=env.player.position,dx=hero.x-pos.x,dz=hero.z-pos.z,d=Math.hypot(dx,dz);
     if(!move){
       wait-=dt;

@@ -7,6 +7,7 @@ import {stoneName} from '../data/tidestones.js';
 import {square} from '../bellwake/story.js';
 import {named,retire} from '../bellwake/foes.js';
 import {memorial} from '../bellwake/memorial.js';
+import {cue,enter} from './sculptMotion.js';   // NEW LOOKS
 
 const havens=[landing,...posts,...DOORS.map(d=>d.at)];
 export function safe(x,z){
@@ -59,7 +60,7 @@ export function patrolBrain(env,e,spec,time){
   let state='roam',seen=0,wait=G.grace,turn=0,busy=0,queue=[],fury=false,dive=null;
   const warn=marks(env);
   const hero=()=>env.player.position;
-  function calm(){warn.clear();queue=[];busy=0;dive=null;e.lift=0;env.bar(null);}
+  function calm(){cue(e,null);e.roar=0;warn.clear();queue=[];busy=0;dive=null;e.lift=0;env.bar(null);}
   function leave(){state='home';seen=0;calm();env.toast(spec.name+' loses interest');}
   function strike(move,x,z){
     warn.add(move,x,z,m=>{
@@ -72,6 +73,7 @@ export function patrolBrain(env,e,spec,time){
   function start(move,pos){
     const h=hero();
     env.sfx('telegraph');env.toast(move.name);
+    cue(e,move.name,move.wind);
     const n=move.count||1;busy=move.wind+(n-1)*(move.gap||0)+.25;
     if(move.dive){
       const [x,z]=firm(h.x,h.z,pos.x,pos.z);dive={x,z,t:0,wind:move.wind};strike(move,x,z);return;
@@ -87,18 +89,19 @@ export function patrolBrain(env,e,spec,time){
       env.bar(e,spec.name,[.5]);
       if(gone){leave();return false;}
       warn.update(dt);
-      if(!fury&&e.hp<=e.max/2){fury=true;turn=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);}
+      if(!fury&&e.hp<=e.max/2){fury=true;turn=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);if(!busy){enter(e);e.roar=Math.min(e.roar,1.1);}}
       for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0)strike(queue.splice(i,1)[0].move,h.x,h.z);
       if(dive){   // down, across, and up under the mark
         const u=Math.min(1,(dive.t+=dt)/dive.wind);
         e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));
-        if(u>.35){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
+        if(u>(e.def.sculpt?.under??.35)){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
         busy-=dt;return true;
       }
       if(busy>0){busy-=dt;return false;}
       e.face=Math.atan2(h.x-pos.x,h.z-pos.z);
       if(e.stun>0)return false;
       wait-=dt;
+      if((e.roar-=dt)>0)return false;   // NEW LOOKS: roars before it comes for you
       if(wait<=0){
         const list=fury?spec.fury.moves:spec.moves,move=list[turn%list.length];
         if(!move.reach||d<move.reach){turn++;wait=fury?spec.fury.pause:spec.pause;start(move,pos);return false;}
@@ -115,7 +118,7 @@ export function patrolBrain(env,e,spec,time){
     if(!gone&&d<G.notice){
       if(!seen){env.toast('Danger · '+spec.name+' · Lv '+spec.level);env.sfx('telegraph');}
       seen+=dt;
-      if(d<G.wake||e.hp<e.max){state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');return false;}
+      if(d<G.wake||e.hp<e.max){state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
     }else seen=0;
     return stride(e,pos,...patrol(spec,time()),dt*1.62);
   }

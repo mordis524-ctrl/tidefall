@@ -4,6 +4,7 @@ import { $, rng, scene } from '../core.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
 import { BOSS_KITS } from '../data/bossKits.js';
+import { stageLamps } from '../boss/stageLamps.js';
 import { attachIceMace } from '../iceMace.js';
 import { attachToBone } from '../models.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
@@ -15,12 +16,14 @@ import { markBossBeaten } from '../scaling.js';
 import { BRAINS, G, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
   hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
 
-const teles=[],tides=[];
+const teles=[],tides=[],lamps=stageLamps(scene);   // NEW LOOKS: lamps dim while a tall boss stands in them
 export const bossType=()=>ZONE.boss||'captain';
 const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'The tide rises!',tide:'Tide incoming! Dodge (Space) through the waves',...e.def.bossText});
 export function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
   G.boss.fg.visible=false;G.boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
-  if(G.boss.mdl&&G.boss.def.rig==='troll'){G.boss.mdl.body.scale.setScalar(2.2);G.boss.mace=attachIceMace(G.boss.mdl.body,1.1,G.boss.def.mace);}
+  if(G.boss.mdl&&G.boss.def.sculpt){const held=n=>G.boss.mdl.body.getObjectByName(n);   // NEW LOOKS: right size already, weapons in hand (js/data/newLooks.js)
+    G.boss.anchor=held('prop_anchor')||null;const core=held('head_hammer');if(core)G.boss.mace={mace:{userData:{core}}};}
+  else if(G.boss.mdl&&G.boss.def.rig==='troll'){G.boss.mdl.body.scale.setScalar(2.2);G.boss.mace=attachIceMace(G.boss.mdl.body,1.1,G.boss.def.mace);}
   else if(G.boss.mdl&&G.boss.def.bossScale){G.boss.mdl.body.scale.setScalar(G.boss.def.bossScale);}   // FIRE: the Forge Tyrant carries his own hammer (def.weapon)
   else if(G.boss.mdl){G.boss.mdl.body.scale.setScalar(2);const an=buildAnchor();G.boss.anchor=attachToBone(G.boss.mdl.body,'mixamorigRightHand',an,{size:.55,rot:[Math.PI/2,0,0],offset:[0,-.5,0]});
     if(!G.boss.anchor){an.position.set(.6,1.1,.25);G.boss.mdl.body.add(an);}}
@@ -58,7 +61,7 @@ export function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.
   if(d>e.def.reach*.9){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;return true;}
   return false;}
 function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;{const sp=safeSpot(e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3,0,0);makeEnemy((e.def.crew||['sailor','archer'])[rng()<.25?1:0],sp[0],sp[1]);}}}
-export function updBossSys(dt){const pp=player.position;for(const b of Object.values(BRAINS))b.update(dt);
+export function updBossSys(dt){const pp=player.position;for(const b of Object.values(BRAINS))b.update(dt);lamps.update(G.boss);
   for(const tl of teles){tl.t+=dt;const k=Math.min(1,tl.t/tl.time);tl.fill.scale.setScalar(tl.r*k);tl.fill.material.opacity=.18+.25*k;tl.edge.material.opacity=.6+.4*Math.sin(G.t*25);}
   for(let i=tides.length-1;i>=0;i--){const w=tides[i];
     if(w.delay>0){w.delay-=dt;w.m.material.opacity=.15+.15*Math.sin(G.t*20);continue;}

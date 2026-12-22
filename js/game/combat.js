@@ -35,7 +35,7 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
   return true;}
 // EGGS: bosses and mobs can drop pet eggs (chances live in data/eggDrops.js and the private drop-tuner.html page).
 export function eggsFromBoss(e){const got=rollEggs(G.hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(G.hero.treasure,got);if(got.length)setTimeout(()=>{if(G.running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
-function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',zone:ZONE.id,enemy:e.type});if(got.length){G.saveSoon=true;petUi.eggToast(got);}}
+function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',zone:ZONE.id,enemy:e.soulOf||e.type});if(got.length){G.saveSoon=true;petUi.eggToast(got);}}
 export function killEnemy(e){
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
   souls.onKill(e);elites.onKill(e);rares.onKill(e);/* RARES: gold, Tidestone, weapon chance, drop beam */   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook

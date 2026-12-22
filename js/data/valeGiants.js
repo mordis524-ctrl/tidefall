@@ -4,7 +4,7 @@
 // of warning; hit = share of dmg; count + gap = repeats, each on the hero's new spot; dive = he goes under and comes up there.
 // fury = the second phase from half health: its own move list, shorter pauses.
 export const giants=[
-  {id:'brasscap',name:'Brasscap the Burrower',base:'basaltBrute',color:'#ffbf58',at:[-62,-7],
+  {id:'brasscap',name:'Brasscap the Burrower',look:'brasscap',base:'basaltBrute',color:'#ffbf58',at:[-62,-7],
     level:26,hp:7300,dmg:50,xp:760,size:2.7,scale:1.85,stone:'ember',rank:3,pace:2.6,pause:1.5,
     moves:[
       {name:'Groundbreak',shape:'circle',at:'self',r:4.6,wind:1.3,hit:1,reach:5},
@@ -13,7 +13,7 @@ export const giants=[
       {name:'Burrow',shape:'circle',at:'hero',r:3.5,wind:1.15,hit:1.2,dive:true},
       {name:'Aftershock',shape:'ring',at:'self',inner:3.4,r:9,wind:1.35,hit:1},
       {name:'Groundbreak',shape:'circle',at:'self',r:5.4,wind:1.1,hit:1.1,reach:6}]}},
-  {id:'mistralune',name:'Mistralune',base:'frostColossus',color:'#cc98ff',at:[41,45],
+  {id:'mistralune',name:'Mistralune',look:'mistralune',base:'frostColossus',color:'#cc98ff',at:[41,45],
     level:38,hp:9500,dmg:56,xp:1150,size:3,scale:1.71,stone:'storm',rank:4,pace:2.9,pause:1.35,
     moves:[
       {name:'Starfall',shape:'circle',at:'hero',r:3.7,wind:1.1,hit:1},

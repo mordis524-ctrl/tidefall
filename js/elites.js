@@ -75,7 +75,7 @@ export function createElites(ctx) {
     while (out.length < n) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
     return out;
   }
-  const heightOf = e => (e.type === 'crab' ? 1.6 : MODELS[e.def.model || 'sailor']?.height || 1.8) * (e.elite?.scale || 1);
+  const heightOf = e => (e.type === 'crab' && !e.def.model ? 1.6 : MODELS[e.def.model || 'sailor']?.height || 1.8) * (e.elite?.scale || 1);
   function resize(e, k) {
     for (const c of e.g.children) { if (c.isSprite) c.position.y *= k; else c.scale.multiplyScalar(k); }
     if (e.crab?.userData.flipY) e.crab.userData.flipY *= k;

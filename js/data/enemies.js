@@ -1,3 +1,4 @@
+import { ICE_MOBS, NEW, NEW_BOSS, NEW_ENEMY } from './newLooks.js';
 // One entry per enemy type. Change a value here and every copy of that enemy changes.
 export const ENEMIES={
   sailor:{name:'Drowned Sailor',hp:40,hpW:8,spd:[2.8,3.8],dmg:6,dmgW:1.5,reach:1.25,atkCd:1.2,xp:12,size:1},
@@ -34,4 +35,14 @@ export const ENEMIES={
   frostColossus:{name:'Frostshard Colossus',hp:230,hpW:34,spd:[1.6,2],dmg:19,dmgW:4,reach:2.5,atkCd:2.4,xp:58,size:2.1,kbMul:.2,model:'frostColossus',rig:'clips',idleSpeed:.25},
   // rig:'clips' = plays the model's own Idle / Running / Attack clips (js/enemyMotion.js).
   skeleton:{name:'Rattling Skeleton',hp:32,hpW:7,spd:[3.2,4.2],dmg:7,dmgW:1.6,reach:1.3,atkCd:1.1,xp:14,size:1,model:'skeleton',rig:'clips'},
-  crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.6,kbMul:.3}};
+  crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.6,kbMul:.3},
+  // Ice Caverns swarm and shooter (Dec 22). They stand in for the sailors, skeletons and archers there (STAND_INS in js/data/newLooks.js),
+  // so their numbers are those enemies' numbers: the Imp halfway between sailor and skeleton, the Lobber the archer's.
+  // soulOf = whose soul and eggs they can drop.
+  snowglobeImp:{name:'Snowglobe Imp',hp:36,hpW:7.5,spd:[3,4],dmg:6.5,dmgW:1.55,reach:1.3,atkCd:1.15,xp:13,size:1,soulOf:'skeleton',...ICE_MOBS.imp},
+  icicleLobber:{name:'Icicle Lobber',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,soulOf:'archer',...ICE_MOBS.lobber}};
+// NEW LOOKS (Dec 22): puts the Blender models on, one switch each in js/data/newLooks.js. Numbers above stay as they are.
+// OLD_LOOKS = the entries as they were, for named foes switched back to their old model (js/bellwake/foes.js).
+export const OLD_LOOKS=Object.fromEntries(Object.entries(ENEMIES).map(([id,d])=>[id,{...d}]));
+for(const id in NEW_ENEMY)if(NEW[id])Object.assign(ENEMIES[id],NEW_ENEMY[id]);
+for(const id of ['captain','iceTroll','emberTyrant'])if(NEW[id])Object.assign(ENEMIES[id],NEW_BOSS[id]);

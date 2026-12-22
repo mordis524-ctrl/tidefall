@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { animateTroll } from './trollMotion.js';
 import { animateTyrant } from './fire/tyrantMotion.js';      // FIRE
 import { animateFireBody } from './fire/fireMotion.js';      // FIRE
+import { animateSculpt } from './boss/sculptMotion.js';   // NEW LOOKS
 import { fistOf } from './weapons.js';
 import { fistFor } from './data/grips.js';
 
@@ -39,6 +40,7 @@ export function animateAttack(e, distance, jumping, time, dt) {
 
   if (e.crab) {
     // Crimson Crab model: its run clip plays while it walks, fast and flailing while flipped.
+    if (e.crabMdl && e.def.rig === 'clips') { animateClips(e, e.crabMdl, e.flip > 0 ? 0 : wind, e.flip > 0 ? 0 : hit, dt); return; }   // NEW LOOKS: his own clips
     if (e.crabMdl) { const r = e.crabMdl.run; if (r) r.timeScale = e.flip > 0 ? 2.4 : e.mv ? e.spd / 1.6 : 0; e.crabMdl.mixer.update(dt); }
     e.crab.rotation.x = .14 * hit - .1 * wind;
     e.crab.position.z = .24 * hit - .12 * wind;
@@ -58,6 +60,7 @@ export function animateAttack(e, distance, jumping, time, dt) {
   }
   const model = e.mdl;
   if (!model) return;
+  if (e.def.rig === 'sculpt') { animateSculpt(e, distance, dt); return; }   // NEW LOOKS
   if (e.def.rig === 'troll') { animateTroll(e, dt); return; }
   if (e.def.rig === 'tyrant') { animateTyrant(e, dt); return; }                                   // FIRE
   if (e.def.rig === 'scuttle' || e.def.rig === 'float') { animateFireBody(e, wind, hit, dt, time); return; }   // FIRE
@@ -90,7 +93,9 @@ function animateClips(e, model, wind, hit, dt) {
     acts.taunt.reset(); acts.taunt.setLoop(THREE.LoopOnce); acts.taunt.clampWhenFinished = true; acts.taunt.timeScale = 1.6; acts.taunt.play(); model.now = 'taunt'; }
   if (model.now === 'taunt' && e.hold > 0) { mixer.update(dt); holdGrip(e, model); return; }
   const aiming = e.def.ranged && e.aim > 0;   // FIRE: ranged enemies with a throw clip play it while they aim
-  const want = (wind > 0 || hit > 0 || aiming) && acts.attack ? 'attack' : e.mv ? (acts.running ? 'running' : 'walking') : (acts.idle ? 'idle' : 'running');
+  let want = e.flip > 0 && acts.flipped ? 'flipped' : (wind > 0 || hit > 0 || aiming) && acts.attack ? 'attack' : e.mv ? (acts.running ? 'running' : 'walking') : (acts.idle ? 'idle' : 'running');
+  // NEW LOOKS: a swing or throw plays to its end when the enemy stands still, instead of stopping right after the hit
+  if (e.def.finish && model.now === 'attack' && want !== 'attack' && !e.mv && e.stun <= 0 && acts.attack.isRunning()) want = 'attack';
   if (model.now !== want) {
     let next = acts[want]; const prev = model.now && acts[model.now];
     // FIRE: every Nth swing is the big ground slam instead (slamEvery on the enemy)
@@ -105,7 +110,7 @@ function animateClips(e, model, wind, hit, dt) {
     }
     model.now = want;
   }
-  if (want === 'running' && acts.running) acts.running.timeScale = e.spd / 3.6;
+  if (want === 'running' && acts.running) acts.running.timeScale = e.def.stride ? Math.min(1.7, Math.max(.75, e.spd / e.def.stride)) : e.spd / 3.6;
   if (want === 'idle' && e.def.idleSpeed) acts.idle.timeScale = e.def.idleSpeed;   // a slowed walk stands in for a missing Idle clip
   mixer.update(dt);
   holdGrip(e, model);

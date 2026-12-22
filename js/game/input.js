@@ -4,6 +4,7 @@ import { isWasd } from '../controls/scheme.js';
 import { graphicsKey } from '../graphics/preferences.js';
 import { menuOpen, openPause } from '../menus.js';
 import { $, camera, renderer, scene } from '../core.js';
+import { MODELS } from '../models.js';
 import { cycleVolume } from '../audio.js';
 import * as THREE from 'three';
 import { EDITING, G, HUB_KEYS, bossChest, butterfly, cast, drink, enemies, hubKey, inv, looks, player, sndLabel, st, toast, 
@@ -22,13 +23,17 @@ marker.position.y=.06;
 scene.add(marker);
 export function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 export function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
+// NEW LOOKS: the tall bosses can be clicked anywhere on the body, not only at their feet
+const foot=new THREE.Vector3(),crown=new THREE.Vector3();
+function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def?.sculpt)continue;const h=MODELS[e.def.model]?.height||4,{x,y,z}=e.g.position;
+  const k=ray.ray.distanceSqToSegment(foot.set(x,y+.5,z),crown.set(x,y+h*.8,z))/(h*.26)**2;if(k<bd){bd=k;best=e;}}return best;}
 function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);G.moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
   if(first){if(looks.clickAt?.(e.clientX,e.clientY,camera,p)){const n=looks.npcSpot();st.target=null;moveTo.set(n.x,0,n.z);G.moving=true;return;}looks.cancelTalk?.();}   // LOOKS: click the Class Master = walk over and talk (bumping him does nothing)
   if(isWasd()){if(first)wasdPress(p);return;}   // WASD: a click fights or walks to a chest or villager, never to bare ground
-  if(first){const en=pickEnemy(p);if(en){st.target=en;G.moving=false;steer={clientX:e.clientX,clientY:e.clientY};return;}}
+  if(first){const en=pickEnemy(p)||pickTall();if(en){st.target=en;G.moving=false;steer={clientX:e.clientX,clientY:e.clientY};return;}}
   if(st.target&&!first)return;
   st.target=null;moveTo.copy(p);G.moving=true;steer={clientX:e.clientX,clientY:e.clientY};if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
 const cv=renderer.domElement;

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
+import {NEW_MODELS} from './data/newLooks.js';
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
@@ -55,10 +56,28 @@ const MODELS={
     glow:{color:'#6fdcff',strength:1.05,pulse:.6,lo:.7,hi:.95,rim:.45},sparkles:{count:14,color:'#cfefff',size:.26,spread:.32}},
   frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'},
     recolor:[{from:'#33363f',to:'#46296f',range:.3}],glow:{color:'#4fa8ff',strength:.4,pulse:.6,lo:.55,hi:.85,rim:.45},sparkles:{count:16,color:'#d4c4ff',size:.26,spread:.32}}};
+// NEW LOOKS: the Blender models and their on/off switches are in js/data/newLooks.js.
+Object.assign(MODELS,NEW_MODELS);
+// SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
+// (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
+const ON_DEMAND=new Set([...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 const gltfLoader=new GLTFLoader();
-for(const [key,def] of Object.entries(MODELS)){
+const asked=new Set();
+function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}
+const toonMesh=(o,def)=>{const see=o.material.transparent;o.material=toonOf(o.material);if(see&&o.material.opacity<.9)o.material.depthWrite=false;if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(def.glow??0x5a5a5a);}};
+// Weapons in their own files: mounted on their bone in the resting pose, so every copy of the model holds its own.
+const X=new THREE.Vector3(),Y=new THREE.Vector3();
+async function mountProps(def,sceneM){
+  const files=await Promise.all(def.props.map(w=>gltfLoader.loadAsync(w.url)));
+  def.props.forEach((w,i)=>{const m=files[i].scene;m.traverse(o=>{if(o.isMesh){toonMesh(o,def);o.castShadow=true;o.frustumCulled=false;}});
+    Y.set(...w.dir).normalize();X.set(...w.face);X.addScaledVector(Y,-X.dot(Y)).normalize();
+    const g=new THREE.Group();g.name='prop_'+w.name;g.userData.weapon=w.name;g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));
+    m.position.y=-w.grip;g.add(m);g.scale.setScalar(w.length);
+    const head=new THREE.Object3D();head.name='head_'+w.name;head.position.y=.36-w.grip;g.add(head);   // the striking end, for effects
+    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012);});}
+function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){o.material=toonOf(o.material);if(o.material.map){o.material.emissiveMap=o.material.map;o.material.emissive.set(def.glow??0x5a5a5a);}if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;}});
+    sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;}});
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}
@@ -76,8 +95,9 @@ for(const [key,def] of Object.entries(MODELS)){
     Promise.allSettled(extra.map(([name,spec])=>{const o=typeof spec==='string'?{url:spec}:spec;return gltfLoader.loadAsync(o.url).then(a=>{const c=a.animations[0];if(!c)return;
       // keep only bone rotations for bones this model has, so each hero keeps its own proportions and hip height
       c.tracks=c.tracks.filter(tr=>tr.name.endsWith('.quaternion')&&sceneM.getObjectByName(tr.name.slice(0,-11))&&!(o.upperOnly&&/Hips|UpLeg|Leg|Foot|Toe/.test(tr.name)));
-      retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>{def.ready=true;});
+      retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>def.props&&mountProps(def,sceneM).catch(e=>console.warn('Weapon failed:',def.url,e))).then(()=>{def.ready=true;});
   },undefined,err=>{def.failed=true;console.warn('Model failed, using fallback shape:',def.url);});}
+for(const key in MODELS)if(!ON_DEMAND.has(key))needModel(key);
 // Rigs made in different places can rest their bones at different angles. Apply each rotation relative to the
 // bone's resting angle (target rest * inverse(source rest) * key), so a clip from one rig plays upright on another.
 function retarget(clip,src,dst){const pre=new THREE.Quaternion(),q=new THREE.Quaternion();
@@ -102,7 +122,7 @@ function faceForward(clip,root,keep,ref){root.updateMatrixWorld(true);
 const tintCache=new Map();
 // tint: a color ('#hex'), or (LOOK) an object of look overrides for this enemy: {color?, recolor?, glow?, sparkles?} (see js/fx/enemyGlow.js).
 import { actorMaterial } from './graphics/actors.js';   // GRAPHICS
-function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready)return null;
+function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needModel(key);return null;}
   const inst=SkeletonUtils.clone(def.scene);
   const tObj=tint&&typeof tint==='object'?tint:null,tCol=tObj?tObj.color:tint;
   const look=tObj?{...def,...tObj}:{...def,recolor:null};   // a plain color tint replaces the model's own recolor
@@ -122,4 +142,4 @@ function attachToBone(root,boneName,obj,{size=1,rot=[0,0,0],offset=[0,0,0]}={}){
   const bone=root.getObjectByName(boneName);if(!bone)return null;root.updateMatrixWorld(true);
   const ps=root.getWorldScale(new THREE.Vector3()).x;const ws=bone.getWorldScale(new THREE.Vector3()).x/ps;const pivot=new THREE.Group();obj.position.set(...offset);pivot.add(obj);
   pivot.scale.setScalar(size/ws);pivot.rotation.set(...rot);bone.add(pivot);return pivot;}
-export {attachToBone,MODELS,gltfLoader,tintCache,spawnModel};
+export {attachToBone,MODELS,gltfLoader,tintCache,spawnModel,needModel};

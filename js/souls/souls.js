@@ -55,7 +55,7 @@ export function createSouls(ctx) {
     if (e.lab) return;
     powers.onKill(e);
     if (e.def?.boss || e.elite?.child) return;
-    if (rng() < killChance(e.type, !!e.elite, mul)) dropOrb(e.type, e.g.position.x + (rng() - .5), e.g.position.z + (rng() - .5));
+    if (rng() < killChance(e.soulOf || e.type, !!e.elite, mul)) dropOrb(e.soulOf || e.type, e.g.position.x + (rng() - .5), e.g.position.z + (rng() - .5));
   }
   // boss death: one boss token, then the boss soul / legendary roll.
   function onBossKill(e) {

@@ -8,6 +8,7 @@
 // Rules only here. Looks go through `looks` (js/boss/bossStandIns.js) and `props` (js/boss/captainProps.js).
 import * as THREE from 'three';
 import { BOSS_KITS } from '../data/bossKits.js';
+import { cue, enter } from './sculptMotion.js';   // NEW LOOKS: tells the boss's body which move to show
 
 export function createDrownedCaptain(env) {
   const K = BOSS_KITS.captain, A = K.arena;
@@ -33,7 +34,7 @@ export function createDrownedCaptain(env) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null;
     e.exposedMul = K.freeHits.damageTaken;
     e.cds = { ...K.firstUse, R: 99 };
-    pendingR = false; flooded = false; env.st.slowMul = 1;
+    pendingR = false; flooded = false; env.st.slowMul = 1; enter(e);
   }
 
   // ---------- phases ----------
@@ -56,6 +57,7 @@ export function createDrownedCaptain(env) {
   function begin(kind) {
     const e = boss, p = P(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
     const cd = s => s * K.cooldownScale[ph()];
+    cue(e, kind, { Q: K.Q.windup, W: K.W.waveDelay, R: K.R.rise }[kind]);
     if (kind === 'Q') {
       const q = K.Q; let tx = p.x, tz = p.z; const d = dist(x, z, tx, tz);
       if (d > q.range) { tx = x + (tx - x) / d * q.range; tz = z + (tz - z) / d * q.range; }
@@ -142,20 +144,21 @@ export function createDrownedCaptain(env) {
         }
         return false;
       }
+      if (a.stage === 'wrench') { if (a.t >= q.wrenchSeconds) finish(e); return false; }   // it is back in his hand (the thrown one used to be put back here, and stayed on the floor)
       tmp.set(a.tx, env.groundY(a.tx, a.tz) + .6, a.tz); props.placeAnchor(hand, tmp, 0);
-      if (a.stage === 'stuck') { if (a.t >= q.pause) { a.stage = 'yank'; a.t = 0; a.hit = false; sfx('spin'); } return false; }
+      if (a.stage === 'stuck') { if (a.t >= q.pause) { a.stage = 'yank'; a.t = 0; a.hit = false; cue(e, 'yank'); sfx('spin'); } return false; }
       if (a.stage === 'yank') {
         const ex = e.g.position.x, ez = e.g.position.z, d = dist(ex, ez, a.tx, a.tz), stop = a.snag ? a.snag.r + 1.1 : 1.3;
         e.face = Math.atan2(a.tx - ex, a.tz - ez);
         if (d <= stop || a.t > 2) {
           props.stowAnchor(); if (e.anchor) e.anchor.visible = true;
           if (a.snag) {
-            props.crumble(a.snag); env.shake(.45); sfx('iceCrack');
+            cue(e, null); props.crumble(a.snag); env.shake(.45); sfx('iceCrack');
             e.stun = Math.max(e.stun, K.snagStun.seconds); looks.dizzy(K.snagStun.dizzy, actorOf(e), K.snagStun.seconds);
             expose(e, K.snagStun.seconds); banner('Snagged on the column!');
             finish(e); e.gcd = K.snagStun.seconds + K.pause[ph()];
           } else {
-            a.stage = 'wrench'; a.t = 0; e.slam = null; expose(e, q.wrenchSeconds); toast('He is hauling his anchor out. Board him');
+            a.stage = 'wrench'; a.t = 0; e.slam = null; cue(e, 'wrench'); expose(e, q.wrenchSeconds); toast('He is hauling his anchor out. Board him');
           }
           return false;
         }
@@ -164,7 +167,6 @@ export function createDrownedCaptain(env) {
         if (!a.hit && dist(pp.x, pp.z, ex, ez) < q.yankWidthM / 2 + .6 && !env.st.jump) { a.hit = true; env.hurt(dmg(q.yankDamage)); env.knock(ex, ez, 3); }
         return true;
       }
-      if (a.stage === 'wrench') { if (a.t >= q.wrenchSeconds) finish(e); return false; }
     }
     if (a.kind === 'W') {
       const w = K.W;
@@ -196,7 +198,7 @@ export function createDrownedCaptain(env) {
         }
       }
       if (a.t >= a.end) {
-        expose(e, r.saluteSeconds); toast('He stops to salute his ship. Cut him down');
+        cue(e, 'salute'); expose(e, r.saluteSeconds); toast('He stops to salute his ship. Cut him down');
         finish(e); e.gcd = r.saluteSeconds + K.pause[ph()];
       }
       return false;
@@ -223,6 +225,7 @@ export function createDrownedCaptain(env) {
     if (e.phase >= 3 && e.cds.R <= 0 && !pendingR && !e.act) pendingR = true;
     if (e.act) return runAct(e, p, dt);
     if (e.stun > 0 || !ai) return false;
+    if ((e.roar -= dt) > 0) return false;   // NEW LOOKS: he roars before he comes for you
     if (e.gcd <= 0) { const m = choose(e, d); if (m) { begin(m); return false; } }
     if (env.st.jump) return false;
     if (d < K.melee.reach && e.melee <= 0) { e.melee = K.melee.cooldown; e.swing = .25; env.hurt(dmg(K.melee.damage)); return false; }

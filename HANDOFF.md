@@ -1,5 +1,22 @@
 # Handoff
 
+## 2026-12-22 (morning) - Claude (Opus 5.6): Step 2, the new bosses are in
+- **In the game:** Brasscap, Mistralune, Orren, the Frost Troll and hammer, the Drowned Captain with anchor and lantern, the Forge Tyrant and hammer. The geode boss stays out (no name, no fight). Names, health, damage and warning times are unchanged.
+- **Switch one back: js/data/newLooks.js, `NEW`, change its `true` to `false`.** To compare without changing anything add `&old=captain` (or `&old=all`) to a link. The old models are all still there.
+- **How moves work:** a fight says `cue(e, 'Q', 0.8)` ("this move, its hit lands in 0.8 s"); js/boss/sculptMotion.js plays the clip and speeds it up or slows it down so its own hit lands right then. Which clip belongs to which move is data in js/data/newLooks.js. Plain hits have no warning, so he winds up while the cooldown runs out: measured, blows land within 0.07 s of the damage on all three dungeon bosses.
+- **Not done twice:** Brasscap's clip dives by itself, so the game's own up and down is off for him; stunned bosses no longer spin on top of their dizzy clip; no color tint on world bosses and Orren.
+- **Small changes that came with it:** every boss stands and roars for 1.5 s before he comes for you (his first move was never sooner than that); tall bosses can be clicked anywhere on the body; Orren turns to the nearest compass point when he casts, so his swords lie along the painted hands; the lamp over the Frost Troll's spot dims while he stands in it (he burned out to white); the Forge Tyrant's magma comes out of his furnace door.
+- **Older bug fixed:** the Captain's thrown anchor stayed stuck in the floor for the rest of the fight.
+- **Loading (js/models.js, js/game/warmFight.js):** enemy and boss models are now only downloaded in the zones that use them, and nothing spawns until they are here. Before, every zone downloaded every enemy.
+- **Checks:** every move of every boss filmed in the real game; bots (Warrior, Ranger, 3 tries each) win all three dungeon bosses in the same time as before (within about 6 s); no page errors.
+- **Needs owner review:** Mistralune's size (7.4 m), how fast the big ones walk (their feet slide a little at full speed).
+- Test: https://mordis524-ctrl.github.io/tidefall/?bossTest=captain
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=iceTroll
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=emberTyrant
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=30&valeSpot=brass
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=38&valeSpot=mist
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=10&valeSpot=court
+
 ## 2026-12-22 (early morning) - Claude (Opus 5.6): Step 1, the three Blender branches are on main
 - **Merged:** claude/blender-bosses, claude/blender-enemies, chat/blender-pieces. New files only (models, sources, test pages, tools, notes). No file in js/, css/ or index.html changed, so the game looks and plays the same.
 - HANDOFF.md clashed; both sides are kept. ChatGPT's notes are the next long entry below.

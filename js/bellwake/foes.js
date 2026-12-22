@@ -1,19 +1,22 @@
 import * as T from 'three';
 import {enemyStats,enemyLevel} from '../scaling.js';
 import {lacquer as p} from '../data/larkglass.js';
+import {OLD_LOOKS} from '../data/enemies.js';
+import {NEW,NEW_BOSS,NEW_GUARD} from '../data/newLooks.js';
 
 // The original type keeps soul and egg rewards working. Named foes have their
 // own stats and palette, and never roll a second elite or rare modifier.
 export function localStats(types,spec,heroLevel){
-  const base=types[spec.base],level=spec.level??enemyLevel(heroLevel,'bellwake');
+  const look=spec.look==='guard'?NEW.castleGuards&&NEW_GUARD[spec.base]:NEW[spec.look]&&NEW_BOSS[spec.look];   // NEW LOOKS: its own model, painted, so no color tint
+  const base=look?types[spec.base]:OLD_LOOKS[spec.base]||types[spec.base],level=spec.level??enemyLevel(heroLevel,'bellwake');
   const def={...base,hp:spec.hp??base.hp,dmg:spec.dmg??base.dmg,xp:spec.xp??base.xp};
   return {...def,...enemyStats(def,level,'normal',3),name:spec.name,size:spec.size??base.size,
-    kbMul:spec.size?0:base.kbMul,tint:{color:spec.color,glow:{color:spec.color,strength:.58,pulse:.5,lo:.6,hi:1,rim:.38}}};
+    kbMul:spec.size?0:base.kbMul,tint:{color:spec.color,glow:{color:spec.color,strength:.58,pulse:.5,lo:.6,hi:1,rim:.38}},...(look||{})};
 }
 export function named(env,spec,at=spec.at){
   const def=localStats(env.types,spec,env.st.lvl);
   const e=env.local(spec.base,...at,def);
-  if(spec.scale){
+  if(spec.scale&&!def.sculpt){
     e.mdl?.body.scale.setScalar(spec.scale);
     for(const m of e.g.children)if(m.isSprite)m.position.y*=spec.scale;
   }

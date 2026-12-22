@@ -36,8 +36,9 @@ export function updateEnemies(dt){const pp=player.position;
      const lost=!walkable(gx,gz);   // off the floor (a Splitting elite's half can land there): let it walk back in, or it stands there forever and the room never clears
      const okAt=(x,z)=>lost||walkable(x,z)&&(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
      if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;}
-    g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0?0:Math.abs(Math.sin(G.t*8+e.ph))*.08)+(e.lift||0);
-    if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+dt*6:Math.atan2(dx,dz);
+    g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0||df.ownMoves?0:Math.abs(Math.sin(G.t*8+e.ph))*.08)+(df.sculpt?.ownLift?0:e.lift||0);
+    if(df.sculpt?.ownLift){const up=!(e.lift<-1.5);if(up!==e.tagsUp){e.tagsUp=up;for(const c of g.children)if(c.isSprite)c.visible=up;}}   // NEW LOOKS: his name goes under with him
+    if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+(df.sculpt?0:dt*6):Math.atan2(dx,dz);   // NEW LOOKS: ownMoves = the clips already bob; sculpt = the dizzy clip sways, so no spinning on top
     e.swing=Math.max(0,(e.swing||0)-dt);
     animateAttack(e, d, !!st.jump, G.t, dt);
     if(e.crab){e.crab.rotation.z+=((e.flip>0?Math.PI:0)-e.crab.rotation.z)*Math.min(1,dt*10);e.crab.position.y=e.flip>0?(e.crab.userData.flipY??1.45):0;
@@ -45,10 +46,11 @@ export function updateEnemies(dt){const pp=player.position;
     }
     e.fg.scale.x=Math.max(0,e.hp/e.max)*e.bw;}
 }
-// Enemy arrows and fireballs in flight.
+// Enemy arrows, fireballs and the other shots (js/fx/enemyShots.js) in flight.
+const arrowHit=new THREE.Color(2.4,1.2,.5);
 export function updateArrows(dt){const pp=player.position;
-  for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];const sp=20*dt;a.m.position.x+=a.ux*sp;a.m.position.z+=a.uz*sp;a.dist+=sp;
-    if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<.7&&!st.dodge&&!st.jump){hurtPlayer(a.dmg,a.src);burst(a.m.position.x,1,a.m.position.z,new THREE.Color(2.4,1.2,.5),6);scene.remove(a.m);arrows.splice(i,1);continue;}   // ELITES: a.src = shooter
-    if(minions.shot(a.m.position,a.dmg,a.src)){burst(a.m.position.x,1,a.m.position.z,new THREE.Color(2.4,1.2,.5),6);scene.remove(a.m);arrows.splice(i,1);continue;}   // MINIONS: minions block shots
+  for(let i=arrows.length-1;i>=0;i--){const a=arrows[i];const sp=20*dt;if(a.look)a.look.spin(a.m,dt);a.m.position.x+=a.ux*sp;a.m.position.z+=a.uz*sp;a.dist+=sp;
+    if(Math.hypot(a.m.position.x-pp.x,a.m.position.z-pp.z)<.7&&!st.dodge&&!st.jump){hurtPlayer(a.dmg,a.src);burst(a.m.position.x,1,a.m.position.z,a.look?.hit||arrowHit,a.look?10:6);scene.remove(a.m);arrows.splice(i,1);continue;}   // ELITES: a.src = shooter
+    if(minions.shot(a.m.position,a.dmg,a.src)){burst(a.m.position.x,1,a.m.position.z,a.look?.hit||arrowHit,a.look?10:6);scene.remove(a.m);arrows.splice(i,1);continue;}   // MINIONS: minions block shots
     if(a.dist>17){scene.remove(a.m);arrows.splice(i,1);}}
 }

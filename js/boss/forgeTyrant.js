@@ -6,6 +6,7 @@
 //  Signature trick: lure him over a steam vent while he is hot and he cools early.
 // Rules only here. Looks go through `looks` (js/boss/bossStandIns.js); the lava floor is js/boss/forgeProps.js.
 import { BOSS_KITS } from '../data/bossKits.js';
+import { cue, enter } from './sculptMotion.js';   // NEW LOOKS: tells the boss's body which move to show
 
 export function createForgeTyrant(env) {
   const K = BOSS_KITS.emberTyrant;
@@ -21,12 +22,18 @@ export function createForgeTyrant(env) {
   const actorOf = e => ({ get position() { return e.g.position; }, get done() { return e.dead; } });
   const play = (id, x, z, o) => looks.play(id, x, z, o);
   const getFloor = () => (floor ??= env.makeFloor());
+  // where the magma leaves him: above his head, or the furnace door of the new model (mouth: [height, metres in front])
+  function mouthOf(e, tx, tz) {
+    const { x, z } = e.g.position, m = e.def.sculpt?.mouth;
+    if (!m) return { x: x + (tx - x) * .1, y: 5.5, z: z + (tz - z) * .1 };
+    return { x: x + Math.sin(e.g.rotation.y) * m[1], y: m[0], z: z + Math.cos(e.g.rotation.y) * m[1] };
+  }
 
   function start(e) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null; e.heat = 0;
     e.exposedMul = K.freeHits.damageTaken;
     e.cds = { Q: 2.5, W: 4, E: 6, R: 99 };
-    pendingR = false; heatWarned = false; rainT = 2; getFloor();
+    pendingR = false; heatWarned = false; rainT = 2; getFloor(); enter(e);
   }
 
   // ---------- phases ----------
@@ -48,7 +55,7 @@ export function createForgeTyrant(env) {
     if (!heatWarned && e.heat >= K.heat.warnAt) { heatWarned = true; toast("He's running hot. Lure him over a steam vent"); }
   }
   function cool(e, seconds, text) {
-    e.heat = 0; heatWarned = false; e.act = null; e.slam = null; e.face = null;
+    e.heat = 0; heatWarned = false; e.act = null; e.slam = null; e.face = null; cue(e, 'overheat');
     e.stun = Math.max(e.stun, seconds); e.gcd = seconds + K.pause[ph()];
     e.exposed = Math.max(e.exposed, seconds); looks.shine(K.freeHits.look, actorOf(e), seconds);
     play(K.heat.look.steam, e.g.position.x, e.g.position.z, { overrides: { duration: Math.min(2.4, seconds) } });
@@ -59,6 +66,7 @@ export function createForgeTyrant(env) {
   function begin(kind) {
     const e = boss, p = P(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
     const cd = s => s * K.cooldownScale[ph()];
+    cue(e, kind, K[kind].windup);
     if (kind === 'Q') {
       const q = K.Q, n = q.blobs[ph()];
       for (let i = 0; i < n; i++) {
@@ -68,7 +76,7 @@ export function createForgeTyrant(env) {
         const delay = i * .14, warn = q.warnSeconds + delay;
         looks.warnCircle(q.look.warn, tx, tz, q.radiusM, warn, lvl);
         const flight = Math.min(1.1, warn);
-        looks.add(null, warn - flight + .01, null, () => play(q.look.shot, tx, tz, { overrides: { from: { x: x + (tx - x) * .1, y: 5.5, z: z + (tz - z) * .1 }, duration: flight } }));
+        looks.add(null, warn - flight + .01, null, () => play(q.look.shot, tx, tz, { overrides: { from: mouthOf(e, tx, tz), duration: flight } }));
         blobs.push({ x: tx, z: tz, t: warn });
       }
       sfx('swing'); e.swing = .25;
@@ -171,6 +179,7 @@ export function createForgeTyrant(env) {
     }
     if (e.act) return runAct(e, p, dt);
     if (e.stun > 0 || !ai) return false;
+    if ((e.roar -= dt) > 0) return false;   // NEW LOOKS: he roars before he comes for you
     if (e.gcd <= 0) { const m = choose(e, d); if (m) { begin(m); return false; } }
     if (env.st.jump) return false;
     if (d < K.melee.reach && e.melee <= 0) { e.melee = K.melee.cooldown; e.swing = .25; env.hurt(dmg(K.melee.damage)); return false; }
