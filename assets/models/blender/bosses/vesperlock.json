@@ -1,0 +1,70 @@
+{
+  "clips": {
+    "asleep": {
+      "seconds": 3.0,
+      "loop": true,
+      "hit": null,
+      "note": "Both wings locked. Keep the gate completely still."
+    },
+    "wake": {
+      "seconds": 3.5,
+      "loop": false,
+      "hit": null,
+      "note": "Release the lock, take the doors off their hinges, rise. No contact damage."
+    },
+    "idle": {
+      "seconds": 3.0,
+      "loop": true,
+      "hit": null,
+      "note": "Wings breathe behind the helmet."
+    },
+    "walk": {
+      "seconds": 1.5,
+      "loop": true,
+      "hit": null,
+      "note": "In place. Two heavy steps every 1.5 seconds."
+    },
+    "attack": {
+      "seconds": 1.6666666666666667,
+      "loop": false,
+      "hit": 0.9166666666666666,
+      "note": "Basic. Draw back the right claw and stab straight through the short lane."
+    },
+    "key_turn": {
+      "seconds": 2.25,
+      "loop": false,
+      "hit": 1.25,
+      "note": "Q. Shoulder winds outward. Rake across the marked fan with the left talons."
+    },
+    "bar_the_way": {
+      "seconds": 2.375,
+      "loop": false,
+      "hit": 1.25,
+      "note": "W. Both arms spread, then snap parallel. The two marked strips close in."
+    },
+    "threshold": {
+      "seconds": 2.5833333333333335,
+      "loop": false,
+      "hit": 1.5833333333333333,
+      "note": "E. Jump vertically and strike the marked floor on landing. The clip supplies height."
+    },
+    "last_entry": {
+      "seconds": 3.9166666666666665,
+      "loop": false,
+      "hit": 2.75,
+      "note": "R. Become the door, hold, then burst open. The light crosses the arena on frame 66."
+    },
+    "roar": {
+      "seconds": 2.125,
+      "loop": false,
+      "hit": null,
+      "note": "Head thrown back, wings flung out. No damage."
+    },
+    "stunned": {
+      "seconds": 1.75,
+      "loop": true,
+      "hit": null,
+      "note": "Head and shoulders fall forward. Free hits."
+    }
+  }
+}
