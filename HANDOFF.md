@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-21 (night) - Claude (Opus 5.6): Gladiator third-hit combo merged
+- **Gladiator and Champion: every third basic attack in a row hits for 1.6x** with a big gold and crimson finisher, its own number and sound; a twinkle on the weapon says the next one is big. Tune it at the top of `js/data/combos.js`. Works in both movement modes; other forms unchanged.
+- **Needs owner review:** sound volume, shake strength, whether the star hides small enemies too much. Not tested with a dual-wield pair or Tidestones.
+- **Noticed, not changed (it was like this before too):** with the camera behind him, the hero's body hides his sword most of the time while he stands.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&cls=gladiator&zone=drownedKeep
+
 ## 2026-12-21 (night) - Claude (Opus 5.6): WASD option merged
 - **Settings, Movement: Click to move (default) or WASD.** Works at once, saved per machine. In WASD mode F casts the W ability, holding left click attacks the enemy nearest the cursor in range, clicks still walk to chests, villagers and loot. Click mode replays the same as before.
 - Settings is wider, with the controls list in two columns.

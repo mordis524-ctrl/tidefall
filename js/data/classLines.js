@@ -16,6 +16,8 @@
 //             through js/data/classPaths.js)
 //   blurb     one line for the branch picker
 
+import { comboText } from '../comboRules.js';   // COMBO: the sentence is written from js/data/combos.js
+
 // MINIONS: Q Raise Skeleton, W Bone Rush, E Bone Armor, R Army of the Dead (js/data/abilityUpgrades.js)
 const NECRO_KIT = { Q: 'raiseSkeleton', W: 'boneRush', E: 'boneArmor', R: 'armyOfTheDead' };
 const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: null, kit: null, powers: [], ...extra });
@@ -25,7 +27,7 @@ export const CLASS_LINES = {
     name: 'Warrior', gender: 'm',
     start: form('warrior', 'Warrior', 'heroWarrior'),
     branches: {
-      gladiator: { name: 'Gladiator', blurb: 'Arena fighter: wild sweeping blows and two weapons at once.',
+      gladiator: { name: 'Gladiator', blurb: `Arena fighter: wild sweeping blows and two weapons at once. ${comboText('gladiator')}`,
         advanced: form('gladiator', 'Gladiator', 'heroWarrior', { powers: ['dualWield', 'titanGrip'] }),
         evolved: form('champion', 'Champion', 'heroWarrior', { powers: ['dualWield', 'titanGrip'] }) },
       emperor: { name: 'Emperor', blurb: 'Commander in plate: rallies, shields and holds the line.',

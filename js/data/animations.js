@@ -1,4 +1,5 @@
 import { ABILITIES } from './abilityUpgrades.js';
+import { COMBOS } from './combos.js';
 
 // RGB in linear light (values above one catch bloom). Dimensions in metres, time in seconds.
 const ice = [.16, 1.3, 2.9];
@@ -324,6 +325,12 @@ ANIMATIONS.push(
   { id: 'auraFrostBreath', name: 'Aura: Frost Breath', draw: 'auraFrost', settings: {
     duration: 6, glow: 1, color: [.7, .88, 1.05], edge: [1, 1.25, 1.45], count: 14, size: .07, radius: .95, height: 1.9,
     speed: .45, opacity: .3, puffs: 9, puffSize: .9, breathEvery: 3.2, breathHeight: 1.62 } }
+);
+
+// COMBO: the Gladiator's big third hit and the twinkle before it (js/fx/comboFx.js; colors and sizes in js/data/combos.js).
+ANIMATIONS.push(
+  { id: 'comboFinisher', name: 'Combo: arena finisher', draw: 'comboFinisher', settings: COMBOS.arena.look },
+  { id: 'comboGlint', name: 'Combo: weapon glint', draw: 'comboGlint', settings: COMBOS.arena.glint },
 );
 
 export const SLOTS = [

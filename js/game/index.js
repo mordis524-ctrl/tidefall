@@ -21,6 +21,7 @@ export * from './session.js';         // Heroes and runs
 export * from './hubScreens.js';      // The inventory hub tabs
 export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do
 export * from './boot.js';            // Starting up
+export * from './heroCombo.js';       // The basic attack landing, and the Gladiator's combo
 export * from './heroUpdate.js';      // One frame of the hero
 export * from './enemyUpdate.js';     // One frame of every enemy, and of arrows and fireballs
 export * from './pickups.js';         // One frame of coins, loot being walked to, and potions
