@@ -1,5 +1,45 @@
 # Handoff
 
+## 2026-12-22 (overnight) — ChatGPT, Blender pieces for Claude to review
+
+Branch `chat/blender-pieces` started at `1ea5e8c`. All 16 pieces are new assets. No game code, balance, saves or weapon registrations changed. No bow, Meshy jobs or credits. The owner wants Claude to review before merging and wire them in later.
+
+Open [the review sheet](docs/blender/overnight-sheet.jpg) for the rendered lineup. The scores below are my visual estimates out of ten. Assets live in `assets/models/blender/`. The last column gives crystal / setting PNG sizes for stones and the length used in the Warrior preview for weapons. Those lengths are art checks only.
+
+| Piece | File stem | Score | GLB bytes | Triangles | PNG bytes or preview length |
+|---|---|---:|---:|---:|---:|
+| Tidestone I | `tidestone_1` | 8.5 | 31,784 | 295 | 16130 / 56637 B |
+| Tidestone II | `tidestone_2` | 8.5 | 37,520 | 355 | 22979 / 52525 B |
+| Tidestone III | `tidestone_3` | 9.0 | 47,484 | 576 | 27543 / 36866 B |
+| Tidestone IV | `tidestone_4` | 9.0 | 60,496 | 760 | 30903 / 54699 B |
+| Tidestone V | `tidestone_5` | 9.3 | 37,096 | 376 | 36154 / 52230 B |
+| Cutlass | `cutlass` | 9.1 | 188,020 | 3,980 | 1.04 m |
+| Broadsword | `broadsword` | 9.0 | 218,276 | 3,730 | 1.23 m |
+| Sabre | `sabre` | 8.6 | 209,668 | 3,448 | 1.28 m |
+| Greatsword | `greatsword` | 9.3 | 242,796 | 3,512 | 1.69 m |
+| Last Watch | `last_watch` | 9.2 | 221,532 | 4,376 | 1.26 m |
+| Warhammer | `warhammer` | 8.8 | 198,616 | 3,696 | 1.46 m |
+| Bellringer | `bellringer` | 9.3 | 232,344 | 5,144 | 1.43 m |
+| Cometwick | `cometwick` | 9.0 | 211,980 | 4,344 | 0.88 m |
+| The Wink Between | `the_wink_between` | 9.0 | 189,948 | 3,524 | 0.836 m |
+| Pocket Parade | `pocket_parade` | 8.8 | 218,260 | 4,198 | 1.675 m |
+| Cinder Snail | `cinder_snail` | 8.8 | 1,124,576 | 18,544 | — |
+
+### Preview and integration
+
+- Serve the repo over HTTP. `tidestone-test.html` shows the 60 combinations at 60 px with enlarge and symbol toggles. It reads the live stone definitions and `iconInner`. Paint the 256 px `_setting.png` first, then the recolored `_crystal.png`, then the symbol. Keep both images at the same origin and size. The 3D materials are `Setting` and `Crystal`. Tint just `Crystal`. The test page shows the highlight-preserving color mapping and the small upward adjustment for rank II.
+- Every new weapon is one unit high, Y up, with a same-stem JSON. Heights are in the original GLB coordinate system. Use `grip: [0, meta.grip, 0]` and `dir: [0, 1, 0]` to reproduce the preview. After centering on the fist, subtract `grip` from `fxFrom` and `fxTo` before applying the equipped length. Two-hand designs are Greatsword and Warhammer. Pocket Parade is a Summoner totem staff. The parade and comet satellites are modeled in place.
+- Example close-up at `blender-weapon-test.html?f=assets/models/blender/last_watch.glb&w=oathblade&len=1.26&grip=-.359&yaw=.45&cam=-1.5,3.2,4.6,-1.5,.9,0&fov=36`. For overhead views replace the cam and fov parameters with `zoom=.42` or `zoom=1`. I checked every new weapon in all three views using the supplied page, Warrior, idle pose, game shader, outlines and Oathblade. The page equips only the right fist. I used a local copy of Three 0.170.0 and skipped unrelated model preloads in the browser harness. The full game and attack poses were outside this isolated preview.
+- Cinder Snail has one skin, 11 bones, +Z forward, 24 fps, and clips `idle` (3 s), `slide` (1.33 s in place) and `attack` (1 s, lunge around 0.48 s). I sampled five points per clip in Three.js, checked ground contact and compared the GLB with the Lighthouse Crab at front, three-quarter and overhead views. Scale using the resting bounds. Leave headroom for flame growth on attack.
+- All new GLBs use one WebP color atlas each. I checked dimensions, transparency and equal RGB channels on the grayscale PNGs, model sizes, triangle counts, weapon bounds and JSON ranges. The supplied kit is in `tools/blender-kit/`. Its original models and the Blade JSON are also under the model path above. The new builders in `tools/atelier/` use Blender 4.3.2 with bundled bpy. From the repo root run `blender -b -t 4 -P tools/atelier/cutlass.py` or `blender -b -t 4 -P tools/atelier/tidestones.py -- 1`. For the two PNGs use `node tools/atelier/layers.mjs 1` with Playwright, Chromium, Three 0.170.0 served at `/three/` and the repo served on port 8140.
+
+### Needs owner review
+
+- Ranks I and II read differently by silhouette. Rank I's chips get faint in the Bag, and rank II's transition from rock to gem is still abrupt. Check both at 60 px.
+- The Sabre tip gets thin against the ink outline. The Warhammer heart survives at game distance but its cracks merge into the rim. Pocket Parade's drum and tassel read from overhead, while the three marching brass ducklings are clearest up close.
+- The snail's face, forge glow and spiral read well. The Lighthouse Crab still wins on painted surface detail and secondary motion, particularly the claws and loose hanging greenery. Check the snail's slide speed and attack timing next to the Ember enemies.
+- Claude should review the proposed lengths, caster hold and second-hand placement in motion when integrating. Check spell coverage on the split Greatsword and bell clapper. No gameplay hooks are included.
+
 ## 2026-12-22 (overnight) - Claude (Opus 5.6): speed fixes live, trim list written
 - **Checked first:** main was at fc8837f and no other chat had started either job.
 - **1. Only what is on screen gets drawn (js/graphics/viewCull.js, started in js/world.js).** Each heavy shared batch (trees, stones, flowers, grass) is split into 5 m ground cells; cells that are off screen and whose shadow can't reach the screen are skipped, for the picture and for the shadows. Works in every zone except Bellwake (it has its own) and the builder. `mesh.count` is now only what is drawn; the full number is `mesh.userData.total`. Moving a copy with `setMatrixAt` still works. The pink tree's trunk, roots and boughs are one mesh (was 19 draws). `?nocull` turns it off.

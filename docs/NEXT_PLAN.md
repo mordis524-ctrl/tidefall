@@ -33,6 +33,8 @@ This is its own file so it doesn't clash with other chats adding to the top of H
 6. **The rest of "Still to decide"** in the story document, with the owner.
 
 ## Look upgrades still wanted (no date yet)
+- Paint the Ice Caverns floor (cracks, frost swirls, snow at the edges, same blue and purple colors, no new props)
+- Gate posts in all three dungeons have big blank flat tops at the front of the screen: carve them, or make the posts shorter.
 - Real sound effects. Compare Mirelo's free plan with the owner's ElevenLabs account before anything is paid for.
 - Painted textures on walls and floors.
 - Stronger sun and shadows. Keep the bright, whimsical style.
