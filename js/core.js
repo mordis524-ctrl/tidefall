@@ -87,13 +87,17 @@ function outlineMat(th){if(olCache.has(th))return olCache.get(th);const m=new TH
 function outline(root,th=.035){const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ol&&!(o.material&&o.material.isMeshBasicMaterial)&&!(o.material&&o.material.isShaderMaterial))list.push(o);});
   for(const o of list){const s=new THREE.Mesh(o.geometry,outlineMat(th));s.userData.ol=true;s.castShadow=false;s.raycast=()=>{};o.add(s);}}
 // skinned (animated) models: screen-space outline that follows the skeleton
-// OL_WIDTH = outline thickness on screen; main.js thins it when the camera is close (character screens), so faces stay clean.
-const OL_WIDTH={value:.0045};
-const skinOlMat=new THREE.MeshBasicMaterial({color:OUTLINE_COL,side:THREE.BackSide});
-skinOlMat.onBeforeCompile=sh=>{sh.uniforms.olW=OL_WIDTH;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float olW;').replace('#include <project_vertex>',`#include <project_vertex>
+// OL_WIDTH = outline thickness as a share of half the screen height; js/game/view.js thins it when the camera is close
+// (character screens), so faces stay clean. Even on every side: OL_GLSL measures it in pixels, so a wide screen no longer
+// stretches the left and right edges. Dec 22 (owner): thinner, .0045 -> .0032 (about 1.7 px at 1080p, was 2.4 and 4.3).
+const OL_FULL=.0032,OL_WIDTH={value:OL_FULL};
+const OL_GLSL=`#include <project_vertex>
   vec4 olN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.0);
-  if(dot(olN.xy,olN.xy)>1e-8) gl_Position.xy+=normalize(olN.xy)*olW*gl_Position.w;`);};
+  vec2 olA=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.0),olD=olN.xy*olA;
+  if(dot(olD,olD)>1e-8) gl_Position.xy+=normalize(olD)/olA*olW*gl_Position.w;`;
+const skinOlMat=new THREE.MeshBasicMaterial({color:OUTLINE_COL,side:THREE.BackSide});
+skinOlMat.onBeforeCompile=sh=>{sh.uniforms.olW=OL_WIDTH;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float olW;').replace('#include <project_vertex>',OL_GLSL);};
 function outlineSkinned(root){const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol&&!o.userData.noOutline)list.push(o);});
   for(const m of list){const o=m.clone();o.material=skinOlMat;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
 
-export {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH};
+export {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH,OL_FULL,OL_GLSL};

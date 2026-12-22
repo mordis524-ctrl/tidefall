@@ -10,7 +10,8 @@ export const ELITE_RULES = {
   gold: 3,               // gold multiplier (coins dropped)
   soulChance: 1 / 25,    // its own enemy soul
   stoneChance: 1 / 4,    // a Tidestone (Tidestones helper's rollTidestone, through a guarded hook)
-  outlineWidth: 1.6,     // outline thickness compared with normal enemies
+  outlineWidth: 1.6,     // outline thickness compared with normal enemies (solid parts: weapons, code-built bodies)
+  skinOutline: 2.7,      // the same for animated models (raised Dec 22 when the normal outline got thinner, so elites look as bold as before)
 };
 
 // Elite title for each enemy type: the name over its head is "<trait prefix> <title>" (e.g. "Frenzied Shellback").

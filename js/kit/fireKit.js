@@ -104,7 +104,7 @@ export const FIRE_KIT={
     emberDrift(ctx,{});   // EMBERLOOK: rising embers and smoke (js/kit/emberKit.js)
     ctx.handles['heat'+floor.id]=t=>{ look.tick(t); lava.tick(t); };
   },
-  foundrySeal(ctx,{x,z}){
+  foundrySeal(ctx,{x,z,emblem=true}){   // emblem: the anvil in the middle
     // Flush, muted brass inlay. Keep hot orange reserved for the banks.
     const y=ctx.heightAt(x,z);
     for(const [j,r] of [4.35,4.2,3.92,3.85,1.36,1.24].entries()){
@@ -119,7 +119,7 @@ export const FIRE_KIT={
         part(ctx,'spokes','point','#e6a35a',x+2.83*s,y+.028,z+2.83*c,.12,.002,.48,'stone',a);
       }
     }
-    for(const [u,v,w,d] of [[0,-.37,1.15,.38],[0,.02,.48,.45],[0,.38,.95,.26],[.61,-.46,.47,.2]])
+    if(emblem)for(const [u,v,w,d] of [[0,-.37,1.15,.38],[0,.02,.48,.45],[0,.38,.95,.26],[.61,-.46,.47,.2]])
       part(ctx,'emblem','block','#cf8e56',x+u,y+.026,z+v,w,.004,d);
   },
   slagFall(ctx,{x,z}){
@@ -172,13 +172,13 @@ export const FIRE_KIT={
     part(ctx,'stone','block','#442743',x,y+3.79,z,9.91,.61,1.77,'edged');
     part(ctx,'runes','point','#ffbf34',x,y+3.82,z+.88,.66,.67,.31,'light');
   },
-  cinderSeam(ctx,{x,z}){
+  cinderSeam(ctx,{x,z,dim=false}){   // dim: a cooling crack, no glow (boss floors, where bright lines mean danger)
     const y=ctx.heightAt(x,z)+.024,r=mulberry32(Math.floor(x*281+z*27));
     let u=x-2,v=z;
     for(let i=0;i<10;i++){
       const d=r()-.5,w=.46;
-      part(ctx,'crack','block','#ff7734',u+w/2,y,v+d/2,Math.hypot(w,d)+.03,.01,.045,'light',Math.atan2(-d,w));
-      part(ctx,'glow','halo','#802008',u,y+.01,v,1.14,1.14,1,'halo',0,0,-Math.PI/2);
+      part(ctx,'crack','block',dim?'#8f3a26':'#ff7734',u+w/2,y,v+d/2,Math.hypot(w,d)+.03,.01,.045,'light',Math.atan2(-d,w));
+      if(!dim)part(ctx,'glow','halo','#802008',u,y+.01,v,1.14,1.14,1,'halo',0,0,-Math.PI/2);
       u+=w;v+=d;
     }
   }

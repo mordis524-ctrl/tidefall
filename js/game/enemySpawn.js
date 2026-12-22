@@ -52,4 +52,4 @@ export const START_WAVE=['boss','bossTest'].some(k=>new URLSearchParams(location
 G.wave=START_WAVE-1;
 // ================= the Drowned Captain (boss) =================
 export const BOSS_WAVE=5;
-export function startWave(){sfx('wave');G.wave++;G.toSpawn=5+G.wave*3;banner(G.wave===2?'Wave 2 · Archers!':G.wave===3?'Wave 3 · Crimson Crabs!':'Wave '+G.wave);if(G.wave===3)toast('Jump Attack (E) flips Crimson Crabs over');$('wave').textContent='Wave '+G.wave;}
+export function startWave(){sfx('wave');G.wave++;G.toSpawn=5+G.wave*3;banner(G.wave===2?'Wave 2 · Puffer Gunners!':G.wave===3?'Wave 3 · Plunder Crabs!':'Wave '+G.wave);if(G.wave===3)toast('Jump Attack (E) flips Plunder Crabs over');$('wave').textContent='Wave '+G.wave;}

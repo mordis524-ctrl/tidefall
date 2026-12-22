@@ -1,4 +1,6 @@
-# Trim list (nothing removed yet)
+# Trim list (done Dec 22)
+
+**The owner said yes to every line with a Pick of 7 or higher (27 lines). They are in the game.** Not done: T8, K3, K8, K9, K11, I6, E5. K10: the barrels in the two treasure rooms stayed, nobody fights there.
 
 Written 2026-12-22 by Claude (Opus 5.6). **The owner approves each line before anything changes.** Answer with the codes, for example "yes to T1, T3, K2, no to K4".
 

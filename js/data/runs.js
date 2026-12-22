@@ -75,7 +75,7 @@ export const RUNS = {
         { type: 'fight', layout: 'round', radius: 9, rough: 1.3, name: 'The Bellows Ring',
           waves: [{ count: 6, mix: { flameSkull: 3, lavaBeetle: 2, salamander: 1 } }, { count: 6, mix: { flameSkull: 2, lavaBeetle: 2, salamander: 2 } },
             { count: 5, mix: { flameSkull: 2, salamander: 2, basaltBrute: 1 } }],
-          decor: [{ type: 'foundrySeal', x: 0, z: 0 }, { type: 'steamVent', x: 0, z: 0 },
+          decor: [{ type: 'foundrySeal', x: 0, z: 0, emblem: false }, { type: 'steamVent', x: 0, z: 0 },   // the vent sits where the anvil mark would be
             // cracks in the stone outside the seal, on the near and far side
             { type: 'cinderSeam', x: -1.6, z: 5.6, rot: -12 }, { type: 'cinderSeam', x: 1.2, z: -5.6, rot: 8 },
             // far stacks: tall, with two shorter shoulders on the inner side (nothing toward the edge: enemies must not get boxed in); near stacks stay low on the camera side
@@ -83,8 +83,7 @@ export const RUNS = {
             { type: 'basaltPillar', x: 4.8, z: -2.8, height: 3.3, radius: .85, angle: .3 }, { type: 'basaltPillar', x: 4.1, z: -2.1, height: 1.4, radius: .5, dark: false }, { type: 'basaltPillar', x: 4.2, z: -3.7, height: 2.2, radius: .45, dark: false, angle: .6 },
             { type: 'basaltPillar', x: -4.8, z: 2.8, height: 1.5, radius: .8 }, { type: 'obsidianFan', x: -4.1, z: 3.2, scale: .55, rot: 18 },   // violet = the cool accent against all the orange
             { type: 'basaltPillar', x: 4.8, z: 2.8, height: 1.3, radius: .8, angle: .5 }, { type: 'obsidianFan', x: 4.1, z: 3.2, scale: .55, rot: -18 },
-            { type: 'brazier', x: -5.3, z: .2 }, { type: 'brazier', x: 5.3, z: .2 },
-            { type: 'emberMushrooms', x: -6.2, z: 1.7 }, { type: 'emberMushrooms', x: 5.6, z: 1.6 }] },
+            { type: 'brazier', x: -5.3, z: .2 }, { type: 'brazier', x: 5.3, z: .2 }] },
         // a narrow hall hung with chains, two by two
         { type: 'fight', layout: 'hall', radius: 9.5, turn: 16, name: 'The Chain Gallery',
           waves: [{ count: 6, mix: { flameSkull: 2, lavaBeetle: 2, salamander: 2 } }, { count: 6, mix: { lavaBeetle: 3, salamander: 2, flameSkull: 1 } },
@@ -141,7 +140,7 @@ export const RUNS = {
           decor: [{ type: 'harborLantern', x: -5, z: -3 }, { type: 'tidePool', x: 3.6, z: 2.4 }, { type: 'brokenColumn', x: 4.6, z: -3.1, height: 1.8 }] },
         { type: 'fight', layout: 'wide', radius: 9, swing: -24, name: 'The Drowned Steps',
           waves: [{ count: 6, mix: { sailor: 2, skeleton: 2, archer: 2 } }, { count: 7, mix: { sailor: 3, archer: 2, skeleton: 2 } }],
-          decor: [{ type: 'brokenColumn', x: -5, z: -1, height: 2.6 }, { type: 'keepFallenColumn', x: 4.2, z: 1.2, dx: 2.6, dz: -1.6 }, { type: 'harborLantern', x: 6.4, z: -3.4 }, { type: 'netBarrels', x: -6.8, z: 2.6 }] },
+          decor: [{ type: 'brokenColumn', x: -5, z: -1, height: 2.6 }, { type: 'keepFallenColumn', x: 4.2, z: 1.2, dx: 2.6, dz: -1.6 }, { type: 'harborLantern', x: 6.4, z: -3.4 }] },
         // SHUFFLE (Dec 21): new rooms
         // a lumpy platform half sunk in a kelp bed and tide pools
         { type: 'fight', layout: 'round', radius: 9, rough: 1.3, name: 'The Kelp Shallows',
@@ -155,7 +154,7 @@ export const RUNS = {
           waves: [{ count: 6, mix: { sailor: 2, archer: 2, skeleton: 2 } }, { count: 6, mix: { archer: 3, sailor: 2, skeleton: 1 } },
             { count: 5, mix: { sailor: 2, archer: 2, crab: 1 } }],
           decor: [{ type: 'harborLantern', x: -6.4, z: -3 }, { type: 'harborLantern', x: 6.4, z: -3 }, { type: 'harborLantern', x: -9.2, z: .5 }, { type: 'harborLantern', x: 9.2, z: .5 },
-            { type: 'netBarrels', x: -6.4, z: 2.6 }, { type: 'beachedAnchor', x: 6, z: 1.6 }, { type: 'keepGlow', x: 0, z: 0, size: 5, color: '#0f8f95' },
+            { type: 'beachedAnchor', x: 6, z: 1.6 }, { type: 'keepGlow', x: 0, z: 0, size: 5, color: '#0f8f95' },
             { type: 'keepPuddle', x: -2.8, z: -1.8, w: 2.2, d: 1.2, rot: -.2 }, { type: 'keepPuddle', x: 3, z: 3.2, w: 1.8, d: 1, rot: .5 }] },
         // a narrow walk between broken columns
         { type: 'fight', layout: 'hall', radius: 9.5, turn: 16, name: 'The Fallen Colonnade',
@@ -175,7 +174,7 @@ export const RUNS = {
         { type: 'horde', layout: 'wide', radius: 10, name: 'The Wreckers\' Landing',
           waves: [{ count: 5, mix: { sailor: 3, skeleton: 2 }, next: 6 }, { count: 5, mix: { skeleton: 3, sailor: 2 }, next: 6 },
             { count: 5, mix: { sailor: 2, archer: 2, skeleton: 1 }, next: 6 }, { count: 4, mix: { crab: 1, sailor: 2, archer: 1 }, next: 'clear' }],
-          decor: [{ type: 'rowboat', x: -6, z: 1.2 }, { type: 'netBarrels', x: 6.2, z: -2 }, { type: 'brokenColumn', x: 7, z: 2.6, height: 1.4 },
+          decor: [{ type: 'rowboat', x: -6, z: 1.2 }, { type: 'brokenColumn', x: 7, z: 2.6, height: 1.4 },
             { type: 'harborLantern', x: -5.6, z: -3.6 }, { type: 'harborLantern', x: 5.6, z: -3.6 }, { type: 'tidePool', x: 2.6, z: 3.4 }, { type: 'keepKelp', x: -8.4, z: -1.6 },
             { type: 'keepGlow', x: -6, z: 1.2, size: 6, color: '#127e8c' }] },
       ],
@@ -250,8 +249,7 @@ export const RUNS = {
         { type: 'fight', layout: 'hall', radius: 9.5, turn: 16, name: 'The Icefall Stair',
           waves: [{ count: 6, mix: { skeleton: 3, archer: 2, sailor: 1 } }, { count: 6, mix: { archer: 2, skeleton: 2, sailor: 2 } },
             { count: 4, mix: { frostTitan: 1, archer: 2, skeleton: 1 } }],
-          decor: [{ type: 'icicles', x: -3.5, z: -1.8, axis: 'z', length: 3 }, { type: 'icicles', x: 3.5, z: 1.8, axis: 'z', length: 3 },
-            { type: 'crystalCluster', hue: 1, x: 3.6, z: -4.4, size: .75 }, { type: 'crystalCluster', hue: 2, x: -3.6, z: 4.6, size: .75 },
+          decor: [{ type: 'crystalCluster', hue: 1, x: 3.6, z: -4.4, size: .75 }, { type: 'crystalCluster', hue: 2, x: -3.6, z: 4.6, size: .75 },
             { type: 'iceLantern', x: -3.9, z: 1.4 }, { type: 'iceLantern', x: 3.9, z: -1.4 }, { type: 'auroraVein', x: 0, z: -6.2 }, { type: 'glowingFrostFlowers', x: .4, z: 6.6 }] },
         // a frozen mere with a glowing sigil under the ice
         { type: 'fight', layout: 'round', radius: 9.5, name: 'The Moon Mere',

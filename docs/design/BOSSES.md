@@ -29,13 +29,15 @@
 - **Free hits:** He overheats, vents steam and cools to dark rock for a few seconds.
 - **Signature trick:** Lure him over a steam vent and he cools early.
 
-## Crystal geode boss (model later), cave zone. Colors: purple and pink prisms
+## Glimmergut, the Hollow Jewel (crystal geode boss), cave zone.
+**Status (Dec 22): name and fight approved by the owner, not built.** Model: assets/models/blender/bosses/geode.glb.
+ Colors: purple and pink prisms
 - **Q, Ricochet Shards:** Crystal shards that bounce off the walls.
 - **W, Prism Beam:** A slow spinning laser; players hide behind crystal pillars.
-- **E, Mirror Clones (phase 2):** He splits into three copies. The real one has a shimmering crack.
+- **E, Mirror Clones (phase 2):** He splits into three copies. Only the real one has the teal eye.
 - **R, Prism Storm (ultimate):** Every crystal in the arena fires at once, and players slip through the gaps.
-- **Phase 3, Geode Shell:** He can't be hurt until three glowing crystals around the arena are smashed.
-- **Signature trick:** His beam reflects off crystals, so players can angle it back into him.
+- **Phase 3, Geode Shell:** He slams shut and rolls around the room like a pinball. He can't be hurt until three glowing crystals around the arena are smashed.
+- **Signature trick:** When his beam hits the pillar a player hides behind, it bounces back, cracks him open and stuns him (free hits). No aiming needed.
 
 ## Drowned Captain (upgrade), Drowned Keep. Colors: sea green and lantern gold
 **Status (Dec 19): built** (js/boss/drownedCaptain.js). Added free hits (wrenching his anchor free; saluting after the broadside) and a signature trick (his chain snags on a barnacle column and he slams into it). Columns rise for Tide Surge. The ghost ship hovers at the far end of the courtyard so it's on screen.

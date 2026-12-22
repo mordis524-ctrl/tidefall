@@ -41,6 +41,13 @@ export const ENEMY_GROWTH = {
   room: { hp: .08, dmg: .08 },
 };
 
+// ---------- dungeon bosses against a hero who is over their level ----------
+// Heroes grow faster than enemies, so a boss fell in half the time to a hero 10 levels over the dungeon (Dec 22 bots).
+// Owner (Dec 22): bosses only, normal enemies stay easy to mow down. Each level the hero is above the boss's own floor
+// (Keep 3, Ice 10, Ember 17) adds this much health and damage on top of the level growth above, up to `max` levels.
+// A hero at the dungeon's level meets the same boss as before. World bosses have a fixed level and don't use this.
+export const BOSS_OVER = { hp: .06, dmg: .02, max: 10 };
+
 // ---------- rewards per kill ----------
 // XP = the enemy's xp (js/data/enemies.js) x (1 + xpPerLevel x (level - 1)): a level 40 sailor pays 4.9x a level 1 one.
 // Gold per coin drop = a roll between gold.min and gold.max, x (1 + gold.perLevel x (level - 1)), + gold.perRoom per room.

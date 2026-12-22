@@ -128,6 +128,9 @@ export const PALETTE = [
     { label: 'Keep dusk light', whole: { type: 'keepDusk' } },   // KEEPLOOK
     { label: 'Heaved slabs', whole: { type: 'keepSlabs', count: 30 } },   // KEEPLOOK
     { label: 'Sea fireflies', whole: { type: 'keepFireflies' } },   // KEEPLOOK
+    { label: 'Painted puddles and cracks', whole: { type: 'keepFloorPaint', cracked: 12, puddles: [[-6, 6, 2.4, 1.4, .3], [6, -5, 2.2, 1.3, -.2]] } },   // TRIM
+    { label: 'Painted ice cracks', whole: { type: 'iceFloorPaint', spots: [[-7, -4, .3, 4.4], [7, 4, -.4, 4.2]] } },
+    { label: 'Painted petal drifts', whole: { type: 'petalPaint', spots: [[-8, 6], [8, -6]] } },
     { label: 'Ice ground', whole: { type: 'iceTerrain' } },
     { label: 'Frost patches', whole: { type: 'frostPatches' } },
   ] },
@@ -177,6 +180,7 @@ export const PARTS = {
   foundrySeal:['rings','ticks','spokes','emblem'],
   slagFall:['stone','lava'],
   caldera:['basalt','stone','seams','lava','embers'],
+  keepFloorPaint:['paint'], iceFloorPaint:['paint'], petalPaint:['petals'],   // TRIM
   forgeArch:['stone','trim','chains','runes','flame'],
   cinderSeam:['crack','glow'],
   lavaFall:['stone','lava'], brassPipes:['pipes','trim','stands','glow','steam'], crucible:['frame','trim','chain','crucible','mold','glow','sparks'],   // EMBERLOOK
@@ -189,7 +193,7 @@ export const PARTS = {
   netBarrels:['wood','bands','net','helm'],
   beachedAnchor:['iron','ring'],
   rowboat:['hull','rim','seats'],
-  gulls:['leftWing','rightWing'],
+  gulls:['body','beak','leftWing','rightWing'],
   seaSpray:['spray','foam'],
   shoreRocks:['rocks','foam'],
   tidalRocks:['rocks','foam'],

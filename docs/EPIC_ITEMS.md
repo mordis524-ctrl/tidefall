@@ -1,5 +1,13 @@
 # Epic class weapons and mystery finds
 
+**Decided by the owner (Dec 22): each class has a secret quest line for its legendary weapon.** The Class Master gives one strange clue when the player picks a branch at level 20. Follow it, find hidden things, then beat a boss for the last piece. Proposed so each quest ends somewhere different (steps can still change, and they replace the older steps below):
+- Bellringer: three lost bells hidden in town, then the missing piece from the Drowned Captain on Hard.
+- Cometwick: an old star map, then catch a falling star while fighting Mistralune.
+- The Wink Between: playful chalk arrows that lead into the castle, then steal it from Orren.
+- Pocket Parade: help little creatures find their lost buttons; Brasscap hoards them underground.
+- The Ranger's bow still needs a model and its own steps.
+
+
 Design notes only. These are proposals for future earned rewards. Epic items use the named tier and the weapon slot. Values are starting balance ideas, not final tuning.
 
 ## Warrior — Bellringer

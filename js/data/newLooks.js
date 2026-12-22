@@ -11,8 +11,8 @@ export const NEW = {
   orren: true,          // Orren, Keeper of Dusk (castle)
   // enemies
   sailor: true,         // Drowned Sailor
-  archer: true,         // Drowned Archer (fires a water ball)
-  crab: true,           // Crimson Crab (the barrel crab)
+  archer: true,         // Puffer Gunner (was Drowned Archer; fires a water ball)
+  crab: true,           // Plunder Crab (was Crimson Crab; the barrel crab)
   skeleton: true,       // Rattling Skeleton
   frostTitan: true,     // Frost Titan
   basaltBrute: true,    // Basalt Hammer Brute

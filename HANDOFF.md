@@ -1,5 +1,21 @@
 # Handoff
 
+## 2026-12-22 (morning) - Claude (Opus 5.6): the approved trims, tougher bosses for over-leveled heroes, thinner outline, new names
+- **Trim list:** the 27 lines the owner approved (all rated 7 or higher) are done, see docs/TRIM_LIST.md. Flat things are painted now: js/kit/floorPaint.js (`keepFloorPaint` puddles and cracked tiles, `iceFloorPaint`, `petalPaint`). Kept on purpose: the netted barrels in the two Keep treasure rooms (no fight there) and Bellwake's trees and rocks. To bring a prop back, look for `TRIM` in js/zones/.
+- **Bellwake flowers** grow in drifts (js/bellwake/vale.js `drifts`). Trees, rocks and mushrooms did not move.
+- **Dungeon bosses, hero over their level:** `BOSS_OVER` in js/data/scaling.js: +6% health and +2% damage per level over the boss's own floor (Keep 3, Ice 10, Ember 17), at most 10 levels. Normal enemies, elites and world bosses unchanged. A hero at the dungeon's level meets the same boss as before.
+- **Measured (careful bots, 2 tries each), dungeon's level -> 10 over:** Keep Warrior 36 -> 28 s, Ranger 33 -> 25 s; Ice 48 -> 54 s, 27 -> 26 s; Ember 40 -> 60 s, 28 -> 32 s. All won. Small sample. If a Warrior feels stuck on the Forge Tyrant at level 25, lower `hp` first.
+- **Outline (js/core.js `OL_FULL`, `OL_GLSL`):** thinner, and the same thickness on every side. It used to be 1.8 times thicker left and right on a wide screen. Heroes, enemies and bosses share it. Elites keep their bold colored line (`skinOutline` in js/data/elites.js).
+- **Keep:** the loose stones are slate grey (the color line sat inside a comment, and the shared stone was brown), and only along the walls. The gulls have bodies, grey wings, dark tips and beaks, and they fly the way they face.
+- **Names:** Drowned Archer -> Puffer Gunner, Crimson Crab -> Plunder Crab, their souls to match, Wraith Archer -> Wraith Gunner. The ids are still `archer` and `crab`, so saves are fine.
+- **Checks:** 16 pages (title, town, rooms and bosses of all dungeons, Bellwake, castle, wave mode, builder, old looks): no page errors. check-runs clean.
+- **Owner's new decisions** are in docs/NEXT_PLAN.md, START HERE.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=captain
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=iceTroll
+  https://mordis524-ctrl.github.io/tidefall/?bossTest=emberTyrant&lvl=25
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=10
+
 ## 2026-12-22 (morning) - Claude (Opus 5.6): Step 4, ChatGPT's weapons, gems and snail are in
 - **Claude's ratings, in the real game:** Tidestones I 9, II 9, III 9, IV 9, V 9.5. Cutlass 9, Broadsword 9, Sabre 8.5 -> 9 (blade widened by 30%), Greatsword 9.5, Last Watch 9, Warhammer 9.5. Bellringer 9.5, Cometwick 9, The Wink Between 8.5 -> 9 (widened by 25%), Pocket Parade 9. Cinder Snail 9.
 - **Weapons:** the six above replace the borrowed Emerald Oathblade and Morningstar looks on the items with those names. Same items, drops and numbers. Their cards now show the real weapon (tools/item-pictures.mjs draws them). A stoneword's fire, frost or lightning covers only the blade or head. Grips checked at rest, walking stance, swing, Q and W; the four one-handed swords sit 2 cm deeper in the fist.

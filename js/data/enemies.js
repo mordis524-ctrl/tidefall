@@ -2,7 +2,7 @@ import { ICE_MOBS, SNAIL, NEW, NEW_BOSS, NEW_ENEMY } from './newLooks.js';
 // One entry per enemy type. Change a value here and every copy of that enemy changes.
 export const ENEMIES={
   sailor:{name:'Drowned Sailor',hp:40,hpW:8,spd:[2.8,3.8],dmg:6,dmgW:1.5,reach:1.25,atkCd:1.2,xp:12,size:1},
-  archer:{name:'Drowned Archer',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,
+  archer:{name:'Puffer Gunner',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,
     // LOOK: tint can be a color or look overrides on the model (js/fx/enemyGlow.js): ghostly violet archers, apart from the teal sailors
     tint:{recolor:[{from:'#635b5c',to:'#7c6cc8',range:.24}],glow:{color:'#b9a0ff',strength:.5,pulse:.5,lo:.7,hi:.9,rim:.35},sparkles:{count:6,color:'#d8c8ff',size:.14,spread:.28}}},
   captain:{name:'The Drowned Captain',hp:3000,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
@@ -35,7 +35,7 @@ export const ENEMIES={
   frostColossus:{name:'Frostshard Colossus',hp:230,hpW:34,spd:[1.6,2],dmg:19,dmgW:4,reach:2.5,atkCd:2.4,xp:58,size:2.1,kbMul:.2,model:'frostColossus',rig:'clips',idleSpeed:.25},
   // rig:'clips' = plays the model's own Idle / Running / Attack clips (js/enemyMotion.js).
   skeleton:{name:'Rattling Skeleton',hp:32,hpW:7,spd:[3.2,4.2],dmg:7,dmgW:1.6,reach:1.3,atkCd:1.1,xp:14,size:1,model:'skeleton',rig:'clips'},
-  crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.6,kbMul:.3},
+  crab:{name:'Plunder Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.6,kbMul:.3},
   // Ice Caverns swarm and shooter (Dec 22). They stand in for the sailors, skeletons and archers there (STAND_INS in js/data/newLooks.js),
   // so their numbers are those enemies' numbers: the Imp halfway between sailor and skeleton, the Lobber the archer's.
   // soulOf = whose soul and eggs they can drop.

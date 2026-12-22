@@ -1,7 +1,7 @@
 // Camera, screen shake, post effects, resize.
 import { graphics } from '../graphics/preferences.js';
 import { lookFor } from '../data/zoneLooks.js';
-import { OL_WIDTH, R, camera, renderer, scene, sky } from '../core.js';
+import { OL_FULL, OL_WIDTH, R, camera, renderer, scene, sky } from '../core.js';
 import * as THREE from 'three';
 import { gamePost } from '../graphics/post.js';
 import { ZONE } from '../world.js';
@@ -24,5 +24,5 @@ export function updateCamera(dt){
   camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(G.shake>0){camera.position.x+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);G.shake=Math.max(0,G.shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
-  {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(d-1.5)/7.5));}
+  {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=OL_FULL*Math.min(1,Math.max(.5,(d-1.5)/7.5));}
 }

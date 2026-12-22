@@ -349,7 +349,7 @@ export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,
 // avoidTiles, the hero's start kept clear). keepRng: draw the shared zone random numbers exactly as the old
 // piece did, so it can replace grassAndFlowers without moving any later piece. Looks use their own random.
 // look: 'scatter' (default, single tufts) or 'clumps' (addMeadowClumps: full clumps with clear ground between them).
-export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidTiles,keepRng=true,density=1,seed=811,look='scatter',keepClear=false,avoid=[],fill=0,clumpStyle}){
+export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidTiles,keepRng=true,density=1,seed=811,look='scatter',keepClear=false,avoid=[],fill=0,clumpStyle,open}){
   prepare();
   const {heightAt=()=>0,shoreZ=()=>999}=ctx,H=extent,spots=[];
   for(let k=0;k<clumps;k++){const cx=R(-60,60),cz=R(-60,24);if(Math.max(Math.abs(cx),Math.abs(cz))<H+1.5||cz>shoreZ(cx)-6)continue;for(let i=0;i<9;i++)spots.push([cx+R(-1.4,1.4),cz+R(-1.4,1.4)]);}
@@ -362,8 +362,10 @@ export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidT
     // How much room a clump has here, so it can shrink at a path edge or a stall instead of growing through it.
     // keepClear: also stay off everything solid in the zone (waits for the whole zone when buildZone runs it);
     // avoid: extra [x, z, half width, half depth] patches to leave bare (animal pens, ponds).
+    // open: { half, near: [[x, z, r]] } keeps the middle bare except near the listed spots (a paved fighting floor).
     const room=(x,z)=>{
       if(!clear(x,z))return 0;
+      if(open&&Math.max(Math.abs(x),Math.abs(z))<open.half&&!open.near.some(([a,b,r])=>Math.hypot(x-a,z-b)<r))return 0;   // TRIM
       const box=(x0,x1,z0,z1)=>Math.hypot(Math.max(x0-x,0,x-x1),Math.max(z0-z,0,z-z1));
       let d=9;
       for(const [cx,cz,hw,hd] of [...(avoidTiles||[]),...avoid])d=Math.min(d,box(cx-hw,cx+hw,cz-hd,cz+hd));

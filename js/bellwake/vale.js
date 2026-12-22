@@ -80,6 +80,14 @@ function tile(i,j,clearings,bitmap){
   lanternTrees(insideTile,add,crowns);
   for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
   for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b)&&!wet(a,b)&&!onBridge(a,b))add(torch,a,b,1,a>0?Math.PI:0,.45);
+  // TRIM (Dec 22): the wildflowers grow in drifts with clear grass between them, not one by one all over the field.
+  const Q=stream(seed^0x5bd1e995),free=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
+    &&!path(a,b)&&!near(a,b,posts,5)&&dist(a,b,den)>=16&&!near(a,b,clearings,4);
+  const drifts=[];
+  for(let i=0;i<90&&drifts.length<9;i++){
+    const a=x+1.5+Q()*(span-3),b=z+1.5+Q()*(span-3),turn=Q()*3.14,r=1.3+Q()*1.2;
+    if(free(a,b)&&drifts.every(d=>Math.hypot(d.a-a,d.b-b)>6.2))drifts.push({a,b,c:Math.cos(turn),s:Math.sin(turn),r});
+  }
   for(let k=0;k<202;k++){
     const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
     if(!inside(a,b)){
@@ -94,7 +102,17 @@ function tile(i,j,clearings,bitmap){
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
     }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(pal.cushion,a,b,s,R()*6,1.39);
     else if((key==='hollow'||key==='reef')&&k%5===0)add(shroom,a,b,s,R()*6,.81);
-    else {const yaw=R()*6;add(pal.flowers,a,b,s,yaw);add(pal.bed,a,b,s,yaw);}
+    else{
+      const yaw=R()*6,lone=Q()<.05,d=drifts[Math.floor(Q()*drifts.length)];   // one in twenty stays where it fell
+      let u=a,v=b,size=s;
+      if(!lone){
+        if(!d)continue;
+        const t=Q()*6.28,q=Math.sqrt(Q())*d.r,m=Math.cos(t)*q*1.7,n=Math.sin(t)*q*.8;   // a long, soft-edged patch
+        u=d.a+m*d.c-n*d.s;v=d.b+m*d.s+n*d.c;size=1.25-.45*q/d.r;
+        if(!free(u,v)||trunks.some(([x,z])=>Math.hypot(x-u,z-v)<1))continue;
+      }
+      const patch=u===a?pal:palette(region(u,v));add(patch.flowers,u,v,size,yaw);add(patch.bed,u,v,size,yaw);
+    }
   }
   for(const [geo,list] of batches){
     const batch=new T.InstancedMesh(geo,geo===shadow?shade:geo.userData.petals?petals:finish,list.length);

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { ELITE_RULES as K, ELITE_TRAITS as TRAITS, ELITE_TITLES, TRAIT_ORDER } from './data/elites.js';
 import { MODELS } from './models.js';
+import { OL_FULL, OL_GLSL } from './core.js';
 
 export function createElites(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
@@ -14,7 +15,7 @@ export function createElites(ctx) {
   const slow = { t: 0, f: 0, base: 1, wrote: null };
 
   // ---------- materials (one per trait color) ----------
-  const olW = { value: .0045 * K.outlineWidth };
+  const olW = { value: OL_FULL * K.skinOutline };
   const skinMats = new Map(), shapeMats = new Map(), barMat = new THREE.SpriteMaterial({ color: '#ffb02e', depthTest: false });
   function skinOutline(hex) {
     if (skinMats.has(hex)) return skinMats.get(hex);
@@ -23,9 +24,7 @@ export function createElites(ctx) {
     // in the trait color, not the busy inner fold lines.
     m.onBeforeCompile = sh => {
       sh.uniforms.olW = olW;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float olW;').replace('#include <project_vertex>', `#include <project_vertex>
-  vec4 olN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.0);
-  if(dot(olN.xy,olN.xy)>1e-8) gl_Position.xy+=normalize(olN.xy)*olW*gl_Position.w;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float olW;').replace('#include <project_vertex>', OL_GLSL + `
   vec4 olB=projectionMatrix*vec4(mvPosition.xyz-vec3(0.0,0.0,0.3),1.0); gl_Position.z=olB.z/olB.w*gl_Position.w;`);
     };
     skinMats.set(hex, m); return m;
@@ -207,7 +206,7 @@ export function createElites(ctx) {
   }
   function dropPatch(i) { const p = patches[i]; scene.remove(p.m); p.m.material.dispose(); patches.splice(i, 1); }
   function update(dt, t) {
-    olW.value = ctx.olWidth.value * K.outlineWidth;
+    olW.value = ctx.olWidth.value * K.skinOutline;
     ctx.camera.getWorldDirection(camDir); camDir.y = 0; camDir.normalize();
     for (let i = live.length - 1; i >= 0; i--) {
       const e = live[i], el = e.elite;

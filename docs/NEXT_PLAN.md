@@ -1,19 +1,27 @@
 # Next plan
 
-## START HERE (updated 2026-12-22, morning)
-The Blender models are all in the game (four entries at the top of HANDOFF.md). One switch per model: js/data/newLooks.js.
-- **Going through with the owner, one short question at a time:**
-  1. A name for the geode boss, then his fight.
-  2. What the Lighthouse Crab should be in the game.
-  3. Is Mistralune the right size at 7.4 m?
-  4. Does a busy Keep fight feel smoother, and does loading feel longer?
-  5. The trim list (docs/TRIM_LIST.md): which codes are a yes?
-  6. Should enemies get tougher when the hero is over a dungeon's level? (idea: +6% health, +2% damage per level)
-  7. Two small Keep fixes: brown stones that should be slate, plain white gulls.
-  8. Zone title screens (docs/ideas/zone-title-screens.md), with open-world enemies already standing there.
-- **Then, in this order:** the two-player co-op test, ring research, the rest of the story document's "Still to decide" list.
-- **Later:** real sound effects, painted wall and floor textures, stronger sun and shadows, Ice Caverns floor paint, dungeon gate post tops, Halloween ideas for Chapter 3.
-- **How he likes it:** short answers, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.
+## START HERE (updated 2026-12-22, after the questions)
+The eight questions are answered and the small approved changes are live (top entry of HANDOFF.md).
+
+**Decided by the owner, Dec 22:**
+1. The geode boss is **Glimmergut, the Hollow Jewel**. His fight is approved: docs/design/BOSSES.md.
+2. The **Lighthouse Crab is a secret boss in plain sight**: an old broken lighthouse with its lamp out. The right item lights the lamp and he stands up. The item is not chosen yet, and he needs more moves (he has idle, walk and slam).
+3. Trim list: yes to the 27 rated 7 or higher. DONE.
+4. Only bosses get tougher against an over-leveled hero. DONE.
+5. All bosses get a "hard and fun" pass later, after the owner has played them.
+6. Keep stones slate and gulls painted. DONE.
+7. **Zone titles:** big on the first visit, a small quick version after. Letters made in Blender, movement in code. ChatGPT is making them on `chat/zone-titles` for Claude to review and connect.
+8. New names Puffer Gunner and Plunder Crab. DONE.
+9. **Bellringer, Cometwick, The Wink Between, Pocket Parade** come from a secret quest per class: docs/EPIC_ITEMS.md. Needs a quest system, so after co-op, with the story work.
+10. Thinner, even outline. DONE.
+11. **Basic classes first, evolved forms later.** ChatGPT is making a Blender Mage from the owner's picture on `chat/blender-mage` as a test. If it's good, Rogue and Ranger are next (Warrior and Summoner have their own bodies).
+
+**Waiting until the owner is at his PC:** is Mistralune the right size at 7.4 m? Does a busy Keep fight feel smoother, and does loading feel longer?
+
+**Then, in this order:** the two-player co-op test, ring research, the rest of the story document's "Still to decide" list.
+**Bigger builds after co-op:** Glimmergut's fight, the secret crab boss, connecting the zone titles, the legendary quests, the boss pass.
+**Later:** real sound effects, painted wall and floor textures, stronger sun and shadows, Ice Caverns floor paint, dungeon gate post tops, Halloween ideas for Chapter 3.
+**How he likes it:** one short question at a time, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.
 
 Written 2026-12-21 (late night) by Claude (Opus 5.6) in the planning chat. No game code was changed.
 This is its own file so it doesn't clash with other chats adding to the top of HANDOFF.md. For what has already been built, read the top entries of HANDOFF.md.
@@ -29,7 +37,7 @@ This is its own file so it doesn't clash with other chats adding to the top of H
 
 ## Order of work
 1. **Speed fixes. DONE Dec 22, see HANDOFF.md.** Build enemies during the loading screen and reuse them. Warm up effects before fights. Slim down skeleton.glb. Make the town lighter to draw. Numbers are in the HANDOFF.md entry "Drowned Keep look pass reviewed and merged".
-2. **Trim list. WRITTEN Dec 22: docs/TRIM_LIST.md, waiting for the owner's yes.** For each zone, list props that could be removed or painted instead, with a reason for each. List only: the owner approves before anything is removed.
+2. **Trim list. DONE Dec 22: docs/TRIM_LIST.md.** For each zone, list props that could be removed or painted instead, with a reason for each. List only: the owner approves before anything is removed.
 3. **Balance. DONE Dec 22, see HANDOFF.md** (the owner's go came in another chat). It was: Elite rooms are much harder than the bosses after them. Suggestion: tougher bosses, elite rooms 10 to 15% softer. Ask the owner before changing it.
 4. **Co-op, the two-player test.** The rules are in the owner's story document. Write the build prompt when he asks for it. No other game code changes while co-op is being built.
 5. **Five rings.** Research how other games handle something like it, then design our own system with the owner.

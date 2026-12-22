@@ -21,7 +21,7 @@ export const EMBER_DEPTHS={
     {type:'caldera'},
     {type:'forgeArch',x:0,z:-15},
     ...[[-12,-12],[12.8,11.5],[-11.8,13],[16,-9]].map(([x,z])=>({type:'obsidianFan',x,z})),
-    ...[[-6,10],[6,8],[7,-7],[-5,-9],[-12,1],[11,-2],[0,3]].map(([x,z])=>({type:'cinderSeam',x,z})),
+    ...[[-6,10],[6,8],[7,-7],[-5,-9],[-12,1],[11,-2],[0,3]].map(([x,z])=>({type:'cinderSeam',x,z,dim:true})),   // TRIM: dim, so they don't look like the Tyrant's warnings
     {type:'motes',count:180,color:[3,.74,.16]},
     {type:'foundrySeal',x:0,z:-2},
     // EMBERLOOK: molten falls and a basalt column rim frame the floor; brass forge pipes and a pouring crucible
@@ -34,7 +34,9 @@ export const EMBER_DEPTHS={
     {type:'brassPipes',x:-8.5,z:-16.9,length:5},
     {type:'brassPipes',x:6.8,z:-16.9,length:4.5},
     {type:'crucible',x:14.3,z:-13.2},
-    ...workshopPieces,
+    // TRIM: 4 mushroom clusters at the edges (were 10), one cart and one anvil by the forge
+    ...workshopPieces.filter(p=>p.type==='emberMushrooms'?[[-16,6],[-15,-9],[12,13],[5,16]].some(([x,z])=>p.x===x&&p.z===z)
+      :!(p.type==='mineCart'&&p.z>0)&&!(p.type==='anvil'&&p.z>0)),
     ...RUN.pieces   // RUNS: run floor + room decor + lava falls
   ]
 };

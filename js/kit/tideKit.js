@@ -2,8 +2,20 @@ import { pierHelm, courtPearl } from './keepRelics.js';
 import { tideRock } from './keepRocks.js';
 import { harborPieces } from '../zones/scenery.js';
 import {R} from '../core.js';
-import { part } from './pieces.js';
+import * as T from 'three';
+import { part, shapes } from './pieces.js';
 import {moving, lamps, cask} from './accents.js';
+
+// Seagull parts, seen from above: a swept wing that ends in a dark tip, and a small fan tail. z = forward, x = out along the wing.
+const slab=pts=>{   // a thin plate with both faces, so a mirrored wing still shows
+  const top=T.ShapeUtils.triangulateShape(pts.map(([x,z])=>new T.Vector2(x,z)),[]),p=[];
+  for(const y of [.014,-.014])for(const f of top)for(const i of y>0?f:[...f].reverse())p.push(pts[i][0],y,pts[i][1]);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));return g;
+};
+shapes.gullWing=slab([[0,.13],[.38,.23],[.72,.12],[.7,-.03],[.36,-.03],[0,-.15]]);
+shapes.gullTip=slab([[.72,.12],[1.02,-.12],[1.06,-.24],[.7,-.03]]);
+shapes.gullTail=slab([[-.05,.06],[.05,.06],[.13,-.2],[0,-.17],[-.13,-.2]]);
 
 export const TIDE_KIT={
   // Read pre-split Creator saves. New maps only store individual props.
@@ -114,14 +126,30 @@ export const TIDE_KIT={
     }
     ctx.boxes.push({x0:x-2.06,x1:x+2.06,z0:z-1.1,z1:z+1.1});
   },
-  gulls(ctx,{x,z}){
-    for(const side of [0,1])moving(ctx,'lump','light',Array(6).fill('#fff4db'),(o,j,t)=>{
-      const i=2*j+side;
-      const a=t*.38+(i>>1)*2.4,s=i%2?1:-1;
-      o.position.set(x+10*Math.sin(a)+s*.28,4+.45*Math.cos(a*3),z+5*Math.cos(a));
-      o.rotation.z=s*(.23+.38*Math.sin(5*t+i-(i%2)));
-      o.scale.set(.34,.057,.14);
-    },side?'leftWing':'rightWing');
+  // Six seagulls gliding round (x, z): white bodies, grey wings with dark tips, orange beaks, all shaded like the rest.
+  gulls(ctx,{x,z,count=6}){
+    const base=new T.Matrix4(),local=new T.Matrix4(),at=new T.Vector3(),turn=new T.Quaternion(),e=new T.Euler(),one=new T.Vector3(1,1,1);
+    const v=new T.Vector3(),q=new T.Quaternion(),k=new T.Vector3();
+    // part of bird i at time t: [x right, y up, z forward] in the bird's own space, with its turn and size
+    const place=(o,i,t,pos,rot,size)=>{
+      const a=t*.38+i*2.4,bank=.2+.08*Math.sin(t*.9+i);
+      at.set(x+10*Math.sin(a),4+.45*Math.cos(a*3),z+5*Math.cos(a));
+      e.set(0,Math.atan2(10*Math.cos(a),-5*Math.sin(a)),-bank,'YXZ');base.compose(at,turn.setFromEuler(e),one);
+      e.set(...rot);local.compose(v.set(...pos),q.setFromEuler(e),k.set(...size));
+      base.multiply(local).decompose(o.position,o.quaternion,o.scale);
+    };
+    const flock=(key,colors,pose,name)=>moving(ctx,key,'stone',Array.from({length:count},()=>colors).flat(),(o,j,t)=>{
+      const n=colors.length,i=Math.floor(j/n);place(o,i,t,...pose(j%n,i,t));
+    },name);
+    flock('ball',['#dcd8d2','#efebe4'],j=>j?[[0,.07,.36],[0,0,0],[.115,.11,.13]]:[[0,0,0],[0,0,0],[.15,.13,.38]],'body');
+    flock('cone',['#f08a2c'],()=>[[0,.05,.52],[Math.PI/2,0,0],[.04,.13,.04]],'beak');
+    flock('gullTail',['#cfccd0'],()=>[[0,.02,-.3],[0,0,0],[1,1,1]],'body');
+    // flap: a few beats, then a glide
+    const beat=(i,t)=>{const w=t*.55+i*1.7,f=Math.max(0,Math.sin(w));return .16+f*.5*Math.sin(t*7+i);};
+    for(const s of [-1,1]){
+      flock('gullWing',['#7f8aa3'],(j,i,t)=>[[s*.08,.06,.05],[0,0,s*beat(i,t)],[s,1,1]],s<0?'leftWing':'rightWing');
+      flock('gullTip',['#23263a'],(j,i,t)=>[[s*.08,.062,.05],[0,0,s*beat(i,t)],[s,1,1]],s<0?'leftWing':'rightWing');
+    }
   },
   seaSpray(ctx,{x,z,shoreline=false}){
     for(const layer of [0,1])moving(ctx,'ball','light',Array(36).fill('#ccffff'),(o,j,t)=>{

@@ -11,6 +11,7 @@ import { TIDE_KIT } from './kit/tideKit.js';
 import { ORCHARD_KIT } from './kit/orchardKit.js';
 import { KEEP_LOOK } from './kit/keepLook.js';   // KEEPLOOK: Drowned Keep look pieces
 import { GROVE_KIT } from './kit/groveTree.js';   // LOOKSTD: look-standard prototype pieces (not used by live zones yet)
+import { FLOOR_PAINT } from './kit/floorPaint.js';   // TRIM: flat details painted into the ground
 import { TOWN_LOOK_KIT } from './kit/townLook.js';   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass (the town's grass)
 // THE WORLD KIT: every placeable piece of the world, by name.
 // A zone file (js/zones/*.js) is just a list of { type: '<kit name>', ...options } entries.
@@ -99,14 +100,20 @@ export const KIT = {
 
   // ---------- scatter ----------
   // Small rocks: `count` random spots inside the area, plus spots left next to walls by wallRun.
-  rubble(ctx, { count = 50, area = ctx.size - 1, cool = false }) {   // KEEPLOOK: cool = slate grey stones (same random draws)
+  // cool = slate grey stones. rim = metres from the walls that keep their stones; the open middle stays clear (TRIM; same random draws).
+  rubble(ctx, { count = 50, area = ctx.size - 1, cool = false, rim = Infinity }) {
     const g = new THREE.DodecahedronGeometry(1, 0); const spots = ctx.rubbleSpots;
     for (let i = 0; i < count; i++) spots.push([R(-area, area), R(-area, area)]);
-    const im = new THREE.InstancedMesh(g, M.rubble, spots.length); const o = new THREE.Object3D(), c = new THREE.Color();
-    spots.forEach(([x, z], i) => {
-      const s = R(.12, .45); o.position.set(x, s * .35, z); o.rotation.set(R(0, 3), R(0, 3), R(0, 3)); o.scale.set(s, s * .7, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      if (cool) c.setHSL(R(.6, .7), R(.05, .14), R(.62, .78), THREE.SRGBColorSpace); else c.setHSL(R(.02, .08), R(.12, .25), R(.45, .6), THREE.SRGBColorSpace);   // KEEPLOOK im.setColorAt(i, c);
+    const mat = cool ? M.rubble.clone() : M.rubble; if (cool) mat.color.set('#ffffff');   // the shared stone is brown and would tint the slate
+    const im = new THREE.InstancedMesh(g, mat, spots.length); const o = new THREE.Object3D(), c = new THREE.Color();
+    let n = 0;
+    spots.forEach(([x, z]) => {
+      const keep = Math.max(Math.abs(x), Math.abs(z)) > ctx.size - rim;
+      const s = R(.12, .45); o.position.set(x, s * .35, z); o.rotation.set(R(0, 3), R(0, 3), R(0, 3)); o.scale.set(s, s * .7, s); o.updateMatrix(); if (keep) im.setMatrixAt(n, o.matrix);
+      if (cool) c.setHSL(R(.6, .7), R(.05, .14), R(.62, .78), THREE.SRGBColorSpace); else c.setHSL(R(.02, .08), R(.12, .25), R(.45, .6), THREE.SRGBColorSpace);
+      if (keep) im.setColorAt(n++, c);
     });
+    im.count = n;
     im.castShadow = im.receiveShadow = true; ctx.scene.add(im);
   },
   // Courtyard floor details (compass inlay, drifting petals, paving). Own random seed.
@@ -242,6 +249,7 @@ Object.assign(KIT, RUN_FLOORS);   // RUNS: keepRunFloor, iceRunFloor
 Object.assign(KIT, TREE_KIT);
 Object.assign(KIT, GROVE_KIT);   // LOOKSTD: groveTree
 Object.assign(KIT, TOWN_LOOK_KIT);   // LOOKSTD: lanternPost, flowerPlanter, meadowGrass
+Object.assign(KIT, FLOOR_PAINT);   // TRIM: keepFloorPaint, iceFloorPaint, petalPaint
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);

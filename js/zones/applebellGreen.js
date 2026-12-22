@@ -71,8 +71,6 @@ export const APPLEBELL_GREEN = {
     building('Kitchen',9,8.4),
     building('Printshop',0,21,Math.PI),
     at('townWell',5.6,-11.8),
-    at('townMarketStall',-9.5,17,{yaw:Math.PI}),
-    at('townMarketStall',9.5,17,{yaw:Math.PI}),
     at('townSignpost',2.35,14.5),
     // Dec 20: the two trees by the arrival path were big enough to hide the hero's first steps: smaller and a bit wider apart
     at('townSmallTree',-5.2,14.3,{scale:.9}),at('townSmallTree',5.3,14.4,{scale:.9}),
@@ -84,7 +82,6 @@ export const APPLEBELL_GREEN = {
     at('townBench',-3.1,-5.87), at('townBench',3.1,-5.87),
     at('townBench',-3.1,8.09), at('townBench',3.1,8.09),
     at('townCrates',12.75,-2,{rot:20,scale:.8}),at('townBarrels',12.7,8),
-    at('townCrates',-13,17,{scale:.8}),at('townBarrels',-12.7,-2),
     at('townBarrels',3,21,{scale:.8}),
     // Orchard edges and a flower-lined village enclosure (open through the north and south paths).
     // Move two rails per side to the pen, opening the east and west roads.
@@ -92,7 +89,7 @@ export const APPLEBELL_GREEN = {
       i===7||i===8?at('townFenceSegment',x<0?-23:-17,8+(i-7)*3,{rot:90}):p)),
     ...fences(-12,-24,3,0,3), ...fences(6,-24,3,0,3),
     ...fences(-12,24,3,0,3), ...fences(6,24,3,0,3),
-    ...[[-13.6,-18.3],[13.6,-18.3],[-13,6],[13,6],[-13,21],[13,21],[-7,21],[7,21],[-20,-1],[18,-14],[-18,16],[17,16]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
+    ...[[-13.6,-18.3],[13.6,-18.3],[-13,6],[13,6],[-13,21],[-20,-1],[18,-14],[-18,16],[17,16]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
     at('blossomTree',-11,-21,{seed:451,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',11,-21,{seed:452,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',-13,-8,{seed:453,vines:false,skipRng:0,petals:110,scale:.72}),
@@ -119,12 +116,10 @@ export const APPLEBELL_GREEN = {
     ...[-1,1].flatMap(s=>Array.from({length:11},(_,i)=>at('townSmallTree',-32+i*6.4,s*38))),
     // West bazaar, rabbit run and east smithy annex.
     // The canopy reaches 1.42 east. Leave the road edge at -18.85 clear.
-    ...[-5,-10.65,-16.3,-21.95].map(z=>at('townMarketStall',-20.45,z,{yaw:Math.PI/2})),
-    at('townBarrels',-11.5,-22.9),at('townCrates',-18.15,-26.1),
+    ...[-5,-16.3].map(z=>at('townMarketStall',-20.45,z,{yaw:Math.PI/2})),
     ...fences(-21.55,6.15,3.1,0,2),...fences(-21.55,12.85,3.1,0,2),
     at('penBunny',-21,8),at('penBunny',-22,10),at('penBunny',-20,11),
-    at('townForge',18,-9),at('townCrates',18,-2),at('townBarrels',18,-5.3),
-    ...[[9.94,-3.09],[18.94,-9.34]].flatMap(([x,z])=>[
+    ...[[9.94,-3.09]].flatMap(([x,z])=>[
       at('swallows',x,z),at('butterflies',x,z),at('chimneySmoke',x,z)
     ]),
     ...[16.8,18.9,20.8].map(x=>at('strawTarget',x,10)),
@@ -134,13 +129,10 @@ export const APPLEBELL_GREEN = {
     at('townWell',19.2,13.8),
     // Petal borders on the outer lanes.
     ...[-1,1].flatMap(s=>[
-      ...[-31,-18,-6,6,18,31].map(z=>at('petalBank',s*32,z)),
-      ...[-26,-13,0,13,26].map(x=>at('petalBank',x,s*35)),
       at('orchardLights',s*9,25.9),at('orchardLights',s*19.2,5.32),
-      ...[-25,25].map(z=>flowers(s*14.7,z)),
-      ...[-18,-10,11,19].map(z=>flowers(s*30,z)),
-      ...[-24,-12,0,12,24].map(x=>flowers(x,s*32)),
-      ...[-20,-8,8,20].map(x=>lamp(x,s*30))
-    ])
+      ...[-25,25].map(z=>flowers(s*14.7,z))
+    ]),
+    // TRIM: the petal rings outside the wall are painted into the grass; no flower boxes or lamps out there.
+    {type:'petalPaint',spots:[-1,1].flatMap(s=>[...[-31,-18,-6,6,18,31].map(z=>[s*32,z]),...[-26,-13,0,13,26].map(x=>[x,s*35])])}
   ]
 };

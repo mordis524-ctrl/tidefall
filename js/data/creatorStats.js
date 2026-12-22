@@ -1,7 +1,7 @@
 import { ENEMIES } from './enemies.js';
 import { ABILITIES } from './abilityUpgrades.js';
 import { CLASSES } from './classes.js';
-import { enemyLevel, enemyStats } from '../scaling.js';
+import { enemyLevel, enemyStats, bossOver } from '../scaling.js';
 
 export const RULES = {
   // SCALING: health/damage per level and the Hard tier's numbers moved to js/data/scaling.js
@@ -45,7 +45,8 @@ export function spawnStats(type, room, partyLevels, zone, tier = 'normal', confi
   else if (!base.boss && rule.mode === 'party') level = Math.max(1, Math.round(party) + rule.offset);
   if (rule.hard && tier === 'normal') tier = 'hard';
   const damage = edit.dmg ?? base.dmg;
-  const s = enemyStats({ ...base, baseHp: edit.hp ?? base.hp, baseDmg: damage }, level, tier, room);
+  const s = enemyStats({ ...base, baseHp: edit.hp ?? base.hp, baseDmg: damage }, level, tier, room,
+    base.boss && !(edit.level > RULES.level) ? bossOver(party, zone) : undefined);   // a boss pinned to a level keeps that level's numbers
   return { ...base, level: s.level, tier: s.tier, room, hp: s.hp, dmg: s.dmg, xp: s.xp,
     spd: [edit.min ?? base.spd[0], edit.max ?? base.spd[1]],
     specialScale: damage/base.dmg*s.dmgMul };
