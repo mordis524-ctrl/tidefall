@@ -37,3 +37,9 @@ export const MASONRY = {
   shell:['#8d5c63','#de9b75','#ffe4ba','#493a56'],
   lamp:'#ffac46', spill:'#f78632', core:'#fff1a1',
 };
+
+export const RELICS = {
+  oak:'#8f4435', rim:'#512c42', spokes:'#db8350', brass:'#ffbc56', brassLight:'#ffe09e',
+  turquoise:'#53f4d6', aura:'#228b89', pearl:'#fff0d6', pearlShade:'#50bda9',
+  shell:['#7d4168','#d76479','#ff9680','#ffe0ac'],
+};

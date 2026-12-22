@@ -176,7 +176,7 @@ export const RUNS = {
         { type: 'elite', layout: 'wide', radius: 10, swing: -20, name: 'The Barnacle Court',
           waves: [{ count: 6, mix: { sailor: 2, archer: 2, skeleton: 1 }, elites: 2, eliteMix: { crab: 2, archer: 1, sailor: 1 } },
             { count: 5, mix: { sailor: 2, archer: 2, skeleton: 1 }, elites: 1, eliteMix: { crab: 1, skeleton: 1 } }],
-          decor: [{ type: 'keepGlow', x: 0, z: 0, size: 7, color: '#0f8f95' }, { type: 'harborLantern', x: -7.4, z: 0 }, { type: 'harborLantern', x: 7.4, z: 0 }, { type: 'brokenColumn', x: -6, z: -4.2, height: 2.2 }, { type: 'brokenColumn', x: 6, z: -4.2, height: 1.6 }] },
+          decor: [{ type: 'keepGlow', x: 0, z: 0, size: 7, color: '#0f8f95' }, { type: 'harborLantern', x: -7.4, z: 0 }, { type: 'harborLantern', x: 7.4, z: 0 }, { type: 'brokenColumn', x: -6, z: -4.2, height: 2.2 }, { type: 'brokenColumn', x: 6, z: -4.2, height: 1.6, pearl: true }] },
         // SHUFFLE: a sunken altar ringed by broken columns; the champions come one at a time, three waves
         { type: 'elite', layout: 'round', radius: 10.5, rough: .8, name: 'The Tide Altar',
           waves: [{ count: 5, mix: { sailor: 2, skeleton: 2, archer: 1 }, elites: 1, eliteMix: { crab: 1, skeleton: 1 } },
@@ -189,7 +189,7 @@ export const RUNS = {
       treasure: [
         { type: 'treasure', layout: 'small', radius: 6.5, swing: 0, name: 'The Old Pier',
           loot: { gold: [80, 120], coins: 12, stones: 2, potions: 2 },
-          decor: [{ type: 'harborLantern', x: -3.6, z: -3.1 }, { type: 'harborLantern', x: 3.6, z: -3.1 }, { type: 'netBarrels', x: -4.4, z: 1.5 }] },
+          decor: [{ type: 'harborLantern', x: -3.6, z: -3.1 }, { type: 'harborLantern', x: 3.6, z: -3.1 }, { type: 'netBarrels', x: -4.4, z: 1.5, helm: true }] },
         { type: 'treasure', layout: 'small', radius: 7, rough: .8, name: 'The Smugglers\' Nook',
           loot: { gold: [80, 120], coins: 12, stones: 2, potions: 2 },
           decor: [{ type: 'harborLantern', x: -4.2, z: -2.6 }, { type: 'harborLantern', x: 4.2, z: -2.6 }, { type: 'netBarrels', x: 4.2, z: 1.6 },

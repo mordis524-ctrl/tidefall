@@ -1,3 +1,4 @@
+import { pierHelm, courtPearl } from './keepRelics.js';
 import { tideRock } from './keepRocks.js';
 import { harborPieces } from '../zones/scenery.js';
 import {R} from '../core.js';
@@ -69,11 +70,12 @@ export const TIDE_KIT={
       else for(let j=-2;j<=2;j++)part(ctx,'shells','ball',j%2?'#ff9a85':'#ffe2ac',u+j*.066,y+.17,v,.064,.09,.2,'stone',j*.28);
     }
   },
-  brokenColumn(ctx,{x,z,height:h=2.4}){
+  brokenColumn(ctx,{x,z,height:h=2.4,pearl=false}){
     const y=ctx.heightAt(x,z);
     for(const [a,r,b,c] of [[.19,1,.38,'#414264'],[.47,.87,.21,'#b5a6a3'],[.54+h/2,.66,h,'#9089a0']])
       part(ctx,a===.47?'trim':'stone','pillar',c,x,y+a,z,r,b,r,'edged');
-    for(let i=0;i<7;i++)part(ctx,'moss','lump','#768d86',x+.4*Math.cos(i*.9),y+h+.5,z+.4*Math.sin(i*.9),.29,.14+i%3*.14,.26);
+    if(pearl) courtPearl(ctx,x,y+h+.54,z);
+    else for(let i=0;i<7;i++)part(ctx,'moss','lump','#768d86',x+.4*Math.cos(i*.9),y+h+.5,z+.4*Math.sin(i*.9),.29,.14+i%3*.14,.26);
     ctx.circles.push({x,z,r:1});
   },
   tornPennant(ctx,{x,z}){
@@ -86,7 +88,8 @@ export const TIDE_KIT={
     }
     ctx.boxes.push({x0:x-1.65,x1:x+1.65,z0:z-.14,z1:z+.13});
   },
-  netBarrels(ctx,{x,z}){
+  netBarrels(ctx,{x,z,helm=false}){
+    if(helm) pierHelm(ctx,x,ctx.heightAt(x,z)+2.67,z);
     const y=ctx.heightAt(x,z);
     for(const s of [-1,1])cask(ctx,x+s*.66,z);
     for(let i=-4;i<=4;i++)for(const s of [-1,1])
