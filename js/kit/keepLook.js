@@ -14,6 +14,7 @@ import { mulberry32, glowTex, skyMat, hemi, sun } from '../core.js';
 import { part } from './pieces.js';
 import { moving } from './accents.js';
 import { harborPieces } from '../zones/scenery.js';
+import { keepPaving } from './keepPaving.js';
 
 // ---------- small helpers ----------
 function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -138,12 +139,12 @@ function macroTexture({ half, paths, ring, moss, wet, sand, south }) {
 // ---------- pieces ----------
 export const KEEP_LOOK = {
   // The plaza floor. Use with coastTerrain's floor turned off ({ type: 'coastTerrain', floor: .01 }).
-  keepFloor(ctx, { half = 18.6, tile = 6.2, paths = DEFAULT_PATHS, ring = { r: 5.2, w: 1.2 },
+  keepFloor(ctx, { seaSlate = false, half = 18.6, tile = 6.2, paths = DEFAULT_PATHS, ring = { r: 5.2, w: 1.2 },
     moss = [...tidePools.map(([x, z]) => [x, z, 3.4, .75]), [-14.5, -5, 3, .7], [14.6, 0, 3, .6], [-14.6, 9.6, 3, .7], [14.7, 8.1, 3, .7], [-9.8, -12.3, 4, .65], [-8, -15.6, 3, .6], [11, -15.6, 3, .6]],
     wet = [...tidePools.map(([x, z]) => [x, z, 3, .62]), [-12, 15.5, 3, .6], [5, 15.6, 3, .6]],
     sand = [[-1, 18.4, 6.5, 3.4, .85], [-14, 17.6, 3.5, 1.6, .5], [12, 17.8, 4, 1.6, .55], [17.6, 12, 1.4, 3, .35]],
     south = [10.5, 18.6] }) {
-    const { tex, msk } = flagTextures();
+    const { tex, msk } = seaSlate ? keepPaving() : flagTextures();
     const macro = macroTexture({ half, paths, ring, moss, wet, sand, south });
     const mat = new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: hemiRamp() });
     mat.onBeforeCompile = sh => {

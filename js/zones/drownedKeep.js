@@ -1,3 +1,4 @@
+import { PAVING } from '../data/keepLooks.js';
 import { harborPieces } from './scenery.js';
 // RUNS (Dec 20): the keep is a run now: rooms on a drowned causeway in the sea lead back to the courtyard (the boss room).
 import { RUNS } from '../data/runs.js';
@@ -25,7 +26,7 @@ export const DROWNED_KEEP = {
     // KEEPLOOK: the paved floor is its own piece (keepFloor) and the keep has its own dusk light.
     { type: 'coastTerrain', floor: .01 },
     { type: 'keepDusk' },
-    { type: 'keepFloor' },
+    { type: 'keepFloor', seaSlate: true, tile: PAVING.repeat },
 
     // walls: north, west, east, south (south is low and broken)
     { type: 'wallRun', axis: 'x', at: -18, from: -15.4, to: 15.4, height: [2.6, 3.6], gaps: [[-2.6, 2.6]] },
