@@ -3,7 +3,7 @@ sys.path.insert(0,os.path.dirname(__file__))
 from trim import *
 # Two cranes stand back to back and hold the string in their beaks. Their crowns are lit.
 ramps['sky']='0b1240 143079 1f5fc4 2f97ea 6fd0f5 d8f2e4'
-crown=shine((1,.1,.03),1.5,'Crown')
+crown=shine((1,.2,.03),1.45,'Crown')
 wrap(4.02,5.98,.27,'rose','ink',7)
 for s in (1,-1):
     Y=lambda y:5+s*(y-5)
@@ -27,8 +27,8 @@ for s in (1,-1):
         if z>0:jewel(.18,Y(7.05),.5,.25,.27,.13,'fire',6)
     # the lit crown: three plumes swept back
     for i,(x,y,r) in enumerate([(-.5,9.98,.2),(-.08,9.86,.18),(.24,9.55,.15)]):
-        curl(path([(-1.0+.12*i,9.62-.03*i,0,.2),(-.86+.26*i,9.82-.05*i,0,r),(x+.1,y+.08-.1*i,0,.05)]),crown,8,.9,steps=2)
-cord([(-2.06,.98,0),(-2.06,5,0),(-2.06,9.02,0)],.075)
+        curl(path([(-1.0+.12*i,9.6-.03*i,0,.26),(-.86+.28*i,9.84-.06*i,0,r+.08),(x+.22,y+.12-.12*i,0,.05)]),crown,8,.9,steps=2)
+cord([(-2.06,.98,0),(-2.06,5,0),(-2.06,9.02,0)],.09)
 turn([(-.3,.1,.4),(-.2,.15,.6),(.2,.15,.6),(.3,.1,.4)],'rose',8,(-2.06,5,0))
 fit()
 finish('longbow',5,6.15)
