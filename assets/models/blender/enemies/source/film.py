@@ -16,6 +16,13 @@ with GV(z,W,H) as g:
         for i in range(N):
             if c=='attack' and i%max(1,int(d*FPS))==0 and i/FPS<sec-.36: g.js("()=>{G.play(0,'attack',i=0);const a=G.act[0].cur;a.setLoop(G.T.LoopOnce);a.clampWhenFinished=true;}".replace('i=0','0.08'))
             f+=1;g.js("a=>{G.act[0].w.rotation.y=a[0];G.step(a[1]);}",[.55*np.cos(f/FPS*.8)*1.0,1/FPS]);v.stdin.write(label(label(g.shot(),title,24,48,1.1),c,24,88,.8).tobytes())
+    if 'flipped' in g.js(f"()=>Object.keys(G.MODELS['{n}'].clips)"):   # crab on his back, the way the game turns him over
+        L=.86*h;g.cam([0,5.2*k,3.9*k],[0,.55*k,0],36)
+        for i in range(int(3.2*FPS)):
+            t=i/FPS;kk=min(1,max(0,(t-.15)/.3));kk=kk*kk*(3-2*kk);b=min(1,max(0,(t-2.7)/.3));b=b*b*(3-2*b);a=kk*(1-b)
+            if i==4: g.js("()=>G.play(0,'flipped',.1)")
+            if i==int(2.75*FPS): g.js("()=>G.play(0,'idle',.2)")
+            g.js("a=>{const A=G.act[0];A.w.rotation.y=.25;A.c.rotation.z=Math.PI*a[0];A.c.position.y=a[1];G.step(a[2]);}",[a,L*a+.55*np.sin(np.pi*kk)*(kk<1)+.5*np.sin(np.pi*b)*(b<1),1/FPS]);v.stdin.write(label(label(g.shot(),title,24,48,1.1),'flipped (extra clip): knocked on his back',24,88,.8).tobytes())
     # part 2: the real game camera, ten together, some fighting; two of the old ones stand behind
     g.js('()=>G.clear()');r=np.random.default_rng(4);P=[]
     for i in range(10):

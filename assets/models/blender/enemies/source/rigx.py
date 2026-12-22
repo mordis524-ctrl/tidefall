@@ -11,7 +11,7 @@ def pt(M,v): return (M@np.array([*v,1.]))[:3]
 def ns(M): m=M.copy();u,_,v=np.linalg.svd(M[:3,:3]);m[:3,:3]=u@v;return m
 """a pose is a dict: bone -> (rx,ry,rz) degrees, or dict(r=,t=,s=); 'aim': {bone:(direction in ref frame, twist)}; 'foot': {leg:(offset xyz, foot rx)}"""
 def solve(C,ctrl,nf,loop,sub=4):
-    B=C.B;PIV={n:np.array(v) for n,_,v in B};PAR={n:p for n,p,_ in B};SP={s[0]:s for s in C.spr};leg={}
+    B=C.B;PIV={n:np.array(v,float) for n,v in getattr(C,'tips',{}).items()};PIV.update({n:np.array(v) for n,_,v in B});PAR={n:p for n,p,_ in B};SP={s[0]:s for s in C.spr};leg={}
     for k,(a,b,c,pole) in C.ik.items(): leg[a]=(k,0);leg[b]=(k,1);leg[c]=(k,2)
     kid={};[kid.setdefault(p,n) for n,p,_ in B];st={};prev={};out=[];dt=1/FPS/sub;tip=getattr(C,'tip',{})
     for f in range(-nf*3 if loop else -20,nf+1):
