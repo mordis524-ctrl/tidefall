@@ -5,9 +5,9 @@ import { mix, mixAngle } from '../coop/playback.js';
 import { COOP } from '../data/coop.js';
 import * as THREE from 'three';
 import { G, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, killEnemy, makeEnemy, player, poseEnemy, 
-  rares, spawnBoss, st, startAim, updAim } from './index.js';
+  rares, spawnBoss, st, startAim, treeCombat, updAim } from './index.js';
 
-let next = 1, hits = 0, pending = [];   // pending = hits of ours the host hasn't counted yet
+let next = 1, hits = 0, pending = [], dragging = null;   // pending = hits of ours the host hasn't counted yet
 const known = new Map();                // the host's number -> our enemy
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b, c, d) => Math.hypot(a - c, b - d);
 const spawnCol = new THREE.Color(2.4, .9, .3);
@@ -71,10 +71,19 @@ export const HOST_HEARS = {
   flip(n, s) { const e = known.get(n); if (e) { e.flip = s; e.stun = Math.max(e.stun, s); } },
   freeze(n, s) { const e = known.get(n); if (e) e.stun = Math.max(e.stun, s); },
   slow(n, f, s) { const e = known.get(n); if (!e) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, s); e.spd = Math.min(e.spd, e.baseSpd * (1 - Math.min(.9, f))); },
+  // the friend's Cyclone pulls enemies toward them: on until the next word (or .3 s of silence)
+  drag(radius, mps) { dragging = radius > 0 ? { radius, mps, t: .3 } : null; },
   heal(n, h) { const e = known.get(n); if (e && !e.dead) e.hp = Math.min(e.max, e.hp + h); },
 };
 
+export function dragFoes(dt) {   // host, every frame
+  const f = coop.friend; if (!dragging) return; if (!f || f.dead || (dragging.t -= dt) <= 0) { dragging = null; return; }
+  treeCombat.pullTo(f.at, dragging.radius, dragging.mps, dt);
+}
+
 // ================= guest =================
+let dragT = 0;
+coop.drag = (radius, mps, dt) => { if (!radius) { if (dragT !== 0) coop.tell('drag', 0, 0); dragT = 0; } else if ((dragT -= dt) <= 0) { dragT = .1; coop.tell('drag', radius, mps); } return true; };
 coop.sendHit = (e, d, kb, stun) => {
   if (!e.nid) return; hits++; pending.push({ seq: hits, n: e.nid, d });
   coop.tell('hit', e.nid, d, kb ? r2(kb.x) : 0, kb ? r2(kb.z) : 0, r2(stun || 0), hits);

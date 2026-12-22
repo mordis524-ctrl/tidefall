@@ -37,7 +37,8 @@ function slowEnemy(e,f,sec){if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd
 // SKILLTREE: what the Warrior's Awakenings, Apexes and passives do in a fight (js/skillTreeCombat.js; numbers js/data/skillTree.js)
 export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
   engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
-  sfx:n=>{sfx(n);share.sound(n);},burst:(...a)=>{burst(...a);share.burst(...a);},num,minions,companion});
+  sfx:n=>{sfx(n);share.sound(n);},burst:(...a)=>{burst(...a);share.burst(...a);},num,minions,companion,
+  bled:(e,amt)=>{if(coop.guest)coop.sendHit(e,amt,null,0);},pulls:(...a)=>coop.guest&&coop.drag(...a)});   // CO-OP: the host owns health and places, so the guest's bleed and Cyclone go there
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 export const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),

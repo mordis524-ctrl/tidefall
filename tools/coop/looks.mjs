@@ -31,4 +31,16 @@ for (const [who, by] of [['host', 'guest'], ['guest', 'host']]) {
   ok('enemy health is the same on both screens', r.lost > 0 && r.apart < 1, r);
   await P.evaluate(by => { F[by].duo.I.st.eq.weapon.stones = kept; }, by);
 }
+// Rending Cleave's bleed and Cyclone's pull are not looks: they must work for the one who joined as well as for the host
+const power = {}; for (const who of ['host', 'guest']) power[who] = await P.evaluate(async who => {
+  const h = F.host.duo.I, I = F[who].duo.I, p = I.player.position; for (const f of Object.values(F)) { const w = f.duo.I.st.eq.weapon; w.stones = w.stones.map(() => null); f.duo.I.stones.clear(); }
+  I.G.hero.classProgress.tree.aw.cleave = 0; I.G.kit = (await F[who].eval("import('/js/skills.js')")).loadout(I.G.hero);
+  for (const e of h.enemies) if (!e.dead) h.killEnemy(e); await run(3, { bots: false });
+  h.makeEnemy('sailor', p.x, p.z - 2.2); const e = h.enemies.at(-1), V = p.clone(); V.z -= 2.4; e.hp = e.max = 1e6; await run(1.6, { bots: false }); const nap = { bots: false, every: () => { hold(); } };
+  hold(); I.st.cd.Q = 0; I.cast('Q', V); await run(.3, nap); const hit = 1e6 - e.hp; await run(5, nap); const bleed = 1e6 - e.hp - hit, own = [...I.enemies].find(q => q.nid === e.nid), apart = Math.abs(own.hp - e.hp);
+  const far = () => Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); e.kb.set(0, 0, 0); e.g.position.x = p.x; e.g.position.z = p.z - 4.6; await run(.5, nap); const from = far(); hold(); I.st.cd.W = 0; I.cast('W', V); let near = from; await run(1.4, { bots: false, every: () => { hold(); near = Math.min(near, far()); } }); await run(3, nap);
+  return { hit, bleed, share: +(bleed / hit).toFixed(2), apart, from: +from.toFixed(2), near: +near.toFixed(2) }; }, who);
+console.log('      bleed and pull:', JSON.stringify(power));
+ok('the guest\'s Rending Cleave bleeds like the host\'s', power.guest.bleed > 0 && power.guest.apart < 1 && Math.abs(power.guest.share - power.host.share) < .12, power);
+ok('the guest\'s Cyclone pulls like the host\'s', Math.abs(power.guest.near - power.host.near) < .5 && power.guest.near < 2, power);
 console.log(d.errors.length ? 'ERRORS\n' + [...new Set(d.errors)].join('\n') : 'no page errors'); if (d.errors.length) bad++; console.log(bad ? bad + ' wrong' : 'all good'); await d.close(); server.close();

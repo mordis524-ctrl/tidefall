@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-22 (evening) - Claude (Opus 5.6): Rending Cleave and Cyclone work for the player who joins
+- **Fixed, with the owner's yes:** the guest's bleed now does damage (each tick goes to the host as a hit) and the guest's Cyclone pulls enemies (the host moves them toward the friend while the spin lasts). Measured on two screens: bleed 0.57 of the hit for the guest, 0.62 for the host (random spread); both pull from 4.6 m to about 1.2 m.
+- Solo play and the host are unchanged. `COOP.build` is 3: both players must refresh.
+- New checks at the end of `tools/coop/looks.mjs`; all of it and `tools/coop/rules.mjs` pass.
+- **Rule for new abilities:** the host owns enemy health and places. Anything that changes `e.hp` or `e.g.position` outside `damageEnemy` needs a message to the host (see `bled` and `pulls` in js/game/systems.js).
+- **Next:** zone titles, Drowned Keep first, in a new chat after the owner's go.
+
 ## 2026-12-22 (late afternoon) - Claude (Opus 5.6): co-op shows your friend's real upgrades, Undying Tide ends
 - **Upgraded looks, both ways:** Tidal Cleave's wave, Rending Cleave's bleed, Eye of the Storm, Earthshaker's cracks, Aftershock, Riptide Roll, Tidestone and stoneword effects, Undertow's shield and the weapon glow. Ability size and rank now come from the friend's hero (before, your own were used). `js/coop/sharedLooks.js`.
 - **Looks only:** the friend's screen never hits. Checked with five sturdy enemies: the damage the guest dealt and the health lost at the host match exactly (28,014 and 28,014).
@@ -7,7 +14,7 @@
 - `COOP.build` is 2: both players must refresh.
 - **Undying Tide** protects for 1 second (`protect` in js/data/souls.js), then ends. The only solo change.
 - **Checked:** `tools/coop/looks.mjs` (new), `tools/coop/rules.mjs` (17 of 17; egg drops are off in it now, because a hatch popup covered the boss chest at random), whole bot runs for two at level 1 and level 30, solo bots give the same results as before, no page errors. Wildfire and Thunderspin were seen on screen; Frostbite Edge, Undertow and Stormcaller's Crown use the same path but were not looked at in co-op.
-- **Found, NOT fixed (it changes damage, so the owner decides):** for the player who JOINS, Rending Cleave's bleed does no damage and Cyclone pulls nobody (measured: host 334 bleed damage and 3.3 m of pull, guest 0 and 0). The host's browser owns the enemies and never hears about either. Fix: send the bleed ticks as hits and the pull like `slow`.
+- **Found (fixed in the entry above):** for the player who JOINS, Rending Cleave's bleed does no damage and Cyclone pulls nobody (measured: host 334 bleed damage and 3.3 m of pull, guest 0 and 0). The host's browser owns the enemies and never hears about either. Fix: send the bleed ticks as hits and the pull like `slow`.
 - **Left out on purpose:** souls and pets.
 - **Next:** zone titles, Claude's job now (ChatGPT never pushed a `chat/zone-titles` branch), after the owner's go.
 

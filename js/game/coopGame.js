@@ -23,7 +23,7 @@ import { sfx } from '../audio.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
-import { BRAINS, G, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dungeon, engine, foePicture, freshHits, 
+import { BRAINS, G, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, 
   forgetFoes, gLoot, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
@@ -248,7 +248,7 @@ coop.update = dt => {
   }
   showFriend(dt); panel.friend(coop.friend, ping);
   // send
-  if (coop.host && coop.live && coop.friend) announceAll();
+  if (coop.host && coop.live && coop.friend) { dragFoes(dt); announceAll(); }
   share.update();
   flush();
   if ((sendT -= dt) <= 0) { sendT = Math.max(0, sendT + 1 / COOP.net.snapshots);

@@ -52,7 +52,7 @@ export function createTreeCombat(c) {
       if (b.tick <= 0 || b.t <= 0) {
         b.tick = .5;
         const amt = Math.round(b.acc); b.acc -= amt;
-        if (amt > 0) { e.hp -= amt; c.num(String(amt), e.g.position, 'bleed'); c.burst(e.g.position.x, 1, e.g.position.z, red, 3); if (e.hp <= 0) c.kill(e); }
+        if (amt > 0) { e.hp -= amt; c.bled?.(e, amt); c.num(String(amt), e.g.position, 'bleed'); c.burst(e.g.position.x, 1, e.g.position.z, red, 3); if (e.hp <= 0) c.kill(e); }
       }
       if (b.t <= 0) e.bleed = null;
     }
@@ -60,12 +60,15 @@ export function createTreeCombat(c) {
 
   function spinFrame(dt) {
     const w = st.spinA?.tree || T('W'); if (!w?.pullRadiusM) return;                      // Cyclone
-    const p = player.position;
+    if (c.pulls?.(w.pullRadiusM, w.pullMps, dt)) return;                                  // CO-OP: the host's browser moves the enemies
+    pullTo(player.position, w.pullRadiusM, w.pullMps, dt);
+  }
+  function pullTo(p, radius, mps, dt) {
     for (const e of enemies) {
       if (e.dead) continue;
       const dx = p.x - e.g.position.x, dz = p.z - e.g.position.z, d = Math.hypot(dx, dz);
-      if (d > w.pullRadiusM || d < 1.3) continue;
-      const pull = w.pullMps * dt * (e.def?.boss ? .25 : 1) / d;
+      if (d > radius || d < 1.3) continue;
+      const pull = mps * dt * (e.def?.boss ? .25 : 1) / d;
       e.g.position.x += dx * pull; e.g.position.z += dz * pull;
     }
   }
@@ -156,10 +159,10 @@ export function createTreeCombat(c) {
       c.sfx('land'); c.play('impact', at, { radius: q.r * 1.15 });
       for (const e of enemies) if (!e.dead && e.g.position.distanceTo(at) < q.r) c.damageEnemy(e, st.dmg * q.m, at, 4, .3);
     }
-    if (spinWas > 0 && st.spin <= 0) spinEnd();
+    if (spinWas > 0 && st.spin <= 0) { c.pulls?.(0, 0, 0); spinEnd(); }
     spinWas = st.spin;
   }
   function clear() { quakes = []; dodge.ch = 2; dodge.re = 0; st.momentumT = 0; for (const e of enemies) e.bleed = null; }
 
-  return { hitMul, afterCleave, spinFrame, spinHits, landed, dodgeFrame, hurtMul, spinFree, afterCast, onKill, moveMul, statMul, tick, clear, charges: () => dodge.ch };
+  return { hitMul, afterCleave, spinFrame, pullTo, spinHits, landed, dodgeFrame, hurtMul, spinFree, afterCast, onKill, moveMul, statMul, tick, clear, charges: () => dodge.ch };
 }
