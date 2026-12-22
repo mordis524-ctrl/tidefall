@@ -7,10 +7,12 @@
 //                 rim along the canyon floor, ice crystals and icicles on the walls, snow and faint glowing veins.
 import * as T from 'three';
 import { CAUSEWAY as bankPaint } from '../data/zoneLooks.js';   // GRAPHICS
+import { tideRock } from './keepRocks.js';
 import { shoreDetails } from './shoreDetails.js';   // GRAPHICS
 import { part } from './pieces.js';
 import { bankPieces } from './runKit.js';
-import { flagTextures } from './keepLook.js';
+import { keepPaving, tideMarks } from './keepPaving.js';
+import { PAVING } from '../data/keepLooks.js';
 import { toonOf, toonRamp } from '../core.js';
 import { inPoly } from '../runs/runLayout.js';
 
@@ -22,9 +24,9 @@ export const RUN_FLOORS = {
     if (!polys.length) return;
     const bank = bankPieces(polys), r = rand(9191), wy = ctx.waterY ?? -.35;
     // ---- the platforms: flagstone tops (world-scaled texture), slate sides down into the water ----
-    const { tex } = flagTextures(512, 57);
-    const top = tex.clone(); top.needsUpdate = true; top.repeat.set(1 / 6.2, 1 / 6.2);
-    const topMat = new T.MeshToonMaterial({ map: top, color: bankPaint.top, gradientMap: toonRamp });
+    const { tex } = keepPaving();
+    const top = tex.clone(); top.needsUpdate = true; top.repeat.setScalar(1 / PAVING.repeat);
+    const topMat = new T.MeshToonMaterial({ map: top, color: PAVING.tint, gradientMap: toonRamp });
     const sideMat = toonOf(new T.MeshStandardMaterial({ color: bankPaint.side }));
     const geo = new T.ExtrudeGeometry(polys.map(P => new T.Shape(P.map(([x, z]) => new T.Vector2(x, -z)))), { depth: 1.6, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2); geo.translate(0, -1.6 + .02, 0);
@@ -39,6 +41,7 @@ export const RUN_FLOORS = {
       if (r() < .25) part(ctx, 'shells', 'lump', bankPaint.shell, b.mx + b.nx * .05, -.1, b.mz + b.nz * .05, .12, .08, .1, 'stone', r() * 6);
       if(!ctx.look) part(ctx, 'foam', 'halo', bankPaint.foam, b.mx + b.nx * .45, wy + .04, b.mz + b.nz * .45, b.len * 1.6, .9, 1, 'halo', yaw, 0, -Math.PI / 2);
     });
+    tideMarks(ctx, rooms);
     if(ctx.look) shoreDetails(ctx,bank,rooms);   // GRAPHICS
     // ---- the shallows: column stumps and rocks (low toward the camera, never on the floor), teal glow in the water ----
     const near = (x, z, m) => inAny(polys, x, z) || bank.some(b => Math.hypot(b.mx - x, b.mz - z) < m);
@@ -52,7 +55,10 @@ export const RUN_FLOORS = {
         part(ctx, 'stone', 'pillar', bankPaint.pillar, x, wy + h / 2 - .3, z, .48, h, .48, 'edged', r() * 6);
         part(ctx, 'stone', 'block', bankPaint.cap, x, wy + h - .2, z, .75, .26, .75, 'edged', r() * 6);
         part(ctx, 'moss', 'lump', bankPaint.moss, x, wy + h - .05, z, .45, .14, .4, 'stone', r() * 6);
-      } else part(ctx, 'rocks', 'lump', r() < .5 ? bankPaint.rock : bankPaint.rockLight, x, wy + .05, z, .4 + r() * .5, .25 + r() * (front ? .12 : .35), .45 + r() * .4, 'edged', r() * 6);
+      } else {
+        r(); // original light/dark roll, before size and yaw
+        tideRock(ctx, x, wy + .05, z, .4 + r() * .5, .25 + r() * (front ? .12 : .35), .45 + r() * .4, r() * 6);
+      }
       if (r() < .5) part(ctx, 'glow', 'halo', bankPaint.pool, x, wy + .05, z, 3.4, 3.4, 1, 'halo', 0, 0, -Math.PI / 2);
     }
     // ---- a few loose slate flags and shells on each platform (small, so they read as detail, not blobs) ----

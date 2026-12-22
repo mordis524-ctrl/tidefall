@@ -349,7 +349,7 @@ export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,
 // avoidTiles, the hero's start kept clear). keepRng: draw the shared zone random numbers exactly as the old
 // piece did, so it can replace grassAndFlowers without moving any later piece. Looks use their own random.
 // look: 'scatter' (default, single tufts) or 'clumps' (addMeadowClumps: full clumps with clear ground between them).
-export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidTiles,keepRng=true,density=1,seed=811,look='scatter',keepClear=false,avoid=[],fill=0}){
+export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidTiles,keepRng=true,density=1,seed=811,look='scatter',keepClear=false,avoid=[],fill=0,clumpStyle}){
   prepare();
   const {heightAt=()=>0,shoreZ=()=>999}=ctx,H=extent,spots=[];
   for(let k=0;k<clumps;k++){const cx=R(-60,60),cz=R(-60,24);if(Math.max(Math.abs(cx),Math.abs(cz))<H+1.5||cz>shoreZ(cx)-6)continue;for(let i=0;i<9;i++)spots.push([cx+R(-1.4,1.4),cz+R(-1.4,1.4)]);}
@@ -379,7 +379,7 @@ export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidT
       const x=(more()*2-1)*extent,z=(more()*2-1)*extent;
       if(more()<.35+.65*(.5+.5*Math.sin(x*.31+z*.17)*Math.sin(z*.27-x*.12)))spots.push([x,z]);
     }
-    const run=()=>addMeadowClumps(ctx,spots,room,{density,seed});
+    const run=()=>addMeadowClumps(ctx,spots,room,{density,seed,clumpStyle});
     if(keepClear&&ctx.later&&ctx.scene.isScene)ctx.later.push({piece:{type:'meadowGrass'},run});else run();
     return;
   }
@@ -418,42 +418,43 @@ export function addMeadowGrass(ctx,{clumps=240,inside=140,extent=ctx.size,avoidT
 // The clumped meadow. Every few scatter spots become one clump: short dark blades round the edge, tall lit blades in the
 // middle, all tipped back toward the game camera so it sees their faces; a soft dark pool under each clump; flowers of
 // ONE color family on some clumps, plus a few loose petals. Numbers and colors: MEADOW_CLUMPS in js/data/townLooks.js.
-function addMeadowClumps(ctx,spots,room,{density,seed}){
+function addMeadowClumps(ctx,spots,room,{density,seed,clumpStyle}){
+  const style=clumpStyle?{...MC,...clumpStyle}:MC;
   const {heightAt=()=>0}=ctx,random=mulberry32(seed+17),o=new T.Object3D(),col=new T.Color();
-  const verge=ctx.look?.verge||MEADOW.fallback,main=new T.Color(verge.main),acc=new T.Color(verge.accent);
-  const root=new T.Color(MC.root),tip=new T.Color(MC.tip);
+  const verge=style.verge||ctx.look?.verge||MEADOW.fallback,main=new T.Color(verge.main),acc=new T.Color(verge.accent);
+  const root=new T.Color(style.root),tip=new T.Color(style.tip);
   const ramp=[main.clone().lerp(root,.4),main.clone().lerp(acc,.12),main.clone().lerp(acc,.5),acc.clone().lerp(tip,.12),acc.clone().lerp(tip,.6)];
   const loose=[],hearts=[];
   for(const [x,z] of spots){   // hearts keep their distance, so bare ground shows between clumps
     const free=room(x,z);
     if(free<.22||random()>density)continue;
-    const r=Math.min(MC.radius[0]+random()**1.4*(MC.radius[1]-MC.radius[0]),free*1.05);
-    if(r<MC.radius[0]*.75){if(random()<MC.loose)loose.push([x,z]);continue;}
-    if(hearts.every(h=>Math.hypot(h.x-x,h.z-z)>(h.r+r)*MC.gap))hearts.push({x,z,r});
-    else if(random()<MC.loose&&hearts.every(h=>Math.hypot(h.x-x,h.z-z)>h.r*1.05))loose.push([x,z]);   // small tufts in the gaps
+    const r=Math.min(style.radius[0]+random()**1.4*(style.radius[1]-style.radius[0]),free*1.05);
+    if(r<style.radius[0]*.75){if(random()<style.loose)loose.push([x,z]);continue;}
+    if(hearts.every(h=>Math.hypot(h.x-x,h.z-z)>(h.r+r)*style.gap))hearts.push({x,z,r});
+    else if(random()<style.loose&&hearts.every(h=>Math.hypot(h.x-x,h.z-z)>h.r*1.05))loose.push([x,z]);   // small tufts in the gaps
   }
-  const cards=hearts.reduce((n,h)=>n+Math.round(MC.cards*h.r/MC.radius[1])+4,0)+loose.length*2;
+  const cards=hearts.reduce((n,h)=>n+Math.round(style.cards*h.r/style.radius[1])+4,0)+loose.length*2;
   const make=(paint,n,name)=>{const m=new T.InstancedMesh(shapes.lsCard,paint,Math.max(1,n));m.count=0;m.userData.part=name;m.frustumCulled=false;ctx.scene.add(m);return m;};
   const add=(m,c)=>{o.updateMatrix();m.setMatrixAt(m.count,o.matrix);m.setColorAt(m.count++,c);};
   const shade=make(paints.lsShade,hearts.length,'shade'),grass=make(paints.lsFan,cards,'leaves'),flowers=make(paints.lsFlowers,hearts.length*14,'flowers');
   grass.receiveShadow=true;
   for(const {x,z,r} of hearts){
-    o.position.set(x,heightAt(x,z)+.1,z+.06);o.rotation.set(-Math.PI/2,0,0);o.scale.set(r*3.5,r*2.9,1);add(shade,col.set(MC.shade));
-    const n=Math.round(MC.cards*r/MC.radius[1])+4,big=r/MC.radius[1];
+    o.position.set(x,heightAt(x,z)+.1,z+.06);o.rotation.set(-Math.PI/2,0,0);o.scale.set(r*3.5,r*2.9,1);add(shade,col.set(style.shade));
+    const n=Math.round(style.cards*r/style.radius[1])+4,big=r/style.radius[1];
     for(let i=0;i<n;i++){
       const a=i*2.4+random()*.5,q=Math.sqrt((i+.4)/n),u=x+Math.cos(a)*q*r,v=z+Math.sin(a)*q*r*.8;
-      const mid=1-q,h=(MC.height[0]+(MC.height[1]-MC.height[0])*(.35+.65*mid)*(.6+.4*big))*(.88+random()*.24),w=h*(1.05+random()*.25);
+      const mid=1-q,h=(style.height[0]+(style.height[1]-style.height[0])*(.35+.65*mid)*(.6+.4*big))*(.88+random()*.24),w=h*(1.05+random()*.25);
       // tipped back (its face looks up at the camera), fanned outward from the heart
-      const pitch=-(MC.tilt+(random()-.5)*.25)+Math.max(0,Math.sin(a))*q*.2,lean=-Math.cos(a)*q*.42;
+      const pitch=-(style.tilt+(random()-.5)*.25)+Math.max(0,Math.sin(a))*q*.2,lean=-Math.cos(a)*q*.42;
       o.position.set(u,heightAt(u,v)+h*.5*Math.cos(pitch)-.05,v+h*.5*Math.sin(pitch));
       o.rotation.set(pitch,(random()-.5)*.9,lean,'YXZ');o.scale.set(w,h,1);
       const val=.2+mid*.85-Math.sin(a)*q*.14+(random()-.5)*.38;
       add(grass,ramp[Math.max(0,Math.min(4,Math.round(val*4)))]);
     }
-    if(random()>MC.flowering)continue;
-    const bloom=BLOOMS[pick(random,MC.blooms)],f=3+Math.round(random()*2+big*4),a0=random()*tau;
+    if(random()>style.flowering)continue;
+    const bloom=BLOOMS[pick(random,style.blooms)],f=3+Math.round(random()*2+big*4),a0=random()*tau;
     for(let i=0;i<f;i++){   // a drift of one color over one side of the clump, lighter toward the top
-      const a=a0+(random()-.5)*2.2,q=.2+random()*.7,u=x+Math.cos(a)*q*r,v=z+Math.sin(a)*q*r*.8+.12,k=MC.bloomSize*(.8+random()*.5);
+      const a=a0+(random()-.5)*2.2,q=.2+random()*.7,u=x+Math.cos(a)*q*r,v=z+Math.sin(a)*q*r*.8+.12,k=style.bloomSize*(.8+random()*.5);
       o.position.set(u,heightAt(u,v)+.3+(1-q)*.34+random()*.08,v);o.rotation.set(-(.9+random()*.3),(random()-.5)*.8,random()*tau,'YXZ');o.scale.set(k,k,1);
       add(flowers,col.set(bloom[random()<.55?1:2]));
     }
@@ -463,7 +464,7 @@ function addMeadowClumps(ctx,spots,room,{density,seed}){
     }
   }
   for(const [x,z] of loose)for(let i=0;i<2;i++){
-    const u=x+(i-.5)*.24,v=z+(random()-.5)*.2,h=MC.height[0]*(.6+random()*.35),pitch=-MC.tilt;
+    const u=x+(i-.5)*.24,v=z+(random()-.5)*.2,h=style.height[0]*(.6+random()*.35),pitch=-style.tilt;
     o.position.set(u,heightAt(u,v)+h*.5*Math.cos(pitch)-.04,v+h*.5*Math.sin(pitch));
     o.rotation.set(pitch,(random()-.5)*.8,(.5-i)*.4,'YXZ');o.scale.set(h*1.2,h,1);add(grass,ramp[1+Math.floor(random()*3)]);
   }
@@ -475,3 +476,6 @@ export const TOWN_LOOK_KIT={
   flowerPlanter(ctx,o){addFlowerPlanter(ctx,o);},
   meadowGrass(ctx,o){addMeadowGrass(ctx,o);},
 };
+
+// The Keep's vines share the meadow card art and materials.
+export { prepare as prepareGardenCards };
