@@ -59,6 +59,8 @@ Ratings are how each looks today (1-10), judged at the game camera and close up 
 | 9 | Bench (`townBench`) | Town plaza, 5 | 5 | Plain boxes. Curved backrest, armrests, grain texture, a cushion or a cat as the accent, fallen petals under it. |
 | 10 | Shore and causeway rocks (`shoreRocks`, keep rocks) | Drowned Keep, all around the rooms | 5 | Plain grey low-poly lumps. Toon rock with a top-light value ramp (vertex colors), moss caps in the zone's verge color, foam ring where they meet the water. |
 
+Also done (Dec 21): the Drowned Keep's paving, grass, rocks, walls, gate and towers (#2, #6, #10; colors in js/data/keepLooks.js), all 9. Rule from that pass (owner): keep each zone's walls in a different color family from its floor (the Keep's stay warm rose and gold against the blue).
+
 Also done (Dec 21): `basaltPillar` and the lava columns of the Ember zones (js/kit/basaltPillar.js), 5 -> 9.
 
 ## Order of work suggested

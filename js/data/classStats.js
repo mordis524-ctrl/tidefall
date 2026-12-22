@@ -37,8 +37,8 @@ export const CLASS_STATS = {
   },
   // Rogue: glass cannon. Lowest melee health, crit chance and crit damage climb, gets faster early.
   rogue: {
-    hp:      [165, 18, 1],      // 165 -> 867
-    dmg:     [18, 3.4, 1],      // 18 -> 151 (lower base, but crits and speed carry it)
+    hp:      [180, 20, 1],      // 180 -> 960
+    dmg:     [20, 3.7, 1],      // 20 -> 164 (lower base, but crits and speed carry it)
     crit:    [.18, .0036, 1],   // 18% -> 32%
     critMul: [2, .0077, 1],     // crits 200% -> 230%
     as:      [0, .0031, .8],    // +12% attack speed at 40, most of it early

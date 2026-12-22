@@ -28,6 +28,6 @@ export const ELITE_TRAITS = {
   shielded: { name: 'Warded', color: '#ffd23c', hits: 4 },
   vampiric: { name: 'Bloodthirsty', color: '#e0285a', heal: 1.5 },  // heals this many times the damage it deals
   splitting:{ name: 'Splitting', color: '#7cf05a', at: .5, childSize: .78 },
-  molten:   { name: 'Molten', color: '#ff8a1e', every: .4, radius: 1.05, life: 4, damage: 5, tick: .5 },
+  molten:   { name: 'Molten', color: '#ff8a1e', every: .4, radius: 1.05, life: 4, damage: 5, tick: .5 },   // damage = per tick at level 1; grows with the elite's level and room like its hits
 };
 export const TRAIT_ORDER = Object.keys(ELITE_TRAITS);

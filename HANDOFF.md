@@ -1,5 +1,24 @@
 # Handoff
 
+## 2026-12-21 (late night) - Claude (Opus 5.6): Drowned Keep look pass reviewed and merged
+- **Merged chat/keep-look.** Claude's ratings: paving 9, meadow 9, pearl shell 9.5, helm 9, walls 7.5 (now 9), rocks 7.5 (now 9).
+- **Changed on the way in (js/data/keepLooks.js, js/kit/keepRocks.js):** the walls, gate and towers are warm rose and gold again (owner: the warm walls are the standard; they stand out from the blue floor and sea), with ChatGPT's new vines, barnacles and lamps kept, and the towers have their old roof colors; warm sandstone flags are back in the paving mix; the rocks have a darker green and three shapes (mossy, half mossy, bare), each a little tipped.
+- **Checks (headless):** five Keep rooms, courtyard, Captain test, builder and town load with no page errors; the Captain's floor warnings read clearly over the new grass; town, Bellwake, Ice and Ember look the same as before; lint and check-runs clean.
+- **Draw work, before the pass and now (per frame, normal zoom):** courtyard gate 531 -> 461 draw calls; Barnacle Court 721k -> 853k triangles. Real frame rate not measured (no graphics card here).
+- **Needs owner review:** smoothness in a busy Keep fight.
+- **Suggested next, a speed pass (not started):** build enemies during loading and reuse them (`makeEnemy` clones a model at every spawn), warm up shaders before the first fight, slim skeleton.glb (25k triangles, the Warrior has 9.7k), look at the town (about 1.9M triangles per frame, twice a Keep room), lower the resolution by itself when frames get slow.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&room=4
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&room=boss
+
+## 2026-12-21 (late night) - Claude (Opus 5.6): dungeon bug and balance pass merged
+Bots played full Keep, Ice, Ember chains as a brand-new hero (all five starter classes, a careful player and a clumsy one). Bots compare rooms and classes; they are not people.
+- **Bugs fixed:** Mage, Ranger and Summoner fired into a pillar or tree forever when an enemy stood behind it (click mode: they now step to a spot with a clear shot, `CLEAR SHOT` in js/game/heroUpdate.js; WASD leaves it to the player); an enemy that landed off the floor never came back, which could keep a room from clearing; the hero stopped dead at slanted floor edges; Ice Giant's Avalanche leap was undone every time; Forge Tyrant's lava hit in full on every new tile; Molten elites' fire did 5 damage at every level.
+- **Balance:** dungeon bosses +25% health and basic hits 16/18/18 -> 19/21/21; Frost Titan, Frostshard Colossus, Basalt Brute hit 10-14% softer; Crimson Crab shell lets 60% through from the front (was 50%); Rogue +9% health, +11% damage at level 1.
+- **Result:** every class wins all three dungeons when played carefully, without dying. Boss fights last about 15 to 25 s (were 8 to 25).
+- **Open, needs owner decision:** elite rooms are still much harder than the bosses after them (Warrior: about 4 potions in an elite room, 0 to 1 on a boss). A clumsy Ranger still cannot get past elite rooms. Suggest: bosses tougher again, elite rooms 10 to 15% softer.
+- Test: https://mordis524-ctrl.github.io/tidefall/
+
 ## 2026-12-21 — ChatGPT • Drowned Keep look pass (chat/keep-look, for Claude)
 
 - Worn slate, moss, scallops and tide glints, clumped salt meadow, mossy rocks with wave-following foam, shaded masonry, barnacles, flowering vines and gate lamps. Tune in `js/data/keepLooks.js`. A pearl shell crowns an existing Barnacle Court column and a wheel sits on the Old Pier barrels. No new lights or obstacles.
@@ -7,6 +26,7 @@
 - **Draw calls** from 7af05fd to this branch. Matched Chromium 1280×720, normal zoom, frozen before waves, full frame including shadows and post. Seed 123 room centers in order — Outer Rocks 124→129, Lantern Quay 124→129, Kelp Shallows 148→151, Barnacle Court 234→219, Old Pier 396→340, courtyard (0,0) 408→355. North arch 457→390. Separate shoreRocks test at (30,22) 379→302. Other rooms on seed 0 — Drowned Steps 116→121, Sea Wall 124→129, Wreckers' Landing 127→136, Tide Altar 185→178, Smugglers' Nook 397→341. Seed 1 — Fallen Colonnade 106→111.
 - `node tools/check-runs.mjs` passed. All five zones loaded without console errors. Same colliders, walk polygons and next zone random roll on all three seeds. The Captain's warning stayed distinct over the compass.
 - **Needs owner review** — try `?play&zone=drownedKeep&seed=123` for the pearl and wheel, then `&room=boss` for the gate. After two passes the repeated rock profile still shows in clusters. Peak draw-call increase was 7.1%, but triangles rose up to 23.4% in Kelp Shallows. Check spawn stutter on PC during a fight. These were scenery measurements.
+
 
 ## 2026-12-21 (night) - Claude (Opus 5.6): Gladiator third-hit combo merged
 - **Gladiator and Champion: every third basic attack in a row hits for 1.6x** with a big gold and crimson finisher, its own number and sound; a twinkle on the weapon says the next one is big. Tune it at the top of `js/data/combos.js`. Works in both movement modes; other forms unchanged.

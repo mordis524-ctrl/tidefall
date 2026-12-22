@@ -3,12 +3,32 @@ import { sfx } from '../audio.js';
 import { updateCompanion } from '../pets/petCombatView.js';
 import { bonus } from '../pets/petBonuses.js';
 import * as THREE from 'three';
-import { groundY } from '../world.js';
+import { collide, groundY, walkable } from '../world.js';
+import { isWasd } from '../controls/scheme.js';
 import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
 import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, 
   ground, hasAim, heroFence, heroModel, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
   tickCombo, treeCombat, visuals, wasdStep } from './index.js';
+
+// CLEAR SHOT: for classes whose basic attack flies. A wall, tree or pillar in the way = step to the nearest spot with a clear
+// shot instead of firing into it (or walking into it) forever.
+const probe={x:0,z:0};
+function openLine(ax,az,bx,bz,r,from,till){   // nothing solid between two points, for something r wide
+  const d=Math.hypot(bx-ax,bz-az)||1;
+  for(let s=from;s<=d-till;s+=.2){const x=ax+(bx-ax)*s/d,z=az+(bz-az)*s/d;probe.x=x;probe.z=z;collide(probe,r);if(probe.x!==x||probe.z!==z)return false;}
+  return true;}
+const clearShot=(x,z,at)=>openLine(x,z,at.x,at.z,.12,.6,.5);
+const spot={e:null,x:0,z:0,left:0};   // where he is stepping to, for which enemy, and for how much longer
+function stepAside(pp,e,dt,out){
+  const at=e.g.position;spot.left-=dt;
+  if(spot.e!==e||spot.left<=0||Math.hypot(spot.x-pp.x,spot.z-pp.z)<.12){
+    spot.e=null;const face=Math.atan2(at.x-pp.x,at.z-pp.z),reach=basicAttack().rangeM;
+    search:for(let r=.6;r<=6;r+=.6)for(const a of [0,.4,-.4,.8,-.8,1.2,-1.2,1.6,-1.6,2.1,-2.1,2.7,-2.7]){
+      const x=pp.x+Math.sin(face+a)*r,z=pp.z+Math.cos(face+a)*r;
+      if(!walkable(x,z)||Math.hypot(at.x-x,at.z-z)>reach||!openLine(pp.x,pp.z,x,z,.45,.2,0)||!clearShot(x,z,at))continue;
+      spot.e=e;spot.x=x;spot.z=z;spot.left=.8;break search;}}
+  const to=spot.e?spot:at,d=Math.hypot(to.x-pp.x,to.z-pp.z)||1;out.set((to.x-pp.x)/d,0,(to.z-pp.z)/d);}
 
 // One frame of the hero: wards, companion, frozen / jump / dodge / walk, the basic attack, spin, stuck check.
 export function updateHero(dt){const pp=player.position;
@@ -32,7 +52,9 @@ export function updateHero(dt){const pp=player.position;
     if(st.target){const e=st.target;if(e.dead){st.target=G.held?nearestTo(hasAim?aim:pp,5):null;}else{const dx=e.g.position.x-pp.x,dz=e.g.position.z-pp.z,d=Math.hypot(dx,dz);
         const ang=Math.atan2(dx,dz);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
         const B=basicAttack();
-        if(d>B.rangeM){dir.set(dx/d,0,dz/d);}else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
+        if(d>B.rangeM){dir.set(dx/d,0,dz/d);}
+        else if(B.bolt&&!isWasd()&&!clearShot(pp.x,pp.z,e.g.position))stepAside(pp,e,dt,dir);   // CLEAR SHOT (WASD: the player picks the spot)
+        else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
           if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
           else{st.hit={e,t:.1};sfx('swing');}}}}}
     else if(G.moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){G.moving=G.held;dir.set(0,0,0);}else dir.divideScalar(d);}

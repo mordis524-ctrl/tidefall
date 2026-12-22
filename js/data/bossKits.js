@@ -12,7 +12,7 @@ export const BOSS_KITS = {
     cooldownScale: [1, .85, .7],     // ability cooldowns shrink as he gets meaner
     pause: [1.2, 1, .8],             // breather between moves
     arena: { x: 0, z: -1, radius: 20 },
-    melee: { reach: 3.3, damage: 18, cooldown: 1.8 },
+    melee: { reach: 3.3, damage: 21, cooldown: 1.8 },
 
     // Frost Charge (gap closer): if you keep your distance he lowers his head and rushes you.
     charge: { minRange: 11, cooldown: 9, windup: .75, speed: 14, lengthM: 17, widthM: 2.2, damage: 22, knockback: 4,
@@ -56,7 +56,7 @@ export const BOSS_KITS = {
     cooldownScale: [1, .85, .72],
     pause: [1.1, .95, .8],
     arena: { x: 0, z: 0, half: 16.5 },          // the courtyard inside the walls
-    melee: { reach: 2.8, damage: 16, cooldown: 1.6 },
+    melee: { reach: 2.8, damage: 19, cooldown: 1.6 },
 
     // Q: hurls his anchor on a chain, then yanks himself to where it landed.
     Q: { name: 'Anchor Throw', cooldown: 7, range: 15, windup: .8, flight: .45, radiusM: 2.2, damage: 26,
@@ -96,7 +96,7 @@ export const BOSS_KITS = {
     cooldownScale: [1, .85, .72],
     pause: [1.1, .95, .8],
     floor: { x: 0, z: -1, half: 17, tile: 2.1 },     // hex tiles over the walkable floor (radius = centre to corner, metres)
-    melee: { reach: 3.2, damage: 18, cooldown: 1.8 },
+    melee: { reach: 3.2, damage: 21, cooldown: 1.8 },
 
     // Q: lobs molten blobs that leave burning puddles.
     Q: { name: 'Magma Lob', cooldown: 6, range: 15, blobs: [3, 4, 5], spread: 3.2, warnSeconds: 1.15, radiusM: 1.6, damage: 22,
