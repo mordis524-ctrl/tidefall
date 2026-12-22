@@ -34,4 +34,4 @@ export const ENEMIES={
   frostColossus:{name:'Frostshard Colossus',hp:230,hpW:34,spd:[1.6,2],dmg:19,dmgW:4,reach:2.5,atkCd:2.4,xp:58,size:2.1,kbMul:.2,model:'frostColossus',rig:'clips',idleSpeed:.25},
   // rig:'clips' = plays the model's own Idle / Running / Attack clips (js/enemyMotion.js).
   skeleton:{name:'Rattling Skeleton',hp:32,hpW:7,spd:[3.2,4.2],dmg:7,dmgW:1.6,reach:1.3,atkCd:1.1,xp:14,size:1,model:'skeleton',rig:'clips'},
-  crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.5,kbMul:.3}};
+  crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.6,kbMul:.3}};
