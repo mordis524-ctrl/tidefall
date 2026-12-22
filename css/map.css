@@ -53,7 +53,7 @@
 #tfAtlas .chartList svg{color:var(--pin);width:24px;height:24px;flex:none}
 #tfAtlas em{display:block;color:var(--tg-ink-2);font:700 13px Nunito,sans-serif}
 #tfAtlas p{font-size:14px;color:var(--tg-gold);margin:10px 0 0;padding-top:16px;background:var(--tg-crown);text-align:center}
-#tfAtlas footer{font-size:14px;color:var(--tg-ink-2)}
+#tfAtlas footer{padding:0 44px;font-size:14px;color:var(--tg-ink-2)}
 @media(max-height:660px){
  #tfAtlas .chartGlass{grid-template-rows:60px 1fr 38px}
  #tfAtlas aside{padding:12px}

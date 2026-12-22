@@ -14,7 +14,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     <div class="chartNote"><b></b><span></span></div>`;
   book.id='tfAtlas';book.setAttribute('aria-label','Map');
   book.innerHTML=`<div class="chartGlass">
-    <header><h2>Sea chart</h2><nav><button>This zone</button><button>World</button></nav>
+    <header><h2>Map</h2><nav><button>This zone</button><button>World</button></nav>
       <button class="chartClose" aria-label="Close map">${icon('close')} Esc</button></header>
     <section><div class="chartArea"><canvas aria-label="Exploration chart"></canvas>
       <div class="chartScale"><button aria-label="Zoom out">−</button><button>Fit</button><button aria-label="Zoom in">+</button></div></div>
@@ -39,8 +39,9 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
   function note(){
     if(map.vale)return map.vale.status();
     if(dungeon){
-      const i=dungeon.info().cur;
-      return [map.rooms[i].def.name||zone.name,'Room '+(i+1)+' of '+map.rooms.length];
+      // Same count as the top bar: the boss arena is not a numbered room.
+      const i=dungeon.info().cur,r=map.rooms[i];
+      return [r.def.name||zone.name,r.type==='boss'?'Boss':'Room '+(i+1)+' of '+(map.rooms.length-1)];
     }
     return [zone.name,''];
   }

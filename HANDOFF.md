@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-21 (night) - Claude (Opus 5.6): map branch reviewed and merged
+- **Merged chat/world-map.** Claude's ratings: minimap 9, zone map 9, world map 8.5 (one or two lonely islands until more lands are visited).
+- **Fixed on the way in:** the room count now matches the top bar (it said 6 where the bar says 5; the boss arena is not numbered); fight zones without a run (boss test, wave mode, built levels) drew the town garden, now a plain floor (`arena` mode, js/map/explore.js); the window title is "Map"; the footer text clears the corner ornaments.
+- **Tests (headless):** M, Tab, Esc, N and I in town, letting the mouse go over the open map does not leave the hero running, map stays shut over the Bag and on the title, town, Bellwake, all three runs, boss test and wave mode with no page errors.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake
+
 ## 2026-12-21 — ChatGPT · Tide Glass maps
 
 [Review chat/world-map](https://github.com/mordis524-ctrl/tidefall/compare/main...chat/world-map) · [Browse the branch](https://github.com/mordis524-ctrl/tidefall/tree/chat/world-map). Based on [7830881](https://github.com/mordis524-ctrl/tidefall/commit/78308817df60efb4e96e85c7bd387ce2700e9554). Claude reviews before merge.

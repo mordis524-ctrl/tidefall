@@ -5,7 +5,8 @@ import { lit } from '../data/bellwakeDoors.js';
 import { inPoly } from '../runs/runLayout.js';
 
 export function survey(zone,arena,dungeon) {
-  const mode=dungeon?'run':zone.openVale?'vale':'town', spec=style[mode];
+  // arena: a fight zone without a run (boss test, wave mode, built levels). Only its outline is drawn.
+  const mode=dungeon?'run':zone.openVale?'vale':zone.kind==='town'?'town':'arena', spec=style[mode];
   const rooms=dungeon?.rooms.map(r=>({...r,poly:r.poly||arena}))||[];
   const corridors=dungeon?zone.walkMore.slice(rooms.length-1):[];
   let bounds;
@@ -18,7 +19,7 @@ export function survey(zone,arena,dungeon) {
     const h=zone.kind==='town'?spec.depth*(zone.scale||1):w;
     bounds=[-w,-h,w,h];
   }
-  return {mode,spec,bounds,zone,rooms,corridors,dungeon};
+  return {mode,spec,bounds,zone,arena,rooms,corridors,dungeon};
 }
 
 export function journal(model,hero){

@@ -25,6 +25,7 @@ export const world={
 export const style={
   town:{cell:2,sight:14,span:35,focus:42,depth:25,tile:2.95},
   vale:{cell:5,sight:30,span:82,focus:103,bridge:13,width:4.4,water:7.8,road:2.6},
+  arena:{cell:2,sight:15,span:40,focus:65},
   run:{cell:2,sight:15,span:40,focus:65},
   artSize:960, brush:128, worldPin:18, mini:208, refresh:.1, maxZoom:6,
   pin:12, smallPin:9, arrow:13, smallArrow:10, margin:28, history:4,

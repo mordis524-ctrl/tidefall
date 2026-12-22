@@ -113,6 +113,7 @@ export function painter(canvas,model,mini=false){
       }
       for(const p of pins)island(g,...point(p.at),p.size*k*.7,p.color,p.at[0]);
     }else if(model.dungeon)floor(g,model,point);
+    else if(model.mode==='arena')poly(g,model.arena.map(point),c.room,c.wall,2);
     else{
       model.art??=landscape(model);
       const [l,t,r,b]=box;
