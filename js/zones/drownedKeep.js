@@ -1,4 +1,4 @@
-import { PAVING } from '../data/keepLooks.js';
+import { PAVING, SEA_MEADOW } from '../data/keepLooks.js';
 import { harborPieces } from './scenery.js';
 // RUNS (Dec 20): the keep is a run now: rooms on a drowned causeway in the sea lead back to the courtyard (the boss room).
 import { RUNS } from '../data/runs.js';
@@ -54,7 +54,9 @@ export const DROWNED_KEEP = {
     { type: 'banner', x: -9, z: -17 },
     { type: 'banner', x: 9, z: -17 },
 
-    { type: 'grassAndFlowers' },
+    // Keep the legacy scatter positions and draw count. All clump details use the meadow's own seed.
+    { type: 'meadowGrass', look: 'clumps', seed: 3471, clumpStyle: SEA_MEADOW, keepClear: true,
+      avoid: [[0,0,5,5], [0,14,3,5], [0,-13,3,6], [-14,4.2,5,2], [14,-6.2,5,2]] },
     { type: 'tidalRocks', count: 40 },
     // RUNS: the old dock is gone (the causeway runs where it stood); the wreck sits clear of the rooms
     { type: 'wreck', x: 24, z: 60 },

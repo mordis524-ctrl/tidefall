@@ -11,3 +11,11 @@ export const PAVING = {
   tide: ['#23405a','#126574','#3fb5ad','#b2fff0'],
   repeat: 13.8, tint: '#edf4f8',
 };
+
+// Sea thrift, cream and gold flowers on blue-green grass. Lower than the town meadow.
+export const SEA_MEADOW = {
+  verge: { main:'#137467', accent:'#82cb83' },
+  root:'#083b50', tip:'#ffe6a0', shade:'#124456',
+  blooms:['cream','rose','sun','cream','lilac'], flowering:.68,
+  radius:[.27,.84], height:[.32,.73], bloomSize:.37,
+};
