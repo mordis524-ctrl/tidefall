@@ -27,11 +27,11 @@ export const ENEMIES={
   salamander:{name:'Salamander Fire-Caller',hp:30,hpW:6,spd:[2.4,3],dmg:11,dmgW:2.2,range:9,atkCd:2.6,xp:20,size:1.1,ranged:true,noBow:true,shot:'fireball',releaseAt:1.45,model:'salamander',rig:'clips',
     fire:{hot:{color:'#ff7a20',lo:.7,hi:1.9,speed:2.2},fireball:{bone:'RightHand',at:[0,.05,.1],size:1},
       emit:[{kind:'flame',bone:'Spine2',at:[0,.1,-.28],rate:16,size:.6,spread:.12},{kind:'flame',bone:'Spine',at:[0,0,-.32],rate:12,size:.5,spread:.1},{kind:'flame',bone:'Hips',at:[0,-.05,-.5],rate:10,size:.45,spread:.1}]}},
-  basaltBrute:{name:'Basalt Hammer Brute',hp:160,hpW:26,spd:[1.5,1.9],dmg:18,dmgW:3,reach:2.4,atkCd:2.2,xp:40,size:1.6,kbMul:.3,model:'basaltBrute',rig:'clips',tauntOnSpawn:true,weapon:'forgeHammer',slamEvery:3,
+  basaltBrute:{name:'Basalt Hammer Brute',hp:160,hpW:26,spd:[1.5,1.9],dmg:16,dmgW:3,reach:2.4,atkCd:2.2,xp:40,size:1.6,kbMul:.3,model:'basaltBrute',rig:'clips',tauntOnSpawn:true,weapon:'forgeHammer',slamEvery:3,
     fire:{hot:{color:'#ff6a14',lo:.8,hi:2.1,speed:1.8},sparksOnHit:26,emit:[{kind:'embers',bone:'Spine2',at:[0,.25,0],rate:7,spread:.4},{kind:'embers',bone:'Head',at:[0,.15,0],rate:2,spread:.2}]}},
   // Ice Caverns enemies (owner's Meshy models). idleSpeed: their idle is a slowed walk (no Idle clip).
-  frostTitan:{name:'Frost Titan',hp:170,hpW:26,spd:[1.5,1.9],dmg:16,dmgW:3,reach:2.3,atkCd:2,xp:42,size:1.9,kbMul:.3,model:'frostTitan',rig:'clips',idleSpeed:.25},
-  frostColossus:{name:'Frostshard Colossus',hp:230,hpW:34,spd:[1.6,2],dmg:22,dmgW:4,reach:2.5,atkCd:2.4,xp:58,size:2.1,kbMul:.2,model:'frostColossus',rig:'clips',idleSpeed:.25},
+  frostTitan:{name:'Frost Titan',hp:170,hpW:26,spd:[1.5,1.9],dmg:14,dmgW:3,reach:2.3,atkCd:2,xp:42,size:1.9,kbMul:.3,model:'frostTitan',rig:'clips',idleSpeed:.25},
+  frostColossus:{name:'Frostshard Colossus',hp:230,hpW:34,spd:[1.6,2],dmg:19,dmgW:4,reach:2.5,atkCd:2.4,xp:58,size:2.1,kbMul:.2,model:'frostColossus',rig:'clips',idleSpeed:.25},
   // rig:'clips' = plays the model's own Idle / Running / Attack clips (js/enemyMotion.js).
   skeleton:{name:'Rattling Skeleton',hp:32,hpW:7,spd:[3.2,4.2],dmg:7,dmgW:1.6,reach:1.3,atkCd:1.1,xp:14,size:1,model:'skeleton',rig:'clips'},
   crab:{name:'Crimson Crab',hp:130,hpW:24,spd:[1.4,1.8],dmg:14,dmgW:2.5,reach:1.9,atkCd:1.8,xp:32,size:1.5,frontArmor:.5,kbMul:.3}};
