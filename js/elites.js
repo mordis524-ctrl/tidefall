@@ -190,11 +190,11 @@ export function createElites(ctx) {
     for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; g.beginPath(); g.moveTo(64 + Math.cos(a) * 18, 64 + Math.sin(a) * 18); g.lineTo(64 + Math.cos(a + .25) * 40, 64 + Math.sin(a + .25) * 40); g.lineTo(64 + Math.cos(a) * 54, 64 + Math.sin(a) * 54); g.stroke(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  function addPatch(x, z) {
+  function addPatch(x, z, dmg) {   // dmg = the burn at this elite's level and room
     const m = new THREE.Mesh(patchGeo, new THREE.MeshBasicMaterial({ map: lavaTex, transparent: true, opacity: .9, depthWrite: false }));
     m.renderOrder = 1; m.rotation.y = rng() * 6.28;
     m.position.set(x, groundY(x, z) + .1, z); m.scale.setScalar(.2); scene.add(m);
-    patches.push({ m, x, z, t: 0, ph: rng() * 6 });
+    patches.push({ m, x, z, dmg, t: 0, ph: rng() * 6 });
     if (patches.length > 48) dropPatch(0);
   }
   function dropPatch(i) { const p = patches[i]; scene.remove(p.m); p.m.material.dispose(); patches.splice(i, 1); }
@@ -213,20 +213,20 @@ export function createElites(ctx) {
       if (el.traits.includes('molten')) {
         el.moltenT -= dt;
         const x = e.g.position.x, z = e.g.position.z;
-        if (el.moltenT <= 0 && Math.hypot(x - el.lx, z - el.lz) > .5) { el.moltenT = TRAITS.molten.every; el.lx = x; el.lz = z; addPatch(x, z); }
+        if (el.moltenT <= 0 && Math.hypot(x - el.lx, z - el.lz) > .5) { el.moltenT = TRAITS.molten.every; el.lx = x; el.lz = z; addPatch(x, z, Math.round(TRAITS.molten.damage * (e.def.specialScale || 1))); }
       }
     }
     // fire patches: grow in, flicker, fade; standing in one burns the hero
-    const M = TRAITS.molten, pp = player.position; let inFire = false;
+    const M = TRAITS.molten, pp = player.position; let burn = 0;
     for (let i = patches.length - 1; i >= 0; i--) {
       const p = patches[i]; p.t += dt;
       const k = p.t / M.life, r = M.radius * Math.min(1, p.t * 4) * (1 - Math.max(0, k - .8) * 2.5);
       p.m.scale.setScalar(Math.max(.01, r * 1.25)); p.m.material.opacity = (.8 + .15 * Math.sin(t * 9 + p.ph)) * Math.min(1, (1 - k) * 4);
       if (k >= 1) { dropPatch(i); continue; }
-      if (k < .9 && Math.hypot(pp.x - p.x, pp.z - p.z) < r * .95) inFire = true;
+      if (k < .9 && Math.hypot(pp.x - p.x, pp.z - p.z) < r * .95) burn = Math.max(burn, p.dmg);
     }
     burnT = Math.max(0, burnT - dt);
-    if (inFire && burnT <= 0 && !st.jump) { burnT = M.tick; ctx.hurt(M.damage); burst(pp.x, .5, pp.z, new THREE.Color(M.color), 6); }
+    if (burn && burnT <= 0 && !st.jump) { burnT = M.tick; ctx.hurt(burn); burst(pp.x, .5, pp.z, new THREE.Color(M.color), 6); }
     // Frostbound slow on the hero: scale whatever st.slowMul other systems set (e.g. the Captain's flood), then restore it.
     if (slow.t > 0) {
       if (slow.wrote !== null && st.slowMul !== slow.wrote) slow.base = st.slowMul ?? 1;
