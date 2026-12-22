@@ -28,9 +28,9 @@ def f_half(p):
     for i in range(26): v=g.normal(size=3);v/=np.linalg.norm(v);d=np.maximum(d,q@A(*v)-R0*g.uniform(.885,.96))
     d=smax(d,-(r-1.11-.03*(noise(p,.2,8)-.5)),.03);return np.maximum(d,-(p[:,0]-.015-.035*np.sin(p[:,2]*5+p[:,1]*4)))
 def p_half(q,N,Nw,ao,cv):
-    v=q-A(*C);r=ln(v);n_=v/r[:,None];out=(N*n_).sum(1);cut=(N[:,0]<-.70)&(r>1.05)
+    v=q-A(*C);r=ln(v);n_=v/r[:,None];out=(N*n_).sum(1);cut=(q[:,0]<.10)&(N[:,0]<-.5)&(r>1.05)
     L=.40+.24*n_[:,2]+.10*n_[:,0]+.55*np.clip(cv,0,.6)+.5*np.clip(cv,-.6,0)+(fbm(q,.35,2)-.5)*.35;c=ramp(L,*RK);mo=ss(.55,.68,fbm(q,.32,9)+.12*n_[:,2]);c=mix(c,ramp(L+.05,'#123a3a','#23705a','#6aad6a','#cfe49a'),mo*.55);cr=np.abs(noise(q,.42,12)-.5);c=mix(c,'#ff5ad0',ss(.022,.007,cr)*ss(-.5,.3,out)*.9)
-    t=np.clip((r-1.10)/.37+.10*(noise(q,.25,4)-.5),0,.999)*7.99;i=t.astype(int);band=np.stack([hexc(x) for x in AG])[np.minimum(i,7)];f=np.abs(t-i-.5)*2;band=mix(band*.92,'#3a1450',ss(.80,1.,f)*.5);c=np.where(cut[:,None],band*(.80+.25*N[:,2:3]),c);ins=(out<-.2)&(~cut);ci=ramp(.26+.45*noise(q,.18,7)-.15*N[:,1],*PK);return np.where(ins[:,None],ci,c)
+    t=np.clip((r-1.10)/.37+.10*(noise(q,.25,4)-.5),0,.999)*7.99;i=t.astype(int);band=np.stack([hexc(x) for x in AG])[np.minimum(i,7)];f=np.abs(t-i-.5)*2;band=mix(band*.92,'#3a1450',ss(.80,1.,f)*.5);c=np.where(cut[:,None],band*(.80+.25*N[:,2:3]),c);ins=(r<1.22)&(~cut);ci=ramp(.44+.34*(noise(q,.18,7)-.3)-.06*N[:,1],*PK);return np.where(ins[:,None],ci,c)
 part('half',f_half,((-.12,-1.7,.35),(1.7,1.7,3.7)),.042,1350,f_half,p_half,[(OP['L'],'shellL'),(MIR@OP['L'],'shellR')],1.25,ao=False)
 g=np.random.default_rng(6);pts=[]
 while len(pts)<27:   # the lining
