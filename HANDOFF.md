@@ -16,6 +16,7 @@
   https://mordis524-ctrl.github.io/tidefall/?bossTest=iceTroll
   https://mordis524-ctrl.github.io/tidefall/?bossTest=emberTyrant
   https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&room=4
+
 ## 2026-12-22 (overnight) — ChatGPT, Blender pieces for Claude to review
 
 Branch `chat/blender-pieces` started at `1ea5e8c`. All 16 pieces are new assets. No game code, balance, saves or weapon registrations changed. No bow, Meshy jobs or credits. The owner wants Claude to review before merging and wire them in later.
@@ -55,7 +56,6 @@ Open [the review sheet](docs/blender/overnight-sheet.jpg) for the rendered lineu
 - The Sabre tip gets thin against the ink outline. The Warhammer heart survives at game distance but its cracks merge into the rim. Pocket Parade's drum and tassel read from overhead, while the three marching brass ducklings are clearest up close.
 - The snail's face, forge glow and spiral read well. The Lighthouse Crab still wins on painted surface detail and secondary motion, particularly the claws and loose hanging greenery. Check the snail's slide speed and attack timing next to the Ember enemies.
 - Claude should review the proposed lengths, caster hold and second-hand placement in motion when integrating. Check spell coverage on the split Greatsword and bell clapper. No gameplay hooks are included.
-
 
 ## 2026-12-22 (overnight) - Claude (Opus 5.6): speed fixes live, trim list written
 - **Checked first:** main was at fc8837f and no other chat had started either job.
