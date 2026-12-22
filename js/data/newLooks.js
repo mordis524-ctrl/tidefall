@@ -10,14 +10,14 @@ export const NEW = {
   mistralune: true,     // world boss
   orren: true,          // Orren, Keeper of Dusk (castle)
   // enemies
-  sailor: false,         // Drowned Sailor
-  archer: false,         // Drowned Archer (fires a water ball)
-  crab: false,           // Crimson Crab (the barrel crab)
-  skeleton: false,       // Rattling Skeleton
-  frostTitan: false,     // Frost Titan
-  basaltBrute: false,    // Basalt Hammer Brute
-  iceMobs: false,        // Ice Caverns: Snowglobe Imps and Icicle Lobbers instead of sailors, skeletons and archers
-  castleGuards: false,   // Lacquer Guard, Gilt Rattler, Roseglass Bow
+  sailor: true,         // Drowned Sailor
+  archer: true,         // Drowned Archer (fires a water ball)
+  crab: true,           // Crimson Crab (the barrel crab)
+  skeleton: true,       // Rattling Skeleton
+  frostTitan: true,     // Frost Titan
+  basaltBrute: true,    // Basalt Hammer Brute
+  iceMobs: true,        // Ice Caverns: Snowglobe Imps and Icicle Lobbers instead of sailors, skeletons and archers
+  castleGuards: true,   // Lacquer Guard, Gilt Rattler, Roseglass Bow
 };
 {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('old') : null;
@@ -27,7 +27,8 @@ export const NEW = {
 const B = 'assets/models/blender/bosses/', E = 'assets/models/blender/enemies/';
 const off = { tint: undefined, fire: undefined, weapon: undefined, tauntOnSpawn: false, slamEvery: 0, idleSpeed: 0 };   // painted models: no recolor, no extra weapon
 
-// ---- the models (added to MODELS in js/models.js). height = metres in the game, props = things held in their own files:
+// ---- the models (added to MODELS in js/models.js). height = metres in the game, lean = small glowing parts drawn without shadow and ink line,
+// props = things held in their own files:
 // bone, length, grip height, shaft direction and striking side, all in the resting pose (from the .json beside each file).
 const walk = { walking: 'walk', running: 'walk', run: 'idle' };
 export const NEW_MODELS = {
@@ -41,17 +42,17 @@ export const NEW_MODELS = {
   bossBrasscap: { url: B + 'brasscap.glb', height: 4.8, alias: walk },
   bossMistralune: { url: B + 'mistralune.glb', height: 7.4, alias: walk },
   bossOrren: { url: B + 'orren.glb', height: 5, alias: walk },
-  drownedSailor: { url: E + 'drowned_sailor.glb', height: 1.75, alias: { run: 'running' } },
-  drownedGunner: { url: E + 'drowned_gunner.glb', height: 1.95, alias: { run: 'running' } },
-  barrelCrab: { url: E + 'barrel_crab.glb', height: 1.85, alias: { run: 'running' } },
-  rattlingSkeleton: { url: E + 'rattling_skeleton.glb', height: 1.8, alias: { run: 'running' } },
-  frostTitan2: { url: E + 'frost_titan.glb', height: 3.7, alias: { run: 'running' } },
-  basaltBrute2: { url: E + 'basalt_brute.glb', height: 2.5, alias: { run: 'running' } },
-  snowglobeImp: { url: E + 'snowglobe_imp.glb', height: 1.45, alias: { run: 'running' } },
-  icicleLobber: { url: E + 'icicle_lobber.glb', height: 1.85, alias: { run: 'running' } },
-  lacquerGuard: { url: E + 'lacquer_guard.glb', height: 1.95, alias: { run: 'running' } },
-  giltRattler: { url: E + 'gilt_rattler.glb', height: 1.75, alias: { run: 'running' } },
-  roseglassBow: { url: E + 'roseglass_bow.glb', height: 1.85, alias: { run: 'running' } },
+  drownedSailor: { url: E + 'drowned_sailor.glb', height: 1.75, alias: { run: 'running' }, lean: true },
+  drownedGunner: { url: E + 'drowned_gunner.glb', height: 1.95, alias: { run: 'running' }, lean: true },
+  barrelCrab: { url: E + 'barrel_crab.glb', height: 1.85, alias: { run: 'running' }, lean: true },
+  rattlingSkeleton: { url: E + 'rattling_skeleton.glb', height: 1.8, alias: { run: 'running' }, lean: true },
+  frostTitan2: { url: E + 'frost_titan.glb', height: 3.7, alias: { run: 'running' }, lean: true },
+  basaltBrute2: { url: E + 'basalt_brute.glb', height: 2.5, alias: { run: 'running' }, lean: true },
+  snowglobeImp: { url: E + 'snowglobe_imp.glb', height: 1.45, alias: { run: 'running' }, lean: true },
+  icicleLobber: { url: E + 'icicle_lobber.glb', height: 1.85, alias: { run: 'running' }, lean: true },
+  lacquerGuard: { url: E + 'lacquer_guard.glb', height: 1.95, alias: { run: 'running' }, lean: true },
+  giltRattler: { url: E + 'gilt_rattler.glb', height: 1.75, alias: { run: 'running' }, lean: true },
+  roseglassBow: { url: E + 'roseglass_bow.glb', height: 1.85, alias: { run: 'running' }, lean: true },
 };
 
 // ---- bosses: rig 'sculpt' (js/boss/sculptMotion.js). The fight says "this move, its hit lands in N seconds" (e.cue) and

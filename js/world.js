@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 // TRAVEL: hub lighting uses the existing shared lights.
 import { scene, H, hemi, sun, sunDir } from './core.js';
+import { preloadFoes } from './preloadFoes.js';
 import { createViewCull } from './graphics/viewCull.js';   // SPEED: draw only what is on screen
 import { buildZone, newZoneContext, boxUV } from './kit.js';
 import { ICE_SHAPE } from './zones/iceCaverns.js';
@@ -35,6 +36,7 @@ function pickZone(){
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
 const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
 // CAVE: a zone with a walk polygon is flat ground (height 0) inside it and off-limits outside.

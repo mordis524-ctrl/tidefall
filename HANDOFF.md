@@ -1,5 +1,23 @@
 # Handoff
 
+## 2026-12-22 (morning) - Claude (Opus 5.6): Step 3, the new enemies are in
+- **In the game:** Drowned Sailor, Drowned Archer (the pufferfish gunner), Crimson Crab (the barrel crab), Rattling Skeleton, Frost Titan, Basalt Hammer Brute, the three castle guards, and two new Ice Caverns enemies: **Snowglobe Imp** and **Icicle Lobber**. Camps in Bellwake use the same new models. Switches: js/data/newLooks.js, `NEW`.
+- **Ice Caverns:** wherever a room asks for a sailor or skeleton an Imp comes, and a Lobber for an archer (`STAND_INS`). Their numbers are those enemies' numbers (Imp = halfway between sailor and skeleton), and they still drop those enemies' souls and eggs (`soulOf`). Saves are untouched.
+- **Shots (js/fx/enemyShots.js):** water ball, icicle, rose glass dart, each with its own trail and splash. Same speed, size and damage as the arrow.
+- **Elites and rares** still stand out on every new model (checked side by side). New titles: Snowmaster and Hailgunner (elite), Blizzard Imp and Glacier Gunner (rare).
+- **Names kept:** the gunner is still called Drowned Archer and the barrel crab Crimson Crab. The owner may want to rename them.
+- **The Necromancer's skeletons** still wear the old skeleton, so yours and theirs look different.
+- **Speed, old -> new (headless):** triangles in a busy fight Keep 707k -> 417k, Ice 768k -> 431k, Ember 428k -> 360k; draw calls 207 -> 207, 152 -> 171, 168 -> 164. Loading Keep 10.4 -> 5.2 s, Ice 7.0 -> 4.0 s: js/preloadFoes.js starts only this zone's enemies as soon as the zone is known.
+- **Bots:** Ice elite room, Warrior, 10 tries: 35 s and 4.1 potions before, 40 s and 3.5 potions now. Same difficulty.
+- **Still the old models:** Frostshard Colossus, Lava Beetle, Flame Skull, Salamander.
+- **Checks:** rooms 1 to 5 of every dungeon, wave mode, castle, camps, builder, ability lab: no page errors.
+- Test: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&seed=123&lvl=9
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&seed=123&room=3&lvl=16
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&seed=123&lvl=9&elite
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=123&lvl=5&rare
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=10&valeSpot=court
+
 ## 2026-12-22 (morning) - Claude (Opus 5.6): Step 2, the new bosses are in
 - **In the game:** Brasscap, Mistralune, Orren, the Frost Troll and hammer, the Drowned Captain with anchor and lantern, the Forge Tyrant and hammer. The geode boss stays out (no name, no fight). Names, health, damage and warning times are unchanged.
 - **Switch one back: js/data/newLooks.js, `NEW`, change its `true` to `false`.** To compare without changing anything add `&old=captain` (or `&old=all`) to a link. The old models are all still there.

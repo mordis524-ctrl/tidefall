@@ -3,8 +3,9 @@
 import { glowTex, renderer, scene, toonOf } from '../core.js';
 import * as THREE from 'three';
 import { ZONE } from '../world.js';
-import { ENEMIES, OLD_LOOKS } from '../data/enemies.js';
-import { NEW, NEW_BOSS, NEW_GUARD, standIn } from '../data/newLooks.js';
+import { ENEMIES } from '../data/enemies.js';
+import { standIn } from '../data/newLooks.js';
+import { NAMED_MODELS } from '../preloadFoes.js';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
 import { SHOTS, makeShot } from '../fx/enemyShots.js';
@@ -26,7 +27,7 @@ function wanted() {
 }
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
-const NAMED = ZONE.openVale ? [...Object.entries({ brasscap: 'basaltBrute', mistralune: 'frostColossus', orren: 'frostTitan' }).map(([k, base]) => NEW[k] ? NEW_BOSS[k].model : OLD_LOOKS[base].model), ...(NEW.castleGuards ? Object.values(NEW_GUARD).map(g => g.model) : [])] : [];
+const NAMED = ZONE.openVale ? NAMED_MODELS : [];
 let state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
