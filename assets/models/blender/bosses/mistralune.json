@@ -1,0 +1,48 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 3.2,
+   "loop": true,
+   "note": "breathing mist, the moon bobbing in its cradle"
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "note": "slow royal stride"
+  },
+  "attack": {
+   "seconds": 1.27,
+   "loop": false,
+   "hit": 0.53,
+   "note": "sweeps the crescent antlers"
+  },
+  "starfall": {
+   "seconds": 2.07,
+   "loop": false,
+   "hit": 1.1,
+   "note": "rears up, the moon swells, the hooves call the stars down"
+  },
+  "moon_halo": {
+   "seconds": 2.47,
+   "loop": false,
+   "hit": 1.4,
+   "note": "the ring around the moon grows, drops and spreads over the ground"
+  },
+  "falling_stars": {
+   "seconds": 3.07,
+   "loop": false,
+   "hit": 1.0,
+   "note": "four stamps, four stars: hits at 1.0, 1.5, 2.0 and 2.5 s"
+  },
+  "roar": {
+   "seconds": 2.53,
+   "loop": false,
+   "note": "entrance: bugles at the sky, moon and stars flare"
+  },
+  "stunned": {
+   "seconds": 2.13,
+   "loop": true,
+   "note": "legs splayed, the moon hangs low and wobbles"
+  }
+ }
+}

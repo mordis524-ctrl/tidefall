@@ -100,4 +100,8 @@ for n,p in P.items():
         else: W={(b if b in BN or b is None or b[:-1] not in BN else b[:-1]):np.ones(len(V))}
         e['inst'].append(dict(V=V,N=NN,F=e['F'][:,::-1] if np.linalg.det(M[:3,:3])<0 else e['F'],W=W))
     o[n]=e
+if 'fit' in CFG:   # weapons: made at a handy size, saved one unit tall
+    k,off=CFG['fit']
+    for e in o.values():
+        for i in e['inst']: i['V']=i['V']*k+np.array(off)
 pickle.dump(dict(parts=o,glow=GLOW,bones=BONES,cfg=CFG,tris=tot),open(WK+B+'.pkl','wb'));log('done')

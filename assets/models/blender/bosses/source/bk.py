@@ -135,10 +135,10 @@ def keyed(rows):   # [(frame, value or tuple), ...] -> smooth curve without over
     if len(t)==1: return lambda x:v[0]
     p=PchipInterpolator(t,v);return lambda x:p(np.clip(x,t[0],t[-1]))
 def bump(t,a,b): return float(np.sin(PI*np.clip((t-a)/(b-a),0,1))**2)
-def clip(name,n,keys=None,fn=None,loop=False,hit=None,note='',ends=None):
+def clip(name,n,keys=None,fn=None,loop=False,hit=None,note='',hold=None):
     """keys: {channel: [(frame,(x,y,z)),...]}. channels: 'bone' turn in degrees, 'bone.t' shift, 'bone.s' size, '<ik end>.w' foot or hand shift in the world.
     fn(frame)->{channel:(x,y,z)} is added on top. A channel 'XL'/'XR' pair can be keyed at once as 'X*' (mirrored)."""
-    CLIPS[name]=dict(n=n,keys=keys or {},fn=fn,loop=loop,hit=hit,note=note)
+    CLIPS[name]=dict(n=n,keys=keys or {},fn=fn,loop=loop,hit=hit,note=note,hold=hold or {})
 def _spread(d):
     o={}
     for k,v in d.items():
@@ -148,7 +148,7 @@ def _spread(d):
     return o
 def mirv(ch,v): v=np.asarray(v,float);return v*((-1,1,1) if ch.endswith(('.t','.w')) else (1,1,1) if ch.endswith('.s') else (1,-1,-1))
 def solve(cl):
-    PIV={n:np.array(v) for n,_,v in BONES};PAR={n:p for n,p,_ in BONES};ORD=[n for n,_,_ in BONES];n=cl['n'];loop=cl['loop']
+    PIV={n:np.array(v) for n,_,v in BONES};PAR={n:p for n,p,_ in BONES};ORD=[n for n,_,_ in BONES];n=cl['n'];loop=cl['loop'];HO={**HOLD,**cl.get('hold',{})}
     K={k:(keyed(v),m) for k,(v,m) in _spread(cl['keys']).items()};lo={i['lo'] for i in IKS.values()};en={i['end'] for i in IKS.values()};S={s[0]:s for s in SPR}
     for i in IKS.values():
         a,b,c=PIV[i['up']],PIV[i['lo']],PIV[i['end']];i['L']=(np.linalg.norm(b-a),np.linalg.norm(c-b));i['F']=(_fr(a,b,i['pole']),_fr(b,c,i['pole']))
@@ -178,19 +178,26 @@ def solve(cl):
                 if b in IKS:
                     i=IKS[b];e=i['end'];base=(Dp@np.array([*pv,1]))[:3]
                     if c.get('_free',np.zeros(1))[0]>.5: target=None
-                    tg=PIV[e]+c.get(e+'.w',0) if e not in cl.get('hold',{}) else (D[cl['hold'][e][0]]@np.array([*cl['hold'][e][1],1]))[:3]
-                    if e in HOLD and (HOLD[e][0] in D): tg=(D[HOLD[e][0]]@np.array([*HOLD[e][1],1]))[:3]+c.get(e+'.w',0)
-                    elif e in FOLLOW: tg=(D[FOLLOW[e]]@np.array([*PIV[e],1]))[:3]+c.get(e+'.w',0)
+                    tg=PIV[e]+c.get(e+'.w',0)
+                    H=HO.get(e);hw=float(np.clip(c.get(e+'.h',np.ones(1))[0],0,1)) if H and H[0] in D else 0.
+                    if e in FOLLOW: tg=(D[FOLLOW[e]]@np.array([*PIV[e],1]))[:3]+c.get(e+'.w',0)
+                    if hw>0: hp=(D[H[0]]@np.array([*H[1],1]))[:3];tg=tg*(1-hw)+hp*hw
                     L1,L2=i['L'];v=tg-base;d=np.linalg.norm(v);m=(L1+L2)*.998*scl(Dp);
                     if d>m: tg=base+v/d*m;d=m
                     L1*=scl(Dp);L2*=scl(Dp);u=v/np.linalg.norm(v);a=(L1*L1-L2*L2+d*d)/(2*d);h=np.sqrt(max(L1*L1-a*a,0));pl=Dp[:3,:3]@i['pole']+c.get(i['lo']+'.p',0);q=pl-u*(pl@u);q/=np.linalg.norm(q)+1e-9;kn=base+u*a+q*h
                     SS=sc(scl(Dp));D[b]=_fr(base,kn,pl)@SS@np.linalg.inv(i['F'][0]);D[i['lo']]=_fr(kn,tg,pl)@SS@np.linalg.inv(i['F'][1])
                     R=eul(c[e]) if e in c else I
-                    if e in HOLD and HOLD[e][0] in D: B=D[HOLD[e][0]].copy();B[:3,3]=0;D[e]=tr(*tg)@B@R@tr(*(-PIV[e]))
+                    if hw>0:
+                        from scipy.spatial.transform import Rotation as Ro,Slerp
+                        B=D[H[0]][:3,:3]/scl(D[H[0]])
+                        if len(H)>2: B=B@between(H[2],HELD[H[0]][0])[:3,:3]
+                        q=Slerp([0,1],Ro.concatenate([Ro.from_matrix(R[:3,:3]),Ro.from_matrix(B)]))(hw).as_matrix();B=np.eye(4);B[:3,:3]=q*scl(Dp);D[e]=tr(*tg)@B@tr(*(-PIV[e]))
                     elif e in STICK: B=D[i['lo']].copy();B[:3,3]=0;D[e]=tr(*tg)@B@R@tr(*(-PIV[e]))
                     else: D[e]=tr(*tg)@SS@R@tr(*(-PIV[e]))
                     continue
                 B=Dp@M
+                if b in HELD and b+'.d' in c:
+                    d0,f0=HELD[b];B=hframe(c[b+'.d'],c.get(b+'.f',f0))@hframe(d0,f0).T;B=tr(*(pv+c.get(b+'.w',0)))@B@tr(*(-pv))
                 if b+'.abs' in c:   # (weight, x, y, z, tilt x): pull this bone to a place in the world, whatever its parent does
                     from scipy.spatial.transform import Rotation as Ro,Slerp
                     a=c[b+'.abs'];wt=float(np.clip(a[0],0,1));k=scl(B);ax=AXIS.get(b,np.eye(4))[:3,:3];r1=Ro.from_matrix(B[:3,:3]/k);r2=Ro.from_matrix(rot('x',a[4])[:3,:3]@ax.T);r=Slerp([0,1],Ro.concatenate([r1,r2]))(wt).as_matrix()*k;ce=(B@np.array([*pv,1]))[:3]*(1-wt)+np.array(a[1:4])*wt;B=np.eye(4);B[:3,:3]=r;B[:3,3]=ce-r@pv
@@ -207,7 +214,7 @@ def solve(cl):
                 D[b]=B
         if f>=0: out.append({b:D[b].copy() for b in ORD})
     return out
-HOLD={};FOLLOW={};AXIS={};STICK=set()    # HOLD[end]=(bone,point): this hand stays on that bone. FOLLOW[end]=bone: rests with that bone. STICK: the end keeps the forearm's direction
+HOLD={};FOLLOW={};HELD={};AXIS={};STICK=set()    # HOLD[end]=(bone,point): this hand stays on that bone. FOLLOW[end]=bone: rests with that bone. STICK: the end keeps the forearm's direction
 def _fr(a,b,pole):
     x=np.asarray(b,float)-a;x/=np.linalg.norm(x)+1e-12;y=np.cross(pole,x);y/=np.linalg.norm(y)+1e-9;m=np.eye(4);m[:3,0]=x;m[:3,1]=y;m[:3,2]=np.cross(x,y);m[:3,3]=a;return m
 def _ax(R): m=np.eye(4);m[:3,:3]=np.asarray(R)[:3,:3]/scl(np.asarray(R));return m
@@ -238,3 +245,18 @@ def gear(R,r,n,t,hub=.0):   # flat toothed wheel, facing +Z
     for i in range(n):
         for a,q in((-.32,r),(-.18,R),(.18,R),(.32,r)): b=(i+a)/n*2*PI;o.append((np.sin(b)*q,-np.cos(b)*q))
     return slab(o,t,t*.22)
+def hframe(d,f):   # turn with +Z along the shaft and +X toward the striking face
+    d=np.asarray(d,float);d=d/np.linalg.norm(d);f=np.asarray(f,float);f=f-d*(f@d)
+    if np.linalg.norm(f)<1e-3: f=np.cross(d,(0,0,1.))
+    f=f/np.linalg.norm(f);m=np.eye(4);m[:3,0]=f;m[:3,1]=np.cross(d,f);m[:3,2]=d;return m
+def held(b,d,f): HELD[b]=(np.array(d,float),np.array(f,float))
+def facets(p,c,R,seed,n=9,squash=(1,1,1),up=.2):   # a chipped rock: flat planes around a center
+    g=np.random.default_rng(seed);q=(p-A(*c))/A(*squash);d=None
+    for i in range(n):
+        a=i/n*2*PI+g.uniform(-.25,.25);e=g.uniform(up-.35,up+.45);v=A(np.cos(a)*np.cos(e),np.sin(a)*np.cos(e),np.sin(e));f=q@v-R*g.uniform(.82,1.05);d=f if d is None else np.maximum(d,f)
+    return np.maximum(d,-q[:,2]-R)*min(squash)
+def peak(p,c,h,r,seed,n=7):   # a mountain peak: sloped flat faces meeting at a tip
+    g=np.random.default_rng(seed);q=p-A(*c);d=None
+    for i in range(n):
+        a=(i+g.uniform(-.28,.28))/n*2*PI;sl=np.arctan2(h,r*g.uniform(.82,1.2));v=A(np.cos(a)*np.sin(sl),np.sin(a)*np.sin(sl),np.cos(sl));f=(q-A(0,0,h))@v;d=f if d is None else np.maximum(d,f)
+    return d

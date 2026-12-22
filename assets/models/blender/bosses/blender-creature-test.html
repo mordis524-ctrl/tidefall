@@ -9,7 +9,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
-import {renderer,scene,camera,sun,M,toonOf,outlineSkinned,OL_WIDTH} from './js/core.js';
+import {renderer,scene,camera,sun,M,toonOf,outlineSkinned,outline,OL_WIDTH} from './js/core.js';
 import {actorMaterial} from './js/graphics/actors.js';
 import {MODELS,spawnModel,gltfLoader} from './js/models.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
@@ -21,8 +21,14 @@ const list=(q.get('f')||'').split(',').filter(Boolean).map(s=>{const[u,h]=s.spli
 const olds=(q.get('old')||'').split(',').filter(Boolean).map(s=>{const[k,h]=s.split(':');return{key:k,h:+h||3};});if(q.has('hero'))olds.push({key:'heroWarrior',h:1.9});
 async function fresh(o){const g=await gltfLoader.loadAsync(o.url),s=g.scene;   // exactly what js/models.js does to a model
   s.traverse(m=>{if(m.isMesh){m.material=toonOf(m.material);if(m.material.map){m.material.emissiveMap=m.material.map;m.material.emissive.set(0x5a5a5a);}m.castShadow=true;m.frustumCulled=false;}});
-  const b=new T.Box3().setFromObject(s),k=o.h/(b.max.y-b.min.y);s.traverse(m=>{if(m.isSkinnedMesh)actorMaterial(m.material);});s.scale.setScalar(k);s.position.y=-b.min.y*k;
-  const r=new T.Group();r.add(s);outlineSkinned(s);const mx=new T.AnimationMixer(s),acts={};for(const c of g.animations)acts[c.name.toLowerCase()]=mx.clipAction(c);return{root:r,mixer:mx,acts};}
+  const b=new T.Box3().setFromObject(s),k=o.h/(b.max.y-b.min.y);s.traverse(m=>{if(m.isSkinnedMesh)actorMaterial(m.material);});const mounts=[];try{const j=await(await fetch(o.url.replace('.glb','.json'))).json();   // weapons in their own files: bone, length, grip height, shaft direction and striking side (resting pose, model space)
+    for(const w of j.weapons||[]){const wg=(await gltfLoader.loadAsync(here+w.file)).scene;wg.traverse(m=>{if(m.isMesh){m.material=toonOf(m.material);if(m.material.map){m.material.emissiveMap=m.material.map;m.material.emissive.set(0x5a5a5a);}m.castShadow=true;m.frustumCulled=false;}});
+      const Y=new T.Vector3(...w.dir).normalize(),X=new T.Vector3(...w.face);X.addScaledVector(Y,-X.dot(Y)).normalize();const G=new T.Group();G.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));wg.position.y=-w.grip;G.add(wg);G.scale.setScalar(w.length);
+      s.updateMatrixWorld(true);const bn=s.getObjectByName(w.bone);bn.getWorldPosition(G.position);s.add(G);bn.attach(G);mounts.push({bone:w.bone,file:w.file,quaternion:G.quaternion.toArray().map(v=>+v.toFixed(4)),scale:+G.scale.x.toFixed(4)});
+      outline(wg,.012);}
+  }catch(e){}
+  s.scale.setScalar(k);s.position.y=-b.min.y*k;
+  const r=new T.Group();r.add(s);outlineSkinned(s);const mx=new T.AnimationMixer(s),acts={};for(const c of g.animations)acts[c.name.toLowerCase()]=mx.clipAction(c);return{root:r,mixer:mx,acts,mounts};}
 async function old(o){for(let i=0;i<600;i++){const d=MODELS[o.key];if(d.ready){const m=spawnModel(o.key),r=new T.Group();r.add(m.body);m.body.scale.setScalar(o.h/d.height);return{root:r,mixer:m.mixer,acts:m.acts,old:1};}await new Promise(r=>setTimeout(r,50));}}
 for(const o of list)actors.push(await fresh(o));for(const o of olds)actors.push(await old(o));
 const gap=num('gap',6);actors.forEach((a,i)=>{a.root.position.x=(i-(actors.length-1)/2)*gap;a.root.rotation.y=num('yaw',0);scene.add(a.root);a.mixer.stopAllAction();});

@@ -70,14 +70,17 @@ def main():
     for k,c in bk.CLIPS.items():
         if want is None or k in want: R[k]=bk.solve(c)
     pickle.dump({k:[{b:d[b] for b in d} for d in v] for k,v in R.items()},open(WK+name+'_anim.pkl','wb')) if job=='export' else None
-    ar,acts=rig(ob,W,bk.BONES,R);print('rigged',round(time.time()-t,1),flush=True)
+    if not bk.BONES:
+        ar,acts=None,{}
+    else: ar,acts=rig(ob,W,bk.BONES,R)
+    print('rigged',round(time.time()-t,1),flush=True)
     if job=='export': export(name,D,sys.argv[3],int(sys.argv[4]) if len(sys.argv)>4 else 84,bk);return
     import addon_utils;addon_utils.enable('cycles');s=bpy.context.scene;H=ob['z'][1];stage(H);size,spp=int(sys.argv[4]),int(sys.argv[5]);s.render.engine='CYCLES';s.cycles.samples=spp;s.cycles.use_denoising=True;s.cycles.max_bounces=3;s.render.resolution_x=s.render.resolution_y=size;s.view_settings.view_transform='Standard'
     c=bpy.data.cameras.new('c');c.lens_unit='FOV';c.angle=math.radians(28);cam=bpy.data.objects.new('cam',c);s.collection.objects.link(cam);s.camera=cam;ims=[]
     poses=sys.argv[6:] or [None]
     for ps in poses:
         if ps: a,f=ps.split(':');play(ar,acts[a]);s.frame_set(int(f))
-        else: ar.animation_data.action=None;[setattr(b,'matrix_basis',Matrix()) for b in ar.pose.bones]
+        elif ar: ar.animation_data.action=None;[setattr(b,'matrix_basis',Matrix()) for b in ar.pose.bones]
         for v in sys.argv[3].split(','):
             z=1.
             if '@' in v: v,z=v.split('@');z=float(z)
@@ -88,8 +91,13 @@ def main():
     cv2.imwrite(WK+name+'_sheet.jpg',np.vstack([np.hstack(ims[i:i+cols]) for i in range(0,len(ims),cols)]),[1,88]);print('views',round(time.time()-t,1))
 def export(name,D,out,Q,bk):
     bpy.context.scene.frame_set(0)
-    bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_image_format='WEBP',export_image_quality=Q,export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_optimize_animation_keep_anim_armature=False,export_force_sampling=True,export_yup=True,export_apply=False,export_skins=True,export_influence_nb=4,export_tangents=False)
-    squeeze(out,{k:c for k,c in bk.CLIPS.items()})
+    bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_image_format='WEBP',export_image_quality=Q,export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_optimize_animation_keep_anim_armature=False,export_force_sampling=True,export_yup=True,export_apply=False,export_skins=bool(bk.BONES),export_animations=bool(bk.BONES),export_influence_nb=4,export_tangents=False)
+    squeeze(out,bk.CLIPS);yup=lambda v:[round(float(v[0]),4),round(float(v[2]),4),round(float(-v[1]),4)]
+    info=dict(bk.CFG.get('json',{}))
+    if bk.CLIPS: info['clips']={k:{'seconds':round(c['n']/30,2),'loop':c['loop'],**({'hit':round(c['hit']/30,2)} if c['hit'] else {}),'note':c['note']} for k,c in bk.CLIPS.items()}
+    if 'weapons' in bk.CFG: info['weapons']=[dict(file=w['file'],bone=w['bone'],length=w['length'],grip=round(w['grip'],3),dir=yup(w['dir']),face=yup(w['face'])) for w in bk.CFG['weapons']]
+    if 'game' in bk.CFG: info['game']=bk.CFG['game']
+    json.dump(info,open(out[:-4]+'.json','w'),indent=1)
 CT={5120:('i1',1),5121:('u1',1),5122:('<i2',2),5123:('<u2',2),5125:('<u4',4),5126:('<f4',4)};NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4,MAT4=16)
 def thin(v,tol):   # keep only the keys a straight line cannot rebuild
     n=len(v);keep=np.zeros(n,bool);keep[[0,n-1]]=True;st=[(0,n-1)]

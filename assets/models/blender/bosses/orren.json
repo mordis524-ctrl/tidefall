@@ -1,0 +1,48 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 3.2,
+   "loop": true,
+   "note": "hovers, pendulum swinging, birds flitting in the cage"
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "note": "a glide: leans in, swords trailing"
+  },
+  "attack": {
+   "seconds": 1.27,
+   "loop": false,
+   "hit": 0.53,
+   "note": "a long sweep with the minute hand"
+  },
+  "minute_hands": {
+   "seconds": 2.47,
+   "loop": false,
+   "hit": 1.4,
+   "note": "swords meet at twelve, then drop to a quarter to three: the four-way cross"
+  },
+  "caged_chorus": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.67,
+   "note": "the cage door swings open, the birds stream out and circle, the dawn inside flares"
+  },
+  "broken_hour": {
+   "seconds": 2.33,
+   "loop": false,
+   "hit": 1.17,
+   "note": "a full spin that stops half an hour late: the slanted cross"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "note": "entrance: bows, then throws both hands to midnight and chimes"
+  },
+  "stunned": {
+   "seconds": 2.13,
+   "loop": true,
+   "note": "run down: the key ticks back and forth, the light fades"
+  }
+ }
+}
