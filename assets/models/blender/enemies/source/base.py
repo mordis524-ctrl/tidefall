@@ -40,7 +40,7 @@ def disc(r,z,seg=12,dome=0.):  # facing +z
 def ball(r,seg=10,rings=6,s=(1,1,1)):
     m=lathe([(max(1e-3,r*np.sin(PI*i/rings)),-r*np.cos(PI*i/rings)) for i in range(rings+1)],seg);return m[0]*np.array(s),m[1]
 class Model:
-    def __init__(s,name,height): s.name,s.height=name,height;s.P={};s.B=[];s.MATS={};s.spr=[];s.ik={};s.clips={};s.tone=(1.22,1.42,1.42);s.sat=1.14;s.ground=True;s.notes={}
+    def __init__(s,name,height): s.name,s.height=name,height;s.P={};s.B=[];s.MATS={};s.spr=[];s.ik={};s.clips={};s.hold={};s.aimref={};s.dirs={};s.tone=(1.45,1.62,1.62);s.sat=1.14;s.ground=True;s.notes={}
     def part(s,name,f=None,bb=None,h=.02,tris=300,fd=None,paint=None,inst=(),w=1.,mat='atlas',mesh=None,ao=True,sharp=0,skin=None):
         s.P[name]=dict(name=name,f=f,fd=fd or f,bb=bb,h=h,tris=tris,paint=paint,inst=list(inst),w=w,mat=mat,mesh=mesh,ao=ao,sharp=sharp,skin=skin)
     def mat(s,name,color,strength=1.3,alpha=None): s.MATS[name]=(color,strength,alpha)
@@ -73,4 +73,12 @@ def segw(segs,k=5,only=None):   # smooth weights: how near each point is to each
     return w
 def ring(R,r,seg=14,ts=5,flat=1.,ph=0.): return lathe([(R+r*np.cos(2*PI*i/ts+ph),flat*r*np.sin(2*PI*i/ts+ph)) for i in range(ts+1)],seg)
 mx=lambda v:(-v[0],v[1],v[2])
-def view(name,*a): pass
+def barnacle(seg=7): return lathe([(1.,-.15),(.85,.25),(.60,.72),(.45,.80),(.30,.62),(.001,.30)],seg)
+def p_barn(q,N,Nw,ao,cv):
+    rh=np.hypot(q[:,0],q[:,1]);z=q[:,2];c=ramp(.40+.5*z+.12*np.sin(np.arctan2(q[:,0],q[:,1])*7),'#4a2f63','#9a7f9d','#e3cdbd','#fff0d8');return mix(c,'#3b1440',ss(.42,.32,rh)*ss(.2,.4,z))
+def limb(p,a,b,c,r0,r1,r2,k=.05): return smin(cone(p,a,b,r0,r1),cone(p,b,c,r1,r2),k)
+def bbx(*v,m=.2): v=np.array(v,float);return tuple(v.min(0)-m),tuple(v.max(0)+m)
+def snap(f,p,n=8):   # slide a point onto a shape; returns point, normal
+    p=np.array([p],F)
+    for _ in range(n): g=grad(f,p,.02);p=p-g*f(p)[:,None]
+    return p[0],grad(f,p,.02)[0]
