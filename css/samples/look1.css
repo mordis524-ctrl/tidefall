@@ -1,0 +1,47 @@
+/* SAMPLES, LOOK 1: Floating Glass Tide. Words and numbers stand on the picture itself, so they all carry a thick dark outline. */
+.look1{--ink:#07122e;font-family:Nunito,sans-serif;font-weight:700;color:#f4fffd}
+.look1 b,.look1 kbd,.look1 span,.look1 .hpNum,.look1 .bossName,.look1 .pots{-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+.look1 .ab{cursor:pointer}
+.look1 .ab .face{inset:7%;background:#0b2a4a}
+.look1 .glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.look1 .ab .dry{position:absolute;left:0;right:0;top:0;height:0;background:#061034d9}
+.look1 .ab .dry i{position:absolute;left:-60%;bottom:-9px;width:220%;height:16px;background:radial-gradient(ellipse 15px 10px at 50% 0,#0000 95%,#8ffff0) 0 0/40px 16px;animation:l1roll 1.6s linear infinite}
+@keyframes l1roll{to{transform:translateX(40px)}}
+.look1 .ab.wait .face>img{filter:saturate(.6)}
+.look1 kbd{position:absolute;left:50%;top:-15px;transform:translateX(-50%);font:700 34px/1 Nunito,sans-serif;color:#fff}
+.look1 .cnt{position:absolute;inset:0;display:grid;place-items:center;font-size:58px;color:#fff}
+.look1 .pots{position:absolute;right:0;bottom:-4px;font-size:42px;line-height:1;color:#ffd6de}
+.look1 .pearl img{width:100%}.look1 .pearl b{position:absolute;inset:0;display:grid;place-items:center;font-size:50px;color:#fff}
+.look1 .hpNum{left:660px;width:600px;top:976px;text-align:center;font-size:34px;line-height:70px;color:#ffe3e0}.look1 .hpNum b{font-size:56px;color:#fff}
+.look1 .hpNum.hurt b{color:#ffe08a}
+.look1 .bossName{left:460px;width:1000px;top:14px;text-align:center;font:700 44px/1.1 Fraunces,serif;color:#efe2ff}
+.look1 .gold{display:flex;align-items:center;gap:12px;font-size:48px;line-height:1;color:#ffe08a}.look1 .gold .ic{width:52px;height:52px;color:#ffd45e;--ic-halo:var(--ink)}
+.look1 .hud .gold{right:36px;bottom:32px}
+.look1 .map{right:22px;top:18px;width:214px;height:214px}.look1 .map>img:first-child{position:absolute;inset:7%;width:86%;height:86%;object-fit:cover;border-radius:50%}
+.look1 .map svg{position:absolute;left:42%;top:42%;width:16%}.look1 .map path{fill:#fff;stroke:var(--ink);stroke-width:5;paint-order:stroke}
+/* the Bag */
+.look1 .thing.item::before,.look1 .thing.weapon::before{content:'';position:absolute;left:-6%;right:-6%;bottom:-13%;height:38%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c,#0000) 90%,#fff0) 20%,color-mix(in srgb,var(--c,#0000) 60%,#0000) 60%,#0000);opacity:.95}
+.look1 .thing>.pic{filter:drop-shadow(0 10px 6px #04102a99);transition:transform .2s}
+.look1 .thing:hover>.pic,.look1 .thing:focus-visible>.pic{transform:translateY(-10px) scale(1.06)}
+.look1 .thing.gem.empty::before{content:'';position:absolute;inset:16% 10% 10%;border-radius:50%;border:5px dashed #bdfff3aa;height:44%;top:42%}
+.look1 .thing.ready::before{opacity:1;box-shadow:0 0 0 6px #fff,0 0 50px 20px #9ffff0}
+.look1 .title{left:60px;width:680px;top:232px;text-align:center;font:700 46px/1 Fraunces,serif}.look1 .title b{color:color-mix(in srgb,var(--c) 85%,#fff)}
+.look1 .who{left:660px;width:600px;top:206px;text-align:center;line-height:1.05}.look1 .who b{display:block;font:700 52px/1 Fraunces,serif}.look1 .who span{font-size:32px;color:#bff7ee}
+.look1 .sheet .gold{right:54px;top:44px}
+.look1 .stats{left:52px;top:836px;display:grid;grid-template-columns:repeat(3,auto);gap:16px 24px}
+.look1 .stats div{display:grid;grid-template:auto auto/auto auto;column-gap:12px;align-items:center;justify-content:start;line-height:1}
+.look1 .stats .ic{grid-row:1/3;width:52px;height:52px;color:#8ff5e2;--ic-halo:var(--ink)}
+.look1 .stats b{font-size:46px}.look1 .stats span{font-size:29px;color:#c9f7f0}
+.look1 .tabs button{display:grid;place-items:center;color:#d6fffa}
+.look1 .tabs .ic{width:54px;height:54px;color:#c9fff5;--ic-halo:var(--ink)}
+.look1 .tabs span{position:absolute;top:102%;font-size:32px;line-height:1}
+.look1 .tabs button::before{content:'';position:absolute;inset:8%;border-radius:50%;background:#08234dcc}
+.look1 .tabs .ic{position:relative}
+.look1 .tabs button[aria-selected=true]::before{background:radial-gradient(circle at 50% 85%,#ffb1a4,#ff5673 60%,#b71d54)}
+.look1 .tabs button[aria-selected=true]{scale:1.14}.look1 .tabs button[aria-selected=true] .ic{color:#fff}
+.look1 .card{padding:44px 56px 58px 48px;font-size:30px;line-height:1.3}
+.look1 .card::before{content:'';position:absolute;inset:0;background:#072a4cf2;border:5px solid #a8fff2;box-shadow:0 0 0 5px var(--ink),0 18px 50px #020a22aa,inset 0 0 40px #38c7c455;border-radius:58% 42% 46% 54%/40% 48% 52% 60%}
+.look1 .cardIn{position:relative;padding:12px 18px}
+.look1 .card h3{font:700 38px/1.1 Fraunces,serif;color:color-mix(in srgb,var(--c) 88%,#fff)}.look1 .card h4{font-size:28px;color:#c9f7f0}
+.look1 .card b{-webkit-text-stroke:0;color:#fff;font-size:36px}.look1 .up{color:#8dffb0}.look1 .dn{color:#ffa3a8}
+.look1 .card .ic{color:inherit}.look1 .card .gems i{box-shadow:0 0 0 3px #d6fffa}.look1 .card .gems i.no{background:#04122e}
