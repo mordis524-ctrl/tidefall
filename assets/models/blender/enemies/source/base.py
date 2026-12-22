@@ -82,3 +82,8 @@ def snap(f,p,n=8):   # slide a point onto a shape; returns point, normal
     p=np.array([p],F)
     for _ in range(n): g=grad(f,p,.02);p=p-g*f(p)[:,None]
     return p[0],grad(f,p,.02)[0]
+
+from scipy.spatial import ConvexHull
+def chunk(c,r,n=22,seed=0,R=None,jit=.22):   # one cut lump of stone or ice: flat faces all round
+    g=np.random.default_rng(seed);k=np.arange(n)+.5;ph=np.arccos(1-2*k/n);th=PI*(1+5**.5)*k;v=np.stack([np.cos(th)*np.sin(ph),np.sin(th)*np.sin(ph),np.cos(ph)],1)+g.normal(size=(n,3))*jit*.5;v/=np.linalg.norm(v,axis=1)[:,None];v*=(1+g.uniform(-jit,jit*.4,n))[:,None]
+    v=v*np.array(r,float);v=v if R is None else v@R[:3,:3].T;h=ConvexHull(v);f=h.simplices.copy();nn=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);fl=(nn*h.equations[:,:3]).sum(1)<0;f[fl]=f[fl][:,::-1];u,i=np.unique(f,return_inverse=True);return v[u]+np.array(c,float),i.reshape(-1,3)

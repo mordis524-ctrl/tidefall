@@ -26,7 +26,7 @@ with GV(z,W,H) as g:
     # part 2: the real game camera, ten together, some fighting; two of the old ones stand behind
     g.js('()=>G.clear()');r=np.random.default_rng(4);P=[]
     for i in range(10):
-        a=i/10*2*np.pi+.3;R=6.8+r.uniform(-1.2,1.2);x,y=R*np.cos(a)*1.15,R*np.sin(a)*.8;P.append([x,y,0,r.uniform(1.7,2.5) if not ranged else r.uniform(3.6,4.6)]);j=g.add(n,x=x,z=y,yaw=float(np.arctan2(-x,-y)),clip='running');g.js(f"()=>{{G.act[{j}].cur.time={r.uniform(0,.5)}}}")
+        a=i/10*2*np.pi+.3;R=(6.8 if h<2.5 else 7.6)+r.uniform(-1.2,1.2);x,y=R*np.cos(a)*1.15,R*np.sin(a)*.8;P.append([x,y,0,(r.uniform(1.7,2.5) if h<2.5 else r.uniform(4.0,5.0)) if not ranged else r.uniform(3.6,4.6)]);j=g.add(n,x=x,z=y,yaw=float(np.arctan2(-x,-y)),clip='running');g.js(f"()=>{{G.act[{j}].cur.time={r.uniform(0,.5)}}}")
     if old!='-':
         for i,x in enumerate((-5.6,5.6)): g.add(OLD[0],x=x,z=3.4,yaw=.0,clip=oldclip,**OLD[1])
     g.js('()=>G.game(1)')

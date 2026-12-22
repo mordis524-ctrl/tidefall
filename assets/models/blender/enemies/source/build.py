@@ -76,7 +76,7 @@ for k,n in enumerate(names):
         u=np.clip(u[m],0,1);v=np.clip(v[m],0,1);s=np.maximum(u+v,1);u/=s;v/=s;w=np.stack([1-u-v,u,v],1);ys.append(Y[m]);xs.append(X[m]);ps.append(w@V[t]);ns.append(w@N[t])
     ys=np.concatenate(ys);xs=np.concatenate(xs);q=np.concatenate(ps).astype(F);N=np.nan_to_num(np.concatenate(ns).astype(F));N/=ln(N)[:,None]+1e-9
     _,u=np.unique(ys*SIZE+xs,return_index=True);ys,xs,q,N=ys[u],xs[u],q[u],N[u];M=p['inst'][0][0]
-    if p['f'] is not None:
+    if p['f'] is not None and not p.get('facet'):
         f,fd=p['f'],p['fd']
         for _ in range(2): q=q-np.nan_to_num(grad(f,q,.004)*np.clip(f(q),-.02,.02)[:,None])*.9
         g=grad(fd,q,.004);ok=(g*N).sum(1)>-.2;N=np.nan_to_num(np.where(ok[:,None],g,N));cv=np.nan_to_num(np.clip(curv(fd,q,.012)*.55+curv(fd,q,.035)*.45,-1,1))
