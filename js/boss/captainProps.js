@@ -108,6 +108,8 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
       const c = columns[i]; c.t += dt;
       const s = c.r / .7, up = Math.min(1, c.t / c.rise), e = 1 - (1 - up) ** 3;
       let y = groundY(c.x, c.z) - 3.6 * s * (1 - e);
+      // time is up: it sinks, and its wall goes with it (the wall used to stay behind, unseen, for the rest of the fight)
+      if (!c.gone && c.t >= c.life - .5) { c.gone = true; const j = circles.indexOf(c.collider); if (j >= 0) circles.splice(j, 1); }
       if (c.gone) { const k = Math.min(1, (c.t - (c.life - .5)) / .5); y -= 3.6 * s * k * k; }
       c.g.position.y = y + (up < 1 ? Math.sin(c.t * 60) * .03 : 0);
       if (c.t >= c.life) { scene.remove(c.g); columns.splice(i, 1); }

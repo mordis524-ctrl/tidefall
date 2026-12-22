@@ -4,13 +4,13 @@ export const ENEMIES={
   archer:{name:'Drowned Archer',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,
     // LOOK: tint can be a color or look overrides on the model (js/fx/enemyGlow.js): ghostly violet archers, apart from the teal sailors
     tint:{recolor:[{from:'#635b5c',to:'#7c6cc8',range:.24}],glow:{color:'#b9a0ff',strength:.5,pulse:.5,lo:.7,hi:.9,rim:.35},sparkles:{count:6,color:'#d8c8ff',size:.14,spread:.28}}},
-  captain:{name:'The Drowned Captain',hp:1875,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
+  captain:{name:'The Drowned Captain',hp:3000,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
   // Ice Caverns boss: a Meshy troll with an ice mace (js/iceMace.js). rig:'troll' = custom animation (js/trollMotion.js).
   // bossText = the lines the fight shows; crew = what the boss calls in when hurt.
-  iceTroll:{name:'The Frost Troll',hp:2250,hpW:0,spd:[2.1,2.1],dmg:18,dmgW:0,reach:3.3,atkCd:1.8,xp:450,size:2.4,boss:true,kbMul:0,model:'iceTroll',rig:'troll',
+  iceTroll:{name:'The Frost Troll',hp:4900,hpW:0,spd:[2.1,2.1],dmg:18,dmgW:0,reach:3.3,atkCd:1.8,xp:450,size:2.4,boss:true,kbMul:0,model:'iceTroll',rig:'troll',
     bossText:{rise:'The Frost Troll breaks free',crew:'Frozen sailors join the fight',final:'The ice cracks under him',tide:'Frost wave. Dodge (Space) through it'},crew:['sailor','archer']},
   // Ember Depths boss. STAND-IN look: the troll tinted molten with a magma mace, until the owner's Meshy fire boss arrives.
-  emberTyrant:{name:'The Forge Tyrant',hp:2500,hpW:0,spd:[2.2,2.2],dmg:18,dmgW:0,reach:3.2,atkCd:1.8,xp:500,size:2.4,boss:true,kbMul:0,model:'forgeTyrant',rig:'tyrant',weapon:'forgeHammer',bossScale:1.35,
+  emberTyrant:{name:'The Forge Tyrant',hp:5800,hpW:0,spd:[2.2,2.2],dmg:18,dmgW:0,reach:3.2,atkCd:1.8,xp:500,size:2.4,boss:true,kbMul:0,model:'forgeTyrant',rig:'tyrant',weapon:'forgeHammer',bossScale:1.35,
     bossText:{rise:'The Forge Tyrant heats up'},   // POLISH: his own entrance line (the generic one is "<name> rises!")
     // moves: [Meshy clip, from s, to s, hit at s, speed] per kit move (js/fire/tyrantMotion.js); W is stretched to land on the cone
     moves:{Q:['crouch_pull_and_throw',3.2,4.6,3.95,1.5],W:['reaping_swing',1.6,3.7,3.05],E:['charged_ground_slam',.7,2.7,1.95,1.25],R:['charged_spell_cast',0,2.7,1.9],

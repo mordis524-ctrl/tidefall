@@ -200,7 +200,7 @@ export function createIceGiant(env) {
     if (pendingR) return 'R';
     if (e.phase >= K.E.fromPhase && c.E <= 0) return 'E';
     if (d < K.W.range && c.W <= 0) return 'W';
-    if (d < K.Q.range && d > 3.5 && c.Q <= 0) return 'Q';
+    if (d < K.Q.range && c.Q <= 0) return 'Q';
     if (d > K.charge.minRange && c.charge <= 0) return 'charge';
     return null;
   }
