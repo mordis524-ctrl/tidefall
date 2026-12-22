@@ -1,0 +1,16 @@
+{
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "swim": {
+      "seconds": 1.75,
+      "loop": true
+    },
+    "huff": {
+      "seconds": 2.5,
+      "loop": false
+    }
+  }
+}
