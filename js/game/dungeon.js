@@ -7,7 +7,7 @@ import { ENEMIES } from '../data/enemies.js';
 import { rollTidestone, stoneName } from '../data/tidestones.js';
 import { giveStone } from '../stones/stoneRules.js';
 import { chestGold, enemyLevel } from '../scaling.js';
-import { RUNS } from '../data/runs.js';
+import { ELITE_ROOM, RUNS } from '../data/runs.js';
 import { layoutRun } from '../runs/runLayout.js';
 import { pickRun } from '../runs/runPicker.js';
 import { createRunDirector } from '../runs/runDirector.js';
@@ -27,11 +27,14 @@ export function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,f
   for(let i=0;i<(L.potions||0);i++)dropPotion(x+R(-1.4,1.4),z+R(.9,1.6));
   if(G.hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
   G.saveSoon=true;}
+// ELITE ROOM: an enemy spawned in a run's elite room is a little softer than the same enemy elsewhere (numbers in js/data/runs.js).
+function soften(e){const m=ELITE_ROOM[e.elite||e.rare?'elite':'normal'];
+  e.max=e.hp=Math.max(1,Math.round(e.max*m.hp));e.def.dmg=Math.max(1,Math.round(e.def.dmg*m.dmg));if(e.def.specialScale)e.def.specialScale*=m.dmg;}
 export const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
   const d=createRunDirector({run:RUN_DEF,layout,arena:ARENA,/* LEVEL WALLS: the same arena as the walk fence (js/world.js) */colliders:circles,rng,looks,hooks:{
     heroPos:()=>player.position,
     teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;G.moving=false;st.target=null;},
-    spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first, never both */burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
+    spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first, never both */if(o.room==='elite')soften(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
     alive:()=>enemies.filter(e=>!e.dead).length,setWave:n=>{G.wave=n;},
     banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!G.boss&&!G.bossBeaten)spawnBoss();},

@@ -32,6 +32,13 @@ export const SLOT_RULES = {
   maxWaves: { 1: 2 },              // the first room never plays more than two waves
   extra: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 1 },   // enemies added to every wave, by slot level
 };
+// ELITE ROOMS (owner, Dec 21: 10 to 15% softer, so the boss is the hardest fight of the dungeon). Everything that spawns in a
+// run's elite room gets its health and damage multiplied by these; elites and rares met anywhere else keep their full numbers
+// (js/data/elites.js). The elites give up less than the normal enemies around them, so they still stand well above them.
+export const ELITE_ROOM = {
+  elite: { hp: .94, dmg: .94 },     // x4 health and x1.5 damage become x3.76 and x1.41
+  normal: { hp: .95, dmg: .85 },
+};
 const PLAN = ['fight', 'fight', 'fight|horde', 'fight|horde?', 'elite', 'treasure', 'boss'];
 
 export const RUNS = {
