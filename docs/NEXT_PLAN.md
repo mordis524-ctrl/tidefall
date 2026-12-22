@@ -10,7 +10,7 @@ The eight questions are answered and the small approved changes are live (top en
 4. Only bosses get tougher against an over-leveled hero. DONE.
 5. All bosses get a "hard and fun" pass later, after the owner has played them.
 6. Keep stones slate and gulls painted. DONE.
-7. **Zone titles:** big on the first visit, a small quick version after. Letters made in Blender, movement in code. ChatGPT is making them on `chat/zone-titles` for Claude to review and connect.
+7. **Zone titles:** big on the first visit, a small quick version after. Letters made in Blender, movement in code. **Claude makes them now** (owner, Dec 22), not ChatGPT: Applebell Green, Bellwake Vale, Drowned Keep, Ice Caverns, Ember Depths.
 8. New names Puffer Gunner and Plunder Crab. DONE.
 9. **Bellringer, Cometwick, The Wink Between, Pocket Parade** come from a secret quest per class: docs/EPIC_ITEMS.md. Needs a quest system, so after co-op, with the story work.
 10. Thinner, even outline. DONE.

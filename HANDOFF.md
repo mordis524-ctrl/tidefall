@@ -1,5 +1,16 @@
 # Handoff
 
+## 2026-12-22 (late afternoon) - Claude (Opus 5.6): co-op shows your friend's real upgrades, Undying Tide ends
+- **Upgraded looks, both ways:** Tidal Cleave's wave, Rending Cleave's bleed, Eye of the Storm, Earthshaker's cracks, Aftershock, Riptide Roll, Tidestone and stoneword effects, Undertow's shield and the weapon glow. Ability size and rank now come from the friend's hero (before, your own were used). `js/coop/sharedLooks.js`.
+- **Looks only:** the friend's screen never hits. Checked with five sturdy enemies: the damage the guest dealt and the health lost at the host match exactly (28,014 and 28,014).
+- **Test it:** https://mordis524-ctrl.github.io/tidefall/?coop&strong (the host opens this, the friend only needs the code). Level 30 heroes, a different stoneword each, one weapon per stoneword in the Bag. Never saved.
+- `COOP.build` is 2: both players must refresh.
+- **Undying Tide** protects for 1 second (`protect` in js/data/souls.js), then ends. The only solo change.
+- **Checked:** `tools/coop/looks.mjs` (new), `tools/coop/rules.mjs` (17 of 17; egg drops are off in it now, because a hatch popup covered the boss chest at random), whole bot runs for two at level 1 and level 30, solo bots give the same results as before, no page errors. Wildfire and Thunderspin were seen on screen; Frostbite Edge, Undertow and Stormcaller's Crown use the same path but were not looked at in co-op.
+- **Found, NOT fixed (it changes damage, so the owner decides):** for the player who JOINS, Rending Cleave's bleed does no damage and Cyclone pulls nobody (measured: host 334 bleed damage and 3.3 m of pull, guest 0 and 0). The host's browser owns the enemies and never hears about either. Fix: send the bleed ticks as hits and the pull like `slow`.
+- **Left out on purpose:** souls and pets.
+- **Next:** zone titles, Claude's job now (ChatGPT never pushed a `chat/zone-titles` branch), after the owner's go.
+
 ## 2026-12-22 (late afternoon) - Claude (Opus 5.6): ChatGPT's eight weapons reviewed and live, Vesperlock reviewed (files only)
 - **Reviewed `chat/blender-weapons-boss`:** clean, only new files, based on the latest main, nothing paid. My scores: Moon Staff 9.3, Crystal Staff 9.2, Ember Wand 9.2, Dagger 9.2, Kris 9.1, Stiletto 9, Wand 9, Staff 8.7 (its big cap hides the lit cottage window when the staff points at you).
 - **Weapons are in the game:** eight rows in `NEW_ARMS` and eight switches in `NEW` (js/data/newLooks.js). They keep the old ids, so `false` or `&old=staff` brings a Meshy model back. Staff shortened to 1.5 m, Crystal Staff to 1.68; `fx` moved so stoneword effects cover the whole head or blade. Card pictures drawn (`node tools/item-pictures.mjs <ids>` now draws only the ones named).
