@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-21 — ChatGPT • Drowned Keep look pass (chat/keep-look, for Claude)
+
+- Worn slate, moss, scallops and tide glints, clumped salt meadow, mossy rocks with wave-following foam, shaded masonry, barnacles, flowering vines and gate lamps. Tune in `js/data/keepLooks.js`. A pearl shell crowns an existing Barnacle Court column and a wheel sits on the Old Pier barrels. No new lights or obstacles.
+- **Camera ratings /10** — paving 6.5→9, grass and flowers 4→9, tidal/shore/room rocks 5→8.5, walls 6→9, broken walls 6→9, gate 7→9, towers 7→9, Barnacle Court 6→9, Old Pier 6→9.
+- **Draw calls** from 7af05fd to this branch. Matched Chromium 1280×720, normal zoom, frozen before waves, full frame including shadows and post. Seed 123 room centers in order — Outer Rocks 124→129, Lantern Quay 124→129, Kelp Shallows 148→151, Barnacle Court 234→219, Old Pier 396→340, courtyard (0,0) 408→355. North arch 457→390. Separate shoreRocks test at (30,22) 379→302. Other rooms on seed 0 — Drowned Steps 116→121, Sea Wall 124→129, Wreckers' Landing 127→136, Tide Altar 185→178, Smugglers' Nook 397→341. Seed 1 — Fallen Colonnade 106→111.
+- `node tools/check-runs.mjs` passed. All five zones loaded without console errors. Same colliders, walk polygons and next zone random roll on all three seeds. The Captain's warning stayed distinct over the compass.
+- **Needs owner review** — try `?play&zone=drownedKeep&seed=123` for the pearl and wheel, then `&room=boss` for the gate. After two passes the repeated rock profile still shows in clusters. Peak draw-call increase was 7.1%, but triangles rose up to 23.4% in Kelp Shallows. Check spawn stutter on PC during a fight. These were scenery measurements.
+
 ## 2026-12-21 (night) - Claude (Opus 5.6): Gladiator third-hit combo merged
 - **Gladiator and Champion: every third basic attack in a row hits for 1.6x** with a big gold and crimson finisher, its own number and sound; a twinkle on the weapon says the next one is big. Tune it at the top of `js/data/combos.js`. Works in both movement modes; other forms unchanged.
 - **Needs owner review:** sound volume, shake strength, whether the star hides small enemies too much. Not tested with a dual-wield pair or Tidestones.
