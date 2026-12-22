@@ -16,12 +16,14 @@
 //             through js/data/classPaths.js)
 //   blurb     one line for the branch picker
 
+import { NEW } from './newLooks.js';
 import { comboText } from '../comboRules.js';   // COMBO: the sentence is written from js/data/combos.js
 
 // MINIONS: Q Raise Skeleton, W Bone Rush, E Bone Armor, R Army of the Dead (js/data/abilityUpgrades.js)
 const NECRO_KIT = { Q: 'raiseSkeleton', W: 'boneRush', E: 'boneArmor', R: 'armyOfTheDead' };
 const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: null, kit: null, powers: [], ...extra });
 
+const MAGE_BODY = NEW.mage ? 'heroMage' : 'heroMRobe';   // NEW LOOKS: the Comet Mage's switch is in js/data/newLooks.js
 export const CLASS_LINES = {
   warrior: {
     name: 'Warrior', gender: 'm',
@@ -57,12 +59,12 @@ export const CLASS_LINES = {
   },
   mage: {
     name: 'Mage', gender: 'm',
-    start: form('mage', 'Mage', 'heroMRobe'),
+    start: form('mage', 'Mage', MAGE_BODY),
     branches: {
       pyromancer: { name: 'Pyromancer', blurb: 'Fire that spreads, lingers and burns everything down.',
-        advanced: form('pyromancer', 'Pyromancer', 'heroMRobe'), evolved: form('infernoLord', 'Inferno Lord', 'heroMRobe') },
+        advanced: form('pyromancer', 'Pyromancer', MAGE_BODY), evolved: form('infernoLord', 'Inferno Lord', MAGE_BODY) },
       frostweaver: { name: 'Frostweaver', blurb: 'Slows, freezes and shatters; the battlefield turns to ice.',
-        advanced: form('frostweaver', 'Frostweaver', 'heroMRobe'), evolved: form('winterSovereign', 'Winter Sovereign', 'heroMRobe') },
+        advanced: form('frostweaver', 'Frostweaver', MAGE_BODY), evolved: form('winterSovereign', 'Winter Sovereign', MAGE_BODY) },
     },
   },
   summoner: {

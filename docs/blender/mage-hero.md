@@ -1,5 +1,15 @@
 # Comet Mage · Blender hero test
 
+> **Dec 22, Claude's rebuild (this is what `mage.glb` holds now).** Re-sculpted and repainted with the method of `tools/blender-kit` (crab, chest): `python3 tools/blender-heroes/sculpt/build.py` (pip install bpy scikit-image xatlas scipy opencv-python-headless pillow; about 75 s). It writes the model with its moves, the dye map and the hair map.
+> - Kept from ChatGPT's build: the Summoner skeleton match, the split skirt panels and their fitted weights (`skirt.py`), this test page, the drawn face taken from the reference.
+> - New: hair as one swept mass with flat flame locks, face and neck without seams, shoulder caps that grow out of the robe, sleeves, sash, boots and soles as clean rings, all paint. Body, boots and hands are a size chunkier for the game camera.
+> - 13,936 triangles, one 1024 picture, one material, 1.4 MB with six moves. Dyeing the robe keeps the galaxy.
+> - Try him in the game: add `&cls=mage&new=mage` to a link. Switch: `mage` in js/data/newLooks.js (off until the owner says yes).
+> - Do NOT run `tools/blender-heroes/mage.py` or `finish.py`: they write ChatGPT's first version over this one.
+> - Still visible: the front opening makes a pointed arch while he stands still (it comes from the weights that keep his legs inside the robe when he runs), and flat bands of shade on the cheek very close up.
+>
+> Everything below describes ChatGPT's first version.
+
 **Ready for art review.** The longer hem now follows the full run without the calf and boot contacts measured in the first build. The best test is Running from the side, followed by Game and Back. The live Mage has not changed.
 
 ## Open the comparison

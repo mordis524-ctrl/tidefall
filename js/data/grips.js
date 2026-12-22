@@ -44,6 +44,7 @@ export const GRIP_DEFAULTS = {
   // FIRE: the forge hammer in the Forge Tyrant's and the Basalt Brute's hands (enemy models use the same per-model grips).
   // The owner's Summoner staff grip (Grip Editor, 2026-12-20): every staff on the Summoner model and its forms.
   models: { heroSummoner: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },
+    heroMage: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },   // same skeleton as the Summoner
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },
     basaltBrute: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.15 } } } },
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },

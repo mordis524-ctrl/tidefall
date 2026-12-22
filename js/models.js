@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
-import {NEW_MODELS} from './data/newLooks.js';
+import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
@@ -36,6 +36,10 @@ const MODELS={
       ab_wide:['mage_soell_cast_1',.6,1.7],ab_charge:['Charged_Spell_Cast',.45,2.15]},
     abilities:{briarLash:['ab_ground',.6],packSignal:['ab_point',.6],guardianBond:['ab_wide',.7],wildheartBloom:['ab_charge',1.2],
       raiseSkeleton:['ab_ground',.6],boneRush:['ab_point',.55],boneArmor:['ab_wide',.7],armyOfTheDead:['ab_charge',1.2]}},
+  // COMET MAGE (Blender, Dec 22; tools/blender-heroes/sculpt): switch `mage` in js/data/newLooks.js, off for now (?new=mage)
+  heroMage:{url:'assets/models/blender/heroes/mage.glb',height:2.03,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},idleArms:{down:20,spread:8},spellClips:1,
+    cuts:{slash:['mage_soell_cast',.2,.75],ab_ground:['mage_soell_cast_2',.85,1.75],ab_point:['mage_soell_cast',.6,1.5],ab_charge:['Charged_Spell_Cast',.45,2.15]},
+    abilities:{firebolt:['ab_point',.55],frostNova:['ab_ground',.6],stormfall:['ab_charge',1.2]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
@@ -60,7 +64,7 @@ const MODELS={
 Object.assign(MODELS,NEW_MODELS);
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 const gltfLoader=new GLTFLoader();
 const asked=new Set();
 function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}

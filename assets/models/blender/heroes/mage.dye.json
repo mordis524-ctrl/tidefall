@@ -3,20 +3,20 @@
   "size": 1024,
   "zones": {
     "main": {
-      "lum": 0.03657,
-      "share": 0.4352,
-      "color": "#2a3667"
+      "lum": 0.07807,
+      "share": 0.2204,
+      "color": "#293876"
     },
     "trim": {
-      "lum": 0.45437,
-      "share": 0.0591,
-      "color": "#d3aa61"
+      "lum": 0.51434,
+      "share": 0.0408,
+      "color": "#dc9f3f"
     },
     "metal": {
-      "lum": 0.27667,
-      "share": 0.0829,
-      "color": "#b68940"
+      "lum": 0.26209,
+      "share": 0.0263,
+      "color": "#b06b20"
     }
   },
-  "note": "dyemap.py with zone corrections by UV island. RGB = cloth, braid, brass."
+  "note": "Painted by tools/blender-heroes/sculpt/build.py. RGB = cloth, braid, brass."
 }

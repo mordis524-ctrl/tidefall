@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-22 (afternoon) - Claude (Opus 5.6): the Comet Mage, ChatGPT's build reviewed and rebuilt
+- **Reviewed `chat/blender-mage`:** clean, only new files, no errors. Skeleton match, robe weights and test page are good and kept. The look was under the owner's 9: loose hair locks with gaps, a boxy neck, shoulder pads standing off the body, streaky cloth.
+- **Rebuilt him** at the owner's request ("fix it yourself"): `tools/blender-heroes/sculpt/` (how-to in docs/blender/mage-hero.md). Same file names, so the test page shows the new one.
+- **The live Mage has NOT changed.** `mage: false` in js/data/newLooks.js. `?new=mage` (new, the opposite of `?old=`) shows him. When the owner says yes: set it to true. He then covers all five Mage forms until they get their own bodies.
+- **Hooked up in js/models.js `heroMage`:** own casts for Firebolt, Frost Nova and Stormfall, the Summoner's staff grip (same skeleton), dyes and hair color.
+- **Checked:** practice room and Keep wave 3 with a staff, basic attack and all four spells; 8 steps of the run and 16 of the casts; dye test; 9 other pages and the co-op rules still clean.
+- Test: https://mordis524-ctrl.github.io/tidefall/blender-hero-test.html
+  https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=mage&new=mage&gear=Crystal%20Staff
+
 ## 2026-12-22 (morning) - Claude (Opus 5.6): two-player co-op test, first try
 - **Play it:** https://mordis524-ctrl.github.io/tidefall/?coop . One player presses Host and gets a 5-letter code (or copies a link), the other presses Join. Two Warriors, the Drowned Keep, room 1 through the Captain. Test heroes, never saved. Solo play is untouched.
 - **How it connects:** browser to browser (WebRTC, PeerJS 1.5.5 in js/vendor/). The free PeerJS service introduces the two by code, and its built-in relay is there for networks that block direct connections. No server of ours, no account, $0. The host's browser runs rooms, enemies and the boss (js/coop/, js/game/coopGame.js, js/game/coopFoes.js). This replaces the Node server idea in docs/MULTIPLAYER_PLAN.md for the test.

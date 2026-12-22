@@ -2,6 +2,8 @@
 // TO SWITCH ONE BACK TO ITS OLD MODEL: change its `true` to `false` in NEW. That is the only line to touch.
 // To compare without changing anything: add &old=captain,crab (or &old=all) to a game link.
 export const NEW = {
+  // heroes
+  mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer
@@ -24,7 +26,8 @@ export const NEW = {
   tidestones: true,     // the five gem pictures, one per rank
 };
 {
-  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('old') : null;
+  const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
+  if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }
 
