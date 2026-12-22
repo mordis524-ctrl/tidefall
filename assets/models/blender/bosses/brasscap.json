@@ -1,0 +1,48 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 2.67,
+   "loop": true,
+   "note": "sniffs the air, drill ticking over"
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "note": "heavy waddle, one step cycle is 1 s"
+  },
+  "attack": {
+   "seconds": 1.2,
+   "loop": false,
+   "hit": 0.5,
+   "note": "big claw swipe"
+  },
+  "groundbreak": {
+   "seconds": 2.2,
+   "loop": false,
+   "hit": 1.3,
+   "note": "both claws into the ground"
+  },
+  "burrow": {
+   "seconds": 2.6,
+   "loop": false,
+   "hit": 1.47,
+   "note": "dives under (gone by 0.7 s), bursts out at 1.45 s. The clip moves him itself"
+  },
+  "aftershock": {
+   "seconds": 2.47,
+   "loop": false,
+   "hit": 1.37,
+   "note": "leaps and drives the drill straight down"
+  },
+  "roar": {
+   "seconds": 2.4,
+   "loop": false,
+   "note": "entrance: claws up, star nose flares, drill screams"
+  },
+  "stunned": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "dizzy, drill stopped"
+  }
+ }
+}

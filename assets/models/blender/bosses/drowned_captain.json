@@ -1,0 +1,104 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 3.33,
+   "loop": true,
+   "note": "chest out, anchor on his shoulder, the ship riding the swell"
+  },
+  "walk": {
+   "seconds": 1.13,
+   "loop": true,
+   "note": "a swaggering march, peg leg and boot"
+  },
+  "attack": {
+   "seconds": 1.33,
+   "loop": false,
+   "hit": 0.57,
+   "note": "anchor sweep, the melee swing"
+  },
+  "anchor_throw": {
+   "seconds": 1.87,
+   "loop": false,
+   "hit": 0.8,
+   "note": "winds up and hurls: leaves his hand at 0.8 s, lands at 1.25 s. The game hides this anchor and flies its own, chain included"
+  },
+  "anchor_yank": {
+   "seconds": 0.6,
+   "loop": true,
+   "note": "flying in, dragged by the chain (loop while he moves)"
+  },
+  "anchor_wrench": {
+   "seconds": 2.6,
+   "loop": false,
+   "hit": 1.8,
+   "note": "three heaves, then it pops free: 2.2 s of free hits"
+  },
+  "tide_surge": {
+   "seconds": 3.67,
+   "loop": false,
+   "hit": 2.4,
+   "note": "draws the sea up slowly, then throws it forward at 2.4 s"
+  },
+  "call_the_crew": {
+   "seconds": 1.8,
+   "loop": false,
+   "hit": 0.53,
+   "note": "swings the lantern overhead and stamps his peg leg on the deck three times"
+  },
+  "broadside": {
+   "seconds": 5.73,
+   "loop": false,
+   "hit": 1.8,
+   "note": "anchor to the sky, then three orders to fire: 1.8, 3.3 and 4.8 s"
+  },
+  "salute": {
+   "seconds": 3.0,
+   "loop": false,
+   "note": "stands to attention for his ship: 3 s of free hits"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "note": "entrance: anchor and lantern high, a storm in his sails"
+  },
+  "stunned": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "seasick: the ship pitches hard, he leans on the anchor"
+  }
+ },
+ "weapons": [
+  {
+   "file": "drowned_captain_anchor.glb",
+   "bone": "weapon",
+   "length": 2.9,
+   "grip": -0.18,
+   "dir": [
+    -0.3813,
+    0.8228,
+    -0.4214
+   ],
+   "face": [
+    -0.9,
+    -0.2,
+    0.35
+   ]
+  },
+  {
+   "file": "drowned_captain_lantern.glb",
+   "bone": "lantern",
+   "length": 1.05,
+   "grip": 0.455,
+   "dir": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "face": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

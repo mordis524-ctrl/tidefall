@@ -1,0 +1,78 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 3.33,
+   "loop": true,
+   "note": "heavy breathing, the whole mountain rises and falls"
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "note": "ground-shaking stride, the peak lags behind"
+  },
+  "attack": {
+   "seconds": 1.4,
+   "loop": false,
+   "hit": 0.6,
+   "note": "one-handed swat, the melee swing"
+  },
+  "spike_trail": {
+   "seconds": 2.4,
+   "loop": false,
+   "hit": 0.9,
+   "note": "rips the hammer through the ground so the spikes run out ahead of him"
+  },
+  "hammer_slam": {
+   "seconds": 5.0,
+   "loop": false,
+   "hit": 1.2,
+   "note": "overhead slam at 1.2 s, then the hammer is stuck: he tugs at it until 4.2 s"
+  },
+  "icefall": {
+   "seconds": 2.0,
+   "loop": false,
+   "hit": 0.8,
+   "note": "pounds the hammer butt twice and roars at the ceiling; the mountain shakes"
+  },
+  "avalanche": {
+   "seconds": 7.0,
+   "loop": false,
+   "hit": 2.8,
+   "note": "leaps (off the ground from 0.6 s), lands with the glacier at 2.8 s, then 4 s of dizzy swaying. The game adds the big height itself"
+  },
+  "charge": {
+   "seconds": 2.4,
+   "loop": false,
+   "hit": 0.73,
+   "note": "paws the ground for 0.75 s, then runs head-down until 2 s"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "note": "entrance: rises, roars, the mountain rumbles"
+  },
+  "stunned": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "dizzy, leaning on nothing"
+  }
+ },
+ "weapons": [
+  {
+   "file": "frost_troll_hammer.glb",
+   "bone": "weapon",
+   "length": 3.2,
+   "grip": -0.259,
+   "dir": [
+    -0.3404,
+    0.891,
+    0.3003
+   ],
+   "face": [
+    -0.25,
+    -0.3,
+    1.0
+   ]
+  }
+ ]
+}
