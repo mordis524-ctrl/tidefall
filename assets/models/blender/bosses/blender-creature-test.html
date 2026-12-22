@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- BLENDER CREATURE TEST: new boss files beside the ones they replace, with the game's own shader, outline, light and camera. No game code is changed.
+  Serve the repo and open assets/models/blender/bosses/blender-creature-test.html with:
+  ?f=brasscap.glb:4.8          new models: file (in this folder) : height in metres. Several with commas.
+  &old=basaltBrute:4.81        game models to compare with: id in js/models.js : height in metres
+  &clip=burrow &t=.8           clip and second (leave t out to play it)   &yaw=.4 turn   &gap=6 metres between them
+  &zoom=1                      1 = the real game distance   &cam=x,y,z,tx,ty,tz&fov=30 a free camera   &hero=1 adds the Warrior for size -->
+<meta charset=utf-8><base href="../../../../"><style>body{margin:0;overflow:hidden;background:#231d52}canvas{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {renderer,scene,camera,sun,M,toonOf,outlineSkinned,OL_WIDTH} from './js/core.js';
+import {actorMaterial} from './js/graphics/actors.js';
+import {MODELS,spawnModel,gltfLoader} from './js/models.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const q=new URLSearchParams(location.search),num=(k,d)=>q.has(k)?+q.get(k):d;sun.position.set(-7,14,9);
+const floor=new T.Mesh(new T.PlaneGeometry(120,120).rotateX(-Math.PI/2),toonOf(M.floor));floor.receiveShadow=true;scene.add(floor);
+if(q.has('plain')){floor.material=new T.MeshStandardMaterial({color:q.get('plain')?'#'+q.get('plain'):'#5a5480'});}
+const actors=[],here='assets/models/blender/bosses/';
+const list=(q.get('f')||'').split(',').filter(Boolean).map(s=>{const[u,h]=s.split(':');return{url:here+u,h:+h||3};});
+const olds=(q.get('old')||'').split(',').filter(Boolean).map(s=>{const[k,h]=s.split(':');return{key:k,h:+h||3};});if(q.has('hero'))olds.push({key:'heroWarrior',h:1.9});
+async function fresh(o){const g=await gltfLoader.loadAsync(o.url),s=g.scene;   // exactly what js/models.js does to a model
+  s.traverse(m=>{if(m.isMesh){m.material=toonOf(m.material);if(m.material.map){m.material.emissiveMap=m.material.map;m.material.emissive.set(0x5a5a5a);}m.castShadow=true;m.frustumCulled=false;}});
+  const b=new T.Box3().setFromObject(s),k=o.h/(b.max.y-b.min.y);s.traverse(m=>{if(m.isSkinnedMesh)actorMaterial(m.material);});s.scale.setScalar(k);s.position.y=-b.min.y*k;
+  const r=new T.Group();r.add(s);outlineSkinned(s);const mx=new T.AnimationMixer(s),acts={};for(const c of g.animations)acts[c.name.toLowerCase()]=mx.clipAction(c);return{root:r,mixer:mx,acts};}
+async function old(o){for(let i=0;i<600;i++){const d=MODELS[o.key];if(d.ready){const m=spawnModel(o.key),r=new T.Group();r.add(m.body);m.body.scale.setScalar(o.h/d.height);return{root:r,mixer:m.mixer,acts:m.acts,old:1};}await new Promise(r=>setTimeout(r,50));}}
+for(const o of list)actors.push(await fresh(o));for(const o of olds)actors.push(await old(o));
+const gap=num('gap',6);actors.forEach((a,i)=>{a.root.position.x=(i-(actors.length-1)/2)*gap;a.root.rotation.y=num('yaw',0);scene.add(a.root);a.mixer.stopAllAction();});
+const z=num('zoom',1);if(q.get('cam')){const c=q.get('cam').split(',').map(Number);camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);}else{camera.position.set(0,12.5*z,9.5*z);camera.lookAt(0,1,0);}
+if(q.has('fov')){camera.fov=num('fov');camera.updateProjectionMatrix();}
+const dist=()=>OL_WIDTH.value=.0045*Math.min(1,Math.max(.35,(camera.position.length()-1.5)/7.5));dist();
+let cur='';const pose=(name,t)=>{for(const a of actors){const k=a.old?(a.acts[name]?name:a.acts.idle?'idle':a.acts.walking?'walking':Object.keys(a.acts)[0]):(a.acts[name]?name:'idle');for(const n in a.acts)if(n!==k)a.acts[n].stop();const c=a.acts[k];if(!c)continue;if(!c.isRunning())c.reset().play();c.paused=false;c.setLoop(T.LoopRepeat);c.time=0;a.mixer.setTime(Math.min(t,c.getClip().duration-.001));}cur=name;};
+const comp=new EffectComposer(renderer);comp.addPass(new RenderPass(scene,camera));comp.addPass(new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.6,.55,.88));comp.addPass(new OutputPass());
+const draw=()=>comp.render();
+globalThis.tf={T,scene,camera,actors,pose,draw,dist,renderer,clips:actors[0]?Object.fromEntries(Object.entries(actors[0].acts).map(([k,a])=>[k,a.getClip().duration])):{},shot(n,t,ql=.9){pose(n,t);draw();return renderer.domElement.toDataURL('image/jpeg',ql);}};
+const clip=q.get('clip')||'idle';if(q.has('hold')||q.has('t')){pose(clip,num('t',0));draw();draw();}else{const ck=new T.Clock();let t=0;(function loop(){requestAnimationFrame(loop);t+=ck.getDelta();pose(clip,t%(actors[0]?.acts[clip]?.getClip().duration||1));draw();})();}
+globalThis.done=1;
+</script>
