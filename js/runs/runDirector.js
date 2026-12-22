@@ -64,7 +64,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     const R = rooms[i], h = hooks.heroPos();
     const far = R.spawns.filter(([x, z]) => Math.hypot(x - h.x, z - h.z) > 5.5), pool = far.length ? far : R.spawns;
     const [x, z] = pool[Math.floor(rng() * pool.length)];
-    hooks.spawn(q.type, x + (rng() - .5) * 1.6, z + (rng() - .5) * 1.6, { elite: q.elite });
+    hooks.spawn(q.type, x + (rng() - .5) * 1.6, z + (rng() - .5) * 1.6, { elite: q.elite, room: R.type });
   }
 
   // ---------- per frame ----------
