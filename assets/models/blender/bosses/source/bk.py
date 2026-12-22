@@ -190,6 +190,9 @@ def solve(cl):
                     else: D[e]=tr(*tg)@SS@R@tr(*(-PIV[e]))
                     continue
                 B=Dp@M
+                if b+'.abs' in c:   # (weight, x, y, z, tilt x): pull this bone to a place in the world, whatever its parent does
+                    from scipy.spatial.transform import Rotation as Ro,Slerp
+                    a=c[b+'.abs'];wt=float(np.clip(a[0],0,1));k=scl(B);ax=AXIS.get(b,np.eye(4))[:3,:3];r1=Ro.from_matrix(B[:3,:3]/k);r2=Ro.from_matrix(rot('x',a[4])[:3,:3]@ax.T);r=Slerp([0,1],Ro.concatenate([r1,r2]))(wt).as_matrix()*k;ce=(B@np.array([*pv,1]))[:3]*(1-wt)+np.array(a[1:4])*wt;B=np.eye(4);B[:3,:3]=r;B[:3,3]=ce-r@pv
                 if b in S:
                     _,q0,fr,dm,lim,gr=S[b];h=lambda x:(B@np.array([*x,1.]))[:3];p=h(pv);r=h(q0)-p;Ln=np.linalg.norm(r)
                     tgt=r/Ln+np.array([0,0,-gr])+(c['_wind'] if '_wind' in c else 0);tgt=p+tgt/np.linalg.norm(tgt)*Ln
@@ -207,3 +210,12 @@ HOLD={};FOLLOW={};AXIS={};STICK=set()    # HOLD[end]=(bone,point): this hand sta
 def _fr(a,b,pole):
     x=np.asarray(b,float)-a;x/=np.linalg.norm(x)+1e-12;y=np.cross(pole,x);y/=np.linalg.norm(y)+1e-9;m=np.eye(4);m[:3,0]=x;m[:3,1]=y;m[:3,2]=np.cross(x,y);m[:3,3]=a;return m
 def _ax(R): m=np.eye(4);m[:3,:3]=np.asarray(R)[:3,:3]/scl(np.asarray(R));return m
+def stars(q,N,size,r0,r1,seed=0,dens=1.,pw=.62):   # painted four-point stars: 1 inside
+    g=np.random.default_rng(seed);lo=q.min(0);hi=q.max(0);n=int(np.clip(np.prod(hi-lo+size)/size**3*dens,8,30000));pt=(lo+g.random((n,3))*(hi-lo)).astype(F);d,i=cKDTree(pt).query(q,workers=-1)
+    r=q-pt[i];ax=np.abs(N).argmax(1);a=np.where(ax==0,r[:,1],r[:,0]);b=np.where(ax==2,r[:,1],r[:,2]);v=(np.abs(a)**pw+np.abs(b)**pw)**(1/pw);R=(r0+g.random(n)**2.2*(r1-r0))[i];return ss(R*1.15,R*.8,v)
+def quad(o,f,n,L=.42,st=.62,lift=.32,ph=(0,.5,.75,.25),legs=('ffL','ffR','hfL','hfR'),turn=-30):   # four-beat walk: writes foot targets into o
+    for k,p in zip(legs,ph):
+        a=(f/n+p)%1
+        if a<st: y=-L/2+L*a/st;z=0;r=0
+        else: u=(a-st)/(1-st);e=u*u*(3-2*u);y=L/2-L*e;z=lift*np.sin(PI*u)**.9;r=turn*-np.sin(PI*u)
+        o[k+'.w']=(0,y,z);o[k]=(r,0,0)
