@@ -1,7 +1,7 @@
 export const finds=[
   {id:'mail',at:[-25,105],name:'The paper flotilla',
     line:'A letter in a sail · “From here go north. I left your wages between three copper foxes.”'},
-  {id:'foxes',at:[-24,69],name:'The ferryman’s back pay',line:'A tin of coins lies under the moss.',
+  {id:'foxes',at:[-24,69],name:'The toll keeper’s back pay',line:'A tin of coins lies under the moss.',
     gift:{gold:[85,105],potions:1}},
   {id:'steps',at:[-63,37],name:'The honeycomb scale',hint:'Walk from one light to two, then three.',
     line:'A three-note chord shakes loose a Tidestone.',gift:{gold:[14,26],stones:1}},

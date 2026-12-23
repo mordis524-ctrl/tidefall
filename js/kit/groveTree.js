@@ -7,13 +7,15 @@
 // Colors: js/data/treeLooks.js (GROVE_TREE). Batched through put() like the green tree, so 60 copies stay cheap.
 // Zone piece: { type:'groveTree', x, z, seed?, ramp? (index into GROVE_TREE.leaves), fruit?:true, fallen?:true,
 // density?:1 (leaf cards per clump; ~.6 is plenty for far background rows) }.
-// Not used by any live zone yet (prototype, see look-test.html).
+// In Applebell Green with ?new=groveTree (switch in js/data/newLooks.js, off for now). size: 1 = full grown.
 import * as T from 'three';
 import {makeTex, mulberry32, toonOf, sunDir} from '../core.js';
 import {put, shapes, paints} from './pieces.js';
+import {prepareGardenCards} from './townLook.js';   // the painted 5-petal flower cards
 import {GROVE_TREE as LOOK} from '../data/treeLooks.js';
 
 const tau=Math.PI*2;
+const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 // Crown clumps in tree space: x, y, z, radius. The top clump is last.
 const CLUMPS=[[-1.2,3.3,.35,1.05],[-.75,3.62,-.9,1],[.5,3.82,-.98,1.05],[1.25,3.38,-.15,1],
   [.82,3.42,.95,.95],[-.3,3.36,1.08,.95],[-.05,4.3,-.05,1.15]];
@@ -92,13 +94,22 @@ function paintRosette(g,s){
   }
 }
 
+// An apple with its shine painted in: brightest where the sun hits, darker underneath.
+function appleGeometry(){
+  const g=new T.SphereGeometry(1,12,8),n=g.attributes.normal,col=[];
+  for(let i=0;i<n.count;i++){
+    const lit=n.getX(i)*sunDir.x+n.getY(i)*sunDir.y+n.getZ(i)*sunDir.z,v=.62+.45*smooth(-.6,.7,lit)+1.5*smooth(.86,.99,lit);
+    col.push(v,v,v);
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g;
+}
 let ready=false;
 function prepare(){
-  if(ready)return;ready=true;
+  if(ready)return;ready=true;prepareGardenCards();
   const trunk=barkGeometry(),hull=trunk.clone(),hp=hull.attributes.position,hn=hull.attributes.normal,v=new T.Vector3(),n=new T.Vector3();
   for(let i=0;i<hp.count;i++){v.fromBufferAttribute(hp,i).addScaledVector(n.fromBufferAttribute(hn,i),.022);hp.setXYZ(i,v.x,v.y,v.z);}
-  Object.assign(shapes,{groveTrunk:trunk,groveTrunkHull:hull,groveSpray:new T.PlaneGeometry()});
-  const leaves=new T.MeshBasicMaterial({map:makeTex(256,paintRosette),alphaTest:.5,side:T.DoubleSide});
+  Object.assign(shapes,{groveTrunk:trunk,groveTrunkHull:hull,groveSpray:new T.PlaneGeometry(),groveApple:appleGeometry()});
+  const leaves=new T.MeshBasicMaterial({map:makeTex(256,paintRosette),alphaTest:.5,side:T.DoubleSide,color:new T.Color(1,1,1).multiplyScalar(LOOK.glow)});
   leaves.userData.castShadow=true;
   const bark=toonOf(new T.MeshStandardMaterial({vertexColors:true,roughness:.92}));
   bark.userData.castShadow=true;
@@ -106,13 +117,13 @@ function prepare(){
     groveShade:new T.MeshBasicMaterial({map:paints.halo.map,transparent:true,depthWrite:false,opacity:.5})});
 }
 
-export function addGroveTree(ctx,{x,z,y=ctx.heightAt?.(x,z)??0,yaw=0,seed,ramp,fruit=true,fallen=true,density=1}){
+export function addGroveTree(ctx,{x,z,y=ctx.heightAt?.(x,z)??0,yaw=0,seed,ramp,fruit=true,fallen=true,density=1,size=1}){
   prepare();
   // Own random stream (like the green tree): never draws from the shared zone RNG.
   const random=mulberry32(seed??(Math.imul(Math.round(x*1024),73856093)^Math.imul(Math.round(z*1024),19349663)));
   const pal=LOOK.leaves[ramp??Math.floor(random()*LOOK.leaves.length)];
   const turn=yaw+random()*tau,c=Math.cos(turn),s=Math.sin(turn);
-  const width=.93+random()*.14,height=.93+random()*.14;
+  const width=(.93+random()*.14)*size,height=(.93+random()*.14)*size;
   const world=(u,h,w)=>[x+width*(u*c+w*s),y+h*height,z+width*(w*c-u*s)];
   const draw=(key,color,u,h,w,sx,sy,sz,finish,angle=0,roll=0,pitch=0,part='leaves')=>{
     const [px,py,pz]=world(u,h,w);put(ctx,key,color,px,py,pz,sx*width,sy*height,sz*width,finish,turn+angle,roll,pitch,part);
@@ -131,10 +142,10 @@ export function addGroveTree(ctx,{x,z,y=ctx.heightAt?.(x,z)??0,yaw=0,seed,ramp,f
       // Mostly on the outer shell, biased upward: the crown reads as full, bulging masses with feathered edges.
       let ny=random()*2-1;if(ny<0)ny*=.75;
       const a=random()*tau,ring=Math.sqrt(1-ny*ny),nx=ring*Math.cos(a),nz=ring*Math.sin(a);
-      const depth=.5+.5*Math.cbrt(random()),r=R*depth;
+      const depth=.5+.5*Math.cbrt(random()),loose=random()<.13?1.1+random()*.16:1,r=R*depth*loose;   // some sprays reach past the clump: a leafy outline, not a clipped bush
       const pu=cx+nx*r,ph=cy+ny*r*.72,pw=cz+nz*r;
       // Value = height in the whole crown + up-facing + outer shell + sun side, plus a little jitter.
-      const v=.3*(ph-lo)/(hi-lo)+.34*(ny*.5+.5)+.24*(depth-.5)*2+.2*(nx*sunU+ny*sunY+nz*sunW)+(random()-.5)*.2;
+      const v=.2*(ph-lo)/(hi-lo)+.52*smooth(-.35,.95,ny)+.16*(depth-.5)*2+.2*(nx*sunU+ny*sunY+nz*sunW)+(random()-.5)*.14;
       const step=Math.max(0,Math.min(4,Math.floor(v*5.4-.25)));
       const k=R*(.62+random()*.5);
       draw('groveSpray',pal[step],pu,ph,pw,k,k,1,'groveLeaves',Math.atan2(nx,nz)+(random()-.5)*.6,random()*tau,
@@ -142,12 +153,21 @@ export function addGroveTree(ctx,{x,z,y=ctx.heightAt?.(x,z)??0,yaw=0,seed,ramp,f
       if(ny<.75&&ny>-.45&&depth>.85)shell.push([pu,ph,pw,nx,ny,nz]);
     }
   }
-  // Apples: one warm accent family on the lower outer shell, each with a tiny glowing glint.
+  // Apple blossom: little drifts of pink and cream flowers on the sunny side of the clumps (the tie to the pink blossom trees).
+  const sunny=shell.filter(p=>p[4]>.12);
+  if(fruit)for(let i=0;i<LOOK.blossom.drifts&&sunny.length;i++){
+    const [hu,hh,hw]=sunny[Math.floor(random()*sunny.length)];
+    const nearby=sunny.filter(p=>Math.hypot(p[0]-hu,p[1]-hh,p[2]-hw)<.42).slice(0,3);
+    for(const [pu,ph,pw,nx,ny,nz] of nearby){
+      const k=.24+random()*.16,cols=LOOK.blossom.colors;
+      draw('lsCard',cols[Math.min(cols.length-1,Math.floor(random()*1.6+ny*2.4))],pu+nx*.1,ph+ny*.12+.08,pw+nz*.1,k,k,1,'lsFlowers',(random()-.5)*.8-turn,random()*tau,-(.95+random()*.35),'flowers');
+    }
+  }
+  // Apples: one warm accent family on the lower outer shell, each with a painted shine.
   if(fruit)for(let i=0;i<14&&shell.length;i++){
     const [pu,ph,pw,nx,ny,nz]=shell[Math.floor(random()*shell.length)],col=LOOK.fruit[Math.floor(random()*LOOK.fruit.length)];
     const fu=pu+nx*.12,fh=ph+ny*.1-.04,fw=pw+nz*.12;
-    draw('ball',col,fu,fh,fw,.105,.1,.105,'stone',0,0,0,'fruit');
-    draw('ball',LOOK.fruitShine,fu+sunU*.05+nx*.04,fh+.045,fw+sunW*.05+nz*.04,.026,.026,.026,'light',0,0,0,'fruit');
+    draw('groveApple',col,fu,fh,fw,.13,.125,.13,'groveBark',-turn,0,0,'fruit');
   }
   // Ground ties: fallen leaf rosettes and a couple of apples in the shade, like the blossom's petal skirt.
   if(fallen){
@@ -157,7 +177,7 @@ export function addGroveTree(ctx,{x,z,y=ctx.heightAt?.(x,z)??0,yaw=0,seed,ramp,f
     }
     if(fruit)for(let i=0;i<3;i++){
       const a=random()*tau,r=.9+random()*1.2;
-      draw('ball',LOOK.fruit[i%LOOK.fruit.length],r*Math.cos(a),.08,r*Math.sin(a),.1,.085,.1,'stone',0,0,0,'fruit');
+      draw('groveApple',LOOK.fruit[i%LOOK.fruit.length],r*Math.cos(a),.08,r*Math.sin(a),.1,.085,.1,'groveBark',-turn,0,0,'fruit');
     }
   }
   ctx.circles?.push({x,z,r:.55*width});

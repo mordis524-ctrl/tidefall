@@ -11,6 +11,7 @@
 // Colors: js/data/townLooks.js. Lantern post and planter batch through put() (js/kit/pieces.js), so many copies stay cheap.
 import * as T from 'three';
 import {makeTex, mulberry32, toonOf, R, rng} from '../core.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {put, shapes, paints} from './pieces.js';
 import {fireflies} from './townKit.js';
 import {BLOOMS, FLOWER_EYE, BED_LEAVES, LANTERN_POST as LP, FLOWER_PLANTER as FP, MEADOW, MEADOW_CLUMPS as MC} from '../data/townLooks.js';
@@ -210,17 +211,34 @@ function placer(ctx,x,z,yaw){
   };
   return {ground,pos,draw,c,s};
 }
+// SPEED: a zone holds dozens of these. Their still parts are baked ONCE into a few shapes (colors in the vertices), so a
+// lantern post is 2 + 3 batches instead of 25. Copies in the builder, or with their own `colors`, keep separate parts.
+const bakedSets=new Map(),HULL={edged:1,ink:1};
+function bake(name,record){
+  if(bakedSets.has(name))return bakedSets.get(name);
+  const groups={},o=new T.Object3D(),c=new T.Color();
+  const add=(group,key,color,u,h,v,sx,sy,sz,turn,roll,pitch)=>{
+    const g=(shapes[key].index?shapes[key].toNonIndexed():shapes[key].clone());
+    o.position.set(u,h,v);o.scale.set(sx,sy,sz);o.rotation.set(pitch,turn,roll,'YXZ');o.updateMatrix();g.applyMatrix4(o.matrix);
+    const n=g.attributes.position.count,old=g.attributes.color,col=new Float32Array(n*3);c.set(color);
+    for(let i=0;i<n;i++)col.set([c.r*(old?old.getX(i):1),c.g*(old?old.getY(i):1),c.b*(old?old.getZ(i):1)],i*3);
+    g.setAttribute('color',new T.BufferAttribute(col,3));
+    for(const k of Object.keys(g.attributes))if(!['position','normal','color','uv'].includes(k))g.deleteAttribute(k);
+    (groups[group]??=[]).push(g);
+  };
+  record((key,color,u,h,v,sx,sy,sz,finish,part,turn=0,roll=0,pitch=0)=>{
+    if(finish==='edged')add('ink',key,0xffffff,u,h,v,sx+.045,sy+.055,sz+.045,turn,roll,pitch);
+    add(finish==='ink'?'ink':finish==='lsPlank'?'lsPlank':'lsWood',key,color,u,h,v,sx,sy,sz,turn,roll,pitch);
+  });
+  const set=[];
+  for(const k in groups){const id='lsBaked'+name+k;shapes[id]=mergeGeometries(groups[k]);set.push([id,k]);}
+  bakedSets.set(name,set);return set;
+}
 const pick=(random,list)=>list[Math.floor(random()*list.length)];
 const seedOf=(x,z)=>Math.imul(Math.round(x*1024),73856093)^Math.imul(Math.round(z*1024),19349663);
 
 // ---------- lantern post ----------
-export function addLanternPost(ctx,{x=0,z=0,yaw=0,seed,village=true,basket}){
-  prepare();
-  const random=mulberry32(seed??seedOf(x,z)),{ground,pos,draw,c,s}=placer(ctx,x,z,yaw);
-  basket??=random()<.34;
-  // Ground ties: colored contact shade and the warm pool of lamp light.
-  draw('halo',LP.shade,0,.095,0,2.2,1.8,1,'lsShade','shade',0,0,-Math.PI/2);
-  if(village)draw('halo',LP.pool,.6,.11,0,4.2,4.2,1,'halo','glow',0,0,-Math.PI/2);
+function lanternBody(draw){
   // Stone plinth: dark foot, body, lighter top and a gold band.
   draw('pillar',LP.baseDark,0,.06,0,.36,.12,.36,'edged','base');
   draw('pillar',LP.base,0,.25,0,.3,.3,.3,'edged','base');
@@ -234,18 +252,34 @@ export function addLanternPost(ctx,{x=0,z=0,yaw=0,seed,village=true,basket}){
   draw('lsScroll',LP.iron,0,0,0,1,1,1,'stone','arm');
   draw('ball',LP.gold,0,3.2,0,.06,.07,.06,'stone','trim');
   draw('ring',LP.gold,.86,2.97,0,.05,.05,.12,'stone','trim',Math.PI/2);
-  // The swinging head: chain, finial, cap, rims, paper lantern, tassel, halo.
-  const head=[],hang=(...a)=>head.push(draw(...a)),u=.86;
+}
+function lanternHead(hang){
+  const u=.86;
   for(let i=0;i<2;i++)hang('lsLink',LP.iron,u,2.915-i*.064,0,.032,.042,.032,'stone','chain',i%2?Math.PI/2:0);
   hang('ball',LP.gold,u,2.79,0,.05,.05,.05,'stone','trim');
   hang('point',LP.gold,u,2.71,0,.045,.065,.045,'stone','trim');
   hang('lsRoof',LP.cap,u,2.35,0,.72,.8,.72,'lsWood','cap');
   hang('lsRoofHull',0xffffff,u,2.35,0,.72,.8,.72,'ink','cap');
   hang('pillar',LP.gold,u,2.33,0,.25,.05,.25,'stone','trim');
-  hang('lsPaper',new T.Color(1,1,1).multiplyScalar(LP.glow),u,1.6,0,1,1,1,'lsPaper','lantern');
   hang('pillar',LP.gold,u,1.6,0,.25,.05,.25,'stone','trim');
   hang('cone',LP.gold,u,1.5,0,.09,.15,.09,'stone','trim',0,Math.PI);
   hang('point',LP.tassel,u,1.37,0,.065,.11,.065,'light','trim');
+}
+export function addLanternPost(ctx,{x=0,z=0,yaw=0,seed,village=true,basket}){
+  prepare();
+  const random=mulberry32(seed??seedOf(x,z)),{ground,pos,draw,c,s}=placer(ctx,x,z,yaw);
+  basket??=random()<.34;
+  // Ground ties: colored contact shade and the warm pool of lamp light.
+  draw('halo',LP.shade,0,.095,0,2.2,1.8,1,'lsShade','shade',0,0,-Math.PI/2);
+  if(village)draw('halo',LP.pool,.6,.11,0,4.2,4.2,1,'halo','glow',0,0,-Math.PI/2);
+  const whole=!ctx.scene.isScene;   // a recolored or builder copy: separate parts
+  if(whole)lanternBody(draw);
+  else for(const [id,finish] of bake('Post',lanternBody))draw(id,0xffffff,0,0,0,1,1,1,finish,'post');
+  // The swinging head: chain, finial, cap, rims, paper lantern, tassel, halo.
+  const head=[],hang=(...a)=>head.push(draw(...a)),u=.86;
+  if(whole)lanternHead(hang);
+  else for(const [id,finish] of bake('Head',lanternHead))hang(id,0xffffff,0,0,0,1,1,1,finish,'cap');
+  hang('lsPaper',new T.Color(1,1,1).multiplyScalar(LP.glow),u,1.6,0,1,1,1,'lsPaper','lantern');
   hang('halo',LP.halo,u,1.96,.1,2.8,2.8,1,'halo','glow',-yaw,0,-.85);   // tilted toward the camera side, so eye level shows a soft disc, not a streak
   // Swing: main.js nudges each ctx.anim.lanterns entry's m.position.y every frame; here that nudge is the tick
   // that swings the head on its chain around the hook (no allocations per frame, fps independent).
@@ -258,23 +292,27 @@ export function addLanternPost(ctx,{x=0,z=0,yaw=0,seed,village=true,basket}){
     rot.makeTranslation(pivot.x,pivot.y,pivot.z).multiply(tmp.makeRotationAxis(axis,a)).multiply(tmp.makeTranslation(-pivot.x,-pivot.y,-pivot.z));
     head.forEach((r,i)=>{const mesh=r.pool.get(r.id);mesh.setMatrixAt(r.i,out.multiplyMatrices(rot,bases[i]));mesh.instanceMatrix.needsUpdate=true;});
   }}}});
-  if(basket)hangingBasket(draw,random,pos,ground,c,s,ctx);
+  if(basket)hangingBasket(draw,random,ctx);
   if(village)fireflies(ctx,x,z);
   ctx.circles?.push({x,z,r:.31});
 }
-// A small bracket on the back of the post with a bowl of leaves and flowers spilling over.
-function hangingBasket(draw,random,pos,ground,c,s,ctx){
+function basketBowl(draw){
   draw('lsArm',LP.iron,0,.52,0,.6,.6,.6,'stone','arm',Math.PI);
   draw('lsArmHull',0xffffff,0,.52,0,.6,.6,.6,'ink','arm',Math.PI);
   const u=-.53,top=2.3,bowl=1.86;
   // three hanger wires from the hook to the rim
   for(let i=0;i<3;i++){
     const a=i*tau/3+.5,du=.25*Math.cos(a),dv=.25*Math.sin(a),dy=top-(bowl+.12),len=Math.hypot(du,dv,dy);
-    const [wx,wz]=pos(u+du/2,dv/2),[ox,oz]=pos(du,dv),[bx,bz]=pos(0,0),dx=ox-bx,dz=oz-bz;
-    put(ctx,'block',LP.iron,wx,ground+bowl+.12+dy/2,wz,.014,len,.014,'stone',Math.atan2(-dx,-dz),0,Math.acos(dy/len),'basket');
+    draw('block',LP.iron,u+du/2,bowl+.12+dy/2,dv/2,.014,len,.014,'stone','basket',Math.atan2(-du,-dv),0,Math.acos(dy/len));
   }
   draw('dome',LP.basket,u,bowl,0,.33,.24,.33,'edged','basket');
   draw('ring',LP.basketBand,u,bowl+.1,0,.32,.32,.35,'stone','trim',0,0,-Math.PI/2);
+}
+// A small bracket on the back of the post with a bowl of leaves and flowers spilling over.
+function hangingBasket(draw,random,ctx){
+  if(!ctx.scene.isScene)basketBowl(draw);
+  else for(const [id,finish] of bake('Basket',basketBowl))draw(id,0xffffff,0,0,0,1,1,1,finish,'post');
+  const u=-.53,bowl=1.86;
   for(let i=0;i<20;i++){   // leaves: a full top and some trailing down over the rim
     const a=random()*tau,trail=i<8,r=trail?.3:.04+random()*.2,k=trail?.3+random()*.12:.3+random()*.14;
     const step=trail?2+Math.floor(random()*2):2+Math.floor(random()*3);
@@ -289,11 +327,8 @@ function hangingBasket(draw,random,pos,ground,c,s,ctx){
 }
 
 // ---------- flower planter ----------
-export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,density=1}){
-  prepare();
-  const random=mulberry32(seed??seedOf(x,z)),{draw,pos,c,s}=placer(ctx,x,z,yaw);
-  const L=length,D=.64,H=.42,hl=L/2,hd=D/2;
-  draw('halo',FP.shade,0,.06,.05,L+1,D+1.2,1,'lsShade','shade',0,0,-Math.PI/2);
+function trough(draw,L){
+  const D=.64,H=.42,hl=L/2,hd=D/2;
   // Trough: grain boards with ink edges, lighter top rail, dark corner posts with gold caps.
   const board=(u,v,w,d)=>{
     draw('block',0xffffff,u,H/2,v,w+.04,H+.03,d+.04,'ink','planter');
@@ -309,6 +344,16 @@ export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,
   // Soil: dark at the rim, a lighter mound in the middle.
   draw('block',FP.soilRim,0,H-.03,0,L-.14,.04,D-.14,'stone','soil');
   draw('dome',FP.soil,0,H-.03,0,hl-.12,.06,hd-.1,'stone','soil');
+}
+// size, lift: a small copy up on a stall or a sill (box:false = no collider, shade:false = no shadow on the ground).
+export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,density=1,size=1,lift=0,box=true,shade=true}){
+  prepare();
+  const random=mulberry32(seed??seedOf(x,z)),{draw:put1,c,s}=placer(ctx,x,z,yaw);
+  const draw=(key,color,u,h,v,sx,sy,sz,...rest)=>put1(key,color,u*size,lift+h*size,v*size,sx*size,sy*size,sz*size,...rest);
+  const L=length,D=.64,H=.42,hl=L/2,hd=D/2;
+  if(shade)draw('halo',FP.shade,0,.06,.05,L+1,D+1.2,1,'lsShade','shade',0,0,-Math.PI/2);
+  if(!ctx.scene.isScene)trough(draw,L);
+  else for(const [id,finish] of bake('Trough',d=>trough(d,2.9)))draw(id,0xffffff,0,0,0,L/2.9,1,1,finish,'planter');
   // Leaf cards: back rows taller, front rows shorter, value by height and depth.
   const leafN=Math.round(44*density*L/2.9);
   for(let i=0;i<leafN;i++){
@@ -341,7 +386,7 @@ export function addFlowerPlanter(ctx,{x=0,z=0,yaw=0,seed,length=2.9,petals=true,
   }
   // Collider: the same footprint as the old flower bed's box, along the piece's yaw.
   const dx=(Math.abs(c)*L+Math.abs(s)*D)/2,dz=(Math.abs(s)*L+Math.abs(c)*D)/2;
-  ctx.boxes?.push({x0:x-dx,x1:x+dx,z0:z-dz,z1:z+dz});
+  if(box)ctx.boxes?.push({x0:x-dx,x1:x+dx,z0:z-dz,z1:z+dz});
 }
 
 // ---------- meadow grass ----------

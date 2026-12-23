@@ -21,6 +21,7 @@ export function updateCamera(dt){
   if(G.vale)camOff.multiplyScalar(G.vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
   camPos.set(player.position.x,0,player.position.z).add(camOff);
   if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
+  if(!(Math.abs(camera.position.x+camera.position.y+camera.position.z)<1e6))camera.position.copy(camPos);   // a broken camera spot would stay broken forever (black world, working bars)
   camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(G.shake>0){camera.position.x+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);G.shake=Math.max(0,G.shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)

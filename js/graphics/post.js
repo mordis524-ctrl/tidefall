@@ -26,6 +26,7 @@ float contact(vec2 p,float z,vec2 stepUV) {
 }
 void main(){
   vec3 c=texture2D(tDiffuse,vUv).rgb;
+  if(!(c.r+c.g+c.b<1e4&&c.r+c.g+c.b>-1e4))c=shade;   // one broken pixel stays one pixel
   float z=metres(vUv);
   if(ao>0.){
     vec2 tap=pixel*clamp(90./z,2.,10.);
@@ -57,6 +58,9 @@ export function gamePost(renderer,scene,camera,look) {
   const composer=new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene,camera));
   const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),look?.bloom??.6,.55,look ? .94 : .88);
+  // One broken (NaN) pixel would spread through the glow's blur and turn the whole world black: drop it before the blur.
+  const high0=bloom.materialHighPassFilter;
+  high0.fragmentShader=high0.fragmentShader.replace('float v = luminance','float whole=texel.r+texel.g+texel.b; if(!(whole<1e4&&whole>-1e4))texel=vec4(0.,0.,0.,1.);\n\t\t\tfloat v = luminance');
   composer.addPass(bloom);
   let grade;
   if(look) {

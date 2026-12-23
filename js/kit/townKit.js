@@ -3,6 +3,9 @@ import * as T from 'three';
 import {outline} from '../core.js';
 import {part,put,shapes,paints} from './pieces.js';
 import {addGreenTree} from './greenTree.js';
+import {addGroveTree} from './groveTree.js';
+import {addLanternPost,addFlowerPlanter} from './townLook.js';
+import {NEW} from '../data/newLooks.js';   // switches: groveTree, lanternPost, flowerPlanter
 import {BUILDINGS} from '../data/town.js';
 
 import { TOWN_PAINT } from '../data/zoneLooks.js';   // GRAPHICS
@@ -39,7 +42,7 @@ export function fireflies(ctx,x,z){   // LOOKSTD: shared with js/kit/townLook.js
   };
 }
 
-function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
+function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,size,ramp,village,verges,inlay},id){
   const ground=ctx.heightAt?.(x,z)??0, scale=BUILDINGS[id] ? .63+.15*tier : 1;
   const pavilion=tier===3&&['sanctuary','garden','kitchen','printshop'].includes(id);
   const c=Math.cos(yaw),s=Math.sin(yaw),accent=accents[id]||'#10b2b4';
@@ -99,6 +102,11 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     if(village)glow(u,.11,v,9*r,'#ae6021');
   }
   function flowers(u,h,v,n=5){
+    if(NEW.flowerPlanter){   // the look-standard planter, sized as a flower box (h = the middle of the old trough)
+      const k=.72*scale,[a,b]=pos(u,v);
+      addFlowerPlanter(ctx,{x:a,z:b,yaw,length:Math.max(1.1,n*.31/.72),size:k,lift:(h-.145)*scale,box:false,petals:false,shade:false});
+      return;
+    }
     block(oak,u,h,v,n*.31,.29,.49);
     block(cream,u,h+.16,v,n*.31+.08,.05,.57);          // clean rim along the planter top
     block('#5a3a3f',u,h+.17,v,n*.31-.06,.04,.41);       // soil
@@ -194,6 +202,9 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     }
   }
   function tree(big){
+    if(!big&&NEW.groveTree){   // far rows behind the wall get fewer leaves
+      addGroveTree(ctx,{x,z,yaw,seed,size,ramp,density:Math.abs(x)>24||Math.abs(z)>27?.6:1});return;
+    }
     if(!big){addGreenTree(ctx,{x,z,y:ground,yaw,seed});circle(.47);return;}
     wishWillow();circle(1.5);
   }
@@ -457,8 +468,11 @@ function piece(ctx,{x=0,z=0,yaw=0,tier=1,seed,village,verges,inlay},id){
     case 'wishTree':tree(true);break;
     case 'smallTree':tree(false);break;
     case 'marketStall':stall();flowers(0,1.23,1);box(4.1,1.83,0,.49);break;
-    case 'flowerBed':flowers(0,.21,0,9);box(2.8,.51);break;
+    case 'flowerBed':
+      if(NEW.flowerPlanter){addFlowerPlanter(ctx,{x,z,yaw,seed});break;}
+      flowers(0,.21,0,9);box(2.8,.51);break;
     case 'lampPost':
+      if(NEW.lanternPost){addLanternPost(ctx,{x,z,yaw,seed,village});break;}
       round(wood,0,1.48,0,.15,3,.15);
       round(slate,0,.26,0,.31,.51,.31);
       round(gold,0,.52,0,.24,.09,.24);

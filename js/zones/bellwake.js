@@ -8,7 +8,7 @@ export const vale={id:VALE_ROUTE.id,name:VALE_ROUTE.name,shape:'bellwake',openVa
   size:radius,playerStart:landing,bossSpawn:den,boss:'orison',enemySpawns:[],pieces:[]};
 
 export const posts=[
-  [0,104,'Petal Ferry'],[0,0,'Threewinds'],[-86,42,'Cider Hill'],[86,42,'Saffron Mill'],
+  [0,104,'Petal Landing'],[0,0,'Threewinds'],[-86,42,'Cider Hill'],[86,42,'Saffron Mill'],
   [-86,-53,'Whisper Shell'],[86,-53,'Jellyfish Strand'],[0,-78,'The High Roost']
 ];
 // Quadratic trails and their control points. The brook branches east into a pearl lagoon.
@@ -33,10 +33,10 @@ export function region(x,z){
   if(x>28)return 'honey';
   return 'orchard';
 }
-// WATER: nobody walks on the brook or the ferry's mooring pool. Every road that meets the brook has a bridge.
+// WATER: nobody walks on the brook or the landing's mooring pool. Every road that meets the brook has a bridge.
 // at = middle, yaw = direction along the planks, long = stretch of the 13 m bridge model.
 export const bridges=[
-  {at:[-3.7,12.65],yaw:-.24,long:1},     // Lantern Ford (Petal Ferry - Threewinds)
+  {at:[-3.7,12.65],yaw:-.24,long:1},     // Lantern Ford (Petal Landing - Threewinds)
   {at:[-74.8,30.8],yaw:2.31,long:1},     // Cider Hill - Threewinds
   {at:[16.5,1.4],yaw:1.42,long:1.2},     // Saffron Mill - Threewinds
   {at:[-92.9,27.1],yaw:.36,long:1},      // Cider Hill - Whisper Shell

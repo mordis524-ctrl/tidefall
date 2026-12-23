@@ -81,7 +81,7 @@ export function paintTile(x,z,seed){
   for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
     g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,trails,c,w);
   }
-  // Mooring pool at Petal Ferry, with a short tongue of sand for the landing.
+  // Mooring pool at Petal Landing, with a short tongue of sand for the landing.
   if(x<=0&&x+span>=-18&&z<=114&&z+span>=96){
     for(const [r,c] of [[8.2,P.dust],[7.7,P.foam],[7.45,P.shallows],[6.9,P.pool],[5.76,P.sea]]){
       g.globalAlpha=1;oval(-10,105,r*.87,r,c,.47);

@@ -27,15 +27,25 @@ export function village(env,state){
   const story=state.story={met:new Set(),read:new Set(),pack:null,ending:null,free:false,seen:false};
   let near=null,open=false;
   const distance=at=>dist(player.position.x,player.position.z,at);
+  // The answer about Else is kept on the hero (hero.vale.else = 'inn' or 'road'): it is still true after leaving,
+  // after a reload and after Orison falls. The hero can arrive later than the zone, so this also runs in update().
+  let known=null;
+  function recall(){
+    const hero=env.hero?.();if(!hero||hero===known)return;
+    if(known){story.ending=null;story.free=false;}   // another hero on the same page
+    known=hero;const kept=hero.vale?.else;
+    if(Object.hasOwn(ending,kept)){story.ending=kept;story.free=true;}
+  }
   function reset(){
     open=false;near=null;story.pack=null;
-    if(state.won){
+    if(state.won&&!env.hero?.()?.vale?.else){
       story.met.clear();story.read.clear();
       story.free=story.seen=false;story.ending=null;
     }
   }
   function ready(){return story.met.size===folk.length&&story.read.size>=2;}
   function update(){
+    recall();
     const d=distance(square);
     state.busy=d<15||!!story.pack;
     if(story.pack){
@@ -65,7 +75,8 @@ export function village(env,state){
       story.pack=[spawn('crab',-40,48,2,true),spawn('crab',-44,49,2,false),spawn('crab',-36,49,2,false)];
       sfx('telegraph');banner('The brass bailiffs');toast('Break the bell’s spell · Stay in the square');
     }else if(story.free&&Object.hasOwn(ending,id)){
-      story.ending=id;sfx('reveal5');banner(ending[id].title);reward(gift,...square);
+      story.ending=id;const hero=env.hero?.();if(hero){(hero.vale??={}).else=id;env.save?.();}
+      sfx('reveal5');banner(ending[id].title);reward(gift,...square);
     }
   }
   // The panel polls a small view model. All quest transitions stay here.

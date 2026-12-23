@@ -1,5 +1,7 @@
 // Applebell Green — the walkable village plan from docs/design/town.md.
 // Local +Z is south (towards the camera). Stall fronts face the lanes.
+import {NEW} from '../data/newLooks.js';
+const treeSize=(old,now)=>NEW.groveTree?{size:now}:old===1?{}:{scale:old};   // the grove tree is 1.4 times wider than the old one
 export const TOWN_SHAPE = {
   heightAt(x,z) {
     const edge = Math.max(0, Math.abs(x)-23, Math.abs(z)-25);
@@ -73,7 +75,7 @@ export const APPLEBELL_GREEN = {
     at('townWell',5.6,-11.8),
     at('townSignpost',2.35,14.5),
     // Dec 20: the two trees by the arrival path were big enough to hide the hero's first steps: smaller and a bit wider apart
-    at('townSmallTree',-5.2,14.3,{scale:.9}),at('townSmallTree',5.3,14.4,{scale:.9}),
+    at('townSmallTree',NEW.groveTree?-5.6:-5.2,14.3,treeSize(.9,.68)),at('townSmallTree',NEW.groveTree?5.7:5.3,14.4,{...treeSize(.9,.68),ramp:0}),
     at('townSignpost',4.8,-17,{rot:180}),
     // Warm lighting and small resting pockets along the streets.
     ...[[-4,-19],[4,-19],[-3.65,-4.78],[3.65,-4.78],[-3.75,9.48],[3.75,9.48],
@@ -89,7 +91,8 @@ export const APPLEBELL_GREEN = {
       i===7||i===8?at('townFenceSegment',x<0?-23:-17,8+(i-7)*3,{rot:90}):p)),
     ...fences(-12,-24,3,0,3), ...fences(6,-24,3,0,3),
     ...fences(-12,24,3,0,3), ...fences(6,24,3,0,3),
-    ...[[-13.6,-18.3],[13.6,-18.3],[-13,6],[13,6],[-13,21],[-20,-1],[18,-14],[-18,16],[17,16]].map(([x,z],i)=>at('townSmallTree',x,z,{scale:i%3===0?1.4:1})),
+    ...[[-13.6,-18.3],[13.6,-18.3],...(NEW.groveTree?[[-14.4,7.8],[14.6,7.9]]:[[-13,6],[13,6]]),[-13,21],[-20,-1],[18,-14],[-18,16],[17,16]].map(([x,z],i)=>at('townSmallTree',x,z,treeSize(i%3===0?1.4:1,i===2||i===3?.74:i%3===0?1.12:.88))),
+    // the two trees by the cross lane stand a little south of it, so their crowns never cover someone walking there
     at('blossomTree',-11,-21,{seed:451,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',11,-21,{seed:452,vines:false,skipRng:0,petals:150,scale:.8}),
     at('blossomTree',-13,-8,{seed:453,vines:false,skipRng:0,petals:110,scale:.72}),
