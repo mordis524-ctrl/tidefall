@@ -334,6 +334,7 @@ ANIMATIONS.push(
   { id: 'auraPetalDrift', name: 'Aura: Petal Drift', draw: 'auraPetals', settings: {
     duration: 6, glow: 1, color: [1, .2, .5], edge: [1, .5, .68], sparkle: [1.15, .85, .3],
     count: 18, size: .23, radius: 1, height: 2.3, speed: .55, opacity: 1, sparkles: 10, sparkleSize: .2 } },
+  { id: 'auraHomewardWings', name: 'Aura: Homeward Wings', draw: 'auraWings', settings: { duration: 6, glow: 1, color: [.06, .86, .76], edge: [.62, 1.35, 1.2], width: .66, tall: 1.34, height: .52, back: .27, motes: 9 } },
   { id: 'auraRuneOrbit', name: 'Aura: Rune Orbit', draw: 'auraRunes', settings: {
     duration: 6, glow: 1, color: [.35, .85, 1.25], edge: [.45, .75, 1.2], count: 6, size: .3, radius: .85, height: 1.05,
     speed: .7, opacity: .9, ringRadius: .78, ringWidth: .035, ticks: 18, motes: 10 } },

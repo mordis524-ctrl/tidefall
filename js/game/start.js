@@ -94,6 +94,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
+  player.userData.dodging=!!st.dodge;   // for an aura that opens on a dodge
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change

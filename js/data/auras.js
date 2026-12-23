@@ -5,6 +5,8 @@
 //   starter  every hero owns it from the start (alpha: so the owner can try them; set false to make it earned)
 //   color    swatch color in the Wardrobe
 export const AURAS = {
+  homewardWings: { name: 'Homeward Wings', look: 'auraHomewardWings', earned: true, color: '#5dffe0',
+    blurb: 'Folded wings of stained glass. They open when you dodge.' },
   petalDrift: { name: 'Petal Drift', look: 'auraPetalDrift', starter: true, color: '#ff9ccf',
     blurb: 'Blossom petals drift around you on a soft breeze.' },
   runeOrbit:  { name: 'Rune Orbit', look: 'auraRuneOrbit', starter: true, color: '#8fd8ff',

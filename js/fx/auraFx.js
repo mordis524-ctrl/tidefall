@@ -7,6 +7,7 @@
 // Every mesh belongs to the group, so the normal teardown frees it.
 import * as T from 'three';
 import { paint, batch, tint, frac, pulse, star } from './bossFx.js';
+import { glassPlane } from './vesperGlass.js';
 
 const tau = 2 * Math.PI;
 // overall strength: a worn aura fades in over its first second; a library preview fades in and out
@@ -152,4 +153,18 @@ function auraFrost({ group, s, texture }) {
   };
 }
 
-export const auraFx = { auraPetals, auraRunes, auraFrost };
+// ---------- Homeward Wings: two leaves of stained glass, folded on the hero's back, that open on a dodge ----------
+function auraWings({ group, s, texture }) {
+  const w = s.width, h = s.tall, wings = [-1, 1].map(side => {
+    const hinge = new T.Group(), m = glassPlane(w, h, `vec4 d=door(vec2(p.x+${(w / 2).toFixed(3)},p.y),${w.toFixed(3)},${h.toFixed(3)},t); c=d.rgb*(.92+.55*lit); c+=g_light*lit*.30; a=d.a*k;`, { lit: { value: 0 } }, { order: 4 });
+    m.position.x = w / 2; hinge.add(m); hinge.scale.x = side; hinge.position.set(side * .07, s.height, -s.back); group.add(hinge); return { hinge, m, side };
+  }), dust = batch(group, new T.PlaneGeometry(1, 1), tint(s.edge), s.motes, { map: texture, blending: T.AdditiveBlending, side: T.DoubleSide });
+  let open = 0, hold = 0, was = 0;
+  return (k, t, dodging) => {
+    const dt = Math.min(.05, Math.max(0, t - was)); was = t; if (!s.loop) dodging = t % 2.4 > 1.5; if (dodging) hold = .32; hold = Math.max(0, hold - dt); const want = hold > 0 ? 1 : 0; open += (want - open) * Math.min(1, dt * (want ? 22 : 5)); const on = strength(s, k, t), breath = .05 * Math.sin(t * 1.9);
+    for (const { hinge, m, side } of wings) { hinge.rotation.y = side * (1.12 - .92 * open + breath) ; hinge.rotation.z = side * -(.10 + .42 * open); hinge.scale.set(side * (.72 + .62 * open), .80 + .46 * open, 1); const q = m.material.uniforms; q.k.value = on; q.t.value = t; q.lit.value = open; }
+    dust(on * open, (o, i, a) => { const u = frac(t * .9 + i * .37); o.position.set(Math.sin(a * 3) * (.5 + .5 * u), .5 + 1.3 * frac(i * .618) + u * .3, -.4 - .7 * u); o.rotation.set(-.9, 0, 0); o.scale.setScalar(.16 * (1 - u)); });
+  };
+}
+
+export const auraFx = { auraWings, auraPetals, auraRunes, auraFrost };

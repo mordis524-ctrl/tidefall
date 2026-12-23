@@ -45,10 +45,12 @@ export function shutGate(env, state) {
   function dark(sound) { if (done && sound) sfx('printsOut'); done = 0; want.fill(0); door.ready(false); }
   function reset() { busy = false; home = wins() > 0 && !VESPER_LOOT.again; done = home ? 3 : 0; want.fill(home ? 1 : 0); glow.fill(home ? 1 : 0); born.fill(-9); shut(); lay(); }
   function again() { busy = false; done = 3; want.fill(1); inScene = false; shut(); }
+  let test = new URLSearchParams(location.search).get('bossTest') === 'vesperlock';   // the test link: he is up at once
   const range = (x, z) => Math.hypot(player.position.x - x, player.position.z - z);
   function update(dt) {
     t += dt; const far = range(DX, DZ), G = env.boss(), his = G?.type === 'vesperlock'; if (his) { inScene = true; wall(false); }
     const near = far < 46; if (!inScene) door.show(near); marks.m.visible = trail.m.visible = near; if (!near) return;
+    if (test && !G && !scenes.active) { test = false; scenes.wake(); return; }
     if (inScene && !G && !scenes.active) { inScene = false; busy = false; if (home) shut(); }
     if (!home && !his && !scenes.active && !busy && !st.dead) {
       if (done && far > AT.forget) dark(true);

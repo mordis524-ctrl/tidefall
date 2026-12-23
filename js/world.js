@@ -31,7 +31,7 @@ function pickZone(){
   const zp=PARAMS.get('zone')||'';
   if(EDIT){const id=PARAMS.get('edit');return (id&&loadZone(id))||copyOfPreset(PRESETS[zp]?zp:'drownedKeep');}
   // BOSS TEST MODE: ?bossTest=iceTroll opens the zone that boss lives in (unless ?zone= picks one).
-  if(!zp&&PARAMS.get('bossTest')==='vesperlock')return {...PRESETS.bellwake,boss:'vesperlock',bossSpawn:[64,-60]};   // VESPERLOCK
+  if(!zp&&PARAMS.get('bossTest')==='vesperlock')return {...PRESETS.bellwake,boss:'vesperlock',bossSpawn:[64,-64.5]};   // VESPERLOCK
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
