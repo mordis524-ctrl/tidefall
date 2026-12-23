@@ -7,11 +7,17 @@
 const HILL=[3,20,34],BAY=[-20,36,-39];
 export const SHOTS={
   // the fighters: on your back in the ring, there is something to see
-  'down.ceiling':{room:'countHouse',piece:'count_ceiling',from:[0,.7,3.2],to:[0,7.6,.2],seconds:3},
+  'down.ceiling':{room:'countHouse',piece:'count_ceiling',from:[1.3,.7,3.2],to:[2.1,7.6,.2],seconds:3},
   'down.nine':false,
-  'down.winner.sun/1':{room:'countHouse',piece:'count_ceiling',from:[0,.7,3.2],to:[0,7.6,.2],seconds:3},
+  'down.winner.sun/1':{room:'countHouse',piece:'count_ceiling',from:[1.3,.7,3.2],to:[2.1,7.6,.2],seconds:3},
   // main 2: out among the lamps, and the city from there
   'lights.row':{from:[34,3.4,150],to:[-2,17,20],seconds:5},
+  // main 4: a hill that isn't a hill
+  'moor.pasture':{from:[-64.5,37.4,-120.5],to:[-71,39.6,-156],seconds:4},
+  'moor.caught':{from:[-67.5,43.5,-149.5],to:[-70.4,42.2,-156],seconds:1.6},
+  'moor.walk':{from:[-66,36.4,-134],to:[-71,39.8,-156],seconds:4},
+  'moor.last/1':{from:[-67.8,38.6,-145],to:[-71.2,42.4,-156],seconds:3},
+  'moor.no':{from:[-64.5,37.4,-120.5],to:[-71,39.6,-156],seconds:5},'moor.baa':{from:[-66,37.4,-140],to:[-71,39,-156],seconds:5},
   // main 4: everything, from Bald Tor; then the moon, close
   'moor.tor':{from:[74,46.5,-157],to:[-2,20,40],seconds:4},
   'moor.tor/1':{from:[74,46.5,-157],to:[96,82,-4],seconds:4},
@@ -25,7 +31,7 @@ export const SHOTS={
   'when.free.open/2':{from:[-8,38,-20],to:[13,84,130],seconds:4},
   'when.free.moon/1':{from:[-8,38.6,-20],to:[13,86,130],seconds:6,go:'free'},
   'when.boats':{from:[24,13,97],to:[62,2,190],seconds:5,go:'sail'},
-  'when.boats.dawn':{from:[-18,37,-39],to:[10,22,118],seconds:8,go:'dawn'},
+  'when.boats.dawn':{from:[-18,37,-39],to:[10,29,118],seconds:8,go:'dawn'},
   // main 7: she stays
   'when.hold.bow/1':{from:[2,57,-27],to:[-.2,60,-44.8],seconds:4,go:'hold'},
   'when.hold.ask/2':{from:[-8,38,-20],to:[13,84,130],seconds:5},
