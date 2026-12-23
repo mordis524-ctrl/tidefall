@@ -14,7 +14,7 @@ def _wor():
     m=96;q=(np.stack(np.meshgrid(*[np.arange(m)]*3,indexing='ij'),-1).reshape(-1,3))/m;d,_=cKDTree(pt,boxsize=1.).query(q,workers=-1);return (d*n).reshape(m,m,m).astype(F)
 _W=_wor()
 def cells(p,s,o=0.): q=(p/(s*6)+o)%1.*96;return map_coordinates(_W,q.T,order=1,mode='grid-wrap')     # 0 in the middle of a cell, about .7 at its rim
-def hammered(p,s,a,o=0.): c=cells(p,s,o);return -a*np.minimum(c*c*1.7,1.)                              # hammer blows: shallow bowls with ridges between them
+def hammered(p,s,a,o=0.): c=cells(p,s,o);return -a*(.62 if s>.1 else .36)*np.minimum(c*c*1.7,1.)                              # hammer blows: shallow bowls with ridges between them
 def loc(p,c,R=None): q=p-A(*c);return (q@R[:3,:3]).astype(F) if R is not None else q
 def rim(d,h,r): return np.sqrt(d*d+h*h)-r                                                             # a rolled edge: where shape d meets height h
 def pts(p,L,r,flat=.6):                                                                               # rivets
@@ -54,7 +54,7 @@ def iron(seed=1,base=0.,heat=None,rust=.5,rough=.42,dark=0.):
         c=mix(c,'#0a0b16',(1-ao)*.75+dark)                                                            # soot sits in the corners
         r=ss(.52,.75,fbm(q,.20,seed+9))*ss(1.,.35,ao)*rust;c=mix(c,'#4a1a16',r*.75)                   # dried blood and rust, only where water stands
         st=ss(.60,.80,noise(q*A(1,1,.12),.05,seed+2))*ss(.2,-.5,Nw[:,2])*.35;c=mix(c,'#080a14',st)     # streaks running down
-        w=np.clip(cv,0,1)*(.55+.9*noise(q,.10,seed+3));e=ss(.16,.55,w);c=mix(c,'#8d9fb2',e*.85);c=mix(c,'#d8dde0',ss(.42,.85,w)*.8)     # worn, pale edges
+        w=np.clip(cv,0,1)*(.25+1.15*noise(q,.16,seed+3));e=ss(.30,.72,w);c=mix(c,'#7f93aa',e*.80);c=mix(c,'#d8dde0',ss(.62,.95,w)*.85)     # worn, pale edges
         sc=ss(.83,.88,noise(q*A(3.2,.5,1.1),.035,seed+4))*ss(.45,.6,big);c=mix(c,'#7f90a6',sc*.5)       # scratches
         R=rough+.18*(sm-.5)+.22*(1-ao)+.30*r-.20*e-.10*sc;m=1-.55*r
         h=heat(q,N,cv) if heat else np.zeros(len(q),F);c=mix(c,'#1a0705',np.clip(h*1.5,0,1)*.8)
@@ -62,8 +62,8 @@ def iron(seed=1,base=0.,heat=None,rust=.5,rough=.42,dark=0.):
     return f
 def bonep(seed=5,heat=None,tip=None):
     def f(q,N,Nw,ao,cv):
-        L=.42+.24*Nw[:,2]+(fbm(q,.16,seed)-.5)*.5-(1-ao)*.6;c=ramp(L,'#2a1a20','#5c4238','#94775a','#c2ab86','#e4d6b4')
-        c=mix(c,'#e9dfc4',ss(.12,.5,cv)*.5);c=mix(c,'#2b1418',ss(.05,-.35,cv)*.8);c=mix(c,'#1c0f14',ss(.6,.85,noise(q,.07,seed+2))*.45)
+        L=.42+.24*Nw[:,2]+(fbm(q,.30,seed)-.5)*.36-(1-ao)*.6;c=ramp(L,'#2a1a20','#5c4238','#94775a','#c2ab86','#e4d6b4')
+        c=mix(c,'#e9dfc4',ss(.12,.5,cv)*.5);c=mix(c,'#2b1418',ss(.05,-.35,cv)*.8);c=mix(c,'#1c0f14',ss(.66,.9,noise(q*A(1,1,.3),.09,seed+2))*.35)
         h=heat(q,N,cv) if heat else np.zeros(len(q),F);c=mix(c,'#120605',np.clip(h*2,0,1)*.9);return c,np.zeros(len(q),F),np.clip(.55+.3*(1-ao),0,1),h
     return f
 def clothp(seed=8):
@@ -73,7 +73,7 @@ def clothp(seed=8):
     return f
 def coal(seed=4):
     def f(q,N,Nw,ao,cv):
-        c1=cells(q,.13,.2);vein=ss(.60,.86,c1);c=ramp(.3+.3*Nw[:,2]+(noise(q,.05,3)-.5)*.5,'#0b0508','#1f0b0d','#3b1512','#5e2417');return c,np.zeros(len(q),F),np.full(len(q),.75,F),np.clip(.10+vein*1.,0,1)
+        c1=cells(q,.13,.2);vein=ss(.60,.86,c1);c=ramp(.3+.3*Nw[:,2]+(noise(q,.05,3)-.5)*.5,'#0b0508','#1f0b0d','#3b1512','#5e2417');return c,np.zeros(len(q),F),np.full(len(q),.75,F),np.clip(.30+.35*(noise(q,.07,6)-.2)+vein*.75,0,1)
     return f
 no=lambda q:np.zeros(len(q),F)
 # ================================================================ HEAD
@@ -104,8 +104,8 @@ for s in(-1,1):
     for z in np.linspace(-.42,.36,7):
         y=.17-.12*z;W=np.interp(z,_zz,_Wz)+.032;f=np.interp(z,_zz,_Fz)+.032;b=np.interp(z,_zz,_Bz)+.032;L=(f+b)/2;cy=(b-f)/2;R=(L*L+W*W)/(2*W);x=np.sqrt(max(R*R-(y-cy)**2,0))-(R-W);HRIV.append((RH[:3,:3]@np.array([s*x,y,z]))*HK+np.array(HEAD))
 def helmd(p): return np.minimum(helmf(p,True),pts(p,HRIV,.015))
-def slitheat(q,N,cv): h=hl(q);return (ss(.034,.020,np.abs(h[:,0]))*ss(-.004,-.030,helm0(h))*ss(.52,.46,h[:,2])*ss(-.54,-.48,h[:,2])*(h[:,1]<.1)).astype(F)
-part('helm',helmf,((-.14,-1.62,3.02),(.74,-.18,4.66)),.0115,2400,fd=helmd,paint=iron(1,.02,slitheat,rust=.5,rough=.34),bone='head',w=1.25)
+def slitheat(q,N,cv): h=hl(q);return (ss(.034,.020,np.abs(h[:,0]))*ss(-.004,-.030,helm0(h))*ss(.52,.46,h[:,2])*ss(-.54,-.48,h[:,2])*(h[:,1]<.1)*(.55+.75*np.exp(-((h[:,2]-.06)/.17)**2))).astype(F)
+part('helm',helmf,((-.14,-1.62,3.02),(.74,-.18,4.66)),.0115,2400,fd=helmd,paint=iron(1,.02,slitheat,rust=.12,rough=.33),bone='head',w=1.25)
 # horns: out, back, then up. His right one is whole, the left one is a stump that never went out
 def hornpts(s): return [RH[:3,:3]@(np.array([s*a,b,c]))*1.0+np.array(HEAD) for a,b,c in((.15,.12,.40),(.46,.30,.62),(.98,.62,.66),(1.16,1.12,.98),(.80,1.20,1.72))]
 def hornf(s,cut=None):
@@ -242,7 +242,7 @@ P_=FL[4];part('fLta',finger(P_,0,1,.050,.042,0),fbb(P_,0,1),.0085,110,paint=iron
 def spine(p):
     d=bar(p,[(-.04,.32,2.2),(-.02,.36,2.44),(.02,.40,2.72)],[.07,.058,.07],k=.03)
     for i,z in enumerate((2.28,2.39,2.50,2.61,2.72)): d=np.minimum(d,box(loc(p,(-.03+.012*i,.35+.014*i,z),rot('x',-8)),(0,0,0),(.100-.006*i,.095,.034),.018))
-    for s in(-1,1): d=np.minimum(d,bar(p,[(-.04+s*.17,.24,2.28),(-.01+s*.10,.20,2.50),(.05+s*.24,.24,2.84)],.026,k=.01))
+    for s in(-1,1): d=np.minimum(d,bar(p,[(-.04+s*.17,.24,2.28),(-.01+s*.10,.20,2.50),(.05+s*.16,.42,2.86)],.026,k=.01))
     return d
 part('spine',spine,((-.34,.06,2.10),(.42,.58,2.94)),.0125,900,fd=lambda p:spine(p)+hammered(p,.05,.004),paint=iron(21,-.05),bone='spine')
 def belt(p):
@@ -289,9 +289,11 @@ def palm(q):
     for x in KX: d=smin(d,smax(ln(np.stack([q[:,1]+1.10,q[:,2]-.10],1))-.215,np.abs(q[:,0]-x)-.135,.03),.02)
     return np.minimum(d,smax(np.abs(q[:,0])-.055,smax(np.abs(ell(q,(0,-.70,-.05),(.80,.60,.58)))-.075,np.maximum(.2-q[:,2],np.maximum(-q[:,1]-1.0,q[:,1]+.34)),.02),.02))
 FJ=lambda x,i:[(x,-1.10,.10),(x*1.02,-1.47,-.02),(x*1.0,-1.40,-.46),(x*.96,-1.02,-.50)]       # a closed finger: knuckle, first joint, second joint, tip
-def seg(q,a,b,w,r0,r1,tail=.0):     # one finger piece: a thick plate box bent around the joint
-    a=np.array(a);b=np.array(b);R=look_at(a,b,(1,0,0));o=loc(q,a,R);L=float(np.linalg.norm(b-a));z=o[:,2];r=r0+(r1-r0)*np.clip(z/L,0,1);X=np.abs(o[:,1]);Y=np.abs(o[:,0]);d=smax(np.maximum(X-w,Y-r),np.maximum(-z-.02,z-L-.04),.05);d=smax(d,(X+Y)*.7071-(w+r)*.7071*.86,.03)
-    d=np.minimum(d,smax(np.maximum(X-w-.018,Y-r-.028),np.abs(z-L*.40)-L*.22,.04));return np.minimum(d,smax(ln(o[:,[0,2]])-r0*1.0,X-w*1.02,.03))
+def seg(q,a,b,w,r0,r1,tail=.0):     # one finger piece: a round-backed plate that tapers, a raised lame across it, a joint at the root
+    a=np.array(a);b=np.array(b);R=look_at(a,b,(1,0,0));o=loc(q,a,R);L=float(np.linalg.norm(b-a));z=o[:,2];u=np.clip(z/L,0,1);r=r0+(r1-r0)*u;X=np.abs(o[:,1]);Y=np.abs(o[:,0]);w_=w*(1.-.10*u)
+    sec=lambda e,f:((X/(w_+e))**3.2+(Y/(r+e))**2.4+1e-9)**(1/2.7)-1;d=smax(sec(0,0)*w*.85,np.maximum(-z-.02,z-L-.05),.035)
+    for lo,hi,e in((.10,.52,.034),(.60,.95,.020)): d=np.minimum(d,smax(sec(e,0)*w*.85,np.abs(z-L*(lo+hi)/2-.12*X)-L*(hi-lo)/2,.016))
+    d=np.minimum(d,smax(np.maximum(X-.022,Y-r-.056),np.abs(z-L*.42)-L*.36,.016));return np.minimum(d,smax(ln(o[:,[0,2]])-r0*.96,X-w*1.03,.025))
 def fistbits():
     B=lambda a,b,m=.27:(np.minimum(a,b)-m+np.array(FIST),np.maximum(a,b)+m+np.array(FIST));w=lambda g:(lambda p:g(loc(p,FIST)));hot=lambda c,r:(lambda q,N,cv:ss(r,r*.4,ln(q-A(*(np.array(c)+np.array(FIST)))))*0.)
     part('cuff',w(cuff),(np.array(FIST)+(-.58,-.66,-.56),np.array(FIST)+(.58,.32,.56)),.0185,900,fd=lambda p:cuff(loc(p,FIST))+hammered(p,.10,.010,.3),paint=iron(30,.03),bone='fist')
@@ -300,7 +302,7 @@ def fistbits():
     for i,x in enumerate(KX):
         J=FJ(x,i);n='1234'[i]
         for k,(r0,r1) in enumerate(((.165,.155),(.155,.140),(.140,.105))):
-            g=(lambda a,b,r0,r1:lambda q:seg(q,a,b,.145,r0,r1))(J[k],J[k+1],r0,r1);part(f'f{n}{"abc"[k]}',w(g),B(np.array(J[k]),np.array(J[k+1])),.0175,330,fd=(lambda g:lambda p:g(loc(p,FIST))+hammered(p,.09,.009,.6))(g),paint=iron(32+i,.06,rough=.36),bone=f'f{n}{"abc"[k]}')
+            g=(lambda a,b,r0,r1:lambda q:seg(q,a,b,.145,r0,r1))(J[k],J[k+1],r0,r1);part(f'f{n}{"abc"[k]}',w(g),B(np.array(J[k]),np.array(J[k+1])),.0165,370,fd=(lambda g:lambda p:g(loc(p,FIST))+hammered(p,.09,.009,.6))(g),paint=iron(32+i,.06,rough=.36),bone=f'f{n}{"abc"[k]}')
         t0=np.array((x,-1.30,.16));t1=t0+np.array((x*.16,-.40+.10*(i==2),.20-.05*(i%2)));      # a tooth in every knuckle
         T_=(lambda t0,t1,i:lambda q,det=0:smin(cone(q,t0,(t0+t1)/2-np.array((0,0,.03)),.135,.105),cone(q,(t0+t1)/2-np.array((0,0,.03)),t1,.100,.014+.03*(i==2)),.03)+((noise(q*A(1,.3,1),.035,i)-.5)*.012 if det else 0))(t0,t1,i)
         part(f'tooth{n}',w(T_),(np.minimum(t0,t1)-.16+np.array(FIST),np.maximum(t0,t1)+.16+np.array(FIST)),.0135,190,fd=(lambda T_:lambda p:T_(loc(p,FIST),1))(T_),paint=bonep(40+i),bone=f'f{n}a')

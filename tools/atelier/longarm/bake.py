@@ -33,7 +33,7 @@ def run(SIZE=2048):
         if p['f'] is not None:
             f,fd=p['f'],p['fd'];lim=p['h']*1.6
             for _ in range(2): q=q-np.nan_to_num(grad(f,q,.004)*np.clip(f(q),-lim,lim)[:,None])*.9
-            g=grad(fd,q,.0032);ok=(g*Ng).sum(1)>.05;Nd=np.nan_to_num(np.where(ok[:,None],g,Ng));cv=np.nan_to_num(np.clip(curv(fd,q,.009)*.45+curv(fd,q,.024)*.55,-1,1))
+            g=grad(fd,q,.0032);ok=(g*Ng).sum(1)>.05;Nd=np.nan_to_num(np.where(ok[:,None],g,Ng));cv=np.nan_to_num(np.clip(curv(f,q,.008)*.55+curv(f,q,.020)*.30+curv(fd,q,.010)*.15,-1,1))
         else: Nd=Ng;cv=np.zeros(len(q),F)
         ao=shadow(q,Ng) if p['ao'] else np.ones(len(q),F)
         col,mt,ro,he=p['paint'](q,Nd,Nd,ao,cv);C[ys,xs]=np.clip(col,0,1);MT[ys,xs]=np.stack([mt,ro,he],1)
