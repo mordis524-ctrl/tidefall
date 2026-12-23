@@ -224,4 +224,4 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
 }
-export { spend };
+export { spend, makeHero };

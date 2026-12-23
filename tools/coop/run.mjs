@@ -1,5 +1,5 @@
 // CO-OP CHECK: two copies of the real game in one browser window, played by bots on a fast clock with a delay between them.
-//   node tools/coop/run.mjs --seed 123 --lag 60 --jitter 30 --skills careful,clumsy --tries 1 [--from boss] [--limit 900] [--shots dir]
+//   node tools/coop/run.mjs --seed 123 --lag 60 --jitter 30 --skills careful,clumsy --tries 1 [--from boss] [--lvl 3] [--limit 900] [--shots dir]
 // Needs the npm packages playwright and three@0.170.0 (BOT_MODULES = the folder that holds node_modules, BOT_CHROME = the browser).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
@@ -60,9 +60,9 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [ha, ga] = arg('skills', 'careful,careful').split(',');
   for (const seed of arg('seed', '123').split(',')) for (let k = 0; k < +arg('tries', 1); k++) {
     const d = await openDuo({ seed, lag: +arg('lag', 60), jitter: +arg('jitter', 30), hostExtra: process.argv.includes('--strong') ? '&strong' : '' }), t0 = Date.now();
-    const r = await d.page.evaluate(async ({ ha, ga, from, limit, k, seed }) => {
+    const r = await d.page.evaluate(async ({ ha, ga, from, limit, k, seed, lvl }) => {
       let s = (+seed + k * 977) >>> 0; for (const f of [F.host, F.guest]) f.Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      F.host.duo.start(ha); F.guest.duo.start(ga);
+      F.host.duo.start(ha, lvl); F.guest.duo.start(ga, lvl);
       if (from) { const n = F.host.tfRun.layout.rooms.length - 1, room = from === 'boss' ? n : from === 'elite' ? n - 2 : +from; F.host.duo.I.coopRestart(room); }
       let bossT = 0, worst = 0, gap = 0, seen = 0;
       const t = await run(limit, { every: (a, b) => { const A = a.I.G, B = b.I.G; if (A.boss) bossT += 1 / 30;
@@ -72,7 +72,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
       await run(7, { bots: false });
       const show = f => ({ ...f.duo.log, feed: [...f.document.querySelectorAll('.coFeed p')].map(p => p.textContent) });
       return { left, stuck, t: Math.round(t), bossT: +bossT.toFixed(1), gap: +(gap / Math.max(1, seen)).toFixed(2), worst: +worst.toFixed(1), host: { ...F.host.duo.state(), log: show(F.host) }, guest: { ...F.guest.duo.state(), log: show(F.guest) } };
-    }, { ha, ga, from: arg('from', ''), limit: +arg('limit', 900), k, seed });
+    }, { ha, ga, from: arg('from', ''), limit: +arg('limit', 900), k, seed, lvl: +arg('lvl', 0) });
     const line = p => `lvl ${p.lvl} room ${p.room} ${p.beaten ? 'WON' : 'not beaten'} hp ${p.hp}/${p.max} pots ${p.pots} gold ${p.gold} bag ${p.inv} downs ${p.log.downs} raised ${p.log.raised} restarts ${p.log.restarts}\n      hurt ${JSON.stringify(p.log.hurt)} rooms ${JSON.stringify(p.log.rooms)}\n      treasure ${JSON.stringify(p.treasure)} foes ${p.foes.length} feed ${JSON.stringify(p.log.feed)}`;
     console.log(`seed ${seed} try ${k} ${ha}+${ga}: ${r.t} s, boss ${r.bossT} s, enemies apart on average ${r.gap} m, worst ${r.worst} m (${Math.round((Date.now() - t0) / 1000)} s real)\n host  ${line(r.host)}\n guest ${line(r.guest)}`);
     if (!r.host.beaten) console.log(' LEFT', JSON.stringify(r.left), JSON.stringify(r.stuck));

@@ -6,6 +6,8 @@
 //   crown      a crown of water thrown up around a heavy blow
 //   sweep      a fan of water behind the swinging club      clubFall   where it lands
 //   dryStone   a toll stone that stays dry: "stand here"
+// SPEED: a size or a count goes into the shader as a uniform (`more`), never written into its code: every other text is another program, and
+// the loading screen can only prepare the one it knows (a hitch in the middle of the fight).
 // Painted by small shaders with solid colors (nothing brighter than the bloom can take). Local +Z = the aim direction.
 import * as T from 'three';
 import { sat, ease, spray } from './bossFx.js';
@@ -20,7 +22,7 @@ function bellRing({ group, s }) {
   const code = `vec2 p=P.xz/R; float r=length(p), g=atan(p.x,p.y); a=0.; c=body; for(float i=0.;i<5.;i++){ if(i>=rings) break; ${line} } if(a<.01) discard;`;
   const low = shader(group, floor(s.radius), s, code, { more: U, order: 4 }); low.position.y = .16;
   // in the air, around the bell itself: a few short, thick ones
-  const up = shader(group, new T.PlaneGeometry(s.halo * 2, s.halo * 2), s, code.replace('P.xz/R', `P.xy/${(+s.halo).toFixed(2)}`).replace('.030-.014*f', '.060-.034*f'), { more: { ...U }, order: 8 }); up.position.y = s.height;
+  const up = shader(group, new T.PlaneGeometry(s.halo * 2, s.halo * 2), s, code.replace('P.xz/R', 'P.xy/Rz').replace('.030-.014*f', '.060-.034*f'), { more: { ...U, Rz: { value: +s.halo } }, order: 8 }); up.position.y = s.height;
   up.material.depthTest = false;
   up.onBeforeRender = (r, sc, cam) => { up.quaternion.copy(group.getWorldQuaternion(new T.Quaternion()).invert().multiply(cam.quaternion)); up.updateMatrixWorld(); };
   return (k, t) => { for (const m of [low, up]) { m.material.uniforms.k.value = m === up ? Math.min(1, k * 1.7) : k; m.material.uniforms.t.value = t; } };
@@ -34,7 +36,7 @@ function bellBurst(ctx) {
     float wave=smoothstep(.10,.02,abs(y-.33-.045*sin(g*10.))); c=mix(deep,body,.35+.65*pow(f,.8)); c=mix(c,lit,clamp(band,0.,1.)*.9); c=mix(c,lit,wave*.55);
     float jag=.10*abs(fract(y*5.+.2)*2.-1.)+.012, cr=smoothstep(jag*.5,jag*.12,abs(g-3.1416+.16*sin(y*17.))); c=mix(c,foam,cr);
     float gone=smoothstep(.45,1.,k), eat=n(vec2(g*4.,y*7.-t*1.5)); a=(.34+.62*pow(f,1.3)+.7*clamp(band,0.,1.)+wave*.3+cr)*smoothstep(0.,.05,k); a*=smoothstep(gone-.02,gone+.10,eat+.02); `, { order: 5 });
-  const mark = shader(group, floor(R * 1.18), s, `vec2 p=P.xz/${R.toFixed(2)}; float r=length(p), g=atan(p.x,p.y), u=1.-k, e=1.06*(1.-u*u*u)*(1.+.035*sin(g*13.)+.05*(n(p*6.+3.)-.5)), d=e-r, w=.10+.42*u; float brush=n(vec2(g*8.,r*3.)); a=smoothstep(0.,.02,d)*max(smoothstep(w,w*.15,d)*(.4+.6*smoothstep(.3,.62,brush)),smoothstep(.10,.06,d)); c=mix(deep,body,smoothstep(w,w*.3,d)); c=mix(c,foam,smoothstep(.09,.05,d)); a*=1.-k*k;`, { order: 4 }); mark.position.y = .10;
+  const mark = shader(group, floor(R * 1.18), s, `vec2 p=P.xz/Rz; float r=length(p), g=atan(p.x,p.y), u=1.-k, e=1.06*(1.-u*u*u)*(1.+.035*sin(g*13.)+.05*(n(p*6.+3.)-.5)), d=e-r, w=.10+.42*u; float brush=n(vec2(g*8.,r*3.)); a=smoothstep(0.,.02,d)*max(smoothstep(w,w*.15,d)*(.4+.6*smoothstep(.3,.62,brush)),smoothstep(.10,.06,d)); c=mix(deep,body,smoothstep(w,w*.3,d)); c=mix(c,foam,smoothstep(.09,.05,d)); a*=1.-k*k;`, { order: 4, more: { Rz: { value: R } } }); mark.position.y = .10;
   const drops = spray(ctx);
   return (k, t) => {
     const up = ease(sat(k / .16)), ring = Math.sin(t * 34) * .05 * Math.max(0, 1 - k * 1.6);
@@ -48,7 +50,7 @@ function bellBurst(ctx) {
 // always the hottest. s.drape = see js/fx/bossFx.js
 function bellMark({ group, s }) {
   const R = s.radius, side = R * 2.3, cuts = s.drape ? 40 : 1, geo = new T.PlaneGeometry(side, side, cuts, cuts).rotateX(-Math.PI / 2); if (s.drape) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, s.drape(p.getX(i), p.getZ(i))); }
-  const m = shader(group, geo, s, `float rr=length(P.xz)/${R.toFixed(3)}; vec2 p=vec2(P.x,-P.z)/${(R * .56).toFixed(3)}; float y=(p.y+.72)/1.35, x=abs(p.x);
+  const m = shader(group, geo, s, `float rr=length(P.xz)/Rz; vec2 p=vec2(P.x,-P.z)/(Rz*.56); float y=(p.y+.72)/1.35, x=abs(p.x);
     float w=y<0.?0.:y<.14?mix(.80,.66,y/.14):y<.42?mix(.66,.50,(y-.14)/.28):y<.76?mix(.50,.44,(y-.42)/.34):y<1.?.44*sqrt(max(0.,1.-pow((y-.76)/.24,2.))):0.;
     float d=min(w-x,min(y*1.35,(1.-y)*1.35+.02)), clap=.13-length(p-vec2(.055*sin(t*(5.+9.*heat)),-.80)), top=abs(length(p-vec2(0.,.70))-.10)-.035;
     float on=max(smoothstep(-.012,.012,d),max(smoothstep(-.012,.012,clap),smoothstep(.012,-.012,top))), rimm=smoothstep(.075,.045,d)*step(0.,d);
@@ -59,7 +61,7 @@ function bellMark({ group, s }) {
     float line=smoothstep(.030,.016,abs(rr-.968)), inkl=smoothstep(.075,.045,abs(rr-.965)); vec3 rc=mix(lit*.8,hot,smoothstep(0.,.25,heat)); 
     c=disc; a=da; c=mix(c,deep,inkl*(1.-line)*.8); a=max(a,inkl*.8*step(rr,1.03)); c=mix(c,rc,line); a=max(a,line);
     float ink=max(smoothstep(-.10,-.04,d),max(smoothstep(-.10,-.04,clap),smoothstep(.10,.04,top))); c=mix(c,deep,ink); a=max(a,ink*.9);
-    vec3 b=mix(body*.75,lit,clamp(rimm+band*.8,0.,1.)); b=mix(b,foam,jag*(.35+.65*heat)); b=mix(b,foam,heat*.75); b=mix(b,foam,1.-smoothstep(0.,.05,k)); c=mix(c,b,on); a=max(a,on); a*=born;`, { order: 2, more: { heat: { value: 0 }, hot: { value: new T.Vector3(...s.hot) } } }); m.position.y = .13;
+    vec3 b=mix(body*.75,lit,clamp(rimm+band*.8,0.,1.)); b=mix(b,foam,jag*(.35+.65*heat)); b=mix(b,foam,heat*.75); b=mix(b,foam,1.-smoothstep(0.,.05,k)); c=mix(c,b,on); a=max(a,on); a*=born;`, { order: 2, more: { Rz: { value: R }, heat: { value: 0 }, hot: { value: new T.Vector3(...s.hot) } } }); m.position.y = .13;
   return (k, t) => { const u = m.material.uniforms; u.k.value = k; u.t.value = t; u.heat.value = sat((t - s.duration + s.soon) / s.soon) ** 1.4; const pop = 1 + .12 * Math.max(0, 1 - t * 5); m.scale.set(pop, 1, pop); m.rotation.y = -group.rotation.y; };
 }
 
@@ -81,11 +83,11 @@ function tollWave(ctx) {
 function crown(ctx) {
   const { group, s } = ctx, skirt = s.skirt ?? .5, prof = [[skirt, 0], [skirt * .45, .03], [0, .05], [-.06, .22], [-.08, .42], [-.03, .62], [.08, .82], [.24, 1]].map(([o, y]) => new T.Vector2(1 + o, y));
   const m = shader(group, new T.LatheGeometry(prof, 120), s, `float g=q.x*6.2832, v=q.y, u=clamp((v-.2857)/.7143,0.,1.);
-    float jag=abs(fract(g*${((s.teeth || 11) / 6.2832).toFixed(4)}+.18*n(vec2(g*2.,1.)))*2.-1.), top=.50+.34*jag+.26*(n(vec2(g*2.6,3.))-.5), d=top-u; if(d<0.) discard;
-    float lines=n(vec2(g*${((s.teeth || 11) * 1.5).toFixed(1)},u*3.2-t*4.5)), fine=n(vec2(g*31.,u*8.-t*6.)); c=mix(deep,body,smoothstep(-.05,.42,u)); c=mix(c,body*1.5+.03,smoothstep(.56,.76,lines)*.55); c=mix(c,foam,smoothstep(.15,.05,d+.09*(lines-.5))); c=mix(c,foam,smoothstep(.74,.82,fine)*.65*smoothstep(.1,.35,u)); if(!gl_FrontFacing) c*=.72;
+    float jag=abs(fract(g*(tee/6.2832)+.18*n(vec2(g*2.,1.)))*2.-1.), top=.50+.34*jag+.26*(n(vec2(g*2.6,3.))-.5), d=top-u; if(d<0.) discard;
+    float lines=n(vec2(g*(tee*1.5),u*3.2-t*4.5)), fine=n(vec2(g*31.,u*8.-t*6.)); c=mix(deep,body,smoothstep(-.05,.42,u)); c=mix(c,body*1.5+.03,smoothstep(.56,.76,lines)*.55); c=mix(c,foam,smoothstep(.15,.05,d+.09*(lines-.5))); c=mix(c,foam,smoothstep(.74,.82,fine)*.65*smoothstep(.1,.35,u)); if(!gl_FrontFacing) c*=.72;
     float out_=1.-v/.2857; a=.97; if(v<.2857){ c=mix(foam,body,smoothstep(.35,.8,n(vec2(g*9.,v*9.+t)))*.5); a=smoothstep(1.,.35,out_+.6*(n(vec2(g*7.,v*6.-t))-.5)); }
     float gone=smoothstep(.62,1.,k); a*=smoothstep(gone,gone+.12,1.02-u*.55+.25*(fine-.5)*gone)*(1.-gone*gone);`,
-  { order: 5, vertex: `float fl=position.y, up=sin(min(1.,k*1.02+.12)*3.1416); p.xz*=${(+s.radius).toFixed(2)}*(.70+.30*(1.-pow(1.-k,3.))+.10*k); p.y=fl*${(+s.height).toFixed(2)}*up+.05;` }), drops = s.drops === false ? null : spray(ctx);
+  { order: 5, more: { Rz: { value: +s.radius }, Hz: { value: +s.height }, tee: { value: s.teeth || 11 } }, vertex: `float fl=position.y, up=sin(min(1.,k*1.02+.12)*3.1416); p.xz*=Rz*(.70+.30*(1.-pow(1.-k,3.))+.10*k); p.y=fl*Hz*up+.05;` }), drops = s.drops === false ? null : spray(ctx);
   return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; drops?.(k); };
 }
 
@@ -93,8 +95,8 @@ function crown(ctx) {
 // The stone's own brass lights up: a warm band hugs the rim, light rises off it like a thin curtain, sparks climb. Drawn on top of the
 // stone (s.lift = its height), never over it: the carving stays to be seen.
 function dryStone({ group, s }) {
-  const R = s.radius, top = s.lift || 0, H = s.height, U = { beat: { value: 0 } };
-  const band = shader(group, flatPlaneRing(R * .78, R * 1.03), s, `float r=length(P.xz)/${R.toFixed(3)}, g=atan(P.x,P.z), run=.5+.5*cos(g*3.-t*3.4); float line=smoothstep(.028,.012,abs(r-.985)), soft=smoothstep(.79,.98,r); c=mix(body,lit,clamp(line+run*.35,0.,1.)); a=(line*(.8+.2*beat)+soft*(.20+.30*run)*(.7+.3*beat))*smoothstep(0.,.08,k)*(1.-smoothstep(.93,1.,k));`, { order: 4, more: U }); band.position.y = top + .05;
+  const R = s.radius, top = s.lift || 0, H = s.height, U = { beat: { value: 0 }, Rz: { value: R } };
+  const band = shader(group, flatPlaneRing(R * .78, R * 1.03), s, `float r=length(P.xz)/Rz, g=atan(P.x,P.z), run=.5+.5*cos(g*3.-t*3.4); float line=smoothstep(.028,.012,abs(r-.985)), soft=smoothstep(.79,.98,r); c=mix(body,lit,clamp(line+run*.35,0.,1.)); a=(line*(.8+.2*beat)+soft*(.20+.30*run)*(.7+.3*beat))*smoothstep(0.,.08,k)*(1.-smoothstep(.93,1.,k));`, { order: 4, more: U }); band.position.y = top + .05;
   const veil = shader(group, new T.CylinderGeometry(R * 1.0, R * .985, H, 72, 1, true).translate(0, H / 2, 0), s, `float g=q.x*6.2832, v=q.y, ray=n(vec2(g*9.+t*.35,t*.5))*.6+n(vec2(g*23.-t*.5,3.))*.4; c=mix(lit,body,smoothstep(0.,.5,v)); a=pow(1.-v,2.4)*(.08+.62*smoothstep(.42,.75,ray))*smoothstep(0.,.10,k)*(1.-smoothstep(.93,1.,k)); if(a<.01) discard;`, { order: 5 }); veil.position.y = top + .04; veil.material.blending = T.AdditiveBlending;
   // the sign: a star of light that stands over every dry place
   const star = shader(group, new T.PlaneGeometry(1.7, 1.7), s, `vec2 p=(q-.5)*2.; float r=length(p), x=abs(p.x), y=abs(p.y); float ray=max(smoothstep(.10*(1.-y*.95),0.,x)*step(y,1.),smoothstep(.10*(1.-x*1.35),0.,y)*step(x,.74)), core=smoothstep(.30,.0,r); c=mix(body,lit,clamp(core*1.4+ray*.4,0.,1.)); a=clamp(ray*.95+core+.22*smoothstep(1.,.1,r),0.,1.)*smoothstep(0.,.10,k)*(1.-smoothstep(.93,1.,k)); if(a<.01) discard;`, { order: 6 });
@@ -120,9 +122,9 @@ function sweep({ group, s }) {
 // ---------- the club on the stones ----------
 // Black cracks with sea light in them, a ring of spray that runs off, a wet patch that stays a moment. `splash` = height of a small crown (0 = none)
 function clubFall(ctx) {
-  const { group, s } = ctx, R = s.radius * 1.25, m = shader(group, floor(R), s, `vec2 p=P.xz/${R.toFixed(3)}; float r=length(p), g=atan(p.x,p.y)*${(s.count / 6.2832).toFixed(4)}+.18*sin(r*9.), id=floor(g), f=fract(g)-.5; f+=.42*(n(vec2(id*7.3,r*7.))-.5)*smoothstep(.05,.3,r); float far=.52+.38*h(vec2(id,3.)), open=min(1.,k*9.), w=.30*(1.-r/(far*open+.001)); float away=abs(f)*r*${(6.2832 / s.count).toFixed(4)}; float ck=smoothstep(w*.34,w*.16,away)*step(0.,w), glow=smoothstep(w*.13,w*.03,away)*step(0.,w), pit=smoothstep(.17,.10,r+.05*(n(p*22.)-.5));
+  const { group, s } = ctx, R = s.radius * 1.25, m = shader(group, floor(R), s, `vec2 p=P.xz/Rz; float r=length(p), g=atan(p.x,p.y)*(cnt/6.2832)+.18*sin(r*9.), id=floor(g), f=fract(g)-.5; f+=.42*(n(vec2(id*7.3,r*7.))-.5)*smoothstep(.05,.3,r); float far=.52+.38*h(vec2(id,3.)), open=min(1.,k*9.), w=.30*(1.-r/(far*open+.001)); float away=abs(f)*r*(6.2832/cnt); float ck=smoothstep(w*.34,w*.16,away)*step(0.,w), glow=smoothstep(w*.13,w*.03,away)*step(0.,w), pit=smoothstep(.17,.10,r+.05*(n(p*22.)-.5));
     float e=1.-pow(1.-min(1.,k*1.9),2.4), d=e-r+.05*(n(p*9.+2.)-.5), foamy=smoothstep(0.,.015,d)*smoothstep(.20*(1.-k)+.02,.02,d)*(1.-smoothstep(.42,.62,k)); float brush=n(vec2(g*5.,r*4.-k*3.)); foamy*=.5+.6*smoothstep(.3,.6,brush);
-    float wet=smoothstep(1.,.82,r+.16*(n(p*5.)-.5))*.42*smoothstep(0.,.1,k); c=deep; a=wet; float ink=max(ck,pit); c=mix(c,deep*.35,ink); a=max(a,ink*.95); c=mix(c,mix(body*1.5,foam,.35),glow*(1.-smoothstep(.35,.9,k))); c=mix(c,foam,clamp(foamy,0.,1.)); a=max(a,foamy); a*=1.-smoothstep(.62,1.,k);`, { order: 3 }); m.position.y = .09;
+    float wet=smoothstep(1.,.82,r+.16*(n(p*5.)-.5))*.42*smoothstep(0.,.1,k); c=deep; a=wet; float ink=max(ck,pit); c=mix(c,deep*.35,ink); a=max(a,ink*.95); c=mix(c,mix(body*1.5,foam,.35),glow*(1.-smoothstep(.35,.9,k))); c=mix(c,foam,clamp(foamy,0.,1.)); a=max(a,foamy); a*=1.-smoothstep(.62,1.,k);`, { order: 3, more: { Rz: { value: R }, cnt: { value: s.count } } }); m.position.y = .09;
   const c2 = s.splash ? crown({ ...ctx, s: { ...s, radius: s.radius * .34, height: s.splash, teeth: 9, skirt: .7 } }) : null;
   return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; c2?.(Math.min(1, k * 1.7), t); };
 }
