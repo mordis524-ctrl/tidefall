@@ -41,7 +41,7 @@ def win(M,u,v,w=.9,h=1.3,k=0,lit=True,shutter=None,box_=False,out=.12,frame=.13,
     if shutter:
         for s in(-1,1):
             a=s*(w/2+frame+.02);b=a+s*w*.46;x0,x1=min(a,b),max(a,b);d=.05*s;prism(L,[(x0,-.02+d),(x1,-.02-d),(x1,h*.97-d),(x0,h*.97+d)],.02,.10,'wood',.02,shutter);cx,cy=(x0+x1)/2,h*.68;n=9;r=w*.11
-            P=[(cx+r*cos(a_),cy+r*sin(a_)) for a_ in np.linspace(-2.2,2.2,n)]+[(cx+r*.55+r*.75*cos(a_)-r*.55,cy+r*.78*sin(a_)) for a_ in np.linspace(2.2,-2.2,n)] if False else [(cx+r*cos(tau*i/8),cy+r*sin(tau*i/8)) for i in range(8)];add('glow' if lit else 'trim',[L(*q_,.108) for q_ in P],[PLAIN(.5,.5)]*8 if lit else None,1. if lit else .05)
+            P=[(cx+r*cos(tau*i/8),cy+r*sin(tau*i/8)) for i in range(8)];add('glow' if lit else 'trim',[L(*q_,.108) for q_ in P],[PLAIN(.5,.5)]*8 if lit else None,1. if lit else .05)
             for y in(.18,.42):prism(L,rect(x0+.04,h*y,x1-.04,h*y+.07),.10,.13,'wood',.01,mul(shutter,1.4))
     if box_:
         prism(L,rect(-w/2-.1,-.42,w/2+.1,-.16),out,out+.36,'wood',.03,.9)
@@ -118,7 +118,7 @@ FACES=('grin','worried','asleep','surprised','old','gap')
 def face(S,k):
     """Six people somebody missed today. None of them is meant to scare you."""
     if k=='grin':[cut(S,arcline(q*.38,.20,.36,.17,.10)) for q in(-1,1)];cut(S,arcline(.02,-.28,1.1,-.26,.14));cut(S,blob(0,-.02,.05,.05,6))
-    if k=='worried':[cut(S,blob(q*.34,.12,.12,.16)) for q in(-1,1)];[cut(S,arcline(q*.36,.42+.0,.3,.02*0,.035) if False else [(q*.2,.52),(q*.24,.45),(q*.54,.33),(q*.52,.41)]) for q in(-1,1)];cut(S,arcline(0,-.42,.55,.14,.07))
+    if k=='worried':[cut(S,blob(q*.34,.12,.12,.16)) for q in(-1,1)];[cut(S,[(q*.2,.52),(q*.24,.45),(q*.54,.33),(q*.52,.41)]) for q in(-1,1)];cut(S,arcline(0,-.42,.55,.14,.07))
     if k=='asleep':[cut(S,arcline(q*.36,.18,.36,-.14,.045)) for q in(-1,1)];cut(S,blob(.08,-.38,.10,.08));cut(S,arcline(q:=.0,-.08,.12,-.05,.03,6))
     if k=='surprised':[cut(S,blob(q*.36,.2,.17,.23)) for q in(-1,1)];cut(S,blob(0,-.42,.15,.2));[cut(S,arcline(q*.36,.62,.3,.07,.03,7)) for q in(-1,1)]
     if k=='old':[cut(S,arcline(q*.36,.10,.26,.09,.05)) for q in(-1,1)];[cut(S,arcline(q*.36,.36,.44,.10,.085)) for q in(-1,1)];cut(S,arcline(0,-.36,.8,-.10,.05));[cut(S,arcline(q*.27,-.16,.42,-.10*1,.06,7)) for q in(-1,1)]
@@ -126,3 +126,9 @@ def face(S,k):
         [cut(S,blob(q*.34,.16,.13,.13,8)) for q in(-1,1)];[cut(S,P) for P in([(-.52,-.16),(-.10,-.24),(-.10,-.52),(-.36,-.42)],[(.10,-.24),(.52,-.16),(.36,-.42),(.10,-.52)])];cut(S,blob(.02,-.04,.04,.05,6))
 def leaves(x,z,r,n,y=0.,s0=.4,s1=.7,sq=1.,cx=None):
     for i in range(n):a=rng.uniform(0,tau);q=r*sqrt(rng.random());card((x+q*sin(a),y+.02+.003*(i%9),z+q*sq*cos(a)),(rng.uniform(-.12,.12),1,rng.uniform(0,.15)),rng.uniform(s0,s1),0,rng.uniform(.72,1.0),rng.uniform(0,6))
+def ember(c,r,n,size=1.,low=.62,top=1.05):
+    """A clump of ember leaves only: dark and red underneath, candle yellow on top."""
+    c=V(c);r=V(r)
+    for i in range(n):
+        z=1-1.45*(i+.5)/n;a=i*2.39996+rng.uniform(-.2,.2);q=sqrt(max(0,1-z*z));d=V((q*cos(a),z,q*sin(a)));p=c+V((d.x*r.x,d.y*r.y,d.z*r.z))*rng.uniform(.72,1.02);k=low+(top-low)*min(1,max(0,.5+.45*d.y+.18*d.z+rng.uniform(-.12,.12)))
+        card(p,d+V((0,.55,.3)),size*rng.uniform(.85,1.2),0 if i%6 else 3,(k,k*(.80+.22*k),k*.95))

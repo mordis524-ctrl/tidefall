@@ -42,7 +42,7 @@ if(q.get('ref')==='red')items.push({n:'house_a',x:9,z:0,y:0,turn:0});
 let fi=0;const FN=['grin','worried','asleep','surprised','old','gap'];
 for(const s of items){try{
   const p=await loadPiece(s.n,s.c||{}),root=p.make(),h=new T.Group();h.add(root);h.position.set(s.x,s.y,s.z);h.rotation.y=s.turn*Math.PI/180;scene.add(h);paintGroup(ctx,h,{type:'stairwater'});box.expandByObject(h);h.updateMatrixWorld();
-  const want=q.get('face')||FN[(fi+=5)%6];root.traverse(o=>{if((p.info.hidden||[]).includes(o.name))o.visible=false;if(o.name.startsWith('face_'))o.visible=o.name==='face_'+want;if(q.has('dark')&&/porch_lit|^lit$/.test(o.name))o.visible=false;if(q.has('dark')&&/porch_dark|^asleep$/.test(o.name))o.visible=true;});
+  const want=q.get('face')||FN[(fi+=5)%6];root.traverse(o=>{if((p.info.hidden||[]).includes(o.name))o.visible=false;if(/^face_[a-z]+$/.test(o.name))o.visible=o.name==='face_'+want;if(q.has('dark')&&/porch_lit|^lit$/.test(o.name))o.visible=false;if(q.has('dark')&&/porch_dark|^asleep$/.test(o.name))o.visible=true;});
   if(items.length===1&&p.info.stand)stand=p.info.stand;
   if(p.clips.length){const m=new T.AnimationMixer(root);m.clipAction(p.clips.find(c=>c.name===q.get('clip'))||p.clips[0]).play();acts.push(m);}
   for(const [lx,ly,lz,,r] of (p.info.lights||[]).slice(0,3)){if(q.has('dark'))break;const v=new T.Vector3(lx,ly,lz).applyMatrix4(h.matrixWorld);if(v.y>4)continue;const d=new T.Mesh(pg,pool);d.position.set(v.x,.03,v.z);d.scale.setScalar(r*1.5);scene.add(d);}

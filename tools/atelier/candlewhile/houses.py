@@ -133,7 +133,7 @@ if which=='mask_shop':
     for i in range(12):mask(M,WX-WW/2+.38+.55*(i%6)+(.0),PF+(2.2 if i<6 else 1.25)+.06*sin(i*2),[5,3,0,1,4,6,7,2,6,5,3,0][i],.235+.02*(i%2),.16)
     # one hook with nothing on it
     door(M,2.05,PF,1.1,2.1,0,mul(TEAL,1.7));mask(M,2.05,PF+2.75,7,.27,.05);nail(M,2.75,PF+1.9,.02)
-    awn=lambda a,b:M(-3.0+6.0*a,PF+3.32-.6*b-.1*sin(b*pi),.12+1.35*b);k=16
+    awn=lambda a,b:M(-3.0+6.0*a,PF+3.34-.5*b-.05*sin(b*pi),.12+.62*b);k=16
     for i in range(k):
         a0,a1=i/k,(i+1)/k;c=.52 if i%2 else .645
         for j in range(3):b0,b1=j/3,(j+1)/3;q=[awn(a0,b1),awn(a1,b1),awn(a1,b0),awn(a0,b0)];uv=[(c,b1*.6),(c+.09,b1*.6),(c+.09,b0*.6),(c,b0*.6)];add('cloth',q,uv,1.1);add('cloth',[p-V((0,.02,0)) for p in q[::-1]],uv[::-1],.6)
