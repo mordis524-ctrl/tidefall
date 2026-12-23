@@ -1,0 +1,60 @@
+{
+ "size": [
+  6.38,
+  7.4,
+  6.06
+ ],
+ "blocks": [
+  [
+   0,
+   0.1,
+   5.4,
+   4.5
+  ]
+ ],
+ "stand": [
+  1.12,
+  3.4
+ ],
+ "lights": [
+  [
+   0.09,
+   1.7,
+   2.57,
+   "#ffb45a",
+   5
+  ]
+ ],
+ "clips": {},
+ "palettes": {
+  "roof": {
+   "terracotta": "#ec8a5c",
+   "rosewine": "#b5405a",
+   "honey": "#dc9a3e"
+  },
+  "shutter": {
+   "teal": "#46b3b4",
+   "plum": "#7a4a9c",
+   "moss": "#6f9444"
+  },
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  },
+  "flower": {
+   "magenta": null,
+   "coral": [
+    "#8c1f1a",
+    "#ff7a4a",
+    "#ffe3b0"
+   ],
+   "lilac": [
+    "#40207e",
+    "#9a6cf0",
+    "#f1dcff"
+   ]
+  }
+ },
+ "triangles": 9458
+}
