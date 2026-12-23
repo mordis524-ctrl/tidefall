@@ -56,10 +56,12 @@ export const NEW = {
   weaponGems: false,    // your Tidestones are real gems on the weapon in your hand (js/fx/weaponGems.js)
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
+  vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
+  if (P.get('bossTest') === 'vesperlock') NEW.vesperlock = true;
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }
