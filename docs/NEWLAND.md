@@ -14,6 +14,7 @@ The owner's go: Dec 23 2026, 12:36 am, on Opus 5.6 high, up to 6 helpers, up to 
 - Claude decides quests, names, layouts, enemies, secrets and looks. Ask him about: big changes to the main story, removing something he likes, money, going live.
 
 ## Rules
+- **The owner's main rule: never steal or copy anything from another game.** Other games are inspiration only. Names, characters, plots, shapes, icons and layouts are our own.
 - **New files wherever possible.** The build chat (docs/TONIGHT.md) owns main. Changes to a shared file: as few lines as possible, tagged `// LAND:`. Never touch docs/TONIGHT.md, js/data/newLooks.js, index.html, AGENTS.md. Don't change how any existing zone looks or plays.
 - 9 out of 10 or better, judged from the game camera and close up on real pictures. Up to four tries (owner, Dec 23, 12:40 am), then write down what is weak.
 - Public repo: **no story secrets.** Never write who the boatman or the butterfly are, or that there is a wager. Nothing a player reads says "ferry" or "ferryman".
