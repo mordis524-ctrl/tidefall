@@ -16,8 +16,8 @@ body.titleScene #top,body.titleScene #bottom,body.titleScene #lootL,body.titleSc
    No panel: the logo hangs in the night sky and the buttons float over the water. */
 /* the cover: a quiet night color until the whole scene is ready, then it fades away */
 body.nightTitle #title,body.nightTitle #select{background:none}
-body.nightTitle.titleScene::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
- background:radial-gradient(ellipse 60% 50% at 44% 58%,#6a80d2,transparent 72%),linear-gradient(#0a0e3c,#1b2578 38%,#4256b6 62%,#16307c 63%,#0a1a58);transition:opacity 1.6s ease}
+body.nightTitle.titleScene::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity 1.6s ease;
+ background:linear-gradient(#2b3488,#4f4aa8 30%,#4f4aa800 64%),linear-gradient(#4a6aa800 63.8%,#4a6aa8 64%,#0b2a62),linear-gradient(90deg,#f39aa8,#f3e2d2 42%,#8fe3d6)}
 body.nightTitle.titleScene.titleLive::before{opacity:0}
 body.nightTitle.titleAtOnce::before{transition:none}
 /* a breath of shade on the left, only so the words read */

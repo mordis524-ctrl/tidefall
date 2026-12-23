@@ -29,7 +29,7 @@ export function makeStars(look, moonDir) {
     if (!B && !big && rnd() < .13) { const s = spots[Math.floor(rnd() * spots.length)]; az = s[0] + (rnd() + rnd() - 1) * .07; el = s[1] + (rnd() + rnd() - 1) * .05; }   // loose little groups
     if (B) { az = B[0] * DEG; el = B[1] * DEG; } else { const d = bandDist(az, el) / 5.5; if (rnd() > .42 + .75 * Math.exp(-d * d)) continue; if (big && el < .19) continue; }
     v.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
-    pos.push(v.x * SKY_R, v.y * SKY_R, v.z * SKY_R); sd.push(B ? B[2] : big ? 1 + rnd() * .22 : Math.pow(rnd(), 7) * .95, rnd(), B ? B[3] : rnd()); i++;
+    pos.push(v.x * SKY_R, v.y * SKY_R, v.z * SKY_R); sd.push(B ? B[2] : big ? 1 + rnd() * .22 : Math.pow(rnd(), 9) * .95, rnd(), B ? B[3] : rnd()); i++;
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('sd', new THREE.Float32BufferAttribute(sd, 3));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: U.time, px: U.px, k: { value: look.stars.bright } },
@@ -50,7 +50,7 @@ export function makeStars(look, moonDir) {
 
 // A big crescent, lit from the glowing side of the horizon. Its dark side still shows its seas and craters in soft blue light.
 export function makeMoon(look, moonDir) {
-  const R = Math.tan(THREE.MathUtils.degToRad(look.moonSize)) * SKY_R, S = 4, c = look.moon;
+  const R = Math.tan(THREE.MathUtils.degToRad(look.moonSize)) * SKY_R, S = 3, c = look.moon;
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: { lit: { value: col(c.lit) }, dark: { value: col(c.dark) }, seaC: { value: col(c.sea) }, rim: { value: col(c.rim) }, glow: { value: col(c.glow) }, sun: { value: new THREE.Vector3(...c.light).normalize() } },
     vertexShader: `varying vec2 vP;void main(){vP=(uv*2.-1.)*${S.toFixed(1)};gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -62,12 +62,12 @@ export function makeMoon(look, moonDir) {
         float z=sqrt(max(1.-r*r,0.));vec2 q=vP*(1.+.18*(1.-z));                    // the face bends away at the rim
         float sea=smoothstep(.45,.60,fb(q*1.35+vec2(2.3,5.1))+.10*smoothstep(.9,.1,length(q-vec2(.15,.22)))-.12*smoothstep(.5,1.,r));
         float cr=crater(q,vec2(.38,-.5),.15)+crater(q,vec2(-.12,-.68),.10)+crater(q,vec2(.58,.18),.09)+crater(q,vec2(-.62,-.22),.12)+crater(q,vec2(.12,.02),.07)+crater(q,vec2(.2,.62),.08)+crater(q,vec2(-.3,.5),.13)+crater(q,vec2(.62,-.16),.06);
-        float grain=fb(q*7.);float day=dot(vec3(vP,z),sun)+(grain-.5)*.05+cr*.02;
-        vec3 night=mix(dark,seaC,sea*.9)*(.80+.40*grain)+cr*.07*rim;night+=rim*(.10+.22*max(side,0.))*pow(1.-z,2.5);        // earthlight, with a blue edge
-        float d1=smoothstep(-.02,.20,day);vec3 bright=lit*(.74+.17*smoothstep(.03,.30,day))*(1.-.10*sea)*(.95+.10*grain);
+        float grain=fb(q*7.)*.7+fb(q*15.+4.)*.3;float day=dot(vec3(vP,z),sun)+(grain-.5)*.05+cr*.02;
+        vec3 night=mix(dark,seaC,sea*.9)*(.66+.70*grain)+cr*.028*rim;night+=rim*(.10+.22*max(side,0.))*pow(1.-z,2.5);        // earthlight, with a blue edge
+        float d1=smoothstep(-.02,.20,day);vec3 bright=lit*(.86+.12*smoothstep(.03,.30,day))*(1.-.10*sea)*(.95+.10*grain);
         mc=night+rim*.55*smoothstep(-.34,.05,day)*(1.-d1);mc=mix(mc,bright,d1);}
         float o=max(r-1.,0.);float fade=smoothstep(${S.toFixed(1)},1.5,r);float s=.42+.58*smoothstep(-.7,.9,side);
-        vec3 g=glow*(exp(-o*5.)*.55+exp(-o*1.5)*.26)*s+lit*exp(-o*13.)*.30*smoothstep(.1,.9,side);
+        vec3 g=glow*(exp(-o*6.)*.42+exp(-o*1.6)*.20)*s+lit*exp(-o*16.)*.16*smoothstep(.1,.9,side);
         gl_FragColor=vec4(mix(g*fade,mc,disc),disc);}` });
   const o = new THREE.Mesh(new THREE.PlaneGeometry(R * S * 2, R * S * 2), m); o.position.copy(moonDir).normalize().multiplyScalar(SKY_R * .98); o.userData.r = SKY_R * .98; o.lookAt(0, 0, 0); o.renderOrder = 2; o.frustumCulled = false; return o;
 }
@@ -83,6 +83,6 @@ export function makeClouds(look, tex, skyTex) {
       void main(){float az=a.x+time*a.w*.35;float R=540.;vec3 c=vec3(sin(az)*cos(a.y),sin(a.y),-cos(az)*cos(a.y))*R;vec3 r=vec3(cos(az),0.,sin(az));
         vec3 p=c+r*position.x*a.z+vec3(0.,1.,0.)*(position.y+.5)*a.z*.375;vU=vec2(uv.x,(3.-b.x+uv.y)/4.);vO=b.y;vD=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
     fragmentShader: `uniform sampler2D map,sky;uniform float op;varying vec2 vU;varying float vO;varying vec3 vD;${skyGLSL}
-      void main(){vec4 c=texture2D(map,vU);vec3 s=texture2D(sky,skyUv(vD)).rgb;float l=dot(c.rgb,vec3(.3,.5,.2));gl_FragColor=vec4(mix(s*vec3(.58,.52,.72)+vec3(.05,.03,.12),s*.82+vec3(.20,.17,.20),smoothstep(.25,.85,l)),c.a*op*vO);}` });
+      void main(){vec4 c=texture2D(map,vU);vec3 s=texture2D(sky,skyUv(vD)).rgb;float l=dot(c.rgb,vec3(.3,.5,.2));gl_FragColor=vec4(mix(s*vec3(.80,.70,.88),min(s*1.04+vec3(.10,.09,.10),vec3(.96)),smoothstep(.25,.80,l)),c.a*op*vO);}` });
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3; return o;
 }

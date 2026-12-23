@@ -86,7 +86,7 @@ function compose(renderer, parts) {
   // ---------- the lamp and its beam
   const beam = makeBeam(L.lamp, shared, P.lamp); scene.add(beam.group);
   const glow = (p, s, c, o) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: new THREE.Color(...c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o, toneMapped: false, fog: false })); g.position.set(...p); g.scale.setScalar(s); scene.add(g); return g; };
-  const boatGlow = glow(P.boatLamp, 5, [1.7, .86, .28], .8), boatGlow0 = P.boatLamp;
+  const boatGlow = glow(P.boatLamp, 4, [1.0, .42, .10], .8), boatGlow0 = P.boatLamp;
 
   // ---------- the waterfall
   const [fx, fy, fz, ox, oz] = P.fall, foot = [fx + ox * 3.4, fz + oz * 3.4];

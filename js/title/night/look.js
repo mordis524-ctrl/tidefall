@@ -5,9 +5,9 @@ export const LOOK = {
   bloom: { strength: .42, radius: .6, threshold: .93 },
   fog: { color: '#4f9fc0', left: '#c98bb4', density: .0034 },   // far things take the color of the glowing horizon: teal on the right, rose on the left
   moonDir: [-.0733, .306, -1], moonSize: 3.4,          // radius in degrees
-  stars: { n: 5200, big: 30, bright: 1.3, turn: 1.6, turnTime: 620 },   // the whole star sky sways by `turn` degrees in `turnTime` seconds
-  moon: { lit: '#fff0cc', dark: '#2b5296', sea: '#1c3a78', rim: '#8fd0ff', glow: '#5fa4f0', light: [-.52, -.50, -.72] },
-  clouds: { opacity: .62 },
+  stars: { n: 7000, big: 30, bright: 1.3, turn: 1.6, turnTime: 620 },   // the whole star sky sways by `turn` degrees in `turnTime` seconds
+  moon: { lit: '#ffeec2', dark: '#2b5296', sea: '#1c3a78', rim: '#8fd0ff', glow: '#5fa4f0', light: [-.55, -.53, -.62] },
+  clouds: { opacity: .55 },
   sea: { deep: '#0c2a68', near: '#0b2a62', shallow: '#1fa0b8', path: '#f6dfc0', foam: '#dcecff', skyK: .8 },
   lamp: { beam: [1.0, .78, .40], beamK: 1.05, wash: [.46, .30, .12], seaK: .8, lamp: [.72, .52, .26], halo: [.72, .50, .24], spin: .17 },
   glow: 1.3,                                          // how hard the baked windows and lanterns shine

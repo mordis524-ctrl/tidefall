@@ -12,7 +12,7 @@ export async function loadParts() {
   const tex = async n => { const t = await tl.loadAsync(DIR + n); await t.image.decode?.().catch(() => {}); return t; };
   const [castle, lighthouse, shores, boat, clouds, shore, detail, sky, places] = await Promise.all([...['castle', 'lighthouse', 'shores', 'boat'].map(n => gl.loadAsync(DIR + n + '.glb').then(g => { let m; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) m = o; }); m.updateWorldMatrix(true, false); return { geometry: m.geometry, matrix: m.matrixWorld.clone() }; })),
     tex('clouds.webp'), tex('shore_map.png'), tex('bank_detail.webp'), tex('sky.webp'), fetch(DIR + 'title.json').then(r => r.json())]);
-  sky.anisotropy = 4; detail.wrapS = detail.wrapT = THREE.RepeatWrapping; return { castle, lighthouse, shores, boat, clouds, shore, detail, sky, places };
+  detail.wrapS = detail.wrapT = THREE.RepeatWrapping; return { castle, lighthouse, shores, boat, clouds, shore, detail, sky, places };
 }
 
 // beam = { lamp: vec3, beamAng, beamK } shared with the sea: the light that passes over the stones as the beam turns.
@@ -40,7 +40,7 @@ export function paintMaterial(shared, { mirror = false, detail = null } = {}   /
           vec3 grass=c*vec3(.95,.86,.98)*mix(.42,1.30,gr)+vec3(.08,.17,.10)*smoothstep(.62,.9,gr);c=mix(rock,grass,turf);}` : ''}
         float fl=.92+.08*sin(time*2.3+floor(vW.x*.7)*2.1+floor(vH*.5)*1.7);
         float fan=beamFan(vW.xz,.10)*beamK*(1.-smoothstep(20.,120.,length(vW-lamp)))*smoothstep(3.,9.,length(vW.xz-lamp.xz));
-        c+=c*wash*fan*2.2*(1.-gl);c*=mix(1.,glowK*fl,gl);
+        c+=c*wash*fan*2.2*(1.-gl);{float m=max(c.r,max(c.g,c.b));if(gl<.5&&m>.72)c*=(.72+.20*(1.-exp(-(m-.72)/.20)))/m;}c*=mix(1.,glowK*fl,gl);
         float d=length(cameraPosition-vW);float f=1.-exp(-fogDen*fogDen*d*d);f=min(1.,f+.20*exp(-max(vH,0.)*.55)*smoothstep(45.,110.,d));   // a little sea haze round the feet
         c=mix(c,mix(fogL,fogC,smoothstep(-.42,.02,(vW.x-cameraPosition.x)/max(cameraPosition.z-vW.z,1.))),f*(1.-gl*.65));
         ${mirror ? `float rip=vn(vec2(vW.x*.55,vW.y*2.6+time*.9))*.6+vn(vec2(vW.x*1.7+4.,vW.y*6.-time*1.3))*.4;
