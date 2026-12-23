@@ -51,7 +51,7 @@ export function createMapFoes({ layout, game }) {
   function place(group) {
     const def = group.def, n = group.left.length; group.foes = []; group.awake = false; group.placed = true;
     group.left.forEach((q, i) => {
-      const home = def.spots ? [group.rx + def.spots[q.k][0], group.rz + def.spots[q.k][1]] : spotOf(group, i, n), e = game.make(q.type, home[0], home[1], { elite: q.elite, room: group.room, level: group.level }); if (!e) return;
+      const home = def.spots ? [group.rx + def.spots[q.k][0], group.rz + def.spots[q.k][1]] : spotOf(group, i, n), e = game.make(q.type, home[0], home[1], { elite: q.elite, room: group.room, level: group.level }); if (!e) return; if (def.weak) { e.max = e.hp = Math.max(1, Math.round(e.max * def.weak)); }   // weak = share of the usual health
       e.mapGroup = group; e.mapSlot = q; e.spawn = def.job === 'perch' ? e.spawn : 1; if (e.spawn === 1) e.g.scale.setScalar(1);
       const face = faceOf(group, home); e.face = e.g.rotation.y = def.job === 'coat' ? 0 : face; group.foes.push(e);
       if (def.job === 'perch') perchStep(group, e, home); else if (def.job === 'coat') coatStep(group, e, group.wakeAt); else restStep(group, e, home, face);

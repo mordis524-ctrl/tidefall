@@ -14,6 +14,10 @@ import { createMapDirector } from './mapDirector.js';
 import { createMapLooks } from './mapLooks.js';
 import { createKeepLooks } from './keepLooks.js';
 import { keepRules } from './keepRooms.js';
+import { createEmberLooks } from './emberLooks.js';
+import { emberRules } from './emberRooms.js';
+// what the rooms of a map do, and how that looks (`rules` in the map file)
+const RULES = { keep: [createKeepLooks, keepRules], ember: [createEmberLooks, emberRules] };
 
 // What a hero opened for good: hero.dungeonMaps = { <map id>: { v: 1, open: [way ids], secrets: [names] } }. Only made when a map is played.
 export function mapBook(hero, id) { const all = hero.dungeonMaps ??= {}, b = all[id] ??= { v: 1, open: [], secrets: [] }; return b; }
@@ -22,7 +26,7 @@ export function playMap(game) {
   const { map, layout, runSeed: seed } = ZONE;
   const { G, st, player, enemies } = game, P = new URLSearchParams(location.search), hyp = Math.hypot, book = () => map.test ? { open: [], secrets: [] } : mapBook(G.hero, map.id);
   ZONE.size = 400;   // the portal home may open anywhere on the map (js/travel.js keeps it inside the zone's size)
-  const looks = createMapLooks({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, sfx, gateLook: map.gates, sea: map.tide });
+  const looks = createMapLooks({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, sfx, gateLook: map.gates, sea: map.tide, under: map.under });
   const splashCol = new T.Color(.5, 1.6, 1.7), first = { boss: ZONE.boss, spawn: ZONE.bossSpawn, end: ZONE.lastSpawn, gone: false }, realDoor = game.bossScene.on, visit2 = P.get('visit') === '2';
   const say = t => { game.toast(t); if (coop.on) coop.tell('room', 'say', t); };
   // a point both can walk to near (x, z), off every solid thing
@@ -46,6 +50,10 @@ export function playMap(game) {
     gold: () => st.gold, pay(n) { st.gold = Math.max(0, st.gold - n); $('gold').textContent = st.gold + ' gold'; G.saveSoon = true; }, pile(x, z) { for (let i = 0; i < 4; i++) game.dropGold(x + (i % 2 - .5) * .6, z + (i > 1 ? .4 : -.4), 5); },
     potions(x, z) { game.runTreasure({ gold: [30, 50], coins: 6, potions: 2 }, x, z); },
     dye(id, text) { const fresh = G.hero && unlockDye(G.hero, id); game.toast(fresh ? `${text} New dye: ${DYES[id].name}` : text); sfx('rareDrop'); G.saveSoon = true; },
+    // ---- for the Ember Depths and the Ice Caverns ----
+    has: id => book().secrets.includes(id), rand: () => rng(), inAir: () => !!st.jump, shake(v) { G.shake = Math.max(G.shake, v); },
+    burn(share, spare) { if (st.dead || st.hp <= st.maxHp * spare) return; game.hurtPlayer(Math.max(1, Math.round(Math.min(st.maxHp * share, st.hp - st.maxHp * spare)))); },   // spare = the share of health it never takes
+    treasureAt: (loot, x, z) => game.runTreasure(loot, x, z),
     // the Captain's treasure waits in the room before the last door. It was already won when he fell (js/treasure.js)
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
     home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
@@ -53,8 +61,8 @@ export function playMap(game) {
   };
   // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)
   function startLast() { hooks.nextBoss(true); game.spawnBoss(); }
-  const keep = map.rules === 'keep' ? createKeepLooks({ scene, layout, groundY, burst: game.burst, realDoor }) : null;
-  const d = createMapDirector({ map, layout, hooks, looks, colliders: circles, rng, seed, makeRules: keep ? D => keepRules(D, keep, seed) : null });
+  const [makeLooks, makeRules] = RULES[map.rules] || [], roomLooks = makeLooks?.({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, realDoor });
+  const d = createMapDirector({ map, layout, hooks, looks, colliders: circles, rng, seed, makeRules: makeRules ? D => makeRules(D, roomLooks, seed) : null });
   // js/game/start.js calls looks.update on both browsers, every frame, also while a hero is down
   d.looks = { update(dt, t) { d.frame(dt, t); looks.at(player.position.x, player.position.z); } };
   if (realDoor) { game.bossScene.door?.show(true); game.bossScene.door?.ready(false); }

@@ -5,17 +5,25 @@ import * as T from 'three';
 import { part } from './pieces.js';
 import { bankPieces } from './runKit.js';
 import { keepPaving } from './keepPaving.js';
-import { toonOf, toonRamp } from '../core.js';
-import { MAP_GRAY as C } from '../data/mapLooks.js';
+import { hemi, sun, toonOf, toonRamp } from '../core.js';
+import { emberLight } from './emberLook.js';
+import { coldAtmosphere } from './iceKit.js';
+import { MAP_GRAY as C, MAP_LOOKS } from '../data/mapLooks.js';
 
 const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k);
-const tone = y => y < 0 ? mix(C.low, C.deep, Math.min(1, -y / 1.4)) : mix(C.low, C.high, Math.min(1, y / .7));
-export function lamp(ctx, x, z, y, tall = 1.7) {
+const toneOf = C => y => y < 0 ? mix(C.low, C.deep, Math.min(1, -y / 1.4)) : mix(C.low, C.high, Math.min(1, y / .7));
+export function lamp(ctx, x, z, y, tall = 1.7, C = MAP_LOOKS.gray) {
   part(ctx, 'post', 'block', C.kerb, x, y + .12, z, .5, .24, .5, 'stone', .4); part(ctx, 'post', 'block', C.dark, x, y + tall / 2, z, .13, tall, .13, 'stone');
   part(ctx, 'lamp', 'block', C.lampCore, x, y + tall + .12, z, .26, .32, .26, 'light', .4); part(ctx, 'glow', 'halo', C.lamp, x, y + tall + .1, z + .2, 1.7, 1.7, 1, 'halo'); part(ctx, 'glow', 'halo', '#8a5a20', x, y + .06, z, 4.6, 4.6, 1, 'halo', 0, 0, -Math.PI / 2);
 }
 export const MAP_KIT = {
-  mapFloor(ctx, { layout: L, skip = [] }) {
+  // the light a zone's own ground used to bring along (a map leaves that ground out)
+  mapLight(ctx, { kind }) {
+    if (kind === 'ember') { emberLight(ctx.scene); hemi.intensity = 1.6; sun.intensity = 2.8; }
+    if (kind === 'ice') { coldAtmosphere(ctx); hemi.intensity = .85; sun.intensity = 1.35; }   // plain blocks need a little more than painted snow
+  },
+  mapFloor(ctx, { layout: L, skip = [], look = 'gray' }) {
+    const C = MAP_LOOKS[look], tone = toneOf(C);   // look = the dungeon's own colors
     const pos = [], col = [], uv = [], idx = [], c = new T.Color(), rep = 1 / 13.8, v = (x, y, z, k = 1) => { c.copy(tone(y)).multiplyScalar(k); pos.push(x, y, z); col.push(c.r, c.g, c.b); uv.push(x * rep, -z * rep); return pos.length / 3 - 1; };
     // ---- rooms: a fan from the middle, cut fine enough for the steps to show ----
     for (const r of L.rooms) {
@@ -60,7 +68,7 @@ export const MAP_KIT = {
     });
     // ---- lamps where the way goes on: both sides of every gate and every bend ----
     for (const p of L.paths) { if (p.secret) continue; const spots = [p.sa + .9, ...(p.gs != null ? [] : [p.sb - .9])]; for (let s = p.sa + 9; s < p.sb - 5; s += 9) if (p.seg.every(q => q.s < 1 || Math.abs(q.s - s) > 3)) spots.push(s);   // never in the crook of a bend
-      for (const s of spots) { const q = p.at(s); for (const k of [-1, 1]) lamp(ctx, q.x - q.uz * k * (p.w / 2 + .2), q.z + q.ux * k * (p.w / 2 + .2), p.heightAt(s)); } }
+      for (const s of spots) { const q = p.at(s); for (const k of [-1, 1]) lamp(ctx, q.x - q.uz * k * (p.w / 2 + .2), q.z + q.ux * k * (p.w / 2 + .2), p.heightAt(s), 1.7, C); } }
   },
 
   keepMapProps(ctx, { layout: L }) {

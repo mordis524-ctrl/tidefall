@@ -4,12 +4,13 @@ import * as T from 'three';
 import { glowTex, toonRamp } from '../core.js';
 import { MAP_GRAY as C } from '../data/mapLooks.js';
 import { sheet, waterMat } from './mapLooks.js';
+import { grayDoor } from './mapDoor.js';
 
 export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) {
   const mats = {}, toon = c => mats[c] ??= new T.MeshToonMaterial({ color: c, gradientMap: toonRamp }), light = c => mats['!' + c] ??= new T.MeshBasicMaterial({ color: c, toneMapped: false });
   const add = (g, m, x, y, z, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = m.isMeshToonMaterial; o.userData.painted = true; to.add(o); return o; };
   const halo = (x, y, z, c, s, flat) => { const m = new T.MeshBasicMaterial({ map: glowTex, color: c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), o = add(new T.PlaneGeometry(s, s).rotateX(flat ? -Math.PI / 2 : -.7), m, x, y, z); return o; };
-  let P = null, wheel = null, wheelTo = 0, basins = [], tower = null, ropes = [], bells = { sand: [], bells: [] }, coat = null, piles = [], coin = null, altar = null, slid = 0, slideTo = 0, hung = [], wetUp = false;
+  let P = null, wheel = null, wheelTo = 0, basins = [], tower = null, ropes = [], bells = { sand: [], bells: [] }, coat = null, piles = [], coin = null, altar = null, slid = 0, slideTo = 0, door = null, hung = [], wetUp = false;
   const bellG = new T.ConeGeometry(1, 1.6, 12, 1, true), ringT = [];
   function bell(p, k, big) { const s = [.55, .8, 1.1][k] * (big ? 1 : .55), y = groundY(p.x, p.z), g = new T.Group(); g.position.set(p.x, y + (big ? 2.3 : .3) * (big ? 1 : 1), p.z); scene.add(g); add(bellG, mats.bell ??= new T.MeshToonMaterial({ color: C.bell, gradientMap: toonRamp, side: T.DoubleSide }), 0, big ? 0 : s * .5, 0, g).scale.setScalar(s * .7); if (big) { for (const e of [-1, 1]) add(new T.BoxGeometry(.14, 3.4, .14), toon(C.dark), p.x + e * 1, y + 1.7, p.z - .2); add(new T.BoxGeometry(2.3, .16, .16), toon(C.dark), p.x, y + 3.35, p.z - .2); }
     return { g, glow: halo(p.x, y + .1, p.z, '#ffd98a', big ? 4.6 : 3.4, true), up: halo(p.x, y + (big ? 2.2 : .7), p.z + .5, '#ffe6b0', big ? 2.6 : 2, false), t: 9 }; }
@@ -31,14 +32,7 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
       const h = P.hand; coin = add(g, m, h.x + 1.1, groundY(h.x + 1.1, h.z) + 1.18, h.z - .1); coin.scale.setScalar(1.5); halo(h.x, groundY(h.x, h.z) + .07, h.z, '#e0a040', 2.6, true).material.opacity = .45; }
     // the altar stands on the stair until the bells are rung
     { const p = L.paths.find(p => p.id === 'altar'), q = p.at(p.sa + .2); altar = new T.Group(); altar.position.set(q.x, L.by.chapel.y, q.z); scene.add(altar); add(new T.BoxGeometry(5, 1.3, 2.2), toon(C.wall), 0, .65, 0, altar); add(new T.BoxGeometry(5.4, .22, 2.6), toon(C.wallTop), 0, 1.36, 0, altar); add(new T.CylinderGeometry(.04, .04, 5, 6), toon(C.dry), 0, 3.4, 1.8, altar); }
-    if (!realDoor) greatDoor(P.door);
-  }
-  // the great door in gray: too big for anyone you have met, and no handle
-  let leaves = null;
-  function greatDoor(g) {
-    const o = new T.Group(); leaves = new T.Group(); o.add(leaves); o.position.set(g.x, groundY(g.x, g.z), g.z); o.rotation.y = Math.atan2(-g.ux, -g.uz); scene.add(o); const s = toon(C.wall), d = toon(C.dark);
-    for (const e of [-1, 1]) { add(new T.BoxGeometry(1.3, 5.6, 1.5), s, e * 3.5, 2.8, 0, o); add(new T.BoxGeometry(2.8, 4.9, .4), toon(C.side), e * 1.42, 2.45, 0, leaves); for (let i = 0; i < 3; i++) add(new T.BoxGeometry(2.6, .16, .1), d, e * 1.42, 1 + i * 1.5, .24, leaves); add(new T.SphereGeometry(.3, 12, 8), light('#7fe0cf'), e * 1.42, 3.3, .2, leaves).scale.set(1, .5, .4); }
-    add(new T.BoxGeometry(8.6, 1.1, 1.7), toon(C.wallTop), 0, 5.9, 0, o); add(new T.BoxGeometry(.07, 4.9, .44), d, 0, 2.45, 0, leaves); add(bellG, mats.bell, 0, 7.2, 0, o).scale.setScalar(1);
+    if (!realDoor) door = grayDoor({ scene, groundY, gate: P.door });
   }
   function flag(name, v, quiet) {
     const [what, n] = name.split(':');
@@ -55,7 +49,7 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
       basins.forEach((b, i) => { b.o.position.y = i ? w.east : w.west; b.o.visible = b.o.position.y > .02; b.m.uniforms.t.value = t; }); tower.o.position.y = w.up; tower.o.visible = w.up > .02; tower.m.uniforms.t.value = t;
       for (const r of ropes) { r.y += ((r.pulled ? -1 : 0) - r.y) * Math.min(1, dt * 5); r.g.position.y = groundY(r.x, r.z) + r.y * .5; r.drops.forEach((d, i) => { const k = (t * (wetUp ? 1.4 : .7) + i / 3) % 1; d.position.y = 2.6 * (1 - k * k); d.visible = !r.pulled && (wetUp || i === 0); }); if (r.drops.length) r.pool.material.opacity = r.pulled ? .1 : wetUp ? .8 : .4; }
       for (const set of [bells.sand, bells.bells]) for (const b of set) { b.t += dt; const k = Math.max(0, 1 - b.t / 1.3); b.glow.material.opacity = k * .9; b.up.material.opacity = k * .8; b.g.rotation.z = Math.sin(b.t * 14) * .3 * k; }
-      if (leaves) { const y = S.open.final && S.st[L.by.end.i] !== 'active' ? -5.4 : 0; leaves.position.y += Math.sign(y - leaves.position.y) * Math.min(Math.abs(y - leaves.position.y), dt * 3); }
+      door?.move(S.open.final && S.st[L.by.end.i] !== 'active', dt);
       slideTo = S.open.altar ? 1 : 0; slid += (slideTo - slid) * Math.min(1, dt * 1.4); altar.position.x = L.by.chapel.c[0] + slid * 5.6;
     },
   };

@@ -1,11 +1,12 @@
 // Checks the dungeon maps (js/data/dungeons/) without a browser: floors that touch where they should not, ways that start or end outside
 // their rooms, steps in the floor, rooms nobody can reach, spots off the floor.   node tools/check-map.mjs
 import { KEEP_MAP } from '../js/data/dungeons/drownedKeep.js';
+import { EMBER_MAP } from '../js/data/dungeons/emberDepths.js';
 import { TEST_MAP } from '../js/data/dungeons/testMap.js';
 import { layoutMap } from '../js/runs/mapLayout.js';
 import { inPoly, polyEdgeDist } from '../js/runs/runLayout.js';
 let bad = 0; const fail = (...a) => { bad++; console.log('  FAIL', ...a); };
-for (const [name, map] of [['test', TEST_MAP], ['drownedKeep', KEEP_MAP]]) {
+for (const [name, map] of [['test', TEST_MAP], ['drownedKeep', KEEP_MAP], ['emberDepths', EMBER_MAP]]) {
   const L = layoutMap(map), n = L.rooms.length; let len = 0; console.log('== ' + name, n, 'rooms,', L.paths.length, 'ways,', L.gates.length, 'gates');
   for (const p of L.paths) {
     len += p.length; const [a, b] = [p.at(0), p.at(p.length)], A = L.rooms[p.from], B = L.rooms[p.to];
@@ -22,7 +23,7 @@ for (const [name, map] of [['test', TEST_MAP], ['drownedKeep', KEEP_MAP]]) {
     for (const k of ['chest', 'bossChest']) if (r.def[k] && polyEdgeDist(r.c[0] + r.def[k][0], r.c[1] + r.def[k][1], r.poly) < 1.2) fail(r.id, k, 'near the edge'); }
   // every way there open at the end; the first visit may only use a gate after what opens it is done
   const done = new Set([0]); let open = new Set(L.paths.filter(p => !p.def.opens).map(p => p.id)), grew = true;
-  while (grew) { grew = false; for (const p of L.paths) if (!open.has(p.id) && p.def.opens !== 'final' && [...done].some(i => p.def.opens === L.rooms[i].id || (p.def.opens === 'far' && i === p.from) || (p.def.opens === 'bells' && i === p.from))) { open.add(p.id); grew = true; } for (const i of L.reach(0, p => open.has(p.id))) if (!done.has(i)) { done.add(i); grew = true; } }
+  while (grew) { grew = false; for (const p of L.paths) if (!open.has(p.id) && p.def.opens !== 'final' && [...done].some(i => p.def.opens === L.rooms[i].id || (p.def.opens === 'far' && i === p.from) || (['bells', 'heat', 'key', 'wall', 'smash'].includes(p.def.opens) && i === p.from))) { open.add(p.id); grew = true; } for (const i of L.reach(0, p => open.has(p.id))) if (!done.has(i)) { done.add(i); grew = true; } }
   for (const r of L.rooms) if (!done.has(r.i) && !r.closed) fail('nobody can reach', r.id);
   const count = v => [].concat(v || []).reduce((s, w) => s + w.count + Object.values(w.plus || {}).reduce((a, b) => a + b, 0), 0);
   console.log('  ways', Math.round(len), 'm; enemies', L.rooms.filter(r => !r.secret).map(r => r.id + ' ' + (count(r.def.waves?.[0]) + (r.def.groups || []).reduce((s, g) => s + [].concat(g)[0].count, 0))).join(', '));

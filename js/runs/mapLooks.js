@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { createRunLooks } from './runLooks.js';
 import { createLootChest } from '../fx/lootChest.js';
+import { createUnder } from './mapUnder.js';
 import { MAP_GRAY as C } from '../data/mapLooks.js';
 
 const VERT = 'varying vec3 p; void main(){ vec4 w=modelMatrix*vec4(position,1.); p=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }';
@@ -25,7 +26,8 @@ export function sheet(scene, poly, mat, holes = []) {
   const m = new T.Mesh(new T.ShapeGeometry(s).rotateX(-Math.PI / 2), mat); m.userData.painted = true; m.renderOrder = 1; scene.add(m); return m;
 }
 
-export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, gateLook, sea }) {
+export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, gateLook, sea, under }) {
+  const deep = createUnder(scene, under);
   const base = createRunLooks({ scene, layout: { gates: L.gates, rooms: [] }, groundY, burst, ringFx, sfx, gateLook });
   for (const g of L.gates) if (g.path.secret || g.path.def.opens === 'final') base.hideGate(g.k, true);   // a secret way has no posts to give it away; the great door has its own look
   // ---------- the sea: one sheet, with holes where a room keeps the water out ----------
@@ -50,7 +52,7 @@ export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, 
     chest(id, x, z, open) { let c = chests.get(id); if (open && !c) return; if (!c) { c = createLootChest({ scene, groundY, burst, ringFx }); chests.set(id, c); c.make(x, z, 0, { size: L.by[id].secret ? 1.3 : 1.5 }); } },
     chestOpen(id) { chests.get(id)?.open(); },
     reset() { base.reset(); for (const c of chests.values()) c.remove(); chests.clear(); for (const q of trails.values()) { scene.remove(q.m); q.m.geometry = null; q.m.material.dispose(); q.m.dispose(); } trails.clear(); known = null; },
-    update(dt, t) { time = t; ringT += dt; base.update(dt, t); for (const c of chests.values()) c.update(dt, t);
+    update(dt, t) { time = t; ringT += dt; deep?.update(t); base.update(dt, t); for (const c of chests.values()) c.update(dt, t);
       for (const [id, q] of trails) { q.t += dt; q.m.material.opacity = Math.min(1, q.t * 2) * (1 - q.off); if (q.off > 0 && (q.off += dt) >= 1) { scene.remove(q.m); q.m.material.dispose(); q.m.dispose(); trails.delete(id); continue; } for (let i = 0; i < q.n; i++) { const k = ((t * .8 - i * .11) % 1 + 1) % 1; q.m.setColorAt(i, col.setScalar(.25 + .75 * Math.sin(k * Math.PI) ** 2)); } q.m.instanceColor.needsUpdate = true; } },
     // the hero stands at (x, z): arrows behind them go out, and the lid over a hidden room lifts
     at(x, z) { const r = L.roomAt(x, z), p = r ? null : L.pathAt(x, z); if (r) for (const q of trails.values()) if (L.rooms[q.p.to] === r && !q.off) q.off = .01; for (const [s, m] of lid) m.visible = r !== s && !(p && p.secret && (L.rooms[p.to] === s && p.along(x, z) > p.length * .6)); },

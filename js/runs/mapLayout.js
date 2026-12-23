@@ -1,6 +1,6 @@
 // DUNGEON MAPS: turns a map file (js/data/dungeons/*.js: places and paths) into floors, gates and heights. Pure geometry, no three.js:
 // the zone file, the director (js/runs/mapDirector.js) and tools/check-map.mjs share it. The old shuffled runs use runLayout.js instead.
-//   place  { id, name, type, at: [x, z], shape: 'round' | 'box', r: [half width, half depth], y: floor height, secret, closed,
+//   place  { id, name, type, at: [x, z], shape: 'round' | 'box' | 'poly' (poly: [[dx, dz], ...] seen from `at`), r: [half width, half depth], y: floor height, secret, closed,
 //            steps: [{ at: [dx, dz], r: [half width, half depth], y: how much higher, round, rim: slope width }] }
 //   path   { id, from, to, pts: [[x, z], ...] (the first point lies inside `from`, the last inside `to`), w, gate: 0..1 along it, opens, secret }
 import { inPoly, polyEdgeDist } from './runLayout.js';
@@ -12,7 +12,7 @@ const smooth = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k
 export function layoutMap(map) {
   const rooms = map.places.map((def, i) => {
     const [x, z] = def.at, [rx, rz] = def.r;
-    return { i, id: def.id, def, type: def.type, c: [x, z], rx, rz, y: def.y || 0, poly: def.shape === 'box' ? box(x, z, rx, rz, def.corner) : ring(x, z, rx, rz, 28, def.lump ?? .05, i + 1), secret: !!def.secret, closed: !!def.closed };
+    return { i, id: def.id, def, type: def.type, c: [x, z], rx, rz, y: def.y || 0, poly: def.shape === 'poly' ? def.poly.map(([a, b]) => [x + a, z + b]) : def.shape === 'box' ? box(x, z, rx, rz, def.corner) : ring(x, z, rx, rz, 28, def.lump ?? .05, i + 1), secret: !!def.secret, closed: !!def.closed };
   });
   const by = Object.fromEntries(rooms.map(r => [r.id, r]));
   const paths = map.paths.map(def => {
