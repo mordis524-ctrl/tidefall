@@ -48,13 +48,13 @@ In the real game with a stepped clock, a hero who walks, fights and talks by him
 - **7:** all four flights, three spills, the shout, table nine, the door, on to floor 9, a second visit. Who only fights sees the tray at 55, 70 and 90 percent of what it can take on flights 2, 3 and 4; who runs to the high side stays at a third.
 - **9:** the entrance, his own four abilities played back (Warrior and Mage), old and new blows, half time, the end, the dance, the glove, the curtain. A test player who always does the same needed over two minutes and nearly lost.
 - **12:** the six things, one short, the wall, the new step, the look at the sky. Loaded five times in one visit without a hitch.
+- **10:** broken down in 84 seconds by a Mage. **4:** loads as before; its party wasn't played again.
 - **1:** won by the same test player with 2 percent of his health left.
 - The foot: from the west, the south and the east.
 
 ## Not checked
 - Nobody has played it by hand, and nobody has listened to the sounds (`js/audio/towerSounds.js`).
 - 9 with a Ranger, Rogue or Summoner. (Warrior and Mage were looked at: both fight with their own abilities.) Their figures may have other bone names: then the dance has a hop, but no elbows.
-- 4 and 10 after today's changes (10 has more health now, `NO.hits`).
 - Phones, small windows, two players. The second player's job (`second` in `rooms.js`) isn't built anywhere.
 - There are no looks or titles as a reward yet, only the things and the stone.
 
