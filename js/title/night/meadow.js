@@ -22,9 +22,10 @@ function cards(look) {   // 4 x 2 cells: 4 grass clumps (grey: the ramp gives th
 }
 export function makeMeadow(look, shared, tufts) {
   const n = tufts.length / 6, a = new Float32Array(n * 3), b = new Float32Array(n * 4), d = new Float32Array(n * 2), rnd = mulberry32(9);
-  for (let i = 0; i < n; i++) { const x = tufts[i * 6] / 100, z = tufts[i * 6 + 2] / 100, hang = tufts[i * 6 + 5]; a.set([x, tufts[i * 6 + 1] / 100, z], i * 3);
+  for (let i = 0; i < n; i++) {   // nearest first: what they hide is never painted
+    const j = (n - 1 - i) * 6, x = tufts[j] / 100, z = tufts[j + 2] / 100, hang = tufts[j + 5]; a.set([x, tufts[j + 1] / 100, z], i * 3);
     const patch = Math.sin(x * .9 + 2) * Math.sin(z * 1.1 + x * .4) + .5 * Math.sin(x * 2.3 - z * 1.7), fl = !hang && rnd() < (patch > .35 ? .34 : .035);   // flowers grow in drifts
-    b.set([fl ? 4 + Math.floor(rnd() * 4) : Math.floor(rnd() * 4), fl ? .62 + rnd() * .35 : .55 + rnd() * .6, rnd(), (rnd() < .5 ? -1 : 1) * (hang ? 2 : 1)], i * 4); d.set([tufts[i * 6 + 3] / 255, tufts[i * 6 + 4] / 255], i * 2); }
+    b.set([fl ? 4 + Math.floor(rnd() * 4) : Math.floor(rnd() * 4), fl ? .62 + rnd() * .35 : .55 + rnd() * .6, rnd(), (rnd() < .5 ? -1 : 1) * (hang ? 2 : 1)], i * 4); d.set([tufts[j + 3] / 255, tufts[j + 4] / 255], i * 2); }
   const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv; g.instanceCount = n;
   g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); g.setAttribute('b', new THREE.InstancedBufferAttribute(b, 4)); g.setAttribute('d', new THREE.InstancedBufferAttribute(d, 2));
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, time: U.time, map: { value: cards(look) }, lo: { value: col(look.meadow.grassLow) }, mid: { value: col(look.meadow.grassMid) }, hi: { value: col(look.meadow.grassTop) } },

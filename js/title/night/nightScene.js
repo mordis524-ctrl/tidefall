@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { CopyShader } from 'three/addons/shaders/CopyShader.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { KIT } from '../../kit.js';
 import { toonOf, scene as gameScene } from '../../core.js';
 import { makeButterfly } from '../../fx/butterflyLook.js';
@@ -20,6 +20,7 @@ import { paintSky, makeSky, makeStars, makeMoon, makeClouds } from './sky.js';
 import { makeSea } from './sea.js';
 import { makeMeadow } from './meadow.js';
 import { makeBeam } from './beam.js';
+import { makeNoiseU } from './noise.js';
 import { makeSmoke } from './smoke.js';
 const screen = h => new THREE.Color(h).convertLinearToSRGB();
 
@@ -33,7 +34,7 @@ export function buildNight(renderer) {
   }).catch(err => { console.error('The night title could not load', err); });
 
   function resize(s, r) {
-    r.getSize(size); w = size.x; h = size.y; s.composer.setPixelRatio(r.getPixelRatio()); s.composer.setSize(w, h); s.cam.aspect = w / h; s.cam.updateProjectionMatrix(); placeCamera(s.cam, t);
+    r.getSize(size); w = size.x; h = size.y; s.composer.setPixelRatio(r.getPixelRatio()); s.composer.setSize(w, h); { const b = r.getDrawingBufferSize(new THREE.Vector2()); s.last.uniforms.resolution.value.set(1 / b.x, 1 / b.y); } s.cam.aspect = w / h; s.cam.updateProjectionMatrix(); placeCamera(s.cam, t);
     U.px.value = r.getDrawingBufferSize(new THREE.Vector2()).y / (2 * Math.tan(THREE.MathUtils.degToRad(s.cam.fov / 2)));
   }
   function update(dt, r) {
@@ -46,7 +47,7 @@ export function buildNight(renderer) {
     if (!body.classList.contains('titleLive')) { if (atOnce) body.classList.add('titleAtOnce'); body.classList.add('titleLive'); }   // the cover fades away (css/titleScene.css)
   }
   return { update, ready, isReady: () => !!live, setTime(v) { t = v; }, showAtOnce() { atOnce = true; }, stats: () => new Promise(res => { probe = res; }),
-    get scene() { return live?.scene; }, get cam() { return live?.cam; }, get bloom() { return live?.bloom; },
+    get scene() { return live?.scene; }, get cam() { return live?.cam; }, get bloom() { return live?.bloom; }, get composer() { return live?.composer; },
     dispose() { dead = true; body.classList.remove('titleLive', 'titleAtOnce'); live?.dispose(); live = null; } };
 }
 
@@ -54,7 +55,7 @@ function compose(renderer, parts) {
   const L = LOOK, P = parts.places, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1.6, .5, 1500);
   const moonDir = new THREE.Vector3(...L.moonDir).normalize(), fogC = screen(L.fog.color);
   FOG.fogCol.value.copy(fogC); FOG.fogDen.value = L.fog.density; scene.fog = new THREE.FogExp2(L.fog.color, L.fog.density);
-  const shared = { lamp: { value: new THREE.Vector3(...P.lamp) }, beamAng: { value: 0 }, beamK: { value: 1 }, fogC: { value: fogC }, fogDen: { value: L.fog.density }, glowK: { value: L.glow }, mirrorK: { value: L.reflect }, wash: { value: new THREE.Vector3(...L.lamp.wash) } };
+  const shared = { ...makeNoiseU(), lamp: { value: new THREE.Vector3(...P.lamp) }, beamAng: { value: 0 }, beamK: { value: 1 }, fogC: { value: fogC }, fogDen: { value: L.fog.density }, glowK: { value: L.glow }, mirrorK: { value: L.reflect }, wash: { value: new THREE.Vector3(...L.lamp.wash) } };
 
   // ---------- sky and water (drawn first, without depth), then what the water mirrors
   const skyRT = paintSky(renderer, L, moonDir), sky = makeSky(skyRT.texture); scene.add(sky);
@@ -100,8 +101,9 @@ function compose(renderer, parts) {
 
   // ---------- glow (the buffers are flagged like the screen, so each material keeps its own colors: see titleScene.js)
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
-  for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.isXRRenderTarget = true; rt.texture.colorSpace = renderer.outputColorSpace; rt.samples = 4; }
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), L.bloom.strength, L.bloom.radius, L.bloom.threshold); composer.addPass(bloom); composer.addPass(new ShaderPass(CopyShader));
+  for (const rt of [composer.renderTarget1, composer.renderTarget2]) { rt.isXRRenderTarget = true; rt.texture.colorSpace = renderer.outputColorSpace; }
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), L.bloom.strength, L.bloom.radius, L.bloom.threshold); composer.addPass(bloom);
+  const last = new ShaderPass(FXAAShader); composer.addPass(last);   // copies to the screen and smooths the edges
 
   const bob = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), back = new THREE.Matrix4().makeTranslation(-P.boat[0], 0, -P.boat[2]);
   function move(t, dt) {
@@ -129,5 +131,5 @@ function compose(renderer, parts) {
     for (const x of free) if (!keep.has(x)) x.dispose?.();
     for (const pass of composer.passes) pass.dispose?.(); composer.dispose(); scene.clear();
   }
-  return { scene, cam, composer, bloom, move, draw, warm, dispose };
+  return { scene, cam, composer, last, bloom, move, draw, warm, dispose };
 }

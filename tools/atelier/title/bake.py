@@ -1,5 +1,5 @@
 """Bake the title's moonlight and lamplight into vertex colors and write a compact GLB per piece.
-  python3 tools/atelier/title/bake.py [samples]     (needs bpy 5.x; then node tools/atelier/title/pack.mjs <raw folder>)
+  python3 tools/atelier/title/bake.py <raw folder> [samples] [pieces]     then grade.py <raw folder>, then pack.mjs (bpy 5.x; about 15 minutes)
 The light is baked, so the game draws each piece once, unlit, with no shadow map."""
 import sys,json,time
 from pathlib import Path

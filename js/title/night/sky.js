@@ -82,10 +82,11 @@ export function makeMoon(look, moonDir) {
       float fb(vec2 p){return vn(p)*.5+vn(p*2.1+3.)*.27+vn(p*4.3+7.)*.15+vn(p*9.)*.08;}
       float crater(vec2 p,vec2 c,float r){float d=length(p-c)/r;return smoothstep(1.15,.95,d)*smoothstep(.72,.95,d)*.9-smoothstep(.95,.6,d)*.35;}
       void main(){float r=length(vP);float aa=fwidth(r)+1e-4;float disc=1.-smoothstep(1.-aa,1.+aa,r);
+        vec3 mc=face;if(r<1.05){
         float z=sqrt(max(1.-r*r,0.));vec2 q=vP*(1.+.18*(1.-z));                    // the face bends away at the rim
         float sea=smoothstep(.47,.60,fb(q*1.35+vec2(2.3,5.1))+.10*smoothstep(.9,.1,length(q-vec2(-.25,.28)))-.14*smoothstep(.5,1.,r));
         float cr=crater(q,vec2(.38,-.5),.15)+crater(q,vec2(-.12,-.68),.10)+crater(q,vec2(.58,.18),.09)+crater(q,vec2(-.62,-.22),.12)+crater(q,vec2(.12,.02),.07)+crater(q,vec2(.2,.62),.08);
-        vec3 mc=mix(face,seaC,sea*.85);mc*=.90+.10*fb(q*6.);mc+=cr*.026;mc*=mix(.80,1.,smoothstep(0.,.5,z));mc*=.99;
+        mc=mix(face,seaC,sea*.85);mc*=.90+.10*fb(q*6.);mc+=cr*.026;mc*=mix(.80,1.,smoothstep(0.,.5,z));mc*=.99;}
         float o=max(r-1.,0.);float fade=smoothstep(${S.toFixed(1)},1.6,r);
         vec3 g=glow*(exp(-o*3.4)*.42+exp(-o*.95)*.17)+ring*exp(-(r-2.35)*(r-2.35)/.0784)*.055;
         gl_FragColor=vec4(mix(g*fade,mc,disc),disc);}` });

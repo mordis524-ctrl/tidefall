@@ -1,5 +1,5 @@
-// TITLESCENE: the title screen's living backdrop, a 3D scene built in code from the game's own kit.
-// A fairytale keep on a sea cliff at magical dusk: lit windows, a waterfall pouring into a gently rolling sea,
+// TITLESCENE: the title screen. With the switch nightTitle on (js/data/newLooks.js) it shows the night title (js/title/night/);
+// ?old=nightTitle brings back the dusk scene that is built in this file from the game's own kit:
 // blossom trees with lanterns, glowing flowers, drifting petals and motes, sky lanterns rising over the water,
 // painted cel clouds, stars and a crescent moon, and a lighthouse on its own rock sweeping its beam over the sea
 // (js/title/lighthouse.js) whose beam glints across the water as it sweeps. Depth pieces (js/title/titleDepth.js): foam,
@@ -274,4 +274,4 @@ function build(renderer) {
 }
 
 // For automated checks: globalThis.tfTitle.state() -> { want, built }.
-globalThis.tfTitle = { arrive: arriveAtTitle, rest: titleRest, ready: () => !!S && (!S.isReady || S.isReady()), state: () => ({ want, built: !!S }), cam: () => S?.cam, bloom: () => S?.bloom, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };
+globalThis.tfTitle = { arrive: arriveAtTitle, rest: titleRest, ready: () => !!S && (!S.isReady || S.isReady()), state: () => ({ want, built: !!S }), cam: () => S?.cam, bloom: () => S?.bloom, composer: () => S?.composer, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };

@@ -22,4 +22,3 @@ def cloud(seed):
     c=np.where(a[...,None]>0,c,RAMP[3]); return np.dstack([c[:,:,::-1],al*255])
 im=np.vstack([cloud(s) for s in (3,8,21,34)]).clip(0,255).astype(np.uint8); OUT.parent.mkdir(exist_ok=True,parents=True)
 cv2.imwrite(str(OUT),im,[cv2.IMWRITE_WEBP_QUALITY,82]); print(OUT.stat().st_size)
-b=np.full((*im.shape[:2],3),(150,50,35),float); al=im[:,:,3:]/255; cv2.imwrite('/home/claude/work/job3-title/clouds.jpg',b*(1-al)+im[:,:,:3]*al)

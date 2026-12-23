@@ -2,7 +2,8 @@
 // its shader. shore_map.png says how far each spot is from the nearest rock. It writes no depth, so the mirrored castle and
 // lighthouse can be laid on it afterwards (nightScene.js).
 import * as THREE from 'three';
-import { U, noiseGLSL } from '../titleArt.js';
+import { U } from '../titleArt.js';
+import { fastNoiseGLSL } from './noise.js';
 import { skyGLSL } from './sky.js';
 import { beamGLSL } from './models.js';
 const col = h => new THREE.Color(h).convertLinearToSRGB();
@@ -12,7 +13,7 @@ export function makeSea(look, shared, parts, skyTex, moonDir) {
     uniforms: { ...shared, time: U.time, sky: { value: skyTex }, shore: { value: parts.shore }, box: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) }, moonDir: { value: moonDir }, boatLamp: { value: new THREE.Vector3(...parts.places.boatLamp) },
       cDeep: { value: col(s.deep) }, cNear: { value: col(s.near) }, cShal: { value: col(s.shallow) }, cPath: { value: col(s.path) }, cFoam: { value: col(s.foam) }, skyK: { value: s.skyK }, seaK: { value: look.lamp.seaK } },
     vertexShader: `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform float time,skyK,seaK,fogDen;uniform sampler2D sky,shore;uniform vec4 box;uniform vec3 boatLamp,moonDir,cDeep,cNear,cShal,cPath,cFoam,fogC;varying vec3 vW;${noiseGLSL}${skyGLSL}${beamGLSL}
+    fragmentShader: `uniform float time,skyK,seaK,fogDen;uniform sampler2D sky,shore;uniform vec4 box;uniform vec3 boatLamp,moonDir,cDeep,cNear,cShal,cPath,cFoam,fogC;varying vec3 vW;${fastNoiseGLSL}${skyGLSL}${beamGLSL}
       void main(){vec2 p=vW.xz;vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 v=toC/max(dist,1e-3);float far=smoothstep(30.,220.,dist);
         // ripples: long and lazy, finer near the viewer; far away they melt together so nothing sparkles into noise
         float s1=vn(vec2(p.x*.16+time*.10,p.y*.42-time*.22)),s2=vn(vec2(p.x*.42-time*.16,p.y*1.15+time*.34)),s3=vn(vec2(p.x*1.1+time*.3,p.y*2.9-time*.6));
