@@ -4,6 +4,7 @@ import {raise} from './lift.js';
 import {boxDist} from './heights.js';
 import {seen} from './looks.js';
 import {createPaths} from './paths.js';
+import {indoorWay} from './indoorPaths.js';
 import {createPeople,posed} from './people.js';
 import {createDuels} from './duels.js';
 import {HITCH,HITCH_COURT} from '../data/land/hitch.js';
@@ -43,21 +44,26 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   // ---- walking to somebody: corner by corner ----
   let steps=null,tap=0;
+  // Inside a room: around the furniture, and around people unless he is on his way to them.
+  const inRoom=(a,b)=>indoorWay(a,b,{free:(x,z,need)=>H.walk(x,z)&&H.clearAt(x,z)>=need&&!env.circles.some(c=>{const d=Math.hypot(c.x-x,c.z-z);return d<c.r+need-.02&&Math.hypot(c.x-b[0],c.z-b[1])>1&&Math.hypot(c.x-a[0],c.z-a[1])>.3;})});
+  let led={t:0,to:null,way:null};
+  function ledInRoom(a,b){const t=performance.now();if(!led.way||t-led.t>400||Math.hypot(led.to[0]-b[0],led.to[1]-b[1])>.5)led={t,to:b,way:inRoom(a,b)};return [a,...led.way.slice(1)];}
   // A click on the ground behind a corner, a lamp or a wall: he walks around it. Straight ways and long detours stay as they always were.
   function goTo(p){
-    if(rooms?.here||isWasd()||!live()||enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<4))return false;
-    const a=[player.position.x,player.position.z],b=[p.x,p.z],l=Math.hypot(a[0]-b[0],a[1]-b[1]),under=views.lift?.hero.under;if(l>45||ways.straight(a,b,under))return false;
+    if(isWasd()||!live()||enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<4))return false;
+    const a=[player.position.x,player.position.z],b=[p.x,p.z];if(rooms?.here){const w=inRoom(a,b);if(w.length<3)return false;steps=w.slice(1);st.target=null;tap=.35;next();return true;}
+    const l=Math.hypot(a[0]-b[0],a[1]-b[1]),under=views.lift?.hero.under;if(l>45||ways.straight(a,b,under))return false;
     const w=ways.find(a,b,under);if(!w)return false;let long=0;for(let i=1;i<w.length;i++)long+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(long>(l<5?l*2+6:l*4+18))return false;   // a near click never sends him far away, a far one finds the stairs
    
     steps=w.slice(1);st.target=null;tap=.35;next();return true;
   }
-  function walkTo(x,z){const p=player.position;[x,z]=rooms?.toward([x,z])||[x,z];const w=rooms?.here?[[p.x,p.z],[x,z]]:ways.find([p.x,p.z],[x,z],H===views.H&&views.lift?.hero.under)||[[p.x,p.z],[x,z]];steps=w.slice(1);st.target=null;next();}
+  function walkTo(x,z){const p=player.position;[x,z]=rooms?.toward([x,z])||[x,z];const w=rooms?.here?inRoom([p.x,p.z],[x,z]):ways.find([p.x,p.z],[x,z],H===views.H&&views.lift?.hero.under)||[[p.x,p.z],[x,z]];steps=w.slice(1);st.target=null;next();}
   function next(){if(!steps?.length){steps=null;return;}moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}
   function follow(dt){
     if(!steps)return;if((tap-=dt)>0&&env.game.G.held){moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}      // a hand that shakes a little while it clicks
     const p=player.position,[x,z]=steps[0];
     if(Math.hypot(moveTo.x-x,moveTo.z-z)>.05||st.target){steps=null;return;}                       // he clicked somewhere else
-    if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.2){steps=null;return;}steps.shift();next();}
+    if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?rooms?.here?.25:.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.2){steps=null;return;}steps.shift();next();}
   }
 
   // ---- nobody walks through people ----
@@ -94,7 +100,7 @@ export function createStory(env,land,H,views,told,rooms=null){
   function meet(h){
     quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
-      save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
+      save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?ledInRoom(a,b):ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
       clear,within,apart,free:(x,z)=>H.walk(x,z,null,null,true)&&H.clearAt(x,z)>.3,through:between,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);if(r.xp&&hero.fairChance?.met)addLeaves(hero,60);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&!quiet(e.giant||e.brain)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
@@ -118,7 +124,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   return {
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
-    get quests(){return quests;},set guests(g){guests=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
+    get quests(){return quests;},set guests(g){guests=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,inRoom,
     reset(){if(!G.hero)return;duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
     update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(dt);follow(dt);bump();},
     // the camera while people talk (land.js puts it back after the picture)

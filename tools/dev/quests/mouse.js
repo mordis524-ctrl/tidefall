@@ -26,8 +26,8 @@ globalThis.mouseAim=async(giver,want=null,near=11)=>{
  const d=Math.hypot(goal[0]-P.x,goal[1]-P.z);
  if(who&&d<12){for(const h of [1,.7,1.3,.3]){const [x,y]=scr(...goal,h);if(free(x,y))return {do:'click',x,y,why:'person '+(typeof who==='string'?who:who.id||'')+' '+d.toFixed(1),...info,to:goal};}}
  // along the light on the ground
- let way=here?[[P.x,P.z],goal]:S.ways.find([P.x,P.z],goal,tfLand.views.lift.hero.under)||[[P.x,P.z],goal],left=near,best=null;
+ let way=here?S.inRoom([P.x,P.z],goal.slice(0,2)):S.ways.find([P.x,P.z],goal,tfLand.views.lift.hero.under)||[[P.x,P.z],goal],left=near,best=null;
  for(let i=1;i<way.length&&left>0;i++){const a=way[i-1],b=way[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||.001;for(let s=0;s<=l&&s<=left;s+=.8){const x=a[0]+(b[0]-a[0])*s/l,z=a[1]+(b[1]-a[1])*s/l,c=scr(x,z);if(free(c[0],c[1])&&c[2])best=[x,z,c];}if(l<=left){const c=scr(...b);if(free(c[0],c[1]))best=[b[0],b[1],c];}left-=l;}
- if(!best)return {do:'wait',why:'cannot see the way',...info,to:goal};
+ if(!best)return {do:'wait',why:'cannot see the way',...info,to:goal,feet:scr(P.x,P.z).map(v=>+v),under:(e=>e&&(e.id||e.className||e.tagName))(document.elementFromPoint(...scr(P.x,P.z).slice(0,2).map(v=>isFinite(v)?v:0)))};
  return {do:'click',x:best[2][0],y:best[2][1],why:'walk '+d.toFixed(1),...info,to:goal,aim:best.slice(0,2).map(x=>+x.toFixed(1))};
 };
