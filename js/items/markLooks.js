@@ -1,6 +1,7 @@
 // WHAT TIDEMARKS AND ORANGE POWERS LOOK LIKE. Rules: js/items/markCombat.js. Two paints for everything, so nothing is built in a fight:
 // `floor` = brush strokes lying on the ground (a wave, a ring, burning petals), `solid` = small painted things (bell, comet, star, lantern).
 import * as T from 'three';
+import { NEW } from '../data/newLooks.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const C={sea:[.16,.95,1.35],gold:[1.5,.85,.18],rose:[1.5,.36,.62],violet:[.72,.42,1.6],mint:[.3,1.35,.85],white:[1.5,1.45,1.25]};
@@ -97,7 +98,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
   };
   let isMarked=()=>true;
   return {
-    show(kind,p,o={}){S[kind]?.({x:p.x,z:p.z},o);},
+    show(kind,p,o={}){if(NEW.markLooks)S[kind]?.({x:p.x,z:p.z},o);},
     watch(f){isMarked=f;},
     // one of each paint for the loading screen (js/game/warmFight.js)
     samples(){return [mesh(FLAT,floorPaint(0,C.sea)),mesh(GEM,solidPaint(C.sea))];}

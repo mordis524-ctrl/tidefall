@@ -13,7 +13,8 @@ import { coop } from '../coop/state.js';   // CO-OP
 import { sfx } from '../audio.js';
 import { G, IS_TOWN, dungeon, landAbility, heroModel, minions, player, st, toast, visuals } from './index.js';
 
-export const ultimateOf = a => NEW.bigUltimates && a?.weight === 'ultimate' ? ULTIMATES[a.id] || null : null;
+const NINE = ['wildheartBloom', 'starVolley'], shown = id => NEW.bigUltimates || (NEW.bloomAndStars && NINE.includes(id));   // which ultimates are switched on
+export const ultimateOf = a => a?.weight === 'ultimate' && shown(a.id) ? ULTIMATES[a.id] || null : null;
 // The ability with its ultimate's timing and looks written over it.
 function dressed(a, U) {
   const o = { ...a, look: { ...a.look, ...U.look }, quiet: true };
@@ -106,7 +107,7 @@ export function updateWarGlow(dt, friendBody) {
 }
 
 // ---------- CO-OP: the friend's ultimate ----------
-export function friendGathers(id, rank, body) { const U = NEW.bigUltimates && ULTIMATES[id]; if (U) windUp(U, body, rank + 1, true); }
+export function friendGathers(id, rank, body) { const U = shown(id) && ULTIMATES[id]; if (U) windUp(U, body, rank + 1, true); }
 export function friendRallies(seconds) { if (NEW.bigUltimates) friendBuff = seconds || 0; }
 export const friendSound = name => (Object.values(ULTIMATES).some(U => U.sound === name || Object.values(U.look).includes(name)) ? quieter : undefined);
 lightOf(lookFor(ZONE) ? 1 : .64);
