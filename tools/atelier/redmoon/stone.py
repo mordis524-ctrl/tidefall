@@ -28,6 +28,7 @@ TINT = {  # dark to light. The darks stay colorful (wine), never gray.
  'shutter':'33224e 5a5078 8f97a4 c6d4cc eefae6 ffffff','wood':'2a1330 542436 86432f b8703c dfa35c ffdc9c','iron':'140f2a 2a2146 45395f 6a5f86 a09abf e6dcec',
  'brass':'4a1c34 86402c c1721f eba62e ffd560 fff3b8','cream':'553049 94606a cf9c86 f0cf9e ffeccb fffaf0','leaf':'123a44 1c5c50 3f9058 8cc462 dcec8c fff8c0',
  'deep':'061236 0b2c5c 11648a 22a8a8 86e6c8 f0fff0','reef':'2a1050 7a1f7a d8406e ff8a5c ffd07a fff6d0','kelp':'06263c 0c4c50 1c7e58 5cb35a bfe070 fbffb8','mint':'0c2440 155060 2a8482 3fae9d 96e2cc e6fff6','plum':'1c1038 3c2160 6a3c94 9a68c8 cfa6ee f8e8ff',
+ 'dust':'2a2342 4a4464 746e8e a49eb6 d2ccda f6f2f2',
  'oak':'171028 33262f 5f4534 936c42 c99c60 f2d698',
  'copper':'3a1430 7c2c36 bc573c ea8c5a ffc496 fff2dc','tin':'262846 4c5676 7f8fab b2c2d2 e0eaec ffffff',
  'pave':'251c40 4a4066 7a6c8c b09cae e2cdca fff6ea',
@@ -65,7 +66,7 @@ def world(p):return XF[0](p) if XF[0] else Vector(p)
 
 def px(reg,u,v,book=None):
     x,y,w,h=(book or REG)[reg];return (x+1.5+(w-3)*u,y+1.5+(h-3)*v)
-def add(P,mat,tints,uv=None,reg='stone',sm=False,ppm=130,along=None,ao=1,n=None,sw=None):
+def add(P,mat,tints,uv=None,reg='stone',sm=False,ppm=130,along=None,ao=1,n=None,sw=None,bn=None):
     """One face. tints: one color or one per corner. uv: pixel coordinates, or None = a random window of the region."""
     P=[world(p) for p in P]
     if len(P)<3:return
@@ -81,7 +82,7 @@ def add(P,mat,tints,uv=None,reg='stone',sm=False,ppm=130,along=None,ao=1,n=None,
         du=(w-6-k*(max(U)-min(U)))*rng.random();dv=(h-6-k*(max(V)-min(V)))*rng.random()
         uv=[(x+3+du+k*(u-min(U)),y+3+dv+k*(q-min(V))) for u,q in zip(U,V)]
     if not isinstance(tints,list):tints=[tints]*len(P)
-    faces.append(dict(P=P,m=mat,c=[np.array(t,float) for t in tints],uv=uv,s=sm,node=NODE[0],ao=ao,n=Vector(n).normalized() if n is not None else None,w=sw))   # sw: only for the material `sway` (how far each corner swings, 0 to 1)
+    faces.append(dict(P=P,m=mat,c=[np.array(t,float) for t in tints],uv=uv,s=sm,node=NODE[0],ao=ao,n=Vector(n).normalized() if n is not None else None,w=sw,bn=bn))   # bn: with rig=True, a bone for every corner (cloth between two ribs). sw: only for the material `sway` (how far each corner swings, 0 to 1)
 
 # ---------- solid shapes ----------
 def rock(at,size,mat='stone',pal='stone',v=.6,bevel=.05,rot=(0,0,0),jit=.02,reg='stone',cut=0,ramp=.16,bottom=False,along=None,taper=0,sm=False,sides='nsew'):
@@ -588,7 +589,8 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
         key=('body' if rig else f['node'],f['m']);jn=BONES.index(f['node']) if rig else 0
         if key not in prims:prims[key]=dict(ix={},pos=[],nor=[],uv=[],col=[],idx=[],jnt=[])
         g=prims[key];W=1024 if f['m'] not in('flower','leaf','glow') else 512;H=1024 if W==1024 else (256 if f['m']=='glow' else 512);ids=[];piv=(0,0,0) if rig else NODES.get(f['node'],(0,0,0))
-        for p,u,c,a in zip(f['P'],f['uv'],f['c'],f['a']):
+        for vi,(p,u,c,a) in enumerate(zip(f['P'],f['uv'],f['c'],f['a'])):
+            if rig and f.get('bn'):jn=BONES.index(f['bn'][vi])
             n=f['n'] or f['N']
             if f['s']:
                 n=Vector((0,0,0))

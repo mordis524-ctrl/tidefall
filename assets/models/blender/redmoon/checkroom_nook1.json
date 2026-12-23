@@ -1,6 +1,6 @@
 {
  "size": [
-  8.37,
+  6.54,
   4.73,
   6.55
  ],
@@ -73,7 +73,7 @@
    "cream": "#f3dcae"
   }
  },
- "triangles": 5067,
+ "triangles": 5021,
  "room": true,
  "dungeon": "checkroom",
  "id": "nook1",

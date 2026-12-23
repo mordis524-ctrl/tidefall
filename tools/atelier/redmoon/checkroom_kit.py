@@ -352,7 +352,7 @@ def passage(at,turn_,w=3.0,depth=2.6,h=2.9,v=.5,warm=True,floor_='oak'):
             z0,z1=.3-(depth+.3)*i/3,.3-(depth+.3)*(i+1)/3;k0,k1=i/3*.9,(i+1)/3*.9;add([(-a,.004,z0),(a,.004,z0),(a,.004,z1),(-a,.004,z1)],'paint',[t(v,k0)]*2+[t(v,k1)]*2,reg='wood',ao=.3)
             for sd in(-1,1):q=[(sd*a,0,z0),(sd*a,0,z1),(sd*a,h,z1),(sd*a,h,z0)];add(q if sd<0 else q[::-1],'paint',([t(v-.15,k0),t(v-.15,k1),t(v-.1,k1),t(v-.1,k0)]) if sd<0 else ([t(v-.15,k0),t(v-.15,k1),t(v-.1,k1),t(v-.1,k0)][::-1]),reg='wood',ao=.3)
         add([(-a,0,-depth),(a,0,-depth),(a,h,-depth),(-a,h,-depth)],'lit',[tint('deep',.12)]*2+[tint('deep',.04)]*2,reg='plain',ao=0)
-        if warm:dot((a-.5,1.7,-depth+.3),.07);lamps((a-.5,1.6,-depth+.5),2.6,1.0)
+        if warm and depth>1:dot((a-.5,1.7,-depth+.3),.07);lamps((a-.5,1.6,-depth+.5),2.6,1.0)
 def hook(c,turn_=0,dead=False,gate_=None):
     """A cleat on a stout post: iron horns, a brass plate, a wheel on top. The stone at its foot is worn. Returns where the rope leaves it."""
     x,z=c['at']
@@ -495,9 +495,10 @@ def shell(room,zfull,floor=None,north=True,v=.6,stones=.4,south_gaps=()):
         sk=[(X+.74+x-1.75,X+.74+x+1.75) for x in[g['at'][0] for g in S]+list(south_gaps)];capstones((-X-.74,0,Z),(X+.74,0,Z),lambda u:.62,(0,0,1),v=v+.04,skip=sk)
         for x in[g['at'][0] for g in S]+list(south_gaps):
             for i in range(3):z0,z1=Z+.8*i,Z+.8*(i+1);k0,k1=i/3,(i+1)/3;c=lambda k:blend(tint('oak',.5),(.05,.08,.18),k);add([(x-1.6,.0,z1),(x+1.6,.0,z1),(x+1.6,.0,z0),(x-1.6,.0,z0)],'paint',[c(k1)]*2+[c(k0)]*2,reg='wood',ao=.3)
+        dp=2.6 if w>8 else .7                                             # beside a very small room the camera would see the hall's outside
         for g in N:passage(g['at'],0)
-        for g in W_:passage(g['at'],pi/2)
-        for g in E:passage(g['at'],-pi/2)
+        for g in W_:passage(g['at'],pi/2,depth=dp)
+        for g in E:passage(g['at'],-pi/2,depth=dp)
     for g in N:gate(g,0)
     for g in W_:gate(g,pi/2,posts=3.55)
     for g in E:gate(g,-pi/2,posts=3.55)
