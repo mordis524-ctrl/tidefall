@@ -20,7 +20,8 @@ const styles = () => styled ??= new Promise(done => { const l = document.createE
 let up = null, left = -99, queued = null, allowed = false;
 const picture = (id, kind) => ART + id + kind + '.webp';
 
-export const titled = zone => !!(NEW.zoneTitles && ZONE_TITLES[zone] && (!TEST || ASKED !== null));
+const LINKED = /[?&]new=[^&]*zoneTitles/.test(location.search);
+export const titled = zone => !!(NEW.zoneTitles && ZONE_TITLES[zone] && (!ZONE_TITLES[zone].link || LINKED) && (!TEST || ASKED !== null));
 
 function pick(src, cls) { const i = new Image(); i.className = cls; i.alt = ''; i.decoding = 'async'; i.draggable = false; i.src = src; return i; }
 function make(cls, ...kids) { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; }

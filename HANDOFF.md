@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-23 (morning) - Claude (Opus 5.6): the big build, jobs 3 to 7, 15, 16, 20, 22, 24
+- The owner's new bar: aim for 9, over 8 from a blind scorer goes in the game, everything live under 9 is on `docs/POLISH_LIST.md`.
+- Live: title sky painted from his photos, Glass Tide bars and Bag, three new hero bodies (the Ranger's hands fixed: palm side in `fistOf`), six big ultimates, hit reaction, weapon glow, fair boss fights, 20 boss sounds, Tidemarks, oranges, loot tables, stoneword levels and second verses, place titles for Keep, Vale and Green.
+- On links: boss door and scenes, shops, gems on weapons, most Tidemark looks, two-handed weapons, rare events, Ice and Ember titles, the start island.
+- Branches to finish: job9-maps (gray Keep), job10-tollkeeper. Notes in docs/handover/ on each. `bash tools/lead/setup.sh` sets up the test tools in a new chat.
+- Checked: co-op rules and looks (two players), every zone loads. Not checked: real frame rate, motion by eye, sound by ear.
+
 ## 2026-12-23 - Claude (Opus 5.6): the big build, jobs 2, 8 and 21, parts of 6
 - **Live: living camps in Bellwake** (`livingCamps`, js/bellwake/calm.js). Camps stand there from 28 m, resting, guarding or walking. They notice you at 10 m, give up 26 m from home and walk back. A calm enemy has `e.calm`: always test `!e.dead&&!e.calm` for "is there a fight". Now and then two crews fight each other, or a traveler is cornered (js/bellwake/quarrel.js, odds and words in js/data/trouble.js, `?camp=quarrel` / `?camp=traveler`).
 - **Test links, below 9 after two tries:** `glassTide` (8.5), `strangeThings` (6.5 to 8). What holds each one back is in docs/TONIGHT.md. A strange thing: js/strange/, models from tools/atelier/strange.py. The shout is words only, high on the screen: no dark screen, no rays, no slowdown (owner, Dec 23).

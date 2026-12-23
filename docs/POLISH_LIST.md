@@ -18,6 +18,9 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Left Behind (Tidemark) | 8.5 | The copy is pale, face and limbs blur | Darker blue outline | OVER8 in js/items/markLooks.js |
 | Off-screen edge mark | 8.5 | Can sit low, near the health bar | Keep it clear of the bottom bar, thin dark rim | fairFights |
 | Start island (by link until the story opens it): hill and dock 8.8, whole 8.5, green with buildings 8.4, green empty 8.2, beach 8.3, water 8.3 | 8.2 to 8.8 | Muddy brown tree shadows; forge shadow is a hard box; stone steps look like metal; a broken pit stays under the finished gem shop; loose lantern parts on the wreck; beige shallows | Shadow colors, stone steps with sides, fill the pit, join or remove the lantern rig, aqua shallows with a second foam line and foam at the rocks | zone=startIsland |
+| Bellwake Vale title | 8.7 | A stray red spike behind the B; trees touch the B and the last e | Remove the spike, pull both trees outward | zoneTitles |
+| Applebell Green title | 8.6 | The last l is buried in leaves, so it can read "Applebel" | Clear the right tree off it | zoneTitles |
+| Drowned Keep title | 8.3 | Hard white strips where the letters meet the water; the crab is cropped | Soft broken foam, crab moved in | zoneTitles |
 | Weapon glow by rarity | 8.4 | A line 1 or 2 pixels wide from the game camera; common and uncommon look alike | Halo 1.5 times wider from rare up, a little ground light on orange and purple | weaponGlow |
 | New Rogue and Ranger bodies | 8.3 | See job 4 in HANDOFF.md. The Ranger's hands have been fixed since | | heroRogue, heroRanger |
 | New Mage body | 8.2 | See job 4 in HANDOFF.md | | heroMage |
@@ -35,6 +38,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | What | Score | First fix | Link |
 |---|---|---|---|
 | Tidemark effects at 8: Bright Spoils, Not Yet, Bad Idea, Cometwick, Bellringer, Pocket Parade | 8 | See the scorer's notes: smaller star and bell, rounder glow, bigger lanterns | new=markLooks |
+| Ice Caverns title | 7.6 | Calmer, darker rocks so the letters stand out; no snow blobs on the letters | zone=iceCaverns&title=1&new=zoneTitles |
+| Ember Depths title | 7.3 | Drips in yellow-orange, close the splits in E and D, better lavafalls | zone=emberDepths&title=1&new=zoneTitles |
 | Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |
 | Blacksmith and Gambler | 7 to 8 | Repaint the card backs, line up the buttons, move the Gambler away from the Class Master | new=shops |
 | Boss door, entrances, deaths | 6 to 8.5 | The Frost Troll breaking out of the ice; real pieces of the boss in the death scenes | new=bossDoor |
