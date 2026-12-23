@@ -103,5 +103,10 @@ export const GUILDFOLK=[
       {id:'cosima.own',once:true,weight:2,when:pick('redmoon.mustStay','own'),text:'I tell all of them about you! You’ve got the worst manners with a harp, and a very nice way of closing a door. When are you coming back for that button?'},
       {id:'cosima.told',once:true,weight:2,when:pick('redmoon.mustStay','told'),text:'I’ve written to all of them. “Dear Mr. Bell, I know what you did.” Nineteen have answered. They want to come and visit their THINGS.'},
       {id:'cosima.took',once:true,weight:2,when:pick('redmoon.mustStay','took'),text:'Somebody took the label off Mr. Bell’s shoe! Can you imagine? As if I’d need it! I made him a new one. It’s got a ribbon.'},
-      {id:'cosima.a',text:'Room four’s free, if you move the harp.'}]}
+      {id:'cosima.a',text:'Room four’s free, if you move the harp.'}]},
+  {id:'moss',name:'The Substitute',job:'In a robe that’s too small',at:by(AT.lateRoom,-1.6,1.6),face:0.2,head:3,when:{any:[{quest:['redmoon.substitute','lesson']},{quest:['redmoon.substitute','window']},{quest:['redmoon.substitute','seat']},{quest:['redmoon.substitute','told']}]},look:{model:null,body:'moss',scale:2.2,prop:'robe'},
+    voice:{pitch:68,sway:0.12,pace:4.8,size:1.9,breath:0.3,buzz:'round',bounce:0.04},lines:[
+      {id:'moss.seat',once:true,weight:2,when:pick('redmoon.substitute','seat'),text:'That’s an A. It’s got a roof, and somebody’s sitting on the beam. I know twenty-six people now.'},
+      {id:'moss.told',once:true,weight:2,when:pick('redmoon.substitute','told'),text:'She gave my notes back. They were only drawings. She put, “See me.” So I went to see her! We had tea!'},
+      {id:'moss.a',text:'Does anybody know? No? Good. I like it when nobody knows.'}]}
 ];

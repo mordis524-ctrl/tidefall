@@ -86,6 +86,7 @@ export const AT={
   alley:[-41,57],         // the alley with the rumor in it
   founderRock:[-78,-120],   // a flat rock on the moor, out of the wind
   guesthouse:[-92,28.5],   // Cosima Vale, a farmhouse on the terraces
+  underWindow:[-17,18],   // the dent under the window of the Late Room
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };
