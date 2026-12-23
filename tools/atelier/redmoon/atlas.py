@@ -138,11 +138,11 @@ def bract(d,x,y,a,s,cols):
         pts=[(ox+k*s*(math.cos(a)*u-math.sin(a)*w),oy+k*s*(math.sin(a)*u+math.cos(a)*w)) for u,w in p]+[(ox+k*s*(math.cos(a)*u+math.sin(a)*w),oy+k*s*(math.sin(a)*u-math.cos(a)*w)) for u,w in p[::-1]]
         d.polygon(pts,fill=(*c,255))
 def lighter(cols,q):return [mix(c,(255,240,226),q) if q>0 else mix(c,(90,6,82),-q) for c in cols]
-MAG=[(132,8,84),(196,20,112),(238,52,140),(255,112,170),(255,178,200)]
+MAG=[(168,18,98),(222,40,126),(250,88,158),(255,150,190),(255,220,220)]
 def flowers():
     # Four big blossoms over a few darker ones, so one card still reads from far away.
     im=Image.new('RGBA',(1024,1024),(196,30,112,0));d=ImageDraw.Draw(im)
-    for i,(x,y,s,q) in enumerate([(300,250,270,-.55),(760,280,260,-.5),(790,760,270,-.6),(240,740,260,-.55),(520,520,330,-.5),(690,330,300,-.08),(330,360,310,.0),(690,690,310,.1),(350,700,290,.02)]):
+    for i,(x,y,s,q) in enumerate([(300,250,270,-.42),(760,280,260,-.38),(790,760,270,-.45),(240,740,260,-.42),(520,520,330,-.4),(690,330,300,-.08),(330,360,310,.0),(690,690,310,.1),(350,700,290,.02)]):
         a=r.random()*tau;n=5 if i%3 else 4
         for k in range(n):bract(d,x,y,a+k*tau/n+r.gauss(0,.08),s*r.uniform(.88,1.04),lighter(MAG,q+r.uniform(-.08,.08)))
         for k in range(3):

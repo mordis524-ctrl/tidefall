@@ -13,10 +13,16 @@ export const stairLight = {
   lamp: { value: 1.6 },                              // strength of the baked lantern light (0 = daytime)
   lampColor: { value: new T.Color('#ff9a45') },
   leaf: { value: new T.Color('#ffffff') },            // light on flowers and leaves
-  moon: { value: new T.Vector3(.25, .42, -.87).normalize() },   // where the big moon stands (for wet stone)
+  moon: { value: new T.Vector3(.16, .62, -.78).normalize() },   // where the big moon stands (for wet stone)
   moonColor: { value: new T.Color('#ff5a3c') },
   wet: { value: 1 },                                  // 0 = dry streets
+  lamps: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -99, 0, .01)) },   // the nearest lanterns, mirrored in wet stone
 };
+/** all = [[x, y, z], ...] in world space. Call when the hero has moved a few meters: the six nearest lanterns shine in the wet street. */
+export function nearLamps(all, x, z) {
+  const near = all.map(p => [p, (p[0] - x) ** 2 + (p[2] - z) ** 2]).sort((a, b) => a[1] - b[1]);
+  stairLight.lamps.value.forEach((v, i) => near[i] ? v.set(...near[i][0], 1) : v.set(0, -99, 0, 0));
+}
 const loader = new GLTFLoader(), files = new Map(), pictures = new Map(), mats = new Map();
 const PARTS = { flower: 'flowers', leaf: 'leaves', cloth: 'cloth' };
 
@@ -57,7 +63,7 @@ function make(src, colors) {
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
     const wet = name === 'wet';
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitTime: breeze });
+      Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP;\n' + sh.vertexShader.replace('#include <project_vertex>', `
         vec4 kitQ = vec4(transformed, 1.);
         #ifdef USE_INSTANCING
@@ -65,7 +71,7 @@ function make(src, colors) {
         #endif
         kitP = (modelMatrix * kitQ).xyz;
         #include <project_vertex>`);
-      sh.fragmentShader = 'uniform float kitLamp,kitWet,kitTime; uniform vec3 kitLampColor,kitMoon,kitMoonColor; varying vec3 kitP;\n' + sh.fragmentShader
+      sh.fragmentShader = 'uniform float kitLamp,kitWet,kitTime; uniform vec3 kitLampColor,kitMoon,kitMoonColor; varying vec3 kitP;' + (wet ? 'uniform vec4 kitLamps[6];' : '') + '\n' + sh.fragmentShader
         .replace('#include <opaque_fragment>', `
           #if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)
           outgoingLight += diffuseColor.rgb * kitLampColor * (vColor.a * kitLamp * 1.9);
@@ -80,12 +86,21 @@ function make(src, colors) {
 // Wet stone: the painted streaks in the picture become puddle shine. Red moon to the north, amber from the lamps.
 const WET = `
   { vec3 V = normalize(cameraPosition - kitP), N = normalize((vec4(normal, 0.) * viewMatrix).xyz);
-    float g = dot(texture2D(map, vMapUv).rgb, vec3(.33)), film = smoothstep(.62, .93, g);
-    vec3 nn = normalize(N + vec3(sin(kitP.x*5.3+kitP.z*2.1), 0., sin(kitP.z*7.1-kitP.x*1.7)) * .045 + (g-.8)*.18);
-    vec3 Rf = reflect(-V, nn);
-    float m1 = pow(max(dot(Rf, kitMoon), 0.), 14.), m2 = pow(max(dot(Rf, kitMoon), 0.), 90.);
-    float fres = .12 + .88 * pow(1. - max(dot(N, V), 0.), 3.);
-    outgoingLight += kitWet * N.y * film * (kitMoonColor * (m1 * .55 + m2 * 1.2) + vec3(.55,.42,.85) * fres * .30 + kitLampColor * vColor.a * vColor.a * 1.1); }`;
+    float g = dot(texture2D(map, vMapUv).rgb, vec3(.33));
+    vec2 q = kitP.xz * .55 + vec2(0., kitP.y);
+    float pud = sin(q.x*2.3 + 1.7*sin(q.y*1.9)) + sin(q.y*2.7 + 1.3*sin(q.x*1.6 + 2.)) + .6*sin(q.x*6.1 - q.y*4.7);
+    pud = smoothstep(.1, 1.1, pud + (g - .82) * 5.);                                   // puddles lie in the hollows, broken up by the brush marks
+    float film = .22 + .78 * pud;
+    vec3 nn = normalize(N + (1. - .75*pud) * ((g-.82) * vec3(.6, 0., .6) + vec3(sin(kitP.x*5.3+kitP.z*2.1), 0., sin(kitP.z*7.1-kitP.x*1.7)) * .035));
+    vec3 Rf = reflect(-V, nn), sq = vec3(1.9, .5, 1.), Rs = normalize(Rf * sq);           // sq = stretch toward the eye, like light on water
+    float md = max(dot(Rs, normalize(kitMoon * sq)), 0.);
+    vec3 shine = kitMoonColor * (pow(md, 26.) * .85 + pow(md, 260.) * 2.2);
+    for (int i = 0; i < 6; i++) { vec3 L = kitLamps[i].xyz - kitP; float d = length(L); L /= d;
+      float fall = kitLamps[i].w * max(0., 1. - d / 12.), h = max(dot(Rs, normalize(L * sq)), 0.);
+      shine += kitLampColor * fall * (pow(h, 30.) * 2.2 + pow(h, 260.) * 4.5);
+      outgoingLight += diffuseColor.rgb * kitLampColor * (.9 * max(L.y, 0.) * fall * fall); }
+    shine += vec3(.36,.30,.78) * (.10 + .9 * pow(1. - max(dot(N, V), 0.), 3.)) * .5;
+    outgoingLight = outgoingLight * (1. - .3 * pud * kitWet) + kitWet * max(N.y, 0.) * film * shine + kitLampColor * diffuseColor.rgb * vColor.a; }`;
 
 const load = id => { if (!files.has(id)) files.set(id, Promise.all([loader.loadAsync(DIR + id + '.glb'), fetch(DIR + id + '.json').then(r => r.json())])); return files.get(id); };
 /** colors: { stone, roof, cloth, shutter, flower } each a palette name from the piece's JSON or a '#hex' (flower: three hexes, dark to light). */
