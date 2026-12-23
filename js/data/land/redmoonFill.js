@@ -97,15 +97,15 @@ export function fill(put, L, all, blocksOf) {
   // ---------- small odd scenes, for whoever looks ----------
   const scene = (x, z, list) => { for (const [id, u, v, o = {}] of list) set(id, x + u, z + v, { free: true, ...o }); };
   scene(9.4, 80.6, [['barrels', 0, 0], ['cat', 0, -.1, { up: 1.86, ghost: true, moves: true, yaw: .4 }]]);                       // a cat on the top barrel
-  scene(-16.4, -37, [['chess', 0, 0, { yaw: .2 }]]); scene(78.6, -151, [['king', 0, 0, { ghost: true, s: .6 }]]);                 // a game with one piece missing, and where the piece went
-  scene(-84, 55.4, [['lemon_tree', 0, 0, { s: 1.5 }], ['fishing_boat', .2, -.3, { up: 3.7, yaw: .5, s: .8, ghost: true }]]);      // a boat in a tree
+  scene(-25.6, -47.9, [['chess', 0, -2.4, { yaw: .2, near: 5 }]]); scene(78.6, -151, [['king', 0, 0, { ghost: true, s: .6 }]]);                 // a game with one piece missing, and where the piece went
+  scene(-84, 55.4, [['lemon_tree', 0, 0, { s: 1.5 }], ['fishing_boat', .2, -.3, { up: 4.7, yaw: .5, s: .85, ghost: true }]]);      // a boat in a tree
   scene(108, 40, [['bathtub', 0, 0, { yaw: .4 }]]);                                                                           // somebody bathes in the gorge
   scene(27.6, -140.6, [['tea_ghosts', 0, 0]]);                                                                                 // tea for four, laid among the stones
   scene(24.7, 111.4, [['shoes', -1.6, 0, { yaw: -H, ghost: true }]]);                                                          // six shoes at the end of the pier
-  scene(92, -13.4, [['kite', 0, 0, { y: 15.4, s: 1.5, ghost: true }]]);                                                         // a kite caught on the aqueduct
+  scene(88, -14.7, [['kite', 0, 0, { y: 23.4, s: 1.2, ghost: true }]]);                                                         // a kite caught on the aqueduct
   scene(-163.6, -4.6, [['ladder_books', 0, 0, { yaw: .3 }], ['cat', 1.7, .5, { yaw: 2, ghost: true, moves: true }]]);              // a tower of books in the last row of vines
   scene(-96, 57, [['scarecrow', 0, 0]]); scene(-141, 58, [['scarecrow', 0, 0, { yaw: .3 }]]);
-  scene(60.6, 116.6, [['telescope', 0, 0, { yaw: 0 }]]); scene(-153, 92.6, [['umbrella_stand', 0, 0], ['parasol', -2.6, .4]]);     // umbrellas for a beach where it never rains
+  scene(-26.6, -30.6, [['telescope', 0, 0, { near: 3 }]]); scene(-153, 92.6, [['umbrella_stand', 0, 0], ['parasol', -2.6, .4]]);     // umbrellas for a beach where it never rains
   scene(55.6, 31.4, [['instruments', 0, 0, { yaw: -.2 }], ['tables', -2.6, .6]]); scene(140, 10.6, [['snow_globe', -4.4, 0, { ghost: true, s: .8 }]]);
   scene(-24, -178, [['bathtub', 9, 4, { yaw: 1 }]]); scene(-52, 90.4, [['chess', 0, 0]]);
   scene(118.6, 57, [['notice', 0, 0, { yaw: -.3 }], ['shoes', 1.8, .4, { ghost: true }]]); scene(-126, -100, [['instruments', 0, 0], ['ladder_books', 2.6, -.4]]);
