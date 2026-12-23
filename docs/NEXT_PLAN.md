@@ -115,6 +115,10 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Claude's suggestions, not decided: each level is bigger and louder, common events stay quiet, and a few secrets (like the blue butterfly) stay silent.
 - **Decided: the new tree, lantern and planter go live** (research topic 10).
   - Claude's suggestions, not decided: one polish pass on the tree (8.5 now), old ones kept behind a switch. Check the wider crowns at paths and the Class Master, and the speed on the owner's PC.
+- **Decided: try the petal window** (research topic 3). Trees never shrink again. The petals around a covered hero disappear softly and the rest of the tree stays. He judges the size and the feel in the game, running and fighting in a forest.
+- **Decided, hard rule: no boss or world boss is ever placed in a tree area.** If a player drags one into the trees, that's on the player.
+  - Found in the code: trees keep 10 m from each Bellwake giant's home (js/bellwake/vale.js), but the giants patrol up to 7 m from home and their biggest ring reaches 10 m. Claude's suggestion: 18 m clear.
+- **His concern: enemies attacking from off screen, when you can't tell where it comes from.** Claude's suggestion, not decided: no enemy may start an attack while it is off the screen of the hero it is aiming at, and anything dangerous coming from off screen shows a mark on that edge of the screen with a sound from that side.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
