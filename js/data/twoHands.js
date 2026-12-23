@@ -20,8 +20,8 @@ export const TWO = {
   items: {
     greatsword: { left: .19, up: .035, thin: .62, handle: [-.445, -.262] },
     claymore: { left: .19, up: .06, thin: .66, handle: [-.445, -.262] },
-    warhammer: { left: .27, up: .21, thin: .68, handle: [-.445, -.16] },
-    bellringer: { left: .27, up: .2, thin: .66, handle: [-.445, -.21] },
+    warhammer: { left: .235, up: .21, thin: .68, handle: [-.445, -.16] },
+    bellringer: { left: .235, up: .2, thin: .66, handle: [-.445, -.21] },
   },
   bodies: { heroWarrior: 'heroWarrior', heroSummoner: 'heroSummoner', heroMage: 'heroSummoner', heroRogue: 'heroRogue', heroRanger: 'heroRanger',
     heroStarweaver: 'heroStarweaver', heroF: 'heroF', heroM: 'heroM', heroFRobe: 'heroFRobe', heroMRobe: 'heroMRobe' },
