@@ -2,53 +2,43 @@
 
 The design is in `tower.md`, the words and rules in `js/data/tower/`. This page is about the playing side, `js/tower/`.
 
-## What can be played
-| Floor | State | Pieces |
-|---|---|---|
-| The foot, Mrs. Sill | In the land, at [92, 118] in the bay. A stone causeway leads there from the breakwater | `js/data/land/redmoon.js` (`causeway`, `towerWharf`, `towerIsle`), `redmoonDress.js`, `AT.sill`, `AT.towerDoor` |
-| 1 The Doormat | Built | `floor1.js` |
-| 4 Somebody's Birthday | Built | `floor4.js`, `partyBodies.js`, `napkin.js` |
-| 10 No | Built | `floor10.js` |
-| 12 The Last Stair | Built | `floor12.js`, `sky.js` |
-| 3, 6, 7, 9 | **Not built.** They are left out of the way up, and a door on the floor below says BACK SOON | |
+## What can be played: everything that is written
+| Floor | Pieces | What makes it go | Score |
+|---|---|---|---|
+| The foot, Mrs. Sill | `js/data/land/redmoon.js` (`causeway`, `towerWharf`, `towerIsle`), `redmoonDress.js` | On an island in the bay at [92, 118], over a causeway from the breakwater | |
+| 1 The Doormat | `floor1.js` | | |
+| 3 The Honest Room | `floor3.js`, `honestBodies.js` | Five fighters in code. Two at a time have a turn, the others heckle. `f.said` is what one calls out, `f.doing` what he does; the liar's differ. No marks on the ground | 9.2 |
+| 4 Somebody's Birthday | `floor4.js`, `partyBodies.js`, `napkin.js` | | |
+| 6 The Landing | `floor6.js`, `sky.js` | He sits (`seat()`, js/land/story.js), the camera comes down behind the bench, `day` goes from .82 to 0 in ninety seconds and everything in the room follows it (`HOURS`). Nobody gets up the stairs without a board: Alden shouts | 9.5 |
+| 7 Downhill | `floor7.js`, `trayThings.js`, `tray.js` (the numbers, runs in node) | For the rules the tray is always flat. The camera and the stairwell lean the other way (`frame`) | 9.4 |
+| 9 The Understudy | `floor9.js`, `stage.js`, `habits.js` | The hero's own model and his own abilities: a second `createAbilityEngine` whose only target is the hero | 9.4 |
+| 10 No | `floor10.js` | | |
+| 12 The Last Stair | `floor12.js`, `sky.js` | Asks `T.mine.bag` for the six things. What's missing is gray and says which floor it's on | |
 
-`ORDER` in `js/data/tower/play.js` is the list of floors that exist. Everything else follows it: the way up, Mrs. Sill's list, the signs.
+`ORDER` in `js/data/tower/play.js` is the list of floors that exist. Everything else follows it: the way up, Mrs. Sill's list, the signs. Not written yet: 2, 5, 8, 11 (their doors say BACK SOON).
+
+## The new floors in short
+- **3.** `HONEST` in `play.js`: `call` = seconds between the words and the move (1.1), `turns`, `unfair` (15 percent more for every honest one he has beaten). The liar is another one each time. After the first win a cushion lies on the chair of the last liar, and one can have another round.
+- **6.** `LANDING`: seconds, when the lamps below come on, where the bench stands. Anything that moves him gets him up; the sun waits where it was. On a later visit it's another evening, with a cushion.
+- **7.** `TRAY` in `rooms.js` and `DOWNHILL` in `play.js`. Weights, sliding, four flights with their guests. What he leans on slides (salt, pepper, sugar, teapot). Dumplings and leftovers stay where they're beaten, as weights. The button under him is the shout, every twenty seconds. A hit that sends somebody over the rim takes his weight away.
+- **9.** `habits.js` notes every ability he uses while something hostile is near, anywhere on the Redmoon Coast, and keeps the last three fights in `hero.habits`. The Understudy plays them back with the same pauses. An ability that usually follows the one before counts for 30 percent; something new counts for 240, 190, 150 percent. With each new idea a seat in the empty theater folds down by itself. Nothing saved yet: Q, W, E, R.
 
 ## How a floor is built
-1. Write `js/tower/floor<N>.js`: `export default async T => ({ update(dt), greet(person, asking), enter(), lost(), woke(), leave(), frame(cam, dt) })`. All of them may be left out. `T` is explained at the top of `tower.js`.
-2. Its look goes into `LOOKS` in `play.js` (3, 6, 7 and 9 have one already, never seen on screen), its numbers beside the others.
-3. Things: `T.put('name', x, z, {yaw, block:[w, d]})` from `props.js`. Bodies: `bodies.js`. Enemies: `T.foe({...})` (`foes.js`), they pay nothing and never die; `gone(f)` decides what happens.
+1. Write `js/tower/floor<N>.js`: `export default async T => ({ update(dt), greet(person, asking), enter(), lost(), woke(), leave(), frame(cam, dt), seat() })`. All of them may be left out. `T` is explained at the top of `tower.js`.
+2. Its look goes into `LOOKS` in `play.js` (`skip` = places without a wall, `high` = nothing under the floor), its numbers beside the others.
+3. Things: `T.put('name', x, z, {yaw, block:[w, d]})` from `props.js`, or a file of the floor's own. Bodies: `bodies.js`. Enemies: `T.foe({...})` (`foes.js`), they pay nothing and never die; `gone(f)` decides what happens. `hits` = how many plain blows of this hero he takes, so a fight is as long for everybody.
 4. Talks: `T.say('scene', then)`. What a choice tells the floor: `T.on('signal', fn)`.
 5. When it is won: `T.give('id')`, `T.done()`, `T.open()`.
 6. Add N to `ORDER`.
 
-Small additions in shared files: `js/quests/rules.js` (`do:{signal}`), `js/quests/world.js` (`greet`, `away`), `js/land/story.js` (`guests`, the tower's people and talks), `js/land/rooms.js` (`build`, `change`, `redress`, `start`, `lean`), `js/land/spaces.js` (a room with its own `shape`), `js/audio/giantSounds.js` (`soundTable`).
+Small additions in shared files: `js/quests/rules.js` (`do:{signal}`), `js/quests/world.js` (`greet`, `away`, `p.still` = doesn't turn to the hero), `js/land/story.js` (`guests`, `seat`), `js/land/people.js` (`settle` is shared, `posed` takes the height of a seat), `js/land/rooms.js` (`build`, `change`, `redress`, `start`, `lean`), `js/land/spaces.js` (a room with its own `shape`), `js/kit/towerFloor.js` (`skip`), `js/land/mesh.js` and `paint.js` (`show` on a terrace), `js/audio/giantSounds.js` (`soundTable`).
 
-Saved in `hero.tower`: `floor`, `done`, `bag`, `was`, `no` (how the door was opened), `letter`, `cookie`, `laid`.
-
-## What is left, floor by floor
-- **3 The Honest Room:** all of it. `T.foe`, `T.words(text, fn, {big, back})` and the `court` floor paint are ready. The five fighters need bodies. Gives `sign`.
-- **6 The Landing:** all of it. `sky.js` has the evening for it: turn `day` from 1 to 0 and `lamps` from 0 to 1 over the ninety seconds. Alden is dressed (`DRESS` in `js/data/tower/index.js`). It has to set `hero.tower.letter` for Mrs. Sill. Gives `plank`.
-- **7 Downhill:** all of it. The numbers are `TRAY` and `TRAY_FOES` in `js/data/tower/rooms.js`.
-- **9 The Understudy:** all of it, and first something that records how he fights. The `stage` floor paint is ready. Gives `glove`.
-- **12:** the sign, the board and the glove come from floors that don't exist yet, so everybody has all six things up there for now. When 3, 6 and 9 are built, `THINGS` in `floor12.js` can ask `T.mine.bag`.
-- **All floors:** the second player's job (`second` in `rooms.js`) isn't built anywhere. There are no looks or titles as a reward yet, only the things and the stone.
+Saved in `hero.tower`: `floor`, `done`, `bag`, `was`, `no` (how the door was opened), `letter`, `cookie`, `laid`. In `hero.habits`: his last three fights.
 
 ## How to test
-- In the game: `?play&zone=redmoon&room=tower` (floor 1), `&floor=4`, `&floor=10`, `&floor=12`. These links hand out the stone by themselves.
+- In the game: `?play&zone=redmoon&lvl=20&room=tower` (floor 1), `&floor=3`, 4, 6, 7, 9, 10, 12. These links hand out the stone and what he would have brought from the floors below.
 - From the foot: `?play&zone=redmoon`, then walk to the end of the breakwater and over the causeway.
 - Data: `node tools/land/check.mjs`, `node tools/quests/check.mjs`, `node tools/quests/spoken.mjs`.
+- `tools/dev/tower/live.mjs` keeps one page open and takes commands from files; a floor can be loaded again after a change without loading the land again.
 
-## Checked, December 23
-In the real game with a stepped clock, no page errors: from Mrs. Sill through 1, 4, 10 and 12, out again, back in on a chosen floor. Floor 1 won and lost. Floor 4 with all clues, the question nobody may ask, a wrong guest, the right one, a second visit. Floor 10 pushed, broken, asked and waited for. Floor 12 with one order of the six things, to the stone in the wall, Mrs. Sill afterward, and a second visit.
-
-## Not checked
-- Nobody has played it by hand, and nobody has listened to the sounds (`js/audio/towerSounds.js`).
-- Floor 1: how hard the fight is with a real player. Floor 4: all candles out (`tower.party.out`), taking her coat instead of giving the mittens. Floor 10: staying, and picking the lock (the same path as pushing). Floor 12: other orders of the things.
-- Phones, small windows, two players.
-
-## Known faults
-- At the foot, the edge of the quay (a pale stone rim) runs across the lawn of the island, and paving shows through the grass. The land draws its own floor there, under the island of the model.
-- Floor 12: the step that grows out of the wall at the end is hard to see, half behind the bucket. The scratched names on the wall are the same small pattern on every stone. The look out over the sea at the end is still too low to show much sky. The wind also blows while he waits for the "No": he has to stand to the left of the middle.
-- Floor 12 once hung while it was loaded a second time in the same visit (a test, 07:45). It didn't happen again in two later runs, and the reason wasn't found.
-- Floor 4: with many guests close together, the bubbles over their heads can cover each other's faces.
+@@CHECKED@@

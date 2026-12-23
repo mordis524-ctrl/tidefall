@@ -115,7 +115,7 @@ export function createTower({ env, rooms, hands, story, lift }) {
     // he went down: nobody dies in here. It gets dark, and he wakes up by the hatch
     fall() {
       if (!cur || rooms.here !== room) return false; if (waking) return true; waking = true; st.hp = 1; st.frozen = 1.6; st.invuln = 6; st.jump = st.dodge = null; sfx('land'); env.shake(.5); const T = cur;
-      setTimeout(async () => { await rooms.change(() => { foes.clear(); marks.clear(); T.jobs.length = T.queue.length = 0; T.floor.lost?.(); const at = T.floor.wake || [HATCH[0] + 1.9, HATCH[1] - .7]; env.travelTo(...T.w(...at)); st.hp = st.maxHp; st.frozen = 0; player.rotation.y = Math.PI; }, { sound: null, hold: .8 }); waking = false; if (!T.dead) T.floor.woke?.(); }, 1100); return true;
+      setTimeout(async () => { await rooms.change(() => { foes.clear(); marks.clear(); words.clear(); T.jobs.length = T.queue.length = 0; T.floor.lost?.(); const at = T.floor.wake || [HATCH[0] + 1.9, HATCH[1] - .7]; env.travelTo(...T.w(...at)); st.hp = st.maxHp; st.frozen = 0; player.rotation.y = Math.PI; }, { sound: null, hold: .8 }); waking = false; if (!T.dead) T.floor.woke?.(); }, 1100); return true;
     },
     reset() { strip(); },
   };
