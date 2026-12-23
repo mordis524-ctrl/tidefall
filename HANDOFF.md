@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-22 (late night) - Claude (Opus 5.6): the big build, job 1
+- **Live in Applebell Green:** paper lantern posts (`lanternPost`) and flower planters (`flowerPlanter`, also the boxes on stalls). Two separate scores, both 9. `?old=lanternPost,flowerPlanter` shows the old ones. Their still parts are baked into a few shapes (`bake` in js/kit/townLook.js), so draw calls stay within 10%.
+- **On a link:** the grove tree got its polish (painted apples, blossom, richer shade), but the second score was 8.7 after two tries. `?play&zone=applebellGreen&new=groveTree`. With it on, the arrival trees are smaller and the two trees by the cross lane move south, so nobody is hidden.
+- **Names:** Petal Landing, The toll keeper's back pay. No "ferry" left in text players read.
+- **Else is remembered:** `hero.vale.else` ('inn' or 'road'), filled in for old saves by js/save.js. Tried on an old save.
+- **Black Ember world:** 24 loads with different seeds never showed it. A camera with a broken (NaN) position gives exactly that picture (black world, working bars) and never recovered, so js/game/view.js now puts it right, and js/graphics/post.js drops broken pixels before the glow can spread them. Both were forced on purpose and tested. What breaks the camera is not known.
+- **Not checked:** real frame rate.
+
 ## 2026-12-22 (night) - Claude (Opus 5.6): ChatGPT's island kit reviewed, nine of ten merged (files only, nothing placed)
 - **Reviewed `chat/island-kit`:** clean, only the allowed files, no game code, nothing paid, no page errors. Sizes, triangle counts and loop ends all check out. Seen beside the Warrior from the game camera and close up; the four redone shore pieces were compared with their old versions and all four are better.
 - **My scores:** Class Master pavilion 9.4, driftwood arch 9.2, island forge 9.1, stonecutter's hut 9.1 (after a fix), garden turtle 9.1, lantern jelly 9.1, beach fire 9, boarding dock 9, net rack 9.

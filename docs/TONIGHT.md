@@ -32,11 +32,11 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 
 | # | Job | Wave | Waits for | State | Score | Notes |
 |---|---|---|---|---|---|---|
-| 1 | Quick fixes | 1 | – | waiting | | lead does it first |
-| 2 | Health bar and Bag | 1 | 1 | waiting | | |
-| 3 | Night title screen | 1 | 1 | waiting | | |
-| 4 | Mage, Rogue and Ranger | 1 | 1 | waiting | | |
-| 5 | Hits, ultimates and the sound player | 1 | 1 | waiting | | |
+| 1 | Quick fixes | 1 | – | live | 9, 9 | lanterns and planters live. Tree 8.7 after two tries: test link ?new=groveTree |
+| 2 | Health bar and Bag | 1 | 1 | building |  | helper, branch job2-hud |
+| 3 | Night title screen | 1 | 1 | building |  | helper, branch job3-title |
+| 4 | Mage, Rogue and Ranger | 1 | 1 | building |  | helper, branch job4-heroes |
+| 5 | Hits, ultimates and the sound player | 1 | 1 | building |  | helper, branch job5-hits |
 | 6 | Boss rules, the door, entrances | 1 | 5 | waiting | | |
 | 7 | Zone titles | 1 | 3 | waiting | | |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | waiting | | |
@@ -67,6 +67,8 @@ Lead: add questions here with the default you used. He can change any of them.
 | Which boss drops which orange? | The table in job 15 | 15 |
 | Merge the nine kinds of money down to four? | No, leave it alone and write a plan | 20 |
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
+| The new green tree scored 8.7 and the rule is 9. Put it in town anyway? https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=groveTree | No, it stays on its link | 1 |
+| ElevenLabs is still on the free plan (checked Dec 22, 10:31 pm). Upgrade it when you like, and recorded sounds can start | Sounds made in code | 5, 6 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
