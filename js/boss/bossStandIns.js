@@ -2,6 +2,7 @@
 // Each call first plays the Animation Library look named in js/data/bossKits.js (ChatGPT's boss effects, js/fx/bossFx.js).
 // If that look doesn't exist yet, it draws a simple stand-in here so the fight still reads clearly.
 // Gameplay never depends on these: damage timing lives in the boss's own file. Looks only.
+import { NEW } from '../data/newLooks.js';
 import * as THREE from 'three';
 import { ANIMATIONS } from '../data/animations.js';
 
@@ -176,7 +177,7 @@ export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringF
     add(g, time + .3, (k, t) => { rim.material.opacity = .7 + .3 * Math.sin(t * 6); beam.material.opacity = .06 + .03 * Math.sin(t * 4); }, () => beam.geometry.dispose());
   }
   function frozen(id, actor, life) {
-    sfx('freeze');
+    sfx('freeze'); if (NEW.statusLooks) return;   // STATUS: the ice comes with the status (js/status/pieces.js)
     if (lib(id, actor.position.x, actor.position.z, { actor, overrides: { duration: life } })) return;
     const m = new THREE.Mesh(GEO.block, ice(.55)); m.scale.set(.9, 1.3, .9);
     add(m, life, (k, t) => { m.position.set(actor.position.x, actor.position.y + 1, actor.position.z); m.rotation.y = .4; },
@@ -197,6 +198,7 @@ export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringF
     });
   }
   function dizzy(id, actor, life) {
+    if (NEW.statusLooks) return;   // STATUS: whoever is stunned (e.stun) sees stars, bosses too
     if (lib(id, actor.position.x, actor.position.z, { actor, overrides: { duration: life } })) return;
     const g = new THREE.Group(); const stars = [];
     for (let i = 0; i < 5; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col([2.8, 2.5, 1.4]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.scale.setScalar(.5); g.add(s); stars.push(s); }

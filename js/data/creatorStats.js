@@ -40,6 +40,7 @@ export function spawnStats(type, room, partyLevels, zone, tier = 'normal', confi
   const rule = config.zones?.[zone] || {};
   const party = partyLevels.reduce((a,b) => a+b, 0) / Math.max(1, partyLevels.length);
   let level = enemyLevel(party, zone, !!base.boss);
+  if (base.minLevel) level = Math.max(level, base.minLevel);   // a boss you meet late (js/data/vesperlock.js)
   if (edit.level > RULES.level) level = edit.level;
   else if (!base.boss && rule.mode === 'fixed') level = rule.fixed;
   else if (!base.boss && rule.mode === 'party') level = Math.max(1, Math.round(party) + rule.offset);

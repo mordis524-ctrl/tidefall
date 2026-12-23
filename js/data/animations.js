@@ -332,12 +332,29 @@ ANIMATIONS.push(
   })
 );
 
+// VESPERLOCK (js/fx/vesperFx.js + the shared warnings). Mint light, stained glass, old brass; plum ink under the warnings.
+const dusk = { color: [.02, .50, .47], edge: [.62, 1.42, 1.22], shadow: [.05, .008, .11] };
+ANIMATIONS.push(
+  captain('vesperTelegraph', 'Vesperlock ground warning', 'bossTelegraph', { ...dusk, shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 13, hot: [1.0, .03, .11] }),
+  captain('vesperSafe', 'Safe behind your door', 'safeCircle', { color: [.85, .52, .10], edge: [1.2, .92, .35], shadow: [.10, .05, .01], haloStrength: .3, duration: 1.4, radius: 1.3, thickness: .12, opacity: .72, pulse: 3, count: 14, size: .12, height: 1.6, ticks: 8, speed: .45 }),
+  captain('vesperRoad', 'The way of the wall', 'vesperRoad', { duration: 1.25, length: 28, width: 15 }),
+  captain('vesperKey', 'The key turns', 'vesperKey', { duration: 1.65, hit: .76, radius: 7.4, turn: -.73, span: 3.6 }),
+  captain('vesperSweep', 'Talons', 'vesperSweep', { duration: .8, radius: 7.4, turn: -.73, span: 3.6 }),
+  captain('vesperStab', 'Claw', 'vesperStab', { duration: .42, radius: 5.2 }),
+  captain('vesperBars', 'Two doors slam', 'vesperBars', { duration: 1.85, hit: .675, half: 4.3, length: 8, height: 3.6 }),
+  captain('vesperLatch', 'The lock springs', 'vesperLatch', { duration: .9, height: 4.4, radius: 9 }),
+  captain('vesperRing', 'A ring of light runs out', 'vesperRing', { duration: .7, radius: 6.5 }),
+  captain('vesperShards', 'Glass flies', 'vesperShards', { duration: 1, count: 30, size: .38, radius: 2.5, height: 1.4, spread: 6, lift: 5 }),
+  captain('vesperStamp', 'He stamps down', 'iceCrack', { ...brine, ...dusk, edge: [1.25, .85, .36], mistColor: [.20, .30, .30], duration: 1.3, radius: 3.2, thickness: .09, count: 9, segments: 6, shake: .2, shakeDuration: .24, lift: 1.1, burst: .2, puffs: 22, opacity: .38 }, { count: 11 }, { count: 13 })
+);
+
 // AURAS (js/fx/auraFx.js, worn through js/looks/auras.js; catalog in js/data/auras.js). Looping cosmetic looks around
 // the hero. `duration` is only for previews in the Animation Library; worn auras loop forever.
 ANIMATIONS.push(
   { id: 'auraPetalDrift', name: 'Aura: Petal Drift', draw: 'auraPetals', settings: {
     duration: 6, glow: 1, color: [1, .2, .5], edge: [1, .5, .68], sparkle: [1.15, .85, .3],
     count: 18, size: .23, radius: 1, height: 2.3, speed: .55, opacity: 1, sparkles: 10, sparkleSize: .2 } },
+  { id: 'auraHomewardWings', name: 'Aura: Homeward Wings', draw: 'auraWings', settings: { duration: 6, glow: 1, color: [.06, .86, .76], edge: [.62, 1.35, 1.2], width: .66, tall: 1.34, height: .52, back: .27, motes: 9 } },
   { id: 'auraRuneOrbit', name: 'Aura: Rune Orbit', draw: 'auraRunes', settings: {
     duration: 6, glow: 1, color: [.35, .85, 1.25], edge: [.45, .75, 1.2], count: 6, size: .3, radius: .85, height: 1.05,
     speed: .7, opacity: .9, ringRadius: .78, ringWidth: .035, ticks: 18, motes: 10 } },

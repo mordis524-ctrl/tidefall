@@ -3,7 +3,8 @@
 //   the hero comes to the door (js/runs/runDirector.js) -> openDoor -> black: the room, the boss is made -> his act -> the fight
 //   the boss falls (js/game/combat.js) -> his death scene -> then the kill counts and the chest appears
 import { NEW } from '../data/newLooks.js';
-import { ACTS, DOOR, RETRY, SCENE } from '../data/bossEntrances.js';
+import { ACTS, DOOR, HIS_DOOR, RETRY, SCENE } from '../data/bossEntrances.js';
+import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createBossDoor } from '../boss/door.js';
 import { createScenes } from '../boss/entrance.js';
 import { cue } from '../boss/sculptMotion.js';
@@ -19,13 +20,17 @@ import { menuOpen } from '../menus.js';
 import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
-const ON = NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
+const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
+const ON = HIS || NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
 const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
+  door: () => door,
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
-const gate = ON ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
+const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
+if (HIS) { door.his = HIS_DOOR; door.show(true); }
+const who = () => HIS ? 'vesperlock' : ZONE.boss || 'captain';
 
 const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
 let free = true, friendDone = false, over = 0, queued = null, late = null, sheathed = false;   // free = our own scene is over
@@ -56,8 +61,10 @@ export const bossScene = {
   hide: () => door?.show(false),
   openDoor(then) {
     free = false; friendDone = false; over = 0; standAt(...atDoor(DOOR.stand), heroYaw()); toggleInv(false);
-    late = null; scenes.playDoor(door, !met(ZONE.boss || 'captain'), () => { then(); if (late) { const e = late; late = null; this.enter(e); } });
+    late = null; scenes.playDoor(door, !met(who()), () => { then(); if (late) { const e = late; late = null; this.enter(e); } });
   },
+  // VESPERLOCK: he gets up out of his own door (js/bellwake/shutGate.js, the test panel, and again after you fell)
+  his: HIS, wake() { spawnBoss(false, { type: 'vesperlock', at: VESPER_PLACE.door }); },
   // spawnBoss (js/game/bossFight.js): true = his act plays now, so no banner
   enter(e) {
     if (!scenes?.can(e)) { if (scenes?.active) scenes.clear(); return false; }
@@ -80,7 +87,7 @@ export const bossScene = {
   hear(what) { if (what === 'done') { friendDone = true; if (free && G.boss?.entering) release(G.boss); } else if (what === 'free' && G.boss) { G.boss.entering = false; G.boss.roar = 0; } },
   // the boss test panel: play one of them again
   show(what) {
-    const type = ZONE.boss || 'captain', again = () => { resetBoss(); for (const e of enemies) { clearAim(e); scene.remove(e.g); } enemies.length = 0; const c = [ARENA_IN[0], ARENA_IN[1]]; standAt(...c, heroYaw()); late = null; spawnBoss(); };
+    const type = who(), again = () => { if (!(HIS && what === 'door')) resetBoss(); for (const e of enemies) { clearAim(e); scene.remove(e.g); } enemies.length = 0; if (HIS) { if (what !== 'door') standAt(...atDoor(DOOR.stand), heroYaw()); return this.wake(); } const c = [ARENA_IN[0], ARENA_IN[1]]; standAt(...c, heroYaw()); late = null; spawnBoss(); };
     if (what === 'die') { if (G.boss && !G.boss.dying) { scenes.clear(); G.boss.entering = false; killEnemy(G.boss); } return; }
     if (G.hero) G.hero.metBosses = { ...G.hero.metBosses, [type]: what === 'later' ? 1 : 0 };
     if (what === 'door') { resetBoss(); this.openDoor(() => { const c = scenes.cur, first = c.first; again(first); }); } else again();
@@ -104,7 +111,7 @@ export const bossScene = {
   get sheathed() { return sheathed; },
   // ---------- a hero who falls at a boss stands at his door again a moment later ----------
   fell() {
-    if (!scenes || coop.on || !dungeon || !G.boss || G.boss.dying) return false;
+    if (!scenes || coop.on || !(dungeon || HIS && G.boss?.type === 'vesperlock') || !G.boss || G.boss.dying) return false;
     const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. The fight starts over.';
     scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(backToDoor, RETRY.seconds * 1000); return true;
   },
@@ -114,7 +121,7 @@ export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
   engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
-  dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
+  if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
   box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
   G.running = !menuOpen(); G.paused = !G.running;
 }

@@ -13,6 +13,7 @@
 //   tc.onKill(e), tc.moveMul(), tc.statMul(stat), tc.tick(dt), tc.clear()
 import * as THREE from 'three';
 import { treeBonus, passiveDef } from './skillTree.js';
+import { status } from './status/store.js';   // STATUS
 
 export function createTreeCombat(c) {
   const { st, enemies, player } = c;
@@ -37,6 +38,7 @@ export function createTreeCombat(c) {
     if (q.bleedFraction) for (const e of hits) if (!e.dead) {                              // Rending Cleave
       const total = st.dmg * a.damageMultiplier * q.bleedFraction;
       e.bleed = { dps: total / q.bleedSeconds, t: q.bleedSeconds, tick: .5, acc: 0 };
+      status.set(e, 'bleed', { left: () => e.bleed?.t || 0, hurt: () => (e.bleed?.dps || 0) * (c.takes?.(e) ?? 1), from: a.name });   // STATUS
     }
     if (q.waveDamageMultiplier) {                                                         // Tidal Cleave (Undertow pulls)
       c.engine.cast({ effect: 'lineProjectile', rangeM: q.waveRangeM, widthM: q.waveWidthM, maxTargets: 99, speedMps: q.waveSpeedMps,
