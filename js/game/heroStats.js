@@ -15,9 +15,9 @@ import { G, GRIP, PARAMS, enemies, heroModel, marks, player, renderInv, st, ston
 // ================= items (one definition each, data-driven) =================
 // STONES: weapons are made in js/stones/weaponDrops.js (one weapon slot, sockets by rarity).
 // TEST SHORTCUT ?gear=Runeblade: equips that weapon (by base name) on the throwaway Tester hero (to see models in hand).
-export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n)||Object.values(ARMS).some(a=>a.item===n));
+export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n)||Object.values(ARMS).some(a=>a.item===n)||Object.values(NAMED).some(a=>a.name===n));
   if(name)st.eq.weapon=fitSockets({name,rar:'rare',slot:'weapon',icon:SLOTS.weapon.i,hands:TWO_HANDED.includes(name)?2:1,stats:{dmg:1,as:0}});
-  {const id=Object.keys(NAMED).find(k=>NAMED[k].name===name);if(id)st.eq.weapon=namedWeapon(id,G.hero.lvl||1,rng);}   // the real orange, with its power
+  {const id=Object.keys(NAMED).find(k=>NAMED[k].name===name);if(id)st.eq.weapon=namedWeapon(id,G.hero.lvl||1,rng,CLASSES[G.hero.cls]?.weapons?.[0]);}   // the real orange, with its power
   if(PARAMS.has('stones')){stoneTestKit(G.hero,st,PARAMS.get('stones'),{kinds:CLASSES[G.hero.cls]?.weapons,rng});globalThis.tfStones={combat:stones,st,hero:()=>G.hero,enemies,player};}   // ?stones / ?stones=wildfire: test Tidestones
   recalc();renderInv();}
 // BASIC ATTACK: range, speed and (for casters) the projectile come from the hero's class (basicAttack in js/data/classes.js).
@@ -25,7 +25,7 @@ const farther=new Map();
 export const basicAttack=()=>{const B=CLASSES[G.hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;if(!marks.has('longReach'))return B;   // TIDEMARKS: Long Reach
   if(!farther.has(B))farther.set(B,{...B,rangeM:B.rangeM*marks.reach(),hitRangeM:B.hitRangeM*marks.reach()});return farther.get(B);};
 // STONES: the weapon is the only gear (no armor look); gearStats adds the socketed Tidestones (js/equip.js).
-export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});recalcStats();}
+export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name,st.eq.weapon?.shape),rar:st.eq.weapon?.rar,off:modelFor(st.eq.off?.name)});recalcStats();}
 // BALANCE: the hero's own stats come from class + level + form (js/data/classStats.js via js/heroStats.js), worked out
 // fresh every time (old saves' stored dmg/maxHp are replaced). Gear, Tidestones and souls go on top (st.gb).
 // Extra fields: st.base (class part), st.critMul, st.as (class + weapon attack speed), st.dr (class armor), st.healBonus, st.petMul.

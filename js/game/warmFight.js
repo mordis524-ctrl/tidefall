@@ -50,7 +50,7 @@ export function warmFight() {
     // start the downloads right away, also while a hero is still being picked
     if (!list) { list = wanted(); for (const t in list) bodyReady(t, ENEMIES[t]); for (const k of NAMED) needModel(k); }
     if (!G.hero) return false;
-    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed)) && performance.now() - t0 < WAIT) return false;
+    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting) && performance.now() - t0 < WAIT) return false;
     for (const t in list) for (let i = 0; i < list[t]; i++) {
       const mdl = buildBody(t, ENEMIES[t], bowM); if (!mdl) break;
       fireFx.attach({ def: ENEMIES[t], mdl, g: new THREE.Group() });   // FIRE: the lava glow picture is made here, not at the first spawn

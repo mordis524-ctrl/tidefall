@@ -7,6 +7,7 @@ import { gamePost } from '../graphics/post.js';
 import { ZONE } from '../world.js';
 import { GLASS } from '../hud/glassTide.js';
 import { BOSS_VIEW } from '../data/glassTide.js';
+import { lookout } from '../island/lookout.js';   // ISLAND
 import { G, bossScene, editorTick, player, stage, zoom } from './index.js';
 
 // ================= post =================
@@ -33,6 +34,7 @@ export function updateCamera(dt){
   if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
   G.vale?.sway?.(camPos); // LAND: inside a room the camera leans toward its middle
   if(GLASS){const k=bossRoom(dt);if(k>.001){camPos.addScaledVector(camOff,(BOSS_VIEW.back-1)*k);camPos.z-=BOSS_VIEW.up*k;camOff.multiplyScalar(1+(BOSS_VIEW.back-1)*k);}}
+  lookout(player,camPos,camOff,dt);   // ISLAND: the lighthouse against the sky
   if(!(Math.abs(camera.position.x+camera.position.y+camera.position.z)<1e6))camera.position.copy(camPos);   // a broken camera spot would stay broken forever (black world, working bars)
   camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(G.shake>0){camera.position.x+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);G.shake=Math.max(0,G.shake-dt*1.5);}sky.position.copy(camera.position);

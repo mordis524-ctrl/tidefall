@@ -16,6 +16,7 @@ import { createDress } from './dress.js';
 import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
 import { createCover } from './cover.js';
+import { createBrooks } from './brook.js';
 import { paving, paveUniforms, LIGHT, mosaics } from './paving.js';
 import { redmoonGiants } from '../boss/redmoonGiants.js';
 import { createMoonState } from './moonState.js';
@@ -51,6 +52,7 @@ export function createLand(env) {
     root.add(group); tiles.set(t.key, { ...t, group, top, near: null, asked: false });
   }
   const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null, cover = dressed ? createCover({ land, H, root }) : null;
+  if (dressed) { const m = createBrooks(land, H); if (m) root.add(m); }
   if (land.crisp) { const m = mosaics(land, H, paint); if (m) root.add(m); }
   const bridges = H.bridges.map(b => {
     if (dressed && b.piece) return { ...b, soft: { get value() { return dress.soft.value.x; }, set value(v) { dress.soft.value.x = v; } }, mesh: null };
@@ -104,7 +106,7 @@ export function createLand(env) {
   const rooms = land.rooms ? createRooms({ spaces: land.rooms, lift, player, st, G: env.game.G, env, opens: r => !r.when || !!story?.knows(r.when), outside(on) { if (on) moon?.light(); root.visible = on; if (sky) sky.root.visible = on; } }) : null;
   const house = rooms?.room('fairChance') ? createHouse({ rooms, hero: () => env.game.G.hero, save: env.save, sfx: env.sfx, toast, pause(on) { const G = env.game.G; G.paused = on; G.running = !on && !!G.hero && !st.dead; if (on) G.moving = G.held = false; } }) : null;
   const hands = createHands({ scene, player, st, sfx: env.sfx }), checkroom = rooms?.room('check.counter') ? createCheckroom({ env: { ...env, canStand: (x, z) => H.walk(x, z, null, null, true) && H.clearAt(x, z) > .3 }, rooms, hands }) : null;
-  const moon = sky ? createMoonState({ land, renderer, scene, root, hero: () => env.game.G.hero, extras, get: () => ({ sky, bay, rope }), set(o) { sky = o.sky; rope = o.rope; live.sky = sky; live.rope = rope; } }) : null;
+  const moon = sky ? createMoonState({ land, renderer, scene, root, hero: () => env.game.G.hero, extras, dress, get: () => ({ sky, bay, rope }), set(o) { sky = o.sky; rope = o.rope; live.sky = sky; live.rope = rope; } }) : null;
   const snail = house ? createSnail({ scene, player, owns: () => !!env.game.G.hero?.fairChance?.won.snail, near(x, z) { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = rooms.here ? 3 : 7, u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (H.clearAt(u, v) > .6 && Math.abs(H.groundAt(u, v) - H.groundAt(x, z)) < 1.2) return [u, v]; } return null; } }) : null;
   if (rooms) rooms.onGo = r => { if (r?.id === 'fairChance') house.dress(); };
   const camps = createCamps(env, land, H, regionAt), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;

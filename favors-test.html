@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidefall: favors test</title>
+<!-- One favor on a loop, with dummies. Nothing is saved.
+     ?favor=lightsOn          which one (js/data/favors.js)      ?favor=lightsOn:thole   and which answer of the story
+     &zoom=1                  camera, bigger = farther           &hold                   doesn't start by itself (tfFav.to(seconds) steps it)
+     &foes=6                  how many dummies                   &calm                   reduced flashes and shake
+     Keys: C calls it again, Shift + C opens the page. -->
+<style>
+@font-face{font-family:Nunito;font-weight:700;src:url(assets/fonts/Nunito_700Bold.ttf)}
+@font-face{font-family:Fraunces;font-weight:700;src:url(assets/fonts/Fraunces_700Bold.ttf)}
+html,body{margin:0;height:100%;overflow:hidden;background:#120c26}canvas{display:block}
+#pickOne{position:fixed;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:92vw;z-index:9}#pickOne a{font:700 14px Nunito,sans-serif;color:#ffe9b8;background:#170b2acc;border:1px solid #ffd98a88;border-radius:99px;padding:5px 12px;text-decoration:none}#pickOne a.on{background:#ffd98a;color:#3a1c08}
+#abil{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px}
+.ab{position:relative;width:58px;height:58px;border-radius:50%;border:0;background:none;color:#fff;padding:0;cursor:pointer}.ab img{position:absolute;inset:0;width:100%;height:100%}.ab small{position:absolute;left:3px;top:1px;z-index:2;font:800 12px Nunito}.ab .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0)}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);color:#fff;font:700 18px Nunito;-webkit-text-stroke:4px #07122e;paint-order:stroke fill}
+</style>
+<div id="pickOne"></div><div id="abil"></div><div id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/favors/testPage.js"></script>
+</html>

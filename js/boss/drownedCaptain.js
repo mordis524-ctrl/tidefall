@@ -351,7 +351,7 @@ export function createDrownedCaptain(env) {
 
   function constrain() {}
   // the wave can come from outside the picture (js/hud/edgeMarks.js)
-  const dangers = () => waves.filter(v => !v.hit && v.z > P().z && v.z < K.W.waveFrom + .1).map(v => ({ key: v, x: P().x, z: v.z }));
+  const dangers = () => waves.filter(v => !v.hit && v.z > P().z && v.z < K.W.waveFrom + .1).map(v => ({ key: v, x: P().x, z: v.z, sign: 'wave' }));
 
   function clear() {
     waves.length = shots.length = 0; swings.clear(); S.clear(); looks.clear(); props.clear(); pendingR = false; flooded = false; hand0 = null; env.st.slowMul = 1;
