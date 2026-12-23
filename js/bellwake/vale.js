@@ -286,11 +286,13 @@ export function createVale(env){
     
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
+      if(env.boss()?.type==='vesperlock')return GATE.north;
       const {x,z}=player.position,d=dist(x,z,den);
       return approach()*2.25+(3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
         *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
     frameScale(zoom){
+      if(env.boss()?.type==='vesperlock')return Math.max(zoom,GATE.view)/zoom;
       if(trip.state.event)return Math.max(zoom,1.44)/zoom;
       // Fit the whole silhouette and warning before either giant can engage.
       for(const giant of giants){

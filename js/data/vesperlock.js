@@ -11,6 +11,7 @@ export const VESPER_LEVEL = 35;   // he stands at the hero's level, but never un
 export const VESPER_PLACE = {
   door: [64, -64.5], facing: 0,            // the door looks south, at the camera
   arena: { x: 64, z: -54, r: 15.5 },       // he keeps you in this circle while you fight
+  view: 1.3, north: 1.9,                   // the camera in this fight: how much further back, how far it looks north
   start: 1.5,                              // he comes this far out of the arch when he wakes
   chest: [64, -57],
   // three pairs of prints, from the farthest (smallest) to the sill. at = metres in front of the door, side = to the side, size = metres long, turn = radians
@@ -52,7 +53,7 @@ export const VESPER_KIT = {
   // E, from phase 2: he leaps at you. What he stamps into the floor stays: a threshold that remembers which way you crossed it
   E: { name: 'Threshold', cooldown: 9.5, range: 15, windup: 1.58, radiusM: 3.2, damage: 104, liftM: 2.2, stuckSeconds: .95, fromPhase: 2, look: { warn: 'vesperTelegraph', land: 'vesperStamp' } },
   // R, from phase 3: he folds shut and a wall of light bursts out of the lock. aim = seconds in which he still turns after you
-  R: { name: 'Last Entry', castAtPhase: [3], cooldown: 17, windup: 2.75, aim: 1.5, backM: 3, widthM: 15, lengthM: 28, speed: 10.5, thickM: 1.1, damage: 116, walls: [1, 2], gap: .95, tiredSeconds: 1.1, look: { warn: 'vesperTelegraph', mood: 'arenaTint', burst: 'vesperLatch', safe: 'vesperSafe' } },
+  R: { name: 'Last Entry', castAtPhase: [3], cooldown: 17, windup: 2.75, aim: 1.5, backM: 3, widthM: 15, lengthM: 28, speed: 10.5, thickM: 1.1, damage: 116, walls: [1, 2], gap: .95, tiredSeconds: 1.1, look: { warn: 'vesperRoad', mood: 'arenaTint', burst: 'vesperLatch', safe: 'vesperSafe' } },
   print: { radiusM: 1.5, crossM: .95, armM: 1.65, life: 30, most: 2, facing: .3 },   // crossM: you crossed it, armM: how far away you must have been. facing: how well the arrow must point at him (1 = exactly)
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
   // Signature trick: his own wall goes in through your door, comes out behind him, and he is on his knees
@@ -65,6 +66,6 @@ export const VESPER_LOOT = { aura: 'homewardWings', again: false };   // again: 
 
 export const VESPER_LOOK = {
   mint: '#5dffe0', brass: ['#5a2f1c', '#b8702c', '#f0b050', '#ffe9ae'],
-  glass: { mint: [.06, .86, .76], teal: [.02, .36, .46], rose: [.88, .11, .27], plum: [.36, .08, .50], amber: [1.05, .50, .10], brass: [.92, .44, .10], gleam: [1.35, 1.0, .5], ink: [.045, .015, .09], light: [.62, 1.35, 1.2] },
-  wrong: [1.2, .16, .3],
+  glass: { mint: [.02, .60, .52], teal: [.01, .20, .28], rose: [.62, .035, .14], plum: [.19, .03, .30], amber: [.80, .30, .04], brass: [.58, .24, .045], gleam: [.98, .66, .26], ink: [.030, .008, .062], light: [.30, 1.02, .88] },
+  wrong: [.95, .05, .16],
 };
