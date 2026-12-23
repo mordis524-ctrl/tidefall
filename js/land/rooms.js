@@ -30,7 +30,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   let here = null, near = null, moving = false, was = null, wait = 0, focus = null; const offers = [];
 
   function fetchRoom(r) {
-    return r.asked ||= (r.shape.gray ? Promise.resolve(grayRoom(CHECKROOM.find(q => q.id === r.dungeon))).then(p => ({ ...p, make: () => p.root })) : loadPiece(r.shape.file || r.piece)).then(p => {
+    return r.asked ||= (r.build ? r.build().then(p => ({ ...p, make: () => p.root })) : r.shape.gray ? Promise.resolve(grayRoom(CHECKROOM.find(q => q.id === r.dungeon))).then(p => ({ ...p, make: () => p.root })) : loadPiece(r.shape.file || r.piece)).then(p => {
       const root = p.make(), hidden = p.info.hidden || []; root.position.set(r.x, 0, r.z); root.traverse(o => { if (hidden.includes(o.name)) o.visible = false; o.matrixAutoUpdate = true; });
       r.mixer = new THREE.AnimationMixer(root);
       for (const c of p.clips) { const a = r.clips[c.name] = r.mixer.clipAction(c), info = p.info.clips?.[c.name]; if (info?.loop) a.play(); else { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
@@ -39,9 +39,9 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   }
   // the dark outside the walls, and back
   function dress(r) {
-    here = r; world.visible = !!r; floor.visible = !!r; for (const x of rooms.values()) if (x.root) x.root.visible = x === r;
+    here = r; world.visible = !!r; floor.visible = !!r && !r.open_; for (const x of rooms.values()) if (x.root) x.root.visible = x === r;
     if (r) {
-      const L = ROOM_LOOKS[r.shape.file || r.piece] || (r.dungeon ? ROOM_LOOKS.checkroom_1 : ROOM_LOOKS.mendery);
+      const L = r.look || ROOM_LOOKS[r.shape.file || r.piece] || (r.dungeon ? ROOM_LOOKS.checkroom_1 : ROOM_LOOKS.mendery);
       was ||= { fog: scene.fog.color.clone(), density: scene.fog.density, sun: sun.color.clone(), strength: sun.intensity, dir: sunDir.clone(), sky: hemi.color.clone(), ground: hemi.groundColor.clone(), fill: hemi.intensity, lamp: stairLight.lamp.value };
       floor.position.x = r.x; floor.position.z = r.z; floor.material.map = r.halo ||= halo(L.fog.color); floor.material.needsUpdate = true;
       scene.fog.color.set(L.fog.color); scene.fog.density = L.fog.density; sun.color.set(L.sun.color); sun.intensity = L.sun.strength; sunDir.set(...L.from).normalize();
@@ -63,17 +63,22 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
     } catch { shade.classList.remove('on'); env.toast('The door is stuck. Try again in a moment.'); }
     moving = false; return true;
   }
+  // the same room with other walls, paint and furniture: fn does the work in the dark (js/tower/tower.js)
+  async function change(fn, { sound = 'door', hold = .16 } = {}) {
+    if (moving || !here) return false; moving = true; ask(null); G.moving = G.held = false; st.target = null; st.invuln = Math.max(st.invuln || 0, 1.5);
+    shade.classList.add('on'); sound && env.sfx?.(sound); await pause(.34); try { await fn(); } catch (e) { console.warn('floor:', e); } if (here) dress(here); wait = .8; await pause(hold); shade.classList.remove('on'); moving = false; return true;
+  }
   let onGo = null, first = new URLSearchParams(location.search).get('room');      // test link: &room=local13, &room=check.small
   function ask(d) {
     if (near === d || (near?.run && d?.run && near.name === d.name)) { near = d; return; } near = d; button.hidden = !d;
-    button.classList.toggle('shut', !!d && !d.run && !!d.id && !d.open); if (d) button.firstChild.textContent = d.id || d.run ? (d.run ? d.name : d.open ? 'Go in: ' + d.name : d.closed || 'The door is closed') : 'Go outside';
+    button.classList.toggle('shut', !!d && !(d.run && !d.door) && !!d.id && !d.open); if (d) button.firstChild.textContent = d.id || d.run ? (d.run && !d.door ? d.name : d.open ? 'Go in: ' + d.name : d.closed || 'The door is closed') : 'Go outside';
   }
-  const use = () => { if (near?.run && !moving) { const d = near; ask(null); G.moving = G.held = false; d.run(); return true; } if (near && !moving && (near.open || !near.id)) { go(near.id || null); return true; } return false; };
+  const use = () => { if (near?.run && !moving && (!near.door || near.open)) { const d = near; ask(null); G.moving = G.held = false; d.run(); return true; } if (near && !moving && (near.open || !near.id)) { go(near.id || null); return true; } return false; };
   button.onclick = e => { e.stopPropagation(); use(); }; button.onpointerdown = e => e.stopPropagation();
   addEventListener('keydown', e => { if (e.key !== 'Enter' || e.repeat || !near || !G.running || e.target.closest?.('input,textarea,button,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; if (use()) e.preventDefault(); });
 
   return {
-    list: rooms, spaces, go, use, ask: fetchRoom,
+    list: rooms, spaces, go, change, redress() { if (here) dress(here); }, use, ask: fetchRoom,
     get here() { return here; }, get moving() { return moving; }, get near() { return near; },
     set onGo(f) { onGo = f; },
     room: id => rooms.get(id), node: (id, name) => rooms.get(id)?.root?.getObjectByName(name) || null,
@@ -83,7 +88,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
     frame(dt) { here?.mixer?.update(dt); },                 // every drawn frame, also while the game holds its breath
     // busy = a talk or a fight: nobody is asked about doors then
     update(dt, busy) {
-      if (first && G.running && G.hero) { const id = first; first = null; go(rooms.has(id) ? id : null); return; }
+      if (first && G.running && G.hero) { const id = first; first = null; if (rooms.get(id)?.start) { rooms.get(id).start(); return; } go(rooms.has(id) ? id : null); return; }
       const { x, z } = player.position; wait -= dt;
       const at = spaces.at(x, z); if (!moving && (at?.id || null) !== (here?.id || null)) { if (at) fetchRoom(rooms.get(at.id)).then(() => { if (spaces.at(player.position.x, player.position.z)?.id === at.id) dress(rooms.get(at.id)); }).catch(() => {}); else dress(null); }   // carried here by something else
       if (here) {
@@ -99,7 +104,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
     sway(p) {
       if (!here) return; const { x, z } = player.position;
       if (focus) { const k = focus.near; p.set(focus.x + (p.x - x) * k + (focus.side ?? 2.1), p.y * k, focus.z + (p.z - z) * k); return; }     // sitting at a table: closer, and to the left of the panel
-      p.x += (here.x - x) * .5; p.z += (here.z + .6 - z) * .42; },
+      p.x += (here.x - x) * .5; p.z += (here.z + .6 - z) * (here.lean && z < here.z ? here.lean : .42); },
     // where to walk when the goal is on the other side of a door
     toward([gx, gz]) { const g = spaces.at(gx, gz), h = spaces.at(player.position.x, player.position.z); return g?.id === h?.id ? [gx, gz] : h?.dungeon ? [player.position.x, player.position.z] : h ? rooms.get(h.id).inner : g.door || rooms.get('check.counter').door; },
     reset() { shade.classList.remove('on'); moving = false; if (here) dress(null); ask(null); focus = null; },

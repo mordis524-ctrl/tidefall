@@ -67,17 +67,18 @@ export const giantSounds = ({ tone, noise, boom, crack, vary }) => ({
 });
 
 // ---- until the table is in js/audio.js: the same building blocks, over the game's own mixer ----
-let hiss = null, out = null; const last = {};
-export function giantSfx(name) {
+let hiss = null, out = null;
+export const giantSfx = soundTable(giantSounds, GIANT_GAP);
+export function soundTable(table, GAP = {}) { const last = {}; return (name, i) => {              // js/audio/towerSounds.js uses it too
   const c = audioContext(), bus = mixOut(), vol = getVolume(); if (!c || !bus || vol <= 0) return;
   if (!hiss) { hiss = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   if (!out) { const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; out = c.createGain(); out.connect(cp); cp.connect(bus); } out.gain.value = vol * .5;
-  const now = c.currentTime; if (now - (last[name] ?? -1) < (GIANT_GAP[name] ?? .03)) return; last[name] = now;
+  const now = c.currentTime; if (now - (last[name] ?? -1) < (GAP[name] ?? .03)) return; last[name] = now;
   const swell = (g, t, a, peak, dur) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); };
   const tone = ({ type = 'sine', f = 440, f2 = null, dur = .2, a = .005, peak = .3, delay = 0, detune = 0 }) => { const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune; if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); swell(g, t, a, peak, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05); };
   const noise = ({ long = false, dur = .2, a = .005, peak = .3, delay = 0, type = 'bandpass', f = 1000, f2 = null, q = 1 }) => { const t = c.currentTime + delay, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = hiss; s.loop = long; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); swell(g, t, a, peak, dur); s.connect(fl); fl.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + dur + .05); };
   const vary = (x, amt = .08) => x * (1 + (Math.random() * 2 - 1) * amt);
   const boom = (f, f2, dur, peak, delay = 0) => { tone({ f: f * 1.9, f2: f, dur: .07, a: .002, peak: peak * .5, delay }); tone({ f, f2, dur, a: .004, peak, delay }); };
   const crack = (peak, f, delay = 0) => { noise({ dur: .045, a: .001, peak, type: 'highpass', f, delay }); noise({ dur: .11, a: .001, peak: peak * .6, f: f * .5, f2: f * .2, q: .6, delay }); };
-  const make = giantSounds({ tone, noise, boom, crack, vary })[name]; try { make?.(); } catch { /* never let sound break the game */ }
-}
+  const make = table({ tone, noise, boom, crack, vary })[name]; try { make?.(i); } catch { /* never let sound break the game */ }
+}; }

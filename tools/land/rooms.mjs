@@ -4,7 +4,7 @@ const here = new URL('../../', import.meta.url), { ROOMS } = await import(new UR
 const KIT = 'assets/models/blender/redmoon/', files = {}; for (const f of readdirSync(new URL(KIT, here)).filter(f => /^checkroom_.*\.json$/.test(f))) { const j = JSON.parse(readFileSync(new URL(KIT + f, here))); if (j.dungeon) files['check.' + j.id] = f.replace('.json', ''); }
 const PLAN = (await import(new URL('js/data/dungeons/checkroom.js', here))).ROOMS;
 const n = v => +v.toFixed(2), out = {};
-for (const r of ROOMS) {
+for (const r of ROOMS) { if (r.shape) continue;             // made by code, with its own numbers
   const file = files[r.piece] || r.piece, f = new URL(KIT + file + '.json', here);
   if (!existsSync(f) && r.dungeon) {                         // no model yet: the plan's own numbers, drawn as gray boxes
     const q = PLAN.find(p => p.id === r.dungeon), [w, d] = q.size, spots = { door: [...q.start, 3.14, 0] }; for (const [k, p] of Object.entries(q.people || {})) spots[k] = [...p, 0, 0]; const t = q.props.find(p => p.what === 'drawerT'); if (t) spots.drawerT = [t.at[0] + .9, t.at[1], -1.57, 0];
