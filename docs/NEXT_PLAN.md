@@ -155,6 +155,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: every boss gets a real loot table with percentages,** the way EverQuest and World of Warcraft do it, so people farm one boss for one thing. It holds his soul, his oranges, and in time a small chance at his own weapon.
   - Claude's suggestions, not decided: his soul about 1 in 15, an orange 4% (certain by the 25th), his own weapon about 1%, sized for a hero. One wow item per boss, like a rare pet, later maybe a mount.
 - **Decided: spare loot needs a use.** Sell it or break it down for materials that build something. The blacksmith plan already has it (research topic 6: scrap raises a favorite weapon and wakes oranges, job 20).
+- **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
