@@ -71,6 +71,8 @@ export function createQuests(o){
       if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40||dist(p)>40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
   }
   const expects=id=>Object.keys(hero.quests).some(k=>{const q=book.quests.get(k),s=q&&stepOf(q,record(hero,k));return s?.at===id&&s.talk;});
+  // Somebody who walks along is always near the mouse: a click there means the ground, unless they have a story to tell.
+  const comes=id=>Object.keys(hero.quests).some(k=>{const q=book.quests.get(k),s=q&&stepOf(q,record(hero,k));return s?.with===id;});
   // Someone who comes along with him on this step.
   function follows(p){
     for(const id in hero.quests){const q=book.quests.get(id),s=q&&stepOf(q,record(hero,id));if(s?.with!==p.id)continue;
@@ -202,7 +204,7 @@ export function createQuests(o){
     body(id,b,{walk}={}){bodies.set(id,b);legs.set(id,{on:false,walk});b.userData.new=true;people(0);refresh();},
     clickAt({x,z,sx,sy}={}){
       if(talk.on)return true;if(o.busy?.())return false;let best=null,least=1e9;
-      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p))continue;const [px,py,pz]=spot(p);let d=1e9;
+      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||comes(p.id)&&!topics(book,hero,p.id,now()).length)continue;const [px,py,pz]=spot(p);let d=1e9;
         if(x!==undefined)d=Math.hypot(px-x,pz-z)/1.15;
         if(sx!==undefined){const h0=py+hill(px,pz),a=onScreen(px,h0+.1,pz),b=onScreen(px,h0+LIGHTS.height*tall(p),pz),h=Math.max(20,a[1]-b[1]),cy=(a[1]+b[1])/2;if(a[2])d=Math.min(d,Math.max(Math.abs(sx-a[0])/(h*.3),Math.abs(sy-cy)/(h*.6)));}
         if(d<1&&d<least){least=d;best=p;}}
