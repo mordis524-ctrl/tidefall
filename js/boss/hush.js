@@ -111,7 +111,8 @@ export function createHush(env) {
       e.act = { kind, t: 0, x: a[0], z: a[1], ang: a[2], windup: a[3], end: a[3] + .3 }; e.face = a[2]; e.melee = K.melee.cooldown;
     } else if (kind === 'melee3') {
       const m = K.melee.third, k = Math.min(m.ahead, Math.max(m.near, d)), tx = r2(x + (p.x - x) / d * k), tz = r2(z + (p.z - z) / d * k); blow = 1; share('cue', 'melee3', m.windup); share('drop', tx, tz, m.radiusM, m.windup, lvl, m.damage);
-      e.act = { kind, t: 0, tx, tz, r: m.radiusM, windup: m.windup, end: m.windup + .55 }; e.face = ang; e.melee = K.melee.cooldown;
+      e.act = { kind, t: 0, tx, tz, r: m.radiusM, windup: m.windup, end: m.windup + .55 }; e.face = ang + .36 * (rand(0, 1) < .5 ? 1 : -1);   // the blade comes down beside you, not on top of you: you stay in sight
+      e.melee = K.melee.cooldown;
     } else if (kind === 'Q') {
       const q = K.Q, w = again ? q.again : q.windup, far = reachOut(x, z, ang, Math.min(q.most, d + q.past)), bx = r2(x + Math.sin(ang) * far), bz = r2(z + Math.cos(ang) * far), sx = r2(x - Math.sin(ang) * 1.6), sz = r2(z - Math.cos(ang) * 1.6);
       share('cue', 'Q', w); share('cut', sx, sz, r2(ang), q.lengthM, w, bx, bz, lvl); e.act = { kind, t: 0, windup: w, bx, bz, end: w + (S.busy ? .35 : q.stuckSeconds[ph()]) }; e.face = r2(ang); e.cds.Q = cd(q.cooldown);
@@ -193,7 +194,7 @@ export function createHush(env) {
   let later = 0;
 
   function update(dt) {
-    looks.update(dt); skin.update(dt); glass.update(dt); props.update(dt); const pp = P(), st = env.st;
+    looks.update(dt); skin.update(dt); glass.update(dt); props.update(dt, boss && !gone ? boss.g.position : null); const pp = P(), st = env.st;
     if (!boss) return; if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt); if (hush > 0) hush -= dt;
     if (later > 0 && (later -= dt) <= 0 && !boss.dead && !boss.dying) { S.clear(); share('struck'); boss.gcd = K.E.kick.stun + K.pause[ph()]; boss.rest = 0; if (glass) glass.set(0, .5); env.quiet?.(null); }
     swings.update(dt, () => dmg(K.melee.damage));

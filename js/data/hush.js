@@ -15,7 +15,7 @@ export const HUSH_BODY = { model: 'bossHush', rig: 'sculpt', ownMoves: true, scu
 // ---------- her room ----------
 // floor = the frozen mirror in the middle: pale ice, so that black ice can be seen on it ([x, z, radius]). pillars = where the tall blocks of pale ice stand: near the walls, behind her, never between the camera and the middle. Her cuts go
 // through them. A zone may bring its own as ZONE.hushRoom.
-export const HUSH_ROOM = { floor: [0, 0, 11.5], pillars: [[-10.6, -8.2], [10.6, -8.2], [-12.6, .8], [12.6, .8], [-10.4, 9.4], [10.4, 9.4]] };
+export const HUSH_ROOM = { floor: [0, 0, 11.8], pillars: [[-10.6, -8.2], [10.6, -8.2], [-12.6, .8], [12.6, .8], [-10.4, 9.4], [10.4, 9.4]] };
 
 // ---------- the fight. Damage at boss level 1; seconds and metres. Lists = [phase 1, phase 2, phase 3] ----------
 export const HUSH_KIT = {
@@ -53,5 +53,5 @@ export const HUSH_KIT = {
 export const HUSH_LOOK = {
   ice: { light: '#c9e2f4', mid: '#86b6e4', deep: '#4a70c4', dark: '#2a367e', ink: '#141338' },
   black: { root: '#1a1550', mid: '#3f5bd0', tip: '#cfeeff', spine: '#f2fbff' },
-  light: { core: [.95, 1.25, 1.35], glow: [.20, .85, 1.15], vein: [.12, .72, 1.05], rim: [.34, .62, 1.05] },
+  light: { core: [.74, 1.02, 1.10], glow: [.10, .52, 1.05], vein: [.12, .72, 1.05], rim: [.34, .62, 1.05] },
 };

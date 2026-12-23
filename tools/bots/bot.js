@@ -160,7 +160,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
       const p = H.prints[0]; if (p && !right && a?.kind !== 'E') { const q = Math.atan2(e.x - p.x, e.z - p.z), off = hyp(p.x - pp.x, p.z - pp.z), behind = (pp.x - p.x) * Math.sin(q) + (pp.z - p.z) * Math.cos(q) < -.9; plan ??= null; if (off > 1.7 && !behind) { walk(p.x - Math.sin(q) * 2.3 + Math.cos(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0), p.z - Math.cos(q) * 2.3 - Math.sin(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0)); return; } walk(p.x + Math.sin(q) * 1.2, p.z + Math.cos(q) * 1.2); return; }
     }
     // who to fight: the boss while he is open, else the closest
-    const live = enemies.filter(e => !e.dead && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
+    const live = enemies.filter(e => !e.dead && !e.gone && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
     let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
     if (G.boss && !G.boss.dead && G.boss.spawn >= 1 && G.boss.exposed > .4) foe = G.boss;
     if (!foe) { if (goal) walk(goal.x, goal.z); return; }
