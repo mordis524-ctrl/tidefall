@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-22 (night) - Claude (Opus 5.6): ChatGPT's island kit reviewed, nine of ten merged (files only, nothing placed)
+- **Reviewed `chat/island-kit`:** clean, only the allowed files, no game code, nothing paid, no page errors. Sizes, triangle counts and loop ends all check out. Seen beside the Warrior from the game camera and close up; the four redone shore pieces were compared with their old versions and all four are better.
+- **My scores:** Class Master pavilion 9.4, driftwood arch 9.2, island forge 9.1, stonecutter's hut 9.1 (after a fix), garden turtle 9.1, lantern jelly 9.1, beach fire 9, boarding dock 9, net rack 9.
+- **Fixed:** the hut's crystal popped from a thin glow to whole bright faces. The glowing core now stays inside the crystal, so it pulses smoothly.
+- **Held back: `wreck_bow` (8.8).** It is on the branch `claude/wreck-bow`, with its moss already redone. From the game camera it reads as a rowboat, not the broken front of a ship. It needs to be about twice as big, taller, tilted and sunk into the sand, since the hero wakes up beside it.
+- **When placing these:** keep each model's own glow picture. `toonMesh` in js/models.js replaces it with the color picture, which kills the lanterns, coals and crystal. `proto()` in js/kit/treeKit.js shows how to keep it (use the model's own emissive color). `stand` has no height: use 0.10 m in the forge, 0.34 m in the pavilion, `deckY` on the dock.
+- **Not checked:** the live sea, stepping from the dock into the boat, collision, real frame rate.
+- The scripts also run with `python3` and bpy 5.3.1.
+
 ## 2026-12-22 — ChatGPT, island kit ready for Claude’s review
 
 `chat/island-kit` from `2f1994b`. All ten pieces reached, including both optional ones. One commit per piece. No runtime changes, placement, paid services or merge. Four revisions in `assets/models/blender/shore/`, six new models in `assets/models/blender/island/`. Matching source under `tools/atelier/shore/` and `tools/atelier/island/`. From the root use Blender 4.3.2, e.g. `blender -b -t 4 -P tools/atelier/island/island_forge.py`. Keep the new island helpers alongside the existing paint, forge and shore helpers.
