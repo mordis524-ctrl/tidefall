@@ -51,7 +51,7 @@ async function clay(id, hue) {
     width.value = Math.min(.0042, .0215 / Math.max(3, eye)); const lid = Math.max(p.lid, b.blink); own.glow.value = eyes.glow.value = p.glow;
     const L = LID[0] + (LID[1] - LID[0]) * lid; turn('lidL', L); turn('lidR', L); turn('head', p.nod + b.look[1], p.turn + b.look[0], p.tilt); turn('jaw', p.jaw * (id === 'bud' ? .62 : .5)); 
     if (id === 'bud') {
-      const c = p.cap; turn('lowL', -lid * .12); turn('lowR', -lid * .12); move('cap', 0, -.21 * c, .055 * c); turn('cap', .16 * c, 0, 0); size('throat', 1 + .22 * Math.max(0, b.breath) + p.jaw * .25); size('body', 1 + .018 * b.breath, 1 - .012 * b.breath, 1 + .018 * b.breath);
+      const c = p.cap; turn('lowL', -lid * .12); turn('lowR', -lid * .12); move('cap', 0, -.15 * c, .05 * c); turn('cap', .10 * c, 0, 0); size('cap', 1 + .32 * c, 1 + .12 * c, 1 + .32 * c); move('bib', 0, -.11 * p.jaw, 0); move('gem', 0, -.11 * p.jaw, .01 * p.jaw); move('gemRim', 0, -.11 * p.jaw, .01 * p.jaw); size('throat', 1 + .22 * Math.max(0, b.breath) + p.jaw * .25); size('body', 1 + .018 * b.breath, 1 - .012 * b.breath, 1 + .018 * b.breath);
       turn('armL', -p.arms * 2.2, 0, p.arms * .5); turn('armR', -p.arms * 2.2, 0, -p.arms * .5); turn('legL', 0, p.curl * -.3); turn('legR', 0, p.curl * .3); move('head', 0, -.16 * p.curl, -.05 * p.curl);
     } else {
       const f = Math.sin(t * (18 + p.wing * 20)) * (.32 + .22 * p.wing), low = p.curl; const w = p.wing < .05 ? -.5 : f; turn('wingL', 0, 0, w * .9 + low * .5); turn('wingR', 0, 0, -w * .9 - low * .5); turn('winL', 0, 0, -w * .7); turn('winR', 0, 0, w * .7);
@@ -64,11 +64,12 @@ const Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), PQ = new T
 async function meshy(id, hue) {
   const pet = await createMeshyPet(id), own = { glow: { value: 0 }, lid: { value: 0 }, coat: { value: coat(hue) }, lids: await pictures.loadAsync(LIDS[id]) }; own.lids.flipY = false; own.lids.generateMipmaps = false; own.lids.minFilter = T.LinearFilter;
   pet.root.traverse(o => { if (o.isMesh && !o.userData.ol) { dress(o.material, own); o.material.needsUpdate = true; } });
-  const bones = { head: pet.root.getObjectByName('head'), neck: pet.root.getObjectByName('neck1'), tail: ['tail1', 'tail2', 'tail3', 'tail4'].map(n => pet.root.getObjectByName(n)).filter(Boolean) }, all = [bones.neck, bones.head, ...bones.tail], kept = all.map(() => new T.Quaternion()); let laid = false;
+  const bones = { head: pet.root.getObjectByName('head'), neck: pet.root.getObjectByName('neck1'), tail: ['tail1', 'tail2', 'tail3', 'tail4'].map(n => pet.root.getObjectByName(n)).filter(Boolean) }, legs = ['L', 'R'].flatMap(s => [['frontUpr' + s, .85], ['frontLwr' + s, -2.35], ['rearUpr' + s, -1.0], ['rearLeg' + s + '_01', -1.0], ['rearLwr' + s, 2.1]].map(([n, k]) => [pet.root.getObjectByName(n), k])).filter(q => q[0]), all = [...legs.map(q => q[0]), bones.neck, bones.head, ...bones.tail], kept = all.map(() => new T.Quaternion()); let laid = false;
   const spin = (b, x, y, z) => { b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(PQ); pet.root.getWorldQuaternion(RQ); PQ.premultiply(RQ.invert()); /* in the pet's own directions */ Q.setFromEuler(E.set(x, y, z, 'YXZ')); b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ)); };
   return { root: pet.root, own, parts: {}, update(dt, t, p, eye, b, at, moving) {
     if (laid) all.forEach((o, i) => o.quaternion.copy(kept[i])); pet.update(dt, moving, { eye: at }); all.forEach((o, i) => kept[i].copy(o.quaternion)); laid = true;
     own.glow.value = p.glow; own.lid.value = Math.max(p.lid, b.blink) > .02 ? .15 + Math.max(p.lid, b.blink) * .85 : 0; const k = p.curl;
+    if (k > .01) for (const [o, a] of legs) spin(o, a * k, 0, 0);      // lying down: elbows back, paws forward, knees under the belly
     spin(bones.neck, p.nod * .45 + k * .55, p.turn * .45 + k * .5, p.tilt * .4); spin(bones.head, p.nod * .55 + k * .35, p.turn * .55 + k * .3, p.tilt * .6);
     bones.tail.forEach((o, i) => spin(o, 0, Math.sin(t * (3 + p.wag * 3) - i * .8) * .10 * (p.wag - 1) - k * (id === 'pip' ? .32 : .2), 0));
   }, dispose() { pet.dispose(); own.lids.dispose(); } };

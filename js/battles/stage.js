@@ -22,7 +22,7 @@ export async function createStage({ renderer, place = 'harbor', sky = null, smal
   // `home` says what has to be seen; the lens opens until it fits, so a phone held upright shows both pets too
   const now = { at: new T.Vector3(), look: new T.Vector3(), fov: 34, lift: 0, tilt: 0 }, V = new T.Vector3();
   const tall = () => innerWidth / innerHeight < .9;
-  function home() { const p = tall(); return p ? { at: [1.55, 1.55, -6.2], look: [-.08, .98, .9], fov: 44, lift: .17 } : { at: [1.12, 1.22, -4.75], look: [-.16, 1.24, 1.1], fov: innerWidth / innerHeight > 1.5 ? 40 : 45, lift: .10 }; }
+  function home() { const p = tall(); return p ? { at: [.80, 1.6, -6.2], look: [-.16, 1.15, .9], fov: 45, lift: .175 } : { at: [1.12, 1.22, -4.75], look: [-.16, 1.24, 1.1], fov: innerWidth / innerHeight > 1.5 ? 40 : 45, lift: .115 }; }
   const full = s => ({ fov: 34, lift: 0, tilt: 0, ...(s === 'home' ? home() : s) }); let goal = 'home', on = 0;
   function set_(s) { s = full(s); now.at.set(...s.at); now.look.set(...s.look); now.fov = s.fov; now.lift = s.lift; now.tilt = s.tilt; }
   function shot(s, seconds = 1, ease = smooth) { const mine = ++on, a = { at: now.at.clone(), look: now.look.clone(), fov: now.fov, lift: now.lift, tilt: now.tilt }, b = full(s); goal = s; if (!seconds) { set_(s); return Promise.resolve(); }

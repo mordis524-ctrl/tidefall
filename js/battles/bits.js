@@ -42,7 +42,7 @@ export function createBits(scene) {
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { map: { value: map } },
     vertexShader: `attribute vec4 at,tint,how;varying vec4 vC;varying vec2 vU;varying float vG;void main(){vC=tint;vG=how.w;float c=how.z;vU=(vec2(mod(c,4.),3.-floor(c/4.))+uv)/4.;
       vec2 p=position.xy*at.w*vec2(how.y,1.);float s=sin(how.x),k=cos(how.x);p=vec2(p.x*k-p.y*s,p.x*s+p.y*k);vec4 e=viewMatrix*vec4(at.xyz,1.);e.xy+=p;gl_Position=projectionMatrix*e;}`,
-    fragmentShader: `uniform sampler2D map;varying vec4 vC;varying vec2 vU;varying float vG;void main(){vec4 t=texture2D(map,vU);float a=t.a*vC.a;if(a<.004)discard;vec3 c=t.rgb*vC.rgb;if(vG>.5)c=mix(c*vC.rgb,c,smoothstep(.55,1.,t.a));gl_FragColor=vec4(c*a*(1.+vG*.15),a*(1.-vG));
+    fragmentShader: `uniform sampler2D map;varying vec4 vC;varying vec2 vU;varying float vG;void main(){vec4 t=texture2D(map,vU);float a=t.a*vC.a;if(a<.004)discard;vec3 c=t.rgb*vC.rgb;if(vG>.5)c=mix(c*mix(vC.rgb,vec3(1.,.9,.7),.4),c,smoothstep(.55,1.,t.a));gl_FragColor=vec4(c*a*(1.+vG*.15),a*(1.-vG));
       #include <colorspace_fragment>
     }`, toneMapped: false });
   const mesh = new T.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 20; mesh.name = 'bits'; scene.add(mesh); const L = [];

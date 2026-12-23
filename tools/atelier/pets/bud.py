@@ -47,7 +47,7 @@ def eye(s):
     L.append(dome(c, .104, '#fff6df', R, 0, 100)); L.append(dome(c, .1062, lambda D: np.where((np.hypot(D[:, 0], D[:, 1]) > .72)[:, None], rgb('#6b2f12'), rgb('#ffb52e') * (1 - .55 * smooth(.1, .8, D[:, 1])[:, None]) + rgb('#e0641c') * .55 * smooth(.1, .8, D[:, 1])[:, None]), R, 0, 50))
     p = dome(c, .1085, '#221018', R @ np.diag([1.25, .72, 1.]), 0, 30); q = p.mesh[0] - c; p.mesh = (c + q * .1085 / np.linalg.norm(q, axis=1, keepdims=True), *p.mesh[1:]); L.append(p); g = R @ rot(-24, -s * 6 + 14, 0); L.append(dome(c, .1105, '#ffffff', g, 0, 13)); L.append(dome(c, .1105, '#fff2cf', R @ rot(26, -12, 0), 0, 6)); return join('eye' + 'RL'[s > 0], L, c, 'head', 'eye')
 def lid(s, low=False):
-    c = np.array([s * .178, .785, .335]); R = rot(-6, s * 15, -s * 13 if not low else 0); D = dome(c, .1175, MOSS if not low else LIME, R @ rot(-90 if not low else 90, 0, 0), 0, 88 if not low else 58, 30, 12, lambda D, C: C * (1 - .45 * smooth(.35, 0, D[:, 2])[:, None]) if not low else C)
+    c = np.array([s * .178, .785, .335]); R = rot(-6, s * 15, -s * 13 if not low else 0); D = dome(c, .1175 if not low else .1142, MOSS if not low else LIME, R @ rot(-90 if not low else 90, 0, 0), 0, 88 if not low else 58, 30, 12, lambda D, C: C * (1 - .45 * smooth(.35, 0, D[:, 2])[:, None]) if not low else C)
     return join(('low' if low else 'lid') + 'RL'[s > 0], [D], c, 'head')
 # the cap
 def scales(P):
