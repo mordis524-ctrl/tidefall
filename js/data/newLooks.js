@@ -45,6 +45,7 @@ export const NEW = {
   nightTitle: true,     // on by the owner's word (Dec 23). the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // fighting
+  twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
   hitFeel: false,       // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: false,  // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
   weaponGlow: false,    // weapons glow in the color of their rarity (js/data/weaponGlow.js)

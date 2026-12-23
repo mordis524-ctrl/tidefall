@@ -160,18 +160,24 @@ export function fistOf(root, side = 'Right') {
 
 // Glue a weapon into a hero's hand. root = the model group (its scale doesn't matter), side = 'Right' or 'Left'.
 // Returns the pivot (or null while the weapon is still loading; it appears as soon as it loads).
-export function equipWeapon(root, id, side = 'Right') {
+// TWO HANDS: hold = the weapon's row in js/data/twoHands.js, grip = where a handle runs through this hero's fist (js/looks/twoHands.js):
+// then the handle sits in the middle of the closed fist, the edge along the knuckles, and the right hand holds it `up` metres higher.
+export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null } = {}) {
   const hand = root.getObjectByName('mixamorig' + side + 'Hand'); if (!hand || !WEAPONS[id]) return null;
   const pivot = new THREE.Group(); pivot.userData.weapon = id; hand.add(pivot);
   const fist = fistOf(root, side);   // built now, while the hand is still in its rest pose
-  loadProto(id).then(({ obj, length }) => {
+  Promise.all([loadProto(id), hold && grip]).then(([{ obj, length }, at]) => {
     if (!pivot.parent) return;   // hero changed while loading
     root.updateMatrixWorld(true);
     const rootScale = root.getWorldScale(new THREE.Vector3()).x, handScale = hand.getWorldScale(new THREE.Vector3()).x / rootScale;
     pivot.position.copy(fist.center);
     pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fist.through);
     pivot.scale.setScalar(length / handScale);
-    const adj = adjGroup(id, obj.clone(true), length); pivot.add(adj);
+    if (at) {
+      const y = new THREE.Vector3(...at.thru), x = new THREE.Vector3(...at.along); x.addScaledVector(y, -x.dot(y)).normalize();
+      pivot.position.set(...at.at).divideScalar(handScale); pivot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
+    }
+    const adj = adjGroup(id, obj.clone(true), length, at && hold); pivot.add(adj);
     thinHandle(adj, id);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
@@ -183,15 +189,15 @@ export function equipWeapon(root, id, side = 'Right') {
 const thinned = new Map(), HANDLE = [.075, .11];   // half the narrowed length and where it is back to full width, in weapon lengths
 function thinHandle(adj, id) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;
-  const k = placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
-  const g = WEAPONS[id].grip || [0, 0, 0];
+  const hold = adj.userData.hold, k = hold ? hold.thin : placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
+  const g = WEAPONS[id].grip || [0, 0, 0], [lo, hi] = hold?.handle || [];
   adj.traverse(o => {
     if (!o.isMesh || o.userData.string || o.parent.userData.string) return;   // (nor the string's ink line)
-    const key = o.geometry.uuid + '|' + k;
+    const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '');
     if (!thinned.has(key)) {
       const geo = o.geometry.clone(), p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i) - g[0], z = p.getZ(i) - g[2], far = Math.abs(p.getY(i) - g[1]);
+        const x = p.getX(i) - g[0], z = p.getZ(i) - g[2], y = p.getY(i), far = hold ? Math.max(lo - y, y - hi, 0) * 6 + HANDLE[0] : Math.abs(y - g[1]);
         if (far > HANDLE[1] || Math.hypot(x, z) > .07) continue;
         const f = k + (1 - k) * THREE.MathUtils.smoothstep(far, HANDLE[0], HANDLE[1]); p.setX(i, g[0] + x * f); p.setZ(i, g[2] + z * f);
       }
@@ -203,12 +209,13 @@ function thinHandle(adj, id) {
 
 // ITEM ADJUSTMENT (Grip Editor): a group between the grip and the model holding the slide, turn and size from
 // GRIPS (the item's type, plus the item's own tweak). pos is in metres, so it is divided by the item's display length (the parent's scale).
-function adjGroup(id, obj, length) {
-  const adj = new THREE.Group(); adj.name = 'gripAdj'; adj.userData.length = length; adj.userData.item = id;
+function adjGroup(id, obj, length, hold = null) {
+  const adj = new THREE.Group(); adj.userData.hold = hold; adj.name = 'gripAdj'; adj.userData.length = length; adj.userData.item = id;
   adj.add(obj); setAdj(adj); return adj;
 }
 export function setAdj(adj) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;   // which hero model holds it (per-model grips)
+  if (adj.userData.hold) { adj.position.set(0, -adj.userData.hold.up / adj.userData.length, 0); return; }   // TWO HANDS
   const P = placementFor(adj.userData.item, m?.userData.modelKey), L = adj.userData.length || 1;   // type settings + the item's own
   adj.position.set(...P.pos.map(v => v / L));
   adj.rotation.set(...rad(P.rot));
