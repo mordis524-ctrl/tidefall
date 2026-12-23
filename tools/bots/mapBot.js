@@ -24,7 +24,7 @@ export function steer(x, z, from = P()) {
 }
 function mouth(p, a, from) { const dir = p.from === a ? 1 : -1, s = dir > 0 ? p.sa - .6 : p.sb + .6, q = p.at(s); return hyp(from.x - q.x, from.z - q.z) < 1.1 ? (() => { const n = p.at(s + dir * 2.6); return { x: n.x, z: n.z }; })() : { x: q.x, z: q.z }; }
 
-function fresh(cls, lvl, room = 0) { V.clearTimers(); G.quickHero = true; const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; h.gold = 20; spend(h); if (lvl > 6) h.eq = { weapon: makeWeapon(rng, { rar: 'rare', kinds: CLASSES[cls].weapons, level: lvl - 2 }) };   // nobody comes this far with the first sword I.applyHero(h); I.recalc(); I.restartRun(); if (room) run().start(room); st.hp = st.maxHp; return h; }
+function fresh(cls, lvl, room = 0) { V.clearTimers(); G.quickHero = true; const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; h.gold = 20; spend(h); if (lvl > 6) h.eq = { weapon: makeWeapon(rng, { rar: 'rare', kinds: CLASSES[cls].weapons, level: lvl - 2 }) }; /* nobody comes this far with the first sword */ I.applyHero(h); I.recalc(); I.restartRun(); if (room) run().start(room); st.hp = st.maxHp; return h; }
 
 // ---------- every way, both directions ----------
 export async function walkAll({ tide = 'low', seed = 1 }) {
@@ -48,7 +48,7 @@ export async function walkAll({ tide = 'low', seed = 1 }) {
   // from the middle and the rim of every room to each of its ways
   for (const r of l.rooms) { if (r.closed) continue; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = r.c[0] + Math.sin(a) * r.rx * .8, z = r.c[1] + Math.cos(a) * r.rz * .8, q = { x, z }; if (!l.inPoly(x, z, r.poly) || l.polyEdgeDist(x, z, r.poly) < .7) continue;
     for (const p of l.paths.filter(p => (p.from === r.i || p.to === r.i) && p.def.opens !== 'final' && !shut(p, p.to === r.i))) { run().teleport(x, z, 0); let t = 0, ok = false, last = 1e9, since = 0, side = null, sideT = 0; const e = p.from === r.i ? p.at(p.sa + 1.2) : p.at(p.sb - 1.2);
-      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
+      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() < .5 ? Math.atan2(r.c[0] - c.x, r.c[1] - c.z) : Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
         if ((sideT -= DT) > 0) moveTo.set(c.x + Math.sin(side) * 3, 0, c.z + Math.cos(side) * 3); else moveTo.set(e.x, 0, e.z); G.moving = true; st.target = null; V.step(DT); await breathe(); }
       out.legs++; if (!ok) out.stuck.push([r.id + ' rim ' + k, p.id, +P().x.toFixed(1), +P().z.toFixed(1)]); } } }
   return out;

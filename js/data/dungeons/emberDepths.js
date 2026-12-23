@@ -9,7 +9,7 @@ const small = { lavaBeetle: 3, flameSkull: 2 }, mixed = { lavaBeetle: 2, flameSk
 export const EMBER_MAP = {
   id: 'emberDepths', name: 'The Ember Depths', gates: 'ember', pathWidth: 5, rules: 'ember', under: 'lava', look: 'ember', light: 'ember',
   places: [
-    { id: 'stove', name: 'The Cold Stove', type: 'calm', walls: 2.4, at: [-74, 72], r: [9.5, 8], y: .8, level: 1, start: [-4, 2], yaw: 1.6, look: { at: [1.6, 3.4], to: [0, 2.6] } },
+    { id: 'stove', name: 'The Cold Stove', type: 'calm', walls: 2.4, at: [-74, 72], r: [9.5, 8], y: .8, level: 1, start: [-3, 3], yaw: 1.6, look: { at: [-6, -.6], to: [-3.6, 0] } },
     { id: 'bellows', name: 'The First Bellows', type: 'fight', walls: 2.4, at: [-44, 76], r: [11.5, 9], y: .4, lump: .02, level: 1, lock: true,
       waves: [[{ count: 4, mix: { lavaBeetle: 1 } }, { count: 5, mix: small }, { count: 5, mix: { flameSkull: 1 } }], [{ count: 4, mix: small }, { count: 5, mix: { flameSkull: 1, lavaBeetle: 1 } }, { count: 5, mix: { lavaBeetle: 1 } }]] },
     { id: 'ladle', name: 'The Ladle Line', type: 'fight', walls: 2.4, at: [-12, 68], r: [13.5, 8.5], shape: 'box', y: 0, level: 2, lock: true,
@@ -23,8 +23,8 @@ export const EMBER_MAP = {
     { id: 'tyrant', name: 'The Anvil Throne', type: 'mini', at: [0, 0], r: [18, 18], shape: 'poly', y: 0, level: 4, lock: true, boss: true,
       poly: [[-18, -14], [-12, -18], [10, -18], [18, -13], [19, -8], [17, -1], [12, 1], [10, 4], [12, 6], [17, 7], [17, 13], [11, 18], [4, 18], [2, 15], [-2, 15], [-6, 18], [-14, 17], [-18, 11], [-18, 2], [-16, -1], [-11, -2], [-9, -5], [-12, -7], [-18, -8]] },
     { id: 'drop', name: 'The Long Drop', type: 'fight', walls: 1.2, at: [42, -10], r: [10.5, 10.5], shape: 'box', y: 0, level: 5, lock: true,
-      waves: [[{ count: 5, mix: small }, { count: 5, mix: mixed, elites: 1, eliteMix: { salamander: 1 } }, { count: 6, mix: { flameSkull: 1, lavaBeetle: 1 } }, { count: 3, mix: { basaltBrute: 1, salamander: 1 } }],
-        [{ count: 5, mix: { flameSkull: 1 } }, { count: 6, mix: small, elites: 1, eliteMix: { flameSkull: 1 } }, { count: 5, mix: mixed }, { count: 3, mix: { basaltBrute: 1, salamander: 1 } }]] },
+      waves: [[{ count: 6, mix: small }, { count: 7, mix: mixed, elites: 1, eliteMix: { salamander: 1 } }, { count: 8, mix: { flameSkull: 1, lavaBeetle: 1 } }, { count: 5, mix: { salamander: 2, flameSkull: 1 }, plus: { basaltBrute: 2 } }],
+        [{ count: 6, mix: { flameSkull: 1 } }, { count: 8, mix: small, elites: 1, eliteMix: { flameSkull: 1 } }, { count: 7, mix: mixed }, { count: 5, mix: { salamander: 1, lavaBeetle: 1 }, plus: { basaltBrute: 2 } }]] },
     { id: 'quench', name: 'The Quench', type: 'treasure', walls: 2.4, at: [42, -44], r: [9.5, 8.5], y: -.6, lump: 0, level: 5, chest: [5, -3.4], bossChest: [5.4, 1.4], loot: { gold: [90, 130], coins: 12, stones: 2, potions: 2 } },
     { id: 'end', name: 'The Unfinished', type: 'boss', walls: 3.6, at: [6, -47], r: [15, 15], y: -.6, lump: 0, level: 6, closed: true },
     // the secret room (always last: it is not on the map)
@@ -67,7 +67,7 @@ export const EMBER_MAP = {
   rail: { z: 0, speed: 1.5, gap: 6.75, levers: [[-5.5, 5.6], [5.5, 5.6]], reach: 1.4, hold: .35, rest: 4.5, falls: 1, radius: 2.9, hurts: .45, heals: .25, hero: .12, mold: 7.4, close: 1.7, eases: 3 },   // eases = after so many tries the ladle stops over the mold
   flow: { half: 1.5, dry: 4, warn: 1, runs: 3 },   // the channel between the two lanes, in time with the hammer
   drop: { every: 6.5, warn: 1.7, burns: 2.4, deep: 3.4 },
-  drawings: { spots: [[-1.4, -3.4], [.4, -3.5], [2.2, -3.2]], right: 2, reach: 1, seconds: 1 },
+  drawings: { spots: [[-1.5, -3.2], [0, -3.3], [1.5, -3.2]], right: 2, reach: 1, seconds: 1 },
   hook: { at: [3.4, -5], reach: 1.5, seconds: 1 },
   pool: { at: [-1.4, -.6], r: 3.1, inner: 1.5, seconds: 1.6, dye: 'quenchBlue' },
 

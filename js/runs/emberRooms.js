@@ -30,7 +30,7 @@ export function emberRules(D, looks) {
     });
     if (F.key && !S.open.keyway && heroes.some(h => { const g = L.gates.find(g => g.path.id === 'keyway'); return hyp(h.x - g.x, h.z - g.z) < 3; })) S.open.keyway = 1;
     // 6 the channel between the two lanes: dry, a glow, then lava
-    if (S.st[by.molds.i] !== 'ahead') { if ((flowT -= dt) <= 0) { F.flow = ((F.flow || 0) + 1) % 3; flowT = [W.dry, W.warn, W.runs][F.flow]; } }
+    if (S.st[by.molds.i] !== 'ahead' && (F.flow || heroes.some(h => L.roomAt(h.x, h.z) === by.molds))) { if ((flowT -= dt) <= 0) { F.flow = ((F.flow || 0) + 1) % 3; flowT = [W.dry, W.warn, W.runs][F.flow]; } }
     // 7 the third drawing, and 1 the hook it belongs to
     if (!F.tool && stood('drawing', heroes, drawings[M.drawings.right], M.drawings.reach, M.drawings.seconds, dt)) F.tool = 1;
     if (F.tool && !F.stove && stood('hook', heroes, hook, M.hook.reach, M.hook.seconds, dt)) F.stove = 1;

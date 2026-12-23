@@ -13,9 +13,9 @@ const F = `varying vec3 p; uniform float t,head,tail,s0,mode,power; uniform vec2
   void main(){
     float far=s0+(mode<.5?distance(p.xz,m):dot(p.xz-m,u)); far+=.55*(n(p.xz*.9)-.5)+.3*sin(p.x*1.9+p.z*1.3);
     float in1=smoothstep(head,head-.25,far), age=clamp((head-far)/tail,0.,1.); if(in1<.02||age>=1.)discard;
-    float vein=n(p.xz*1.1+vec2(t*.12,-t*.08)), crust=smoothstep(.44,.6,vein), rim=smoothstep(1.5,0.,head-far);
-    vec3 hot=mix(vec3(1.,.3,.03),vec3(1.,.68,.16),smoothstep(.4,.15,vein)), cold=vec3(.2,.055,.05);
-    vec3 col=mix(hot,cold,crust*.8*(1.-rim)); float cool=smoothstep(.78,1.,age); col=mix(col,vec3(.13,.09,.12),cool); col+=vec3(1.,.55,.12)*rim*.7;
+    float vein=n(p.xz*1.1+vec2(t*.12,-t*.08)), crust=smoothstep(.015,.11,abs(vein-.5)), rim=smoothstep(1.5,0.,head-far);
+    vec3 hot=mix(vec3(.95,.2,.02),vec3(1.,.46,.07),smoothstep(.05,.0,abs(vein-.5))), cold=mix(vec3(.5,.06,.02),vec3(.17,.03,.035),smoothstep(.1,.3,abs(vein-.5)));
+    vec3 col=mix(hot,cold,crust*.9*(1.-rim*.7)); float cool=smoothstep(.78,1.,age); col=mix(col,vec3(.13,.09,.12),cool); col+=vec3(1.,.55,.12)*rim*.7;
     gl_FragColor=vec4(col*power,in1*(1.-smoothstep(.93,1.,age))*.97);
     #include <colorspace_fragment>
   }`;
@@ -43,7 +43,7 @@ export function createEmberLooks({ scene, layout: L, groundY, burst, ringFx, rea
     { const { x, z } = P.bellows, y = groundY(x, z); bellows = group(x, y, z - 1.7); add(box(2.6, .18, 1.9), toon(C.wood), 0, .3, 0, bellows); const top = bellows.top = group(-1.3, .4, 0, bellows); add(box(2.6, .18, 1.9), toon(C.wood), 1.3, .55, 0, top); add(box(2.2, .5, 1.5), toon(C.iron), 1.3, .22, 0, top); add(new T.CylinderGeometry(.16, .3, 1.2, 8).rotateZ(-Math.PI / 2), toon(C.brass), 1.9, .4, 0, bellows); glow(x, y + .06, z, C.brass, 4.4, .5); heatGlow = glow(x + 2, y + .08, z - 1.4, C.hot, 5); }
     // ---- 3 ladles on a rail overhead; a round shadow on the floor shows where each is ----
     { const r = P.rail, y = L.by.ladle.y; const sh = new T.CircleGeometry(1.5, 28).rotateX(-Math.PI / 2), shade = new T.MeshBasicMaterial({ color: '#120a16', transparent: true, opacity: .42, depthWrite: false });
-      for (let i = 0; i < r.n; i++) { const g = group(0, y, r.z); add(new T.CylinderGeometry(1, .72, 1.15, 14), toon(C.iron), 0, 4.4, 0, g); add(new T.CylinderGeometry(.86, .86, .08, 14), light(C.hot), 0, 4.96, 0, g); for (const e of [-1, 1]) add(box(.07, 1.5, .07), toon(C.dark), e * .95, 5.5, 0, g); add(sh, shade, 0, .05, 0, g).renderOrder = 2; ladles.push(g); }
+      for (let i = 0; i < r.n; i++) { const g = group(0, y, r.z); add(new T.CylinderGeometry(1, .72, 1.15, 14), toon(C.iron), 0, 4.4, 0, g); add(new T.CylinderGeometry(.86, .86, .08, 14), light(C.hot), 0, 4.96, 0, g); for (const e of [-1, 1]) add(box(.07, 1.5, .07), toon(C.dark), e * .95, 5.5, 0, g); add(sh, shade, 0, .05, 0, g).renderOrder = 2; g.scale.set(.74, 1, .74); ladles.push(g); }
       P.levers.forEach(({ x, z }) => { const h = groundY(x, z); add(box(.8, .3, .6), toon(C.kerb), x, h + .15, z); const s = add(box(.12, 1.3, .12), toon(C.brass), x, h + .8, z); s.rotation.z = .4; add(new T.SphereGeometry(.17, 10, 8), toon(C.gold), x - .27, h + 1.4, z); glow(x, h + .06, z, C.brass, 3.2, .45); }); }
     { const { x, z } = P.mold, y = groundY(x, z) + .035; mold = group(x, y, z); const dark = new T.MeshBasicMaterial({ color: '#1c121f' }), rim = light('#a8713a'), key = (m, k, dy) => { add(new T.RingGeometry(.3, .3 + .28 * k, 20).rotateX(-Math.PI / 2), m, -.75, dy, 0, mold); add(new T.PlaneGeometry(1.35, .2 * k).rotateX(-Math.PI / 2), m, .4, dy, 0, mold); for (const e of [.55, .95]) add(new T.PlaneGeometry(.2 * k, .42 * k).rotateX(-Math.PI / 2), m, e, dy, .25, mold); }; add(new T.PlaneGeometry(2.9, 1.7).rotateX(-Math.PI / 2), rim, 0, 0, 0, mold); add(new T.PlaneGeometry(2.7, 1.5).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#57475c' }), 0, .008, 0, mold); mold.fill = dark; key(dark, 1.3, .016); }
     { const g = L.gates.find(g => g.path.id === 'keyway'); keyDoor = group(g.x, g.y, g.z); keyDoor.rotation.y = Math.atan2(g.ux, g.uz); add(box(g.w + .3, 2.2, .35), toon(C.iron), 0, 1.1, 0, keyDoor); add(new T.TorusGeometry(.34, .1, 8, 18), toon(C.brass), 0, 1.35, -.22, keyDoor); add(box(.16, .5, .1), toon(C.brass), 0, .95, -.22, keyDoor); keyDoor.y0 = g.y; }
