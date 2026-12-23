@@ -2,7 +2,9 @@
 // plus one for all ice blocks and one for all glass shells (each only while somebody has one). Nobody has a status = nothing is drawn.
 //   const pieces = createPieces(scene);
 //   pieces.begin(dt, calm)  then for each body  pieces.show(kind, b)  /  pieces.ice(b)  /  pieces.shell(b, color)  then  pieces.end()
-//   b = { x, y, z: feet, h: height, w: how wide compared with a person, head: Vector3 or null, hands: [Vector3], yaw, seed, age, few: 1 = all, .5 = half, slow }
+//   b = { x, y, z: feet, h: height, w: how wide compared with a person, head: Vector3 or null, hands: [Vector3], yaw, seed, age, slow,
+//       few: 1 = all, less = only the main ones, size: 1, smaller in a crowd, arms: [elbow of each hand], weapon: [grip, tip] }
+//   pieces.keepClear(x, y, z) = the hero: what others wear fades where it would cover him
 //   pieces.shatter(b)   the ice breaks
 // The shapes are painted in js/fx/paintAtlas.js, colors here are linear light [deep, bright].
 import * as T from 'three';
@@ -45,9 +47,9 @@ const crowd = (g, m, n) => { const o = new T.InstancedMesh(g, m, n); o.instanceM
 const iceMesh = n => { const o = crowd(iceShape(), new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
   vertexShader: `attribute vec3 bary;varying vec3 e,n,v,p;void main(){e=bary;p=position;mat4 M=modelViewMatrix*instanceMatrix;vec4 q=M*vec4(position,1.);n=normalize(mat3(M)*normal);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;vec4 c=projectionMatrix*(q+vec4(v*.5,0.));gl_Position.z=c.z/c.w*gl_Position.w;}`,
   fragmentShader: `varying vec3 e,n,v,p;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),1.3),l=.5+.5*dot(N,normalize(vec3(-.45,.75,.5)));
-      float w=min(e.x,min(e.y,e.z)),k=1.-smoothstep(.02,.085,w),s=fract(p.x*.55+p.y*.8+.35*l),band=smoothstep(.1,.16,s)*(1.-smoothstep(.27,.33,s))+.6*smoothstep(.4,.42,s)*(1.-smoothstep(.46,.48,s));
-      float frost=smoothstep(.55,.0,p.y);vec3 c=mix(vec3(.02,.2,.72),vec3(.2,.66,1.12),l*.75+f*.4);c=mix(c,vec3(.8,1.02,1.12),clamp(k*.85+band*.45+frost*.4,0.,1.));
-      gl_FragColor=vec4(c,clamp(.27+.26*f+.14*l*l+.6*k+.2*band+.22*frost,0.,.9));
+      float w=min(e.x,min(e.y,e.z)),k=1.-smoothstep(.0,.11,w),s=fract(p.x*.55+p.y*.8+.35*l),band=smoothstep(.1,.16,s)*(1.-smoothstep(.27,.33,s))+.6*smoothstep(.4,.42,s)*(1.-smoothstep(.46,.48,s));
+      float frost=smoothstep(.55,.0,p.y);vec3 c=mix(vec3(.02,.2,.72),vec3(.2,.66,1.12),l*.75+f*.4);c=mix(c,vec3(.8,1.02,1.12),clamp(k*.6+band*.4+frost*.4,0.,1.));
+      gl_FragColor=vec4(c,clamp(.15+.24*f+.1*l*l+.36*k+.17*band+.22*frost,0.,.85));
       #include <colorspace_fragment>
     }` }), n); o.renderOrder = 7; return o; };
 // A thin glass shell: clear in the middle, bright along the edge, with a window of light on its shoulder.
@@ -61,46 +63,59 @@ const shellMesh = n => { const o = crowd(new T.SphereGeometry(1, 28, 20), new T.
 
 export function createPieces(scene) {
   const { m, g, A } = mesh(MOST), ice = iceMesh(24), shell = shellMesh(16), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), O = new T.Vector3(), UP = new T.Vector3(0, 1, 0), C = new T.Color(), broken = [];
-  scene.add(m, ice, shell); let n = 0, t = 0, step = 0, calm = false;
+  scene.add(m, ice, shell); let n = 0, t = 0, step = 0, calm = false, window1 = false; const clearAt = new T.Vector3();
   function put(name, x, y, z, w, h, [lo, hi], { rot = 0, ax = null, a = 1, glow = 0, how = .7 } = {}) {
-    if (n >= MOST || a <= .01 || !(w > 0) || !(h > 0)) return;
+    if (window1) { const dx = (x - clearAt.x) / .8, dv = ((y - clearAt.y) * .605 - (z - clearAt.z) * .796) / .95, d = dx * dx + dv * dv; if (d < 1.7) a = min(1, a) * max(.1, (d - .7)); }   // seen from the game's camera
+    if (n >= MOST || a <= .01 || !w || !(h > 0)) return;
     A.at.setXYZW(n, x, y, z, min(1, a)); A.ax.setXYZW(n, ax ? ax[0] : 0, ax ? ax[1] : 0, ax ? ax[2] : 0, rot); A.sz.setXYZW(n, w, h, CELL[name], glow); A.lo.setXYZ(n, ...lo); A.hi.setXYZ(n, ...hi); A.how.setX(n, how); n++;
   }
   // s = its size compared with a person (1.8 m); near / back = just in front of it, just behind it
   const DRAW = {
+    // one fire, not many little ones: a bed of flame behind the body, another licking round its feet, tongues that climb over shoulders and
+    // back and let go. In a crowd only the feet and one shoulder burn.
     flames(b, s, w) {
-      const near = .75 * s, back = -.5 * s, up = min(1, b.age * 6), F = ['flameA', 'flameB', 'flameC'];
-      put('glow', b.x, b.y + .9 * s, b.z, 2.5 * w, 2.9 * s, FIRE, { a: .5 * up, glow: 1, how: back });
-      const lick = (i, x, y, z, size, how) => { const k = size * up * (.88 + .16 * sin(t * 15 + i * 2.1 + b.seed)); put(F[(i + step + (b.seed | 0)) % 3], b.x + x * w, b.y + y * s + k * .45, b.z + z * w, k * .8, k, FIRE, { how, a: 3 }); };
-      lick(0, -.4, 1.18, 0, .92 * s, back); lick(1, .42, 1.2, 0, 1 * s, back); lick(2, .02, 1.5, -.05, .8 * s, back);   // shoulders and back
-      lick(3, -.5, -.02, .1, .78 * s, near); lick(4, .5, 0, .12, .84 * s, near); if (b.few > .6) { lick(5, .06, -.06, .4, .62 * s, near); lick(6, -.24, .02, .3, .5 * s, near); }
-      const e = b.few > .6 ? 5 : 2; for (let i = 0; i < e; i++) { const u = (t * .85 + i * .37 + b.seed) % 1, q = i * 2.4 + b.seed; put('ember', b.x + sin(q) * .62 * w * (1 + .4 * u), b.y + (.5 + 2 * u) * s, b.z + cos(q) * .4 * w, .2 * s * hump(u), .27 * s * hump(u), FIRE, { a: 2, how: near }); }
+      const near = .75 * s, back = -.6 * s, up = min(1, b.age * 6), z = b.size, full = b.few > .6, B = ['blazeA', 'blazeB'], F = ['flameA', 'flameC', 'flameB'], n0 = step + (b.seed | 0);
+      put('glow', b.x, b.y + .8 * s, b.z, 2.7 * w * z, 2.7 * s * z, FIRE, { a: .5 * up, glow: 1, how: back });
+      const blaze = (i, width, high, lift, how, a) => { const k = n0 + i, h = high * up * (.93 + .09 * sin(t * 11 + i * 2 + b.seed)); put(B[k % 2], b.x + .03 * w * sin(t * 6 + i), b.y + (lift - .06) * s + h * .5, b.z + (how > 0 ? .25 * w : 0), width * (k % 4 > 1 ? -1 : 1), h, FIRE, { how, a }); };
+      if (full) blaze(0, 1.95 * w * z, 2.35 * s * z, .02, back, 1);
+      // tongues on the body itself: [side, height, size, lean]
+      const T = full ? [[-.36, 1.12, .74, .3], [.3, 1.22, .56, -.26], [.44, .66, .5, -.42], [-.42, .55, .4, .4]] : [[-.3, 1.1, .6, .2]];
+      T.forEach(([x, y, size, lean], i) => { const u = (t * (1.15 + .22 * (i % 3)) + i * .43 + b.seed) % 1, k = size * s * z * up * (.55 + .75 * hump(u * .8 + .15)); put(F[(i + (n0 >> 1)) % 3], b.x + x * w, b.y + (y + .3 * u) * s + k * .4, b.z + .1 * w, k * .62, k * 1.15, FIRE, { how: near, rot: lean * (.6 + .4 * u), a: min(1, (1 - u) * 5) }); });
+      blaze(3, 1.3 * w * z, .7 * s * z, -.02, near, 1);
+      const e = full ? 5 : 1; for (let i = 0; i < e; i++) { const u = (t * .85 + i * .37 + b.seed) % 1, q = i * 2.4 + b.seed, k = (.12 + .1 * ((i * .618) % 1)) * s * hump(u); put('ember', b.x + (sin(q) * .5 + .14 * sin(t * 4 + i)) * w * (1 + .5 * u), b.y + (.9 + 1.9 * u) * s, b.z + cos(q) * .4 * w, k, k * 1.4, FIRE, { a: 2, how: near }); }
     },
+    // bubbles rise all around, more of them on a bigger body
     bubbles(b, s, w) {
-      const near = .8 * s, e = b.few > .6 ? 8 : 4; put('glow', b.x, b.y + .8 * s, b.z, 2.2 * w, 2.5 * s, GREEN, { a: .38, glow: 1, how: -.5 * s });
-      for (let i = 0; i < e; i++) { const u = (t * (.42 + .07 * (i % 3)) + i * .381 + b.seed) % 1, q = i * 2.4 + b.seed, big = (.26 + .15 * ((i * .618) % 1)) * s * min(1, u * 5) * (u > .9 ? 1 + 3 * (u - .9) : 1); put('bubble', b.x + (sin(q) * .56 + .09 * sin(t * 3 + i)) * w, b.y + (.35 + 1.95 * u) * s, b.z + cos(q) * .4 * w, big, big, GREEN, { a: u > .93 ? (1 - u) * 14 : 1, how: cos(q) > -.35 ? near : -.4 * s }); }
-      if (b.few > .6) for (let i = 0; i < 2; i++) { const u = (t * .8 + i * .5 + b.seed) % 1; put('drop', b.x + (i ? .34 : -.3) * w, b.y + (1.05 - 1.0 * u * u) * s, b.z + .3 * w, .15 * s, .26 * s, GREEN, { a: (1 - u) * 5, how: near }); }
+      const near = .8 * s, z = b.size, e = Math.round((b.few > .6 ? 9 : 3) * min(2.1, max(1, s ** .75))), grow = s > 1.4 ? .8 : 1; put('glow', b.x, b.y + .8 * s, b.z, 2.2 * w * z, 2.5 * s * z, GREEN, { a: .3, glow: 1, how: -.5 * s });
+      for (let i = 0; i < e; i++) { const u = (t * (.4 + .07 * (i % 3)) + i * .381 + b.seed) % 1, q = i * 2.4 + b.seed, far = .42 + .36 * ((i * .618) % 1), big = (.17 + .24 * ((i * .38) % 1)) * grow * s * z * min(1, u * 5) * (u > .9 ? 1 + 3 * (u - .9) : 1); put('bubble', b.x + (sin(q) * far + .09 * sin(t * 3 + i)) * w, b.y + (.2 + 2 * u) * s, b.z + cos(q) * .4 * w, big, big, GREEN, { a: u > .93 ? (1 - u) * 14 : 1, how: cos(q) > -.45 ? near : -.4 * s }); }
+      if (b.few > .6) for (let i = 0; i < 3; i++) { const u = (t * .7 + i * .37 + b.seed) % 1; put('drop', b.x + [.36, -.32, .05][i] * w, b.y + (1.15 - 1.1 * u * u) * s, b.z + .3 * w, .15 * s, .27 * s, GREEN, { a: (1 - u) * 5, how: near }); }
     },
     frost(b, s, w) {
-      const hard = b.slow === undefined || b.slow >= .2, near = .6 * s, up = min(1, b.age * 5);
-      if (hard) put('frost', b.x, b.y + .05, b.z, 2.15 * w * up, 2.15 * w * up, RIME, { a: .72, rot: b.seed, how: FLAT });
-      const c = hard ? b.few > .6 ? 7 : 4 : 2; for (let i = 0; i < c; i++) { const q = i / c * TAU + .4 + b.seed, h = (.42 + .24 * ((i * .618) % 1)) * s * up, x = sin(q) * .62 * w, z = cos(q) * .52 * w; put('ice', b.x + x, b.y + h * .4, b.z + z, h * .56, h, ICE, { rot: -x / w * .75, how: z > 0 ? near : -.4 * s }); }
-      const f = hard ? b.few > .6 ? 4 : 2 : 1; for (let i = 0; i < f; i++) { const u = (t * .45 + i * .29 + b.seed) % 1, q = i * 2.1 + b.seed; put('flake', b.x + (sin(q) * .66 + .12 * sin(t * 2 + i)) * w, b.y + (2 - 1.7 * u) * s, b.z + cos(q) * .4 * w, .3 * s * min(1, hump(u) * 2), .3 * s * min(1, hump(u) * 2), SNOW, { rot: t * .8 + i, how: near }); }
+      const hard = b.slow === undefined || b.slow >= .2, Z = b.size, near = .6 * s, up = min(1, b.age * 5);
+      if (hard) put('frost', b.x, b.y + .05, b.z, 2.15 * w * up * Z, 2.15 * w * up * Z, RIME, { a: b.few > .6 ? .72 : .45, rot: b.seed, how: FLAT });
+      const c = hard ? b.few > .6 ? 7 : 3 : 2; for (let i = 0; i < c; i++) { const q = i / c * TAU + .4 + b.seed, h = (.42 + .24 * ((i * .618) % 1)) * s * up * Z, x = sin(q) * .62 * w, z = cos(q) * .52 * w; put('ice', b.x + x, b.y + h * .4, b.z + z, h * .56, h, ICE, { rot: -x / w * .75, how: z > 0 ? near : -.4 * s }); }
+      const f = hard ? b.few > .6 ? 4 : 1 : 1; for (let i = 0; i < f; i++) { const u = (t * .45 + i * .29 + b.seed) % 1, q = i * 2.1 + b.seed; put('flake', b.x + (sin(q) * .66 + .12 * sin(t * 2 + i)) * w, b.y + (2 - 1.7 * u) * s, b.z + cos(q) * .4 * w, .3 * s * min(1, hump(u) * 2), .3 * s * min(1, hump(u) * 2), SNOW, { rot: t * .8 + i, how: near }); }
       if (hard && b.head && b.few > .6) { const u = (t * .62 + b.seed) % 1, d = .32 + .55 * u; put('puff', b.head.x + sin(b.yaw) * d * s, b.head.y - .04 * s + .16 * u * s, b.head.z + cos(b.yaw) * d * s, (.22 + .4 * u) * s, (.18 + .3 * u) * s, SNOW, { a: .62 * hump(u), how: near }); }
     },
+    // a boss wears them smaller and higher, in a flat ring, so his face stays free
     stars(b, s) {
-      const p = b.head || O.set(b.x, b.y + b.h * .92, b.z), y = p.y + .58 * s, r = .56 * s, up = min(1, b.age * 6), e = 5, d = b.few > .6 ? 14 : 0;
-      for (let i = 0; i < d; i++) { const q = i / d * TAU + t * 3.2, z = cos(q); put('beam', p.x + sin(q) * r, y, p.z + z * r * .8, .085 * s, r * .46, GOLD, { ax: [cos(q), 0, -sin(q)], a: .55 * up, how: z > 0 ? .8 * s : -.35 * s }); }
-      const order = Array.from({ length: e }, (_, i) => i / e * TAU + t * 3.2).sort((a, c) => cos(a) - cos(c)); for (const q of order) { const z = cos(q), k = (.44 + .09 * z) * s * up; put('dizzy', p.x + sin(q) * r, y + .05 * s * sin(q * 2), p.z + z * r * .8, k, k, GOLD, { rot: .35 * sin(t * 5 + q), how: z > 0 ? .8 * s : -.35 * s }); }
+      const p = b.head || O.set(b.x, b.y + b.h * .92, b.z), boss = s > 2, S = s * b.size * (boss ? .72 : 1), y = p.y + (boss ? 1.02 : .58) * s, r = (boss ? .62 : .56) * s, deep = boss ? .34 : .8, up = min(1, b.age * 6), e = b.few > .6 ? 5 : 3, d = b.few > .6 ? 14 : 0;
+      for (let i = 0; i < d; i++) { const q = i / d * TAU + t * 3.2, z = cos(q); put('beam', p.x + sin(q) * r, y, p.z + z * r * deep, .085 * S, r * .46, GOLD, { ax: [cos(q), 0, -sin(q) * deep], a: .55 * up, how: z > 0 ? .8 * s : -.35 * s }); }
+      const order = Array.from({ length: e }, (_, i) => i / e * TAU + t * 3.2).sort((a, c) => cos(a) - cos(c)); for (const q of order) { const z = cos(q), k = (.44 + .09 * z) * S * up; put('dizzy', p.x + sin(q) * r, y + .05 * s * sin(q * 2), p.z + z * r * deep, k, k, GOLD, { rot: .35 * sin(t * 5 + q), how: z > 0 ? .8 * s : -.35 * s }); }
     },
-    strength(b, s, w) {
-      const near = .7 * s; for (const [i, p] of b.hands.entries()) { const k = calm ? 1 : .9 + .14 * sin(t * 8 + i); put('glow', p.x, p.y, p.z, 1 * s * k, 1 * s * k, WARM, { a: .85, glow: 1, how: near }); }
-      const e = b.few > .6 ? 4 : 2; for (let i = 0; i < e; i++) { const u = (t * .62 + i / e + b.seed) % 1, x = (i % 2 ? 1 : -1) * (.62 + .1 * (i >> 1)), k = .42 * s * min(1, hump(u) * 1.9); put('up', b.x + x * w, b.y + (.25 + 1.7 * u) * s, b.z + .1, k, k, GOLD, { how: near, a: hump(u) * 3 }); }   // arrow heads rising left and right: stronger
-      for (let i = 0; i < 3; i++) { const u = (t * .8 + i / 3) % 1, q = i * 2.4 + b.seed; put('star', b.x + sin(q) * .4 * w, b.y + (.1 + 1.7 * u) * s, b.z + cos(q) * .4 * w, .2 * s * hump(u), .28 * s * hump(u), GOLD, { how: near, a: 2 }); }
+    // stronger: light in the arms and along the weapon, and a gold sword with rising arrow heads over the head. The body keeps its own colors.
+    strength(b, s) {
+      const near = .5 * s, beat = calm ? 1 : .9 + .12 * sin(t * 8), up = min(1, b.age * 5);
+      b.hands.forEach((p, i) => { put('glow', p.x, p.y, p.z, .62 * s * beat, .62 * s * beat, WARM, { a: .7, glow: 1, how: near }); const e = b.arms?.[i]; if (e) { const d = [p.x - e.x, p.y - e.y, p.z - e.z], l = Math.hypot(...d); if (l > .05) put('beam', (p.x + e.x) / 2, (p.y + e.y) / 2, (p.z + e.z) / 2, .3 * s, l * 1.25, WARM, { ax: d, a: .6, glow: 1, how: near }); } });
+      const W = b.weapon; if (W) { const [g, e] = W, d = [e.x - g.x, e.y - g.y, e.z - g.z], l = Math.hypot(...d); if (l > .05) {
+        put('beam', (g.x + e.x) / 2, (g.y + e.y) / 2, (g.z + e.z) / 2, .62 * s * beat, l * 1.3, WARM, { ax: d, a: .75, glow: 1, how: -.1 }); const u = (t * .9) % 1, k = .5 * s * hump(u); put('star', g.x + d[0] * u, g.y + d[1] * u, g.z + d[2] * u, k, k, GOLD, { rot: t * 2, how: near }); } }
+      const p = b.head || O.set(b.x, b.y + b.h * .84, b.z), x = p.x, hop = 1 + .5 * hump(min(1, b.age * 2.2)), k = .92 * s * up * hop, y = p.y + 1.02 * s + .04 * s * sin(t * 3);
+      put('glow', x, y, p.z, 1.25 * s, 1.35 * s, WARM, { a: .45 * up, glow: 1, how: near }); put('sword', x, y, p.z, k * .62, k, GOLD, { how: near, a: 3 });
+      for (const side of [-1, 1]) for (let i = 0; i < 2; i++) { const u = (t * .9 + i * .5 + (side > 0 ? .12 : 0)) % 1, q = .36 * s * up * min(1, hump(u) * 2); put('up', x + side * .46 * s, y + (-.42 + .8 * u) * s, p.z, q, q, GOLD, { how: near, a: hump(u) * 3 }); }
     },
     drops(b, s, w) { for (let i = 0; i < (b.few > .6 ? 4 : 2); i++) { const u = (t * .9 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('drop', b.x + sin(q) * .34 * w, b.y + (1.1 - 1.05 * u * u) * s, b.z + .28 * w, .24 * s, .42 * s, BLOOD, { a: (1 - u) * 5, how: .7 * s }); } },
     frozen(b, s, w) {
-      put('frost', b.x, b.y + .05, b.z, 2.5 * w, 2.5 * w, RIME, { a: .8, rot: b.seed, how: FLAT });
+      put('frost', b.x, b.y + .05, b.z, 2.5 * w, 2.5 * w, RIME, { a: b.few > .6 ? .75 : .45, rot: b.seed, how: FLAT });
       for (let i = 0; i < 3; i++) { const u = (t * .7 + i / 3) % 1, k = .5 * s * hump(u), q = i * 2.2 + b.seed; put('star', b.x + sin(q) * .5 * w, b.y + (.6 + .55 * i) * s, b.z + .5 * w, k, k, SNOW, { rot: u, how: 1.1 * s }); }
     },
   };
@@ -109,7 +124,8 @@ export function createPieces(scene) {
       for (let i = broken.length - 1; i >= 0; i--) { const B = broken[i], k = B.t += dt * 1.7; if (k >= 1) { broken.splice(i, 1); continue; }
         for (let j = 0; j < 11; j++) { const q = j * 2.4 + B.seed, r = (.3 + 1.7 * (1 - (1 - k) ** 2) * (.6 + .4 * ((j * .618) % 1))) * B.s, y = B.y + ((.3 + .16 * (j % 9)) * (1 - k) + 1.6 * hump(k) * (.5 + .5 * ((j * .38) % 1))) * B.s, z = (.62 - .16 * (j % 3)) * B.s * (1 - k * .5); put(j % 3 ? 'shard' : 'ice', B.x + sin(q) * r, y, B.z + cos(q) * r * .8, z * .55, z, ICE, { rot: q + k * 5 * (j % 2 ? 1 : -1), a: (1 - k) * 4, how: 1 }); }
         put('glow', B.x, B.y + B.s, B.z, 4 * B.s * (1 - k), 4 * B.s * (1 - k), ICE, { a: .7 * (1 - k), glow: 1, how: .5 }); } },
-    show(kind, b) { const s = b.h / 1.8; DRAW[kind]?.(b, s, s * b.w); },
+    keepClear(x, y, z) { clearAt.set(x, y, z); },
+    show(kind, b, mine) { const s = b.h / 1.8; window1 = !mine; DRAW[kind]?.(b, s, s * b.w); window1 = false; },
     ice(b) { if (ice.count >= 24) return; const s = b.h / 1.8, up = min(1, b.age * 9), k = up * (1 + .12 * hump(up)); Q.setFromAxisAngle(UP, b.seed); M.compose(O.set(b.x, b.y - .04, b.z), Q, S.set(1.12 * s * b.w * k, 1.06 * s * k, 1.12 * s * b.w * k)); ice.setMatrixAt(ice.count++, M); },
     shell(b, color) { if (shell.count >= 16) return; const s = b.h / 1.8, up = min(1, b.age * 6), k = (up + .16 * hump(up)) * (calm ? 1 : 1 + .015 * sin(t * 3)); M.compose(O.set(b.x, b.y + b.h * .53, b.z), Q.identity(), S.set(.92 * s * b.w * k, b.h * .64 * k, .92 * s * b.w * k)); shell.setColorAt(shell.count, C.setRGB(...color)); shell.setMatrixAt(shell.count++, M); },
     shatter(b) { broken.push({ x: b.x, y: b.y, z: b.z, s: b.h / 1.8, seed: b.seed, t: 0 }); },

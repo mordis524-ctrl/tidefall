@@ -10,7 +10,6 @@
 .sr.bad .ic{left:19%;top:19%;width:62%;height:62%}
 .sr b{position:absolute;right:-9%;bottom:-13%;font-weight:800;font-size:calc(var(--p)*.47);line-height:1;color:#fff;-webkit-text-stroke:calc(var(--p)*.12) var(--ink);paint-order:stroke fill}
 .sr.rest{opacity:.72}
-.sr.more{border-radius:50%;background:#0a2347e6;box-shadow:0 0 0 calc(var(--p)*.05) #6f93b5,0 0 0 calc(var(--p)*.1) var(--ink)}
 .sr.more b{inset:0;display:grid;place-items:center;font-size:calc(var(--p)*.44)}
 .sr.end{animation:srEnd .62s ease-in-out infinite alternate}
 .sr.calm{animation:none}
@@ -26,9 +25,10 @@
 .statusRow .srTip small{display:flex;justify-content:space-between;gap:1.4em;margin-top:.35em;font-size:max(12.5px,calc(20*var(--su)));font-weight:700;color:#b9eee6}
 .srTip small:empty{display:none}
 /* the hero: good ones left of the abilities, bad ones right of them; the most important one stands next to the abilities */
-.statusRow.srOfHero>div:not(.srTip){position:absolute;bottom:calc(140*var(--su));width:calc(var(--p)*4.36)}
-.statusRow.srOfHero>.srGood{right:calc(50% + 368*var(--su));flex-flow:row-reverse wrap-reverse}
-.statusRow.srOfHero>.srBad{left:calc(50% + 386*var(--su));flex-flow:row wrap-reverse}
+.statusRow.srOfHero>div:not(.srTip){position:absolute;bottom:calc(140*var(--su));flex-wrap:nowrap}
+.statusRow.srOfHero>.many{--p:calc(60*var(--su))}   /* always one line: seven or eight on one side are a little smaller */
+.statusRow.srOfHero>.srGood{right:calc(50% + 368*var(--su));flex-direction:row-reverse}
+.statusRow.srOfHero>.srBad{left:calc(50% + 386*var(--su));flex-direction:row}
 .statusRow.srOfHero{position:absolute;inset:0}
 /* under the boss bar, at its left end: a tall boss stands right behind the middle */
 .statusRow.srOfBoss{--p:calc(50*var(--su));position:relative;margin-top:calc(8*var(--su))}
