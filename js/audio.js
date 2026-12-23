@@ -36,9 +36,10 @@ function wire(c) {
   const master = c.createGain(), dip = c.createGain(), loud = c.createGain(), room = c.createConvolver(), wet = c.createGain();
   master.gain.value = loud.gain.value = vol * .55; wet.gain.value = ECHO.level;
   room.normalize = false; room.buffer = roomSound(c);
-  master.connect(dip); dip.connect(comp); comp.connect(c.destination);
-  loud.connect(limit); room.connect(wet); wet.connect(limit); limit.connect(trim); trim.connect(c.destination);
-  return { master, dip, loud, room, limit };
+  const all = c.createGain(); all.connect(c.destination);   // everything the player hears passes here once (mixOut: music, voices, the boss video)
+  master.connect(dip); dip.connect(comp); comp.connect(all);
+  loud.connect(limit); room.connect(wet); wet.connect(limit); limit.connect(trim); trim.connect(all);
+  return { master, dip, loud, room, limit, all };
 }
 function hiss(c) { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
 function init() {
@@ -319,6 +320,7 @@ export function volumeIcon() { return vol >= .75 ? 'soundHigh' : vol > 0 ? 'soun
 export function getVolume() { return vol; }
 // The shared audio context (null until the player's first click or key press). Music uses it too.
 export function audioContext() { return ctx; }
+export const mixOut = () => bus?.all || null;
 export function setVolume(v) {
   init(); vol = Math.max(0, Math.min(1, v));
   setLevel();

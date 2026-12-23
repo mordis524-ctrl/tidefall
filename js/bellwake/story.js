@@ -95,13 +95,14 @@ export function village(env,state){
     if(!open)return [title,'',[[item?'Inspect':'Talk','talk']]];
     const close=['Leave','close'];
     if(item)return [title,near.line,[close]];
-    if(words?.who===near)return [title,words.text,[close]];
-    if(story.ending)return [title,keeper?ending[story.ending].line:near.after,[close]];
+    const voice=keeper&&story.free?'else':WHO[near.job];
+    if(words?.who===near)return [title,words.text,[close],voice];
+    if(story.ending)return [title,keeper?ending[story.ending].line:near.after,[close],voice];
     if(keeper&&story.free)return [title,'“I’m Else. All those steps became me. I’d like to stay for breakfast. After that… where do you think my feet should take me?”',
-      [[ending.inn.label,'inn'],[ending.road.label,'road'],close]];
+      [[ending.inn.label,'inn',true],[ending.road.label,'road',true],close],voice];
     if(keeper&&ready())return [title,'The jars are singing in one voice. “Let me out!” Nim grabs the rope. “One ring will do it. But the brass bailiffs will try to bottle her again.”',
-      [['Ring the bell','ring'],close]];
-    return [title,near.line,[close]];
+      [['Ring the bell','ring'],close],voice];
+    return [title,near.line,[close],voice];
   }
   return {update,reset,act,lines};
 }

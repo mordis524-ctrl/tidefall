@@ -12,6 +12,7 @@ import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapon
 import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
+import { bowString } from './looks/bowString.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
 const NO_POSE = {};
@@ -76,7 +77,7 @@ export function createHero(player) {
     markHead(def);
     const mdl = spawnModel(key); if (!mdl) return false;
     mdl.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    player.add(mdl.body); hero.mdl = mdl; hero.key = key; hero.poser = null;
+    player.add(mdl.body); hero.mdl = mdl; hero.key = key; hero.poser = null; hero.string = null;
     paint();
     oldHero(false);   // hide the old code-built hero (keeps the ground ring)
     holdGear();   // weapon glued into the fist by the grip rule, off-hand on the left hand (js/weapons.js)
@@ -172,6 +173,7 @@ export function createHero(player) {
       if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
+      if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
       hero.poser.after();    // Pose Editor corrections on top of everything
     },
   };

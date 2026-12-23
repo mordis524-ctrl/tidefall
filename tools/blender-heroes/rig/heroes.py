@@ -60,6 +60,14 @@ def rogue(m, W, names, lab):
         else: ride(W, u, who, np.where(body)[0])
 
 
+def share(W, u, who, r=.02, times=3):
+    """layers that lie on each other (a sleeve under its gold trim) must move as one: average the weights of everything close by"""
+    ids = np.where(who)[0]; t = cKDTree(u[ids]); near = t.query_ball_point(u[ids], r); n = len(ids)
+    A = sp.csr_matrix((np.concatenate([np.full(len(k), 1 / len(k)) for k in near]), np.concatenate(near), np.r_[0, np.cumsum([len(k) for k in near])]), shape=(n, n)); w = W[ids]; edge = np.ones((n, 1))
+    for _ in range(times): w = A @ w
+    W[ids] = w
+
+
 def belts(m, W, lab, body):
     """every loose piece: eyes on the head, the rest on what is behind it"""
     u = m['u']
@@ -70,7 +78,7 @@ def belts(m, W, lab, body):
 def mage(m, W, names, lab):
     u = m['u']; body = np.isin(lab, BODY['mage'](lab)); c = color(m)
     cloth = (u[:, 1] < .32) & ((c[:, 2] > c[:, 0] * 1.3) | ((c[:, 0] > c[:, 2] * 1.35) & (c[:, 1] > c[:, 0] * .68)))   # blue collar and its gold edge
-    head(W, names, u, .318, .287, keep=cloth); belts(m, W, lab, body); eye = (~body) & (u[:, 1] > .3); W[eye] = np.eye(len(names))[names.index('Head')]
+    head(W, names, u, .318, .287, keep=cloth); belts(m, W, lab, body); share(W, u, (u[:, 1] > .13) & (u[:, 1] < .315) & (np.abs(u[:, 0]) > .06) & (np.abs(u[:, 0]) < .175), .026, 4); eye = (~body) & (u[:, 1] > .3); W[eye] = np.eye(len(names))[names.index('Head')]
 
 
 def ranger(m, W, names, lab):
@@ -96,6 +104,25 @@ def texels(m, tri, size):
     return np.asarray(im) > 0
 
 
+def nightstride(m, im, lab):
+    """the Rogue read as one dark shape from the game camera: slate trousers and sleeves, the teal streak over the crown and down
+    the back, and gloves that cover the fingertips"""
+    from PIL import Image
+    from scipy import ndimage
+    from maps import where, S
+    P, used = where(m['u'][m['inv']], m['uv'], m['t']); big = lambda a: np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize(im.shape[1::-1], Image.BILINEAR), float)[..., None] / 255
+    small = np.asarray(Image.fromarray(im.clip(0, 255).astype(np.uint8)).resize((S, S), Image.LANCZOS), float); x, y, z = np.moveaxis(P, -1, 0); ax = np.abs(x); hi, lo = small.max(2), small.min(2); grey = hi - lo < 15; lum = small @ [.3, .59, .11]
+    spread = lambda q: np.where(used, q, ndimage.maximum_filter(q, 9))
+    trousers = used & (y < .08) & (y > -.40) & (ax < .16) & grey & (lum < 75); sleeves = used & (y > .03) & (y < .325) & (ax > .058) & grey & (lum < 84); cloth = ndimage.gaussian_filter(spread((trousers | sleeves) * 1.), .8)
+    k = big(cloth); l = (im @ [.3, .59, .11])[..., None]; im = im * (1 - k) + k * (l * 1.14 + 12) * np.array([.88, 1.0, 1.19])
+    # the streak starts at the painted one over her right eye and runs back over the crown to the nape
+    hair = used & (y > .345) & (lum < 70) & ((z < .03) | (y > .445)) & ~((small[..., 0] > small[..., 1] * 1.3) & (lum > 24)); back = np.clip((.06 - z) / .13, 0, 1)
+    wave = .0012 * np.sin(y * 90 + z * 40); main = np.exp(-((x + .026 - .012 * back + wave) / (.0085 + .0045 * back)) ** 4); thin = np.exp(-((x - .021 + .006 * back - wave) / .0042) ** 4) * smooth(.02, -.03, z)
+    k = big(ndimage.gaussian_filter(spread(np.maximum(main, thin * .85) * hair), .7)); l = (im @ [.3, .59, .11])[..., None]; im = im * (1 - k) + k * (l * 1.5 + 34) * np.array([.22, 1.12, 1.18])
+    skin = used & (y < .055) & (ax > .185) & (small[..., 0] > 95) & (small[..., 0] > small[..., 2] * 1.15); k = big(ndimage.gaussian_filter(spread(ndimage.binary_dilation(skin, iterations=2) * 1.), .7)); l = (im @ [.3, .59, .11])[..., None]
+    return im * (1 - k) + k * (l * .33) * np.array([1.22, .94, .78])
+
+
 def mend(hero, m, lab, skirt):
     """paint fixes on the texture, for places that were hidden while the model stood still"""
     from PIL import Image
@@ -103,6 +130,7 @@ def mend(hero, m, lab, skirt):
     if hero == 'rogue':       # the top of her trousers is painted like the vest above it; it shows under the hem when she runs
         legs = lab[m['T'][:, 0]] == np.argsort(-np.bincount(lab))[1]; top = texels(m, legs & (m['u'][m['T']][:, :, 1].min(1) > -.12), im.shape[0])
         bad = top & (((r > g * 1.22) & (r > b) & (r < 150) & (np.abs(r - b) < r * .45)) | (lum > 58)); im[bad] = np.clip(lum[bad], 18, 46)[:, None] * [.98, .98, 1.12]
+        im = nightstride(m, im, lab)
     else:                     # the cloth's colors bled onto the trousers under it
         y = m['u'][m['T']][:, :, 1]; bad = texels(m, ~skirt.cloth[m['T']].any(1) & (y.max(1) < skirt.K['top']) & (y.min(1) > (-.235 if hero == 'ranger' else -.33)) & (np.abs(m['u'][m['T']][:, :, 0]).max(1) < .16), im.shape[0])
         if hero == 'ranger':

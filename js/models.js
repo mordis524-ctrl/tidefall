@@ -48,6 +48,7 @@ const MODELS={
     alias:{run:'running',ab_twin:'twin',ab_throw:'throw',ab_step:'step',ab_fall:'fall'},
     abilities:{twinStrike:['ab_twin',.6],venomCloud:['ab_throw',.6],shadowstep:['ab_step',.5],nightfall:['ab_fall',1]}},
   heroRanger:{url:'assets/models/hero_ranger.glb',height:1.8,glow:0x2e2e2e,spellClips:1,ownHold:1,
+    draw:{arrow:'#c98d52',head:'#ffe9a8',clips:{slash:[[0,.16],[.5,.89]],ab_pierce:[[0,.15]],ab_rain:[[0,.17]],ab_volley:[[0,.33]]}},   // when her hand holds the bowstring (js/looks/bowString.js)
     alias:{run:'running',ab_pierce:'pierce',ab_rain:'rain',ab_volley:'volley',ab_quick:'quick'},
     abilities:{piercingShot:['ab_pierce',.7],arrowRain:['ab_rain',.8],quickstep:['ab_quick',.5],starVolley:['ab_volley',1.1]}},
   heroStarweaver:{url:'assets/models/hero_mage.glb',height:1.95,glow:0x2e2e2e,spellClips:1,ownHold:1,hair2:'Hair tips',

@@ -1,6 +1,6 @@
 // Background music. One looping track per zone, played with Web Audio so the loop has no gap.
 // Starts after the player's first click or key press (browsers block sound before that).
-import { audioContext, getVolume, onDuck } from './audio.js';
+import { audioContext, getVolume, mixOut, onDuck } from './audio.js';
 import { DUCK } from './data/sounds.js';
 import { trackFor } from './data/music.js';
 
@@ -36,7 +36,7 @@ async function begin() {
     const buf = await load(track, ctx);
     if (want !== track) return; // the wanted track changed while loading
     if (src) { try { src.stop(); } catch (e) { /* already stopped */ } }
-    if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); dip = ctx.createGain(); gain.connect(dip); dip.connect(ctx.destination); ctxFor = ctx; }
+    if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); dip = ctx.createGain(); gain.connect(dip); dip.connect(mixOut()); ctxFor = ctx; }
     gain.gain.value = 0;
     src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.loopStart = Math.min(track.loopStart, buf.duration - 1); src.loopEnd = buf.duration;
