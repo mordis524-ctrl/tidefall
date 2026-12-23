@@ -4,7 +4,7 @@ import { glowTex, renderer, scene, toonOf } from '../core.js';
 import * as THREE from 'three';
 import { ZONE } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
-import { allFor } from '../data/newLooks.js';
+import { NEW, allFor } from '../data/newLooks.js';
 import { NAMED_MODELS } from '../preloadFoes.js';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
@@ -19,7 +19,7 @@ function wanted() {
     const sum = Object.values(w.mix).reduce((a, b) => a + b, 0);
     for (const t in w.mix) more(t, Math.min(8, Math.ceil(w.count * w.mix[t] / sum) + 1));
     if (w.elites) for (const t in w.eliteMix || {}) more(t, 2);
-  } else if (ZONE.openVale) Object.assign(n, { sailor: 5, archer: 4, skeleton: 3, crab: 3, frostTitan: 1 });   // its biggest camps (js/zones/bellwake.js)
+  } else if (ZONE.openVale) Object.assign(n, NEW.livingCamps ? { sailor: 8, archer: 6, skeleton: 5, crab: 5, frostTitan: 2 } : { sailor: 5, archer: 4, skeleton: 3, crab: 3, frostTitan: 1 });   // its biggest camps (js/zones/bellwake.js)
   else for (const t of ZONE.id === 'emberDepths' ? ['lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute'] : ['sailor', 'archer', 'skeleton', ...(ZONE.id === 'iceCaverns' ? ['frostTitan', 'frostColossus'] : ['crab'])]) more(t, 3);
   if (PARAMS.get('enemy')) more(PARAMS.get('enemy'), 3);
   if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); }

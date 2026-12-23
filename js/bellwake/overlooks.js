@@ -42,7 +42,7 @@ export function overlooks({player,st,toast,enemies,scene},state){
     if(!blend&&at!==stop)reset();
     if(!at&&!blend)return;
     if(at&&!stop){stop=at;toast('Larkglass · Stand still on the gold ring for a view');}
-    const busy=!at||at!==stop||state.event||state.crossing||st.dodge||st.jump||enemies.some(e=>!e.dead);
+    const busy=!at||at!==stop||state.event||state.crossing||st.dodge||st.jump||enemies.some(e=>!e.dead&&!e.calm);
     if(busy||Math.hypot(x-eye.x,z-eye.z)>.015){
       delay=0;if(age>0)leaving=true;
     }else if(!leaving&&(delay+=dt)>.48){

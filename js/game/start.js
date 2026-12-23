@@ -20,7 +20,7 @@ import { coop } from '../coop/state.js';   // CO-OP
 import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
-  st, startGame, startWave, stones, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
+  st, poof, clearAim, startGame, startWave, stones, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
   updateHud, updatePickups, updateScenery, updateWater, visuals, warmFight, WAIT, weaponLooks, keepShaders } from './index.js';
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
@@ -33,7 +33,9 @@ G.vale=ZONE.openVale?(await import("../bellwake/vale.js")).createVale({scene,pla
   hero:()=>G.hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
-  shake(v){G.shake=Math.max(G.shake,v);},soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
+  shake(v){G.shake=Math.max(G.shake,v);},puff:(x,z)=>poof(x,z,1),clearAim, // STRANGE:
+  gold(n=0){if(n){st.gold=Math.max(0,st.gold+n);$('gold').textContent=st.gold+' gold';G.saveSoon=true;}return st.gold;}, // STRANGE: the honest thief
+  soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
   weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
   bar(e,name,marks=[]){if(G.boss)return;G.barFoe=e||null;/* GLASS TIDE: whose bar it is */const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
     b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';

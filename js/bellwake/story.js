@@ -1,4 +1,6 @@
 import {paint as p,dist} from '../zones/bellwake.js';
+import {LINES} from '../data/lines/index.js';
+import {choose,heard,lineFor,picked,say} from '../story/facts.js';
 
 export const square=[-40,44];
 export const folk=[
@@ -27,18 +29,19 @@ export function village(env,state){
   const story=state.story={met:new Set(),read:new Set(),pack:null,ending:null,free:false,seen:false};
   let near=null,open=false;
   const distance=at=>dist(player.position.x,player.position.z,at);
-  // The answer about Else is kept on the hero (hero.vale.else = 'inn' or 'road'): it is still true after leaving,
-  // after a reload and after Orison falls. The hero can arrive later than the zone, so this also runs in update().
-  let known=null;
+  // The answer about Else is kept on the hero (story.picks['bellwake.else'], js/story/facts.js): it is still true after
+  // leaving, after a reload and after Orison falls. The hero can arrive later than the zone, so this also runs in update().
+  let known=null,words=null;
+  const ELSE='bellwake.else',WHO={baker:'pella',cobbler:'wick',keeper:'nim'};
   function recall(){
     const hero=env.hero?.();if(!hero||hero===known)return;
     if(known){story.ending=null;story.free=false;}   // another hero on the same page
-    known=hero;const kept=hero.vale?.else;
-    if(Object.hasOwn(ending,kept)){story.ending=kept;story.free=true;}
+    known=hero;const kept=picked(hero,ELSE);
+    if(kept&&Object.hasOwn(ending,kept)){story.ending=kept;story.free=true;}
   }
   function reset(){
     open=false;near=null;story.pack=null;
-    if(state.won&&!env.hero?.()?.vale?.else){
+    if(state.won&&!picked(env.hero?.(),ELSE)){
       story.met.clear();story.read.clear();
       story.free=story.seen=false;story.ending=null;
     }
@@ -58,16 +61,21 @@ export function village(env,state){
       }
     }
     if(!story.seen&&d<11){story.seen=true;banner('Twicewelcome');}
-    const safe=!state.won&&!state.event&&!state.crossing&&!env.st.dead&&!enemies.some(e=>!e.dead);
+    const safe=!state.won&&!state.event&&!state.crossing&&!env.st.dead&&!enemies.some(e=>!e.dead&&!e.calm);
     const npc=safe&&[...folk,...letters].find(n=>distance(n.at)<2.65);
     if(npc!==near){near=npc;open=false;}
   }
   function act(id){
-    if(!near||distance(near.at)>=2.65||env.st.dead||enemies.some(e=>!e.dead)||state.won)return;
-    if(id==='close'){open=false;return;}
+    if(!near||distance(near.at)>=2.65||env.st.dead||enemies.some(e=>!e.dead&&!e.calm)||state.won)return;
+    if(id==='close'){open=false;words=null;return;}
     if(id==='talk'){
       open=true;
-      (folk.includes(near)?story.met:story.read).add(near);sfx('coin');return;
+      (folk.includes(near)?story.met:story.read).add(near);sfx('coin');
+      // Everyone remembers what you decided, and brings it up in their own words.
+      const hero=env.hero?.(),line=story.ending&&WHO[near.job]&&hero?lineFor(LINES,hero,WHO[near.job],{zone:'bellwake'}):null;
+      words=line&&{who:near,text:say(line,hero)};
+      if(line){heard(hero,line);env.save?.();}
+      return;
     }
     if(!open||near!==folk[2]||!ready()||story.ending)return;
     if(id==='ring'&&!story.free&&!story.pack){
@@ -75,7 +83,7 @@ export function village(env,state){
       story.pack=[spawn('crab',-40,48,2,true),spawn('crab',-44,49,2,false),spawn('crab',-36,49,2,false)];
       sfx('telegraph');banner('The brass bailiffs');toast('Break the bell’s spell · Stay in the square');
     }else if(story.free&&Object.hasOwn(ending,id)){
-      story.ending=id;const hero=env.hero?.();if(hero){(hero.vale??={}).else=id;env.save?.();}
+      story.ending=id;const hero=env.hero?.();if(hero){choose(hero,ELSE,id);env.save?.();}
       sfx('reveal5');banner(ending[id].title);reward(gift,...square);
     }
   }
@@ -87,6 +95,7 @@ export function village(env,state){
     if(!open)return [title,'',[[item?'Inspect':'Talk','talk']]];
     const close=['Leave','close'];
     if(item)return [title,near.line,[close]];
+    if(words?.who===near)return [title,words.text,[close]];
     if(story.ending)return [title,keeper?ending[story.ending].line:near.after,[close]];
     if(keeper&&story.free)return [title,'“I’m Else. All those steps became me. I’d like to stay for breakfast. After that… where do you think my feet should take me?”',
       [[ending.inn.label,'inn'],[ending.road.label,'road'],close]];
