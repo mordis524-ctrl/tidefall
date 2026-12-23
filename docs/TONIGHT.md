@@ -169,7 +169,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Do:**
 1. **Trees never shrink again.** The petal window: petals around a covered hero fade softly, the rest of the tree stays. Windows open for the hero, the friend, and enemies already fighting. The tested code is in the file.
 2. **No boss or world boss in a tree area, ever.** Clear 18 m around each giant's home and patrol (js/bellwake/vale.js, js/data/valeGiants.js). Put the removed trees somewhere else, so the forest looks as full.
-3. **Enemies are already standing there,** placed at 28 m, doing something: resting, guarding, walking. They notice you at 10 m. Travel, doors and bells must ignore calm enemies.
+3. **Enemies are already standing there,** placed at 28 m, doing something: resting, guarding, walking. They notice you at 10 m. Travel, doors and bells must ignore calm enemies. Decided: rarely, two enemy groups are already fighting each other, or villagers are under attack. Nobody wins until a hero steps in. Pick-a-side stories come later, with job 21.
 4. **Rare events** (js/data/strangeThings.js, js/strange/): first Rain Going Up, The Lantern Walk, The Honest Thief, then Everyone Stops.
 5. **The callout:** a huge on-screen shout with the punch of a fighting game's finishing call, in our own letters and sound: Rare Event, Ultra Rare Event, Legendary Rare Event. Each level bigger and louder. Common events stay quiet, and so does the blue butterfly.
 
