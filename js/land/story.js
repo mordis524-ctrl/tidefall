@@ -86,7 +86,7 @@ export function createStory(env,land,H,views,told,rooms=null){
   // ---- who keeps a shop here: the one shop window of the game (js/data/stalls.js) ----
   function shop(p){
     const s=STALLS[p.id];if(!s||!know(hero,s.when,{zone:land.id}))return null;
-    return {ask:s.ask,sign:(s.opens==='wares'?newOnStall(hero,p.id,{zone:land.id}):hasNews({...hero,inv:st.inv,eq:st.eq},s.opens))?s.opens:null,open:line=>env.game.openStall(p,s,line)};
+    return {ask:s.ask,sign:(s.opens==='wares'?newOnStall(hero,p.id,{zone:land.id}):hasNews({...hero,inv:st.inv,eq:st.eq},s.opens))?s.opens:null,open:line=>import('../game/shops.js').then(m=>m.openStall(p,s,line))};
   }
 
   // ---- the hero of this visit ----
