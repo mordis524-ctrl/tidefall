@@ -3,6 +3,7 @@
 // The friend in a co-op game draws the same (share.mark in js/coop/sharedLooks.js): only p and the plain numbers in o get there.
 import * as T from 'three';
 import { NEW } from '../data/newLooks.js';
+const OVER8 = ['next', 'leftBehind'];   // these are on without the switch
 import { INK, createPaint, paintSamplesOf } from '../fx/paintKit.js';
 import { dimDrops } from '../rares/rareLooks.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -118,7 +119,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
   };
   let isMarked=()=>true;
   return {
-    show(kind,p,o={}){if(NEW.markLooks)S[kind]?.({x:p.x,z:p.z,...(p.yaw!=null?{yaw:p.yaw}:{})},o);},
+    show(kind,p,o={}){if(NEW.markLooks||OVER8.includes(kind))S[kind]?.({x:p.x,z:p.z,...(p.yaw!=null?{yaw:p.yaw}:{})},o);},
     watch(f){isMarked=f;},
     dim(){if(NEW.markLooks)dimDrops();},
     // one of each paint for the loading screen (js/game/warmFight.js)

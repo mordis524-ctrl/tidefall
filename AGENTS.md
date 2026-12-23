@@ -91,7 +91,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - **Everything recolorable (owner, Dec 20).** No baked-in colors on assets, effects, enemies, bosses or attacks. Colors come from data (a palette or a `colors`/tint setting), so one asset can be reused with a new look: black icicles with a purple tint for a dark cave, a fire attack turned frost blue, a boss in a new zone's colors. Keep enemy danger telegraphs in their own color range that player dyes can't use.
 
 ## Quality and usage rules (owner requirements)
-- **Quality bar: 9 out of 10.** Every task needs a clear finish line (what "done" looks like). Aim for 9/10 against that finish line, not endless polish.
+- **Quality bar: aim for 9 out of 10; over 8 from a blind second scorer may go live (the owner, Dec 23).** Every task needs a clear finish line (what "done" looks like). Aim for 9/10 against that finish line, not endless polish.
 - **Max 2 attempts per problem.** If something still isn't right after 2 tries, stop, write it in HANDOFF.md under "Needs owner review", and move to the next task.
 - **Test only what you changed.** Do a first test of your own change, plus a quick check that the game loads with no console errors. Don't re-test systems you didn't touch. The owner does the real playtesting.
 

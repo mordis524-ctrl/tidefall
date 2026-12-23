@@ -15,7 +15,8 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 9. **If this chat gets long,** bring this page up to date, then tell the owner to start a fresh chat with the same prompt.
 
 ## Rules for every job
-- **9 out of 10 or better goes live.** Look at real pictures from the game camera and close up before scoring. For anything about looks, a second helper or the lead scores it too, without seeing the first score. The lower number counts. Two tries, then it stays on a test link with a note why.
+- **New from the owner, Dec 23, 7:09 AM: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game."** So: aim for 9, and anything the blind scorer puts over 8 goes live. 8 or under stays on a test link.
+- **9 out of 10 or better goes live.** (Old line, replaced by the one above; how to score still counts.) Look at real pictures from the game camera and close up before scoring. For anything about looks, a second helper or the lead scores it too, without seeing the first score. The lower number counts. Two tries, then it stays on a test link with a note why.
 - **Every new look has an off switch** (`NEW` in js/data/newLooks.js, `?old=name` shows the old one). Old looks stay in the game.
 - **No stand-ins live.** Work that waits for a model or for the owner's play test stays behind a link.
 - **Co-op must keep working:** the host decides, the friend is told (`coop.tell`, `share`, `mirror`). Run `node tools/coop/rules.mjs` and `node tools/coop/looks.mjs` after any job that touches fights. Raise `COOP.build` when messages change.
