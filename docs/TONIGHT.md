@@ -33,13 +33,13 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | # | Job | Wave | Waits for | State | Score | Notes |
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
-| 2 | Health bar and Bag | 1 | 1 | building | 8.5 | second try running. See it now: ?play&stones&lvl=24&new=glassTide |
+| 2 | Health bar and Bag | 1 | 1 | test link | 8.5 | two tries used. Bag, hover card and Pets 8.5, boss bar 8, Skills and Looks 7.5, Minions 7. Holding it back: lotuses behind words on the tabs, dim locked skill icons, boss shout across the boss. ?play&stones&lvl=24&new=glassTide |
 | 3 | Night title screen | 1 | 1 | building |  | helper, branch job3-title |
 | 4 | Mage, Rogue and Ranger | 1 | 1 | building |  | helper, branch job4-heroes |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building |  | helper, branch job5-hits |
 | 6 | Boss rules, the door, entrances | 1 | 5 | building |  | lead has done: the Blender door (tools/atelier/boss_door.py, 9.2 by the lead), boss growth and resistance data (js/data/bossRules.js). Helper starts when a place is free |
 | 7 | Zone titles | 1 | 3 | waiting | | |
-| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | building |  | lead, branch job8-vale. Petal window, living camps, four rare events and the shout work; second try on their looks. ?play&zone=bellwake&new=petalWindow,livingCamps,strangeThings&strange=lanternWalk |
+| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). On test links after two tries: petal window 7 (bare branches in the gap), Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=petalWindow,strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
@@ -69,6 +69,9 @@ Lead: add questions here with the default you used. He can change any of them.
 | Merge the nine kinds of money down to four? | No, leave it alone and write a plan | 20 |
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
+| Glass Tide (health bar and Bag) scored 8.5, not 9. Turn it on anyway, like the trees? | No, test link only | 2 |
+| The petal window and the rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
+| The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
 ---
