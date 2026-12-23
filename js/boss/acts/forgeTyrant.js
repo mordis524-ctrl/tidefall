@@ -1,7 +1,9 @@
 // THE FORGE TYRANT. Entrance: he is at his anvil with his back to you, hammering. He stops, turns, and brings the hammer down on the
 // floor: every tile lights in a wave that runs out from him. Death: his fire is spent. He raises the hammer once more, the furnace in
 // his chest flares, then goes out, and he cools to black iron from the feet up. He stays standing: a statue with one last ember.
+import { ACTS } from '../../data/bossEntrances.js';
 import { pieces } from './shards.js';
+import { forgeFire } from './props.js';
 
 const HOT = [2.6, 1.15, .28];
 
@@ -15,21 +17,35 @@ function anvil(S) {
   return g;
 }
 
+// The fire balls in his elbows are one flat color, which shows when the camera is close: here they get a crust, cracks and light from above
+function shadeElbows(S) {
+  const was = []; S.e.mdl.body.traverse(o => {
+    if (!o.isMesh || o.userData.ol || o.isInstancedMesh || !o.material || o.material.map || o.material.isShaderMaterial) return; const old = o.material, m = old.clone(), hook = old.onBeforeCompile; was.push([o, old, m]);
+    m.onBeforeCompile = (sh, r) => { hook?.call(m, sh, r); sh.vertexShader = 'varying vec3 eB;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n eB=position;');
+      sh.fragmentShader = `varying vec3 eB; float eh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);} float en(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eh(i),eh(i+vec2(1,0)),f.x),mix(eh(i+vec2(0,1)),eh(i+vec2(1,1)),f.x),f.y);}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', `if(abs(eB.x)>1.3){ vec3 n=normalize(vec3(abs(eB.x)-1.94,eB.y-1.98,eB.z+.16)); vec2 q=n.zy*3.4+n.x*1.7; float a=en(q)*.6+en(q*2.3+4.)*.4, crack=1.-smoothstep(.02,.1,abs(a-.5)); float l=.5+.5*n.y;
+        vec3 k=mix(vec3(.03,.008,.02),vec3(.17,.045,.04),smoothstep(.35,.95,l)); k=mix(k,vec3(.4,.06,.01),.55*smoothstep(.6,.1,l)); outgoingLight=mix(k,mix(vec3(.9,.2,.02),vec3(1.2,.42,.06),1.-l),crack); }\n#include <opaque_fragment>`); };
+    m.customProgramCacheKey = () => 'bossElbow' + (old.customProgramCacheKey?.() || ''); o.material = m;
+  });
+  return () => { for (const [o, old, m] of was) { if (o.material === m) o.material = old; m.dispose(); } was.length = 0; };
+}
+const CAPE = ['cape0', 'cape1', 'cape2', 'cape3'], HEM = ['cape0b', 'cape1b', 'cape2b', 'cape3b'];
+
 export function enter(S) {
-  const { THREE, sat, smooth, e } = S, first = S.first, hot = new THREE.Color(...HOT), hit = 3.2, face = S.toHero(), F = S.floor();
-  const block = S.add(anvil(S)); block.position.set(S.at.x + .1, S.y0, S.at.z - 2.75); block.rotation.y = .1;
-  const strike = n => () => { const y = S.y0 + 2.2; S.sfx('anvil', { volume: .8 + n * .12 }); S.shake(.14 + n * .05); for (let i = 0; i < 2; i++) S.burst(S.at.x + .1, y, S.at.z - 2.6, hot, 18 + n * 6); block.userData.work.material.color.setRGB(3.2, 2, .9); };
+  const { THREE, sat, smooth, e } = S, first = S.first, hot = new THREE.Color(...HOT), hit = 3.2, face = S.toHero(), F = S.floor(), HOME = 1.85, undress = shadeElbows(S);   // HOME = he works a little way out from the forge, so that the anvil stands free of it
+  const fire = forgeFire(S, 5.9, 3.45), G = ACTS.emberTyrant.forge; fire.m.position.set(G[0], S.groundY(G[0], G[1]), G[1]);
+  const block = S.add(anvil(S)); block.position.set(S.at.x + .75, S.y0 - .55, S.at.z - 2.75 + HOME - .3); block.rotation.y = .1;
+  const strike = n => () => { const y = S.y0 + 1.75; S.sfx('anvil', { volume: .8 + n * .12 }); S.shake(.14 + n * .05); for (let i = 0; i < 3; i++) S.burst(S.at.x + .8 + i * .3, y + i * .2, S.at.z - 2.75 + HOME - .5, hot, 26 + n * 8); block.userData.work.material.color.setRGB(3.2, 2, .9); };
   const at = [.4, 1.05, 1.7];
   // the wave of light over the floor: each tile lights when the ring reaches it, for a moment
   function wave() {
-    const t0 = F.now(); S.sfx('forgeWave'); F.tiles.forEach((k, i) => { const d = Math.hypot(k.x - S.at.x, k.z - S.at.z - 2); F.glow(i, t0 + d * .034, .34 + d * .012); });
-    S.shake(.8); S.sfx('slam', { big: true, echo: .5, duck: 1 }); S.burst(S.at.x, S.y0 + .5, S.at.z + 3, hot, 46); S.ring(S.at.x, S.at.z + 2.6, .5, 12, new THREE.Color(2.2, .8, .2), .8, S.y0 + .2);
+    const t0 = F.now(); S.sfx('forgeWave'); F.tiles.forEach((k, i) => { const d = Math.hypot(k.x - S.at.x, k.z - S.at.z - 2 - HOME); F.glow(i, t0 + d * .034, .34 + d * .012); });
+    S.shake(.8); S.sfx('slam', { big: true, echo: .5, duck: 1 }); S.burst(S.at.x, S.y0 + .5, S.at.z + 3 + HOME, hot, 46); S.ring(S.at.x, S.at.z + 2.6 + HOME, .5, 12, new THREE.Color(2.2, .8, .2), .8, S.y0 + .2);
   }
   if (first) S.cue('melee', at[0]); else S.cue('E', hit - 3);
   return {
     camera: [
-      [0, [6.6, 2.3, .9], [-.3, 2.5, -1.7]], [1.95, [5.6, 1.9, 2.2], [-.2, 2.6, -1.4]], [2.6, [1.9, 1.4, 7.4], [0, 3.1, 0]],
-      [3.2, [2.2, 1.25, 8.6], [0, 2.8, 0]], [3.8, [1.9, 2.3, 11.4], [0, 2.4, 1]], [4.6, [1.7, 2.1, 10.8], [0, 2.6, .6]],
+      [0, [6.9, 2.2, -.05], [-.2, 2.3, .25]], [1.95, [6.3, 1.95, .5], [-.2, 2.35, .45]], [2.6, [1.9, 1.4, 9.2], [0, 3.1, 1.85]],
+      [3.2, [2.2, 1.25, 10.3], [0, 2.8, 1.85]], [3.75, [1.8, 1.9, 11.3], [0, 2.5, 2.6]], [4.6, [1.5, 1.75, 10.1], [0, 2.7, 2.4]],
     ],
     events: [
       [at[0], strike(0)], [at[0] + .1, () => S.cue('melee', at[1] - at[0] - .1)], [at[1], strike(1)], [at[1] + .1, () => S.cue('melee', at[2] - at[1] - .1)], [at[2], strike(2)],
@@ -38,12 +54,13 @@ export function enter(S) {
       [hit, wave], [hit + .5, () => S.cue('roar', .5)],
     ],
     update(t, dt) {
-      const w = block.userData.work.material.color; w.lerp(new THREE.Color(2.1, .85, .2), Math.min(1, dt * 5));
-      const turn = first ? smooth((t - 2.05) / .6) : 1; S.put(0, first ? -.35 + .35 * turn : 0, 0, Math.PI + (face - Math.PI) * turn);
-      if (first && t > 3.4) block.position.y = S.y0 - 3 * smooth((t - 3.4) / .9);   // the anvil sinks into the floor: it must not stand in the fight
+      const w = block.userData.work.material.color; fire.tick(t); w.lerp(new THREE.Color(2.1, .85, .2), Math.min(1, dt * 5));
+      const turn = first ? smooth((t - 2.05) / .6) : 1; S.put(0, HOME, 0, Math.PI + (face - Math.PI) * turn);
+      if (first && t > 3.4) block.position.y = S.y0 - .55 - 3 * smooth((t - 3.4) / .9);   // the anvil sinks into the floor: it must not stand in the fight
       else if (!first) block.position.y = S.y0 - 6;
     },
-    end() { S.put(0, 0, 0, face); S.cue(null); },
+    after(t) { if (first) { const k = 1 - smooth((t - 1.9) / .4); CAPE.forEach((n, i) => S.turn(n, 1, 0, 0, k * (.12 + (i % 2) * .22))); HEM.forEach((n, i) => S.turn(n, 1, 0, 0, k * (.3 - (i % 2) * .45))); } S.folds(CAPE, t, .2, .09); S.folds(HEM, t + .5, -.24, .16); },
+    end() { undress(); S.put(0, HOME, 0, face); S.cue(null); },
   };
 }
 

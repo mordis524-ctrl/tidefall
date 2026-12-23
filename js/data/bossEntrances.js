@@ -29,7 +29,7 @@ export const RETRY = { seconds: 2, potions: 2 };
 export const ACTS = {
   captain:     { act: 'captain', seconds: 4.6, from: 3.05, name: 3.25, die: 5.2 },
   iceTroll:    { act: 'iceGiant', seconds: 4.6, from: 3, name: 3.4, die: 5 },
-  emberTyrant: { act: 'forgeTyrant', seconds: 4.6, from: 3, name: 3.4, die: 5.2 },
+  emberTyrant: { act: 'forgeTyrant', seconds: 4.6, from: 3, name: 3.4, die: 5.2, forge: [0, -14.6] },   // forge = where the fire behind him is, in the zone
 };
 // The names. Colors only; the letters are baked by tools/boss-names.py. style picks how js/boss/nameArt.js paints them.
 export const NAME_LOOK = {

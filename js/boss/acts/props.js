@@ -50,8 +50,8 @@ export function forgeFire(S, w, h) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.ShaderMaterial({ toneMapped: false, uniforms: { t: { value: 0 }, power: { value: 1 } },
     vertexShader: 'varying vec2 p; void main(){ p=vec2(uv.x-.5,uv.y); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec2 p; uniform float t,power; ${NOISE} void main(){ vec2 q=vec2(p.x*7.5,p.y*2.6); q.x+=.55*(n(vec2(q.x*.8,q.y*1.6-t*1.9))-.5)*(.4+p.y*2.); float a=n(vec2(q.x*1.05,q.y*1.15-t*1.5)), b=n(vec2(q.x*2.6+5.,q.y*2.3-t*2.6)), c=n(vec2(q.x*6.,q.y*4.6-t*3.6));
-      float heat=(a*.55+b*.3+c*.15)*1.25+.62-p.y*1.28-pow(abs(p.x)*2.,4.)*.35; heat*=power;
-      vec3 k=vec3(.07,.012,.03); k=mix(k,vec3(.32,.03,.03),smoothstep(.12,.34,heat)); k=mix(k,vec3(.82,.13,.02),smoothstep(.36,.5,heat)); k=mix(k,vec3(1.05,.4,.04),smoothstep(.56,.68,heat)); k=mix(k,vec3(1.25,.82,.24),smoothstep(.8,.94,heat)); k=mix(k,vec3(1.5,1.3,.8),smoothstep(1.1,1.35,heat));
+      float heat=(a*.55+b*.3+c*.15)*1.25+.5-p.y*1.2-pow(abs(p.x)*2.,4.)*.35; heat*=power;
+      vec3 k=vec3(.07,.012,.03); k=mix(k,vec3(.32,.03,.03),smoothstep(.12,.34,heat)); k=mix(k,vec3(.82,.13,.02),smoothstep(.36,.5,heat)); k=mix(k,vec3(1.05,.4,.04),smoothstep(.56,.68,heat)); k=mix(k,vec3(1.1,.66,.13),smoothstep(.82,.96,heat)); k=mix(k,vec3(1.2,.95,.45),smoothstep(1.2,1.45,heat));
       gl_FragColor=vec4(k,1.);
       #include <colorspace_fragment>
     }` }));
