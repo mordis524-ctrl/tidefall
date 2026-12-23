@@ -1,5 +1,5 @@
 import {open} from './harness.mjs';
-const [,,q,out,w='1280',h='720',extra='']=process.argv; const g=await open('/home/claude/tf-job7-zonetitles',q,{w:+w,h:+h});
+const [,,q,out,w='1280',h='720',extra='']=process.argv; const g=await open(new URL('../../../',import.meta.url).pathname,q,{w:+w,h:+h});
 const st=()=>g.p.evaluate(()=>({t:tfZoneTitle?.state(),load:!!document.getElementById('load')&&document.getElementById('load').style.opacity}));
 try{ let shot=false,t0=Date.now();
  for(let i=0;i<900;i++){ const s=await g.p.evaluate(()=>{window.__draw=true;window.__pump(1);return globalThis.tfZoneTitle?.state();}); 

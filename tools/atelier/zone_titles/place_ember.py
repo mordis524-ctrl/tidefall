@@ -16,7 +16,7 @@ def build(samples):
     e,i,dx,dy,N=q.cells(.55,8,1,1.15); rng=np.random.default_rng(3); tn=rng.random(N)[i]; ok=q.m>127; high=(np.bincount(i[ok],up[ok],N)/np.maximum(np.bincount(i[ok],None,N),1))[i]; crust=((high+.5*(tn-.5)>.80)&(tn>.30))*step(.022,.05,e)*step(.03,.06,q.din); crust=cv2.GaussianBlur(crust.astype(np.float32),(0,0),1.3); k=crust[...,None]
     cv=np.clip(.30+.4*(tn-.7)+.4*(f-.5)+.35*np.exp(-((e-.06)/.02)**2),0,1); rock_=ramp(cv,even('240a1c 45142a 74263a a84038 e87a3c ffc070'))
     H=pillow(q,.2)*.7+crust*.05+.02*f*crust+.02*n-.012*sw
-    face=sheet_mat('molten',rock_*k+lava*(1-k)*.22,H,rough=np.clip(.30+.3*crust,0,1),spec=.5,glow=np.clip((1-crust)*(.78+.2*hot),0,1),glow_col=lava,bump=.9,coat=.4)
+    face=sheet_mat('molten',rock_*k+lava*(1-k)*.22,H,rough=np.clip(.30+.3*crust,0,1),spec=.5,glow=np.clip((1-crust)*(.78+.2*hot),0,1),glow_col=lava,bump=.9,coat=.15)
     rn=q.noise(3.2,4,seed=7); e2,i2,ex,ey,n2=q.cells(.34,4); r3=np.random.default_rng(9); t2=r3.random(n2)[i2]; tx,ty=(r3.normal(size=n2)*.5)[i2],(r3.normal(size=n2)*.5)[i2]; hotline=np.exp(-(q.dout/.026)**2)
     rv=np.clip(.40+.26*(t2-.5)+.25*(rn-.5)+.16*(ty+tx*-.5)+.10*(q.v-.5),0,1); rc=ramp(rv,even('150a26 2a1840 46305e 6e4a72 a87c86 f2c49a')); rc=rc*(1-hotline[...,None])+hexc('ff7a1a')*hotline[...,None]
     rim=sheet_mat('basaltrim',rc,.05*step(0,.04,e2)+(tx*ex+ty*ey)*.22+.015*rn,rough=.42,spec=.55,glow=np.clip(hotline*.9,0,1),bump=1.)
@@ -24,7 +24,7 @@ def build(samples):
     obs=[solid('front',q,-.10,.27,.04,face,0,3,.008),solid('rim',q,-.44,.22,.085,rim,.115,2,.006),solid('back',q,-1.05,-.2,.07,back,.27,2,.008)]
     obs.append(drips(LT,q)); shore(); falls(); lava_sea()
     model('blender/cinder_snail_game.glb',(6.0,LAVA+.18,2.0),1.35,yaw=-.75); model('blender/enemies/basalt_brute.glb',(-6.15,LAVA+.18,1.7),1.75,yaw=.5)
-    sun('key',(-.5,.8,.7),'ffe2c4',2.5,.15); area('low',(0,LAVA+.15,3.2),(0,.6,0),'ff6a1a',36,13,1.6); area('behind',(0,2.4,-4),(0,.4,0),'ff7a28',200,11,3); area('gleam',(-3.2,3.6,7),(0,-.2,0),'ffe0b0',230,1.5); area('cool',(-8,5,3),(0,0,0),'8a7aff',190,4); area('cool2',(8,5,3),(0,0,0),'8a7aff',120,4)
+    sun('key',(-.5,.8,.7),'ffe2c4',2.5,.15); area('low',(0,LAVA+.15,3.2),(0,.6,0),'ff6a1a',36,13,1.6); area('behind',(0,2.4,-4),(0,.4,0),'ff7a28',200,11,3); area('gleam',(-3.2,3.6,7),(0,-.2,0),'ffe0b0',110,1.5); area('cool',(-8,5,3),(0,0,0),'8a7aff',190,4); area('cool2',(8,5,3),(0,0,0),'8a7aff',120,4)
     return dict(sheet=q,obs=obs,fog=('5c1f4a',5,40,.62),aura=('12061f',.86,.35),exposure=.95,sweep=sweep)
 def drips(LT,q):
     """A few thick drops that run over the rim and hang from the lowest places."""
@@ -77,7 +77,7 @@ def falls():
         strand=.5+.5*np.sin(A*w*7.5/ (1 if z>-15 else 1.4)+n1*9+no); round_=np.sqrt(np.clip(1-A**2,0,1))
         X=x+A*w*wide+.10*w*(n1-.5)*down; Y=top+.12+.10*round_-(1-np.sqrt(np.clip(1-np.clip((T-.04)/.14,0,1)**2,0,1)))*.35*(T<.18)-down*ln_*(1-0*T); Y=np.where(T<.14,top+.12+.16*round_-.35*(1-np.sqrt(np.clip(1-(T/.14)**2,0,1))),top+.12-.35+.16*round_*(1-down)-down*(ln_-.35))
         Z=z-back*2.2+np.where(T<.14,0,.35*np.minimum(down*5,1)**.6)+round_*r*(.75+.45*down)+.20*w*(strand-.5)*np.minimum(down*4,1)
-        v=.20+.42*round_**1.2+.42*(strand-.5)+.70*(n2-.5)+.25*(n1-.5)+.26*down**5+.12*np.exp(-((T-.13)/.05)**2); col=lin(ramp(np.clip(v,0,1),even('a81808 e23a0a fc6a10 ff9c1c ffcf40 fff4b0')).astype(float)); I=np.arange(nu*nv).reshape(nv,nu); F=np.stack([I[1:,:-1],I[1:,1:],I[:-1,1:],I[:-1,:-1]],-1).reshape(-1,4)
+        v=.20+.42*round_**1.2+.42*(strand-.5)+.70*(n2-.5)+.25*(n1-.5)+.10*down**5+.12*np.exp(-((T-.13)/.05)**2); col=lin(ramp(np.clip(v,0,1),even('a81808 e23a0a fc6a10 ff9c1c ffcf40 fff4b0')).astype(float)); I=np.arange(nu*nv).reshape(nv,nu); F=np.stack([I[1:,:-1],I[1:,1:],I[:-1,1:],I[:-1,:-1]],-1).reshape(-1,4)
         mesh('fall',np.stack([X,Y,Z],-1).reshape(-1,3),F,col.reshape(-1,3),m,True,np.clip(.62+.45*v,0,1.05).ravel())
         g=np.random.default_rng(40+no); kit_=[]; P=[];R=[]      # froth at the foot
         for j in range(46): u=g.normal()*.62; P.append((x+u*w*1.35,LAVA+.02+.16*g.random()*np.exp(-u*u),z+r*1.55+g.uniform(-.25,.75)*w)); s=(.13+.24*g.random()**2)*w*np.exp(-.35*u*u); R.append((s*1.25,s*.8,s))
