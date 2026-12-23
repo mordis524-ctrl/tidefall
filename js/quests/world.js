@@ -158,7 +158,7 @@ export function createQuests(o){
     if(moved||ev.length){save();refresh();}
   }
   const view=id=>sceneFor(book,hero,id,now());
-  function stop(){talk.close();called.clear();with_=null;calm=.25;}
+  function stop(){talk.close();called.clear();if(with_&&!waiting.some(e=>e.type==='fight'))held.delete(with_.id);with_=null;calm=.25;}
   // After a talk: the moments one after the other, then the fight.
   function flush(){
     const list=waiting;waiting=[];if(!list.length)return;
