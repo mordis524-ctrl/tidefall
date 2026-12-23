@@ -21,7 +21,7 @@ export function createMoonState({ land, renderer, scene, root, hero, get, set, e
     const u = old.bay?.uniforms, B = mix(land.bay, A?.bay); if (u) { u.dome.value = sky.texture; for (const k of ['deep', 'mid', 'shallow', 'glow', 'foam', 'moonlit', 'path']) u['c_' + k].value.copy(screen(B[k])); }
     extras?.show?.('lampBoats', A ? A.lamps : true); extras?.show?.('redRope', A ? A.redRope : true); light(A); set({ sky, rope });
   }
-  const told = () => { const p = hero()?.story?.picked?.['redmoon.moon']; return p === 'free' || p === 'hold' ? p : 'red'; };
+  const told = () => { const p = hero()?.story?.picks?.['redmoon.moon']; return p === 'free' || p === 'hold' ? p : 'red'; };
   return {
     get state() { return state; }, apply, sunrise() { dawn = { t: 0, turned: false }; },
     update(dt, camera, inside) {

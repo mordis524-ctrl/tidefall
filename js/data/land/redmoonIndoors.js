@@ -9,7 +9,7 @@
 import {inside} from './redmoonRooms.js';
 import {QUESTS} from '../quests/redmoon/index.js';
 import {AT} from '../quests/redmoon/places.js';
-export const OFF=['redmoon.justForNow'];      // the dungeon under Stairwater
+export const OFF=[];
 
 const R='redmoon.',q=(id,s)=>({quest:[R+id,s]}),any=(...w)=>({any:w}),not=w=>({not:w}),both=(...w)=>not(any(...w.map(not)));
 const steps=(id,...s)=>any(...s.map(x=>q(id,x)));
@@ -44,11 +44,14 @@ export const HOMES={
   dora:[{when:any(waits('fridayPlate'),q('fridayPlate','on')),...I('mendery','counter')}],
   oskar:[{when:any(waits('oneLetter'),q('oneLetter','on')),...I('mendery','piano'),face:-1}],
   // ---- the Fair Chance: once he has been back to class, or has decided not to, he keeps the house ----
-  merry:[{when:q('absent','done'),...I('fairChance','merry'),face:.4}]
+  merry:[{when:q('absent','done'),...I('fairChance','merry'),face:.4}],
+  // ---- the checkroom under the market: he looks out of his window until you've been checked in ----
+  latch:[{when:steps('justForNow','small','heavy','animals','longTerm','drawer','door','hoist'),...I('check.counter','latch')},{when:q('justForNow','counter'),...I('check.hoist','latch')}],
+  tibby:[{when:q('justForNow','animals'),...I('check.animals','tibby'),face:.3},{when:q('justForNow','counter'),...by(I('check.hoist','latch').at,2.5,.9,-.5)}]
 };
 export const STEPS={
   'stayDown/fight':I('countHouse','fighterA').at,'stayDown/count':I('countHouse','fighterA').at,'bestLoser/friday':I('countHouse','fighterA').at,'eightQuest/ring':[inside('countHouse','fighterA')[0]+.8,inside('countHouse','fighterA')[1]+1.6],
-  'seventeenQuest/bench':I('mendery','bench').at,'classDismissed/coats':[inside('lateRoom','door')[0]+1.6,inside('lateRoom','door')[1]-.3],'unopened/open':[inside('snug','cake')[0],inside('snug','cake')[1]+2.6]
+  'seventeenQuest/bench':I('mendery','bench').at,'classDismissed/coats':[inside('lateRoom','door')[0]+1.6,inside('lateRoom','door')[1]-.3],'justForNow/drawer':I('check.underT','drawerT').at,'unopened/open':[inside('snug','cake')[0],inside('snug','cake')[1]+2.6]
 };
 // Looks for the background: [model, hair, main, trim, wear, build, scale]
 const M='heroM',F='heroF',W='heroFRobe',O='heroMRobe';
