@@ -14,8 +14,9 @@ import { createNameArt } from './nameArt.js';
 import * as captain from './acts/captain.js';
 import * as iceGiant from './acts/iceGiant.js';
 import * as forgeTyrant from './acts/forgeTyrant.js';
+import * as vesperlock from './acts/vesperlock.js';
 
-const FILES = { captain, iceGiant, forgeTyrant };
+const FILES = { vesperlock, captain, iceGiant, forgeTyrant };
 export const sat = x => Math.max(0, Math.min(1, x)), smooth = x => (x = sat(x)) * x * (3 - 2 * x), ease = x => 1 - (1 - sat(x)) ** 3;
 const V = (...a) => new THREE.Vector3(...a);
 
@@ -33,6 +34,7 @@ export function createScenes(world) {
     let lamps = null, sky0 = null;
     const bone = n => e.mdl?.body.getObjectByName(n);
     const S = {
+      door: world.door?.(),   // VESPERLOCK: his arch
       THREE, e, at, y0, first, sat, smooth, ease, hero: world.player.position, groundY: world.groundY, low: !graphics.high, still: () => graphics.reduceFlash,
       floor: world.floor, glow: glowTex, sfx: world.sfx, burst: world.burst, ring: world.ringFx, bone, held: n => bone('prop_' + n),
       shake: v => { shook = Math.max(shook, v); },
@@ -68,7 +70,7 @@ export function createScenes(world) {
     const A = ACTS[type]; if (!A || !mdl || !def?.sculpt) return { objects: [], done() {} };
     const e = { type, mdl, def, g: new THREE.Group(), stun: 0, lift: 0 }, objects = [], ends = [];
     for (const kind of ['enter', 'die']) {
-      const S = stageFor(e, true); Object.assign(S, { add(o) { o.traverse?.(m => { m.visible = true; m.frustumCulled = false; }); objects.push(o); return o; }, cue() {}, sfx() {}, burst() {}, ring() {}, shake() {}, play() {} });
+      const S = stageFor(e, true); Object.assign(S, { door: null, hero: { x: 0, y: 0, z: 0 }, add(o) { o.traverse?.(m => { m.visible = true; m.frustumCulled = false; }); objects.push(o); return o; }, cue() {}, sfx() {}, burst() {}, ring() {}, shake() {}, play() {} });
       const act = FILES[A.act][kind](S); if (kind === 'enter') act.end?.(); else ends.push(() => act.end?.());
     }
     for (const o of objects) o.traverse?.(m => { m.visible = true; m.frustumCulled = false; });   // an act hides what comes later: here all of it is drawn
@@ -78,14 +80,15 @@ export function createScenes(world) {
   // ---------- the time line ----------
   const on = yes => { document.body.classList.toggle('bossScene', yes); box.classList.toggle('on', yes); if (!yes) box.classList.remove('may'); };
   function playDoor(d, first, then) {   // then() is called in the black: the room on the other side
-    const T = first ? DOOR.first : DOOR.later; door = d; back = null; on(true); d.show(true); d.ready(true); d.open(0);
+    const his = d.his; const T = his ? (first ? his.first : his.later) : first ? DOOR.first : DOOR.later; door = d;   // his = VESPERLOCK: it starts like every other door, but nobody goes through
+    back = null; on(true); d.show(true); d.ready(true); d.open(0);
     cur = { kind: 'door', t: 0, T, then, first, creak: false, held: false }; world.sfx('doorHands');
   }
   function hold(first) { on(true); dark = darkTo = 1; back = null; cur = { kind: 'wait', t: 0, first, skipped: !!cur?.skipped }; }
   const spec = e => ACTS[e?.type];
   const can = e => !!(spec(e) && FILES[spec(e).act] && e.mdl && e.def.sculpt);
   function start(kind, e, first, then) {
-    const A = spec(e), S = stageFor(e, first), act = FILES[A.act][kind](S), wasDark = cur?.kind === 'wait', skipped = cur?.skipped;
+    const A = spec(e), S = stageFor(e, first), act = FILES[A.act][kind](S), wasDark = cur?.kind === 'wait' && !cur.open, skipped = cur?.skipped;
     const t0 = kind === 'enter' && !first ? A.from : 0; on(true); back = null; e.staged = true; e.spawn = 1; e.g.scale.setScalar(1); for (const c of e.g.children) if (c.isSprite) c.visible = false;
     cur = { kind, e, S, act, then, first, t: t0, t0, end: kind === 'die' ? A.die : A.seconds, name: kind === 'enter' ? A.name : 1e9, i: 0, skipped };
     while (act.events?.[cur.i]?.[0] < t0) cur.i++;
@@ -109,7 +112,7 @@ export function createScenes(world) {
     if (c.kind === 'enter' || c.kind === 'die') finish(true); else { c.skipped = true; if (c.kind === 'door') through(); }
     return true;
   }
-  function through() { const c = cur; hold(c.first); door.open(0); door.show(false); c.then(); }
+  function through() { const c = cur; if (c.T.stay) { cur = { kind: 'wait', t: 0, first: c.first, skipped: !!c.skipped, open: true }; c.then(); return; } hold(c.first); door.open(0); door.show(false); c.then(); }
 
   // ---------- the camera ----------
   function mix(keys, t, out) {
@@ -126,7 +129,7 @@ export function createScenes(world) {
   // In place of the game's own camera (js/game/view.js). False = the game's camera runs.
   function cameraFrame(dt) {
     if (cur?.kind === 'door') {
-      const k = sat(cur.t / cur.T.seconds); mix(DOOR.camera, k, (a, b, m) => { lerp3(pos, a[1], b[1], m); lerp3(look, a[2], b[2], m); });
+      const k = sat(cur.t / cur.T.seconds) * (cur.T.stay || 1); mix(DOOR.camera, k, (a, b, m) => { lerp3(pos, a[1], b[1], m); lerp3(look, a[2], b[2], m); });
       for (const v of [pos, look]) { const [x, y, z] = door.spot(v.x, v.z, v.y); v.set(x, y, z); } focus.copy(look);
     } else if (cur?.act) cameraAt(cur.t); else if (cur) return true;
     if (back) { const g = world.gameCam(), k = smooth((back.t += dt) / back.for); pos.lerpVectors(back.pos, g.pos, k); look.lerpVectors(back.look, g.look, k); if (back.t >= back.for) { back = null; camera.position.copy(g.pos); camera.lookAt(g.look); return false; } }
@@ -143,7 +146,7 @@ export function createScenes(world) {
     if (!box.classList.contains('may') && c.t - (c.t0 || 0) > (c.first ? 1 : .3)) box.classList.add('may');
     if (c.kind === 'door') {
       const T = c.T; if (!c.creak && c.t >= T.push) { c.creak = true; world.sfx('doorOpen'); }
-      door.open(smooth((c.t - T.push) / (T.open - T.push)) ** 1.25); darkFast = 9; darkTo = c.t > T.seconds - .16 ? 1 : 0;
+      door.open(smooth((c.t - T.push) / (T.open - T.push)) ** 1.25 * (T.stay ? .07 : 1)); darkFast = 9; darkTo = !T.stay && c.t > T.seconds - .16 ? 1 : 0;
       if (c.t >= T.seconds) through();
     } else if (c.kind === 'wait') { if (c.t > 5) finish(true); }
     else {

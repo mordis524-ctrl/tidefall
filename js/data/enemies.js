@@ -1,4 +1,5 @@
 import { FAIR } from './bossFair.js';
+import { VESPER_BODY, VESPER_LEVEL } from './vesperlock.js';
 import { ICE_MOBS, SNAIL, NEW, NEW_BOSS, NEW_ENEMY } from './newLooks.js';
 // One entry per enemy type. Change a value here and every copy of that enemy changes.
 export const ENEMIES={
@@ -6,6 +7,8 @@ export const ENEMIES={
   archer:{name:'Puffer Gunner',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,
     // LOOK: tint can be a color or look overrides on the model (js/fx/enemyGlow.js): ghostly violet archers, apart from the teal sailors
     tint:{recolor:[{from:'#635b5c',to:'#7c6cc8',range:.24}],glow:{color:'#b9a0ff',strength:.5,pulse:.5,lo:.7,hi:.9,rim:.35},sparkles:{count:6,color:'#d8c8ff',size:.14,spread:.28}}},
+  // js/data/vesperlock.js, js/boss/vesperlock.js. minLevel = he is never below it. aside = beating him ends nothing: the Vale goes on
+  vesperlock:{name:'Vesperlock',hp:11000,hpW:0,spd:[2.9,2.9],dmg:26,dmgW:0,reach:3.6,atkCd:1.6,xp:1400,size:2.3,boss:true,kbMul:0,minLevel:VESPER_LEVEL,aside:true,...VESPER_BODY,bossText:{rise:'Vesperlock'}},
   captain:{name:'The Drowned Captain',hp:3000,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
   // Ice Caverns boss: a Meshy troll with an ice mace (js/iceMace.js). rig:'troll' = custom animation (js/trollMotion.js).
   // bossText = the lines the fight shows; crew = what the boss calls in when hurt.

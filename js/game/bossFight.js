@@ -13,6 +13,9 @@ import { RULES } from '../data/creatorStats.js';
 import { CLASSES } from '../data/classes.js';
 import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
+import { unlockAura } from '../looks/heroLooks.js';   // VESPERLOCK
+import { AURAS } from '../data/auras.js';
+import { VESPER_LOOT, VESPER_PLACE } from '../data/vesperlock.js';
 import { markBossBeaten } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, bossScene, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
@@ -22,7 +25,7 @@ const teles=[],tides=[],lamps=stageLamps(scene);   // NEW LOOKS: lamps dim while
 export const bossType=()=>ZONE.boss||'captain';
 const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'The tide rises!',tide:'Tide incoming! Dodge (Space) through the waves',...e.def.bossText});
 // quiet = no entrance (CO-OP: a friend who comes back into the fight)
-export function spawnBoss(quiet){makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
+export function spawnBoss(quiet,who/* VESPERLOCK: { type, at } = somebody else than the zone's own boss */){makeEnemy(who?.type||bossType(),...(who?.at||ZONE.bossSpawn));G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
   G.boss.fg.visible=false;G.boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
   if(G.boss.mdl&&G.boss.def.sculpt){const held=n=>G.boss.mdl.body.getObjectByName(n);   // NEW LOOKS: right size already, weapons in hand (js/data/newLooks.js)
     G.boss.anchor=held('prop_anchor')||null;const core=held('head_hammer');if(core)G.boss.mace={mace:{userData:{core}}};}
@@ -85,10 +88,16 @@ export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
   checkDeed(e.type);   // SHOPS: what a sleeping orange wanted
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
+  if(e.def.aside)return asideWon(e);   // VESPERLOCK: the Vale goes on
   bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
   setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
+// VESPERLOCK: a boss who is not the end of his zone. Remembered in hero.worldBosses, a chest, no portal, no Hard unlock.
+function asideWon(e){bossClip.won();G.boss=null;$('bossBar').style.display='none';const first=!(G.hero?.worldBosses?.[e.type]>0);
+  if(G.hero){(G.hero.worldBosses??={})[e.type]=(G.hero.worldBosses[e.type]||0)+1;G.hero.bossKills=(G.hero.bossKills||0)+1;eggsFromBoss(e);
+    if(first&&unlockAura(G.hero,VESPER_LOOT.aura))setTimeout(()=>toast('New aura in your Wardrobe: '+AURAS[VESPER_LOOT.aura].name),5200);saveNow();}
+  banner('Victory!','victory',4);setTimeout(()=>{if(!st.dead)bossChest.spawn(...VESPER_PLACE.chest);},1500);}
 // TRAVEL: retire the temporary victory portal when a run resets.
 export function resetBoss(){bossScene.clear();for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});

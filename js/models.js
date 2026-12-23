@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {NEW,NEW_MODELS} from './data/newLooks.js';
+import {VESPER_MODEL} from './data/vesperlock.js';
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
@@ -75,10 +76,10 @@ const MODELS={
   frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'},
     recolor:[{from:'#33363f',to:'#46296f',range:.3}],glow:{color:'#4fa8ff',strength:.4,pulse:.6,lo:.55,hi:.85,rim:.45},sparkles:{count:16,color:'#d4c4ff',size:.26,spread:.32}}};
 // NEW LOOKS: the Blender models and their on/off switches are in js/data/newLooks.js.
-Object.assign(MODELS,NEW_MODELS);
+Object.assign(MODELS,{bossVesperlock:VESPER_MODEL},NEW_MODELS);
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','bossVesperlock',...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 const gltfLoader=new GLTFLoader();
 const asked=new Set();
 function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}

@@ -6,9 +6,15 @@ import os,json,math
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');F=os.path.join(R,'assets/fonts/')
-NAMES={'captain':(F+'samples/chorus.woff','The Drowned Captain','swash',2),
+NAMES={'vesperlock':(F+'Fraunces_700Bold.ttf','THE_SHUT_GATE VESPERLOCK','swash',8),
+ 'captain':(F+'samples/chorus.woff','The Drowned Captain','swash',2),
  'iceTroll':(F+'Fraunces_700Bold.ttf','THE FROST TROLL','carved',9),
  'emberTyrant':(F+'samples/bitter-800.woff','THE FORGE TYRANT','forged',9)}
+# a letter that is drawn, not written: the O of Vesperlock is his lock. js/boss/nameArt.js puts the keyhole into it
+def lock():
+    o=lambda cx,cy,rx,ry,n=20,back=False:[(cx+rx*math.sin(i/n*6.2832*(-1 if back else 1)),cy-ry*math.cos(i/n*6.2832)) for i in range(n)]
+    return [o(50,-50,50,53),o(50,-50,31,34,20,True)]
+DRAWN={('vesperlock','O'):(lock,100)}
 def flat(font,ch,steps):
     gs=font.getGlyphSet();n=font.getBestCmap()[ord(ch)];p=DecomposingRecordingPen(gs);gs[n].draw(p);out=[];cur=[]
     q=lambda a,b,c,t:tuple((1-t)**2*a[i]+2*t*(1-t)*b[i]+t*t*c[i] for i in (0,1))
@@ -49,10 +55,12 @@ for id,(file,text,style,track) in NAMES.items():
     for word in text.split(' '):
         x=0;let=[]
         for ch in word:
+            if ch=='_':x+=34;continue   # a space inside the small first line
             cs,adv=flat(f,ch,8);cs=[[(px*s,-py*s) for px,py in c] for c in cs]
             if style=='carved':cs=[simple(c,2.1) for c in cs]
             elif style=='forged':cs=[knock(simple(c,1.1),5) for c in cs]
             else:cs=[simple(c,.25) for c in cs]
+            if (id,ch) in DRAWN:cs,wide=DRAWN[id,ch][0](),DRAWN[id,ch][1];adv=wide/s
             let.append({'x':round(x,1),'w':round(adv*s,1),'d':''.join('M'+'L'.join(f'{a:.1f} {b:.1f}' for a,b in c)+'Z' for c in cs if len(c)>2)});x+=adv*s+track
         words.append({'w':round(x-track,1),'letters':let})
     res[id]={'style':style,'words':words}

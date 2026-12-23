@@ -19,6 +19,8 @@ import {renderer} from '../core.js';
 import {breeze} from './breeze.js';
 import {clipping,sightline} from './visibility.js';
 import {NEW} from '../data/newLooks.js';
+import {shutGate} from './shutGate.js';
+import {VESPER_PLACE as GATE} from '../data/vesperlock.js';
 import {TREE_ROOM as ROOM} from '../data/petalWindow.js';
 import {createOrison} from '../boss/orison.js';
 import {whale,song} from './orisonKit.js';
@@ -53,6 +55,8 @@ const lily=carve(o=>{
   }
 });
 const byGate=(x,z)=>DOORS.some(d=>dist(x,z,d.at)<9);
+// One more door (switch `vesperlock`). Off = the forest grows as before.
+const clearing=(x,z,r)=>NEW.vesperlock&&Math.hypot(x-GATE.arena.x,z-GATE.arena.z)<r;
 const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
   const [x,z]=along(r,t),[a,b]=along(r,t+.01),f=3.22*(i%2?1:-1)/Math.hypot(a-x,b-z);
   return [x+(b-z)*f,z-(a-x)*f];
@@ -69,6 +73,7 @@ function palette(key){
 // No boss in the trees, ever, and no crown over a camp, a bell, a door or a find.
 const covers=[...posts.map(p=>[p[0],p[1]]),...DOORS.map(d=>d.at),...finds.map(f=>f.at)];
 function treeRoom(a,b){
+  if(clearing(a,b,GATE.trees)||clearing(a,b-9,GATE.trees-4))return false;
   if(!NEW.petalWindow)return !giants.some(g=>dist(a,b,g.at)<10);
   return !giants.some(g=>dist(a,b,g.at)<ROOM.giants)&&!camps.some(c=>Math.hypot(c.x-a,c.z-b)<ROOM.camps)
     &&!covers.some(([x,z])=>Math.abs(x-a)<2.6&&b-z>ROOM.south[0]&&b-z<ROOM.south[1]);
@@ -88,7 +93,7 @@ function tile(i,j,clearings,bitmap){
   signs(insideTile,add);
   lanternTrees(insideTile,add,crowns);
   for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
-  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b)&&!wet(a,b)&&!onBridge(a,b))add(torch,a,b,1,a>0?Math.PI:0,.45);
+  for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b)&&!wet(a,b)&&!onBridge(a,b)&&!clearing(a,b,GATE.lamps))add(torch,a,b,1,a>0?Math.PI:0,.45);
   // TRIM (Dec 22): the wildflowers grow in drifts with clear grass between them, not one by one all over the field.
   const Q=stream(seed^0x5bd1e995),free=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
     &&!path(a,b)&&!near(a,b,posts,5)&&dist(a,b,den)>=16&&!near(a,b,clearings,4);
@@ -120,8 +125,8 @@ function tile(i,j,clearings,bitmap){
     if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)&&(treeRoom(a,b)||(elsewhere(pal,k,s),false))){
       const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
-    }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(pal.cushion,a,b,s,R()*6,1.39);
-    else if((key==='hollow'||key==='reef')&&k%5===0)add(shroom,a,b,s,R()*6,.81);
+    }else if(k<35&&(!cave||dist(a,b,grotto)>11)){if(!clearing(a,b,GATE.lamps))add(pal.cushion,a,b,s,R()*6,1.39);else R();}
+    else if((key==='hollow'||key==='reef')&&k%5===0){if(!clearing(a,b,GATE.lamps))add(shroom,a,b,s,R()*6,.81);else R();}
     else{
       const yaw=R()*6,lone=Q()<.05,d=drifts[Math.floor(Q()*drifts.length)];   // one in twenty stays where it fell
       let u=a,v=b,size=s;
@@ -246,6 +251,7 @@ export function createVale(env){
   const vista=overlooks(env,trip.state);
   const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}});
   const draw=chart(env,trip),music=chorus(env,trip.state);
+  const gate=NEW.vesperlock&&env.bossScene?.his?shutGate(env,trip.state):null;
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
   env.brains.orison=createOrison(env,trip.state,fx);
@@ -265,12 +271,15 @@ export function createVale(env){
     ['gate',[court[0],court[1]+12]],['court',[court[0],court[1]+5]],
     ['brass',[giants[0].at[0],giants[0].at[1]+15]],
     ['mist',[giants[1].at[0],giants[1].at[1]+15]],
+    ...(gate?[['vesper',[GATE.door[0]-3.5,GATE.door[1]+14]]]:[]),
     ...finds.map(f=>[f.id,[f.at[0],f.at[1]+4]])
   ]);
   let review=query.has('play')&&starts.get(query.get('valeSpot'));
-  globalThis.tfVale={player,chunks:land.count,state:trip.state,giants:roam.brains};
+  if(gate&&query.get('bossTest')==='vesperlock')review=[GATE.door[0],GATE.door[1]+12];
+  globalThis.tfVale={player,gate,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
+    gate,
     vista:vista.frame,restore:vista.restore,
     pollDoors:doors.poll,
     cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up
@@ -298,13 +307,13 @@ export function createVale(env){
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
     reset(){
-      hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
+      gate?.reset();hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
       if(trip.state.won)trip.state.heard.clear();
       land.cancel();trip.reset();
       if(review){env.travelTo(...review);review=null;}
     },
     update(dt,t,boss,won){
-      vista.update(dt);palace(t,vista.watching());
+      vista.update(dt);palace(t,vista.watching());gate?.update(dt);
       quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);

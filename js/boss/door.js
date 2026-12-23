@@ -47,6 +47,9 @@ export function createBossDoor({ scene, gate, groundY, zone }) {
     ready(on) { want = on ? 1 : 0; },
     // the leaves swing inward, heavy at first
     open(k) { if (!parts) return; const a = DOOR.angle * k; parts.L.rotation.y = a; parts.R.rotation.y = -a; api.shut.visible = k < .015; },
+    // VESPERLOCK: the leaves are his wings, so they go when he wakes, and the arch sinks into the ground (k = 0 standing, 1 gone)
+    leaves(on) { if (!parts) return; parts.L.visible = parts.R.visible = on; api.shut.visible = on; },
+    sink(k) { holder.position.y = groundY(gate.x, gate.z) - 6.4 * DOOR.scale * k; holder.visible = shown && k < .999; },
     // a spot in front of the door: side = along it, out = toward the hero who comes
     spot(side, out, y = 0) { const c = Math.cos(yaw), s = Math.sin(yaw); return [gate.x + side * c + out * s, holder.position.y + y, gate.z - side * s + out * c]; },
     update(dt) {
