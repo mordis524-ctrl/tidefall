@@ -50,11 +50,11 @@ export const masonry = () => stoneTex ??= meters(canvas(512, 512, (g, w) => {
 }), 4.2);
 function meters(t, m) { t.repeat.setScalar(1 / m); return t; }       // walls count their picture in meters
 
-export function groundPaint(land) {
+export function groundPaint(land, wet = null) {      // wet = { WET, nightUniforms } from dressPaint.js: the city's stone floors shine
   // One program for every square; only the picture differs.
   return map => {
     const m = new THREE.MeshLambertMaterial({ map });
-    m.customProgramCacheKey = () => 'tf-land-ground';
+    m.customProgramCacheKey = () => 'tf-land-ground' + (wet ? '-wet' : '');
     m.onBeforeCompile = sh => {
       sh.uniforms.rockMap = { value: rock() }; sh.uniforms.rockLow = { value: new THREE.Color(land.rock[0]) }; sh.uniforms.rockHigh = { value: new THREE.Color(land.rock[1]) };
       sh.vertexShader = 'varying vec3 tfAt,tfUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal;');
@@ -63,6 +63,12 @@ export function groundPaint(land) {
         if(steep>0.){ vec2 q=abs(tfUp.x)>abs(tfUp.z)?tfAt.zy:tfAt.xy; vec3 r1=texture2D(rockMap,q*vec2(.09,.13)).rgb,r2=texture2D(rockMap,q*.031+.4).rgb;
           vec3 stone=mix(rockLow,rockHigh,smoothstep(.12,.62,r1.g*r2.g+.012*tfAt.y))*(.62+.85*r1.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,stone,steep); }`);
+      if (wet) {
+        wet.nightUniforms(sh); sh.vertexShader = 'varying vec3 tfEye;\n' + sh.vertexShader.replace('tfAt=position; tfUp=normal;', 'tfAt=position; tfUp=normal; tfEye=(modelMatrix*vec4(transformed,1.)).xyz;');
+        sh.fragmentShader = 'varying vec3 tfEye;\n' + wet.WET + sh.fragmentShader.replace('#include <opaque_fragment>', `float stoneFloor=step(abs(tfAt.x),62.)*step(-97.,tfAt.z)*smoothstep(.0,.05,diffuseColor.r-diffuseColor.g+.012)*smoothstep(.7,.95,tfUp.y);
+          if(stoneFloor>.01) outgoingLight=mix(outgoingLight,wetStone(outgoingLight,diffuseColor.rgb,tfAt,normalize(tfUp),normalize(cameraPosition-tfEye),dot(texture2D(map,vMapUv).rgb,vec3(.45))),stoneFloor);
+          #include <opaque_fragment>`);
+      }
     };
     return m;
   };
@@ -96,7 +102,7 @@ export function grayTown(land, H) {
 }
 
 // ---- stand-ins for what the dressing job will replace: trees, rocks, standing stones, fountains, rows of vines ----
-export function stuff(land, H, tile) {
+export function stuff(land, H, tile, only = null) {      // only = the kinds the real pieces don't cover
   const g = new THREE.Group(), sets = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); g.name = 'stuff';
   const lump = (r, d, sy, y) => { const o = new THREE.IcosahedronGeometry(r, d), P = o.attributes.position; for (let i = 0; i < P.count; i++) { const k = .82 + .36 * roll(P.getX(i) * 50, P.getY(i) * 50, P.getZ(i) * 50); P.setXYZ(i, P.getX(i) * k, P.getY(i) * k * sy + y, P.getZ(i) * k); } o.computeVertexNormals(); return o; };
   const paintIt = (o, f) => { const P = o.attributes.position, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { c.set(f(P.getY(i))); C.set([c.r, c.g, c.b], i * 3); } o.setAttribute('color', new THREE.BufferAttribute(C, 3)); return o; };
@@ -110,8 +116,8 @@ export function stuff(land, H, tile) {
   };
   const put = (kind, x, z, s, yaw, key = '') => { const k = kind + key; if (!sets.has(k)) sets.set(k, { kind, list: [] }); sets.get(k).list.push([x, H.groundAt(x, z) - .1, z, s, yaw]); };
   const cell = (x, z) => ':' + Math.floor(x / (tile * 2)) + ',' + Math.floor(z / (tile * 2));
-  for (const o of land.solids || []) put(o.kind, o.x, o.z, o.kind === 'fountain' ? o.r : o.kind === 'rock' ? o.r * .95 : .85 + .4 * roll(o.x * 7, o.z * 7), o.kind === 'fountain' ? 0 : roll(o.x * 9, o.z * 9) * 6.28, cell(o.x, o.z));
-  for (const t of land.terraces) if (land.skins[t.skin].style === 'vines') {                // rows of vines, open where people walk
+  for (const o of land.solids || []) if (SHAPES[o.kind] && (!only || only.includes(o.kind))) put(o.kind, o.x, o.z, o.kind === 'fountain' ? o.r : o.kind === 'rock' ? o.r * .95 : .85 + .4 * roll(o.x * 7, o.z * 7), o.kind === 'fountain' ? 0 : roll(o.x * 9, o.z * 9) * 6.28, cell(o.x, o.z));
+  if (!only) for (const t of land.terraces) if (land.skins[t.skin].style === 'vines') {     // rows of vines, open where people walk
     const gap = land.skins[t.skin].gap, xs = t.poly.map(p => p[0]), zs = t.poly.map(p => p[1]);
     for (let z = Math.ceil(Math.min(...zs) / gap) * gap; z < Math.max(...zs); z += gap) for (let x = Math.min(...xs) + 1; x < Math.max(...xs); x += 1.25) {
       if (H.owner[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] !== H.built.findIndex(b => b.id === t.id) || H.clearAt(x, z) < 1.2 || roll(Math.floor(x / 9), z * 10) < .3) continue;

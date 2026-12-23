@@ -1,0 +1,147 @@
+// Draws everything that stands on a land (land.dress) in two draw calls, however many houses there are: one for all solid things, one
+// for all leaves and flowers. Every piece of the kit is loaded once and packed into two big buffers (three.js BatchedMesh); every copy is
+// only a place, a size and a row of colors. Copies outside the picture, and small ones far away, are skipped before anything is drawn.
+//   all pictures     -> the layers of one texture array
+//   material colors  -> roof, cloth, shutter, stone and flower colors per copy, in a little picture of their own (8 dots per copy)
+//   moving parts     -> their own copies (one per node), moved by the model's own clip only while the hero is near
+// Looks of the surfaces: js/land/dressPaint.js.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { PIECES } from '../data/land/redmoonPieces.js';
+import { solidPaint, leafPaint } from './dressPaint.js';
+
+const DIR = 'assets/models/blender/redmoon/', SLOTS = { roof: 1, cloth: 2, shutter: 3, stone: 4 }, ROW = 8;
+const isLeaf = n => n === 'leaf' || n === 'flower';
+const NEAR = 46;                                                   // meters: closer than this, clips play
+
+export function createDress({ land, H, root, renderer, small = false }) {
+  const loader = new GLTFLoader(), S = small ? 512 : 1024, state = { ready: false, failed: null, bytes: 0, copies: 0 };
+  const layers = [], layerOf = new Map();                          // picture -> layer
+  const layer = tex => { if (!tex) return 0; const img = tex.image, k = tex.name || img?.src || tex.source.uuid, key = k + img.width; if (!layerOf.has(key)) { layerOf.set(key, layers.length); layers.push(img); } return layerOf.get(key); };
+  const M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+
+  // ---------- one model file -> packed parts ----------
+  function pack(id, gltf) {
+    const scene = gltf.scene; scene.updateMatrixWorld(true);
+    const moving = new Set(); for (const clip of gltf.animations) for (const t of clip.tracks) moving.add(t.name.split('.')[0]);
+    const base = {}, groups = new Map([['', { solid: [], leaf: [] }]]);
+    scene.traverse(o => {
+      if (!o.isMesh) return;
+      let node = o; while (node && !moving.has(node.name)) node = node.parent;            // the moving thing this belongs to, if any
+      const key = node ? node.name : ''; if (!groups.has(key)) groups.set(key, { solid: [], leaf: [], node });
+      const m = o.material, name = m.name; if (SLOTS[name]) base[SLOTS[name]] = m.color.clone();
+      groups.get(key)[isLeaf(name) ? 'leaf' : 'solid'].push({ o, m, name, local: node ? M.copy(node.matrixWorld).invert().multiply(o.matrixWorld).clone() : o.matrixWorld.clone() });
+    });
+    const parts = []; for (const [node, g] of groups) for (const kind of ['solid', 'leaf']) if (g[kind].length) parts.push({ id, node, kind, geo: merge(g[kind]) });
+    return { id, parts, base, clips: gltf.animations, scene: moving.size ? scene : null };
+  }
+  function merge(list) {
+    let nv = 0, ni = 0; for (const { o } of list) { nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), col = new Uint8Array(nv * 4), kind = new Uint8Array(nv * 4), idx = new Uint32Array(ni); let a = 0, b = 0;
+    for (const { o, m, name, local } of list) {
+      const g = o.geometry, P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv, C = g.attributes.color, n = P.count, glow = name.startsWith('glow');
+      const map = layer(glow ? m.emissiveMap || m.map : m.map), slot = SLOTS[name] || 0; c.copy(slot || glow || isLeaf(name) ? c.set('#fff') : m.color); N.getNormalMatrix(local);
+      const what = glow ? 1 : name === 'wet' ? 2 : name === 'flower' ? 3 : name === 'cloth' ? 4 : 0, q = x => Math.max(0, Math.min(255, Math.round(x * 255)));
+      for (let i = 0; i < n; i++) {
+        const k = a + i; v.fromBufferAttribute(P, i).applyMatrix4(local).toArray(pos, k * 3); v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); nor.set([v.x * 127, v.y * 127, v.z * 127, 0], k * 4);
+        uv[k * 2] = U ? U.getX(i) : 0; uv[k * 2 + 1] = U ? U.getY(i) : 0; col.set(C ? [q(C.getX(i) * c.r), q(C.getY(i) * c.g), q(C.getZ(i) * c.b), C.itemSize > 3 ? q(C.getW(i)) : 0] : [q(c.r), q(c.g), q(c.b), 0], k * 4); kind.set([map, slot, what, 0], k * 4);
+      }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx[b + i] = g.index.getX(i) + a; else for (let i = 0; i < n; i++) idx[b + i] = a + i;
+      b += g.index ? g.index.count : n; a += n;
+    }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); G.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    G.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); G.setAttribute('kind', new THREE.BufferAttribute(kind, 4)); G.setIndex(new THREE.BufferAttribute(idx, 1)); G.computeBoundingSphere(); return G;
+  }
+  // all pictures, one size, one texture
+  function pictures() {
+    const data = new Uint8Array(S * S * 4 * layers.length), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true });
+    layers.forEach((img, i) => { g.clearRect(0, 0, S, S); g.drawImage(img, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, i * S * S * 4); });
+    const t = new THREE.DataArrayTexture(data, S, S, layers.length); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+
+  // ---------- the walls of the hill and their railings: measured from the heights ----------
+  function edges() {
+    const out = [], stairs = H.built.filter(b => b.pts);
+    for (const t of land.terraces) {
+      if (!t.rail || t.id === 'tor') continue; const P = t.poly, turn = THREE.ShapeUtils.area(P.map(p => new THREE.Vector2(...p))) > 0 ? 1 : -1;
+      for (let i = 0; i < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, ox = uz * turn, oz = -ux * turn, yaw = Math.atan2(ox, oz);
+        const low = s => H.groundAt(ax + ux * s + ox * .9, az + uz * s + oz * .9), free = (s, r) => { const x = ax + ux * s, z = az + uz * s; return t.h - low(s) > 1.3 && !stairs.some(w => w.pts.some((p, k) => k && Math.abs(p[2] - w.pts[k - 1][2]) > .5 && seg(x, z, w.pts[k - 1], p) < w.w / 2 + r)) && !H.bridges.some(b => { const m = b.at(x, z); return m.along > -2 && m.along < b.long + 2 && Math.abs(m.off) < b.w / 2 + r; }); };
+        // a railing wherever somebody could fall
+        const n = Math.max(1, Math.round(L / 4)), w = L / n; for (let k = 0; k < n; k++) { const s = (k + .5) * w; if (free(s, 1.6) && free(s - w * .42, .4) && free(s + w * .42, .4)) out.push({ id: 'balustrade', x: ax + ux * s - ox * .34, z: az + uz * s - oz * .34, y: t.h, yaw, s: [w / 4.02, .92, 1], c: { flower: ['magenta', 'magenta', 'coral', 'lilac'][(k * 7 + i) % 4], stone: 'cream' } }); }
+        // real masonry where no house stands in front of the wall
+        const m = Math.max(1, Math.round(L / 6)), u = L / m; if (oz > .5 && t.id !== 'palaceFloor') for (let k = 0; k < m; k++) { const s = (k + .5) * u, x = ax + ux * s, z = az + uz * s, d = t.h - low(s); if (d < 2.6 || !free(s, u * .55) || land.plots.some(p => Math.abs(p.x - x) < p.w / 2 + 1 && p.z > z && p.z - z < 8)) continue; out.push({ id: k % 3 === 1 ? 'wall_terrace' : 'wall_terrace_plain', x: x + ox * .05, z: z + oz * .05, y: t.h - d, yaw, s: [u / 6, d / 6, 1], c: { flower: 'magenta', stone: 'honey' } }); }
+      }
+    }
+    return out;
+  }
+  function seg(x, z, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }
+
+  // ---------- put it all up ----------
+  const batches = {}, movers = [], soft = { aqueduct: { value: 0 } };
+  let spheres = {};
+  async function build() {
+    const list = [...land.dress, ...edges()], ids = [...new Set(list.map(p => p.id))], packs = new Map();
+    await Promise.all(ids.map(async id => { try { packs.set(id, await loader.loadAsync(DIR + id + '.glb')); } catch (e) { console.warn('Could not load', id, e.message); } }));
+    for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id)));
+    const tex = pictures(), copies = { solid: [], leaf: [] };
+    const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+    for (const p of list) {
+      const k = packs.get(p.id); if (!k) continue; const s = Array.isArray(p.s) ? p.s : [p.s || 1, p.s || 1, p.s || 1], y = (p.y ?? H.groundAt(p.x, p.z)) + (p.up || 0);
+      const world = new THREE.Matrix4().compose(p3.set(p.x, y, p.z), q.setFromAxisAngle(up, p.yaw || 0), s3.set(...s)), mine = [];
+      for (const part of k.parts) { const e = { part, m: part.node ? new THREE.Matrix4().multiplyMatrices(world, k.scene.getObjectByName(part.node).matrixWorld) : world, p, k }; copies[part.kind].push(e); if (part.node) mine.push(e); }
+      if (mine.length) movers.push({ p, k, world, mine, x: p.x, z: p.z, y, mixer: null });
+    }
+    for (const kind of ['solid', 'leaf']) {
+      const L = copies[kind], geos = [...new Set(L.map(e => e.part))], verts = geos.reduce((n, g) => n + g.geo.attributes.position.count, 0), index = geos.reduce((n, g) => n + g.geo.index.count, 0);
+      const pal = new Uint8Array(ROW * L.length * 4).fill(255), palTex = new THREE.DataTexture(pal, ROW, L.length); palTex.colorSpace = THREE.SRGBColorSpace;
+      const mat = (kind === 'solid' ? solidPaint : leafPaint)({ pictures: tex, palette: palTex, soft: soft.aqueduct }), B = new THREE.BatchedMesh(L.length, verts, index, mat);
+      for (const g of geos) { g.gid = B.addGeometry(g.geo); g.ball = g.geo.boundingSphere; g.tris = g.geo.index.count / 3; }
+      const ball = new Float32Array(L.length * 5), S1 = new THREE.Sphere();
+      L.forEach((e, i) => {
+        e.i = B.addInstance(e.part.gid); B.setMatrixAt(e.i, e.m); S1.copy(e.part.ball).applyMatrix4(e.m); const r = S1.radius + (e.part.node ? .8 : 0);
+        ball.set([S1.center.x, S1.center.y, S1.center.z, r, r < .5 ? 34 : r < 1.1 ? 60 : r < 2.2 ? 110 : 1e4], i * 5);
+        const row = (slot, col) => { if (col) { c.set(col); const h = c.getHex(); pal.set([h >> 16 & 255, h >> 8 & 255, h & 255, 255], (i * ROW + slot) * 4); } }, P = PIECES[e.p.id]?.palettes || {}, C = e.p.c || {};
+        for (const [name, slot] of Object.entries(SLOTS)) row(slot, P[name] ? P[name][C[name]] ?? Object.values(P[name])[0] : e.k.base[slot]);
+        const ramp = P.flower?.[C.flower]; pal[(i * ROW + 5) * 4 + 3] = ramp ? 255 : 0; if (ramp) ramp.forEach((h, n) => row(5 + n, h));
+        pal[i * ROW * 4 + 3] = e.p.soft ? 128 : e.p.base ? 200 : 255;                     // dot 0: 128 = belongs to a bridge that can turn to gauze, 200 = something you walk on
+      });
+      palTex.needsUpdate = true; B.sortObjects = false; B.perObjectFrustumCulled = false; B.frustumCulled = false; B.castShadow = B.receiveShadow = true; B.userData.painted = true; B.name = 'dress:' + kind;
+      if (kind === 'leaf') B.receiveShadow = false; if (mat.userData.depth) B.customDepthMaterial = mat.userData.depth;
+      const info = L.map(e => { const r = B.getGeometryRangeAt(e.part.gid); return [r.start * 4, r.count]; }), starts = Int32Array.from(info, r => r[0]), counts = Int32Array.from(info, r => r[1]);
+      B.onBeforeRender = cull(ball, starts, counts, L.length); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
+      batches[kind] = B; spheres[kind] = ball; root.add(B); state.copies += L.length;
+    }
+    for (const k of packs.values()) for (const p of k.parts || []) p.geo.dispose();
+    state.ready = true;
+  }
+  // which copies this camera can see (the shadow's camera asks too)
+  const pv = new THREE.Matrix4(), F = new THREE.Frustum(), eye = new THREE.Vector3();
+  function cull(ball, starts, counts, n) {
+    return function (r, sc, cam) {
+      F.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(this.matrixWorld)); eye.setFromMatrixPosition(cam.matrixWorld); eye.y -= this.matrixWorld.elements[13]; const flat = !cam.isPerspectiveCamera;
+      const [a, b, c1, d, e] = F.planes, A = this._indirectTexture.image.data; let k = 0;
+      for (let i = 0; i < n; i++) {
+        const x = ball[i * 5], y = ball[i * 5 + 1], z = ball[i * 5 + 2], q = -ball[i * 5 + 3], P = (p) => p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant;
+        if (P(a) < q || P(b) < q || P(c1) < q || P(d) < q || P(e) < q) continue; const far = ball[i * 5 + 4];
+        if (flat ? q > -.45 : far < 1e4 && (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > far * far) continue;
+        this._multiDrawStarts[k] = starts[i]; this._multiDrawCounts[k] = counts[i]; A[k++] = i;
+      }
+      this._indirectTexture.needsUpdate = true; this._multiDrawCount = k; this._visibilityChanged = false; if (!flat) state.drawn = k;
+    };
+  }
+  // ---------- clips, only near the hero ----------
+  const T = new THREE.Matrix4();
+  function update(dt, hero) {
+    if (!state.ready) return;
+    for (const m of movers) {
+      const d = Math.hypot(m.x - hero.x, m.z - hero.z) - (m.p.id === 'bell_tower' || m.p.id === 'tall_ship' ? 40 : 0); if (d > NEAR) continue;
+      if (!m.mixer) { m.body = m.k.scene.clone(true); m.mixer = new THREE.AnimationMixer(m.body); for (const clip of m.k.clips) if (!/^(ring|peek)$/.test(clip.name)) { const a = m.mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; } }
+      m.mixer.update(dt); m.body.updateMatrixWorld(true); for (const e of m.mine) batches[e.part.kind].setMatrixAt(e.i, T.multiplyMatrices(m.world, m.body.getObjectByName(e.part.node).matrixWorld));
+    }
+  }
+  // play a clip by hand: play('monster_door', 'peek')
+  function play(id, clip) { const m = movers.find(q => q.p.id === id), a = m?.k.clips.find(q => q.name === clip); if (!a) return false; if (!m.mixer) { m.body = m.k.scene.clone(true); m.mixer = new THREE.AnimationMixer(m.body); } const act = m.mixer.clipAction(a); act.reset().setLoop(THREE.LoopOnce); act.play(); return true; }
+  const done = build().catch(e => { state.failed = e; console.error('land dress:', e); });
+  return { state, done, update, play, soft, batches, movers };
+}

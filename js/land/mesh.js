@@ -58,7 +58,7 @@ export function stepsAlong(pts, s, closed) {
   if (!closed) out.push(pts[n - 1]);
   return out;
 }
-export function buildLand(land, H) {
+export function buildLand(land, H, dressed = false) {      // dressed: real steps, rails and walls come from the kit, so only their beds are drawn here
   const [x0, z0, x1, z1] = land.bounds, tiles = new Map();
   const tileAt = (x, z) => {
     const i = Math.floor(x / TILE), j = Math.floor(z / TILE), k = tileKey(i, j);
@@ -99,10 +99,10 @@ export function buildLand(land, H) {
   }
   // ---- stairs, ramps and paths that climb ----
   for (const w of land.stairs || []) {
-    const steps = w.kind !== 'ramp', line = stepsAlong(w.pts, steps ? .38 : 1.5), R = ribbon(line, w.w);
+    const steps = w.kind !== 'ramp' && !(dressed && w.id !== 'palaceSteps'), bed = dressed && w.kind !== 'ramp' ? .3 : 0, line = stepsAlong(w.pts, steps ? .38 : 1.5), R = ribbon(line, w.w);
     for (let i = 1; i < R.length; i++) {
       const a = R[i - 1], b = R[i];
-      if (!steps || Math.abs(a.h - b.h) < .02) { lay([...at(a.l, a.h)], at(a.r, a.h), at(b.r, b.h)); lay(at(a.l, a.h), at(b.r, b.h), at(b.l, b.h)); continue; }
+      if (!steps || Math.abs(a.h - b.h) < .02) { const d = Math.abs(a.h - b.h) < .02 ? 0 : bed; lay(at(a.l, a.h - d), at(a.r, a.h - d), at(b.r, b.h - d)); lay(at(a.l, a.h - d), at(b.r, b.h - d), at(b.l, b.h - d)); continue; }
       const y = Math.max(a.h, b.h) - .02, low = Math.min(a.h, b.h) - .04, lo = a.h < b.h ? a : b;          // one tread and its riser
       lay(at(a.l, y), at(a.r, y), at(b.r, y)); lay(at(a.l, y), at(b.r, y), at(b.l, y));
       const t = tileAt((a.l[0] + a.r[0]) / 2, (a.l[1] + a.r[1]) / 2).wall, k = [1.12, 1.05, .95];
@@ -114,7 +114,7 @@ export function buildLand(land, H) {
   function at(p, y, u, v) { return [p[0], y, p[1], u, v]; }
   // A wall hangs from an edge wherever the ground outside is lower. line = [[x, z, height], ...]; turn = which side is outside.
   function side(line, turn, what, closed) {
-    const n = line.length, look = what.wall || land.walls || {}, tint = look.tint || [1, 1, 1], lip = look.lip ?? .3, rail = what.rail ?? look.rail ?? 0;
+    const n = line.length, look = what.wall || land.walls || {}, tint = look.tint || [1, 1, 1], lip = look.lip ?? .3, rail = dressed ? (closed ? 0 : .12) : what.rail ?? look.rail ?? 0;
     let run = 0;
     for (let i = 0; i < (closed ? n : n - 1); i++) {
       const a = line[i], b = line[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < 1e-4) continue;
