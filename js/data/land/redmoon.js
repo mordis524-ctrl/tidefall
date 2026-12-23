@@ -247,7 +247,7 @@ export const REDMOON = {
   paintAt: (x, z) => z < -150 + 14 * Math.sin(x * .05) ? 'high' : z < -60 ? 'moor' : x < -30 ? (z > 80 ? 'coast' : 'vines') : x > 30 ? (Math.abs(x - gorgeX(z)) < gorgeWide(z) + 4 ? 'gorge' : z > 82 ? 'coast' : 'rim') : 'coast',
   paints: PAINTS, skins: SKINS, ...COLORS, look: LOOK, sky: REDMOON_SKY, bay: REDMOON_BAY, bayBox: [-195, 60, 195, 135],
   regions: [   // first match wins. level = the lowest and highest level its enemies take
-    { id: 'tower', name: 'The Tower Nobody Finished', city: true, poly: box(75, 101, 110, 136) },
+    { id: 'tower', name: 'The Tower Nobody Finished', city: true, poly: box(66, 101, 110, 136) },
     { id: 'harbor', name: 'Harbor Row', city: true, poly: box(-61, 69, 66, 126) }, { id: 'market', name: 'Awning Market', city: true, poly: box(-61, 40, 61, 69) }, { id: 'upper', name: 'Upper Row', city: true, poly: box(-60, 5, 61, 40) },
     { id: 'gardens', name: 'The Hanging Gardens', city: true, poly: [[-60, 5], [60, 5], [60, -67], [46, -67], [46, -30], [-46, -30], [-46, -67], [-60, -67]] }, { id: 'court', name: 'Bell Court', city: true, poly: box(-46, -98, 46, -30) },
     { id: 'terraces', name: 'The Terraces', level: [16, 24], poly: box(-200, -60, -60, 140) }, { id: 'gorge', name: 'The Broken Aqueduct', level: [20, 30], poly: box(60, -60, 200, 140) },

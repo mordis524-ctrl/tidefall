@@ -39,3 +39,16 @@ Saved in `hero.tower`: `floor`, `done`, `bag`, `was`, `no` (how the door was ope
 - From the foot: `?play&zone=redmoon`, then walk to the end of the breakwater and over the causeway.
 - Data: `node tools/land/check.mjs`, `node tools/quests/check.mjs`, `node tools/quests/spoken.mjs`.
 
+## Checked, December 23
+In the real game with a stepped clock, no page errors: from Mrs. Sill through 1, 4, 10 and 12, out again, back in on a chosen floor. Floor 1 won and lost. Floor 4 with all clues, the question nobody may ask, a wrong guest, the right one, a second visit. Floor 10 pushed, broken, asked and waited for. Floor 12 with one order of the six things, to the stone in the wall, Mrs. Sill afterward, and a second visit.
+
+## Not checked
+- Nobody has played it by hand, and nobody has listened to the sounds (`js/audio/towerSounds.js`).
+- Floor 1: how hard the fight is with a real player. Floor 4: all candles out (`tower.party.out`), taking her coat instead of giving the mittens. Floor 10: staying, and picking the lock (the same path as pushing). Floor 12: other orders of the things.
+- Phones, small windows, two players.
+
+## Known faults
+- At the foot, the edge of the quay (a pale stone rim) runs across the lawn of the island, and paving shows through the grass. The land draws its own floor there, under the island of the model.
+- Floor 12: the step that grows out of the wall at the end is hard to see, half behind the bucket. The scratched names on the wall are the same small pattern on every stone. The look out over the sea at the end is still too low to show much sky. The wind also blows while he waits for the "No": he has to stand to the left of the middle.
+- Floor 12 once hung while it was loaded a second time in the same visit (a test, 07:45). It didn't happen again in two later runs, and the reason wasn't found.
+- Floor 4: with many guests close together, the bubbles over their heads can cover each other's faces.
