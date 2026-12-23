@@ -50,7 +50,8 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 **Planning tonight's big job (Dec 22, from 8:15 pm, running list)**
 - **Decided:** Look 1, Floating Glass Tide, for the health bar and the Bag. The big curve goes, on the hero's health bar and on the boss's. Claude's plan for that: nearly straight bars that keep the living water.
 - **Must be true of the build:** the samples show 9 weapons and the real Bag holds 20, so all 20 have to fit without crowding.
-- **His idea, not decided yet:** each major boss (the ones that get a cinematic entrance) has its own health bar look. World bosses and the rest share the normal one.
+- **Decided:** each major boss gets his own health bar look, tonight, right after the main health bar and Bag. Ice Giant: a slab of ice that cracks, with chunks breaking off. Forge Tyrant: glowing hot metal that cools to black iron. Drowned Captain: sea water in a brass ship's tube that drains out, with an anchor on the end. Same size, place and phase marks for all of them. World bosses and the rest share the normal Look 1 bar. Later bosses get theirs with their fights.
+- **Decided:** the job is massive on purpose. It can run through the night and all of Dec 23, while the owner is at work, so it must never wait on him: a job that needs an answer is skipped and written down.
 
 **What is left, for the planning chat to put in order**
 
