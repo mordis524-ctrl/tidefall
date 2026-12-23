@@ -104,5 +104,29 @@ export const MORE=[
       {id:'filomena.read2',when:pick('redmoon.lady','read'),text:'I’ve let the maid go. She was wonderful. I gave her a very good letter.'},
       {id:'filomena.chair1',once:true,weight:2,when:pick('redmoon.lady','chair'),text:'I’ve been keeping the big bed warm for her. It’s the least I can do. It’s a very good bed. She’ll like it.'},
       {id:'filomena.beds1',once:true,weight:2,when:pick('redmoon.lady','beds'),text:'I told them about you. When I was dusting. I said, “Somebody came, and did the corners.”'},
-      {id:'filomena.a',text:'If you see a wagon with ten people in it, tell them the kettle’s on.'}]}
+      {id:'filomena.a',text:'If you see a wagon with ten people in it, tell them the kettle’s on.'}]},
+  {id:'ines',name:'Ines Calloway',job:'Keeps the toll house',at:AT.tollHouse,face:-.5,look:{model:'heroFRobe',hair:'#6a5444',dye:{main:'royal',trim:'bark',metal:'slate'},scale:1.14,prop:'book'},
+    voice:{pitch:190,sway:.12,pace:6.4,size:1.02,breath:.2,buzz:'reed',bounce:.04},lines:[
+      {id:'ines.read',once:true,weight:2,when:pick('redmoon.wind','read'),text:'I’ve got all the names now. I read them out in the evening, at the usual time. The girl corrects me. She’s very strict.'},
+      {id:'ines.open',once:true,weight:2,when:pick('redmoon.wind','open'),text:'She comes by every day! I never knew the wind liked cards. I wonder why nobody in my family ever thought of opening it.'},
+      {id:'ines.wind',once:true,weight:2,when:pick('redmoon.wind','wind'),text:'It knocked four times yesterday. FOUR. I didn’t know what to write. I wrote, “Hello.”'},
+      {id:'ines.a',text:'“Wind.” “Wind.” “Light wind.” My father had a real gift for it.'}]},
+  {id:'wren',name:'Wren',job:'Knocks',at:AT.eastFarm,face:.2,look:{model:'heroF',hair:'#a8683c',dye:{main:'sunflower',trim:'bark',metal:'slate'},scale:.9},
+    voice:{pitch:310,sway:.28,pace:9,size:.84,breath:.1,buzz:'soft',bounce:.18},lines:[
+      {id:'wren.wind',once:true,weight:2,when:pick('redmoon.wind','wind'),text:'IT KNOCKED BACK! Grandpa doesn’t believe me! I’m going to do FOUR tomorrow and see what it does!'},
+      {id:'wren.a',text:'Three knocks. Not four. Grandpa says four’s just showing off.'}]},
+  {id:'rowan',name:'Old Rowan',job:'Wren’s grandfather',at:[151.4,35.2],face:-.2,look:{model:'heroM',hair:'#f2eee6',dye:{main:'bark',trim:'moss',metal:'slate'},scale:1.12},
+    voice:{pitch:112,sway:.12,pace:5,size:1.16,breath:.34,buzz:'soft',bounce:.03},lines:[
+      {id:'rowan.read',once:true,weight:2,when:pick('redmoon.wind','read'),text:'I got to thirty-one of them. My mother had thirty-four. I lie awake, and the others come back, one at a time. It’s nice to have the company.'},
+      {id:'rowan.a',text:'Beans. It’s always beans. I wouldn’t trust a day that didn’t end in beans.'}]},
+  {id:'ida',name:'Ida Tobb',job:'Has a bad back',at:AT.moorHut,face:.3,look:{model:'heroF',hair:'#e9e4da',dye:{main:'moss',trim:'snow',metal:'bark'},scale:.92,prop:'bucket'},
+    voice:{pitch:244,sway:.24,pace:7.8,size:.88,breath:.2,buzz:'reed',bounce:.1},lines:[
+      {id:'ida.truth',once:true,weight:2,when:pick('redmoon.tobb','truth'),text:'I sleep outside now. Well, I sleep on his arm. It goes up and down. I’ve never been so warm.'},
+      {id:'ida.send',once:true,weight:2,when:pick('redmoon.tobb','send'),text:'A tree came down by the door this morning. On purpose, I think. It had a ribbon on it. That boy always did bring me sticks.'},
+      {id:'ida.stay',once:true,weight:2,when:pick('redmoon.tobb','stay'),text:'It’s the knee today. Ow. …Is he looking? Ow!'},
+      {id:'ida.a',text:'Oh, my back.'}]},
+  {id:'tobb',name:'Tobb',job:'Ten years old',at:AT.moorWindow,face:.1,head:2.2,when:{not:{quest:['redmoon.smallForHisAge','send']}},look:{model:null,body:'giantAtWindow'},
+    voice:{pitch:74,sway:.2,pace:5.4,size:1.9,breath:.24,buzz:'round',bounce:.08},lines:[
+      {id:'tobb.truth',once:true,weight:2,when:pick('redmoon.tobb','truth'),text:'I can see your boat from here! There’s a man in it! He’s fishing! He hasn’t caught ANYTHING!'},
+      {id:'tobb.a',text:'Shh. She’s doing the knee.'}]}
 ];

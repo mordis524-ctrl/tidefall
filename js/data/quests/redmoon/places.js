@@ -58,4 +58,9 @@ export const AT={
   // short stories outside the city
   villa:[-112,-23.5],     // Filomena, in front of the empty villa
   villaHall:[-104.5,-22], // its front door, until there is an inside
+  tollHouse:[141,-11.6],  // Ines Calloway, at the far end of the aqueduct
+  tollTable:[138,-11.4],  // her book
+  eastFarm:[150,36],      // Wren and her grandfather, on their wall
+  moorHut:[36,-122],      // Ida Tobb and a bucket
+  moorWindow:[42.5,-122.6], // the window with the eye in it
 };
