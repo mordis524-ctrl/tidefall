@@ -63,11 +63,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 |---|---|---|---|
 | 1 | Story people: gold star in town, gold lantern on the Redmoon Coast | Gold star everywhere (`js/quests/lights.js`: draw a star for `gold` and `step`). The speech bubble stays, and the town gets it too | new land |
 | 2 | Three ways to talk: Bellwake's small box, the Class Master's cards, Redmoon's conversation window | Redmoon's window is the best one and already Glass Tide. Bellwake and the town move to it once it is on main | build chat, after the merge |
-| 3 | Redmoon's market stalls and helpers' stalls | They open the shop window of `js/smith/` | new land |
-| 4 | Fair Chance table and the "open the door" sign have their own panels and buttons | Keep the green table, use the Glass Tide buttons, title and close button. Door sign: sea blue glass, gold rim | new land |
+| 3 | Redmoon's market stalls and helpers' stalls | Done on the new land's side: who sells what is data (`js/data/stalls.js`), the window is the town's own | done |
+| 4 | Fair Chance table and the "open the door" sign have their own panels and buttons | Done on the new land's side. Titles, buttons and the close bubble of extra windows: `css/windows.css` | done |
 | 5 | Two kinds of dungeon code: `js/runs/map*` (Keep, then Ember and Ice) and `js/dungeons/` (Just for Now) | Both may stay, the player must not notice: same way of going down, same chests, same boss door, same room names on screen, same portal home | both |
 | 6 | Oranges: 4% and certain by the 25th win in dungeons, 12% and certain by the 8th from Redmoon's world bosses | Fine as long as a world boss comes back slowly. If he can be fought again right away, use 4% and 25 | new land |
-| 7 | Redmoon's world bosses use which bar? | The one boss bar, with a skin each | new land |
+| 7 | Redmoon's world bosses use which bar? | Done on the new land's side: `js/data/bossBarsRedmoon.js`, look at them in `boss-bars-test.html` | done |
 | 8 | "People who owe you one" (C and V) is a new slot on the screen | Good. It works in every land once a hero has earned one, dungeons and co-op included | new land |
 | 9 | Merry Copperluck is a woman in town and "he" on the Redmoon Coast | **Decided: a woman**, as in town. Done on the new land's side | done |
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
