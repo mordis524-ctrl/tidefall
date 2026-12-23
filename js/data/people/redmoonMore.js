@@ -86,5 +86,13 @@ export const MORE=[
   {id:'gil',name:'Gil',job:'Also has an axe',at:[32,-12.8],face:-.3,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#6d4a2e',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.3,prop:'axe'},
     voice:{pitch:116,sway:.14,pace:6.8,size:1.24,breath:.12,buzz:'round',bounce:.06},lines:[{id:'gil.a',text:'He’s been wrong since he was four.'}]},
   {id:'grandpa',name:'A heap of blankets',job:'Snoring',at:[29,-14.2],face:.8,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#f0ece4',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.2,prop:'wagonAndBlankets'},
-    voice:{pitch:104,sway:.16,pace:5.2,size:1.2,breath:.36,buzz:'reed',bounce:.04},lines:[{id:'grandpa.a',text:'Zzz. …Zzz. …Are they looking?'}]}
+    voice:{pitch:104,sway:.16,pace:5.2,size:1.2,breath:.36,buzz:'reed',bounce:.04},lines:[{id:'grandpa.a',text:'Zzz. …Zzz. …Are they looking?'}]},
+  // ---- the terraces, the aqueduct, the moor ----
+  {id:'filomena',name:'Filomena Strand',job:'Looks after the house',at:AT.villa,face:.3,look:{model:'heroF',hair:'#cfc8be',dye:{main:'slate',trim:'snow',metal:'slate'},scale:1.1,prop:'sheets'},
+    voice:{pitch:218,sway:.18,pace:7.4,size:.96,breath:.18,buzz:'round',bounce:.08},lines:[
+      {id:'filomena.read1',once:true,weight:2,when:pick('redmoon.lady','read'),text:'The lady slept until noon! I’ve never been so shocked! I was lying right there when she did it!'},
+      {id:'filomena.read2',when:pick('redmoon.lady','read'),text:'I’ve let the maid go. She was wonderful. I gave her a very good letter.'},
+      {id:'filomena.chair1',once:true,weight:2,when:pick('redmoon.lady','chair'),text:'I’ve been keeping the big bed warm for her. It’s the least I can do. It’s a very good bed. She’ll like it.'},
+      {id:'filomena.beds1',once:true,weight:2,when:pick('redmoon.lady','beds'),text:'I told them about you. When I was dusting. I said, “Somebody came, and did the corners.”'},
+      {id:'filomena.a',text:'If you see a wagon with ten people in it, tell them the kettle’s on.'}]}
 ];
