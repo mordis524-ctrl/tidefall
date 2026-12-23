@@ -24,7 +24,7 @@ export function strangeThings(game,state){
   const test=new URLSearchParams(location.search).get('strange');
   let testing=NEW.strangeThings&&THINGS[test]?test:null;
   // The events load once, in the background, so nothing is missing when the dice pick one.
-  if(NEW.strangeThings)for(const id in LOAD)LOAD[id]().then(m=>{mods[id]=m;}).catch(()=>{});
+  if(NEW.strangeThings)for(const id in LOAD)LOAD[id]().then(async m=>{await m.load?.();mods[id]=m;}).catch(()=>{});
   const hero=()=>game.hero?.();
   function arm(id){armed=id;soon=0;patience=mods[id].waits?300:20;}
   function begin(){

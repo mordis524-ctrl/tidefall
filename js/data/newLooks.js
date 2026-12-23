@@ -28,7 +28,7 @@ export const NEW = {
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
   // places
-  livingCamps: false,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
+  livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
   petalWindow: false,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
