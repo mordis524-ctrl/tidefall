@@ -195,7 +195,9 @@ For job 16 in docs/TONIGHT.md. This beats "two words at once" there and in docs/
   - Claude's suggestion, not decided: show the word's level on the weapon ("Wildfire, level 2").
 - **Decided: one word per weapon, never two,** no matter how many sockets it has or gains later. Two words would be far too strong.
 - **Decided: a 3-stone word works in a 4-socket weapon.** Today it doesn't: `activeStoneword` in js/stones/stoneRules.js wants the exact number of sockets. He tried it in the game and nothing happened.
-- **Open: what happens to the spare socket.** His idea: the word closes it, with a small red X over it, because a word with an extra letter isn't that word anymore. Claude's suggestion: it still holds one plain stone for its normal bonus, but can never be part of a word. Ask him before building this part.
+- **Decided (Dec 23, 12:32 am): a spare socket is never blocked.** It holds one plain stone for its normal bonus, but that stone is never part of the word. This replaces his red X idea: one word per weapon already stops the broken builds, and a better weapon should never feel worse.
+  - Claude's suggestion, not decided: the word's stones light up and link together, and the spare one sits apart and stays dim.
+  - For the balance: count the spare stone's bonus too, damage stones most of all.
 
 **People, towns and big lands (Dec 23, 12:11 am, owner and Claude, the planning chat)**
 - **His direction:** the people who help you are met through quests out in the lands, without having to finish a land first. Once they join you, they set up in the main town of every land.
