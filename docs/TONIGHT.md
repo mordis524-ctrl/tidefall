@@ -37,7 +37,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 3 | Night title screen | 1 | 1 | live | 8.8, then the new sky | on by the owner's word (Dec 23, 12:52 am). The sky was painted again from his photos in two passes; helper says 9.5, no blind score, waiting for his eyes |
 | 4 | Mage, Rogue and Ranger | 1 | 1 | test link | 8.2, 8.3, 8.3 | two tries used. Rogue: dark in fights, first two attacks stiff. Ranger: bow hand open while shooting, idle flat. Mage: free hand on his hair in the big cast. ?play&zone=applebellGreen&cls=rogue&new=heroRogue (ranger/heroRanger, mage/heroMage) |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | live in part | 9.1, 9.0, 8.4 to 8.9 | two tries used. Live: sounds, Star Volley 9.1, Bloom 9.0 (`bloomAndStars`). On the link: Nightfall 8.9, War Cry 8.8, Stormfall 8.8, Army of the Dead 8.7, hit feel 8.6, weapon glow 8.4. ?new=hitFeel,bigUltimates,weaponGlow |
-| 6 | Boss rules, the door, entrances | 1 | 5 | live in part | names 8.6 to 9, scenes 7 to 8.5 | Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, entrances and deaths wait behind ?new=bossDoor; second try running |
+| 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
 | 7 | Zone titles | 1 | 3 | building |  | helper, branch job7-zonetitles |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
@@ -49,7 +49,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | looks 7.9 | lead. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw is behind ?new=markLooks; second try running. ?marks=thirdWave,notYet and ?gear=Bellringer |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 8.2, verses 7.3 | lead. Live: word levels, spare socket, second verses, song and blend. Gems on the weapon behind ?new=weaponGems; second try running |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
-| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | building |  | helper, branch job24-twohands |
+| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | second try | 7 to 8 | helper. Merged with the switch off: ?gear=Greatsword&new=twoHands. Second try running: run, Bag view, first frame of each swing |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
 | 20 | Shops | 3 | 15, 2 | test link | 8.3 | lead. The blacksmith and the Gambler, ?play&zone=applebellGreen&new=shops; second try running. Prices and rules checked by tools/check-shops.mjs |
@@ -75,6 +75,7 @@ Lead: add questions here with the default you used. He can change any of them.
 | The three new heroes scored 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
 | No orange weapon fits the Ranger yet. Which boss should drop hers, once it is made? | Rangers get a fine plain orange with two Tidemarks from the Gambler only | 15 |
 | The new Mage is ready to be seen, but the class is still marked planned, so hero creation hides him. Show him? | No, still hidden | 4 |
+| The boss door, entrances and deaths scored 6 to 8.5 after two tries. Turn them on anyway? | No, test link only | 6 |
 | Four ultimates scored 8.7 to 8.9 (Nightfall, War Cry, Stormfall, Army of the Dead). Turn them on anyway? | No, test link only. The Ranger's and the Summoner's are on | 5 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
