@@ -2,7 +2,7 @@
 .zt{position:fixed;inset:0;z-index:40;overflow:hidden;user-select:none;-webkit-user-select:none}
 .zt img{display:block;pointer-events:none}
 .zt-cover,.zt-back{position:absolute;inset:0}
-.zt-cover{background:var(--sky)}
+.zt-cover{background:radial-gradient(ellipse 46% 52% at 50% 44%,#ffffff3d,transparent),radial-gradient(ellipse 75% 75% at 50% 50%,transparent 55%,#0006),var(--sky)}
 body.zoneTitleUp{cursor:default}
 /* ---- first visit: the whole picture ---- */
 .zt.big{background:var(--edge);cursor:pointer;transition:opacity .7s ease-in}
@@ -17,7 +17,7 @@ body.zoneTitleUp{cursor:default}
 @media (max-aspect-ratio:155/100){.zt-view{-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}}
 @media (min-aspect-ratio:187/100){.zt-view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}}
 /* the moving light: a soft window glides to the right while the picture inside it stands still */
-.zt-beam{position:absolute;top:0;left:0;width:46%;height:100%;overflow:hidden;opacity:0;-webkit-mask-image:linear-gradient(102deg,transparent 12%,#000 42%,#000 58%,transparent 88%);mask-image:linear-gradient(102deg,transparent 12%,#000 42%,#000 58%,transparent 88%);transform:translateX(-101%);will-change:transform}
+.zt-beam{position:absolute;top:0;left:0;width:46%;height:100%;overflow:hidden;opacity:0;-webkit-mask-image:linear-gradient(102deg,transparent 23%,#000 45%,#000 55%,transparent 77%);mask-image:linear-gradient(102deg,transparent 23%,#000 45%,#000 55%,transparent 77%);transform:translateX(-101%);will-change:transform}
 .zt-lit{position:absolute;top:0;left:0;width:217.391%!important;max-width:none;transform:translateX(46.46%);will-change:transform}
 .zt.shown .zt-beam{opacity:1;animation:ztBeam 3.6s .35s cubic-bezier(.45,.05,.4,1) infinite}
 .zt.shown .zt-lit{animation:ztStill 3.6s .35s cubic-bezier(.45,.05,.4,1) infinite}
