@@ -1,0 +1,19 @@
+# Test tools for a machine without a graphics card
+Set up once per machine (a new chat gets a new machine):
+```
+mkdir -p /home/claude/cdn && cd /home/claude/cdn && npm init -y && npm i playwright-core three@0.170.0
+pip install --break-system-packages bpy pillow numpy pocketsphinx     # only for Blender and voice work
+mkdir -p /home/claude/work && cp -r <repo>/tools/dev/* /home/claude/work/
+cd <repo> && (nohup python3 -m http.server 8765 >/tmp/8765.log 2>&1 &)
+```
+They use /usr/bin/google-chrome with software drawing and serve three.js from disk.
+| Tool | What it does |
+|---|---|
+| `turn.sh <command>` | one browser at a time for everybody on the machine. Always start browsers through it |
+| `play.mjs 8765 "?play&zone=redmoon" list.js out_` | the REAL game, drawing only for the pictures. The list is `[[name, js, wait ms, picture?]]`, see lists/ |
+| `shots.mjs` | the same for test pages, drawing all the time |
+| `shot.mjs 8765 "?..." out.png 20000 1280 720 "<js>"` | one picture |
+| `loadtime.mjs` | how long the land takes to load |
+| `sheet.py` | puts many pictures on one sheet |
+Inside a list: `T(seconds)` waits, `go(x,z)` moves the hero, `tfLand`, `tfMarks` and `import('/js/game/index.js')` reach the game.
+Checks to run after every merge: `for t in quests/check land/check dungeons/check games/check favors/check check-loot check-stones check-shops; do node tools/$t.mjs | tail -1; done`

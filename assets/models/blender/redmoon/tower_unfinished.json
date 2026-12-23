@@ -1,0 +1,108 @@
+{
+ "size": [
+  34.04,
+  52.18,
+  40.08
+ ],
+ "blocks": [],
+ "stand": [
+  0,
+  11.56
+ ],
+ "lights": [
+  [
+   0.0,
+   1.8,
+   10.56,
+   "#ffb45a",
+   8
+  ],
+  [
+   1.6,
+   1.2,
+   21.86,
+   "#ffb45a",
+   6
+  ]
+ ],
+ "clips": {
+  "live": {
+   "duration": 12.0,
+   "loop": true
+  }
+ },
+ "palettes": {
+  "roof": {
+   "terracotta": "#ec8a5c",
+   "rosewine": "#b5405a",
+   "honey": "#dc9a3e"
+  },
+  "cloth": {
+   "wine": "#c02744",
+   "bay": "#1f9a9c",
+   "saffron": "#e59a2c"
+  },
+  "shutter": {
+   "teal": "#46b3b4",
+   "plum": "#7a4a9c",
+   "moss": "#6f9444"
+  },
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  },
+  "flower": {
+   "magenta": null,
+   "coral": [
+    "#8c1f1a",
+    "#ff7a4a",
+    "#ffe3b0"
+   ],
+   "lilac": [
+    "#40207e",
+    "#9a6cf0",
+    "#f1dcff"
+   ]
+  }
+ },
+ "triangles": 21362,
+ "round": [
+  [
+   0,
+   0,
+   9.6
+  ]
+ ],
+ "waterline": -1.1,
+ "islandRadius": 15,
+ "spots": {
+  "door": [
+   0,
+   10.16,
+   3.14
+  ],
+  "landing": [
+   0,
+   20.56,
+   0
+  ],
+  "hut": [
+   -6.2,
+   11.4,
+   0.35
+  ],
+  "underhill": [
+   -3.9,
+   12.2,
+   0.6
+  ],
+  "stairFoot": [
+   5.98,
+   8.38,
+   0
+  ]
+ },
+ "floors": 12,
+ "floorHeight": 3.0
+}

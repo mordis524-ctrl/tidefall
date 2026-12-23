@@ -27,7 +27,7 @@ const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
-const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON ? layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
+const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 if (HIS) { door.his = HIS_DOOR; door.show(true); }
 const who = () => HIS ? 'vesperlock' : ZONE.boss || 'captain';
@@ -113,15 +113,15 @@ export const bossScene = {
   fell() {
     if (!scenes || coop.on || !(dungeon || HIS && G.boss?.type === 'vesperlock') || !G.boss || G.boss.dying) return false;
     const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. The fight starts over.';
-    scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(back, RETRY.seconds * 1000); return true;
+    scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(backToDoor, RETRY.seconds * 1000); return true;
   },
 };
 function standStill() { st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null; }
-function back() {
+export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
   engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
-  if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes.fade(0, 2.6);
+  if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
   box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
   G.running = !menuOpen(); G.paused = !G.running;
 }

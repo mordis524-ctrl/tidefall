@@ -81,7 +81,7 @@ export function createElites(ctx) {
     e.def.size = (e.def.size || 1) * k; e.elite.scale *= k;
   }
 
-  // Turn enemy e into an elite. opts.traits forces traits; opts.child = a split half (no drops, no flare).
+  // Turn enemy e into an elite. opts.traits forces traits; opts.child = a split half (no drops, no flare). opts.quiet = no flare (it was standing there already).
   function makeElite(e, opts = {}) {
     if (!e || e.elite || e.rare || e.def?.boss) return;   // RARES: a rare is never also an elite
     const traits = opts.traits || pickTraits(), main = TRAITS[traits[0]];
@@ -106,7 +106,7 @@ export function createElites(ctx) {
       const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shieldMat());
       bub.position.y = h * .5; bub.scale.set(h * .42 + .35, h * .58, h * .42 + .35); e.g.add(bub); e.elite.bubble = bub;
     }
-    if (!opts.child) flare(e, main.color, h);
+    if (!opts.child && !opts.quiet) flare(e, main.color, h);
   }
   // Spawn flare: a burst of light, a pillar, a ring and a warning sound.
   function flare(e, hex, h) {

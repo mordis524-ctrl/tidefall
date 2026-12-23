@@ -57,7 +57,7 @@ export function calmStep(e,p,dt,hero,t){
     const dx=x-pos.x,dz=z-pos.z,l=Math.hypot(dx,dz);
     if(l<.25)return false;
     const s=Math.min(l,e.spd*dt),u=pos.x+dx/l*s,v=pos.z+dz/l*s;
-    if(!stand(u,v))return false;
+    if(!(c.camp.stand||stand)(u,v))return false; // LAND: a camp can bring its own ground rule
     p.x=u;p.z=v;turn(e,Math.atan2(dx,dz),dt*5);return true;
   };
   if(c.back){

@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Redmoon sky test</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// ?yaw=172&up=20&fov=55  looks at the sky. ?bay puts the camera over the water.
+import * as T from 'three';
+import { createSky, moonRope } from './js/land/sky.js';
+import { REDMOON_SKY as RED } from './js/data/land/redmoonSky.js';
+import { REDMOON_AFTER } from './js/data/land/redmoonAfter.js';   // ?after=free or hold: the moon once the story has asked her
+const mix=(a,b)=>{const o={...a};for(const k in b||{})o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?mix(a?.[k]||{},b[k]):b[k];return o;},AFTER=REDMOON_AFTER[new URLSearchParams(location.search).get('after')],REDMOON_SKY=mix(RED,AFTER?.sky);
+const q=new URLSearchParams(location.search),n=(k,d)=>q.has(k)?+q.get(k):d;
+const r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.outputColorSpace=T.SRGBColorSpace;r.domElement.style.cssText='position:fixed;inset:0;z-index:99';document.body.append(r.domElement);
+const s=new T.Scene(),c=new T.PerspectiveCamera(n('fov',55),innerWidth/innerHeight,.1,1500);c.position.set(n('x',0),n('y',30),n('z',90));
+const sky=createSky(r,REDMOON_SKY);s.add(sky.root);
+if(q.has('bay')){const {createBay}=await import('./js/land/bay.js');const {REDMOON_BAY}=await import('./js/data/land/redmoonBay.js');
+  const shore=(x,z)=>(z-96-8*Math.sin(x*.03)-4*Math.sin(x*.09+1));globalThis.bay=createBay(mix(REDMOON_BAY,AFTER?.bay),{shore,box:[-180,60,180,420],sky});s.add(globalThis.bay.root);}
+const rope=moonRope(REDMOON_SKY,sky,new T.Vector3(n('rx',-14),n('ry',62),n('rz',-60)),AFTER?.rope||{});if(!AFTER||AFTER.rope)s.add(rope.root);s.add(new T.HemisphereLight('#fff','#a8a',2));
+let yaw=n('yaw',172),up=n('up',20);const a=()=>{const y=yaw*Math.PI/180,e=up*Math.PI/180;c.lookAt(c.position.x+Math.sin(y)*Math.cos(e),c.position.y+Math.sin(e),c.position.z-Math.cos(y)*Math.cos(e));};
+addEventListener('pointermove',e=>{if(e.buttons){yaw-=e.movementX*.15;up+=e.movementY*.15;}});
+const t0=performance.now();(function f(){const t=n('t',(performance.now()-t0)/1000);a();sky.update(t,c);rope.update(t,c);globalThis.bay?.update(t,c);r.render(s,c);globalThis.drawn=(globalThis.drawn||0)+1;requestAnimationFrame(f);})();
+</script>

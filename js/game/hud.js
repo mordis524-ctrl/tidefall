@@ -1,5 +1,6 @@
 // Health and cooldown bars, damage numbers, loot labels, toast and banner fade.
 import { $, camera } from '../core.js';
+import { raise } from '../land/lift.js';   // LAND: names and numbers on hills
 import { updLowHealth } from '../lowHealth.js';
 import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the new look (switch in js/data/newLooks.js)
 import { createHeroBar } from '../hud/heroBar.js';
@@ -18,9 +19,9 @@ export function updateHud(dt){
   if(heroBar&&G.hero){if($('bottom').checkVisibility({checkVisibilityCSS:true}))heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/G.kit[k].cooldownSeconds*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');
-  for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.6;tmpV.copy(n.p).project(camera);n.d.style.left=((tmpV.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tmpV.y)/2*innerHeight)+'px';n.d.style.opacity=1-n.t/.9;
+  for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.6;tmpV.copy(n.p);tmpV.y+=raise(n.p.x,n.p.z);tmpV.project(camera);n.d.style.left=((tmpV.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tmpV.y)/2*innerHeight)+'px';n.d.style.opacity=1-n.t/.9;
     if(n.t>.9){n.d.remove();nums.splice(i,1);}}
-  for(const gi of gLoot){gi.gem.rotation.y+=dt*2;gi.gem.position.y=.45+Math.sin(G.t*3)*.06;tmpV.copy(gi.g.position);tmpV.y+=1;tmpV.project(camera);
+  for(const gi of gLoot){gi.gem.rotation.y+=dt*2;gi.gem.position.y=.45+Math.sin(G.t*3)*.06;tmpV.copy(gi.g.position);tmpV.y+=1+raise(tmpV.x,tmpV.z);tmpV.project(camera);
     const vis=tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1;gi.l.style.display=vis?'block':'none';if(vis){gi.l.style.left=((tmpV.x+1)/2*innerWidth)+'px';gi.l.style.top=((1-tmpV.y)/2*innerHeight)+'px';}}
   if(G.toastT>0){G.toastT-=dt;if(G.toastT<=0)$('toast').style.opacity=0;}
   if(G.bannerT>0){G.bannerT-=dt;if(G.bannerT<=0)$('banner').style.opacity=0;}

@@ -31,7 +31,7 @@ export const style={
   run:{cell:2,sight:15,span:40,focus:65},
   artSize:960, brush:128, worldPin:18, mini:208, refresh:.1, maxZoom:6,
   pin:12, smallPin:9, arrow:13, smallArrow:10, margin:28, history:4,
-  rooms:{fight:'sword',elite:'iceCrown',horde:'claws',treasure:'chest',boss:'skull'}
+  rooms:{fight:'sword',elite:'iceCrown',horde:'claws',treasure:'chest',boss:'skull',calm:'bell',rest:'flame',strange:'sparkle',mini:'anchor'}
 };
 export const valeSites={
   village:'Twicewelcome',castle:'Larkglass Castle',vault:'Echo Vault',hoard:'The Foxfire Hoard',

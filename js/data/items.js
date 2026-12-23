@@ -49,4 +49,13 @@ export const NAMED={
   winkBetween:orange({name:'The Wink Between',kind:'daggers',as:.03,power:'decoyWink',powerName:'Already Behind You',powerText:'Your first strike after a dodge does 110% more and leaves a wink of light. Ordinary enemies chase it.',
     flavor:'Dagger of the last laugh. It is already behind you.'}),
   pocketParade:orange({name:'Pocket Parade',kind:'totemStaff',as:0,power:'parade',powerName:'Pocket Parade',powerText:'Now and then a blow from your pet or your helpers starts a tiny parade. It marches around the enemy and hits six times for 30%.',
-    flavor:'Horn of the wandering helpers. It always saves room for one more.'})};
+    flavor:'Horn of the wandering helpers. It always saves room for one more.'}),
+  // THE REDMOON COAST (land = only there, js/data/oranges.js LAND_ORANGES). kind 'any': it comes in the shape the hero fights with.
+  looseEnd:orange({name:'Loose End',land:'redmoon',kind:'any',as:.04,power:'tied',powerName:'Tied Together',powerText:'Now and then a strike ties two more enemies to the one you hit. What hurts one of them hurts the others for 40%.',
+    flavor:'It was part of a very important knot. It’s much happier now.'}),
+  nineLamps:orange({name:'Nine Lamps',land:'redmoon',kind:'any',as:.03,power:'nineLamps',powerName:'One More Light',powerText:'Every ability and every kill lights a small lamp around you. The ninth one sends them all out, for 70% damage each.',
+    flavor:'They hate losing. They’re very good at waiting.'}),
+  justForNow:orange({name:'Just for Now',land:'redmoon',kind:'any',as:0,power:'putAway',powerName:'Checked In',powerText:'Now and then a strike puts an ordinary enemy away for a moment. Then it falls from above for 220% to everyone below. On a boss, a trunk falls.',
+    flavor:'ITEM: ONE WEAPON. SLIGHTLY DAMP. It was never picked up, so it picked you.'}),
+  sayWhen:orange({name:'Say When',land:'redmoon',kind:'any',as:.05,power:'sayWhen',powerName:'Say When',powerText:'Your strikes leave a red splinter hanging in the air. Dodge, and all of them let go at once for 35% each. It holds eight.',
+    flavor:'Nobody had said the word in a hundred years. It turns out it’s a good word.'})};

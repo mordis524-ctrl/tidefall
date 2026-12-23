@@ -1,0 +1,9 @@
+// node game.mjs "<query>" <steps.json> : plays the real game page; steps = [[waitMs, "js", "shot.png"|null], ...]
+import { createRequire } from 'module'; const require = createRequire('/home/claude/cdn/'); const { chromium } = require('playwright-core'); import fs from 'fs';
+const [qs, steps, w = 1280, h = 720] = process.argv.slice(2);
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: +w, height: +h } }); const bad = []; p.on('pageerror', e => bad.push('ERR ' + e.message + ' ' + (e.stack || '').split('\n')[1])); p.on('console', m => m.type() === 'error' && bad.push('CON ' + m.text().slice(0, 400)));
+await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: '/home/claude/cdn/node_modules/three/' + r.request().url().split('three@0.170.0/')[1].split('?')[0], contentType: 'text/javascript' })); await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+await p.goto(`http://127.0.0.1:8796/${qs}`, { waitUntil: 'load', timeout: 90000 });
+for (const [wait, js, shot] of JSON.parse(fs.readFileSync(steps, 'utf8'))) { if (typeof wait === 'string' && wait.startsWith('KEY ')) await p.keyboard.press(wait.slice(4)); else if (typeof wait === 'string') { const t = Date.now(); while (Date.now() - t < 200000 && !(await p.evaluate(wait))) await p.waitForTimeout(300); } else await p.waitForTimeout(wait); if (js) console.log(JSON.stringify(await p.evaluate(js))); if (shot) await p.screenshot({ path: shot, timeout: 90000 }); }
+console.log([...new Set(bad)].filter(x => !/404|ERR_FAILED/.test(x)).join('\n') || 'no page errors'); await b.close();

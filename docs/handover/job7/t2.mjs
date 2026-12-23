@@ -1,6 +1,6 @@
 // saved heroes: a new one enters the town from the title screen, travels, comes back; an old save without the field; skip; page errors
 import {open} from './h2.mjs';
-const W='/home/claude/tf-job7-zonetitles',out='/home/claude/work/job7-zonetitles/';
+const W=new URL('../../../',import.meta.url).pathname,out=(process.env.OUT||'/home/claude/work/job7/shots')+'/';
 async function run(name,q,save,{shots=[],w=1280,h=720,act}={}){
   const g=await open(W,'js/data/coop.js',{w,h});
   await g.p.evaluate(s=>{localStorage.clear();if(s)localStorage.setItem('tf_save_v1',JSON.stringify(s));},save); g.errs.length=0;
@@ -20,4 +20,10 @@ if(which==='first')await run('first','?zone=bellwake&travel=h1',hero({zone:'bell
 if(which==='again')await run('again','?zone=bellwake&travel=h1',hero({zone:'bellwake',titles:{v:1,seen:{bellwake:true}}}),{shots:['small linger shown']});
 if(which==='keep')await run('keepAgain','?zone=drownedKeep&travel=h1',hero({zone:'drownedKeep',doorLights:{drownedKeep:true},titles:{v:1,seen:{drownedKeep:true}}}),{shots:['small linger shown']});
 if(which==='none')await run('none','?play&zone=drownedKeep',null);
-if(which==='menu')await run('menu','?zone=applebellGreen',null,{act:async(g,i)=>{if(i===150){console.log(await g.p.evaluate(()=>[...document.querySelectorAll('.screen.on button')].map(b=>b.id+':'+b.textContent.trim().slice(0,20)).join(', ')));}}});
+// a brand-new hero: title screen, New hero, first class, a name, into the town
+if(which==='menu'){let at=0,done=0;await run('menu','?new=zoneTitles',null,{shots:['big in shown'],act:async(g,i,s)=>{ if(done>=4||i<at)return;
+  const on=await g.p.evaluate(()=>[...document.querySelectorAll('.screen.on')].map(e=>e.id).join()); if(i%50===0)console.log(i,'screen',on,done);
+  const click=q=>g.p.evaluate(q=>{const e=document.querySelector(q);if(!e)return false;e.click();return true;},q);
+  if(done===0&&on.includes('title')&&!s.load&&await click('#tNew')){done=1;at=i+25;} else if(done===1&&await click('#cClass button, #cClass > *')){done=2;at=i+25;}
+  else if(done===2&&on.includes('create')){await g.p.evaluate(()=>{const n=document.getElementById('cName');n.value='Pip';n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));});done=3;at=i+40;}
+  else if(done===3){console.log('after making the hero',i,on,g.p.url());done=4;} }});}

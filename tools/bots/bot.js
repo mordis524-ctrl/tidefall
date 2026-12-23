@@ -57,6 +57,7 @@ function hazards() {
     for (const w of H.walls) if (!w.hit) { const s = (pp.x - w.x) * Math.sin(w.ang) + (pp.z - w.z) * Math.cos(w.ang) - w.d; if (s > -.3) out.push({ key: w, t: Math.max(0, s - .7) / K.R.speed, roll: true, in: () => true }); }
     return out;
   }
+  for (const q of globalThis.__mapHaz?.() || []) out.push(q);   // a dungeon map's own dangers (tools/bots/mapBot.js)
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
   for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit
@@ -97,9 +98,10 @@ const canStand = (x, z) => { const p = { x, z }; collide(p, .45); return hyp(p.x
 
 // the nearest potion that can be reached (one can fall off the floor), given up on after a few seconds
 const given = new WeakMap();
-function potion() { let b = null, bd = 1e9; for (const q of I.pots) { const p = q.g.position, n = given.get(q) || 0, d = hyp(p.x - P().x, p.z - P().z); if (n > 40 || !canStand(p.x, p.z) || d > bd) continue; b = q; bd = d; } if (b) given.set(b, (given.get(b) || 0) + (bd > 25 ? 0 : 1)); return b?.g.position; }
+function potion(max = 1e9) { let b = null, bd = 1e9; for (const q of I.pots) { const p = q.g.position, n = given.get(q) || 0, d = hyp(p.x - P().x, p.z - P().z); if (n > 40 || !canStand(p.x, p.z) || d > bd || d > max) continue; b = q; bd = d; } if (b) given.set(b, (given.get(b) || 0) + (bd > 25 ? 0 : 1)); return b?.g.position; }
 
-export function createBot(cls, skill) {
+// sees(e) = optional: which enemies it may go for (a dungeon map has enemies in every room, tools/bots/mapBot.js); fetch = how far it goes for a potion
+export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
   const S = SKILLS[skill], ranged = RANGED(cls), seen = new Map();
   let plan = null, think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
   const v = (x, z) => P().clone().set(x, 0, z);
@@ -143,7 +145,7 @@ export function createBot(cls, skill) {
       const p = H.prints[0]; if (p && !right && a?.kind !== 'E') { const q = Math.atan2(e.x - p.x, e.z - p.z), off = hyp(p.x - pp.x, p.z - pp.z), behind = (pp.x - p.x) * Math.sin(q) + (pp.z - p.z) * Math.cos(q) < -.9; plan ??= null; if (off > 1.7 && !behind) { walk(p.x - Math.sin(q) * 2.3 + Math.cos(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0), p.z - Math.cos(q) * 2.3 - Math.sin(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0)); return; } walk(p.x + Math.sin(q) * 1.2, p.z + Math.cos(q) * 1.2); return; }
     }
     // who to fight: the boss while he is open, else the closest
-    const live = enemies.filter(e => !e.dead && e.spawn >= 1), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
+    const live = enemies.filter(e => !e.dead && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
     let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
     if (G.boss && !G.boss.dead && G.boss.spawn >= 1 && G.boss.exposed > .4) foe = G.boss;
     if (!foe) { if (goal) walk(goal.x, goal.z); return; }
@@ -170,7 +172,7 @@ export function createBot(cls, skill) {
       }
     }
     // potions on the ground, when it is quiet
-    if (S.kite && st.pots < 5 && D > 5) { const q = potion(); if (q) { walk(q.x, q.z); return; } }
+    if (S.kite && st.pots < 5 && D > 5) { const q = potion(fetch); if (q) { walk(q.x, q.z); return; } }
     // a careful hero steps back between hits (ranged: keeps its distance; melee: out of a normal enemy's reach, never from the boss)
     if (S.kite && st.atkCd > .12 && !st.spin && (ranged || S.step && !G.boss && !foe.elite)) {
       let ax = 0, az = 0; for (const e of live) { const k = d(e), r = e === G.boss ? 5.2 : (e.def.ranged ? 0 : e.def.reach + (ranged ? 2.2 : .45)); if (k < r) { ax += (pp.x - e.g.position.x) / k * (r - k); az += (pp.z - e.g.position.z) / k * (r - k); } }
