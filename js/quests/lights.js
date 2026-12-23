@@ -7,7 +7,8 @@ import {seeded,stroke} from './paint.js';
 const INK='#07122e',tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;};
 const flat=(map,o)=>new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false,...o});
 function halo(g,x,y,r,color,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,color+a);q.addColorStop(.4,color+'55');q.addColorStop(1,color+'00');g.fillStyle=q;g.fillRect(0,0,256,256);}
-// Two shapes as well as two colors, so nobody has to tell them apart by color: a lantern = there is a story here, a bubble = something new to say.
+// ONE WORLD (docs/ONE_WORLD.md): the same signs in every land. A gold star = a story or the next step of one, a bubble = something new to say,
+// a sea blue sign with a trade on it = the shop (js/smith/townFolk.js). A lantern only means a finished story in the journal.
 function lanternArt(g,c){
   halo(g,128,140,118,c.mid,'cc');g.lineJoin='round';g.lineCap='round';
   const body=new Path2D('M88 96Q128 84 168 96Q190 142 158 190Q128 200 98 190Q66 142 88 96Z'),cap=new Path2D('M80 98Q128 40 176 98Q128 82 80 98Z'),foot=new Path2D('M98 188Q128 200 158 188L150 206Q128 214 106 206Z'),ring=new Path2D('M128 66C112 66 112 40 128 40C144 40 144 66 128 66Z');
@@ -17,6 +18,15 @@ function lanternArt(g,c){
   g.fillStyle='#177f8a';g.fill(cap);g.fill(foot);g.strokeStyle='#8ff0e2';g.lineWidth=4;g.stroke(new Path2D('M92 88Q126 54 150 74'));g.strokeStyle='#ffe2a0';g.lineWidth=7;g.stroke(ring);
   g.fillStyle='#fffdf0';g.fill(new Path2D('M128 184C112 184 112 168 122 156C123 164 129 164 129 150C143 162 146 184 128 184Z'));
 }
+function starArt(g,c){
+  halo(g,128,132,120,c.mid,'cc');g.lineJoin='round';
+  const at=(R,k=.47)=>{const p=new Path2D();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?R*k:R;p[i?'lineTo':'moveTo'](128+Math.sin(a)*r,136-Math.cos(a)*r);}p.closePath();return p;},body=at(74);
+  g.strokeStyle=INK;g.lineWidth=30;g.stroke(body);g.strokeStyle=c.deep;g.lineWidth=13;g.stroke(body);
+  const l=g.createLinearGradient(96,66,158,206);l.addColorStop(0,'#fffbe0');l.addColorStop(.3,c.core);l.addColorStop(.68,c.mid);l.addColorStop(1,c.deep);g.fillStyle=l;g.strokeStyle=c.mid;g.lineWidth=7;g.fill(body);g.stroke(body);
+  // five painted folds, so it is a thick little thing and not a sticker
+  g.save();g.clip(body);g.globalAlpha=.34;for(let i=0;i<5;i++){const a=i*Math.PI*.4,b=a+Math.PI/5;g.fillStyle=c.deep;g.beginPath();g.moveTo(128,136);g.lineTo(128+Math.sin(a)*82,136-Math.cos(a)*82);g.lineTo(128+Math.sin(b)*38,136-Math.cos(b)*38);g.fill();}g.restore();
+  g.strokeStyle='#fffdf0';g.lineWidth=7;g.lineCap='round';g.stroke(new Path2D('M112 98L124 74M84 118L104 116'));
+}
 function bubbleArt(g,c){
   halo(g,128,128,116,c.mid,'cc');g.lineJoin='round';g.lineCap='round';
   const b=new Path2D('M128 62C168 62 194 88 194 122C194 158 166 180 132 180C126 190 114 200 98 204C104 194 106 186 104 176C78 168 62 148 62 122C62 88 88 62 128 62Z');
@@ -24,7 +34,7 @@ function bubbleArt(g,c){
   g.strokeStyle='#ffffffcc';g.lineWidth=6;g.stroke(new Path2D('M82 112Q88 84 116 78'));
 g.fillStyle=INK;for(const [x,y] of [[98,126],[128,120],[158,126]]){g.beginPath();g.arc(x,y,9.5,0,7);g.fill();}g.fillStyle='#fff';for(const [x,y] of [[98,126],[128,120],[158,126]]){g.beginPath();g.arc(x-2,y-3,3,0,7);g.fill();}
 }
-const ART={gold:lanternArt,step:lanternArt,blue:bubbleArt},kept={};
+const ART={gold:starArt,step:starArt,done:lanternArt,blue:bubbleArt},kept={};
 // The same drawing for the page (the big moments).
 export function lightPicture(kind){const c=document.createElement('canvas');c.width=c.height=256;ART[kind](c.getContext('2d'),LIGHTS[kind]);return c;}
 const mark=k=>kept[k]??=tex(256,256,g=>ART[k](g,LIGHTS[k]));

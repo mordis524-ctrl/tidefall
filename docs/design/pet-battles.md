@@ -4,18 +4,20 @@ Status: PLAN, nothing built.
 **The owner decided (Dec 23, 7:26 and 7:43 am):** collect pets, battle them all over the world, and in the end join a big tournament. The battles are **turn-based**, slow and fun, with **no dodging and no quick reactions**, and they should look beautiful in our game. He named Pokemon as the kind of battle and Rogue Galaxy's beetles as the feeling. His main rule holds: inspiration, never a copy.
 Everything marked (?) is Claude's suggestion and waits for his yes.
 
-## What makes it ours: personality instead of elements (?)
+## What makes it ours: personality instead of elements (the owner said yes, 7:56 am)
 **Decided by the owner (Dec 23, 7:50 am): no tide in the battles.** They have to work everywhere: in a town, in a coliseum, on another continent, up in the sky. The sea is where the game begins, not what everything is about.
 
 So a pet isn't "fire" or "water". It has a **personality**, and personalities get on each other's nerves. Six of them, in a ring:
-| Personality | Is strong against | Because |
-|---|---|---|
-| **Show-off** | Sleepy | nobody can sleep through that |
-| **Sleepy** | Nosy | there's nothing to find out |
-| **Nosy** | Sly | finds the trick every time |
-| **Sly** | Cuddly | who believes everything |
-| **Cuddly** | Grumpy | who melts, and hates it |
-| **Grumpy** | Show-off | won't clap |
+| Personality | Color | Shape | Is strong against | Because |
+|---|---|---|---|---|
+| **Show-off** | red | star | Sleepy (blue) | nobody can sleep through that |
+| **Sleepy** | blue | moon | Nosy (yellow) | there's nothing to find out |
+| **Nosy** | yellow | eye | Sly (purple) | finds the trick every time |
+| **Sly** | purple | mask | Cuddly (pink) | who believes everything |
+| **Cuddly** | pink | heart | Grumpy (gray) | who melts, and hates it |
+| **Grumpy** | gray | cloud | Show-off (red) | won't clap |
+
+**Decided by the owner (Dec 23, 7:56 am): every personality has its own color, so you can play by color alone.** Red beats blue, blue beats yellow, yellow beats purple, purple beats pink, pink beats gray, gray beats red. The color is everywhere the same: the badge by the pet's name, the edge of its move buttons, the ring under its feet. Every color also has its own shape, for people who can't tell colors apart. The button says "Strong!" when it is. The pet itself keeps its own coat: Pip stays orange, his badge is a red star.
 
 Strong means half again as much, the other way around a third less, everything else is even. You remember it after one battle, because each pair is a little joke you see happen on the field.
 First guess for our pets: **Show-off** Pip, Sprat, Wisp. **Sleepy** Bud, Puff, Lux. **Nosy** Folio, Scoop, Zip. **Sly** Nib, Onyx. **Cuddly** Tuft, Kip, Plum. **Grumpy** Bell (more grumpy pets are needed, which is good news).
@@ -96,6 +98,5 @@ Reuse: js/games/house.js (sitting down to a game, prizes), js/pets/petProgress.j
 | The Paper Crown | 9 | needs at least 12 good handlers first |
 
 ## Questions for the owner
-1. Personality instead of elements: yes?
-2. Three pets on a team: right, or more?
-3. Where should the Paper Crown be held?
+1. Three pets on a team: right, or more?
+2. Where should the Paper Crown be held?
