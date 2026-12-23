@@ -13,6 +13,7 @@ import {addLeaves} from '../games/chance.js';
 import {know} from '../story/facts.js';
 import {fighting} from '../bellwake/calm.js';
 import {menuOpen} from '../menus.js';
+import {isWasd} from '../controls/scheme.js';
 import {getVolume} from '../audio.js';
 import {addHelp,PAGE_KEYS} from '../data/controls.js';
 
@@ -38,11 +39,19 @@ export function createStory(env,land,H,views,told,rooms=null){
   const live=()=>G.running&&!!G.hero&&!st.dead;
 
   // ---- walking to somebody: corner by corner ----
-  let steps=null;
+  let steps=null,tap=0;
+  // A click on the ground behind a corner, a lamp or a wall: he walks around it. Straight ways and long detours stay as they always were.
+  function goTo(p){
+    if(rooms?.here||isWasd()||!live()||enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<4))return false;
+    const a=[player.position.x,player.position.z],b=[p.x,p.z],l=Math.hypot(a[0]-b[0],a[1]-b[1]),under=views.lift?.hero.under;if(l>45||ways.straight(a,b,under))return false;
+    const w=ways.find(a,b,under);if(!w)return false;let long=0;for(let i=1;i<w.length;i++)long+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(long>l*2.5+12)return false;
+    steps=w.slice(1);st.target=null;tap=.35;next();return true;
+  }
   function walkTo(x,z){const p=player.position;[x,z]=rooms?.toward([x,z])||[x,z];const w=rooms?.here?[[p.x,p.z],[x,z]]:ways.find([p.x,p.z],[x,z],H===views.H&&views.lift?.hero.under)||[[p.x,p.z],[x,z]];steps=w.slice(1);st.target=null;next();}
   function next(){if(!steps?.length){steps=null;return;}moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}
-  function follow(){
-    if(!steps)return;const p=player.position,[x,z]=steps[0];
+  function follow(dt){
+    if(!steps)return;if((tap-=dt)>0&&env.game.G.held){moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}      // a hand that shakes a little while it clicks
+    const p=player.position,[x,z]=steps[0];
     if(Math.hypot(moveTo.x-x,moveTo.z-z)>.05||st.target){steps=null;return;}                       // he clicked somewhere else
     if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.2){steps=null;return;}steps.shift();next();}
   }
@@ -100,7 +109,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow();bump();},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();},
     // after the camera has its place, every drawn frame
     frame(cam,dt){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;
@@ -112,7 +121,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       folk.update(film?dt:step,player.position.x,player.position.z);
       posed(player,duels.kneeling?'kneel':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null,dt);
     },
-    clickAt(p,e){return !!quests&&!film&&quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY});},
+    clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),
     // Who must stay asleep because a story needs them quiet (js/land/... the giants ask this)
     asleep:id=>{const on=(q,...steps)=>{const r=hero?.quests?.['redmoon.'+q];return !!r&&!r.out&&(!steps.length||steps.includes(r.step));};

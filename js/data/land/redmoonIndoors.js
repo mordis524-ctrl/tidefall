@@ -46,7 +46,7 @@ export const HOMES={
   // ---- the Fair Chance: once he has been back to class, or has decided not to, he keeps the house ----
   merry:[{when:q('absent','done'),...I('fairChance','merry'),face:.4}],
   // ---- the checkroom under the market: he looks out of his window until you've been checked in ----
-  latch:[{when:steps('justForNow','small','heavy','animals','longTerm','drawer','door','hoist'),...I('check.counter','latch')},{when:q('justForNow','counter'),...I('check.hoist','latch')}],
+  latch:[{when:steps('justForNow','small','heavy','animals','longTerm','drawer','door','hoist'),...I('check.counter','latch')},{when:q('justForNow','counter'),...I('check.hoist','latch'),pose:'still'}],
   tibby:[{when:q('justForNow','animals'),...I('check.animals','tibby'),face:.3},{when:q('justForNow','counter'),...by(I('check.hoist','latch').at,2.5,.9,-.5)}]
 };
 export const STEPS={

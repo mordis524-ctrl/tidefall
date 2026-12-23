@@ -3,6 +3,7 @@
 //   ways.find(from, to) -> [[x,z],...] | null  the whole way at once (from first, to last)
 //   ways.ask(who, from, to) -> [[x,z],...]|null  the same without waiting: gives the last answer cut to where he is now, or null until there
 //                                              is one. `who` is a name ('guide', a person's id); each keeps one way and walks along it.
+//   ways.straight(from, to)                    can he simply walk there?
 //   ways.update()                              once a frame: does one search at most
 // A square is one meter. Every square can exist twice, on a bridge and under it. What can be stepped to from a square is worked out once,
 // with the same rule the hero's feet follow (H.walk), and kept.
@@ -81,5 +82,5 @@ export function createPaths(H,{cell=1}={}){
     for(const [n,q] of asks){if(t-q.used>4000)asks.delete(n);else if(q.want&&(!next||q.at<next.at))next=q;}
     if(next){next.way=find(...next.want);next.to=next.want[1];next.want=null;next.at=performance.now();}
   }
-  return {find,ask,update,reach:(a,b,u)=>reach(...a,u,...b)>=0};
+  return {find,ask,update,reach:(a,b,u)=>reach(...a,u,...b)>=0,straight:(a,b,u)=>reach(...a,u,...b)>=0&&roomy(a,b)};
 }
