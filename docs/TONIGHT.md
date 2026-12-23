@@ -55,7 +55,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
 | 20 | Shops | 3 | 15, 2 | test link | windows 7.5 to 8, town 7 to 8 | two tries used. The blacksmith and the Gambler: ?play&zone=applebellGreen&new=shops,weaponGems |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
-| 22 | The start island | 3 | 3 | second try | 7 to 8.5 | helper. In the game by link only: ?play&zone=startIsland and with &island=all (buildings standing). Lighthouse and dock 8.5, green 7. Second try running |
+| 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
 
 ## For the owner
@@ -72,7 +72,6 @@ Lead: add questions here with the default you used. He can change any of them.
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
 | The rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
 | The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
-| The three new heroes scored 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
 | No orange weapon fits the Ranger yet. Which boss should drop hers, once it is made? | Rangers get a fine plain orange with two Tidemarks from the Gambler only | 15 |
 | The new Mage is ready to be seen, but the class is still marked planned, so hero creation hides him. Show him? | No, still hidden | 4 |
 | The boss door, entrances and deaths scored 6 to 8.5 after two tries. Turn them on anyway? | No, test link only | 6 |
