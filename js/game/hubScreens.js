@@ -1,5 +1,7 @@
 // The inventory hub tabs: skills, pets, souls, minions.
 import { $ } from '../core.js';
+import { GLASS } from '../hud/glassTide.js';
+import { minionPads } from '../hud/glassBag.js';
 import { sfx } from '../audio.js';
 import { createPetUi } from '../pets/petUi.js';
 import { equip, petState } from '../pets/eggs.js';
@@ -52,4 +54,5 @@ function renderMinionPage(){const box=$('minionsBody');if(!box||!G.hero)return;
     :`<p class="mnHead">Your class has no minions yet. The Necromancer line raises the dead.</p>`;
   const rows=up.map(m=>`<li><span class="mnName">${m.def.name}${m.rank?` <i>Rank ${m.rank+1}</i>`:''}</span><span class="mnBar"><span style="width:${Math.round(100*m.hp/m.max)}%"></span></span><span class="mnHp">${Math.ceil(m.hp)} / ${Math.round(m.max)}</span>${m.life!=null?`<span class="mnLife">${Math.ceil(m.life)}s</span>`:''}</li>`).join('');
   clearTimeout(renderMinionPage.t);if(G.hub?.tab==='minions'&&inv.classList.contains('open'))renderMinionPage.t=setTimeout(renderMinionPage,500);   // live health while the tab is open
+  if(GLASS&&key){box.innerHTML=head+minionPads(up,k[key].maxMinions??3);return;}
   box.innerHTML=head+(rows?`<ul class="mnList">${rows}</ul>`:key?'<p class="mnNone">None raised right now.'+(IS_TOWN?' Minions rest while you are in town.':'')+'</p>':'');}

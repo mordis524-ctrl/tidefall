@@ -8,6 +8,7 @@ import { STONEWORDS, STONEWORD_ORDER } from '../data/stonewords.js';
 import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword, discover, fitSockets } from './stoneRules.js';
 import { stonePicture } from './stoneArt.js';
 import { picture } from '../itemArt.js';
+import { GLASS } from '../hud/glassTide.js';
 import { icon } from '../ui/icons.js';   // ICONS: empty-slot ghost, stoneword mark
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): stones and weapons move by dragging
 
@@ -141,6 +142,7 @@ export function renderBook(box, hero) {
       const r = el('div', 'recipe'); w.stones.forEach((s, i) => { if (i) r.append(el('span', 'arrow', '›')); const g = stonePicture(s + ':1', { pips: false }); g.title = STONES[s].name; r.append(g); });
       page.append(r, el('p', '', w.text), el('small', '', `${w.stones.length} sockets, in this order (any rank)`));
     } else {
+      if (GLASS) { const pad = el('div', 'recipe'); pad.innerHTML = `<span class="gtSecret">${icon('gemEmpty')}</span>`; page.append(pad); }
       page.append(el('b', '', 'An unread page'), el('p', 'rumor', '“' + w.rumor + '”'));
     }
     box.append(page);

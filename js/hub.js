@@ -68,7 +68,8 @@ export function createHub({ inv, pages, onTab }) {
     if (on && !dot) { const i = document.createElement('i'); i.className = 'hubDot'; i.setAttribute('aria-hidden', 'true'); b.append(i); }
     if (!on && dot) dot.remove();
   }
+  function show(id, on) { const b = nav.querySelector(`[data-hub="${id}"]`); if (b) b.hidden = !on; }
   function reset() { release(); tab = 'bag'; inv.classList.remove('hubOther'); inv.dataset.hub = 'bag'; mark(); }
   mark();
-  return { select, reset, alert, get tab() { return tab; } };
+  return { select, reset, alert, show, get tab() { return tab; } };
 }
