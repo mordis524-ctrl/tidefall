@@ -27,13 +27,15 @@ const waterOf=zone=>zone.waterY??-.35;
 // ?edit=<id> or ?edit&zone=<preset> opens the builder (the builder builds the pieces itself).
 const PARAMS=new URLSearchParams(location.search);
 const EDIT=PARAMS.has('edit');
-// A final boss tries his fight in the courtyard of his dungeon until his own room is built: these pieces stand in his way there
-const testRoom=(z,boss,drop)=>({...z,boss,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))});
+// FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
+// One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
+const TEST_ROOMS={tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
+const testRoom=id=>{const [zone,...drop]=TEST_ROOMS[id],z=PRESETS[zone];return{...z,boss:id,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))};};
 function pickZone(){
   const zp=PARAMS.get('zone')||'';
   if(EDIT){const id=PARAMS.get('edit');return (id&&loadZone(id))||copyOfPreset(PRESETS[zp]?zp:'drownedKeep');}
   // BOSS TEST MODE: ?bossTest=iceTroll opens the zone that boss lives in (unless ?zone= picks one).
-  if(!zp&&PARAMS.get('bossTest')==='tollkeeper')return testRoom(PRESETS.drownedKeep,'tollkeeper',['keepFallenColumn','runeDais','harborLantern*','tidePool*']);   // TOLLKEEPER: he borrows the Keep's courtyard until his own room is built
+  if(!zp&&TEST_ROOMS[PARAMS.get('bossTest')])return testRoom(PARAMS.get('bossTest'));
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;

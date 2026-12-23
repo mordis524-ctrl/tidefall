@@ -32,9 +32,9 @@ export const TOLL_KIT = {
     { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['melee', 'melee3'], ['E']], E: [['melee', 'melee', 'melee3'], ['Q']], W: [['E'], ['melee', 'melee']] },
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q', 'melee'], ['E']] },
   ],
-  // Q: the club comes down on the spot, a ring of water runs out from it (jump it, roll through it, or stand high)
+  // Q: the club comes down on the spot, a ring of water runs out from it (outrun it, roll through it, jump it or stand high)
   Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, damage: 56, stuckSeconds: 1.1,
-    ring: { from: 1.6, speed: 7.2, maxRadius: 12.5, width: .7, damage: 34 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
+    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 34 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
   W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 84, knockback: 4, hurry: 1.12,
     look: { ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
