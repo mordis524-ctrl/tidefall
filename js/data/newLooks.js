@@ -4,6 +4,9 @@
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
+  heroMage: true,       // the owner's three starting heroes (Dec 22): Starweaver, the Mage
+  heroRogue: true,      // Nightstride, the Rogue
+  heroRanger: true,     // Verdant, the Ranger
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer
