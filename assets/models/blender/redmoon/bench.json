@@ -1,0 +1,47 @@
+{
+ "size": [
+  1.9,
+  1.03,
+  0.66
+ ],
+ "blocks": [
+  [
+   0,
+   -0.05,
+   1.9,
+   0.6
+  ]
+ ],
+ "stand": [
+  -0.1,
+  0.55
+ ],
+ "lights": [],
+ "clips": {},
+ "palettes": {
+  "cloth": {
+   "wine": "#c02744",
+   "bay": "#1f9a9c",
+   "saffron": "#e59a2c"
+  },
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  },
+  "flower": {
+   "magenta": null,
+   "coral": [
+    "#8c1f1a",
+    "#ff7a4a",
+    "#ffe3b0"
+   ],
+   "lilac": [
+    "#40207e",
+    "#9a6cf0",
+    "#f1dcff"
+   ]
+  }
+ },
+ "triangles": 316
+}

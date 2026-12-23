@@ -1,0 +1,8 @@
+// Which lines of the main story still have no recording, person by person.   node tools/voices/lines.mjs [scene prefixes, e.g. half,knot] > prints; writes /home/claude/work/voicelines.json (also: other lines with the same words)
+import fs from 'node:fs';
+const root = new URL('../../', import.meta.url), m = await import(new URL('js/data/quests/redmoon/index.js', root)), have = JSON.parse(fs.readFileSync(new URL('assets/audio/voices/redmoon/lines.json', root))), only = process.argv[2]?.split(',');
+const main = new Set(m.QUESTS.filter(q => q.kind === 'main').map(q => q.id)), files = {}; for (const f of fs.readdirSync(new URL('js/data/quests/redmoon/', root))) { const x = await import(new URL('js/data/quests/redmoon/' + f, root)); if (x.QUEST && main.has(x.QUEST.id)) for (const s of x.SCENES) files[s.id] = x.QUEST.id; }
+const by = {}; for (const s of m.SCENES) if (files[s.id] && (!only || only.some(o => s.id.startsWith(o + '.')))) (s.lines || []).forEach((l, i) => { const id = s.id + '.' + i; if (l.who && !have[id]) (by[l.who] ??= []).push({ id, text: l.text, quest: files[s.id] }); });
+for (const k in by) by[k] = by[k].filter((l, i, a) => { const j = a.findIndex(x => x.text === l.text); if (j < i) { (a[j].also ??= []).push(l.id); return false; } return true; });
+fs.writeFileSync('/home/claude/work/voicelines.json', JSON.stringify(by, null, 1));
+for (const [k, L] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) console.log(k.padEnd(12), String(L.length).padStart(3), 'lines', L.reduce((n, l) => n + l.text.length, 0), 'letters', [...new Set(L.map(l => l.id.split('.')[0]))].join(' '));

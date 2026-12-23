@@ -10,6 +10,7 @@ import { ICE_SHAPE } from './zones/iceCaverns.js';
 // TRAVEL: the hilltop has a flat village green instead of a shoreline.
 import { TOWN_SHAPE } from './zones/applebellGreen.js';
 import { PRESETS, loadZone, copyOfPreset } from './zoneStore.js';
+import { open as landOpen } from './land/gate.js';   // LAND: only with the test link
 
 // ================= ground shapes =================
 const coastShore=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
@@ -40,7 +41,9 @@ function pickZone(){
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+let ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+// DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
+if(!EDIT&&PARAMS.has('map')&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,PARAMS.get('map'))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
@@ -94,7 +97,7 @@ const ARENA=ZONE.walk||ZONE.arena||(s=>[[-s,-s],[s,-s],[s,s],[-s,s]])((ZONE.size
 const FENCE=!EDIT&&ZONE.run&&ZONE.walkMore?[ARENA,...ZONE.walkMore]:null;
 const onFloor=(x,z)=>FENCE.some(P=>inPoly(x,z,P));
 // TRAVEL: keep the town inside the landscaped hilltop.
-function walkable(x,z){if(ZONE.openVale)return ZONE.openVale(x,z); // OPENWORLD: outer reef
+function walkable(x,z,fx,fz,foe){if(ZONE.openVale)return ZONE.openVale(x,z,fx,fz,foe);/* LAND: fx, fz = where a step on foot starts */ // OPENWORLD: outer reef
   if(ZONE.stand)return ZONE.stand(x,z);   // ISLAND: its own shore, rocks and dock
   if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K||z>200*K)return false;
   if(FENCE&&!onFloor(x,z))return false;
@@ -102,7 +105,7 @@ function walkable(x,z){if(ZONE.openVale)return ZONE.openVale(x,z); // OPENWORLD:
 function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,b.x1)),cz=Math.max(b.z0,Math.min(p.z,b.z1));const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
     if(d<r){if(d<1e-4){const pen=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z];const k=pen.indexOf(Math.min(...pen));if(k===0)p.x=b.x0-r;else if(k===1)p.x=b.x1+r;else if(k===2)p.z=b.z0-r;else p.z=b.z1+r;}
       else{p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}
-  for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}}
+  for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}ZONE.push?.(p,r);/* LAND: cliffs and houses */}
 // Raised stones a boss room brings along (js/boss/tollProps.js): { x, z, r, h, edge } lifts whoever stands there, over a short slope at its rim
 const raised=[];
 const lifted=(x,z)=>{let y=0;for(const s of raised){const d=s.r-Math.hypot(x-s.x,z-s.z);if(d>0)y=Math.max(y,s.h*Math.min(1,d/s.edge));}return y;};

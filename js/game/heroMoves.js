@@ -6,6 +6,7 @@ import { circles, collide, walkable } from '../world.js';
 import { ward } from '../skills.js';
 import { isWasd } from '../controls/scheme.js';
 import { moveDir } from '../controls/moveKeys.js';
+import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, marks, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
   toast, treeCombat, ultimateOf, visuals } from './index.js';
@@ -25,18 +26,18 @@ export function stepHero(pp,x,z){const x0=pp.x,z0=pp.z,want=Math.hypot(x-x0,z-z0
   const dx=hit.x-x0,dz=hit.z-z0,d=Math.hypot(dx,dz)||1,side=ux*dz-uz*dx>0?1:-1;pp.x=x0;pp.z=z0;
   return stepTo(pp,x0+side*dz/d*want,z0-side*dx/d*want)||ok;}
 function stepTo(pp,x,z){const x0=pp.x,z0=pp.z;let edge=false;
-  for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z)){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}else edge=true;}
+  for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z,x0,z0)/* LAND: from where */){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}else edge=true;}
   // SLANTED EDGE: on a floor edge that runs at an angle, neither axis alone fits and the hero stopped dead. Follow the edge:
   // turn the step a little either way (up to 70 degrees). Only for floor edges, so walking straight into a wall never drifts.
   if(edge)for(const a of SLIDE){const c=Math.cos(a),s=Math.sin(a),k=Math.max(.45,c),dx=(x-x0)*k,dz=(z-z0)*k,p={x:x0+dx*c-dz*s,z:z0+dx*s+dz*c};collide(p,.45);
-    if(walkable(p.x,p.z)&&Math.hypot(p.x-x0,p.z-z0)>1e-4){pp.x=p.x;pp.z=p.z;return true;}}
+    if(walkable(p.x,p.z,x0,z0)&&Math.hypot(p.x-x0,p.z-z0)>1e-4){pp.x=p.x;pp.z=p.z;return true;}}
   return false;}
 const SLIDE=[.45,-.45,.85,-.85,1.22,-1.22];
 // Last safety net: if anything put the hero off the walkable floor, put them back where they last stood on it.
 let heroSafe=null;
 export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
-export function cast(k,at){if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
+export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND: hands full, so this throws it or puts it down */if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
   if(st.dead||st.cd[k]>0||st.jump||st.frozen>0||st.gather>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const U=ultimateOf(a);
   if(U&&beginUltimate(k,a,U,fp,ang))return;   // ULTIMATES: the wind-up first; js/game/ultimates.js calls landAbility after it
   landAbility(k,a,fp,ang);}
@@ -51,7 +52,7 @@ export function landAbility(k,a,fp,ang){const eff=a.effect;
   else if(eff==='leapImpact'){st.jumpA=a;const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}
     const p={x:to.x,z:to.z};collide(p,.45);if(!walkable(p.x,p.z)){p.x=from.x;p.z=from.z;}sfx('jump');player.rotation.y=ang;st.jump={from,to:new THREE.Vector3(p.x,0,p.z),t:0};}
   else if(eff==='rallyImpact'){st.buffA=a;const p=player.position;if(!a.quiet){sfx('warcry');visuals.cast('R',player,a);}
-    for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds,false,null,a.weight);st.buff=a.selfBuffSeconds;if(!a.quiet)banner('War Cry!');}
+    for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds,false,null,a.weight);st.buff=a.selfBuffSeconds;status.set(HERO,'warCry',{left:()=>st.buff,mul:a.selfDamageMultiplier??1,from:a.name});/* STATUS */if(!a.quiet)banner('War Cry!');}
   else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);const keys=isWasd()&&moveDir();if(keys){dx=keys.x;dz=keys.z;}/* WASD: dodge the way the keys point */else if(G.moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
     sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};G.moving=false;}
   else if(minions.handles(eff)){if(!minions.cast(a,fp))return;player.rotation.y=ang;st.swing=.25;}   // MINIONS: Necromancer kit

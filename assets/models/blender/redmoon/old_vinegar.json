@@ -1,0 +1,93 @@
+{
+ "clips": {
+  "asleep": {
+   "seconds": 4.0,
+   "loop": true,
+   "note": "just a barrel among vines: eyes shut, limbs wrapped round, lid lifting a little as he snores"
+  },
+  "wake": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.67,
+   "note": "one eye, then a hop to his feet (1.67 s) and a big stretch"
+  },
+  "idle": {
+   "seconds": 3.0,
+   "loop": true,
+   "note": "sways, the wine sloshes, chews"
+  },
+  "walk": {
+   "seconds": 1.07,
+   "loop": true,
+   "note": "a sloshing waddle, head a beat behind the belly. Covers 1.4 m a second"
+  },
+  "attack": {
+   "seconds": 1.27,
+   "loop": false,
+   "hit": 0.5,
+   "note": "a big root-hand swat"
+  },
+  "slam": {
+   "seconds": 1.93,
+   "loop": false,
+   "hit": 1.0,
+   "note": "both fists over the head and down"
+  },
+  "roll_in": {
+   "seconds": 1.87,
+   "loop": false,
+   "hit": 1.8,
+   "note": "hugs himself, tips on his side and spins up. Off he goes at 1.8 s, straight into roll"
+  },
+  "roll": {
+   "seconds": 0.93,
+   "loop": true,
+   "note": "rolling along: one turn, 7.9 m, 0.93 s"
+  },
+  "roll_out": {
+   "seconds": 1.53,
+   "loop": false,
+   "hit": 0.9,
+   "note": "bumps to a stop and pops back up"
+  },
+  "spray": {
+   "seconds": 3.8,
+   "loop": false,
+   "hit": 0.83,
+   "note": "opens his own tap, leans back and lets it fly from 0.83 to 2.87 s"
+  },
+  "dizzy_fall": {
+   "seconds": 1.6,
+   "loop": false,
+   "hit": 1.3,
+   "note": "two spins with the tap wide open, then flat on his behind (1.3 s). Goes into stunned"
+  },
+  "stunned": {
+   "seconds": 2.4,
+   "loop": true,
+   "note": "sits with his legs out, eyes rolling, tap still dribbling: the opening"
+  },
+  "getup": {
+   "seconds": 1.13,
+   "loop": false,
+   "note": "back on his feet, tap shut"
+  },
+  "laugh": {
+   "seconds": 2.33,
+   "loop": false,
+   "note": "holds his belly, the whole lid claps up and down"
+  },
+  "roar": {
+   "seconds": 2.0,
+   "loop": false,
+   "hit": 0.7,
+   "note": "second wind: mouth cranked wide open"
+  },
+  "death": {
+   "seconds": 4.13,
+   "loop": false,
+   "hit": 1.73,
+   "note": "staggers, tips over on his back (1.73 s), one last burp and the candle goes out"
+  }
+ }
+}

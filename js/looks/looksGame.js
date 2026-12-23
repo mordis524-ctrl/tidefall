@@ -10,6 +10,7 @@
 //   looks.update(dt, visible, canTalk)    every frame (aura, Class Master NPC; a clicked Class Master opens when the hero reaches him)
 //   looks.clickAt(x, y, camera, groundPoint) / npcSpot() / cancelTalk()   click-to-talk (main.js press)
 import * as THREE from 'three';
+import { raise } from '../land/lift.js';   // LAND: hills
 import { lookOf, setDye, setAura, nextStep, stepReady, chooseBranch, evolve, formAfter } from './heroLooks.js';
 import { lineOf, formOf } from '../data/classLines.js';
 import { createAuraView } from './auras.js';
@@ -109,7 +110,7 @@ export function createLooksGame({ scene, texture, player, heroModel, sfx, toast,
     const r = npc.root.position, el = document.querySelector('canvas'), b = el?.getBoundingClientRect();
     let hit = p && Math.hypot(p.x - r.x, p.z - r.z) < 1.3;
     if (!hit && b) for (const h of [.4, 1, 1.6]) {
-      tmp.set(r.x, r.y + h, r.z).project(camera);
+      tmp.set(r.x, r.y + h + raise(r.x, r.z), r.z).project(camera);
       const sx = b.left + (tmp.x + 1) / 2 * b.width, sy = b.top + (1 - tmp.y) / 2 * b.height;
       if (Math.hypot(sx - cx, sy - cy) < b.height * .05) { hit = true; break; }
     }

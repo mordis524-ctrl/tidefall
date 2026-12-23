@@ -21,6 +21,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Bellwake Vale title | 8.7 | A stray red spike behind the B; trees touch the B and the last e | Remove the spike, pull both trees outward | zoneTitles |
 | Applebell Green title | 8.6 | The last l is buried in leaves, so it can read "Applebel" | Clear the right tree off it | zoneTitles |
 | Drowned Keep title | 8.3 | Hard white strips where the letters meet the water; the crab is cropped | Soft broken foam, crab moved in | zoneTitles |
+| Ice Caverns title | 8.2 | Stray cyan slivers and a dark wedge between the c and e of "Ice"; both creatures small and stuck in the corners | Remove the slivers, bring the creatures inward, bigger, with shadows at their feet | zoneTitles |
 | Weapon glow by rarity | 8.4 | A line 1 or 2 pixels wide from the game camera; common and uncommon look alike | Halo 1.5 times wider from rare up, a little ground light on orange and purple | weaponGlow |
 | New Rogue and Ranger bodies | 8.3 | See job 4 in HANDOFF.md. The Ranger's hands have been fixed since | | heroRogue, heroRanger |
 | New Mage body | 8.2 | See job 4 in HANDOFF.md | | heroMage |
@@ -38,8 +39,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | What | Score | First fix | Link |
 |---|---|---|---|
 | Tidemark effects at 8: Bright Spoils, Not Yet, Bad Idea, Cometwick, Bellringer, Pocket Parade | 8 | See the scorer's notes: smaller star and bell, rounder glow, bigger lanterns | new=markLooks |
-| Ice Caverns title | 7.6 | Calmer, darker rocks so the letters stand out; no snow blobs on the letters | zone=iceCaverns&title=1&new=zoneTitles |
-| Ember Depths title | 7.3 | Drips in yellow-orange, close the splits in E and D, better lavafalls | zone=emberDepths&title=1&new=zoneTitles |
+| Ember Depths title (second try) | 7.8 | Golem fully in the picture, feet on the ground, light on his edge; lavafalls need a source and a rougher shape; no dark chips in "Depths", drips of different sizes | zone=emberDepths&title=1 |
 | Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |
 | Blacksmith and Gambler | 7 to 8 | Repaint the card backs, line up the buttons, move the Gambler away from the Class Master | new=shops |
 | Boss door, entrances, deaths | 6 to 8.5 | The Frost Troll breaking out of the ice; real pieces of the boss in the death scenes | new=bossDoor |

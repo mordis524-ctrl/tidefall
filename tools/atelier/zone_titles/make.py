@@ -2,7 +2,7 @@
   <id>.webp        the full picture
   <id>-light.webp  the same picture under a second light: the game slides a soft window over it, so light travels across the letters
   <id>-small.webp  the letters alone (later visits)
-  python3 tools/atelier/zone_titles/make.py <place> <raw folder> [--w 1920] [--samples 64] [--only full,light,small,depth] [--grade] (grade = no rendering, only the paint-over)
+  python3 tools/atelier/zone_titles/make.py <place> <raw folder> [--w 1920] [--samples 64] [--only full,light,small,depth] [--grade] [--out folder] (grade = no rendering, only the paint-over; out = write the pictures somewhere else, for drafts)
 places: keep ice ember vale green. About ten minutes a place on two slow cores."""
 import sys,importlib,time,json
 from pathlib import Path
@@ -24,7 +24,7 @@ if '--grade' not in A:
     if 'light' in only: P['sweep'](); S.cycles.samples=max(16,S.cycles.samples*2//3); go('light',W)
     json.dump({k:v for k,v in P.items() if k in('fog','aura','exposure')},open(RAW/f'{name}.json','w'))
 if '--grade' not in A: import os; sys.stdout.flush(); os.execv(sys.executable,[sys.executable]+A+['--grade'])      # the paint-over starts with a clean memory
-G=json.load(open(RAW/f'{name}.json')); G.update(getattr(mod,'GRADE',{})); OUT=ROOT/'assets/art/titles'; OUT.mkdir(parents=True,exist_ok=True)
+G=json.load(open(RAW/f'{name}.json')); G.update(getattr(mod,'GRADE',{})); OUT=Path(arg('out',ROOT/'assets/art/titles')); OUT.mkdir(parents=True,exist_ok=True)
 from finish import finish
 finish(name,IDS[name],RAW,OUT,G,mod)
 print('done',round(time.time()-t0),'s')
