@@ -75,15 +75,19 @@ export function steam(S, spots, { tint = '#ffffff', rise = 3.2, life = 2.2, size
   } };
 }
 
-// Shaded chunks with bright edges, for ice and slag: a stone cut out of a ball, its edges painted light
-export function chunk(size, colors, edge, seed = 1) {
-  let s = seed * 7919 + 13; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position, off = new Map(), v = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = v.toArray().map(q => q.toFixed(2)).join(); if (!off.has(k)) off.set(k, [.68 + R() * .5, .7 + R() * .55, .68 + R() * .5]); const o = off.get(k); p.setXYZ(i, v.x * o[0], v.y * o[1], v.z * o[2]); }
-  g.computeVertexNormals(); const col = new Float32Array(p.count * 3), n = g.attributes.normal, bar = new Float32Array(p.count * 3), hi = new THREE.Color(colors[0]), mid = new THREE.Color(colors[1]), lo = new THREE.Color(colors[2]), c = new THREE.Color();
-  for (let i = 0; i < p.count; i++) { const l = n.getY(i) * .6 + n.getX(i) * -.25 + n.getZ(i) * .35; c.copy(l > .05 ? mid : lo).lerp(l > .05 ? hi : mid, Math.min(1, Math.abs(l > .05 ? l : 1 + l))); c.toArray(col, i * 3); bar[i * 3 + i % 3] = 1; }
-  g.setAttribute('tone', new THREE.BufferAttribute(col, 3)); g.setAttribute('bar', new THREE.BufferAttribute(bar, 3));
+// Shaded chunks with bright edges, for ice and slag: a broken block with 5 or 6 sides. long = how tall it is for its width
+export function chunk(size, colors, edge, seed = 1, long = 1) {
+  let s = seed * 7919 + 13; const R = (a, b) => a + (s = (s * 16807) % 2147483647) / 2147483647 * (b - a), n = 5 + seed % 2, V3 = (...a) => new THREE.Vector3(...a), off = R(0, 6), tilt = R(-.45, .45), tilt2 = R(-.4, .4);
+  const ring = (y, r, lean) => Array.from({ length: n }, (_, i) => { const a = off + i / n * 6.283 + R(-.16, .16), k = r * R(.8, 1.15), x = Math.cos(a) * k, z = Math.sin(a) * k; return V3(x, y * long + (lean ? x * tilt + z * tilt2 : 0), z); });
+  const low = ring(-.8, .72, false), wide = ring(-.15, 1, false), top = ring(.62, .62, true), pos = [], bar = [], mid = V3(0, .66 * long, 0), foot = V3(0, -.8 * long, 0);
+  const tri = (a, b, c, ...hide) => { pos.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) bar.push(hide.includes(k) ? 9 : +(i === k)); };   // hide = the edges across from these corners stay dark
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const [d, u] of [[low, wide], [wide, top]]) { tri(d[i], u[i], u[j], 1); tri(d[i], u[j], d[j], 2); } tri(top[j], top[i], mid, 0, 1); tri(low[i], low[j], foot, 0, 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  const nm = g.attributes.normal, col = [], hi = new THREE.Color(colors[0]), md = new THREE.Color(colors[1]), lo = new THREE.Color(colors[2]), c = new THREE.Color();
+  for (let i = 0; i < nm.count; i++) { const l = nm.getY(i) * .62 + nm.getX(i) * -.3 + nm.getZ(i) * .35; if (l > 0) c.copy(md).lerp(hi, Math.min(1, l * 1.3)); else c.copy(md).lerp(lo, Math.min(1, -l * 1.6)); c.multiplyScalar(.8 + .3 * (pos[i * 3 + 1] / long + .8)); col.push(c.r, c.g, c.b); }
+  g.setAttribute('tone', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('bar', new THREE.Float32BufferAttribute(bar, 3));
   const m = new THREE.ShaderMaterial({ uniforms: { edge: { value: new THREE.Color(...edge) } }, vertexShader: 'attribute vec3 tone,bar; varying vec3 c,b; void main(){ c=tone; b=bar; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec3 c,b; uniform vec3 edge; void main(){ float d=min(b.x,min(b.y,b.z)), a=fwidth(d); vec3 q=c*(.8+.35*b.x); q=mix(edge,q,smoothstep(.022,.05+a,d)); gl_FragColor=vec4(q,1.); 
+    fragmentShader: `varying vec3 c,b; uniform vec3 edge; void main(){ float d=min(b.x,min(b.y,b.z)), a=fwidth(d); vec3 q=mix(edge,c,smoothstep(.016,.034+a,d)); gl_FragColor=vec4(q,1.); 
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` }), o = new THREE.Mesh(g, m), k = new THREE.Mesh(g, ink()); k.scale.setScalar(1.06); o.add(k); o.scale.setScalar(size); o.castShadow = true; return o;
@@ -95,5 +99,17 @@ export function tumble(S, things) {
     for (const q of things) { const u = t - q.at; q.o.visible = u >= 0; if (u < 0) continue; const drop = Math.max(.05, q.from[1] - q.to[1]), T = Math.sqrt(2 * drop / 16), k = Math.min(1, u / T), over = u - T, hop = over > 0 && over < .34 ? .16 * drop ** .5 * Math.sin(over / .34 * Math.PI) : 0, w = over > 0 ? Math.max(0, 1 - over / .34) * .12 : 1 - k * .88;
       q.o.position.set(S.at.x + q.from[0] + (q.to[0] - q.from[0]) * k, S.y0 + q.from[1] - drop * k * k + hop, S.at.z + q.from[2] + (q.to[2] - q.from[2]) * k); q.o.rotation.set(q.rest[0] + q.spin[0] * w, q.rest[1] + q.spin[1] * w, q.rest[2] + q.spin[2] * w); }
   } };
+}
+// What is left of the Frost Troll, still frozen: a tusk, his red nose, a fist
+export function trollPieces() {
+  const cold = { emissive: '#1d3f78', fog: false }, ivory = toon('#ffe2a0', { emissive: '#5a4420', fog: false }), rim = toon('#8a5a34', cold), red = toon('#ff4030', { emissive: '#7a0c14', fog: false }), skin = toon('#58c0a0', { emissive: '#0e4a4e', fog: false }), nail = toon('#e8d9a8', cold), snow = toon('#d6ecfa', { emissive: '#27427c', fog: false });
+  const tusk = new THREE.Group(); lined(tusk, tube([[-.5, -.18, 0], [-.18, -.2, 0], [.16, -.06, 0], [.4, .22, 0], [.48, .56, 0]], .2, u => 1.05 - .95 * u ** 1.4), ivory); const root = lined(tusk, new THREE.SphereGeometry(.21, 12, 9), rim); root.scale.set(.5, 1, 1); root.position.set(-.5, -.18, 0);
+  const nose = new THREE.Group(), n = lined(nose, new THREE.SphereGeometry(.46, 20, 14), red, 1.06); n.scale.set(1.12, .92, 1); const shine = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd9cf' })); shine.position.set(-.18, .24, .33); shine.scale.set(1.3, .8, .5); nose.add(shine);
+  for (const x of [-.17, .17]) { const h = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 7), toon('#7a1420')); h.scale.set(1.2, .7, .6); h.position.set(x, -.3, .33); nose.add(h); } const cap = lined(nose, new THREE.SphereGeometry(.4, 14, 9, 0, 6.3, 0, 1.05), snow, 1.05); cap.position.y = .1;
+  const fist = new THREE.Group(), palm = lined(fist, new THREE.SphereGeometry(.5, 16, 12), skin, 1.06); palm.scale.set(1.08, .86, .85);
+  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .26; lined(fist, tube([[x, .28, .1], [x, .3, .42], [x, .04, .58], [x, -.2, .44], [x, -.18, .26]], .15), skin); const k = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), snow); k.scale.set(1.3, .5, 1); k.position.set(x, .42, .34); fist.add(k); }
+  lined(fist, tube([[-.5, .02, .2], [-.46, -.2, .5], [-.14, -.28, .64], [.08, -.26, .62]], .15), skin); const nl = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), nail); nl.position.set(.12, -.24, .72); fist.add(nl);
+  const stump = lined(fist, new THREE.CylinderGeometry(.36, .3, .5, 12), skin, 1.07); stump.rotation.x = Math.PI / 2; stump.position.z = -.5; const cut = new THREE.Mesh(new THREE.CircleGeometry(.3, 12), new THREE.MeshBasicMaterial({ color: '#c9f0ff', side: THREE.DoubleSide })); cut.position.z = -.77; fist.add(cut);
+  return { tusk, nose, fist };
 }
 export { toon, ink, lined, tube };
