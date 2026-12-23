@@ -17,13 +17,15 @@ import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon, landOrange } from '../stones/weaponDrops.js';
+import { status, HERO } from '../status/store.js';   // STATUS
+import { NEW } from '../data/newLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.js';   // ZONE TITLES
 import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
-  st, poof, clearAim, startGame, startWave, stones, tickHits, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -82,6 +84,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
     if(!st.dead)updateHero(dt);
     if(coop.guest)coop.updateFoes(dt);else updateEnemies(dt);
     fireFx.update(dt,G.t,enemies);   // FIRE
+    tickStatuses(dt);   // STATUS
     updateArrows(dt);
     if(!st.dead)updatePickups(dt);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
@@ -99,7 +102,8 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   // camera
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
-  heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture

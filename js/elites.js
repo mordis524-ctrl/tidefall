@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { ELITE_RULES as K, ELITE_TRAITS as TRAITS, ELITE_TITLES, TRAIT_ORDER } from './data/elites.js';
 import { MODELS } from './models.js';
 import { OL_FULL, OL_GLSL } from './core.js';
+import { status, HERO } from './status/store.js';   // STATUS
 
 export function createElites(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
@@ -165,6 +166,7 @@ export function createElites(ctx) {
     if (el.traits.includes('frost')) {
       if (slow.t <= 0) { slow.base = st.slowMul ?? 1; slow.wrote = null; }
       slow.t = TRAITS.frost.slowSeconds; slow.f = TRAITS.frost.slow;
+      status.set(HERO, 'chill', { left: () => slow.t, slow: () => 1 - (st.slowMul ?? 1), from: e.def.name });   // STATUS
       burst(pp.x, 1, pp.z, new THREE.Color('#7fdcff'), 12); sfx('freeze');
     }
     if (el.traits.includes('vampiric') && !e.dead) {
@@ -232,6 +234,7 @@ export function createElites(ctx) {
       if (k >= 1) { dropPatch(i); continue; }
       if (k < .9 && Math.hypot(pp.x - p.x, pp.z - p.z) < r * .95) burn = Math.max(burn, p.dmg);
     }
+    if (burn && !st.jump) status.set(HERO, 'burn', { hold: true, hurt: burn, every: M.tick, from: TRAITS.molten.name + ' ground' });   // STATUS: only while standing in it
     burnT = Math.max(0, burnT - dt);
     if (burn && burnT <= 0 && !st.jump) { burnT = M.tick; ctx.hurt(burn); burst(pp.x, .5, pp.z, new THREE.Color(M.color), 6); }
     // Frostbound slow on the hero: scale whatever st.slowMul other systems set (e.g. the Captain's flood), then restore it.

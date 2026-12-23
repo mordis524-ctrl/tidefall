@@ -84,5 +84,5 @@ export function createSouls(ctx) {
   function clear() { while (orbs.length) removeOrb(orbs.pop()); powers.clear(); }
 
   return { setHero, seen, onKill, onBossKill, update, clear, dropOrb,
-    onCast: powers.onCast, onHit: powers.onHit, onHurt: powers.onHurt, orbs: () => orbs.length };
+    onCast: powers.onCast, onHit: powers.onHit, onHurt: powers.onHurt, powers, orbs: () => orbs.length };
 }

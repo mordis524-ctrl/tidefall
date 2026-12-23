@@ -14,6 +14,7 @@ import { TOLL_ROOM } from '../data/tollkeeper.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { ZONE, circles, collide, edgeDist, floorY, groundY, raised, walkable } from '../world.js';
+import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { NEW } from '../data/newLooks.js';
 import { G, seenBy, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
@@ -32,7 +33,7 @@ export const BRAINS = { iceTroll: createIceGiant({
   hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
   shake:v=>{G.shake=Math.max(G.shake,v);},
   freeze:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
-   st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
+   st.frozen=Math.max(st.frozen||0,sec);status.set(HERO,'freeze',{left:()=>st.frozen,from:G.boss?.def.name});/* STATUS */st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
   // push the player away from (x,z) by `force` metres, stopping at walls
   knock:(x,z,force)=>{const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
     for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
