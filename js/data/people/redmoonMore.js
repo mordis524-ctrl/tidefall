@@ -62,6 +62,9 @@ export const MORE=[...GUILDFOLK,
   // ---- the Kindly Dark ----
   {id:'lull',name:'Lull',job:'',at:AT.darkBench,face:.5,spots:[{when:{quest:['redmoon.seventeenQuest','bench']},at:by(AT.mendery,2.6,-1.2)}],look:{model:'heroFRobe',hair:'#2a2630',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.18,prop:'candleSnuffer'},
     voice:{pitch:196,sway:.05,pace:4.6,size:1.02,breath:.5,buzz:'soft',bounce:0},lines:[
+      {id:'lull.cake5',once:true,weight:4,when:pick('redmoon.space','cake'),text:'I opened the shop. I dusted all of it. Somebody came in, and asked me what I sell. And I said, before I could stop myself,'},
+      {id:'lull.self5',once:true,weight:4,when:pick('redmoon.space','self'),text:'I did another one yesterday. I said, “It’s cold, I’ll close the window.” All of it. I had to go and tell someone.'},
+      {id:'lull.open5',once:true,weight:4,when:pick('redmoon.space','open'),text:'I put lemon in it. He wrote that down, you know, and I never dared to. He was right. He’d have been so'},
       {id:'lull.finish',once:true,weight:2,when:{member:'dark'},text:'There’s a chair in there that’s started to look like you. I’d sit in it, before it gets'},
       {id:'lull.mend',once:true,weight:2,when:{member:'keepers'},text:'I’m not angry. I brought cake, you ate it, and he’s still here. I’ve had much worse evenings than'},
       {id:'lull.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','done']},text:'The Song sent a thank-you note. It’s very short. It’s just the word “The” and then the word'},

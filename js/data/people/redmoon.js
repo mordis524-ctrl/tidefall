@@ -214,6 +214,7 @@ const FIRST=[
       {id:'crane.truth',once:true,weight:3,when:pick('redmoon.josiah','truth'),text:'I looked up his sash. There’s a spot on it that’s been mended by a child. My father always said he couldn’t sew.'},
       {id:'crane.coin',once:true,weight:2,when:{quest:['redmoon.refunds','returned']},text:'I’ve written to the fountain. I said, “Thank you for your letter.” I’ve been trying to think what else to put since Tuesday.'},
       {id:'crane.twice',once:true,weight:2,when:{quest:['redmoon.refunds','twice']},text:'I’ve been very short with everyone today. It’s so that they don’t notice I’m smiling. Go away.'},
+      {id:'crane.note5',once:true,weight:4,when:pick('redmoon.unopened','crane'),text:'They came up, your friends in the dark. By the front. They all sat down on the edges of their chairs. Then one of them noticed that my door sticks, and they closed it for me so softly that I cried.'},
       {id:'crane.lights',once:true,weight:2,when:{quest:['redmoon.lights','done']},text:'I’ve taken the law off the wall. “Nothing may be tied to the rope.” I’ve written a new one. “Nothing heavy.”'},
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];
