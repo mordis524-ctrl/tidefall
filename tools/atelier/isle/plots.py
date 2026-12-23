@@ -1,91 +1,163 @@
-"""Prepared ground for three buildings, and the ring kept free for a tree. pegs() = ropes, signs and stacked material that go when the building stands."""
+"""Prepared ground for three buildings, each laid its own way, the ring kept free for a tree, the steps' stones and cargo by the dock.
+pegs() = ropes, signs and stacked material that go when a building stands."""
 from land import *
 from kit import *
-import kit
-P=PLAN['plots']; SOL={'forge':[],'stonecutter':[],'pavilion':[]}; PAL={'forge':'coral','stonecutter':'teal','pavilion':'blossom'}
-def floor(name):
-    x,z=P[name]['at']; w,d=P[name]['size']; r=np.random.default_rng(len(name)); y=.0
-    with kit.at(x,y,z):
-        n=9; m=7
+import kit,rocks
+P=PLAN['plots']; SOL={'forge':[],'stonecutter':[],'pavilion':[],'cargo':[]}; PAL={'forge':'coral','stonecutter':'teal','pavilion':'blossom'}
+def border(w,d,pal,seed):
+    r=np.random.default_rng(seed)
+    for s in (-1,1):
+        x=-w/2
+        while x<w/2-.15: l=min(.42+.45*r.random(),w/2-x); box((x+l/2,.09,s*(d/2-.12)),(l-.03,.28+.09*r.random(),.40+.06*r.random()),pal,.56+.2*(r.random()-.5),.09,.05*(r.random()-.5)); x+=l
+        z=-d/2+.35
+        while z<d/2-.45: l=min(.42+.45*r.random(),d/2-.3-z); box((s*(w/2-.12),.09,z+l/2),(.40+.06*r.random(),.28+.09*r.random(),l-.03),pal,.56+.2*(r.random()-.5),.09,.05*(r.random()-.5)); z+=l
+def forge_floor():      # dark, heat proof bricks laid in a herringbone, scorched where the hearth will be
+    x,z=P['forge']['at']; w,d=P['forge']['size']; r=np.random.default_rng(1)
+    with kit.at(x,0,z):
+        box((0,-.02,0),(w-.3,.10,d-.3),'ash',.16,.01); n,m=8,7; A,B=(w-.86)/n,(d-.86)/m     # pairs of bricks, turned every other square
         for i in range(n):
             for j in range(m):
-                a,b=w-.7,d-.7; px,pz=-a/2+a*(i+.5)/n+(j%2-.5)*a/n*.5,-b/2+b*(j+.5)/m
-                if abs(px)>a/2: continue
-                box((px,.055+.02*r.random(),pz),(a/n-.05,.12,b/m-.05),'slab',.56+.30*(r.random()-.5),.045,.02*(r.random()-.5))
-        for s in (-1,1):   # a border of rounded stones, a step in front
-            for k in range(11): box((-w/2+w*(k+.5)/11,.10,s*(d/2-.12)),(w/11-.03,.30+.05*r.random(),.40),'crag' if (k*7+s)%5<2 else 'slab',.58+.16*(r.random()-.5),.09,.05*(r.random()-.5))
-            for k in range(9): box((s*(w/2-.12),.10,-d/2+d*(k+.5)/9),(.40,.30+.05*r.random(),d/9-.03),'crag' if (k*7+s)%5<2 else 'slab',.58+.16*(r.random()-.5),.09,.05*(r.random()-.5))
-        for sx in (-1,1):
-            for sz in (-1,1): box((sx*(w/2-.1),.16,sz*(d/2-.1)),(.62,.44,.62),'slab',.66,.1); box((sx*(w/2-.1),.40,sz*(d/2-.1)),(.40,.08,.40),'gold',.7,.03)
-def build():
-    p=start('plots')
-    for k in P: floor(k)
+                cx,cz=-(w-.86)/2+(i+.5)*A,-(d-.86)/2+(j+.5)*B
+                for k in (-1,1):
+                    t=(i+j)%2; X,Z=(cx+k*A/4,cz) if t else (cx,cz+k*B/4); hot=np.exp(-(X**2/4+(Z+1.1)**2/1.8)); red=r.random()<.10+.55*hot
+                    box((X,.06+.018*r.random(),Z),((A/2 if t else A)-.035,.11,(B if t else B/2)-.035),'coral' if red else 'ash',(.34 if red else .62)+.18*(r.random()-.5)-.12*hot,.035,.02*(r.random()-.5))
+        border(w,d,'ash',2)
+def cutter_floor():     # big pale slabs of every shape, one corner still open sand with the next stones waiting
+    from scipy.spatial import Voronoi
+    x,z=P['stonecutter']['at']; w,d=P['stonecutter']['size']; r=np.random.default_rng(6); w2,d2=w/2-.34,d/2-.34
+    pts=np.array([[(-w2+(i+.5+(r.random()-.5)*.6)*2*w2/6),(-d2+(j+.5+(r.random()-.5)*.6)*2*d2/5)] for i in range(6) for j in range(5)]); al=np.vstack([pts]+[pts*[sx,1]+[tx,0] for sx,tx in ((-1,-2*w2),(-1,2*w2))]+[pts*[1,-1]+[0,tz] for tz in (-2*d2,2*d2)]); V=Voronoi(al)
+    with kit.at(x,0,z):
+        box((0,-.02,0),(2*w2,.10,2*d2),'drift',.62,.01)
+        for i in range(len(pts)):
+            c=pts[i]
+            if c[0]>w2-2.0 and c[1]>d2-1.7: continue
+            q=V.vertices[V.regions[V.point_region[i]]]; m=q.mean(0); a=np.arctan2(q[:,1]-m[1],q[:,0]-m[0]); q=q[np.argsort(a)]; n=len(q); inn=lambda k,off:m+(q-m)*(1-off/np.maximum(np.linalg.norm(q-m,axis=1),.1))[:,None]
+            v=.60+.24*(r.random()-.5); h=.12+.03*r.random(); R=[np.c_[inn(0,.03)[:,0],np.full(n,.0),inn(0,.03)[:,1]],np.c_[inn(0,.03)[:,0],np.full(n,h-.035),inn(0,.03)[:,1]],np.c_[inn(0,.09)[:,0],np.full(n,h),inn(0,.09)[:,1]]]; pal='slab' if r.random()<.6 else 'crag'
+            grid(np.array(R),np.array([[v-.25],[v],[v+.18]]),pal,True,False); T=[(0,(k+2)%n if k+2<n else 0,k+1) for k in range(n-2)]; add(np.array(R[2]),[(0,k+2,k+1) for k in range(n-2)],v+.10,pal)
+        border(w,d,'slab',3)
+def pavilion_floor():   # a round floor in rings, rose and cream, with gold studs
+    x,z=P['pavilion']['at']; r=np.random.default_rng(5)
+    with kit.at(x,0,z):
+        disc(.03,3.2,'slab',.2,40)
+        for r0,r1,n,pal,v in ((.0,.62,1,'gold',.6),(.66,1.32,10,'slab',.72),(1.36,1.62,24,'keep',.42),(1.66,2.42,18,'slab',.66),(2.46,3.02,26,'slab',.54),(3.05,3.44,30,'keep',.52)):
+            if n==1: lathe([(.02,r1,.3),(.12,r1,.6),(.15,r1-.06,.8),(.15,.01,.7)],pal,28,False); continue
+            top=.13 if r1<3.1 else .26
+            for i in range(n):
+                g=.018; a0,a1=i*tau/n+g/r1,(i+1)*tau/n-g/r1; vv=v+.16*(r.random()-.5); A=np.linspace(a0,a1,4); rows=[[(q*sin(a),y,q*cos(a)) for a in A] for q,y in ((r1-.01,.0),(r1-.01,top-.03),(r1-.05,top),(r0+.05,top),(r0+.01,top-.03))]; grid(np.array(rows),np.array([[vv-.3],[vv-.05],[vv+.12],[vv+.08],[vv-.1]]),pal,False,False)
+        for i in range(10): a=(i+.5)*tau/10; ball((3.24*sin(a),.27,3.24*cos(a)),(.10,.07,.10),'gold',.75,9,5)
+def soil():
     x,z=PLAN['wish']['at']; R=PLAN['wish']['r']; r=np.random.default_rng(4)
     with kit.at(x,0,z):
         n=22
         for i in range(n):
-            a=(i+.5)*tau/n; s=.30+.09*r.random(); rock((R*sin(a),.06,R*cos(a)),(s*1.15,s*.85,s*.9),60+i,2,'crag' if i%3 else 'slab',.60,yaw=a)
-        A=np.linspace(0,tau,72,endpoint=False); g=np.array([[(q*sin(a),.03+.20*(1-(q/R)**2)+.02*sin(a*7+q*4),q*cos(a)) for a in A] for q in np.r_[.02,np.linspace(.2,2.6,14)]])
-        nn=fbm(g.reshape(-1,3)*4,3).reshape(g.shape[:2]); g[:,:,1]+=.10*(nn-.5); grid(g,.40+.75*(nn-.5),'soil',True,True,flip=True)
-        for i in range(46): a=i*tau/46+.1*r.random(); q=R-.42-.22*r.random(); leaves((q*sin(a),.13,q*cos(a)),.17,14,['ivy','ivy','blossom','gold','ivy','plaster'][i%6],70+i,.09,.6,(1,.8,1))
-    return p
+            a=(i+.5)*tau/n; s=.30+.11*r.random(); rock((R*sin(a),.06,R*cos(a)),(s*1.15,s*.85,s*.9),60+i,2,'crag' if i%3 else 'slab',.60,yaw=a)
+        # freshly raked rows with loose clods on them
+        m=96; u=np.linspace(-R+.1,R-.1,m); X,Z=np.meshgrid(u,u); D=np.hypot(X,Z)/(R-.1); bend=.10*np.sin(Z*1.6)+.05*np.sin(Z*4.1+1); ro=np.sin((X+bend)*tau/.46); N=fbm(np.c_[X.ravel()*7,Z.ravel()*7,0*X.ravel()],3).reshape(m,m); Y=.05+.12*(1-D**2)+.055*ro+.07*(N-.5); Y=np.where(D>1,-.2,Y)
+        I=np.arange(m*m).reshape(m,m); ok=(D<1.02); q=[]; 
+        for i in range(m-1):
+            for j in range(m-1):
+                if ok[i,j] and ok[i+1,j] and ok[i,j+1] and ok[i+1,j+1]: q+=[(I[i,j],I[i+1,j],I[i+1,j+1]),(I[i,j],I[i+1,j+1],I[i,j+1])]
+        add(np.stack([X,Y,Z],-1).reshape(-1,3),q,(.44+.17*ro+.34*(N-.5)).ravel(),'soil',True)
+        for i in range(120): a=r.random()*tau; d=(R-.45)*r.random()**.5; s=.03+.05*r.random()**2; X_,Z_=d*sin(a),d*cos(a); rock((X_,.06+.12*(1-(d/R)**2)+.05*sin(X_*tau/.46),Z_),(s*1.3,s,s),400+i,1,'soil',.42+.25*r.random(),planes=8)
+        for i in range(40): a=i*tau/40+.1*r.random(); q=R-.42-.16*r.random(); leaves((q*sin(a),.10,q*cos(a)),.15+.05*r.random(),14,['ivy','ivy','blossom','gold','ivy','plaster'][i%6],70+i,.085,.6,(1,.8,1))
+def crate(x,y,z,s,a,v=.5):
+    with kit.at(x,y,z,a,s):
+        box((0,.5,0),(.94,.94,.94),'wood',v-.16,.02)
+        for k in range(4):
+            with kit.at(0,.5,0,k*pi/2):
+                for i in range(4): box((-.34+.227*i,0,.475),(.205,.84,.05),'wood',v+.10*sin(i*5+k*3),.015)
+                for q in (-.44,.44): box((q,0,.51),(.13,1.0,.07),'wood',v+.16,.02); box((0,q,.512),(.78,.12,.07),'wood',v+.14,.02)
+                for q in (-.44,.44):
+                    for t in (-.44,.44): ball((q,t,.55),.028,'iron',.7,6,4)
+        for i in range(4): box((-.35+.235*i,.985,0),(.215,.05,.94),'wood',v+.20+.10*sin(i*4),.015)
+        for q in (-.40,.40): box((0,1.02,q),(1.0,.05,.12),'wood',v+.26,.02)
+def barrel(x,y,z,s,v=.5,pal='teal'):
+    with kit.at(x,y,z,v*7,s):
+        A=np.arange(14)*tau/14
+        for i,a in enumerate(A): rows=[[(q*sin(b),h,q*cos(b)) for b in (a-.21,a,a+.21)] for h,q in ((0,.36),(.25,.45),(.5,.48),(.75,.45),(1.0,.37))]; grid(np.array(rows),np.array([[.3],[.48],[.58],[.66],[.72]])+.10*sin(i*4.4),'wood',False,False)
+        for h,q in ((.14,.425),(.36,.48),(.66,.478),(.88,.42)): lathe([(h-.035,q,.4),(h,q+.022,.75),(h+.035,q,.55)],pal,22)
+        disc(.94,.36,'wood',.62,16); box((0,.955,0),(.60,.03,.10),'wood',.8,.01)
+def coil(x,y,z,s,pal='trim'):
+    for k in range(4): tube([(x+(s-.03*k)*cos(a),y+.05+.075*k,z+(s-.03*k)*sin(a)) for a in np.linspace(0,tau,20)],pal,.05,6,.6)
+def cargo():
+    G=lambda x,z:float(ground('h',x,z)); S=SOL['cargo']
+    crate(13.4,G(13.4,14.3)-.04,14.3,.95,.32,.52); crate(14.35,G(14.35,13.5)-.04,13.5,.78,-.25,.46); crate(13.5,G(13.4,14.3)+.92,14.2,.62,.75,.58); barrel(12.5,G(12.5,13.6)-.03,13.6,.92,.5); S+=[[13.4,14.3,.62,0],[14.35,13.5,.5,0],[12.5,13.6,.45,0]]
+    barrel(21.4,G(21.4,12.6)-.03,12.6,.95,.6,'coral'); barrel(22.2,G(22.2,12.0)-.03,12.0,.80,.4); coil(20.5,G(20.5,13.2),13.2,.36); S+=[[21.4,12.6,.48,0],[22.2,12.0,.42,0]]
+    with kit.at(21.6,G(21.6,11.2)+.30,11.2,1.2,.62,pi/2): lathe([(-.5,.36,.45),(-.25,.45,.6),(0,.48,.7),(.25,.45,.6),(.5,.36,.45)],'wood',18); [lathe([(h-.03,.44,.4),(h,.475,.75),(h+.03,.44,.5)],'teal',18) for h in (-.3,.3)]; disc(.5,.36,'wood',.7,16); disc(-.5,.36,'wood',.5,16,False)
+    S.append([21.6,11.2,.4,0])
+def build():
+    p=start('plots'); forge_floor(); cutter_floor(); pavilion_floor(); soil(); rocks.steps(); cargo(); return p
 def emblem(name):
-    lathe([(-.05,.50,.35),(0,.54,.6),(.05,.50,.8)],'gold',26)   # lies in xz, turned up by the caller
-    disc(.052,.45,PAL[name],.42,26)
+    lathe([(-.05,.50,.35),(0,.54,.6),(.05,.50,.8)],'gold',26); disc(.052,.45,PAL[name],.42,26)
     if name=='forge':
         for c,d in (((0,.10,-.10),(.52,.09,.17)),((0,.10,.05),(.20,.09,.16)),((0,.10,.17),(.40,.09,.10))): box(c,d,'plaster',.8,.03)
         add(np.array([(-.26,.145,-.18),(-.26,.145,-.03),(-.42,.12,-.14)]),[(0,2,1)],.85,'plaster')
     elif name=='stonecutter':
         g=[(-.28,-.08),(-.15,-.24),(.15,-.24),(.28,-.08),(0,.28)]; V=np.array([(a,.07,b) for a,b in g]+[(-.10,.17,-.09),(.10,.17,-.09),(0,.15,.02)]); add(V,[(0,5,1),(1,5,6),(1,6,2),(2,6,3),(0,4,7),(0,7,5),(5,7,6),(6,7,3),(7,4,3)],[.75,.95,.7,.6,.6,1,.9,.8],'blossom')
     else:
-        V=[]; 
-        for k in range(10): a=k*tau/10; q=.34 if k%2==0 else .145; V.append((q*sin(a),.07,-q*cos(a)))
-        add(np.array(V+[(0,.17,0)]),[(10,(k+1)%10,k) for k in range(10)],[.75 if k%2==0 else .55 for k in range(10)]+[1],'gold')
+        V=[(q*sin(k*tau/10),.07,-q*cos(k*tau/10)) for k in range(10) for q in (.34 if k%2==0 else .145,)]; add(np.array(V+[(0,.17,0)]),[(10,(k+1)%10,k) for k in range(10)],[.75 if k%2==0 else .55 for k in range(10)]+[1],'gold')
+def post(x,z,h=1.15,s=1): tube([(x,-.45,z),(x,h,z)],'wood',.07*s,7,.55); ball((x,h+.07,z),.12*s,'gold',.8,9,6)
+def line(a,b,pal,seed,flags=True):
+    L=hypot(b[0]-a[0],b[1]-a[1]); sag=lambda u:1.0-.28*sin(u*pi)*min(1,L/3); f=lambda u:(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u); tube([(f(u)[0],sag(u),f(u)[1]) for u in np.linspace(0,1,14)],'trim',.028,5,.66)
+    if not flags: return
+    n=max(2,int(L/.44)); dx,dz=(b[0]-a[0])/L*.19,(b[1]-a[1])/L*.19
+    for i in range(n):
+        X,Z=f((i+.5)/n); Y=sag((i+.5)/n)-.01; o=.10*sin(i*2.1+seed); V=[(X-dx,Y,Z-dz),(X+dx,Y,Z+dz),(X-dz*o*3,Y-.46,Z+.13+dx*o)]; q=['plaster',pal,'gold'][i%3]; add(np.array(V),[(0,2,1)],[.6,.75,.85],q); add(np.array(V)-[0,0,.012],[(0,1,2)],[.5,.6,.7],q)
+def sign(name,sx,sz):
+    with kit.at(sx,0,sz):
+        for s in (-1,1): tube([(s*.42,-.1,.0),(s*.36,1.25,-.10)],'wood',.065,6,.55)
+        tube([(0,-.1,-.75),(0,1.1,-.1)],'wood',.055,6,.5); box((0,.34,-.02),(1.0,.10,.09),'wood',.6,.02)
+        with kit.at(0,1.18,.06,0,1,pitch=.95): emblem(name)
+        leaves((-.5,.08,.05),.22,26,'ivy',500,.10,.5); leaves((.48,.08,.1),.18,22,'blossom',501,.09,.6)
+    SOL[name].append([round(sx,2),round(sz-.15,2),.5,0])
+def solid(name,x,z,r): SOL[name].append([round(x,2),round(z,2),r,0])
 def pegs():
     p=start('pegs'); r=np.random.default_rng(9)
-    for name in P:
-        x,z=P[name]['at']; w,d=P[name]['size']; w2,d2=w/2-.1,d/2-.1; pal=PAL[name]; S=SOL[name]
-        with kit.at(x,.42,z):
-            C=[(-w2,-d2),(w2,-d2),(w2,d2),(-w2,d2)]
-            for a,b in C: tube([(a,0,b),(a,1.15,b)],'wood',.07,7,.55); ball((a,1.22,b),.12,'gold',.8,9,6)
-            for k in range(4):
-                (a,b),(c,e)=C[k],C[(k+1)%4]
-                segs=[((a,b),(c,e))] if k!=2 else [((a,b),(1.15,b)),((-1.15,e),(c,e))]    # the front stays open in the middle
-                for (a,b),(c,e) in segs:
-                    if k==2:
-                        q=a if abs(a)<2 else c; tube([(q,-.4,b),(q,.95,b)],'wood',.06,6,.55); ball((q,1.0,b),.09,'gold',.8,8,5)
-                    n=max(3,int(hypot(c-a,e-b)/.42)); sag=lambda u:1.0-.26*sin(u*pi)*min(1,hypot(c-a,e-b)/3)
-                    tube([(a+(c-a)*u,sag(u),b+(e-b)*u) for u in np.linspace(0,1,14)],'trim',.028,5,.66)
-                    for i in range(n):
-                        u=(i+.5)/n; X,Y,Z=a+(c-a)*u,sag(u)-.01,b+(e-b)*u; dx,dz=(c-a)/hypot(c-a,e-b)*.14,(e-b)/hypot(c-a,e-b)*.14; o=.10*sin(i*2.1+k)
-                        dx*=1.35; dz*=1.35; V=[(X-dx,Y,Z-dz),(X+dx,Y,Z+dz),(X-dz*o*3,Y-.46,Z+.13+dx*o)]; q=['plaster',pal,'gold'][i%3]; add(np.array(V),[(0,2,1)],[.6,.75,.85],q); add(np.array(V)-[0,0,.012],[(0,1,2)],[.5,.6,.7],q)
-        # the sign stands in front, tilted up to the camera
-        sx=x+(w/2+.15); sz=z+d/2+.55
-        with kit.at(sx,0,sz):
-            for s in (-1,1): tube([(s*.42,-.1,.0),(s*.36,1.25,-.10)],'wood',.065,6,.55)
-            tube([(0,-.1,-.75),(0,1.1,-.1)],'wood',.055,6,.5); box((0,.34,-.02),(1.0,.10,.09),'wood',.6,.02)
-            with kit.at(0,1.18,.06,0,1,pitch=.95): emblem(name)
-            leaves((-.5,.08,.05),.22,26,'ivy',500,.10,.5); leaves((.48,.08,.1),.18,22,'blossom',501,.09,.6)
-        S.append([round(sx,2),round(sz-.15,2),.5,0])
-        # stacked material at the back corner
-        with kit.at(x-w/2+1.35,.14,z-d/2+1.15,.25):
-            for j in range(4):
-                for i in range(4-j//2): box((0,.12+.17*j,-.42+.28*i+.05*j),(1.9-.08*j+.1*sin(i+j),.15,.25),'wood',.55+.13*sin(i*3+j*2),.03,.04*sin(i*2+j))
-            for q in (-.6,.6): tube([(q,.0,-.62),(q,.74,-.55),(q,.76,.35),(q,.0,.5)],'trim',.03,5,.6)
-        S.append([round(x-w/2+1.35,2),round(z-d/2+1.15,2),.85,0])
-        with kit.at(x+w/2-1.2,.14,z-d/2+1.0,-.3):
-            if name=='forge':      # iron bars and a few of gold
-                for j in range(3):
-                    for i in range(4-j): box((-.45+.30*i+.15*j,.10+.19*j,0),(.25,.17,.95),'gold' if (i+j)%4==2 else 'iron',.62+.1*sin(i*3+j*5),.05,.04*sin(i+j))
-            elif name=='stonecutter':   # rough stone with crystals in it
-                for i,(a,b,s) in enumerate(((-.32,.1,.42),(.30,-.12,.48),(.05,.42,.30))): rock((a,.2,b),(s,s*.9,s),i+31,2,'crag',.6)
-                for i in range(9):
-                    a=i*2.4; u=np.array([.34*sin(a)*(.4+.6*sin(i*1.3)**2),.38,.30*cos(a)*(.5+.5*cos(i)**2)]); D=np.array([.35*sin(a),1,.35*cos(a)]); D/=np.linalg.norm(D); L=.34+.24*abs(sin(i*2.7)); q=.085+.03*sin(i*5); e1=np.cross(D,[0,0,1.]); e1/=np.linalg.norm(e1); e2=np.cross(D,e1)
-                    V=[u+(e1*cos(t)+e2*sin(t))*q for t in np.arange(6)*tau/6]+[u+D*L*.72+(e1*cos(t)+e2*sin(t))*q for t in np.arange(6)*tau/6]+[u+D*L]; T=[(k,k+6,(k+1)%6) for k in range(6)]+[((k+1)%6,k+6,(k+1)%6+6) for k in range(6)]+[(k+6,12,(k+1)%6+6) for k in range(6)]; add(np.array(V),T,[.45]*6+[.7+.2*(k%2) for k in range(6)]+[1],'blossom' if i%3 else 'teal')
-            else:                  # rolls of cloth
-                for i,(a,h,c) in enumerate(((-.36,.17,'blossom'),(0,.17,'teal'),(.36,.17,'gold'),(-.18,.47,'coral'),(.18,.47,'plaster'))):
-                    tube([(a,h,-.62),(a,h,.62)],c,.175,12,.56); tube([(a+.12*(1-t)*cos(t*14),h+.12*(1-t)*sin(t*14),.625) for t in np.linspace(0,.9,26)],'plaster',.012,3,.85); disc(0,.17,c,.7,12) if 0 else None
-                    for e in (-.62,.62):
-                        with kit.at(a,h,e,0,1,pitch=pi/2 if e>0 else -pi/2): disc(0,.17,c,.72,12)
-        S.append([round(x+w/2-1.2,2),round(z-d/2+1.0,2),.72,0])
-    return p
+    # the smith's plot: rope on three sides, a heap of coal, iron and gold bars, a quenching tub
+    n='forge'; x,z=P[n]['at']; w,d=P[n]['size']; w2,d2=w/2-.1,d/2-.1
+    with kit.at(x,.42,z):
+        for a,b in ((-w2,-d2),(w2,-d2),(w2,d2),(-w2,d2),(0,-d2)): post(a,b)
+        line((-w2,-d2),(0,-d2),PAL[n],1); line((0,-d2),(w2,-d2),PAL[n],2); line((w2,-d2),(w2,d2),PAL[n],3); line((-w2,-d2),(-w2,d2),PAL[n],4)
+    with kit.at(x-w2+1.35,.1,z-d2+1.2):
+        for i in range(46): a=i*2.4; q=.95*(i/46)**.55; s=.13+.09*r.random(); rock((q*sin(a),.52*(1-(i/46)**.8)+.05,q*.8*cos(a)),(s*1.2,s,s),700+i,1,'ash',.30+.2*r.random(),planes=9)
+        tube([(.75,.05,.55),(.35,.75,.0),(.18,1.05,-.2)],'wood',.045,6,.6); box((.86,.10,.68),(.34,.05,.40),'iron',.6,.02,.6,.3)
+    solid(n,x-w2+1.35,z-d2+1.2,.9)
+    with kit.at(x+w2-1.25,.12,z-d2+1.05,-.3):
+        for j in range(3):
+            for i in range(4-j): box((-.45+.30*i+.15*j,.10+.19*j,0),(.25,.17,.95),'gold' if (i+j)%4==2 else 'iron',.62+.1*sin(i*3+j*5),.05,.04*sin(i+j))
+    solid(n,x+w2-1.25,z-d2+1.05,.72); sign(n,x+w/2+.15,z+d/2+.55)
+    # the stonecutter's: blocks on a sledge, raw crystal, a tripod with a hanging stone, loose slabs by the open corner
+    n='stonecutter'; x,z=P[n]['at']; w,d=P[n]['size']; w2,d2=w/2-.1,d/2-.1
+    with kit.at(x,.42,z):
+        for a,b in ((-w2,-d2),(w2,-d2),(-w2,d2)): post(a,b)
+        line((-w2,-d2),(w2,-d2),PAL[n],1); line((-w2,-d2),(-w2,d2),PAL[n],2)
+    with kit.at(x+w2-1.55,.14,z-d2+1.35,.2):
+        for k in range(3): a=k*tau/3+.5; tube([(1.05*sin(a),0,1.05*cos(a)),(.08*sin(a),2.35,.08*cos(a))],'wood',.075,7,.55)
+        ball((0,2.36,0),.14,'gold',.7,8,6); tube([(0,2.3,0),(0,1.25,0)],'trim',.035,5,.6); box((0,.92,0),(.72,.56,.60),'slab',.66,.06,.4); 
+        for a in (.4,.4+pi/2): tube([(.38*sin(a),.62,.38*cos(a)),(.0,1.30,0),(-.38*sin(a),.62,-.38*cos(a))],'trim',.03,5,.7)
+    solid(n,x+w2-1.55,z-d2+1.35,1.05)
+    with kit.at(x-w2+1.2,.14,z-d2+1.1):
+        for i,(a,b,s) in enumerate(((-.32,.1,.42),(.30,-.12,.48),(.05,.42,.30))): rock((a,.2,b),(s,s*.9,s),i+31,2,'crag',.6)
+        for i in range(11):
+            a=i*2.4; u=np.array([.36*sin(a)*(.4+.6*sin(i*1.3)**2),.36,.32*cos(a)*(.5+.5*cos(i)**2)]); D=np.array([.4*sin(a),1,.4*cos(a)]); D/=np.linalg.norm(D); L=.38+.34*abs(sin(i*2.7)); q=.09+.035*sin(i*5); e1=np.cross(D,[0,0,1.]); e1/=np.linalg.norm(e1); e2=np.cross(D,e1)
+            V=[u+(e1*cos(t)+e2*sin(t))*q for t in np.arange(6)*tau/6]+[u+D*L*.72+(e1*cos(t)+e2*sin(t))*q for t in np.arange(6)*tau/6]+[u+D*L]; T=[(k,k+6,(k+1)%6) for k in range(6)]+[((k+1)%6,k+6,(k+1)%6+6) for k in range(6)]+[(k+6,12,(k+1)%6+6) for k in range(6)]; add(np.array(V),T,[.45]*6+[.7+.2*(k%2) for k in range(6)]+[1],'blossom' if i%3 else 'teal')
+    solid(n,x-w2+1.2,z-d2+1.1,.72)
+    for i,(a,b,q) in enumerate(((w2+.75,d2-1.0,.3),(w2+.55,d2-1.9,-.5))): box((x+a,.08,z+b),(.9-.2*i,.13,.7),'slab',.66,.04,q)
+    sign(n,x-w/2-.35,z+d/2+.35)
+    # the pavilion's: a ring of posts with flags, long timbers, rolls of cloth
+    n='pavilion'; x,z=P[n]['at']; R=3.28
+    with kit.at(x,.42,z):
+        A=[pi*.16+k*(tau-.32*pi)/8 for k in range(9)]; Q=[(R*sin(a),R*cos(a)) for a in A]
+        for a,b in Q: post(a,b,1.25,.9)
+        for k in range(8): line(Q[k],Q[k+1],PAL[n],k)
+    with kit.at(x-1.35,.15,z-1.35,.55):
+        for j in range(3):
+            for i in range(4-j): tube([(-1.25+.1*sin(i*3+j),.13+.21*j,-.36+.25*i+.12*j),(1.25+.12*sin(i*5+j),.13+.21*j,-.36+.25*i+.12*j)],'wood',.115,9,.48+.12*sin(i*3+j*2)); [disc(0,.11,'wood',.8,10) for _ in ()]
+        for q in (-.7,.7): tube([(q,.0,-.60),(q,.62,-.30),(q,.70,.05),(q,.55,.30),(q,.0,.58)],'trim',.03,5,.6)
+    solid(n,x-1.35-.5,z-1.35+.3,.62); solid(n,x-1.35+.5,z-1.35-.3,.62)
+    with kit.at(x+1.45,.15,z-1.25,-.45):
+        for i,(a,h,c) in enumerate(((-.36,.17,'blossom'),(0,.17,'teal'),(.36,.17,'gold'),(-.18,.47,'coral'),(.18,.47,'plaster'))):
+            tube([(a,h,-.62),(a,h,.62)],c,.175,14,.56); tube([(a+.12*(1-t)*cos(t*14),h+.12*(1-t)*sin(t*14),.625) for t in np.linspace(0,.9,26)],'plaster',.012,3,.85)
+            for e in (-.62,.62):
+                with kit.at(a,h,e,0,1,pitch=pi/2 if e>0 else -pi/2): disc(0,.17,c,.72,14)
+    solid(n,x+1.45,z-1.25,.72); sign(n,x+3.1,z+3.35); return p
