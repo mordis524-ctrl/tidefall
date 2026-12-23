@@ -41,6 +41,21 @@ export const ZONE_LOOKS = {
   },
 };
 
+// START ISLAND (job 22): early morning, the sun low on the left behind the camera. tools/atelier/isle/bake.py uses the same sun.
+ZONE_LOOKS.startIsland = {
+  sky: { top:'#0d5fe0', mid:'#38b4ff', horizon:'#ffc2ae', bottom:'#4cc4e4', sunCol:'#ffb870' },
+  fog: { color:'#cfe6f2', density:.0042 },
+  sun: { color:'#ffe0b0', strength:2.5, softness:2.6, dir:[-.56,.62,.46] },
+  fill: { sky:'#e6ecff', ground:'#e0a98c', strength:1.32, bounce:'#ffdcb8', intensity:.3 },
+  grade: { shadows:'#8a74c4', highlights:'#ffe6b4', saturation:1.06, contrast:1.02 },
+  bloom:.18, ao:.42, rays:.05, wind:.9,
+  actor: { glow:'#fff4d0', intensity:.62 },
+  water: { ...PAINTS.tide }, ice: { ...PAINTS.rime },
+  surface: { main:'#a58ab0', accent:'#ffd9a0', glow:'#fff0c4', intensity:.08 },
+  verge: { main:'#2f9d70', accent:'#a5dd66', glow:'#fff7a8', intensity:.1 },
+  pieces: {},
+};
+
 export const lookFor = zone => ZONE_LOOKS[zone.look ?? zone.id] ?? ZONE_LOOKS[zone.base];
 export function paintFor(value, base = PAINTS.twilight) {
   if (typeof value === 'string') return PAINTS[value] || base;

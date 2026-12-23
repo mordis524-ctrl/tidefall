@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { brush, edgeField } from './brush.js';
 import { paintFor, PAINTS } from '../data/zoneLooks.js';
-import { skyMat, sun, hemi } from '../core.js';
+import { skyMat, sun, hemi, sunDir } from '../core.js';
 
 export const breeze = { value:0 };
 export function lightZone(scene, look) {
@@ -13,6 +13,7 @@ export function lightZone(scene, look) {
   hemi.color.set(look.fill.sky); hemi.groundColor.set(look.fill.ground); hemi.intensity=look.fill.strength;
   sun.color.set(look.sun.color); sun.intensity=look.sun.strength;
   sun.shadow.radius=look.sun.softness;
+  if (look.sun.dir) sunDir.set(...look.sun.dir).normalize();   // ISLAND: a zone may pick where its sun stands
   const fill=new T.DirectionalLight(look.fill.bounce,look.fill.intensity);
   fill.position.set(6,7,30); scene.add(fill);
 }

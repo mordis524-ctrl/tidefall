@@ -101,6 +101,7 @@ function townPaths(g,zone,s){
 
 // Soft atlas washes use the zone's own biome colors and shoreline predicate.
 export function landscape(model){
+  if(model.zone.chart)return model.zone.chart(model.bounds,style.artSize);   // ISLAND: draws itself
   const {zone,spec,bounds:[l,t,r,b],vale}=model,land=vale?.terrain;
   const scale=style.artSize/Math.max(r-l,b-t),w=Math.ceil((r-l)*scale),h=Math.ceil((b-t)*scale);
   const g=sheet(w,h),rand=dice();

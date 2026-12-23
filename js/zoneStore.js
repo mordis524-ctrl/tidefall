@@ -6,11 +6,13 @@ import { ICE_CAVERNS } from './zones/iceCaverns.js';
 import { CRYSTAL_CAVERN } from './zones/crystalCavern.js';
 // TRAVEL: register the town as a playable and editable preset.
 import { APPLEBELL_GREEN } from './zones/applebellGreen.js';
+import { START_ISLAND } from './zones/startIsland.js';   // ISLAND
 
 const KEY = 'tf_zones_v1';
 export const PRESETS = {
   // TRAVEL: town and combat presets.
   applebellGreen: APPLEBELL_GREEN,
+  startIsland: START_ISLAND,   // ISLAND: ?play&zone=startIsland, not linked yet
   drownedKeep: DROWNED_KEEP,
   iceCaverns: ICE_CAVERNS,
   emberDepths: EMBER_DEPTHS,
