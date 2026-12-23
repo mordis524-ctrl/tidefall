@@ -59,24 +59,24 @@ def ranger(b):
                  Lt=(.105, 0, z + .06), Rt=(.125, 0, z - .06), Ly=(14, 0), Ry=(26, 0))
     # steady: a slow breath and a calm sweep of the eyes
     def alive(t):
-        return dict(hip=(.006 * S(t, 6), .003 * S(t, 3, .1), .004 * S(t, 6, .2)), spine=(.8 * S(t, 6), 1.1 * S(t, 3, .2), -.5 * S(t, 6)), Lsh=(1.4 * S(t, 3, .2), 0), Rsh=(1.4 * S(t, 3, .2), 0),
-                    Rh=(0, .012 * S(t, 3, .3), .006 * S(t, 6)), Lh=(.008 * S(t, 6), .008 * S(t, 3, .3), .012 * S(t, 6, .3)), Rb=(.015 * S(t, 6), 0, .02 * S(t, 6, .2)))
+        return dict(hip=(.024 * S(t, 6), -.004 + .006 * S(t, 3, .1), .008 * S(t, 6, .2)), hipR=(1.6 * S(t, 6, .1), 0, 2.4 * S(t, 6)), spine=(-1.0 * S(t, 6, .05), 2.4 * S(t, 3, .2), -3.0 * S(t, 6)), Lsh=(2.8 * S(t, 3, .2), 1.5 * S(t, 3, .2)), Rsh=(2.4 * S(t, 3, .2), 1.5 * S(t, 3, .2)),
+                    Rh=(.008 * S(t, 6), .020 * S(t, 3, .3), .016 * S(t, 6)), Lh=(.016 * S(t, 6), .014 * S(t, 3, .3), .034 * S(t, 6, .3)), Rb=(.03 * S(t, 6), 0, .05 * S(t, 6, .2)))
     idle = b.clip([(0, ready), (1.6, dict(head=(0, 2, 0))), (2.5, dict(head=(13, 1, 0))), (3.6, dict(head=(13, 1, 0))), (4.8, dict(head=(-6, 2, 0))), (6, dict(head=(0, 2, 0)))], 6, wave=alive)
     # Side on to the target: the bow arm (right) straight at it, the string hand (left) at her jaw. Hand targets turn
     # with hips + spine, so `aim` writes a direction in the hero's own forward and turns it back.
     def aim(turn, side, x, y, z):                         # x = to her left, y up, z toward the target
         c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn)); return ((x * c - z * s) * side, y, x * s + z * c)
-    def shot(turn=70, up=0, pull=1., lean=0, crouch=.045):
-        u = np.radians(up); d = np.array([0, np.sin(u), np.cos(u)]); tall = np.array([.04, np.cos(u), -np.sin(u)]); jaw = np.array([.25, .22, .06]) - [0, .0, .10 * np.sin(u)]
-        r, l = aim(turn, -1, *(jaw + d * 1.16 + [-.12, 0, 0])), aim(turn, 1, *(jaw + d * .50 * (1 - pull))); rb, lb = aim(turn, -1, *tall), aim(turn, 1, *tall); re, le = aim(turn, -1, -.5, -.8, 0), aim(turn, 1, .35, .15, -1)
-        up = u
-        return dict(ready, frame=0, hip=(0, -crouch, -.01), hipR=(turn * .6, 0, 0), spine=(turn * .4, -np.degrees(up) * .22 + lean, 0), head=(2, -np.degrees(up) * .5, -3), knee=0, Lt=(.13, 0, z - .17), Rt=(.09, 0, z + .17), Ly=(64, 0), Ry=(-6, 0),
-                    Rh=r, Rb=rb, Re=re, Rsh=(3, 8), Lh=l, Lb=lb, Le=le, Lsh=(6, -12), Lf=HOOK)
-    loose = lambda k: dict(k, Lf=OPEN, Lh=(k['Lh'][0] + .22, k['Lh'][1] + .03, k['Lh'][2] - .04))      # the string hand springs back
-    slash = b.clip(hit([(0, shot(pull=.92)), (.05, shot()), (.10, dict(loose(shot()), hip=(0, -.05, .02))), (.24, loose(shot(crouch=.05))), (.38, shot(pull=.15)), (.55, shot(pull=.9))]))
-    pierce = b.clip([(0, shot(pull=.8, crouch=.07)), (.10, shot(turn=74, crouch=.09)), (.16, dict(loose(shot(turn=74, crouch=.09, lean=4)), Lsh=(8, -20))), (.42, loose(shot(turn=72, crouch=.07))), (.7, ready)])
-    rain = b.clip([(0, shot(up=52, pull=.7)), (.12, shot(up=58, crouch=.08)), (.18, loose(shot(up=58, crouch=.06))), (.45, loose(shot(up=50))), (.8, ready)])
-    volley = b.clip([(0, shot(up=30, pull=.5, crouch=.08)), (.22, shot(up=62, crouch=.12)), (.30, loose(shot(up=64, crouch=.04))), (.7, loose(shot(up=58, crouch=.05))), (1.1, ready)])
+    def shot(turn=72, up=0, pull=1., lean=0, crouch=.045, off=0):
+        u = np.radians(up); d = np.array([0, np.sin(u), np.cos(u)]); tall = np.array([.04, np.cos(u), -np.sin(u)]); cheek = np.array([.21, .405, -.08]) - [0, .16, .16] * np.array(np.sin(u))
+        r, l = aim(turn, -1, *(np.array([.05, .33, .10]) + d * 1.2)), aim(turn, 1, *(cheek + d * .62 * (1 - pull) + [off * .5, off * .12, -off])); rb, lb = aim(turn, -1, *tall), aim(turn, 1, *tall); re, le = aim(turn, -1, -.5, -.8, 0), aim(turn, 1, .12, .10, -1)
+        return dict(ready, frame=0, hip=(0, -crouch, -.01), hipR=(turn * .6, 0, 0), spine=(turn * .4, -up * .22 + lean, 0), head=(4, -up * .5, -4), knee=0, Lt=(.13, 0, z - .17), Rt=(.09, 0, z + .17), Ly=(64, 0), Ry=(-6, 0),
+                    Rh=r, Rb=rb, Re=re, Rsh=(3, 8), Lh=l, Lb=lb, Le=le, Lsh=(9, -16), Lf=HOOK)
+    # let go: the hand snaps open and flies back past the ear. MODELS.heroRanger.draw (js/models.js) holds the same seconds for the string.
+    loose = lambda **k: dict(shot(off=.26, **k), Lf=OPEN)
+    slash = b.clip(hit([(0, shot()), (.09, shot(crouch=.05)), (.125, loose(crouch=.04)), (.21, loose(crouch=.045)), (.31, shot(pull=.05)), (.43, shot()), (.55, shot(crouch=.05))]))
+    pierce = b.clip([(0, shot(turn=76, crouch=.09)), (.14, shot(turn=78, crouch=.10, lean=2)), (.18, loose(turn=78, crouch=.07, lean=5)), (.44, loose(turn=76, crouch=.07)), (.7, ready)])
+    rain = b.clip([(0, shot(up=50, crouch=.07)), (.16, shot(up=54, crouch=.08)), (.20, loose(up=54, crouch=.05)), (.48, loose(up=50)), (.8, ready)])
+    volley = b.clip([(0, shot(up=20, pull=.55, crouch=.08)), (.18, shot(up=52, crouch=.12)), (.32, shot(up=54, crouch=.12)), (.36, loose(up=54, crouch=.03)), (.72, loose(up=50, crouch=.05)), (1.1, ready)])
     quick = b.clip([
         (0, dict(ready, hip=(0, -.20, .10), hipR=(0, 18, 0), spine=(0, 20, 0), Rh=(.55, -.5, .1), Rb=(-.2, .5, .85), Lh=(.6, -.45, -.4), Lt=(.12, 0, z + .26), Rt=(.13, .05, z - .32), Ry=(14, 36), Ly=(6, 0))),
         (.14, {}), (.5, ready)])
@@ -110,9 +110,9 @@ def mage(b):
     charge = b.clip([
         (0, G(hip=(0, -.13, 0), spine=(0, 20, 0), head=(0, 10, 0), Rh=(.36, -.40, .62), Lh=(.30, -.48, .66), Rb=(0, 1, .1))),
         (.24, dict(hip=(0, -.17, 0))),
-        (.44, dict(hip=(0, .0, .02), spine=(0, -14, 0), head=(0, -16, 0), Rh=(.48, .84, .30), Rb=(.0, 1, .02), Lh=(.74, .72, .20), Lb=(-.7, .5, .4), Rsh=(18, 0), Lsh=(16, 0))),
-        (.86, dict(Rh=(.46, .88, .28), Lh=(.78, .70, .18))),
-        (1.25, G())])
+        (.44, dict(hip=(0, .0, .02), spine=(0, -14, 0), head=(0, -16, 0), bend=70, Rh=(.62, .80, .30), Rb=(.50, .86, .08), Lh=(.74, .72, .20), Lb=(-.7, .5, .4), Rsh=(18, 0), Lsh=(16, 0))),
+        (.86, dict(Rh=(.60, .84, .28), Lh=(.78, .70, .18))),
+        (1.25, G(bend=62))])
     step = b.clip([
         (0, G(hip=(0, -.18, .10), hipR=(0, 16, 0), spine=(0, 20, 0), Rh=(.42, -.34, .72), Rb=(0, .9, .45), Lh=(.62, -.45, -.38), Lt=(.13, 0, z + .26), Rt=(.13, .05, z - .32), Ry=(14, 36), Ly=(8, 0))),
         (.14, {}), (.5, G())])
