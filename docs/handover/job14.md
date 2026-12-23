@@ -1,7 +1,7 @@
 # Job 14, Vesperlock: handover (Dec 23)
 
 Branch `job14-vesperlock`. Switch `vesperlock` (off). Everything about him in one file: `js/data/vesperlock.js`.
-**State: written, never run yet.** See "Next" below.
+**State (lead, Dec 23, 10:50 am, from the commits; the helper stopped when usage ran out at about 9 am):** it runs. All moves work, colors, glass and talons were reworked, sounds, aura, warm-up and the test link are in, the footprints can be read from the game camera, bots can duel him (`tools/bots/duel.mjs`), his eye sits in the lock. Steps 1 and 2 under "Next" are done or nearly done. Look at everything once more, then go on from step 3. Test scripts: docs/handover/job14/ (they use /home/claude/work/job14 and harness.mjs).
 
 ## Done (files)
 | What | Where |
