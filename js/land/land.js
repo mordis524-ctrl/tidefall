@@ -138,7 +138,7 @@ export function createLand(env) {
       }
     },
     restore(cam) { storyCam.restore(cam); views.restore(cam); }, cull() {}, pollDoors() {},
-    frameScale: zoom => rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1, lookout: () => rooms?.here ? 0 : giants?.lookout() ?? 0, sway: p => rooms?.sway(p),
+    frameScale: zoom => story?.duels.boss?.frameScale(zoom) ?? (rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1), lookout: () => story?.duels.boss?.lookout() ?? (rooms?.here ? 0 : giants?.lookout() ?? 0), sway: p => rooms?.sway(p),
     reset() { camps.reset(); views.reset(); checkroom?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
   globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
