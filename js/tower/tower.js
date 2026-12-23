@@ -59,9 +59,9 @@ export function createTower({ env, rooms, hands, story, lift }) {
     room.shape.blocks = []; room.shape.heights = null; room.shape.round = 11.4; room.shape.walk = [-11.4, -11.4, 11.4, 11.4]; rooms.focus = null; room.name = 'The Tower Nobody Finished'; cur = null;
   }
   async function load(n) {
-    strip(); room.shape.blocks = []; const T = cur = context(n), L = LOOKS[n]; room.name = PLAN.get(n).name; room.look = L.light; room.open_ = false; room.lean = .12; room.lamps = []; base.add(T.root);
+    strip(); room.shape.blocks = []; const T = cur = context(n), L = LOOKS[n]; room.name = PLAN.get(n).name; room.look = L.light; room.open_ = !!L.high; room.lean = .12; room.lamps = []; room.halo = null; base.add(T.root);
     if (L.shell) {
-      const S = await towerFloor({ look: L.shell, level: n, windows: L.windows || [-1], up: false, down: false, clouds: n > 3, colors: L.colors }), g = S.group; g.scale.set(1.41, 1.16, 1.41); if (L.bricks) g.traverse(o => { if (o.isMesh && o.material.name === 'names') o.material.color.setRGB(...L.bricks); }); T.root.add(g); T.shell = g; T.mixers = S.mixers;
+      const S = await towerFloor({ look: L.shell, level: n, windows: L.windows || [-1], up: false, down: false, clouds: n > 3 && !L.high, colors: L.colors, skip: L.skip }), g = S.group; g.scale.set(1.41, 1.16, 1.41); if (L.bricks) g.traverse(o => { if (o.isMesh && o.material.name === 'names') o.material.color.setRGB(...L.bricks); }); T.root.add(g); T.shell = g; T.mixers = S.mixers;
       room.lamps = S.lights.map(([x, y, z]) => [room.x + x * 1.41, y * 1.16, room.z + z * 1.41]); if (L.floor) T.root.add(floorOf(L.floor));
       T.hatch = T.put('hatch', ...HATCH); if (next(n)) { const o = T.put('way', ...DOOR, L.way || {}); T.way = { o, k: 0, on: false }; T.barrier = T.block(DOOR[0], DOOR[1] - .5, 3.6, 1); if (next(n) !== n + 1) T.put('soon', -3.1, -10.7, { n: next(n) === n + 2 ? n + 1 : `${n + 1} to ${next(n) - 1}`, yaw: .28 }); }
     }
@@ -90,6 +90,7 @@ export function createTower({ env, rooms, hands, story, lift }) {
   story.guests = {
     greet(p, asking) { if (p.floor === undefined) return null; if (p.floor === 0) return sill(asking); return cur && p.floor === cur.n ? cur.floor?.greet?.(p, asking) || null : null; },
     away: p => p.floor === undefined || p.floor === 0 ? false : !(cur && rooms.here === room && cur.people.has(p.id) && !cur.people.get(p.id).away),
+    seat: () => cur && rooms.here === room ? cur.floor?.seat?.() || 0 : 0,      // he sits, this high above the floor (js/land/story.js)
     hear(e) { if (e.type !== 'signal') return; if (e.name === 'stone') { mine(); keep(); } else if (e.name === 'cookie') { mine().cookie = 1; keep(); } else if (/^floor\d/.test(e.name)) after.push(() => goTo(+e.name.slice(5))); else cur?.signals[e.name]?.(); },
   };
   // the stone on his back, for everybody to see, from the first talk until it's in the wall

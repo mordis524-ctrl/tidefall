@@ -27,3 +27,5 @@
 #towerBelt button:hover,#towerBelt button:focus-visible{background:#ffe6a8;transform:translateY(-3px);outline:none}
 .qTalking #towerBelt{opacity:0;pointer-events:none}
 @media(max-width:720px){#towerBelt button{width:54px;font-size:10px}#towerBelt button canvas{width:40px;height:32px}}
+/* floor 6: while he sits and looks, there is nothing on the screen */
+html.towerSits :is(#bottom,#top,#tfMini,#qTrack,#qWho,#doorAsk){opacity:0!important;pointer-events:none!important;transition:opacity 1.2s}

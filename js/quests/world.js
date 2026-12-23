@@ -100,7 +100,7 @@ export function createQuests(o){
         else{const way=o.path?.([x,z],to,p.id)?.[1];if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
       }
       b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
-      const near=with_===p||!walking&&dist(p)<4,a=walking?Math.atan2(dx,dz):near?Math.atan2(P.x-b.position.x,P.z-b.position.z):st.face,turn=a-b.rotation.y;
+      const near=!p.still&&(with_===p||!walking&&dist(p)<4)/* still: he sits and looks at something else */,a=walking?Math.atan2(dx,dz):near?Math.atan2(P.x-b.position.x,P.z-b.position.z):st.face,turn=a-b.rotation.y;
       b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
       if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
     }

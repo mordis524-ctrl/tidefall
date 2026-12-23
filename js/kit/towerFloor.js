@@ -8,7 +8,7 @@ import * as T from 'three';
 import { loadPiece } from './stairwater.js';
 
 const STEP = Math.PI / 6, at = (t, r) => [+(Math.sin(t) * r).toFixed(2), +(-Math.cos(t) * r).toFixed(2)];
-export async function towerFloor({ look = 'a', level = 1, windows = [0, -1], up = true, down = true, clouds = level > 2, colors = {} } = {}) {
+export async function towerFloor({ look = 'a', level = 1, windows = [0, -1], up = true, down = true, clouds = level > 2, colors = {}, skip = [] } = {}) {
   const group = new T.Group(), mixers = [], lights = [], open = new Set(windows), blocks = [], spots = { middle: [0, 0, 0] };
   const put = async (id, k = 0) => {
     const p = await loadPiece(id, colors), g = p.make(); g.rotation.y = -k * STEP; group.add(g);
@@ -16,11 +16,11 @@ export async function towerFloor({ look = 'a', level = 1, windows = [0, -1], up 
     if (p.clips.length) { const m = new T.AnimationMixer(g); m.clipAction(p.clips[0]).play(); mixers.push(m); }
     return g;
   };
-  const jobs = [put('tower_floor_' + look), put(`tower_step_r_${look}`, 3), put(`tower_step_l_${look}`, -3)];
-  for (let k = -2; k <= 2; k++) jobs.push(open.has(k)
+  const out = new Set(skip), jobs = [put('tower_floor_' + look)]; if (!out.has(3)) jobs.push(put(`tower_step_r_${look}`, 3)); if (!out.has(-3)) jobs.push(put(`tower_step_l_${look}`, -3));      // skip: places where a wall is missing
+  for (let k = -2; k <= 2; k++) if (!out.has(k)) jobs.push(open.has(k)
     ? put('tower_window_' + look, k).then(g => { const i = g.getObjectByName('island'), s = Math.pow(.86, level - 1); if (i) { i.scale.setScalar(s); i.position.y += .5 * (1 - s); } })
     : put('tower_wall_' + look, k));
-  for (let k = 4; k <= 8; k++) jobs.push(put('tower_low_' + look, k));
+  for (let k = 4; k <= 8; k++) if (!out.has(k)) jobs.push(put('tower_low_' + look, k));
   if (up) {
     jobs.push(put('tower_up_' + look)); spots.up = [...at(1.62, 7.5), 1.62]; spots.top = [...at(.5, 7.5), .5];
     for (let t = .55; t < 1.5; t += .17) blocks.push([...at(t, 7.6), .95]);

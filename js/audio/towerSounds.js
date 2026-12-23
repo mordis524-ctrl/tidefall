@@ -27,6 +27,13 @@ const table = ({ tone, noise, boom, crack, vary }) => ({
   crumble: () => { for (let i = 0; i < 7; i++) noise({ dur: .07, peak: .12, f: vary(600, .5), q: 1.5, delay: i * .05 }); },
   layStone: () => { boom(92, 52, .5, .5); noise({ dur: .14, peak: .22, f: 900, q: 1.5 }); for (let i = 0; i < 4; i++) noise({ dur: .1, a: .03, peak: .10, f: 2600, q: 2.5, delay: .3 + i * .16 }); },
   oneMore: () => { noise({ long: true, dur: 1.6, a: .8, peak: .16, type: 'lowpass', f: 300, f2: 900 }); [262, 330, 392, 523, 659, 784].forEach((f, i) => tone({ type: 'triangle', f, dur: 3, a: .1, peak: .075, delay: .9 + i * .16 })); boom(60, 40, .8, .5, 1.5); },
+  // floor 3: five voices that clear their throat, the breath somebody needs, and the gavel
+  speak: i => { const f = [98, 196, 131, 330, 165][i || 0]; tone({ type: 'sawtooth', f, f2: f * 1.25, dur: .16, a: .02, peak: .07 }); tone({ type: 'triangle', f: f * 2, f2: f * 1.8, dur: .22, a: .02, peak: .09, delay: .12 }); },
+  phew: () => { noise({ long: true, dur: .7, a: .2, peak: .12, f: 1500, f2: 500, q: 1 }); },
+  gavel: () => { for (const d of [0, .22]) { boom(170, 90, .12, .4, d); noise({ dur: .05, peak: .25, f: 1300, q: 2, delay: d }); } },
+  // floor 6: a kettle that has made up its mind, and one more lamp far below
+  kettle: () => { noise({ long: true, dur: 2.6, a: 1.2, peak: .05, f: 2400, f2: 3100, q: 9 }); tone({ type: 'triangle', f: 1180, f2: 1560, dur: 2.4, a: 1.3, peak: .03 }); },
+  lampOn: i => { const f = 392 * 2 ** ([0, 4, 7, 9, 12, 7, 14, 16, 12, 19][(i || 0) % 10] / 12); tone({ type: 'triangle', f, dur: 1.6, a: .02, peak: .05 }); tone({ f: f * 2, dur: 1.2, a: .03, peak: .02, delay: .05 }); },
   carry: () => { boom(70, 44, .3, .4); noise({ dur: .1, peak: .12, f: 500, q: 1 }); },
 });
 const play = soundTable(table, { scuff: .08, tick: .05, sweep: .1 });
