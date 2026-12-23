@@ -9,8 +9,9 @@ import * as THREE from 'three';
 import {MODELS,needModel,spawnModel} from '../models.js';
 import {dyeMap,dyeReady,lookMaterial,markHead} from '../looks/dye.js';
 import {idleArms} from '../looks/idleArms.js';
-import {outline,toonOf} from '../core.js';
+import {camera,outline,toonOf} from '../core.js';
 import {loadPiece} from '../kit/stairwater.js';
+import {lightBody} from '../kit/lightBody.js';
 import {BESIDE,PIECES,SEATS,sculpt} from './wear.js';
 
 // ---- everyone can walk: the Warrior's walk, turned to fit the bones of another body ----
@@ -37,6 +38,7 @@ function skull(body,key){
   const most=(l,p)=>l.sort((a,b)=>a-b)[Math.floor((l.length-1)*p)]??0,r=X.length>30?{w:most(X,.9),top:most(Y,.93),front:most(F,.95),back:-most(K,.04),W:most(X,.985)+.012,T:most(Y,.985)+.03,F:most([...F,...K],.97)+.01,B:-most([...F,...K],.02)+.012}:{...MADE_FOR,W:.18,T:.32,F:.19,B:.2};
   skulls.set(key,r);return r;
 }
+const NEAR_EYE=11;   // meters from the camera
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),PQ=new THREE.Quaternion(),AX=new THREE.Vector3();
 
 // ---- poses, laid over a clip: legs bent, seat lowered ----
@@ -73,13 +75,13 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
         const key=d.model||FOLK[p.look.model]||p.look.model,def=MODELS[key];needModel(key);
         if(!def?.ready||def.failed||!MODELS.heroWarrior.ready)return;const human=!!dyeLook(p.look);if(human&&!dyeReady(key))return;
         if(human)markHead(def);const mdl=spawnModel(key);if(!mdl)return;
-        if(human){const map=dyeMap(key),look=dyeLook(p.look,key);mdl.body.traverse(o=>{if(o.isMesh)o.castShadow=true;if(o.isSkinnedMesh&&!o.userData.ol)o.material=lookMaterial(o.material,look,map);});}
+        if(human){const map=dyeMap(key),look=dyeLook(p.look,key);mdl.body.traverse(o=>{if(o.isMesh&&!o.userData.ol)o.castShadow=true;if(o.isSkinnedMesh&&!o.userData.ol)o.material=lookMaterial(o.material,look,map);});}
         const acts=mdl.acts;acts.walking??=(c=>c&&mdl.mixer.clipAction(c))(walkOf(key));
         me.idle=acts.idle||null;me.step=acts.walking||acts.run;
         for(const a of new Set(Object.values(acts)))if(a!==me.idle&&a!==me.step)a.stop();
         for(const a of [me.idle,me.step])if(a){a.enabled=true;a.play();a.time=roll(3)*a.getClip().duration;}
         me.idle?.setEffectiveWeight(1);me.step?.setEffectiveWeight(me.idle?0:1);if(!me.idle&&me.step){me.step.paused=true;me.step.time=.02;}
-        me.mdl=mdl;skin.add(mdl.body);const top=bone(mdl.body,'Head')||bone(mdl.body,'head');me.top=top;me.head=head;
+        me.mdl=mdl;skin.add(mdl.body);me.light=lightBody(mdl.body,key);const top=bone(mdl.body,'Head')||bone(mdl.body,'head');me.top=top;me.head=head;
         wear(me,d);
       }};
     return me;
@@ -105,7 +107,7 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
     settle(b,me.root,me.pose.pose,k,me.pose.y||0,me.skin.scale.y);
   }
   // A child has a bigger head, a big man a smaller one.
-  function update(dt,x,z){
+  function update(dt,x,z){const eye=camera.position,close=NEAR_EYE*camera.zoom;
     for(const me of list){
       const d=dress[me.id]||{},p=me.root.position,far=Math.hypot(p.x-x,p.z-z),show=me.root.visible&&!hidden(me.id)&&far<near;
       if(far<near+14&&me.root.visible)me.build();
@@ -113,6 +115,7 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
       if(me.seats){const st=me.root.userData.stand;me.seats.visible=me.root.visible&&far<near+8&&(!st?.home||st.seat);if(still){const f=me.person.face||0;me.seats.position.set(p.x-Math.sin(f)*.24,0,p.z-Math.cos(f)*.24);me.seats.rotation.y=f;}}
       if(me.near){me.near.visible=me.root.visible&&far<near+8;if(still&&!me.nearAt){me.nearAt=true;me.near.position.copy(p);me.near.rotation.y=me.person.face||0;}}
       if(!show)continue;
+      me.light?.(Math.hypot(p.x-eye.x,p.z-eye.z,eye.y-1)>close);   // a face that fills the picture gets its full body
       if(me.made){me.made.update?.(dt,x-p.x,z-p.z,me);continue;}if(!me.mdl)continue;
       me.w+=((me.on?1:0)-me.w)*(1-Math.exp(-dt*8));
       if(me.idle){me.idle.setEffectiveWeight(1-me.w);me.idle.timeScale=me.pace;}
