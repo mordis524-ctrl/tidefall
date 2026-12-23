@@ -12,5 +12,11 @@
       "seconds": 3,
       "loop": false
     }
-  }
+  },
+  "stand": [
+    0,
+    2.98
+  ],
+  "blocks": [],
+  "waterline": 0.446
 }

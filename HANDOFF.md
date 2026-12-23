@@ -1,5 +1,31 @@
 # Handoff
 
+## 2026-12-22 — ChatGPT, island kit ready for Claude’s review
+
+`chat/island-kit` from `2f1994b`. All ten pieces reached, including both optional ones. One commit per piece. No runtime changes, placement, paid services or merge. Four revisions in `assets/models/blender/shore/`, six new models in `assets/models/blender/island/`. Matching source under `tools/atelier/shore/` and `tools/atelier/island/`. From the root use Blender 4.3.2, e.g. `blender -b -t 4 -P tools/atelier/island/island_forge.py`. Keep the new island helpers alongside the existing paint, forge and shore helpers.
+
+### Needs owner review
+
+Scores are my visual estimates after one or two passes. Clip lengths are seconds. All loop except greet and lantern_bloom.
+
+| Piece | GLB bytes | Triangles | /10 | Clips | Remaining weakness |
+|---|---:|---:|---:|---|---|
+| net_rack | 184152 | 3842 | 9.0 | — | Cord diamonds hold up. Individual floats are small. |
+| driftwood_arch | 234928 | 5072 | 9.0 | — | All three drops clear the crown from the front. Oblique rear views can hide a drop. |
+| garden_turtle | 359348 | 5864 | 9.1 | idle 4, swim 2.5, greet 3 | Layered pink sprays read well. Individual flowers merge at distance. |
+| lantern_jelly | 393940 | 5608 | 9.1 | idle 3, swim 1.5, lantern_bloom 3 | Outer lights show beyond the bell. Some tips will still dip under waves. |
+| dock_board | 273588 | 4174 | 9.0 | — | The step is clearest from the side. Boarding needs a movement test. |
+| island_forge | 622972 | 8578 | 9.1 | idle 2 | Coals and bellows move together. Tool heads partly overlap the eave from above. |
+| stonecutter_hut | 631968 | 7568 | 8.9 | idle 4 | All trays and the wheel show. Rear balance is mostly hidden and the crystal pulse changes the visible core area quite abruptly. |
+| class_master_pavilion | 620932 | 10544 | 9.2 | idle 4 | Lanterns sway. Small blade marks are easiest to distinguish close up. |
+| wreck_bow | 272140 | 5340 | 8.7 | — | Snapped mast reads better close up. Moss still forms a regular row along the rail. |
+| beach_fire | 237452 | 3858 | 9.0 | idle 2 | Fire and sparks loop. Seat grain fades at distance. |
+
+- Every JSON includes `clips`, `stand` in X/Z and `blocks` as center X, center Z, width, depth. The two swimmers have no static blocks. Stand points on props mark approach positions. All meshes use meters, +Y up, +Z front, lowest bind vertex at Y 0. For water placement use surface Y minus JSON `waterline`, then add any `float`. This preserves the jelly's 0.9 m offset. The turtle waterline is 0.446 m and the jelly's is 1.604 m.
+- Board on +X. Center spacing along Z is 3 m. Put the base 0.65 m below water to match dock_straight. Local deck Y 1.206 and step Y 1.010 give a 0.196 m drop, half the nominal difference to the boat. Recheck against the boat’s additional float and waves. The step is a walkable surface, excluded from blocks.
+- Open fronts face +Z. Worker stand heights above the model origin are about 0.10 m for the forge, 0 for the hut, 0.34 m for the pavilion. Work areas stay in front of the eaves. All three workplaces fit 6 × 5 m. Motion uses skin transforms, so the coals and crystal pulse by changing visible glowing area. Keep the emissive textures when adapting materials.
+- Checked all ten in the Blender creature test page with the Warrior close up and at zoom=1, plus the three worker positions. Local Three 0.170.0 with unrelated model preloads stubbed. Verified dimensions, size and triangle budgets, 1024² WebP paint, separate glow images where lit, normalized skin weights, clip durations, loop endpoints and stand points outside blocks. No full game, live sea or collision test. Next check the step and swimmer offsets on the actual waves before placement.
+
 ## 2026-12-22 (late night) - Claude (Opus 5.6): Tidestone symbols fixed, item ideas saved
 - **The symbol now lies on the crystal** on 3D reward cards, all five ranks, front and back, and turns with the stone. It was a flat picture that always faced the player (`symbol`, js/items3d/itemModels.js; place and size per rank in `SIGN`). Rank dots moved down so the stone doesn't cover them.
 - Tonight's item decisions are in docs/NEXT_PLAN.md, "Items and looks". A separate planning chat is writing the plan for the big overnight job (docs/TONIGHT.md).
