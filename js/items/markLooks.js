@@ -90,7 +90,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
         for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=8;i++){const a=t*8.5+j*2.1+i*.24,b=i/8;pts.push([q.x+sin(a)*(1.2-.15*j),Y(q,.35+.62*j+.55*k+.3*b),q.z+cos(a)*(1.2-.15*j)]);}trail(put,pts,.5,INK.mint,e*1.8,-1);}
         for(let i=0;i<9;i++){const a=t*(5+.5*(i%3))+i*.7,b=(k*1.1+i*.11)%1,r=.75+.7*b;put('leaf',q.x+sin(a)*r,Y(q,.2+2.2*b),q.z+cos(a)*r,.3,.46,INK.mint,{rot:a*1.3+i,a:e*2*hump(b)});}});},
     // a small two-handled cup over the hero, tipping, warm drops flying to everyone near
-    sharedCup(p,o){floor(p,'burst',INK.amber,o.radius*1.02,.65);const n=12;pieces(n+4,1.15,(put,k,t)=>{const q=player.position,s=pop(k,.14),y=Y(q,2.55+.15*sin(t*4)),a=(1-k)*5;put('glow',q.x,y,q.z,2.7*s,2.7*s,INK.amber,{a:.65*min(1,a),glow:1});
+    sharedCup(p,o){floor(p,'burst',INK.amber,o.radius*1.02,.65);const n=12;pieces(n+4,1.15,(put,k,t)=>{const q=player.position,s=pop(k,.14),y=Y(q,3.05+.15*sin(t*4)),a=(1-k)*5;put('glow',q.x,y,q.z,2.7*s,2.7*s,INK.amber,{a:.65*min(1,a),glow:1});
         for(let i=0;i<n;i++){const b=min(1,k*1.7),w=i/n*TAU,r=o.radius*.72*b;if(b<1)put('drop',p.x+sin(w)*r,Y(p,2.4*(1-b)+1.5*4*b*(1-b)+.1),p.z+cos(w)*r,.24,.4,INK.amber,{ax:[sin(w)*2,3*(1-2*b)-1,cos(w)*2]});}
         put('cup',q.x,y,q.z,1.05*s,1.05*s,[[.75,.16,.02],[1.4,.62,.1]],{rot:.42*sin(k*9)*(1-k),a});for(let i=0;i<2;i++){const g=hump(k*2-.2-i*.5);put('star',q.x+(i?-.45:.4),y+(i?.2:.42),q.z,.45*g,.45*g,INK.gold,{rot:k*2});}});},
     // five gold lights leave the fallen enemy and swing round to you, each on its own curve
