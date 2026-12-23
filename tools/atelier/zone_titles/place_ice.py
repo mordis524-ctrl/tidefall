@@ -93,5 +93,5 @@ def over(c,d,xx,yy,m,k):
 def sweep():
     for n in ('key','behind','left','right'): LIGHTS[n].hide_render=True
     for n in ('behind',): LIGHTS[n].hide_render=False; LIGHTS[n].data.energy*=.5
-    area('beam',(2.5,3.6,7),(0,-.2,0),'e9fbff',1300,1.4)
+    area('beam',(2.5,3.6,7),(0,-.2,0),'e9fbff',620,1.8)
 GRADE=dict(sat=1.10,contrast=.12,corner='060a30')
