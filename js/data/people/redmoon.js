@@ -69,7 +69,7 @@ const FIRST=[
   {id:'linnet',name:'Linnet',job:'Lights the lamps',at:[4,34.6],face:.2,look:{model:'heroF',hair:'#c06a34',dye:{main:'ember',trim:'snow',metal:'sunGold'},scale:.98,prop:'ladder'},
     spots:[
       {when:{quest:[STEPS,'new']},at:AT.firstLamp},{when:{quest:[STEPS,'lamp']},at:AT.firstLamp},{when:{quest:[STEPS,'line']},at:[-3,76.4]},{when:{quest:[STEPS,'haul']},at:[-3.4,63]},
-      {when:{quest:[STEPS,'lemons']},at:[4.5,60]},{when:{quest:[STEPS,'knife']},at:[-1.4,35.4]},{when:{quest:[STEPS,'gate']},at:[4.6,-30.6]},{when:pick('redmoon.halfStep','twelve'),at:[14.5,15.5]}],
+      {when:{quest:[STEPS,'lemons']},at:[4.5,60]},{when:{quest:[STEPS,'knife']},at:[-1.4,35.4]},{when:{quest:[STEPS,'gate']},at:[4.6,-30.6]},{when:{quest:['redmoon.sayWhen','bell']},at:[-24.6,-41]},{when:pick('redmoon.halfStep','twelve'),at:[14.5,15.5]}],
     voice:{pitch:292,sway:.32,pace:9.4,size:.86,breath:.08,buzz:'soft',bounce:.18},lines:[
       {id:'linnet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'Quill’s banned from the library for a week. She’s reading the street signs. Out loud. With notes.'},
       {id:'linnet.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'You told the sergeant it was HIS? To his FACE? He said “good evening” to me today. I think he’s scared of all of us now.'},
@@ -81,7 +81,7 @@ const FIRST=[
       {id:'linnet.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','mina_sang']},text:'I was under that window when she did the end. I fell off the LADDER. It’s so BAD! I waited NINE YEARS for that!'},
       {id:'linnet.a',text:'Lamp forty’s out again. Lamp forty hates me.'},
       {id:'linnet.b',when:end(STEPS),text:'Your blue friend was on the rail this morning. Evening. You know what I mean. I said please, and it let me past.'}]},
-  {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,spots:[{when:{quest:['redmoon.supper','table']},at:[2.4,79]},{when:{quest:['redmoon.supper','back']},at:[2.4,79]}],look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},
+  {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,spots:[{when:{quest:['redmoon.supper','table']},at:[2.4,79]},{when:{quest:['redmoon.supper','back']},at:[2.4,79]},{when:{quest:['redmoon.sayWhen','ask']},at:[-26,-41.6]},{when:{quest:['redmoon.sayWhen','free']},at:[-26,-41.6]},{when:{quest:['redmoon.sayWhen','hold']},at:[-26,-41.6]}],look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},
     voice:{pitch:148,sway:.14,pace:6.4,size:1.16,breath:.14,buzz:'reed',bounce:.05},lines:[
       {id:'bet.told',once:true,weight:3,when:pick('redmoon.rope','told'),text:'Ottavia’s been polishing that bell all night, and it doesn’t even ring. What did you say to her up there? No. Don’t tell me. Have a lemon.'},
       {id:'bet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'I hear you gave Quill up to the sergeant. She’s twenty, and she thinks a book is a weapon. Have a lemon. It’s a sour one.'},
@@ -101,7 +101,7 @@ const FIRST=[
       {id:'tansy.a',text:'Horn, brass, bone and glass. And one that’s laughing, but you have to buy the whole coat.'}]},
 
   // ---- Upper Row ----
-  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]},{when:{quest:['redmoon.lights','boat']},at:[53,96]},{when:{quest:['redmoon.supper','cut']},at:[53,96]},{when:{quest:['redmoon.supper','boat']},at:[53,96]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
+  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]},{when:{quest:['redmoon.lights','boat']},at:[53,96]},{when:{quest:['redmoon.supper','cut']},at:[53,96]},{when:{quest:['redmoon.supper','boat']},at:[53,96]},{when:{quest:['redmoon.sayWhen','boats']},at:[-17.6,-32.8]},{when:{quest:['redmoon.sayWhen','turned']},at:[-17.6,-32.8]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
     voice:{pitch:102,sway:.07,pace:5.8,size:1.24,breath:.1,buzz:'reed',bounce:.02},lines:[
       {id:'thole.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'I’ve thrown it away. The knife. There won’t be any more apples. …I’m told the girl’s name is Quill. I’ve told her mine. It’s Amos.'},
       {id:'thole.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'You’ve still got it? In your bag? Good. Keep it down there. I’d take it as a kindness if you never told me where you found it.'},
@@ -170,7 +170,7 @@ const FIRST=[
       {id:'pym.a',text:'Is it cold enough for you? The tea, I mean.'}]},
 
   // ---- the Bell Court ----
-  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,spots:[{when:{quest:['redmoon.knot','holding']},at:[-3,60]},{when:{quest:['redmoon.supper','table']},at:[2.4,75.4]},{when:{quest:['redmoon.supper','back']},at:[2.4,75.4]}],look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
+  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,spots:[{when:{quest:['redmoon.knot','holding']},at:[-3,60]},{when:{quest:['redmoon.supper','table']},at:[2.4,75.4]},{when:{quest:['redmoon.supper','back']},at:[2.4,75.4]},{when:{quest:['redmoon.sayWhen','loop']},at:[1.6,-40.4]}],look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
     voice:{pitch:186,sway:.1,pace:5.6,size:1.04,breath:.12,buzz:'round',bounce:.02},lines:[
       {id:'crane.told',once:true,weight:3,when:end(STEPS,'told'),text:'I’ve kept my hand on it since you left, in case it did that again. My arm is asleep. I’d be grateful if you told nobody that, either.'},
       {id:'crane.kept',once:true,weight:3,when:end(STEPS,'kept'),text:'You’re sure it was only a rope. Quite sure. Good. …You’d say, though.'},

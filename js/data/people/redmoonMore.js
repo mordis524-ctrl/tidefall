@@ -12,7 +12,7 @@ export const MORE=[
       {id:'hazel.a',when:end(LIGHTS),text:'Soap, string, and one left boot, two coppers. Don’t ask me who wants one left boot. Someone will.'},
       {id:'hazel.b',when:{quest:[LIGHTS,'new']},text:'We’re closed. …I’m closed. I’m just out here.'}]},
   {id:'marl',name:'Marl Dunnock',job:'Stonecutter',at:AT.yard,face:.4,look:{model:'heroWarrior',hair:'#3d3530',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.32,prop:'hammer'},
-    spots:[{when:end(KNOT,'holding'),at:[-5,60.6]},{when:end(KNOT,'tap'),at:[-26,-42]},{when:end(KNOT,'shaft'),at:[-33.6,-40.6]},{when:end(KNOT,'foreman'),at:[-33.6,-40.6]},{when:end(KNOT,'tell'),at:[-33.6,-40.6]},{when:end(KNOT,'wedge'),at:[-33.6,-40.6]}],
+    spots:[{when:end(KNOT,'holding'),at:[-5,60.6]},{when:end(KNOT,'tap'),at:[-26,-42]},{when:end(KNOT,'shaft'),at:[-33.6,-40.6]},{when:end(KNOT,'foreman'),at:[-33.6,-40.6]},{when:end(KNOT,'tell'),at:[-33.6,-40.6]},{when:end(KNOT,'wedge'),at:[-33.6,-40.6]},{when:{quest:['redmoon.sayWhen','start']},at:[-33.6,-40.6]},{when:{quest:['redmoon.sayWhen','well']},at:[-33.6,-40.6]},{when:{quest:['redmoon.sayWhen','loop']},at:[-2,-39.6]},{when:{quest:['redmoon.sayWhen','ask']},at:[-32.4,-41]},{when:{quest:['redmoon.sayWhen','hold']},at:[-32.4,-41]}],
     voice:{pitch:128,sway:.06,pace:5.2,size:1.26,breath:.12,buzz:'reed',bounce:.02},lines:[
       {id:'marl.no',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','no')},text:'You told me the word wasn’t in there. You could have made it easy on yourself. I liked that. Don’t let it go to your head, it echoes.'},
       {id:'marl.yes',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','yes')},text:'I still have the letter. I wrote “sorry” in it myself, at the end. It reads better.'},
@@ -138,7 +138,7 @@ export const MORE=[
       {id:'ewan.a',text:'That one’s Margaret. She’d like to eat your sleeve. It isn’t personal.'}]},
   {id:'shepherd',name:'The Shepherd of No Sheep',job:'Counting',at:[-70,-146],face:0,head:6,when:{quest:['redmoon.moor','pasture']},look:{model:null,body:'shepherdOfNoSheep'},
     voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]},
-  {id:'jo',name:'Jo Tarrow',job:'Blacksmith',at:AT.forge,face:-.4,look:{model:'heroWarrior',hair:'#a3401f',dye:{main:'ember',trim:'ink',metal:'slate'},scale:1.3,prop:'hammer'},
+  {id:'jo',name:'Jo Tarrow',job:'Blacksmith',at:AT.forge,face:-.4,spots:[{when:{quest:['redmoon.sayWhen','start']},at:[-38,-39]},{when:{quest:['redmoon.sayWhen','well']},at:[-38,-39]},{when:{quest:['redmoon.sayWhen','loop']},at:[-4,-41.6]}],look:{model:'heroWarrior',hair:'#a3401f',dye:{main:'ember',trim:'ink',metal:'slate'},scale:1.3,prop:'hammer'},
     voice:{pitch:178,sway:.3,pace:8.2,size:1.2,breath:.12,buzz:'round',bounce:.16},lines:[
       {id:'jo.done',once:true,weight:2,when:{quest:['redmoon.holdUntil','done']},text:'I’ve made four hundred hooks! I put one up at the tower for Ottavia Crane. She said, “I don’t take my coat off.” I said, “I know. That’s why.”'},
       {id:'jo.a',when:{quest:['redmoon.holdUntil','done']},text:'Winifred says hello. Little Paul doesn’t say anything, he’s shy, he’s an anvil.'},

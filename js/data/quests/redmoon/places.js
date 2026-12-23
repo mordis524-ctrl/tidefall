@@ -69,6 +69,8 @@ export const AT={
   sidewaysHouse:[97,83],  // the first Bellwarden's house, on its side
   marketSquare:[5,57.5],  // by the fountain
   cut:[7.4,33.2],         // the frayed place, by the guard post on Upper Row
+  courtRing:[0,-41],      // the middle of the Bell Court: the Hitch
+  courtView:[-20,-32.6],  // the edge of the court, over the whole bay
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };
