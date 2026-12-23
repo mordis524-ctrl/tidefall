@@ -51,7 +51,7 @@ export function aviary(env,state){
       if(item.update){
         item.update(dt);item.root.rotation.y=Math.atan2(player.position.x-clue.at[0],player.position.z-clue.at[1]);
       }
-      if(distance<3.3&&!enemies.some(e=>!e.dead))state.reading=[clue.name,won&&clue.after||clue.line,[]];
+      if(distance<3.3&&!enemies.some(e=>!e.dead&&!e.calm))state.reading=[clue.name,won&&clue.after||clue.line,[]];
     }
     if(won){
       if(d>36)birds.removeFromParent();
@@ -69,7 +69,7 @@ export function aviary(env,state){
       guards=null;cleared=true;env.toast('The hands are moving · Approach the centre');
     }
     if(d>9.8||Math.abs(player.position.x-court[0])>10)return;
-    if(!cleared&&!guards&&!enemies.some(e=>!e.dead)){
+    if(!cleared&&!guards&&!enemies.some(e=>!e.dead&&!e.calm)){
       guards=watch.map(spec=>named(env,spec));env.banner('The Lacquer Watch');
     }else if(cleared&&!boss&&d<7){
       boss=named(env,warden);clean=clockFight(env,boss);env.banner(warden.name);env.sfx('telegraph');

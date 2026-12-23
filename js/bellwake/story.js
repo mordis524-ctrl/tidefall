@@ -58,12 +58,12 @@ export function village(env,state){
       }
     }
     if(!story.seen&&d<11){story.seen=true;banner('Twicewelcome');}
-    const safe=!state.won&&!state.event&&!state.crossing&&!env.st.dead&&!enemies.some(e=>!e.dead);
+    const safe=!state.won&&!state.event&&!state.crossing&&!env.st.dead&&!enemies.some(e=>!e.dead&&!e.calm);
     const npc=safe&&[...folk,...letters].find(n=>distance(n.at)<2.65);
     if(npc!==near){near=npc;open=false;}
   }
   function act(id){
-    if(!near||distance(near.at)>=2.65||env.st.dead||enemies.some(e=>!e.dead)||state.won)return;
+    if(!near||distance(near.at)>=2.65||env.st.dead||enemies.some(e=>!e.dead&&!e.calm)||state.won)return;
     if(id==='close'){open=false;return;}
     if(id==='talk'){
       open=true;

@@ -99,7 +99,10 @@ export const camps=[
 export const mouth=[-94,-60], exit=[-202,12];
 export const secret=[-113,53],trail=[[-91,49],[-97,51],[-102,55],[-106,55],[-110,54],secret];
 export const fields={
-  campWake:11,campLeash:23,rest:85,postRange:4.6,
+  campWake:11,campLeash:23,rest:85,      // the old camps (?old=livingCamps): they appeared at campWake
+  place:28,notice:10,leash:26,remove:44,again:240, // living camps: standing there from `place` on, notice you at `notice`,
+                                                  // give up `leash` from their camp, come back `again` seconds after you beat them
+  postRange:4.6,
   bellLoot:{gold:[38,56],stones:1,potions:1},cache:{gold:[12,20],n:5,potions:1},
   secret:{gold:[100,140],stones:3,potions:2}
 };

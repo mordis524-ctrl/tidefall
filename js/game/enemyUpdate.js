@@ -5,6 +5,7 @@ import { animateAttack } from '../enemyMotion.js';
 import { giveBody } from '../enemyPool.js';
 import { ZONE, collide, edgeDist, groundY, walkable } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
+import { calmStep } from '../bellwake/calm.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, arrows, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, minions, player, st, startAim, 
   updAim } from './index.js';
@@ -18,6 +19,7 @@ export function updateEnemies(dt){const pp=player.position;
     const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
     const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
     if(G.vale&&e.valeThink)mvF=e.valeThink(p,dt);
+    else if(e.calm)mvF=calmStep(e,p,dt,pp,G.t);   // LIVING CAMPS (js/bellwake/calm.js)
     else if(df.boss){mvF=BRAINS[e.type]?BRAINS[e.type].think(e,d,dx,dz,p,dt):bossThink(e,d,dx,dz,p,dt);}
     else if(e.hold>0)e.hold-=dt;   // FIRE: a spawn taunt holds the enemy in place
     else if(e.stun<=0&&!air){

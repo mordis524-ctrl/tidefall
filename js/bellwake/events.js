@@ -22,7 +22,7 @@ function destination(x,z,angle){
 }
 export function happenings(env,s){
   const {player,enemies,sfx,spawn,banner,toast,reward}=env;
-  const calm=()=>!enemies.some(e=>!e.dead);
+  const calm=()=>!enemies.some(e=>!e.dead&&!e.calm);
   let next,kind;
   const test=new URLSearchParams(location.search).get('event'); // ?event=sunskip or squall: that one, right away
   function reset(){
