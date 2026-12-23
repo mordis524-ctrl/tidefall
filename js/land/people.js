@@ -10,6 +10,7 @@ import {MODELS,needModel,spawnModel} from '../models.js';
 import {dyeMap,dyeReady,lookMaterial,markHead} from '../looks/dye.js';
 import {idleArms} from '../looks/idleArms.js';
 import {outline,toonOf} from '../core.js';
+import {loadPiece} from '../kit/stairwater.js';
 import {BESIDE,PIECES,SEATS,sculpt} from './wear.js';
 
 // ---- everyone can walk: the Warrior's walk, turned to fit the bones of another body ----
@@ -98,7 +99,7 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
     root.position.copy(keep[0]);root.rotation.y=keep[1];skin.scale.copy(keep[2]);root.updateMatrixWorld(true);
   }
   function pose(me,d,dt){
-    let want=me.force?{pose:me.force}:null;if(!want&&!me.on)want=(d.poses||[]).find(x=>!x.when||know(x.when))||null;
+    const st=me.root.userData.stand;let want=me.force?{pose:me.force}:null;if(!want&&!me.on)want=st?.home?st.pose?st:null:(d.poses||[]).find(x=>!x.when||know(x.when))||null;
     const k=me.sit=(me.sit||0)+((want?1:0)-(me.sit||0))*(1-Math.exp(-dt*(dt>.5?99:5)));if(want)me.pose=want;const b=me.mdl.body;
     if(k<.01){b.position.y=0;b.rotation.x=0;return;}
     settle(b,me.root,me.pose.pose,k,me.pose.y||0,me.skin.scale.y);
@@ -109,10 +110,10 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
       const d=dress[me.id]||{},p=me.root.position,far=Math.hypot(p.x-x,p.z-z),show=me.root.visible&&!hidden(me.id)&&far<near;
       if(far<near+14&&me.root.visible)me.build();
       me.skin.visible=show;const still=me.root.visible&&far<near+8&&!me.on;
-      if(me.seats){me.seats.visible=me.root.visible&&far<near+8;if(still){const f=me.person.face||0;me.seats.position.set(p.x-Math.sin(f)*.24,0,p.z-Math.cos(f)*.24);me.seats.rotation.y=f;}}
+      if(me.seats){const st=me.root.userData.stand;me.seats.visible=me.root.visible&&far<near+8&&(!st?.home||st.seat);if(still){const f=me.person.face||0;me.seats.position.set(p.x-Math.sin(f)*.24,0,p.z-Math.cos(f)*.24);me.seats.rotation.y=f;}}
       if(me.near){me.near.visible=me.root.visible&&far<near+8;if(still&&!me.nearAt){me.nearAt=true;me.near.position.copy(p);me.near.rotation.y=me.person.face||0;}}
       if(!show)continue;
-      if(me.made){me.made.update?.(dt,x-p.x,z-p.z);continue;}if(!me.mdl)continue;
+      if(me.made){me.made.update?.(dt,x-p.x,z-p.z,me);continue;}if(!me.mdl)continue;
       me.w+=((me.on?1:0)-me.w)*(1-Math.exp(-dt*8));
       if(me.idle){me.idle.setEffectiveWeight(1-me.w);me.idle.timeScale=me.pace;}
       if(me.step){if(me.idle)me.step.setEffectiveWeight(me.w);else me.step.paused=me.w<.1;me.step.timeScale=(me.speed||2.3)/2/(me.skin.scale.y||1);}
@@ -137,6 +138,13 @@ const dyeLook=(look,key)=>look.dye&&{hair:look.hair,dye:key==='heroM'?{main:look
 
 // ---------- people who are not made of a hero's body ----------
 export const BODIES={
+  // Seventeen's own body (tools/atelier/redmoon): it is fetched when somebody comes near; until then the one below
+  seventeen(p,d){
+    const root=new THREE.Group(),stand=BODIES.brassMan();root.add(stand.root);let mix=null,acts={},now=null;
+    loadPiece('seventeen').then(k=>{const o=k.make();root.remove(stand.root);root.add(o);o.traverse(x=>{x.castShadow=true;x.frustumCulled=false;});mix=new THREE.AnimationMixer(o);for(const c of k.clips)acts[c.name]=mix.clipAction(c);}).catch(e=>console.warn('Seventeen',e.message));
+    const play=n=>{if(now===n||!acts[n])return;const a=acts[n];a.reset().fadeIn(.35).play();acts[now]?.fadeOut(.35);now=n;};
+    return {root,update(dt,dx,dz,me){if(!mix)return stand.update(dt);const s=me.root.userData.stand;root.position.y=s?.pose==='still'?s.y-.4:0;play(me.force||(me.on?'walk':s?.pose==='still'?'strike':s?.pose||(Math.hypot(dx,dz)<5?'idle':'work')));mix.update(dt);}};
+  },
   // Seventeen: a brass man, everything on him replaced at least once. A drum for a chest, one hand copper, one hand tin, a doorbell for an ear.
   brassMan(){
     const B='#d99a2e',D='#8a5418',CU='#c8643a',TIN='#aebac6',root=new THREE.Group(),part={};
@@ -165,13 +173,6 @@ export const BODIES={
     let t=0,blink=3;return {root,update(dt,dx,dz){t+=dt;blink-=dt;if(blink<-.24)blink=2.6+Math.abs(Math.sin(t*3.7))*3.4;const shut=blink<0?Math.sin(Math.min(1,-blink/.24)*Math.PI):0;
       const a=Math.max(-1,Math.min(1,Math.atan2(dx,Math.max(.6,dz))));iris.position.x+=(a*.34-iris.position.x)*Math.min(1,dt*3);iris.position.y+=((-.1+.05*Math.sin(t*.6))-iris.position.y)*Math.min(1,dt*3);iris.rotation.y=a*.5;
       lid.rotation.x=-.42+shut*1.15+.04*Math.sin(t*.7);}};
-  },
-  // Until his own model is here (another helper is making him): a hill of a man in a coat, sitting, a lantern beside him, asleep over his counting
-  shepherdOfNoSheep(){
-    const root=new THREE.Group(),body=sculpt((put,line)=>{put('half','#5a4a5e',[0,-.3,0],[3.9,5.6,3.4]);put('ball','#6b5870',[0,4.3,.3],[2.3,1.5,1.9]);put('ball','#e0b090',[0,6,1.1],[1,1.1,1]);put('ball','#f1ece2',[0,5.2,1.8],[.95,1.2,.6]);put('ball','#e0a58a',[0,5.95,2.05],[.24,.26,.3]);put('rod','#7a6244',[0,6.75,.95],[1.9,.12,1.9],[.16,0,0]);put('half','#8a7050',[0,6.8,.9],[1.05,.95,1.05],[.16,0,0]);
-      for(const s of [-1,1]){put('ball','#5a4a5e',[s*2.5,2.3,1.6],[.95,1.9,1.1],[.5,0,-s*.2]);put('ball','#e0b090',[s*1.8,1.1,2.9],[.6,.45,.7]);line('#4a3a4c',[[s*.55-.25,6.18,2.05],[s*.55+.25*s,6.12,2]],.05);put('ball','#4a3226',[s*1.5,.35,3.6],[.8,.6,1.3]);}
-      line('#6b4a2c',[[3.3,0,2.4],[3.4,8,1.6],[3.3,9,2.1],[2.9,9,2.8],[2.7,8.3,2.9]],.17);},{ink:.07});root.add(body);
-    let t=0;return {root,update(dt){t+=dt;body.scale.y=1+.012*Math.sin(t*.8);body.rotation.x=.02*Math.sin(t*.4);}};
   }
 };
 function spin(n,f){for(let i=0;i<n;i++)f(i/n*Math.PI*2,i);}

@@ -141,3 +141,37 @@ html body #inv #bag .slot .itemArt .pips i,html body:not(#_) .weaponCard .slot.w
 #tip .tip3d .item3d{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
 #tip .tip3d.on3d .item3d{visibility:visible}
 #tip .tip3d.on3d .itemArt{visibility:hidden}
+
+/* TIDEMARKS on a weapon's card, and the boss's loot under the Bag */
+#tip .pw.orange{color:#ffb45c}
+#tip .mark{display:flex;gap:.5em;align-items:flex-start;margin-top:7px;line-height:1.35;color:#e9f3ff;text-align:left}
+#tip .mark .ic{flex:none;width:1.15em;height:1.15em;margin-top:.1em}
+#tip .mark b{color:var(--mark)}
+#tip .mark.deep{padding:4px 7px;margin-left:-7px;margin-right:-7px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--mark) 26%,transparent),transparent);box-shadow:inset 2px 0 0 var(--mark)}
+#tip .mark.deep b{text-shadow:0 0 9px var(--mark)}
+.bossDrops{margin:9px 2px 0;font-size:.86rem;line-height:1.45}
+.bossDrops[hidden]{display:none}
+.wMarks{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}
+.wMarks span{font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:9px;color:#17314a;background:var(--mark)}
+.wMarks .deep{box-shadow:0 0 8px var(--mark)}
+
+/* STONEWORDS: the word's stones shine together, a spare one sits apart */
+.socket.sung{box-shadow:0 0 0 2px #ffe08a,0 0 12px 2px var(--gem)}
+.socket.linked{position:relative}
+.socket.linked::before{content:'';position:absolute;right:100%;top:50%;width:14px;height:3px;margin-top:-1.5px;background:linear-gradient(90deg,#ffe08a,#fff6cf);box-shadow:0 0 7px #ffd257;border-radius:2px;pointer-events:none}
+.sockets:has(.sung) .socket.full:not(.sung){opacity:.72;filter:saturate(.75);margin-left:10px}
+.wordPage .verse{min-height:1.35em;border-bottom:1px dashed currentColor;opacity:.55;margin-top:6px}
+.wordPage .verse.sung{border:0;opacity:1;font-style:italic}
+/* THE STONECUTTER: blending, and a stone that just came out */
+.blend{margin-bottom:14px}.blend p{margin:2px 0 8px}
+#stonecutter .blend .bench{--cell:64px;display:flex;gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap}
+html body:not(#_):not(#__) #stonecutter .blend .cut{min-height:0;padding:8px 18px;font:700 17px/1.15 Nunito}
+.blend .spot{width:64px;height:64px;border-radius:12px;border:2px dashed currentColor;opacity:.4}
+.blend .bench.offer .slot{animation:stoneRise .5s cubic-bezier(.2,1.4,.4,1) both}.blend .bench.offer .slot:nth-child(2){animation-delay:.12s}.blend .bench.offer .slot:nth-child(3){animation-delay:.24s}
+html body:not(#_):not(#__) #stonecutter .stoneTile .lay{display:block;min-height:0;margin:0 auto;font:700 13px/1.15 Nunito,sans-serif;padding:3px 9px;border-radius:9px;border:1px solid currentColor;background:none;color:inherit;opacity:.75;cursor:pointer}
+.stoneTile .lay:hover{opacity:1}
+.stoneTile.born .slot{animation:stoneRise .55s cubic-bezier(.2,1.4,.4,1) both}
+.stoneTile.born.song .slot{animation:stoneRise .55s cubic-bezier(.2,1.4,.4,1) both,stoneSong 1.6s ease-out .3s 2}
+@keyframes stoneRise{0%{transform:scale(.2) rotate(-40deg);opacity:0;filter:brightness(3)}60%{transform:scale(1.15) rotate(4deg);opacity:1;filter:brightness(1.6)}100%{transform:none;filter:none}}
+@keyframes stoneSong{0%,100%{box-shadow:0 0 0 0 #ffe08a00}40%{box-shadow:0 0 0 9px #ffe08a66,0 0 26px 8px #fff2b8}}
+@media (prefers-reduced-motion:reduce){.stoneTile.born .slot,.blend .bench.offer .slot{animation:none!important}}

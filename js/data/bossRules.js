@@ -27,6 +27,14 @@ export const KIND = { strong: .20, weak: .20, most: .55 };   // never more than 
 // No trailing behind like normal enemies do from level 20 on. Growth per level above 1, on top of its level 1 numbers.
 export const BOSS_GROWTH = { hpPerLevel: .135, dmgPerLevel: .068 };
 
+// The element of an ability. A hero can't leave their own spells at home, so an element only ever helps: a boss who hates it
+// takes more, a boss who shrugs it off takes the spell like any other hit. Tidestones can be swapped, so for them it counts both ways.
+export const ABILITY_KIND = { firebolt: 'burn', frostNova: 'frost', arcStep: 'storm', stormfall: 'storm', venomCloud: 'poison' };
+export const abilityKind = (boss, id) => { const k = ABILITY_KIND[id]; return k && BOSSES[boss]?.weak === k ? k : 'hit'; };
+// the small word behind the number: only when the kind matters
+export const TAKES_WORD = { weak: ' weak', strong: ' resists' };
+export const takesWord = (id, kind) => { const b = BOSSES[id]; return b?.weak === kind ? TAKES_WORD.weak : b?.strong === kind ? TAKES_WORD.strong : ''; };
+
 // what one boss takes of `kind` damage (1 = all of it)
 export function bossTakes(id, kind = 'hit') {
   const b = BOSSES[id]; if (!b) return 1;

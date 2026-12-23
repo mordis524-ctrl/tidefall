@@ -1,15 +1,22 @@
 // STONEWORDS: certain Tidestones in a certain order on one weapon make a special effect (docs/design/REDESIGN.md).
-// Rules: the weapon must have exactly stones.length sockets, every socket filled, stones in this order (any rank).
+// Rules (owner, Dec 23): the stones stand next to each other in this order, anywhere in the row. One word per weapon, never two: the
+// longest counts. A socket that is left over holds a plain stone for its normal bonus. A word is as strong as its WEAKEST stone:
+// `levels` has its numbers for level 1 to 5, text(n) tells them.
+// verse = the SECOND VERSE: the right boss soul in the middle of the Soul Altar changes the word. A secret: the book shows an empty line
+// until the player sets it off for the first time, then it stays written there.
 // Class-free. The Stonewords book (Bag, Stonewords tab) shows only the ones a hero has found; the rest stay hidden pages
 // with a rumor (a hint, never the recipe). Effects run in js/stones/stoneCombat.js; numbers live here.
 // weaponLook = how the weapon looks while the stoneword is awake (drawn by js/fx/weaponFx.js, worn via js/stones/weaponLooks.js;
 // review them all on weapons-fx-test.html). mode: fire | frost | storm | water | crown; colors are linear RGB (keep under ~1.5).
+const pct = v => Math.round(v * 100) + '%';
 export const STONEWORDS = {
   thunderspin: {
     name: 'Thunderspin', stones: ['storm', 'echo'],
-    text: 'While a spin or area skill is going, a lightning chain leaps out every second.',
+    text: n => `While a spin or area skill is going, a lightning chain leaps out every second for ${pct(n.damage)} damage.`,
     rumor: 'Sailors swear they saw a whirlwind throwing sparks.',
-    every: 1, window: 3, jumps: 3, damage: .6,   // window: seconds after an area skill (Warrior's Spin counts while it spins)
+    every: 1, window: 3, levels: { damage: [.5, .6, .72, .86, 1], jumps: [3, 3, 4, 4, 5] },
+    verse: { souls: ['captain'], text: 'The last enemy the lightning reaches is hit by a ghost cannonball.', damage: 1.1, radius: 2.4 },
+    // window: seconds after an area skill (Warrior's Spin counts while it spins)
     // WEAPON LOOK (js/fx/weaponFx.js): violet lightning crawls along the blade; during a spin it doubles up.
     weaponLook: { name: 'Crawling sparks', text: 'Violet lightning crawls along the blade and spits sparks; it doubles up while you spin.',
       mode: 'storm', color: [.42, .26, 1.3], rim: [.72, .78, 1.5], base: .28, tint: .5, thick: .016, boostMul: 1.2, wake: ['wakeStorm'],
@@ -19,9 +26,10 @@ export const STONEWORDS = {
   },
   frostbiteEdge: {
     name: 'Frostbite Edge', stones: ['frost', 'fury', 'frost'],
-    text: 'Critical hits on slowed enemies freeze them solid for 1 second (not bosses).',
+    text: n => `Critical hits on slowed enemies freeze them solid for ${n.freeze} second${n.freeze === 1 ? '' : 's'} (not bosses).`,
     rumor: 'A blade so cold its luckiest cuts stop hearts mid-beat.',
-    freeze: 1,
+    levels: { freeze: [.8, 1, 1.2, 1.5, 1.8] },
+    verse: { souls: ['iceTroll'], text: 'A frozen enemy that dies breaks into chunks, and one of them freezes the next.', damage: .8, radius: 3 },
     // WEAPON LOOK: a frosted, rimed edge that glints, snow sparkles drifting down off it, and a breath of cold mist.
     weaponLook: { name: 'Rimed edge', text: 'The edge frosts over and glints; snow sparkles drift down off it.',
       mode: 'frost', color: [.2, .62, 1.3], rim: [.9, 1.2, 1.45], base: .34, tint: .5, thick: .014, wake: ['wakeFrost'],
@@ -32,9 +40,10 @@ export const STONEWORDS = {
   },
   wildfire: {
     name: 'Wildfire', stones: ['ember', 'ember', 'swift'],
-    text: 'Enemies you kill burst into fire that spreads to the enemies around them.',
+    text: n => `Enemies you kill burst into fire that spreads to the enemies around them for ${pct(n.damage)} damage.`,
     rumor: 'In the Ember Depths they say the dead can burn twice.',
-    radius: 3.2, damage: .7,
+    levels: { damage: [.6, .7, .85, 1, 1.2], radius: [3, 3.2, 3.4, 3.7, 4] },
+    verse: { souls: ['emberTyrant'], text: 'Five enemies burning at once, and the whole pack goes up together.', count: 5, damage: 1.3, wait: 5 },
     // WEAPON LOOK: flames lick up the blade (the shell flickers outward), flame tongues and embers rise off it.
     weaponLook: { name: 'Living flame', text: 'Flames lick up the blade; flame tongues and embers drift off it.',
       mode: 'fire', color: [1.15, .22, .03], rim: [1.4, .7, .12], base: .34, tint: .55, thick: .02, wake: ['wakeFire'],
@@ -45,9 +54,11 @@ export const STONEWORDS = {
   },
   undertow: {
     name: 'Undertow', stones: ['tide', 'leech', 'bulwark'],
-    text: 'Below 30% health a water shield forms and swallows the next big hit (once every 60 s).',
+    text: n => `Below 30% health a water shield forms and swallows the next big hit (once every ${n.cooldown} seconds).`,
     rumor: 'The sea keeps what it loves. Sometimes it keeps you.',
-    below: .3, cooldown: 60, bigHit: .06,   // a "big hit" is at least 6% of max health
+    below: .3, bigHit: .06, levels: { cooldown: [65, 60, 50, 42, 35] },
+    verse: { souls: ['heartOfTide'], text: 'When the shield breaks, a wave heals you and your helpers and throws enemies back.', heal: .2, radius: 5 },
+       // a "big hit" is at least 6% of max health
     // WEAPON LOOK: sea water flows down the blade toward the hilt (the undertow), drips fall, bubbles rise.
     weaponLook: { name: 'Pulling tide', text: 'Sea water flows down the blade toward your hand; drips fall and bubbles rise.',
       mode: 'water', color: [.04, .5, .72], rim: [.55, 1.25, 1.35], base: .36, thick: .018, wake: ['wakeTide'],
@@ -58,9 +69,10 @@ export const STONEWORDS = {
   },
   stormcallersCrown: {
     name: "Stormcaller's Crown", stones: ['storm', 'storm', 'echo', 'fury'],
-    text: 'Your ultimate calls down a lightning storm on nearby enemies for 4 seconds.',
+    text: n => `Your ultimate calls down a lightning storm for 4 seconds: ${pct(n.damage)} damage a strike.`,
     rumor: 'Four stones, one crown, and the sky answers.',
-    seconds: 4, every: .4, radius: 9, damage: .9,
+    seconds: 4, every: .4, radius: 9, levels: { damage: [.75, .9, 1.05, 1.25, 1.5] },
+    verse: { souls: ['captain', 'iceTroll', 'emberTyrant', 'heartOfTide'], text: 'The storm takes after your boss soul: ice slows, fire burns, the sea pulls.' },
     // WEAPON LOOK: a gold-rimmed storm blade with a crown of gold sparks circling the tip, zapping down into it.
     weaponLook: { name: 'Storm crown', text: 'A crown of gold sparks circles the tip and strikes down into a storm-blue, gold-rimmed blade.',
       mode: 'crown', color: [.12, .3, 1.25], rim: [1.4, .85, .16], base: .32, tint: .62, thick: .017, wake: ['wakeStorm', 'wakeCrown'],
@@ -71,3 +83,6 @@ export const STONEWORDS = {
   },
 };
 export const STONEWORD_ORDER = Object.keys(STONEWORDS);
+// The numbers of a word at a level (1 to 5), and its text.
+export const wordNumbers = (id, level = 1) => { const w = STONEWORDS[id], i = Math.min(5, Math.max(1, level)) - 1; return { ...w, ...Object.fromEntries(Object.entries(w.levels).map(([k, v]) => [k, v[i]])) }; };
+export const wordText = (id, level = 1) => STONEWORDS[id].text(wordNumbers(id, level));

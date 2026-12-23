@@ -18,6 +18,8 @@ import { createExtras } from './extras.js';
 import { createCover } from './cover.js';
 import { paving, paveUniforms, LIGHT, mosaics } from './paving.js';
 import { redmoonGiants } from '../boss/redmoonGiants.js';
+import { createHouse } from '../games/house.js';
+import { createSnail } from '../games/snail.js';
 import { createRooms } from './rooms.js';
 import { createStory } from './story.js';   // QUESTS: people, stories, the first film
 
@@ -97,6 +99,9 @@ export function createLand(env) {
 
   const regionAt = ZONE.land.regionAt, views = createViews({ player, st, enemies, scene, land, lift, toast });
   const rooms = land.rooms ? createRooms({ spaces: land.rooms, lift, player, st, G: env.game.G, env, opens: r => !r.when || !!story?.knows(r.when), outside(on) { root.visible = on; if (sky) sky.root.visible = on; } }) : null;
+  const house = rooms?.room('fairChance') ? createHouse({ rooms, hero: () => env.game.G.hero, save: env.save, sfx: env.sfx, toast, pause(on) { const G = env.game.G; G.paused = on; G.running = !on && !!G.hero && !st.dead; if (on) G.moving = G.held = false; } }) : null;
+  const snail = house ? createSnail({ scene, player, owns: () => !!env.game.G.hero?.fairChance?.won.snail, near(x, z) { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = rooms.here ? 3 : 7, u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (H.clearAt(u, v) > .6 && Math.abs(H.groundAt(u, v) - H.groundAt(x, z)) < 1.2) return [u, v]; } return null; } }) : null;
+  if (rooms) rooms.onGo = r => { if (r?.id === 'fairChance') house.dress(); };
   const camps = createCamps(env, land, H, regionAt), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
   const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) }) : null;
   let lampWait = 0; const gaze = new THREE.Vector3(); const lampSpots = dressed ? land.lights.filter(l => l.r > 1.5).map(l => ({ x: l.x, z: l.z, r: l.r, y: (l.of.y ?? H.groundAt(l.of.x, l.of.z)) + (l.of.up || 0) + l.y })) : [];
@@ -104,9 +109,9 @@ export function createLand(env) {
   const storyCam = { p: new THREE.Vector3(), q: new THREE.Quaternion(), save(c) { this.p.copy(c.position); this.q.copy(c.quaternion); }, restore(c) { c.position.copy(this.p); c.quaternion.copy(this.q); c.updateMatrixWorld(); } };
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
-    sky, bay, rope, dress, extras, rooms, giants, act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
+    sky, bay, rope, dress, extras, rooms, house, giants, act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
-      camps.update(dt); story?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy());
+      camps.update(dt); story?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);
@@ -114,7 +119,7 @@ export function createLand(env) {
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
-      const inside = !!rooms?.here;
+      const inside = !!rooms?.here; rooms?.frame(dt); house?.frame(dt);
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); if (!inside) stream();
       if (dress && !inside) {
         dress.update(dt, player.position); extras.update(dt, clock.value, player.position); cover.update(player.position); openNear.value = 1 - views.far;

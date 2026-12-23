@@ -25,7 +25,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   const button = document.createElement('button'); button.id = 'doorAsk'; button.type = 'button'; button.innerHTML = '<b></b><i>Enter</i>'; button.hidden = true; document.body.append(button);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false })); floor.position.y = -.75; floor.visible = false;
   const world = new THREE.Group(); world.name = 'rooms'; world.visible = false; world.add(floor); lift.addLand(world);
-  let here = null, near = null, moving = false, wants = null, was = null, wait = 0;
+  let here = null, near = null, moving = false, was = null, wait = 0, focus = null; const offers = [];
 
   function fetchRoom(r) {
     return r.asked ||= loadPiece(r.piece).then(p => {
@@ -63,32 +63,42 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   }
   let onGo = null;
   function ask(d) {
-    if (near === d) return; near = d; button.hidden = !d; button.classList.toggle('shut', !!d && !d.open);
-    if (d) button.firstChild.textContent = d.id ? (d.open ? 'Go in: ' + d.name : d.closed || 'The door is closed') : 'Go outside';
+    if (near === d) return; near = d; button.hidden = !d;
+    button.classList.toggle('shut', !!d && !d.run && !!d.id && !d.open); if (d) button.firstChild.textContent = d.id || d.run ? (d.run ? d.name : d.open ? 'Go in: ' + d.name : d.closed || 'The door is closed') : 'Go outside';
   }
-  const use = () => { if (near && !moving && (near.open || !near.id)) { go(near.id || null); return true; } return false; };
+  const use = () => { if (near?.run && !moving) { const d = near; ask(null); G.moving = G.held = false; d.run(); return true; } if (near && !moving && (near.open || !near.id)) { go(near.id || null); return true; } return false; };
   button.onclick = e => { e.stopPropagation(); use(); }; button.onpointerdown = e => e.stopPropagation();
   addEventListener('keydown', e => { if (e.key !== 'Enter' || e.repeat || !near || !G.running || e.target.closest?.('input,textarea,button,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; if (use()) e.preventDefault(); });
 
   return {
-    list: rooms, go, use, ask: fetchRoom,
+    list: rooms, spaces, go, use, ask: fetchRoom,
     get here() { return here; }, get moving() { return moving; }, get near() { return near; },
     set onGo(f) { onGo = f; },
     room: id => rooms.get(id), node: (id, name) => rooms.get(id)?.root?.getObjectByName(name) || null,
     play(id, clip) { const a = rooms.get(id)?.clips[clip]; if (!a) return false; a.reset().play(); return true; },
+    // something to do in a room: { at: [x, z], name: 'Play Nine Lamps', run() }
+    offer(room, o) { offers.push({ room, ...o }); }, set focus(f) { focus = f; }, get focus() { return focus; },
+    frame(dt) { here?.mixer?.update(dt); },                 // every drawn frame, also while the game holds its breath
     // busy = a talk or a fight: nobody is asked about doors then
     update(dt, busy) {
       const { x, z } = player.position; wait -= dt;
       const at = spaces.at(x, z); if (!moving && (at?.id || null) !== (here?.id || null)) { if (at) fetchRoom(rooms.get(at.id)).then(() => { if (spaces.at(player.position.x, player.position.z)?.id === at.id) dress(rooms.get(at.id)); }).catch(() => {}); else dress(null); }   // carried here by something else
-      if (here) { here.mixer?.update(dt); const [a, b] = here.inner, d = Math.hypot(x - a, z - b); ask(!busy && !moving && wait < 0 && d < 1.7 ? here.exit ||= { id: null } : null); return; }
+      if (here) {
+        const [a, b] = here.inner, d = Math.hypot(x - a, z - b); let o = d < 1.7 ? here.exit ||= { id: null } : null;
+        if (!o) { let m = 9; for (const q of offers) if (q.room === here.id) { const e = Math.hypot(x - q.at[0], z - q.at[1]); if (e < (q.r || 1.5) && e < m) { m = e; o = q; } } }
+        ask(!busy && !moving && wait < 0 ? o : null); return;
+      }
       let best = null, least = NEAR;
       for (const r of rooms.values()) { const d = Math.hypot(x - r.door[0], z - r.door[1]); if (d < FETCH && !r.asked) fetchRoom(r).catch(() => {}); if (d < least) { least = d; best = r; } }
       if (best) best.open = opens(best); ask(!busy && !moving && wait < 0 && best && (best.open || best.closed) ? best : null);
     },
     // the camera's spot, leaning toward the middle of the room so that nobody looks at the dark outside
-    sway(p) { if (!here) return; const { x, z } = player.position; p.x += (here.x - x) * .5; p.z += (here.z + .6 - z) * .42; },
+    sway(p) {
+      if (!here) return; const { x, z } = player.position;
+      if (focus) { const k = focus.near; p.set(focus.x + (p.x - x) * k + (focus.side ?? 2.1), p.y * k, focus.z + (p.z - z) * k); return; }     // sitting at a table: closer, and to the left of the panel
+      p.x += (here.x - x) * .5; p.z += (here.z + .6 - z) * .42; },
     // where to walk when the goal is on the other side of a door
     toward([gx, gz]) { const g = spaces.at(gx, gz), h = spaces.at(player.position.x, player.position.z); return g?.id === h?.id ? [gx, gz] : h ? rooms.get(h.id).inner : g.door; },
-    reset() { shade.classList.remove('on'); moving = false; if (here) dress(null); ask(null); wants = null; },
+    reset() { shade.classList.remove('on'); moving = false; if (here) dress(null); ask(null); focus = null; },
   };
 }

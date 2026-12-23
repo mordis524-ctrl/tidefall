@@ -20,6 +20,6 @@ export function award(h,run,event,gear,first,random=Math.random,stones=[]){
   for(const s of stones)giveStone(h,s);
   const eggs=rollEggs(h,{...event,kind:'spin'},random);
   h.treasure={id:run.id,enemy:event.enemy,zone:event.zone,zoneName:event.zoneName,gold:run.gold+gold,sigils,
-    items:[...run.items,...gear,...stones.map(s=>stoneItem(s.stone,s.rank))].sort((a,b)=>t.order.indexOf(a.rar)-t.order.indexOf(b.rar)),eggs};
+    items:[...gear,...stones.map(s=>stoneItem(s.stone,s.rank))].sort((a,b)=>t.order.indexOf(a.rar)-t.order.indexOf(b.rar)),eggs};
   return h.treasure;
 }

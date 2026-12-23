@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Boss names</title><link rel="stylesheet" href="css/bossScene.css">
+<style>body{margin:0;height:100vh;background:linear-gradient(#33456e,#6b5a7a 60%,#3a3350)}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import { createNameArt } from './js/boss/nameArt.js';
+const name = createNameArt(), all = ['captain', 'iceTroll', 'emberTyrant']; let i = 0, t = 0, last = 0;
+window.name1 = name; const q = new URLSearchParams(location.search).get('name'); if (q) i = all.indexOf(q); name.show(all[i]);
+if (!new URLSearchParams(location.search).has('still')) requestAnimationFrame(function f(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt; if (t > 2.6) { t = 0; if (!q) i = (i + 1) % 3; name.show(all[i]); } name.update(dt); requestAnimationFrame(f); });
+</script>

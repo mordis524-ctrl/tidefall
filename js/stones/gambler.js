@@ -7,7 +7,7 @@ import { rollTidestone } from '../data/tidestones.js';
 import { makeWeapon } from './weaponDrops.js';
 import { giveStone } from './stoneRules.js';
 
-function weighted(rng, weights) {
+export function weighted(rng, weights) {
   const total = Object.values(weights).reduce((a, b) => a + b, 0); let r = rng() * total;
   for (const [k, w] of Object.entries(weights)) { if (r < w) return k; r -= w; }
   return Object.keys(weights)[0];

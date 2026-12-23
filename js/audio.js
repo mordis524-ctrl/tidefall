@@ -67,8 +67,9 @@ function playRecording(list, s) {
 }
 // Where one sound goes: its own volume, the small or the loud way, and its share of echo.
 function pathFor(s, seconds) {
-  if (!s || (!s.big && !s.echo && (s.volume ?? 1) === 1)) return bus.master;
-  const g = ctx.createGain(); g.gain.value = s.volume ?? 1; g.connect(s.big ? bus.loud : bus.master);
+  if (!s || (!s.big && !s.echo && !s.pan && (s.volume ?? 1) === 1)) return bus.master;
+  const g = ctx.createGain(); g.gain.value = s.volume ?? 1;
+  if (s.pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = s.pan; g.connect(p); p.connect(s.big ? bus.loud : bus.master); } else g.connect(s.big ? bus.loud : bus.master);   // pan: -1 = left, 1 = right
   if (s.echo) { const e = ctx.createGain(); e.gain.value = s.echo * vol * .55; g.connect(e); e.connect(bus.room); }
   if (!test) setTimeout(() => { try { g.disconnect(); } catch (e) { /* already gone */ } }, (seconds + 1.5) * 1000);
   return g;
@@ -209,6 +210,28 @@ const SOUNDS = {
     tone({ type: 'sine', f: 262, f2: 523, dur: .7, a: .05, peak: .12 }); tone({ type: 'triangle', f: 523, dur: 1.2, a: .1, peak: .05, delay: .3 });
     noise({ dur: 1, a: .2, peak: .06, type: 'highpass', f: 6500 });
   },
+  // FAIR FIGHTS: danger from outside the picture (played from that side)
+  edgeWarn: () => { tone({ type: 'triangle', f: 620, f2: 880, dur: .13, a: .01, peak: .16 }); tone({ type: 'triangle', f: 620, f2: 940, dur: .16, a: .01, peak: .18, delay: .12 }); noise({ dur: .2, a: .05, peak: .07, f: 1800, f2: 3200, q: 2 }); },
+  // BOSS SCENES (js/boss/entrance.js, js/boss/acts/)
+  doorReady: () => { [294, 440, 587].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.1, a: .04, peak: .07, delay: i * .12 })); boom(70, 48, .7, .3); },
+  doorHands: () => { boom(96, 52, .3, .4); boom(90, 50, .3, .35, .09); noise({ dur: .25, peak: .12, type: 'lowpass', f: 800, f2: 200 }); },
+  doorOpen: () => { boom(52, 34, 1.5, .6); noise({ long: true, dur: 1.5, a: .12, peak: .3, type: 'lowpass', f: 420, f2: 140 }); for (let i = 0; i < 7; i++) tone({ type: 'sawtooth', f: vary(118 + i * 9, .1), f2: 150 + i * 14, dur: .17, a: .05, peak: .035, delay: .1 + i * .13 }); noise({ long: true, dur: 1.2, a: .6, peak: .08, f: 500, f2: 1600, delay: .4 }); },
+  bossName: () => { crack(.4, 2400); boom(66, 34, 1.5, .9); boom(132, 66, .8, .3); for (const f of [147, 220, 294]) tone({ type: 'sawtooth', f, dur: 1.4, a: .02, peak: .05, detune: 6 }); },
+  bossFall: () => { crack(.5, 1800); boom(74, 30, 1.4, .9); boom(148, 60, .7, .3); noise({ long: true, dur: 1.3, a: .03, peak: .3, type: 'lowpass', f: 900, f2: 120 }); },
+  seaPull: () => { noise({ long: true, dur: 1.25, a: .5, peak: .4, f: 1500, f2: 260, q: .6 }); noise({ long: true, dur: 1.1, a: .3, peak: .22, type: 'lowpass', f: 700, f2: 180 }); for (let i = 0; i < 8; i++) tone({ f: vary(520, .4), f2: 260, dur: .09, peak: .04, delay: .3 + i * .09 }); },
+  handSlam: () => { crack(.6, 1500); boom(84, 36, .8, .9); noise({ dur: .3, peak: .35, type: 'lowpass', f: 1600, f2: 200 }); for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .12, f: vary(1500, .4), q: 3, delay: .14 + i * .07 }); },
+  climb: () => { for (const d of [0, .3, .62]) noise({ dur: .26, a: .05, peak: .2, f: vary(620, .2), f2: 260, q: 1.4, delay: d }); tone({ type: 'sawtooth', f: 78, f2: 98, dur: .9, a: .25, peak: .13 }); tone({ type: 'sawtooth', f: 81, f2: 95, dur: .9, a: .25, peak: .1 }); },
+  farCannon: () => { boom(58, 34, 1.3, .6); noise({ long: true, dur: 1.8, a: .02, peak: .32, type: 'lowpass', f: 420, f2: 80 }); noise({ long: true, dur: 1.4, a: .3, peak: .12, type: 'lowpass', f: 260, f2: 90, delay: .5 }); },
+  seaTake: () => { noise({ long: true, dur: 2.1, a: .7, peak: .4, type: 'lowpass', f: 300, f2: 1300, q: .6 }); noise({ long: true, dur: 1.9, a: .5, peak: .16, f: 700, f2: 300, q: 1 }); boom(60, 38, 1.8, .4, .5); for (let i = 0; i < 10; i++) tone({ f: vary(340, .4), f2: 620, dur: .1, peak: .045, delay: .7 + i * .12 }); },
+  lampOut: () => { noise({ dur: .5, a: .01, peak: .16, f: 3400, f2: 1200, q: .8 }); tone({ type: 'triangle', f: 523, f2: 262, dur: .8, a: .01, peak: .07 }); },
+  iceThud: () => { crack(.4, 2600); boom(62, 30, .9, .95); boom(124, 60, .5, .35); noise({ dur: .4, peak: .22, type: 'lowpass', f: 700, f2: 120 }); },
+  iceBurst: () => { crack(.75, 4800); boom(56, 28, 1.6, 1); noise({ long: true, dur: 1.1, a: .01, peak: .45, f: 3600, f2: 700, q: .5 }); for (let i = 0; i < 14; i++) tone({ type: 'triangle', f: vary(2100, .5), dur: .35, peak: .04, delay: .05 + i * .055 }); },
+  freezeUp: () => { noise({ long: true, dur: 2, a: 1.2, peak: .16, type: 'highpass', f: 3800 }); for (let i = 0; i < 16; i++) tone({ type: 'triangle', f: 900 + i * 110 + Math.random() * 80, dur: .28, peak: .035, delay: i * .12 }); boom(70, 60, 2, .25); },
+  anvil: () => { crack(.45, 3800); boom(120, 60, .25, .5); for (const [f, p] of [[1244, .13], [1867, .09], [2794, .06], [3520, .035]]) tone({ type: 'triangle', f: vary(f, .008), dur: 1.1, peak: p }); for (let i = 0; i < 5; i++) noise({ dur: .04, peak: .08, f: vary(5200, .3), q: 3, delay: .05 + i * .05 }); },
+  heatUp: () => { noise({ long: true, dur: 1.1, a: .9, peak: .32, type: 'lowpass', f: 260, f2: 2200 }); tone({ type: 'sawtooth', f: 62, f2: 124, dur: 1.05, a: .9, peak: .14 }); },
+  forgeWave: () => { noise({ long: true, dur: 1.4, a: .1, peak: .4, type: 'lowpass', f: 2600, f2: 200 }); for (let i = 0; i < 9; i++) tone({ type: 'triangle', f: 196 + i * 41, dur: .5, peak: .06, delay: i * .06 }); boom(52, 28, 1.6, .8); },
+  fireOut: () => { crack(.5, 2200); boom(64, 26, 1.8, .9); noise({ long: true, dur: 2.2, a: .04, peak: .42, f: 4200, f2: 700, q: .5 }); tone({ type: 'sawtooth', f: 140, f2: 38, dur: 1.6, a: .02, peak: .13 }); },
+  coolIron: () => { for (let i = 0; i < 6; i++) tone({ type: 'triangle', f: vary(700 - i * 60, .1), dur: .16, peak: .07, delay: i * .11 + Math.random() * .05 }); noise({ long: true, dur: 1, a: .2, peak: .09, type: 'highpass', f: 4600 }); },
   // RUNS: dungeon-run gates and the treasure chest
   gateOpen: () => { tone({ type: 'sine', f: 70, f2: 45, dur: 1.1, a: .05, peak: .35 }); noise({ dur: 1, a: .1, peak: .16, type: 'lowpass', f: 900, f2: 160 }); [523, 659, 784].forEach((f, i) => tone({ type: 'triangle', f, dur: .5, peak: .07, delay: .5 + i * .12 })); },
   gateShut: () => { tone({ type: 'sine', f: 95, f2: 40, dur: .5, peak: .45 }); noise({ dur: .35, peak: .25, type: 'lowpass', f: 1400, f2: 200 }); tone({ type: 'square', f: 180, f2: 150, dur: .12, peak: .05, delay: .05 }); },
@@ -230,6 +253,19 @@ const SOUNDS = {
   wakeStorm: () => { for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .2, f: vary(2600, .4), q: 2.5, delay: i * .045 }); tone({ type: 'sawtooth', f: 880, f2: 110, dur: .35, peak: .07 }); tone({ type: 'square', f: 55, dur: .4, peak: .05, delay: .05 }); },
   wakeTide: () => { tone({ f: 196, f2: 392, dur: .9, a: .25, peak: .12 }); noise({ dur: 1, a: .3, peak: .14, type: 'lowpass', f: 400, f2: 1400, q: .5 }); [587, 784].forEach((f, i) => tone({ f, dur: .5, peak: .05, delay: .45 + i * .1 })); },
   // STRANGE: the shout for a rare event, three sizes, and a giant nobody sees
+  // TIDEMARKS (js/data/tidemarks.js)
+  // SHOPS (js/smith/)
+  smithHit1: () => { tone({ f: 1240, f2: 1180, dur: .5, peak: .13 }); tone({ f: 1860, dur: .3, peak: .06 }); noise({ dur: .05, peak: .3, type: 'highpass', f: 2400 }); tone({ f: 120, f2: 70, dur: .16, peak: .22 }); },
+  smithHit2: () => { tone({ f: 1390, f2: 1330, dur: .6, peak: .17 }); tone({ f: 2090, dur: .4, peak: .08 }); noise({ dur: .06, peak: .38, type: 'highpass', f: 2400 }); tone({ f: 126, f2: 68, dur: .18, peak: .28 }); },
+  smithHit3: () => { [1560, 2340, 3120].forEach((f, i) => tone({ f, dur: 1.2 - i * .25, peak: .19 / (1 + i) })); noise({ dur: .08, peak: .5, type: 'highpass', f: 2200 }); tone({ f: 134, f2: 60, dur: .26, peak: .36 }); },
+  smithBreak: () => { noise({ dur: .22, peak: .32, type: 'bandpass', f: 1800, f2: 500 }); [880, 660, 1100, 740].forEach((f, i) => tone({ type: 'triangle', f, dur: .16, peak: .07, delay: .03 + i * .045 })); },
+  smithWake: () => { tone({ f: 98, f2: 196, dur: 1.2, peak: .2 }); [294, 440, 587, 880, 1175].forEach((f, i) => tone({ f, dur: 1.3 - i * .12, peak: .1, delay: .35 + i * .12 })); noise({ dur: 1.2, peak: .08, type: 'bandpass', f: 300, f2: 4200 }); },
+  cardDeal: () => { [0, .12, .24].forEach(d => noise({ dur: .09, peak: .16, type: 'bandpass', f: 1400, f2: 3400, delay: d })); },
+  stoneSong: () => { [659, 831, 988, 1319, 1661, 1976].forEach((f, i) => tone({ f, dur: 1.5 - i * .12, peak: .12 / (1 + i * .15), delay: i * .075 })); noise({ dur: .9, peak: .05, type: 'highpass', f: 5200, delay: .3 }); },
+  markNotYet: () => { tone({ f: 196, f2: 392, dur: .5, peak: .2 }); [523, 659, 784, 1047].forEach((f, i) => tone({ f, dur: .9, peak: .12, delay: .12 + i * .07 })); noise({ dur: .6, peak: .16, type: 'bandpass', f: 500, f2: 3800 }); },
+  markCloseCall: () => { tone({ f: 880, f2: 1320, dur: .13, peak: .13 }); tone({ f: 1760, dur: .22, peak: .07, delay: .09 }); },
+  markAgain: () => { [988, 1319, 1568].forEach((f, i) => tone({ f, dur: .2, peak: .1, delay: i * .06 })); },
+  markBell: () => { [262, 523, 659, 1046, 1571].forEach((f, i) => tone({ f, dur: 1.7 - i * .24, peak: .2 / (1 + i * .7) })); noise({ dur: .08, peak: .2, type: 'highpass', f: 2600 }); },
   calloutRare: () => { [0, .2].forEach((d, i) => { noise({ dur: .3, peak: .3, type: 'lowpass', f: 900, f2: 90, delay: .16 + d }); tone({ f: 130 - i * 20, f2: 52, dur: .4, peak: .34, delay: .16 + d }); tone({ type: 'sawtooth', f: [392, 587][i], dur: .5, peak: .06, delay: .16 + d }); }); [784, 1175, 1568].forEach((f, i) => tone({ type: 'triangle', f, dur: .7, peak: .05, delay: .5 + i * .05 })); },
   calloutUltra: () => { [0, .3, .6].forEach((d, i) => { noise({ dur: .4, peak: .36, type: 'lowpass', f: 1100, f2: 80, delay: .16 + d }); tone({ f: 120 - i * 14, f2: 42, dur: .55, peak: .4, delay: .16 + d }); [1, 1.498].forEach(m => tone({ type: 'sawtooth', f: [294, 392, 587][i] * m, dur: .55, peak: .05, delay: .16 + d })); }); [880, 1175, 1480, 1760, 2349].forEach((f, i) => tone({ type: 'triangle', f, dur: 1, peak: .045, delay: .85 + i * .06 })); },
   calloutLegend: () => { noise({ dur: 1, a: .8, peak: .12, f: 300, f2: 3000, q: .7 }); [0, .42, .84].forEach((d, i) => { noise({ dur: .7, peak: .42, type: 'lowpass', f: 1300, f2: 60, delay: .16 + d }); tone({ f: 105 - i * 12, f2: 32, dur: .95, peak: .5, delay: .16 + d }); [1, 1.26, 1.498, 2].forEach(m => tone({ type: 'sawtooth', f: [220, 262, 330][i] * m, dur: i === 2 ? 1.8 : .6, peak: .042, delay: .16 + d, detune: m * 5 })); }); tone({ f: 660, dur: 2.4, peak: .08, delay: 1.1 }); tone({ f: 1320, dur: 2, peak: .04, delay: 1.1 }); [1319, 1760, 2217, 2637].forEach((f, i) => tone({ f, dur: 1.3, peak: .03, delay: 1.4 + i * .08 })); },

@@ -47,11 +47,11 @@ export function createTreeCombat(c) {
 
   function tickBleeds(dt) {
     for (const e of enemies) {
-      const b = e.bleed; if (!b || e.dead) continue;
+      const b = e.bleed; if (!b || e.dead || e.dying) continue;
       b.t -= dt; b.acc += b.dps * dt; b.tick -= dt;
       if (b.tick <= 0 || b.t <= 0) {
         b.tick = .5;
-        const amt = Math.round(b.acc); b.acc -= amt;
+        const raw = Math.round(b.acc), amt = Math.round(raw * (c.takes?.(e) ?? 1)); b.acc -= raw;   // BOSS RULES: bosses shrug some of it off
         if (amt > 0) { e.hp -= amt; c.bled?.(e, amt); c.num(String(amt), e.g.position, 'bleed'); c.burst(e.g.position.x, 1, e.g.position.z, red, 3); if (e.hp <= 0) c.kill(e); }
       }
       if (b.t <= 0) e.bleed = null;
