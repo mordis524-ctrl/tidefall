@@ -46,6 +46,15 @@ function hazards() {
   for (const e of enemies) if (!e.dead && e.aim > 0) line(e.aimM, e.g.position.x, e.g.position.z, Math.atan2(e.ux, e.uz), 0, 16, .7, e.aim + hyp(e.g.position.x - pp.x, e.g.position.z - pp.z) / 20, true);
   for (const a of I.arrows) line(a, a.m.position.x, a.m.position.z, Math.atan2(a.ux, a.uz), 0, 17 - a.dist, .7, Math.max(0, hyp(a.m.position.x - pp.x, a.m.position.z - pp.z) / 20 - .05), true);
   for (const p of globalThis.__patches || []) circle(p, p.x, p.z, 1.05, 0, true);
+  if (b?.type === 'vesperlock') {   // his numbers come straight from js/boss/vesperlock.js
+    const H = brain.hazards(), K = H.K;
+    for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (x, z) => H.swings.reaches(s, x, z) });
+    for (const f of H.fans) out.push({ key: f, t: f.t, in: (x, z) => H.inFan(f, x, z) });
+    for (const l of H.lanes) out.push({ key: l, t: l.t, in: (x, z) => H.inLane(l, x, z) });
+    for (const s of H.drops) circle(s, s.x, s.z, K.E.radiusM, s.t);
+    for (const w of H.walls) if (!w.hit) { const s = (pp.x - w.x) * Math.sin(w.ang) + (pp.z - w.z) * Math.cos(w.ang) - w.d; if (s > -.3) out.push({ key: w, t: Math.max(0, s - .7) / K.R.speed, roll: true, in: () => true }); }
+    return out;
+  }
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
   for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit
@@ -90,7 +99,7 @@ function potion() { let b = null, bd = 1e9; for (const q of I.pots) { const p = 
 
 export function createBot(cls, skill) {
   const S = SKILLS[skill], ranged = RANGED(cls), seen = new Map();
-  let think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
+  let plan = null, think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
   const v = (x, z) => P().clone().set(x, 0, z);
   const walk = (x, z) => { st.target = null; moveTo.set(x, 0, z); G.moving = true; };
   function noticed(list, dt) {   // hazards the player has had time to see (and did not miss)
@@ -125,6 +134,12 @@ export function createBot(cls, skill) {
     last = [pp.x, pp.z]; if (stuckT > .5) { stuckT = 0; wiggle = .7; side = -side; }
     if (wiggle > 0) { wiggle -= S.think; const q = Math.random() * 6.283; walk(pp.x + Math.sin(q) * 3, pp.z + Math.cos(q) * 3); return; }
     if (now.some(h => !h.roll && !(h.arrow && h.t > .45))) { const to = escape(noted); if (to) { walk(to.x, to.z); return; } }
+    // Vesperlock's doors: a careful hero crosses a threshold toward him, then stands behind it when he folds shut
+    if (S.kite && G.boss?.type === 'vesperlock' && !(G.boss.exposed > .4) && G.boss.phase > 2) {
+      const H = I.BRAINS.vesperlock.hazards(), e = G.boss.g.position, a = G.boss.act, right = H.prints.find(p => H.right(p));
+      if (a?.kind === 'R' && right) { const q = Math.atan2(right.x - e.x, right.z - e.z); walk(right.x + Math.sin(q) * 2.1, right.z + Math.cos(q) * 2.1); return; }
+      const p = H.prints[0]; if (p && !right && a?.kind !== 'E') { const q = Math.atan2(e.x - p.x, e.z - p.z), off = hyp(p.x - pp.x, p.z - pp.z), behind = (pp.x - p.x) * Math.sin(q) + (pp.z - p.z) * Math.cos(q) < -.9; plan ??= null; if (off > 1.7 && !behind) { walk(p.x - Math.sin(q) * 2.3 + Math.cos(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0), p.z - Math.cos(q) * 2.3 - Math.sin(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0)); return; } walk(p.x + Math.sin(q) * 1.2, p.z + Math.cos(q) * 1.2); return; }
+    }
     // who to fight: the boss while he is open, else the closest
     const live = enemies.filter(e => !e.dead && e.spawn >= 1), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
     let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
@@ -212,5 +227,16 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   const out = { cls, skill, lvl: lvl0, end: st.lvl, died: st.dead, won: done, t: +t.toFixed(0), bossT: +bossT.toFixed(1), moves, by, dbg, log, potsLeft: st.pots };
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
+}
+// ---------- a duel in the open world: one hero against the boss of ?bossTest=vesperlock (tools/bots/duel.mjs) ----------
+export async function duel({ cls, skill, lvl = 35, weapon = 'epic', pots = 5, seed = 1, limit = 420 }) {
+  let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < seed * 13; i++) rng();
+  V.clearTimers(); G.quickHero = true; const h = makeHero(cls, lvl, weapon); h.pots = pots; I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.(); I.bossScene.show('later');
+  for (let i = 0; i < 200 && (!G.boss || G.boss.entering || I.bossScene.active); i++) { if (I.bossScene.active) I.bossScene.skip(true); V.step(DT); }
+  st.hp = st.maxHp; st.pots = pots; const bot = createBot(cls, skill), moves = {}, by = {}, at = []; let t = 0, act = null, hp = st.hp, hurt = 0, tricks = 0, was = 0, ph = 1; const e = G.boss; if (!e) return { cls, skill, none: true };
+  globalThis.__hurt = d => { const k = e.act?.kind || 'other'; by[k] = +((by[k] || 0) + d / st.maxHp).toFixed(2); };
+  while (t < limit && !st.dead && G.boss) { bot(DT, null); V.step(DT); if (!e.dying) t += DT; if (st.hp < hp) hurt += (hp - st.hp) / st.maxHp; hp = st.hp; if (e.act && e.act !== act) moves[e.act.kind] = (moves[e.act.kind] || 0) + 1; act = e.act; if (e.stun > 3 && was <= 3) tricks++; was = e.stun; if (e.phase !== ph) { ph = e.phase; at.push(+t.toFixed(0)); } }
+  return { cls, skill, lvl, boss: e.def.level, hp: e.max, hero: st.maxHp, won: !st.dead && !G.boss, left: +Math.max(0, e.hp / e.max).toFixed(2), t: +t.toFixed(0), at, hurt: +hurt.toFixed(2), pots: pots - st.pots, tricks, moves, by };
 }
 export { spend };
