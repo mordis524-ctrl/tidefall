@@ -6,9 +6,9 @@ Branch `job14-vesperlock`. Switch `vesperlock` (off). Everything about him in on
 | Checked | Result |
 |---|---|
 | Bots at level 35 (`tools/bots/duel.mjs`) | wins take 146 to 196 s as Warrior, 114 to 135 s as Mage, 94 to 124 s as Ranger. The new middle bot `good` wins 18 of 24 with 5 potions and 5 of 24 with 2 potions (what you have when you try again) |
-| Co-op | `tools/coop/vesper.mjs --boss vesperlock` all good (each move, a door the friend raised, the trick, his fall), two bots beat him, rules.mjs and looks.mjs all good. See "Open" |
-| Switch off | Bellwake looks the same as main at ten spots |
-| Draw calls | next to his door 88 instead of 77 at the worst spot I counted, elsewhere the same. The shut boss door is now drawn as one piece in every zone |
+| Co-op | `tools/coop/vesper.mjs --boss vesperlock` all good (each move, a door the friend raised, the trick, his fall), two bots beat him, rules.mjs and looks.mjs all good. scenes.mjs (the Captain) says WRONG for his R with seed 123 and is all good with seed 7: his salvo has random gaps and the test stands in one. See "Open" |
+| Switch off | Bellwake looks and draws the same as main (main of Dec 23, about 1 pm, is merged in). Only the dice of the rare events fall differently |
+| Draw calls | right at his door 82 instead of 74 (11%), fewer triangles; the shut boss door is now drawn as one piece in every zone |
 | Sounds | every warning of his was far too quiet (latch, key, claw, leap, lock): fixed with `code` in js/data/sounds.js |
 | Loot, stones | check-loot.mjs and check-stones.mjs all good |
 | No hint | nothing in js/map, js/quests, js/data/lines or worldMap.js names him |
@@ -21,7 +21,7 @@ Branch `job14-vesperlock`. Switch `vesperlock` (off). Everything about him in on
 
 ## Open
 - Co-op has no open world yet: he can't be met there. The co-op check borrows the dungeon's boss room, with less health.
-- He does not raise COOP.build by himself: his messages go through the same `boss` message as every boss.
+- COOP.build does not have to go up for him: his messages go through the same `boss` message as every boss.
 - Pictures: /home/claude/work/judge14, made with docs/handover/job14/judge.sh and judge2.sh.
 
 ## Where things are
