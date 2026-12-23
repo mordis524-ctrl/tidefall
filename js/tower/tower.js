@@ -61,9 +61,9 @@ export function createTower({ env, rooms, hands, story, lift }) {
   async function load(n) {
     strip(); room.shape.blocks = []; const T = cur = context(n), L = LOOKS[n]; room.name = PLAN.get(n).name; room.look = L.light; room.open_ = false; room.lean = .12; room.lamps = []; base.add(T.root);
     if (L.shell) {
-      const S = await towerFloor({ look: L.shell, level: ORDER.indexOf(n) * 1.5 + 1, windows: L.windows || [-1], up: false, down: false, clouds: n > 3, colors: L.colors }), g = S.group; g.scale.set(1.41, 1.16, 1.41); if (L.bricks) g.traverse(o => { if (o.isMesh && o.material.name === 'names') o.material.color.setRGB(...L.bricks); }); T.root.add(g); T.shell = g; T.mixers = S.mixers;
+      const S = await towerFloor({ look: L.shell, level: n, windows: L.windows || [-1], up: false, down: false, clouds: n > 3, colors: L.colors }), g = S.group; g.scale.set(1.41, 1.16, 1.41); if (L.bricks) g.traverse(o => { if (o.isMesh && o.material.name === 'names') o.material.color.setRGB(...L.bricks); }); T.root.add(g); T.shell = g; T.mixers = S.mixers;
       room.lamps = S.lights.map(([x, y, z]) => [room.x + x * 1.41, y * 1.16, room.z + z * 1.41]); if (L.floor) T.root.add(floorOf(L.floor));
-      T.hatch = T.put('hatch', ...HATCH); if (next(n)) { const o = T.put('way', ...DOOR, L.way || {}); T.way = { o, k: 0, on: false }; T.barrier = T.block(DOOR[0], DOOR[1] - .5, 3.6, 1); if (next(n) !== n + 1) for (let i = n + 1; i < next(n); i++) T.put('soon', -3.1 - (i - n - 1) * 1.5, -10.7 + (i - n - 1) * .5, { n: i, yaw: .28 + (i - n - 1) * .13 }); }
+      T.hatch = T.put('hatch', ...HATCH); if (next(n)) { const o = T.put('way', ...DOOR, L.way || {}); T.way = { o, k: 0, on: false }; T.barrier = T.block(DOOR[0], DOOR[1] - .5, 3.6, 1); if (next(n) !== n + 1) T.put('soon', -3.1, -10.7, { n: next(n) === n + 2 ? n + 1 : `${n + 1} to ${next(n) - 1}`, yaw: .28 }); }
     }
     T.floor = await (await import(`./floor${n}.js`)).default(T) || {}; return T;
   }

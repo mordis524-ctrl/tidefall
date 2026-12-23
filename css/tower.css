@@ -18,3 +18,12 @@
 @keyframes towerFlame{to{transform:scale(.7,.6) translateY(4px)}}
 .qTalking #towerNapkin,.qTalking #towerCandles{opacity:.2}
 @media(max-width:720px),(max-height:560px){#towerNapkin{width:120px;height:120px;right:10px;top:74px}#towerCandles{top:200px;right:12px;transform:scale(.8);transform-origin:right top}}
+/* floor 12: the things you've carried, to put down in the air */
+#towerBelt{position:fixed;left:50%;bottom:max(214px,30vh);transform:translateX(-50%);z-index:21;display:flex;gap:8px;transition:opacity .2s;font-family:Nunito,sans-serif}
+#towerBelt[hidden]{display:none}
+#towerBelt button{width:74px;padding:6px 4px 5px;border:2px solid #2a1d3a;border-radius:14px 11px 15px 12px;background:#fff4dcf2;color:#2a1d3a;font:800 12px/1.1 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #2a1d3a;position:relative}
+#towerBelt button canvas{display:block;width:54px;height:44px;margin:0 auto 3px}
+#towerBelt button b{position:absolute;left:-7px;top:-8px;width:22px;height:22px;border-radius:50%;background:#2a1d3a;color:#ffd99a;font-size:12px;line-height:22px}
+#towerBelt button:hover,#towerBelt button:focus-visible{background:#ffe6a8;transform:translateY(-3px);outline:none}
+.qTalking #towerBelt{opacity:0;pointer-events:none}
+@media(max-width:720px){#towerBelt button{width:54px;font-size:10px}#towerBelt button canvas{width:40px;height:32px}}

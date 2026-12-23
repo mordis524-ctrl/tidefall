@@ -1,6 +1,6 @@
 // THE TOWER, playing side: every number that somebody may want to turn (js/tower/). The words are in the other files of this folder, the rules in floors.js.
 import { ROOM } from './rooms.js';
-export const ORDER = [1, 3, 4, 6, 7, 9, 10, 12];              // the floors that exist. The doors in between say BACK SOON
+export const ORDER = [1, 4, 10, 12];              // the floors that can be played (js/tower/floor<N>.js). Add 3, 6, 7 and 9 here when they are built; the doors in between say BACK SOON
 export const HATCH = [0, 9.9], ARRIVE = [0, 8], DOOR = [0, -10.9], FADE = ROOM.fade;
 export const MARKS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };
 
@@ -15,7 +15,7 @@ export const LOOKS = {
   7: { light: light({ from: [-.2, .95, .25], lamp: 1, fog: { color: '#e8e0ee', density: .002 }, sun: { color: '#fff6e4', strength: 2.0 }, fill: { sky: '#ffffff', ground: '#b8a8c0', strength: 1.35 } }) },
   9: { shell: 'c', colors: { cloth: '#8c1f2e' }, floor: 'stage', light: light({ lamp: 1.3, fog: { color: '#0e0a24', density: .006 }, sun: { color: '#c8b8ff', strength: .75 }, fill: { sky: '#8a80d0', ground: '#4a3060', strength: .85 } }) },
   10: { shell: 'a', colors: { stone: '#a9adba', names: '#8f9ab8', cloth: '#5a6070' }, bricks: [.62, .78, 1.2], floor: 'slabs', light: light({ lamp: .9, fog: { color: '#1c2234', density: .005 }, sun: { color: '#cfdcf4', strength: 1.35 }, fill: { sky: '#b0bcd8', ground: '#5a5a70', strength: 1.15 } }) },
-  12: { light: light({ from: [.6, .62, .3], fog: { color: '#c87a86', density: .001 }, sun: { color: '#ffb884', strength: 2.1 }, fill: { sky: '#ffd0c0', ground: '#7a68a8', strength: 1.35 } }) },
+  12: { light: light({ from: [.6, .62, .3], fog: { color: '#c87a86', density: .001 }, sun: { color: '#ffd0a4', strength: 1.75 }, fill: { sky: '#e8d0e0', ground: '#7a68a8', strength: 1.35 } }) },
 };
 // 1 THE DOORMAT. blow = share of his health that one hit takes · hp = times a sailor's of the hero's level
 export const BRISTLE = { steps: 6, stride: .26, hp: 7, blow: .6, wind: 1.05, rest: 1.25, rage: .82, broom: { r: 3.7, half: 1.45 }, shake: { r: 6.4, half: .5, push: 4.2 }, bump: { len: 8.6, width: 1.5, speed: 17 } };
@@ -23,3 +23,6 @@ export const BRISTLE = { steps: 6, stride: .26, hp: 7, blow: .6, wind: 1.05, res
 export const NO = { hp: 70, wait: 180, every: 10, board: [['BROKE IT', 212, 'broke'], ['PICKED IT', 60, 'picked'], ['PUSHED', 17, 'pushed'], ['ASKED NICELY', 9, 'minded'], ['WAITED', 4, 'waited'], ['STAYED', 3, 'stayed']] };
 // 4 SOMEBODY'S BIRTHDAY. candles burn one after the other · slow = share of his speed with the cake in both hands · brush = how close somebody has to be to say something
 export const PARTY = { candles: 8, seconds: 60, slow: .5, brush: 1.25, quiet: 5 };
+// 12 THE LAST STAIR. r = how wide a step carries · rise = height of each · grace = seconds in the air before he falls
+// gust: every so many seconds, always from the left; leaves show it `warn` seconds before, then it pushes him `push` meters
+export const STAIR = { r: 1.2, rise: .3, grace: .2, gust: { every: 7, warn: .55, long: .5, push: 1.05 }, cake: 2.6, no: 3.5, short: 9, wipes: 6 };
