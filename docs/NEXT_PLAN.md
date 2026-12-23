@@ -143,6 +143,8 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: on Hard, every boss gets one extra move that Normal never shows,** on top of bigger numbers.
   - Claude's suggestions, not decided: build it last, after the boss is fun on Normal, and make it from moves he already has (two joined together, or one with a new twist). More damage before more health. Smarter choices on Hard: fewer repeats, and picking the move that fits where you stand.
   - **His ideas, not decided:** on Hard, enemies drink potions and dodge. Claude: not for everyone (5), because healing undoes your work and dodging wastes your ultimate. As one boss's own trick it is great: the Drowned Captain stops to drink from a bottle, and enough damage in time breaks it (9.5). The Hush sidesteps now and then, and is open right after (9).
+- **Decided: Normal first. Hard waits** until the regular game is done and friends have tried it. Nobody is getting a release yet, people just try it. This moves the Hard and extra-move work out of the big build. Story difficulty waits with it (Claude's reading, unless he says otherwise). Today's simple Hard switch stays in the game as it is.
+- **Decided, for when Hard gets built:** the Drowned Captain's Hard move is the bottle (he drinks and heals, enough damage in time shatters it), and The Hush's is the sidestep (now and then, wide open right after).
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
