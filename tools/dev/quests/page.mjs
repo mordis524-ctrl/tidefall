@@ -3,6 +3,8 @@
 //   keep   the hero of this story: /tmp/keep.<keep>.json (without it: the name of the first quest). A story goes on where the last visit ended.
 //   want   {step:'words of the answer he should give'}  (a pattern; without it he picks by chance). '*' = on every step
 //   pics   {'scene/line': milliseconds}  a picture of that line, so many milliseconds after it began (for what the camera shows meanwhile)
+//   real   true = not a quick test hero but a saved one, who comes through the front door (localStorage), and at the end the page is loaded again to
+//          see what he still knows. lvl = his level
 //   setup  runs only when there is no kept hero yet. small:false = the real pictures of the models, for looking at them closely
 import {createRequire} from 'module';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';const require=createRequire('/home/claude/cdn/');const {chromium}=require('playwright-core');
 const dir=path.dirname(fileURLToPath(import.meta.url))+'/',out=process.env.OUT||'/home/claude/work/play/',PORT=process.env.PORT||8791,LIMIT=+process.env.LIMIT||338;
@@ -15,7 +17,7 @@ async function fresh(){
  await p.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
  await p.route('**/js/game/start.js*',async r=>{const f=await r.fetch();let t=await f.text();const a=t;t=t.replace('if(!hidden)lens.render(','if(!hidden&&globalThis.__draw!==false)lens.render(').replace('Math.min(clock.getDelta(),.05)','Math.min(clock.getDelta()*(globalThis.__rate||1),.05)');if(t===a)LOG('start.js has changed: page.mjs cannot run fast');r.fulfill({response:f,body:t});});
  if(SMALL)await p.addInitScript(()=>{const o=globalThis.createImageBitmap.bind(globalThis);globalThis.createImageBitmap=async(s,...a)=>{const opt=typeof a[0]==='object'?a[0]:{};if(a.length>1||!(s instanceof Blob))return o(s,...a);const m=await o(s,opt);if(m.width<512)return m;const r=await o(m,{resizeWidth:Math.round(m.width/4),resizeHeight:Math.round(m.height/4),imageOrientation:'none',premultiplyAlpha:opt.premultiplyAlpha||'none'});m.close();return r;};});}
-async function open(u){await p.goto('http://127.0.0.1:'+PORT+'/'+u,{waitUntil:'load',timeout:120000});for(let i=0;i<200;i++){if(await p.evaluate('!document.getElementById("load")&&!!globalThis.tfLand?.story?.quests'))break;if(i>15&&bad.some(x=>x.startsWith('ERR'))&&!await p.evaluate('!!globalThis.tfLand'))throw new Error('the page does not start');await W(1000);}for(const f of ['walk.js','dungeon.js','mouse.js'])await p.addScriptTag({path:dir+f});await p.evaluate(`import('/js/game/index.js').then(m=>{globalThis.G_=m;})`);LOG('ready after '+Math.round((Date.now()-T0)/1000)+'s');}
+async function open(u){await p.goto('http://127.0.0.1:'+PORT+'/'+u,{waitUntil:'load',timeout:120000});for(let i=0;i<200;i++){if(await p.evaluate('!document.getElementById("load")&&!!globalThis.tfLand?.story?.quests'))break;if(i>15&&bad.some(x=>x.startsWith('ERR'))&&!await p.evaluate('!!globalThis.tfLand'))throw new Error('the page does not start');await W(1000);}for(const f of ['walk.js','dungeon.js','mouse.js'])await p.addScriptTag({path:dir+f});await p.evaluate(`import('/js/game/index.js').then(m=>{globalThis.G_=m;})`);for(let i=0;i<20&&await p.evaluate('!!tfLand.story.film');i++){await W(700);await p.keyboard.press('Escape');}LOG('ready after '+Math.round((Date.now()-T0)/1000)+'s');}
 const shot=n=>p.screenshot({path:out+n+'.jpg',type:'jpeg',quality:85,timeout:120000}).catch(e=>LOG('no picture '+n));
 const slow=async f=>{await p.evaluate('fast(false)');await W(1300);await f();await p.evaluate('fast(true)');};
 const SAVE=`(()=>{const h=G_.G.hero,P=tfLand.player.position,s=G_.st;return JSON.stringify({q:h.quests,t:h.questsTracked,s:h.story,g:h.guilds,r:h.rep,c:h.checkroom,f:h.favors,gold:s.gold,xp:s.xp,lvl:s.lvl,next:s.next,at:[P.x,P.z]})})()`;
@@ -47,10 +49,13 @@ async function run({quest,giver,want={},shots=true,tag=quest}){
   }
   await p.evaluate('fast(false)');await keep();LOG('NOT OVER YET '+quest+' at '+step);return false;
 }
-fs.writeFileSync('/tmp/play.log','');
-try{await fresh();await open(o.url||'?play&zone=redmoon&lvl=20');
+const born=async()=>{await p.goto('http://127.0.0.1:'+PORT+'/AGENTS.md');return p.evaluate(async([kept,lvl])=>{const m=await import('/js/save.js'),h=m.newHero({name:'Tester',cls:'warrior'});h.zone='redmoon';h.lvl=lvl;h.maxHp=900;if(kept){const d=JSON.parse(kept);h.quests=d.q;h.questsTracked=d.t;h.story=d.s;h.guilds=d.g;h.rep=d.r;if(d.c)h.checkroom=d.c;if(d.f)h.favors=d.f;h.gold=d.gold||0;}m.saveHero(h);return h.id;},[fs.existsSync(FILE)?fs.readFileSync(FILE,'utf8'):null,o.lvl||20]);};
+const KNOWS=`(()=>{const h=G_.G.hero,q=tfLand.story.quests;return {quick:G_.G.quickHero,gold:G_.st.gold,lvl:G_.st.lvl,xp:G_.st.xp,done:Object.values(h.quests).filter(x=>x.out).length,open:Object.entries(h.quests).filter(([,x])=>!x.out).map(([k,x])=>k+'/'+x.step),picks:Object.keys(h.story.picks).length,guilds:h.guilds,tracker:document.getElementById('qTrack').innerText.replace(/\s+/g,' '),goal:q.goal(),moon:tfLand.moon.state,at:tfLand.player.position.toArray().map(Math.round)}})()`;
+let who=null;fs.writeFileSync('/tmp/play.log','');
+try{await fresh();if(o.real){who=await born();await open('?zone=redmoon&travel='+who);}else await open(o.url||'?play&zone=redmoon&lvl=20');
  if(list.length&&fs.existsSync(FILE))await p.evaluate(LOAD(fs.readFileSync(FILE,'utf8')));else if(o.setup)await p.evaluate(o.setup);
  const say=async l=>{for(const [js,name] of l||[]){if(left()<8){LOG('no time for '+(name||js.slice(0,40)));continue;}const r=js?await p.evaluate(js):undefined;if(r!==undefined)LOG((name||'')+' '+JSON.stringify(r).slice(0,3000));if(name)await shot(name);}};
  await say(o.js);for(const x of list)if(!await run(x))break;await say(o.after);
+ if(who&&left()>70){LOG('BEFORE '+JSON.stringify(await p.evaluate(KNOWS)));await p.evaluate('G_.saveNow()');await open('?zone=redmoon&travel='+who);await W(1500);LOG('AFTER  '+JSON.stringify(await p.evaluate(KNOWS)));await shot('loaded_'+(o.keep||'none'));}
 }catch(e){LOG('LOST '+e.message.slice(0,600));}
 const e=[...new Set(bad)].filter(x=>!/color. has value|AudioContext/.test(x));if(e.length)LOG('BAD '+e.slice(0,8).join('\n'));LOG('VISIT OVER '+Math.round((Date.now()-T0)/1000)+'s');try{await b.close();}catch{}process.exit();

@@ -108,7 +108,7 @@ export function createLonglegs(env, spec, e, mdl, info) {
   // ---- asleep, and the trick: the falling water stops ----
   let quiet = 0, still = 0;
   G.rest = dt => {
-    if (G.state === 'waking') return; const near = G.far() < S.trick.near && !G.lost();
+    if (G.state === 'waking') return; const near = G.far() < S.trick.near && !G.lost() && !env.asleep?.('longlegs')/* a story talks with him: js/land/story.js */;
     if (G.state === 'asleep') { still = near ? still + dt : Math.max(0, still - dt * 2); if (still > S.trick.still) { G.state = 'stirring'; quiet = 0; water.set(0, 0); G.sfx('waterStops'); G.toast(W.stir); } }
     else if (G.state === 'stirring') { quiet += dt; if (!near && G.far() > S.trick.near + 2) { G.state = 'asleep'; still = 0; water.set(1, 0); G.sfx('waterReturns'); } else if (quiet > S.trick.quiet) G.wake(); }
   };

@@ -36,7 +36,10 @@ export function createStory(env,land,H,views,told,rooms=null){
   }
   // Inside a room the camera stays between its side walls (the south side is open, and over the walls there is only air).
   function within(p){const r=rooms?.here,b=r?.shape.walk;if(!b||p.y>5.2)return;p.x=Math.min(r.x+b[2]-.15,Math.max(r.x+b[0]+.15,p.x));}
-  const live=()=>G.running&&!!G.hero&&!st.dead;
+  const live=()=>G.running&&!!G.hero&&!st.dead,quiet=g=>!!g?.spec&&(g.state==='asleep'||g.state==='remains'||asleep(g.spec.id));   // a giant who sleeps, or is part of a story, is no fight
+  // Who must stay asleep because a story needs them quiet (js/boss/redmoonGiants.js asks this)
+  function asleep(id){const on=(q,...steps)=>{const r=hero?.quests?.['redmoon.'+q];return !!r&&!r.out&&(!steps.length||steps.includes(r.step));};
+    return id==='shepherd'?on('moor','pasture')||on('coveredNail','count'):id==='longlegs'?on('dues'):false;}
 
   // ---- walking to somebody: corner by corner ----
   let steps=null,tap=0;
@@ -93,7 +96,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
       clear,within,apart,free:(x,z)=>H.walk(x,z,null,null,true)&&H.clearAt(x,z)>.3,through:between,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);if(r.xp&&hero.fairChance?.met)addLeaves(hero,60);hero.gold=st.gold;hero.lvl=st.lvl;},
-      busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&(e.giant||e.brain)?.state!=='asleep'/* a giant who sleeps, or listens to a story, is no fight */&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
+      busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&!quiet(e.giant||e.brain)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
       pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;env.save();}},
       greet:(p,asking)=>guests?.greet(p,asking)||null,away:p=>!!guests?.away(p),onEvent(e){if(e.type==='scene')G.moving=G.held=false;guests?.hear(e);}});
@@ -130,8 +133,6 @@ export function createStory(env,land,H,views,told,rooms=null){
     },
     clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),
-    // Who must stay asleep because a story needs them quiet (js/land/... the giants ask this)
-    asleep:id=>{const on=(q,...steps)=>{const r=hero?.quests?.['redmoon.'+q];return !!r&&!r.out&&(!steps.length||steps.includes(r.step));};
-      return id==='shepherd'?on('moor','pasture')||on('coveredNail','count'):id==='longlegs'?on('dues'):false;}
+    asleep
   };
 }

@@ -14,6 +14,8 @@ They use /usr/bin/google-chrome with software drawing and serve three.js from di
 | `shots.mjs` | the same for test pages, drawing all the time |
 | `shot.mjs 8765 "?..." out.png 20000 1280 720 "<js>"` | one picture |
 | `loadtime.mjs` | how long the land takes to load |
+| `quests/go.sh '<json>'` | plays whole quests with the real mouse, also inside the dungeon, takes pictures and writes down every step and answer. What the json may hold: top of `quests/page.mjs`. Your server must run on 8791 (or PORT=...), pictures go to OUT=... Example: `quests/go.sh '{"keep":"me","play":[{"quest":"steps","giver":"wendell"}]}'` |
+| `node tools/quests/places.mjs -v` | the same without a page, for all quests in seconds: does somebody stand there, can he walk there, who comes in for a talk |
 | `sheet.py` | puts many pictures on one sheet |
 Inside a list: `T(seconds)` waits, `go(x,z)` moves the hero, `tfLand`, `tfMarks` and `import('/js/game/index.js')` reach the game.
 Checks to run after every merge: `for t in quests/check land/check dungeons/check games/check favors/check check-loot check-stones check-shops; do node tools/$t.mjs | tail -1; done`

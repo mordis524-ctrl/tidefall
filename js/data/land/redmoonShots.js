@@ -13,6 +13,9 @@ export const SHOTS={
   'moor.tor.parcel':{from:[76,47.5,-158],to:[98,88,-4],seconds:3},
   'moor.tor.parcel/2':{from:[74,48,-157],to:[-2,16,20],seconds:4},
   'moor.tor.turn/1':{from:[76,47.5,-158],to:[98,88,-4],seconds:3},
+  // main 7: the Hitch from above, with his one last loop, and how he comes undone
+  'when.loop':{from:[7,42,-25],to:[3,31,-43],seconds:2.5},
+  'when.loop.open':{from:[1,44,-24],to:[3,31,-43],seconds:5},
   // main 7: she goes
   'when.free.open/2':{from:[-8,38,-20],to:[13,84,130],seconds:4},
   'when.free.moon/1':{from:[-8,38.6,-20],to:[13,86,130],seconds:6,go:'free'},
