@@ -180,6 +180,8 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.();
   const run = globalThis.tfRun, rooms = run.layout.rooms, gates = run.layout.gates, lastRoom = rooms.length - 1;
   if (from) run.start(from === 'boss' ? lastRoom : from === 'elite' ? rooms.findIndex(r => r.type === 'elite') : from);
+  // the boss door: skip through it before the clock starts
+  if (from === 'boss') for (let i = 0; i < 300 && (run.info().cur < lastRoom || !G.boss || I.bossScene?.active); i++) { if (I.bossScene?.active) I.bossScene.skip(true); V.step(DT); }
   st.hp = st.maxHp; st.pots = pots;
   const bot = createBot(cls, skill), log = [], moves = {}; let rec = null, act = null, hp = st.hp, pn = st.pots, t = 0, bossT = 0, bossUp = false, done = false; let potT = 0, potAt = null; let n = 0; const dbg = []; let lvls = st.lvl, rest = 0; const way = { best: 1e9, t: 0, tries: 0, via: null };
   const lvl0 = st.lvl, by = {};
@@ -204,7 +206,7 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
     if (state === 'active' || R.type === 'boss') rec.t += DT;
     if (globalThis.__dbg && rec.t > 60 && dbg.length < 60 && (n++ % 6 === 0)) dbg.push([G.boss ? [G.boss.act?.kind, +(G.boss.hp / G.boss.max).toFixed(2), G.boss.phase].join() : '', st.hp, P().x, P().z, G.moving, !!st.target, st.atkCd, moveTo.x, moveTo.z, ...enemies.filter(e => !e.dead).map(e => [e.type, e.g.position.x, e.g.position.z, e.hp, e.aim, e.spawn])].map(x => typeof x === 'number' ? +x.toFixed(1) : Array.isArray(x) ? x.map(y => y.toFixed ? +y.toFixed(1) : y).join() : x).join(' '));
     if (st.hp < hp) rec.hurt += (hp - st.hp) / st.maxHp; if (st.pots < pn) rec.pots++; hp = st.hp; pn = st.pots; rec.low = Math.min(rec.low, st.hp / st.maxHp);
-    if (G.boss) { bossUp = true; bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
+    if (G.boss) { bossUp = true; if (!G.boss.dying && !G.boss.entering) bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
     else if (bossUp && G.bossBeaten) { done = true; rec.left = 0; }
   }
   const out = { cls, skill, lvl: lvl0, end: st.lvl, died: st.dead, won: done, t: +t.toFixed(0), bossT: +bossT.toFixed(1), moves, by, dbg, log, potsLeft: st.pots };

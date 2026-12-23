@@ -98,11 +98,11 @@ export const bossScene = {
   // ---------- a hero who falls at a boss stands at his door again a moment later ----------
   fell() {
     if (!scenes || coop.on || !dungeon || !G.boss || G.boss.dying) return false;
-    const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. He is as strong as before.';
+    const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. The fight starts over.';
     scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(back, RETRY.seconds * 1000); return true;
   },
 };
-function standStill() { st.frozen = Math.max(st.frozen || 0, .06); st.invuln = Math.max(st.invuln || 0, .15); G.moving = G.held = false; st.target = null; }
+function standStill() { st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null; }
 function back() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost

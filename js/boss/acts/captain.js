@@ -12,7 +12,7 @@ export function enter(S) {
   const spot = [2.7, .9], yaw = Math.atan2(-S.at.x - spot[0] + .4, 12);
   const splash = (x, z, n = 26, y = .4) => S.burst(S.at.x + x, S.y0 + y, S.at.z + z, col(SEA), n);
   const muzzle = S.add(new THREE.Sprite(new THREE.SpriteMaterial({ color: col([2.4, 1.5, .6]), map: S.glow, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })));
-  muzzle.position.set(S.at.x + W.x + 7, S.y0 + 8, S.at.z - 26); muzzle.scale.set(16, 11, 1); let boom = -1;
+  muzzle.position.set(S.at.x + W.x + 7, S.y0 + 8, S.at.z - 26); muzzle.scale.set(16, 11, 1); let boom = -1, rest = null;
   const cannon = () => { S.sfx('farCannon'); boom = 0; S.shake(.06); };
   if (!S.first) S.cue('salute');
   return {
@@ -40,7 +40,7 @@ export function enter(S) {
       // hidden behind the wall, up onto it, a moment against the sky, then down into the yard
       const top = 3.45;
       if (t < 1.5) S.put(W.x, W.z - 1.45, -4.4 + 3.1 * ease((t - .72) / .26) + (t > .98 ? .05 * Math.sin(t * 40) * sat((1.3 - t) * 4) : 0), 0);
-      else if (t < 1.98) { const k = smooth((t - 1.55) / .43); S.put(W.x, W.z - 1.45 + 1.35 * k, t < 1.8 ? -1.3 + 2.7 * (t - 1.5) / .3 : 1.4 + (top - 1.4) * smooth((t - 1.8) / .18), 0); }
+      else if (t < 1.98) { const k = smooth((t - 1.55) / .43); S.put(W.x, W.z - 1.45 + 1.35 * k, t < 1.8 ? -1.3 + 2.2 * (t - 1.5) / .3 : .9 + (top - .9) * smooth((t - 1.8) / .18), 0); }
       else if (t < 2.2) S.put(W.x, W.z - .1, top - .12 * Math.sin(sat((t - 1.98) / .22) * Math.PI), yaw * .4);
       else if (t < 2.6) { const k = (t - 2.2) / .4; S.put(W.x + (spot[0] - W.x) * k, W.z - .1 + (spot[1] - W.z + .1) * k, top * (1 - k * k) + .9 * k * (1 - k) * 2, yaw * (.4 + .6 * k)); }
       else S.put(spot[0], spot[1], -.35 * Math.max(0, 1 - (t - 2.6) / .16), yaw);
@@ -49,12 +49,12 @@ export function enter(S) {
     // after the clip of this frame: the hand on the wall, both arms while he pulls himself up
     after(t) {
       // his arm is too short to reach the top from down there. Nobody sees behind the wall, so it is longer until he pulls himself up
-      const f = S.bone('foreL'), h = S.bone('handL'), long = t < 1.98 ? 1 + 3 * sat((t - .66) / .1) * (1 - sat((t - 1.5) / .3)) : 1; if (f && h) { f.scale.y = long; h.scale.y = 1 / long; }
+      const h = S.bone('handL'), long = t < 1.98 ? 1 + 3 * sat((t - .66) / .1) * (1 - sat((t - 1.5) / .3)) : 1; if (h) { rest ??= h.position.clone(); h.position.copy(rest).multiplyScalar(long); }
       const lamp = S.held('lantern'); if (lamp) lamp.visible = t > 1.72;
-      if (t > .7 && t < 2) { const k = sat((t - .7) / .2) * sat((2 - t) / .25), up = sat((t - 1.76) / .2); S.aim('armL', 'foreL', .12, 1 - 1.6 * up, .3, k); S.aim('foreL', 'handL', .04, .92 - 1.9 * up, .5 + .5 * up, k); S.aim('armR', 'foreR', -.3, .5 - 1.2 * up, .4, k * up); }
+      if (t > .7 && t < 2) { const k = sat((t - .7) / .2) * sat((2 - t) / .25), up = sat((t - 1.76) / .2); S.aim('armL', 'foreL', .12, 1 - 1.6 * up, .3, k); S.aim('foreL', 'handL', .04, .92 - 1.9 * up, .5 + .5 * up, k); S.aim('armR', 'foreR', -.3, .5 - 1.2 * up, .4, k * up); S.turn('handL', 1, 0, 0, 1.35 * k * sat((t - .92) / .05) * (1 - up)); }
       if (t > 2.15 && t < 2.75) { const k = sat((t - 2.15) / .1) * sat((2.75 - t) / .15); S.aim('armL', 'foreL', .9, .75, -.1, k); S.aim('armR', 'foreR', -.9, .75, -.1, k); S.aim('legL', 'shinL', .25, -.6, .8, k * .8); S.aim('shinL', 'footL', .1, -1, -.5, k * .8); }
     },
-    end() { const lamp = S.held('lantern'), f = S.bone('foreL'), h = S.bone('handL'); if (lamp) lamp.visible = true; if (f && h) f.scale.y = h.scale.y = 1; S.put(spot[0], spot[1], 0, yaw); S.cue(null); },
+    end() { const lamp = S.held('lantern'), h = S.bone('handL'); if (lamp) lamp.visible = true; if (h && rest) h.position.copy(rest); S.put(spot[0], spot[1], 0, yaw); S.cue(null); },
   };
 }
 

@@ -62,7 +62,7 @@ function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.js petKi
   banner('Level '+st.lvl+'!');G.saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;/* SCALING: full bar at the cap */}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
 // noRoll = rolling doesn't get you out of this one (the Captain's wave).
-export function hurtPlayer(d,src,noRoll){if(IS_TOWN||st.invuln>0||st.gather>0||st.dead||(st.dodge&&!noRoll))return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
+export function hurtPlayer(d,src,noRoll){if(IS_TOWN||bossScene.active||st.invuln>0||st.gather>0||st.dead||(st.dodge&&!noRoll))return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
   for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty

@@ -47,7 +47,8 @@ export function createScenes(world) {
         f.getWorldPosition(a); t.getWorldPosition(b); b.sub(a).normalize(); a.set(dx, dy, dz).normalize(); q.setFromUnitVectors(b, a); if (k < 1) q.slerp(pq.identity(), 1 - k);
         f.parent.getWorldQuaternion(pq); f.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); f.updateMatrixWorld(true);
       },
-      tilt(n, x = 0, y = 0, z = 0) { const o = bone(n); if (!o) return; o.rotateX(x); o.rotateY(y); o.rotateZ(z); },
+      // turn a bone around a direction in the world, by an angle
+      turn(n, x, y, z, angle) { const o = bone(n); if (!o || !angle) return; q.setFromAxisAngle(a.set(x, y, z), angle); o.parent.getWorldQuaternion(pq); o.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); o.updateMatrixWorld(true); },
       clean() { for (const o of mine) { scene.remove(o); if (o.userData.borrowed) continue; o.traverse?.(m => { m.geometry?.dispose?.(); for (const w of [].concat(m.material || [])) w.dispose?.(); if (m.isInstancedMesh) m.dispose(); }); } mine.length = 0; },
     };
     return S;
