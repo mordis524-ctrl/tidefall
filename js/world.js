@@ -10,6 +10,7 @@ import { ICE_SHAPE } from './zones/iceCaverns.js';
 // TRAVEL: the hilltop has a flat village green instead of a shoreline.
 import { TOWN_SHAPE } from './zones/applebellGreen.js';
 import { PRESETS, loadZone, copyOfPreset } from './zoneStore.js';
+import { open as landOpen } from './land/gate.js';   // LAND: only with the test link
 
 // ================= ground shapes =================
 const coastShore=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
@@ -35,7 +36,7 @@ function pickZone(){
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='redmoon' ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
