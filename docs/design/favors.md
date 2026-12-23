@@ -30,3 +30,13 @@ A new system of our own (Claude, Dec 23; the owner asked for "a new system peopl
 - The world remembers you, and says it at the moment you need it.
 - Two players bring different friends, because they made different choices.
 - Every new land adds a few. No numbers creep: favors never get levels, only small changes from the story.
+
+## As built (what differs from the table, and why)
+- **Keys:** C calls it, V the second one. Shift + C or a right-click on the slot opens "People who owe you one". Not Tonight works by itself.
+- **Choices show:** an answer in a story changes one small thing about its favor, never its strength (`answers` in js/data/favors.js: `when`, `why`, `set`, `look`).
+- **Once in a fight:** a new fight makes a favor ready again if it was called at least 45 seconds ago; in one long fight it comes back after its own rest.
+- **Words** live in js/data/lines/favors.js. **Moments** (when what happens, for the rules and the picture alike) are `BEATS` in js/data/favors.js.
+- **A blow that would kill** is caught by a ward in `G.wards`, so nothing in combat.js knows about favors. Enemies are led with `e.calm`.
+- **Bodies and clothes** are the land's own (js/land/people.js, js/data/people/redmoonDress.js): change somebody's hat there and it changes here too.
+- **A new favor:** an entry in js/data/favors.js, its lines, a look in js/favors/looks/, sounds in js/favors/sounds.js, an icon in js/favors/icons.js, then `node tools/favors/check.mjs` and `node tools/favors/portraits.mjs`.
+- **Look at one:** `favors-test.html?favor=<id>`, or in the real game `?play&wave=2&favor=<id>` (`<id>:<answer>` for one of its versions, `all` for everybody).
