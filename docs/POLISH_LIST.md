@@ -46,3 +46,4 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Other Tidemark effects | 7 to 7.5 | Opening Move, Marked, Third Wave, Ripple Step and Echoing Q first | new=markLooks |
 | Gems on weapons | 7 | Size them to each weapon, sink them into metal rims, a hollow empty socket | new=weaponGems |
 | Rare events in Bellwake | 6.5 to 8 | See job 8 in HANDOFF.md | new=strangeThings |
+- **Bellwake's new ground** (live, about 8.5 from the lead, no blind score): a landmark in each area, the round road squares are plain, Starcap Woods is very blue.
