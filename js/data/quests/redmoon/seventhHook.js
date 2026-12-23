@@ -10,14 +10,14 @@ export const QUEST={
   needs:{quest:['redmoon.sameMan','done']},
   steps:{
     start:{note:'There’s one coat hook too many in the back room.',at:'tansy',talk:'hook.tansy',next:'oddy'},
-    oddy:{note:'Everybody says that somebody else knows the quiet one best. Tansy says it’s Mrs. Oddy.',at:'oddy',talk:'hook.oddy',next:'room'},
+    oddy:{note:'Everybody says somebody else knows the quiet one best. Tansy says it’s Mrs. Oddy.',at:'oddy',talk:'hook.oddy',next:'room'},
     room:{note:'Look around the back room, behind the door that no one notices.',at:AT.backRoom,talk:'hook.room',next:'secret'},
     secret:{note:'Ask Mrs. Oddy about the sevens.',at:'oddy',talk:'hook.secret',next:'end'},
     end:{note:'Go back to Tansy. She’ll ask you if you met him.',at:'tansy',talk:'hook.end',next:[{when:tell,to:'told'},{when:abel,to:'filled'},{to:'poured'}]}
   },
   end:{
     told:{memory:'You showed the Unmissed six different sevens. There never was a quiet one. It was all of them, being nice to each other in secret.',reward:{gold:120,xp:500}},
-    filled:{memory:'You brought Abel Pinder, the baker, to the seventh chair. They told him that they’d been expecting him for twelve years.',reward:{gold:120,xp:500}},
+    filled:{memory:'You brought Abel Pinder, the baker, to the seventh chair. They told him they’d been expecting him for twelve years.',reward:{gold:120,xp:500}},
     poured:{memory:'You didn’t say anything about the quiet one. You made him a cup of tea, and wrote a small seven in the book.',reward:{gold:120,xp:500}}
   },
   trace:'told: the polish book has names in it now, and the seventh hook is where visitors hang their coats. filled: a white baker’s coat on the seventh hook. poured: there are seven different sevens in the polish book, and one day the button that you were missing is back on your coat.'
@@ -43,7 +43,7 @@ export const SCENES=[
     {text:'What did they tell you?',to:'hook.oddy.nice'},
     {text:'(Ask the twins.)',to:'hook.oddy.twins'}]},
   {id:'hook.oddy.nice',lines:[
-    {who:'oddy',text:'That he’s ever so nice. He put a blanket over Tansy when she fell asleep at the table. He left me an umbrella once. He never says a word about it.'}],next:'hook.oddy.twins'},
+    {who:'oddy',text:'That he’s the nicest man. He put a blanket over Tansy when she fell asleep at the table. He left me an umbrella once. He never says a word about it.'}],next:'hook.oddy.twins'},
   {id:'hook.oddy.twins',lines:[
     {who:null,text:'You ask the twins. “Us?” says one. “It’s Tansy he talks to,” says the other. They both look a little jealous.'}]},
 
@@ -88,7 +88,7 @@ export const SCENES=[
     {who:null,text:'They all come and look. It’s quiet for a long time. Everyone can find their own.'},
     {who:'tansy',text:'But I’d MISS him.'},
     {who:'tansy',text:'…No. No, wait. Somebody put a blanket over me. When I fell asleep. That was real. I’ve still got it.'},
-    {who:null,text:'One of the twins has gone as red as a beet.'}],
+    {who:null,text:'One of the twins has gone very red.'}],
    choices:[{text:'(Say nothing.)',to:'hook.do.tell.umbrella'}]},
   {id:'hook.do.tell.umbrella',lines:[
     {who:'oddy',text:'Then who left me the UMBRELLA?'},

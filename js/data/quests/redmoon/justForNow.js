@@ -21,7 +21,7 @@ export const QUEST={
     counter:{note:'It’s over. You’ve still got the ticket.',at:'latch',talk:'check.counter',next:[{when:you,to:'you'},{when:self,to:'self'},{to:'told'}]}
   },
   end:{
-    you:{memory:'You had the ticket, so you picked her up. She knew that you weren’t her mother. She said, “Okay. You’re late.”',reward:{gold:220,xp:1000}},
+    you:{memory:'You had the ticket, so you picked her up. She knew you weren’t her mother. She said, “Okay. You’re late.”',reward:{gold:220,xp:1000}},
     self:{memory:'You gave Tibby the ticket. She went around to the front of the counter, and picked herself up.',reward:{gold:220,xp:1000}},
     told:{memory:'You gave the ticket back to Mr. Latch, and he told her himself. He’d been meaning to do it in the morning.',reward:{gold:220,xp:1000}}
   },
@@ -38,7 +38,7 @@ export const SCENES=[
   {id:'check.window.up',lines:[{who:'latch',text:'Oh! OH! Do you have your ticket? …No. No, that’s all right. That’s quite all right. You’re the first one who’s asked, that’s all.'}],next:'check.window.what'},
   {id:'check.window.what',lines:[
     {who:'latch',text:'The night of the flood, everybody was running up the stairs. Have you ever tried that with a wardrobe? So I said, “Leave it with me. Just for now. You can pick it up in the morning.”'},
-    {who:'latch',when:free,text:'I heard that there was some morning, the other day. About a minute of it. I pulled the shutters down. We weren’t ready.'},
+    {who:'latch',when:free,text:'I heard there was some morning, the other day. About a minute of it. I pulled the shutters down. We weren’t ready.'},
     {who:'latch',when:{not:free},text:'So I’ve got nine thousand and four items. Nobody’s late. It just hasn’t been morning yet.'}],
    choices:[{text:'(Somebody’s moving around behind him.)',to:'check.window.voice'}]},
   {id:'check.window.voice',lines:[
@@ -85,7 +85,7 @@ export const SCENES=[
 
   {id:'check.counter',lines:[
     {who:null,text:'All the ropes are hanging straight down, with nothing on them. Mr. Latch sits on the floor, with nine thousand things around him. He’s still holding one end of a rope. The other end isn’t tied to anything.'},
-    {who:'latch',text:'You can’t go. You don’t have a ticket. Nobody does. I only said that I’d look after it all. I only said…'},
+    {who:'latch',text:'You can’t go. You don’t have a ticket. Nobody does. I only said I’d look after it all. I only said…'},
     {who:null,text:'A wardrobe opens, and Tibby climbs out. She looks at the ropes, and at him, and at you.'},
     {who:'tibby',text:'Is it morning?'}],
    choices:[

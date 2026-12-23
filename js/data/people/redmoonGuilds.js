@@ -20,19 +20,19 @@ export const GUILDFOLK=[
       {id:'berta.a',text:'Don’t step on that rug.'}]},
   {id:'edgar',name:'Edgar Lunn',job:'Berta’s son',at:by(AT.bertaDoor,1.8,1),face:-0.5,when:{any:[{quest:['redmoon.thursdayQuest','choose']},{quest:['redmoon.thursdayQuest','done']}]},look:{model:'heroM',hair:'#9a948c',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.36},
     voice:{pitch:94,sway:0.1,pace:5.4,size:1.3,breath:0.16,buzz:'round',bounce:0.03},lines:[
-      {id:'edgar.ring',once:true,weight:2,when:pick('redmoon.thursday','ring'),text:'I still have apricot behind my ears. She won’t let me wash it. She says that I should remember.'},
+      {id:'edgar.ring',once:true,weight:2,when:pick('redmoon.thursday','ring'),text:'I still have apricot behind my ears. She won’t let me wash it. She says I should remember.'},
       {id:'edgar.a',text:'She’s a remarkable woman. Watch her left.'}]},
   {id:'abel',name:'Abel Pinder',job:'Baker',at:AT.bakery,face:0.1,look:{model:'heroM',hair:'#d8b98a',dye:{main:'snow',trim:'snow',metal:'slate'},scale:1.24,prop:'rollingPin'},
     voice:{pitch:152,sway:0.2,pace:6.8,size:1.14,breath:0.2,buzz:'round',bounce:0.08},lines:[
       {id:'abel.bun',once:true,weight:2,when:pick('redmoon.baker','bun'),text:'There was a NOTE under the plate! It said, “More cinnamon.” I’ve framed it!'},
       {id:'abel.him',once:true,weight:2,when:pick('redmoon.baker','him'),text:'I can’t tell you where I go on Sundays. I don’t actually know. They make me shut my eyes. Six very nice people. And there’s a seventh one they keep telling me about.'},
-      {id:'abel.chalk',once:true,weight:2,when:pick('redmoon.baker','chalk'),text:'I’ve lost a ladle! I’ve no idea where it is! It could be ANYWHERE! Would you like a roll? The lady next door’s coming over later.'},
+      {id:'abel.chalk',once:true,weight:2,when:pick('redmoon.baker','chalk'),text:'I’ve lost a ladle! I have no idea where it is! It could be ANYWHERE! Would you like a roll? The lady next door’s coming over later.'},
       {id:'abel.a',text:'Good evening! …Oh, don’t go. Do you want to see the spoons?'}]},
   {id:'oddy',name:'Mrs. Oddy',job:'Never here',at:by(AT.backRoom,1.6,.8),face:-.4,when:{any:[{member:'thieves'},{quest:['redmoon.sameMan','done']}]},look:{model:'heroF',hair:'#8f8378',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.04},
     voice:{pitch:216,sway:.16,pace:7.8,size:.96,breath:.3,buzz:'soft',bounce:.06},lines:[
       {id:'oddy.tell',once:true,weight:2,when:pick('redmoon.seventh','tell'),text:'I did the locks man’s boots last night. I signed it. ODDY. It felt very forward. He’s left me a pear.'},
       {id:'oddy.abel',once:true,weight:2,when:pick('redmoon.seventh','abel'),text:'He’s much louder than I remembered. But it’s him. I’d know those hands anywhere.'},
-      {id:'oddy.tea',once:true,weight:2,when:pick('redmoon.seventh','tea'),text:'He’s been doing more lately, have you noticed? The quiet one. I think he’s happier. I think that somebody’s being nice to him.'},
+      {id:'oddy.tea',once:true,weight:2,when:pick('redmoon.seventh','tea'),text:'He’s been doing more lately, have you noticed? The quiet one. I think he’s happier. I think somebody’s being nice to him.'},
       {id:'oddy.a',text:'You didn’t see me. …Nobody ever does, dear, I’m not complaining.'}]},
   {id:'clementine',name:'Clementine',job:'Right about everything',at:by(AT.lateRoom,3,.4),face:0.2,look:{model:'heroFRobe',hair:'#33241c',dye:{main:'teal',trim:'snow',metal:'slate'},scale:0.96},
     voice:{pitch:286,sway:0.2,pace:9.2,size:0.88,breath:0.08,buzz:'reed',bounce:0.1},lines:[
@@ -43,7 +43,7 @@ export const GUILDFOLK=[
   {id:'rook',name:'A Very Old Rook',job:'Holds up the roof',at:AT.beam,face:0,head:3.2,when:{any:[{quest:['redmoon.copied','beam']},{quest:['redmoon.copied','wrong']},{quest:['redmoon.copied','asked']}]},look:{model:null,body:'oldRook',scale:.5},
     voice:{pitch:132,sway:0.24,pace:8,size:0.7,breath:0.3,buzz:'reed',bounce:0.14},lines:[
       {id:'rook.wrong',once:true,weight:2,when:pick('redmoon.rook','wrong'),text:'Go away. I’m working.'},
-      {id:'rook.asked',once:true,weight:2,when:pick('redmoon.rook','asked'),text:'It’s a GOOD cushion. Don’t tell them. I told them that it’s adequate.'}]},
+      {id:'rook.asked',once:true,weight:2,when:pick('redmoon.rook','asked'),text:'It’s a GOOD cushion. Don’t tell them. I told them it’s adequate.'}]},
   {id:'grub',name:'Grub',job:'Under the bed',at:by(AT.bumpDoor,3.4,2),face:0.3,when:{not:{quest:['redmoon.nightOff','new']}},look:{model:null,body:'grub',scale:1.5,prop:'strawHat'},
     voice:{pitch:72,sway:0.14,pace:5,size:1.7,breath:0.3,buzz:'round',bounce:0.04},lines:[
       {id:'grub.meet',once:true,weight:2,when:pick('redmoon.grub','meet'),text:'That’s a CLOUD. He told me. They just let it go around loose.'},
@@ -58,12 +58,12 @@ export const GUILDFOLK=[
       {id:'hugo.a',text:'Shh. Listen. …No? You don’t hear it? That’s all right. It isn’t for you.'}]},
   {id:'moll',name:'Moll Fennimore',job:'A ghoul, at the moment',at:AT.marketGate,face:0.5,when:{not:{quest:['redmoon.everybodyOut','new']}},look:{model:'heroFRobe',hair:'#7a2f2a',dye:{main:'snow',trim:'snow',metal:'slate'},scale:1.2,prop:'bedsheet'},
     voice:{pitch:212,sway:0.36,pace:7.4,size:1.06,breath:0.16,buzz:'round',bounce:0.14},lines:[
-      {id:'moll.done',once:true,weight:2,when:{quest:['redmoon.everybodyOut','done']},text:'Doris says that I have to think with my knees! I jumped out at a man yesterday, and he said “Good evening” and then “Oh, very good!” TWO good things! I’ve never had a review like it!'},
+      {id:'moll.done',once:true,weight:2,when:{quest:['redmoon.everybodyOut','done']},text:'Doris says I have to think with my knees! I jumped out at a man yesterday, and he said “Good evening” and then “Oh, very good!” TWO good things! I’ve never had a review like it!'},
       {id:'moll.a',text:'RAAAH! …Was that your foot? I’m so sorry.'}]},
   {id:'edda',name:'Edda',job:'Lives downstairs',at:AT.doorstep,face:0.7,look:{model:'heroF',hair:'#b08a5a',dye:{main:'violet',trim:'snow',metal:'sunGold'},scale:1.14,prop:'umbrella'},
     voice:{pitch:222,sway:0.2,pace:7,size:0.98,breath:0.18,buzz:'round',bounce:0.08},lines:[
       {id:'edda.hello',once:true,weight:2,when:pick('redmoon.goodbye','hello'),text:'We say hello all the time now. When he goes to get the milk, and when he comes back. We’re making up for it.'},
-      {id:'edda.knock',once:true,weight:2,when:pick('redmoon.goodbye','knock'),text:'He knocks every evening. I’ve told him that he can just come in. He says that he likes the part where I open it.'},
+      {id:'edda.knock',once:true,weight:2,when:pick('redmoon.goodbye','knock'),text:'He knocks every evening. I’ve told him he can just come in. He says he likes the part where I open it.'},
       {id:'edda.a',text:'Oh, don’t mind us. We’re just saying goodbye.'}]},
   {id:'joss',name:'Joss',job:'Lives upstairs',at:by(AT.doorstep,1.8,.9),face:-0.8,look:{model:'heroM',hair:'#6a5a4a',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.24},
     voice:{pitch:126,sway:0.14,pace:6.2,size:1.14,breath:0.2,buzz:'round',bounce:0.05},lines:[
@@ -84,7 +84,7 @@ export const GUILDFOLK=[
       {id:'sim.a',text:'I’ve swept.'}]},
   {id:'nan',name:'Nan Brody',job:'Tomatoes',at:[15,58.4],face:0.2,look:{model:'heroF',hair:'#dcd6cc',dye:{main:'ember',trim:'snow',metal:'slate'},scale:1.06,prop:'tomatoes'},
     voice:{pitch:218,sway:0.18,pace:7,size:0.96,breath:0.18,buzz:'reed',bounce:0.07},lines:[
-      {id:'nan.stroke',once:true,weight:2,when:pick('redmoon.oneLetterEnd','stroke'),text:'He says that I wrote NOW. I’d have sworn that I… well. I must have been nicer than I remember.'},
+      {id:'nan.stroke',once:true,weight:2,when:pick('redmoon.oneLetterEnd','stroke'),text:'He says I wrote NOW. I’d have sworn that I… well. I must have been nicer than I remember.'},
       {id:'nan.her',once:true,weight:2,when:pick('redmoon.oneLetterEnd','her'),text:'I told him all about the wedding. It took me four Thursdays. He asked what kind of cake. TWELVE YEARS, and he asks what kind of cake.'},
       {id:'nan.truth',once:true,weight:2,when:pick('redmoon.oneLetterEnd','truth'),text:'He turned up with a gravy boat. With a RIBBON on it. My husband laughed so hard that he had to be helped to a chair.'},
       {id:'nan.a',text:'These ones are for looking at. Those are for eating.'}]},
@@ -118,7 +118,7 @@ export const GUILDFOLK=[
   {id:'barnaby',name:'Barnaby Gill',job:'Only passing',at:AT.barrelCorner,face:-0.6,when:{any:[{quest:['redmoon.twelveMinutes','on']},{quest:['redmoon.twelveMinutes','done']}]},look:{model:'heroM',hair:'#e6e2da',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.12,prop:'lemon'},
     voice:{pitch:140,sway:0.14,pace:6.4,size:1.06,breath:0.24,buzz:'round',bounce:0.08},lines:[
       {id:'barnaby.told',once:true,weight:2,when:pick('redmoon.twelve','told'),text:'She’s asked me what I’d like instead of a lemon. I said, a pear. I’ve been wanting to tell somebody that since I was forty-four.'},
-      {id:'barnaby.hand',once:true,weight:2,when:pick('redmoon.twelve','hand'),text:'I go by the red one. So does she. Don’t tell her that I know. …Do you think that she knows?'},
+      {id:'barnaby.hand',once:true,weight:2,when:pick('redmoon.twelve','hand'),text:'I go by the red one. So does she. Don’t tell her I know. …Do you think she knows?'},
       {id:'barnaby.slow',once:true,weight:2,when:pick('redmoon.twelve','slow'),text:'That clock’s slow again. Isn’t that a stroke of luck?'},
       {id:'barnaby.a',text:'Evening! Only passing.'}]},
   {id:'rosalind',name:'Rosalind Quade',job:'Only passing',at:AT.behindButtons,face:0.6,spots:[{when:pick('redmoon.twelve','told'),at:by(AT.barrelCorner,1.2,.2),face:-.6}],when:{any:[{quest:['redmoon.twelveMinutes','on']},{quest:['redmoon.twelveMinutes','done']}]},look:{model:'heroF',hair:'#d8d2c8',dye:{main:'royal',trim:'snow',metal:'moonsilver'},scale:1.1,prop:'hat'},
@@ -130,7 +130,7 @@ export const GUILDFOLK=[
   {id:'latch',name:'Mr. Latch',job:'Checkroom',at:AT.checkroom,face:0.1,spots:[{when:pick('redmoon.ticket','self'),at:AT.checkBench},{when:pick('redmoon.ticket','told'),at:AT.checkBench}],look:{model:'heroMRobe',hair:'#f4f1ea',dye:{main:'slate',trim:'crimson',metal:'sunGold'},scale:1.06,prop:'ticketBook'},
     voice:{pitch:150,sway:0.1,pace:6,size:1,breath:0.26,buzz:'reed',bounce:0.04},lines:[
       {id:'latch.self',once:true,weight:2,when:pick('redmoon.ticket','self'),text:'She’s got her own system. It’s by color. A lady came in for her umbrella, and Tibby gave her a red one. The lady said it was much nicer than hers.'},
-      {id:'latch.told',once:true,weight:2,when:pick('redmoon.ticket','told'),text:'We go up one step every evening, to get used to it. Tonight we did two. She held my hand. I think she thought that I was holding hers.'},
+      {id:'latch.told',once:true,weight:2,when:pick('redmoon.ticket','told'),text:'We go up one step every evening, to get used to it. Tonight we did two. She held my hand. I think she thought I was holding hers.'},
       {id:'latch.you',once:true,weight:2,when:pick('redmoon.ticket','you'),text:'She came by today, to visit. She rang the bell. She said, “Just looking.” I said, “Take your time, miss.” I had to go in back for a minute.'},
       {id:'latch.done',once:true,weight:2,when:{quest:['redmoon.justForNow','done']},text:'Six thousand and twelve to go. A man picked up a chair this morning. He sat down on it right here, and he didn’t get up for an hour.'},
       {id:'latch.a',text:'Checking in, or picking up? There’s no hurry. There’s really no hurry at all.'}]},
@@ -138,7 +138,7 @@ export const GUILDFOLK=[
     voice:{pitch:318,sway:0.28,pace:8.2,size:0.8,breath:0.1,buzz:'reed',bounce:0.2},lines:[
       {id:'tibby.tooth',once:true,weight:2,when:{quest:['redmoon.justForNow','done'],picked:['redmoon.moon','free']},text:'LOOK! It’s LOOSE! My TOOTH! It’s never done that before! Express, LOOK!'},
       {id:'tibby.hold',once:true,weight:2,when:{quest:['redmoon.justForNow','done'],picked:['redmoon.moon','hold']},text:'I made a mark on the wall, to see if I’m growing. Express is winning.'},
-      {id:'tibby.you',once:true,weight:2,when:pick('redmoon.ticket','you'),text:'Bet says that I can stay for a minute. I told her how long mine are. She said, “I know, sweetheart.”'},
+      {id:'tibby.you',once:true,weight:2,when:pick('redmoon.ticket','you'),text:'Bet says I can stay for a minute. I told her how long mine are. She said, “I know, sweetheart.”'},
       {id:'tibby.self',once:true,weight:2,when:pick('redmoon.ticket','self'),text:'Checking in or picking up? …You don’t have a ticket? That’s okay. What color was it?'},
       {id:'tibby.told',once:true,weight:2,when:pick('redmoon.ticket','told'),text:'That seat’s taken. It’s just for now. …You can have it till she comes.'},
       {id:'tibby.a',text:'You can pet him. He likes it on the edge. He won’t notice till tomorrow.'}]}

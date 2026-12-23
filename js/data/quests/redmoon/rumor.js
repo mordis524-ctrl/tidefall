@@ -52,10 +52,10 @@ export const SCENES=[
    choices:[{text:'When was this?',to:'rum.hazel.when'}]},
   {id:'rum.hazel.when',lines:[{who:'hazel',text:'Two years ago? …I haven’t seen him in the shop since then. I thought he was busy. With his friends.'}]},
   {id:'rum.linnet',lines:[
-    {who:'linnet',text:'I said, “Nobody BAKES like Abel Pinder!” Because it’s TRUE! He gave me a cinnamon thing once, and I nearly fell off the ladder! …Why? What did they think that I said?'}],
+    {who:'linnet',text:'I said, “Nobody BAKES like Abel Pinder!” Because it’s TRUE! He gave me a cinnamon thing once, and I nearly fell off the ladder! …Why? What did they think I said?'}],
    choices:[{text:'(Tell her.)',to:'rum.linnet.oh'}]},
   {id:'rum.linnet.oh',lines:[
-    {who:null,text:'It’s the first time you’ve ever seen her with nothing to say. She counts back on her fingers. Two years. She sits down on her ladder.'},
+    {who:null,text:'Linnet opens her mouth, and nothing comes out. She counts back on her fingers. Two years. She sits down on her ladder.'},
     {who:'linnet',text:'That was ME?'}]},
   {id:'rum.tell',lines:[
     {who:'rumor',text:'HAVE YOU HEARD? ABEL PINDER ATE A CUSTOMER! NOBODY LIKES…'}],

@@ -11,12 +11,12 @@ export const QUEST={
     start:{note:'Lull has fallen asleep on her bench, with a drawer on her lap.',at:'lull',talk:'space.drawer',next:'edda'},
     edda:{note:'The note says, “Ask the candle maker’s neighbor.” That’s Edda, at the west end of Upper Row.',at:'edda',talk:'space.edda',next:'shop'},
     shop:{note:'Look at the candle maker’s old shop, across the street.',at:AT.candleShop,talk:'space.shop',next:'lull'},
-    lull:{note:'Lull’s awake. She knows that you’ve read it.',at:'lull',talk:'space.lull',next:[{when:cake,to:'cake'},{when:self,to:'self'},{to:'open'}]}
+    lull:{note:'Lull’s awake. She knows you’ve read it.',at:'lull',talk:'space.lull',next:[{when:cake,to:'cake'},{when:self,to:'self'},{to:'open'}]}
   },
   end:{
     cake:{memory:'Lull said, “I miss him like,” and you said, “cake.” It was the right word. It was always the right word.',reward:{gold:130,xp:600}},
     self:{memory:'You didn’t say anything. Lull finished a sentence by herself. It was a short one.',reward:{gold:130,xp:600}},
-    open:{memory:'You told Lull that the space was full, and that you liked it there. She says that she’ll keep it open.',reward:{gold:130,xp:600}}
+    open:{memory:'You told Lull that the space was full, and that you liked it there. She says she’ll keep it open.',reward:{gold:130,xp:600}}
   },
   trace:'The candle maker’s shop on Upper Row is lit. cake: in its window stands a cake with one candle, a new one every evening. self: in its window hangs a sign with a whole sentence on it, OPEN UNTIL I’M TIRED. open: two chairs by the window, close together. For whoever writes her lines later: after `self`, Lull finishes about one sentence in three.'
 };
@@ -51,13 +51,13 @@ export const SCENES=[
   {id:'space.lull.what',lines:[
     {who:'lull',text:'It was nothing. It was about the shutters. I said, “Bram, would you please.” And there wasn’t any'},
     {who:null,text:'The gardens are very quiet. She’s looking at her plate.'},
-    {who:'lull',text:'It’s nine years. I leave the door open for him at the end of everything I say. I know that he won’t. I just miss him like'}],
+    {who:'lull',text:'It’s nine years. I leave the door open for him at the end of everything I say. I know he won’t. I just miss him like'}],
    choices:[
     {text:'“…cake.”',do:{pick:[L,'cake']},to:'space.do.cake'},
     {text:'(Say nothing. Let her get there.)',do:{pick:[L,'self']},to:'space.do.self'},
     {text:'I’ve liked it, in the space. I’d like to stay.',do:{pick:[L,'open']},to:'space.do.open'}]},
   {id:'space.do.cake',lines:[
-    {who:null,text:'For a moment you think that you’ve done something terrible.'},
+    {who:null,text:'For a moment you think you’ve done something terrible.'},
     {who:null,text:'Then there’s a noise. It’s enormous. It goes off over the gardens like a flock of birds. It takes you a while to understand that it’s her. She’s laughing. She can’t stand up. She has to hold on to your sleeve.'},
     {who:'lull',text:'It IS! It’s EXACTLY like cake!'}]},
   {id:'space.do.self',lines:[

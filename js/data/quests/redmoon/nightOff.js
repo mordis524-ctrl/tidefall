@@ -64,13 +64,13 @@ export const SCENES=[
     {who:null,text:'You crawl out, and open the window. On one side of it there’s an old man in a nightshirt. On the other side there’s Grub, with his bucket.'},
     {who:'hugo',text:'…You’re smaller than you sound.'},
     {who:'grub',text:'You’re TALLER.'},
-    {who:null,text:'Neither one knows what to do with his hands. Then Hugo Penn holds up the corner of the blanket. “It’s damp out there,” he says. “Come in. Watch the rug.”'}]},
+    {who:null,text:'They look at each other’s feet. Only one of them is wearing slippers. Then Hugo Penn holds up the corner of the blanket. “It’s damp out there,” he says. “Come in. Watch the rug.”'}]},
   {id:'grub.do.cover',lines:[
     {who:'hugo',text:'A cold! I KNEW it. He’s been sniffing since Tuesday. I should have closed that window.'},
     {who:null,text:'He goes back to sleep in the end. You breathe until your ears ring. Toward the end of the night, a wrinkled hand comes down over the edge of the bed, and leaves a paper bag there. It’s cough drops.'}]},
   {id:'grub.do.told',lines:[
     {who:'hugo',text:'A night OFF? But he can… has he never… Sixty-six YEARS?'},
-    {who:null,text:'The bed shakes. You’re afraid that he’s upset. He’s laughing.'},
+    {who:null,text:'The bed shakes. You’re afraid he’s upset. He’s laughing.'},
     {who:'hugo',text:'I’ve been lying here all this time, thinking that he needed ME.'}]},
   {id:'grub.after',lines:[
     {who:'grub',when:meet,text:'He’s got a CHAIR for me. He had it made. We sit in the window. He tells me what everything is. That’s a chimney. Did you know? I only ever knew the floor.'},

@@ -5,14 +5,15 @@
 //   carry    the thing you take along from this floor. You need them all on the twelfth.
 //   rules    plain words, in the order to build them. Numbers are first guesses.
 // For the whole tower: you keep your floor when you leave. A floor without a fight can't be lost. Every floor has a window, and your island gets smaller in it.
-// Every floor has something for a second player to do. Not written yet: 2, 5, 7, 8, 11 (docs: the design is with the lead).
+// Every floor has something for a second player to do. What stands where: rooms.js. Not written yet: 2, 5, 8, 11.
 export const FLOORS=[
   {n:0,id:'foot',name:'The Foot of It',keeper:'sill',kind:'rest',line:'A ledger, a kettle, and a pile of stones',
-    talk:{first:'tower.foot',again:'tower.foot.again',letter:'tower.foot.letter',finished:'tower.foot.top'},signals:['stone','cookie'],carry:'stone',
+    talk:{first:'tower.foot',again:'tower.foot.again',down:['tower.foot.down1','tower.foot.down3','tower.foot.down4','tower.foot.down7','tower.foot.down9','tower.foot.down10'],letter:'tower.foot.letter',finished:'tower.foot.top'},signals:['stone','cookie'],carry:'stone',
     rules:[
       'Mrs. Sill sits at a small table at the door, outside. The first talk ends with a stone in your arms: signal `stone`. You carry it on your back from then on, and everybody can see it.',
       'The choice about the name on the stone is kept for good (tower.stone: mine, other or blank). It’s used at the very top, and on the wall that other players walk past.',
       'Signal `cookie`: something is put in your pocket. It isn’t in the bag and nobody mentions it. It’s for floor 6.',
+      '`down` has one short scene for the first time you come back from a floor (1, 3, 4, 7, 9, 10, in that order). For floor 6 it’s `letter`. If you did several floors at once, only the highest one.',
       '`letter` opens once, if you come back down after floor 6 with the answer. `finished` opens once, after floor 12.'],
     trace:'From far away the tower looks finished. From close up you see that every stone has a name scratched into it.'},
 
@@ -49,7 +50,7 @@ export const FLOORS=[
     signals:['take','asked'],carry:'cake',
     rules:[
       'One big warm room, no fight. Forty monsters: seven who talk (`guests`), the cook, and thirty-two who each have one line (MURMURS in party.js) that floats up when you brush past.',
-      'Talk to the cook. He bakes one cake every year for a birthday that he wrote on the calendar, and he can’t read his own writing: he doesn’t know whose it is. Nobody else knows, either. Everyone thinks that somebody else does.',
+      'Talk to the cook. He bakes one cake every year for a birthday that he wrote on the calendar, and he can’t read his own writing: he doesn’t know whose it is. Nobody else knows, either. Everyone thinks somebody else does.',
       'You may talk about anything but that. Every guest has the answer “Is it your birthday?” in the list, and it’s a trap: the whole room gasps, the music stops, one candle goes out (signal `asked`, scene `asked`). The reason is said by the cook: whoever it is would find out that they’d been forgotten.',
       'Eight candles, one minute each. The clock starts when you pick up the cake for the first time (signal `take`), not before. So you can look around as long as you like.',
       'You carry the cake with both hands and walk. If you run or jump, a candle goes out. Set it down in front of somebody: that’s your answer. A wrong one costs a candle and gets a line (scene `wrong.` + the id, or `wrong.any` for the other thirty-two).',
@@ -73,6 +74,19 @@ export const FLOORS=[
       'You take one board of the bench along. He’s been meaning to fix that one.'],
     trace:'On later visits he’s added a cushion where you sat.'},
 
+  {n:7,id:'downhill',name:'Downhill',keeper:'anatole',kind:'fight',line:'The floor is a tray, and somebody’s carrying it',
+    talk:{enter:'tower.tray',flights:['tower.tray.one','tower.tray.two','tower.tray.three'],spilled:'tower.tray.spilled',won:'tower.tray.won',again:'tower.tray.again'},signals:['begin'],carry:null,
+    rules:[
+      'You’re standing on a silver tray, 24 m across. Underneath, somebody enormous is carrying it up the stairs on one hand. You only ever see his fingertips at the edge, and you hear him breathing.',
+      'The tray tips toward whatever’s heavy. Everything that isn’t you slides that way: enemies, sugar, the teapot. What you knock over slides, too, and piles up at the bottom, and that makes it worse. The numbers: TRAY in rooms.js.',
+      'Four flights of stairs, forty seconds each. Between two of them he stops for five seconds, gets his breath, and says something (`flights`).',
+      'Fight on the high side. What you beat stays there as a weight and pulls the tray back. What you knock over the rim weighs nothing anymore.',
+      'Each flight has its own guests: 1 peas, 2 peas and two dumplings, 3 one leftover and peas, 4 everything, and the stairs turn: the tray leans a little by itself, first left, then right.',
+      'If it’s tipped all the way for three seconds, everything slides off. You land in a napkin and only that flight starts over (scene `spilled`).',
+      'At the top he puts the tray down, very gently, in front of the door to the next floor. Table nine.',
+      'You take nothing along from here. He gives you the bill.'],
+    trace:'On later visits there’s a small chair on the tray, screwed down.'},
+
   {n:9,id:'understudy',name:'The Understudy',keeper:'understudy',kind:'fight',line:'It knows all of your lines',
     talk:{enter:'tower.study',half:'tower.study.half',won:'tower.study.won',lost:'tower.study.lost'},signals:['begin','dance'],carry:'glove',
     rules:[
@@ -89,7 +103,7 @@ export const FLOORS=[
   {n:10,id:'no',name:'No',keeper:'no',kind:'door',line:'A door with one word on it',
     talk:{enter:'tower.no',pushed:'tower.no.pushed',minded:'tower.no.minded',stayed:'tower.no.stayed',waited:'tower.no.waited',broke:'tower.no.broke',picked:'tower.no.picked',board:'tower.no.board'},signals:['pushed','minded','stayed','picked'],carry:'no',
     rules:[
-      'A small landing and a big black door. In the middle of it hangs a brass sign: NO. It only ever says that one word, but it says it in many ways. Record at least eight.',
+      'A bare gray room and a big black door. In the middle of it hangs a brass sign: NO. It only ever says that one word, but it says it in many ways. Record at least eight.',
       'SIX WAYS THROUGH, and all of them are fine. BREAK it: it has a great deal of health and doesn’t fight back, about three minutes of hitting. It says “No” at every tenth blow, more and more quietly. PICK it: only offered to rogues and the Unmissed. ASK the question to which “No” is the right answer (signal `minded`). Find out that it was never locked, and PUSH (signal `pushed`). STAY with it (signal `stayed`). WAIT: stand still for three minutes without a word or a blow.',
       'The talk is a list of questions. Every answer is “No.” Two of the questions are the way in.',
       'Behind it: a tiny room with a chair and a chalkboard, and on it, in strokes of chalk, how everybody before you got through. Real numbers from all players, when the server can do it. Until then, the numbers in js/data/tower/talk.js.',
@@ -100,7 +114,7 @@ export const FLOORS=[
   {n:12,id:'stair',name:'The Last Stair',keeper:'bristle',kind:'build',line:'It isn’t there',
     talk:{enter:'tower.stair',stone:'tower.stair.stone',short:'tower.stair.short',top:'tower.top',mine:'tower.top.name'},signals:['wiped','lay'],carry:null,
     rules:[
-      'No walls anymore, only wind. The stairs stop in the air. Seven steps higher you can see the top. You have six things from the floors, and your stone.',
+      'No walls anymore, only wind. The floor stops, and 14 m further on it starts again, a bit higher. In between there are seven places for a step (`steps` in rooms.js, each 30 cm higher than the last). You have six things from the floors, and your stone.',
       'You put a thing down in the air, and it stays there and becomes a step. Any order, but each one behaves as it did below. THE MAT: soft, safe, you can rest on it. THE SIGN “IT’S TRUE”: looks solid and isn’t. It holds only while nobody’s looking at it, so walk over it backward. THE CAKE: holds once. THE PLANK: long, reaches over a gap, and sags in the middle. THE GLOVE: holds out its hand and pulls you up, if you use a skill that you haven’t used in this tower yet. THE “NO”: doesn’t want to. Stand in front of it and wait, and then it does.',
       'Gusts every seven seconds, always from the same side, with leaves that show them half a second early. If you fall, you land on the last whole stair. Nothing’s lost, and the things come back to you.',
       'After six steps it’s one short. That’s always so. You can use your stone as the seventh, and then you’d have nothing to lay at the top: scene `stone` opens and lets you take it back.',

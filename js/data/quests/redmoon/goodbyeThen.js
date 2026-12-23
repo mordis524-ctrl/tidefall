@@ -55,7 +55,7 @@ export const SCENES=[
     {who:null,text:'It’s very quiet. A pigeon that’s been living on his shoulder decides that it’s time to move on.'}],
    choices:[{text:'(Give them a moment.)',to:'bye.both.three'}]},
   {id:'bye.both.three',lines:[
-    {who:'edda',text:'Three YEARS? You mean that I’ve been standing out here for…'},
+    {who:'edda',text:'Three YEARS? You mean I’ve been standing out here for…'},
     {who:'joss',text:'I thought you were so brave about it.'},
     {who:'edda',text:'I thought you’d miss me.'},
     {who:'joss',text:'I DID.'}],
@@ -65,7 +65,7 @@ export const SCENES=[
   {id:'bye.do.hello',lines:[
     {who:'joss',text:'…Hello.'},
     {who:'edda',text:'Hello! I’m Edda.'},
-    {who:null,text:'He says his name. It turns out they’d never got that far. Then she says, “Well, don’t let me keep you,” out of habit, and claps both hands over her mouth, and they laugh until they have to sit down on the step.'}]},
+    {who:null,text:'He says his name. It turns out they’d never gotten that far. Then she says, “Well, don’t let me keep you,” out of habit, and claps both hands over her mouth, and they laugh until they have to sit down on the step.'}]},
   {id:'bye.do.knock',lines:[
     {who:null,text:'She goes in. He goes up. Two doors shut. The street looks very bare. You wait.'},
     {who:null,text:'Nine minutes. Then there are feet on the stairs, coming down much too fast, and a knock. The door’s open before he’s finished it. She was standing right behind it, with her coat on.'}]},

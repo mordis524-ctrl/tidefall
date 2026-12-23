@@ -24,7 +24,7 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'twelve.pim',lines:[
-    {who:'pim',text:'You know the market clock? It’s been twelve minutes slow for SIXTY YEARS! Not anymore! I did it last night! With a ladder! Nobody knows that it was me!'},
+    {who:'pim',text:'You know the market clock? It’s been twelve minutes slow for SIXTY YEARS! Not anymore! I did it last night! With a ladder! Nobody knows it was me!'},
     {who:null,text:'From down the hill comes some shouting, then a bell, then a crash, and then the sound of a great many lemons.'},
     {who:'pim',text:'…I think they’ve noticed.'}],
    choices:[
@@ -45,7 +45,7 @@ export const SCENES=[
     {text:'Do you like lemons?',to:'twelve.him.no'}]},
   {id:'twelve.him.no',lines:[{who:'barnaby',text:'Can’t stand them.'}],next:'twelve.him.lady'},
   {id:'twelve.him.lady',lines:[
-    {who:'barnaby',text:'There’s a lady who’s often here. Pure chance. She goes by that clock, you see. She’s never noticed that it’s slow, and I wouldn’t want to embarrass her. So I leave the house twelve minutes late.'},
+    {who:'barnaby',text:'There’s a lady who’s often here. Pure chance. She goes by that clock, you see. She’s never noticed it’s slow, and I wouldn’t want to embarrass her. So I leave the house twelve minutes late.'},
     {who:'barnaby',text:'Then tonight I looked up, and it was right. So I ran. I haven’t run since I was fifty. I was here at seven sharp, and she wasn’t. …Well. Thirty-one years. It’s a good long time to be lucky.'}]},
   {id:'twelve.her',lines:[
     {who:null,text:'She’s standing behind the button stall, with her hat on very straight, watching the corner. When she sees you, she starts looking at buttons.'},
@@ -61,7 +61,7 @@ export const SCENES=[
     {who:null,text:'It smells of oil and pigeons up here. The gears are clean, and they shine. He’s done lovely work. On the floor, where he must have swept it, there’s a wad of paper with the teeth of a gear in it.'}],
    choices:[{text:'(Unfold it.)',to:'twelve.clock.note'}]},
   {id:'twelve.clock.note',lines:[
-    {who:null,text:'“Please leave this in. My Annie has a bad hip, and it takes her twelve minutes to get down the stairs. She thinks that she’s always been on time. H. Tacker, Good as New.”'},
+    {who:null,text:'“Please leave this in. My Annie has a bad hip, and it takes her twelve minutes to get down the stairs. She thinks she’s always been on time. H. Tacker, Good as New.”'},
     {who:null,text:'Down in the square, an old man goes around a corner to the left. An old woman comes out on the right.'}],
    choices:[
     {text:'(Put the paper back.)',do:{pick:[T,'slow']},to:'twelve.do.slow'},
@@ -71,7 +71,7 @@ export const SCENES=[
     {who:null,text:'You push it in between the teeth, right where it was. The clock coughs. It thinks about it for twelve minutes, and then it goes on.'},
     {who:null,text:'By then it’s seven again, or close enough. Somebody comes around the corner. “Fancy THAT!” she says. She’s very good. You’d never know.'}]},
   {id:'twelve.do.told',lines:[
-    {who:null,text:'You catch one of them by the sleeve, and wait for the other one. “She knows that it’s slow,” you tell him. “And he knows,” you tell her. “You’ve both always known.”'},
+    {who:null,text:'You catch one of them by the sleeve, and wait for the other one. “She knows it’s slow,” you tell him. “And he knows,” you tell her. “You’ve both always known.”'},
     {who:'rosalind',text:'Thirty-one YEARS? I stood behind those buttons for TWELVE MINUTES, every single…'},
     {who:'barnaby',text:'I was standing behind the bread.'},
     {who:null,text:'They look at the place behind the buttons, and the place behind the bread. They’re about ten feet apart.'}]},
@@ -81,13 +81,13 @@ export const SCENES=[
     {who:null,text:'When the red one gets to seven, two people come around two corners. Both of them look up first. Then they’re surprised.'}]},
   {id:'twelve.end',lines:[
     {who:null,text:'Pim reads it. He reads it again, with his lips moving.'},
-    {who:'pim',text:'That’s Grandpa’s writing. That’s GRANDMA. …I thought it was trash! I thought that it had just got STUCK in there!'}],
+    {who:'pim',text:'That’s Grandpa’s writing. That’s GRANDMA. …I thought it was trash! I thought it had just gotten STUCK in there!'}],
    choices:[
     {text:'Anybody would have.',to:'twelve.end.how'},
     {text:'She never knew?',to:'twelve.end.knew'}]},
-  {id:'twelve.end.knew',lines:[{who:'pim',text:'She used to tell people that she’d never been late in her LIFE. She was so proud of it. And he’d always go and look out of the window.'}],next:'twelve.end.how'},
+  {id:'twelve.end.knew',lines:[{who:'pim',text:'She used to tell people she’d never been late in her LIFE. She was so proud of it. And he’d always go and look out the window.'}],next:'twelve.end.how'},
   {id:'twelve.end.how',lines:[
-    {who:'pim',text:'But how do you KNOW? You look at a thing, and it’s broken. How do you know if it’s just broken, or if somebody did that because they loved somebody?'},
+    {who:'pim',text:'But how do you KNOW? You look at a thing, and it’s broken. How do you know if it’s just broken, or if it’s… somebody’s?'},
     {who:null,text:'You don’t know, either. He gets out a board, and a brush, and sits down in front of it. After an hour he hasn’t painted anything. He puts the board up on the shelf, for when he’s worked it out.'}]}
 ];
 export const CHOICES={[T]:{answers:['slow','told','hand'],at:'twelve.clock.note'}};

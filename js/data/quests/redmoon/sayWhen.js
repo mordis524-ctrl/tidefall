@@ -31,7 +31,7 @@ export const QUEST={
 export const SCENES=[
   {id:'when.crane',lines:[
     {who:null,text:'The whole city is out on the Steps. It’s four thousand people, from the gate to the harbor, and nobody’s selling anything.'},
-    {who:'crane',text:'It’s down to a few threads. Marl and Jo have been at that knot since the last bell. It won’t come undone. They say that it moves when they aren’t looking.'},
+    {who:'crane',text:'It’s down to a few threads. Marl and Jo have been at that knot since the last bell. It won’t come undone. They say it moves when they aren’t looking.'},
     {who:'crane',text:'I’m not ready. I thought that one of us ought to say so.'}],
    choices:[
     {text:'Neither am I.',to:'when.crane.go'},
@@ -83,7 +83,7 @@ export const SCENES=[
     {text:'She’s leaving it up to us.',to:'when.ask.us'}]},
   {id:'when.ask.us',lines:[
     {who:'bet',text:'Then you say it. Whichever it is. We’ll do it right this time. All of us will.'},
-    {who:'crane',text:'I’d like to say that I agree with Bet Lowe. I’ve never said it before. It’s not as bad as I thought.'}],
+    {who:'crane',text:'I’d like to say I agree with Bet Lowe. I’ve never said it before. It’s not as bad as I thought.'}],
    choices:[
     {text:'Let her go.',do:{pick:[M,'free']},to:'when.ask.free'},
     {text:'Hold on. But this time, do it right.',do:{pick:[M,'hold']},to:'when.ask.hold'}]},
@@ -149,7 +149,7 @@ export const SCENES=[
   {id:'when.hold.ask',lines:[
     {who:'crane',text:'You don’t have to stay. I want to say that first. …We’d like it if you did. If you’d like to.'},
     {who:null,text:'She says it out loud, in front of everybody she’s ever known. Her voice goes up at the end, like a girl’s.'},
-    {who:null,text:'Nothing. The rope hangs there in its silly bow. The moon could go. All of you can see that she could go.'}],
+    {who:null,text:'Nothing. The rope hangs there in its silly bow. The moon could go. All of you can see she could go.'}],
    choices:[
     {text:'(Wait.)',to:'when.hold.squeeze'}]},
   {id:'when.hold.squeeze',lines:[
@@ -173,7 +173,7 @@ export const SCENES=[
 
   // ---- the bell ----
   {id:'when.bell',lines:[
-    {who:'crane',text:'There’s one more thing. We used the bell’s own rope, that night. The first bit of it was hers. She ought to have it back.'},
+    {who:'crane',text:'There’s one more thing. We used the bell’s own rope, that night. The first piece of it was hers. She ought to have it back.'},
     {who:null,text:'Jo has put it up already. It hangs down from that enormous bell, a little short, a little faded, swinging.'}],
    choices:[
     {text:'You do it, Ottavia.',do:{pick:['redmoon.bell','crane']},to:'when.bell.ring'},

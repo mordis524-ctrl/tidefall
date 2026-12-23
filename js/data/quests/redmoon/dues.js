@@ -30,8 +30,8 @@ export const SCENES=[
     {text:'Send it with the dues book.',do:{stay:true}}]},
   {id:'dues.agnes.where',lines:[{who:'agnes',text:'“The gorge, third arch.” That’s the aqueduct. He must be living under it. Ask him if he’s all right. Ask him if it’s something we said.'}]},
   {id:'dues.count',lines:[
-    {who:null,text:'You’ve never looked at it from down here. Arch after arch after arch. There are people under one of them. They’ve got a table out, and washing on a line. It’s cool, and there’s some nice shade, even from the moon.'},
-    {who:null,text:'You count. The plan on the toll house wall says that there are nine. You count again.'}],
+    {who:null,text:'You’ve never looked at it from down here. Arch after arch after arch. There are people under one of them. They’ve got a table out, and laundry on a line. It’s cool, and there’s some nice shade, even from the moon.'},
+    {who:null,text:'You count. The plan on the toll house wall says there are nine. You count again.'}],
    choices:[
     {text:'“…Ten.”',to:'dues.count.ten'},
     {text:'(Look for the third one.)',to:'dues.count.ten'}]},
@@ -50,7 +50,7 @@ export const SCENES=[
   {id:'dues.arch.door',lines:[
     {who:'larch',text:'I went once. I walked over at night, when they were asleep. I looked at the door.'},
     {who:null,text:'You think of the red door at the harbor. It’s about as high as his ankle.'},
-    {who:'larch',text:'I put the money through the mail slot, and I came back. It’s fine. It’s nice to know that they’re in there. Is that a CAKE?'}],
+    {who:'larch',text:'I put the money through the mail slot, and I came back. It’s fine. It’s nice to know they’re in there. Is that a CAKE?'}],
    choices:[
     {text:'(I’ll bring the meeting to you.)',do:{pick:[D,'meeting']},to:'dues.do.meeting'},
     {text:'(Go and talk to the people at the table.)',do:{pick:[D,'told']},to:'dues.do.told'},
@@ -65,11 +65,11 @@ export const SCENES=[
     {who:'larch',text:'Only a little. You had such a nice dress.'}]},
   {id:'dues.do.secret',lines:[
     {who:null,text:'It takes you half an hour to get up there. You sit on top of him, with your legs hanging down. You give him his half, and it’s gone before you see where it went.'},
-    {who:'larch',text:'Lemon! …It’s my first one. Don’t tell them that I’m crying. They’ll think there’s a leak.'}]},
+    {who:'larch',text:'Lemon! …It’s my first one. Don’t tell them I’m crying. They’ll think there’s a leak.'}]},
   {id:'dues.end',lines:[
     {who:'agnes',when:meeting,text:'Point one, he’s asked for the minutes. ALL of the minutes. Point two, he’s offered to hold the door. Point three, we don’t have a door that… Point four, we’re thinking about it.'},
     {who:'agnes',when:told,text:'They’ve sent us a LETTER. The people in the gorge. They want to know what he likes. They’re putting up an awning, so that HE’S got some shade. I’ve got nothing to complain about. I don’t know what to do.'},
-    {who:'agnes',when:{not:{any:[meeting,told]}},text:'He’s all right? And it’s nothing that we said? …You’ve got frosting on your ear. Hm. I won’t ask. But if you ever see him again, say that member number one says hello.'},
+    {who:'agnes',when:{not:{any:[meeting,told]}},text:'He’s all right? And it’s nothing we said? …You’ve got frosting on your ear. Hm. I won’t ask. But if you ever see him again, say that member number one says hello.'},
     {who:'doris',text:'Did he like it, dear? I’ll make him a bigger one next year. How big IS he?'}]}
 ];
 export const CHOICES={[D]:{answers:['meeting','told','secret'],at:'dues.arch.door'}};

@@ -8,7 +8,7 @@ export const QUEST={
   tale:'He’s ten. He’s small for his age. He’s about the size of a barn.',
   needs:{},
   steps:{
-    start:{note:'A tiny old woman on the moor can’t lift a bucket. She’s making sure that everybody knows it.',at:'ida',talk:'tobb.ida',next:'window'},
+    start:{note:'A tiny old woman on the moor can’t lift a bucket. She’s making sure everybody knows it.',at:'ida',talk:'tobb.ida',next:'window'},
     window:{note:'Talk to Tobb. He’s at the window. He’s most of the window.',at:'tobb',talk:'tobb.window',next:'say'},
     say:{note:'Ida Tobb wants to know what he said.',at:'ida',talk:'tobb.say',next:[{when:truth,to:'truth'},{when:send,to:'send'},{to:'stay'}]}
   },
@@ -38,7 +38,7 @@ export const SCENES=[
     {text:'Does he want to stay in?',to:'tobb.want'},
     {text:'I hope your back gets better.',do:{stay:true}}]},
   {id:'tobb.want',lines:[
-    {who:'ida',text:'He looks out of that window all night. …You talk to him. I can’t ask. He’d take one look at me and be nice.'}]},
+    {who:'ida',text:'He looks out that window all night. …You talk to him. I can’t ask. He’d take one look at me and be nice.'}]},
 
   {id:'tobb.window',lines:[
     {who:null,text:'There’s an eye in the window. It’s just about the same size as the window.'},
@@ -87,6 +87,6 @@ export const SCENES=[
     {who:null,text:'The door’s wide enough, just barely. She waves until he’s over the hill. Then she puts the bucket down, and holds on to her back with both hands, and it isn’t for anybody.'}]},
   {id:'tobb.stay',lines:[
     {who:'ida',text:'Does he? He does. Good. …He’s a good boy. I’d better have a knee tomorrow, then.'},
-    {who:null,text:'That evening there’s a candle in the window. You can hear them in there, washing up. They’re both being very careful, and they’re both talking about the weather.'}]}
+    {who:null,text:'That evening there’s a candle in the window. You can hear them in there, doing the dishes. They’re both being very careful, and they’re both talking about the weather.'}]}
 ];
 export const CHOICES={[T]:{answers:['truth','send','stay'],at:'tobb.say'}};
