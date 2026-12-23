@@ -36,7 +36,7 @@ fresh();seed(7)
 y=0
 for i,(p,v,w) in enumerate((('clay',.45,.44),('sea',.45,.4),('leaf',.55,.42),('brass',.6,.34))):
     with place((-.06+J(.03),y,J(.02)),turn=J(.3)):
-        rock((0,0,0),(w,.075,.3),'paint',p,v,.012,reg='cloth',jit=.004);rock((.012,.012,.008),(w,.05,.29),'paint','cream',.8,.004,jit=0)
+        rock((0,0,0),(w,.075,.3),'paint',p,v,.012,reg='plain',jit=.004);rock((.012,.012,.008),(w,.05,.29),'paint','cream',.8,.004,jit=0)
     y+=.078
 with place((.24,0,.1),turn=.4):   # one open on a drawing of the moon
     add([(-.2,.03,.13),(0,.06,.13),(0,.06,-.13),(-.2,.03,-.13)],'paint',tint('cream',.9),reg='plain');add([(0,.06,.13),(.2,.03,.13),(.2,.03,-.13),(0,.06,-.13)],'paint',tint('cream',.8),reg='plain')

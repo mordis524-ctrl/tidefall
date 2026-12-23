@@ -196,7 +196,7 @@ def glow():
     A=np.zeros((256,512,3),np.float32)
     def grad(w,h,cx,cy,rx,ry):
         yy,xx=np.mgrid[:h,:w];q=np.clip(np.hypot((xx/w-cx)/rx,(yy/h-cy)/ry),0,1)
-        st=np.array([[255,232,150],[255,196,88],[250,146,44],[214,84,28],[130,34,34]],float);t=np.linspace(0,1,5)
+        st=np.array([[255,214,112],[255,176,62],[246,126,34],[206,74,26],[124,30,34]],float);t=np.linspace(0,1,5)
         return np.dstack([np.interp(q,t,st[:,c]) for c in range(3)])
     A[:,0:128]=grad(128,256,.5,.62,.72,.66);A[:,128:256]=grad(128,256,.45,.6,.8,.72);A[:,256:384]=grad(128,256,.5,.55,.72,.62)
     A[0:128,384:512]=grad(128,128,.5,.55,.68,.68);A[128:,384:512]=grad(128,128,.5,.5,1.3,1.3)

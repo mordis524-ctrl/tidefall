@@ -24,7 +24,7 @@ export function nearLamps(all, x, z) {
   stairLight.lamps.value.forEach((v, i) => near[i] ? v.set(...near[i][0], 1) : v.set(0, -99, 0, 0));
 }
 const loader = new GLTFLoader(), files = new Map(), pictures = new Map(), mats = new Map();
-const PARTS = { flower: 'flowers', leaf: 'leaves', cloth: 'cloth' };
+const PARTS = { flower: 'flowers', leaf: 'leaves', cloth: 'awning' };   // not 'cloth': the zone paint would sway only the colored stripes
 
 // One texture per picture, whatever the number of files that use it.
 function shared(t) {
@@ -58,13 +58,18 @@ function make(src, colors) {
   } else {
     m = toonOf(src).clone(); m.map = map;
     if (typeof pick === 'string') m.color.set(pick);
-    if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.25; m.color.set('#241208'); }
+    if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
     const wet = name === 'wet';
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
-      sh.vertexShader = 'varying vec3 kitP;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+      sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+        #ifdef USE_MAP   // whatever is painted with the cloth part of the picture moves in the wind, all stripes together
+          vec3 kitC = (modelMatrix * vec4(transformed, 1.)).xyz;
+          float kitH = step(.75, uv.x) * step(.25, uv.y) * step(uv.y, .5) * clamp(position.y - 1.3, 0., 1.);
+          transformed.z += kitH * .035 * sin(kitTime * 1.7 + kitC.x * 1.3); transformed.y += kitH * .018 * sin(kitTime * 2.3 + kitC.x * 2.1 + kitC.z);
+        #endif
         vec4 kitQ = vec4(transformed, 1.);
         #ifdef USE_INSTANCING
           kitQ = instanceMatrix * kitQ;
