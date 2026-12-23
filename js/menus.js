@@ -88,7 +88,7 @@ function openCreate() {
 }
 function secondHair() {
   const name = MODELS[formOf(draft).model]?.hair2;
-  $('cHair2Name').textContent = name || ''; $('cHair2Name').hidden = $('cHair2').hidden = !name;
+  $('cHair2Name').textContent = name || ''; $('cHair2Name').style.display = $('cHair2').style.display = name ? '' : 'none';
   if (!name) draft.hair2 = null;
 }
 function hairRow(hb, key) {
