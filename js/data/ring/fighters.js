@@ -17,7 +17,7 @@ export const FIGHTERS=[
     card:['Somebody entered a goat by mistake in the spring.','He’s won eleven. Nobody has managed to get him out.'],
     how:'He runs straight, and he doesn’t brake. The wall does.',
     colors:['#fff0cf','#5a3a1c'],says:{start:'…',hit:['Mehh.','MEHHH!'],hurt:['Meh?','…Mehh.'],won:'Mehhh.',lost:'(He’s eating the bell.)'},
-    blow:{charge:.12,kick:.1},title:'Friend of Humphrey'},
+    blow:{charge:.095,kick:.08},title:'Friend of Humphrey'},
   {id:'pinn',short:'Ottoline',name:'Ottoline Pinn',called:'Has Your Measurements',bells:2,hits:160,size:.85,height:2.6,pace:3.6,near:6.4,
     card:['She made every coat in this room, and she remembers every one.','You’ve put on a little, she says. She’d like to take you in.'],
     how:'Watch the red thread. When she pulls it tight, don’t be standing on it.',

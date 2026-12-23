@@ -15,7 +15,7 @@ export const RULES=[
   {id:'feet',name:'Feet on the Floor',text:'Nobody rolls. And they have to warn you longer.',sign:'Feet on the floor',mod:{roll:false,warn:1.4},who:['peg','quick'],art:'foot'},
   {id:'lemon',name:'Lemons',text:'The crowd is allowed to throw lemons. They aren’t good at it, so watch your head. So will they.',sign:'Mind the lemons',mod:{lemons:.85},who:['goat','peg'],art:'lemon'},
   {id:'rope',name:'Tied Together',text:'One red rope, both ends taken. Nobody gets farther away than it reaches.',sign:'Tied together',mod:{rope:4.6},who:['bollard','pinn'],art:'rope'},
-  {id:'swap',name:'Fair Trade',text:'Every ten seconds the gong rings, and you two trade health.',sign:'The gong trades your health',mod:{swap:10},who:['nobody','quick'],art:'swap'},
+  {id:'swap',name:'Fair Trade',text:'Every twelve seconds the gong rings, and you two trade health.',sign:'The gong trades your health',mod:{swap:12},who:['nobody','quick'],art:'swap'},
 ];
 export const RULE=Object.fromEntries(RULES.map(r=>[r.id,r]));
 export const PLAIN={pace:1,hurt:1,potions:true,roll:true,one:false,ring:9,wet:false,dark:false,lemons:0,rope:0,swap:0,backward:false,warn:1};
