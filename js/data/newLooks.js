@@ -28,7 +28,7 @@ export const NEW = {
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
   // places
-  groveTree: false,     // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). OFF: scored 8.7, the rule is 9. See them with &new=groveTree
+  groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)

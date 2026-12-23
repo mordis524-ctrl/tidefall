@@ -2,7 +2,7 @@
 
 ## 2026-12-22 (late night) - Claude (Opus 5.6): the big build, job 1
 - **Live in Applebell Green:** paper lantern posts (`lanternPost`) and flower planters (`flowerPlanter`, also the boxes on stalls). Two separate scores, both 9. `?old=lanternPost,flowerPlanter` shows the old ones. Their still parts are baked into a few shapes (`bake` in js/kit/townLook.js), so draw calls stay within 10%.
-- **On a link:** the grove tree got its polish (painted apples, blossom, richer shade), but the second score was 8.7 after two tries. `?play&zone=applebellGreen&new=groveTree`. With it on, the arrival trees are smaller and the two trees by the cross lane move south, so nobody is hidden.
+- **Also live, by the owner's word:** the grove tree got its polish (painted apples, blossom, richer shade). The second score was 8.7 after two tries; he looked and called the trees beautiful. `?old=groveTree` shows the old ones. With it on, the arrival trees are smaller and the two trees by the cross lane move south, so nobody is hidden.
 - **Names:** Petal Landing, The toll keeper's back pay. No "ferry" left in text players read.
 - **Else is remembered:** `hero.vale.else` ('inn' or 'road'), filled in for old saves by js/save.js. Tried on an old save.
 - **Black Ember world:** 24 loads with different seeds never showed it. A camera with a broken (NaN) position gives exactly that picture (black world, working bars) and never recovered, so js/game/view.js now puts it right, and js/graphics/post.js drops broken pixels before the glow can spread them. Both were forced on purpose and tested. What breaks the camera is not known.
