@@ -13,7 +13,7 @@ export function createHunt(M, L, { hooks, onSwing, onEnd }) {
   const mayGo = h => { const i = L.sideOf(h.x, h.z); return i === R.i || i === L.by.kettle.i; };
   function wayTo(h) {   // the next spot on his way to a hero
     const mine = L.roomAt(H.x, H.z), his = L.roomAt(h.x, h.z), crawl = L.paths.find(p => p.id === 'crawl');
-    if (mine === R || (!mine && L.pathAt(H.x, H.z)?.id === 'gorge')) { const s = hall.along(H.x, H.z).s, a = his === R ? hall.along(h.x, h.z).s : L.sideOf(h.x, h.z) === R.i && hyp(h.x - L.by.cuts.c[0], h.z - L.by.cuts.c[1]) < 22 ? hall.length : -9; if (his === R && Math.abs(a - s) < 4) return h; if (a < 0 && s < 1.5) return crawl.at(crawl.length - 3); return hall.at(Math.max(0, Math.min(hall.length, s + Math.sign(a - s) * 2.5))); }
+    if (mine === R || (!mine && L.pathAt(H.x, H.z)?.id === 'gorge')) { const s = hall.along(H.x, H.z).s, a = his === R ? hall.along(h.x, h.z).s : L.sideOf(h.x, h.z) === R.i && hyp(h.x - L.by.cuts.c[0], h.z - L.by.cuts.c[1]) < 22 ? hall.length : -9; if (his === R && Math.abs(a - s) < 4) return h; if (a < 0 && s < 1.5) return crawl.at(crawl.sb - 1.5); return hall.at(Math.max(0, Math.min(hall.length, s + Math.sign(a - s) * 2.5))); }
     if (mine === L.by.kettle) return his === R || L.pathAt(h.x, h.z) === crawl && !his ? crawl.at(crawl.sa) : h;
     const s = crawl.along(H.x, H.z), back = his === R ? 1 : -1; if (his !== R && his !== L.by.kettle) return h; return crawl.at(Math.max(0, Math.min(crawl.length, s + back * 2.4)));
   }

@@ -11,16 +11,16 @@ export const ICE_MAP = {
   places: [
     { id: 'mouth', name: 'The Frozen Mouth', type: 'calm', walls: 2.2, at: [-70, 76], r: [10, 8.5], y: .6, level: 1, start: [-3.6, 1.6], yaw: 1.6, look: { at: [-5.8, -2.4], to: [-3.4, -.6] } },
     { id: 'knocking', name: 'The Knocking Hall', type: 'fight', walls: 2.8, at: [-40, 80], r: [12, 9], shape: 'box', y: .3, level: 1, lock: true,
-      waves: [[{ count: 5, mix: imps }, { count: 5, mix: mixed }], [{ count: 5, mix: mixed }, { count: 5, mix: imps }]] },
+      waves: [[{ count: 5, mix: imps }, { count: 6, mix: mixed }, { count: 6, mix: imps }], [{ count: 5, mix: mixed }, { count: 6, mix: imps }, { count: 6, mix: mixed }]] },
     { id: 'wide', name: 'The Wide Ice', type: 'fight', at: [-4, 78], r: [16, 13], y: 0, lump: .04, level: 2, glass: true, look: { at: [2.4, 9], to: [0, 2.4] },
       groups: [{ at: [-5, 1], count: 1, mix: { frostTitan: 1 }, job: 'guard' }, { at: [6.5, -4.5], count: 1, mix: { frostTitan: 1 }, job: 'guard' }, { at: [9, 5], count: 1, mix: { frostTitan: 1 }, job: 'guard' },
-        [{ at: [0, -8], count: 5, mix: imps, job: 'camp' }, { at: [0, -8], count: 4, mix: mixed, job: 'camp', elite: 1 }], [{ at: [1, 6], count: 4, mix: mixed, job: 'camp' }, { at: [1, 6], count: 5, mix: imps, job: 'camp' }]] },
+        [{ at: [0, -8], count: 5, mix: imps, job: 'camp' }, { at: [0, -8], count: 4, mix: mixed, job: 'camp', elite: 1 }], [{ at: [1, 6], count: 4, mix: mixed, job: 'camp' }, { at: [1, 6], count: 5, mix: imps, job: 'camp' }], [{ at: [-10, 2.6], count: 4, mix: imps, job: 'camp' }, { at: [-9.4, -1], count: 4, mix: mixed, job: 'camp' }], { at: [10.4, -4.6], count: 4, mix: mixed, job: 'camp' }] },
     { id: 'kettle', name: 'The Warm Kettle', type: 'rest', walls: 1.6, at: [-12, 38], r: [10.5, 9.5], y: .7, lump: 0, level: 2 },
     { id: 'narrow', name: 'The Narrow', type: 'strange', walls: 3, at: [-48, 20], r: [18, 18], shape: 'hall', y: .3, level: 3, half: 3, line: [[16, 14.5], [-2, 14.5], [-14, 3], [-14, -14]],
       bays: [{ s: 11, side: 1, w: 3.4, d: 3 }, { s: 20, side: -1, w: 3.4, d: 3 }, { s: 31, side: 1, w: 3.4, d: 3 }, { s: 43, side: -1, w: 3.4, d: 3 }] },
     { id: 'cuts', name: 'Clean Cuts', type: 'strange', walls: 2.6, at: [-62, -16], r: [10.5, 10], y: .3, lump: 0, level: 3 },
     { id: 'slope', name: 'The Sledge Slope', type: 'fight', walls: 1.4, at: [-34, -40], r: [12, 12], shape: 'box', y: 0, level: 4, lock: true, top: true,
-      waves: [[{ count: 7, mix: imps }, { count: 7, mix: mixed, elites: 1, eliteMix: { sailor: 1 } }, { count: 6, mix: mixed, plus: { frostTitan: 1 } }], [{ count: 7, mix: mixed }, { count: 8, mix: imps, elites: 1, eliteMix: { archer: 1 } }, { count: 6, mix: imps, plus: { frostTitan: 1 } }]] },
+      waves: [[{ count: 7, mix: imps }, { count: 7, mix: mixed, elites: 1, eliteMix: { sailor: 1 } }, { count: 8, mix: imps }, { count: 6, mix: mixed, plus: { frostTitan: 2 } }], [{ count: 7, mix: mixed }, { count: 8, mix: imps, elites: 1, eliteMix: { archer: 1 } }, { count: 8, mix: mixed }, { count: 6, mix: imps, plus: { frostTitan: 2 } }]] },
     { id: 'giant', name: 'The Broken Lake', type: 'mini', at: [0, 0], r: [17, 17], shape: 'box', corner: 2.4, y: 0, level: 4, lock: true, boss: true, glass: true },
     { id: 'stair', name: 'The Quiet Stair', type: 'strange', walls: 2.8, at: [36, -6], r: [7.5, 11], shape: 'box', y: 0, level: 5 },
     { id: 'rack', name: 'Her Rack', type: 'treasure', walls: 2.8, at: [36, -40], r: [9, 8], y: -.7, lump: 0, level: 5, chest: [0, -3.6], bossChest: [5, 1.6], loot: { gold: [90, 130], coins: 12, stones: 2, potions: 2 } },
@@ -52,7 +52,7 @@ export const ICE_MAP = {
 
   // ---------- the hunt ----------
   // He never kills: a blow takes `blow` of the hero's health and never the last `spare` of it. speed: a hero walks 6.5.
-  hunt: { speed: 4.9, blow: .2, spare: .15, reach: 3.1, warn: .9, rests: 2.8, swings: 3, wallReach: 3.6, from: 13, again: 14, times: 3, lost: 2.6, gives: 40 },
+  hunt: { speed: 4.9, blow: .2, spare: .15, reach: 3.1, warn: .9, rests: 2.8, swings: 4, wallReach: 3.6, from: 13, again: 10, times: 6, lost: 2.6, gives: 45 },
   knock: { spots: { in: -7, den: 0, out: 7.5 }, stand: 2.7, reach: 3.1 },   // three places in the north wall of the hall, seen from its middle
   tired: { miss: .05, wall: .1, most: .25 },   // what the hunt has cost him when his fight starts
   sinks: { boss: 'iceTroll', at: .3, seconds: 2.4 },   // the ice breaks and he goes under. Nobody has finished him

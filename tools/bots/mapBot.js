@@ -15,7 +15,10 @@ let budget = 0; const breathe = async () => { if (++budget % 300 === 0) await ne
 
 // ---------- finding the way ----------
 // The next spot to walk to on the way to (x, z): along the ways between rooms, then straight on.
-export function steer(x, z, from = P()) {
+// a long bending room (js/data/dungeons/iceCaverns.js): along its middle until the target is near
+function bend(q, from) { const r = L().roomAt(from.x, from.z); if (!q || !r?.hall) return q; const a = r.hall.along(from.x, from.z), b = r.hall.along(q.x, q.z), d = b.s - a.s; if (Math.abs(d) < 2.6) return q; const n = r.hall.at(a.s + Math.sign(d) * 2.4); return { x: n.x, z: n.z }; }
+export function steer(x, z, from = P()) { return bend(steer0(x, z, from), from); }
+function steer0(x, z, from) {
   const l = L(), d = run().director, a = l.sideOf(from.x, from.z), b = l.sideOf(x, z), room = l.roomAt(from.x, from.z), on = room ? null : l.pathAt(from.x, from.z);
   const follow = (p, dir) => { const s = p.along(from.x, from.z), q = p.at(Math.max(0, Math.min(p.length, s + dir * 2.4))); return { x: q.x, z: q.z }; };
   if (a === b) { if (on && l.roomAt(x, z)) return follow(on, on.from === a ? -1 : 1); if (on === l.pathAt(x, z)) return { x, z }; if (on) return follow(on, on.from === a ? -1 : 1); const t = l.roomAt(x, z) ? null : l.pathAt(x, z); if (t && t !== on) return mouth(t, a, from); return { x, z }; }
@@ -33,12 +36,12 @@ export async function walkAll({ tide = 'low', seed = 1 }) {
   for (const p of l.paths) if (p.def.opens !== 'final') s.open[p.id] = 1; for (const r of l.rooms) s.st[r.i] = 'cleared'; for (const g of d.groups()) g.left = []; s.flags.calm = 0; for (const c of l.rooms) if (c.def.chest) s.flags['chest:' + c.id] = 1;
   const hold = () => { if (!run().map.tide) return; s.flags.stair = 1; s.tide = tide; }; hold(); for (let i = 0; i < 150; i++) { hold(); V.step(DT); }
   const goTo = async (r, via) => {   // via = the way it has to take
-    let t = 0, best = 1e9, bt = 0; const far0 = via.length / 6.5 + 14;
+    let t = 0, best = 1e9, bt = 0; const far0 = via.length / 6.5 + 14 + (r.hall ? r.hall.length / 4 : 0);
     for (; t < far0 * 3; t += DT) {
       hold(); st.hp = st.maxHp; const p = P(), end = via.from === r.i ? via.at(Math.max(0, via.sa - 1.5)) : via.at(Math.min(via.length, via.sb + 1.5)), here = l.pathAt(p.x, p.z) === via && !l.roomAt(p.x, p.z), dir = via.from === r.i ? -1 : 1;
       if (hyp(p.x - end.x, p.z - end.z) < .8) return t; const q = here ? via.at(Math.max(0, Math.min(via.length, via.along(p.x, p.z) + dir * 2))) : l.roomAt(p.x, p.z) === r ? end : mouth(via, l.sideOf(p.x, p.z), p);
-      moveTo.set(q.x, 0, q.z); G.moving = true; st.target = null; const x0 = p.x, z0 = p.z; V.step(DT); await breathe(); out.metres += hyp(p.x - x0, p.z - z0); if (!walkable(p.x, p.z)) out.off++;
-      const left = hyp(p.x - end.x, p.z - end.z) + (here ? 0 : 0); if (left < best - .3) { best = left; bt = 0; } else if ((bt += DT) > 6) return -1;
+      { const n = bend(q, p); moveTo.set(n.x, 0, n.z); } G.moving = true; st.target = null; const x0 = p.x, z0 = p.z; V.step(DT); await breathe(); out.metres += hyp(p.x - x0, p.z - z0); if (!walkable(p.x, p.z)) out.off++;
+      const left = hyp(p.x - end.x, p.z - end.z) + (here ? 0 : 0); if (left < best - .3) { best = left; bt = 0; } else if ((bt += DT) > (l.rooms.some(q => q.hall) ? 14 : 6)) return -1;
     } return -1; };
   // the one way the water shuts (from above only: whoever is down there can always come up)
   const shut = (p, back) => p.id === 'stair' && tide === 'high' && !back;
@@ -48,8 +51,8 @@ export async function walkAll({ tide = 'low', seed = 1 }) {
   // from the middle and the rim of every room to each of its ways
   for (const r of l.rooms) { if (r.closed) continue; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = r.c[0] + Math.sin(a) * r.rx * .8, z = r.c[1] + Math.cos(a) * r.rz * .8, q = { x, z }; if (!l.inPoly(x, z, r.poly) || l.polyEdgeDist(x, z, r.poly) < .7) continue;
     for (const p of l.paths.filter(p => (p.from === r.i || p.to === r.i) && p.def.opens !== 'final' && !shut(p, p.to === r.i))) { run().teleport(x, z, 0); let t = 0, ok = false, last = 1e9, since = 0, side = null, sideT = 0; const e = p.from === r.i ? p.at(p.sa + 1.2) : p.at(p.sb - 1.2);
-      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() < .5 ? Math.atan2(r.c[0] - c.x, r.c[1] - c.z) : Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
-        if ((sideT -= DT) > 0) moveTo.set(c.x + Math.sin(side) * 3, 0, c.z + Math.cos(side) * 3); else moveTo.set(e.x, 0, e.z); G.moving = true; st.target = null; V.step(DT); await breathe(); }
+      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2 || r.hall && hyp(c.x - (r.wx ?? 0), c.z - (r.wz ?? 0)) > 1) { last = D; since = 0; r.wx = c.x; r.wz = c.z; } else since += DT; if (since > .7) { side = Math.random() < .5 ? Math.atan2(r.c[0] - c.x, r.c[1] - c.z) : Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
+        if ((sideT -= DT) > 0) moveTo.set(c.x + Math.sin(side) * 3, 0, c.z + Math.cos(side) * 3); else { const n = bend(e, c); moveTo.set(n.x, 0, n.z); } G.moving = true; st.target = null; V.step(DT); await breathe(); }
       out.legs++; if (!ok) out.stuck.push([r.id + ' rim ' + k, p.id, +P().x.toFixed(1), +P().z.toFixed(1)]); } } }
   return out;
 }
@@ -108,7 +111,7 @@ ice({ secrets, later }, { s, d, by, me, R, done, active, c, chest, near, group, 
     if (!done('wide')) return group('wide') || c('wide');
   }
   if (!s.open.tunnel) return done('kettle') ? gate('tunnel') : { x: by.kettle.c[0] + 3, z: by.kettle.c[1] + 4 };
-  if (!done('cuts')) { if (secrets && !s.open.cacheway && (s.flags.chase || 0) < 4) { if (H.on) return { ...wall, force: true }; if ((s.flags.chase || 0) < 3) { const q = by.narrow.hall.at(15); return q; } } if (secrets && s.open.cacheway && !s.flags['chest:cache']) return chest('cache'); return c('cuts'); }
+  if (!done('cuts')) { if (secrets && !s.open.cacheway && (s.flags.chase || 0) < 7) { if (H.on) return { ...wall, force: true }; if ((s.flags.chase || 0) < 6) { const q = by.narrow.hall.at(15); return q; } } if (secrets && s.open.cacheway && !s.flags['chest:cache']) return chest('cache'); return c('cuts'); }
   if (secrets && !s.flags.still) return R.stand; if (!done('slope')) return c('slope'); if (!done('giant')) return { x: 0, z: 3 }; if (!done('stair')) return c('stair'); if (!done('rack')) return c('rack'); if (!s.flags['chest:rack']) return chest('rack');
   if (boss.waiting && !later) return { x: boss.spot.x, z: boss.spot.z + 1.4 }; const g = R.door; return { x: g.x - g.ux * 2.4, z: g.z - g.uz * 2.4 };
 } };

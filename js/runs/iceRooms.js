@@ -32,7 +32,7 @@ export function iceRules(D, looks) {
     thin.forEach((p, k) => { if (holeT[k] > 0 && (holeT[k] -= dt) <= 0) F['hole:' + k] = 0; });
     for (const e of hooks.foes()) if (!e.dead && T.heavy.includes(e.type) && e.spawn >= 1 && !e.calm) thin.forEach((p, k) => { if (!e.dead && hyp(e.g.position.x - p.x, e.g.position.z - p.z) < T.r) { F['hole:' + k] = 1; holeT[k] = T.shut; hooks.damage(e, e.hp + e.max); } });
     // 5 he comes after you in the Narrow
-    again -= dt; const deep = heroes.some(h => L.roomAt(h.x, h.z) === by.narrow && by.narrow.hall.along(h.x, h.z).s > M.hunt.from);
+    again -= dt; const deep = heroes.some(h => L.roomAt(h.x, h.z) === by.narrow && !hunt.hidden(h) && by.narrow.hall.along(h.x, h.z).s > M.hunt.from);
     if (!hunt.on && deep && again <= 0 && (F.chase || 0) < M.hunt.times && (!F.chase || !S.open.cacheway) && !(done(S, 'giant'))) { F.chase = (F.chase || 0) + 1; hunt.start(); }
     hunt.host(dt, heroes);
     // 6 stand still on the empty stand
@@ -40,7 +40,7 @@ export function iceRules(D, looks) {
     // 7 cut a rope and the sled goes down through everyone
     if (S.st[by.slope.i] !== 'ahead') ropes.forEach((p, k) => { if (!F['sled:' + k] && stood('rope' + k, heroes, p, Z.reach, Z.hold, dt)) F['sled:' + k] = 1; });
     // 8 at 30 percent the ice breaks under him
-    const b = hooks.boss(); if (b && b.type === M.sinks.boss && !b.dead && !b.dying) {
+    const b = F.mini ? null : hooks.boss(); if (b && b.type === M.sinks.boss && !b.dead && !b.dying) {
       if (!b.tired) { b.tired = true; const cost = Math.min(M.tired.most, (F.miss || 0) * M.tired.miss + (F.bumped ? M.tired.wall : 0)); if (cost > 0) b.hp = Math.round(b.max * (1 - cost)); }
       if (!F.sinks && b.hp <= b.max * M.sinks.at && !(b.lift > .5)) F.sinks = 1;
       if (F.sinks) { b.stun = Math.max(b.stun, .5); b.hp = Math.max(1, b.hp); if (sinkT > M.sinks.seconds) { b.buried = true; hooks.kill(b); } }
@@ -113,7 +113,7 @@ export function iceRules(D, looks) {
   const danger = () => [...(knockT >= 0 && knockT < K.hit1 && knockT > K.warn1 ? [{ key: 'k1', t: K.hit1 - knockT, in: (x, z) => hyp(x - p1.x, z - p1.z) < N.reach + .3 }] : []), ...(knockT > K.warn2 && knockT < K.hit2 ? [{ key: 'k2', t: K.hit2 - knockT, in: (x, z) => hyp(x - p2.x, z - p2.z) < N.reach + .3 }] : []), ...(blowAt ? [{ key: blowAt, t: blowAt.t, in: (x, z) => hyp(x - blowAt.p.x, z - blowAt.p.z) < M.hunt.reach + .3 }] : []), ...sleds.map(s => ({ key: s, t: Math.max(0, (D.me().z - s.z) / Z.speed), in: (x, z) => Math.abs(x - s.x) < Z.half + .4 && z > s.z - 1 }))];
   return { host, flag, frame, look, moveScale, danger, hunt, hear(what, v) { if (what === 'hunt') hunt.hear(v); },
     // he can't be finished: the last blow only sends him under
-    spared(e) { if (e.type !== M.sinks.boss || e.buried) return false; e.hp = 1; if (D.host() && !D.S.flags.sinks) D.S.flags.sinks = 1; return true; },
+    spared(e) { if (e.type !== M.sinks.boss || e.buried || D.S.flags.mini) return false; e.hp = 1; if (D.host() && !D.S.flags.sinks) D.S.flags.sinks = 1; return true; },
     reset(S) { calm(); told = {}; passT = -1; if (hooks.has('egg')) S.flags.egg = 1; if (hooks.has('still')) S.flags.still = 1; looks?.reset?.(S); },
     again(S) { const F = S.flags; if (F.knock && !F.out) delete F.knock; delete F.sinks; if (S.st[by.slope.i] !== 'cleared') for (const k in F) if (k.startsWith('sled:')) delete F[k]; for (const k in F) if (k.startsWith('hole:')) F[k] = 0; calm(); looks?.reset?.(S); },
     spots: { thin, ropes, stand, egg, door, hole, wall, p1, p2 }, clock: () => knockT };
