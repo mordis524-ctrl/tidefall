@@ -10,7 +10,7 @@ export default K => {
     return vec4(c, disc * .1 * come + exp(-l * 2.) * .12 * pull * reach);`, { ang: 0, off: 0, come: 0, pull: 0, go: 0 }), bits = K.dots(190); let fx = {}, f = [0, 1], u = [1, 0], mid = [0, 0], where = [];
   const at = (s, l) => [mid[0] + u[0] * s + f[0] * l, mid[1] + u[1] * s + f[1] * l];
   // where the rope lies: loose, it winds around everyone it caught; tight, it is a straight line
-  const lie = (t, B, c) => { const near = where; return s => { let w = .25, l = 0; for (const q of near) { const g = Math.exp(-(((s - q.s) / .85) ** 2)); w += g; l += g * q.l; } return l / w; }; };
+  const lie = (t, B, c) => { const near = where; return s => { let w = .3, l = 0; for (const q of near) { const g = Math.exp(-(((s - q.s) / 1.15) ** 2)); w += g; l += g * q.l; } return Math.max(-3.6, Math.min(3.6, l / w)); }; };
   return {
     rest() { K.group.rotation.y = 0; },
     start(c) { fx = {}; where = []; f = [Math.sin(c.a), Math.cos(c.a)]; u = [f[1], -f[0]]; mid = [f[0] * c.P.line, f[1] * c.P.line]; moon.u.ang.value = Math.atan2(-u[1], u[0]) * -1; for (const p of [first, second]) { p.g.visible = true; p.play('idle'); } K.sfx('hush'); },

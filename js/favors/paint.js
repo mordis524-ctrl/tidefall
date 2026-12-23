@@ -20,6 +20,8 @@ export const GLOW = `uniform float t, power, tfScreen; uniform vec3 mainC, hot, 
  vec4 show(vec4 c){ if (tfScreen > .5) return c; return vec4(pow(max(c.rgb, 0.), vec3(2.2)) * 1.25, 1. - pow(1. - clamp(c.a, 0., 1.), 2.2)); }
  float ease3(float x){ x = 1. - clamp(x, 0., 1.); return 1. - x * x * x; } float band(float x, float at, float w){ x = (x - at) / w; return exp(-x * x); }
 `;
+// Light never burns a pale floor to white: the brighter it is, the more it covers what is below (nearly a "screen" blend).
+const SOFTEN = 'vec4 kind(vec4 c, float k){ c.rgb = min(c.rgb, vec3(1.35)); return vec4(c.rgb, max(clamp(c.a, 0., 1.), k * min(1., max(c.r, max(c.g, c.b))))); }';
 // ---------- floor pictures ----------
 // code = the inside of `vec4 draw()`: p = meters from the middle, r = distance, a = angle, t = seconds. Gives back light (rgb) and cover (a).
 const TOOLS = `varying vec2 p; float r, a;
@@ -37,7 +39,7 @@ export function mark(group, F, size, code, extra = {}, { y = .085, order = 2.3 }
   const names = Object.keys(extra).map(k => `uniform ${kind(u[k].value)} ${k};`).join('');
   const m = new T.Mesh(new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new T.ShaderMaterial({ ...ONTOP, uniforms: u,
     vertexShader: 'uniform float size; varying vec2 p; void main(){ p = position.xz * size; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.x * size, position.y, position.z * size, 1.); }',
-    fragmentShader: GLOW + 'uniform float size;' + names + TOOLS + `vec4 draw(){ ${code} } void main(){ r = length(p); a = atan(p.x, p.y); if (r > size) discard; vec4 c = draw(); if (c.a + c.r + c.g + c.b < .004) discard; gl_FragColor = show(vec4(c.rgb, clamp(c.a, 0., 1.)) * power); }` }));
+    fragmentShader: GLOW + SOFTEN + 'uniform float size;' + names + TOOLS + `vec4 draw(){ ${code} } void main(){ r = length(p); a = atan(p.x, p.y); if (r > size) discard; vec4 c = draw(); if (c.a + c.r + c.g + c.b < .004) discard; gl_FragColor = show(kind(c, .8) * power); }` }));
   m.frustumCulled = false; m.renderOrder = order; m.position.y = y; m.material.polygonOffset = true; m.material.polygonOffsetFactor = m.material.polygonOffsetUnits = -4; m.userData.painted = true;
   group.add(m); m.u = Object.fromEntries(Object.entries(u)); m.at = (t, power = 1) => { u.t.value = t; u.power.value = power; m.visible = power > .003; }; return m;
 }
@@ -49,7 +51,7 @@ export function shafts(group, F, n, color = F.colors.main) {
   const u = { tfScreen: screenColors, t: { value: 0 }, power: { value: 1 }, ink: { value: brush() }, mainC: { value: V3(color) }, hot: { value: V3(F.colors.hot) }, dark: { value: new T.Vector3() } };
   const m = new T.InstancedMesh(geo, new T.ShaderMaterial({ ...ONTOP, side: T.FrontSide, uniforms: u,
     vertexShader: 'attribute float pow; varying float up, edge, k; varying vec2 q; void main(){ up = position.y; q = uv; k = pow; vec4 v = modelViewMatrix * instanceMatrix * vec4(position, 1.); vec3 n = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * vec3(normal.x, 0., normal.z)); edge = abs(dot(n, normalize(-v.xyz))); gl_Position = projectionMatrix * v; }',
-    fragmentShader: GLOW + 'varying float up, edge, k; varying vec2 q; void main(){ if (k < .004) discard; float dust = texture2D(ink, vec2(q.x * 2., up * .35 - t * .05)).r; float v = smoothstep(.0, .75, edge) * (.16 + .84 * pow(up, 1.6)) * (1. - smoothstep(.72, .99, up)) * (.55 + .8 * dust) * k; gl_FragColor = show(vec4(mix(mainC, hot, up * up) * v * .42 * power, v * .05 * power)); }' }), n);
+    fragmentShader: GLOW + SOFTEN + 'varying float up, edge, k; varying vec2 q; void main(){ if (k < .004) discard; float dust = texture2D(ink, vec2(q.x * 2., up * .35 - t * .05)).r; float v = smoothstep(.0, .75, edge) * (.16 + .84 * pow(up, 1.6)) * (1. - smoothstep(.72, .99, up)) * (.55 + .8 * dust) * k; gl_FragColor = show(kind(vec4(mix(mainC, hot, up * up) * v * .42 * power, 0.), .7)); }' }), n);
   m.frustumCulled = false; m.renderOrder = 3.1; m.instanceMatrix.setUsage(T.DynamicDrawUsage); group.add(m); const o = new T.Object3D();
   return { mesh: m, set(i, x, z, r, h, k, y = 0, lean = 0) { o.position.set(x, y, z); o.rotation.z = lean; o.scale.set(r, h, r); o.updateMatrix(); m.setMatrixAt(i, o.matrix); pow.array[i] = k; }, done(t) { u.t.value = t; m.instanceMatrix.needsUpdate = pow.needsUpdate = true; m.visible = pow.array.some(v => v > .004); } };
 }
@@ -86,7 +88,7 @@ export function dots(group, most, order = 4) {
   const geo = new T.BufferGeometry(), A = {}; for (const [k, n] of [['position', 3], ['tone', 4], ['look', 4]]) geo.setAttribute(k, A[k] = new T.BufferAttribute(new Float32Array(most * n), n).setUsage(T.DynamicDrawUsage));
   const m = new T.Points(geo, new T.ShaderMaterial({ ...ONTOP, uniforms: { tfScreen: screenColors, map: { value: pictures() }, px: screen, t: { value: 0 }, power: { value: 1 }, ink: { value: null }, mainC: { value: new T.Vector3() }, hot: { value: new T.Vector3() }, dark: { value: new T.Vector3() } },
     vertexShader: 'attribute vec4 tone, look; uniform float px; varying vec4 c; varying vec3 l; void main(){ c = tone; l = look.yzw; vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; gl_PointSize = look.x * px * .5 * projectionMatrix[1][1] / max(.1, -v.z); }',
-    fragmentShader: GLOW + 'uniform sampler2D map; varying vec4 c; varying vec3 l; void main(){ vec2 q = gl_PointCoord - .5; float s = sin(l.y), k = cos(l.y); q = vec2(k * q.x + s * q.y, -s * q.x + k * q.y); if (max(abs(q.x), abs(q.y)) > .495) discard; float i = floor(l.x + .5); vec4 m = texture2D(map, (vec2(mod(i, 4.), floor(i / 4.)) + q + .5) / 4.); float al = m.a * c.a; if (al < .01) discard; gl_FragColor = show(vec4(c.rgb * m.r * al, al * (1. - l.z))); }' }));
+    fragmentShader: GLOW + SOFTEN + 'uniform sampler2D map; varying vec4 c; varying vec3 l; void main(){ vec2 q = gl_PointCoord - .5; float s = sin(l.y), k = cos(l.y); q = vec2(k * q.x + s * q.y, -s * q.x + k * q.y); if (max(abs(q.x), abs(q.y)) > .495) discard; float i = floor(l.x + .5); vec4 m = texture2D(map, (vec2(mod(i, 4.), floor(i / 4.)) + q + .5) / 4.); float al = m.a * c.a; if (al < .01) discard; gl_FragColor = show(kind(vec4(c.rgb * m.r * al, al * (1. - l.z)), .7 * l.z)); }' }));
   m.frustumCulled = false; m.renderOrder = order; group.add(m); geo.setDrawRange(0, 0);
   const live = [];
   return { mesh: m, live, clear() { live.length = 0; geo.setDrawRange(0, 0); },
