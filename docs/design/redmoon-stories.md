@@ -1,7 +1,7 @@
 # The Redmoon Coast: stories, guilds and people
 
 Helper "story", Dec 23 2026. The rules behind it: docs/research/15-quests-and-guilds.md.
-**Written and playable as data:** main quest 1, the joining quests of Local 13 and the Unmissed, and four short stories (`js/data/quests/redmoon/`, people in `js/data/people/redmoon.js`). **Outlined here:** everything else.
+**Written and playable as data (20 quests):** main quests 1 to 4, all six ways into a guild, the Evening Class's "Absent", and all eight short stories (`js/data/quests/redmoon/`, 44 people in `js/data/people/redmoon.js` and `redmoonMore.js`). **Outlined here:** main quests 5 to 8 and the later guild quests.
 Everything is our own. What was checked for lookalikes stands at the end.
 
 ## The land in one idea
@@ -55,9 +55,9 @@ Middle of the land in one line: **the city has spent a hundred years obeying a n
 | # | Quest | Where | What happens | The turn |
 |---|---|---|---|---|
 | 1 | **Four Hundred and Twelve Steps** (written) | Quay to Bell Court | Up the Steps with a lamplighter girl, a haul, a lemon, a knife on the ground, the carving, the Bellwarden | You put your hand on the rope and it squeezes back |
-| 2 | **The Lights Don't Leave** | Bay, Market | The Bellwarden told you to look at the lights. Thole rows you out. **Hazel Thrupp**, whose shop has been shut for nine weeks, is there to say goodbye to her grandmother's lamp, and can't. You help her with the last order in the shop's book: a parcel addressed to the moon | Gran had been tying parcels to the rope for forty years. And things came back down: in her drawer lie forty years of small smooth white stones, one per parcel. **Hazel opens the shop again and joins you** |
-| 3 | **The Knot** | Under the bell, the quarry behind the terraces | Dust is falling from the tower. The Bellwarden needs the one person who warned her twenty years ago and was laughed at: **Marl Dunnock**, the Stonecutter. Marl won't come. You have to find out what an apology is worth in this city | The stone is fine. It's the *knot* that is slowly tightening. Nobody in the city can tie one like it. Marl looks at it for a long time and says, "That's a one-handed knot." **The Stonecutter joins you** |
-| 4 | **What Grows Under It** | The moor | Follow the rope's shadow to where it's darkest, past the Moor Gate. Things that kept growing, and that you should run from. In the hut lives Brack, a woman with a tape measure, who writes down how much everything out there has grown. One page is about **the Shepherd of No Sheep**: his flock got too big for him, then he got too big for his flock. You cross his pasture while he counts sheep that aren't there. Don't be counted | From Bald Tor you see her close: a groove runs all the way around the moon, worn in, like a ring wears into a finger |
+| 2 | **The Lights Don't Leave** (written) | Bay, breakwater, Market, tower | Thole rows you out among the lamps. Every one of the little boats has turned its bow to the open sea. **Hazel Thrupp** has stood on the breakwater for nine weeks with a lamp she can't light, because one order is left in her grandmother's book: "For Her Upstairs. Paid." | The customer is the moon. For forty years old Mrs. Thrupp knitted the padding that goes under the rope, a yard a week, and was paid in small white stones. You decide what goes on the last parcel, and the moon answers. **Hazel opens the shop and joins you** |
+| 3 | **The Knot** (written, the longest) | Under the bell, Marl's yard, the old well | Dust falls on the Bellwarden. The one person who could say why was laughed at twenty years ago: **Marl Dunnock**, the stonecutter. The price is an apology, said out loud in the market. So somebody has to hold the rope while Ottavia Crane, for the first time in fifty years, doesn't | Marl was wrong: the tower is perfect. But something under it has been breathing in time. The men who caught the moon are still down there, holding their end. **The one fight:** the First Shift, six men, or two if you know what three stamps mean. Then their foreman asks you if it's morning. His name is Josiah Crane. **Marl joins you** |
+| 4 | **What Grows Under It** (written) | Moor Gate, the quiet pasture, Bald Tor | To see which end is pulling, you have to see both ends at once. **Ewan Marsh**, who keeps six sheep in blankets and straw hats so the moon can't get at them, tells you how to pass the Shepherd of No Sheep: walk while he counts, stand still when he stops. If you run, he picks you up, says "There, now," and puts you back. At three hundred and ninety-nine he looks at you and asks: "Four hundred?" | Two turns. **The one he's short is Ewan**, the boy who took a blanket off a ewe because he was cold. And from Bald Tor you see that **the moon isn't pulling. The city is.** She holds still until they're done, and then moves to where it doesn't hurt. The rope slips because they haul on it |
 | 5 | **Hold Until Morning** | The gorge, under the aqueduct | **Jo Tarrow**, a blacksmith, is forging a chain to replace the rope. The Bellwarden ordered it in secret. Jo doesn't want to finish it. She shows you what the river left down there: the house of the first Bellwarden, on its side, with everything still on the shelves | The first Bellwarden's order to the city, in her own hand: *Hold until morning.* She meant one night. You choose who reads it first: Crane, Bet, or the whole market. **The blacksmith joins you** |
 | 6 | **Supper at the Brass Line** | Step sixty-one | Both sides at one long table, laid exactly across the tide line. In the middle of the soup, the rope jumps. Somebody has cut a strand | It was Thole, with his own knife, and he couldn't do more than one strand. What you did with that knife in quest 1 decides what everyone believes. You can name him, cover for him, or get him to stand up himself |
 | 7 | **Say When** | The bell tower | Whatever is decided, the knot won't open and won't hold. It has been tied so long that it woke up. **The Hitch**: a huge living knot with too many ends, who fights by tying things together: you to your shadow, enemies to each other, the floor to the ceiling | After the fight: **let her go**, or **hold on, but properly**, with new rope that every family has twisted a thread into, and with asking first. The rope answers either way |
@@ -93,10 +93,10 @@ Halls are in the city. **A rank comes only from story quests.** Joining test plu
 ### 1. The Ninth Count (fighters)
 Everybody in it has been beaten properly, once, and got up at nine.
 **Hall:** the Count House, by the fountain in the Hanging Gardens (the big hall already on the map). A sunken ring, and a wall where each member hangs the thing that beat them: a spear, a horseshoe, a wedding ring, a ladle. **Leader:** Big Constance, sixty, cooks for everyone, hasn't fought in eleven years and has a new excuse every time. **Look:** quilted jackets patched at the elbows, a stitched nine on the shoulder.
-- **Joining, "Stay Down":** you fight Constance. You can't win. Nobody says so. At nine they all lean in to see what you do. Any way of getting up counts, even the rude ones. Then she shows you your nail on the wall and waits for you to hang up what beat you. She gives you her ladle.
-- **2, "The Man Nobody Can Hit":** a traveling champion has never been touched. His trick: he's so pleasant that people lower their weapons and end up telling him about their mothers. He'd love to know what a fight is like. Find somebody who can stay angry at him for ten seconds.
-- **3, "Both Corners":** two neighbors hire the Count over a wall. Both hire the Count. You're on one side, your friend from the hall is on the other. Win, lose, or make the neighbors watch.
-- **4, "The Covered Nail":** one nail has a cloth over it. It's the founder's. He met the Shepherd of No Sheep. Go and look at him. **The job is to run away from it**, and to notice while you run that there's a second set of footprints: he ran too, and he was ashamed all his life.
+- **Joining, "Stay Down" (written):** Constance fights you with a ladle, because she has to keep stirring. You lose. From the floor, you can see something that can't be seen from anywhere people stand. What you do at nine is up to you, and every answer counts.
+- **2, "The Best Loser in Stairwater":** Timo Ferrant has lost three hundred and twelve fights, for money. Before weddings. After a bad week. For a boy who needed to win one. Nobody has any idea, because it takes the best fighter in the city to lose that well. On Friday his daughter is coming to watch for the first time, and he'd like to win. If he does, three hundred and twelve people can work out that they never did. You know how to go down now. Or you could tell her what he really does, and let her watch him do it.
+- **3, "Thursday":** Berta Lunn is eighty-eight, and she wants to be trained, fast. "He's coming for me on Thursday." She does push-ups against the kitchen table. She has a plan for the stairs. You think you know who comes for a woman of eighty-eight. It's her son. He wants to move her up the hill to his house, where it's dry, and he has hired somebody from the Count, too, because he's scared of her. You're in one corner and your friend from the hall is in the other. She fights very dirty. The question is what she wins.
+- **4, "The Covered Nail":** Constance finally asks you to find out what beat the founder, so that they can stop wondering. The trail goes to the Shepherd of No Sheep, and **your job is to stand there while he counts, and then to run.** You get to nine before your legs decide. There are old footprints beside yours, a hundred years old and pressed deep, and they start running at the same place. Under the cloth hangs a small bell. The Ninth Count was never about the ring. It's where a man got scared and ran for it, and named a hall after it so somebody would ask him. Nobody did. You choose whether to lift the cloth in front of everyone.
 - **5, "Eight":** Constance is down. No enemy did it. She sits in the ring and isn't getting up, and the hall counts, slower and slower. Somebody has to say nine. You choose: pull her up, or get down there with her.
 - **Ending:** the cloth comes off. Pull her up: she fights again on Sundays, badly, happily, and the ring is always full. Sit with her: the ring gets benches and a stove, and people come there to *not* fight. The covered nail stays bare or carries a pair of running shoes.
 
@@ -113,9 +113,9 @@ They take only what nobody would miss. If you miss it within a week, it comes ba
 ### 3. The Evening Class (mages)
 Their lesson began the evening of the flood. Class ends when the bell rings. The bell has never rung.
 **Hall:** the Late Room, Upper Row. Benches worn to the shape of four generations. Seats are inherited. The same sentence has been on the blackboard for a hundred years, and it stops in the middle. **Leader:** Professor Perpetua Dill, who is *the* professor, from that evening, and is very tired, and very strict about it. **Look:** scarves, chalk on every sleeve, a slate on a string.
-- **Joining, "A Question, Please":** you may sit down once you ask something nobody in the room can answer. They've had a hundred years: they know everything in the room. So bring a question from outside. Collect one from somebody in the city who has never been asked for one. The question that silences the class is Linnet's: "What do you do after?"
+- **Joining, "A Question, Please" (written):** you may sit down once you ask something nobody in the room can answer. Borrow it from someone who has never been asked for one. The Fish Man's question has an answer. So does Sergeant Thole's, and it has been waiting for him for eight years. The one that silences the class is Linnet's: "What do you do after?"
 - **2, "Copied from the Board":** a spell everyone knows works, though it's written wrong. It works *because* four generations copied the mistake. A new pupil has corrected it. Get it wrong again before the roof lands.
-- **3, "Absent":** one desk has been empty for years. The pupil went out for chalk. You find him running a dice table behind the fish market: **Merry Copperluck, the Gambler**, who discovered that luck is a spell nobody finishes. He won't come back to class. He will come with you. **The Gambler joins you.**
+- **3, "Absent" (written):** a pupil went out for chalk nineteen years ago. Every night the professor writes the A of "Absent" and stops. He's **Merry Copperluck, the Gambler**, and he hasn't lost since. Luck is a spell nobody has finished, so it isn't his: it's hers. Send him back without an excuse, take her the chalk yourself, or say that you never found him. **The Gambler joins you.**
 - **4, "The Substitute":** Dill has fallen asleep, for the first time. The class needs a teacher for one lesson. Something from the moor puts on her robe and is wonderful at it. Do you tell her when she wakes?
 - **5, "Class Dismissed":** the last half of the sentence on the board. Dill has known it all along. If she writes it, the lesson is over, and so, she thinks, is she. You choose: finish the sentence with her, or start a new one.
 - **Ending:** finished: the benches are out in the street in the evening air and the room is a library with an open door. New sentence: the room is fuller than ever, the board is clean, and class has a *break* now.
@@ -134,8 +134,8 @@ A union for things that jump out at people. Dues, minutes, cake.
 They're paid to end things. Never people. Never anything that could ask you for breakfast. They end what can't end by itself: a song stuck in a street, a promise nobody remembers making, a goodbye that has gone on for three years, a rumor, a Tuesday.
 **Hall:** the Snug, in the Hanging Gardens. The door is only there while your own light is out. Inside: armchairs, black velvet, whispering, excellent cake. **Leader:** Lull, who speaks so softly that people lean in, and by then it's done. **Look:** soft black wool, felt slippers, a candle snuffer on the belt.
 **How jobs arrive:** a note under your pillow, written by the thing itself. "Please come. I've been going on for eleven years. Yours, the Song."
-- **First favor, "The Loudest Song in Stairwater":** Upper Row has had the same tune in its head for eleven years. You follow it from mouth to mouth back to the first person who hummed it. He never sang the second verse, because someone else was meant to. Find out how it ends, or sing something in its place.
-- **Joining, "Seventeen":** see below.
+- **First favor, "The Loudest Song in Stairwater" (written):** Upper Row has had the same nine notes in its head for nine years. You follow them from mouth to mouth to a man who hums half a song into an alley and waits. The woman across from him went deaf. She thinks he stopped. He thinks she did.
+- **Joining, "Seventeen" (written):** see below.
 - **2, "Goodbye, Then":** two people have been saying goodbye on a doorstep for three years. Everybody walks around them. Neither wants to be the one to turn around. Be somewhere else for them to look.
 - **3, "A Rumor of Some Size":** a rumor has grown so big it needs its own house, and it's eating other people's names. It started as something kind that was heard wrong. Bring it back to the person it was about.
 - **4, "Lull's Drawer":** she keeps one job in a drawer and says she's working on it. It's addressed to her. It's from a door she once closed on someone.
@@ -145,19 +145,19 @@ They're paid to end things. Never people. Never anything that could ask you for 
 ### 6. Good as New (the menders: our own sixth guild)
 They repair whatever comes in, and send nothing away.
 **Hall:** the Mendery, under the bridge of the Hanging Gardens. A river of drawers. Half a boat, a whole piano, a shelf of patched kites. **Leader:** Seventeen, a brass man who has been repaired so often that he's on his seventeenth everything. He hums. **Second:** Pim Tacker, twenty-two, who mends too fast. **Look:** leather aprons, brass thimbles, every patch in a color that shows.
-- **First favor, "Handle, Then Head":** a farmer brings his grandfather's axe: new head, new handle, twice each. He wants to know if it's still his grandfather's. The wrong answer makes him cry. There may not be a right one.
-- **Joining, "Seventeen":** see below.
-- **2, "Too Late to Matter":** Pim fixed a music box that was broken on purpose. Find out why, and unfix it before its owner opens it.
-- **3, "The Missing Span":** they go to the aqueduct (see the short story of the same name) with a cart of stones and no permission.
-- **4, "Better Before":** a man brings in his friendship. He's quite serious. He has the letters in a box. The other half lives at the other end of town and brought hers in last week.
+- **First favor, "Handle, Then Head" (written):** two brothers and two axes. One is new in every part and has never left the family. The other is built from every old piece that was thrown out. You write the tag. There's a third answer asleep in their wagon, with a sandwich.
+- **Joining, "Seventeen" (written):** see below.
+- **2, "The Friday Plate":** a woman brings in the same plate every Saturday, in pieces. Pim has had enough, and mends it so that it can't break again. Next Friday it bounces. It turns out that throwing that plate is the only way she and her husband have ever had an argument, and now their house has gone very, very quiet. Un-mend it, or stay for supper and help them find the words.
+- **3, "One Letter":** a man brings in a friendship. He has it in a box: forty years of mail, and then nothing. The other half came in last week, with her own box. You read them side by side. It ends on one word. She wrote that she was *sad* when he moved away. In her handwriting, it says *glad*. One stroke of a pen would mend it. It would also be forgery, and they'd never know why they lost eleven years.
+- **4, "Twelve Minutes":** the clock over the market is twelve minutes slow, and has been for sixty years. Pim fixes it overnight, as a surprise. By supper, the whole market has gone wrong: the fish is raw, two enemies have met on the stairs, and a couple who have run into each other by accident every single evening since they were young both walk home alone. You can put the twelve minutes back. Or you can tell those two that it was never an accident: one of them has always known about the clock.
 - **5, "Leave It":** a cracked bowl that has held one plant for so long that the roots are what hold *it*. The guild has never once decided not to fix something. Pim has to decide.
 - **Ending:** a new shelf, right by the door: LEAVE THESE AS THEY ARE. What stands on it depends on your choices in all five.
 
-### "Seventeen": the quest where you choose
-You have done one favor for each guild. Then two notes arrive on the same evening. One is from the Mendery: *Seventeen has slowed down, bring your hands.* The other lay under your pillow: *They want to change the last old piece in him. Please come before they do. Yours, the Tune.*
+### "Seventeen" (written): the quest where you choose
+You have done one favor for each guild. Then two notes arrive on the same evening. Pim asks you to hold the lamp. And in your left pocket lies a note: *They want to change the last old piece in him. Please come before they do. Yours, the Tune.*
 The only original part left in Seventeen is a small music drum. It's what he hums. It's worn out. With a new one he runs for another hundred years, and he won't know the song, or who taught it to him. With the old one he'll wind down this winter, humming.
-You talk to him (he's cheerful about it, and not much help: "I'd like both, please"), to Pim (who is terrified) and to Lull (who has brought cake). Then you do it, with your own hands. There's no third way, and people do ask.
-- **Change the drum:** you're a Mender. He wakes up, shakes your hand and introduces himself. Pim hums the tune to him every evening until he learns it, one note wrong. The Snug's door isn't there for you any more, but there's still cake under your pillow on your birthday.
+**The drawer:** every time they changed a piece, he lost something along with it. So the night before, he writes to the next fellow. "You had a dog. You liked it." "You don't care for pears." He has been trying to write the next note for a week. You talk to him ("I'd like both, please"), to Pim (who is terrified) and to Lull (who has brought four plates). Then you do it, with your own hands. There's no third way, and people do ask.
+- **Change the drum:** you're a Mender. You write the note for him. He opens his eyes and says he doesn't think you've met. Pim hums the tune to him every evening, one note wrong, and he learns it that way. The Snug's door isn't there for you any more, but there's still cake under your pillow on your birthday.
 - **Let the tune finish:** you belong to the Dark. He sits in the window of the Mendery as a clock now, quite still, and at every hour it plays. Pim runs the place, slower than before. The Menders will still fix your things. They just don't look up.
 
 ## Eight short stories
@@ -169,16 +169,16 @@ One person, one odd thing, one place, one turn, one trace. All of them about 5 t
 | 2 | **Two Hundred and Six and a Half** (written) | Ambrose Tally, Lantern Steps | One step too many | It's a former treasure chest who likes being walked on | A new number, the old number, or an introduction | New plates, a new counter, or a cushion |
 | 3 | **Eleven Years of Oil** (written) | Bastian Reed, the quay | A lamp for the dead that won't go out | His wife fills it herself. He knows | The truth, a miracle, or "she's tired" | Two boats, flowers, or one dark gap |
 | 4 | **Your Turn** (written) | Hector and Pym, the gardens | A duel at dawn, and no dawn | One forgot why. The other remembers, and won't say, because then it would be over | Tell, invent, or make them fight now | An umbrella, two swords, or a hat stand |
-| 5 | **To the Lady of the House** | Filomena Strand, the empty villa on the terraces | She makes ten beds a day for a family that never comes | The family left it to her forty years ago. The letter's on the hall table, unopened. It isn't addressed to her, she says. It's addressed to the lady of the house | Read it to her, put it on her own pillow, or dust around it with her | One bed slept in, or a lamp in every window, or one more clean plate |
-| 6 | **Refunds** | Nello Bright, who sweeps the fountain | Coins come back out of the fountain with little notes: "Sorry, not possible." "Sorry, she's married." | Something down there takes wishes seriously. In sixty years there's one it could neither grant nor give back: a child's coin. "I want it to hold my hand again." | Return the coin to the Bellwarden, or tell the fountain it has been granted | A coin on a red string around Crane's wrist, or the fountain runs warm |
-| 7 | **The Missing Span** | Ines Calloway, engineer, the aqueduct | Every year she asks the city for money to close the gap. Every year they say "soon" | The bridge didn't fall that night. It was cut, from the city side, with people on the other. Her grandfather's name is on the saw. And the people below have been building toward her for years | Tell Ines, tell the people below, or drop the saw into the gorge | The gap closed from both sides with two kinds of stone, or a rope bridge with a name on it, or a gap and a garden |
-| 8 | **Small for His Age** | Tobb, a giant the size of a barn, and Mrs. Tobb, who found him. The moor | He only comes out when the moon's behind a cloud | Giants grow in moonlight. If he goes out he won't fit through her door any more. She has been pretending to need help indoors so he'll have a reason to stay in, and *she'd* like him to go | Say it out loud, or play along with one of them | A very big hand waving over the hill at the edge of the map, or a candle in a cave mouth |
+| 5 | **To the Lady of the House** (written) | Filomena Strand, the empty villa on the terraces | She makes ten beds a day for a family that never comes | The house has been hers for forty years. The letter's on the hall table, unopened: it isn't addressed to her, she says, it's addressed to the lady of the house. She even pays her own wages, to save them the trouble | Read it to her, leave it on her chair, or help with the beds | A light in the biggest window, sometimes one, or ten sheets on the line |
+| 6 | **Refunds** (written) | Nello Bright, who sweeps the big fountain | Coins come back out with little notes: "Not possible. We're a fountain." | There's one it could neither grant nor give back, for sixty-five years: "I want it to hold my hand again." | Take the coin to the Bellwarden, tell the fountain it came true, or wish it again for her with a coin of yours | A coin on a red string, warm water and ducks, or two coins that never come out |
+| 7 | **Wind** (written; replaces "The Missing Span", since our aqueduct can be crossed) | Ines Calloway, the toll house at the far end of the aqueduct | Every evening, three knocks on a door. Every evening she writes "Wind" in a book that is a hundred years long | The other side doesn't know why they knock, either. It's just what you do before supper. The first page knows | Have Ines read the first page, have her simply open the door, or say it was wind | A door without a lock and a book of names, two chairs, or three knocks back |
+| 8 | **Small for His Age** (written) | Ida Tobb and Tobb, who's ten and as big as a barn. A hut on the moor | She has a bad back whenever he looks at the hill. There's nothing wrong with her back | He knows. He stays in because he thinks *she's* scared. She fakes it because she thinks he needs a reason | Say it out loud, let her get "better", or tell her he likes the bucket | A giant asleep around a hut, a hand waving over a hill, or a candle in a window |
 
 ## Who moves in, and when
 | Person | Met in | Why they come with you |
 |---|---|---|
-| **Hazel Thrupp**, shopkeeper | Main 2 | She's sold everything in her gran's shop except the shop. She wants to find out what people need where the sun's out |
-| **Marl Dunnock**, the Stonecutter | Main 3 | Nobody ever apologized to Marl before. Marl doesn't know what to do now, and yours is the next boat |
+| **Hazel Thrupp**, shopkeeper | Main 2 | "We sell what you need." She'd like to know what people need where the sun's out. You can suggest hats |
+| **Marl Dunnock**, the Stonecutter | Main 3 | She has been angry in one yard for twenty years. She went back to be angry in it, and it was just a lot of stone |
 | **Merry Copperluck**, the Gambler | The Evening Class 3. A player who skips the class meets him at his dice table behind the fish market, after main 2 | He loses the boat ride to you, on purpose |
 | **Jo Tarrow**, the blacksmith | Main 5 | She doesn't want to be the woman who made the chain |
 
@@ -208,15 +208,25 @@ Read the line out loud with the habit in it. If you can swap two people's lines 
 | **Doris**, skeleton, front desk | Kind, brisk | "Dear", and housekeeping news at terrible moments |
 | **Agnes Pinch**, crab, steward | Gravel, meeting voice | "Point one." There's always a point too many or too few |
 | **Oswin Pell**, drowned sailor | Gentle, wet, surprised | "No, it's fine." |
-| *Hazel Thrupp*, 30, shopkeeper | Brisk to hide it | Quotes her gran's prices for things that aren't for sale |
-| *Marl Dunnock*, 47, Stonecutter | Slow, blunt | Taps things and listens. Taps people, too |
+| **Hazel Thrupp**, 30, shopkeeper | Brisk, to hide it | Tells you what Grandma would have charged |
+| **Marl Dunnock**, 47, Stonecutter | Slow, blunt | Knocks on things and listens. Knocks on people, too |
+| **Josiah**, first shift | Friendly, worn out | "I was only asking." |
+| **Ewan Marsh**, 59, six sheep | Slow, careful | Straightens hats that are straight |
+| **The Shepherd of No Sheep** | Enormous, gentle | Counts. "There, now." |
 | *Jo Tarrow*, 38, blacksmith | Big laugh, long silences | Names every tool. Never names the chain |
-| *Merry Copperluck*, Gambler | Silk, all charm | Offers odds on everything, including what you're about to say |
-| *Professor Dill*, 130 or so | Crisp, chalk-dry | "Sit up." Marks people's sentences out of ten |
-| *Big Constance*, 60 | Kitchen voice | Counts under her breath |
-| *Lull* | Almost no voice | Leaves the last word of a sentence for you |
-| *Seventeen* | Ticking, polite, merry | Hums. "I'd like both, please" |
-| *Pim Tacker*, 22 | Tumbling over himself | Fixes your collar while he talks |
+| **Merry Copperluck**, 38, Gambler | Silk, all charm | Offers odds on everything, including what you're about to say |
+| **Professor Dill**, 130 or so | Crisp, chalk-dry | "Sit up." Gives people points out of ten |
+| **Otto**, 9, front bench | Knows it already | Answers before the question |
+| **Big Constance**, 60 | Kitchen voice | Talks about supper when she means something else |
+| **Lull** | Almost no voice | Leaves the last word of a sentence for you. The answers are how you say it |
+| **Basil** and **Mina**, 60s | He: apologetic. She: IN CAPITALS | He moves the geranium. She says what she thinks to the whole street |
+| **Seventeen** | Ticking, polite, merry | Hums. "I'd like both, please" |
+| **Pim Tacker**, 22 | Tumbling over himself | Is glued to something |
+| **Filomena Strand**, 70 | Busy, proud | Speaks of "the family" and "the lady", never of herself |
+| **Nello Bright** and **the Fountain** | He: cheerful. It: a shy clerk with a mouth full of change | It says "we" and "one moment, please" |
+| **Ines Calloway**, 50 | Precise, sheltered | Is proud of the wind |
+| **Wren**, 12, and **Old Rowan**, 90 | She: everything is weird. He: far away | Beans |
+| **Ida Tobb** and **Tobb** | She: loud pain. He: a very big whisper | "Is she looking?" "Is he looking?" |
 
 (Slanted names aren't written yet.)
 
@@ -225,33 +235,46 @@ Read the line out loud with the habit in it. If you can swap two people's lines 
 - Rewards are gold, some experience, looks, places and company. Nothing here makes a hero stronger than another hero.
 
 ## Wishes for the engine and the builders
-1. A step with a talk at a *place* opens when you arrive (`at:[x,z]` with `talk`).
-2. People with `spots`: the first that fits is where they stand. Linnet walks up the street with you.
-3. The fight with Oswin: his name comes up big like a boss's, and he goes down on one knee instead of dying.
-4. `trace` on every quest says in one or two lines what changes in the world. Text only, for whoever dresses the city.
-5. `js/data/quests/redmoon/places.js` holds every spot. Move them there, not in the quests. All of them were tested against the ground helper's map (`js/data/land/redmoon.js`): everyone stands on free ground.
-6. Props that carry a story: the red rope along the Steps and up to the moon, the brass line at step sixty-one with its scratches, the carving in the Bell Court (forty people pulling, one more at the end with his back to us), a red door under water, a rowboat, a card table between two swords, a green door.
+1. **"Stay Down" is a fight the hero is meant to lose.** It uses `hp:60` and a `lost` step. When his health runs out: one knee at 1 health, no death screen, no gold lost, no restart, and the fight returns `won:false`. After about 40 seconds her next hit should end it. There's a talk in case somebody wins anyway.
+2. **The quiet pasture (main 4):** while `redmoon.moor` is on its step `pasture`, the Shepherd's boss fight stays asleep. He sits and counts. Later he can be fought as always.
+3. **An ending that names its guild.** "Seventeen" belongs to Good as New in the data. Who ends up with the Kindly Dark has one finished quest too few in the count. `guild:'dark'` on that ending would solve it.
+4. `trace` on every quest says what changes in the world. Text only, for whoever dresses the city.
+5. `js/data/quests/redmoon/places.js` holds every spot. All of them were tested against helper ground's map: everyone stands on free ground.
+6. **Bodies that don't exist yet** (`look.body`): `brassMan` (Seventeen), `giantAtWindow` (Tobb: only an eye and a hand are ever needed), `shepherdOfNoSheep` (helper giants). Doris wants a cardigan, Agnes very small glasses.
+7. **Props that carry a story:** the red rope along the Steps and up to the moon. The lamp boats on the bay, *all pointing out to sea*. The brass line at step sixty-one. The carving (forty-one men, the last one with his back to us, one name scratched out and cut in again). The old well beside the bell tower with its lid. A red door under water. Six sheep in blankets and straw hats, and one hill that chews. Two windows across an alley, one with a dead geranium. A chalk drawing with one arrow. A red line of wool around the moon, under the rope, if anyone ever makes a picture of her up close.
+8. The painted sun on the ceiling of the Count House can only be seen from the floor. It's the one time the camera may look up.
 
 ## Checked for lookalikes
-Names were searched on the web: Stairwater, The Ninth Count, The Unmissed, The Evening Class, The Kindly Dark, Things That Go Bump Local 13, and the main people (Crane, Pell, Lowe, Tally, Hale). No game, book or show came up that uses them this way. "Things that go bump" is an everyday saying.
-Changed on the way because they came too close to something known: thieves named after moths, a hall you reach through a wardrobe of coats, a falling moon over a clock tower (ours never falls, has no face and no countdown: it wants to *leave*), a fighter whose rivals are paid to lose, any oath or prayer for the dark guild.
-Known cousins that are old folk ideas and not from one work: a chest that is alive, a brass man rebuilt piece by piece, lamps on water for the dead.
+Searched on the web, by names: Stairwater, The Ninth Count, The Unmissed, The Evening Class, The Kindly Dark, Things That Go Bump Local 13, Ottavia Crane, Oswin Pell, Bet Lowe, Ambrose Tally, Corvin Hale, Hazel Thrupp, Marl Dunnock, Filomena Strand, Ines Calloway, Pim Tacker, Ewan Marsh. By plot: a moon on a rope, a union for monsters, a duel at a dawn that never comes, a rooster who never crowed, a fountain that returns wishes, sheep that grew until nobody could see them, a class that never ends, a brass man who loses his song, a fighters' hall you join by losing. The titles that came up showed nothing that does it our way. I didn't open every result.
+**Not searched:** The Grip, The Slack, Good as New, the remaining names, and the plots of the button theft, the odd step, the burning lamp, the parcels for the moon, the knocking and the two axes.
+Changed on the way because they came too close to something known: thieves named after moths, a hall you reach through a wardrobe of coats, a falling moon over a clock tower (ours never falls, has no face and no countdown), a champion whose rivals are paid to lose, any oath or prayer for the dark guild.
+Known cousins that are old folk ideas and not from one work: a chest that is alive, the axe with a new handle and a new head (our answer to it is new), a brass man rebuilt piece by piece, lamps on water for the dead, a shepherd counting sheep.
 
 ## My own scores
 Harsh on purpose. 9 means "I'd tell a friend about it".
 
 | Piece | Score | Weakest point |
 |---|---|---|
-| The land's idea (the rope, the lights, the night) | 9.5 | Needs the rope and the lamps to be *seen*, or it's only talk |
-| Four Hundred and Twelve Steps | 9 | No fight, and a lot of listening. The climb has to look wonderful |
+| The land's idea (the rope, the lights, the night) | 9.5 | It has to be *seen*, or it's only talk |
+| 1 Four Hundred and Twelve Steps | 9 | No fight, and a lot of listening. The climb has to look wonderful |
+| 2 The Lights Don't Leave | 9.5 | The rowing is only told. It needs the view over the bay |
+| 3 The Knot | 9.5 | The First Shift are plain sailors until they get sashes |
+| 4 What Grows Under It | 9.5 | Without the Shepherd's model and his bells it's half as good |
 | Third from the Left | 9.5 | Stands or falls with his name coming up big |
-| Nobody Misses It | 9.5 | The clue at the table must not be marked with an arrow |
+| Nobody Misses It | 9.5 | The clue at the table must not get an arrow |
+| A Question, Please | 9 | Three errands in one street. The two "wrong" ones have to be as good as the right one, and I think they are |
+| Absent | 9.5 | Needs the dice to be shown |
+| Stay Down | 9.5 | Only as good as the engine's fall |
+| The Loudest Song in Stairwater | 9 | Begs for nine real recorded notes, and one awful voice |
+| Handle, Then Head | 9 | Some players will never look in the wagon. That's on purpose |
+| Seventeen | 9.5 | Needs his model. It can't be a man in brass paint |
 | The Ninth Prompt | 9 | Needs a really terrible crow |
-| Two Hundred and Six and a Half | 9 | The lightest one. The introduction is the ending most people will want |
+| Two Hundred and Six and a Half | 9 | The lightest one |
 | Eleven Years of Oil | 9.5 | Quiet. Some players will click through it |
-| Your Turn | 9 | Best pay-off comes only with the main story's ending |
-| The Unmissed, The Evening Class (outlines) | 9 | "The Week" needs the haul to exist in the world |
-| Local 13 (outline) | 9 | Five funny quests in a row need one that isn't. That's number 5 |
-| The Kindly Dark, "Seventeen" (outlines) | 9 | Must stay warm. One cold line and it turns creepy |
-| The Ninth Count, Good as New (outlines) | 8.5 | Good shapes, but their middle quests are the least surprising here |
-| Main 2 to 8 (outline) | 9 | Quest 4 is the thinnest: it needs the moor's creatures first |
+| Your Turn | 9 | Pays off fully only at the end of the main story |
+| To the Lady of the House | 9 | One place and one person, so it lives on the voice |
+| Refunds | 9 | If you only do this one, the Bellwarden means less |
+| Wind | 9.5 | Its far end is a long walk past enemies |
+| Small for His Age | 9 | An eye in a window has to be built |
+| Main 5 to 8 (outline) | 9 | Quest 6 needs everybody in one place |
+| Later guild quests (outline) | 9 | The new middle quests of the Count and the Menders were the weak ones and are now among the best. Local 13 number 2 is the plainest left |
