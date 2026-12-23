@@ -67,11 +67,13 @@ export function createTower({ env, rooms, hands, story, lift }) {
       room.lamps = S.lights.map(([x, y, z]) => [room.x + x * 1.41, y * 1.16, room.z + z * 1.41]); if (L.floor) T.root.add(floorOf(L.floor));
       T.hatch = T.put('hatch', ...HATCH); if (next(n)) { const o = T.put('way', ...DOOR, L.way || {}); T.way = { o, k: 0, on: false }; T.barrier = T.block(DOOR[0], DOOR[1] - .5, 3.6, 1); if (next(n) !== n + 1) T.put('soon', -3.1, -10.7, { n: next(n) === n + 2 ? n + 1 : `${n + 1} to ${next(n) - 1}`, yaw: .28 }); }
     }
-    T.floor = await (await import(`./floor${n}.js`)).default(T) || {}; return T;
+    T.floor = await (await fetchFloor(n)).default(T) || {}; return T;
   }
+  // A browser remembers a file that didn't arrive and never asks for it again: so a second try needs another name, or the floor stays empty for the rest of the visit
+  async function fetchFloor(n) { for (let i = 0; ; i++) try { return await (i ? import(`./floor${n}.js?again=${Date.now()}`) : import(`./floor${n}.js`)); } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 350 * (i + 1))); } }
 
   // ---------- up and down ----------
-  async function goTo(n) { if (!n || rooms.moving || busy) return; busy = true; try { if (rooms.here === room) await rooms.change(async () => { await load(n); env.travelTo(...cur.w(...(cur.floor.arrive || ARRIVE))); player.rotation.y = Math.PI; }, { hold: .3 }); else { await load(n); await rooms.go('tower', { at: cur.w(...(cur.floor.arrive || ARRIVE)) }); player.rotation.y = Math.PI; } cur?.floor.enter?.(); } finally { busy = false; } }
+  async function goTo(n) { if (!n || rooms.moving || busy) return; busy = true; try { if (rooms.here === room) await rooms.change(async () => { await load(n); env.travelTo(...cur.w(...(cur.floor.arrive || ARRIVE))); player.rotation.y = Math.PI; }, { hold: .3 }); else { await load(n); await rooms.go('tower', { at: cur.w(...(cur.floor.arrive || ARRIVE)) }); player.rotation.y = Math.PI; } if (!cur?.floor) throw new Error('floor ' + n + ' is empty'); cur.floor.enter?.(); } catch (e) { console.warn('tower:', e.message); strip(); env.toast('The stairs are stuck. Try again in a moment'); if (rooms.here === room) await rooms.go(null); } finally { busy = false; } }
   async function leave() { await rooms.go(null); }
   function choose() {                                   // at the door: with several floors behind him he may pick one
     const m = mine(), open = ORDER.filter(n => n <= m.floor); if (open.length < 2) return goTo(1); const S = story.quests.book.scenes;

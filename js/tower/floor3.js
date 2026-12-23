@@ -40,7 +40,8 @@ export default async T => {
     join(any(resting())); join(any(resting())); for (const q of on) q.seen = T.clock;
   }
   function join(q) { if (!q || on.includes(q)) return; on.push(q); q.turns = 0; q.f.cd = Math.max(q.f.cd, .35); }
-  function swap(q) { const L = all[liar], next = !L.seen && !on.includes(L) && !L.out ? L : resting().sort((a, b) => (a.seen || 0) - (b.seen || 0))[0];      // nobody has to wait long for the liar if (!next) { q.turns = 0; return; } on.splice(on.indexOf(q), 1); q.seen = T.clock; next.seen = T.clock; join(next); }
+  // taking turns. Nobody has to wait long for the liar
+  function swap(q) { const L = all[liar], next = !L.seen && !on.includes(L) && !L.out ? L : resting().sort((a, b) => (a.seen || 0) - (b.seen || 0))[0]; if (!next) { q.turns = 0; return; } on.splice(on.indexOf(q), 1); q.seen = T.clock; next.seen = T.clock; join(next); }
   function heckle(kind) { const q = any(resting()); if (!q || quiet > 0) return; quiet = 3.5; q.f.set('heckle'); say(q, kind === 'lie' ? 'I believed him.' : any(HECKLES.filter(h => h !== 'I believed him.')), { small: true, life: 1.5 }); }
   function call(q, f, d) {                               // first the words, then the move. The liar makes another one than he says
     const near = d < 3.2, list = near ? ['swing', 'swing', 'leap', 'rest'] : d < 9 ? ['charge', 'leap', 'throw', 'rest'] : ['charge', 'throw', 'leap'], can = list.filter(k => k !== q.did || k === 'swing'); f.doing = any(can); if (f.doing === 'rest' && q.rested) f.doing = near ? 'swing' : 'charge'; q.rested = f.doing === 'rest'; q.did = f.doing;

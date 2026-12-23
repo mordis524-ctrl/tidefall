@@ -22,7 +22,7 @@ export const BRISTLE = { steps: 6, stride: .26, hits: 32, blow: .6, wind: 1.05, 
 // 3 THE HONEST ROOM. call = seconds between his words and the move · gap = between two people who talk · turns = moves before somebody else gets a turn · unfair = how much
 // harder the rest hit for every honest one he has beaten. blow = share of his health. hits = plain blows. colors: paper and ink of what they say
 export const HONEST = { call: 1.1, gap: .7, turns: 3, rest: [.35, .9], breath: 2.1, pace: 3.3, reach: 3.1, land: 2.3, speed: 14, unfair: .15, blow: { swing: .13, charge: .15, leap: .16, throw: .09 },
-  hits: { loud: 52, sorry: 44, bored: 44, keen: 32, formal: 46 },
+  hits: { loud: 70, sorry: 60, bored: 60, keen: 46, formal: 62 },
   colors: { loud: ['#ffd2c4', '#8a1f1a'], sorry: ['#d4e8fa', '#24507c'], bored: ['#d6ead8', '#2c5a40'], keen: ['#ffe6a4', '#8a4a0a'], formal: ['#e6d8f8', '#4a2a78'] },
   sulk: { loud: 'I TOLD YOU! LOUDLY!', sorry: 'No, no. My fault. I did say, though.', bored: 'Finally. A chair.', keen: 'But I did it just the way they SHOWED me!', formal: 'I shall now sit. As stated.' } };
 // 7 DOWNHILL. The tray's own numbers are TRAY in rooms.js. guests: [second, who, how many] for each of the four flights · hits = plain blows · blow = share of his health · stairs = seconds for one of Anatole's steps
@@ -30,7 +30,7 @@ export const DOWNHILL = { guests: [[[1, 'pea', 5], [14, 'pea', 5], [27, 'pea', 6
   hits: { pea: 1.6, dumpling: 9, leftover: 20 }, blow: { pea: .014, dumpling: .16, leftover: .17 }, weight: { pea: .5, dumpling: 2.5, leftover: 3.5 }, turn: 2, stairs: .95, rim: 10.4 };
 // 9 THE UNDERSTUDY. near, calm, notes = what counts as a fight, how long after it is over, how many abilities are kept · gap = shortest and longest pause it copies
 // wind = seconds between the light in the prompt box and the blow · better = how much better than him · knew = what's left of a blow it saw coming · new = the first, second, ... time he does something new
-export const STUDY = { near: 13, calm: 5, notes: 24, gap: [.7, 2.6], hits: 185, wind: 1, better: 1.2, blow: { Q: .10, W: .10, E: .13, R: .18 }, plain: .7, knew: .3, fresh: [2.4, 1.9, 1.5, 1.2], open: 1.9, pace: 4.3, tired: 1.35,
+export const STUDY = { near: 13, calm: 5, notes: 24, gap: [.7, 2.6], hits: 160, wind: 1, better: 1.2, blow: { Q: .10, W: .10, E: .13, R: .18 }, plain: .7, knew: .3, fresh: [2.4, 1.9, 1.5, 1.2], open: 1.9, pace: 4.3, tired: 1.35,
   knewIt: ['I knew that one.', 'Yes. And then you do THAT.', 'We always do that here.', 'Line for line!', 'I had that already.'], what: ['…What?', 'That’s not in the script!', 'Where does it SAY that?', 'You skipped a page!', 'Line?!'] };
 // 6 THE LANDING. seconds = how long the sun takes to go down once he sits · lamps = when the first and the last house below has its light on
 export const LANDING = { seconds: 90, from: .82, lamps: [46, 86], face: 1.9, bench: [5.0, -.7], alden: -1.0, seat: .35, shout: 3.4 };

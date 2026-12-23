@@ -26,8 +26,8 @@ export function createFoes({ env, hands, marks, inside, api }) {
   const set = (f, s) => { f.state = s; f.t = 0; f.k = 0; }, far = p => Math.hypot(P.x - p.x, P.z - p.z), aim = p => Math.atan2(P.x - p.x, P.z - p.z);
 
   // the big ones bring their own brain (checkBosses.js)
-  function make(kind, x, z, { name, hp, dmg, body: B, think }) {
-    const F = FOES[kind] || {}, b = base(), stats = enemyStats(b, level()), def = { ...b, ...stats, name: name || F.name, hp: Math.round(stats.hp * (hp ?? F.hp) / b.hp), boss: false, ranged: false, ownMoves: true, steady: true, kbMul: 0, spd: [0, 0], xp: Math.round((stats.xp || 12) * 6) };
+  function make(kind, x, z, { name, hp, hits, dmg, body: B, think }) {
+    const F = FOES[kind] || {}, b = base(), stats = enemyStats(b, level()), def = { ...b, ...stats, name: name || F.name, hp: Math.max(Math.round(stats.hp * (hp ?? F.hp) / b.hp), Math.round((hits ?? F.hits ?? 0) * st.dmg)), boss: false, ranged: false, ownMoves: true, steady: true, kbMul: 0, spd: [0, 0], xp: Math.round((stats.xp || 12) * 6) };
     const e = env.local(BASE, x, z, def); e.story = true; e.spawn = 1; e.g.scale.setScalar(1); e.g.traverse(o => { if (o.isMesh && !o.isSprite) o.visible = false; }); if (e.mdl) e.mdl.body.visible = false; if (B) e.g.add(B.root);
     const f = { kind, F, e, B, dmg: stats.dmg * (dmg ?? 16) / b.dmg, big: true, state: 'walk', t: 0, k: 0, face: 0 }; live.push(f); def.yields = () => { f.gone?.(); return true; };
     e.valeThink = (p, dt) => { const v = think(f, p, dt); f.v = (f.v ?? 0) + ((v ? 1 : 0) - (f.v ?? 0)) * Math.min(1, dt * 8); B?.pose(f.state, f.k, f.v, clock, f); e.g.rotation.y = e.face = f.face; return false; }; return f;

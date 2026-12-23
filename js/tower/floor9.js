@@ -75,11 +75,11 @@ export default async T => {
     if (doing) { doing.t += dt; const w = doing.w; if (doing.t < w * .55) foes.look(f, doing.face, dt); if (doing.t < w) return false; blow(f, p); if (!act) after(); return false; }
     wait -= dt; const [key] = book.play[line % book.play.length]; if (key === 'S') { if (wait < 0) { const a = foes.aim(f) + (Math.random() < .5 ? 1.5 : -1.5); f.roll = { t: 0, a }; line++; wait = .5; T.sfx('dodge'); } }
     if (f.roll) { f.roll.t += dt; const x = p.x + Math.sin(f.roll.a) * 11 * dt, z = p.z + Math.cos(f.roll.a) * 11 * dt; if (T.free(x, z)) { p.x = x; p.z = z; } if (f.roll.t > .3) f.roll = null; return true; }
-    const n = plan(key === 'S' ? 'Q' : key, p); if (wait < 0 && key !== 'S' && (d < n.need + .6 || wait < -2.4)) { doing = n; T.mark(n.M); T.tower('prompt'); box.userData.show(keyLabel(key)); return false; }
+    const n = plan(key === 'S' ? 'Q' : key, p); if (wait < 0 && key !== 'S' && (d < n.need + .6 || wait < -2.4)) { doing = n; f.set('wind'); T.mark(n.M); T.tower('prompt'); box.userData.show(keyLabel(key)); return false; }
     if (wait < .5 && key !== 'S' && wait > 0) { box.userData.show(keyLabel(key), .6); }
     return foes.to(f, p, P.x, P.z, d > n.need ? S.pace : d < 1.4 ? 0 : S.pace * .4, dt, 1.2);
   }
-  function after() { doing = null; box.userData.show(''); if (!halfway) line++; const [, gap] = book.play[line % book.play.length]; wait = halfway ? 1.1 + tired * S.tired : gap; if (halfway) tired++; }
+  function after() { doing = null; if (foe) foe.set('idle'); box.userData.show(''); if (!halfway) line++; const [, gap] = book.play[line % book.play.length]; wait = halfway ? 1.1 + tired * S.tired : gap; if (halfway) tired++; }
   function half(f) { halfway = true; act = doing = null; T.marks.clear(); engine.clear(); box.userData.show(''); f.set('idle'); line = Math.max(0, line - 1); if (book.play[line % book.play.length][0] === 'S') line++; wait = 1.6; T.sfx('soulChime'); T.say('tower.study.half'); return false; }
   function settleDown() { const f = foe; foe = null; if (!f) return [0, 0]; const at = [f.x - room.x, f.z - room.z]; own.add(root); foes.drop(f); T.hide('understudy', false); return at; }
   function gone() { phase = 'won'; T.env.bar(null); T.marks.clear(); engine.clear(); box.userData.show(''); T.wordsOff(); T.sfx('soulChime'); T.later(.02, () => { const [x, z] = settleDown(); own.position.set(room.x + x, 0, room.z + z); T.move('understudy', ...EDGE, 0); T.later(1.0 + Math.hypot(x - EDGE[0], z - EDGE[1]) / 2.4, () => { man.p.still = true; man.p.face = 0; pose = 'sit'; T.later(.8, () => T.say('tower.study.won', end)); }); }); }
