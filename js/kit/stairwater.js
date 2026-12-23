@@ -62,6 +62,15 @@ function make(src, colors) {
     m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
     m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb *= .82 + .18 * sin(kitTime * .7 + position.x * 1.7);'); };
     m.customProgramCacheKey = () => 'kit-ray';
+  } else if (name === 'sway') {
+    // CHECKROOM: tags, coats and cages that hang and swing. The alpha of the vertex color says how far a corner moves.
+    m = toonOf(src).clone(); m.map = map; m.side = T.DoubleSide; m.emissive.set(0x000000);
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #if defined(USE_COLOR_ALPHA)
+        vec3 kitH = (modelMatrix * vec4(position, 1.)).xyz; float kitA = kitH.x * 1.3 + kitH.z * .9;
+        transformed.x += color.a * .085 * sin(kitTime * 1.15 + kitA); transformed.z += color.a * .05 * sin(kitTime * .83 + kitA * 1.7);
+      #endif`); };
+    m.customProgramCacheKey = () => 'kit-sway';
   } else if (name === 'lit') {
     // ROOMS: things that shine in their own color (the bay outside a window, jars of jellies). Tall ones sway like weeds.
     m = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide });

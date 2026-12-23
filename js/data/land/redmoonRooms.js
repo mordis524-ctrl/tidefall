@@ -13,6 +13,9 @@ export const ROOMS = [
   { id: 'local13', piece: 'local13_hall', name: 'Local 13', door: AT.bumpDoor, when: { not: { quest: ['redmoon.thirdFromTheLeft', 'new'] } }, closed: 'No heroes without an appointment' },
   { id: 'mendery', piece: 'mendery', name: 'The Mendery', door: AT.mendery },
 ];
+// The dungeon under the market: rooms that lead into each other (js/dungeons/checkroom.js). Only the first one has a door to the land.
+const CHECK = { counter: 'The Counter', small: 'Small Items', porch: 'Between Two Gates', heavy: 'Heavy Goods', animals: 'Live Animals', longTerm: 'Long-Term', underT: 'Under T', hoist: 'The Big Hoist', nook1: 'Umbrellas, Lost Twice', nook2: 'The Piano Bar' };
+for (const [id, name] of Object.entries(CHECK)) ROOMS.push({ id: 'check.' + id, piece: 'check.' + id, name, row: 1, dungeon: id, ...(id === 'counter' && { door: AT.checkroom, when: { quest: ['redmoon.justForNow', 'small', 'heavy', 'animals', 'longTerm', 'drawer', 'door', 'hoist', 'counter', 'done'] } }) });
 export const FIRST = [420, 420], APART = 70;      // the middle of the first room, and how far apart they stand (x and z both past the land's edge)
 export const SPACES = createSpaces(ROOMS, SHAPES, FIRST, APART);
 export const inside = SPACES.spot;                // inside('countHouse', 'constance') -> [x, z, turn]

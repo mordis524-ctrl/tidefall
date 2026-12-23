@@ -47,5 +47,5 @@ export function createBay(L,{shore,box,sky,size=1300,ripples=6}){
         gl_FragColor=vec4(clamp(c,0.,3.),1.);}`});
   const g=new T.PlaneGeometry(size,size).rotateX(-Math.PI/2).translate((x0+x1)/2,L.level,z0+size*.42);
   const root=new T.Mesh(g,m);root.frustumCulled=false;root.name='landBay';root.renderOrder=-10;let next=0;
-  return {root,update(t){u.time.value=t;},touch(x,z,k=1){rings[next].set(x,z,u.time.value,k);next=(next+1)%ripples;}};
+  return {root,uniforms:u,update(t){u.time.value=t;},touch(x,z,k=1){rings[next].set(x,z,u.time.value,k);next=(next+1)%ripples;}};
 }

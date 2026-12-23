@@ -55,7 +55,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
-      clear,within,through:(a,b)=>{const s=rooms?.spaces;if(!s)return null;const g=s.at(...b),h=s.at(...a);return g?.id===h?.id?null:h?rooms.room(h.id).inner:rooms.room(g.id).door;},fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
+      clear,within,through:(a,b)=>{const s=rooms?.spaces;if(!s)return null;const g=s.at(...b),h=s.at(...a);return g?.id===h?.id?null:h?rooms.room(h.id).inner:rooms.room(g.id).door||rooms.room('check.counter').door;},fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);if(r.xp&&hero.fairChance?.met)addLeaves(hero,60);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
