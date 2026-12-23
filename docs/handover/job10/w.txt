@@ -8,7 +8,7 @@ run 15
 at 0 3 0 -4
 run 60
 calls 2
-js (()=>{window.__seen=new Set(C.renderer.info.programs.map(p=>p.cacheKey));window.__new=()=>{const o=[];for(const p of C.renderer.info.programs)if(!__seen.has(p.cacheKey)){__seen.add(p.cacheKey);const u=[];tfWorld.scene.traverse(m=>{for(const x of [].concat(m.material||[])){const pr=C.renderer.properties.get(x).currentProgram;if(pr===p&&u.length<3)u.push(m.type+'/'+x.type+'/'+(m.geometry?.type||'')+'/'+(m.name||m.parent?.name||'')+' map'+!!x.map+' tr'+x.transparent+' b'+x.blending+' s'+x.side+' f'+(x.fragmentShader||'').slice(0,60));}});o.push([p.name,p.type,u]);}return o;};})()
+js (()=>{window.__seen=new Set(C.renderer.info.programs.map(p=>p.id));window.__new=()=>{const o=[];for(const p of C.renderer.info.programs)if(!__seen.has(p.id)){__seen.add(p.id);const u=[];tfWorld.scene.traverse(m=>{for(const x of [].concat(m.material||[])){const pr=C.renderer.properties.get(x).currentProgram;if(pr===p&&u.length<3)u.push(m.type+'/'+x.type+'/'+(m.geometry?.type||'')+'/'+(m.name||m.parent?.name||'')+' map'+!!x.map+' tr'+x.transparent+' b'+x.blending+' s'+x.side+' f'+(x.fragmentShader||x.map?.name||'').slice(-0,200)+' ud'+Object.keys(m.userData)+' par '+(m.parent?.parent?.name||'')+' col'+(x.color?.getHexString?.()||''));}});o.push([p.name,p.type,u]);}return o;};})()
 fire Q
 act 1.0
 calls 20
@@ -17,8 +17,8 @@ calls 20
 js ['Q2',__new()]
 run 60
 fire melee
-act .4
-calls 40
+until tfBossTest.brain.boss.act?.kind==='melee3'
+calls 45
 js ['melee',__new()]
 run 60
 calls 1
@@ -55,6 +55,9 @@ js ['R3',__new()]
 fire clang
 calls 40
 js ['clang',__new()]
+phase 2
+calls 40
+js ['p2',__new()]
 phase 3
 calls 30
 js ['p3',__new()]
