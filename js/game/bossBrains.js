@@ -13,6 +13,7 @@ import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createTollkeeper } from '../boss/tollkeeper.js';
 import { tollProps } from '../boss/tollProps.js';
 import { tollSkin } from '../fx/tollSkin.js';
+import { tollWounds } from '../boss/tollWounds.js';
 import { TOLL_ROOM } from '../data/tollkeeper.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
@@ -67,7 +68,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
   }),
   tollkeeper: createTollkeeper({
-    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin,
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin, wounds:tollWounds({scene,groundY}),
     looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
     props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
     hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),

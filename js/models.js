@@ -7,7 +7,7 @@ import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {TOLL_MODEL} from './data/tollkeeper.js';
-import {dressToll} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
+import {dressToll,dressClub} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
@@ -96,10 +96,10 @@ async function mountProps(def,sceneM){
     const g=new THREE.Group();g.name='prop_'+w.name;g.userData.weapon=w.name;g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));
     m.position.y=-w.grip;g.add(m);g.scale.setScalar(w.length);
     const head=new THREE.Object3D();head.name='head_'+w.name;head.position.y=.36-w.grip;g.add(head);   // the striking end, for effects
-    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012,def.inkBack);});}
+    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012,def.inkBack);if(def.dress==='toll')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressClub(o.material);});});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
+    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.edge!=null)o.material.userData.edge=def.edge;if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}

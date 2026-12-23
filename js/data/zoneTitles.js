@@ -11,7 +11,7 @@ export const ZONE_TITLES = {
     bits: [{ look: 'mote', n: 20, up: true, colors: ['#fff3c4', '#b8fff2', '#ffe08a'] }] },
   iceCaverns: { name: 'Ice Caverns', sky: ['#1a1468', '#3f4cc4', '#1d1a7a'], edge: '#1a1566', sound: 'wakeFrost',
     bits: [{ look: 'snow', n: 34, colors: ['#ffffff', '#dff4ff'] }] },
-  emberDepths: { name: 'Ember Depths', link: true, sky: ['#1d0a2c', '#7a1e34', '#2a0a26'], edge: '#2a0b28', sound: 'wakeFire',
+  emberDepths: { name: 'Ember Depths', sky: ['#1d0a2c', '#7a1e34', '#2a0a26'], edge: '#2a0b28', sound: 'wakeFire',
     bits: [{ look: 'ember', n: 34, up: true, colors: ['#ffb43c', '#ff7a1e', '#ffe08a'] }] },
   bellwake: { name: 'Bellwake Vale', sky: ['#6a78d8', '#e79ac4', '#8a5aa8'], edge: '#7a5aa0', sound: 'soulChime',
     bits: [{ look: 'petal', n: 24, colors: ['#ff9fbe', '#ffd0dc', '#ff7fa8'] }] },
