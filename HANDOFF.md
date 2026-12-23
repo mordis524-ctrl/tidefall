@@ -1,5 +1,35 @@
 # Handoff
 
+## 2026-12-22 — ChatGPT — Town kit and wreck on `chat/town-kit`
+
+All 17 pieces reached, including the three optional drops. Started from main `2142c80f`, with the wreck files from `claude/wreck-bow` (`08ffa34a`). Each piece has its own commit. Ready for Claude to review. Nothing placed, no gameplay or CSS edits, no paid services.
+
+| Piece | Size W × H × D (m) | Triangles | GLB bytes | My score /10 | Clip length | Remaining weakness |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `wreck_bow` | 8.528 × 5.658 × 9.283 | 11,716 | 577,444 | 9.1 | — | The breach and inner beams read best from a slight side angle. |
+| `gambler_booth` | 5.611 × 5.357 × 4.81 | 6,421 | 466,924 | 9.3 | idle 12 s loop | The staff head is tiny when the wheel turns away from upright. |
+| `spirit_tent` | 5.673 × 6.334 × 4.879 | 9,586 | 564,176 | 9.2 | idle 4 s loop | The glass rims fade beside the jar lights at game distance. |
+| `garden_house` | 5.79 × 5.098 × 4.674 | 9,995 | 725,536 | 9.0 | idle 6 s loop | The roof hides most of the rear flower shelves from above. The counter and attendant stay clear. |
+| `town_wall` | 4 × 2.36 × 1.385 | 3,351 | 235,296 | 9.0 | — | The hanging flowers repeat at regular intervals on a long run. |
+| `town_wall_end` | 1.449 × 3.576 × 1.547 | 1,729 | 106,752 | 8.8 | — | The shaft looks plain from the back and the lantern covers part of the cap from above. |
+| `town_fence` | 3.1 × 1.74 × 0.641 | 1,927 | 101,984 | 8.9 | — | Two uprights sit side by side at each join. |
+| `town_fence_gate` | 3.1 × 1.74 × 1.897 | 3,359 | 198,528 | 8.8 | — | The open leaves look narrow head-on. |
+| `town_bench` | 2.87 × 1.595 × 1.24 | 2,573 | 144,496 | 9.0 | — | The cushion trim loses contrast from above. |
+| `town_signpost` | 2.9 × 2.159 × 0.876 | 2,013 | 111,424 | 8.8 | — | The anvil is the hardest of the three pictures to read at distance. |
+| `town_well` | 3.23 × 3.6 × 2.875 | 3,943 | 266,056 | 8.8 | — | The roof peg stands out against the tiles and the rope is fine at game distance. |
+| `town_barrels` | 2.71 × 1.565 × 1.329 | 3,967 | 186,312 | 9.0 | — | Simplified stave seams and studs to keep all three barrels within budget. |
+| `town_crates` | 2.72 × 2.66 × 1.642 | 3,645 | 240,332 | 9.0 | — | The cloth folds are stiff at the front corners. |
+| `town_bell_post` | 2.023 × 3.51 × 2.495 | 2,871 | 163,532 | 8.9 | — | The bell and support beam overlap from directly above. |
+| `drop_coin` | 0.35 × 0.078 × 0.35 | 268 | 29,604 | 8.5 | — | The gold rim reads well, but the curl of the wave needs a closer view. |
+| `drop_potion` | 0.438 × 0.55 × 0.463 | 534 | 31,644 | 9.0 | — | The gold clasp disappears at distance. |
+| `drop_coin_pile` | 0.7 × 0.156 × 0.653 | 592 | 53,828 | 8.8 | — | The lower stamps are partly covered and the edges look faceted up close. |
+
+- Rebuilt the bow as a listing ship section with a 15° heel, a broken bowsprit and mast, torn canvas, exposed ribs and a sand bank against the low side. Kept the moss, shells and single lit lantern. The Warrior stands on open sand at `[1.13, 3.467]` on the +Z side.
+- Viewed every GLB beside the Warrior in `blender-creature-test.html` close up and at (0, 12.5, 9.5) looking at (0, 1, 0). Also put the Warrior at each shop stand. Checked eight evenly spaced poses per idle and verified matching loop endpoints. The jar lights stay inside the glass. No visible glow jumps in the sampled poses.
+- Checked two walls at 4 m spacing and two fences at 3.1 m end to end. The gate leaves 2.122 m between the blocking rectangles. Used the wall and fence as references for the end pillar and open gate, and the requested 3.5 m height for the bell post. Collision and pathfinding still need an in-game check when placed.
+- All GLBs passed triangle, byte, floor and texture checks. Each JSON has `clips`, `stand` (X, Z), `standY` and `blocks` (X, Z, width, depth). Keep the separate emissive maps on the bow, wheel, spirit tent, wall lantern and well when loading. See `proto()` in `js/kit/treeKit.js` for preserving glow.
+- Rebuild from the repo root with Blender 4.3 using `blender -b -P tools/atelier/town/<piece>.py`. The bow is in `tools/atelier/island/wreck_bow.py`. The town scripts reuse the island paint and geometry helpers.
+
 ## 2026-12-22 (night) - Claude (Opus 5.6): ChatGPT's island kit reviewed, nine of ten merged (files only, nothing placed)
 - **Reviewed `chat/island-kit`:** clean, only the allowed files, no game code, nothing paid, no page errors. Sizes, triangle counts and loop ends all check out. Seen beside the Warrior from the game camera and close up; the four redone shore pieces were compared with their old versions and all four are better.
 - **My scores:** Class Master pavilion 9.4, driftwood arch 9.2, island forge 9.1, stonecutter's hut 9.1 (after a fix), garden turtle 9.1, lantern jelly 9.1, beach fire 9, boarding dock 9, net rack 9.
