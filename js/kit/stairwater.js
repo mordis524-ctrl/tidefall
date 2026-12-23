@@ -65,11 +65,11 @@ function make(src, colors) {
     if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
-    const wet = name === 'wet';
+    const wet = name === 'wet', tiled = /^grand_/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
-        #ifdef USE_MAP   // whatever is painted with the cloth part of the picture moves in the wind, all stripes together
+        #if defined(USE_MAP) && ${tiled ? 0 : 1}   // whatever is painted with the cloth part of the picture moves in the wind, all stripes together
           vec3 kitC = (modelMatrix * vec4(transformed, 1.)).xyz;
           float kitH = step(.75, uv.x) * step(.25, uv.y) * step(uv.y, .5) * clamp(position.y - 1.3, 0., 1.);
           transformed.z += kitH * .035 * sin(kitTime * 1.7 + kitC.x * 1.3); transformed.y += kitH * .018 * sin(kitTime * 2.3 + kitC.x * 2.1 + kitC.z);
@@ -88,7 +88,7 @@ function make(src, colors) {
           #endif
           #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => 'kit-solid' + (wet ? '-wet' : '');
+    m.customProgramCacheKey = () => 'kit-solid' + (wet ? '-wet' : '') + (tiled ? '-tiled' : '');
   }
   m.name = name; mats.set(key, m); return m;
 }

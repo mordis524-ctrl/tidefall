@@ -24,7 +24,7 @@ def node(name='body',pivot=None,parent=None,morphs=None):
     if name not in nodes:nodes[name]=dict(faces=[],pivot=pivot or (0,0,0),parent=parent,morphs=morphs)
     cur=name
 def add(mat,pts,uv=None,tint=1.,flat=False,shade=True):
-    """One face. tint = number or (r,g,b). uv in picture units; None = laid on by the face's own plane."""
+    """One face. tint = number or (r,g,b), in LINEAR light (.2 is a middle tone: paint strong colors with small numbers). uv in picture units; None = laid on by the face's own plane."""
     P=[V(p) for p in pts]
     if uv is None:
         n=V((0,0,0))
@@ -91,7 +91,7 @@ def lathe(prof,mat='trim',n=20,at=(0,0,0),a0=0,a1=tau,tint=1.,ref=None,ratio=1,w
     L=0;rows=[]
     for j,p in enumerate(prof):
         if j:L+=hypot(p[0]-prof[j-1][0],p[1]-prof[j-1][1])
-        rows.append([((x+(p[0]*(1+wob*sin(3*(a0+(a1-a0)*i/n)+p[1])))*sin(a0+(a1-a0)*i/n),y0+p[1],z+p[0]*ratio*cos(a0+(a1-a0)*i/n)),(i/n*k,-L/s),p[2] if len(p)>2 else 1.) for i in range(n+1)])
+        rows.append([((x+(p[0]*(1+wob*sin(3*(a0+(a1-a0)*i/n)+p[1])))*sin(a0+(a1-a0)*i/n),y0+p[1],z+p[0]*ratio*cos(a0+(a1-a0)*i/n)),((.5+.5*i/n if mat=='cloth' else i/n*k),-L/s),p[2] if len(p)>2 else 1.) for i in range(n+1)])
     for a,b in zip(rows,rows[1:]):
         for i in range(n):
             q=[a[i],a[i+1],b[i+1],b[i]];pts=[t[0] for t in q]
