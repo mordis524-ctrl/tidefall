@@ -33,13 +33,13 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | # | Job | Wave | Waits for | State | Score | Notes |
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
-| 2 | Health bar and Bag | 1 | 1 | building |  | helper, branch job2-hud |
+| 2 | Health bar and Bag | 1 | 1 | building | 8.5 | second try running. See it now: ?play&stones&lvl=24&new=glassTide |
 | 3 | Night title screen | 1 | 1 | building |  | helper, branch job3-title |
 | 4 | Mage, Rogue and Ranger | 1 | 1 | building |  | helper, branch job4-heroes |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building |  | helper, branch job5-hits |
-| 6 | Boss rules, the door, entrances | 1 | 5 | waiting | | |
+| 6 | Boss rules, the door, entrances | 1 | 5 | building |  | lead has done: the Blender door (tools/atelier/boss_door.py, 9.2 by the lead), boss growth and resistance data (js/data/bossRules.js). Helper starts when a place is free |
 | 7 | Zone titles | 1 | 3 | waiting | | |
-| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | waiting | | |
+| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | building |  | lead, branch job8-vale. Petal window, living camps, four rare events and the shout work; second try on their looks. ?play&zone=bellwake&new=petalWindow,livingCamps,strangeThings&strange=lanternWalk |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
@@ -48,12 +48,12 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 14 | Vesperlock | 2 | 6 | waiting | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | waiting | | |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | waiting | | |
-| 17 | Mumble voices and boss clips | 2 | 5 | waiting | | |
+| 17 | Mumble voices and boss clips | 2 | 5 | building |  | lead, branch job17-voices: voices and boss videos work, waits for job 5 |
 | 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | waiting | | added by the owner Dec 22, 11:03 pm. Start it right after 4 and 5 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
 | 20 | Shops | 3 | 15, 2 | waiting | | |
-| 21 | The game remembers what you did | 3 | 8 | waiting | | |
+| 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | waiting | | layout only until the story is ready |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
 
@@ -68,7 +68,6 @@ Lead: add questions here with the default you used. He can change any of them.
 | Which boss drops which orange? | The table in job 15 | 15 |
 | Merge the nine kinds of money down to four? | No, leave it alone and write a plan | 20 |
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
-| ElevenLabs is still on the free plan (checked Dec 22, 10:31 pm). Upgrade it when you like, and recorded sounds can start | Sounds made in code | 5, 6 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
