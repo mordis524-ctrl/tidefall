@@ -42,6 +42,7 @@ export const NEW = {
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
   // screens
   glassTide: false,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
+  zoneTitles: true,     // the name of a place in its own lettering when you arrive (js/zoneTitle/, pictures and colors in js/data/zoneTitles.js)
   nightTitle: true,     // on by the owner's word (Dec 23). the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // fighting
