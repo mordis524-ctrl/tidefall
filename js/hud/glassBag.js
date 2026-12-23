@@ -25,3 +25,13 @@ export function cardSpot(target, w, gap) {
   const left = target?.closest?.('#weaponCard'), own = box(left ? ['weaponCard'] : ['bag', 'pouch', 'packTabs']); if (!own.length) return null;
   return left ? Math.max(...own.map(r => r.right)) + gap : Math.max(8, Math.min(...own.map(r => r.left)) - gap - w);
 }
+// Cut-out pictures of pets and raised minions (tools/glass-tide/creature-pictures.mjs draws them from the models).
+export const creature = id => `assets/art/glassTide/creatures/${id}.webp`;
+// The Minions tab: one pad for each skeleton he can have, an outline where one is missing, then the Army of the Dead.
+export function minionPads(up, max) {
+  const own = up.filter(m => m.group === 'q'), rest = up.filter(m => m.group !== 'q'), id = m => m.group === 'q' ? 'skeletonWarrior' : 'armySkeleton';
+  const pad = m => `<li${m ? '' : ' class="none"'}><img src="${creature(m ? id(m) : 'skeletonWarrior')}" alt="">` + (m
+    ? `<b>${m.def.name}</b><span class="mnBar"><span style="width:${Math.round(100 * m.hp / m.max)}%"></span></span><small>${Math.ceil(m.hp)} / ${Math.round(m.max)}${m.life != null ? `, ${Math.ceil(m.life)} s left` : ''}</small>`
+    : '<b>Not raised</b>') + '</li>';
+  return `<ul class="gtMinions">${[...own, ...Array(Math.max(0, max - own.length)).fill(null), ...rest].map(pad).join('')}</ul>`;
+}

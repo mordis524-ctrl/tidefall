@@ -155,6 +155,7 @@ export function createBag(deps) {
     else if (tab === 'words') renderBook($('book'), hero);
     else if (tab === 'stats' && stats) stats.table($('statsPage'));
   }
+  if (GLASS) $('pouch').addEventListener('wheel', e => { if (tab !== 'bag') return; e.preventDefault(); $('pouch').scrollLeft += e.deltaY || e.deltaX; }, { passive: false });   // one row of stones: the wheel moves along it
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 

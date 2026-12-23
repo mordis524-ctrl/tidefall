@@ -13,6 +13,7 @@ export function createBossBar() {
     const skin = forced || barFor(foe), hp = Math.max(0, foe.hp / foe.max);
     b = { foe, skin, T, C: { ...skin.colors, ...foe.def?.barColors }, hp, lag: hp, hit: 0, last: hp, cuts: [], marks: [], phase: 1, phaseTime: 0, t: 0, dt: 0, still: false, mem: {} };
   }
+  const tag = on => { if (b?.foe.nameTag) b.foe.nameTag.visible = on; };   // a world boss's floating name: the bar already says it
   function marks(g) {
     for (const m of b.marks) {
       const x = T.at(m), y = T.mid(x), r = T.r(x) + 5, past = b.hp < m;
@@ -23,8 +24,8 @@ export function createBossBar() {
   return {
     /** foe = the boss (or a world boss that borrowed the bar), or null */
     update(foe, dt) {
-      if (!foe || box.style.display === 'none') { b = null; return; }
-      if (b?.foe !== foe) begin(foe);
+      if (!foe || box.style.display === 'none') { tag(true); b = null; return; }
+      if (b?.foe !== foe) { tag(true); begin(foe); } tag(false);
       const now = Math.max(0, Math.min(1, foe.hp / foe.max || 0));
       if (now < b.last - .0005) { const c = b.cuts.at(-1); if (c && c.age < .12) c.from = now; else b.cuts.push({ from: now, to: b.last, age: 0 }); b.hit = 1; } else if (now > b.last + .2) b.lag = now;   // healed or respawned
       b.last = now; b.hp += (now - b.hp) * (1 - Math.exp(-dt * 14)); if (Math.abs(now - b.hp) < .0005) b.hp = now;

@@ -15,6 +15,7 @@ html.glassTide:not(#_#__#___#____){
 & #inv .hubTabs{position:absolute;left:calc(var(--X) + 500*var(--u));top:calc(var(--Y) + 20*var(--u));width:calc(920*var(--u));height:calc(140*var(--u));display:flex;justify-content:center;gap:0;z-index:4}
 & #inv .hubTabs button{flex:0 0 calc(152*var(--u));display:block;height:100%;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none;color:var(--gt-soft);text-align:center;overflow:visible;font:700 calc(28*var(--u))/1 Nunito,sans-serif}
 & #inv .hubTabs button::after{display:none}
+& #inv .hubTabs button[hidden]{display:none}
 & #inv .gtTab{position:relative;display:grid;place-items:center;width:calc(94*var(--u));height:calc(94*var(--u));margin:0 auto calc(8*var(--u));border-radius:50%;isolation:isolate;transition:transform .15s;
  background:var(--gt-bubble) center/100% 100% no-repeat,radial-gradient(circle,#08234de6 0 60%,#0000 62%)}
 & #inv .gtTab .ic{width:calc(48*var(--u));height:calc(48*var(--u));color:#c9fff5;--ic-halo:var(--gi)}
@@ -72,7 +73,7 @@ html.glassTide:not(#_#__#___#____){
 & #inv .weaponCard .wWord{font:700 calc(30*var(--u))/1.1 Fraunces,Georgia,serif;color:var(--gt-gold)}
 & #inv .weaponCard .wPower{color:#e9c8ff}
 & #inv .weaponCard.wordFound{animation:gtWord 1.6s ease-out 2}
-& #inv #stats{position:absolute;left:calc(var(--X) + 44*var(--u));top:auto;bottom:calc(var(--Y) + 26*var(--u));width:calc(600*var(--u));margin:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(11*var(--u)) calc(12*var(--u));font:700 calc(22*var(--u))/1 Nunito,sans-serif;z-index:2}
+& #inv #stats{position:absolute;left:calc(var(--X) + 36*var(--u));top:auto;bottom:calc(var(--Y) + 26*var(--u));width:calc(590*var(--u));margin:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(11*var(--u)) calc(12*var(--u));font:700 calc(22*var(--u))/1 Nunito,sans-serif;z-index:2}
 & #inv #stats.previewing{box-shadow:none}
 & #inv #stats:has(.gtStat:nth-child(13)){grid-template-columns:repeat(4,1fr);width:calc(660*var(--u));column-gap:0}   /* every bonus at once */
 & #inv .gtStat{position:relative;display:grid;grid-template:auto auto/auto 1fr;column-gap:calc(9*var(--u));align-items:center;white-space:nowrap}
@@ -92,9 +93,9 @@ html.glassTide:not(#_#__#___#____){
 & #inv .packTabs button[aria-pressed=true]::after{background:var(--gt-gold);box-shadow:0 0 0 calc(3*var(--u)) var(--gi)}
 & #inv .tabPage{min-height:0}
 & #inv .tabPage[data-tab=bag]{position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 232*var(--u));width:calc(656*var(--u));z-index:2}
-& #inv .pack h3{position:absolute;right:calc(10*var(--u));top:calc(540*var(--u));margin:0;font-size:0;display:block}
+& #inv .pack h3{position:absolute;right:calc(10*var(--u));top:calc(608*var(--u));margin:0;font-size:0;display:block}
 & #inv .pack h3 #bagN{font:700 calc(25*var(--u))/1 Nunito,sans-serif;color:var(--gt-soft);-webkit-text-fill-color:currentColor}
-& #inv #bag{display:grid;grid-template-columns:repeat(5,calc(128*var(--u)));grid-auto-rows:calc(130*var(--u));gap:calc(4*var(--u)) calc(4*var(--u));margin:0;border-radius:calc(40*var(--u));justify-content:center}
+& #inv #bag{display:grid;grid-template-columns:repeat(5,calc(128*var(--u)));grid-auto-rows:calc(130*var(--u));gap:calc(24*var(--u)) calc(4*var(--u));margin:0;border-radius:calc(40*var(--u));justify-content:center}
 & #inv #bag .slot{--pad:url(../assets/art/glassTide/pad-a.webp);width:100%;height:100%;border:0!important;border-radius:calc(30*var(--u));box-shadow:none!important;overflow:visible;
  background:var(--pad) center bottom/100% auto no-repeat;transform:translateY(var(--dy,0))}
 & #inv #bag .slot:nth-child(4n+2){--pad:url(../assets/art/glassTide/pad-b.webp)}
@@ -114,7 +115,7 @@ html.glassTide:not(#_#__#___#____){
 & #inv #bag .slot .itemArt .pips i.on{background:var(--g);border-color:#fff}
 & #inv #bag .slot.fresh{animation:gtFresh 1.4s ease-in-out 4}
 /* the pouch: always there under the weapons, and full size on its own tab */
-& #inv #pouch{position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 804*var(--u));width:calc(656*var(--u));height:calc(212*var(--u));display:grid;grid-template-columns:repeat(7,calc(90*var(--u)));grid-auto-rows:calc(98*var(--u));gap:calc(8*var(--u)) 0;justify-content:center;align-content:start;overflow:hidden auto;scrollbar-width:thin;border-radius:calc(30*var(--u));z-index:2;padding:calc(4*var(--u)) 0 0}
+& #inv #pouch{position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 878*var(--u));width:calc(656*var(--u));height:calc(112*var(--u));display:grid;grid-auto-flow:column;grid-auto-columns:calc(94*var(--u));grid-template-rows:calc(100*var(--u));gap:0 calc(2*var(--u));justify-content:start;align-content:start;overflow:auto hidden;scrollbar-color:#8ff5e2 #07122e88;scrollbar-width:thin;border-radius:calc(30*var(--u));z-index:2;padding:calc(4*var(--u)) 0 0 calc(4*var(--u))}
 & #inv #pouch[hidden]{display:none}
 & #inv .pouch .stoneTile{display:block}
 & #inv .pouch .slot.stone{width:calc(90*var(--u));height:calc(92*var(--u));border:0!important;border-radius:calc(24*var(--u));box-shadow:none!important;background:url(../assets/art/glassTide/pad-b.webp) center bottom/100% auto no-repeat}
@@ -124,8 +125,8 @@ html.glassTide:not(#_#__#___#____){
 & #inv .pouch .slot.stone .stoneArt{inset:0 0 auto;margin:auto;width:calc(74*var(--u));height:calc(74*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) #04102a99)}
 & #inv .pouch .slot.stone :is(.cnt,.rk){background:none;box-shadow:none;padding:0;color:#fff;font:700 calc(25*var(--u))/1 Nunito,sans-serif;-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill;z-index:2}
 & #inv .pouch .slot.stone .cnt{right:calc(9*var(--u));bottom:calc(2*var(--u));color:#fff}
-& #inv .pouch .slot.stone .rk{left:calc(11*var(--u));top:auto;bottom:calc(2*var(--u));font:700 calc(24*var(--u))/1 Georgia,serif;color:var(--gt-gold)}
-& #inv[data-page=stones] #pouch{top:calc(var(--Y) + 252*var(--u));height:calc(740*var(--u));grid-template-columns:repeat(5,calc(124*var(--u)));grid-auto-rows:calc(134*var(--u));gap:calc(10*var(--u)) calc(4*var(--u))}
+& #inv .pouch .slot.stone .rk{left:calc(5*var(--u));top:calc(2*var(--u));bottom:auto;font:700 calc(24*var(--u))/1 Georgia,serif;color:var(--gt-gold)}
+& #inv[data-page=stones] #pouch{top:calc(var(--Y) + 252*var(--u));height:calc(740*var(--u));grid-auto-flow:row;grid-auto-columns:auto;grid-template:none/repeat(5,calc(124*var(--u)));grid-auto-rows:calc(134*var(--u));gap:calc(10*var(--u)) calc(4*var(--u));justify-content:center;overflow:hidden auto}
 & #inv[data-page=stones] #pouch .slot.stone{width:calc(124*var(--u));height:calc(124*var(--u))}
 & #inv[data-page=stones] #pouch .stoneArt{width:calc(100*var(--u));height:calc(100*var(--u))}
 & #inv[data-page=stones] #pouch :is(.cnt,.rk){font-size:calc(30*var(--u))}
@@ -135,13 +136,21 @@ html.glassTide:not(#_#__#___#____){
 /* the book and the table of numbers: words lie on still, dark water */
 & #inv :is(.book,.statsPage):not([hidden]){position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 246*var(--u));width:calc(656*var(--u));max-height:calc(736*var(--u));display:flex;flex-direction:column;gap:calc(12*var(--u));overflow:auto;scrollbar-width:thin;padding:0 calc(6*var(--u)) 0 0;z-index:2;flex:none}
 & #inv:has(:is(#statsPage,#book):not([hidden])) #stats{display:grid}
-& .book .bookCount{color:var(--gt-gold)}
-& .book .wordPage{background:#062240d9;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(34*var(--u)) calc(22*var(--u)) calc(38*var(--u)) calc(24*var(--u));padding:calc(12*var(--u)) calc(24*var(--u));box-shadow:none;opacity:1;color:var(--gt-text)}
-& .book .wordPage.found{background:#0c3a56ee;border-color:var(--gt-rim);box-shadow:none}
-& .book .wordPage b{color:#fff}
-& .book .wordPage.found b{color:var(--gt-gold)}
-& .book .rumor{color:#c5e6ea}
-& .book .recipe .stoneArt{width:calc(50*var(--u));height:calc(50*var(--u))}
+& #inv .book{gap:calc(4*var(--u));background:radial-gradient(closest-side,#07274bd0 50%,#07274b00)}
+& #inv .book :is(.bookCount,.wordPage){-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill;stroke-linejoin:round}
+& #inv .book .bookCount{font-size:calc(26*var(--u));color:var(--gt-gold)}
+& #inv .book .wordPage{position:relative;display:grid;grid-template-columns:calc(150*var(--u)) 1fr;column-gap:calc(18*var(--u));align-content:center;min-height:calc(124*var(--u));padding:0 0 calc(6*var(--u));background:none;border:0;box-shadow:none;opacity:1;color:#fff}
+& #inv .book .wordPage>:not(.recipe){grid-column:2;margin:0}
+& #inv .book .wordPage b{align-self:end;font:700 calc(32*var(--u))/1.15 Fraunces,Georgia,serif;color:#fff}
+& #inv .book .wordPage.found b{color:var(--gt-gold)}
+& #inv .book .wordPage p{font:700 max(14px,calc(23*var(--u)))/1.24 Nunito,sans-serif;color:#e4fbf6}
+& #inv .book .rumor{font-style:italic}
+& #inv .book .wordPage small{font:700 max(12.5px,calc(20*var(--u)))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
+& #inv .book .recipe{grid-row:1/9;align-self:center;position:relative;display:flex;justify-content:center;align-items:flex-end;gap:0;width:calc(150*var(--u));height:calc(112*var(--u));margin:0;padding:0 0 calc(26*var(--u));background:url(../assets/art/glassTide/pad-a.webp) center bottom/100% auto no-repeat}
+& #inv .book .wordPage:nth-child(odd) .recipe{background-image:url(../assets/art/glassTide/pad-c.webp)}
+& #inv .book .recipe .arrow{display:none}
+& #inv .book .recipe .stoneArt{width:calc(58*var(--u));height:calc(58*var(--u));margin:0 calc(-7*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) #04102a99)}
+& #inv .book .gtSecret .ic{width:calc(64*var(--u));height:calc(64*var(--u));color:#dffff9;--ic-halo:var(--gi);filter:drop-shadow(0 0 calc(12*var(--u)) #8ffff0aa)}
 & #inv .statsPage .statsIntro{max-width:none;color:var(--gt-soft)}
 & #inv .statsTable{background:#062240e0;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(28*var(--u));box-shadow:none;overflow:hidden;font-size:max(13px,calc(22*var(--u)))}
 & #inv .statsTable th,& #inv .statsTable td{padding:calc(9*var(--u)) calc(8*var(--u))}
@@ -172,9 +181,9 @@ html.glassTide:not(#_#__#___#____){
 & body #tip .tip3d{height:calc(210*var(--u));margin:calc(-4*var(--u)) calc(-8*var(--u)) calc(14*var(--u));border-radius:calc(30*var(--u))}
 
 /* ================= the other tabs: hero on the left, the page over still dark water ================= */
-& #inv.hubOther .sheet .heroWin{left:calc(var(--X) + 60*var(--u));width:calc(500*var(--u))}
-& #inv.hubOther .gtWho{left:calc(var(--X) + 10*var(--u))}
-& #inv .hubPage{position:absolute;left:calc(var(--X) + 630*var(--u));top:calc(var(--Y) + 178*var(--u));width:calc(1250*var(--u));height:calc(876*var(--u));display:block;padding:0;background:none;z-index:2}
+& #inv.hubOther .sheet .heroWin{left:calc(var(--X) + 80*var(--u));top:calc(var(--Y) + 292*var(--u));width:calc(520*var(--u));height:calc(660*var(--u))}
+& #inv.hubOther .gtWho{left:calc(var(--X) + 40*var(--u))}
+& #inv .hubPage{position:absolute;left:calc(var(--X) + 670*var(--u));top:calc(var(--Y) + 178*var(--u));width:calc(1210*var(--u));height:calc(876*var(--u));display:block;padding:0;background:none;z-index:2}
 & #inv .hubPage>.panel{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:calc(26*var(--u)) calc(40*var(--u));animation:none;
  background:linear-gradient(#06274ae0,#041c38ea);border:calc(4*var(--u)) solid #58bcc4;border-radius:calc(70*var(--u)) calc(52*var(--u)) calc(76*var(--u)) calc(56*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--gi);backdrop-filter:none;-webkit-backdrop-filter:none;scrollbar-width:thin}
 & #inv .hubPage .tgLight{display:none}
@@ -185,6 +194,11 @@ html.glassTide:not(#_#__#___#____){
 & #inv .hubPage :is(.row,.soulTabs,.acts,.petEggRow) button:enabled:hover{background:#15597c;transform:translateY(-1px)}
 & #inv .hubPage :is(.row,.soulTabs,.acts,.petEggRow) button:is(.on,[aria-pressed=true],[aria-selected=true]){background:radial-gradient(ellipse at 50% 130%,#ffb1a4,#f04a6b 55%,#b71d54);border-color:#fff3ee}
 
+/* Pets, Minions and Looks lie straight on the water: no frame */
+& #inv .hubPage:is(#pets,#minionsPage,#wardrobe)>.panel{background:radial-gradient(closest-side,#07274bd9 55%,#07274b00);border:0;border-radius:0;box-shadow:none;padding:calc(4*var(--u)) calc(20*var(--u))}
+& #inv .hubPage:is(#pets,#minionsPage,#wardrobe) :is(h2,h3,p,small,b,strong,span,.petDetail){-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill;stroke-linejoin:round;text-shadow:none}
+& #inv .hubPage:is(#pets,#minionsPage,#wardrobe) button{-webkit-text-stroke:0}
+
 /* Skills: the tree over the pond */
 & #inv[data-hub=skills]{background:linear-gradient(#04183399,#041833cc),url(../assets/art/glassTide/pond.jpg) center/cover}
 & #inv[data-hub=skills] .sheet{display:contents}
@@ -192,32 +206,71 @@ html.glassTide:not(#_#__#___#____){
 & #inv[data-hub=skills] #skills{left:calc(var(--X) + 40*var(--u));width:calc(1840*var(--u));top:calc(var(--Y) + 170*var(--u));height:calc(894*var(--u))}
 & #inv[data-hub=skills] #skills>.panel{height:100%;background:none;border:0;box-shadow:none;padding:0 calc(20*var(--u))}
 & .stWrap{color:var(--gt-text)}
-& .stLbl{font-size:18px;fill:#fff;stroke:#07122e;stroke-width:6px}
-& .stLbl.small{font-size:16px;fill:#d9f7f2}
-& .stLbl.dim{fill:#bfe0ea}
-& .stSvg [fill="url(#stDim)"]{fill:#134a6c;stroke:#7fd3dc;stroke-width:1.6px}
-& .stSvg image[opacity=".42"]{opacity:.85;filter:saturate(.7)}
+& .stLbl{font-size:23px;fill:#fff;stroke:#07122e;stroke-width:6px}
+& .stLbl.small{font-size:21px;fill:#fff}
+& .stKey{font-size:14px}
+& .stLbl.dim{fill:#e2f8fb}
+& .stSvg [fill="url(#stDim)"]{fill:#0d3a58;stroke:#9ff0f0;stroke-width:2px}
+& .stSvg image[opacity=".42"]{opacity:1;filter:brightness(2.3) saturate(1.3)}
 & .stSvg ellipse:first-of-type{display:none}
-& .stSvg{transform:scale(1.04)}
+& .stSvg [stroke-opacity=".14"]{stroke:#9ff0f0;stroke-opacity:.5}
 & .stPts,& .stFoot p{color:var(--gt-soft);font-size:max(14px,calc(23*var(--u)))}
 & .stBubble{width:min(calc(430*var(--u)),340px);background:#072a4cf7;border:calc(4*var(--u)) solid var(--gt-rim);border-radius:calc(40*var(--u)) calc(30*var(--u)) calc(44*var(--u)) calc(32*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--gi);padding:calc(18*var(--u)) calc(24*var(--u))}
 & .stBubble p{color:#e4f6f4;font-size:max(14.5px,calc(22*var(--u)))}
 
-/* Pets */
+/* Pets: each on its own pad */
 & #inv[data-hub=pets] .gtWho{display:none}
-& #pets .petGrid{grid-template-columns:repeat(auto-fill,minmax(calc(180*var(--u)),1fr));gap:calc(14*var(--u))}
-& #pets .petCard{background:#0a335699;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(30*var(--u));padding:calc(10*var(--u))}
-& #pets .petCard.active{background:#125a76;border-color:#fff3ee;box-shadow:0 0 0 calc(3*var(--u)) #ff5673}
-& #pets .petCard img{border-radius:calc(20*var(--u));border-width:calc(3*var(--u))}
-& #pets .petCard button{min-height:0;padding:calc(3*var(--u)) 0;background:none;border:0;box-shadow:none;font:700 max(14px,calc(26*var(--u)))/1.1 Nunito,sans-serif;color:#fff}
+& #pets .petGrid{grid-template-columns:repeat(5,1fr);gap:calc(16*var(--u)) calc(10*var(--u));margin:calc(16*var(--u)) 0 calc(20*var(--u))}
+& #pets .petCard{position:relative;gap:0;align-items:center;padding:0;background:url(../assets/art/glassTide/pad-a.webp) center calc(132*var(--u))/calc(216*var(--u)) auto no-repeat;border:0;border-radius:calc(40*var(--u));box-shadow:none;cursor:pointer}
+& #pets .petCard:nth-child(even){background-image:url(../assets/art/glassTide/pad-c.webp)}
+& #pets .petCard::before{content:'';position:absolute;left:4%;right:4%;top:calc(128*var(--u));height:calc(96*var(--u));border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ring-c) 75%,#0000),#0000)}
+& #pets .petCard.active{background-color:#0000;box-shadow:none}
+& #pets .petCard.active::before{background:radial-gradient(closest-side,#ff5673,#ff567388 55%,#0000)}
+& #pets .petCard img{position:relative;width:calc(200*var(--u));height:calc(186*var(--u));aspect-ratio:auto;object-fit:contain;object-position:center bottom;border:0;border-radius:0;background:none;margin-bottom:calc(44*var(--u));filter:drop-shadow(0 calc(8*var(--u)) calc(5*var(--u)) #04102a99);transition:transform .18s}
+& #pets .petCard:not(.locked):hover img{transform:translateY(calc(-6*var(--u))) scale(1.04)}
+& #pets .petCard.locked img{filter:brightness(0) opacity(.55)}
+& #pets .petCard button{min-height:0;padding:0;background:none;border:0;box-shadow:none;overflow:visible;font:700 calc(32*var(--u))/1.15 Nunito,sans-serif;color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill}
+& #pets .petCard.active button{color:var(--gt-gold)}
 & #pets .petCard button::after{display:none}
-& #pets .petCard small{font:700 max(12.5px,calc(20*var(--u)))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
+& #pets .petCard small{font:700 max(13px,calc(23*var(--u)))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
+& #pets .petDetail{font:700 max(14.5px,calc(27*var(--u)))/1.35 Nunito,sans-serif;color:#f4fffd;text-align:center}
+& #pets .petDetail progress{appearance:none;-webkit-appearance:none;display:block;width:60%;height:calc(20*var(--u));margin:calc(10*var(--u)) auto;border:0;border-radius:99px;overflow:hidden;background:#09143499;box-shadow:0 0 0 calc(3*var(--u)) var(--gt-rim),0 0 0 calc(6*var(--u)) var(--gi)}
+& #pets .petDetail progress::-webkit-progress-bar{background:#091434}
+& #pets .petDetail progress::-webkit-progress-value{background:linear-gradient(#8ff5e2,#2fb8b4)}
+/* Minions: the raised ones on their pads */
+& #minionsBody .gtMinions{list-style:none;margin:calc(26*var(--u)) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(24*var(--u)) calc(18*var(--u))}
+& #minionsBody .gtMinions li{width:calc(270*var(--u));display:grid;justify-items:center;gap:calc(5*var(--u));background:url(../assets/art/glassTide/pad-b.webp) center calc(210*var(--u))/100% auto no-repeat}
+& #minionsBody .gtMinions li:nth-child(even){background-image:url(../assets/art/glassTide/pad-d.webp)}
+& #minionsBody .gtMinions img{height:calc(270*var(--u));width:auto;margin-bottom:calc(56*var(--u));filter:drop-shadow(0 calc(8*var(--u)) calc(5*var(--u)) #04102a99)}
+& #minionsBody .gtMinions .none img{filter:brightness(0) opacity(.4)}
+& #minionsBody .gtMinions b{font-size:calc(29*var(--u));color:#fff}
+& #minionsBody .gtMinions .none b{color:var(--gt-soft)}
+& #minionsBody .gtMinions .mnBar{width:82%;height:calc(20*var(--u));border-radius:99px;background:#091434;box-shadow:0 0 0 calc(3*var(--u)) var(--gt-rim),0 0 0 calc(6*var(--u)) var(--gi);overflow:hidden}
+& #minionsBody .gtMinions small{font-size:calc(24*var(--u));margin-top:calc(4*var(--u));color:#d9fff0}
 /* Souls */
-& #souls .soulCard,& #souls.screen button.soulRow,& #souls .soulNow,& #souls .codexCard,& #wardrobe .aura{border-width:calc(3*var(--u));border-color:#3f98a8;border-radius:calc(28*var(--u));background-color:#0a335699}
+& #souls .soulCard,& #souls.screen button.soulRow,& #souls .soulNow,& #souls .codexCard{border-width:calc(3*var(--u));border-color:#3f98a8;border-radius:calc(28*var(--u));background-color:#0a335699}
 & #souls .altar{box-shadow:0 0 0 calc(5*var(--u)) var(--gt-rim),0 0 0 calc(9*var(--u)) var(--gi)}
-/* Minions */
-& #inv #minionsPage>.panel{height:auto;max-height:100%;padding-bottom:calc(36*var(--u))}
-& #minionsBody .mnList li{background:#0a3356cc;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(28*var(--u))}
+/* Looks: dyes are drops in glass, auras glow over their pads */
+& #wardrobe :is(h2,h3){text-align:center}
+& #wardrobe .wrHint{text-align:center;font-weight:700;font-size:max(14px,calc(23*var(--u)));color:var(--gt-soft)}
+& #wardrobe .wrZone{grid-template-columns:calc(230*var(--u)) 1fr;padding:calc(9*var(--u)) 0;border:0}
+& #wardrobe .wrZone b{font-size:calc(31*var(--u));color:#fff}
+& #wardrobe .wrZone small{font:700 max(13px,calc(22*var(--u)))/1.15 Nunito,sans-serif;color:var(--gt-soft)}
+& #wardrobe .zones .sw{gap:calc(6*var(--u)) calc(8*var(--u));flex-wrap:wrap}
+& #wardrobe .sw button{position:relative;width:calc(60*var(--u));height:calc(60*var(--u));border:0;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);overflow:visible;transition:transform .15s}
+& #wardrobe .sw button::after{content:'';display:block;position:absolute;inset:calc(-3*var(--u));left:calc(-3*var(--u));width:auto;transform:none;background:var(--gt-bubble) center/100% 100% no-repeat;transition:none}
+& #wardrobe .sw button:hover{transform:translateY(calc(-4*var(--u)))}
+& #wardrobe .sw button.on{box-shadow:0 0 0 calc(5*var(--u)) #fff,0 0 0 calc(9*var(--u)) #ff5673,0 0 0 calc(12*var(--u)) var(--gi)}
+& #wardrobe .auras{grid-template-columns:repeat(auto-fit,minmax(calc(230*var(--u)),calc(270*var(--u))));justify-content:center;gap:calc(14*var(--u))}
+& #wardrobe .aura{display:grid;justify-items:center;align-content:start;gap:calc(3*var(--u));text-align:center;padding:0;background:url(../assets/art/glassTide/pad-a.webp) center calc(58*var(--u))/calc(200*var(--u)) auto no-repeat;border:0;border-radius:calc(40*var(--u));box-shadow:none;color:#fff}
+& #wardrobe .aura:nth-child(even){background-image:url(../assets/art/glassTide/pad-d.webp)}
+& #wardrobe .aura i{width:calc(72*var(--u));height:calc(72*var(--u));margin:calc(18*var(--u)) 0 calc(56*var(--u));box-shadow:0 0 calc(34*var(--u)) calc(10*var(--u)) var(--c)}
+& #wardrobe .aura.none i{box-shadow:none;border:calc(4*var(--u)) dashed #dffff9}
+& #wardrobe .aura span{font:700 calc(29*var(--u))/1.1 Nunito,sans-serif;color:#fff}
+& #wardrobe .aura.on span{color:var(--gt-gold)}
+& #wardrobe .aura.on{filter:drop-shadow(0 0 calc(12*var(--u)) #ffe08a)}
+& #wardrobe .aura small{font:700 max(13px,calc(21*var(--u)))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
+/* Minions, the words */
 & #minionsBody :is(.mnHead,.mnNone){color:#fff;font-size:calc(30*var(--u))}
 & #minionsBody kbd{font-size:.85em;color:var(--gt-gold)}
 }

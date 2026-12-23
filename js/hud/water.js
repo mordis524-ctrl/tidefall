@@ -32,8 +32,9 @@ export function glassFront(g, T, C, edge = 5) {
 export function water(g, T, hp, C, o) {
   const t = o.t, w = o.wave, end = T.at(hp), H = T.half;
   g.save(); path(g, T, 0, 1, 4); g.clip();
-  if (o.lag > hp + .002) {   // what the last hit took: it drains away behind the front
-    g.globalAlpha = .6; g.fillStyle = C.lost; path(g, T, Math.max(0, hp - .03), o.lag, 4); g.fill(); g.globalAlpha = 1;
+  if (o.lag > hp + .002) {   // what the last hit took: a thin pale line running back to the water, clearly not health
+    const a = Math.max(T.x0 + H, end), z = T.at(o.lag); g.strokeStyle = C.lost; g.lineWidth = H * .22; g.lineCap = 'round'; g.globalAlpha = .85;
+    g.beginPath(); for (let i = 0; i <= 24; i++) { const v = a + (z - a) * i / 24; g.lineTo(v, T.mid(v) + H * .62); } g.stroke(); g.globalAlpha = 1;
   }
   if (hp > .001) {
     // the front of the water: a rounded wave that breaks toward the empty end

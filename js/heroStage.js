@@ -156,7 +156,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
+    show(opts = {}) { if (on && scenery && facing !== (opts.facing ?? 0) && !drag) yaw = opts.facing ?? 0; facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
       if (!petOnly) hidden = hidden.filter(o => { if (!o.userData.stageKeep) return true; o.visible = true; return false; });   // the worn aura comes back with the hero
       attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
       if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },
