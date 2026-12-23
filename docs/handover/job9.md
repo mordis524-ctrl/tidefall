@@ -1,6 +1,7 @@
 STAGE 1 READY: the gray Drowned Keep, commit 133ae710 (COOP.build stays 7)
 STAGE 2 READY: the gray Ember Depths, commit 0d8f4d29 (COOP.build stays 7; first visit is shorter than planned, see below)
 STAGE 3 READY: the gray Ice Caverns, commit 810c003f (COOP.build stays)
+STAGE 4 READY: The Tollkeeper behind the Keep's great door, commit 5e3d86d2 (raise COOP.build by one: the Keep's map has a new last room)
 
 # Job 9 handover: dungeons as real maps (Dec 23)
 Branch `job9-maps`. All three dungeons are playable from start to end on test links. No blind score yet.
@@ -13,6 +14,16 @@ Branch `job9-maps`. All three dungeons are playable from start to end on test li
 - `?play&zone=emberDepths&map=new` the Ember Depths, same options (`&room=8` the Tyrant, `&visit=2` the lift is already down)
 
 - `?play&zone=iceCaverns&map=new` the Ice Caverns, same options (`&room=8` the Ice Giant, `&visit=2` the tunnel is already open)
+
+## The Tollkeeper behind the great door (stage 4, only with `&map=new`)
+`?play&zone=drownedKeep&map=new&room=11` starts at his door (`&last=none` = nobody lives there: shut door, way home in front of it).
+- `last` in js/data/dungeons/drownedKeep.js: his place, four toll stones, four columns, how far his water reaches. js/zones/maps/index.js moves his arena there before any brain is made. The room is a square now (33 m) and is called The Toll House.
+- With somebody in `last`, the real door, the entrances and the death scenes are on in that map, also for the Captain, without the switch `bossDoor` (one line in js/game/bossScene.js). So a friend's browser can't disagree with the host's.
+- While he stands, a low rail shuts the mouth of his room (`shutMouth` in js/runs/mapDirector.js): the way in was a dry place where the tide could not reach you.
+- His model, scenes and room are loaded and drawn once behind the loading screen (js/preloadFoes.js, js/game/warmFight.js: `ZONE.lastBoss`).
+- The coin in the stone hand still counts after a death.
+- **Checked:** door, entrance, bow, stones, rail, death, back at the door, phase 3, last scene, chest, way home, one by one with pictures. Bots, first visit with all secrets: Warrior 16:49 and 18:05 (levels 5 and 6, he falls on the second and the third try), later visit 7:26. Two players at level 30 through the whole map, 276 s, both agree all the way. Two level 1 test heroes started at room 10 were beaten by him about ten times and never won: every time both stood at his door again.
+- **Not checked:** played by a person. How hard he is for two players of the right level.
 
 ## The Ice Caverns (stage 3)
 Rooms: Frozen Mouth, Knocking Hall, Wide Ice, Warm Kettle (crossing), The Narrow, Clean Cuts, Sledge Slope, Broken Lake (today's Ice Giant), Quiet Stair, Her Rack, the last door.
