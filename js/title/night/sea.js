@@ -36,7 +36,8 @@ export function makeSea(look, shared, parts, skyTex, moonDir) {
         float gx=vn(vec2(p.x*.62+time*.24,p.y*2.1-time*.5)),gy=vn(vec2(p.x*1.7-time*.33,p.y*4.6+time*.8));
         float lod=smoothstep(60.,210.,dist);float br=mix(gx*.6+gy*.4,.56+(gx-.5)*.35,lod);
         float cut=mix(.70,.40,g);float shine=smoothstep(cut,cut+.09,br+core*.05);
-        c+=cPath*(shine*g*(.42+.34*core)+g*.06+core*lod*.16);
+        float nearK=mix(.84,1.,smoothstep(30.,110.,dist));   // calmer near the viewer, so the ripples stay visible
+        c+=cPath*(shine*g*(.40+.30*core)+g*.05+core*lod*.16)*nearK;
         // the lighthouse beam gliding over the water: a warm sheen with sparks on the crests
         float br2=length(p-lamp.xz);float fan=beamFan(p,.07)*smoothstep(5.,16.,br2)*(1.-smoothstep(60.,150.,br2))*beamK*(.25+.75*smoothstep(18.,60.,dist));
         c+=vec3(1.,.74,.40)*fan*seaK*(.20+1.25*smoothstep(.55,.72,gx*.5+gy*.5));

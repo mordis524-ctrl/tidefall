@@ -18,7 +18,7 @@ import { placeCamera } from './shot.js';
 import { loadParts, paintMaterial, place } from './models.js';
 import { paintSky, makeSky, makeStars, makeMoon, makeClouds } from './sky.js';
 import { makeSea } from './sea.js';
-import { makeMeadow } from './meadow.js';
+import { makeMeadow, makeFringe } from './meadow.js';
 import { makeBeam } from './beam.js';
 import { makeNoiseU } from './noise.js';
 import { makeSmoke } from './smoke.js';
@@ -34,7 +34,7 @@ export function buildNight(renderer) {
   }).catch(err => { console.error('The night title could not load', err); });
 
   function resize(s, r) {
-    r.getSize(size); w = size.x; h = size.y; s.composer.setPixelRatio(r.getPixelRatio()); s.composer.setSize(w, h); { const b = r.getDrawingBufferSize(new THREE.Vector2()); s.last.uniforms.resolution.value.set(1 / b.x, 1 / b.y); } s.cam.aspect = w / h; s.cam.updateProjectionMatrix(); placeCamera(s.cam, t);
+    r.getSize(size); w = size.x; h = size.y; s.composer.setPixelRatio(r.getPixelRatio()); s.composer.setSize(w, h); { const b = r.getDrawingBufferSize(new THREE.Vector2()); s.last.uniforms.resolution.value.set(1 / b.x, 1 / b.y); } s.cam.aspect = w / h; s.cam.updateProjectionMatrix(); placeCamera(s.cam, t); s.fitMoon(w / h);
     U.px.value = r.getDrawingBufferSize(new THREE.Vector2()).y / (2 * Math.tan(THREE.MathUtils.degToRad(s.cam.fov / 2)));
   }
   function update(dt, r) {
@@ -51,22 +51,25 @@ export function buildNight(renderer) {
     dispose() { dead = true; body.classList.remove('titleLive', 'titleAtOnce'); live?.dispose(); live = null; } };
 }
 
+// In windows from 1.6 down to about 1.3 (width / height) the logo reaches towards the moon, so the moon stands further right and lower.
+function moonFor(L, v, aspect) { const k = THREE.MathUtils.smoothstep(1.72 - aspect, 0, .3); return v.set(L.moonDir[0] + .030 * k, L.moonDir[1] - .012 * k, L.moonDir[2]).normalize(); }
+
 function compose(renderer, parts) {
   const L = LOOK, P = parts.places, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1.6, .5, 1500);
-  const moonDir = new THREE.Vector3(...L.moonDir).normalize(), fogC = screen(L.fog.color);
+  const moonDir = moonFor(L, new THREE.Vector3(), 1.78), fogC = screen(L.fog.color);
   FOG.fogCol.value.copy(fogC); FOG.fogDen.value = L.fog.density; scene.fog = new THREE.FogExp2(L.fog.color, L.fog.density);
   const shared = { ...makeNoiseU(), lamp: { value: new THREE.Vector3(...P.lamp) }, beamAng: { value: 0 }, beamK: { value: 1 }, fogC: { value: fogC }, fogDen: { value: L.fog.density }, glowK: { value: L.glow }, mirrorK: { value: L.reflect }, wash: { value: new THREE.Vector3(...L.lamp.wash) } };
 
   // ---------- sky and water (drawn first, without depth), then what the water mirrors
-  const skyRT = paintSky(renderer, L, moonDir), sky = makeSky(skyRT.texture); scene.add(sky);
+  let skyRT = paintSky(renderer, L, moonDir); const sky = makeSky(skyRT.texture); scene.add(sky);
   const stars = makeStars(L, moonDir), moon = makeMoon(L, moonDir), clouds = makeClouds(L, parts.clouds), far = new THREE.Group(); far.add(stars, moon, clouds); scene.add(far);
-  scene.add(makeSea(L, shared, parts, skyRT.texture, moonDir));
+  const sea = makeSea(L, shared, parts, skyRT.texture, moonDir); scene.add(sea);
   const mirror = paintMaterial(shared, { mirror: true }), paint = paintMaterial(shared);
   scene.add(place(parts.castle, mirror, -9), place(parts.lighthouse, mirror, -8));
   const boat = place(parts.boat, paint), boatMirror = place(parts.boat, mirror, -7), boatRest = parts.boat.matrix.clone(); scene.add(boatMirror, boat);
 
   // ---------- the painted pieces
-  scene.add(place(parts.lighthouse, paint), place(parts.shores, paint), place(parts.castle, paint), makeMeadow(L, shared, P.tufts));
+  scene.add(place(parts.lighthouse, paint), place(parts.shores, paintMaterial(shared, { detail: parts.detail }), -1), place(parts.castle, paint), makeMeadow(L, shared, P.tufts), makeFringe(L, shared, P.fringe));
 
   // ---------- the blossom trees, as they are in the game
   const anim = { torches: [], banners: [], lanterns: [] };
@@ -105,6 +108,12 @@ function compose(renderer, parts) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), L.bloom.strength, L.bloom.radius, L.bloom.threshold); composer.addPass(bloom);
   const last = new ShaderPass(FXAAShader); composer.addPass(last);   // copies to the screen and smooths the edges
 
+  let shape = 1.78;
+  function fitMoon(aspect) {   // moves the moon, its glow and its path together
+    if (Math.abs(aspect - shape) < .01) return; shape = aspect; const old = moonDir.clone(); moonFor(L, moonDir, aspect); if (old.distanceTo(moonDir) < 1e-4) return;
+    skyRT.dispose(); skyRT = paintSky(renderer, L, moonDir); sky.material.uniforms.sky.value = sea.material.uniforms.sky.value = skyRT.texture;
+    moon.position.setLength(1).copy(moonDir).multiplyScalar(moon.userData.r); moon.lookAt(0, 0, 0);
+  }
   const bob = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), back = new THREE.Matrix4().makeTranslation(-P.boat[0], 0, -P.boat[2]);
   function move(t, dt) {
     placeCamera(cam, t); sky.position.copy(cam.position); far.position.copy(cam.position); beam.update(t, cam);
@@ -131,5 +140,5 @@ function compose(renderer, parts) {
     for (const x of free) if (!keep.has(x)) x.dispose?.();
     for (const pass of composer.passes) pass.dispose?.(); composer.dispose(); scene.clear();
   }
-  return { scene, cam, composer, last, bloom, move, draw, warm, dispose };
+  return { scene, cam, composer, last, fitMoon, bloom, move, draw, warm, dispose };
 }
