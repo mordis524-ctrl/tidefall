@@ -1,14 +1,44 @@
 STAGE 1 READY: the gray Drowned Keep, commit 133ae710 (COOP.build stays 7)
+STAGE 2 READY: the gray Ember Depths, commit 0d8f4d29 (COOP.build stays 7; first visit is shorter than planned, see below)
+STAGE 3 READY: the gray Ice Caverns, commit 810c003f (COOP.build stays)
 
 # Job 9 handover: dungeons as real maps (Dec 23)
-Branch `job9-maps`. The Drowned Keep is playable from start to end on a test link. Ember Depths and Ice Caverns are not started. No blind score yet.
+Branch `job9-maps`. All three dungeons are playable from start to end on test links. No blind score yet.
 
 ## Links
 - `?play&zone=drownedKeep&map=new` the Keep. `&seed=11` = same contents again, `&room=6` starts at room 6 (earlier rooms done), `&room=11` = the great door, `&visit=2` = the ladder is already down, `&new=bossDoor` = with the real door 
 - `?play&zone=drownedKeep&map=test` the small test map (4 rooms)
 - Own hero: open the game with `?map=new`; travel links keep it (js/travel.js)
 
+- `?play&zone=emberDepths&map=new` the Ember Depths, same options (`&room=8` the Tyrant, `&visit=2` the lift is already down)
+
+- `?play&zone=iceCaverns&map=new` the Ice Caverns, same options (`&room=8` the Ice Giant, `&visit=2` the tunnel is already open)
+
+## The Ice Caverns (stage 3)
+Rooms: Frozen Mouth, Knocking Hall, Wide Ice, Warm Kettle (crossing), The Narrow, Clean Cuts, Sledge Slope, Broken Lake (today's Ice Giant), Quiet Stair, Her Rack, the last door.
+- **The hunt** (js/runs/hunt.js, numbers `hunt` in the map file): he comes through the wall in the Knocking Hall, and after you in the Narrow. 4.9 m/s (a hero walks 6.5). A blow takes 20% of your health and never the last 15%, so he can't kill. A gap hides you. Every miss costs him 5% of the health he starts his own fight with, the wall 10%, at most 25%.
+- **At 30% the ice breaks and he goes under** (`sinks` in the map file, `spared` in js/runs/iceRooms.js, one line in js/game/combat.js). One huge blow only sends him under too. You get his loot, his chest waits in Her Rack. Default until the owner answers.
+- **Thin ice** carries heroes, imps and lobbers; Frost Titans break through. Five sleds on the slope, one use each per try.
+- **Secrets:** stand at the cracked wall of the Knocking Hall when he leaves = the den with a lost pet (the egg `scoop`, once; if you have it, gold and a stone); lead him from the Narrow to the cracked wall in the camp = a chest; stand 10 seconds on the empty stand = the aura `stillRing` (js/data/auras.js).
+- **My reading of the plan:** the tunnel leads to room 1, not 2, so a later visit skips two rooms. Of "one sound after the other goes away" only the music goes (after the giant). Breathing at the last door is missing.
+- **Checked:** the scenes one by one with pictures (pictures of each), walk bot 222 legs a pass without a stop, WASD 26 legs and 8 gates, two players with trouble on purpose, and with the real door and a stand-in (`--new bossDoor --last emberTyrant`; the giant himself can't stand in, his fight belongs to 0, 0). rules.mjs, looks.mjs, the old runs in all three dungeons, the Keep and Ember with two players again.
+- **Bot times, level 8:** first visit Warrior 5:22, Ranger 2:45, later 2:21 and 1:31. My guess for a person: 10 to 15 minutes first, 4 to 7 later. Under the plan, like Ember.
+- **Not checked:** played by a person; whether anybody finds the second secret without a hint; Story and Hard.
+
+## The Ember Depths (stage 2)
+Rooms: Cold Stove, First Bellows, Ladle Line, Cooling Yard (crossing, lift back to 1), Rejects, Two Molds, Apprentice's Bed (optional), Anvil Throne (today's Forge Tyrant), Long Drop, Quench, the last door.
+- **Lava** (js/runs/lavaFront.js): a band that climbs room by room behind you, 1.9 m/s (walking is 6.5), waits while anybody stands in the yard, the Rejects, the bed, the stove, the Quench or the key room, cools 30 m behind its front. It burns 4% per half second and never takes the last 15%. It never blocks a way.
+- **Secrets:** a ladle poured into the mold in the Ladle Line = a key; the third drawing over the bed = the hammer for the empty hook in room 1 (saved, may be hung back on a later visit); the pool in the Quench = a dye (`quenchBlue` in js/data/dyes.js).
+- **Checked:** walk bot 210 legs a pass, up to 2 give up, always beside the notches of the old arena shape (the bot walks straight lines, both sides are open floor). WASD 24 legs, 10 gates held. Two players with trouble on purpose, and with the real door and a stand-in behind it (`--new bossDoor --last emberTyrant`). Hook, drawings, pool, lava speed, waiting and burning one by one. The Keep again after the shared files changed: bots and two players pass.
+- **Bot times, level 15, no deaths:** first visit Warrior 5:24, Mage 4:02, Ranger 3:32 (about 70% of the same bots in the Keep), later visit 2:31 to 5:00. My guess for a person: 10 to 15 minutes first, 5 to 9 later. **That is under the 25 to 30 the plan wants.** Enemies are already 105 (plan: 60). More length should come from the art pass and things to look at, not from more waves.
+- **Not checked:** played by a person; Story and Hard; more than one seed with two players.
+
 ## Files
+| emberDepths: js/data/dungeons/emberDepths.js, js/runs/emberRooms.js, lavaFront.js, emberLooks.js, js/kit/mapKitEmber.js, js/zones/maps/emberDepths.js | the map, its rules, its lava, moving parts, still parts, piece list |
+|---|---|
+| iceCaverns: js/data/dungeons/iceCaverns.js, js/runs/iceRooms.js, hunt.js, iceLooks.js, js/kit/mapKitIce.js, js/zones/maps/iceCaverns.js | the same for the Ice Caverns |
+| js/runs/mapDoor.js, mapUnder.js | the last door in gray and the sheet far below, for every map |
+
 | File | What it does |
 |---|---|
 | js/data/dungeons/drownedKeep.js, testMap.js | The whole map: rooms, ways, enemies, tide numbers, every line the player reads |

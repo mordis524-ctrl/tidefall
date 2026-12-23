@@ -91,5 +91,5 @@ export const BRAINS = { iceTroll: createIceGiant({
   }),
 };
 // push the player away from (x,z) by `force` metres, stopping at walls
-function BRAIN_KNOCK(x,z,force){if(st.dead)return;const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
+export function BRAIN_KNOCK(x,z,force){if(st.dead)return;const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
   for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}

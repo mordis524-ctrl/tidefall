@@ -5,9 +5,9 @@ import { $, camera, rng, scene } from '../core.js';
 import { sfx } from '../audio.js';
 import { ZONE, circles, groundY } from '../world.js';
 import { coop } from '../coop/state.js';
-import { giveBody } from '../enemyPool.js';
-import { unlockDye } from '../looks/heroLooks.js';
+import { unlockAura, unlockDye } from '../looks/heroLooks.js';
 import { DYES } from '../data/dyes.js';
+import { AURAS } from '../data/auras.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { RETRY } from '../data/bossEntrances.js';
 import { createMapDirector } from './mapDirector.js';
@@ -16,8 +16,12 @@ import { createKeepLooks } from './keepLooks.js';
 import { keepRules } from './keepRooms.js';
 import { createEmberLooks } from './emberLooks.js';
 import { emberRules } from './emberRooms.js';
+import { createIceLooks } from './iceLooks.js';
+import { iceRules } from './iceRooms.js';
+import { duckMusic } from '../music.js';
+import { owns, petState } from '../pets/eggs.js';
 // what the rooms of a map do, and how that looks (`rules` in the map file)
-const RULES = { keep: [createKeepLooks, keepRules], ember: [createEmberLooks, emberRules] };
+const RULES = { keep: [createKeepLooks, keepRules], ember: [createEmberLooks, emberRules], ice: [createIceLooks, iceRules] };
 
 // What a hero opened for good: hero.dungeonMaps = { <map id>: { v: 1, open: [way ids], secrets: [names] } }. Only made when a map is played.
 export function mapBook(hero, id) { const all = hero.dungeonMaps ??= {}, b = all[id] ??= { v: 1, open: [], secrets: [] }; return b; }
@@ -53,6 +57,9 @@ export function playMap(game) {
     // ---- for the Ember Depths and the Ice Caverns ----
     has: id => book().secrets.includes(id), rand: () => rng(), inAir: () => !!st.jump, shake(v) { G.shake = Math.max(G.shake, v); },
     burn(share, spare) { if (st.dead || st.hp <= st.maxHp * spare) return; game.hurtPlayer(Math.max(1, Math.round(Math.min(st.maxHp * share, st.hp - st.maxHp * spare)))); },   // spare = the share of health it never takes
+    boss: () => G.boss, kill: e => game.killEnemy(e), knock: (x, z, force) => game.BRAIN_KNOCK(x, z, force), hush(seconds) { duckMusic(seconds, .04); },
+    aura(id, text) { const fresh = G.hero && unlockAura(G.hero, id); game.toast(fresh ? `${text} New aura: ${AURAS[id].name}` : text); sfx('rareDrop'); G.saveSoon = true; },
+    egg(pet, text, owned, at) { const fresh = G.hero && !owns(G.hero, pet); if (fresh) petState(G.hero).eggs.push(pet); else game.runTreasure({ gold: [40, 60], coins: 8, stones: 1 }, at.x, at.z); game.toast(fresh ? text : owned); sfx('rareDrop'); G.saveSoon = true; },
     treasureAt: (loot, x, z) => game.runTreasure(loot, x, z),
     // the Captain's treasure waits in the room before the last door. It was already won when he fell (js/treasure.js)
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
@@ -61,13 +68,17 @@ export function playMap(game) {
   };
   // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)
   function startLast() { hooks.nextBoss(true); game.spawnBoss(); }
-  const [makeLooks, makeRules] = RULES[map.rules] || [], roomLooks = makeLooks?.({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, realDoor });
+  // a boss's body without the boss: it walks through the dungeon where the room rules say (js/runs/iceLooks.js), nobody can hit it
+  const actor = () => { game.makeEnemy(first.boss, 0, -400); const e = enemies.pop(); e.spawn = 1; e.fg.visible = false; for (const c of e.g.children) if (c.isSprite) c.visible = false; e.g.visible = false; return e; };
+  actor.pose = (e, dt) => game.poseEnemy(e, e.def, 9, 0, 1, false, dt);
+  const [makeLooks, makeRules] = RULES[map.rules] || [], roomLooks = makeLooks?.({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, realDoor, actor });
   const d = createMapDirector({ map, layout, hooks, looks, colliders: circles, rng, seed, makeRules: makeRules ? D => makeRules(D, roomLooks, seed) : null });
   // js/game/start.js calls looks.update on both browsers, every frame, also while a hero is down
   d.looks = { update(dt, t) { d.frame(dt, t); looks.at(player.position.x, player.position.z); } };
   if (realDoor) { game.bossScene.door?.show(true); game.bossScene.door?.ready(false); }
   // the Captain fell, but the dungeon goes on (js/game/bossFight.js). His banner and the treasure wait
-  d.miniDown = e => { if (!d.mini()) return false; G.bossBeaten = false; game.banner(e.def.name + ' falls', 'victory', 3); return true; };
+  d.miniDown = e => { if (!d.mini()) return false; G.bossBeaten = false; if (!map.sinks) game.banner(e.def.name + ' falls', 'victory', 3); return true; };
+  d.spared = e => d.rules.spared?.(e) || false;   // a boss who only goes away (js/game/combat.js)
   // solo: you fell. A moment later you stand at the door of the room again
   d.fell = () => {
     if (coop.on) return; const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = map.say.fell; setTimeout(() => game.backToDoor(), RETRY.seconds * 1000);

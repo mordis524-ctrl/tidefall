@@ -4,7 +4,7 @@
 // Needs BOT_MODULES and BOT_CHROME like tools/coop/run.mjs.
 import { openDuo, server } from './run.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, seed = +arg('seed', 11);
-const WHERE = { emberDepths: ['rejects', 'molds', 'drop'], iceCaverns: ['cuts', 'slope', 'knocking'] }[arg('zone', '')] || ['drying', 'lock', 'ropes'];   // where the friend leaves, where both fall, where the friend falls
+const WHERE = { emberDepths: ['rejects', 'molds', 'drop'], iceCaverns: ['wide', 'slope', 'slope'] }[arg('zone', '')] || ['drying', 'lock', 'ropes'];   // where the friend leaves, where both fall, where the friend falls
 const d = await openDuo({ seed, lag: 60, jitter: 30, w: 320, h: 200, hostExtra: process.argv.includes('--strong') ? '&strong' : '', extra: '&map=new' + (arg('new') ? '&new=' + arg('new') : '') + (arg('last') ? '&last=' + arg('last') : '') }), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, more) => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, more === undefined ? '' : JSON.stringify(more)); };
 if (process.argv.includes('--talk')) d.page.on('console', m => { if (m.text().startsWith('MAP')) console.log(m.text()); });
