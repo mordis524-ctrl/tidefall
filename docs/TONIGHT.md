@@ -346,6 +346,13 @@ If the story chat has finished by then, read docs/STORY_BUILD.md and build what 
 
 ## 23. Everything matches
 **Read:** docs/research/10-making-it-all-match.md. Work down its list in order. One zone or screen at a time, before and after pictures side by side. If the new one isn't clearly better, keep the old one and say so.
+**First: Bellwake Vale up to the level of the Redmoon Coast** (the owner asked, Dec 23, 7:58 am). Pictures side by side: docs/quality/lands/. The build lead's scores from the game camera: Redmoon city 8.7, Redmoon countryside 7.8, Applebell Green 8.5, Bellwake 7. Not a rebuild: the map, the trees, the bosses and the secrets stay. In this order, each with a switch:
+1. **The ground.** Today one flat, washed-out green. Painted grass with light and dark, worn paths with edges, stones, moss, petals that lie where trees stand. Look at how `claude/new-land` paints its ground (js/land/paint.js, paving.js) and use that code instead of writing a second one, once it is on main.
+2. **Light and color.** Deeper shadows, warm pools of light, so the hero and the trees stand out. Today everything is equally pale.
+3. **Fewer trees in the way.** Groups with clearings between them instead of an even forest. The petal window stays.
+4. **Places you remember.** One small painted square or landmark per area, like the fountain in Awning Market.
+5. **The river and its banks,** bridges and road edges: no straight, hard lines.
+Redmoon's weak spots, for the new land chat: the moor repeats one purple flower, the aqueduct path is plain, and it draws about three times as many triangles as Bellwake (up to 1.05 million).
 **Done means:** nothing on the list under 8.5, and the town and Bellwake at 9 or better.
 **Touches:** one zone at a time, never a zone another helper is in
 
