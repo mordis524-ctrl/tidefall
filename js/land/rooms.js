@@ -71,7 +71,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   addEventListener('keydown', e => { if (e.key !== 'Enter' || e.repeat || !near || !G.running || e.target.closest?.('input,textarea,button,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; if (use()) e.preventDefault(); });
 
   return {
-    list: rooms, go, use, ask: fetchRoom,
+    list: rooms, spaces, go, use, ask: fetchRoom,
     get here() { return here; }, get moving() { return moving; }, get near() { return near; },
     set onGo(f) { onGo = f; },
     room: id => rooms.get(id), node: (id, name) => rooms.get(id)?.root?.getObjectByName(name) || null,

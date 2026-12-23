@@ -61,10 +61,10 @@ function place(p,land,at){if(typeof p==='string'){if(!persons.has(p))fail(at+': 
   if(land==='')return;const L=LANDS[land];if(!L)return warn(at+': land "'+land+'" has no size in this checker');
   if(p[0]<L.x[0]||p[0]>L.x[1]||p[1]<L.z[0]||p[1]>L.z[1])fail(at+': outside the land '+p);
   else if(walkable&&land==='redmoon'&&!walkable(p[0],p[1]))fail(at+': nobody can stand at '+p);}
-function gain(e,at){for(const f in e?.rep||{})if(!FACTIONS[f])fail(at+': no such faction '+f);if(e?.join&&!GUILDS[e.join])fail(at+': no such guild '+e.join);}
+function gain(e,at){for(const f in e?.rep||{})if(!FACTIONS[f])fail(at+': no such faction '+f);for(const g of [e?.join,e?.guild])if(g&&!GUILDS[g])fail(at+': no such guild '+g);}
 
 // A name nobody knows is nearly always a typing mistake. trace, music and so on are notes for people.
-const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace',step:'note at talk next near fight lost when end topic guide meanwhile with trace',ending:'memory rep reward pick join failed trace',
+const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace',step:'note at talk next near fight lost when end topic guide meanwhile with trace',ending:'memory rep reward pick join failed trace guild',
   scene:'id lines choices next trace',line:'who text voice sound when mood',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head land trace',fight:'foe n at name boss hp until'};
 const keys=(o,k,at)=>{for(const x in o||{})if(!KNOWN[k].split(' ').includes(x))fail(at+': unknown word `'+x+'`, do you mean one of: '+KNOWN[k]);};
 function fight(f,land,at){if(!f)return;keys(f,'fight',at+' fight');if(!ENEMIES[f.foe])fail(at+': no such enemy '+f.foe);if(f.at)place(f.at,land,at+' fight');if(f.name)text(f.name,at+' fight name');if(f.until&&f.until!=='knee')fail(at+': until can only be knee');if(f.boss&&!f.name)fail(at+': a boss fight needs a name');}
@@ -173,6 +173,13 @@ function play(q){
 }
 for(const q of quests.values())if(q.id.includes(only)&&q.steps?.start)try{play(q);}catch(e){fail(q.id+' breaks while playing: '+(e.stack||e).toString().split('\n').slice(0,3).join(' '));}
 if(!only)for(const id of scenes.keys())if(!used.has(id))fail('scene '+id+': no quest ever gets here');
+
+// ---- who is inside when (js/data/land/redmoonIndoors.js): every spot must be free floor, every condition known, and the quests still play ----
+if(!only){const [n,l,h]=await Promise.all(['js/data/land/redmoonIndoors.js','js/data/land/index.js','js/land/heights.js'].map(f=>import(pathToFileURL(path.join(root,f))))),H=h.bakeHeights(l.LANDS.redmoon),free=(at,what,pose)=>{if(!pose&&!H.walk(at[0],at[1]))fail('indoors '+what+': nobody can stand at '+at.map(v=>v.toFixed(1)));};
+  for(const [id,list] of Object.entries(n.HOMES)){if(!persons.has(id))fail('indoors: nobody is called '+id);for(const [i,s] of list.entries()){cond(s.when,'indoors '+id+' '+i);free(s.at,id+' '+i,s.pose&&s.pose!=='kneel');}}
+  for(const [k,at] of Object.entries(n.STEPS)){const [q,s]=k.split('/');if(!quests.get('redmoon.'+q)?.steps[s])fail('indoors: no step '+k);free(at,k);}
+  for(const r of l.LANDS.redmoon.rooms?.list||[]){cond(r.when,'room '+r.id);if(r.closed)text(r.closed,'room '+r.id);}
+  ok('indoors: '+Object.keys(n.HOMES).length+' people and '+Object.keys(n.STEPS).length+' steps stand on free floor, '+n.CROWD.length+' in the background');}
 
 // ---- recorded voices ----
 for(const land of fs.existsSync(path.join(root,'assets/audio/voices'))?fs.readdirSync(path.join(root,'assets/audio/voices')):[]){
