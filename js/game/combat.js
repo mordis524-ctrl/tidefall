@@ -15,7 +15,7 @@ import { resetStreak } from '../comboRules.js';
 import { bossTakes, takesWord } from '../data/bossRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
+import { G, ailment, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
   marks, markLooks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat } from './index.js';
 
@@ -68,5 +68,5 @@ export function hurtPlayer(d,src,noRoll){if(st.dodge&&!st.dead&&!noRoll){marks.o
   const whole=d;for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(d<whole)marks.broke=true;if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
-  st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
+  st.hp-=d;souls.onHurt(d);if(src){elites.onHitPlayer(src,d);ailment(src);/* STATUS: ?new=heroAilments */}   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
   num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell();/* BOSS SCENES: back at his door in a moment */resetStreak(st.streak);/* COMBO */}}

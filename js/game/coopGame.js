@@ -25,7 +25,7 @@ import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
-import { BRAINS, G, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
+import { BRAINS, G, STATUS_HEARS, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
   forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
@@ -57,7 +57,7 @@ function hear(m) {
   else if (m.k === 'ping') coop.link.quick({ k: 'pong', t: m.t }); else if (m.k === 'pong') { const p = (heard - m.t) * 1000; ping = ping == null ? p : ping + (p - ping) * .3; }
 }
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
-const NOW = new Set(['go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx']);
+const NOW = new Set(['go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
 const HEAR = {
   ready(f) { friendReady = f; if (coop.host) freshHits(); },
   go(o) { begin2(o); },
@@ -79,6 +79,7 @@ const HEAR = {
   },
   land(rank, radiusM) { if (coop.friend) { sfx('land'); visuals.cast('E', view.root, { rank, radiusM }); } },
   fx(...a) { if (coop.friend) looks.hear(...a); },
+  ...STATUS_HEARS,   // STATUS: what the friend's hero has, and what they did to an enemy (js/game/statuses.js)
   gear(w) { wear(w); },
   down() { const f = coop.friend; if (!f) return; f.dead = true; f.sure = now() + .7; f.raising = 0; sfx('death'); panel.say(f.name + ' is down! Click them to raise them.'); },
   raising(k) { raising = k; },

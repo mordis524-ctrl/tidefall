@@ -22,7 +22,7 @@ import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.j
 import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
-  st, poof, clearAim, startGame, startWave, stones, tickHits, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
+  st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
   updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
@@ -77,6 +77,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
     if(!st.dead)updateHero(dt);
     if(coop.guest)coop.updateFoes(dt);else updateEnemies(dt);
     fireFx.update(dt,G.t,enemies);   // FIRE
+    tickStatuses(dt);   // STATUS
     updateArrows(dt);
     if(!st.dead)updatePickups(dt);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.

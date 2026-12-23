@@ -118,6 +118,18 @@ export function createMarkCombat(deps){
       }
       api.broke=false;had=now;
     },
+    // STATUS: what counts up or waits right now, for the row over the health bar (js/game/statuses.js): { id: { stacks, of, seconds, v } }
+    get now(){
+      const o={},v=id=>on.get(id),count=(id,n,of)=>{if(on.has(id)&&n>0)o['mark_'+id]={stacks:n,of,v:v(id)};},ready=(id,yes)=>{if(on.has(id)&&yes)o['mark_'+id]={v:v(id)};};
+      count('thirdWave',hits%M.thirdWave.every,M.thirdWave.every);count('longReach',ring%M.longReach.every,M.longReach.every);count('echoingQ',casts%M.echoingQ.every,M.echoingQ.every);count('stubborn',sameN,M.stubborn.max);
+      ready('grudge',angry);ready('next',hunter);ready('patience',quiet>=M.patience.rest||strong>0);
+      if(glow>0&&on.has('afterglow'))o.mark_afterglow={v:v('afterglow'),seconds:glow};
+      if(power==='decoyWink'&&wink)o.wink={damage:POWERS.decoyWink.damage};
+      if(power==='slowComet'&&charge%POWERS.slowComet.every)o.comet={stacks:charge%POWERS.slowComet.every,of:POWERS.slowComet.every,need:POWERS.slowComet.every,count:charge%POWERS.slowComet.every};
+      if((waits.notYet||0)>time&&on.has('notYet'))o.restNotYet={seconds:waits.notYet-time};
+      return o;
+    },
+    get fast(){return fast>0&&on.has('secondWind')?fast:0;},
     broke:false,   // js/game/combat.js: a shield was hit this frame
     isMarked:ref=>marks.has(ref),
     clear(){queue.length=zones.length=0;marks.clear();for(const k in waits)delete waits[k];hits=ring=casts=charge=0;angry=hunter=wink=false;strong=glow=fast=crown=0;quiet=9;had=0;}

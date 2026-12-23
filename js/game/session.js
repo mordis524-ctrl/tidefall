@@ -19,7 +19,7 @@ import { MAX_LEVEL, convertXp } from '../scaling.js';
 import { skillIconUrl } from '../data/skillTree.js';
 import { G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, elites, enemies, engine, 
   gLoot, looks, marks, minions, player, pots, rares, removeGround, renderInv, resetBoss, settleGear, souls, st, stones, 
-  toast, toggleInv, treeCombat, clearUltimate, updPots } from './index.js';
+  toast, toggleInv, treeCombat, clearUltimate, clearStatuses, updPots } from './index.js';
 
 // ================= heroes, saving, runs =================
 export const petFollow=createPetFollow({scene,getPlayer:()=>player,groundY:(x,z)=>groundY(x,z)});
@@ -44,7 +44,7 @@ export function heroSnapshot(){for(const k of HERO_KEYS)G.hero[k]=JSON.parse(JSO
 // TRAVEL: report failed saves so travel can cancel rather than lose progress.
 export function saveNow(){if(!G.hero||G.quickHero)return true;heroSnapshot();const ok=saveHero(G.hero);G.saveT=15;G.saveSoon=false;return ok;}
 // Clear the current run (enemies, loot on the ground, boss) but keep the hero.
-export function clearRun(){clearUltimate();stones.clear();marks.clear();treeCombat.clear();/* SKILLTREE *//* STONES */minions.clear();/* MINIONS */elites.clear();rares.clear();/* RARES */souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;G.wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;resetStreak(st.streak);/* COMBO */st.pick=null;
+export function clearRun(){clearStatuses();/* STATUS: before the bodies go back to the pool */clearUltimate();stones.clear();marks.clear();treeCombat.clear();/* SKILLTREE *//* STONES */minions.clear();/* MINIONS */elites.clear();rares.clear();/* RARES */souls.clear();/* ELITES + SOULS */st.frozen=0;st.slowMul=1;G.wards={};companion.shield=companion.cooldown=0;resetBoss();st.dead=false;st.buff=0;st.invuln=0;for(const k in st.cd)st.cd[k]=0;st.spin=0;st.jump=null;st.dodge=null;st.target=null;st.potCd=0;st.hit=null;resetStreak(st.streak);/* COMBO */st.pick=null;
   for(const a of arrows)scene.remove(a.m);arrows.length=0;while(gLoot.length)removeGround(gLoot[0]);toggleInv(false);for(const q of pots)scene.remove(q.g);pots.length=0;
   for(const e of enemies){clearAim(e);scene.remove(e.g);giveBody(e);}enemies.length=0;for(const c of coins)scene.remove(c.m);coins.length=0;G.wave=START_WAVE-1;G.waveTimer=1.5;G.toSpawn=0;$('wave').textContent='Wave 1';
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
