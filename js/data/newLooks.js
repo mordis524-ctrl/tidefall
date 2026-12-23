@@ -4,9 +4,9 @@
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
-  heroMage: true,       // the owner's three starting heroes (Dec 22): Starweaver, the Mage
-  heroRogue: true,      // Nightstride, the Rogue
-  heroRanger: true,     // Verdant, the Ranger
+  heroMage: false,      // the owner's three starting heroes (Dec 22): Starweaver, the Mage
+  heroRogue: false,     // Nightstride, the Rogue
+  heroRanger: false,    // Verdant, the Ranger
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer
@@ -30,6 +30,8 @@ export const NEW = {
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
+  // extras
+  bossClips: false,     // after a boss falls: a button that saves the fight as a video (js/share/clip.js)
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
@@ -40,7 +42,12 @@ export const NEW = {
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
   // screens
   glassTide: false,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
+  nightTitle: false,    // the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
+  // fighting
+  hitFeel: false,       // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
+  bigUltimates: false,  // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
+  weaponGlow: false,    // weapons glow in the color of their rarity (js/data/weaponGlow.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');

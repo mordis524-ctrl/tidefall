@@ -17,7 +17,7 @@ function arrow(cfg) {
 
 // body = the hero's model, cfg = its `draw`, fist = its left hand (fistOf). Returns { update(acts, dt) }.
 export function bowString(body, cfg, fist) {
-  let parts = null, string = null, mid = null, half = 1, bent = 0, free = 0, shaft = null;
+  let parts = null, string = null, mid = null, half = 1, bent = 0, free = 0, shaft = null, warm = 0;
   const pull = new THREE.Vector3(), now = new THREE.Vector3();
   function find() {
     let s = null; body.traverse(o => { if (o.userData.string && o.isMesh && !o.userData.ol) s = o; });
@@ -48,6 +48,8 @@ export function bowString(body, cfg, fist) {
   }
   return {
     update(acts, dt) {
+      // SPEED: draw the arrow once, too small to see, as soon as the bow is there (behind the loading screen)
+      if (warm < 240) { warm++; if (!string && warm % 10 === 0) { if (find()) { shaft.visible = true; shaft.scale.setScalar(1e-4); warm = 236; } } if (warm < 240 && string && !bent) return; }
       let held = false;
       for (const [name, spans] of Object.entries(cfg.clips)) { const a = acts[name]; if (a && (a.isRunning() || a.paused) && a.getEffectiveWeight() > .6 && spans.some(([s, e]) => a.time >= s && a.time <= e)) held = true; }
       if (!held && !bent && !free) { if (shaft) shaft.visible = false; return; }
