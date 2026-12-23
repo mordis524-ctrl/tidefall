@@ -1,4 +1,5 @@
 // Dungeon runs: wires the room director in js/runs/ to the game, treasure-room loot.
+import { nameShown } from '../zoneTitle/zoneTitle.js';
 import { $, R, camera, rng, scene } from '../core.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
@@ -38,6 +39,7 @@ export const dungeon=ZONE.map?ZONE.playMap(game):RUN_DEF?(()=>{const layout=layo
     teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;if(coop.on)[x,z]=coop.place(x,z,yaw);player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;G.moving=false;st.target=null;},
     spawn:(type,x,z,o)=>{const sp=safeSpot(x,z,.4,.4);makeEnemy(type,sp[0],sp[1]);const e=enemies[enemies.length-1];if(o.elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first, never both */if(o.room==='elite')soften(e);burst(sp[0],.6,sp[1],new THREE.Color(2.4,.9,.3),10);},
     alive:()=>enemies.filter(e=>!e.dead).length,setWave:n=>{G.wave=n;},
+    named:()=>nameShown(ZONE.id),   // ZONE TITLES: the lettering instead of the plain banner
     banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!G.boss&&!G.bossBeaten)spawnBoss();},
     ...(coop.on?{party:()=>coop.heroes(),tell:(...a)=>coop.tell('room',...a),waiting:(...a)=>coop.waiting(...a),hold:()=>coop.hold()}:{}),   // CO-OP

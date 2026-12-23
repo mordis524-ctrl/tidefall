@@ -91,7 +91,7 @@ export function createMarkCombat(deps){
       if(ghost)return;
       strong=quiet>=M.patience.rest?Math.max(M.patience.window,(a.durationSeconds||0)+.3):0;if(strong&&on.has('patience'))say('patience',me);quiet=0;
       if(k==='Q'&&on.has('echoingQ')&&++casts%M.echoingQ.every===0){const to={x:aim.x,z:aim.z};
-        later(M.echoingQ.after,()=>{if(!deps.free())return;say('echoingQ',deps.hero());ghost=true;try{deps.again(k,a,to,on.get('echoingQ')||.8);}finally{ghost=false;}});}
+        later(M.echoingQ.after,()=>{if(!deps.free())return;say('echoingQ',deps.hero(),{yaw:Math.atan2(to.x-deps.hero().x,to.z-deps.hero().z)});ghost=true;try{deps.again(k,a,to,on.get('echoingQ')||.8);}finally{ghost=false;}});}
       if(k==='W'&&on.has('lingeringW')){const far=a.radiusM&&a.rangeM&&!a.moveSpeedMps?a.rangeM:0,l=Math.hypot(aim.x-me.x,aim.z-me.z)||1,f=Math.min(1,far/l);
         const p={x:me.x+(aim.x-me.x)*f,z:me.z+(aim.z-me.z)*f};zones.push({p,left:M.lingeringW.seconds,tick:.4});say('lingeringW',p,{radius:M.lingeringW.radius,seconds:M.lingeringW.seconds});}
       if(k==='E'&&on.has('leftBehind')){say('leftBehind',me,{seconds:on.get('leftBehind')});deps.lure({x:me.x,z:me.z},on.get('leftBehind'),M.leftBehind.reach);}

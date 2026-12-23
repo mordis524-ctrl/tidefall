@@ -24,11 +24,14 @@ import { sfx } from '../audio.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
+import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
 import { BRAINS, G, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
   forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// A place without dungeon rooms (a town, the start island): nothing to start, clear or win there, the two just stand side by side.
+const rooms = dungeon || { info: () => ({ cur: 0, state: ['cleared'] }), start() { stand(...coop.place(...ZONE.playerStart, 0)); }, follow() {}, won() {} };
 const play = coop.on ? createPlayback() : null, view = coop.on ? createFriendView({ scene, glowTex, groundY, colors }) : null;
 const mine = coop.on ? createDownLook({ scene, glowTex, groundY, colors }) : null, panel = coop.on ? createPanel({ sfx }) : null;
 // the friend's Awakenings, Tidestones and stoneword, drawn from what their browser says (looks only)
@@ -59,7 +62,7 @@ const HEAR = {
   ready(f) { friendReady = f; if (coop.host) freshHits(); },
   go(o) { begin2(o); },
   restart(room) { again(room); },
-  room(what, v) { dungeon.follow(what, v); },
+  room(what, v) { rooms.follow(what, v); },
   boss(name, ...a) { BRAINS[G.boss?.type]?.mirror?.(name, a); },
   scene(what) { bossScene.hear(what); },   // BOSS SCENES
   standup() { if (st.dead) getUp(1); },
@@ -162,7 +165,7 @@ function raiseFriend(dt) {
 function wipe(dt) {
   if (!st.dead || (coop.friend && !coop.friend.dead)) { wipeT = 0; return; }
   if ((wipeT += dt) < COOP.wipe.wait) return; wipeT = 0;
-  const I = dungeon.info();
+  const I = rooms.info();
   if (G.bossBeaten || I.state[I.cur] === 'cleared') { if (coop.friend) { coop.tell('standup'); coop.friend.dead = false; coop.friend.sure = now() + .7; } getUp(1); return; }
   coopRestart(I.cur);
 }
@@ -173,7 +176,7 @@ function again(room, back) {
   engine.clear(); clearRun(); forgetFoes(); wonT = -1; panel.card(null); G.runFoe = null;
   standUp(); st.hp = st.maxHp; st.pots = Math.max(st.pots, COOP.wipe.potions); updPots(); if (coop.friend) { coop.friend.dead = false; coop.friend.sure = now() + .7; } raiseT = raising = 0; want = false; waitT = 0;
   if (room === 0) G.run = { id: G.hero.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: true, died: false };
-  bossScene.clear(); dungeon.start(room, { inside: back }); G.running = !menuOpen(); G.paused = !G.running;
+  bossScene.clear(); rooms.start(room, { inside: back }); G.running = !menuOpen(); G.paused = !G.running;
 }
 coop.won = () => { wonT = 0; if (st.dead) getUp(1); };
 
@@ -192,7 +195,7 @@ coop.begin = () => {
   h ??= Object.assign(newHero({ name: coop.name, cls: COOP.cls }), { lvl: COOP.level, pots: COOP.potions });
   if (PARAMS.has('strong') && h.lvl < COOP.strong.level) strongHero(h, coop.host ? 'host' : 'guest');   // ?coop&strong: test heroes with every upgrade
   const dye = COOP.dye[coop.host ? 'host' : 'guest']; if (dye) h.cosmetics.wardrobe.dye = { ...dye };
-  G.quickHero = true; applyHero(h); G.quickHero = true; G.run = { id: h.id, gold: 0, items: [], kills: 0, test: true, died: false }; clearRun(); dungeon.start(0); st.hp = st.maxHp; updPots(); G.running = true; G.paused = false;
+  G.quickHero = true; applyHero(h); G.quickHero = true; G.run = { id: h.id, gold: 0, items: [], kills: 0, test: true, died: false }; clearRun(); rooms.start(0); st.hp = st.maxHp; updPots(); G.running = true; G.paused = false;
   const L = coop.link; L.onMessage = hear; L.onClose = lose; L.onOpen = () => { readySaid = false; heard = now(); };
   for (const m of coop.early || []) hear(m); coop.early = null; if (coop.lostEarly) lose('left');
   addEventListener('pagehide', () => { keepHero(); try { out.push(['bye']); flush(); } catch (e) { /* closing anyway */ } });
@@ -206,7 +209,7 @@ function meet(f) {
 function go() {
   const again1 = coop.live; meet(friendReady); friendReady = null;
   if (!again1) { coop.live = true; coop.tell('go', { me: me(), room: 0, fresh: true }); again(0); return; }
-  const I = dungeon.info(), p = player.position;
+  const I = rooms.info(), p = player.position;
   coop.tell('go', { me: me(), room: I.cur, cleared: I.state[I.cur] === 'cleared' && !G.bossBeaten, won: G.bossBeaten, at: [r2(p.x), r2(p.z)] });
   dungeon.tellAll?.();   // DUNGEON MAPS: what is open, solved and flooded
   tellAgain(); announceAll(); if (G.boss?.phase > 1) coop.tell('boss', 'phase', G.boss.phase);
@@ -215,7 +218,7 @@ function go() {
 function begin2(o) {
   meet(o.me); coop.live = true; again(o.room, !o.fresh);
   if (o.fresh) return;
-  if (o.cleared) dungeon.follow('cleared', o.room); if (o.won) { G.bossBeaten = true; dungeon.won(); wonT = 0; }
+  if (o.cleared) rooms.follow('cleared', o.room); if (o.won) { G.bossBeaten = true; rooms.won(); wonT = 0; }
   if (o.at) stand(...o.at);
 }
 function lose(why) {
@@ -233,9 +236,9 @@ coop.update = dt => {
   const t = now(), f = coop.friend, link = coop.link;
   play.tick(t); for (const e of play.due()) act(e);
   // both ready?
-  if (link.open && !readySaid && G.warm && heroModel.ready) { readySaid = true; coop.tell('ready', me()); }
-  if (coop.host && friendReady && G.warm && heroModel.ready) go();
-  if (!coop.live && lostT < 0 && G.warm && !panel.cardId) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: 'Leave', go: coop.leave });
+  if (link.open && !readySaid && G.warm && heroModel.ready && !titleHolds()) { readySaid = true; coop.tell('ready', me()); }
+  if (coop.host && friendReady && G.warm && heroModel.ready && !titleHolds()) go();   // ZONE TITLES: nobody fights while a title is up
+  if (!coop.live && lostT < 0 && G.warm && !panel.cardId && !titleHolds()) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: 'Leave', go: coop.leave });
   // lost?
   if (coop.live && f && t - heard > COOP.net.lostAfter) lose('lost');
   if (coop.guest && lostT >= 0) {

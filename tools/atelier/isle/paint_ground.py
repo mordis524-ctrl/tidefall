@@ -2,6 +2,8 @@
  ground.webp  tiles. red = sand (ripples and dabs), green = turf (short strokes of grass), blue = soft blotches
  stones.webp  tiles. red = flagstones (0 in the gaps), green = tone of each stone, blue = brushed light on it
  shells.webp  4 x 4 pictures lying on the sand: shells, starfish, pebbles, weed, twigs
+ water.webp   tiles. red = soft swell, green = foam lace (bright threads round open cells), blue = short glints
+ rock.webp    tiles. red = tone of the chipped faces, green = light on their edges, blue = cracks
  plaza.webp   the compass laid into the middle of the green"""
 import numpy as np, cv2
 from math import *
@@ -57,6 +59,24 @@ for i,(a,b) in enumerate(A):
 e=(d2-d1)/2; e=cv2.GaussianBlur(np.pad(e,40,mode='wrap'),(0,0),4)[40:-40,40:-40]; mask=np.clip((e-5)/5,0,1); hgt=np.clip((e-5)/20,0,1)**.6
 H=cv2.GaussianBlur(np.pad(hgt,40,mode='wrap'),(0,0),2)[40:-40,40:-40]; lit=np.clip(.5+(np.roll(H,-3,0)-np.roll(H,3,0)+np.roll(H,-3,1)-np.roll(H,3,1))*1.5,0,1); lit=lit*.8+.2*soft(N,[16,32,64],9)
 tone=T[own]*.7+.3*soft(N,[12,24],10); save('stones.webp',[mask,tone,lit])
+# ---- water: no grain in it, so nothing on the sea looks sandy
+pad=lambda a,k,s_:cv2.GaussianBlur(np.pad(a,k,mode='wrap'),(0,0),s_)[k:-k,k:-k]
+def cells(n,seed,warp,sx=1.):   # distance to the nearest and second nearest point, tiling
+    r=np.random.default_rng(seed); p=r.random((n,2))*N; A=np.concatenate([p+[ox,oy] for ox in (-N,0,N) for oy in (-N,0,N)]); from scipy.spatial import cKDTree
+    a=(soft(N,[4,8,16],seed+1)-.5)*warp; b=(soft(N,[4,8,16],seed+2)-.5)*warp; d,i=cKDTree(A*[sx,1]).query(np.c_[((xx+a)*sx).ravel(),(yy+b).ravel()],k=2); return d[:,0].reshape(N,N).astype('f'),d[:,1].reshape(N,N).astype('f'),(i[:,0]%n).reshape(N,N)
+w1=pad(soft(N,[3,6,12],30),40,3); a,b,_=cells(90,31,150); e1=np.exp(-((b-a)/9.)**2); a,b,_=cells(330,34,70); e2=np.exp(-((b-a)/5.)**2); thick=np.clip((soft(N,[4,8],37)-.35)*2.2,0,1)
+lace=pad(np.clip(e1*(.55+.6*thick)+e2*.55*thick,0,1),40,1.6); gl_=np.zeros((N,N),np.float32); gm=soft(N,[4,8],38)
+for i in range(1500):
+    x,y=rng.random(2)*N
+    if gm[int(y),int(x)]<.52: continue
+    wrapfill(gl_,dab(x,y,10+rng.random()*30,1.0+rng.random()*2.2,(rng.random()-.5)*.25),.5+.5*rng.random())
+save('water.webp',[w1,lace,pad(gl_,40,1.)])
+# ---- rock: big chipped planes, smaller chips inside them, a few cracks
+a,b,o1=cells(34,41,60,.8); r1=np.random.default_rng(5).random(34); a2,b2,o2=cells(150,44,34,.8); r2=np.random.default_rng(6).random(150)
+gx1=np.random.default_rng(7).normal(size=(34,2)); pl=np.clip(((xx%N)/N-.5)*0+.0,0,0); edge1=np.exp(-((b-a)/7.)**2); edge2=np.exp(-((b2-a2)/4.)**2); T1=r1[o1]*.62+r2[o2]*.38
+grad=pad((a/np.maximum(b,1)).astype('f'),40,5); tone=pad(np.clip(T1*.8+.2*(1-grad),0,1).astype('f'),40,.9); strokes=cv2.resize(soft(N,[32,64,128],46),(N,N)); tone=tone*.86+.14*strokes
+lt=np.clip(pad(np.roll(np.roll(edge1,-3,0),-2,1).astype('f'),40,1.4)*.9+pad(np.roll(edge2,-2,0).astype('f'),40,1.)*.45,0,1); ck=np.clip(pad(np.roll(edge1,3,0).astype('f'),40,1.6)*(soft(N,[4,8,16],47)>.44)+pad(np.roll(edge2,2,0).astype('f'),40,.9)*.30,0,1)
+save('rock.webp',[tone,lt,ck])
 # ---- things on the sand
 C=256; at=np.zeros((C*4,C*4,4),np.float32); hexc=lambda s:np.array([int(s[i:i+2],16) for i in (4,2,0)],float)/255
 SS=3

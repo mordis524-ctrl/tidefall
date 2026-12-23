@@ -13,7 +13,7 @@ export function makeBoat(ctx, { x, z, yaw = 0 }) {
   boatHull.value.set(x + .0, z, .98, 2.42);
   track(loadModel(SHORE_MODELS.boat.file).then(({ root: m, clips }) => {
     root.add(m); play(m, clips, SHORE_MODELS.boat.clip);
-    const rider = baked({ scene: root }, 'wendell', { hole: true }); let deck = null; m.traverse(o => { if (o.isBone && !deck) deck = o; });   // he sits on the deck, so he leans with it
+    const rider = baked({ scene: root }, 'wendell'); let deck = null; m.traverse(o => { if (o.isBone && !deck) deck = o; });   // he sits on the deck, so he leans with it
     if (deck) { m.updateMatrixWorld(true); deck.attach(rider); }
   }));
   return t => { const h = (a, b) => swell(x + a, z + b, t), mid = (h(0, 0) + h(0, 2) + h(0, -2)) / 3; root.position.y = PLAN.water + FLOAT + mid; root.rotation.x = -(h(0, 2) - h(0, -2)) / 4 * .8; root.rotation.z = (h(1, 0) - h(-1, 0)) / 2 * .8; };
@@ -34,7 +34,7 @@ export function makeSwimmers(ctx) {
   const path = (W, t) => { const s = 1 - t; return [0, 1].map(i => s * s * W[0][i] + 2 * s * t * W[1][i] + t * t * W[2][i]); };
   async function send(id, w) {
     const D = SWIMMERS[id]; now = { id, on: false };
-    if (!kept[id]) { const { root, clips } = await loadModel(D.file, { cast: false, hole: false }), g = new T.Group(); g.add(root); g.scale.setScalar(D.scale); const m = play(root, clips, 'swim'), c = clips.find(k => k.name === D.once), trick = m.clipAction(c); trick.setLoop(T.LoopOnce); trick.clampWhenFinished = true; m.addEventListener('finished', () => { trick.crossFadeTo(m.clipAction(clips.find(k => k.name === 'swim')).reset().play(), .4); }); kept[id] = { g, m, trick, swim: m.clipAction(clips.find(k => k.name === 'swim')) }; }
+    if (!kept[id]) { const { root, clips } = await loadModel(D.file, { cast: false }), g = new T.Group(); g.add(root); g.scale.setScalar(D.scale); const m = play(root, clips, 'swim'), c = clips.find(k => k.name === D.once), trick = m.clipAction(c); trick.setLoop(T.LoopOnce); trick.clampWhenFinished = true; m.addEventListener('finished', () => { trick.crossFadeTo(m.clipAction(clips.find(k => k.name === 'swim')).reset().play(), .4); }); kept[id] = { g, m, trick, swim: m.clipAction(clips.find(k => k.name === 'swim')) }; }
     const W = WAYS[w], len = Math.hypot(W[1][0] - W[0][0], W[1][1] - W[0][1]) + Math.hypot(W[2][0] - W[1][0], W[2][1] - W[1][1]); now = { id, on: true, W, len, t: 0, did: false, ...kept[id] }; ctx.scene.add(now.g);
   }
   const nearest = () => { const h = hero.value, d = WAYS.map((W, i) => [Math.hypot(W[1][0] - h.x, W[1][1] - h.z - 3) + (i === turn ? 6 : 0), i]).sort((x, y) => x[0] - y[0]); return d[0][1]; };

@@ -22,7 +22,7 @@ export const PLAN = {
   plots: {                            // prepared ground: middle, size, and the building that belongs there
     forge: { at: [-13.2,-4.6], size: [6.8,5.8] },
     stonecutter: { at: [13.4,-4.4], size: [6.8,5.8] },
-    pavilion: { at: [-3.2,-12.6], size: [6.8,5.8] },
+    pavilion: { at: [-3.2,-12.6], size: [6.8,6.8], round: 3.45 },
   },
   wish: { at: [-14.6,-14], r: 2.7 },  // kept free for a tree
   dock: { x: 17, z0: 15.2, z1: 27.7, half: 1.12, deck: -.644 },
@@ -37,6 +37,6 @@ export const PAINT = {
   path: { sun: '#ffdfae', mid: '#eeb78c', low: '#b5788a' },
   stone: { low: '#7d6aa6', mid: '#b9a0c6', sun: '#f6dfd0' },
   shade: '#8d86c9',                   // what the sun's shadows multiply by
-  sea: { film: '#b9fbe6', shallow: '#54e6d4', mid: '#1fb6cf', deep: '#2274c4', far: '#3a5fb8', foam: '#fbfff4', glint: '#fff6da' },
+  sea: { film: '#9df0de', shallow: '#46d9cc', mid: '#1ba6c8', deep: '#206cbc', far: '#3a5fb8', foam: '#eefcf4', glint: '#e9fbff' },
   fringe: ['#135f63', '#2f9d70', '#a9e07a'],
 };

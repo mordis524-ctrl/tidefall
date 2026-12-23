@@ -77,6 +77,7 @@ export function stand(x, z) {
   if (side < S.half - .1 && t > -.1 && t < 1.25) return true;
   if (k > -1.05 && k < .55) return false;                 // the rock face
   if (k < 0 && look('lawn', x, z) < .3 && sandy(x, z) < .6) return false;   // rocks along the north shore
+  if (k < .55 && x > 14 && z < -15) return false;         // the narrow strip behind the knoll: no way in, so no leaping in either
   if (k >= .55 && look('lawn', x, z) < .3) return false;
   return true;
 }
