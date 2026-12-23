@@ -19,7 +19,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   const G = { get S() { return S; }, map, layout, party, me, hooks, looks, tide, colliders, host, say, by,
     set(name, v = 1) { S.flags[name] = v; }, get: name => S.flags[name], open(id) { S.open[id] = 1; }, alive: i => hooks.foes().filter(e => !e.dead && e.place === i), spawn: (...a) => spawn(...a), clear: i => clear(i), waves: () => ({ wave, queued: queue.length, left: waves.length - 1 - wave }), time: hooks.time };
   const rules = makeRules ? makeRules(G) : {};
-  const foes = createMapFoes({ layout, game: { party, time: hooks.time, clearAim: hooks.clearAim, updAim: hooks.updAim, fire: hooks.fire, aim: hooks.aim, mayStart: hooks.mayStart, remove: hooks.remove, sprung: e => hooks.splash(e.g.position.x, e.g.position.z),
+  const foes = createMapFoes({ layout, game: { party, time: hooks.time, clearAim: hooks.clearAim, updAim: hooks.updAim, fire: hooks.fire, aim: hooks.aim, mayStart: hooks.mayStart, remove: hooks.remove, sprung: e => { hooks.splash(e.g.position.x, e.g.position.z); rules.sprung?.(e.mapSlot.k); },
     make: (type, x, z, o) => { hooks.setWave(o.level); const e = hooks.make(type, x, z, o); if (e) e.place = o.room; return e; } } });
 
   // ---------- gates ----------
@@ -69,7 +69,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   }
   function spawn(i, q) {
     const r = rooms[i], all = party(), far = r.spawns.filter(([x, z]) => all.every(h => hyp(x - h.x, z - h.z) > 5)), pool = far.length ? far : r.spawns, [x, z] = pool[Math.floor(rng() * pool.length)];
-    hooks.setWave(r.def.level || 1); const e = hooks.make(q.type, x + (rng() - .5), z + (rng() - .5), { elite: q.elite, rare: true }); if (e) { e.place = i; hooks.splash(x, z); } return e;
+    hooks.setWave(r.def.level || 1); const e = hooks.make(q.type, x + (rng() - .5), z + (rng() - .5), { elite: q.elite, rare: true, softer: waves.some(w => w.elites) }); if (e) { e.place = i; hooks.splash(x, z); } return e;
   }
   function clear(i) {
     const r = rooms[i]; S.st[i] = 'cleared'; queue = []; wave = -1;

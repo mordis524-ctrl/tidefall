@@ -15,7 +15,7 @@ let budget = 0; const breathe = async () => { if (++budget % 300 === 0) await ne
 export function steer(x, z, from = P()) {
   const l = L(), d = run().director, a = l.sideOf(from.x, from.z), b = l.sideOf(x, z), room = l.roomAt(from.x, from.z), on = room ? null : l.pathAt(from.x, from.z);
   const follow = (p, dir) => { const s = p.along(from.x, from.z), q = p.at(Math.max(0, Math.min(p.length, s + dir * 2.4))); return { x: q.x, z: q.z }; };
-  if (a === b) { if (on && l.roomAt(x, z)) return follow(on, on.from === a ? -1 : 1); if (on || !room) return { x, z }; const t = l.roomAt(x, z) ? null : l.pathAt(x, z); if (t && t !== on) return mouth(t, a, from); return { x, z }; }
+  if (a === b) { if (on && l.roomAt(x, z)) return follow(on, on.from === a ? -1 : 1); if (on === l.pathAt(x, z)) return { x, z }; if (on) return follow(on, on.from === a ? -1 : 1); const t = l.roomAt(x, z) ? null : l.pathAt(x, z); if (t && t !== on) return mouth(t, a, from); return { x, z }; }
   const r = l.route(a, b, d.passable); if (!r) return null; const p = r[1].path, dir = p.from === a ? 1 : -1;
   if (on === p) return follow(p, dir); if (on) return follow(on, on.from === a ? -1 : 1); return mouth(p, a, from);
 }
@@ -37,13 +37,15 @@ export async function walkAll({ tide = 'low', seed = 1 }) {
       moveTo.set(q.x, 0, q.z); G.moving = true; st.target = null; const x0 = p.x, z0 = p.z; V.step(DT); await breathe(); out.metres += hyp(p.x - x0, p.z - z0); if (!walkable(p.x, p.z)) out.off++;
       const left = hyp(p.x - end.x, p.z - end.z) + (here ? 0 : 0); if (left < best - .3) { best = left; bt = 0; } else if ((bt += DT) > 6) return -1;
     } return -1; };
+  // the one way the water shuts (from above only: whoever is down there can always come up)
+  const shut = (p, back) => p.id === 'stair' && tide === 'high' && !back;
   for (const p of l.paths) if (p.def.opens !== 'final') for (const back of [false, true]) {
     const a = back ? l.rooms[p.to] : l.rooms[p.from], b = back ? l.rooms[p.from] : l.rooms[p.to]; run().teleport(...standing(a), 0); for (let i = 0; i < 4; i++) { hold(); V.step(DT); }
-    const t = await goTo(b, p); out.legs++; if (t < 0) out.stuck.push([p.id, back ? 'back' : 'there', +P().x.toFixed(1), +P().z.toFixed(1)]); else out.worst = Math.max(out.worst, t / (p.length / 6.5)); }
+    const t = await goTo(b, p); out.legs++; if (shut(p, back)) { if (t >= 0) out.stuck.push([p.id, 'should be under water']); } else if (t < 0) out.stuck.push([p.id, back ? 'back' : 'there', +P().x.toFixed(1), +P().z.toFixed(1)]); else out.worst = Math.max(out.worst, t / (p.length / 6.5)); }
   // from the middle and the rim of every room to each of its ways
   for (const r of l.rooms) { if (r.closed) continue; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = r.c[0] + Math.sin(a) * r.rx * .8, z = r.c[1] + Math.cos(a) * r.rz * .8, q = { x, z }; if (!l.inPoly(x, z, r.poly) || l.polyEdgeDist(x, z, r.poly) < .7) continue;
-    for (const p of l.paths.filter(p => (p.from === r.i || p.to === r.i) && p.def.opens !== 'final')) { run().teleport(x, z, 0); let t = 0, ok = false, last = 1e9, since = 0, side = null, sideT = 0; const e = p.from === r.i ? p.at(p.sa + 1.2) : p.at(p.sb - 1.2);
-      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() * 6.283; sideT = .5; since = 0; last = 1e9; out.slow++; }
+    for (const p of l.paths.filter(p => (p.from === r.i || p.to === r.i) && p.def.opens !== 'final' && !shut(p, p.to === r.i))) { run().teleport(x, z, 0); let t = 0, ok = false, last = 1e9, since = 0, side = null, sideT = 0; const e = p.from === r.i ? p.at(p.sa + 1.2) : p.at(p.sb - 1.2);
+      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
         if ((sideT -= DT) > 0) moveTo.set(c.x + Math.sin(side) * 3, 0, c.z + Math.cos(side) * 3); else moveTo.set(e.x, 0, e.z); G.moving = true; st.target = null; V.step(DT); await breathe(); }
       out.legs++; if (!ok) out.stuck.push([r.id + ' rim ' + k, p.id, +P().x.toFixed(1), +P().z.toFixed(1)]); } } }
   return out;
@@ -56,7 +58,7 @@ function free(p) { const q = { ...p }; collide(q, .5); return hyp(q.x - p.x, q.z
 // Returns { x, z } to stand at, or null = wait. secrets = look for all three
 export function nextGoal({ secrets = true, later = false }) {
   const l = L(), s = S(), d = run().director, R = d.rules.spots, by = l.by, m = run().map, done = id => s.st[by[id].i] === 'cleared', c = id => ({ x: by[id].c[0], z: by[id].c[1] }), chest = id => ({ x: by[id].c[0] + by[id].def.chest[0], z: by[id].c[1] + by[id].def.chest[1] + 1.4 });
-  const group = id => { const g = d.groups().find(g => g.room === by[id].i && !g.done && g.def.job !== 'perch'); return g ? { x: g.x, z: g.z } : null; }, me = P(), at = (p, r) => hyp(me.x - p.x, me.z - p.z) < r;
+  const group = id => { const g = d.groups().find(g => g.room === by[id].i && !g.done && g.def.job !== 'perch'); const f = g?.def.job === 'coat' && g.foes.find(e => !e.dead); return f ? { x: f.g.position.x, z: f.g.position.z + 1 } : g ? { x: g.x, z: g.z } : null; }, me = P(), at = (p, r) => hyp(me.x - p.x, me.z - p.z) < r;
   if (!m.rules) { for (const r of l.shown) if (s.st[r.i] !== 'cleared') return group(r.id) || c(r.id); return s.flags['chest:end'] ? null : chest('end'); }
   if (s.flags.home) return null;
   if (!later) {
@@ -79,11 +81,11 @@ export function nextGoal({ secrets = true, later = false }) {
 // to bell k without brushing the other bells: along the row of space in front of the benches
 function via(R, k) { const me = P(), b = R.bells[k], lane = Math.max(...R.bells.map(q => q.z)) + 1.75; if (Math.abs(me.x - b.x) > .5 && me.z < lane - .3) return { x: me.x, z: lane }; if (Math.abs(me.x - b.x) > .5) return { x: b.x, z: lane }; return b; }
 
-export async function play({ cls = 'warrior', skill = 'careful', lvl = 1, later = false, secrets = true, seed = 1, limit = 1800, room = 0, tries = 12, pots = 3 }) {
+export async function play({ cls = 'warrior', skill = 'careful', lvl = 1, later = false, secrets = true, seed = 1, limit = 1800, room = 0, tries = 20, pots = 3 }) {
   let q = seed * 7919 >>> 0; Math.random = () => { q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   fresh(cls, lvl, room); st.pots = pots; if (later) S().open.ladder = 1; const l = L();
   const mineRoom = () => l.sideOf(P().x, P().z), sees = e => !e.coat && !e.perch && !(e.entering) && l.sideOf(e.g.position.x, e.g.position.z) === mineRoom() && hyp(e.g.position.x - P().x, e.g.position.z - P().z) < 16 && (!later || !e.calm || ['drying'].includes(l.rooms[e.place]?.id));
-  const bot = createBot(cls, skill, sees), log = {}, out = { cls, skill, later, seed, t: 0, walked: 0, deaths: [], stuck: [], kills: 0, rooms: log }; let deadAt = false, lv = st.lvl, way = { best: 1e9, t: 0, via: null, viaT: 0 }, key = '', bossT = 0, seenT = 0, tick = 0;
+  const bot = createBot(cls, skill, sees, 9), log = {}, out = { cls, skill, later, seed, t: 0, walked: 0, deaths: [], stuck: [], kills: 0, rooms: log }; let deadAt = false, lv = st.lvl, way = { best: 1e9, t: 0, via: null, viaT: 0 }, key = '', bossT = 0, seenT = 0, tick = 0;
   while (out.t < limit) {
     const d = run().info(), s = S(); if (s.flags.home || (!run().map.rules && s.flags['chest:end'])) { out.won = true; break; }
     if (st.dead) { if (!deadAt) { deadAt = true; out.deaths.push([l.rooms[mineRoom()]?.id || '?', Math.round(out.t)]); if (out.deaths.length > tries) break; } V.step(DT); out.t += DT; await breathe(); continue; } deadAt = false;

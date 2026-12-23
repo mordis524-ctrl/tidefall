@@ -9,7 +9,7 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
   const mats = {}, toon = c => mats[c] ??= new T.MeshToonMaterial({ color: c, gradientMap: toonRamp }), light = c => mats['!' + c] ??= new T.MeshBasicMaterial({ color: c, toneMapped: false });
   const add = (g, m, x, y, z, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = m.isMeshToonMaterial; o.userData.painted = true; to.add(o); return o; };
   const halo = (x, y, z, c, s, flat) => { const m = new T.MeshBasicMaterial({ map: glowTex, color: c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), o = add(new T.PlaneGeometry(s, s).rotateX(flat ? -Math.PI / 2 : -.7), m, x, y, z); return o; };
-  let P = null, wheel = null, wheelTo = 0, basins = [], tower = null, ropes = [], bells = { sand: [], bells: [] }, coat = null, piles = [], coin = null, altar = null, slid = 0, slideTo = 0, wetUp = false;
+  let P = null, wheel = null, wheelTo = 0, basins = [], tower = null, ropes = [], bells = { sand: [], bells: [] }, coat = null, piles = [], coin = null, altar = null, slid = 0, slideTo = 0, hung = [], wetUp = false;
   const bellG = new T.ConeGeometry(1, 1.6, 12, 1, true), ringT = [];
   function bell(p, k, big) { const s = [.55, .8, 1.1][k] * (big ? 1 : .55), y = groundY(p.x, p.z), g = new T.Group(); g.position.set(p.x, y + (big ? 2.3 : .3) * (big ? 1 : 1), p.z); scene.add(g); add(bellG, mats.bell ??= new T.MeshToonMaterial({ color: C.bell, gradientMap: toonRamp, side: T.DoubleSide }), 0, big ? 0 : s * .5, 0, g).scale.setScalar(s * .7); if (big) { for (const e of [-1, 1]) add(new T.BoxGeometry(.14, 3.4, .14), toon(C.dark), p.x + e * 1, y + 1.7, p.z - .2); add(new T.BoxGeometry(2.3, .16, .16), toon(C.dark), p.x, y + 3.35, p.z - .2); }
     return { g, glow: halo(p.x, y + .1, p.z, '#ffd98a', big ? 4.6 : 3.4, true), up: halo(p.x, y + (big ? 2.2 : .7), p.z + .5, '#ffe6b0', big ? 2.6 : 2, false), t: 9 }; }
@@ -26,6 +26,7 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
       const pool = halo(r.x, y + .08, r.z, isWet ? '#2f9fc4' : '#000000', 1.7, true); pool.material.opacity = isWet ? .4 : 0; const drops = isWet ? [0, 1, 2].map(i => add(knot, light(C.drip), 0, 1, 0, g)) : []; drops.forEach(d => d.scale.set(.3, .5, .3)); return { ...r, g, pool, drops, y: 0, pulled: 0 }; });
     bells.bells = P.bells.map((p, k) => bell(p, k, true)); bells.sand = P.sand.map((p, k) => bell(p, k, false));
     { const { x, z } = P.coat, y = groundY(x, z); coat = new T.Group(); coat.position.set(x, y, z); scene.add(coat); add(new T.BoxGeometry(.72, 1.15, .24), toon(C.coat), 0, 1.3, 0, coat); add(new T.BoxGeometry(.06, 1, .03), light(C.gold), 0, 1.3, .13, coat); add(new T.BoxGeometry(1.4, .06, .06), toon(C.dark), 0, 1.92, 0, coat); }
+    hung = P.hung.map((p, i) => add(new T.BoxGeometry(.66, 1.1, .24), toon(i % 2 ? C.cloth : C.wall), p.x, groundY(p.x, p.z) + 1.2, p.z));
     { const g = new T.CylinderGeometry(.13, .13, .04, 10), m = mats.gold ??= new T.MeshToonMaterial({ color: C.gold, gradientMap: toonRamp, emissive: '#5a3a00' }); piles = P.piles.map((p, i) => { const o = new T.InstancedMesh(g, m, 14), q = new T.Object3D(), y = groundY(p.x, p.z); for (let k = 0; k < 14; k++) { const a = k * 2.4 + i, d = .32 * (1 - k / 16); q.position.set(p.x + Math.sin(a) * d, y + .06 + k * .022, p.z + Math.cos(a) * d); q.rotation.set(k % 3 * .16, a, 0); q.updateMatrix(); o.setMatrixAt(k, q.matrix); } o.userData.painted = true; scene.add(o); return o; });
       const h = P.hand; coin = add(g, m, h.x + 1.1, groundY(h.x + 1.1, h.z) + 1.18, h.z - .1); coin.scale.setScalar(1.5); halo(h.x, groundY(h.x, h.z) + .07, h.z, '#e0a040', 2.6, true).material.opacity = .45; }
     // the altar stands on the stair until the bells are rung
@@ -40,14 +41,14 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
   }
   function flag(name, v, quiet) {
     const [what, n] = name.split(':');
-    if (what === 'wheel') wheelTo = v ? Math.PI : 0; else if (what === 'rope') { const r = ropes[+n]; r.pulled = 1; if (!quiet) burst(r.x, 1, r.z, new T.Color(...(P.wet.has(r.k) ? [.5, 1.6, 2] : [1, .9, .7])), 12); }
+    if (what === 'sprung') hung[+n].visible = false; else if (what === 'wheel') wheelTo = v ? Math.PI : 0; else if (what === 'rope') { const r = ropes[+n]; r.pulled = 1; if (!quiet) burst(r.x, 1, r.z, new T.Color(...(P.wet.has(r.k) ? [.5, 1.6, 2] : [1, .9, .7])), 12); }
     else if (what === 'drip') wetUp = !!v; else if (what === 'coat') { coat.visible = false; if (!quiet) burst(coat.position.x, 1.8, coat.position.z, new T.Color(.6, 2.2, 1.9), 30); }
     else if (what === 'rang' && !quiet) ring('bells', v[0]); else if (what === 'pile') { piles[+n].visible = false; } else if (what === 'coin') { coin.visible = true; if (!quiet) burst(coin.position.x, 1.8, coin.position.z, new T.Color(2.4, 1.7, .5), 14); }
   }
   function ring(set, k) { bells[set][k].t = 0; }
   return {
     build, flag, ring, hum() { bells.sand.forEach(b => { b.t = .3; }); },
-    reset(S) { wheelTo = S?.flags.wheel ? Math.PI : 0; wetUp = false; slideTo = slid = 0; for (const r of ropes) r.pulled = 0; coat.visible = !S?.flags.coat; coin.visible = !!S?.flags.coin; piles.forEach((p, i) => { p.visible = !S?.flags['pile:' + i]; }); },
+    reset(S) { wheelTo = S?.flags.wheel ? Math.PI : 0; wetUp = false; slideTo = slid = 0; for (const r of ropes) r.pulled = 0; coat.visible = !S?.flags.coat; hung.forEach((o, i) => { o.visible = !S?.flags['sprung:' + i]; }); coin.visible = !!S?.flags.coin; piles.forEach((p, i) => { p.visible = !S?.flags['pile:' + i]; }); },
     frame(dt, t, S, w) {
       wheel.rotation.y += (wheelTo - wheel.rotation.y) * Math.min(1, dt * 3);
       basins.forEach((b, i) => { b.o.position.y = i ? w.east : w.west; b.o.visible = b.o.position.y > .02; b.m.uniforms.t.value = t; }); tower.o.position.y = w.up; tower.o.visible = w.up > .02; tower.m.uniforms.t.value = t;

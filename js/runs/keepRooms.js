@@ -17,7 +17,9 @@ export function keepRules(D, looks, seed) {
   // stood next to a thing for `sec` seconds?
   const stood = (key, heroes, p, d, sec, dt) => { hold[key] = heroes.some(h => near(h, p, d)) ? (hold[key] || 0) + dt : 0; return hold[key] >= sec; };
   const bellsDone = S => !!S.open.altar, right = S => [...wet].filter(k => S.flags['rope:' + k]).length;
-  looks?.build?.({ wheel, coat, hand, bells, sand, piles, ropes, wet, door });
+  // three coats that aren't empty: until they jump, all anybody sees is a coat
+  const hung = by.drying.def.groups[0].spots.map(p => at('drying', p)), hide = S => { for (const e of hooks.foes()) if (e.type === 'sailor') { const k = hung.findIndex(p => Math.abs(e.g.position.x - p.x) < .2 && Math.abs(e.g.position.z - p.z) < .2); if (k >= 0) { e.hung = true; e.g.visible = !!S.flags['sprung:' + k]; } else if (e.hung) { e.hung = false; e.g.visible = true; } } };
+  looks?.build?.({ hung, wheel, coat, hand, bells, sand, piles, ropes, wet, door });
 
   function host(dt, S, heroes) {
     const F = S.flags;
@@ -77,6 +79,7 @@ export function keepRules(D, looks, seed) {
     const go = (v, to, s) => v + Math.sign(to - v) * Math.min(Math.abs(to - v), dt * s), speed = (K.full - K.empty) / K.moves;
     west = go(west, S.flags.wheel ? K.empty : K.full, speed); east = go(east, S.flags.wheel ? K.full : K.empty, speed);
     const busy = S.st[by.ropes.i] === 'active' && right(S) < R.right; up = busy ? Math.min(R.top, up + dt * (R.top + .3) / R.climbs) : go(up, -.4, .35);
+    hide(S);
     // the bells in the sand hum their tune (the order that opens the altar)
     const h = D.me(); if (hyp(h.x - by.beach.c[0], h.z - by.beach.c[1]) < 13) { if ((humT -= dt) <= 0) { hum++; if (hum > 2) { hum = -1; humT = B.every; } else { humT = .9; looks?.ring?.('sand', tune[hum]); bell(.3 + .1 * hum); if (!hum) hooks.toast(say.hum); } } }
     looks?.frame?.(dt, t, S, { west, east, up, right: right(S) });
@@ -89,6 +92,6 @@ export function keepRules(D, looks, seed) {
   // a look-out stone: the camera leans toward something worth seeing. Returns [dx, dz] for the camera
   function look(p) { for (const r of L.rooms) { const q = r.def.look; if (q && near(p, { x: r.c[0] + q.at[0], z: r.c[1] + q.at[1] }, 1.5)) return q.to; } return null; }
   const calm = () => { hold = {}; turnT = washT = seqT = hintT = 0; up = -.3; onBell = -1; };
-  return { host, flag, frame, tide: onTide, level, moveScale, look, shut: (id, S) => id === 'stair' && !S.flags.stair, reset(S) { calm(); S.flags.stair = 1; west = east = K.empty; humT = 4; hum = -1; looks?.reset?.(); },
+  return { host, flag, frame, tide: onTide, level, moveScale, look, sprung: k => { D.S.flags['sprung:' + k] = 1; }, shut: (id, S) => id === 'stair' && !S.flags.stair, reset(S) { calm(); S.flags.stair = 1; west = east = K.empty; humT = 4; hum = -1; looks?.reset?.(); },
     again(S) { calm(); if (S.st[by.ropes.i] !== 'cleared') for (const k in S.flags) if (k.startsWith('rope:') || k === 'drip') delete S.flags[k]; looks?.reset?.(S); }, spots: { wheel, coat, hand, bells, sand, piles, ropes, wet, tune, door }, pilesOf };
 }

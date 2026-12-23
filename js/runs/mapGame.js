@@ -33,7 +33,7 @@ export function playMap(game) {
     kept: () => [...new Set([...book().open, ...(visit2 ? map.paths.filter(p => p.keep).map(p => p.id) : [])])], keep(id) { const b = book(); if (!b.open.includes(id)) { b.open.push(id); G.saveSoon = true; } },
     secret(id) { const b = book(); if (!b.secrets.includes(id)) { b.secrets.push(id); G.saveSoon = true; } },
     banner: (t, c, d) => game.banner(t, c, d), toast: t => game.toast(t), sfx: (n, o) => sfx(n, o), hud: t => { $('wave').textContent = t; }, setWave: n => { G.wave = n; },
-    make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1]; if (o.elite) game.elites.makeElite(e); else if (o.rare && !game.rares.maybe(e)) game.elites.maybe(e); return e; },
+    make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1]; if (o.elite) game.elites.makeElite(e); else if (o.rare && !game.rares.maybe(e)) game.elites.maybe(e); if (o.softer) game.soften(e); return e; },
     remove(e) { game.clearAim(e); game.poof(e.g.position.x, e.g.position.z, .6); e.dead = .001; e.left = true; },
     clearAim: e => game.clearAim(e), updAim: e => game.updAim(e), fire: e => game.fireArrow(e), aim: (e, h) => game.startAim(e, h), mayStart: e => game.mayStart(e),
     splash(x, z) { game.burst(x, groundY(x, z) + .4, z, splashCol, 9); }, foes: () => enemies, damage: (e, d) => game.damageEnemy(e, d, null, 0, 0, true),
