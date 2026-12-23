@@ -56,7 +56,7 @@ export function createTower({ env, rooms, hands, story, lift }) {
   function strip() {
     if (!cur) return; const T = cur; T.dead = true; T.floor?.leave?.(); foes.clear(); marks.clear(); bits.clear(); shocks.clear(); words.clear(); hands.clear(); after = [];
     for (const o of T.people.values()) o.own?.removeFromParent(); T.root.removeFromParent(); T.root.traverse(o => { if (o.isMesh && o.userData.mine) { o.geometry.dispose(); } });
-    room.shape.blocks = []; room.shape.heights = null; room.shape.round = 11.4; room.shape.walk = [-11.4, -11.4, 11.4, 11.4]; rooms.focus = null; cur = null;
+    room.shape.blocks = []; room.shape.heights = null; room.shape.round = 11.4; room.shape.walk = [-11.4, -11.4, 11.4, 11.4]; rooms.focus = null; room.name = 'The Tower Nobody Finished'; cur = null;
   }
   async function load(n) {
     strip(); room.shape.blocks = []; const T = cur = context(n), L = LOOKS[n]; room.name = PLAN.get(n).name; room.look = L.light; room.open_ = false; room.lean = .12; room.lamps = []; base.add(T.root);
