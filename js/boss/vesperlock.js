@@ -49,7 +49,7 @@ export function createVesperlock(env) {
     print(id, x, z) { prints.push({ id, x, z, ang: null, life: K.print.life, was: [] }); props.print(id, x, z); sfx('threshold'); if (told < 1) { told = 1; toast('He left a threshold. Cross it toward him'); } },
     turn(id, ang) { const p = prints.find(p => p.id === id); if (!p) return; p.ang = ang; props.turn(id, ang); sfx(right(p) ? 'arrowRight' : 'arrowWrong'); if (told < 2 && right(p)) { told = 2; toast('A one-way door. Keep it between you and him'); } },
     unprint(id, bright) { const i = prints.findIndex(p => p.id === id); if (i >= 0) prints.splice(i, 1); props.drop(id, bright); },
-    fold() { sfx('foldShut'); looks.mood.play(K.R.look.mood, [.01, .06, .08], .5, .7, K.R.windup - .7, .5); },
+    fold() { sfx('foldShut'); looks.mood.play(K.R.look.mood, K.R.dusk.color, K.R.dusk.strength, .7, K.R.windup - .7, .5); },
     // the way of the wall is set: the floor shows it, and a gold star rises behind every door that will take it
     lock(x, z, ang, t, lvl) {
       const r = K.R; looks.warnLine(r.look.warn, x, z, ang, r.lengthM, r.widthM, t, lvl); sfx('lockAim'); later.push({ t: t - .28, f: () => sfx('latch') });
@@ -61,7 +61,7 @@ export function createVesperlock(env) {
     kneel() {
       const e = boss, T = K.trick, { x, z } = e.g.position; if (back) props.endWall(back.id); back = null; for (const w of walls) props.endWall(w.id); walls.length = fans.length = lanes.length = drops.length = later.length = 0; swings.clear();
       e.act = null; e.face = null; cue(e, null); e.stun = Math.max(e.stun, T.seconds); sfx('kneel'); env.shake(.6); play('vesperShards', x, z, { overrides: { count: 60, height: 3.6, spread: 9, lift: 7, duration: 1.3 } }); play('vesperLatch', x, z, { facing: e.g.rotation.y, overrides: { radius: 7 } });
-      looks.dizzy(T.dizzy, actorOf(e), T.seconds); SHOW.expose(T.seconds); banner('Caught by his own wall!');
+      looks.dizzy(T.dizzy, actorOf(e), T.seconds); SHOW.expose(T.seconds); toast('Caught by his own wall!');   // up there, so nothing hides him while he is open
     },
   };
   let back = null;   // the wall that comes out behind him

@@ -53,7 +53,7 @@ export const VESPER_KIT = {
   // E, from phase 2: he leaps at you. What he stamps into the floor stays: a threshold that remembers which way you crossed it
   E: { name: 'Threshold', cooldown: 9.5, range: 15, windup: 1.58, radiusM: 3.2, damage: 104, liftM: 2.2, stuckSeconds: .95, fromPhase: 2, look: { warn: 'vesperTelegraph', land: 'vesperStamp' } },
   // R, from phase 3: he folds shut and a wall of light bursts out of the lock. aim = seconds in which he still turns after you
-  R: { name: 'Last Entry', castAtPhase: [3], cooldown: 17, windup: 2.75, aim: 1.5, backM: 3, widthM: 15, lengthM: 28, speed: 10.5, thickM: 1.1, damage: 116, walls: [1, 2], gap: .95, tiredSeconds: 1.1, look: { warn: 'vesperRoad', mood: 'arenaTint', burst: 'vesperLatch', safe: 'vesperSafe' } },
+  R: { name: 'Last Entry', castAtPhase: [3], cooldown: 17, windup: 2.75, aim: 1.5, backM: 3, widthM: 15, lengthM: 28, speed: 10.5, thickM: 1.1, damage: 116, walls: [1, 2], gap: .95, tiredSeconds: 1.1, dusk: { color: [.035, .03, .16], strength: .36 }, look: { warn: 'vesperRoad', mood: 'arenaTint', burst: 'vesperLatch', safe: 'vesperSafe' } },
   print: { radiusM: 1.5, crossM: .95, armM: 1.65, life: 30, most: 2, facing: .3 },   // crossM: you crossed it, armM: how far away you must have been. facing: how well the arrow must point at him (1 = exactly)
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
   // Signature trick: his own wall goes in through your door, comes out behind him, and he is on his knees

@@ -15,6 +15,8 @@ import { rng } from '/js/core.js';
 const { G, st, player, enemies, moveTo } = I;
 export const SKILLS = {
   careful: { react: .33, miss: .05, think: .1, drink: .45, hold: .12, dodgeMiss: .08, kite: true, step: true },
+  // between the two: sees most warnings, a bit late, rolls a little too often. The measure for a final boss (3 to 6 tries)
+  good: { react: .45, miss: .17, think: .15, drink: .4, hold: .4, dodgeMiss: .2, kite: true, step: true },
   clumsy: { react: .75, miss: .45, think: .3, drink: .28, hold: 1.1, dodgeMiss: .5, kite: false },
 };
 const DT = 1 / 30, V = globalThis.__v;
