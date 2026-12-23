@@ -17,11 +17,11 @@ import { G, IS_TOWN, PARAMS, hideTip, player, renderInv, recalc, saveNow, showTi
 const hero = () => { const h = G.hero; if (!h) return null; h.inv = st.inv; h.eq = st.eq; h.gold = st.gold; h.lvl = st.lvl; return h; };
 export const folk = NEW.shops && IS_TOWN ? createTownFolk({ scene, player, groundY, circles, glowTex, news: id => G.hero && hasNews(hero(), id) ? 'shop' : '', open: id => openShop(id) }) : null;
 let last = -1;
-// what just happened, said on a line of its own over the way back to town: it never covers a name or a card
+// what just happened takes the place of the shopkeeper's line for a while: never over a name, a card or a button
 function note(id, text) {
-  const back = $(id + 'Back'); let n = back.previousElementSibling; if (!n?.classList.contains('shopNote')) { n = document.createElement('p'); n.className = 'shopNote'; n.setAttribute('role', 'status'); back.before(n); }
-  n.textContent = text; n.classList.remove('fresh'); if (text) { void n.offsetWidth; n.classList.add('fresh'); }
+  const line = $(id + 'Line'), p = document.createElement('b'); talk?.stop(); p.className = 'shopNote'; p.textContent = text; line.replaceChildren(p);
 }
+let talk = null;
 export function showShop(id) {
   const h = hero(), box = $(id + 'Body'), who = FOLK.find(f => f.id === id), ctx = {
     hero, kinds: CLASSES[h.cls]?.weapons, rng, sfx, toast: t => note(id, t),
@@ -33,8 +33,8 @@ export function showShop(id) {
   // one line, never the same twice in a row
   const line = $(id + 'Line'); last = (last + 1 + Math.floor(Math.random() * (who.hello.length - 1))) % who.hello.length; const words = who.hello[last], said = document.createElement('span'), rest = document.createElement('span');
   // the whole line can be read from the start; it lights up as it is spoken
-  rest.className = 'unsaid'; rest.textContent = words; line.replaceChildren(said, rest); note(id, '');
-  speak(words, id, { onLetters: n => { said.textContent = words.slice(0, n); rest.textContent = words.slice(n); } });
+  rest.className = 'unsaid'; rest.textContent = words; line.replaceChildren(said, rest);
+  talk = speak(words, id, { onLetters: n => { said.textContent = words.slice(0, n); rest.textContent = words.slice(n); } });
   (id === 'smith' ? renderSmith : renderGambler)(box, ctx); sawNews(h, id);
 }
 // THE SLEEPING ORANGE: what this run looked like when the boss fell (js/data/smith.js DEEDS)

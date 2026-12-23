@@ -5,7 +5,7 @@ body:has(#smith.on,#gambler.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#l
 .purse2 b{color:#ffe08a;font-size:1.25em}.purse2 .gap{display:inline-block;width:28px}
 #smith .smithCols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:6px}
 :is(#smith,#gambler) h3{font:700 clamp(22px,1.7vw,30px)/1.1 Fraunces,Georgia,serif;margin:4px 0 6px;text-align:center}
-#smith .anvil{position:relative;width:190px;height:142px;margin:2px auto 0;display:grid;place-items:center;border-radius:22px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--glint) 45%,#0c2540),#0a1c33 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--glint) 70%,transparent),0 10px 26px #0006}
+#smith .anvil{position:relative;width:176px;height:132px;margin:2px 0 0;display:grid;place-items:center;border-radius:22px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--glint) 45%,#0c2540),#0a1c33 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--glint) 70%,transparent),0 10px 26px #0006}
 #smith .anvil>*{width:78%;height:88%;object-fit:contain}
 #smith .anvil.struck{animation:smithStrike .22s ease-out 3}
 #smith .anvil::after{content:'';position:absolute;inset:-34px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff3c0 0,#ffb648 24%,transparent 62%)}
@@ -24,8 +24,9 @@ html body:not(#_):not(#__) #smith .smithKeys .cut{width:100%;margin:0;padding:7p
 .shopSockets i.on{border-color:#fff1c4;background:radial-gradient(circle at 35% 30%,#fff 0 16%,var(--g) 48%,color-mix(in srgb,var(--g) 55%,#000));box-shadow:0 0 8px var(--g)}
 html body :is(#smith,#gambler) .itemArt .pips{display:none}
 .unsaid{opacity:.45}
-.shopNote{margin:4px 0 0;min-height:36px;display:grid;place-items:center;text-align:center;font:700 17px/1.2 Nunito;color:#fff4d6;border-radius:12px}
-.shopNote.fresh{background:linear-gradient(90deg,#ffb84800,#ffb84840 22%,#ffb84840 78%,#ffb84800);animation:shopNote .5s cubic-bezier(.2,1.3,.4,1) both}
+.shopNote{display:inline-block;padding:3px 26px;font:700 18px/1.3 Nunito;color:#ffe9b0;background:linear-gradient(90deg,#ffb84800,#ffb8484d 18%,#ffb8484d 82%,#ffb84800);animation:shopNote .5s cubic-bezier(.2,1.3,.4,1) both}
+:is(#smithLine,#gamblerLine){min-height:30px;margin:0!important}
+#smith .smithTop{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:10px}#smith .smithTop .smithLine{margin:8px 0 0}
 @keyframes shopNote{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
 html body:not(#_):not(#__) :is(#smith,#gambler) .cut{min-height:0;padding:8px 15px;font:700 16px/1.2 Nunito;white-space:nowrap;border-radius:14px}
 html body:not(#_):not(#__) :is(#smith,#gambler) .cut.wide{width:100%;margin-top:12px;white-space:normal}
@@ -63,7 +64,7 @@ html body:not(#_):not(#__) #gambler .luck{width:clamp(140px,15vw,190px);height:a
 @media (prefers-reduced-motion:reduce){:is(#smith,#gambler) *{animation:none!important;transition:none!important}}
 html body:has(#smith.on,#gambler.on) #toast{top:auto;bottom:1vh}
 
-/* the middle scrolls on its own when a weapon has a lot to say; the message line and the way back always stay in sight */
-:is(#smith,#gambler) .panel{overflow:hidden!important;grid-template-rows:auto auto minmax(0,1fr) auto auto}
-:is(#smithBody,#gamblerBody){min-height:0;max-height:calc(96vh - 206px);overflow-y:auto;scrollbar-width:thin;margin:0 -8px;padding:0 8px 16px;
+/* the middle scrolls on its own when a weapon has a lot to say; the way back always stays in sight */
+:is(#smith,#gambler) .panel{overflow:hidden!important;grid-template-rows:auto auto minmax(0,1fr) auto}
+:is(#smithBody,#gamblerBody){min-height:0;max-height:calc(96vh - 168px);overflow-y:auto;scrollbar-width:thin;margin:0 -8px;padding:0 8px 16px;
  -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#000 calc(100% - 20px),#0000)}

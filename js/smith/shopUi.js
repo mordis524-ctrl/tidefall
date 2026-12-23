@@ -34,8 +34,8 @@ export function renderSmith(box,ctx){
   right.append(button(plain.length?`Break down all white and blue: ${worth} scrap`:'No white or blue ones to break',()=>{const r=breakDown(h,plain);ctx.sfx('smithBreak');ctx.toast(`${r.n} weapons became ${r.scrap} scrap. Their stones are in your pouch`);done();},'cut wide',!plain.length));
   if(!chosen){left.append(el('p','','Bring me a weapon first.'));return;}
   // the anvil
-  const c=RAR[chosen.rar].c,plate=el('div','anvil');plate.style.setProperty('--glint',c);plate.append(picture(chosen));left.append(plate,sockets(chosen));
-  const name=el('h3','smithName',chosen.name);name.style.color=c;left.append(name,el('p','smithLine',`${RAR[chosen.rar].n}, level ${chosen.ilvl||1}, ${chosen.stats?.dmg||0} damage${chosen===worn?', in your hand':''}`));
+  const c=RAR[chosen.rar].c,plate=el('div','anvil');plate.style.setProperty('--glint',c);plate.append(picture(chosen));const top=el('div','smithTop'),about=el('div','');top.append(plate,about);left.append(top);
+  const name=el('h3','smithName',chosen.name);name.style.color=c;about.append(name,sockets(chosen),el('p','smithLine',`${RAR[chosen.rar].n}, level ${chosen.ilvl||1}, ${chosen.stats?.dmg||0} damage${chosen===worn?', in your hand':''}`));
   const acts=el('div','smithActs');left.append(acts);
   // raise
   const room=h.lvl-(chosen.ilvl||1),one=raisePrice(chosen,1),most=raisePrice(chosen,Math.max(1,room));

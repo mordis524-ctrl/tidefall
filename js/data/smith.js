@@ -16,7 +16,7 @@ export const DEEDS={
   pocketParade:{ask:'It wants company. Beat a boss with a pet at your side.',done:f=>!!f.pet,better:'The parade comes more often and hits for 42%.'}
 };
 export const FOLK=[
-  {id:'smith',name:'The Blacksmith',at:[7.9,.45],face:-.55,glow:'#ff8a2e',look:{model:'heroMRobe',hair:'#5b3526',dye:{main:'bark',trim:'sunflower',metal:'sunGold'},weapon:'warhammer'},scale:1.1,
+  {id:'smith',name:'The Blacksmith',at:[7.9,.45],face:-.55,glow:'#ff8a2e',look:{model:'heroM',hair:'#5b3526',weapon:'warhammer'},scale:1.1,
     hello:['Lay it on the anvil. Let’s see what it has been through.','Good weapon, tired edge. We can fix one of those.','I break them, I raise them, I wake them. In that order, usually.']},
   {id:'gambler',name:'Merry Copperluck',at:[-3.9,3.7],face:.35,table:[-3.5,4.75],look:{model:'heroF',hair:'#d8582a',dye:{main:'violet',trim:'sunflower',metal:'sunGold'},weapon:null},scale:1.06,
     hello:['Three cards, all face down, all honest. Pick the one that looks back at you.','I never cheat. I don’t have to.','You brought Sigils. I brought surprises.']}

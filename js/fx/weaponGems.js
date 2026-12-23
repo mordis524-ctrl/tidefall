@@ -51,16 +51,16 @@ export function createWeaponGems({ pivot, weapon, middle = false, gems = null })
   const n = weapon.sockets || 0, top = box.max.y, s = pivot.getWorldScale(new T.Vector3()).y || 1;
   // from just above the hand to a little past the middle (a short weapon needs its whole length). A bow has its gems on both limbs, close to the grip
   const short = top * s < .95, from = short ? .15 : .2, to = short ? .8 : .66;
-  const heights = gems || Array.from({ length: n }, (_, i) => middle ? (i % 2 ? -1 : 1) * top * (.22 + .24 * (i >> 1)) : top * (from + (to - from) * (n > 1 ? i / (n - 1) : .35)));
+  const heights = gems || Array.from({ length: n }, (_, i) => middle ? (i % 2 ? -1 : 1) * top * (.19 + .2 * (i >> 1)) : top * (from + (to - from) * (n > 1 ? i / (n - 1) : .35)));
   const order = [...heights].sort((a, b) => a - b), gap = Math.min(9, ...order.slice(1).map((h, i) => (h - order[i]) * s)), most = gap * .31;   // neighbors never touch
   const spots = slices(pivot, heights, middle ? .1 / s : 0), out = { p: [], c: [] };
   heights.forEach((h, i) => {
     const at = spots[i]; if (!at) return; const key = weapon.stones?.[i], st = key && parseKey(key), thin = Math.min(at.wide, at.half * 2);
     // a flat blade shows its two faces. A round shaft (hammer, wand, bow) can be seen from anywhere, so the gem is set on all four sides:
     // one of them always looks at the camera
-    const round = middle || at.wide < thin * 1.75 || at.wide * s < .11, size = Math.min(most, round ? .06 : .064, Math.max(.052, at.wide * s * .36)) / s;
+    const round = middle || at.wide < thin * 1.75 || at.wide * s < .11, size = Math.min(most, middle ? .07 : round ? .06 : .064, Math.max(middle ? .062 : .052, at.wide * s * .36)) / s;
     for (const face of round ? ['x', 'z'] : [at.face]) for (const side of [1, -1]) {
-      const half = face === at.face ? at.half : at.wide / 2, off = Math.max(.012 / s, half - (round ? size * .12 : 0));
+      const half = face === at.face ? at.half : at.wide / 2, off = Math.max(.012 / s, half + (middle ? .022 / s : round ? -size * .12 : 0));
       gem(out, face === 'x' ? [at.x + off * side, h, at.z] : [at.x, h, at.z + off * side], face, side, size, st ? STONES[st.id].color : '#0b1626', st ? st.rank : 0);
     }
   });
