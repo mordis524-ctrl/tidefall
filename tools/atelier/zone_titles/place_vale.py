@@ -30,7 +30,7 @@ def build(samples):
     P,g_=spots(f_,1900,2,(-10.5,10.5),(-8,5.6),lambda x,z:dn(x,z)*step(.45,.62,kit.noise(np.c_[x*.6,0*x,z*.6]))); k=len(P); P[:,1]+=.2+.12*g_.random(k); u=g_.random(k)[:,None]; t_=g_.random(k)*.4+.5
     petals('flowers',P,np.c_[g_.normal(size=(k,2))*.25+[0,.8],np.full(k,.7)],.085,np.where(u<.45,cols(t_,PINK),np.where(u<.75,cols(t_,'5a6ad0 8a9cf0 c0d0ff f0f6ff'),cols(t_,'f0a03c ffd06a fff0b0 fffbe6'))),pm,4)
     P,g_=spots(f_,900,7,(-9,9),(-7,4.4)); P[:,1]+=.06; petals('fallen',P,np.tile([0,1,.4],(len(P),1))+g_.normal(size=(len(P),3))*.3,.06,cols(.5+.5*g_.random(len(P)),'e2407c ff7fa8 ffb0c4 ffd9dc'),pm,5)
-    bloomtree((-8.0,f_(-8.0,-2.2),-2.2),1.75,1,PINK,.135,4200,m=pm); bloomtree((8.2,f_(8.2,-2.6),-2.6),1.8,2,PINK,.135,4200,m=pm)
+    bloomtree((-9.9,f_(-9.9,-5.4),-5.4),2.05,1,PINK,.135,4200,m=pm); bloomtree((10.1,f_(10.1,-5.6),-5.6),2.08,2,PINK,.135,4200,m=pm)
     for i,(x,z,s_,c_) in enumerate([(-6.6,-11,1.35,WHITE),(3.2,-24,1.5,WHITE),(-11.5,-10,1.9,PINK),(12.5,-12,2.0,PINK),(-3.6,-19,1.5,PINK),(9.0,-22,1.9,PINK),(-9.0,-22,1.8,WHITE),(1.8,-30,1.9,WHITE),(-15,-26,2.4,PINK),(16,-28,2.4,PINK),(-6,-36,2.3,PINK),(12,-40,2.6,WHITE)]): bloomtree((x,f_(x,z),z),s_,20+i,c_,.21 if z>-15 else .42,1300 if z>-15 else 300,m=pm)
     kit.start('bellhouse')
     def house(x,z,s_):
@@ -46,7 +46,7 @@ def build(samples):
     def ribbon(p,L_,w_,pal,sd):
         t_=np.linspace(0,1,40); X=p[0]+L_*t_; Yy=p[1]+.45*np.sin(t_*7+sd)*(.3+t_)+.5*t_; Z=p[2]+.4*np.cos(t_*6+sd); hw=w_*np.abs(np.sin(np.pi*np.clip(t_*1.05+.02,0,1)))**.5
         for a,dz,fl in ((1,0,0),(-1,.045,0)): kit.grid(np.array([np.c_[X,Yy+a*hw,Z+dz],np.c_[X,Yy-a*hw,Z+dz]]),(.55+.28*np.sin(t_*13+sd))[None],pal,False,True)
-    ribbon((-9.5,3.6,-5),6.0,.13,'rose',1); ribbon((-9.8,3.1,-5.4),4.6,.10,'gold',2.3); ribbon((4.2,3.5,-6),6.2,.14,'teal',3); ribbon((5.6,2.8,-6.2),5.2,.10,'gold',4.2); piece(paint_mat(.6,.3,.05,.3,'silk'))
+    ribbon((-9.8,3.1,-5.4),4.6,.10,'gold',2.3); ribbon((4.2,3.5,-6),6.2,.14,'teal',3); ribbon((5.6,2.8,-6.2),5.2,.10,'gold',4.2); piece(paint_mat(.6,.3,.05,.3,'silk'))
     sun('key',(-.6,.55,.65),'ffe2b4',3.5,.08); sun('back',(.55,.35,-.8),'ffb0c8',2.4,.15); area('front',(0,3,9),(0,0,0),'cfe6ff',160,8)
     return dict(sheet=q,obs=obs,fog=('ffc2c4',5,70,.66),aura=('5a1a62',.55,.35),exposure=.95,sweep=sweep)
 def over(c,d,xx,yy,m,k):

@@ -18,7 +18,7 @@ def build(samples):
     big=q.noise(.9,3,seed=8); fine=q.noise(6,3,sx=.5,sy=1.6,seed=3); bub=np.zeros((q.h,q.w),np.float32); g=np.random.default_rng(2)
     for _ in range(420): cv2.circle(bub,(int(g.uniform(.05,.95)*q.w),int(g.uniform(.05,.95)*q.h)),int(g.integers(1,4)),float(g.uniform(.25,.8)),-1,cv2.LINE_AA)
     bub*=step(.18,.24,din)
-    core=step(CH,CH+.16,din); v=.34+.50*q.v+.20*(a-.5)+.15*(a2-.5)+.16*(big-.5)+.05*(fine-.5)-.13*core+.30*feather; inside=ramp(np.clip(v,0,1),even('0f86d2 25aeea 55d3f7 92edfd d4fcff ffffff'))
+    core=step(CH,CH+.16,din); v=.31+.48*q.v+.20*(a-.5)+.15*(a2-.5)+.16*(big-.5)+.05*(fine-.5)-.13*core+.21*feather; inside=ramp(np.clip(v,0,1),even('0f86d2 25aeea 55d3f7 92edfd d4fcff ffffff'))
     cv=.50+.42*lit+.16*(q.v-.5)+.05*(fine-.5); cuts=ramp(np.clip(cv,0,1),even('1467c8 2fa4ea 7cdcf8 c2f7ff f2feff ffffff'))
     c=inside*(1-cut[...,None])+cuts*cut[...,None]; w=np.clip(ridge*.75+hair*.8*(1-cut)+bub*.6+second*.22*(1-cut),0,1)[...,None]; c=c*(1-w)+w
     H=np.minimum(din,CH)*.62+.018*(a-.5)*(1-cut)+.014*(a2-.5)*(1-cut)+.004*fine; H=cv2.GaussianBlur(H.astype(np.float32),(0,0),1.6)
@@ -58,7 +58,7 @@ def cave():
     for x in np.arange(-15,15.1,2.0):
         if abs(x)>5.2: shard((x+g.normal()*.4,FLOOR-.5,-12-3*g.random()),(-.03*np.sign(x),1,0),1.2+.62*(abs(x)-4)+1.2*g.random(),1.1+.04*abs(x),'cave',.46,6,int(300+x*7),.24)
     for x in np.arange(-26,26.1,3.1): shard((x+g.normal(),FLOOR-.5,-30-4*g.random()),(0,1,0),1.6+.42*abs(x)+2*g.random(),2.2,'cave',.55,6,int(400+x*5),.2)
-    piece(paint_mat(.42,.45,.10,name='caveice'))
+    m=paint_mat(.42,.45,.08,name='caveice'); next(n for n in m.node_tree.nodes if n.type=='BUMP').inputs['Strength'].default_value=.05; piece(m)
 def gems(LT,sw):
     kit.start('gems')
     def bunch(x,z,s_,pal,seed,n_=8,y=FLOOR-.1,lean=.0):
