@@ -69,7 +69,7 @@ export const giantSounds = ({ tone, noise, boom, crack, vary }) => ({
 // ---- until the table is in js/audio.js: the same building blocks, over the game's own mixer ----
 let hiss = null, out = null;
 export const giantSfx = soundTable(giantSounds, GIANT_GAP);
-export function soundTable(table, GAP = {}) { const last = {}; return name => {              // js/audio/towerSounds.js uses it too
+export function soundTable(table, GAP = {}) { const last = {}; return (name, i) => {              // js/audio/towerSounds.js uses it too
   const c = audioContext(), bus = mixOut(), vol = getVolume(); if (!c || !bus || vol <= 0) return;
   if (!hiss) { hiss = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   if (!out) { const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; out = c.createGain(); out.connect(cp); cp.connect(bus); } out.gain.value = vol * .5;
@@ -80,5 +80,5 @@ export function soundTable(table, GAP = {}) { const last = {}; return name => { 
   const vary = (x, amt = .08) => x * (1 + (Math.random() * 2 - 1) * amt);
   const boom = (f, f2, dur, peak, delay = 0) => { tone({ f: f * 1.9, f2: f, dur: .07, a: .002, peak: peak * .5, delay }); tone({ f, f2, dur, a: .004, peak, delay }); };
   const crack = (peak, f, delay = 0) => { noise({ dur: .045, a: .001, peak, type: 'highpass', f, delay }); noise({ dur: .11, a: .001, peak: peak * .6, f: f * .5, f2: f * .2, q: .6, delay }); };
-  const make = table({ tone, noise, boom, crack, vary })[name]; try { make?.(); } catch { /* never let sound break the game */ }
+  const make = table({ tone, noise, boom, crack, vary })[name]; try { make?.(i); } catch { /* never let sound break the game */ }
 }; }

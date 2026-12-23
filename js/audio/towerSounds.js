@@ -13,7 +13,15 @@ const table = ({ tone, noise, boom, crack, vary }) => ({
   noOpen: () => { noise({ dur: .05, peak: .3, f: 1700, q: 3 }); boom(110, 70, .2, .3); noise({ long: true, dur: 1.3, a: .4, peak: .10, f: 260, f2: 420, q: 6, delay: .3 }); [262, 330, 392, 523].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.4, a: .05, peak: .06, delay: .5 + i * .13 })); },
   noFalls: () => { noise({ long: true, dur: .8, a: .5, peak: .16, f: 300, f2: 160, q: 4 }); boom(46, 24, 1.4, 1, .8); crack(.5, 1500, .8); noise({ long: true, dur: 1, peak: .4, type: 'lowpass', f: 900, f2: 100, delay: .82 }); },
   chalk: () => { for (let i = 0; i < 3; i++) noise({ dur: .11, a: .02, peak: .12, f: vary(3000, .1), q: 3, delay: i * .2 }); },
+  // the party plays: note(i) of a little waltz of our own, a squeezebox and a plucked bass
+  waltz: i => { const T = [[7, 4], [9, 4], [7, 2], [4, 0], [7, 4], [12, 7], [11, 7], [9, 5], [9, 5], [11, 7], [9, 5], [5, 2], [7, 4], [4, 0], [2, -1], [0, -5]], f = n => 392 * 2 ** (n / 12); const b = i % 3, bar = (i / 3 | 0) % 16; if (b === 0) { tone({ type: 'triangle', f: f(T[bar][1] - 24), dur: .34, peak: .12 }); tone({ type: 'square', f: f(T[bar][0]), dur: .5, a: .04, peak: .022 }); tone({ type: 'triangle', f: f(T[bar][0]), dur: .5, a: .04, peak: .05 }); } else { for (const n of [T[bar][1] - 5, T[bar][1]]) tone({ type: 'triangle', f: f(n - 7), dur: .12, a: .01, peak: .025 }); if (b === 2 && bar % 2) tone({ type: 'triangle', f: f(T[bar][0] + 2), dur: .2, a: .02, peak: .035 }); } },
+  gaspAll: () => { for (let i = 0; i < 7; i++) noise({ dur: .4, a: .16, peak: .07, f: vary(900, .4), f2: 1700, q: 2.4, delay: i * .015 }); noise({ dur: .05, peak: .3, f: 3600, q: 4, delay: .5 }); for (let i = 0; i < 4; i++) tone({ f: vary(2200, .3), dur: .14, peak: .05, delay: .5 + i * .05 }); },
+  candleOut: () => { noise({ dur: .35, a: .02, peak: .14, f: 2400, f2: 700, q: .8 }); tone({ type: 'triangle', f: 440, f2: 330, dur: .4, peak: .06 }); },
+  candleOn: () => { noise({ dur: .18, a: .03, peak: .12, f: 1500, f2: 3800, q: 1 }); tone({ type: 'triangle', f: 660, f2: 880, dur: .25, peak: .05, delay: .06 }); },
+  clue: () => { noise({ dur: .12, a: .02, peak: .10, f: 3200, q: 3 }); [659, 880].forEach((f, i) => tone({ type: 'triangle', f, dur: .35, peak: .07, delay: .1 + i * .1 })); },
+  // forty voices, five keys
+  choir: i => { const M = [0, 0, 4, 4, 7, 7, 9, 7, 5, 5, 4, 2, 0], n = M[i % 13]; for (const [k, o, d] of [[0, 1, 0], [.4, .5, .03], [-.5, 1, .05], [1, .5, .02], [-.9, 2, .06]]) { const f = 262 * o * 2 ** ((n + k) / 12); tone({ type: 'sawtooth', f, f2: f * 1.01, dur: .46, a: .07, peak: .030, delay: d }); tone({ type: 'triangle', f: f * 2, dur: .4, a: .08, peak: .022, delay: d }); } },
   carry: () => { boom(70, 44, .3, .4); noise({ dur: .1, peak: .12, f: 500, q: 1 }); },
 });
 const play = soundTable(table, { scuff: .08, tick: .05, sweep: .1 });
-export const towerSfx = name => play(name);
+export const towerSfx = (name, i) => play(name, i);
