@@ -5,7 +5,7 @@ import { mix, mixAngle } from '../coop/playback.js';
 import { COOP } from '../data/coop.js';
 import { WEIGHTS } from '../data/hitFeel.js';
 import * as THREE from 'three';
-import { G, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, interrupt, killEnemy, makeEnemy, player, poseEnemy, 
+import { G, bossScene, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, interrupt, killEnemy, makeEnemy, player, poseEnemy, 
   rares, reactTo, spawnBoss, st, startAim, treeCombat, updAim, weightAt } from './index.js';
 
 let next = 1, hits = 0, pending = [], dragging = null;   // pending = hits of ours the host hasn't counted yet
@@ -24,7 +24,7 @@ function announce(e) {
   if ((e.elite || e.rare) && !e.nid && !e.elite?.child && coop.friend) { const k = COOP.health.elite / COOP.health.normal; e.max = Math.round(e.max * k); e.hp = Math.min(e.max, Math.round(e.hp * k)); } e.nid ??= next++; known.set(e.nid, e);
   const d = e.def, el = e.elite;
   coop.tell('foe', { n: e.nid, y: e.type, so: e.soulOf, x: r2(e.g.position.x), z: r2(e.g.position.z), hp: e.hp, max: e.max, sp: r2(e.spd), d: d.dmg, l: d.level, ti: d.tier, xp: d.xp, ac: d.atkCd, sz: d.size, sc: d.specialScale, up: r2(e.spawn),
-    el: el ? { traits: el.traits, child: el.child, shield: el.shield } : 0, ra: e.rare ? 1 : 0, b: e === G.boss ? 1 : 0 });
+    el: el ? { traits: el.traits, child: el.child, shield: el.shield } : 0, ra: e.rare ? 1 : 0, b: e === G.boss ? 1 : 0, en: e.entering ? 1 : 0 });
 }
 export function announceAll() { for (const e of enemies) announce(e); }
 // One picture: number, x, z, turn, health, flags (1 walks, 2 aims, 4 goes for the guest, 8 busy with a move), stun, flip, time to its next hit, swing
@@ -62,7 +62,7 @@ coop.fell = e => {
 // What the guest did to an enemy, arriving at the host.
 export const HOST_HEARS = {
   hit(n, d, kx, kz, stun, seq, w) {
-    hits = Math.max(hits, seq); const e = known.get(n); if (!e || e.dead || !(d >= 0)) return;
+    hits = Math.max(hits, seq); const e = known.get(n); if (!e || e.dead || e.entering || e.dying || !(d >= 0)) return;
     e.hp -= d; e.kb.x += kx; e.kb.z += kz; if (stun) e.stun = Math.max(e.stun, e.def.boss ? Math.min(stun, .35) : stun);
     if (e.elite) elites.afterHit(e);
     const f = coop.friend?.at, how = weightAt(w); if (f) reactTo(e, how, e.g.position.x - f.x, e.g.position.z - f.z);   // HITFEEL
@@ -94,7 +94,7 @@ export const GUEST_HEARS = {
   foe(r) {
     if (known.has(r.n)) return;
     let e;
-    if (r.b) { spawnBoss(); e = G.boss; } else { makeEnemy(r.y, r.x, r.z); e = enemies.at(-1); }
+    if (r.b) { spawnBoss(!r.en); e = G.boss; } else { makeEnemy(r.y, r.x, r.z); e = enemies.at(-1); }
     e.nid = r.n; known.set(r.n, e); e.soulOf = r.so; e.g.position.x = r.x; e.g.position.z = r.z;
     if (r.el) { elites.makeElite(e, r.el); if (Math.abs((e.def.size || 1) - (r.sz || 1)) > .01) elites.sizeTo(e, r.sz || 1); }
     else if (r.ra) rares.makeRare(e);
@@ -102,8 +102,9 @@ export const GUEST_HEARS = {
     Object.assign(e, { hp: r.hp, max: r.max, spd: r.sp }); Object.assign(e.def, { dmg: r.d, level: r.l, tier: r.ti, xp: r.xp, atkCd: r.ac, specialScale: r.sc });
     if (!r.b) burst(r.x, .6, r.z, spawnCol, 10);
   },
+  falls(n) { const e = known.get(n); if (e && !e.dead) bossScene.die(e); },   // BOSS SCENES: his death scene starts here too
   dead(n, x, z) {
-    const e = known.get(n); known.delete(n); if (!e || e.dead) return;
+    const e = known.get(n); if (bossScene.hold(e, () => GUEST_HEARS.dead(n, x, z))) return; known.delete(n); if (!e || e.dead) return;
     e.g.position.x = x; e.g.position.z = z; e.hp = 0;
     coop.byHost = true; try { killEnemy(e); } finally { coop.byHost = false; }
   },
@@ -123,6 +124,7 @@ export function moveFoes(play, dt) {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i], g = e.g;
     if (comeAndGo(e, i, dt)) continue;
+    if (e.staged || e.dying) continue;   // BOSS SCENES
     e.stun = Math.max(0, e.stun - dt); e.atk = Math.max(0, e.atk - dt); e.flip = Math.max(0, e.flip - dt); if (e.melee) e.melee = Math.max(0, e.melee - dt);
     const a = S?.a.f.get(e.nid), b = S?.b.f.get(e.nid), now = S && (S.now.f.get(e.nid) || a || b);
     if (!now) { if (S && (e.lost = (e.lost || 0) + dt) > 2.5) e.dead = .001; poseEnemy(e, e.def, 9, null, null, false, dt); continue; }   // the host no longer has it

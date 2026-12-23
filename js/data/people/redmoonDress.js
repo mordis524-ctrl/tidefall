@@ -38,7 +38,7 @@ export const DRESS={
   basil:    {wear:[['cap','#6b7a52'],['glasses','#5a4a38'],'geranium'],build:[.97,1.02,1]},
   mina:     {wear:[['bun','#d8d2c8'],['shawl','#a3202c'],['glasses','#3a2a20'],'openBook'],build:[.98,1,1],idle:.7},
   pim:      {model:'heroM',wear:[['goggles','#c98a3a'],['apron','#7a5634'],'gluePot'],build:[1,.95,1.04],idle:1.4},
-  seventeen:{body:'brassMan',idle:.5},
+  seventeen:{body:'seventeen'},
   wat:      {wear:[['beard','#6d4a2e'],'axe'],build:[1,1.2,.97]},
   gil:      {wear:[['moustache','#6d4a2e'],['cap','#4f7a2c'],'axe'],build:[1.02,1.12,.97],idle:1.15},
   grandpa:  {wear:[['beard','#f0ece4'],['knitCap','#a3202c'],'blankets'],build:[.96,1,1],idle:.4,poses:[{pose:'lie',y:.62}],seat:'handcart'},
@@ -49,6 +49,5 @@ export const DRESS={
   rowan:    {wear:[['strawHat','#c9a35c','#4f7a2c'],['beard','#f2eee6'],'cane'],build:[.96,1.02,1.02],idle:.6},
   ida:      {wear:[['headscarf','#7c8f5a'],['shawl','#8a6a4a'],['apron','#e9e0cc'],'bucket'],build:[.86,1.08,1.12],idle:.7},
   tobb:     {body:'giantAtWindow'},
-  ewan:     {wear:[['strawHat','#8c7a55','#5e3b22'],['beard','#d8d2c6'],'crook'],build:[1,1.04,1],beside:'sheepInHats',poses:[{pose:'sit',y:SEAT.stool}],seat:'stool'},
-  shepherd: {body:'shepherdOfNoSheep'}
+  ewan:     {wear:[['strawHat','#8c7a55','#5e3b22'],['beard','#d8d2c6'],'crook'],build:[1,1.04,1],beside:'sheepInHats',poses:[{pose:'sit',y:SEAT.stool}],seat:'stool'}
 };

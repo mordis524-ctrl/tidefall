@@ -38,6 +38,12 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
   const G = gates.map(g => ({ g, h: 0, target: 0, yaw: Math.atan2(g.nx, g.nz) }));
   const col = new THREE.Color();
   function placeGate(k) {
+    if (G[k].hidden) {   // BOSS DOOR: the door stands here instead
+      o.position.set(gates[k].x, -50, gates[k].z); o.scale.setScalar(.0001); o.updateMatrix();
+      for (let s = 0; s < 2; s++) for (const m of [...still, ...blown, runes]) m.setMatrixAt(k * 2 + s, o.matrix);
+      for (let b = 0; b < BARS; b++) for (const m of [bars, barInk, tips]) m.setMatrixAt(k * BARS + b, o.matrix);
+      seal.setMatrixAt(k, o.matrix); for (const m of [...still, ...blown, runes, bars, barInk, tips, seal]) m.instanceMatrix.needsUpdate = true; return;
+    }
     const { g, h, yaw } = G[k], y = groundY(g.x, g.z), e = ease(h);
     for (let s = 0; s < 2; s++) {
       const off = (s ? 1 : -1) * (g.w / 2 + .75), x = g.x + g.nx * off, z = g.z + g.nz * off;
@@ -110,6 +116,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
       ringFx(g.x, g.z, .4, g.w * .9, open ? new THREE.Color(2.2, 1.5, .4) : new THREE.Color(2.4, .5, .12), .6, y + .1);
     },
     cleared(i) { chevrons(i); },
+    hideGate(k, on) { if (!G[k] || !!G[k].hidden === on) return; G[k].hidden = on; placeGate(k); },
     // the hero walked into room i: the arrows that led here (gate i - 1) fade out
     entered(i) { for (const q of temp) if (q.gate === i - 1 && q.life === Infinity) q.life = q.t + .8; },
     progress,

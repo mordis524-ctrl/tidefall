@@ -49,3 +49,8 @@
 
 ## Build order
 Ice Giant first (his model and arena are already in), then the Drowned Captain upgrade, the fire boss once the owner's model arrives, and the crystal boss with the cave zone. A boss test mode should come with the first one.
+
+## Fair fights, the door, entrances and death scenes (Dec 23, job 6)
+- **Numbers:** js/data/bossFair.js is written over js/data/bossKits.js (switch `fairFights`): harder hits, a warning on every hit, strings per phase and the rest after them. js/boss/strings.js runs the strings and the plain hit for every brain. What a boss resists and hates: js/data/bossRules.js.
+- **Scenes:** js/data/bossEntrances.js (times, camera of the door, name colors), js/boss/entrance.js (time line, skipping), js/boss/acts/ (one file per boss with `enter` and `die`), js/boss/nameArt.js (lettering). A new boss needs a line in `ACTS` and `NAME_LOOK`, an act file, and his name in tools/boss-names.py.
+- **Co-op:** every brain has `share()` / `mirror()`. Check with `node tools/coop/scenes.mjs --zone iceCaverns` (or drownedKeep, emberDepths).

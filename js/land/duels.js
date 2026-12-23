@@ -15,7 +15,7 @@ export const STYLES={
 };
 export function createDuels(env,{folk}){
   const {scene,player,st,enemies}=env;let now=null;
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,56).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.93,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false}));
   ring.position.y=fill.position.y=.07;ring.visible=fill.visible=false;scene.add(ring,fill);
   const warn=(x,z,r,k)=>{const on=k>0;ring.visible=fill.visible=on;if(!on)return;ring.position.set(x,.07,z);fill.position.set(x,.065,z);ring.scale.setScalar(r);fill.scale.setScalar(r*Math.min(1,k));ring.material.opacity=.9;fill.material.opacity=.32;};
@@ -69,7 +69,7 @@ export function createDuels(env,{folk}){
     down.t=2.6;now.end(false,1700);return true;
   }
   const down={t:0};
-  return {fight,fall,get on(){return !!now&&!now.over;},get kneeling(){return down.t>0;},
+  return {fight,fall,get on(){return !!now&&!now.over;},get kneeling(){return down.t>0;},get man(){return now?.man?.me.id||null;},
     update(dt){if(down.t>0){down.t-=dt;st.frozen=Math.max(st.frozen,.1);st.invuln=Math.max(st.invuln||0,.4);if(down.t<=0&&st.hp<st.maxHp*.6)st.hp=st.maxHp*.6;}
       if(now&&!now.over&&!now.man&&Math.hypot((now.spec.at||[player.position.x])[0]-player.position.x,(now.spec.at||[0,player.position.z])[1]-player.position.z)>34)now.end(null);},
     stop(){now?.end(null);now=null;down.t=0;}};

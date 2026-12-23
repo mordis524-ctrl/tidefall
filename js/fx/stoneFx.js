@@ -35,6 +35,16 @@ export function createStoneFx({ play, addFx, groundY, player }) {
   const wildfire = (p, r) => play('fire', { origin: at(p), overrides: { radius: r, count: 22, duration: .7 } });
   const storm = p => play('bolt', { origin: at(p), overrides: { length: 9, count: 2, flashSize: 4 } });
 
+  // SECOND VERSES. A ghost cannonball drops out of the air; a healing wave runs out; the sea pulls at one enemy.
+  function cannon(p) {
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(.42, 18, 12), glow.clone()), core2 = new THREE.Mesh(new THREE.SphereGeometry(.3, 18, 12), core.clone()), g = new THREE.Group();
+    ball.material.color.set(.1, .8, .95); ball.material.opacity = .7; core2.material.color.set(.45, 1.25, 1.3); core2.material.opacity = .9; g.add(ball, core2);
+    addFx(g, .34, (f, k) => { g.position.copy(at(p, 7 * (1 - k * k) + .3)); g.position.x -= 3 * (1 - k); g.scale.set(1, 1 + .5 * k, 1); });
+    setTimeout(() => { play('impact', { origin: at(p), overrides: { radius: 2.4, count: 10, color: [.1, 1.2, 1.4], shardLength: .8 } }); play('smoke', { origin: at(p, .2), overrides: { color: [.02, .16, .2], edge: [.2, 1.3, 1.5], radius: 1.4, count: 9, size: .8, duration: .8 } }); }, 330);
+  }
+  const healWave = (p, r) => { play('wave', { origin: at(p), overrides: { color: [.15, 1.6, 1.5], radius: r, count: 2, duration: .8 } }); play('heal', { origin: at(p), overrides: { color: [.2, 1.5, 1.6], edge: [1, 2.4, 2.2], radius: 1.6 } }); };
+  const pull = p => play('tideWave', { origin: at(p), overrides: { radius: 1.6, duration: .4 } });
+
   // Undertow's water shield: a soft blue bubble that follows the hero until it pops.
   let bubble = null;
   function shield(on) {
@@ -56,5 +66,5 @@ export function createStoneFx({ play, addFx, groundY, player }) {
     play('wave', { origin: at(player.position), overrides: { color: [.2, 1.3, 2.6], radius: 4, count: 2, duration: .7 } });
     play('potion', { origin: at(player.position), overrides: { color: [.3, 1.4, 2.6] } });
   }
-  return { chain, burn, poison, freeze, wildfire, storm, shield, shieldPop };
+  return { chain, burn, poison, freeze, wildfire, storm, shield, shieldPop, cannon, healWave, pull };
 }

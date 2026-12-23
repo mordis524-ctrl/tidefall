@@ -1,0 +1,23 @@
+// THE POWERS OF THE ORANGE WEAPONS. One each, always the same. Words and models: NAMED in js/data/items.js. Rules: js/items/markCombat.js
+// (Last Watch's neverSleeps is older and lives in js/stones/stoneCombat.js). Damage is a share of the hero's own damage.
+export const POWERS={
+  secondBell:{after:.9,radius:6,damage:1.6,stagger:1.1},
+  slowComet:{every:4,seconds:1.7,reach:11,radius:2.2,damage:1.8},
+  decoyWink:{damage:1.1,seconds:1.6,reach:7},
+  parade:{wait:7,count:6,gap:.22,damage:.3}
+};
+// WHO DROPS WHAT. pool = the weapon colors besides the first card; oranges = his own. chance = per win; sure = certain by that many wins
+// without one. Room for later: `own` = the boss's own weapon, certain by the 100th win; `luck` = the one very rare thing, never certain.
+export const ORANGE_RULE={chance:.04,sure:25,ownSure:100};
+export const BOSS_TABLES={
+  captain:{oranges:['lastWatch','bellringer'],own:null,luck:null},
+  tollkeeper:{oranges:['lastWatch','bellringer'],own:null,luck:null},
+  iceTroll:{oranges:['winkBetween'],own:null,luck:null},
+  hush:{oranges:['winkBetween'],own:null,luck:null},
+  emberTyrant:{oranges:['cometwick'],own:null,luck:null},
+  unfinished:{oranges:['cometwick'],own:null,luck:null},
+  glimmergut:{oranges:['pocketParade'],own:null,luck:null}
+};
+// Colors of a boss weapon. Bosses never drop white ones. Kills and a run without dying move weight up, never the number of cards.
+export const BOSS_COLORS={magic:.52,rare:.34,epic:.14};
+export const BETTER={perKill:.0022,flawless:.06,most:.18};

@@ -16,7 +16,10 @@
 //     busy()->bool,                       true while he is fighting or a menu is open: nobody can be talked to, the guide hides
 //     host:true,                          CO-OP: false on a guest (his actions then go through `send(action)`)
 //     turn(angle),                        while he talks: which way he should look (rotation.y)
+//     through(a,b)->[x,z]|null,           rooms: a and b lie on two sides of a door, this is its near side
 //     raise(x,z)->meters,                 how much higher than y = 0 the ground is drawn there, for names and the camera
+//     within(cam)                         keeps the talk's camera inside a room (js/land/story.js)
+//     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
 //     pause(on),                          the journal opened or closed
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
@@ -48,12 +51,12 @@ export function createQuests(o){
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
   const journal=createJournal({book,hero,sfx,now,pause:o.pause,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
-  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0;
+  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0;
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
   const v=new THREE.Vector3(),at=new THREE.Vector3(),aim=new THREE.Vector3(),gaze=new THREE.Vector3();
 
   // ---- people ----
-  const inTalk=()=>talk.on,seen=new Map(),legs=new Map(),stand=new Map(),called=new Map();   // who is there and where: kept as it was while people talk
+  const inTalk=()=>talk.on,seen=new Map(),legs=new Map(),stand=new Map(),called=new Map(),held=new Map();   // held: he fell here in a fight and stays until somebody has talked to him   // who is there and where: kept as it was while people talk
   const here=p=>p.id===rival?false:inTalk()&&seen.has(p.id)?seen.get(p.id):know(hero,p.when,now());
   const flat=p=>{const b=bodies.get(p.id);return b?[b.position.x,b.position.z]:(stand.get(p.id)||standsAt(hero,p,now())).at;};
   const spot=p=>{const f=flat(p);return place(...f);};
@@ -64,8 +67,9 @@ export function createQuests(o){
     const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero')ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}
     let n=0;for(const id of ids){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||!here(p)||dist(p)<6)continue;
       const a=[-.75,.55,-1.7,1.5][n++%4],P=player.position,to=[P.x+Math.sin(a)*2.5,P.z-Math.cos(a)*2.5],s=onScreen(b.position.x,1,b.position.z);called.set(id,to);
-      if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
+      if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40||dist(p)>40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
   }
+  const expects=id=>Object.keys(hero.quests).some(k=>{const q=book.quests.get(k),s=q&&stepOf(q,record(hero,k));return s?.at===id&&s.talk;});
   // Someone who comes along with him on this step.
   function follows(p){
     for(const id in hero.quests){const q=book.quests.get(id),s=q&&stepOf(q,record(hero,id));if(s?.with!==p.id)continue;
@@ -76,11 +80,13 @@ export function createQuests(o){
     const P=player.position;
     for(const p of o.people||[]){
       if(!inTalk()){seen.set(p.id,know(hero,p.when,now()));stand.set(p.id,standsAt(hero,p,now()));}
-      const call=called.get(p.id);
-      const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;
+      const call=called.get(p.id)||(held.has(p.id)&&(expects(p.id)?held.get(p.id):held.delete(p.id)&&null))||null;
+      const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;b.userData.stand=st;
       if(p.id===rival&&o.ownBody){b.visible=true;b.userData.fought=true;continue;}                // js/land/duels.js moves them now
-      const was=b.visible;b.visible=here(p);const x=b.position.x,z=b.position.z,along=!inTalk()&&b.visible&&follows(p);
+      const was=b.visible;b.visible=here(p);let x=b.position.x,z=b.position.z;const along=!inTalk()&&b.visible&&follows(p);
       let to=call||st.at,speed=call?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      // the other side of a door: walk to it when he can see that, then be there
+      const door=o.through?.([x,z],to);if(door){if(Math.hypot(P.x-x,P.z-z)>22||Math.hypot(door[0]-x,door[1]-z)<.7||!was){b.position.x=x+=to[0]-x;b.position.z=z+=to[1]-z;b.rotation.y=st.face;}else{to=door;stop=.5;}}
       let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
       if(l>stop&&(!inTalk()||call)){
         const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
@@ -116,6 +122,7 @@ export function createQuests(o){
       o.onEvent?.(e);
       if(e.type==='give')give(e.reward);
       if(['begin','step','end','rep','join','rank'].includes(e.type)){moved=true;waiting.push(e);}
+      if(e.type==='begin'){const t=book.quests.get(hero.questsTracked);if(!t||!active(hero,t.id)||t.kind!=='main')hero.questsTracked=e.quest;}   // a new story is followed, unless he is on the big one
     }
     if(fight)waiting.push(fight);
     if(open&&talk.on)talk.show(view(open.id));else if(open){sfx('turn');begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
@@ -133,6 +140,7 @@ export function createQuests(o){
     if(fighting)return;fighting=true;let won=true;const name=f.spec.name&&words(f.spec.name,hero,now()),who=name&&(o.people||[]).find(p=>name.includes(p.name))||null;
     rival=who?.id||null;                                                  // he fights as an enemy now: the person himself steps out of the picture
     try{won=o.fight?await o.fight({...f.spec,name,who:rival},f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
+    if(rival){const b=bodies.get(rival);if(b)held.set(rival,[b.position.x,b.position.z]);}
     fighting=false;rival=null;quest=f.quest;if(won===null){arrived=null;return;}take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
   }
 
@@ -149,7 +157,7 @@ export function createQuests(o){
   // p = the person he talks to, or null when a place itself has something to tell
   function begin(p,topic){
     going=null;quest=topic?.quest||null;
-    const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);with_=p;side=sideOf(p);
+    const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);p??=(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<5).sort((x,y)=>dist(x)-dist(y))[0]||null;with_=p;side=sideOf(p);
     const opts=options(p);
     if(topic){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
@@ -183,6 +191,9 @@ export function createQuests(o){
     if(is!==step||loud)guide.wake();step=is;journal.refresh();
   }
 
+  // Walk up to the one he clicked, and again when they have moved.
+  let aimed=null;
+  function approach(){const [px,,pz]=spot(going),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1;aimed=[px,pz];walkTo(px+dx/l*(REACH-.7),pz+dz/l*(REACH-.7));}
   const api={
     get talking(){return talk.on;},talk,book,
     body(id,b,{walk}={}){bodies.set(id,b);legs.set(id,{on:false,walk});b.userData.new=true;people(0);refresh();},
@@ -197,7 +208,7 @@ export function createQuests(o){
         const g=goal(tracked());if(g&&!g.person&&x!==undefined&&Math.hypot(g.at[0]-x,g.at[1]-z)<1.4&&Math.hypot(g.at[0]-player.position.x,g.at[1]-player.position.z)<3)arrived=null;
         return false;}
       if(dist(best)<=REACH)greet(best);
-      else{const [px,,pz]=spot(best),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1;walkTo(px+dx/l*(REACH-.7),pz+dz/l*(REACH-.7));}
+      else approach();
       return true;
     },
     talkTo(id){const p=book.people.get(id);if(p&&!talk.on)greet(p);},
@@ -207,7 +218,7 @@ export function createQuests(o){
     tell(list){take(list);},                                                  // CO-OP: events that came from the host
     update(dt){
       const p=player.position,busy=!!o.busy?.()||fighting;
-      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH)greet(going);}
+      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH)greet(going);else if(aimed){const [x,z]=flat(going);if(Math.hypot(x-aimed[0],z-aimed[1])>1.1)approach();}}
       if(!talk.on){if(calm>0)calm-=dt;else if(waiting.length)flush();}
       if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[]){lights.get(q.id).show(lightOf(q));if(!talk.on&&here(q)&&dist(q)<14)for(const t of topics(book,hero,q.id,now()))recorded.prepare(book.quests.get(t.quest).land,[t.scene]);}}
       const q=tracked(),g=goal(q);
@@ -219,11 +230,11 @@ export function createQuests(o){
       for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
       const way=g&&!talk.on&&!busy?(o.path?o.path([p.x,p.z],g.at,'guide'):[[p.x,p.z],g.at]):null;
-      guide.update(dt,way,place,!!way);ring.update(dt,g&&!g.person&&!busy&&!talk.on?place(...g.at):null);
+      guide.update(dt,way,place,!!way);const door=g&&o.through?.([p.x,p.z],g.at);ring.update(dt,g&&(door||!g.person)&&!busy&&!talk.on?place(...(door||g.at)):null);
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
-      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k)settled=false;lag=dt;
+      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){settled=false;lowNow=0;peek=0;}lag=dt;
     },
     camera(cam){
       if(!k)return;const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
@@ -231,13 +242,17 @@ export function createQuests(o){
     frame(cam,look){
       if(!k)return false;const a=k*k*(3-2*k),V=TALK.view,P=player.position,w=with_?heads(with_.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
       if(w){aim.set(w[0]*.72+P.x*.28,rise*.72+hill(P.x,P.z)*.28+HEAD*.6,w[2]*.72+P.z*.28);settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
-      const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1,up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
+      const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1;
+      // low is beautiful, but not when a house stands between: then the camera climbs until it sees both of them
+      if((peek-=lag)<0){peek=.35;const see=l=>{const up=off.y*V.back*l,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,c=[aim.x+off.x/flatL*out,aim.y+.25+up,aim.z+off.z/flatL*out];return [w||[P.x,P.y+HEAD,P.z],heads('hero')].every(h=>o.clear(c,h));};
+        climb=o.clear?[V.low,V.low*1.35,V.low*1.75,V.low*2.2].find(see)??V.low*2.2:V.low;if(!lowNow)lowNow=climb;}
+      lowNow+=(climb-lowNow)*(1-Math.exp(-lag*2.6));const up=off.y*V.back*lowNow,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
       const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),rx=off.z/flatL,rz=-off.x/flatL;
       const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;
-      look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);return true;
+      look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);o.within?.(cam);return true;
     },
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
-    act:send,refresh,
+    act:send,refresh,get focus(){return k>.02?at:null;},                       // what the camera looks at while people talk
     dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.dispose();talk.dispose();}
   };
   refresh();return api;

@@ -11,7 +11,8 @@ import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { ZONE, circles, collide, edgeDist, groundY, walkable } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
+import { NEW } from '../data/newLooks.js';
+import { G, seenBy, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
 
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
 // `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
@@ -19,9 +20,12 @@ const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),bur
 // NEW LOOKS: he throws the anchor he holds (a copy of it, at the same size); the old model throws the old one
 function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held)return buildAnchor();
   const g=new THREE.Group(),m=held.children[0].clone(true);m.position.set(0,0,0);m.scale.setScalar(held.getWorldScale(new THREE.Vector3()).x/1.6);g.add(m);return g;}   // 1.6 = the size js/boss/captainProps.js gives it
+// for every brain: CO-OP (both players see it, who he goes for) and whether the hero he is after can see him (js/game/inView.js)
+const CO={...(NEW.fairFights?{seen:e=>seenBy(e)}:{}),...(coop.on?{share:(name,a)=>coop.tell('boss',name,...a),prey:e=>coop.prey(e),heroes:()=>coop.heroes(),strike:(e,d)=>coop.strike(e,d)}:{})};
 export const BRAINS = { iceTroll: createIceGiant({
   player, st, looks:bossFxLooks, sfx, banner, toast, groundY, rand:R,
-  hurt:d=>hurtPlayer(d),
+  ...CO,
+  hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
   shake:v=>{G.shake=Math.max(G.shake,v);},
   freeze:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
    st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
@@ -34,11 +38,11 @@ export const BRAINS = { iceTroll: createIceGiant({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
     props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:thrownAnchor}),
-    hurt:d=>hurtPlayer(d),
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
     push:(dx,dz)=>{if(st.dead)return;const pp=player.position;for(let i=0;i<6;i++){const q={x:pp.x+dx/6,z:pp.z+dz/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
-    ...(coop.on?{share:(name,a)=>coop.tell('boss',name,...a),prey:e=>coop.prey(e),heroes:()=>coop.heroes(),strike:(e,d)=>coop.strike(e,d)}:{}),   // CO-OP
+    ...CO,
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
     summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
     aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
@@ -47,9 +51,10 @@ export const BRAINS = { iceTroll: createIceGiant({
   emberTyrant: createForgeTyrant({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.emberTyrant.colors,lights:{hemi,sun}}),
+    ...CO,
     makeFloor:()=>forgeFloor({scene,groundY,walkable,edgeDist,floor:BOSS_KITS.emberTyrant.floor}),
     vents:()=>(ZONE.pieces||[]).filter(p=>p.type==='steamVent').map(p=>({x:p.x,z:p.z})),
-    hurt:d=>hurtPlayer(d),
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
