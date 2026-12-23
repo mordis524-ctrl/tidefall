@@ -43,7 +43,7 @@ if W=='peg':                                                # PEG TULLY, "Two Pa
     lathe([(.56,.3),(.585,.27),(.56,.24)],'trim',30,(0,0,0),tint=CREAM,ratio=.93)
     node('torso',(0,.98,0),'hip');lathe([(.40,-.02),(.46,.14),(.45,.34),(.36,.52),(.2,.6),(.14,.64)],'trim',22,(0,.98,0),tint=BLUE,ratio=.86)
     lathe([(.415,-.04),(.43,.03),(.41,.1)],'trim',22,(0,.98,0),tint=RED,ratio=.88)
-    fold(lambda a,b:((a-.5)*(.62+.2*b),1.36-.98*b,.45+.23*b+.03*sin(b*2.6)-.62*(a-.5)**2*(1.1)),10,10,lambda a,b:mul(CREAM,1.+.06*sin(a*19)))                       # the apron
+    fold(lambda a,b:((a-.5)*(.62+.2*b),1.36-.98*b,.45+.23*b+.03*sin(b*2.6)-.62*(a-.5)**2*(1.1)),10,10,lambda a,b:mul(CREAM,1.7+.1*sin(a*19)))                       # the apron
     for x,y,r in((-.14,1.12,.05),(.17,.86,.07),(.02,.62,.045)):ball((x,y,.45+.23*(1.36-y)/.98+.015-.62*(x/.75)**2),r,'trim',7,4,hx('#c87a3c',.9),(1,.8,.12))
     for s in(-1,1):limb([(s*.2,1.36,.36,.03),(s*.22,1.52,.2,.03),(s*.2,1.58,.0,.03)],CREAM)
     node('head',(0,1.62,.03),'torso');lathe([(.12,1.56),(.12,1.68)],'trim',10,(0,0,.02),tint=SKIN);ball((0,1.82,.04),.215,'trim',14,9,SKIN,(1.06,.98,.95));ball((0,1.73,.13),.13,'trim',10,6,SKIN,(1.15,.7,.8))
@@ -128,7 +128,7 @@ elif W=='goat':                                             # HUMPHREY. A goat. 
     for n_,x,z in(('fR',-.19,.3),('fL',.19,.3),('bR',-.2,-.45),('bL',.2,-.45)):node('leg_'+n_,(x,.8,z));limb([(x,.84,z,.12),(x,.55,z+.01,.072),(x,.3,z-.01,.05),(x,.1,z,.052)],WO);lathe([(.062,.1),(.075,.0)],'trim',8,(x,0,z+.01),tint=DK);[limb([(x+.06*sin(a),.62,z+.06*cos(a),.035),(x+.08*sin(a),.42,z+.08*cos(a),.004)],mul(WO,.9),n=4,caps=False) for a in LN(0,5,5)]
     out()
 elif W=='bollard':                                          # BOLLARD: he moored ships for thirty years. One of them left without letting go of him
-    OIL=hx('#25434c');IR=(.13,.15,.22);IL=(.24,.27,.38);TAR=hx('#241c26')
+    OIL=hx('#2f6470');IR=(.13,.15,.22);IL=(.24,.27,.38);TAR=hx('#4a3a5e')
     for s,n_ in((-1,'R'),(1,'L')):
         node('leg'+n_,(s*.34,1.02,0));limb([(s*.34,1.05,0,.3),(s*.38,.72,.03,.26),(s*.4,.5,.04,.2)],TAR,n=10);node('shin'+n_,(s*.4,.52,.03),'leg'+n_);limb([(s*.4,.55,.03,.2),(s*.41,.3,0,.19)],TAR,n=10);boot(s*.41,0,0,s,(.12,.09,.1),.42,.235,IR);[lathe([(.23,0),(.245,.03),(.23,.06)],'trim',12,(s*.41,y,0),tint=IL) for y in(.34,.2)]
     node('torso',(0,1.05,0));lathe([(.5,-.12),(.56,.1),(.7,.45),(.84,.85),(.8,1.15),(.55,1.38),(.3,1.45)],'trim',22,(0,1.05,-.02),tint=OIL,ratio=.76)
@@ -156,7 +156,7 @@ elif W=='bollard':                                          # BOLLARD: he moored
     node('link',(0,0,0));sweep([(.065*sin(t),.105*cos(t),0,.026) for t in LN(0,tau,11)],'trim',5,IL,False)
     out()
 elif W=='ashgrove':                                         # THE LATE MR. ASHGROVE: tall, black, very polite. A spade as sharp as his collar, and a small green light that he isn't watching
-    BLK=hx('#1b1626',1.);BLK2=hx('#2c2440');GREY=hx('#6a6a80')
+    BLK=hx('#33265c',1.);BLK2=hx('#4b3a86');GREY=hx('#6a6a80')
     node('hip',(0,1.45,0));K=11
     def coat(a,b):
         t=a*tau;f=.5+.5*sin(t*K);r=.17+.33*b**1.25+.045*f*b;cut=.24*max(0,(b-.72)/.28)*(.4+.6*abs(sin(t*K*.5+1)));return ((r)*sin(t),1.5-1.46*b+cut,(r*.86)*cos(t)-.1*b*b)

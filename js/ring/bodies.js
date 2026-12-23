@@ -108,7 +108,7 @@ export const BODIES={
     return b;},
   // MR. ASHGROVE doesn't walk, he arrives. sweep = the spade wide around, thrust, dig = holes that weren't there
   ashgrove:()=>{const b=body('ashgrove',(W,st,k,v,t,f,b)=>{
-    const m=f.move,s=S(t*1.1);W.hip=[.06*v,s*.05,0];W.torso=[.12+.02*s,s*.06,s*.02];W.head=[.12,S(t*.45)*.25,.14*S(t*.33)];W.armR=[-.15,0,-.1];W.foreR=[-.1];W.armL=[-.2,0,.12];W.foreL=[-.9+.05*s,0,-.5];W.lamp=[.1*S(t*2),0,.12*S(t*1.7)];
+    const m=f.move,s=S(t*1.1);W.hip=[.06*v,s*.05,0];W.torso=[.12+.02*s,s*.06,s*.02];W.head=[.12,S(t*.45)*.25,.14*S(t*.33)];W.armR=[-.12,.1,-.36];W.foreR=[.12];W.armL=[-.2,0,.12];W.foreL=[-.9+.05*s,0,-.5];W.lamp=[.1*S(t*2),0,.12*S(t*1.7)];
     if(st==='wind'){if(m==='sweep'){W.torso=[-.1,-1.25*k,.1];W.armR=[-1.1*k,-.5*k,-.9*k];W.foreR=[-.5];W.armL=[-1.2*k,-.6*k,0];W.head=[.1,1.0*k,.35*k];}
       if(m==='thrust'){W.torso=[-.18*k,-.8*k,0];W.armR=[.8*k,0,-.2];W.foreR=[-1.5*k];W.armL=[-1.4*k,0,-.1];W.head=[.1,.7*k,0];}
       if(m==='dig'){W.torso=[-.25*k,0,0];W.armR=[-2.7*k,0,.1];W.foreR=[-.3];W.armL=[-2.4*k,0,-.1];W.head=[-.2*k];}}

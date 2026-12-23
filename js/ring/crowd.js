@@ -26,7 +26,7 @@ export function createCrowd({seats,heroAt=()=>[0,0],full=128}){
   const most=seats.length,geo=new THREE.InstancedBufferGeometry(),flat=new THREE.PlaneGeometry(1,1);geo.index=flat.index;geo.setAttribute('position',flat.attributes.position);geo.setAttribute('uv',flat.attributes.uv);
   const seat=new THREE.InstancedBufferAttribute(new Float32Array(most*3),3),who=new THREE.InstancedBufferAttribute(new Float32Array(most*4),4),tint=new THREE.InstancedBufferAttribute(new Float32Array(most*3),3);who.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('seat',seat);geo.setAttribute('who',who);geo.setAttribute('tint',tint);geo.instanceCount=0;
-  const u={map:{value:map},time:{value:0},noise:{value:0},wide:{value:WIDE},rows:{value:Math.ceil(PAINTED*POSES/WIDE)},hero:{value:new THREE.Vector2()},light:{value:new THREE.Color(.9,.8,.86)},dark:{value:new THREE.Color('#2a1650')},flash:{value:0}};
+  const u={map:{value:map},time:{value:0},noise:{value:0},wide:{value:WIDE},rows:{value:Math.ceil(PAINTED*POSES/WIDE)},hero:{value:new THREE.Vector2()},light:{value:new THREE.Color(1.02,.92,.92)},dark:{value:new THREE.Color('#2a1650')},flash:{value:0}};
   const mesh=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:u,vertexShader:VERT,fragmentShader:FRAG,side:THREE.DoubleSide,toneMapped:false}));mesh.frustumCulled=false;mesh.userData.painted=mesh.userData.tfFixed=true;mesh.name='crowd';
   const roll=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7+7)*43758.5453;return s-Math.floor(s);};
   let taken=[],mood={noise:.12,lean:0},up=0,wave=-9,tick=0,clock=0,guests=[];
