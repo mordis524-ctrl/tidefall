@@ -9,8 +9,11 @@ import { NAMED_MODELS } from '../preloadFoes.js';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
 import { SHOTS, makeShot } from '../fx/enemyShots.js';
+import { warmUltimates } from '../fx/ultimates.js';
+import { createWeaponLook } from '../fx/weaponFx.js';
+import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
-import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, visuals } from './index.js';
+import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, lens, visuals } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -31,6 +34,15 @@ const NAMED = ZONE.openVale ? NAMED_MODELS : [];
 let state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
+// The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
+// so the browser keeps the programs for the real one.
+let blade = null;
+function warmWeapon() {
+  const pivot = new THREE.Group(); pivot.position.set(0, -60, 0); pivot.scale.setScalar(.05); pivot.add(new THREE.Mesh(new THREE.BoxGeometry(.1, 1, .1).translate(0, .5, 0), toonOf(new THREE.MeshStandardMaterial()))); scene.add(pivot);
+  const fx = createWeaponLook({ pivot, look: WAR_GLOW.weapon, scene }); for (let i = 0; i < 3; i++) { pivot.rotation.z = i; fx.update(.033, {}); } fx.flash(); fx.update(.033, {});
+  for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
+  blade = () => { pivot.visible = fx.world.visible = false; };
+}
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
 export function warmFight() {
   if (state === 'done') return true;
@@ -46,18 +58,19 @@ export function warmFight() {
     }
     const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
     // far under the floor: drawn, never seen
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...elites.warm(one), ...Object.keys(SHOTS).map(makeShot), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples()) visuals.play(id, { origin: at });
-    const looks = fx.splice(n);
+    const looks = fx.splice(n); lens.forget();
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
     const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
+    warmWeapon();
     state = 'shown'; warmed = all; return false;
   }
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }
-  clear(); clear = null; state = 'done'; return true;
+  clear(); clear = null; blade?.(); blade = null; state = 'done'; return true;
 }
 // Programs three.js would throw away with a finished effect are kept for next time.
 export const keepShaders = () => keepPrograms(renderer);

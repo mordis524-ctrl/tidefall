@@ -4,8 +4,8 @@ import * as T from 'three';
 import { OL_GLSL, OL_WIDTH, skinOlMat } from '../core.js';
 
 let mat = null;
-function goldLine({ edge, width }) {
-  if (mat) return mat;
+export function goldLine({ edge, width }) {
+  if (mat) { mat.color.setRGB(...edge); return mat; }
   mat = new T.MeshBasicMaterial({ color: new T.Color(...edge), side: T.BackSide, toneMapped: false });
   mat.onBeforeCompile = sh => {
     sh.uniforms.olW = { get value() { return OL_WIDTH.value * width; } };
