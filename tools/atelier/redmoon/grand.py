@@ -12,7 +12,7 @@ from pathlib import Path
 from mathutils import Vector as V, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 ROOT=Path(__file__).resolve().parents[3];OUT=ROOT/'assets/models/blender/redmoon'
-SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1,signs=1)   # meters across one picture
+SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1,signs=1,quilt=1,sun=1,odds=1,school=1,parlor=1)   # meters across one picture
 PIC=dict(iron='trim')
 LIT=('glow','rose','signs')                          # both export as material `glow`
 FACTOR=dict(iron=(.115,.085,.185))                 # iron = the carved strokes under a dark plum
