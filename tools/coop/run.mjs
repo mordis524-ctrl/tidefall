@@ -33,11 +33,11 @@ const clock = () => { if (window === window.top) return; const raf = requestAnim
   window.clearTimeout = i => { timers = timers.filter(t => t.id !== i); cT(i); };
   window.__v = { get on() { return on; }, go() { now = pn(); on = true; }, step(dt) { now += dt * 1000; const due = timers.filter(t => t.at <= now).sort((a, b) => a.at - b.at); timers = timers.filter(t => t.at > now); for (const t of due) t.f(); const f = q; q = []; for (const x of f) x(now); } }; };
 
-export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 400, extra = '', hostExtra = '' } = {}) {   // hostExtra = page options only the host has
+export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 400, extra = '', hostExtra = '', init = null } = {}) {   // hostExtra = page options only the host has, init = a function run in every page before the game
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--ignore-gpu-blocklist'], executablePath: process.env.BOT_CHROME || undefined });
   const page = await browser.newPage({ viewport: { width: w * 2, height: h } }), errors = [];
   page.on('pageerror', e => errors.push('PAGE ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); page.on('console', m => { if (m.type() === 'error' && !/404|ERR_/.test(m.text())) errors.push(m.text().slice(0, 300)); });
-  await page.addInitScript(clock); await page.goto(base + '/duo.html');
+  await page.addInitScript(clock); if (init) await page.addInitScript(init); await page.goto(base + '/duo.html');
   await page.evaluate(async ({ seed, lag, jitter, w, h, extra, hostExtra }) => {
     window.F = {};
     for (const role of ['host', 'guest']) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:0`; f.src = `/index.html?coop=ABCDE&coopLocal&auto=${role}&name=${role === 'host' ? 'Mara' : 'Finn'}&seed=${seed}&lag=${lag}&jitter=${jitter}${extra}${role === 'host' ? hostExtra : ''}`; document.body.append(f); F[role] = f.contentWindow; }

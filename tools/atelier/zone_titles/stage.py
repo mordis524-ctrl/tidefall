@@ -148,17 +148,17 @@ def dense(c,step):
     for i in range(len(c)): a,d=c[i],c[(i+1)%len(c)]; k=max(1,int(np.hypot(*(d-a))/step)); out+= [a+(d-a)*j/k for j in range(k)]
     return np.array(out)
 def words(lines):
-    """lines: dict(text,font,width,x,y,track,arc,jig,grow={i:scale}). Returns letters: list of {ch, contours in units, line, i, box}"""
+    """lines: dict(text,font,width,x,y,track,arc,jig,grow={i:scale},patch={i:[extra shapes that close a gap]},foot={i:lowest y}). Returns letters: list of {ch, contours in units, line, i, box}"""
     out=[]
     for li,q in enumerate(lines):
         x=0; row=[]; tr=q.get('track',0)
         for i,ch in enumerate(q['text']):
-            c,w=outline(q['font'],ch); k=q.get('grow',{}).get(i,1); dy=q.get('drop',{}).get(i,0); xs=np.concatenate(c)[:,0]
-            row.append(([p*k+[x-xs.min()*k,dy] for p in c],ch,x+np.ptp(xs)*k/2)); x+=np.ptp(xs)*k+q.get('gap',.045)+tr+q.get('kern',{}).get(i,0)
+            c,w=outline(q['font'],ch); np_=len(c); c=[np.c_[p[:,0],np.maximum(p[:,1],q.get('foot',{}).get(i,-9))] for p in c]+[np.array(p,float) for p in q.get('patch',{}).get(i,[])]; k=q.get('grow',{}).get(i,1); dy=q.get('drop',{}).get(i,0); xs=np.concatenate(c)[:,0]
+            row.append(([p*k+[x-xs.min()*k,dy] for p in c],(ch,np_),x+np.ptp(xs)*k/2)); x+=np.ptp(xs)*k+q.get('gap',.045)+tr+q.get('kern',{}).get(i,0)
         allp=np.concatenate([p for c,_,_ in row for p in c]); k=q['width']/np.ptp(allp[:,0]); x0=allp[:,0].min(); mid=q['width']/2; rng=np.random.default_rng(q.get('seed',1))
-        for i,(c,ch,cx) in enumerate(row):
+        for i,(c,(ch,np_),cx) in enumerate(row):
             r=(rng.random()-.5)*2*q.get('jig',0); u=((cx-x0)*k-mid)/mid; cen=np.array([(cx-x0)*k-mid,.33*k]); rise=q.get('arc',0)*(1-u*u); ca,sa=cos(r-u*q.get('fan',0)),sin(r-u*q.get('fan',0)); R=np.array([[ca,sa],[-sa,ca]]); jy=(rng.random()-.5)*2*q.get('hop',0)
-            pts=[dense(((p-[x0,0])*k-[mid,0]-cen)@R+cen+[q.get('x',0),q['y']+rise+jy],.03) for p in c]; a=np.concatenate(pts); out.append(dict(ch=ch,c=pts,line=li,i=i,box=(*a.min(0),*a.max(0))))
+            pts=[dense(((p-[x0,0])*k-[mid,0]-cen)@R+cen+[q.get('x',0),q['y']+rise+jy],.03) for p in c]; a=np.concatenate(pts); out.append(dict(ch=ch,c=pts[:np_],patch=pts[np_:],line=li,i=i,box=(*a.min(0),*a.max(0))))
     return out
 def solid(name,sheet,z0,z1,bevel,m,grow=0,res=4,soft=.012):
     """The letters as one solid shape from depth z0 to z1, its front rounded by bevel. grow = how much wider than the letter itself; soft = how much corners are eased."""
@@ -180,7 +180,7 @@ class Sheet:
     def __init__(s,letters):
         s.w,s.h=int(W0*s.PX),int(H0*s.PX); s.y,s.x=np.mgrid[:s.h,:s.w].astype(np.float32); s.x=(s.x+.5)/s.PX-W0/2; s.y=H0/2-(s.y+.5)/s.PX; s.m=np.zeros((s.h,s.w),np.uint8); s.id=np.zeros((s.h,s.w),np.int16)-1; s.letters=letters
         for i,l in enumerate(letters):
-            q=np.zeros_like(s.m); cv2.fillPoly(q,[np.round(np.c_[(c[:,0]+W0/2)*s.PX,(H0/2-c[:,1])*s.PX]*16).astype(np.int32) for c in l['c']],255,cv2.LINE_AA,4); s.m=np.maximum(s.m,q); s.id[q>127]=i
+            q=np.zeros_like(s.m); cv2.fillPoly(q,[np.round(np.c_[(c[:,0]+W0/2)*s.PX,(H0/2-c[:,1])*s.PX]*16).astype(np.int32) for c in l['c']],255,cv2.LINE_AA,4); [cv2.fillPoly(q,[np.round(np.c_[(c[:,0]+W0/2)*s.PX,(H0/2-c[:,1])*s.PX]*16).astype(np.int32)],255,cv2.LINE_AA,4) for c in l.get('patch',[])]; s.m=np.maximum(s.m,q); s.id[q>127]=i
         s.din=cv2.distanceTransform((s.m>127).astype(np.uint8),cv2.DIST_L2,5)/s.PX; s.dout=cv2.distanceTransform((s.m<=127).astype(np.uint8),cv2.DIST_L2,5)/s.PX; s.sd=s.din-s.dout
         near,lab=cv2.distanceTransformWithLabels((s.m<=127).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); tab=np.zeros(lab.max()+1,np.int16); tab[lab[s.m>127]]=s.id[s.m>127]; s.near=tab[lab]            # letter each pixel belongs to
         bx=np.array([l['box'] for l in letters]); q=bx[s.near]; s.v=np.clip((s.y-q[...,1])/(q[...,3]-q[...,1]),0,1).astype(np.float32); s.u=np.clip((s.x-q[...,0])/(q[...,2]-q[...,0]),0,1).astype(np.float32)
@@ -291,3 +291,14 @@ def crystal(p,d,ln,r,v0,v1,pal,n=6,glow=.5,seed=0):
 def snow(name,P,R,voxel,m):
     """Balls of snow melted into one soft shape."""
     V0,F0=kit.ico(2); V=np.concatenate([V0*np.array(r)+p for p,r in zip(P,R)]); F=np.concatenate([F0+i*len(V0) for i in range(len(P))]); o=mesh(name,V,F,None,m,True); bpy.context.view_layer.objects.active=o; r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=voxel; r.use_smooth_shade=True; q=o.modifiers.new('s','SMOOTH'); q.iterations=6; q.factor=.6; return o
+def shard(p,d,ln,r,pal,v=.4,n=6,seed=0,lit=.22,slant=.5,taper=.8,twist=0.,point=.30,tone_=.30):
+    """A big carved splinter of ice (or stone): flat planes with a thin worn edge that catches the light, and a slanted point."""
+    rng=np.random.default_rng(seed); p=np.array(p,float); d=np.array(d,float); d/=np.linalg.norm(d); a=np.cross(d,[0,0,1.] if abs(d[2])<.9 else [1.,0,0]); a/=np.linalg.norm(a); e=np.cross(d,a); A=np.arange(n)*tau/n+rng.random()*.5+twist; A=A+(rng.random(n)-.5)*.35; R=r*(.86+.28*rng.random(n))
+    ring=lambda t,k:p+d*(ln*np.broadcast_to(t,(n,)))[:,None]+(np.cos(A)*R*k)[:,None]*a+(np.sin(A)*R*k)[:,None]*e
+    sh=1-point*(.8+.4*rng.random(n)); lo,mi=ring(0,1),ring(sh,taper); tip=p+d*ln+a*r*slant*(rng.random()-.5)+e*r*slant*(rng.random()-.5); tn=(rng.random(n)-.5)*tone_
+    def face(q,vs,w):
+        q=np.array(q); c=q.mean(0); m=len(q); ins=np.array([q[i]+((q[(i+1)%m]-q[i])/np.linalg.norm(q[(i+1)%m]-q[i])+(q[i-1]-q[i])/np.linalg.norm(q[i-1]-q[i]))*w for i in range(m)]); vs=np.array(vs)
+        kit.add(ins,[(0,i,i+1) for i in range(1,m-1)],vs,pal,False)
+        for i in range(m): j=(i+1)%m; L_=lit*(.15+1.*rng.random()**1.5); kit.add([q[i],q[j],ins[j],ins[i]],[(0,1,2),(0,2,3)],[vs[i]+L_,vs[j]+L_,vs[j]+L_*.4,vs[i]+L_*.4],pal,False)
+    for i in range(n):
+        j=(i+1)%n; t=tn[i]; w=r*.055; face([lo[i],lo[j],mi[j],mi[i]],[v-.14+t,v-.14+t,v+.06+t,v+.06+t],w); face([mi[i],mi[j],tip],[v+.08+t,v+.08+t,v+.22+t],w)

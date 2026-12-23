@@ -53,7 +53,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 4 | Mage, Rogue and Ranger | 1 | 1 | live | 8.2 to 8.3 | on by the owner's "over an 8" rule. Old bodies: ?old=heroMage,heroRogue,heroRanger |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | live | 8.4 to 9.1 | on by the owner's "over an 8" rule: all six ultimates, hit feel, weapon glow, sounds. ?old=hitFeel,bigUltimates,weaponGlow,bloomAndStars |
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
-| 7 | Zone titles | 1 | 3 | live in part | Vale 8.7, Green 8.6, Keep 8.3, new Ice and Ember not scored yet | being scored blind (lead, 11:05 am) |
+| 7 | Zone titles | 1 | 3 | live, Ember on a link | Vale 8.7, Green 8.6, Keep 8.3, Ice 8.2, Ember 7.8 | two tries used. Co-op checked: both see it, the fight waits for both. Ember: ?play&zone=emberDepths&title=1 |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | building | gray, no score | branch job9-maps. The Keep is done in gray, co-op passes, old runs proven unchanged, COOP.build 7. Then Ember and Ice |
 | 10 | The Tollkeeper | 2 | 6, 2 | building |  | branch job10-tollkeeper. Looks, scenes, sounds and bots are in. Left: tuning, co-op, blind score |
@@ -71,7 +71,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
 | 23 | Everything matches | 3 | the rest | live in part | Bellwake about 8.5 (lead), owner: "looks amazing" | Bellwake's ground, light, groves and river are live (`valeGround`). Left there: a landmark in each area. Then zone by zone |
-| 25 | Buffs and status effects you can see | 2 | 2, 5 | waiting, next free helper | | new from the owner, Dec 23, 10:47 am |
+| 25 | Buffs and status effects you can see | 2 | 2, 5 | building | | new from the owner, Dec 23, 10:47 am |
 
 ## For the owner
 Lead: add questions here with the default you used. He can change any of them.
