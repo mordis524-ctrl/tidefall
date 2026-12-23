@@ -52,6 +52,8 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   }
   // ---- marks: round floors, stars, rings ----
   for (const m of land.inlays || []) if (near([m.x - m.r, m.z - m.r, m.x + m.r, m.z + m.r])) inlay(m);
+  // ---- lines laid into the floor (the brass line of the old flood) ----
+  for (const l of land.lines || []) for (const [k, c, a] of [[2.2, land.shade, .45], [1, l.color, 1], [.35, l.light, .9]]) { g.beginPath(); g.moveTo(...l.a); g.lineTo(...l.b); g.lineCap = 'butt'; g.lineWidth = l.w * k; g.strokeStyle = c; g.globalAlpha = a; g.stroke(); g.globalAlpha = 1; }
   // ---- houses sit on the ground: a dark hem, then flower beds and a pool of lantern light at the door ----
   for (const p of land.plots || []) {
     const R = Math.hypot(p.w, p.d) / 2 + 3; if (!near([p.x - R, p.z - R, p.x + R, p.z + R])) continue;

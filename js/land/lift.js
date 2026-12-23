@@ -106,7 +106,8 @@ float tfRead(vec2 w,bool under){
       hero.to(p.x, p.z); heroY = j.y0 + (j.y1 - j.y0) * Math.min(1, j.t);
     } else {
       const far = base === null || Math.hypot(p.x - hero.x, p.z - hero.z) > 6;
-      hero.to(p.x, p.z);
+      if (far) hero.h = null;                                            // put somewhere else: forget the old height (on a bridge = on its deck, unless asked)
+      hero.to(p.x, p.z, me.under); if (far) me.under = false;
       heroY = far ? hero.h : heroY + Math.max(-CLIMB * dt, Math.min(CLIMB * dt, hero.h - heroY));
       if (far) base = null;
     }
@@ -212,7 +213,7 @@ float tfRead(vec2 w,bool under){
     over(t); return out.set(at.x, 0, at.z);
   }
   const me = {
-    hero, update, pick: pickAt, H,
+    hero, update, pick: pickAt, H, under: false,     // under: true just before moving the hero = he arrives below the bridge there
     get base() { return base ?? 0; }, get heroY() { return heroY; },
     raise: (x, z) => H.heightAt(x, z, hero.under) - (base ?? 0),
     addLand(g) { g.userData.tfLand = true; lands.add(g); g.position.y = -(base ?? 0); scene.add(g); },

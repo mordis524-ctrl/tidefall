@@ -1,11 +1,11 @@
 // Every color of the Redmoon Coast. Change one here and the ground, walls, rock, bay and light follow.
 export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flower
   coast:  ['#8fa765', '#5f8a63', '#c6c777', '#a9b56b', '#ff8fb4'],
-  vines:  ['#94a55a', '#627f4f', '#cdbb62', '#a3a04f', '#ffd06a'],
+  vines:  ['#93b86a', '#5f9464', '#c9d07a', '#a9bd66', '#ffd06a'],
   gorge:  ['#8b7f86', '#5e7276', '#b79c8a', '#6f9a80', '#ffb3c9'],
   rim:    ['#8ca06e', '#5a7d68', '#c9b377', '#a08f68', '#ff9f8f'],
-  moor:   ['#86688f', '#5c5a88', '#b97a9a', '#6f9488', '#ffa6d2'],
-  high:   ['#75608f', '#4f4a80', '#a66f9e', '#8d86a8', '#ffc2e0'],
+  moor:   ['#91808c', '#6c6a94', '#c08aa0', '#7da08c', '#ffa6d2'],
+  high:   ['#80748f', '#5b5a8a', '#ae7fa2', '#93a0a8', '#ffc2e0'],
 };
 export const SKINS = {
   street:  { style: 'stones', base: '#76483f', tones: ['#d79f6f', '#c98a62', '#e6b988', '#bd7c5e', '#d9a07f', '#cf8f7f'], light: '#ffe9bd', worn: '#ffd9a0', row: .6, wide: .9 },
@@ -15,8 +15,8 @@ export const SKINS = {
   upper:   { style: 'flags', base: '#6e4a4c', tones: ['#d3a582', '#c69274', '#dfb894', '#b98572', '#cfa08c'], light: '#ffeccb', stain: ['#a55d6b', '#ffcf9a', '#8f6a7d'], row: .8, wide: 1.05 },
   garden:  { style: 'grass', base: '#6f9a5e', tones: ['#86b368', '#5b8a61', '#a9c873', '#73a574'], light: '#e6f0a0', curb: '#e2c39c' },
   court:   { style: 'checks', base: '#8c5b55', tones: ['#f0d6ae', '#e8c79c', '#cf8f7c', '#c58073'], light: '#fff6dd', size: 2.4, curb: '#fff0cf' },
-  vines:   { style: 'vines', base: '#9aa65a', tones: ['#7f9a4c', '#b4ad5c', '#cdbd68', '#6d8a4f'], light: '#f1e69a', soil: '#a5714f', gap: 2.6, curb: '#d9bd95' },
-  farm:    { style: 'grass', base: '#a3a962', tones: ['#bdb868', '#8a9a56', '#d2c67a', '#a59a58'], light: '#f3e8a4', curb: '#d9bd95' },
+  vines:   { style: 'vines', base: '#93b868', tones: ['#74a35a', '#b5c870', '#d3d180', '#5f9460'], light: '#f1e69a', soil: '#a5714f', gap: 2.6, curb: '#d9bd95' },
+  farm:    { style: 'grass', base: '#9bbb6e', tones: ['#bccb78', '#76a363', '#d8d48a', '#93b466'], light: '#f3e8a4', curb: '#d9bd95' },
   dirt:    { style: 'dirt', base: '#c79a72', edge: '#8d6a58', tones: ['#e2bd90', '#b5835f', '#d3a97e', '#c08c6c'] },
   tor:     { style: 'flags', base: '#6a5478', tones: ['#b79aa6', '#a3889c', '#c9adb0', '#947a94'], light: '#ffe6e0', stain: ['#6f9488', '#7a5a92'], row: 1.2, wide: 1.6 },
   heath:   { style: 'dirt', base: '#b8958f', edge: '#6a5480', tones: ['#d6b3a0', '#9a7a8c', '#c7a294', '#a88698'] },

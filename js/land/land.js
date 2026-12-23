@@ -107,9 +107,9 @@ export function createLand(env) {
     },
     restore: views.restore, cull() {}, pollDoors() {},
     frameScale: () => 1, lookout: () => 0,
-    reset() { camps.reset(); views.reset(); region = null; if (review) env.travelTo(...review.at); },
+    reset() { camps.reset(); views.reset(); region = null; if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
-  globalThis.tfLand = { ...live, go: (x, z) => env.travelTo(x, z), player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
+  globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;
 }
 

@@ -212,6 +212,7 @@ export const REDMOON = {
     { x: 0, z: 54, r: 6.4, points: 12, colors: ['#d79f6f', '#a85a52', '#ffe3ae', '#c25f52'] }, { x: 0, z: -41, r: 9, points: 16, colors: ['#ecd0a4', '#a8504f', '#fff1cf', '#d98a5a'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#d9b48c', '#4f9a8a', '#ffe9bd', '#e07a9a'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#d9b48c', '#8a6aa8', '#ffe9bd', '#e0a05a'] },
     { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8d7596', '#5f4f80', '#c9a5b8', '#a687ac'] }, { x: 0, z: 88, r: 5, points: 10, colors: ['#c7a07c', '#4f8f8a', '#ffe3ae', '#d9805a'] },
   ],
+  lines: [{ id: 'brassLine', a: [-5.5, 69.1], b: [3.5, 69.1], w: .34, color: '#e0a030', light: '#fff0b0' }],   // step sixty-one: how high the water came
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
   overlooks: [
     { id: 'court', name: 'The bay from Bell Court', at: [-22, -31.2], r: 2.6, eye: [2.2, 6, -7.5], to: [18, 2, 190] },
