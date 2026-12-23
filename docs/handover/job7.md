@@ -1,7 +1,7 @@
 # Job 7, second try: where it stands (Dec 23, branch `job7-second`)
 **Done**
 - `place_ice.py` and `place_ember.py` are rewritten: calm dark cave of big ice splinters with pale carved letters and a white rim; dark basalt cliffs with round lavafalls, whole E and D, few thick drips. New shared helpers in `stage.py`: `shard`, and `patch` / `foot` in `words`.
-- Finals of Ember are in `assets/art/titles/` (first set; one more render removes the dark plates from E and D). Ice final is rendering. Both still have `link: true`.
+- FINALS of Ice and Ember are in `assets/art/titles/` (all three files each, `--samples 24`). Still `link: true` until the blind score.
 - Vale, Green, Keep: scene fixes are in the place files, but NOT rendered; the old pictures stay until a new one is clearly as good.
 - Tests: t1, t2 (now with a brand-new hero: `node t2.mjs menu`) and `t3.mjs look|sizes|calm|die <zone>` in docs/handover/job7/, run from any folder.
 
