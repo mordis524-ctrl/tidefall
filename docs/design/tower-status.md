@@ -41,4 +41,28 @@ Saved in `hero.tower`: `floor`, `done`, `bag`, `was`, `no` (how the door was ope
 - Data: `node tools/land/check.mjs`, `node tools/quests/check.mjs`, `node tools/quests/spoken.mjs`.
 - `tools/dev/tower/live.mjs` keeps one page open and takes commands from files; a floor can be loaded again after a change without loading the land again.
 
-@@CHECKED@@
+## Checked, December 23
+In the real game with a stepped clock, a hero who walks, fights and talks by himself, and pictures looked at from the game camera and close up:
+- **3:** the judge, the talk, won by beating the liar, an honest one beaten first, lost and tried again, a second visit. A test player who listens needed 25 seconds and went down to 38 percent of his health (the fighters have a third more now); one who hits whoever is nearest lost after 34.
+- **6:** the talk, sitting, all ninety seconds, the talk in the dark, the board, going up.
+- **7:** all four flights, three spills, the shout, table nine, the door, on to floor 9, a second visit. Who only fights sees the tray at 55, 70 and 90 percent of what it can take on flights 2, 3 and 4; who runs to the high side stays at a third.
+- **9:** the entrance, his own four abilities played back (Warrior only), old and new blows, half time, the end, the dance, the glove, the curtain. A test player who always does the same needed over two minutes and nearly lost.
+- **12:** the six things, one short, the wall, the new step, the look at the sky. Loaded five times in one visit without a hitch.
+- **1:** won by the same test player with 2 percent of his health left.
+- The foot: from the west, the south and the east.
+
+## Not checked
+- Nobody has played it by hand, and nobody has listened to the sounds (`js/audio/towerSounds.js`).
+- 9 with a Ranger, Mage, Rogue or Summoner. Their abilities go through the same engine, but nobody has looked. Their figures may have other bone names: then the dance has a hop, but no elbows.
+- 4 and 10 after today's changes (10 has more health now, `NO.hits`).
+- Phones, small windows, two players. The second player's job (`second` in `rooms.js`) isn't built anywhere.
+- There are no looks or titles as a reward yet, only the things and the stone.
+
+## Known faults
+- **Mended today:** the paving across the island's lawn (`show` in `js/data/land/redmoon.js`); the new step on floor 12 is bright now and stands free; the camera looks at the sky at the end; no wind while he waits for the "No"; every stone in the wall has its own scratches; the light outside the walls had the color of the first floor of the visit.
+- **Floor 12 that hung once:** the likely reason is found. If a floor's file didn't arrive, the browser never asked again, and the room stayed empty and dark for the rest of the visit. Now it's fetched again under another name (`fetchFloor`), and if that fails, too, he is back with Mrs. Sill and reads that the stairs are stuck. The same thing happened today with a broken file.
+- Until today, whoever had gone through a door or talked to anybody on the Redmoon Coast could not be hurt anymore: `st.invuln` was set and nothing counted it down. `js/land/land.js` does now. **So every fight of the land that was tried after a talk or a door was tried without any damage.**
+- 4: with many guests close together, the bubbles over their heads can cover each other's faces.
+- 7: near the front rim the hero stands behind his own skill bar.
+- 3: from far down in the room the judge over the door is out of the picture. One sees him when he talks.
+
