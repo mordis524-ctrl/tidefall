@@ -126,5 +126,20 @@ export const GUILDFOLK=[
       {id:'rosalind.told',once:true,weight:2,when:pick('redmoon.twelve','told'),text:'I showed him the place behind the buttons. He brought me a chair for it. We both fit, if I take off my hat.'},
       {id:'rosalind.hand',once:true,weight:2,when:pick('redmoon.twelve','hand'),text:'I still wait back here. It isn’t the same if you just arrive.'},
       {id:'rosalind.slow',once:true,weight:2,when:pick('redmoon.twelve','slow'),text:'Shh. It’s eleven minutes past. Go away, dear, you’ll spoil it.'},
-      {id:'rosalind.a',text:'I’m only looking at the buttons.'}]}
+      {id:'rosalind.a',text:'I’m only looking at the buttons.'}]},
+  {id:'latch',name:'Mr. Latch',job:'Checkroom',at:AT.checkroom,face:0.1,spots:[{when:pick('redmoon.ticket','self'),at:AT.checkBench},{when:pick('redmoon.ticket','told'),at:AT.checkBench}],look:{model:'heroMRobe',hair:'#f4f1ea',dye:{main:'slate',trim:'crimson',metal:'sunGold'},scale:1.06,prop:'ticketBook'},
+    voice:{pitch:150,sway:0.1,pace:6,size:1,breath:0.26,buzz:'reed',bounce:0.04},lines:[
+      {id:'latch.self',once:true,weight:2,when:pick('redmoon.ticket','self'),text:'She’s got her own system. It’s by color. A lady came in for her umbrella, and Tibby gave her a red one. The lady said it was much nicer than hers.'},
+      {id:'latch.told',once:true,weight:2,when:pick('redmoon.ticket','told'),text:'We go up one step every evening, to get used to it. Tonight we did two. She held my hand. I think she thought that I was holding hers.'},
+      {id:'latch.you',once:true,weight:2,when:pick('redmoon.ticket','you'),text:'She came by today, to visit. She rang the bell. She said, “Just looking.” I said, “Take your time, miss.” I had to go in back for a minute.'},
+      {id:'latch.done',once:true,weight:2,when:{quest:['redmoon.justForNow','done']},text:'Six thousand and twelve to go. A man picked up a chair this morning. He sat down on it right here, and he didn’t get up for an hour.'},
+      {id:'latch.a',text:'Checking in, or picking up? There’s no hurry. There’s really no hurry at all.'}]},
+  {id:'tibby',name:'Tibby',job:'Number one',at:by(AT.checkroom,1.6,.8),face:0.4,when:{any:[{quest:['redmoon.justForNow','animals']},{quest:['redmoon.justForNow','counter']},{quest:['redmoon.justForNow','done']}]},spots:[{when:pick('redmoon.ticket','you'),at:by(AT.lemonCart,-2.6,1.2)},{when:pick('redmoon.ticket','self'),at:AT.checkroom},{when:pick('redmoon.ticket','told'),at:by(AT.checkBench,-1.4,0)}],look:{model:'heroF',hair:'#c98a4a',dye:{main:'sunflower',trim:'crimson',metal:'slate'},scale:0.74,prop:'wateringCan'},
+    voice:{pitch:318,sway:0.28,pace:8.2,size:0.8,breath:0.1,buzz:'reed',bounce:0.2},lines:[
+      {id:'tibby.tooth',once:true,weight:2,when:{quest:['redmoon.justForNow','done'],picked:['redmoon.moon','free']},text:'LOOK! It’s LOOSE! My TOOTH! It’s never done that before! Express, LOOK!'},
+      {id:'tibby.hold',once:true,weight:2,when:{quest:['redmoon.justForNow','done'],picked:['redmoon.moon','hold']},text:'I made a mark on the wall, to see if I’m growing. Express is winning.'},
+      {id:'tibby.you',once:true,weight:2,when:pick('redmoon.ticket','you'),text:'Bet says that I can stay for a minute. I told her how long mine are. She said, “I know, sweetheart.”'},
+      {id:'tibby.self',once:true,weight:2,when:pick('redmoon.ticket','self'),text:'Checking in or picking up? …You don’t have a ticket? That’s okay. What color was it?'},
+      {id:'tibby.told',once:true,weight:2,when:pick('redmoon.ticket','told'),text:'That seat’s taken. It’s just for now. …You can have it till she comes.'},
+      {id:'tibby.a',text:'You can pet him. He likes it on the edge. He won’t notice till tomorrow.'}]}
 ];

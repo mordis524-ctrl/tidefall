@@ -47,7 +47,8 @@ import * as space from './lullsDrawer.js';
 import * as unopened from './unopened.js';
 import * as twelve from './twelveMinutes.js';
 import * as wrongNote from './wrongNote.js';
-const ALL=[steps,lights,knot,moor,until,supper,when,way,third,missed,question,absent,down,song,axe,svt,loser,thursday,same,hook,copied,night,strike,bye,rumor,plate,letter,nail,eight,stay,otherHalf,moss,dismissed,dues,chair,space,unopened,twelve,wrongNote,rooster,half,oil,duel,lady,refunds,wind,tobb];
+import * as justForNow from './justForNow.js';
+const ALL=[steps,lights,knot,moor,until,supper,when,way,third,missed,question,absent,down,song,axe,svt,loser,thursday,same,hook,copied,night,strike,bye,rumor,plate,letter,nail,eight,stay,otherHalf,moss,dismissed,dues,chair,space,unopened,twelve,wrongNote,justForNow,rooster,half,oil,duel,lady,refunds,wind,tobb];
 export const QUESTS=ALL.map(m=>m.QUEST);
 export const SCENES=ALL.flatMap(m=>m.SCENES);
 // id -> the answers it can have and the scene that asks. Same shape as CHOICES in js/data/lines/index.js.

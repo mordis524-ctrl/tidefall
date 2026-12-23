@@ -11,6 +11,7 @@ import {GUILDS,GUILD_ORDER} from '../../js/data/guilds.js';
 import {VOICES} from '../../js/data/voices.js';
 import {ENEMIES} from '../../js/data/enemies.js';
 import {CRESTS} from '../../js/quests/crests.js';
+import {FACTS} from '../../js/data/dungeons/checkroom.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),only=process.argv[2]||'';
 const LONGEST=220,BANNED=/\bferry|\bferryman|[\u{1F000}-\u{1FAFF}\u2600-\u27BF·]/iu;
@@ -47,7 +48,7 @@ function cond(w,at){for(const [k,v] of Object.entries(w||{})){
   if(k==='member')for(const g of [].concat(v))if(!GUILDS[g])fail(at+': no such guild '+g);
   if(k==='rank'&&!GUILDS[v[0]]?.ranks[v[1]])fail(at+': no such guild rank '+v);
   if(k==='picked'&&(!picks.has(v[0])||v[1]!==undefined&&!picks.get(v[0]).has(v[1])))fail(at+': nobody ever answers '+v);
-  if(k==='done'&&!picks.has(v))fail(at+': nothing sets done '+v);
+  if(k==='done'&&!picks.has(v)&&!Object.values(FACTS).includes(v))fail(at+': nothing sets done '+v);
   if(k==='seen'&&!THINGS[v])fail(at+': no such rare event '+v);
   if(k==='cls')for(const c of [].concat(v))if(!CLASSES.includes(c))fail(at+': no such class '+c);
   if(k==='not')cond(v,at);if(k==='any')v.forEach(x=>cond(x,at));}}
