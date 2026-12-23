@@ -1,3 +1,4 @@
+import { NEW } from './newLooks.js';
 // GRAPHICS: sRGB paints. Intensity scales emission, not the base pigment.
 // A piece's paint can be a key here or an object overriding any of these channels.
 export const PAINTS = {
@@ -53,6 +54,21 @@ ZONE_LOOKS.startIsland = {
   water: { ...PAINTS.tide }, ice: { ...PAINTS.rime },
   surface: { main:'#a58ab0', accent:'#ffd9a0', glow:'#fff0c4', intensity:.08 },
   verge: { main:'#2f9d70', accent:'#a5dd66', glow:'#fff7a8', intensity:.1 },
+  pieces: {},
+};
+
+// BELLWAKE VALE (switch valeGround): a late golden afternoon with cool violet shade. Before, the vale had no light of its own at all.
+if (NEW.valeGround) ZONE_LOOKS.bellwake = {
+  sky: { top:'#5a55c8', mid:'#f49ac8', horizon:'#ffcf8c', bottom:'#c98fc0', sunCol:'#ffe0a0' },
+  fog: { color:'#e7b0d2', density:.0085 },
+  sun: { color:'#ffdca4', strength:2.15, softness:2.4 },
+  fill: { sky:'#dfe4ff', ground:'#8a74c0', strength:1.12, bounce:'#ffd6a8', intensity:.26 },
+  grade: { shadows:'#5a4aa8', highlights:'#ffdc98', saturation:1.12, contrast:1.06 },
+  bloom:.26, ao:.5, rays:.07, wind:1,
+  actor: { glow:'#fff0b8', intensity:.8 },
+  water: { ...PAINTS.tide }, ice: { ...PAINTS.rime },
+  surface: { main:'#8f78a8', accent:'#ffd28f', glow:'#ffeaac', intensity:.1 },
+  verge: { main:'#2f8d62', accent:'#a4d65c', glow:'#fff393', intensity:.16 },
   pieces: {},
 };
 

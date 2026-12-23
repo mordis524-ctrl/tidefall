@@ -35,6 +35,7 @@ export const NEW = {
   bossClips: false,     // after a boss falls: a button that saves the fight as a video (js/share/clip.js)
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
+  valeGround: false,    // Bellwake: painted meadow and paths, its own light, groves with clearings (js/kit/groundStrokes.js, colors in js/data/valeGround.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
   petalWindow: true,     // on by the owner's word (Dec 23). Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
