@@ -6,6 +6,7 @@ import { NEW } from '../data/newLooks.js';
 const OVER8 = ['next', 'leftBehind'];   // these are on without the switch
 import { INK, createPaint, paintSamplesOf } from '../fx/paintKit.js';
 import { dimDrops } from '../rares/rareLooks.js';
+import { COAST, createCoastLooks } from './coastLooks.js';   // LAND
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // the copy you leave behind: your own armor in deep sea light with a bright edge. The edge light is one small round picture (a matcap)
@@ -117,9 +118,10 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
     parade(p,o){const inks=[INK.rose,INK.gold,INK.mint,INK.sea,INK.violet],life=o.seconds+.25,at=(k,i)=>{const q=!o.ref||o.ref.dead?p:o.ref.g.position,b=k*9-i*.62,R=1.55*(1+.3*((o.ref?.def?.size||1)-1));return [q.x+sin(b)*R,Y(q,.75+.32*Math.abs(sin(k*30+i))),q.z+cos(b)*R];};
       pieces(25,life,(put,k,t)=>{const e=min(1,k*8)*min(1,(1-k)*7),row=[0,1,2,3,4].map(i=>[at(k,i),i]).sort((a,b)=>a[0][2]-b[0][2]);for(const [c,i] of row){put('glow',...c,1.7,1.7,inks[i],{a:.4*e,glow:1});for(let j=1;j<3;j++){const d=at(k-.03*j,i+.1*j);put('star',d[0],d[1]-.1,d[2],.24/j+.06,.24/j+.06,inks[i],{a:e,rot:t*4});}put('lantern',...c,.74,.9,inks[i],{a:e*2,rot:.22*sin(k*30+i)});}});}
   };
+  Object.assign(S,createCoastLooks({player,groundY,addFx,play,glowTex}));   // LAND: the Redmoon weapons
   let isMarked=()=>true;
   return {
-    show(kind,p,o={}){if(NEW.markLooks||OVER8.includes(kind))S[kind]?.({x:p.x,z:p.z,...(p.yaw!=null?{yaw:p.yaw}:{})},o);},
+    show(kind,p,o={}){if(NEW.markLooks||OVER8.includes(kind)||COAST.has(kind))S[kind]?.({x:p.x,z:p.z,...(p.yaw!=null?{yaw:p.yaw}:{})},o);},
     watch(f){isMarked=f;},
     dim(){if(NEW.markLooks)dimDrops();},
     // one of each paint for the loading screen (js/game/warmFight.js)

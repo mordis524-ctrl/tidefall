@@ -1,0 +1,26 @@
+// /home/claude/work/turn.sh node tower.mjs "<query>" <pictures' prefix> <steps.js>    the real game, its clock stepped by hand, only asked-for frames drawn; then it closes
+// steps.js = a list [[name or null, `js`], ...]: null = no picture. In the page: run(seconds, each?) until(fn, max) go(x, z) walk(x, z) at() T say() skip() pick(n) button() use()
+import { createRequire } from 'module'; const require = createRequire('/home/claude/cdn/'); const { chromium } = require('playwright-core'); import fs from 'fs';
+const [q, pre, file] = process.argv.slice(2), steps = eval(fs.readFileSync(file, 'utf8')), T0 = Date.now(); let bad = [], p; const fp = 8795, secs = () => ((Date.now() - T0) / 1000).toFixed(0) + 's';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--disable-background-networking', '--disable-component-update'] });
+p = await b.newPage({ viewport: { width: 1120, height: 630 } }); p.setDefaultTimeout(240000);
+p.on('pageerror', e => bad.push('ERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' ').replace(/http:\/\/127.0.0.1:\d+\//g, ''))); p.on('console', m => ['error', 'warning'].includes(m.type()) && bad.push(m.type() + ' ' + m.text().slice(0, 400)));
+await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: '/home/claude/cdn/node_modules/three/' + r.request().url().split('three@0.170.0/')[1].split('?')[0], contentType: 'text/javascript' }));
+await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+await p.route('**/js/game/start.js*', async r => { const f = await r.fetch(); let t = await f.text(); const a = t; t = t.replace(/clock\.getDelta\(\)/, '(globalThis.__dt??clock.getDelta())').replace(/^function frame\(/m, 'globalThis.__frame=(...a)=>frame(...a);\nfunction frame(').replace(/if\(!hidden\)requestAnimationFrame\(frame\);\}/, 'if(!hidden&&!globalThis.__held)requestAnimationFrame(frame);}'); if (a === t || !t.includes('__dt') || !t.includes('__held')) console.log('PATCH NO LONGER FITS'); r.fulfill({ response: f, body: t }); });
+p.on('crash', () => { console.log('page crashed'); process.exit(1); }); process.on('SIGTERM', async () => { console.log('out of time'); show(); await b.close(); process.exit(1); });
+const show = () => { const l = [...new Set(bad)].filter(x => !/fonts\.g|ERR_FAILED|GPU stall|GL Driver|404|parameter 'color'/.test(x)).slice(0, 12); console.log(l.join('\n') || 'no page errors'); };
+try { await p.goto(`http://127.0.0.1:${fp}/${q}`, { waitUntil: 'load' }); await p.waitForFunction('globalThis.tfLand&&!document.getElementById("load")', null, { polling: 700 });
+  await p.evaluate(async () => {
+    const m = await import('/js/game/index.js'); globalThis.G = m.G; globalThis.game = m; globalThis.__held = true; const tick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+    const one = () => { globalThis.__dt = 1 / 30; __frame(0, true); }; globalThis.run = async (s, each) => { let n = 0; for (let t = 0; t < s; t += 1 / 30) { one(); each?.(t); if (++n % 6 === 0) await tick(); } };
+    globalThis.until = async (f, max = 20) => { for (let t = 0, n = 0; t < max; t += 1 / 30, n++) { if (f()) return +t.toFixed(1); one(); await (n % 3 ? tick() : new Promise(r => setTimeout(r, 4))); } return 'timeout'; };
+    const R = () => tfLand.rooms.here || { x: 0, z: 0 }; globalThis.go = (x, z) => { tfLand.player.position.set(R().x + x, 0, R().z + z); }; Object.defineProperty(globalThis, 'T', { get: () => tfLand.tower?.cur, configurable: true });
+    globalThis.at = () => [+(tfLand.player.position.x - R().x).toFixed(2), +(tfLand.player.position.z - R().z).toFixed(2)]; globalThis.walk = async (x, z, max = 8) => { m.moveTo.set(R().x + x, 0, R().z + z); G.moving = true; tfLand.st.target = null; return until(() => !G.moving || Math.hypot(at()[0] - x, at()[1] - z) < .25, max); };
+    globalThis.talk = () => tfLand.story.quests.talk; globalThis.say = () => talk().state; globalThis.skip = async (max = 40) => { for (let i = 0; i < max && talk().on; i++) { const a = talk().state.answers; if (a.length) return a; talk().next(); await run(.1); } return talk().on ? talk().state.answers : null; }; globalThis.pick = async n => { if (!talk().state?.answers.length) await skip(); talk().pick(n); await run(.7); return talk().state?.scene || 'over'; };
+    globalThis.button = () => { const e = document.getElementById('doorAsk'); return e.hidden ? null : e.textContent; }; globalThis.use = () => tfLand.rooms.use(); globalThis.st = tfLand.st; await run(.2);
+    globalThis.__shot = async () => { globalThis.__dt = 0; for (let i = 0; i < 2; i++) __frame(0, false); await new Promise(r => setTimeout(r, 30)); };
+  });
+console.log('loaded', secs());
+for (const [name, js] of steps) { const v = await p.evaluate(`(async()=>{${js}})()`).catch(e => 'EVAL ' + e.message.slice(0, 500)); console.log(name || '-', JSON.stringify(v), secs()); if (name) { await p.evaluate('__shot()'); await p.screenshot({ path: pre + name + '.jpg', type: 'jpeg', quality: 86, animations: 'disabled' }); } }
+} catch (e) { console.log('FAILED', e.message.slice(0, 400)); } show(); await b.close(); process.exit(0);

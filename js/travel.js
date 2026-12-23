@@ -9,6 +9,7 @@ import { DEFAULT_TIER } from './data/scaling.js';
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
 import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
+import { open as landOpen } from './land/gate.js';   // LAND:
 import { carryScheme } from './controls/scheme.js';   // WASD:
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
@@ -18,7 +19,7 @@ export const DESTINATIONS=[
   VALE_ROUTE,...DOORS // OPENWORLD: lamps replace the old Captain gate
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
-export const zoneForHero=h=>destinationOf(h?.zone)?.id||TOWN_ID;
+export const zoneForHero=h=>landOpen?'redmoon'/* LAND: only the test link leads there for now */:destinationOf(h?.zone)?.id||TOWN_ID;
 export function isUnlocked(id,h){
   return id===TOWN_ID||id===VALE_ROUTE.id||reachable(h,id); // OPENWORLD: hero-specific
 }
