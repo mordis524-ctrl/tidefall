@@ -36,6 +36,8 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
   function schedule(i, start, warn, lava) { const k = tiles[i]; k.warnAt = start; k.lavaAt = start + warn; k.until = start + warn + lava; }
   // mark tile i safe (cyan) from `start` for `time` seconds (Cataclysm)
   function markSafe(i, start, time) { const k = tiles[i]; k.safeAt = start; k.safeUntil = start + time; }
+  // light tile i for a moment without any danger (js/boss/acts/forgeTyrant.js)
+  function glow(i, start, time) { const k = tiles[i]; k.glowAt = start; k.glowUntil = start + time; }
   const now = () => t;
   function tileAt(x, z) {
     let best = -1, bd = r * .9;
@@ -53,7 +55,8 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
       let state = 'idle';
       if (k.until > t && k.warnAt <= t) state = t >= k.lavaAt ? 'lava' : 'warn';
       else if (k.safeUntil > t && k.safeAt <= t) state = 'safe';
-      if (k.until > t || k.safeUntil > t) any++;
+      else if (k.glowUntil > t && k.glowAt <= t) state = 'lava';   // only light, it doesn't burn (his entrance)
+      if (k.until > t || k.safeUntil > t || k.glowUntil > t) any++;
       pose.position.set(k.x, y, k.z); pose.rotation.set(0, 0, 0);
       const flick = .5 + .5 * Math.sin(t * 9 + i * 1.7);
       if (state === 'idle') { pose.scale.setScalar(.0001); pose.updateMatrix(); fill.setMatrixAt(i, pose.matrix); }
@@ -79,7 +82,7 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
     if (ink.instanceColor) ink.instanceColor.needsUpdate = true;
     if (rim.instanceColor) rim.instanceColor.needsUpdate = true;
   }
-  function clear() { for (const k of tiles) k.until = k.safeUntil = 0; }
+  function clear() { for (const k of tiles) k.until = k.safeUntil = k.glowUntil = 0; }
   function dispose() { scene.remove(fill, ink, rim); fill.dispose(); ink.dispose(); rim.dispose(); }
-  return { tiles, schedule, markSafe, tileAt, isLava, update, clear, dispose, now, radius: r };
+  return { tiles, glow, schedule, markSafe, tileAt, isLava, update, clear, dispose, now, radius: r };
 }

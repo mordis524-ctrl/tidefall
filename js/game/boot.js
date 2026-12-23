@@ -13,7 +13,7 @@ import { CLASSES } from '../data/classes.js';
 import { loadout } from '../skills.js';
 import { MAX_LEVEL, tierOf } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BOSS_TEST, BRAINS, G, GRIP, IS_TOWN, LAB, PARAMS, POSE, TIER, applyHero, bossType, cast, clearAim, enemies, 
+import { bossScene, BOSS_TEST, BRAINS, G, GRIP, IS_TOWN, LAB, PARAMS, POSE, TIER, applyHero, bossType, cast, clearAim, enemies, 
   heroModel, labDummies, playSaved, player, recalc, resetBoss, restartRun, revealTreasure, setBarIcons, spawnBoss, st, testGear, 
   toast } from './index.js';
 
@@ -33,6 +33,7 @@ else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAM
   if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
     globalThis.tfBossTest={brain,st,player};   // for automated checks
     if(brain)openBossTestPanel({name:BOSS_KITS[type].name,kit:BOSS_KITS[type],test:()=>brain.test,god:on=>{G.godMode=on;},
+      scene:bossScene.on?what=>bossScene.show(what):null,   // BOSS SCENES
       respawn:()=>{resetBoss();player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;spawnBoss();}});
     else toast('No boss test panel for '+type+' yet (only the Ice Giant has one)');}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.

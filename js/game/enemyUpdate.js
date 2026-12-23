@@ -7,18 +7,20 @@ import { ZONE, collide, edgeDist, groundY, walkable } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { calmStep } from '../bellwake/calm.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, arrows, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
+import { BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
   updAim } from './index.js';
 
 // One frame of every enemy: fade in and out, who it goes for, its brain, crowding, walls, facing, attack pose, health bar.
 export function updateEnemies(dt){const pp=player.position;
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
     if(comeAndGo(e,i,dt))continue;
+    if(e.staged||e.dying)continue;   // BOSS SCENES: js/boss/entrance.js moves him
     e.stun=Math.max(0,e.stun-dt);e.flinch=Math.max(0,(e.flinch||0)-dt);e.firm=Math.max(0,(e.firm||0)-dt);/* HITFEEL */e.atk=Math.max(0,e.atk-dt);
     if(e.lure&&(e.lure.t-=dt)<=0)e.lure=null;   // TIDEMARKS: it goes for a copy or a wink of light
     const mt=e.lure?{x:e.lure.x,z:e.lure.z,decoy:true}:minions.aggro(e,dt)||(coop.host?coop.prey(e,dt):null),air=mt?.friend?mt.jump:st.jump,dx=(mt?mt.x:pp.x)-g.position.x,dz=(mt?mt.z:pp.z)-g.position.z,d=Math.hypot(dx,dz);   // MINIONS: mt = the minion it goes for (null = hero)   // CO-OP: or the friend; air = that hero is in the middle of a jump
     const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
     const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
+    if(!df.boss&&!df.ranged)windUp(e,d,dt);   // FAIR FIGHTS: how long its weapon has been up
     if(G.vale&&e.valeThink)mvF=e.valeThink(p,dt);
     else if(e.calm)mvF=calmStep(e,p,dt,pp,G.t);   // LIVING CAMPS (js/bellwake/calm.js)
     else if(df.boss){mvF=BRAINS[e.type]?BRAINS[e.type].think(e,d,dx,dz,p,dt):bossThink(e,d,dx,dz,p,dt);}
@@ -26,10 +28,10 @@ export function updateEnemies(dt){const pp=player.position;
     else if(e.stun<=0&&!air){
       if(df.ranged){
         if(e.aim>0){e.aim-=dt;updAim(e);if(e.aim<=0)fireArrow(e);}
-        else if(d>df.range){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
+        else if(d>df.range||(d>2.5&&e.atk<=0&&!mayStart(e))){/* FAIR FIGHTS: off the hero's screen it comes closer first */p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
         else if(d<df.range-3.5){p.x-=dx/d*e.spd*.7*dt;p.z-=dz/d*e.spd*.7*dt;mvF=true;}
         else if(e.atk<=0)startAim(e);}
-      else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
+      else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0&&ready(e)){e.up=0;e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
     else if(e.aim>0){e.aim=0;clearAim(e);}
     e.mv=mvF;
     for(const o of enemies){if(o===e||o.dead)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=.4*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}

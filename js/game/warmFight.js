@@ -7,13 +7,13 @@ import { ENEMIES } from '../data/enemies.js';
 import { NEW, allFor } from '../data/newLooks.js';
 import { NAMED_MODELS } from '../preloadFoes.js';
 import { MODELS, needModel, spawnModel } from '../models.js';
-import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
+import { modelOf, bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
 import { SHOTS, makeShot } from '../fx/enemyShots.js';
 import { warmUltimates } from '../fx/ultimates.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
-import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, lens, markLooks, visuals, warmSplash } from './index.js';
+import { bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, lens, markLooks, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -31,7 +31,7 @@ function wanted() {
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.openVale ? NAMED_MODELS : [];
-let state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null;
+let acts = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
@@ -58,7 +58,8 @@ export function warmFight() {
     }
     const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
     // far under the floor: drawn, never seen
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(),...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
+    let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(bossType(), ENEMIES[bossType()])) bossMdl ??= m; }); acts = bossScene.warm(bossType(), bossMdl, ENEMIES[bossType()]);   // BOSS SCENES
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples()) visuals.play(id, { origin: at });
@@ -69,6 +70,7 @@ export function warmFight() {
     state = 'shown'; warmed = all; return false;
   }
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
+  if (acts) { acts.done(); acts = null; }
   if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }
   clear(); clear = null; blade?.(); blade = null; state = 'done'; return true;
 }

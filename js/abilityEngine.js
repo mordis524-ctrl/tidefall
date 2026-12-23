@@ -51,7 +51,7 @@ export function createAbilityEngine(world) {
         if (p.hits.has(t.ref) || Math.hypot(t.x - p.x, t.z - p.z) > p.r + t.r) continue;
         p.hits.add(t.ref);
         if (!p.pierce) { burst(p, t.ref); p.done = true; break; }
-        world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0, a.weight);
+        world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0, a.weight, a.id);
         if (p.hits.size === 1) world.feel?.(a.weight, t.x, t.z);
         world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
         if (--p.left <= 0) { p.done = true; break; }
@@ -68,10 +68,10 @@ export function createAbilityEngine(world) {
     world.look(a.look?.impact, { x: p.x, z: p.z, level: c.level, overrides: R ? { radius: R } : {} });
     world.sound(a.look?.impactSound ?? 'slam');
     const touched = [];
-    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0, a.weight, a.basic); touched.push(direct); }
+    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0, a.weight, a.id, a.basic); touched.push(direct); }
     if (R > 0) for (const t of world.targets()) {
       if (t.ref === direct || Math.hypot(t.x - p.x, t.z - p.z) > R + t.r) continue;
-      world.hit(t.ref, c.dmg * (a.splashDamageMultiplier ?? .5), { x: p.x, z: p.z }, a.knockback ?? 2, 0, a.weight);
+      world.hit(t.ref, c.dmg * (a.splashDamageMultiplier ?? .5), { x: p.x, z: p.z }, a.knockback ?? 2, 0, a.weight, a.id);
       touched.push(t.ref);
     }
     if (touched.length) world.feel?.(a.weight, p.x, p.z);
@@ -84,7 +84,7 @@ export function createAbilityEngine(world) {
     live.push({ update: dt => {
       if (!world.alive(ref)) return true;
       left -= dt; tick -= dt;
-      if (tick <= 0) { tick += every; world.hit(ref, per, null, 0, 0, 'none'); }
+      if (tick <= 0) { tick += every; world.hit(ref, per, null, 0, 0, 'none', a.id); }
       return left <= 0;
     }, stop() {} });
   }
@@ -94,7 +94,7 @@ export function createAbilityEngine(world) {
     let n = 0;
     for (const t of world.targets()) {
       if (Math.hypot(t.x - x, t.z - z) > R + t.r) continue;
-      world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0, a.weight);
+      world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0, a.weight, a.id);
       if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds, a.quiet);
       world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
       n++;
@@ -189,7 +189,7 @@ export function createAbilityEngine(world) {
         const dx = t.x - c.x, dz = t.z - c.z;
         if (Math.hypot(dx, dz) > a.rangeM + t.r) continue;
         if ((dx || dz) && Math.cos(Math.atan2(dx, dz) - facing) < edge) continue;
-        world.hit(t.ref, c.dmg * a.damageMultiplierPerHit, c, 0, 0, hits + 1 >= a.hits ? a.weight : 'light'); felt = true;   // the last cut lands hardest
+        world.hit(t.ref, c.dmg * a.damageMultiplierPerHit, c, 0, 0, hits + 1 >= a.hits ? a.weight : 'light', a.id); felt = true;   // the last cut lands hardest
       }
       if (felt && hits + 1 >= a.hits) world.feel?.(a.weight, c.x, c.z);
       return ++hits >= a.hits;

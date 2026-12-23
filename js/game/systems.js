@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { createAbilityEngine } from '../abilityEngine.js';
 import { createMinions } from '../minions/minions.js';
 import { MODELS, spawnModel } from '../models.js';
+import { abilityKind, bossTakes } from '../data/bossRules.js';
 import { collide, groundY, walkable } from '../world.js';
 import { createMarkCombat } from '../items/markCombat.js';
 import { glowTex } from '../core.js';
@@ -24,7 +25,7 @@ import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageE
 export const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
   alive:e=>!e.dead,
-  hit:(e,amt,from,kb,stun,weight='light',basic)=>{const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight);return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
+  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
   ended:(a,refs)=>lastCut(a,refs),   // ULTIMATES: Nightfall
   solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
@@ -45,14 +46,15 @@ function slowEnemy(e,f,sec,quiet){if(coop.guest)coop.tellFoe('slow',e,f,sec);e.b
 export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
   engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
   sfx:n=>{sfx(n);share.sound(n);},burst:(...a)=>{burst(...a);share.burst(...a);},num,minions,companion,
+  takes:e=>e.def?.boss?bossTakes(e.type,'hit'):1,
   bled:(e,amt)=>{if(coop.guest)coop.sendHit(e,amt,null,0);},pulls:(...a)=>coop.guest&&coop.drag(...a)});   // CO-OP: the host owns health and places, so the guest's bleed and Cyclone go there
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 export const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
   alive:e=>!e.dead,slowed:e=>e.slowT>0,
-  hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
-  push:(e,amt,from,force)=>damageEnemy(e,amt,new THREE.Vector3(from.x,0,from.z),e.def?.boss?0:force,0,true),
+  hit:(e,amt,kind)=>damageEnemy(e,amt,null,0,0,true,null,'none',kind),
+  push:(e,amt,from,force,kind)=>damageEnemy(e,amt,new THREE.Vector3(from.x,0,from.z),e.def?.boss?0:force,0,true,null,'none',kind),
   soul:()=>G.hero?.souls?.altar?.boss||null,helpers:n=>minions.shieldAll(n,6),
   verse:id=>{if(!G.hero||!learnVerse(G.hero,id))return;G.saveSoon=true;sfx('lootRare');banner('A second verse','victory',3);setTimeout(()=>toast('Your boss soul knows this word. The rest of '+STONEWORDS[id].name+' is in your Stonewords book.'),900);},
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing

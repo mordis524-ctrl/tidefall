@@ -11,6 +11,11 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   const rooms = layout.rooms, gates = layout.gates, last = rooms.length - 1, before = last;   // rooms before the boss
   const party = () => hooks.party?.() || [hooks.heroPos()], tell = (...a) => hooks.tell?.(...a);
   let cur = 0, state = [], gateOpen = [], wait = 0, spawnT = 0, queue = [], wave = -1, waveT = 0, chest = null, bossT = -1, lastGood = null;
+  // BOSS DOOR: hooks.door (js/game/bossScene.js) = the last gate is the boss door. It opens when everyone stands at it, as a scene.
+  let doorFree = false, opening = false, cut = false, told = false;
+  const D = hooks.door, freeDoor = quiet => { doorFree = true; D.ready(true); looks.hideGate(last - 1, true); if (!quiet) { looks.cleared(last - 1); hooks.sfx('doorReady'); } };
+  function openDoor() { if (opening) return; opening = true; cut = false; if (!hooks.follows) tell('door'); D.open(() => { cut = true; goIn(); }); }
+  function goIn() { if (!cut || (hooks.follows && !told)) return; opening = cut = told = false; doorFree = false; lastGood = null; looks.hideGate(last - 1, false); enter(last); if (!hooks.follows) tell('enter', last); const c = rooms[last].c; hooks.teleport(c[0], c[1] - 4, Math.PI); }
 
   // ---------- gates (colliders are a row of circles across the corridor, so any angle works) ----------
   const gateCircles = gates.map(g => { const out = []; for (let s = -g.w / 2 - .7; s <= g.w / 2 + .71; s += .7) out.push({ x: g.x + g.nx * s, z: g.z + g.nz * s, r: .5 }); return out; });
@@ -38,7 +43,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
       chest.col = { x: chest.x, z: chest.z, r: .85 }; colliders.push(chest.col);   // solid: you walk up to it, not into it
       looks.chest(chest.x, chest.z, Math.atan2(-R.toNext[0], -R.toNext[1]));
     } else if (R.type === 'boss') {
-      hooks.banner(label(i), '', 2.6); bossT = 2.4;
+      if (D) bossT = .02; else { hooks.banner(label(i), '', 2.6); bossT = 2.4; }
     } else {
       const elite = R.type === 'elite';
       hooks.banner(label(i), '', elite ? 2.6 : 1.8);
@@ -49,9 +54,10 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   }
   function cleared(i) {
     state[i] = 'cleared'; queue = []; wave = -1;
-    setGate(i, true); setGate(i - 1, true);
+    if (D && i === last - 1) freeDoor(); else setGate(i, true);
+    setGate(i - 1, true);
     hooks.banner(rooms[i].type === 'elite' ? 'Elites defeated!' : 'Room cleared', '', 1.6);
-    looks.cleared(i);
+    if (!(D && i === last - 1)) looks.cleared(i);
     progress();
   }
   function startWave(i, w) {
@@ -74,7 +80,11 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   function update(dt) {
     const all = party();
     // walking into the next room (well inside its floor, past the gate)
-    for (let i = cur + 1; i <= Math.min(last, cur + 1); i++) {
+    if (D && cur === last - 1 && doorFree && !opening && !hooks.follows) {
+      const here = all.filter(h => D.near(h));
+      if (all.length && here.length === all.length && !hooks.hold?.(here)) openDoor(); else if (here.length) hooks.waiting?.(here, dt);
+    }
+    if (!(D && cur === last - 1)) for (let i = cur + 1; i <= Math.min(last, cur + 1); i++) {
       if (state[i] !== 'ahead' || (state[cur] !== 'cleared' && rooms[cur].type !== 'treasure')) continue;
       if (rooms[cur].type === 'treasure' && !gateOpen[cur]) continue;
       const P = rooms[i].poly || arena;
@@ -108,11 +118,12 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     chest.open = true; state[cur] = 'cleared';
     looks.chestOpen(); hooks.sfx('chestOpen');
     hooks.treasure(R, chest.x, chest.z);
-    setTimeout(() => { if (rooms[cur] === R) { setGate(cur, true); looks.cleared(cur); hooks.banner(`The way to ${hooks.bossName?.() || 'the boss'} is open`, '', 2); progress(); } }, 1400);
+    setTimeout(() => { if (rooms[cur] === R) { if (D && cur === last - 1) freeDoor(); else { setGate(cur, true); looks.cleared(cur); } hooks.banner(`The way to ${hooks.bossName?.() || 'the boss'} is open`, '', 2); progress(); } }, 1400);
   }
   // CO-OP: the host's director said this happened
   function follow(what, v) {
-    if (what === 'enter') enter(v); else if (what === 'cleared') cleared(v); else if (what === 'chest') openChest(); else if (what === 'say') hooks.toast(v);
+    if (what === 'door') openDoor(); else if (what === 'enter' && D && v === last) { told = true; if (!opening) { opening = true; cut = true; } goIn(); }
+    else if (what === 'enter') enter(v); else if (what === 'cleared') cleared(v); else if (what === 'chest') openChest(); else if (what === 'say') hooks.toast(v);
   }
   // Keep the hero on the open side of every closed gate (also stops a jump or dodge through one).
   function constrain(p) {
@@ -135,11 +146,14 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
   }
 
   // Start (or restart) the run at room i (0-based): earlier rooms count as cleared, the hero stands at its door.
-  function start(i = 0) {
-    i = Math.max(0, Math.min(last, i));
+  // The boss room with a door: you start outside it. o.wait = it opens when you walk up to it, o.inside = no door (a friend who comes back)
+  function start(i = 0, o = {}) {
+    i = Math.max(0, Math.min(last, i)); opening = cut = told = doorFree = false;
+    const door = D && i === last && !o.inside; if (D) { looks.hideGate(last - 1, i < last || door); if (i < last || door) D.ready(false); else D.hide(); }
     state = rooms.map((_, k) => k < i ? 'cleared' : 'ahead'); gateOpen = gates.map(() => null);
     for (let k = 0; k < gates.length; k++) setGate(k, k < i - 1, true);
     looks.reset(); if (chest?.col && colliders.includes(chest.col)) colliders.splice(colliders.indexOf(chest.col), 1); chest = null; bossT = -1; queue = []; wave = -1; lastGood = null;
+    if (door) { cur = last - 1; state[cur] = 'cleared'; hooks.setWave(rooms[last].def.level || last + 1); const [x, z] = D.outside(); hooks.teleport(x, z, D.yaw()); freeDoor(true); progress(); if (!o.wait) openDoor(); return; }
     const R = rooms[i], [x, z] = R.entry || [R.c[0], R.c[1] - 4];
     hooks.teleport(x, z, R.toNext ? Math.atan2(R.toNext[0], R.toNext[1]) : Math.PI);
     if (i === 0) { looks.arrive(x, z); hooks.banner(run.name, '', 2); setTimeout(() => { if (cur === 0 && state[0] === 'active' && wave < 0) hooks.banner(label(0), '', 1.8); }, 2100); enter(0, true); wait = 2.6; }

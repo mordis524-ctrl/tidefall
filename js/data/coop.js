@@ -1,7 +1,7 @@
 // CO-OP TEST: every number, color and line of text for two players (rules in js/coop/ and js/game/coop*.js).
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
-  build: 5,                 // both players must have the same number: raise it when messages or numbers here change
+  build: 6,                 // both players must have the same number: raise it when messages or numbers here change
   zone: 'drownedKeep',
   cls: 'warrior', level: 1, potions: 3,
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart

@@ -11,7 +11,7 @@ export function createSoulPowers(ctx) {
   const ghosts = [], chunks = [], balls = [];
   let heat = 0, heatGlow = null, guard = 0;   // guard = seconds of Undying Tide protection left
   const alive = () => enemies.filter(e => !e.dead && e.spawn >= 1);
-  const hitEnemy = (e, amt, from, kb = 0, stun = 0) => ctx.damageEnemy(e, Math.max(1, Math.round(amt)), from, kb, stun, true);
+  const hitEnemy = (e, amt, from, kb = 0, stun = 0, kind = 'hit') => ctx.damageEnemy(e, Math.max(1, Math.round(amt)), from, kb, stun, true, null, 'none', kind);
   const slowEnemy = (e, f, sec) => { if (e.def?.boss) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, sec); e.spd = e.baseSpd * (1 - f); };
   const nearest = (p, r) => { let best = null, bd = r; for (const e of alive()) { const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (d < bd) { bd = d; best = e; } } return best; };
   const area = (x, z, r, fn) => { for (const e of alive()) if (Math.hypot(e.g.position.x - x, e.g.position.z - z) < r + .4 * (e.def?.size || 1)) fn(e); };
@@ -50,7 +50,7 @@ export function createSoulPowers(ctx) {
     const pp = player.position; cd.frostBurst = P.cooldown; sfx('freeze');
     ringFx(pp.x, pp.z, .4, P.radius, new THREE.Color(.45, 1.1, 1.5), .5, groundY(pp.x, pp.z) + .12);
     burst(pp.x, 1, pp.z, new THREE.Color(.6, 1.3, 1.6), 20);
-    area(pp.x, pp.z, P.radius, e => { hitEnemy(e, st.dmg * P.damage * P.mul, pp, 2); slowEnemy(e, P.slow, P.slowSeconds); });
+    area(pp.x, pp.z, P.radius, e => { hitEnemy(e, st.dmg * P.damage * P.mul, pp, 2, 0, 'frost'); slowEnemy(e, P.slow, P.slowSeconds); });
   }
 
   // ---------- Ghost Cannon Salvo ----------
@@ -106,7 +106,7 @@ export function createSoulPowers(ctx) {
       const y = groundY(c.x, c.z), up = Math.min(1, c.t * 6), end = Math.max(0, (c.t - P.life + .4) / .4);
       c.m.position.y = y - .8 + up * 1.15 - end * .9; c.m.material.opacity = .92 * (1 - end);
       if (c.t >= P.life) { burst(c.x, .4, c.z, new THREE.Color(.7, 1.3, 1.6), 6); scene.remove(c.m); c.m.material.dispose(); chunks.splice(i, 1); continue; }
-      if (c.tick <= 0) { c.tick = P.tick; area(c.x, c.z, P.radius * .6, e => { hitEnemy(e, st.dmg * P.damage * P.mul, null); slowEnemy(e, P.slow, 1); }); }
+      if (c.tick <= 0) { c.tick = P.tick; area(c.x, c.z, P.radius * .6, e => { hitEnemy(e, st.dmg * P.damage * P.mul, null, 0, 0, 'frost'); slowEnemy(e, P.slow, 1); }); }
     }
   }
 
@@ -120,7 +120,7 @@ export function createSoulPowers(ctx) {
     ringFx(pp.x, pp.z, .4, P.radius, new THREE.Color(1.6, .7, .2), .5, y + .12);
     ringFx(pp.x, pp.z, .2, P.radius * .7, new THREE.Color(1.5, 1.1, .4), .4, y + .14);
     burst(pp.x, 1, pp.z, new THREE.Color(1.6, .6, .15), 28);
-    area(pp.x, pp.z, P.radius, e => hitEnemy(e, st.dmg * P.damage * P.mul, pp, 3));
+    area(pp.x, pp.z, P.radius, e => hitEnemy(e, st.dmg * P.damage * P.mul, pp, 3, 0, 'burn'));
   }
 
   // ---------- hooks (main.js calls these through createSouls) ----------
