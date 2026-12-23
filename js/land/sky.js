@@ -93,6 +93,9 @@ function bigMoon(L,dir){
         float fine=fb(n*7.+3.),veins=smoothstep(.06,0.,abs(fb(n*3.4+8.)-.5))*.5;
         float cr=pit(q,vec2(.42,-.46),.16)+pit(q,vec2(-.1,-.66),.11)+pit(q,vec2(.6,.2),.1)+pit(q,vec2(-.6,-.24),.14)+pit(q,vec2(.1,.04),.08)+pit(q,vec2(.22,.62),.09)+pit(q,vec2(-.4,.52),.07);
         vec3 m=mix(c_face,c_seas,sea*.88);m*=.78+.44*fine;m+=c_rim*(cr*.10+veins*.16*(1.-sea));m=mix(m,c_rim,pow(1.-z,3.)*.55);m*=1.05;
+        // THE GROOVE: a rope has held her for a hundred years and worn itself in. The rope lies in it, thin and bright.
+        float g0=dot(n,normalize(vec3(.38,.86,-.34)))-.10+.006*sin(vP.x*9.);float worn=exp(-g0*g0/.0016),lip=exp(-pow(abs(g0)-.062,2.)/.00016);
+        m=mix(m,c_seas*.34,worn*.78);m+=c_rim*lip*.26;float cord=smoothstep(.0135,.007,abs(g0));m=mix(m,mix(vec3(.55,.02,.10),vec3(1.,.42,.36),.5+.5*sin((vP.x*.93-vP.y*.36)*62.+g0*160.)),cord);
         float o=max(r-1.,0.),fade=smoothstep(${S}.,1.5,r);vec3 g=c_glow*(exp(-o*5.)*.42+exp(-o*1.5)*.17);
         gl_FragColor=vec4(clamp(mix(g*fade,m,disc),0.,3.),disc);}`});
   const o=new T.Mesh(new T.PlaneGeometry(R*S*2,R*S*2),m);o.position.copy(dir).multiplyScalar(FAR*.97);o.lookAt(0,0,0);o.renderOrder=-27;o.frustumCulled=false;return o;
@@ -146,6 +149,20 @@ function brokenRing(L,moon,time){
       else{float a=pow(max(1.-length(q),0.),2.2)*(.75+.25*sin(time*1.7+vK.x*30.));gl_FragColor=vec4(lamp*a*1.15,1.);}}`});
   const lights=new T.Mesh(lg,lm);lights.frustumCulled=false;lights.renderOrder=-25;
   const o=new T.Group();o.add(rocks,lights);return o;
+}
+// THE ROPE that holds the moon: from a place in the land (true height) up to her side. Drawn thick enough to see from anywhere.
+export function moonRope(L,sky,from){
+  const a=from.clone(),far=aim(L.moon.yaw,L.moon.up+L.moon.size*.40).multiplyScalar(520),N=90,P=[],A=[],I=[];
+  for(let i=0;i<=N;i++){const t=i/N;for(let k=0;k<2;k++){P.push(a.x,a.y,a.z);A.push(t,k?1:-1);}if(i<N){const b=i*2;I.push(b,b+1,b+2,b+1,b+3,b+2);}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('at',new T.Float32BufferAttribute(A,2));g.setIndex(I);
+  const time={value:0},eye={value:new T.Vector3()},m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,defines:{TF_TRUE:''},uniforms:{time,eye,far:{value:far},pull:{value:0},red:{value:col('#e01f3d')},lit:{value:col('#ff9a7c')}},
+    vertexShader:`attribute vec2 at;uniform float time,pull;uniform vec3 far,eye;varying vec2 vA;varying float vD;
+      vec3 way(float t){float s=t*t;vec3 p=mix(position,eye+far,s);float slack=sin(3.14159*s)*(1.-pull);p.y-=slack*7.;p.x+=slack*sin(time*.45+s*5.)*2.2;return p;}
+      void main(){vA=vec2(at.x*at.x*520.,at.y);vec3 p=(modelMatrix*vec4(way(at.x),1.)).xyz,q=(modelMatrix*vec4(way(at.x+.012),1.)).xyz,v=cameraPosition-p;vD=length(v);
+        vec3 side=normalize(cross(q-p,v));p+=side*at.y*max(.20,vD*.0021);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    fragmentShader:`uniform vec3 red,lit;varying vec2 vA;varying float vD;void main(){float twist=.5+.5*sin(vA.x*5.5+vA.y*2.6);vec3 c=mix(red*.55,lit,twist*(1.-.55*abs(vA.y)));gl_FragColor=vec4(mix(c,red*1.15,smoothstep(40.,160.,vD)),smoothstep(1.,.75,abs(vA.y)));}`});
+  const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=4;o.name='moonRope';
+  return {root:o,update(t,camera,pull=0){time.value=t;eye.value.copy(camera.position);if(o.parent)o.parent.worldToLocal(eye.value);m.uniforms.pull.value=pull;}};
 }
 // createSky(renderer, look) -> {root, update(t, camera), texture, moon}. root follows the camera.
 export function createSky(renderer,L){
