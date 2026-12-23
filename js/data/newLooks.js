@@ -28,10 +28,15 @@ export const NEW = {
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
   // places
-  groveTree: false,     // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). OFF: scored 8.7, the rule is 9. See them with &new=groveTree
+  livingCamps: false,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
+  strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
+  petalWindow: false,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
+  groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
+  // screens
+  glassTide: false,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // fighting
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)

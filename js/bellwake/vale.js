@@ -18,6 +18,8 @@ import {streamers} from './streamers.js';
 import {renderer} from '../core.js';
 import {breeze} from './breeze.js';
 import {clipping,sightline} from './visibility.js';
+import {NEW} from '../data/newLooks.js';
+import {TREE_ROOM as ROOM} from '../data/petalWindow.js';
 import {createOrison} from '../boss/orison.js';
 import {whale,song} from './orisonKit.js';
 import {chimes} from './chimes.js';
@@ -64,6 +66,13 @@ function palette(key){
   }
   return flora.get(key);
 }
+// No boss in the trees, ever, and no crown over a camp, a bell, a door or a find.
+const covers=[...posts.map(p=>[p[0],p[1]]),...DOORS.map(d=>d.at),...finds.map(f=>f.at)];
+function treeRoom(a,b){
+  if(!NEW.petalWindow)return !giants.some(g=>dist(a,b,g.at)<10);
+  return !giants.some(g=>dist(a,b,g.at)<ROOM.giants)&&!camps.some(c=>Math.hypot(c.x-a,c.z-b)<ROOM.camps)
+    &&!covers.some(([x,z])=>Math.abs(x-a)<2.6&&b-z>ROOM.south[0]&&b-z<ROOM.south[1]);
+}
 function tile(i,j,clearings,bitmap){
   const x=i*span,z=j*span,seed=i*60493+j*177903+5417,R=stream(seed);
   const group=new T.Group(),floor=ground(x,z,seed,bitmap),batches=new Map(),trunks=[];
@@ -88,6 +97,17 @@ function tile(i,j,clearings,bitmap){
     const a=x+1.5+Q()*(span-3),b=z+1.5+Q()*(span-3),turn=Q()*3.14,r=1.3+Q()*1.2;
     if(free(a,b)&&drifts.every(d=>Math.hypot(d.a-a,d.b-b)>6.2))drifts.push({a,b,c:Math.cos(turn),s:Math.sin(turn),r});
   }
+  // A tree that lost its spot moves to another one in the same tile, so the forest stays as full. Its own random numbers.
+  const M=stream(seed^0x2f6e2b1),open=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
+    &&!path(a,b)&&!path(a-1,b)&&!path(a+1,b)&&dist(a,b,den)>=16&&!near(a,b,clearings,4)&&!near(a,b,posts,9)&&treeRoom(a,b);
+  function elsewhere(pal,k,s){
+    for(let n=0;n<40;n++){
+      const a=x+M()*span,b=z+M()*span;
+      if(!open(a,b)||near(a,b,trunks,4.4))continue;
+      const yaw=M()*6,[wood,bloom]=pal.trees[k%2];
+      add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);return;
+    }
+  }
   for(let k=0;k<202;k++){
     const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
     if(!inside(a,b)){
@@ -97,7 +117,7 @@ function tile(i,j,clearings,bitmap){
     if(reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
-    if(k<22&&!giants.some(g=>dist(a,b,g.at)<10)&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)){
+    if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)&&(treeRoom(a,b)||(elsewhere(pal,k,s),false))){
       const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
     }else if(k<35&&(!cave||dist(a,b,grotto)>11))add(pal.cushion,a,b,s,R()*6,1.39);
@@ -129,7 +149,7 @@ function tile(i,j,clearings,bitmap){
 }
 
 // Keep the nearest tiles warm, with a second, wider eviction boundary to avoid thrashing.
-function terrain({scene,circles,player},clearings){
+function terrain({scene,circles,player,enemies},clearings){
   const live=new Map();
   let queue=[],last='',worker=null;
   const pending=new Map(),ready=[];
@@ -210,7 +230,7 @@ function terrain({scene,circles,player},clearings){
       if(needed(i,j,x,z)&&!live.has(i+','+j))return false;
     return true;
   }
-  return {covered,prepare,cancel,update,cull:clipping(live,player),count:()=>live.size};
+  return {covered,prepare,cancel,update,cull:clipping(live,player,enemies),count:()=>live.size};
 }
 export function createVale(env){
   const {scene,player}=env;
@@ -224,7 +244,7 @@ export function createVale(env){
   const roam=wanderers(env,trip.state);
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.reading||quest.lines(),act:id=>{if(!roam.act(id))quest.act(id);}});
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}});
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;

@@ -25,13 +25,13 @@ export const petals=spray();
 
 // Bake one indexed card carpet per variety, then instance whole crowns in the tile batches.
 function cards(){
-  const xyz=[],uv=[],rgb=[],idx=[],v=new T.Vector3(),c=new T.Color(),q=new T.Euler();
+  const xyz=[],uv=[],rgb=[],idx=[],mid=[],v=new T.Vector3(),c=new T.Color(),q=new T.Euler();
   function add(col,x,y,z,w,tilt,turn,roll){
     const base=xyz.length/3;c.set(col);q.set(tilt,turn,roll,'YXZ');
     for(let i=0;i<4;i++){
       const a=i%2,b=i>>1;
       v.set((a-.5)*w,0,(b-.5)*w).applyEuler(q);
-      xyz.push(x+v.x,y+v.y,z+v.z);uv.push(a,b);rgb.push(c.r,c.g,c.b);
+      xyz.push(x+v.x,y+v.y,z+v.z);uv.push(a,b);rgb.push(c.r,c.g,c.b);mid.push(x,y,z);
     }
     idx.push(base,base+2,base+1,base+2,base+3,base+1);
   }
@@ -40,6 +40,7 @@ function cards(){
     geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
     geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeBoundingSphere();
+    geo.setAttribute('mid',new T.Float32BufferAttribute(mid,3));   // the middle of each card: the petal window takes whole cards (visibility.js)
     geo.userData.petals=true;return geo;
   }
   return {add,bake};

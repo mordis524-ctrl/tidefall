@@ -1,0 +1,90 @@
+/* GLASS TIDE, part 1: the fight screen (health bar, abilities, boss bar, top corner). Bag and tabs: css/glassTide-bag.css.
+   Everything sits under html.glassTide (set by js/hud/glassTide.js from `glassTide` in js/data/newLooks.js), so without the switch
+   none of it applies. The :not(...) gives these rules more weight than the older looks' (they use up to three of those).
+   --u = one design unit: the layout is drawn as 1920 x 1080 and scaled to the window. Words stand on the picture itself: thick dark outline. */
+html.glassTide{--u:min(calc(100vw/1920),calc(100vh/1080));--gi:#07122e;--gt-rim:#a8fff2;--gt-text:#f4fffd;--gt-soft:#c9f7f0;--gt-gold:#ffe08a;
+ --gt-bubble:url(../assets/art/glassTide/bubble.webp);--gt-pearl:url(../assets/art/glassTide/pearl.webp)}
+html.glassTide:not(#_#__#___#____){
+/* ---------- bottom: one strip across the window, only its buttons take clicks ---------- */
+& #bottom{left:0;right:0;bottom:0;transform:none;width:auto;height:calc(260*var(--u));display:block;pointer-events:none;
+ color:var(--gt-text);font:700 calc(28*var(--u))/1 Nunito,sans-serif}
+& #bottom .bar{display:none}
+& :is(.gtHp,.gtName,.gtGold,.gtPearl b,.gtSec,#bottom .ab small,#bottom .ab .cnt,#bossBar .nm,#wave){-webkit-text-stroke:calc(7*var(--u)) var(--gi);paint-order:stroke fill;stroke-linejoin:round;text-shadow:none}
+& :is(.gtLife,.gtDew){position:absolute;left:calc(50% - 500*var(--u));bottom:calc(4*var(--u));width:calc(1000*var(--u));height:calc(122*var(--u));pointer-events:none}
+& .gtHp{position:absolute;left:0;right:0;bottom:calc(52*var(--u));text-align:center;font-size:calc(31*var(--u));line-height:calc(50*var(--u));color:#ffe9e6;white-space:nowrap;pointer-events:none}
+& .gtHp b{font-size:calc(47*var(--u));color:#fff}
+& .gtHp.hurt b{color:var(--gt-gold)}
+& .gtHp.low b{color:#ffd15c}
+& .gtPearl{position:absolute;left:calc(50% - 545*var(--u));bottom:calc(29*var(--u));width:calc(104*var(--u));height:calc(104*var(--u));background:var(--gt-pearl) center/contain no-repeat;display:grid;place-items:center}
+& .gtPearl b{font-size:calc(48*var(--u));color:#fff}
+& .gtName{position:absolute;right:calc(50% + 556*var(--u));bottom:calc(66*var(--u));font:700 calc(31*var(--u))/1.1 Fraunces,Georgia,serif;white-space:nowrap}
+& .gtGold{position:absolute;right:calc(34*var(--u));bottom:calc(28*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(42*var(--u));color:var(--gt-gold)}
+& .gtGold .ic{width:calc(48*var(--u));height:calc(48*var(--u));color:#ffd45e;--ic-halo:var(--gi)}
+
+/* abilities: glass bubbles. A used one is drained dark from the top; the tide climbs back up (--p = share still to wait) */
+& #abil{position:absolute;left:0;right:0;bottom:calc(122*var(--u));margin:0;display:flex;justify-content:center;align-items:flex-end;gap:calc(14*var(--u))}
+& #bottom .ab{--s:calc(108*var(--u));width:var(--s);height:var(--s);overflow:visible;pointer-events:auto;border-radius:50%;box-shadow:none;background:none;transition:transform .12s}
+& #bottom .ab.ult{--s:calc(124*var(--u))}
+& #bottom :is(#aS,#aP){--s:calc(92*var(--u))}
+& #aS{order:-1}
+& #bottom .ab:hover{transform:translateY(calc(-4*var(--u)))}
+& #bottom .ab:focus-visible{outline:calc(4*var(--u)) solid #fff;outline-offset:2px}
+& #bottom .ab::before{content:'';position:absolute;inset:7%;border-radius:50%;background:#0b2a4a;box-shadow:0 0 0 calc(3*var(--u)) var(--gi)}
+& #bottom .ab::after{content:'';position:absolute;inset:0;z-index:2;background:var(--gt-bubble) center/100% 100% no-repeat;pointer-events:none}
+& #bottom .ab img{inset:7%;width:86%;height:86%;object-fit:cover;z-index:1}
+& #bottom .ab.wait img{filter:saturate(.55)}
+& #bottom .ab .cd{inset:7%;z-index:1;background:none;overflow:hidden;clip-path:circle(50%)}
+& #bottom .ab .cd::before{content:'';position:absolute;inset:0;background:#061034de;transform:translateY(calc(var(--p,0%) - 100%))}
+& #bottom .ab .cd::after{content:'';position:absolute;left:-60%;width:220%;height:calc(16*var(--u));top:calc(var(--p,0%) - 8*var(--u));opacity:0;
+ background:radial-gradient(ellipse calc(15*var(--u)) calc(9*var(--u)) at 50% 0,#0000 94%,#8ffff0) 0 0/calc(40*var(--u)) calc(16*var(--u))}
+& #bottom .ab.wait .cd::after{opacity:1;animation:gtRoll 1.6s linear infinite}
+& #bottom .ab small{left:50%;top:calc(-17*var(--u));transform:translateX(-50%);z-index:3;background:none;padding:0;border-radius:0;font:700 calc(31*var(--u))/1 Nunito,sans-serif;color:#fff;white-space:nowrap}
+& .gtSec{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-size:calc(50*var(--u));color:#fff;pointer-events:none}
+& #bottom .ab .cnt{right:calc(-2*var(--u));bottom:calc(-6*var(--u));z-index:3;font:700 calc(38*var(--u))/1 Nunito,sans-serif;color:#ffd6de}
+& #bottom .ab .cnt[style]{font-size:calc(29*var(--u))!important;bottom:calc(-8*var(--u))!important}   /* raised minions, 2/3 (js/minions/minions.js) */
+@media (prefers-reduced-motion:reduce){& #bottom .ab .cd::after{animation:none!important}}
+
+/* ---------- boss bar: high in the window, clear of the boss ---------- */
+& #bossBar{top:calc(8*var(--u));width:calc(1000*var(--u));z-index:1}
+& #bossBar .nm{font:700 calc(37*var(--u))/1.1 Fraunces,Georgia,serif;color:#efe2ff;margin:0;white-space:nowrap}
+& #bossBar .bb{display:none}
+& .gtBoss{display:block;width:100%;height:calc(66*var(--u));margin-top:calc(-2*var(--u))}
+
+/* ---------- top corner: two bubbles, the room, the pips under them ---------- */
+& #top{left:calc(20*var(--u));top:calc(16*var(--u));width:calc(430*var(--u));display:flex;flex-wrap:wrap;align-items:center;gap:calc(18*var(--u)) calc(10*var(--u))}
+& #top :is(h1,#heroName,#gold,#lvl){display:none}
+& #top :is(#bagBtn,#sndBtn){order:-1;width:calc(72*var(--u));height:calc(72*var(--u));min-height:0;padding:0;border:0;border-radius:50%;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ background:var(--gt-bubble) center/100% 100% no-repeat,radial-gradient(circle,#0b2a4aee 0 62%,#0000 64%);display:grid;place-items:center;position:relative;font-size:0;color:var(--gt-soft)}
+& #top :is(#bagBtn,#sndBtn):hover{filter:brightness(1.25)}
+& #top :is(#bagBtn,#sndBtn) .ic{width:calc(38*var(--u));height:calc(38*var(--u));margin:0;color:var(--gt-soft);--ic-halo:var(--gi)}
+& #top #bagBtn kbd{position:absolute;right:calc(1*var(--u));bottom:calc(-3*var(--u));font:700 calc(27*var(--u))/1 Nunito,sans-serif;color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill}
+& #top #wave{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 calc(4*var(--u));font:700 calc(28*var(--u))/1 Nunito,sans-serif;color:var(--gt-text);white-space:nowrap}
+& #runPips{flex:none;order:3;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 0 0 calc(6*var(--u))}
+& #runPips i{width:calc(36*var(--u));height:calc(36*var(--u));background:#0b2444e6;border:0;box-shadow:0 0 0 calc(2.5*var(--u)) #6fb8c4,0 0 0 calc(5*var(--u)) var(--gi);color:#a9d8dc}
+& #runPips i .ic{width:calc(23*var(--u));height:calc(23*var(--u));--ic-halo:var(--gi)}
+& #runPips b{width:calc(16*var(--u));height:calc(4*var(--u));background:#6fb8c4;box-shadow:0 0 0 calc(2*var(--u)) var(--gi)}
+& #runPips i.done{color:#eafffb;background:#17807f;box-shadow:0 0 0 calc(2.5*var(--u)) #a8fff2,0 0 0 calc(5*var(--u)) var(--gi)}
+& #runPips i.now{color:#fff;background:radial-gradient(circle at 50% 85%,#ffb1a4,#ff5673 60%,#b71d54);box-shadow:0 0 0 calc(3*var(--u)) #fff3ee,0 0 0 calc(6*var(--u)) var(--gi)}
+
+/* ---------- messages: words on the picture, no plates ---------- */
+& body #banner:not(.victory){background:none;border:0;box-shadow:none;padding:0;border-radius:0;top:27%;font-size:calc(58*var(--u));line-height:1.12;color:#fff;-webkit-text-stroke:calc(10*var(--u)) var(--gi);paint-order:stroke fill;text-shadow:none}
+& #toast{top:calc(118*var(--u));font-size:max(15px,calc(24*var(--u)));background:#082a4aeb;border:calc(3*var(--u)) solid var(--gt-rim);border-radius:999px;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);backdrop-filter:none;-webkit-backdrop-filter:none;padding:calc(9*var(--u)) calc(26*var(--u));max-width:min(92vw,calc(1100*var(--u)));text-align:center}
+
+/* ---------- co-op: the friend, in the same glass ---------- */
+& .coFriend{left:calc(20*var(--u));top:calc(152*var(--u));width:calc(330*var(--u));padding:0;background:none;border:0;border-radius:0;box-shadow:none;animation:none}
+& .coFriend .coWho{margin:0 0 calc(5*var(--u));justify-content:flex-start;align-items:baseline;gap:calc(10*var(--u))}
+& .coFriend :is(b,.coWho span,small,em){-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill;text-shadow:none}
+& .coFriend b{font-size:calc(30*var(--u));line-height:1.25;color:#d9f4ff;overflow:visible}
+& .coFriend .coWho span{font:700 calc(25*var(--u))/1 Nunito,sans-serif;color:var(--gt-soft)}
+& .coFriend .bar{height:calc(30*var(--u));border-radius:999px;border:calc(3.5*var(--u)) solid var(--gt-rim);background:#09143499;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);overflow:hidden}
+& .coFriend .bar i{background:linear-gradient(#8ff5e2,#2fb8b4 55%,#13788c);border-radius:0 999px 999px 0;box-shadow:inset 0 calc(3*var(--u)) 0 #eafffb}
+& .coFriend .bar em{font:700 calc(24*var(--u))/calc(23*var(--u)) Nunito,sans-serif;color:#fff}
+& .coFriend small{margin-top:calc(6*var(--u));font:700 calc(22*var(--u))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
+& .coFriend.down .bar{border-color:#ff9a88}
+& .coFriend.down b{color:#ffb3a8}
+& .coFeed{left:calc(20*var(--u));bottom:calc(140*var(--u));width:calc(400*var(--u));min-width:0}
+& .coFeed p{font:700 max(14px,calc(23*var(--u)))/1.3 Nunito,sans-serif;background:#082a4ad9;border-radius:calc(20*var(--u));padding:calc(7*var(--u)) calc(16*var(--u))}
+& .coDown{bottom:calc(290*var(--u))}
+& #coop .coCard.small{bottom:calc(290*var(--u))}
+}
+@keyframes gtRoll{to{transform:translateX(calc(40*var(--u)))}}

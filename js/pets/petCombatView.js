@@ -6,7 +6,7 @@ export function updateCompanion(state,hero,dt,stats,pos,enemies,coins,hit,flash,
   const pet=activePet(hero);
   if(!pet)return;
   const ready=!(state.cooldown>dt);
-  const foes=ready?enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({e,distance:e.g.position.distanceTo(pos)})):[];
+  const foes=ready?enemies.filter(e=>!e.dead&&!e.calm&&e.spawn>=1).map(e=>({e,distance:e.g.position.distanceTo(pos)})):[];
   const drops=ready?coins.map(c=>({c,distance:c.m.position.distanceTo(pos)})):[];
   const action=petAction(state,pet,dt,stats,foes,drops);
   if(!action)return;

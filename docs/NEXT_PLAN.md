@@ -86,7 +86,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - After about 50 hours, great gear and a smart build may crush even Hard. That is a goal, not a bug.
   - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
   - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
-- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). Still coming: The Unfinished with his greatsword.
+- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). **The Unfinished's body arrived Dec 22, 10:47 pm** (Claude 9.5): His greatsword arrived at 11:03 pm. Lighter copies are on `claude/final-bosses` with the others, so all three final bosses and their weapons are here. His legs and waist are slim, so bulk him up.
 - **Decided: sound.** The owner is upgrading ElevenLabs for sure.
   - In the big build: the game learns to play recorded sound files, and bosses and ultimates get real sound effects, made together with the moves so the timing fits. Every sound keeps its code version as a backup, so nothing waits on this.
   - Later, in its own build: character voices, story lines and cutscene sound, once the story is written.
@@ -134,7 +134,41 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: heavy hits and ultimates interrupt normal enemies** (research topic 1, "every hit answers back"). A well-timed heavy hit stops a normal enemy's attack. Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean, they never interrupt.
   - Found in the code: a stun already stops an enemy's attack and cancels an archer's aim (js/game/enemyUpdate.js), so this can be a very short stun on heavy hits.
   - Claude's suggestion, not decided: one enemy can't be interrupted again for about 2 seconds, so nobody gets locked down forever.
+- **Decided, to try: the Rogue's Nightfall ends where the player chooses.** She stays put, unless the player presses the ultimate again during the last flash: then she appears behind the last enemy she cut. Never into lava or off the floor. He judges the feel in the game.
+- **Decided: The Unfinished's sword is the Meshy design** (long blade, half polished black and half raw gray iron, straight glowing crack, horned guard; Claude 9.3). Flow's version was too cartoonish. The model is here. Widen the blade about 20% in Blender.
+- **His ideas, not decided** (Dec 22, 10:56 pm):
+  - **Decided:** heroes hold and swing two-handed weapons with both hands. It is job 24 in docs/TONIGHT.md. Dual wielding comes later.
+  - A perk system like Fallout's. Claude's suggestion: perks change the world, talking and exploring, not damage (9; as one more damage system 6).
+  - "Soul words": certain souls worn together make something new, their own way, not like stonewords. Claude's suggestion (9): the five small souls on the altar form a "chorus". The boss soul keeps its "second verse" (research topic 12).
+- **Decided: on Hard, every boss gets one extra move that Normal never shows,** on top of bigger numbers.
+  - Claude's suggestions, not decided: build it last, after the boss is fun on Normal, and make it from moves he already has (two joined together, or one with a new twist). More damage before more health. Smarter choices on Hard: fewer repeats, and picking the move that fits where you stand.
+  - **His ideas, not decided:** on Hard, enemies drink potions and dodge. Claude: not for everyone (5), because healing undoes your work and dodging wastes your ultimate. As one boss's own trick it is great: the Drowned Captain stops to drink from a bottle, and enough damage in time breaks it (9.5). The Hush sidesteps now and then, and is open right after (9).
+- **Decided: Normal first. Hard waits** until the regular game is done and friends have tried it. Nobody is getting a release yet, people just try it. This moves the Hard and extra-move work out of the big build. Story difficulty waits with it (Claude's reading, unless he says otherwise). Today's simple Hard switch stays in the game as it is.
+- **Decided, for when Hard gets built:** the Drowned Captain's Hard move is the bottle (he drinks and heals, enough damage in time shatters it), and The Hush's is the sidestep (now and then, wide open right after).
+- **Decided: second verses are a secret until you trigger one.** Then it is written in your book for good. Before that, an empty line under each stoneword is the only hint (research topic 12).
+- **Decided: now and then, enemy groups in the open world fight each other.** Rare, so it stays a surprise. He likes the Xenoblade Chronicles feel of it.
+  - **His ideas:** villagers and other people get attacked too, and helping them can start a quest or a storyline (Claude 9.5). Nobody wins until you step in (9.5). Some fights become a small story: a short scene where you hear both sides, then you pick who to help (10).
+  - Claude's suggestions, not decided: they only pretend to hurt each other until a hero joins, so no healing is needed. XP and loot only for enemies the hero helped fight. The scene is short, with the camera easing down and a few lines, not a movie. Sides that are both a little right. The world remembers who you helped (research topic 7, job 21). Build the plain fights and the rescues first, the pick-a-side stories after job 21 and the story chat.
+- **Decided: bosses never drop white weapons.** Blue or better, always.
+- **Decided: far fewer cards after a boss.** He has seen 8 or more flip over, and that is too much loot.
+  - Claude's suggestion, not decided: three cards (one weapon, one Tidestone, one surprise), gold goes straight to the purse, and an extra card only when something really rare drops. Kills and no-death runs make the cards better, not more.
+- **Decided: every boss gets a real loot table with percentages,** the way EverQuest and World of Warcraft do it, so people farm one boss for one thing. It holds his soul, his oranges, and in time a small chance at his own weapon.
+  - Claude's suggestions, not decided: his soul about 1 in 15, an orange 4% (certain by the 25th), his own weapon about 1%, sized for a hero. One wow item per boss, like a rare pet, later maybe a mount.
+- **Decided: spare loot needs a use.** Sell it or break it down for materials that build something. The blacksmith plan already has it (research topic 6: scrap raises a favorite weapon and wakes oranges, job 20).
+- **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
+
+**Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
+Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the owner says when it becomes a build prompt.
+- **Decided: every enemy may attack at once.** No taking turns, no attack tokens, no fake-out attacks. In a game like this players run in circles, and enemies standing around watching look silly. "If you get trapped in a bad position and die, that's on you."
+- **Decided: enemies come from all sides and cut you off,** instead of bunching up in one clump behind you. Escape moves (the Warrior's jump, for example) should be how a good player gets out.
+- **Decided: shadows.** Low graphics: soft dark circles, no real shadows (today Low doesn't change shadows at all). High: real shadows for heroes, bosses and buildings, circles under normal enemies. A test link first, so the owner can compare.
+- **Decided: normal enemies keep the quick poof** when they die. It clears the screen, helps speed and needs no extra animation. No falling bodies.
+- **Decided: every major boss gets his own death scene,** about 4 to 6 seconds, any key skips. He does one last thing only he would do, then the chest appears. This goes with his entrance and his story talk. Idea for The Tollkeeper: his bell rings one last time and cracks.
+- **Decided: real cloth that swings** (Open Cloth Sim, Apache license, keep its license file): a boss first, then the hero if it runs well. Off on Low, never on normal enemies.
+- **Later:** music in layers that follows the fight.
+- **Performance is key** (owner). Claude's suggestions, not decided: enemies find their way around walls (needed for the new dungeon maps), pack the model files smaller (faster loading only), and stop blurring the live game behind the top bar and minimap. The new health bar should paint its glass instead of using live blur.
+- **ElevenLabs:** he is on the free plan and picking a paid one. Claude's suggestion: Starter now, Creator in the month the story lines get recorded. Sounds made on the free plan must be made again before the game is sold.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.

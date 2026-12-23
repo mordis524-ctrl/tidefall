@@ -32,27 +32,28 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 
 | # | Job | Wave | Waits for | State | Score | Notes |
 |---|---|---|---|---|---|---|
-| 1 | Quick fixes | 1 | – | live | 9, 9 | lanterns and planters live. Tree 8.7 after two tries: test link ?new=groveTree |
-| 2 | Health bar and Bag | 1 | 1 | building |  | helper, branch job2-hud |
+| 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
+| 2 | Health bar and Bag | 1 | 1 | building | 8.5 | second try running. See it now: ?play&stones&lvl=24&new=glassTide |
 | 3 | Night title screen | 1 | 1 | building |  | helper, branch job3-title |
 | 4 | Mage, Rogue and Ranger | 1 | 1 | building |  | helper, branch job4-heroes |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building |  | helper, branch job5-hits |
-| 6 | Boss rules, the door, entrances | 1 | 5 | waiting | | |
+| 6 | Boss rules, the door, entrances | 1 | 5 | building |  | lead has done: the Blender door (tools/atelier/boss_door.py, 9.2 by the lead), boss growth and resistance data (js/data/bossRules.js). Helper starts when a place is free |
 | 7 | Zone titles | 1 | 3 | waiting | | |
-| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | waiting | | |
+| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | building |  | lead, branch job8-vale. Petal window, living camps, four rare events and the shout work; second try on their looks. ?play&zone=bellwake&new=petalWindow,livingCamps,strangeThings&strange=lanternWalk |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
-| 12 | The Unfinished | 2 | 10 | waiting | | model coming |
+| 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | waiting | | |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | waiting | | |
-| 17 | Mumble voices and boss clips | 2 | 5 | waiting | | |
+| 17 | Mumble voices and boss clips | 2 | 5 | building |  | lead, branch job17-voices: voices and boss videos work, waits for job 5 |
+| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | waiting | | added by the owner Dec 22, 11:03 pm. Start it right after 4 and 5 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
 | 20 | Shops | 3 | 15, 2 | waiting | | |
-| 21 | The game remembers what you did | 3 | 8 | waiting | | |
+| 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | waiting | | layout only until the story is ready |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
 
@@ -67,8 +68,6 @@ Lead: add questions here with the default you used. He can change any of them.
 | Which boss drops which orange? | The table in job 15 | 15 |
 | Merge the nine kinds of money down to four? | No, leave it alone and write a plan | 20 |
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
-| The new green tree scored 8.7 and the rule is 9. Put it in town anyway? https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=groveTree | No, it stays on its link | 1 |
-| ElevenLabs is still on the free plan (checked Dec 22, 10:31 pm). Upgrade it when you like, and recorded sounds can start | Sounds made in code | 5, 6 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
@@ -130,7 +129,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Do, in this order:**
 1. **Hits that land** (Job A there): enemies flash and lean, one table decides how heavy each hit feels. Basic attacks included. **Heavy hits and ultimates interrupt a normal enemy's attack** (a very short stun, then about 2 s where the same enemy can't be interrupted again). Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean. Decided: heavy hits and ultimates interrupt normal enemies only, never elites, rares, mini-bosses or bosses (docs/NEXT_PLAN.md, research list).
 2. **The game can play recorded sounds:** js/audio.js plays files listed in new js/data/sounds.js, with the code sound as the backup when a file is missing. Add the echo, the boss path past the compressor, and music that dips for a big moment (docs/research/02-bosses.md, "Build this first", step 4).
-3. **Ultimates** (Job B): wind-up, a dark moment, the blow, the echo, the mark it leaves. Order: War Cry, Stormfall, Nightfall, Wildheart Bloom, Star Volley, then the Necromancer's. Each has its own sound. The hero can't be hurt during the 0.35 s wind-up.
+3. **Ultimates** (Job B): wind-up, a dark moment, the blow, the echo, the mark it leaves. Order: War Cry, Stormfall, Nightfall (second press ends behind the last enemy, docs/NEXT_PLAN.md), Wildheart Bloom, Star Volley, then the Necromancer's. Each has its own sound. The hero can't be hurt during the 0.35 s wind-up.
 4. Weapons whose power you can see: the glow or trail grows with the weapon's color, only on the blade or head.
 5. Recorded sounds for ultimates, only if the ElevenLabs plan is paid. Otherwise list the sounds wanted in js/data/sounds.js and go on.
 
@@ -141,7 +140,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Read:** docs/research/02-bosses.md, all of it. Load `tidefall-boss-builder`.
 **Do:**
 1. **Fair and dangerous.** Every hit has a warning, the first plain hit too. Big moves hurt (numbers in the research). Chains of two or three hits with a real opening after. Rolling no longer goes through the Captain's wave for free.
-2. **Three difficulties:** Story, Normal, Hard (js/data/scaling.js, js/scaling.js, the Difficulty row on the travel screen). For a good player at the right level, first time: Story, final bosses fall on the first try. Normal, 3 to 6 tries, 2 to 3 minutes. Hard, 10 tries or more. Never call Story "easy".
+2. **Normal only** (owner, Dec 22, 11:19 pm; replaces the three difficulties here). For a good player at the right level, first time: 3 to 6 tries for a final boss, 2 to 3 minutes. Leave today's simple Hard switch exactly as it is. Hard with its extra boss moves, and Story, come later (docs/NEXT_PLAN.md).
 3. **Boss resistance and scaling:** elites and rares none, mini-bosses about 15%, final bosses about 30%, each resists one kind of damage more and is weak to another, never immune. Bosses scale to the hero's level in their own way, apart from the zone, never to gear. A great build may still crush them. All in one data file.
 4. **The Drowned Captain, Ice Giant and Forge Tyrant become mini-bosses:** 60 to 90 seconds on Normal (from heavier attacks and strings, not from health alone), normal bar, short entrance. Until a dungeon has its final boss they stay where they are and keep the full entrance.
 5. **One boss door for the whole game,** made in Blender. Its look is Vesperlock when he is shut (vesperlock.glb, clip `asleep`). Small touches from the zone are fine, the shape never changes.
@@ -169,7 +168,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Do:**
 1. **Trees never shrink again.** The petal window: petals around a covered hero fade softly, the rest of the tree stays. Windows open for the hero, the friend, and enemies already fighting. The tested code is in the file.
 2. **No boss or world boss in a tree area, ever.** Clear 18 m around each giant's home and patrol (js/bellwake/vale.js, js/data/valeGiants.js). Put the removed trees somewhere else, so the forest looks as full.
-3. **Enemies are already standing there,** placed at 28 m, doing something: resting, guarding, walking. They notice you at 10 m. Travel, doors and bells must ignore calm enemies.
+3. **Enemies are already standing there,** placed at 28 m, doing something: resting, guarding, walking. They notice you at 10 m. Travel, doors and bells must ignore calm enemies. Decided: rarely, two enemy groups are already fighting each other, or villagers are under attack. Nobody wins until a hero steps in. Pick-a-side stories come later, with job 21.
 4. **Rare events** (js/data/strangeThings.js, js/strange/): first Rain Going Up, The Lantern Walk, The Honest Thief, then Everyone Stops.
 5. **The callout:** a huge on-screen shout with the punch of a fighting game's finishing call, in our own letters and sound: Rare Event, Ultra Rare Event, Legendary Rare Event. Each level bigger and louder. Common events stay quiet, and so does the blue butterfly.
 
@@ -222,7 +221,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Touches:** new js/boss/hush.js, new js/fx/hushFx.js, and the shared files of job 10 (one boss at a time)
 
 ## 12. The Unfinished, final boss of the Ember Depths
-**Files:** the owner is still making him. If he hasn't arrived, build moves, room and rules with a plain stand-in on the test link.
+**Files:** branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there (body and greatsword, lighter copies). Full quality originals: branch `originals`. He always swings the sword with both hands. Widen the blade about 20%.
 **Who he is:** what the Forge Tyrant was making. Empty black armor with a burning greatsword and a burning cape. Wide and heavy, like a fortress that walks. If the model is slim, widen the shoulders, chest and arms and thicken the legs in Blender.
 **Do:**
 - The cape is made in Blender with its own bones and burns in code. The sword's fire is live: it runs along the blade, lights the floor and leaves a trail.
@@ -257,6 +256,9 @@ Lead: add questions here with the default you used. He can change any of them.
 3. Bellringer, Cometwick, The Wink Between and Pocket Parade become droppable oranges with the power described in docs/EPIC_ITEMS.md. Last Watch too.
 4. **Every boss has his own loot table.** A normal pool plus his own oranges. The Bag and the boss door show what he can drop.
 5. Last Watch: 4% per kill of a boss who can drop it, certain by the 25th. Same rule for the other oranges.
+6. **Bosses never drop white weapons** (owner, Dec 22, 11:32 pm).
+7. **Far fewer cards after a boss** (`TREASURE`, js/data/treasure.js; `bossLoot`, js/stones/weaponDrops.js). Default: three, and one more only for something really rare. Gold is not a card. Kills and no-death runs raise quality, not the count.
+8. The table shows real percentages. Leave room in it for the boss's soul, his own weapon and one very rare thing per boss. His own weapon is certain by the 100th win. The very rare thing is pure luck and never guaranteed.
 
 | Boss | His oranges (default, the owner can change it) |
 |---|---|
@@ -270,7 +272,7 @@ Lead: add questions here with the default you used. He can change any of them.
 
 ## 16. Tidestones, stonewords, gems you can see
 **Read:** docs/research/12-builds-and-merging.md.
-**Decided:** balance the stones, no gift. Venom and Ember down, Fury up, extra copies of the same stone count for less.
+**Decided:** balance the stones, no gift. Venom and Ember down, Fury up, extra copies of the same stone count for less. Second verses stay secret until the player triggers one, then the book shows it for good. Before that, only an empty line under each stoneword.
 **Do:** the balance, then gems showing on the weapon, stonewords anywhere in the row, two words at once, combining with a chance for something special, second verses from boss souls. Souls, stones and words are a very big thing to the owner: this should feel exciting, not like bookkeeping.
 **Done means:** a clever mix beats four of the same by 15 to 30%. You can see which stones a hero wears from the game camera. Both players see it.
 **Touches:** js/data/tidestones.js, js/data/stonewords.js, js/stones/*, js/souls/*, new js/fx/weaponGems.js
@@ -280,6 +282,20 @@ Lead: add questions here with the default you used. He can change any of them.
 **Do:** everyone who talks gets little voice sounds made in code, a different voice per person, with its own slider and a click to skip. After a boss kill, a button saves the last 20 seconds as a video. Off on Low graphics.
 **Done means:** the voices are cute and never annoying after ten lines, fights stay smooth while recording, the saved video plays on a phone.
 **Touches:** js/audio.js (after job 5), new js/data/voices.js, js/bellwake/dialogue.js, js/looks/classMaster.js, new js/share/, js/game/bossFight.js (after job 6), js/menus.js (Settings, after job 3)
+
+## 24. Two-handed weapons, held in both hands
+**Why:** greatswords and warhammers hit 60% harder (`TWO_HANDED`, js/data/items.js), but the hero swings them with one hand, like any sword. A huge weapon in one hand looks weightless.
+**Do:**
+- In Blender, on the heroes' shared skeleton: a two-handed ready stance, a run with the weapon held in both hands, and three heavy swings (left, right, overhead) played in turn.
+- In code, keep the left hand on the handle while the weapon is held in two hands, whatever its length. Where the left hand goes is one number per weapon, beside the grip.
+- Pick the moves by weapon, not by class, with `twoHanded()` in js/equip.js. Bows are on that list too: leave them alone.
+- Let go with the left hand smoothly for abilities that need it, then take hold again.
+- The hit lands when the blade does. Damage and attack speed stay as they are.
+- The friend's hero in co-op, the Bag's hero view and hero creation show the same hold.
+- Dual wielding is NOT part of this job. It comes later, with the Gladiator's own swings. Keep the code open for it.
+
+**Done means:** 9 or better standing, running and swinging, for a male and a female hero, with the Greatsword and the Warhammer. The left hand never floats off the handle, and no arm bends the wrong way. One switch in js/data/newLooks.js.
+**Touches:** js/heroModel.js, js/weapons.js, js/data/grips.js, js/models.js, js/data/newLooks.js (lead), assets/models/
 
 ---
 

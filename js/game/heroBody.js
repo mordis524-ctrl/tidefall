@@ -1,4 +1,6 @@
 // The hero in the world: the stand-in body, the real model, class looks, the close-up stage and weapon looks.
+import { GLASS } from '../hud/glassTide.js';
+import { createPond } from '../hud/pondStage.js';
 import { createHero } from '../heroModel.js';
 import { openClassMaster } from '../menus.js';
 import { createHeroStage } from '../heroStage.js';
@@ -28,13 +30,15 @@ export const P={};
   const sword=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.1,1.3,.03),glowMat(.7,1.9,2.6));blade.position.y=.7;sword.add(blade);
   sword.add(new THREE.Mesh(new THREE.BoxGeometry(.36,.06,.08),gold));sword.rotation.set(.9,0,-.2);sword.position.set(0,-.25,.1);arm.add(sword);
   player.traverse(o=>{if(o.isMesh)o.castShadow=true;});outline(player,.06);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.58,.7,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#6fe0ff',transparent:true,opacity:.6,depthWrite:false}));ring.position.y=.04;ring.userData.keep=true;player.add(ring);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.58,.7,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#6fe0ff',transparent:true,opacity:.6,depthWrite:false}));ring.position.y=.04;ring.userData.keep=true;ring.name='footRing';player.add(ring);
   const pl=new THREE.PointLight('#7fdcff',3,4,2);pl.position.set(.5,1.4,.4);player.add(pl);}
 // The Meshy hero model (hides the code-built hero above once it has loaded).
 export const heroModel=createHero(player);
 export const looks=createLooksGame({scene,texture:glowTex,player,heroModel,sfx,toast:m=>toast(m),zone:ZONE,groundY,circles,talk:()=>openClassMaster()});   // LOOKS:
 export const stuck={t:0,want:0,x:0,z:0};   // STUCK: see the hero movement update
 // Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
-export const stage=createHeroStage({scene,camera,target:player,renderer});
+const pond=GLASS?createPond():null;   // GLASS TIDE: the Bag's hero stands on a lily pad in a night pond
+export const stage=createHeroStage({scene,camera,target:player,renderer,scenery:pond});
+if(pond)setTimeout(pond.fetchArt,6000);
 export const weaponLooks=createWeaponLooks({scene,heroModel,player,sfx});
 globalThis.tfWeaponLooks=weaponLooks;   // STONEFX: stoneword looks on the held weapon (js/stones/weaponLooks.js)

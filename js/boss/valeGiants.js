@@ -155,7 +155,7 @@ export function wanderers(env,state){
   }
   function update(dt,t=clock){
     clock+=dt;
-    const {x,z}=env.player.position,quiet=!env.enemies.some(e=>!e.dead);
+    const {x,z}=env.player.position,quiet=!env.enemies.some(e=>!e.dead&&!e.calm);
     let near=null;
     for(const spec of giants){
       const entry=live.get(spec),e=entry?.e,d=dist(x,z,spec.at);
