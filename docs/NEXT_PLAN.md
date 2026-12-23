@@ -76,6 +76,15 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - The three special health bars (sea water, ice, hot metal) go to the final bosses. Mini-bosses use the normal bar and a short entrance. The full door scene is for final bosses.
   - **Names, decided:** The Tollkeeper (Drowned Keep), The Hush (Ice Caverns), The Unfinished (Ember Depths).
   - Until a model arrives, build his moves, room and door scene with a plain stand-in on a test link. Nothing goes live with a stand-in.
+- **Decided: three difficulties.** Scores are for a good player at the right level, first time.
+  - **Story** (never called easy): for people who are here for the story. Final bosses usually fall on the first try. Same story, same places.
+  - **Normal:** Souls-style. 3 to 6 tries, a fight of 2 to 3 minutes, two or three big mistakes and you're dead.
+  - **Hard:** brutal, 10 tries or more.
+  - Dying restarts you right at the boss door, quickly.
+  - After about 50 hours, great gear and a smart build may crush even Hard. That is a goal, not a bug.
+  - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
+  - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
+- **The Tollkeeper's pictures** came back from Meshy Dec 22 and look great (Claude 9.2). Claude asked for longer legs and slightly brighter colors before the 3D step.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose and everything on the list goes in. It can run through the night and all of Dec 23. The owner has plenty of usage (jobs ran for hours on Opus 5.6 high without getting close to the limit), so don't cut or shrink jobs to save it. He checks his phone often and can answer questions or approve things: ask in the chat, keep building something else while waiting.
