@@ -103,7 +103,9 @@ def mend(hero, m, lab, skirt):
     if hero == 'rogue':       # the top of her trousers is painted like the vest above it; it shows under the hem when she runs
         legs = lab[m['T'][:, 0]] == np.argsort(-np.bincount(lab))[1]; top = texels(m, legs & (m['u'][m['T']][:, :, 1].min(1) > -.12), im.shape[0])
         bad = top & (((r > g * 1.22) & (r > b) & (r < 150) & (np.abs(r - b) < r * .45)) | (lum > 58)); im[bad] = np.clip(lum[bad], 18, 46)[:, None] * [.98, .98, 1.12]
-    elif hero == 'mage':      # the robe's stars and glow bled onto the trousers under it
-        y = m['u'][m['T']][:, :, 1]; bad = texels(m, ~skirt.cloth[m['T']].any(1) & (y.max(1) < skirt.K['top']) & (y.min(1) > -.33) & (np.abs(m['u'][m['T']][:, :, 0]).max(1) < .16), im.shape[0])
+    else:                     # the cloth's colors bled onto the trousers under it
+        y = m['u'][m['T']][:, :, 1]; bad = texels(m, ~skirt.cloth[m['T']].any(1) & (y.max(1) < skirt.K['top']) & (y.min(1) > (-.235 if hero == 'ranger' else -.33)) & (np.abs(m['u'][m['T']][:, :, 0]).max(1) < .16), im.shape[0])
+        if hero == 'ranger':
+            bad &= (g > r * .97) | (lum > 74); l = lum[bad]; im[bad] = np.clip(26 + l * .22, 26, 44)[:, None] * [1.28, .92, .74]; return Image.fromarray(im.clip(0, 255).astype(np.uint8))
         l = lum[bad]; dark = np.where(l < 24, l, 24 + (l - 24) * .12); k = smooth(18, 40, l)[:, None]; im[bad] = im[bad] * (1 - k) * (dark / np.maximum(l, 1))[:, None] + k * dark[:, None] * [.72, .84, 1.35]
     return Image.fromarray(im.clip(0, 255).astype(np.uint8))

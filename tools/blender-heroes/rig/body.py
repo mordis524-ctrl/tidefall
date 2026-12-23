@@ -61,8 +61,8 @@ class Body:
             blade = unit(aim @ (np.array(k[a + 'b']) * [m, 1, 1])); d = unit(wr - el)
             along = unit(self.p[H + 'Middle1'] - self.p[H]); across = self.p[H + 'Index1'] - self.p[H + 'Pinky1']
             w = d - (d @ blade) * blade; w = unit(w) if np.linalg.norm(w) > .05 else unit(d + 1e-3)
-            # the blade wins, but the wrist never bends past 50 degrees
-            if (bend := np.arccos(np.clip(w @ d, -1, 1))) > 50 * RAD: w = unit(np.cos(50 * RAD) * d + np.sin(50 * RAD) * unit(w - (w @ d) * d))
+            # the blade wins, but the wrist never bends past `bend` degrees
+            if (now := np.arccos(np.clip(w @ d, -1, 1))) > (most := k.get('bend', 50) * RAD): w = unit(np.cos(most) * d + np.sin(most) * unit(w - (w @ d) * d))
             f0 = frame(along, across); f1 = frame(w, blade); rh = f1 @ f0.T @ self.R[H]
             q = (rh @ self.R[H].T) @ (rf @ self.R[F].T).T; tw = np.arctan2(np.array([q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]]) @ d / 2, (np.trace(q) - 1) / 2)
             lim = 100 * RAD                                                       # nobody's forearm turns further: the blade gives way

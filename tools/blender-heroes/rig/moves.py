@@ -62,19 +62,62 @@ def ranger(b):
         return dict(hip=(.006 * S(t, 6), .003 * S(t, 3, .1), .004 * S(t, 6, .2)), spine=(.8 * S(t, 6), 1.1 * S(t, 3, .2), -.5 * S(t, 6)), Lsh=(1.4 * S(t, 3, .2), 0), Rsh=(1.4 * S(t, 3, .2), 0),
                     Rh=(0, .012 * S(t, 3, .3), .006 * S(t, 6)), Lh=(.008 * S(t, 6), .008 * S(t, 3, .3), .012 * S(t, 6, .3)), Rb=(.015 * S(t, 6), 0, .02 * S(t, 6, .2)))
     idle = b.clip([(0, ready), (1.6, dict(head=(0, 2, 0))), (2.5, dict(head=(13, 1, 0))), (3.6, dict(head=(13, 1, 0))), (4.8, dict(head=(-6, 2, 0))), (6, dict(head=(0, 2, 0)))], 6, wave=alive)
-    # side on to the target, bow arm (right) straight at it, the string hand (left) at her jaw
-    draw = dict(ready, frame=0, hip=(0, -.045, .0), hipR=(38, 0, 0), spine=(36, 0, 0), head=(0, 2, 0), Lt=(.13, 0, z - .16), Rt=(.10, 0, z + .17), Ly=(62, 0), Ry=(2, 0), knee=0,
-                Rh=(.0, .06, 1.06), Re=(1, -.2, 0), Rb=(-.06, 1, .0), Rsh=(2, 8), Lh=(.0, .13, .02), Le=(.7, .35, -1), Lb=(-.3, .92, 0), Lf=HOOK, Lsh=(6, -14))
-    H = lambda **k: dict(draw, **k)
-    # `frame=0` turns hand targets with hips + spine, so in the side stance a target's forward is worked out here
-    return dict(Idle=idle)
+    # Side on to the target: the bow arm (right) straight at it, the string hand (left) at her jaw. Hand targets turn
+    # with hips + spine, so `aim` writes a direction in the hero's own forward and turns it back.
+    def aim(turn, side, x, y, z):                         # x = to her left, y up, z toward the target
+        c, s = np.cos(np.radians(turn)), np.sin(np.radians(turn)); return ((x * c - z * s) * side, y, x * s + z * c)
+    def shot(turn=70, up=0, pull=1., lean=0, crouch=.045):
+        u = np.radians(up); d = np.array([0, np.sin(u), np.cos(u)]); tall = np.array([.04, np.cos(u), -np.sin(u)]); jaw = np.array([.25, .22, .06]) - [0, .0, .10 * np.sin(u)]
+        r, l = aim(turn, -1, *(jaw + d * 1.16 + [-.12, 0, 0])), aim(turn, 1, *(jaw + d * .50 * (1 - pull))); rb, lb = aim(turn, -1, *tall), aim(turn, 1, *tall); re, le = aim(turn, -1, -.5, -.8, 0), aim(turn, 1, .35, .15, -1)
+        up = u
+        return dict(ready, frame=0, hip=(0, -crouch, -.01), hipR=(turn * .6, 0, 0), spine=(turn * .4, -np.degrees(up) * .22 + lean, 0), head=(2, -np.degrees(up) * .5, -3), knee=0, Lt=(.13, 0, z - .17), Rt=(.09, 0, z + .17), Ly=(64, 0), Ry=(-6, 0),
+                    Rh=r, Rb=rb, Re=re, Rsh=(3, 8), Lh=l, Lb=lb, Le=le, Lsh=(6, -12), Lf=HOOK)
+    loose = lambda k: dict(k, Lf=OPEN, Lh=(k['Lh'][0] + .22, k['Lh'][1] + .03, k['Lh'][2] - .04))      # the string hand springs back
+    slash = b.clip(hit([(0, shot(pull=.92)), (.05, shot()), (.10, dict(loose(shot()), hip=(0, -.05, .02))), (.24, loose(shot(crouch=.05))), (.38, shot(pull=.15)), (.55, shot(pull=.9))]))
+    pierce = b.clip([(0, shot(pull=.8, crouch=.07)), (.10, shot(turn=74, crouch=.09)), (.16, dict(loose(shot(turn=74, crouch=.09, lean=4)), Lsh=(8, -20))), (.42, loose(shot(turn=72, crouch=.07))), (.7, ready)])
+    rain = b.clip([(0, shot(up=52, pull=.7)), (.12, shot(up=58, crouch=.08)), (.18, loose(shot(up=58, crouch=.06))), (.45, loose(shot(up=50))), (.8, ready)])
+    volley = b.clip([(0, shot(up=30, pull=.5, crouch=.08)), (.22, shot(up=62, crouch=.12)), (.30, loose(shot(up=64, crouch=.04))), (.7, loose(shot(up=58, crouch=.05))), (1.1, ready)])
+    quick = b.clip([
+        (0, dict(ready, hip=(0, -.20, .10), hipR=(0, 18, 0), spine=(0, 20, 0), Rh=(.55, -.5, .1), Rb=(-.2, .5, .85), Lh=(.6, -.45, -.4), Lt=(.12, 0, z + .26), Rt=(.13, .05, z - .32), Ry=(14, 36), Ly=(6, 0))),
+        (.14, {}), (.5, ready)])
+    return dict(Idle=idle, Slash=slash, Pierce=pierce, Rain=rain, Volley=volley, Quick=quick)
 
 
-def mage(b): return {}
+def mage(b):
+    z = -.058
+    ready = dict(hip=(-.030, -.012, 0), hipR=(-8, 0, -3), spine=(6, 0, 4), head=(0, 1, 0), Lsh=(0, 0), Rsh=(1, 2), frame=0, knee=5,
+                 bend=62, Rh=(.62, -.54, .44), Re=(.9, -.8, -.7), Rb=(.03, 1, .04), Rf=FIST, Lh=(.44, -.93, .03), Le=(.9, -.2, -.8), Lb=(-.35, .05, .95), Lf=OPEN,
+                 Lt=(.150, 0, z + .10), Rt=(.100, 0, z - .03), Ly=(24, 0), Ry=(16, 0))
+    # relaxed: his weight rests on one leg, now and then he looks around as if he had all day
+    def easy(t):
+        return dict(hip=(.008 * S(t, 7), .004 * S(t, 3.5, .1), .005 * S(t, 7, .2)), hipR=(.8 * S(t, 7), 0, .8 * S(t, 7, .1)), spine=(-.6 * S(t, 7), 1.2 * S(t, 3.5, .2), -.9 * S(t, 7)), Lsh=(1.4 * S(t, 3.5, .2), 0), Rsh=(1.4 * S(t, 3.5, .2), 0),
+                    Rh=(.006 * S(t, 7), .010 * S(t, 3.5, .3), .006 * S(t, 7, .3)), Lh=(.012 * S(t, 7), .008 * S(t, 3.5, .3), .022 * S(t, 7, .3)), Rb=(.02 * S(t, 7), 0, .02 * S(t, 7, .3)))
+    idle = b.clip([(0, ready), (1.8, dict(head=(0, 1, 0))), (2.8, dict(head=(-14, -2, 3))), (4.0, dict(head=(-12, -1, 3))), (5.4, dict(head=(8, 2, -2))), (7, dict(head=(0, 1, 0)))], 7, wave=easy)
+    # casts led by the staff: a quick thrust, a long lunge, a strike on the ground, the staff held up to the storm
+    G = lambda **k: dict(ready, frame=0, **k)
+    cast = b.clip(hit([
+        (0, G(hip=(0, -.05, .04), hipR=(8, 4, 0), spine=(14, 6, 0), Rh=(.22, -.08, .84), Rb=(-.05, .86, .5), Lh=(.62, -.52, .10), Rsh=(4, 12), Lt=(.13, 0, z - .10), Rt=(.11, 0, z + .16), Ry=(8, 0), Ly=(34, 0))),
+        (.06, dict(hip=(0, -.07, .09), spine=(20, 10, 0), Rh=(.14, .02, 1.02), Rb=(-.05, .74, .67), Rsh=(4, 18))),
+        (.20, dict(Rh=(.16, -.02, .98))), (.50, G())]))
+    point = b.clip([
+        (0, G(hip=(0, -.06, -.04), hipR=(-24, 0, 0), spine=(-26, -4, 0), Rh=(.60, .10, .10), Rb=(-.05, .95, .3), Lh=(.10, -.10, .85), Lt=(.13, 0, z + .16), Rt=(.12, 0, z - .16), Rsh=(8, -8))),
+        (.12, dict(hip=(0, -.12, .12), hipR=(10, 8, 0), spine=(24, 12, 0), Rh=(.10, .04, 1.04), Rb=(-.08, .60, .8), Lh=(.72, -.40, -.05), Rsh=(4, 18), Lsh=(2, -8))),
+        (.32, {}), (.62, G())])
+    ground = b.clip([
+        (0, G(hip=(0, -.01, 0), spine=(0, -8, 0), head=(0, -4, 0), Rh=(.42, .22, .56), Rb=(0, 1, .05), Lh=(.62, .18, .40), Rsh=(12, 4), Lsh=(10, 0))),
+        (.13, dict(hip=(0, -.17, .04), spine=(0, 22, 0), head=(0, 8, 0), Rh=(.40, -.52, .62), Rb=(0, 1, .12), Lh=(.66, -.62, .46), Lb=(-.5, .1, .9), Rsh=(0, 8), Lsh=(0, 6), Lt=(.17, 0, z + .10), Rt=(.15, 0, z - .10))),
+        (.40, dict(hip=(0, -.15, .03))), (.72, G())])
+    charge = b.clip([
+        (0, G(hip=(0, -.13, 0), spine=(0, 20, 0), head=(0, 10, 0), Rh=(.36, -.40, .62), Lh=(.30, -.48, .66), Rb=(0, 1, .1))),
+        (.24, dict(hip=(0, -.17, 0))),
+        (.44, dict(hip=(0, .0, .02), spine=(0, -14, 0), head=(0, -16, 0), Rh=(.48, .84, .30), Rb=(.0, 1, .02), Lh=(.74, .72, .20), Lb=(-.7, .5, .4), Rsh=(18, 0), Lsh=(16, 0))),
+        (.86, dict(Rh=(.46, .88, .28), Lh=(.78, .70, .18))),
+        (1.25, G())])
+    step = b.clip([
+        (0, G(hip=(0, -.18, .10), hipR=(0, 16, 0), spine=(0, 20, 0), Rh=(.42, -.34, .72), Rb=(0, .9, .45), Lh=(.62, -.45, -.38), Lt=(.13, 0, z + .26), Rt=(.13, .05, z - .32), Ry=(14, 36), Ly=(8, 0))),
+        (.14, {}), (.5, G())])
+    return dict(Idle=idle, Cast=cast, Point=point, Ground=ground, Charge=charge, Step=step)
 
 
-BORROW = dict(
-    rogue=dict(Running=('hero_summoner', 'Running', 0, 0)), ranger=dict(Running=('hero_summoner', 'Running', 0, 0)),
-    mage=dict(Running=('hero_summoner', 'Running', 0, 0), Cast=('hero_summoner', 'mage_soell_cast', .2, .75), Point=('hero_summoner', 'mage_soell_cast', .6, 1.5),
-              Ground=('hero_summoner', 'mage_soell_cast_2', .85, 1.75), Wide=('hero_summoner', 'mage_soell_cast_1', .6, 1.7), Charge=('hero_summoner', 'Charged_Spell_Cast', .45, 2.15)))
+BORROW = {h: dict(Running=('hero_summoner', 'Running', 0, 0)) for h in ('rogue', 'ranger', 'mage')}
 MOVES = dict(rogue=rogue, ranger=ranger, mage=mage)

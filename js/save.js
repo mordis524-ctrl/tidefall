@@ -29,13 +29,13 @@ function migrate(db) {
 }
 
 // Everything a hero carries between sessions. New systems add their own empty slot here.
-export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventurer', hair = null }) {
+export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventurer', hair = null, hair2 = null }) {
   const now = Date.now();
   return fillDefaults({
     id: 'h' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36),
     // TRAVEL: new heroes always begin in Applebell Green.
     zone: 'applebellGreen',
-    name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, created: now, played: now, playTime: 0,
+    name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, hair2, created: now, played: now, playTime: 0,
   });
 }
 import {syncSkills} from './skills.js';
@@ -46,7 +46,7 @@ import {migrateLooks} from './looks/heroLooks.js';
 import {xpToNext,scalingState} from './scaling.js';   // SCALING: XP curve + hero.scaling (tier, bosses beaten per zone)
 function fillDefaults(h, bosses = []) {
   const d = {
-    cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, playTime: 0,
+    cls: 'warrior', body: 'm', outfit: 'adventurer', hair: null, hair2: null, playTime: 0,
     // hero progress
     lvl: 1, xp: 0, next: xpToNext(1), gold: 0, dmg: 22, maxHp: 200, crit: .12, ms: 0, regen: 2,
     gb: { dmg: 0, hp: 0, crit: 0, ms: 0, regen: 0 }, pots: 2, inv: [], eq: {}, kills: 0, hasLW: false,

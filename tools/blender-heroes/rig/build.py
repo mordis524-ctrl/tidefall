@@ -34,15 +34,19 @@ def main(folder, hero, out):
     clips = borrow(names, rest, BORROW[hero]); made = MOVES[hero](Body(names, parent, rest, P)); clips.update(made)
     if '-v' in sys.argv:
         for k, c in made.items(): print(k, c['n'], 'forearm turn', {s: (min(a), max(a)) for s, a in c['twist'].items()})
-    if skirt:
-        skirt.hips0 = rest['Hips']; skirt.bones(rest); base = W; W = skirt.weights(W, names)
-        for k, c in clips.items():
-            FK = cloth.world(c, names, parent, rest); legs = cloth.colliders(m, base, names, skirt.cloth, rest, P, H, FK, .012)
-            skirt.bake(c, FK, legs, loop=k in ('Running', 'Idle'), wind=skirt.K['wind'] if k == 'Running' else 0)
-        names = names + skirt.names; parent = {**parent, **skirt.parent}; rest = {**rest, **skirt.rest}
+    tail = cloth.Tail(hero, m, H, W, names) if hero in cloth.TAIL else None; base = W; bones = list(names); loops = ('Running', 'Idle')
+    if skirt: skirt.hips0 = rest['Hips']; skirt.bones(rest); W = skirt.weights(W, names)
+    if tail: tail.head0 = rest['Head']; W = tail.weights(W)
+    for k, c in clips.items():
+        if not (skirt or tail): break
+        FK = cloth.world(c, names, parent, rest); run = k == 'Running'
+        if skirt: skirt.bake(c, FK, cloth.colliders(m, base, names, skirt.cloth, rest, P, H, FK, .015), k in loops, skirt.K['wind'] if run else 0)
+        if tail: tail.bake(c, FK, k in loops, 5 if run else 0)
+    for x in (skirt, tail):
+        if x: names = names + x.names; parent = {**parent, **x.parent}; rest = {**rest, **x.rest}
     J, w = rig.four(W)
     for k, c in clips.items(): c['step'] = 2 if k == 'Idle' else 1
-    i = m['inv']; mesh = dict(v=(m['v'] + [0, .5, 0]) * H, n=m['n'], uv=m['uv'], t=m['t'], J=J[i], W=w[i])
+    i = m['inv']; mesh = dict(v=(skirt.tuck(v) if skirt else v)[i], n=m['n'], uv=m['uv'], t=m['t'], J=J[i], W=w[i])
     write(out, mesh, names, parent, rest, clips, heroes.mend(hero, m, lab, skirt), hero)
 
 

@@ -1,0 +1,22 @@
+{
+ "model": "hero_mage.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.0204,
+   "share": 0.329,
+   "color": "#1c2849"
+  },
+  "trim": {
+   "lum": 0.18365,
+   "share": 0.135,
+   "color": "#776eb0"
+  },
+  "metal": {
+   "lum": 0.28367,
+   "share": 0.114,
+   "color": "#b08e5e"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/maps.py; red = main, green = trim, blue = metal"
+}

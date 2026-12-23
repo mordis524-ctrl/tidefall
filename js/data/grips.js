@@ -45,6 +45,10 @@ export const GRIP_DEFAULTS = {
   // The owner's Summoner staff grip (Grip Editor, 2026-12-20): every staff on the Summoner model and its forms.
   models: { heroSummoner: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },
     heroMage: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },   // same skeleton as the Summoner
+    // The owner's Dec 22 heroes: their clips point the fist, so a weapon only needs to sit in it.
+    heroRogue: { types: { dagger: { pos: [0.026, 0, -0.004], rot: [0, 0, 0], size: 1 } }, items: {} },
+    heroRanger: { types: { bow: { pos: [0.02, 0, 0], rot: [0, 0, 0], size: 1 } }, items: {} },
+    heroStarweaver: { types: { staff: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1 }, wand: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1 } }, items: {} },
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },
     basaltBrute: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.15 } } } },
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },
@@ -106,10 +110,10 @@ export const typeOf = id => TYPE_OF[id] || ARMOR[id]?.type || 'other';
 export const modelGrips = model => (model && GRIPS.models?.[model]) || null;
 const typeFor = (id, model) => modelGrips(model)?.types?.[typeOf(id)] || GRIPS.types[typeOf(id)];
 const itemFor = (id, model) => modelGrips(model)?.items?.[id] || GRIPS.items[id];
-// (NEW LOOKS: a Blender bow, axe or totem can bring its own placement, `hand` in js/data/newLooks.js, used instead of its type's.)
+// (NEW LOOKS: unless this hero model has its own grip for the type, a Blender bow, axe or totem can bring its own placement, `hand` in js/data/newLooks.js, used instead of its type's.)
 // Where an item sits: its type's settings with the item's own added on top (the model's own layer first).
 export function placementFor(id, model) {
-  const T = ARMS[id]?.hand || typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
+  const T = modelGrips(model)?.types?.[typeOf(id)] || ARMS[id]?.hand || typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
   return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1) };
 }
 // The finger curl for an item: its own, else its type's, else the default.

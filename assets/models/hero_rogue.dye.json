@@ -1,0 +1,22 @@
+{
+ "model": "hero_rogue.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.03202,
+   "share": 0.182,
+   "color": "#472936"
+  },
+  "trim": {
+   "lum": 0.03903,
+   "share": 0.332,
+   "color": "#45332b"
+  },
+  "metal": {
+   "lum": 0.21962,
+   "share": 0.016,
+   "color": "#888082"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/maps.py; red = main, green = trim, blue = metal"
+}

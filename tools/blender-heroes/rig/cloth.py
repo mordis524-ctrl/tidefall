@@ -10,9 +10,9 @@ from heroes import smooth, pieces
 # top = where the cloth leaves the belt, cut = below this the legs and the cloth are separate shapes, rows = bones per chain
 SKIRTS = {
     'mage': dict(top=.022, cut=-.095, chains=[13], rows=3, stiff=.035, wind=5.0),
-    'ranger': dict(top=.055, cut=-.045, chains=[3, 3, 3, 2], rows=2, stiff=.05, wind=5.0),
+    'ranger': dict(top=.055, cut=-.045, chains=[5, 4, 4, 2], rows=2, stiff=.05, wind=5.0),
 }
-TAILS = {'ranger': dict(z=-.062, top=.455, low=.318, bones=3)}
+TAIL = {'ranger': [(0, .452, -.072), (0, .408, -.090), (0, .362, -.092), (0, .322, -.084)]}     # the ponytail, from its tie to its tip
 
 
 def find(hero, m):
@@ -48,8 +48,8 @@ def find(hero, m):
     for deg, w, mid in order:
         rel = ang - mid if len(panels) == 1 else np.mod(ang - mid + np.pi, 2 * np.pi) - np.pi; lo, hi = [], []
         for yy in ys:
-            near = w[np.abs(y[w] - yy) < .02]
-            lo.append(rel[near].min() if len(near) > 3 else lo[-1]); hi.append(rel[near].max() if len(near) > 3 else hi[-1])
+            near = w[np.argsort(np.abs(y[w] - yy))[:max(6, (np.abs(y[w] - yy) < .02).sum())]]
+            lo.append(rel[near].min()); hi.append(rel[near].max())
         out.append(dict(mid=mid, ys=ys[::-1], lo=np.array(lo)[::-1], hi=np.array(hi)[::-1], hem=float(y[w].min()), verts=w))
         print('  panel at', deg, 'from', np.degrees(lo).round()[[0, -1]], 'to', np.degrees(hi).round()[[0, -1]], 'hem', out[-1]['hem'])
     return cloth, out, zc, ang
@@ -97,6 +97,12 @@ class Skirt:
         for c in range(C - 2):
             if self.cols[c][0] == self.cols[c + 2][0]: L.append((idx[c], idx[c + 2], .15))
         self.L = [(np.asarray(a), np.asarray(b), k, np.linalg.norm(self.X0.reshape(-1, 3)[a] - self.X0.reshape(-1, 3)[b], axis=1)) for a, b, k in L]
+
+    def tuck(self, v):
+        """the hidden hips under the cloth get a little slimmer, so they never show through it"""
+        u = self.m['u']; K = self.K; hid = (~self.cloth) & (np.abs(u[:, 0]) < .135) & (pieces(self.m) == np.bincount(pieces(self.m)).argmax())
+        k = .09 * hid * smooth(K['top'], K['top'] - .018, u[:, 1]) * smooth(K['cut'] - .05, K['cut'] + .01, u[:, 1]); out = v.copy(); c = self.zc * self.H
+        out[:, 0] *= 1 - k; out[:, 2] = (v[:, 2] - c) * (1 - k) + c; return out
 
     # ---- bones
     def bones(self, rest):
@@ -168,7 +174,7 @@ class Skirt:
         n = clip['n']; hipsM = FK['Hips'] @ np.linalg.inv(self.hips0); X0 = np.c_[self.X0.reshape(-1, 3), np.ones(self.X0.shape[0] * 9)]; K = self.K; C = len(self.cols)
         out0 = np.stack([np.sin(self.a), 0 * self.a, np.cos(self.a)], -1).reshape(-1, 3); ca = np.array([self.panels[i]['mid'] + np.dot([v.mean() for v in (self.panels[i]['lo'], self.panels[i]['hi'])], [1 - s, s]) for i, s in self.at]); target = np.einsum('fij,pj->fpi', hipsM, X0)[..., :3]; sub = 6; h = 1 / 30 / sub; pin = np.tile(np.r_[1., .75, np.zeros(7)], C); hold = np.tile(np.r_[1, .5, .22, np.full(6, 0.)], C); hold = np.maximum(hold, K['stiff'])
         crotch = (self.rows > -.05); upper = np.tile(crotch, C); r0 = np.linalg.norm((X0[:, :3] - [0, 0, self.zc * self.H]) * [1, 0, 1], axis=1); inv = np.linalg.inv(hipsM)
-        seq = list(range(n - 1)) * 5 if loop else [0] * 30 + list(range(n)); x = target[seq[0]].copy(); v = np.zeros_like(x); rec = []; prev = seq[0]
+        seq = list(range(n - 1)) * (5 if n < 60 else 2) if loop else [0] * 30 + list(range(n)); x = target[seq[0]].copy(); v = np.zeros_like(x); rec = []; prev = seq[0]
         for si, f in enumerate(seq):
             for q in range(1, sub + 1):
                 t = q / sub; goal = target[prev] * (1 - t) + target[f] * t; v = v * .965; v[:, 1] -= 9.8 * h * .8; v[:, 2] -= wind * h; old = x; x = x + v * h; x = x + (goal - x) * hold[:, None] * .35
@@ -214,7 +220,7 @@ def colliders(m, W, names, cloth, rest, P, H, FK, margin):
         for a, b in (('UpLeg', 'Leg'), ('Leg', 'Foot')):
             A, Bp = P[s + a], P[s + b]; L = np.linalg.norm(Bp - A); ax = (Bp - A) / L; mine = (~cloth) & (np.sign(v[:, 0]) == np.sign(A[0])) & (v[:, 1] < P[s + 'UpLeg'][1] - .05 * H) & (np.abs(v[:, 0]) < .16 * H)
             t = ((v - A) @ ax) / L; d = (v - A) - np.outer((v - A) @ ax, ax); r = np.linalg.norm(d, axis=1); prof = []
-            for c in np.linspace(0, 1, 9): w = mine & (np.abs(t - c) < .08); prof.append(np.percentile(r[w], 88) if w.sum() > 4 else np.nan)
+            for c in np.linspace(0, 1, 9): w = mine & (np.abs(t - c) < .08); prof.append(np.percentile(r[w], 95) if w.sum() > 4 else np.nan)
             prof = np.array(prof); g = np.isfinite(prof); prof = np.interp(np.arange(9), np.where(g)[0], prof[g]); bones.append((FK[s + a][:, :3, 3], FK[s + b][:, :3, 3], prof + margin, a == 'UpLeg', FK[s + a][:, :3, :3] @ rest[s + a][:3, :3].T))
     def push(x, f0, f1, t, out):
         """out = the way each point faces at rest. It turns with each leg bone, and the point stays on that side of the
@@ -227,3 +233,34 @@ def colliders(m, W, names, cloth, rest, P, H, FK, margin):
             x = x.copy(); x[w] += n[w] * ((goal - h) * np.minimum(1, ln[:, 0] * 3))[w][:, None]
         return x
     return push
+
+
+class Tail:
+    """a ponytail: three small bones that lag behind the head"""
+    def __init__(self, hero, m, H, W, names):
+        u = self.u = m['u']; self.rest_h = H; self.p = (np.array(TAIL[hero]) + [0, .5, 0]) * H; self.names = [f'x_tail{i}' for i in range(3)]; self.parent = dict(zip(self.names, ['Head'] + self.names)); self.rest = {}
+        for i, n in enumerate(self.names): M = np.eye(4); M[:3, :3] = frame(self.p[i + 1] - self.p[i], np.array([1., 0, 0])); M[:3, 3] = self.p[i]; self.rest[n] = M
+        self.hold = smooth(-.056, -.074, u[:, 2]) * smooth(.475, .45, u[:, 1]) * (np.abs(u[:, 0]) < .05) * (u[:, 1] > .30) * (W[:, names.index('Head')] > .9)
+
+    def weights(self, W):
+        y = self.p[:, 1] / self.rest_h - .5; u = self.u; t = np.interp(-u[:, 1], -y, np.arange(4)); add = np.zeros((len(W), 3))
+        for b in range(3): add[:, b] = np.clip(1 - np.abs(t - (b + .5)), 0, 1) if 0 < b < 2 else np.clip((1.5 - t) if b == 0 else (t - 1.5), 0, 1)
+        add /= add.sum(1, keepdims=True); return np.c_[W * (1 - self.hold[:, None]), add * self.hold[:, None]]
+
+    def bake(self, clip, FK, loop, wind):
+        n = clip['n']; H = FK['Head'] @ np.linalg.inv(self.head0); P = np.c_[self.p, np.ones(4)]; goal = np.einsum('fij,pj->fpi', H, P)[..., :3]; seq = list(range(n - 1)) * (6 if n < 60 else 2) if loop else [0] * 30 + list(range(n))
+        L = np.linalg.norm(np.diff(self.p, axis=0), axis=1); x = goal[0].copy(); v = np.zeros_like(x); rec = []; prev = seq[0]; sub = 6; h = 1 / 30 / sub
+        for f in seq:
+            for q in range(1, sub + 1):
+                g = goal[prev] * (1 - q / sub) + goal[f] * q / sub; v = v * .985; v[:, 1] -= 6 * h; v[:, 2] -= wind * h; old = x; x = x + v * h; x = x + (g - x) * np.array([1, .10, .06, .045])[:, None]
+                for it in range(4):
+                    x[0] = g[0]
+                    for i in range(3): d = x[i + 1] - x[i]; x[i + 1] = x[i] + d / np.linalg.norm(d) * L[i]
+                    lx = (x - H[f][:3, 3]) @ H[f][:3, :3]; lx[1:, 2] = np.minimum(lx[1:, 2], self.p[1:, 2] + .012); x = lx @ H[f][:3, :3].T + H[f][:3, 3]     # never into the neck
+                v = (x - old) / h
+            prev = f; rec.append(x.copy())
+        rec = rec[-n + 1:] + [rec[-n + 1]] if loop else rec[-n:]; R = {k: [] for k in self.names}
+        for f in range(n):
+            up = FK['Head'][f, :3, :3]; side = H[f][:3, :3] @ np.array([1., 0, 0])
+            for i, k in enumerate(self.names): w = frame(rec[f][i + 1] - rec[f][i], side); R[k].append(up.T @ w); up = w
+        clip['rot'].update({k: np.array(a) for k, a in R.items()})
