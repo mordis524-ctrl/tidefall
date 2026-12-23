@@ -188,6 +188,14 @@ Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the ow
 - **Decided: pets.** The first one comes from the Applebell quest. Common pets: out in the world and the Wish Tree. Rare pets: bosses and the Wish Tree. The Raven: one boss only, never the Wish Tree (which boss is not decided). Today's eggs: js/data/eggDrops.js.
 - **The Wish Tree is still wanted and belongs on the island.** Design: docs/design/summons.md. The wishing part is not built and is not in docs/TONIGHT.md. His idea: a rare seed from the storyline, planted on the island, grows into it.
 
+**People, towns and big lands (Dec 23, 12:11 am, owner and Claude, the planning chat)**
+- **His direction:** the people who help you are met through quests out in the lands, without having to finish a land first. Once they join you, they set up in the main town of every land.
+- **His direction:** every land has a main town, some of them gorgeous, like a castle city. He has a reference picture (not sent yet).
+- **Order:** the Stonecutter early, the Gambler and other shopkeepers early through one of the first quests, the blacksmith at the end of the first stretch, the Class Master later.
+- **Quests** feel like the ones in Japanese RPGs, never "fetch this" or "kill ten of those".
+- **His direction:** large lands with high and low places, a lot to find, and world bosses of many strengths, some far too strong to go near at first. More weapons, Tidestones and stonewords, and room to keep them.
+- Not in docs/TONIGHT.md. The planning chat has offered to build the new land on its own branch, new files only, and waits for his go.
+
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
 - Claude's three tests for a new idea (not decided): the world remembers what you did, curiosity pays off, or your hero and home become more yours. An idea that does none of them waits.
