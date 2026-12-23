@@ -25,7 +25,7 @@ function paint(){
 let map=null;
 export function createFloor(){
   const root=new THREE.Group();root.name='ringFloor';const disc=r=>new THREE.CircleGeometry(r,72).rotateX(-Math.PI/2);
-  const sand=new THREE.Mesh(disc(R+.1),toonOf(new THREE.MeshStandardMaterial({map:map??=paint()})));sand.receiveShadow=true;sand.position.y=.01;
+  const sand=new THREE.Mesh(disc(R+.1),toonOf(new THREE.MeshStandardMaterial({map:map??=paint()})));sand.material.color.setScalar(.8);sand.receiveShadow=true;sand.position.y=.01;
   // water: a thin sheet with slow rings, lamp light in it, and a wobbling edge while it comes and goes
   const wu={time:{value:0},k:{value:0},lamp:{value:new THREE.Color('#ffb45a')},body:{value:new THREE.Color('#2c6f9c')},foam:{value:new THREE.Color('#d8fbff')}};
   const water=new THREE.Mesh(disc(R),new THREE.ShaderMaterial({uniforms:wu,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,vertexShader:'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

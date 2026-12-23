@@ -23,8 +23,7 @@ const ART={
   rope:L('M10 30c22-18 30 34 52 18 12-9 20-2 24 8','#170b2a',18)+L('M10 30c22-18 30 34 52 18 12-9 20-2 24 8','#e0443c',11)+O(14,32,9,'#ffd98a')+O(82,58,9,'#7fe0d4'),
   swap:P('M12 34h44V20l28 21-28 21V48H12z','#ffc94a')+P('M84 66H42v12L18 62l24-16v10h42z','#4fd0c8')};
 export const art=id=>`<svg viewBox="0 0 96 96" aria-hidden="true">${ART[RULE[id]?.art]||ART.one}</svg>`;
-export function drawArt(id){const i=new Image();i.src='data:image/svg+xml;utf8,'+encodeURIComponent(art(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" '));return i;}
-const letters=(name,cls='')=>{const l=[...name.toUpperCase()];return `<div class="big ${cls} ${l.length>9?'long':''}" style="--gap:${Math.min(80,900/l.length)}ms">${l.map((c,i)=>`<i style="--i:${i}">${c===' '?'&nbsp;':esc(c)}</i>`).join('')}</div>`;};
+const letters=(name,cls='')=>{let i=0;const l=name.length;return `<div class="big ${cls} ${l>17?'longer':l>9?'long':''}" style="--gap:${Math.min(80,900/l)}ms">${name.toUpperCase().split(' ').map(w=>`<span>${[...w].map(c=>`<i style="--i:${i++}">${esc(c)}</i>`).join('')}</span>`).join('')}</div>`;};
 export function createShow({pause,sfx}){
   document.head.append(css);const names=el('div',{id:'ringNames'}),count=el('div',{id:'ringCount'}),rule=el('div',{id:'ringRule'});rule.hidden=true;document.body.append(names,count,rule);let win=null,timers=[];
   const later=(s,fn)=>timers.push({t:s,fn});

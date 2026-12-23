@@ -63,6 +63,7 @@ export function createBrain(id,c){
     const a=S.act,M=a.M;a.hit+=dt;
     if(M.dash&&a.hit<M.hold){const v=a.marks[0].len/M.hold*.94,x=p.x+Math.sin(a.face)*v*dt,z=p.z+Math.cos(a.face)*v*dt;if(c.free(x,z,.5)){p.x=x;p.z=z;}if(!a.struck&&Math.hypot(P.x-p.x,P.z-p.z)<1.35&&c.hurt(blow(a.k),{from:a.from,push:M.push||.6})){a.struck=9;c.say('hit');}}
     if(M.many&&(a.struck-=dt)<=0){a.struck=M.many;strike(p,a);}
+    if(S.act!==a)return;                                     // that blow ended the fight
     if(M.spin){f.spin=(f.spin||0)+dt*M.spin;}
     if(M.charge){                                          // he only stops where the wall is
       a.speed=Math.min(15,(a.speed||5)+dt*30)*(c.mod.pace<1?.75:1);const x=p.x+Math.sin(a.face)*a.speed*dt,z=p.z+Math.cos(a.face)*a.speed*dt;
@@ -106,7 +107,7 @@ export function createBrain(id,c){
     think(f,p,dt){
       for(const q of [...S.later])if((q.t-=dt)<=0){S.later.splice(S.later.indexOf(q),1);q.fn();}
       if(S.free>0){S.free-=dt;if(S.free<=0){S.free=0;f.set('idle');S.rest=.5;}return false;}
-      if(S.act){const a=S.act;a.t+=dt;if(a.t<a.wind){f.k=a.t/a.wind;return false;}if(a.hit===undefined)land(f,p);during(f,p,dt);return false;}
+      if(S.act){const a=S.act;a.t+=dt;if(a.t<a.wind){f.k=a.t/a.wind;return false;}if(a.hit===undefined)land(f,p);if(S.act===a)during(f,p,dt);return false;}
       if(S.threads.length&&!c.mod.backward)for(const t of S.threads)if(inside({shape:'lane',...t,width:.35},P.x,P.z,.1))c.snag?.(dt);
       S.rest-=dt;f.k=0;return IDEAS[id](f,p,dt,far(p));
     },
