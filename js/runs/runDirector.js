@@ -142,7 +142,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     looks.reset(); if (chest?.col && colliders.includes(chest.col)) colliders.splice(colliders.indexOf(chest.col), 1); chest = null; bossT = -1; queue = []; wave = -1; lastGood = null;
     const R = rooms[i], [x, z] = R.entry || [R.c[0], R.c[1] - 4];
     hooks.teleport(x, z, R.toNext ? Math.atan2(R.toNext[0], R.toNext[1]) : Math.PI);
-    if (i === 0) { looks.arrive(x, z); hooks.banner(run.name, '', 2); setTimeout(() => { if (cur === 0 && state[0] === 'active' && wave < 0) hooks.banner(label(0), '', 1.8); }, 2100); enter(0, true); wait = 2.6; }
+    if (i === 0) { looks.arrive(x, z); if (!hooks.named?.()) hooks.banner(run.name, '', 2); /* ZONE TITLES */ setTimeout(() => { if (cur === 0 && state[0] === 'active' && wave < 0) hooks.banner(label(0), '', 1.8); }, 2100); enter(0, true); wait = 2.6; }
     else enter(i, true);
   }
   return {

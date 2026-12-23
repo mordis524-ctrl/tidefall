@@ -17,6 +17,7 @@ import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon } from '../stones/weaponDrops.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.js';   // ZONE TITLES
 import { pace } from '../strange/slowmo.js';   // the short slow motion of a rare event's shout
 import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
@@ -54,9 +55,10 @@ if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // 
 function frame(_,hidden){const dt=pace(Math.min(clock.getDelta(),.05),coop.on);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
+  if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
-  if((coop.on?coop.live:G.running&&!st.dead)&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
+  if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds())&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
     if(!st.dead)st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
@@ -102,7 +104,7 @@ function frame(_,hidden){const dt=pace(Math.min(clock.getDelta(),.05),coop.on); 
   // TRAVEL: dynamically spawned victory portal uses the same animation kit.
   travel.tick(G.t);
   bossChest.update(dt,G.t,player.position,G.running);
-  if(revealLater&&G.running&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
+  if(revealLater&&G.running&&!titleHolds()&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
   butterfly?.update(G.running?dt:0,player.position);   // BUTTERFLY   // BOSSCHEST: glow, walk-up / click to open
   updateScenery();
   updateHud(dt);

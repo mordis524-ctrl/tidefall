@@ -1,0 +1,56 @@
+/* ZONE TITLES (js/zoneTitle/zoneTitle.js). Only transform and opacity ever move, so it stays smooth while the game loads. */
+.zt{position:fixed;inset:0;z-index:40;overflow:hidden;user-select:none;-webkit-user-select:none}
+.zt img{display:block;pointer-events:none}
+.zt-cover,.zt-back{position:absolute;inset:0}
+.zt-cover{background:var(--sky)}
+body.zoneTitleUp{cursor:default}
+/* ---- first visit: the whole picture ---- */
+.zt.big{background:var(--edge);cursor:pointer;transition:opacity .7s ease-in}
+.zt.big.go{opacity:0;pointer-events:none}
+.zt-back{inset:-6%;background:center/cover no-repeat;filter:blur(26px) brightness(.62) saturate(1.1);opacity:0;transition:opacity .4s}
+/* fills the screen; on very wide or tall windows the letters stay whole and the soft backdrop fills the rest */
+.zt-view{--w:min(max(100vw,177.78vh),113.6vw,185.2vh);position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*.5625);margin-left:calc(var(--w)*-.5);margin-top:calc(var(--w)*-.28125);opacity:0;transition:opacity .45s;animation:ztPush 9s cubic-bezier(.16,.7,.3,1) both paused;will-change:transform}
+.zt-full,.zt-lit{width:100%;height:100%}
+.zt.shown .zt-view,.zt.shown .zt-back{opacity:1}
+.zt.shown .zt-view{animation-play-state:running}
+@keyframes ztPush{from{transform:scale(1.07)}to{transform:scale(1)}}
+@media (max-aspect-ratio:155/100){.zt-view{-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}}
+@media (min-aspect-ratio:187/100){.zt-view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}}
+/* the moving light: a soft window glides to the right while the picture inside it stands still */
+.zt-beam{position:absolute;top:0;left:0;width:46%;height:100%;overflow:hidden;opacity:0;-webkit-mask-image:linear-gradient(102deg,transparent 12%,#000 42%,#000 58%,transparent 88%);mask-image:linear-gradient(102deg,transparent 12%,#000 42%,#000 58%,transparent 88%);transform:translateX(-101%);will-change:transform}
+.zt-lit{position:absolute;top:0;left:0;width:217.391%!important;max-width:none;transform:translateX(46.46%);will-change:transform}
+.zt.shown .zt-beam{opacity:1;animation:ztBeam 3.6s .35s cubic-bezier(.45,.05,.4,1) infinite}
+.zt.shown .zt-lit{animation:ztStill 3.6s .35s cubic-bezier(.45,.05,.4,1) infinite}
+@keyframes ztBeam{from{transform:translateX(-101%)}78%,to{transform:translateX(219%)}}
+@keyframes ztStill{from{transform:translateX(46.46%)}78%,to{transform:translateX(-100.74%)}}
+.zt-skip{position:absolute;left:0;right:0;bottom:2.4vh;text-align:center;font:700 clamp(13px,1.9vh,20px) Nunito,Inter,sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000a,0 0 14px #000a;opacity:0}
+.zt.shown .zt-skip{animation:ztSkip .8s 1.5s both}
+.zt.skipped .zt-skip{animation:none;opacity:0}
+@keyframes ztSkip{to{opacity:.88}}
+/* petals, leaves, snow, sparks */
+.zt-bits{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s .3s}
+.zt.shown .zt-bits{opacity:1}
+.zt-bits i{position:absolute;top:-6vh;width:calc(1.5vh*var(--s));height:calc(1.5vh*var(--s));background:var(--c);animation:ztFall 9s linear infinite;will-change:transform}
+.zt-bits i.up{top:auto;bottom:-6vh;animation-name:ztRise}
+.zt-bits .petal{border-radius:85% 8% 85% 8%;background:linear-gradient(135deg,#fff9,transparent 60%) var(--c)}
+.zt-bits .leaf{height:calc(.95vh*var(--s));width:calc(2vh*var(--s));border-radius:90% 0 90% 0;background:linear-gradient(170deg,#ffffff70,transparent 55%) var(--c)}
+.zt-bits .snow,.zt-bits .mote,.zt-bits .ember{border-radius:50%}
+.zt-bits .snow{width:calc(.75vh*var(--s));height:calc(.75vh*var(--s));opacity:.9}
+.zt-bits .mote{width:calc(.6vh*var(--s));height:calc(.6vh*var(--s));box-shadow:0 0 1.2vh var(--c)}
+.zt-bits .ember{width:calc(.5vh*var(--s));height:calc(.8vh*var(--s));box-shadow:0 0 1.1vh var(--c)}
+@keyframes ztFall{to{transform:translate3d(var(--x),114vh,0) rotate(var(--r))}}
+@keyframes ztRise{to{transform:translate3d(var(--x),-114vh,0) rotate(var(--r))}}
+/* ---- later visits: the letters alone, small, over the loading screen, then for a moment over the game ---- */
+.zt.small{pointer-events:none}
+body.zoneTitleUp .zt.small{pointer-events:auto}
+.zt.small .zt-cover{transition:opacity .5s}
+.zt.small.go .zt-cover,.zt.bare .zt-cover{opacity:0}
+.zt-name{position:absolute;left:50%;top:44%;width:min(46vw,660px);height:auto;max-width:92vw;transform:translate(-50%,-50%) scale(.94);opacity:0;transition:transform .6s cubic-bezier(.2,.8,.3,1),opacity .3s;will-change:transform}
+.zt.shown .zt-name{transform:translate(-50%,-50%);opacity:1}
+.zt.small.go .zt-name{transform:translate(-50%,calc(-50% - 15vh)) scale(.62)}
+.zt.small.go.shown .zt-name{animation:ztOff .45s 1.5s ease-in forwards}
+@keyframes ztOff{to{opacity:0}}
+/* ---- "Reduced flashes": no sweeping light, no push, nothing drifting ---- */
+.zt.calm .zt-beam,.zt.calm .zt-bits{display:none}
+.zt.calm .zt-view{animation:none}
+@media (prefers-reduced-motion:reduce){.zt .zt-beam,.zt .zt-bits{display:none}.zt .zt-view{animation:none}}
