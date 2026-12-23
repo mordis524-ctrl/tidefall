@@ -126,7 +126,7 @@ Lead: add questions here with the default you used. He can change any of them.
 ## 5. Hits, ultimates and the sound player
 **Read:** docs/research/01-attacks-and-ultimates.md, all of it.
 **Do, in this order:**
-1. **Hits that land** (Job A there): enemies flash and lean, one table decides how heavy each hit feels. Basic attacks included. Decided: heavy hits and ultimates interrupt normal enemies only, never elites, rares, mini-bosses or bosses (docs/NEXT_PLAN.md, research list).
+1. **Hits that land** (Job A there): enemies flash and lean, one table decides how heavy each hit feels. Basic attacks included. **Heavy hits and ultimates interrupt a normal enemy's attack** (a very short stun, then about 2 s where the same enemy can't be interrupted again). Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean. Decided: heavy hits and ultimates interrupt normal enemies only, never elites, rares, mini-bosses or bosses (docs/NEXT_PLAN.md, research list).
 2. **The game can play recorded sounds:** js/audio.js plays files listed in new js/data/sounds.js, with the code sound as the backup when a file is missing. Add the echo, the boss path past the compressor, and music that dips for a big moment (docs/research/02-bosses.md, "Build this first", step 4).
 3. **Ultimates** (Job B): wind-up, a dark moment, the blow, the echo, the mark it leaves. Order: War Cry, Stormfall, Nightfall, Wildheart Bloom, Star Volley, then the Necromancer's. Each has its own sound. The hero can't be hurt during the 0.35 s wind-up.
 4. Weapons whose power you can see: the glow or trail grows with the weapon's color, only on the blade or head.
@@ -141,7 +141,7 @@ Lead: add questions here with the default you used. He can change any of them.
 1. **Fair and dangerous.** Every hit has a warning, the first plain hit too. Big moves hurt (numbers in the research). Chains of two or three hits with a real opening after. Rolling no longer goes through the Captain's wave for free.
 2. **Three difficulties:** Story, Normal, Hard (js/data/scaling.js, js/scaling.js, the Difficulty row on the travel screen). For a good player at the right level, first time: Story, final bosses fall on the first try. Normal, 3 to 6 tries, 2 to 3 minutes. Hard, 10 tries or more. Never call Story "easy".
 3. **Boss resistance and scaling:** elites and rares none, mini-bosses about 15%, final bosses about 30%, each resists one kind of damage more and is weak to another, never immune. Bosses scale to the hero's level in their own way, apart from the zone, never to gear. A great build may still crush them. All in one data file.
-4. **The Drowned Captain, Ice Giant and Forge Tyrant become mini-bosses:** about 60 seconds, normal bar, short entrance. Until a dungeon has its final boss they stay where they are and keep the full entrance.
+4. **The Drowned Captain, Ice Giant and Forge Tyrant become mini-bosses:** 60 to 90 seconds on Normal (from heavier attacks and strings, not from health alone), normal bar, short entrance. Until a dungeon has its final boss they stay where they are and keep the full entrance.
 5. **One boss door for the whole game,** made in Blender. Its look is Vesperlock when he is shut (vesperlock.glb, clip `asleep`). Small touches from the zone are fine, the shape never changes.
 6. **One connected scene** (new js/boss/entrance.js, js/data/bossEntrances.js): hands on the door, it swings open, straight into the boss doing one thing only he does, then his name in his own lettering. About 2 s plus 4.5 s the first time, about 1 s plus 1.5 s after that, any key skips. The room loads behind the door. It always starts the same way.
 7. **Entrances** for the Captain (the sea pulls back, a hand on the wall, he climbs out and salutes), the Ice Giant (three thuds, he breaks out of the ice) and the Forge Tyrant (hammering with his back to you, then he turns and every tile lights).
@@ -299,7 +299,7 @@ A secret boss in plain sight: an old broken lighthouse with its lamp out. He has
 **Touches:** new js/smith/, js/stones/gambler.js, js/looks/classMaster.js, js/kit/townKit.js
 
 ## 21. The game remembers what you did
-**Read:** docs/research/07-choices-in-code.md. Build the memory and the way lines of dialogue check it. No points, no meter, and choices never change how strong you are. In co-op the host's world shows on screen, and each hero keeps their own answer. Use Else as the first one.
+**Read:** docs/research/07-choices-in-code.md. Build the memory and the way lines of dialogue check it. No points, no meter, and choices never change how strong you are. In co-op each player sees the scene for their own answer, even at the same time. Whoever finishes first waits, nobody can be hurt meanwhile, and both come back together. After it the world on screen is the host's, and each hero keeps their own answer. If that doesn't work well, show the host's scene to everyone. Use Else as the first one.
 **Done means:** choose something, reload, come back later, and someone mentions it.
 **Touches:** js/save.js, new js/story/, js/bellwake/dialogue.js, js/bellwake/story.js
 
