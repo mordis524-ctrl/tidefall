@@ -3,14 +3,16 @@
   RH    where his right fist is, C = where the club points, CF = which way the back of that hand looks when the club alone can't say it
   LH    the left fist, LD = which way its thumb looks, Lg = how closed (0 to 1), two = 1: the left hand holds the club, `at` below the right one
   LF RF feet (from rest: x, up, z), Ly Ry = heel up and toes out in degrees        up = how far the fist has slid up the shaft
+  edge = the direction the blade's edge looks (the shaft rolls in the fist)        fan = how far feathers lift, in degrees
   bell = how far the two halves of the bell stand open
 Places are in his own space: 1.9 units tall, x to his left, y up from the floor, z forward."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
+import rig
 from rig import J, GRIP, HAND, FLOOR, V, bones, COLS, SEGS, CX, CY, CZ, ss
 FPS = 30
 P, PAR = bones(); NAMES = list(P)
-CLUB, HOLD, BALL = 1.24, -.27, .374       # its length, where the fist holds it, the middle of the ball (both on a club of length 1)
+CLUB, HOLD, BALL = getattr(rig, 'CLUB', 1.24), getattr(rig, 'HOLD', -.27), getattr(rig, 'BALL', .374)  # a boss's own rig.py may bring other numbers       # its length, where the fist holds it, the middle of the ball (both on a club of length 1)
 
 
 def eul(yaw, pitch, roll):
@@ -29,7 +31,7 @@ def limb(a, target, l1, l2, pole):
     return a + u * x + nrm(p) * h, a + u * L
 
 REST = dict(hip=(0, 0, 0), hipR=(0, 0, 0), spine=(0, 0, 0), head=(0, 0, 0), RH=(-.56, 1.0, .20), C=(-.2, -.75, .62), CF=(0, 0, 0), LH=(.55, .98, .16), LD=(-.2, -.1, 1), Lg=(.35,), two=(0,), at=(-.2,), Re=(-1, -.3, -.7), Le=(1, -.3, -.7),
-            LF=(0, 0, 0), RF=(0, 0, 0), Ly=(0, 0), Ry=(0, 0), bell=(0,), rattle=(0,), up=(0,), wind=(0, 0, 0))
+            LF=(0, 0, 0), RF=(0, 0, 0), Ly=(0, 0), Ry=(0, 0), bell=(0,), rattle=(0,), up=(0,), wind=(0, 0, 0), edge=(0, 0, 0), fan=(0,))
 
 def sample(keys, n, loop):
     t = np.arange(n) / FPS; out = {}; cur = dict(REST); K = []
@@ -66,7 +68,9 @@ def solve(o, i):
         X['fA' + s] = X[h] + H @ rel(h, 'fA' + s); X['fB' + s] = X['fA' + s] + R['fA' + s] @ rel('fA' + s, 'fB' + s); X['th' + s] = X[h] + H @ rel(h, 'th' + s)
         # the shoulder plate goes along with half of the arm's lift
         lift = R[a] @ R['chest'].T; c = np.clip((np.trace(lift) - 1) / 2, -1, 1); an = np.degrees(np.arccos(c)); axis = V(lift[2, 1] - lift[1, 2], lift[0, 2] - lift[2, 0], lift[1, 0] - lift[0, 1]); R['sh' + s] = (about(axis, an * .55) if an > .5 else I) @ R['chest']; X['sh' + s] = X['chest'] + R['chest'] @ rel('chest', 'sh' + s)
-    R['weapon'] = R['handR']; X['weapon'] = X['handR'] + R['handR'] @ (rel('handR', 'weapon') - V(0, 0, g('up')[0]))
+    ed = g('edge'); E0 = R['handR'] @ V(*getattr(rig, 'EDGE', (-1, 0, 0))); eq = ed - C * (ed @ C)      # edge: which way the blade's edge looks (the shaft rolls in the fist)
+    R['weapon'] = R['handR'] if np.linalg.norm(eq) < .05 else about(C, np.degrees(np.arctan2(np.cross(E0, nrm(eq)) @ C, E0 @ nrm(eq)))) @ R['handR']
+    X['weapon'] = X['handR'] + R['handR'] @ (rel('handR', 'weapon') - V(0, 0, g('up')[0]))
     for s, k in (('L', 1), ('R', -1)):
         a, f, h, t = 'leg' + s, 'shin' + s, 'foot' + s, 'toe' + s; heel, out = g(s + 'y'); X[a] = X['hips'] + R['hips'] @ rel('hips', a); F = eul(k * out, heel, 0); ball = P[t] + g(s + 'F'); ank = ball - F @ rel(h, t)
         kn, an = limb(X[a], ank, np.linalg.norm(rel(a, f)), np.linalg.norm(rel(f, h)), nrm(F @ V(.12 * k, 0, 1) + .4 * R['hips'] @ V(0, 0, 1))); X[f] = kn; X[h] = an
@@ -106,7 +110,7 @@ def bake(keys, seconds, loop=False, live=None, step=2):
     if live:
         for i in range(n):
             for k, v in live(i / FPS).items(): o[k][i] = o[k][i] + v
-    fr = [solve(o, i) for i in range(n)]; drape(fr, o['wind'], loop); rot = {}
+    fr = [solve(o, i) for i in range(n)]; (rig.drape(fr, o['wind'], loop, o['fan'][:, 0]) if hasattr(rig, 'drape') else drape(fr, o['wind'], loop)); rot = {}
     for b in NAMES: rot[b] = np.stack([(fr[i][0][PAR[b]].T if PAR[b] else np.eye(3)) @ fr[i][0][b] for i in range(n)])
     slide = np.stack([P['weapon'] - P['handR'] - V(0, 0, o['up'][i][0]) for i in range(n)])
     low = min(min(f[1]['weapon'][1] + (f[0]['weapon'] @ V(0, 0, 1))[1] * (BALL - HOLD) * CLUB - FLOOR for f in fr), 9)
