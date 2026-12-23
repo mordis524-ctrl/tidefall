@@ -10,7 +10,7 @@
 #bossName{position:fixed;left:50%;bottom:3.5vh;width:min(80vw,142vh);transform:translateX(-50%);transform-origin:50% 60%;z-index:31;pointer-events:none;display:none}
 body.bossScene :is(#top,#bottom,#bossBar,#banner,#toast,#lootL,#dmg,#lowhp,#treasureBtn,#runPips,#wave,#tfMini,#bossTest,.coFriend,.coFeed){visibility:hidden}
 #edgeMarks{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-#edgeMarks i{position:absolute;left:0;top:0;width:66px;height:44px;visibility:hidden;will-change:transform}
+#edgeMarks i{position:absolute;left:0;top:0;width:84px;height:56px;visibility:hidden;will-change:transform}
 #edgeMarks svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 5px #0009)}
 /* the hero fell at a boss: a moment, then back at his door */
 #dead.atDoor button{display:none}
