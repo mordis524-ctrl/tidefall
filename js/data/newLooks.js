@@ -58,7 +58,7 @@ export const NEW = {
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
   statusRow: true,      // buffs and status effects: the row of pearls over the health bar and what each one does (js/hud/statusRow.js). Blind 8.3 and 8.6
-  statusLooks: false,   // the same on the body: flames, bubbles, frost, stars, ice, glass (js/data/statuses.js). Blind 7.2 to 8.6 after two tries: waits for the owner's word
+  statusLooks: true,    // the same on the body: flames, bubbles, frost, stars, ice, glass (js/data/statuses.js). On by the owner's word (Dec 23, 2:08 pm)
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
