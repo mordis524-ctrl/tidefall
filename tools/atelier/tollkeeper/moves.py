@@ -1,5 +1,5 @@
 """His clips. Seconds are real seconds at normal speed; HITS = when the blow of a clip lands (js/data/finalBosses.js holds the same numbers)."""
-import numpy as np
+import numpy as np, rig
 from clips import bake
 S = lambda t, per, ph=0: float(np.sin(2 * np.pi * (t / per + ph)))
 

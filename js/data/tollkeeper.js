@@ -12,8 +12,8 @@ export const TOLL_BODY = { model: 'bossTollkeeper', rig: 'sculpt', ownMoves: tru
   bow: ['bow', 1.15, { rate: 1 }], rise: ['rise', 3.28, { rate: 1 }], riseLate: ['rise', 0, { rate: 1, from: 2.5 }], fall: ['fall', 2.42, { rate: 1 }] } } };
 
 // ---------- his room ----------
-// stones = the dry places, columns = one beside each, on the side of the middle. A zone may bring its own as ZONE.tollRoom.
-export const TOLL_ROOM = { stones: [[-8.6, -6.2], [8.6, -6.2], [-8.6, 6.4], [8.6, 6.4]], columns: [[-5.4, -3.9], [5.4, -3.9], [-5.4, 4.1], [5.4, 4.1]] };
+// stones = the dry places, columns = one beside each, toward the middle and never in front of the stone as the camera sees it. A zone may bring its own as ZONE.tollRoom.
+export const TOLL_ROOM = { stones: [[-8.6, -6.2], [8.6, -6.2], [-8.6, 6.4], [8.6, 6.4]], columns: [[-5.1, -7.7], [5.1, -7.7], [-5.1, 4.2], [5.1, 4.2]] };
 
 // ---------- the fight. Damage at boss level 1; seconds and metres. Lists = [phase 1, phase 2, phase 3] ----------
 // For a Warrior of his level: a plain blow about 11% of the health, a normal move 20 to 25%, the tide and the bells 35 to 40%.
@@ -37,7 +37,7 @@ export const TOLL_KIT = {
     ring: { from: 1.6, speed: 7.2, maxRadius: 12.5, width: .7, damage: 34 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
   W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 84, knockback: 4, hurry: 1.12,
-    look: { ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown' } },
+    look: { ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
   // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
   E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 34, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', mark: 'tollRing' } },
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.

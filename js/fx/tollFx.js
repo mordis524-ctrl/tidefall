@@ -4,23 +4,12 @@
 //   bellMark   the bell drawn in a circle that is going to ring, brighter as its turn comes
 //   tollWave   a ring of real water running outward along the floor, foam on its lip
 //   crown      a crown of water thrown up around a heavy blow
+//   dryStone   a toll stone that stays dry: "stand here"
 // Painted by small shaders with solid colors (nothing brighter than the bloom can take). Local +Z = the aim direction.
 import * as T from 'three';
-import { tint, sat, ease, spray } from './bossFx.js';
+import { sat, ease, spray } from './bossFx.js';
+import { flatPlane as floor, lookShader as shader } from './lookKit.js';
 
-const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
-  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}`;
-function shader(group, geo, s, body, { vertex = '', side = T.DoubleSide, order = 3, more = {} } = {}) {
-  const extra = Object.entries(more).map(([n, u]) => `uniform ${typeof u.value === 'number' ? 'float' : 'vec3'} ${n};`).join('');
-  const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, side, toneMapped: false,
-    uniforms: { k: { value: 0 }, t: { value: 0 }, body: { value: tint(s.color) }, lit: { value: tint(s.edge) }, deep: { value: tint(s.shadow) }, foam: { value: tint(s.foam || [.86, 1, .95]) }, ...more },
-    vertexShader: `uniform float k,t; ${extra} varying vec2 q; varying vec3 P,N; void main(){ q=uv; vec3 p=position; ${vertex} P=p; N=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `uniform float k,t; uniform vec3 body,lit,deep,foam; ${extra} varying vec2 q; varying vec3 P,N; ${NOISE} void main(){ vec3 c=body; float a=1.; ${body} gl_FragColor=vec4(c,clamp(a,0.,1.));
-      #include <colorspace_fragment>
-    }` }));
-  m.frustumCulled = false; m.renderOrder = order; group.add(m); return m;
-}
-const floor = r => new T.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2);
 // the outline of a ship's bell: [radius, height], both 0 to 1
 const BELL = [[1, 0], [.97, .05], [.86, .14], [.74, .26], [.67, .42], [.62, .6], [.57, .76], [.46, .88], [.27, .96], [.1, 1], [0, 1]].map(p => new T.Vector2(...p));
 
@@ -81,11 +70,30 @@ function tollWave(ctx) {
 }
 
 // ---------- a crown of water ----------
+// One closed shape: foam on the floor, then a wall that flares into torn tips. `teeth` around it; `drops: false` = no spray (many at once).
 function crown(ctx) {
-  const { group, s } = ctx, m = shader(group, new T.CylinderGeometry(1, 1, 1, 96, 14, true).translate(0, .5, 0), s, `float g=q.x*6.2832, v=q.y, teeth=.46+.30*n(vec2(g*3.4,3.))+.26*abs(sin(g*5.5+2.*n(vec2(g*2.,1.)))), top=teeth*1.02, d=top-v; if(d<0.) discard;
-    float lines=n(vec2(g*17.,v*3.-t*5.)); c=mix(deep,body,smoothstep(0.,.5,v)); c=mix(c,body*1.4,smoothstep(.55,.75,lines)*.6); c=mix(c,foam,smoothstep(.17,.05,d+.10*(lines-.5))); c=mix(c,foam,smoothstep(.72,.8,lines)*.5); float eat=smoothstep(.40,1.,k); a=.94*smoothstep(eat-.05,eat+.12,lines*.8+.25);`,
-  { order: 5, vertex: `float fl=position.y; p.xz*=${(+s.radius).toFixed(2)}*(.62+.42*(1.-pow(1.-k,3.))+.55*fl*fl*(.4+.6*k)); p.y=fl*${(+s.height).toFixed(2)}*sin(min(1.,k*1.12+.10)*3.1416)*1.06;` }), drops = spray(ctx);
-  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; drops(k); };
+  const { group, s } = ctx, skirt = s.skirt ?? .5, prof = [[skirt, 0], [skirt * .45, .03], [0, .05], [-.06, .22], [-.08, .42], [-.03, .62], [.08, .82], [.24, 1]].map(([o, y]) => new T.Vector2(1 + o, y));
+  const m = shader(group, new T.LatheGeometry(prof, 120), s, `float g=q.x*6.2832, v=q.y, u=clamp((v-.2857)/.7143,0.,1.);
+    float jag=abs(fract(g*${((s.teeth || 11) / 6.2832).toFixed(4)}+.18*n(vec2(g*2.,1.)))*2.-1.), top=.50+.34*jag+.26*(n(vec2(g*2.6,3.))-.5), d=top-u; if(d<0.) discard;
+    float lines=n(vec2(g*${((s.teeth || 11) * 1.5).toFixed(1)},u*3.2-t*4.5)), fine=n(vec2(g*31.,u*8.-t*6.)); c=mix(deep,body,smoothstep(-.05,.42,u)); c=mix(c,body*1.5+.03,smoothstep(.56,.76,lines)*.55); c=mix(c,foam,smoothstep(.15,.05,d+.09*(lines-.5))); c=mix(c,foam,smoothstep(.74,.82,fine)*.65*smoothstep(.1,.35,u)); if(!gl_FrontFacing) c*=.72;
+    float out_=1.-v/.2857; a=.97; if(v<.2857){ c=mix(foam,body,smoothstep(.35,.8,n(vec2(g*9.,v*9.+t)))*.5); a=smoothstep(1.,.35,out_+.6*(n(vec2(g*7.,v*6.-t))-.5)); }
+    float gone=smoothstep(.62,1.,k); a*=smoothstep(gone,gone+.12,1.02-u*.55+.25*(fine-.5)*gone)*(1.-gone*gone);`,
+  { order: 5, vertex: `float fl=position.y, up=sin(min(1.,k*1.02+.12)*3.1416); p.xz*=${(+s.radius).toFixed(2)}*(.70+.30*(1.-pow(1.-k,3.))+.10*k); p.y=fl*${(+s.height).toFixed(2)}*up+.05;` }), drops = s.drops === false ? null : spray(ctx);
+  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; drops?.(k); };
 }
 
-export const tollFx = { bellRing, bellBurst, bellMark, tollWave, crown };
+// ---------- a dry place, "stand here" ----------
+// The stone's own brass lights up: a warm band hugs the rim, light rises off it like a thin curtain, sparks climb. Drawn on top of the
+// stone (s.lift = its height), never over it: the carving stays to be seen.
+function dryStone({ group, s }) {
+  const R = s.radius, top = s.lift || 0, H = s.height, U = { beat: { value: 0 } };
+  const band = shader(group, flatPlaneRing(R * .78, R * 1.03), s, `float r=length(P.xz)/${R.toFixed(3)}, g=atan(P.x,P.z), run=.5+.5*cos(g*3.-t*3.4); float line=smoothstep(.028,.012,abs(r-.985)), soft=smoothstep(.79,.98,r); c=mix(body,lit,clamp(line+run*.35,0.,1.)); a=(line*(.8+.2*beat)+soft*(.20+.30*run)*(.7+.3*beat))*smoothstep(0.,.08,k)*(1.-smoothstep(.93,1.,k));`, { order: 4, more: U }); band.position.y = top + .05;
+  const veil = shader(group, new T.CylinderGeometry(R * 1.0, R * .985, H, 72, 1, true).translate(0, H / 2, 0), s, `float g=q.x*6.2832, v=q.y, ray=n(vec2(g*9.+t*.35,t*.5))*.6+n(vec2(g*23.-t*.5,3.))*.4; c=mix(lit,body,smoothstep(0.,.5,v)); a=pow(1.-v,2.4)*(.08+.62*smoothstep(.42,.75,ray))*smoothstep(0.,.10,k)*(1.-smoothstep(.93,1.,k)); if(a<.01) discard;`, { order: 5 }); veil.position.y = top + .04; veil.material.blending = T.AdditiveBlending;
+  // the sign: a star of light that stands over every dry place
+  const star = shader(group, new T.PlaneGeometry(1.7, 1.7), s, `vec2 p=(q-.5)*2.; float r=length(p), x=abs(p.x), y=abs(p.y); float ray=max(smoothstep(.10*(1.-y*.95),0.,x)*step(y,1.),smoothstep(.10*(1.-x*1.35),0.,y)*step(x,.74)), core=smoothstep(.30,.0,r); c=mix(body,lit,clamp(core*1.4+ray*.4,0.,1.)); a=clamp(ray*.95+core+.22*smoothstep(1.,.1,r),0.,1.)*smoothstep(0.,.10,k)*(1.-smoothstep(.93,1.,k)); if(a<.01) discard;`, { order: 6 });
+  const q = new T.Quaternion(); star.onBeforeRender = (r, sc, cam) => { star.quaternion.copy(group.getWorldQuaternion(q).invert().multiply(cam.quaternion)); star.updateMatrixWorld(); star.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, star.matrixWorld); };
+  return (k, t) => { U.beat.value = .5 + .5 * Math.sin(t * 6); for (const m of [band, veil, star]) { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; } star.position.y = top + H * .95 + .14 * Math.sin(t * 2.6); star.scale.setScalar((.86 + .14 * Math.sin(t * 6)) * Math.min(1, k * 12)); };
+}
+const flatPlaneRing = (a, b) => new T.RingGeometry(a, b, 72, 1).rotateX(-Math.PI / 2);
+
+export const tollFx = { bellRing, bellBurst, bellMark, tollWave, crown, dryStone };

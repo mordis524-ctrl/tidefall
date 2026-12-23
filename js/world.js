@@ -27,12 +27,13 @@ const waterOf=zone=>zone.waterY??-.35;
 // ?edit=<id> or ?edit&zone=<preset> opens the builder (the builder builds the pieces itself).
 const PARAMS=new URLSearchParams(location.search);
 const EDIT=PARAMS.has('edit');
-const tollRoomTest=z=>({...z,boss:'tollkeeper',pieces:z.pieces.filter(p=>!['keepFallenColumn','runeDais'].includes(p.type))});
+// A final boss tries his fight in the courtyard of his dungeon until his own room is built: these pieces stand in his way there
+const testRoom=(z,boss,drop)=>({...z,boss,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))});
 function pickZone(){
   const zp=PARAMS.get('zone')||'';
   if(EDIT){const id=PARAMS.get('edit');return (id&&loadZone(id))||copyOfPreset(PRESETS[zp]?zp:'drownedKeep');}
   // BOSS TEST MODE: ?bossTest=iceTroll opens the zone that boss lives in (unless ?zone= picks one).
-  if(!zp&&PARAMS.get('bossTest')==='tollkeeper')return tollRoomTest(PRESETS.drownedKeep);   // TOLLKEEPER: he borrows the Keep's courtyard until his own room is built
+  if(!zp&&PARAMS.get('bossTest')==='tollkeeper')return testRoom(PRESETS.drownedKeep,'tollkeeper',['keepFallenColumn','runeDais','harborLantern*','tidePool*']);   // TOLLKEEPER: he borrows the Keep's courtyard until his own room is built
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
@@ -103,6 +104,7 @@ function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,
 // Raised stones a boss room brings along (js/boss/tollProps.js): { x, z, r, h, edge } lifts whoever stands there, over a short slope at its rim
 const raised=[];
 const lifted=(x,z)=>{let y=0;for(const s of raised){const d=s.r-Math.hypot(x-s.x,z-s.z);if(d>0)y=Math.max(y,s.h*Math.min(1,d/s.edge));}return y;};
-const groundY=(x,z)=>(onDock(x,z)?.4:Math.max(heightAt(x,z),WATER_Y-.05)+.02)+(raised.length?lifted(x,z):0);
+const floorY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),WATER_Y-.05)+.02;   // the floor itself, under the raised stones
+const groundY=(x,z)=>floorY(x,z)+(raised.length?lifted(x,z):0);
 
-export {raised,ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist};
+export {raised,ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,floorY,edgeDist};

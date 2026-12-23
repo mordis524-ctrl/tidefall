@@ -54,13 +54,13 @@ export function createTollkeeper(env) {
     rung(lvl) {
       const e = boss, w = K.W; sfx('tollBell'); env.shake(.45); play(w.look.ring, e.g.position.x, e.g.position.z, { level: lvl }); props.ringAt(e.g.position.x, e.g.position.z); skin.ring();
       tide.phase = 'rise'; tide.t = 0; tide.hit = false; tide.lvl = lvl; props.tide(1, w.rise); sfx('tideRise');
-      for (const s of props.stones) play(w.look.safe, s.x, s.z, { overrides: { radius: s.r, duration: w.rise + .4 } });
+      for (const s of props.stones) play(w.look.safe, s.x, s.z, { ground: true, overrides: { radius: s.r, lift: s.h, duration: w.rise + .4 } });
       env.hint?.('tollTide', 'The tide is coming. Get up on a stone');
     },
     tideHere() {
       const w = K.W; sfx('tideSlam'); env.shake(.35); const pp = P();
-      for (const s of props.stones) for (let i = 0; i < 3; i++) { const a = i * 2.09 + s.x; play(w.look.splash, s.x + Math.sin(a) * (s.r + .8), s.z + Math.cos(a) * (s.r + .8), { overrides: { radius: .8, height: 1.5 } }); }
-      if (!dry(pp.x, pp.z) && props.inRoom(pp.x, pp.z) && !env.st.jump) { play(w.look.splash, pp.x, pp.z, { overrides: { radius: 1.5, height: 2.6 } }); env.hurt(dmg(w.damage), true); if (boss) env.knock(boss.g.position.x, boss.g.position.z, w.knockback); }
+      for (const s of props.stones) play(w.look.surge, s.x, s.z, { ground: true });
+      if (!dry(pp.x, pp.z) && props.inRoom(pp.x, pp.z) && !env.st.jump) { play(w.look.splash, pp.x, pp.z, { overrides: { radius: 1.25, height: 1.9 } }); env.hurt(dmg(w.damage), true); if (boss) env.knock(boss.g.position.x, boss.g.position.z, w.knockback); }
     },
     ebb() { tide.phase = 'drain'; tide.t = 0; props.tide(boss && boss.phase >= K.tide.fromPhase ? K.tide.ankle : 0, K.W.drain); sfx('tideEbb'); },
     // the chain. len = how far it flies, cx = the column that is in its way (null = none)
@@ -242,6 +242,8 @@ export function createTollkeeper(env) {
   let queue = [];   // the test panel's chain of three, with his brain switched off
   const thinkAll = (e, ...a) => { const r = think(e, ...a); if (!ai && queue.length && !e.act && e.stun <= 0) begin(queue.shift(), true); return r; };
 
+  // js/game/warmFight.js: his room is built and drawn once while the loading screen is up
+  const warm = () => props.warm();
   const hazards = () => ({ K, swings, drops, rings, bells, tide, props, hook });
-  return { start, think: thinkAll, mirror, update, constrain, clear, test, props, dangers, hazards, skin, get boss() { return boss; } };
+  return { start, warm, think: thinkAll, mirror, update, constrain, clear, test, props, dangers, hazards, skin, get boss() { return boss; } };
 }

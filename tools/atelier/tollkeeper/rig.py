@@ -3,7 +3,7 @@ Armor is stiff, so every plate, chain and coral follows one bone and only the jo
 import sys
 from pathlib import Path
 import numpy as np
-HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; sys.path.insert(0, str(ROOT / 'tools'))
+HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; sys.path[:0] = [str(ROOT / 'tools'), str(HERE.parent / 'boss')]   # boss = what every final boss shares: clips.py, view.py
 from dyemap import read_glb, accessor, base_texture
 
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))

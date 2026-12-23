@@ -24,13 +24,14 @@ const basic = (c, opacity = 1, extra = {}) => new THREE.MeshBasicMaterial({ colo
 const ice = (opacity = .75) => new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: '#4fb6ff', emissiveIntensity: .55,
   roughness: .15, metalness: 0, transparent: true, opacity, flatShading: true });
 
-export function bossLooks({ scene, groundY, play, burst, ringFx, sfx, glowTex, colors, lights }) {
+// floorY = the floor under raised stones (js/world.js `raised`), for looks played with { ground: true }
+export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringFx, sfx, glowTex, colors, lights }) {
   const items = [];
   const has = id => !!id && ANIMATIONS.some(a => a.id === id);
   // Play the library look if it exists. Returns true when it did.
   function lib(id, x, z, o = {}) {
     if (!has(id)) return false;
-    play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, actor: o.actor, level: o.level || 1, overrides: o.overrides || {} });
+    play(id, { origin: new THREE.Vector3(x, o.ground ? floorY(x, z) : groundY(x, z), z), facing: o.facing || 0, actor: o.actor, level: o.level || 1, overrides: o.overrides || {} });
     return true;
   }
   // Falling looks (icicleBurst, glacierDrop) land `fall` of the way through their duration: start them that much early.

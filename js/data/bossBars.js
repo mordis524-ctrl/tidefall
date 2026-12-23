@@ -42,10 +42,10 @@ export const BOSS_BARS = {
       // the glass: a long light on top, and the marks of a gauge cut into its lower edge
       g.lineCap = 'round'; const line = (a, z, k, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 16; i++) { const v = T.at(a + (z - a) * i / 16); g.lineTo(v, T.mid(v) + T.r(v) * k); } g.stroke(); }; line(.05, .30, -.58, 2, 'rgba(255,255,255,.55)'); line(.32, .35, -.58, 2, 'rgba(255,255,255,.5)'); line(.70, .95, -.6, 1.6, 'rgba(255,255,255,.28)');
       g.strokeStyle = 'rgba(255,236,180,.62)'; g.lineWidth = 1.5; for (let i = 1; i < 40; i++) { const x = T.at(i / 40), y = T.mid(x) + T.r(x) - 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - (i % 5 ? 3 : 6)); g.stroke(); }
-      // brass collars with bolts at both ends, one ring that holds the glass between the marks
+      // brass collars with bolts at both ends, two clamps near the ends (never where they could be taken for a phase mark)
       const collar = (x, w, r) => { const y = T.mid(Math.max(T.x0 + 1, Math.min(T.x1 - 1, x))); g.fillStyle = C.ink; g.beginPath(); g.roundRect(x - w / 2 - 2.5, y - r - 2.5, w + 5, r * 2 + 5, 6); g.fill(); g.fillStyle = metal(y - r, y + r); g.beginPath(); g.roundRect(x - w / 2, y - r, w, r * 2, 4); g.fill(); g.strokeStyle = 'rgba(255,248,214,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - w / 2 + 3, y - r + 2.6); g.lineTo(x + w / 2 - 3, y - r + 2.6); g.stroke(); return y; };
       for (const x of [T.x0 + 9, T.x1 - 9]) { const y = collar(x, 26, H + 7); for (const s of [-1, 1]) { g.fillStyle = C.brass[3]; g.beginPath(); g.arc(x, y + s * (H - 3), 3.6, 0, 7); g.fill(); g.fillStyle = C.brass[0]; g.beginPath(); g.arc(x - .8, y + s * (H - 3) - .8, 2, 0, 7); g.fill(); } g.strokeStyle = C.brass[3]; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 4.6, 0, 7); g.stroke(); }
-      for (const u of [.165, .5, .83]) collar(T.at(u), 7, H + 4.5);
+      for (const u of [.075, .925]) collar(T.at(u), 8, H + 4.5);
     },
   },
 };

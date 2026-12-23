@@ -40,14 +40,12 @@ idle 4 loop, walk 1.4 loop, strike1 1.27 (.6), strike2 1.2 (.5), strike3 1.53 (.
 
 A room can bring its own places: `ZONE.tollRoom = { stones: [[x, z]], columns: [[x, z]] }` (4 and 4, a column on the inner side of each stone).
 
-## Known bugs
-1. `tollSafe` draws a dark blue rectangle over the stones (it reuses `safeCircle` with my colors). Give it a drawing of its own in tollFx.js, or copy the settings of `forgeSafe`.
-2. Entrance: only the crown of the bell stood out of the water. `DEEP` in the act was changed from 4.28 to 3.35 afterwards, not looked at since.
-3. The brass rings on his bar look like phase marks: remove the one at .5, move the others.
-4. In the test he stands 8 m away and the bar covers his head. Judge him closer.
-5. Columns are plain gray next to the stones and sit partly in front of them.
-6. The crown of water over a hero swept away has see-through gaps and is large.
-7. Stones lie close to two Keep lamps. The test zone only drops `keepFallenColumn` and `runeDais`.
+## Second helper, Dec 23 morning (newest first)
+- Known bugs, code done for all seven: the stones have a light of their own (`dryStone`, js/fx/tollFx.js), stones and columns are drawn together (js/boss/oneMesh.js, about 160 draws fewer), columns are carved toll posts that never stand in front of a stone, the crown of water is one closed shape, the bar's clamps sit at the ends, lamps are out of the way in the test room, a tall boss has his own camera numbers (`view` in js/data/enemies.js).
+- Seen in the game so far: standing, W from charge to high water, entrance with the whole bell showing. All good.
+- His room is built and drawn once behind the loading screen (`warm()` in the brain, js/game/warmFight.js).
+- Picture tool for every boss: `THREE_DIR=... BOSS_OUT=/tmp node tools/atelier/boss/shoot.mjs steps.txt` (steps are explained at the top of the file).
+- **Next:** look at Q and the chain of three, then E, R, the trick, bow, phases 2 and 3, the scenes. After that the list below from 3 on.
 
 ## Left, in this order
 1. Fix the list above. Look at Q, E, R, the chain of three, the trick, the bow and all three phases, wind-up, hit and after, from the game camera and close up.
@@ -60,7 +58,7 @@ A room can bring its own places: `ZONE.tollRoom = { stones: [[x, z]], columns: [
 ## Commands
 ```
 export THREE_DIR=<node_modules/three 0.170>            # playwright from /opt/node22, Chrome at /usr/bin/google-chrome
-TOLL_OUT=/tmp node tools/atelier/tollkeeper/shoot.mjs w "s:5;;js:tfScene.skip(true);;js:tfBossTest.brain.test.setAi(false);;s:50;;shot:stand;;js:tfBossTest.brain.test.fire('Q');;until:tfBossTest.brain.boss.act?.t>1.1;;shot:hit"
+BOSS_OUT=/tmp node tools/atelier/boss/shoot.mjs steps.txt
 ```
 Run it in the repo folder. Moves for `fire`: melee, Q, W, E, R, clang, tug, bow. `setPhase(1..3)`. Scenes: `tfScene.show('first' | 'later' | 'die')`. The entrance is not skippable in its first half second: step more than 15 frames before `skip`.
 

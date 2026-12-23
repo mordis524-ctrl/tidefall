@@ -1,4 +1,4 @@
-"""quick contact sheet of poses without a browser: python3 view.py clip t,t,t [yaw] -> /home/claude/work/job10/p_<clip>.jpg"""
+"""quick contact sheet of poses without a browser: run it through poses.sh in the boss's own folder: rig.py, moves.py and the model names come from there"""
 import sys, cv2, numpy as np
 from rig import *; from clips import *; import moves, os
 OUT = os.environ.get('TOLL_OUT', '/tmp')
