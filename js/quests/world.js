@@ -227,7 +227,7 @@ export function createQuests(o){
   }
 
   // Walk up to the one he clicked, and again when they have moved.
-  let aimed=null;
+  let aimed=null,stuck=0,px=0,pz=0;
   function approach(){const [px,,pz]=spot(going),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1;aimed=[px,pz];walkTo(px+dx/l*(REACH-.7),pz+dz/l*(REACH-.7));}
   const api={
     get talking(){return talk.on;},talk,book,
@@ -253,7 +253,8 @@ export function createQuests(o){
     tell(list){take(list);},                                                  // CO-OP: events that came from the host
     update(dt){
       const p=player.position,busy=!!o.busy?.()||fighting;
-      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH)greet(going);else if(aimed){const [x,z]=flat(going);if(Math.hypot(x-aimed[0],z-aimed[1])>1.1)approach();}}
+      stuck=going&&Math.hypot(p.x-px,p.z-pz)<.02?stuck+dt:0;px=p.x;pz=p.z;                         // a table is in the way: he talks across it
+      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH||stuck>.35&&dist(going)<REACH+1.6)greet(going);else if(aimed){const [x,z]=flat(going);if(Math.hypot(x-aimed[0],z-aimed[1])>1.1)approach();}}
       if(!talk.on){if(calm>0)calm-=dt;else if(waiting.length)flush();}
       if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[]){lights.get(q.id).show(lightOf(q));if(!talk.on&&here(q)&&dist(q)<14)for(const t of topics(book,hero,q.id,now()))recorded.prepare(book.quests.get(t.quest).land,[t.scene]);}}
       const q=tracked(),g=goal(q);
