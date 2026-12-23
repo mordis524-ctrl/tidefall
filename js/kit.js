@@ -31,6 +31,7 @@ import { TREE_KIT } from './kit/treeKit.js';
 import { TOWN_KIT } from './kit/townKit.js';
 // TRAVEL: reusable animated zone portal.
 import { PORTAL_KIT } from './kit/portalKit.js';
+import { SHORE_KIT } from './kit/shoreKit.js';   // ISLAND
 
 const reg = (ctx, piece) => { ctx.boxes.push(...piece.boxes); ctx.circles.push(...piece.circles); };
 
@@ -255,6 +256,7 @@ Object.assign(KIT, FLOOR_PAINT);   // TRIM: keepFloorPaint, iceFloorPaint, petal
 Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, keepLedge, keepFallenColumn, keepSlabs, keepGlow, keepKelp
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
+Object.assign(KIT, SHORE_KIT);   // ISLAND: the start island
 for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
 
 // ---------- placing pieces ----------

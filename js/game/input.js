@@ -7,6 +7,8 @@ import { $, camera, renderer, scene } from '../core.js';
 import { MODELS } from '../models.js';
 import { cycleVolume } from '../audio.js';
 import * as THREE from 'three';
+import { ZONE, groundY } from '../world.js';
+import { touchesBoat } from '../island/life.js';   // ISLAND
 import { coop } from '../coop/state.js';   // CO-OP
 import { EDITING, G, HUB_KEYS, bossChest, butterfly, cast, drink, enemies, hubKey, inv, looks, player, sndLabel, st, toast, 
   folk, toggleInv, wasdKey, wasdPress } from './index.js';
@@ -18,7 +20,9 @@ export let steer=null;
 export const dropSteer=()=>{steer=null;};   // WASD: switching modes
 export const aim=new THREE.Vector3();
 export let hasAim=false;
-export function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(gplane,hit)?hit:null;}
+export function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);gplane.constant=0;if(!ray.ray.intersectPlane(gplane,hit))return null;
+  if(ZONE.relief)for(let i=0;i<5;i++){gplane.constant=-groundY(hit.x,hit.z);if(!ray.ray.intersectPlane(gplane,hit))return null;}   // ISLAND: hills and a low beach, so find the spot the cursor is really on
+  return hit;}
 export const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:0,depthWrite:false}));
 marker.position.y=.06;
 scene.add(marker);
@@ -30,6 +34,7 @@ function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def
   const k=ray.ray.distanceSqToSegment(foot.set(x,y+.5,z),crown.set(x,y+h*.8,z))/(h*.26)**2;if(k<bd){bd=k;best=e;}}return best;}
 function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)
+  if(first&&ZONE.relief&&touchesBoat(ray.ray)){toast('Not today.');return;}   // ISLAND
   if(first&&coop.on&&coop.clickAt(p))return;   // CO-OP: click a friend who is down = walk over and raise them
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);G.moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
@@ -37,7 +42,7 @@ function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.
   if(isWasd()){if(first)wasdPress(p);return;}   // WASD: a click fights or walks to a chest or villager, never to bare ground
   if(first){const en=pickEnemy(p)||pickTall();if(en){st.target=en;G.moving=false;steer={clientX:e.clientX,clientY:e.clientY};return;}}
   if(st.target&&!first)return;
-  st.target=null;moveTo.copy(p);G.moving=true;steer={clientX:e.clientX,clientY:e.clientY};if(first){marker.position.x=p.x;marker.position.z=p.z;marker.material.opacity=.9;marker.scale.setScalar(1);}}
+  st.target=null;moveTo.copy(p);G.moving=true;steer={clientX:e.clientX,clientY:e.clientY};if(first){marker.position.x=p.x;marker.position.z=p.z;if(ZONE.relief)marker.position.y=groundY(p.x,p.z)+.06;marker.material.opacity=.9;marker.scale.setScalar(1);}}
 const cv=renderer.domElement;
 // WASD: the hero moves under a still mouse, so the aim point is worked out again from where the cursor is on screen.
 let cursor=null;

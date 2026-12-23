@@ -7,7 +7,7 @@ export const TRACKS = {
   ice:  { file: 'assets/audio/music/ice.mp3',  loopStart: 10.8, title: 'Frozen Bell Cave' },
 };
 // Which track each zone plays. Zones that are not listed (levels built in the editor) use their kind.
-export const BY_ZONE = { applebellGreen: 'town', drownedKeep: 'keep', iceCaverns: 'ice', crystalCavern: 'ice' };
+export const BY_ZONE = { applebellGreen: 'town', startIsland: 'town', drownedKeep: 'keep', iceCaverns: 'ice', crystalCavern: 'ice' };
 export const BY_KIND = { town: 'town', combat: 'keep' };
 export function trackFor(zone) {
   const name = BY_ZONE[zone?.id] || BY_KIND[zone?.kind] || 'keep';

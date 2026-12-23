@@ -1,0 +1,102 @@
+// START ISLAND: the paint its surfaces share. Colors are worked out as they appear on screen (no tone mapping), the sun's
+// live shadows fall on them, and anything tall opens a soft hole where it would hide the hero.
+import * as T from 'three';
+import { fields, BOX, look } from './shape.js';
+import { PLAN } from '../data/startIsland.js';
+import { SOLID } from '../data/startIslandSolid.js';
+
+export const time = { value: 0 };
+export const hero = { value: new T.Vector4(0, 0, 0, 0) };   // the hero's chest; w = how open the hole is
+export const shown = hex => new T.Color(hex).convertLinearToSRGB();   // a color as the screen shows it, for mixing in a shader
+export const toLinear = 'vec3 toLinear(vec3 c){return pow(max(c,vec3(0.)),vec3(2.2));}\n';
+
+// ---------- pictures ----------
+const tl = new T.TextureLoader(), wait = []; let open = 0;
+export const ready = () => open === 0;
+export function track(promise) { open++; const done = () => { open--; }; promise.then(done, e => { console.warn('Start island:', e?.message || e); done(); }); wait.push(promise); return promise; }
+export function picture(name, { wrap = true, srgb = false } = {}) {
+  let t; track(new Promise((ok, no) => { t = tl.load('assets/art/island/' + name, ok, undefined, () => no(Error(name + ' did not load'))); }));
+  if (wrap) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t;
+}
+let shared;
+export const pictures = () => shared ??= { ground: { value: picture('ground.webp') }, stones: { value: picture('stones.webp') } };
+
+// ---------- the ground's numbers as a picture: distance to the sea, the grass edge, the paths, the knoll; and to solid things ----------
+let land;
+export function landMaps(extra = []) {
+  if (land) return land;
+  const F = fields(), n = F.nx * F.nz, a = new Uint16Array(n * 4), b = new Uint16Array(n * 4), H = T.DataUtils.toHalfFloat, dry = new Float32Array(n).fill(3), wet = new Float32Array(n).fill(3), st = BOX.step;
+  const D = PLAN.dock, posts = []; for (let z = D.z0 + 3.2; z < D.z1; z += 3) for (const s of [-1, 1]) posts.push([D.x + s * 1.3, z, .2, 1]);
+  for (const [x, z, r, sea] of [...Object.entries(SOLID).filter(([k]) => !['forge', 'stonecutter', 'pavilion'].includes(k)).flatMap(([, v]) => v), ...posts, ...extra]) {
+    const m = sea ? wet : dry, R = r + 3, i0 = Math.max(0, Math.ceil((x - R - BOX.x0) / st)), i1 = Math.min(F.nx - 1, (x + R - BOX.x0) / st), j0 = Math.max(0, Math.ceil((z - R - BOX.z0) / st)), j1 = Math.min(F.nz - 1, (z + R - BOX.z0) / st);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(BOX.x0 + i * st - x, BOX.z0 + j * st - z) - r, q = j * F.nx + i; if (d < m[q]) m[q] = d; }
+  }
+  for (let i = 0; i < n; i++) { a.set([H(F.coast[i]), H(F.lawn[i]), H(F.path[i]), H(F.knoll[i])], i * 4); b.set([H(dry[i]), H(wet[i]), H(F.h[i]), 0], i * 4); }
+  const make = d => { const t = new T.DataTexture(d, F.nx, F.nz, T.RGBAFormat, T.HalfFloatType); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t; };
+  land = { fieldA: { value: make(a) }, fieldB: { value: make(b) } }; return land;
+}
+export const landGLSL = `uniform sampler2D fieldA,fieldB;vec2 landUv(vec2 p){return (p-vec2(${BOX.x0.toFixed(1)},${BOX.z0.toFixed(1)}))/${BOX.step}/vec2(${(BOX.w / BOX.step + 1).toFixed(1)},${(BOX.d / BOX.step + 1).toFixed(1)})+.5/${(BOX.w / BOX.step + 1).toFixed(1)};}\n`;
+
+// ---------- the hole ----------
+// Everything between the camera and the hero, in a rounded window round him, is left out. Low things stay.
+export const holeGLSL = `uniform vec4 islandHero;
+void islandHole(vec3 w){
+  if(islandHero.w<.01||w.y<islandHero.y-.35)return;
+  vec3 to=islandHero.xyz-cameraPosition;float L=length(to);to/=L;vec3 f=w-cameraPosition;float al=dot(f,to);
+  if(al>L-.75)return;
+  vec3 off=(f-to*al)*L/max(al,1.);float miss=length(off);
+  vec2 q=mod(floor(gl_FragCoord.xy),4.);float b=mod(q.x*7.+q.y*5.+q.x*q.y*3.,16.)/16.;
+  if(miss<(1.25+.75*b)*islandHero.w)discard;
+}\n`;
+const done = new WeakSet();
+export function seeThrough(m) {
+  if (!m || done.has(m)) return m; done.add(m);
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r); sh.uniforms.islandHero = hero;
+    sh.vertexShader = 'varying vec3 holeAt;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 q=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        q=instanceMatrix*q;
+      #endif
+      holeAt=(modelMatrix*q).xyz; }`);
+    sh.fragmentShader = 'varying vec3 holeAt;\n' + holeGLSL + sh.fragmentShader.replace(/void main\(\)\s*{/, 'void main(){ islandHole(holeAt);');
+  };
+  m.customProgramCacheKey = () => key + '-hole'; m.needsUpdate = true; return m;
+}
+
+// ---------- a painted, shadowed surface ----------
+// code gets vec3 at (world), float sunny (0 in shadow .. 1), vec3 up (world normal) and must set vec3 c (screen color) and float a.
+export function painted({ name, uniforms = {}, head = '', vertex = '', vertexHead = '', code, hole = false, ...opts }) {
+  const m = new T.MeshLambertMaterial({ side: T.DoubleSide, ...opts }); m.toneMapped = false;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, uniforms, { now: time, islandHero: hero });
+    sh.vertexShader = 'uniform float now;varying vec3 vAt,vUp;\n' + vertexHead + sh.vertexShader.replace('#include <project_vertex>', `${vertex}
+      { vec4 q=vec4(transformed,1.);vec3 nn=objectNormal;
+      #ifdef USE_INSTANCING
+        q=instanceMatrix*q;nn=mat3(instanceMatrix)*nn;
+      #endif
+      vAt=(modelMatrix*q).xyz;vUp=normalize(mat3(modelMatrix)*nn); }
+      #include <project_vertex>`);
+    sh.fragmentShader = 'uniform float now;varying vec3 vAt,vUp;\n' + toLinear + holeGLSL + head + '\n' + sh.fragmentShader
+      .replace(/void main\(\)\s*{/, hole ? 'void main(){ islandHole(vAt);' : 'void main(){')
+      .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+      .replace('#include <opaque_fragment>', `{ vec3 at=vAt,up=normalize(vUp);float sunny=getShadowMask();vec3 c=diffuseColor.rgb;float a=diffuseColor.a;
+        ${code}
+        outgoingLight=toLinear(c);diffuseColor.a=a; }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'island-' + name; return m;
+}
+// Finished by itself: the zone's paint layer and the toon pass leave it alone.
+export function own(o, { cast = false, receive = true } = {}) { o.userData.ol = o.userData.painted = true; o.castShadow = cast; o.receiveShadow = receive; return o; }
+
+// Baked pieces: light and color are in their corners already; alpha = how much a spot shines by itself.
+let bakedMat, bakedHole;
+export function bakedPaint(hole) {
+  const make = () => { const m = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }); m.toneMapped = false;
+    m.onBeforeCompile = sh => { sh.uniforms.now = time; sh.fragmentShader = 'uniform float now;\n' + toLinear + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=toLinear(vColor.rgb*(1.+.22*vColor.a*(.9+.1*sin(now*2.1))));diffuseColor.a=1.;'); };
+    m.customProgramCacheKey = () => 'island-baked'; return m; };
+  return hole ? (bakedHole ??= seeThrough(make())) : (bakedMat ??= make());
+}
+export { look };

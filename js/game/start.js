@@ -12,6 +12,7 @@ import { bonus } from '../pets/petBonuses.js';
 import { soulBonus } from '../souls/soulState.js';
 import * as THREE from 'three';
 import { BOSS_KITS } from '../data/bossKits.js';
+import { heroOnIsland } from '../kit/shoreKit.js';   // ISLAND
 import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
@@ -43,6 +44,7 @@ G.vale=ZONE.openVale?(await import("../bellwake/vale.js")).createVale({scene,pla
   spawn(type,x,z,tier,elite){G.wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
   reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 startGame();
+heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
 // ================= loop =================
@@ -117,4 +119,5 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){
     if(G.vale&&!G.vale.covered()&&performance.now()-t0<10000){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
+    if(ZONE.ready&&!ZONE.ready()&&performance.now()-t0<15000){requestAnimationFrame(lift);return;} // ISLAND: its models first
     if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>(G.warm?10000:WAIT+1000)){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}
