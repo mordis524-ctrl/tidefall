@@ -19,6 +19,7 @@ const canStand = (x, z) => { const p = { x, z }; world.collide(p, .45); return M
 const env = { scene: core.scene, player, camera: core.camera, circles: world.circles, st, enemies, banner, toast, sfx, hero: () => G.hero, save: saveNow, canStand, kill: killEnemy, again: true,
   hurt: d => hurtPlayer(d), shake: v => { G.shake = Math.max(G.shake, v); }, paid: f => { G.runFoe = f; }, reward: game.runTreasure, weapon() {},
   bar(e, name, marks = []) { G.barFoe = e || null; const b = $('bossBar'); b.style.display = e ? 'block' : 'none'; if (!e) return; b.querySelector('.nm').textContent = name; b.querySelector('i').style.width = Math.max(0, e.hp / e.max) * 100 + '%'; b.querySelectorAll('b').forEach((m, i) => { m.style.left = (marks[i] ?? 2) * 100 + '%'; }); } };
+if (id === 'hitch') globalThis.tfHitchEnv = env;
 const giants = id === 'hitch' ? await hitchRing() : redmoonGiants(env, { only: [id], at: [0, 0] }); let wasDead = false, early = P.has('awake');
 for (const e of enemies) { e.dead ||= .001; } G.toSpawn = 0; G.waveTimer = 1e9; G.godMode = P.has('god');
 G.vale = { people: [], fall() { if (id !== 'hitch') return false; st.hp = 1; return true; }, vista() {}, restore() {}, pollDoors() {}, cull() {}, covered: () => true, lookout: giants.lookout, frameScale: giants.frameScale, reset() { giants.reset(); },
