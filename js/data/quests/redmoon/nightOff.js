@@ -18,7 +18,7 @@ export const QUEST={
     covered:{memory:'You covered for Grub. Hugo Penn thinks he has a cold. He’s left some cough drops under the bed.',reward:{gold:120,xp:500}},
     told:{memory:'You told Hugo Penn that even the thing under the bed needs a night off. He’d never thought to offer.',reward:{gold:120,xp:500}}
   },
-  trace:'met: two chairs at Hugo’s window, one of them very low and very strong. covered: a small dish of cough drops beside the bed, always empty. told: a sign on Hugo’s door on Thursdays, NOBODY’S UNDER HERE TONIGHT, I’M FINE.'
+  trace:'met: two chairs at Hugo’s window, one of them very low and very strong. covered: a small dish of cough drops beside the bed, always empty. told: a sign on Hugo’s door on Mondays, NOBODY’S UNDER HERE TONIGHT, I’M FINE.'
 };
 export const SCENES=[
   {id:'grub.agnes',lines:[
@@ -75,7 +75,7 @@ export const SCENES=[
   {id:'grub.after',lines:[
     {who:'grub',when:meet,text:'He’s got a CHAIR for me. He had it made. We sit in the window. He tells me what everything is. That’s a chimney. Did you know? I only ever knew the floor.'},
     {who:'grub',when:cover,text:'Cough drops! He got me COUGH drops! Now I’ve got to have a cold. I’ve been practicing. Listen. Hhhem. Is that a cold?'},
-    {who:'grub',when:{not:{any:[meet,cover]}},text:'I’ve got Thursdays now. He made a sign for the door. I didn’t know what to do with a Thursday. So I go and see him. Through the front. I KNOCK.'},
+    {who:'grub',when:{not:{any:[meet,cover]}},text:'I’ve got Mondays now. He made a sign for the door. I didn’t know what to do with a Monday. So I go and see him. Through the front. I KNOCK.'},
     {who:'grub',text:'I went to the beach. I dug a hole, and I got in it. It was nice. It wasn’t the same.'}]}
 ];
 export const CHOICES={[G]:{answers:['meet','cover','told'],at:'grub.shift.growl'}};

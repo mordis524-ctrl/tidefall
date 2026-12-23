@@ -25,8 +25,8 @@ export const GUILDFOLK=[
   {id:'abel',name:'Abel Pinder',job:'Baker',at:AT.bakery,face:0.1,look:{model:'heroM',hair:'#d8b98a',dye:{main:'snow',trim:'snow',metal:'slate'},scale:1.24,prop:'rollingPin'},
     voice:{pitch:152,sway:0.2,pace:6.8,size:1.14,breath:0.2,buzz:'round',bounce:0.08},lines:[
       {id:'abel.bun',once:true,weight:2,when:pick('redmoon.baker','bun'),text:'There was a NOTE under the plate! It said, “More cinnamon.” I’ve framed it!'},
-      {id:'abel.him',once:true,weight:2,when:pick('redmoon.baker','him'),text:'I can’t tell you where I go on Thursdays. I don’t actually know. They make me shut my eyes. Six very nice people. Seven! No. Six.'},
-      {id:'abel.chalk',once:true,weight:2,when:pick('redmoon.baker','chalk'),text:'I’ve lost a ladle! I’ve no idea where it is! It could be ANYWHERE! Would you like a roll? The lady next door’s coming over at two.'},
+      {id:'abel.him',once:true,weight:2,when:pick('redmoon.baker','him'),text:'I can’t tell you where I go on Sundays. I don’t actually know. They make me shut my eyes. Six very nice people. Seven! No. Six.'},
+      {id:'abel.chalk',once:true,weight:2,when:pick('redmoon.baker','chalk'),text:'I’ve lost a ladle! I’ve no idea where it is! It could be ANYWHERE! Would you like a roll? The lady next door’s coming over later.'},
       {id:'abel.a',text:'Good evening! …Oh, don’t go. Do you want to see the spoons?'}]},
   // one man, two names: nobody knows his until Tansy says it
   {id:'seventh',name:'Somebody',job:'In the chair',at:by(AT.backRoom,1.6,.8),face:-.4,when:{any:[{quest:['redmoon.seventhHook','him']},{quest:['redmoon.seventhHook','a_little']}]},look:{model:'heroMRobe',hair:'#8a8078',dye:{main:'slate',trim:'slate',metal:'slate'},scale:1.16},
@@ -50,13 +50,13 @@ export const GUILDFOLK=[
     voice:{pitch:72,sway:0.14,pace:5,size:1.7,breath:0.3,buzz:'round',bounce:0.04},lines:[
       {id:'grub.meet',once:true,weight:2,when:pick('redmoon.grub','meet'),text:'That’s a CLOUD. He told me. They just let it go around loose.'},
       {id:'grub.cover',once:true,weight:2,when:pick('redmoon.grub','cover'),text:'Hhhem. He’s knitted me a scarf now. If this goes on I’ll have to die.'},
-      {id:'grub.told',once:true,weight:2,when:pick('redmoon.grub','told'),text:'Thursday tomorrow. I’m bringing him a rock. It’s a really good one.'},
+      {id:'grub.told',once:true,weight:2,when:pick('redmoon.grub','told'),text:'Monday tomorrow. I’m bringing him a rock. It’s a really good one.'},
       {id:'grub.a',text:'Four seconds. In. Four seconds. Out. …Sorry. Habit.'}]},
   {id:'hugo',name:'Hugo Penn',job:'Sleeps badly when it’s quiet',at:AT.hugoBed,face:0.1,when:{quest:['redmoon.nightOff','done']},look:{model:'heroM',hair:'#f0ece2',dye:{main:'royal',trim:'snow',metal:'slate'},scale:1.16,prop:'nightshirt'},
     voice:{pitch:140,sway:0.16,pace:5.8,size:1.08,breath:0.26,buzz:'soft',bounce:0.04},lines:[
       {id:'hugo.meet',once:true,weight:2,when:pick('redmoon.grub','meet'),text:'He’s afraid of the dark! HIM! I’ve put a candle under the bed.'},
       {id:'hugo.cover',once:true,weight:2,when:pick('redmoon.grub','cover'),text:'That cough of his isn’t getting any better. I’m thinking of moving the stove.'},
-      {id:'hugo.told',once:true,weight:2,when:pick('redmoon.grub','told'),text:'I had a growl ready for him when he came in on Thursday. I’ve been working on it. He said it was very good. A little bored.'},
+      {id:'hugo.told',once:true,weight:2,when:pick('redmoon.grub','told'),text:'I had a growl ready for him when he came in on Monday. I’ve been working on it. He said it was very good. A little bored.'},
       {id:'hugo.a',text:'Shh. Listen. …No? You don’t hear it? That’s all right. It isn’t for you.'}]},
   {id:'moll',name:'Moll Fennimore',job:'A ghoul, at the moment',at:AT.marketGate,face:0.5,when:{not:{quest:['redmoon.everybodyOut','new']}},look:{model:'heroFRobe',hair:'#7a2f2a',dye:{main:'snow',trim:'snow',metal:'slate'},scale:1.2,prop:'bedsheet'},
     voice:{pitch:212,sway:0.36,pace:7.4,size:1.06,breath:0.16,buzz:'round',bounce:0.14},lines:[
@@ -88,7 +88,7 @@ export const GUILDFOLK=[
     voice:{pitch:218,sway:0.18,pace:7,size:0.96,breath:0.18,buzz:'reed',bounce:0.07},lines:[
       {id:'nan.stroke',once:true,weight:2,when:pick('redmoon.oneLetterEnd','stroke'),text:'He says that I wrote NOW. I’d have sworn that I… well. I must have been nicer than I remember.'},
       {id:'nan.her',once:true,weight:2,when:pick('redmoon.oneLetterEnd','her'),text:'I told him all about the wedding. It took me four Thursdays. He asked what kind of cake. TWELVE YEARS, and he asks what kind of cake.'},
-      {id:'nan.truth',once:true,weight:2,when:pick('redmoon.oneLetterEnd','truth'),text:'He turned up with a fish kettle. With a RIBBON on it. My husband laughed so hard that he had to be helped to a chair.'},
+      {id:'nan.truth',once:true,weight:2,when:pick('redmoon.oneLetterEnd','truth'),text:'He turned up with a gravy boat. With a RIBBON on it. My husband laughed so hard that he had to be helped to a chair.'},
       {id:'nan.a',text:'These ones are for looking at. Those are for eating.'}]},
   {id:'oskar',name:'Oskar Vell',job:'Isn’t sure what day it is',at:by(AT.mendery,-5.6,.2),face:0.6,look:{model:'heroMRobe',hair:'#c4bcb0',dye:{main:'bark',trim:'snow',metal:'slate'},scale:1.18,prop:'letterBox'},
     voice:{pitch:136,sway:0.16,pace:6,size:1.1,breath:0.22,buzz:'round',bounce:0.05},lines:[

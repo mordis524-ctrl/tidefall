@@ -96,7 +96,7 @@ const FIRST=[
     voice:{pitch:148,sway:.14,pace:6.4,size:1.16,breath:.14,buzz:'reed',bounce:.05},lines:[
       {id:'bet.free1',once:true,weight:6,when:pick('redmoon.moon','free'),text:'It turned yellow! It was three weeks! THREE WEEKS! I’ve been standing in the dark for thirty years with a lantern, like an idiot, and it only wanted three weeks!'},
       {id:'bet.free2',weight:1,when:pick('redmoon.moon','free'),text:'I’ve got half the lower city in my barns. They snore. I’ve waited thirty years to complain about that.'},
-      {id:'bet.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'Ottavia comes up here on Thursdays. She doesn’t say much. She sits under a tree with her coat off. She asked me today if the trees like me. I said it’s complicated.'},
+      {id:'bet.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'Ottavia comes up here on Sundays. She doesn’t say much. She sits under a tree with her coat off. She asked me today if the trees like me. I said it’s complicated.'},
       {id:'bet.hold2',weight:1,when:pick('redmoon.moon','hold'),text:'Four years, still. But I caught her leaning over the terrace last night. The moon. I swear she was holding still, so they’d get more light.'},
       {id:'bet.told',once:true,weight:3,when:pick('redmoon.rope','told'),text:'Ottavia’s been polishing that bell all night, and it doesn’t even ring. What did you say to her up there? No. Don’t tell me. Have a lemon.'},
       {id:'bet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'I hear you gave Quill up to the sergeant. She’s twenty, and she thinks a book is a weapon. Have a lemon. It’s a sour one.'},
@@ -177,13 +177,13 @@ const FIRST=[
       {id:'ansel.a',text:'Shh. He nearly did something.'}]},
   {id:'hector',name:'Hector Vane',job:'About to fight to the death',at:AT.dawnTable,face:.9,look:{model:'heroM',hair:'#efece4',dye:{main:'crimson',trim:'snow',metal:'sunGold'},scale:1.22},
     voice:{pitch:118,sway:.24,pace:6,size:1.2,breath:.24,buzz:'round',bounce:.08},lines:[
-      {id:'hector.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'I was late on Thursday. Couldn’t find my hat. He’d put his coat on and got as far as the gate. We’ve agreed I’ll buy a second hat.'},
+      {id:'hector.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'I was late on Tuesday. Couldn’t find my hat. He’d put his coat on and got as far as the gate. We’ve agreed I’ll buy a second hat.'},
       {id:'hector.dread1',once:true,weight:2,when:end(DUEL,'dreadful'),text:'I’ve been trying to guess what I said. Lucius goes pink. It must have been about his mother.'},
       {id:'hector.now1',once:true,weight:2,when:end(DUEL,'now'),text:'I died on Monday, he died on Wednesday. We’re taking the weekend off.'},
       {id:'hector.a',text:'I’m told dawn is around the corner. I’ve been told that since I had teeth.'}]},
   {id:'pym',name:'Lucius Pym',job:'Also about to fight to the death',at:[-6.6,-11.4],face:-.9,spots:[{when:{quest:[DUEL,'pym']},at:AT.fountain,face:.2}],look:{model:'heroMRobe',hair:'#d9d3c6',dye:{main:'royal',trim:'bark',metal:'moonsilver'},scale:1.14},
     voice:{pitch:170,sway:.12,pace:6.2,size:1.02,breath:.2,buzz:'reed',bounce:.03},lines:[
-      {id:'pym.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'He was late on Thursday. First time in fifty-four years. I didn’t care for it at all.'},
+      {id:'pym.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'He was late on Tuesday. First time in fifty-four years. I didn’t care for it at all.'},
       {id:'pym.dread1',once:true,weight:2,when:end(DUEL,'dreadful'),text:'Thank you for that. Have some tea. …No? You had some last time.'},
       {id:'pym.now1',once:true,weight:2,when:end(DUEL,'now'),text:'I thought I’d feel different, having won. I feel like a man who has to find his own way home.'},
       {id:'pym.a',text:'Is it cold enough for you? The tea, I mean.'}]},

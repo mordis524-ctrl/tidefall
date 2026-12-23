@@ -55,7 +55,7 @@ export const SCENES=[
     {who:null,text:'The plate’s empty. He stands there and looks at it the way you’d look at fireworks. “They LIKED it,” he says, to nobody. “I’ll do two.”'}]},
   {id:'bake.do.chalk',lines:[
     {who:null,text:'It’s one small white stump. It fits in your pocket. That night he hangs up his spoons, and there’s nothing to hang them in. He puts them any old where.'},
-    {who:null,text:'By Thursday he’s one short, and can’t for the life of him say which. So he has to go next door and ask if he can borrow one. He’s never been next door. He’s gone for three hours.'}]},
+    {who:null,text:'By Saturday he’s one short, and can’t for the life of him say which. So he has to go next door and ask if he can borrow one. He’s never been next door. He’s gone for three hours.'}]},
   {id:'bake.do.him',lines:[
     {who:null,text:'You tell him to shut his eyes, and you lead him down the hill, and through a door that he’s walked past every day of his life.'},
     {who:'abel',text:'Oh! Is this where the whisks go? …Is there tea?'},
@@ -63,7 +63,7 @@ export const SCENES=[
   {id:'bake.back',lines:[
     {who:'tansy',when:bun,text:'He’s put out TWO. He’s written a new card. “Whichever one you like.” I went by to look, and I took one, dear. I’m not made of stone.'},
     {who:'tansy',when:chalk,text:'I took a whisk on Monday. A big one. It’s Friday. He hasn’t said a word! He’s got people in there! I didn’t know what to do with myself. I’ve kept the whisk.'},
-    {who:'tansy',when:him,text:'You can’t STEAL a person, dear! He’s missed them all! He’s learned everyone’s name! He wants to come back on Thursday!'},
+    {who:'tansy',when:him,text:'You can’t STEAL a person, dear! He’s missed them all! He’s learned everyone’s name! He wants to come back on Sunday!'},
     {who:'tansy',text:'So that was it. He never wanted the spoons back. He wanted to know that somebody’d been. …Why does no one buy bread from him, though? It’s very good bread.'}],
    choices:[{text:'Somebody should find out.',to:'bake.back.end'}]},
   {id:'bake.back.end',lines:[{who:'tansy',when:him,text:'Yes. …He said a strange thing, on his way out. He asked whose the seventh hook was. What seventh hook?'},{who:'tansy',when:{not:him},text:'Yes. Somebody quiet. …Look at this. Someone’s polished the spoon already. I could have sworn I’d only just started.'}]}

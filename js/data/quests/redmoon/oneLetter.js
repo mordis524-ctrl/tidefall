@@ -59,12 +59,12 @@ export const SCENES=[
     {who:null,when:her,text:'Nan Brody walks right up to him, and takes the letter out of his hands. She licks the pen. She draws two lines, and gives it back.'},
     {who:'oskar',when:her,text:'“…I can now forgive you.” It’s wet.'},
     {who:'nan',when:her,text:'It took me a while.'},
-    {who:'oskar',when:{not:{any:[stroke,her]}},text:'So I did read it right. …Well. I wouldn’t have forgiven me, either. I had it down for the Tuesday. I was standing outside that church for an hour, with a fish kettle.'},
+    {who:'oskar',when:{not:{any:[stroke,her]}},text:'So I did read it right. …Well. I wouldn’t have forgiven me, either. I had it down for the Tuesday. I was standing outside that hall for an hour, with a gravy boat.'},
     {who:'oskar',when:{not:{any:[stroke,her]}},text:'And she’s sorry? She said so? She’s sorry NOW? …Quick, what day is it?'}],
    choices:[{text:'It’s Thursday.',to:'mail.oskar.go'}]},
   {id:'mail.oskar.go',lines:[
     {who:null,when:stroke,text:'He’s gone, with one shoe untied, all the way down the hill. Pim watches him from the door. “Is that a mend,” he says, very quietly, “or a lie?” You both look at it for a while. “It’s holding,” says Pim.'},
     {who:null,when:her,text:'“Thursday,” says Oskar Vell. “I’ll remember that.” “You won’t,” says Nan. She takes his arm, and they go off to look at the tomatoes. She’s telling him what he missed. She starts with the cake.'},
-    {who:null,when:{not:{any:[stroke,her]}},text:'“Then I’m going right now,” says Oskar Vell, “before it’s some other day.” He puts on his good coat. He takes the fish kettle. He’s still got it. It has a ribbon on it.'}]}
+    {who:null,when:{not:{any:[stroke,her]}},text:'“Then I’m going right now,” says Oskar Vell, “before it’s some other day.” He puts on his good coat. He takes the gravy boat. He’s still got it. It has a ribbon on it.'}]}
 ];
 export const CHOICES={[L]:{answers:['stroke','her','truth'],at:'mail.nan.what'}};
