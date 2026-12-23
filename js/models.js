@@ -5,7 +5,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {TOLL_MODEL} from './data/tollkeeper.js';
-import {dressToll} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
+import {dressToll,dressClub} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
@@ -94,7 +94,7 @@ async function mountProps(def,sceneM){
     const g=new THREE.Group();g.name='prop_'+w.name;g.userData.weapon=w.name;g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));
     m.position.y=-w.grip;g.add(m);g.scale.setScalar(w.length);
     const head=new THREE.Object3D();head.name='head_'+w.name;head.position.y=.36-w.grip;g.add(head);   // the striking end, for effects
-    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012,def.inkBack);});}
+    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012,def.inkBack);if(def.dress==='toll')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressClub(o.material);});});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
     sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy

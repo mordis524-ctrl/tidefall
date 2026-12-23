@@ -3,6 +3,7 @@
 //   blaze      light runs into the crack of his bell before he strikes it
 //   bellBurst  a bell of light that jumps out of a marked circle and rings itself apart
 //   bellMark   the bell drawn in a circle that is going to ring, brighter as its turn comes
+//   thread     light that runs from bell to bell in their order
 //   tollWave   a ring of real water running outward along the floor, foam on its lip
 //   crown      a crown of water thrown up around a heavy blow
 //   sweep      a fan of water behind the swinging club      clubFall   where it lands
@@ -59,23 +60,37 @@ function bellBurst(ctx) {
 }
 
 // ---------- the mark of a circle that will ring ----------
-// Dark water in a brass rim with his bell in it. s.soon = the last seconds: then it heats up from the rim inward, so the next one is
+// Dark water with his bell in it, small and dim until its turn comes. s.soon = the last seconds: then it heats up from the rim inward, so the next one is
 // always the hottest. s.drape = see js/fx/bossFx.js
 function bellMark({ group, s }) {
   const R = s.radius, side = R * 2.3, cuts = s.drape ? 40 : 1, geo = new T.PlaneGeometry(side, side, cuts, cuts).rotateX(-Math.PI / 2); if (s.drape) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, s.drape(p.getX(i), p.getZ(i))); }
-  const m = shader(group, geo, s, `float rr=length(P.xz)/Rz; vec2 p=vec2(P.x,-P.z)/(Rz*.56); float y=(p.y+.72)/1.35, x=abs(p.x);
+  const m = shader(group, geo, s, `float rr=length(P.xz)/Rz; vec2 p=vec2(P.x,-P.z)/(Rz*(.30+.17*smoothstep(0.,.10,heat)+.07*smoothstep(.42,.62,heat))); float y=(p.y+.72)/1.35, x=abs(p.x);
     float w=y<0.?0.:y<.14?mix(.80,.66,y/.14):y<.42?mix(.66,.50,(y-.14)/.28):y<.76?mix(.50,.44,(y-.42)/.34):y<1.?.44*sqrt(max(0.,1.-pow((y-.76)/.24,2.))):0.;
     float d=min(w-x,min(y*1.35,(1.-y)*1.35+.02)), clap=.13-length(p-vec2(.055*sin(t*(5.+9.*heat)),-.80)), top=abs(length(p-vec2(0.,.70))-.10)-.035;
     float on=max(smoothstep(-.012,.012,d),max(smoothstep(-.012,.012,clap),smoothstep(.012,-.012,top))), rimm=smoothstep(.075,.045,d)*step(0.,d);
     float band=smoothstep(.035,.02,abs(y-.18))+smoothstep(.03,.015,abs(y-.74)); float jag=smoothstep(.045,.02,abs(p.x+.06*sin(y*16.)))*step(.12,y)*step(y,.86);
     float born=smoothstep(0.,.03,k), fill=smoothstep(1.-heat-.03,1.-heat,rr)*step(.001,heat);
     // the disc: dark water, and heat that runs in from the rim
-    vec3 disc=mix(deep,body*.42,.35+.3*n(P.xz*1.3+t*.4)); disc=mix(disc,hot*(.62+.2*heat),fill*.92); float da=mix(.50,.80,fill)*smoothstep(1.,.985,rr);
-    float line=smoothstep(.030,.016,abs(rr-.968)), inkl=smoothstep(.075,.045,abs(rr-.965)); vec3 rc=mix(lit*.8,hot,smoothstep(0.,.25,heat)); 
-    c=disc; a=da; c=mix(c,deep,inkl*(1.-line)*.8); a=max(a,inkl*.8*step(rr,1.03)); c=mix(c,rc,line); a=max(a,line);
-    float ink=max(smoothstep(-.10,-.04,d),max(smoothstep(-.10,-.04,clap),smoothstep(.10,.04,top))); c=mix(c,deep,ink); a=max(a,ink*.9);
-    vec3 b=mix(body*.75,lit,clamp(rimm+band*.8,0.,1.)); b=mix(b,foam,jag*(.35+.65*heat)); b=mix(b,foam,heat*.75); b=mix(b,foam,1.-smoothstep(0.,.05,k)); c=mix(c,b,on); a=max(a,on); a*=born;`, { order: 2, more: { Rz: { value: R }, heat: { value: 0 }, hot: { value: new T.Vector3(...s.hot) } } }); m.position.y = .13;
+    // far off in the order: a dim pool with a thin broken line. The one after next wakes up, the next one burns
+    float wake=smoothstep(0.,.10,heat), now=smoothstep(.42,.62,heat);
+    vec3 disc=mix(deep,body*.42,.35+.3*n(P.xz*1.3+t*.4)); disc=mix(disc,hot*(.62+.2*heat),fill*.92); float da=mix(.26,mix(.46,.80,fill),wake)*smoothstep(1.,.95-.03*wake,rr);
+    float dash=mix(step(.45,fract(atan(P.x,P.z)*3.8197)),1.,wake), line=smoothstep(.026,.012,abs(rr-.968))*dash; vec3 rc=mix(lit*.55,mix(lit,hot,now),wake);
+    c=disc; a=da; c=mix(c,rc,line); a=max(a,line*mix(.42,1.,wake));
+    float ink=max(smoothstep(-.10,-.04,d),max(smoothstep(-.10,-.04,clap),smoothstep(.10,.04,top))); c=mix(c,deep,ink*wake); a=max(a,ink*.9*wake);
+    vec3 b=mix(body*.75,lit,clamp(rimm+band*.8,0.,1.)); b=mix(b,foam,jag*(.35+.65*heat)); b=mix(b,foam,now*.8); b=mix(b,foam,1.-smoothstep(0.,.05,k)); c=mix(c,b,on); a=max(a,on*mix(.34,1.,wake)); a*=born;`, { order: 2, more: { Rz: { value: R }, heat: { value: 0 }, hot: { value: new T.Vector3(...s.hot) } } }); m.position.y = .13;
   return (k, t) => { const u = m.material.uniforms; u.k.value = k; u.t.value = t; u.heat.value = sat((t - s.duration + s.soon) / s.soon) ** 1.4; const pop = 1 + .12 * Math.max(0, 1 - t * 5); m.scale.set(pop, 1, pop); m.rotation.y = -group.rotation.y; };
+}
+
+// ---------- the order of the bells ----------
+// A thread of light runs from bell to bell in the order they ring. s.spots = the places, from the middle of them.
+function thread({ group, s }) {
+  const P = s.spots || [[-2, 0], [2, 0]], pos = [], uv = [], idx = [], half = .16;
+  P.slice(1).forEach((b, i) => { const a = P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * half, nz = dx / l * half, cut = Math.min(.9, l * .24), ux = dx / l, uz = dz / l, k = pos.length / 3;
+    pos.push(a[0] + ux * cut + nx, 0, a[1] + uz * cut + nz, a[0] + ux * cut - nx, 0, a[1] + uz * cut - nz, b[0] - ux * cut + nx, 0, b[1] - uz * cut + nz, b[0] - ux * cut - nx, 0, b[1] - uz * cut - nz); uv.push(i, 0, i, 1, i + .999, 0, i + .999, 1); idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(pos.map((_, i) => +(i % 3 === 1)), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = shader(group, g, s, `float i=floor(q.x), u=fract(q.x), v=abs(q.y-.5)*2., born=smoothstep(0.,.25,t-lA-(i+1.)*lE), due=(t-bA)/bE-i, near=smoothstep(-2.,-.2,due); if(due>1.||born<=0.) discard;
+    float arrow=smoothstep(.30,.12,abs(fract(u*3.-t*1.5+v*.45)-.5)), edge=smoothstep(1.,.55,v); c=mix(body*1.2,mix(lit,foam,.35),near); a=edge*arrow*born*mix(.30,1.,near)*(1.-smoothstep(.6,1.,due));`, { order: 3, more: { lA: { value: s.lightAt || 1 }, lE: { value: s.lightEvery || .3 }, bA: { value: s.beatAt || 4 }, bE: { value: s.beatEvery || .5 } } }); m.position.y = .17;
+  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; };
 }
 
 // ---------- a ring of water ----------
@@ -142,4 +157,4 @@ function clubFall(ctx) {
   return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; c2?.(Math.min(1, k * 1.7), t); };
 }
 
-export const tollFx = { blaze, sweep, clubFall, bellRing, bellBurst, bellMark, tollWave, crown, dryStone };
+export const tollFx = { blaze, thread, sweep, clubFall, bellRing, bellBurst, bellMark, tollWave, crown, dryStone };

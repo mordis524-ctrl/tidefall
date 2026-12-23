@@ -5,7 +5,7 @@ const B = 'assets/models/blender/bosses/';
 
 // ---------- model (made by tools/atelier/tollkeeper) ----------
 export const TOLL_MODEL = { url: B + 'tollkeeper.glb', height: 5.7, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'toll', inkBack: .14, glowMap: B + 'tollkeeper_glow.webp', props: [
-  { name: 'club', url: B + 'tollkeeper_club.glb', bone: 'weapon', length: 1.24, grip: -.27, dir: [0, 0, 1], face: [1, 0, 0] }] };
+  { name: 'club', url: B + 'tollkeeper_club.glb', bone: 'weapon', length: 1.24, grip: -.27, dir: [0, 0, 1], face: [1, 0, 0], ink: .0045 }] };   // ink = how thick the club's outline is, in its own units
 // moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from tools/atelier/tollkeeper/moves.py
 export const TOLL_BODY = { model: 'bossTollkeeper', rig: 'sculpt', ownMoves: true, sculpt: { roar: 2.2, stride: 2.05, melee: { reach: 3.2 }, head: 'club', moves: {
   roar: ['toll', 1.34], melee: ['strike1', .6], melee2: ['strike2', .5], melee3: ['strike3', .7], Q: ['slam', 1.12], W: ['toll', 1.34], E: ['chain', .9], tug: ['tug', 1.55, { rate: 1 }], R: ['bells', 4.55, { rate: 1 }],
@@ -26,14 +26,14 @@ export const TOLL_KIT = {
   arena: { x: 0, z: 0, half: 16.5 },
   // the plain chain of three: right to left, back again, and down over his head. windup / again: seconds of warning
   melee: { reach: 3.4, damage: 16, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 4.7, step: 1.7, look: 'tollTelegraph', sweep: 'tollSweep',
-    third: { windup: .75, damage: 28, radiusM: 2.5, ahead: 3.3, near: 2.7, look: { warn: 'tollTelegraph', land: 'tollCrash' } } },
+    third: { windup: .75, damage: 28, radiusM: 2.5, ahead: 3.3, near: 2.7, aside: .85, look: { warn: 'tollTelegraph', land: 'tollCrash', splash: 'tollCrown', ripple: 'tollWave' } } },   // aside = metres beside the hero, so the club never hides him
   strings: [
     { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [[], ['melee']], E: [['melee', 'melee3']], W: [['melee']] },
     { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['melee', 'melee3'], ['E']], E: [['melee', 'melee', 'melee3'], ['Q']], W: [['E'], ['melee', 'melee']] },
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q', 'melee'], ['E']] },
   ],
   // Q: the club comes down on the spot, a ring of water runs out from it (outrun it, roll through it, jump it or stand high)
-  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, damage: 40, stuckSeconds: 1.4,
+  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, aside: 1.05, damage: 40, stuckSeconds: 1.4,
     ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
   W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 78, knockback: 4, hurry: 1.12,
@@ -42,8 +42,8 @@ export const TOLL_KIT = {
   E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 46, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.
   // lightAt/lightEvery and beatAt/beatEvery are the times of the clip `bells` (tools/atelier/tollkeeper/moves.py): change both.
-  R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 3, outer: 5.4, inner: 1.95, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 72, grace: .8, tiredSeconds: 3.2,
-    look: { mark: 'tollMark', burst: 'tollBurst', note: 'tollNote', mood: 'arenaTint' } },
+  R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 2.5, outer: 5.9, inner: 2.1, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 72, grace: .8, tiredSeconds: 3.2,
+    look: { thread: 'tollThread', mark: 'tollMark', burst: 'tollBurst', note: 'tollNote', mood: 'arenaTint' } },
   tide: { ankle: .22, waterHeightM: .62, stoneRadiusM: 2.35, stoneHeightM: .72, columnRadiusM: .82, low: .66, wade: .88, fromPhase: 3 },   // low / wade = your speed in high water and in the ankle-deep water of phase 3
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
   // Signature trick: his club hits a column while the water is high, and the bell will not stop ringing
@@ -52,9 +52,12 @@ export const TOLL_KIT = {
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'clang', name: 'Hits a column' }, { key: 'tug', name: 'Chain caught' }, { key: 'bow', name: 'Bow' }],
 };
 
+// what the phases do to his body (js/boss/tollWounds.js): metres, radians, drops of water in phase 3 (half of all this in phase 2)
+export const TOLL_WOUND = { gap: .20, up: .75, shine: 3.0, clubGlow: 1.15, drops: 110 };
+
 export const TOLL_LOOK = {
   stone: { light: '#b9b3c9', mid: '#7f7a9c', dark: '#4d4a70', ink: '#201f3c', wet: '#2c3a5c', brass: '#c9934a', gleam: '#ffe3a0', old: '#7c4f2c', verdigris: '#3f9c8c', moss: '#2f7d63', mossLight: '#63b487', shell: '#e9e2cf' },
   water: { deep: [.008, .10, .20], mid: [.02, .27, .36], bright: [.16, .66, .66], foam: [.80, 1, .95] },
-  chain: { iron: '#7d86a8', rust: '#b9793f', gold: '#d8a24a' },
+  chain: { iron: '#8a5f3c', rust: '#a8683a', dark: '#4f3a35', worn: '#c89a62' },
   crack: { core: [.62, 1.15, 1.02], light: [.05, .72, .62], seam: [.06, .62, .55] },
 };
