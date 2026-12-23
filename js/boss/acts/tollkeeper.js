@@ -6,10 +6,10 @@ import { pool } from './water.js';
 import { tollSkin as skin } from '../../fx/tollSkin.js';
 
 const SEA = [.45, 1.4, 1.3], DEEP = 3.35;   // DEEP = how far under the floor he stands while only the bell shows
-// the light inside the bell: a small soft star with a halo, made of two sprites
+// the light inside the bell: a small soft star with a halo, made of three sprites
 function soul(S) {
-  const T = S.THREE, mk = (c, o) => S.add(new T.Sprite(new T.SpriteMaterial({ color: new T.Color(...c), map: S.glow, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))), halo = mk([.05, .62, .55]), core = mk([.75, 1.15, 1.05]); halo.renderOrder = core.renderOrder = 7;
-  return { set(p, size, a) { halo.position.copy(p); core.position.copy(p); halo.scale.setScalar(size * 2.6); core.scale.setScalar(size * .8); halo.material.opacity = a * .75; core.material.opacity = a; } };
+  const T = S.THREE, mk = (c, blending) => S.add(new T.Sprite(new T.SpriteMaterial({ color: new T.Color(...c), map: S.glow, transparent: true, opacity: 0, depthWrite: false, blending, toneMapped: false }))), halo = mk([.01, .50, .52], T.NormalBlending), core = mk([.30, 1.0, .92], T.NormalBlending), heart = mk([.5, .6, .55], T.AdditiveBlending); halo.renderOrder = 7; core.renderOrder = 8; heart.renderOrder = 9;   // painted over the sky, not added to it: adding to a pale sky gives plain white
+  return { set(p, size, a) { for (const m of [halo, core, heart]) m.position.copy(p); halo.scale.setScalar(size * 2.5); core.scale.setScalar(size * 1.15); heart.scale.setScalar(size * .42); halo.material.opacity = a * .85; core.material.opacity = a; heart.material.opacity = a; } };
 }
 // water that runs off him while he rises: thin streaks that stretch as they fall
 function streams(S, n = 130) {
