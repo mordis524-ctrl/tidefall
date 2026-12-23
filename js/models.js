@@ -94,7 +94,7 @@ async function mountProps(def,sceneM){
     const g=new THREE.Group();g.name='prop_'+w.name;g.userData.weapon=w.name;g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));
     m.position.y=-w.grip;g.add(m);g.scale.setScalar(w.length);
     const head=new THREE.Object3D();head.name='head_'+w.name;head.position.y=.36-w.grip;g.add(head);   // the striking end, for effects
-    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012);});}
+    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012,def.inkBack);});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
     sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
@@ -149,7 +149,7 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needMod
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
   inst.traverse(o=>{if(o.isSkinnedMesh)actorMaterial(o.material);});  // GRAPHICS
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
-  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst);   // modelKey: per-model grips (js/data/grips.js)
+  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst,def.inkBack);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}

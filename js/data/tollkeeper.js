@@ -4,7 +4,7 @@
 const B = 'assets/models/blender/bosses/';
 
 // ---------- model (made by tools/atelier/tollkeeper) ----------
-export const TOLL_MODEL = { url: B + 'tollkeeper.glb', height: 5.7, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'toll', glowMap: B + 'tollkeeper_glow.webp', props: [
+export const TOLL_MODEL = { url: B + 'tollkeeper.glb', height: 5.7, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'toll', inkBack: .14, glowMap: B + 'tollkeeper_glow.webp', props: [
   { name: 'club', url: B + 'tollkeeper_club.glb', bone: 'weapon', length: 1.24, grip: -.27, dir: [0, 0, 1], face: [1, 0, 0] }] };
 // moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from tools/atelier/tollkeeper/moves.py
 export const TOLL_BODY = { model: 'bossTollkeeper', rig: 'sculpt', ownMoves: true, sculpt: { roar: 2.2, stride: 2.05, melee: { reach: 3.2 }, head: 'club', moves: {
