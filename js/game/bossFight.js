@@ -9,14 +9,14 @@ import { stageLamps } from '../boss/stageLamps.js';
 import { attachIceMace } from '../iceMace.js';
 import { attachToBone } from '../models.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
-import { RULES, legendaryChance } from '../data/creatorStats.js';
+import { RULES } from '../data/creatorStats.js';
 import { CLASSES } from '../data/classes.js';
 import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
 import { markBossBeaten } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
-  hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
+  checkDeed, hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
 
 const teles=[],tides=[],lamps=stageLamps(scene);   // NEW LOOKS: lamps dim while a tall boss stands in them
 export const bossType=()=>ZONE.boss||'captain';
@@ -75,13 +75,14 @@ export function updBossSys(dt){bossClip.watch(G.boss);const pp=player.position;f
   if(G.boss){const f=Math.max(0,G.boss.hp/G.boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);G.shake=.6;
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
-  const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */legendary:legendaryChance(ZONE.id),run:G.run});
+  const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */run:G.run,boss:e.type,book:(G.hero?((G.hero.loot??={})[e.type]??={}):{})});
   award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=G.hero.inv;st.gold=G.hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;for(const b of Object.values(BRAINS))b.clear();
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
   G.toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
+  checkDeed(e.type);   // SHOPS: what a sleeping orange wanted
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';

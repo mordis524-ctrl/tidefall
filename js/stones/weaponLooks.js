@@ -9,6 +9,8 @@ import { activeStoneword } from './stoneRules.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WEAPONS } from '../weapons.js';
 import { glowOf } from '../data/weaponGlow.js';
+import { createWeaponGems } from '../fx/weaponGems.js';
+import { NEW } from '../data/newLooks.js';
 
 // The loaded weapon pivot in a model's right hand (js/weapons.js equipWeapon), or null while it loads.
 export function heldPivot(body) {
@@ -21,11 +23,20 @@ export function heldPivot(body) {
 export function createWeaponLooks({ scene, heroModel, player, sfx }) {
   let fx = null, fxPivot = null, fxWord = null, lastWord = null, known = false;
   const S = { word: null, flashes: 0 };   // for automated checks (globalThis.tfWeaponLooks)
+  let gems = null, gemPivot = null, gemKey = '';
+  // the stones themselves, set in the weapon (js/fx/weaponGems.js)
+  function setGems(weapon) {
+    const pivot = NEW.weaponGems && weapon?.sockets ? heldPivot(heroModel.body) : null, key = pivot ? weapon.sockets + '|' + (weapon.stones || []).join() : '';
+    if (pivot === gemPivot && key === gemKey) return;
+    gems?.dispose(); gems = null; gemPivot = pivot; gemKey = key;
+    if (pivot) { const W = WEAPONS[pivot.userData.weapon]; gems = createWeaponGems({ pivot, weapon, middle: W?.hold === 'middle', gems: W?.gems }); }
+  }
   function clear() { fx?.dispose(); fx = null; fxPivot = null; fxWord = null; }
   return {
     state: S,
     get fx() { return fx; },
     update(dt, { weapon, boost = false, power = null } = {}) {   // power = a look that wins over all others for a while (War Cry)
+      setGems(weapon);
       const word = activeStoneword(weapon), look = power || (word && STONEWORDS[word]?.weaponLook) || glowOf(weapon);
       const pivot = look ? heldPivot(heroModel.body) : null;
       if (!look || !pivot) { if (fx && (!look || fxPivot?.parent == null)) clear(); }
@@ -45,6 +56,6 @@ export function createWeaponLooks({ scene, heroModel, player, sfx }) {
       S.word = fx ? word || null : null; S.look = fx ? look.name : null;
       fx?.update(dt, { root: player, boost });
     },
-    dispose: clear,
+    dispose() { clear(); gems?.dispose(); gems = null; gemPivot = null; gemKey = ''; },
   };
 }

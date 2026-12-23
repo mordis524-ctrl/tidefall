@@ -8,7 +8,7 @@ import { groundY } from '../world.js';
 import { RAR } from '../data/items.js';
 import { TREASURE } from '../data/treasure.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, hideTip, moveTo, num, player, renderInv, showTip, st, stones, toast, visuals } from './index.js';
+import { G, hideTip, marks, moveTo, num, player, renderInv, showTip, st, stones, toast, visuals } from './index.js';
 
 // gLoot loot
 export const gLoot=[];
@@ -33,7 +33,7 @@ export function dropPotion(x,z){const g=new THREE.Group();const b=new THREE.Mesh
   g.position.set(x,.5,z);scene.add(g);pots.push({g,t:0});}
 export function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)return;sfx('potion');st.pots--;st.potCd=1;const h=Math.round(st.maxHp*.4*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
  st.hp=Math.min(st.maxHp,st.hp+h);
-  num('+'+h,player.position,'heal');visuals.cast('2',player);updPots();}
+  marks.onDrink();G.run.drinks=(G.run.drinks||0)+1;num('+'+h,player.position,'heal');visuals.cast('2',player);updPots();}
 export function updPots(){$('potN').textContent=st.pots;}
 export const coins=[];
 const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});

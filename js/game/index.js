@@ -24,6 +24,7 @@ export * from './coopFoes.js';        // CO-OP: the same enemies on both screens
 export * from './coopGame.js';        // CO-OP: the friend, going down and raising, restarts, messages
 export * from './hubScreens.js';      // The inventory hub tabs
 export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do
+export * from './shops.js';            // The blacksmith and the Gambler in town
 export * from './boot.js';            // Starting up
 export * from './heroCombo.js';       // The basic attack landing, and the Gladiator's combo
 export * from './heroUpdate.js';      // One frame of the hero

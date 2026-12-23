@@ -7,19 +7,24 @@ import { createAbilityEngine } from '../abilityEngine.js';
 import { createMinions } from '../minions/minions.js';
 import { MODELS, spawnModel } from '../models.js';
 import { collide, groundY, walkable } from '../world.js';
+import { createMarkCombat } from '../items/markCombat.js';
+import { glowTex } from '../core.js';
+import { createMarkLooks } from '../items/markLooks.js';
 import { createStoneCombat } from '../stones/stoneCombat.js';
+import { learnVerse } from '../stones/stoneRules.js';
+import { STONEWORDS } from '../data/stonewords.js';
 import { createStoneFx } from '../fx/stoneFx.js';
 import { createTreeCombat } from '../skillTreeCombat.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
-import { G, IS_TOWN, addFx, burst, companion, damageEnemy, dungeon, enemies, feelHit, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
+import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageEnemy, dungeon, enemies, feelHit, heroModel, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
   visuals } from './index.js';
 
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
 export const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
   alive:e=>!e.dead,
-  hit:(e,amt,from,kb,stun,weight='light')=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight),
+  hit:(e,amt,from,kb,stun,weight='light',basic)=>{const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight);return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
   ended:(a,refs)=>lastCut(a,refs),   // ULTIMATES: Nightfall
   solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
@@ -47,10 +52,27 @@ export const stones=createStoneCombat({st,rng,
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
   alive:e=>!e.dead,slowed:e=>e.slowT>0,
   hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
+  push:(e,amt,from,force)=>damageEnemy(e,amt,new THREE.Vector3(from.x,0,from.z),e.def?.boss?0:force,0,true),
+  soul:()=>G.hero?.souls?.altar?.boss||null,helpers:n=>minions.shieldAll(n,6),
+  verse:id=>{if(!G.hero||!learnVerse(G.hero,id))return;G.saveSoon=true;sfx('lootRare');banner('A second verse','victory',3);setTimeout(()=>toast('Your boss soul knows this word. The rest of '+STONEWORDS[id].name+' is in your Stonewords book.'),900);},
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
   slow:(e,f,sec)=>{if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
   freeze:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},
   look:share.stones(createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player})),toast,sfx:n=>{sfx(n);share.sound(n);}});
+// TIDEMARKS + ORANGES: what the weapon's magic does (rules js/items/markCombat.js, looks js/items/markLooks.js, numbers js/data/tidemarks.js).
+export const markLooks=createMarkLooks({scene,player,groundY,addFx,glowTex,body:()=>heroModel.body,play:(id,at,o)=>{visuals.play(id,{origin:new THREE.Vector3(at.x,groundY(at.x,at.z)+(at.y||0),at.z),overrides:o});share.play(id,at,o);}});
+export const marks=createMarkCombat({st,rng,test:(PARAMS.get('marks')||'').split(',').filter(Boolean),
+  hero:()=>({x:player.position.x,z:player.position.z,yaw:player.rotation.y}),
+  targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss,ordinary:!e.def?.boss&&!e.elite&&!e.rare&&!e.miniBoss,full:e.hp>=e.max})),
+  hit:(e,amt,from,push)=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,push||0,0,true),
+  again:castAgain,free:()=>!st.dead&&!st.jump&&!(st.frozen>0)&&!(st.gather>0)&&G.running,
+  stagger:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);},
+  shield:(id,amount,sec)=>{G.wards[id]={shield:Math.round(amount),time:sec};},shields:()=>Object.values(G.wards).reduce((a,w)=>a+(w.shield||0),0),
+  helpers:(amount,sec)=>minions.shieldAll(amount,sec),heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+stones.stat('heal')+(st.healBonus||0)));},
+  // ordinary enemies go for a spot instead of the hero for a moment (js/game/enemyUpdate.js reads e.lure)
+  lure:(p,sec,reach)=>{for(const e of enemies)if(!e.dead&&!e.calm&&!e.def?.boss&&!e.miniBoss&&!e.valeThink&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<reach)e.lure={x:p.x,z:p.z,t:e.elite||e.rare?sec/2:sec};},
+  look:(kind,p,o)=>{markLooks.show(kind,p,o);share.mark(kind,p,o);},sfx:n=>{sfx(n);share.sound(n);}});
+markLooks.watch(marks.isMarked);globalThis.tfMarks=marks;
 // Lab dummies: a few Sailors that never die, never move and never attack, placed in front of the hero.
 export function labDummies(n){for(const e of enemies)if(e.lab){scene.remove(e.g);e.dead=1;}
   const px=player.position.x,pz=player.position.z;
