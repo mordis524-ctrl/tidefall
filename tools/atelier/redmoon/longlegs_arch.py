@@ -249,6 +249,8 @@ part('bloom',mesh=bloom(3,17,.150,.068,5),paint=p_bloom(),inst=CL,w=1.05,ao=Fals
 gp=[(s*g.uniform(.46,.86),y,ZD) for s in(-1,1) for y in g.uniform(-1.9,2.2,9)]+[(s*(CH+.07)+g.normal()*.03,y,ZD+.13) for s in(-1,1) for y in g.uniform(-1.9,2.2,4)]
 part('grass',mesh=blades(gp,.13,.030,3,3),paint=lambda q,N,Nw,ao,cv:ramp(.30+2.6*(q[:,2]-ZD-.02)+.25*(noise(q,.2)-.5),*MOSS),skin=by,w=.55,ao=False)
 part('grass2',mesh=blades([(np.cos(a)*.36,np.sin(a)*.40-.02,.13) for a in(.3,1.2,2.5,3.9,5.3)],.15,.032,3,4),paint=lambda q,N,Nw,ao,cv:ramp(.25+2.6*(q[:,2]-.12),*MOSS),inst=[(tr(s*LX,y,0),e+'ft'+k) for e,y in(('f',-LY),('b',LY)) for s,k in((1,'L'),(-1,'R'))],w=.6,ao=False)
+# sockets for the game: no geometry, only places (js/fx/giantWater.js looks them up by name)
+for n_,pr_,v_ in(('sock_lip','head',(0,YF-.24,ZD-.05)),('sock_drip','head',(0,YF-.36,3.12)),('sock_mouth','head',(0,YF-.1,2.95)),('sock_chanf','chest',(0,-2.0,ZD-.02)),('sock_chanb','hips',(0,YB,ZD-.02)),('sock_tail','hips',(0,YB+.30,ZD-.12)),('sock_smoke','house',(HM@np.array([.10,.20,HH+.52,1]))[:3])): B(n_,pr_,v_)
 CFG['tone']=(1.,1.10,1.18);CFG['cy']=-.2;CFG['face']=.80
 try: from longlegs_clips import *
 except ImportError as e: print('no clips yet',e)
