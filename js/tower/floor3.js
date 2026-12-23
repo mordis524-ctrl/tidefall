@@ -36,7 +36,7 @@ export default async T => {
   // ---- the fight ----
   function begin() {
     if (phase === 'fight') return; phase = 'fight'; wronged = 0; liar = any(FIGHTERS).id; on = []; wait = .8; T.shut(); lineUp(); T.sfx('slam');
-    for (const q of Object.values(all)) { const [x, z] = [q.x, q.z]; q.B.root.position.set(0, 0, 0); q.f = T.foe({ name: q.name, hp: H.hp[q.id], body: q.B, x, z, face: 0, size: q.id === 'keen' ? .7 : 1, firm: .25, height: q.B.tall + .1, gone: () => beaten(q), think: (f, p, dt) => think(q, f, p, dt) }); q.f.cd = .6 + Math.random(); q.turns = 0; q.last = q.f.e.hp; q.lie = q.id === liar; }
+    for (const q of Object.values(all)) { const [x, z] = [q.x, q.z]; q.B.root.position.set(0, 0, 0); q.f = T.foe({ name: q.name, hits: H.hits[q.id], body: q.B, x, z, face: 0, size: q.id === 'keen' ? .7 : 1, firm: .25, height: q.B.tall + .1, gone: () => beaten(q), think: (f, p, dt) => think(q, f, p, dt) }); q.f.cd = .6 + Math.random(); q.turns = 0; q.last = q.f.e.hp; q.lie = q.id === liar; }
     join(any(resting())); join(any(resting()));
   }
   function join(q) { if (!q || on.includes(q)) return; on.push(q); q.turns = 0; q.f.cd = Math.max(q.f.cd, .35); }

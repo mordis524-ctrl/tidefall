@@ -120,6 +120,7 @@ export function createLand(env) {
   const live = {
     sky, bay, rope, moon, dress, extras, rooms, house, giants, checkroom, tower, carry: hands, hands: (k, at) => hands.key(k, at), pace: () => hands.pace(), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!tower?.fall() || !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
+      if (st.invuln > 0 && st.invuln < 60) st.invuln = Math.max(0, st.invuln - dt);      // doors and talks keep him safe for a moment. Nothing else in the game counts this down, so it has to end here
       camps.update(dt); story?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;

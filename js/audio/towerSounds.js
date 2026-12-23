@@ -31,6 +31,19 @@ const table = ({ tone, noise, boom, crack, vary }) => ({
   speak: i => { const f = [98, 196, 131, 330, 165][i || 0]; tone({ type: 'sawtooth', f, f2: f * 1.25, dur: .16, a: .02, peak: .07 }); tone({ type: 'triangle', f: f * 2, f2: f * 1.8, dur: .22, a: .02, peak: .09, delay: .12 }); },
   phew: () => { noise({ long: true, dur: .7, a: .2, peak: .12, f: 1500, f2: 500, q: 1 }); },
   gavel: () => { for (const d of [0, .22]) { boom(170, 90, .12, .4, d); noise({ dur: .05, peak: .25, f: 1300, q: 2, delay: d }); } },
+  // floor 7: a very large shoe on the stairs, plates that slide, somebody very large out of breath, and the clink at table nine
+  bigStep: () => { boom(vary(54), 32, .4, .34); noise({ dur: .16, peak: .07, type: 'lowpass', f: 420 }); for (let i = 0; i < 3; i++) tone({ f: vary(2600, .2), dur: .05, peak: .014, delay: .04 + i * .05 }); },
+  slides: () => { noise({ long: true, dur: .6, a: .2, peak: .10, f: 1500, f2: 900, q: 3 }); tone({ f: vary(1900, .1), f2: 1500, dur: .4, a: .1, peak: .02 }); },
+  groan: () => { tone({ type: 'sawtooth', f: 78, f2: 118, dur: .9, a: .3, peak: .10 }); tone({ type: 'sawtooth', f: 81, f2: 112, dur: .9, a: .3, peak: .07 }); noise({ long: true, dur: .9, a: .3, peak: .08, f: 420, q: 1.5 }); },
+  plop: () => { tone({ type: 'triangle', f: vary(420), f2: 150, dur: .12, peak: .14 }); noise({ dur: .06, peak: .1, f: 900, q: 1.5 }); },
+  sit: () => { boom(88, 40, .4, .6); noise({ dur: .22, peak: .2, type: 'lowpass', f: 700 }); },
+  clink: () => { for (const [f, d] of [[2093, 0], [3136, .02], [4186, .05]]) tone({ f, dur: 1.3, a: .004, peak: .06, delay: d }); boom(110, 60, .2, .2); },
+  // floor 9: a seat folds down, somebody coughs in the dark, one lamp in the prompt box, and applause from nobody at all
+  seat: () => { boom(vary(150), 90, .1, .28); noise({ dur: .07, peak: .14, f: 700, q: 1.5 }); noise({ dur: .05, peak: .08, f: 1900, q: 3, delay: .06 }); },
+  cough: () => { for (const d of [0, .24]) noise({ dur: .13, a: .015, peak: .05, f: 620, f2: 420, q: 1.6, delay: d }); },
+  prompt: () => { tone({ type: 'triangle', f: 1175, dur: .16, peak: .06 }); tone({ type: 'triangle', f: 880, dur: .2, peak: .05, delay: .07 }); },
+  applause: () => { for (let i = 0; i < 46; i++) noise({ dur: .035, peak: .05 + .05 * Math.random(), f: vary(1500, .4), q: 1.6, delay: .1 + i * .055 + Math.random() * .06 }); noise({ long: true, dur: 2.9, a: .5, peak: .05, f: 1500, q: .6 }); },
+  curtain: () => { noise({ long: true, dur: 1.3, a: .4, peak: .16, f: 700, f2: 1500, q: .8 }); for (let i = 0; i < 6; i++) tone({ f: vary(2400, .1), dur: .05, peak: .025, delay: i * .16 }); },
   // floor 6: a kettle that has made up its mind, and one more lamp far below
   kettle: () => { noise({ long: true, dur: 2.6, a: 1.2, peak: .05, f: 2400, f2: 3100, q: 9 }); tone({ type: 'triangle', f: 1180, f2: 1560, dur: 2.4, a: 1.3, peak: .03 }); },
   lampOn: i => { const f = 392 * 2 ** ([0, 4, 7, 9, 12, 7, 14, 16, 12, 19][(i || 0) % 10] / 12); tone({ type: 'triangle', f, dur: 1.6, a: .02, peak: .05 }); tone({ f: f * 2, dur: 1.2, a: .03, peak: .02, delay: .05 }); },

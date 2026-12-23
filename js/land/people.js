@@ -42,7 +42,7 @@ const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),PQ=ne
 // ---- poses, laid over a clip: legs bent, seat lowered ----
 function bend(b,deg){if(!b)return;const u=b.userData;if(u.bent?.equals(b.quaternion))b.quaternion.copy(u.straight);(u.straight||=new THREE.Quaternion()).copy(b.quaternion);/* a clip that holds still doesn't write the bone again: never bend what is bent */b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));(u.bent||=new THREE.Quaternion()).copy(b.quaternion);b.updateMatrixWorld(true);}
 // b = the body, up = the thing whose height the seat is measured in, k = 0 (as it was) to 1, y = height of the seat
-function settle(b,root,n,k,y,s){
+export function settle(b,root,n,k,y,s){
   const L=['Left','Right'].map(x=>['UpLeg','Leg','Foot'].map(z=>bone(b,x+z)));
   root.updateMatrixWorld(true);AX.set(1,0,0).applyQuaternion(root.getWorldQuaternion(Q));
   const hip=bone(b,'Hips'),high=hip?(hip.getWorldPosition(V).y-b.getWorldPosition(W).y)/s:.95;

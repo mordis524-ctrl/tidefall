@@ -25,7 +25,7 @@ export default async T => {
   // ---- when somebody's rude ----
   function fight() {
     if (foe || wiped) return; T.hide('bristle'); const [x, z] = T.where('bristle'), own = BODIES.bristle(); let turn = 0, mark = null, to = null;
-    foe = T.foe({ name: 'Mr. Bristle', hp: B.hp, body: own, x, z, face: 0, size: .8, firm: .15, height: 1.75, state: 'idle', gone: won, think(f, p, dt) {
+    foe = T.foe({ name: 'Mr. Bristle', hits: B.hits, body: own, x, z, face: 0, size: .8, firm: .15, height: 1.75, state: 'idle', gone: won, think(f, p, dt) {
       const A = T.foes, d = A.far(f), hurried = f.e.hp < f.e.max * .4 ? B.rage : 1; T.env.bar(f.e, 'Mr. Bristle'); f.e.stun = 0; if (f.over) { return false; } f.cd -= dt;
       if (f.state === 'idle') { if (f.cd < 0 && d < 6.6) { const k = ['broom', 'shake', 'bump'][turn++ % 3]; if (k === 'broom' && d > 4.2) { f.cd = .1; turn--; return A.to(f, p, P.x, P.z, 4.4, dt); } f.set(k + 'Wind'); f.face = A.aim(f); f.long = B.wind * hurried; T.tower('excuse'); T.words('Excuse me.', () => [f.x, 1.5, f.z], { life: f.long, key: 'bristle' });
           mark = T.mark(k === 'broom' ? { shape: 'cone', x: p.x, z: p.z, r: B.broom.r, half: B.broom.half, face: f.face, wind: f.long } : k === 'shake' ? { shape: 'cone', x: p.x, z: p.z, r: B.shake.r, half: B.shake.half, face: f.face, wind: f.long } : { shape: 'lane', x: p.x, z: p.z, len: B.bump.len, width: B.bump.width, face: f.face, wind: f.long }); return false; }
