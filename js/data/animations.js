@@ -311,7 +311,7 @@ ANIMATIONS.push(
   captain('hushFrost', 'The cut stays frozen', 'frostLane', { ...hushIce, color: [.16, .36, .82], duration: 5, length: 24, width: 2 }),
   captain('hushReap', 'Out of nothing: a full circle', 'reap', { ...hushIce, color: [.10, .26, .72], duration: 1.05, radius: 4.5, height: 1.7, lift: .5, count: 34, shardSize: .8 }),
   captain('hushShatter', 'A feather lands', 'iceFall', { ...hushIce, color: [.09, .22, .66], duration: .95, radius: 1.75, count: 7, shards: 7, shardSize: .7, flakes: 8, flake: .12, spread: 1.7, lift: .5 }),
-  captain('hushPuff', 'She is gone', 'puff', { ...hushIce, color: [.20, .42, .85], duration: .95, radius: 1.35, height: 4.6, flakes: 22, flake: .22, spread: 2.6, lift: .8, way: 1 }),
+  captain('hushPuff', 'She is gone', 'puff', { ...hushIce, clearHero: true, color: [.20, .42, .85], duration: .95, radius: 1.35, height: 4.6, flakes: 22, flake: .22, spread: 2.6, lift: .8, way: 1 }),
   captain('hushWake', 'The mask lights up', 'wake', { ...hushIce, color: [.08, .42, .92], edge: [.35, 1.0, 1.35], duration: .7, radius: 1.5, height: 4.6 }),
   captain('hushMaskHit', 'Her own feather in her mask', 'maskHit', { ...hushIce, color: [.08, .42, .92], duration: .8, radius: 3.0, height: 4.6, flakes: 26, flake: .2, spread: 3.2, lift: .5, shake: .3, shakeDuration: .3 }),
 );

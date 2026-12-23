@@ -140,9 +140,9 @@ export function createHush(env) {
       if (a.stage === 'go') { if (a.t >= w.windup) { a.stage = 'walk'; a.t = 0; a.next = .12; a.head = Math.atan2(q.x - p.x, q.z - p.z); a.need = w.seconds[ph()] * (a.round > 1 ? .55 : 1); } return false; }
       if (a.stage === 'walk') {
         if (a.t >= a.next) {   // one step: around him first, then at him
-          const d = dist(p.x, p.z, q.x, q.z), to = Math.atan2(q.x - p.x, q.z - p.z), close = a.t > a.need * .55 ? 0 : 1, off = d < 5.5 ? 1.45 : d < 8 ? .8 : .35, want = to + a.way * off * close, turn = Math.atan2(Math.sin(want - a.head), Math.cos(want - a.head)); a.head += Math.max(-.9, Math.min(.9, turn));
+          const d = dist(p.x, p.z, q.x, q.z), to = Math.atan2(q.x - p.x, q.z - p.z), close = a.t > a.need * .55 && d > 2.7 ? 0 : 1, off = d < 2.7 ? 2.5 : d < 5.5 ? 1.45 : d < 8 ? .8 : .35, want = to + a.way * off * close, turn = Math.atan2(Math.sin(want - a.head), Math.cos(want - a.head)); a.head += Math.max(-.9, Math.min(.9, turn));
           const L = Math.min(w.stepM * (close ? 1 : 1.25), Math.max(.4, d - w.near * .7)), nx = p.x + Math.sin(a.head) * L, nz = p.z + Math.cos(a.head) * L, [cx, cz] = inside(nx, nz, .8); if (env.canStand(cx, cz)) { p.x = cx; p.z = cz; } else a.way *= -1; a.side *= -1; a.next += w.every[ph()]; share('print', r2(p.x), r2(p.z), r2(a.head), a.side);
-          if (a.t > a.need && (d < w.near + 1.4 || a.t > a.need + 2)) { a.stage = 'strike'; a.t = 0; e.face = r2(to); share('reap', r2(p.x), r2(p.z), r2(to), e.phase); }
+          if (a.t > a.need && (d < w.near + 1.4 && d > 2.2 || a.t > a.need + 2)) { a.stage = 'strike'; a.t = 0; e.face = r2(to); share('reap', r2(p.x), r2(p.z), r2(to), e.phase); }
         } return false;
       }
       if (a.t >= w.strike.windup + .5) {

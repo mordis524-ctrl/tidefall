@@ -26,8 +26,8 @@ export const HUSH_KIT = {
   firstUse: { Q: 1.6, W: 9, E: 4.5 },
   arena: { x: 0, z: 0, half: 15.6 },
   // the plain chain: a flat cut, a full turn, and one straight down. windup / again: seconds of warning
-  melee: { reach: 3.5, damage: 31, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
-    third: { windup: .75, damage: 52, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
+  melee: { reach: 3.5, damage: 34, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
+    third: { windup: .75, damage: 58, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
   strings: [
     { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
     { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [['Q'], ['Q', 'melee3']], W: [[], ['melee']] },
