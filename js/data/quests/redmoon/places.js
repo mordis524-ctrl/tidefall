@@ -39,7 +39,7 @@ export const AT={
   thrupps:[24,49.8],      // Thrupp's shop, on the market
   // Main 3: the knot
   yard:[-78,-14],         // Marl's cutting yard, west of the city
-  shaft:[-36,-40],        // the old well beside the bell tower
+  shaft:[-11,-44],        // the old well beside the bell tower
   // the Evening Class
   lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
   classStep:[-15.4,16],   // the step outside it
@@ -48,7 +48,7 @@ export const AT={
   countHouse:[-30,-16.6], // the door of the Count House
   countRing:[-34,-14.4],  // until the hall is built, the ring is out front
   // the Kindly Dark and Good as New
-  darkBench:[-46,-10],    // Lull's bench, where the lamps don't reach. Behind it, sometimes, a door
+  darkBench:[-44.6,-8.8],    // Lull's bench, where the lamps don't reach. Behind it, sometimes, a door
   geranium:[-43.6,31.6],  // Basil's window, one side of the alley
   shutters:[-36.6,31.6],  // Mina's window, the other side
   mendery:[36,-14.4],     // the Mendery
@@ -64,6 +64,26 @@ export const AT={
   moorGate:[-30.6,-102],     // Ewan Marsh, a stool and six sheep in hats
   quietPasture:[-70,-130], // the edge of the Shepherd's pasture
   baldTor:[72,-146.5],    // the highest point: both ends of the rope
+  // Main 5 to 8
+  forge:[90,78],          // Jo Tarrow, in the dry riverbed
+  sidewaysHouse:[97,83],  // the first Bellwarden's house, on its side
+  marketSquare:[5,57.5],  // by the fountain
+  cut:[7.4,33.2],         // the frayed place, by the guard post on Upper Row
+  courtRing:[0,-41],      // the middle of the Bell Court: the Hitch
+  courtView:[-20,-32.6],  // the edge of the court, over the whole bay
+  gardenWalk:[-1,-10],    // three spots on the way down, beside the street
+  rowWalk:[8,34.6],
+  quayWalk:[41.6,91.6],
+  // the guilds, second and third quests
+  bertaDoor:[30,31],      // Berta Lunn, Upper Row
+  bakery:[40,31],         // Abel Pinder
+  hugoBed:[25,31.6],      // Hugo Penn's house, until there is an inside
+  luskDoor:[49,31.6],     // Sim and Dora Lusk
+  doorstep:[-46,32],      // Edda and Joss
+  backRoom:[-26,60],      // the door nobody notices, behind Tansy's stall
+  beam:[-24.4,15.4],      // under the main beam of the Late Room
+  marketGate:[-55,58],    // where a sheet jumps out at people
+  alley:[-41,57],         // the alley with the rumor in it
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };

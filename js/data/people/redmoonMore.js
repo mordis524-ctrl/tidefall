@@ -1,10 +1,12 @@
 // MORE PEOPLE OF THE REDMOON COAST: everyone who joined after the first quests. Same shapes as redmoon.js, which puts both lists together.
 import {AT} from '../quests/redmoon/places.js';
+const by=(p,x,z)=>[p[0]+x,p[1]+z];   // beside a spot, so people move along when it does
 const pick=(id,a)=>({picked:[id,a]}),end=(id,out='done')=>({quest:[id,out]});
 const LIGHTS='redmoon.lights',KNOT='redmoon.knot';
-export const MORE=[
+import {GUILDFOLK} from './redmoonGuilds.js';
+export const MORE=[...GUILDFOLK,
   {id:'hazel',name:'Hazel Thrupp',job:'Thrupp’s: we sell what you need',at:AT.breakwater,face:.2,look:{model:'heroF',hair:'#4a2f24',dye:{main:'teal',trim:'snow',metal:'sunGold'},scale:1.14,prop:'lampBoat'},
-    spots:[{when:end(LIGHTS,'shop'),at:[26,50.4]},{when:end(LIGHTS,'rope'),at:[26,50.4]},{when:end(LIGHTS,'answer'),at:[26,50.4]},{when:end(LIGHTS),at:[26,50.4]}],
+    spots:[{when:end(LIGHTS,'shop'),at:by(AT.thrupps,2,.6)},{when:end(LIGHTS,'rope'),at:by(AT.thrupps,2,.6)},{when:end(LIGHTS,'answer'),at:by(AT.thrupps,2,.6)},{when:end(LIGHTS),at:by(AT.thrupps,2,.6)}],
     voice:{pitch:232,sway:.2,pace:8.6,size:.98,breath:.1,buzz:'round',bounce:.1},lines:[
       {id:'hazel.told',once:true,weight:2,when:pick('redmoon.lastParcel','told'),text:'I sent the next parcel, too. I can’t knit, so it’s socks. I wrote “sorry” on it. A stone came down, and it was a really big one.'},
       {id:'hazel.usual',once:true,weight:2,when:pick('redmoon.lastParcel','usual'),text:'First one’s finished. It’s got a hole in it. I didn’t put the hole there, it just moved in.'},
@@ -12,14 +14,14 @@ export const MORE=[
       {id:'hazel.a',when:end(LIGHTS),text:'Soap, string, and one left boot, two coppers. Don’t ask me who wants one left boot. Someone will.'},
       {id:'hazel.b',when:{quest:[LIGHTS,'new']},text:'We’re closed. …I’m closed. I’m just out here.'}]},
   {id:'marl',name:'Marl Dunnock',job:'Stonecutter',at:AT.yard,face:.4,look:{model:'heroWarrior',hair:'#3d3530',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.32,prop:'hammer'},
-    spots:[{when:end(KNOT,'holding'),at:[-5,60.6]},{when:end(KNOT,'tap'),at:[-26,-42]},{when:end(KNOT,'shaft'),at:[-33.6,-40.6]},{when:end(KNOT,'foreman'),at:[-33.6,-40.6]},{when:end(KNOT,'tell'),at:[-33.6,-40.6]},{when:end(KNOT,'wedge'),at:[-33.6,-40.6]}],
+    spots:[{when:end(KNOT,'holding'),at:[-5,60.6]},{when:end(KNOT,'tap'),at:by(AT.bell,3,1)},{when:end(KNOT,'shaft'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'foreman'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'tell'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'wedge'),at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','start']},at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','well']},at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','loop']},at:by(AT.courtRing,-2,1.4)},{when:{quest:['redmoon.sayWhen','ask']},at:by(AT.bell,-3,1)},{when:{quest:['redmoon.sayWhen','hold']},at:by(AT.bell,-3,1)}],
     voice:{pitch:128,sway:.06,pace:5.2,size:1.26,breath:.12,buzz:'reed',bounce:.02},lines:[
       {id:'marl.no',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','no')},text:'You told me the word wasn’t in there. You could have made it easy on yourself. I liked that. Don’t let it go to your head, it echoes.'},
       {id:'marl.yes',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','yes')},text:'I still have the letter. I wrote “sorry” in it myself, at the end. It reads better.'},
       {id:'marl.tried',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','tried')},text:'I held that letter up to the light. The word she crossed out was “sorry.” She’d spelled it right and everything.'},
       {id:'marl.a',when:end(KNOT),text:'Hear that? No, you wouldn’t. That gray one’s lying. Leave it where it is.'},
       {id:'marl.b',when:{quest:[KNOT,'new']},text:'I don’t do towers. I do troughs. Nobody laughs at a trough.'}]},
-  {id:'josiah',name:'Josiah',job:'First shift',at:[-37.4,-41.4],face:.6,when:{any:[end(KNOT,'foreman'),{quest:[KNOT,'hold']}]},look:{model:'sailor',scale:1.08,prop:'redSash'},
+  {id:'josiah',name:'Josiah',job:'First shift',at:by(AT.shaft,-1.4,-1.4),face:.6,when:{any:[end(KNOT,'foreman'),{quest:[KNOT,'hold']}]},look:{model:'sailor',scale:1.08,prop:'redSash'},
     voice:{pitch:120,sway:.12,pace:5.6,size:1.2,breath:.34,buzz:'soft',bounce:.04},lines:[
       {id:'josiah.a',when:{quest:[KNOT,'hold']},text:'Evening. Not yet, is it? No, no. I’m fine. I was only asking.'}]},
   // ---- the Evening Class ----
@@ -51,7 +53,7 @@ export const MORE=[
       {id:'constance.b',when:{member:'fighters'},text:'You’ve got the bad chair. Lean left. Your other left.'},
       {id:'constance.a',text:'Onions. They don’t chop themselves. I’ve asked them to.'}]},
   // ---- the Kindly Dark ----
-  {id:'lull',name:'Lull',job:'',at:AT.darkBench,face:.5,spots:[{when:{quest:['redmoon.seventeenQuest','bench']},at:[38.6,-15.6]}],look:{model:'heroFRobe',hair:'#2a2630',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.18,prop:'candleSnuffer'},
+  {id:'lull',name:'Lull',job:'',at:AT.darkBench,face:.5,spots:[{when:{quest:['redmoon.seventeenQuest','bench']},at:by(AT.mendery,2.6,-1.2)}],look:{model:'heroFRobe',hair:'#2a2630',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.18,prop:'candleSnuffer'},
     voice:{pitch:196,sway:.05,pace:4.6,size:1.02,breath:.5,buzz:'soft',bounce:0},lines:[
       {id:'lull.finish',once:true,weight:2,when:{member:'dark'},text:'There’s a chair in there that’s started to look like you. I’d sit in it, before it gets'},
       {id:'lull.mend',once:true,weight:2,when:{member:'keepers'},text:'I’m not angry. I brought cake, you ate it, and he’s still here. I’ve had much worse evenings than'},
@@ -70,22 +72,22 @@ export const MORE=[
       {id:'mina.basil',once:true,weight:2,when:pick('redmoon.song','basil'),text:'HE CAN’T SPELL! NINE YEARS I LOOKED AT THAT MAN, AND I NEVER KNEW HE COULDN’T SPELL! IT’S ADORABLE!'},
       {id:'mina.a',text:'WHAT? COME INTO THE LIGHT!'}]},
   // ---- Good as New ----
-  {id:'pim',name:'Pim Tacker',job:'Good as New',at:[34.4,-14],face:.2,look:{model:'heroRogue',hair:'#d29a5a',dye:{main:'bark',trim:'teal',metal:'sunGold'},scale:1.16,prop:'gluePot'},
+  {id:'pim',name:'Pim Tacker',job:'Good as New',at:by(AT.mendery,-1.6,.4),face:.2,look:{model:'heroRogue',hair:'#d29a5a',dye:{main:'bark',trim:'teal',metal:'sunGold'},scale:1.16,prop:'gluePot'},
     voice:{pitch:204,sway:.28,pace:9.8,size:.98,breath:.14,buzz:'soft',bounce:.18},lines:[
       {id:'pim.finish',once:true,weight:2,when:{member:'dark'},text:'Your boots need new heels. Leave them on the bench. …I’m not doing it for you. It’s for the boots.'},
       {id:'pim.mend',once:true,weight:2,when:{member:'keepers'},text:'Hold this? Great. Now it’s glued to you. It’s fine! It’s fine, it happens to everyone, there’s a bucket.'},
       {id:'pim.marit',once:true,weight:2,when:pick('redmoon.axe','marit'),text:'Those brothers came back! They want a new handle. One that fits their grandma’s hand. I said it won’t fit yours, and they said, “We know.”'},
       {id:'pim.a',text:'If it’s broken, put it on the left. If it’s on the right, it’s fixed. If it’s in the middle, please don’t breathe.'}]},
-  {id:'seventeen',name:'Seventeen',job:'Good as New',at:[38,-14.2],face:-.2,look:{model:null,body:'brassMan',scale:1.2},
+  {id:'seventeen',name:'Seventeen',job:'Good as New',at:by(AT.mendery,2,.2),face:-.2,look:{model:null,body:'brassMan',scale:1.2},
     voice:{pitch:172,sway:.1,pace:5.4,size:1.1,breath:.02,buzz:'reed',bounce:.06},lines:[
       {id:'seventeen.still',weight:2,when:{member:'dark'},text:'…'},
       {id:'seventeen.new',once:true,weight:2,when:{member:'keepers'},text:'Pim tells me I don’t care for pears. I had one, to check. He’s quite right. Isn’t that wonderful? Somebody knew.'},
       {id:'seventeen.a',text:'Good mor… good evening. How’s your left knee? You’re walking around it.'}]},
   {id:'wat',name:'Wat',job:'Has an axe',at:AT.brothers,face:.3,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#6d4a2e',dye:{main:'ember',trim:'bark',metal:'slate'},scale:1.3,prop:'axe'},
     voice:{pitch:110,sway:.12,pace:6.6,size:1.24,breath:.12,buzz:'round',bounce:.06},lines:[{id:'wat.a',text:'It’s the handle that counts. And the head.'}]},
-  {id:'gil',name:'Gil',job:'Also has an axe',at:[32,-12.8],face:-.3,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#6d4a2e',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.3,prop:'axe'},
+  {id:'gil',name:'Gil',job:'Also has an axe',at:by(AT.brothers,1.5,-.2),face:-.3,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#6d4a2e',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.3,prop:'axe'},
     voice:{pitch:116,sway:.14,pace:6.8,size:1.24,breath:.12,buzz:'round',bounce:.06},lines:[{id:'gil.a',text:'He’s been wrong since he was four.'}]},
-  {id:'grandpa',name:'A heap of blankets',job:'Snoring',at:[29,-14.2],face:.8,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#f0ece4',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.2,prop:'wagonAndBlankets'},
+  {id:'grandpa',name:'A heap of blankets',job:'Snoring',at:by(AT.brothers,-1.5,-1.6),face:.8,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#f0ece4',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.2,prop:'wagonAndBlankets'},
     voice:{pitch:104,sway:.16,pace:5.2,size:1.2,breath:.36,buzz:'reed',bounce:.04},lines:[{id:'grandpa.a',text:'Zzz. …Zzz. …Are they looking?'}]},
   // ---- the big fountain ----
   {id:'nello',name:'Nello Bright',job:'Sweeps the fountain',at:AT.sweeper,face:.3,look:{model:'heroM',hair:'#3a2a20',dye:{main:'teal',trim:'bark',metal:'slate'},scale:1.14,prop:'broom'},
@@ -115,7 +117,7 @@ export const MORE=[
     voice:{pitch:310,sway:.28,pace:9,size:.84,breath:.1,buzz:'soft',bounce:.18},lines:[
       {id:'wren.wind',once:true,weight:2,when:pick('redmoon.wind','wind'),text:'IT KNOCKED BACK! Grandpa doesn’t believe me! I’m going to do FOUR tomorrow and see what it does!'},
       {id:'wren.a',text:'Three knocks. Not four. Grandpa says four’s just showing off.'}]},
-  {id:'rowan',name:'Old Rowan',job:'Wren’s grandfather',at:[151.4,35.2],face:-.2,look:{model:'heroM',hair:'#f2eee6',dye:{main:'bark',trim:'moss',metal:'slate'},scale:1.12},
+  {id:'rowan',name:'Old Rowan',job:'Wren’s grandfather',at:by(AT.eastFarm,1.4,-.8),face:-.2,look:{model:'heroM',hair:'#f2eee6',dye:{main:'bark',trim:'moss',metal:'slate'},scale:1.12},
     voice:{pitch:112,sway:.12,pace:5,size:1.16,breath:.34,buzz:'soft',bounce:.03},lines:[
       {id:'rowan.read',once:true,weight:2,when:pick('redmoon.wind','read'),text:'I got to thirty-one of them. My mother had thirty-four. I lie awake, and the others come back, one at a time. It’s nice to have the company.'},
       {id:'rowan.a',text:'Beans. It’s always beans. I wouldn’t trust a day that didn’t end in beans.'}]},
@@ -137,5 +139,10 @@ export const MORE=[
       {id:'ewan.boss',when:{level:35},text:'If you’re going up there to fight him, I won’t stop you. But let him finish the count first. He gets so near.'},
       {id:'ewan.a',text:'That one’s Margaret. She’d like to eat your sleeve. It isn’t personal.'}]},
   {id:'shepherd',name:'The Shepherd of No Sheep',job:'Counting',at:[-70,-146],face:0,head:6,when:{quest:['redmoon.moor','pasture']},look:{model:null,body:'shepherdOfNoSheep'},
-    voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]}
+    voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]},
+  {id:'jo',name:'Jo Tarrow',job:'Blacksmith',at:AT.forge,face:-.4,spots:[{when:{quest:['redmoon.sayWhen','start']},at:by(AT.shaft,-2,1)},{when:{quest:['redmoon.sayWhen','well']},at:by(AT.shaft,-2,1)},{when:{quest:['redmoon.sayWhen','loop']},at:by(AT.courtRing,-4,-.6)}],look:{model:'heroWarrior',hair:'#a3401f',dye:{main:'ember',trim:'ink',metal:'slate'},scale:1.3,prop:'hammer'},
+    voice:{pitch:178,sway:.3,pace:8.2,size:1.2,breath:.12,buzz:'round',bounce:.16},lines:[
+      {id:'jo.done',once:true,weight:2,when:{quest:['redmoon.holdUntil','done']},text:'I’ve made four hundred hooks! I put one up at the tower for Ottavia Crane. She said, “I don’t take my coat off.” I said, “I know. That’s why.”'},
+      {id:'jo.a',when:{quest:['redmoon.holdUntil','done']},text:'Winifred says hello. Little Paul doesn’t say anything, he’s shy, he’s an anvil.'},
+      {id:'jo.b',text:'Watch the sparks! Sorry! No, I don’t mean you, I mean the tongs!'}]}
 ];
