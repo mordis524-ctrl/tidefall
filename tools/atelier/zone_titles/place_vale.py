@@ -26,12 +26,12 @@ def build(samples):
     for x,y,s0,ro in ((low(0)-.35,.36,.44,.06),(low(7)+.1,.36,.40,-.08)): kit.tube([(x,y+.35,.05),(x+.02,y-.05,.1),(x,y-.1-.35*s0,.12)],'rose',.03,6,.6); bell((x,y-.28-s0*.72,.12),s0,roll=ro)
     obs.append(piece(paint_mat(.2,.7,.05,name='brass')))
     f_=ground_y(G0,1.5,4,.055); meadow(f_,'meadow',.52); dn=lambda x,z:np.clip(1-np.exp(-((x-.2*z)/(1.0+.18*np.clip(z+5,0,20)))**2)*1.2,0,1)
-    P,g_=spots(f_,44000,1,(-11,11),(-9,6.2),dn); blades('grass',P,.26,GRASS,leafm,g_)
+    P,g_=spots(f_,36000,1,(-11,11),(-9,6.2),dn); blades('grass',P,.26,GRASS,leafm,g_)
     P,g_=spots(f_,1900,2,(-10.5,10.5),(-8,5.6),lambda x,z:dn(x,z)*step(.45,.62,kit.noise(np.c_[x*.6,0*x,z*.6]))); k=len(P); P[:,1]+=.2+.12*g_.random(k); u=g_.random(k)[:,None]; t_=g_.random(k)*.4+.5
     petals('flowers',P,np.c_[g_.normal(size=(k,2))*.25+[0,.8],np.full(k,.7)],.085,np.where(u<.45,cols(t_,PINK),np.where(u<.75,cols(t_,'5a6ad0 8a9cf0 c0d0ff f0f6ff'),cols(t_,'f0a03c ffd06a fff0b0 fffbe6'))),pm,4)
     P,g_=spots(f_,900,7,(-9,9),(-7,4.4)); P[:,1]+=.06; petals('fallen',P,np.tile([0,1,.4],(len(P),1))+g_.normal(size=(len(P),3))*.3,.06,cols(.5+.5*g_.random(len(P)),'e2407c ff7fa8 ffb0c4 ffd9dc'),pm,5)
     bloomtree((-8.0,f_(-8.0,-2.2),-2.2),1.75,1,PINK,.135,4200,m=pm); bloomtree((8.2,f_(8.2,-2.6),-2.6),1.8,2,PINK,.135,4200,m=pm)
-    for i,(x,z,s_,c_) in enumerate([(-6.6,-11,1.35,WHITE),(3.2,-24,1.5,WHITE),(-11.5,-10,1.9,PINK),(12.5,-12,2.0,PINK),(-3.6,-19,1.5,PINK),(9.0,-22,1.9,PINK),(-9.0,-22,1.8,WHITE),(1.8,-30,1.9,WHITE),(-15,-26,2.4,PINK),(16,-28,2.4,PINK),(-6,-36,2.3,PINK),(12,-40,2.6,WHITE)]): bloomtree((x,f_(x,z),z),s_,20+i,c_,.21 if z>-15 else .36,1400 if z>-15 else 420,m=pm)
+    for i,(x,z,s_,c_) in enumerate([(-6.6,-11,1.35,WHITE),(3.2,-24,1.5,WHITE),(-11.5,-10,1.9,PINK),(12.5,-12,2.0,PINK),(-3.6,-19,1.5,PINK),(9.0,-22,1.9,PINK),(-9.0,-22,1.8,WHITE),(1.8,-30,1.9,WHITE),(-15,-26,2.4,PINK),(16,-28,2.4,PINK),(-6,-36,2.3,PINK),(12,-40,2.6,WHITE)]): bloomtree((x,f_(x,z),z),s_,20+i,c_,.21 if z>-15 else .42,1300 if z>-15 else 300,m=pm)
     kit.start('bellhouse')
     def house(x,z,s_):
         with kit.at(x,float(f_(x,z))-.1,z,s=s_):

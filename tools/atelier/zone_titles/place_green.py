@@ -34,10 +34,10 @@ def build(samples):
     for i,(x,z,r) in enumerate(pts):
         with kit.at(x,float(f_(x,z))+.01,z,g.random()*6): kit.lathe([(-.1,r,.25),(.03,r*.97,.48),(.07,r*.75,.66),(.075,.01,.70)],'honey' if i%4 else 'path',8,True,.06,i)
     piece()
-    P,g_=spots(f_,44000,1,(-11,11),(-9,6.2),dn); blades('grass',P,.24,GRASS,leafm,g_)
+    P,g_=spots(f_,36000,1,(-11,11),(-9,6.2),dn); blades('grass',P,.24,GRASS,leafm,g_)
     P,g_=spots(f_,3600,2,(-10.5,10.5),(-9,5.6),lambda x,z:dn(x,z)*step(.45,.6,kit.noise(np.c_[x*.6+4,0*x,z*.6]))); k=len(P); P[:,1]+=.18+.14*g_.random(k); u=g_.random(k)[:,None]; t_=g_.random(k)*.5+.45; petals('flowers',P,np.c_[g_.normal(size=(k,2))*.25+[0,.8],np.full(k,.7)],.09,np.where(u<.35,cols(t_,'d01e5a ff5a86 ffa4bc ffe4e8'),np.where(u<.65,cols(t_,'f09a2c ffd25a fff0a8 fffbe0'),np.where(u<.85,cols(t_,'8a6ae0 b79cff e0d0ff ffffff'),cols(t_,'e0e8f0 ffffff ffffff ffffff')))),pm,4)
     bloomtree((-8.1,f_(-8.1,-2.0),-2.0),1.75,1,LF,.13,5500,130,m=leafm,leaf=True); bloomtree((8.3,f_(8.3,-2.4),-2.4),1.8,2,LF,.13,5500,130,m=leafm,leaf=True)
-    for i,(x,z,s_,pk) in enumerate([(-11.8,-9,1.8,0),(12.4,-10,1.9,0),(-3.4,-17,1.5,1),(10.6,-19,1.9,1),(-12,-21,2.0,0),(3.6,-27,1.9,0),(-8,-33,2.2,1),(16,-30,2.6,0),(-18,-30,2.6,0),(9,-40,2.6,1)]): bloomtree((x,f_(x,z),z),s_,30+i,'7a1258 b8246c ec4a86 ff86ab ffbccb fff1ec' if pk else LF,.17 if z>-15 else .26,2000 if z>-15 else 700,0 if pk else 40,m=pm if pk else leafm,leaf=not pk)
+    for i,(x,z,s_,pk) in enumerate([(-11.8,-9,1.8,0),(12.4,-10,1.9,0),(-3.4,-17,1.5,1),(10.6,-19,1.9,1),(-12,-21,2.0,0),(3.6,-27,1.9,0),(-8,-33,2.2,1),(16,-30,2.6,0),(-18,-30,2.6,0),(9,-40,2.6,1)]): bloomtree((x,f_(x,z),z),s_,30+i,'7a1258 b8246c ec4a86 ff86ab ffbccb fff1ec' if pk else LF,.17 if z>-15 else .34,1600 if z>-15 else 400,0 if pk else 40,m=pm if pk else leafm,leaf=not pk)
     kit.start('village')
     for x,z,s_,yaw,rf,sd in [(-5.9,-8.4,1.12,.45,'rose',1),(5.7,-9.0,1.15,-.45,'teal',2),(-7.2,-18,1.3,.4,'teal',3),(7.0,-19,1.3,-.35,'rose',4),(-.6,-26,1.5,.1,'rose',5)]: cottage((x,float(f_(x,z))-.1,z),s_,yaw,rf,'plaster',sd)
     for x,z,yaw in ((-6.55,-.6,0),(6.6,-.7,pi)): kit.lamppost((x,float(f_(x,z))-.05,z),1.9,yaw,.8,.5)

@@ -79,13 +79,16 @@ def node(t,kind,**k):
         else: setattr(n,a,v)
     return n
 _paint=None
-def paint_mat(rough=.75,spec=.25,strokes=.16,glow=3.,name='paint'):
+def paint_mat(rough=.75,spec=.25,strokes=.16,glow=3.,name='paint',cracks=0):
     """Painted pieces: the color lives on the corners, with soft brush strokes added while rendering. Vertex alpha = shines by itself."""
     m,t,p=mat(name,rough,spec); a=node(t,'ShaderNodeVertexColor',layer_name='paint'); g=node(t,'ShaderNodeNewGeometry')
     mp=node(t,'ShaderNodeMapping'); mp.inputs[3].default_value=(1.3,1.3,3.4); mp.inputs[2].default_value=(.3,.5,.2); t.links.new(g.outputs['Position'],mp.inputs[0])
     n=node(t,'ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1.6; n.inputs['Detail'].default_value=3; n.inputs['Distortion'].default_value=1.2; t.links.new(mp.outputs[0],n.inputs['Vector'])
     r=node(t,'ShaderNodeMapRange'); r.inputs[1].default_value=.3; r.inputs[2].default_value=.7; r.inputs[3].default_value=1-strokes; r.inputs[4].default_value=1+strokes; t.links.new(n.outputs[0],r.inputs[0])
     h=node(t,'ShaderNodeHueSaturation'); t.links.new(a.outputs[0],h.inputs['Color']); t.links.new(r.outputs[0],h.inputs['Value']); t.links.new(h.outputs[0],p.inputs['Base Color'])
+    if cracks:      # bare rock: chipped planes with lit rims and dark seams, so big stones never look like clay
+        v=node(t,'ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE'); v.inputs['Scale'].default_value=cracks; w=node(t,'ShaderNodeVectorMath',operation='MULTIPLY_ADD'); w.inputs[1].default_value=(.5,.5,.5); t.links.new(n.outputs[1],w.inputs[0]); t.links.new(g.outputs['Position'],w.inputs[2]); t.links.new(w.outputs[0],v.inputs['Vector'])
+        cr=node(t,'ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=0; e[0].color=(.42,.38,.5,1); e[1].position=.30; e[1].color=(1,1,1,1); q=e.new(.035); q.color=(.7,.66,.78,1); q=e.new(.07); q.color=(1.45,1.38,1.3,1); t.links.new(v.outputs[0],cr.inputs[0]); mm=node(t,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mm.inputs[0].default_value=1; t.links.new(h.outputs[0],mm.inputs[6]); t.links.new(cr.outputs[0],mm.inputs[7]); t.links.new(mm.outputs[2],p.inputs['Base Color'])
     t.links.new(a.outputs[0],p.inputs['Emission Color']); q=node(t,'ShaderNodeMath',operation='MULTIPLY'); q.inputs[1].default_value=glow; t.links.new(a.outputs[1],q.inputs[0]); t.links.new(q.outputs[0],p.inputs['Emission Strength'])
     bu=node(t,'ShaderNodeBump'); bu.inputs['Strength'].default_value=.25; bu.inputs['Distance'].default_value=.05; t.links.new(n.outputs[0],bu.inputs['Height']); t.links.new(bu.outputs[0],p.inputs['Normal']); return m
 def mesh(name,V,F,col,m,smooth=None,glow=None):
@@ -217,7 +220,7 @@ def render(path,w,only=None,keep_lights=True):
         for o in S.objects:
             if o.type=='MESH' and o not in only and o.visible_camera: o.visible_camera=False; back.append(o)
     # in pieces with a margin, so the picture never needs much memory at once
-    h=S.render.resolution_y; nx,ny=(1,1) if w<=960 else (2,2) if w<=1920 else (3,3); mg=24; whole=np.zeros((h,w,4),np.float32); r=S.render; r.use_border=nx>1; r.use_crop_to_border=nx>1
+    h=S.render.resolution_y; nx,ny=(1,1) if w<=720 else (2,2) if w<=1280 else (3,3); mg=24; whole=np.zeros((h,w,4),np.float32); r=S.render; r.use_border=nx>1; r.use_crop_to_border=nx>1
     for j in range(ny):
         for i in range(nx):
             x0,x1,y0,y1=w*i//nx,w*(i+1)//nx,h*j//ny,h*(j+1)//ny; a0,a1,b0,b1=max(0,x0-mg),min(w,x1+mg),max(0,y0-mg),min(h,y1+mg); r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=a0/w,a1/w,1-b1/h,1-b0/h

@@ -5,7 +5,7 @@ def webp(path,a,q):
 def sharpen(a,k=.35): return a+(a-cv2.GaussianBlur(a,(0,0),1.1))*k
 def finish(name,id_,RAW,OUT,G,mod):
     out={}; dep=RAW/f'{name}_depth.npy'; D=np.load(dep).astype(np.float32)[...,0]*1000 if dep.exists() else None
-    if D is not None: D=np.where(D<=.01,900,D)
+    if D is not None: D=np.where(D<=.01,900,D).astype(np.float32); D=np.where((D>85)&(D<800),cv2.erode(D,np.ones((3,3))),D)      # edges against the sky: no dotted line in the haze
     hook=getattr(mod,'over',None)
     for k in ('full','light'):
         f=RAW/f'{name}_{k}.npy'

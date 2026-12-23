@@ -21,7 +21,7 @@ def build(samples):
     r2=np.random.default_rng(4); E=edges(LT,q,False,.08,.75); kit.start('drips')     # lava dripping off the feet
     for x,y,nx,ny,_ in E:
         if r2.random()<.11 and y>-2.2: ln=.12+.42*r2.random()**2; kit.tube([(x,y-.02,.2),(x,y-.09-ln*.5,.2),(x+.01,y-.09-ln,.2)],'fire_',[.055,.028,.04],7,.55,smooth=True,glow=1); kit.ball((x+.01,y-.11-ln,.2),(.05,.07,.05),'fire_',.6,8,6,1)
-    wet=paint_mat(.2,.6,.05,.95,'drip'); wt=wet.node_tree; wp=wt.nodes['Principled BSDF']; wt.links.remove(wp.inputs['Base Color'].links[0]); wp.inputs['Base Color'].default_value=L('5a1010'); obs.append(piece(wet))
+    wet=paint_mat(.12,.8,.05,.55,'drip'); wt=wet.node_tree; wp=wt.nodes['Principled BSDF']; wt.links.remove(wp.inputs['Base Color'].links[0]); wp.inputs['Base Color'].default_value=L('d8481a'); obs.append(piece(wet))
     kit.start('columns'); g=np.random.default_rng(5); R=.62      # six sided basalt: tall at the sides, low steps under the letters
     def hexcol(x,z,h,r,v=.42):
         with kit.at(x,LAVA-.6,z,yaw=pi/6):
@@ -36,9 +36,9 @@ def build(samples):
             t_=np.clip((a-6.0)/4,0,1); h=.5+t_**1.1*4.6*(1-.05*abs(z+3))+g.random()*(.5+1.2*t_)
             if a>6.1+.5*max(z,0): hexcol(x,z,max(h,.5),R)
     for k in range(34): x=g.uniform(-22,22); hexcol(x,g.uniform(-34,-16),g.uniform(2.5,5)+abs(x)*.36,g.uniform(1.0,1.7),.44)
-    piece(paint_mat(.5,.4,.22,name='basalt')); falls(); lava_sea()
+    piece(paint_mat(.5,.4,.22,name='basalt',cracks=.55)); falls(); lava_sea()
     model('blender/cinder_snail_game.glb',(6.0,LAVA+.18,2.0),1.3,yaw=-.75); model('blender/enemies/basalt_brute.glb',(-6.35,LAVA+.18,1.7),2.0,yaw=.5)
-    sun('key',(-.5,.8,.7),'ffd9b0',2.3,.15); area('low',(0,LAVA+.15,3.2),(0,.6,0),'ff6a1a',40,13,1.6); area('behind',(0,1.5,-4),(0,0,0),'ff8a30',320,11,4); area('cool',(-8,5,3),(0,0,0),'a66aff',150,4)
+    sun('key',(-.5,.8,.7),'ffd9b0',2.3,.15); area('low',(0,LAVA+.15,3.2),(0,.6,0),'ff6a1a',40,13,1.6); area('behind',(0,1.5,-4),(0,0,0),'ff8a30',320,11,4); area('gleam',(-3.2,3.6,7),(0,-.2,0),'ffd9a0',420,1.5); area('cool',(-8,5,3),(0,0,0),'a66aff',150,4)
     return dict(sheet=q,obs=obs,fog=('8a2436',6,42,.55),aura=('2a0620',.80,.35),exposure=.95,sweep=sweep)
 def ramp_node(t,stops):
     r=node(t,'ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position,e[1].position=stops[0][0],stops[-1][0]; e[0].color,e[1].color=L(stops[0][1]),L(stops[-1][1])
@@ -55,12 +55,13 @@ def falls():
         P=np.array([[(x+a*w*(1.18-.18*yy),LAVA+(top-LAVA)*yy,z+.35*cos(a*pi/2)+.7*(1-yy)) for a in np.linspace(-1,1,12)] for yy in np.linspace(0,1,10)]); mesh('fall',P.reshape(-1,3),[(r_*12+c_,r_*12+c_+1,(r_+1)*12+c_+1,(r_+1)*12+c_) for r_ in range(9) for c_ in range(11)],None,m,True); lamp((x,LAVA+1.2,z+2.5),'ff7a20',500,.8)
         kit.start('lip')
         for s_ in (-1,1): kit.rock((x+s_*(w+1.0),top*.45,z-.3),(1.5,top*.75,1.5),int(500+x*7+s_),3,'basalt',.42)
-        kit.rock((x,top+1.3,z-.8),(w*2.0,1.5,1.6),int(540+x*7),3,'basalt',.42); piece(paint_mat(.5,.4,.22,name='basalt'))
+        kit.rock((x,top+1.3,z-.8),(w*2.0,1.5,1.6),int(540+x*7),3,'basalt',.42); piece(paint_mat(.5,.4,.22,name='basalt',cracks=.55))
 def over(c,d,xx,yy,m,k):
     f=1 if k=='full' else .45; c=c+lin(hexc('ff7a1e'))*(np.exp(-(((xx-.5)/.40)**2+((yy-.62)/.22)**2))*.30*f*(d>22))[...,None]
     rng=np.random.default_rng(6); s=np.zeros(xx.shape,np.float32); h,w=s.shape
     for i in range(210): x,y,r=rng.random()*w,h*(1-rng.random()**1.3),(.5+1.7*rng.random()**3)*w/960; a=rng.uniform(-.5,.5); ln=r*rng.uniform(.5,3); cv2.line(s,(int(x*8),int(y*8)),(int((x+ln*a)*8),int((y-ln)*8)),float(.4+.6*rng.random()),max(1,int(r)),cv2.LINE_AA,3)
     s=cv2.GaussianBlur(s,(0,0),w/1900); return c+(lin(hexc('ffb43c'))*1.6*(s*(1-.7*m)*f)[...,None])
 def sweep():
-    for n in ('key','cool'): LIGHTS[n].hide_render=True
+    for n in ('key','cool','gleam'): LIGHTS[n].hide_render=True
     LIGHTS['low'].data.energy*=.6; LIGHTS['behind'].data.energy*=.5; area('beam',(2.5,3.4,7),(0,-.2,0),'ffc26a',1500,1.5)
+GRADE=dict(lightk=1.12)

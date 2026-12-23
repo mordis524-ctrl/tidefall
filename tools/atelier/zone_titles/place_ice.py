@@ -40,7 +40,7 @@ def build(samples):
         t_=k/16; a=pi*(1.08-1.16*t_); x,y=11.6*cos(a),-1.6+7.8*sin(a); rock((x*1.12,y,-12-5*g.random()),(2.6+g.random(),2.6+g.random(),2.2),230+k,3,'frost',.50)
     for k in range(13): x=-9+18*g.random(); z=-3-8*g.random(); ln=.8+2.2*g.random()**1.5*(.4+abs(x)/9); kit.lathe([(5.6-.25*abs(x)*.4,.42,.4),(5.2-ln*.5,.22,.55),(4.9-ln,.02,.85)],'frost',7,False) if 0 else spike(x,5.3-.03*x*x*.5,z,ln+1.2,.34,'frost',.45)
     for k,(x,z,s_) in enumerate([(-8.6,-1,1.1),(8.8,-1.2,1.2),(-9.4,2.6,.9),(9.3,2.8,.9),(-3,-17,1.8),(4,-19,2.4)]): rock((x,FLOOR+.1,z),(1.2*s_,.8*s_,s_),260+k,3,'frost',.45)
-    piece(paint_mat(.35,.5,.16,name='caverock'))
+    piece(paint_mat(.3,.55,.22,name='caverock',cracks=.5))
     kit.start('gems')
     def bunch(x,z,s_,pal,seed,n_=9,y=FLOOR-.1,lean=.0):
         h=np.random.default_rng(seed)
