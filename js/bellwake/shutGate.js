@@ -29,11 +29,23 @@ function soles(n) {
   return { m, lit, alpha, put(i, x, y, z, size, turn) { o.position.set(x, y, z); o.rotation.set(0, turn, 0); o.scale.set(size * .92, 1, size * 1.0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.instanceMatrix.needsUpdate = true; } };
 }
 
+// grass that somebody trod down here every evening: a soft hollow under each pair, bent blades at its edge
+const HOLLOW = `varying vec2 q; varying float vS; float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  void main(){ vec2 p=(q-.5)*2.; p.y*=1.05; float g=atan(p.x,p.y), r=length(p)+.26*(n(vec2(g*2.4+9.,vS))-.5)+.13*(n(vec2(g*11.+30.,vS))-.5); if(r>1.) discard; float blades=n(vec2(p.x*22.+p.y*4.,p.y*5.+vS)), clump=n(p*3.6+vS);
+    vec3 earth=mix(vec3(.105,.060,.075),vec3(.30,.165,.085),smoothstep(.25,.85,clump+.25*blades)), bent=mix(vec3(.035,.125,.085),vec3(.16,.30,.10),blades); float core=smoothstep(.78,.30,r+.25*(blades-.5)); vec3 c=mix(bent,earth,core); c*=mix(1.,.62,smoothstep(.15,-.75,p.y)*core); float a=smoothstep(1.,.62,r+.16*(blades-.5))*.90; gl_FragColor=vec4(c,a);
+    #include <colorspace_fragment>
+  }`;
+function hollows(n) {
+  const geo = GEO.clone(); geo.setAttribute('side', new THREE.InstancedBufferAttribute(new Float32Array(n).map((_, i) => 3 + i * 7.3), 1));
+  const m = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'attribute float side; varying vec2 q; varying float vS; void main(){ q=uv; vS=side; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: HOLLOW }), n); m.frustumCulled = false; m.renderOrder = 1; m.userData.painted = true; return m;
+}
+
 export function shutGate(env, state) {
   const { scene, player, st, sfx, circles, toast } = env, scenes = env.bossScene, door = scenes.door, Y = .05;
   // the prints lead away from the sill: toes to the south. Beaten: they have turned around
   const marks = soles(6), trail = soles(14), glow = [0, 0, 0], want = [0, 0, 0]; let done = 0, home = false, busy = false, t = 0, walked = 0, steps = 0, last = null, inScene = false, open = 1, reach = 0;
-  scene.add(marks.m, trail.m); trail.alpha.array.fill(0); const born = new Float32Array(14).fill(-9);
+  const worn = hollows(3), spotAt = new THREE.Object3D(); AT.prints.forEach((p, i) => { spotAt.position.set(DX + p.side, Y - .012, DZ + p.at); spotAt.rotation.set(0, p.turn, 0); spotAt.scale.set(p.size * 2.0, 1, p.size * 2.25); spotAt.updateMatrix(); worn.setMatrixAt(i, spotAt.matrix); });
+  scene.add(marks.m, trail.m, worn); trail.alpha.array.fill(0); const born = new Float32Array(14).fill(-9);
   const wins = () => env.hero()?.worldBosses?.vesperlock || 0;
   const spot = p => [DX + p.side, DZ + p.at];
   function lay() { AT.prints.forEach((p, i) => { const [x, z] = spot(p), a = home ? Math.PI + p.turn : p.turn, c = Math.cos(a), s = Math.sin(a), wide = p.size * .34, gap = p.size * .42; for (const j of [0, 1]) { const k = j ? 1 : -1, f = k * gap; marks.put(i * 2 + j, x + k * wide * c + f * s, Y, z - k * wide * s + f * c, p.size, a + Math.PI); } }); }
@@ -49,7 +61,7 @@ export function shutGate(env, state) {
   const range = (x, z) => Math.hypot(player.position.x - x, player.position.z - z);
   function update(dt) {
     t += dt; const far = range(DX, DZ), G = env.boss(), his = G?.type === 'vesperlock'; state.shut = his; if (his) { inScene = true; wall(false); }
-    const near = far < 46; if (!inScene) door.show(near); marks.m.visible = trail.m.visible = near; if (!near) return;
+    const near = far < 46; if (!inScene) door.show(near); marks.m.visible = trail.m.visible = worn.visible = near; if (!near) return;
     if (test && !G && !scenes.active) { test = false; scenes.wake(); return; }
     if (inScene && !G && !scenes.active) { inScene = false; busy = false; if (home) shut(); }
     if (!home && !his && !scenes.active && !busy && !st.dead) {

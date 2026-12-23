@@ -340,12 +340,12 @@ ANIMATIONS.push(
   captain('vesperRoad', 'The way of the wall', 'vesperRoad', { duration: 1.25, length: 28, width: 15 }),
   captain('vesperKey', 'The key turns', 'vesperKey', { duration: 1.65, hit: .76, radius: 7.4, turn: -.73, span: 3.6 }),
   captain('vesperSweep', 'Talons', 'vesperSweep', { duration: .8, radius: 7.4, turn: -.73, span: 3.6 }),
-  captain('vesperStab', 'Claw', 'vesperStab', { duration: .42, radius: 5.2 }),
-  captain('vesperBars', 'Two doors slam', 'vesperBars', { duration: 1.85, hit: .675, half: 4.3, length: 8, height: 3.6 }),
+  captain('vesperStab', 'Claw', 'vesperStab', { duration: .75, radius: 5.2 }),
+  captain('vesperBars', 'Two doors slam', 'vesperBars', { duration: 2.4, hit: .52, half: 4.3, length: 8, height: 3.6 }),
   captain('vesperLatch', 'The lock springs', 'vesperLatch', { duration: .9, height: 4.4, radius: 9 }),
   captain('vesperRing', 'A ring of light runs out', 'vesperRing', { duration: .7, radius: 6.5 }),
   captain('vesperShards', 'Glass flies', 'vesperShards', { duration: 1, count: 30, size: .38, radius: 2.5, height: 1.4, spread: 6, lift: 5 }),
-  captain('vesperStamp', 'He stamps down', 'iceCrack', { ...brine, ...dusk, edge: [1.25, .85, .36], mistColor: [.20, .30, .30], duration: 1.3, radius: 3.2, thickness: .09, count: 9, segments: 6, shake: .2, shakeDuration: .24, lift: 1.1, burst: .2, puffs: 22, opacity: .38 }, { count: 11 }, { count: 13 })
+  captain('vesperStamp', 'The ground splits', 'vesperCracks', { duration: 4.2, radius: 3.2, count: 9 }, { count: 9 }, { count: 11 })
 );
 
 // AURAS (js/fx/auraFx.js, worn through js/looks/auras.js; catalog in js/data/auras.js). Looping cosmetic looks around
