@@ -2,6 +2,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from harbor import *
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'island'))
+from island import deliver
 
 # Brine-scoured roots twisted together above the path.
 for s in [-1,1]:
@@ -22,13 +24,18 @@ for s in [-1,1]:
         sweep([(x,.079,.625,.045),(x,.35+.24*sin(i),.63,.138),(x+.13*cos(i),.805+.21*sin(i*4),.56,.003)],'green',6,.39)
     for h in [.79,.895,1]:
         hoop(s*2.053,h,-.068*s,.345,.057,'linen',11)
-for j in range(3):
-    x=(j-1)*.54
-    y=2.476+.353*abs(j-1)
-    rod((x,3.29,0),(x,y,0),.024,'linen',5)
-    turn([(-.203,.01,.36),(-.032,.146,.54),(.064,.12,.86),(.199,.024,.94)],'lagoon',7,(x,y,0),sm=False)
-    stud(x,y+.165,0,.077)
-    star(x,y,.131,.093,shine((.04,.84,.59),1.04,'SeaGlass'),'z')
+# Outriggers carry three cut-glass drops clear of the silhouette.
+for j in [-1,0,1]:
+    x=j*.737
+    y=2.954+.143*abs(j)
+    z=1.188-.147*abs(j)
+    sweep([(x,3.251,0,.079),(x,3.431,.621,.061),(x,3.49,z,.057)],'cedar',6)
+    rod((x,3.49,z),(x,y,z),.035,'linen',5)
+    turn([(-.274,.018,.26),(-.044,.226,.44),(.104,.18,.71),(.219,.061,.97)],'lagoon',8,(x,y,z),sm=False)
+    stud(x,y+.187,z,.097)
+    spark=shine((.018,.75,.48),1.02,'SeaGlass')
+    star(x,y,z+.204,.133,spark,'z')
+    star(x,y+.157,z+.069,.117,spark)
 sweep([(-1.76+3.52*i/20,3.43-.383*(2*i/20-1)**2,.36*sin(i*1.5),.062) for i in range(21)],'lagoon',6)
 for x,y,z in [(-1.73,2.933,-.163),(1.09,3.141,.16),(2.56,2.52,.123)]:
     for j in range(7):
@@ -39,7 +46,4 @@ for x,y,z in [(-1.73,2.933,-.163),(1.09,3.141,.16),(2.56,2.52,.123)]:
     star(x,y+.467,z,.167,'gold',n=5)
 for i in [-1,1]:
     star(i*2.141,.443,.32,.24,'berry','z',5,.74)
-# Set the lowest point of the resting prop on the sand.
-base=min(p[1] for pts,*_ in groups['body'] for p in pts)
-groups['body']=[([(x,y-base,z) for x,y,z in pts],*rest) for pts,*rest in groups['body']]
-finish_shore('driftwood_arch')
+deliver('driftwood_arch',[0,1.66],[[-2.28,0,1.38,1.25],[2.28,0,1.38,1.25]],shore=True)
