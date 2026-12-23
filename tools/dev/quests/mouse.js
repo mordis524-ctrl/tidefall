@@ -1,14 +1,15 @@
 // what a player would click now: {do:'click',x,y,why} | {do:'key',key} | {do:'wait'} | {do:'done'}
+const line=b=>b.textContent.replace(/\s+/g,' ').trim();
 globalThis.mouseAim=async(giver,want=null,near=11)=>{
  const {camera,renderer}=await import('/js/core.js'),cv=renderer.domElement,{raise}=await import('/js/land/lift.js'),g=await import('/js/game/index.js'),{Vector3}=await import('three');
  const S=tfLand.story,q=S.quests,P=tfLand.player.position,st=tfLand.st,T=q.state();
  const scr=(x,z,h=0)=>{const v=new Vector3(x,raise(x,z)+h,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
  const free=(x,y)=>x>8&&y>8&&x<innerWidth-8&&y<innerHeight-8&&document.elementFromPoint(x,y)===cv;
  const mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
- const info={at:[+P.x.toFixed(1),+P.z.toFixed(1)],hp:Math.round(g.G.hero?.hp??st.hp??0),q:T.tracked&&[T.tracked.id,T.tracked.step]};
+ const info={scene:T.talk?.scene||null,at:[+P.x.toFixed(1),+P.z.toFixed(1)],hp:Math.round(g.G.hero?.hp??st.hp??0),q:T.tracked&&[T.tracked.id,T.tracked.step]};
  if(st.dead){const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/again|rise|wake|back/i.test(b.textContent));return {do:b?'click':'wait',...(b?{x:mid(b)[0],y:mid(b)[1]}:{}),why:'dead',...info};}
  if(T.talk&&q.talking){const as=[...document.querySelectorAll('.qAnswer')].filter(b=>!b.disabled&&b.offsetParent);
-  if(as.length){const w=want&&as.find(b=>new RegExp(want,'i').test(b.textContent)),good=as.filter(b=>!/not right now|come back later|not today|later\.|leave it|not yet|maybe later/i.test(b.textContent));const b=w||(good.length?good:as)[Math.floor(Math.random()*(good.length||as.length))];const [x,y]=mid(b);return {do:'click',x,y,why:'answer: '+b.textContent.slice(0,60),...info};}
+  if(as.length){const w=want&&as.find(b=>new RegExp(want,'i').test(b.textContent)),good=as.filter(b=>!/not right now|come back later|not today|later\.|leave it|not yet|maybe later/i.test(b.textContent));const b=w||(good.length?good:as)[Math.floor(Math.random()*(good.length||as.length))];const [x,y]=mid(b);return {do:'click',x,y,why:'answer: '+line(b).slice(0,60),all:as.map(b=>line(b).slice(0,40)),...info};}
   const b=document.getElementById('qTalk'),bb=b.firstElementChild||b;const c=document.elementsFromPoint(innerWidth*.6,innerHeight*.5);return {do:'click',x:innerWidth*.6,y:innerHeight*.55,why:'next',...info};}
  const foes=g.enemies.filter(e=>!e.dead&&!(e.spawn<1)).map(e=>({e,d:Math.hypot(e.g.position.x-P.x,e.g.position.z-P.z)})).sort((a,b)=>a.d-b.d),foe=foes[0];
  if(foe&&(T.fighting||S.duels.on||foe.d<5)&&foe.d<26){const e=foe.e.g.position,[x,y]=scr(e.x,e.z,.05);if(free(x,y))return {do:'fight',x,y,why:'foe '+(foe.e.def.name)+' '+foe.e.hp+' at '+foe.d.toFixed(1),...info};}
