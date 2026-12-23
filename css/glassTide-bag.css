@@ -1,0 +1,227 @@
+/* GLASS TIDE, part 2: the Bag and its tabs (Skills, Souls, Pets, Minions, Looks). No panels: a night pond, everything rests on glass
+   lily pads. The pond, the moon and the hero are drawn by the game behind this page (js/hud/pondStage.js).
+   Places are in design units (1920 x 1080, --u in css/glassTide.css), measured from the middle, so every window shape works.
+   --X, --Y = the top left corner of that 1920 x 1080 picture. */
+html.glassTide:not(#_#__#___#____){
+& #inv.open{--X:calc(50vw - 960*var(--u));--Y:calc(50vh - 540*var(--u));--cell:calc(118*var(--u));--fine:max(14px,calc(23*var(--u)));--body:max(15px,calc(26*var(--u)));
+ display:block;position:fixed;inset:0;width:100vw;height:100vh;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:hidden;
+ color:var(--gt-text);font:700 var(--body)/1.25 Nunito,sans-serif;pointer-events:auto;animation:gtIn .28s ease-out}
+& #inv.open::before{display:none}
+& #inv :is(.sheet,.pack){display:contents}
+& #inv.hubOther .pack{display:none}
+& #inv :is(.hubTabs span,.hubTabs kbd,.gtWho,.gtPurse,.gtStat,.wName,.wLine,.wWord,.wPower,#wallet,.packTabs button,#bagN,#invHint,.pouchEmpty){-webkit-text-stroke:calc(7*var(--u)) var(--gi);paint-order:stroke fill;stroke-linejoin:round;text-shadow:none;filter:none}
+
+/* ---- tabs: six bubbles over the water ---- */
+& #inv .hubTabs{position:absolute;left:calc(var(--X) + 500*var(--u));top:calc(var(--Y) + 20*var(--u));width:calc(920*var(--u));height:calc(140*var(--u));display:flex;justify-content:center;gap:0;z-index:4}
+& #inv .hubTabs button{flex:0 0 calc(152*var(--u));display:block;height:100%;padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none;color:var(--gt-soft);text-align:center;overflow:visible;font:700 calc(28*var(--u))/1 Nunito,sans-serif}
+& #inv .hubTabs button::after{display:none}
+& #inv .gtTab{position:relative;display:grid;place-items:center;width:calc(94*var(--u));height:calc(94*var(--u));margin:0 auto calc(8*var(--u));border-radius:50%;isolation:isolate;transition:transform .15s;
+ background:var(--gt-bubble) center/100% 100% no-repeat,radial-gradient(circle,#08234de6 0 60%,#0000 62%)}
+& #inv .gtTab .ic{width:calc(48*var(--u));height:calc(48*var(--u));color:#c9fff5;--ic-halo:var(--gi)}
+& #inv .hubTabs button:hover .gtTab{transform:translateY(calc(-4*var(--u)))}
+& #inv .hubTabs button:focus-visible{outline:none}
+& #inv .hubTabs button:focus-visible .gtTab{outline:calc(4*var(--u)) solid #fff}
+& #inv .hubTabs button[aria-selected=true]{color:#fff;background:none;box-shadow:none}
+& #inv .hubTabs button[aria-selected=true] .gtTab{transform:scale(1.12);background:var(--gt-bubble) center/100% 100% no-repeat}
+& #inv .gtTab::before{content:'';position:absolute;inset:8%;border-radius:50%;z-index:-1}
+& #inv .hubTabs button[aria-selected=true] .gtTab::before{background:radial-gradient(circle at 50% 85%,#ffb1a4,#ff5673 60%,#b71d54)}
+& #inv .hubTabs button[aria-selected=true] .gtTab .ic{color:#fff}
+& #inv .hubTabs kbd{margin-left:calc(9*var(--u));padding:0;background:none;border:0;font:700 calc(24*var(--u))/1 Nunito,sans-serif;color:var(--gt-gold)}
+& #inv .hubTabs .hubDot{top:0;right:calc(24*var(--u));width:calc(22*var(--u));height:calc(22*var(--u))}
+
+/* ---- corners: gold and the close bubble ---- */
+& #inv .gtPurse{position:absolute;right:calc(var(--X) + 130*var(--u));top:calc(var(--Y) + 42*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(42*var(--u));line-height:1;color:var(--gt-gold)}
+& #inv .gtPurse .ic{width:calc(48*var(--u));height:calc(48*var(--u));color:#ffd45e;--ic-halo:var(--gi)}
+& #inv #wallet{position:absolute;right:calc(var(--X) + 130*var(--u));top:calc(var(--Y) + 98*var(--u));max-width:calc(400*var(--u));font-size:calc(23*var(--u));text-align:right;color:var(--gt-soft)}
+& #inv .sheet h3{position:absolute;right:calc(var(--X) + 34*var(--u));top:calc(var(--Y) + 26*var(--u));margin:0;font-size:0;z-index:4}
+& #inv h3 #invX{position:static;width:calc(78*var(--u));height:calc(78*var(--u));min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;color:#fff;background:var(--gt-bubble) center/100% 100% no-repeat,radial-gradient(circle,#08234de6 0 60%,#0000 62%)}
+& #inv h3 #invX:hover{filter:brightness(1.3)}
+& #inv h3 #invX .ic{width:calc(38*var(--u));height:calc(38*var(--u));vertical-align:0}
+
+/* ---- the hero in the middle ---- */
+& #inv .sheet .paperdoll{display:contents}
+& #inv .sheet .heroWin{position:absolute;left:calc(var(--X) + 700*var(--u));top:calc(var(--Y) + 268*var(--u));width:calc(520*var(--u));height:calc(708*var(--u));min-height:0;flex:none;border:0;border-radius:0;background:none;box-shadow:none;z-index:1}
+& #inv .gtWho{position:absolute;left:calc(var(--X) + 660*var(--u));top:calc(var(--Y) + 178*var(--u));width:calc(600*var(--u));text-align:center;pointer-events:none;z-index:2}
+& #inv .gtWho b{display:block;font:700 calc(46*var(--u))/1.05 Fraunces,Georgia,serif;color:#fff}
+& #inv .gtWho span{font-size:calc(28*var(--u));line-height:1.15;color:#bff7ee}
+
+/* ---- left: the weapon in his hand on its pad, its stones, his numbers ---- */
+& #inv .weaponCard{position:absolute;left:calc(var(--X) + 40*var(--u));top:calc(var(--Y) + 176*var(--u));width:calc(640*var(--u));height:calc(610*var(--u));margin:0;padding:0;background:none;box-shadow:none;border-radius:calc(60*var(--u));
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;z-index:2}
+& #inv .weaponCard .wInfo{display:contents}
+& #inv .weaponCard .wName{order:1;font:700 calc(43*var(--u))/1.08 Fraunces,Georgia,serif;text-align:center;filter:none}
+& #inv .weaponCard .wLine{order:2;font:700 calc(25*var(--u))/1.22 Nunito,sans-serif;color:var(--gt-soft)}
+& #inv .weaponCard .slot.wSlot{order:3;flex:none;width:calc(430*var(--u));height:calc(312*var(--u));margin:calc(6*var(--u)) 0 0;border:0!important;border-radius:calc(40*var(--u));box-shadow:none!important;background:url(../assets/art/glassTide/pad-weapon.webp) center bottom/calc(430*var(--u)) auto no-repeat}
+& #inv .weaponCard .slot.wSlot::after{inset:auto 8% 2% 8%;height:44%;box-shadow:none;border-radius:50%;z-index:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--glint,#0000) 80%,#0000) 10%,color-mix(in srgb,var(--glint,#0000) 45%,#0000) 55%,#0000)}
+& #inv .weaponCard .slot.wSlot .itemArt{inset:0 0 calc(18*var(--u)) 0;margin:auto;width:calc(300*var(--u));height:calc(294*var(--u));aspect-ratio:auto;z-index:1;filter:drop-shadow(0 calc(10*var(--u)) calc(5*var(--u)) #04102a99);transition:transform .2s}
+& #inv .weaponCard .slot.wSlot .itemArt img{width:100%;height:100%;object-fit:contain}
+& #inv .weaponCard .slot.wSlot:hover{transform:none;box-shadow:none!important}
+& #inv .weaponCard .slot.wSlot:hover .itemArt{transform:translateY(calc(-8*var(--u))) scale(1.03)}
+& #inv .weaponCard .slot.wSlot .pips{display:none}
+& #inv .weaponCard .slot.wSlot .ghost{position:absolute;inset:0 0 25%;display:grid;place-items:center;font-size:calc(120*var(--u));opacity:.7}
+& #inv .weaponCard .sockets{order:4;display:flex;gap:calc(8*var(--u));margin:calc(4*var(--u)) 0 0}
+& #inv .weaponCard .socket{width:calc(128*var(--u));height:calc(112*var(--u));border-radius:calc(30*var(--u));background:url(../assets/art/glassTide/pad-b.webp) center bottom/100% auto no-repeat;box-shadow:none}
+& #inv .weaponCard .socket:nth-child(even){background-image:url(../assets/art/glassTide/pad-c.webp)}
+& #inv .weaponCard .socket.full{background-image:url(../assets/art/glassTide/pad-a.webp);box-shadow:none}
+& #inv .weaponCard .socket.full:nth-child(even){background-image:url(../assets/art/glassTide/pad-d.webp)}
+& #inv .weaponCard .socket.full::before{content:'';position:absolute;inset:48% 6% 0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gem) 85%,#0000),#0000)}
+& #inv .weaponCard .socket:not(.full)::before{content:'';position:absolute;left:24%;right:24%;bottom:14%;height:26%;border-radius:50%;border:calc(4*var(--u)) dashed #dffff9}
+& #inv .weaponCard .socket .stoneArt{position:absolute;inset:auto auto calc(20*var(--u)) 50%;width:calc(88*var(--u));height:calc(88*var(--u));transform:translateX(-50%);filter:drop-shadow(0 calc(6*var(--u)) calc(3*var(--u)) #04102a99)}
+& #inv .weaponCard .socket.full:hover{transform:translateY(calc(-5*var(--u)))}
+& #inv .weaponCard :is(.wWord,.wPower){order:5;position:static;max-width:calc(620*var(--u));margin-top:calc(4*var(--u));text-align:center;font:700 calc(23*var(--u))/1.15 Nunito,sans-serif}
+& #inv .weaponCard .wWord{font:700 calc(30*var(--u))/1.1 Fraunces,Georgia,serif;color:var(--gt-gold)}
+& #inv .weaponCard .wPower{color:#e9c8ff}
+& #inv .weaponCard.wordFound{animation:gtWord 1.6s ease-out 2}
+& #inv #stats{position:absolute;left:calc(var(--X) + 44*var(--u));top:auto;bottom:calc(var(--Y) + 26*var(--u));width:calc(600*var(--u));margin:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(11*var(--u)) calc(12*var(--u));font:700 calc(22*var(--u))/1 Nunito,sans-serif;z-index:2}
+& #inv #stats.previewing{box-shadow:none}
+& #inv #stats:has(.gtStat:nth-child(13)){grid-template-columns:repeat(4,1fr);width:calc(660*var(--u));column-gap:0}   /* every bonus at once */
+& #inv .gtStat{position:relative;display:grid;grid-template:auto auto/auto 1fr;column-gap:calc(9*var(--u));align-items:center;white-space:nowrap}
+& #inv .gtStat .ic{grid-row:1/3;width:calc(37*var(--u));height:calc(37*var(--u));color:#8ff5e2;--ic-halo:var(--gi)}
+& #inv #stats .gtStat b{font-size:calc(33*var(--u));line-height:1.02;text-align:left;color:#fff}
+& #inv .gtStat span{font-size:calc(22*var(--u));line-height:1.1;color:var(--gt-soft)}
+& #inv #stats .gtStat b{position:relative;justify-self:start}
+& #inv #stats .gtStat b em{position:absolute;left:calc(100% + 9*var(--u));top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:calc(4*var(--u));margin:0;padding:calc(3*var(--u)) calc(9*var(--u));border-radius:999px;font:800 calc(21*var(--u))/1.05 Nunito,sans-serif;-webkit-text-stroke:0;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);z-index:2}
+& #inv #stats .gtStat b em .ic{width:calc(16*var(--u));height:calc(16*var(--u));color:inherit}
+
+/* ---- right: twenty weapons on their pads, the stone pouch under them ---- */
+& #inv .packTabs{position:absolute;left:calc(var(--X) + 1244*var(--u));top:calc(var(--Y) + 176*var(--u));width:calc(640*var(--u));margin:0;display:flex;justify-content:center;gap:calc(8*var(--u));z-index:3}
+& #inv .packTabs button{min-height:0;padding:calc(6*var(--u)) calc(16*var(--u)) calc(10*var(--u));background:none;border:0;border-radius:0;box-shadow:none;font:700 calc(29*var(--u))/1.1 Nunito,sans-serif;color:var(--gt-soft);opacity:1;overflow:visible;transform:none}
+& #inv .packTabs button::after{display:block;left:18%;right:18%;top:auto;bottom:0;width:auto;height:calc(5*var(--u));border-radius:9px;transform:none;background:none;transition:none}
+& #inv .packTabs button:hover{color:#fff;box-shadow:none;transform:none}
+& #inv .packTabs button[aria-pressed=true]{background:none;box-shadow:none;color:var(--gt-gold)}
+& #inv .packTabs button[aria-pressed=true]::after{background:var(--gt-gold);box-shadow:0 0 0 calc(3*var(--u)) var(--gi)}
+& #inv .tabPage{min-height:0}
+& #inv .tabPage[data-tab=bag]{position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 232*var(--u));width:calc(656*var(--u));z-index:2}
+& #inv .pack h3{position:absolute;right:calc(10*var(--u));top:calc(540*var(--u));margin:0;font-size:0;display:block}
+& #inv .pack h3 #bagN{font:700 calc(25*var(--u))/1 Nunito,sans-serif;color:var(--gt-soft);-webkit-text-fill-color:currentColor}
+& #inv #bag{display:grid;grid-template-columns:repeat(5,calc(128*var(--u)));grid-auto-rows:calc(130*var(--u));gap:calc(4*var(--u)) calc(4*var(--u));margin:0;border-radius:calc(40*var(--u));justify-content:center}
+& #inv #bag .slot{--pad:url(../assets/art/glassTide/pad-a.webp);width:100%;height:100%;border:0!important;border-radius:calc(30*var(--u));box-shadow:none!important;overflow:visible;
+ background:var(--pad) center bottom/100% auto no-repeat;transform:translateY(var(--dy,0))}
+& #inv #bag .slot:nth-child(4n+2){--pad:url(../assets/art/glassTide/pad-b.webp)}
+& #inv #bag .slot:nth-child(4n+3){--pad:url(../assets/art/glassTide/pad-c.webp)}
+& #inv #bag .slot:nth-child(4n){--pad:url(../assets/art/glassTide/pad-d.webp)}
+& #inv #bag .slot:nth-child(5n+2){--dy:calc(9*var(--u))}
+& #inv #bag .slot:nth-child(5n+4){--dy:calc(6*var(--u))}
+& #inv #bag .slot:nth-child(5n+3){--dy:calc(-3*var(--u))}
+& #inv #bag .slot.empty{background:var(--pad) center bottom/100% auto no-repeat;opacity:.5;cursor:default}
+& #inv #bag .slot[data-rarity]::after{inset:auto -2% -3% -2%;height:56%;border-radius:50%;box-shadow:none;z-index:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--glint) 95%,#0000) 12%,color-mix(in srgb,var(--glint) 55%,#0000) 58%,#0000)}
+& #inv #bag .slot .itemArt{inset:calc(-6*var(--u)) 0 auto;margin:auto;width:calc(112*var(--u));height:calc(112*var(--u));aspect-ratio:auto;z-index:1;overflow:visible;transition:transform .18s;filter:drop-shadow(0 calc(5*var(--u)) calc(3*var(--u)) #04102ab0)}
+& #inv #bag .slot .itemArt img{width:100%;height:100%;object-fit:contain}
+& #inv #bag .slot:not(.empty):is(:hover,:focus-visible) .itemArt{transform:translateY(calc(-7*var(--u))) scale(1.1)}
+& #inv #bag .slot:focus-visible{outline:calc(4*var(--u)) solid #fff;outline-offset:0}
+& #inv #bag .slot .itemArt .pips{bottom:calc(-17*var(--u));transform:translateX(-50%);gap:calc(4*var(--u));padding:0;background:none;box-shadow:none}
+& #inv #bag .slot .itemArt .pips i{width:calc(17*var(--u));height:calc(17*var(--u));border:calc(3*var(--u)) solid #e6fffa;background:#0b2a4a;box-shadow:0 0 0 calc(2.5*var(--u)) var(--gi)}
+& #inv #bag .slot .itemArt .pips i.on{background:var(--g);border-color:#fff}
+& #inv #bag .slot.fresh{animation:gtFresh 1.4s ease-in-out 4}
+/* the pouch: always there under the weapons, and full size on its own tab */
+& #inv #pouch{position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 804*var(--u));width:calc(656*var(--u));height:calc(212*var(--u));display:grid;grid-template-columns:repeat(7,calc(90*var(--u)));grid-auto-rows:calc(98*var(--u));gap:calc(8*var(--u)) 0;justify-content:center;align-content:start;overflow:hidden auto;scrollbar-width:thin;border-radius:calc(30*var(--u));z-index:2;padding:calc(4*var(--u)) 0 0}
+& #inv #pouch[hidden]{display:none}
+& #inv .pouch .stoneTile{display:block}
+& #inv .pouch .slot.stone{width:calc(90*var(--u));height:calc(92*var(--u));border:0!important;border-radius:calc(24*var(--u));box-shadow:none!important;background:url(../assets/art/glassTide/pad-b.webp) center bottom/100% auto no-repeat}
+& #inv .pouch .stoneTile:nth-child(3n) .slot.stone{background-image:url(../assets/art/glassTide/pad-d.webp)}
+& #inv .pouch .stoneTile:nth-child(3n+1) .slot.stone{background-image:url(../assets/art/glassTide/pad-a.webp)}
+& #inv .pouch .slot.stone::after{display:none}
+& #inv .pouch .slot.stone .stoneArt{inset:0 0 auto;margin:auto;width:calc(74*var(--u));height:calc(74*var(--u));filter:drop-shadow(0 calc(4*var(--u)) calc(3*var(--u)) #04102a99)}
+& #inv .pouch .slot.stone :is(.cnt,.rk){background:none;box-shadow:none;padding:0;color:#fff;font:700 calc(25*var(--u))/1 Nunito,sans-serif;-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill;z-index:2}
+& #inv .pouch .slot.stone .cnt{right:calc(9*var(--u));bottom:calc(2*var(--u));color:#fff}
+& #inv .pouch .slot.stone .rk{left:calc(11*var(--u));top:auto;bottom:calc(2*var(--u));font:700 calc(24*var(--u))/1 Georgia,serif;color:var(--gt-gold)}
+& #inv[data-page=stones] #pouch{top:calc(var(--Y) + 252*var(--u));height:calc(740*var(--u));grid-template-columns:repeat(5,calc(124*var(--u)));grid-auto-rows:calc(134*var(--u));gap:calc(10*var(--u)) calc(4*var(--u))}
+& #inv[data-page=stones] #pouch .slot.stone{width:calc(124*var(--u));height:calc(124*var(--u))}
+& #inv[data-page=stones] #pouch .stoneArt{width:calc(100*var(--u));height:calc(100*var(--u))}
+& #inv[data-page=stones] #pouch :is(.cnt,.rk){font-size:calc(30*var(--u))}
+& #inv .pouch .pouchEmpty{color:var(--gt-soft);font-size:calc(25*var(--u));margin:calc(24*var(--u)) 0}
+& #inv #invHint{position:absolute;left:calc(var(--X) + 1236*var(--u));bottom:calc(var(--Y) + 16*var(--u));width:calc(656*var(--u));max-width:none;margin:0;text-align:center;font:700 calc(21*var(--u))/1.2 Nunito,sans-serif;color:var(--gt-soft);z-index:2}
+& #inv #pastTreasure{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(var(--Y) + 18*var(--u));width:max-content;min-height:0;padding:calc(12*var(--u)) calc(34*var(--u));border-radius:999px;border:calc(4*var(--u)) solid var(--gt-gold);background:#5b2a12f2;box-shadow:0 0 0 calc(4*var(--u)) var(--gi);font:700 calc(28*var(--u))/1.1 Nunito,sans-serif;color:#ffeec2;z-index:4}
+/* the book and the table of numbers: words lie on still, dark water */
+& #inv :is(.book,.statsPage):not([hidden]){position:absolute;left:calc(var(--X) + 1236*var(--u));top:calc(var(--Y) + 246*var(--u));width:calc(656*var(--u));max-height:calc(736*var(--u));display:flex;flex-direction:column;gap:calc(12*var(--u));overflow:auto;scrollbar-width:thin;padding:0 calc(6*var(--u)) 0 0;z-index:2;flex:none}
+& #inv:has(:is(#statsPage,#book):not([hidden])) #stats{display:grid}
+& .book .bookCount{color:var(--gt-gold)}
+& .book .wordPage{background:#062240d9;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(34*var(--u)) calc(22*var(--u)) calc(38*var(--u)) calc(24*var(--u));padding:calc(12*var(--u)) calc(24*var(--u));box-shadow:none;opacity:1;color:var(--gt-text)}
+& .book .wordPage.found{background:#0c3a56ee;border-color:var(--gt-rim);box-shadow:none}
+& .book .wordPage b{color:#fff}
+& .book .wordPage.found b{color:var(--gt-gold)}
+& .book .rumor{color:#c5e6ea}
+& .book .recipe .stoneArt{width:calc(50*var(--u));height:calc(50*var(--u))}
+& #inv .statsPage .statsIntro{max-width:none;color:var(--gt-soft)}
+& #inv .statsTable{background:#062240e0;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(28*var(--u));box-shadow:none;overflow:hidden;font-size:max(13px,calc(22*var(--u)))}
+& #inv .statsTable th,& #inv .statsTable td{padding:calc(9*var(--u)) calc(8*var(--u))}
+& #inv .statsTable thead th{font-size:max(12px,calc(19*var(--u)));letter-spacing:0;text-transform:none;background:#12586e}
+
+/* ---- dragging: the places that take it light up ---- */
+& body.dragging #tip{display:none!important}
+& .dropCan{outline:none}
+& .dropOver{outline:none;box-shadow:none}
+& #inv .weaponCard.dropCan .wSlot,& #inv .socket.dropCan{filter:drop-shadow(0 0 calc(10*var(--u)) #9ffff0)}
+& #inv .weaponCard.dropOver .wSlot,& #inv .socket.dropOver{filter:brightness(1.25) drop-shadow(0 0 calc(18*var(--u)) #dffff9)}
+& #inv :is(#bag,#pouch).dropCan{box-shadow:0 0 0 calc(4*var(--u)) #9ffff066}
+& #inv :is(#bag,#pouch).dropOver{box-shadow:0 0 0 calc(5*var(--u)) #dffff9,inset 0 0 calc(60*var(--u)) #9ffff044}
+& .dragGhost{width:calc(120*var(--u));height:calc(120*var(--u));margin:calc(-60*var(--u)) 0 0 calc(-60*var(--u))}
+& body:has(#inv.open) #toast{top:calc(50vh - 380*var(--u));bottom:auto;z-index:25}
+
+/* ---- the hover card: a drop of deep glass ---- */
+& body #tip{background:#072a4cf5;border:calc(4*var(--u)) solid var(--gt-rim)!important;border-radius:calc(44*var(--u)) calc(34*var(--u)) calc(48*var(--u)) calc(36*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--gi),0 calc(14*var(--u)) calc(40*var(--u)) #020a22aa,inset 0 0 calc(40*var(--u)) #38c7c433;
+ min-width:calc(330*var(--u));max-width:max(260px,calc(420*var(--u)));padding:calc(20*var(--u)) calc(26*var(--u)) calc(22*var(--u));font:700 max(14px,calc(23*var(--u)))/1.3 Nunito,sans-serif;color:var(--gt-text)}
+& body #tip .n{font:700 max(17px,calc(31*var(--u)))/1.12 Fraunces,Georgia,serif}
+& body #tip :is(.t,.s,.a){font-size:inherit}
+& body #tip .t{color:var(--gt-soft)}
+& body #tip :is(.s,.a){color:#fff}
+& body #tip .s{font-size:1.2em}
+& body #tip .up{color:#8dffb0}
+& body #tip .dn{color:#ffa3a8}
+& body #tip hr{border-top:calc(2*var(--u)) solid #a8fff255}
+& body #tip .tip3d{height:calc(210*var(--u));margin:calc(-4*var(--u)) calc(-8*var(--u)) calc(14*var(--u));border-radius:calc(30*var(--u))}
+
+/* ================= the other tabs: hero on the left, the page over still dark water ================= */
+& #inv.hubOther .sheet .heroWin{left:calc(var(--X) + 60*var(--u));width:calc(500*var(--u))}
+& #inv.hubOther .gtWho{left:calc(var(--X) + 10*var(--u))}
+& #inv .hubPage{position:absolute;left:calc(var(--X) + 630*var(--u));top:calc(var(--Y) + 178*var(--u));width:calc(1250*var(--u));height:calc(876*var(--u));display:block;padding:0;background:none;z-index:2}
+& #inv .hubPage>.panel{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:calc(26*var(--u)) calc(40*var(--u));animation:none;
+ background:linear-gradient(#06274ae0,#041c38ea);border:calc(4*var(--u)) solid #58bcc4;border-radius:calc(70*var(--u)) calc(52*var(--u)) calc(76*var(--u)) calc(56*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--gi);backdrop-filter:none;-webkit-backdrop-filter:none;scrollbar-width:thin}
+& #inv .hubPage .tgLight{display:none}
+& #inv .hubPage h2{font:700 calc(46*var(--u))/1.1 Fraunces,Georgia,serif;color:#fff;-webkit-text-fill-color:#fff}
+& #inv .hubPage h3{font:700 calc(34*var(--u))/1.15 Fraunces,Georgia,serif;color:var(--gt-gold);-webkit-text-fill-color:currentColor}
+/* buttons in the pages: glass drops */
+& #inv .hubPage :is(.row,.soulTabs,.acts,.petEggRow) button{min-height:calc(56*var(--u));padding:calc(8*var(--u)) calc(24*var(--u));border:calc(3.5*var(--u)) solid #7fe0dc;border-radius:999px;background:#0b3a5c;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);font:700 max(14px,calc(25*var(--u)))/1.1 Nunito,sans-serif;color:#fff;text-shadow:none}
+& #inv .hubPage :is(.row,.soulTabs,.acts,.petEggRow) button:enabled:hover{background:#15597c;transform:translateY(-1px)}
+& #inv .hubPage :is(.row,.soulTabs,.acts,.petEggRow) button:is(.on,[aria-pressed=true],[aria-selected=true]){background:radial-gradient(ellipse at 50% 130%,#ffb1a4,#f04a6b 55%,#b71d54);border-color:#fff3ee}
+
+/* Skills: the tree over the pond */
+& #inv[data-hub=skills]{background:linear-gradient(#04183399,#041833cc),url(../assets/art/glassTide/pond.jpg) center/cover}
+& #inv[data-hub=skills] .sheet{display:contents}
+& #inv[data-hub=skills] :is(.heroWin,.gtWho){display:none}
+& #inv[data-hub=skills] #skills{left:calc(var(--X) + 40*var(--u));width:calc(1840*var(--u));top:calc(var(--Y) + 170*var(--u));height:calc(894*var(--u))}
+& #inv[data-hub=skills] #skills>.panel{height:100%;background:none;border:0;box-shadow:none;padding:0 calc(20*var(--u))}
+& .stWrap{color:var(--gt-text)}
+& .stLbl{font-size:18px;fill:#fff;stroke:#07122e;stroke-width:6px}
+& .stLbl.small{font-size:16px;fill:#d9f7f2}
+& .stLbl.dim{fill:#bfe0ea}
+& .stSvg [fill="url(#stDim)"]{fill:#134a6c;stroke:#7fd3dc;stroke-width:1.6px}
+& .stSvg image[opacity=".42"]{opacity:.85;filter:saturate(.7)}
+& .stSvg ellipse:first-of-type{display:none}
+& .stSvg{transform:scale(1.04)}
+& .stPts,& .stFoot p{color:var(--gt-soft);font-size:max(14px,calc(23*var(--u)))}
+& .stBubble{width:min(calc(430*var(--u)),340px);background:#072a4cf7;border:calc(4*var(--u)) solid var(--gt-rim);border-radius:calc(40*var(--u)) calc(30*var(--u)) calc(44*var(--u)) calc(32*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--gi);padding:calc(18*var(--u)) calc(24*var(--u))}
+& .stBubble p{color:#e4f6f4;font-size:max(14.5px,calc(22*var(--u)))}
+
+/* Pets */
+& #inv[data-hub=pets] .gtWho{display:none}
+& #pets .petGrid{grid-template-columns:repeat(auto-fill,minmax(calc(180*var(--u)),1fr));gap:calc(14*var(--u))}
+& #pets .petCard{background:#0a335699;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(30*var(--u));padding:calc(10*var(--u))}
+& #pets .petCard.active{background:#125a76;border-color:#fff3ee;box-shadow:0 0 0 calc(3*var(--u)) #ff5673}
+& #pets .petCard img{border-radius:calc(20*var(--u));border-width:calc(3*var(--u))}
+& #pets .petCard button{min-height:0;padding:calc(3*var(--u)) 0;background:none;border:0;box-shadow:none;font:700 max(14px,calc(26*var(--u)))/1.1 Nunito,sans-serif;color:#fff}
+& #pets .petCard button::after{display:none}
+& #pets .petCard small{font:700 max(12.5px,calc(20*var(--u)))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
+/* Souls */
+& #souls .soulCard,& #souls.screen button.soulRow,& #souls .soulNow,& #souls .codexCard,& #wardrobe .aura{border-width:calc(3*var(--u));border-color:#3f98a8;border-radius:calc(28*var(--u));background-color:#0a335699}
+& #souls .altar{box-shadow:0 0 0 calc(5*var(--u)) var(--gt-rim),0 0 0 calc(9*var(--u)) var(--gi)}
+/* Minions */
+& #inv #minionsPage>.panel{height:auto;max-height:100%;padding-bottom:calc(36*var(--u))}
+& #minionsBody .mnList li{background:#0a3356cc;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(28*var(--u))}
+& #minionsBody :is(.mnHead,.mnNone){color:#fff;font-size:calc(30*var(--u))}
+& #minionsBody kbd{font-size:.85em;color:var(--gt-gold)}
+}
+@keyframes gtIn{from{opacity:0}}
+@keyframes gtFresh{50%{filter:brightness(1.35) drop-shadow(0 0 calc(16*var(--u)) #ffe08a)}}
+@keyframes gtWord{40%{filter:brightness(1.3) drop-shadow(0 0 calc(30*var(--u)) #ffe08a)}}
+@media (prefers-reduced-motion:reduce){html.glassTide:not(#_#__#___#____) #inv.open{animation:none}}

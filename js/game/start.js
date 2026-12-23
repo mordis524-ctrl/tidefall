@@ -35,7 +35,7 @@ G.vale=ZONE.openVale?(await import("../bellwake/vale.js")).createVale({scene,pla
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
   shake(v){G.shake=Math.max(G.shake,v);},soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
   weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
-  bar(e,name,marks=[]){if(G.boss)return;const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
+  bar(e,name,marks=[]){if(G.boss)return;G.barFoe=e||null;/* GLASS TIDE: whose bar it is */const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
     b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';
     b.querySelectorAll('b').forEach((m,i)=>{m.style.left=(marks[i]??2)*100+'%';});},
   spawn(type,x,z,tier,elite){G.wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
