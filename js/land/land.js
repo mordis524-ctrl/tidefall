@@ -16,6 +16,7 @@ import { createDress } from './dress.js';
 import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
 import { createCover } from './cover.js';
+import { paving, paveUniforms, LIGHT, mosaics } from './paving.js';
 import { redmoonGiants } from '../boss/redmoonGiants.js';
 import { createHands } from '../dungeons/hands.js';
 import { createCheckroom } from '../dungeons/checkroom.js';
@@ -40,7 +41,7 @@ export function createLand(env) {
   // ---- the shapes: every square of the land is always there, wearing the far picture until its own is painted ----
   const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false));
   const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
-  const paint = groundPaint(land, dressed ? { WET, nightUniforms } : null), farPaint = paint(wide), walls = wallPaint(dressed ? nightUniforms : null), tiles = new Map();
+  const paint = groundPaint(land, land.crisp ? { WET, nightUniforms, paving: paving(land), paveUniforms, LIGHT } : null), farPaint = paint(wide), walls = wallPaint(dressed ? nightUniforms : null), tiles = new Map();
   for (const t of mark('shapes', () => buildLand(land, H, dressed))) {
     const group = new THREE.Group(); let top = null;
     if (t.top) { top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = true; group.add(top); }
@@ -49,13 +50,14 @@ export function createLand(env) {
     root.add(group); tiles.set(t.key, { ...t, group, top, near: null, asked: false });
   }
   const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null, cover = dressed ? createCover({ land, H, root }) : null;
+  if (land.crisp) { const m = mosaics(land, H, paint); if (m) root.add(m); }
   const bridges = H.bridges.map(b => {
     if (dressed && b.piece) return { ...b, soft: { get value() { return dress.soft.value.x; }, set value(v) { dress.soft.value.x = v; } }, mesh: null };
     const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m);
     return { ...b, soft, mesh: m };
   });
   const town = land.plots?.length && !dressed ? grayTown(land, H) : new THREE.Group(); root.add(town);
-  if (land.stuff !== false) root.add(mark('stuff', () => stuff(land, H, TILE, dressed ? ['rock'] : null)));
+  if (land.stuff !== false && !dressed) root.add(mark('stuff', () => stuff(land, H, TILE)));
   let sky = null, bay = null, rope = null;
   if (land.sky) { sky = mark('sky', () => createSky(renderer, land.sky)); sky.root.userData.tfSky = true; scene.add(sky.root); oldSky.visible = false; if (land.bellTop) { rope = moonRope(land.sky, sky, new THREE.Vector3(...land.bellTop)); root.add(rope.root); } }
   if (land.bay) {                                                       // the bay wants to know how far out from the beach every spot is
