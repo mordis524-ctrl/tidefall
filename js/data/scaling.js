@@ -41,12 +41,7 @@ export const ENEMY_GROWTH = {
   room: { hp: .08, dmg: .08 },
 };
 
-// ---------- dungeon bosses against a hero who is over their level ----------
-// Heroes grow faster than enemies, so a boss fell in half the time to a hero 10 levels over the dungeon (Dec 22 bots).
-// Owner (Dec 22): bosses only, normal enemies stay easy to mow down. Each level the hero is above the boss's own floor
-// (Keep 3, Ice 10, Ember 17) adds this much health and damage on top of the level growth above, up to `max` levels.
-// A hero at the dungeon's level meets the same boss as before. World bosses have a fixed level and don't use this.
-export const BOSS_OVER = { hp: .06, dmg: .02, max: 10 };
+// Bosses grow in their own way: js/data/bossRules.js.
 
 // ---------- rewards per kill ----------
 // XP = the enemy's xp (js/data/enemies.js) x (1 + xpPerLevel x (level - 1)): a level 40 sailor pays 4.9x a level 1 one.
@@ -57,14 +52,17 @@ export const KILL_REWARDS = {
 };
 
 // ---------- difficulty tiers ----------
-// Picked on the travel screen (Normal / Hard). Each tier multiplies enemy health and damage and the XP and gold
-// they pay. unlock: 'always', or 'zoneBoss' = beat that zone's boss once on this hero. `?tier=hard` always works (tests).
-// To add Heroic / Mythic later: add a row here (order = the order they show), e.g.
-//   heroic: { name: 'Heroic', hp: 2.4, dmg: 1.6, xp: 1.9, gold: 1.9, unlock: 'zoneBoss', after: 'hard' }
-// `after` = the tier you must have beaten this zone's boss on (default: any tier).
+// Picked on the travel screen: Story, Normal, Hard, in that order. Each multiplies enemy health and damage and the XP and gold
+// they pay. bossHp / bossDmg = on top, for dungeon bosses only. For a good player at the right level, first time:
+//   Story   for people who are here for the story: final bosses usually fall on the first try. Same story, same places.
+//           Never call it easy in anything a player reads.
+//   Normal  3 to 6 tries for a final boss.      Hard  10 tries or more.
+// unlock: 'always', or 'zoneBoss' = beat that zone's boss once on this hero. after = the tier it must have been beaten on
+// (or a higher one). `?tier=hard` and `?tier=story` always work (tests).
 export const TIERS = {
-  normal: { name: 'Normal', hp: 1, dmg: 1, xp: 1, gold: 1, unlock: 'always' },
-  hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, xp: 1.4, gold: 1.4, unlock: 'zoneBoss' },
+  story:  { name: 'Story', hp: .85, dmg: .6, bossHp: .75, bossDmg: .8, xp: 1, gold: 1, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' },
+  normal: { name: 'Normal', hp: 1, dmg: 1, bossHp: 1, bossDmg: 1, xp: 1, gold: 1, unlock: 'always', blurb: 'Bosses take a few tries.' },
+  hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, bossHp: 1, bossDmg: 1.1, xp: 1.4, gold: 1.4, unlock: 'zoneBoss', after: 'normal', blurb: 'Brutal. More XP and gold.' },
 };
 export const DEFAULT_TIER = 'normal';
 

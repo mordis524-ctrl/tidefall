@@ -5,6 +5,7 @@ import { buildPiece, newZoneContext } from './kit.js';
 import { loadHero, saveHero } from './save.js';
 import { sfx } from './audio.js';
 import { TIERS } from './data/scaling.js';   // SCALING: the Normal / Hard toggle
+import { DEFAULT_TIER } from './data/scaling.js';
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
 import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
@@ -69,7 +70,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     panel.classList.add('on');(cards.querySelector('button:not(:disabled)')||$('travelCancel')).focus();
     sfx('pickup');
   }
-  // SCALING: a small Normal / Hard row under the cards. The pick is saved on the hero (hero.scaling.tier); a zone
+  // SCALING: a small Story / Normal / Hard row under the cards. The pick is saved on the hero (hero.scaling.tier); a zone
   // plays it only where it is unlocked (beat that zone's boss once), so each card says which tier you'd get there.
   function tierRow(portal,h){
     let row=$('travelTier');
@@ -77,8 +78,8 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     row.replaceChildren();const lab=document.createElement('span');lab.textContent='Difficulty';row.append(lab);
     const s=scalingState(h);
     for(const id of TIER_IDS){const b=document.createElement('button');b.type='button';b.textContent=TIERS[id].name;
-      const ok=id===TIER_IDS[0]||anyTierUnlocked(h,id);b.disabled=!ok;b.className=s.tier===id?'on':'';
-      b.setAttribute('aria-pressed',s.tier===id);b.title=ok?'':'Beat a zone\'s boss to unlock '+TIERS[id].name+' there';
+      const ok=TIERS[id].unlock==='always'||anyTierUnlocked(h,id);b.disabled=!ok;b.className=s.tier===id?'on':'';
+      b.setAttribute('aria-pressed',s.tier===id);b.title=ok?TIERS[id].blurb:'Beat a zone\'s boss on Normal to unlock '+TIERS[id].name+' there';
       b.onclick=()=>{s.tier=id;sfx('pickup');render(portal,h);};row.append(b);}
   }
   function render(portal,h){
@@ -101,16 +102,16 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   // SCALING: ' · Hard' when the card's zone plays above Normal, or why it doesn't.
   function tierNote(id,h){
     if(id===TOWN_ID||id===VALE_ROUTE.id)return ''; // OPENWORLD: no dungeon tier hint for the Vale
-    const want=h.scaling?.tier||TIER_IDS[0],got=tierFor(h,id);
-    if(got!==TIER_IDS[0])return ' · '+TIERS[got].name;
-    return want!==TIER_IDS[0]&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
+    const want=h.scaling?.tier||DEFAULT_TIER,got=tierFor(h,id);
+    if(got!==DEFAULT_TIER)return ' · '+TIERS[got].name;
+    return want!==DEFAULT_TIER&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
   }
   function go(id){
     if(leaving||!hero()||id===zone.id||!isUnlocked(id,hero()))return false;
     // Save before starting the animation; a failed write leaves the player here.
     if(!quickHero()&&!saveTo(id)){toast('Could not save your hero. Travel cancelled.');return false;}
     leaving=true;stop();pause();panel.classList.remove('on');open=false;
-    {const t=id===TOWN_ID?TIER_IDS[0]:tierFor(hero(),id);$('travelArrivalName').textContent=destinationOf(id).name+(t!==TIER_IDS[0]?' · '+TIERS[t].name:'');}   // SCALING
+    {const t=id===TOWN_ID?DEFAULT_TIER:tierFor(hero(),id);$('travelArrivalName').textContent=destinationOf(id).name+(t!==DEFAULT_TIER?' · '+TIERS[t].name:'');}   // SCALING
     fade.classList.add('on');sfx('pickup');dispatchEvent(new Event('tf-leave'));
     const url=travelURL(id,quickHero()?null:hero().id);
     setTimeout(()=>location.assign(url),650);

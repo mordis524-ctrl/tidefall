@@ -3,12 +3,13 @@
 //   xpToNext(level)                   XP to go from level to level + 1
 //   enemyLevel(heroLevel, zoneId, boss)  the level an enemy spawns at
 //   enemyStats(def, level, tier, room)   an enemy's health, damage and kill XP at that level, tier and run room
-//   bossOver(heroLevel, zoneId)        extra boss health and damage when the hero is over the dungeon's level
+//   a dungeon boss (def.boss) stands at the hero's level and grows by js/data/bossRules.js
 //   killGold(level, tier, room, roll)    gold in one coin drop (roll = a random number 0-1)
 //   chestGold(gold, level, tier, room)   treasure-room / boss treasure gold at that enemy level and tier
 //   petKillXp(xp, level, tier, room)     a pet's XP from one kill (the hero's kill XP without the level bonus)
 //   tierFor / tierUnlocked / markBossBeaten / scalingState   the hero's difficulty tier and what it has unlocked
-import { XP_CURVE, ENEMY_LEVEL, BOSS_OVER, ZONE_BOSSES, ENEMY_GROWTH, KILL_REWARDS, TIERS, DEFAULT_TIER, CHEST_GOLD, PET_XP } from './data/scaling.js';
+import { XP_CURVE, ENEMY_LEVEL, ZONE_BOSSES, ENEMY_GROWTH, KILL_REWARDS, TIERS, DEFAULT_TIER, CHEST_GOLD, PET_XP } from './data/scaling.js';
+import { BOSS_GROWTH } from './data/bossRules.js';
 
 export const MAX_LEVEL = XP_CURVE.cap;
 export const tierOf = id => TIERS[id] || TIERS[DEFAULT_TIER];
@@ -30,25 +31,18 @@ export function enemyLevel(heroLevel, zoneId, boss = false) {
   const hero = Math.max(1, Math.round(heroLevel || 1)), T = ENEMY_LEVEL.trail;
   const trailed = hero - Math.floor(Math.max(0, hero - T.from) / T.per);
   const floor = (ENEMY_LEVEL.floors[zoneId] ?? ENEMY_LEVEL.defaultFloor) + (boss ? ENEMY_LEVEL.boss : 0);
-  return Math.max(floor, trailed);
-}
-
-// How much more health and damage a dungeon boss gets when the hero is over its own level (BOSS_OVER). Other zones: none.
-export function bossOver(heroLevel, zoneId) {
-  const floor = ENEMY_LEVEL.floors[zoneId];
-  const over = floor == null ? 0 : Math.min(BOSS_OVER.max, Math.max(0, Math.round(heroLevel || 1) - floor - ENEMY_LEVEL.boss));
-  return { over, hp: 1 + BOSS_OVER.hp * over, dmg: 1 + BOSS_OVER.dmg * over };
+  return Math.max(floor, boss ? hero : trailed);   // bosses never trail behind the hero
 }
 
 // ---------- enemy strength ----------
 // def: the enemy's entry from js/data/enemies.js (hp, hpW, dmg, dmgW, xp, boss). Optional def.baseHp / def.baseDmg
 // replace hp / dmg (the Creator's Stats Editor overrides). room: run room level (1 = first room) or ?wave=N.
 // Returns { level, tier, hp, dmg, xp, hpMul, dmgMul } (dmgMul also scales bosses' special attacks).
-// extra: { hp, dmg } multipliers on top (bossOver).
-export function enemyStats(def, level = 1, tier = DEFAULT_TIER, room = 1, extra = { hp: 1, dmg: 1 }) {
+export function enemyStats(def, level = 1, tier = DEFAULT_TIER, room = 1) {
   const G = ENEMY_GROWTH, t = tierOf(tier), L = Math.max(1, level), step = def.boss ? 0 : Math.max(0, (room || 1) - 1);
-  const hpMul = (1 + G.hpPerLevel * (L - 1)) * (1 + G.room.hp * step) * t.hp * extra.hp;
-  const dmgMul = (1 + G.dmgPerLevel * (L - 1)) * (1 + G.room.dmg * step) * t.dmg * extra.dmg;
+  const B = def.boss ? BOSS_GROWTH : G;
+  const hpMul = (1 + B.hpPerLevel * (L - 1)) * (1 + G.room.hp * step) * t.hp * (def.boss ? t.bossHp : 1);
+  const dmgMul = (1 + B.dmgPerLevel * (L - 1)) * (1 + G.room.dmg * step) * t.dmg * (def.boss ? t.bossDmg : 1);
   const hp = Math.max(1, Math.round(((def.baseHp ?? def.hp) + (def.hpW || 0)) * hpMul));
   const dmg = Math.round(((def.baseDmg ?? def.dmg) + (def.dmgW || 0)) * dmgMul);
   const xp = Math.round((def.xp ?? 12) * (1 + KILL_REWARDS.xpPerLevel * (L - 1)) * t.xp);
@@ -95,7 +89,7 @@ export function tierUnlocked(hero, tierId, zoneId) {
   const t = TIERS[tierId]; if (!t) return false;
   if (t.unlock === 'always') return true;
   const beaten = hero?.scaling?.beaten?.[zoneId] || [];
-  return t.after ? beaten.includes(t.after) : beaten.length > 0;
+  return t.after ? beaten.some(id => TIER_IDS.indexOf(id) >= TIER_IDS.indexOf(t.after)) : beaten.length > 0;
 }
 // Does this hero have any tier above Normal unlocked anywhere (to show the toggle as usable)?
 export const anyTierUnlocked = (hero, tierId) => Object.keys(hero?.scaling?.beaten || {}).some(z => tierUnlocked(hero, tierId, z));
@@ -104,7 +98,7 @@ export const anyTierUnlocked = (hero, tierId) => Object.keys(hero?.scaling?.beat
 export function tierFor(hero, zoneId, override = null) {
   if (override && TIERS[override]) return override;
   const want = hero?.scaling?.tier || DEFAULT_TIER;
-  for (let i = TIER_IDS.indexOf(want); i > 0; i--) if (tierUnlocked(hero, TIER_IDS[i], zoneId)) return TIER_IDS[i];
+  for (let i = TIER_IDS.indexOf(want); i >= 0; i--) if (tierUnlocked(hero, TIER_IDS[i], zoneId)) return TIER_IDS[i];
   return DEFAULT_TIER;
 }
 export function markBossBeaten(hero, zoneId, tierId = DEFAULT_TIER) {
