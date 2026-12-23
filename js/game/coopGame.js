@@ -23,7 +23,7 @@ import { sfx } from '../audio.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
-import { BRAINS, G, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
+import { BRAINS, G, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
   forgetFoes, gLoot, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
@@ -58,6 +58,7 @@ const HEAR = {
   restart(room) { again(room); },
   room(what, v) { dungeon.follow(what, v); },
   boss(name, ...a) { BRAINS[G.boss?.type]?.mirror?.(name, a); },
+  scene(what) { bossScene.hear(what); },   // BOSS SCENES
   standup() { if (st.dead) getUp(1); },
   say(t) { toast(t); },
   pull(x, z) { if (!st.dead) stand(x, z); },
@@ -163,12 +164,12 @@ function wipe(dt) {
 }
 // Start room `room` over (or the whole run): both browsers do this at the same moment of the fight.
 export function coopRestart(room) { coop.tell('restart', room); again(room); }   // also for automated checks
-function again(room) {
+function again(room, back) {
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) { st.inv.push(gi.it); coop.found(gi.it); }   // nothing left on the ground is lost
   engine.clear(); clearRun(); forgetFoes(); wonT = -1; panel.card(null); G.runFoe = null;
   standUp(); st.hp = st.maxHp; st.pots = Math.max(st.pots, COOP.wipe.potions); updPots(); if (coop.friend) { coop.friend.dead = false; coop.friend.sure = now() + .7; } raiseT = raising = 0; want = false; waitT = 0;
   if (room === 0) G.run = { id: G.hero.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: true, died: false };
-  dungeon.start(room); G.running = !menuOpen(); G.paused = !G.running;
+  bossScene.clear(); dungeon.start(room, { inside: back }); G.running = !menuOpen(); G.paused = !G.running;
 }
 coop.won = () => { wonT = 0; if (st.dead) getUp(1); };
 
@@ -207,7 +208,7 @@ function go() {
   panel.say(coop.friend.name + ' is back.');
 }
 function begin2(o) {
-  meet(o.me); coop.live = true; again(o.room);
+  meet(o.me); coop.live = true; again(o.room, !o.fresh);
   if (o.fresh) return;
   if (o.cleared) dungeon.follow('cleared', o.room); if (o.won) { G.bossBeaten = true; dungeon.won(); wonT = 0; }
   if (o.at) stand(...o.at);

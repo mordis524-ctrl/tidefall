@@ -1,0 +1,136 @@
+// THE BOSS DOOR, ENTRANCES AND DEATH SCENES in the game (switch `bossDoor` in js/data/newLooks.js): who stands still, when the fight
+// starts, what is saved, and co-op. The scenes themselves: js/boss/entrance.js. Numbers: js/data/bossEntrances.js.
+//   the hero comes to the door (js/runs/runDirector.js) -> openDoor -> black: the room, the boss is made -> his act -> the fight
+//   the boss falls (js/game/combat.js) -> his death scene -> then the kill counts and the chest appears
+import { NEW } from '../data/newLooks.js';
+import { ACTS, DOOR, RETRY, SCENE } from '../data/bossEntrances.js';
+import { createBossDoor } from '../boss/door.js';
+import { createScenes } from '../boss/entrance.js';
+import { cue } from '../boss/sculptMotion.js';
+import { layoutRun } from '../runs/runLayout.js';
+import { pickRun } from '../runs/runPicker.js';
+import { RUNS } from '../data/runs.js';
+import { TREASURE } from '../data/treasure.js';
+import { $, camera, scene } from '../core.js';
+import { sfx } from '../audio.js';
+import { EDIT, ZONE, groundY } from '../world.js';
+import { coop } from '../coop/state.js';   // CO-OP
+import { menuOpen } from '../menus.js';
+import * as THREE from 'three';
+import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
+
+const ON = NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
+const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, gameCam: () => gameCam(),
+  play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
+  floor: () => BRAINS.emberTyrant.getFloor(),
+  pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
+const gate = ON ? layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
+const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
+
+const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
+let free = true, friendDone = false, over = 0, queued = null, late = null;   // free = our own scene is over
+const met = type => (G.hero?.metBosses?.[type] || 0) > 0;
+const heroYaw = () => Math.atan2(gate.ux, gate.uz);
+function standAt(x, z, yaw) { const p = player.position, ox = camera.position.x - p.x, oz = camera.position.z - p.z; p.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = G.held = false; st.target = st.pick = null; st.jump = st.dodge = null; st.spin = 0; st.gather = 0; }
+// CO-OP: both stand at the door, side by side
+function atDoor(out) { const s = coop.on ? (coop.host ? -.95 : .95) : 0, [x, , z] = door.spot(s, out); return [x, z]; }
+
+// ---------- the start of the fight ----------
+function release(e) { if (!e) return; e.entering = false; e.roar = 0; if (coop.host) coop.tell('scene', 'free'); }
+function sceneOver() {
+  free = true; const e = G.boss; if (!e) return;
+  if (G.hero) { G.hero.metBosses = { ...G.hero.metBosses, [e.type]: (G.hero.metBosses?.[e.type] || 0) + 1 }; G.saveSoon = true; }
+  $('bossBar').style.display = 'block'; for (const c of e.g.children) if (c.isSprite) c.visible = false;
+  if (coop.guest) { coop.tell('scene', 'done'); if (!e.entering) release(e); return; }
+  over = coop.friend && !friendDone ? SCENE.wait : 0; if (over <= 0) release(e);
+}
+
+export const bossScene = {
+  on: !!scenes, door, scenes,
+  get active() { return !!scenes?.active; },
+  get focus() { return scenes?.focus || null; },   // where the light and the shadows should be (js/game/start.js)
+  // The way to the boss: null = this run has no door (js/game/dungeon.js)
+  near: h => door && Math.hypot(h.x - gate.x, h.z - gate.z) < DOOR.reach + 1.1 && (h.x - gate.x) * gate.ux + (h.z - gate.z) * gate.uz < .3,
+  outside: () => { const [x, , z] = door.spot(0, DOOR.reach + 1.9); return [x, z]; }, yaw: () => heroYaw(),
+  ready: on => { door?.show(true); door?.ready(on); door?.open(0); },
+  hide: () => door?.show(false),
+  openDoor(then) {
+    free = false; friendDone = false; over = 0; standAt(...atDoor(DOOR.stand), heroYaw()); toggleInv(false);
+    late = null; scenes.playDoor(door, !met(ZONE.boss || 'captain'), () => { then(); if (late) { const e = late; late = null; this.enter(e); } });
+  },
+  // spawnBoss (js/game/bossFight.js): true = his act plays now, so no banner
+  enter(e) {
+    if (!scenes?.can(e)) { if (scenes?.active) scenes.clear(); return false; }
+    if (scenes.kind === 'door') { late = e; e.entering = e.staged = true; e.g.visible = false; $('bossBar').style.display = 'none'; return true; }   // CO-OP: the friend was quicker through the door
+    e.g.visible = true; const first = scenes.cur ? scenes.cur.first : !met(e.type); free = false; if (!scenes.active) { friendDone = false; over = 0; }
+    e.entering = true; $('bossBar').style.display = 'none'; standStill(); scenes.enter(e, first, sceneOver); return true;
+  },
+  // killEnemy (js/game/combat.js): true = he dies in his scene first, killEnemy comes again after it
+  die(e) {
+    if (!scenes?.can(e) || e.buried) return false; if (e.dying) return true;
+    e.dying = true; e.hp = 0; e.act = null; e.stun = 0; e.exposed = 0; if (coop.host) coop.tellFoe('falls', e);
+    for (const b of Object.values(BRAINS)) b.clear();
+    for (const o of enemies) if (o !== e && !o.dead) { clearAim(o); poof(o.g.position.x, o.g.position.z, 1); o.dead = .001; }
+    for (const a of arrows) scene.remove(a.m); arrows.length = 0;
+    $('bossBar').style.display = 'none'; toggleInv(false); scenes.clear(); queued = null;
+    scenes.die(e, () => { e.buried = true; if (coop.guest) { queued?.(); queued = null; } else killEnemy(e); }); return true;
+  },
+  // CO-OP, the friend's browser: "he is dead" came while his last scene still plays here. true = it waits for the end.
+  hold(e, f) { if (!e?.dying || e.buried || !scenes?.active) return false; queued = f; return true; },
+  hear(what) { if (what === 'done') { friendDone = true; if (free && G.boss?.entering) release(G.boss); } else if (what === 'free' && G.boss) { G.boss.entering = false; G.boss.roar = 0; } },
+  // the boss test panel: play one of them again
+  show(what) {
+    const type = ZONE.boss || 'captain', again = () => { resetBoss(); for (const e of enemies) { clearAim(e); scene.remove(e.g); } enemies.length = 0; const c = [ARENA_IN[0], ARENA_IN[1]]; standAt(...c, heroYaw()); late = null; spawnBoss(); };
+    if (what === 'die') { if (G.boss && !G.boss.dying) { scenes.clear(); G.boss.entering = false; killEnemy(G.boss); } return; }
+    if (G.hero) G.hero.metBosses = { ...G.hero.metBosses, [type]: what === 'later' ? 1 : 0 };
+    if (what === 'door') { resetBoss(); this.openDoor(() => { const c = scenes.cur, first = c.first; again(first); }); } else again();
+  },
+  skip(force) { return scenes?.skip(force) || false; },
+  clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
+  update(dt) {
+    if (!scenes) return; scenes.update(dt);
+    if (scenes.active) standStill();
+    if (over > 0 && (over -= dt) <= 0) release(G.boss);
+  },
+  camera: dt => !!scenes?.camera(dt),
+  // both hands on the leaves: after the hero's own animation (js/game/start.js)
+  hands() { if (scenes?.kind === 'door' && heroModel.body) reach(heroModel.body, scenes.cur); },
+  // ---------- a hero who falls at a boss stands at his door again a moment later ----------
+  fell() {
+    if (!scenes || coop.on || !dungeon || !G.boss || G.boss.dying) return false;
+    const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. He is as strong as before.';
+    scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(back, RETRY.seconds * 1000); return true;
+  },
+};
+function standStill() { st.frozen = Math.max(st.frozen || 0, .06); st.invuln = Math.max(st.invuln || 0, .15); G.moving = G.held = false; st.target = null; }
+function back() {
+  const box = $('dead'); if (!st.dead) return;
+  for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
+  engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
+  dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes.fade(0, 2.6);
+  box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
+  G.running = !menuOpen(); G.paused = !G.running;
+}
+
+// Two hands flat on the leaves, pushing as they give way.
+const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion(), pq = new THREE.Quaternion(), idq = new THREE.Quaternion();
+function point(body, from, to, dir, k) {
+  const f = body.getObjectByName(from), t = body.getObjectByName(to); if (!f || !t) return;
+  f.updateWorldMatrix(true, true); f.getWorldPosition(a); t.getWorldPosition(b); b.sub(a).normalize(); q.setFromUnitVectors(b, dir).slerp(idq, 1 - k);
+  f.parent.getWorldQuaternion(pq); f.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); f.updateMatrixWorld(true);
+}
+const dir = new THREE.Vector3();
+function reach(body, c) {
+  const k = Math.min(1, .55 + c.t * 3), push = Math.min(1, Math.max(0, (c.t - c.T.push) / (c.T.open - c.T.push))), nx = -gate.uz, nz = gate.ux;
+  for (const [side, s] of [['Left', -1], ['Right', 1]]) {
+    dir.set(gate.ux + nx * s * .34, .12 - .25 * (1 - push), gate.uz + nz * s * .34).normalize(); point(body, `mixamorig${side}Arm`, `mixamorig${side}ForeArm`, dir, k);
+    dir.set(gate.ux - nx * s * .1, .42, gate.uz - nz * s * .1).normalize(); point(body, `mixamorig${side}ForeArm`, `mixamorig${side}Hand`, dir, k);
+  }
+}
+
+// ---------- any key skips (caught before the game or a menu sees it) ----------
+if (scenes) {
+  const stop = ev => { if (!scenes.active) return; if (ev.repeat) { ev.stopImmediatePropagation(); ev.preventDefault(); return; } if (ev.type === 'keydown' && /^(Shift|Control|Alt|Meta|F\d+)/.test(ev.key)) return; scenes.skip(); ev.stopImmediatePropagation(); if (ev.type === 'keydown') ev.preventDefault(); };
+  addEventListener('keydown', stop, true); addEventListener('pointerdown', stop, true);
+}
+globalThis.tfScene = bossScene;   // for automated checks

@@ -36,6 +36,29 @@ export const SOUNDS_DATA = {
   packHowl:  have('pack_howl', 1.4, .28, 'A spirit wolf howling once, clear and a little ghostly, far away.', { echo: .4, duck: .6, code: 0.8 }),
   hitHeavy:  have('hit_heavy', .4, .6, 'One heavy body blow: a short low thump with a dull crack on top.', { echo: .1, pitch: .06, code: 0.8, takes: 2 }),
 
+  // ---------- boss scenes (js/boss/entrance.js). Not recorded yet: the sounds made in code play ----------
+  doorReady: wish('door_ready', 1.2, .7, 'Two ghostly lamps lighting on an old stone gate: a soft whoosh and a low, inviting chime.', { echo: .5, big: true }),
+  doorHands: wish('door_hands', .5, .9, 'Two gloved hands pushing hard against a huge heavy wooden door, two dull thuds close together.', { echo: .4, big: true, duck: 6 }),
+  doorOpen:  wish('door_open', 1.8, 1, 'A giant ancient double door with brass fittings swinging open: deep groaning hinges, stone grinding, air rushing into a dark hall.', { echo: .6, big: true }),
+  bossName:  wish('boss_name', 2, 1, 'One huge cinematic hit for a title: deep drum, low brass, long dark tail. No melody, no voice.', { echo: .55, big: true, duck: 1.4 }),
+  bossFall:  wish('boss_fall', 1.8, 1, 'The last blow on a giant: one enormous deep impact, then everything falls quiet with a long echo.', { echo: .6, big: true, duck: 5 }),
+  seaPull:   wish('sea_pull', 1.4, .9, 'The sea being sucked back off stone: a long hissing drag of water and pebbles, getting quieter.', { echo: .35, big: true }),
+  handSlam:  wish('hand_slam', .9, 1, 'A giant wet hand slamming down on a stone wall, small stones falling after it.', { echo: .5, big: true }),
+  climb:     wish('climb', 1.2, .8, 'Something huge and soaked hauling itself over a stone wall: wet leather, barnacles scraping, a deep strained breath.', { echo: .4, big: true }),
+  farCannon: wish('far_cannon', 2.4, .8, 'One ship cannon fired far away over the water, the boom rolling back off the cliffs.', { echo: .7, big: true }),
+  seaTake:   wish('sea_take', 2.2, .9, 'Dark water rising and swallowing something enormous: a slow whirlpool, big bubbles.', { echo: .45, big: true }),
+  lampOut:   wish('lamp_out', .8, .8, 'A small oil lamp going out: a soft puff and a thin hiss, lonely.', { echo: .5, big: true }),
+  iceThud:   wish('ice_thud', .9, 1, 'Something giant hitting a thick wall of ice from the inside: a muffled deep thud and a sharp crack.', { echo: .5, big: true }),
+  iceBurst:  wish('ice_burst', 2, 1.1, 'A wall of ice exploding outward: a massive crack, big blocks tumbling, glassy bits raining down.', { echo: .55, big: true }),
+  freezeUp:  wish('freeze_up', 2, .8, 'Frost creeping up fast over a huge body: crackling ice crystals rising in pitch until all is still.', { echo: .4, big: true }),
+  anvil:     wish('anvil', 1.1, .9, 'One blow of a giant hammer on a giant anvil, bright ringing metal with a deep body, sparks.', { echo: .5, big: true }),
+  heatUp:    wish('heat_up', 1.1, .8, 'A furnace roaring up: a fast rising rush of fire, cut off at the top.', { echo: .3, big: true }),
+  forgeWave: wish('forge_wave', 1.6, .9, 'A wave of heat racing outward over a stone floor, tiles lighting one after another with a rising hum.', { echo: .45, big: true }),
+  fireOut:   wish('fire_out', 2.2, 1, 'A great furnace dying: one last burst of flame, then a huge hiss of steam and a falling groan.', { echo: .55, big: true }),
+  coolIron:  wish('cool_iron', 1, .7, 'Hot iron cooling fast: ticking, creaking metal and a faint sizzle.', { echo: .4, big: true }),
+  // danger from outside the picture (js/hud/edgeMarks.js), played from its side
+  edgeWarn:  wish('edge_warn', .3, 1, 'A short soft two-note warning, glassy, like a finger tapping a crystal glass twice. Not an alarm.', {}),
+
   // ---------- boss sounds that can take the loud way (see js/audio.js). Off until the boss fights ask for it: add big, echo and duck ----------
 };
 // How the echo sounds: one shared room, made in code. seconds = how long it rings, dark = how fast the bright part dies away.

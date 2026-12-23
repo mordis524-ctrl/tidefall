@@ -11,7 +11,9 @@ const patch = (f, s) => {
   const sub = (a, b) => { if (!s.includes(a)) throw new Error('patch no longer fits ' + f + ': ' + a); s = s.replace(a, b); };
   if (f === '/js/game/start.js') sub('if(!hidden)lens.render(', 'if(!hidden&&(!globalThis.__v?.on||globalThis.__draw))lens.render(');
   if (f === '/js/game/combat.js') sub('st.hp-=d;souls.onHurt(d);', 'globalThis.__hurt?.(d,src);st.hp-=d;souls.onHurt(d);');
-  if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, waves, shots }), start, think,');
+  if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
+  if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
+  if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');
   return s;
 };

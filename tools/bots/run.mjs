@@ -19,9 +19,9 @@ const patch = (f, s) => {
   const sub = (a, b) => { if (!s.includes(a)) throw new Error('bot patch no longer fits ' + f + ': ' + a); s = s.replace(a, b); };
   if (f === '/js/game/start.js') { sub('lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));', ''); sub('updateWater();', ''); sub('updateScenery();', ''); sub('updateHud(dt);', ''); }
   if (f === '/js/game/combat.js') sub("st.hp-=d;souls.onHurt(d);", "globalThis.__hurt?.(d,src);st.hp-=d;souls.onHurt(d);");
-  if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
-  if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, waves, shots }), start, think,');
-  if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, blobs, puddles, meteors, floor: () => floor }), start, think,');
+  if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
+  if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
+  if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');
   return s;
 };
@@ -40,7 +40,7 @@ const clock = () => { const raf = requestAnimationFrame.bind(window), pn = perfo
   window.__v = { go() { now = pn(); on = true; }, clearTimers() { timers = []; }, step(dt) { now += dt * 1000; const due = timers.filter(t => t.at <= now); timers = timers.filter(t => t.at > now); for (const t of due) t.f(); const f = q; q = []; for (const x of f) x(now); } }; };
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'], executablePath: process.env.BOT_CHROME || undefined }), results = [];
 const open = async (zone, seed) => {
-  const page = await browser.newPage({ viewport: { width: 640, height: 600 } }); page.on('pageerror', e => console.error('PAGE ERROR', zone, e.message)); await page.addInitScript(clock);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.on('pageerror', e => console.error('PAGE ERROR', zone, e.message)); await page.addInitScript(clock);
   await page.goto(`${base}/index.html?play&zone=${zone}&seed=${seed}`); await page.waitForFunction(() => globalThis.tfRun && !document.getElementById('load'), null, { timeout: 240000 });
   await page.evaluate(d => { window.__dbg = d; __v.go(); return new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); }, process.argv.includes('--debug')); await new Promise(r => setTimeout(r, 300));
   return page; };

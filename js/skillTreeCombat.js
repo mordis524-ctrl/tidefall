@@ -47,7 +47,7 @@ export function createTreeCombat(c) {
 
   function tickBleeds(dt) {
     for (const e of enemies) {
-      const b = e.bleed; if (!b || e.dead) continue;
+      const b = e.bleed; if (!b || e.dead || e.dying) continue;
       b.t -= dt; b.acc += b.dps * dt; b.tick -= dt;
       if (b.tick <= 0 || b.t <= 0) {
         b.tick = .5;

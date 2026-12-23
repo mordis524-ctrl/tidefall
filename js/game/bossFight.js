@@ -14,13 +14,14 @@ import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
 import { markBossBeaten } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
+import { BRAINS, G, bossScene, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
   hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
 
 const teles=[],tides=[],lamps=stageLamps(scene);   // NEW LOOKS: lamps dim while a tall boss stands in them
 export const bossType=()=>ZONE.boss||'captain';
 const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'The tide rises!',tide:'Tide incoming! Dodge (Space) through the waves',...e.def.bossText});
-export function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
+// quiet = no entrance (CO-OP: a friend who comes back into the fight)
+export function spawnBoss(quiet){makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
   G.boss.fg.visible=false;G.boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
   if(G.boss.mdl&&G.boss.def.sculpt){const held=n=>G.boss.mdl.body.getObjectByName(n);   // NEW LOOKS: right size already, weapons in hand (js/data/newLooks.js)
     G.boss.anchor=held('prop_anchor')||null;const core=held('head_hammer');if(core)G.boss.mace={mace:{userData:{core}}};}
@@ -32,8 +33,8 @@ export function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],Z
   BRAINS[G.boss.type]?.start?.(G.boss);
   {const at=BOSS_KITS[G.boss.type]?.phases.at||[.5,.25];$('bossBar').querySelectorAll('b').forEach((m,i)=>{m.style.left=(at[i]*100)+'%';});}   // phase marks on the health bar
   $('bossBar').querySelector('.nm').textContent=G.boss.def.name;$('bossBar').style.display='block';
-  if(!ZONE.openVale)banner(bossText(G.boss).rise); // OPENWORLD: the boss bar leaves Orison visible
-  G.shake=.4;$('wave').textContent='Boss';}
+  if(quiet!==true&&bossScene.enter(G.boss));else{sfx('boss');if(!ZONE.openVale)banner(bossText(G.boss).rise); // OPENWORLD: the boss bar leaves Orison visible
+  G.shake=.4;}$('wave').textContent='Boss';}
 function teleCircle(x,z,r,time){sfx('telegraph');const grp=new THREE.Group();
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.35,.25),transparent:true,opacity:.28,depthWrite:false,toneMapped:false}));
   const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,.3),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
@@ -86,5 +87,5 @@ export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
   setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
 // TRAVEL: retire the temporary victory portal when a run resets.
-export function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
+export function resetBoss(){bossScene.clear();for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});

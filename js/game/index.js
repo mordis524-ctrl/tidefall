@@ -7,7 +7,10 @@ export * from './enemyShapes.js';     // Enemy bodies built in code
 export * from './enemySpawn.js';      // Making enemies
 export * from './bossFight.js';       // Boss arrival, the old generic boss moves, danger circles, tides, boss death and reset
 export * from './effects.js';         // Small shared effects
+export * from './inView.js';          // What a hero can see: no attack starts off screen, no blow without a warning
 export * from './hitReact.js';         // Hits that land: flash, lean, camera, interrupts
+export * from './bossScene.js';        // The boss door, entrances and death scenes
+export * from './offScreen.js';       // Marks on the edge of the picture for danger outside it
 export * from './bossBrains.js';      // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType])
 export * from './rarities.js';        // Fire looks, elites, rares and souls
 export * from './dungeon.js';         // Dungeon runs

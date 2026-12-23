@@ -1,0 +1,82 @@
+// THE FORGE TYRANT. Entrance: he is at his anvil with his back to you, hammering. He stops, turns, and brings the hammer down on the
+// floor: every tile lights in a wave that runs out from him. Death: his fire is spent. He raises the hammer once more, the furnace in
+// his chest flares, then goes out, and he cools to black iron from the feet up. He stays standing: a statue with one last ember.
+import { pieces } from './shards.js';
+
+const HOT = [2.6, 1.15, .28];
+
+function anvil(S) {
+  const { THREE } = S, g = new THREE.Group(), t = c => new THREE.MeshToonMaterial({ color: c }), iron = t('#5b4a66'), top = t('#8d7486'), wood = t('#7a3b28');
+  const box = (m, w, h, d, y, x = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; g.add(o); return o; };
+  const stump = new THREE.Mesh(new THREE.CylinderGeometry(.95, 1.1, .9, 9), wood); stump.position.y = .45; g.add(stump);
+  box(iron, 1.9, .3, 1.05, 1.02); box(iron, .95, .5, .62, 1.36); box(top, 2.3, .46, .98, 1.8); const horn = new THREE.Mesh(new THREE.ConeGeometry(.4, 1.25, 7).rotateZ(Math.PI / 2), top); horn.position.set(-1.72, 1.84, 0); g.add(horn);
+  const work = new THREE.Mesh(new THREE.BoxGeometry(1.35, .16, .34), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.1, .3), toneMapped: false })); work.position.y = 2.1; g.add(work); g.userData.work = work;
+  for (const o of [...g.children]) if (o !== work) { const k = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ color: '#1a0a12', side: THREE.BackSide })); k.position.copy(o.position); k.scale.setScalar(1.05); g.add(k); }
+  return g;
+}
+
+export function enter(S) {
+  const { THREE, sat, smooth, e } = S, first = S.first, hot = new THREE.Color(...HOT), hit = 3.2, face = S.toHero(), F = S.floor();
+  const block = S.add(anvil(S)); block.position.set(S.at.x + .1, S.y0, S.at.z - 2.75); block.rotation.y = .1;
+  const strike = n => () => { const y = S.y0 + 2.2; S.sfx('anvil', { volume: .8 + n * .12 }); S.shake(.14 + n * .05); for (let i = 0; i < 2; i++) S.burst(S.at.x + .1, y, S.at.z - 2.6, hot, 18 + n * 6); block.userData.work.material.color.setRGB(3.2, 2, .9); };
+  const at = [.4, 1.05, 1.7];
+  // the wave of light over the floor: each tile lights when the ring reaches it, for a moment
+  function wave() {
+    const t0 = F.now(); S.sfx('forgeWave'); F.tiles.forEach((k, i) => { const d = Math.hypot(k.x - S.at.x, k.z - S.at.z - 2); F.glow(i, t0 + d * .034, .34 + d * .012); });
+    S.shake(.8); S.sfx('slam', { big: true, echo: .5, duck: 1 }); S.burst(S.at.x, S.y0 + .5, S.at.z + 3, hot, 46); S.ring(S.at.x, S.at.z + 2.6, .5, 12, new THREE.Color(2.2, .8, .2), .8, S.y0 + .2);
+  }
+  if (first) S.cue('melee', at[0]); else S.cue('E', hit - 3);
+  return {
+    camera: [
+      [0, [6.6, 2.3, .9], [-.3, 2.5, -1.7]], [1.95, [5.6, 1.9, 2.2], [-.2, 2.6, -1.4]], [2.6, [1.9, 1.4, 7.4], [0, 3.1, 0]],
+      [3.2, [2.2, 1.25, 8.6], [0, 2.8, 0]], [3.8, [1.9, 2.3, 11.4], [0, 2.4, 1]], [4.6, [1.7, 2.1, 10.8], [0, 2.6, .6]],
+    ],
+    events: [
+      [at[0], strike(0)], [at[0] + .1, () => S.cue('melee', at[1] - at[0] - .1)], [at[1], strike(1)], [at[1] + .1, () => S.cue('melee', at[2] - at[1] - .1)], [at[2], strike(2)],
+      [2.12, () => { S.cue(null); S.sfx('heatUp'); }],
+      [2.55, () => S.cue('E', hit - 2.55)],
+      [hit, wave], [hit + .5, () => S.cue('roar', .5)],
+    ],
+    update(t, dt) {
+      const w = block.userData.work.material.color; w.lerp(new THREE.Color(2.1, .85, .2), Math.min(1, dt * 5));
+      const turn = first ? smooth((t - 2.05) / .6) : 1; S.put(0, first ? -.35 + .35 * turn : 0, 0, Math.PI + (face - Math.PI) * turn);
+      if (first && t > 3.4) block.position.y = S.y0 - 3 * smooth((t - 3.4) / .9);   // the anvil sinks into the floor: it must not stand in the fight
+      else if (!first) block.position.y = S.y0 - 6;
+    },
+    end() { S.put(0, 0, 0, face); S.cue(null); },
+  };
+}
+
+export function die(S) {
+  const { THREE, sat, smooth, e } = S, yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c], R = (a, b) => a + Math.random() * (b - a);
+  const cam = (side, up, out, lu) => { const [x, z] = at(side, out); return [[x, up, z], [0, lu, 0]]; };
+  const uni = { line: { value: -1 }, heart: { value: 1 }, flare: { value: 0 } }, made = [], was = [];
+  // his paint goes black below a glowing line that climbs; the fire parts (materials that glow) go dark with it
+  e.mdl.body.traverse(o => {
+    if (!o.isMesh || o.userData.ol || !o.material || o.material.isShaderMaterial || o.isInstancedMesh) return; const old = o.material, m = old.clone(), hook = old.onBeforeCompile, fire = /glow/.test(old.name); was.push([o, old]);
+    m.onBeforeCompile = (sh, r) => { hook?.call(m, sh, r); sh.uniforms.cLine = uni.line; sh.uniforms.cFlare = uni.flare;
+      sh.vertexShader = 'varying vec3 cW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n cW=(modelMatrix*vec4(transformed,1.)).xyz;');
+      sh.fragmentShader = 'varying vec3 cW; uniform float cLine,cFlare;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `float ce=cLine-cW.y+.22*sin(cW.x*6.+cW.z*4.)+.13*sin(cW.x*15.-cW.y*11.); float ck=smoothstep(0.,.3,ce); float cl=dot(outgoingLight,vec3(.3,.6,.1));
+        outgoingLight*=1.+cFlare*${fire ? '1.6' : '.35'}; outgoingLight=mix(outgoingLight,${fire ? 'vec3(.03,.015,.03)' : 'mix(vec3(.035,.025,.055),vec3(.3,.25,.36),smoothstep(.05,.7,cl))'},ck); outgoingLight+=vec3(2.2,.75,.12)*(1.-smoothstep(0.,.34,abs(ce-.1)))*step(-.24,ce);\n#include <opaque_fragment>`); };
+    m.customProgramCacheKey = () => 'bossCool' + fire + (old.customProgramCacheKey?.() || ''); o.material = m; made.push(m);
+  });
+  const ember = S.add(new THREE.Sprite(new THREE.SpriteMaterial({ color: new THREE.Color(2.2, .8, .2), map: S.glow, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false })));
+  const slag = pieces(S, Array.from({ length: 22 }, () => { const a = R(0, 6.3), r = R(.7, 1.7); return { x: S.at.x + Math.cos(a) * r, y: S.y0 + R(1, 4.4), z: S.at.z + Math.sin(a) * r, vx: Math.cos(a) * R(.3, 2), vy: R(0, 1.5), vz: Math.sin(a) * R(.3, 2), s: [R(.1, .26), R(.1, .24), R(.1, .26)], at: R(0, .9) }; }), ['#2b1f33', '#3b2a40', '#1c1422'], {});
+  return {
+    camera: [[0, ...cam(2.9, 1.5, 8.6, 2.9)], [1.4, ...cam(1.6, 1.3, 7.4, 3.1)], [2.3, ...cam(1.2, 1.3, 6.8, 3)], [3.9, ...cam(.9, 1.6, 6.5, 2.6)], [5.2, ...cam(.6, 1.7, 5.9, 2.35)]],
+    events: [
+      [.02, () => { S.sfx('bossFall'); S.shake(.4); S.burst(S.at.x, S.y0 + 2.6, S.at.z, new THREE.Color(...HOT), 34); S.cue(null); e.stun = .7; }],
+      [.75, () => { e.stun = 0; S.cue('R', 2.2); S.sfx('heatUp'); }],     // one more blow, and he never brings it down
+      [1.75, () => { S.sfx('fireOut'); S.shake(.35); S.burst(S.at.x, S.y0 + 3, S.at.z, new THREE.Color(...HOT), 40); S.play('steamBurst', 0, 0, { overrides: { duration: 2.4 } }); }],
+      [2.4, () => S.sfx('coolIron')], [3.5, () => { S.sfx('coolIron'); slag.go(); S.shake(.1); }],
+      [4.7, () => S.sfx('lampOut')],
+    ],
+    update(t, dt) {
+      e.stun = Math.max(0, e.stun - dt); S.put(0, 0, 0, yaw);
+      uni.flare.value = S.still() ? 0 : Math.max(0, Math.sin(sat((t - 1) / .95) * Math.PI)) ** 2; uni.line.value = S.y0 - .6 + 6.6 * smooth((t - 1.8) / 1.9);
+      e.mdl.mixer.timeScale = t < 1.5 ? 1 : Math.max(0, 1 - (t - 1.5) / .5);
+      const [x, z] = at(0, 1.25); ember.position.set(S.at.x + x, S.y0 + 1.85, S.at.z + z); const k = sat((t - 3.3) / .5) * (1 - smooth((t - 4.4) / .45)); ember.material.opacity = k * (.65 + .35 * Math.sin(t * 9)); ember.scale.setScalar(1.15 + .2 * Math.sin(t * 9)); slag.update(dt);
+    },
+    end() { e.mdl.mixer.timeScale = 1; for (const [o, m] of was) o.material = m; for (const m of made) m.dispose(); },
+  };
+}
