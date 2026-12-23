@@ -1,0 +1,64 @@
+/* SAMPLES, LOOK 2: Storybook Charm. Ink on paper, gold on the corners. */
+.look2{--ink:#2a1626;--paper:#f8e6b8;font-family:Fraunces,serif;font-weight:700;color:var(--ink)}
+.look2 .corner{left:0;bottom:0;width:560px}.look2 .corner img{width:100%}.look2 .corner.right{left:auto;right:0;transform:scaleX(-1)}
+.look2 .ribbon img{position:absolute;inset:0;width:100%;height:100%}.look2 .ribbon.hurt{animation:l2shake .25s linear infinite}
+@keyframes l2shake{25%{translate:4px -3px}75%{translate:-4px 2px}}
+.look2 .hpNum{left:240px;width:560px;top:887px;text-align:center;font-size:32px;line-height:70px;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}.look2 .hpNum b{font-size:52px;color:#fff}
+.look2 .medal>.ring,.look2 .level>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.look2 .level i{position:absolute;inset:14% 14% 20%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#2aa39b,#0f5a68 75%)}
+.look2 .level b{position:absolute;inset:14% 14% 20%;display:grid;place-items:center;font:700 104px/1 Chorus,serif;color:#fff0c4;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;padding-right:8px}
+.look2 .vine{left:236px;top:990px}
+.look2 .vine .under{stroke:var(--ink);stroke-width:18}.look2 .vine .empty{stroke:#d9bd86;stroke-width:8}.look2 .vine .full{stroke:#3fd0c0;stroke-width:9}
+.look2 .sprout{fill:#d9bd86;stroke:var(--ink);stroke-width:4}.look2 .sprout.on{fill:#3fd0c0}
+.look2 .ab{cursor:pointer}.look2 .ab .face{left:19%;right:19%;top:14.6%;aspect-ratio:1;background:#14303c}.look2 .ab.small .face{left:18%;right:18%;top:12.5%}
+.look2 .wash{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#2a1626e8 var(--p,0deg),#0000 0)}
+.look2 .ab.wait .face>img{filter:sepia(.7) saturate(.7)}
+.look2 .cnt{position:absolute;left:0;right:0;top:14.6%;height:57%;display:grid;place-items:center;font-size:56px;color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+.look2 kbd{position:absolute;left:50%;bottom:2%;transform:translateX(-50%) rotate(-3deg);min-width:46px;padding:2px 10px 4px;text-align:center;font:700 32px/1.1 Fraunces,serif;color:var(--ink);background:var(--paper);border:4px solid var(--ink);border-radius:6px 14px 5px 12px/12px 5px 14px 6px}
+.look2 .small kbd{font-size:27px;bottom:-4%}
+.look2 .pots{position:absolute;right:6px;top:4px;font-size:42px;line-height:1;color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+.look2 .gold{display:flex;align-items:center;gap:12px;font-size:44px;line-height:1}
+.look2 .gold .ic{width:54px;height:54px;color:#ffd45e;--ic-halo:var(--ink)}
+.look2 .hud .gold{left:262px;top:806px;color:#ffe9a8;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+.look2 .boss>img{width:100%;height:100%}.look2 .boss>b{position:absolute;left:0;right:0;top:31px;text-align:center;font:700 56px/1 Chorus,serif}
+.look2 .stroke{position:absolute;left:92px;right:92px;top:97px;height:22px}
+.look2 .stroke i,.look2 .stroke u{position:absolute;inset:0;border-radius:40% 6% 30% 8%/60% 40% 70% 50%}.look2 .stroke i{background:#2a162633}.look2 .stroke u{background:linear-gradient(#0000 0 12%,#fff3 14% 22%,#0000 26% 64%,#0004 66% 74%,#0000 78%),linear-gradient(90deg,#2a1626,#7a1434 55%,#b8203c)}
+.look2 .stroke s{position:absolute;top:-6px;bottom:-6px;width:5px;background:#b67a1e;border-radius:3px}
+.look2 .map>img:first-child{position:absolute;inset:14% 14% 20%;width:72%;height:66%;object-fit:cover;border-radius:50%;filter:sepia(.55) brightness(1.15)}
+.look2 .map svg{position:absolute;left:42%;top:38%;width:16%}.look2 .map path{fill:#fff3cf;stroke:var(--ink);stroke-width:6;paint-order:stroke}
+/* the Bag */
+.look2 .painting{left:610px;top:248px}
+.look2 .ink path,.look2 .ink circle{fill:none;stroke:#2a1626;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.look2 .ink .dash{stroke-width:3;stroke-dasharray:2 11;opacity:.8}
+.look2 .gild path,.look2 .gild circle{fill:none;stroke:#a9691a;stroke-width:4.5;stroke-linecap:round}.look2 .gild .leaf{fill:#d99a32;stroke-width:3}
+.look2 .sheet .thing::before{content:'';position:absolute;inset:-4%;background:var(--c,#0000);border-radius:61% 39% 52% 48%/44% 59% 41% 56%;filter:url(#bleed);opacity:.92;box-shadow:inset 0 0 26px #fff7}
+.look2 .thing.item:nth-of-type(3n)::before{border-radius:42% 58% 45% 55%/57% 41% 59% 43%}.look2 .thing.item:nth-of-type(3n+1)::before{border-radius:54% 46% 60% 40%/50% 56% 44% 50%;rotate:18deg}
+.look2 .sheet .thing.weapon::before{inset:2%;opacity:.8}
+.look2 .sheet .thing.gem::before{opacity:.55;inset:-2%}
+.look2 .sheet .thing.empty::before{opacity:0}
+.look2 .sheet .thing.gem.empty::before{opacity:1;background:none;border:4px dashed #2a1626;filter:none;inset:8%;border-radius:50%;box-shadow:none}
+.look2 .sheet .thing.item.empty::before{opacity:.5;background:none;border:3px solid #2a162655;filter:none;box-shadow:none;inset:10%}
+.look2 .thing>.pic,.look2 .thing>.itemArt{transition:transform .2s;filter:drop-shadow(3px 5px 0 #2a162640)}
+.look2 .thing:hover>.pic,.look2 .thing:hover>.itemArt{transform:rotate(-7deg) scale(1.1)}
+.look2 .thing.ready::before{opacity:1!important;box-shadow:0 0 0 6px #2a1626!important}
+.look2 .title{left:206px;width:434px;top:182px;text-align:center;font:700 54px/1 Chorus,serif}
+.look2 .who{left:680px;width:560px;top:150px;text-align:center}.look2 .who b{display:block;font:700 82px/.95 Chorus,serif;padding-right:14px}.look2 .who span{font-size:31px}
+.look2 .stats{left:236px;top:704px;width:376px}.look2 .stats div{display:flex;align-items:baseline;gap:8px;font-size:31px;line-height:46px}.look2 .stats i{flex:1;border-bottom:4px dotted #2a162688;translate:0 -6px}.look2 .stats b{font-size:36px;color:#8c1734}
+.look2 .sheet .gold{left:1394px;top:872px;width:220px;justify-content:center;font-size:52px}.look2 .sheet .gold .ic{color:#d38a14;--ic-halo:#fff3cf;width:60px;height:60px}
+.look2 .tabs button{isolation:isolate;display:flex;align-items:center;justify-content:center;gap:8px;font-size:32px;color:#fff6dc;-webkit-text-stroke:7px #2a1626;paint-order:stroke fill;transition:translate .2s}
+.look2 .tabs .ic{width:42px;height:42px;color:#fff6dc;--ic-halo:var(--ink)}
+.look2 .tabs button::before{content:'';position:absolute;inset:-1px 0 -6px;border-radius:12px 12px 0 0;background:#1a1030;opacity:.42;transition:opacity .25s;z-index:-1}
+.look2 .tabs button:hover::before{opacity:.15}.look2 .tabs button[aria-selected=true]::before{opacity:0}
+.look2 .tabs button[aria-selected=true]{color:#fff3b8;font-size:40px;translate:0 -2px}
+.look2 .leaf3d{left:968px;top:128px;width:776px;height:898px;transform-origin:0 50%;transform-style:preserve-3d;display:none;z-index:20;pointer-events:none}
+.look2 .sheet{perspective:2600px}
+.look2 .turning .leaf3d,.look2.bag .turning .leaf3d{display:block;animation:l2turn .78s ease-in-out both}
+.look2 .leaf3d div{position:absolute;inset:0;backface-visibility:hidden;background:url(../../assets/art/samples/book.jpg) -968px -128px/1920px 1080px}.look2 .leaf3d .back{transform:rotateY(180deg);background-position:-176px -128px}
+@keyframes l2turn{to{transform:rotateY(-180deg)}}
+.look2 .turning .leaf3d{display:block}
+.look2 .sheet.turning .leaf3d{display:block;animation:l2turn .78s ease-in-out both}
+.look2 .card{padding:34px 40px 36px;font-size:30px;line-height:1.35;filter:drop-shadow(0 14px 12px #0006)}
+.look2 .card::before{content:'';position:absolute;inset:0;background:#fff1cb;clip-path:polygon(0 3%,7% 0,16% 2%,28% .5%,41% 2.4%,55% .6%,68% 2%,82% 0,94% 1.6%,100% 0,99% 14%,100% 30%,98.6% 47%,100% 63%,98.8% 80%,100% 97%,91% 99%,78% 97.6%,64% 100%,50% 98%,36% 99.6%,21% 98%,9% 100%,0 97.6%,1.2% 82%,0 66%,1.4% 50%,0 33%,1.2% 17%);box-shadow:inset 0 0 50px #c98f3a88}
+.look2 .card::after{content:'';position:absolute;right:-14px;top:-18px;width:66px;height:66px;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 0 4px var(--ink)}
+.look2 .cardIn{position:relative}.look2 .card h3{font:700 50px/1 Chorus,serif}.look2 .card h4{font-size:28px;color:#7a4a12}.look2 .card b{font-size:36px;color:#8c1734}
+.look2 .card .gems i{box-shadow:0 0 0 4px var(--ink)}.look2 .card .ic{color:inherit}.look2 .up{color:#17663a}.look2 .dn{color:#a51d36}
