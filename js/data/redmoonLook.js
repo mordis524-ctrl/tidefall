@@ -14,3 +14,13 @@ export const REDMOON_LOOK = {
   verge: { main:'#2f5f5a', accent:'#7fa855', glow:'#ffd08a', intensity:.14 },
   pieces: {},
 };
+// ROOMS: light for the cut-away rooms. The walls of a room cast no shadow (their node is called `shell`), and the sun stands to the
+// south-west behind the camera (`from`), so the tall north wall is lit. `lamp` = strength of the baked lantern light in there.
+const room = (o) => ({ ...REDMOON_LOOK, bloom:.3, ao:.5, rays:0, wind:.3, ...o });
+export const ROOM_LOOKS = {
+  local13_hall: room({ from:[-.35,.86,.42], lamp:1.5,
+    sky:{ top:'#04122e', mid:'#062448', horizon:'#0a3a5c', bottom:'#04122e', sunCol:'#1a6a80' }, fog:{ color:'#06203c', density:.006 },
+    sun:{ color:'#ffdcb4', strength:1.7, softness:3 }, fill:{ sky:'#a8d4e0', ground:'#7a6a90', strength:1.3, bounce:'#ffc48c', intensity:.9 },
+    grade:{ shadows:'#1c4a86', highlights:'#ffd8a0', saturation:1.08, contrast:1.05 },
+    surface:{ main:'#4a7a92', accent:'#ffd29a', glow:'#7ff0dc', intensity:.12 } }),
+};
