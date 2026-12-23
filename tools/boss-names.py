@@ -10,12 +10,12 @@ NAMES={'captain':(F+'samples/chorus.woff','The Drowned Captain','swash',2),
  'iceTroll':(F+'Fraunces_700Bold.ttf','THE FROST TROLL','carved',9),
  'emberTyrant':(F+'samples/bitter-800.woff','THE FORGE TYRANT','forged',9),
  'tollkeeper':(F+'Fraunces_700Bold.ttf','THE TOLLKEEPER','swash',7)}
-# a letter that is drawn, not written: the O of the Tollkeeper is his bell, with its crown, its lip and the clapper under it
+# a letter that is drawn, not written: in the O of the Tollkeeper hangs his bell, with its lip and the clapper under it
 def bell():
-    R=[(50,2),(46,-8),(36,-22),(31,-40),(28,-60),(24,-74),(14,-84),(5,-87)];body=[(50+x,y) for x,y in R]+[(50-x,y) for x,y in reversed(R)]
+    k,cx,y0=.60,54,-24;R=[(50,2),(46,-8),(36,-22),(31,-40),(28,-60),(24,-74),(14,-84),(5,-87)];body=[(cx+x*k,y0+y*k) for x,y in R]+[(cx-x*k,y0+y*k) for x,y in reversed(R)]
     o=lambda cx,cy,rx,ry,n=18,back=False:[(cx+rx*math.sin(i/n*6.2832*(-1 if back else 1)),cy-ry*math.cos(i/n*6.2832)) for i in range(n)]
-    return [body,o(50,9,9,8),o(50,-95,13,11),o(50,-96,6,5,14,True)]
-DRAWN={('tollkeeper','O'):(bell,100)}
+    return [o(cx,-49,55,56,48),o(cx,-49,42.5,45,48,True),body,o(cx,y0+7,6.5,6)]
+DRAWN={('tollkeeper','O'):(bell,108)}
 def flat(font,ch,steps):
     gs=font.getGlyphSet();n=font.getBestCmap()[ord(ch)];p=DecomposingRecordingPen(gs);gs[n].draw(p);out=[];cur=[]
     q=lambda a,b,c,t:tuple((1-t)**2*a[i]+2*t*(1-t)*b[i]+t*t*c[i] for i in (0,1))

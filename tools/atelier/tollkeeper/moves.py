@@ -124,7 +124,7 @@ def rise():       # the entrance: up out of the water, then one blow on his own 
         (4.4, dict(hip=(0, -.05, 0), hipR=(0, -1, 0), spine=(0, -8, 0), head=(0, 0, 0), RH=(-.70, 1.04, .14), C=(-.84, .10, .40), rattle=(.15,), LH=(.62, 1.08, .22))),
         (5.2, R())], 5.2)
 
-def fall():       # the end: he kneels, lifts the clapper once more and rings for himself. The bell breaks along its crack
+def fall():       # the end: he kneels, lifts the clapper once more and rings for himself. The bell breaks along its crack, and he looks up after the light
     K = dict(KNEEL)
     return bake([(0, R(hip=(0, -.04, -.08), spine=(10, -14, 6), head=(-10, -16, 10), RH=(-.62, 1.0, .10), C=(-.6, -.7, .2), LH=(.62, 1.14, .16), rattle=(.8,))),
         (.75, R(**K, spine=(0, 26, 0), head=(0, 18, 4), RH=(-.50, .80, .26), C=(-.62, -.74, .10), LH=(.38, .84, .40), rattle=(.2,), Lg=(.7,))),
@@ -134,9 +134,9 @@ def fall():       # the end: he kneels, lifts the clapper once more and rings fo
         (2.42, dict(hipR=(-6, 4, 0), spine=(-6, -2, 0), head=(6, -4, -6), RH=(-.55, .72, .13), C=(.38, .92, -.08), up=(.23,), Re=(-1, -.6, -.4), rattle=(0,), bell=(0,))),
         (2.50, dict(spine=(0, -8, 0), head=(0, -8, 8), RH=(-.62, .72, .18), C=(-.25, .94, .10), rattle=(1.7,), bell=(1.5,), LH=(.60, .90, .22))),
         (3.05, dict(hip=(0, -.40, -.02), hipR=(0, 6, 0), spine=(0, -8, 0), head=(0, -8, 0), RH=(-.66, .70, .12), C=(-.82, .20, .30), rattle=(.7,), bell=(4,), LH=(.62, .86, .22), LD=(-.2, .9, .3), Lg=(0,))),
-        (3.45, dict(spine=(0, 0, 0), head=(0, 2, 0), rattle=(.1,), bell=(30,), RH=(-.60, .66, .20), C=(-.70, -.40, .50))),
-        (4.10, dict(hipR=(0, 14, 0), spine=(0, 22, 0), head=(0, 10, 0), RH=(-.50, .62, .28), C=(-.50, -.55, .66), LH=(.46, .66, .30), rattle=(0,), bell=(44,))),
-        (5.0, dict(hip=(0, -.43, -.02), hipR=(0, 16, 0), spine=(0, 26, 0), head=(0, 14, 0), RH=(-.48, .58, .30), C=(-.50, -.50, .70), LH=(.44, .62, .30), bell=(46,))),
+        (3.45, dict(spine=(0, 0, 0), head=(0, 2, 0), rattle=(.1,), bell=(17,), RH=(-.60, .66, .20), C=(-.70, -.40, .50))),
+        (4.10, dict(hipR=(0, 5, 0), spine=(0, -4, 0), head=(0, -12, 0), RH=(-.50, .62, .28), C=(-.50, -.55, .66), LH=(.46, .66, .30), rattle=(0,), bell=(23,))),
+        (5.0, dict(hip=(0, -.43, -.02), hipR=(0, 7, 0), spine=(0, -3, 0), head=(0, -14, 3), RH=(-.48, .58, .30), C=(-.50, -.50, .70), LH=(.44, .62, .30), bell=(24,))),
         (6.0, dict(hip=(0, -.43, -.02)))], 6.0)
 
 ALL = dict(idle=idle, walk=walk, strike1=strike1, strike2=strike2, strike3=strike3, slam=slam, toll=toll, chain=chain, tug=tug, bells=bells, stunned=stunned, bow=bow, rise=rise, fall=fall)

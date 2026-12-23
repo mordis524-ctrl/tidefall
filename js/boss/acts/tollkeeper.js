@@ -11,23 +11,24 @@ function soul(S) {
   const T = S.THREE, mk = (c, o) => S.add(new T.Sprite(new T.SpriteMaterial({ color: new T.Color(...c), map: S.glow, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))), halo = mk([.05, .62, .55]), core = mk([.75, 1.15, 1.05]); halo.renderOrder = core.renderOrder = 7;
   return { set(p, size, a) { halo.position.copy(p); core.position.copy(p); halo.scale.setScalar(size * 2.6); core.scale.setScalar(size * .8); halo.material.opacity = a * .75; core.material.opacity = a; } };
 }
-// broad drops that run off him while he rises
-function streams(S, n = 46) {
-  const T = S.THREE, m = S.add(new T.InstancedMesh(new T.SphereGeometry(.07, 6, 5).scale(1, 2.6, 1), new T.MeshBasicMaterial({ color: new T.Color(.42, .95, .92), transparent: true, opacity: .85 }), n)), q = new T.Object3D(); m.frustumCulled = false;
-  return t0 => t => { for (let i = 0; i < n; i++) { const a = i * 2.4, r = .5 + (i % 7) * .17, u = ((t * 1.25 + i * .37) % 1), on = t > t0 && t < t0 + 2.1 ? 1 - Math.max(0, t - t0 - 1.5) / .6 : 0; q.position.set(S.at.x + Math.sin(a) * r, S.y0 + Math.max(0, S.e.lift + 4.9 - (i % 5) * .55 - 4.6 * u * u), S.at.z + Math.cos(a) * r); q.scale.setScalar(on * (q.position.y > S.y0 + .02 ? 1 : 0)); q.updateMatrix(); m.setMatrixAt(i, q.matrix); } m.instanceMatrix.needsUpdate = true; };
+// water that runs off him while he rises: thin streaks that stretch as they fall
+function streams(S, n = 130) {
+  const T = S.THREE, m = S.add(new T.InstancedMesh(new T.SphereGeometry(.026, 5, 4), new T.MeshBasicMaterial({ color: new T.Color(.10, .62, .66), transparent: true, opacity: .8, depthWrite: false }), n)), q = new T.Object3D(); m.frustumCulled = false;
+  return t0 => t => { for (let i = 0; i < n; i++) { const a = i * 2.4, r = .34 + (i % 11) * .085, u = ((t * 1.45 + i * .37) % 1), on = t > t0 && t < t0 + 2.1 ? 1 - Math.max(0, t - t0 - 1.4) / .7 : 0; q.position.set(S.at.x + Math.sin(a) * r, S.y0 + Math.max(0, S.e.lift + 4.9 - (i % 9) * .48 - 4.4 * u * u), S.at.z + Math.cos(a) * r); q.scale.setScalar(on * (.6 + (i % 4) * .3) * (q.position.y > S.y0 + .02 ? 1 : 0)); q.scale.y *= 3 + 7 * u; q.updateMatrix(); m.setMatrixAt(i, q.matrix); } m.instanceMatrix.needsUpdate = true; };
 }
 
 export function enter(S) {
-  const { THREE, sat, smooth, ease } = S, yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
-  const cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; };
+  // the camera stays between him and the hero, however big the room is
+  const { THREE, sat, smooth, ease } = S, yaw = S.toHero(), far = Math.max(6.5, Math.hypot(S.hero.x - S.at.x, S.hero.z - S.at.z) - .8), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
+  const cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, Math.min(out, far)), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; };
   const P = pool(S, 5.2), wet = streams(S)(1.05); P.m.position.set(S.at.x, S.y0 + .06, S.at.z); if (S.first) S.cue('rise', 3.28); else S.cue('riseLate');
   const splash = (n, y = .3) => S.burst(S.at.x, S.y0 + y, S.at.z, new THREE.Color(...SEA), n);
   return {
     camera: [
       [0, ...cam(1.9, .75, 3.7, .1, .62, 0)], [1.0, ...cam(1.0, .62, 2.9, 0, .72, 0)],
       [1.12, ...cam(1.05, .66, 3.1, 0, .85, 0)], [2.3, ...cam(2.1, 1.25, 8.4, 0, 3.0, 0)],
-      [2.9, ...cam(1.0, 1.5, 9.2, -.35, 3.35, 0)], [3.28, ...cam(.75, 1.6, 8.9, -.35, 3.5, 0)],
-      [3.45, ...cam(.75, 1.6, 9.5, -.35, 3.4, 0)], [5.4, ...cam(.1, 1.9, 10.6, -.4, 3.2, 0)],
+      [2.9, ...cam(1.6, 1.4, 9.0, -.35, 3.2, 0)], [3.28, ...cam(1.35, 1.5, 8.7, -.35, 3.3, 0)],
+      [3.45, ...cam(1.35, 1.5, 9.2, -.35, 3.15, 0)], [5.4, ...cam(.7, 1.5, 9.8, -.35, 3.15, 0)],
     ],
     events: [
       [.1, () => S.sfx('bellDraw')], [1.02, () => { S.sfx('bellGrip'); S.shake(.18); splash(26); }], [1.5, () => splash(30, .6)], [2.0, () => { S.sfx('chainLift'); splash(20, 1); }],
@@ -53,11 +54,11 @@ export function die(S) {
   return {
     camera: [
       [0, ...cam(2.6, 1.7, 8.2, 0, 2.8, 0)], [.9, ...cam(1.7, 1.7, 7.4, 0, 2.5, 0)], [2.3, ...cam(.5, 1.9, 6.4, -.3, 3.0, 0)], [2.42, ...cam(.45, 1.9, 6.2, -.3, 3.05, 0)],
-      [3.3, ...cam(.3, 2.9, 5.6, 0, 3.0, 0)], [4.2, ...cam(-.2, 3.3, 5.8, 0, 3.3, 0)], [6, ...cam(-.5, 2.6, 8, 0, 2.6, 0)],
+      [3.3, ...cam(.3, 2.9, 5.6, 0, 3.0, 0)], [4.2, ...cam(-.2, 3.0, 6.4, 0, 3.6, 0)], [6, ...cam(-.5, 2.6, 8, 0, 2.6, 0)],
     ],
     events: [
       [.02, () => { S.sfx('bossFall'); S.shake(.35); splash(24); }], [.72, () => { S.sfx('land'); S.shake(.3); splash(34); }], [1.25, () => S.sfx('bellDraw')],
-      [2.42, () => { S.sfx('tollBell'); S.shake(.6); S.play('tollRing', 0, 0, { level: 2 }); }],
+      [2.42, () => { S.sfx('tollBell'); S.shake(.6); S.play('tollRing', 0, 0, { level: 2, overrides: { height: 3.7 } }); }],
       [3.02, () => { S.sfx('bellSplit'); S.shake(.45); S.burst(S.at.x, S.y0 + 4, S.at.z, new THREE.Color(.95, .75, .4), 26); S.burst(S.at.x, S.y0 + 4, S.at.z, new THREE.Color(...SEA), 30); free = true; }],
       [4.6, () => S.sfx('seaTake')], [5.1, () => S.sfx('lampOut')],
     ],
@@ -66,7 +67,7 @@ export function die(S) {
       skin.force(t < 1.2 ? .3 : t < 2.42 ? .3 + 1.0 * ((t - 1.2) / 1.22) ** 2 : t < 3.02 ? 1.3 : 1.3 * (1 - smooth((t - 3.1) / 1.5)));
       const k = sat((t - 4.55) / 1.35); S.put(0, 0, -5.2 * k * k, yaw);
       if (!free) { light.set(inBell(), 1, 0); from.copy(here); }
-      else { const u = t - 3.02, out = 1 - smooth((t - 5) / .55); from.lerp(inBell(), u < .5 ? 1 : 0); const rise = 1.7 * smooth((u - .35) / 1.5); here.set(from.x + .16 * Math.sin(u * 2.4) * sat(u), from.y + rise + .06 * Math.sin(u * 5), from.z); light.set(here, (.75 + .1 * Math.sin(u * 7)) * (1 - .5 * (1 - out)), ease(u / .25) * out); }
+      else { const u = t - 3.02, out = 1 - smooth((t - 5) / .55); from.lerp(inBell(), u < .5 ? 1 : 0); const rise = 1.05 * smooth((u - .35) / 1.5); here.set(from.x + .16 * Math.sin(u * 2.4) * sat(u), from.y + rise + .06 * Math.sin(u * 5), from.z); light.set(here, (.75 + .1 * Math.sin(u * 7)) * (1 - .5 * (1 - out)), ease(u / .25) * out); }
     },
     end() { skin.force(null); e.g.visible = false; e.lift = 0; },
   };
