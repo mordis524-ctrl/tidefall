@@ -10,7 +10,7 @@ if len(which)!=1:
 import grand as g
 from grand import *
 which=which[0];D=math.radians;rng.seed(31+ALL.index(which))
-LEMON=(1.45,1.42,.2);MOSS=(.42,.62,.3)
+LEMON=(1.45,1.42,.2);MOSS=(.2,.5,.14)
 def clump(c,r,n,col=(1,1,1),size=1.,f=0,low=.42,top=1.1,kind=1):
     """Leaf crown with its own hue: dark belly, lit top."""
     c=V(c);r=V(r)
@@ -44,7 +44,7 @@ if which=='vineyard_row':
         x=-1.95+3.9*(i+.5)/74;y=1.18+.42*sin(i*2.4)+rng.uniform(-.1,.1);z=.24*(1 if i%2 else -1)*rng.uniform(.4,1.1);k=.55+.5*(y-.75)/.95+(.08 if z>0 else 0);card((x,y,z),(rng.uniform(-.4,.4),.75,.9 if z>0 else -.6),rng.uniform(.55,.8),1,mul((1.2,1.12,.62) if i%5 else (1.6,.8,.45),k))
     for i in range(9):                                      # grapes, dusty violet, lit from behind
         x=-1.75+.44*i+rng.uniform(-.1,.1);y=.98+rng.uniform(-.12,.12);z=.3
-        for j,(a,b,c,r) in enumerate(((0,0,0,.075),(.08,-.02,.02,.07),(-.07,-.03,.03,.07),(.03,-.1,.05,.07),(-.02,-.17,.03,.06),(.01,-.23,.02,.045))):ball((x+a,y+b,z+c),r,'trim',5,3,mul((.5,.2,.62),1.15 if j%2 else .9))
+        for j,(a,b,c,r) in enumerate(((0,0,0,.075),(.08,-.02,.02,.07),(-.07,-.03,.03,.07),(.03,-.1,.05,.07),(-.02,-.17,.03,.06),(.01,-.23,.02,.045))):ball((x+a,y+b,z+c),r,'trim',5,3,mul((.21,.05,.4),1.3 if j%2 else .9))
     bush((-1.9,.2,.35),(.35,.3,.3),10,None,.9,.55)            # a rose at the end of each row, to catch sickness first
     deliver('vineyard_row',[[0,0,4,.7]],[0,1.6],None,dict(repeat=4),ao=1.2,rays=24)
 if which=='lemon_tree':
@@ -96,7 +96,7 @@ def crag(at,w,d,h,lean=(0,0),turn=0,top=.62,tilt=.5,tint=(.60,.72,1.3),cap=True,
         def down(i,q):a,b=rows[-1][i],rows[-2][i];l=(b-a).length;p=a+(b-a)*min(1,q/l);o=V((p.x-m.x,0,p.z-m.z)).normalized();return p+o*.17
         for i in range(n):
             k=(i+1)%n;u0,u1=T[i]+(m-T[i])*.1+V((0,.15,0)),T[k]+(m-T[k])*.1+V((0,.15,0));mid=(down(i,dr[i])+down(k,dr[k]))/2+V((0,-.16,0))
-            add('trim',[down(i,dr[i]),mid,down(k,dr[k]),u1,u0],None,mul((.42,.78,.36),rng.uniform(.8,1.)));add('trim',[u0,u1,m+V((0,.26,0))],None,(.62,1.1,.42))
+            add('trim',[down(i,dr[i]),mid,down(k,dr[k]),u1,u0],None,mul((.16,.5,.13),rng.uniform(.8,1.1)));add('trim',[u0,u1,m+V((0,.26,0))],None,(.28,.8,.2))
         for i in range(9):p=T[i%n]+(m-T[i%n])*rng.uniform(.1,.9)+V((0,.3,0));card(p,(rng.uniform(-.4,.4),.7,.6),rng.uniform(.38,.6),3 if i%3 else 1,mul((.82,.62,1.3) if i%3 else (1,1.05,.8),rng.uniform(.8,1.05)))
     return rows,m
 def stones(n,r0,r1):

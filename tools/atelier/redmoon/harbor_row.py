@@ -29,7 +29,7 @@ def hull(L,Wd,H,sheer,keel=-.5,n=12,mat='wood',tint=1.,inner=True,bands=(),th=.0
                 if inner and i>0:q=[P(a,i,s,1),P(b,i,s,1),P(b,i+1,s,1),P(a,i+1,s,1)];add('wood',q[::-1] if s>0 else q,(uv[::-1] if s>0 else uv),.75)
     for j in range(n):                                       # keel strip closes the bottom
         a,b=j/n,(j+1)/n
-    tr=[P(0,i,1) for i in range(5)]+[P(0,i,-1) for i in range(4,0,-1)];add(bands[2][0] if bands else mat,tr,None,(bands[2][1] if bands else tint) or tint)
+    tr=[P(0,i,1) for i in range(5)]+[P(0,i,-1) for i in range(4,0,-1)];add(bands[3][0] if bands else mat,tr,None,(bands[3][1] if bands else tint) or tint)
     if inner:tr=[(p[0]+th,p[1],p[2]*.93) for p in tr];add('wood',tr[::-1],None,.7)
     return sec,P
 if which=='quay_wall':
@@ -57,7 +57,7 @@ if which=='pier_post':
     for i in range(9):a=i*2.4;ball((.22*sin(a),-1.5+.1*(i%4),.22*cos(a)),.055,'trim',5,3,1.15)
     deliver('pier_post',[[0,0,.5,.5]],[0,1],None,dict(water=-1.6),ao=1,rays=24,ground=False)
 if which=='fishing_boat':
-    sec,P=hull(5.4,2.1,.75,.42,-.42,12,bands=(('wood',.75),('trim',(.16,.52,.56)),('trim',(.2,.66,.68)),('trim',1.02)))
+    sec,P=hull(5.4,2.1,.75,.42,-.42,12,bands=(('wood',.75),('trim',(.015,.16,.2)),('trim',1.02),('trim',(.02,.3,.36))))
     for s in(1,-1):sweep([(*P(j/12,4,s),.075) for j in range(13)],'wood',5,1.15)
     # floorboards, two benches, a little cabin with a round window, mast and patched sail furled in red
     fl=[P(j/8,1,1) for j in range(0,8)];
@@ -71,7 +71,7 @@ if which=='fishing_boat':
     sweep([(.45,-.1,0,.085),(.42,1.8,0,.075),(.34,3.5,0,.05)],'wood',6,1.1);ball((.34,3.56,0),.09,'brass',7,4)
     sweep([(.4,2.25,0,.045),(-1.7,2.65,.0,.035)],'wood',5,1.1)
     R=[(.34,2.2,0,.13),(-.2,2.28,.02,.19),(-.75,2.4,0,.17),(-1.3,2.5,.02,.15),(-1.68,2.58,0,.05)];sweep(R,'cloth',7,1.05)
-    for t in(-.1,-.6,-1.1):lathe([(.18,-.03),(.215,0),(.18,.03)],'trim',7,(t,2.3-.19*t*.9-.0,0))
+    for t in(-.1,-.6,-1.1):k_=float(np.interp(-t,[-.34,.2,.75,1.3],[.13,.19,.17,.15]));sweep([(t-.05,2.3-.19*t-.01,0,k_*1.12),(t+.05,2.3-.19*t-.03,0,k_*1.12)],'rope',7,1.)
     lamp((1.05,1.5,0),.95,1.2,radius=4.5);sweep([(.4,2.95,0,.04),(.8,3.05,0,.035),(1.05,2.85,0,.03),(1.05,2.45,0,.02)],'iron',4,2.2)
     ball((-2.1,.28,.3),.24,'brass',8,5,(1.1,.75,.6));ropecoil(1.75,.12,0,.3,2,.045)
     for i in range(7):ball((-1.05+.13*(i%3)+.05*i,.12+.06*(i//3),-.62+.09*(i%2)),.1,'trim',6,4,(.75,.95,1.1),(1.9,.6,.8))
@@ -152,14 +152,21 @@ if which=='harbor_crane':
     lamp(bracket((1.0,5.1,.5),(.9,0,.6),.9),1.1,1.3,radius=6);bush((-1.7,.25,1.0),(.6,.5,.5),18,None,.6,.7)
     deliver('harbor_crane',[[0,0,3.3,3.3]],[0,2.6],{'work':(8,{('wheel','rotation'):lambda t:(0,0,tau*t),('hook','rotation'):lambda t:(.03*sin(tau*2*t),0,.05*sin(tau*2*t+.8))},6,True)},dict(reach=[3.6,0]),ao=1.8,rays=20)
 if which=='net_pile':
-    for i in range(3):r=1.0-.27*i;ball((.1*i,.13+.24*i,-.05*i),r,'trim',11,4,(.55,.75,.78),(1.,.26/r*1.0,.8))
-    for i in range(16):
-        a=i*2.4;r=1.02-.045*i;h=.12+.045*i;sweep([(r*sin(a+q)*1.03,h+.13*sin(q*2.2+i),r*.84*cos(a+q),.03) for q in np.linspace(0,1.7,6)],'rope' if i%5==0 else 'iron',4,1. if i%5==0 else 3.6,False)
-    for x,y,z,c in((.75,.3,.55,1.),(-.6,.5,.45,.9),(.15,.8,.3,1.1),(-.95,.18,.3,1.),(.95,.16,-.1,.95)):lathe([(.0,-.12),(.12,-.09),(.16,0),(.12,.09),(0,.12)],'cloth',8,(x,y,z),tint=c)
-    for i in range(5):a=i*1.3+.4;ball((1.25*sin(a),.07,.95*cos(a)),.09,'trim',6,4,(.7,.95,1.15),(2.,.6,.8))
+    # a heap of net: one soft lumpy dome in deep sea green, with the mesh laid over it both ways
+    def S(a,q,o=0.):
+        r=(1.12+.13*sin(3*a+.6)+.07*sin(5*a))*q;h=.98*(1-q**2.1)*(1+.12*sin(2*a+1.)*q)+.09*sin(4*a+q*5)*q*(1-q)*3;return V((r*sin(a)*(1+o),max(.0,h)+o*.8,r*.86*cos(a)*(1+o)))
+    n=16;m=6
+    for i in range(n):
+        for j in range(m):
+            a,b=tau*i/n,tau*(i+1)/n;q0,q1=1-j/m,1-(j+1)/m;Q=[S(a,q0),S(b,q0),S(b,q1),S(a,q1)];Q=Q if j<m-1 else Q[:3];add('trim',Q,None,mul((.035,.13,.14),rng.uniform(.8,1.25)))
+    for d in(1,-1):
+        for i in range(13):sweep([(*S(tau*i/13+d*1.25*(1-q),q,.03),.024) for q in np.linspace(1.03,.12,8)],'trim',3,(.3,.5,.42) if i%4 else (.55,.42,.2),False)
+    rope([tuple(S(.55+2.2*t,.97-.45*t+.05*sin(t*9),.07)) for t in np.linspace(0,1,9)],.05,5,2)
+    for x,y,z,c in((.72,.62,.45,1.),(-.55,.78,.42,1.),(.12,.72,.72,1.),(-1.05,.35,.35,1.),(1.12,.25,.1,1.)):lathe([(.0,-.12),(.12,-.09),(.16,0),(.12,.09),(0,.12)],'cloth',8,(x,y,z),tint=c)
+    for i in range(5):a=i*1.3+.4;ball((1.4*sin(a),.07,1.12*cos(a)),.09,'trim',6,4,(.35,.6,.85),(2.,.6,.8));lathe([(.0,-.02),(.07,0),(.0,.02)],'trim',3,(1.4*sin(a)-.2,.07,1.12*cos(a)),tint=(.35,.6,.85))
     box((-1.15,0,-.35),(.62,.5,.5),'wood',.4,.04);rope([(.5,.25,.8),(1.0,.05,1.0),(1.4,.05,.7),(1.7,.05,.95)],.05,5,3,fray=True)
     # someone's supper guest: a starfish asleep on top
-    for i in range(5):a=tau*i/5;sweep([(.12,.83,-.05,.1),(.12+.17*sin(a),.84,-.05+.17*cos(a),.075),(.12+.33*sin(a),.79,-.05+.33*cos(a),.02)],'cloth',5,1.5)
+    for i in range(5):a=tau*i/5;sweep([(.02,1.06,.02,.1),(.02+.17*sin(a),1.05,.02+.17*cos(a),.075),(.02+.33*sin(a),.96,.02+.33*cos(a),.02)],'cloth',5,1.5)
     deliver('net_pile',[[0,0,2.0,1.7]],[0,1.5],None,None,ao=1,rays=24)
 if which=='breakwater_end':
     for i in range(46):
