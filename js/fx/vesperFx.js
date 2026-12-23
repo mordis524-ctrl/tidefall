@@ -83,7 +83,7 @@ function vesperBars({ group, s }) {
 }
 
 function vesperLatch({ group, s }) {
-  const H = s.height, m = glassPlane(H * 1.5, H * 1.35, `vec2 q=(p-vec2(0.,${(H * .52).toFixed(2)}))/${(H * .52).toFixed(2)}; float grow=.35+.75*(1.-pow(1.-k,3.)), d=keyhole(q/grow)*grow; float core=smoothstep(.04,-.05,d), rimm=smoothstep(.20,.0,abs(d)); c=mix(mix(g_mint,g_light,.5),g_light*1.05,core); a=(core*.9+rimm*.5+.35*smoothstep(.55,.0,d))*(1.-smoothstep(.25,1.,k));`, {}, { order: 7 }); group.add(m); m.position.z = 1.3;
+  const H = s.height, m = glassPlane(H * 1.5, H * 1.35, `vec2 q=(p-vec2(0.,${(H * .52).toFixed(2)}))/${(H * .52).toFixed(2)}; float grow=.35+.75*(1.-pow(1.-k,3.)), d=keyhole(q/grow)*grow; float core=smoothstep(.04,-.05,d), rimm=smoothstep(.10,.0,abs(d)); c=mix(g_mint,g_light*.95,rimm); a=(core*.42+rimm*.85+.22*smoothstep(.5,.0,d))*(1.-smoothstep(.2,1.,k));`, {}, { order: 7 }); group.add(m); m.position.z = 1.3;
   const ring = flat(group, s.radius, `float r=length(p)/${s.radius.toFixed(2)}, e=1.-pow(1.-k,2.2), d=abs(r-e*.96), w=.05*(1.-k)+.008; float notch=step(.35,fract(atan(p.x,p.y)*3.8197)); c=mix(g_mint,g_light,smoothstep(w,.0,d)); a=smoothstep(w,w*.4,d)*(.55+.45*notch)*(1.-k*k);`, {}, 4, .2);
   const fly = shards(group, 26, .22, s.duration, (i, rnd) => { const a = (rnd() - .5) * 2.2; return { at: [(rnd() - .5) * 2, 1 + rnd() * 2.6, 1.2], v: [Math.sin(a) * 9 * rnd(), 1 + 4 * rnd(), Math.cos(a) * (5 + 8 * rnd())] }; });
   return (k, t) => { set(m, k, t); set(ring, k, t); fly(t); };

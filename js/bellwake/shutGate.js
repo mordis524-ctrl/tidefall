@@ -48,7 +48,7 @@ export function shutGate(env, state) {
   let test = new URLSearchParams(location.search).get('bossTest') === 'vesperlock';   // the test link: he is up at once
   const range = (x, z) => Math.hypot(player.position.x - x, player.position.z - z);
   function update(dt) {
-    t += dt; const far = range(DX, DZ), G = env.boss(), his = G?.type === 'vesperlock'; if (his) { inScene = true; wall(false); }
+    t += dt; const far = range(DX, DZ), G = env.boss(), his = G?.type === 'vesperlock'; state.shut = his; if (his) { inScene = true; wall(false); }
     const near = far < 46; if (!inScene) door.show(near); marks.m.visible = trail.m.visible = near; if (!near) return;
     if (test && !G && !scenes.active) { test = false; scenes.wake(); return; }
     if (inScene && !G && !scenes.active) { inScene = false; busy = false; if (home) shut(); }

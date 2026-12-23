@@ -5,7 +5,7 @@
 import { glassPlane } from '../../fx/vesperGlass.js';
 import { VESPER_PLACE as AT } from '../../data/vesperlock.js';
 
-const LOCK = 1.24, FRONT = .60, WAKE = 1.75;   // the height of the keyhole, how far in front of his middle it lies, when he starts to move
+const LOCK = 1.24, FRONT = .60, WAKE = 1.75, BEHIND = -2.23;   // the height of the keyhole, how far in front of his middle it lies, when he starts to move, how far behind the door he crouches so that his wings are its leaves
 // the eye in the lock. open 0 to 1, at = where it looks (-1 to 1), slit = how narrow the pupil is, seam = light from between the leaves
 function eye(S) {
   const V = S.THREE.Vector2, m = S.add(glassPlane(1.9, 1.9, `vec2 q=p/.62; float lid=.62*open*sqrt(max(0.,1.-q.x*q.x*.98)); float up=lid*1.02-q.y, lo=q.y+lid*.86, in_=min(up,lo); if(abs(q.x)>1.02) in_=-1.;
@@ -39,7 +39,7 @@ export function enter(S) {
       u(E).at.value.set(t < 1.05 ? .1 : t < 1.24 ? .1 + .85 * smooth((t - 1.05) / .1) : t < 1.44 ? .95 - 1.8 * smooth((t - 1.24) / .13) : -.85 + .55 * smooth((t - 1.46) / .08), t < 1.44 ? 0 : -.05); u(E).slit.value = t < 1.52 ? .1 : smooth((t - 1.52) / .12);
       E.visible = t < 2.22; const w = t < 2.2 ? 0 : t < 2.6 ? .05 + .5 * ease((t - 2.2) / .4) : .55 * (1 - smooth((t - 2.6) / .45)); u(L).wide.value = w; u(L).k.value = t < 2.2 ? 0 : 1 - smooth((t - 2.65) / .4); u(L).t.value = t; L.visible = t > 2.2 && t < 3.1;
       if (first && !this.up && t >= WAKE) { this.up = true; S.cue('wake'); }
-      D?.sink(smooth((t - 2.3) / .75) ** 1.3); S.put(0, AT.start * smooth((t - 2.9) / .8), 0, AT.facing);
+      D?.sink(smooth((t - 2.3) / .75) ** 1.3); S.put(0, BEHIND * (1 - smooth((t - 2.3) / .75)) + AT.start * smooth((t - 2.9) / .8), 0, AT.facing);
       S.light(1 - .55 * smooth(t / .6) * (1 - smooth((t - 3.5) / .7)));
       const go = first ? ease((t - .25) / .45) : 1; h.x = S.at.x + from[0] + (to[0] - from[0]) * go; h.z = S.at.z + from[1] + (to[1] - from[1]) * go;
     },
@@ -65,7 +65,7 @@ export function die(S) {
     ],
     update(t) {
       if (t > FOLD) once('fold', () => { e.stun = 0; S.cue('fold'); }); if (t > FOLD + 1.85) once('sleep', () => S.cue('sleep'));
-      const go = smooth((t - FOLD) / 1.45), y = yaw0 * (1 - smooth((t - FOLD) / .8)); S.put(dx * go, dz * go, .7 * Math.sin(Math.PI * go), y); D?.sink(1 - ease((t - 1.95) / .95));
+      const go = smooth((t - FOLD) / 1.45), y = yaw0 * (1 - smooth((t - FOLD) / .8)); S.put(dx * go, (dz + BEHIND) * go, .7 * Math.sin(Math.PI * go), y); D?.sink(1 - ease((t - 1.95) / .95));
       if (t > SHUT) once('swap', () => { e.g.visible = false; D?.leaves(true); D?.open(0); });
       const open = t < 3.05 ? 0 : t < 5.4 ? .85 * smooth((t - 3.05) / .3) : .85 * (1 - smooth((t - 5.4) / .55)); u(E).open.value = open; u(E).t.value = t; u(E).slit.value = .25; u(E).at.value.set(t < 3.6 ? 0 : -.55 * smooth((t - 3.6) / .3) * (1 - smooth((t - 4.4) / .4)), -.9 * smooth((t - 3.6) / .3) * (1 - .5 * smooth((t - 4.7) / .5))); E.visible = open > .01;
       glow.scale.setScalar(4.6); glow.material.opacity = .5 * open; S.light(1 - .5 * smooth((t - .6) / 1.2) * (1 - smooth((t - 5.6) / .6)));
