@@ -84,10 +84,20 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - After about 50 hours, great gear and a smart build may crush even Hard. That is a goal, not a bug.
   - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
   - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
-- **The Tollkeeper's pictures** came back from Meshy Dec 22 and look great (Claude 9.2). Claude asked for longer legs and slightly brighter colors before the 3D step.
+- **The Tollkeeper's 3D model is finished** in Meshy (Dec 22), and the owner is sending it. The Hush and The Unfinished come next.
 - **Decided: sound.** The owner is upgrading ElevenLabs for sure.
   - In the big build: the game learns to play recorded sound files, and bosses and ultimates get real sound effects, made together with the moves so the timing fits. Every sound keeps its code version as a backup, so nothing waits on this.
   - Later, in its own build: character voices, story lines and cutscene sound, once the story is written.
+- **Decided: items** (numbers and code steps: docs/research/05-items-and-affixes.md).
+  - Our affixes are called **Tidemarks**. Only ones you can see or hear in a fight, never small stat bumps.
+  - An orange has one special power that never changes, plus two random Tidemarks.
+  - Last Watch keeps its quality but becomes a rare drop: 4% per boss that can drop it, certain by the 25th. It must stop dropping from every boss.
+  - **Every boss has its own loot table**, Diablo style, so players can farm the boss who has what they want.
+  - Tidemarks must feel awesome without making the game too easy. Each one is worth about 8% power, and the flat damage gap between colors shrinks.
+  - Claude's suggestions, not decided: the boss door shows what he can drop. Last Watch and Bellringer belong to The Tollkeeper (Last Watch is the Drowned Keep's own guard sword).
+- **Balance goal, in his words:** people like winning, but they also want to feel they earned it.
+- **Idea, later:** a boss far bigger than you expect to fight, so big you only see parts of him at once (Claude 9.5). Claude's suggestion: he is what Vesperlock was holding in. The door opens, and one giant eye fills it (10).
+- **Decided: add little mumble voices for people who talk and a "save my last 20 seconds" button after a boss** (docs/research/08-things-nobody-thought-of.md), unless he says no.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose and everything on the list goes in. It can run through the night and all of Dec 23. The owner has plenty of usage (jobs ran for hours on Opus 5.6 high without getting close to the limit), so don't cut or shrink jobs to save it. He checks his phone often and can answer questions or approve things: ask in the chat, keep building something else while waiting.
