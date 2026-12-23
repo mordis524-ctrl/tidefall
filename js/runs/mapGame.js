@@ -33,7 +33,7 @@ export function playMap(game) {
     kept: () => [...new Set([...book().open, ...(visit2 ? map.paths.filter(p => p.keep).map(p => p.id) : [])])], keep(id) { const b = book(); if (!b.open.includes(id)) { b.open.push(id); G.saveSoon = true; } },
     secret(id) { const b = book(); if (!b.secrets.includes(id)) { b.secrets.push(id); G.saveSoon = true; } },
     banner: (t, c, d) => game.banner(t, c, d), toast: t => game.toast(t), sfx: (n, o) => sfx(n, o), hud: t => { $('wave').textContent = t; }, setWave: n => { G.wave = n; },
-    make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1]; if (o.elite) game.elites.makeElite(e); else if (o.rare && !game.rares.maybe(e)) game.elites.maybe(e); if (o.softer) game.soften(e); return e; },
+    make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1]; if (o.elite) game.elites.makeElite(e, { quiet: !o.rare }); else if (o.rare && !game.rares.maybe(e)) game.elites.maybe(e); if (o.softer) game.soften(e); return e; },
     remove(e) { game.clearAim(e); game.poof(e.g.position.x, e.g.position.z, .6); e.dead = .001; e.left = true; },
     clearAim: e => game.clearAim(e), updAim: e => game.updAim(e), fire: e => game.fireArrow(e), aim: (e, h) => game.startAim(e, h), mayStart: e => game.mayStart(e),
     splash(x, z) { game.burst(x, groundY(x, z) + .4, z, splashCol, 9); }, foes: () => enemies, damage: (e, d) => game.damageEnemy(e, d, null, 0, 0, true),
@@ -41,6 +41,7 @@ export function playMap(game) {
     treasure: (r, x, z) => game.runTreasure(r.def.loot || {}, x, z),
     teleport(x, z, yaw) { const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = false; st.target = null; },
     gold: () => st.gold, pay(n) { st.gold = Math.max(0, st.gold - n); $('gold').textContent = st.gold + ' gold'; G.saveSoon = true; }, pile(x, z) { for (let i = 0; i < 4; i++) game.dropGold(x + (i % 2 - .5) * .6, z + (i > 1 ? .4 : -.4), 5); },
+    potions(x, z) { game.runTreasure({ gold: [30, 50], coins: 6, potions: 2 }, x, z); },
     dye(id, text) { const fresh = G.hero && unlockDye(G.hero, id); game.toast(fresh ? `${text} New dye: ${DYES[id].name}` : text); sfx('rareDrop'); G.saveSoon = true; },
     // the Captain's treasure waits in the room before the last door. It was already won when he fell (js/treasure.js)
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },

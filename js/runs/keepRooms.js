@@ -62,7 +62,7 @@ export function keepRules(D, looks, seed) {
     else if (what === 'rang') bell(.7); else if (what === 'wrong' && v) hooks.toast(say.bellsWrong);
     else if (what === 'pile') hooks.pile(piles[+n].x, piles[+n].z);
     else if (what === 'coin') { hooks.sfx('coin'); if (near(D.me(), hand, H.reach + .6)) hooks.pay(1); hooks.toast(say.coin); }
-    else if (what === 'mini') { bell(1); hooks.toast(say.mini); setTimeout(() => hooks.toast(say.barred), 2600); hooks.bossChest(...bossSpot()); }
+    else if (what === 'mini') { bell(1); hooks.toast(say.mini); hooks.potions(0, 4); setTimeout(() => hooks.toast(say.barred), 2600); hooks.bossChest(...bossSpot()); }
     else if (what === 'home') { hooks.toast(say.home); hooks.home(...homeSpot()); }
   }
   const bossSpot = () => { const p = at('unpaid', by.unpaid.def.bossChest); return [p.x, p.z]; }, homeSpot = () => { const c = by.cross.c; return [c[0] + 5.6, c[1] - 4.4]; };

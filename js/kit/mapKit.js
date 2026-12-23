@@ -10,11 +10,9 @@ import { MAP_GRAY as C } from '../data/mapLooks.js';
 
 const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k);
 const tone = y => y < 0 ? mix(C.low, C.deep, Math.min(1, -y / 1.4)) : mix(C.low, C.high, Math.min(1, y / .7));
-export function lamp(ctx, x, z, tall = 1.7) {
-  const y = ctx.heightAt(x, z);
+export function lamp(ctx, x, z, y, tall = 1.7) {
   part(ctx, 'post', 'block', C.kerb, x, y + .12, z, .5, .24, .5, 'stone', .4); part(ctx, 'post', 'block', C.dark, x, y + tall / 2, z, .13, tall, .13, 'stone');
   part(ctx, 'lamp', 'block', C.lampCore, x, y + tall + .12, z, .26, .32, .26, 'light', .4); part(ctx, 'glow', 'halo', C.lamp, x, y + tall + .1, z + .2, 1.7, 1.7, 1, 'halo'); part(ctx, 'glow', 'halo', '#8a5a20', x, y + .06, z, 4.6, 4.6, 1, 'halo', 0, 0, -Math.PI / 2);
-  ctx.circles.push({ x, z, r: .3 });
 }
 export const MAP_KIT = {
   mapFloor(ctx, { layout: L, skip = [] }) {
@@ -58,8 +56,8 @@ export const MAP_KIT = {
       if (walled && !near) part(ctx, 'kerb', 'block', C.wallTop, b.mx + b.nx * .22, y + h, b.mz + b.nz * .22, b.len + .2, .14, .6, 'stone', yaw);
     });
     // ---- lamps where the way goes on: both sides of every gate and every bend ----
-    for (const p of L.paths) { if (p.secret) continue; const spots = [p.sa + .9, ...(p.gs != null ? [] : [p.sb - .9])]; for (let s = p.sa + 9; s < p.sb - 5; s += 9) spots.push(s);
-      for (const s of spots) { const q = p.at(s); for (const k of [-1, 1]) lamp(ctx, q.x - q.uz * k * (p.w / 2 - .25), q.z + q.ux * k * (p.w / 2 - .25)); } }
+    for (const p of L.paths) { if (p.secret) continue; const spots = [p.sa + .9, ...(p.gs != null ? [] : [p.sb - .9])]; for (let s = p.sa + 9; s < p.sb - 5; s += 9) if (p.seg.every(q => q.s < 1 || Math.abs(q.s - s) > 3)) spots.push(s);   // never in the crook of a bend
+      for (const s of spots) { const q = p.at(s); for (const k of [-1, 1]) lamp(ctx, q.x - q.uz * k * (p.w / 2 + .2), q.z + q.ux * k * (p.w / 2 + .2), p.heightAt(s)); } }
   },
 
   keepMapProps(ctx, { layout: L }) {
@@ -70,7 +68,7 @@ export const MAP_KIT = {
     let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 46; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()), [x, z] = at('beach', Math.sin(a) * d * 9, Math.cos(a) * d * 7), k = .14 + rnd() * .17; if (Math.hypot(x + 88.5, z - 95.5) < 2) continue; part(ctx, 'bells', 'cone', C.bell, x, k * .8, z, k, k * 1.9, k, 'edged', rnd() * 6, (rnd() - .5) * 1.1); part(ctx, 'bells', 'ball', C.kerb, x, k * .3, z, k * .5, k * .4, k * .5, 'stone'); }
     // the look-out stones
-    for (const r of L.rooms) if (r.def.look) { const [x, z] = at(r.id, ...r.def.look.at), h = y(x, z); part(ctx, 'stone', 'disc', C.step, x, h + .03, z, 1.15, .06, 1.15, 'stone'); part(ctx, 'glow', 'halo', '#5fc9d6', x, h + .08, z, 2.8, 2.8, 1, 'halo', 0, 0, -Math.PI / 2); }
+    for (const r of L.rooms) if (r.def.look) { const [x, z] = at(r.id, ...r.def.look.at), h = y(x, z); part(ctx, 'stone', 'disc', C.mid, x, h + .03, z, 1.15, .06, 1.15, 'stone'); part(ctx, 'glow', 'halo', '#1d4a55', x, h + .08, z, 3.4, 3.4, 1, 'halo', 0, 0, -Math.PI / 2); }
     // 2 a stone hand held out, palm up
     const palm = (x, z, k) => { const h = y(x, z); box('hand', C.prop, x, h + .5 * k, z + .1, .8 * k, 1 * k, .8 * k); box('hand', C.wallTop, x, h + 1.08 * k, z, 1.5 * k, .3 * k, 1.3 * k, 0, 'edged'); for (let i = 0; i < 4; i++) box('hand', C.wallTop, x + (i - 1.5) * .36 * k, h + 1.3 * k, z - .82 * k, .28 * k, .3 * k, .75 * k, 0, 'edged'); box('hand', C.wallTop, x + .92 * k, h + 1.26 * k, z + .1, .4 * k, .3 * k, .6 * k, .5, 'edged'); ctx.circles.push({ x, z, r: .75 * k }); };
     palm(...at('toll', 9.2, -4.4), 1.5); palm(...at('unpaid', ...M.coin.at.map((v, i) => v + (i ? 0 : 1.1))), .85);
