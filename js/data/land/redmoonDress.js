@@ -28,7 +28,7 @@ export function blocksOf(p) {
 export function lightsOf(p) {
   if (p.lamp) return [];                                     // lamp boats have their own light (js/land/extras.js)
   const s = Array.isArray(p.s) ? p.s : [p.s || 1, p.s || 1, p.s || 1], c = Math.cos(p.yaw || 0), n = Math.sin(p.yaw || 0);
-  return (PIECES[p.piece || p.id]?.lights || []).map(([x, y, z, col, r]) => ({ x: p.x + x * s[0] * c + z * s[2] * n, y: y * s[1], z: p.z - x * s[0] * n + z * s[2] * c, color: col, r, of: p }));
+  return (PIECES[p.piece || p.id]?.lights || []).map(([x, y, z, col, r]) => ({ x: p.x + x * s[0] * c + z * s[2] * n, y: y * s[1], z: p.z - x * s[0] * n + z * s[2] * c, color: col, r: p.glow || r, of: p }));
 }
 
 // THE RED ROPE along the west side of the Lantern Steps: a post every few meters. On the stairs it hangs at hip height. On the level
@@ -77,8 +77,8 @@ export function dress(L) {
   }
 
   // ---------- Harbor Row ----------
-  for (let x = -57.5; x < 60; x += 6) if (!(x > -46 && x < -32) && !(x > -33 && x < -17) && !(x > 14 && x < 27)) put('quay_wall', x, 97, { y: 1, ghost: true });
-  for (const x of [-48, -30.2]) put('quay_wall', x, 97, { y: 1, s: [.72, 1, 1], ghost: true });
+  for (let x = -57.5; x < 60; x += 6) if (!(x > -46 && x < -32) && !(x > -33 && x < -17) && !(x > 14 && x < 27)) put('quay_wall', x, 97, { y: 1.03, ghost: true });
+  for (const x of [-48, -30.2]) put('quay_wall', x, 97, { y: 1.03, s: [.72, 1, 1], ghost: true });
   put('city_gate', 1.2, 88.4, { y: 1, c: { cloth: 'wine' }, soft: 'gate' });
   put('monster_door', -39, 87.2, { y: -1.25 });
   put('harbor_crane', 38, 92.5, { yaw: -.5 }); put('net_pile', 28.5, 92.8, { yaw: .3 }); put('crates_and_fish', 35.6, 87.2, { yaw: .4 }); put('crates_and_fish', -20.5, 92.5, { yaw: -.3 }); put('net_pile', -51, 93, { yaw: -.4 }); put('crates_and_fish', 13.4, 91.5, { yaw: .1 });
@@ -117,7 +117,7 @@ export function dress(L) {
   // ---------- trees, stones: the round things of the land ----------
   for (const o of L.solids) {
     const t = roll(o.x, o.z, 11) * 6.28, s = .9 + .35 * roll(o.x, o.z, 12);
-    if (o.kind === 'tree') put('lemon_tree', o.x, o.z, { yaw: t, s: s * 1.05, ghost: true, up: .1 }); else if (o.kind === 'pine') put('windbent_tree', o.x, o.z, { yaw: roll(o.x, o.z, 13) * .5 - .25, s: s * 1.05, ghost: true, up: .1 });
+    if (o.kind === 'tree') { put('lemon_tree', o.x, o.z, { yaw: t, s: s * 1.05, ghost: true, up: .1 }); const a = .9 * Math.sin(t), b = 1.15; put('goods_lanterns', o.x + a, o.z + b, { yaw: t, s: 1.05, ghost: true, glow: 3.4 }); }      // the only light the fruit gets else if (o.kind === 'pine') put('windbent_tree', o.x, o.z, { yaw: roll(o.x, o.z, 13) * .5 - .25, s: s * 1.05, ghost: true, up: .1 });
     else if (o.kind === 'stone') put(roll(o.x, o.z, 14) < .5 ? 'moor_stone_a' : 'moor_stone_b', o.x, o.z, { yaw: roll(o.x, o.z, 15) * 1.2 - .6, s: .85 + .3 * roll(o.x, o.z, 16), ghost: true });
   }
   // ---------- the vineyards: rows you walk between ----------
@@ -132,7 +132,7 @@ export function dress(L) {
   // ---------- along the wild roads ----------
   for (const [x, z, a] of [[-28.6, -117, .3], [149.6, -80, -.4], [-116.4, 91.4, .2], [130.4, 57, -.2], [-131, -74, .4], [88, -101.4, .1]]) put('wayshrine', x, z, { yaw: a });
   for (const [x, z, a, s] of [[-8, -158, .5, 1.1], [160, -26, -.4, 1], [-150, -112, .2, 1.05], [112, -172, -.3, 1.1]]) put('ruined_arch', x, z, { yaw: a, s });
-  put('aqueduct_broken', 98.6, 74, { yaw: .12, up: -.2 });
+  put('aqueduct_broken', 96, 70, { yaw: .12, up: -.2 });
   // ---------- the aqueduct you walk on ----------
   const B = L.bridges.find(b => b.id === 'aqueduct'), n = 6, W = (B.b[0] - B.a[0]) / n;
   for (let i = 0; i < n; i++) put('aqueduct_span', B.a[0] + W * (i + .5), B.a[1] - .435, { y: B.ha - 16, s: [W / 12, 1, 1], ghost: true, soft: 'aqueduct', c: { stone: 'honey' } });

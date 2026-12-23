@@ -26,7 +26,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   });
   if (fine) cells(.62, (i, j, a, b) => {
     const u = a + roll(i, j, 11) * .62, v = b + roll(i, j, 12) * .62, p = kind(u, v), k = roll(i, j, 13);
-    if (k < .5) { g.globalAlpha = .55; oval(u, v, .035, .13, p[k < .2 ? 1 : 2], roll(i, j, 14) - .5); }
+    if (k < .62) { g.globalAlpha = .6; oval(u, v, .05, .17, p[k < .24 ? 1 : k < .5 ? 2 : 3], roll(i, j, 14) - .5); }
     else if (k > .985) { g.globalAlpha = .95; for (let q = 0; q < 4; q++) oval(u + roll(i, j, 20 + q) * .5, v + roll(i, j, 30 + q) * .4, .07, .06, p[4]); }
   });
   g.globalAlpha = 1;
@@ -85,7 +85,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
       g.globalAlpha = 1;
       for (let i = 1; i < r.pts.length; i++) {                                      // a worn, uneven edge: overlapping blots, some of grass
         const [a, b] = r.pts[i - 1], [c, d] = r.pts[i], l = Math.hypot(c - a, d - b);
-        for (let q = 0; q < l * 2.2; q++) { const t = roll(i, q, 31), e = q % 2 ? 1 : -1, o = e * r.w * (.36 + .16 * roll(i, q, 32)), u = a + (c - a) * t - (d - b) / l * o, v = b + (d - b) * t + (c - a) / l * o; if (u < X0 - 1 || u > X1 + 1 || v < Z0 - 1 || v > Z1 + 1) continue; g.globalAlpha = .75; oval(u, v, .5 + .7 * roll(i, q, 33), .3 + .35 * roll(i, q, 34), q % 5 ? s.tones[q % s.tones.length] : kind(u, v)[1 + q % 3], roll(i, q, 35) * 1.2 - .6); }
+        for (let q = 0; q < l * 4; q++) { const t = roll(i, q, 31), e = q % 2 ? 1 : -1, o = e * r.w * (.36 + .16 * roll(i, q, 32)), u = a + (c - a) * t - (d - b) / l * o, v = b + (d - b) * t + (c - a) / l * o; if (u < X0 - 1 || u > X1 + 1 || v < Z0 - 1 || v > Z1 + 1) continue; g.globalAlpha = .4; oval(u, v, .22 + .42 * roll(i, q, 33), .14 + .2 * roll(i, q, 34), q % 3 ? s.base : kind(u, v)[1 + q % 3], roll(i, q, 35) * 1.2 - .6); }
       }
       g.globalAlpha = 1;
       if (fine) for (let i = 1; i < r.pts.length; i++) {

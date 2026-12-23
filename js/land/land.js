@@ -13,8 +13,9 @@ import { createBay } from './bay.js';
 import { createViews } from './views.js';
 import { createCamps } from './camps.js';
 import { createDress } from './dress.js';
-import { WET, nightUniforms, nearLamps } from './dressPaint.js';
+import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
+import { createCover } from './cover.js';
 
 const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
 const FAR_PX = 2.4;                          // the one picture of the whole land that far squares wear
@@ -40,7 +41,7 @@ export function createLand(env) {
     group.traverse(o => { o.userData.painted = true; o.matrixAutoUpdate = false; });
     root.add(group); tiles.set(t.key, { ...t, group, top, near: null, asked: false });
   }
-  const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null;
+  const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null, cover = dressed ? createCover({ land, H, root }) : null;
   const bridges = H.bridges.map(b => {
     if (dressed && b.piece) return { ...b, soft: { get value() { return dress.soft.value.x; }, set value(v) { dress.soft.value.x = v; } }, mesh: null };
     const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m);
@@ -105,7 +106,7 @@ export function createLand(env) {
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
-      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); if (dress) { dress.update(dt, player.position); extras.update(dt, clock.value, player.position); lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots, player.position.x, player.position.z); } } views.frame(cam); if (sky) { cam.getWorldDirection(gaze); sky.root.visible = Math.asin(gaze.y) + cam.fov * .0088 > -.16; sky.update(clock.value, cam); }      // looking down at the hero, nobody sees it rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
+      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); if (dress) { dress.update(dt, player.position); extras.update(dt, clock.value, player.position); cover.update(player.position); openNear.value = 1 - views.far; lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots, player.position.x, player.position.z); } } views.frame(cam); if (sky) { cam.getWorldDirection(gaze); sky.root.visible = Math.asin(gaze.y) + cam.fov * .0088 > -.16; sky.update(clock.value, cam); }      // looking down at the hero, nobody sees it rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
       if (dress) { const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far ? 1 : 0) - v.y)); }      // under the gate and just behind it
       for (const b of bridges) {
         const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2;

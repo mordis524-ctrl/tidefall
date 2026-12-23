@@ -55,6 +55,7 @@ const terraces = [
   { id: 'fishPier', h: 1, skin: 'quay', rail: 0, poly: [[-30, 94], [-20, 94], [-20, 109], [-30, 109]] },
   { id: 'breakwater', h: 1, skin: 'quay', rail: 0, poly: [[50, 94], [57, 93], [64, 104], [62, 121], [55, 121], [56, 106]] },
   { id: 'quay', name: 'Harbor Row', h: 1, skin: 'quay', rail: 0, poly: [[-61, 68], [62, 68], [61, 97], [-34.6, 97], [-34.6, 86.6], [-43.4, 86.6], [-43.4, 97], [-60, 97]] },
+  { id: 'slip', h: -2.4, skin: 'quay', rail: 0, poly: [[-43.4, 86.6], [-34.6, 86.6], [-34.6, 99], [-43.4, 99]] },      // water comes in here, to the door below the tide line
   { id: 'ledge', h: 8, skin: 'garden', poly: [[60, 40], [83, 41], [83.5, 53], [78, 63], [60, 65]] },
   { id: 'market', name: 'Awning Market', h: 7, skin: 'market', rail: .45, poly: [[-61, 36], [61, 36], [61.5, 70.5], [36, 68.5], [12, 70], [-12, 70], [-32, 69], [-61, 71]] },
   { id: 'upper', name: 'Upper Row', h: 14, skin: 'upper', rail: .45, poly: [[-60, 20], [60.5, 20], [60.5, 41], [30, 39], [8, 40.2], [-14, 40], [-34, 41], [-60, 39.5]] },
@@ -237,5 +238,10 @@ export const REDMOON = {
     { id: 'terraces', name: 'The Terraces', level: [16, 24], poly: box(-200, -60, -60, 140) }, { id: 'gorge', name: 'The Broken Aqueduct', level: [20, 30], poly: box(60, -60, 200, 140) },
     { id: 'moor', name: 'Redmoon Moor', level: [28, 40], poly: box(-200, -230, 200, -60) },
   ],
+  // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds
+  cover: {
+    coast: { thick: .55, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .5, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .62, size: .85, kinds: [4, 0, 6, 1, 3] }, gorge: { thick: .6, size: .85, kinds: [2, 0, 7, 5, 6] },
+    moor: { thick: .85, size: .95, kinds: [1, 1, 0, 4, 2] }, high: { thick: .8, size: 1, kinds: [1, 4, 1, 6] }, garden: { thick: .42, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .5, size: .72, kinds: [0, 5, 3, 4] },
+  },
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [14, 24], stones: 1, potions: 1 } },
 };
