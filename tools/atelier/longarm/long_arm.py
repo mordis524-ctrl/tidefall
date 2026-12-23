@@ -54,9 +54,9 @@ def iron(seed=1,base=0.,heat=None,rust=.5,rough=.42,dark=0.):
         c=mix(c,'#0a0b16',(1-ao)*.75+dark)                                                            # soot sits in the corners
         r=ss(.52,.75,fbm(q,.20,seed+9))*ss(1.,.35,ao)*rust;c=mix(c,'#4a1a16',r*.75)                   # dried blood and rust, only where water stands
         st=ss(.60,.80,noise(q*A(1,1,.12),.05,seed+2))*ss(.2,-.5,Nw[:,2])*.35;c=mix(c,'#080a14',st)     # streaks running down
-        w=np.clip(cv,0,1)*(.25+1.15*noise(q,.16,seed+3));e=ss(.30,.72,w);c=mix(c,'#7f93aa',e*.80);c=mix(c,'#d8dde0',ss(.62,.95,w)*.85)     # worn, pale edges
+        w=np.clip(cv,0,1)*(.35+1.15*noise(q,.16,seed+3));e=ss(.24,.60,w);c=mix(c,'#7f93aa',e*.80);c=mix(c,'#d8dde0',ss(.62,.95,w)*.85)     # worn, pale edges
         sc=ss(.83,.88,noise(q*A(3.2,.5,1.1),.035,seed+4))*ss(.45,.6,big);c=mix(c,'#7f90a6',sc*.5)       # scratches
-        R=rough+.18*(sm-.5)+.22*(1-ao)+.30*r-.20*e-.10*sc;m=1-.55*r
+        R=rough+.05*(sm-.5)+.10*(big-.5)+.22*(1-ao)+.30*r-.20*e-.10*sc;m=1-.55*r
         h=heat(q,N,cv) if heat else np.zeros(len(q),F);c=mix(c,'#1a0705',np.clip(h*1.5,0,1)*.8)
         return c,m,np.clip(R,.12,1),h
     return f
@@ -73,7 +73,7 @@ def clothp(seed=8):
     return f
 def coal(seed=4):
     def f(q,N,Nw,ao,cv):
-        c1=cells(q,.13,.2);vein=ss(.60,.86,c1);c=ramp(.3+.3*Nw[:,2]+(noise(q,.05,3)-.5)*.5,'#0b0508','#1f0b0d','#3b1512','#5e2417');return c,np.zeros(len(q),F),np.full(len(q),.75,F),np.clip(.30+.35*(noise(q,.07,6)-.2)+vein*.75,0,1)
+        c1=cells(q,.13,.2);vein=ss(.50,.74,c1+.10*(noise(q,.03,2)-.5));c=ramp(.3+.3*Nw[:,2]+(noise(q,.05,3)-.5)*.5,'#0b0508','#1f0b0d','#3b1512','#5e2417');return c,np.zeros(len(q),F),np.full(len(q),.75,F),np.clip(.10+.10*noise(q,.07,6)+vein*.95,0,1)
     return f
 no=lambda q:np.zeros(len(q),F)
 # ================================================================ HEAD
@@ -171,7 +171,7 @@ for s,n in((1,'L'),(-1,'R')):
     x0,x1=sorted((CAGE[0]-s*.02,CAGE[0]+s*.86));part('ribs'+n,ribs(s),((x0,-.84,2.12),(x1,.62,3.72)),.0125,2300,fd=(lambda g:lambda p:g(p)+hammered(p,.05,.004,.1)+(noise(p,.03,2)-.5)*.006)(ribs(s)),paint=iron(6,.04,rust=.8),bone='rib'+n)
 def heartf(p):   # a lump of coal in the shape of a heart, the real kind
     q=loc(p,HEART,rot('y',14)@rot('x',8));d=smin(ell(q,(-.045,0,.04),(.155,.14,.17)),ell(q,(.075,-.01,.05),(.13,.13,.15)),.08);d=smin(d,cone(q,(0,0,0),(.03,-.03,-.20),.13,.045),.08);d=smin(d,cone(q,(.0,.01,.14),(-.03,.02,.27),.055,.045),.04);d=smin(d,cone(q,(.05,.0,.12),(.14,.02,.24),.045,.035),.03);d=smin(d,cone(q,(-.09,.0,.12),(-.17,.02,.20),.04,.03),.03);return d
-part('heart',heartf,((-.18,-.42,2.66),(.42,.10,3.34)),.0105,760,fd=lambda p:heartf(p)+cells(p,.13,.2)*-.0+.016*ss(.55,.85,cells(p,.13,.2))+(noise(p,.05,1)-.5)*.014,paint=coal(),bone='heart',mat='heart',ao=False,w=1.2)
+part('heart',heartf,((-.18,-.42,2.66),(.42,.10,3.34)),.0105,760,fd=lambda p:heartf(p)+cells(p,.13,.2)*-.0+.022*ss(.45,.80,cells(p,.13,.2))+(noise(p,.05,1)-.5)*.014,paint=coal(),bone='heart',mat='heart',ao=False,w=1.2)
 # ================================================================ RIGHT SHOULDER AND ARM: the heavy side
 RP=rot('y',-24)@rot('x',-6)
 PL=[((-1.00,-.02,3.70),(.70,.68,.60),.12,.72,1),((-1.10,-.02,3.55),(.68,.66,.60),-.12,.16,2),((-1.17,-.01,3.38),(.65,.64,.60),-.32,-.06,3)]
@@ -282,18 +282,19 @@ FM=tr(*FIST)
 def cuff(q):
     y=-q[:,1];r=ln(np.stack([q[:,0]/1.12,q[:,2]],1));d=smax(np.abs(r-(.30+.16*y))-.045,np.maximum(.10-y,y-.52),.02);d=np.minimum(d,rim(r-(.30+.16*.12),y-.12,.062));d=np.minimum(d,rim(r-.383,y-.52,.055));d=np.minimum(d,smax(r-.33,np.abs(y-.17)-.07,.03))
     e=np.sqrt((ln(np.stack([q[:,1]-.05,q[:,2]],1))-.17)**2+q[:,0]**2)-.068;return np.minimum(d,e)    # the eye the chain goes through
-KX=(-.50,-.17,.17,.50)
+KX=(-.555,-.190,.180,.540);KY=(-1.02,-1.15,-1.13,-.98);KL=(.92,1.06,1.04,.88)
 def palm(q):
     d=box(q,(0,-.78,-.02),(.60,.36,.30),.12);b=smax(np.abs(ell(q,(0,-.76,-.05),(.80,.60,.50)))-.045,np.maximum(.08-q[:,2],np.maximum(-q[:,1]-1.08,q[:,1]+.36)),.025);d=np.minimum(d,b)
     b2=smax(np.abs(ell(q,(0,-.66,-.05),(.74,.52,.56)))-.040,np.maximum(.16-q[:,2],np.maximum(-q[:,1]-.80,q[:,1]+.30)),.025);d=np.minimum(d,b2)
-    for x in KX: d=smin(d,smax(ln(np.stack([q[:,1]+1.10,q[:,2]-.10],1))-.215,np.abs(q[:,0]-x)-.135,.03),.02)
+    for x,y in zip(KX,KY): d=smin(d,smax(ln(np.stack([q[:,1]-y,q[:,2]-.10],1))-.200,np.abs(q[:,0]-x)-.125,.03),.02)
     return np.minimum(d,smax(np.abs(q[:,0])-.055,smax(np.abs(ell(q,(0,-.70,-.05),(.80,.60,.58)))-.075,np.maximum(.2-q[:,2],np.maximum(-q[:,1]-1.0,q[:,1]+.34)),.02),.02))
-FJ=lambda x,i:[(x,-1.10,.10),(x*1.02,-1.47,-.02),(x*1.0,-1.40,-.46),(x*.96,-1.02,-.50)]       # a closed finger: knuckle, first joint, second joint, tip
+FJ=lambda x,i:[(x,KY[i],.12),(x*1.03,KY[i]-.40*KL[i],.03),(x*1.01,KY[i]-.36*KL[i],-.43*KL[i]),(x*.97,KY[i]+.04,-.50)]       # a closed finger: knuckle, first joint, second joint, tip
 def seg(q,a,b,w,r0,r1,tail=.0):     # one finger piece: a round-backed plate that tapers, a raised lame across it, a joint at the root
     a=np.array(a);b=np.array(b);R=look_at(a,b,(1,0,0));o=loc(q,a,R);L=float(np.linalg.norm(b-a));z=o[:,2];u=np.clip(z/L,0,1);r=r0+(r1-r0)*u;X=np.abs(o[:,1]);Y=np.abs(o[:,0]);w_=w*(1.-.10*u)
     sec=lambda e,f:((X/(w_+e))**3.2+(Y/(r+e))**2.4+1e-9)**(1/2.7)-1;d=smax(sec(0,0)*w*.85,np.maximum(-z-.02,z-L-.05),.035)
-    for lo,hi,e in((.10,.52,.034),(.60,.95,.020)): d=np.minimum(d,smax(sec(e,0)*w*.85,np.abs(z-L*(lo+hi)/2-.12*X)-L*(hi-lo)/2,.016))
-    d=np.minimum(d,smax(np.maximum(X-.022,Y-r-.056),np.abs(z-L*.42)-L*.36,.016));return np.minimum(d,smax(ln(o[:,[0,2]])-r0*.96,X-w*1.03,.025))
+    d=np.minimum(d,smax(sec(.040,.0)*w*.85,np.maximum(L*.10-z,z-L*.70+.9*np.maximum(X-.02,0)),.014))     # one forged plate on its back, pointed like a shield
+    d=smax(d,-(np.abs(z-L*.86)-.016),.012) if L>.3 else d
+    return np.minimum(d,smax(ln(o[:,[0,2]])-r0*1.02,X-w*1.10,.022))
 def fistbits():
     B=lambda a,b,m=.27:(np.minimum(a,b)-m+np.array(FIST),np.maximum(a,b)+m+np.array(FIST));w=lambda g:(lambda p:g(loc(p,FIST)));hot=lambda c,r:(lambda q,N,cv:ss(r,r*.4,ln(q-A(*(np.array(c)+np.array(FIST)))))*0.)
     part('cuff',w(cuff),(np.array(FIST)+(-.58,-.66,-.56),np.array(FIST)+(.58,.32,.56)),.0185,900,fd=lambda p:cuff(loc(p,FIST))+hammered(p,.10,.010,.3),paint=iron(30,.03),bone='fist')
@@ -301,15 +302,14 @@ def fistbits():
     part('palm',w(palm),(np.array(FIST)+(-.92,-1.40,-.52),np.array(FIST)+(.92,-.10,.62)),.0205,1500,fd=lambda p:np.minimum(palm(loc(p,FIST))+hammered(p,.13,.014,.1),pts(p,PV,.032)),paint=iron(31,.05,rust=.6,rough=.36),bone='fist',w=1.1)
     for i,x in enumerate(KX):
         J=FJ(x,i);n='1234'[i]
-        for k,(r0,r1) in enumerate(((.165,.155),(.155,.140),(.140,.105))):
-            g=(lambda a,b,r0,r1:lambda q:seg(q,a,b,.145,r0,r1))(J[k],J[k+1],r0,r1);part(f'f{n}{"abc"[k]}',w(g),B(np.array(J[k]),np.array(J[k+1])),.0165,370,fd=(lambda g:lambda p:g(loc(p,FIST))+hammered(p,.09,.009,.6))(g),paint=iron(32+i,.06,rough=.36),bone=f'f{n}{"abc"[k]}')
-        t0=np.array((x,-1.30,.16));t1=t0+np.array((x*.16,-.40+.10*(i==2),.20-.05*(i%2)));      # a tooth in every knuckle
+        for k,(r0,r1) in enumerate(((.175,.165),(.165,.140),(.140,.085))):
+            g=(lambda a,b,r0,r1:lambda q:seg(q,a,b,.140,r0,r1))(J[k],J[k+1],r0,r1);part(f'f{n}{"abc"[k]}',w(g),B(np.array(J[k]),np.array(J[k+1])),.0165,370,fd=(lambda g:lambda p:g(loc(p,FIST))+hammered(p,.09,.009,.6))(g),paint=iron(32+i,.06,rough=.36),bone=f'f{n}{"abc"[k]}')
+        t0=np.array((x,KY[i]-.14,.20));t1=t0+np.array((x*.16,-.40+.10*(i==2),.20-.05*(i%2)));      # a tooth in every knuckle
         T_=(lambda t0,t1,i:lambda q,det=0:smin(cone(q,t0,(t0+t1)/2-np.array((0,0,.03)),.135,.105),cone(q,(t0+t1)/2-np.array((0,0,.03)),t1,.100,.014+.03*(i==2)),.03)+((noise(q*A(1,.3,1),.035,i)-.5)*.012 if det else 0))(t0,t1,i)
         part(f'tooth{n}',w(T_),(np.minimum(t0,t1)-.16+np.array(FIST),np.maximum(t0,t1)+.16+np.array(FIST)),.0135,190,fd=(lambda T_:lambda p:T_(loc(p,FIST),1))(T_),paint=bonep(40+i),bone=f'f{n}a')
         c0=np.array(J[3]);c1=c0+np.array((0,.24,.02));C_=(lambda c0,c1:lambda q:cone(q,c0,c1,.085,.012))(c0,c1);part(f'nail{n}',w(C_),(np.minimum(c0,c1)-.12+np.array(FIST),np.maximum(c0,c1)+.12+np.array(FIST)),.0135,130,fd=(lambda C_:lambda p:C_(loc(p,FIST))+(noise(p*A(1,.3,1),.03,2)-.5)*.01)(C_),paint=bonep(45+i),bone=f'f{n}c')
-    T0,T1,T2=(.62,-.62,-.12),(.80,-1.00,-.36),(.42,-1.52,-.52+.0)
-    T2=(.66,-1.42,-.50);g=lambda q:seg(q,T0,T1,.16,.17,.155);part('tha',w(g),B(np.array(T0),np.array(T1),.3),.0185,420,fd=lambda p:g(loc(p,FIST))+hammered(p,.09,.009,.6),paint=iron(37,.05),bone='tha')
-    g2=lambda q:np.minimum(seg(q,T1,T2,.145,.15,.115),1e3);part('thb',w(g2),B(np.array(T1),np.array(T2),.3),.0185,380,fd=lambda p:g2(loc(p,FIST))+hammered(p,.09,.009,.6),paint=iron(38,.06),bone='thb')
+    T0,T1,T2=(.64,-.60,-.10),(.90,-1.00,-.34),(.62,-1.50,-.50);g=lambda q:seg(q,T0,T1,.17,.18,.165);part('tha',w(g),B(np.array(T0),np.array(T1),.3),.0185,420,fd=lambda p:g(loc(p,FIST))+hammered(p,.09,.009,.6),paint=iron(37,.05),bone='tha')
+    g2=lambda q:np.minimum(seg(q,T1,T2,.155,.16,.105),1e3);part('thb',w(g2),B(np.array(T1),np.array(T2),.3),.0185,380,fd=lambda p:g2(loc(p,FIST))+hammered(p,.09,.009,.6),paint=iron(38,.06),bone='thb')
     return dict(T0=T0,T1=T1)
 TH=fistbits()
 # ================================================================ CHAIN LINK (one, the game makes the rest), SMALL LINK, HOOK. They lie around 0, long along Z

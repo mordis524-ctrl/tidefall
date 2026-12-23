@@ -25,20 +25,21 @@ function nightEnv(renderer) {
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 20, z = p.getZ(i) / 20, x = p.getX(i) / 20, k = new T.Color('#0a0d22').lerp(new T.Color('#31457f'), clamp(y * .8 + .25)); if (y < -.05) k.lerp(new T.Color('#2a1020'), clamp(-y * 1.6)); c.push(k.r, k.g, k.b); }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
   const lamp = (color, power, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(power), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-  lamp('#bcd4ff', 13, 7, 4, -9, 10, -9); lamp('#8fb0ff', 7, 2, 9, 13, 5, -6); lamp('#ffe2c0', 5.5, 5, 3, 6, 12, 9); lamp('#ff5a2a', 3.5, 9, 2, -7, -3, 9); lamp('#c9b6ff', 3.5, 1.5, 8, -13, 3, 5);
+  lamp('#bcd4ff', 13, 7, 4, -9, 10, -9); lamp('#8fb0ff', 7, 2, 9, 13, 5, -6); lamp('#ffe2c0', 5.5, 5, 3, 6, 12, 9); lamp('#ff5a2a', 3.5, 9, 2, -7, -3, 9); lamp('#c9b6ff', 5, 2, 8, -13, 3, 6); lamp('#7f9cff', 3.2, 6, 5, 4, 2.5, 14);
   const m = new T.PMREMGenerator(renderer); env = m.fromScene(s, .02).texture; m.dispose(); return env;
 }
 const HOT = `vec3 coal(float k){k=max(k,0.);return vec3(1.,.055,.012)*min(k,1.)*1.5+vec3(1.4,.50,.10)*pow(clamp(k-.55,0.,1.2),1.4)*1.6+vec3(1.,.95,.75)*pow(clamp(k-1.25,0.,1.),1.2)*2.6;}`;
 function ironOf(f, renderer, own) {
-  const m = new T.MeshStandardMaterial({ map: f.color, normalMap: f.normal, metalnessMap: f.metal, roughnessMap: f.metal, metalness: 1, roughness: 1, envMap: nightEnv(renderer), envMapIntensity: 1.15, normalScale: new T.Vector2(1, 1) });
-  const u = m.userData.u = { uSlit: { value: new T.Vector4() }, uStump: { value: new T.Vector4() }, uHeart: { value: new T.Vector4() }, uHeat: { value: new T.Vector3(1, .8, 1) }, uLamp: { value: V() }, uFlare: { value: 0 }, uRim: { value: new T.Color('#7fa4ff') }, uRimAt: { value: new T.Vector3(-.35, .55, -.75).normalize() }, uRimK: { value: 1 }, uHit: { value: 0 }, uAll: { value: 0 }, ...own };
+  const m = new T.MeshStandardMaterial({ map: f.color, normalMap: f.normal, metalnessMap: f.metal, roughnessMap: f.metal, metalness: 1, roughness: 1, envMap: nightEnv(renderer), envMapIntensity: 1.5, normalScale: new T.Vector2(1, 1) });
+  const u = m.userData.u = { uSlit: { value: new T.Vector4() }, uStump: { value: new T.Vector4() }, uHeart: { value: new T.Vector4() }, uHeat: { value: new T.Vector3(1, .8, 1) }, uLamp: { value: V() }, uFlare: { value: 0 }, uRim: { value: new T.Color('#7fa4ff') }, uRimAt: { value: new T.Vector3(-.35, .55, -.75).normalize() }, uRimK: { value: 1 }, uHit: { value: 0 }, uAll: { value: 0 }, uHush: { value: 0 }, ...own };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHeat;varying float vHeat;varying vec3 vWp;uniform vec4 uSlit,uStump,uHeart;uniform vec3 uHeat;')
       .replace('#include <project_vertex>', `#include <project_vertex>\nvHeat=0.;\n#ifdef USE_INSTANCING\nvHeat=aHeat;\n#else\nvHeat=distance(position,uStump.xyz)<uStump.w?uHeat.y:distance(position,uSlit.xyz)<uSlit.w?uHeat.x:distance(position,uHeart.xyz)<uHeart.w?uHeat.z:0.;\n#endif\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWp=(modelMatrix*wp4).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vHeat;varying vec3 vWp;uniform vec3 uLamp,uRim,uRimAt;uniform float uFlare,uRimK,uHit,uAll;float gAo;${HOT}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vHeat;varying vec3 vWp;uniform vec3 uLamp,uRim,uRimAt;uniform float uFlare,uRimK,uHit,uAll,uHush;float gAo;${HOT}`)
       .replace('#include <metalnessmap_fragment>', 'vec4 mm=texture2D(metalnessMap,vMetalnessMapUv);float metalnessFactor=metalness*mm.r*.86;')                       // red = metal here (green stays roughness)
       .replace('#include <normal_fragment_maps>', 'vec3 mn=texture2D(normalMap,vNormalMapUv).xyz;gAo=mn.z;mn.xy=mn.xy*2.-1.;mn.xy*=normalScale;mn.z=sqrt(max(1.-dot(mn.xy,mn.xy),.04));normal=normalize(tbn*mn);')
       .replace('#include <aomap_fragment>', 'float ao=mix(.10,1.,gAo);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=mix(.45,1.,gAo);reflectedLight.directSpecular*=mix(.25,1.,gAo);')
+      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,outgoingLight*.42+totalEmissiveRadiance*.35,uHush*(1.-step(1.2,vHeat*mm.b*4.)));\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', `float hm=mm.b;vec3 vN=normalize(normal),vE=normalize(vViewPosition);vec3 rl=normalize((viewMatrix*vec4(uRimAt,0.)).xyz);
         float fr=pow(1.-clamp(dot(vN,vE),0.,1.),2.6);totalEmissiveRadiance+=uRim*fr*smoothstep(-.25,.75,dot(vN,rl))*mix(.15,1.,gAo)*uRimK;
         vec3 toH=uLamp-vWp;float dh=length(toH);vec3 lh=(viewMatrix*vec4(toH/dh,0.)).xyz;totalEmissiveRadiance+=coal(.9)*(diffuseColor.rgb*1.6+.05)*uFlare*pow(clamp(dot(vN,lh)*.7+.3,0.,1.),1.7)/(.30+dh*dh*2.6)*mix(.3,1.,gAo);
@@ -113,16 +114,16 @@ export async function longArmBody(scene, renderer) {
   const moveOf = new T.Matrix4(), FP = pos('fist'), curl = new T.Matrix4(), turnAbout = (p, ax, ang) => curl.makeTranslation(p.x, p.y, p.z).multiply(mB.makeRotationAxis(ax, ang)).multiply(mA.makeTranslation(-p.x, -p.y, -p.z));
   const X = new T.Vector3(1, 0, 0), FING = [1, 2, 3, 4].map(n => ['a', 'b', 'c'].map(k => 'f' + n + k)), fingerM = new T.Matrix4(), palmM = new T.Matrix4();
   function drawFist() {
-    const E = a.fromArray(chain.p, N0 * 3).clone(), K = b.fromArray(chain.p, N0 * 3 + 3).clone(); fistDir.subVectors(K, E).normalize();
+    const lost = B.wreck, E = lost ? lost.at.clone() : a.fromArray(chain.p, N0 * 3).clone(), K = lost ? lost.at.clone().add(lost.to) : b.fromArray(chain.p, N0 * 3 + 3).clone(); fistDir.subVectors(K, E).normalize();
     fistUp.addScaledVector(fistDir, -fistUp.dot(fistDir)); if (fistUp.lengthSq() < 1e-3) fistUp.set(0, 1, 0); fistUp.normalize(); fistAt.copy(E).addScaledVector(fistDir, .78);
-    const side = c.crossVectors(fistUp, fistDir).normalize(); palmM.makeBasis(side, fistUp, fistDir); const gone = B.phaseNow > 1 ? .0001 : 1; moveOf.copy(palmM).scale(e.setScalar(gone)); moveOf.setPosition(E); moveOf.multiply(mB.makeTranslation(-FP.x, -FP.y, -FP.z)); one.setScalar(1);
+    const side = c.crossVectors(fistUp, fistDir).normalize(); palmM.makeBasis(side, fistUp, fistDir); const gone = B.phaseNow > 1 && !lost ? .0001 : 1; moveOf.copy(palmM).scale(e.setScalar(gone)); moveOf.setPosition(E); moveOf.multiply(mB.makeTranslation(-FP.x, -FP.y, -FP.z)); one.setScalar(1);
     setBone('fist', mB.multiplyMatrices(moveOf, bind.fist).clone()); const g = B.grip, shake = B.shudder || 0;
     FING.forEach((F, i) => { fingerM.copy(moveOf); const w = [1.02, .95, .97, 1.05][i]; F.forEach((n, k) => { const ang = -g * [1.15, 1.30, .75][k] * w + Math.sin(B.time * 31 + i * 2 + k) * shake * .05; fingerM.multiply(turnAbout(pos(n), X, ang)); setBone(n, new T.Matrix4().multiplyMatrices(fingerM, bind[n])); }); });
     fingerM.copy(moveOf).multiply(turnAbout(pos('tha'), new T.Vector3(.35, 1, .1).normalize(), g * .85)); setBone('tha', new T.Matrix4().multiplyMatrices(fingerM, bind.tha)); fingerM.multiply(turnAbout(pos('thb'), new T.Vector3(.8, .7, 0).normalize(), -g * .7)); setBone('thb', new T.Matrix4().multiplyMatrices(fingerM, bind.thb));
   }
 
   B.lead = fn => { lead = fn; leadAge = 0; }; B.drop = () => { lead = null; }; B.leading = () => !!lead; B.leadHook = fn => { second = fn; };
-  B.phase = n => { B.phaseNow = n; if (n > 1) { chain.r[N0] = .16; chain.r[N0 + 1] = .16; } else { chain.r[N0] = .30; chain.r[N0 + 1] = .54; } };
+  B.phase = n => { B.phaseNow = n; if (n > 1) { B.wreck = { at: V().fromArray(chain.p, N0 * 3), to: V().fromArray(chain.p, N0 * 3 + 3).sub(a.fromArray(chain.p, N0 * 3)) }; chain.r[N0] = .16; chain.r[N0 + 1] = .16; } else { B.wreck = null; chain.r[N0] = .30; chain.r[N0 + 1] = .54; } };
   // lays everything out where it would rest, without swinging: b.settle([[x, z], ...] ground points in his own space, last = the wrist, dir)
   B.settle = (path = [[-1.9, -.9], [-2.5, -1.5], [-3.3, -1.1], [-3.35, -.2]], wrist = [-2.75, .70, .85], dir = [.18, 0, 1]) => {
     root.updateMatrixWorld(true); const s = sock('sock_chain').clone(), pts = [s, ...path.map(([x, z]) => new T.Vector3(x, .16, z).applyMatrix4(root.matrixWorld)), new T.Vector3(...wrist).applyMatrix4(root.matrixWorld)]; pts.splice(1, 0, s.clone().lerp(pts[1], .55).setY(1.1)); const cv = new T.CatmullRomCurve3(pts, false, 'centripetal'); for (let i = 0; i <= N0; i++) { cv.getPointAt(i / N0, a); chain.put(i, a.x, a.y, a.z); }
@@ -164,7 +165,7 @@ export async function longArmBody(scene, renderer) {
   const tiny = new Rope(5, .1); B.rate = 3.1;
   B.update = dt => {
     root.updateMatrixWorld(true); to.copy(sock('sock_chain')); if (from.lengthSq() === 0 || from.distanceTo(to) > 6) from.copy(to); handL1.copy(sock('fingL1')); if (handL0.lengthSq() === 0) handL0.copy(handL1); if (!hung) { carried('chest', P.heart, heartAt); heartWas.copy(heartAt); hung = true; }
-    CLOAK.forEach((o, s) => { carried(o.bone, o.a, a); carried(o.bone, o.b, b); for (let k = 0; k < 3; k++) { c.lerpVectors(a, b, k / 2); if (k === 1) { d.set(0, 0, s > 6 && s < 10 ? .05 : -.05).transformDirection(root.matrixWorld); c.addScaledVector(d, 1); } cloak.top.set([c.x, c.y, c.z], (s * 3 + k) * 3); } });
+    CLOAK.forEach((o, s) => { carried(o.bone, o.a, a); carried(o.bone, o.b, b); for (let k = 0; k < 3; k++) { c.lerpVectors(a, b, k / 2); if (k === 1) { d.set(0, 0, s > 6 && s < 10 ? .05 : -.05).transformDirection(root.matrixWorld); c.addScaledVector(d, .05); } cloak.top.set([c.x, c.y, c.z], (s * 3 + k) * 3); } });
     bars.length = 0; bar('spine', 'neck', .46); for (const [x, y, r] of LEGS) bar(x, y, r); for (let i = 1; i < 5; i++) bars[i][7] = 1; bar('upL', 'foreL', .15); bar('foreL', 'handL', .16);
     subs = Math.max(1, Math.round(Math.min(dt, .25) / (1 / 120))); sub = 0; const n = tick(dt, h => { step(h); if (++half % 2 === 0) soft(h * 2); }); if (n) { from.copy(to); handL0.copy(handL1); }
     B.touch = !!chain.touch[N0 + 1]; B.slide = chain.speed(N0 + 1); draw(dt);

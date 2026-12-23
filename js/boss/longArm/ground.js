@@ -19,9 +19,9 @@ export function furrow(scene, { most = 120, life = 7 } = {}) {
 export function ribShadows(scene) {
   const u = { lamp: { value: new T.Vector3() }, back: { value: new T.Matrix4() }, k: { value: 0 }, open: { value: 0 } };
   const m = new T.Mesh(new T.CircleGeometry(9, 48).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, uniforms: u, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `varying vec3 w;uniform vec3 lamp;uniform mat4 back;uniform float k,open;void main(){vec3 d=w-lamp;float D=length(d);vec3 q=(back*vec4(d,0.)).xyz;float flat_=length(q.xz)+1e-4,a=atan(q.x,q.z),up=q.y/flat_*.62,s=1.;float soft=.012+.012*D*.25;
-      float front=.5+.5*cos(a);for(int i=0;i<5;i++){float y=-.20-.05*float(i*i)-.13*float(i)-.10*front;s*=1.-smoothstep(.045+soft,.045-soft,abs(up-y))*.85;}
-      float aa=abs(a);s*=1.-smoothstep(.045+soft,.045-soft,abs(aa-.13-open*1.1))*.85;s*=1.-smoothstep(.04+soft,.04-soft,abs(aa-1.45))*.8;s*=1.-smoothstep(2.78,2.92,aa)*.9;float l=k*1.5/(1.+D*D*.13)*(1.-smoothstep(3.,9.,length(w.xz-lamp.xz)));gl_FragColor=vec4(vec3(1.,.13,.035)*l*s,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }));
+    fragmentShader: `varying vec3 w;uniform vec3 lamp;uniform mat4 back;uniform float k,open;float aa_(float a){return 3.1416-abs(a);}void main(){vec3 d=w-lamp;float D=length(d);vec3 q=(back*vec4(d,0.)).xyz;float flat_=length(q.xz)+1e-4,a=atan(q.x,q.z),up=q.y/flat_*.62,s=1.;float soft=.012+.012*D*.25;
+      float front=.5+.5*cos(a),wob=.05*sin(a*3.+1.)+.03*sin(a*7.);for(int i=0;i<4;i++){float y=-.30-.21*float(i)-.05*float(i*i)-.34*front+wob;s*=1.-smoothstep(.040+soft*2.,.030-soft,abs(up-y))*(.62-.10*float(i))*smoothstep(.02,.30,abs(aa_(a)));}
+      float aa=abs(a);s*=1.-smoothstep(.035+soft*1.6,.030-soft,abs(aa-.13-open*1.1))*.75;s*=1.-smoothstep(.035+soft*2.,.03-soft,abs(aa-1.45))*.7;s*=1.-smoothstep(2.80,2.94,aa)*.85;float R=length(w.xz-lamp.xz);float l=k*1.35*exp(-R*R*.075)*(.75+.25*sin(w.x*3.1)*sin(w.z*2.7));gl_FragColor=vec4(vec3(1.,.13,.035)*l*s,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }));
   m.position.y = .016; m.frustumCulled = false; scene.add(m); const q = new T.Quaternion(), M = new T.Matrix4();
   return { mesh: m, update(body) { u.lamp.value.copy(body.heartAt); body.bones.chest.getWorldQuaternion(q); M.makeRotationFromQuaternion(q.multiply(new T.Quaternion().setFromRotationMatrix(body.bones2.chest).invert())); u.back.value.copy(M).invert(); m.position.x = body.heartAt.x; m.position.z = body.heartAt.z; u.k.value = body.flare * (.35 + .65 * body.beat) * 1.1; u.open.value = body.cage; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
 }
@@ -29,6 +29,6 @@ export function ribShadows(scene) {
 export async function nightField(core, size = 60) {
   const { scene, sun, hemi } = core, tex = await new T.TextureLoader().loadAsync(DIR + 'floor.webp'); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(size / 4.5, size / 4.5); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
   const floor = new T.Mesh(new T.CircleGeometry(size, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, roughness: .78, metalness: 0, envMapIntensity: .25 })); floor.receiveShadow = true; scene.add(floor);
-  const set = () => { sun.color.set('#b9ccff'); sun.intensity = 2.0; hemi.color.set('#5a68b8'); hemi.groundColor.set('#2a1c3c'); hemi.intensity = 1.25; if (scene.fog) { scene.fog.color.set('#171a3e'); } if (scene.background?.isColor) scene.background.set('#171a3e'); scene.environmentIntensity = .25; }; set();
-  return { floor, set };
+  let lit = 1; const set = () => { sun.color.set('#b9ccff'); sun.intensity = 2.0 * lit; hemi.color.set('#5a68b8'); hemi.groundColor.set('#2a1c3c'); hemi.intensity = 1.25 * (.25 + .75 * lit); if (scene.fog) { scene.fog.color.set('#171a3e'); } if (scene.background?.isColor) scene.background.set('#171a3e'); scene.environmentIntensity = .25; }; set();
+  return { floor, set, light(v) { lit = v; set(); floor.material.color.setScalar(.35 + .65 * v); } };
 }
