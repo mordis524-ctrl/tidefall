@@ -33,15 +33,21 @@ star(0,1.824,2.279,.234,'teal','z')
 sweep([(-1.226,.89,.997,.097),(-1.451,2.497,.756,.087),(-1.547,3.021,.742,.057)],'cedar',8)
 sweep([(-1.552,2.993,.743,.068),(-1.51,3.225,1.082,.059),(-1.487,3.164,1.504,.054),(-1.482,3.019,1.574,.041)],'brass',7)
 lantern(-1.482,2.524,1.574,1.163)
-for i in range(7):
-    x=.496+.173*i
-    z=1.873-.248*i
-    y=2.087-.123*i
-    ball(x,y+.043*sin(i*4),z,.267,.144+.047*sin(i*4),.299,'green',8,4,.489+.058*cos(i))
-    ball(x-.198,y-.012,z,.216,.139,.255,'green',7,4,.612)
+# Moss lies in low mats over the rail, in three uneven clumps with bare wood between.
+# Each entry: place along the rail (0 stern, 1 bow) and size. Three small tufts trail down the planks.
+rail=[(w,h+.114*w,z) for z,w,h in hull]
+for n,(u,k) in enumerate([(.17,.95),(.215,1.2),(.26,.8),(.30,.5),(.47,.55),(.51,.8),(.545,.5),
+                          (.69,.7),(.735,1.1),(.785,.85),(.82,.5)]):
+    f=u*(len(rail)-1); a=min(int(f),len(rail)-2); f-=a
+    x,y,z=[rail[a][m]*(1-f)+rail[a+1][m]*f for m in range(3)]
+    ball(x+.02*sin(n*4),y+.055,z,.19*k,.085*k,.27*k,'green',9,4,.47+.1*cos(n*5))
+    if n in (1,5,8):
+        for q in range(3):
+            ball(x+.03-.055*q,y-.13-.17*q,z+.05*sin(n+q),.075*k,.13*k,.13*k*(1-.2*q),'green',7,4,.40-.03*q)
 for s in [-1,1]:
     for i in range(6):
-        ball(s*(1.529+.183*sin(i)),.129,-1.459+i*.379,.303,.144,.394,'green',7,4)
+        k=[1.15,.55,.0,.95,.62,.0][(i+(s>0)*2)%6]
+        if k:ball(s*(1.529+.183*sin(i)),.129*k,-1.459+i*.379+.09*sin(i*5),.303*k,.144*k,.394*k,'green',7,4,.5+.08*cos(i*3))
     for x,z,r in [(1.56,.847,.313),(1.249,1.019,.201),(.685,1.889,.171)]:
         for j in range(5):
             a=(j-2)*.46+.147*s
