@@ -193,7 +193,34 @@ def glow(n=512,seed=140):
     out[S:,S:]=ramp(.74+.05*st,hon)
     save('glow',out,90)
 
+def rose(n=512,seed=160):
+    """The palace window: twelve sea green petals round a honey moon, wine and amber beads at the rim. Turns by a twelfth without a seam."""
+    yy,xx=np.mgrid[:n,:n].astype(np.float32);x=(xx-n/2+.5)/(n/2);y=(yy-n/2+.5)/(n/2);r=np.hypot(x,y);a=np.arctan2(y,x);K=12
+    st=strokes(n,n,seed,.6,.8)*.5+noise(n,n,9,9,seed+3)*.12
+    s=((a/(2*np.pi)*K)%1)-.5;A=s*2*np.pi/K                       # angle inside one petal
+    sea=['023038','046a66','0ca888','2fe0a4','9cffd4'];teal=['04203e','0a4a78','1488a8','48d0cc','b8fff0'];hon=['6a1c10','c4500e','ff9c24','ffc858','fff2c0'];wine=['3a0626','7c0e3c','cc2350','ff5a6e','ffb8a0']
+    out=ramp(.5+.3*st+.25*(1-r),teal);lead=np.zeros((n,n),np.float32)
+    def put(d,cols,v,w=.014):                                      # d>0 inside, in units of the radius
+        nonlocal out,lead
+        m=np.clip(d/.006,0,1);out=out*(1-m[...,None])+ramp(v,cols)*m[...,None];lead=np.maximum(lead*(1-m),np.clip(1-np.abs(d)/w,0,1)**.5)
+    # outer beads, long petals, short petals between, inner ring, moon
+    def dot(rad,size,cols,shift=0):
+        S=(((a/(2*np.pi)*K)+shift)%1)-.5;B=S*2*np.pi/K;px,py=r*np.cos(B)-rad,r*np.sin(B);d=size-np.hypot(px,py);put(d,cols,.45+.4*d/size+.35*st-.12*py/size)
+    def petal(r0,r1,wid,cols,shift=0):
+        S=(((a/(2*np.pi)*K)+shift)%1)-.5;B=S*2*np.pi/K;t=(r*np.cos(B)-r0)/(r1-r0);h=wid*np.sin(np.clip(t,0,1)**.75*np.pi)**.8;d=np.where((t>0)&(t<1),h-np.abs(r*np.sin(B)),-1);put(d,cols,.3+.75*t+.3*st-1.2*np.abs(r*np.sin(B)))
+    petal(.3,.93,.135,sea,.5);petal(.26,.8,.1,sea,0)
+    dot(.88,.075,hon,0);dot(.68,.035,wine,.25);dot(.68,.035,wine,-.25)
+    d=.31-r;put(d,wine,.5+.4*np.cos(a*K)*0+.35*st);d=.265-r;put(d,hon,1.02-r*2.2+.25*st)
+    lead=np.maximum(lead,np.clip(1-np.abs(r-.985)/.02,0,1))
+    out=out*(1-.92*lead[...,None])+rgb('140a24')*.92*lead[...,None];save('rose',out,90)
+
+def rope(n=256,seed=180):
+    """The red rope: three fat strands. One picture = once round the rope and as far along."""
+    yy,xx=np.mgrid[:n,:n].astype(np.float32)/n;p=(xx*3+yy*3)%1;f=noise(n,n,2,16,seed,-.785)
+    v=.3+.62*np.sin(np.clip(p,0,1)*np.pi)**.8+.09*f-.12*p+.05*noise(n,n,30,30,seed+1)
+    save('rope',ramp(v,['2a0420','5e0a2a','a01428','d8302e','f8684a','ffb08a']))
+
 if __name__=='__main__':
     import sys
-    fs=dict(stone=stone,trim=trim,roof=roof,wood=wood,brass=brass,cloth=cloth,flower=flower,glow=glow)
+    fs=dict(stone=stone,trim=trim,roof=roof,wood=wood,brass=brass,cloth=cloth,flower=flower,glow=glow,rose=rose,rope=rope)
     for k in (sys.argv[1:] or fs):fs[k]()

@@ -33,7 +33,7 @@ const FOLIAGE = `#include <begin_vertex>
   float kitS = sin(kitTime * 1.9 + kitW.x * .9 + kitW.z * .6) + .5 * sin(kitTime * 3.1 + kitW.y * 2.);
   transformed.x += .022 * kitS; transformed.z += .012 * kitS;`;
 function make(src, colors) {
-  const name = src.name, pick = colors[name], map = shared(src.map), key = name + '|' + (pick || '') + '|' + map?.uuid;
+  const name = src.name, pick = colors[name], map = shared(src.map || (name === 'glow' ? src.emissiveMap : null)), key = name + '|' + (pick || '') + '|' + map?.uuid;
   if (mats.has(key)) return mats.get(key);
   let m;
   if (name === 'flower' || name === 'leaf') {

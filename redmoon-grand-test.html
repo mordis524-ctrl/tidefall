@@ -9,7 +9,7 @@ button:hover,button[aria-pressed=true]{background:#96324f;border-color:#ffda81}
 <header id="bar"><strong>Stairwater landmarks</strong><select id="piece"></select></header>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-// Test page for tools/atelier/redmoon (landmarks). ?piece=bell_tower or a list a@x,z+b@x,z | ?view=game|far|close|side|top|low
+// Test page for tools/atelier/redmoon (landmarks). ?piece=bell_tower or a list a@x,z+b@x,z | ?view=game|far|close|side|top|low | ?view=at&at=x,y,z,dx,dy,dz (look at a point from an offset)
 // ?clip=ring &t=1.2 (hold one moment) | ?sun=south (light from the camera side) | ?night (darker sky) | ?bar=0 | ?hx=&hz= hero spot | ?yaw=
 import * as T from 'three';
 import {scene,camera,renderer,sun,sunDir,sky} from './js/core.js';
@@ -23,7 +23,7 @@ import {ZONE_LOOKS} from './js/data/zoneLooks.js';
 import {REDMOON_LOOK} from './js/data/redmoonLook.js';
 const q=new URLSearchParams(location.search),el=id=>document.getElementById(id);
 const LIST=['bell_tower','palace_front','city_gate','aqueduct_span','aqueduct_broken','quay_wall','pier_post','fishing_boat','tall_ship','harbor_crane','net_pile','breakwater_end','monster_door','guild_signs','vineyard_row','lemon_tree','old_villa','wayshrine','moor_stone_a','moor_stone_b','windbent_tree','ruined_arch'];
-const SETS={palace_front:'palace_center+palace_west+palace_east',guild_signs:'sign_fighters@-5,0+sign_thieves@-3,0+sign_mages@-1,0+sign_dark@1,0+sign_monsters@3,0+sign_lamplighters@5,0'};
+const SETS={palace_front:'palace_steps+palace_center+palace_west+palace_east',guild_signs:'sign_fighters@-5,0+sign_thieves@-3,0+sign_mages@-1,0+sign_dark@1,0+sign_monsters@3,0+sign_lamplighters@5,0'};
 const LOOK={...REDMOON_LOOK};if(q.has('night'))Object.assign(LOOK,{sky:{top:'#0c0d2e',mid:'#2b1c52',horizon:'#8c2c4a',bottom:'#1c1236',sunCol:'#3a1020'},fog:{color:'#3c2350',density:.0022}});
 if(q.get('view')==='far'||q.get('view')==='side')LOOK.fog={...LOOK.fog,density:.0022};
 ZONE_LOOKS.redmoonGrand=LOOK;const ctx=newZoneContext({id:'redmoonGrand',size:200,pieces:[]},{scene,heightAt:()=>0,shoreZ:()=>999,waterY:-1});
@@ -56,6 +56,7 @@ function place(){const h=hero.position,f=+(q.get('zoom')||1);
   else if(view==='far'){const d=+(q.get('d')||150);camera.position.set(c.x-d*.25,c.y+d*.12,c.z+d*.96);camera.lookAt(c.x,c.y,c.z);}
   else if(view==='side'){camera.position.set(c.x-R*.95*f,c.y+R*.35*f,c.z+R*1.25*f);camera.lookAt(c);}
   else if(view==='top'){const y=+(q.get('y')||c.y+s.y*.3);camera.position.set(c.x+(+(q.get('dx')||-6))*f,y+4*f,c.z+16*f);camera.lookAt(c.x,y,c.z);}
+  else if(view==='at'){const [ax,ay,az,ox,oy,oz]=q.get('at').split(',').map(Number);camera.position.set(ax+ox,ay+oy,az+oz);camera.lookAt(ax,ay,az);}
   else if(view==='low'){camera.position.set(h.x-3*f,1.7,h.z+9*f);camera.lookAt(c.x,Math.min(c.y,7),c.z);}
   else {camera.position.set(h.x-2.5*f,h.y+4.2*f,h.z+6*f);camera.lookAt(h.x+.4,h.y+1.6,h.z-2);}
   const t=view==='game'||view==='close'||view==='low'?h:c,k=view==='game'||view==='close'||view==='low'?22:Math.max(24,R*.9);

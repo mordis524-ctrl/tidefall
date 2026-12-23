@@ -12,8 +12,9 @@ from pathlib import Path
 from mathutils import Vector as V, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 ROOT=Path(__file__).resolve().parents[3];OUT=ROOT/'assets/models/blender/redmoon'
-SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2)   # meters across one picture
+SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1)   # meters across one picture
 PIC=dict(iron='brass',water='glow')
+LIT=('glow','rose')                                  # both export as material `glow`
 FACTOR=dict(iron=(.17,.12,.23))                    # iron = the brass strokes under a dark plum
 nodes={'body':dict(faces=[],pivot=(0,0,0),parent=None,morphs=None)};cur='body'
 LIGHTS=[];warp=None;rng=random.Random(7)
@@ -111,6 +112,24 @@ def sweep(path,mat='wood',n=6,tint=1.,caps=True,flat_=False):
     if caps:
         for row,k in ((rows[0],-1),(rows[-1],1)):
             if path[0 if k==-1 else -1][3]>.03:add(mat,[t[0] for t in row[:-1]][::k],None,tint)
+def rope(pts,r=.38,n=9,steps=4,tint=1.,fray=False,caps=True):
+    """The red rope along a smooth path of (x,y,z); the strands wind on whatever the thickness."""
+    P=[V(p) for p in (curve(pts,steps) if steps>1 else pts)];rows=[];last=None;L=0
+    for j,p in enumerate(P):
+        d=(P[min(j+1,len(P)-1)]-P[max(j-1,0)]).normalized();g=last or (V((0,0,1)) if abs(d.z)<.9 else V((1,0,0)))
+        u=d.cross(g);u.normalize();v=u.cross(d);last=v
+        if j:L+=(p-P[j-1]).length
+        rows.append([(p+(u*sin(tau*i/n)+v*cos(tau*i/n))*r*(1+.09*cos(3*tau*i/n+3*L/r)),(i/n,L/(tau*r))) for i in range(n+1)])
+    for a,b in zip(rows,rows[1:]):
+        for i in range(n):
+            q=[a[i],a[i+1],b[i+1],b[i]];add('rope',[t[0] for t in q],[t[1] for t in q],tint)
+    if caps:
+        for row,k in ((rows[0],-1),(rows[-1],1)):add('rope',[t[0] for t in row[:-1]][::k],None,tint)
+    if fray:                                              # a tired, brushed-out end with a whipping of brass wire
+        e=P[-1];d=(P[-1]-P[-2]).normalized();a=d.orthogonal().normalized();b=d.cross(a)
+        for i in range(9):
+            t=tau*i/9;o=a*cos(t)+b*sin(t);sweep([(*(e-d*r*.6+o*r*.6),r*.3),(*(e+d*r*1.3+o*r*1.0),r*.24),(*(e+d*r*(2.4+.7*sin(i*5))+o*r*(1.5+.4*cos(i*3))),.01)],'rope',4,1.05)
+    return P[-1]
 def curve(pts,steps=4):
     p=[np.array(q,float) for q in pts];o=[]
     for i in range(len(p)-1):
@@ -237,6 +256,66 @@ def tiles(f,nu,nv,wide,long,lip=.12,rows=None,tint=1.,skirt=True):
             uv=[(u0,v0),(u1,v0),(u1,v1),(u0,v1)];add('roof',[up[x] for x in k],[uv[x] for x in k],mul(t,tint))
             add('roof',[P[0]-n*.03,P[1]-n*.03,up[1],up[0]],[(u0,v0+.09),(u1,v0+.09),(u1,v0),(u0,v0)],mul(t,.72))
 
+def grid(M,u0,v0,u1,v1,mat='stone',step=1.4,tint=1.,w=0,skip=None,flip=False):
+    """Flat wall cut in cells, so the bake has corners to paint."""
+    nu,nv=max(1,round(abs(u1-u0)/step)),max(1,round(abs(v1-v0)/step));s=SCALE[mat]
+    for i in range(nu):
+        for j in range(nv):
+            a,b,c,d=u0+(u1-u0)*i/nu,u0+(u1-u0)*(i+1)/nu,v0+(v1-v0)*j/nv,v0+(v1-v0)*(j+1)/nv
+            if skip and skip((a+b)/2,(c+d)/2):continue
+            q=[(a,c),(b,c),(b,d),(a,d)];q=q[::-1] if flip else q;add(mat,[M(*p,w) for p in q],[(p[0]/s,-p[1]/s) for p in q],tint)
+def arcade(M,u0,u1,v0,v1,arches,th=.7,mat='stone',back=True,n=8):
+    """A wall pierced by arches [(center u, width, height)], all standing on v0."""
+    edges=[u0]
+    for c,w,h in arches:edges+=[c-w/2,c+w/2]
+    edges.append(u1);s=SCALE[mat]
+    for a,b in zip(edges[::2],edges[1::2]):
+        if b-a>.01:
+            grid(M,a,v0,b,v1,mat,1.3)
+            if back:grid(M,a,v0,b,v1,mat,2.6,.8,-th,flip=True)
+    for c,w,h in arches:
+        r=w/2;hs=v0+h-r;arc=[(c+r*cos(pi*i/n),hs+r*sin(pi*i/n)) for i in range(n+1)]
+        for a,b in zip(arc,arc[1:]):
+            q=[b,a,(a[0],v1),(b[0],v1)];add(mat,[M(*p,0) for p in q],[(p[0]/s,-p[1]/s) for p in q])
+            if back:add(mat,[M(*p,-th) for p in q[::-1]],[(p[0]/s,-p[1]/s) for p in q[::-1]],.8)
+        o=[(c+r,v0),(c+r,(v0+hs)/2)]+arc+[(c-r,(v0+hs)/2),(c-r,v0)]
+        for a,b in zip(o,o[1:]):add('trim',[M(*b,0),M(*b,-th),M(*a,-th),M(*a,0)],None,.95)
+def balustrade(M,u0,u1,v,w=0,h=.95,step=.52,posts=True):
+    """Rail along u at height v."""
+    prism(M,rect(u0,v,u1,v+.16),w-.16,w+.16,'trim',.03,back=True);prism(M,rect(u0,v+h-.2,u1,v+h),w-.22,w+.22,'trim',.05,back=True)
+    k=max(1,int((u1-u0)/step))
+    for i in range(k):
+        p=M(u0+(i+.5)*(u1-u0)/k,v+.14,w);lathe([(.08,0),(.15,.2),(.07,.44),(.12,h-.33)],'trim',5,tuple(p),tint=1.02)
+    if posts:
+        for u in (u0,u1):p=M(u,v,w);n=M_normal(M);box(tuple(p),(.5,h+.12,.5),'trim',atan2(n.x,n.z),.05);box(tuple(p+V((0,h+.1,0))),(.62,.14,.62),'trim',atan2(n.x,n.z),.05)
+def awning(M,u0,u1,v,depth=1.3,drop=.75,n=8):
+    """Striped cloth on two iron arms, with a scalloped edge."""
+    def f(a,b):return M(u0+(u1-u0)*a,v-drop*b-.12*sin(b*pi),.08+depth*b)
+    k=max(4,round((u1-u0)*2))
+    for i in range(k):
+        a0,a1=i/k,(i+1)/k;U=lambda a:.5+(a*k*.125)%.5 if False else None
+        c=.565 if i%2 else .69;uv=lambda a,b:(c+(.11 if a else 0),b*.5)
+        for j in range(3):
+            b0,b1=j/3,(j+1)/3;q=[f(a0,b1),f(a1,b1),f(a1,b0),f(a0,b0)];t=[uv(0,b1),uv(1,b1),uv(1,b0),uv(0,b0)];add('cloth',q,t,1.08);add('cloth',[p-V((0,.02,0)) for p in q[::-1]],t[::-1],.7)
+        e0,e1=f(a0,1),f(a1,1);m=(e0+e1)/2;q=[e0+V((0,-.16,0)),m+V((0,-.3,0)),e1+V((0,-.16,0)),e1,e0];t=[uv(0,.8),(c+.055,.9),uv(1,.8),uv(1,.6),uv(0,.6)];add('cloth',q,t,1.08);add('cloth',[p-M_normal(M)*.02 for p in q[::-1]],t[::-1],.7)
+    for u in (u0+.06,u1-.06):sweep([(*M(u,v-drop-.25,.05),.035),(*f((u-u0)/(u1-u0),.97),.035)],'iron',4)
+def turret(x,z,r,y0,y1,hat=4.,over=.55,lean=(0,0),n=20,rings=(),flare=.25,corbels=True,nu=14,rows=8,hatmat='roof',wall='stone'):
+    """Round tower with a bent tile hat. Returns its wall map (u around from the camera side, v = world height)."""
+    k=max(3,round((y1-y0)/1.5));lathe([(r+flare*max(0,1-(i/k)*3)**2,y0+(y1-y0)*i/k) for i in range(k+1)],wall,n,(x,0,z),ref=r)
+    for y in rings:lathe([(r-.02,y-.12),(r+.12,y-.1),(r+.16,y+.04),(r+.05,y+.14),(r-.02,y+.14)],'trim',n,(x,0,z))
+    if corbels:
+        for i in range(int(r*7)):
+            M=flat((x+r*sin(i*tau/int(r*7)),y1-.75,z+r*cos(i*tau/int(r*7))),i*tau/int(r*7));prism(M,[(-.11,0),(.11,0),(.17,.5),(-.17,.5)],-.05,over*.62,'trim',.05)
+    lathe([(r,y1-.3),(r+over*.72,y1-.26),(r+over*.8,y1-.02),(r,y1+.05)],'trim',n,(x,0,z))
+    R=r+over;pr=[(R,y1-.12),(R*.8,y1+hat*.13),(R*.56,y1+hat*.36),(R*.3,y1+hat*.66),(R*.1,y1+hat*.93),(.05,y1+hat)]
+    cp=np.array([(a,b) for a,b,_ in curve([(a,b,0) for a,b in pr],5)])
+    def c_(y):t=max(0,(y-y1)/hat)**1.7;return x+lean[0]*t,z+lean[1]*t
+    def f(a,b):
+        q=b*(len(cp)-1);i=min(int(q),len(cp)-2);rr,y=cp[i]+(cp[i+1]-cp[i])*(q-i);cx,cz=c_(y);t=tau*a-pi;return (cx+rr*sin(t),y,cz+rr*cos(t))
+    tiles(f,nu,rows,tau*R*.62,hypot(R,hat),.11,rows)
+    lathe([(R-.32,y1-.2),(R,y1-.14),(R+.02,y1-.02)],'wood',n,(x,0,z),tint=.7)
+    cx,cz=c_(y1+hat);lathe([(.16,-.2),(.2,-.05),(.09,.1),(.2,.3),(.22,.42),(.1,.6),(.05,.75),(.03,1.1),(0,1.35)],'brass',8,(cx,y1+hat,cz))
+    return round_(lambda y,a:r+.0+flare*max(0,1-((y-y0)/(y1-y0))*3)**2,0,x,z,ref=r)
 BANNERS=[]
 def _wave(phase):
     def f(p):
@@ -282,14 +361,16 @@ def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
         me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(40));me.update();objs[name]=me
         n0=len(occ_v);occ_v+=[v.co.copy() for v in me.vertices]
         fid=[d.value for d in me.attributes['fid'].data]
-        occ_f+=[tuple(n0+i for i in p.vertices) for p,f in zip(me.polygons,fid) if nd['faces'][f][0] not in('flower','glow','iron') and nd['faces'][f][5]]
+        occ_f+=[tuple(n0+i for i in p.vertices) for p,f in zip(me.polygons,fid) if nd['faces'][f][0] not in('flower','glow','rose','iron') and nd['faces'][f][5]]
     if ground:
         n0=len(occ_v);occ_v+=[V((x,-.01,z)) for x,z in ((-99,-99),(-99,99),(99,99),(99,-99))];occ_f+=[(n0,n0+1,n0+2),(n0,n0+2,n0+3)]
     tree=BVHTree.FromPolygons(occ_v,occ_f) if occ_f else None
     ga=2.39996;dirs=[(sqrt((i+.5)/rays)*cos(i*ga),sqrt((i+.5)/rays)*sin(i*ga),sqrt(1-(i+.5)/rays)) for i in range(rays)]
     lights=[(V(l[:3]),lin(hexc(l[3])),l[4],l[5]) for l in LIGHTS];data={}
     for name,me in objs.items():
-        nd=nodes[name];F=nd['faces'];fid=[d.value for d in me.attributes['fid'].data];nl=len(me.loops)
+        nd=nodes[name];F=nd['faces']
+        if not F:data[name]=dict(co=np.empty((0,3)));continue
+        fid=[d.value for d in me.attributes['fid'].data];nl=len(me.loops)
         nor=np.empty(nl*3,'f');me.corner_normals.foreach_get('vector',nor);nor=nor.reshape(-1,3)
         uv=np.empty(nl*2,'f');me.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2)
         vi=np.empty(nl,'i');me.loops.foreach_get('vertex_index',vi);co=np.empty(len(me.vertices)*3,'f');me.vertices.foreach_get('co',co);co=co.reshape(-1,3)
@@ -298,7 +379,7 @@ def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
         for p in me.polygons:
             m,_,_,t,_,sh=F[fid[p.index]];c=p.center
             for l in p.loop_indices:
-                if m=='glow':col[l]=(1,1,1,0);continue
+                if m in LIT:col[l]=(1,1,1,0);continue
                 P=V(co[vi[l]]);n=V(nor[l])
                 if m=='flower':
                     occ=1.;li=np.zeros(3)
@@ -356,7 +437,7 @@ def pack(path,data,clips=None):
         if m in mats:return mats[m]
         d=dict(name=m,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.9,baseColorTexture=pic(PIC.get(m,m))))
         if m in FACTOR:d['pbrMetallicRoughness']['baseColorFactor']=[*[float(x) for x in FACTOR[m]],1]
-        if m in('glow','water'):d['emissiveTexture']=pic('glow');d['emissiveFactor']=[1,1,1];d['pbrMetallicRoughness'].pop('baseColorTexture');d['pbrMetallicRoughness']['baseColorFactor']=[.05,.04,.04,1]
+        if m in LIT:d['name']='glow';d['emissiveTexture']=pic(m);d['emissiveFactor']=[1,1,1]
         if m=='flower':d['name']='flower';d['alphaMode']='MASK';d['alphaCutoff']=.5;d['doubleSided']=True
         J['materials'].append(d);mats[m]=len(J['materials'])-1;return mats[m]
     index={};tris=0
