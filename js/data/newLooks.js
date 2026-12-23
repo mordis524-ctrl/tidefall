@@ -27,6 +27,9 @@ export const NEW = {
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
+  // places
+  gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
+  iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
