@@ -29,9 +29,7 @@ export const BOSS_BARS = {
     colors: { ink: '#07122e', rim: '#e3d2ff', glass: 'rgba(14,14,48,.82)', foam: '#fbf5ff', deep: '#3d1f8f', water: ['#d3b6ff', '#9a66f5', '#5a2fc4'], lost: '#e9ddff' },
     draw(g, b) { glassBack(g, b.T, b.C, 3.5); water(g, b.T, b.hp, b.C, { t: b.t * .7, wave: 1.8 + b.hit * 3, lag: b.lag, still: b.still }); glassFront(g, b.T, b.C, 3.5); },
   },
-<<<<<<< HEAD
   ...REDMOON_BARS,   // LAND: Longlegs Arch, Old Vinegar, the Shepherd of No Sheep, the Hitch
-=======
   // VESPERLOCK: a bar of dark wood with brass ends. In it panes of mint glass with a light behind them, one after another put out; on the
   // left his lock, whose keyhole burns brighter in every phase
   vesper: {
@@ -65,7 +63,6 @@ export const BOSS_BARS = {
       g.fillStyle = glow > .8 ? '#f2fffb' : C.mint; g.beginPath(); g.arc(x, y - 3.6, 5, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 2.4, y - 2); g.lineTo(x + 2.4, y - 2); g.lineTo(x + 5, y + 10); g.lineTo(x - 5, y + 10); g.closePath(); g.fill();
     },
   },
->>>>>>> origin/main
   // THE TOLLKEEPER: sea water in a ship's brass gauge. It runs out of the glass as he loses health, and drips where it was a moment ago
   toll: {
     id: 'toll', name: 'Ship\'s Gauge',
