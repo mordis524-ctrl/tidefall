@@ -16,19 +16,21 @@
 //   optional: fight:{...}      starts when he gets there; won = next, lost = `lost` (a step) or stay and try again
 //             when:{...}       the step waits until this is true, then goes to next (no `at` needed)
 //             end:'outcome'    getting to this step ends the quest
+//             lead:[x,z]       for a step that only waits (`when`): the light leads here, the entrance of the place where it happens
 //             topic:'...'      see above            guide:false  no light on the ground (he has to find it himself)
 //             meanwhile:{ npcId:'line' }  what people say while he is on this step
 //             with:'npcId'     this person walks along with him until he is nearly there
 // A FIGHT  { foe:'id in js/data/enemies.js', n:3, at:[x,z], name:text or [{when,text}], boss:true (the name comes up big), hp:2 (times the usual
 //            health), until:'knee' (he stops at his last bit of health instead of dying) }   the game's fight(spec) gets `name` as plain words
 // A PERSON { id, name, job, at:[x,z], face, look, voice, lines, when:{...} (only there while true), spots:[{when, at, face}] (the first that
-//            fits is where they stand, else `at`; they walk there), color (the brush stroke behind the name), hello ('Which story?') }
+//            fits is where they stand, else `at`; they walk there), color (the brush stroke behind the name), hello ('Which story?'),
+//            reach (meters: how close to talk, when he stands in water or behind something) }
 // Fields that are only notes for people (trace) are ignored.
 // AN END   { outcome:{ memory:'one line for the journal', rep:{faction:n}, reward:{gold, xp, ...}, pick:[id, answer], join:'guildId', failed:true } }
 //   memory may be a list [{when, text}, ...]. A guild quest that ends well counts for that guild by itself; an ending that joins another one counts there,
 //   and guild:'id' on an ending says so outright (Seventeen: two guilds want the same man).
 // A SCENE  { id, lines:[{who, text, voice, sound, when}], choices:[{text, when, do, to}], next:'sceneId' }
-//   who: a person's id, 'hero', or null for the storyteller. sound: a recorded file instead of the mumble. voice: a name in js/data/voices.js.
+//   who: a person's id, 'hero', or null for the storyteller. off:true = only his voice is here (out of a well, through a wall): he doesn't walk into the picture. sound: a recorded file instead of the mumble. voice: a name in js/data/voices.js.
 //   A scene without choices goes to `next`, or ends. A scene that ends moves its step to the step's `next`.
 // A CHOICE { text, when, to:'sceneId', do:{ pick:[id, answer], rep:{faction:n}, step:'stepId', end:'outcome', give:{...}, fight:{...},
 //            join:'guildId', start:true, stay:true, fail:true, signal:'name' } }      signal = an event for the room he is in (js/tower/tower.js)

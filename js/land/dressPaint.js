@@ -47,9 +47,10 @@ const START = sway => `#include <begin_vertex>
 const FRAG = `precision highp sampler2DArray; uniform float tfNear; varying float vViewDist; uniform sampler2DArray tfPics; uniform highp sampler2D tfPal; uniform vec2 tfSoft; uniform float nLamp,nGlow; uniform vec3 nLeaf; varying vec2 tfUv; varying vec3 tfP,tfW,tfUp; varying vec4 tfSee; flat varying vec4 tfKind; flat varying int tfId; flat varying float tfMark;\n`;
 // what stands between the camera and the hero opens up around him; a bridge he is under turns to gauze
 const OPEN = `{ float near=smoothstep(5.,9.,vViewDist),grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
-  if(grain>mix(1.,near,tfNear)) discard;
+  bool floor_=tfMark>.7&&tfMark<.85;                                            // something you walk on never fades: under a stair there is only the sea
+  if(!floor_&&grain>mix(1.,near,tfNear)) discard;
   if(tfMark<.6&&grain<(tfMark<.45?tfSoft.y*1.01:tfSoft.x*.97)) discard;
-  if(tfSee.z>1.1&&tfSee.w>.45&&(tfMark<.7||tfMark>.85)&&grain>smoothstep(2.1,4.2,length(tfSee.xy*vec2(.92,1.)))) discard; }`;
+  if(tfSee.z>1.1&&tfSee.w>.45&&!floor_&&grain>smoothstep(2.1,4.2,length(tfSee.xy*vec2(.92,1.)))) discard; }`;
 
 export function solidPaint({ pictures, palette, soft }) {
   const m = new THREE.MeshToonMaterial({ gradientMap: toonRamp, vertexColors: true, side: THREE.DoubleSide }); m.shadowSide = THREE.FrontSide;
