@@ -17,7 +17,7 @@ import { loadout } from '../skills.js';
 import { resetStreak } from '../comboRules.js';
 import { MAX_LEVEL, convertXp } from '../scaling.js';
 import { skillIconUrl } from '../data/skillTree.js';
-import { G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, elites, enemies, engine, 
+import { bossChest, G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, elites, enemies, engine, 
   gLoot, looks, marks, minions, player, pots, rares, removeGround, renderInv, resetBoss, settleGear, souls, st, stones, 
   toast, toggleInv, treeCombat, clearUltimate, clearStatuses, clearStatusLooks, updPots } from './index.js';
 
@@ -67,7 +67,7 @@ $('wave').hidden=IS_TOWN;
 $('winTown').onclick=()=>travel.go(TOWN_ID);
 // BOSSCHEST: leaving through the portal without opening the boss treasure never loses it: the gear goes into the Bag
 // for you (anything that doesn't fit waits behind the Bag's "Treasure waiting" button) and a note shows on arrival.
-function collectOnLeave(){if(!G.hero?.treasure||G.hero.treasure.seen||!G.bossBeaten)return;const n=G.hero.overflow?.length||0;
+function collectOnLeave(){if(!G.hero?.treasure||G.hero.treasure.seen||!(G.bossBeaten||bossChest.waiting))return;const n=G.hero.overflow?.length||0;
   if(n)claimOverflow(G.hero,st.inv);G.hero.treasure.seen=true;G.hero.lootNote={got:n-(G.hero.overflow?.length||0),left:G.hero.overflow?.length||0,gold:G.hero.treasure.gold||0};}
 function lootNoteToast(h){const n=h.lootNote;if(!n)return;delete h.lootNote;G.saveSoon=true;
   setTimeout(()=>toast('Boss treasure collected: '+(n.got?n.got+' item'+(n.got===1?'':'s')+' in your Bag':'')+(n.got&&n.left?', ':'')+(n.left?n.left+' waiting (Bag is full)':'')+(!n.got&&!n.left?n.gold+' gold':'')),1800);}

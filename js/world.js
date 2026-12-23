@@ -41,7 +41,8 @@ function pickZone(){
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-let ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
+let ZONE=VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
 if(!EDIT&&PARAMS.has('map')&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,PARAMS.get('map'))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built

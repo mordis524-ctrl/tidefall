@@ -28,6 +28,39 @@ export const BOSS_BARS = {
     colors: { ink: '#07122e', rim: '#e3d2ff', glass: 'rgba(14,14,48,.82)', foam: '#fbf5ff', deep: '#3d1f8f', water: ['#d3b6ff', '#9a66f5', '#5a2fc4'], lost: '#e9ddff' },
     draw(g, b) { glassBack(g, b.T, b.C, 3.5); water(g, b.T, b.hp, b.C, { t: b.t * .7, wave: 1.8 + b.hit * 3, lag: b.lag, still: b.still }); glassFront(g, b.T, b.C, 3.5); },
   },
+  // VESPERLOCK: a bar of dark wood with brass ends. In it panes of mint glass with a light behind them, one after another put out; on the
+  // left his lock, whose keyhole burns brighter in every phase
+  vesper: {
+    id: 'vesper', name: 'The Shut Gate',
+    colors: { ink: '#0d0518', wood: ['#5a2f4a', '#3a1a38', '#1f0c26'], grain: 'rgba(255,180,140,.16)', brass: ['#fff0bc', '#eda348', '#97511f', '#4b2412'], glass: ['#d8fff4', '#4ff0d2', '#12a99c', '#0b5f70'], rose: ['#ffd0d6', '#ff5f7c', '#b81c4c', '#5e1040'], dark: '#1a0b2c', lead: '#160a26', lost: '#ffd27a', mint: '#7dffe8' },
+    draw(g, b) {
+      const { T, C } = b, H = T.half, n = 26, ramp = (y0, y1, c, at) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(at ? at[i] : i / (c.length - 1), v)); return q; }, cy = T.mid(T.x);
+      // the beam of dark wood and the brass rail around the slot
+      path(g, T); g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 19; g.stroke(); g.strokeStyle = ramp(cy - H - 9, cy + H + 9, C.wood); g.lineWidth = 14.5; g.stroke();
+      g.save(); g.strokeStyle = C.grain; g.lineWidth = 1; for (const [k, a] of [[1.32, 0], [1.50, 2], [-1.36, 4], [-1.52, 1]]) { g.beginPath(); for (let i = 0; i <= 60; i++) { const x = T.at(.02 + .96 * i / 60); g.lineTo(x, T.mid(x) + H * k + Math.sin(i * .7 + a) * .7); } g.stroke(); } g.restore();
+      path(g, T, 0, 1, -1.2); g.strokeStyle = ramp(cy - H, cy + H, C.brass, [0, .3, .7, 1]); g.lineWidth = 3.2; g.stroke(); path(g, T); g.fillStyle = C.dark; g.fill();
+      // the panes: slanted pieces, each with a shade of its own. Lit up to his health, the lamp behind them wanders
+      g.save(); path(g, T, 0, 1, 1.5); g.clip(); const w = T.len / n, lit = T.at(b.hp), lag = T.at(b.lag), warm = b.phase >= 3 ? 5 : b.phase === 2 ? 9 : 0;
+      const pane = i => { const a = T.x0 + i * w, s = (i % 2 ? 5 : -5), e = (i % 2 ? -5 : 5); g.beginPath(); g.moveTo(a + s, cy - 26); g.lineTo(a + w + e, cy - 26); g.lineTo(a + w - e, cy + 26); g.lineTo(a - s, cy + 26); g.closePath(); };
+      const row = (alpha, on) => { for (let i = 0; i < n; i++) { const r = ((i * 37) % 11) / 11, c = warm && i % warm === 2 ? C.rose : C.glass; pane(i); g.globalAlpha = alpha * (on ? 1 : .16 + .12 * r); g.fillStyle = ramp(cy - H, cy + H, c, [0, .22, .68, 1]); g.fill(); if (on) { g.globalAlpha = alpha * (.10 + .26 * r + (b.still ? 0 : .10 * Math.sin(b.t * 1.7 + i * 1.3))); g.fillStyle = '#ffffff'; g.fill(); } } g.globalAlpha = 1; };
+      row(1, false); if (lag > lit + .5) { g.fillStyle = C.lost; g.globalAlpha = .85; g.fillRect(lit, cy - H, lag - lit, H * 2); g.globalAlpha = 1; }
+      g.save(); g.beginPath(); g.rect(T.x0, 0, Math.max(0, lit - T.x0), 60); g.clip(); row(1, true); const lamp = b.still ? T.x : T.x + Math.sin(b.t * .45) * T.len * .42, q = g.createRadialGradient(lamp, cy, 0, lamp, cy, 150); q.addColorStop(0, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(T.x0, 0, T.len, 60); g.restore();
+      g.strokeStyle = C.lead; g.lineWidth = 2.6; for (let i = 1; i < n; i++) { const a = T.x0 + i * w, s = i % 2 ? 5 : -5; g.beginPath(); g.moveTo(a + s, cy - 26); g.lineTo(a - s, cy + 26); g.stroke(); }
+      // the edge of the light burns
+      if (b.hp > .004) { const e = g.createLinearGradient(lit - 26, 0, lit + 3, 0); e.addColorStop(0, 'rgba(255,255,255,0)'); e.addColorStop(1, `rgba(240,255,250,${(.75 + .25 * b.hit).toFixed(2)})`); g.fillStyle = e; g.fillRect(lit - 26, 0, 27, 60); }
+      g.restore();
+      // what the last hits broke: panes that fall
+      for (const c of b.cuts) { if (c.age > .9 || b.still) continue; const m = Math.min(6, 2 + Math.floor((c.to - c.from) * 120)); for (let i = 0; i < m; i++) { const u = c.age, x = T.at(c.from + (c.to - c.from) * ((i * .618 + .2) % 1)) + (i % 2 ? 14 : -10) * u, y = T.mid(x) - 4 + 40 * u * u - 14 * u; g.save(); g.globalAlpha = 1 - u / .9; g.translate(x, y); g.rotate(u * (i % 2 ? 6 : -5) + i); g.fillStyle = [C.glass[1], C.rose[1], C.lost][i % 3]; g.strokeStyle = C.lead; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-4, -4); g.lineTo(5, -2); g.lineTo(-1, 5); g.closePath(); g.fill(); g.stroke(); g.restore(); } }
+      // a long light on the glass
+      g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 20; i++) { const x = T.at(.06 + .3 * i / 20); g.lineTo(x, T.mid(x) - T.r(x) * .62); } g.stroke();
+      // the brass cap on the right, his lock on the left
+      const X = T.x1 - 6, Y = T.mid(X); g.fillStyle = C.ink; g.beginPath(); g.moveTo(X - 13, Y - 22); g.lineTo(X + 8, Y - 17); g.lineTo(X + 19, Y); g.lineTo(X + 8, Y + 17); g.lineTo(X - 13, Y + 22); g.closePath(); g.fill(); g.fillStyle = ramp(Y - 19, Y + 19, C.brass, [0, .3, .7, 1]); g.beginPath(); g.moveTo(X - 10, Y - 18); g.lineTo(X + 6, Y - 14); g.lineTo(X + 15, Y); g.lineTo(X + 6, Y + 14); g.lineTo(X - 10, Y + 18); g.closePath(); g.fill(); g.fillStyle = C.ink; g.beginPath(); g.moveTo(X, Y - 9); g.lineTo(X + 6, Y); g.lineTo(X, Y + 9); g.lineTo(X - 6, Y); g.closePath(); g.fill(); g.fillStyle = b.hp > .985 ? C.glass[1] : C.rose[1]; g.beginPath(); g.moveTo(X, Y - 6); g.lineTo(X + 4, Y); g.lineTo(X, Y + 6); g.lineTo(X - 4, Y); g.closePath(); g.fill();
+      const x = T.x0 + 12, y = Math.min(26, T.mid(x) + 1), beat = b.still ? 0 : Math.sin(b.t * (1.6 + b.phase * .9)), glow = Math.min(1, .42 + .16 * b.phase + .14 * beat + .4 * b.hit + (b.phaseTime < 1 && b.phase > 1 ? .5 : 0)), disc = (r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+      disc(24, C.ink); disc(21.5, ramp(y - 21, y + 21, C.brass, [0, .3, .7, 1])); disc(16.5, C.brass[3]); disc(15, C.dark); const h = g.createRadialGradient(x, y, 1, x, y, 15); h.addColorStop(0, `rgba(125,255,232,${(glow * .9).toFixed(2)})`); h.addColorStop(1, 'rgba(125,255,232,0)'); disc(15, h);
+      for (let i = 0; i < 6; i++) { const a = i * 1.047 + .52; g.fillStyle = C.brass[3]; g.beginPath(); g.arc(x + Math.cos(a) * 18.8, y + Math.sin(a) * 18.8, 1.9, 0, 7); g.fill(); g.fillStyle = C.brass[0]; g.beginPath(); g.arc(x + Math.cos(a) * 18.8 - .5, y + Math.sin(a) * 18.8 - .5, 1, 0, 7); g.fill(); }
+      g.fillStyle = glow > .8 ? '#f2fffb' : C.mint; g.beginPath(); g.arc(x, y - 3.6, 5, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 2.4, y - 2); g.lineTo(x + 2.4, y - 2); g.lineTo(x + 5, y + 10); g.lineTo(x - 5, y + 10); g.closePath(); g.fill();
+    },
+  },
   // THE TOLLKEEPER: sea water in a ship's brass gauge. It runs out of the glass as he loses health, and drips where it was a moment ago
   toll: {
     id: 'toll', name: 'Ship\'s Gauge',
@@ -51,5 +84,5 @@ export const BOSS_BARS = {
 };
 // enemy type (js/data/enemies.js) -> skin id. Not listed = the normal one. A boss that borrows another enemy's type (the world
 // bosses) names its skin itself: `bar: '<id>'` in its def.
-export const BAR_OF = { tollkeeper: 'toll' };
+export const BAR_OF = { tollkeeper: 'toll', vesperlock: 'vesper' };
 export const barFor = foe => BOSS_BARS[foe.def?.bar || BAR_OF[foe.type]] || BOSS_BARS.tide;

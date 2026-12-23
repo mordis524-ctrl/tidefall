@@ -24,6 +24,7 @@ function wanted() {
     if (w.elites) for (const t in w.eliteMix || {}) more(t, 2);
   } else if (ZONE.openVale) Object.assign(n, NEW.livingCamps ? { sailor: 8, archer: 6, skeleton: 5, crab: 5, frostTitan: 2 } : { sailor: 5, archer: 4, skeleton: 3, crab: 3, frostTitan: 1 });   // its biggest camps (js/zones/bellwake.js)
   else for (const t of ZONE.id === 'emberDepths' ? ['lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute'] : ['sailor', 'archer', 'skeleton', ...(ZONE.id === 'iceCaverns' ? ['frostTitan', 'frostColossus'] : ['crab'])]) more(t, 3);
+  if (bossScene.his) more('vesperlock', 1);   // VESPERLOCK
   if (PARAMS.get('enemy')) more(PARAMS.get('enemy'), 3);
   if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); }
   return n;
@@ -31,7 +32,7 @@ function wanted() {
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.openVale ? NAMED_MODELS : [];
-let acts = null, room = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
+let acts = null, room = null, left = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
@@ -58,8 +59,8 @@ export function warmFight() {
     }
     const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
     // far under the floor: drawn, never seen
-    let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(bossType(), ENEMIES[bossType()])) bossMdl ??= m; }); acts = bossScene.warm(bossType(), bossMdl, ENEMIES[bossType()]);   // BOSS SCENES
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
+    const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]); left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples()) visuals.play(id, { origin: at });
@@ -75,7 +76,7 @@ export function warmFight() {
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
   if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }
-  clear(); clear = null; room?.(); room = null; blade?.(); blade = null; state = 'done'; return true;
+  clear(); clear = null; room?.(); room = null; left.done(); left = null; blade?.(); blade = null; state = 'done'; return true;
 }
 // Programs three.js would throw away with a finished effect are kept for next time.
 export const keepShaders = () => keepPrograms(renderer);

@@ -7,6 +7,9 @@ import { createDrownedCaptain } from '../boss/drownedCaptain.js';
 import { captainProps } from '../boss/captainProps.js';
 import { createForgeTyrant } from '../boss/forgeTyrant.js';
 import { forgeFloor } from '../boss/forgeProps.js';
+import { createVesperlock } from '../boss/vesperlock.js';
+import { vesperProps } from '../boss/vesperProps.js';
+import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createTollkeeper } from '../boss/tollkeeper.js';
 import { tollProps } from '../boss/tollProps.js';
 import { tollSkin } from '../fx/tollSkin.js';
@@ -39,6 +42,16 @@ export const BRAINS = { iceTroll: createIceGiant({
     for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
 }),
+  vesperlock: createVesperlock({
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO,
+    looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.vesperlock.colors,lights:{hemi,sun}}),
+    props:vesperProps({scene,groundY,K:BOSS_KITS.vesperlock}),
+    arena:()=>ZONE.id==='bellwake'?VESPER_PLACE.arena:{x:0,z:0,r:16},
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  }),
   captain: createDrownedCaptain({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),

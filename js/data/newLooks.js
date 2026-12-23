@@ -58,11 +58,13 @@ export const NEW = {
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
   statusLooks: false,   // buffs and status effects: the row of pearls and the looks on the body (js/data/statuses.js). Off for an hour or two: burning, poison and War Cry get their second try
+  vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
+  if (P.get('bossTest') === 'vesperlock') NEW.vesperlock = true;
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;

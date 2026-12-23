@@ -6,17 +6,20 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../..'), mods = process.env.BOT_MODULES || root, req = createRequire(path.join(mods, 'x.js'));
 const { chromium } = req('playwright'), three = path.join(mods, 'node_modules/three');
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' };
-const DRAW = process.argv.includes('--shots'), ZONE = arg('zone', '');   // --zone iceCaverns = the same check in another dungeon
+const DRAW = process.argv.includes('--shots'), ZONE = arg('zone', ''), BOSS = arg('boss', '');   // --zone iceCaverns = the same check in another dungeon
 const patch = (f, s) => {
   const sub = (a, b) => { if (!s.includes(a)) throw new Error('patch no longer fits ' + f + ': ' + a); s = s.replace(a, b); };
   if (f === '/js/game/start.js') sub('if(!hidden)lens.render(', 'if(!hidden&&(!globalThis.__v?.on||globalThis.__draw))lens.render(');
   if (f === '/js/data/coop.js' && ZONE) sub("zone: 'drownedKeep'", `zone: '${ZONE}'`);
+  // --boss vesperlock = that boss in the dungeon's boss room, at the heroes' level (a boss of the open Vale has no co-op of his own yet)
+  if (f === '/js/zones/drownedKeep.js' && BOSS === 'vesperlock') sub('  bossSpawn: [0, -13],', `  boss: '${BOSS}', bossSpawn: [0, -13],`);
+  if (f === '/js/data/enemies.js' && BOSS === 'vesperlock') { sub('minLevel:VESPER_LEVEL,aside:true,', ''); sub('hp:11000', 'hp:2600'); }
   if (f === '/js/game/combat.js') sub('st.hp-=d;souls.onHurt(d);', 'globalThis.__hurt?.(d,src);st.hp-=d;souls.onHurt(d);');
   if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
   if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
   if (f === '/js/boss/tollkeeper.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
-  if (f === '/js/world.js' && arg('boss')) sub('return PRESETS[zp]||PRESETS.drownedKeep;', `return testRoom('${arg('boss')}');`);   // --boss tollkeeper = a final boss without a room of his own, as the last room of the Keep
+  if (f === '/js/world.js' && BOSS && BOSS !== 'vesperlock') sub('return PRESETS[zp]||PRESETS.drownedKeep;', `return testRoom('${arg('boss')}');`);   // --boss tollkeeper = a final boss without a room of his own, as the last room of the Keep
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');
   return s;
 };
