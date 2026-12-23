@@ -53,7 +53,7 @@ export function createTollkeeper(env) {
       skin.flare(.5, q.windup);
     },
     // the crack always blazes before the bell rings: dim to full in the time of the wind-up
-    toll() { sfx('bellDraw'); skin.charge(K.W.windup); looks.mood.play(K.W.look.mood, [.004, .05, .07], .42, .5, K.W.windup + K.W.rise - .6, .8); },
+    toll() { const p = boss.g.position; play(K.W.look.blaze, p.x, p.z, { overrides: { duration: K.W.windup + .08 } }); sfx('bellDraw'); skin.charge(K.W.windup); looks.mood.play(K.W.look.mood, [.004, .05, .07], .42, .5, K.W.windup + K.W.rise - .6, .8); },
     rung(lvl) {
       const e = boss, w = K.W; sfx('tollBell'); env.shake(.45); play(w.look.ring, e.g.position.x, e.g.position.z, { level: lvl }); props.ringAt(e.g.position.x, e.g.position.z); skin.ring();
       tide.phase = 'rise'; tide.t = 0; tide.hit = false; tide.lvl = lvl; props.tide(1, w.rise); sfx('tideRise');

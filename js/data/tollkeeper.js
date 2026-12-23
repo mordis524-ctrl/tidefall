@@ -37,7 +37,7 @@ export const TOLL_KIT = {
     ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 46 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
   W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 84, knockback: 4, hurry: 1.12,
-    look: { ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
+    look: { blaze: 'tollBlaze', ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
   // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
   E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 46, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.

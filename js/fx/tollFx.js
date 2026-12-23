@@ -1,5 +1,6 @@
 // THE TOLLKEEPER'S LOOKS: deep sea green, old brass and bone white foam. Every number is in the look's settings (js/data/animations.js).
 //   bellRing   the sound of a bell you can see: rings of light that run out through the air and over the floor
+//   blaze      light runs into the crack of his bell before he strikes it
 //   bellBurst  a bell of light that jumps out of a marked circle and rings itself apart
 //   bellMark   the bell drawn in a circle that is going to ring, brighter as its turn comes
 //   tollWave   a ring of real water running outward along the floor, foam on its lip
@@ -26,6 +27,18 @@ function bellRing({ group, s }) {
   up.material.depthTest = false;
   up.onBeforeRender = (r, sc, cam) => { up.quaternion.copy(group.getWorldQuaternion(new T.Quaternion()).invert().multiply(cam.quaternion)); up.updateMatrixWorld(); };
   return (k, t) => { for (const m of [low, up]) { m.material.uniforms.k.value = m === up ? Math.min(1, k * 1.7) : k; m.material.uniforms.t.value = t; } };
+}
+
+// ---------- before he rings ----------
+// Light is drawn into the crack: thin streaks run in from all around, and the glow around the bell grows until he strikes.
+function blaze({ group, s }) {
+  const m = shader(group, new T.PlaneGeometry(s.radius * 2, s.radius * 2), s, `vec2 p=(q-.5)*2.; float r=length(p), g=atan(p.y,p.x), id=floor(g*cnt/6.2832), f=fract(g*cnt/6.2832)-.5, z=h(vec2(id,2.));
+    float on=smoothstep(0.,.12,k)*(1.-smoothstep(.95,1.,k)), pow_=k*k, u=fract(z+t*(.9+.5*z)), at=1.-u*.86, streak=smoothstep(.16+.10*r,.02,abs(f))*smoothstep(.17,.0,abs(r-at))*smoothstep(1.,.8,r)*smoothstep(.10,.25,r);
+    // the glow stands around the bell, not on it: the crack itself has to be seen
+    float glow=pow(max(0.,1.-r),1.5)*smoothstep(.06,.40,r)*2.1, slit=smoothstep(.045*pow_+.012,.0,abs(p.x+.012*sin(p.y*60.)))*smoothstep(.30,.12,abs(p.y)); c=mix(body,lit,clamp(streak*.6+glow*pow_*.5,0.,1.)); c=mix(c,foam,slit*.7); a=on*clamp(glow*(.15+.75*pow_)+streak*(.35+.6*k)+slit*pow_*.8,0.,.92); if(a<.01) discard;`, { order: 8, more: { cnt: { value: s.count } } });
+  m.position.y = s.height; m.material.depthTest = false; const turn = new T.Quaternion();
+  m.onBeforeRender = (r, sc, cam) => { m.quaternion.copy(group.getWorldQuaternion(turn).invert().multiply(cam.quaternion)); m.updateMatrixWorld(); m.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld); };
+  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; };
 }
 
 // ---------- a bell of light ----------
@@ -129,4 +142,4 @@ function clubFall(ctx) {
   return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; c2?.(Math.min(1, k * 1.7), t); };
 }
 
-export const tollFx = { sweep, clubFall, bellRing, bellBurst, bellMark, tollWave, crown, dryStone };
+export const tollFx = { blaze, sweep, clubFall, bellRing, bellBurst, bellMark, tollWave, crown, dryStone };
