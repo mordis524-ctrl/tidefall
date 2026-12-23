@@ -88,7 +88,7 @@ Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is
 | 12 | Voices: the whole main story, 321 lines, 29 minutes | recorded, nobody has listened yet | ? | assets/audio/voices/redmoon/README.md |
 | 13 | Places for main 3 to 7: knot cave, forge, house on its side, long table, carving, Marl's yard | begun on `land/palace` | | not merged |
 | 14 | Candlewhile, the Halloween land | building kit half done on `land/palace` | | docs/ideas/next-lands.md part 3, not merged |
-| 15 | Pet bouts and the Paper Crown (owner, Dec 23, 7:26 am) | plan written, wants his answers | 9 as a plan | docs/design/pet-bouts.md |
+| 15 | Pet battles, turn-based, and the Paper Crown (owner, Dec 23, 7:26 and 7:43 am) | plan written, wants his answers | 9 as a plan | docs/design/pet-battles.md |
 | 16 | Stone bag, more weapons, stones and words | not started | | plan first, the build chat owns the Bag |
 
 ## Next, in this order
@@ -97,7 +97,7 @@ Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is
 3. **Finish the places for main quests 3 to 7** (land/palace). The blackboard sentence in the Late Room is "The one thing you must always remember is" (no period): it replaces `SENTENCE` in room_paint.py.
 4. Dungeon rooms that are still gray, and the real creature bodies in place of js/dungeons/checkBodies.js.
 5. The rest of the tower.
-6. Pet bouts, step 2 only: one mat, two pets, one handler. He plays it before more is built.
+6. Pet battles, steps 1 and 2 only: the rules, then one field, four pets, one handler. He plays it before more is built.
 7. Candlewhile.
 
 ## Known gaps
