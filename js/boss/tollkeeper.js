@@ -129,7 +129,7 @@ export function createTollkeeper(env) {
       const at0 = rand(0, 6.283), way = rand(0, 1) < .5 ? 1 : -1, cl = v => Math.max(-A.half + r.radiusM - 1, Math.min(A.half - r.radiusM + 1, v)), cx = Math.max(-A.half + r.outer, Math.min(A.half - r.outer, p.x)), cz = Math.max(-A.half + r.outer, Math.min(A.half - r.outer, p.z));
       const round = (n, at, far) => Array.from({ length: n }, (_, i) => [cx + Math.sin(at + way * i / n * 6.283) * far, cz + Math.cos(at + way * i / n * 6.283) * far]), out = round(8, at0, r.outer), mid = round(3, at0, r.inner);
       // a column must not stand on a bell or in front of it (the camera looks from +z): the bell moves aside
-      const free = ([a, b]) => { for (const c of props.columns) { if (c.gone) continue; const dx = a - c.x, dz = b - c.z + 1.1; if (Math.abs(dx) < 1.7 && Math.abs(dz) < 2.1) a = c.x + (dx < 0 ? -1.7 : 1.7); } return [r2(cl(a)), r2(cl(b))]; };
+      const free = ([a, b]) => { for (const c of props.columns) { if (c.gone) continue; const dx = a - c.x, dz = b - c.z + 1.1; if (Math.abs(dx) < 2.4 && Math.abs(dz) < 2.3) a = c.x + (dx < 0 ? -2.4 : 2.4); } return [r2(cl(a)), r2(cl(b))]; };
       share('bells', (lvl >= 3 ? [...mid, ...out] : [...out, ...mid]).map(free), lvl); e.act = { kind, t: 0, end: r.beatAt + (r.count - 1) * r.beatEvery + .5 }; e.face = ang; e.cds.R = r.cooldown;
     } else if (kind === 'bow') { bowed = true; share('bow'); e.act = { kind, t: 0, end: K.bow.seconds }; e.face = ang; }
   }
@@ -221,7 +221,7 @@ export function createTollkeeper(env) {
     const h = hook, q = K.E, ux = Math.sin(h.ang), uz = Math.cos(h.ang), e = boss; h.t += dt; fist(); const y = env.groundY(e.g.position.x, e.g.position.z);
     if (h.stage === 'held') { tip.set(h.col.x, env.groundY(h.col.x, h.col.z) + 1.35, h.col.z); props.placeChain(hand, tip, .10, h.t, h.col.r + .22); return; }
     const go = Math.min(1, h.t / q.flight), back = Math.max(0, h.t - q.flight) / q.pullSeconds, reach = h.len * (h.caughtAt ? Math.min(go, h.caughtAt / h.len) : go);
-    if (!h.caught && !h.col && !env.st.dead) { const s = (pp.x - h.x) * ux + (pp.z - h.z) * uz, off = Math.abs((pp.x - h.x) * uz - (pp.z - h.z) * ux); if (s > .5 && s < reach + .3 && back < .15 && off < q.widthM / 2 + .35 && !env.st.jump && !env.st.dodge) { h.caught = true; h.caughtAt = Math.max(s, .6); h.hold = 0; sfx('chainCatch'); play(q.look.caught, pp.x, pp.z, { actor: env.player }); env.hurt(dmg(q.damage)); env.shake(.25); } }
+    if (!h.caught && !h.col && !env.st.dead) { const s = (pp.x - h.x) * ux + (pp.z - h.z) * uz, off = Math.abs((pp.x - h.x) * uz - (pp.z - h.z) * ux); if (s > .5 && s < reach + .3 && back < .15 && off < q.widthM / 2 + .35 && !env.st.jump && !env.st.dodge) { h.caught = true; h.caughtAt = Math.max(s, .6); h.hold = 0; sfx('chainCatch'); env.hurt(dmg(q.damage)); env.shake(.25); } }
     if (h.caught) {   // pulled in, stopped by anything solid
       h.hold += dt; env.hold?.(.08); const d = dist(pp.x, pp.z, e.g.position.x, e.g.position.z), step = Math.min(Math.max(0, d - q.pullTo), h.caughtAt / q.pullSeconds * dt * 1.15); if (step > 0) env.pull((e.g.position.x - pp.x) / d * step, (e.g.position.z - pp.z) / d * step);
       tip.set(pp.x, env.groundY(pp.x, pp.z) + 1, pp.z); props.placeChain(hand, tip, .15, h.t); if (h.hold > q.pullSeconds) { hook = null; props.stowChain(); } return;

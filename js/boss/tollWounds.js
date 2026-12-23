@@ -1,4 +1,4 @@
-// WHAT THE PHASES DO TO THE TOLLKEEPER'S BODY, so that everybody sees from above which phase it is. `open` = 0, .5, 1 (js/fx/tollSkin.js):
+// WHAT THE PHASES DO TO THE TOLLKEEPER'S BODY, so that everybody sees from above which phase it is. `open` = 0, .66, 1 (js/fx/tollSkin.js):
 //   the two halves of his bell stand apart, light pours out between them, sea water runs off him, the head of his club glows.
 // The crack, the wet edges and the club's carving are in the shader (js/fx/tollSkin.js). Looks only. Four draws, none in phase 1.
 import * as THREE from 'three';

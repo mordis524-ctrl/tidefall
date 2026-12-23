@@ -15,7 +15,7 @@ export function dressToll(m, def) {
     vBell=(skinIndex.x>3.5&&skinIndex.x<5.5)?1.:0.; vInside=dot(normal.xz,position.xz)<0.?vBell:0.;`);
     sh.fragmentShader = 'varying float vInside,vBell; uniform sampler2D tollMap; uniform float tollCrack,tollSeam,tollWound,tollTime; uniform vec3 tollCore,tollLight,tollRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
     vec3 tg=texture2D(tollMap,vMapUv).rgb; float tc=min(tollCrack,1.35);
-    // the wound (0, .5, 1 in the three phases): the crack eats its way into the bronze beside it in splinters
+    // the wound (0, .66, 1 in the three phases): the crack eats its way into the bronze beside it in splinters
     float tn=fract(sin(dot(floor(vMapUv*340.),vec2(41.3,289.1)))*43758.5), tw=smoothstep(.62-.34*tollWound,.70-.30*tollWound,tg.b+.16*(tn-.5))*tollWound; tg.r=max(tg.r,tw);
     outgoingLight=mix(outgoingLight,mix(tollLight*.30,tollCore,clamp(tc,0.,1.))*(.35+.75*tc),smoothstep(.12,.6,tg.r)); outgoingLight+=tollLight*tg.b*tc*.42; outgoingLight=mix(outgoingLight,tollRim*(.35+.95*tollSeam),smoothstep(.15,.7,tg.g)*.85);
     // with the bell open one looks into the light that lives in it
@@ -36,7 +36,7 @@ export function dressClub(m) {
 function control() {
   let wound = 0, woundTo = 0, base = .26, t = 0, up = null, flash = null, ringing = 0, forced = null;
   return {
-    wound(n) { base = [.26, .55, .85][n - 1] || .26; woundTo = [0, .5, 1][n - 1] || 0; if (!woundTo) wound = 0; }, get open() { return wound; }, charge(seconds) { up = { t: 0, for: seconds }; }, flare(k, seconds) { flash = { t: 0, for: seconds, k }; },
+    wound(n) { base = [.26, .55, .85][n - 1] || .26; woundTo = [0, .66, 1][n - 1] || 0; if (!woundTo) wound = 0; }, get open() { return wound; }, charge(seconds) { up = { t: 0, for: seconds }; }, flare(k, seconds) { flash = { t: 0, for: seconds, k }; },
     ring(seconds = 1.1) { up = null; flash = null; ringing = Math.max(ringing, seconds); }, force(v) { forced = v; },   // the scenes hold the light themselves (null = give it back)
     get level() { return U.tollCrack.value; },
     clear(keep) { up = flash = null; ringing = 0; if (!keep) { wound = woundTo = 0; U.tollWound.value = 0; } }, 

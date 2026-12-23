@@ -52,7 +52,7 @@ export const TOLL_KIT = {
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'clang', name: 'Hits a column' }, { key: 'tug', name: 'Chain caught' }, { key: 'bow', name: 'Bow' }],
 };
 
-// what the phases do to his body (js/boss/tollWounds.js): metres, radians, drops of water in phase 3 (half of all this in phase 2)
+// what the phases do to his body (js/boss/tollWounds.js): metres, radians, drops of water in phase 3 (two thirds of all this in phase 2)
 export const TOLL_WOUND = { gap: .20, up: .75, shine: 3.0, clubGlow: 1.15, drops: 150 };
 
 export const TOLL_LOOK = {
