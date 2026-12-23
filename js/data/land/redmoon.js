@@ -9,7 +9,7 @@
 // plots     where houses stand: { kind, x, z, yaw, w, d }, front to +z (yaw 0 = the door looks south at the camera).
 import { PAINTS, SKINS, COLORS, LOOK } from './redmoonColors.js';
 import { PIECES } from './redmoonPieces.js';
-import { houseRow, dress, blocksOf, lightsOf } from './redmoonDress.js';
+import { houseRow, dress, blocksOf, lightsOf, redRope } from './redmoonDress.js';
 import { REDMOON_SKY } from './redmoonSky.js';
 import { REDMOON_BAY } from './redmoonBay.js';
 
@@ -195,18 +195,20 @@ const camps = [
 ];
 
 // ---------- everything else that stands on the land (redmoonDress.js), what of it is in the way, and where its lamps throw light ----------
-const placed = dress({ plots, stairs, terraces, solids, bridges, camps, spots, secrets, skins: SKINS });
+const rope = redRope(STREET.slice(1, -1));
+solids.push({ kind: 'none', x: 21.5, z: -52.4, w: 9.8, d: 1, yaw: 0 });          // the carved wall
+const placed = dress({ rope, plots, stairs, terraces, solids, bridges, camps, spots, secrets, skins: SKINS });
 solids.push(...placed.flatMap(p => p.ghost ? [] : blocksOf(p).map(b => ({ ...b, kind: 'none' }))));
 const lights = placed.flatMap(lightsOf);
 
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const REDMOON = {
   id: 'redmoon', name: 'Redmoon Coast', start: [20.5, 114], bounds: [-195, -225, 195, 135], mapSize: 200, step: .5, lattice: 1.5,
-  sea: 0, water: -.12, wild, moon: [.34, .74, .6], farFog: .0016, bossGround: SHEPHERD, bellTop: [0, 62, -58],
+  sea: 0, water: -.12, wild, moon: [.34, .74, .6], farFog: .0016, bossGround: SHEPHERD, bellTop: [-.2, 58.7, -44.85],
   outline: [[-172, 97], [-60, 98.5], [-31, 98], [-31, 111], [-19, 111], [-19, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
   coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
   tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
-  dress: placed, lights,
+  dress: placed, lights, rope, carving: { x: 21.5, z: -52.4, w: 9.4, h: 2.7 },
   terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps,
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses: [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }],

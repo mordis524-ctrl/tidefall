@@ -4,14 +4,16 @@
 import * as THREE from 'three';
 import { toonRamp } from '../core.js';
 import { breeze } from '../graphics/materials.js';
+import { stairLight } from '../kit/stairwater.js';
 import { seen } from './looks.js';
 
 const LAMPS = 8;
 export const night = {
-  lamp: { value: 1.5 }, lampColor: { value: new THREE.Color('#ff9a45') }, glow: { value: 1.35 }, leaf: { value: new THREE.Color('#dfd0ee') },
-  moonAt: { value: new THREE.Vector3(.14, .33, .93) }, moon: { value: new THREE.Color('#ff5a3c') }, low: { value: new THREE.Color('#d0508a') }, high: { value: new THREE.Color('#3b2f9a') },
-  wet: { value: 1 }, lamps: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)) },
+  lamp: stairLight.lamp, lampColor: stairLight.lampColor, glow: { value: 1.35 }, leaf: stairLight.leaf, moonAt: stairLight.moon, moon: stairLight.moonColor,      // shared with single pieces (js/kit/stairwater.js)
+  low: { value: new THREE.Color('#d0508a') }, high: { value: new THREE.Color('#3b2f9a') },
+  wet: stairLight.wet, lamps: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)) },
 };
+stairLight.moon.value.set(.13, .33, .936); stairLight.leaf.value.set('#dfd0ee'); stairLight.lamp.value = 1.5;
 // the lamps closest to the hero shine in the wet stone. all = [{x, y, z, r}] at true heights
 export function nearLamps(all, x, z) {
   const best = all.map(l => [(l.x - x) ** 2 + (l.z - z) ** 2, l]).sort((a, b) => a[0] - b[0]);
@@ -41,10 +43,10 @@ const BODY = `#include <project_vertex>
 const START = sway => `#include <begin_vertex>
   tfUv=uv; tfKind=kind; tfId=int(getIndirectIndex(gl_DrawID)); tfMark=texelFetch(tfPal,ivec2(0,tfId),0).a;
   { vec3 at=(batchingMatrix*vec4(transformed,1.)).xyz; ${sway} }`;
-const FRAG = `precision highp sampler2DArray; uniform sampler2DArray tfPics; uniform highp sampler2D tfPal; uniform float tfSoft,nLamp,nGlow; uniform vec3 nLeaf; varying vec2 tfUv; varying vec3 tfP,tfW,tfUp; varying vec4 tfSee; flat varying vec4 tfKind; flat varying int tfId; flat varying float tfMark;\n`;
+const FRAG = `precision highp sampler2DArray; uniform sampler2DArray tfPics; uniform highp sampler2D tfPal; uniform vec2 tfSoft; uniform float nLamp,nGlow; uniform vec3 nLeaf; varying vec2 tfUv; varying vec3 tfP,tfW,tfUp; varying vec4 tfSee; flat varying vec4 tfKind; flat varying int tfId; flat varying float tfMark;\n`;
 // what stands between the camera and the hero opens up around him; a bridge he is under turns to gauze
 const OPEN = `{ float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
-  if(tfMark<.6&&grain<tfSoft*.88) discard;
+  if(tfMark<.6&&grain<(tfMark<.45?tfSoft.y:tfSoft.x)*.9) discard;
   if(tfSee.z>1.1&&tfSee.w>.45&&(tfMark<.7||tfMark>.85)&&grain>smoothstep(1.7,3.4,length(tfSee.xy*vec2(.92,1.)))) discard; }`;
 
 export function solidPaint({ pictures, palette, soft }) {

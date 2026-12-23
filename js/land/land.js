@@ -42,7 +42,7 @@ export function createLand(env) {
   }
   const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null;
   const bridges = H.bridges.map(b => {
-    if (dressed && b.piece) return { ...b, soft: dress.soft.aqueduct, mesh: null };
+    if (dressed && b.piece) return { ...b, soft: { get value() { return dress.soft.value.x; }, set value(v) { dress.soft.value.x = v; } }, mesh: null };
     const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m);
     return { ...b, soft, mesh: m };
   });
@@ -60,10 +60,10 @@ export function createLand(env) {
     try {
       worker = new Worker(new URL('./paintWorker.js', import.meta.url), { type: 'module' });
       worker.onerror = () => { worker = null; busy = 0; for (const t of tiles.values()) t.asked = !!t.near; };
-      worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) dress(t, data.image); else data.image.close(); };
+      worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) wear(t, data.image); else data.image.close(); };
     } catch { worker = null; }
   }
-  function dress(t, picture) {
+  function wear(t, picture) {
     const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2;
     map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 4;
     renderer.initTexture(map); t.near = paint(map); t.top.material = t.near;
@@ -76,7 +76,7 @@ export function createLand(env) {
     for (const t of want) {
       if (t.asked) continue;
       if (worker) { if (busy > 1) break; t.asked = true; busy++; worker.postMessage({ land: land.id, key: t.key, x: t.x, z: t.z, size: TILE, px: PX, rim: RIM }); }
-      else { t.asked = true; const cv = paintGround(land, t.x, t.z, TILE, TILE, PX, RIM); dress(t, cv); break; }
+      else { t.asked = true; const cv = paintGround(land, t.x, t.z, TILE, TILE, PX, RIM); wear(t, cv); break; }
     }
   }
   const covered = () => { if (dress && !dress.state.ready && !dress.state.failed) return false; const { x, z } = player.position; for (const t of tiles.values()) if (t.top && !t.near && gap(t, x, z - 5) < 14) return false; return true; };
@@ -106,6 +106,7 @@ export function createLand(env) {
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); if (dress) { dress.update(dt, player.position); extras.update(dt, clock.value, player.position); lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots, player.position.x, player.position.z); } } views.frame(cam); sky?.update(clock.value, cam); rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
+      if (dress) { const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far ? 1 : 0) - v.y)); }      // under the gate and just behind it
       for (const b of bridges) {
         const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2;
         const hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && (lift.hero.bridge?.id === b.id || (player.position.z < Math.max(b.a[1], b.b[1]) && Math.abs(p.off) < 17));

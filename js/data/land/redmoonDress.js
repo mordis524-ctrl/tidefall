@@ -26,10 +26,26 @@ export function blocksOf(p) {
   return info.blocks.map(([x, z, w, d]) => ({ x: p.x + x * s[0] * c + z * s[2] * n, z: p.z - x * s[0] * n + z * s[2] * c, w: w * s[0], d: d * s[2], yaw: p.yaw || 0 }));
 }
 export function lightsOf(p) {
+  if (p.lamp) return [];                                     // lamp boats have their own light (js/land/extras.js)
   const s = Array.isArray(p.s) ? p.s : [p.s || 1, p.s || 1, p.s || 1], c = Math.cos(p.yaw || 0), n = Math.sin(p.yaw || 0);
   return (PIECES[p.piece || p.id]?.lights || []).map(([x, y, z, col, r]) => ({ x: p.x + x * s[0] * c + z * s[2] * n, y: y * s[1], z: p.z - x * s[0] * n + z * s[2] * c, color: col, r, of: p }));
 }
 
+// THE RED ROPE along the west side of the Lantern Steps: a post every few meters. On the stairs it hangs at hip height. On the level
+// streets two stretches of three lie slack on the stones, so people can cross. [{x, z, low}], low = the stretch after this post lies down.
+export function redRope(street, side = 4.05) {
+  const out = []; let n = 0;
+  for (let i = 1; i < street.length; i++) {
+    const [a, b, h] = street[i - 1], [c, d, g] = street[i], l = Math.hypot(c - a, d - b), climbs = Math.abs(g - h) > .5, k = Math.max(1, Math.round(l / 3)), nx = (d - b) / l, nz = -(c - a) / l;
+    for (let q = i === 1 ? 0 : 1; q <= k; q++) {
+      const t = q / k; let x = a + (c - a) * t + nx * side, z = b + (d - b) * t + nz * side;
+      if (q === k && i < street.length - 1) { const [e, f] = street[i + 1], m = Math.hypot(e - c, f - d); x = c + (nx + (f - d) / m) / 2 * side; z = d + (nz - (e - c) / m) / 2 * side; }
+      if (out.length && Math.hypot(out.at(-1).x - x, out.at(-1).z - z) < 1.4) continue;
+      out.push({ x: +x.toFixed(2), z: +z.toFixed(2), low: !climbs && ++n % 3 !== 1 });
+    }
+  }
+  return out;
+}
 export function dress(L) {
   const all = [], put = (id, x, z, o = {}) => { all.push({ id, x, z, yaw: 0, s: 1, c: colors(x, z), ...o }); return all.at(-1); };
   const at = (p, x, z) => { const s = Array.isArray(p.s) ? p.s[0] : p.s || 1, c = Math.cos(p.yaw || 0), n = Math.sin(p.yaw || 0); return [p.x + (x * c + z * n) * s, p.z + (z * c - x * n) * s]; };
@@ -52,10 +68,18 @@ export function dress(L) {
   }
   put('brass_line', -1, 69.35, { y: 7.02, s: 1.02, ghost: true });
 
+  L.rope.forEach((p, i) => { const q = L.rope[Math.min(L.rope.length - 1, i + 1)], o = L.rope[Math.max(0, i - 1)]; put('rope_post', p.x, p.z, { yaw: Math.atan2(-(q.z - o.z), q.x - o.x), ghost: true }); });
+  // the lamps of the dead: small boats, all pointing out to sea
+  for (let i = 0; i < 460; i++) {
+    const t = roll(i, 2), x = -150 + 330 * roll(i, 1) + 14 * Math.sin(i), z = 108 + 250 * t * t + 9 * Math.sin(x * .05);
+    if ((x > 13 && x < 28 && z < 124) || (x > -34 && x < -16 && z < 113) || (x > 48 && x < 68 && z < 126)) continue;
+    put('lamp_boat', +x.toFixed(1), +z.toFixed(1), { y: -.03, yaw: -Math.PI / 2 + (roll(i, 3) - .5) * .5, s: 1.25 + .5 * roll(i, 4), ghost: true, lamp: true });
+  }
+
   // ---------- Harbor Row ----------
   for (let x = -57.5; x < 60; x += 6) if (!(x > -46 && x < -32) && !(x > -33 && x < -17) && !(x > 14 && x < 27)) put('quay_wall', x, 97, { y: 1, ghost: true });
   for (const x of [-48, -30.2]) put('quay_wall', x, 97, { y: 1, s: [.72, 1, 1], ghost: true });
-  put('city_gate', 1.2, 88.4, { y: 1, c: { cloth: 'wine' } });
+  put('city_gate', 1.2, 88.4, { y: 1, c: { cloth: 'wine' }, soft: 'gate' });
   put('monster_door', -39, 87.2, { y: -1.25 });
   put('harbor_crane', 38, 92.5, { yaw: -.5 }); put('net_pile', 28.5, 92.8, { yaw: .3 }); put('crates_and_fish', 35.6, 87.2, { yaw: .4 }); put('crates_and_fish', -20.5, 92.5, { yaw: -.3 }); put('net_pile', -51, 93, { yaw: -.4 }); put('crates_and_fish', 13.4, 91.5, { yaw: .1 });
   for (const [x, z] of [[17.6, 101], [17.6, 109], [17.6, 117.4], [23.4, 103], [23.4, 119.2], [-29.4, 101], [-29.4, 107.6], [-20.6, 101], [-20.6, 107.6]]) put('pier_post', x, z, { y: 1, yaw: x === 17.6 || x === -29.4 ? Math.PI : 0, ghost: true });
@@ -86,7 +110,7 @@ export function dress(L) {
 
   // ---------- Bell Court ----------
   for (const id of ['palace_center', 'palace_west', 'palace_east', 'palace_steps']) put(id, 0, -80, { y: 30, ghost: true, c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' }, moves: id === 'palace_center' });
-  put('bell_tower', 0, -58, { y: 30, ghost: true, moves: true, c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' } }); put('sky_door', 0, -58, { y: 30, ghost: true, c: { roof: 'terracotta' } });
+  put('bell_tower', 0, -58, { y: 30, ghost: true, moves: true, c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' } });
   for (const [x, z, t] of [[-6.6, -31.6, 0], [6.6, -31.6, Math.PI], [-12, -47.6, 0], [12, -47.6, Math.PI], [-30, -36, 0], [28, -48.6, Math.PI], [-31, -56, 0], [-13.4, -70, 0], [13.4, -70, Math.PI], [-31, -84, 0], [31, -84, Math.PI]]) put('street_lamp', x, z, { yaw: t });
   for (const [x, z, a] of [[-14.6, -34, 0], [15, -33.6, 0], [-27, -48, 1.57], [-20, -72, .4], [21, -72, -.4]]) put('bench', x, z, { yaw: a }); for (const [x, z] of [[-10, -32], [10, -32], [-18, -54], [18, -54], [-22, -64], [22, -64], [-34, -78], [34, -78]]) put('planter', x, z);
 

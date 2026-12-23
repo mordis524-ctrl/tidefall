@@ -66,12 +66,15 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     g.restore();
   }
   g.globalAlpha = 1;
-  g.globalCompositeOperation = 'soft-light';
-  for (const l of land.lamps || []) {
-    const r = l[2] || 5; if (!near([l[0] - r, l[1] - r, l[0] + r, l[1] + r])) continue;
-    const f = g.createRadialGradient(l[0], l[1], 0, l[0], l[1], r), c = l[3] || land.lampColor; f.addColorStop(0, c); f.addColorStop(.35, c + 'aa'); f.addColorStop(1, c + '00');
-    g.fillStyle = f; for (let q = 0; q < 2; q++) g.fillRect(l[0] - r, l[1] - r, r * 2, r * 2);
+  // lantern light: warm in the middle, gone after a few steps. First it lifts the stones' own color, then it lays a little gold on top
+  for (const [how, k] of [['color-dodge', .34], ['soft-light', .8], ['lighter', .07]]) {
+    g.globalCompositeOperation = how; g.globalAlpha = k;
+    for (const l of land.lamps || []) {
+      const r = l[2] || 5; if (!near([l[0] - r, l[1] - r, l[0] + r, l[1] + r])) continue;
+      const f = g.createRadialGradient(l[0], l[1], 0, l[0], l[1], r), c = /^#..[4-9]/.test(l[3]) || !l[3] ? land.lampColor : l[3]; f.addColorStop(0, c); f.addColorStop(.3, c + '99'); f.addColorStop(.65, c + '2c'); f.addColorStop(1, c + '00'); g.fillStyle = f; g.fillRect(l[0] - r, l[1] - r, r * 2, r * 2);
+    }
   }
+  g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   return cv;
 
