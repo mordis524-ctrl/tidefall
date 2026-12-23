@@ -47,7 +47,11 @@ A room can bring its own places: `ZONE.tollRoom = { stones: [[x, z]], columns: [
 - Picture tool for every boss: `THREE_DIR=... BOSS_OUT=/tmp node tools/atelier/boss/shoot.mjs steps.txt` (steps are explained at the top of the file).
 - **Next:** look at Q and the chain of three, then E, R, the trick, bow, phases 2 and 3, the scenes. After that the list below from 3 on.
 
-## Left, in this order
+## Where it stands (lead, Dec 23, 10:50 am, from the commits; the helper stopped when usage ran out at about 9 am)
+After the notes above, these were finished: looks of the moves, water, chain and Eleven Bells, the entrance and his name, bots can fight him (`tools/bots/run.mjs --zones drownedKeep --boss tollkeeper --part boss`, a middle player for final bosses), sounds loud enough to warn, loot check knows him, co-op checks take `--boss`, the boss waits for a friend who still watches the entrance.
+**Really left:** read the last bot results and tune to 2 to 3 minutes, run rules.mjs, looks.mjs, scenes.mjs and a real two-player fight with `--boss tollkeeper`, phases 2 and 3 and the death once more, draw calls during W, the pictures for a blind scorer, and the recipe "How to build the next final boss" at the end of this file.
+
+## The older list
 1. Fix the list above. Look at Q, E, R, the chain of three, the trick, the bow and all three phases, wind-up, hit and after, from the game camera and close up.
 2. Entrance, name, short entrance, death, bar.
 3. Bots: `tools/bots/run.mjs` needs a line that exposes `hazards()` of js/boss/tollkeeper.js as `haz` (like its other three bosses), `hazards()` in `tools/bots/bot.js` needs a `tollkeeper` branch (drops, rings, bells in order, tide with the stones as `goto`, chain lane), and a way to start at him. Goal: 2 to 3 minutes, 3 to 6 tries. Tune health and damage.

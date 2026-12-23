@@ -1,0 +1,10 @@
+run 40
+js tfScene.skip(true)
+ai off
+god
+until !tfScene.active
+run 20
+at 0 1.5 0 -4
+run 90
+js (()=>{const r=C.renderer,old=r.renderBufferDirect,out={};r.renderBufferDirect=function(cam,sc,geo,mat,o,gr){const n=geo.attributes.position?.count,k=geo.type+n;if(['CylinderGeometry100','BufferGeometry212','BufferGeometry24'].includes(k)){const p=o.getWorldPosition(tfBossTest.player.position.clone());const c=[];let q=o;while(q&&q!==tfWorld.scene){c.push((q.name||q.type)+JSON.stringify(Object.keys(q.userData)).slice(0,60)+q.children.length);q=q.parent;}const kk=k+' '+c.join('<');(out[kk]??=[]).push(p.x.toFixed(0)+','+p.y.toFixed(1)+','+p.z.toFixed(0));}return old.call(this,cam,sc,geo,mat,o,gr);}; __draw=true;__pump();r.renderBufferDirect=old;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v.length+': '+[...new Set(v)].slice(0,14).join(' ')]));})() 
+shot stand2

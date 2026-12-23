@@ -1,0 +1,25 @@
+run 5
+js tfScene.skip(true)
+ai off
+god
+run 30
+shot stand
+calls 3
+at 0 1.5 0 -3
+run 25
+shot near
+fire W
+act 1.25
+shot w_charge
+run 5
+shot w_ring
+run 45
+shot w_rise
+until tfBossTest.brain.hazards().tide.phase==='high'
+run 5
+shot w_here
+run 12
+shot w_here2
+calls 4
+run 60
+shot w_high
