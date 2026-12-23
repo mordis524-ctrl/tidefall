@@ -16,6 +16,7 @@ import { createDress } from './dress.js';
 import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
 import { createCover } from './cover.js';
+import { createBrooks } from './brook.js';
 import { paving, paveUniforms, LIGHT, mosaics } from './paving.js';
 import { redmoonGiants } from '../boss/redmoonGiants.js';
 import { createMoonState } from './moonState.js';
@@ -51,6 +52,7 @@ export function createLand(env) {
     root.add(group); tiles.set(t.key, { ...t, group, top, near: null, asked: false });
   }
   const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null, cover = dressed ? createCover({ land, H, root }) : null;
+  if (dressed) { const m = createBrooks(land, H); if (m) root.add(m); }
   if (land.crisp) { const m = mosaics(land, H, paint); if (m) root.add(m); }
   const bridges = H.bridges.map(b => {
     if (dressed && b.piece) return { ...b, soft: { get value() { return dress.soft.value.x; }, set value(v) { dress.soft.value.x = v; } }, mesh: null };
