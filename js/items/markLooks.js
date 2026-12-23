@@ -52,7 +52,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
         for(const s of [1,-1])put('sword',p.x+s*.95*(1-j),y+.75*(1-j),p.z,1.15,1.95,INK.gold,{rot:s*(.78+.9*(1-j)),a});put('star',p.x,y+.12,p.z,1.15*hump(k*2.2-.25),1.15*hump(k*2.2-.25),INK.gold,{rot:k*2});});
       floor(p,'burst',INK.gold,1.5,.45,{wait:.1});},
     // Q again: a sharp violet crescent flies out, a fainter copy right behind it
-    echoingQ(p,o){const yaw=o.yaw??player.rotation.y,q={x:p.x+sin(yaw)*.7,z:p.z+cos(yaw)*.7};floor(q,'crescent',INK.violet,2.9,.6,{yaw,go:2.3,ease:2});floor(p,'crescent',INK.violet,2.4,.6,{yaw,go:1.7,ease:2,strength:.55,wait:.07});},
+    echoingQ(p,o){const yaw=o.yaw??player.rotation.y,q={x:p.x+sin(yaw)*.7,z:p.z+cos(yaw)*.7};floor(q,'crescent',[[.3,.05,.95],[1.05,.55,1.7]],2.9,.75,{yaw,go:1.9,ease:2});floor(p,'crescent',INK.violet,2.5,.75,{yaw,go:1.1,ease:2,strength:.6,wait:.07});},
     lingeringW(p,o){floor(p,'petals',INK.violet,o.radius*1.2,o.seconds);const n=9;pieces(n,o.seconds,(put,k,t)=>{const e=min(1,k*8)*min(1,(1-k)*6);for(let i=0;i<n;i++){const b=(t*.55+i*.29)%1,a=i*2.4+t*.35,r=o.radius*(.25+.65*((i*.618)%1));put(i%3?'ember':'petal',p.x+sin(a)*r,Y(p,.15+1.25*b),p.z+cos(a)*r,(i%3?.17:.27)*hump(b),(i%3?.17:.36)*hump(b),i%2?INK.rose:INK.violet,{rot:t*2+i,a:e*1.5});}});},
     marked(p,o){const ref=o.ref;let gone=1;pieces(4,6,(put,k,t,dt,f)=>{if(ref.dead||!isMarked(ref))gone-=dt*9;if(gone<=0)return;const s=pop(t*.6)*gone*(.94+.06*sin(t*5)),g=ref.g.position,x=g.x,y=g.y+.2+2.3*((ref.def?.size||1)*.75+.4)+.08*sin(t*3.4),z=g.z;
         put('glow',x,y,z,2.1*s,2.1*s,INK.violet,{a:.6,glow:1});put('gem',x,y,z,.92*s,.98*s,INK.violet,{rot:.1*sin(t*2.2)});const w=hump((t*.8)%1*2.2);if(w>.02)put('star',x-.22*s,y+.24*s,z,.6*w,.6*w,INK.ice,{rot:t});});},
@@ -61,7 +61,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
     patience(p){floor(p,'burst',INK.gold,2.1,.5);sign('petal',INK.gold,.6,{w:.7,h:.85});},
     hungryCrown(p){sign('crownBolt',INK.gold,.6,{w:.6,h:.8,up:2.5});},
     // a pool of late light where the blow landed, embers rising out of it
-    afterglow(p,o){floor(p,'glow',[[.85,.16,.02],[1.5,.72,.12]],o.radius*1.05,.95);const n=14;pieces(n+4,.95,(put,k,t)=>{for(let i=0;i<4;i++){const a=i/4*TAU+.6,s=hump(k*1.25)*(.9+.15*sin(t*19+i*3));put(i%2?'flameA':'flameB',p.x+sin(a)*o.radius*.5,Y(p,.5*s),p.z+cos(a)*o.radius*.5,.95*s,1.2*s,INK.fire,{a:(1-k)*4});}
+    afterglow(p,o){floor(p,'glow',[[.85,.16,.02],[1.5,.72,.12]],o.radius*1.05,.95);const n=14;pieces(n+4,.95,(put,k,t)=>{for(let i=0;i<4;i++){const a=[2.6,3.7,-1.1,1.1][i],s=hump(k*1.15+.08)*(.95+.13*sin(t*19+i*3));put(['flameA','flameB','flameC','flameA'][i],p.x+sin(a)*o.radius*.36,Y(p,.62*s),p.z+cos(a)*o.radius*.36,1.1*s,1.5*s,INK.fire,{a:(1-k)*4});}
         for(let i=0;i<n;i++){const b=min(1,max(0,k*1.5-.03*i)),a=i*2.4,r=o.radius*(.2+.7*((i*.618)%1));put('ember',p.x+sin(a+b)*r,Y(p,.1+(1.2+.5*(i%3))*b),p.z+cos(a+b)*r,.24*hump(b),.24*hump(b),i%2?INK.gold:INK.fire,{a:2*(1-b)});}});},
     leftBehind(p,o){
       const src=body();if(!src)return;
@@ -86,8 +86,8 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
     badIdea(p,o){floor(p,'burst',INK.rose,o.radius*1.08,.55);const y=Y(p,1.05),n=7;pieces(n*2+1,.75,(put,k)=>{put('glow',p.x,y,p.z,4.2*(1-k),4.2*(1-k),INK.rose,{a:.85*(1-k),glow:1});
         for(let i=0;i<n;i++){const a=i/n*TAU+.25,r=.85+(o.radius*.72)*out(k),q=y+cos(a)*r*.62+.25*hump(k),x=p.x+sin(a)*r,s=1.2*(1-.35*k);put('plate',x,q,p.z+.2*cos(a)*r,s,s,INK.rose,{rot:-a+(i%2?1:-1)*.7*k*k,a:(1-k)*3.5});const b=a+.45;put('shard',p.x+sin(b)*r*.8,y+cos(b)*r*.5,p.z,.2*(1-k*.5),.6*(1-k*.5),INK.rose,{rot:-b,a:(1-k)*2.5});}});},
     // wind takes you up: leaves and white-edged streaks winding round the hero
-    secondWind(p){floor(p,'swirl',INK.mint,1.7,.95,{follow:player.position,strength:.8});pieces(24,1.05,(put,k,t)=>{const q=player.position,e=min(1,k*9)*min(1,(1-k)*4);
-        for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=5;i++){const a=t*8.5+j*2.1+i*.3,b=i/5;pts.push([q.x+sin(a)*(1.2-.15*j),Y(q,.35+.62*j+.55*k+.3*b),q.z+cos(a)*(1.2-.15*j)]);}trail(put,pts,.42,INK.mint,e*1.6);}
+    secondWind(p){floor(p,'swirl',INK.mint,1.7,.95,{follow:player.position,strength:.8});pieces(33,1.05,(put,k,t)=>{const q=player.position,e=min(1,k*9)*min(1,(1-k)*4);
+        for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=8;i++){const a=t*8.5+j*2.1+i*.24,b=i/8;pts.push([q.x+sin(a)*(1.2-.15*j),Y(q,.35+.62*j+.55*k+.3*b),q.z+cos(a)*(1.2-.15*j)]);}trail(put,pts,.5,INK.mint,e*1.8,-1);}
         for(let i=0;i<9;i++){const a=t*(5+.5*(i%3))+i*.7,b=(k*1.1+i*.11)%1,r=.75+.7*b;put('leaf',q.x+sin(a)*r,Y(q,.2+2.2*b),q.z+cos(a)*r,.3,.46,INK.mint,{rot:a*1.3+i,a:e*2*hump(b)});}});},
     // a small two-handled cup over the hero, tipping, warm drops flying to everyone near
     sharedCup(p,o){floor(p,'burst',INK.amber,o.radius*1.02,.65);const n=12;pieces(n+4,1.15,(put,k,t)=>{const q=player.position,s=pop(k,.14),y=Y(q,2.55+.15*sin(t*4)),a=(1-k)*5;put('glow',q.x,y,q.z,2.7*s,2.7*s,INK.amber,{a:.65*min(1,a),glow:1});
@@ -120,6 +120,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
   return {
     show(kind,p,o={}){if(NEW.markLooks)S[kind]?.({x:p.x,z:p.z,...(p.yaw!=null?{yaw:p.yaw}:{})},o);},
     watch(f){isMarked=f;},
+    dim(){if(NEW.markLooks)dimDrops();},
     // one of each paint for the loading screen (js/game/warmFight.js)
     samples(){if(!NEW.markLooks)return [];const bone=new T.Bone(),g=new T.BoxGeometry(.1,.1,.1),n=g.attributes.position.count;g.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(n*4),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(new Float32Array(n*4).fill(.25),4));
       const ghost=new T.SkinnedMesh(g,ghostPaint(edgeLight()));ghost.add(bone);ghost.bind(new T.Skeleton([bone]));ghost.frustumCulled=false;const rim=new T.SkinnedMesh(g,ghostLine());rim.bind(ghost.skeleton);rim.frustumCulled=false;return [...paintSamplesOf(),ghost,rim];}

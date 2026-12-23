@@ -39,8 +39,9 @@ const floorPaint = (mode, [low, high]) => new T.ShaderMaterial({ transparent: tr
           float side=(r-R-wob)/w;float q2=mix(.34,1.,smoothstep(-.3,.45,side));q2=mix(q2,.03,smoothstep(.62,.95,abs(side)));s=mix(s,q2,step(v,on));v=max(v,on);}
         float in1=smoothstep(.9*k+.05,.0,r)*.4*u;s=mix(.45,s,smoothstep(0.,.4,v));v=max(v,in1);
       }else if(mode==4){                                        // a pool of light that burns out, bright in the middle, tongues at its edge
-        float e=(.5+.45*(1.-u*u*u))*(.82+.22*n(c*4.+vec2(0.,t*2.))+.08*sin(g*9.+t*4.)),d=(e-r)/e;v=smoothstep(0.,.05,d)*(.72+.28*smoothstep(.0,.6,d))*(.85+.3*n(q*5.-t));
-        s=.26+.62*pow(max(d,0.),.8);s=mix(s,.72,smoothstep(.16,.1,d)*smoothstep(.03,.07,d));s=mix(s,.06,smoothstep(.055,.02,d));v*=1.-pow(k,2.5);
+        float e=(.55+.42*(1.-u*u*u))*(.86+.2*n(c*3.+vec2(0.,t*1.5))),d=max(0.,(e-r)/e),lick=n(vec2(g*4.+n(c*2.)*2.,r*5.-t*3.));
+        v=smoothstep(0.,.42,d)*(.62+.38*smoothstep(.25,.7,lick));v=max(v,smoothstep(.45,.8,d));s=.2+.8*pow(d,1.15)+.26*(lick-.5);
+        s=mix(s,.98,smoothstep(.62,.85,d));v*=1.-pow(k,2.2);
       }else if(mode==5){                                        // the sea turning inward: long curved streaks that run to the middle
         float w=g*3.+5.*log(r+.03)+t*7.,p=.5+.5*sin(w),p2=.5+.5*sin(w*2.+n(c*3.)*3.),fade=smoothstep(1.,.72,r)*smoothstep(.02,.16,r);
         v=fade*(.42+.58*smoothstep(.35,.6,p));s=.22+.38*p+.1*n(q*9.);s=mix(s,1.,smoothstep(.86,.95,p)*(.5+.5*smoothstep(.5,.8,p2)));s=mix(s,.04,smoothstep(.12,.02,abs(p-.36))*.6);s=mix(s,.95,smoothstep(.2,.05,r));v=max(v,smoothstep(.16,.04,r));
@@ -97,9 +98,9 @@ export function createPaint({ addFx, groundY }) {
     const run = (f, k, dt) => { i = 0; t += dt; draw(put, k, t, dt, f); g.instanceCount = i; for (const n in A) A[n].needsUpdate = true; };
     addFx(m, life, run); run({ life, max: life }, 0, 0); return m;
   }
-  // a glowing trail through points [x, y, z], thin at the start and thick at the end
+  // a glowing trail through points [x, y, z], thin at the start and thick at the end (thin = -1: pointed at both ends)
   function trail(put, pts, width, colors, a = 1, thin = .25) {
-    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d), k = thin + (1 - thin) * i / (pts.length - 1); if (l > .001) put('beam', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, width * k, l * 1.12, colors, { ax: d, a: a * Math.min(1, k * 1.6) }); }
+    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d), u = (i - .5) / (pts.length - 1), k = thin < 0 ? Math.sin(Math.PI * u) : thin + (1 - thin) * i / (pts.length - 1); if (l > .001) put('beam', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, width * k, l * 1.12, colors, { ax: d, a: a * Math.min(1, k * 1.6) }); }
   }
   return { floor, pieces, trail, Y };
 }

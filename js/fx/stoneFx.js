@@ -98,7 +98,8 @@ function painted({ addFx, groundY, player, play, at, shield }) {
     for (let i = 0; i < 8; i++) { const w = i * .8 + .3, b = min(1, k * 1.5); put('ember', p.x + sin(w) * r * (.3 + .8 * b), y + .3 + (1.7 + .6 * (i % 3)) * b, p.z + cos(w) * r * (.3 + .6 * b), .22 * hump(b), .3 * hump(b), INK.fire, { a: 2 }); }
   });
   const burn = p => flames(p, .55, 4, .5, .85);
-  const wildfire = (p, r) => { floor(p, 'glow', INK.fire, r * 1.05, .95); flames(p, r * .85, r > 2 ? 13 : 9, .95, r > 2 ? 1.9 : 1.6); };
+  // small ones come six at a time: few, big flames read better than many
+  const wildfire = (p, r) => { floor(p, 'glow', INK.fire, r * 1.05, .95); flames(p, r * .85, r > 2 ? 11 : 5, .95, r > 2 ? 2.1 : 1.9); };
   // ice shoots up: deep blue crystals, tall in the middle, with frost creeping over the ground
   function freeze(p) {
     floor(p, 'burst', ICE, 1.7, .8); const y = Y(p);

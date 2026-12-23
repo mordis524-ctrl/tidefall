@@ -16,7 +16,7 @@ import { bossTakes, takesWord } from '../data/bossRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
-  marks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
+  marks, markLooks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat } from './index.js';
 
 // ================= combat =================
@@ -48,6 +48,7 @@ export function killEnemy(e){
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
+  if((e.elite||e.rare)&&marks.has('brightSpoils'))markLooks.dim();   // TIDEMARKS: its gold lights need a calm drop behind them
   souls.onKill(e);elites.onKill(e);rares.onKill(e);/* RARES: gold, Tidestone, weapon chance, drop beam */   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
   if(G.hero && rewardKill(G.hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');G.saveSoon=true;}
   stones.onKill(e);marks.onKill(e,!!(e.elite||e.rare));   // STONES: Wildfire · TIDEMARKS: Next!, Hungry Crown, Bright Spoils

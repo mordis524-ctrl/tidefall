@@ -129,8 +129,10 @@ export function makeDropMarker(ctx, x, z) {
   g.add(beam, halo, pool, motes);
   ctx.scene.add(g);
   burst(x, 1, z, col(D.color).multiplyScalar(1.4), 30);
-  ringFx(x, z, .3, 5, col(D.color), .8, y + .1);
-  ringFx(x, z, .2, 3.4, col(D.halo), 1, y + .12);
+  if (performance.now() - dimFrom > 900) {
+    ringFx(x, z, .3, 5, col(D.color), .8, y + .1);
+    ringFx(x, z, .2, 3.4, col(D.halo), 1, y + .12);
+  }
   const mk = { g, beam, halo, pool, motes, seed, t: 0, fade: 1 };
   return mk;
 }
