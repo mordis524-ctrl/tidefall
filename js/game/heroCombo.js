@@ -5,23 +5,31 @@ import { comboFor, landed, nextHit, tickStreak } from '../comboRules.js';
 import { heldPivot } from '../stones/weaponLooks.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
-import { G, burst, damageEnemy, heroModel, marks, player, st, visuals, warSwing } from './index.js';
+import { groundY } from '../world.js';
+import { G, burst, damageEnemy, heroModel, marks, player, ringFx, st, visuals, warSwing } from './index.js';
 
 // COMBO: rules in js/comboRules.js, numbers and colors in js/data/combos.js, drawing in js/fx/comboFx.js.
 const heroCombo=()=>comboFor(formOf(G.hero).id);
 export const bigNext=()=>!!nextHit(st.streak,heroCombo()).big;   // TWO HANDS: the big hit of a combo is always the overhead swing
 export const tickCombo=dt=>tickStreak(st.streak,heroCombo(),dt);
 
+// TWO HANDS: a two-handed weapon draws its own slash along its real path (js/fx/heavyTrail.js)
+const slash=(pp,at)=>{if(!heroModel.two?.ready)visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)),warSwing());};
+
+// The overhead swing comes down: a ring and sparks where the head of the weapon meets the ground, for the hero and for a friend's hero.
+export function heavyLanding(at,color){const y=groundY(at.x,at.z);ringFx(at.x,at.z,.25,1.35,color,.32,y+.07);ringFx(at.x,at.z,.1,.8,'#fff6dc',.2,y+.09);burst(at.x,y+.15,at.z,new THREE.Color(color).multiplyScalar(1.3),9);}
+heroModel.onLand=heavyLanding;
+
 // One basic attack reaches enemy e. A hit that does no damage (a Warded elite's shield) neither counts nor uses up the big one.
 export function basicHit(e){
   const combo=heroCombo(),hit=nextHit(st.streak,combo),pp=player.position,at=e.g.position;
-  if(!hit.big)visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)),warSwing());
+  if(!hit.big)slash(pp,at);
   const did=marks.strike(()=>damageEnemy(e,st.dmg*attackScale('basic')*hit.multiplier,pp,1.5,0,false,hit.big?combo.number:null,hit.big?'heavy':'light'));   // TIDEMARKS: a basic strike
   burst(at.x,1,at.z,new THREE.Color(1.6,2,2.6),5);
   if(did&&landed(st.streak,combo).ready){visuals.play('comboGlint',{origin:pp,actor:weaponTip,overrides:combo.glint});sfx('comboReady');}
   if(!hit.big)return;
   if(did){visuals.play('comboFinisher',{origin:pp,facing:Math.atan2(at.x-pp.x,at.z-pp.z),overrides:{...combo.look,target:{x:at.x,z:at.z}}});sfx('comboFinisher');}
-  else visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)),warSwing());
+  else slash(pp,at);
 }
 
 // COMBO: where the tip of the held weapon is right now (the twinkle rides on it).

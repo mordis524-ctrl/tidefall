@@ -1,7 +1,8 @@
 // WHAT STANDS WHERE on the Redmoon Coast: every house, stall, lamp, boat and flower pot, as data. No three.js here.
 // put(id, x, z, {yaw, s, y, up, c}) places a piece of the kit (js/data/land/redmoonPieces.js). s = size (a number or [x, y, z]),
 // y = true height (left out: the ground there), up = meters above that, c = colors by palette name, ghost = nobody bumps into it.
-import { PIECES } from './redmoonPieces.js';
+import { PIECES } from './redmoonMade.js';
+import { fill } from './redmoonFill.js';
 
 const roll = (a, b, n = 0) => { const s = Math.sin(a * 91.7 + b * 47.3 + n * 131.9) * 24634.6345; return s - Math.floor(s); };
 const oneOf = (list, r) => list[Math.min(list.length - 1, (r * list.length) | 0)];
@@ -117,7 +118,9 @@ export function dress(L) {
   // ---------- trees, stones: the round things of the land ----------
   for (const o of L.solids) {
     const t = roll(o.x, o.z, 11) * 6.28, s = .9 + .35 * roll(o.x, o.z, 12);
-    if (o.kind === 'tree') { put('lemon_tree', o.x, o.z, { yaw: t, s: s * 1.05, ghost: true, up: .1 }); const a = .9 * Math.sin(t), b = 1.15; put('goods_lanterns', o.x + a, o.z + b, { yaw: t, s: 1.05, ghost: true, glow: 3.4 }); }      // the only light the fruit gets else if (o.kind === 'pine') put('windbent_tree', o.x, o.z, { yaw: roll(o.x, o.z, 13) * .5 - .25, s: s * 1.05, ghost: true, up: .1 });
+    if (o.kind === 'tree') { put('lemon_tree', o.x, o.z, { yaw: t, s: s * 1.05, ghost: true, up: .1 }); const a = .9 * Math.sin(t), b = 1.15; put('goods_lanterns', o.x + a, o.z + b, { yaw: t, s: 1.05, ghost: true, glow: 3.4 }); }
+    else if (o.kind === 'pine') put('windbent_tree', o.x, o.z, { yaw: roll(o.x, o.z, 13) * .5 - .25, s: s * 1.05, ghost: true, up: .1 });
+    else if (o.kind === 'rock') put(oneOf(['rock_a', 'rock_b', 'rock_c'], roll(o.x, o.z, 14)), o.x, o.z, { yaw: roll(o.x, o.z, 15) * 6.28, s: o.r * (.7 + .3 * roll(o.x, o.z, 16)), ghost: true });
     else if (o.kind === 'stone') put(roll(o.x, o.z, 14) < .5 ? 'moor_stone_a' : 'moor_stone_b', o.x, o.z, { yaw: roll(o.x, o.z, 15) * 1.2 - .6, s: .85 + .3 * roll(o.x, o.z, 16), ghost: true });
   }
   // ---------- the vineyards: rows you walk between ----------
@@ -142,5 +145,6 @@ export function dress(L) {
   // ---------- washing over the alleys, cats asleep on warm stones ----------
   for (const [x, z, y, a] of [[-46, 77, 1.6, 0], [45, 77, 1.6, 0], [-40.4, 47.5, 7.8, 0], [35.6, 47.5, 7.8, 0], [-32, 26.6, 14.6, 0], [47, 26.6, 14.6, 0], [-46, 9, 18.2, 0], [37, 9.4, 18.2, 0]]) put('laundry_line', x, z, { y, yaw: a, ghost: true, c: { cloth: oneOf(['wine', 'bay', 'saffron'], roll(x, z, 6)) } });
   for (const [x, z, up, a] of [[-9.4, 85, 0, .6], [6.2, 57.4, 0, 2], [-27.2, 36.6, .52, .3], [24, -8.6, .8, 1], [-4.9, 47, 0, 2.2], [19.6, 13.4, 0, .2], [-14.4, -34.4, .5, 0], [-88, 73.8, 0, 1], [50.6, 85, 0, 2.6]]) put('cat', x, z, { up, yaw: a, ghost: true, moves: true });
+  fill(put, L, all, blocksOf);              // rows of stalls, garden rooms, castle walls, trees, small scenes
   return all;
 }

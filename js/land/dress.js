@@ -7,7 +7,8 @@
 // Looks of the surfaces: js/land/dressPaint.js.
 import * as THREE from 'three';
 import { loadModel } from '../kit/stairwater.js';
-import { PIECES } from '../data/land/redmoonPieces.js';
+import { PIECES } from '../data/land/redmoonMade.js';
+import { MAKE, makePiece } from './made.js';
 import { solidPaint, leafPaint } from './dressPaint.js';
 
 const SLOTS = { roof: 1, cloth: 2, shutter: 3, stone: 4 }, ROW = 8;
@@ -91,12 +92,16 @@ export function createDress({ land, H, root, renderer, small = false }) {
   function seg(x, z, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }
 
   // ---------- put it all up ----------
+  const hidden = new Set(), away = {};                                   // names of pieces that are gone for now · per copy: 1 = don't draw
   const batches = {}, movers = [], soft = { value: new THREE.Vector2(0, 0) }, SOFT = { aqueduct: 128, gate: 100 };      // x = the aqueduct, y = the city gate: 0 solid, 1 gauze
   let spheres = {};
   async function build() {
     const list = [...land.dress, ...edges()], ids = [...new Set(list.map(p => p.id))], packs = new Map();
-    await Promise.all(ids.map(async id => { try { packs.set(id, (await loadModel(id))[0]); } catch (e) { console.warn('Could not load', id, e.message); } }));
-    const t1 = performance.now(); for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id))); performance.measure('land packing', { start: t1 });
+    const made = ids.filter(id => MAKE[id]), LOOKS = { bell_tower: 0, city_gate: 0 };   // the pieces built in code borrow the painted surfaces of these two
+    for (const id of made.length ? Object.keys(LOOKS) : []) if (!ids.includes(id)) ids.push(id);
+    await Promise.all(ids.map(async id => { if (!MAKE[id]) try { packs.set(id, (await loadModel(id))[0]); } catch (e) { console.warn('Could not load', id, e.message); } }));
+    const t1 = performance.now(); if (made.length) { const mats = {}; for (const id in LOOKS) packs.get(id)?.scene.traverse(o => { const m = o.material; if (m && /^grand_/.test((m.emissiveMap || m.map)?.name || m.map?.source?.data?.src || '') && !mats[m.name]) mats[m.name] = m; }); mats.iron = mats.trim && Object.assign(mats.trim.clone(), { name: 'iron' }); for (const id of made) packs.set(id, makePiece(id, mats)); }
+    for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id))); performance.measure('land packing', { start: t1 });
     const t0 = performance.now(), tex = pictures(), copies = { solid: [], leaf: [] };
     const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
     for (const p of list) {
@@ -123,7 +128,8 @@ export function createDress({ land, H, root, renderer, small = false }) {
       if (kind === 'leaf') B.receiveShadow = false; if (mat.userData.depth) B.customDepthMaterial = mat.userData.depth;
       const starts = new Int32Array(L.length * 3), counts = new Int32Array(L.length * 3), wide = B.geometry.index.array.BYTES_PER_ELEMENT;
       L.forEach((e, i) => { const r = B.getGeometryRangeAt(e.part.gid); e.part.geo.userData.ranges.forEach(([a, n], q) => { starts[i * 3 + q] = (r.start + a) * wide; counts[i * 3 + q] = n; }); });
-      const casts = Uint8Array.from(L, e => kind === 'solid' ? !e.p.base : /tree|vineyard/.test(e.p.id)); B.onBeforeRender = cull(ball, starts, counts, L.length, casts); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
+      const gone = away[kind] = { of: L.map(e => e.p.id), now: Uint8Array.from(L, e => hidden.has(e.p.id) ? 1 : 0) };
+      const casts = Uint8Array.from(L, e => kind === 'solid' ? !e.p.base : /tree|vineyard/.test(e.p.id)); B.onBeforeRender = cull(ball, starts, counts, L.length, casts, gone.now); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
       batches[kind] = B; spheres[kind] = ball; root.add(B); state.copies += L.length;
     }
     for (const k of packs.values()) for (const p of k.parts || []) p.geo.dispose();
@@ -131,12 +137,12 @@ export function createDress({ land, H, root, renderer, small = false }) {
   }
   // which copies this camera can see (the shadow's camera asks too)
   const pv = new THREE.Matrix4(), F = new THREE.Frustum(), eye = new THREE.Vector3(), hero = new THREE.Vector3();
-  function cull(ball, starts, counts, n, casts) {
+  function cull(ball, starts, counts, n, casts, gone) {
     return function (r, sc, cam) {
       F.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(this.matrixWorld)); eye.setFromMatrixPosition(cam.matrixWorld); eye.y -= this.matrixWorld.elements[13]; const flat = !cam.isPerspectiveCamera;
       const [a, b, c1, d, e] = F.planes, A = this._indirectTexture.image.data; let k = 0;
       for (let i = 0; i < n; i++) {
-        const x = ball[i * 5], y = ball[i * 5 + 1], z = ball[i * 5 + 2], q = -ball[i * 5 + 3], P = (p) => p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant;
+        if (gone[i]) continue; const x = ball[i * 5], y = ball[i * 5 + 1], z = ball[i * 5 + 2], q = -ball[i * 5 + 3], P = (p) => p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant;
         if (P(a) < q || P(b) < q || P(c1) < q || P(d) < q || P(e) < q) continue; const far = ball[i * 5 + 4];
         if (flat ? q > -.45 || !casts[i] || (x - hero.x) ** 2 + (z - hero.z + 4) ** 2 > (22 - q) ** 2 : far < 1e4 && (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > far * far) continue;
         const D = flat ? 1e6 : (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2, lod = i * 3 + (D > 9800 ? 2 : D > 2300 ? 1 : 0);
@@ -158,6 +164,8 @@ export function createDress({ land, H, root, renderer, small = false }) {
   }
   // play a clip by hand: play('monster_door', 'peek')
   function play(id, clip) { const m = movers.find(q => q.p.id === id), a = m?.k.clips.find(q => q.name === clip); if (!a) return false; if (!m.mixer) { m.body = m.k.scene.clone(true); m.mixer = new THREE.AnimationMixer(m.body); } const act = m.mixer.clipAction(a); act.reset().setLoop(THREE.LoopOnce); act.play(); return true; }
+  // take every copy of a piece away, or bring it back: hide('lamp_boat', true). Only the drawing: blocks and lanterns' light on the ground stay
+  function hide(name, on = true) { hidden[on ? 'add' : 'delete'](name); for (const { of, now } of Object.values(away)) of.forEach((id, i) => { if (id === name) now[i] = on ? 1 : 0; }); }
   const done = build().catch(e => { state.failed = e; console.error('land dress:', e); });
-  return { state, done, update, play, soft, batches, movers };
+  return { state, done, update, play, hide, soft, batches, movers };
 }

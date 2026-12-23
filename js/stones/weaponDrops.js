@@ -3,7 +3,7 @@
 // Numbers: js/data/items.js (WEAPON, SOCKETS, PREFIX, NAMED), js/data/tidemarks.js, js/data/tidestones.js, js/data/oranges.js (who drops what).
 import { RAR, SLOTS, PREFIX, NAMED, WEAPON, WEAPON_KIND, TWO_HANDED, weaponNamesFor } from '../data/items.js';
 import { rollMarks } from '../data/tidemarks.js';
-import { BOSS_TABLES, BOSS_COLORS, BETTER, ORANGE_RULE } from '../data/oranges.js';
+import { BOSS_TABLES, BOSS_COLORS, BETTER, ORANGE_RULE, LAND_ORANGES, LAND_RULE } from '../data/oranges.js';
 import { rollTidestone } from '../data/tidestones.js';
 import { fitSockets } from './stoneRules.js';
 
@@ -24,9 +24,12 @@ export function makeWeapon(rng, { rar, kinds, level = 1, legendary } = {}) {
   const it = { name: pick(rng, PREFIX[rar] || PREFIX.common) + ' ' + base, rar, slot: 'weapon', icon: SLOTS.weapon.i, hands: two ? 2 : 1, ilvl: lv, stats: { dmg: damageOf(rar, lv, two), as }, marks: rollMarks(rng, rar) };
   return fitSockets(it);
 }
-export const orangesFor = kinds => Object.keys(NAMED).filter(id => !kinds || kinds.includes(NAMED[id].kind));
-export function namedWeapon(id, level = 1, rng = Math.random) {
-  const { kind, as, ...d } = NAMED[id], lv = Math.max(1, level);
+// which of the plain weapons a shape-changing one looks like
+const SHAPES = { sword: 'Runeblade', mace: 'Morningstar', axe: 'Battle Axe', staff: 'Moon Staff', wand: 'Ember Wand', bow: 'Recurve Bow', daggers: 'Kris', totemStaff: 'Owl Totem' };
+export const orangesFor = kinds => Object.keys(NAMED).filter(id => !NAMED[id].land && (!kinds || kinds.includes(NAMED[id].kind)));
+// shape = the kind of weapon for one that comes in any (the Redmoon ones): what the hero fights with
+export function namedWeapon(id, level = 1, rng = Math.random, shape = 'sword') {
+  const { kind: own, as, land, ...d } = NAMED[id], kind = own === 'any' ? shape : own; if (own === 'any') { d.shape = SHAPES[kind] || SHAPES.sword; d.hands = TWO_HANDED.includes(d.shape) ? 2 : 1; } const lv = Math.max(1, level);
   return fitSockets({ ...d, id, ilvl: lv, stats: { dmg: damageOf(d.rar, lv, d.hands === 2), as: Math.round(((WEAPON.speed[kind] || 0) + WEAPON.speed.byRarity[d.rar] + as) * 100) / 100 }, marks: rollMarks(rng, d.rar) });
 }
 
@@ -49,4 +52,9 @@ export function bossLoot(rng, { kinds, level, run, boss, book = {} }) {
     if (gear.length < 2 && rng() < o.chance) { gear.push(namedWeapon(o.id, level, rng)); book.dry[o.id] = 0; } else book.dry[o.id] = (book.dry[o.id] || 0) + 1;
   }
   return { gear, stones: [0, 1].map(() => rollTidestone(rng, { source: 'boss' })) };
+}
+// One of a land's own weapons after a win over its boss (js/data/oranges.js LAND_ORANGES). book = hero.loot[boss]: how long it has stayed away.
+export function landOrange(land, boss, { kinds, level, book = {}, sure = false, rng = Math.random }) {
+  const id = LAND_ORANGES[land]?.[boss]; if (!id) return null; book.dry ??= {}; const dry = book.dry[id] || 0;
+  if (!sure && dry + 1 < LAND_RULE.sure && rng() >= LAND_RULE.chance) { book.dry[id] = dry + 1; return null; } book.dry[id] = 0; return namedWeapon(id, level, rng, kinds?.[0]);
 }

@@ -18,6 +18,7 @@
 //     turn(angle),                        while he talks: which way he should look (rotation.y)
 //     through(a,b)->[x,z]|null,           rooms: a and b lie on two sides of a door, this is its near side
 //     raise(x,z)->meters,                 how much higher than y = 0 the ground is drawn there, for names and the camera
+//     apart(id,to,from)->[x,z]|null       where this person waits instead while a big fight needs the place
 //     within(cam)                         keeps the talk's camera inside a room (js/land/story.js)
 //     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
@@ -85,6 +86,8 @@ export function createQuests(o){
       if(p.id===rival&&o.ownBody){b.visible=true;b.userData.fought=true;continue;}                // js/land/duels.js moves them now
       const was=b.visible;b.visible=here(p);let x=b.position.x,z=b.position.z;const along=!inTalk()&&b.visible&&follows(p);
       let to=call||st.at,speed=call?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      const off=o.apart?.(p.id,to,[x,z]);if(off){to=off;speed=5;stop=.08;}                                  // a big fight: everybody steps back
+      b.userData.along=along;
       // the other side of a door: walk to it when he can see that, then be there
       const door=o.through?.([x,z],to);if(door){if(Math.hypot(P.x-x,P.z-z)>22||Math.hypot(door[0]-x,door[1]-z)<.7||!was){b.position.x=x+=to[0]-x;b.position.z=z+=to[1]-z;b.rotation.y=st.face;}else{to=door;stop=.5;}}
       let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
@@ -230,7 +233,7 @@ export function createQuests(o){
       for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
       const way=g&&!talk.on&&!busy?(o.path?o.path([p.x,p.z],g.at,'guide'):[[p.x,p.z],g.at]):null;
-      guide.update(dt,way,place,!!way);const door=g&&o.through?.([p.x,p.z],g.at);ring.update(dt,g&&(door||!g.person)&&!busy&&!talk.on?place(...(door||g.at)):null);
+      guide.update(dt,way,place,!!way);const door=g&&o.through?.([p.x,p.z],g.at);ring.update(dt,g&&door!==false&&(door||!g.person)&&!busy&&!talk.on?place(...(door||g.at)):null);
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});

@@ -114,5 +114,5 @@ export function createExtras({ land, H, root }) {
     box(w, h, .7, h / 2); box(w + .5, .26, 1, h + .13); box(w + .5, .3, 1.05, .15);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(w - .5, h * .8), new THREE.MeshLambertMaterial({ map, emissive: '#ff9a45', emissiveMap: map, emissiveIntensity: .3 })); face.position.set(0, h * .52, .36); face.receiveShadow = true; face.userData.painted = true; all.add(face); add(all, 'carving');
   }
-  return { update(dt, t) { time.value = t; } };
+  return { update(dt, t) { time.value = t; }, show(name, on) { for (const n of name === 'lampBoats' ? [name, 'lampGlints'] : [name]) { const o = root.getObjectByName(n); if (o) o.visible = on; } } };
 }

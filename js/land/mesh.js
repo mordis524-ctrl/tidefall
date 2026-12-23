@@ -66,16 +66,20 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
     return tiles.get(k);
   };
   // any flat-ish triangle, cut along the tile lines
+  let floor = null, lift = 0;                      // which paving the next triangles wear, and a hair of height so a street wins over the square it crosses
   function lay(p, q, r) {
+    if (lift) [p, q, r] = [p, q, r].map(v => [v[0], v[1] + lift, v[2]]);
     const I0 = Math.floor(Math.min(p[0], q[0], r[0]) / TILE), I1 = Math.floor(Math.max(p[0], q[0], r[0]) / TILE), J0 = Math.floor(Math.min(p[2], q[2], r[2]) / TILE), J1 = Math.floor(Math.max(p[2], q[2], r[2]) / TILE);
-    if (I0 === I1 && J0 === J1) { tileAt(p[0], p[2]).top.tri(p, q, r, true); return; }
+    if (I0 === I1 && J0 === J1) { tileAt(p[0], p[2]).top.tri(p, q, r, true, floor); return; }
     for (let i = I0; i <= I1; i++) for (let j = J0; j <= J1; j++) {
       let P = clip(clip(clip(clip([p, q, r], 0, i * TILE, 1), 0, (i + 1) * TILE, -1), 2, j * TILE, 1), 2, (j + 1) * TILE, -1);
       const t = tileAt((i + .5) * TILE, (j + .5) * TILE).top;
-      for (let k = 2; k < P.length; k++) t.tri(P[0], P[k - 1], P[k], true);
+      for (let k = 2; k < P.length; k++) t.tri(P[0], P[k - 1], P[k], true, floor);
     }
   }
+  const pave = skin => { floor = land.crisp ? land.skins[skin]?.pave || [0, 1, 0] : null; };
   // ---- wild ground ----
+  pave();
   if (land.wild) {
     const s = H.wild.size, ni = Math.round((x1 - x0) / s), nj = Math.round((z1 - z0) / s), own = (x, z) => {
       const i = Math.round((x - x0) / H.step), j = Math.round((z - z0) / H.step); return i < 0 || j < 0 || i >= H.nx || j >= H.nz ? -1 : j * H.nx + i;
@@ -92,14 +96,14 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
   }
   // ---- terraces ----
   for (const t of land.terraces || []) {
-    const shape = t.poly.map(p => new THREE.Vector2(p[0], p[1]));
+    pave(t.skin); const shape = t.poly.map(p => new THREE.Vector2(p[0], p[1]));
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(shape, [])) lay(...[a, b, c].map(k => [t.poly[k][0], t.h, t.poly[k][1]]));
     const edge = stepsAlong(t.poly, 1, true), turn = THREE.ShapeUtils.area(shape) > 0 ? 1 : -1;
     side(edge.map(p => [p[0], p[1], t.h]), turn, t, true);
   }
   // ---- stairs, ramps and paths that climb ----
   for (const w of land.stairs || []) {
-    const steps = w.kind !== 'ramp' && !(dressed && w.id !== 'palaceSteps'), bed = dressed && w.kind !== 'ramp' ? .3 : 0, line = stepsAlong(w.pts, steps ? .38 : 1.5), R = ribbon(line, w.w);
+    pave(w.skin); lift = dressed ? .014 : 0; const steps = w.kind !== 'ramp' && !(dressed && w.id !== 'palaceSteps'), bed = dressed && w.kind !== 'ramp' ? .3 : 0, line = stepsAlong(w.pts, steps ? .38 : 1.5), R = ribbon(line, w.w);
     for (let i = 1; i < R.length; i++) {
       const a = R[i - 1], b = R[i];
       if (!steps || Math.abs(a.h - b.h) < .02) { const d = Math.abs(a.h - b.h) < .02 ? 0 : bed; if (d) continue; lay(at(a.l, a.h - d), at(a.r, a.h - d), at(b.r, b.h - d)); lay(at(a.l, a.h - d), at(b.r, b.h - d), at(b.l, b.h - d)); continue; }
@@ -109,7 +113,7 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
       const f = [at(lo.r, low, 0, .1), at(lo.l, low, .1, .1), at(lo.l, y, .1, .12), at(lo.r, y, 0, .12)];
       a.h < b.h ? t.quad(f[0], f[1], f[2], f[3], false, k) : t.quad(f[1], f[0], f[3], f[2], false, k);
     }
-    side(R.map(p => [...p.l, p.h]), -1, w, false); side(R.map(p => [...p.r, p.h]), 1, w, false);
+    lift = 0; side(R.map(p => [...p.l, p.h]), -1, w, false); side(R.map(p => [...p.r, p.h]), 1, w, false);
   }
   function at(p, y, u, v) { return [p[0], y, p[1], u, v]; }
   // A wall hangs from an edge wherever the ground outside is lower. line = [[x, z, height], ...]; turn = which side is outside.
@@ -141,7 +145,7 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
       const x = P.getX(k), z = P.getZ(k);
       uv.setXY(k, (x - t.x) / TILE, 1 - (z - t.z) / TILE); far[k * 2] = (x - x0) / (x1 - x0); far[k * 2 + 1] = 1 - (z - z0) / (z1 - z0);
     }
-    g.setAttribute('uv1', new THREE.BufferAttribute(far, 2));
+    g.setAttribute('uv1', new THREE.BufferAttribute(far, 2)); if (g.attributes.color) { g.setAttribute('paving', g.attributes.color); g.deleteAttribute('color'); }
   });
   return [...tiles.values()].map(t => ({ i: t.i, j: t.j, key: t.key, x: t.x, z: t.z, top: t.top.empty ? null : toTop(t), wall: t.wall.empty ? null : toWall(t.wall) }));
 }

@@ -118,17 +118,19 @@ export function renderPouch(box, ctx, { combine: cutter = false } = {}) {
     b.onpointerleave = () => ctx.tip?.hide();
     tile.append(b);
     if (cutter) {
-      // a Cut button only when it can be done; otherwise how many more are needed
+      // one line under every stone, always the same: cut on the left, blend on the right (js: renderBlend fills in the right one)
+      const keys = el('div', 'stoneKeys');
       if (canCombine(ctx.hero(), s.key)) {
-        const cut = el('button', 'cut', `Cut ${COMBINE_COUNT} → ${ROMAN[s.rank + 1]}`); cut.type = 'button';
+        const cut = el('button', 'cut', 'Cut'); cut.type = 'button'; cut.setAttribute('aria-label', `Cut ${COMBINE_COUNT} into one of rank ${ROMAN[s.rank + 1]}`); cut.title = cut.getAttribute('aria-label');
         cut.onclick = () => {
           const r = combine(ctx.hero(), s.key, ctx.rng); if (!r) return; const k = parseKey(r.key), name = stoneName(k.id, k.rank);
           ctx.sfx(r.song ? 'stoneSong' : 'lootRare');
           ctx.toast(r.song === 'higher' ? `The stone sang! It came out one rank higher: ${name}` : r.song === 'back' ? `The stone sang! ${name}, and one stone came back` : `The Stonecutter made you a new ${name}`);
           ctx.changed(); const t = [...box.children].find(t => t.dataset.key === r.key); t?.classList.add('born', ...(r.song ? ['song'] : []));
         };
-        tile.append(cut);
-      } else tile.append(el('small', 'need', s.rank >= MAX_RANK ? 'Top rank' : `${s.n} / ${COMBINE_COUNT}`));
+        keys.append(cut);
+      } else keys.append(el('small', 'need', s.rank >= MAX_RANK ? 'Top' : `${s.n} / ${COMBINE_COUNT}`));
+      const lay = el('button', 'lay', 'Blend'); lay.type = 'button'; lay.disabled = true; keys.append(lay); tile.append(keys);
     }
     tile.dataset.key = s.key;
     box.append(tile);
@@ -160,10 +162,9 @@ export function renderStonecutter(body, ctx) {
   const redraw = () => renderStonecutter(body, ctx);
   const c2 = { ...ctx, changed: () => { ctx.changed(); redraw(); } };
   body.replaceChildren();
-  body.append(el('p', 'cutIntro', `Setting and taking out stones is free. Bring ${COMBINE_COUNT} of one kind and rank, and I'll cut them into the next rank. Now and then a stone sings, and gives you more.`));
+  body.append(el('p', 'cutIntro', `Bring me ${COMBINE_COUNT} of a kind and I cut them into one of the next rank.`));
   const cols = el('div', 'cutCols'), left = el('section', 'cutWeapon'), right = el('section', 'cutPouch');
   left.append(el('h3', '', 'Your weapon')); const card = el('div'); left.append(card); renderWeapon(card, c2, { onTip: ctx.weaponTip });
-  left.append(el('p', 'cutHint', 'Stones move with you when you swap weapons. Some stones, set in the right order, wake a stoneword.'));
   const book = el('div', 'book'); left.append(el('h3', '', 'Stonewords')); left.append(book); renderBook(book, ctx.hero());
   right.append(el('h3', '', 'Stone pouch')); const grid = el('div', 'pouch cutter'); right.append(grid); renderPouch(grid, c2, { combine: true });
   const bench = el('section', 'blend'); right.prepend(bench); renderBlend(bench, c2, grid);
@@ -183,15 +184,15 @@ function renderBlend(box, ctx, pouch) {
     row.classList.add('offer'); box.append(row); return;
   }
   onBench = onBench.filter(k => (h.stones?.pouch?.[k] || 0) > 0);
-  box.append(el('p', '', 'Three different stones of one rank go in. Three to choose from come out, one rank higher.'));
+  box.append(el('p', '', 'Three different stones of one rank make one of the next. You choose which.'));
   const again = () => { box.replaceChildren(); renderBlend(box, ctx, pouch); };
   for (let i = 0; i < 3; i++) row.append(onBench[i] ? tile(onBench[i], 'Take back the ', () => { onBench.splice(i, 1); ctx.tip?.hide(); again(); }) : el('span', 'spot'));
   const go = el('button', 'cut', 'Blend'); go.type = 'button'; go.disabled = !canBlend(h, onBench);
   go.onclick = () => { if (blend(h, onBench, ctx.rng)) { onBench = []; ctx.sfx('lootRare'); ctx.changed(); } };
   row.append(go); box.append(row);
   for (const t of pouch.children) {   // each stack gets a small button that lays one on the bench
-    if (!t.dataset.key) continue; t.querySelector('.lay')?.remove(); const s = parseKey(t.dataset.key), first = onBench[0] && parseKey(onBench[0]);
+    const lay = t.querySelector('.lay'); if (!lay) continue; lay.disabled = true; lay.onclick = null; const s = parseKey(t.dataset.key), first = onBench[0] && parseKey(onBench[0]);
     if (s.rank >= MAX_RANK || onBench.length >= 3 || onBench.some(k => parseKey(k).id === s.id) || (first && first.rank !== s.rank)) continue;
-    const lay = el('button', 'lay', 'Blend'); lay.type = 'button'; lay.onclick = () => { onBench.push(t.dataset.key); ctx.sfx('loot'); again(); }; t.append(lay);
+    lay.disabled = false; lay.onclick = () => { onBench.push(t.dataset.key); ctx.sfx('loot'); again(); };
   }
 }

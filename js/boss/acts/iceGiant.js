@@ -2,6 +2,7 @@
 // slams the hammer, and the crack runs right under your feet. Death: his own cold catches up with him. Frost climbs from his feet to
 // his horns, he reaches out, freezes solid, and falls to pieces. Only the hammer stays standing.
 import { pieces, floorCrack } from './shards.js';
+import { chunk, trollPieces, tumble } from './props.js';
 
 const COLD = [1.2, 1.9, 2.6];
 
@@ -17,18 +18,29 @@ export function enter(S) {
   // ---- the wall: tall crystals shoulder to shoulder, clear in the middle so that the shape inside shows
   const make = (o) => { const m = new THREE.MeshToonMaterial({ color: o.color, transparent: o.clear > 0, opacity: 1 - o.clear, emissive: '#2a62d8', emissiveIntensity: o.clear ? .12 : .32, depthWrite: !o.clear }); return m; };
   if (first) for (let i = -4; i <= 4; i++) {
-    const h = 7.2 - Math.abs(i) * .62 + R(-.5, .5), w = R(.95, 1.25), mid = Math.abs(i) < 2.5, flat = o => { const f = o.toNonIndexed(); f.computeVertexNormals(); return f; }, g = flat(new THREE.ConeGeometry(w, 1.6, 6, 1).translate(0, h / 2 + .8, 0)), b = flat(new THREE.CylinderGeometry(w, w * 1.12, h, 6)), m = make({ color: ['#8fc9ff', '#b5e2ff', '#6fa9f5'][(i + 9) % 3], clear: mid ? .66 : 0 });
+    const h = 7.2 - Math.abs(i) * .62 + R(-.5, .5), w = R(.95, 1.25), mid = Math.abs(i) < 2.5, flat = o => { const f = o.toNonIndexed(); f.computeVertexNormals(); return f; }, g = flat(new THREE.ConeGeometry(w, 1.6, 6, 1).translate(0, h / 2 + .8, 0)), b = flat(new THREE.CylinderGeometry(w, w * 1.12, h, 6)), m = make({ color: ['#8fc9ff', '#b5e2ff', '#6fa9f5'][(i + 9) % 3], clear: mid ? .74 : 0 });
     const c = new THREE.Group(); c.add(new THREE.Mesh(b, m), new THREE.Mesh(g, m)); c.position.set(S.at.x + i * 1.42, S.y0 + h / 2 - .3, S.at.z + 1.5 - Math.abs(i) * .34 + R(-.12, .12)); c.rotation.set(R(-.04, .04), R(0, 1), i * -.035 + R(-.03, .03)); c.children.forEach(k => { k.castShadow = !mid; k.renderOrder = 3; });
     S.add(c); wall.push(c);
   }
   // the cracks on it: three bursts, each drawn bigger
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const q = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = first ? S.add(new THREE.Mesh(new THREE.PlaneGeometry(8.4, 8.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(.9, 1.15, 1.35) }))) : null;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const q = cv.getContext('2d'); q.scale(2, 2); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const face = first ? S.add(new THREE.Mesh(new THREE.PlaneGeometry(8.4, 8.4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(.72, .9, 1.05) }))) : null;
   if (face) { face.position.set(S.at.x, S.y0 + 3.3, S.at.z + 2.95); face.renderOrder = 5; }
+  // one crack: a long wedge, wide where it starts and a hair at its end, with kinks, a shaded and a lit side, and branches
+  const wedge = (pts, w0, dx, dy, c) => { q.fillStyle = c; q.beginPath(); const L = [], Q = []; pts.forEach(([x, y, k], i) => { const p = pts[Math.max(0, i - 1)], n = pts[Math.min(pts.length - 1, i + 1)], a = Math.atan2(n[1] - p[1], n[0] - p[0]) + Math.PI / 2, w = w0 * k; L.push([x + Math.cos(a) * w + dx, y + Math.sin(a) * w + dy]); Q.unshift([x - Math.cos(a) * w + dx, y - Math.sin(a) * w + dy]); }); [...L, ...Q].forEach((p, i) => q[i ? 'lineTo' : 'moveTo'](...p)); q.closePath(); q.fill(); };
+  function split(x, y, a, L, w, deep) {
+    const n = 7, pts = [[x, y, 1]], more = []; for (let s = 1; s <= n; s++) { a += R(-.42, .42); const d = L / n * R(.6, 1.4); x += Math.cos(a) * d; y += Math.sin(a) * d; pts.push([x, y, (1 - s / n) ** 1.25 * R(.55, 1.35)]); if (deep && s > 1 && s < n - 1 && Math.random() < .5) more.push([x, y, a + (Math.random() < .5 ? -1 : 1) * R(.5, 1.1), L * R(.22, .45), w * .5 * (1 - s / n) + 1]); }
+    wedge(pts, w + 1.6, 1.5, 2.5, 'rgba(14,38,140,.75)'); wedge(pts, w, 0, 0, '#5fb4ff'); wedge(pts, w * .55, -.8, -1, '#f4fcff'); for (const m of more) split(...m, false);
+  }
+  // frosted planes inside the ice around the hit: flat shards of white and blue, each a little clearer to one side
+  function frost(cx, cy, len, n) {
+    for (let i = 0; i < 9 + n * 7; i++) { const a = R(0, 6.283), d = len * R(.05, .75), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, r = R(18, 46 + n * 12), k = R(0, 6.3), p = [0, 1, 2, 3].slice(0, i % 3 ? 3 : 4).map(j => { const u = k + j * (i % 3 ? 2.1 : 1.57) + R(-.35, .35), e = r * R(.6, 1.1); return [x + Math.cos(u) * e, y + Math.sin(u) * e]; });
+      const g = q.createLinearGradient(...p[0], ...p[2]), c = i % 4 === 0 ? '40,100,230' : i % 2 ? '235,250,255' : '150,212,255'; g.addColorStop(0, `rgba(${c},.42)`); g.addColorStop(1, `rgba(${c},.04)`); q.fillStyle = g; q.beginPath(); p.forEach((v, j) => q[j ? 'lineTo' : 'moveTo'](...v)); q.closePath(); q.fill();
+      q.strokeStyle = 'rgba(240,252,255,.55)'; q.lineWidth = 1.2; q.beginPath(); q.moveTo(...p[0]); q.lineTo(...p[1]); q.stroke(); }
+  }
   function crack(n) {
-    const len = [90, 165, 250][n], cx = 256 + [-20, 26, 0][n], cy = 270 - [0, 46, 14][n]; q.lineJoin = 'round';
-    for (let i = 0; i < 7 + n * 3; i++) { let a = i / (7 + n * 3) * 6.283 + R(-.2, .2), x = cx, y = cy; const L = len * R(.55, 1); const pts = [[x, y]]; for (let s = 0; s < 6; s++) { a += R(-.5, .5); x += Math.cos(a) * L / 6; y += Math.sin(a) * L / 6; pts.push([x, y]); }
-      for (const [w, c] of [[6 + n * 1.5, 'rgba(20,60,190,.6)'], [1.8 + n * .5, '#fff']]) { q.strokeStyle = c; q.lineWidth = w; q.beginPath(); pts.forEach((p, j) => q[j ? 'lineTo' : 'moveTo'](...p)); q.stroke(); } }
+    const len = [105, 185, 262][n], cx = 256 + [-34, 40, 4][n], cy = 262 - [-16, 62, 10][n], arms = 5 + n * 2; frost(cx, cy, len, n);
+    for (let i = 0; i < arms; i++) split(cx, cy, i / arms * 6.283 + R(-.35, .35), len * (i % 2 ? R(.45, .7) : R(.85, 1.1)), (i % 2 ? 2.2 : 4.4) + n, true);
     tex.needsUpdate = true; const y = [3.1, 3.9, 3.4][n];
     S.sfx('iceThud', { volume: .75 + n * .2 }); S.sfx('iceCrack'); S.shake(.16 + n * .13); S.burst(S.at.x, S.y0 + y, S.at.z + 3, col, 14 + n * 10); wall.forEach((c, i) => { c.userData.knock = .05 + n * .035; });
   }
@@ -41,7 +53,7 @@ export function enter(S) {
   return {
     camera: [
       [0, [-1.5, 1.2, 11.6], [0, 3.3, 0]], [1.95, [-.5, 1.35, 9.6], [0, 3.4, 0]], [2.6, [-1, 1.2, 10.6], [0, 2.9, 1]],
-      [3.2, [-1.4, 1.15, 10.4], [0, 2.4, 1.2]], [3.7, [-1.2, 1.5, 11.2], [0, 2.3, 1.2]], [4.6, [-1, 1.45, 10.2], [0, 2.35, .9]],
+      ...(first ? [[2.98, [-1.2, 1.15, 10.5], [0, 2.8, 1.2]], [3.02, [-4.7, 1.1, 6.5], [.3, 2.5, 1.9], 'cut'], [3.4, [-5, 1.25, 6.7], [.3, 2.35, 1.8]], [3.43, [-1.3, 1.5, 11.1], [0, 2.3, 1.2], 'cut']] : [[3.2, [-1.4, 1.15, 10.4], [0, 2.4, 1.2]], [3.7, [-1.2, 1.5, 11.2], [0, 2.3, 1.2]]]), [4.6, [-1, 1.45, 10.2], [0, 2.35, .9]],
     ],
     events: [
       [.35, () => crack(0)], [.95, () => crack(1)], [1.55, () => crack(2)],
@@ -68,10 +80,18 @@ export function die(S) {
     sh.fragmentShader = 'varying vec3 fW; uniform float fLine; uniform vec3 fTop;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `float fe=fLine-fW.y+.28*sin(fW.x*5.+fW.z*3.)+.16*sin(fW.x*13.-fW.y*9.); float fk=smoothstep(0.,.12,fe); float fl=dot(outgoingLight,vec3(.3,.6,.1));
       float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),1.7); vec3 fi=mix(vec3(.02,.12,.5),vec3(.24,.58,1.),smoothstep(.0,.75,fl)); fi+=vec3(.1,.17,.2)*smoothstep(.55,.95,sin(fW.y*2.6+fW.x*1.7+sin(fW.z*3.))); fi=mix(fi,fTop,fr*.85); outgoingLight=mix(outgoingLight,fi,fk*.95); outgoingLight+=vec3(.5,1.1,1.5)*(1.-smoothstep(0.,.26,abs(fe-.06)))*step(-.2,fe);\n#include <opaque_fragment>`); };
     m.customProgramCacheKey = () => 'bossFrost' + (old.customProgramCacheKey?.() || ''); made.push(m); return m; });
-  const chunks = pieces(S, Array.from({ length: S.low ? 40 : 76 }, () => { const y = R(.2, 4.6), r = R(.1, y > 3.4 ? .9 : 1.5), a = R(0, 6.3); return { x: S.at.x + Math.cos(a) * r, y: S.y0 + y, z: S.at.z + Math.sin(a) * r, vx: Math.cos(a) * R(.4, 3.4), vy: R(-.5, 2.8), vz: Math.sin(a) * R(.4, 3.4), s: [R(.2, .62), R(.22, .7), R(.2, .6)], at: (4.6 - y) * .03 }; }), ['#e6f7ff', '#a9dbff', '#6ea6f2', '#cfeeff'], { glow: '#1746a8' });
+  const chunks = pieces(S, Array.from({ length: S.low ? 26 : 44 }, () => { const y = R(.2, 4.6), r = R(.1, y > 3.4 ? .9 : 1.5), a = R(0, 6.3); return { x: S.at.x + Math.cos(a) * r, y: S.y0 + y, z: S.at.z + Math.sin(a) * r, vx: Math.cos(a) * R(.4, 3.4), vy: R(-.5, 2.8), vz: Math.sin(a) * R(.4, 3.4), s: [R(.06, .24), R(.08, .3), R(.06, .24)], at: (4.6 - y) * .03 }; }), ['#e6f7ff', '#a9dbff', '#6ea6f2', '#cfeeff'], { glow: '#1746a8' });
+  // the heap he leaves: big slabs at the bottom, small ones on top, and three things of his that anyone knows again
+  const ICE = [['#86c0ee', '#3474cc', '#17338c'], ['#6cacE6', '#2860ba', '#142c7c'], ['#9cd2f2', '#4688d8', '#1e429e']], parts = trollPieces(), go = 3.5;
+  const drop = (o, side, up, out, from, late, rest) => { const [x, z] = at(side, out), [a, b] = at(side * .45, out * .4); return { o, from: [a, from, b], to: [x, up, z], at: go + late, spin: [R(-4, 4), R(-4, 4), R(-4, 4)], rest }; };
+  const heap = tumble(S, [
+    ...[[-.35, .42, -.2, .92], [.85, .36, .1, .8], [.2, .36, .95, .7], [-1.05, .28, .55, .56], [1.55, .26, .8, .5], [-.1, 1.02, .1, .66], [.75, .92, .35, .5], [-.62, .84, .4, .42], [1.95, .18, -.3, .36], [.95, .2, 1.65, .34], [-.3, .16, 1.75, .28], [2.3, .13, 1.1, .22], [-1.6, .14, 1.3, .24]].map(([a, u, o, k], i) => drop(chunk(k * (i % 2 ? .82 : 1), ICE[i % 3], [.72, .92, 1], i + 3, i % 2 ? 1.75 : .95), a, u, o, .9 + (12 - i) * .28, i * .016, [R(-.5, .5), R(0, 6), i % 2 ? (i % 4 === 1 ? 1 : -1) * R(.7, 1.3) : R(-.4, .4)])),
+    drop(parts.nose, .3, 1.72, .35, 3.4, .1, [-.12, yaw - .12, .12]), drop(parts.tusk, -.62, 1.28, .95, 3.2, .14, [.1, yaw + .2, .25]), drop(parts.fist, 1.18, 1, 1.15, 2.8, .06, [-.25, yaw + .45, -.12]),
+  ]);
   const held = S.held('hammer'), hammer = held?.clone(true), p = new THREE.Vector3(); let broken = false;
+  hammer?.traverse(o => { if (o.userData.ol && o.material.uniforms?.th) { o.material = o.material.clone(); o.material.uniforms.th.value *= .4; made.push(o.material); } });   // it stands close to the camera: a thinner line
   return {
-    camera: [[0, ...cam(2.8, 1.5, 8.2, 2.6)], [1.6, ...cam(1.7, 1.35, 7, 2.9)], [3, ...cam(1.1, 1.3, 6.4, 3.1)], [3.55, ...cam(1.3, 1.4, 7.4, 2.2)], [5, ...cam(1.9, 1.7, 7.4, 1.5, -.9)]],
+    camera: [[0, ...cam(2.8, 1.5, 8.2, 2.6)], [1.6, ...cam(1.7, 1.35, 7, 2.9)], [3, ...cam(1.1, 1.3, 6.4, 3.1)], [3.55, ...cam(1.3, 1.5, 7.2, 2)], [4.1, ...cam(1.3, 1.9, 6.6, 1.3, -.2)], [5, ...cam(1.1, 1.9, 5.7, 1.2, -.25)]],
     events: [
       [.02, () => { S.sfx('bossFall'); S.shake(.4); S.burst(S.at.x, S.y0 + 2.5, S.at.z, new THREE.Color(...COLD), 30); S.cue(null); e.stun = .8; }],
       [.7, () => S.sfx('freezeUp')],
@@ -79,7 +99,7 @@ export function die(S) {
       [2.75, () => { S.sfx('freeze'); }],
       [3.05, () => { S.sfx('iceCrack'); S.shake(.12); }], [3.3, () => { S.sfx('iceCrack'); S.shake(.18); }],
       [3.5, () => {
-        broken = true; if (hammer) { held.getWorldPosition(p); hammer.scale.copy(held.getWorldScale(new THREE.Vector3())); hammer.userData.borrowed = true; const [x, z] = at(-1.7, .5); hammer.position.set(S.at.x + x, S.y0 + 2.45, S.at.z + z); hammer.rotation.set(Math.PI, yaw + .5, .13); S.add(hammer); }
+        broken = true; if (hammer) { held.getWorldPosition(p); hammer.scale.copy(held.getWorldScale(new THREE.Vector3())); hammer.userData.borrowed = true; const [x, z] = at(-2.15, -.3); hammer.position.set(S.at.x + x, S.y0 + 2.45, S.at.z + z); hammer.rotation.set(Math.PI, yaw + .5, .13); S.add(hammer); }
         e.g.visible = false; chunks.go(); S.sfx('shatter'); S.sfx('iceBurst'); S.shake(.55); for (const y of [1, 2.6, 4]) S.burst(S.at.x, S.y0 + y, S.at.z, new THREE.Color(...COLD), 30);
       }],
     ],
@@ -87,7 +107,7 @@ export function die(S) {
       e.stun = Math.max(0, e.stun - dt); S.put(0, 0, 0, yaw); uni.line.value = S.y0 - .5 + 6 * smooth((t - .7) / 1.95);
       // frozen solid: his clip stands still
       if (t > 2.4 && !broken) { const m = e.mdl.mixer; m.timeScale = Math.max(0, 1 - (t - 2.4) / .35); }
-      chunks.update(dt); if (broken && hammer) hammer.rotation.z = .13 + .1 * Math.exp(-(t - 3.5) * 4) * Math.sin((t - 3.5) * 22);
+      heap.update(t); chunks.update(dt); if (broken && hammer) hammer.rotation.z = .13 + .1 * Math.exp(-(t - 3.5) * 4) * Math.sin((t - 3.5) * 22);
     },
     end() { e.mdl.mixer.timeScale = 1; undress(); for (const m of made) m.dispose(); e.g.visible = false; },
   };

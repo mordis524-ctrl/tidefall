@@ -13,7 +13,7 @@ export const QUEST={
     start:{note:'Everybody is on the Steps. Ottavia Crane is waiting for you under the bell.',at:'crane',talk:'when.crane',next:'well'},
     well:{note:'Marl and Jo can’t get the knot undone. Go to the old well.',at:AT.shaft,talk:'when.well',next:'hitch'},
     hitch:{note:'The Hitch has come up out of the well.',at:AT.courtRing,
-      fight:{foe:'basaltBrute',n:1,at:AT.courtRing,name:'The Hitch',boss:true,hp:8,until:'knee'},next:'loop'},
+      fight:{foe:'basaltBrute',n:1,at:AT.courtRing,name:'The Hitch',boss:true,hp:8,until:'knee',body:'hitch'},next:'loop'},
     loop:{note:'There’s one loop left.',at:AT.courtRing,talk:'when.loop',next:'ask'},
     ask:{note:'You and Ottavia Crane are holding the end of the rope. Ask her.',at:'crane',talk:'when.ask',next:[{when:free,to:'free'},{to:'hold'}]},
     free:{note:'Somebody has to say it.',at:'crane',talk:'when.free',next:'boats'},

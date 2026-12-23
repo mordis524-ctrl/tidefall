@@ -50,25 +50,39 @@ export const masonry = () => stoneTex ??= meters(canvas(512, 512, (g, w) => {
 }), 4.2);
 function meters(t, m) { t.repeat.setScalar(1 / m); return t; }       // walls count their picture in meters
 
-export function groundPaint(land, wet = null) {      // wet = { WET, nightUniforms } from dressPaint.js: the city's stone floors shine
+export function groundPaint(land, night = null) {      // night = { WET, nightUniforms, paving, paveUniforms, LIGHT }: crisp stones, lantern light, wet floors
   // One program for every square; only the picture differs.
   return map => {
     const m = new THREE.MeshLambertMaterial({ map });
-    m.customProgramCacheKey = () => 'tf-land-ground' + (wet ? '-wet' : '');
+    m.customProgramCacheKey = () => 'tf-land-ground' + (night ? '-night' : '');
     m.onBeforeCompile = sh => {
       sh.uniforms.rockMap = { value: rock() }; sh.uniforms.rockLow = { value: new THREE.Color(land.rock[0]) }; sh.uniforms.rockHigh = { value: new THREE.Color(land.rock[1]) };
-      sh.vertexShader = 'varying vec3 tfAt,tfUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal;');
-      sh.fragmentShader = 'varying vec3 tfAt,tfUp; uniform sampler2D rockMap; uniform vec3 rockLow,rockHigh;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        float steep=1.-smoothstep(.62,.8,tfUp.y+.1*(diffuseColor.g-.4));
+      sh.vertexShader = `varying vec3 tfAt,tfUp; ${night ? 'attribute vec3 paving; varying vec3 tfEye; flat varying vec3 tfPave;' : ''}\n` + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\ntfAt=position; tfUp=normal; ${night ? 'tfEye=(modelMatrix*vec4(transformed,1.)).xyz; tfPave=paving;' : ''}`);
+      const steep = `float steep=1.-smoothstep(.62,.8,tfUp.y+.1*(diffuseColor.g-.4));
         if(steep>0.){ vec2 q=abs(tfUp.x)>abs(tfUp.z)?tfAt.zy:tfAt.xy; vec3 r1=texture2D(rockMap,q*vec2(.09,.13)).rgb,r2=texture2D(rockMap,q*.031+.4).rgb;
           vec3 stone=mix(rockLow,rockHigh,smoothstep(.12,.62,r1.g*r2.g+.012*tfAt.y))*(.62+.85*r1.r);
-          diffuseColor.rgb=mix(diffuseColor.rgb,stone,steep); }`);
-      if (wet) {
-        wet.nightUniforms(sh); sh.vertexShader = 'varying vec3 tfEye;\n' + sh.vertexShader.replace('tfAt=position; tfUp=normal;', 'tfAt=position; tfUp=normal; tfEye=(modelMatrix*vec4(transformed,1.)).xyz;');
-        sh.fragmentShader = 'varying vec3 tfEye;\n' + wet.WET + sh.fragmentShader.replace('#include <opaque_fragment>', `float stoneFloor=step(abs(tfAt.x),62.)*step(-97.,tfAt.z)*smoothstep(.0,.05,diffuseColor.r-diffuseColor.g+.012)*smoothstep(.7,.95,tfUp.y);
-          if(stoneFloor>.01) outgoingLight=mix(outgoingLight,wetStone(outgoingLight,diffuseColor.rgb,tfAt,normalize(tfUp),normalize(cameraPosition-tfEye),dot(texture2D(map,vMapUv).rgb,vec3(.45))),stoneFloor);
+          diffuseColor.rgb=mix(diffuseColor.rgb,stone,steep); }`;
+      sh.fragmentShader = 'varying vec3 tfAt,tfUp; uniform sampler2D rockMap; uniform vec3 rockLow,rockHigh;\n' + sh.fragmentShader;
+      if (!night) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + steep); return; }
+      night.nightUniforms(sh); night.paveUniforms(sh, night.paving);
+      sh.fragmentShader = 'varying vec3 tfEye; flat varying vec3 tfPave; uniform sampler2D pSlabs,pCobbles,pMarble,pTurf;\n' + night.WET + night.LIGHT + sh.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+        int floorKind=int(tfPave.x+.5); float grain=.5;
+        { vec2 w=tfAt.xz/max(.01,tfPave.y); if(tfPave.z!=0.){ float c=cos(tfPave.z),s=sin(tfPave.z); w=mat2(c,s,-s,c)*w; }
+          vec3 d=vec3(.5);
+          if(floorKind==1) d=texture2D(pSlabs,w).rgb; else if(floorKind==2) d=texture2D(pCobbles,w).rgb; else if(floorKind==3) d=texture2D(pMarble,w).rgb;
+          else if(floorKind==0){ vec3 t=texture2D(pTurf,tfAt.xz/5.2).rgb*.7+texture2D(pTurf,tfAt.zx/13.7+.31).rgb*.3; float green=smoothstep(-.02,.10,diffuseColor.g-diffuseColor.r),blue=smoothstep(.0,.08,diffuseColor.b-diffuseColor.g); d=vec3(mix(mix(t.g,t.r,green),t.b,blue)); d=.5+(d-.47)*1.5; }
+          grain=dot(d,vec3(.34)); diffuseColor.rgb*=mix(vec3(1.),d*2.,floorKind==9?0.:1.); }
+        ${steep}
+        if(steep>.01){                                   // a cliff at night: big split blocks in layers, moss on every ledge, dark cracks
+          vec2 q=abs(tfUp.x)>abs(tfUp.z)?tfAt.zy:tfAt.xy; q+=.35*vec2(sin(q.y*.7+q.x*.21),sin(q.x*.33)); vec3 b1=texture2D(pSlabs,q*vec2(.085,.15)).rgb,b2=texture2D(pSlabs,q*vec2(.23,.36)+.37).rgb;
+          float g1=dot(b1,vec3(.34)),g2=dot(b2,vec3(.34)),layer=.5+.5*sin(q.y*2.1+1.3*sin(q.x*.27)+.8*sin(q.x*.9)),crack=smoothstep(.22,.42,g1);
+          vec3 stone=mix(rockLow,rockHigh,clamp(.18+.55*g1+.35*layer*g2,0.,1.))*(.45+.95*g1)*mix(.42,1.,crack)*(.8+.4*g2);
+          float ledge=smoothstep(.80,.97,layer)*smoothstep(.35,.6,g2+.15*sin(q.x*1.7)); stone=mix(stone,vec3(.10,.30,.20)*(.6+g2),ledge*.75);
+          diffuseColor.rgb=mix(diffuseColor.rgb,stone,steep); grain=mix(grain,g1,steep); }`)
+        .replace('#include <opaque_fragment>', `{ vec2 lamp=lanterns(tfAt); vec3 warm=nLampColor*lamp.x*1.75+vec3(.16,.95,.62)*lamp.y*.8; outgoingLight*=mix(floorKind>0?vec3(.60,.70,.98):vec3(.80,.90,1.)*mix(1.3,1.,smoothstep(.55,.8,tfUp.y)),vec3(.72),min(1.,lamp.x*1.3)); outgoingLight+=diffuseColor.rgb*warm;     // cool night between, gold under the lamps
+            float wetness=floorKind>0?smoothstep(.7,.95,tfUp.y):0.; if(wetness>.01) outgoingLight=mix(outgoingLight,wetStone(outgoingLight,diffuseColor.rgb,tfAt,normalize(tfUp),normalize(cameraPosition-tfEye),grain),wetness); }
           #include <opaque_fragment>`);
-      }
     };
     return m;
   };
@@ -79,7 +93,7 @@ export const wallPaint = lamps => {
   m.customProgramCacheKey = () => 'tf-wall-lit';
   m.onBeforeCompile = sh => {
     lamps(sh); sh.vertexShader = 'varying vec3 tfAt;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position;');
-    sh.fragmentShader = 'varying vec3 tfAt; uniform vec3 nLampColor; uniform vec4 nLamps[8];\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'for(int i=0;i<8;i++){ float d=length(nLamps[i].xyz-tfAt),f=nLamps[i].w*max(0.,1.-d/9.); outgoingLight+=diffuseColor.rgb*nLampColor*f*f*1.5; }\n#include <opaque_fragment>');
+    sh.fragmentShader = 'varying vec3 tfAt; uniform vec3 nLampColor; uniform vec4 nLamps[8];\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'for(int i=0;i<8;i++){ float d=length(nLamps[i].xyz-tfAt),f=nLamps[i].w*max(0.,1.-d/9.); outgoingLight+=diffuseColor.rgb*nLampColor*f*f*2.4; }\n#include <opaque_fragment>');
   };
   return seeThrough(m);
 };

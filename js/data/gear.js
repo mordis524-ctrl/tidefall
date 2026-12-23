@@ -45,7 +45,8 @@ import { ARMS } from './newLooks.js';
 export const BORROWED_MODELS = { Cutlass: 'oathblade', Broadsword: 'oathblade', Sabre: 'oathblade', Greatsword: 'oathblade',
   'Last Watch': 'oathblade', Warhammer: 'morningstar' };
 // Which 3D model an item shows in the hero's hands (by item base name, longest match first), or null.
-export function modelFor(name) {
+export function modelFor(name, shape) {   // shape = the plain weapon a shape-changing one looks like (the Redmoon oranges)
+  if (shape) return modelFor(name) || modelFor(shape);
   if (!name) return null;
   const rows = [...GEAR.filter(g => g.model).map(g => [g.item, g.model]), ...Object.entries({ ...BORROWED_MODELS, ...Object.fromEntries(Object.entries(ARMS).map(([id, a]) => [a.item, id])) })].sort((a, b) => b[0].length - a[0].length);
   return rows.find(([k]) => name === k || name.endsWith(' ' + k))?.[1] ?? null;

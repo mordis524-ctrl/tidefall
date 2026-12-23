@@ -179,7 +179,7 @@ const fog = { puffs: 42, puffSize: 1.85, drift: 1.7, opacity: .58, mistColor: [.
 ANIMATIONS.push(
   boss('bossTelegraph', 'Boss ground warning', {
     shape: 'circle', duration: 1, radius: 3.4, innerRadius: 2, length: 7, width: 2.3,
-    span: 1.45, thickness: .12, opacity: .58, pulse: 8, ticks: 12
+    span: 1.45, thickness: .15, opacity: .8, pulse: 8, ticks: 12, hot: [1.5, .2, .11]
   }, { ticks: 16 }, { ticks: 20 }),
   boss('iceFrostCreep', 'Frost creep', {
     duration: 1.14, length: 7.5, width: 1.68, thickness: .14, count: 38, size: .105, branches: 16, travel: .8
@@ -252,7 +252,7 @@ const chips = { count: 22, spread: 2.4, lift: 1.9, shardSize: .15, thickness: .0
 ANIMATIONS.push(
   captain('tideTelegraph', 'Captain ground warning', 'bossTelegraph', {
     shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2,
-    span: 1.45, thickness: .12, opacity: .6, pulse: 8, ticks: 12
+    span: 1.45, thickness: .15, opacity: .86, pulse: 8, ticks: 12, hot: [1.5, .22, .07]
   }, { ticks: 16 }, { ticks: 20 }),
   captain('anchorCrash', 'Anchor crash', 'iceCrack', {
     ...brine, edge: [1.9, 1.6, .7], duration: 1.2, radius: 3, thickness: .085, count: 8, segments: 6,
@@ -288,7 +288,7 @@ ANIMATIONS.push(
   // the bloom threshold (~0.88) so it doesn't wash to white; the edge goes just over it to glow.
   captain('emberTelegraph', 'Forge ground warning', 'bossTelegraph', {
     ...forge, color: [1, .58, .03], edge: [1.05, .74, .08], shadow: [.03, .012, .004],
-    shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.9, thickness: .16, opacity: .75, pulse: 9, ticks: 12
+    shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.9, thickness: .16, opacity: .75, pulse: 9, ticks: 12, hot: [1.6, .16, .05]
   }, { ticks: 16 }, { ticks: 20 }),
   // Cataclysm safe tiles: cool cyan-white with a bright rim and a slow, gentle pulse (the opposite of the lava's colors).
   captain('forgeSafe', 'Forge safe tile', 'safeCircle', {
