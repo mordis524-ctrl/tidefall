@@ -35,6 +35,13 @@ const TESTS={
   cls:(v,h)=>[].concat(v).includes(h.cls),
   branch:(v,h)=>(!!h.line?.branch)===v,
   zone:(v,h,now)=>now.zone===v,
+  // LAND: quests, factions and guilds (js/quests/rules.js explains the saved shapes)
+  quest:([id,state='done'],h)=>{const q=h.quests?.[id];         // 'new' (not begun), 'on', 'done', or the name of a step or an ending
+    return state==='new'?!q:state==='on'?!!q&&!q.out:state==='done'?!!q?.out:!!q&&(q.out||q.step)===state;},
+  rep:([f,n],h)=>{const r=h.rep?.[f]||0;return n<0?r<=n:r>=n;},  // ['lanterns',20] = at least 20, ['lanterns',-20] = 20 below zero or worse
+  member:(v,h)=>[].concat(v).some(g=>!!h.guilds?.[g]),
+  rank:([g,n],h)=>(h.guilds?.[g]?.rank??-1)>=n,
+  gold:(v,h)=>(h.gold||0)>=v,
   coop:(v,h,now)=>!!now.coop===v,
   not:(v,h,now)=>!know(h,v,now),
   any:(v,h,now)=>v.some(w=>know(h,w,now))

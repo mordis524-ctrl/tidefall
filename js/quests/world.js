@@ -1,0 +1,180 @@
+// QUESTS IN THE WORLD: plugs the rules (rules.js), the conversation (talk.js), the lights (lights.js), the tracker and the big moments (moments.js),
+// the journal and the guild page (journal.js) into any zone.
+//
+//   const quests=createQuests({
+//     scene, player, hero, camera,        THREE scene, the hero's body (needs .position), the saved hero, the THREE camera
+//     sfx(name), toast(text), banner(text), save(),
+//     walkTo(x,z),                        send him there (click to move); update() notices when he arrived
+//     place(x,z)->[x,y,z],                where a flat spot is drawn (the land has hills)
+//     fight(spec, quest)->Promise<won>,   start the fight a quest asks for; true = won
+//     give(reward),                       {gold, xp, ...}; gold can be negative (a price)
+//     people, quests, scenes,             the data (js/data/people, js/data/quests)
+//   // all of these may be left out:
+//     zone:'redmoon', look:'redmoon',     the zone word of js/story/facts.js; the colors of the talk panel (js/data/questLook.js)
+//     path(from,to)->[[x,z],...],         the way around walls for the lights on the ground (without it: straight)
+//     busy()->bool,                       true while he is fighting or a menu is open: nobody can be talked to, the guide hides
+//     host:true,                          CO-OP: false on a guest (his actions then go through `send(action)`)
+//     turn(angle),                        while he talks: which way he should look (rotation.y)
+//     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
+//
+//   quests.update(dt)                     every frame
+//   quests.clickAt({x,z,sx,sy})->bool     a click: the flat point under the mouse and/or window pixels. true = it was for a person
+//   quests.body(id, object3d)             a person's body, so they turn to him and the talk points at their face (.position is then followed)
+//   quests.frame(camPos, lookAt)          put this last in the camera code: eases both vectors in while people talk
+//   quests.openJournal(page), quests.state(), quests.talking, quests.dispose()
+import * as THREE from 'three';
+import {LIGHTS,TALK} from '../data/questLook.js';
+import {hasNews,heard,know,lineFor} from '../story/facts.js';
+import {act,active,makeBook,meanwhile,questState,record,sceneFor,settle,stepOf,topics,words} from './rules.js';
+import {createTalk} from './talk.js';
+import {personLight,placeMark,trail} from './lights.js';
+import {createMoments} from './moments.js';
+import {createJournal} from './journal.js';
+
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/quests.css',import.meta.url).href;document.head.append(css);
+export const styled=new Promise(r=>{css.onload=css.onerror=r;});
+const REACH=2.3,HEAD=1.5;                                         // meters: how close to talk; where a mouth is
+export function createQuests(o){
+  const {scene,player,hero,camera,sfx=()=>{},toast=()=>{},save=()=>{},walkTo=()=>{},place=(x,z)=>[x,0,z],give=()=>{}}=o;
+  questState(hero);
+  const book=makeBook(o),now=()=>({zone:o.zone,t:Date.now(),coop:!!o.coop}),lines=(o.people||[]).flatMap(p=>(p.lines||[]).map((l,i)=>({who:p.id,id:p.id+'.'+i,...(typeof l==='string'?{text:l}:l)})));
+  const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
+  const journal=createJournal({book,hero,sfx,now,track(id){hero.questsTracked=id;save();refresh(true);}});
+  const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
+  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false;
+  for(const p of o.people||[])lights.set(p.id,personLight(scene));
+  const v=new THREE.Vector3(),at=new THREE.Vector3();
+
+  // ---- people ----
+  const here=p=>know(hero,p.when,now());
+  const spot=p=>{const b=bodies.get(p.id);return b?[b.position.x,b.position.y,b.position.z]:place(...p.at);};
+  const dist=p=>{const b=bodies.get(p.id),[x,z]=b?[b.position.x,b.position.z]:p.at;return Math.hypot(player.position.x-x,player.position.z-z);};
+  const onScreen=(x,y,z)=>{v.set(x,y,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
+  const heads=id=>{if(id==='hero')return [player.position.x,player.position.y+HEAD,player.position.z];const p=book.people.get(id);if(!p||!(p.at||bodies.has(id)))return null;const [x,y,z]=spot(p);return [x,y+(p.head||HEAD),z];};
+  const speaker=id=>{
+    if(id===null)return {name:'',voice:'letter',spot:()=>null};
+    if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',spot:()=>onScreen(...heads('hero'))};
+    const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)?onScreen(...h):null;}};
+  };
+  // What light a person carries: his current step beats a new quest beats something new to say.
+  function lightOf(p){
+    if(!here(p))return null;const l=topics(book,hero,p.id,now());
+    if(l.some(t=>t.kind==='step'))return 'step';if(l.length)return 'gold';
+    return hasNews(lines,hero,p.id,now())?'blue':null;
+  }
+
+  // ---- doing things: everything goes through act() and comes back as events ----
+  function send(a){a={quest,...a};if(o.host===false&&o.send){o.send(a);return;}take(act(book,hero,a,now()));}
+  function take(ev){
+    let moved=false;const open=ev.filter(e=>e.type==='scene').at(-1),fight=ev.find(e=>e.type==='fight');
+    for(const e of ev){
+      o.onEvent?.(e);
+      if(e.type==='give')give(e.reward);
+      if(['begin','step','end','rep','join','rank'].includes(e.type)){moved=true;waiting.push(e);}
+    }
+    if(fight)waiting.push(fight);
+    if(open&&talk.on)talk.show(view(open.id));else if(ev.some(e=>e.type==='close'))stop();
+    if(moved||ev.length){save();refresh();}
+  }
+  const view=id=>sceneFor(book,hero,id,now());
+  function stop(){talk.close();with_=null;calm=.25;}
+  // After a talk: the moments one after the other, then the fight.
+  function flush(){
+    const list=waiting;waiting=[];if(!list.length)return;
+    moments.tell(list,book,hero,words,now());
+    const f=list.find(e=>e.type==='fight');if(f)brawl(f);
+  }
+  async function brawl(f){
+    if(fighting)return;fighting=true;let won=true;
+    try{won=o.fight?await o.fight(f.spec,f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
+    fighting=false;quest=f.quest;take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
+  }
+
+  // ---- talking ----
+  function begin(p,topic){
+    going=null;with_=p;quest=topic?.quest||null;
+    const s=onScreen(...heads(p.id));side=onScreen(...heads('hero'))[0]-s[0]>innerHeight*.07?'left':'right';   // the speaker stands next to the words
+    const others=id=>['hero',p.id].filter(x=>x!==(id||'hero')).map(x=>onScreen(...heads(x)));
+    const opts={others,who:speaker,side,look:o.look||'tide',onLeave:stop};
+    if(topic){
+      talk.open({...opts,scene:view(topic.scene),onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
+      return;
+    }
+    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text;
+    if(!text)return stop();if(l){heard(hero,l);save();}
+    talk.open({...opts,scene:{id:null,lines:[{who:p.id,text:words(text,hero),sound:l?.sound,voice:l?.voice}],choices:[]},onOver:()=>{stop();refresh();}});
+  }
+  // Someone with more than one story asks which one he means.
+  function openHub(p,l){
+    const hello=p.hello||'Well? Which is it?';
+    side=onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]>innerHeight*.07?'left':'right';with_=p;going=null;
+    talk.open({who:speaker,side,look:o.look||'tide',onLeave:stop,scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
+      choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>i<0?stop():begin(p,l[i])});
+  }
+  const greet=p=>{const l=topics(book,hero,p.id,now());sfx('turn');l.length>1?openHub(p,l):begin(p,l[0]);};
+
+  // ---- the next step on the ground ----
+  function tracked(){
+    const open=[...book.quests.values()].filter(q=>active(hero,q.id));
+    return open.find(q=>q.id===hero.questsTracked)||open.sort((a,b)=>(record(hero,b.id).t||0)-(record(hero,a.id).t||0))[0]||null;
+  }
+  function goal(q){const s=q&&stepOf(q,record(hero,q.id));if(!s?.at||s.guide===false)return null;
+    if(typeof s.at==='string'){const p=book.people.get(s.at);if(!p)return null;const [x,,z]=spot(p);return {at:[x,z],person:true};}return {at:s.at,person:false};}
+  function refresh(loud){
+    for(const p of o.people||[])lights.get(p.id).show(lightOf(p));
+    for(const [id,b] of bodies){const p=book.people.get(id);if(p?.when)b.visible=here(p);}
+    const q=tracked(),s=q&&stepOf(q,record(hero,q.id)),is=q?q.id+'/'+record(hero,q.id).step:'';
+    moments.track(q?{name:q.name,note:words(s.note,hero,now()),kind:q.kind,guild:q.guild}:null,is!==step);
+    if(is!==step||loud)guide.wake();if(is!==step)arrived=null;step=is;journal.refresh();
+  }
+
+  const api={
+    get talking(){return talk.on;},talk,book,
+    body(id,b){bodies.set(id,b);refresh();},
+    clickAt({x,z,sx,sy}={}){
+      if(talk.on)return true;if(o.busy?.())return false;let best=null,least=1e9;
+      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p))continue;const [px,py,pz]=spot(p);let d=1e9;
+        if(x!==undefined)d=Math.hypot(px-x,pz-z)/1.15;
+        if(sx!==undefined){const a=onScreen(px,py+.1,pz),b=onScreen(px,py+LIGHTS.height,pz),h=Math.max(20,a[1]-b[1]),cy=(a[1]+b[1])/2;if(a[2])d=Math.min(d,Math.max(Math.abs(sx-a[0])/(h*.3),Math.abs(sy-cy)/(h*.6)));}
+        if(d<1&&d<least){least=d;best=p;}}
+      going=best;if(!best)return false;
+      if(dist(best)<=REACH)greet(best);
+      else{const [px,,pz]=spot(best),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1;walkTo(px+dx/l*(REACH-.7),pz+dz/l*(REACH-.7));}
+      return true;
+    },
+    talkTo(id){const p=book.people.get(id);if(p&&!talk.on)greet(p);},
+    openJournal(page){if(!talk.on)journal.open(page);},
+    tell(list){take(list);},                                                  // CO-OP: events that came from the host
+    update(dt){
+      const p=player.position,busy=!!o.busy?.()||fighting;
+      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH)greet(going);}
+      if(!talk.on){if(calm>0)calm-=dt;else if(waiting.length)flush();}
+      if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[])lights.get(q.id).show(lightOf(q));}
+      const q=tracked(),g=goal(q);
+      // he got to a place the step names
+      for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||s.talk||!Array.isArray(s.at)||fighting||talk.on)continue;
+        const far=Math.hypot(p.x-s.at[0],p.z-s.at[1]);if(far>(s.near||3)*1.4&&arrived===id)arrived=null;
+        if(far<=(s.near||3)&&arrived!==id){arrived=id;quest=id;take(act(book,hero,{type:'at',quest:id},now()));}}
+      for(const x of o.people||[]){const w=spot(x),d=dist(x),l=lights.get(x.id);l.update(dt,w,Math.min(1,Math.max(0,(LIGHTS.near-d)/6)),talk.on);
+        const b=bodies.get(x.id);if(b&&x.at){const a=with_===x||d<4&&here(x)?Math.atan2(p.x-w[0],p.z-w[2]):x.face||0;let turn=a-b.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));b.rotation.y+=turn*(1-Math.exp(-dt*5));}}
+      if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
+      const way=g&&!talk.on&&!busy?o.path?.([p.x,p.z],g.at)||[[p.x,p.z],g.at]:null;
+      guide.update(dt,way,place,!!way);ring.update(dt,g&&!g.person&&!busy?place(...g.at):null);
+      let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
+      if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?LIGHTS.height-HEAD+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
+      talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
+      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;
+    },
+    frame(cam,look){
+      if(!k)return false;const a=k*k*(3-2*k),V=TALK.view,w=with_?heads(with_.id):null;if(w)at.set(w[0]*.72+player.position.x*.28,w[1]*.6,w[2]*.72+player.position.z*.28);
+      const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1,up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
+      const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),rx=off.z/flatL,rz=-off.x/flatL;
+      const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;
+      look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);return true;
+    },
+    state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
+    act:send,refresh,
+    dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.close();}
+  };
+  refresh();return api;
+}
