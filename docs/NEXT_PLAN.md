@@ -171,6 +171,14 @@ Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the ow
 - **Performance is key** (owner). Claude's suggestions, not decided: enemies find their way around walls (needed for the new dungeon maps), pack the model files smaller (faster loading only), and stop blurring the live game behind the top bar and minimap. The new health bar should paint its glass instead of using live blur.
 - **ElevenLabs:** he is on the free plan and picking a paid one. Claude's suggestion: Starter now, Creator in the month the story lines get recorded. Sounds made on the free plan must be made again before the game is sold.
 
+**The island, Applebell and pets (Dec 22, 11:53 pm, owner and Claude, the planning chat)**
+- **Decided:** Applebell Green goes in Bellwake Vale, the boat's first stop.
+- **Decided: each main boss you beat raises more of the drowned land out of the sea around the island.** Only main bosses raise land, so nobody can miss a piece. Side quests add people and decorations.
+  - **For job 22 (the start island):** leave room in the water around the island for the land to rise in a few big steps. Only the room is needed now, not the new land.
+  - Claude's suggestion, not decided: what rises is old streets, stairs and houses from before the flood, so new people have somewhere to live.
+- **Decided: pets.** The first one comes from the Applebell quest. Common pets: out in the world and the Wish Tree. Rare pets: bosses and the Wish Tree. The Raven: one boss only, never the Wish Tree (which boss is not decided). Today's eggs: js/data/eggDrops.js.
+- **The Wish Tree is still wanted and belongs on the island.** Design: docs/design/summons.md. The wishing part is not built and is not in docs/TONIGHT.md. His idea: a rare seed from the storyline, planted on the island, grows into it.
+
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
 - Claude's three tests for a new idea (not decided): the world remembers what you did, curiosity pays off, or your hero and home become more yours. An idea that does none of them waits.
@@ -212,7 +220,7 @@ A place people come to with friends to explore, build strong characters, fight w
 | Co-op for the Ice Giant and Forge Tyrant, saved heroes, other classes, 3 to 4 players | Big | A good two-home test |
 | Five rings: research, then our own system | Planning, then big | After co-op |
 
-**Open questions:** the island's name; which land Applebell Green is in; whether bosses still drop pet eggs after the first pet; what lights the Lighthouse Crab's lamp.
+**Open questions:** the island's name; which boss drops the Raven; what lights the Lighthouse Crab's lamp.
 
 **All the planning documents.** When the owner says "pull up all our planning", read START HERE and the story document, give him a short summary, then ask one question. Open the others only when the subject comes up.
 
