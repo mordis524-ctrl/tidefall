@@ -107,6 +107,16 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   2. Boss health bars, Glimmergut's cave and fight, Vesperlock's fight, ultimates, trees that fade around the hero, open-world enemies already standing there, the new heroes as their models arrive.
   3. As the research and story chats finish: Lighthouse Crab moves, painted Keep walls and floors, items and affixes, shopkeepers, choices, the start island, then the graphics overhaul zone by zone.
 
+**Going over the research together (Dec 22, from 9:56 pm, running list; owner and Claude, the research review chat)**
+- **Decided: every dungeon is one fixed map with changing contents** (research topic 13). The map, landmark, shortcuts, secrets and boss places never change. Enemies, elites, chests and rare events do. His reason: you know where you're going, but not what will be there.
+  - Claude's suggestions, not decided: Drowned Keep first, in plain grey, and the owner plays it before any art. Keep the shuffled-room system for the tower.
+  - Checked online: the Diablo 4 beta kept the same layouts on repeat runs, and players still found its dungeons samey. So a fixed map is not enough by itself. Rooms must be really different, and the changes easy to notice.
+- **Decided: rare events get a huge on-screen callout**, with the punch of a fighting game's finishing call, in our own letters and sound: Rare Event, Ultra Rare Event, Legendary Rare Event. This replaces "never announce it" in research topic 11.
+  - Claude's suggestions, not decided: each level is bigger and louder, common events stay quiet, and a few secrets (like the blue butterfly) stay silent.
+- **Decided: the new tree, lantern and planter go live** (research topic 10).
+  - Claude's suggestions, not decided: one polish pass on the tree (8.5 now), old ones kept behind a switch. Check the wider crowns at paths and the Class Master, and the speed on the owner's PC.
+- **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
+
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
 - Claude's three tests for a new idea (not decided): the world remembers what you did, curiosity pays off, or your hero and home become more yours. An idea that does none of them waits.
