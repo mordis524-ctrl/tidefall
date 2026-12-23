@@ -20,8 +20,8 @@ import { coop } from '../coop/state.js';   // CO-OP
 import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
-  st, startGame, startWave, stones, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  updateHud, updatePickups, updateScenery, updateWater, visuals, warmFight, WAIT, weaponLooks, keepShaders } from './index.js';
+  st, startGame, startWave, stones, tickHits, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
+  updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, weaponLooks, keepShaders } from './index.js';
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
@@ -79,13 +79,14 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
   // fx
   atlas?.update(G.t); // MAP: sample after movement
+  tickHits(dt);   // HITFEEL
   engine.update(dt);if(G.running&&!G.paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
-  weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0});   // STONEFX: on/off live as stones or weapons change
+  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   updateCamera(dt);
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances

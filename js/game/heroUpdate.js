@@ -8,9 +8,9 @@ import { isWasd } from '../controls/scheme.js';
 import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, 
+import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, feelHit, 
   ground, hasAim, heroFence, heroModel, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
-  tickCombo, treeCombat, visuals, wasdStep } from './index.js';
+  tickCombo, tickUltimate, treeCombat, visuals, wasdStep } from './index.js';
 
 // CLEAR SHOT: for classes whose basic attack flies. A wall, tree or pillar in the way = step to the nearest spot with a clear
 // shot instead of firing into it (or walking into it) forever.
@@ -34,13 +34,14 @@ function stepAside(pp,e,dt,out){
 // One frame of the hero: wards, companion, frozen / jump / dodge / walk, the basic attack, spin, stuck check.
 export function updateHero(dt){const pp=player.position;
   tickWards(G.wards,dt);if(!IS_TOWN)stones.tick(dt);   // STONES
-  let walking=false;
+  let walking=false;tickUltimate(dt);   // ULTIMATES
   if(!IS_TOWN)updateCompanion(companion,G.hero,dt,st,pp,enemies,coins,damageEnemy,
     (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
   if(st.frozen>0){st.frozen-=dt;G.moving=false;st.target=null;}   // frozen solid (Ice Giant's Avalanche)
+  else if(st.gather>0){st.target=G.held?st.target:null;}   // ULTIMATES: stands still for the wind-up
   else if(st.jump){const j=st.jump;j.t+=dt/(st.jumpA||G.kit.E).durationSeconds;const k=Math.min(j.t,1);pp.x=j.from.x+(j.to.x-j.from.x)*k;pp.z=j.from.z+(j.to.z-j.from.z)*k;pp.y=groundY(pp.x,pp.z)+Math.sin(k*Math.PI)*(st.jumpA||G.kit.E).heightM;
     if(k>=1){st.jump=null;treeCombat.landed(st.jumpA||G.kit.E,pp);   // SKILLTREE: Earthshaker, Aftershock, Stand Together
-      sfx('land');visuals.cast('E',player,(st.jumpA||G.kit.E));if(coop.on)coop.tell('land',(st.jumpA||G.kit.E).rank||0,(st.jumpA||G.kit.E).radiusM);for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||G.kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||G.kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);if(coop.guest)coop.tellFoe('flip',e,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||G.kit.E).damageMultiplier,pp,(st.jumpA||G.kit.E).knockback,(st.jumpA||G.kit.E).stunSeconds);}}}
+      sfx('land');visuals.cast('E',player,(st.jumpA||G.kit.E));if(coop.on)coop.tell('land',(st.jumpA||G.kit.E).rank||0,(st.jumpA||G.kit.E).radiusM);for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||G.kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||G.kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);if(coop.guest)coop.tellFoe('flip',e,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||G.kit.E).damageMultiplier,pp,(st.jumpA||G.kit.E).knockback,(st.jumpA||G.kit.E).stunSeconds,false,null,(st.jumpA||G.kit.E).weight);}feelHit((st.jumpA||G.kit.E).weight,pp);/* HITFEEL */}}
   else if(st.dodge){const d=st.dodge;d.t+=dt;treeCombat.dodgeFrame(d);   // SKILLTREE: Riptide Roll
     stepHero(pp,pp.x+d.dx*G.kit.S.moveSpeedMps*dt,pp.z+d.dz*G.kit.S.moveSpeedMps*dt);   // LEVEL WALLS: slides along the edge
     player.rotation.x=.5*Math.sin(Math.min(d.t/G.kit.S.durationSeconds,1)*Math.PI);if(d.t>=G.kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
@@ -72,8 +73,8 @@ export function updateHero(dt){const pp=player.position;
   stuck.want=0;stuck.x=pp.x;stuck.z=pp.z;
   if(st.hit){st.hit.t-=dt;if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM)basicHit(e);}}   // COMBO: the hit itself is in js/game/heroCombo.js
   tickCombo(dt);
-  if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||G.kit.W).tickSeconds;sfx('swing');let n=0;
-      for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
+  if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||G.kit.W).tickSeconds;sfx('swing');let n=0;const last=st.spin<=st.spinTick,w=last?'heavy':'light';   // HITFEEL: the last turn lands heavy
+      for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback,0,false,null,w);}if(n&&(last||!st.spinFelt)){st.spinFelt=true;feelHit(last?'heavy':(st.spinA||G.kit.W).weight,pp);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
   treeCombat.tick(dt);   // SKILLTREE: bleeds, Aftershock, Eye of the Storm, dodge charges, Momentum
   const sw=walking?Math.sin(G.walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(G.t*3)*.05;
   P.arm.rotation.x=st.swing>0?-1.8*Math.sin((st.swing/.25)*Math.PI):(st.spin>0?-1.2:0);G.heroWalk=walking;

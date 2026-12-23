@@ -6,14 +6,14 @@ import { giveBody } from '../enemyPool.js';
 import { ZONE, collide, edgeDist, groundY, walkable } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, arrows, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, minions, player, st, startAim, 
+import { BRAINS, G, arrows, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
   updAim } from './index.js';
 
 // One frame of every enemy: fade in and out, who it goes for, its brain, crowding, walls, facing, attack pose, health bar.
 export function updateEnemies(dt){const pp=player.position;
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
     if(comeAndGo(e,i,dt))continue;
-    e.stun=Math.max(0,e.stun-dt);e.atk=Math.max(0,e.atk-dt);
+    e.stun=Math.max(0,e.stun-dt);e.flinch=Math.max(0,(e.flinch||0)-dt);e.firm=Math.max(0,(e.firm||0)-dt);/* HITFEEL */e.atk=Math.max(0,e.atk-dt);
     const mt=minions.aggro(e,dt)||(coop.host?coop.prey(e,dt):null),air=mt?.friend?mt.jump:st.jump,dx=(mt?mt.x:pp.x)-g.position.x,dz=(mt?mt.z:pp.z)-g.position.z,d=Math.hypot(dx,dz);   // MINIONS: mt = the minion it goes for (null = hero)   // CO-OP: or the friend; air = that hero is in the middle of a jump
     const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
     const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
@@ -47,9 +47,10 @@ export function comeAndGo(e,i,dt){const g=e.g;
 export function poseEnemy(e,df,d,dx,dz,air,dt){const g=e.g;
     g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0||df.ownMoves?0:Math.abs(Math.sin(G.t*8+e.ph))*.08)+(df.sculpt?.ownLift?0:e.lift||0);
     if(df.sculpt?.ownLift){const up=!(e.lift<-1.5);if(up!==e.tagsUp){e.tagsUp=up;for(const c of g.children)if(c.isSprite)c.visible=up;}}   // NEW LOOKS: his name goes under with him
-    if(dx===null);else if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+(df.sculpt?0:dt*6):Math.atan2(dx,dz);   // NEW LOOKS: ownMoves = the clips already bob; sculpt = the dizzy clip sways, so no spinning on top
+    if(dx===null);else if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+(df.sculpt||e.flinch>0?0:dt*6):Math.atan2(dx,dz);   // NEW LOOKS: ownMoves = the clips already bob; sculpt = the dizzy clip sways, so no spinning on top
     e.swing=Math.max(0,(e.swing||0)-dt);
     animateAttack(e, d, air, G.t, dt);
+    leanBody(e,dt);   // HITFEEL
     if(e.crab){e.crab.rotation.z+=((e.flip>0?Math.PI:0)-e.crab.rotation.z)*Math.min(1,dt*10);e.crab.position.y=e.flip>0?(e.crab.userData.flipY??1.45):0;
       const sc=e.mv?Math.sin(G.t*16+e.ph):0;e.legs.forEach((l,k)=>{l.rotation.x=(k%2?1:-1)*sc*.45;});
     }
