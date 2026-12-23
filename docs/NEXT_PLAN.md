@@ -1,7 +1,38 @@
 # Next plan
 
-## START HERE (updated 2026-12-22, after the questions)
-The eight questions are answered and the small approved changes are live (top entry of HANDOFF.md).
+## START HERE (updated 2026-12-22, night)
+**Next step: one planning chat.** The owner is closing his other chats. In the new one he talks everything through with Claude, then the two of them decide what can really be built and in what order. No building in that chat until he says go.
+Read first: this section, the top three entries of HANDOFF.md, and the owner's story document: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU
+
+**Decided Dec 22 (night): the island and the boat**
+- An island is the main hub of the whole game. You wash up there. It starts almost empty, and story quests every player finishes add its people and places. No upgrade can be missed.
+- There is ONE boat, with one boatman, Old Wendell. It replaces the town teleporter and is the only way off the island.
+- **Never say "ferry" or "ferryman" to players.** They would guess who Wendell is. Say "boat", "Wendell's boat" or "boatman". File names like `wendell_ferry.glb` can stay: players don't see them.
+  - Two places in the game say it today: the place name Petal Ferry (js/zones/bellwake.js) and the find "The ferryman's back pay" (js/data/valeFinds.js). Pick new names with the owner, then change both.
+  - Claude's suggestion, not decided: he also never asks for a coin, which is the other thing people know about the boatman of the dead.
+- Applebell Green, the town built now, moves into one of the open lands and becomes a town you discover. Which land is not decided.
+- The boat, dock, beach props and sea creatures are made and reviewed (scores and fixes: "shore kit" entry in HANDOFF.md). Nothing is placed yet.
+
+**What is left, for the planning chat to put in order**
+
+| Job | Size | Waiting for |
+|---|---|---|
+| Play co-op from two homes: https://mordis524-ctrl.github.io/tidefall/?coop (every upgrade: https://mordis524-ctrl.github.io/tidefall/?coop&strong) | Small | The owner and a friend |
+| Pick a health bar and Bag look: https://mordis524-ctrl.github.io/tidefall/hud-bag-samples.html | Small to pick, medium to build | The owner's pick |
+| Zone titles, Drowned Keep first, then stop for his look. The new island needs a name and a title too | Medium | His go |
+| New names for Petal Ferry and the ferryman's find | Small | Names from the owner |
+| Story and progression deep dive: who joins the island and when, leveling speed, when systems open | Planning | The owner |
+| Deep dive on lands, dungeon styles and features | Planning | The owner |
+| Build the start island with the dock and Wendell's boat to Bellwake Vale | Big | Both deep dives |
+| Move Applebell Green into an open land | Big | The island |
+| Quest system (the island's arrivals and the class legendary quests both need it) | Big | The story deep dive |
+| Night title screen in Blender, no box, big logo in the sky | Medium | His go |
+| Glimmergut's fight, Vesperlock's fight (hidden secret boss), more moves for the Lighthouse Crab | Big, one at a time | His go |
+| Painted Keep walls and floors | Medium | His go |
+| Co-op for the Ice Giant and Forge Tyrant, saved heroes, other classes, 3 to 4 players | Big | A good two-home test |
+| Five rings: research, then our own system | Planning, then big | After co-op |
+
+**Open questions:** the island's name; which land Applebell Green is in; whether bosses still drop pet eggs after the first pet; what lights the Lighthouse Crab's lamp.
 
 **Decided by the owner, Dec 22:**
 1. The geode boss is **Glimmergut, the Hollow Jewel**. His fight is approved: docs/design/BOSSES.md.
@@ -18,17 +49,13 @@ The eight questions are answered and the small approved changes are live (top en
 
 **Waiting until the owner is at his PC:** is Mistralune the right size at 7.4 m? Does a busy Keep fight feel smoother, and does loading feel longer?
 
-**Two-player co-op test: BUILT Dec 22 (first try), see the top of HANDOFF.md.** Waiting for the owner and a friend to play it from two homes: https://mordis524-ctrl.github.io/tidefall/?coop . If it works: the Ice Giant and Forge Tyrant for two, saved heroes, other classes, then 3 to 4 players.
-
-**Then, in this order:** the owner's co-op playtest, ring research, the rest of the story document's "Still to decide" list.
-**Bigger builds after co-op:** Glimmergut's fight, the secret crab boss, connecting the zone titles, the legendary quests, the boss pass.
-**Later:** real sound effects, painted wall and floor textures, stronger sun and shadows, Ice Caverns floor paint, dungeon gate post tops, Halloween ideas for Chapter 3.
+**Later:** real sound effects, painted wall and floor textures, stronger sun and shadows, the boss pass, Halloween ideas for Chapter 3.
 **How he likes it:** one short question at a time, ideas rated out of 10, full clickable links, no screenshots. Before a work job, list what will be done and the best model and effort, then wait for his go.
 
 Written 2026-12-21 (late night) by Claude (Opus 5.6) in the planning chat. No game code was changed.
 This is its own file so it doesn't clash with other chats adding to the top of HANDOFF.md. For what has already been built, read the top entries of HANDOFF.md.
 
-## Before starting
+## Before starting (Dec 21 notes, kept for history)
 - Two other Claude chats were still working when this was written, and main was at a994089. Fetch main and read any HANDOFF.md entries newer than that first. If one of them already did a job below, skip it.
 - After those chats finish, the owner wants one big chat instead of several.
 
@@ -37,7 +64,7 @@ This is its own file so it doesn't clash with other chats adding to the top of H
 - **More props is not better.** The owner feels some zones had props added that weren't needed. Aim for one showpiece, a few supporting pieces, and paint the rest. If a piece can come out and the place looks just as good, leave it out.
 - **The town should get lighter to draw.** First try simpler far-away trees and grass, and skip what the camera can't see. Remove things only if that isn't enough.
 
-## Order of work
+## Order of work (Dec 21; the START HERE table replaces it)
 1. **Speed fixes. DONE Dec 22, see HANDOFF.md.** Build enemies during the loading screen and reuse them. Warm up effects before fights. Slim down skeleton.glb. Make the town lighter to draw. Numbers are in the HANDOFF.md entry "Drowned Keep look pass reviewed and merged".
 2. **Trim list. DONE Dec 22: docs/TRIM_LIST.md.** For each zone, list props that could be removed or painted instead, with a reason for each. List only: the owner approves before anything is removed.
 3. **Balance. DONE Dec 22, see HANDOFF.md** (the owner's go came in another chat). It was: Elite rooms are much harder than the bosses after them. Suggestion: tougher bosses, elite rooms 10 to 15% softer. Ask the owner before changing it.
@@ -46,8 +73,7 @@ This is its own file so it doesn't clash with other chats adding to the top of H
 6. **The rest of "Still to decide"** in the story document, with the owner.
 
 ## Look upgrades still wanted (no date yet)
-- Paint the Ice Caverns floor (cracks, frost swirls, snow at the edges, same blue and purple colors, no new props)
-- Gate posts in all three dungeons have big blank flat tops at the front of the screen: carve them, or make the posts shorter.
+- DONE Dec 22: the painted Ice Caverns floor and the carved gate post tops.
 - Real sound effects. Compare Mirelo's free plan with the owner's ElevenLabs account before anything is paid for.
 - Painted textures on walls and floors.
 - Stronger sun and shadows. Keep the bright, whimsical style.

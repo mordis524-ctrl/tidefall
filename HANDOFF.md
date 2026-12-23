@@ -8,7 +8,7 @@
 - **Before wiring the dock:** both long sides of `dock_straight` have rope rails, so there is no open side to board from. Board from the corner's or a straight's open end, or make a straight with one rail. The boat deck is 0.39 m lower than the dock.
 - The ferry's idle clip is `idle_bob`, not `idle`.
 - **Not checked:** real frame rate, boarding, collision.
-- **Next (owner decides first):** town with paths, or town as an island with the ferryman. The dock and ferry wait for that.
+- **Decided by the owner, same night:** an island hub with one boat and Old Wendell. Players must never read "ferry" or "ferryman". What comes next is in START HERE, docs/NEXT_PLAN.md.
 
 ## 2026-12-22 (evening) - Claude (Opus 5.6) with four helpers: last ten weapons, ice floor, gate tops, 3D reward cards, menu samples
 - **Ten weapons in Blender** (every droppable weapon now has a Blender model): Morningstar 9.3, Battle Axe 9.3, Shortbow 9.2, Recurve Bow 9.2, Owl Totem 9.1, Claymore 9.1, Runeblade 9.1, Longbow 9, Hand Axe 9, Seed Totem 9. Rows in `NEW_ARMS`, switches in `NEW`, `&old=<id>`. A row can carry `hold` and `hand` (its own place in the hand; bows, axes and totems use it, so the Grip Editor's TYPE edits no longer move them: use per-item edits). Scripts tools/atelier/*.py run with `python3` and bpy 5.3.1.
