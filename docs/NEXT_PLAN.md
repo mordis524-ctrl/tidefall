@@ -115,6 +115,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Checked online: the Diablo 4 beta kept the same layouts on repeat runs, and players still found its dungeons samey. So a fixed map is not enough by itself. Rooms must be really different, and the changes easy to notice.
 - **Decided: rare events get a huge on-screen callout**, with the punch of a fighting game's finishing call, in our own letters and sound: Rare Event, Ultra Rare Event, Legendary Rare Event. This replaces "never announce it" in research topic 11.
   - Claude's suggestions, not decided: each level is bigger and louder, common events stay quiet, and a few secrets (like the blue butterfly) stay silent.
+  - **Decided (Dec 22, 11:52 pm): quick slow motion when the shout hits** (research idea 10). Everything slows for about half a second as the words land, then goes back to full speed. Legendary Rare Event gets about a full second. The game never freezes. Today's version on `job8-vale` (js/strange/callout.js) has no slow motion yet.
 - **Decided: the new tree, lantern and planter go live** (research topic 10).
   - Claude's suggestions, not decided: one polish pass on the tree (8.5 now), old ones kept behind a switch. Check the wider crowns at paths and the Class Master, and the speed on the owner's PC.
 - **Decided: try the petal window** (research topic 3). Trees never shrink again. The petals around a covered hero disappear softly and the rest of the tree stays. He judges the size and the feel in the game, running and fighting in a forest.
