@@ -14,6 +14,26 @@ def strip(s0,s1,u0,u1,side,pal,v,out=.0,th=.09,n=16,seed=0):
         j=.012*sin(s*31+seed); p0,p1=hull(s,u0+.006),hull(s,u1-.006); nrm=np.array([0,-.35,1.]); q=[p0*[1,1,1]-nrm*th,p0+nrm*out,p0*.8+p1*.2+nrm*(out+.03+j),p0*.2+p1*.8+nrm*(out+.03+j),p1+nrm*out,p1-nrm*th]
         A.append([[a,b,c*side] for a,b,c in q]); g=.07*sin(s*17+seed*2.1)+.05*sin(s*41+seed); vv.append([v-.32,v-.10,v+g,v+.08+g,v+.20,v-.2])
     grid(np.array(A),np.array(vv),pal,False,False)
+def plank(x,y,z,l,w,a,tilt,seed):
+    # sun bleached board: long grain, a crack or two, splintered ends, rusty nail heads
+    r=np.random.default_rng(seed); nu,nv=34,13; u=np.linspace(-.5,.5,nu); v=np.linspace(-.5,.5,nv); g0,g1=r.random(nv)*.32,r.random(nv)*tau
+    e0,e1=[(.05+.16*r.random(nv)*(1 if r.random()<.8 else .2)) for _ in (0,1)]; bow=.05*(r.random()-.3)
+    with kit.at(x,y,z,a,1,0,tilt):
+        P=np.zeros((nu,nv,3)); C=np.zeros((nu,nv)); crack=int(3+r.random()*7)
+        for i in range(nu):
+            for j in range(nv):
+                q=-.5*l+e0[j]*w+(l-(e0[j]+e1[j])*w)*(u[i]+.5); edge=abs(v[j])*2; P[i,j]=(q,.075-.035*edge**6+bow*(1-4*u[i]**2)-(.022 if j==crack and u[i]>-.1 else 0),v[j]*w*(1+.04*sin(u[i]*9+seed)))
+                C[i,j]=.50+.34*(g0[j]-.16)*2+.10*sin(u[i]*l*5+g1[j])+.10*(edge>.85)-(.30 if j==crack and u[i]>-.1 else 0)-.18*(abs(u[i])>.47)
+        for k in range(2):   # knots
+            ci,cj=int(6+r.random()*22),int(2+r.random()*9)
+            for i in range(nu):
+                for j in range(nv): d=hypot((i-ci)/2.2,(j-cj)/1.5); C[i,j]+=-.26*exp_(-d*d)+.12*exp_(-(d-1.5)**2*3)
+        grid(P,C,'drift',False,True); S=P.copy(); S[:,:,1]-=.13
+        for row in (P[:,0],P[:,-1]): grid(np.array([row,row-[0,.13,0]]),np.array([[.42],[.16]]),'drift',False,False)
+        for row in (P[0],P[-1]): grid(np.array([row,row-[0,.13,0]]),np.array([[.60],[.22]]),'drift',False,False)
+        for q in (-.36,.38):
+            for t in (-.27,.27): ball((q*l,.09+bow*(1-4*q*q),t*w),(.03,.018,.03),'coral',.30,7,4)
+exp_=lambda v:float(np.exp(v))
 def build():
     p=start('ship'); r=np.random.default_rng(8)
     with kit.at(AT[0],-1.72,AT[1],yaw=.16,pitch=-.27,roll=.12):
@@ -54,15 +74,14 @@ def build():
         for k in range(6): a=k*tau/6; tube([m+[-.28+.12*cos(a),3.0,.12+.12*sin(a)],m+[-.32+.17*cos(a),3.35+.32*r.random(),.13+.17*sin(a)]],'wood',.075,5,.72,.01)
         for y in (.35,2.2): lathe([(0,.3,.5),(.08,.32,.8),(.16,.3,.6)],'gold',12) if 0 else tube([m+[-.05*y+.29*cos(a),y,.29*sin(a)] for a in np.linspace(0,tau,14)],'gold',.05,5,.6)
         y0=m+[-.2,2.35,.25]; yard=[y0+[-1.9,.55,.9],y0,y0+[1.7,-.52,-.75]]; tube(yard,'wood',[.09,.13,.08],7,.55)
-        rows_=[]; vv=[]
-        for i in range(15):
-            t=i/14; row=[]; q=[]
-            for j in range(13):
-                s=j/12; top=np.array(yard[0])*(1-t)+np.array(yard[2])*t if 0 else (np.array(yard[0])*(1-2*t)+np.array(yard[1])*2*t if t<.5 else np.array(yard[1])*(2-2*t)+np.array(yard[2])*(2*t-1))
-                ln=(2.7-1.1*t+.55*sin(t*19)*(s>.7)-(.9 if .42<t<.60 else 0))*s; d=top+np.array([-.10*ln*sin(t*8),-ln*(.93-.10*s),.55*ln**.9*(.75+.4*sin(t*11+s*2))+.16*sin(t*14)]); row.append(d); q.append((.70 if int(t*7)%2 else .42)+.18*sin(t*22+s*3)-.12*s)
-            rows_.append(row); vv.append(q)
-        A=np.array(rows_); vv=np.array(vv)
-        for i in range(14): grid(A[i:i+2],np.clip(vv[i:i+2]*0+(.66+.16*np.sin(np.arange(13)*.9+i*1.3)[None]),0,1),'plaster' if (i//2)%2 else 'coral',False,True)
+        NT,NS=71,45; A=np.zeros((NT,NS,3)); vv=np.zeros((NT,NS)); pp=np.zeros((NT,NS),int)
+        for i in range(NT):
+            t=i/(NT-1); y=[np.array(q) for q in yard]; top=y[0]*(1-2*t)+y[1]*2*t if t<.5 else y[1]*(2-2*t)+y[2]*(2*t-1)
+            tear=.80*np.exp(-((t-.55)/.05)**2)+.35*np.exp(-((t-.2)/.03)**2)
+            for j in range(NS):
+                s=j/(NS-1); ln=(2.7-1.0*t-tear+.10*sin(t*37)+.06*sin(t*71))*s; fold=.13*sin(t*24+s*1.6)*(.25+s)+.05*sin(t*51)*s
+                A[i,j]=top+np.array([-.08*ln*sin(t*6),-ln*(.94-.08*s),.50*ln**.9*(.8+.25*sin(t*7+s*2))+fold]); vv[i,j]=.70+.16*cos(t*24+s*1.6)-.10*s; pp[i,j]=kit.PAL.index('coral' if int(t*7+.02*sin(s*20))%2==0 else 'plaster')
+        grid(A,vv,'plaster',False,True); c=kit.cur.c[-1]; kit.cur.c[-1]=(c[0],c[1],c[2],pp.ravel(),c[4],c[5])
         # ropes from the mast to the rail and the stem, a rope coil, a barrel and a chest wedged by the rail
         for a,b in ((m+[-.25,2.9,.1],np.array([5.1,5.2,0])),(m+[-.2,2.7,.1],hull(.45,1)*[1,1,-1]),(m+[-.2,2.7,.1],hull(.2,1)*[1,1,-1])): tube([a*(1-u)+b*u-[0,.35*sin(u*pi),0] for u in np.linspace(0,1,10)],'trim',.035,5,.6)
         b=hull(.52,.70)+[0,.08,-.55]
@@ -84,7 +103,7 @@ def build():
         for i in range(13): a,b=hull(1-.0,.3),0; tube([hull(.97,1)+[.1,-.2-.28*i,0],hull(.97,1)+[.1,-.42-.28*i,0]],'iron',[.06,.03],5,.5) if i<9 else None
     # washed ashore round it: planks, moss and weed on the hull, sand banked against the planks
     G=lambda x,z:float(kit_h(x,z))
-    for i,(x,z,l,a) in enumerate([(-21.8,15.6,2.4,.5),(-20.6,16.7,1.7,-.35),(-22.4,13.6,1.5,1.2),(-13.4,16.6,1.3,.8),(-19.2,17.3,1.1,.1)]): box((x,G(x,z)+.05,z),(l,.16,.30),'wood',.40+.05*sin(i*3),.05,a,0,.05); box((x+.3*sin(a),G(x,z)+.03,z+.36*cos(a)),(l*.6,.13,.24),'wood',.34,.05,a+.12,0,-.03)
+    for i,(x,z,l,w,a,tilt,up) in enumerate([(-22.0,15.9,2.5,.36,.42,.03,.03),(-21.1,16.7,1.5,.30,-.55,-.05,.10),(-22.9,13.2,1.3,.33,1.35,.10,.0),(-12.6,17.0,1.7,.38,.95,.06,.02),(-18.9,17.9,.8,.28,.1,-.04,.01),(-7.0,18.6,1.1,.30,-.75,.12,-.02),(-14.6,18.2,.55,.24,1.9,.0,.01),(9.9,16.2,1.4,.32,.25,.07,-.01)]): plank(x,G(x,z)+.05+up,z,l,w,a,tilt,40+i)
     for i in range(46):
         s_=.03+.80*i/45; best=None
         if sin(i*.9+1)*sin(i*.37)<-.12: continue

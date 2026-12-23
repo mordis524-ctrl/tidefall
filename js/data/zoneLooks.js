@@ -49,7 +49,7 @@ ZONE_LOOKS.startIsland = {
   fill: { sky:'#e6ecff', ground:'#e0a98c', strength:1.32, bounce:'#ffdcb8', intensity:.3 },
   grade: { shadows:'#8a74c4', highlights:'#ffe6b4', saturation:1.06, contrast:1.02 },
   bloom:.18, ao:.42, rays:.05, wind:.9,
-  actor: { glow:'#fff4d0', intensity:.62 },
+  actor: { glow:'#ffe9b8', intensity:1.2 },
   water: { ...PAINTS.tide }, ice: { ...PAINTS.rime },
   surface: { main:'#a58ab0', accent:'#ffd9a0', glow:'#fff0c4', intensity:.08 },
   verge: { main:'#2f9d70', accent:'#a5dd66', glow:'#fff7a8', intensity:.1 },
