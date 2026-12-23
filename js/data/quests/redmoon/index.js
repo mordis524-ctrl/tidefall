@@ -1,13 +1,14 @@
 // THE QUESTS OF THE REDMOON COAST. One file per quest. Only this list is read by the engine (js/quests/).
 // Written so far: main quest 1, two joining quests, four short stories. The rest is outlined in docs/design/redmoon-stories.md.
 import * as steps from './steps.js';
+import * as lights from './lights.js';
 import * as third from './thirdFromTheLeft.js';
 import * as missed from './nobodyMissesIt.js';
 import * as rooster from './rooster.js';
 import * as half from './halfStep.js';
 import * as oil from './ownLight.js';
 import * as duel from './dawnDuel.js';
-const ALL=[steps,third,missed,rooster,half,oil,duel];
+const ALL=[steps,lights,third,missed,rooster,half,oil,duel];
 export const QUESTS=ALL.map(m=>m.QUEST);
 export const SCENES=ALL.flatMap(m=>m.SCENES);
 // id -> the answers it can have and the scene that asks. Same shape as CHOICES in js/data/lines/index.js.

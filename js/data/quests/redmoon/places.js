@@ -32,5 +32,9 @@ export const AT={
   // Bell Court
   gate:[3,-30],
   carving:[21,-49],       // the wall with the night of the flood
-  bell:[-29,-43]          // under the bell tower
+  bell:[-29,-43],         // under the bell tower
+  // Main 2: the lights
+  landing:[52,95],        // Sergeant Thole's rowboat
+  breakwater:[58.5,115],  // Hazel, with a lamp boat under her arm
+  thrupps:[24,49.8]       // Thrupp's shop, on the market
 };

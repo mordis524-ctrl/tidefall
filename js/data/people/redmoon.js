@@ -3,9 +3,10 @@
 // look = a body from js/models.js with dyes (js/data/dyes.js), or a creature. voice = numbers as in js/data/voices.js.
 // lines = what they say when no quest needs them. Picked by js/story/facts.js: once = one time only, weight = goes first.
 import {AT} from '../quests/redmoon/places.js';
+import {MORE} from './redmoonMore.js';
 const pick=(id,a)=>({picked:[id,a]}),end=(id,out='done')=>({quest:[id,out]});
 const STEPS='redmoon.steps',THIRD='redmoon.thirdFromTheLeft',MISS='redmoon.nobodyMissesIt',COCK='redmoon.rooster',HALF='redmoon.halfStep',OIL='redmoon.ownLight',DUEL='redmoon.dawnDuel';
-export const PEOPLE=[
+const FIRST=[
   // ---- Harbor Row ----
   {id:'wendell',name:'Wendell',job:'Has a boat',at:AT.boat,face:.4,look:{model:'heroMRobe',hair:'#cfd3d6',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.18,prop:'fishingRod'},
     voice:{pitch:108,sway:.14,pace:5.8,size:1.2,breath:.2,buzz:'round',bounce:.04},lines:[
@@ -94,12 +95,13 @@ export const PEOPLE=[
       {id:'tansy.a',text:'Horn, brass, bone and glass. And one that’s laughing, but you have to buy the whole coat.'}]},
 
   // ---- Upper Row ----
-  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
+  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]},{when:{quest:['redmoon.lights','boat']},at:[53,96]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
     voice:{pitch:102,sway:.07,pace:5.8,size:1.24,breath:.1,buzz:'reed',bounce:.02},lines:[
       {id:'thole.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'I’ve thrown it away. The knife. There won’t be any more apples. …I’m told the girl’s name is Quill. I’ve told her mine. It’s Amos.'},
       {id:'thole.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'You’ve still got it? In your bag? Good. Keep it down there. I’d take it as a kindness if you never told me where you found it.'},
       {id:'thole.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'You did your duty, I suppose. I did mine. I’ve been feeling unwell since.'},
       {id:'thole.step',once:true,weight:2,when:pick('redmoon.halfStep','thirteen'),text:'Four hundred and thirteen, now. I’ve had to have the law reprinted. It said twelve in the poem.'},
+      {id:'thole.lights',once:true,weight:2,when:{quest:['redmoon.lights','told']},text:'She stopped pulling. A whole hour. I rowed out to Ada, and for once I didn’t say good night. I just sat. She didn’t mind. I’d have been told.'},
       {id:'thole.a',text:'They call us the Grip. It’s meant to be rude. I’ve got a daughter asleep on step fifty-eight. Somebody ought to have a grip.'},
       {id:'thole.b',when:end(STEPS),text:'My wife’s light is the third one out from the harbor wall. I have the late watch, so I can say good night to it. I say it at every bell. It adds up.'}]},
   {id:'quill',name:'Quill',job:'Student, usually',at:[-7,32.4],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[.4,33]}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
@@ -162,5 +164,8 @@ export const PEOPLE=[
       {id:'crane.asked',once:true,weight:3,when:end(STEPS,'asked'),text:'I’ve told you one thing in fifty years, and now I keep thinking of others. It’s very inconvenient. Sit down.'},
       {id:'crane.cock',once:true,weight:2,when:end(COCK),text:'Something screamed over my city, and for a moment four hundred people looked east. I haven’t slept. What WAS that?'},
       {id:'crane.pulled',when:{...pick('redmoon.haul','pulled'),not:{quest:[STEPS,'new']}},text:'I can tell every hand on this line. The baker pulls when he’s angry. You pull like you’ve got somewhere to be.'},
+      {id:'crane.lights',once:true,weight:2,when:{quest:['redmoon.lights','done']},text:'I’ve taken the law off the wall. “Nothing may be tied to the rope.” I’ve written a new one. “Nothing heavy.”'},
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];
+// The rest live in redmoonMore.js, so no file gets too long.
+export const PEOPLE=[...FIRST,...MORE];
