@@ -116,10 +116,10 @@ export const SCENES=[
     {text:'Somebody on Upper Row.',to:'lights.who.row'},
     {text:'(Look up.)',to:'lights.moon'}]},
   {id:'lights.who.crane',lines:[
-    {who:'hazel',text:'Ottavia Crane? She came in once. She bought a broom, and she paid for a broom.'}],
+    {who:'hazel',text:'Ottavia Crane? She sent down for a broom once. She got a broom, and she paid for a broom.'}],
    next:'lights.more'},
   {id:'lights.who.row',lines:[
-    {who:'hazel',text:'I knocked on every door up there. I got eleven cups of tea and a cat.'}],
+    {who:'hazel',text:'I knocked on every door up there. I got fourteen cups of tea and a cat.'}],
    next:'lights.more'},
   {id:'lights.moon',lines:[
     {who:null,text:'Through the shop window you can see the tower, and the red rope, and the moon with the rope around her.'},

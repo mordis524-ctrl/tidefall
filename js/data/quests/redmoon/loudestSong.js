@@ -1,11 +1,11 @@
-// THE KINDLY DARK, A FIRST FAVOR: THE LOUDEST SONG IN STAIRWATER. A tune that has been stuck in a street for eleven years.
+// THE KINDLY DARK, A FIRST FAVOR: THE LOUDEST SONG IN STAIRWATER. A tune that has been stuck in a street for nine years.
 // Shapes: js/quests/rules.js. Lull leaves the last word of a sentence to you. It isn't a joining quest yet: that is "Seventeen".
 import {AT} from './places.js';
 const S='redmoon.song',mina={picked:[S,'mina']},you={picked:[S,'you']},basil={picked:[S,'basil']};
 export const QUEST={
   id:'redmoon.loudestSong',name:'The Loudest Song in Stairwater',giver:'lull',land:'redmoon',kind:'side',level:20,
   topic:'About the note',
-  tale:'“Please come. I’ve been going on for eleven years. Yours, the Song.”',
+  tale:'“Please come. I’ve been going on for nine years. Yours, the Song.”',
   needs:{quest:['redmoon.steps','done']},
   steps:{
     start:{note:'Somebody is sitting in the part of the gardens where the lamps don’t reach.',at:'lull',talk:'song.lull',next:'corvin'},
@@ -32,7 +32,7 @@ export const SCENES=[
     {text:'“…me?”',to:'song.note'},
     {text:'(Check your pocket.)',to:'song.note'}]},
   {id:'song.note',lines:[
-    {who:null,text:'“Please come. I’ve been going on for eleven years, and I’m so tired. I never get to my second half. Yours, the Song.”'},
+    {who:null,text:'“Please come. I’ve been going on for nine years, and I’m so tired. I never get to my second half. Yours, the Song.”'},
     {who:'lull',text:'We end things that can’t end by themselves. Never people. Nothing that could ever ask you for'}],
    choices:[
     {text:'“…breakfast?”',to:'song.humming'},
@@ -56,9 +56,9 @@ export const SCENES=[
     {who:'thole',text:'I don’t hum on duty.'},
     {who:null,text:'He hums. It’s nine notes, and it stops, and he frowns at the place where it stops.'}],
    choices:[{text:'Who did you get it from, Sergeant?',to:'song.thole.from'}]},
-  {id:'song.thole.from',lines:[{who:'thole',text:'…The lamp girl. It fits the stairs, is what it is. I’ve marched to it. We’ve all marched to it. I’ve had eleven men in step, going up to nothing.'}]},
+  {id:'song.thole.from',lines:[{who:'thole',text:'…The lamp girl. It fits the stairs, is what it is. I’ve marched to it. We’ve all marched to it. I’ve had twenty men in step, going up to nothing.'}]},
   {id:'song.linnet',lines:[
-    {who:'linnet',text:'That one? I’ve had it since I was THREE. It goes around and around and it never gets anywhere. Like me!'},
+    {who:'linnet',text:'That one? I’ve had it since I was FIVE. It goes around and around and it never gets anywhere. Like me!'},
     {who:'linnet',text:'I got it out of a window. Upper Row, by the alley, the one with the dead geranium. He does it every single night, right when I get to that lamp.'}]},
 
   // ---- Basil ----
@@ -70,7 +70,7 @@ export const SCENES=[
     {text:'What are you waiting for?',to:'song.basil.half'}]},
   {id:'song.basil.half',lines:[
     {who:'basil',text:'The other half. It’s not a song for one person. I do this part, and then Mina, across the alley, does the end. She did. She sang like a bucket falling down the stairs. It was the best part of my day.'},
-    {who:'basil',text:'One evening I did my half, and nothing came back. I thought, well, she’s busy. …She’s been busy for eleven years.'}],
+    {who:'basil',text:'One evening I did my half, and nothing came back. I thought, well, she’s busy. …She’s been busy for nine years.'}],
    choices:[
     {text:'Did you ever ask her why?',to:'song.basil.ask'}]},
   {id:'song.basil.ask',lines:[
@@ -81,7 +81,7 @@ export const SCENES=[
   {id:'song.mina',lines:[
     {who:null,text:'A woman is reading beside her window. You say good evening. You say it again. She turns a page.'},
     {who:null,text:'You step in front of the lamp, and she jumps a foot in the air.'},
-    {who:'mina',text:'DON’T DO THAT! Who are you? YOU’LL HAVE TO FACE ME WHEN YOU TALK! I haven’t heard a thing in eleven years!'}],
+    {who:'mina',text:'DON’T DO THAT! Who are you? YOU’LL HAVE TO FACE ME WHEN YOU TALK! I haven’t heard a thing in nine years!'}],
    choices:[
     {text:'(Point across the alley.)',to:'song.mina.basil'}]},
   {id:'song.mina.basil',lines:[
@@ -96,7 +96,7 @@ export const SCENES=[
     {who:null,text:'You put her hand flat against your throat, and you hum it. Nine notes. She looks at the window, and then at you, and then at the window.'},
     {who:'mina',text:'HE’S STILL DOING IT?'},
     {who:null,text:'She throws both shutters open. Across the alley, she watches his chest go up and down. Seven. Eight. Nine.'},
-    {who:null,text:'And she sings. It’s a bucket falling down four hundred and twelve steps. It’s the loudest thing you’ve ever heard, and it goes all the way to the end.'}]},
+    {who:null,text:'And she sings. It’s a bucket falling down four hundred and twelve steps. It’s the loudest thing you’ve ever heard, and it gets to the end.'}]},
   {id:'song.learn',lines:[
     {who:null,text:'She writes it down for you, and slaps the table to show you how it goes. She doesn’t ask what you want it for. You wait outside, under her window, until he hums. Then you hum the rest.'},
     {who:null,text:'Across the alley, a man puts his hand on the window frame. He stays like that. Then he closes the window very softly, the way you close a book.'},
@@ -104,14 +104,14 @@ export const SCENES=[
   {id:'song.gotell',lines:[
     {who:'mina',text:'WHERE ARE YOU GOING? YOU HAVEN’T SAID WHAT YOU WANTED!'}]},
   {id:'song.tell',lines:[
-    {who:'basil',text:'She can’t… hear? She can’t HEAR? I’ve been standing here for eleven years, going over every word I ever said to that woman.'},
+    {who:'basil',text:'She can’t… hear? She can’t HEAR? I’ve been standing here for nine years, going over every word I ever said to that woman.'},
     {who:'basil',text:'How do you hum to somebody who can’t hear you?'},
     {who:null,text:'He looks around the room. Then he picks up the lamp, and holds it in the window, and lifts it. Long, short, short. Nine times.'},
     {who:null,text:'For a while, nothing. Then, across the alley, a second lamp goes up. It does the rest.'}]},
 
   // ---- quiet ----
   {id:'song.quiet',lines:[
-    {who:null,text:'All along Upper Row, people stop in the middle of whatever they’re doing, and look up. No one’s humming. You can hear the water running down the steps.'},
+    {who:null,text:'Up and down Upper Row, people stop in the middle of whatever they’re doing, and look up. No one’s humming. You can hear the water running down the steps.'},
     {who:'lull',text:'Listen to'}],
    choices:[
     {text:'“…that.”',to:'song.quiet.end'},

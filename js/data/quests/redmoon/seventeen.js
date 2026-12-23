@@ -21,7 +21,7 @@ export const QUEST={
       {when:{picked:[N,'pim']},text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says to ask Pim to hum it.'},
       {when:{picked:[N,'kind']},text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says that he was kind.'},
       {text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says he had a tune, and that he liked it.'}],join:'keepers',reward:{gold:170,xp:650}},
-    finish:{memory:'You let the tune finish. Seventeen sits in the window of the Mendery, and every hour he plays it, all the way to the end.',join:'dark',reward:{gold:170,xp:650}}
+    finish:{memory:'You let the tune finish. Seventeen sits in the window of the Mendery, and every hour he plays it, to the very last note.',join:'dark',reward:{gold:170,xp:650}}
   },
   trace:'mend: Seventeen walks around the Mendery with two hands that match, and hums a tune with one wrong note. The dark door behind the bench never shows, but once a year there’s cake under your pillow. finish: he sits in the window, one hand raised as if somebody has just come in, and plays on the hour. When your own light is out, there’s a door behind Lull’s bench.'
 };
@@ -146,7 +146,7 @@ export const SCENES=[
    choices:[
     {text:'(Stay for cake.)',to:'svt.winter'}]},
   {id:'svt.winter',lines:[
-    {who:null,text:'It takes the rest of the winter. You’re there for a lot of it. He mends eleven kites. He tells Pim the same joke four times, a little slower each time, and it gets better.'},
+    {who:null,text:'It takes the rest of the winter. You’re there for a lot of it. He mends five kites. He tells Pim the same joke four times, a little slower each time, and it gets better.'},
     {who:null,text:'One evening he hums it all the way through, and he doesn’t start again. He’s sitting in the window, with one hand up, as if somebody he likes has just walked in.'}]},
   {id:'svt.lulllast',lines:[
     {who:null,text:'The lamp in your hand goes out by itself. In the dark behind the bench, there’s a door. It’s been there the whole time.'},

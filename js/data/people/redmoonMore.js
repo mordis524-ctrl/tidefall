@@ -25,14 +25,14 @@ export const MORE=[
   // ---- the Evening Class ----
   {id:'dill',name:'Professor Dill',job:'The Evening Class',at:AT.lateRoom,face:.3,look:{model:'heroFRobe',hair:'#dcd8d2',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12,prop:'chalk'},
     voice:{pitch:206,sway:.08,pace:6.8,size:1,breath:.16,buzz:'reed',bounce:.02},lines:[
-      {id:'dill.went',once:true,weight:2,when:pick('redmoon.merry','went'),text:'He writes to me. He’s lost eleven games, two hats and a boot. The spelling’s much better.'},
+      {id:'dill.went',once:true,weight:2,when:pick('redmoon.merry','went'),text:'He writes to me. He’s lost eight games, two hats and a boot. The spelling’s much better.'},
       {id:'dill.sent',once:true,weight:2,when:pick('redmoon.merry','sent'),text:'I haven’t used the new chalk yet. I’m saving it. Don’t ask me for what, I’ll only make up something clever.'},
       {id:'dill.kept',once:true,weight:2,when:pick('redmoon.merry','kept'),text:'I can write quite small, you know. This will last me another year, if I leave out the vowels.'},
       {id:'dill.home',when:{member:'mages'},text:'Sit up. You’re sitting? Then sit up more.'},
       {id:'dill.a',text:'Is that a question? It didn’t go up at the end.'}]},
   {id:'otto',name:'Otto',job:'Front bench',at:[-22.6,15.8],face:.4,look:{model:'heroMRobe',hair:'#c78f4a',dye:{main:'royal',trim:'sunflower',metal:'slate'},scale:.82,prop:'scarf'},
     voice:{pitch:334,sway:.2,pace:8.8,size:.78,breath:.08,buzz:'soft',bounce:.14},lines:[
-      {id:'otto.coat',once:true,weight:2,when:pick('redmoon.merry','went'),text:'I won his coat. It’s got eleven pockets. I’ve only found nine so far, and I can’t find the way out of one of them.'},
+      {id:'otto.coat',once:true,weight:2,when:pick('redmoon.merry','went'),text:'I won his coat. It’s got thirteen pockets. I’ve only found nine so far, and I can’t find the way out of one of them.'},
       {id:'otto.member',when:{member:'mages'},text:'My great-grandfather had this seat. And he left a note in it. It says, “Bring a cushion.”'},
       {id:'otto.a',text:'I know the answer to that. Ask me the question.'}]},
   {id:'merry',name:'Merry Copperluck',job:'Gambler',at:AT.dicePier,face:-.3,look:{model:'heroRogue',hair:'#b5512c',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.24,prop:'dice'},
@@ -43,7 +43,7 @@ export const MORE=[
   // ---- the Ninth Count ----
   {id:'constance',name:'Big Constance',job:'The Ninth Count. Also cooks',at:AT.countHouse,face:.2,look:{model:'heroWarrior',hair:'#8a5a3a',dye:{main:'ember',trim:'snow',metal:'bark'},scale:1.42,prop:'ladle'},
     voice:{pitch:138,sway:.2,pace:6.2,size:1.34,breath:.14,buzz:'round',bounce:.1},lines:[
-      {id:'constance.hand',once:true,weight:2,when:pick('redmoon.nine','hand'),text:'The boy from the second row held his hand up at supper yesterday. He only wanted the salt. Eleven people passed it.'},
+      {id:'constance.hand',once:true,weight:2,when:pick('redmoon.nine','hand'),text:'The boy from the second row held his hand up at supper yesterday. He only wanted the salt. Seven people passed it.'},
       {id:'constance.soup',once:true,weight:2,when:pick('redmoon.nine','soup'),text:'They all do it now. Everyone who gets knocked down asks about the soup. I’ve had to start making it better.'},
       {id:'constance.stay',once:true,weight:2,when:pick('redmoon.nine','stay'),text:'I lay down in there again last night, after everyone went home. I should fix the eyebrows. …No. I don’t think I will.'},
       {id:'constance.up',once:true,weight:2,when:pick('redmoon.nine','up'),text:'That boot you pulled yourself up on was mine. I’m not saying anything. I’m saying I stood still.'},
@@ -59,7 +59,7 @@ export const MORE=[
       {id:'lull.a',text:'Don’t mind me. Hardly anyone ever'}]},
   {id:'basil',name:'Basil',job:'Keeps a geranium',at:AT.geranium,face:.6,look:{model:'heroM',hair:'#8f8a84',dye:{main:'moss',trim:'snow',metal:'bark'},scale:1.18},
     voice:{pitch:146,sway:.18,pace:6,size:1.06,breath:.26,buzz:'round',bounce:.06},lines:[
-      {id:'basil.mina',once:true,weight:2,when:pick('redmoon.song','mina'),text:'She’s got worse! Eleven years of no practice, and she’s got so much worse! I’ve asked her to dinner.'},
+      {id:'basil.mina',once:true,weight:2,when:pick('redmoon.song','mina'),text:'She’s got worse! Nine years of no practice, and she’s got so much worse! I’ve asked her to dinner.'},
       {id:'basil.you',once:true,weight:2,when:pick('redmoon.song','you'),text:'She sang so quietly. She must be getting old. I leave her flowers now. She looks at them as if they’d fallen off a roof.'},
       {id:'basil.basil',once:true,weight:2,when:pick('redmoon.song','basil'),text:'We’ve got a sign for “soup’s ready” now, and one for “rain.” Last night she did a long one I didn’t know. I think it was a joke. I laughed with both arms.'},
       {id:'basil.a',text:'It’s not dead. It’s resting. …It’s dead.'}]},
@@ -67,7 +67,7 @@ export const MORE=[
     voice:{pitch:240,sway:.3,pace:7.4,size:1.2,breath:.04,buzz:'reed',bounce:.2},lines:[
       {id:'mina.mina',once:true,weight:2,when:pick('redmoon.song','mina'),text:'PEOPLE KEEP SHUTTING THEIR WINDOWS! I THINK IT’S THE WIND!'},
       {id:'mina.you',once:true,weight:2,when:pick('redmoon.song','you'),text:'THERE WERE FLOWERS HERE AGAIN! WHO’S LOSING ALL THESE FLOWERS?'},
-      {id:'mina.basil',once:true,weight:2,when:pick('redmoon.song','basil'),text:'HE CAN’T SPELL! ELEVEN YEARS I LOOKED AT THAT MAN, AND I NEVER KNEW HE COULDN’T SPELL! IT’S ADORABLE!'},
+      {id:'mina.basil',once:true,weight:2,when:pick('redmoon.song','basil'),text:'HE CAN’T SPELL! NINE YEARS I LOOKED AT THAT MAN, AND I NEVER KNEW HE COULDN’T SPELL! IT’S ADORABLE!'},
       {id:'mina.a',text:'WHAT? COME INTO THE LIGHT!'}]},
   // ---- Good as New ----
   {id:'pim',name:'Pim Tacker',job:'Good as New',at:[34.4,-14],face:.2,look:{model:'heroRogue',hair:'#d29a5a',dye:{main:'bark',trim:'teal',metal:'sunGold'},scale:1.16,prop:'gluePot'},
@@ -90,7 +90,7 @@ export const MORE=[
   // ---- the big fountain ----
   {id:'nello',name:'Nello Bright',job:'Sweeps the fountain',at:AT.sweeper,face:.3,look:{model:'heroM',hair:'#3a2a20',dye:{main:'teal',trim:'bark',metal:'slate'},scale:1.14,prop:'broom'},
     voice:{pitch:164,sway:.22,pace:7.8,size:1.02,breath:.14,buzz:'round',bounce:.12},lines:[
-      {id:'nello.true',once:true,weight:2,when:pick('redmoon.coin','true'),text:'Eleven ducks. I’ve stopped sweeping. I just stand here with my feet in.'},
+      {id:'nello.true',once:true,weight:2,when:pick('redmoon.coin','true'),text:'Fourteen ducks. I’ve stopped sweeping. I just stand here with my feet in.'},
       {id:'nello.again',once:true,weight:2,when:pick('redmoon.coin','again'),text:'It wrote a new sign. “You may now wish for other people.” Nobody knows what to do. There’s a line. They’re all being so NICE.'},
       {id:'nello.back',once:true,weight:2,when:pick('redmoon.coin','back'),text:'The gulping stopped. It sent back a whole bucket of coins last night, all at once, like it was cleaning out a closet.'},
       {id:'nello.a',text:'“Not possible. She’s your cousin.” I had to give that one back in person.'}]},
@@ -122,7 +122,7 @@ export const MORE=[
   {id:'ida',name:'Ida Tobb',job:'Has a bad back',at:AT.moorHut,face:.3,look:{model:'heroF',hair:'#e9e4da',dye:{main:'moss',trim:'snow',metal:'bark'},scale:.92,prop:'bucket'},
     voice:{pitch:244,sway:.24,pace:7.8,size:.88,breath:.2,buzz:'reed',bounce:.1},lines:[
       {id:'ida.truth',once:true,weight:2,when:pick('redmoon.tobb','truth'),text:'I sleep outside now. Well, I sleep on his arm. It goes up and down. I’ve never been so warm.'},
-      {id:'ida.send',once:true,weight:2,when:pick('redmoon.tobb','send'),text:'A tree came down by the door this morning. On purpose, I think. It had a ribbon on it. That boy always did bring me sticks.'},
+      {id:'ida.send',once:true,weight:2,when:pick('redmoon.tobb','send'),text:'A tree came down by the door last night. On purpose, I think. It had a ribbon on it. That boy always did bring me sticks.'},
       {id:'ida.stay',once:true,weight:2,when:pick('redmoon.tobb','stay'),text:'It’s the knee today. Ow. …Is he looking? Ow!'},
       {id:'ida.a',text:'Oh, my back.'}]},
   {id:'tobb',name:'Tobb',job:'Ten years old',at:AT.moorWindow,face:.1,head:2.2,when:{not:{quest:['redmoon.smallForHisAge','send']}},look:{model:null,body:'giantAtWindow'},
@@ -131,7 +131,7 @@ export const MORE=[
       {id:'tobb.a',text:'Shh. She’s doing the knee.'}]},
   {id:'ewan',name:'Ewan Marsh',job:'Six sheep. Six hats',at:AT.moorGate,face:.3,look:{model:'heroM',hair:'#d8d2c6',dye:{main:'bark',trim:'snow',metal:'slate'},scale:1.18,prop:'sheepInHats'},
     voice:{pitch:122,sway:.12,pace:5.6,size:1.14,breath:.26,buzz:'reed',bounce:.04},lines:[
-      {id:'ewan.told',once:true,weight:2,when:{...pick('redmoon.ewan','told'),...end('redmoon.moor')},text:'I go up on Sundays. I stand at the end. He gets to me, and he says it, and he’s fine till morning. He doesn’t know who I am. I’m only the right number.'},
+      {id:'ewan.told',once:true,weight:2,when:{...pick('redmoon.ewan','told'),...end('redmoon.moor')},text:'I go up on Sundays. I stand at the end. He gets to me, and he says it, and he sleeps for a whole hour. He doesn’t know who I am. I’m only the right number.'},
       {id:'ewan.saw',once:true,weight:2,when:{...pick('redmoon.ewan','saw'),...end('redmoon.moor')},text:'I took the blanket back to him. He looked at it for the longest time. Then he took his coat off and put it on ME. I had to be dug out.'},
       {id:'ewan.kept',once:true,weight:2,when:{...pick('redmoon.ewan','kept'),...end('redmoon.moor')},text:'Did he say anything? Up there? Anything about… no. You’d have told me. You’ve got an honest sort of face.'},
       {id:'ewan.boss',when:{level:35},text:'If you’re going up there to fight him, I won’t stop you. But let him finish the count first. He gets so near.'},

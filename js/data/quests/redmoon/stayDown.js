@@ -20,7 +20,7 @@ export const QUEST={
   },
   end:{
     joined:{memory:[
-      {when:{picked:[N,'hand']},text:'Big Constance put you on the floor with a ladle. At nine, you held up a hand, and eleven people took it.'},
+      {when:{picked:[N,'hand']},text:'Big Constance put you on the floor with a ladle. At nine, you held up a hand, and seven people took it.'},
       {when:{picked:[N,'soup']},text:'Big Constance put you on the floor with a ladle. At nine, you asked about the soup.'},
       {when:{picked:[N,'stay']},text:'Big Constance put you on the floor with a ladle. You stayed there a while. She came down and looked at the ceiling with you.'},
       {when:won,text:'You put Big Constance on the floor of her own ring. She’d forgotten about the ceiling.'},
@@ -95,7 +95,7 @@ export const SCENES=[
   {id:'down.nine.up',lines:[
     {who:null,text:'It isn’t pretty. It takes both hands and somebody’s boot. You stand there swaying, and the whole hall roars as if you’d won something.'}]},
   {id:'down.nine.hand',lines:[
-    {who:null,text:'Eleven people take it.'},
+    {who:null,text:'Seven people take it.'},
     {who:'constance',text:'That counts. That’s the hard one. I’ve seen big men lie there till breakfast before they’d do that.'}]},
   {id:'down.nine.soup',lines:[
     {who:null,text:'The hall falls apart. Constance has to put the ladle down.'},
@@ -109,10 +109,10 @@ export const SCENES=[
   {id:'down.winner',lines:[
     {who:null,text:'Big Constance is sitting on the floor of her own ring. Nobody in the hall knows what to do with their hands.'},
     {who:'constance',text:'Well! That’s never happened before. Somebody watch the soup.'},
-    {who:null,text:'She lies all the way back, and doesn’t move. Then she starts to laugh.'}],
+    {who:null,text:'She lies back, and doesn’t move. Then she starts to laugh.'}],
    choices:[{text:'Are you all right?',do:{pick:[N,'won']},to:'down.winner.sun'}]},
   {id:'down.winner.sun',lines:[
-    {who:'constance',text:'I’d forgotten about the ceiling. I painted that, for whoever’s down here. I haven’t seen it in eleven years. Come and look. You’re no use to me up there.'},
+    {who:'constance',text:'I’d forgotten about the ceiling. I painted that, for whoever’s down here. I haven’t seen it in twelve years. Come and look. You’re no use to me up there.'},
     {who:null,text:'You lie down. It’s the sun. Whoever painted it had never seen one. It has eyebrows.'}]},
 
   // ---- the nail ----
@@ -127,7 +127,7 @@ export const SCENES=[
   {id:'down.nail.cloth',lines:[
     {who:'constance',text:'The founder’s. He never told anyone what it was, and he asked us not to look. So we don’t. We talk about it every single night, but we don’t look.'}],next:'down.nail.eat'},
   {id:'down.nail.why',lines:[
-    {who:'constance',text:'I do! I just did! …I’ve been busy. There were onions today. Yesterday there were beans. It’s been about eleven years of beans.'}],next:'down.nail.eat'},
+    {who:'constance',text:'I do! I just did! …I’ve been busy. There were onions today. Yesterday there were beans. It’s been about twelve years of beans.'}],next:'down.nail.eat'},
   {id:'down.nail.eat',lines:[
     {who:'constance',text:'You’re in the Count. Sit. Eat. The chair with the bad leg is yours, until somebody new comes.'}]}
 ];

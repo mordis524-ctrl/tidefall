@@ -67,7 +67,7 @@ export const SCENES=[
     {who:'merry',text:'One throw. If you win, I’ll answer anything you like. If I win, you owe me a favor.'}],
    choices:[{text:'(Roll.)',to:'chalk.rolled'}]},
   {id:'chalk.rolled',lines:[
-    {who:null,text:'You throw an eleven. He throws without looking. Twelve.'},
+    {who:null,text:'You throw a ten. He throws without looking. Twelve.'},
     {who:'merry',text:'Sorry. I haven’t lost in nineteen years. Do you know how dull that is? I know how every evening ends. I bet on a snail once, to get some excitement. It flew.'}],
    choices:[
     {text:'My favor: turn out your pockets.',to:'chalk.pockets'},
@@ -86,7 +86,7 @@ export const SCENES=[
     {who:null,text:'You tell him about the word. How she writes the A, every night, and stops.'},
     {who:'merry',text:'That’s the first thing she ever taught us. Luck’s just a spell nobody’s finished. As long as nobody finishes it, it can still turn out any way it likes.'},
     {who:null,text:'He looks at the dice in his hand as if they belonged to somebody else.'},
-    {who:'merry',text:'That isn’t my luck. That’s hers. She’s been holding the door open for me for nineteen years, and I’ve been winning hats with it.'}],
+    {who:'merry',text:'That was never my luck. She’s been holding the door open for me for nineteen years, and I’ve been winning hats with it.'}],
    choices:[
     {text:'Then go. No reason. Just bring the chalk.',do:{pick:[M,'went']},to:'chalk.went'},
     {text:'Give me the chalk. I’ll take it to her.',do:{pick:[M,'sent']},to:'chalk.sent'},
@@ -109,7 +109,7 @@ export const SCENES=[
     {who:null,when:kept,text:'She looks at your face for exactly as long as she needs to.'}],
    choices:[{text:'(Say nothing.)',to:'chalk.back.end'}]},
   {id:'chalk.back.end',lines:[
-    {who:null,when:went,text:'She picks up her pencil and goes to the last line. She crosses out the A. She writes another word, all the way to the end, and turns the book so he can read it. “Excused.”'},
+    {who:null,when:went,text:'She picks up her pencil and goes to the last line. She crosses out the A. She writes another word, the whole word, and turns the book so he can read it. “Excused.”'},
     {who:'dill',when:went,text:'Eleven minutes. Don’t make a habit of it.'},
     {who:null,when:went,text:'Outside, he throws the dice on the step. A two and a one. He laughs so hard that he has to hold on to the door.'},
     {who:'dill',when:sent,text:'Is he eating?'},

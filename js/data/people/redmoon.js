@@ -78,7 +78,7 @@ const FIRST=[
       {id:'linnet.half',once:true,weight:2,when:pick('redmoon.halfStep','met'),text:'There’s a cushion on the stairs. There’s a cushion, and Mr. Tally sits next to it and LAUGHS. I’m not asking. I’m never asking.'},
       {id:'linnet.cock',once:true,weight:2,when:end(COCK),text:'Did you hear it? That awful noise? My grandma sat up in bed and said, “It’s time to get up,” and she doesn’t know why.'},
       {id:'linnet.after',once:true,weight:2,when:{quest:['redmoon.aQuestion','done']},text:'They’re ALL asking each other my question now. An old man stopped me and said, “Fishing. I think I’d go fishing.” I said good for you! Then he cried!'},
-      {id:'linnet.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','mina_sang']},text:'I was under that window when she did the end. I fell off the LADDER. It’s so BAD! I waited eleven years for that!'},
+      {id:'linnet.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','mina_sang']},text:'I was under that window when she did the end. I fell off the LADDER. It’s so BAD! I waited NINE YEARS for that!'},
       {id:'linnet.a',text:'Lamp forty’s out again. Lamp forty hates me.'},
       {id:'linnet.b',when:end(STEPS),text:'Your blue friend was on the rail this morning. Evening. You know what I mean. I said please, and it let me past.'}]},
   {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},

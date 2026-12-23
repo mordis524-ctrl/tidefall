@@ -112,7 +112,7 @@ export const SCENES=[
     {who:null,text:'He rubs his face with both hands. It sounds like somebody moving furniture.'},
     {who:'shepherd',text:'One. Two.'}]},
   {id:'moor.baa',lines:[
-    {who:null,text:'He puts his hand over his mouth. Then he picks out the smallest collar he has, and ties it around your wrist, with fingers as big as doors. It takes him eleven tries.'},
+    {who:null,text:'He puts his hand over his mouth. Then he picks out the smallest collar he has, and ties it around your wrist, with fingers as big as doors. It takes him six tries.'},
     {who:'shepherd',text:'Four hundred.'},
     {who:null,text:'He lies down. The grass lies down, all of it, as far as you can see. For the first time tonight there isn’t one bell. You walk away on tiptoe. You feel like the worst person in the world.'}]},
   {id:'moor.who',lines:[

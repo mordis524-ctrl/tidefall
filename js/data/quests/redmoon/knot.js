@@ -35,7 +35,7 @@ export const SCENES=[
     {text:'Is the tower coming down?',to:'knot.crane.marl'},
     {text:'I’ll come back later.',do:{stay:true}}]},
   {id:'knot.crane.marl',lines:[
-    {who:'crane',text:'One person could tell me. Marl Dunnock, the stonecutter. Twenty years ago she stood up in the market and told the whole city that this tower would fail.'},
+    {who:'crane',text:'One person could tell me. Marl Dunnock, the stonecutter. Twenty years ago she stood right there, in front of the whole city, and told me that this tower would fail.'},
     {who:'crane',text:'I laughed. I’m told it carries.'}],
    choices:[
     {text:'And she’s still angry?',to:'knot.crane.angry'},
@@ -80,7 +80,7 @@ export const SCENES=[
     {who:'marl',text:'Three pages of trying. …Huh. She’s crossed something out here. Pressed so hard that she went through the paper.'}],
    next:'knot.terms'},
   {id:'knot.terms',lines:[
-    {who:'marl',text:'She laughed at me in the market, in front of everyone I buy bread from. So that’s where she can say it. Out loud. Then I’ll look at her tower.'}],
+    {who:'marl',text:'She laughed at me in front of everyone I buy bread from. So she can come down to the market, where I buy it, and say it there. Out loud. Then I’ll look at her tower.'}],
    choices:[
     {text:'She never lets go of that rope.',to:'knot.terms.cost'},
     {text:'I’ll tell her.',to:'knot.terms.tell'}]},
@@ -136,7 +136,7 @@ export const SCENES=[
    choices:[
     {text:'Then what’s making the dust?',to:'knot.tap.under'}]},
   {id:'knot.tap.under',lines:[
-    {who:'marl',text:'It’s not falling off. It’s being rubbed off. The rope goes on down, under this floor. What’s it tied to?'},
+    {who:'marl',text:'Nothing’s crumbling. The rope’s rubbing it off. And the rope goes on down, under this floor. What’s it tied to?'},
     {who:'crane',text:'A beam. In the old well. Nobody goes near it. It isn’t locked. People just walk around it.'}],
    choices:[
     {text:'I’ll take a look.',to:'knot.tap.go'}]},
@@ -252,7 +252,7 @@ export const SCENES=[
     {text:'There’s always room for a hammer.',to:'knot.wedge.join'}]},
   {id:'knot.wedge.join',lines:[
     {who:null,text:'She knocks on your shoulder again, and listens.'},
-    {who:'marl',text:'Better than last time. You rang a bit hollow, last time.'}]}
+    {who:'marl',text:'Better than last time. You rang a little hollow, last time.'}]}
 ];
 export const CHOICES={
   'redmoon.letter':{answers:['no','yes','tried'],at:'knot.read'},

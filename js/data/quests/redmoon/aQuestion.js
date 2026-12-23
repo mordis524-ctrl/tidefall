@@ -127,7 +127,7 @@ export const SCENES=[
   {id:'class.after.none',lines:[
     {who:'dill',text:'Then that’s your homework. It’s mine, too, as it turns out.'}],next:'class.seat'},
   {id:'class.after.next',lines:[
-    {who:'dill',text:'That’s not an after. That’s only more. Seven out of ten.'}],next:'class.seat'},
+    {who:'dill',text:'That’s only more. I asked about after. Seven out of ten.'}],next:'class.seat'},
   {id:'class.seat',lines:[
     {who:null,text:'The bench has been worn into the shape of somebody who isn’t you. Otto slides you half of his scarf, and points at the dry half.'}]}
 ];
