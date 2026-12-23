@@ -32,7 +32,7 @@ export function createTogether({player,camps,story,rooms,regionAt}){
     pins(){const f=coop.friend;if(!f)return [];const r=rooms?.spaces.at(f.x,f.z),d=r&&(rooms.room(r.id)?.door||rooms.room('check.counter')?.door);return r&&!d?[]:[{at:d||[f.x,f.z],name:f.name,icon:'heart',color:PIN,edge:true}];},
     update(dt){
       const f=coop.friend;if(!f)return;
-      for(const m of [...mail]){m.t-=dt;if(m.t<0||story.quests?.join(m.id,m.step,m.action)){if(m.t>=0)coop.note(f.name+' did that for both of you: '+m.name);mail.splice(mail.indexOf(m),1);}}
+      for(const m of [...mail]){m.t-=dt;if(m.t<0||story.quests?.join(m.id,m.step,m.action)){if(m.t>=0)coop.note('That counts for you too: '+m.name);mail.splice(mail.indexOf(m),1);}}
       f.place=far(f)>35?where(f.x,f.z):'';
       if((wait-=dt)>0)return;wait=.2;const d=doing();if(d!==said)coop.tell('doing',said=d);
       const h=['shepherd','longlegs'].filter(id=>story?.asleep(id)),k=h.join();if(k!==hushed){hushed=k;coop.tell('quiet',h);}

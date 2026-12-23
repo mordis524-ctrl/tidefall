@@ -13,13 +13,13 @@ import {STYLES} from './duels.js';
 
 const NEAR=COOP.lands.redmoon.duel;
 export function createSharedDuels(env,{folk,quests}){
-  const {scene,player,st,enemies}=env,P=player.position;let now=null,asked=null,quietT=0;const down={me:false,friend:false,t:0};
+  const {scene,player,st,enemies}=env,P=player.position;let now=null,asked=null,quietT=0,rest=0;const down={me:false,friend:false,t:0};
   const ring=new THREE.Mesh(new THREE.RingGeometry(.93,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false}));
   ring.position.y=fill.position.y=.07;ring.visible=fill.visible=false;scene.add(ring,fill);
   const warn=(x,z,r,k)=>{const on=k>0;ring.visible=fill.visible=on;if(!on)return;ring.position.set(x,.07,z);fill.position.set(x,.065,z);ring.scale.setScalar(r);fill.scale.setScalar(r*Math.min(1,k));ring.material.opacity=.9;fill.material.opacity=.32;};
   const spotOf=()=>{const f=now?.foes.find(e=>!e.dead)?.g.position;return f?[f.x,f.z]:now.spec.at||now.spec.from;},off=(x,z)=>{const s=spotOf();return Math.hypot(x-s[0],z-s[1]);};
-  const mine=()=>!!now&&!now.over&&(now.waits.length>0||off(P.x,P.z)<NEAR);
+  const mine=()=>!!now&&!now.over&&(now.near=now.waits.length>0||off(P.x,P.z)<NEAR);
   const later=(done,text)=>{if(quietT<=0){env.toast(text);quietT=25;}setTimeout(()=>done(null),5000);};        // null = nothing happened, he can ask again
 
   function fight(spec){
@@ -56,14 +56,14 @@ export function createSharedDuels(env,{folk,quests}){
       if(!man){duel.foes=duel.foes.filter(x=>x!==e);if(!duel.foes.length)end(true,600);return false;}
       e.hp=1;end(true,1500,s.until==='knee'?'kneel':'floor');return true;
     }
-    let rest=.9,count=0,last=false,to=null;
+    let pause=.9,count=0,last=false,to=null;
     function think(e,p,dt){
       duel.time+=dt;e.up=9;const all=up(p);if(!all.length)return false;
       const near=all.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);if(!duel.blow)to=near;to=all.find(h=>h.friend===to?.friend)||near;
-      const dx=to.x-p.x,dz=to.z-p.z,d=Math.hypot(dx,dz)||1;let moves=false;const blow=(big,wind,r)=>{const b={x:p.x,z:p.z,r,hit:big&&!last?style.reach*1.9:style.reach,wind,big,last,dmg:stats.dmg*style.hurt*(big?2:1)};coop.tell('duel','blow',b);strike(b);rest=wind+style.rest*(big?1.5:1);};
+      const dx=to.x-p.x,dz=to.z-p.z,d=Math.hypot(dx,dz)||1;let moves=false;const blow=(big,wind,r)=>{const b={x:p.x,z:p.z,r,hit:big&&!last?style.reach*1.9:style.reach,wind,big,last,dmg:stats.dmg*style.hurt*(big?2:1)};coop.tell('duel','blow',b);strike(b);pause=wind+style.rest*(big?1.5:1);};
       if(style.ends&&duel.time>style.ends&&!last&&!duel.blow){last=true;blow(true,1.5,26);coop.tell('say','She stops playing');env.toast('She stops playing');}
       else if(!duel.blow&&e.stun<=0&&!last){
-        rest-=dt;if(d>style.reach*.82){const v=style.speed*(rest>0&&d<4?.45:1);p.x+=dx/d*v*dt;p.z+=dz/d*v*dt;moves=true;}else if(rest<=0){count++;const big=!!style.heavy&&count%style.heavy===0;blow(big,big?1.15:style.wind,big?style.reach*1.9:style.reach);}
+        pause-=dt;if(d>style.reach*.82){const v=style.speed*(pause>0&&d<4?.45:1);p.x+=dx/d*v*dt;p.z+=dz/d*v*dt;moves=true;}else if(pause<=0){count++;const big=!!style.heavy&&count%style.heavy===0;blow(big,big?1.15:style.wind,big?style.reach*1.9:style.reach);}
       }
       const turn=Math.atan2(dx,dz)-(e.face??=e.g.rotation.y);if(!duel.blow||duel.blow.t>.3)e.face+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);
       return moves;
@@ -75,13 +75,13 @@ export function createSharedDuels(env,{folk,quests}){
   // ---- both ----
   function strike(b){if(now&&!now.over)now.blow={...b,t:b.wind,struck:false};}
   function finish(won,wait,pose){
-    const duel=now;if(!duel||duel.over)return;duel.over=true;duel.blow=null;warn(0,0,1,0);env.bar(null);if(st.target&&duel.foes.includes(st.target))st.target=null;
+    const duel=now;if(!duel||duel.over)return;duel.over=true;duel.won=won;duel.blow=null;warn(0,0,1,0);env.bar(null);if(st.target&&duel.foes.includes(st.target))st.target=null;
     if(pose){duel.man?.run(false);duel.man?.as(pose);env.sfx(pose==='kneel'?'soulChime':'slam');}
     for(const e of duel.foes){e.valeThink=()=>false;if(e.duel?.who||won!==true)e.dead=.001;}
     if(down.me){down.me=coop.knee=false;down.t=won?1:2.6;}down.friend=false;if(coop.friend)coop.friend.knee=false;
-    duel.man?.run(false);setTimeout(()=>{if(duel.shut)return;duel.shut=true;duel.man?.as(null);if(now===duel)now=null;if(duel.lent)quests()?.lend(null);for(const d of duel.waits)d(won);},wait);
+    duel.man?.run(false);setTimeout(()=>{if(duel.shut)return;duel.shut=true;duel.man?.as(null);if(now===duel)now=null;if(won!==null&&duel.near)rest=1.5;if(duel.lent)quests()?.lend(null);for(const d of duel.waits)d(won);},wait);
   }
-  function close(){if(!now)return;const d=now;finish(null,0,null);if(!d.shut){d.shut=true;d.man?.as(null);if(d.lent)quests()?.lend(null);for(const f of d.waits)f(null);}now=null;}
+  function close(){if(!now)return;const d=now;finish(null,0,null);if(!d.shut){d.shut=true;d.man?.as(null);if(d.lent)quests()?.lend(null);for(const f of d.waits)f(d.won);}now=null;}
   function fall(){
     if(!mine()||off(P.x,P.z)>NEAR+4)return false;st.hp=1;st.target=null;env.game.G.moving=env.game.G.held=false;st.jump=st.dodge=null;env.sfx('land');env.shake(.5);if(down.me)return true;
     down.me=coop.knee=true;coop.tell('duel','down');const f=coop.friend;if(f&&!f.knee&&off(f.at.x,f.at.z)<NEAR)env.toast('On one knee. '+f.name+' can still win this');return true;
@@ -94,10 +94,10 @@ export function createSharedDuels(env,{folk,quests}){
     else if(what==='down'){down.friend=true;if(coop.friend)coop.friend.knee=true;}
     else if(what==='end')finish(...a);
   };
-  return {fight,fall,lay(){},get boss(){return null;},get on(){return mine();},get kneeling(){return down.me||down.t>0;},get man(){return now?.man?.me.id||null;},get now(){return now;},
+  return {fight,fall,lay(){},get boss(){return null;},get on(){return mine()||rest>0||!!now?.near&&now.over;}/* until the friend's story has heard how it ended */,get kneeling(){return down.me||down.t>0;},get man(){return now?.man?.me.id||null;},get now(){return now;},
     again(){if(coop.host&&now&&!now.over)coop.tell('duel','on',now.spec);},                            // the friend came back in the middle
     update(dt){
-      quietT-=dt;if(asked&&(asked.t+=dt)>6){const d=asked.done;asked=null;d(null);}
+      quietT-=dt;rest-=dt;if(asked&&(asked.t+=dt)>6){const d=asked.done;asked=null;d(null);}
       if(down.me||down.t>0){if(!down.me)down.t-=dt;st.frozen=Math.max(st.frozen,.1);st.invuln=Math.max(st.invuln||0,.4);if(!down.me&&down.t<=0&&st.hp<st.maxHp*.6)st.hp=st.maxHp*.6;}
       if(!now||now.over)return;const duel=now;
       if(coop.guest)for(const e of enemies)if(e.duel&&!e.dead&&!duel.foes.includes(e)){dress(e);e.def={...e.def,name:e.duel.name};duel.foes.push(e);}
@@ -111,5 +111,5 @@ export function createSharedDuels(env,{folk,quests}){
       }
       if(coop.host&&!duel.over){const s=spotOf(),any=up({x:s[0],z:s[1]}).length;if(any)duel.away=0;else if(down.me||down.friend)end(false,1700);else if((duel.away+=dt)>1.5)end(null);}
     },
-    stop(){if(coop.host&&now&&!now.over)coop.tell('duel','end',null,0,null);close();if(asked){asked.done(null);asked=null;}down.me=down.friend=coop.knee=false;down.t=0;}};
+    stop(){if(coop.host&&now&&!now.over)coop.tell('duel','end',null,0,null);close();if(asked){asked.done(null);asked=null;}down.me=down.friend=coop.knee=false;down.t=rest=0;}};
 }

@@ -149,7 +149,7 @@ export function createQuests(o){
     rival=who?.id||null;                                                  // he fights as an enemy now: the person himself steps out of the picture
     try{won=o.fight?await o.fight({...f.spec,name,who:rival},f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
     if(rival){const b=bodies.get(rival);if(b)held.set(rival,[b.position.x,b.position.z]);}
-    if(won===true&&!f.then)o.did?.(f.quest,record(hero,f.quest)?.step,{type:'won',quest:f.quest,then:null},book.quests.get(f.quest)?.name);   // CO-OP: it counts for a friend on the same step
+    if(won!==null&&!f.then)o.did?.(f.quest,record(hero,f.quest)?.step,{type:won===false?'lost':'won',quest:f.quest,then:null},book.quests.get(f.quest)?.name);   // CO-OP: it counts for a friend on the same step
     fighting=false;rival=null;quest=f.quest;if(won===null){arrived=null;return;}take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
   }
 
