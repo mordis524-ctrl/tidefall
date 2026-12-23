@@ -5,8 +5,8 @@ const S = .34, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1
 export function indoorWay(from, to, { free, need = .42, most = 5200 }) {
   const X = i => from[0] + i * S, Z = j => from[1] + j * S, key = (i, j) => i * 4096 + j, gi = (to[0] - from[0]) / S, gj = (to[1] - from[1]) / S;
   // he may stand a little too close to something already: the first steps out of there are always allowed
-  const ok = (i, j) => { const near = Math.hypot(i, j) * S < .7; return free(X(i), Z(j), near ? .12 : need); };
-  const clear = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = .17; d < l; d += .17) { const x = a[0] + (b[0] - a[0]) * d / l, z = a[1] + (b[1] - a[1]) * d / l; if (!free(x, z, Math.hypot(x - from[0], z - from[1]) < .7 ? .12 : need - .04)) return false; } return true; };
+  const ok = (i, j) => { const near = Math.hypot(i, j) * S < 1; return free(X(i), Z(j), near ? 0 : need); };
+  const clear = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = .17; d < l; d += .17) { const x = a[0] + (b[0] - a[0]) * d / l, z = a[1] + (b[1] - a[1]) * d / l; if (!free(x, z, Math.hypot(x - from[0], z - from[1]) < 1 ? 0 : need - .04)) return false; } return true; };
   if (clear(from, to)) return [from, to];
   const cost = new Map([[key(0, 0), 0]]), back = new Map(), open = [[0, 0, 0]], shut = new Set(); let best = [0, 0], least = Math.hypot(gi, gj);
   for (let n = 0; open.length && n < most; n++) {
