@@ -82,7 +82,7 @@ def over(c,d,xx,yy,m,k):
     f=1 if k=='full' else .35
     c=c+lin(hexc('ffd98a'))*(np.exp(-(((xx-.5)/.42)**2+((yy-.6)/.16)**2))*.35*f*(d>30))[...,None]
     c=sky_clouds(c,d,xx,yy,[(0,.5,.47,.62,.95,0),(1,.12,.50,.5,.9,1),(2,.9,.49,.5,.9,0),(3,.47,.10,.5,.55,1),(1,.80,.16,.34,.5,0)],'2f7fb4 59b2cf 93dada d6efd6 ffeec2 fffbe8',f)
-    return rays(c,xx,yy,(.62,-.12),'fff3c0',.24*f,3,mask=(d>18)*.9+.12)
+    return rays(c,xx,yy,(.62,-.12),'fff3c0',.24*f,3,mask=step(18,42,d)*.9+.1)
 def sweep(c,k):
     for n in ('key','rim'): LIGHTS[n].hide_render=True
     bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value*=.25

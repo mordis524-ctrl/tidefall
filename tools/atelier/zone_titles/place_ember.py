@@ -64,4 +64,4 @@ def over(c,d,xx,yy,m,k):
 def sweep():
     for n in ('key','cool','gleam'): LIGHTS[n].hide_render=True
     LIGHTS['low'].data.energy*=.6; LIGHTS['behind'].data.energy*=.5; area('beam',(2.5,3.4,7),(0,-.2,0),'ffc26a',1500,1.5)
-GRADE=dict(lightk=1.12)
+GRADE=dict(lightk=1.12,contrast=.10)

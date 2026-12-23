@@ -51,7 +51,7 @@ def build(samples):
     return dict(sheet=q,obs=obs,fog=('ffc2c4',5,70,.66),aura=('5a1a62',.55,.35),exposure=.95,sweep=sweep)
 def over(c,d,xx,yy,m,k):
     f=1 if k=='full' else .4; c=sky_clouds(c,d,xx,yy,[(0,.50,.40,.66,.9,0),(1,.10,.36,.5,.8,1),(2,.92,.34,.52,.8,0),(3,.36,.09,.42,.5,1),(1,.78,.10,.36,.5,0)],'8a6ad0 c98ad6 f7a8c0 ffc8b4 ffe6c0 fff9e6',f)
-    c=c+lin(hexc('ffcf8a'))*(np.exp(-(((xx-.2)/.35)**2+((yy-.42)/.28)**2))*.22*f*(d>20))[...,None]; c=rays(c,xx,yy,(-.06,.02),'ffe2a8',.36*f,5,mask=(d>18)*.9+.10); return drift(c,m,46,6,('ff9fbe','ffe0e4'),1 if k=='full' else .4)
+    c=c+lin(hexc('ffcf8a'))*(np.exp(-(((xx-.2)/.35)**2+((yy-.42)/.28)**2))*.22*f*(d>20))[...,None]; c=rays(c,xx,yy,(-.06,.02),'ffe2a8',.36*f,5,mask=step(21,40,d)*.95+.05); return drift(c,m,46,6,('ff9fbe','ffe0e4'),1 if k=='full' else .4)
 def drift(c,m,n,seed,cs,f):
     """Petals in the air."""
     rng=np.random.default_rng(seed); h,w=m.shape
