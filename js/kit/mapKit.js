@@ -19,7 +19,7 @@ export const MAP_KIT = {
     const pos = [], col = [], uv = [], idx = [], c = new T.Color(), rep = 1 / 13.8, v = (x, y, z, k = 1) => { c.copy(tone(y)).multiplyScalar(k); pos.push(x, y, z); col.push(c.r, c.g, c.b); uv.push(x * rep, -z * rep); return pos.length / 3 - 1; };
     // ---- rooms: a fan from the middle, cut fine enough for the steps to show ----
     for (const r of L.rooms) {
-      if (skip.includes(r.id)) continue; const y = r.y + .02;
+      if (skip.includes(r.id) || r.def.sand) continue; const y = r.y + .02;
       const shape = new T.Shape(r.poly.map(([x, z]) => new T.Vector2(x, -z))), g = new T.ShapeGeometry(shape), p = g.attributes.position, base = pos.length / 3;
       for (let i = 0; i < p.count; i++) v(p.getX(i), y, -p.getY(i)); for (const i of g.index.array) idx.push(base + i);
     }
@@ -46,12 +46,15 @@ export const MAP_KIT = {
     const nor = new Float32Array(pos.length); { g.computeVertexNormals(); const a = g.attributes.normal; for (let i = 0; i < a.count; i++) { const s = a.getY(i) < 0 ? -1 : 1; nor.set([a.getX(i) * s, a.getY(i) * s, a.getZ(i) * s], i * 3); } } g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
     const map = keepPaving().tex.clone(); map.needsUpdate = true;
     const m = new T.Mesh(g, new T.MeshToonMaterial({ map, vertexColors: true, gradientMap: toonRamp, side: T.DoubleSide })); m.receiveShadow = true; m.userData.part = 'floor'; ctx.scene.add(m);
+    for (const r of L.rooms) if (r.def.sand) { const s = new T.Mesh(new T.ShapeGeometry(new T.Shape(r.poly.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-Math.PI / 2), toonOf(new T.MeshStandardMaterial({ color: C.sand }))); s.position.y = r.y + .02; s.receiveShadow = true; s.userData.part = 'floor'; ctx.scene.add(s); }
     // ---- edges: a kerb everywhere, a wall behind the rooms that have a roof in the story ----
-    const polys = [...L.rooms.map(r => r.poly), ...L.paths.flatMap(p => p.polys)], bank = bankPieces(polys), nR = L.rooms.length;
+    const polys = [...L.rooms.map(r => r.poly), ...L.paths.flatMap(p => p.polys)], straight = [...L.rooms.map(() => true), ...L.paths.flatMap(p => p.polys.map((_, i) => i < p.seg.length))];
+    // the round joint of a bend only shows on its outer side: where it runs along a straight piece it would stick out of the kerb
+    const bank = bankPieces(polys).filter(b => !polys.some((P, i) => i !== b.poly && L.inPoly(b.mx, b.mz, P) && L.polyEdgeDist(b.mx, b.mz, P) > .12)).filter(b => straight[b.poly] || !polys.some((P, i) => i !== b.poly && L.inPoly(b.mx - b.nx * .14, b.mz - b.nz * .14, P)));
     bank.forEach((b, i) => {
       const r = L.rooms[b.poly], yaw = Math.atan2(b.z0 - b.z1, b.x1 - b.x0), y = ctx.heightAt(b.mx - b.nx * .4, b.mz - b.nz * .4); if (r && skip.includes(r.id)) return;
       part(ctx, 'side', 'block', C.side, b.mx + b.nx * .12, y - 1.55, b.mz + b.nz * .12, b.len + .3, 3.1, .5, 'stone', yaw);
-      const walled = r?.def.walls || 0, far = b.nz < -.35, near = b.nz > .35, h = walled ? far ? walled : near ? .35 : walled * .5 : .2;
+      const walled = r?.def.walls || 0, far = b.nz < -.35, near = b.nz > .35, h = walled ? far ? walled : near ? .35 : r.def.sides || walled * .5 : .2;
       part(ctx, 'kerb', 'block', i % 2 ? C.kerb : C.wall, b.mx + b.nx * .22, y + h / 2 - .03, b.mz + b.nz * .22, b.len + .16, h, .44, walled && !near ? 'edged' : 'stone', yaw);
       if (walled && !near) part(ctx, 'kerb', 'block', C.wallTop, b.mx + b.nx * .22, y + h, b.mz + b.nz * .22, b.len + .2, .14, .6, 'stone', yaw);
     });
@@ -68,21 +71,23 @@ export const MAP_KIT = {
     let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 46; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()), [x, z] = at('beach', Math.sin(a) * d * 9, Math.cos(a) * d * 7), k = .14 + rnd() * .17; if (Math.hypot(x + 88.5, z - 95.5) < 2) continue; part(ctx, 'bells', 'cone', C.bell, x, k * .8, z, k, k * 1.9, k, 'edged', rnd() * 6, (rnd() - .5) * 1.1); part(ctx, 'bells', 'ball', C.kerb, x, k * .3, z, k * .5, k * .4, k * .5, 'stone'); }
     // the look-out stones
-    for (const r of L.rooms) if (r.def.look) { const [x, z] = at(r.id, ...r.def.look.at), h = y(x, z); part(ctx, 'stone', 'disc', C.mid, x, h + .03, z, 1.15, .06, 1.15, 'stone'); part(ctx, 'glow', 'halo', '#1d4a55', x, h + .08, z, 3.4, 3.4, 1, 'halo', 0, 0, -Math.PI / 2); }
+    for (const r of L.rooms) if (r.def.look && !r.def.look.bare) { const [x, z] = at(r.id, ...r.def.look.at), h = y(x, z); part(ctx, 'stone', 'disc', C.slab, x, h + .04, z, 1.15, .08, 1.15, 'stone'); part(ctx, 'mark', 'ring', C.look, x, h + .08, z, .82, .82, .3, 'light', 0, 0, -Math.PI / 2); part(ctx, 'mark', 'point', C.look, x, h + .09, z - .1, .2, .02, .42, 'light'); }
     // 2 a stone hand held out, palm up
     const palm = (x, z, k) => { const h = y(x, z); box('hand', C.prop, x, h + .5 * k, z + .1, .8 * k, 1 * k, .8 * k); box('hand', C.wallTop, x, h + 1.08 * k, z, 1.5 * k, .3 * k, 1.3 * k, 0, 'edged'); for (let i = 0; i < 4; i++) box('hand', C.wallTop, x + (i - 1.5) * .36 * k, h + 1.3 * k, z - .82 * k, .28 * k, .3 * k, .75 * k, 0, 'edged'); box('hand', C.wallTop, x + .92 * k, h + 1.26 * k, z + .1, .4 * k, .3 * k, .6 * k, .5, 'edged'); ctx.circles.push({ x, z, r: .75 * k }); };
     palm(...at('toll', 9.2, -4.4), 1.5); palm(...at('unpaid', ...M.coin.at.map((v, i) => v + (i ? 0 : 1.1))), .85);
     // 3 columns out at sea for the gunners, and stumps
     for (const q of L.perches) { part(ctx, 'stone', 'pillar', C.wall, q.x, q.y - 1.6, q.z, .72, 3.2, .72, 'edged'); part(ctx, 'stone', 'disc', C.step, q.x, q.y - .02, q.z, .85, .16, .85, 'stone'); }
     // the drowned chapel under clear water: its roof beside the beach, its lit windows beside the Causeway
-    const chapel = (x, z, k, lit) => { const b = -2.6 * k - .6; box('ruin', C.wall, x, b, z, 5 * k, 3 * k, 8 * k); for (const e of [-1, 1]) box('ruin', C.wallTop, x + e * 1.35 * k, b + 2.1 * k, z, 3.5 * k, .3 * k, 8.4 * k, 0, 'stone', -e * .62); box('ruin', C.wall, x, b + 1.8 * k, z - 5 * k, 2.4 * k, 6 * k, 2.4 * k); part(ctx, 'ruin', 'cone', C.wallTop, x, b + 5.2 * k, z - 5 * k, 1.9 * k, 1.7 * k, 1.9 * k, 'stone', .78);
+    const chapel = (x, z, k, lit) => { const b = -2.6 * k - 1.5; box('ruin', C.wall, x, b, z, 5 * k, 3 * k, 8 * k); for (const e of [-1, 1]) box('ruin', e < 0 ? C.roof : C.wall, x + e * 1.35 * k, b + 2.1 * k, z, 3.5 * k, .3 * k, 8.4 * k, 0, 'stone', -e * .62); box('ruin', C.wall, x, b + 1.8 * k, z - 5 * k, 2.4 * k, 6 * k, 2.4 * k); part(ctx, 'ruin', 'cone', C.roof, x, b + 5.2 * k, z - 5 * k, 1.9 * k, 1.7 * k, 1.9 * k, 'stone', .78);
       for (let i = 0; i < 4; i++) for (const e of [-1, 1]) { box('window', C.window, x + e * 2.52 * k, b + .3 * k, z + (i - 1.5) * 1.8 * k, .08, 1.5 * k, .7 * k, 0, 'light'); part(ctx, 'glow', 'halo', lit, x + e * 3.1 * k, b + 1.6 * k, z + (i - 1.5) * 1.8 * k, 3 * k, 3 * k, 1, 'halo', 0, 0, -Math.PI / 2); } };
-    chapel(...at('beach', 1, -17), 1, '#c97a2c'); chapel(...at('causeway', -11.5, -6), .8, '#e08a34'); chapel(...at('chapel', -19, 2), .55, '#a8621f');
+    chapel(...at('beach', 1, -16.4), 1, '#e08a34'); chapel(...at('causeway', -11.5, -6), .8, '#e08a34'); chapel(...at('chapel', -19, 2), .55, '#a8621f');
+    // the stair at the Causeway: treads, so low water shows a way down and not a slope
+    { const p = L.paths.find(p => p.id === 'stair'); for (let s = p.sa + .5; s < p.sb - .3; s += .62) { const q = p.at(s), h = p.heightAt(s); box('tread', C.slab, q.x, h + .02, q.z, .16, .1, p.w - .5, Math.atan2(-q.uz, q.ux)); } }
     // 4 the Cross: a ring of stones, a fire, benches
     { const [x, z] = L.by.cross.c, h = y(x, z); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; box('stone', C.kerb, x + Math.sin(a) * 1.15, h + .14, z + Math.cos(a) * 1.15, .55, .3, .4, a, 'edged'); } for (let i = 0; i < 3; i++) box('wood', C.wood, x, h + .2, z, 1.4, .18, .22, i * 1.05); part(ctx, 'fire', 'cone', '#ffb040', x, h + .6, z, .34, .9, .34, 'light'); part(ctx, 'fire', 'cone', '#fff0b0', x, h + .45, z, .18, .5, .18, 'light'); part(ctx, 'glow', 'halo', C.lamp, x, h + .8, z + .4, 3.4, 3.4, 1, 'halo'); part(ctx, 'glow', 'halo', '#9a5a1c', x, h + .07, z, 11, 11, 1, 'halo', 0, 0, -Math.PI / 2); ctx.circles.push({ x, z, r: 1.35 });
       for (const [a, b, r] of [[-3.6, 1.6, 1.2], [3.6, 1.6, -1.2]]) { box('wood', C.wood, x + a, h + .32, z + b, 2, .16, .55, r, 'edged'); ctx.circles.push({ x: x + a, z: z + b, r: .6 }); }
       // a paved line to each door
-      for (const id of ['hall', 'final', 'barred', 'ladder', 'road', 'steps']) { const p = L.paths.find(p => p.id === id), a = p.from === L.by.cross.i ? p.at(p.sa) : p.at(p.sb), dx = a.x - x, dz = a.z - z, l = Math.hypot(dx, dz); box('line', id === 'final' ? C.dark : C.mid, x + dx / l * (l + 2.4) / 2, h + .012, z + dz / l * (l + 2.4) / 2, .5, .02, l - 2.8, Math.atan2(dx, dz)); } }
+      for (const id of ['hall', 'final', 'barred', 'ladder', 'road', 'steps']) { const p = L.paths.find(p => p.id === id), a = p.from === L.by.cross.i ? p.at(p.sa) : p.at(p.sb), dx = a.x - x, dz = a.z - z, l = Math.hypot(dx, dz); box('line', id === 'final' ? C.dark : C.slab, x + dx / l * (l + 2.4) / 2, h + .012, z + dz / l * (l + 2.4) / 2, .5, .02, l - 2.8, Math.atan2(dx, dz)); } }
     // 5 a hundred coats on lines, a hundred pairs of boots, one small tag on each
     { const c = L.by.drying.c, h = L.by.drying.y; for (let row = 0; row < 5; row++) { const z = c[1] - 5.2 + row * 2.6; for (const x of [-11.4, 11.4]) box('wood', C.dark, c[0] + x, h + .95, z, .12, 1.9, .12); box('wood', C.dark, c[0], h + 1.86, z, 22.8, .05, .05);
       for (let i = 0; i < 20; i++) { const x = c[0] - 10.6 + i * 1.115, cx = Math.abs(x - c[0]), tilt = ((i * 7 + row * 5) % 5 - 2) * .03; if (cx < 1.1 || (row === 4 && x < c[0] - 9.5)) continue; const k = .92 + (i * 13 + row * 7) % 5 * .04; box('coats', (i + row) % 3 ? C.cloth : C.wall, x, h + 1.28 * k, z, .62, 1.05 * k, .2, tilt, 'edged'); box('coats', C.dark, x, h + 1.28 * k, z + .11, .05, .9 * k, .02, tilt); box('tag', C.tag, x + .16, h + 1.5 * k, z + .12, .1, .13, .02, tilt, 'light'); for (const e of [-.13, .13]) box('boots', C.dark, x + e, h + .1, z + .3, .16, .2, .34, tilt); } } }
@@ -92,9 +97,9 @@ export const MAP_KIT = {
     { const z0 = -8, h = .78; box('wood', C.wood, 0, h - .02, z0, 12, .14, 2.5, 0, 'edged'); for (let i = 0; i < 9; i++) for (const e of [-1, 1]) { const x = -5 + i * 1.25; part(ctx, 'plate', 'disc', C.prop, x, h + .07, z0 + e * .8, .24, .03, .24, 'stone'); part(ctx, 'plate', 'pillar', C.lamp, x + .36, h + .13, z0 + e * .74, .06, .16, .06, 'stone'); box('wood', C.kerb, x, .28, z0 + e * 2.35, .5, .5, .45, .1 * ((i * 3) % 3 - 1)); } box('wood', C.dark, 0, .9, z0 - 4.6, 1.5, 1.8, .4, 0, 'edged'); }
     // 8 the Chapel: benches, all facing one rope; tall windows with the sea behind them; the altar
     { const c = L.by.chapel.c, h = L.by.chapel.y; for (let i = 0; i < 4; i++) for (const e of [-1, 1]) { const x = c[0] + e * 5, z = c[1] - .6 + i * 2.1; box('wood', C.wood, x, h + .3, z, 4.4, .14, .55, 0, 'edged'); box('wood', C.wood, x, h + .55, z + .3, 4.4, .5, .1); solid(x, z + .1, 4.4, .7); }
-      for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { const x = c[0] + e * 10.1, z = c[1] - 7 + i * 3.6; box('window', '#3fb8c8', x, h + 1.7, z, .08, 2.2, 1.5, 0, 'light'); part(ctx, 'glow', 'halo', '#1f7f94', x - e * 1.6, h + .06, z, 4.2, 4.2, 1, 'halo', 0, 0, -Math.PI / 2); } }
+      for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { const x = c[0] + e * 10.1, z = c[1] - 7 + i * 3.6; box('window', '#3fb8c8', x - e * .06, h + 1.55, z, .1, 2.1, 1.5, 0, 'light'); for (const f of [-.85, .85]) box('stone', C.kerb, x - e * .05, h + 1.55, z + f, .2, 2.4, .2); box('stone', C.wallTop, x - e * .05, h + 2.72, z, .24, .2, 1.95); part(ctx, 'glow', 'halo', '#1f7f94', x - e * 1.6, h + .06, z, 4.2, 4.2, 1, 'halo', 0, 0, -Math.PI / 2); } }
     // 10 each pile of coins on its own tile
-    for (const p of M.piles) { const [x, z] = at('unpaid', ...p), h = y(x, z); box('tile', C.dark, x, h + .015, z, 1.3, .03, 1.3); box('tile', C.mid, x, h + .03, z, 1.1, .03, 1.1); }
+    for (const p of M.piles) { const [x, z] = at('unpaid', ...p), h = y(x, z); box('tile', C.dark, x, h + .015, z, 1.3, .03, 1.3); box('tile', C.slab, x, h + .03, z, 1.1, .03, 1.1); }
     // 11 the room behind the great door: only a dark shape, until somebody lives there
     { const r = L.by.end; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283; part(ctx, 'stone', 'pillar', C.kerb, r.c[0] + Math.sin(a) * 12.5, r.y + 2, r.c[1] + Math.cos(a) * 12.5, .8, 4, .8, 'edged'); } part(ctx, 'stone', 'disc', C.dark, ...[r.c[0], r.y + .06, r.c[1]], 5, .05, 5, 'stone'); }
     // the crypt and the air pocket

@@ -34,10 +34,11 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
     if (!realDoor) greatDoor(P.door);
   }
   // the great door in gray: too big for anyone you have met, and no handle
+  let leaves = null;
   function greatDoor(g) {
-    const o = new T.Group(); o.position.set(g.x, groundY(g.x, g.z), g.z); o.rotation.y = Math.atan2(-g.ux, -g.uz); scene.add(o); const s = toon(C.wall), d = toon(C.dark);
-    for (const e of [-1, 1]) { add(new T.BoxGeometry(1.3, 5.6, 1.5), s, e * 3.5, 2.8, 0, o); add(new T.BoxGeometry(2.8, 4.9, .4), toon(C.side), e * 1.42, 2.45, 0, o); for (let i = 0; i < 3; i++) add(new T.BoxGeometry(2.6, .16, .1), d, e * 1.42, 1 + i * 1.5, .24, o); add(new T.SphereGeometry(.3, 12, 8), light('#7fe0cf'), e * 1.42, 3.3, .2, o).scale.set(1, .5, .4); }
-    add(new T.BoxGeometry(8.6, 1.1, 1.7), toon(C.wallTop), 0, 5.9, 0, o); add(new T.BoxGeometry(.07, 4.9, .44), d, 0, 2.45, 0, o); add(bellG, mats.bell, 0, 7.2, 0, o).scale.setScalar(1);
+    const o = new T.Group(); leaves = new T.Group(); o.add(leaves); o.position.set(g.x, groundY(g.x, g.z), g.z); o.rotation.y = Math.atan2(-g.ux, -g.uz); scene.add(o); const s = toon(C.wall), d = toon(C.dark);
+    for (const e of [-1, 1]) { add(new T.BoxGeometry(1.3, 5.6, 1.5), s, e * 3.5, 2.8, 0, o); add(new T.BoxGeometry(2.8, 4.9, .4), toon(C.side), e * 1.42, 2.45, 0, leaves); for (let i = 0; i < 3; i++) add(new T.BoxGeometry(2.6, .16, .1), d, e * 1.42, 1 + i * 1.5, .24, leaves); add(new T.SphereGeometry(.3, 12, 8), light('#7fe0cf'), e * 1.42, 3.3, .2, leaves).scale.set(1, .5, .4); }
+    add(new T.BoxGeometry(8.6, 1.1, 1.7), toon(C.wallTop), 0, 5.9, 0, o); add(new T.BoxGeometry(.07, 4.9, .44), d, 0, 2.45, 0, leaves); add(bellG, mats.bell, 0, 7.2, 0, o).scale.setScalar(1);
   }
   function flag(name, v, quiet) {
     const [what, n] = name.split(':');
@@ -54,6 +55,7 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
       basins.forEach((b, i) => { b.o.position.y = i ? w.east : w.west; b.o.visible = b.o.position.y > .02; b.m.uniforms.t.value = t; }); tower.o.position.y = w.up; tower.o.visible = w.up > .02; tower.m.uniforms.t.value = t;
       for (const r of ropes) { r.y += ((r.pulled ? -1 : 0) - r.y) * Math.min(1, dt * 5); r.g.position.y = groundY(r.x, r.z) + r.y * .5; r.drops.forEach((d, i) => { const k = (t * (wetUp ? 1.4 : .7) + i / 3) % 1; d.position.y = 2.6 * (1 - k * k); d.visible = !r.pulled && (wetUp || i === 0); }); if (r.drops.length) r.pool.material.opacity = r.pulled ? .1 : wetUp ? .8 : .4; }
       for (const set of [bells.sand, bells.bells]) for (const b of set) { b.t += dt; const k = Math.max(0, 1 - b.t / 1.3); b.glow.material.opacity = k * .9; b.up.material.opacity = k * .8; b.g.rotation.z = Math.sin(b.t * 14) * .3 * k; }
+      if (leaves) { const y = S.open.final && S.st[L.by.end.i] !== 'active' ? -5.4 : 0; leaves.position.y += Math.sign(y - leaves.position.y) * Math.min(Math.abs(y - leaves.position.y), dt * 3); }
       slideTo = S.open.altar ? 1 : 0; slid += (slideTo - slid) * Math.min(1, dt * 1.4); altar.position.x = L.by.chapel.c[0] + slid * 5.6;
     },
   };

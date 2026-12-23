@@ -23,7 +23,7 @@ export function playMap(game) {
   const { G, st, player, enemies } = game, P = new URLSearchParams(location.search), hyp = Math.hypot, book = () => map.test ? { open: [], secrets: [] } : mapBook(G.hero, map.id);
   ZONE.size = 400;   // the portal home may open anywhere on the map (js/travel.js keeps it inside the zone's size)
   const looks = createMapLooks({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, sfx, gateLook: map.gates, sea: map.tide });
-  const splashCol = new T.Color(.5, 1.6, 1.7), realDoor = game.bossScene.on, visit2 = P.get('visit') === '2';
+  const splashCol = new T.Color(.5, 1.6, 1.7), first = { boss: ZONE.boss, spawn: ZONE.bossSpawn, end: ZONE.lastSpawn, gone: false }, realDoor = game.bossScene.on, visit2 = P.get('visit') === '2';
   const say = t => { game.toast(t); if (coop.on) coop.tell('room', 'say', t); };
   // a point both can walk to near (x, z), off every solid thing
   const hooks = {
@@ -37,9 +37,12 @@ export function playMap(game) {
     remove(e) { game.clearAim(e); game.poof(e.g.position.x, e.g.position.z, .6); e.dead = .001; e.left = true; },
     clearAim: e => game.clearAim(e), updAim: e => game.updAim(e), fire: e => game.fireArrow(e), aim: (e, h) => game.startAim(e, h), mayStart: e => game.mayStart(e),
     splash(x, z) { game.burst(x, groundY(x, z) + .4, z, splashCol, 9); }, foes: () => enemies, damage: (e, d) => game.damageEnemy(e, d, null, 0, 0, true),
-    spawnBoss() { if (!G.boss && !coop.guest) game.spawnBoss(); },
+    spawnBoss(r) { if (G.boss || coop.guest) return; if (r.def.last) startLast(r); else game.spawnBoss(); },
+    nextBoss(last) { if (last !== first.gone) { first.gone = last; ZONE.boss = last ? map.last.boss : first.boss; ZONE.bossSpawn = last ? first.end : first.spawn; } },
+    door: realDoor ? { near: h => game.bossScene.near(h), outside: () => game.bossScene.outside(), yaw: () => game.bossScene.yaw(), ready: on => game.bossScene.ready(on), hide: () => game.bossScene.hide(), open: f => game.bossScene.openDoor(f) } : null,
+    coin(v) { G.run.coin = v; },   // a coin lies in the stone hand: the one behind the great door will know
     treasure: (r, x, z) => game.runTreasure(r.def.loot || {}, x, z),
-    teleport(x, z, yaw) { const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = false; st.target = null; },
+    teleport(x, z, yaw) { const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); if (hyp(ox, oz) > 24) camera.position.copy(game.gameCam().pos); else { camera.position.x = x + ox; camera.position.z = z + oz; } G.moving = false; st.target = null; },
     gold: () => st.gold, pay(n) { st.gold = Math.max(0, st.gold - n); $('gold').textContent = st.gold + ' gold'; G.saveSoon = true; }, pile(x, z) { for (let i = 0; i < 4; i++) game.dropGold(x + (i % 2 - .5) * .6, z + (i > 1 ? .4 : -.4), 5); },
     potions(x, z) { game.runTreasure({ gold: [30, 50], coins: 6, potions: 2 }, x, z); },
     dye(id, text) { const fresh = G.hero && unlockDye(G.hero, id); game.toast(fresh ? `${text} New dye: ${DYES[id].name}` : text); sfx('rareDrop'); G.saveSoon = true; },
@@ -48,6 +51,8 @@ export function playMap(game) {
     home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
     flooded: () => { const b = G.boss; return !!b && !b.dead && b.type === 'captain' && game.BRAINS.captain.props.inFlood(player.position.x, player.position.z); }, slow: () => BOSS_KITS.captain.flood.playerSpeed,
   };
+  // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)
+  function startLast() { hooks.nextBoss(true); game.spawnBoss(); }
   const keep = map.rules === 'keep' ? createKeepLooks({ scene, layout, groundY, burst: game.burst, realDoor }) : null;
   const d = createMapDirector({ map, layout, hooks, looks, colliders: circles, rng, seed, makeRules: keep ? D => keepRules(D, keep, seed) : null });
   // js/game/start.js calls looks.update on both browsers, every frame, also while a hero is down

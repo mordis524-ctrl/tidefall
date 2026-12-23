@@ -16,9 +16,11 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   let S = null, last = null, live = false, lastGood = null, wait = 0, wave = -1, queue = [], spawnT = 0, waves = [], groups = [], bossT = -1, told = '', named = -1, nameT = 0, gateOpen = [], lostT = new Map(), heroRoom = 0, farT = 0;
   const parentOf = i => rooms[i].def.parent ? by[rooms[i].def.parent].i : i;
   const tide = map.tide ? createTide(map.tide, layout.floorAt, (x, z) => { const r = layout.roomAt(x, z); return r?.def.dry ? rules.level?.(r, x, z) ?? -9 : null; }) : null;
-  const G = { get S() { return S; }, map, layout, party, me, hooks, looks, tide, colliders, host, say, by,
+  const G = { get S() { return S; }, map, layout, party, me, hooks, looks, tide, colliders, host, say, by, last: () => end,
     set(name, v = 1) { S.flags[name] = v; }, get: name => S.flags[name], open(id) { S.open[id] = 1; }, alive: i => hooks.foes().filter(e => !e.dead && e.place === i), spawn: (...a) => spawn(...a), clear: i => clear(i), waves: () => ({ wave, queued: queue.length, left: waves.length - 1 - wave }), time: hooks.time };
   const rules = makeRules ? makeRules(G) : {};
+  // THE LAST FIGHT: only a map with somebody in `last` (js/data/dungeons/) has one. Its door opens when rules say S.open[<the way>] = 1
+  const end = rooms.find(r => r.def.last) || null, endWay = end && paths.find(p => p.to === end.i && p.def.opens === 'final'), D = end ? hooks.door : null; let coming = false;
   const foes = createMapFoes({ layout, game: { party, time: hooks.time, clearAim: hooks.clearAim, updAim: hooks.updAim, fire: hooks.fire, aim: hooks.aim, mayStart: hooks.mayStart, remove: hooks.remove, sprung: e => { hooks.splash(e.g.position.x, e.g.position.z); rules.sprung?.(e.mapSlot.k); },
     make: (type, x, z, o) => { hooks.setWave(o.level); const e = hooks.make(type, x, z, o); if (e) e.place = o.room; return e; } } });
 
@@ -26,6 +28,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   const circles = gates.map(g => { const out = []; for (let s = -g.w / 2 - .5; s <= g.w / 2 + .51; s += .6) out.push({ x: g.x + g.nx * s, z: g.z + g.nz * s, r: .5 }); return out; });
   const unlocked = p => !p.def.opens || !!S.open[p.id];
   const locked = p => [p.from, p.to].some(i => rooms[i].def.lock && S.st[i] === 'active');
+  const byDoor = p => !!D && p === endWay;   // the real boss door: nobody walks through it, its scene takes you in
   const passable = p => p.gate == null || gateOpen[p.gate] !== false;
   function setGate(k, open, quiet) {
     if (gateOpen[k] === open) return; const first = gateOpen[k] === undefined; gateOpen[k] = open;
@@ -36,7 +39,9 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   // ---------- showing S ----------
   function show(quiet) {
     const was = last; last = copy(S);
-    for (const g of gates) setGate(g.k, unlocked(g.path) && !locked(g.path) && !rules.shut?.(g.path.id, S), quiet);
+    for (const g of gates) setGate(g.k, unlocked(g.path) && !locked(g.path) && !byDoor(g.path) && !rules.shut?.(g.path.id, S), quiet);
+    if (D) { const inside = S.st[end.i] !== 'ahead'; looks.hideGate(endWay.gate, !inside); if (inside) D.hide(); else if (!S.flags.door) D.ready(!!S.open[endWay.id]); }
+    if (end) hooks.nextBoss(!!S.flags.mini);
     looks.ways(p => unlocked(p) && !locked(p) && !p.secret, S);
     if (!was || quiet) { for (const k in S.flags) rules.flag?.(k, S.flags[k], true); chests(true); progress(); return; }
     for (const i in S.st) if (S.st[i] !== was.st[i]) {
@@ -44,11 +49,15 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
       else if (S.st[i] === 'cleared' && r.def.lock && !r.def.boss) hooks.banner('Room cleared', '', 1.6);
     }
     for (const p of paths) if (S.open[p.id] && !was.open[p.id]) { if (say[p.id]) hooks.toast(say[p.id]); if (p.def.keep) hooks.keep(p.id); }
+    if (D && S.flags.door && !was.flags.door) openEnd();
     if (S.tide !== was.tide) rules.tide?.(S.tide, was.tide);
     for (const k in S.flags) if (JSON.stringify(S.flags[k]) !== JSON.stringify(was.flags[k])) { rules.flag?.(k, S.flags[k], false); if (k.startsWith('chest:')) openChest(k.slice(6)); }
     if (S.cur !== was.cur || S.st.join() !== was.st.join()) progress();
   }
-  function progress() { looks.progress(S.cur, shown.map(r => S.st[r.i] === 'cleared' ? 'cleared' : 'ahead'), shown.map(r => r.type)); hooks.hud(rooms[S.cur].def.boss ? 'Boss' : `Room ${S.cur + 1} / ${shown.length}`); }
+  function progress() { looks.progress(S.cur, shown.map(r => S.st[r.i] === 'cleared' ? 'cleared' : 'ahead'), shown.map(r => r.type)); hooks.hud(rooms[S.cur].def.boss ? 'Boss' : `Room ${S.cur + 1} / ${shown.length - 1}`); }
+  // The real door (js/game/bossScene.js): hands on it, it swings open, black, and you stand inside. Both browsers play it for themselves.
+  function openEnd() { if (coming) return; coming = true; D.open(() => { coming = false; putIn(); if (host()) { activate(end.i); bossT = .02; commit(); } }); }
+  function putIn() { const g = gates[endWay.gate], p = endWay.at(Math.min(endWay.length, endWay.sb + 2.5)); lastGood = null; hooks.teleport(p.x, p.z, Math.atan2(g.ux, g.uz)); }
   function commit() { const now = JSON.stringify(S); if (now === told) return; told = now; show(false); hooks.tell('map', S); }
 
   // ---------- chests: one per room that has `chest`, and what the room's rules add ----------
@@ -91,10 +100,12 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
     }
     const act = rooms.findIndex((r, i) => S.st[i] === 'active');
     if (act < 0 && all.length) S.cur = parentOf(heroRoom); else if (act >= 0) S.cur = parentOf(act);
+    // everybody stands at the last door, and it is open to them
+    if (D && S.open[endWay.id] && S.st[end.i] === 'ahead' && !S.flags.door && all.length) { const here = all.filter(h => D.near(h)); if (here.length === all.length && !hooks.hold?.(here)) S.flags.door = 1; else if (here.length) hooks.waiting?.(here, dt); }
     // its waves
     if (act >= 0) {
       const r = rooms[act], mine = hooks.foes().filter(e => !e.dead && (e.place ??= act) === act);
-      if (r.def.boss) { if (bossT > 0 && (bossT -= dt) <= 0) hooks.spawnBoss(); }
+      if (r.def.boss) { if (bossT > 0 && (bossT -= dt) <= 0) hooks.spawnBoss(r); }
       else if (wait > 0) { if ((wait -= dt) <= 0) nextWave(act); }
       else if (queue.length) { if ((spawnT -= dt) <= 0) { spawn(act, queue.shift()); spawnT = .32; } }
       else if (mine.length <= 1 && wave + 1 < waves.length) { nextWave(act); hooks.say(`Wave ${wave + 1} of ${waves.length}`); }
@@ -133,7 +144,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   function shutOut(x, z) { if (!S) return false; const a = layout.sideOf(me().x, me().z), b = layout.sideOf(x, z); return a >= 0 && b >= 0 && a !== b && !layout.reach(a, passable).has(b); }
 
   // ---------- starting, and starting a room again ----------
-  function putAt(i) { const e = layout.entry(i); lastGood = null; hooks.teleport(e.x, e.z, e.yaw); }
+  function putAt(i) { const [ox, oz] = D && i === end.i ? D.outside() : [], e = ox === undefined ? layout.entry(i) : { x: ox, z: oz, yaw: D.yaw() }; lastGood = null; hooks.teleport(e.x, e.z, e.yaw); }
   function local() { wait = 0; wave = -1; queue = []; bossT = -1; lostT = new Map(); named = -1; }
   function fresh(i) {
     S = { cur: parentOf(i), st: rooms.map(() => 'ahead'), open: {}, tide: null, flags: {}, seed }; for (const id of hooks.kept()) if (paths.some(p => p.id === id && p.def.keep)) S.open[id] = 1;
@@ -144,7 +155,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
     // who is where today: the run's seed decides, so both players and a restart agree
     const r = mulberry(seed * 13 + 5); groups = []; for (const R of rooms) for (const entry of R.def.groups || []) { const def = Array.isArray(entry) ? entry[Math.floor(r() * entry.length)] : entry; groups.push(groupOf(R, def, r)); }
     const lead = groups.filter(g => g.def.job === 'camp' || g.def.job === 'guard'); if (lead.length) { const g = lead[Math.floor(r() * lead.length)]; g.left[0].elite = true; }
-    last = null; told = ''; local(); looks.reset(); if (gateOpen.length) gateOpen = gateOpen.map(() => undefined); rules.reset?.(S); live = true; show(true); putAt(i);
+    last = null; told = ''; local(); coming = false; looks.reset(); if (gateOpen.length) gateOpen = gateOpen.map(() => undefined); rules.reset?.(S); live = true; show(true); putAt(i); if (!host()) last = null;   // the friend's first news from the host is how things are, not what just happened
     if (i === 0) { const e = layout.entry(0); looks.arrive(e.x, e.z); hooks.banner(map.name, '', 2); named = 0; }
     if (host()) { told = JSON.stringify(S); hooks.tell('map', S); }
   }
@@ -157,7 +168,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   function retry(i) {
     if (S.st[i] === 'active') S.st[i] = 'ahead'; for (const r of rooms) if (S.st[r.i] === 'active') S.st[r.i] = 'ahead';
     for (const g of groups) { g.foes = []; g.placed = g.awake = false; }
-    local(); rules.again?.(S); if (tide && S.tide) tide.start(S, 10); show(true); putAt(i); if (host()) commit();
+    coming = false; delete S.flags.door; local(); rules.again?.(S); if (tide && S.tide) tide.start(S, 10); show(true); putAt(i); if (host()) { told = ''; commit(); }
   }
   function start(i = 0, o = {}) {
     if (live && (o.wait || (i > 0 && i === S.cur) || o.keep)) { retry(o.wait ? S.cur : i); return; }
@@ -170,10 +181,10 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
     follow(what, v) { if (what === 'map') { if (!live) return; S = copy(v); show(!last); } else if (what === 'say') hooks.toast(v); },
     tellAll() { hooks.tell('map', S); },
     // the mini-boss fell (js/game/bossFight.js). True = the dungeon goes on
-    mini() { const i = rooms.findIndex(r => r.def.boss); if (i < 0) return false; if (host()) { S.flags.mini = 1; clear(i); commit(); } return true; },
+    mini() { const i = rooms.findIndex(r => r.def.boss); if (i < 0) return false; if (end && S.st[end.i] !== 'ahead') { if (host()) { clear(end.i); commit(); } return false; } if (host()) { S.flags.mini = 1; clear(i); commit(); } return true; },
     won() {},
-    moveScale: () => rules.moveScale?.(me()) ?? 1, look: (...a) => rules.look?.(...a),
-    info: () => { const c = S && boxes().filter(r => !S.flags['chest:' + r.id]).map(r => ({ x: r.c[0] + r.def.chest[0], z: r.c[1] + r.def.chest[1], open: false })).sort((a, b) => hyp(a.x - me().x, a.z - me().z) - hyp(b.x - me().x, b.z - me().z))[0]; return { cur: S?.cur ?? 0, type: rooms[S?.cur ?? 0].type, state: S ? shown.map(r => S.st[r.i]) : [], gates: [...gateOpen], wave, queued: queue.length, chest: c || null, S }; },
+    last: () => end, moveScale: () => rules.moveScale?.(me()) ?? 1, look: (...a) => rules.look?.(...a),
+    info: () => { const c = S && boxes().filter(r => !S.flags['chest:' + r.id]).map(r => ({ x: r.c[0] + r.def.chest[0], z: r.c[1] + r.def.chest[1], open: false })).sort((a, b) => hyp(a.x - me().x, a.z - me().z) - hyp(b.x - me().x, b.z - me().z))[0]; return { cur: S?.cur ?? 0, type: rooms[S?.cur ?? 0].type, state: S ? shown.map(r => r.i === S.cur && S.st.includes('active') ? 'active' : S.st[r.i]) : [], gates: [...gateOpen], wave, queued: queue.length, chest: c || null, S }; },
     passable, rules,
   };
 }
