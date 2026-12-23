@@ -70,8 +70,8 @@ body #title:after{display:none}
 #create .dragHint{font:700 var(--body) Nunito;opacity:1;background:#261636bb;padding:6px 18px;border-radius:18px}
 #create .two{grid-template-columns:1fr 1fr}
 #create #cGo{flex:2}
-#cHair button{font-size:20px;border-color:#764930}
-#cHair button.on{box-shadow:0 0 0 4px #217469}
+#cHair button,#cHair2 button{font-size:20px;border-color:#764930}
+#cHair button.on,#cHair2 button.on{box-shadow:0 0 0 4px #217469}
 #classPick .panel{width:min(94vw,1560px)}
 #classPick #cClass{margin:0;gap:12px;grid-template-columns:.86fr 1fr 1fr}
 #classPick #cClass button.cl{background:#fff1cead;border:2px solid #c39c6d;border-radius:16px;padding:12px;opacity:1;font:400 var(--body)/1.18 Nunito;color:#492d38;text-shadow:none;gap:4px}

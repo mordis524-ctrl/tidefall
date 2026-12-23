@@ -7,13 +7,14 @@ import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 // shows on the hero. Those files stay for reference only.
 import * as THREE from 'three';
 import { idleArms } from './looks/idleArms.js';
-import { MODELS, spawnModel } from './models.js';
+import { MODELS, needModel, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
-import { GRIPS, rad, fistFor, offFistFor } from './data/grips.js';
+import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
+const NO_POSE = {};
 export const HAIR_COLORS = [null, '#2b1d16', '#5a3418', '#c2552a', '#e8c06a', '#f2efe6', '#3a6fd8', '#c04fd0'];
 
 export function createHero(player) {
@@ -50,6 +51,8 @@ export function createHero(player) {
     const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
     equipWeapon(body, w, 'Right');
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
+    hero.pair = !WEAPONS[hero.gear?.off] && MODELS[hero.key].pair === typeOf(w) ? w : null;   // the Rogue holds her dagger in both hands
+    if (hero.pair) equipWeapon(body, w, 'Left');
   }
   // Hair color and dye: every skinned mesh gets its own material patched for this look (cached, js/looks/dye.js).
   function paint() {
@@ -65,6 +68,7 @@ export function createHero(player) {
     const look = hero.look;
     const key = MODELS[look.model] ? look.model : 'heroM';
     const def = MODELS[key];
+    needModel(key);
     if (!def || def.failed) { oldHero(true); hero.fallback = true; return true; }   // no model file: fall back to the code-built hero
     if (!def.ready || !dyeReady(key)) return false;   // wait for the model and its dye map (if it has one)
     if (hero.mdl && hero.key === key) { paint(); return true; }   // same body: only the hair or dye changed
@@ -89,7 +93,7 @@ export function createHero(player) {
   }
 
   return {
-    // look = { model: MODELS key of the class form (js/data/classLines.js), hair: '#hex' | null,
+    // look = { model: MODELS key of the class form (js/data/classLines.js), hair: '#hex' | null, hair2: second hair color,
     //          dye: { main, trim, metal } dye ids (js/data/dyes.js) or null, weapon: class weapon id, caster: bool }
     setLook(look) {
       hero.look = { model: 'heroM', hair: null, dye: null, ...look };
@@ -115,7 +119,7 @@ export function createHero(player) {
       const dur = spec[1] || seconds || A.getClip().duration;
       if (hero.oneShot && hero.oneShot.A !== A) hero.oneShot.A.stop();
       A.reset(); A.setEffectiveTimeScale(A.getClip().duration / dur); A.setEffectiveWeight(1); A.play();
-      hero.oneShot = { A, t: dur };
+      hero.oneShot = { A, t: dur, fresh: true };
     },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor).
     // gear.armor is ignored: armor never changes the hero's body.
@@ -134,7 +138,8 @@ export function createHero(player) {
       // start a sword slash when the attack timer starts (swing jumps up from zero)
       const caster = !!hero.look?.caster && !MODELS[hero.key]?.spellClips;   // a model with its own spell casts plays them instead of the staff raise
       if (caster && swing > hero.swingPrev + .1) hero.castT = GRIPS.cast.seconds;   // casters raise the staff instead of slashing
-      if (!caster && swing > hero.swingPrev + .1 && A.slash) { A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
+      const own = !!MODELS[hero.key]?.ownHold, fresh = own && hero.oneShot?.fresh; if (hero.oneShot) hero.oneShot.fresh = false;   // an ability with its own move doesn't also swing
+      if (!caster && swing > hero.swingPrev + .1 && A.slash && !fresh) { if (own) { if (hero.oneShot) hero.oneShot.t = 0; hero.weights.run *= .3; hero.weights.idle *= .3; } A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;
@@ -156,7 +161,7 @@ export function createHero(player) {
         if (!A.idle) { A.run.setEffectiveWeight(1); A.run.paused = !walking && !spin; if (!walking) A.run.time = .1; }   // no idle clip yet: stand on a run frame
         A.run.setEffectiveTimeScale(walking ? speed : 1);
       }
-      if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => POSES.hero); hero.poser.root = mdl.body; }
+      if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => MODELS[hero.key]?.ownHold ? NO_POSE : POSES.hero); hero.poser.root = mdl.body; }
       hero.poser.before();   // undo last frame's Pose Editor corrections (js/data/poses.js)
       mdl.mixer.update(hero.paused ? 0 : dt);   // paused (Grip Editor): hold the current frame, but keep re-posing it
       if (A.idle) idleArms(mdl.body, hero.weights.idle - (A.slash?.getEffectiveWeight() || 0));   // lower Idle_4's half-raised arms
@@ -164,7 +169,7 @@ export function createHero(player) {
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
       hero.fist?.apply(fistFor(wId, hero.key));
       const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
-      if (offFist) hero.fistL?.apply(offFist);
+      if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
       if (caster) pose(mdl.body, dt);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
       hero.poser.after();    // Pose Editor corrections on top of everything

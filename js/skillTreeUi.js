@@ -12,8 +12,12 @@ import { nodeState, passivesFor, tree } from './skillTree.js';
 import { values } from './skills.js';
 import { lineOf, formOf, LINE_RULES } from './data/classLines.js';
 import { nextStep } from './looks/heroLooks.js';
+import { GLASS } from './hud/glassTide.js';
 import { keyLabel } from './controls/scheme.js';   // WASD: key names of the chosen mode
 
+// Glass Tide spreads the same tree over the whole width, with bigger crystals: z = size, view = the SVG's window, cols = the four
+// branches, fork / tip = half the gap between two Awakenings / Apexes.
+const L = GLASS ? { z: 1.3, view: '-300 -14 1800 782', cols: [-70, 300, 900, 1270], fork: 98, tip: 104, leaf: 70 } : { z: 1, view: '0 0 1200 760', cols: [150, 410, 790, 1050], fork: 64, tip: 74, leaf: 50 };
 const NS = 'http://www.w3.org/2000/svg';
 const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.append(e); return e; };
 // plain words for ability numbers (shown in the bubble)
@@ -37,7 +41,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
   wrap.style.setProperty('--c', col.c); wrap.style.setProperty('--c2', col.c2);
   const form = formOf(h), cline = lineOf(h.cls);
   wrap.innerHTML = `<header class="stHead"><h2>Skills</h2><div class="stPts"><b>${p.points}</b> ${p.points === 1 ? 'point' : 'points'} to spend</div></header>
-    <div class="stStage"><svg class="stSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" aria-label="Skill tree"></svg><div class="stBubble hide" role="tooltip"></div></div>
+    <div class="stStage"><svg class="stSvg" viewBox="${L.view}" preserveAspectRatio="xMidYMid meet" aria-label="Skill tree"></svg><div class="stBubble hide" role="tooltip"></div></div>
     <footer class="stFoot"><p class="stHint"><b>Double-click</b> a crystal to learn it. <b>Right-click</b> to take it back${town ? '.' : ' (in town).'}</p>
     <p class="stClass">${classNote(h, form, cline)}</p><button type="button" class="stAll"${town ? '' : ' disabled'}>Take back all</button></footer>`;
   box.append(wrap);
@@ -45,7 +49,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
   wrap.querySelector('.stAll').onclick = () => act('backAll');
 
   // ---------- layout (viewBox 1200 x 760): trunk at x 600, abilities on four branches, the ultimate as the crown ----------
-  const TX = 600, keys = ['Q', 'W', 'E', 'S'].filter(k => slots[k]), cols = [150, 410, 790, 1050], baseY = [600, 575, 575, 600];
+  const TX = 600, keys = ['Q', 'W', 'E', 'S'].filter(k => slots[k]), cols = L.cols, z = L.z, baseY = [600, 575, 575, 600];
   const P = { root: [TX, 712], ult: [TX, 92] }, nodes = [], edges = [];
   keys.forEach((k, i) => {
     const id = slots[k], c = cols[i], by = baseY[i], fy = 395, aw = AWAKENINGS[id], r = p.ranks[id] || 0;
@@ -59,10 +63,10 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     if (!aw) return;   // abilities without Awakenings yet (other classes' kits): ranks only
     edges.push([P[k + 'r3'], P[k + 'f'], t.aw[id] != null]);
     aw.forEach((w, j) => {
-      const ax = c + (j ? 64 : -64);
+      const ax = c + (j ? L.fork : -L.fork);
       nodes.push({ key: k, kind: 'awaken', id, j, at: [ax, 300] });
       edges.push([P[k + 'f'], [ax, 300], t.aw[id] === j]);
-      if (w.apex) { const px = c + (j ? 74 : -74); nodes.push({ key: k, kind: 'apex', id, j, at: [px, 158] }); edges.push([[ax, 300], [px, 158], t.aw[id] === j && !!t.apex[id]]); }
+      if (w.apex) { const px = c + (j ? L.tip : -L.tip); nodes.push({ key: k, kind: 'apex', id, j, at: [px, 158] }); edges.push([[ax, 300], [px, 158], t.aw[id] === j && !!t.apex[id]]); }
     });
   });
   // the ultimate's crown and its rank beads on the trunk
@@ -74,7 +78,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
   // passives: leaves in pairs on the trunk, lowest level at the bottom
   const pass = passivesFor(h), levels = [...new Set(pass.map(x => x.level))].sort((a, b) => a - b);
   pass.forEach(x => { const li = levels.indexOf(x.level), y = [560, 470, 380, 290][li] ?? 290, side = pass.filter(q => q.level === x.level).indexOf(x);
-    nodes.push({ kind: 'passive', id: x.id, def: x, at: [side ? TX + 50 : TX - 50, y], lvlTag: side === 0 ? x.level : null, twig: [TX, y + 22] }); });
+    nodes.push({ kind: 'passive', id: x.id, def: x, at: [side ? TX + L.leaf : TX - L.leaf, y], lvlTag: side === 0 ? x.level : null, twig: [TX, y + 22] }); });
 
   // ---------- drawing ----------
   const defs = el('defs', {}, svg);
@@ -135,31 +139,31 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     const g = el('g', { class: 'stNode', 'data-id': nodeId(n) }, ng);
     const a = ABILITIES[n.id], aw = n.j != null && AWAKENINGS[n.id]?.[n.j];
     if (n.kind === 'base') {
-      gem(g, x, y, 40, true, false); icon(g, x, y, 26, abilityPic(n.id), true);
-      const kw = n.key === 'S' ? 56 : 24, kx = x + 30, ky = y + 22;
+      gem(g, x, y, 40 * z, true, false); icon(g, x, y, 26 * z, abilityPic(n.id), true);
+      const kw = n.key === 'S' ? 56 : 24, kx = x + 30 * z, ky = y + 22 * z;
       el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = keyLabel(n.key);
-      el('text', { x, y: y + 66, class: 'stLbl' }, g).textContent = a.name;
-      el('circle', { cx: x, cy: y, r: 48, class: 'stHit' }, g);
+      el('text', { x, y: y + 66 * z, class: 'stLbl' }, g).textContent = a.name;
+      el('circle', { cx: x, cy: y, r: 48 * z, class: 'stHit' }, g);
     } else if (n.kind === 'ult') {
-      gem(g, x, y, 42, true, false); icon(g, x, y, 26, abilityPic(n.id), true);
-      el('rect', { x: x - 12, y: y - 66, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 51, class: 'stKey' }, g).textContent = 'R';
-      el('text', { x, y: y + 66, class: 'stLbl' }, g).textContent = a.name;
-      el('circle', { cx: x, cy: y, r: 50, class: 'stHit' }, g);
+      gem(g, x, y, 42 * z, true, false); icon(g, x, y, 26 * z, abilityPic(n.id), true);
+      el('rect', { x: x - 12, y: y - 66 * z, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 66 * z + 15, class: 'stKey' }, g).textContent = 'R';
+      el('text', { x, y: y + 66 * z, class: 'stLbl' }, g).textContent = a.name;
+      el('circle', { cx: x, cy: y, r: 50 * z, class: 'stHit' }, g);
     } else if (n.kind === 'rank') {
-      gem(g, x, y, 10, s.own, s.canBuy, 'diamond'); el('circle', { cx: x, cy: y, r: 20, class: 'stHit' }, g);
+      gem(g, x, y, 10 * z, s.own, s.canBuy, 'diamond'); el('circle', { cx: x, cy: y, r: 20 * z, class: 'stHit' }, g);
     } else if (n.kind === 'awaken') {
-      gem(g, x, y, 31, s.own, s.canBuy && !s.swap); icon(g, x, y, 21, aw.icon, s.own);
-      el('text', { x, y: y + 52, class: 'stLbl' + (s.own ? '' : ' dim') }, g).textContent = aw.name;
-      el('circle', { cx: x, cy: y, r: 40, class: 'stHit' }, g);
+      gem(g, x, y, 31 * z, s.own, s.canBuy && !s.swap); icon(g, x, y, 21 * z, aw.icon, s.own);
+      el('text', { x, y: y + 52 * z, class: 'stLbl' + (s.own ? '' : ' dim') }, g).textContent = aw.name;
+      el('circle', { cx: x, cy: y, r: 40 * z, class: 'stHit' }, g);
     } else if (n.kind === 'apex') {
-      bloom(g, x, y, 24, s.own, s.canBuy); icon(g, x, y, 15, aw.apex.icon, s.own);
-      el('text', { x, y: y - 42, class: 'stLbl small' + (s.own ? '' : ' dim') }, g).textContent = aw.apex.name;
-      el('circle', { cx: x, cy: y, r: 38, class: 'stHit' }, g);
+      bloom(g, x, y, 24 * z, s.own, s.canBuy); icon(g, x, y, 15 * z, aw.apex.icon, s.own);
+      el('text', { x, y: y - 42 * z, class: 'stLbl small' + (s.own ? '' : ' dim') }, g).textContent = aw.apex.name;
+      el('circle', { cx: x, cy: y, r: 38 * z, class: 'stHit' }, g);
     } else if (n.kind === 'passive') {
-      gem(g, x, y, 19, s.own, s.canBuy, 'diamond'); icon(g, x, y, 11, n.def.icon, s.own);
-      for (let r = 0; r < 3; r++) el('circle', { cx: x - 9 + r * 9, cy: y + 28, r: 2.8, fill: r < (s.rank || 0) ? col.c : '#ffffff30' }, g);
+      gem(g, x, y, 19 * z, s.own, s.canBuy, 'diamond'); icon(g, x, y, 11 * z, n.def.icon, s.own);
+      for (let r = 0; r < 3; r++) el('circle', { cx: x - 9 + r * 9, cy: y + 28 * z, r: 2.8 * z, fill: r < (s.rank || 0) ? col.c : '#ffffff30' }, g);
       if (n.lvlTag) el('text', { x: TX, y: y - 22, class: 'stLbl small' + (h.lvl < n.lvlTag ? ' dim' : '') }, ng).textContent = 'Lv ' + n.lvlTag;
-      el('circle', { cx: x, cy: y, r: 26, class: 'stHit' }, g);
+      el('circle', { cx: x, cy: y, r: 26 * z, class: 'stHit' }, g);
     }
     wire(g, n);
   }

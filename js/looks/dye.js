@@ -5,7 +5,7 @@
 //    Soft emblems: <name>.emblem.png (white = emblem) puts a clean emblem color back over dyed main cloth.
 //    Rare finishes: metallic (rim shine), shift (slow drift toward hex2), glow (faint self-light).
 //  - HAIR: models with a hair map (assets/models/<name>.hair.png, made by tools/hairmap.py) recolor exactly those
-//    texels: the hair on top of the head, never stubble, brows, eyes or armor. Models without one fall back to the
+//    texels (red = hair, green = a second hair color such as a streak or tips, when the .hair.json has `lum2`): the hair on top of the head, never stubble, brows, eyes or armor. Models without one fall back to the
 //    old guess (dark warm texels near the top of the body, aHead from markHead). Dyed texels are never hair.
 // Rendering only; the hero's dye choice lives in hero.cosmetics.wardrobe (js/looks/heroLooks.js).
 import * as THREE from 'three';
@@ -22,7 +22,7 @@ export function tickDyes(dt) { DYE_TIME.value += dt; }
 // The dye map of a model: { state: 'loading' | 'ready' | 'none', tex, lum: [main, trim, metal] }. Starts loading on first ask.
 export function dyeMap(key) {
   if (maps.has(key)) return maps.get(key);
-  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], hair: null, hairLum: .11, emb: null, embCol: null, embLum: .35 };
+  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], hair: null, hairLum: .11, hairLum2: 0, emb: null, embCol: null, embLum: .35 };
   maps.set(key, entry);
   const url = MODELS[key]?.url;
   if (!url) { entry.state = 'none'; return entry; }
@@ -37,7 +37,7 @@ export function dyeMap(key) {
       }).catch(() => true); })
     .catch(() => false);   // no dye map yet: the model just can't be dyed
   const hair = Promise.all([json(base + '.hair.json'), new THREE.TextureLoader().loadAsync(base + '.hair.png')])
-    .then(([info, tex]) => { entry.hair = raw(tex); entry.hairLum = Math.max(.005, info.lum ?? .11); })
+    .then(([info, tex]) => { entry.hair = raw(tex); entry.hairLum = Math.max(.005, info.lum ?? .11); entry.hairLum2 = info.lum2 || 0; })
     .catch(() => {});      // no hair map: the old top-of-body guess is used
   Promise.all([dye, hair]).then(([ok]) => { entry.state = ok ? 'ready' : 'none'; });
   return entry;
@@ -61,12 +61,13 @@ const cache = new Map();
 const dyeKey = d => ZONES.map(z => d?.[z] || '-').join(',');
 
 // mat = the model's own material; look = { hair: '#hex' | null, dye: { main, trim, metal } }; map = dyeMap(key).
-export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) {
+export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}, map = null) {
   const ids = ZONES.map(z => (DYES[dye?.[z]] ? dye[z] : null));
   const useDye = map?.state === 'ready' && !!mat.map && ids.some(Boolean);
-  const hairMap = hair && mat.map && map?.hair ? map.hair : null;
+  if (!map?.hairLum2) hair2 = null;   // only models with a second hair color
+  const hairMap = (hair || hair2) && mat.map && map?.hair ? map.hair : null;
   const emb = useDye && map.emb ? map.emb : null;
-  const key = mat.uuid + '|' + (hair || '') + (hairMap ? 'M' : '') + '|' + (useDye ? dyeKey(dye) : '') + (emb ? 'E' : '');
+  const key = mat.uuid + '|' + (hair || '') + (hair2 ? '+' + hair2 : '') + (hairMap ? 'M' : '') + '|' + (useDye ? dyeKey(dye) : '') + (emb ? 'E' : '');
   if (cache.has(key)) return cache.get(key);
   const m = mat.clone();
   const col = ids.map(id => new THREE.Color(DYES[id]?.hex || '#ffffff'));
@@ -74,6 +75,7 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
   const fin = f => new THREE.Vector3(...ids.map(id => (DYES[id]?.finish === f ? 1 : 0)));
   const uniforms = {
     uHair: { value: new THREE.Color(hair || '#000000') }, uHairOn: { value: hair ? 1 : 0 },
+    uHair2: { value: new THREE.Color(hair2 || '#000000') }, uHair2On: { value: hair2 ? 1 : 0 }, uHairLum2: { value: map?.hairLum2 || .11 },
     uHairMask: { value: hairMap }, uHairLum: { value: map?.hairLum ?? .11 },
     uMask: { value: useDye ? map.tex : null }, uDyeOn: { value: new THREE.Vector3(...ids.map(id => (id && useDye ? 1 : 0))) },
     uLum: { value: new THREE.Vector3(...(map?.lum || [.2, .2, .2])) },
@@ -88,7 +90,7 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHead;\nvarying float vHead;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHead = aHead;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform vec3 uHair; uniform float uHairOn, uHairLum; varying float vHead; uniform sampler2D uHairMask;
+      uniform vec3 uHair, uHair2; uniform float uHairOn, uHairLum, uHair2On, uHairLum2; varying float vHead; uniform sampler2D uHairMask;
       uniform sampler2D uMask, uEmb; uniform vec3 uEmbCol; uniform float uEmbLum; uniform vec3 uDyeOn, uLum, uC0, uC1, uC2, uD0, uD1, uD2, uShine, uShift, uGlow; uniform float uTime, uFlash;
       vec3 dyeCol = vec3(0.), lookCol = vec3(0.); float dyeAmt = 0., dyeShine = 0., dyeGlow = 0., lookAmt = 0.;
       vec3 dyeZone(vec3 a, vec3 b, float shift, float ratio) {
@@ -110,7 +112,8 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
         }
         float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
         ${hairMap ? `float hw = uHairOn * texture2D(uHairMask, vMapUv).r * (1. - dyeAmt);
-        diffuseColor.rgb = mix(c, uHair * clamp(lum / uHairLum, .3, 2.), hw);`
+        diffuseColor.rgb = mix(c, uHair * clamp(lum / uHairLum, .3, 2.), hw);${hair2 ? `
+        float hw2 = uHair2On * texture2D(uHairMask, vMapUv).g * (1. - dyeAmt); diffuseColor.rgb = mix(diffuseColor.rgb, uHair2 * clamp(lum / uHairLum2, .3, 2.), hw2); hw = max(hw, hw2);` : ''}`
         : `float hw = uHairOn * vHead * smoothstep(.34, .16, lum) * step(diffuseColor.g, diffuseColor.r * 1.02) * (1. - dyeAmt);
         diffuseColor.rgb = mix(c, uHair * clamp(lum / .11, .25, 2.2), hw);`}
         lookCol = diffuseColor.rgb; lookAmt = max(dyeAmt, hw); }`)
@@ -124,6 +127,6 @@ export function lookMaterial(mat, { hair = null, dye = null } = {}, map = null) 
         outgoingLight = mix(outgoingLight, vec3(2.2, 2.1, 1.9) * (.75 + .25 * rim), uFlash); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '') + (emb ? 'E' : '');
+  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '') + (hair2 ? '2' : '') + (emb ? 'E' : '');
   cache.set(key, m); return m;
 }

@@ -19,14 +19,14 @@
 //   path(g, b.T, from, to, inset) = the shape of the tube between two shares, to fill, stroke or clip.
 import { glassBack, glassFront, water } from '../hud/water.js';
 
-export const BOSS_BAR = { w: 1000, h: 66, tube: { x: 500, y: 34, len: 900, half: 18, sag: -7 }, mark: '#ffe9b8', markPast: '#8f86b8' };
+export const BOSS_BAR = { w: 1000, h: 50, tube: { x: 500, y: 26, len: 900, half: 13, sag: -5 }, mark: '#ffe9b8', markPast: '#8f86b8' };
 
 export const BOSS_BARS = {
   // The normal one: Floating Glass Tide, violet water
   tide: {
     id: 'tide', name: 'Glass Tide',
-    colors: { ink: '#07122e', rim: '#e3d2ff', glass: 'rgba(14,14,48,.82)', foam: '#fbf5ff', deep: '#3d1f8f', water: ['#d3b6ff', '#9a66f5', '#5a2fc4'], lost: '#ffd9a0' },
-    draw(g, b) { glassBack(g, b.T, b.C, 4); water(g, b.T, b.hp, b.C, { t: b.t * .7, wave: 2.4 + b.hit * 4, lag: b.lag, still: b.still }); glassFront(g, b.T, b.C, 4); },
+    colors: { ink: '#07122e', rim: '#e3d2ff', glass: 'rgba(14,14,48,.82)', foam: '#fbf5ff', deep: '#3d1f8f', water: ['#d3b6ff', '#9a66f5', '#5a2fc4'], lost: '#e9ddff' },
+    draw(g, b) { glassBack(g, b.T, b.C, 3.5); water(g, b.T, b.hp, b.C, { t: b.t * .7, wave: 1.8 + b.hit * 3, lag: b.lag, still: b.still }); glassFront(g, b.T, b.C, 3.5); },
   },
 };
 // enemy type (js/data/enemies.js) -> skin id. Not listed = the normal one. A boss that borrows another enemy's type (the world

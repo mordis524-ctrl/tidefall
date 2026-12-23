@@ -10,16 +10,29 @@ const crowd=env=>env.enemies.filter(e=>!e.dead&&!e.calm&&!e.valeThink&&!e.def.bo
 export const waits=env=>crowd(env).length>=S.crowd;
 // One bare foot, longer than a cottage door: pressed into the ground, dark and wet inside, the earth pushed up around it.
 function print(left){
-  const c=document.createElement('canvas');c.width=192;c.height=384;const g=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=384;c.height=768;const g=c.getContext('2d');g.scale(2,2);
   if(left){g.translate(192,0);g.scale(-1,1);}
   const foot=()=>{
     g.beginPath();g.moveTo(96,356);g.bezierCurveTo(52,356,54,300,66,262);g.bezierCurveTo(76,226,44,196,40,150);g.bezierCurveTo(38,112,74,96,104,98);
     g.bezierCurveTo(144,100,158,128,152,168);g.bezierCurveTo(146,214,134,240,138,286);g.bezierCurveTo(142,326,132,356,96,356);g.closePath();
     for(const [x,y,r] of [[60,66,25],[95,54,17],[121,62,14],[142,78,12],[156,98,10]]){g.moveTo(x+r,y);g.ellipse(x,y,r,r*1.18,0,0,7);}
   };
-  g.filter='blur(9px)';g.lineJoin='round';g.lineWidth=20;g.strokeStyle='rgba(236,214,160,.17)';foot();g.stroke();
-  g.filter='blur(4px)';g.fillStyle='rgba(26,30,44,.8)';foot();g.fill();
-  g.filter='blur(7px)';g.fillStyle='rgba(84,150,170,.34)';g.beginPath();g.ellipse(94,316,24,24,0,0,7);g.ellipse(98,146,36,28,0,0,7);g.fill();
+  g.lineJoin='round';
+  g.filter='blur(10px)';g.lineWidth=22;g.strokeStyle='rgba(20,30,40,.3)';foot();g.stroke();
+  // the earth that was pushed up: lit on the sun side only
+  g.filter='blur(3px)';g.save();g.translate(left?5:-5,-6);g.lineWidth=7;g.strokeStyle='rgba(255,226,170,.4)';foot();g.stroke();g.restore();
+  g.filter='blur(2px)';g.fillStyle='rgba(34,30,48,.9)';foot();g.fill();
+  // inside: darker at the edge the light can't reach, a paler flat floor
+  g.save();foot();g.clip();g.filter='blur(12px)';g.fillStyle='rgba(92,74,84,.75)';g.beginPath();g.ellipse(104,232,46,132,.06,0,7);g.fill();
+  g.filter='blur(5px)';g.lineWidth=16;g.strokeStyle='rgba(10,10,24,.8)';g.translate(left?-7:7,9);foot();g.stroke();g.restore();
+  // cracks run out from the rim
+  g.filter='none';g.lineCap='round';let q=left?7:3;const rnd=()=>((q=(q*16807)%2147483647)-1)/2147483646;
+  for(let i=0;i<17;i++){
+    const a=i/17*6.283+rnd()*.3;let x=98+Math.cos(a)*58,y=206+Math.sin(a)*150,w=4.2;g.strokeStyle='rgba(24,20,36,.8)';
+    for(let k=0,d=a;k<4;k++){const u=x+Math.cos(d)*(9+rnd()*9),v=y+Math.sin(d)*(9+rnd()*9);g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();x=u;y=v;d+=rnd()*1.3-.65;w*=.62;}
+  }
+  // petals trodden flat
+  for(let i=0;i<34;i++){const x=22+rnd()*150,y=40+rnd()*310;g.save();g.translate(x,y);g.rotate(rnd()*6);g.fillStyle=['#c9567e','#e88aa8','#a63f6b','#f2b9c4'][i%4];g.globalAlpha=.55+rnd()*.35;g.beginPath();g.ellipse(0,0,6+rnd()*4,3+rnd()*2,0,0,7);g.fill();g.restore();}
   const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;return m;
 }
 export function start(env,{random}){

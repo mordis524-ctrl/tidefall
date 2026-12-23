@@ -4,10 +4,10 @@
 //   scene.add(p.root); p.update(dt); p.dispose();
 //   p.ready  false until the model file (and its dye map) has loaded; the puppet builds itself when it can
 import * as THREE from 'three';
-import { MODELS, spawnModel } from '../models.js';
+import { MODELS, needModel, spawnModel } from '../models.js';
 import { idleArms } from './idleArms.js';
 import { WEAPONS, equipWeapon, fistOf } from '../weapons.js';
-import { GRIPS, rad, fistFor } from '../data/grips.js';
+import { GRIPS, rad, fistFor, typeOf } from '../data/grips.js';
 import { dyeMap, dyeReady, markHead, lookMaterial } from './dye.js';
 
 // Casters hold the staff upright at the side (same resting pose as the hero, js/heroModel.js pose()).
@@ -20,10 +20,10 @@ function hold(body) {
 
 export function createPuppet(look) {
   const root = new THREE.Group(); root.name = 'puppet';
-  let mdl = null, fist = null, gone = false;
+  let mdl = null, fist = null, fistL = null, gone = false;
   const key = MODELS[look.model] ? look.model : 'heroM';
   function build() {
-    const def = MODELS[key];
+    const def = MODELS[key]; needModel(key);
     if (gone || mdl || !def?.ready || !dyeReady(key)) return;
     markHead(def);
     mdl = spawnModel(key); if (!mdl) return;
@@ -36,6 +36,7 @@ export function createPuppet(look) {
       const w = WEAPONS[look.weapon] ? look.weapon : 'oathblade';
       equipWeapon(mdl.body, w, 'Right');
       fist = fistOf(mdl.body, 'Right'); if (fist) fist.w = w;
+      if (MODELS[key].pair && MODELS[key].pair === typeOf(w)) { equipWeapon(mdl.body, w, 'Left'); fistL = fistOf(mdl.body, 'Left'); }   // the Rogue's second dagger
     }
     const keep = mdl.acts.idle || mdl.acts.run;   // one clip can sit under two names: never stop the one that plays
     for (const k in mdl.acts) { const a = mdl.acts[k]; if (a === keep) { a.setEffectiveWeight(1); a.play(); } else if (a !== keep) a.stop(); }   // play the idle (other clips off)
@@ -48,8 +49,8 @@ export function createPuppet(look) {
     get ready() { return !!mdl; },
     update(dt) {
       build(); if (!mdl) return;
-      mdl.mixer.update(dt); idleArms(mdl.body, 1); fist?.apply(fistFor(fist.w, key));
-      if (look.caster) hold(mdl.body);
+      mdl.mixer.update(dt); idleArms(mdl.body, 1); fist?.apply(fistFor(fist.w, key)); fistL?.apply(fistFor(fist.w, key));
+      if (look.caster && !MODELS[key].ownHold) hold(mdl.body);
     },
     dispose() { gone = true; root.parent?.remove(root); },
   };

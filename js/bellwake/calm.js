@@ -24,7 +24,7 @@ function begin(e,c){
   e.spd=Math.max(1.15,.75*(e.def.stride||1.6));
 }
 // beat = seconds they stand and look at you first. Seen from far: long enough to see it happen. Hit: they jump up at once.
-function stir(group,beat){
+export function stir(group,beat){
   group.forEach((e,i)=>{
     if(e.dead||!e.calm)return;
     e.calm=null;e.engaged=true;e.face=null;e.spd=e.baseSpd;

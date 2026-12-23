@@ -82,7 +82,8 @@ export function villageLooks({scene,player,circles},s){
   const scraps=letters.map(n=>place(scene,new T.Mesh(carve(o=>{
     o('rod',p.bark,0,.65,0,.079,1.3,.079);
     o('box',p.wood,0,1,0,1.54,.83,.18);
-    o('box',p.light,0,1,.12,1.31,.65,.09);
+    o('box','#c9ab74',0,1,.12,1.31,.65,.09);       // paper, not a lamp: the old cream burned white
+    for(let i=0;i<4;i++)o('box','#5a3d36',i===3?-.2:0,1.21-i*.135,.17,i===3?.6:1,.035,.02);
     o('gem',p.rose,0,1,.18,.19,.22,.07);
     o('gem','+'+p.sun,0,1.92,0,.17,.39,.17);
   }),cloth),...n.at));

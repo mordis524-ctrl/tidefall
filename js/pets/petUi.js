@@ -1,4 +1,6 @@
 import {eggArt} from '../eggArt.js';
+import { GLASS } from '../hud/glassTide.js';
+import { creature } from '../hud/glassBag.js';
 import {icon} from '../ui/icons.js';   // ICONS: hearts and sparkles
 import {askStory} from '../storyDialog.js';
 // The Pets screen (inside the pause menu) and the egg hatch popup. Screens only; the rules are in eggs.js.
@@ -77,7 +79,7 @@ export function createPetUi(hooks) {
       const own=p.owned.find(o=>o.id===id);
 
       return `<div data-rarity="${PET_RARITY[id].toLowerCase()}" class="petCard ${own ? (id===selected?'active':''):'locked'}">
-        <img src="${thumb(id)}" alt="">${own?`<button data-id="${id}">${PETS[id]?.name||'Raven'}</button>`:''}<small></small></div>`;
+        <img src="${GLASS ? creature(id) : thumb(id)}" alt="">${own?`<button data-id="${id}">${PETS[id]?.name||'Raven'}</button>`:''}<small></small></div>`;
     }).join('');
     box.innerHTML=`<div class="petEggRow">${eggs}</div><div class="petGrid">${cards}</div>`;
     PET_ORDER.forEach((id,i)=>{
