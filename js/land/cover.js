@@ -37,7 +37,7 @@ export function createCover({ land, H, root }) {
     sh.vertexShader = 'attribute vec2 what; uniform float nTime; uniform vec3 nHero; varying vec2 vTuft; varying float vShade,vLit;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec3 at=instanceMatrix[3].xyz; float w=sin(nTime*1.6+at.x*.5+at.z*.35)+.4*sin(nTime*3.3+at.x*2.); transformed.x+=position.y*.10*w; vec2 off=at.xz-nHero.xz; float near=smoothstep(1.1,.35,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.55*position.y; transformed.y*=1.-.45*near;
         vTuft=(vec2(mod(what.x,4.),1.-floor(what.x/4.))+vec2(uv.x,uv.y))*vec2(.25,.5); vShade=uv.y; vLit=what.y; }`);
-    sh.fragmentShader = 'uniform vec3 nLeaf; varying vec2 vTuft; varying float vShade,vLit;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 t=texture2D(map,vTuft); if(t.a<.45) discard; diffuseColor.rgb=t.rgb*(.42+.72*vShade)*vLit;').replace('#include <opaque_fragment>', 'outgoingLight*=nLeaf*1.05;\n#include <opaque_fragment>');
+    sh.fragmentShader = 'uniform vec3 nLeaf; varying vec2 vTuft; varying float vShade,vLit;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 t=texture2D(map,vTuft); if(t.a<.45) discard; diffuseColor.rgb=t.rgb*(.56+.78*vShade)*vLit;').replace('#include <opaque_fragment>', 'outgoingLight*=nLeaf*1.05;\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'tf-cover';
   const mesh = new THREE.InstancedMesh(geo, mat, MOST); mesh.frustumCulled = false; mesh.count = 0; mesh.userData.painted = true; mesh.name = 'cover'; root.add(mesh);

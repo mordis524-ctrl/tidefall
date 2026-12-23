@@ -40,10 +40,10 @@ const rock = () => rockTex ??= canvas(256, 256, (g, w) => {
   }
 });
 export const masonry = () => stoneTex ??= meters(canvas(512, 512, (g, w) => {
-  g.fillStyle = '#8d6f5c'; g.fillRect(0, 0, w, w); const rows = 12, h = w / rows;
+  g.fillStyle = '#5e4450'; g.fillRect(0, 0, w, w); const rows = 12, h = w / rows;
   for (let r = 0; r < rows; r++) { let x = -roll(r, 7) * 40, k = 0; const first = x; while (x < w + first) {
     let u = 38 + 46 * roll(r, k, 1); if (w + first - x - u < 34) u = w + first - x;
-    for (const q of [0, w]) { const a = x + q, b = r * h; g.fillStyle = ['#e2c09a', '#d2a981', '#ecd0aa', '#c79b79', '#dbb58d', '#d7a890'][(roll(r, k, 2) * 6) | 0]; g.beginPath(); g.roundRect(a + 2, b + 2, u - 4, h - 4, 6); g.fill();
+    for (const q of [0, w]) { const a = x + q, b = r * h; g.fillStyle = ['#e2bd98', '#c99c7c', '#f0d2ae', '#b98a74', '#d8ae8a', '#d09a88'][(roll(r, k, 2) * 6) | 0]; g.beginPath(); g.roundRect(a + 2, b + 2, u - 4, h - 4, 6); g.fill();
       g.fillStyle = 'rgba(255,244,214,.34)'; g.beginPath(); g.roundRect(a + 5, b + 4, u - 12, h * .24, 4); g.fill(); g.fillStyle = 'rgba(92,48,74,.2)'; g.beginPath(); g.roundRect(a + 4, b + h * .72, u - 8, h * .2, 4); g.fill(); }
     x += u; k++;
   } }
@@ -73,7 +73,16 @@ export function groundPaint(land, wet = null) {      // wet = { WET, nightUnifor
     return m;
   };
 }
-export const wallPaint = () => seeThrough(new THREE.MeshLambertMaterial({ map: masonry(), vertexColors: true }));
+// lamps = nightUniforms from dressPaint.js: walls near a lantern catch its light
+export const wallPaint = lamps => {
+  const m = new THREE.MeshLambertMaterial({ map: masonry(), vertexColors: true }); if (!lamps) return seeThrough(m);
+  m.customProgramCacheKey = () => 'tf-wall-lit';
+  m.onBeforeCompile = sh => {
+    lamps(sh); sh.vertexShader = 'varying vec3 tfAt;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position;');
+    sh.fragmentShader = 'varying vec3 tfAt; uniform vec3 nLampColor; uniform vec4 nLamps[8];\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'for(int i=0;i<8;i++){ float d=length(nLamps[i].xyz-tfAt),f=nLamps[i].w*max(0.,1.-d/9.); outgoingLight+=diffuseColor.rgb*nLampColor*f*f*1.5; }\n#include <opaque_fragment>');
+  };
+  return seeThrough(m);
+};
 export function bridgePaint(soft) { return seeThrough(new THREE.MeshLambertMaterial({ map: masonry(), vertexColors: true }), { soft }); }
 
 // ---- the gray town: plain blocks with lit windows and a roof, until the city kit takes their place ----

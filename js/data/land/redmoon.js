@@ -35,8 +35,9 @@ function wild(x, z) {
   if (x < 0) h = slope(WEST, z > 60 || z < -50 ? k : z);
   else {
     const c = gorgeX(z), d = Math.abs(x - c), w = gorgeWide(z), bed = slope(BED, z) + .5 * (noise(x * .2, z * .2) - .5) * ease(94, 80, z);
-    h = mix(bed, slope(x < c ? BANK : EAST, z > 60 || z < -50 ? k : z), ease(w, w + 6.5, d + 1.6 * (noise(x * .13 + 9, z * .13) - .5)));
+    h = mix(bed, slope(x < c ? BANK : EAST, z > 60 || z < -50 ? k : z), ease(w, w + 6, d + .7 * (noise(x * .13 + 9, z * .13) - .5)));
   }
+  if (Math.abs(x) < 72 && z > 94) h = Math.min(h, -3 + 4.5 * ease(63, 72, Math.abs(x)));      // deep water right at the quay
   const moor = ease(-68, -96, z);
   if (moor) {
     let m = 31.4 + 3.4 * (noise(x / 34 + 3, z / 34) - .35) + 1.1 * (noise(x / 11, z / 11 + 5) - .5) + 4.5 * ease(-120, -188, z);
@@ -240,8 +241,8 @@ export const REDMOON = {
   ],
   // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds
   cover: {
-    coast: { thick: .55, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .5, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .62, size: .85, kinds: [4, 0, 6, 1, 3] }, gorge: { thick: .6, size: .85, kinds: [2, 0, 7, 5, 6] },
-    moor: { thick: .85, size: .95, kinds: [1, 1, 0, 4, 2] }, high: { thick: .8, size: 1, kinds: [1, 4, 1, 6] }, garden: { thick: .42, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .5, size: .72, kinds: [0, 5, 3, 4] },
+    coast: { thick: .8, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .8, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .85, size: .85, kinds: [4, 0, 6, 1, 3] }, gorge: { thick: .85, size: .85, kinds: [2, 0, 7, 5, 6] },
+    moor: { thick: 1, size: .95, kinds: [1, 1, 0, 4, 2] }, high: { thick: 1, size: 1, kinds: [1, 4, 1, 6] }, garden: { thick: .7, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .8, size: .72, kinds: [0, 5, 3, 4] },
   },
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [14, 24], stones: 1, potions: 1 } },
 };

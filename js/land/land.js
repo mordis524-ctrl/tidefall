@@ -33,7 +33,7 @@ export function createLand(env) {
   // ---- the shapes: every square of the land is always there, wearing the far picture until its own is painted ----
   const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false));
   const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
-  const paint = groundPaint(land, dressed ? { WET, nightUniforms } : null), farPaint = paint(wide), walls = wallPaint(), tiles = new Map();
+  const paint = groundPaint(land, dressed ? { WET, nightUniforms } : null), farPaint = paint(wide), walls = wallPaint(dressed ? nightUniforms : null), tiles = new Map();
   for (const t of mark('shapes', () => buildLand(land, H, dressed))) {
     const group = new THREE.Group(); let top = null;
     if (t.top) { top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = true; group.add(top); }
