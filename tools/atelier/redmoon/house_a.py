@@ -13,12 +13,12 @@ s.arch(1.55,.85,1.0,1.3,ring=.22,n=5,sill=True);s.glass(1.55,.85,1.0,1.3);s.shut
 s.blocks(cell=(.34,.31))
 flowerbox(s,1.55,.62,wide=1.15,d=.36)
 # upper floor on its beam
-u=Wall((-W,F1,S),2*W,F2-F1);u.back(v=.56)
+u=Wall((-W,F1,S),2*W,F2-F1);u.back(v=.88)
 u.arch(1.6,.12,1.0,1.85,ring=.2,n=5);u.glass(1.6,.12,1.0,1.85,pic='arch',lead=(1,3));u.shutters(1.6,.15,1.0,1.4,open_=(1.0,.9),slats=7)
 u.arch(3.95,.62,.85,1.2,ring=.2,n=5,sill=True);u.glass(3.95,.62,.85,1.2);u.shutters(3.95,.65,.85,.92,open_=(.96,1.0))
 u.blocks(cell=(.34,.31),v=.82,deep=.06)
 flowerbox(u,3.95,.4,wide=1.0,d=.34)
-g=Wall((GX-1.12,F2,S),2.24,1.3,top=lambda x:(1.12-abs(x-1.12))*.86+.12);g.back(v=.56)
+g=Wall((GX-1.12,F2,S),2.24,1.3,top=lambda x:(1.12-abs(x-1.12))*.86+.12);g.back(v=.88)
 R=.24;c=(1.12,.5)
 add([g.at(c[0]+cos(a)*R,c[1]+sin(a)*R,.05) for a in(tau*i/12 for i in range(12))],'glow',(1,1,1),uv=[px('round',.5+.48*cos(tau*i/12),.5-.48*sin(tau*i/12),GLOW) for i in range(12)],ao=0)
 for i in range(9):
@@ -36,7 +36,7 @@ for t,o in((90,(W,0,D)),(270,(-W,0,-D))):
     a.blocks(cell=(.5,.42),cut=False,wide=(1,3),tall=(1,2))
 for t,o in((90,(W,F1,S)),(270,(-W,F1,-D))):
     dep=S+D;zz=(lambda x:S-x) if t==90 else (lambda x:-D+x)
-    a=Wall(o,dep,4.0,t,top=lambda x:main(zz(x))-F1-.12);a.back(v=.56)
+    a=Wall(o,dep,4.0,t,top=lambda x:main(zz(x))-F1-.12);a.back(v=.88)
     k=1.9 if t==90 else dep-1.9
     a.arch(k,.7,.8,1.2,ring=.2,n=4,key=False,jamb=1,plain=True,sill=True);a.glass(k,.7,.8,1.2,r=2);a.shutters(k,.72,.8,.94)
     a.blocks(cell=(.5,.44),v=.72,deep=.06,cut=False,wide=(1,3),tall=(1,2))

@@ -140,14 +140,14 @@ class Wall:
     def at(s,u,v,d=0):return s.o+s.ax*u+UP*v+s.n*d
     def roofline(s,u):return min(s.h,s.top(u)) if s.top else s.h
     def hole(s,u0,u1,v0,v1):s.holes.append((u0,u1,v0,v1))
-    def back(s,pal='stone',v=.52):
+    def back(s,pal='stone',v=.8):
         # Mortar: a dark warm plane behind the blocks, finer where light falls on it.
         nu=max(1,round(s.w/1.3));nv=max(1,round(s.h/1.1))
         for i in range(nu):
             for j in range(nv):
                 u0,u1=s.w*i/nu,s.w*(i+1)/nu;v0,v1=s.h*j/nv,s.h*(j+1)/nv
                 q=[(u0,min(v0,s.roofline(u0))),(u1,min(v0,s.roofline(u1))),(u1,min(v1,s.roofline(u1))),(u0,min(v1,s.roofline(u0)))]
-                add([s.at(*p) for p in q],'stone',tint(pal,v),reg='plaster')
+                add([s.at(*p) for p in q],'stone',[tint(pal,v+.12*(p[1]/max(s.h,3)-.6)+J(.03)) for p in q],reg='plaster',ao=.4)
     def blocks(s,cell=(.3,.28),deep=.09,gap=.022,v=.76,wide=(2,5),tall=(1,3),keep=None,rich=1,lift=.22,cut=True,mat='stone'):
         """Uneven big stones fitted around the holes. keep(u,v) = how likely a stone sits here (the rest shows plaster)."""
         nu=max(1,round(s.w/cell[0]));nv=max(1,round(s.h/cell[1]));cu,cv=s.w/nu,s.h/nv;used=np.zeros((nu,nv),bool)
@@ -336,6 +336,16 @@ def roof(o,ax,up,w,l,tw=.46,tl=.52,v=.56,lip=True,skip=None,broken=.05,loose=.05
             elif q<broken+loose:
                 t=J(.2);u2=(up+ax*t).normalized();a2=(ax-up*t).normalized();p=p-up*rng.uniform(.03,.14);lf+=.035
             tile(p+n*.0,a2,u2,n,tw*1.02,L,vv,seg,lip,lf)
+def cone(c,r,h,rings=5,n=12,v=.58,flare=.12):
+    """A round pointed tile roof. c = middle of its eave."""
+    c=Vector(c);sl=sqrt(r*r+h*h)
+    for i in range(12):a,b=tau*i/12,tau*(i+1)/12;add([c+Vector((sin(a)*r*.96,-.03,cos(a)*r*.96)),c+Vector((sin(b)*r*.96,-.03,cos(b)*r*.96)),c+Vector((0,h*.97,0))],'roof',tint('roof',.2),reg='plain')
+    for j in range(rings):
+        t=j/rings;k=max(5,round(n*(1-t*.82)));R=r*(1-t);y=h*(t-flare*sin(pi*t)*.5)
+        for i in range(k):
+            a=tau*(i+.5*(j%2))/k+J(.03);o=Vector((sin(a),0,cos(a)));q=Vector((sin(a),0,cos(a)))*-r+UP*h*(1+flare*(t-.5)*1.6);up=q.normalized();ax=Vector((cos(a),0,-sin(a)));nn=ax.cross(up).normalized()
+            p=c+o*R+UP*y-up*(.05+rng.random()*.05*(j==0))
+            tile(p,ax,up,nn,tau*R/k*1.06+.02,sl/rings*1.2,v+rng.choice([-.2,-.1,0,.05,.14])+.12*t,4,True,.05)
 def ridge(a,b,r=.2,step=.5,v=.66,sag=0,ends=True):
     """Round cap tiles along a ridge from a to b."""
     a,b=Vector(a),Vector(b);k=max(1,round((b-a).length/step));d=(b-a).normalized();s=d.cross(UP).normalized();n=s.cross(d)
@@ -458,6 +468,14 @@ def flags(x0,x1,z0,z1,height,w=(.8,1.5),v=.55,gap=.018,mat='wet',shade=None):
         elif r<.72:put(x,q,z0,m);put(x,q,m,z1)
         else:put(x,h,z0,z1);put(h,q,z0,m);put(h,q,m,z1)
         x=q
+
+def stairway(a,b,width,n,v=.66,side=None,lamp=False):
+    """Solid outside steps from point a (foot, middle of the front edge) up to b. width across. side = +1/-1 adds a low wall on that side."""
+    a,b=Vector(a),Vector(b);d=Vector((b.x-a.x,0,b.z-a.z));L=d.length;d/=L;s=d.cross(UP).normalized();t=math.atan2(d.x,d.z)+pi;h=(b.y-a.y)/n
+    for i in range(n):
+        c=a+d*(L*(i+.5)/n);y=a.y+h*(i+1);dep=L/n+.05
+        lo=max(a.y,y-.5) if i>2 else a.y
+        rock((c.x,lo,c.z),(width,y-lo,dep),v=v+J(.08),bevel=.04,rot=(0,t,0),jit=.012,ramp=.12)
 
 # ---------- cloth ----------
 def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3,posts=False,back=True):
