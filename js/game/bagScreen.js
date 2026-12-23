@@ -16,14 +16,16 @@ import { createBag } from '../stones/bagUi.js';
 import { claimOverflow } from '../treasure.js';
 import { openTreasure, wallet } from '../treasureUi.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, IS_TOWN, banner, burst, dropItem, player, recalc, ringFx, saveNow, soulDot, st, stage, toast, travel } from './index.js';
+import { ENEMIES } from '../data/enemies.js';
+import { CLASSES } from '../data/classes.js';
+import { G, IS_TOWN, banner, bossType, burst, dropItem, player, recalc, ringFx, saveNow, soulDot, st, stage, toast, travel } from './index.js';
 
 // STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
 export const inv=$('inv');
    // HUB: set up below (createHub)
 // STATS: the real numbers from the last recalc, for the Bag's stats panel (js/stats/statsPanel.js splits them by source)
 function statsInfo(){return {st,hero:G.hero,gear:G.hero?gearStats(G.hero,st.eq):{},pet:bonus,soul:soulBonus};}
-export const bag=createBag({st,hero:()=>G.hero,recalc,toast,sfx,banner,wallet,stats:statsInfo,saveSoon:()=>{G.saveSoon=true;},   // STATS: stats
+export const bag=createBag({st,hero:()=>G.hero,recalc,toast,sfx,banner,wallet,stats:statsInfo,saveSoon:()=>{G.saveSoon=true;},drops:()=>IS_TOWN||G.vale?null:{boss:bossType(),name:ENEMIES[bossType()]?.name,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons},/* LOOT TABLE */   // STATS: stats
   drop:it=>dropItem(it,player.position.x+R(-1,1),player.position.z+R(-1,1))});
 export const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 export function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!G.running||st.dead)))return;

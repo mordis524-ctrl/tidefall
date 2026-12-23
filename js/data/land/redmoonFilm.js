@@ -13,7 +13,8 @@ export const ARRIVAL={
     [12.2,41,53,  0, 304,24],
     [14.0,34,54,  2, 326,8],                                       // the tower it is tied to
     [16.4,18,52, 34, 350,-14],                                     // and then the city, falling away below
-    [19.4,14,36, 84, 359,-28],
+    [18.7, 8,47, 98, 358,-23],                                     // the whole hill, with the Lantern Steps down the middle
+    [20.7,12,37,125, 360,-31],                                     // the harbor and the green water
     [23,  20.5,14,124, 360,-52]
   ],
   hum:[3.2,8],creak:[9.2,12.4]                                      // when her low note and the rope are heard

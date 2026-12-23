@@ -3,6 +3,8 @@
 // `look` = Animation Library ids (js/data/animations.js). Until a look exists there, the fight draws a simple stand-in
 // (js/boss/bossStandIns.js), so the fight always reads clearly.
 // Timings in seconds, distances in metres. Per-phase lists are [phase 1, phase 2, phase 3].
+import { NEW } from './newLooks.js';
+import { makeFair } from './bossFair.js';
 export const BOSS_KITS = {
   iceTroll: {
     name: 'Ice Giant',
@@ -127,3 +129,5 @@ export const BOSS_KITS = {
     freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
   },
 };
+// FAIR FIGHTS: harder hits, warnings on every hit, strings and openings (js/data/bossFair.js, switch in js/data/newLooks.js)
+if (NEW.fairFights) makeFair(BOSS_KITS);

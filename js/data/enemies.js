@@ -1,3 +1,4 @@
+import { FAIR } from './bossFair.js';
 import { ICE_MOBS, SNAIL, NEW, NEW_BOSS, NEW_ENEMY } from './newLooks.js';
 // One entry per enemy type. Change a value here and every copy of that enemy changes.
 export const ENEMIES={
@@ -48,3 +49,5 @@ export const ENEMIES={
 export const OLD_LOOKS=Object.fromEntries(Object.entries(ENEMIES).map(([id,d])=>[id,{...d}]));
 for(const id in NEW_ENEMY)if(NEW[id])Object.assign(ENEMIES[id],NEW_ENEMY[id]);
 for(const id of ['captain','iceTroll','emberTyrant'])if(NEW[id])Object.assign(ENEMIES[id],NEW_BOSS[id]);
+// FAIR FIGHTS: health that fits the new fights (js/data/bossFair.js)
+if(NEW.fairFights)for(const id in FAIR.bosses)if(ENEMIES[id])ENEMIES[id].hp=Math.round(ENEMIES[id].hp*(FAIR.bosses[id].health||1));
