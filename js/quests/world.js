@@ -16,6 +16,7 @@
 //     busy()->bool,                       true while he is fighting or a menu is open: nobody can be talked to, the guide hides
 //     host:true,                          CO-OP: false on a guest (his actions then go through `send(action)`)
 //     turn(angle),                        while he talks: which way he should look (rotation.y)
+//     through(a,b)->[x,z]|null,           rooms: a and b lie on two sides of a door, this is its near side
 //     raise(x,z)->meters,                 how much higher than y = 0 the ground is drawn there, for names and the camera
 //     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
@@ -65,7 +66,7 @@ export function createQuests(o){
     const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero')ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}
     let n=0;for(const id of ids){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||!here(p)||dist(p)<6)continue;
       const a=[-.75,.55,-1.7,1.5][n++%4],P=player.position,to=[P.x+Math.sin(a)*2.5,P.z-Math.cos(a)*2.5],s=onScreen(b.position.x,1,b.position.z);called.set(id,to);
-      if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
+      if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40||dist(p)>40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
   }
   const expects=id=>Object.keys(hero.quests).some(k=>{const q=book.quests.get(k),s=q&&stepOf(q,record(hero,k));return s?.at===id&&s.talk;});
   // Someone who comes along with him on this step.
@@ -79,10 +80,12 @@ export function createQuests(o){
     for(const p of o.people||[]){
       if(!inTalk()){seen.set(p.id,know(hero,p.when,now()));stand.set(p.id,standsAt(hero,p,now()));}
       const call=called.get(p.id)||(held.has(p.id)&&(expects(p.id)?held.get(p.id):held.delete(p.id)&&null))||null;
-      const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;
+      const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;b.userData.stand=st;
       if(p.id===rival&&o.ownBody){b.visible=true;b.userData.fought=true;continue;}                // js/land/duels.js moves them now
-      const was=b.visible;b.visible=here(p);const x=b.position.x,z=b.position.z,along=!inTalk()&&b.visible&&follows(p);
+      const was=b.visible;b.visible=here(p);let x=b.position.x,z=b.position.z;const along=!inTalk()&&b.visible&&follows(p);
       let to=call||st.at,speed=call?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      // the other side of a door: walk to it when he can see that, then be there
+      const door=o.through?.([x,z],to);if(door){if(Math.hypot(P.x-x,P.z-z)>22||Math.hypot(door[0]-x,door[1]-z)<.7||!was){b.position.x=x+=to[0]-x;b.position.z=z+=to[1]-z;b.rotation.y=st.face;}else{to=door;stop=.5;}}
       let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
       if(l>stop&&(!inTalk()||call)){
         const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
@@ -226,7 +229,7 @@ export function createQuests(o){
       for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
       const way=g&&!talk.on&&!busy?(o.path?o.path([p.x,p.z],g.at,'guide'):[[p.x,p.z],g.at]):null;
-      guide.update(dt,way,place,!!way);ring.update(dt,g&&!g.person&&!busy&&!talk.on?place(...g.at):null);
+      guide.update(dt,way,place,!!way);const door=g&&o.through?.([p.x,p.z],g.at);ring.update(dt,g&&(door||!g.person)&&!busy&&!talk.on?place(...(door||g.at)):null);
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});

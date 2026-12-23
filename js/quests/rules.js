@@ -66,7 +66,7 @@ export const stepOf=(q,r)=>r&&!r.out?q.steps[r.step]:null;
 export const near=(p,at,r=NEAR)=>Math.hypot(p[0]-at[0],p[1]-at[1])<=r;
 
 // Where a person stands right now, and which way they look.
-export const standsAt=(h,p,now)=>{const s=fit(p.spots,h,now);return {at:s?.at||p.at,face:s?.face??p.face??0};};
+export const standsAt=(h,p,now)=>{const s=fit(p.spots,h,now);return {at:s?.at||p.at,face:s?.face??p.face??0,pose:s?.pose||null,y:s?.y||0,home:!!s?.home,seat:!!s?.seat};};   // pose: 'sit', 'floor', 'kneel', 'lie'
 
 // ---- what happens. Each of these changes the hero and returns a list of events for the screen to show ----
 export function changeRep(h,id,by,out=[]){

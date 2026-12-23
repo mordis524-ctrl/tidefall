@@ -15,13 +15,13 @@ import {getVolume} from '../audio.js';
 import {addHelp,PAGE_KEYS} from '../data/controls.js';
 
 // What each land has to tell. Loaded only when somebody goes there.
-const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js')])
-  .then(([q,p,d,f])=>({quests:q.QUESTS,scenes:q.SCENES,dress:d.DRESS,people:p.PEOPLE.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'}))};
+const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js')])
+  .then(([q,p,d,f,n])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:q.SCENES,dress:d.DRESS,people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
 export const tells=id=>TOLD[id]?.()||null;
 
 export function createStory(env,land,H,views,told,rooms=null){
   const {scene,player,camera,st,enemies}=env,{G,moveTo}=env.game,params=new URLSearchParams(location.search);
-  const ways=createPaths(H),folk=createPeople({scene,people:told.people,dress:told.dress,know:w=>!!hero&&know(hero,w,{zone:land.id})}),duels=createDuels(env,{folk});
+  const ways=createPaths(H),folk=createPeople({scene,people:[...told.people,...(told.crowd||[])],dress:{...told.dress,...Object.fromEntries((told.crowd||[]).map(c=>[c.id,{wear:c.wear,build:c.build,poses:c.pose?[{pose:c.pose,y:c.y||0}]:[]}]))},know:w=>!!hero&&know(hero,w,{zone:land.id})}),duels=createDuels(env,{folk});
   let hero=null,quests=null,due=0,film=null,waits=false,button=null;
   // Is a house between the camera and somebody? a and b in the picture's own heights (y = 0 is where the hero stands).
   const walls=(land.plots||[]).filter(p=>p.kind!=='none').map(p=>({...p,top:(p.y??H.groundAt(p.x,p.z))+(p.h||land.tall?.[p.kind]||6)+(p.flat||p.kind==='stall'?.3:1.4),r:Math.hypot(p.w,p.d)/2}));
@@ -52,13 +52,13 @@ export function createStory(env,land,H,views,told,rooms=null){
     quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
-      clear,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
+      clear,through:(a,b)=>{const s=rooms?.spaces;if(!s)return null;const g=s.at(...b),h=s.at(...a);return g?.id===h?.id?null:h?rooms.room(h.id).inner:rooms.room(g.id).door;},fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
       pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;env.save();}},
       onEvent(e){if(e.type==='scene')G.moving=G.held=false;}});
-    for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});
+    const named=new Set(told.people.map(p=>p.id));for(const p of folk.list)if(named.has(p.id))quests.body(p.id,p.root,{walk:p.walk});
   }
   // ---- the first time he sees it ----
   function arrive(){
@@ -92,6 +92,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     clickAt(p,e){return !!quests&&!film&&quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY});},
     fall:()=>duels.fall(),
     // Who must stay asleep because a story needs them quiet (js/land/... the giants ask this)
-    asleep:id=>id==='shepherd'&&hero?.quests?.['redmoon.moor']?.step==='pasture'&&!hero.quests['redmoon.moor'].out
+    asleep:id=>{const on=(q,...steps)=>{const r=hero?.quests?.['redmoon.'+q];return !!r&&!r.out&&(!steps.length||steps.includes(r.step));};
+      return id==='shepherd'?on('moor','pasture')||on('coveredNail','count'):id==='longlegs'?on('dues'):false;}
   };
 }

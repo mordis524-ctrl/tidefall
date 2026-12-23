@@ -174,6 +174,13 @@ function play(q){
 for(const q of quests.values())if(q.id.includes(only)&&q.steps?.start)try{play(q);}catch(e){fail(q.id+' breaks while playing: '+(e.stack||e).toString().split('\n').slice(0,3).join(' '));}
 if(!only)for(const id of scenes.keys())if(!used.has(id))fail('scene '+id+': no quest ever gets here');
 
+// ---- who is inside when (js/data/land/redmoonIndoors.js): every spot must be free floor, every condition known, and the quests still play ----
+if(!only){const [n,l,h]=await Promise.all(['js/data/land/redmoonIndoors.js','js/data/land/index.js','js/land/heights.js'].map(f=>import(pathToFileURL(path.join(root,f))))),H=h.bakeHeights(l.LANDS.redmoon),free=(at,what,pose)=>{if(!pose&&!H.walk(at[0],at[1]))fail('indoors '+what+': nobody can stand at '+at.map(v=>v.toFixed(1)));};
+  for(const [id,list] of Object.entries(n.HOMES)){if(!persons.has(id))fail('indoors: nobody is called '+id);for(const [i,s] of list.entries()){cond(s.when,'indoors '+id+' '+i);free(s.at,id+' '+i,s.pose&&s.pose!=='kneel');}}
+  for(const [k,at] of Object.entries(n.STEPS)){const [q,s]=k.split('/');if(!quests.get('redmoon.'+q)?.steps[s])fail('indoors: no step '+k);free(at,k);}
+  for(const r of l.LANDS.redmoon.rooms?.list||[]){cond(r.when,'room '+r.id);if(r.closed)text(r.closed,'room '+r.id);}
+  ok('indoors: '+Object.keys(n.HOMES).length+' people and '+Object.keys(n.STEPS).length+' steps stand on free floor, '+n.CROWD.length+' in the background');}
+
 // ---- recorded voices ----
 for(const land of fs.existsSync(path.join(root,'assets/audio/voices'))?fs.readdirSync(path.join(root,'assets/audio/voices')):[]){
   const f=path.join(root,'assets/audio/voices',land,'lines.json');if(only||!fs.existsSync(f))continue;const list=JSON.parse(fs.readFileSync(f,'utf8'));let n=0;
