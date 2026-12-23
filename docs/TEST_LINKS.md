@@ -5,7 +5,9 @@ The live game asks for the password first.
 
 | What | Link | What to look at | Score |
 |---|---|---|---|
-| The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight, the entrance, the water rising when he strikes his bell. The panel on the left fires single moves | not scored yet |
+| Fire and poison that last on the hero | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&lvl=15&new=heroAilments,statusLooks | **Question:** should some enemies be able to set you on fire or poison you for a while? | |
+| Buffs and status effects | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=20&new=statusLooks&status=burn,poison,chill,shield,cry | The icons over the health bar (point at one) and the looks on the hero | 7.6 to 8.6 |
+| The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight, the entrance, the water rising when he strikes his bell. The panel on the left fires single moves | 8.2 |
 | The Ember Depths as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&map=new&lvl=15 | Is it fun without art? The lava climbs behind you | gray, no score |
 | The Drowned Keep as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&map=new | **Question:** more fun than the old Keep, even in gray? The art waits for the yes | gray, no score |
 | The Ember Depths title | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&title=1 | Good enough to go in? | 7.8 |

@@ -57,7 +57,7 @@ export const NEW = {
   weaponGems: false,    // your Tidestones are real gems on the weapon in your hand (js/fx/weaponGems.js)
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
-  statusLooks: true,    // buffs and status effects: the row of pearls and the looks on the body (js/data/statuses.js)
+  statusLooks: false,   // buffs and status effects: the row of pearls and the looks on the body (js/data/statuses.js). Off for an hour or two: burning, poison and War Cry get their second try
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
 };
