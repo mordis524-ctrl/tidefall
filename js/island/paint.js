@@ -71,10 +71,12 @@ export function fadeable(root, box, whole = false) {
   root.traverse(o => { if (!o.isMesh || o.userData.first) return; o.material = F.soften(o.material); o.renderOrder = 4; o.userData.fades = true; });
   const list = []; root.traverse(o => { if (o.userData.fades) list.push(o); });
   for (const o of list) { const d = o.isSkinnedMesh ? new T.SkinnedMesh(o.geometry, depthOnly) : new T.Mesh(o.geometry, depthOnly); if (o.isSkinnedMesh) d.bind(o.skeleton, o.bindMatrix); d.matrixAutoUpdate = o.matrixAutoUpdate; d.matrix.copy(o.matrix); d.position.copy(o.position); d.quaternion.copy(o.quaternion); d.scale.copy(o.scale); d.userData.ol = d.userData.painted = d.userData.first = true; d.castShadow = false; d.renderOrder = 3; d.visible = false; d.raycast = () => {}; o.parent.add(d); firsts.push(d); }
-  const out = { F, firsts, box, k: 0 }; faders.push(out); return out;
+  const out = { F, firsts, box, whole, list, k: 0 }; faders.push(out); return out;
 }
 export function tickFaders(dt) {
-  const { x, z } = hero.value; for (const f of faders) { const [a, b, c, d] = f.box, on = x > a && x < b && z > c && z < d ? 1 : 0; f.k += Math.sign(on - f.k) * Math.min(Math.abs(on - f.k), dt * 4.5); f.F.k.value = f.k * f.k * (3 - 2 * f.k); const v = f.k > .001; for (const q of f.firsts) q.visible = v; }
+  const { x, z } = hero.value; for (const f of faders) { const [a, b, c, d] = f.box, on = x > a && x < b && z > c && z < d ? 1 : 0; f.k += Math.sign(on - f.k) * Math.min(Math.abs(on - f.k), dt * 4.5); f.F.k.value = f.k * f.k * (3 - 2 * f.k); const v = f.k > .001;
+    if (f.whole) for (const q of f.list) q.material.depthWrite = !v;   // a ghost of a thing leaves no dark contact shading behind
+    else for (const q of f.firsts) q.visible = v; }
 }
 const done = new WeakSet();
 // leaves = whole cards go, at uneven distances, so a crown opens like petals and not like a cut circle
