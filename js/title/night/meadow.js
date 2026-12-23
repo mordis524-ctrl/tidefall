@@ -55,7 +55,7 @@ export function makeFringe(look, shared, list) {
   for (let i = 0; i < n; i++) { const j = i * 7; a.set([list[j] / 100, list[j + 1] / 100, list[j + 2] / 100], i * 3); b.set([list[j + 5] / 100, .78 + rnd() * .34, rnd(), list[j + 6]], i * 4); d.set([list[j + 3] / 255, list[j + 4] / 255], i * 2); }
   const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1).translate(0, -.5, 0); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv; g.instanceCount = n;
   g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); g.setAttribute('b', new THREE.InstancedBufferAttribute(b, 4)); g.setAttribute('d', new THREE.InstancedBufferAttribute(d, 2));
-  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, time: U.time, map: { value: fringeArt() }, lo: { value: col(look.meadow.grassLow) }, mid: { value: col(look.meadow.grassMid) }, hi: { value: col(look.meadow.grassTop) } },
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, time: U.time, map: { value: fringeArt() }, lo: { value: col(look.meadow.fringe[0]) }, mid: { value: col(look.meadow.fringe[1]) }, hi: { value: col(look.meadow.fringe[2]) } },
     vertexShader: `uniform float time;attribute vec3 a;attribute vec4 b;attribute vec2 d;varying vec2 vU;varying float vT;varying vec2 vL;
       void main(){vec3 cam=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])+vec3(1e-4,0.,0.));vec3 tg=vec3(cos(b.x),0.,sin(b.x));if(dot(tg,cam)<0.)tg=-tg;vec3 r=normalize(tg*.7+cam*.3);vec3 o=vec3(-sin(b.x),0.,cos(b.x));
         float h=1.-uv.y;vec3 p=a+r*position.x*b.y*.86+o*(.05+.16*sin(h*2.2)-b.w*.03)+vec3(0.,.12+position.y*b.y*(.62+.2*b.z),0.);p+=r*sin(time*1.1+a.x*.8+b.z*5.)*.035*h*h;

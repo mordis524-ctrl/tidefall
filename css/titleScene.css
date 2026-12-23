@@ -22,7 +22,7 @@ body.nightTitle.titleScene.titleLive::before{opacity:0}
 body.nightTitle.titleAtOnce::before{transition:none}
 /* a breath of shade on the left, only so the words read */
 body.nightTitle.titleScene #title{place-content:stretch;padding:0;overflow:hidden;
- background:radial-gradient(ellipse 46% 60% at 14% 62%,#060b3a70,transparent 74%)}
+ background:radial-gradient(ellipse 40% 46% at 14% 34%,#0a0c3a66,transparent 74%)}
 body.nightTitle #title .panel{position:absolute;inset:0;display:block;width:auto;max-width:none;max-height:none;padding:0;margin:0;overflow:visible;
  background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
 body.nightTitle #title .panel::before,body.nightTitle #title .panel::after,body.nightTitle #title .menu::before,body.nightTitle #title .tgLight{display:none}
