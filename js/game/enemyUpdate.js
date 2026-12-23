@@ -6,6 +6,8 @@ import { giveBody } from '../enemyPool.js';
 import { ZONE, collide, edgeDist, groundY, walkable } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { calmStep } from '../bellwake/calm.js';
+import { status } from '../status/store.js';   // STATUS
+import { NEW } from '../data/newLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
   updAim } from './index.js';
@@ -52,9 +54,9 @@ export function comeAndGo(e,i,dt){const g=e.g;
 export function poseEnemy(e,df,d,dx,dz,air,dt){const g=e.g;
     g.position.y=groundY(g.position.x,g.position.z)+(e.stun>0||df.ownMoves?0:Math.abs(Math.sin(G.t*8+e.ph))*.08)+(df.sculpt?.ownLift?0:e.lift||0);
     if(df.sculpt?.ownLift){const up=!(e.lift<-1.5);if(up!==e.tagsUp){e.tagsUp=up;for(const c of g.children)if(c.isSprite)c.visible=up;}}   // NEW LOOKS: his name goes under with him
-    if(dx===null);else if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+(df.sculpt||e.flinch>0?0:dt*6):Math.atan2(dx,dz);   // NEW LOOKS: ownMoves = the clips already bob; sculpt = the dizzy clip sways, so no spinning on top
+    if(dx===null);else if(e.face!=null&&(!(e.stun>0)||df.steady))g.rotation.y=e.face;else if(e.aim>0)g.rotation.y=Math.atan2(e.ux,e.uz);else if(!(e.flip>0))g.rotation.y=e.stun>0?g.rotation.y+(df.sculpt||e.flinch>0||(NEW.statusLooks&&status.has(e,'freeze'))/* STATUS: stiff in the ice */?0:dt*6):Math.atan2(dx,dz);   // NEW LOOKS: ownMoves = the clips already bob; sculpt = the dizzy clip sways, so no spinning on top
     e.swing=Math.max(0,(e.swing||0)-dt);
-    animateAttack(e, d, air, G.t, dt);
+    animateAttack(e, d, air, G.t, NEW.statusLooks&&status.has(e,'freeze')?0:dt);
     leanBody(e,dt);   // HITFEEL
     if(e.crab){e.crab.rotation.z+=((e.flip>0?Math.PI:0)-e.crab.rotation.z)*Math.min(1,dt*10);e.crab.position.y=e.flip>0?(e.crab.userData.flipY??1.45):0;
       const sc=e.mv?Math.sin(G.t*16+e.ph):0;e.legs.forEach((l,k)=>{l.rotation.x=(k%2?1:-1)*sc*.45;});

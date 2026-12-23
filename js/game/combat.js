@@ -15,7 +15,7 @@ import { resetStreak } from '../comboRules.js';
 import { bossTakes, takesWord } from '../data/bossRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, ailment, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
+import { G, ailment, bareBody, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
   marks, markLooks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat } from './index.js';
 
@@ -45,8 +45,10 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
 export function eggsFromBoss(e){const got=rollEggs(G.hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(G.hero.treasure,got);if(got.length)setTimeout(()=>{if(G.running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',zone:ZONE.id,enemy:e.soulOf||e.type});if(got.length){G.saveSoon=true;petUi.eggToast(got);}}
 export function killEnemy(e){
+  if(e.def?.boss)bareBody(e);
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
+  bareBody(e);   // STATUS: over at once, and his own paint back before a death scene copies it
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
   if((e.elite||e.rare)&&marks.has('brightSpoils'))markLooks.dim();   // TIDEMARKS: its gold lights need a calm drop behind them
   souls.onKill(e);elites.onKill(e);rares.onKill(e);/* RARES: gold, Tidestone, weapon chance, drop beam */   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook

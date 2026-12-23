@@ -57,7 +57,7 @@ const floorPaint = (mode, [low, high]) => new T.ShaderMaterial({ transparent: tr
 const FLAT = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); FLAT.userData.kept = true;
 
 let atlas = null;
-const picture = () => { if (!atlas) { atlas = new T.CanvasTexture(drawAtlas()); atlas.anisotropy = 2; globalThis.tfPaint = { canvas: atlas.image }; } return atlas; };
+export const picture = () => { if (!atlas) { atlas = new T.CanvasTexture(drawAtlas()); atlas.anisotropy = 2; globalThis.tfPaint = { canvas: atlas.image }; } return atlas; };
 // blended by hand so a light (glow = 1) and a solid thing (glow = 0) can be in the same draw
 const pieceInk = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: T.DoubleSide, uniforms: { map: { value: picture() } },
   blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,

@@ -102,8 +102,8 @@ export const warSwing = () => NEW.bigUltimates && st.buff > 0 ? WAR_GLOW.swing :
 // steady, then blinks before it ends
 const glowing = left => left >= WAR_GLOW.blinkFrom || Math.floor(left / WAR_GLOW.blinkFrom * WAR_GLOW.blinks * 2) % 2 === 1;
 export function updateWarGlow(dt, friendBody) {
-  warGlow.update(heroModel.body, NEW.bigUltimates && !st.dead && st.buff > 0 && glowing(st.buff));
-  if (friendBuff > 0 || friendGlow?.on) { friendGlow ??= createWarGlow(WAR_GLOW); friendBuff = Math.max(0, friendBuff - dt); friendGlow.update(friendBody, friendBuff > 0 && glowing(friendBuff)); }
+  warGlow.update(heroModel.body, !NEW.statusLooks /* STATUS: the gold edge comes with the status */ && NEW.bigUltimates && !st.dead && st.buff > 0 && glowing(st.buff));
+  if (friendBuff > 0 || friendGlow?.on) { friendGlow ??= createWarGlow(WAR_GLOW); friendBuff = Math.max(0, friendBuff - dt); friendGlow.update(friendBody, !NEW.statusLooks && friendBuff > 0 && glowing(friendBuff)); }
 }
 
 // ---------- CO-OP: the friend's ultimate ----------

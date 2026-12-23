@@ -26,9 +26,9 @@ export const STATUSES = {
   bleed: { name: 'Bleeding', good: false, icon: 'drop', color: '#ff6f7d', weight: 80, best: 'hurt', body: 'bleed', text: n => hurts(n, 'You lose', 'You lose health.'), foe: n => hurts(n, 'Loses', 'Loses health.') },
   // ---------- good ones ----------
   warCry: { name: 'War Cry', good: true, icon: 'horn', color: '#ffc457', weight: 95, body: 'strong', text: n => `You hit ${pct(n.mul - 1)} harder.`, foe: n => `Hits ${pct(n.mul - 1)} harder.` },
-  safe: { name: 'Untouchable', good: true, icon: 'star', color: '#fff0b0', weight: 94, body: 'shield', text: () => 'Nothing can hurt you.', foe: () => 'Nothing can hurt your friend.' },
-  shield: { name: 'Shield', good: true, icon: 'shield', color: '#8ff5e6', weight: 88, sum: 'amount', body: 'shield', text: n => `Soaks up the next ${num(n.amount)} damage.`, foe: n => `Soaks up the next ${num(n.amount)} damage.` },
-  undertow: { name: 'Undertow', good: true, icon: 'wave', color: '#7cc8ff', weight: 87, body: 'shield', text: n => `The water shield swallows the next big hit, ${num(n.big)} damage or more.`, foe: () => 'A water shield swallows the next big hit.' },
+  safe: { name: 'Untouchable', good: true, icon: 'star', color: '#fff0b0', weight: 94, body: 'shield', shell: [1.5, 1.05, .3], text: () => 'Nothing can hurt you.', foe: () => 'Nothing can hurt your friend.' },
+  shield: { name: 'Shield', good: true, icon: 'shield', color: '#8ff5e6', weight: 88, sum: 'amount', body: 'shield', shell: [.25, 1.25, 1.1], text: n => `Soaks up the next ${num(n.amount)} damage.`, foe: n => `Soaks up the next ${num(n.amount)} damage.` },
+  undertow: { name: 'Undertow', good: true, icon: 'wave', color: '#7cc8ff', weight: 87, body: 'shield', shell: [.15, .7, 1.5], text: n => `The water shield swallows the next big hit, ${num(n.big)} damage or more.`, foe: () => 'A water shield swallows the next big hit.' },
   swift: { name: 'Swift', good: true, icon: 'wing', color: '#9df7c8', weight: 70, best: 'speed', text: n => `You run ${pct(n.speed)} faster.`, foe: n => `Runs ${pct(n.speed)} faster.` },
   stormCrown: { name: 'Storm', good: true, icon: 'bolt', color: '#c9b2ff', weight: 66, text: n => `Lightning strikes for ${pct(n.damage)} of your damage, ${Math.round(1 / n.every * 10) / 10} times a second.`, foe: () => 'Calls down lightning.' },
   thunderspin: { name: 'Thunderspin', good: true, icon: 'bolt', color: '#b8a6ff', weight: 60, text: n => `A lightning chain leaps out ${every(n.every)} for ${pct(n.damage)} of your damage.`, foe: () => 'Lightning leaps out of each spin.' },
@@ -58,12 +58,13 @@ export const TOUCH = { venomCloud: { id: 'poison', seconds: 1.15 } };
 // Colors are linear light, 0 to about 1.5. tint = [color, how much of the body's own color gives way (its light and dark always stay)],
 // rim = [color, strength] the light along the edge, line = the ink outline in this color, wide = how much wider, pulse = seconds of one soft
 // breath, rank = who wins when two fight over the rim and the outline (tints: also the higher one), pieces = what js/status/pieces.js draws.
+// ice / shell = the block of ice and the glass shell (a shell's color is `shell` in the status itself).
 export const BODY = {
   freeze: { rank: 90, tint: [[.42, .82, 1.15], .62], rim: [[.7, 1.15, 1.45], .9], line: [.75, 1.2, 1.5], wide: 1.5, still: true, ice: true, pieces: 'frozen' },
   burn: { rank: 70, tint: [[1.1, .42, .12], .16], rim: [[1.5, .52, .06], 1.25], line: [1.35, .34, .03], wide: 1.6, flicker: true, pieces: 'flames' },
   poison: { rank: 75, tint: [[.36, 1, .12], .5], rim: [[.5, 1.35, .12], .75], line: [.2, .95, .06], wide: 1.6, pulse: 1.5, pieces: 'bubbles' },
   chill: { rank: 60, tint: [[.3, .66, 1.25], .42], rim: [[.4, .95, 1.5], .95], line: [.16, .62, 1.4], wide: 1.8, pieces: 'frost' },
-  strong: { rank: 40, rim: [[1.5, .85, .2], .55], pulse: 1.1, pieces: 'strength' },
+  strong: { rank: 40, rim: [[1.5, .85, .2], .7], line: [1.7, .92, .17], wide: 2, pulse: 1.1, pieces: 'strength' },
   bleed: { rank: 30, pieces: 'drops' },
   stun: { rank: 20, pieces: 'stars' },
   shield: { rank: 10, shell: true },
