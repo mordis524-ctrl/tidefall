@@ -12,10 +12,10 @@ from pathlib import Path
 from mathutils import Vector as V, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 ROOT=Path(__file__).resolve().parents[3];OUT=ROOT/'assets/models/blender/redmoon'
-SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1)   # meters across one picture
-PIC=dict(iron='brass',water='glow')
-LIT=('glow','rose')                                  # both export as material `glow`
-FACTOR=dict(iron=(.17,.12,.23))                    # iron = the brass strokes under a dark plum
+SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1,signs=1)   # meters across one picture
+PIC=dict(iron='trim')
+LIT=('glow','rose','signs')                          # both export as material `glow`
+FACTOR=dict(iron=(.115,.085,.185))                 # iron = the carved strokes under a dark plum
 nodes={'body':dict(faces=[],pivot=(0,0,0),parent=None,morphs=None)};cur='body'
 LIGHTS=[];warp=None;rng=random.Random(7)
 
@@ -108,7 +108,7 @@ def sweep(path,mat='wood',n=6,tint=1.,caps=True,flat_=False):
         r=path[j][3];rows.append([(p+(u*sin(tau*i/n)+v*cos(tau*i/n))*r,(i/n*max(1,round(tau*r/s)),L/s)) for i in range(n+1)])
     for a,b in zip(rows,rows[1:]):
         for i in range(n):
-            q=[a[i],a[i+1],b[i+1],b[i]];add(mat,[t[0] for t in q],[t[1] for t in q],tint,flat_)
+            q=[a[i],a[i+1],b[i+1],b[i]];add(mat,[t[0] for t in q],[(.52+.09*(k_ in(1,2)),t[1][1]*.3) for k_,t in enumerate(q)] if mat=='cloth' else [t[1] for t in q],tint,flat_)
     if caps:
         for row,k in ((rows[0],-1),(rows[-1],1)):
             if path[0 if k==-1 else -1][3]>.03:add(mat,[t[0] for t in row[:-1]][::k],None,tint)
@@ -172,9 +172,10 @@ def voussoirs(M,w,h,th=.4,w0=-.05,w1=.3,n=9,point=0.,mat='trim',jambs=True,key=T
             for i in range(legs):
                 y0,y1=hs*i/legs,hs*(i+1)/legs;t=th*(1.22 if i%2 else .95)
                 a,b=s*(r-.02),s*(r+t);prism(M,rect(min(a,b),y0+.012,max(a,b),y1-.012),w0,w1+.05*(i%2),mat,bevel)
-def window(M,u,v,w=1.,h=1.9,light=HONEY,sill=True,shutters=False,box_=False,th=.24,n=7,out=.2,bevel=.03,legs=2):
+def window(M,u,v,w=1.,h=1.9,light=HONEY,sill=True,shutters=False,box_=False,th=.24,n=7,out=.2,bevel=.03,legs=2,pane='glow'):
     L=lambda a,b,c=0:M(u+a,v+b,c)
-    p=archline(w,h,6);add('glow',[L(*q,.12) for q in p],[light(q[0]/w+.5,q[1]/h) for q in p],1.)
+    p=archline(w,h,6);add(pane,[L(*q,.12) for q in p],[light(q[0]/w+.5,q[1]/h) for q in p],1. if pane=='glow' else (1.5,2.1,3.2))
+    if pane!='glow':[sweep([(*L(a,b,.14),.03),(*L(c,d,.14),.03)],'trim',4,.7,False) for a,b,c,d in((0,0,0,h*.96),(-w/2,h*.36,w/2,h*.36),(-w/2,h*.68,w/2,h*.68))]
     voussoirs(L,w,h,th,0,out,n,legs=legs,bevel=bevel)
     if sill:prism(L,rect(-w/2-th*1.4,-.24,w/2+th*1.4,.0),0,out+.22,'trim',.05)
     if shutters:
@@ -361,7 +362,7 @@ def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
         me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(40));me.update();objs[name]=me
         n0=len(occ_v);occ_v+=[v.co.copy() for v in me.vertices]
         fid=[d.value for d in me.attributes['fid'].data]
-        occ_f+=[tuple(n0+i for i in p.vertices) for p,f in zip(me.polygons,fid) if nd['faces'][f][0] not in('flower','glow','rose','iron') and nd['faces'][f][5]]
+        occ_f+=[tuple(n0+i for i in p.vertices) for p,f in zip(me.polygons,fid) if nd['faces'][f][0] not in('flower','glow','rose','signs','iron') and nd['faces'][f][5]]
     if ground:
         n0=len(occ_v);occ_v+=[V((x,-.01,z)) for x,z in ((-99,-99),(-99,99),(99,99),(99,-99))];occ_f+=[(n0,n0+1,n0+2),(n0,n0+2,n0+3)]
     tree=BVHTree.FromPolygons(occ_v,occ_f) if occ_f else None

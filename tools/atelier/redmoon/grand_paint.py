@@ -144,7 +144,7 @@ def leaf(d,cx,cy,L,a,cols):
 def flower(n=1024,seed=120):
     """Four cells of cards: bougainvillea, leaves, both, hanging spray. Painted as clusters, no outlines."""
     S=n//2;rng=np.random.default_rng(seed);img=Image.new('RGBA',(n,n),(0,0,0,0))
-    G=[('#0f3a3c','#1c6047','#2f7d4c'),('#17544a','#2e8450','#58a955'),('#246b4a','#4da150','#93cf62')]
+    G=[('#104443','#1f6e4e','#378f52'),('#1a6250','#38995a','#6cc05c'),('#2a7a4e','#62b955','#b4e06c')]
     F=[('#6e0a48','#a30f5c','#cf1f74'),('#8e0d50','#c9186c','#f0408c'),('#ae1560','#e62c7c','#ff6ba2'),('#c92a72','#fb5590','#ffa6b8')]
     def cell(kind):
         c=Image.new('RGBA',(S,S),(0,0,0,0))
@@ -220,7 +220,20 @@ def rope(n=256,seed=180):
     v=.3+.62*np.sin(np.clip(p,0,1)*np.pi)**.8+.09*f-.12*p+.05*noise(n,n,30,30,seed+1)
     save('rope',ramp(v,['2a0420','5e0a2a','a01428','d8302e','f8684a','ffb08a']))
 
+GUILDS=dict(fighters='ffe2a8 d9803a 7a2f1c',thieves='d9f7c6 5aa86a 1d4f42',mages='e6dcff 8b74e0 3a2a86',monsters='d2fff0 3fae9d 155060',dark='ffc9d6 b23a62 3f0f33',keepers='fff6cf f0b445 8a4a14')
+def signs(S=256,seed=200):
+    """Leaded glass behind the guild pictures, in each guild's own colors: deep in the middle, so a pale picture stands out. 3 x 2 cells."""
+    out=np.zeros((S*2,S*3,3),np.float32);yy,xx=(np.mgrid[:S,:S].astype(np.float32)+.5)/S*2-1;r=np.hypot(xx,yy);a=np.arctan2(yy,xx)
+    for i,(k,c) in enumerate(GUILDS.items()):
+        hi,mid,lo=c.split();rng=np.random.default_rng(seed+i);K=[9,7,10,8,11,9][i];st=strokes(S,S,seed+i*7,.6+i*.4,.7);ph=rng.uniform(0,6)
+        A=((a+ph+.12*np.sin(r*5+i))/(2*np.pi)*K)%K;s=np.floor(A).astype(int);t1=rng.uniform(-.1,.1,K)[s];t2=rng.uniform(-.1,.1,K)[(s+3)%K];inner=r<.7
+        v=np.where(inner,.27+t1,.6+t2)+.07*st+np.where(inner,.1*r,.12*(1-r))+.06*(-yy)
+        c_=ramp(v,[f'{lo}',f'{lo}',f'{mid}',f'{hi}'])*(.9 if k!='dark' else .8)
+        e=np.minimum(A%1,1-A%1)*r*2*np.pi/K;lead=np.maximum(np.clip(1-(e-.012)/.012,0,1),np.clip(1-(np.abs(r-.7)-.014)/.012,0,1))
+        c_=c_*(1-lead[...,None]*.9)+rgb('1a0e2a')*lead[...,None]*.9;out[(i//3)*S:(i//3+1)*S,(i%3)*S:(i%3+1)*S]=c_
+    save('signs',out,90)
+
 if __name__=='__main__':
     import sys
-    fs=dict(stone=stone,trim=trim,roof=roof,wood=wood,brass=brass,cloth=cloth,flower=flower,glow=glow,rose=rose,rope=rope)
+    fs=dict(stone=stone,trim=trim,roof=roof,wood=wood,brass=brass,cloth=cloth,flower=flower,glow=glow,rose=rose,rope=rope,signs=signs)
     for k in (sys.argv[1:] or fs):fs[k]()
