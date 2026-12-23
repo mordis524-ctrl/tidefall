@@ -1,5 +1,9 @@
 # Handoff
 
+## 2026-12-22 (late night) - Claude (Opus 5.6): Tidestone symbols fixed, item ideas saved
+- **The symbol now lies on the crystal** on 3D reward cards, all five ranks, front and back, and turns with the stone. It was a flat picture that always faced the player (`symbol`, js/items3d/itemModels.js; place and size per rank in `SIGN`). Rank dots moved down so the stone doesn't cover them.
+- Tonight's item decisions are in docs/NEXT_PLAN.md, "Items and looks". A separate planning chat is writing the plan for the big overnight job (docs/TONIGHT.md).
+
 ## 2026-12-22 (night) - Claude (Opus 5.6): ChatGPT's shore kit reviewed and merged (files only, nothing placed)
 - **Reviewed `chat/shore-kit`:** clean, only new files, no game code, nothing paid, no page errors. Checked all 14 beside the Warrior, then in the Drowned Keep's real sea with the game's own light and post.
 - **My scores:** Star Manta 9.4, Wendell's ferry 9.3, dock lantern 9.3, giant shell 9.3, dock end 9.2, serpent hatchling 9.2, dock straight 9, dock corner 9, tide crate 9, upturned boat 9. Under 9: net rack 8.8 (thin cords), driftwood arch 8.8 (charms hidden from above), garden turtle 8.8 (its blossom tree reads as lumps, not the blossom tree standard), lantern jelly 8.6 (the game camera sees only the bell).

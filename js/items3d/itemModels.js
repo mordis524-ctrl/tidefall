@@ -122,7 +122,7 @@ async function buildWeapon(id, kit) {
   return w;
 }
 
-// ---- Tidestones: the rank's setting with the crystal in the stone's own color, a front on both sides, its symbol inside
+// ---- Tidestones: the rank's setting with the crystal in the stone's own color, a front on both sides, its symbol on the crystal
 const gems = {};
 async function buildStone(id, rank, kit) {
   const g = await (gems[rank] ??= gltfLoader.loadAsync(`assets/models/blender/tidestone_${rank}.glb`)), color = STONES[id].color, one = new THREE.Group();
@@ -136,9 +136,9 @@ async function buildStone(id, rank, kit) {
     const m = new THREE.Mesh(kit.geo(o.geometry), mat); m.applyMatrix4(o.matrixWorld); one.add(m); m.updateMatrixWorld(true);
     if (crystal) kit.glow(m, color, { reach: .16, power: .03 });
   }
+  const crystal = parts.find(o => /crystal/i.test(o.material.name)), sign = crystal && await symbol(id, rank, crystal, kit).catch(() => null);
+  if (sign) one.add(sign);   // before the copy, so the back has it too
   const both = new THREE.Group(), back = one.clone(true); back.rotation.y = Math.PI; both.add(one, back);
-  const sign = await symbol(id, kit).catch(() => null);
-  if (sign) both.add(sign);
   return both;
 }
 // the same paint rule as the flat picture (js/stones/stoneArt.js): deep shadows stay deep, the brightest facets catch warm white
@@ -150,13 +150,25 @@ function gemPaint(src, color) {
   g.putImageData(d, 0, 0);
   const t = new THREE.CanvasTexture(c); t.flipY = src.flipY; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = src.wrapS; t.wrapT = src.wrapT; return t;
 }
-async function symbol(id, kit) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 28 28" width="160" height="160">${iconInner(STONES[id].icon, { ink: '#fffbe9', halo: '#221438', haloA: 1, tint: .4 })}</svg>`;
+// The symbol lies ON the crystal's front facets (a thin copy of them with the icon projected straight on), so it turns with the stone
+// and bends over the cuts. [center x, center y, size] in model units for each rank.
+const SIGN = [0, [0, .01, .74], [0, .3, .8], [0, 0, .86], [0, 0, .9], [0, 0, .82]];
+async function symbol(id, rank, crystal, kit) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 28 28" width="256" height="256">${iconInner(STONES[id].icon, { ink: '#fffbe9', halo: '#221438', haloA: 1, tint: .4 })}</svg>`;
   const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(svg); await im.decode();
-  const c = document.createElement('canvas'); c.width = c.height = 160; c.getContext('2d').drawImage(im, 0, 0, 160, 160);
-  const t = kit.keep(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(kit.keep(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })));
-  s.scale.setScalar(.78); s.renderOrder = 4; return s;
+  const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0, 256, 256);
+  const t = kit.keep(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const src = (crystal.geometry.index ? crystal.geometry.toNonIndexed() : crystal.geometry.clone()).applyMatrix4(crystal.matrixWorld), p = src.attributes.position;
+  const [cx, cy, size] = SIGN[rank], pos = [], uv = [], A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 3) {
+    A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1); D.fromBufferAttribute(p, i + 2);
+    n.subVectors(B, A).cross(e.subVectors(D, A)).normalize(); if (n.z < .2) continue;   // front facets only
+    for (const v of [A, B, D]) { pos.push(v.x + n.x * .004, v.y + n.y * .004, v.z + n.z * .004); uv.push((v.x - cx) / size + .5, (v.y - cy) / size + .5); }
+  }
+  src.dispose(); if (!pos.length) return null;
+  const g = kit.keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const m = new THREE.Mesh(g, kit.keep(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  m.renderOrder = 1; return m;
 }
 
 // ---- gold: a small heap of coins, each with a raised rim and a star

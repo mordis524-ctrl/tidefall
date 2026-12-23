@@ -106,5 +106,7 @@ body #treasure.screen button.relic.flying.flying:not(#cHair button){
 #treasure .cards3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:5;pointer-events:none}
 .relic.has3d .front{background:radial-gradient(ellipse at 50% 44%,color-mix(in srgb,var(--glint) 46%,#2a1c4a),color-mix(in srgb,var(--glint) 14%,#1c1236) 58%,#120a24)}
 .relic.has3d .front :is(img,.stoneArt svg>g){visibility:hidden}   /* a Tidestone keeps its rank dots */
+.relic.has3d .front .stoneArt svg{overflow:visible}
+.relic.has3d .front .stoneArt circle{transform:translateY(6px)}   /* rank dots clear of the swinging stone */
 #treasure .relic.has3d .front .itemArt{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto}
 html body .relic.has3d .front .itemArt .pips{bottom:3%;left:auto;right:5%;transform:none}
