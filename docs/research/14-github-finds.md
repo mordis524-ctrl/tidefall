@@ -4,6 +4,8 @@ Research chat, Dec 22 2026 (night). Advice only, no game code was changed. I sea
 
 **How far to trust this:** I read these projects. I did not download, run or play any of them, so "works with our version" means "I see nothing in the code that should break", not "tested". Our version is Three.js 0.170 with the older WebGL drawing. Dates are the last change on GitHub, seen Dec 22. Finds already in [topic 8](08-things-nobody-thought-of.md) are not repeated.
 
+**Update, same night, after going over it with the owner:** number 1 changed: enemies surround you and cut you off, but **no taking turns and no feints**. Number 8 (falling bodies) is out, the poof stays. Number 4 (cloth) is in, a boss first. Number 5 (music) waits. The decisions are in docs/NEXT_PLAN.md, "Fights, shadows and cloth".
+
 ## The short answer
 1. **Other people are building our kind of game in the browser right now,** with Three.js and free licenses. Five of them solved problems that are on our list this week.
 2. **The biggest win is enemy behavior, not graphics.** Today every enemy walks straight at you and hits whenever it is close enough. Two finds fix that, and both are plain JavaScript.

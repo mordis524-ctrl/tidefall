@@ -147,6 +147,18 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided, for when Hard gets built:** the Drowned Captain's Hard move is the bottle (he drinks and heals, enough damage in time shatters it), and The Hush's is the sidestep (now and then, wide open right after).
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
+**Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
+Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the owner says when it becomes a build prompt.
+- **Decided: every enemy may attack at once.** No taking turns, no attack tokens, no fake-out attacks. In a game like this players run in circles, and enemies standing around watching look silly. "If you get trapped in a bad position and die, that's on you."
+- **Decided: enemies come from all sides and cut you off,** instead of bunching up in one clump behind you. Escape moves (the Warrior's jump, for example) should be how a good player gets out.
+- **Decided: shadows.** Low graphics: soft dark circles, no real shadows (today Low doesn't change shadows at all). High: real shadows for heroes, bosses and buildings, circles under normal enemies. A test link first, so the owner can compare.
+- **Decided: normal enemies keep the quick poof** when they die. It clears the screen, helps speed and needs no extra animation. No falling bodies.
+- **Decided: every major boss gets his own death scene,** about 4 to 6 seconds, any key skips. He does one last thing only he would do, then the chest appears. This goes with his entrance and his story talk. Idea for The Tollkeeper: his bell rings one last time and cracks.
+- **Decided: real cloth that swings** (Open Cloth Sim, Apache license, keep its license file): a boss first, then the hero if it runs well. Off on Low, never on normal enemies.
+- **Later:** music in layers that follows the fight.
+- **Performance is key** (owner). Claude's suggestions, not decided: enemies find their way around walls (needed for the new dungeon maps), pack the model files smaller (faster loading only), and stop blurring the live game behind the top bar and minimap. The new health bar should paint its glass instead of using live blur.
+- **ElevenLabs:** he is on the free plan and picking a paid one. Claude's suggestion: Starter now, Creator in the month the story lines get recorded. Sounds made on the free plan must be made again before the game is sold.
+
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
 - Claude's three tests for a new idea (not decided): the world remembers what you did, curiosity pays off, or your hero and home become more yours. An idea that does none of them waits.
