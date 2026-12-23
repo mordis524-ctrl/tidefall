@@ -72,10 +72,10 @@ export const SCENES=[
     {text:'Who’s the boat for?',to:'lights.gran'}]},
   {id:'lights.price',lines:[
     {who:'hazel',text:'Three coppers. Grandma would have said two, and a button for luck.'},
-    {who:'hazel',text:'…It’s for her. The boat. Nine weeks on Thursday. You’re supposed to light it the same night. Something in the shop always needs doing first.'}],
+    {who:'hazel',text:'…It’s for her. The boat. Nine weeks this Thursday. You’re supposed to light it the same night. Something in the shop always needs doing first.'}],
    next:'lights.order'},
   {id:'lights.gran',lines:[
-    {who:'hazel',text:'My grandma. Nine weeks on Thursday. You’re supposed to light it the same night. Something in the shop always needs doing first.'}],
+    {who:'hazel',text:'My grandma. Nine weeks this Thursday. You’re supposed to light it the same night. Something in the shop always needs doing first.'}],
    next:'lights.order'},
   {id:'lights.order',lines:[
     {who:'hazel',text:'Hazel Thrupp. Thrupp’s, on the market. We’ve been shut since. There’s one order left in her book, that’s all it is. When it’s gone out, I’ll light this.'},

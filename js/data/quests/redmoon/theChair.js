@@ -35,7 +35,7 @@ export const SCENES=[
     {who:'crane',text:'The list? For supper.'}],
    choices:[{text:'…To EAT them?',to:'chair.crane.chairs'},{text:'Supper?',to:'chair.crane.chairs'}]},
   {id:'chair.crane.chairs',lines:[
-    {who:'crane',text:'To INVITE them! We’re having another one, at the long table. I need to know how many chairs. And I thought that it would be nice to have their names on the plates. “All parties.” I thought I’d put it rather well.'},
+    {who:'crane',text:'To INVITE them! We’re having another one, at the long table. I need to know how many chairs. And I thought it would be nice to have their names on the plates. “All parties.” I thought I’d put it rather well.'},
     {who:null,text:'She sees your face. It takes her a moment. She reads her own letter through again, slowly, the way somebody would who lives under the water.'},
     {who:'crane',text:'…Oh, dear.'}],
    choices:[{text:'And what would happen to it, afterward?',to:'chair.crane.after'}]},

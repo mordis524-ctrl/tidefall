@@ -51,7 +51,7 @@ export const SCENES=[
     {who:null,text:'She holds the pen over it. She doesn’t do it. She puts on her coat.'},
     {who:'nan',text:'Well, I’m not going to do it HERE. He should see me do it.'}]},
   {id:'mail.do.truth',lines:[
-    {who:'nan',text:'You’ll tell him that I meant it?'},
+    {who:'nan',text:'You’ll tell him I meant it?'},
     {who:'nan',text:'…Tell him that I meant it for about an hour.'}]},
   {id:'mail.oskar',lines:[
     {who:null,when:stroke,text:'Oskar Vell unfolds the letter. He’s read it so many times that it falls open by itself. He gets to the end.'},
@@ -59,7 +59,7 @@ export const SCENES=[
     {who:null,when:her,text:'Nan Brody walks right up to him, and takes the letter out of his hands. She licks the pen. She draws two lines, and gives it back.'},
     {who:'oskar',when:her,text:'“…I can now forgive you.” It’s wet.'},
     {who:'nan',when:her,text:'It took me a while.'},
-    {who:'oskar',when:{not:{any:[stroke,her]}},text:'So I did read it right. …Well. I wouldn’t have forgiven me, either. I had it down for the Tuesday. I was standing outside that hall for an hour, with a gravy boat.'},
+    {who:'oskar',when:{not:{any:[stroke,her]}},text:'So I did read it right. …Well. I wouldn’t have forgiven me, either. I had it down for Tuesday. I was standing outside that hall for an hour, with a gravy boat.'},
     {who:'oskar',when:{not:{any:[stroke,her]}},text:'And she’s sorry? She said so? She’s sorry NOW? …Quick, what day is it?'}],
    choices:[{text:'It’s Thursday.',to:'mail.oskar.go'}]},
   {id:'mail.oskar.go',lines:[

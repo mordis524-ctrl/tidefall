@@ -23,7 +23,7 @@ export const QUEST={
 export const SCENES=[
   {id:'plate.pim',lines:[
     {who:'pim',text:'It was the same plate! Every Saturday! Blue, with a bird on it! I’ve glued it FORTY times! So last week I did it really, really well! It can’t break now! It can’t EVER break!'},
-    {who:null,text:'He looks over at the counter. A woman’s standing there, holding a blue plate. It’s in perfect condition. She looks as if somebody’s died.'},
+    {who:null,text:'He looks over at the counter. A woman’s standing there, holding a blue plate. It’s in perfect condition. She looks as if somebody died.'},
     {who:'pim',text:'She hasn’t said thank you.'}],
    choices:[
     {text:'I’ll talk to her.',to:'plate.pim.go'},
@@ -46,7 +46,7 @@ export const SCENES=[
    choices:[
     {text:'What does she get angry about?',to:'plate.sim.what'},
     {text:'Don’t you ever get angry?',to:'plate.sim.never'}]},
-  {id:'plate.sim.what',lines:[{who:'sim',text:'…Plates? I always thought that it was the plates.'}],next:'plate.sim.never'},
+  {id:'plate.sim.what',lines:[{who:'sim',text:'…Plates? I always thought it was the plates.'}],next:'plate.sim.never'},
   {id:'plate.sim.never',lines:[
     {who:'sim',text:'I’ve never thrown one. I wouldn’t know how to hold it. I’m the one who sweeps. I’ve been sweeping it up for thirty years. …There’s quite a lot of it, now that I look.'},
     {who:null,text:'Behind you, Dora has come in. She puts the plate on the table, between them. It’s a very happy bird.'}],
@@ -59,7 +59,7 @@ export const SCENES=[
     {who:'sim',text:'There we are.'},
     {who:null,text:'He gets the broom. She puts the kettle on. When he goes by with the dustpan, she touches his sleeve. It isn’t anything. They’ve always done that, too.'}]},
   {id:'plate.do.two',lines:[
-    {who:null,text:'He holds it like a baby. He looks at his wife. Then he throws it. He’s terrible. It goes straight out of the window.'},
+    {who:null,text:'He holds it like a baby. He looks at his wife. Then he throws it. He’s terrible. It goes straight out the window.'},
     {who:'sim',text:'YOU NEVER ASK ME ABOUT MY DAY!'},
     {who:null,text:'It’s so loud that they both turn around to see who said it.'},
     {who:'dora',text:'…How was your day?'}],
@@ -69,7 +69,7 @@ export const SCENES=[
     {who:null,text:'You put your hands flat on the table. “She’s angry,” you say, “because…” And then you don’t say anything else. It takes until dessert.'},
     {who:'dora',text:'…because you HUM. You hum when I’m sad. As if you hadn’t even noticed.'},
     {who:'sim',text:'I hum BECAUSE I noticed.'},
-    {who:null,text:'It’s the longest silence that you’ve ever sat in. It’s a completely different one from before.'}]},
+    {who:null,text:'Nobody says anything for a long time. It’s a much nicer nothing than the one you walked in on.'}]},
   {id:'plate.end',lines:[
     {who:'pim',when:crack,text:'I broke it. On PURPOSE. I feel awful. It’s the best crack I’ve ever done. You can’t even see where it’ll go.'},
     {who:'pim',when:two,text:'They came in together! They want a dozen! They want them to break DIFFERENTLY! She wants a big smash, and he’d like something that sort of goes “tink”!'},

@@ -101,7 +101,7 @@ export const SCENES=[
   {id:'steps.haul.pull',lines:[
     {who:null,text:'It’s wet, and warm, and much heavier than any rope. Sixty strangers lean back together, and you lean with them.'},
     {who:null,text:'Something gives, a hand’s width. The whole street breathes out.'},
-    {who:null,text:'Then they let go and carry on arguing about the price of squid. The fish man pats your arm like he’s known you for years.'}]},
+    {who:null,text:'Then they let go, and go right back to arguing about the price of squid. The fish man pats your arm like he’s known you for years.'}]},
   {id:'steps.haul.watch',lines:[
     {who:null,text:'Sixty people lean back like one animal. Nobody says a word. The gap next to the fish man just stays a gap.'},
     {who:null,text:'One other person isn’t pulling. She’s beside a cart of lemons with her arms crossed, and she’s looking right at you.'}]},

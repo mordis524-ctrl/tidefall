@@ -107,7 +107,7 @@ export const SCENES=[
 
   // ---- if somebody wins after all ----
   {id:'down.winner',lines:[
-    {who:null,text:'Big Constance is sitting on the floor of her own ring. Nobody in the hall knows what to do with their hands.'},
+    {who:null,text:'Big Constance is sitting on the floor of her own ring. Nobody in the hall knows where to look.'},
     {who:'constance',text:'Well! That’s never happened before. Somebody watch the soup.'},
     {who:null,text:'She lies back, and doesn’t move. Then she starts to laugh.'}],
    choices:[{text:'Are you all right?',do:{pick:[N,'won']},to:'down.winner.sun'}]},

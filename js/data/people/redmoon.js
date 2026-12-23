@@ -27,7 +27,7 @@ const FIRST=[
   {id:'fishman',name:'The Fish Man',job:'Sells fish',at:AT.fish,spots:[{when:{quest:[STEPS,'haul']},at:[-9.5,64.6]}],face:-.3,look:{model:'heroM',hair:'#2b211c',dye:{main:'teal',trim:'snow',metal:'slate'},scale:1.24},
     voice:{pitch:122,sway:.26,pace:7.6,size:1.2,breath:.12,buzz:'round',bounce:.14},lines:[
       {id:'fishman.free1',once:true,weight:6,when:pick('redmoon.moon','free'),text:'TWICE A DAY! It goes out, and it comes back, and it’s got FISH in it! I don’t know who’s PAYING for this!'},
-      {id:'fishman.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'I tied a bit of net into that rope! That’s MY bit! The third one from the bow! I bring my kids up on Sundays, and I say, THAT’S MY BIT!'},
+      {id:'fishman.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'I tied a piece of net into that rope! That’s MY piece! The third one from the bow! I bring my kids up on Sundays, and I say, THAT’S MY PIECE!'},
       {id:'fishman.pulled',once:true,weight:3,when:pick('redmoon.haul','pulled'),text:'It’s you! Gap Two! My wife stood in that spot for twenty years. She’s got a bad shoulder now. She says you may keep it warm.'},
       {id:'fishman.watched',once:true,weight:3,when:pick('redmoon.haul','watched'),text:'No hard feelings about the haul. My brother doesn’t pull either. We still eat together. We just eat faster.'},
       {id:'fishman.oil',once:true,weight:2,when:pick('redmoon.livia','tired'),text:'Bastian told us. The whole street, all at once, with soup going cold. Somebody laughed, and then everybody did. Him too, in the end.'},
@@ -85,7 +85,7 @@ const FIRST=[
     voice:{pitch:292,sway:.32,pace:9.4,size:.86,breath:.08,buzz:'soft',bounce:.18},lines:[
       {id:'linnet.free1',once:true,weight:6,when:pick('redmoon.moon','free'),text:'It goes dark, and I light them, and it gets light, and I put them OUT! And then I’m DONE! Every DAY! I’ve got a hobby now! It’s whistling! I’m terrible!'},
       {id:'linnet.free2',weight:1,when:pick('redmoon.moon','free'),text:'You can see all the way to your island in the daytime. It’s so small! You live on a CRUMB!'},
-      {id:'linnet.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'She pulled a face at me! The MOON! I was up on the ladder, and I looked up, and I swear she did! I pulled one back! I think we’re friends!'},
+      {id:'linnet.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'She made a face at me! The MOON! I was up on the ladder, and I looked up, and I swear she did! I made one back! I think we’re friends!'},
       {id:'linnet.hold2',weight:1,when:pick('redmoon.moon','hold'),text:'Lamp forty works! It’s been fine ever since! It was the rope! It was the ROPE the whole TIME!'},
       {id:'linnet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'Quill’s banned from the library for a week. She’s reading the street signs. Out loud. With notes.'},
       {id:'linnet.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'You told the sergeant it was HIS? To his FACE? He said “good evening” to me today. I think he’s scared of all of us now.'},
@@ -115,7 +115,7 @@ const FIRST=[
     spots:[{when:{quest:[MISS,'stall']},at:[-16.6,31]}],
     voice:{pitch:226,sway:.18,pace:6.8,size:.94,breath:.2,buzz:'round',bounce:.08},lines:[
       {id:'tansy.went1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','went')},text:'He’s told me about the roof, dear. All of it. Thirty-one years of roof. I wouldn’t have missed it.'},
-      {id:'tansy.quiet1',once:true,weight:2,when:pick('redmoon.tansy','quiet'),text:'He came by for a button today. For the green coat. I said, “You want to eat something, sir.” He said, “I’ve got soup on.” So that’s us caught up.'},
+      {id:'tansy.quiet1',once:true,weight:2,when:pick('redmoon.tansy','quiet'),text:'He came by for a button today. For the green coat. I said, “You want to eat something, sir.” He said, “I’ve got soup on.” So now we’re all caught up.'},
       {id:'tansy.told1',once:true,weight:2,when:pick('redmoon.tansy','told'),text:'I haven’t forgiven you. I’m going to, I can feel it coming on. But not today.'},
       {id:'tansy.tower5',once:true,weight:4,when:pick('redmoon.otherHalf','tower'),text:'We gave a woman back her umbrella today. She’d been looking for it for nine years. She HIT me with it, dear, and then she kissed me.'},
       {id:'tansy.quiet5',once:true,weight:4,when:pick('redmoon.otherHalf','quiet'),text:'I’ve put her button on my good coat. It doesn’t match. I’ve never had one that anybody gave me.'},
@@ -136,7 +136,7 @@ const FIRST=[
       {id:'thole.free2',weight:1,when:pick('redmoon.moon','free'),text:'I don’t guard anything now. I just stand here. People come up and ask me the time. I LIKE it.'},
       {id:'thole.hold1',once:true,weight:6,when:pick('redmoon.moon','hold'),text:'I haven’t turned her around since. Some nights she’s looking at us, and some nights she’s looking out. I think that’s fair.'},
       {id:'thole.hold2',weight:1,when:pick('redmoon.moon','hold'),text:'I’m told I should… no. I think I’ll have a sandwich.'},
-      {id:'thole.stood',once:true,weight:4,when:{quest:['redmoon.supper','stood']},text:'I said it. I. Did you notice? I’ve been trying it out. I’d like an egg. I don’t care for this hat. I think that I’m going to rain. …That one didn’t work.'},
+      {id:'thole.stood',once:true,weight:4,when:{quest:['redmoon.supper','stood']},text:'I said it. I. Did you notice? I’ve been trying it out. I’d like an egg. I don’t care for this hat. I think I’m going to rain. …That one didn’t work.'},
       {id:'thole.cover',once:true,weight:4,when:{quest:['redmoon.supper','covered']},text:'Somebody left supper on my boat. There wasn’t a note. There was a hook, though, screwed into the seat, for my coat. I’ve never had a hook.'},
       {id:'thole.named',once:true,weight:4,when:{quest:['redmoon.supper','named']},text:'The girl brought me bread. She sat in the boat for an hour, and asked me things. I didn’t know I had so many answers. You did right. I’m not told so. I think so.'},
       {id:'thole.a',text:'They call us the Grip. It’s meant to be rude. I’ve got a daughter asleep on step fifty-eight. Somebody ought to have a grip.'},
@@ -185,7 +185,7 @@ const FIRST=[
       {id:'ansel.a',text:'Shh. He nearly did something.'}]},
   {id:'hector',name:'Hector Vane',job:'About to fight to the death',at:AT.dawnTable,face:.9,look:{model:'heroM',hair:'#efece4',dye:{main:'crimson',trim:'snow',metal:'sunGold'},scale:1.22},
     voice:{pitch:118,sway:.24,pace:6,size:1.2,breath:.24,buzz:'round',bounce:.08},lines:[
-      {id:'hector.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'I was late on Tuesday. Couldn’t find my hat. He’d put his coat on and got as far as the gate. We’ve agreed I’ll buy a second hat.'},
+      {id:'hector.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'I was late on Tuesday. Couldn’t find my hat. He’d put his coat on and gotten as far as the gate. We’ve agreed I’ll buy a second hat.'},
       {id:'hector.dread1',once:true,weight:2,when:end(DUEL,'dreadful'),text:'I’ve been trying to guess what I said. Lucius goes pink. It must have been about his mother.'},
       {id:'hector.now1',once:true,weight:2,when:end(DUEL,'now'),text:'I died on Monday, he died on Wednesday. We’re taking the weekend off.'},
       {id:'hector.a',text:'I’m told dawn is around the corner. I’ve been told that since I had teeth.'}]},
@@ -215,7 +215,7 @@ const FIRST=[
       {id:'crane.truth',once:true,weight:3,when:pick('redmoon.josiah','truth'),text:'I looked up his sash. There’s a spot on it that’s been mended by a child. My father always said he couldn’t sew.'},
       {id:'crane.coin',once:true,weight:2,when:{quest:['redmoon.refunds','returned']},text:'I’ve written to the fountain. I said, “Thank you for your letter.” I’ve been trying to think what else to put since Tuesday.'},
       {id:'crane.twice',once:true,weight:2,when:{quest:['redmoon.refunds','twice']},text:'I’ve been very short with everyone today. It’s so that they don’t notice I’m smiling. Go away.'},
-      {id:'crane.note5',once:true,weight:4,when:pick('redmoon.unopened','crane'),text:'They came up, your friends in the dark. By the front. They all sat down on the edges of their chairs. Then one of them noticed that my door sticks, and they closed it for me so softly that I cried.'},
+      {id:'crane.note5',once:true,weight:4,when:pick('redmoon.unopened','crane'),text:'They came up, your friends in the dark. By the front. They all sat down on the edges of their chairs. Then one of them noticed my door sticks, and they closed it for me so softly that I cried.'},
       {id:'crane.lights',once:true,weight:2,when:{quest:['redmoon.lights','done']},text:'I’ve taken the law off the wall. “Nothing may be tied to the rope.” I’ve written a new one. “Nothing heavy.”'},
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];

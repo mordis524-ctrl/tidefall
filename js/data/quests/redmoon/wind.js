@@ -67,7 +67,7 @@ export const SCENES=[
     {who:null,text:'“They’re knocking.” And under that: “They’re still knocking.” And under that, very small: “Wind.”'}],
    choices:[
     {text:'(Turn the pages back.)',to:'wind.back'}]},
-  {id:'wind.back',lines:[{who:null,text:'There’s a key on a hook beside the door. It’s a hundred years old, and it’s been oiled. Somebody in this family always oils it. You’d bet that nobody ever says why.'}]},
+  {id:'wind.back',lines:[{who:null,text:'There’s a key on a hook beside the door. It’s a hundred years old, and it’s been oiled. Somebody in this family always oils it. You’d bet nobody ever says why.'}]},
 
   {id:'wind.tell',lines:[
     {who:'ines',text:'Sugar? …Well? How strong was it?'}],

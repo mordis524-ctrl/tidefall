@@ -9,7 +9,7 @@ export const QUEST={
   needs:{member:'mages'},
   steps:{
     start:{note:'Plaster is falling on the Evening Class. Nobody’s allowed to look up.',at:'dill',talk:'rook.dill',next:'clem'},
-    clem:{note:'Clementine has corrected something, and wishes that she hadn’t.',at:'clementine',talk:'rook.clem',next:'beam'},
+    clem:{note:'Clementine has corrected something, and wishes she hadn’t.',at:'clementine',talk:'rook.clem',next:'beam'},
     beam:{note:'Look up at the main beam.',at:'rook',talk:'rook.beam',next:'end'},
     end:{note:'Tell Professor Dill.',at:'dill',talk:'rook.end',next:[{when:wrong,to:'wrong'},{when:right,to:'right'},{to:'asked'}]}
   },
@@ -22,8 +22,8 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'rook.dill',lines:[
-    {who:null,text:'A piece of plaster comes down on the second bench. Forty people pretend that it didn’t.'},
-    {who:'dill',text:'Nobody is to look up. If you look up, it’ll know that we know. …It’s been doing this since Clementine improved something.'}],
+    {who:null,text:'A piece of plaster comes down on the second bench. Forty people pretend it didn’t.'},
+    {who:'dill',text:'Nobody is to look up. If you look up, it’ll know we know. …It’s been doing this since Clementine improved something.'}],
    choices:[
     {text:'Improved what?',to:'rook.dill.what'},
     {text:'(Take your slate and stand in the doorway.)',do:{stay:true}}]},

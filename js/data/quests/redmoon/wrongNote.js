@@ -5,7 +5,7 @@ const W='redmoon.wrongNote',his={picked:[W,'pim']},girl={picked:[W,'girl']},both
 export const QUEST={
   id:'redmoon.theWrongNote',name:'The Wrong Note',giver:'seventeen',land:'redmoon',kind:'guild',guild:'keepers',level:25,
   topic:'“May I ask you something quietly?”',
-  tale:'“I don’t want him to know that I know.”',
+  tale:'“I don’t want him to know I know.”',
   needs:{quest:['redmoon.twelveMinutes','done']},
   steps:{
     start:{note:'Seventeen has closed the door of the Mendery, very softly. He wants to ask you something.',at:'seventeen',talk:'wrong.ask',next:'mina'},
@@ -14,7 +14,7 @@ export const QUEST={
     night:{note:'It’s late. It’s time for the tune.',at:'seventeen',talk:'wrong.night',next:[{when:his,to:'pims'},{when:girl,to:'girls'},{to:'both'}]}
   },
   end:{
-    pims:{memory:'There never was a right note. Seventeen has kept Pim’s. He says that it’s got somebody in it.',reward:{gold:200,xp:900}},
+    pims:{memory:'There never was a right note. Seventeen has kept Pim’s. He says it’s got somebody in it.',reward:{gold:200,xp:900}},
     girls:{memory:'You gave Seventeen the note that a girl got wrong, long ago, with a wind-up key in her hand. He said, “Oh. That was LOUD.”',reward:{gold:200,xp:900}},
     both:{memory:'You played him the girl’s note and Pim’s, both at once. He said, “I’d like both, please.” Nobody had taught him that.',reward:{gold:200,xp:900}}
   },
@@ -22,14 +22,14 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'wrong.ask',lines:[
-    {who:'seventeen',text:'Every night the boy hums me a tune. He gets one note wrong, and it makes him sad. He thinks that I don’t notice.'},
-    {who:'seventeen',text:'So I’ve been working on it. There’s a dent in me, where the old drum used to sit. I put a fingernail in it, and I turned. I believe that I’ve found out where the note should go.'}],
+    {who:'seventeen',text:'Every night the boy hums me a tune. He gets one note wrong, and it makes him sad. He thinks I don’t notice.'},
+    {who:'seventeen',text:'So I’ve been working on it. There’s a dent in me, where the old drum used to sit. I put a fingernail in it, and I turned. I believe I’ve found out where the note should go.'}],
    choices:[
     {text:'That’s wonderful. Tell him!',to:'wrong.ask.afraid'},
     {text:'So what’s the question?',to:'wrong.ask.afraid'},
     {text:'Ask me tomorrow.',do:{stay:true}}]},
   {id:'wrong.ask.afraid',lines:[
-    {who:'seventeen',text:'If I hum it right, he’ll look up. You know that look. For one moment he’ll think that the other fellow’s come back. And then he’ll see that it’s only me.'},
+    {who:'seventeen',text:'If I hum it right, he’ll look up. You know that look. For one moment he’ll think that the other fellow’s come back. And then he’ll see it’s only me.'},
     {who:'seventeen',text:'I’d do it, if it’s the right one. I’d just like to be sure. Is there anybody left who’d know?'}]},
   {id:'wrong.mina',lines:[
     {who:'mina',text:'THE TUNE? OF COURSE I KNOW THE TUNE! IT’S OURS! My great-grandmother wound up a tin man with it!'}],
@@ -37,7 +37,7 @@ export const SCENES=[
     {text:'(Hum the end of it, the way Pim does.)',to:'wrong.mina.face'},
     {text:'(Point at her, then at your ear.)',to:'wrong.mina.face'}]},
   {id:'wrong.mina.face',lines:[
-    {who:null,text:'She puts two fingers on your throat, and closes her eyes. She makes you do it three times. She starts to shake. It takes you a moment to see that she’s laughing.'},
+    {who:null,text:'She puts two fingers on your throat, and closes her eyes. She makes you do it three times. She starts to shake. It takes you a moment to see she’s laughing.'},
     {who:'mina',text:'NO, THAT’S WRONG! …BUT SO WAS HERS! She never got that note, not ONCE! It should go UP! She went down! She was SIX! She had to wind AND sing!'}],
    choices:[{text:'(So he learned it wrong.)',to:'wrong.mina.all'}]},
   {id:'wrong.mina.all',lines:[
@@ -65,10 +65,10 @@ export const SCENES=[
     {who:'seventeen',text:'That’s the one. I tried some others. They’re quite nice. But this one’s got somebody in it.'}],
    choices:[{text:'(Let them get to the end.)',to:'wrong.last'}]},
   {id:'wrong.do.girl',lines:[
-    {who:null,text:'You do it the way that you heard it. It’s flat, it’s much too loud, and you hold on to it for too long. Something falls off a shelf.'},
+    {who:null,text:'You do it the way you heard it. It’s flat, it’s much too loud, and you hold on to it for too long. Something falls off a shelf.'},
     {who:null,text:'The brass man has gone very still. His hand comes up to his own back, to the place where a key would go.'},
     {who:'seventeen',text:'Oh. …That was LOUD.'},
-    {who:null,text:'Pim makes a sound. You never told either of them that. It’s what the other one said, the very first thing that he ever remembered.'}],
+    {who:null,text:'Pim makes a sound. You never told either of them that. It’s what the other one said, the very first thing he ever remembered.'}],
    choices:[{text:'(Let them get to the end.)',to:'wrong.last'}]},
   {id:'wrong.do.both',lines:[
     {who:null,text:'Hers goes down. His goes down, too, but not as far. By themselves, they’re both wrong. Together they lean on each other, and the whole room hums. The cups join in.'},

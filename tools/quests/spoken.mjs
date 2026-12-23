@@ -21,6 +21,11 @@ if(T){
   const all=new Map(T.SCENES.map(s=>[s.id,s])),seen=new Set(),signals=new Set(T.FLOORS.flatMap(f=>f.signals||[]));
   if(all.size!==T.SCENES.length)fail('two tower scenes share an id');
   const go=id=>{if(seen.has(id))return;const s=all.get(id);if(!s)return fail('no tower scene '+id);seen.add(id);if(s.next)go(s.next);(s.choices||[]).forEach(c=>c.to&&go(c.to));};
+  for(const f of T.FLOORS){const r=T.ROOMS[f.n];if(!r&&f.n)fail('floor '+f.n+' has no room');if(!r)continue;
+    for(const k of ['minutes','look','exit','win','leave','again','second'])if(!r[k])fail(`floor ${f.n}: no ${k}`);const near=(p,w,m=T.ROOM.r)=>{if(Math.hypot(...p)>m)fail(`floor ${f.n}: ${w} is outside the room (${p})`);};
+    const all=Object.entries(r.spots).flatMap(([k,v])=>(Array.isArray(v[0])?v:[v]).map(p=>[k,p]));for(const [k,p] of all)near(p,k);for(const p of r.props){near(p.at,p.what);
+      const w=p.r||p.size[0]/2,d=p.r||p.size[1]/2,over=(q,m)=>Math.abs(q[0]-p.at[0])<w+m&&Math.abs(q[1]-p.at[1])<d+m;if(!p.solid)continue;
+      for(const [k,q] of all)if(over(q,.1)&&!/sit|alden|plumb|lay/.test(k))fail(`floor ${f.n}: ${k} stands inside ${p.what}`);if(over(T.ROOM.hatch,.9))fail(`floor ${f.n}: ${p.what} stands on the hatch`);if(over(T.ROOM.stair,.3)&&!/Door|wallUnf/.test(p.what))fail(`floor ${f.n}: ${p.what} blocks the stair`);}}
   for(const f of T.FLOORS){Object.values(f.talk||{}).flat().forEach(go);if(!f.rules?.length)fail('floor '+f.n+': no rules');}
   for(const s of T.SCENES){
     if(!seen.has(s.id))fail(s.id+': nothing leads here');

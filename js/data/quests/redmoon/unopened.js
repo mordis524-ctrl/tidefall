@@ -24,7 +24,7 @@ export const SCENES=[
   {id:'note.lull',lines:[
     {who:'lull',text:'There’s a tray at the back, where we put the ones we don’t want to'},
     {who:null,text:'“…open,” you say.'},
-    {who:'lull',text:'This one’s from the first year. It just came. It was so cold that it burned somebody’s fingers. We knew who it was from. So we thought that we knew what it said.'}],
+    {who:'lull',text:'This one’s from the first year. It just came. It was so cold that it burned somebody’s fingers. We knew who it was from. So we thought we knew what it said.'}],
    choices:[
     {text:'What did you think it said?',to:'note.lull.end'},
     {text:'Not tonight.',do:{stay:true}}]},
@@ -51,16 +51,16 @@ export const SCENES=[
     {text:'What else is in that tray?',do:{pick:[U,'all']},to:'note.do.all'}]},
   {id:'note.do.crane',lines:[{who:'lull',text:'She should have it. She was the one who’d have… Tell her that it was us. Tell her that we’re'},{who:null,text:'Nobody finishes that one. You all know what it is.'}]},
   {id:'note.do.moon',lines:[
-    {who:null,text:'You ask for a pencil. All of them lean in. It takes an hour, and seven sheets of paper, and in the end it only says: “We’re sorry that we didn’t open it. How are you?”'},
+    {who:null,text:'You ask for a pencil. All of them lean in. It takes an hour, and seven sheets of paper, and in the end it only says: “We’re sorry we didn’t open it. How are you?”'},
     {who:null,text:'You fold it, and hold it in the flame of the last candle, and it goes up through the roof like a moth.'}]},
   {id:'note.do.all',lines:[
     {who:null,text:'It’s a big tray. She brings all of it. There’s one that ticks. There’s one that’s been nailed shut. Someone cuts more cake.'},
-    {who:null,text:'“Please come. I’m the last cookie, and nobody will take me.” “Please come. I’m the thing that he was going to say.” “Please come, I’m only a draft, could somebody close the door?” They’ve got work for a year.'}]},
+    {who:null,text:'“Please come. I’m the last cookie, and nobody will take me.” “Please come. I’m the thing he was going to say.” “Please come, I’m only a draft, could somebody close the door?” They’ve got work for a year.'}]},
   {id:'note.crane',lines:[
     {who:null,text:'She reads it. It isn’t long.'},
     {who:'crane',text:'“Please ask.” …Ninety-seven years? In a TRAY?'},
     {who:null,text:'You wait for it. It doesn’t come. She folds the note along its old red fold.'},
-    {who:'crane',text:'I had my hand on her for fifty years. I felt her squeeze it when I was nine. I didn’t ask, either. I just told her that it was only a rope.'}],
+    {who:'crane',text:'I had my hand on her for fifty years. I felt her squeeze it when I was nine. I didn’t ask, either. I just told her it was only a rope.'}],
    choices:[{text:'(Stay for a while.)',to:'note.crane.wall'}]},
   {id:'note.crane.wall',lines:[{who:'crane',text:'It’s going on the wall. Next to the laws. No, OVER them. In a frame. And tell your friends in the dark to come up here sometime. By the front. I’d like to see who’s been closing all those doors so nicely.'}]},
   {id:'note.rest',lines:[

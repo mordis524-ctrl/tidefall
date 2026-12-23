@@ -49,7 +49,7 @@ export const SCENES=[
    choices:[
     {text:'Then make it the right one.',to:'out.crane.one'}]},
   {id:'out.crane.one',lines:[
-    {who:null,text:'She holds out the pen. She’s still got the rope in her other hand, or she’s left it where it is and hopes that you haven’t noticed.'},
+    {who:null,text:'She holds out the pen. She’s still got the rope in her other hand, or she’s left it where it is and hopes you haven’t noticed.'},
     {who:'crane',text:'You’ve been on both ends of this. What do they really want?'}],
    choices:[
     {text:'“Heroes say good evening first.”',do:{pick:[S,'evening']},to:'out.crane.sign'},

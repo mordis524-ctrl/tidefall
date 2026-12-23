@@ -74,7 +74,7 @@ export const SCENES=[
   // ---- the Late Room ----
   {id:'way.late',lines:[
     {who:null,text:'The door of the Late Room is wide open. The bell has rung. Forty people are sitting on their benches, very straight, with their coats on.'},
-    {who:'dill',text:'I’ve told them that they may go. I’ve told them twice. Nobody’s gone.'},
+    {who:'dill',text:'I’ve told them they may go. I’ve told them twice. Nobody’s gone.'},
     {who:'dill',when:{member:'mages'},text:'YOU go. Show them how it’s done. Nine out of ten, by the way. I never give a ten. It makes people stop.'}],
    choices:[
     {text:'And what will you do, after?',to:'way.late.after'}]},
@@ -113,7 +113,7 @@ export const SCENES=[
 
   // ---- the harbor ----
   {id:'way.quay',lines:[
-    {who:'thole',when:F,text:'I’ve got a boat, and there’s a tide. My daughter thinks we should go and see where they all went. She says that she’s sitting in front.'},
+    {who:'thole',when:F,text:'I’ve got a boat, and there’s a tide. My daughter thinks we should go and see where they all went. She says she’s sitting in front.'},
     {who:'thole',when:H,text:'I rowed out this evening, and I said good evening to her, instead of good night. It turns out I had a lot to say.'},
     {who:null,when:q(OI,'truth'),text:'Two rowboats are tied up side by side. Bastian and Livia are in one of them, arguing about how much oil goes in a lamp.'},
     {who:null,when:both(F,q(OI,'miracle')),text:'“There goes my Tuesday,” says a woman in a yellow scarf. Her lamp went out to sea with the others. Bastian Reed is standing next to her. He isn’t looking at the bay.'},

@@ -18,8 +18,8 @@ export const QUEST={
   },
   end:{
     stood:{memory:'Sergeant Thole cut the rope, and he stood up in front of everyone and said so. Nobody had told him to. Tomorrow, you ask the moon.',reward:{gold:220,xp:900}},
-    covered:{memory:'You said that you’d cut the rope. Ottavia Crane knows every hand on it, and she let you say it. Tomorrow, you ask the moon.',reward:{gold:220,xp:900}},
-    named:{memory:'You told them that it was Sergeant Thole. Quill took him his supper. Tomorrow, you ask the moon.',reward:{gold:220,xp:900}}
+    covered:{memory:'You said you’d cut the rope. Ottavia Crane knows every hand on it, and she let you say it. Tomorrow, you ask the moon.',reward:{gold:220,xp:900}},
+    named:{memory:'You told them it was Sergeant Thole. Quill took him his supper. Tomorrow, you ask the moon.',reward:{gold:220,xp:900}}
   },
   trace:'The long table stays at step sixty-one, across the brass line, and there’s always somebody sitting at it. The rope has a frayed place on Upper Row until main quest 7.'
 };
@@ -135,7 +135,7 @@ export const SCENES=[
     {who:'thole',when:stood,text:'I’m told that…'},
     {who:null,when:stood,text:'He stops. He starts again.'},
     {who:'thole',when:stood,text:'I did it. Nobody told me to.'},
-    {who:null,when:cover,text:'You tell them that it was you. You say it well. You even give a reason. Nobody moves.'},
+    {who:null,when:cover,text:'You tell them it was you. You say it well. You even give a reason. Nobody moves.'},
     {who:'crane',when:cover,text:'No.'},
     {who:'crane',when:cover,text:'I know every hand on this rope. I knew that one when it jumped. It’s held on for twenty years, and it’s never pulled in anger, not once.'},
     {who:null,when:named,text:'You tell them. Two guards get up from their chairs. They’d obviously rather not.'},

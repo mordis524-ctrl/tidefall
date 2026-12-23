@@ -27,7 +27,7 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'until.crane',lines:[
-    {who:'crane',when:{picked:[K,'crane']},text:'You told me that we’re the ones who pull. I’ve thought about it at every haul since. I’d like it to stop.'},
+    {who:'crane',when:{picked:[K,'crane']},text:'You told me we’re the ones who pull. I’ve thought about it at every haul since. I’d like it to stop.'},
     {who:'crane',when:{picked:[K,'bet']},text:'Bet Lowe was up here. She’d been crying. We’re the ones who pull, she said, and she said you’d told her first. …That’s fair.'},
     {who:'crane',when:{not:{any:[{picked:[K,'crane']},{picked:[K,'bet']}]}},text:'You’ve been up on Bald Tor, and you haven’t said a word about it to anyone. I know that face. I’ve been wearing it since I was nine. It’s us, isn’t it? We’re the ones who pull.'},
     {who:'crane',text:'So I’ve ordered a chain. Iron doesn’t slip. Nobody would ever have to haul again. It would only hold.'}],
@@ -58,7 +58,7 @@ export const SCENES=[
    choices:[
     {text:'Why did you take the job?',to:'until.jo.job'},
     {text:'Then don’t finish it.',to:'until.jo.tell'}]},
-  {id:'until.jo.job',lines:[{who:'jo',text:'I thought that it was for a boat! A really big one!'}],next:'until.jo.come'},
+  {id:'until.jo.job',lines:[{who:'jo',text:'I thought it was for a boat! A really big one!'}],next:'until.jo.come'},
   {id:'until.jo.tell',lines:[{who:'jo',text:'And tell HER that? Have you met her? She’d say “I see,” and I’d finish it out of pure shame.'}],next:'until.jo.come'},
   {id:'until.jo.come',lines:[
     {who:'jo',text:'Come and look at something. I found it when I was digging for coal. I’ve been hanging my coat in it. I don’t think I should have been.'}]},
@@ -76,7 +76,7 @@ export const SCENES=[
    choices:[
     {text:'Look at the kitchen table.',to:'until.house.cups'}]},
   {id:'until.house.cups',lines:[
-    {who:null,text:'There’s a tray on it, tied down with string, so that nothing would slide. On the tray are cups. Each one has a bit of paper on it, with a name.'},
+    {who:null,text:'There’s a tray on it, tied down with string, so that nothing would slide. On the tray are cups. Each one has a piece of paper on it, with a name.'},
     {who:null,text:'You count forty names. One of them is J. CRANE. There’s one more cup, at the end, and that one only says: “The gentleman at the back.”'},
     {who:null,text:'The kettle’s on the stove.'}],
    choices:[
@@ -89,7 +89,7 @@ export const SCENES=[
   {id:'until.house.sit',lines:[
     {who:null,text:'Jo sits down on the wall.'},
     {who:'jo',text:'She went home to put the kettle on.'},
-    {who:'jo',text:'And the river came down, and there wasn’t any morning. And they’re still up there. They’ve been holding on for a hundred years, because nobody ever came back to say when.'}],
+    {who:'jo',text:'And the river came down, and there wasn’t any morning. …They’re all still up there. They’re waiting for their coffee.'}],
    choices:[
     {text:'(Take the page off the door.)',to:'until.house.who'}]},
   {id:'until.house.who',lines:[
@@ -104,7 +104,7 @@ export const SCENES=[
   {id:'until.read.crane',lines:[
     {who:null,text:'She reads it. Then she reads it again, with a finger under the words, the way children do.'},
     {who:'crane',text:'“When I say when.” …She was coming back. She was coming back with COFFEE.'},
-    {who:null,text:'She puts her free hand over her mouth. You need a moment to see that she’s laughing, and another one to see that she isn’t.'},
+    {who:null,text:'She puts her free hand over her mouth. You need a moment to see she’s laughing, and another one to see she isn’t.'},
     {who:'crane',text:'We’ve been so careful. We taught it to the children. “Hold until morning.” We put it on the coins!'}],
    choices:[
     {text:'Somebody could still say it.',to:'until.read.crane.when'}]},
