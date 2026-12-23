@@ -22,7 +22,7 @@ async function make() {
 }
 function clipsReady(g, b) { g.clips.update(.001); b.settle([[-2.0, -1.6], [-2.4, -2.8], [-2.2, -4.0]], [-1.9, .5, -4.6], [0, 0, -1]); }
 for (const e of enemies) e.dead ||= .001; G.toSpawn = 0; G.waveTimer = 1e9; G.godMode = P.has('god');
-G.vale = { people: [], fall() { return false; }, vista() {}, restore() {}, pollDoors() {}, cull() {}, covered: () => true, reset() { if (him) { him.dispose(); him = null; } },
+G.vale = { people: [], fall() { return false; }, vista() {}, restore() {}, pollDoors() {}, cull() {}, covered: () => true, reset() { if (him) { him.dispose(); him = null; for (const [, c] of posts) { const i = world.circles.indexOf(c); if (i >= 0) world.circles.splice(i, 1); } posts.length = 0; } },
   lookout() { if (!him) return 0; const up = player.position.z - him.g.position.z; return him.cam().north * T.MathUtils.clamp(up / 9, -.9, 1); }, frameScale: z => him ? Math.max(z, him.cam().zoom) / z : 1,
   update(dt) { G.toSpawn = 0; night.set(); if (!him) { if (!busy && G.hero) make(); return; } near.position.set(player.position.x, 3.2, player.position.z + 1.5); if (!globalThis.__hold) him.update(dt); for (const [q, c] of posts) if (!q.up && c.r) { c.r = 0; const i = world.circles.indexOf(c); if (i >= 0) world.circles.splice(i, 1); }
     if (him.early && him.state === 'fight') { him.early = false; const k = P.has('hp') ? P.get('hp') / 100 : .5; him.hp = S.hp * k; him.e.hp = him.hp; } } };

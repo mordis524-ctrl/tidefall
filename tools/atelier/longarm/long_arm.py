@@ -322,7 +322,7 @@ part('link',link,((-.29,-.13,-.47),(.29,.13,.47)),.0125,430,fd=linkd,paint=iron(
 def hook(p):     # phase two: a grapple with a bone point
     c=[(0,0,.30),(0,0,.02),(.02,0,-.22),(.20,0,-.42),(.46,0,-.36),(.56,0,-.10),(.50,0,.12)];C_=bez(c,2) if 0 else np.array(c,float);d=bar(p,C_,[.085,.10,.115,.12,.105,.075,.03],k=.06);e=np.sqrt((ln(np.stack([p[:,0],p[:,2]-.42],1))-.13)**2+p[:,1]**2)-.062;d=np.minimum(d,e);return smin(d,cone(p,(.42,0,-.40),(.78,0,-.52),.075,.012),.05)
 part('hook',hook,((-.25,-.18,-.62),(.86,.18,.66)),.0135,560,fd=lambda p:hook(p)+hammered(p,.08,.008,.2),paint=iron(52,.05,lambda q,N,cv:ss(.10,.02,ln(q-A(.50,0,.10)))),bone='root',mat='hook',ao=False,w=1.2)
-v,fc=tube([( .072*np.sin(a)*(1),0,.072*-np.cos(a)+(.05 if np.cos(a)<0 else -.05)) for a in np.arange(10)/10*2*PI+PI/10],.026,5,closed=True)
+v,fc=tube([( .072*np.sin(a)*(1),0,.072*-np.cos(a)+(.05 if np.cos(a)<0 else -.05)) for a in np.arange(8)/8*2*PI+PI/8],.028,4,closed=True)
 part('small',None,None,mesh=(v,fc),paint=lambda q,N,Nw,ao,cv:iron(53,.05)(q,N,Nw,ao,cv),bone='root',mat='small',ao=False,w=1.)
 # ================================================================ BONES
 bone('root',None,(0,0,0));bone('hips','root',HIPS);bone('spine','hips',SPINE);bone('chest','spine',CHEST);bone('neck','chest',NECK);bone('head','neck',HEAD);bone('ribL','chest',(CAGE[0]+.06,.44,3.0));bone('ribR','chest',(CAGE[0]-.06,.44,3.0));bone('heart','chest',HEART)
@@ -338,3 +338,5 @@ bone('tha','fist',np.array(TH['T0'])+np.array(FIST));bone('thb','tha',np.array(T
 for n,p_,v_ in(('sock_cl','chest',(1.10,.14,3.50)),('sock_cr','chest',(-.86,.46,3.92)),('sock_bl','chest',(.44,.44,3.50)),('sock_br','chest',(-.22,.52,3.62)),('sock_h1','chest',(CAGE[0]-.02,.36,3.52)),('sock_h2','chest',(CAGE[0]-.44,-.26,3.46)),('sock_h3','chest',(CAGE[0]+.42,-.30,3.38)),('sock_belt','hips',(-.04,-.02,2.2)),('sock_slit','head',RH[:3,:3]@np.array([0,-.42,.05])*HK+np.array(HEAD)),('sock_stump','head',C2[5])): bone(n,p_,v_)
 ik('upL','foreL','handL',(.3,1,.1));ik('thighL','shinL','footL',(0,-1,0));ik('thighR','shinR','footR',(0,-1,0));STICK.add('handL')
 CFG['height']=4.6
+for _n,_p in P.items():                                       # the whole man with all his links stays under 40,000 triangles
+    if _p['mesh'] is None: _p['tris']=int(_p['tris']*(.74 if _n not in('helm','horn','stump','heart','link') else .86))
