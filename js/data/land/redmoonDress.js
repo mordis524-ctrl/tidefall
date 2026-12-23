@@ -117,7 +117,8 @@ export function dress(L) {
   // ---------- trees, stones: the round things of the land ----------
   for (const o of L.solids) {
     const t = roll(o.x, o.z, 11) * 6.28, s = .9 + .35 * roll(o.x, o.z, 12);
-    if (o.kind === 'tree') { put('lemon_tree', o.x, o.z, { yaw: t, s: s * 1.05, ghost: true, up: .1 }); const a = .9 * Math.sin(t), b = 1.15; put('goods_lanterns', o.x + a, o.z + b, { yaw: t, s: 1.05, ghost: true, glow: 3.4 }); }      // the only light the fruit gets else if (o.kind === 'pine') put('windbent_tree', o.x, o.z, { yaw: roll(o.x, o.z, 13) * .5 - .25, s: s * 1.05, ghost: true, up: .1 });
+    if (o.kind === 'tree') { put('lemon_tree', o.x, o.z, { yaw: t, s: s * 1.05, ghost: true, up: .1 }); const a = .9 * Math.sin(t), b = 1.15; put('goods_lanterns', o.x + a, o.z + b, { yaw: t, s: 1.05, ghost: true, glow: 3.4 }); }
+    else if (o.kind === 'pine') put('windbent_tree', o.x, o.z, { yaw: roll(o.x, o.z, 13) * .5 - .25, s: s * 1.05, ghost: true, up: .1 });
     else if (o.kind === 'stone') put(roll(o.x, o.z, 14) < .5 ? 'moor_stone_a' : 'moor_stone_b', o.x, o.z, { yaw: roll(o.x, o.z, 15) * 1.2 - .6, s: .85 + .3 * roll(o.x, o.z, 16), ghost: true });
   }
   // ---------- the vineyards: rows you walk between ----------

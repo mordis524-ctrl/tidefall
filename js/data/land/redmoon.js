@@ -217,8 +217,8 @@ export const REDMOON = {
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses: [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }],
   inlays: [
-    { x: 2, z: 54, r: 6.4, points: 12, colors: ['#a08289', '#5a3c62', '#d2b2a4', '#a85a60'] }, { x: 0, z: -41, r: 7.6, points: 16, colors: ['#a88a90', '#5f3f66', '#dcbfae', '#b8665c'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#a88f92', '#3f7480', '#dcc4b2', '#b8708c'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#a88f92', '#5f4c86', '#dcc4b2', '#b88a62'] },
-    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8d7596', '#5f4f80', '#c9a5b8', '#a687ac'] }, { x: 1, z: 91.6, r: 3.6, points: 10, colors: ['#9c8088', '#3f6a78', '#cfb0a2', '#a86458'] },
+    { x: 2, z: 54, r: 6.4, points: 12, colors: ['#a7a0b4', '#2f4a72', '#f0dcc4', '#dca04a'] }, { x: 0, z: -41, r: 7.6, points: 16, colors: ['#a7a0b8', '#34336e', '#f0dfc8', '#e0a84a'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#a8a6b4', '#1f5c66', '#f2e2c8', '#e0a04c'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#aaa2b8', '#4a3a80', '#f2e0cc', '#dca850'] },
+    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8a84a8', '#33306a', '#c9bcd0', '#a89ab8'] }, { x: 1, z: 91.6, r: 3.6, points: 10, colors: ['#a09cb0', '#24506e', '#ecdac4', '#dc9c48'] },
   ],
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
   overlooks: [

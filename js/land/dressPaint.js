@@ -25,15 +25,15 @@ export const WET = `uniform float nWet,nTime; uniform vec3 nLampColor,nMoonAt,nM
 vec3 wetStone(vec3 lit,vec3 alb,vec3 P,vec3 N,vec3 V,float g){
   vec2 q=P.xz*.55+vec2(0.,P.y);
   float pud=sin(q.x*2.3+1.7*sin(q.y*1.9))+sin(q.y*2.7+1.3*sin(q.x*1.6+2.))+.6*sin(q.x*6.1-q.y*4.7);
-  pud=smoothstep(.0,1.1,pud+(g-.62)*3.2);                                       // water lies in the hollows and thins out on the worn stones
-  float film=.26+.74*pud;
-  vec3 nn=normalize(N+(1.-.72*pud)*((g-.6)*vec3(.4,0.,.4)+vec3(sin(P.x*5.3+P.z*2.1),0.,sin(P.z*7.1-P.x*1.7))*.04));
+  pud=smoothstep(.55,.95,pud+(.5-g)*2.6);                                       // puddles with an edge: they fill the joints first and go round the high stones
+  float film=.16+.84*pud;
+  vec3 nn=normalize(N+(1.-.82*pud)*((g-.5)*vec3(.5,0.,.5)+vec3(sin(P.x*5.3+P.z*2.1),0.,sin(P.z*7.1-P.x*1.7))*.04));
   vec3 R=reflect(-V,nn),sq=vec3(2.1,.46,1.),S=normalize(R*sq); float face=1.-max(dot(N,V),0.),fr=.10+.90*pow(face,3.);
   vec3 shine=mix(nLow,nHigh,smoothstep(.05,.75,R.y))*fr*.95;                       // the evening sky in it: rose low down, violet above
   float md=max(dot(S,normalize(nMoonAt*sq)),0.); shine+=nMoon*(pow(md,20.)*.9+pow(md,220.)*2.6);
   for(int i=0;i<${LAMPS};i++){ vec3 L=nLamps[i].xyz-P; float d=length(L); L/=d; float fall=nLamps[i].w*max(0.,1.-d/13.),h=max(dot(S,normalize(L*sq)),0.);
     shine+=nLampColor*fall*(pow(h,26.)*1.5+pow(h,240.)*3.4); lit+=alb*nLampColor*(.85*max(L.y,0.)*fall*fall); }
-  return lit*(1.-.26*pud*nWet)+nWet*max(N.y,0.)*film*shine;
+  return lit*(1.-.42*pud*nWet)+nWet*max(N.y,0.)*film*shine;
 }
 `;
 export const openNear = { value: 1 };      // 1 = whatever comes right in front of the camera fades (0 while it looks out over the bay)
