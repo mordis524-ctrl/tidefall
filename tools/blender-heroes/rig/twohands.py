@@ -24,7 +24,7 @@ GAP = .25                                   # metres between the hands in the cl
 BODIES = dict(heroWarrior=dict(file='hero_warrior', height=1.9), heroSummoner=dict(file='hero_summoner', height=1.9), heroRogue=dict(file='hero_rogue', height=1.8, spot=(.062, .036)),
               heroRanger=dict(file='hero_ranger', height=1.8, robe='ranger', spot=(.088, .042), flip=True), heroStarweaver=dict(file='hero_mage', height=1.95, robe='mage'),
               heroF=dict(file='hero_f', height=1.8, spot=(.105, .038)), heroM=dict(file='hero_m', height=1.9), heroFRobe=dict(file='hero_f_robe', height=1.8), heroMRobe=dict(file='hero_m_robe', height=1.9))
-CURL = dict(Thumb=(2, 24, 14), Index=(40, 42, 40), Middle=(42, 44, 40), Ring=(42, 44, 40), Pinky=(42, 44, 40), spread=26)   # TWO.fist in js/data/grips.js
+CURL = dict(Thumb=(2, 24, 14), Index=(40, 42, 40), Middle=(42, 44, 40), Ring=(42, 44, 40), Pinky=(42, 44, 40), spread=26)   # TWO.fist in js/data/twoHands.js
 
 
 def load(key):

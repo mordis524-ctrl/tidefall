@@ -5,8 +5,10 @@
 //   named = Epic, the top tier for one-of-a-kind items like Last Watch (later: quest rewards with their own effects).
 // STONES redesign (2026-12-19): the only gear is ONE weapon with Tidestone sockets. No armor, rings, earrings or off-hand loot.
 // A weapon's base gives damage and attack speed only; everything else comes from Tidestones (js/data/tidestones.js).
-export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:'#6aa8ff',m:1.3,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.7,a:2},
-  epic:{n:'Rare',c:'#ffd84a',m:2.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:3,a:4},named:{n:'Epic',c:'#c77dff',m:3,a:0}};
+export const RAR={common:{n:'Common',c:'#e6e6e6',m:1,a:0},magic:{n:'Uncommon',c:'#6aa8ff',m:1.1,a:1},rare:{n:'Rare',c:'#ffd84a',m:1.2,a:2},
+  epic:{n:'Rare',c:'#ffd84a',m:1.2,a:3},legendary:{n:'Legendary',c:'#ff9a2e',m:1.35,a:4},named:{n:'Epic',c:'#c77dff',m:1.5,a:0}};
+// How far apart the colors used to be. Only the one-time change of old weapons reads this (js/stones/migrate.js).
+export const OLD_M={common:1,magic:1.3,rare:1.7,epic:2.2,legendary:3,named:3};
 // Sockets by rarity key (REDESIGN: Common 1, Magic 2, Rare 3, Epic 3, Legendary 4). Named weapons set their own (NAMED.sockets).
 export const SOCKETS={common:1,magic:2,rare:3,epic:3,legendary:4,named:3};
 export const SLOTS={weapon:{n:'Weapon',i:'sword',names:['Cutlass','Broadsword','Sabre','Greatsword','Warhammer','Battle Axe','Staff','Wand','Longbow','Dagger',
@@ -33,7 +35,18 @@ const signed=v=>(v<0?'−':'+')+Math.round(Math.abs(v)*100)+'%';
 export const STAT={dmg:{n:'Damage',f:v=>'+'+v},as:{n:'Attack speed',f:signed},hp:{n:'Health',f:v=>'+'+v},def:{n:'Defense',f:v=>Math.round(v*100)+'%'},
   crit:{n:'Crit chance',f:v=>'+'+Math.round(v*100)+'%'},ms:{n:'Move speed',f:v=>'+'+Math.round(v*100)+'%'},regen:{n:'Health regen',f:v=>'+'+v+'/s'},
   cdr:{n:'Cooldown speed',f:v=>'+'+Math.round(v*100)+'%'},gold:{n:'Gold found',f:v=>'+'+Math.round(v*100)+'%'},heal:{n:'Healing received',f:v=>'+'+Math.round(v*100)+'%'}};
-// Named weapons: fixed sockets and one power (the power's rule is in js/stones/stoneCombat.js POWERS).
-export const NAMED={lastWatch:{name:'Last Watch',rar:'named',slot:'weapon',icon:'sword',hands:1,stats:{dmg:28,as:.05},sockets:3,
-  power:'neverSleeps',powerName:'Never Sleeps',powerText:'The first hit you take every 8 s is halved.',
-  flavor:'Sword of the Drowned Keep\'s night guard. It never sleeps.'}};
+// THE ORANGES (owner, Dec 22): one-of-a-kind weapons with their own look and one power that never changes, plus two random Tidemarks.
+// Damage follows the level they drop at, like any weapon. as = extra attack speed on top of its kind. Powers: js/data/oranges.js
+// (neverSleeps: js/stones/stoneCombat.js). Which boss drops which: BOSS_TABLES in js/data/oranges.js.
+const orange=o=>({rar:'legendary',slot:'weapon',icon:'sword',hands:1,sockets:4,...o});
+export const NAMED={
+  lastWatch:orange({name:'Last Watch',kind:'sword',as:.05,power:'neverSleeps',powerName:'Never Sleeps',powerText:'The first hit you take every 8 seconds is halved.',
+    flavor:'Sword of the Drowned Keep\'s night guard. It never sleeps.'}),
+  bellringer:orange({name:'Bellringer',kind:'mace',as:0,power:'secondBell',powerName:'Second Bell',powerText:'A moment after your ultimate the hammer rings by itself: 160% damage all around you, and ordinary enemies stagger.',
+    flavor:'Hammer of Applebell Green\'s midnight watch. It rings when courage is near.'}),
+  cometwick:orange({name:'Cometwick',kind:'wand',as:.02,power:'slowComet',powerName:'The Scenic Route',powerText:'Every fourth ability lights a slow little comet. It circles you, then dives at an enemy for 180% damage.',
+    flavor:'Wand of the wandering comet. It takes the scenic route through trouble.'}),
+  winkBetween:orange({name:'The Wink Between',kind:'daggers',as:.03,power:'decoyWink',powerName:'Already Behind You',powerText:'Your first strike after a dodge does 110% more and leaves a wink of light. Ordinary enemies chase it.',
+    flavor:'Dagger of the last laugh. It is already behind you.'}),
+  pocketParade:orange({name:'Pocket Parade',kind:'totemStaff',as:0,power:'parade',powerName:'Pocket Parade',powerText:'Now and then a blow from your pet or your helpers starts a tiny parade. It marches around the enemy and hits six times for 30%.',
+    flavor:'Horn of the wandering helpers. It always saves room for one more.'})};

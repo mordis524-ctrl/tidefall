@@ -17,11 +17,11 @@ import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon } from '../stones/weaponDrops.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
+import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, weaponLooks, keepShaders } from './index.js';
+  updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
@@ -79,6 +79,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
     if(!coop.on)travel.poll();
   }
   if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
+  bossScene.update(dt);updateOffScreen(dt);   // BOSS SCENES · FAIR FIGHTS: marks on the edge
   // fx
   atlas?.update(G.t); // MAP: sample after movement
   tickHits(dt);   // HITFEEL
@@ -86,13 +87,14 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
+  folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
-  updateCamera(dt);
+  bossScene.hands();updateCamera(dt);   // BOSS SCENES
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
-  sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
+  {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}
   const warm=warmFight();if(warm)G.warm=true;   // SPEED: one drawn frame of everything a fight needs
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=G.t; actorLight(lookFor(ZONE),G.running);

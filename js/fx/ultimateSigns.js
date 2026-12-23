@@ -11,10 +11,12 @@ export const bannerSign = once(g => {
   g.beginPath(); g.moveTo(-44, 46); g.quadraticCurveTo(0, 58, 44, 46); g.lineTo(44, 59); g.quadraticCurveTo(0, 70, -44, 59); g.closePath(); g.fill(); g.fillRect(-5, 60, 10, 32); g.beginPath(); g.arc(0, 100, 11, 0, 7); g.fill();
 });
 export const spiritSign = once(g => {
-  const w = g.createLinearGradient(0, 40, 0, 384); w.addColorStop(0, 'rgba(255,255,255,.95)'); w.addColorStop(.45, 'rgba(255,255,255,.6)'); w.addColorStop(1, 'rgba(255,255,255,0)');
-  g.filter = 'blur(3px)'; g.fillStyle = w; g.beginPath(); g.moveTo(128, 34); g.bezierCurveTo(216, 34, 226, 130, 206, 188); g.bezierCurveTo(196, 246, 226, 290, 188, 372); g.bezierCurveTo(172, 320, 154, 318, 142, 380); g.bezierCurveTo(124, 318, 100, 322, 84, 362); g.bezierCurveTo(52, 286, 66, 240, 50, 188); g.bezierCurveTo(30, 130, 40, 34, 128, 34); g.fill();
-  g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(1.5px)'; g.fillStyle = '#000';
-  for (const x of [-1, 1]) { g.beginPath(); g.ellipse(128 + x * 36, 122, 22, 28, x * .25, 0, 7); g.fill(); } g.beginPath(); g.moveTo(128, 150); g.lineTo(118, 172); g.lineTo(138, 172); g.fill(); g.beginPath(); g.ellipse(128, 206, 20, 27, 0, 0, 7); g.fill();
+  const body = grow => { g.beginPath(); g.moveTo(128, 34 - grow); g.bezierCurveTo(216 + grow, 34 - grow, 226 + grow, 130, 206 + grow, 188); g.bezierCurveTo(196 + grow, 246, 226 + grow, 290, 188 + grow, 372); g.bezierCurveTo(172, 320, 154, 318, 142, 380); g.bezierCurveTo(124, 318, 100, 322, 84 - grow, 362); g.bezierCurveTo(52 - grow, 286, 66 - grow, 240, 50 - grow, 188); g.bezierCurveTo(30 - grow, 130, 40 - grow, 34 - grow, 128, 34 - grow); };
+  // a dark ink edge, then the pale body with a green shadow on one side, and black eyes
+  g.filter = 'blur(2px)'; g.fillStyle = '#04261f'; body(15); g.fill(); g.filter = 'blur(1px)'; const w = g.createLinearGradient(40, 40, 215, 330); w.addColorStop(0, '#f1fff0'); w.addColorStop(.4, '#a9f5c6'); w.addColorStop(1, '#2f9a72'); g.fillStyle = w; body(0); g.fill();
+  g.save(); body(0); g.clip(); g.filter = 'blur(7px)'; g.strokeStyle = 'rgba(14,96,74,.85)'; g.lineWidth = 20; g.beginPath(); g.moveTo(222, 70); g.bezierCurveTo(236, 180, 200, 230, 214, 380); g.stroke(); g.restore();
+  g.fillStyle = '#04261f'; for (const x of [-1, 1]) { g.beginPath(); g.ellipse(128 + x * 36, 122, 21, 29, x * .25, 0, 7); g.fill(); } g.beginPath(); g.moveTo(128, 152); g.lineTo(119, 172); g.lineTo(137, 172); g.fill(); g.beginPath(); g.ellipse(128, 206, 19, 27, 0, 0, 7); g.fill();
+  g.globalCompositeOperation = 'destination-out'; const f = g.createLinearGradient(0, 240, 0, 384); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = f; g.fillRect(0, 0, 256, 384);
 });
 // One storybook thunderhead in four flat tones, bright on top and deep violet below.
 export const cloudSign = once(g => {

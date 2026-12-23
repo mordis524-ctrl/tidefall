@@ -5,7 +5,7 @@ g = the right hand on the handle, b = where the blade points. hipR / spine = tur
 Lt / Rt = feet (out, up, forward) in metres, Ly / Ry = toes out, heel up. Le / Re = which way the elbows point (out, up, forward).
 In a swing the fists may roll around the handle as the arms like; the game turns the weapon so its edge leads (js/looks/twoHands.js).
 Swings are written in real seconds for a hero who strikes every BEAT seconds; HIT is when the blade meets the enemy
-(TWO.hit in js/data/grips.js says the same number to the game)."""
+(TWO.hit in js/data/twoHands.js is one frame less: the game draws the pose a moment after it deals the hit)."""
 import numpy as np
 from body import ypr, about, RAD
 
