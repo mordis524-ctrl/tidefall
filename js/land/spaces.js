@@ -1,7 +1,7 @@
 // THE INSIDES OF A LAND, the rules side: floors, walls and furniture of rooms that stand far away from the land (js/data/land/redmoonRooms.js).
 // Pure: no three.js, no page. js/land/heights.js asks here for every spot that isn't on the land. Drawing and doors: js/land/rooms.js.
 export function createSpaces(rooms, shapes, first, apart) {
-  const place = {}, list = rooms.map(r => { const row = r.row || 0, i = place[row] = (place[row] ?? -1) + 1; return { ...r, row, x: first[0] + i * apart, z: first[1] + row * apart, shape: shapes[r.piece] }; }).filter(r => r.shape);
+  const place = {}, list = rooms.map(r => { const row = r.row || 0, i = place[row] = (place[row] ?? -1) + 1; return { ...r, row, x: first[0] + i * apart, z: first[1] + row * apart, shape: r.shape || shapes[r.piece] }; }).filter(r => r.shape);
   const at = (x, z) => { if (z < first[1] - 40 || x < first[0] - 40) return null; const X = first[0] + Math.round((x - first[0]) / apart) * apart, Z = first[1] + Math.round((z - first[1]) / apart) * apart; return list.find(r => r.x === X && r.z === Z) || null; };
   function ground(x, z) {
     const r = at(x, z); if (!r?.shape.heights) return 0;

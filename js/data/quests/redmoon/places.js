@@ -11,6 +11,9 @@ export const AT={
   bumpHall:[-30.6,83.4],  // until the hall is built, the hearing is held on the quay beside the door
   ring:[-35,85.5],        // a ring drawn in chalk
   posters:[-29.5,80.5],   // where Oswin's poster goes up
+  // the Tower Nobody Finished, on its island (js/tower/)
+  towerDoor:[92,129.9],   // its door
+  sill:[89.1,130.6],     // Mrs. Sill, between her table and the door
   // the tide line, step sixty-one
   tideLine:[0,70.6],
   // Awning Market

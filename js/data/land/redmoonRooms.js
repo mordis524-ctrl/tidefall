@@ -16,6 +16,9 @@ export const ROOMS = [
 // The dungeon under the market: rooms that lead into each other (js/dungeons/checkroom.js). Only the first one has a door to the land.
 const CHECK = { counter: 'The Counter', small: 'Small Items', porch: 'Between Two Gates', heavy: 'Heavy Goods', animals: 'Live Animals', longTerm: 'Long-Term', underT: 'Under T', hoist: 'The Big Hoist', nook1: 'Umbrellas, Lost Twice', nook2: 'The Piano Bar' };
 for (const [id, name] of Object.entries(CHECK)) ROOMS.push({ id: 'check.' + id, piece: 'check.' + id, name, row: 1, dungeon: id, ...(id === 'counter' && { door: AT.checkroom, when: { quest: ['redmoon.justForNow', 'small', 'heavy', 'animals', 'longTerm', 'drawer', 'door', 'hoist', 'counter', 'done'] } }) });
+// The Tower Nobody Finished: one round room that changes with every floor (js/tower/tower.js builds it and moves its walls).
+ROOMS.push({ id: 'tower', piece: 'tower', name: 'The Tower Nobody Finished', row: 2, door: AT.towerDoor, when: { picked: ['tower.stone'] }, closed: 'Mrs. Sill does the door. Ask her',
+  shape: { walk: [-11.4, -11.4, 11.4, 11.4], round: 11.4, blocks: [], spots: { door: [0, 9.9, 3.14, 0], in: [0, 8.2, 3.14, 0] } } });
 export const FIRST = [420, 420], APART = 70;      // the middle of the first room, and how far apart they stand (x and z both past the land's edge)
 export const SPACES = createSpaces(ROOMS, SHAPES, FIRST, APART);
 export const inside = SPACES.spot;                // inside('countHouse', 'constance') -> [x, z, turn]

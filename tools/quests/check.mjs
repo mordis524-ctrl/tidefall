@@ -36,9 +36,11 @@ let walkable=null;try{const g=await import(pathToFileURL(path.join(root,'js/land
 
 // ---- the words of a condition ----
 const picks=new Map(Object.entries(CHOICES).map(([k,v])=>[k,new Set(v.answers)]));
+const TOWER=(await import('../../js/data/tower/index.js')).SCENES;       // the tower's own talks (checked by spoken.mjs): their answers count here too
 const addPick=p=>{if(!p)return;if(!picks.has(p[0]))picks.set(p[0],new Set());picks.get(p[0]).add(p[1]);};
 for(const s of scenes.values())for(const c of s.choices||[])addPick(c.do?.pick);
 for(const q of quests.values())for(const e of Object.values(q.end||{}))addPick(e.pick);
+for(const s of TOWER)for(const c of s.choices||[])addPick(c.do?.pick);
 const CLASSES=['warrior','rogue','ranger','mage','summoner'];
 function cond(w,at){for(const [k,v] of Object.entries(w||{})){
   if(!WORDS.includes(k)){fail(at+': unknown condition "'+k+'"');continue;}
@@ -65,7 +67,7 @@ function gain(e,at){for(const f in e?.rep||{})if(!FACTIONS[f])fail(at+': no such
 
 // A name nobody knows is nearly always a typing mistake. trace, music and so on are notes for people.
 const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace',step:'note at talk next near fight lost when end topic guide meanwhile with trace',ending:'memory rep reward pick join failed trace guild',
-  scene:'id lines choices next trace',line:'who text voice sound when mood',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head land trace',fight:'foe n at name boss hp until'};
+  scene:'id lines choices next trace',line:'who text voice sound when mood',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head land trace',fight:'foe n at name boss hp until body'};
 const keys=(o,k,at)=>{for(const x in o||{})if(!KNOWN[k].split(' ').includes(x))fail(at+': unknown word `'+x+'`, do you mean one of: '+KNOWN[k]);};
 function fight(f,land,at){if(!f)return;keys(f,'fight',at+' fight');if(!ENEMIES[f.foe])fail(at+': no such enemy '+f.foe);if(f.at)place(f.at,land,at+' fight');if(f.name)text(f.name,at+' fight name');if(f.until&&f.until!=='knee')fail(at+': until can only be knee');if(f.boss&&!f.name)fail(at+': a boss fight needs a name');}
 const landOf=id=>[...Object.keys(LANDS)].find(l=>id.startsWith(l+'.'))||'redmoon';
