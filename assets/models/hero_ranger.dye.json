@@ -1,0 +1,22 @@
+{
+ "model": "hero_ranger.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.07372,
+   "share": 0.286,
+   "color": "#3b513a"
+  },
+  "trim": {
+   "lum": 0.07361,
+   "share": 0.315,
+   "color": "#684936"
+  },
+  "metal": {
+   "lum": 0.24025,
+   "share": 0.016,
+   "color": "#868c71"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/maps.py; red = main, green = trim, blue = metal"
+}

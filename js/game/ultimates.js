@@ -1,14 +1,16 @@
 // ULTIMATES: the wind-up, the dark moment and the blow (js/data/ultimates.js), and War Cry's gold glow while it lasts.
 // cast() in js/game/heroMoves.js hands an R over to beginUltimate; `gather` seconds later tickUltimate lets it land.
 import { NEW } from '../data/newLooks.js';
-import { FRIEND_ULT, ULTIMATES, WAR_GLOW } from '../data/ultimates.js';
+import { FRIEND_ULT, NIGHT_STEP, ULTIMATES, WAR_GLOW } from '../data/ultimates.js';
 import { createWarGlow } from '../fx/warGlow.js';
 import { ghostsOf, groundTest } from '../fx/ultimates.js';
-import { walkable } from '../world.js';
+import { collide, groundY, walkable } from '../world.js';
+import { keyLabel } from '../controls/scheme.js';
+import * as THREE from 'three';
 import { share } from '../coop/sharedLooks.js';   // CO-OP
 import { coop } from '../coop/state.js';   // CO-OP
 import { sfx } from '../audio.js';
-import { IS_TOWN, landAbility, heroModel, minions, player, st, visuals } from './index.js';
+import { G, IS_TOWN, dungeon, landAbility, heroModel, minions, player, st, toast, visuals } from './index.js';
 
 export const ultimateOf = a => NEW.bigUltimates && a?.weight === 'ultimate' ? ULTIMATES[a.id] || null : null;
 // The ability with its ultimate's timing and looks written over it.
@@ -40,6 +42,7 @@ export function beginUltimate(k, a, U, fp, ang) {
 }
 export function tickUltimate(dt) {
   if (later.length) for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) later.splice(i, 1)[0].f();
+  tickNight(dt);
   if (!(st.gather > 0) || (st.gather -= dt) > 0) return;
   const c = st.ult; st.gather = 0; st.ult = null; if (!c) return;
   player.rotation.y = c.ang;
@@ -48,12 +51,46 @@ export function tickUltimate(dt) {
     visuals.play(c.U.look.blow, { origin: p, level: o.level, overrides: o.overrides });
     share.look(c.U.look.blow, o); sfx(c.U.sound); share.sound(c.U.sound);
   }
+  if (c.a.id === 'nightfall') startNight(c.a);
   landAbility(c.k, c.a, c.fp, c.ang);
 }
 // Something that should happen a little after the blow (the heal of a bloom).
 const later = [];
 export const afterBlow = (seconds, f) => seconds > 0 ? later.push({ t: seconds, f }) : f();
-export function clearUltimate() { st.gather = 0; st.ult = null; later.length = 0; warGlow.show(false); friendGlow?.show(false); friendBuff = 0; }
+export function clearUltimate() { st.gather = 0; st.ult = null; later.length = 0; night = null; warGlow.show(false); friendGlow?.show(false); friendBuff = 0; }
+
+// ---------- Nightfall: the key again during the last flash, and she stands behind the last enemy she cut ----------
+let night = null, hinted = 0;   // { t: seconds left to press, asked: pressed a little early, e: the enemy, on: time the spell still runs }
+function startNight(a) {
+  night = { a, e: null, t: 0, asked: -9, on: a.durationSeconds + 1 };
+  if (hinted < NIGHT_STEP.hints) { hinted++; toast(`Press ${keyLabel('R')} again on the red flash to step behind your target`); G.toastT = 2.2; }
+}
+// The engine says which enemies the last cut reached.
+export function lastCut(a, refs) {
+  if (!night || a.id !== 'nightfall') return;
+  const e = refs.filter(x => !x.dead).at(-1) || refs.at(-1); if (!e) { night = null; return; }
+  night.e = e; night.t = NIGHT_STEP.window; if (G.t - night.asked < NIGHT_STEP.early) stepBehind();
+}
+// True when the key press belonged to Nightfall.
+export function nightStep() {
+  if (!night || st.gather > 0 || st.dead || st.frozen > 0) return false;
+  if (night.t > 0) stepBehind(); else night.asked = G.t;
+  return true;
+}
+const fits = (x, z) => { const p = { x, z }; collide(p, .45); return Math.hypot(p.x - x, p.z - z) < 1e-3 && walkable(x, z) && !dungeon?.shutOut(x, z); };
+function stepBehind() {
+  const e = night.e, at = e.g.position, back = e.g.rotation.y + Math.PI, r = NIGHT_STEP.behind + .45 * (e.def?.size || 1); night = null;
+  // right behind it if there is floor, else the nearest spot around its back; nowhere to stand = she stays where she is
+  for (const turn of [0, .4, -.4, .8, -.8, 1.3, -1.3]) for (const far of [r, r * .75, r * 1.3]) {
+    const x = at.x + Math.sin(back + turn) * far, z = at.z + Math.cos(back + turn) * far; if (!fits(x, z)) continue;
+    const p = player.position, was = { x: p.x, z: p.z }; p.x = x; p.z = z; p.y = groundY(x, z); G.moving = false; st.jump = st.dodge = null; player.rotation.x = 0;
+    player.rotation.y = Math.atan2(at.x - x, at.z - z); st.target = e.dead ? null : e;
+    for (const q of [was, { x, z }]) { const o = { x: q.x, z: q.z, level: 1, overrides: { at: [[0, 0]], size: 1.6 } }; visuals.play('nightCut', { origin: new THREE.Vector3(q.x, groundY(q.x, q.z), q.z), overrides: o.overrides }); share.look('nightCut', o); }
+    sfx('nightDash'); share.sound('nightDash'); return true;
+  }
+  return false;
+}
+function tickNight(dt) { if (!night) return; if (night.t > 0 ? (night.t -= dt) <= 0 : (night.on -= dt) <= 0) night = null; }
 
 // ---------- War Cry while it lasts ----------
 const warGlow = createWarGlow(WAR_GLOW); let friendGlow = null, friendBuff = 0;

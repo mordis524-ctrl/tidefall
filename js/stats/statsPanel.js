@@ -8,6 +8,8 @@
 //   panel.preview(item)     show what equipping `item` would change (null = clear)
 import { gearStats } from '../equip.js';
 import { stoneStats } from '../stones/stoneRules.js';
+import { GLASS } from '../hud/glassTide.js';
+import { statCell } from '../hud/glassBag.js';
 import { icon } from '../ui/icons.js';   // ICONS: up/down change arrows
 
 const CRIT_MULT = 1.8;   // fallback only: the real crit multiplier is st.critMul (class, js/data/classStats.js)
@@ -74,7 +76,7 @@ export function createStatsPanel(info) {
       if (r.extra && !(Math.abs(r.total) > 1e-6)) return;   // the Stats tab always lists these; the box only when you have them
       const d = next ? next[n].total - r.total : 0, big = Math.abs(d) > (r.kind === 'num' ? .5 : r.kind === 'regen' ? .05 : .0005);
       const delta = big ? `<em class="${d > 0 ? 'up' : 'dn'}">${icon(d > 0 ? 'up' : 'down')}${showDelta(r, d)}</em>` : '';
-      html += `<span title="${esc(r.note || '')}">${r.label}</span><b>${show(r)}${delta}</b>`;
+      html += GLASS ? statCell(r.key, r.label, esc(r.note || ''), show(r), delta) : `<span title="${esc(r.note || '')}">${r.label}</span><b>${show(r)}${delta}</b>`;
     });
     el.innerHTML = html;
     el.classList.toggle('previewing', !!next);

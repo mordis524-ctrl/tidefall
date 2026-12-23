@@ -59,10 +59,17 @@ function koi(color){
 
 // A tiny group of folded wings, shared by the gold trail moths and the swallows.
 function wings(scene,n){
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute([0,0,-.3,.61,.09,-.32,.82,.16,.04,.37,0,.12,.43,0,.47,0,0,.22],3));
-  geo.setIndex([0,1,2,0,2,3,0,3,5,3,4,5]);
-  const flock=new T.InstancedMesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),2*n);
+  // half a paper swallow: folded wing with three long feathers, half a round body, half a forked tail.
+  // Each point: x, y, z, shade (1 = the color itself). Shaded by hand, so it reads as a bird from high above.
+  const V=[
+    [0,.05,.6,1],[.09,.09,.3,1.05],[.11,.08,-.1,.9],[0,.13,.05,1.12],[0,.03,-.55,.72],[.17,.02,-.98,.5],[.04,.03,-.62,.7],   // body and tail
+    [.09,.09,.27,1.08],[.48,.17,.3,1.1],[.93,.12,.02,.86],[1.3,.02,-.36,.5],[.86,.07,-.28,.62],[.8,.03,-.5,.44],[.52,.07,-.24,.7],[.4,.03,-.42,.5],[.11,.07,-.1,.82],[.5,.13,.02,.94]];
+  const F=[0,1,3, 1,2,3, 3,2,4, 2,6,4, 2,5,6, 4,6,5, 7,8,16, 7,16,15, 8,9,16, 9,10,11, 9,11,16, 11,12,16, 12,13,16, 13,14,16, 14,15,16];
+  const at=F.map(i=>V[i]),geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(at.flatMap(v=>v.slice(0,3)),3));
+  // one shade per fold, like creased paper
+  geo.setAttribute('color',new T.Float32BufferAttribute(at.flatMap((_,i)=>{const k=i-i%3,m=(at[k][3]+at[k+1][3]+at[k+2][3])/3;return [m*.94,m*.96,m];}),3));
+  const flock=new T.InstancedMesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),2*n);
   const tmp=new T.Object3D(),tint=new T.Color();
   flock.frustumCulled=false;scene.add(flock);
   let count=0;

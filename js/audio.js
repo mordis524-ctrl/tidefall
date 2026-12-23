@@ -45,19 +45,21 @@ function hiss(c) { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = 
 function init() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC(); bus = wire(ctx); noiseBuf = hiss(ctx); loadRecordings();
+  ctx = new AC(); bus = wire(ctx); noiseBuf = hiss(ctx); loadRecordings(ctx);
 }
 function setLevel() { if (bus) bus.master.gain.value = bus.loud.gain.value = vol * .55; }
 
 // ---- recordings ----
 // Only entries marked `here` are ever asked for. Loaded once, after the first click, in the background.
 const recorded = new Map();   // name -> [AudioBuffer]
-function loadRecordings() {
+function loadRecordings(c) {
+  recorded.clear(); const all = [];
   for (const [name, s] of Object.entries(SOUNDS_DATA)) if (s.here) for (const f of s.files) {
-    fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b))
+    all.push(fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b))
       .then(b => { if (!recorded.has(name)) recorded.set(name, []); recorded.get(name).push(b); })
-      .catch(() => { /* missing or broken file: the code sound plays */ });
+      .catch(() => { /* missing or broken file: the code sound plays */ }));
   }
+  return all;
 }
 function playRecording(list, s) {
   const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = list[Math.floor(Math.random() * list.length)];
@@ -286,15 +288,16 @@ export function sfx(name, more) {
 }
 function make(name, more) {
   const s = more ? { ...SOUNDS_DATA[name], ...more } : SOUNDS_DATA[name], list = recorded.get(name);
-  out = pathFor(s, s?.seconds ?? 3);
+  out = pathFor(!list?.length && s?.code ? { ...s, volume: s.code * (more?.volume ?? 1) } : s, s?.seconds ?? 3);
   if (s?.duck) duckFor(s.duck);
   if (list?.length) playRecording(list, s); else SOUNDS[name]();
   out = bus.master;
 }
 // CHECKS: makes sounds without speakers and hands back the samples, so loudness, clipping and length can be measured
 // (tools/sound-check.mjs). what = a name, or [[name, start in seconds], ...] to hear them on top of each other.
-export function renderSound(what, seconds = 5, rate = 44100) {
-  const was = { ctx, bus, noiseBuf, vol, out }, off = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+export async function renderSound(what, seconds = 5, rate = 44100, code = false) {   // code = the backup sounds, as if no file were there
+  const off = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate); if (code) recorded.clear(); else await Promise.all(loadRecordings(off));
+  const was = { ctx, bus, noiseBuf, vol, out };
   try {
     test = true; vol = 1; ctx = off; bus = wire(off); noiseBuf = hiss(off);
     for (const [name, at] of typeof what === 'string' ? [[what, 0]] : what) { when = at; make(name); }

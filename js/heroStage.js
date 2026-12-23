@@ -45,7 +45,9 @@ function floorTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createHeroStage({ scene, camera, target, renderer = null }) {
+// scenery (optional, js/hud/pondStage.js): its own background, and pieces under and behind the hero, in place of the backdrop and the floor.
+export function createHeroStage({ scene, camera, target, renderer = null, scenery = null }) {
+  if (scenery) scene.add(scenery.root);
   // soft warm front light (for the face) and a cool rim light from behind; both off until the stage is shown
   const key = new THREE.DirectionalLight('#ffe2cc', 0), rim = new THREE.DirectionalLight('#a9c8ff', 0);
   scene.add(key, key.target, rim, rim.target);
@@ -69,17 +71,19 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   floor.visible = false; floor.renderOrder = -1; scene.add(floor);
   let petOnly = false, petH = 1;   // PETS TAB: the hero is hidden and the pet stands alone in the middle, framed close
   let shadowLights = [], iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
-  const keep = o => o === target || o === floor || o.isLight || (o.userData.stageKeep && !petOnly) || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
+  const keep = o => o === target || o === floor || o === scenery?.root || o.isLight || (o.userData.stageKeep && !petOnly) || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
+  const ringAtFeet = on => { const r = scenery && target.getObjectByName('footRing'); if (r) r.visible = on; };   // the pad's own rings take its place
   function isolateOn(fr) {
     if (!iso) {
       iso = true; saved = { bg: scene.background, fog: scene.fog };
       for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
-      scene.fog = null; floor.visible = true; reachT = 0;
+      scene.fog = null; ringAtFeet(false); if (scenery) scenery.root.visible = true; else floor.visible = true; reachT = 0;
       // no sun shadows on the clean stage: up close, the hero's own hair and armor shadows sat on his face as dark smudges
       for (const o of scene.children) if (o.isLight && o.castShadow) { o.castShadow = false; shadowLights.push(o); }
     }
     // keep anything new (an effect spawned on the frame the Bag opened) hidden too
     for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
+    if (scenery) { scene.background = scenery.back(); return; }
     const cx = fr ? (fr.left + fr.width / 2) / innerWidth : .5, cy = fr ? (fr.top + fr.height / 2) / innerHeight : .5;
     const k = cx.toFixed(2) + cy.toFixed(2) + innerWidth + 'x' + innerHeight;
     if (k !== backFor) { backdrop?.dispose(); backdrop = backdropTexture(cx, cy); backFor = k; }
@@ -89,7 +93,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   function isolateOff() {
     if (!iso) return; iso = false;
     for (const o of hidden) o.visible = true; hidden = [];
-    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false;
+    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false; if (scenery) scenery.root.visible = false; ringAtFeet(true);
     for (const l of shadowLights) l.castShadow = true; shadowLights = [];
   }
   // How far the hero (weapon included) reaches out from his middle: used so a turn never swings the weapon out of frame.
@@ -152,7 +156,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
+    show(opts = {}) { if (on && scenery && facing !== (opts.facing ?? 0) && !drag) yaw = opts.facing ?? 0; facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
       if (!petOnly) hidden = hidden.filter(o => { if (!o.userData.stageKeep) return true; o.visible = true; return false; });   // the worn aura comes back with the hero
       attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
       if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },
@@ -182,7 +186,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
         const z = iso ? zoomNow : 0, ez = z * z * (3 - 2 * z);
         const solo = petOnly && model, PH = solo ? petH : HEIGHT;   // PETS TAB: frame the pet's own height
         const tall = solo ? THREE.MathUtils.lerp(PH * 1.2, PH * .7, ez) : THREE.MathUtils.lerp(iso ? zoomRange.far : HEIGHT / FRAME_FILL, zoomRange.near, ez);   // meters of hero the frame's height shows
-        const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (Math.min(reach, iso && !model ? .95 : 9) + .06) / tanW * (1 - ez));   // a long weapon may poke past the edge when he turns; he stays big
+        const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (Math.min(reach, iso && !model ? (scenery ? .6 : .95) : 9) + .06) / tanW * (1 - ez));   // a long weapon may poke past the edge when he turns; he stays big
         const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
         // when the width sets the distance there is room to spare above and below: stand him a bit lower (feet nearer the floor of the frame)
         const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - tall * .5) * .45 * (1 - ez) : 0;
@@ -192,6 +196,7 @@ export function createHeroStage({ scene, camera, target, renderer = null }) {
         setNear(dist * .5);
         const k = 1 - Math.exp(-dt * 5);
         camera.position.lerp(camPos, k); camera.lookAt(camera.position.x, look.y, look.z);
+        if (iso) scenery?.place(p, camera, solo ? reach * 2 : null);
         key.position.set(p.x - 1.6, p.y + 2.6, p.z + 3.2); key.target.position.set(p.x, p.y + 1.4, p.z);
         rim.position.set(p.x + 2.2, p.y + 2.8, p.z - 3); rim.target.position.set(p.x, p.y + 1.2, p.z);
         return true;

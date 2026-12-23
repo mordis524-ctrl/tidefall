@@ -12,7 +12,7 @@ export const WEAPON_GLOW = {
   common: null,
   magic: { name: 'Uncommon', mode: 'crown', color: [.14, .42, 1.15], rim: [.45, .8, 1.35], base: .1, tint: .14, thick: .009, trail: { color: [.14, .4, 1.05], edge: [.45, .8, 1.3], life: .11, power: .45 }, halo: { size: .22, occ: .2, color: [.08, .24, .66] } },
   rare, epic: rare,
-  legendary: { name: 'Legendary', mode: 'fire', color: [1.15, .3, .02], rim: [1.45, .8, .18], base: .24, tint: .34, thick: .015, motes: sparks(9, [1.5, .95, .25], [1.2, .28, .02], [.09, .16]),
+  legendary: { name: 'Legendary', mode: 'fire', color: [1.15, .3, .02], rim: [1.45, .8, .18], base: .18, tint: .28, thick: .014, motes: sparks(9, [1.5, .95, .25], [1.2, .28, .02], [.09, .16]),
     trail: { color: [1.15, .36, .03], edge: [1.5, .95, .3], life: .2, power: .85 }, halo: { size: .42 } },
   named: { name: 'Epic', mode: 'crown', color: [.62, .18, 1.25], rim: [1.1, .72, 1.5], base: .28, tint: .4, thick: .016, boostMul: 1.3,
     motes: [...sparks(12, [1.25, .85, 1.5], [.5, .12, 1.2], [.1, .18]), { shape: 'dot', rate: 5, life: [.6, 1.1], size: [.16, .26], grow: .6, spread: .12, up: .25, drag: 1, c0: [.4, .16, .75], c1: [.12, .03, .3], fade: 1.6 }],

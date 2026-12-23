@@ -39,6 +39,6 @@ export const ULTIMATE_ANIMATIONS = [
     burst: 14, feel: blow('#ffe08a') }),
 
   // ARMY OF THE DEAD: the ground breaks open in a grave rune, ghost fire runs around it, spirits climb out.
-  look('ultArmy', 'Army of the Dead: the open grave', { duration: 3, radius: 4.5, main: [.16, .95, .5], hot: [.85, 1.45, 1], dark: [.01, .055, .04], wall: 2.7, spirits: 9, spirit: [.5, 1.5, .95],
+  look('ultArmy', 'Army of the Dead: the open grave', { duration: 3, radius: 4.5, main: [.1, .72, .36], hot: [.55, 1.12, .72], dark: [.01, .055, .04], wall: 2.7, spirits: 9, spirit: [.35, 1.05, .65],
     chips: 24, chip: .15, feel: blow('#6dffb0') }),
 ];

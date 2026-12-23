@@ -40,6 +40,19 @@ const MODELS={
   heroMage:{url:'assets/models/blender/heroes/mage.glb',height:2.03,glow:0x2e2e2e,alias:{idle:'idle_4',run:'running'},idleArms:{down:20,spread:8},spellClips:1,
     cuts:{slash:['mage_soell_cast',.2,.75],ab_ground:['mage_soell_cast_2',.85,1.75],ab_point:['mage_soell_cast',.6,1.5],ab_charge:['Charged_Spell_Cast',.45,2.15]},
     abilities:{firebolt:['ab_point',.55],frostNova:['ab_ground',.6],stormfall:['ab_charge',1.2]}},
+  // THE OWNER'S STARTING HEROES (Meshy, Dec 22), put on the Summoner's skeleton with tools/blender-heroes/rig. Switches heroRogue,
+  // heroRanger and heroMage in js/data/newLooks.js. Their clips are cut and timed in tools/blender-heroes/rig/moves.py.
+  // ownHold: the clips hold the weapon themselves (no staff raise, no Pose Editor head turn). pair: weapon type held in both hands.
+  // hair2: the name of a second hair color that has its own swatches in hero creation (green in <name>.hair.png).
+  heroRogue:{url:'assets/models/hero_rogue.glb',height:1.8,glow:0x2e2e2e,spellClips:1,ownHold:1,pair:'dagger',hair2:'Streak',
+    alias:{run:'running',ab_twin:'twin',ab_throw:'throw',ab_step:'step',ab_fall:'fall'},
+    abilities:{twinStrike:['ab_twin',.6],venomCloud:['ab_throw',.6],shadowstep:['ab_step',.5],nightfall:['ab_fall',1]}},
+  heroRanger:{url:'assets/models/hero_ranger.glb',height:1.8,glow:0x2e2e2e,spellClips:1,ownHold:1,
+    alias:{run:'running',ab_pierce:'pierce',ab_rain:'rain',ab_volley:'volley',ab_quick:'quick'},
+    abilities:{piercingShot:['ab_pierce',.7],arrowRain:['ab_rain',.8],quickstep:['ab_quick',.5],starVolley:['ab_volley',1.1]}},
+  heroStarweaver:{url:'assets/models/hero_mage.glb',height:1.95,glow:0x2e2e2e,spellClips:1,ownHold:1,hair2:'Hair tips',
+    alias:{run:'running',slash:'cast',ab_point:'point',ab_ground:'ground',ab_charge:'charge',ab_step:'step'},
+    abilities:{firebolt:['ab_point',.62],frostNova:['ab_ground',.72],arcStep:['ab_step',.5],stormfall:['ab_charge',1.25]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
@@ -64,7 +77,7 @@ const MODELS={
 Object.assign(MODELS,NEW_MODELS);
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 const gltfLoader=new GLTFLoader();
 const asked=new Set();
 function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}

@@ -7,6 +7,7 @@ import { batch, ease, frac, paint, pulse, sat, star, tint } from './bossFx.js';
 import { brush } from '../graphics/brush.js';
 import { graphics } from '../graphics/preferences.js';
 import { FLOOR, GLOW, SKY, WALL, BANNER, COLUMN, PETAL } from './ultimateShaders.js';
+import { goldLine } from './warGlow.js';
 import { bannerSign, cloudSign, spiritSign } from './ultimateSigns.js';
 
 const TAU = Math.PI * 2, hash = n => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
@@ -158,7 +159,6 @@ function stormEnd(ctx) {
 // The ghosts are the hero's own body, drawn again somewhere else in the pose it has right now. js/game/ultimates.js says whose.
 let bodies = { me: () => null, friend: () => null };
 export const ghostsOf = b => { bodies = b; };
-let ghostMat = null;
 function ghostPaint(rgb) {
   const m = new T.MeshBasicMaterial({ color: new T.Color(...rgb), transparent: true, depthWrite: false, ...ADD });
   m.onBeforeCompile = sh => {
@@ -178,6 +178,11 @@ function ghostTeam(group, s, count) {
     list.push({ mat, at, parts, show(on) { for (const g of parts) g.visible = on; } });
   }
   return list;
+}
+// One of each paint the hero's body wears during an ultimate, for the loading screen (js/game/warmFight.js).
+export function warmUltimates(body) {
+  let skin = null, line = null; body?.traverse(o => { if (o.isSkinnedMesh) { if (o.userData.ol) line ??= o; else skin ??= o; } });
+  return [[skin, () => ghostPaint([1, 1, 1])], [line, () => goldLine({ edge: [1, .6, .1], width: 2 })]].filter(x => x[0]).map(([o, paint]) => { const m = o.clone(); m.material = paint(); m.castShadow = false; m.bind(o.skeleton, o.bindMatrix); return m; });
 }
 const spin = new T.Quaternion(), tip = new T.Euler(0, 0, 0, 'YXZ'), here = new T.Vector3(), one = new T.Vector3(1, 1, 1);
 function ultNight(ctx) {

@@ -11,6 +11,7 @@
 //   solid(x, z)                            true for walls, rock and water edges (projectiles stop there)
 //   look(id, {x, z, follow, level, overrides}) play an animation; `follow` is an object with x, z and done that it tracks
 //   sound(name)
+//   ended(a, refs)                         the last strike of an area landed on these enemies (Nightfall's step)
 //   slow(ref, fraction, seconds)           slow an enemy's movement (0.3 = 30% slower)
 //   canStand(x, z)                         true where the hero may stand
 //   moveCaster(x, z)                       put the hero there (blinks)
@@ -165,6 +166,7 @@ export function createAbilityEngine(world) {
         pulse++;
         // only the first strike that lands shakes the camera; the ones after it are light
         if (blast({ ...a, felt, weight: felt && a.weight === 'medium' ? 'light' : a.weight, look: { ...a.look, impact: null } }, c, x, z, R, a.damageMultiplierPerTick ?? .5)) felt = true;
+        if (pulse > last) world.ended?.(a, inside().map(t => t.ref));
       }
       return elapsed >= duration + lead;
     }, stop() {} });

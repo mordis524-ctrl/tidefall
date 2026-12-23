@@ -4,6 +4,9 @@
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
+  heroMage: false,      // the owner's three starting heroes (Dec 22): Starweaver, the Mage
+  heroRogue: false,     // Nightstride, the Rogue
+  heroRanger: false,    // Verdant, the Ranger
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer
@@ -28,20 +31,23 @@ export const NEW = {
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
   // extras
-  bossClips: true,      // after a boss falls: a button that saves the fight as a video (js/share/clip.js)
+  bossClips: false,     // after a boss falls: a button that saves the fight as a video (js/share/clip.js)
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
-  strangeThings: true,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
-  petalWindow: true,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
+  strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
+  petalWindow: false,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
+  // screens
+  glassTide: false,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
+  nightTitle: false,    // the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // fighting
-  hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
-  bigUltimates: false,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
-  weaponGlow: false,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
+  hitFeel: false,       // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
+  bigUltimates: false,  // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
+  weaponGlow: false,    // weapons glow in the color of their rarity (js/data/weaponGlow.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');

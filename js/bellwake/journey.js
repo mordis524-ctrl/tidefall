@@ -2,6 +2,7 @@ import {happenings} from './events.js';
 import {strangeThings} from '../strange/director.js';
 import {NEW} from '../data/newLooks.js';
 import {settle,goHome,fighting} from './calm.js';
+import {pickTrouble,trouble} from './quarrel.js';
 import {kites,ford,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,firm} from '../zones/bellwake.js';
 
 // Progress belongs to this test visit. A retry keeps discoveries and collected rewards.
@@ -15,7 +16,7 @@ export function journey(env,view){
   const range=([x,z])=>Math.hypot(x-pos().x,z-pos().z);
   let packs=[],gate=0,clock=0;
   function reset(){
-    events.reset();strange.reset();
+    events.reset();strange.reset();for(const c of packs)c.trouble?.stop();
     packs=camps.map(c=>({...c,group:null,ready:0}));
     if(state.won){hints.clear();state.claimed.clear();state.freed.clear();state.bells=0;state.found=state.won=false;state.checkpoint=0;}
     state.chime=null;state.active=false;state.cave=false;clock=0;
@@ -62,21 +63,23 @@ export function journey(env,view){
   }
   const hints=new Set();
   // LIVING CAMPS: they stand there long before you can see them, and beating them pays as before.
-  function livingCamp(c){
+  function livingCamp(c,dt){
     const d=range([c.x,c.z]),open=!state.active&&(!c.title||!state.claimed.has(c.id));
+    if(c.trouble){c.trouble.update(dt);if(!c.group&&c.trouble.done()){c.trouble.stop();c.trouble=null;}}
     if(!c.group){
       // far enough away that nobody sees them arrive, or right after a bell brought the hero here
       if(open&&d<F.place&&clock>=c.ready&&(d>F.place-7||gate>1.4)){
         c.group=c.foes.map((foe,i)=>spawn(foe,...firm(c.x+Math.sin(i*2.4)*2.2,c.z+Math.cos(i*2.4)*2.2,c.x,c.z),c.tier,!!c.title&&i===0));
         settle(c.group,c);c.said=false;
+        const kind=pickTrouble(c);if(kind)c.trouble=trouble(kind,c.group,c,env);
       }
       return;
     }
     if(c.group.every(e=>e.dead)){
-      c.group=null;c.ready=clock+F.again;prize(c);
+      c.trouble?.won();c.group=null;c.ready=clock+F.again;prize(c);
     }else if(d>F.remove||!open){
       for(const e of c.group)if(!e.dead)e.dead=.001;
-      c.group=null;c.ready=clock+1;
+      c.trouble?.stop();c.trouble=null;c.group=null;c.ready=clock+1;
     }else if(c.group.some(fighting)){
       if(c.title&&!c.said){c.said=true;banner(c.title);toast('Clear the flag to weaken Orison');}
       if(d>F.leash)goHome(c.group,c);
@@ -91,8 +94,8 @@ export function journey(env,view){
       reward(F.bellLoot,c.x,c.z);
     }else reward(F.cache,c.x,c.z);
   }
-  function camp(c){
-    if(NEW.livingCamps)return livingCamp(c);
+  function camp(c,dt){
+    if(NEW.livingCamps)return livingCamp(c,dt);
     const d=range([c.x,c.z]);
     if(c.group){
       if(c.group.every(e=>e.dead)){
@@ -132,7 +135,7 @@ export function journey(env,view){
       toast('Lantern Ford · Cross to Threewinds');
     }
     rescue();
-    for(const c of packs)camp(c);
+    for(const c of packs)camp(c,dt);
     events.update();strange.update(dt);
     if(!boss&&range(den)<12){state.active=true;env.spawnBoss();}
   }

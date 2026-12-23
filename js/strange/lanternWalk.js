@@ -5,18 +5,11 @@ import {carve} from '../bellwake/carve.js';
 import {paint as p,stand,inside,camps} from '../zones/bellwake.js';
 import {giants} from '../data/valeGiants.js';
 import {onlookers} from '../bellwake/visibility.js';
+import {pieces,part} from './pieces.js';
 import {THINGS} from '../data/strangeThings.js';
-const S=THINGS.lanternWalk,CLOAK=['#5b78d6','#7f63cf','#4a93b8'],
-  // their own paint: the shared one is cut open near the hero
-  cloth=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,emissive:'#26306e',emissiveIntensity:.55});
-const walker=c=>carve((o,line)=>{
-  o('cap',c,0,.62,0,.44,1.2,.42);o('cap',c,0,1.02,0,.35,.62,.33);
-  o('puff',c,0,1.42,0,.29,.32,.29);o('cap',c,0,1.72,-.06,.24,.42,.24,-.35);
-  o('bud',p.ink,0,1.4,.17,.19,.2,.13);for(const s of [-1,1])o('bud','+'+p.sun,.07*s,1.42,.29,.026);
-  o('rod',p.gold,0,.08,0,.45,.05,.43);o('gem',p.sun,0,1.19,.29,.05,.07,.03);
-  line(c,[.24,1.05,.06],[.44,1.02,.42],.075);line(p.bark,[.44,.98,.42],[.5,1.95,.62],.03);line(p.bark,[.5,1.95,.62],[.5,1.88,.86],.026);
-});
-const lamp=()=>carve((o,line,l)=>{l(0,0,0,.92);});
+const S=THINGS.lanternWalk;
+const cloth=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,emissive:'#26306e',emissiveIntensity:.3});   // the hollow
+export const load=()=>pieces('walker');
 const hollow=()=>carve((o,line,l,r)=>{
   for(let i=0;i<9;i++){const a=(i/8-.5)*3.5,x=Math.sin(a)*1.75,y=Math.cos(a)*1.9;o('puff',i%2?p.stone:p.slate,x,Math.max(.25,y+.35),-.1,.62,.56,.7,.2,i);if(i%2)o('bud',p.moss,x,Math.max(.6,y+.78),.05,.42,.2,.42);}
   o('disc','#150f2c',0,.9,.02,1.42,1,1.55,Math.PI/2);
@@ -32,7 +25,7 @@ function route(player,random){
     let ok=true,wading=0;
     for(let s=-S.walkers*S.gap;s<=S.length+5&&ok;s+=1){
       const [u,v]=at(s);wading=stand(u,v)?0:wading+1;                  // they may cross a narrow brook, you use the next bridge
-      ok=inside(u,v)&&wading<(s>S.length-12?1:9)&&!camps.some(c=>Math.hypot(c.x-u,c.z-v)<8)&&!giants.some(g=>Math.hypot(g.at[0]-u,g.at[1]-v)<20)&&Math.hypot(u,v+104)>30;
+      ok=inside(u,v)&&wading<(s>S.length-12?1:9)&&!camps.some(c=>Math.hypot(c.x-u,c.z-v)<11)&&!giants.some(g=>Math.hypot(g.at[0]-u,g.at[1]-v)<20)&&Math.hypot(u,v+104)>30;
     }
     if(ok)return at;
   }
@@ -45,11 +38,10 @@ export function start(env,{random}){
   const fresh=known&&Math.hypot(known.x-env.player.position.x,known.z-env.player.position.z)<6?known.at:null;known=null;
   const at=fresh||route(env.player,random);if(!at)return null;
   const {scene,player}=env,root=new T.Group();scene.add(root);
-  const bodies=CLOAK.map(walker),light=lamp(),bright=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const halo=new T.MeshBasicMaterial({map:env.glow,color:new T.Color('#ff9d3c'),transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending});
   const line=Array.from({length:S.walkers},(_,i)=>{
-    const g=new T.Group(),m=new T.Mesh(bodies[i%3],cloth),l=new T.Mesh(light,bright),h=new T.Mesh(new T.PlaneGeometry(4.2,4.2).rotateX(-Math.PI/2),halo);
-    m.castShadow=true;l.position.set(.5,1.5,.86);h.position.set(.4,.06,.6);const k=i===0?1.62:1.3+.1*Math.sin(i*5);g.scale.setScalar(.01);g.add(m,l,h);root.add(g);
+    const g=new T.Group(),m=part('walker','Body'),l=part('walker','Lamp'),h=new T.Mesh(new T.PlaneGeometry(4.2,4.2).rotateX(-Math.PI/2),halo);
+    l.position.set(.07,1.9,.76);h.position.set(.07,.06,.8);const k=i===0?1.3:[1.02,.8,1.1,.92,1.16,.72,1.05,.95][i%8];g.scale.setScalar(.01);g.add(m,l,h);root.add(g);
     return {g,l,s:-i*S.gap,k,ph:i*1.9};
   });
   onlookers.push(...line);
@@ -72,7 +64,7 @@ export function start(env,{random}){
         const gone=mode==='walk'||w===last&&mode==='gift'&&leaving<4||mode==='cave'&&w===first&&leaving<7?1:Math.max(0,1-(leaving-(w===first||w===last?4:.4))*.8);
         const come=Math.min(1,Math.max(0,(w.s+S.walkers*S.gap+1)/1.5))*Math.min(1,t/.9);
         w.g.scale.setScalar(Math.max(.001,w.k*come*gone*(mode==='walk'?Math.max(edge,w.s>S.length-3?0:1):1)));
-        w.l.rotation.z=.16*Math.sin(t*2.1+w.ph);
+        w.l.rotation.set(.12*Math.sin(t*3.4+w.ph),0,.14*Math.sin(t*1.7+w.ph));
       }
       if(mode==='walk'){
         // both at once is impossible: they are many steps apart
@@ -93,6 +85,6 @@ export function start(env,{random}){
       if(over>25)den.position.y-=dt*4.2;
       return over<27;
     },
-    stop(){onlookers.length=0;for(const b of [...bodies,light])b.dispose();den?.geometry.dispose();halo.dispose();bright.dispose();line.forEach(w=>w.g.children[2].geometry.dispose());root.removeFromParent();}
+    stop(){onlookers.length=0;den?.geometry.dispose();halo.dispose();line.forEach(w=>w.g.children[2].geometry.dispose());root.removeFromParent();}
   };
 }

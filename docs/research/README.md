@@ -22,6 +22,8 @@ From the research chat, Dec 22 2026. Thirteen topics. These are the ones I would
 
 Recorded boss sounds (9.5) are not in the list because they were decided the same night.
 
+**New, topic 14:** [tricks and free tools from GitHub](14-github-finds.md), best one: enemies that take turns and surround you (10).
+
 ## Do these five first
 All small, and you'd notice every one the same day: **2, 4, 7, 15, and the Venom part of 6.**
 

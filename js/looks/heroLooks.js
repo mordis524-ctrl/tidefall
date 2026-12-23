@@ -37,10 +37,10 @@ export function migrateLooks(h) {
   return h;
 }
 
-// What js/heroModel.js shows for a hero (or a creation draft { cls, hair, dye }).
+// What js/heroModel.js shows for a hero (or a creation draft { cls, hair, hair2, dye }).
 export function lookOf(h) {
   const form = formOf(h), cls = CLASSES[h?.cls] || CLASSES.warrior;
-  return { model: form.model, hair: h?.hair || null, dye: h?.cosmetics?.wardrobe?.dye || h?.dye || null,
+  return { model: form.model, hair: h?.hair || null, hair2: h?.hair2 || null, dye: h?.cosmetics?.wardrobe?.dye || h?.dye || null,
     weapon: cls.heldWeapon, caster: !!cls.castPose };
 }
 

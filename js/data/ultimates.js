@@ -22,10 +22,14 @@ export const ULTIMATES = {
     look: { area: 'ultStars', tick: 'starStrike', last: 'starGiant', sound: 'ultStars', tickSound: 'starHit', lastSound: 'starEnd' } },
   armyOfTheDead: { gather: .35, color: [.35, 1.9, .8], dusk: [.008, .04, .026], dim: .5, seconds: 2.2, sound: 'ultArmy', look: { blow: 'ultArmy' } },
 };
+// Nightfall ends where the player chooses: she stays put, unless the ultimate key is pressed again during the last flash.
+// Then she appears behind the last enemy she cut.  window = seconds after the last cut, early = a press this long before it
+// counts too, behind = meters past the enemy's back, hints = how many casts show the reminder.
+export const NIGHT_STEP = { window: .5, early: .3, behind: .85, hints: 2 };
 // The friend's ultimate on your screen: a share of its strength, no dark moment, no freeze, quieter.
 export const FRIEND_ULT = { strength: .6, sound: .6 };
 // War Cry's double damage shows for as long as it lasts: a gold edge on the body, gold swings, sparks from the weapon.
-export const WAR_GLOW = { edge: [2.1, 1.12, .2], width: 2.1, blinkFrom: .8, blinks: 2,
+export const WAR_GLOW = { edge: [1.7, .92, .17], width: 2, blinkFrom: .8, blinks: 2,
   swing: { color: [2.7, 1.14, .19], edge: [3.2, 2.7, 1.5] },
   weapon: { name: 'War Cry', mode: 'crown', color: [1.15, .52, .08], rim: [1.5, 1.05, .4], base: .34, tint: .5, thick: .02, boostMul: 1.3,
     motes: [{ shape: 'star', rate: 26, life: [.35, .75], size: [.1, .19], spread: .9, up: .9, gravity: 1.2, drag: 1.5, twinkle: true, c0: [1.5, 1.1, .45], c1: [1.2, .4, .05], power: 1.3 }],

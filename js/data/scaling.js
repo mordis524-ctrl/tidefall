@@ -41,12 +41,7 @@ export const ENEMY_GROWTH = {
   room: { hp: .08, dmg: .08 },
 };
 
-// ---------- dungeon bosses against a hero who is over their level ----------
-// Heroes grow faster than enemies, so a boss fell in half the time to a hero 10 levels over the dungeon (Dec 22 bots).
-// Owner (Dec 22): bosses only, normal enemies stay easy to mow down. Each level the hero is above the boss's own floor
-// (Keep 3, Ice 10, Ember 17) adds this much health and damage on top of the level growth above, up to `max` levels.
-// A hero at the dungeon's level meets the same boss as before. World bosses have a fixed level and don't use this.
-export const BOSS_OVER = { hp: .06, dmg: .02, max: 10 };
+// Bosses grow in their own way: js/data/bossRules.js.
 
 // ---------- rewards per kill ----------
 // XP = the enemy's xp (js/data/enemies.js) x (1 + xpPerLevel x (level - 1)): a level 40 sailor pays 4.9x a level 1 one.
@@ -59,9 +54,11 @@ export const KILL_REWARDS = {
 // ---------- difficulty tiers ----------
 // Picked on the travel screen (Normal / Hard). Each tier multiplies enemy health and damage and the XP and gold
 // they pay. unlock: 'always', or 'zoneBoss' = beat that zone's boss once on this hero. `?tier=hard` always works (tests).
-// To add Heroic / Mythic later: add a row here (order = the order they show), e.g.
-//   heroic: { name: 'Heroic', hp: 2.4, dmg: 1.6, xp: 1.9, gold: 1.9, unlock: 'zoneBoss', after: 'hard' }
-// `after` = the tier you must have beaten this zone's boss on (default: any tier).
+// `after` = the tier you must have beaten this zone's boss on (default: any tier). bossHp / bossDmg (optional) = on top, for
+// dungeon bosses only.
+// Owner (Dec 22, 11:19 pm): Normal first. Hard with its extra boss moves, and Story, come once friends have tried the game.
+// The code is ready for Story: add this row BEFORE normal (order = the order they show). Never call it easy to players.
+//   story: { name: 'Story', hp: .85, dmg: .6, bossHp: .75, bossDmg: .8, xp: 1, gold: 1, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' },
 export const TIERS = {
   normal: { name: 'Normal', hp: 1, dmg: 1, xp: 1, gold: 1, unlock: 'always' },
   hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, xp: 1.4, gold: 1.4, unlock: 'zoneBoss' },

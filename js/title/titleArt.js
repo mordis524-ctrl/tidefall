@@ -213,7 +213,7 @@ export function makeWaterfall({ x, z, top, width = 3.2, out = [0, 0, 1], drop = 
     fragmentShader: `uniform float time;uniform vec3 cA,cB,cC;varying vec2 vUv;varying vec3 vW;${fogGLSL}${noiseGLSL}
       void main(){float v=1.0-vUv.y;float u=vUv.x;
         // flow: the water speeds up as it falls (v^.75), smooth noise stretched along the fall = soft ribbons, no blocks
-        float fl=pow(v,.75)*2.6-time*1.15;
+        float fl=pow(max(v,0.0),.75)*2.6-time*1.15;
         float n1=vn(vec2(u*15.0,fl*2.2)),n2=vn(vec2(u*36.0+3.0,fl*5.0-time*.7)),n3=vn(vec2(u*6.0+9.0,fl*1.1));
         float streak=smoothstep(.52,.86,n1*.6+n2*.4);
         float side=1.0-pow(abs(u-.5)*2.0,2.0);                    // rounder: darker toward the edges

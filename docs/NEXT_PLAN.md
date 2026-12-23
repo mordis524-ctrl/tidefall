@@ -86,7 +86,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - After about 50 hours, great gear and a smart build may crush even Hard. That is a goal, not a bug.
   - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
   - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
-- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). Still coming: The Unfinished with his greatsword.
+- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). **The Unfinished's body arrived Dec 22, 10:47 pm** (Claude 9.5): His greatsword arrived at 11:03 pm. Lighter copies are on `claude/final-bosses` with the others, so all three final bosses and their weapons are here. His legs and waist are slim, so bulk him up.
 - **Decided: sound.** The owner is upgrading ElevenLabs for sure.
   - In the big build: the game learns to play recorded sound files, and bosses and ultimates get real sound effects, made together with the moves so the timing fits. Every sound keeps its code version as a backup, so nothing waits on this.
   - Later, in its own build: character voices, story lines and cutscene sound, once the story is written.
@@ -99,7 +99,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Claude's suggestions, not decided: the boss door shows what he can drop. Last Watch and Bellringer belong to The Tollkeeper (Last Watch is the Drowned Keep's own guard sword).
 - **Balance goal, in his words:** people like winning, but they also want to feel they earned it.
 - **Idea, later:** a boss far bigger than you expect to fight, so big you only see parts of him at once (Claude 9.5). Claude's suggestion: he is what Vesperlock was holding in. The door opens, and one giant eye fills it (10).
-- **Decided: add little mumble voices for people who talk and a "save my last 20 seconds" button after a boss** (docs/research/08-things-nobody-thought-of.md), unless he says no.
+- **Decided: add little mumble voices for people who talk** (docs/research/08-things-nobody-thought-of.md), unless he says no. The boss video button that was here is parked, see the research review list below.
 - **Decided: the owner never has to keep model files himself.** Every model he sends goes, untouched, on the GitHub branch `originals` first (read its README: never merge it, never load it in the game). Then a lighter copy is made for the game. GitHub takes files up to 100 MB. If one is bigger, make a slightly lighter copy, save that, and tell him.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
@@ -115,6 +115,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Checked online: the Diablo 4 beta kept the same layouts on repeat runs, and players still found its dungeons samey. So a fixed map is not enough by itself. Rooms must be really different, and the changes easy to notice.
 - **Decided: rare events get a huge on-screen callout**, with the punch of a fighting game's finishing call, in our own letters and sound: Rare Event, Ultra Rare Event, Legendary Rare Event. This replaces "never announce it" in research topic 11.
   - Claude's suggestions, not decided: each level is bigger and louder, common events stay quiet, and a few secrets (like the blue butterfly) stay silent.
+  - **Decided (Dec 22, 11:52 pm): quick slow motion when the shout hits** (research idea 10). Everything slows for about half a second as the words land, then goes back to full speed. Legendary Rare Event gets about a full second. The game never freezes. Today's version on `job8-vale` (js/strange/callout.js) has no slow motion yet.
 - **Decided: the new tree, lantern and planter go live** (research topic 10).
   - Claude's suggestions, not decided: one polish pass on the tree (8.5 now), old ones kept behind a switch. Check the wider crowns at paths and the Class Master, and the speed on the owner's PC.
 - **Decided: try the petal window** (research topic 3). Trees never shrink again. The petals around a covered hero disappear softly and the rest of the tree stays. He judges the size and the feel in the game, running and fighting in a forest.
@@ -134,7 +135,66 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: heavy hits and ultimates interrupt normal enemies** (research topic 1, "every hit answers back"). A well-timed heavy hit stops a normal enemy's attack. Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean, they never interrupt.
   - Found in the code: a stun already stops an enemy's attack and cancels an archer's aim (js/game/enemyUpdate.js), so this can be a very short stun on heavy hits.
   - Claude's suggestion, not decided: one enemy can't be interrupted again for about 2 seconds, so nobody gets locked down forever.
+- **Decided, to try: the Rogue's Nightfall ends where the player chooses.** She stays put, unless the player presses the ultimate again during the last flash: then she appears behind the last enemy she cut. Never into lava or off the floor. He judges the feel in the game.
+- **Decided: The Unfinished's sword is the Meshy design** (long blade, half polished black and half raw gray iron, straight glowing crack, horned guard; Claude 9.3). Flow's version was too cartoonish. The model is here. Widen the blade about 20% in Blender.
+- **His ideas, not decided** (Dec 22, 10:56 pm):
+  - **Decided:** heroes hold and swing two-handed weapons with both hands. It is job 24 in docs/TONIGHT.md. Dual wielding comes later.
+  - A perk system like Fallout's. Claude's suggestion: perks change the world, talking and exploring, not damage (9; as one more damage system 6).
+  - "Soul words": certain souls worn together make something new, their own way, not like stonewords. Claude's suggestion (9): the five small souls on the altar form a "chorus". The boss soul keeps its "second verse" (research topic 12).
+- **Decided: on Hard, every boss gets one extra move that Normal never shows,** on top of bigger numbers.
+  - Claude's suggestions, not decided: build it last, after the boss is fun on Normal, and make it from moves he already has (two joined together, or one with a new twist). More damage before more health. Smarter choices on Hard: fewer repeats, and picking the move that fits where you stand.
+  - **His ideas, not decided:** on Hard, enemies drink potions and dodge. Claude: not for everyone (5), because healing undoes your work and dodging wastes your ultimate. As one boss's own trick it is great: the Drowned Captain stops to drink from a bottle, and enough damage in time breaks it (9.5). The Hush sidesteps now and then, and is open right after (9).
+- **Decided: Normal first. Hard waits** until the regular game is done and friends have tried it. Nobody is getting a release yet, people just try it. This moves the Hard and extra-move work out of the big build. Story difficulty waits with it (Claude's reading, unless he says otherwise). Today's simple Hard switch stays in the game as it is.
+- **Decided, for when Hard gets built:** the Drowned Captain's Hard move is the bottle (he drinks and heals, enough damage in time shatters it), and The Hush's is the sidestep (now and then, wide open right after).
+- **Decided: second verses are a secret until you trigger one.** Then it is written in your book for good. Before that, an empty line under each stoneword is the only hint (research topic 12).
+- **Decided: now and then, enemy groups in the open world fight each other.** Rare, so it stays a surprise. He likes the Xenoblade Chronicles feel of it.
+  - **His ideas:** villagers and other people get attacked too, and helping them can start a quest or a storyline (Claude 9.5). Nobody wins until you step in (9.5). Some fights become a small story: a short scene where you hear both sides, then you pick who to help (10).
+  - Claude's suggestions, not decided: they only pretend to hurt each other until a hero joins, so no healing is needed. XP and loot only for enemies the hero helped fight. The scene is short, with the camera easing down and a few lines, not a movie. Sides that are both a little right. The world remembers who you helped (research topic 7, job 21). Build the plain fights and the rescues first, the pick-a-side stories after job 21 and the story chat.
+- **Decided: bosses never drop white weapons.** Blue or better, always.
+- **Decided: far fewer cards after a boss.** He has seen 8 or more flip over, and that is too much loot.
+  - Claude's suggestion, not decided: three cards (one weapon, one Tidestone, one surprise), gold goes straight to the purse, and an extra card only when something really rare drops. Kills and no-death runs make the cards better, not more.
+- **Decided: every boss gets a real loot table with percentages,** the way EverQuest and World of Warcraft do it, so people farm one boss for one thing. It holds his soul, his oranges, and in time a small chance at his own weapon.
+  - Claude's suggestions, not decided: his soul about 1 in 15, an orange 4% (certain by the 25th), his own weapon about 1%, sized for a hero. One wow item per boss, like a rare pet, later maybe a mount.
+- **Decided: spare loot needs a use.** Sell it or break it down for materials that build something. The blacksmith plan already has it (research topic 6: scrap raises a favorite weapon and wakes oranges, job 20).
+- **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
+- **Decided (Dec 22, 11:54 pm): a small lantern glows beside a choice the game will remember** (research idea 11, topic 7). It only says "this one counts", never what will happen. No "they will remember that" messages. He picked this over keeping it a secret, and over a mix where small things are remembered without a lantern.
+- **Decided (Dec 22, 11:56 pm): the boss video button is parked until the game goes on Steam, if it does** (research idea 12). He doesn't care about it and doesn't think people will play to record. The code is already written on `job17-voices` (js/share/clip.js, switch `bossClips`): keep it, but leave the switch off and spend no more time on it.
+- **Decided (Dec 22, 11:59 pm): the opening movie is mood plus one spoken line** (research idea 13, topic 9). No narrator, no backstory. Near the end it goes dark and a voice says one short line. The exact words are not picked ("Wake up" is only Claude's example).
+  - **Must be true of it, his words:** "not just pictures". It has to be a real moving cutscene that looks like a video: moving camera, moving characters, water and light. Still pictures are only allowed as a rough plan while making it, never in the finished movie.
+  - **Decided (Dec 23, 12:04 am): it ends in the dark.** The voice says its line, then the camera rises out of the water into the night and stops on the title screen, with no cut. The player presses play, makes the hero in the dark water, and only then wakes on the beach. The beach is never in the movie. This replaces the 50 to 57 second beach shot in research topic 9.
+- **Wording, to avoid mix-ups:** the parked "boss video button" is only for players recording their own fight. Boss entrances, death scenes, boss talks and story cutscenes all stay in.
+- **Decided (Dec 23, 12:03 am): two kinds of light float over people in town who have something new for you** (research idea 14, topic 6). Gold means story or a quest, sea blue means something new at their shop. Each has its own small shape too, so color-blind players can tell them apart. The light goes away once you talk to them. Never a lantern: a lantern marks a choice that counts.
+  - Not decided: what shows when one person has both. Claude's suggestion: gold first, then blue.
+- **The 15 best ideas (docs/research/README.md) are all gone over.** Number 15, the petal window, was decided earlier the same night. What is left are the smaller questions at the end of each research file.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
+
+**Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
+Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the owner says when it becomes a build prompt.
+- **Decided: every enemy may attack at once.** No taking turns, no attack tokens, no fake-out attacks. In a game like this players run in circles, and enemies standing around watching look silly. "If you get trapped in a bad position and die, that's on you."
+- **Decided: enemies come from all sides and cut you off,** instead of bunching up in one clump behind you. Escape moves (the Warrior's jump, for example) should be how a good player gets out.
+- **Decided: shadows.** Low graphics: soft dark circles, no real shadows (today Low doesn't change shadows at all). High: real shadows for heroes, bosses and buildings, circles under normal enemies. A test link first, so the owner can compare.
+- **Decided: normal enemies keep the quick poof** when they die. It clears the screen, helps speed and needs no extra animation. No falling bodies.
+- **Decided: every major boss gets his own death scene,** about 4 to 6 seconds, any key skips. He does one last thing only he would do, then the chest appears. This goes with his entrance and his story talk. Idea for The Tollkeeper: his bell rings one last time and cracks.
+- **Decided: real cloth that swings** (Open Cloth Sim, Apache license, keep its license file): a boss first, then the hero if it runs well. Off on Low, never on normal enemies.
+- **Later:** music in layers that follows the fight.
+- **Performance is key** (owner). Claude's suggestions, not decided: enemies find their way around walls (needed for the new dungeon maps), pack the model files smaller (faster loading only), and stop blurring the live game behind the top bar and minimap. The new health bar should paint its glass instead of using live blur.
+- **ElevenLabs:** he is on the free plan and picking a paid one. Claude's suggestion: Starter now, Creator in the month the story lines get recorded. Sounds made on the free plan must be made again before the game is sold.
+
+**The island, Applebell and pets (Dec 22, 11:53 pm, owner and Claude, the planning chat)**
+- **Decided:** Applebell Green goes in Bellwake Vale, the boat's first stop.
+- **Decided: each main boss you beat raises more of the drowned land out of the sea around the island.** Only main bosses raise land, so nobody can miss a piece. Side quests add people and decorations.
+  - **For job 22 (the start island):** leave room in the water around the island for the land to rise in a few big steps. Only the room is needed now, not the new land.
+  - Claude's suggestion, not decided: what rises is old streets, stairs and houses from before the flood, so new people have somewhere to live.
+- **Decided: pets.** The first one comes from the Applebell quest. Common pets: out in the world and the Wish Tree. Rare pets: bosses and the Wish Tree. The Raven: one boss only, never the Wish Tree (which boss is not decided). Today's eggs: js/data/eggDrops.js.
+- **The Wish Tree is still wanted and belongs on the island.** Design: docs/design/summons.md. The wishing part is not built and is not in docs/TONIGHT.md. His idea: a rare seed from the storyline, planted on the island, grows into it.
+
+**People, towns and big lands (Dec 23, 12:11 am, owner and Claude, the planning chat)**
+- **His direction:** the people who help you are met through quests out in the lands, without having to finish a land first. Once they join you, they set up in the main town of every land.
+- **His direction:** every land has a main town, some of them gorgeous, like a castle city. He has a reference picture (not sent yet).
+- **Order:** the Stonecutter early, the Gambler and other shopkeepers early through one of the first quests, the blacksmith at the end of the first stretch, the Class Master later.
+- **Quests** feel like the ones in Japanese RPGs, never "fetch this" or "kill ten of those".
+- **His direction:** large lands with high and low places, a lot to find, and world bosses of many strengths, some far too strong to go near at first. More weapons, Tidestones and stonewords, and room to keep them.
+- Not in docs/TONIGHT.md. The planning chat has offered to build the new land on its own branch, new files only, and waits for his go.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
@@ -177,7 +237,7 @@ A place people come to with friends to explore, build strong characters, fight w
 | Co-op for the Ice Giant and Forge Tyrant, saved heroes, other classes, 3 to 4 players | Big | A good two-home test |
 | Five rings: research, then our own system | Planning, then big | After co-op |
 
-**Open questions:** the island's name; which land Applebell Green is in; whether bosses still drop pet eggs after the first pet; what lights the Lighthouse Crab's lamp.
+**Open questions:** the island's name; which boss drops the Raven; what lights the Lighthouse Crab's lamp.
 
 **All the planning documents.** When the owner says "pull up all our planning", read START HERE and the story document, give him a short summary, then ask one question. Open the others only when the subject comes up.
 

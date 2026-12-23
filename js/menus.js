@@ -5,6 +5,7 @@ import { getVolume, setVolume, sfx } from './audio.js';
 import { setVoiceLevel, speak, voiceLevel } from './talk/mumble.js';
 import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.js';
 import { HAIR_COLORS } from './heroModel.js';
+import { MODELS, needModel } from './models.js';
 import { DYES, STARTING_DYES } from './data/dyes.js';
 import { CLASS_LINES, lineOf, formOf } from './data/classLines.js';
 import { initTideGlass, tideGlassRefresh } from './ui/tideGlass.js';   // TIDEGLASS: water light, bubbles, ripples
@@ -48,8 +49,9 @@ function openTitle() {
 // ---------- create ----------
 function openCreate() {
   if (listHeroes().length >= MAX_HEROES) { openSelect(); hooks.toast(`You can have up to ${MAX_HEROES} heroes. Delete one to make room.`); return; }
+  for (const id in CLASS_LINES) needModel(CLASS_LINES[id].start.model);   // the class bodies start loading while the player reads the cards
   // Gender comes from the class line in the alpha, so there is no separate male/female pick.
-  draft = { name: '', cls: 'warrior', hair: null, dye: { main: null, trim: null, metal: null } };
+  draft = { name: '', cls: 'warrior', hair: null, hair2: null, dye: { main: null, trim: null, metal: null } };
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
   for (const [id,c] of Object.entries(CLASSES)) {
@@ -63,7 +65,7 @@ function openCreate() {
       +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s${stats.dr?' · '+Math.round(stats.dr*100)+'% armor':''}<br>Grows: ${growthOf(id)}<br>Level 20 path: ${br}</small>`;
     b.onclick=()=>{
       draft.cls=id;draft.body=lineOf(id).gender;
-      $('chosenClass').textContent=c.name;hooks.preview(draft);
+      $('chosenClass').textContent=c.name;secondHair();hooks.preview(draft);
       show('create');$('cName').focus();
     };
     cc.append(b);
@@ -78,21 +80,33 @@ function openCreate() {
     b.addEventListener('click', () => { draft.dye = { ...draft.dye, main: id }; for (const x of db.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
     db.appendChild(b);
   }
-  const hb = $('cHair'); hb.innerHTML = '';
+  hairRow($('cHair'), 'hair');
+  // models with a second hair color (hair2 in js/models.js: the Mage's tips, the Rogue's streak) get their own row
+  let h2 = $('cHair2');
+  if (!h2) { $('cHair').insertAdjacentHTML('afterend', '<div class="lbl" id="cHair2Name"></div><div class="sw" id="cHair2"></div>'); h2 = $('cHair2'); }
+  hairRow(h2, 'hair2');
+  show('classPick');
+}
+function secondHair() {
+  const name = MODELS[formOf(draft).model]?.hair2;
+  $('cHair2Name').textContent = name || ''; $('cHair2Name').style.display = $('cHair2').style.display = name ? '' : 'none';
+  if (!name) draft.hair2 = null;
+}
+function hairRow(hb, key) {
+  hb.innerHTML = '';
   for (const col of HAIR_COLORS) {
     const b = document.createElement('button'); b.type = 'button';
     if (col) { b.style.background = col; b.setAttribute('aria-label', 'hair color ' + col); }
     else { b.className = 'natural'; b.innerHTML = icon('none'); b.title = 'Natural hair color'; b.setAttribute('aria-label', 'natural hair color'); }
-    b.classList.toggle('on', draft.hair === col);
-    b.addEventListener('click', () => { draft.hair = col; for (const x of hb.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
+    b.classList.toggle('on', draft[key] === col);
+    b.addEventListener('click', () => { draft[key] = col; for (const x of hb.children) x.classList.toggle('on', x === b); hooks.preview(draft); });
     hb.appendChild(b);
   }
-  show('classPick');
 }
 function createHero() {
   const name = $('cName').value.trim();
   if (!name) { $('cName').focus(); $('cName').placeholder = 'Your hero needs a name'; return; }
-  const hero = newHero({ name, cls: draft.cls, body: lineOf(draft.cls).gender, hair: draft.hair });
+  const hero = newHero({ name, cls: draft.cls, body: lineOf(draft.cls).gender, hair: draft.hair, hair2: draft.hair2 });
   hero.cosmetics.wardrobe.dye = { ...draft.dye };
   saveHero(hero);
   play(hero);

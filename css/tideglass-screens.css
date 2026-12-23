@@ -20,8 +20,8 @@ body #wardrobe .sw button.on,body #create #cDye.dye button.on{box-shadow:0 0 0 3
 body #wardrobe .sw button.natural,body #create #cDye.dye button.natural{background:repeating-linear-gradient(45deg,#3a6a78 0 5px,#244a5a 5px 10px);color:var(--tg-ink)}
 .sw button{border-color:#eafffb66}
 .sw button.on{border-color:#fff;box-shadow:0 0 0 3px var(--tg-aqua),0 0 10px #61f0ff99}
-#cHair button{border-color:#eafffbaa}
-#cHair button.on{box-shadow:0 0 0 3px var(--tg-aqua),0 0 10px #61f0ff99}
+#cHair button,#cHair2 button{border-color:#eafffbaa}
+#cHair button.on,#cHair2 button.on{box-shadow:0 0 0 3px var(--tg-aqua),0 0 10px #61f0ff99}
 .sw button.natural{background:#0d2a4f;color:var(--tg-ink-2)}
 
 /* ---------- class pick: glass cards; open classes teal, coming-soon ones dim ---------- */

@@ -13,6 +13,8 @@ import { stonePicture } from './stoneArt.js';
 import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
 import { createBagStage } from '../items3d/bagStage.js';   // 3D ITEM: the weapon turns in its hover card (switch: js/data/itemShow.js)
 import { BAG_SHOW } from '../data/itemShow.js';
+import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the weapons and the pouch side by side, cards over the hero
+import { drawWho, cardSpot } from '../hud/glassBag.js';
 import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
 import { STONES, parseKey } from '../data/tidestones.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
@@ -20,6 +22,7 @@ import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): 
 const $ = id => document.getElementById(id);
 const HINTS = {
   bag: 'Click a weapon to see it. Drag it onto your weapon (or double-click) to equip it; your stones move with you. Right-click to drop it.',
+  glassBag: 'Drag a weapon or a stone onto your weapon, or double-click it. Right-click drops a weapon.',
   stones: 'Drag a stone onto a socket (or double-click it). Drag a set stone back here to take it out.',
   words: 'Stones set in the right order wake a stoneword. Found ones are written here.',
   stats: 'Class = your class and level · Stones = Tidestones in your weapon · Souls = your Soul Altar',
@@ -41,6 +44,10 @@ export function createBag(deps) {
   // hero's side. No room on either side (narrow screens): it follows the pointer as before.
   function dockTip(e) {
     if (!$('inv').classList.contains('open') || !tip.offsetWidth) return;
+    if (GLASS) {
+      const x = cardSpot(e.currentTarget, tip.offsetWidth, BAG_SHOW.gap), at = e.currentTarget?.getBoundingClientRect?.(); if (x == null) return;
+      docked = true; tip.style.left = x + 'px'; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 8, Math.max($('hubTabs').getBoundingClientRect().bottom + 8, (at?.height ? at.top + at.height / 2 : e.clientY) - tip.offsetHeight / 2)) + 'px'; return;
+    }
     const own = ['weaponCard', 'stats', 'packTabs', 'bag'].map(id => $(id)?.getBoundingClientRect()).filter(r => r?.width), w = tip.offsetWidth, h = tip.offsetHeight, G = BAG_SHOW.gap;
     const L = Math.min(...own.map(r => r.left)) - G - w, R = Math.max(...own.map(r => r.right)) + G, x = R + w <= innerWidth - 8 ? R : L; if (!own.length || x < 8) return;
     const at = e.currentTarget?.getBoundingClientRect?.(), mid = at?.height ? at.top + at.height / 2 : e.clientY;
@@ -121,10 +128,11 @@ export function createBag(deps) {
     // page 2: stats (two columns), then the open tab
     if (stats) { stats.preview(null); stats.totals($('stats')); }   // STATS: totals from the real recalc (js/stats/statsPanel.js)
     for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-    for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab;
-    $('invHint').textContent = HINTS[tab];
+    for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab && !(GLASS && tab === 'bag' && p.dataset.tab === 'stones');
+    $('inv').dataset.page = tab; if (GLASS) { drawWho(hero, st); if (tab === 'bag' && hero) renderPouch($('pouch'), ctx); }
+    $('invHint').textContent = GLASS && tab === 'bag' ? HINTS.glassBag : HINTS[tab].replaceAll(' · ', GLASS ? ', ' : ' · ');
     const n = hero?.stones ? Object.values(hero.stones.pouch).reduce((a, b) => a + b, 0) : 0;
-    document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? ' · ' + n : '');
+    document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? (GLASS ? ' ' : ' · ') + n : '');
     if (tab === 'bag') {
       const bag = $('bag'); bag.innerHTML = ''; dropSpot(bag, ['worn']);   // DRAG: the worn weapon dropped on the Bag comes off
       for (let i = 0; i < TREASURE.bagSize; i++) {
@@ -147,6 +155,7 @@ export function createBag(deps) {
     else if (tab === 'words') renderBook($('book'), hero);
     else if (tab === 'stats' && stats) stats.table($('statsPage'));
   }
+  if (GLASS) $('pouch').addEventListener('wheel', e => { if (tab !== 'bag') return; e.preventDefault(); $('pouch').scrollLeft += e.deltaY || e.deltaX; }, { passive: false });   // one row of stones: the wheel moves along it
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 

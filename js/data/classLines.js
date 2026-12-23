@@ -6,7 +6,7 @@
 // tools/dyemap.py on its file for the dye map).
 //
 //   gender    the line's fixed gender in the alpha ('m' | 'f'); hero creation has no separate pick
-//   model     MODELS key of that form's body (Warrior: heroWarrior, the owner's model; stand-ins: heroF, heroMRobe)
+//   model     MODELS key of that form's body (the owner's models: heroWarrior, heroSummoner, heroRogue, heroRanger, heroStarweaver)
 //   title     shown on the class-up title card ("Warrior" -> "Gladiator" -> "Champion")
 //   ultimate  the form's new ultimate { id, name } once designed; null until then (the alpha keeps the class's current R,
 //             and the Class Master shows no ultimate line)
@@ -23,7 +23,9 @@ import { comboText } from '../comboRules.js';   // COMBO: the sentence is writte
 const NECRO_KIT = { Q: 'raiseSkeleton', W: 'boneRush', E: 'boneArmor', R: 'armyOfTheDead' };
 const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: null, kit: null, powers: [], ...extra });
 
-const MAGE_BODY = NEW.mage ? 'heroMage' : 'heroMRobe';   // NEW LOOKS: the Comet Mage's switch is in js/data/newLooks.js
+// NEW LOOKS: switches in js/data/newLooks.js. The owner's Starweaver replaces the Comet Mage (`mage`) as soon as he is on.
+const MAGE_BODY = NEW.heroMage ? 'heroStarweaver' : NEW.mage ? 'heroMage' : 'heroMRobe';
+const ROGUE_BODY = NEW.heroRogue ? 'heroRogue' : 'heroF', RANGER_BODY = NEW.heroRanger ? 'heroRanger' : 'heroF';
 export const CLASS_LINES = {
   warrior: {
     name: 'Warrior', gender: 'm',
@@ -39,22 +41,22 @@ export const CLASS_LINES = {
   },
   rogue: {
     name: 'Rogue', gender: 'f',
-    start: form('rogue', 'Rogue', 'heroF'),
+    start: form('rogue', 'Rogue', ROGUE_BODY),
     branches: {
       assassin: { name: 'Assassin', blurb: 'Strikes from the shadows and is gone before the body falls.',
-        advanced: form('assassin', 'Assassin', 'heroF'), evolved: form('nightblade', 'Nightblade', 'heroF') },
+        advanced: form('assassin', 'Assassin', ROGUE_BODY), evolved: form('nightblade', 'Nightblade', ROGUE_BODY) },
       poisonblade: { name: 'Poisonblade', blurb: 'Coats every blade and cloud in venom; foes melt away.',
-        advanced: form('poisonblade', 'Poisonblade', 'heroF'), evolved: form('venomQueen', 'Venom Queen', 'heroF') },
+        advanced: form('poisonblade', 'Poisonblade', ROGUE_BODY), evolved: form('venomQueen', 'Venom Queen', ROGUE_BODY) },
     },
   },
   ranger: {
     name: 'Ranger', gender: 'f',
-    start: form('ranger', 'Ranger', 'heroF'),
+    start: form('ranger', 'Ranger', RANGER_BODY),
     branches: {
       marksman: { name: 'Marksman', blurb: 'One perfect shot down a long sightline.',
-        advanced: form('marksman', 'Marksman', 'heroF'), evolved: form('deadeye', 'Deadeye', 'heroF') },
+        advanced: form('marksman', 'Marksman', RANGER_BODY), evolved: form('deadeye', 'Deadeye', RANGER_BODY) },
       stormArcher: { name: 'Storm Archer', blurb: 'Arrows that crackle with lightning and rain over whole packs.',
-        advanced: form('stormArcher', 'Storm Archer', 'heroF'), evolved: form('tempest', 'Tempest', 'heroF') },
+        advanced: form('stormArcher', 'Storm Archer', RANGER_BODY), evolved: form('tempest', 'Tempest', RANGER_BODY) },
     },
   },
   mage: {

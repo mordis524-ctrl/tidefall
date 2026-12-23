@@ -22,6 +22,7 @@
 // STONEWORD WEAPON LOOKS, side by side: every stoneword (rows) on several weapon types (columns), close up, turning
 // slowly and swinging now and then (the swing shows the trail). Same code as the game (js/fx/weaponFx.js).
 //   ?word=wildfire  one stoneword, bigger      ?still  no swings      ?wake  flash every look now and then
+//   ?glow           what each rarity looks like
 //   ?bright         a sunny town-tile floor (looks must read on bright ground too)
 import * as T from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -32,10 +33,13 @@ import { renderer, scene, camera, sky, sun, hemi } from './js/core.js';
 import { WEAPONS, loadWeaponModel } from './js/weapons.js';
 import { STONEWORDS, STONEWORD_ORDER } from './js/data/stonewords.js';
 import { createWeaponLook } from './js/fx/weaponFx.js';
+import { WEAPON_GLOW } from './js/data/weaponGlow.js';
 
 const Q = new URLSearchParams(location.search), ONE = STONEWORDS[Q.get('word')] ? Q.get('word') : null;
 const STILL = Q.has('still'), WAKE = Q.has('wake'), BRIGHT = Q.has('bright');
-const words = ONE ? [ONE] : STONEWORD_ORDER;
+const GLOW = Q.has('glow');   // ?glow: the glow by rarity instead of the stonewords (js/data/weaponGlow.js)
+if (GLOW) for (const k of ['magic', 'rare', 'legendary', 'named']) STONEWORDS[k] = { name: WEAPON_GLOW[k].name, text: '', weaponLook: { text: '', ...WEAPON_GLOW[k] } };
+const words = ONE ? [ONE] : GLOW ? ['magic', 'rare', 'legendary', 'named'] : STONEWORD_ORDER;
 const kinds = ['oathblade', 'claymore', 'battleaxe', 'morningstar', 'dagger', 'crystalstaff', 'longbow'];
 const $ = id => document.getElementById(id);
 

@@ -14,7 +14,7 @@ export const THINGS={
       {what:'fish',n:1,gift:{potions:1},line:'One very offended fish. It slaps your hand and swims off, up.'}],
     from:3,until:31,          // seconds in which things come up
     near:[2.4,8.5],           // metres from the hero
-    rise:.5,reach:1.6,high:2.4},   // metres per second; how close and how high you can still grab it
+    rise:.5,reach:1.7,high:2.6},   // metres per second; how close and how high you can still grab it
   honestThief:{kind:'strange',seconds:26,
     share:.1,least:40,        // takes a tenth of your gold, and only comes if you have this much
     pays:2,after:2400,        // pays back this many times as much, once you have played this many seconds more
@@ -23,7 +23,7 @@ export const THINGS={
     back:n=>[`Enclosed: ${n} gold.`,'It was for my sister’s boat. It floats now.','Told you.'],
     again:'He waves, checks that his pockets are empty, and waves again.'},
   lanternWalk:{kind:'rare',seconds:58,
-    walkers:9,gap:1.6,speed:1.5,length:44,
+    walkers:9,gap:1.95,speed:1.5,length:44,
     stay:7,within:3.4,        // walk this long beside the last or the first one
     last:{dye:'emberGlow',gift:{gold:[60,90]},line:'The last one stops, looks at you for a long time, and gives you the lantern.'},
     first:{dye:'moonsilver',gift:{gold:[120,160],stones:2},line:'The first one nods at the dark place between the roots.'}},

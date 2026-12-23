@@ -1,4 +1,6 @@
 // The Bag window, the hero window in it, the boss treasure reveal, the boss chest and the blue butterfly.
+import { GLASS } from '../hud/glassTide.js';
+import { POND } from '../data/glassTide.js';
 import { TOWN_ID } from '../travel.js';
 import { menuOpen } from '../menus.js';
 import { createBossChest } from '../bossChest.js';
@@ -26,8 +28,9 @@ export const bag=createBag({st,hero:()=>G.hero,recalc,toast,sfx,banner,wallet,st
 export const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 export function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!G.running||st.dead)))return;
   inv.classList.toggle('open',o);G.paused=o;G.running=!o&&!!G.hero&&!st.dead;
-  if(o){G.held=false;showSheetStage();soulDot();}else{stage.hide();G.hub?.reset();}hideTip();if(!o)bag.close3d();/* 3D ITEM: freed with the Bag */if(o){settleGear();renderInv();inv.scrollTop=0;}}
-export function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,petOnly:G.hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
+  if(o){G.held=false;showSheetStage();soulDot();}else{stage.hide();G.hub?.reset();}hideTip();if(!o)bag.close3d();/* 3D ITEM: freed with the Bag */if(o&&GLASS)G.hub?.show('minions',Object.values(G.kit||{}).some(k=>k?.effect==='raiseMinions'));   // GLASS TIDE: only for a class that raises minions
+  if(o){settleGear();renderInv();inv.scrollTop=0;}}
+export function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,facing:GLASS&&G.hub&&!['bag','pets'].includes(G.hub.tab)?POND.aside:0,petOnly:G.hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
   let x=0,y=0;for(let e=w;e&&e!==sh;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}
