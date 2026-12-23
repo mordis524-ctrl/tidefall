@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { ITEM_3D, CARD_SHOW as C, RARITY_GLOW } from '../data/itemShow.js';
 import { RAR } from '../data/items.js';
 import { itemModel, has3d, ADD } from './itemModels.js';
-import { makeStage, turnAt, lightArt, lightSprite } from './itemStage.js';
+import { makeStage, swayAt, lightArt, lightSprite } from './itemStage.js';
 
 const VIEW = 1.9;   // how many card heights each item's own little view is wide and tall
 const smooth = x => x * x * (3 - 2 * x), clamp = x => Math.min(1, Math.max(0, x));
@@ -65,8 +65,10 @@ export function createCardStage(host, { reduced = false } = {}) {
     const y = C.lift * k + still * C.bob * Math.sin(t * 6.283 / C.bobTime) * up;
     slot.tilt.position.set(slot.lx * .05, y, .12 * k); slot.tilt.scale.setScalar(.25 + .75 * k);
     slot.tilt.rotation.set(slot.ly * C.lean + (m.kind === 'gold' ? C.goldView : 0), 0, (m.kind === 'weapon' ? C.tilt : 0) + P.turn);
-    const a = reduced ? .3 : .5 + t * C.turn - C.spinIn * Math.pow(1 - up, 3);
-    slot.spin.rotation.y = turnAt(a, m.kind === 'egg' || m.kind === 'gold' ? 0 : C.linger) + slot.lx * C.lean * 2;
+    // one flourish spin while it rises; then a slow swing around its best face (eggs and gold just keep turning)
+    const round = m.kind === 'egg' || m.kind === 'gold', n = slot.n, flourish = -C.spinIn * Math.pow(1 - up, 3);
+    const a = reduced ? .2 : round ? .3 + t * C.turn + flourish : flourish + swayAt(t - C.rise * .7, C.sway, C.swayTime * (1 + C.drift * (n % 4)), n * C.step);
+    slot.spin.rotation.y = m.face + a + slot.lx * C.lean * (round ? 2 : .8);
     m.pulse(reduced ? 0 : t);
     // light behind it, its shadow on the card, turning rays, the flash as it comes out, small rising lights
     const breathe = 1 + still * .06 * Math.sin(t * 1.9), f = P.fly * seen;
@@ -116,7 +118,7 @@ export function createCardStage(host, { reduced = false } = {}) {
   return {
     add(b, it) {
       if (!live || !has3d(it)) return;
-      const slot = { b, it, R: RARITY_GLOW[it.rar] || RARITY_GLOW.common, lx: 0, ly: 0 }; slots.set(b, slot);
+      const slot = { b, it, R: RARITY_GLOW[it.rar] || RARITY_GLOW.common, lx: 0, ly: 0, n: slots.size }; slots.set(b, slot);
       queue = queue.then(() => live && load(slot)).catch(err => { fail(err); slots.delete(b); });   // one after another: the deal stays smooth
     },
     reveal(b, instant = false) { const s = slots.get(b); if (!s || s.up) return; s.up = true; s.t0 = performance.now() + (instant || reduced ? 0 : C.wake * 1000); start(); },

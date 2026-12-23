@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { ITEM_3D, BAG_SHOW as B, RARITY_GLOW } from '../data/itemShow.js';
 import { RAR } from '../data/items.js';
 import { modelFor } from '../data/gear.js';
-import { itemModel, has3d } from './itemModels.js';
-import { makeStage, turnAt } from './itemStage.js';
+import { itemModel, has3d, extent } from './itemModels.js';
+import { makeStage, swayAt } from './itemStage.js';
 
 export function createBagStage() {
   let S = null, canvas = null, raf = 0, idle = 0, box = null, wanted = null, t0 = 0, broken = false, still = false;
@@ -30,8 +30,8 @@ export function createBagStage() {
     const color = RAR[it.rar]?.c || '#ffffff', stage = S, m = await itemModel(it, { rim: color, rimPower: (RARITY_GLOW[it.rar] || RARITY_GLOW.common).rim });
     if (S !== stage || !m) { m?.dispose(); return; }
     if (ready.has(key)) { m.dispose(); return; }
-    const all = new THREE.Group(), spin = new THREE.Group(); spin.add(m.root); all.add(spin); all.rotation.z = B.tilt; all.visible = false; S.scene.add(all);
-    ready.set(key, { m, all, spin }); for (const k of ready.keys()) if (ready.size > B.keep && k !== key && k !== wanted) drop(k);
+    const all = new THREE.Group(), spin = new THREE.Group(); spin.add(m.root); all.add(spin); all.rotation.z = B.tilt; const fit = extent(m, B.tilt); all.position.set(-fit.x, -fit.y, 0); all.visible = false; S.scene.add(all);
+    ready.set(key, { m, all, spin, fit }); for (const k of ready.keys()) if (ready.size > B.keep && k !== key && k !== wanted) drop(k);
   }
   function tick(now) {
     raf = 0; if (!S || !wanted || !box?.isConnected) return;
@@ -40,9 +40,8 @@ export function createBagStage() {
       const { renderer, scene, cam } = S, pr = Math.min(devicePixelRatio, 2);
       if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) { renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
       if (!box.classList.contains('on3d')) { box.classList.add('on3d'); t0 = now; }
-      const t = (now - t0) / 1000, { h: hh, r } = e.m.half, c = Math.abs(Math.cos(B.tilt)), n = Math.abs(Math.sin(B.tilt));
-      const tall = Math.max(2 * hh * c + 1.45 * r * n, (2 * hh * n + 1.6 * r * c) / cam.aspect) * 1.06; cam.position.z = tall / 2 / Math.tan(cam.fov * Math.PI / 360) + r * .5;
-      e.spin.rotation.y = still ? .5 : turnAt(.45 + t * B.turn, B.linger); e.m.pulse(still ? 0 : t);
+      const t = (now - t0) / 1000, tall = Math.max(e.fit.h, e.fit.w / cam.aspect) * B.room; cam.position.z = tall / 2 / Math.tan(cam.fov * Math.PI / 360) + e.m.half.r * .5;
+      e.spin.rotation.y = e.m.face + (still ? .2 : swayAt(t, B.sway, B.swayTime)); e.m.pulse(still ? 0 : t);
       for (const x of ready.values()) x.all.visible = x === e;
       renderer.clear(); renderer.render(scene, cam);
       if (still) return;

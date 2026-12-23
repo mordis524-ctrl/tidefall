@@ -15,8 +15,8 @@ export function makeStage(canvas) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 40); lightScene(scene);
   return { renderer, scene, cam, dispose() { renderer.dispose(); renderer.forceContextLoss(); } };
 }
-// Turning that lingers on the broad side (k = 0: even) so a thin blade is never edge-on for long.
-export const turnAt = (a, k) => a - k * Math.sin(2 * a) / 2;
+// Swinging either side of the best face (js/data/itemShow.js sway). t = seconds since it settled: starts exactly on the face and eases in.
+export const swayAt = (t, far, time, phase = 0) => { const k = Math.min(1, Math.max(0, t / 1.6)); return far * k * k * (3 - 2 * k) * Math.sin(t / time * 6.283 + phase); };
 
 // soft light pictures, drawn once per stage
 export function lightArt() {

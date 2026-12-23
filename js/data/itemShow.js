@@ -20,8 +20,9 @@ export const ITEM_LIGHT = {
   shells: 5, shellReach: .05,        // soft glow around glowing parts: layers, and how far it reaches (weapon lengths)
 };
 export const CARD_SHOW = {
-  turn: .75,        // turning speed, radians a second
-  linger: .5,       // 0 = even turning; higher = stays longer on the broad side and passes the thin side quicker
+  turn: .75,        // eggs and gold keep turning: speed, radians a second
+  sway: .78, swayTime: 7.5,   // weapons and Tidestones: how far they swing either side of their best face (radians, .78 = 45 degrees), seconds for one swing there and back
+  step: .9, drift: .06,       // each card starts its swing a little later (radians) and takes a little longer (share), so they never move as one
   tilt: -.42,       // how far a weapon leans, radians
   size: 1.02,       // a weapon's height on the card (1 = the card's own height)
   gem: .56, egg: .66, gold: .6,   // a Tidestone, an egg and the gold, in card heights
@@ -29,12 +30,13 @@ export const CARD_SHOW = {
   lift: .035,       // how high it floats above the middle, in card heights
   bob: .014, bobTime: 3.4,   // gentle up and down: how far, seconds for one round
   rise: .85,        // seconds to float up out of the card
-  spinIn: 4.2,      // extra turn while it rises, radians
+  spinIn: 6.283,    // the flourish: one full spin while it rises, radians
   wake: .2,         // seconds after the flip starts before it comes out (the card is past its edge then)
   lean: .35,        // how much it follows the pointer on a card
   maxPixels: 4.4e6, // drawing size limit on very large screens
 };
-export const BAG_SHOW = { turn: .7, linger: .55, tilt: -1.15, idleOff: 20, keep: 3 };   // idleOff: seconds unused before the 3D view is put away; keep = weapons held ready
+// BAG'S HOVER CARD. Same swing. room = air around the weapon (1 = none). gap = pixels between the card and the Bag's own things. idleOff: seconds unused before the 3D view is put away; keep = weapons held ready
+export const BAG_SHOW = { sway: .78, swayTime: 6.5, tilt: -1.3, room: 1.14, gap: 12, idleOff: 20, keep: 3 };
 // How strong each rarity glows on a card. halo = light behind the item, rim = edge light, rays = turning light rays,
 // burst = the flash when it comes out, motes = small rising lights. The color itself is the rarity's own (RAR in js/data/items.js).
 export const RARITY_GLOW = {

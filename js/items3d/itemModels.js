@@ -2,6 +2,7 @@
 //   const m = await itemModel(it, { rim: '#hex', rimPower })   null when the item has no 3D version (unknown names)
 //   m.root    centered on 0, standing along Y, 1 unit on its longest side
 //   m.half    { h, r } half height and radius around the Y axis, to fit it in a frame
+//   m.face    turn around Y that shows its broad side (blades, bows and gems are flat: 0 or a quarter turn, say)
 //   m.kind    'weapon' | 'stone' | 'egg' | 'gold'
 //   m.pulse(t)  breathing glow of the glowing parts
 //   m.dispose() frees everything made here. The loaded weapon itself is shared with the game's own hands, so all of it is
@@ -39,8 +40,25 @@ function finish(obj, kit, kind) {
   obj.traverse(o => { if (o.isMesh && !o.userData.soft) box.union(part.setFromObject(o)); });
   const s = box.getSize(new THREE.Vector3()), k = 1 / Math.max(s.x, s.y, s.z);
   fit.scale.setScalar(k); fit.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-k);
-  return { root, kind, half: { h: s.y * k / 2, r: Math.max(s.x, s.z) * k / 2 }, dispose: kit.dispose,
+  return { root, kind, face: kind === 'weapon' ? broadSide(obj) : 0, half: { h: s.y * k / 2, r: Math.max(s.x, s.z) * k / 2 }, dispose: kit.dispose,
     pulse(t) { for (const m of kit.soft) m.uniforms.power.value = m.userData.power * (.82 + .18 * Math.sin(t * 2.1)); } };
+}
+
+// The direction a weapon is widest in, seen along its handle. Old and new models disagree on which way is the front, so it is measured.
+function broadSide(obj) {
+  let n = 0, xx = 0, zz = 0, xz = 0, mx = 0, mz = 0; const v = new THREE.Vector3(), all = [];
+  obj.traverse(o => { if (!o.isMesh || o.userData.soft || o.userData.ol) return; const q = o.geometry.attributes.position; for (let i = 0; i < q.count; i += 3) { v.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld); all.push(v.x, v.z); mx += v.x; mz += v.z; n++; } });
+  mx /= n; mz /= n; for (let i = 0; i < all.length; i += 2) { const x = all[i] - mx, z = all[i + 1] - mz; xx += x * x; zz += z * z; xz += x * z; }
+  if (Math.hypot(xx - zz, 2 * xz) < .15 * (xx + zz)) return 0;   // round all the way: as it was made
+  return Math.atan2(2 * xz, xx - zz) / 2;   // wide side to the left and right of the screen
+}
+
+// How much room a model takes on screen with its best face showing and its handle leaned by `tilt`: { x, y } = middle, { w, h } = size.
+export function extent(m, tilt) {
+  const M = new THREE.Matrix4().makeRotationZ(tilt).multiply(new THREE.Matrix4().makeRotationY(m.face)), at = new THREE.Matrix4(), v = new THREE.Vector3(), box = new THREE.Box3(); m.root.updateMatrixWorld(true);
+  const inv = m.root.matrixWorld.clone().invert();
+  m.root.traverse(o => { if (!o.isMesh || o.userData.soft) return; at.copy(M).multiply(inv).multiply(o.matrixWorld); const q = o.geometry.attributes.position; for (let i = 0; i < q.count; i++) box.expandByPoint(v.fromBufferAttribute(q, i).applyMatrix4(at)); });
+  return { x: (box.min.x + box.max.x) / 2, y: (box.min.y + box.max.y) / 2, w: box.max.x - box.min.x, h: box.max.y - box.min.y };
 }
 
 // ---- shared pieces: every copy is written down so dispose() gets all of it

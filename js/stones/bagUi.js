@@ -12,6 +12,7 @@ import { picture } from '../itemArt.js';
 import { stonePicture } from './stoneArt.js';
 import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals box + Stats tab
 import { createBagStage } from '../items3d/bagStage.js';   // 3D ITEM: the weapon turns in its hover card (switch: js/data/itemShow.js)
+import { BAG_SHOW } from '../data/itemShow.js';
 import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
 import { STONES, parseKey } from '../data/tidestones.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
@@ -32,9 +33,19 @@ export function createBag(deps) {
   const stats = deps.stats ? createStatsPanel(deps.stats) : null;   // STATS: deps.stats = statsInfo() in js/main.js
 
   // ---- tooltip ----
-  function moveTip(e) { const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
+  let docked = false;   // a weapon's card stands beside the Bag instead of following the pointer
+  function moveTip(e) { if (docked) return; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
   function hideTip() { tip.style.display = 'none'; view.hide(); }
-  function showHtml(h, e, color, pic) { view.hide(); tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
+  function showHtml(h, e, color, pic) { docked = false; view.hide(); tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
+  // Beside the Bag's own things (weapon card, stats, tabs, slots), level with the slot: right of them if it fits, else left, over the
+  // hero's side. No room on either side (narrow screens): it follows the pointer as before.
+  function dockTip(e) {
+    if (!$('inv').classList.contains('open') || !tip.offsetWidth) return;
+    const own = ['weaponCard', 'stats', 'packTabs', 'bag'].map(id => $(id)?.getBoundingClientRect()).filter(r => r?.width), w = tip.offsetWidth, h = tip.offsetHeight, G = BAG_SHOW.gap;
+    const L = Math.min(...own.map(r => r.left)) - G - w, R = Math.max(...own.map(r => r.right)) + G, x = R + w <= innerWidth - 8 ? R : L; if (!own.length || x < 8) return;
+    const at = e.currentTarget?.getBoundingClientRect?.(), mid = at?.height ? at.top + at.height / 2 : e.clientY;
+    docked = true; tip.style.left = x + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, mid - h / 2)) + 'px';
+  }
   const statRows = it => Object.entries(it.stats || {}).filter(([k]) => STAT[k]).map(([k, v], i) => `<div class="${i ? 'a' : 's'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');
   function socketsLine(it) {
     if (!it.sockets) return '';
@@ -59,9 +70,9 @@ export function createBag(deps) {
     }
     if (it.flavor) h += `<div class="f">${it.flavor}</div>`;
     const pic = picture(it);
-    if (!view.can(it)) return showHtml(h, e, R0.c, pic);
+    if (!view.can(it)) { showHtml(h, e, R0.c, pic); return dockTip(e); }
     const box = document.createElement('div'); box.className = 'tip3d'; box.style.setProperty('--glint', R0.c); box.append(pic);   // the picture shows until the 3D weapon is in
-    showHtml(h, e, R0.c, box); view.show(it, box);
+    showHtml(h, e, R0.c, box); dockTip(e); view.show(it, box);
   }
   addEventListener('pointermove', e => { if (tip.style.display === 'block') moveTip(e); });
   const tipApi = { show: (html, e, color) => showHtml(html, e, color), hide: hideTip };
@@ -126,7 +137,7 @@ export function createBag(deps) {
           b.addEventListener('pointerenter', e => { showTip(it, e, true); stats?.preview(it); });
           b.addEventListener('pointerleave', () => { hideTip(); stats?.preview(null); });
           // keyboard: a focused weapon opens the same card beside its slot
-          b.addEventListener('focus', () => { stats?.preview(it); if (b.matches(':focus-visible')) { const r = b.getBoundingClientRect(); showTip(it, { clientX: r.right, clientY: r.top }, true); } });
+          b.addEventListener('focus', () => { stats?.preview(it); if (b.matches(':focus-visible')) { const r = b.getBoundingClientRect(); showTip(it, { clientX: r.right, clientY: r.top, currentTarget: b }, true); } });
           b.addEventListener('blur', () => { stats?.preview(null); hideTip(); });
         }
         bag.appendChild(b);
