@@ -1,0 +1,9 @@
+# Job 10: The Tollkeeper
+Read /home/claude/work/BRIEF.md, AGENTS.md, docs/TONIGHT.md ("Rules for every job", jobs 6 and 10), docs/research/02-bosses.md, docs/NEXT_PLAN.md (search "Tollkeeper", "death"), docs/design/BOSSES.md, and the skill anthropic-skills:tidefall-boss-builder (Skill tool). Folder and branch come from the message that started you. Models: `git fetch origin claude/final-bosses`, assets/models/incoming/bosses/ there with its README. Never merge or load branch `originals`.
+- How bosses are built now: js/data/bossFair.js (strings, warnings), js/boss/strings.js, js/data/bossRules.js (resistances), js/boss/entrance.js + acts/ (entrance, name, 4 to 6 s skippable death of his own), js/data/bossEntrances.js, tools/boss-names.py (his lettering), js/data/bossBars.js (bar skin), js/data/bossKits.js; co-op `share()`/`mirror()` like the Captain.
+- Two players must see the same thing. No hit without a warning. For a good player at his level: 2 to 3 minutes, 3 to 6 tries. Prove lengths with the bots (tools/bots, `--weapon`).
+- Coin in the stone hand (job 9 writes it): read `G.run.coin` if it is there; he bows, nothing else changes.
+- His loot: BOSS_TABLES in js/data/oranges.js already names Last Watch and Bellringer for the Captain "later The Tollkeeper": add his own row, don't take the Captain's away while the Keep still ends with the Captain.
+- He is reached only by `?bossTest=tollkeeper`. Sounds: made in code for now, with `wish(...)` rows in js/data/sounds.js; do NOT use ElevenLabs (only jobs 5 and 6 may).
+- Blender: under 1.5 GB, bake at low samples, one heavy process at a time. Body about 30k triangles, club about 6k.
+- Pictures for a blind scorer: /home/claude/work/judge10 (standing, close-up, each move wind-up/hit/after, phases, entrance, name, death, bar; game camera). Your own bar is 9.5 for looks.

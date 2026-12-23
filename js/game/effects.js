@@ -4,6 +4,7 @@ import { $, R, glowTex, scene } from '../core.js';
 import * as THREE from 'three';
 import { combatFx } from '../combatFx.js';
 import { groundY } from '../world.js';
+import { later } from '../zoneTitle/zoneTitle.js';
 import { G, player } from './index.js';
 
 // ================= effects =================
@@ -30,6 +31,7 @@ export const numLift={up:0};   // numbers made while this is set stand that much
 export function num(txt,pos,cls='',style=null){const d=document.createElement('div');d.className='num '+cls;
   if(style){d.classList.add('combo');d.style.setProperty('--ink',style.color);d.style.setProperty('--line',style.outline);d.style.setProperty('--size',style.size+'px');}   // COMBO: the big hit's number
   d.textContent=txt;dmgLayer.appendChild(d);nums.push({d,p:pos.clone().add(new THREE.Vector3(R(-.3,.3),2+numLift.up+(style?.lift||0),R(-.3,.3))),t:0});}
-export function banner(t,cls='',dur=1.8){const b=$('banner');if(G.bannerT>0&&b.className==='victory'&&cls!=='victory'){toast(t);return;}   // nothing covers the victory banner
+export function banner(t,cls='',dur=1.8){if(later(()=>banner(t,cls,dur)))return;   // ZONE TITLES: wait until the lettering is gone
+  const b=$('banner');if(G.bannerT>0&&b.className==='victory'&&cls!=='victory'){toast(t);return;}   // nothing covers the victory banner
   b.textContent=t;b.className=cls;b.style.opacity=1;G.bannerT=dur;}
 export function toast(m){$('toast').textContent=m;$('toast').style.opacity=1;G.toastT=1.6;}
