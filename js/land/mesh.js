@@ -1,7 +1,7 @@
 // Turns a land's data into shapes: ground tops, stair steps, retaining walls with copings, bridges. All at true heights.
 // Everything is cut into square tiles so only the ones on screen are drawn. No textures here (js/land/paint.js).
 import * as THREE from 'three';
-import { inPoly, onWay } from './heights.js';
+import { ribbon } from './heights.js';
 
 export const TILE = 45;
 export const tileKey = (i, j) => i + ',' + j;
@@ -58,21 +58,6 @@ export function stepsAlong(pts, s, closed) {
   if (!closed) out.push(pts[n - 1]);
   return out;
 }
-// Left and right edges of a way, mitered at its corners. Returns [{l:[x,z], r:[x,z], h, s}] for every point of pts.
-export function ribbon(pts, w) {
-  const out = []; let s = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-    const d0 = norm(p[0] - a[0], p[1] - a[1]) || norm(b[0] - p[0], b[1] - p[1]), d1 = norm(b[0] - p[0], b[1] - p[1]) || d0;
-    let nx = -(d0[1] + d1[1]), nz = d0[0] + d1[0]; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
-    const m = Math.min(1.6, 1 / Math.max(.3, nx * -d0[1] + nz * d0[0])) * w / 2;
-    if (i) s += Math.hypot(p[0] - a[0], p[1] - a[1]);
-    out.push({ l: [p[0] + nx * m, p[1] + nz * m], r: [p[0] - nx * m, p[1] - nz * m], h: p[2], s });
-  }
-  return out;
-}
-const norm = (x, z) => { const l = Math.hypot(x, z); return l < 1e-6 ? null : [x / l, z / l]; };
-
 export function buildLand(land, H) {
   const [x0, z0, x1, z1] = land.bounds, tiles = new Map();
   const tileAt = (x, z) => {
@@ -144,7 +129,7 @@ export function buildLand(land, H) {
       turn > 0 ? T.quad(face[1], face[0], face[3], face[2], false, k) : T.quad(...face, false, k);
       if (!lip || deck || open) continue;
       // the coping: a pale stone lip, and where people could fall a low rail wall
-      const tall = drop > 1.1 ? .16 + rail : .16, c = (look.cap || [1.25, 1.18, 1.05]).map(v => v * (.94 + .12 * hash(Math.round(mz), Math.round(mx))));
+      const tall = .16 + rail * Math.min(1, Math.max(0, (Math.min(drop, mh - here) - .5) / .9)), c = (look.cap || [1.25, 1.18, 1.05]).map(v => v * (.94 + .12 * hash(Math.round(mz), Math.round(mx))));
       const P = (p, out, y) => [p[0] + ox * out, p[2] + y, p[1] + oz * out, out === lip ? 0 : .4, y];
       const A = [P(a, .12, -.12), P(a, .12, tall), P(a, -lip, tall), P(a, -lip, 0)], B = [P(b, .12, -.12), P(b, .12, tall), P(b, -lip, tall), P(b, -lip, 0)];
       for (let q = 0; q < 3; q++) turn > 0 ? T.quad(B[q], A[q], A[q + 1], B[q + 1], false, c) : T.quad(A[q], B[q], B[q + 1], A[q + 1], false, c);
@@ -197,4 +182,3 @@ export function buildBridge(b, H) {
   }
   return P.geometry();
 }
-export { inPoly, onWay };

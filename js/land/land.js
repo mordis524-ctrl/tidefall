@@ -1,19 +1,23 @@
 // A land with real heights, as the game loop sees it: the same calls js/bellwake/vale.js answers (G.vale).
 // The land itself is data (js/data/land/<id>.js). Rules: heights.js. Raising everything while a frame is drawn: lift.js.
 import * as THREE from 'three';
-import { renderer, sunDir } from '../core.js';
+import { renderer, sunDir, sky as oldSky } from '../core.js';
 import { ZONE } from '../world.js';
 import { createLift } from './lift.js';
+import { distances } from './heights.js';
 import { buildLand, buildBridge, TILE } from './mesh.js';
 import { paintGround } from './paint.js';
-import { groundPaint, wallPaint, bridgePaint, grayTown, bay, seen } from './looks.js';
+import { groundPaint, wallPaint, bridgePaint, grayTown, stuff, seen } from './looks.js';
+import { createSky, moonRope } from './sky.js';
+import { createBay } from './bay.js';
 import { createViews } from './views.js';
 import { createCamps } from './camps.js';
 
 const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
 const FAR_PX = 2.4;                          // the one picture of the whole land that far squares wear
-const KEEP = 14;                             // near squares kept painted
+const KEEP = 14;                              // near squares kept painted
 
+const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };   // read with performance.getEntriesByType('measure')
 export function createLand(env) {
   const { scene, player, camera, st, enemies, toast, banner } = env, { land, H, me } = ZONE.land;
   const params = new URLSearchParams(location.search), [x0, z0, x1, z1] = land.bounds, clock = { value: 0 };
@@ -22,10 +26,10 @@ export function createLand(env) {
   const root = new THREE.Group(); root.name = 'land'; lift.addLand(root);
 
   // ---- the shapes: every square of the land is always there, wearing the far picture until its own is painted ----
-  const overview = paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false);
+  const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false));
   const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
   const paint = groundPaint(land), farPaint = paint(wide), walls = wallPaint(), tiles = new Map();
-  for (const t of buildLand(land, H)) {
+  for (const t of mark('shapes', () => buildLand(land, H))) {
     const group = new THREE.Group(); let top = null;
     if (t.top) { top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = true; group.add(top); }
     if (t.wall) { const w = new THREE.Mesh(t.wall, walls); w.castShadow = w.receiveShadow = true; group.add(w); }
@@ -37,7 +41,12 @@ export function createLand(env) {
     return { ...b, soft, mesh: m };
   });
   const town = land.plots?.length ? grayTown(land, H) : new THREE.Group(); root.add(town);
-  if (land.bay) root.add(bay(land, H, clock));
+  if (land.stuff !== false) root.add(mark('stuff', () => stuff(land, H, TILE)));
+  let sky = null, bay = null, rope = null;
+  if (land.sky) { sky = mark('sky', () => createSky(renderer, land.sky)); sky.root.userData.tfSky = true; scene.add(sky.root); oldSky.visible = false; if (land.bellTop) { rope = moonRope(land.sky, sky, new THREE.Vector3(...land.bellTop)); root.add(rope.root); } }
+  if (land.bay) {                                                       // the bay wants to know how far out from the beach every spot is
+    const b = land.bayBox; bay = mark('bay', () => createBay(land.bay, { shore: shoreDistance(H, land.sea), box: b, sky })); root.add(bay.root);
+  }
 
   // ---- painting near squares, in a worker when the browser has one ----
   let worker = null, busy = 0;
@@ -79,7 +88,7 @@ export function createLand(env) {
   let last = performance.now(), region = null, soon = 0;
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
-    people: [], lift, H, look: views.look, land, camps, covered, root, town, bridges,
+    sky, bay, rope, ropePull: 0, people: [], lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
       camps.update(dt);
       const r = regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
@@ -89,7 +98,7 @@ export function createLand(env) {
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
-      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); views.frame(cam);
+      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); views.frame(cam); sky?.update(clock.value, cam); rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
       for (const b of bridges) {
         const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2;
         const hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && (lift.hero.bridge?.id === b.id || (player.position.z < Math.max(b.a[1], b.b[1]) && Math.abs(p.off) < 17));
@@ -102,4 +111,11 @@ export function createLand(env) {
   };
   globalThis.tfLand = { ...live, go: (x, z) => env.travelTo(x, z), player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;
+}
+
+// Meters out from the beach (below 0 = on land), read by the bay for its rolling lines.
+function shoreDistance(H, sea) {
+  const wet = new Uint8Array(H.nx * H.nz), dry = new Uint8Array(wet.length); for (let k = 0; k < wet.length; k++) H.ground[k] < sea ? wet[k] = 1 : dry[k] = 1;
+  const toLand = distances(dry, H.nx, H.nz), toSea = distances(wet, H.nx, H.nz);
+  return (x, z) => { const i = Math.max(0, Math.min(H.nx - 1, Math.round((x - H.x0) / H.step))), j = Math.max(0, Math.min(H.nz - 1, Math.round((z - H.z0) / H.step))), k = j * H.nx + i; return (Math.sqrt(toLand[k]) - Math.sqrt(toSea[k])) * H.step; };
 }

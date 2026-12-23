@@ -63,10 +63,10 @@ export const PEOPLE=[
       {id:'oswin.third',when:{...end(THIRD),...pick('redmoon.oswinTitle','third')},text:'I stood second from the left yesterday, just to see. It’s not for me.'}]},
 
   // ---- the Lantern Steps ----
-  {id:'linnet',name:'Linnet',job:'Lights the lamps',at:[-4,40],face:.2,look:{model:'heroF',hair:'#c06a34',dye:{main:'ember',trim:'snow',metal:'sunGold'},scale:.98,prop:'ladder'},
+  {id:'linnet',name:'Linnet',job:'Lights the lamps',at:[-9.2,37.4],face:.2,look:{model:'heroF',hair:'#c06a34',dye:{main:'ember',trim:'snow',metal:'sunGold'},scale:.98,prop:'ladder'},
     spots:[
       {when:{quest:[STEPS,'new']},at:AT.firstLamp},{when:{quest:[STEPS,'lamp']},at:AT.firstLamp},{when:{quest:[STEPS,'line']},at:[-3,69]},{when:{quest:[STEPS,'haul']},at:[-1,58]},
-      {when:{quest:[STEPS,'lemons']},at:[3,51]},{when:{quest:[STEPS,'knife']},at:[-3,29]},{when:{quest:[STEPS,'gate']},at:[-4,-27]},{when:pick('redmoon.halfStep','twelve'),at:[2,14]}],
+      {when:{quest:[STEPS,'lemons']},at:[3,51]},{when:{quest:[STEPS,'knife']},at:[4,32.4]},{when:{quest:[STEPS,'gate']},at:[-6.4,-30.6]},{when:pick('redmoon.halfStep','twelve'),at:[7,16.6]}],
     voice:{pitch:292,sway:.32,pace:9.4,size:.86,breath:.08,buzz:'soft',bounce:.18},lines:[
       {id:'linnet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'Quill’s banned from the library for a week. She’s reading the street signs. Out loud. With notes.'},
       {id:'linnet.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'You told the sergeant it was HIS? To his FACE? He said “good evening” to me today. I think he’s scared of all of us now.'},
@@ -85,7 +85,7 @@ export const PEOPLE=[
       {id:'bet.a',text:'They call us the Slack. “Slackers.” We liked it, so we had badges made. Do you want a badge? They’re shaped like lemons. They’re mostly just lemons.'},
       {id:'bet.b',when:end(STEPS),text:'My mother’s one of those lights out there. I row out and tell her about the trees. I still say let them go. You can want two things. It’s just tiring.'}]},
   {id:'tansy',name:'Tansy',job:'Sells buttons',at:AT.buttonStall,face:.4,look:{model:'heroFRobe',hair:'#b9b2a8',dye:{main:'rose',trim:'bark',metal:'sunGold'},scale:1.04},
-    spots:[{when:{quest:[MISS,'stall']},at:[-19,24]}],
+    spots:[{when:{quest:[MISS,'stall']},at:[-16.8,31.4]}],
     voice:{pitch:226,sway:.18,pace:6.8,size:.94,breath:.2,buzz:'round',bounce:.08},lines:[
       {id:'tansy.went1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','went')},text:'He’s told me about the roof, dear. All of it. Thirty-one years of roof. I wouldn’t have missed it.'},
       {id:'tansy.quiet1',once:true,weight:2,when:pick('redmoon.tansy','quiet'),text:'He came by for a button today. For the green coat. I said, “You want to eat something, sir.” He said, “I’ve got soup on.” So that’s us caught up.'},
@@ -102,7 +102,7 @@ export const PEOPLE=[
       {id:'thole.step',once:true,weight:2,when:pick('redmoon.halfStep','thirteen'),text:'Four hundred and thirteen, now. I’ve had to have the law reprinted. It said twelve in the poem.'},
       {id:'thole.a',text:'They call us the Grip. It’s meant to be rude. I’ve got a daughter asleep on step fifty-eight. Somebody ought to have a grip.'},
       {id:'thole.b',when:end(STEPS),text:'My wife’s light is the third one out from the harbor wall. I have the late watch, so I can say good night to it. I say it at every bell. It adds up.'}]},
-  {id:'quill',name:'Quill',job:'Student, usually',at:[-6,28],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[-1,26]}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
+  {id:'quill',name:'Quill',job:'Student, usually',at:[1.8,31.6],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[5,34]}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
     voice:{pitch:258,sway:.26,pace:9,size:.96,breath:.1,buzz:'reed',bounce:.12},lines:[
       {id:'quill.girl1',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'Oh, look. It’s Hers. That’s what I’m calling you. “Hers.” It’s the only word I’ve ever heard you say.'},
       {id:'quill.girl2',when:pick('redmoon.knife','girl'),text:'Can’t talk. I’m not allowed near books, so I’m memorizing you.'},
@@ -117,7 +117,7 @@ export const PEOPLE=[
       {id:'corvin.a',text:'Come in, come in! Don’t mind the bathtub. That’s where the lamps live now.'},
       {id:'corvin.b',text:'That? That’s the leg of a chair. The rest of it’s around here. Still good! You’d only need the rest of it.'}]},
   {id:'ambrose',name:'Ambrose Tally',job:'Counts the steps',at:AT.countStep,face:.1,look:{model:'heroMRobe',hair:'#e7e2d8',dye:{main:'royal',trim:'snow',metal:'sunGold'},scale:1.12},
-    spots:[{when:pick('redmoon.halfStep','met'),at:[-3,10],face:.8}],
+    spots:[{when:pick('redmoon.halfStep','met'),at:[7.6,12.4],face:.8}],
     voice:{pitch:176,sway:.12,pace:7.2,size:.98,breath:.16,buzz:'reed',bounce:.04},lines:[
       {id:'ambrose.met1',once:true,weight:2,when:end(HALF,'met'),text:'Two hundred and six and a half used to be a chest, did you know? Terrible childhood. Very good listener.'},
       {id:'ambrose.met2',when:end(HALF,'met'),text:'I haven’t made it to the top since you came. I get as far as here and somebody says good evening. To be exact, two people.'},

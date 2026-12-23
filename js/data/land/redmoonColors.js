@@ -37,4 +37,3 @@ export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains
   water: { main: '#0b5a63', accent: '#23d79a', glow: '#c9ffe6', intensity: 1, speed: .6, scale: 1 }, ice: { main: '#487ccf', accent: '#b7f5ff', glow: '#98ffff', intensity: .7 },
   surface: { main: '#9f7c98', accent: '#ffcf8e', glow: '#ffeaac', intensity: .1 }, verge: { main: '#357853', accent: '#9dce56', glow: '#fff393', intensity: .18 }, pieces: {},
 };
-export const BAY = { from: 60, moonX: 46, colors: ['#0d2f55', '#0f7f77', '#35efa9', '#dcffe9', '#ff5a3c'] };

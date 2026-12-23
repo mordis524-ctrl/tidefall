@@ -1,6 +1,6 @@
 // Paints the ground from data, one square at a time, in a browser worker or on the page. Colors live in the land's data file
 // (paints, skins). Every dab, stone and flower gets its numbers from where it lies, so neighboring squares always match.
-import { inPoly, polyDist, onWay } from './heights.js';
+import { inPoly, polyDist, onWay, ribbon } from './heights.js';
 
 export const roll = (a, b, n = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(n | 0, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const sheet = (w, h) => { if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -84,16 +84,19 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
       }
       g.globalAlpha = 1; return;
     }
-    g.save(); g.lineCap = 'butt'; line(); g.lineWidth = r.w; g.strokeStyle = s.base; g.stroke();
-    for (let i = 1; i < r.pts.length; i++) {                                    // stones lie across the way, row after row
+    // level stretches: one floor of stones, the same way round everywhere, cut to the shape of the street (no seams at the bends)
+    const R = ribbon(r.pts, r.w), flat = i => Math.abs(r.pts[i][2] - r.pts[i - 1][2]) < .05;
+    g.save(); g.beginPath();
+    for (let i = 1; i < r.pts.length; i++) { const a = R[i - 1], b = R[i]; g.moveTo(...a.l); g.lineTo(...a.r); g.lineTo(...b.r); g.lineTo(...b.l); g.closePath(); }
+    g.clip(); const row = s.row || .62, wide = s.wide || .95, b = boxOf(r.pts, r.w); g.fillStyle = s.base; g.fillRect(X0, Z0, X1 - X0, Z1 - Z0);
+    for (let q = Math.floor(Math.max(b[1], Z0) / row); q * row < Math.min(b[3], Z1); q++) { const off = roll(q, 4, 3) * wide; for (let k = Math.floor((Math.max(b[0], X0) - off) / wide) - 1; k * wide + off < Math.min(b[2], X1); k++) stone(k * wide + off, q * row, wide, row, s, q, k); }
+    // stairs: every step is a row of slabs, worn pale in the middle
+    for (let i = 1; i < r.pts.length; i++) {
       const [a, b] = r.pts[i - 1], [c, d] = r.pts[i], l = Math.hypot(c - a, d - b); if (l < .1) continue;
-      g.save(); g.translate(a, b); g.rotate(Math.atan2(-(c - a), d - b)); g.beginPath(); g.rect(-r.w / 2, -.4, r.w, l + .8); g.clip();
-      const row = s.row || .62, wide = s.wide || .95;
-      for (let q = 0; q * row < l + .4; q++) for (let k = -Math.ceil(r.w / 2 / wide) - 1; k <= r.w / 2 / wide + 1; k++) {
-        const off = roll(q + i * 97, 5, 3) * wide; stone(k * wide + off, q * row, wide, row, s, q + i * 97, k);
-      }
-      const f = g.createLinearGradient(-r.w / 2, 0, r.w / 2, 0); f.addColorStop(0, land.shade + '66'); f.addColorStop(.16, land.shade + '00'); f.addColorStop(.5, s.worn + '55'); f.addColorStop(.84, land.shade + '00'); f.addColorStop(1, land.shade + '66');
-      g.fillStyle = f; g.fillRect(-r.w / 2, -.4, r.w, l + .8); g.restore();
+      g.save(); g.translate(a, b); g.rotate(Math.atan2(-(c - a), d - b)); g.beginPath(); g.rect(-r.w / 2 - .6, 0, r.w + 1.2, l); g.clip();
+      if (!flat(i)) { const n = Math.max(1, Math.round(l / .38)), t = l / n, u = 1.5; for (let q = 0; q < n; q++) for (let k = -Math.ceil(r.w / 2 / u) - 1; k <= r.w / 2 / u + 1; k++) stone(k * u + roll(q + i * 97, 5, 3) * u, q * t, u, t, s, q + i * 97, k); }
+      const f = g.createLinearGradient(-r.w / 2, 0, r.w / 2, 0); f.addColorStop(0, land.shade + '55'); f.addColorStop(.14, land.shade + '00'); f.addColorStop(.5, s.worn + (flat(i) ? '28' : '55')); f.addColorStop(.86, land.shade + '00'); f.addColorStop(1, land.shade + '55');
+      g.fillStyle = f; g.fillRect(-r.w / 2, 0, r.w, l); g.restore();
     }
     g.restore();
   }

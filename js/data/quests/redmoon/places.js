@@ -2,7 +2,7 @@
 // Heights come from the land, not from here. Keep people beside the Lantern Steps, not in the middle: everybody walks there.
 export const AT={
   // Harbor Row
-  boat:[7,93],            // Wendell and his boat
+  boat:[22.4,113],            // Wendell and his boat
   firstLamp:[-4,86],      // the first lamp of the Lantern Steps
   berth:[31,88],          // Bastian Reed mends his net here
   rowboat:[47,92],        // a rowboat out of his sight
@@ -15,14 +15,14 @@ export const AT={
   // Awning Market
   haul:[3,57],            // where the red rope runs along the wall
   lemonCart:[7,54],       // Bet Lowe
-  buttonStall:[-13,50],   // Tansy
+  buttonStall:[-8.2,51.8],   // Tansy
   // Upper Row
-  knife:[1,27],
-  greenDoor:[-19,22],     // Corvin Hale's house
-  guard:[4,25],
-  countStep:[3,13],       // Ambrose Tally
-  lowerSteps:[0,17],
-  warmStep:[-2,9],        // the step that is dry and warm
+  knife:[7,35.5],
+  greenDoor:[-19,30.8],     // Corvin Hale's house
+  guard:[6.6,31.4],
+  countStep:[7.4,14.6],       // Ambrose Tally
+  lowerSteps:[6,17.6],
+  warmStep:[9.6,9.6],        // the step that is dry and warm
   // the Hanging Gardens
   dawnTable:[-24,-15],    // Hector and Lucius
   fountain:[-37,-7],
@@ -31,5 +31,5 @@ export const AT={
   // Bell Court
   gate:[0,-29],
   carving:[14,-41],       // the wall with the night of the flood
-  bell:[0,-53]            // under the great bell
+  bell:[0,-47.6]            // under the great bell
 };

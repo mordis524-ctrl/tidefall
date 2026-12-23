@@ -96,30 +96,35 @@ export function grayTown(land, H) {
   return g;
 }
 
-// ---- the bay, simple for now: green light in the shallows, a slow bright line where it meets the land ----
-export function bay(land, H, clock) {
-  const s = 2, [x0, , x1, z1] = land.bounds, z0 = land.bay.from, nx = Math.ceil((x1 - x0) / s), nz = Math.ceil((z1 - z0) / s), px = new Uint8Array(nx * nz * 4);
-  for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k += 4) { const d = land.sea - H.groundAt(x0 + (i + .5) * s, z0 + (j + .5) * s); px[k] = Math.max(0, Math.min(255, d / 6 * 255)); px[k + 3] = 255; }
-  const deep = new THREE.DataTexture(px, nx, nz); deep.minFilter = deep.magFilter = THREE.LinearFilter; deep.needsUpdate = true;
-  const c = land.bay.colors, mat = new THREE.ShaderMaterial({
-    fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { area: { value: new THREE.Vector4(x0, z0, 1 / (nx * s), 1 / (nz * s)) }, abyss: { value: new THREE.Color(c[0]) }, sea: { value: new THREE.Color(c[1]) }, glow: { value: new THREE.Color(c[2]) }, foam: { value: new THREE.Color(c[3]) }, moon: { value: new THREE.Color(c[4]) } }]),
-    vertexShader: '#include <fog_pars_vertex>\nvarying vec2 w; void main(){ w=position.xz; vec4 mvPosition=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
-    fragmentShader: `#include <fog_pars_fragment>
-      uniform sampler2D deep; uniform vec4 area; uniform vec3 abyss,sea,glow,foam,moon; uniform float t; varying vec2 w;
-      float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 h=fract(sin(vec4(dot(i,vec2(127.,311.)),dot(i+vec2(1,0),vec2(127.,311.)),dot(i+vec2(0,1),vec2(127.,311.)),dot(i+vec2(1,1),vec2(127.,311.))))*43758.5); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
-      void main(){ vec2 uv=(w-area.xy)*area.zw; float off=max(max(-uv.x,uv.x-1.),max(uv.y-1.,0.)); float d=mix(texture2D(deep,clamp(uv,.004,.996)).r,1.,smoothstep(0.,.12,off));
-        float a=n(w*.16+t*.12),b=n(w*.5-t*.2),e=d+.09*(a-.5)+.03*(b-.5);
-        vec3 c=mix(glow,sea,smoothstep(.03,.42,e)); c=mix(c,abyss,smoothstep(.4,1.,e));
-        float line=smoothstep(.075,.03,abs(e-.09-.035*sin(t*.7+a*5.))); c=mix(c,foam,line*.8*smoothstep(.2,.6,b+.25)); c=mix(c,foam,smoothstep(.05,.015,e)*.7);
-        c+=glow*.35*smoothstep(.74,.9,n(vec2(w.x*.35,w.y*1.3)+t*.25))*(1.-smoothstep(.2,.9,e));
-        float path=exp(-pow((w.x-${(land.bay.moonX || 40).toFixed(1)})/(14.+.16*max(0.,w.y-90.)),2.)); c+=moon*path*smoothstep(.5,.78,n(vec2(w.x*.12,w.y*.9)+t*.3))*smoothstep(.35,.9,d);
-        gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-        #include <fog_fragment>
-      }`,
-  });
-  mat.uniforms.deep = { value: deep }; mat.uniforms.t = clock;
-  const far = 700, geo = new THREE.PlaneGeometry(far * 2, far + 260).rotateX(-Math.PI / 2).translate(0, 0, z0 + (far + 260) / 2 - 20), m = new THREE.Mesh(geo, mat); m.position.y = land.sea; m.userData.painted = true; m.name = 'bay';
-  return m;
+// ---- stand-ins for what the dressing job will replace: trees, rocks, standing stones, fountains, rows of vines ----
+export function stuff(land, H, tile) {
+  const g = new THREE.Group(), sets = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color(); g.name = 'stuff';
+  const lump = (r, d, sy, y) => { const o = new THREE.IcosahedronGeometry(r, d), P = o.attributes.position; for (let i = 0; i < P.count; i++) { const k = .82 + .36 * roll(P.getX(i) * 50, P.getY(i) * 50, P.getZ(i) * 50); P.setXYZ(i, P.getX(i) * k, P.getY(i) * k * sy + y, P.getZ(i) * k); } o.computeVertexNormals(); return o; };
+  const paintIt = (o, f) => { const P = o.attributes.position, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { c.set(f(P.getY(i))); C.set([c.r, c.g, c.b], i * 3); } o.setAttribute('color', new THREE.BufferAttribute(C, 3)); return o; };
+  const join = list => { const all = {}; list = list.map(o => o.index ? o.toNonIndexed() : o); for (const n of ['position', 'normal', 'color']) { all[n] = new Float32Array(list.reduce((s, o) => s + o.attributes[n].array.length, 0)); let k = 0; for (const o of list) { all[n].set(o.attributes[n].array, k); k += o.attributes[n].array.length; } } const o = new THREE.BufferGeometry(); for (const n in all) o.setAttribute(n, new THREE.BufferAttribute(all[n], 3)); return o; };
+  const trunk = h => paintIt(new THREE.CylinderGeometry(.16, .28, h, 6).translate(0, h / 2, 0), () => '#7a4a44');
+  const SHAPES = {
+    tree: () => join([trunk(2.2), paintIt(lump(1.5, 1, .85, 3), y => y > 3.3 ? '#a9cf6a' : y > 2.6 ? '#6fa35a' : '#4b7a58')]), pine: () => join([trunk(1.6), paintIt(new THREE.ConeGeometry(1.1, 5.4, 7).translate(0, 4, 0), y => y > 4 ? '#6f9a86' : '#466a72')]),
+    rock: () => paintIt(lump(1.25, 0, .8, .4), y => y > .8 ? '#e3b59a' : '#8b6a80'), stone: () => paintIt(lump(1, 0, 2.6, 1.9), y => y > 3 ? '#e9c6b4' : y > 1.4 ? '#a986a0' : '#6d5580'),
+    fountain: () => join([paintIt(new THREE.CylinderGeometry(1, 1.08, .7, 16).translate(0, .35, 0), y => y > .5 ? '#ffe6c0' : '#d9a984'), paintIt(new THREE.CylinderGeometry(.86, .86, .1, 16).translate(0, .68, 0), () => '#57e0b8'), paintIt(new THREE.CylinderGeometry(.12, .24, 1.6, 8).translate(0, 1.2, 0), () => '#ffe6c0'), paintIt(new THREE.CylinderGeometry(.46, .3, .2, 12).translate(0, 1.9, 0), () => '#57e0b8')]),
+    vine: () => join([paintIt(lump(.62, 0, .8, .62), y => y > .8 ? '#a9c65c' : '#5f8a4c'), paintIt(lump(.17, 0, 1.2, .5).translate(.35, 0, .42), () => '#b04a86')]),
+  };
+  const put = (kind, x, z, s, yaw, key = '') => { const k = kind + key; if (!sets.has(k)) sets.set(k, { kind, list: [] }); sets.get(k).list.push([x, H.groundAt(x, z) - .1, z, s, yaw]); };
+  const cell = (x, z) => ':' + Math.floor(x / (tile * 2)) + ',' + Math.floor(z / (tile * 2));
+  for (const o of land.solids || []) put(o.kind, o.x, o.z, o.kind === 'fountain' ? o.r : o.kind === 'rock' ? o.r * .95 : .85 + .4 * roll(o.x * 7, o.z * 7), o.kind === 'fountain' ? 0 : roll(o.x * 9, o.z * 9) * 6.28, cell(o.x, o.z));
+  for (const t of land.terraces) if (land.skins[t.skin].style === 'vines') {                // rows of vines, open where people walk
+    const gap = land.skins[t.skin].gap, xs = t.poly.map(p => p[0]), zs = t.poly.map(p => p[1]);
+    for (let z = Math.ceil(Math.min(...zs) / gap) * gap; z < Math.max(...zs); z += gap) for (let x = Math.min(...xs) + 1; x < Math.max(...xs); x += 1.25) {
+      if (H.owner[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] !== H.built.findIndex(b => b.id === t.id) || H.clearAt(x, z) < 1.2 || roll(Math.floor(x / 9), z * 10) < .3) continue;
+      if (land.camps.some(k => Math.hypot(k.at[0] - x, k.at[1] - z) < 7) || land.spots.some(k => Math.hypot(k.at[0] - x, k.at[1] - z) < 3) || land.stairs.some(k => k.pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 5))) continue;
+      put('vine', x + roll(x * 9, z * 9) * .3, z, .8 + .5 * roll(x * 5, z * 5), roll(x * 3, z * 3) * 6.28, cell(x, z));
+    }
+  }
+  const mat = seeThrough(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })), geos = {};
+  for (const { kind, list } of sets.values()) {
+    const o = new THREE.InstancedMesh(geos[kind] ??= SHAPES[kind](), mat, list.length);
+    list.forEach(([x, y, z, s, yaw], i) => { q.setFromAxisAngle(up, yaw); o.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, kind === 'fountain' ? 1.3 : s, s))); });
+    o.castShadow = kind !== 'vine'; o.receiveShadow = true; o.computeBoundingSphere(); o.userData.painted = true; g.add(o);
+  }
+  return g;
 }

@@ -71,7 +71,7 @@ export function bakeHeights(land) {
   const bridges = createFootprints(land.bridges);
 
   // ---- 1. the ground: wild hills first, then everything built, in the order it is listed ----
-  const wild = land.wild ? lattice(land.wild, land.lattice || 1.5, x0, z0) : () => 0;
+  const wild = land.wild ? lattice(land.wild, land.lattice || 1.5, x0, z0, x1 - x0, z1 - z0) : () => 0;
   for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) ground[k] = wild(x0 + i * step, z0 + j * step);
   const built = [...(land.terraces || []).map(t => ({ ...t, box: boxOf(t.poly) })), ...(land.stairs || []).map(s => ({ ...s, box: boxOf(s.pts, s.w / 2) }))];
   built.forEach((p, n) => each(p.box, (x, z, k) => {
@@ -103,12 +103,17 @@ export function bakeHeights(land) {
   }
   for (const P of land.forbidden || []) each(boxOf(P, 3), (x, z, k) => { const d = polyDist(x, z, P); lower(k, inPoly(x, z, P) ? -d : d); });
   const edge = land.outline, water = land.water ?? -FAR;
-  for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
-    if (ground[k] < water) lower(k, -1);
-    if (!edge) continue;
-    const x = x0 + i * step, z = z0 + j * step;
-    if (!inPoly(x, z, edge)) lower(k, -Math.min(4, polyDist(x, z, edge)));
-    else if (clear[k] > 0) lower(k, polyDist(x, z, edge));
+  for (let k = 0; k < N; k++) if (ground[k] < water) lower(k, -1);
+  if (edge) {
+    for (let j = 0, k = 0; j < nz; j++) {                    // row by row: where the line crosses this row, inside and outside swap
+      const z = z0 + j * step, cuts = [];
+      for (let i = 0, q = edge.length - 1; i < edge.length; q = i++) { const [a, b] = edge[i], [u, v] = edge[q]; if ((b > z) !== (v > z)) cuts.push((u - a) * (z - b) / (v - b) + a); }
+      cuts.sort((a, b) => a - b);
+      for (let i = 0, c = 0; i < nx; i++, k++) { while (c < cuts.length && x0 + i * step > cuts[c]) c++; if (!(c & 1)) lower(k, -4); }
+    }
+    for (let i = 0, q = edge.length - 1; i < edge.length; q = i++) each(boxOf([edge[i], edge[q]], 4), (x, z, k) => {
+      const s = segment(x, z, edge[q], edge[i]); if (s.d < 4) { if (clear[k] <= -4 && !inPoly(x, z, edge)) clear[k] = -s.d; else if (clear[k] > -4) { if (clear[k] < 0 && !inPoly(x, z, edge)) clear[k] = Math.max(clear[k], -s.d); else lower(k, s.d); } }
+    });
   }
 
   // ---- asking ----
@@ -181,21 +186,22 @@ export function bakeHeights(land) {
 }
 
 // Wild ground is a mesh of triangles with a corner every `s` meters. The rules read the same triangles that are drawn.
-function lattice(fn, s, x0, z0) {
-  const memo = new Map();
-  const at = (i, j) => { const k = i * 65536 + j; let v = memo.get(k); if (v === undefined) memo.set(k, v = fn(x0 + i * s, z0 + j * s)); return v; };
+function lattice(fn, s, x0, z0, w, d) {
+  const ni = Math.ceil(w / s) + 3, nj = Math.ceil(d / s) + 3, memo = new Float32Array(ni * nj).fill(NaN);
+  const at = (i, j) => { i = i < 0 ? 0 : i >= ni ? ni - 1 : i; j = j < 0 ? 0 : j >= nj ? nj - 1 : j; const k = j * ni + i; let v = memo[k]; if (v !== v) memo[k] = v = fn(x0 + i * s, z0 + j * s); return v; };
   const read = (x, z) => {
     const u = (x - x0) / s, v = (z - z0) / s, i = Math.floor(u + 1e-6), j = Math.floor(v + 1e-6), f = Math.max(0, u - i), g = Math.max(0, v - j);
     if (f < 1e-5 && g < 1e-5) return at(i, j);
-    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
-    return f + g <= 1 ? a + (b - a) * f + (c - a) * g : d + (c - d) * (1 - f) + (b - d) * (1 - g);
+    const b = at(i + 1, j), c = at(i, j + 1);
+    if (f + g <= 1) { const a = at(i, j); return a + (b - a) * f + (c - a) * g; }
+    const e = at(i + 1, j + 1); return e + (c - e) * (1 - f) + (b - e) * (1 - g);
   };
   read.size = s; read.at = at;
   return read;
 }
 
 // Squared distance (in cells) from every cell to the nearest marked one. Felzenszwalb and Huttenlocher, two passes.
-function distances(mark, nx, nz) {
+export function distances(mark, nx, nz) {
   const D = new Float32Array(nx * nz), n = Math.max(nx, nz), f = new Float32Array(n), v = new Int32Array(n), z = new Float32Array(n + 1), out = new Float32Array(n);
   for (let k = 0; k < D.length; k++) D[k] = mark[k] ? 0 : FAR;
   const line = len => {
@@ -211,3 +217,18 @@ function distances(mark, nx, nz) {
   for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) f[i] = D[j * nx + i]; line(nx); for (let i = 0; i < nx; i++) D[j * nx + i] = out[i]; }
   return D;
 }
+
+// Left and right edges of a way, mitered at its corners. Returns [{l:[x,z], r:[x,z], h, s}] for every point of pts.
+export function ribbon(pts, w) {
+  const out = []; let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const d0 = norm(p[0] - a[0], p[1] - a[1]) || norm(b[0] - p[0], b[1] - p[1]), d1 = norm(b[0] - p[0], b[1] - p[1]) || d0;
+    let nx = -(d0[1] + d1[1]), nz = d0[0] + d1[0]; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+    const m = Math.min(1.6, 1 / Math.max(.3, nx * -d0[1] + nz * d0[0])) * w / 2;
+    if (i) s += Math.hypot(p[0] - a[0], p[1] - a[1]);
+    out.push({ l: [p[0] + nx * m, p[1] + nz * m], r: [p[0] - nx * m, p[1] - nz * m], h: p[2], s });
+  }
+  return out;
+}
+const norm = (x, z) => { const l = Math.hypot(x, z); return l < 1e-6 ? null : [x / l, z / l]; };
