@@ -23,6 +23,7 @@ Branch `job9-maps`. All three dungeons are playable from start to end on test li
 - His model, scenes and room are loaded and drawn once behind the loading screen (js/preloadFoes.js, js/game/warmFight.js: `ZONE.lastBoss`).
 - The coin in the stone hand still counts after a death.
 - **Checked:** door, entrance, bow, stones, rail, death, back at the door, phase 3, last scene, chest, way home, one by one with pictures. Bots, first visit with all secrets: Warrior 16:49 and 18:05 (levels 5 and 6, he falls on the second and the third try), later visit 7:26. Two players at level 30 through the whole map, 276 s, both agree all the way. Two level 1 test heroes started at room 10 were beaten by him about ten times and never won: every time both stood at his door again.
+- Old runs without `&map` against main: same rooms. The Ice picture has 74 or 83 draw calls from one load to the next, on main as well (something small still loading).
 - **Not checked:** played by a person. How hard he is for two players of the right level.
 
 ## The Ice Caverns (stage 3)
