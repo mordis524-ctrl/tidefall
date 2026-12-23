@@ -54,7 +54,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided:** the title screen is a full rebuild at the game's new look, not a touch-up. Night sky, the castle, lighthouse and cliffs remade in Blender, everything matching the pink blossom tree, no box around the menu, the logo big in the sky.
 - **Decided:** Old Wendell is on the title screen: a tiny boat far out on the water, one warm lantern, his back to us, fishing and never catching anything. The blue butterfly stays on the far side of the screen from him. Never put a name or label on him.
 - **Decided:** the story and progression deep dive happens in its own chat, before the big build starts. That chat writes in the story document and in its own file, docs/STORY_BUILD.md, never in this file.
-- **Decided:** every starting hero gets into the game before the later class forms. The Warrior and Summoner are in. The owner makes the Mage (from docs/blender/mage-reference.png), Rogue and Ranger in Meshy, and Claude adds moves in Blender.
+- **Decided:** every starting hero gets into the game before the later class forms. All five now have a body. The Warrior and Summoner are in the game. The Mage, Rogue and Ranger arrived Dec 22 on the branch `claude/new-heroes` (assets/models/incoming/heroes/, not rigged, read the README there). They go on the heroes' shared skeleton so they get every move the others have. Rigging them is a wave 1 job. The Blender Comet Mage is retired once the new Mage is in.
 - **Decided:** towns share four or five townspeople, mixed with new colors and small extras. People with a job (blacksmith, Stonecutter, Class Master) have one model each and look the same in every town, like Diablo. Prompts for all of them were written Dec 22.
 - **ChatGPT's job, written, waiting for the owner to start it:** docs/CHATGPT_JOB.md (the island kit in Blender, new files only).
 - **Decided:** Petal Ferry becomes **Petal Landing**, and "The ferryman's back pay" becomes **"The toll keeper's back pay"**. Both go in with the big build (js/zones/bellwake.js, js/data/valeFinds.js, plus a search for any other "ferry" a player can read).
@@ -74,7 +74,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Ice Caverns: a tall, silent huntress of black ice. The Ice Giant who hunted you bursts in behind you, and she cuts him down with one swing.
   - Ember Depths: the thing the Forge Tyrant was forging. Empty black armor with a burning greatsword and a burning cape.
   - The three special health bars (sea water, ice, hot metal) go to the final bosses. Mini-bosses use the normal bar and a short entrance. The full door scene is for final bosses.
-  - Working names from Claude, not decided: The Tollkeeper, The Hush, The Unfinished.
+  - **Names, decided:** The Tollkeeper (Drowned Keep), The Hush (Ice Caverns), The Unfinished (Ember Depths).
   - Until a model arrives, build his moves, room and door scene with a plain stand-in on a test link. Nothing goes live with a stand-in.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
