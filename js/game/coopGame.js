@@ -84,7 +84,7 @@ const HEAR = {
   found(name, rar) { if (coop.friend) panel.say(coop.friend.name + ' found ', { text: name, rar }); },
   bye() { lose('left'); },
 };
-function wear(w) { view.model.setGear({ weapon: modelFor(w?.name), off: null }); looks.wear(w); }
+function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), off: null }); looks.wear(w); }
 function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS : GUEST_HEARS)[what])?.(...a); }
 
 // ================= the two heroes =================

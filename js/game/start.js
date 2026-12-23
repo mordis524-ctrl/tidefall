@@ -15,7 +15,7 @@ import { BOSS_KITS } from '../data/bossKits.js';
 import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
-import { makeWeapon } from '../stones/weaponDrops.js';
+import { makeWeapon, landOrange } from '../stones/weaponDrops.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
@@ -38,6 +38,7 @@ G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* 
   game:{G,moveTo,xp:v=>gainXp(v)}, // LAND: the stories pause, walk and reward (js/land/story.js)
   soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
   weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
+  landWeapon(land,boss,level,x,z,sure){const h=G.hero,book=(h.loot??={})[boss]??={},it=landOrange(land,boss,{kinds:CLASSES[h.cls||'warrior']?.weapons,level,book,sure});if(it)dropItem(it,x,z);return it;}, // LAND: the weapons only that land has
   bar(e,name,marks=[]){if(G.boss)return;G.barFoe=e||null;/* GLASS TIDE: whose bar it is */const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
     b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';
     b.querySelectorAll('b').forEach((m,i)=>{m.style.left=(marks[i]??2)*100+'%';});},

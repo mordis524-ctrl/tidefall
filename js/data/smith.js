@@ -13,6 +13,10 @@ export const DEEDS={
   bellringer:{ask:'It wants the last word. Beat a boss within five seconds of your ultimate.',done:f=>f.sinceUltimate<=5,better:'The second ring hits for 224%.'},
   cometwick:{ask:'It likes things the hard way. Beat a boss without a drop of potion.',done:f=>!f.drinks,better:'The comet hits for 252%.'},
   winkBetween:{ask:'It wants to be missed. Dodge through three attacks in one run, then beat the boss.',done:f=>f.dodged>=3,better:'The strike after a dodge does 154% more.'},
+  looseEnd:{ask:'It wants to see something let go. Beat a boss within five seconds of your ultimate.',done:f=>f.sinceUltimate<=5,better:'What hurts one of them hurts the others for 56%.'},
+  nineLamps:{ask:'It wants to stay lit. Beat a boss and never go down on the way.',done:f=>!f.died,better:'The nine lamps hit for 98% each.'},
+  justForNow:{ask:'It wants to be looked after. Beat a boss without a drop of potion.',done:f=>!f.drinks,better:'What falls hits for 308%, and it happens more often.'},
+  sayWhen:{ask:'It wants to be asked nicely. Dodge through three attacks in one run, then beat the boss.',done:f=>f.dodged>=3,better:'Each splinter hits for 49%.'},
   pocketParade:{ask:'It wants company. Beat a boss with a pet at your side.',done:f=>!!f.pet,better:'The parade comes more often and hits for 42%.'}
 };
 export const FOLK=[

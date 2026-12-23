@@ -40,7 +40,7 @@ export function redmoonGiants(land, { only = null, at = null } = {}) {
   function reward(spec, e, G) {
     const h = env.hero(), { x, z } = e.g.position, first = !wins(spec), R = first ? giantRewards.first : giantRewards.again, rank = first ? spec.rank : Math.max(1, spec.rank - 1), [dx, dz] = G.at(5, 5); if (!h) return;
     (h.worldBosses ??= {})[spec.id] = wins(spec) + 1; giveStone(h, { stone: spec.stone, rank }); env.paid({ level: spec.level, tier: 'normal' }); env.kill?.(bareFoe(env, spec.base, { name: spec.name, hp: 1, xp: spec.xp, level: spec.level }, 'xp')); env.reward({ gold: R.gold, potions: R.potions, stones: R.stones, weapon: null, soul: false }, dx, dz);
-    const w = pick(R.weapon, Math.random()); if (w) env.weapon(w, spec.level, dx + 1.6, dz + 1); env.save(); env.sfx('victory'); env.toast('Added to pouch · ' + stoneName(spec.stone, rank));
+    const w = pick(R.weapon, Math.random()); if (w) env.weapon(w, spec.level, dx + 1.6, dz + 1); env.landWeapon?.('redmoon', spec.id, spec.level, dx - 1.6, dz + 1); env.save(); env.sfx('victory'); env.toast('Added to pouch · ' + stoneName(spec.stone, rank));
   }
   function update(dt) {
     for (const spec of specs) {
