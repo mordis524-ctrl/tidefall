@@ -40,7 +40,7 @@ def begin(fov=30,cam=(0,0),look=(0,0),sky=None,samples=64):
     """cam/look = x,y of the camera and of its aim on the letters' plane"""
     global S
     bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; S.render.engine='CYCLES'; c=S.cycles; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=True; c.adaptive_threshold=.03
-    c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=10; c.sample_clamp_indirect=3; c.sample_clamp_direct=12; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.caustics_reflective=c.caustics_refractive=False
+    c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=10; c.sample_clamp_indirect=3; c.sample_clamp_direct=12; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.caustics_reflective=c.caustics_refractive=False; c.debug_use_compact_bvh=True;
     S.render.threads_mode='FIXED'; S.render.threads=2; S.view_settings.view_transform='Raw'; S.render.image_settings.file_format='OPEN_EXR'; S.render.image_settings.color_depth='16'; S.render.image_settings.color_mode='RGBA'
     d=H0/2/tan(radians(fov/2)); cd=bpy.data.cameras.new('cam'); cd.sensor_fit='VERTICAL'; cd.angle=radians(fov); cd.clip_end=2000; o=bpy.data.objects.new('cam',cd); S.collection.objects.link(o); S.camera=o
     p=Vector(b(cam[0],cam[1],d)); t=Vector(b(look[0],look[1],0)); o.location=p; o.rotation_euler=(p-t).to_track_quat('Z','Y').to_euler()
@@ -221,7 +221,7 @@ def render(path,w,only=None,keep_lights=True):
         for o in S.objects:
             if o.type=='MESH' and o not in only and o.visible_camera: o.visible_camera=False; back.append(o)
     # in pieces with a margin, so the picture never needs much memory at once
-    h=S.render.resolution_y; nx,ny=(1,1) if w<=720 else (2,2) if w<=1280 else (3,3); mg=24; whole=np.zeros((h,w,4),np.float32); r=S.render; r.use_border=nx>1; r.use_crop_to_border=nx>1
+    h=S.render.resolution_y; nx,ny=(1,1) if w<=720 else (2,2) if w<=1280 else (4,4); mg=24; whole=np.zeros((h,w,4),np.float32); r=S.render; r.use_border=nx>1; r.use_crop_to_border=nx>1
     for j in range(ny):
         for i in range(nx):
             x0,x1,y0,y1=w*i//nx,w*(i+1)//nx,h*j//ny,h*(j+1)//ny; a0,a1,b0,b1=max(0,x0-mg),min(w,x1+mg),max(0,y0-mg),min(h,y1+mg); r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=a0/w,a1/w,1-b1/h,1-b0/h
