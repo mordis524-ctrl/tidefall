@@ -103,7 +103,9 @@ export function dress(L) {
   for (const [x, z, a] of [[14, 56.2, .1], [26, 57, -.2], [-30, 55.6, 0], [41, 65, .2]]) put('bench', x, z, { yaw: a }); for (const [x, z] of [[-23.6, 55.6], [-7.4, 54.6], [20, 66.4], [-25, 66.4], [52, 67.2], [-54, 67.4]]) put('planter', x, z);
   put('crates_and_fish', 11.8, 65.6, { yaw: .5 }); put('crates_and_fish', 45, 62.4, { yaw: -.4 });
 
+  put('forty_cups', 5.6, 48.4, { late: true });                // after main 5: the first Bellwarden's forty cups, and people use them
   // ---------- Upper Row ----------
+  put('frayed_rope', 10.1, 32.3, { late: true, yaw: -.05 });      // main 6: one strand of three is cut
   for (const [x, z, t] of [[8, 31.4, 0], [19.4, 31.6, Math.PI], [-10, 37.4, Math.PI], [-20.6, 37.2, 0], [30, 36.4, 0], [-46, 35.6, 0], [54, 36.8, Math.PI], [8.4, 14.8, 0], [19.4, 14.8, Math.PI], [-12, 19.4, 0], [30.6, 18.6, 0], [-38, 19, Math.PI], [52, 18.8, Math.PI], [-54, 18.6, 0]]) put('street_lamp', x, z, { yaw: t });
   for (const [x, z, a] of [[-27, 37.4, .1], [24, 36.8, -.1], [42, 36.4, .15], [-5, 19.8, 0], [24, 18.6, .1], [-26, 20, 0]]) put('bench', x, z, { yaw: a }); for (const [x, z] of [[-50, 37], [-32.8, 37.6], [0, 37.8], [36, 37], [48.4, 36.6], [-46, 19.6], [1, 20], [41, 19], [26.6, 18.4]]) put('planter', x, z);
 

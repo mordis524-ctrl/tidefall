@@ -258,10 +258,11 @@ export const REDMOON = {
     { id: 'terraces', name: 'The Terraces', level: [16, 24], poly: box(-200, -60, -60, 140) }, { id: 'gorge', name: 'The Broken Aqueduct', level: [20, 30], poly: box(60, -60, 200, 140) },
     { id: 'moor', name: 'Redmoon Moor', level: [28, 40], poly: box(-200, -230, 200, -60) },
   ],
-  // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds
+  // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds,
+  // 8 cotton grass, 9 bluebells, 10 gorse, 11 wine red grass, 12 moss with stars, 13 red heather, 14 poppies, 15 rust bracken. drifts = patches: [most, some, few]
   cover: {
-    coast: { thick: .8, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .8, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .85, size: .85, kinds: [4, 0, 6, 1, 3] }, gorge: { thick: .85, size: .85, kinds: [2, 0, 7, 5, 6] },
-    moor: { thick: 1, size: .95, kinds: [1, 1, 0, 4, 2] }, high: { thick: 1, size: 1, kinds: [1, 4, 1, 6] }, garden: { thick: .7, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .8, size: .72, kinds: [0, 5, 3, 4] },
+    coast: { thick: .8, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .8, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .92, size: .85, drifts: [[0, 14, 3], [4, 0, 14], [11, 4, 6], [0, 3, 9], [10, 0, 3], [6, 0, 5], [4, 11, 0]] }, gorge: { thick: .9, size: .85, drifts: [[2, 0, 5], [15, 2, 12], [0, 9, 5], [7, 0, 2], [2, 12, 9], [0, 6, 5]] },
+    moor: { thick: 1, size: .95, drifts: [[1, 13, 2], [8, 0, 12], [11, 4, 13], [13, 1, 8], [10, 4, 12], [9, 0, 2], [0, 12, 9], [15, 11, 4], [1, 4, 9]] }, high: { thick: 1, size: 1, drifts: [[8, 11, 4], [13, 12, 1], [11, 4, 8], [1, 13, 12], [12, 8, 9], [4, 15, 13]] }, garden: { thick: .7, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .8, size: .72, kinds: [0, 5, 3, 4] },
   },
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [14, 24], stones: 1, potions: 1 } },
 };

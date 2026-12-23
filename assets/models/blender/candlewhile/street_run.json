@@ -1,0 +1,44 @@
+{
+ "size": [
+  5.95,
+  0.27,
+  4.05
+ ],
+ "min": [
+  -3.03,
+  -0.11,
+  -2.02
+ ],
+ "blocks": [],
+ "stand": [
+  0,
+  0
+ ],
+ "lights": [],
+ "palettes": {
+  "stone": {
+   "teal": "#ffffff",
+   "plum": "#e0a8d8",
+   "ember": "#ffc08c",
+   "bone": "#fff4d6"
+  },
+  "roof": {
+   "plum": "#ffffff",
+   "teal": "#8fd8d4",
+   "ember": "#ffb088"
+  },
+  "cloth": {
+   "patch": "#ffffff",
+   "teal": "#a8e4e0"
+  },
+  "skin": {
+   "orange": "#ffffff",
+   "ghost": "#d8f0ff",
+   "green": "#b8e07c"
+  }
+ },
+ "clips": {},
+ "triangles": 1142,
+ "repeat": 4,
+ "width": 5
+}

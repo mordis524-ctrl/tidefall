@@ -13,6 +13,7 @@ export const CHANGES = [
   // main 6: supper. The table stays for good
   { piece: 'long_table', on: q('supper', 'table', 'cut', 'boat', 'back', 'done') },
   { piece: 'long_table/food_constance', on: { any: [picked('constance'), not({ any: [picked('corvin'), picked('all')] })] } }, { piece: 'long_table/food_corvin', on: picked('corvin') }, { piece: 'long_table/food_all', on: picked('all') },
+  { piece: 'forty_cups', on: q('holdUntil', 'done') }, { piece: 'frayed_rope', on: both(q('supper', 'cut', 'boat', 'back', 'done'), not(q('sayWhen', 'free', 'boats', 'hold', 'turned', 'bell', 'done'))) },
   // main 7: the knot has gone up
   { room: 'underBell', nodes: ['knot', 'first_loop', 'rope_down', 'rope_low'], loose: 'knot', on: not(knotGone) },
 ];

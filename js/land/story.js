@@ -61,6 +61,10 @@ export function createStory(env,land,H,views,told,rooms=null){
   const bumps=new Map();
   function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man&&!m.root.userData.along;/* who walks along never pins him against a wall */c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;}}
 
+  // the background people who are only there at times (when): they come at once, and leave when nobody is looking
+  const now_=folk.list.filter(m=>m.id.startsWith('crowd.')&&m.person.when);for(const m of now_)m.root.visible=false;let ask=0;
+  function crowd(dt){if((ask-=dt)>0||!hero)return;ask=.5;for(const m of now_){const on=know(hero,m.person.when,{zone:land.id}),p=m.root.position;if(on||Math.hypot(p.x-player.position.x,p.z-player.position.z)>24)m.root.visible=on;}}
+
   // The door between two places: [x,z] on a's side, null = no door between, false = the rooms of a dungeon, which show the way themselves.
   function between(a,b){
     const s=rooms?.spaces;if(!s)return null;const g=s.at(...b),h=s.at(...a);if(g?.id===h?.id)return null;
@@ -110,7 +114,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},set guests(g){guests=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();crowd(dt);},
     // after the camera has its place, every drawn frame
     frame(cam,dt){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;
