@@ -37,7 +37,7 @@ export const ROOMS=[
 
   {id:'animals',n:4,name:'Live Animals',size:[18,14],kind:'rest',minutes:4,
     start:[-7,0],people:{tibby:[2,-1]},
-    props:[{what:'cages',at:[0,-6],size:[14,1.4]},{what:'cages',at:[8,1],size:[1.4,8]},{what:'tortoise',at:[3.6,.4]},{what:'stove',at:[-2,3],lit:true},{what:'bench',at:[-4.6,3.4],size:[2.6,1]},{what:'lamp',at:[5,-3.6]}],
+    props:[{what:'cages',at:[-4.5,-6],size:[5,1.4]},{what:'cages',at:[4.5,-6],size:[5,1.4]},{what:'cages',at:[8,1],size:[1.4,8]},{what:'tortoise',at:[3.6,.4]},{what:'stove',at:[-2,3],lit:true},{what:'bench',at:[-4.6,3.4],size:[2.6,1]},{what:'lamp',at:[5,-3.6]}],
     gates:[{id:'back2',at:[-4,7],kind:'latch',how:'push',same:'back',to:'counter'},{id:'E0',at:[0,-7],kind:'latch',how:'talk',to:'longTerm'},{id:'C2',at:[-9,0],kind:'pulled',cleat:'c2',same:'C',to:'heavy'}],
     cleats:[{id:'c2',at:[-7.6,-3]}],gives:{loop:1},waves:[]},
 
@@ -47,7 +47,7 @@ export const ROOMS=[
     walls:[{id:'E',z:4.6,gap:-9,cleat:'e'},{id:'F',z:.8,gap:9,cleat:'f'},{id:'G',z:-3,gap:-9,cleat:'g'}],
     lanes:[{id:'l1',z:6.8},{id:'l2',z:2.7},{id:'l3',z:-1.1},{id:'l4',z:-6}],
     cleats:[{id:'e',at:[10,6.6],lane:'l1'},{id:'f',at:[-10,2.8],lane:'l2'},{id:'e2',at:[-6,2.8],lane:'l2',same:'e'},{id:'g',at:[10,-1],lane:'l3'},{id:'f2',at:[6,-1],lane:'l3',same:'f'}],
-    props:[{what:'lamp',at:[-11,7.6]},{what:'lamp',at:[11,7.6]},{what:'desk',at:[0,-7.6],size:[3,1.2]}],
+    props:[{what:'lamp',at:[-11,7.6]},{what:'lamp',at:[11,7.6]},{what:'desk',at:[-4.6,-7.2],size:[3,1.2]}],
     gates:[{id:'E0b',at:[0,9],kind:'latch',same:'E0',how:'talk',to:'animals'},{id:'H0',at:[0,-9],kind:'latch',how:'boss',to:'underT'}],
     waves:[{when:'lane l2',foes:{porter:2,looseEnds:1}},{when:'lane l3',foes:{insideOut:3,moth:2,hangerOn:3}},{when:'lane l4',boss:'headPorter'}]},
 

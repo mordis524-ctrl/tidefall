@@ -38,7 +38,7 @@ const STREET = [
   ['street_lamp', -5.0, 1.55, -1.2], ['street_lamp', 5.1, .4, 6.4, 180], ['street_lamp', 5.0, 3.3, -7.5, 180], ['balustrade', -7.2, 3, .1], ['planter', 6.6, 3, .2], ['cat', -5.3, .5, 5.6], ['bench', -12.3, 3, -1.2], ['laundry_line', 0, 3.6, -4.5], ['market_stall_fruit', 12.9, 0, 6.2],
 ];
 // ?tower=a|b|c : one round floor of the unfinished tower  &level=1..12  &windows=0,-1  &noup  &nodown
-const names = q.get('scene') || q.has('tower') ? [] : (q.get('piece') || 'house_a').split(','), mixers = []; window.kit = { ready: false };
+const names = q.get('scene') || q.has('tower') || q.has('bodies') ? [] : (q.get('piece') || 'house_a').split(','), mixers = []; window.kit = { ready: false };
 let lamps = [], x = 0, focus = [0, 0], first = null, note = [];
 async function street() {
   floor.visible = false; await Promise.all(STREET.filter(p => p[0] !== 'ground').map(p => loadPiece(p[0], p[5])));
@@ -75,6 +75,7 @@ async function street() {
     const [id, at] = w.split('@'), [px, pz, pr = 0] = at.split(',').map(Number), p = await loadPiece(id, colors), h = new T.Group(); h.add(p.make()); h.position.set(px, 0, pz); h.rotation.y = pr; scene.add(h); paintGroup(ctx, h, { type: 'stairwater' });
     if (p.clips.length) { const m = new T.AnimationMixer(h); m.clipAction(p.clips[0]).play(); mixers.push(m); }
   }
+  first ??= { info: { size: [6, 4, 3] } };
   const deep = Math.max(1, ...list.map(p => p.info.size[2])) / 2;
   const seat = first.info.spots?.[q.get('spot')];
   const hero = seat ? seat : q.has('hx') ? [+q.get('hx'), +q.get('hz')] : [names.length > 1 ? 0 : first.info.size[0] * .16, deep + 1.3];
@@ -82,9 +83,19 @@ async function street() {
   while (!MODELS.heroWarrior.ready && !MODELS.heroWarrior.failed) await new Promise(r => setTimeout(r, 100));
   const w = spawnModel('heroWarrior'); if (w && !q.has('nohero')) { w.body.traverse(o => { if (o.isMesh) o.castShadow = true; }); const hg = new T.Group(); hg.add(w.body); hg.position.set(hero[0], +(q.get('hy') || 0), hero[1]); if (seat) hg.rotation.y = seat[2] || 0; scene.add(hg); w.play?.('idle'); }
   for (const w of (q.get('with') || '').split(',').filter(Boolean)) {   // with=seventeen@seat17:sit:1.2 : a person on a spot of the first piece
-    const [who, rest = ''] = w.split('@'), [spot, clip, sc = 1.2] = rest.split(':'), p = await loadPiece(who), at = first.info.spots?.[spot] || [0, 0, 0], g = p.make(), h = new T.Group();
+    const [who, rest = ''] = w.split('@'), [spot, clip, sc = 1.2] = rest.split(':'), p = await loadPiece(who), sp = first.info.spots?.[spot] || [0, 0, 0], at = sp.length > 3 ? [sp[0], sp[2], sp[3], sp[1]] : sp, g = p.make(), h = new T.Group();
     h.add(g); h.scale.setScalar(+sc); h.position.set(at[0], at[3] ? at[3] - (p.info.seat || 0) * sc : 0, at[1]); h.rotation.y = at[2]; scene.add(h); paintGroup(ctx, h, { type: 'person' }); if (p.info.rig) outlineSkinned(h);
     const m = new T.AnimationMixer(g), c = p.clips.find(c => c.name === clip) || p.clips[0], act = m.clipAction(c); act.play(); m.update(Math.min(+(q.get('t') || 0), c.duration - .001)); mixers.push(m);
+  }
+  if (q.has('bodies')) {   // ?bodies=wind:.6  the creatures of the checkroom in one state (walk, wind, leap, on, floor, poke, open, spin, flipped, bump, offer, thanks, gnaw, whistle, fall:1); &kinds= &phase= &loads= &face=
+    const { body } = await import('./js/dungeons/checkBodies.js'), kinds = (q.get('kinds') || 'hangerOn,insideOut,porter,moth,looseEnds,headPorter').split(','), wide = { headPorter: 3.6 }; let list = [], now = {}, bt = 0;
+    const show = window.kit.show = async o => {   // from a script: await kit.show({ state: 'leap', k: 1, kinds: ['hangerOn'], secs: 1 }) sets the pose without waiting for the clock
+      for (const b of list) b.root.removeFromParent(); const ks = o.kinds || kinds, states = [].concat(o.state); let bx = -ks.reduce((a, c) => a + (wide[c] || 2), 0) / 2; bt = 0; now = o;
+      list = ks.map((c, i) => { const b = body(c), w = wide[c] || 2; b.st = states[i % states.length]; b.root.position.set(bx + w / 2, 0, 0); b.root.rotation.y = o.face ?? .25; bx += w; scene.add(b.root); if (o.phase) b.phase?.(o.phase); if (o.loads != null) b.loads?.(o.loads); return b; });
+      await new Promise(r => setTimeout(r, 600)); for (let i = 0; i < (o.secs ?? 1.2) / .02; i++) play(.02);
+    };
+    const play = dt => { bt += dt; for (const b of list) { const [s, k = now.k ?? 1] = b.st.split(':'); if (s === 'fall') b.fall?.(Math.min(+k, bt)); else b.pose(s, +k, /walk|run/.test(s) ? 1 : 0, bt + 2, { side: 1 }); } };
+    mixers.push({ update: play }); const [state, k = 1] = (q.get('bodies') || 'walk').split(':'); await show({ state, k: +k, phase: +q.get('phase') || 0, loads: q.has('loads') ? +q.get('loads') : null, face: +(q.get('face') || .25) });
   }
   const ref = q.get('ref');
   if (ref === 'blossom' || ref === 'both') buildPiece(ctx, { type: 'blossomTree', seed: 453, vines: false, skipRng: 0, petals: 110, scale: .8, x: total / 2 + 5, z: 0 });
@@ -101,7 +112,7 @@ renderer.setAnimationLoop(() => {
   else { const d = Math.max(s[0], s[1], s[2]) * 1.5 * zoom + 1; at = [0, s[1] * .45, 0]; off = { close: [0, d * .55, d], front: [0, d * .12, d * 1.05], side: [d * .75, d * .45, d * .7], west: [-d * .75, d * .45, d * .7], top: [0, d * 1.2, d * .5] }[view] || [0, d * .5, d]; }
   if (q.has('at')) at = q.get('at').split(',').map(Number);
   camera.position.set(at[0] + off[0], at[1] - (view === 'game' ? 1 : 0) + off[1], at[2] + off[2]); camera.lookAt(...at); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  if (q.get('scene') && !window.kit.ready) return;
+  if (q.get('scene') && !window.kit.ready) return; if (window.kit.still) return;
   composer.render(); window.kit.calls = renderer.info.render.calls;
 });
 sun.position.copy(sunDir).multiplyScalar(70); scene.add(sun.target);
