@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 OUT=Path(__file__).resolve().parents[3]/'assets/models/blender/redmoon/tex'
 
+PREFIX='grand_'
 def rgb(h):h=h.lstrip('#');return np.array([int(h[i:i+2],16) for i in (0,2,4)],np.float32)/255
 def ramp(v,cols):
     c=np.array([rgb(x) for x in cols]);t=np.linspace(0,1,len(c));v=np.clip(v,0,1)
@@ -26,7 +27,7 @@ def save(name,a,q=86,alpha=None):
     OUT.mkdir(parents=True,exist_ok=True)
     x=(np.clip(a,0,1)*255+.5).astype('u1')
     if alpha is not None:x=np.dstack([x,(np.clip(alpha,0,1)*255).astype('u1')])
-    p=OUT/f'grand_{name}.webp';Image.fromarray(x).save(p,quality=q,method=6,exact=True);print(p.name,x.shape,p.stat().st_size)
+    p=OUT/f'{PREFIX}{name}.webp';Image.fromarray(x).save(p,quality=q,method=6,exact=True);print(p.name,x.shape,p.stat().st_size)
 
 STONES=[('8f5140 c07f50 e0a968 f3cd8d fbe5b4',.36),('8a4a45 b9704f dc9668 f2bd85 fadcab',.2),('94603f c8934f e8bd70 f8dc9c fff0c4',.22),
         ('7d4348 a9614e cd8759 e8ae76 f8d6a2',.12),('86505a b57a6c d9a283 f0c9a0 fbe6c4',.1)]
