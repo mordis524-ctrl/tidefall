@@ -56,15 +56,15 @@ export const TOUCH = { venomCloud: { id: 'poison', seconds: 1.15 } };
 
 // ---------- what it looks like on a body (js/status/bodies.js paints it, js/status/pieces.js draws the small things) ----------
 // Colors are linear light, 0 to about 1.5. tint = [color, how much of the body's own color gives way (its light and dark always stay)],
-// rim = [color, strength] the light along the edge, line = the ink outline in this color, wide = how much wider, pulse = seconds of one soft
+// rim = [color, strength] the light along the edge, fire = how much firelight runs over it, line = the ink outline in this color, wide = how much wider, pulse = seconds of one soft
 // breath, rank = who wins when two fight over the rim and the outline (tints: also the higher one), pieces = what js/status/pieces.js draws.
 // ice / shell = the block of ice and the glass shell (a shell's color is `shell` in the status itself).
 export const BODY = {
-  freeze: { rank: 90, tint: [[.2, .55, 1.05], .5], rim: [[.35, .8, 1.25], .5], line: [.3, .75, 1.3], wide: 1.4, still: true, ice: true, pieces: 'frozen' },
-  burn: { rank: 70, tint: [[1.05, .3, .06], .16], rim: [[1.35, .34, .02], .75], line: [1.25, .24, .01], wide: 1.6, flicker: true, pieces: 'flames' },
-  poison: { rank: 75, tint: [[.3, .95, .08], .4], rim: [[.35, 1.2, .06], .5], line: [.12, .85, .03], wide: 1.6, pulse: 1.5, pieces: 'bubbles' },
+  freeze: { rank: 90, tint: [[.2, .55, 1.05], .3], rim: [[.35, .8, 1.25], .45], line: [.2, .6, 1.2], wide: 1.3, still: true, ice: true, pieces: 'frozen' },
+  burn: { rank: 70, tint: [[1.05, .3, .06], .1], rim: [[1.35, .34, .02], .55], fire: .75, line: [.62, .07, 0], wide: 1.3, flicker: true, pieces: 'flames' },
+  poison: { rank: 75, tint: [[.3, .95, .08], .2], rim: [[.3, 1.25, .04], 1.15], line: [.12, .85, .03], wide: 1.6, pulse: 1.5, pieces: 'bubbles' },
   chill: { rank: 60, tint: [[.2, .5, 1.15], .4], rim: [[.2, .62, 1.4], .65], line: [.05, .4, 1.35], wide: 1.8, pieces: 'frost' },
-  strong: { rank: 40, rim: [[1.4, .7, .1], .4], line: [1.7, .92, .17], wide: 2, pulse: 1.1, pieces: 'strength' },
+  strong: { rank: 40, pieces: 'strength' },   // no paint on the body: only the arms, the weapon and the sign over the head
   bleed: { rank: 30, pieces: 'drops' },
   stun: { rank: 20, pieces: 'stars' },
   shield: { rank: 10, shell: true },
