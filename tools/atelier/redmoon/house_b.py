@@ -20,8 +20,8 @@ for t,o in((90,(W,0,D)),(270,(-W,0,-D))):
     for u,v in((1.9,F[0]+.7),(1.2,y3+.5)):
         a.arch(u,v,.8,1.15,ring=.2,n=4,key=False,jamb=1,plain=True,sill=True);a.glass(u,v,.8,1.15,r=2)
     a.shutters(1.9,F[0]+.72,.8,.9,slats=4)
-    a.blocks(cell=(.5,.42),keep=lambda u,v:1 if v<1.3 else .4,v=.78,deep=.06,cut=False,wide=(1,3),tall=(1,2))
-n=Wall((W,0,-D),2*W,H,180);n.back();n.blocks(cell=(.8,.7),cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.6)
+    a.blocks(cell=(.6,.5),keep=lambda u,v:1 if v<1.3 else .35,v=.78,deep=.06,cut=False,wide=(1,3),tall=(1,2))
+n=Wall((W,0,-D),2*W,H,180);n.back();n.blocks(cell=(1,.9),cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.3)
 # outside steps: foot at the right, landing in front of the upper door
 SZ=D+.55
 stairway((2.75,0,SZ),(.0,F[0],SZ),1.0,11,v=.72)

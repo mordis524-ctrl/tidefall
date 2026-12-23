@@ -34,25 +34,25 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
 | 2 | Health bar and Bag | 1 | 1 | test link | 8.5 | two tries used. Bag, hover card and Pets 8.5, boss bar 8, Skills and Looks 7.5, Minions 7. Holding it back: lotuses behind words on the tabs, dim locked skill icons, boss shout across the boss. ?play&stones&lvl=24&new=glassTide |
-| 3 | Night title screen | 1 | 1 | building | 8.6 | in main behind ?new=nightTitle; second try running |
-| 4 | Mage, Rogue and Ranger | 1 | 1 | building | 8.3, 7.8, 8 | in main behind ?new=heroRogue,heroRanger,heroMage; second try running |
+| 3 | Night title screen | 1 | 1 | live | 8.8, then the new sky | on by the owner's word (Dec 23, 12:52 am). The sky was painted again from his photos in two passes; helper says 9.5, no blind score, waiting for his eyes |
+| 4 | Mage, Rogue and Ranger | 1 | 1 | test link | 8.2, 8.3, 8.3 | two tries used. Rogue: dark in fights, first two attacks stiff. Ranger: bow hand open while shooting, idle flat. Mage: free hand on his hair in the big cast. ?play&zone=applebellGreen&cls=rogue&new=heroRogue (ranger/heroRanger, mage/heroMage) |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building | 7 to 8.8 | sounds live. Hit feel, ultimates and weapon glow behind ?new=hitFeel,bigUltimates,weaponGlow; second try running |
 | 6 | Boss rules, the door, entrances | 1 | 5 | building |  | helper, branch job6-fights. Rules in js/data/bossRules.js and the boss door model are in main |
-| 7 | Zone titles | 1 | 3 | waiting | | |
-| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). On test links after two tries: petal window 7 (bare branches in the gap), Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=petalWindow,strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
+| 7 | Zone titles | 1 | 3 | building |  | helper, branch job7-zonetitles |
+| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
-| 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | waiting | | |
-| 16 | Tidestones, stonewords, gems you can see | 2 | 15 | waiting | | |
+| 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | building |  | lead, branch job15-marks: 24 Tidemarks, 5 oranges, loot tables and the save change work, co-op check left. ?marks=thirdWave,notYet and ?gear=Bellringer |
+| 16 | Tidestones, stonewords, gems you can see | 2 | 15 | building |  | lead, same branch as job 15: word levels, spare socket, second verses, song and blend, gems on the weapon work; co-op check left |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
-| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | waiting | | added by the owner Dec 22, 11:03 pm. Start it right after 4 and 5 |
+| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | building |  | helper, branch job24-twohands |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
-| 20 | Shops | 3 | 15, 2 | waiting | | |
+| 20 | Shops | 3 | 15, 2 | building |  | lead, branch job20-shops |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | waiting | | layout only until the story is ready |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
@@ -70,8 +70,10 @@ Lead: add questions here with the default you used. He can change any of them.
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
 | Glass Tide (health bar and Bag) scored 8.5, not 9. Turn it on anyway, like the trees? | No, test link only | 2 |
-| The petal window and the rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
+| The rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
 | The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
+| The three new heroes scored 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
+| No orange weapon fits the Ranger yet. Which boss should drop hers, once it is made? | Rangers get a fine plain orange with two Tidemarks from the Gambler only | 15 |
 | The new Mage is ready to be seen, but the class is still marked planned, so hero creation hides him. Show him? | No, still hidden | 4 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 

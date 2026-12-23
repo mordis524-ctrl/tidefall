@@ -78,16 +78,19 @@ Four strengths. A level shows over each one, and the land itself warns you first
 | # | Job | Who | State | Score | Notes |
 |---|---|---|---|---|---|
 | 1 | Research: what makes quests, guilds and lands great | helper story | done | 9 | docs/research/15-quests-and-guilds.md |
-| 2 | Write: city quests, guild stories, eight short stories | helper story | first 7 quests written, more coming | 9 to 9.5 | docs/design/redmoon-stories.md, js/data/quests/redmoon |
-| 3 | Quest engine, journal, guilds, faction bars | helper quests | building | | js/quests, `quest-test.html` |
-| 4 | Real heights, the bridge, the land in gray | helper ground | building | | js/land, `?play&zone=redmoon` |
-| 5 | City kit: houses, street, awnings, flowers | helper houses | building | | tools/atelier/redmoon |
-| 6 | City kit: palace, bell tower, gate, bridge, harbor | helper palace | building | | tools/atelier/redmoon |
+| 2 | Write: city quests, guild stories, short stories | helper story | 20 quests and 44 people playable as data; main 5 to 8 being written | 9 to 9.5 | docs/design/redmoon-stories.md, js/data/quests/redmoon |
+| 3 | Quest engine, journal, guilds, faction bars | helper quests | done, now being plugged into the land | 9 | js/quests, `quest-test.html?quest=steps&look=redmoon` |
+| 4 | Real heights, the bridge, the land in gray | helper ground | done | | js/land, `?play&zone=redmoon`, `?gray` |
+| 5 | City kit: houses, street, awnings, flowers | helper houses | done, 31 pieces | 9 | `redmoon-kit-test.html?scene=street` |
+| 6 | City kit: palace, bell tower, gate, bridge, harbor | helper palace | done, 30 pieces | 9.3 | `redmoon-grand-test.html?piece=bell_tower&view=far` |
 | 7 | The sky and the bay | lead | done | 9.3 | js/land/sky.js, bay.js, `redmoon-sky-test.html?bay&yaw=168&up=6&y=34&z=70` |
-| 8 | Dress the city | – | waiting | | after 4, 5, 6 |
+| 8 | Dress the city, light and mood | helper ground | building | | |
 | 9 | People, one full quest from start to end, test voices | lead | voices for main quest 1 done (2,891 credits) | | assets/audio/voices/redmoon |
-| 10 | The first walk in (short film in the game) | – | waiting | | after 7, 8 |
-| 11 | World bosses, from beatable to run | helper giants | building | | models and clips in Blender first, fights after 4 |
+| 10 | The first walk in (short film in the game) | lead, helper quests | written, being plugged in | | js/land/film.js |
+| 11 | World bosses, from beatable to run | helper giants | two models with clips done, fights and the Shepherd being built | | |
+| 13 | **Favors**: the people you helped show up in a fight | helper favors | building | | docs/design/favors.md |
+| 14 | Rooms: the fighting ring, the gambling house, the guild halls | helpers palace, houses | building | | |
+| 15 | The tower, Halloween Town | – | ideas being collected | | |
 | 12 | Stone bag, more weapons, stones and words | – | waiting | | plan first, the build chat owns the Bag |
 
 ## For the owner

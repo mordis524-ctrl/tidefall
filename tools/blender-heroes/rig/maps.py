@@ -38,11 +38,11 @@ def main(hero):
     maroon = (C > 7) & ((hue > 320) | (hue < 25)); hair = tips = np.zeros((S, S)); zero = np.zeros((S, S))
     if hero == 'rogue':
         top = y > .33; body = ~top | (maroon & (y < .37))
-        silver = body & (C < 9) & (L > 36); cloth = body & maroon & ~silver & (y > -.03) & (ax < .13); leather = body & ~silver & ~cloth & (hue > 25) & (hue < 85) & (C > 6) & ~skin
+        silver = body & (C < 9) & (L > 40) & (ax < .14) & (y > -.06); cloth = body & maroon & ~silver & (y > -.03) & (ax < .13); leather = body & ~silver & ~cloth & (hue > 25) & (hue < 85) & (C > 6) & ~skin
         cloth = clean(cloth | (body & (ax < .1) & (y > .03) & (L < 30) & (C > 4) & (A > 3) & (B < 4)))
         main_, trim, metal = cloth * 1., clean(leather & ~cloth) * 1., silver * 1.
         face = (z > .035) & (ax < np.where(y < .42, .044, .034)) & (y < .434) & (y > .33); teal = (hue > 150) & (hue < 235) & (C > 9)
-        hd = top & ~skin & ~maroon & ((L < 34) | teal) & (~face | (z > .064) | teal) & ~((hue > 20) & (hue < 90) & (C > 9))
+        hd = top & ~skin & ~maroon & ((L < 34) | teal) & (~face | (z > .064) | teal) & ~((hue > 20) & (hue < 90) & (C > 9)) & (y > .335)
         eye = (np.abs(ax - .0205) < .017) & (np.abs(y - .412) < .013) & (z > .03); hd = ndimage.binary_closing(hd & ~eye, iterations=1) & ~eye
         t = soft(7, 17, C) * soft(140, 160, hue) * soft(240, 225, hue) * hd; hair = hd * (1 - t); tips = t
     elif hero == 'ranger':

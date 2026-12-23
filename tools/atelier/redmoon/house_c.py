@@ -8,7 +8,7 @@ RZ=(BZ0+BZ1)/2;OV=.42;EZ=BZ1+OV;EY=H-.05;main=lambda z:EY+(EZ-z)*PITCH if z>RZ e
 GX=(AX0+AX1)/2;GH=(AX1-AX0)/2+OV;GY=EY+.2+GH*.74;gab=lambda x:GY-abs(x-GX)*.74
 TX,TZ,TR=.35,.95,1.12                                         # the tower
 def opening(w,u,v,ww,h,sh=True,rich=True,box=False,r=2.4):
-    if rich:w.arch(u,v,ww,h,ring=.2,n=5,sill=True)
+    if rich:w.arch(u,v,ww,h,ring=.2,n=4,sill=True)
     else:w.arch(u,v,ww,h,ring=.2,n=4,key=False,jamb=1,plain=True,sill=True)
     w.glass(u,v,ww,h,r=r)
     if sh:w.shutters(u,v+.03,ww,h-.3,open_=(1-rng.random()*.12,1-rng.random()*.12),slats=4)
@@ -36,7 +36,7 @@ opening(w,1.7,.9,.8,1.2,rich=False);opening(w,2.4,3.0,.8,1.15,rich=False);
 w.blocks(cell=(.7,.55),v=.74,deep=.06,cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.9 if v<1.2 else .3)
 r_=Wall((BX,0,BZ1),BZ1-BZ0,6.5,90,top=lambda u:t(BZ1-u));r_.back(v=.88);opening(r_,1.6,.9,.8,1.2,rich=False);opening(r_,1.6,3.0,.8,1.15,rich=False)
 r_.blocks(cell=(.7,.55),v=.74,deep=.06,cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.9 if v<1.2 else .3)
-n=Wall((BX,0,BZ0),2*BX,H,180);n.back();n.blocks(cell=(1,.9),cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.4)
+n=Wall((BX,0,BZ0),2*BX,H,180);n.back();n.blocks(cell=(1,.9),cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.3)
 # round tower: courses of curved stones, a slit window on the stair, lit door hood
 TH=5.9
 def ringwall(y0,y1,k,off,v):
@@ -49,7 +49,7 @@ def ringwall(y0,y1,k,off,v):
         add(I,'stone',[tint('stone',vv-.03)*c]*2+[tint('stone',vv+.1)*c]*2)
 y=0;i=0
 while y<TH-.05:
-    h=min(rng.uniform(.5,.72),TH-y);ringwall(y,y+h,8,(i%2)*.5+J(.08),.7+.12*(y/TH));y+=h;i+=1
+    h=min(rng.uniform(.6,.85),TH-y);ringwall(y,y+h,7,(i%2)*.5+J(.08),.7+.12*(y/TH));y+=h;i+=1
 def tw(a,v,ww,h):   # a window on the tower: a flat Wall turned to the angle a, just proud of the curve
     q=Wall((TX+sin(a)*(TR+.03)-cos(a)*.8,0,TZ+cos(a)*(TR+.03)+sin(a)*.8),1.6,TH,math.degrees(a));q.arch(.8,v,ww,h,ring=.17,deep=.16,n=5,sill=True);q.glass(.8,v,ww,h,lead=(1,2));return q
 tw(.25,1.0,.55,1.05);tw(.62,3.0,.6,1.15);q=tw(-.05,4.35,.62,1.15)
