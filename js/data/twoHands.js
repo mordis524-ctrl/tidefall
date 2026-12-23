@@ -4,6 +4,7 @@
 //              left   = how far below the right hand the left hand holds the handle. This is the one number that moves the left hand.
 //              up     = how far the right hand sits above the weapon's usual grip point (toward the blade)
 //              thin   = how thick the handle is inside the fists (1 = as painted), over the stretch `handle` (heights on the 1-unit model)
+//              cut    = the part of the weapon that draws the slash (metres above the right hand)
 //   bodies     hero models (MODELS key) that have the moves, and the file they use
 //   fist       how the fingers close on the handle (degrees, like GRIPS.fist); must match CURL in tools/blender-heroes/rig/twohands.py
 //   beat, hit  the swings are made for one strike every `beat` seconds, and the blade meets the enemy `hit` seconds in.
@@ -15,6 +16,8 @@ import { twoHanded } from '../equip.js';
 
 export const TWO = {
   beat: .54, hit: .185, letGo: .12, chain: 1.6,   // chain = after this many seconds without a strike the next one is the first swing again
+  // the slash behind the weapon: seconds of the swing (at `beat` speed) in which it is drawn, how long it stays, and when the overhead one lands
+  slash: { from: .115, to: .37, life: .15, land: .225 },
   swings: ['left', 'right', 'over'],
   fist: { Thumb: [2, 24, 14], Index: [40, 42, 40], Middle: [42, 44, 40], Ring: [42, 44, 40], Pinky: [42, 44, 40], thumbSpread: 26 },
   // bodies whose finger bones sit differently: heroF's first joint is in her wrist; the new Ranger closes her fingers a little further
@@ -23,10 +26,10 @@ export const TWO = {
     heroRanger: { Thumb: [0, 10, 6], Index: [42, 58, 48], Middle: [44, 60, 48], Ring: [46, 60, 48], Pinky: [48, 60, 48], thumbSpread: 20 },
   },
   items: {
-    greatsword: { left: .19, up: .035, thin: .62, handle: [-.445, -.262] },
-    claymore: { left: .19, up: .06, thin: .66, handle: [-.445, -.262] },
-    warhammer: { left: .235, up: .21, thin: .68, handle: [-.445, -.16] },
-    bellringer: { left: .235, up: .2, thin: .66, handle: [-.445, -.21] },
+    greatsword: { cut: [.42, 1.34], left: .19, up: .035, thin: .62, handle: [-.445, -.262] },
+    claymore: { cut: [.42, 1.32], left: .19, up: .06, thin: .66, handle: [-.445, -.262] },
+    warhammer: { cut: [.6, 1.1], left: .235, up: .21, thin: .68, handle: [-.445, -.16] },
+    bellringer: { cut: [.6, 1.08], left: .235, up: .2, thin: .66, handle: [-.445, -.21] },
   },
   bodies: { heroWarrior: 'heroWarrior', heroSummoner: 'heroSummoner', heroMage: 'heroSummoner', heroRogue: 'heroRogue', heroRanger: 'heroRanger',
     heroStarweaver: 'heroStarweaver', heroF: 'heroF', heroM: 'heroM', heroFRobe: 'heroFRobe', heroMRobe: 'heroMRobe' },

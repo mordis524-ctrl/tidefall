@@ -8,7 +8,7 @@ import { REDMOON_AFTER, SUNRISE } from '../data/land/redmoonAfter.js';
 import { night } from './dressPaint.js';
 
 const mix = (a, b) => { const o = { ...a }; for (const k in b || {}) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? mix(a?.[k] || {}, b[k]) : b[k]; return o; }, screen = h => new THREE.Color(h).convertLinearToSRGB();
-export function createMoonState({ land, renderer, scene, root, hero, get, set, extras }) {
+export function createMoonState({ land, renderer, scene, root, hero, get, set, extras, dress }) {
   let state = 'red', dawn = null, clock = 0; const base = { sun: sun.color.clone(), strength: sun.intensity, sky: hemi.color.clone(), ground: hemi.groundColor.clone(), fill: hemi.intensity, stone: night.moon.value.clone() };
   const glow = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, depthTest: false, defines: { TF_TRUE: '' }, uniforms: { k: { value: 0 }, low: { value: screen(SUNRISE.low) }, high: { value: screen(SUNRISE.high) } },
     vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -19,7 +19,7 @@ export function createMoonState({ land, renderer, scene, root, hero, get, set, e
     const sky = createSky(renderer, look); sky.root.userData.tfSky = true; sky.root.visible = old.sky.root.visible; scene.add(sky.root); old.sky.root.removeFromParent(); old.sky.root.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); old.sky.texture.dispose();
     old.rope?.root.removeFromParent(); let rope = null; if (land.bellTop && (!A || A.rope)) { rope = moonRope(look, sky, new THREE.Vector3(...land.bellTop), A?.rope || {}); root.add(rope.root); }
     const u = old.bay?.uniforms, B = mix(land.bay, A?.bay); if (u) { u.dome.value = sky.texture; for (const k of ['deep', 'mid', 'shallow', 'glow', 'foam', 'moonlit', 'path']) u['c_' + k].value.copy(screen(B[k])); }
-    extras?.show?.('lampBoats', A ? A.lamps : true); extras?.show?.('redRope', A ? A.redRope : true); light(A); set({ sky, rope });
+    extras?.show?.('lampBoats', A ? A.lamps : true); dress?.hide('lamp_boat', !!A && !A.lamps); extras?.show?.('redRope', A ? A.redRope : true); light(A); set({ sky, rope });
   }
   const told = () => { const p = hero()?.story?.picks?.['redmoon.moon']; return p === 'free' || p === 'hold' ? p : 'red'; };
   return {

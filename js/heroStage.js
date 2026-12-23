@@ -16,6 +16,7 @@
 //   stage.hide();
 import {createMeshyPet} from './pets/meshyPets.js';
 import * as THREE from 'three';
+import { olCache } from './core.js';
 
 const HEIGHT = 1.9;        // hero height the framing is built for (meters)
 const FILL = .74;          // how much of the screen height the hero takes up
@@ -98,9 +99,19 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   }
   // How far the hero (weapon included) reaches out from his middle: used so a turn never swings the weapon out of frame.
   const box = new THREE.Box3(), corner = new THREE.Vector3();
+  // TWO HANDS: a weapon held in both hands stands far out to one side: the picture is framed around the hero AND the weapon
+  // (left, right and top in metres from his feet), and the weapon's ink line is drawn thinner, as it is seen from close by.
+  let wide = null; const INK = .012, ink = k => { const m = olCache.get(INK); if (m) m.uniforms.th.value = INK * k; };
+  function measureWide() {
+    let held = null; target.traverse(o => { if (o.name === 'gripAdj' && o.userData.hold) held = o; }); if (!held || petOnly || model || !iso) { wide = null; return; }
+    const p = target.position, w = { l: -.55, r: .55, top: HEIGHT + .06 };
+    held.traverse(o => { if (!o.isMesh || o.userData.wfx || !o.geometry.attributes.position) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox;
+      for (let i = 0; i < 8; i++) { corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld); w.l = Math.min(w.l, corner.x - p.x - .05); w.r = Math.max(w.r, corner.x - p.x + .05); w.top = Math.max(w.top, corner.y - p.y + .05); } });
+    wide = w;
+  }
   function measureReach() {
     let r = .5; const p = target.position;
-    target.updateMatrixWorld(true);
+    target.updateMatrixWorld(true); measureWide();
     target.traverse(o => {
       // skinned body meshes are measured in their bind pose (arms out), so only rigid parts count: the weapon in the hand
       if (!o.isMesh || o.isSkinnedMesh || !o.visible || !o.geometry) return;
@@ -160,7 +171,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
       if (!petOnly) hidden = hidden.filter(o => { if (!o.userData.stageKeep) return true; o.visible = true; return false; });   // the worn aura comes back with the hero
       attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
       if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },
-    hide() { if(on)target.rotation.copy(rotation); petOnly = false; target.visible = true; isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
+    hide() { ink(1); if(on)target.rotation.copy(rotation); petOnly = false; target.visible = true; isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
       glow += ((on ? 1 : 0) - glow) * (1 - Math.exp(-dt * 6));
@@ -187,13 +198,16 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
         const solo = petOnly && model, PH = solo ? petH : HEIGHT;   // PETS TAB: frame the pet's own height
         const tall = solo ? THREE.MathUtils.lerp(PH * 1.2, PH * .7, ez) : THREE.MathUtils.lerp(iso ? zoomRange.far : HEIGHT / FRAME_FILL, zoomRange.near, ez);   // meters of hero the frame's height shows
         const dist = Math.max(tall / (fr.height / innerHeight) / (2 * tan), (Math.min(reach, iso && !model ? (scenery ? .6 : .95) : 9) + .06) / tanW * (1 - ez));   // a long weapon may poke past the edge when he turns; he stays big
+        const low2 = .24, W = wide && !solo ? wide : null, back = W ? Math.max((W.top + low2) / (fr.height / innerHeight) / (2 * tan), (W.r - W.l) / 2 / tanW) * 1.04 + .3 : 0, far = W ? THREE.MathUtils.lerp(back, dist, ez) : dist;
+        ink(W ? .42 : 1);
         const cx = (fr.left + fr.width / 2) / innerWidth, cy = (fr.top + fr.height / 2) / innerHeight;
         // when the width sets the distance there is room to spare above and below: stand him a bit lower (feet nearer the floor of the frame)
-        const half = tan * dist * fr.height / innerHeight, low = iso ? Math.max(0, half - tall * .5) * .45 * (1 - ez) : 0;
-        const aimY = solo ? THREE.MathUtils.lerp(PH * .52, PH * .66, ez) : THREE.MathUtils.lerp(zoomRange.lookFar, zoomRange.lookNear, ez);
-        look.set(p.x - (2 * cx - 1) * tan * camera.aspect * dist, p.y + aimY + low + (cy - .5) * 2 * tan * dist, p.z);
-        camPos.set(look.x, look.y + (solo ? PH * .12 : HEIGHT * .06) * (1 - ez), p.z + dist);
-        setNear(dist * .5);
+        const half = tan * dist * fr.height / innerHeight, low = W ? 0 : iso ? Math.max(0, half - tall * .5) * .45 * (1 - ez) : 0;
+        const aimX = W ? (W.l + W.r) / 2 * (1 - ez) : 0;
+        const aimY = W ? THREE.MathUtils.lerp((W.top - low2) / 2, zoomRange.lookNear, ez) : solo ? THREE.MathUtils.lerp(PH * .52, PH * .66, ez) : THREE.MathUtils.lerp(zoomRange.lookFar, zoomRange.lookNear, ez);
+        look.set(p.x + aimX - (2 * cx - 1) * tan * camera.aspect * far, p.y + aimY + low + (cy - .5) * 2 * tan * far, p.z);
+        camPos.set(look.x, look.y + (solo ? PH * .12 : HEIGHT * .06) * (1 - ez), p.z + far);
+        setNear(far * .5);
         const k = 1 - Math.exp(-dt * 5);
         camera.position.lerp(camPos, k); camera.lookAt(camera.position.x, look.y, look.z);
         if (iso) scenery?.place(p, camera, solo ? reach * 2 : null);

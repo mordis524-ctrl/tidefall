@@ -1,5 +1,5 @@
 // THE STONES YOU WEAR, SEEN ON YOUR WEAPON: one real gem per socket in its own color, set along the lower half of the weapon, on both
-// faces. A higher rank glows more; an empty socket is a small dark hole. One draw call for all of them. Rendering only.
+// faces. A higher rank glows more; an empty socket is a metal collar around deep blue. One draw call for all of them. Rendering only.
 // Put on by js/stones/weaponLooks.js, for the hero and for a friend. Switch: weaponGems (js/data/newLooks.js).
 import * as T from 'three';
 import { STONES, parseKey } from '../data/tidestones.js';
@@ -7,18 +7,21 @@ import { STONES, parseKey } from '../data/tidestones.js';
 const SIDES = 7, paint = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 // a cut stone lying flat, its top toward +Z: [corner points, color] per triangle, light from the upper left baked in
 function gem(out, at, face, side, size, color, power) {
-  const n = side, u = face === 'x' ? [0, 0, -1] : [1, 0, 0], w = face === 'x' ? [n, 0, 0] : [0, 0, n], c = new T.Color(color), dark = c.clone().multiplyScalar(.28), k = .55 + power * .22;
+  const n = side, u = face === 'x' ? [0, 0, -1] : [1, 0, 0], w = face === 'x' ? [n, 0, 0] : [0, 0, n], c = new T.Color(color), k = .62 + power * .2;
   const P = (x, y, z) => [at[0] + u[0] * x + w[0] * z, at[1] + y, at[2] + u[2] * x + w[2] * z];
   const tri = (a, b, d, col) => { const flip = (face === 'x') !== (n < 0); for (const p of flip ? [a, d, b] : [a, b, d]) { out.p.push(...p); out.c.push(col.r, col.g, col.b); } };
   const ring = (r, z) => Array.from({ length: SIDES }, (_, i) => { const a = i / SIDES * Math.PI * 2; return [Math.sin(a) * r, Math.cos(a) * r * 1.18, z, a]; });
   const rim = ring(size * 1.32, 0), low = ring(size, size * .28), top = ring(size * .56, size * .72);
   for (let i = 0; i < SIDES; i++) {
     const j = (i + 1) % SIDES, a = (rim[i][3] + (j ? rim[j][3] : Math.PI * 2)) / 2, l = .5 + .5 * Math.cos(a + .7), q = (A, B) => [P(...A.slice(0, 3)), P(...B.slice(0, 3))];
-    const gold = new T.Color(1.05, .72, .28).multiplyScalar(.35 + .8 * l), side1 = c.clone().multiplyScalar(k * (.45 + 1.15 * l)), up = c.clone().lerp(new T.Color(1, 1, 1), .1 + .16 * l).multiplyScalar(k * 1.2);
+    const gold = (power ? new T.Color(1.05, .72, .28) : new T.Color(.95, .98, 1.1)).multiplyScalar(.35 + .8 * l), side1 = c.clone().multiplyScalar(k * (.45 + 1.15 * l)), up = c.clone().lerp(new T.Color(1, 1, 1), .1 + .16 * l).multiplyScalar(k * 1.2);
     const [a0, a1] = q(rim[i], rim[j]), [b0, b1] = q(low[i], low[j]), [t0, t1] = q(top[i], top[j]);
     tri(a0, b1, a1, gold); tri(a0, b0, b1, gold);
     if (power) { tri(b0, t1, b1, side1); tri(b0, t0, t1, side1); tri(t0, P(0, 0, size * .8), t1, up); }
-    else tri(b0, P(0, 0, size * .06), b1, dark.clone().multiplyScalar(.3 + .5 * l));
+    else {   // an empty socket: a metal collar around a small bowl of deep blue, lit on its far wall like a real hollow
+      const floor = ring(size * .5, size * .05), [f0, f1] = q(floor[i], floor[j]), wall = new T.Color(.03, .1, .3).lerp(new T.Color(.2, .55, 1.05), Math.max(0, 1 - 1.5 * l)), deep = new T.Color(.02, .06, .2);
+      tri(b0, f1, b1, wall); tri(b0, f0, f1, wall); tri(f0, P(0, 0, size * .05), f1, deep);
+    }
   }
 }
 // Where the weapon's faces are at a height y: { x, z, half, face } from its own points (pivot space, blade along +Y).
@@ -46,13 +49,20 @@ export function createWeaponGems({ pivot, weapon, middle = false, gems = null })
   pivot.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || o.material?.isShaderMaterial) return; o.geometry.computeBoundingBox(); box.union(part.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
   if (box.isEmpty()) return null;
   const n = weapon.sockets || 0, top = box.max.y, s = pivot.getWorldScale(new T.Vector3()).y || 1;
-  // from just above the hand to a little past the middle. A bow has its gems on both limbs, close to the grip
-  const heights = gems || Array.from({ length: n }, (_, i) => middle ? (i % 2 ? -1 : 1) * top * (.24 + .2 * (i >> 1)) : top * (.2 + .46 * (n > 1 ? i / (n - 1) : .35)));
+  // from just above the hand to a little past the middle (a short weapon needs its whole length). A bow has its gems on both limbs, close to the grip
+  const short = top * s < .95, from = short ? .15 : .2, to = short ? .8 : .66;
+  const heights = gems || Array.from({ length: n }, (_, i) => middle ? (i % 2 ? -1 : 1) * top * (.19 + .2 * (i >> 1)) : top * (from + (to - from) * (n > 1 ? i / (n - 1) : .35)));
+  const order = [...heights].sort((a, b) => a - b), gap = Math.min(9, ...order.slice(1).map((h, i) => (h - order[i]) * s)), most = gap * .31;   // neighbors never touch
   const spots = slices(pivot, heights, middle ? .1 / s : 0), out = { p: [], c: [] };
   heights.forEach((h, i) => {
-    const at = spots[i]; if (!at) return; const key = weapon.stones?.[i], st = key && parseKey(key);
-    const size = Math.min(.064, Math.max(.05, at.wide * s * .36)) / s, off = Math.max(.012 / s, at.half);
-    for (const side of [1, -1]) gem(out, at.face === 'x' ? [at.x + off * side, h, at.z] : [at.x, h, at.z + off * side], at.face, side, st ? size : size * .8, st ? STONES[st.id].color : '#0b1626', st ? st.rank : 0);
+    const at = spots[i]; if (!at) return; const key = weapon.stones?.[i], st = key && parseKey(key), thin = Math.min(at.wide, at.half * 2);
+    // a flat blade shows its two faces. A round shaft (hammer, wand, bow) can be seen from anywhere, so the gem is set on all four sides:
+    // one of them always looks at the camera
+    const round = middle || at.wide < thin * 1.75 || at.wide * s < .11, size = Math.min(most, middle ? .07 : round ? .06 : .064, Math.max(middle ? .062 : .052, at.wide * s * .36)) / s;
+    for (const face of round ? ['x', 'z'] : [at.face]) for (const side of [1, -1]) {
+      const half = face === at.face ? at.half : at.wide / 2, off = Math.max(.012 / s, half + (middle ? .022 / s : round ? -size * .12 : 0));
+      gem(out, face === 'x' ? [at.x + off * side, h, at.z] : [at.x, h, at.z + off * side], face, side, size, st ? STONES[st.id].color : '#0b1626', st ? st.rank : 0);
+    }
   });
   if (!out.p.length) return null;
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(out.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(out.c, 3));

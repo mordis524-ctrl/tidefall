@@ -12,6 +12,7 @@ import { bonus } from '../pets/petBonuses.js';
 import { soulBonus } from '../souls/soulState.js';
 import * as THREE from 'three';
 import { BOSS_KITS } from '../data/bossKits.js';
+import { heroOnIsland } from '../kit/shoreKit.js';   // ISLAND
 import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
@@ -48,6 +49,7 @@ G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* 
   reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, once in a fight (js/favors/)
 startGame();
+heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
 // ================= loop =================
@@ -95,7 +97,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
-  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
+  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.vale?.vista(camera);
@@ -123,4 +125,5 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){
     if(G.vale&&!G.vale.covered()&&performance.now()-t0<(ZONE.land?30000:10000)/* LAND: a whole city to load */){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
+    if(ZONE.ready&&!ZONE.ready()&&performance.now()-t0<15000){requestAnimationFrame(lift);return;} // ISLAND: its models first
     if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>(G.warm?10000:WAIT+1000)){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

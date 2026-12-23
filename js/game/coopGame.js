@@ -25,7 +25,7 @@ import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
 import { BRAINS, G, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
-  forgetFoes, gLoot, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
+  forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -84,7 +84,8 @@ const HEAR = {
   found(name, rar) { if (coop.friend) panel.say(coop.friend.name + ' found ', { text: name, rar }); },
   bye() { lose('left'); },
 };
-function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), off: null }); looks.wear(w); }
+if(view)view.model.onLand=(at,color)=>heavyLanding(at,color);   // TWO HANDS
+function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: null }); looks.wear(w); }
 function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS : GUEST_HEARS)[what])?.(...a); }
 
 // ================= the two heroes =================

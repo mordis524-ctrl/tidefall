@@ -26,6 +26,7 @@ export function dyeMap(key) {
   maps.set(key, entry);
   const url = MODELS[key]?.url;
   if (!url) { entry.state = 'none'; return entry; }
+  if (key === 'heroM') { entry.state = 'none'; return entry; }   // this body has no dye or hair map: don't ask for files that aren't there
   const base = url.replace(/\.glb$/i, '');
   const raw = t => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };   // same layout as the glTF texture
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });

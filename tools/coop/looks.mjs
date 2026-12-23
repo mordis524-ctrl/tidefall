@@ -26,7 +26,7 @@ for (const [who, by] of [['host', 'guest'], ['guest', 'host']]) {
     apart: Math.max(...h.enemies.filter(e => !e.dead).map(e => Math.abs(e.hp - F.guest.duo.I.enemies.find(q => q.nid === e.nid).hp))), glow: (() => { let n = 0; F[by].duo.coop.friend.root.traverse(o => { if (o.userData.wfx) n++; }); return n; })() }; }, [who, by]);
   console.log(`      ${who} acts:`, JSON.stringify(r));
   ok(`the ${by} is told what the ${who}'s upgrades look like`, ['groundCrack', 'impact', 'burst', 'sound'].every(k => r.fx[k]) && (who === 'host' ? r.fx.tideWave && r.fx.burn : r.fx.chain), r);
-  ok(`the ${by}'s screen hits nothing by itself`, !Object.keys(r.other).length && (who === 'host' ? r.hits === 0 : Math.abs(r.sent - r.lost) < 2), r);
+  ok(`the ${by}'s screen hits nothing by itself`, !Object.keys(r.other).filter(k => k !== 'mark').length && (who === 'host' ? r.hits === 0 : Math.abs(r.sent - r.lost) < 2), r);   // a Tidemark of its own may show; the numbers prove that it hits nothing
   ok(`the ${who}'s weapon glows on the ${by}'s screen`, r.glow > 0, r);
   ok('enemy health is the same on both screens', r.lost > 0 && r.apart < 1, r);
   await P.evaluate(by => { F[by].duo.I.st.eq.weapon.stones = kept; }, by);

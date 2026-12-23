@@ -1,21 +1,33 @@
 /* THE BLACKSMITH AND THE GAMBLER (js/smith/shopUi.js). The glass panel itself comes from css/tideglass.css. */
 body:has(#smith.on,#gambler.on) :is(#top,#bottom,#bossBar,#banner,#lootL,#dmg,#lowhp,#treasureBtn){visibility:hidden}
-:is(#smith,#gambler) .panel{position:relative;isolation:isolate;align-content:start;font:400 var(--body)/1.3 Nunito,sans-serif;width:min(1060px,94vw);max-height:94vh;overflow-y:auto;padding:24px 34px 16px;gap:8px}
+:is(#smith,#gambler) .panel{position:relative;isolation:isolate;align-content:start;font:400 var(--body)/1.3 Nunito,sans-serif;width:min(1060px,94vw);max-height:96vh;overflow-y:auto;padding:20px 34px 14px;gap:6px}
 :is(#smith,#gambler) .purse2{margin:0;text-align:center;font:600 18px/1.3 Nunito;color:#dff4ff}
 .purse2 b{color:#ffe08a;font-size:1.25em}.purse2 .gap{display:inline-block;width:28px}
 #smith .smithCols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:6px}
 :is(#smith,#gambler) h3{font:700 clamp(22px,1.7vw,30px)/1.1 Fraunces,Georgia,serif;margin:4px 0 6px;text-align:center}
-#smith .anvil{position:relative;width:190px;height:150px;margin:4px auto 0;display:grid;place-items:center;border-radius:22px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--glint) 45%,#0c2540),#0a1c33 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--glint) 70%,transparent),0 10px 26px #0006}
+#smith .anvil{position:relative;width:176px;height:132px;margin:2px 0 0;display:grid;place-items:center;border-radius:22px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--glint) 45%,#0c2540),#0a1c33 72%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--glint) 70%,transparent),0 10px 26px #0006}
 #smith .anvil>*{width:78%;height:88%;object-fit:contain}
 #smith .anvil.struck{animation:smithStrike .22s ease-out 3}
 #smith .anvil::after{content:'';position:absolute;inset:-34px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff3c0 0,#ffb648 24%,transparent 62%)}
 #smith .anvil.struck::after{animation:smithSpark .22s ease-out 3}#smith .anvil.waking::after{animation:smithWake 1.3s ease-in-out}
 #smith .anvil.waking{animation:smithFloat 1.3s ease-in-out}
-.smithName{margin-top:10px!important}.smithLine{margin:0 0 8px;text-align:center;color:#cfe6f5;font:600 16px/1.35 Nunito}
-#smith .smithActs{display:grid;gap:10px}
-#smith .smithRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 13px;border-radius:14px;background:#0b213b99;box-shadow:inset 0 0 0 1px #7fd0ff33;font:600 16px/1.35 Nunito;color:#dcefff}
-#smith .smithRow b{flex:none;color:#ffe08a}#smith .smithRow span{flex:1 1 210px}
-#smith .smithRow.power{box-shadow:inset 0 0 0 1px #ffb45c88;background:linear-gradient(90deg,#4a260f88,#0b213b99)}
+.smithName{margin-top:4px!important}.smithLine{margin:0 0 6px;text-align:center;color:#cfe6f5;font:600 16px/1.35 Nunito}
+#smith .smithActs{display:grid;gap:8px}
+#smith .smithRow{display:grid;gap:7px;padding:8px 12px 10px;border-radius:14px;background:#0b213bcc;box-shadow:inset 0 0 0 1px #7fd0ff33;font:600 16px/1.3 Nunito;color:#dcefff}
+#smith .smithRow p{margin:0}#smith .smithRow b{color:#ffe08a;margin-right:6px}
+#smith .smithRow.power{box-shadow:inset 0 0 0 1px #ffb45c88;background:linear-gradient(90deg,#4a260fcc,#0b213bcc)}
+/* two equal places for buttons, the same in every row; a lone one takes the whole line */
+#smith .smithKeys{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+html body:not(#_):not(#__) #smith .smithKeys .cut{width:100%;margin:0;padding:7px 10px}
+.shopSockets{display:flex;gap:7px;justify-content:center;min-height:17px;margin:9px 0 0}
+.shopSockets i{width:17px;height:17px;border-radius:50%;box-sizing:border-box;border:2.5px solid #e8c98a;background:radial-gradient(circle at 60% 70%,#2f6bb0,#0b1f45 70%);box-shadow:0 1px 3px #000a}
+.shopSockets i.on{border-color:#fff1c4;background:radial-gradient(circle at 35% 30%,#fff 0 16%,var(--g) 48%,color-mix(in srgb,var(--g) 55%,#000));box-shadow:0 0 8px var(--g)}
+html body :is(#smith,#gambler) .itemArt .pips{display:none}
+.unsaid{opacity:.45}
+.shopNote{display:inline-block;padding:3px 26px;font:700 18px/1.3 Nunito;color:#ffe9b0;background:linear-gradient(90deg,#ffb84800,#ffb8484d 18%,#ffb8484d 82%,#ffb84800);animation:shopNote .5s cubic-bezier(.2,1.3,.4,1) both}
+:is(#smithLine,#gamblerLine){min-height:30px;margin:0!important}
+#smith .smithTop{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:10px}#smith .smithTop .smithLine{margin:8px 0 0}
+@keyframes shopNote{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
 html body:not(#_):not(#__) :is(#smith,#gambler) .cut{min-height:0;padding:8px 15px;font:700 16px/1.2 Nunito;white-space:nowrap;border-radius:14px}
 html body:not(#_):not(#__) :is(#smith,#gambler) .cut.wide{width:100%;margin-top:12px;white-space:normal}
 html body:not(#_):not(#__) :is(#smith,#gambler) .cut:disabled{opacity:.45;filter:grayscale(.6)}
@@ -23,9 +35,14 @@ html body:not(#_):not(#__) :is(#smith,#gambler) .cut:disabled{opacity:.45;filter
 html body:not(#_):not(#__) #smith .smithTile{position:relative;width:100%;height:auto;aspect-ratio:1;min-height:0;padding:3px;margin:0;border-radius:13px;border:2px solid;background:#0c2138}
 #smith .smithTile>:first-child{width:100%;height:100%;object-fit:contain}
 #smith .smithTile.on{outline:3px solid #fff3c4;outline-offset:2px}
-#smith .smithTile i{position:absolute;left:2px;top:2px;padding:0 6px;border-radius:8px;font:700 11px/1.5 Nunito;font-style:normal;background:#5fd8c8;color:#06223a}#smith .smithTile i.awake{background:#ffb45c}
+#smith .smithTile>i{position:absolute;left:2px;top:2px;padding:0 6px;border-radius:8px;font:700 11px/1.5 Nunito;font-style:normal;background:#5fd8c8;color:#06223a}#smith .smithTile>i.awake{background:#ffb45c}
 #smith .hold{position:relative;overflow:hidden}#smith .hold::before{content:'';position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#ff7a5c99}#smith .hold.holding::before{transform:none;transition:transform var(--hold) linear}
 #gambler .felt{padding:18px;border-radius:20px;background:radial-gradient(ellipse at 50% 20%,#1c5a70aa,#0a1f38cc);box-shadow:inset 0 0 0 1px #7fd0ff33;display:grid;gap:14px;justify-items:center}
+/* three cards, face down, waiting: the first thing you see at her table */
+#gambler .deck{display:flex;justify-content:center;height:196px;padding-top:14px}
+#gambler .deck .back{width:128px;height:179px;border-radius:14px;overflow:hidden;margin:0 -9px;box-shadow:0 0 0 2px #ffe3a0aa,0 14px 24px #0009;transform-origin:50% 130%;animation:deckIn .55s cubic-bezier(.2,1.2,.4,1) both}
+#gambler .deck .back:nth-child(1){--r:-9deg}#gambler .deck .back:nth-child(2){--r:0deg;z-index:1;animation-delay:.09s}#gambler .deck .back:nth-child(3){--r:9deg;animation-delay:.18s}
+@keyframes deckIn{0%{transform:translateY(-40px) rotate(0);opacity:0}100%{transform:rotate(var(--r));opacity:1}}
 #gambler .offers{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 #gambler .offer{display:grid;gap:8px;justify-items:center;text-align:center;width:270px;padding:18px;border-radius:16px;background:#0b213baa;box-shadow:inset 0 0 0 1px #ffd98a55;font:600 16px/1.35 Nunito;color:#dcefff}
 #gambler .offer b{font:700 24px/1.1 Fraunces,Georgia,serif;color:#ffe08a}
@@ -36,7 +53,7 @@ html body:not(#_):not(#__) #gambler .luck{width:clamp(140px,15vw,190px);height:a
 #gambler .open .turn{transform:rotateY(180deg)}
 #gambler .turn>div{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;overflow:hidden;box-shadow:0 14px 26px #0007}
 #gambler .back{background:linear-gradient(160deg,#1c5f7d,#123a63 55%,#1d2358)}#gambler .back svg{width:100%;height:100%;display:block}
-#gambler .front{transform:rotateY(180deg);display:grid;grid-template-rows:1fr auto auto;justify-items:center;align-items:center;gap:3px;padding:12px 10px;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--glint) 50%,#0c2540),#0a1c33 74%);box-shadow:inset 0 0 0 3px var(--glint),0 14px 26px #0007!important;color:#eaf6ff;font:600 14px/1.2 Nunito;text-align:center}
+#gambler .front{transform:rotateY(180deg);display:grid;grid-template-rows:1fr auto auto auto;justify-items:center;align-items:center;gap:3px;padding:12px 10px;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--glint) 50%,#0c2540),#0a1c33 74%);box-shadow:inset 0 0 0 3px var(--glint),0 14px 26px #0007!important;color:#eaf6ff;font:600 14px/1.2 Nunito;text-align:center}
 #gambler .front>:first-child{position:relative;inset:auto;width:82%;height:100%;max-height:130px;object-fit:contain}#gambler .front b{font:700 17px/1.15 Fraunces,Georgia,serif;color:color-mix(in srgb,var(--glint) 70%,#fff)}
 #gambler .lost{opacity:.5;filter:saturate(.6)}#gambler .mine{transform:scale(1.07)}
 @keyframes luckIn{0%{transform:translateY(-60px) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
@@ -45,4 +62,12 @@ html body:not(#_):not(#__) #gambler .luck{width:clamp(140px,15vw,190px);height:a
 @keyframes smithWake{0%,100%{opacity:0;transform:scale(.4)}55%{opacity:1;transform:scale(1.5)}}
 @keyframes smithFloat{50%{transform:translateY(-14px) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){:is(#smith,#gambler) *{animation:none!important;transition:none!important}}
-body:has(#smith.on,#gambler.on) #toast{top:auto;bottom:2vh}
+html body:has(#smith.on,#gambler.on) #toast{top:auto;bottom:1vh}
+
+/* the middle scrolls on its own when a weapon has a lot to say; the way back always stays in sight */
+:is(#smith,#gambler) .panel{overflow:hidden!important;grid-template-rows:auto auto minmax(0,1fr) auto}
+:is(#smithBody,#gamblerBody){min-height:0;max-height:calc(96vh - 168px);overflow-y:auto;scrollbar-width:thin;margin:0 -8px;padding:0 8px 16px;
+ -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#000 calc(100% - 20px),#0000)}
+/* the moving water light covers the whole panel, also right after it grows */
+:is(#smith,#gambler) .panel>.tgLight{top:0!important;height:100%!important}
+:is(#smith,#gambler) .panel>.tgLight canvas{height:100%}

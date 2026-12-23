@@ -20,7 +20,7 @@ function coastHeight(x,z){let h=0;const sz=coastShore(x);
   return h;}
 // TRAVEL: town terrain, including in the creator.
 const SHAPES={coast:{heightAt:coastHeight,shoreZ:coastShore},ice:{heightAt:ICE_SHAPE.heightAt,shoreZ:()=>999},town:{heightAt:TOWN_SHAPE.heightAt,shoreZ:()=>999}};
-const WATER_Y=-.35;
+const waterOf=zone=>zone.waterY??-.35;
 
 // ================= pick the zone =================
 // ?zone=iceCaverns plays a built-in zone, ?zone=custom:<id> plays a zone made in the builder,
@@ -49,6 +49,8 @@ SHAPES.cave={heightAt:(x,z)=>WALKS&&WALKS.some(P=>inPoly(x,z,P))?0:-1,shoreZ:()=
 function edgeDist(x,z){if(!ZONE.walkMore||!WALKS)return edgeDist1(x,z,ZONE.walk);let best=-1,out=Infinity;for(const P of WALKS){const d=edgeDist1(x,z,P);if(inPoly(x,z,P))best=Math.max(best,d);else out=Math.min(out,d);}return best>=0?best:out;}
 function edgeDist1(x,z,P){if(!P)return Infinity;let m=Infinity;for(let i=0,j=P.length-1;i<P.length;j=i++){const ax=P[j][0],az=P[j][1],bx=P[i][0],bz=P[i][1],dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let t=l?((x-ax)*dx+(z-az)*dz)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<m)m=d;}return m;}
 if(ZONE.openVale) SHAPES.bellwake={heightAt:()=>0,shoreZ:()=>999}; // OPENWORLD: shallow ford
+if(ZONE.floorAt) SHAPES.island={heightAt:ZONE.floorAt,shoreZ:()=>999}; // ISLAND: js/island/shape.js
+const WATER_Y=waterOf(ZONE);
 const SHAPE=SHAPES[ZONE.shape]||SHAPES.coast;
 // LEVEL SIZE: a bigger level stretches the ground shape sideways (hills keep their height).
 const K=ZONE.scale||1;
@@ -88,6 +90,7 @@ const FENCE=!EDIT&&ZONE.run&&ZONE.walkMore?[ARENA,...ZONE.walkMore]:null;
 const onFloor=(x,z)=>FENCE.some(P=>inPoly(x,z,P));
 // TRAVEL: keep the town inside the landscaped hilltop.
 function walkable(x,z,fx,fz,foe){if(ZONE.openVale)return ZONE.openVale(x,z,fx,fz,foe);/* LAND: fx, fz = where a step on foot starts */ // OPENWORLD: outer reef
+  if(ZONE.stand)return ZONE.stand(x,z);   // ISLAND: its own shore, rocks and dock
   if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K||z>200*K)return false;
   if(FENCE&&!onFloor(x,z))return false;
   return onDock(x,z)||heightAt(x,z)>-.45;}
@@ -95,6 +98,6 @@ function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,
     if(d<r){if(d<1e-4){const pen=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z];const k=pen.indexOf(Math.min(...pen));if(k===0)p.x=b.x0-r;else if(k===1)p.x=b.x1+r;else if(k===2)p.z=b.z0-r;else p.z=b.z1+r;}
       else{p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}
   for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}ZONE.push?.(p,r);/* LAND: cliffs and houses */}
-const groundY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),-.4)+.02;
+const groundY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),WATER_Y-.05)+.02;
 
 export {ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist};

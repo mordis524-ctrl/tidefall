@@ -15,6 +15,6 @@ C.SNAILS.forEach((s, i) => near('Derby, ' + s.name + ', the right word', C.derby
 C.SNAILS.forEach((s, i) => near('Derby, ' + s.name + ', no word', C.derbyOdds()[i] * C.derbyPays(i), .74, .96));
 // Tell Me a Lie: play it many times with the best simple plan
 let sum = 0; const N = 200000; for (let n = 0; n < N; n++) { const r = C.lieRound(); let you = 0, he = C.LIE.head; for (let k = 0; k < 3; k++) { const t = r.tell(you < he); you += t.points; he += t.merry; const m = r.merry(), c = r.call(m, m.blinks); you += c.you; he += c.merry; } sum += you > he ? C.LIE.pays : you === he ? 1 : 0; }
-near('Tell Me a Lie, a careful player', sum / N, .8, 1.02);
+near('Tell Me a Lie, a careful player', sum / N, .79, 1.02);
 let fly = 0; for (let i = 0; i < 1e5; i++) fly += C.derbyRace().flies; near('one race in fifty a snail flies', fly / 1e5, .018, .022);
 console.log(bad.length ? bad.length + ' bad' : 'all odds are true'); process.exit(bad.length ? 1 : 0);

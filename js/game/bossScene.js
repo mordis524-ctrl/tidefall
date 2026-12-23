@@ -11,7 +11,7 @@ import { layoutRun } from '../runs/runLayout.js';
 import { pickRun } from '../runs/runPicker.js';
 import { RUNS } from '../data/runs.js';
 import { TREASURE } from '../data/treasure.js';
-import { $, camera, scene } from '../core.js';
+import { $, camera, hemi, scene, sun } from '../core.js';
 import { sfx } from '../audio.js';
 import { EDIT, ZONE, groundY } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const ON = NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
-const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, gameCam: () => gameCam(),
+const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
@@ -28,7 +28,7 @@ const gate = ON ? layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 
 const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
-let free = true, friendDone = false, over = 0, queued = null, late = null;   // free = our own scene is over
+let free = true, friendDone = false, over = 0, queued = null, late = null, sheathed = false;   // free = our own scene is over
 const met = type => (G.hero?.metBosses?.[type] || 0) > 0;
 const heroYaw = () => Math.atan2(gate.ux, gate.uz);
 function standAt(x, z, yaw) { const p = player.position, ox = camera.position.x - p.x, oz = camera.position.z - p.z; p.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = G.held = false; st.target = st.pick = null; st.jump = st.dodge = null; st.spin = 0; st.gather = 0; }
@@ -86,7 +86,8 @@ export const bossScene = {
     if (what === 'door') { resetBoss(); this.openDoor(() => { const c = scenes.cur, first = c.first; again(first); }); } else again();
   },
   skip(force) { return scenes?.skip(force) || false; },
-  warm: (type, mdl, def) => scenes ? scenes.warm(type, mdl, def) : { objects: [], done() {} },
+  get waiting() { return !!door && !door.loaded; },   // the loading screen waits for the door (js/game/warmFight.js)
+  warm(type, mdl, def) { if (!scenes) return { objects: [], done() {} }; const w = scenes.warm(type, mdl, def); door?.warm(true); return { objects: w.objects, done() { w.done(); door?.warm(false); } }; },
   clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
   update(dt) {
     if (!scenes) return; scenes.update(dt);
@@ -95,7 +96,12 @@ export const bossScene = {
   },
   camera: dt => !!scenes?.camera(dt),
   // both hands on the leaves: after the hero's own animation (js/game/start.js)
-  hands() { if (scenes?.kind === 'door' && heroModel.body) reach(heroModel.body, scenes.cur); },
+  hands() {
+    const on = scenes?.kind === 'door', body = heroModel.body; if (!body) return;
+    if (on !== sheathed || on) { sheathed = on; for (const s of ['Right', 'Left']) for (const c of body.getObjectByName(`mixamorig${s}Hand`)?.children || []) if (c.userData.weapon) c.visible = !on; }   // the weapon is put away: two free hands
+    if (on) reach(body, scenes.cur);
+  },
+  get sheathed() { return sheathed; },
   // ---------- a hero who falls at a boss stands at his door again a moment later ----------
   fell() {
     if (!scenes || coop.on || !dungeon || !G.boss || G.boss.dying) return false;
