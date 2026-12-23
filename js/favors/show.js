@@ -10,8 +10,7 @@
 import * as T from 'three';
 import { hemi, sun, sunDir } from '../core.js';
 import { graphics } from '../graphics/preferences.js';
-import { GLOW } from '../fx/ultimateShaders.js';
-import { brush } from '../graphics/brush.js';
+import { lookFor } from '../data/zoneLooks.js';
 import { speak } from '../talk/mumble.js';
 import { VOICES } from '../data/voices.js';
 import { PEOPLE } from '../data/people/redmoon.js';
@@ -25,13 +24,13 @@ const HOLES = 8, folk = new Map(PEOPLE.map(p => [p.id, p])); let last = null;
 for (const p of PEOPLE) if (p.voice && !VOICES['favor.' + p.id]) VOICES['favor.' + p.id] = p.voice;
 
 export function createStage(env) {
-  const { scene, camera, player } = env, raise = env.raise || (() => 0), V = new T.Vector3();
+  paint.screenColors.value = lookFor(env.ZONE) || env.painted ? 1 : 0; const { scene, camera, player } = env, raise = env.raise || (() => 0), V = new T.Vector3();
   // ---- the quiet dark: one sheet over the picture. How dark is worked out at its corners, so it costs next to nothing. ----
   const holes = Array.from({ length: HOLES }, () => new T.Vector4()), dimU = { value: 0 }, shade = { value: new T.Vector3() }, wide = { value: new T.Vector4() };
   const sheet = new T.Mesh(new T.PlaneGeometry(2, 2, 56, 32), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
-    uniforms: { holes: { value: holes }, dim: dimU, shade, wide, t: { value: 0 }, power: { value: 1 }, mainC: { value: new T.Vector3() }, hot: { value: new T.Vector3() }, dark: { value: new T.Vector3() }, ink: { value: brush() } },
-    vertexShader: `uniform vec4 holes[${HOLES}], wide; uniform float dim; varying float d; void main(){ float open = 1.; for (int i = 0; i < ${HOLES}; i++) { vec2 q = (position.xy - holes[i].xy) * wide.xy; q.y *= 1.28; open *= 1. - holes[i].w * (1. - smoothstep(.42, 1.25, length(q) / max(.001, holes[i].z))); } d = dim * open * (.86 + .14 * dot(position.xy, position.xy)); gl_Position = vec4(position.xy, 0., 1.); }`,
-    fragmentShader: GLOW + 'uniform vec3 shade; varying float d; void main(){ if (d < .003) discard; gl_FragColor = show(vec4(shade * d, d)); }' }));
+    uniforms: { tfScreen: paint.screenColors, holes: { value: holes }, dim: dimU, shade, wide },
+    vertexShader: `uniform vec4 holes[${HOLES}], wide; uniform float dim, tfScreen; uniform vec3 shade; varying vec4 c; void main(){ float d, open = 1.; for (int i = 0; i < ${HOLES}; i++) { vec2 q = (position.xy - holes[i].xy) * wide.xy; q.y *= 1.28; open *= 1. - holes[i].w * (1. - smoothstep(.42, 1.25, length(q) / max(.001, holes[i].z))); } d = dim * open * (.86 + .14 * dot(position.xy, position.xy)); c = tfScreen > .5 ? vec4(shade * d, d) : vec4(pow(shade * d, vec3(2.2)) * 1.25, 1. - pow(1. - clamp(d, 0., 1.), 2.2)); gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: 'varying vec4 c; void main(){ gl_FragColor = c; }' }));
   sheet.frustumCulled = false; sheet.renderOrder = 2.1; sheet.visible = false; sheet.userData.painted = true; scene.add(sheet);
   let want = 0, dim = 0, spots = [];
 
@@ -62,7 +61,7 @@ export function createStage(env) {
   // ---- one box of tools per favor ----
   const kits = new Set();
   function kit(F) {
-    const group = new T.Group(); group.name = 'favor:' + F.id; group.visible = false; scene.add(group); const people = [], waits = [], clouds = [];
+    const group = new T.Group(); group.name = 'favor:' + F.id; group.visible = false; scene.add(group); const people = [], waits = [], clouds = [], crews = []; let feet = null;
     const K = {
       F, T, group, people, waits, paint, env, rand: Math.random, mine: true, get soft() { return graphics.reduceFlash ? .35 : 1; }, get high() { return graphics.high; },
       mark: (size, code, extra, o) => paint.mark(group, K.F, size, code, extra, o), shafts: (n, c) => paint.shafts(group, K.F, n, c), rope: (...a) => paint.rope(group, ...a), card: (...a) => paint.card(group, ...a), many: (...a) => paint.many(group, ...a),
@@ -70,7 +69,13 @@ export function createStage(env) {
       sculpt(draw, o) { const m = paint.sculpt(draw, o); group.add(m); return m; },
       person(id, more = {}) { const w = folk.get(id), p = person(group, { weapon: null, ...w?.look, ...more }); p.id = id; people.push(p); return p; },
       // a piece of the Stairwater kit (a lamp, a boat): comes when its file is here
-      piece(id, colors) { const h = new T.Group(); group.add(h); const wait = loadPiece(id, colors).then(p => { const m = p.make(); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.userData.painted = true; } }); h.add(m); h.info = p.info; h.ready = true; }).catch(e => { console.warn('Favor piece', id, e); h.ready = true; }); waits.push(wait); return h; },
+      piece(id, colors) { const h = new T.Group(); group.add(h); const wait = loadPiece(id, colors).then(p => { const m = p.make(); m.traverse(o => { if (o.isMesh) { o.castShadow = !/flower|leaf|glow/.test(o.material.name); o.frustumCulled = false; o.userData.painted = true; } }); h.add(m); h.info = p.info; h.ready = true; }).catch(e => { console.warn('Favor piece', id, e); h.ready = true; }); waits.push(wait); return h; },
+      // n copies of a piece in a handful of draws: place the stand-ins it gives back (position, rotation, scale, visible); .glow = light of its lantern (a Color)
+      pieces(id, n, colors) {
+        const list = Array.from({ length: n }, () => Object.assign(new T.Object3D(), { glow: new T.Color(1.3, 1.3, 1.3) })), parts = [], m = new T.Matrix4(), none = new T.Matrix4().makeScale(0, 0, 0), wait = { ready: false };
+        waits.push(loadPiece(id, colors).then(p => { const src = p.make(); src.updateMatrixWorld(true); src.traverse(o => { if (!o.isMesh) return; const lamp = o.material.name === 'glow', mat = lamp ? o.material.clone() : o.material; if (lamp) mat.color = new T.Color('#fff'); const i = new T.InstancedMesh(o.geometry, mat, n); i.castShadow = !/flower|leaf|glow/.test(o.material.name); i.frustumCulled = false; i.userData.painted = i.userData.shared = true; i.instanceMatrix.setUsage(T.DynamicDrawUsage); if (lamp) for (let k = 0; k < n; k++) i.setColorAt(k, list[k].glow); for (let k = 0; k < n; k++) i.setMatrixAt(k, none); group.add(i); parts.push({ i, at: o.matrixWorld.clone(), lamp }); }); wait.ready = true; }).catch(e => { console.warn('Favor piece', id, e); wait.ready = true; }));
+        crews.push(() => { const any = list.some(o => o.visible); for (const p of parts) { p.i.visible = any; if (!any) continue; list.forEach((o, k) => { if (o.visible) { o.updateMatrix(); m.multiplyMatrices(o.matrix, p.at); p.i.setMatrixAt(k, m); if (p.lamp) p.i.setColorAt(k, o.glow); } else p.i.setMatrixAt(k, none); }); p.i.instanceMatrix.needsUpdate = true; if (p.lamp) p.i.instanceColor.needsUpdate = true; } }); crews.at(-1).wait = wait; return list;
+      },
       dusk(k, list = []) { if (!K.mine) k *= .35; if (k * (K.fade ?? 1) >= want) { want = k * (K.fade ?? 1); spots = list.map(s => ({ ...s, x: s.x + group.position.x, z: s.z + group.position.z })); shade.value.set(...K.F.colors.dusk); } },
       say: (text, o) => say(K, text, o), hush: () => quiet(K),
       sfx(name, o) { if (!env.still) sound(name, { volume: K.mine ? 1 : .55, ...o }); },
@@ -79,8 +84,11 @@ export function createStage(env) {
       world(k, color, power = 1, dir = null) { world.k = Math.max(world.k, k * (K.mine ? 1 : .5)); world.color = color; world.power = power; world.dir = dir; },
       // where one of our heroes stands, in the group's own space
       hero() { const p = K.who?.position || player.position; return { x: p.x - group.position.x, z: p.z - group.position.z, y: p.y }; },
-      get ready() { return people.every(p => p.ready || p.build()) && [...group.children].every(o => o.ready !== false); }, clouds,
-      tick(dt) { for (const p of people) p.update(dt); for (const c of clouds) c.update(dt); },
+      get ready() { return crews.every(c => c.wait.ready) && people.every(p => p.ready || p.build()) && [...group.children].every(o => o.ready !== false); }, clouds,
+      tick(dt) { for (const p of people) p.update(dt); for (const c of crews) c();
+        // a soft round shadow under everybody: a body's real shadow costs as much as another body
+        if (people.length) { feet ??= paint.blots(group, people.length); let any = false; people.forEach((p, i) => { const on = p.g.visible && p.g.position.y > -.6; any ||= on; feet.set(i, p.g.position.x, p.g.position.z, on ? .62 * p.scale * (1 - Math.min(.5, Math.max(0, p.g.position.y) * .3)) : 0); }); feet.done(any); }
+        for (const c of clouds) c.update(dt); },
       clear() { for (const c of clouds) c.clear(); for (const p of people) { p.g.visible = false; p.pose({}); p.snap(); } K.fade = 1; },
     };
     kits.add(K); return K;

@@ -2,16 +2,15 @@
 import { back, bump, frac, hash, mix, out3, sat, seg, smooth } from '../paint.js';
 const N = 6, RING = 5.1, TAU = Math.PI * 2;
 export default K => {
-  const C = K.F.colors, T = K.T, lamps = [], spot = i => { const a = -.55 - i / N * TAU; return [Math.sin(a) * RING, Math.cos(a) * RING, a]; };
-  const pool = K.mark(8.6, `vec3 sum = vec3(0.); float cover = 0., w = tex(p * .045).r; for (int i = 0; i < 6; i++) { float q = -.55 - float(i) * 1.0471976; vec2 s = vec2(sin(q), cos(q)) * 4.35; float on = i < 3 ? (i == 0 ? L1.x : i == 1 ? L1.y : L1.z) : (i == 3 ? L2.x : i == 4 ? L2.y : L2.z);
+  const C = K.F.colors, T = K.T, lamps = K.pieces('street_lamp', N), spot = i => { const a = -.55 - i / N * TAU; return [Math.sin(a) * RING, Math.cos(a) * RING, a]; };
+  const pool = K.mark(8.6, `vec3 sum = vec3(0.); float cover = 0., w = tex(p * .045).r; float turnAt = fract((-.55 - a) / 6.2831853) * 6., first = floor(turnAt); for (int k = 0; k < 2; k++) { float i = mod(first + float(k), 6.), q = -.55 - i * 1.0471976; vec2 s = vec2(sin(q), cos(q)) * 4.35; float on = i < 2.5 ? (i < .5 ? L1.x : i < 1.5 ? L1.y : L1.z) : (i < 3.5 ? L2.x : i < 4.5 ? L2.y : L2.z);   // only the two lamps on either side of this spot
+     
       float d = length(p - s) + (w - .5) * .7, f = 1. - smoothstep(.2, 3.5, d); sum += (mainC * f * .24 + hot * f * f * f * .075) * on; cover += f * on * .07; }
     float line = band(r + (w - .5) * .25, edge, .07) * (.55 + .45 * sin(a * 24. + t * .7)) * all, in_ = (1. - smoothstep(edge - 1.6, edge + .1, r)) * all;
     float star = pow(max(0., cos(a * 3. + .15)), 40.) * (1. - smoothstep(0., edge, r)) * all;
     return vec4(sum + hot * line * .34 + mainC * in_ * .09 + hot * star * .07, cover * .5 + line * .1);`, { L1: [0, 0, 0], L2: [0, 0, 0], all: 0, edge: 6.2 });
   const cones = K.shafts(N, C.main), bits = K.dots(170), linnet = K.person('linnet', { scale: 1.26 }), pole = K.sculpt(s => { s.cyl('#7a4b3c', [0, .55, 0], .035, 2.5); s.ring('#f2c566', [0, 1.85, 0], .1, .025); s.cone(['#f2c566', '#fff0b8'], [0, 1.95, 0], .07, .18); s.ball('+#ffb347', [0, 2.1, 0], [.09, .17, .09]); }); linnet.carry(pole, 'R', [0, 0, 0]);
   const satchel = K.sculpt(s => { s.box(['#8a4a2c', '#c9764a'], [.3, 0, -.05], [.2, .32, .38]); s.box('#f2c566', [.41, .02, -.05], [.03, .07, .1]); s.ring('#7a4b3c', [0, .18, 0], .31, .03, [1.2, .3, 0]); }); linnet.carry(satchel, 'spine', [0, .02, 0]);
-  for (let i = 0; i < N; i++) { const h = K.piece('street_lamp'); lamps.push(h); }
-  Promise.all(K.waits).then(() => lamps.forEach(h => h.traverse(o => { if (o.isMesh && o.material.name === 'glow') { o.material = o.material.clone(); o.material.color = h.glow = new T.Color(.05, .04, .1); } })));
   let fx = {}, trail = 0; const V = new T.Vector3();
   // where she is on her round: past each lamp at its moment, too far, back to the one that sulks
   function run(t, B) {
@@ -32,7 +31,7 @@ export default K => {
         if (sulks && on < 0) { const f = t - B.lamps[i]; g = f > 0 && f < .5 ? (hash(Math.floor(f * 22)) > .5 ? .55 : .06) * (1 - f / .5) : 0; if (f > 0 && !fx.fizz) { fx.fizz = 1; K.sfx('fizz'); for (let n = 0; n < 5; n++) bits.add({ at: [x * .9, 2.6, z * .9], v: [K.rand() - .5, 1, 0], life: .7, wait: n * .07, size: [.25, .6], color: [.3, .3, .36], shape: 'puff', alpha: .7 }); } }
         const out = seg(t, off + i * .09, off + .22 + i * .09); g *= 1 - out; if (out > 0 && !fx['o' + i]) { fx['o' + i] = 1; K.sfx('lampOut', { n: i }); }
         if (on > 0 && !fx['l' + i]) { fx['l' + i] = 1; K.sfx(sulks ? 'allLit' : 'lit', { n: i }); const p = [x * .86, 2.7, z * .86]; for (let n = 0; n < 12; n++) { const q = n / 12 * TAU; bits.add({ at: p, v: [Math.sin(q) * 3.4, Math.cos(q) * 3.4, .6], drag: 4, life: .5, size: [.34, .1], color: C.hot, c2: C.main, shape: 'star', glow: .8, spin: 5 }); } bits.add({ at: p, life: .4, size: [1, 5 * (sulks ? 1.5 : 1)], color: C.main, shape: 'glow', glow: 1, alpha: .7 * K.soft }); if (!sulks) K.feel({ light: 28, color: '#ffb45a' }, x * .8, z * .8); }
-        lit[i] = g; h.glow?.setRGB(mix(.05, 1.55, sat(g)), mix(.04, 1.1, sat(g)), mix(.1, .62, sat(g)));
+        lit[i] = g; h.glow.setRGB(mix(.05, 1.55, sat(g)), mix(.04, 1.1, sat(g)), mix(.1, .62, sat(g)));
         cones.set(i, x * .86, z * .86, 2.05, 2.85, sat(g) * .7);
         if (g > .6 && hash(i * 7 + Math.floor(t * 3)) > .9 && Math.floor(t * 3) !== fx['m' + i]) { fx['m' + i] = Math.floor(t * 3); bits.add({ at: [x * .86 + (K.rand() - .5) * 1.6, .8 + K.rand() * 1.6, z * .86 + (K.rand() - .5) * 1.6], v: [0, .25, 0], sway: 1.4, life: 2.2, size: .13, color: C.hot, shape: 'glow', glow: .9 }); }   // moths and dust
       });

@@ -28,9 +28,9 @@ export function createFavors(game) {
   const guest = () => !!coop.guest, p0 = new T.Vector3();
   // the nearest floor on the way from here to there
   function floor(x, z, fx, fz) { for (let k = 1; k >= 0; k -= .1) { const p = { x: fx + (x - fx) * k, z: fz + (z - fz) * k }; collide(p, .45); if (walkable(p.x, p.z)) return p; } return { x: fx, z: fz }; }
-  const env = { scene, camera, player, enemies, st, damageEnemy, guest, raise, groundY, floor, clearAim: game.clearAim, impact: (s, at) => game.visuals?.impact(s, at), pixels: () => renderer.domElement.height, still: game.still, endure, standUp };
+  const env = { ZONE, painted: game.painted, scene, camera, player, enemies, st, damageEnemy, guest, raise, groundY, floor, clearAim: game.clearAim, impact: (s, at) => game.visuals?.impact(s, at), pixels: () => renderer.domElement.height, still: game.still, endure, standUp };
   const sway = createSway(env), stage = createStage(env), clock = R.createClock(), shows = new Map(), runs = [];
-  let warmFrames = 0, look = 0, who = null, sig = '', safe = 0, down = null, newsT = 1.5;
+  let runId = null, look = 0, who = null, sig = '', safe = 0, down = null, newsT = 1.5;
 
   // ---------- the pictures: loaded and built when a favor is taken along, drawn once far under the floor, then kept ----------
   function ready(id, friend) {
@@ -84,7 +84,11 @@ export function createFavors(game) {
   // Not Tonight: he fell. The world waits, the boat comes, he stands up.
   function rescue(id, live) { const h = hero(), F = R.favorOf(h, id, now()); clock.used(h, id); G.saveSoon = true; const p = player.position; down = { live, rot: player.rotation.y, t: 0 }; const m = R.callOf(F, p.x, p.z, player.rotation.y, st.dmg, Math.floor(Math.random() * 997)); if (coop.on) coop.tell('favor', m); if (!begin(m, true)) { down = null; if (live) { st.invuln = 1; safe = 1; st.hp = Math.round(st.maxHp * F.power.health); } return false; } if (!live) { const el = document.getElementById('dead'); if (el) el.style.display = 'none'; } sway.clear(); return true; }
   function standUp(health, seconds) { st.dead = false; st.hp = Math.max(st.hp, Math.round(st.maxHp * health)); st.invuln = seconds; safe = seconds; if (G.run) G.run.died = false; down = down && { ...down, up: 0 }; G.moving = false; st.target = null; const el = document.getElementById('dead'); if (el) el.style.display = 'none'; }
-  function lying(dt) { if (!down) return; const r = player.rotation; if (down.up === undefined) { down.t += dt; const k = Math.min(1, down.t / .4); r.set(-1.35 * k * k, down.rot, 0); if (down.live) { st.frozen = .2; } } else { down.up += dt; const k = Math.min(1, down.up / .35); r.set(-1.35 * (1 - k) ** 2, down.rot, 0); if (k >= 1) { r.x = 0; down = null; } } }
+  // he lies on his side, the way a downed friend does in co-op (js/coop/friendView.js)
+  function lying(dt) {
+    if (!down) return; const p = player.position; let k; if (down.up === undefined) { down.t += dt; k = Math.min(1, down.t / .4) ** 2; if (down.live) st.frozen = .2; } else { down.up += dt; k = (1 - Math.min(1, down.up / .35)) ** 2; }
+    player.rotation.set(-1.57 * k, down.rot * (1 - k), 1.2 * k); p.y = groundY(p.x, p.z) + .2 * k; if (down.up >= .35) { player.rotation.set(0, down.rot, 0); down = null; }
+  }
 
   // ---------- co-op: hear the friend ----------
   if (coop.on) { const hear = m => { ready(m.id, true); begin(m, false); }, bring = l => { for (const id of l) if (FAVORS[id]) ready(id, true); }; for (const t of [game.HOST_HEARS, game.GUEST_HEARS]) if (t) { t.favor = hear; t.favors = bring; } }
@@ -106,6 +110,7 @@ export function createFavors(game) {
     // where = 'warm' while the loading screen is up
     update(dt) {
       const h = hero(); if (h !== who || (look -= dt) <= 0) { look = .5; check(h); } if (!h || !shows.size && !runs.length) return; if (shows.size) warm();
+      if (G.run && G.run.id !== runId) { runId = G.run.id; api.reset(); }   // a new run, or this one from the start
       const going = G.running && !G.paused, asleep = st.dead && !coop.on, w = R.worn(h, now());
       if (safe > 0 && going) { safe -= dt; if (safe <= 0) { safe = 0; st.invuln = 0; } }
       // fell: does somebody say no?

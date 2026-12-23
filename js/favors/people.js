@@ -17,7 +17,7 @@ export function person(group, look) {
   function build() {
     if (mdl) return true; const def = MODELS[key]; needModel(key); if (!def?.ready || hero && !dyeReady(key)) return false;
     if (hero) markHead(def); mdl = spawnModel(key, look.tint); if (!mdl) return false; const map = hero && dyeMap(key);
-    mdl.body.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (hero && o.isSkinnedMesh && !o.userData.ol) o.material = lookMaterial(o.material, look, map); if (o.isBone) for (const k in FIND) if (!bone[k] && FIND[k].test(o.name)) bone[k] = o; });
+    mdl.body.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } if (hero && o.isSkinnedMesh && !o.userData.ol) o.material = lookMaterial(o.material, look, map); if (o.isBone) for (const k in FIND) if (!bone[k] && FIND[k].test(o.name)) bone[k] = o; });
     mdl.mixer.stopAllAction(); mdl.body.scale.setScalar(scale); g.add(mdl.body); play(want, rate, true); return true;
   }
   function play(name, speed = 1, force) {

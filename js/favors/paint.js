@@ -3,7 +3,6 @@
 // Colors are screen colors (0 to 1, a little over 1 = the bloom catches it).
 import * as T from 'three';
 import { OL_WIDTH, OUTLINE_COL, outline, toonRamp } from '../core.js';
-import { GLOW } from '../fx/ultimateShaders.js';
 import { brush } from '../graphics/brush.js';
 
 export const sat = x => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k;
@@ -15,6 +14,12 @@ const V3 = c => c?.isColor ? new T.Vector3(c.r, c.g, c.b) : typeof c === 'string
 export const vec = V3;
 const ONTOP = { transparent: true, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, side: T.DoubleSide };
 
+// Places with a painted look draw in screen colors, the others in plain light (js/graphics/post.js). Known once, so no pixel has to ask.
+export const screenColors = { value: 1 };
+export const GLOW = `uniform float t, power, tfScreen; uniform vec3 mainC, hot, dark; uniform sampler2D ink;
+ vec4 show(vec4 c){ if (tfScreen > .5) return c; return vec4(pow(max(c.rgb, 0.), vec3(2.2)) * 1.25, 1. - pow(1. - clamp(c.a, 0., 1.), 2.2)); }
+ float ease3(float x){ x = 1. - clamp(x, 0., 1.); return 1. - x * x * x; } float band(float x, float at, float w){ x = (x - at) / w; return exp(-x * x); }
+`;
 // ---------- floor pictures ----------
 // code = the inside of `vec4 draw()`: p = meters from the middle, r = distance, a = angle, t = seconds. Gives back light (rgb) and cover (a).
 const TOOLS = `varying vec2 p; float r, a;
@@ -28,9 +33,9 @@ const TOOLS = `varying vec2 p; float r, a;
 const uni = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: Array.isArray(v) && typeof v[0] === 'number' && v.length === 3 || typeof v === 'string' ? V3(v) : v }]));
 const kind = v => v?.isTexture ? 'sampler2D' : typeof v === 'number' ? 'float' : v?.isVector2 ? 'vec2' : v?.isVector4 ? 'vec4' : 'vec3';
 export function mark(group, F, size, code, extra = {}, { y = .085, order = 2.3 } = {}) {
-  const u = { t: { value: 0 }, power: { value: 1 }, ink: { value: brush() }, mainC: { value: V3(F.colors.main) }, hot: { value: V3(F.colors.hot) }, dark: { value: V3(F.colors.dark) }, size: { value: size }, ...uni(extra) };
+  const u = { tfScreen: screenColors, t: { value: 0 }, power: { value: 1 }, ink: { value: brush() }, mainC: { value: V3(F.colors.main) }, hot: { value: V3(F.colors.hot) }, dark: { value: V3(F.colors.dark) }, size: { value: size }, ...uni(extra) };
   const names = Object.keys(extra).map(k => `uniform ${kind(u[k].value)} ${k};`).join('');
-  const m = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ ...ONTOP, uniforms: u,
+  const m = new T.Mesh(new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new T.ShaderMaterial({ ...ONTOP, uniforms: u,
     vertexShader: 'uniform float size; varying vec2 p; void main(){ p = position.xz * size; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.x * size, position.y, position.z * size, 1.); }',
     fragmentShader: GLOW + 'uniform float size;' + names + TOOLS + `vec4 draw(){ ${code} } void main(){ r = length(p); a = atan(p.x, p.y); if (r > size) discard; vec4 c = draw(); if (c.a + c.r + c.g + c.b < .004) discard; gl_FragColor = show(vec4(c.rgb, clamp(c.a, 0., 1.)) * power); }` }));
   m.frustumCulled = false; m.renderOrder = order; m.position.y = y; m.material.polygonOffset = true; m.material.polygonOffsetFactor = m.material.polygonOffsetUnits = -4; m.userData.painted = true;
@@ -41,7 +46,7 @@ export function mark(group, F, size, code, extra = {}, { y = .085, order = 2.3 }
 // set(i, x, z, bottom radius, top height, strength 0-1, top radius share)
 export function shafts(group, F, n, color = F.colors.main) {
   const geo = new T.CylinderGeometry(.16, 1, 1, 28, 1, true).translate(0, .5, 0), pow = new T.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(T.DynamicDrawUsage); geo.setAttribute('pow', pow);
-  const u = { t: { value: 0 }, power: { value: 1 }, ink: { value: brush() }, mainC: { value: V3(color) }, hot: { value: V3(F.colors.hot) }, dark: { value: new T.Vector3() } };
+  const u = { tfScreen: screenColors, t: { value: 0 }, power: { value: 1 }, ink: { value: brush() }, mainC: { value: V3(color) }, hot: { value: V3(F.colors.hot) }, dark: { value: new T.Vector3() } };
   const m = new T.InstancedMesh(geo, new T.ShaderMaterial({ ...ONTOP, side: T.FrontSide, uniforms: u,
     vertexShader: 'attribute float pow; varying float up, edge, k; varying vec2 q; void main(){ up = position.y; q = uv; k = pow; vec4 v = modelViewMatrix * instanceMatrix * vec4(position, 1.); vec3 n = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * vec3(normal.x, 0., normal.z)); edge = abs(dot(n, normalize(-v.xyz))); gl_Position = projectionMatrix * v; }',
     fragmentShader: GLOW + 'varying float up, edge, k; varying vec2 q; void main(){ if (k < .004) discard; float dust = texture2D(ink, vec2(q.x * 2., up * .35 - t * .05)).r; float v = smoothstep(.0, .75, edge) * (.16 + .84 * pow(up, 1.6)) * (1. - smoothstep(.72, .99, up)) * (.55 + .8 * dust) * k; gl_FragColor = show(vec4(mix(mainC, hot, up * up) * v * .42 * power, v * .05 * power)); }' }), n);
@@ -79,7 +84,7 @@ function pictures() {
 export const screen = { value: 720 };   // height of the picture in pixels (js/favors/show.js keeps it right)
 export function dots(group, most, order = 4) {
   const geo = new T.BufferGeometry(), A = {}; for (const [k, n] of [['position', 3], ['tone', 4], ['look', 4]]) geo.setAttribute(k, A[k] = new T.BufferAttribute(new Float32Array(most * n), n).setUsage(T.DynamicDrawUsage));
-  const m = new T.Points(geo, new T.ShaderMaterial({ ...ONTOP, uniforms: { map: { value: pictures() }, px: screen, t: { value: 0 }, power: { value: 1 }, ink: { value: null }, mainC: { value: new T.Vector3() }, hot: { value: new T.Vector3() }, dark: { value: new T.Vector3() } },
+  const m = new T.Points(geo, new T.ShaderMaterial({ ...ONTOP, uniforms: { tfScreen: screenColors, map: { value: pictures() }, px: screen, t: { value: 0 }, power: { value: 1 }, ink: { value: null }, mainC: { value: new T.Vector3() }, hot: { value: new T.Vector3() }, dark: { value: new T.Vector3() } },
     vertexShader: 'attribute vec4 tone, look; uniform float px; varying vec4 c; varying vec3 l; void main(){ c = tone; l = look.yzw; vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; gl_PointSize = look.x * px * .5 * projectionMatrix[1][1] / max(.1, -v.z); }',
     fragmentShader: GLOW + 'uniform sampler2D map; varying vec4 c; varying vec3 l; void main(){ vec2 q = gl_PointCoord - .5; float s = sin(l.y), k = cos(l.y); q = vec2(k * q.x + s * q.y, -s * q.x + k * q.y); if (max(abs(q.x), abs(q.y)) > .495) discard; float i = floor(l.x + .5); vec4 m = texture2D(map, (vec2(mod(i, 4.), floor(i / 4.)) + q + .5) / 4.); float al = m.a * c.a; if (al < .01) discard; gl_FragColor = show(vec4(c.rgb * m.r * al, al * (1. - l.z))); }' }));
   m.frustumCulled = false; m.renderOrder = order; group.add(m); geo.setDrawRange(0, 0);
@@ -125,7 +130,7 @@ export function sculptGeo(draw) {
     const flip = M.determinant() < 0; for (let j = 0; j < P.count; j++) { const i = flip && j % 3 ? j + (j % 3 === 1 ? 1 : -1) : j, k = smooth((P.getY(i) - min.y) / (max.y - min.y || 1)); vA.fromBufferAttribute(P, i).applyMatrix4(M); D.p.push(vA.x, vA.y, vA.z); vA.fromBufferAttribute(Q, i).applyMatrix3(NM).normalize(); D.n.push(vA.x, vA.y, vA.z); D.c.push(mix(cA.r, cB.r, k), mix(cA.g, cB.g, k), mix(cA.b, cB.b, k)); }
   }
   const s = { put,
-    ball: (c, at, size, turn, d = 3) => put(new T.IcosahedronGeometry(1, d), c, at, size, turn),
+    ball: (c, at, size, turn, d = Math.max(...[].concat(size)) < .1 ? 1 : Math.max(...[].concat(size)) < .5 ? 2 : 3) => put(new T.IcosahedronGeometry(1, d), c, at, size, turn),
     box: (c, at, size, turn, r = .12) => put(rounded(size, r), c, at, 1, turn),
     cyl: (c, at, r, h, turn, top = r, n = 16) => put(new T.CylinderGeometry(top, r, h, n), c, at, 1, turn),
     cone: (c, at, r, h, turn, n = 12) => put(new T.ConeGeometry(r, h, n), c, at, 1, turn),
@@ -154,8 +159,15 @@ export function sculpt(draw, { line = .022, shadow = true } = {}) {
 }
 // Many copies of one sculpture, with the ink line (sixty strangers).
 const inkInst = new T.ShaderMaterial({ side: T.BackSide, uniforms: { col: { value: OUTLINE_COL }, olW: OL_WIDTH }, vertexShader: 'uniform float olW; void main(){ vec3 n = normalize(mat3(instanceMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4((instanceMatrix * vec4(position, 1.)).xyz + n * .022, 1.); }', fragmentShader: 'uniform vec3 col; void main(){ gl_FragColor = vec4(col, 1.); }' });
-export function many(group, geo, n, ink = true) { const m = new T.InstancedMesh(geo, softMat, n), all = [m]; m.castShadow = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage); for (let i = 0; i < n; i++) m.setColorAt(i, cA.set('#fff')); if (ink) { const o = new T.InstancedMesh(geo, inkInst, n); o.instanceMatrix = m.instanceMatrix; all.push(o); } for (const o of all) { o.frustumCulled = false; o.userData.painted = o.userData.shared = true; group.add(o); } const p = new T.Object3D();
+export function many(group, geo, n, ink = true, shadow = true) { const m = new T.InstancedMesh(geo, softMat, n), all = [m]; m.castShadow = shadow; m.instanceMatrix.setUsage(T.DynamicDrawUsage); for (let i = 0; i < n; i++) m.setColorAt(i, cA.set('#fff')); if (ink) { const o = new T.InstancedMesh(geo, inkInst, n); o.instanceMatrix = m.instanceMatrix; all.push(o); } for (const o of all) { o.frustumCulled = false; o.userData.painted = o.userData.shared = true; group.add(o); } const p = new T.Object3D();
   return { mesh: m, all, show(on) { for (const o of all) o.visible = on; }, place(i, f) { p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.setScalar(1); f(p, i); p.updateMatrix(); m.setMatrixAt(i, p.matrix); }, done() { m.instanceMatrix.needsUpdate = true; } }; }
+// One soft round shadow under each of n things, all in one draw. set(i, x, z, r)
+let blotMap = null; const flatQ = new T.Quaternion(), at3 = new T.Vector3(), sz3 = new T.Vector3();
+export function blots(group, n) {
+  blotMap ??= picture(64, (g, S) => { const q = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.55, 'rgba(255,255,255,.7)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, S, S); });
+  const m = new T.InstancedMesh(new T.CircleGeometry(1, 12).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: blotMap, color: '#0a0620', transparent: true, depthWrite: false, opacity: .62, toneMapped: false }), n); m.frustumCulled = false; m.renderOrder = 2.5; m.userData.painted = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage); group.add(m);
+  return { mesh: m, set(i, x, z, r) { m.setMatrixAt(i, M.compose(at3.set(x, .1, z), flatQ, sz3.set(r, 1, r * .8))); }, done(on) { m.visible = on; m.instanceMatrix.needsUpdate = true; } };
+}
 // A picture on a card.
 export function card(group, w, h, px, draw, { order = 3, lit = false } = {}) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); draw(c.getContext('2d'), c.width, c.height); const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; const m = new T.Mesh(new T.PlaneGeometry(w, h, 6, 6), lit ? new T.MeshBasicMaterial({ map, transparent: true, side: T.DoubleSide, toneMapped: false }) : new T.MeshToonMaterial({ map, transparent: true, alphaTest: .4, side: T.DoubleSide, gradientMap: toonRamp, emissiveMap: map, emissive: '#5a5a5a' })); m.renderOrder = order; m.userData.painted = true; m.frustumCulled = false; group.add(m); return m; }
 export const picture = (px, draw) => { const c = document.createElement('canvas'); c.width = c.height = px; draw(c.getContext('2d'), px); const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.anisotropy = 4; return t; };

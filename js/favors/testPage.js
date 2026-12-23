@@ -33,13 +33,13 @@ function step(dt) {
 }
 const lens = impactCamera(scene, player), G = { running: true, paused: false, quickHero: true, hero: { name: 'Tester', story: { picks: {} }, playTime: 0, guilds: {} }, wards: {}, run: {}, saveSoon: false }; let shake = 0;
 const toast = t => { document.getElementById('toast').textContent = t; };
-const favors = createFavors({ G, st, player, enemies, toast, PARAMS: q, IS_TOWN: false, ZONE: { id: 'test' }, groundY: () => 0, collide() {}, walkable: () => true, still: q.has('hold'), num() {}, visuals: { impact(s, at) { shake = Math.max(shake, graphics.reduceShake ? 0 : s.shake); lens.impact(s, at); } },
+const favors = createFavors({ G, st, player, enemies, toast, PARAMS: q, IS_TOWN: false, ZONE: { id: 'test' }, groundY: () => 0, collide() {}, walkable: () => true, still: q.has('hold'), painted: !!look, num() {}, visuals: { impact(s, at) { shake = Math.max(shake, graphics.reduceShake ? 0 : s.shake); lens.impact(s, at); } },
   damageEnemy(e, d, from, push, stun) { e.hp -= d; e.stun = Math.max(e.stun, stun || 0); if (from && push) e.kb.add(new T.Vector3(e.g.position.x - from.x, 0, e.g.position.z - from.z).normalize().multiplyScalar(push)); return true; } });
 RULES.freshAfter = 0; const composer = gamePost(renderer, scene, camera, look); composer.setSize(innerWidth, innerHeight); if (look) { scene.fog = null; actorLight(look, true); }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });
 camera.position.set(0, 12.5 * zoom, 9.5 * zoom); const off = new T.Vector3(0, 12.5 * zoom, 9.5 * zoom), pos = new T.Vector3();
 let since = 99, called = null;
-function again() { favors.reset(); dummies(); favors.clock.clear(); G.hero.favors.rest = {}; player.position.set(0, 0, 0); player.rotation.set(0, .3, 0); st.hp = 300; if (id === 'notTonight') { st.dead = true; } else favors.call(0); since = 0; called = favors.runs[0]; }
+function again() { favors.reset(); dummies(); favors.clock.clear(); G.hero.favors.rest = {}; player.position.set(0, 0, 0); player.rotation.set(0, .3, 0); st.hp = 300; if (id === 'notTonight') { st.dead = true; st.hp = 0; } else favors.call(0); since = 0; called = favors.runs[0]; }
 function frame(dt, draw = true) {
   G.hero.playTime += dt; step(dt); hero.update(dt); since += dt; if (st.dead || st.hp < st.maxHp) st.hp = Math.min(st.maxHp, st.hp + (st.dead ? 0 : 20 * dt));
   camera.position.lerp(pos.copy(player.position).setY(0).add(off), 1 - Math.exp(-dt * 6)); camera.lookAt(camera.position.x, camera.position.y - off.y + 1, camera.position.z - off.z); if (shake > 0) { camera.position.x += (Math.random() - .5) * shake * .5; camera.position.y += (Math.random() - .5) * shake * .5; shake = Math.max(0, shake - dt * 1.5); } camera.updateMatrixWorld();
@@ -47,6 +47,16 @@ function frame(dt, draw = true) {
 }
 const okay = () => KINDS.every(k => MODELS[k[1]].ready || MODELS[k[1]].failed) && hero.ready && favors.shows.get(id)?.state === 'ready';
 globalThis.tfFav = { favors, enemies, st, player, renderer, get ready() { return okay(); }, again, frame, get t() { return since; },
-  to(t, dt = 1 / 30) { while (since < t - 1e-6) { const d = Math.min(dt, t - since); frame(d, false); } composer.render(); return since; },
+  to(t, dt = 1 / 30) { while (since < t - 1e-6) { const d = Math.min(dt, t - since); frame(d, false); } composer.render(); this.dark = undefined; return since; },
+  // n whole frames with the favor's picture (on) or without it, for tools that count processor time from outside
+  many(n, on) { const gl = renderer.getContext(), px = new Uint8Array(4), K = favors.runs[0].s.K, sheet = scene.children.find(o => o.renderOrder === 2.1 && o.isMesh && !o.material.depthTest), dark = this.dark ??= sheet.visible; K.group.visible = on; sheet.visible = on && dark; for (let i = 0; i < n; i++) { composer.render(); gl.readPixels(0, 0, 1, 1, 6408, 5121, px); } K.group.visible = true; sheet.visible = dark; return [renderer.info.render.calls]; },
+  // What the picture alone costs, in milliseconds: only the favor is drawn (shadows too), and an empty scene is taken off. The quietest of n tries,
+  // because other jobs on the machine only ever make it slower. parts = each piece by itself.
+  cost(n = 14, parts = false) {
+    const gl = renderer.getContext(), px = new Uint8Array(4), K = favors.runs[0]?.s.K; if (!K) return null; const was = scene.children.map(o => [o, o.visible]), draw = () => { const t0 = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, 6408, 5121, px); return performance.now() - t0; }, best = () => { let b = 1e9; for (let i = 0; i < n; i++) b = Math.min(b, draw()); return b; };
+    const sheet = scene.children.find(o => o.renderOrder === 2.1 && o.isMesh && !o.material.depthTest), dark = sheet?.visible; for (const [o] of was) o.visible = o.isLight || false; const none = best(); K.group.visible = true; if (sheet) sheet.visible = dark; const all = best(), r = { ms: +(all - none).toFixed(1), draws: renderer.info.render.calls, tris: renderer.info.render.triangles };
+    if (parts) { if (sheet) sheet.visible = false; const kids = K.group.children.filter(o => o.visible); for (const o of kids) o.visible = false; if (sheet) { sheet.visible = dark; r.sheet = +(best() - none).toFixed(1); sheet.visible = false; } kids.forEach((o, i) => { o.visible = true; r[(o.isPoints ? 'dots' : o.isInstancedMesh ? 'many' + o.count : o.material?.uniforms?.size ? 'mark' : o.info ? 'piece' : o.children.some(c => c.userData.modelKey) ? 'person' : 'thing') + i] = +(best() - none).toFixed(1); o.visible = false; }); for (const o of kids) o.visible = true; }
+    for (const [o, v] of was) o.visible = v; return r;
+  },
   time(n = 6) { const a = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); composer.render(); renderer.getContext().finish(); const px = new Uint8Array(4); renderer.getContext().readPixels(0, 0, 1, 1, 6408, 5121, px); a.push(performance.now() - t0); } return a.sort((x, y) => x - y)[n >> 1]; } };
 const clock = new T.Clock(); (function loop() { const dt = Math.min(.05, clock.getDelta()); if (!q.has('hold') || !okay()) { frame(dt); if (okay() && !q.has('hold') && since > (called?.f.seconds || 3) + 2) again(); } requestAnimationFrame(loop); })();
