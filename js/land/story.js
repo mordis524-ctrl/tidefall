@@ -22,8 +22,8 @@ import {newOnStall} from '../smith/stallRules.js';
 import {hasNews} from '../smith/smithRules.js';
 
 // What each land has to tell. Loaded only when somebody goes there.
-const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js'),import('../data/petHandlers.js')/* PET BATTLES */,import('../data/land/redmoonShots.js')])
-  .then(([q,p,d,f,n,t,h,c])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople(),...h.PEOPLE];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...n.placed(q.SCENES),...t.SCENES,...h.SCENES],dress:{...d.DRESS,...t.DRESS,...h.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,shots:c.SHOTS,look:'redmoon'};})};
+const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js'),import('../data/petHandlers.js')/* PET BATTLES */,import('../data/land/redmoonShots.js'),import('../data/ring/words.js')])
+  .then(([q,p,d,f,n,t,h,c,w])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople(),...h.PEOPLE,...w.ringPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...n.placed(q.SCENES),...t.SCENES,...h.SCENES,...w.SCENES],dress:{...d.DRESS,...t.DRESS,...h.DRESS,...w.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,shots:c.SHOTS,look:'redmoon'};})};
 export const tells=id=>TOLD[id]?.()||null;
 
 export function createStory(env,land,H,views,told,rooms=null){
@@ -137,7 +137,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   return {
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
-    get quests(){return quests;},set guests(g){guests=g;},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,inRoom,
+    get quests(){return quests;},set guests(g){const a=guests;guests=!a||!g?g:{greet:(p,x)=>a.greet?.(p,x)||g.greet?.(p,x)||null,away:p=>!!(a.away?.(p)||g.away?.(p)),seat:()=>a.seat?.()||g.seat?.()||0,hear(e){a.hear?.(e);g.hear?.(e);},pose:()=>a.pose?.()||g.pose?.()||null};/* the Tower and the Big Ring, side by side */},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,inRoom,
     reset(){if(!G.hero)return;duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
     update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(dt);follow(dt);bump();crowd(dt);},
     // the camera while people talk (land.js puts it back after the picture)
@@ -151,7 +151,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       cam.updateMatrixWorld();
       quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
-      const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':seat?'sit':quests.talking&&/^down\.(count|six|legs|ceiling|nine)$/.test(quests.talk.state?.scene||'')?'floor':null,dt,seat);
+      const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':guests?.pose?.()||(seat?'sit':quests.talking&&/^down\.(count|six|legs|ceiling|nine)$/.test(quests.talk.state?.scene||'')?'floor':null),dt,seat);
     },
     clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),

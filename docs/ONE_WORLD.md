@@ -52,6 +52,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 | Guilds and factions (G) | Redmoon | Not mentioned before |
 | People who owe you one (C and V) | Redmoon, with the first person you help there | Works in older lands afterward |
 | Fair Chance and its games | Redmoon | Not in Applebell |
+| The Big Ring below the Count House, its rules and songs | Redmoon | Its own; later lands may have a champion who asks for you |
 | Rope and hooks | Just for Now, under Stairwater | Its own |
 
 Add a row before you build something new.
