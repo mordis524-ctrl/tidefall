@@ -154,7 +154,7 @@ export const SCENES=[
    choices:[
     {text:'“…out.”',to:'svt.lulllast.in'}]},
   {id:'svt.lulllast.in',lines:[
-    {who:'lull',text:'There are armchairs. Nobody in there will ask you if you’re all right. The boy’s been coming on Thursdays. He doesn’t say much. He’s fixed the'},
+    {who:'lull',text:'There are armchairs. Nobody in there will ask you if you’re all right. The boy’s been coming on Fridays. He doesn’t say much. He’s fixed the'},
     {who:null,text:'“…chairs,” you say. From inside, very faintly, there’s a smell of vanilla, and glue.'},
     {who:'lull',text:'Come'}],
    choices:[
