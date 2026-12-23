@@ -55,7 +55,7 @@ export const SCENES=[
    choices:[
     {text:'Whose names?',to:'wind.names'}]},
   {id:'wind.names',lines:[
-    {who:'rowan',text:'She didn’t say. I remember a few. There was a Rowan in it. That’s who I’m called after.'}]},
+    {who:'rowan',text:'She didn’t say. I remember a few. There was a Rowan in it. That’s who I’m named for.'}]},
 
   {id:'wind.book',lines:[
     {who:null,text:'Ines is in the back, looking for the good cups. The book is open on the table. Wind. Wind. Wind. Wind.'}],

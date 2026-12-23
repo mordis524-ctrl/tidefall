@@ -128,5 +128,14 @@ export const MORE=[
   {id:'tobb',name:'Tobb',job:'Ten years old',at:AT.moorWindow,face:.1,head:2.2,when:{not:{quest:['redmoon.smallForHisAge','send']}},look:{model:null,body:'giantAtWindow'},
     voice:{pitch:74,sway:.2,pace:5.4,size:1.9,breath:.24,buzz:'round',bounce:.08},lines:[
       {id:'tobb.truth',once:true,weight:2,when:pick('redmoon.tobb','truth'),text:'I can see your boat from here! There’s a man in it! He’s fishing! He hasn’t caught ANYTHING!'},
-      {id:'tobb.a',text:'Shh. She’s doing the knee.'}]}
+      {id:'tobb.a',text:'Shh. She’s doing the knee.'}]},
+  {id:'ewan',name:'Ewan Marsh',job:'Six sheep. Six hats',at:AT.moorGate,face:.3,look:{model:'heroM',hair:'#d8d2c6',dye:{main:'bark',trim:'snow',metal:'slate'},scale:1.18,prop:'sheepInHats'},
+    voice:{pitch:122,sway:.12,pace:5.6,size:1.14,breath:.26,buzz:'reed',bounce:.04},lines:[
+      {id:'ewan.told',once:true,weight:2,when:{...pick('redmoon.ewan','told'),...end('redmoon.moor')},text:'I go up on Sundays. I stand at the end. He gets to me, and he says it, and he’s fine till morning. He doesn’t know who I am. I’m only the right number.'},
+      {id:'ewan.saw',once:true,weight:2,when:{...pick('redmoon.ewan','saw'),...end('redmoon.moor')},text:'I took the blanket back to him. He looked at it for the longest time. Then he took his coat off and put it on ME. I had to be dug out.'},
+      {id:'ewan.kept',once:true,weight:2,when:{...pick('redmoon.ewan','kept'),...end('redmoon.moor')},text:'Did he say anything? Up there? Anything about… no. You’d have told me. You’ve got an honest sort of face.'},
+      {id:'ewan.boss',when:{level:35},text:'If you’re going up there to fight him, I won’t stop you. But let him finish the count first. He gets so near.'},
+      {id:'ewan.a',text:'That one’s Margaret. She’d like to eat your sleeve. It isn’t personal.'}]},
+  {id:'shepherd',name:'The Shepherd of No Sheep',job:'Counting',at:[-70,-146],face:0,head:6,when:{quest:['redmoon.moor','pasture']},look:{model:null,body:'shepherdOfNoSheep'},
+    voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]}
 ];

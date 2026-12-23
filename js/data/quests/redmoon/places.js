@@ -61,6 +61,9 @@ export const AT={
   tollHouse:[141,-11.6],  // Ines Calloway, at the far end of the aqueduct
   tollTable:[138,-11.4],  // her book
   eastFarm:[150,36],      // Wren and her grandfather, on their wall
+  moorGate:[-33,-77],     // Ewan Marsh, a stool and six sheep in hats
+  quietPasture:[-70,-130], // the edge of the Shepherd's pasture
+  baldTor:[72,-146.5],    // the highest point: both ends of the rope
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };
