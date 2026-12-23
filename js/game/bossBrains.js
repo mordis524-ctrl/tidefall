@@ -7,9 +7,13 @@ import { createDrownedCaptain } from '../boss/drownedCaptain.js';
 import { captainProps } from '../boss/captainProps.js';
 import { createForgeTyrant } from '../boss/forgeTyrant.js';
 import { forgeFloor } from '../boss/forgeProps.js';
+import { createTollkeeper } from '../boss/tollkeeper.js';
+import { tollProps } from '../boss/tollProps.js';
+import { tollSkin } from '../fx/tollSkin.js';
+import { TOLL_ROOM } from '../data/tollkeeper.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
-import { ZONE, circles, collide, edgeDist, groundY, walkable } from '../world.js';
+import { ZONE, circles, collide, edgeDist, floorY, groundY, raised, walkable } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { NEW } from '../data/newLooks.js';
 import { G, seenBy, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
@@ -47,6 +51,19 @@ export const BRAINS = { iceTroll: createIceGiant({
     summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
     aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
     tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
+  }),
+  tollkeeper: createTollkeeper({
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin,
+    looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
+    props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    pull:(dx,dz)=>{if(st.dead)return;const pp=player.position,q={x:pp.x+dx,z:pp.z+dz};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}},
+    hold:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;st.frozen=Math.max(st.frozen||0,sec);G.moving=false;},
+    burst:(x,y,z,n)=>{burst(x,y,z,new THREE.Color(1.1,.85,.4),n);burst(x,y,z,new THREE.Color(.45,1.4,1.3),n);},   // bronze and light fly off his bell
+    coin:()=>!!G.run?.coin,   // a coin was left in the stone hand on the way here: he bows first
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
   emberTyrant: createForgeTyrant({
     player, st, sfx, banner, toast, groundY, rand:R,

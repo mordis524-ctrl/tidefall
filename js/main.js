@@ -6,5 +6,6 @@ await (await import('./lock.js')).door();   // LOCK: the password, before anythi
 if(new URLSearchParams(location.search).has('coop'))await (await import('./coop/lobby.js')).openLobby();
 // ZONE TITLES: the name of the place goes up before the world is built (js/zoneTitle/zoneTitle.js).
 {const {openEarly}=await import('./zoneTitle/zoneTitle.js'),{coop}=await import('./coop/state.js');await openEarly(coop.on?coop:null);}
-await import('./world.js');
+const {ZONE}=await import('./world.js');
+if(ZONE.map)ZONE.playMap=(await import('./runs/mapGame.js')).playMap;   // DUNGEON MAPS (&map=new): their rules, after the world is built
 await import('./game/start.js');

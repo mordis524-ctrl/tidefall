@@ -13,7 +13,7 @@ import { warmUltimates } from '../fx/ultimates.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
-import { bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, lens, markLooks, visuals, warmSplash } from './index.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, lens, markLooks, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -31,7 +31,7 @@ function wanted() {
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.openVale ? NAMED_MODELS : [];
-let acts = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null;
+let acts = null, room = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
@@ -66,13 +66,13 @@ export function warmFight() {
     const looks = fx.splice(n); lens.forget();
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
     const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
-    warmWeapon(); warmSplash();
+    warmWeapon(); warmSplash(); room = ZONE.openVale ? null : BRAINS[bossType()]?.warm?.();   // a boss whose room has pieces of its own builds and draws them now (js/boss/tollkeeper.js)
     state = 'shown'; warmed = all; return false;
   }
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
   if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }
-  clear(); clear = null; blade?.(); blade = null; state = 'done'; return true;
+  clear(); clear = null; room?.(); room = null; blade?.(); blade = null; state = 'done'; return true;
 }
 // Programs three.js would throw away with a finished effect are kept for next time.
 export const keepShaders = () => keepPrograms(renderer);

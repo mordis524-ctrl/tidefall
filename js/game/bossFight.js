@@ -86,6 +86,7 @@ export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,
   checkDeed(e.type);   // SHOPS: what a sleeping orange wanted
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
+  if(dungeon?.miniDown?.(e))return;   // DUNGEON MAPS: halfway through a map, the dungeon goes on
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
   setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button

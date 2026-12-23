@@ -81,11 +81,12 @@ function toonOf(m){if(!m||!m.isMeshStandardMaterial)return m;if(toonCache.has(m)
   const t=new THREE.MeshToonMaterial({color:m.color.clone(),map:m.map,gradientMap:toonRamp,emissive:m.emissive.clone(),emissiveIntensity:m.emissiveIntensity,side:m.side,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity});
   toonCache.set(m,t);return t;}
 const OUTLINE_COL=new THREE.Color('#1c1028');const olCache=new Map();
-function outlineMat(th){if(olCache.has(th))return olCache.get(th);const m=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{th:{value:th},col:{value:OUTLINE_COL}},
-  vertexShader:`uniform float th;void main(){vec3 p=position+normalize(normal)*th;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}`,
-  fragmentShader:`uniform vec3 col;void main(){gl_FragColor=vec4(col,1.0);}`});olCache.set(th,m);return m;}
-function outline(root,th=.035){const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ol&&!(o.material&&o.material.isMeshBasicMaterial)&&!(o.material&&o.material.isShaderMaterial))list.push(o);});
-  for(const o of list){const s=new THREE.Mesh(o.geometry,outlineMat(th));s.userData.ol=true;s.castShadow=false;s.raycast=()=>{};o.add(s);}}
+// back = metres the ink line stands behind the body: a bumpy surface (barnacles, chains) then shows no ink specks, the line around it stays
+function outlineMat(th,back=0){const id=th+'|'+back;if(olCache.has(id))return olCache.get(id);const m=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{th:{value:th},col:{value:OUTLINE_COL}},
+  vertexShader:`uniform float th;void main(){vec3 p=position+normalize(normal)*th;vec4 v=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*v;${back?`v.z-=${back.toFixed(3)};v=projectionMatrix*v;gl_Position.z=v.z/v.w*gl_Position.w;`:''}}`,
+  fragmentShader:`uniform vec3 col;void main(){gl_FragColor=vec4(col,1.0);}`});olCache.set(id,m);return m;}
+function outline(root,th=.035,back=0){const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ol&&!(o.material&&o.material.isMeshBasicMaterial)&&!(o.material&&o.material.isShaderMaterial))list.push(o);});
+  for(const o of list){const s=new THREE.Mesh(o.geometry,outlineMat(th,back));s.userData.ol=true;s.castShadow=false;s.raycast=()=>{};o.add(s);}}
 // skinned (animated) models: screen-space outline that follows the skeleton
 // OL_WIDTH = outline thickness as a share of half the screen height; js/game/view.js thins it when the camera is close
 // (character screens), so faces stay clean. Even on every side: OL_GLSL measures it in pixels, so a wide screen no longer
@@ -95,9 +96,10 @@ const OL_GLSL=`#include <project_vertex>
   vec4 olN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.0);
   vec2 olA=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.0),olD=olN.xy*olA;
   if(dot(olD,olD)>1e-8) gl_Position.xy+=normalize(olD)/olA*olW*gl_Position.w;`;
-const skinOlMat=new THREE.MeshBasicMaterial({color:OUTLINE_COL,side:THREE.BackSide});
-skinOlMat.onBeforeCompile=sh=>{sh.uniforms.olW=OL_WIDTH;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float olW;').replace('#include <project_vertex>',OL_GLSL);};
-function outlineSkinned(root){const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol&&!o.userData.noOutline)list.push(o);});
-  for(const m of list){const o=m.clone();o.material=skinOlMat;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
+const skinOl=back=>{const m=new THREE.MeshBasicMaterial({color:OUTLINE_COL,side:THREE.BackSide});if(back)m.customProgramCacheKey=()=>'ink'+back;
+  m.onBeforeCompile=sh=>{sh.uniforms.olW=OL_WIDTH;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float olW;').replace('#include <project_vertex>',OL_GLSL+(back?`\n  vec4 olB=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-${back.toFixed(3)},1.0);gl_Position.z=olB.z/olB.w*gl_Position.w;`:''));};return m;};
+const skinOlMat=skinOl(0),inkBack=new Map();
+function outlineSkinned(root,back=0){if(back&&!inkBack.has(back))inkBack.set(back,skinOl(back));const ink=back?inkBack.get(back):skinOlMat;const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol&&!o.userData.noOutline)list.push(o);});
+  for(const m of list){const o=m.clone();o.material=ink;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
 
 export {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH,OL_FULL,OL_GLSL};

@@ -24,7 +24,7 @@ const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
-const gate = ON ? layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
+const gate = ON ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 
 const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
@@ -42,7 +42,7 @@ function sceneOver() {
   if (G.hero) { G.hero.metBosses = { ...G.hero.metBosses, [e.type]: (G.hero.metBosses?.[e.type] || 0) + 1 }; G.saveSoon = true; }
   $('bossBar').style.display = 'block'; for (const c of e.g.children) if (c.isSprite) c.visible = false;
   if (coop.guest) { coop.tell('scene', 'done'); if (!e.entering) release(e); return; }
-  over = coop.friend && !friendDone ? SCENE.wait : 0; if (over <= 0) release(e);
+  over = coop.friend && !friendDone ? SCENE.wait + Math.max(0, (ACTS[e.type]?.seconds || 0) - 4.6) : 0; if (over <= 0) release(e);
 }
 
 export const bossScene = {
@@ -106,15 +106,15 @@ export const bossScene = {
   fell() {
     if (!scenes || coop.on || !dungeon || !G.boss || G.boss.dying) return false;
     const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. The fight starts over.';
-    scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(back, RETRY.seconds * 1000); return true;
+    scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(backToDoor, RETRY.seconds * 1000); return true;
   },
 };
 function standStill() { st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null; }
-function back() {
+export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
   engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
-  dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes.fade(0, 2.6);
+  dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
   box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
   G.running = !menuOpen(); G.paused = !G.running;
 }
