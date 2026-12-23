@@ -48,7 +48,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 14 | Vesperlock | 2 | 6 | waiting | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | waiting | | |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | waiting | | |
-| 17 | Mumble voices and boss clips | 2 | 5 | building |  | lead, branch job17-voices: voices and boss videos work, waits for job 5 |
+| 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
 | 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | waiting | | added by the owner Dec 22, 11:03 pm. Start it right after 4 and 5 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
