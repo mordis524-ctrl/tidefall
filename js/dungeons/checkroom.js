@@ -8,6 +8,7 @@ import { HORNS } from '../data/dungeons/checkroomFoes.js';
 import { createLine } from './line.js';
 import { createFoes } from './checkFoes.js';
 import { grayLoad } from './grayRoom.js';
+import { warm } from './checkBodies.js';
 import { createMarks, inside } from '../fx/giantFx.js';
 
 const PLAN = new Map(ROOMS.map(r => [r.id, r])), PASS = 1.15, HANG = 4.6, COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };
@@ -91,7 +92,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
 
   // ---------- from room to room ----------
   function arrive(id) {
-    const from = cur; if (cur) leaveRoom(); cur = id; room = rooms.room('check.' + id); if (!line) begin(); run = { fired: new Set(), loads: null }; hang(); horn = 3; pull = null;
+    const from = cur; if (cur) leaveRoom(); cur = id; room = rooms.room('check.' + id); if (!line) { begin(); warm(); } run = { fired: new Set(), loads: null }; hang(); horn = 3; pull = null;
     const m = mine(); if (id !== 'nook1' && id !== 'nook2') m.last = id;
     if (id === 'counter') changed(line.latch('flap')); if (id === 'porch' || id === 'heavy') done('small'); if (id === 'animals') { done('heavy'); st.hp = st.maxHp; }
     later(.3, () => fire('enter')); keep();
