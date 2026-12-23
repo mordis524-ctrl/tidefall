@@ -68,6 +68,6 @@ export async function harbor({ scene, renderer, sky: given, small }) {
   return { sky, bay, line, cats, boats, look: { ...REDMOON_LOOK, bloom: .42, ao: .5, rays: 0 }, SEA, EDGE,
     light: { sky: '#b9a8ff', ground: '#a05a6a', fill: 1.55, key: '#ffd2a0', strength: 2.1, from: [4.2, 6.2, -5.4], rim: '#ff6a4a', rimFrom: [.139, .33, .95] },
     applause: k => line.set(k), dim(k) { dim = 1 - .75 * k; veil.visible = k > .01; veil.material.uniforms.k.value = .72 * k; ground.userData.u.dimK.value = 1 - .3 * k; ground.userData.u.warmK.value = 1 - .85 * k; for (const s of spots) s.material.opacity = .5 * dim; },
-    update(t, dt, cam) { sky.update(t, cam); bay.update(t); ground.userData.u.time.value = t; line.update(t, dt, dim); for (const b of boats) { b.o.position.y = b.y + .05 * Math.sin(t * .8 + b.r); b.o.rotation.z = .03 * Math.sin(t * .7 + b.r); } },
+    update(t, dt, cam) { sky.root.visible = true; /* the land hides it when nobody looks up */ sky.update(t, cam); bay.update(t); ground.userData.u.time.value = t; line.update(t, dt, dim); for (const b of boats) { b.o.position.y = b.y + .05 * Math.sin(t * .8 + b.r); b.o.rotation.z = .03 * Math.sin(t * .7 + b.r); } },
     dispose() { if (own) sky.root.removeFromParent(); else { kept?.add(sky.root); sky.root.visible = seen; } bay.root.geometry.dispose(); bay.root.material.dispose(); ground.material.dispose(); ground.geometry.dispose(); veil.geometry.dispose(); veil.material.dispose(); } };
 }

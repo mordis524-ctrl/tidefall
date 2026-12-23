@@ -64,7 +64,7 @@
 #petBattle button:disabled{filter:saturate(.4) brightness(.72);cursor:default}
 #petBattle .pbMove{display:grid;grid-template-columns:auto 1fr auto;gap:2px 9px;align-items:center;text-align:left;min-height:104px;padding:13px 14px 12px 17px;align-content:start;overflow:visible}
 #petBattle .pbMove::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:7px;border-radius:0 7px 7px 0;background:var(--p)}
-#petBattle .pbMove b{font:700 19px/1.12 Fraunces,Georgia,serif;color:#fffdf2}
+#petBattle .pbMove b{font:700 clamp(15.5px,1.36vw,19px)/1.12 Fraunces,Georgia,serif;color:#fffdf2}
 #petBattle .pbMove small{grid-column:1/-1;font-size:14.5px;line-height:1.28;font-weight:600;color:#cdeef0}
 #petBattle .pbTires{grid-row:1;grid-column:3;font-size:20px;line-height:1;color:#dfe6ff;padding-left:3px;white-space:nowrap}#petBattle .pbMove.strong .pbTires{color:var(--gold)}
 #petBattle .pbMove.strong{box-shadow:0 0 0 2.5px var(--gold),0 0 0 5.5px var(--ink),0 0 24px #ffd15c66}
@@ -90,7 +90,7 @@
 html.petBattleOn :is(#bottom,#top,#bossBar,#toast,#banner,#tfMini,#qTrack,#qWho,#coop,.coFriend,.coFeed,#favorSay,#edgeMarks,#doorAsk,#lowhp,#dmg,#runPips,#tip){visibility:hidden}
 
 /* ---- low windows ---- */
-@media (max-height:560px) and (min-aspect-ratio:9/10){#petBattle .pbMove{min-height:0;padding:8px 10px 8px 14px}#petBattle .pbMove small{font-size:12.5px;line-height:1.2}#petBattle .pbMove b{font-size:16px}#petBattle .pbTires{font-size:16px}#petBattle .pbMove .pbSign{width:20px;height:20px}#petBattle :is(.pbPal,.pbSnack){width:66px;font-size:12px;padding:5px 3px 7px}#petBattle .pbFace{width:44px;height:44px}#petBattle .pbPlate{width:166px}#petBattle .pbPlate b{font-size:18px}#petBattle .pbSay{font-size:15px;max-width:300px}#petBattle .pbGrand{padding:7px 26px 9px}#petBattle .pbGrand b{font-size:21px}#petBattle .pbWho .pbFace{width:58px;height:58px}#petBattle .pbWho button{width:140px;padding:8px}}
+@media (max-height:560px) and (min-aspect-ratio:9/10){#petBattle .pbMove{min-height:0;padding:8px 10px 8px 14px}#petBattle .pbMove small{font-size:12.5px;line-height:1.2}#petBattle .pbMove b{font-size:16px}#petBattle .pbTires{font-size:16px}#petBattle .pbMove{grid-template-columns:1fr auto}#petBattle .pbMove .pbSign{position:absolute;left:-7px;top:-9px;width:23px;height:23px}#petBattle .pbTires{grid-column:2}#petBattle .pbMove em{font-size:11.5px;padding:3px 7px 4px;top:-11px;right:7px;white-space:nowrap}#petBattle .pbStop{padding:6px 14px 8px;font-size:14px}#petBattle .pbSay::before,#petBattle .pbSay::after{display:none}#petBattle :is(.pbPal,.pbSnack){width:62px;font-size:12px;padding:5px 3px 7px}#petBattle .pbFace{width:44px;height:44px}#petBattle .pbPlate{width:166px}#petBattle .pbPlate b{font-size:18px}#petBattle .pbSay{top:52px;bottom:auto;font-size:13px;line-height:1.25;max-width:27vw;padding:7px 12px 8px}#petBattle .pbSay b{font-size:13px}#petBattle .pbThought{padding:7px 16px 9px;font-size:12px}#petBattle .pbThought svg{width:36px;height:36px}#petBattle .pbWord b{font-size:27px;-webkit-text-stroke-width:7px}#petBattle .pbWord small{font-size:15px;margin-top:2px}#petBattle .pbGrand{padding:7px 26px 9px}#petBattle .pbGrand b{font-size:21px}#petBattle .pbWho .pbFace{width:58px;height:58px}#petBattle .pbWho button{width:140px;padding:8px}}
 /* ---- a phone held upright: one column, one thumb ---- */
 @media (max-aspect-ratio:9/10){
  #petBattle .pbDesk{width:auto;left:12px;right:12px;transform:none;grid-template-columns:1fr;gap:11px}
@@ -98,6 +98,7 @@ html.petBattleOn :is(#bottom,#top,#bossBar,#toast,#banner,#tfMini,#qTrack,#qWho,
  #petBattle .pbMove{min-height:54px;padding:7px 13px 7px 17px;grid-template-columns:auto 1fr auto}
  #petBattle .pbMove small{grid-column:2/3;font-size:13.5px;line-height:1.2}#petBattle .pbMove .pbSign{grid-row:1/3}#petBattle .pbTires{grid-row:1/3;grid-column:3;font-size:22px}#petBattle .pbMove b{font-size:18px}
  #petBattle .pbMove em{top:-11px;right:44px;font-size:13px;padding:4px 9px 5px}
+ #petBattle .pbMove b{font-size:18px}
  #petBattle .pbSide{order:-1;justify-content:flex-end}#petBattle .pbSide{gap:9px}#petBattle .pbSide :is(.pbPal,.pbSnack){width:62px;font-size:12.5px;padding:6px 3px 8px}#petBattle .pbFace{width:44px;height:44px}#petBattle .pbSide .pbSign{width:19px;height:19px}
  #petBattle .pbSay{left:12px;right:12px;top:58px;bottom:auto;max-width:none;margin:0 auto;width:fit-content;font-size:15px;line-height:1.28;padding:8px 14px 9px}#petBattle .pbSay::before,#petBattle .pbSay::after{display:none}#petBattle .pbSay b{font-size:14px;margin:0}#petBattle .pbPlace{top:58px;font-size:15px}
  #petBattle .pbWord.big b{font-size:42px}
