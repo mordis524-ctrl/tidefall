@@ -8,7 +8,7 @@ import { isWasd } from '../controls/scheme.js';
 import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, feelHit, 
+import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, bigNext, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, feelHit, 
   ground, hasAim, heroFence, heroModel, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
   tickCombo, tickUltimate, treeCombat, visuals, wasdStep } from './index.js';
 
@@ -58,7 +58,7 @@ export function updateHero(dt){const pp=player.position;
         else if(B.bolt&&!isWasd()&&!clearShot(pp.x,pp.z,e.g.position))stepAside(pp,e,dt,dir);   // CLEAR SHOT (WASD: the player picks the spot)
         else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
           if(B.bolt)engine.cast({effect:'projectileSplash',...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
-          else{const heavy=heroModel.heavyHit(st.atkCd);/* TWO HANDS: the hit lands when the blade does */st.hit={e,t:heavy??.1,swoosh:heavy?1:0};if(!heavy)sfx('swing');}}}}}
+          else{const heavy=heroModel.heavyHit(st.atkCd,bigNext());/* TWO HANDS: the hit lands when the blade does */st.hit={e,t:heavy??.1,swoosh:heavy?1:0};if(!heavy)sfx('swing');}}}}}
     else if(G.moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){G.moving=G.held;dir.set(0,0,0);}else dir.divideScalar(d);}
     if(keys)dir.set(keys.x,0,keys.z);   // WASD: the keys steer, the target only gets hit
     if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||G.kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1))*treeCombat.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(G.moving&&!st.target)stuck.want=sp*dt;if(!stepHero(pp,pp.x+dir.x*sp*dt,pp.z+dir.z*sp*dt))G.moving=false;   // LEVEL WALLS: slides along a floor edge instead of stopping dead

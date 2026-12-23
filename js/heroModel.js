@@ -136,7 +136,7 @@ export function createHero(player) {
     },
     // TWO HANDS: the basic attack asks when the blade will land (js/game/heroUpdate.js). beat = seconds until the next strike.
     // null = not a two-handed weapon: the swing and its hit stay as they are.
-    heavyHit(beat) { hero.beat = beat; return hero.two?.ready ? TWO.hit / Math.min(2.4, Math.max(1, TWO.beat / beat)) : null; },
+    heavyHit(beat, big) { hero.beat = beat; hero.big = big; return hero.two?.ready ? TWO.hit / Math.min(2.4, Math.max(1, TWO.beat / beat)) : null; },
     get two() { return hero.two || null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
@@ -154,7 +154,7 @@ export function createHero(player) {
       const own = !!MODELS[hero.key]?.ownHold, fresh = own && hero.oneShot?.fresh; if (hero.oneShot) hero.oneShot.fresh = false;   // an ability with its own move doesn't also swing
       if (!caster && swing > hero.swingPrev + .1 && A.slash && !fresh) { if (own) { if (hero.oneShot) hero.oneShot.t = 0; hero.weights.run *= .3; hero.weights.idle *= .3; } A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
       hero.sinceSwing = (hero.sinceSwing ?? 9) + dt;
-      if (two && swing > hero.swingPrev + .1 && !hero.oneShot && spin <= 0) { two.swing(hero.beat || (hero.sinceSwing < 1 ? hero.sinceSwing : undefined)); hero.beat = 0; hero.sinceSwing = 0; }   // (a friend's hero: the beat is the time since their last swing)
+      if (two && swing > hero.swingPrev + .1 && !hero.oneShot && spin <= 0) { two.swing(hero.beat || (hero.sinceSwing < 1 ? hero.sinceSwing : undefined), hero.big ? 'over' : undefined); hero.big = false; hero.beat = 0; hero.sinceSwing = 0; }   // (a friend's hero: the beat is the time since their last swing)
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;

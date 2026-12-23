@@ -9,6 +9,7 @@ import { G, burst, damageEnemy, heroModel, player, st, visuals, warSwing } from 
 
 // COMBO: rules in js/comboRules.js, numbers and colors in js/data/combos.js, drawing in js/fx/comboFx.js.
 const heroCombo=()=>comboFor(formOf(G.hero).id);
+export const bigNext=()=>!!nextHit(st.streak,heroCombo()).big;   // TWO HANDS: the big hit of a combo is always the overhead swing
 export const tickCombo=dt=>tickStreak(st.streak,heroCombo(),dt);
 
 // One basic attack reaches enemy e. A hit that does no damage (a Warded elite's shield) neither counts nor uses up the big one.

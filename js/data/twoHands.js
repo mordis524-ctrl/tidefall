@@ -14,7 +14,7 @@ import { NEW } from './newLooks.js';
 import { twoHanded } from '../equip.js';
 
 export const TWO = {
-  beat: .54, hit: .2, letGo: .12, chain: 1.6,   // chain = after this many seconds without a strike the next one is the first swing again
+  beat: .54, hit: .185, letGo: .12, chain: 1.6,   // chain = after this many seconds without a strike the next one is the first swing again
   swings: ['left', 'right', 'over'],
   fist: { Thumb: [2, 24, 14], Index: [40, 42, 40], Middle: [42, 44, 40], Ring: [42, 44, 40], Pinky: [42, 44, 40], thumbSpread: 26 },
   items: {
