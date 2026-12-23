@@ -1,0 +1,15 @@
+# Originals
+
+The owner's full quality models, exactly as they came out of Meshy. For cutscenes, close-ups and new game versions.
+
+- This branch stands alone. **Never merge it into main** and never load these files in the game: they are far too big.
+- Get one file without the rest: `git fetch --depth 1 origin originals && git checkout FETCH_HEAD -- bosses/tollkeeper_body.glb`, then don't commit it on main.
+- New model from the owner: add it here first, unchanged, then make the lighter game copy on its own branch.
+
+| File | Who | Triangles |
+|---|---|---|
+| bosses/tollkeeper_body.glb | The Tollkeeper, Drowned Keep final boss | 1,856,430 |
+| bosses/tollkeeper_club.glb | his weapon, the clapper of his own bell | 513,032 |
+| heroes/mage_starweaver.glb | Mage, starting hero | 10,482 |
+| heroes/rogue_nightstride.glb | Rogue, starting hero | 13,153 |
+| heroes/ranger_verdant.glb | Ranger, starting hero | 8,107 |
