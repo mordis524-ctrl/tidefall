@@ -204,17 +204,17 @@ if which=='carving':
     RP=[(mx+.45,my-.35,.2),(-4.2,2.16,.42)]+[(x,ry(x),.62) for x in np.linspace(-3.5,5.45,17)]
     def person(x,fy,s,w,k,row):
         ln=rng.uniform(.36,.55);c=[SK,(.95,.62,.52),(.82,.7,.78),(1.05,.9,.72),(.72,.52,.55)][k%5];hx,hy=x+.05*s,fy+.62*s;sx,sy=hx+ln*.95*s*.72,hy+.62*s;d=.13*s*1.5;hand=ry(x-.12)
-        for q in(0,1):limb(M,[(hx,hy,w,.12*s),(x-.12*s+q*.18*s-.14*ln,fy+.33*s,w+.03,.095*s),(x-.42*s+q*.34*s,fy+.05,w,.085*s)],'trim',mul(c,.72 if q else .8),5)
+        for q in(0,1):limb(M,[(hx,hy,w,.12*s),(x-.12*s+q*.18*s-.14*ln,fy+.33*s,w+.03,.095*s),(x-.42*s+q*.34*s,fy+.05,w,.085*s)],'trim',mul(c,.72 if q else .8),4)
         skirt=k%4==1
         if skirt:prism(M,[(hx-.13*s,hy+.08*s),(hx+.17*s,hy+.05*s),(x+.32*s,fy+.12*s),(x-.45*s,fy+.12*s)],0,w+.06,'trim',.04,mul(c,.85))
-        limb(M,[(hx,hy,w,.145*s),((hx+sx)/2,(hy+sy)/2,w+.03,.185*s),(sx,sy,w+.02,.165*s)],'trim',c,7)
-        for q in(0,1):limb(M,[(sx-.03*s,sy+.02*s-q*.07*s,w+.16+.04*q,.075*s),(sx-.3*s,(sy+hand)/2-.03,w+.30+.03*q,.068*s),(x-.30*s-q*.17*s,ry(x-.30*s-q*.17*s),.60,.085*s)],'trim',mul(c,.95),5)
-        hx2,hy2=sx+.13*s,sy+.26*s;ball(tuple(M(hx2,hy2,w+.04)),.15*s,'trim',8,6,mul(SK,1.05),(1,1.1,1));ball(tuple(M(hx2-.075*s,hy2-.055*s,w+.155*s)),.029*s,'trim',6,3,(.26,.09,.12),(1.15,.8,.6));[ball(tuple(M(hx2+(-.105+.09*q)*s,hy2+.035*s,w+.165*s)),.0135*s,'trim',4,3,(.2,.09,.14)) for q in(0,1)];ball(tuple(M(hx2-.14*s,hy2-.005*s,w+.13*s)),.035*s,'trim',5,3,mul(SK,.95))        # teeth together, eyes nearly shut
+        limb(M,[(hx,hy,w,.145*s),((hx+sx)/2,(hy+sy)/2,w+.03,.185*s),(sx,sy,w+.02,.165*s)],'trim',c,5)
+        for q in(0,1):limb(M,[(sx-.03*s,sy+.02*s-q*.07*s,w+.16+.04*q,.075*s),(sx-.3*s,(sy+hand)/2-.03,w+.30+.03*q,.068*s),(x-.30*s-q*.17*s,ry(x-.30*s-q*.17*s),.60,.085*s)],'trim',mul(c,.95),4)
+        hx2,hy2=sx+.13*s,sy+.26*s;ball(tuple(M(hx2,hy2,w+.04)),.15*s,'trim',7,5,mul(SK,1.05),(1,1.1,1));ball(tuple(M(hx2-.075*s,hy2-.055*s,w+.155*s)),.029*s,'trim',6,3,(.26,.09,.12),(1.15,.8,.6));[ball(tuple(M(hx2+(-.105+.09*q)*s,hy2+.035*s,w+.165*s)),.0135*s,'trim',4,3,(.2,.09,.14)) for q in(0,1)];ball(tuple(M(hx2-.14*s,hy2-.005*s,w+.13*s)),.035*s,'trim',5,3,mul(SK,.95))        # teeth together, eyes nearly shut
         h=k%6
-        if h==0:lathe([(.24*s,0),(.17*s,.03),(.15*s,.14*s),(.01,.17*s)],'trim',8,tuple(M(hx2+.02,hy2+.09*s,w+.02)),tint=mul(c,.7))
-        if h==1:ball(tuple(M(hx2+.06*s,hy2+.07*s,w)),.155*s,'trim',7,4,mul(c,.55));limb(M,[(hx2+.12*s,hy2+.02*s,w,.06*s),(hx2+.32*s,hy2-.12*s,w,.05*s),(hx2+.4*s,hy2-.3*s,w,.01)],'trim',mul(c,.55),4)
-        if h==2:lathe([(.165*s,-.02*s),(.16*s,.09*s),(.05*s,.17*s),(0,.18*s)],'trim',8,tuple(M(hx2+.01,hy2+.05*s,w+.03)),tint=(.62,.2,.18))
-        if h==3:ball(tuple(M(hx2+.03*s,hy2+.05*s,w-.02)),.165*s,'trim',7,4,mul(c,.5),(1,.95,1))
+        if h==0:lathe([(.24*s,0),(.17*s,.03),(.15*s,.14*s),(.01,.17*s)],'trim',7,tuple(M(hx2+.02,hy2+.09*s,w+.02)),tint=mul(c,.7))
+        if h==1:ball(tuple(M(hx2+.06*s,hy2+.07*s,w)),.155*s,'trim',6,3,mul(c,.55));limb(M,[(hx2+.12*s,hy2+.02*s,w,.06*s),(hx2+.32*s,hy2-.12*s,w,.05*s),(hx2+.4*s,hy2-.3*s,w,.01)],'trim',mul(c,.55),4)
+        if h==2:lathe([(.165*s,-.02*s),(.16*s,.09*s),(.05*s,.17*s),(0,.18*s)],'trim',7,tuple(M(hx2+.01,hy2+.05*s,w+.03)),tint=(.62,.2,.18))
+        if h==3:ball(tuple(M(hx2+.03*s,hy2+.05*s,w-.02)),.165*s,'trim',6,3,mul(c,.5),(1,.95,1))
         if h==4:limb(M,[(hx2-.06*s,hy2-.12*s,w+.1,.08*s),(hx2-.06*s,hy2-.3*s,w+.1,.02)],'trim',mul(c,.55),5)
     XS=np.linspace(-3.0,4.95,20);[person(x+.18,1.02+.04*sin(i*3),1.2,.02,i*3+1,1) for i,x in enumerate(XS)];[person(x-.05,.32+.04*sin(i*5),1.3,.24,i*7+2,0) for i,x in enumerate(XS)]
     sweep([(*M(a,b,c),.075) for a,b,c in RP],'rope',6,(.85,.6,.6))

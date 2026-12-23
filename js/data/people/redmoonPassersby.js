@@ -11,7 +11,7 @@ export const PASSERSBY=[
   one('cyril','Cyril Ames','Umbrellas',by(AT.berth,3.4,1.6),.2,'heroM','#3a2a20','ink','violet',1.14,'umbrella',[170,.16,7.2,'reed'],
     'It hasn’t rained in weeks. I’ve never felt so alone.','An umbrella’s also a cane, a roof for two, and something to leave at a friend’s house so that you have to go back.'),
   // the lower steps and the market
-  one('hettie','Hettie Bloom','Resting',by(AT.tideLine,3.2,-1),.6,'heroF','#e8e4dc','rose','snow',1,'basket',[214,.14,6.2,'reed'],
+  one('hettie','Hettie Bloom','Resting',by(AT.tideLine,4.6,-2.6),.6,'heroF','#e8e4dc','rose','snow',1,'basket',[214,.14,6.2,'reed'],
     'I live up there, and I shop down there. Whoever thought of that has never carried potatoes.','Go ahead, I’m only resting. I’ve been only resting since lunch.'),
   one('dot','Dot','Seven, with chalk',by(AT.marketSquare,4,3),2.4,'heroF','#c98a4a','sunflower','teal',.76,'chalk',[330,.26,8.4,'soft'],
     'That’s you. I haven’t done the face yet. What’s it going to be?','The yellow ran out, so now it’s night.'),
