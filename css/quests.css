@@ -59,7 +59,8 @@
 
 /* the rest of the screen steps back while people talk */
 #bottom,#top,#tfMini,#qTrack,#qWho,#qMoment,#bossBar{transition:opacity .25s}
-html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar){opacity:0!important;pointer-events:none!important}
+html.landFilmOn :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#qMoment){opacity:0!important;pointer-events:none!important}
+html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner){opacity:0!important;pointer-events:none!important}
 .qQuiet :is(#qTrack,#qWho,#qMoment){opacity:0;pointer-events:none}
 
 /* ---------- the reminder on the right, under the map ---------- */

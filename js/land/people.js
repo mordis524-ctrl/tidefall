@@ -38,6 +38,24 @@ function skull(body,key){
 }
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),PQ=new THREE.Quaternion(),AX=new THREE.Vector3();
 
+// ---- poses, laid over a clip: legs bent, seat lowered ----
+function bend(b,deg){if(!b)return;b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));b.updateMatrixWorld(true);}
+// b = the body, up = the thing whose height the seat is measured in, k = 0 (as it was) to 1, y = height of the seat
+function settle(b,root,n,k,y,s){
+  const L=['Left','Right'].map(x=>['UpLeg','Leg','Foot'].map(z=>bone(b,x+z)));
+  root.updateMatrixWorld(true);AX.set(1,0,0).applyQuaternion(root.getWorldQuaternion(Q));
+  const hip=bone(b,'Hips'),high=hip?(hip.getWorldPosition(V).y-b.getWorldPosition(W).y)/s:.95;
+  if(n==='sit'){for(const [i,[u,l,f]] of L.entries()){bend(u,(-78-i*6)*k);bend(l,(74+i*12)*k);bend(f,4*k);}b.position.y=k*(y/s+.11-high);}
+  if(n==='floor'){for(const [i,[u,l]] of L.entries()){bend(u,(-84-i*5)*k);bend(l,(6+i*34)*k);}b.position.y=k*(.12-high);}
+  if(n==='kneel'){bend(L[0][0],-88*k);bend(L[0][1],92*k);bend(L[1][0],-4*k);bend(L[1][1],96*k);bend(L[1][2],34*k);bend(bone(b,'Spine1')||bone(b,'Spine01'),14*k);b.position.y=k*(.47-high);}
+  if(n==='lie'){b.rotation.x=-Math.PI/2*k;b.position.y=k*(y/s+.12);b.position.z=k*.85;}else b.position.z=0;
+}
+// The hero himself on one knee or on the floor, after his own model has moved this frame. pose = null: he gets up.
+const heroPose={k:0,n:null};
+export function posed(player,pose,dt){
+  if(pose)heroPose.n=pose;heroPose.k+=((pose?1:0)-heroPose.k)*(1-Math.exp(-dt*(pose?9:5)));if(heroPose.k<.01){if(heroPose.b){heroPose.b.position.y=heroPose.b.position.z=0;heroPose.b=null;}return;}
+  let b=null;player.traverse(o=>{if(!b&&o.userData?.modelKey&&o.visible)b=o;});if(!b)return;heroPose.b=b;settle(b,player,heroPose.n,heroPose.k,0,1);
+}
 export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden=()=>false}){
   const list=[],props=new THREE.Group();props.name='seats';scene.add(props);
   people.forEach((p,i)=>{if(p.look?.model||BODIES[dress[p.id]?.body])list.push(make(p,dress[p.id]||{},i));});
@@ -79,19 +97,11 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
     if(d.seat){me.seats=SEATS[d.seat]();props.add(me.seats);}if(d.beside){me.near=BESIDE[d.beside]();props.add(me.near);}
     root.position.copy(keep[0]);root.rotation.y=keep[1];skin.scale.copy(keep[2]);root.updateMatrixWorld(true);
   }
-  // ---- poses, laid over the clip: legs bent, seat lowered ----
-  function bend(b,deg){if(!b)return;b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));b.updateMatrixWorld(true);}
   function pose(me,d,dt){
     let want=me.force?{pose:me.force}:null;if(!want&&!me.on)want=(d.poses||[]).find(x=>!x.when||know(x.when))||null;
     const k=me.sit=(me.sit||0)+((want?1:0)-(me.sit||0))*(1-Math.exp(-dt*(dt>.5?99:5)));if(want)me.pose=want;const b=me.mdl.body;
     if(k<.01){b.position.y=0;b.rotation.x=0;return;}
-    const {pose:n,y=0}=me.pose,s=me.skin.scale.y,L=['Left','Right'].map(x=>['UpLeg','Leg','Foot'].map(z=>bone(b,x+z)));
-    me.root.updateMatrixWorld(true);AX.set(1,0,0).applyQuaternion(me.root.getWorldQuaternion(Q));
-    const hip=bone(b,'Hips'),high=hip?(hip.getWorldPosition(V).y-b.getWorldPosition(W).y)/s:.95;
-    if(n==='sit'){for(const [i,[u,l,f]] of L.entries()){bend(u,(-78-i*6)*k);bend(l,(74+i*12)*k);bend(f,(4)*k);}b.position.y=k*(y/s+.11-high);}
-    if(n==='floor'){for(const [i,[u,l]] of L.entries()){bend(u,(-84-i*5)*k);bend(l,(6+i*34)*k);}b.position.y=k*(.12-high);}
-    if(n==='kneel'){bend(L[0][0],-88*k);bend(L[0][1],92*k);bend(L[1][0],-4*k);bend(L[1][1],96*k);bend(L[1][2],34*k);bend(bone(b,'Spine1')||bone(b,'Spine01'),14*k);b.position.y=k*(.47-high);}
-    if(n==='lie'){b.rotation.x=-Math.PI/2*k;b.position.y=k*(y/s+.12);b.position.z=k*.85;}else b.position.z=0;
+    settle(b,me.root,me.pose.pose,k,me.pose.y||0,me.skin.scale.y);
   }
   // A child has a bigger head, a big man a smaller one.
   function update(dt,x,z){

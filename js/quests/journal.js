@@ -10,7 +10,7 @@ import {lightPicture} from './lights.js';
 import {guildPage} from './guildPage.js';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
-export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},root=document.body}={}){
+export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pause=()=>{},root=document.body}={}){
   const box=el('dialog');box.id='qBook';box.setAttribute('aria-label','Journal');
   const sheet=el('div','qSheet'),art=el('canvas','qArt'),nav=el('nav','qTabs'),body=el('div','qBody'),x=el('button','qClose');
   x.type='button';x.setAttribute('aria-label','Close');x.innerHTML=icon('close');sheet.tabIndex=-1;sheet.append(art,nav,x,body);box.append(sheet);root.append(box);
@@ -77,14 +77,15 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},ro
   }
   x.onclick=()=>api.close();
   box.addEventListener('click',e=>{e.stopPropagation();if(e.target===box)api.close();});for(const t of ['pointerdown','mousedown'])box.addEventListener(t,e=>e.stopPropagation());
-  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='KeyJ'){e.preventDefault();api.close();}});
-  box.addEventListener('close',()=>document.documentElement.classList.remove('qReading'));
+  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='KeyJ'||e.code==='KeyG'){e.preventDefault();const want=e.code==='KeyG'?'guilds':'stories';want===page?api.close():api.open(want);}});
+  box.addEventListener('close',()=>{document.documentElement.classList.remove('qReading');pause(false);});
   addEventListener('resize',()=>{if(box.open){paint();draw(true);}});
   const api={
     get on(){return box.open;},
-    open(p){if(p)page=p;if(!box.open){box.showModal();document.documentElement.classList.add('qReading');sfx('turn');}paint();draw();sheet.focus();for(const p of pads)if(!p.complete)p.onload=()=>box.open&&paint();},
+    open(p){if(p)page=p;if(!box.open){pause(true);box.showModal();document.documentElement.classList.add('qReading');sfx('turn');}paint();draw();sheet.focus();for(const p of pads)if(!p.complete)p.onload=()=>box.open&&paint();},
     close(){if(box.open){box.close();sfx('turn');}},
-    refresh(){if(box.open)draw(true);}
+    refresh(){if(box.open)draw(true);},
+    dispose(){if(box.open)box.close();box.remove();}
   };
   return api;
 }
