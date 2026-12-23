@@ -6,6 +6,12 @@ import sys
 MINE=['grapes','straw','spout','gate','stack','coat','grape','bird','stone'];ONLY_=sys.argv[1:] or MINE;sys.argv[1:]=ONLY_
 from check_bodies import *
 FACTOR['ember']='#ffffff'
+_out,_finish=out,finish
+def moonlight(k):LAMPS.append((Vector((-2.5,7,6)),26,k))                  # some light of their own from the upper left, so nobody drowns in the dark grass (the kit's lantern light, js/kit/stairwater.js)
+def out(name,height,light=.62,**x):moonlight(light);_out(name,height,**x)
+def finish(name,**x):
+    if not LAMPS:moonlight(.62)
+    _finish(name,**x)
 C=lambda h:np.array(list(bytes.fromhex(h)))/255
 def give(k0,**kw):
     """Change faces built since number k0."""
@@ -47,7 +53,7 @@ if want('grapes'):
             a=tau*i/n+ph;p=(sin(a)*r_,y+J(.025),cos(a)*r_);eye=False;q=rng.uniform(.125,.16) if y>.3 else .115
             if y in(.88,.68) and cos(a)>.80:continue                                                                # the face goes here
             with node('low' if y<.55 else 'bunch'):
-                pal,v=(('plum',.50+J(.09)) if k%3 else ('cloth',.34+J(.05)));ball(p,q,pal=pal,v=v+(y-.6)*.22,n=7 if cos(a)>-.3 else 6,m=4)
+                pal,v=(('plum',.56+J(.09)) if k%3 else ('cloth',.42+J(.05)));ball(p,q,pal=pal,v=v+(y-.6)*.22,n=7 if cos(a)>-.3 else 6,m=4)
                 o=Vector((-.35,.75,.55)).normalized();s=Vector((1,.3,0)).normalized();c=Vector(p)+o*(q+.004);u=o.cross(s).normalized();add([c-s*.028-u*.012,c+s*.022-u*.02,c+s*.03+u*.014,c-s*.018+u*.022],'paint',tint('plum',.98),reg='plain',ao=0);k+=1
     with node('bunch'):
         ball((0,.70,0),(.25,.32,.25),pal='plum',v=.16,n=8,m=5)                                                      # the dark between them
@@ -67,7 +73,7 @@ if want('grapes'):
         with node(f'leg{i}'):tube([(sx*.06,1.00,sz*.05,.052),(sx*.26,1.14,sz*.18,.050),(sx*.48,1.05,sz*.33,.046),(sx*.60,.78,sz*.42,.042)],.04,pal='leaf',v=.44,n=5,caps=False)
         with node(f'leg{i}2'):
             tube([(sx*.60,.79,sz*.42,.042),(sx*.66,.50,sz*.46,.040),(sx*.62,.22,sz*.44,.038),(sx*.66,.05,sz*.47,.038),(sx*.78,.035,sz*.55,.034),(sx*.86,.12,sz*.60,.028),(sx*.81,.20,sz*.57,.018),(sx*.745,.15,sz*.52,.012)],.03,pal='leaf',v=.50,n=5)
-    out('wild_grapes',1.3)
+    out('wild_grapes',1.3,.80)
 if want('grape'):
     fresh();seed(32);ball((0,.15,0),.15,pal='plum',v=.55,n=9,m=6);c=Vector((-.05,.27,.08));add([c+Vector((-.035,-.01,.0)),c+Vector((.02,-.02,.03)),c+Vector((.03,.0,-.01)),c+Vector((-.02,.01,-.03))],'paint',tint('plum',1),reg='plain',ao=0)
     tube([(0,.29,0),(.02,.36,-.01)],.014,pal='leaf',v=.6,n=4);finish('wild_grape',ground=False,floor=False,reach=.2)
@@ -146,7 +152,7 @@ if want('straw'):
     for i,(p,t_) in enumerate((((.62,1.58,.0),.5),((-.70,1.58,.0),-.7),((.12,1.86,-.44),2.6))):
         with node(f'bird{i}'):
             with place(p,turn=t_):bird((0,-.03,0),1.15)
-    out('wild_straw',2.3)
+    out('wild_straw',2.3,.55)
 if want('spout'):
     # ---------------------------------------------------------------- a stone waterspout that climbed down. All mouth, and a jaw that opens much too far
     fresh();seed(35);OY,OZ=.78,-.02;bones({'root':((0,0,0),None),'body':((0,.34,-.25),'root'),'head':((0,.80,-.18),'body'),'jaw':((0,.66,-.06),'body'),'water':((0,.74,.02),'body'),'cheekL':((.42,.80,.22),'body'),'cheekR':((-.42,.80,.22),'body'),'legL':((.50,.34,-.16),'root'),'legR':((-.50,.34,-.16),'root'),'nubL':((.52,.62,.0),'body'),'nubR':((-.52,.62,.0),'body')})
