@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-22 (evening) - Claude (Opus 5.6) with four helpers: last ten weapons, ice floor, gate tops, 3D reward cards, menu samples
+- **Ten weapons in Blender** (every droppable weapon now has a Blender model): Morningstar 9.3, Battle Axe 9.3, Shortbow 9.2, Recurve Bow 9.2, Owl Totem 9.1, Claymore 9.1, Runeblade 9.1, Longbow 9, Hand Axe 9, Seed Totem 9. Rows in `NEW_ARMS`, switches in `NEW`, `&old=<id>`. A row can carry `hold` and `hand` (its own place in the hand; bows, axes and totems use it, so the Grip Editor's TYPE edits no longer move them: use per-item edits). Scripts tools/atelier/*.py run with `python3` and bpy 5.3.1.
+- **Ice Caverns floor (9) and gate tops** (ice 9.2, Keep 9.1, Ember 9): see AGENTS.md. Draw calls the same or lower. Ice zones saved in the Creator keep the old floor.
+- **3D reward cards (9.3), Bag slots and hover card (9):** see AGENTS.md. Card pictures of all Blender weapons redrawn at 384 px. Also fixed: four cards no longer wrap over the Collect button.
+- **Samples for the owner, nothing live changed:** `hud-bag-samples.html` (Floating Glass Tide, Storybook Charm, Lantern Light, Now). He picks one, then it gets built for real. Clean out css/samples, js/samples, assets/art/samples, assets/fonts/samples and tools/ui-samples after that.
+- **Not checked:** real frame rate on a graphics card, sounds, the totems' final tilt in a fight.
+- **ChatGPT may be on `chat/shore-kit`** (boat, dock, shore props, sea creatures; new files only).
+- **Overnight queue the owner has seen, waiting for his go:** night title screen with castle and lighthouse in Blender (no glass box, big logo in the sky), the picked HUD and Bag look, Glimmergut's fight, Vesperlock's fight (decided: hidden secret boss), Lighthouse Crab moves, painted Keep walls and floors, a deep dive on lands, dungeon styles and features. Human heroes: the owner makes them in Meshy, Claude adds moves; the Blender Mage stays off.
+
 ## 2026-12-22 (evening) - Claude (Opus 5.6): Rending Cleave and Cyclone work for the player who joins
 - **Fixed, with the owner's yes:** the guest's bleed now does damage (each tick goes to the host as a hit) and the guest's Cyclone pulls enemies (the host moves them toward the friend while the spin lasts). Measured on two screens: bleed 0.57 of the hit for the guest, 0.62 for the host (random spread); both pull from 4.6 m to about 1.2 m.
 - Solo play and the host are unchanged. `COOP.build` is 3: both players must refresh.

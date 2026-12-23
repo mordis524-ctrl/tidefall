@@ -86,7 +86,7 @@ body #treasure.screen button:is(.coffer,.relic):not(#cHair button){
 /* no filter on the picture: a filter inside the tilting 3D card made the browser draw it in tiles with thin seam lines (seen on the boots) */
 
 /* Claude review: bigger cards when the hand is small (1 to 4 cards), easier to read */
-#treasure .spread:not(.many) .relic{width:min(15.5vw,31vh)}
+#treasure .spread:not(.many) .relic{width:min(14.8vw,31vh)}
 
 /* Claude: 5 to 8 cards sit in two even rows (js balanceRows), so they can be bigger */
 #treasure .spread.many.rows2 .relic{width:min(13vw,21vh)}

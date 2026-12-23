@@ -38,7 +38,7 @@ html body #inv #stats{grid-template-columns:1fr auto 1fr auto;column-gap:14px;ma
 html body:not(#_):not(#__) #inv .packTabs button{min-height:0;padding:6px 16px;font:700 var(--fine)/1.2 Nunito}
 #inv .tabPage[hidden]{display:none}
 #inv .tabPage{min-height:calc(4*var(--cell) + 60px)}
-html body #inv .pack h3{margin:0}
+html body #inv .pack h3{margin:0 0 10px}
 /* socket gems on bag tiles: a dark pill above the tile frame (z-index over the ::after rim), one diamond per socket */
 /* socket dots on every weapon picture (js/itemArt.js addPips): empty = ring, filled = the stone's color; sized from the picture */
 .itemArt.hasPips{position:relative;container-type:inline-size}
