@@ -2,6 +2,8 @@
 
 The owner, Dec 23, 12:21 pm: he likes the moving parts of the Redmoon giants a lot (the chains, everything whipping along), but every one of them is cute. He wants to see whether Blender can do **menacing and badass**, before he decides which bosses go to Meshy. So this is a test of looks and motion first, and a boss second. No jokes, no smile, no round shapes, no pastel.
 
+**Built Dec 23** as a test, not placed anywhere: `long-arm-test.html` and `?look`. How to change him: `tools/atelier/longarm/README.md`. His whole horn is on his left, not his right, so that it stands free of the big shoulder in the outline.
+
 ## Who he is
 He's sent when somebody owes something. Four and a half meters of black iron on a frame that is much too thin for it, walking slowly, because nobody has ever gotten away. He never speaks. You hear the chain first.
 

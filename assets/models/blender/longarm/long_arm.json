@@ -1,0 +1,352 @@
+{
+ "height": 4.6,
+ "points": {
+  "root": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "hips": [
+   -0.04,
+   2.3,
+   -0.3
+  ],
+  "spine": [
+   0.0,
+   2.58,
+   -0.32
+  ],
+  "chest": [
+   0.1,
+   2.98,
+   -0.18
+  ],
+  "neck": [
+   0.22,
+   3.7,
+   0.4
+  ],
+  "head": [
+   0.36,
+   3.82,
+   0.8
+  ],
+  "ribL": [
+   0.16,
+   3.0,
+   -0.44
+  ],
+  "ribR": [
+   0.04,
+   3.0,
+   -0.44
+  ],
+  "heart": [
+   0.05,
+   2.94,
+   0.17
+  ],
+  "pauldron": [
+   -0.8,
+   3.72,
+   -0.02
+  ],
+  "upR": [
+   -0.82,
+   3.66,
+   0.04
+  ],
+  "sock_chain": [
+   -1.5263,
+   2.4566,
+   -0.0908
+  ],
+  "capL": [
+   1.02,
+   3.32,
+   0.1
+  ],
+  "upL": [
+   1.02,
+   3.32,
+   0.1
+  ],
+  "foreL": [
+   1.52,
+   2.42,
+   -0.24
+  ],
+  "handL": [
+   1.58,
+   1.66,
+   0.42
+  ],
+  "fingL1": [
+   1.5944,
+   1.373,
+   0.5061
+  ],
+  "fingL2": [
+   1.6063,
+   1.1051,
+   0.4821
+  ],
+  "fingL3": [
+   1.6178,
+   0.8956,
+   0.618
+  ],
+  "thumbL": [
+   1.2928,
+   1.4205,
+   0.5754
+  ],
+  "thighL": [
+   0.2,
+   2.24,
+   -0.3
+  ],
+  "shinL": [
+   0.56,
+   1.32,
+   0.36
+  ],
+  "footL": [
+   0.76,
+   0.28,
+   0.06
+  ],
+  "thighR": [
+   -0.28,
+   2.24,
+   -0.3
+  ],
+  "shinR": [
+   -0.76,
+   1.3,
+   0.2
+  ],
+  "footR": [
+   -1.0,
+   0.28,
+   -0.36
+  ],
+  "fist": [
+   -2.75,
+   0.72,
+   1.05
+  ],
+  "f1a": [
+   -3.305,
+   0.84,
+   2.07
+  ],
+  "f1b": [
+   -3.3216,
+   0.75,
+   2.438
+  ],
+  "f1c": [
+   -3.3106,
+   0.3244,
+   2.4012
+  ],
+  "f2a": [
+   -2.94,
+   0.84,
+   2.2
+  ],
+  "f2b": [
+   -2.9457,
+   0.75,
+   2.624
+  ],
+  "f2c": [
+   -2.9419,
+   0.2642,
+   2.5816
+  ],
+  "f3a": [
+   -2.57,
+   0.84,
+   2.18
+  ],
+  "f3b": [
+   -2.5646,
+   0.75,
+   2.596
+  ],
+  "f3c": [
+   -2.5682,
+   0.2728,
+   2.5544
+  ],
+  "f4a": [
+   -2.21,
+   0.84,
+   2.03
+  ],
+  "f4b": [
+   -2.1938,
+   0.75,
+   2.382
+  ],
+  "f4c": [
+   -2.2046,
+   0.3416,
+   2.3468
+  ],
+  "tha": [
+   -2.11,
+   0.62,
+   1.65
+  ],
+  "thb": [
+   -1.85,
+   0.38,
+   2.05
+  ],
+  "sock_cl": [
+   1.1,
+   3.5,
+   -0.14
+  ],
+  "sock_cr": [
+   -0.86,
+   3.92,
+   -0.46
+  ],
+  "sock_bl": [
+   0.44,
+   3.5,
+   -0.44
+  ],
+  "sock_br": [
+   -0.22,
+   3.62,
+   -0.52
+  ],
+  "sock_h1": [
+   0.08,
+   3.52,
+   -0.36
+  ],
+  "sock_h2": [
+   -0.34,
+   3.46,
+   0.26
+  ],
+  "sock_h3": [
+   0.52,
+   3.38,
+   0.3
+  ],
+  "sock_belt": [
+   -0.04,
+   2.2,
+   0.02
+  ],
+  "sock_slit": [
+   0.3894,
+   3.7104,
+   1.2686
+  ],
+  "sock_stump": [
+   -0.2316,
+   4.6648,
+   0.6228
+  ]
+ },
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true,
+   "note": "breathes through the shoulders, counts on his fingers"
+  },
+  "asleep": {
+   "seconds": 6.0,
+   "loop": true,
+   "note": "stands bowed, dark"
+  },
+  "wake": {
+   "seconds": 3.2,
+   "loop": false,
+   "hit": 1.87,
+   "note": "the slit opens. He looks at you"
+  },
+  "walk": {
+   "seconds": 2.2,
+   "loop": true,
+   "note": "slow, the right side drags. Covers 1.03 m a second"
+  },
+  "overdue": {
+   "seconds": 2.07,
+   "loop": false,
+   "hit": 1.37,
+   "note": "leans back against the tight chain (1.1 s), then everything he has comes over the top"
+  },
+  "stuck": {
+   "seconds": 1.6,
+   "loop": true,
+   "note": "pulls at a fist that will not come out: hit it"
+  },
+  "wrench": {
+   "seconds": 1.13,
+   "loop": false,
+   "hit": 0.47,
+   "note": "out it comes"
+  },
+  "house": {
+   "seconds": 3.73,
+   "loop": false,
+   "hit": 1.0,
+   "note": "two rounds. The fist passes in front of him at frames 30, 63 and 90"
+  },
+  "come": {
+   "seconds": 2.93,
+   "loop": false,
+   "hit": 0.97,
+   "note": "points at you (0.9 s), shoots, and hauls back from 1.6 s to 1.93 s"
+  },
+  "paid": {
+   "seconds": 4.67,
+   "loop": false,
+   "hit": 2.5,
+   "note": "pulls his own ribs open (2.5 s). Four waves, 0.6 s apart"
+  },
+  "slump": {
+   "seconds": 1.2,
+   "loop": false,
+   "hit": 0.4,
+   "note": "burnt out: down on one knee, the heart hangs open"
+  },
+  "hang": {
+   "seconds": 3.0,
+   "loop": true,
+   "note": "the opening: everything counts double"
+  },
+  "shut": {
+   "seconds": 1.33,
+   "loop": false,
+   "hit": 0.73,
+   "note": "stands up and slams the cage shut"
+  },
+  "tear": {
+   "seconds": 3.93,
+   "loop": false,
+   "hit": 1.33,
+   "note": "tears the fist off at 1.33 s and stamps on it at 2.7 s"
+  },
+  "stunned": {
+   "seconds": 2.4,
+   "loop": true,
+   "note": "his own chain hit him"
+  },
+  "death": {
+   "seconds": 6.33,
+   "loop": false,
+   "hit": 2.33,
+   "note": "the heart goes out first (0.3 s). He kneels at 2.33 s, the cage falls shut at 4 s, the head sinks"
+  }
+ }
+}
