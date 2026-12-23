@@ -1,0 +1,16 @@
+until tfScene.active
+run 20
+js tfScene.skip(true)
+ai off
+god
+until !tfScene.active
+run 15
+hud off
+at 0 3 0 -4
+run 90
+fire W
+act 1.05
+shot 15_W_windup
+cam 1.2 4.6 7 0 3.6 0
+act 1.2
+shot 15_W_windup_close
