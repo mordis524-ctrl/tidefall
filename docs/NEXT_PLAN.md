@@ -135,6 +135,11 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Found in the code: a stun already stops an enemy's attack and cancels an archer's aim (js/game/enemyUpdate.js), so this can be a very short stun on heavy hits.
   - Claude's suggestion, not decided: one enemy can't be interrupted again for about 2 seconds, so nobody gets locked down forever.
 - **Decided, to try: the Rogue's Nightfall ends where the player chooses.** She stays put, unless the player presses the ultimate again during the last flash: then she appears behind the last enemy she cut. Never into lava or off the floor. He judges the feel in the game.
+- **Decided: The Unfinished's sword is the Meshy design** (long blade, half polished black and half raw gray iron, straight glowing crack, horned guard; Claude 9.3). Flow's version was too cartoonish. The 3D file is still coming. Widen the blade about 20% in Blender.
+- **His ideas, not decided** (Dec 22, 10:56 pm):
+  - Real two-handed attack animations, and later dual wielding.
+  - A perk system like Fallout's. Claude's suggestion: perks change the world, talking and exploring, not damage (9; as one more damage system 6).
+  - "Soul words": certain souls worn together make something new, their own way, not like stonewords. Claude's suggestion (9): the five small souls on the altar form a "chorus". The boss soul keeps its "second verse" (research topic 12).
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
