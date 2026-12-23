@@ -270,7 +270,7 @@ Lead: add questions here with the default you used. He can change any of them.
 
 ## 16. Tidestones, stonewords, gems you can see
 **Read:** docs/research/12-builds-and-merging.md.
-**Decided:** balance the stones, no gift. Venom and Ember down, Fury up, extra copies of the same stone count for less.
+**Decided:** balance the stones, no gift. Venom and Ember down, Fury up, extra copies of the same stone count for less. Second verses stay secret until the player triggers one, then the book shows it for good. Before that, only an empty line under each stoneword.
 **Do:** the balance, then gems showing on the weapon, stonewords anywhere in the row, two words at once, combining with a chance for something special, second verses from boss souls. Souls, stones and words are a very big thing to the owner: this should feel exciting, not like bookkeeping.
 **Done means:** a clever mix beats four of the same by 15 to 30%. You can see which stones a hero wears from the game camera. Both players see it.
 **Touches:** js/data/tidestones.js, js/data/stonewords.js, js/stones/*, js/souls/*, new js/fx/weaponGems.js
