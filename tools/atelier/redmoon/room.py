@@ -1,6 +1,7 @@
 """Shared furniture and room tools for the cut-away rooms (doll houses): local13.py, mendery.py, tower_floor.py. Sits on stone.py."""
 from stone import *
 from mathutils.geometry import tessellate_polygon
+OLD_BARS[0]=False
 def smooth(a,b,x):t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)
 def ring(n,r,c=(0,0),y=0,ph=0,rz=None):return [(c[0]+sin(tau*i/n+ph)*r,y,c[1]+cos(tau*i/n+ph)*(rz or r)) for i in range(n)]
 def disc(c,r,y,mat,pal,v,n=20,rim=None,reg='cloth',rz=None,ph=0):
@@ -28,7 +29,7 @@ def soft(at,size,mat='cloth',pal='cloth',v=.66,rot=(0,0,0),reg='cloth',n=10,puff
             R.append((o+M@Vector((x,h*t-(sag*(1-(x/(w/2))**2) if t>.5 else 0),z)),tint(pal,v+vv+.05*cos(a)+J(.012))))
         rows.append(R)
     loft(rows,mat,reg,(False,True))
-def planks(x0,x1,z0,z1,w=.42,L=(2.2,4.2),v=.5,pal='wood',gap=.012,y=0,mat='paint',shade=None,warm=True):
+def planks(x0,x1,z0,z1,w=.42,L=(2.2,4.2),v=.5,pal='wood',gap=.012,y=0,mat='paint',shade=None,odd=None):
     n=round((z1-z0)/w);w=(z1-z0)/n;add([(x0,y-.05,z1),(x1,y-.05,z1),(x1,y-.05,z0),(x0,y-.05,z0)],'paint',tint('soil',.12),reg='plain')
     for r in range(n):
         x=x0-rng.random()*L[0]
@@ -36,8 +37,10 @@ def planks(x0,x1,z0,z1,w=.42,L=(2.2,4.2),v=.5,pal='wood',gap=.012,y=0,mat='paint
             q=x+rng.uniform(*L);a,b=max(x,x0)+gap,min(q,x1)-gap;x=q
             if b-a<.15:continue
             za,zb=z0+w*r+gap,z0+w*(r+1)-gap;vv=v+rng.choice([-.12,-.06,0,.04,.09]);k=np.array(rng.choice([(1,1,1),(1,.94,.9),(.95,.92,1),(1,1,.92)]));h=J(.008);m=(a+b)/2
-            f=lambda X,Z:tint(pal,vv+(shade(X,Z) if shade else 0))*k
-            add([(a,y-.04,zb),(b,y-.04,zb),(b,y+h,zb-.02),(a,y+h,zb-.02)],mat,[tint(pal,vv-.28)*k]*2+[tint(pal,vv+.2)*k]*2,reg='wood',along=(1,0,0))
+            pp=pal
+            if odd and rng.random()<odd[0]:pp,vv=rng.choice(odd[1])
+            f=lambda X,Z:tint(pp,vv+(shade(X,Z) if shade else 0))*k
+            add([(a,y-.04,zb),(b,y-.04,zb),(b,y+h,zb-.02),(a,y+h,zb-.02)],mat,[tint(pp,vv-.28)*k]*2+[tint(pp,vv+.2)*k]*2,reg='wood',along=(1,0,0))
             for u0,u1 in((a,m),(m,b)):add([(u0,y+h,zb-.02),(u1,y+h,zb-.02),(u1,y+h,za),(u0,y+h,za)],mat,[f(u0,zb),f(u1,zb),f(u1,za),f(u0,za)],reg='wood',along=(1,0,0),ao=.35)
 def boards(w,u0,u1,v0,v1,step=.3,mat='shutter',pal='shutter',v=.68,d=.06,cap=True,skip=None):
     """Upright boards on a Wall (wainscot)."""
@@ -69,7 +72,7 @@ def book(at,size=(.36,.07,.27),pal='clay',v=.5,t=0):
         rock((0,0,0),(w,h,d),'paint',pal,v,.01,reg='plain',jit=.003);add([(w/2+.002,.012,d/2-.01),(w/2+.002,.012,-d/2+.01),(w/2+.002,h-.012,-d/2+.01),(w/2+.002,h-.012,d/2-.01)],'paint',tint('cream',.86),reg='plain')
         add([(-w/2+.03,.012,d/2+.004),(w/2,.012,d/2+.004),(w/2,h-.012,d/2+.004),(-w/2+.03,h-.012,d/2+.004)],'paint',tint('cream',.8),reg='plain')
 def crate(at,s=(.7,.45,.55),v=.55,t=0,open_=False,pal='wood'):
-    w,h,d=s;v+=.13
+    w,h,d=s;v-=.02
     with place(at,turn=t):
         n=2 if h<.5 else 3
         for i in range(n):
