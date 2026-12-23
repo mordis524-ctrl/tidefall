@@ -10,7 +10,7 @@ export const at = () => [r2(player.position.x), r2(player.position.z)];
 export const height = () => r2(G.vale.lift.heroY);                                  // where I stand, in the land's own heights
 // where the friend is DRAWN: the lift only raises things while a frame is drawn, so this asks the same follower the drawing asks
 let shown = null; const scene = () => coop.friend?.root?.parent;
-export function watch() { const s = scene(), was = s.onAfterRender; s.onAfterRender = function (...a) { const f = coop.friend?.root; if (f) shown = r2(f.matrixWorld.elements[13] + G.vale.lift.base); was.apply(this, a); }; }
+export function watch() { const s = scene(), was = s.onAfterRender; s.onAfterRender = function (...a) { let m = null; coop.friend?.root?.traverse(o => { if (!m && o.isSkinnedMesh) m = o; }); const up = m?.matrixWorld.elements[13]; was.apply(this, a); if (m && s === a[1]) shown = r2(up - m.matrixWorld.elements[13] + G.vale.lift.base); }; }
 export const friendDrawn = () => shown;
 export const foes = () => enemies.filter(e => !e.dead && !e.own).map(e => ({ n: e.nid, t: e.type, hp: Math.round(e.hp), max: e.max, lvl: e.def.level, x: r2(e.g.position.x), z: r2(e.g.position.z), calm: !!e.calm, el: !!e.elite, ra: !!e.rare, prey: !!e.prey, duel: e.duel?.who }));
 export function giant(id) { const g = G.vale.giants.get(id); return g && { state: g.state, phase: g.phase, hp: Math.round(g.hp), max: Math.round(g.spec.hp), act: g.act?.name || null, x: r2(g.g.position.x), z: r2(g.g.position.z), face: r2(g.face), exposed: r2(g.e.exposed || 0), aim: [r2(g.aim.x), r2(g.aim.z)], marks: g.marks.list ? g.marks.list.length : undefined }; }
