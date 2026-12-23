@@ -5,7 +5,7 @@ Research chat, Dec 22 2026. Advice only. Our rooms were read one by one from js/
 **About the sources:** no web searches were left for this topic. What I say about other games is from general knowledge, except where a link is given (topic 4 has more links). If one of those facts decides something big, look it up first.
 
 ## The short answer
-1. **Our dungeons are a line of arenas (5 out of 10 as places).** Walk in, gate shuts, waves appear, "Room cleared", 33 times over. The rooms look good. Nothing asks "what is that over there?"
+1. **Our dungeons are a line of arenas (5 out of 10 as places).** Walk in, gate shuts, waves appear, "Room cleared". That is all 27 of our fight and elite rooms. The rooms look good. Nothing asks "what is that over there?"
 2. Our camera can't look up at a far tower. **It looks down. So put the promise below the player:** a sunken chapel under clear water, something huge under the ice, a fire far under a grate (10).
 3. Build each dungeon as **one fixed place with a crossing in the middle** that shortcuts open back to. Shuffle what is in it, not the map (9.5).
 4. Half the rooms shouldn't lock. Each needs one thing you can only do there.
