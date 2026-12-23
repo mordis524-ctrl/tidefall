@@ -19,7 +19,7 @@ const ROUND = [[0, -41, 9.4], [1, 91.6, 4.4], [2, 54, 5.4], [20.5, 116, 4]];    
 
 export function fill(put, L, all, blocksOf) {
   left.length = 0;
-  const cell = 6, grid = new Map(), lines = [...L.stairs.map(s => [s.w / 2 + .25, s.pts]), ...(L.roads || []).map(r => [r.w / 2 + .2, r.pts]), ...L.bridges.map(b => [b.w / 2 + 1, [b.a, b.b]])], ways = [...lines, ...LANES];
+  const cell = 6, grid = new Map(), lines = [...L.stairs.map(s => [s.w / 2 + .25, s.pts]), ...(L.roads || []).map(r => [r.w / 2 + .2, r.pts]), ...L.bridges.map(b => [b.w / 2 + 1, [b.a, b.b]]), ...(L.brooks || []).map(b => [b.w / 2 + .1, b.pts])], ways = [...lines, ...LANES];
   const note = b => { const r = Math.hypot(b.w, b.d) / 2; for (let i = Math.floor((b.x - r - 2) / cell); i <= Math.floor((b.x + r + 2) / cell); i++) for (let j = Math.floor((b.z - r - 2) / cell); j <= Math.floor((b.z + r + 2) / cell); j++) { const k = i * 1000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push({ ...b, c: Math.cos(b.yaw || 0), n: Math.sin(b.yaw || 0) }); } };
   for (const p of all) if (!p.ghost) blocksOf(p).forEach(note); for (const p of L.plots) for (const b of p.blocks || [{ x: p.x, z: p.z, w: p.w, d: p.d, yaw: p.yaw || 0 }]) note({ yaw: p.yaw || 0, ...b }); for (const s of L.solids) if (s.r) note({ x: s.x, z: s.z, w: s.r * 1.8, d: s.r * 1.8, yaw: 0 }); else note(s);
   const gap = (x, z) => { let m = 9; for (const b of grid.get(Math.floor(x / cell) * 1000 + Math.floor(z / cell)) || []) { const u = x - b.x, v = z - b.z, a = Math.abs(u * b.c - v * b.n) - b.w / 2, e = Math.abs(u * b.n + v * b.c) - b.d / 2; m = Math.min(m, a > 0 && e > 0 ? Math.hypot(a, e) : Math.max(a, e)); } return m; };
@@ -130,12 +130,14 @@ export function fill(put, L, all, blocksOf) {
     const id = moor ? oneOf(['rock_a', 'rock_b', 'rock_c', 'bush', 'cypress', 'cypress', 'column_fallen', 'bush_big', 'rock_a', 'cypress'], q) : gorge ? oneOf(['rock_a', 'rock_c', 'bush', 'rock_b', 'bush_big', 'column_fallen', 'rock_a'], q) : west ? oneOf(['cypress', 'cypress', 'hay', 'bush', 'fence', 'bush_big', 'cypress', 'rock_a'], q) : oneOf(['cypress', 'bush_big', 'rock_c', 'cypress', 'bush', 'hay', 'rock_a', 'fence'], q);
     const flat = /cypress|bush|fence|hay/.test(id); if (!set(id, a, b, { yaw: flat ? (yaw - 3.14) * .12 : yaw, s, quiet: true })) continue; if (id === 'cypress') for (let i = 0, n = roll(x, z, 26) * 3 | 0; i < n; i++) set('cypress', a + 1.9 * (i + 1) * (roll(x, z, 27) > .5 ? 1 : -1), b + (roll(x, i, 28) - .5) * 1.6, { s: s * (.7 + .5 * roll(x, i, 29)), quiet: true });
   }
+  const gx = z => 96 + 10 * Math.sin(z * .035 + .6), gw = z => 12.5 + 1.6 * Math.sin(z * .11) + 7.5 * Math.exp(-(((z - 18) / 15) ** 2));
+  for (let z = -86; z < 86; z += 4.6) for (let u = -12.4; u <= 12.5; u += 4.9) { const x = gx(z) + u + (roll(z, u, 61) - .5) * 3, b = z + (roll(z, u, 62) - .5) * 3; if (taken(x, b, .9)) continue; const id = oneOf(['bush', 'rock_a', 'bush_big', 'column_fallen', 'rock_b', 'bush', 'rock_c', 'crates', 'bush', 'cypress'], roll(z, u, 63)); set(id, x, b, { yaw: (roll(z, u, 64) - .5) * 1.4, s: .6 + .4 * roll(z, u, 65), quiet: true, loose: true }); }
+  for (let z = 82; z > -88; z -= 5.2) for (const s of [-1, 1]) { const w = gw(z) + 2.6 + roll(z, s, 66); if (roll(z, s, 67) < .72) put('ivy', +(gx(z) + s * w).toFixed(2), z, { yaw: -s * H + (roll(z, s, 68) - .5) * .5, s: [1.2, .9, 1], ghost: true, up: -.6 }); }
   // stones and ferns along the running water
   for (const b of L.brooks || []) for (let i = 1; i < b.pts.length; i++) for (const s of [-1, 1]) { const [a, c] = b.pts[i - 1], [d, e] = b.pts[i], l = Math.hypot(d - a, e - c), q = roll(a, c, s + 40); if (q > .72) continue; const w = b.w / 2 + .8 + .7 * roll(c, a, s), x = a + (d - a) * q + (e - c) / l * s * w, z = c + (e - c) * q - (d - a) / l * s * w; set(oneOf(['rock_a', 'bush', 'rock_b', 'rock_a', 'bush', 'rock_c'], roll(a, c, s + 50)), x, z, { yaw: roll(x, z, 5) * 1.6 - .8, s: .34 + .4 * roll(x, z, 6), quiet: true }); }
   // what the thieves and the bones sit around: a fire, a cart, crates, at the edge of every camp
   for (const [n, c] of L.camps.entries()) { const a = roll(n, 3) * 6.28, at = (u, r) => [c.at[0] + Math.sin(a + u) * r, c.at[1] + Math.cos(a + u) * r]; for (const [id, u, r, o] of [['brazier', 0, 8.6], ['cart', .55, 9.6], ['crates', 1, 8.9], ['barrels', 2.6, 9], ['sacks', 3, 9.2], ['banner_pole', 4.2, 9.4], ['column_fallen', 5, 10], ['hay', 3.7, 10]]) { const [x, z] = at(u, r); set(id, x, z, { yaw: roll(n, u) - .5, near: 1.2, quiet: true }); } }
   // the gorge: stepped cliffs along both sides
-  const gx = z => 96 + 10 * Math.sin(z * .035 + .6), gw = z => 12.5 + 1.6 * Math.sin(z * .11) + 7.5 * Math.exp(-(((z - 18) / 15) ** 2));
   for (let z = 82; z > -92; z -= 7.4) for (const s of [-1, 1]) { const w = gw(z) + 1.4, q = roll(z, s, 31); set('cliff', gx(z) + s * w, z, { yaw: s * -.55 + (q - .5) * .5, s: [.9 + .3 * q, .75 + .75 * roll(z, s, 32), 1], up: -.5, quiet: true }); }
 
 }

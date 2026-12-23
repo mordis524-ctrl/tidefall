@@ -24,7 +24,7 @@ export const SKINS = {
   shingle: { style: 'dirt', base: '#a89a96', edge: '#6d6f78', tones: ['#c9b9ac', '#8d868c', '#b8a79f', '#9c8f96'] },
 };
 export const COLORS = {
-  shade: '#241c48', curb: '#bf9f92', sand: ['#c2a596', '#ab8d88', '#85787f', '#4f9490'], rock: ['#5a5296', '#c49cb0'],
+  shade: '#241c48', curb: '#bf9f92', sand: ['#c2a596', '#ab8d88', '#85787f', '#4f9490'], rock: ['#5c5488', '#c8a8a8'],
   blooms: ['#ff5f9e', '#ff8fc4', '#e0408a', '#ffd06a', '#ffffff', '#ff7a5a', '#c86bff'], lampColor: '#ffbf72', crisp: true,
   walls: { tint: [.94, .8, .74], lip: .32, cap: [1.08, .98, .96] },
 };

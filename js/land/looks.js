@@ -73,8 +73,14 @@ export function groundPaint(land, night = null) {      // night = { WET, nightUn
           if(floorKind==1) d=texture2D(pSlabs,w).rgb; else if(floorKind==2) d=texture2D(pCobbles,w).rgb; else if(floorKind==3) d=texture2D(pMarble,w).rgb;
           else if(floorKind==0){ vec3 t=texture2D(pTurf,tfAt.xz/5.2).rgb*.7+texture2D(pTurf,tfAt.zx/13.7+.31).rgb*.3; float green=smoothstep(-.02,.10,diffuseColor.g-diffuseColor.r),blue=smoothstep(.0,.08,diffuseColor.b-diffuseColor.g); d=vec3(mix(mix(t.g,t.r,green),t.b,blue)); d=.5+(d-.47)*1.5; }
           grain=dot(d,vec3(.34)); diffuseColor.rgb*=mix(vec3(1.),d*2.,floorKind==9?0.:1.); }
-        ${steep}`)
-        .replace('#include <opaque_fragment>', `{ vec2 lamp=lanterns(tfAt); vec3 warm=nLampColor*lamp.x*1.75+vec3(.16,.95,.62)*lamp.y*.8; outgoingLight*=mix(floorKind>0?vec3(.60,.70,.98):vec3(.80,.90,1.)*mix(1.65,1.,smoothstep(.55,.8,tfUp.y)),vec3(.72),min(1.,lamp.x*1.3)); outgoingLight+=diffuseColor.rgb*warm;     // cool night between, gold under the lamps
+        ${steep}
+        if(steep>.01){                                   // a cliff at night: big split blocks in layers, moss on every ledge, dark cracks
+          vec2 q=abs(tfUp.x)>abs(tfUp.z)?tfAt.zy:tfAt.xy; q+=.35*vec2(sin(q.y*.7+q.x*.21),sin(q.x*.33)); vec3 b1=texture2D(pSlabs,q*vec2(.085,.15)).rgb,b2=texture2D(pSlabs,q*vec2(.23,.36)+.37).rgb;
+          float g1=dot(b1,vec3(.34)),g2=dot(b2,vec3(.34)),layer=.5+.5*sin(q.y*2.1+1.3*sin(q.x*.27)+.8*sin(q.x*.9)),crack=smoothstep(.22,.42,g1);
+          vec3 stone=mix(rockLow,rockHigh,clamp(.18+.55*g1+.35*layer*g2,0.,1.))*(.45+.95*g1)*mix(.42,1.,crack)*(.8+.4*g2);
+          float ledge=smoothstep(.80,.97,layer)*smoothstep(.35,.6,g2+.15*sin(q.x*1.7)); stone=mix(stone,vec3(.10,.30,.20)*(.6+g2),ledge*.75);
+          diffuseColor.rgb=mix(diffuseColor.rgb,stone,steep); grain=mix(grain,g1,steep); }`)
+        .replace('#include <opaque_fragment>', `{ vec2 lamp=lanterns(tfAt); vec3 warm=nLampColor*lamp.x*1.75+vec3(.16,.95,.62)*lamp.y*.8; outgoingLight*=mix(floorKind>0?vec3(.60,.70,.98):vec3(.80,.90,1.)*mix(1.3,1.,smoothstep(.55,.8,tfUp.y)),vec3(.72),min(1.,lamp.x*1.3)); outgoingLight+=diffuseColor.rgb*warm;     // cool night between, gold under the lamps
             float wetness=floorKind>0?smoothstep(.7,.95,tfUp.y):0.; if(wetness>.01) outgoingLight=mix(outgoingLight,wetStone(outgoingLight,diffuseColor.rgb,tfAt,normalize(tfUp),normalize(cameraPosition-tfEye),grain),wetness); }
           #include <opaque_fragment>`);
     };
