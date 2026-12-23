@@ -157,6 +157,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Claude's suggestions, not decided: his soul about 1 in 15, an orange 4% (certain by the 25th), his own weapon about 1%, sized for a hero. One wow item per boss, like a rare pet, later maybe a mount.
 - **Decided: spare loot needs a use.** Sell it or break it down for materials that build something. The blacksmith plan already has it (research topic 6: scrap raises a favorite weapon and wakes oranges, job 20).
 - **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
+- **Decided (Dec 22, 11:54 pm): a small lantern glows beside a choice the game will remember** (research idea 11, topic 7). It only says "this one counts", never what will happen. No "they will remember that" messages. He picked this over keeping it a secret, and over a mix where small things are remembered without a lantern.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
