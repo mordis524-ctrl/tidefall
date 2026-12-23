@@ -1,10 +1,15 @@
 // WHERE THE CAMERA LOOKS WHILE A STORY TELLS OF SOMETHING FAR AWAY: the moon, the bay, the whole hill. (js/land/story.js, js/land/views.js)
 // 'scene' or 'scene/3' (the line's place in the quest file, from 0) -> {from, to, seconds}: true heights, from = the eye, to = what it looks at.
+// room = inside that room, meters from its middle; piece = a part of the room that is only shown for this. false = back to the people who talk.
 // A picture stays until the next one, or until the talk is over. go = what happens in the world at that moment:
 //   free, hold   the moon turns over to how she is afterward (js/land/moonState.js)
 //   sail         the lamps of the bay leave, one behind the other        dawn   the one minute of sunrise
 const HILL=[3,20,34],BAY=[-20,36,-39];
 export const SHOTS={
+  // the fighters: on your back in the ring, there is something to see
+  'down.ceiling':{room:'countHouse',piece:'count_ceiling',from:[0,.7,3.2],to:[0,7.6,.2],seconds:3},
+  'down.nine':false,
+  'down.winner.sun/1':{room:'countHouse',piece:'count_ceiling',from:[0,.7,3.2],to:[0,7.6,.2],seconds:3},
   // main 2: out among the lamps, and the city from there
   'lights.row':{from:[34,3.4,150],to:[-2,17,20],seconds:5},
   // main 4: everything, from Bald Tor; then the moon, close

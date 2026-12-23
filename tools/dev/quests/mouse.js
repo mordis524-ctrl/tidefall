@@ -20,7 +20,7 @@ globalThis.mouseAim=async(giver,want=null,near=11)=>{
  if(!to)return {do:'done',...info};
  const here=tfLand.rooms.here?.id||null,there=tfLand.rooms.spaces.at(...to.at)?.id||null,button=document.getElementById('doorAsk');
  let goal=to.at;if(!here&&!button.hidden&&/Go in/.test(button.textContent)&&!q.goal()?.person&&Math.hypot(to.at[0]-P.x,to.at[1]-P.z)<2){const [x,y]=mid(button);return {do:'click',x,y,why:'door: '+button.textContent,...info};}
- if(here!==there){if(!button.hidden&&/Go in|outside/.test(button.textContent)&&(here||true)){const [x,y]=mid(button);return {do:'click',x,y,why:'door: '+button.textContent,...info};}goal=here?tfLand.rooms.room(here).inner:tfLand.rooms.room(there).door;who=null;}
+ if(here!==there){if(!button.hidden&&(here?/outside/.test(button.textContent):tfLand.rooms.near?.id===there)){const [x,y]=mid(button);return {do:'click',x,y,why:'door: '+button.textContent,...info};}goal=here?tfLand.rooms.room(here).inner:tfLand.rooms.room(there).door;who=null;}
  if(tfLand.rooms.moving)return {do:'wait',why:'door',...info};
  const d=Math.hypot(goal[0]-P.x,goal[1]-P.z);
  if(who&&d<12){for(const h of [1,.7,1.3,.3]){const [x,y]=scr(...goal,h);if(free(x,y))return {do:'click',x,y,why:'person '+(typeof who==='string'?who:who.id||'')+' '+d.toFixed(1),...info,to:goal};}}

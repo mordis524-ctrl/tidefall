@@ -83,10 +83,11 @@ export function createStory(env,land,H,views,told,rooms=null){
   let telling='',line='',away=false;
   function tell(){
     const t=quests.talk.state,s=t?.scene||'',at=t?s+'/'+t.n:'';if(at===line)return;line=at;
-    const shot=told.shots?.[at]||s!==telling&&told.shots?.[s]||null;if(s!==telling){telling=s;if(s==='when.loop.open')duels.boss?.undo?.();}
+    const shot=told.shots?.[at]??(s!==telling?told.shots?.[s]:undefined);if(s!==telling){telling=s;if(s==='when.loop.open')duels.boss?.undo?.();}
     // the camera looks at what is told, and what is told happens (js/data/land/redmoonShots.js)
-    if(shot&&!rooms?.here){away=true;views.look(shot);const V=env.game.G.vale;if(shot.go==='dawn')V.moon?.sunrise();else if(shot.go==='sail')V.moon?.sail();else if(shot.go)V.moon?.turn(shot.go);}
-    else if(!t&&away){away=false;views.look(null,{seconds:1.7});}
+    if(shot?.room){const r=rooms?.here;if(r?.id===shot.room){away=true;if(shot.piece)rooms.piece(r.id,shot.piece,true);const to=p=>[r.x+p[0],p[1],r.z+p[2]];views.look({...shot,from:to(shot.from),to:to(shot.to)});}}
+    else if(shot&&!rooms?.here){away=true;views.look(shot);const V=env.game.G.vale;if(shot.go==='dawn')V.moon?.sunrise();else if(shot.go==='sail')V.moon?.sail();else if(shot.go)V.moon?.turn(shot.go);}
+    else if((!t||shot===false)&&away){away=false;views.look(null,{seconds:1.7}).then(()=>rooms?.piece(null));}
   }
 
   // ---- the hero of this visit ----
@@ -119,17 +120,19 @@ export function createStory(env,land,H,views,told,rooms=null){
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},set guests(g){guests=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(dt);follow(dt);bump();},
+    // the camera while people talk (land.js puts it back after the picture)
+    lens(cam){if(film||!quests||G.hero!==hero)return;quests.camera(cam);const f=quests.focus;if(f&&!views.far)seen.value.set(f.x,f.y-1.2,f.z);},
     // after the camera has its place, every drawn frame
     frame(cam,dt){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;
       if(film&&waits&&!document.getElementById('load')){waits=false;film.start();}                  // not under the loading screen
       film?.update(dt);ways.update();
       tell();if(quests.talking){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;}
-      if(!film&&!views.far){quests.camera(cam);const f=quests.focus;if(f)seen.value.set(f.x,f.y-1.2,f.z);}cam.updateMatrixWorld();
+      cam.updateMatrixWorld();
       quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
-      posed(player,duels.kneeling?'kneel':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null,dt);
+      posed(player,duels.kneeling?'kneel':quests.talking&&/^down\.(count|six|legs|ceiling|nine)$/.test(quests.talk.state?.scene||'')?'floor':null,dt);
     },
     clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),

@@ -135,7 +135,7 @@ export function createLand(env) {
         lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots, player.position.x, player.position.z); }
         const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far ? 1 : 0) - v.y));      // under the gate and just behind it
       }
-      views.frame(cam); storyCam.save(cam); story?.frame(cam, dt); tower?.frame(cam, dt);
+      storyCam.save(cam); story?.lens(cam); views.frame(cam); story?.frame(cam, dt); tower?.frame(cam, dt);      // the talk's camera first: a look at something far away starts and ends there
       moon?.update(dt, cam, inside); if (inside) return;
       if (sky) { cam.getWorldDirection(gaze); sky.root.visible = Math.asin(gaze.y) + cam.fov * .0088 > -.16; sky.update(clock.value, cam); }      // looking down at the hero, nobody sees it
       rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
@@ -145,7 +145,7 @@ export function createLand(env) {
         b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value));
       }
     },
-    restore(cam) { storyCam.restore(cam); views.restore(cam); }, cull() {}, pollDoors() {},
+    restore(cam) { views.restore(cam); storyCam.restore(cam); }, cull() {}, pollDoors() {},
     frameScale: zoom => story?.duels.boss?.frameScale(zoom) ?? (rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1), lookout: () => story?.duels.boss?.lookout() ?? (rooms?.here ? 0 : giants?.lookout() ?? 0), sway: p => rooms?.sway(p),
     reset() { camps.reset(); views.reset(); checkroom?.reset(); tower?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
