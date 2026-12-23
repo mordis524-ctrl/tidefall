@@ -12,11 +12,11 @@ export function createMarks(scene, colors) {
   const live = [];
   function add(m) {
     const long = m.shape === 'lane', size = long ? Math.max(m.len, m.width) : m.r * 2;
-    const u = { kind: { value: SHAPES[m.shape] }, k: { value: 0 }, time: { value: 0 }, r: { value: m.r || 0 }, inner: { value: m.inner || 0 }, half: { value: m.half || 0 }, len: { value: m.len || 0 }, wide: { value: (m.width || 0) / 2 },
+    const u = { kind: { value: SHAPES[m.shape] }, k: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, r: { value: m.r || 0 }, inner: { value: m.inner || 0 }, half: { value: m.half || 0 }, len: { value: m.len || 0 }, wide: { value: (m.width || 0) / 2 },
       hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
     const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,time,r,inner,half_,len,wide;uniform vec2 hole;uniform vec3 ink,fill,edge;
+      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide;uniform vec2 hole;uniform vec3 ink,fill,edge;
         float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
         void main(){float l=length(p),d=r-l,g=l/r;                                     // d: metres inside the shape · g: 0..1, which part fills first
           if(kind==1){d=min(d,l-inner);g=(l-inner)/(r-inner);}
@@ -28,7 +28,7 @@ export function createMarks(scene, colors) {
           float stroke=.75+.5*n(vec2(atan(p.x,p.y)*7.,l*3.));vec3 c=mix(ink,fill,clamp(full*stroke*.85+glow,0.,1.));float a=mix(.34,.62,full)+glow*.35;
           if(kind==5){float s=.5+.5*sin(time*5.-l*2.6);c=mix(ink,fill,.45+.35*s);a=.34+.16*s;}
           c=mix(c,edge,rim);a=mix(a,.96,rim);float last=smoothstep(.86,1.,k);c=mix(c,vec3(1.,.96,.86),last*.35*(kind==5?0.:1.));
-          gl_FragColor=vec4(c,a*smoothstep(-.10,.0,d)*min(1.,k*9.));}`.replace(/half_/g, 'halfA') });
+          gl_FragColor=vec4(c,a*smoothstep(-.10,.0,d)*min(1.,k*9.)*dim);}`.replace(/half_/g, 'halfA') });
     u.halfA = u.half;
     const mesh = new T.Mesh(flat(size + .4), mat); mesh.position.set(m.x, .09, m.z); mesh.rotation.y = m.face || 0; mesh.renderOrder = 2; mesh.userData.painted = true;
     if (long) { const f = m.face || 0; mesh.position.x += Math.sin(f) * m.len / 2; mesh.position.z += Math.cos(f) * m.len / 2; }
@@ -40,7 +40,8 @@ export function createMarks(scene, colors) {
       const m = live[i]; m.age += dt; m.u.k.value = Math.min(1, m.age / m.wind); m.u.time.value += dt;
       if (m.move) { const [x, z] = m.move(m); m.x = x; m.z = z; if (m.shape !== 'lane') m.mesh.position.set(x, .09, z); }
       if (!m.gone && m.age < m.wind) continue;
-      live.splice(i, 1); drop(m); if (!m.gone) m.land?.(m);
+      if (!m.gone && m.stay) { if (!m.landed) { m.landed = true; m.land?.(m); } const left = m.wind + m.stay - m.age; m.u.dim.value = Math.min(.62, left * 1.6); if (left > 0) continue; m.gone = true; }   // stay: the ground keeps its warning while something is still running over it
+      live.splice(i, 1); drop(m); if (!m.gone && !m.landed) m.land?.(m);
     }
   }
   return { add, update, clear() { while (live.length) drop(live.pop()); }, live };

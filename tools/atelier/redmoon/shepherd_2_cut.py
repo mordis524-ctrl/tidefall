@@ -1,3 +1,4 @@
+# step 2 (step 1: shepherd_1_unpack.py reads the lead's Meshy file, step 3: shepherd.py). Run both in one folder, then put shepherd_body.npz beside shepherd.py.
 # picks what stays of the Meshy body: scarf, moss cape, sleeves, mittens, clogs. Saves a small file the shepherd script reads.
 import numpy as np,colorsys
 from scipy.spatial import cKDTree
@@ -19,12 +20,5 @@ n,l=connected_components(coo_matrix((np.ones(keep.sum()*2),(np.r_[F[keep][:,0],F
 print('kept',keep.sum(),{k:int((cl[keep]==k).sum()) for k in names});K=F[keep];g=np.random.default_rng(1)
 # a dense cloud of painted points over the whole body, for the new paint
 a=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1);a[~keep]=0;i=g.choice(len(F),500000,p=a/a.sum());r=g.random((len(i),2));m=r.sum(1)>1;r[m]=1-r[m];b=np.c_[1-r.sum(1),r];pt=(V[F[i]]*b[...,None]).sum(1);pc=samp((uv[i]*b[...,None]).sum(1))
-u,inv=np.unique(K,return_inverse=True);np.savez_compressed('shep_body.npz',V=V[u].astype(np.float32),F=inv.reshape(-1,3).astype(np.int32),W=W[u],names=D['names'],pt=pt.astype(np.float32),pc=(pc*255).astype(np.uint8))
-import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
-fig,axs=plt.subplots(1,3,figsize=(18,9))
-for q,(A,B,C) in zip(axs,((0,2,1),(1,2,0),(0,2,-1))):
-    if C==-1: o=np.argsort(c[keep][:,1])
-    elif C==1: o=np.argsort(-c[keep][:,1])
-    else: o=np.argsort(c[keep][:,0])
-    q.scatter(c[keep][o][:,A],c[keep][o][:,B],c=col[keep][o]*1.3 if col.max()<.7 else np.clip(col[keep][o]*1.3,0,1),s=3);q.set_aspect('equal')
-plt.tight_layout();plt.savefig('cut.png',dpi=55)
+u,inv=np.unique(K,return_inverse=True);i=np.random.default_rng(2).choice(len(pt),130000,replace=False)
+np.savez_compressed('shepherd_body.npz',V=V[u].astype(np.float32),F=inv.reshape(-1,3).astype(np.uint16),W=(W[u]*255).astype(np.uint8),names=np.array([str(n) for n in D['names']]),pt=pt[i].astype(np.float16),pc=(pc[i]*255).astype(np.uint8))
