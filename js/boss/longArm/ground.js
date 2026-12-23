@@ -28,7 +28,7 @@ export function ribShadows(scene) {
 // ---- the night: moonlight from behind him, a cold sky, old stone
 export async function nightField(core, size = 60) {
   const { scene, sun, hemi } = core, tex = await new T.TextureLoader().loadAsync(DIR + 'floor.webp'); tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(size / 4.5, size / 4.5); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
-  const floor = new T.Mesh(new T.CircleGeometry(size, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, roughness: .78, metalness: 0, envMapIntensity: .25 })); floor.receiveShadow = true; scene.add(floor);
-  let lit = 1; const set = () => { sun.color.set('#b9ccff'); sun.intensity = 2.0 * lit; hemi.color.set('#5a68b8'); hemi.groundColor.set('#2a1c3c'); hemi.intensity = 1.25 * (.25 + .75 * lit); if (scene.fog) { scene.fog.color.set('#171a3e'); } if (scene.background?.isColor) scene.background.set('#171a3e'); scene.environmentIntensity = .25; }; set();
-  return { floor, set, light(v) { lit = v; set(); floor.material.color.setScalar(.35 + .65 * v); } };
+  const floor = new T.Mesh(new T.CircleGeometry(size, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: tex, roughness: .78, metalness: 0, envMapIntensity: .25 })); floor.receiveShadow = true; scene.add(floor); const fill = new T.DirectionalLight('#ffdcc0', 1.4); fill.position.set(5, 9, 10); scene.add(fill);
+  let lit = 1; const set = () => { sun.color.set('#b9ccff'); sun.intensity = 2.4 * lit; fill.intensity = 1.4 * (.2 + .8 * lit); hemi.color.set('#5a68b8'); hemi.groundColor.set('#2a1c3c'); hemi.intensity = 1.9 * (.3 + .7 * lit); if (scene.fog) { scene.fog.color.set('#171a3e'); } if (scene.background?.isColor) scene.background.set('#171a3e'); scene.environmentIntensity = .25; }; set();
+  return { floor, set, light(v) { lit = v; set(); floor.material.color.setScalar(.45 + .55 * v); } };
 }

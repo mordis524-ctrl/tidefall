@@ -39,7 +39,7 @@ export function createLongArm(env, spec, e, mdl, info, b, night) {
 
   // ---- walking and turning. His feet are heard, the fist comes last
   const PACE = 1.026;   // metres a second his feet cover in the walk clip at full speed
-  const walk = (rate = 1.3) => { const m = G.go(PACE * rate * S.pace / 1.3); clips.play('walk', { keep: true, rate: rate * (S.pace / 1.3), fade: .35 }); const k = Math.floor(clips.time / 1.1); if (k !== stepWas) { stepWas = k; snd('armStep'); G.shake(.09); const [x, z] = G.at(k ? .7 : -.9, .7); bits.spray('dust', x, .1, z, 4, L.dust, { size: .7, speed: 1.6, up: .7, pull: .3, drag: 2, grow: 1.2, life: .8, spread: .4 }); } return m; };
+  const walk = (rate = 1.3) => { const v = PACE * rate * S.pace / 1.3, m = G.go(v) || G.go(v, G.face + .9) || G.go(v, G.face - .9);   /* around a pillar */ clips.play('walk', { keep: true, rate: rate * (S.pace / 1.3), fade: .35 }); const k = Math.floor(clips.time / 1.1); if (k !== stepWas) { stepWas = k; snd('armStep'); G.shake(.09); const [x, z] = G.at(k ? .7 : -.9, .7); bits.spray('dust', x, .1, z, 4, L.dust, { size: .7, speed: 1.6, up: .7, pull: .3, drag: 2, grow: 1.2, life: .8, spread: .4 }); } return m; };
   const off = () => Math.abs(Math.atan2(Math.sin(G.toHero() - G.face), Math.cos(G.toHero() - G.face)));
   const plod = function* (s, to) { let t = 0; while (t < s && G.far() > to) { t += G.dt; G.turn(G.toHero(), S.turn); walk(two() ? 1.55 : 1.3); yield; } };
   const aim = function* (s, tight = .12) { let t = 0; while (t < s && off() > tight) { t += G.dt; G.turn(G.toHero(), S.turn * 2.1); if (off() > .5) clips.play('walk', { keep: true, rate: 1.2, fade: .3 }); else clips.play('idle', { keep: true, fade: .3 }); yield; } };
@@ -108,22 +108,22 @@ export function createLongArm(env, spec, e, mdl, info, b, night) {
   const hold = p => { const [x, z] = [p[0] + Math.sin(G.face) * .5, p[2] + Math.cos(G.face) * .5]; if (env.canStand(x, z)) { hero.x = x; hero.z = z; } };
   function* buried(q) {   // his own pillar
     snd('pillarFalls'); G.shake(.95); freeze = .08; const [x, z] = [G.g.position.x, G.g.position.z]; bits.spray('chip', x, 2.6, z, 40, L.stone, { size: .55, speed: 6, up: 6, spread: 1.8, life: 1.6 }); bits.spray('dust', x, 1, z, 20, L.dust, { size: 2, speed: 4, up: 2, pull: .3, drag: 1.8, grow: 1.7, life: 1.7, spread: 2 }); sp.spray(x, 3, z, 40, { speed: 8, up: 5 });
-    G.toast(W.pillar); G.hp = Math.max(1, G.hp - S.hp * S.pillar.hurts); e.hp = G.hp; b.hit = 1; want.slit = .35; clips.play('stunned', { fade: .12 }); G.open(S.pillar.stun, S.pillar.mul); want.flare = .2; yield* G.wait(S.pillar.stun); e.exposed = 0; want.slit = 1.1;
+    G.toast(W.pillar); G.hp = Math.max(1, G.hp - S.hp * S.pillar.hurts); e.hp = G.hp; b.hit = 1; want.slit = .35; clips.play('stunned', { fade: .12 }); G.open(S.pillar.stun, S.pillar.mul); want.flare = .2; yield* G.wait(S.pillar.stun); e.exposed = 0; want.slit = 1.45;
   }
 
   // ---- R: Paid in Full
   function* paid() {
     const R = S.paid; G.cd.paid = R.every; G.toast(W.paid); clips.play('paid', { fade: .2 }); snd('ribsOpen'); const ox = G.g.position.x, oz = G.g.position.z; let g = Math.atan2(hero.x - ox, hero.z - oz) + (Math.random() - .5) * 1.2, sg = Math.random() < .5 ? -1 : 1;
     const wave = i => { const n = R.holes[i % R.holes.length], hs = Array.from({ length: n }, (_, k) => g + k / n * TAU); g += sg * R.turn * (.8 + Math.random() * .4); return hs; };
-    waves.add(ox, oz, wave(0), R.half, 1.35, R.speed).u.t.value = -(R.wind - 1.35); let lit = 0; want.light = .12;
-    yield* G.wait(R.wind, k => { b.cage = clamp((k - .5) * 2.2); want.heart = 1 + 1.1 * k * k; want.flare = .6 + 1.6 * k * k; want.slit = 1.1 - .8 * k; heat(.2); lit += G.dt; if (lit > .03) { lit = 0; const a = Math.random() * TAU, r = 5 + Math.random() * 8, x = ox + Math.sin(a) * r, z = oz + Math.cos(a) * r, v = 3.4 + 5 * k; bits.spray('wisp', x, .4 + Math.random() * 2.6, z, 1, ['#ff8a3a', '#ffd9a0', '#ff4a1a'], { size: .17, speed: .1, up: 1.4, pull: -.6, life: .9, dir: [-Math.sin(a) * v, -Math.cos(a) * v] }); } });
+    waves.add(ox, oz, wave(0), R.half, 1.35, R.speed).u.t.value = -(R.wind - 1.35); let lit = 0; want.light = .30;
+    yield* G.wait(R.wind, k => { b.cage = clamp((k - .5) * 2.2); want.heart = 1 + 1.1 * k * k; want.flare = .6 + 1.6 * k * k; want.slit = 1.45 - 1.1 * k; heat(.2); lit += G.dt; if (lit > .03) { lit = 0; const a = Math.random() * TAU, r = 5 + Math.random() * 8, x = ox + Math.sin(a) * r, z = oz + Math.cos(a) * r, v = 3.4 + 5 * k; bits.spray('wisp', x, .4 + Math.random() * 2.6, z, 1, ['#ff8a3a', '#ffd9a0', '#ff4a1a'], { size: .17, speed: .1, up: 1.4, pull: -.6, life: .9, dir: [-Math.sin(a) * v, -Math.cos(a) * v] }); } });
     for (let i = 0; i < R.waves; i++) { snd('heatWave'); G.shake(.5); b.hit = .6; b.swell = 1; want.flare = 2.4; shocks.add(ox, oz, .5, 6, .5, '#ffd0a0', .8); if (i < R.waves - 1) { waves.add(ox, oz, wave(i + 1), R.half, R.gap, R.speed); yield* G.wait(R.gap, k => { b.swell = 1 - k; }); } }
     yield* G.wait(.35); // burnt out: the heart hangs open
     want.light = .55; want.hush = 1; want.heart = 1.5; want.flare = 1.0; want.slit = .3; open = true; b.cage = 1; clips.play('slump', { fade: .2 }); clips.then('hang', { fade: .25 }); yield* G.wait(info.clips.slump.hit); snd('armKneel'); G.shake(.6); G.toast(W.heart); G.open(R.hang, S.heart.mul); { const [x, z] = G.at(-1, -.4); bits.spray('dust', x, .2, z, 12, L.dust, { size: 1.3, speed: 4, up: 1.4, drag: 2, grow: 1.5, spread: 1 }); }
     yield* G.wait(R.hang, () => { if (Math.random() < .25) bits.spray('wisp', b.heartAt.x, b.heartAt.y, b.heartAt.z, 1, ['#ffd070', '#ff8a3a'], { size: .16, speed: 1, up: 2, pull: -1, spread: .5, life: 1 }); });
     open = false; e.exposed = 0; want.hush = 0; clips.play('shut', { fade: .15 }); yield* G.wait(info.clips.shut.hit); b.cage = 0; snd('cageShut'); G.shake(.4); usual(); yield* G.wait(.6);
   }
-  const usual = () => { Object.assign(want, { slit: 1.1, stump: .85, heart: 1, flare: .42, grip: 0, hush: 0, light: 1 }); b.swell = 0; };
+  const usual = () => { Object.assign(want, { slit: 1.45, stump: 1, heart: 1, flare: .42, grip: 0, hush: 0, light: 1 }); b.swell = 0; };
 
   // ---- phase two: he tears the fist off
   function* tear() {

@@ -50,11 +50,11 @@ MAT={}
 def iron(seed=1,base=0.,heat=None,rust=.5,rough=.42,dark=0.):
     def f(q,N,Nw,ao,cv):
         big=fbm(q,.55,seed);sm=noise(q,.045,seed+5);L=.36+.26*Nw[:,2]-.10*Nw[:,1]+(big-.5)*.30+(sm-.5)*.07+base-(1-ao)*.42
-        c=ramp(L,'#0a0d1a','#121a2e','#1f2b45','#34445f','#566a84')
+        c=ramp(L,'#0c1122','#18233d','#293a5c','#425675','#6b82a0')
         c=mix(c,'#0a0b16',(1-ao)*.75+dark)                                                            # soot sits in the corners
         r=ss(.52,.75,fbm(q,.20,seed+9))*ss(1.,.35,ao)*rust;c=mix(c,'#4a1a16',r*.75)                   # dried blood and rust, only where water stands
         st=ss(.60,.80,noise(q*A(1,1,.12),.05,seed+2))*ss(.2,-.5,Nw[:,2])*.35;c=mix(c,'#080a14',st)     # streaks running down
-        w=np.clip(cv,0,1)*(.35+1.15*noise(q,.16,seed+3));e=ss(.24,.60,w);c=mix(c,'#7f93aa',e*.80);c=mix(c,'#d8dde0',ss(.62,.95,w)*.85)     # worn, pale edges
+        w=np.clip(cv,0,1)*(.35+1.15*noise(q,.16,seed+3));e=ss(.17,.50,w);c=mix(c,'#8b9fb6',e*.85);c=mix(c,'#dfe3e4',ss(.50,.85,w)*.9)     # worn, pale edges
         sc=ss(.83,.88,noise(q*A(3.2,.5,1.1),.035,seed+4))*ss(.45,.6,big);c=mix(c,'#7f90a6',sc*.5)       # scratches
         R=rough+.05*(sm-.5)+.10*(big-.5)+.22*(1-ao)+.30*r-.20*e-.10*sc;m=1-.55*r
         h=heat(q,N,cv) if heat else np.zeros(len(q),F);c=mix(c,'#1a0705',np.clip(h*1.5,0,1)*.8)

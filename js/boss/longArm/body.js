@@ -35,15 +35,16 @@ function ironOf(f, renderer, own) {
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHeat;varying float vHeat;varying vec3 vWp;uniform vec4 uSlit,uStump,uHeart;uniform vec3 uHeat;')
       .replace('#include <project_vertex>', `#include <project_vertex>\nvHeat=0.;\n#ifdef USE_INSTANCING\nvHeat=aHeat;\n#else\nvHeat=distance(position,uStump.xyz)<uStump.w?uHeat.y:distance(position,uSlit.xyz)<uSlit.w?uHeat.x:distance(position,uHeart.xyz)<uHeart.w?uHeat.z:0.;\n#endif\nvec4 wp4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWp=(modelMatrix*wp4).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vHeat;varying vec3 vWp;uniform vec3 uLamp,uRim,uRimAt;uniform float uFlare,uRimK,uHit,uAll,uHush;float gAo;${HOT}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vHeat;varying vec3 vWp;uniform vec3 uLamp,uRim,uRimAt;uniform float uFlare,uRimK,uHit,uAll,uHush;float gAo,gHot;${HOT}`)
       .replace('#include <metalnessmap_fragment>', 'vec4 mm=texture2D(metalnessMap,vMetalnessMapUv);float metalnessFactor=metalness*mm.r*.86;')                       // red = metal here (green stays roughness)
       .replace('#include <normal_fragment_maps>', 'vec3 mn=texture2D(normalMap,vNormalMapUv).xyz;gAo=mn.z;mn.xy=mn.xy*2.-1.;mn.xy*=normalScale;mn.z=sqrt(max(1.-dot(mn.xy,mn.xy),.04));normal=normalize(tbn*mn);')
       .replace('#include <aomap_fragment>', 'float ao=mix(.10,1.,gAo);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=mix(.45,1.,gAo);reflectedLight.directSpecular*=mix(.25,1.,gAo);')
-      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,outgoingLight*.42+totalEmissiveRadiance*.35,uHush*(1.-step(1.2,vHeat*mm.b*4.)));\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,totalEmissiveRadiance,gHot);outgoingLight=mix(outgoingLight,outgoingLight*.42+totalEmissiveRadiance*.35,uHush*(1.-step(1.2,vHeat*mm.b*4.)));\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>', `float hm=mm.b;vec3 vN=normalize(normal),vE=normalize(vViewPosition);vec3 rl=normalize((viewMatrix*vec4(uRimAt,0.)).xyz);
         float fr=pow(1.-clamp(dot(vN,vE),0.,1.),2.6);totalEmissiveRadiance+=uRim*fr*smoothstep(-.25,.75,dot(vN,rl))*mix(.15,1.,gAo)*uRimK;
         vec3 toH=uLamp-vWp;float dh=length(toH);vec3 lh=(viewMatrix*vec4(toH/dh,0.)).xyz;totalEmissiveRadiance+=coal(.9)*(diffuseColor.rgb*1.6+.05)*uFlare*pow(clamp(dot(vN,lh)*.7+.3,0.,1.),1.7)/(.30+dh*dh*2.6)*mix(.3,1.,gAo);
-        totalEmissiveRadiance+=coal(hm*(vHeat+uAll))*step(.004,hm)+vec3(1.,.55,.35)*uHit*(.10+fr*.9);`); };
+        totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.10,.07,.16),vec3(.44,.52,.80),clamp(vN.z*.6+dot(vN,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*.45+.1,0.,1.))*mix(.25,1.,gAo)*.80*uRimK;
+        gHot=clamp(hm*(vHeat+uAll)*1.6-.25,0.,1.);totalEmissiveRadiance*=1.-gHot;totalEmissiveRadiance+=coal(hm*(vHeat+uAll))*step(.004,hm)+vec3(1.,.55,.35)*uHit*(.10+fr*.9);`); };
   m.customProgramCacheKey = () => 'longarm'; return m;
 }
 function clothOf(f, u, renderer) {
@@ -83,7 +84,7 @@ export async function longArmBody(scene, renderer) {
   // ---- the chain and the fist: two heavy points, the eye at the wrist and the middle of the hand
   const N0 = LINKS, chain = new Rope(N0 + 1, LINK, { radius: .155, drag: .25, grip: 9, rounds: 18, gravity: 24 }), REACH = .98; chain.r[N0] = .30; chain.r[N0 + 1] = .54; chain.stiffAt = N0; chain.stiff = REACH;
   const HEAVY = .035; let lead = null, leadAge = 0, second = null; const fistUp = new T.Vector3(0, 1, 0), fistDir = V(), fistAt = V();
-  const B = { root, model, air, bones, chain, iron, mixer: new T.AnimationMixer(model), acts: {}, info: f.info, heat: { slit: 1, stump: .75, heart: 1, chain: 0, fist: 0 }, grip: 0, cage: 0, wind: [0, 0, -1.2], beat: 0, flare: .5, time: 0, hit: 0, phaseNow: 1, bones2: bind, sock, carried, fistAt, fistDir, touch: false, slide: 0, tight: 0 };
+  const B = { root, model, air, bones, chain, iron, mixer: new T.AnimationMixer(model), acts: {}, info: f.info, heat: { slit: 1.45, stump: 1, heart: 1, chain: 0, fist: 0 }, grip: 0, cage: 0, wind: [0, 0, -1.2], beat: 0, flare: .5, time: 0, hit: 0, phaseNow: 1, bones2: bind, sock, carried, fistAt, fistDir, touch: false, slide: 0, tight: 0 };
   for (const k of f.glb.animations) B.acts[k.name] = B.mixer.clipAction(k);
   // the second chain of phase two, from his left hand
   const chainL = new Rope(10, LINK, { radius: .155, drag: .25, grip: 9, rounds: 16, gravity: 24 }); chainL.w[10] = .12; chainL.r[10] = .2; B.chainL = chainL;

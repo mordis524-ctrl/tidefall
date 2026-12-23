@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; 
 import { longArmBody } from './body.js'; import { nightField, ribShadows, furrow } from './ground.js';
 const { scene, camera, renderer, sun } = core, P = new URLSearchParams(location.search); core.sky.visible = false; scene.background = new T.Color('#171a3e'); scene.fog = new T.Fog('#171a3e', 16, 46);
 const night = await nightField(core); sun.position.set(-7, 14, -6); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
-const fill = new T.DirectionalLight('#ffd9b8', 1.15); fill.position.set(5, 9, 10); scene.add(fill); const ember = new T.PointLight('#ff3a14', 0, 11, 1.6); scene.add(ember);
+const ember = new T.PointLight('#ff3a14', 0, 11, 1.6); scene.add(ember);
 const b = await longArmBody(scene, renderer); scene.add(b.root); const ribs = ribShadows(scene), trail = furrow(scene);
 let act = null; const play = (n, once) => { const a = b.acts[n]; if (!a || a === act) return; a.reset(); a.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = true; a.play(); if (act) a.crossFadeFrom(act, .25); act = a; };
 play(P.get('clip') || 'idle'); b.mixer.update(0); b.settle();
