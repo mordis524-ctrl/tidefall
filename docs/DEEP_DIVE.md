@@ -1,6 +1,6 @@
 # The big research deep dive
 
-Written Dec 22 (night) by Claude with the owner. The research chat works from this file. Topics 11 and 12 were added at 9:10 pm. It looks things up and writes advice. It never changes the game.
+Written Dec 22 (night) by Claude with the owner. The research chat works from this file. Topics 11 and 12 were added at 9:10 pm, topic 13 at 9:20 pm. It looks things up and writes advice. It never changes the game.
 
 ## Rules
 - Only write inside `docs/research/`. Don't touch game code, docs/NEXT_PLAN.md, docs/TONIGHT.md, docs/STORY_BUILD.md or HANDOFF.md. Get the newest main before every save.
@@ -44,6 +44,15 @@ Written Dec 22 (night) by Claude with the owner. The research chat works from th
 **11. A world full of stories and surprises.** How Elder Scrolls writes short side stories, how Fallout does super rare random events, how Dragon Age and Mass Effect bring a choice back hours later without building the game twice, how Elden Ring hides bosses that many players never find, and how a tower or a prison can be a whole adventure without always ending in a boss. Give 10 rare events, 5 tower floors with different rules, and 5 choices with a payoff much later, all our own. Leave out anything about our main story, because this repo is public.
 
 **12. Builds, merging and showing off.** How Path of Exile, Diablo and Elden Ring let players become overpowered without ruining the game or co-op, and how long that should take. How merging systems stay exciting. Give a plan for making our souls, Tidestones and stonewords (js/data/souls.js, tidestones.js, stonewords.js) work together, and for making each one visible on the weapon.
+
+**13. How to build a truly great dungeon.** The owner feels ours are missing a lot, and he wants them right, not cheap: rebuilding a dungeon from the ground up is fine, so don't let cost lower a score here. Topic 4 gave each dungeon one big rule. This topic is about everything else. Study dungeons people still talk about (Souls games and Elden Ring, Zelda, Diablo 2, Path of Exile, Hades, EverQuest and World of Warcraft raids) and answer:
+- What makes players curious about the next room: views of places you can't reach yet, shortcuts that open back to the start, secrets, a landmark you keep seeing from new sides.
+- How the pace goes: calm, tension, fight, surprise, reward, rest. How many rooms and minutes.
+- How a place tells its story without words.
+- How rooms are shaped so fights feel different: height, narrow spots, cover, traps, things you can use against enemies.
+- How a halfway mini-boss and a final boss work together.
+- What works from a fixed high camera with 2 to 4 players, and what doesn't.
+Then walk through the Drowned Keep, Ice Caverns and Ember Depths room by room (js/data/runs.js, js/runs/, js/zones/), score each honestly, and say what is missing. End with a full plan for rebuilding each of the three, plus Bellwake's first cave: the rooms in order, what happens in each one, its secrets, where the mini-boss is and how the final boss is set up.
 
 ## At the end
 Write `docs/research/README.md`: one page with the 15 best ideas from all topics, ranked, each with its score, cost and link. The owner goes through it with Claude, one question at a time.

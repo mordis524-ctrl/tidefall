@@ -68,6 +68,12 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - The door scene always starts the same way, so players stop thinking about it. At Vesperlock's door it starts the same, then the keyhole opens like an eye.
   - Vesperlock is met much later, when players are strong. After he is beaten his door still stands, and something worse is behind it: he wasn't locked out, he was holding it in. Who that is gets decided with the story.
   - Claude's suggestion: the three pairs of small brass footprints in docs/ideas/hidden-boss.md stay as the only clue that his door is different.
+- **Decided:** the dungeons get built right, not cheap. Rebuilding them from the ground up is fine. One big rule each (docs/research/04-dungeons-and-lands.md: the tide, the hunt, the rising lava, the dark), plus the full dungeon plans from research topic 13. Keep the lava slow, so nobody feels rushed.
+- **Waiting for a yes:** the owner asked if the bosses are badass enough for Souls-level fights. Claude: they are well made but look friendly, so the Drowned Captain, Ice Giant and Forge Tyrant become halfway mini-bosses, and each dungeon gets a new, frightening final boss. Claude's three ideas:
+  - Drowned Keep: a giant drowned knight with a cracked ship's bell for a head. When he tolls it, the tide rises.
+  - Ice Caverns: a tall, silent huntress of black ice. The Ice Giant who hunted you bursts in behind you, and she cuts him down with one swing.
+  - Ember Depths: the thing the Forge Tyrant was forging. Empty black armor with a burning greatsword and a burning cape.
+  - The three special health bars (sea water, ice, hot metal) go to the final bosses. Mini-bosses use the normal bar.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose and everything on the list goes in. It can run through the night and all of Dec 23. The owner has plenty of usage (jobs ran for hours on Opus 5.6 high without getting close to the limit), so don't cut or shrink jobs to save it. He checks his phone often and can answer questions or approve things: ask in the chat, keep building something else while waiting.
