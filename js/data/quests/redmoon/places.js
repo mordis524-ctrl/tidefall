@@ -87,6 +87,8 @@ export const AT={
   founderRock:[-78,-120],   // a flat rock on the moor, out of the wind
   guesthouse:[-92,28.5],   // Cosima Vale, a farmhouse on the terraces
   underWindow:[-17,18],   // the dent under the window of the Late Room
+  gorgeView:[101,-2],   // where people sit under the third arch
+  larchFoot:[94.6,-20],   // his foot. Beside the aqueduct, on the ground
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };

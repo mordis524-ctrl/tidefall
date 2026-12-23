@@ -52,6 +52,9 @@ const FIRST=[
   // Local 13
   {id:'doris',name:'Doris',job:'Front desk, Local 13',at:AT.bumpDoor,face:.3,look:{model:'skeleton',scale:1.05,prop:'cardigan'},
     voice:{pitch:248,sway:.3,pace:7,size:.94,breath:.18,buzz:'reed',bounce:.14},lines:[
+      {id:'doris.sign5',once:true,weight:4,when:pick('redmoon.chair','sign'),text:'A salesman came to the door today, dear. A real one! He tried to sell me a brush! I bought four!'},
+      {id:'doris.torn5',once:true,weight:4,when:pick('redmoon.chair','torn'),text:'Children come down and press their noses on the new window. We wave. One of them drew us a picture. We’ve all got the wrong number of legs, and it’s perfect.'},
+      {id:'doris.own5',once:true,weight:4,when:pick('redmoon.chair','own'),text:'People from the STREET have started to write in it, dear. Someone put, “Baker. Lonely on Mondays.” So Grub’s gone up there with a chair.'},
       {id:'doris.up',once:true,weight:2,when:pick('redmoon.oswin','up'),text:'He’s told everyone about the hand, dear. He’s told me four times. He does your voice.'},
       {id:'doris.fair',once:true,weight:2,when:pick('redmoon.oswin','fair'),text:'We found the foot! It was in the cake. Nobody’s mad.'},
       {id:'doris.fell',once:true,weight:2,when:pick('redmoon.oswin','fell'),text:'That was the worst falling over I’ve ever seen, and I work with people who do it for a living. Bless you.'},
@@ -63,8 +66,9 @@ const FIRST=[
       {id:'agnes.captain',once:true,weight:2,when:{beat:'drownedKeep',member:'monsters'},text:'The Captain never joined, you know. I asked him twice. He said he didn’t need anyone. Point one, everyone says that. Point two, look at him now.'},
       {id:'agnes.a',when:{member:'monsters'},text:'If one of ours jumps out at you on the road, you say “Local 13” in a loud voice. It won’t help. But it’s good for him to hear it.'},
       {id:'agnes.b',text:'We’re in the middle of a meeting. We’re always in the middle of a meeting. That’s how you know it’s working.'}]},
-  {id:'oswin',name:'Oswin Pell',job:'Drowned Sailor',at:by(AT.bumpHall,-2,1.4),when:{any:[{quest:[THIRD,'on']},{quest:[THIRD,'done']}]},spots:[{when:{quest:['redmoon.wayDown','quay']},at:[36.6,91]},{when:end(THIRD),at:AT.posters,face:.2}],face:.2,look:{model:'sailor',scale:1},
+  {id:'oswin',name:'Oswin Pell',job:'Drowned Sailor',at:by(AT.bumpHall,-2,1.4),when:{any:[{quest:[THIRD,'on']},{quest:[THIRD,'done']},{quest:['redmoon.theChair','oswin']}]},spots:[{when:{quest:['redmoon.wayDown','quay']},at:[36.6,91]},{when:end(THIRD),at:AT.posters,face:.2}],face:.2,look:{model:'sailor',scale:1},
     voice:{pitch:166,sway:.16,pace:6.6,size:1.06,breath:.34,buzz:'soft',bounce:.08},lines:[
+      {id:'oswin.chair5',once:true,weight:4,when:{quest:['redmoon.theChair','done']},text:'There was a plate. It had “Oswin Pell” on it, with a little ship. I didn’t eat off it. I’ve got it here. Would you like to hold it?'},
       {id:'oswin.up1',once:true,weight:2,when:{...end(THIRD),...pick('redmoon.oswin','up')},text:'I’ve been practicing with my hand out. So far I’ve helped up two crabs and a coat rack.'},
       {id:'oswin.fair1',once:true,weight:2,when:pick('redmoon.oswin','fair'),text:'You didn’t hold back on the last one. Everybody noticed. I’ve had three people ask what it was like.'},
       {id:'oswin.fell1',once:true,weight:2,when:pick('redmoon.oswin','fell'),text:'I haven’t told anyone. Somebody asked how I did it, and I said, “Good evening,” and walked off. I walked into a door. But still.'},

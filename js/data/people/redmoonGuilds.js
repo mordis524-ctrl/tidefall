@@ -108,5 +108,11 @@ export const GUILDFOLK=[
     voice:{pitch:68,sway:0.12,pace:4.8,size:1.9,breath:0.3,buzz:'round',bounce:0.04},lines:[
       {id:'moss.seat',once:true,weight:2,when:pick('redmoon.substitute','seat'),text:'That’s an A. It’s got a roof, and somebody’s sitting on the beam. I know twenty-six people now.'},
       {id:'moss.told',once:true,weight:2,when:pick('redmoon.substitute','told'),text:'She gave my notes back. They were only drawings. She put, “See me.” So I went to see her! We had tea!'},
-      {id:'moss.a',text:'Does anybody know? No? Good. I like it when nobody knows.'}]}
+      {id:'moss.a',text:'Does anybody know? No? Good. I like it when nobody knows.'}]},
+  {id:'larch',name:'L. Arch',job:'Member number two',at:AT.larchFoot,face:0,head:7,when:{any:[{quest:['redmoon.dues','arch']},{quest:['redmoon.dues','done']}]},look:{model:null,body:'longlegsArch'},
+    voice:{pitch:62,sway:0.16,pace:4.2,size:2.1,breath:0.4,buzz:'soft',bounce:0.06},lines:[
+      {id:'larch.meeting',once:true,weight:2,when:pick('redmoon.dues','meeting'),text:'I seconded a motion! I don’t know what it was! I just said “seconded,” and they wrote it DOWN!'},
+      {id:'larch.told',once:true,weight:2,when:pick('redmoon.dues','told'),text:'They’ve painted a little door on my foot. It doesn’t open. It’s so that I’ve got one.'},
+      {id:'larch.secret',once:true,weight:2,when:pick('redmoon.dues','secret'),text:'Shhh. She’s doing her crossword. She’s stuck on seven down. It’s “bridge.” I can’t TELL her.'},
+      {id:'larch.a',text:'…'}]}
 ];
