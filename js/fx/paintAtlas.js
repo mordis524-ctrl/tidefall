@@ -1,0 +1,73 @@
+// THE PAINTED PIECES: small storybook shapes (star, sword, flame, bolt, leaf, cup...) drawn once in code on one picture.
+// Every shape is painted in shades of grey: dark = ink edge, middle = body, bright = rim and core. The colors come later, so one flame
+// can be fire or poison (js/fx/paintKit.js). Look at them all: globalThis.tfPaint?.canvas on a page that has drawn one.
+export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst'];
+export const COLS = 6, ROWS = 4;
+const SIZE = 256;
+export const CELL = Object.fromEntries(NAMES.map((n, i) => [n, i]));
+
+const grey = (v, a = 1) => { const x = Math.round(v * 255); return `rgba(${x},${x},${x},${a})`; };
+export function drawAtlas(canvas = document.createElement('canvas')) {
+  canvas.width = COLS * SIZE; canvas.height = ROWS * SIZE; const g = canvas.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+  const P = d => new Path2D(d);
+  // a solid thing: ink edge, body from bright (upper left) to deep (lower right), then `inside`, then a bright rim on the lit side
+  function solid(path, { hi = .68, lo = .34, ink = 9, rim = .95, width = 7 } = {}, inside) {
+    const p = typeof path === 'string' ? P(path) : path;
+    g.lineWidth = ink; g.strokeStyle = grey(.04); g.stroke(p);
+    const f = g.createLinearGradient(20, 5, 78, 95); f.addColorStop(0, grey(hi)); f.addColorStop(1, grey(lo)); g.fillStyle = f; g.fill(p);
+    g.save(); g.clip(p); inside?.();
+    if (rim) { const r = g.createLinearGradient(15, 10, 80, 90); r.addColorStop(0, grey(rim)); r.addColorStop(.55, grey(rim, .25)); r.addColorStop(.8, grey(.2, .55)); g.strokeStyle = r; g.lineWidth = width; g.stroke(p); }
+    g.restore();
+  }
+  const face = (d, v, a = 1) => { g.fillStyle = grey(v, a); g.fill(P(d)); };
+  const line = (d, v, w, a = 1) => { g.strokeStyle = grey(v, a); g.lineWidth = w; g.stroke(P(d)); };
+  const spot = (x, y, r, v, a = 1) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, grey(v, a)); f.addColorStop(1, grey(v, 0)); g.fillStyle = f; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  const flame = (outer, mid, core) => solid(outer, { hi: .33, lo: .3, ink: 7, rim: .42, width: 4 }, () => { face(mid, .62); face(core, .97); });
+  const bolt = (pts, limbs, w = 1) => {
+    const path = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (const l of limbs) l.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+    for (const [v, t, a] of [[.05, 19, .85], [.36, 15, 1], [.66, 10.5, 1], [1, 5.4, 1]]) { path(); g.strokeStyle = grey(v, a); g.lineWidth = t * w; g.stroke(); }
+  };
+  const DRAW = {
+    glow() { const f = g.createRadialGradient(50, 50, 0, 50, 50, 49); f.addColorStop(0, grey(1, .95)); f.addColorStop(.25, grey(1, .55)); f.addColorStop(.6, grey(1, .16)); f.addColorStop(1, grey(1, 0)); g.fillStyle = f; g.fillRect(0, 0, 100, 100); },
+    star() { const s = 'M50 5 Q57 41 95 50 Q57 59 50 95 Q43 59 5 50 Q43 41 50 5Z'; g.lineWidth = 9; solid(s, { hi: .62, lo: .5, rim: 0 }, () => {
+      for (const a of [0, 1, 2, 3]) { g.save(); g.translate(50, 50); g.rotate(a * Math.PI / 2); face('M0 0 L0 -46 Q7 -9 9 -9Z', .4); face('M0 0 L0 -46 Q-7 -9 -9 -9Z', .66); g.restore(); } spot(50, 50, 24, .95); spot(50, 50, 13, 1); }); },
+    sword() {
+      solid('M50 3 L60 17 L57 68 L43 68 L40 17Z', { hi: .8, lo: .5 }, () => { face('M50 3 L60 17 L57 68 L50 68Z', .5); face('M50 3 L40 17 L43 68 L50 68Z', .97); line('M50 16 L50 62', .66, 2.4); });
+      solid('M46 72 L54 72 L54 90 L46 90Z', { hi: .4, lo: .22, rim: .5, width: 3 }); solid('M24 65 Q50 74 76 65 L78 73 Q50 82 22 73Z', { hi: .75, lo: .42, width: 4 }); solid('M50 86 A6.500 6.500 0 1 1 49.900 86Z', { hi: .95, lo: .5, width: 3 });
+    },
+    shard() { solid('M50 2 L68 38 L54 98 L33 44Z', { ink: 8 }, () => { face('M50 2 L68 38 L52 46Z', .52); face('M50 2 L33 44 L52 46Z', .86); face('M33 44 L52 46 L54 98Z', .56); face('M68 38 L52 46 L54 98Z', .3); line('M50 2 L52 46 L54 98 M33 44 L52 46 L68 38', 1, 1.8, .9); }); },
+    gem() { solid('M26 12 L74 12 L95 38 L50 95 L5 38Z', { ink: 10, width: 6 }, () => {
+      face('M26 12 L38 38 L5 38Z', .74); face('M26 12 L50 12 L38 38Z', .92); face('M50 12 L62 38 L38 38Z', .7); face('M50 12 L74 12 L62 38Z', .55); face('M74 12 L95 38 L62 38Z', .42);
+      face('M5 38 L38 38 L50 95Z', .56); face('M38 38 L62 38 L50 95Z', .42); face('M62 38 L95 38 L50 95Z', .26); line('M5 38 L95 38 M26 12 L38 38 L50 12 L62 38 L74 12 M38 38 L50 95 L62 38', .97, 1.8, .75); spot(33, 25, 15, 1); }); },
+    flameA() { flame('M50 97 C16 97 9 70 23 49 C28 60 35 58 33 45 C31 28 45 17 56 3 C56 20 71 30 73 48 C79 45 80 38 78 31 C95 55 87 97 50 97Z', 'M50 95 C27 95 22 76 33 60 C38 67 45 62 43 50 C44 40 51 34 55 27 C55 42 67 50 66 64 C70 62 72 58 72 54 C79 74 71 95 50 95Z', 'M50 94 C37 94 33 82 41 71 C45 74 50 68 50 58 C60 68 65 78 61 87 C59 92 55 94 50 94Z'); },
+    flameB() { flame('M50 97 C18 97 13 72 27 53 C22 44 23 34 30 24 C32 38 42 38 42 26 C43 16 41 9 37 2 C58 10 68 28 65 45 C71 43 74 38 74 32 C92 58 84 97 50 97Z', 'M50 95 C29 95 26 78 36 64 C36 56 38 50 42 46 C45 53 52 48 50 34 C61 46 60 56 59 62 C64 61 67 57 68 52 C79 74 70 95 50 95Z', 'M50 94 C38 94 36 82 44 73 C48 76 52 70 52 62 C61 72 64 82 60 89 C57 93 54 94 50 94Z'); },
+    flameC() { flame('M48 98 C24 97 24 73 37 55 C46 42 41 24 60 3 C58 22 76 37 71 61 C73 82 67 98 48 98Z', 'M48 96 C32 95 32 77 42 63 C49 53 49 43 55 31 C56 46 67 54 64 68 C66 84 60 96 48 96Z', 'M48 95 C39 95 38 84 45 75 C50 68 52 63 53 56 C61 70 60 95 48 95Z'); },
+    leaf() { solid('M50 4 C82 24 84 66 50 96 C16 66 18 24 50 4Z', {}, () => { face('M50 4 C82 24 84 66 50 96Z', .4, .9); line('M50 14 L50 92', 1, 3); line('M50 34 L34 26 M50 34 L66 26 M50 52 L30 42 M50 52 L70 42 M50 70 L34 62 M50 70 L66 62', .92, 2.2, .85); }); },
+    cup() {
+      for (const s of ['M22 24 C4 20 4 50 28 50', 'M78 24 C96 20 96 50 72 50']) { line(s, .04, 14); line(s, .6, 7); line(s, .92, 2.4); }
+      solid('M18 15 L82 15 C82 48 70 60 56 64 L56 77 C66 78 74 83 75 92 L25 92 C26 83 34 78 44 77 L44 64 C30 60 18 48 18 15Z', { hi: .74, lo: .36 }, () => { face('M58 15 L82 15 C82 48 70 60 56 64Z', .4, .8); spot(33, 34, 13, 1, .95); });
+      solid('M18 15 A32 8 0 0 1 82 15 A32 8 0 0 1 18 15Z', { hi: .97, lo: .8, ink: 5, width: 3 }); face('M50 54 C38 45 36 38 41 34 C45 31 49 34 50 38 C51 34 55 31 59 34 C64 38 62 45 50 54Z', 1);
+    },
+    plate() { solid('M4 38 C26 8 74 8 96 38 L80 58 L69 52 L57 94 L46 76 L36 82 L30 54 L18 58Z', { hi: .66, lo: .32 }, () => { face('M50 14 L96 38 L80 58 L69 52 L57 94Z', .36, .75); line('M4 38 C26 8 74 8 96 38', 1, 15); line('M14 45 C32 24 68 24 86 45', .16, 3); spot(34, 42, 14, 1, .8); }); },
+    boltA() { bolt([[50, 0], [60, 14], [42, 27], [62, 41], [40, 57], [58, 71], [44, 85], [50, 100]], [[[62, 41], [80, 50], [84, 60]], [[42, 27], [24, 34]]]); },
+    boltB() { bolt([[50, 0], [38, 16], [60, 30], [44, 46], [63, 61], [41, 76], [57, 88], [50, 100]], [[[44, 46], [22, 54], [16, 64]], [[63, 61], [82, 68]]]); },
+    boltC() { bolt([[50, 0], [57, 11], [37, 24], [55, 38], [34, 53], [60, 66], [46, 82], [50, 100]], [[[55, 38], [76, 32], [88, 38]], [[60, 66], [78, 78]]]); },
+    drop() { solid('M50 4 C57 32 80 48 80 68 A30 28 0 0 1 20 68 C20 48 43 32 50 4Z', {}, () => { face('M62 40 C74 52 74 76 58 90 C86 92 88 60 62 40Z', .28, .8); spot(38, 62, 14, 1); }); },
+    tail() { g.save(); solid('M50 3 C82 4 86 30 70 54 C66 62 68 70 62 80 C57 74 56 84 50 99 C46 86 43 76 38 82 C33 70 34 62 30 54 C14 30 18 4 50 3Z', { hi: .5, lo: .36, ink: 5, rim: .7, width: 5 }, () => { face('M50 6 C74 8 74 30 60 56 C57 66 53 74 50 86 C46 74 43 66 40 56 C26 30 26 8 50 6Z', .72); face('M50 8 C64 10 64 28 54 48 L50 66 L46 48 C36 28 36 10 50 8Z', 1); }); g.globalCompositeOperation = 'destination-in'; const f = g.createLinearGradient(0, 30, 0, 100); f.addColorStop(0, grey(1, 1)); f.addColorStop(1, grey(1, .25)); g.fillStyle = f; g.fillRect(0, 0, 100, 100); g.restore(); },
+    ice() { solid('M48 2 L68 26 L66 84 L54 97 L36 88 L30 34Z', { ink: 8 }, () => { face('M48 2 L30 34 L36 88 L46 34Z', .9); face('M48 2 L68 26 L46 34Z', .7); face('M46 34 L68 26 L66 84 L54 97Z', .36); face('M46 34 L54 97 L36 88Z', .55); line('M48 2 L46 34 L54 97 M30 34 L46 34 L68 26', 1, 2.2, .9); }); },
+    streak() { solid('M5 72 C16 22 66 6 97 20 C70 24 42 40 27 76 C22 88 6 88 5 72Z', { hi: .74, lo: .4, ink: 6 }, () => { line('M8 66 C20 26 62 10 94 20', 1, 6); line('M16 74 C26 46 50 28 76 22', .85, 3, .8); }); },
+    puff() { const balls = [[32, 58, 22], [54, 40, 25], [70, 60, 21], [48, 68, 22]]; g.fillStyle = grey(.05); for (const [x, y, r] of balls) { g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.fill(); } for (const [x, y, r] of balls) { const f = g.createRadialGradient(x - r * .4, y - r * .45, 1, x, y, r); f.addColorStop(0, grey(.86)); f.addColorStop(.6, grey(.52)); f.addColorStop(1, grey(.3)); g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } },
+    // a plain band, bright in the middle: pieces laid end to end make a glowing trail
+    beam() { const f = g.createLinearGradient(12, 0, 88, 0); for (const [k, v, a] of [[0, .05, 0], [.1, .08, .7], [.2, .34, 1], [.36, .68, 1], [.5, 1, 1], [.64, .68, 1], [.8, .34, 1], [.9, .08, .7], [1, .05, 0]]) f.addColorStop(k, grey(v, a)); g.fillStyle = f; g.fillRect(12, -2, 76, 104); },
+    ember() { const f = g.createRadialGradient(50, 50, 0, 50, 50, 42); f.addColorStop(0, grey(1)); f.addColorStop(.45, grey(.8)); f.addColorStop(.75, grey(.4)); f.addColorStop(1, grey(.1, 0)); g.fillStyle = f; g.fillRect(0, 0, 100, 100); },
+    petal() { solid('M50 4 C72 18 90 52 72 82 C62 98 38 98 28 82 C10 52 28 18 50 4Z', { hi: .78, lo: .42 }, () => { spot(42, 36, 24, .97, .8); line('M50 92 C46 70 48 50 50 30', .3, 2.5, .6); }); },
+    crownBolt() { solid('M58 3 L24 56 L46 56 L38 97 L78 38 L55 38Z', { hi: .98, lo: .6, ink: 11, rim: 1, width: 5 }, () => face('M58 3 L55 38 L78 38 L38 97 L50 50 L36 50Z', .52, .7)); },
+    burst() { let d = ''; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 20 : [47, 32, 40, 30][(i >> 1) % 4]; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (50 - Math.cos(a) * r).toFixed(1); } solid(d + 'Z', { hi: .6, lo: .45, ink: 6, rim: .6, width: 3 }, () => { spot(50, 50, 38, .8, .9); spot(50, 50, 24, 1); }); },
+  };
+  NAMES.forEach((n, i) => {
+    g.save(); g.translate(i % COLS * SIZE, Math.floor(i / COLS) * SIZE); g.beginPath(); g.rect(1, 1, SIZE - 2, SIZE - 2); g.clip();
+    if (n.startsWith('bolt') || n === 'beam') g.scale(SIZE / 100, SIZE / 100); else { g.translate(SIZE * .05, SIZE * .05); g.scale(SIZE * .9 / 100, SIZE * .9 / 100); }
+    DRAW[n](); g.restore();
+  });
+  return canvas;
+}

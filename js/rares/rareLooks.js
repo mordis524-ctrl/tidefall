@@ -111,6 +111,8 @@ export function flare(ctx, x, z, h) {
 }
 
 // ---------- the drop: beam, ground glow and rising motes where a rare's loot lands ----------
+// BRIGHT SPOILS (js/items/markLooks.js): its gold lights should be seen, so a drop that lands at the same moment glows half as much
+let dimFrom = -1e9; export const dimDrops = () => { dimFrom = performance.now(); };
 export function makeDropMarker(ctx, x, z) {
   const { glowTex, groundY, burst, ringFx } = ctx, D = L.drop, y = groundY(x, z);
   const g = new THREE.Group(); g.position.set(x, y, z);
@@ -134,9 +136,9 @@ export function makeDropMarker(ctx, x, z) {
 }
 // k = 0..1 how much it is still showing (fading out at the end)
 export function updateDropMarker(mk, dt, t, show) {
-  mk.t += dt; mk.fade += ((show ? 1 : 0) - mk.fade) * Math.min(1, dt * 3);
-  const intro = Math.max(.02, Math.min(1, mk.t * 2.5)), p = .5 + .5 * Math.sin(t * 3.2), f = mk.fade * intro;
-  mk.beam.material.uniforms.a.value = (.45 + .2 * p) * f + Math.max(0, 1 - mk.t * 1.5) * .7;
+  mk.t += dt; if (mk.t < .6 && performance.now() - dimFrom < 900) mk.dim = .5; mk.fade += ((show ? 1 : 0) - mk.fade) * Math.min(1, dt * 3);
+  const intro = Math.max(.02, Math.min(1, mk.t * 2.5)), p = .5 + .5 * Math.sin(t * 3.2), dim = mk.dim || 1, f = mk.fade * intro * dim;
+  mk.beam.material.uniforms.a.value = (.45 + .2 * p) * f + Math.max(0, 1 - mk.t * 1.5) * .7 * dim;
   mk.halo.material.uniforms.a.value = (.32 + .16 * p) * f;
   mk.beam.scale.set(1 + Math.max(0, 1 - mk.t * 2) * 1.5, intro, 1 + Math.max(0, 1 - mk.t * 2) * 1.5);
   mk.pool.material.opacity = (.32 + .2 * p) * f; mk.pool.scale.setScalar(3.2 + .4 * p);
