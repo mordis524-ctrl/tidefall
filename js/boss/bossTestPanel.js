@@ -1,6 +1,6 @@
 // BOSS TEST MODE panel (?bossTest=iceTroll): jump to a phase, fire one attack, turn the boss brain off, god mode.
 // Hooks come from main.js: test (the boss's test helpers), god(on), respawn(), name.
-export function openBossTestPanel({ name, kit, test, god, respawn }) {
+export function openBossTestPanel({ name, kit, test, god, respawn, scene }) {
   const box = document.createElement('div');
   box.id = 'bossTest';
   box.style.cssText = 'position:fixed;left:12px;top:96px;z-index:40;width:212px;padding:10px 12px;border-radius:12px;' +
@@ -14,6 +14,7 @@ export function openBossTestPanel({ name, kit, test, god, respawn }) {
     ${row('Fire one attack', moves)}
     <div id="btNames" style="font-size:11px;opacity:.7;margin-top:3px">${['Q', 'W', 'E', 'R'].map(k => k + ' ' + kit[k].name).join(' · ')}</div>
     ${row('Settings', btn('ai', 'Boss AI: on') + btn('god', 'God mode: off'))}
+    ${scene ? row('Scenes', btn('scene:first', 'Entrance') + btn('scene:later', 'Short') + btn('scene:door', 'Door') + btn('scene:die', 'Death')) : ''}
     ${row('Reset', btn('heal', 'Heal boss') + btn('respawn', 'Respawn boss'))}
     <div style="font-size:11px;opacity:.65;margin-top:6px">God mode keeps your health full; hits still show.</div>`;
   document.body.appendChild(box);
@@ -28,6 +29,7 @@ export function openBossTestPanel({ name, kit, test, god, respawn }) {
     else if (what === 'god') { godOn = !godOn; god(godOn); b.textContent = 'God mode: ' + (godOn ? 'on' : 'off'); }
     else if (what === 'heal') test().heal();
     else if (what === 'respawn') respawn();
+    else if (what === 'scene') scene(arg);
   });
   return box;
 }

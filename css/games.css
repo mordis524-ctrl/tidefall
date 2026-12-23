@@ -30,3 +30,4 @@
 
 /* nobody needs a health bar at a card table */
 html.seated :is(#hpb,#xpb,#abil){visibility:hidden}
+@media (max-height:860px) and (min-width:761px){#fair .side{padding:16px 20px 14px;width:min(440px,42vw)}#fair .odds{margin-bottom:8px;font-size:13px}#fair .says{padding:8px 12px;margin-bottom:8px;min-height:0;font-size:15.5px}#fair .row{gap:6px;margin-top:7px}#fair button{padding:8px 12px;font-size:15px}#fair .snail{padding:4px 11px}#fair .snail small{display:none}#fair .snail em{font-size:13px;line-height:1.2}#fair .word{padding:6px 11px;font-size:14px}}
