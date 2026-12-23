@@ -61,13 +61,13 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 11 | The Hush | 2 | 10 | building | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | building | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
-| 14 | Vesperlock | 2 | 6 | test link, second try next | 8.2 (name 9.1, entrance 8.7, Threshold 7, claw 7.4) | on main, switch `vesperlock` off. Bots 2 to 3 minutes. Live after the second try if the hero is never hidden any more |
+| 14 | Vesperlock | 2 | 6 | test link, ready | 8.2 twice (name 9, bar 8.8, entrance 8.7; trick 7.5, slam 7.6, death 7.8) | two tries used, the hero is never hidden. Goes live together with the boss doors (`bossDoor`): today his would be the only boss door in the game and give him away. Then `vesperlock: true` |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | marks 7 to 8.5 | two tries used. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw stays on the test link: ?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet and ?gear=Bellringer |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 7, verses 6.5 to 8.5 | two tries used. Live: word levels, spare socket, second verses, song and blend, the new Stonecutter window (7.5). Gems on the weapon stay on the link: ?new=weaponGems |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
 | 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | test link | 7 to 8 | two tries used. ?play&zone=drownedKeep&cls=warrior&gear=Greatsword&new=twoHands. Running 7, swings 7.5 to 8, slash 7.5, Bag 8 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
-| 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
+| 19 | Lighthouse Crab moves | 3 | 6 | building | | |
 | 20 | Shops | 3 | 15, 2 | test link | windows 7.5 to 8, town 7 to 8 | two tries used. The blacksmith and the Gambler: ?play&zone=applebellGreen&new=shops,weaponGems |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
