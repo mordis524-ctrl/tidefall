@@ -52,17 +52,16 @@ export const KILL_REWARDS = {
 };
 
 // ---------- difficulty tiers ----------
-// Picked on the travel screen: Story, Normal, Hard, in that order. Each multiplies enemy health and damage and the XP and gold
-// they pay. bossHp / bossDmg = on top, for dungeon bosses only. For a good player at the right level, first time:
-//   Story   for people who are here for the story: final bosses usually fall on the first try. Same story, same places.
-//           Never call it easy in anything a player reads.
-//   Normal  3 to 6 tries for a final boss.      Hard  10 tries or more.
-// unlock: 'always', or 'zoneBoss' = beat that zone's boss once on this hero. after = the tier it must have been beaten on
-// (or a higher one). `?tier=hard` and `?tier=story` always work (tests).
+// Picked on the travel screen (Normal / Hard). Each tier multiplies enemy health and damage and the XP and gold
+// they pay. unlock: 'always', or 'zoneBoss' = beat that zone's boss once on this hero. `?tier=hard` always works (tests).
+// `after` = the tier you must have beaten this zone's boss on (default: any tier). bossHp / bossDmg (optional) = on top, for
+// dungeon bosses only.
+// Owner (Dec 22, 11:19 pm): Normal first. Hard with its extra boss moves, and Story, come once friends have tried the game.
+// The code is ready for Story: add this row BEFORE normal (order = the order they show). Never call it easy to players.
+//   story: { name: 'Story', hp: .85, dmg: .6, bossHp: .75, bossDmg: .8, xp: 1, gold: 1, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' },
 export const TIERS = {
-  story:  { name: 'Story', hp: .85, dmg: .6, bossHp: .75, bossDmg: .8, xp: 1, gold: 1, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' },
-  normal: { name: 'Normal', hp: 1, dmg: 1, bossHp: 1, bossDmg: 1, xp: 1, gold: 1, unlock: 'always', blurb: 'Bosses take a few tries.' },
-  hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, bossHp: 1, bossDmg: 1.1, xp: 1.4, gold: 1.4, unlock: 'zoneBoss', after: 'normal', blurb: 'Brutal. More XP and gold.' },
+  normal: { name: 'Normal', hp: 1, dmg: 1, xp: 1, gold: 1, unlock: 'always' },
+  hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, xp: 1.4, gold: 1.4, unlock: 'zoneBoss' },
 };
 export const DEFAULT_TIER = 'normal';
 

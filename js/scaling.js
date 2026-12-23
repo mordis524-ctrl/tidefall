@@ -41,8 +41,8 @@ export function enemyLevel(heroLevel, zoneId, boss = false) {
 export function enemyStats(def, level = 1, tier = DEFAULT_TIER, room = 1) {
   const G = ENEMY_GROWTH, t = tierOf(tier), L = Math.max(1, level), step = def.boss ? 0 : Math.max(0, (room || 1) - 1);
   const B = def.boss ? BOSS_GROWTH : G;
-  const hpMul = (1 + B.hpPerLevel * (L - 1)) * (1 + G.room.hp * step) * t.hp * (def.boss ? t.bossHp : 1);
-  const dmgMul = (1 + B.dmgPerLevel * (L - 1)) * (1 + G.room.dmg * step) * t.dmg * (def.boss ? t.bossDmg : 1);
+  const hpMul = (1 + B.hpPerLevel * (L - 1)) * (1 + G.room.hp * step) * t.hp * (def.boss ? t.bossHp ?? 1 : 1);
+  const dmgMul = (1 + B.dmgPerLevel * (L - 1)) * (1 + G.room.dmg * step) * t.dmg * (def.boss ? t.bossDmg ?? 1 : 1);
   const hp = Math.max(1, Math.round(((def.baseHp ?? def.hp) + (def.hpW || 0)) * hpMul));
   const dmg = Math.round(((def.baseDmg ?? def.dmg) + (def.dmgW || 0)) * dmgMul);
   const xp = Math.round((def.xp ?? 12) * (1 + KILL_REWARDS.xpPerLevel * (L - 1)) * t.xp);
