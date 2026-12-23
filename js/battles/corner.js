@@ -6,6 +6,7 @@ import * as T from 'three';
 import { CORNERS, HANDLERS } from '../data/petHandlers.js';
 import { heard } from '../story/facts.js';
 import { duckMusic } from '../music.js';
+import { coop } from '../coop/state.js';
 
 export function createCorner({ env, story, renderer, scene, player, sky }) {
   const { G } = env.game, NEAR = 34, corners = Object.entries(CORNERS).map(([id, c]) => ({ id, ...c, root: null, asked: false })); let after = null, was = false, B = null, busy = false, asked = new URLSearchParams(location.search), first = asked.get('battle');
@@ -16,7 +17,8 @@ export function createCorner({ env, story, renderer, scene, player, sky }) {
   }
   const talk = { greet(p, asking) { const c = CORNERS[p.id]; if (!c || !HANDLERS[p.id] || asking) return null; const h = G.hero, m = book(h); heard(h, { ...p.lines[0], who: p.id }); if (!m.met[p.id]) { m.met[p.id] = 1; return `pets.${p.id}.first`; } return m.last === false ? `pets.${p.id}.lost` : `pets.${p.id}.again`; }, hear(e) { if (e.type === 'signal' && /^pets\./.test(e.name)) after = e.name.slice(5); } };
   async function start(id = 'winnie') {
-    if (busy || !G.hero) return null; const { coop } = await import('../game/index.js'); if (coop?.on) { env.toast('Winnie only has one mat. Come back when you’re on your own.'); return null; } busy = true;   // the friend's fight would stand still const h = G.hero, m = book(h), p0 = [player.position.x, player.position.z]; G.paused = true; G.running = false; G.moving = G.held = false; let r = null;
+    // with a friend in the game his fight would stand still
+    if (busy || !G.hero) return null; if (coop.on) { env.toast('Winnie only has one mat. Come back when you’re on your own.'); return null; } busy = true; const h = G.hero, m = book(h), p0 = [player.position.x, player.position.z]; G.paused = true; G.running = false; G.moving = G.held = false; let r = null;
     try {
       const [b, { bringPeople }] = await Promise.all([import('./battle.js'), import('./people.js')]); B = b.petBattle; const resize = () => B.size(); addEventListener('resize', resize); const pets = asked.get('mypets') ? asked.get('mypets').split(',').map(id => ({ id, name: id[0].toUpperCase() + id.slice(1) })) : (h.pets?.owned || []).map(p => ({ id: p.id, name: p.name, friend: (p.hearts || 0) >= 5, active: h.pets.active === p.id })).sort((x, y) => y.active - x.active);
       do { r = await B.start({ renderer, handler: id, hero: { name: h.name, pets, lost: m.played - m.won }, sky: sky(), seen: m.seen, duck: () => duckMusic(1.5, .06), dressUp: S => bringPeople(S, { handler: id, hero: player }) }); m.seen = r.seen; if (r.won !== null) { m.played++; if (r.won) m.won++; m.last = r.won; } env.save(); } while (r.again); removeEventListener('resize', resize);

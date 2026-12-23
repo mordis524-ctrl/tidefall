@@ -10,6 +10,7 @@ export const HANDLERS = {
     lines: {
       open: ['Eleven years, and I haven’t won once. You wouldn’t believe the people you meet.', 'Another one? Oh, good. I put the kettle on for nothing.', 'Gerald’s been practicing. Mostly lying down.'],
       lend: ['No pets with you? Take three of mine. Pip’s vain, Bud’s asleep, and Kip loves you already.', 'Take whoever you like. They don’t know which side they’re on. It’s very restful.'],
+      fill: ['You’re a pet short. Take one of mine, it’ll think it was its own idea.', 'That’s not three. Here, borrow one. They like getting out.'],
       first: {
         mood: '{hers} can’t keep a thing to herself. Whatever’s in that bubble is what’s coming. Well. Nine times out of ten.',
         strong: '{a} beats {b}! It’s sewn into the mat. I sewed it in so I’d stop forgetting.',

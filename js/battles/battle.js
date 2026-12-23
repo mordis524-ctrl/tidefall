@@ -111,7 +111,7 @@ async function evening({ renderer, handler: id = 'winnie', hero = {}, people = n
   const real = ms => new Promise(ok => setTimeout(ok, ms));
   try {
     [0, 1].forEach(s => plate(s)); W.lanterns(0, -1); S.set.applause(0); S.step(.03); await real(60); shade.classList.remove('on');
-    if (!quick) { S.shot({ at: [.3, 2.5, -2.2], look: [.9, 3.8, 14], fov: 50, lift: 0 }, 0); S.wait(.6).then(() => S.shot('home', 3.2)); say(teams[0].some(p => !p.own) ? some(L.lend) : some(L.open)); W.place(PLACES[H.place].line); await or(wait(3.4)); } else S.shot('home', 0);
+    if (!quick) { S.shot({ at: [.3, 2.5, -2.2], look: [.9, 3.8, 14], fov: 50, lift: 0 }, 0); S.wait(.6).then(() => S.shot('home', 3.2)); say(some(teams[0].some(p => p.own) ? teams[0].every(p => p.own) ? L.open : L.fill : L.lend)); W.place(PLACES[H.place].line); await or(wait(3.4)); } else S.shot('home', 0);
     if (!stopped) { const to = await or(W.send(b, { faces, title: 'Who goes first?', open: true })); if (!stopped && to) { b.sides[0].front = to; shown[0] = to; const a = crew[0][0], c = crew[0][to], q = FIELD[0].bench[to - 1]; a.benchAt = to - 1; c.benchAt = undefined; petSfx('whoosh'); await Promise.all([travel(S, a, q.at, q.yaw, .6), travel(S, c, FIELD[0].at, FIELD[0].yaw, .7, 1)]); plate(0); } if (!stopped && !quick) say(some(L.open)); }
     while (!b.over && !stopped) {
       const theirs_ = decide(b, 1, { roll: Math.random, bold: H.bold }), m = mood(b, 1, theirs_); plates = true; plate(0); plate(1); W.think(m.mood); thinks = true; if (b.round > 0) tell('mood');
