@@ -97,7 +97,7 @@ async function mountProps(def,sceneM){
     sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012,def.inkBack);if(def.dress==='toll')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressClub(o.material);});});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
+    sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.edge!=null)o.material.userData.edge=def.edge;if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}

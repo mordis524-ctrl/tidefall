@@ -4,7 +4,7 @@
 const B = 'assets/models/blender/bosses/';
 
 // ---------- model (made by tools/atelier/tollkeeper) ----------
-export const TOLL_MODEL = { url: B + 'tollkeeper.glb', height: 5.7, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'toll', inkBack: .14, glowMap: B + 'tollkeeper_glow.webp', props: [
+export const TOLL_MODEL = { url: B + 'tollkeeper.glb', height: 5.7, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'toll', edge: .22, inkBack: .14, glowMap: B + 'tollkeeper_glow.webp', props: [
   { name: 'club', url: B + 'tollkeeper_club.glb', bone: 'weapon', length: 1.24, grip: -.27, dir: [0, 0, 1], face: [1, 0, 0], ink: .0045 }] };   // ink = how thick the club's outline is, in its own units
 // moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from tools/atelier/tollkeeper/moves.py
 export const TOLL_BODY = { model: 'bossTollkeeper', rig: 'sculpt', ownMoves: true, sculpt: { roar: 2.2, stride: 2.05, melee: { reach: 3.2 }, head: 'club', moves: {
@@ -53,7 +53,7 @@ export const TOLL_KIT = {
 };
 
 // what the phases do to his body (js/boss/tollWounds.js): metres, radians, drops of water in phase 3 (half of all this in phase 2)
-export const TOLL_WOUND = { gap: .20, up: .75, shine: 3.0, clubGlow: 1.15, drops: 110 };
+export const TOLL_WOUND = { gap: .20, up: .75, shine: 3.0, clubGlow: 1.15, drops: 150 };
 
 export const TOLL_LOOK = {
   stone: { light: '#b9b3c9', mid: '#7f7a9c', dark: '#4d4a70', ink: '#201f3c', wet: '#2c3a5c', brass: '#c9934a', gleam: '#ffe3a0', old: '#7c4f2c', verdigris: '#3f9c8c', moss: '#2f7d63', mossLight: '#63b487', shell: '#e9e2cf' },

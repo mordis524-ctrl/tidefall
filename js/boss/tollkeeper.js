@@ -253,5 +253,5 @@ export function createTollkeeper(env) {
   // js/game/warmFight.js: his room is built and drawn once while the loading screen is up
   const warm = () => { const a = props.warm(), b = wounds.warm(); return () => { a(); b(); }; };
   const hazards = () => ({ K, swings, drops, rings, bells, tide, props, hook });
-  return { start, warm, think: thinkAll, mirror, update, constrain, clear, test, props, dangers, hazards, skin, get boss() { return boss; } };
+  return { start, warm, think: thinkAll, mirror, update, constrain, clear, test, props, dangers, hazards, skin, wounds, get boss() { return boss; } };
 }

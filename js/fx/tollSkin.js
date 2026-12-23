@@ -10,14 +10,19 @@ const U = { tollWound: { value: 0 }, tollTime: { value: 0 }, tollMap: { value: n
 export function dressToll(m, def) {
   if (!U.tollMap.value) { const t = new THREE.TextureLoader().load(def.glowMap); t.flipY = false; t.colorSpace = THREE.NoColorSpace; U.tollMap.value = t; }
   m.customProgramCacheKey = () => 'tollkeeper';
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.fragmentShader = 'uniform sampler2D tollMap; uniform float tollCrack,tollSeam,tollWound,tollTime; uniform vec3 tollCore,tollLight,tollRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = 'varying float vInside,vBell;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    // the inside of the bell: his bell bones (numbers 4 and 5), and the surface looks toward the middle
+    vBell=(skinIndex.x>3.5&&skinIndex.x<5.5)?1.:0.; vInside=dot(normal.xz,position.xz)<0.?vBell:0.;`);
+    sh.fragmentShader = 'varying float vInside,vBell; uniform sampler2D tollMap; uniform float tollCrack,tollSeam,tollWound,tollTime; uniform vec3 tollCore,tollLight,tollRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
     vec3 tg=texture2D(tollMap,vMapUv).rgb; float tc=min(tollCrack,1.35);
     // the wound (0, .5, 1 in the three phases): the crack eats its way into the bronze beside it in splinters
     float tn=fract(sin(dot(floor(vMapUv*340.),vec2(41.3,289.1)))*43758.5), tw=smoothstep(.62-.34*tollWound,.70-.30*tollWound,tg.b+.16*(tn-.5))*tollWound; tg.r=max(tg.r,tw);
     outgoingLight=mix(outgoingLight,mix(tollLight*.30,tollCore,clamp(tc,0.,1.))*(.35+.75*tc),smoothstep(.12,.6,tg.r)); outgoingLight+=tollLight*tg.b*tc*.42; outgoingLight=mix(outgoingLight,tollRim*(.35+.95*tollSeam),smoothstep(.15,.7,tg.g)*.85);
+    // with the bell open one looks into the light that lives in it
+    outgoingLight=mix(outgoingLight,mix(tollLight*.22,mix(tollLight,tollCore,.22)*.95,clamp(tc,0.,1.)),smoothstep(.3,.8,gl_FrontFacing?vInside:vBell)*smoothstep(0.,.5,tollWound));
     // he is soaked: sea light along every edge, and bands of water that run down him
     float te=pow(1.-clamp(abs(normal.z),0.,1.),2.2), tb=smoothstep(.55,.95,sin(vViewPosition.y*5.+tollTime*5.+vViewPosition.x*2.6+sin(vViewPosition.x*9.)));
-    outgoingLight+=tollLight*tollWound*(te*(.75+.5*tb)+tb*.10*(1.-tg.b));
+    outgoingLight+=tollLight*tollWound*(te*(.30+.45*tb)+tb*.07*(1.-tg.b));
     #include <opaque_fragment>`); };
 }
 // his club: the sea green in its carving lights up with the wound
@@ -25,7 +30,7 @@ const CLUB = { tollWound: U.tollWound, tollCrack: U.tollCrack, tollLight: U.toll
 export function dressClub(m) {
   if (m.userData.toll) return; m.userData.toll = true; m.customProgramCacheKey = () => 'tollclub';
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, CLUB); sh.fragmentShader = 'uniform float tollWound,tollCrack; uniform vec3 tollLight,tollCore;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
-    float cg=smoothstep(.01,.10,diffuseColor.g-diffuseColor.r*1.02), ce=pow(1.-clamp(abs(normal.z),0.,1.),2.); outgoingLight=mix(outgoingLight,mix(tollLight,tollCore,.55)*(.55+.5*tollCrack),cg*clamp(tollWound*1.1,0.,1.)*.9); outgoingLight+=tollLight*ce*tollWound*.6;
+    float cg=smoothstep(.01,.10,diffuseColor.g-diffuseColor.r*1.02), ce=pow(1.-clamp(abs(normal.z),0.,1.),2.); outgoingLight=mix(outgoingLight,mix(tollLight,tollCore,.12)*(.72+.25*tollCrack),cg*clamp(tollWound*1.1,0.,1.)*.95); outgoingLight+=tollLight*ce*tollWound*.35;
     #include <opaque_fragment>`); };
 }
 function control() {
