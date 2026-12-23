@@ -14,6 +14,7 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | bosses/hush_glaive.glb | her glaive | 168,450 |
 | bosses/unfinished_body.glb | The Unfinished, Ember Depths final boss | 1,114,140 |
 | bosses/unfinished_greatsword.glb | his greatsword | 266,666 |
+| bosses/shepherd_painted.glb, shepherd_rigged.glb | The Shepherd of No Sheep, world boss of the Redmoon Coast (made by Claude in Meshy, Dec 23, 45 credits) | about 60,000 |
 | heroes/mage_starweaver.glb | Mage, starting hero | 10,482 |
 | heroes/rogue_nightstride.glb | Rogue, starting hero | 13,153 |
 | heroes/ranger_verdant.glb | Ranger, starting hero | 8,107 |
