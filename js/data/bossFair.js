@@ -12,7 +12,7 @@ export const FAIR = {
   chase: 1.7,        // a plain hit follows only if the hero is within reach + this
   bosses: {
     iceTroll: {
-      health: 1.1,
+      health: 1.03,
       rest: [1.5, 1.4, 1.3], pause: [.7, .6, .5],
       melee: { reach: 3.3, damage: 30, cooldown: 1.2, windup: .6, again: .5, arcDeg: 130, range: 4.3, step: 1.2, look: 'bossTelegraph' },
       charge: { damage: 52, cooldown: 8, minRange: 9 },
@@ -41,7 +41,7 @@ export const FAIR = {
       ],
     },
     emberTyrant: {
-      health: 1,
+      health: .94,
       rest: [1.5, 1.4, 1.3], pause: [.7, .6, .5],
       melee: { reach: 3.2, damage: 28, cooldown: 1.2, windup: .6, again: .5, arcDeg: 130, range: 4.2, step: 1.2, look: 'emberTelegraph' },
       Q: { damage: 48, cooldown: 6, walk: { step: 1.7, every: .22 } },   // the blobs land one after another in a line toward you
