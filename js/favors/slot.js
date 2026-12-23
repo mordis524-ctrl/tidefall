@@ -22,7 +22,7 @@ export function createSlots({ api, hero, now, sfx, setPaused, coop, G, st }) {
     if (page) draw();
   }
   function update(dt, state) {
-    for (let i = 0; i < spots.length; i++) { const s = spots[i], v = state(i); if (s.b.hidden || !v) continue; const wait = v.left > .05, p = Math.round(v.left / v.total * 200) / 2; if (p !== s.was) { s.was = p; s.cd.style.setProperty('--p', p + '%'); } const t = wait ? (v.left > 99 ? Math.ceil(v.left / 60) + 'm' : String(Math.ceil(v.left))) : ''; if (s.sec.textContent !== t) s.sec.textContent = t;
+    for (let i = 0; i < spots.length; i++) { const s = spots[i], v = state(i); if (s.b.hidden || !v) continue; const wait = v.left > .05, p = Math.round(v.left / v.total * 200) / 2; if (p !== s.was) { s.was = p; s.cd.style.setProperty('--p', p + '%'); } const t = wait ? (v.left >= 180 ? Math.ceil(v.left / 60) + 'm' : String(Math.ceil(v.left))) : ''; if (s.sec.textContent !== t) s.sec.textContent = t;
       if (wait === s.ready) { s.ready = !wait; s.b.classList.toggle('wait', wait); if (!wait) { s.b.classList.remove('woke'); void s.b.offsetWidth; s.b.classList.add('woke'); } } s.b.classList.toggle('live', v.on); }
   }
 
