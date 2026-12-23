@@ -48,13 +48,14 @@ export function enter(S) {
 export function die(S) {
   const { THREE, sat, smooth, ease, e } = S, yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
   const cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; };
-  const P = pool(S, 5), light = soul(S), from = new THREE.Vector3(), here = new THREE.Vector3(); P.m.position.set(S.at.x, S.y0 + .06, S.at.z); let free = false; S.cue('fall', 2.42);
+  const P = pool(S, 5), light = soul(S), from = new THREE.Vector3(), here = new THREE.Vector3(); P.m.position.set(S.at.x, S.y0 + .16, S.at.z);   /* over the floor's painted pictures, which cover the lowest 10 cm of anything that stands in them */ let free = false, deep = 2.2; const neck = new THREE.Vector3(); S.cue('fall', 2.42);
   const splash = n => S.burst(S.at.x, S.y0 + .4, S.at.z, new THREE.Color(...SEA), n);
   const inBell = () => { const b = S.bone('head'); if (!b) return here.set(S.at.x, S.y0 + 3.6, S.at.z); b.getWorldPosition(here); here.y += .75; return here; };
   return {
     camera: [
       [0, ...cam(2.6, 1.7, 8.2, 0, 2.8, 0)], [.9, ...cam(1.7, 1.7, 7.4, 0, 2.5, 0)], [2.3, ...cam(.5, 1.9, 6.4, -.3, 3.0, 0)], [2.42, ...cam(.45, 1.9, 6.2, -.3, 3.05, 0)],
-      [3.3, ...cam(.3, 2.9, 5.6, 0, 3.0, 0)], [4.2, ...cam(-.2, 3.0, 6.4, 0, 3.6, 0)], [6, ...cam(-.5, 2.6, 8, 0, 2.6, 0)],
+      [3.3, ...cam(.3, 2.9, 5.6, 0, 3.0, 0)], [4.2, ...cam(-.2, 3.0, 6.4, 0, 3.6, 0)], [4.65, ...cam(-.1, 2.5, 6.0, 0, 2.9, 0)],
+      [5.4, ...cam(.75, .80, 3.5, 0, .62, 0)], [6, ...cam(1.0, .66, 3.05, 0, .58, 0)],   // the last picture is the first one again: an old bell in the water, only broken now
     ],
     events: [
       [.02, () => { S.sfx('bossFall'); S.shake(.35); splash(24); }], [.72, () => { S.sfx('land'); S.shake(.3); splash(34); }], [1.25, () => S.sfx('bellDraw')],
@@ -63,9 +64,10 @@ export function die(S) {
       [4.6, () => S.sfx('seaTake')], [5.1, () => S.sfx('lampOut')],
     ],
     update(t, dt) {
-      P.tick(t); P.size = ease((t - .4) / 1.6) * (1 - .55 * smooth((t - 5.2) / .8)); P.alpha = 1 - smooth((t - 5.65) / .35); S.light(1 - .38 * smooth((t - 1) / 1.2) * (1 - .5 * smooth((t - 5.2) / .8)));
+      P.tick(t); P.size = ease((t - .4) / 1.6); P.alpha = 1; S.light(1 - .38 * smooth((t - 1) / 1.2) * (1 - .5 * smooth((t - 5.2) / .8)));
       skin.force(t < 1.2 ? .3 : t < 2.42 ? .3 + 1.0 * ((t - 1.2) / 1.22) ** 2 : t < 3.02 ? 1.3 : 1.3 * (1 - smooth((t - 3.1) / 1.5)));
-      const k = sat((t - 4.55) / 1.35); S.put(0, 0, -5.2 * k * k, yaw);
+      // he goes down until only the two halves of the bell look out of the water
+      if (t < 4.45) { const b = S.bone('head'); if (b) { b.getWorldPosition(neck); deep = Math.max(1, neck.y - S.y0 + .30); } } S.put(0, 0, -deep * smooth((t - 4.45) / .95), yaw);
       if (!free) { light.set(inBell(), 1, 0); from.copy(here); }
       else { const u = t - 3.02, out = 1 - smooth((t - 5) / .55); from.lerp(inBell(), u < .5 ? 1 : 0); const rise = 1.05 * smooth((u - .35) / 1.5); here.set(from.x + .16 * Math.sin(u * 2.4) * sat(u), from.y + rise + .06 * Math.sin(u * 5), from.z); light.set(here, (.75 + .1 * Math.sin(u * 7)) * (1 - .5 * (1 - out)), ease(u / .25) * out); }
     },

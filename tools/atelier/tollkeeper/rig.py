@@ -66,7 +66,10 @@ def skin(m):
     def put(who, name, w):
         W[who, ix[name]] += (w[who] if np.ndim(w) else w)
     # ---- which limb: arms hang outside a slanted line
-    armline = np.where(y > .40, .195, .195 + (.40 - y) * .42); inarm = (ax > armline) & ~bell & ~((y < .16) & (ax < .33))
+    armline = np.where(y > .40, .195, .195 + (.40 - y) * .42); q0 = np.stack([ax, y, z], 1); seg = lambda p0, p1: np.linalg.norm(q0 - p0 - np.clip((q0 - p0) @ (p1 - p0) / ((p1 - p0) @ (p1 - p0)), 0, 1)[:, None] * (p1 - p0), axis=1)
+    # the wide rims behind the elbows lie inside that line but belong to the arm: hung on the spine they were pulled out into long fins
+    rim = (ax > .185) & (y > .125) & (y < .375) & (np.minimum(seg(J['arm'], J['fore']), seg(J['fore'], J['hand'])) < .150)
+    inarm = ((ax > armline) & ~((y < .16) & (ax < .33)) | rim) & ~bell
     leg = (y < .13) & ~inarm & ~cloth; torso = ~inarm & ~leg & ~cloth & ~bell
     kc = ss(.27, .36, y); ks = ss(.17, .25, y); put(torso, 'chest', kc); put(torso, 'spine', (1 - kc) * ks); put(torso, 'hips', (1 - kc) * (1 - ks))
     put(bell & (x >= 0), 'bellL', 1); put(bell & (x < 0), 'bellR', 1)
@@ -87,6 +90,11 @@ def skin(m):
         put(l, 'hips', hip); put(l, 'leg' + s, (1 - hip) * (1 - kn)); put(l, 'shin' + s, (1 - hip) * kn * (1 - an)); put(l, 'foot' + s, (1 - hip) * kn * an * (1 - to)); put(l, 'toe' + s, (1 - hip) * kn * an * to)
         # the flared cuff at the elbow is narrower, so it doesn't hang open when he bends his arm
         ax_ = J['fore'] + np.clip(u2, -.6, 1)[:, None] * d2; pull = (cuff * 1.) * (.30 * (1 - ss(.05, .5, u2))); v += ((ax_ - q) * pull[:, None]) * m_
+        # the rims of both elbow plates reach past the joint: when he bends his arm they would stand off like fins. Slid back along the arm and laid close
+        q = v * m_; w2 = (q - J['fore']) @ d2 / L2 / L2; w1 = (q - J['arm']) @ d1 / L1 / L1; r2_ = np.linalg.norm(q - J['fore'] - w2[:, None] * d2, axis=1); r1_ = np.linalg.norm(q - J['arm'] - w1[:, None] * d1, axis=1)
+        lo_ = a & (kf > .5) & (w2 < .30) & (r2_ > .045); n2 = np.where(w2 < .02, .02 + .10 * (w2 - .02), w2); t2 = .072 + .02 * ss(.0, .4, n2); o2 = (q - J['fore'] - w2[:, None] * d2) / (r2_ + 1e-9)[:, None]; g2 = np.where(r2_ > t2, t2 + .10 * (r2_ - t2), r2_)
+        hi_ = a & (kf <= .5) & (u1 > .55) & (r1_ > .045); n1 = np.where(w1 > .86, .86 + .10 * (w1 - .86), w1); o1 = (q - J['arm'] - w1[:, None] * d1) / (r1_ + 1e-9)[:, None]; g1 = np.where(r1_ > .070, .070 + .10 * (r1_ - .070), r1_)
+        q = np.where(lo_[:, None], J['fore'] + n2[:, None] * d2 + o2 * g2[:, None], np.where(hi_[:, None], J['arm'] + n1[:, None] * d1 + o1 * g1[:, None], q)); v = np.where(a[:, None], q * m_, v)
     # ---- cloth: between the two nearest strips and along them
     fc = np.clip((x - CX[0]) / (CX[-1] - CX[0]) * (COLS - 1), 0, COLS - 1); fi = np.clip((CY[0] - y) / (CY[0] - CY[-1]) * SEGS - .5, 0, SEGS - 1)
     for f, who in (('f', cloth & (z > 0)), ('b', cloth & (z < 0))):
@@ -110,6 +118,10 @@ def skin(m):
                 key = (a, tp[i])
                 if key not in extra: extra[key] = len(src); src.append(a)
                 t[i, q] = extra[key]
+    # loose scraps by the cloth (a few triangles that touch nothing) are dropped
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    iw = inv[np.array(src)][t]; e = np.vstack([iw[:, [0, 1]], iw[:, [1, 2]]]); _, comp = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(u), len(u))), directed=False)
+    ct = comp[iw[:, 0]]; size = np.bincount(ct); mid = v[np.array(src)][t].mean(1); t = t[~((size[ct] < 24) & (abs(mid[:, 0]) < .24) & (mid[:, 1] < .02))]
     src = np.array(src); W2 = W[src]
     for (a, p), k in extra.items(): W2[k] = 0; W2[k, ix['bellL' if p == 1 else 'bellR']] = 1
     print('bones', len(names), 'vertices', len(src), 'triangles', len(t), 'cloth', int(cloth.sum()), 'bell', int(bell.sum()), 'cut threads', int(mc.sum()))
