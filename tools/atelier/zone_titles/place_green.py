@@ -50,9 +50,9 @@ def build(samples):
     for dx,dz in ((-.75,.35),(.62,.5),(-.5,.8)): apple((x+dx,float(f_(x+dx,z+dz))+.13,z+dz),.145)
     piece(gloss())
     sun('key',(-.55,.75,.65),'fff0cc',3.7,.08); sun('back',(.6,.4,-.7),'ffe0a0',2.0,.15); area('front',(0,3,9),(0,0,0),'d8ecff',150,8)
-    return dict(sheet=q,obs=obs,fog=('d4f0e4',5,60,.72),aura=('2a2a58',.50,.35),exposure=.95,sweep=sweep)
+    return dict(sheet=q,obs=obs,fog=('d4f0e4',7.5,57,.74),aura=('2a2a58',.50,.35),exposure=.95,sweep=sweep)
 def over(c,d,xx,yy,m,k):
-    f=1 if k=='full' else .4; c=sky_clouds(c,d,xx,yy,[(0,.50,.36,.66,.95,0),(1,.12,.33,.5,.9,1),(2,.90,.32,.52,.9,0),(3,.40,.08,.40,.7,1),(1,.80,.09,.34,.6,0)],'6fa8e0 a4cdf0 d8ecf4 fff2dc fffaf0 ffffff',f); return rays(c,xx,yy,(-.06,-.05),'fff2b8',.34*f,5,mask=step(21,40,d)*.95+.05)
+    f=1 if k=='full' else .4; c=sky_clouds(c,d,xx,yy,[(0,.50,.36,.66,.95,0),(1,.12,.33,.5,.9,1),(2,.90,.32,.52,.9,0),(3,.40,.08,.40,.7,1),(1,.80,.09,.34,.6,0)],'6fa8e0 a4cdf0 d8ecf4 fff2dc fffaf0 ffffff',f); return rays(c,xx,yy,(-.06,-.05),'fff2b8',.34*f,5,mask=step(24,40,d)*.95+.05)
 def sweep():
     for n in ('key','back','front'): LIGHTS[n].hide_render=True
     area('beam',(3,3.4,7),(0,-.2,0),'fff4d0',1500,1.5)

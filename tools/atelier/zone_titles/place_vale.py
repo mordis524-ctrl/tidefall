@@ -48,10 +48,10 @@ def build(samples):
         for a,dz,fl in ((1,0,0),(-1,.045,0)): kit.grid(np.array([np.c_[X,Yy+a*hw,Z+dz],np.c_[X,Yy-a*hw,Z+dz]]),(.55+.28*np.sin(t_*13+sd))[None],pal,False,True)
     ribbon((-9.8,3.1,-5.4),4.6,.10,'gold',2.3); ribbon((4.2,3.5,-6),6.2,.14,'teal',3); ribbon((5.6,2.8,-6.2),5.2,.10,'gold',4.2); piece(paint_mat(.6,.3,.05,.3,'silk'))
     sun('key',(-.6,.55,.65),'ffe2b4',3.5,.08); sun('back',(.55,.35,-.8),'ffb0c8',2.4,.15); area('front',(0,3,9),(0,0,0),'cfe6ff',160,8)
-    return dict(sheet=q,obs=obs,fog=('ffc2c4',5,70,.66),aura=('5a1a62',.55,.35),exposure=.95,sweep=sweep)
+    return dict(sheet=q,obs=obs,fog=('ffc2c4',7.5,66,.68),aura=('5a1a62',.55,.35),exposure=.95,sweep=sweep)
 def over(c,d,xx,yy,m,k):
     f=1 if k=='full' else .4; c=sky_clouds(c,d,xx,yy,[(0,.50,.40,.66,.9,0),(1,.10,.36,.5,.8,1),(2,.92,.34,.52,.8,0),(3,.36,.09,.42,.5,1),(1,.78,.10,.36,.5,0)],'8a6ad0 c98ad6 f7a8c0 ffc8b4 ffe6c0 fff9e6',f)
-    c=c+lin(hexc('ffcf8a'))*(np.exp(-(((xx-.2)/.35)**2+((yy-.42)/.28)**2))*.22*f*(d>20))[...,None]; c=rays(c,xx,yy,(-.06,.02),'ffe2a8',.36*f,5,mask=step(21,40,d)*.95+.05); return drift(c,m,46,6,('ff9fbe','ffe0e4'),1 if k=='full' else .4)
+    c=c+lin(hexc('ffcf8a'))*(np.exp(-(((xx-.2)/.35)**2+((yy-.42)/.28)**2))*.22*f*step(24,29,d))[...,None]; c=rays(c,xx,yy,(-.06,.02),'ffe2a8',.36*f,5,mask=step(24,40,d)*.95+.05); return drift(c,m,46,6,('ff9fbe','ffe0e4'),1 if k=='full' else .4)
 def drift(c,m,n,seed,cs,f):
     """Petals in the air."""
     rng=np.random.default_rng(seed); h,w=m.shape

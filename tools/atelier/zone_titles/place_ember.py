@@ -13,7 +13,7 @@ def build(samples):
     sw=np.abs(np.sin(flow*17+q.y*1.2)); sw=np.exp(-(sw/.30)**2)*step(.42,.62,n)
     hot=np.clip(.86-.52*up+.24*(n-.5)-.08*(f-.5)-.17*sw*(.4+.6*up)-.20*edge*up,0,1); lava=ramp(hot,even('e0300c f85c0e ff8a16 ffb41e ffdc48 fff4a4'))
     # a few plates of cooled crust, only on the shoulders
-    e,i,dx,dy,N=q.cells(.55,8,1,1.15); rng=np.random.default_rng(3); tn=rng.random(N)[i]; ok=q.m>127; high=(np.bincount(i[ok],up[ok],N)/np.maximum(np.bincount(i[ok],None,N),1))[i]; crust=((high+.5*(tn-.5)>.80)&(tn>.30))*step(.022,.05,e)*step(.03,.06,q.din); crust=cv2.GaussianBlur(crust.astype(np.float32),(0,0),1.3); k=crust[...,None]
+    e,i,dx,dy,N=q.cells(.55,8,1,1.15); rng=np.random.default_rng(3); tn=rng.random(N)[i]; ok=q.m>127; high=(np.bincount(i[ok],up[ok],N)/np.maximum(np.bincount(i[ok],None,N),1))[i]; crust=((high+.5*(tn-.5)>.80)&(tn>np.where(np.array([l['i']==0 for l in LT])[q.near],9,.45)))*step(.022,.05,e)*step(.03,.06,q.din); crust=cv2.GaussianBlur(crust.astype(np.float32),(0,0),1.3); k=crust[...,None]
     cv=np.clip(.30+.4*(tn-.7)+.4*(f-.5)+.35*np.exp(-((e-.06)/.02)**2),0,1); rock_=ramp(cv,even('240a1c 45142a 74263a a84038 e87a3c ffc070'))
     H=pillow(q,.2)*.7+crust*.05+.02*f*crust+.02*n-.012*sw
     face=sheet_mat('molten',rock_*k+lava*(1-k)*.22,H,rough=np.clip(.30+.3*crust,0,1),spec=.5,glow=np.clip((1-crust)*(.78+.2*hot),0,1),glow_col=lava,bump=.9,coat=.15)
