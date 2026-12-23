@@ -214,7 +214,7 @@ export const REDMOON = {
   coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
   tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
   dress: placed, lights, rope, carving: { x: 23, z: -52.4, w: 13, h: 3.1 },
-  terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps, rooms: SPACES,
+  terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps, rooms: SPACES, giants: true,
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses: [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }],
   inlays: [

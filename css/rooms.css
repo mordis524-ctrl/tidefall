@@ -10,4 +10,4 @@
 #doorAsk:hover:not(.shut){border-color:#ffe6b8;background:linear-gradient(#4b2f66f5,#2f1d4af5)}
 @keyframes doorUp{from{opacity:0;transform:translate(-50%,8px)}}
 @media (pointer:coarse){#doorAsk i{display:none}#doorAsk{padding:.85em 1.3em;bottom:max(210px,30vh)}}
-html.inside #mini,html.inside #minimap{visibility:hidden}
+html.inside #tfMini{visibility:hidden}

@@ -5,19 +5,25 @@
 //   rooms.go('snug') / go(null)     through the door, with the short dark in between
 //   rooms.play('countHouse','gong') plays a clip of a room once · rooms.node('snug','drawer') a part of it (show, hide, move)
 import * as THREE from 'three';
-import { scene, sky as oldSky } from '../core.js';
-import { loadPiece, nearLamps } from '../kit/stairwater.js';
+import { scene, sun, sunDir, hemi } from '../core.js';
+import { loadPiece, nearLamps, stairLight } from '../kit/stairwater.js';
+import { ROOM_LOOKS } from '../data/redmoonLook.js';
 
-const DARK = '#140e28', NEAR = 2.1, FETCH = 26;
+const NEAR = 2.1, FETCH = 26;
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../css/rooms.css', import.meta.url).href;
-const smooth = k => k * k * (3 - 2 * k);
+// what lies outside the walls: a dim glow of the room's own color that fades into the dark
+function halo(color) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'), g = c.createRadialGradient(128, 128, 20, 128, 128, 128), k = new THREE.Color(color);
+  g.addColorStop(0, '#' + k.clone().multiplyScalar(1.5).getHexString()); g.addColorStop(.42, '#' + k.clone().multiplyScalar(1.05).getHexString()); g.addColorStop(1, '#' + k.getHexString()); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 
 export function createRooms({ spaces, lift, player, st, G, env, outside, opens = () => true }) {
   document.head.append(css);
   const rooms = new Map(spaces.list.map(r => [r.id, { ...r, root: null, asked: null, mixer: null, clips: {}, inner: spaces.spot(r.id, 'door') }]));
   const shade = document.createElement('div'); shade.id = 'doorShade'; document.body.append(shade);
   const button = document.createElement('button'); button.id = 'doorAsk'; button.type = 'button'; button.innerHTML = '<b></b><i>Enter</i>'; button.hidden = true; document.body.append(button);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(70, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: DARK, fog: false })); floor.position.y = -.75; floor.visible = false;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false })); floor.position.y = -.75; floor.visible = false;
   const world = new THREE.Group(); world.name = 'rooms'; world.visible = false; world.add(floor); lift.addLand(world);
   let here = null, near = null, moving = false, wants = null, was = null, wait = 0;
 
@@ -32,8 +38,16 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   // the dark outside the walls, and back
   function dress(r) {
     here = r; world.visible = !!r; floor.visible = !!r; for (const x of rooms.values()) if (x.root) x.root.visible = x === r;
-    if (r) { floor.position.x = r.x; floor.position.z = r.z; was ||= { color: scene.fog.color.clone(), density: scene.fog.density }; scene.fog.color.set(DARK); scene.fog.density = .004; nearLamps(r.lamps, r.x, r.z); }
-    else if (was) { scene.fog.color.copy(was.color); scene.fog.density = was.density; was = null; }
+    if (r) {
+      const L = ROOM_LOOKS[r.piece] || ROOM_LOOKS.mendery;
+      was ||= { fog: scene.fog.color.clone(), density: scene.fog.density, sun: sun.color.clone(), strength: sun.intensity, dir: sunDir.clone(), sky: hemi.color.clone(), ground: hemi.groundColor.clone(), fill: hemi.intensity, lamp: stairLight.lamp.value };
+      floor.position.x = r.x; floor.position.z = r.z; floor.material.map = r.halo ||= halo(L.fog.color); floor.material.needsUpdate = true;
+      scene.fog.color.set(L.fog.color); scene.fog.density = L.fog.density; sun.color.set(L.sun.color); sun.intensity = L.sun.strength; sunDir.set(...L.from).normalize();
+      hemi.color.set(L.fill.sky); hemi.groundColor.set(L.fill.ground); hemi.intensity = L.fill.strength; stairLight.lamp.value = L.lamp; nearLamps(r.lamps, r.x, r.z);
+    } else if (was) {
+      scene.fog.color.copy(was.fog); scene.fog.density = was.density; sun.color.copy(was.sun); sun.intensity = was.strength; sunDir.copy(was.dir);
+      hemi.color.copy(was.sky); hemi.groundColor.copy(was.ground); hemi.intensity = was.fill; stairLight.lamp.value = was.lamp; was = null;
+    }
     outside(!r); document.documentElement.classList.toggle('inside', !!r);
   }
   const pause = s => new Promise(ok => setTimeout(ok, s * 1000));
@@ -71,6 +85,8 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
       for (const r of rooms.values()) { const d = Math.hypot(x - r.door[0], z - r.door[1]); if (d < FETCH && !r.asked) fetchRoom(r).catch(() => {}); if (d < least) { least = d; best = r; } }
       if (best) best.open = opens(best); ask(!busy && !moving && wait < 0 && best && (best.open || best.closed) ? best : null);
     },
+    // the camera's spot, leaning toward the middle of the room so that nobody looks at the dark outside
+    sway(p) { if (!here) return; const { x, z } = player.position; p.x += (here.x - x) * .5; p.z += (here.z + .6 - z) * .42; },
     // where to walk when the goal is on the other side of a door
     toward([gx, gz]) { const g = spaces.at(gx, gz), h = spaces.at(player.position.x, player.position.z); return g?.id === h?.id ? [gx, gz] : h ? rooms.get(h.id).inner : g.door; },
     reset() { shade.classList.remove('on'); moving = false; if (here) dress(null); ask(null); wants = null; },

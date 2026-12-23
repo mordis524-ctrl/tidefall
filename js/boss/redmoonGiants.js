@@ -33,7 +33,7 @@ export function redmoonGiants(land, { only = null, at = null } = {}) {
   function make(spec) {
     const mdl = spawnModel('giant_' + spec.model), info = infos[spec.model]; if (!mdl || !info) return;
     const e = bareFoe(env, spec.base, { name: spec.name, hp: spec.hp, xp: spec.xp, size: -9 /* its own parts must not crowd it away */, level: spec.level, giant: true }, 'giant:' + spec.id); e.g.position.set(spec.at[0], 0, spec.at[1]); e.g.add(mdl.body); const tag = nameTag(spec); e.g.add(tag);
-    const G = BRAINS[spec.model](env, spec, e, mdl, info); e.valeThink = G.think; e.brain = G; G.tag = tag; live.set(spec, G);
+    const G = BRAINS[spec.model](env, spec, e, mdl, info); e.valeThink = G.think; e.brain = G; { const wake = G.wake; G.wake = hit => { if (hit || !env.asleep?.(spec.id)) wake(hit); }; }   /* a story may need him quiet */ G.tag = tag; live.set(spec, G);
     G.fell = () => { called.delete(spec); reward(spec, e, G); };
   }
   function drop(spec) { const G = live.get(spec); if (!G) return; G.dispose(); G.e.dead = 1; const i = env.enemies.indexOf(G.e); if (i >= 0) env.enemies.splice(i, 1); G.g.removeFromParent(); live.delete(spec); }
