@@ -2,7 +2,7 @@
 //   node tools/coop/scenes.mjs [--zone iceCaverns] [--shots dir]
 import fs from 'node:fs'; import { openDuo, server } from './run.mjs';
 const i = process.argv.indexOf('--shots'), dir = i > 0 ? process.argv[i + 1] : null; if (dir) fs.mkdirSync(dir, { recursive: true });
-const d = await openDuo({ seed: 123, lag: 60, jitter: 30, w: dir ? 800 : 480, h: dir ? 450 : 270 }), P = d.page; let bad = 0, n = 0;
+const d = await openDuo({ seed: 123, extra: '&new=bossDoor', lag: 60, jitter: 30, w: dir ? 800 : 480, h: dir ? 450 : 270 }), P = d.page; let bad = 0, n = 0;
 const ok = (name, yes, more = '') => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, yes ? '' : JSON.stringify(more)); };
 const shot = async name => { if (!dir) return; await P.evaluate(async () => { for (const f of [F.host, F.guest]) f.__draw = true; await run(.07, { bots: false, scenes: true }); for (const f of [F.host, F.guest]) f.__draw = false; }); await P.screenshot({ path: `${dir}/${n++}_${name}.jpg`, type: 'jpeg', quality: 85 }); };
 await P.evaluate(() => { localStorage.setItem('tf_drops', '[]'); window.look = () => Object.fromEntries(Object.entries(F).map(([k, f]) => { const I = f.duo.I, b = I.G.boss, s = f.tfScene.scenes; return [k, { kind: s.kind, t: s.time && +s.time.toFixed(2), first: s.cur?.first, room: f.tfRun.info().cur, boss: b && { hp: Math.round(b.hp), max: b.max, entering: !!b.entering, dying: !!b.dying, phase: b.phase, act: b.act?.kind, x: +b.g.position.x.toFixed(1), z: +b.g.position.z.toFixed(1) }, hp: I.st.hp, dead: I.st.dead, beaten: I.G.bossBeaten }]; })); window.go = async (s, o = {}) => { await run(s, { bots: false, scenes: true, ...o }); return look(); }; });

@@ -38,8 +38,9 @@ export function createNameArt() {
 
   const STYLES = {
     brass(C) {
-      const metal = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, [C.metal[0], C.metal[1], C.metal[1], C.metal[2]]); q.fill(p); bevel(q, p, C.edge, C.dark, 3.2); }));
-      const wet = layer(q => each(q, (p, l) => { q.fillStyle = ramp(q, T(), B, C.water); q.fill(p); bevel(q, p, C.foam, C.water[2], 2.6); }, l => l.big));
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); };   // heavier strokes than the baked letters
+      const metal = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, [C.metal[0], C.metal[1], C.metal[1], C.metal[2]]); fat(q, p); q.fill(p); bevel(q, p, C.edge, C.dark, 3.2); }));
+      const wet = layer(q => each(q, (p, l) => { q.fillStyle = ramp(q, T(), B, C.water); fat(q, p); q.fill(p); bevel(q, p, C.foam, C.water[2], 2.6); }, l => l.big));
       const { top, base, x0, x1 } = n.L, drops = Array.from({ length: 15 }, (_, i) => ({ x: x0 + (x1 - x0) * (i + .2 + rnd() * .6) / 15, at: .55 + rnd() * .7, v: 60 + rnd() * 50, r: 4 + rnd() * 4 }));
       return t => {
         g.drawImage(metal, 0, 0, W, H);
@@ -56,17 +57,23 @@ export function createNameArt() {
       // the crack that splits the name: a jagged line from top to foot
       const jag = []; for (let i = 0; i <= 7; i++) jag.push([mid + 74 - 148 * i / 7 + (i % 2 ? 26 : -26) * (.6 + rnd() * .5), top - 40 + (base - top + 80) * i / 7]);
       jag.unshift([jag[0][0], -90]); jag.push([jag.at(-1)[0], H + 90]);
-      const body = layer(q => each(q, (p, l) => {
+      const inkOf = (q, p, l) => { q.lineJoin = 'round'; q.strokeStyle = q.fillStyle = C.ink; q.lineWidth = 15 / l.s; q.stroke(p); q.save(); q.translate(0, 7 / l.s); q.stroke(p); q.restore(); q.fill(p); };
+      const dark = layer(q => each(q, (p, l) => inkOf(q, p, l), l => l.big));   // shows in the open crack
+      const paint = which => layer(q => { if (which) each(q, (p, l) => inkOf(q, p, l), l => l.big); each(q, (p, l) => {
         q.fillStyle = ramp(q, T(), B, C.ice); q.fill(p); q.save(); q.clip(p);
         for (let i = 0; i < 9; i++) { const a = rnd() * 100, y = -rnd() * 105, r = 22 + rnd() * 40; q.globalAlpha = .16 + rnd() * .3; q.fillStyle = rnd() < .5 ? C.facet : C.dark; q.beginPath(); q.moveTo(a, y); q.lineTo(a + r, y + r * (rnd() - .3)); q.lineTo(a + r * (rnd() - .4), y + r); q.closePath(); q.fill(); }
         q.restore(); bevel(q, p, '#ffffff', C.dark, 2.8);
-      }));
+      }, l => l.big === which); }), body = paint(true), small = paint(false);   // the outline breaks together with its letter
       const half = side => { g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.lineTo(side < 0 ? -80 : W + 80, H + 80); g.lineTo(side < 0 ? -80 : W + 80, -80); g.closePath(); };
-      const chips = Array.from({ length: 26 }, () => ({ i: 1 + rnd() * 6.99, vx: (rnd() - .5) * 330, vy: -60 - rnd() * 210, r: 4 + rnd() * 10, a: rnd() * 6, w: (rnd() - .5) * 9 }));
+      // a few big chips, each cut from three planes: light, middle, dark
+      const chips = Array.from({ length: 9 }, (_, i) => ({ i: 1.2 + i * .72, vx: (i % 2 ? 1 : -1) * (70 + rnd() * 150), vy: -110 - rnd() * 150, r: 13 + (i * 5 % 9) * 1.7, a: rnd() * 6, w: (rnd() - .5) * 5, p: Array.from({ length: 5 }, (_, j) => { const q = j / 5 * 6.283 + rnd() * .5, k = .7 + rnd() * .5; return [Math.cos(q) * k, Math.sin(q) * k]; }) }));
+      const chip = c => { const { p, r: z } = c, path = l => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * z, y * z)); g.closePath(); }, m = [.12, -.1]; g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 7; path(p); g.stroke();
+        p.forEach((v, i) => { path([m, v, p[(i + 1) % 5]]); g.fillStyle = g.strokeStyle = [C.ice[1], C.ice[2], C.dark, C.ice[2], C.ice[0]][i]; g.lineWidth = .8; g.fill(); g.stroke(); }); };
       return t => {
         const u = t - .62, gap = u > 0 ? 9 * ease(u / .16) : 0;
-        for (const s of [-1, 1]) { g.save(); g.translate(s * gap, s * gap * .45); if (gap) { g.translate(W / 2, base); g.rotate(s * -.006 * ease(u / .16)); g.translate(-W / 2, -base); } half(s); g.clip(); g.drawImage(body, 0, 0, W, H); g.restore(); }
-        if (u > 0) for (const c of chips) { const j = jag[Math.floor(c.i)], a = sat(1 - u / .95); if (a <= 0) continue; g.save(); g.globalAlpha = a; g.translate(j[0] + c.vx * u, j[1] + c.vy * u + 480 * u * u); g.rotate(c.a + c.w * u); g.fillStyle = C.ice[1]; g.strokeStyle = C.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-c.r, -c.r * .4); g.lineTo(c.r * .8, -c.r * .7); g.lineTo(c.r * .4, c.r); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+        if (gap) { g.save(); g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x - gap - 2, y)); [...jag].reverse().forEach(([x, y]) => g.lineTo(x + gap + 2, y)); g.clip(); g.drawImage(dark, 0, 0, W, H); g.restore(); }
+        g.drawImage(small, 0, 0, W, H); for (const s of [-1, 1]) { g.save(); g.translate(s * gap, s * gap * .45); if (gap) { g.translate(W / 2, base); g.rotate(s * -.006 * ease(u / .16)); g.translate(-W / 2, -base); } half(s); g.clip(); g.drawImage(body, 0, 0, W, H); g.restore(); }
+        if (u > 0) for (const c of chips) { const j = jag[Math.floor(c.i)], a = sat((1.15 - u) * 4); if (a <= 0) continue; g.save(); g.globalAlpha = a; g.translate(j[0] + c.vx * u, j[1] + c.vy * u + 480 * u * u); g.rotate(c.a + c.w * u); chip(c); g.restore(); }
       };
     },
     iron(C) {
@@ -89,8 +96,8 @@ export function createNameArt() {
     k = Math.min(1.6, Math.min(innerWidth / 1600, innerHeight / 900) * Math.min(2, devicePixelRatio || 1)) || 1; cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     const C = NAME_LOOK[id]; n = { id, C, t: 0, out: 0, L: lay(id) };
     // behind the letters: a soft dark bloom in his color, so the name reads on any picture, and one thick ink line around the letters
-    n.back = layer(q => { const { top, base } = n.L, y = (top + base) / 2; q.save(); q.translate(W / 2, y); q.scale(1, .3); const r = q.createRadialGradient(0, 0, 60, 0, 0, W * .5); r.addColorStop(0, C.back + 'd0'); r.addColorStop(.6, C.back + '70'); r.addColorStop(1, C.back + '00'); q.fillStyle = r; q.fillRect(-W / 2, -H * 2, W, H * 4); q.restore();
-      q.lineJoin = 'round'; q.strokeStyle = C.ink; q.fillStyle = C.ink; each(q, (p, l) => { q.lineWidth = 15 / l.s * (l.big ? 1 : .62); q.stroke(p); q.save(); q.translate(0, (l.big ? 7 : 4) / l.s); q.stroke(p); q.restore(); q.fill(p); });
+    n.back = layer(q => { const { top, base } = n.L, y = (top + base) / 2; q.save(); q.translate(W / 2, y); q.scale(1, C.shade ? .24 : .3); const r = q.createRadialGradient(0, 0, 60, 0, 0, W * .5); const [b0, b1] = C.shade || ['d0', '70']; r.addColorStop(0, C.back + b0); r.addColorStop(.6, C.back + b1); if (C.shade) r.addColorStop(.82, C.back + '34'); r.addColorStop(1, C.back + '00'); q.fillStyle = r; q.fillRect(-W / 2, -H * 2, W, H * 4); q.restore();
+      q.lineJoin = 'round'; q.strokeStyle = C.ink; q.fillStyle = C.ink; each(q, (p, l) => { q.lineWidth = 15 / l.s * (l.big ? 1 : .62) + (C.fat || 0); q.stroke(p); q.save(); q.translate(0, (l.big ? 7 : 4) / l.s); q.stroke(p); q.restore(); q.fill(p); }, l => !l.big || C.style !== 'ice');
       const { small: m } = n.L; q.lineCap = 'round'; for (const [c, w] of [[C.ink, 11], [C.small, 3.5]]) { q.strokeStyle = c; q.lineWidth = w; for (const s of [-1, 1]) { const a = s < 0 ? m.x0 - 26 : m.x1 + 26; q.beginPath(); q.moveTo(a, m.y); q.lineTo(a + s * 190, m.y); q.stroke(); q.beginPath(); q.moveTo(a + s * 202, m.y - 7); q.lineTo(a + s * 209, m.y); q.lineTo(a + s * 202, m.y + 7); q.lineTo(a + s * 195, m.y); q.closePath(); q.stroke(); } } });
     n.paint = STYLES[C.style](C); cv.style.display = 'block';
   }

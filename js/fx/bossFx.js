@@ -87,7 +87,8 @@ function footprint({group, s}, mode = 'warning') {
     radius: {value: s.radius}, inner: {value: 0}, len: {value: s.length || 1},
     breadth: {value: (s.width || 1) / 2}, angle: {value: (s.span || 1) / 2},
     width: {value: s.thickness}, ticks: {value: s.ticks || 1},
-    beat: {value: 0}, progress: {value: 0}
+    beat: {value: 0}, progress: {value: 0},
+    hot: {value: tint(s.hot || s.edge)}, heat: {value: s.hot ? 1 : 0}   // hot = the color a warning turns as the blow comes nearer
   };
   const material = new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms,
@@ -97,7 +98,7 @@ function footprint({group, s}, mode = 'warning') {
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader: `varying vec2 p;
-      uniform vec3 edge,ink,ice;
+      uniform vec3 edge,ink,ice,hot; uniform float heat;
       uniform int kind,mode;
       uniform float progress,beat,radius,len,breadth,angle,width,inner,ticks,opacity;
       void main(){
@@ -120,7 +121,10 @@ function footprint({group, s}, mode = 'warning') {
         float border=1.-smoothstep(.33*w,.67*w+aa,abs(d));
         float tooth=pow(max(0.,cos(a*ticks)),14.);
         float inset=1.-smoothstep(.1*w,.36*w+aa,abs(d-w*2.3));
-        vec3 col=mix(ink,ice,.045+fill*.72);
+        // warm from the start at the rim, and all of it when the blow lands: it can't be taken for a pattern on the floor
+        float near=heat*progress*progress, warmth=heat*(.82+.18*smoothstep(.1,.6,progress));
+        vec3 rimCol=mix(edge,hot,warmth), body=mix(ice,hot*.72,heat*.6+near*.4);
+        vec3 col=mix(ink,body,.045+fill*(.62+.2*near));
         float alpha=opacity*(.5+.5*fill);
         if(mode==1){
           col=ink;
@@ -141,7 +145,7 @@ function footprint({group, s}, mode = 'warning') {
         col=mix(ink,col,inside*(1.-.68*shadow));
         alpha=mix(alpha*inside,.95,shadow);
         float detail=max(border,inset*(.3+.7*tooth));
-        col=mix(col,edge*(.76+.24*beat),detail);
+        col=mix(col,(mode==0?rimCol:edge)*(.76+.24*beat),detail);
         gl_FragColor=vec4(col,max(alpha,detail));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
