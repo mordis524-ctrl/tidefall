@@ -12,6 +12,7 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | bosses/tollkeeper_club.glb | his weapon, the clapper of his own bell | 513,032 |
 | bosses/hush_body.glb | The Hush, Ice Caverns final boss | 871,886 |
 | bosses/hush_glaive.glb | her glaive | 168,450 |
+| bosses/unfinished_body.glb | The Unfinished, Ember Depths final boss | 1,114,140 |
 | heroes/mage_starweaver.glb | Mage, starting hero | 10,482 |
 | heroes/rogue_nightstride.glb | Rogue, starting hero | 13,153 |
 | heroes/ranger_verdant.glb | Ranger, starting hero | 8,107 |
