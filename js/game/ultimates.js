@@ -3,6 +3,8 @@
 import { NEW } from '../data/newLooks.js';
 import { FRIEND_ULT, ULTIMATES, WAR_GLOW } from '../data/ultimates.js';
 import { createWarGlow } from '../fx/warGlow.js';
+import { ghostsOf, groundTest } from '../fx/ultimates.js';
+import { walkable } from '../world.js';
 import { share } from '../coop/sharedLooks.js';   // CO-OP
 import { coop } from '../coop/state.js';   // CO-OP
 import { sfx } from '../audio.js';
@@ -18,10 +20,10 @@ function dressed(a, U) {
   return o;
 }
 // The light pulled into the hero, and the world going dark around them. friend = the friend's hero, as seen here (no dark moment).
-function windUp(U, body, level, friend) {
+function windUp(U, body, level, friend, again = 0) {
   const o = { duration: U.gather + .12, gather: U.gather, color: U.color, ...(friend ? { strength: FRIEND_ULT.strength } : {}) };
   visuals.play('ultGather', { origin: body.position, actor: body, level, overrides: o });
-  if (!friend) visuals.play('ultDusk', { origin: body.position, overrides: { color: U.dusk, dim: U.dim, gather: U.gather, duration: U.gather + U.seconds } });
+  if (!friend) visuals.play('ultDusk', { origin: body.position, overrides: { color: U.dusk, dim: U.dim, again, gather: U.gather, duration: U.gather + U.seconds } });
   sfx('ultGather', friend ? quieter : undefined);
 }
 const quieter = { volume: FRIEND_ULT.sound, duck: 0 };
@@ -31,7 +33,8 @@ export function beginUltimate(k, a, U, fp, ang) {
   const aa = dressed(a, U);
   st.gather = U.gather; st.ult = { k, a: aa, U, fp: fp.clone(), ang };
   st.cd[k] = a.cooldownSeconds; st.jump = null; player.rotation.y = ang;
-  heroModel.ability(a.id, a.durationSeconds); windUp(U, player, (a.rank || 0) + 1, false);
+  heroModel.ability(a.id, a.durationSeconds); 
+  windUp(U, player, (a.rank || 0) + 1, false, aa.tickSeconds ? (Math.ceil(aa.durationSeconds / aa.tickSeconds - 1e-6) - 1) * aa.tickSeconds + (U.lead || 0) : 0);
   if (coop.on) coop.tell('gather', a.id, a.rank || 0);
   return true;
 }
@@ -68,4 +71,5 @@ export function updateWarGlow(dt, friendBody) {
 export function friendGathers(id, rank, body) { const U = NEW.bigUltimates && ULTIMATES[id]; if (U) windUp(U, body, rank + 1, true); }
 export function friendRallies(seconds) { if (NEW.bigUltimates) friendBuff = seconds || 0; }
 export const friendSound = name => (Object.values(ULTIMATES).some(U => U.sound === name || Object.values(U.look).includes(name)) ? quieter : undefined);
-export const heroBody = () => heroModel.body;
+groundTest((x, z) => walkable(x, z));
+ghostsOf({ me: () => heroModel.body, friend: () => coop.friendBody?.() });   // Nightfall's silver ghosts are the hero's own body

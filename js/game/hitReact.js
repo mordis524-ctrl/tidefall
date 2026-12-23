@@ -43,7 +43,9 @@ export function reactTo(e, weight, dx = 0, dz = 0) {
   if (!NEW.hitFeel || !e.g || e.spawn < 1) return;
   const F = HIT_FEEL[weight]; if (!F?.flash) return;
   const big = e.def?.boss || e.valeThink, tough = big || e.elite || e.rare;
-  flashBody(e.g, F.flash * (tough ? HIT_LOOK.bossFlash : 1) * (graphics.reduceFlash ? HIT_LOOK.reducedFlash : 1));
+  // struck again and again (an ultimate, a spin): only the first flash is the bright one, so a crowd never strobes
+  const again = G.t - (e.flashed ?? -9) < .8 ? .45 : 1; e.flashed = G.t;
+  flashBody(e.g, again * F.flash * (tough ? HIT_LOOK.bossFlash : 1) * (graphics.reduceFlash ? HIT_LOOK.reducedFlash : 1));
   if (big) return;
   const d = Math.hypot(dx, dz); if (d < 1e-3) return;
   const a = F.lean / 1.7 * Math.min(1, .45 + .55 * (e.def?.kbMul ?? 1));   // heavy enemies lean less, the same way they are pushed less

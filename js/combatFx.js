@@ -648,7 +648,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     const group = new THREE.Group();
     group.position.copy(origin);
     group.rotation.y = facing;
-    const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,focus,impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});
+    const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,focus,play:(other,overrides)=>play(other,{origin,overrides}),impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});
     if(focus && s.clearHero) keepHeroVisible(group,focus);
     // Level extras (set in an animation's levels): extraSparks = one more spark burst (negative gravity floats up);
     // also = other looks played with it, e.g. a shockwave ring (inherit scales their radius from this look's radius).

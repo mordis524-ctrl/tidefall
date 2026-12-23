@@ -52,7 +52,7 @@ export function warmFight() {
     for (const id of visuals.samples()) visuals.play(id, { origin: at });
     const looks = fx.splice(n);
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
-    const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
+    const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
     state = 'shown'; warmed = all; return false;
   }
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
