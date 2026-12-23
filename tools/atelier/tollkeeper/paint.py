@@ -58,12 +58,12 @@ def shade(m, path, S=2048, club=False):
     navy = ss(195, 212, H) * ss(262, 246, H) * ss(.3, .5, S_); teal = ss(150, 162, H) * ss(200, 188, H) * ss(.25, .45, S_); gold = ss(12, 24, H) * ss(62, 50, H) * ss(.22, .4, S_)
     hot = teal * ss(.42, .62, g) * ss(1.45, 1.9, g / (r + .02))                                          # the painted glow
     v2 = V_ ** .74; out = rgb(np.concatenate([H, np.clip(S_ * 1.04, 0, 1), v2], -1))
-    deep, mid, top = V(.045, .070, .235), V(.10, .185, .50), V(.36, .54, .90); L = np.clip(.14 + .50 * key + .30 * sky * a[..., None] + .55 * cav + .35 * (V_ - .22), 0, 1)
+    deep, mid, top = V(.035, .058, .215), V(.085, .175, .52), V(.15, .33, .78); L = np.clip(.14 + .50 * key + .30 * sky * a[..., None] + .55 * cav + .35 * (V_ - .22), 0, 1)
     paint = np.where(L < .5, deep + (mid - deep) * (L / .5), mid + (top - mid) * ((L - .5) / .5) ** 1.5); out = out * (1 - navy) + (paint * .88 + out * .12) * navy
     if club: v3 = V_ ** .8; out = rgb(np.concatenate([H, np.clip(S_ * 1.12, 0, 1), v3], -1))
     lum = .56 + .46 * key + .34 * sky + .55 * cav; lit = out * (lum * (1 - navy) + (.86 + .16 * key) * navy)
     warm = gold * (1 if club else 1); lit = lit * (1 + .16 * warm) + warm * V(.10, .055, .0) * key
-    half = n(V(.35, .70, .62) + V(0, .25, 1)); sp = np.clip(N @ half, 0, 1)[..., None]; lit += metal * (1 - rough * .6) * (sp ** 26) * (V(.55, .62, .75) * navy + V(.62, .50, .30) * (1 - navy)) * .55
+    half = n(V(.35, .70, .62) + V(0, .25, 1)); sp = np.clip(N @ half, 0, 1)[..., None]; lit += metal * (1 - rough * .6) * (sp ** 26) * (V(.12, .20, .36) * navy + V(.62, .50, .30) * (1 - navy)) * .55
     dark = a[..., None]; lit *= .50 + .50 * ss(.05, .85, dark) + 0 * dark; lit = lit * (1 - .35 * (1 - ss(.1, .7, dark)) * V(1, .8, .35))
     lit = lit * (1 - hot) + (V(.16, .62, .56) * (.7 + .3 * key)) * hot                                     # the light itself comes from the glow map
     return np.clip(bleed(np.clip(lit, 0, .97), hit), 0, 1), dict(hot=hot[..., 0], pos=pos, hit=hit)
