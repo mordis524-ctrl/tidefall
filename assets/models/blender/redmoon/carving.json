@@ -1,0 +1,72 @@
+{
+ "size": [
+  15.51,
+  4.78,
+  3.03
+ ],
+ "min": [
+  -7.75,
+  -0.2,
+  -1.29
+ ],
+ "blocks": [
+  [
+   0,
+   -0.1,
+   15.2,
+   1.7
+  ]
+ ],
+ "stand": [
+  1.5,
+  3.0
+ ],
+ "lights": [
+  [
+   -7.35,
+   1.58,
+   0.35,
+   "#ffa23c",
+   8
+  ],
+  [
+   7.35,
+   1.58,
+   0.35,
+   "#ffa23c",
+   8
+  ],
+  [
+   0.0,
+   2.2,
+   3.0,
+   "#ffa23c",
+   7.5
+  ]
+ ],
+ "palettes": {
+  "roof": {
+   "terracotta": "#ffffff",
+   "rosewine": "#c08a9c",
+   "honey": "#ffd98a"
+  },
+  "cloth": {
+   "wine": "#ffffff",
+   "bay": "#4fb0a8",
+   "saffron": "#ffb04a"
+  },
+  "stone": {
+   "honey": "#ffffff",
+   "rose": "#ffd6cc",
+   "cream": "#fff6e0"
+  }
+ },
+ "clips": {},
+ "triangles": 18378,
+ "names": "marks only; the 13th of the lower row was scratched out and cut in again",
+ "lastMan": [
+  5.93,
+  2.2,
+  0.4
+ ]
+}

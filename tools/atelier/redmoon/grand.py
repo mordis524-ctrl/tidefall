@@ -12,8 +12,8 @@ from pathlib import Path
 from mathutils import Vector as V, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 ROOT=Path(__file__).resolve().parents[3];OUT=ROOT/'assets/models/blender/redmoon'
-SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1,signs=1,quilt=1,sun=1,odds=1,school=1,parlor=1)   # meters across one picture
-PIC=dict(iron='trim')
+SCALE=dict(stone=5,trim=2.6,roof=2,wood=1.2,brass=1.5,cloth=1,flower=1,glow=1,iron=1.5,water=2,rose=1,rope=1,signs=1,wet=2.6,ray=1,quilt=1,sun=1,odds=1,school=1,parlor=1)   # meters across one picture
+PIC=dict(iron='trim',wet='trim');PREFIX='grand_'   # another kit (candlewhile/candle.py) puts in its own folder, pictures and shade
 LIT=('glow','rose','signs')                          # both export as material `glow`
 FACTOR=dict(iron=(.115,.085,.185))                 # iron = the carved strokes under a dark plum
 nodes={'body':dict(faces=[],pivot=(0,0,0),parent=None,morphs=None)};cur='body'
@@ -106,6 +106,7 @@ def sweep(path,mat='wood',n=6,tint=1.,caps=True,flat_=False):
         g=last or (V((0,0,1)) if abs(d.z)<.9 else V((1,0,0)));u=d.cross(g);u.normalize();v=u.cross(d);last=v
         if j:L+=(p-P[j-1]).length
         r=path[j][3];rows.append([(p+(u*sin(tau*i/n)+v*cos(tau*i/n))*r,(i/n*max(1,round(tau*r/s)),L/s)) for i in range(n+1)])
+    if mat=='glow':rows=[[(p,GLASS(.3+.4*abs(2*i/n-1),.35+.3*(j%2))) for i,(p,_) in enumerate(r)] for j,r in enumerate(rows)]   # stay in one cell of the light sheet
     for a,b in zip(rows,rows[1:]):
         for i in range(n):
             q=[a[i],a[i+1],b[i+1],b[i]];add(mat,[t[0] for t in q],[(.52+.09*(k_ in(1,2)),t[1][1]*.3) for k_,t in enumerate(q)] if mat=='cloth' else [t[1] for t in q],tint,flat_)
@@ -345,7 +346,7 @@ def SWAY(sec=4,n=1,node_='cloth'):return (sec,{(node_,'weights'):lambda t:(sin(t
 
 # ---- bake and pack
 def lin(c):c=np.asarray(c,float);return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-SHADE=lin([.47,.27,.44]);BASE=.74
+SHADE=lin([.47,.27,.44]);BASE=.74                    # what a dark corner is tinted with; how bright the paint is
 def hexc(h):return np.array([int(h[i:i+2],16) for i in (1,3,5)])/255
 def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
     """Weld, soften the round shapes, then paint shade and lantern light into the corners."""
@@ -362,7 +363,7 @@ def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
         me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.set_sharp_from_angle(angle=math.radians(40));me.update();objs[name]=me
         n0=len(occ_v);occ_v+=[v.co.copy() for v in me.vertices]
         fid=[d.value for d in me.attributes['fid'].data]
-        occ_f+=[tuple(n0+i for i in p.vertices) for p,f in zip(me.polygons,fid) if nd['faces'][f][0] not in('flower','glow','rose','signs','iron') and nd['faces'][f][5]]
+        occ_f+=[tuple(n0+i for i in p.vertices) for p,f in zip(me.polygons,fid) if nd['faces'][f][0] not in('flower','glow','rose','signs','iron','ray') and nd['faces'][f][5]]
     if ground:
         n0=len(occ_v);occ_v+=[V((x,-.01,z)) for x,z in ((-99,-99),(-99,99),(99,99),(99,-99))];occ_f+=[(n0,n0+1,n0+2),(n0,n0+2,n0+3)]
     tree=BVHTree.FromPolygons(occ_v,occ_f) if occ_f else None
@@ -381,6 +382,7 @@ def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
             m,_,_,t,_,sh=F[fid[p.index]];c=p.center
             for l in p.loop_indices:
                 if m in LIT:col[l]=(1,1,1,0);continue
+                if m=='ray':col[l]=(*t,1);continue
                 P=V(co[vi[l]]);n=V(nor[l])
                 if m=='flower':
                     occ=1.;li=np.zeros(3)
@@ -399,7 +401,7 @@ def build(ao=2.6,rays=20,ground=True,light=1.,amb=1.):
                         d/=D or 1;k=(1-D/lr)**1.6*(.35+.65*max(0,n.dot(d)))
                         if k>.01 and D>.7 and tree.ray_cast(S,d,D-.55)[3] is not None:k*=.12
                         
-                        if lc[1]>lc[0]:li+=lc*pw*k*1.5
+                        if lc[1]>lc[0] or lc[2]>lc[0] or lc[1]<.15*lc[0]:li+=lc*pw*k*1.5
                         else:amber+=pw*k
                 low=min(1,max(0,P.y/3.2)) if ground else 1
                 sky=.5+.5*n.y;am=SHADE+(1-SHADE)*(occ*(.72+.28*low)*(.78+.22*sky))**1.1
@@ -432,11 +434,12 @@ def pack(path,data,clips=None):
     mats={};pics={}
     def pic(n):
         if n not in pics:
-            J['images'].append(dict(uri=f'tex/grand_{n}.webp',mimeType='image/webp',name='grand_'+n));J['textures'].append(dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=len(J['images'])-1))));pics[n]=len(J['textures'])-1
+            J['images'].append(dict(uri=f'tex/{PREFIX}{n}.webp',mimeType='image/webp',name=PREFIX+n));J['textures'].append(dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=len(J['images'])-1))));pics[n]=len(J['textures'])-1
         return dict(index=pics[n])
     def material(m):
         if m in mats:return mats[m]
         d=dict(name=m,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.9,baseColorTexture=pic(PIC.get(m,m))))
+        if m=='ray':d['pbrMetallicRoughness'].pop('baseColorTexture');d['alphaMode']='BLEND'
         if m in FACTOR:d['pbrMetallicRoughness']['baseColorFactor']=[*[float(x) for x in FACTOR[m]],1]
         if m in LIT:d['name']='glow';d['emissiveTexture']=pic(m);d['emissiveFactor']=[1,1,1]
         if m=='flower':d['name']='flower';d['alphaMode']='MASK';d['alphaCutoff']=.5;d['doubleSided']=True
