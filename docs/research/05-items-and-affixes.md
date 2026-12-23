@@ -44,7 +44,7 @@ Worked out from js/data/items.js and js/data/classStats.js for a Warrior. White 
 | Yellow, 2 affixes, 3 sockets | 1.7 (2.2 for the strong kind) | 1.32 | 1.54 | 1.2 for both | **1.38** |
 | Orange, 3 affixes, 4 sockets | 3.0 | 1.78 | 2.24 | 1.35 | **1.63** |
 
-It counts a Tidestone as 6% and an affix as 8%. My guess for purple: 1.75 when it has just grown a step, and a little under a fresh orange before the next step, as already suggested in NEXT_PLAN.
+It counts a Tidestone as 6% and an affix as 8%. (Ember and Venom are far stronger than that today. Topic 12 shows the numbers and the fix, and it should go in together with this one.) My guess for purple: 1.75 when it has just grown a step, and a little under a fresh orange before the next step, as already suggested in NEXT_PLAN.
 
 ## The simple math
 Call the hero's damage number **D**. A Warrior who keeps fighting one enemy deals about **3 D a second** (basics about 2, abilities about 1).
