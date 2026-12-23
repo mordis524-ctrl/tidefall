@@ -131,6 +131,9 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided, his idea: in co-op, each player sees the scene for their own answer.** Two friends can watch two different cutscenes at the same time. After it, the world on screen is the host's, and each hero keeps their own answer for their own world. This replaces "the host's answer happens on screen" in research topic 7.
   - If it turns out not to work well, the fallback is the host's scene for everyone, with each hero still keeping their own answer.
   - Claude's suggestions, not decided: whoever finishes first waits for the other, then both come back together. Nobody can be hurt during the scenes. A short line on the way back says what the host's world looks like. If a choice leads to a fight or to a different place, the host's answer decides that part.
+- **Decided: heavy hits and ultimates interrupt normal enemies** (research topic 1, "every hit answers back"). A well-timed heavy hit stops a normal enemy's attack. Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean, they never interrupt.
+  - Found in the code: a stun already stops an enemy's attack and cancels an archer's aim (js/game/enemyUpdate.js), so this can be a very short stun on heavy hits.
+  - Claude's suggestion, not decided: one enemy can't be interrupted again for about 2 seconds, so nobody gets locked down forever.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**

@@ -126,7 +126,7 @@ Lead: add questions here with the default you used. He can change any of them.
 ## 5. Hits, ultimates and the sound player
 **Read:** docs/research/01-attacks-and-ultimates.md, all of it.
 **Do, in this order:**
-1. **Hits that land** (Job A there): enemies flash and lean, one table decides how heavy each hit feels. Basic attacks included.
+1. **Hits that land** (Job A there): enemies flash and lean, one table decides how heavy each hit feels. Basic attacks included. Decided: heavy hits and ultimates interrupt normal enemies only, never elites, rares, mini-bosses or bosses (docs/NEXT_PLAN.md, research list).
 2. **The game can play recorded sounds:** js/audio.js plays files listed in new js/data/sounds.js, with the code sound as the backup when a file is missing. Add the echo, the boss path past the compressor, and music that dips for a big moment (docs/research/02-bosses.md, "Build this first", step 4).
 3. **Ultimates** (Job B): wind-up, a dark moment, the blow, the echo, the mark it leaves. Order: War Cry, Stormfall, Nightfall, Wildheart Bloom, Star Volley, then the Necromancer's. Each has its own sound. The hero can't be hurt during the 0.35 s wind-up.
 4. Weapons whose power you can see: the glow or trail grows with the weapon's color, only on the blade or head.
