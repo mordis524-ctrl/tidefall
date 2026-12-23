@@ -1,0 +1,16 @@
+/* BOSS SCENES (js/boss/entrance.js): the dark bars, the black behind the door and the boss's name. Edge marks: js/hud/edgeMarks.js. */
+#bossScene{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#bossScene i{position:absolute;left:0;right:0;height:9vh;background:#03060f;transition:transform .35s ease-out}
+#bossScene i:first-child{top:0;transform:translateY(-101%)}
+#bossScene i:nth-child(2){bottom:0;transform:translateY(101%)}
+#bossScene.on i{transform:none}
+#bossScene .black{position:absolute;inset:0;background:#020409;opacity:0}
+#bossScene .skip{position:absolute;right:26px;bottom:calc(4.5vh - 9px);font:700 15px/18px Nunito,sans-serif;color:#d8e6f2;opacity:0;transition:opacity .4s}
+#bossScene.on.may .skip{opacity:.75}
+#bossName{position:fixed;left:50%;bottom:3.5vh;width:min(80vw,142vh);transform:translateX(-50%);transform-origin:50% 60%;z-index:31;pointer-events:none;display:none}
+body.bossScene :is(#top,#bottom,#bossBar,#banner,#toast,#lootL,#dmg,#lowhp,#treasureBtn,#runPips,#wave,#tfMini,#bossTest,.coFriend,.coFeed){visibility:hidden}
+#edgeMarks{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#edgeMarks i{position:absolute;left:0;top:0;width:136px;height:112px;visibility:hidden;will-change:transform}
+#edgeMarks svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 5px #0009)}
+/* the hero fell at a boss: a moment, then back at his door */
+#dead.atDoor button{display:none}

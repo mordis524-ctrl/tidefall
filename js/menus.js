@@ -12,7 +12,7 @@ import { initTideGlass, tideGlassRefresh } from './ui/tideGlass.js';   // TIDEGL
 import { titleBackdrop, disposeTitleScene } from './title/titleScene.js';   // TITLESCENE: living 3D backdrop
 
 const $ = id => document.getElementById(id);
-const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'wardrobe', 'classMaster', 'pets', 'settings', 'confirm', 'stonecutter', 'souls'];   // STONES + SOULS + LOOKS
+const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'wardrobe', 'classMaster', 'pets', 'settings', 'confirm', 'stonecutter', 'souls', 'smith', 'gambler'];   // STONES + SOULS + LOOKS
 const FULL = new Set(['title', 'classPick', 'create', 'select']);   // screens that hide the game HUD
 const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: screens shown over the 3D title scene (create shows the hero in the world)
 
@@ -153,6 +153,8 @@ function play(hero) { hideAll(); hooks.play(hero); }
 export function openPause() { if (current) return; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
 export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
+// SHOPS: click the blacksmith or the Gambler in town.
+export function openShop(id) { if (current) return; hooks.setPaused(true); show(id); hooks.shop(id); }
 function resume() { hideAll(); hooks.setPaused(false); }
 export function menuOpen() { return current !== null; }
 // LOOKS: close any pause screen and resume (the class-up moment plays in the world).
@@ -161,7 +163,7 @@ export function toTitle() { openTitle(); }
 
 // Esc inside menus: step back one screen.
 function onEsc() {
-  if (current === 'pause' || current === 'classMaster') resume();
+  if (current === 'pause' || current === 'classMaster' || current === 'smith' || current === 'gambler') resume();
   else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls') show('pause');   // STONES + SOULS + LOOKS
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
   else if (current === 'create') show('classPick');
@@ -208,6 +210,7 @@ export function initMenus(h) {
   click('pPet', () => { resume(); hooks.openHub('pets'); });
   click('pPetsBack', () => show('pause'));
   click('pStone', () => { show('stonecutter'); hooks.stonecutter(); });   // STONES
+  click('smithBack', resume); click('gamblerBack', resume);   // SHOPS
   click('stoneBack', () => show('pause'));   // STONES
   click('pSouls', () => { resume(); hooks.openHub('souls'); });   // SOULS: Soul Altar / Spirit Medium / Codex
   click('soulsBack', () => show('pause'));

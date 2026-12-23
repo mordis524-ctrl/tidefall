@@ -34,7 +34,7 @@ export function animateSculpt(e, distance, dt) {
   const M = S.melee, melee = s.cur?.name === 'melee' && !s.cur.out;
   // a special owns the body until a little after its hit (the game marks its hit with the same `swing` as a plain one)
   const busy = s.cur && s.cur.name !== 'melee' && !s.cur.out && s.cur.a.time < s.cur.hit + .45;
-  if (M && !e.act && e.stun <= 0 && !busy) {
+  if (M && !e.warns && !e.act && e.stun <= 0 && !busy) {   // e.warns = the fight announces the plain hit itself (js/boss/strings.js)
     // the plain hit has no warning in the game, so he winds up while its cooldown runs out and the blow lands on time
     const hit = S.moves.melee[1], cd = e.melee ?? e.atk ?? 0, swung = (e.swing || 0) > s.swing + .1;
     if (swung) { if (!melee) play('melee', 0, hit - .12); else if (s.cur.a.time < hit - .1) s.cur.a.time = hit - .1; }
@@ -50,7 +50,7 @@ export function animateSculpt(e, distance, dt) {
     if (!c.loop && (c.a.time >= len - .02 || !c.a.isRunning())) c.out = true;
     if (e.mv && !c.walks && c.a.time > c.hit + .3 && !(e.act && c.name !== 'melee')) c.out = true;      // off he goes: walk instead of sliding
     if (c.loop && !e.mv && c.age > .1) c.out = true;
-    if (c.name === 'melee' && c.a.time < c.hit - .15 && distance > M.reach * 1.6) c.out = true;          // the hero left: he lets the swing go
+    if (c.name === 'melee' && !e.warns && c.a.time < c.hit - .15 && distance > M.reach * 1.6) c.out = true;          // the hero left: he lets the swing go
     if (c.hit && !c.sparked && c.a.time >= c.hit) { c.sparked = true; if (e.def.fire) e.fireBurst = (e.fireBurst || 0) + 1; }
     c.w = clamp(c.w + dt * (c.out ? -5 : 9), 0, 1);
     if (c.out && c.w <= 0) { c.a.stop(); s.cur = null; }

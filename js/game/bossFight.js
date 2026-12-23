@@ -9,19 +9,20 @@ import { stageLamps } from '../boss/stageLamps.js';
 import { attachIceMace } from '../iceMace.js';
 import { attachToBone } from '../models.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
-import { RULES, legendaryChance } from '../data/creatorStats.js';
+import { RULES } from '../data/creatorStats.js';
 import { CLASSES } from '../data/classes.js';
 import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
 import { markBossBeaten } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
-  hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
+import { BRAINS, G, bossScene, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
+  checkDeed, hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
 
 const teles=[],tides=[],lamps=stageLamps(scene);   // NEW LOOKS: lamps dim while a tall boss stands in them
 export const bossType=()=>ZONE.boss||'captain';
 const bossText=e=>({rise:e.def.name+' rises!',crew:'All hands on deck!',final:'The tide rises!',tide:'Tide incoming! Dodge (Space) through the waves',...e.def.bossText});
-export function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
+// quiet = no entrance (CO-OP: a friend who comes back into the fight)
+export function spawnBoss(quiet){makeEnemy(bossType(),ZONE.bossSpawn[0],ZONE.bossSpawn[1]);G.boss=enemies[enemies.length-1];G.boss.phase=1;G.boss.sumT=0;G.boss.tideT=4;G.boss.slam=null;G.boss.melee=0;
   G.boss.fg.visible=false;G.boss.g.children.forEach(c=>{if(c.isSprite)c.visible=false;});
   if(G.boss.mdl&&G.boss.def.sculpt){const held=n=>G.boss.mdl.body.getObjectByName(n);   // NEW LOOKS: right size already, weapons in hand (js/data/newLooks.js)
     G.boss.anchor=held('prop_anchor')||null;const core=held('head_hammer');if(core)G.boss.mace={mace:{userData:{core}}};}
@@ -33,8 +34,8 @@ export function spawnBoss(){sfx('boss');makeEnemy(bossType(),ZONE.bossSpawn[0],Z
   BRAINS[G.boss.type]?.start?.(G.boss);
   {const at=BOSS_KITS[G.boss.type]?.phases.at||[.5,.25];$('bossBar').querySelectorAll('b').forEach((m,i)=>{m.style.left=(at[i]*100)+'%';});}   // phase marks on the health bar
   $('bossBar').querySelector('.nm').textContent=G.boss.def.name;$('bossBar').style.display='block';
-  if(!ZONE.openVale)banner(bossText(G.boss).rise); // OPENWORLD: the boss bar leaves Orison visible
-  G.shake=.4;$('wave').textContent='Boss';}
+  if(quiet!==true&&bossScene.enter(G.boss));else{sfx('boss');if(!ZONE.openVale)banner(bossText(G.boss).rise); // OPENWORLD: the boss bar leaves Orison visible
+  G.shake=.4;}$('wave').textContent='Boss';}
 function teleCircle(x,z,r,time){sfx('telegraph');const grp=new THREE.Group();
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.35,.25),transparent:true,opacity:.28,depthWrite:false,toneMapped:false}));
   const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,.3),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
@@ -75,18 +76,19 @@ export function updBossSys(dt){bossClip.watch(G.boss);const pp=player.position;f
   if(G.boss){const f=Math.max(0,G.boss.hp/G.boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);G.shake=.6;
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
-  const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */legendary:legendaryChance(ZONE.id),run:G.run});
+  const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */run:G.run,boss:e.type,book:(G.hero?((G.hero.loot??={})[e.type]??={}):{})});
   award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=G.hero.inv;st.gold=G.hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;for(const b of Object.values(BRAINS))b.clear();
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
   G.toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
+  checkDeed(e.type);   // SHOPS: what a sleeping orange wanted
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
   setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
 // TRAVEL: retire the temporary victory portal when a run resets.
-export function resetBoss(){for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
+export function resetBoss(){bossScene.clear();for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});

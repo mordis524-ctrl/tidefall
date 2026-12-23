@@ -16,13 +16,13 @@ body.titleScene #top,body.titleScene #bottom,body.titleScene #lootL,body.titleSc
    No panel: the logo hangs in the night sky and the buttons float over the water. */
 /* the cover: a quiet night color until the whole scene is ready, then it fades away */
 body.nightTitle #title,body.nightTitle #select{background:none}
-body.nightTitle.titleScene::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
- background:radial-gradient(ellipse 60% 50% at 44% 58%,#6a80d2,transparent 72%),linear-gradient(#0a0e3c,#1b2578 38%,#4256b6 62%,#16307c 63%,#0a1a58);transition:opacity 1.6s ease}
+body.nightTitle.titleScene::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity 1.6s ease;
+ background:linear-gradient(#2b3488,#4f4aa8 30%,#4f4aa800 64%),linear-gradient(#4a6aa800 63.8%,#4a6aa8 64%,#0b2a62),linear-gradient(90deg,#f39aa8,#f3e2d2 42%,#8fe3d6)}
 body.nightTitle.titleScene.titleLive::before{opacity:0}
 body.nightTitle.titleAtOnce::before{transition:none}
 /* a breath of shade on the left, only so the words read */
 body.nightTitle.titleScene #title{place-content:stretch;padding:0;overflow:hidden;
- background:radial-gradient(ellipse 46% 60% at 14% 62%,#060b3a70,transparent 74%)}
+ background:radial-gradient(ellipse 40% 46% at 14% 34%,#0a0c3a66,transparent 74%)}
 body.nightTitle #title .panel{position:absolute;inset:0;display:block;width:auto;max-width:none;max-height:none;padding:0;margin:0;overflow:visible;
  background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
 body.nightTitle #title .panel::before,body.nightTitle #title .panel::after,body.nightTitle #title .menu::before,body.nightTitle #title .tgLight{display:none}

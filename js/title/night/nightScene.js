@@ -16,7 +16,7 @@ import { bake } from '../mergeStill.js';
 import { LOOK } from './look.js';
 import { placeCamera } from './shot.js';
 import { loadParts, paintMaterial, place } from './models.js';
-import { paintSky, makeSky, makeStars, makeMoon, makeClouds } from './sky.js';
+import { makeSky, makeStars, makeMoon, makeClouds } from './sky.js';
 import { makeSea } from './sea.js';
 import { makeMeadow, makeFringe } from './meadow.js';
 import { makeBeam } from './beam.js';
@@ -58,12 +58,12 @@ function compose(renderer, parts) {
   const L = LOOK, P = parts.places, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1.6, .5, 1500);
   const moonDir = moonFor(L, new THREE.Vector3(), 1.78), fogC = screen(L.fog.color);
   FOG.fogCol.value.copy(fogC); FOG.fogDen.value = L.fog.density; scene.fog = new THREE.FogExp2(L.fog.color, L.fog.density);
-  const shared = { ...makeNoiseU(), lamp: { value: new THREE.Vector3(...P.lamp) }, beamAng: { value: 0 }, beamK: { value: 1 }, fogC: { value: fogC }, fogDen: { value: L.fog.density }, glowK: { value: L.glow }, mirrorK: { value: L.reflect }, wash: { value: new THREE.Vector3(...L.lamp.wash) } };
+  const shared = { ...makeNoiseU(), lamp: { value: new THREE.Vector3(...P.lamp) }, beamAng: { value: 0 }, beamK: { value: 1 }, fogC: { value: fogC }, fogL: { value: screen(L.fog.left) }, fogDen: { value: L.fog.density }, glowK: { value: L.glow }, mirrorK: { value: L.reflect }, wash: { value: new THREE.Vector3(...L.lamp.wash) } };
 
   // ---------- sky and water (drawn first, without depth), then what the water mirrors
-  let skyRT = paintSky(renderer, L, moonDir); const sky = makeSky(skyRT.texture); scene.add(sky);
-  const stars = makeStars(L, moonDir), moon = makeMoon(L, moonDir), clouds = makeClouds(L, parts.clouds), far = new THREE.Group(); far.add(stars, moon, clouds); scene.add(far);
-  const sea = makeSea(L, shared, parts, skyRT.texture, moonDir); scene.add(sea);
+  const sky = makeSky(parts.sky); scene.add(sky);
+  const stars = makeStars(L, moonDir), moon = makeMoon(L, moonDir), clouds = makeClouds(L, parts.clouds, parts.sky), far = new THREE.Group(); far.add(stars, moon, clouds); scene.add(far);
+  const sea = makeSea(L, shared, parts, parts.sky, moonDir); scene.add(sea);
   const mirror = paintMaterial(shared, { mirror: true }), paint = paintMaterial(shared);
   scene.add(place(parts.castle, mirror, -9), place(parts.lighthouse, mirror, -8));
   const boat = place(parts.boat, paint), boatMirror = place(parts.boat, mirror, -7), boatRest = parts.boat.matrix.clone(); scene.add(boatMirror, boat);
@@ -86,7 +86,7 @@ function compose(renderer, parts) {
   // ---------- the lamp and its beam
   const beam = makeBeam(L.lamp, shared, P.lamp); scene.add(beam.group);
   const glow = (p, s, c, o) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: new THREE.Color(...c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o, toneMapped: false, fog: false })); g.position.set(...p); g.scale.setScalar(s); scene.add(g); return g; };
-  const boatGlow = glow(P.boatLamp, 5, [1.7, .86, .28], .8), boatGlow0 = P.boatLamp;
+  const boatGlow = glow(P.boatLamp, 4, [1.0, .42, .10], .8), boatGlow0 = P.boatLamp;
 
   // ---------- the waterfall
   const [fx, fy, fz, ox, oz] = P.fall, foot = [fx + ox * 3.4, fz + oz * 3.4];
@@ -109,14 +109,14 @@ function compose(renderer, parts) {
   const last = new ShaderPass(FXAAShader); composer.addPass(last);   // copies to the screen and smooths the edges
 
   let shape = 1.78;
-  function fitMoon(aspect) {   // moves the moon, its glow and its path together
+  function fitMoon(aspect) {   // the glow and the path on the water follow the moon by themselves
     if (Math.abs(aspect - shape) < .01) return; shape = aspect; const old = moonDir.clone(); moonFor(L, moonDir, aspect); if (old.distanceTo(moonDir) < 1e-4) return;
-    skyRT.dispose(); skyRT = paintSky(renderer, L, moonDir); sky.material.uniforms.sky.value = sea.material.uniforms.sky.value = skyRT.texture;
     moon.position.setLength(1).copy(moonDir).multiplyScalar(moon.userData.r); moon.lookAt(0, 0, 0);
   }
   const bob = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), back = new THREE.Matrix4().makeTranslation(-P.boat[0], 0, -P.boat[2]);
   function move(t, dt) {
-    placeCamera(cam, t); sky.position.copy(cam.position); far.position.copy(cam.position); beam.update(t, cam);
+    placeCamera(cam, t); sky.position.copy(cam.position); sky.rotation.y = stars.rotation.y = -Math.sin(t / L.stars.turnTime * Math.PI * 2) * L.stars.turn * Math.PI / 180;   // the stars wheel by, very slowly
+    far.position.copy(cam.position); beam.update(t, cam);
     // the boat rocks on the swell
     e.set(.022 * Math.sin(t * .8), 0, .034 * Math.sin(t * 1.05 + 1)); bob.compose(at.set(P.boat[0], .06 * Math.sin(t * .95), P.boat[2]), q.setFromEuler(e), one).multiply(back);
     boat.matrix.multiplyMatrices(bob, boatRest); boatMirror.matrix.copy(boat.matrix); boat.matrixWorldNeedsUpdate = boatMirror.matrixWorldNeedsUpdate = true;
@@ -135,7 +135,7 @@ function compose(renderer, parts) {
   function dispose() {
     const keep = new Set();   // never free what the game world still uses (the trees share some pieces with it)
     gameScene.traverse(o => { if (o.geometry) keep.add(o.geometry); for (const m of [].concat(o.material || [])) { keep.add(m); for (const k in m) if (m[k]?.isTexture) keep.add(m[k]); } });
-    const free = new Set([skyRT]);
+    const free = new Set();
     scene.traverse(o => { if (o.geometry) free.add(o.geometry); for (const m of [].concat(o.material || [])) { free.add(m); for (const k in m) if (m[k]?.isTexture) free.add(m[k]); for (const k in m.uniforms || {}) if (m.uniforms[k].value?.isTexture) free.add(m.uniforms[k].value); } });
     for (const x of free) if (!keep.has(x)) x.dispose?.();
     for (const pass of composer.passes) pass.dispose?.(); composer.dispose(); scene.clear();

@@ -197,7 +197,7 @@ def image(name,a,color=True,deep=False):
     h,w=a.shape[:2]; im=bpy.data.images.new(name,w,h,alpha=False,float_buffer=deep); q=np.ones((h,w,4),np.float32); q[...,:3]=a if a.ndim==3 else a[...,None]
     if color: im.colorspace_settings.name='sRGB'; q=np.clip(q,0,1)
     else: im.colorspace_settings.name='Non-Color'; q=q if deep else np.clip(q,0,1)
-    im.pixels.foreach_set(q[::-1].ravel()); im.pack(); return im
+    im.pixels.foreach_set(q[::-1].ravel()); im.pack(); im.buffers_free(); return im
 def sheet_mat(name,color,height=None,rough=.5,spec=.5,metal=0,glow=None,glow_col=None,bump=1.,coat=0):
     """color HxWx3 sRGB, height in units, rough / metal a number or a picture, glow = how strongly it shines (picture)."""
     m,t,p=mat(name,rough if np.isscalar(rough) else .5,spec,metal if np.isscalar(metal) else 0); uv=node(t,'ShaderNodeUVMap'); uv.uv_map='flat'

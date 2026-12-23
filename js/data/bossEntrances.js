@@ -1,0 +1,39 @@
+// BOSS ENTRANCES: the door, every boss's one act, his death, and how long each part takes (switch `bossDoor` in js/data/newLooks.js).
+// The scenes are js/boss/entrance.js (door, camera, skipping) and js/boss/acts/ (what each boss does). Letters: js/boss/nameArt.js.
+export const DOOR = {
+  url: 'assets/models/blender/boss_door.glb', scale: .92,
+  reach: 3.1,                          // a hero this close to the shut door puts their hands on it (meters)
+  stand: 1.55,                         // where they stand while they push
+  // seconds: hands on it, the leaves swing, black. first = the first time this hero meets him, later = every time after.
+  // together with the act below: about 6.5 s, then about 2.5 s
+  first: { seconds: 2, push: .45, open: 1.75 }, later: { seconds: 1, push: .1, open: .9 },
+  angle: 1.45,                         // how far the leaves swing (radians)
+  lamps: { asleep: .12, ready: 1.9, halo: [.25, 1.15, .95] },  // the two witch lamps light when the way is free
+  // the paint over the model (js/boss/doorPaint.js): key = the one warm light on the brass, wear = bare edges, lift = how dark the shade may get
+  paint: { brass: [1, .5, .1], key: [1.5, .95, .42], stoneWear: [.5, .46, .72], woodWear: [.62, .3, .2], dust: [.16, .3, .3], lift: '#34323f' },
+  // the camera, seen from the door: x = along it, y = up, z = toward the hero. [seconds (0 to 1 of the door part), place, looks at]
+  camera: [[0, [1.5, 2.1, 5.6], [0, 2.3, 0]], [.55, [.75, 2, 4.5], [0, 2.4, -.5]], [1, [0, 2, .4], [0, 2.1, -4]]],
+  // small touches from the zone on the same door: never its shape
+  touch: { drownedKeep: { tint: '#cfeee6' }, iceCaverns: { tint: '#d8ecff', halo: .3 }, emberDepths: { tint: '#f1c9b4', halo: .3 } },
+};
+export const SCENE = {
+  noSkip: .5,                          // no skipping in the first half second of a first meeting, so a key held in a fight doesn't end it
+  back: .7,                            // the camera eases back to the hero
+  wait: 1.5,                           // co-op: he waits this much longer at most for a friend who is still watching
+};
+// back at the door after a death: seconds until you stand there, and the fewest potions you come back with
+export const RETRY = { seconds: 2, potions: 2 };
+
+// act = js/boss/acts/<act>.js. seconds = the whole act the first time. from = where it starts every time after (its last beat and the
+// name). name = when his name lands, die = seconds of his death scene.
+export const ACTS = {
+  captain:     { act: 'captain', seconds: 4.6, from: 3.05, name: 3.25, die: 5.2 },
+  iceTroll:    { act: 'iceGiant', seconds: 4.6, from: 3, name: 3.4, die: 5 },
+  emberTyrant: { act: 'forgeTyrant', seconds: 4.6, from: 3, name: 3.4, die: 5.2, forge: [0, -14.6] },   // forge = where the fire behind him is, in the zone
+};
+// The names. Colors only; the letters are baked by tools/boss-names.py. style picks how js/boss/nameArt.js paints them.
+export const NAME_LOOK = {
+  captain: { style: 'brass', size: 1, ink: '#04161c', back: '#04222a', shade: ['f4', '98'], fat: 2.4, metal: ['#fff3c0', '#e0a83e', '#8a4f16'], edge: '#ffe9a6', dark: '#4a2408', water: ['#9cffe2', '#1fb99c', '#056058'], foam: '#eafff6', small: '#fff0c4' },
+  iceTroll: { style: 'ice', size: 1, ink: '#0a1748', back: '#1a3a9a', ice: ['#ffffff', '#a9e2ff', '#4a86f0'], facet: '#dff6ff', dark: '#2a4fc0', crack: '#0d2a8a', glow: '#7fe0ff', small: '#dff4ff' },
+  emberTyrant: { style: 'iron', size: 1, ink: '#160509', back: '#3a0d10', iron: ['#5a4654', '#2e2029', '#150c12'], hot: ['#fff6cf', '#ffc04a', '#ff5a14'], cool: ['#ffb45a', '#f0661c', '#8e1c0c'], edge: '#ffd98a', small: '#ffcf94' },
+};

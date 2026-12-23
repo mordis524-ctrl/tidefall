@@ -20,7 +20,12 @@ for f in sorted(RAW.glob('*.npz')):
         E=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); a,b,q=V[F[:,0]],V[F[:,1]],V[F[:,2]]; fn=np.cross(b-a,q-a); vn=np.zeros_like(V); [np.add.at(vn,F[:,i],fn) for i in range(3)]; vn/=np.maximum(np.linalg.norm(vn,axis=1,keepdims=True),1e-9)
         lap=np.zeros_like(V); cnt=np.zeros(len(V)); ln=np.zeros(len(V)); dv=V[E[:,1]]-V[E[:,0]]; np.add.at(lap,E[:,0],dv); np.add.at(cnt,E[:,0],1); np.add.at(ln,E[:,0],np.linalg.norm(dv,axis=1))
         k=-(lap*vn).sum(1)/np.maximum(ln,1e-6); up=np.clip(.55+.6*vn[:,1],.1,1); w=np.clip((k-.09)/.16,0,1)*up*stone*np.clip(V[:,1]/.6,0,1); c=c+w[:,None]*(c*.55+np.array([.10,.075,.115]))
-    s=kit.srgb(c); gl=glow>0
+    # the glowing horizon behind everything catches the edges that turn away from the viewer: mint and teal on the right, rose on the left
+    a,b,q=V[F[:,0]],V[F[:,1]],V[F[:,2]]; fn=np.cross(b-a,q-a); rn=np.zeros_like(V); [np.add.at(rn,F[:,i],fn) for i in range(3)]; rn/=np.maximum(np.linalg.norm(rn,axis=1,keepdims=True),1e-9)
+    vw=np.array([0,6,46.])-V; vw/=np.linalg.norm(vw,axis=1,keepdims=True); face=(rn*vw).sum(1); edge=np.clip(1-np.abs(face),0,1)**2.6; sea=np.clip(-rn[:,1]*.5+.35,0,.6)*np.exp(-np.maximum(V[:,1],0)/7)
+    sidew=np.clip((V[:,0]/np.maximum(46-V[:,2],1)+.42)/.44,0,1)[:,None]; hue=np.array([1.,.42,.52])*(1-sidew)+np.array([.30,.92,.88])*sidew; openx=np.clip(cool.mean(1)/.5,.15,1); turn=np.clip(.55+.45*np.where(sidew[:,0]>.5,rn[:,0],-rn[:,0]),.1,1)
+    if f.stem!='boat': c=c+hue*((edge*turn*.34+sea*.07*stone)*openx)[:,None]
+    s=kit.srgb(np.clip(c,0,1)); gl=glow>0
     s[gl]=np.where(pal[gl][:,None]<0,kit.srgb(base[gl]),kit.srgb(kit.ramp(np.maximum(pal[gl].astype(int),0),val[gl])))
     lens=(glow>0)&(glow<.9); s[lens]=s[lens]**1.35*np.array([1,.88,.66])       # the big lamp keeps its glass rings
     keep=(lum[F].max(1)>.012)|(glow[F].max(1)>0); keep&=V[F][:,:,1].max(1)>-.12; F=F[keep]

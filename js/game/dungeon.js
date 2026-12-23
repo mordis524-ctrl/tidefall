@@ -14,7 +14,7 @@ import { pickRun } from '../runs/runPicker.js';
 import { createRunDirector } from '../runs/runDirector.js';
 import { createRunLooks } from '../runs/runLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BOSS_TEST, G, LAB, PARAMS, TIER, banner, bossType, burst, dropGold, dropPotion, elites, enemies, killEnemy, 
+import { BOSS_TEST, G, bossScene, LAB, PARAMS, TIER, banner, bossType, burst, dropGold, dropPotion, elites, enemies, killEnemy, 
   makeEnemy, player, rares, ringFx, safeSpot, spawnBoss, st, toast } from './index.js';
 
 // RUNS: a zone with a run (Ember Depths) plays its rooms instead of the endless waves; the director (js/runs/) owns the
@@ -42,6 +42,7 @@ export const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createR
     banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!G.boss&&!G.bossBeaten)spawnBoss();},
     ...(coop.on?{party:()=>coop.heroes(),tell:(...a)=>coop.tell('room',...a),waiting:(...a)=>coop.waiting(...a),hold:()=>coop.hold()}:{}),   // CO-OP
+    ...(bossScene.on?{door:{near:h=>bossScene.near(h),outside:()=>bossScene.outside(),yaw:()=>bossScene.yaw(),ready:on=>bossScene.ready(on),hide:()=>bossScene.hide(),open:f=>bossScene.openDoor(f)}}:{}),follows:coop.guest,   // BOSS DOOR
     treasure:(Rm,x,z)=>runTreasure(Rm.def.loot||{},x,z)}});
   d.looks=looks;
   globalThis.tfRun={info:()=>({...d.info(),seed:RUN_DEF.seed,rooms:RUN_DEF.rooms.map(r=>r.name||r.type)}),/* SHUFFLE: + seed and room names */layout,player,enemies,start:i=>d.start(i),   // for automated checks

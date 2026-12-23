@@ -24,7 +24,7 @@ const RANGED = c => !!CLASSES[c].basicAttack.bolt;
 // A hero of `lvl` with every skill point spent and, above level 1, a rare weapon from about the level before.
 function makeHero(cls, lvl, weapon) {
   const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; spend(h);
-  if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
+  if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: typeof weapon === 'string' ? weapon : 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
   return h;
 }
 function spend(h) {
@@ -48,9 +48,10 @@ function hazards() {
   for (const p of globalThis.__patches || []) circle(p, p.x, p.z, 1.05, 0, true);
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
+  for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit
   if (b.type === 'iceTroll') {
     if (a?.kind === 'Q') for (const g of a.angs) line(a, a.x, a.z, g, .8, K.Q.lengthM, K.Q.widthM / 2 + .45, Math.max(0, K.Q.windup - a.t));
-    if (a?.kind === 'W' && !a.landed) circle(a, a.x, a.z, K.W.radiusM, K.W.windup - a.t);
+    if (a?.kind === 'W' && !a.landed) circle(a, a.x, a.z, K.W.radiusM, a.windup - a.t);
     if (a?.kind === 'charge') line(a, x, z, a.ang, 0, K.charge.lengthM - a.went, K.charge.widthM / 2 + .6, Math.max(0, K.charge.windup - a.t));
     if (a?.kind === 'R' && !a.landed) out.push({ key: a, t: K.R.windup - a.t, goto: a.safe, in: (px, pz) => !a.safe.some(s => hyp(px - s.x, pz - s.z) < K.R.safeRadiusM - .4) });
     for (const m of H.mists) if (!m.hit) { const d = hyp(pp.x - m.x, pp.z - m.z) - m.r - K.W.mist.width / 2 - .3; if (d > 0 && d < 3) out.push({ key: m, t: d / K.W.mist.speed, roll: true, in: () => true }); }
@@ -66,14 +67,14 @@ function hazards() {
     for (const w of H.waves) if (!w.hit && w.z > pp.z - .5) {
       const c = w.cols.filter(c => !c.gone).sort((p, q) => hyp(p.x - pp.x, p.z - 1.6 - pp.z) - hyp(q.x - pp.x, q.z - 1.6 - pp.z))[0];
       const safe = (px, pz) => w.cols.some(c => !c.gone && pz < c.z && pz > c.z - 5.5 && Math.abs(px - c.x) < c.r + .4);
-      out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
+      out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c && !K.W.noRoll, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
     }
     for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
   } else {
     for (const s of H.blobs) circle(s, s.x, s.z, K.Q.radiusM, s.t);
     for (const s of H.puddles) circle(s, s.x, s.z, K.Q.puddleRadiusM, 0, true);
     for (const s of H.meteors) circle(s, s.x, s.z, K.emberRain.radiusM, s.t);
-    if (a?.kind === 'W' && !a.fired) out.push({ key: a, t: K.W.windup - a.t, in: (px, pz) => { const d = hyp(px - a.x, pz - a.z); let q = Math.atan2(px - a.x, pz - a.z) - a.ang; q = Math.atan2(Math.sin(q), Math.cos(q)); return d < K.W.range + .3 && Math.abs(q) < K.W.spanDeg * Math.PI / 360 + .1; } });
+    if (a?.kind === 'W' && a.t < a.windup) out.push({ key: a, t: a.windup - a.t, in: (px, pz) => { const d = hyp(px - a.x, pz - a.z); let q = Math.atan2(px - a.x, pz - a.z) - a.ang; q = Math.atan2(Math.sin(q), Math.cos(q)); return d < K.W.range + .3 && Math.abs(q) < K.W.spanDeg * Math.PI / 360 + .1; } });
     const F = H.floor(), now = F?.now();
     if (F) { const hot = F.tiles.filter(k => k.until > now && k.warnAt <= now + .8);
       if (hot.length) { const here = F.tiles[F.tileAt(pp.x, pp.z)];
@@ -107,6 +108,7 @@ export function createBot(cls, skill) {
   }
   return function tick(dt, goal) {
     if (st.dead) return;
+    if (I.bossScene?.active) { I.bossScene.skip(true); return; }   // a scene is playing: any key
     const pp = P(), noted = noticed(hazards(), dt);
     drinkWait -= dt; if (st.hp / st.maxHp < S.drink && drinkWait <= 0) { drinkWait = S.think * 3; if (S.kite || Math.random() < .5) I.drink(); }
     // the last-moment dodge roll
@@ -173,11 +175,13 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   V.clearTimers(); G.quickHero = true;
   const h = hero || makeHero(cls, lvl, weapon); h.pots = pots;
   if (hero) {   // a hero from an earlier dungeon: the strongest weapon it found, and its new skill points
-    const best = [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || [])].filter(w => w?.slot === 'weapon' && w.stats && !w.power).sort((a, b) => b.stats.dmg - a.stats.dmg)[0]; if (best) h.eq = { ...h.eq, weapon: best };
+    const best = [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || [])].filter(w => w?.slot === 'weapon' && w.stats).sort((a, b) => b.stats.dmg * (1 + .08 * ((b.marks?.length || 0) + !!b.power)) - a.stats.dmg * (1 + .08 * ((a.marks?.length || 0) + !!a.power)))[0]; if (best) h.eq = { ...h.eq, weapon: best };
     h.inv = []; h.overflow = []; spend(h); }
   I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.();
   const run = globalThis.tfRun, rooms = run.layout.rooms, gates = run.layout.gates, lastRoom = rooms.length - 1;
   if (from) run.start(from === 'boss' ? lastRoom : from === 'elite' ? rooms.findIndex(r => r.type === 'elite') : from);
+  // the boss door: skip through it before the clock starts
+  if (from === 'boss') for (let i = 0; i < 300 && (run.info().cur < lastRoom || !G.boss || I.bossScene?.active); i++) { if (I.bossScene?.active) I.bossScene.skip(true); V.step(DT); }
   st.hp = st.maxHp; st.pots = pots;
   const bot = createBot(cls, skill), log = [], moves = {}; let rec = null, act = null, hp = st.hp, pn = st.pots, t = 0, bossT = 0, bossUp = false, done = false; let potT = 0, potAt = null; let n = 0; const dbg = []; let lvls = st.lvl, rest = 0; const way = { best: 1e9, t: 0, tries: 0, via: null };
   const lvl0 = st.lvl, by = {};
@@ -202,7 +206,7 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
     if (state === 'active' || R.type === 'boss') rec.t += DT;
     if (globalThis.__dbg && rec.t > 60 && dbg.length < 60 && (n++ % 6 === 0)) dbg.push([G.boss ? [G.boss.act?.kind, +(G.boss.hp / G.boss.max).toFixed(2), G.boss.phase].join() : '', st.hp, P().x, P().z, G.moving, !!st.target, st.atkCd, moveTo.x, moveTo.z, ...enemies.filter(e => !e.dead).map(e => [e.type, e.g.position.x, e.g.position.z, e.hp, e.aim, e.spawn])].map(x => typeof x === 'number' ? +x.toFixed(1) : Array.isArray(x) ? x.map(y => y.toFixed ? +y.toFixed(1) : y).join() : x).join(' '));
     if (st.hp < hp) rec.hurt += (hp - st.hp) / st.maxHp; if (st.pots < pn) rec.pots++; hp = st.hp; pn = st.pots; rec.low = Math.min(rec.low, st.hp / st.maxHp);
-    if (G.boss) { bossUp = true; bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
+    if (G.boss) { bossUp = true; if (!G.boss.dying && !G.boss.entering) bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
     else if (bossUp && G.bossBeaten) { done = true; rec.left = 0; }
   }
   const out = { cls, skill, lvl: lvl0, end: st.lvl, died: st.dead, won: done, t: +t.toFixed(0), bossT: +bossT.toFixed(1), moves, by, dbg, log, potsLeft: st.pots };

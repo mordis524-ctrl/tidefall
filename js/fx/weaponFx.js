@@ -94,6 +94,32 @@ function shellMaterial(shared, toPivot) {
   });
 }
 
+// ---------- edge light ----------
+// Two outlines behind the weapon: a thin bright one and a wider soft one. Both are the weapon's own shape, a little bigger, so
+// the light follows every curve of it. Measured on the screen, so it can be seen from the game camera and stays thin up close.
+//   edge: { color, soft: color of the wider one, width: share of half the screen height, near: the same up close }
+// The models have hard edges with split normals, which would tear the outline into strips: every point gets one shared direction.
+const roundCache = new WeakMap();
+function roundNormals(geo) {
+  if (geo.attributes.edgeN) return; let out = roundCache.get(geo); const p = geo.attributes.position, n = geo.attributes.normal;
+  if (!out) {
+    out = new Float32Array(p.count * 3); const sum = new Map(), key = i => Math.round(p.getX(i) * 4000) + ',' + Math.round(p.getY(i) * 4000) + ',' + Math.round(p.getZ(i) * 4000);
+    for (let i = 0; i < p.count; i++) { const k = key(i), a = sum.get(k) || [0, 0, 0]; a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); sum.set(k, a); }
+    for (let i = 0; i < p.count; i++) out.set(sum.get(key(i)), i * 3); roundCache.set(geo, out);
+  }
+  geo.setAttribute('edgeN', new T.BufferAttribute(out, 3));
+}
+function edgeMaterial(shared, toPivot, color, wide, alpha) {
+  return new T.ShaderMaterial({ uniforms: { uTop: shared.uTop, uSym: shared.uSym, uStart: shared.uStart, uFlash: shared.uFlash, uTime: shared.uTime, uToPivot: { value: toPivot }, uCol: { value: new T.Color(...color) }, uWide: { value: new T.Vector2(...wide) }, uA: { value: alpha } },
+    ...PREMUL, side: T.BackSide, toneMapped: false,
+    vertexShader: `attribute vec3 edgeN; uniform mat4 uToPivot; uniform float uTop, uSym, uStart, uFlash; uniform vec2 uWide; varying float vK, vY;
+      void main(){ vec3 piv = (uToPivot * vec4(position, 1.)).xyz; vY = piv.y / uTop; float along = uSym > .5 ? abs(vY) : vY; vK = smoothstep(uStart - .04, uStart + .14, along);
+        vec4 mv = modelViewMatrix * vec4(position, 1.); vec3 n = normalize(normalMatrix * edgeN + vec3(1e-5)); gl_Position = projectionMatrix * mv; vec2 d = (projectionMatrix * vec4(n, 0.)).xy; vec2 asp = vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.); d *= asp;
+        if (dot(d, d) > 1e-8) gl_Position.xy += normalize(d) / asp * mix(uWide.x, uWide.y, smoothstep(4., 11., -mv.z)) * projectionMatrix[1][1] * .414 * vK * (1. + uFlash) * gl_Position.w;
+        vec4 back = projectionMatrix * vec4(mv.xyz - vec3(0., 0., .07), 1.); gl_Position.z = back.z / back.w * gl_Position.w; }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uA, uFlash, uTime; varying float vK, vY; void main(){ if (vK < .02) discard; float a = uA * vK * (.88 + .12 * sin(uTime * 3. - vY * 5.)); gl_FragColor = vec4(linearToOutputTexel(vec4(uCol, 1.)).rgb * a * (1. + uFlash), a * .92); }` });
+}
+
 // ---------- particles (world space) ----------
 // shape: 'dot' soft glow, 'star' four-point sparkle, 'ring' bubble, 'flame' a teardrop tongue pointing up.
 const SHAPES = { dot: 0, star: 1, ring: 2, flame: 3 };
@@ -216,6 +242,7 @@ function arcSet(parent, maxArcs, segs, core, glow, coreW, glowW) {
 
 // ---------- swing trail (world space) ----------
 function trailRibbon(group, t) {
+  if (t.feather) return softTrail(group, t);
   const N = 18, pos = new Float32Array(N * 2 * 3), col = new Float32Array(N * 2 * 3), idx = [];
   for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const geo = new T.BufferGeometry();
@@ -246,6 +273,24 @@ function trailRibbon(group, t) {
       geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
     },
   };
+}
+
+// The same ribbon with soft edges on all sides: five points across it, dark at both rims, brightest just inside the tip.
+function softTrail(group, t) {
+  const N = 20, A = [[0, 0], [.35, .12], [.72, .55], [.93, 1], [1.12, 0]], M = A.length, pos = new Float32Array(N * M * 3), col = new Float32Array(N * M * 4), idx = [];
+  for (let i = 0; i < N - 1; i++) for (let j = 0; j < M - 1; j++) { const a = i * M + j; idx.push(a, a + 1, a + M, a + 1, a + M + 1, a + M); }
+  const geo = new T.BufferGeometry(), P = new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage), C = new T.BufferAttribute(col, 4).setUsage(T.DynamicDrawUsage); geo.setAttribute('position', P); geo.setAttribute('color', C); geo.setIndex(idx);
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide })); mesh.frustumCulled = false; mesh.renderOrder = 2; group.add(mesh);
+  const hist = [], base0 = new T.Color(...t.color), edge0 = new T.Color(...t.edge), c = new T.Color(), v = new T.Vector3(); let str = 0;
+  return { get strength() { return str; }, update(dt, base, tip, speed) {
+    const want = smooth(t.minSpeed ?? 3, (t.minSpeed ?? 3) * 2.2, speed); str += (want - str) * (1 - Math.exp(-dt * (want > str ? 22 : 7)));
+    hist.unshift({ b: base.clone(), t: tip.clone(), age: 0 }); for (const h of hist) h.age += dt; while (hist.length > N || (hist.length > 2 && hist.at(-1).age > t.life)) hist.pop();
+    mesh.visible = str > .02 && hist.length > 2; if (!mesh.visible) return;
+    const end = Math.max(hist.at(-1).age, dt * 2);
+    for (let i = 0; i < N; i++) { const h = hist[Math.min(i, hist.length - 1)], k = i < hist.length ? sat(1 - (h.age - dt) / Math.max(dt, end - dt)) : 0, a = str * (t.power ?? .7) * k * k * (.35 + .65 * (1 - smooth(.7, 1, k)));
+      A.forEach(([x, light], j) => { const n = (i * M + j) * 3; v.lerpVectors(h.b, h.t, x); pos[n] = v.x; pos[n + 1] = v.y; pos[n + 2] = v.z; c.copy(base0).lerp(edge0, light * k).multiplyScalar(1.05); const q = (i * M + j) * 4; col[q] = c.r; col[q + 1] = c.g; col[q + 2] = c.b; col[q + 3] = Math.min(1, a * light * 2.8); }); }
+    P.needsUpdate = C.needsUpdate = true;   // laid over the floor, not added to it, so it keeps its color on bright stone
+  } };
 }
 
 // ---------- the whole look ----------
@@ -279,7 +324,7 @@ export function createWeaponLook({ pivot, look, scene, bow = false, from }) {   
 
   // shell
   const shared = {
-    uTime: { value: 0 }, uFlash: { value: 0 }, uStrength: { value: 1 }, uBoost: { value: 0 },
+    uTime: { value: 0 }, uFlash: { value: 0 }, uStrength: { value: L.strength ?? 1 }, uBoost: { value: 0 },
     uThick: { value: (L.thick ?? .018) * Math.min(worldLen, .95) }, uTop: { value: top }, uSym: { value: sym ? 1 : 0 }, uStart: { value: start },
     uMode: { value: MODES[L.mode] ?? 0 }, uBase: { value: L.base ?? .3 }, uTint: { value: L.tint ?? .45 },
     uColor: { value: new T.Color(...L.color) }, uRim: { value: new T.Color(...L.rim) },
@@ -289,6 +334,10 @@ export function createWeaponLook({ pivot, look, scene, bow = false, from }) {   
     s.userData.wfx = true; s.userData.ol = true; s.renderOrder = 1; s.castShadow = false; s.raycast = () => {};
     m.add(s); return s;
   });
+  if (L.edge) for (const m of meshes) for (const [col, k, a, order] of [[L.edge.soft, 2.1, .3, .8], [L.edge.color, 1, .95, .9]]) {
+    roundNormals(m.geometry); const s = new T.Mesh(m.geometry, edgeMaterial(shared, new T.Matrix4().multiplyMatrices(inv, m.matrixWorld), col, [L.edge.near * k, L.edge.width * k], a));
+    s.userData.wfx = true; s.userData.ol = true; s.renderOrder = order; s.castShadow = false; s.raycast = () => {}; m.add(s); shells.push(s);
+  }
 
   // world-space pieces (particles, trail, crown) live in one group in the scene
   const world = new T.Group(); world.name = 'weaponLook'; world.userData.stageKeep = true; scene.add(world);   // stageKeep: the hero window (js/heroStage.js) shows the flames and trail too
