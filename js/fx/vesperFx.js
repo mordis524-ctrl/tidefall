@@ -61,12 +61,12 @@ function vesperSweep({ group, s }) {
 // three slashes, one brush stroke each: curved, thick in the middle, torn at the edges, with stained glass showing in the cut
 function vesperStab({ group, s }) {
   const L = s.radius, m = flat(group, L, `float run=1.-pow(1.-clamp(k*4.2,0.,1.),2.), z=p.y/${L.toFixed(2)}; a=0.; if(z<.02) discard; float gone=smoothstep(.45,1.,k);
-    for(int i=0;i<3;i++){ float f=float(i)-1., b=.10+.05*abs(f), e=1.02-.10*abs(f), u=(z-b)/(e-b); if(u<0.||u>1.||z>run*1.05) continue;
-      float cx=f*(.42+.62*z)+.62*(u-.5)*(u-.5)*(f+.35)-.18*f, w=.36*pow(u,.55)*pow(1.-u,.42)*1.55, tear=(vn(vec2(z*15.,f*7.+3.))-.5)*.16+(vn(vec2(z*46.,f*3.))-.5)*.07, x=p.x-cx, d=abs(x+tear*.5)-w-tear*w;
+    for(int i=0;i<3;i++){ float f=float(i)-1., b=.06+.07*abs(f), e=1.04-.11*abs(f), u=(z-b)/(e-b); if(u<0.||u>1.||z>run*1.05) continue;
+      float cx=f*(.55+.85*z)+1.25*u*u-.80*u-.10, w=1.05*pow(u,.75)*pow(1.-u,1.15)+.02, tear=(vn(vec2(z*15.,f*7.+3.))-.5)*.20+(vn(vec2(z*46.,f*3.))-.5)*.10, x=p.x-cx, d=abs(x+tear*.5)-w-tear*w;
       // the scar around it: turned earth and a soft dark edge
       float scar=smoothstep(.20,.0,d)*(.55+.35*vn(p*9.)); if(scar>a){ a=scar*(1.-.6*gone); c=mix(g_ink,g_plum*.6,vn(p*5.)); }
-      float on=smoothstep(.02,-.02,d); vec2 cell=pieces(vec2(x*2.4+f*3.,p.y*1.15)); vec3 q=mix(g_rose,g_plum*1.5,step(.42,cell.x)); q=mix(q,g_mint,step(.66,cell.x)); q=mix(q,g_amber,step(.88,cell.x)); q*=.55+.75*vn(p*6.+cell.x*9.)+.35*smoothstep(0.,.25,cell.y); q=mix(q,g_ink,smoothstep(.055,.025,cell.y));
-      float hot=smoothstep(-.13,-.02,x*sign(f+.35)+w*-1.+abs(tear)); q=mix(q,g_light*1.05,smoothstep(-w*.42,-w*.1,d)*.0+smoothstep(.10,.02,abs(d+.05))*(.45+.55*step(0.,x*(f+.35)))); q=mix(q,g_light,(1.-smoothstep(0.,.22,abs(z-run)))*(1.-gone)*.8);
+      float on=smoothstep(.02,-.02,d); vec2 cell=pieces(vec2(x*2.0+f*3.+p.y*.5,p.y*.95)); vec3 q=mix(g_rose,g_plum*1.5,step(.55,cell.x)); q=mix(q,g_mint*.9,step(.86,cell.x)); q*=.55+.75*vn(p*6.+cell.x*9.)+.35*smoothstep(0.,.25,cell.y); q=mix(q,g_ink,smoothstep(.055,.025,cell.y));
+      q=mix(q,g_light*.95,smoothstep(.075,.015,abs(d+.035))*smoothstep(-.02,.10,-x)*.9); q=mix(q,g_ink,smoothstep(.10,.03,abs(d+.02))*smoothstep(-.02,.10,x)*.8); q=mix(q,g_light,(1.-smoothstep(0.,.22,abs(z-run)))*(1.-gone)*.8);
       c=mix(c,q,on); a=max(a,on*(.97)); }
     // bristles: thin scratches beside the strokes
     float br=smoothstep(.80,.92,vn(vec2(p.x*13.-p.y*.8,p.y*.7+4.)))*smoothstep(1.35+.7*z,.3,abs(p.x))*smoothstep(.12,.3,z)*smoothstep(1.,.75,z)*step(z,run); if(a<.3){ c=mix(c,g_mint,br); a=max(a,br*.55); }
@@ -123,17 +123,18 @@ function vesperRoad({ group, s }) {
 }
 
 // where he stamps down: the ground splits. Painted cracks: thick at the plate, torn, forked, thin at the ends, with light deep in them for a moment
+const KINK = `float kn(float x,float s){float i=floor(x);return mix(vh(vec2(i,s)),vh(vec2(i+1.,s)),fract(x));}`;
 function vesperCracks({ group, s }) {
   const R = s.radius * 1.55, N = s.count, m = flat(group, R, `float r=length(p), g=atan(p.x,p.y)+3.14159, open=1.-pow(1.-clamp(k*9.,0.,1.),3.); a=0.; float n=${N.toFixed(1)}, best=9., lip=9., deep=0.;
     for(int j=-1;j<=1;j++){ float i=mod(floor(g/6.28318*n)+float(j)+n,n), h1=vh(vec2(i,3.)), h2=vh(vec2(i,8.)), h3=vh(vec2(i,15.)), at=(i+.5+.55*(h1-.5))/n*6.28318, reach=${(R * .98).toFixed(2)}*(.52+.48*h2)*open;
-      for(int b=0;b<2;b++){ float fork=float(b), r0=1.15+1.1*h3, turn=fork*(h1>.5?1.:-1.)*.34*max(0.,r-r0), jag=(vn(vec2(r*1.5+i*7.,i+fork*5.))-.5)*.42+(vn(vec2(r*4.6+i*3.,i*2.+fork))-.5)*.15; if(b==1&&r<r0) continue;
-        float da=g-at-turn-jag/max(r,.8); da=atan(sin(da),cos(da)); float far=reach*(b==1?.80:1.), taper=clamp(1.-r/max(far,.01),0.,1.); if(taper<=0.) continue; float w=(b==1?.10:.19)*pow(taper,.62)*(.72+.6*vn(vec2(r*6.,i*4.+fork))), x=da*r, d=abs(x)-w; if(d<best){best=d; lip=x+w; deep=taper;} } }
+      for(int b=0;b<2;b++){ float fork=float(b), r0=1.15+1.1*h3, turn=fork*(h1>.5?1.:-1.)*.34*max(0.,r-r0), jag=(kn(r*1.7+i*7.,i+fork*5.)-.5)*.72+(kn(r*5.3+i*3.,i*2.+fork)-.5)*.22; if(b==1&&r<r0) continue;
+        float da=g-at-turn-jag/max(r,.8); da=atan(sin(da),cos(da)); float far=reach*(b==1?.80:1.), taper=clamp(1.-r/max(far,.01),0.,1.); if(taper<=0.) continue; float w=(b==1?.075:.155)*pow(taper,.85)*(.45+1.1*kn(r*4.+i,i*4.+fork)), x=da*r, d=abs(x)-w; if(d<best){best=d; lip=x+w; deep=taper;} } }
     float ink=smoothstep(.035,-.02,best), edge=smoothstep(.17,.02,best)*(1.-ink); vec3 lit=mix(g_brass*.9,g_gleam,.35+.4*vn(p*5.)); c=mix(g_ink*1.3,g_plum*.35,smoothstep(0.,-.12,best)*.6);
-    float glow=exp(-k*7.)*smoothstep(-.02,-.10,best)*(.5+.5*deep); c=mix(c,g_light,glow); a=ink*.96;
+    float glow=exp(-k*13.)*smoothstep(-.02,-.10,best)*(.5+.5*deep); c=mix(c,g_light,glow); a=ink*.96;
     float up=step(lip,0.); vec3 rimC=mix(g_ink,lit*.8,up); if(edge*.8>a){ c=rimC; a=edge*(up>.5?.75:.5); }
     // broken earth close to the plate
     float dirt=smoothstep(2.6,1.4,r)*smoothstep(.45,.75,vn(p*3.1+7.))*.55; if(dirt>a){ c=mix(g_ink,g_brass*.35,vn(p*8.)); a=dirt; }
-    a*=1.-smoothstep(.62,1.,k+.12*(vn(p*3.)-.5));`, {}, 2, .10);
+    a*=1.-smoothstep(.62,1.,k+.12*(vn(p*3.)-.5));`, {}, 2, .10); m.material.fragmentShader = m.material.fragmentShader.replace('void main(){', KINK + '\nvoid main(){');
   return (k, t) => set(m, k, t);
 }
 

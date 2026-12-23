@@ -6,11 +6,11 @@
 import { glassPlane } from '../../fx/vesperGlass.js';
 import { VESPER_PLACE as AT } from '../../data/vesperlock.js';
 
-const LOCK = 1.40, FRONT = .50, WAKE = 1.75, BEHIND = -2.23;   // the height of the keyhole, how far in front of his middle it lies, when he starts to move, how far behind the door he crouches so that his wings are its leaves
+const LOCK = 1.49, FRONT = .50, WAKE = 1.75, BEHIND = -2.23;   // the height of the keyhole, how far in front of his middle it lies, when he starts to move, how far behind the door he crouches so that his wings are its leaves
 // THE EYE IN THE LOCK. The keyhole itself stretches open, and behind it, a hand deep, an eyeball rolls: it is lit from above, wet, and in the
 // shade of the lock around it. The disc of the lock is drawn whole, so no seam runs through it.
 // open 0 to 1 (0 = the plain keyhole, .3 = a wide keyhole, 1 = lids apart), at = where it looks (-1 to 1), slit = how narrow the pupil is
-const DISC = .455, DEEP = .17;
+const DISC = .44, DEEP = .17;
 function eye(S) {
   const V = S.THREE.Vector2, m = S.add(glassPlane(1.2, 1.2, `vec2 q=p/${DISC}; float R=length(q); if(R>1.) discard;
     // the hole: from a keyhole to two lids
@@ -33,7 +33,7 @@ function eye(S) {
     }
     a=smoothstep(1.,.965,R)*smoothstep(0.,.05,open);`,
     { open: { value: 0 }, at: { value: new V() }, slit: { value: 0 } }, { order: 9 }));
-  m.geometry.translate(0, -.6, 0); return m;
+  m.geometry.translate(0, -.6, 0); m.material.depthWrite = true; return m;   // it writes depth, or the soft shadows of the seam behind it would show on it
 }
 // light through a crack: from between the leaves, as tall as the door
 function seam(S) { const m = S.add(glassPlane(3.4, 5, `float w=wide*(.55+.45*sin(p.y*.9+.7)); float d=abs(p.x)-w; float tall=smoothstep(4.35,3.7,p.y)*smoothstep(0.,.15,p.y); c=mix(g_light*1.05,g_mint,smoothstep(0.,.35,d)); a=tall*(smoothstep(.02,-.02,d)+.7*exp(-max(d,0.)*5.))*k;`, { wide: { value: 0 } }, { order: 8 })); return m; }
@@ -70,6 +70,8 @@ export function die(S) {
   const { THREE, sat, smooth, ease, e } = S, D = S.door, dx = AT.door[0] - S.at.x, dz = AT.door[1] - S.at.z, yaw0 = Math.atan2(Math.sin(e.g.rotation.y), Math.cos(e.g.rotation.y)), E = eye(S), dust = new THREE.Color(.75, .68, .9), mint = new THREE.Color(.5, 1.5, 1.3), glow = S.add(new THREE.Sprite(new THREE.SpriteMaterial({ map: S.glow, color: new THREE.Color(.35, 1.15, 1), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })));
   const HURT = 1.2, FOLD = 1.35, SHUT = 3.3, DOWN = 1.14, KNEEL = .92;   // HURT = how long the last blow hurts before he goes home. All times after it count from there
   E.position.set(S.at.x + dx, S.y0 + LOCK, S.at.z + dz + FRONT); glow.position.set(S.at.x + dx, S.y0 + LOCK, S.at.z + dz + 1.2); glow.renderOrder = 8; D?.leaves(false); D?.ready(false); D?.show(true); D?.sink(1); S.cue(null); e.stun = 0; const done = {};
+  { const h = S.hero, hx = h.x - S.at.x, hz = h.z - S.at.z; if (hz > -.5 && hz < 10 && hx > -3.2 && hx < 4.6) { h.x = S.at.x - 3.5; h.z = S.at.z + Math.min(3.2, Math.max(1.6, hz)); } }   // you watch from his side, never from in front of the camera
+ 
   const once = (k, f) => { if (!done[k]) { done[k] = true; f(); } }, dn = [dx, dz], cam = (x, y, z) => [dn[0] + x, y, dn[1] + z];
   return {
     camera: [
@@ -97,9 +99,9 @@ export function die(S) {
     after(real) {
       if (real > HURT + FOLD + .5) return; const yaw = e.g.rotation.y, r = [Math.cos(yaw), 0, -Math.sin(yaw)], f = [Math.sin(yaw), 0, Math.cos(yaw)], T = (n, ax, a) => S.turn(n, ...ax, a);
       const back = ease(real / .13) * (1 - smooth((real - .34) / .34)), reel = smooth((real - .3) / .3) * (1 - smooth((real - .82) / .3)), down = smooth((real - .74) / (DOWN - .74)) ** 1.4 * (1 - smooth((real - HURT - FOLD + .15) / .5)), pant = down * Math.sin(real * 7.5) * .035, quake = back * Math.sin(real * 58) * .05;
-      T('Mantle', r, -.62 * back + .28 * reel + .92 * down + pant); T('Mantle', f, .24 * reel - .10 * down + quake); T('Mask', r, -.70 * back + .35 * reel + .42 * down); T('Mask', f, .30 * back - .22 * down);
+      T('Mantle', r, -.46 * back + .28 * reel + .92 * down + pant); T('Mantle', f, .24 * reel - .10 * down + quake); T('Mask', r, -.70 * back + .35 * reel + .42 * down); T('Mask', f, .30 * back - .22 * down);
       for (const d of [-1, 1]) {
-        T('Arm' + d, f, d * (1.25 * back + .15 * down)); T('Arm' + d, r, -.5 * back - (d > 0 ? 1.0 : .1) * reel - 1.18 * down); T('Claw' + d, r, -.55 * back - (d > 0 ? 1.1 : .2) * reel + .30 * down);
+        T('Arm' + d, f, d * (.80 * back + .15 * down)); T('Arm' + d, r, -.25 * back - (d > 0 ? .62 : .1) * reel - 1.18 * down); T('Claw' + d, r, -.25 * back - (d > 0 ? .55 : .15) * reel + .30 * down);
         T('Case' + d, f, -d * (.42 * back + .10 * reel) - d * .50 * down); T('Case' + d, r, -.22 * back + .34 * down); T('Case' + d, [0, 1, 0], d * .35 * back);
         const drop = Math.min(1.5, KNEEL * down + .10 * back), a = Math.acos(Math.max(.05, 1 - drop / 1.58)); T('Hip' + d, r, -a); T('Knee' + d, r, a * 2); T('Boot' + d, r, -a);
       }

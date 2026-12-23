@@ -165,7 +165,7 @@ function terrain({scene,circles,player,enemies},clearings){
   let queue=[],last='',worker=null,low=0;
   // VESPERLOCK: flowers in his circle sink into the grass, so nothing lies on top of a warning. k = 0 standing, 1 gone
   const flat=new T.Vector3();
-  function lay(m){for(const d of m.duck)d.list[d.i]=low?d.mat.clone().scale(flat.set(1-.6*low,Math.max(.001,1-low),1-.6*low)):d.mat;m.group.userData.clipped=false;}
+  function lay(m){for(const d of m.duck)d.list[d.i]=low?d.mat.clone().scale(flat.setScalar(Math.max(.0001,1-low))):d.mat;m.group.userData.clipped=false;}
   function flowers(k){if(k===low)return;low=k;for(const m of live.values())if(m.duck.length)lay(m);}
   const pending=new Map(),ready=[];
   function install(e,image){
