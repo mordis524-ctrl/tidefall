@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from glb import raw, write, skeleton
 from joints import HEIGHT
 from body import Body
-from moves import MOVES, BORROW
+from moves import MOVES, BORROW, running
 import rig, heroes, cloth
 
 
@@ -31,7 +31,7 @@ def main(folder, hero, out):
     W = np.zeros((len(v), len(names))); W[keep] = rig.heat(v[keep], new[F], names, P); lost = body & (W.sum(1) < .5); good = np.where(W.sum(1) > .5)[0]
     if lost.any(): heroes.ride(W, u, np.where(lost)[0], good)
     heroes.SKIN[hero](m, W, names, lab)
-    clips = borrow(names, rest, BORROW[hero]); made = MOVES[hero](Body(names, parent, rest, P)); clips.update(made)
+    clips = borrow(names, rest, BORROW[hero]); B = Body(names, parent, rest, P); clips['Running'] = running(hero, B, clips['Running']); made = MOVES[hero](B); clips.update(made)
     if '-v' in sys.argv:
         for k, c in made.items(): print(k, c['n'], 'forearm turn', {s: (min(a), max(a)) for s, a in c['twist'].items()})
     tail = cloth.Tail(hero, m, H, W, names) if hero in cloth.TAIL else None; base = W; bones = list(names); loops = ('Running', 'Idle')

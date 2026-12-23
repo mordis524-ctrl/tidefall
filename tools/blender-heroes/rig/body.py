@@ -47,32 +47,7 @@ class Body:
         mid = lambda t: self._mix(chest, look, t)
         put('Neck', mid(.45) @ self.R['Neck']); put('Head', look @ self.R['Head'])
         for s, m in (('Left', 1), ('Right', -1)):
-            a = s[0]; sh = np.array(k[a + 'sh'])                                 # shoulder: up, forward
-            put(s + 'Shoulder', chest @ about(np.array([0, 0, 1.]), m * sh[0] * RAD) @ about(np.array([0, 1., 0]), -m * sh[1] * RAD) @ self.R[s + 'Shoulder'])
-            A, F, H = s + 'Arm', s + 'ForeArm', s + 'Hand'
-            root = p[s + 'Shoulder'] + R[s + 'Shoulder'] @ off[A]
-            aim = chest if k['frame'] > .5 else ypr((k['hipR'][0] + sp[0], 0, 0))      # hand targets move with the chest, or only with its heading
-            c0 = p['Spine2'] + chest @ (self.chest - self.p['Spine2'])
-            goal = c0 + aim @ (np.array(k[a + 'h']) * [m, 1, 1]) * self.arm; pole = aim @ (np.array(k[a + 'e']) * [m, 1, 1])
-            el, wr = ik(root, goal, np.linalg.norm(off[F]), np.linalg.norm(off[H]), pole)
-            base = R[s + 'Shoulder'] @ self.R[s + 'Shoulder'].T
-            ra = turn(base @ (self.p[F] - self.p[A]), el - root) @ base @ self.R[A]; put(A, ra)
-            b2 = ra @ self.R[A].T; rf = turn(b2 @ (self.p[H] - self.p[F]), wr - el) @ b2 @ self.R[F]
-            blade = unit(aim @ (np.array(k[a + 'b']) * [m, 1, 1])); d = unit(wr - el)
-            along = unit(self.p[H + 'Middle1'] - self.p[H]); across = self.p[H + 'Index1'] - self.p[H + 'Pinky1']
-            w = d - (d @ blade) * blade; w = unit(w) if np.linalg.norm(w) > .05 else unit(d + 1e-3)
-            # the blade wins, but the wrist never bends past `bend` degrees
-            if (now := np.arccos(np.clip(w @ d, -1, 1))) > (most := k.get('bend', 50) * RAD): w = unit(np.cos(most) * d + np.sin(most) * unit(w - (w @ d) * d))
-            f0 = frame(along, across); f1 = frame(w, blade); rh = f1 @ f0.T @ self.R[H]
-            q = (rh @ self.R[H].T) @ (rf @ self.R[F].T).T; tw = np.arctan2(np.array([q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]]) @ d / 2, (np.trace(q) - 1) / 2)
-            lim = 100 * RAD                                                       # nobody's forearm turns further: the blade gives way
-            if abs(tw) > lim: rh = about(d, np.sign(tw) * lim - tw) @ rh
-            self.twist[s].append(round(float(tw / RAD))); tw = np.clip(tw, -lim, lim)
-            put(F, about(d, tw * .6) @ rf); put(H, rh)
-            for n, (f, i, ax, pn) in self.fing[s].items():
-                cur = k[a + 'f']; loc = self.R[par[n]].T @ self.R[n] @ about(ax, cur[f][i - 1] * RAD)
-                if f == 'Thumb' and i == 1: loc = loc @ about(pn, cur['spread'] * RAD)
-                put(n, R[par[n]] @ loc)
+            a = s[0]; self._arm(s, m, k, R, p, chest, ypr((k['hipR'][0] + sp[0], 0, 0)))
             U, L, T = s + 'UpLeg', s + 'Leg', s + 'Foot'
             root = p['Hips'] + R['Hips'] @ off[U]; ft = np.array(k[a + 't']); yaw, pitch = k[a + 'y']
             goal = self.p[T] * [0, 1, 0] + [m * ft[0], ft[1], ft[2]]; face = about(np.array([0, 1., 0]), m * yaw * RAD) @ about(np.array([1., 0, 0]), pitch * RAD)
@@ -85,6 +60,46 @@ class Body:
             put(s + 'ToeBase', toe @ about(np.array([0, 1., 0]), -own) @ self.R[s + 'ToeBase'])
         self.world = p
         return {n: (R[n] if not par[n] else R[par[n]].T @ R[n]) for n in self.names}, p['Hips']
+
+    def _arm(self, s, m, k, R, p, chest, heading):
+        par, off = self.parent, self.off
+        def put(n, world): R[n] = world; p[n] = p[par[n]] + R[par[n]] @ off[n]
+        a = s[0]; sh = np.array(k[a + 'sh'])                                 # shoulder: up, forward
+        put(s + 'Shoulder', chest @ about(np.array([0, 0, 1.]), m * sh[0] * RAD) @ about(np.array([0, 1., 0]), -m * sh[1] * RAD) @ self.R[s + 'Shoulder'])
+        A, F, H = s + 'Arm', s + 'ForeArm', s + 'Hand'
+        root = p[s + 'Shoulder'] + R[s + 'Shoulder'] @ off[A]
+        aim = chest if k['frame'] > .5 else heading      # hand targets move with the chest, or only with its heading
+        c0 = p['Spine2'] + chest @ (self.chest - self.p['Spine2'])
+        goal = c0 + aim @ (np.array(k[a + 'h']) * [m, 1, 1]) * self.arm; pole = aim @ (np.array(k[a + 'e']) * [m, 1, 1])
+        el, wr = ik(root, goal, np.linalg.norm(off[F]), np.linalg.norm(off[H]), pole)
+        base = R[s + 'Shoulder'] @ self.R[s + 'Shoulder'].T
+        ra = turn(base @ (self.p[F] - self.p[A]), el - root) @ base @ self.R[A]; put(A, ra)
+        b2 = ra @ self.R[A].T; rf = turn(b2 @ (self.p[H] - self.p[F]), wr - el) @ b2 @ self.R[F]
+        blade = unit(aim @ (np.array(k[a + 'b']) * [m, 1, 1])); d = unit(wr - el)
+        along = unit(self.p[H + 'Middle1'] - self.p[H]); across = self.p[H + 'Index1'] - self.p[H + 'Pinky1']
+        w = d - (d @ blade) * blade; w = unit(w) if np.linalg.norm(w) > .05 else unit(d + 1e-3)
+        # the blade wins, but the wrist never bends past `bend` degrees
+        if (now := np.arccos(np.clip(w @ d, -1, 1))) > (most := k.get('bend', 50) * RAD): w = unit(np.cos(most) * d + np.sin(most) * unit(w - (w @ d) * d))
+        f0 = frame(along, across); f1 = frame(w, blade); rh = f1 @ f0.T @ self.R[H]
+        q = (rh @ self.R[H].T) @ (rf @ self.R[F].T).T; tw = np.arctan2(np.array([q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]]) @ d / 2, (np.trace(q) - 1) / 2)
+        lim = 100 * RAD                                                       # nobody's forearm turns further: the blade gives way
+        if abs(tw) > lim: rh = about(d, np.sign(tw) * lim - tw) @ rh
+        self.twist[s].append(round(float(tw / RAD))); tw = np.clip(tw, -lim, lim)
+        put(F, about(d, tw * .6) @ rf); put(H, rh)
+        for n, (f, i, ax, pn) in self.fing[s].items():
+            cur = k[a + 'f']; loc = self.R[par[n]].T @ self.R[n] @ about(ax, cur[f][i - 1] * RAD)
+            if f == 'Thumb' and i == 1: loc = loc @ about(pn, cur['spread'] * RAD)
+            put(n, R[par[n]] @ loc)
+
+    def carry(self, clip, side, pose):
+        """a clip from another hero, with one arm holding its weapon instead of swinging free. pose(0..1) = that arm's numbers"""
+        s, m = ('Left', 1) if side == 'L' else ('Right', -1); n = clip['n']; self.twist = dict(Left=[], Right=[]); names = [x for x in self.names if x.startswith(s) and not x.endswith(('Leg', 'Foot', 'ToeBase'))]
+        for f in range(n):
+            R, p = {}, {}
+            for j in ('Hips', 'Spine', 'Spine1', 'Spine2'): q = self.parent[j]; R[j] = clip['rot'][j][f] if not q else R[q] @ clip['rot'][j][f]; p[j] = clip['hips'][f] if not q else p[q] + R[q] @ self.off[j]
+            chest = R['Spine2'] @ self.R['Spine2'].T; k = {**pose(f / (n - 1)), 'frame': 1}; self._arm(s, m, k, R, p, chest, chest)
+            for j in names: clip['rot'][j][f] = R[self.parent[j]].T @ R[j]
+        return clip
 
     @staticmethod
     def _mix(a, b, t):

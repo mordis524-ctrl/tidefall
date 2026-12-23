@@ -47,7 +47,7 @@ export const GRIP_DEFAULTS = {
     heroMage: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },   // same skeleton as the Summoner
     // The owner's Dec 22 heroes: their clips point the fist, so a weapon only needs to sit in it.
     heroRogue: { types: { dagger: { pos: [0.026, 0, -0.004], rot: [0, 0, 0], size: 1 } }, items: {} },
-    heroRanger: { types: { bow: { pos: [0.02, 0, 0], rot: [0, 0, 0], size: 1 } }, items: {} },
+    heroRanger: { types: { bow: { pos: [0.02, 0, 0], rot: [0, 180, 0], size: 1 } }, items: {} },
     heroStarweaver: { types: { staff: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1 }, wand: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1 } }, items: {} },
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },
     basaltBrute: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.15 } } } },
