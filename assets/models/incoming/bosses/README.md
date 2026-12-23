@@ -34,4 +34,22 @@ The Meshy originals were 871,886 triangles (66 MB) and 168,450 for the glaive (2
 - The glaive stands upright, blade on top, about 1.9 units long: scale it so it is taller than she is. The silver wrap in the middle is where her hands go. Its feathers match her hips. The white crack down the blade lights up together with the crack in her mask.
 - She is very dark, which stands out well on pale ice. Never put her in front of a dark wall without a rim light.
 
+## The Unfinished, Ember Depths
+The Meshy originals were 1,114,140 triangles (69 MB) and 266,666 for the greatsword (18 MB).
+
+| File | Triangles | Use |
+|---|---|---|
+| unfinished_body_100k.glb | 99,998 | detail source, or close-ups in cutscenes |
+| unfinished_body_30k.glb | 30,000 | start of the game version |
+| unfinished_greatsword_30k.glb | 30,000 | detail source |
+| unfinished_greatsword_6k.glb | 6,000 | start of the game version |
+
+- Pictures: color 2048, normal and rough/metal 1024.
+- One mesh, centered on 0, about 1.9 units tall, facing +Z, arms out at about 45 degrees, hands empty and curled.
+- His legs and waist are slim. The plan is a fortress that walks: widen the shoulders, chest and arms and thicken the legs in Blender.
+- Glow: the furnace grate in his chest, the face slit and the yellow gaps at the neck, elbows, waist and knees. The orange plate edges glow softer.
+- His right shoulder is rough gray iron (the unfinished plate he throws, move E). It is part of the one mesh, so cut it loose first.
+- The horns, shoulder plates and spikes are stiff: weight each to one bone. No cape on the model: it is made in Blender.
+- The sword stands upright, tip on top, about 1.9 units long. Widen the blade about 20%. The leather handle is long enough for both hands: he always swings it with two. The crack and the small furnace in the guard light up together with his chest.
+
 Full quality originals of every model: branch `originals`.
