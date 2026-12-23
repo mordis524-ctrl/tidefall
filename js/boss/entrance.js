@@ -54,6 +54,18 @@ export function createScenes(world) {
     return S;
   }
 
+  // Under the loading screen (js/game/warmFight.js): everything this boss's scenes draw, once, on his waiting body, so nothing has to be
+  // built in the middle of them. Returns { objects, done() }.
+  function warm(type, mdl, def) {
+    const A = ACTS[type]; if (!A || !mdl || !def?.sculpt) return { objects: [], done() {} };
+    const e = { type, mdl, def, g: new THREE.Group(), stun: 0, lift: 0 }, objects = [], ends = [];
+    for (const kind of ['enter', 'die']) {
+      const S = stageFor(e, true); Object.assign(S, { add(o) { o.traverse?.(m => { m.visible = true; m.frustumCulled = false; }); objects.push(o); return o; }, cue() {}, sfx() {}, burst() {}, ring() {}, shake() {}, play() {} });
+      const act = FILES[A.act][kind](S); if (kind === 'enter') act.end?.(); else ends.push(() => act.end?.());
+    }
+    return { objects, done() { for (const f of ends) f(); for (const o of objects) { o.parent?.remove(o); if (!o.userData.borrowed) o.traverse?.(m => { m.geometry?.dispose?.(); for (const w of [].concat(m.material || [])) w.dispose?.(); }); } e.g.visible = true; } };
+  }
+
   // ---------- the time line ----------
   const on = yes => { document.body.classList.toggle('bossScene', yes); box.classList.toggle('on', yes); if (!yes) box.classList.remove('may'); };
   function playDoor(d, first, then) {   // then() is called in the black: the room on the other side
@@ -133,7 +145,7 @@ export function createScenes(world) {
     }
   }
   return {
-    playDoor, hold, skip, update, camera: cameraFrame, can,
+    playDoor, hold, warm, skip, update, camera: cameraFrame, can,
     enter: (e, first, then) => start('enter', e, first, then), die: (e, then) => start('die', e, false, then),
     clear() { if (cur?.act) { cur.act.end?.(); cur.S.clean(); cur.e.staged = false; } cur = back = null; name.clear(); on(false); darkTo = 0; },
     fade(to, speed = 3) { darkTo = to; darkFast = speed; },

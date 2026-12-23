@@ -6,10 +6,11 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../..'), mods = process.env.BOT_MODULES || root, req = createRequire(path.join(mods, 'x.js'));
 const { chromium } = req('playwright'), three = path.join(mods, 'node_modules/three');
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' };
-const DRAW = process.argv.includes('--shots');
+const DRAW = process.argv.includes('--shots'), ZONE = arg('zone', '');   // --zone iceCaverns = the same check in another dungeon
 const patch = (f, s) => {
   const sub = (a, b) => { if (!s.includes(a)) throw new Error('patch no longer fits ' + f + ': ' + a); s = s.replace(a, b); };
   if (f === '/js/game/start.js') sub('if(!hidden)lens.render(', 'if(!hidden&&(!globalThis.__v?.on||globalThis.__draw))lens.render(');
+  if (f === '/js/data/coop.js' && ZONE) sub("zone: 'drownedKeep'", `zone: '${ZONE}'`);
   if (f === '/js/game/combat.js') sub('st.hp-=d;souls.onHurt(d);', 'globalThis.__hurt?.(d,src);st.hp-=d;souls.onHurt(d);');
   if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
@@ -46,8 +47,8 @@ export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 40
     await wait(() => F.host.duo && F.guest.duo);
     F.host.__v.go(); F.guest.__v.go(); await new Promise(r => setTimeout(r, 400));
     const ch = new MessageChannel(); let done = null; ch.port1.onmessage = () => done(); const turn = () => new Promise(r => { done = r; ch.port2.postMessage(0); });
-    // every = (host, guest) => true to stop
-    window.run = async (seconds, { bots = true, afk = {}, every = null, dt = 1 / 30 } = {}) => { for (let t = 0; t < seconds; t += dt) { for (const [k, f] of Object.entries(F)) { if (bots) f.duo.tick(dt, { afk: !!afk[k] }); f.__v.step(dt); } await turn(); if (every && every(F.host.duo, F.guest.duo, t)) return t; } return seconds; };
+    // every = (host, guest) => true to stop; scenes: true = let the door, entrances and death scenes play (else both players skip them)
+    window.run = async (seconds, { bots = true, afk = {}, every = null, dt = 1 / 30, scenes = false } = {}) => { for (let t = 0; t < seconds; t += dt) { for (const [k, f] of Object.entries(F)) { if (!scenes) f.tfScene?.skip(true); if (bots) f.duo.tick(dt, { afk: !!afk[k] }); f.__v.step(dt); } await turn(); if (every && every(F.host.duo, F.guest.duo, t)) return t; } return seconds; };
     await run(6, { bots: false, every: (a, b) => a.coop.live && b.coop.live });
   }, { seed, lag, jitter, w, h, extra, hostExtra }).catch(e => { console.error(errors.join('\n')); throw e; });
   return { page, errors, close: async () => { await browser.close(); }, state: () => page.evaluate(() => ({ host: F.host.duo.state(), guest: F.guest.duo.state() })) };

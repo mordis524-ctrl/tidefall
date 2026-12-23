@@ -86,6 +86,7 @@ export const bossScene = {
     if (what === 'door') { resetBoss(); this.openDoor(() => { const c = scenes.cur, first = c.first; again(first); }); } else again();
   },
   skip(force) { return scenes?.skip(force) || false; },
+  warm: (type, mdl, def) => scenes ? scenes.warm(type, mdl, def) : { objects: [], done() {} },
   clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
   update(dt) {
     if (!scenes) return; scenes.update(dt);
