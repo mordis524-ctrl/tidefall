@@ -25,7 +25,8 @@
 //            fits is where they stand, else `at`; they walk there), color (the brush stroke behind the name), hello ('Which story?') }
 // Fields that are only notes for people (trace) are ignored.
 // AN END   { outcome:{ memory:'one line for the journal', rep:{faction:n}, reward:{gold, xp, ...}, pick:[id, answer], join:'guildId', failed:true } }
-//   memory may be a list [{when, text}, ...]. A guild quest that ends well counts for that guild by itself.
+//   memory may be a list [{when, text}, ...]. A guild quest that ends well counts for that guild by itself; an ending that joins another one counts there,
+//   and guild:'id' on an ending says so outright (Seventeen: two guilds want the same man).
 // A SCENE  { id, lines:[{who, text, voice, sound, when}], choices:[{text, when, do, to}], next:'sceneId' }
 //   who: a person's id, 'hero', or null for the storyteller. sound: a recorded file instead of the mumble. voice: a name in js/data/voices.js.
 //   A scene without choices goes to `next`, or ends. A scene that ends moves its step to the step's `next`.
@@ -100,7 +101,7 @@ export function finish(book,h,id,out,now={}){
   ev.push({type:'end',quest:id,out,failed:!!e.failed});
   for(const [f,n] of Object.entries(e.rep||{}))changeRep(h,f,n,ev);
   if(e.join)ev.push(...join(h,e.join));
-  if(q.guild&&!e.failed)ev.push(...guildQuestDone(h,q.guild));
+  const guild=e.guild??(q.guild&&e.join)??q.guild;if(guild&&!e.failed)ev.push(...guildQuestDone(h,guild));
   if(e.reward)ev.push({type:'give',reward:e.reward,quest:id});
   return ev;
 }
