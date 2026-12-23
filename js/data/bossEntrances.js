@@ -33,7 +33,7 @@ export const ACTS = {
 };
 // The names. Colors only; the letters are baked by tools/boss-names.py. style picks how js/boss/nameArt.js paints them.
 export const NAME_LOOK = {
-  captain: { style: 'brass', size: 1, ink: '#04161c', back: '#0a3a40', metal: ['#fff3c0', '#e0a83e', '#8a4f16'], edge: '#ffe9a6', dark: '#4a2408', water: ['#9cffe2', '#1fb99c', '#056058'], foam: '#eafff6', small: '#fff0c4' },
+  captain: { style: 'brass', size: 1, ink: '#04161c', back: '#04222a', shade: ['f4', '98'], fat: 2.4, metal: ['#fff3c0', '#e0a83e', '#8a4f16'], edge: '#ffe9a6', dark: '#4a2408', water: ['#9cffe2', '#1fb99c', '#056058'], foam: '#eafff6', small: '#fff0c4' },
   iceTroll: { style: 'ice', size: 1, ink: '#0a1748', back: '#1a3a9a', ice: ['#ffffff', '#a9e2ff', '#4a86f0'], facet: '#dff6ff', dark: '#2a4fc0', crack: '#0d2a8a', glow: '#7fe0ff', small: '#dff4ff' },
   emberTyrant: { style: 'iron', size: 1, ink: '#160509', back: '#3a0d10', iron: ['#5a4654', '#2e2029', '#150c12'], hot: ['#fff6cf', '#ffc04a', '#ff5a14'], cool: ['#ffb45a', '#f0661c', '#8e1c0c'], edge: '#ffd98a', small: '#ffcf94' },
 };

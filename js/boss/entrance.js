@@ -30,6 +30,7 @@ export function createScenes(world) {
   // ---------- what an act may use ----------
   function stageFor(e, first) {
     const at = { x: e.g.position.x, z: e.g.position.z }, y0 = world.groundY(at.x, at.z), mine = [], q = new THREE.Quaternion(), pq = new THREE.Quaternion(), a = V(), b = V();
+    let lamps = null, sky0 = null;
     const bone = n => e.mdl?.body.getObjectByName(n);
     const S = {
       THREE, e, at, y0, first, sat, smooth, ease, hero: world.player.position, groundY: world.groundY, low: !graphics.high, still: () => graphics.reduceFlash,
@@ -47,9 +48,16 @@ export function createScenes(world) {
         f.getWorldPosition(a); t.getWorldPosition(b); b.sub(a).normalize(); a.set(dx, dy, dz).normalize(); q.setFromUnitVectors(b, a); if (k < 1) q.slerp(pq.identity(), 1 - k);
         f.parent.getWorldQuaternion(pq); f.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); f.updateMatrixWorld(true);
       },
+      // the light of the place for this scene: 1 = as it is. near = the lamps around him only. Put back when the scene ends
+      light(k, near = k) {
+        lamps ??= (() => { const l = []; scene.traverse(o => { if (o.isPointLight && o.intensity > 0) { o.getWorldPosition(a); if (Math.hypot(a.x - at.x, a.z - at.z) < 16) l.push([o, o.intensity]); } }); return l; })();
+        sky0 ??= [world.hemi.intensity, world.sun.intensity]; world.hemi.intensity = sky0[0] * k; world.sun.intensity = sky0[1] * k; for (const [o, i] of lamps) o.intensity = i * near;
+      },
+      // cloth that swings: every second strip falls forward, the others back, and all of it breathes
+      folds(names, t, deep = .2, wind = .1) { names.forEach((n, i) => { const o = bone(n); if (!o) return; o.rotateX(wind * Math.sin(t * 2.6 + i * 1.1)); o.rotateZ((i % 2 ? deep : -deep) + wind * .7 * Math.sin(t * 3.3 + i * 2.1)); o.rotateY((i % 2 ? -deep : deep) * .8); }); },
       // turn a bone around a direction in the world, by an angle
       turn(n, x, y, z, angle) { const o = bone(n); if (!o || !angle) return; q.setFromAxisAngle(a.set(x, y, z), angle); o.parent.getWorldQuaternion(pq); o.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); o.updateMatrixWorld(true); },
-      clean() { for (const o of mine) { scene.remove(o); if (o.userData.borrowed) continue; o.traverse?.(m => { m.geometry?.dispose?.(); for (const w of [].concat(m.material || [])) w.dispose?.(); if (m.isInstancedMesh) m.dispose(); }); } mine.length = 0; },
+      clean() { if (sky0) this.light(1, 1); for (const o of mine) { scene.remove(o); if (o.userData.borrowed) continue; o.traverse?.(m => { m.geometry?.dispose?.(); for (const w of [].concat(m.material || [])) w.dispose?.(); if (m.isInstancedMesh) m.dispose(); }); } mine.length = 0; },
     };
     return S;
   }

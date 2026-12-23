@@ -11,7 +11,7 @@ import { layoutRun } from '../runs/runLayout.js';
 import { pickRun } from '../runs/runPicker.js';
 import { RUNS } from '../data/runs.js';
 import { TREASURE } from '../data/treasure.js';
-import { $, camera, scene } from '../core.js';
+import { $, camera, hemi, scene, sun } from '../core.js';
 import { sfx } from '../audio.js';
 import { EDIT, ZONE, groundY } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const ON = NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
-const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, gameCam: () => gameCam(),
+const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
