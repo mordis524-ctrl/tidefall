@@ -50,9 +50,9 @@ export const ROOMS={
 };
 // FLOOR 7: how the tray works, as simple as it can be. Every thing has a weight (you 1, pea .5, dumpling 2, leftover 3, the props as above).
 // tilt = the sum of weight x place, divided by `stiff`. Everything that isn't you slides downhill at tilt x `slide`. Nothing is simulated beyond that.
-export const TRAY={stiff:21,most:9,slide:.32,grip:1.1,lazy:.55,brim:.93,tip:1.5,hero:4,warn:.6,spill:3,flights:4,seconds:40,shout:20,level:4};
-//   tried out in node (Dec 23): who stands still spills on flights 2 to 4, who only fights gets to the fourth, who runs to the high side makes it
-//   grip = degrees before anything starts to slide · lazy = how quick the tray follows · brim = share of `most` that counts as tipped over · tip = how much steeper it looks than it is · hero = what he weighs (more than he should, so that running to one side helps)
+export const TRAY={stiff:[32,29,27,24],most:9,slide:.32,grip:1.1,lazy:.55,brim:.93,tip:2.1,hero:5,warn:.6,spill:3,flights:4,seconds:40,shout:20,level:4};
+//   tried out in the game (Dec 23): who only fights sees it get to 55, 70 and 90 percent on flights 2, 3 and 4, who runs to the high side stays at a third
+//   stiff = one number for each flight, smaller = tips more · grip = degrees before anything starts to slide · lazy = how quick the tray follows · brim = share of `most` that counts as tipped over · tip = how much steeper it looks than it is · hero = what he weighs (more than he should, so that running to one side helps)
 //   most = degrees; above warn x most he groans, at the full tilt for `spill` seconds everything slides off, you too: napkin, and that flight starts over
 //   shout = the key for talking, every 20 seconds: “LEFT!” and he holds the tray level for `level` seconds
 export const TRAY_FOES={
