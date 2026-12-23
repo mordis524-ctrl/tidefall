@@ -16,7 +16,7 @@ export const TOLL_BODY = { model: 'bossTollkeeper', rig: 'sculpt', ownMoves: tru
 export const TOLL_ROOM = { stones: [[-8.6, -6.2], [8.6, -6.2], [-8.6, 6.4], [8.6, 6.4]], columns: [[-5.1, -7.7], [5.1, -7.7], [-5.1, 4.2], [5.1, 4.2]] };
 
 // ---------- the fight. Damage at boss level 1; seconds and metres. Lists = [phase 1, phase 2, phase 3] ----------
-// For a Warrior of his level: a plain blow about 11% of the health, a normal move 20 to 25%, the tide and the bells 35 to 40%.
+// Shares of the health of a Warrior of his level: a plain blow 9%, the third 15%, slam, ring and chain 21%, the bells 33%, the tide 38% (a Mage loses 45%).
 export const TOLL_KIT = {
   name: 'The Tollkeeper',
   colors: { danger: [.02, .42, .44], edge: [1.4, 1.15, .5], safe: [1.45, 1.1, .35] },
@@ -25,24 +25,24 @@ export const TOLL_KIT = {
   firstUse: { Q: 2.5, W: 7, E: 5 },
   arena: { x: 0, z: 0, half: 16.5 },
   // the plain chain of three: right to left, back again, and down over his head. windup / again: seconds of warning
-  melee: { reach: 3.4, damage: 26, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 4.7, step: 1.7, look: 'tollTelegraph', sweep: 'tollSweep',
-    third: { windup: .75, damage: 40, radiusM: 2.5, ahead: 3.3, near: 2.7, look: { warn: 'tollTelegraph', land: 'tollCrash' } } },
+  melee: { reach: 3.4, damage: 20, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 4.7, step: 1.7, look: 'tollTelegraph', sweep: 'tollSweep',
+    third: { windup: .75, damage: 33, radiusM: 2.5, ahead: 3.3, near: 2.7, look: { warn: 'tollTelegraph', land: 'tollCrash' } } },
   strings: [
     { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [[], ['melee']], E: [['melee', 'melee3']], W: [['melee']] },
     { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['melee', 'melee3'], ['E']], E: [['melee', 'melee', 'melee3'], ['Q']], W: [['E'], ['melee', 'melee']] },
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q', 'melee'], ['E']] },
   ],
   // Q: the club comes down on the spot, a ring of water runs out from it (outrun it, roll through it, jump it or stand high)
-  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, damage: 56, stuckSeconds: 1.1,
-    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 34 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
+  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, damage: 46, stuckSeconds: 1.4,
+    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 46 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
   W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 84, knockback: 4, hurry: 1.12,
     look: { ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
   // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
-  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 34, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
+  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 46, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.
   // lightAt/lightEvery and beatAt/beatEvery are the times of the clip `bells` (tools/atelier/tollkeeper/moves.py): change both.
-  R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 3, outer: 5.4, inner: 1.95, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 62, grace: .8, tiredSeconds: 3.2,
+  R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 3, outer: 5.4, inner: 1.95, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 72, grace: .8, tiredSeconds: 3.2,
     look: { mark: 'tollMark', burst: 'tollBurst', note: 'tollNote', mood: 'arenaTint' } },
   tide: { ankle: .22, waterHeightM: .62, stoneRadiusM: 2.35, stoneHeightM: .72, columnRadiusM: .82, low: .66, wade: .88, fromPhase: 3 },   // low / wade = your speed in high water and in the ankle-deep water of phase 3
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
