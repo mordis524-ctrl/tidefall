@@ -5,7 +5,7 @@ import { settle, goHome, fighting } from '../bellwake/calm.js';
 import { enemyStats } from '../scaling.js';
 import { ENEMIES } from '../data/enemies.js';
 
-export function createCamps(env, land, H, regionAt) {
+export function createCamps(env, land, H, regionAt, ready = () => true) {   // ready = the pictures of the land's own creatures are here
   const { player, st, spawn, banner } = env, R = land.campRules, state = { won: new Set() };
   let packs = [], clock = 0, fresh = 0;
   const stands = (x, z) => H.walk(x, z, null, null, true) && H.clearAt(x, z) > .35;
@@ -22,7 +22,7 @@ export function createCamps(env, land, H, regionAt) {
     for (const c of packs) {
       const d = Math.hypot(x - c.x, z - c.z);
       if (!c.group) {
-        if (d < R.place && clock >= c.ready && (d > R.place - 8 || fresh > 0)) {
+        if (d < R.place && ready() && clock >= c.ready && (d > R.place - 8 || fresh > 0)) {
           const level = levelIn(c);
           c.group = c.foes.map((foe, i) => { const p = firm(c.x + Math.sin(i * 2.4) * 2.3, c.z + Math.cos(i * 2.4) * 2.3, c); return spawn(foe, ...p, c.tier || 1, !!c.chief && i === 0, e => tune(e, level)); });
           settle(c.group, c);

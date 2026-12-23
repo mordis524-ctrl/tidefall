@@ -12,6 +12,7 @@ import { createSky, moonRope } from './sky.js';
 import { createBay } from './bay.js';
 import { createViews } from './views.js';
 import { createCamps } from './camps.js';
+import { createWildFoes } from './foes/foes.js';
 import { createDress } from './dress.js';
 import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
@@ -113,7 +114,8 @@ export function createLand(env) {
   const moon = sky ? createMoonState({ land, renderer, scene, root, hero: () => env.game.G.hero, extras, dress, get: () => ({ sky, bay, rope }), set(o) { sky = o.sky; rope = o.rope; live.sky = sky; live.rope = rope; } }) : null;
   const snail = house ? createSnail({ scene, player, owns: () => !!env.game.G.hero?.fairChance?.won.snail, near(x, z) { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = rooms.here ? 3 : 7, u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (H.clearAt(u, v) > .6 && Math.abs(H.groundAt(u, v) - H.groundAt(x, z)) < 1.2) return [u, v]; } return null; } }) : null;
   if (rooms) rooms.onGo = r => { if (r?.id === 'fairChance') house.dress(); };
-  const camps = createCamps(env, land, H, regionAt), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
+  const foes = createWildFoes(env, { water: nearestWater(land) });       // the coast's own creatures (js/land/foes/)
+  const camps = createCamps(env, land, H, regionAt, foes.ready), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
   const tower = story && rooms?.room('tower') ? createTower({ env, rooms, hands, story, lift }) : null;   // the Tower Nobody Finished (js/tower/)
   const petCorner = story ? createCorner({ env, story, renderer, scene, player, sky: () => sky }) : null; if (story) story.pets = petCorner;   // PET BATTLES: a mat on the quay
   const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) }) : null;
@@ -123,9 +125,9 @@ export function createLand(env) {
   const storyCam = { p: new THREE.Vector3(), q: new THREE.Quaternion(), save(c) { this.p.copy(c.position); this.q.copy(c.quaternion); }, restore(c) { c.position.copy(this.p); c.quaternion.copy(this.q); c.updateMatrixWorld(); } };
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
-    sky, bay, rope, moon, dress, extras, rooms, house, giants, checkroom, tower, carry: hands, hands: (k, at) => hands.key(k, at), pace: () => hands.pace(), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!tower?.fall() || !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
+    sky, bay, rope, moon, dress, extras, rooms, house, giants, checkroom, tower, foes, carry: hands, hands: (k, at) => hands.key(k, at), pace: () => hands.pace() * foes.pace(), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!tower?.fall() || !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
-      camps.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); if (!rooms?.here) petCorner?.update(dt, camera);
+      camps.update(dt); foes.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); if (!rooms?.here) petCorner?.update(dt, camera);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);
@@ -152,12 +154,17 @@ export function createLand(env) {
     },
     restore(cam) { views.restore(cam); storyCam.restore(cam); }, cull() {}, pollDoors() {},
     frameScale: zoom => story?.duels.boss?.frameScale(zoom) ?? (rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1), lookout: () => story?.duels.boss?.lookout() ?? (rooms?.here ? 0 : giants?.lookout() ?? 0), sway: p => rooms?.sway(p),
-    reset() { camps.reset(); views.reset(); checkroom?.reset(); tower?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
+    reset() { foes.clear(); camps.reset(); views.reset(); checkroom?.reset(); tower?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
   globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;
 }
 
+// The nearest spot of a brook or the beach: where a dry waterspout goes to drink.
+function nearestWater(land) {
+  const spots = (land.brooks || []).flatMap(b => b.pts); for (const [x, z] of land.coast || []) if (z > 90) spots.push([x, z]); for (let x = -190; x < -60; x += 3) spots.push([x, 97]);
+  return (x, z) => { let best = null, m = 1e9; for (const s of spots) { const d = Math.hypot(s[0] - x, s[1] - z); if (d < m) { m = d; best = s; } } return best; };
+}
 // Meters out from the beach (below 0 = on land), read by the bay for its rolling lines.
 function shoreDistance(H, sea) {
   const wet = new Uint8Array(H.nx * H.nz), dry = new Uint8Array(wet.length); for (let k = 0; k < wet.length; k++) H.ground[k] < sea ? wet[k] = 1 : dry[k] = 1;

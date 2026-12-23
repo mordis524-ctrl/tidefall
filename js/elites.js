@@ -75,7 +75,7 @@ export function createElites(ctx) {
     while (out.length < n) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
     return out;
   }
-  const heightOf = e => (e.type === 'crab' && !e.def.model ? 1.6 : MODELS[e.def.model || 'sailor']?.height || 1.8) * (e.elite?.scale || 1);
+  const heightOf = e => (e.def.tall/* LAND: */ || (e.type === 'crab' && !e.def.model ? 1.6 : MODELS[e.def.model || 'sailor']?.height || 1.8)) * (e.elite?.scale || 1);
   function resize(e, k) {
     for (const c of e.g.children) { if (c.isSprite) c.position.y *= k; else c.scale.multiplyScalar(k); }
     if (e.crab?.userData.flipY) e.crab.userData.flipY *= k;
@@ -89,7 +89,7 @@ export function createElites(ctx) {
     e.elite = { traits, color: main.color, shield: opts.shield ?? (traits.includes('shielded') ? TRAITS.shielded.hits : 0), child: !!opts.child,
       split: !!opts.child, moltenT: 0, lx: e.g.position.x, lz: e.g.position.z, scale: 1, ph: rng() * 6 };
     e.def.name = `${main.name} ${ELITE_TITLES[e.type] || e.def.name}`;
-    e.max = e.hp = Math.round(e.max * K.hp);
+    e.max = e.hp = Math.round(e.max * K.hp * (e.def.eliteHp || 1)/* LAND: already tough */);
     e.def.dmg = Math.round(e.def.dmg * K.dmg); e.def.xp = Math.round((e.def.xp || 12) * K.xp);
     if (traits.includes('frenzied')) { e.def.atkCd *= TRAITS.frenzied.atkCd; e.spd *= TRAITS.frenzied.speed; }
     resize(e, K.size);

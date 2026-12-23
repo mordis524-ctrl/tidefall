@@ -25,7 +25,7 @@ const hyp = Math.hypot, P = () => player.position;
 const RANGED = c => !!CLASSES[c].basicAttack.bolt;
 
 // A hero of `lvl` with every skill point spent and, above level 1, a rare weapon from about the level before.
-function makeHero(cls, lvl, weapon) {
+export function makeHero(cls, lvl, weapon) {
   const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; spend(h);
   if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: typeof weapon === 'string' ? weapon : 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
   return h;
@@ -59,6 +59,7 @@ function hazards() {
     return out;
   }
   for (const q of globalThis.__mapHaz?.() || []) out.push(q);   // a dungeon map's own dangers (tools/bots/mapBot.js)
+  out.push(...globalThis.__more?.() || []);   // warnings of other fights: tools/land/foes.mjs
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
   for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit
