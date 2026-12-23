@@ -85,6 +85,9 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
   - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
 - **The Tollkeeper's pictures** came back from Meshy Dec 22 and look great (Claude 9.2). Claude asked for longer legs and slightly brighter colors before the 3D step.
+- **Decided: sound.** The owner is upgrading ElevenLabs for sure.
+  - In the big build: the game learns to play recorded sound files, and bosses and ultimates get real sound effects, made together with the moves so the timing fits. Every sound keeps its code version as a backup, so nothing waits on this.
+  - Later, in its own build: character voices, story lines and cutscene sound, once the story is written.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose and everything on the list goes in. It can run through the night and all of Dec 23. The owner has plenty of usage (jobs ran for hours on Opus 5.6 high without getting close to the limit), so don't cut or shrink jobs to save it. He checks his phone often and can answer questions or approve things: ask in the chat, keep building something else while waiting.
