@@ -53,6 +53,12 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided:** each major boss gets his own health bar look, tonight, right after the main health bar and Bag. Ice Giant: a slab of ice that cracks, with chunks breaking off. Forge Tyrant: glowing hot metal that cools to black iron. Drowned Captain: sea water in a brass ship's tube that drains out, with an anchor on the end. Same size, place and phase marks for all of them. World bosses and the rest share the normal Look 1 bar. Later bosses get theirs with their fights.
 - **Decided:** the title screen is a full rebuild at the game's new look, not a touch-up. Night sky, the castle, lighthouse and cliffs remade in Blender, everything matching the pink blossom tree, no box around the menu, the logo big in the sky.
 - **Decided:** Old Wendell is on the title screen: a tiny boat far out on the water, one warm lantern, his back to us, fishing and never catching anything. The blue butterfly stays on the far side of the screen from him. Never put a name or label on him.
+- **Decided:** the story and progression deep dive happens in its own chat, before the big build starts. That chat writes in the story document and in its own file, docs/STORY_BUILD.md, never in this file.
+- **Decided:** every starting hero gets into the game before the later class forms. The Warrior and Summoner are in. The owner makes the Mage (from docs/blender/mage-reference.png), Rogue and Ranger in Meshy, and Claude adds moves in Blender.
+- **Decided:** towns share four or five townspeople, mixed with new colors and small extras. People with a job (blacksmith, Stonecutter, Class Master) have one model each and look the same in every town, like Diablo. Prompts for all of them were written Dec 22.
+- **ChatGPT's job, written, waiting for the owner to start it:** docs/CHATGPT_JOB.md (the island kit in Blender, new files only).
+- **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
+- **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose. It can run through the night and all of Dec 23, while the owner is at work, so it must never wait on him: a job that needs an answer is skipped and written down.
 
 **What is left, for the planning chat to put in order**
