@@ -1,8 +1,8 @@
 # Job 9 handover: dungeons as real maps (Dec 23)
-Branch `job9-maps`. The Drowned Keep is playable from start to end on a test link. Ember Depths and Ice Caverns are not started. No blind score yet, co-op never run, `bossDoor` never tried with the map.
+Branch `job9-maps`. The Drowned Keep is playable from start to end on a test link. Ember Depths and Ice Caverns are not started. No blind score yet.
 
 ## Links
-- `?play&zone=drownedKeep&map=new` the Keep. `&seed=11` = same contents again, `&room=6` starts at room 6 (earlier rooms done), `&room=11` = the great door, `&visit=2` = the ladder is already down, `&new=bossDoor` = with the real door (untested)
+- `?play&zone=drownedKeep&map=new` the Keep. `&seed=11` = same contents again, `&room=6` starts at room 6 (earlier rooms done), `&room=11` = the great door, `&visit=2` = the ladder is already down, `&new=bossDoor` = with the real door 
 - `?play&zone=drownedKeep&map=test` the small test map (4 rooms)
 - Own hero: open the game with `?map=new`; travel links keep it (js/travel.js)
 
@@ -34,19 +34,20 @@ Small hooks in old files: world, main, travel, elites (`quiet`), coop/lobby, dat
 - A person's time is a guess, not measured: about double the bot, so 16 to 30 minutes first and 9 to 11 later.
 - Seven pictures were looked at or taken of the first version; only the Beach was really seen (the picture tool was held at the Toll Gate by the closed gates). It showed no page errors and 105 to 201 draw calls.
 
-## Left to do, in order
-1. Look at every room in pictures. Use `tfRun.teleport(x, z, 0)` with `&room=11` and open the ways first (`tfRun.info().S.open[id] = 1`), otherwise the closed gates pull the hero back.
-2. Room by room, still to judge or fix:
-   - 1 Beach: the look-out stone was far too bright (toned down, not looked at again); the arrival ring too. Is the hum order clear?
-   - 2 Toll Gate: is the first rise of the water noticed? 3 Causeway: can a Warrior hit the gunners, does the stair at low water read as a stair?
-   - 4 Cross: does the great door read as important? 5 Drying Room: do the coats hide the hero? 6 Lock: is it clear what the wheel does?
-   - 7 Table: walking on the table, no slowing there in his flood (coded, not checked). 8 Chapel: finding the bells' order without a hint
-   - 9 Ropes: hardest room for the bots, softened last. 10 Unpaid Toll: chest, the Captain's treasure, coin in the hand. 11: shut door, one line, portal home (reached by bots)
-3. `&new=bossDoor`: door shown shut, the Captain's entrance and death inside the map, death goes back to his room.
-4. Co-op: two players through the whole map, one rejoins, both die. tools/coop/run.mjs drives the old line of rooms; it needs mapBot's `steer` and `nextGoal`.
-5. Proof that nothing changed without `&map`: draw calls, seeded pictures and old bots against main. Only tools/check-runs.mjs was run (fine).
-6. Mage and Ranger bots, more seeds, `&visit=2`, an old save, WASD.
-7. Ember Depths, then Ice Caverns (docs/research/13-great-dungeons.md): new data file, a rules file like keepRooms.js, a line in `MAPS` (js/zones/maps/index.js). Lava at most half walking speed and waiting in rest rooms; the Ice Giant's chase never kills. Their boss arenas also stay where they are.
+## State on Dec 23, second helper (keep this part true)
+**Done**
+1. Every room looked at from the game camera and fixed: calmer sea, sand on the beach, bronze bells, a stair with treads, a dam right through the Lock, chapel windows in their walls, no loose stones in the bends, nothing white in the sun, look-out stones no longer push the hero off the screen. The room count says 10 everywhere.
+2. The bell in words only three times (`tide.tells`), then only sound and a ring of light. After 40 seconds in the chapel its bells play the tune softly.
+3. Checked: the warrior can hit the gunners, no slowing on the table in the Captain's flood.
+4. `&new=bossDoor`: door shut at room 11, the Captain's entrance and death inside the map, a death puts you at the door of his room, all looked at.
+5. The way to the last fight: `last` in js/data/dungeons/drownedKeep.js, started only in `startLast` in js/runs/mapGame.js. Tried with a stand-in, `&last=captain`, with and without the real door: walk in, die, come back, win.
+6. `COOP.build` is 7. tools/coop/map.mjs and mapDuo.js are written (whole map with two players, one leaves and returns, both fall) but have NOT passed yet: the first run stopped while loading.
+
+**Next, in this order**
+1. Make tools/coop/map.mjs run and fix what it finds, then tools/coop/rules.mjs and looks.mjs.
+2. Proof that nothing changed without `&map`: same seed, rooms, draw calls and pictures against main for the three old runs, plus tools/check-runs.mjs.
+3. Mage and Ranger bots, two more seeds, `&visit=2`, an old save, WASD. Walk bot again: the Lock's floor and its way to the table changed.
+4. What a helper needs to know for Ember Depths and Ice Caverns.
 
 ## Decisions
 - The Captain's Table is the old courtyard at 0, 0, because his fight is built for that spot.
@@ -60,7 +61,6 @@ Small hooks in old files: world, main, travel, elites (`quiet`), coop/lobby, dat
 ## Known bugs
 - The walk bot sometimes gives up between two benches or beside a courtyard column (Table to arch or quay, Chapel to altar). It finds other lines on other runs; a person steers around. Not proven harmless.
 - The elite toast and the room name can come late or twice after a teleport in tests.
-- The tide warning line shows on every tide; it should stop after about three.
 - With `&room=` the bot walks back for skipped secrets.
 
 ## Commands
