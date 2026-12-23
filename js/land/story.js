@@ -19,7 +19,7 @@ import {addHelp,PAGE_KEYS} from '../data/controls.js';
 
 // What each land has to tell. Loaded only when somebody goes there.
 const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js')])
-  .then(([q,p,d,f,n,t])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...q.SCENES,...t.SCENES],dress:{...d.DRESS,...t.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
+  .then(([q,p,d,f,n,t])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...n.placed(q.SCENES),...t.SCENES],dress:{...d.DRESS,...t.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
 export const tells=id=>TOLD[id]?.()||null;
 
 export function createStory(env,land,H,views,told,rooms=null){

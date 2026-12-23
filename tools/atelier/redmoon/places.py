@@ -5,9 +5,11 @@ house_on_its_side  Thea Morrow's house, as the flood put it down. The door is on
 long_table         forty feet, seven tables that don't match, laid ACROSS the brass line: the north half flat, the south half going down the steps.
                    Nodes part_1..7 (JSON says how far each one goes down), food_constance / food_corvin / food_all (show one), bread, tholes_chair.
 carving            13 m: forty people on one rope, and one more at the end with his back to us, holding it in one hand like a leash.
-marls_yard         a stonecutter's yard with people half out of their stones."""
+marls_yard         a stonecutter's yard with people half out of their stones.
+old_well           the well beside the bell tower that the moon's rope goes down into. Nodes: lid_on, or lid_off + deep (open, glowing red); sash (tied on
+                   after main quest 3), claw (a loop that has come up over the edge: main quest 7)."""
 import sys,subprocess
-ALL=['forge','house_on_its_side','long_table','carving','marls_yard']
+ALL=['forge','house_on_its_side','long_table','carving','marls_yard','old_well']
 which=sys.argv[1:]
 if len(which)!=1:
     for w in which or ALL:
@@ -207,7 +209,7 @@ if which=='carving':
         if skirt:prism(M,[(hx-.13*s,hy+.08*s),(hx+.17*s,hy+.05*s),(x+.32*s,fy+.12*s),(x-.45*s,fy+.12*s)],0,w+.06,'trim',.04,mul(c,.85))
         limb(M,[(hx,hy,w,.145*s),((hx+sx)/2,(hy+sy)/2,w+.03,.185*s),(sx,sy,w+.02,.165*s)],'trim',c,7)
         for q in(0,1):limb(M,[(sx-.03*s,sy+.02*s-q*.07*s,w+.16+.04*q,.075*s),(sx-.3*s,(sy+hand)/2-.03,w+.30+.03*q,.068*s),(x-.30*s-q*.17*s,ry(x-.30*s-q*.17*s),.60,.085*s)],'trim',mul(c,.95),5)
-        hx2,hy2=sx+.13*s,sy+.26*s;ball(tuple(M(hx2,hy2,w+.04)),.15*s,'trim',8,6,mul(SK,1.05),(1,1.1,1));ball(tuple(M(hx2-.075*s,hy2-.055*s,w+.155*s)),.042*s,'trim',6,3,(.05,.02,.05),(.85,1.25,.7));[ball(tuple(M(hx2+(-.105+.09*q)*s,hy2+.035*s,w+.165*s)),.019*s,'trim',4,3,(.05,.02,.05)) for q in(0,1)];ball(tuple(M(hx2-.14*s,hy2-.005*s,w+.13*s)),.035*s,'trim',5,3,mul(SK,.95))        # mouths open
+        hx2,hy2=sx+.13*s,sy+.26*s;ball(tuple(M(hx2,hy2,w+.04)),.15*s,'trim',8,6,mul(SK,1.05),(1,1.1,1));ball(tuple(M(hx2-.075*s,hy2-.055*s,w+.155*s)),.029*s,'trim',6,3,(.26,.09,.12),(1.15,.8,.6));[ball(tuple(M(hx2+(-.105+.09*q)*s,hy2+.035*s,w+.165*s)),.0135*s,'trim',4,3,(.2,.09,.14)) for q in(0,1)];ball(tuple(M(hx2-.14*s,hy2-.005*s,w+.13*s)),.035*s,'trim',5,3,mul(SK,.95))        # teeth together, eyes nearly shut
         h=k%6
         if h==0:lathe([(.24*s,0),(.17*s,.03),(.15*s,.14*s),(.01,.17*s)],'trim',8,tuple(M(hx2+.02,hy2+.09*s,w+.02)),tint=mul(c,.7))
         if h==1:ball(tuple(M(hx2+.06*s,hy2+.07*s,w)),.155*s,'trim',7,4,mul(c,.55));limb(M,[(hx2+.12*s,hy2+.02*s,w,.06*s),(hx2+.32*s,hy2-.12*s,w,.05*s),(hx2+.4*s,hy2-.3*s,w,.01)],'trim',mul(c,.55),4)
@@ -234,7 +236,7 @@ if which=='carving':
 
 if which=='marls_yard':
     DUST=(.7,.62,.7);STN=(1.18,1.0,.86);RAW=(.42,.31,.42)
-    disc(0,.2,4.9,.012,'trim',lambda u,v:(u*1.9,v*1.9),36,4,(.27,.21,.33));[ball((rng.uniform(-4.2,4.2),.02,rng.uniform(-3.4,3.8)),rng.uniform(.05,.15),'trim',5,3,mul(DUST,rng.uniform(.8,1.1)),(1.2,.6,1)) for i in range(60)]
+    [ball((rng.uniform(-4.2,4.2),.02,rng.uniform(-3.4,3.8)),rng.uniform(.05,.15),'trim',5,3,mul(DUST,rng.uniform(.8,1.1)),(1.2,.6,1)) for i in range(60)]
     def raw(x,z,w,h,d,yaw=0,t=RAW):
         n=len(nodes['body']['faces']);box((x,0,z),(w,h,d),'trim',yaw,.09,mul(t,rng.uniform(.92,1.08)),taper=.94)
         Mr=flat((x,0,z),yaw)
@@ -269,3 +271,22 @@ if which=='marls_yard':
     g_=V((-.1,2.92,-2.6));ball(tuple(g_+V((-.45,.17,0))),.15,'trim',8,5,1.4,(1.4,.85,.8));ball(tuple(g_+V((-.24,.33,.02))),.085,'trim',7,4,1.45);sweep([(*(g_+V((-.17,.32,.03))),.022),(*(g_+V((-.05,.29,.04))),.004)],'trim',4,(1.2,.6,.08));sweep([(*(g_+V((-.55,.2,0))),.06),(*(g_+V((-.8,.2,0))),.01)],'trim',5,(.35,.35,.42))   # a gull, supervising
     bush((-4.9,.3,-1.6),(.6,.5,.5),20,None,.7,.7);bush((4.7,.3,-1.9),(.6,.45,.5),18,None,.7,.7);vine(flat((5.1,0,.3),-pi/2),[(-.8,.2),(-.4,.8),(.4,.7)],.2,.14,.6,.7)
     deliver('marls_yard',[[-2.6,-2.3,1.8,1.4],[-.1,-2.75,2.0,1.3],[2.75,-2.3,1.2,1.1],[-4.0,.45,1.7,1.5],[3.9,1.0,1.1,2.6],[3.2,3.0,1.6,1.0],[-3.0,2.8,2.2,1.0],[2.0,3.6,.8,.8],[1.75,.5,1.6,1.5]],[-.6,2.4],{'swing':(6,{('hoist','rotation'):lambda t:(.02*sin(tau*t),0,.035*sin(tau*t+.7))},8,True)},dict(spots=dict(marl=[-1.2,1.9],bench=[-2.9,3.8],letter=[2.0,2.9])),ao=1.8,rays=22,max_lights=4)
+
+if which=='old_well':
+    OLD=(.72,.6,.66);RT=(.62,.55,.6);R0=1.28
+    ringband(0,0,1.5,2.35,-.08,.1,15,'stone',bevel=.05);ringband(0,0,1.06,1.62,.0,.42,13,'trim',bevel=.07);ringband(0,0,1.0,1.56,.3,.8,12,'stone',a0=.24,a1=tau+.24,bevel=.07);ringband(0,0,.96,1.72,.68,1.0,11,'trim',a0=.1,a1=tau+.1,bevel=.07)
+    for a in(.6,2.2,3.9,5.3):box((1.93*sin(a),0,1.93*cos(a)),(.5,.62,.5),'trim',a,.09,OLD,taper=.82);ball((1.93*sin(a),.68,1.93*cos(a)),.17,'trim',8,5,mul(OLD,1.1))
+    lathe([(1.0,.12),(.01,.12)],'trim',14,(0,0,0),tint=(.05,.02,.05))
+    # the rope: out of a ring in the ground on the tower's side, over the rim (it has worn a groove), and down
+    lathe([(.42,.0),(.5,.09),(.42,.16),(.3,.14),(.28,.0)],'brass',14,(1.0,0,-2.9),tint=.85)
+    rope([(1.0,-.3,-2.95),(1.0,.35,-2.86),(.86,.62,-2.4),(.62,.98,-1.75),(.44,1.16,-1.25),(.3,1.02,-.82),(.2,.6,-.6),(.18,.05,-.55)],.17,9,4,RT)
+    lid=lambda M,t:([prism(M,[(-1.12+.32*i,-sqrt(max(0,1.25-(-1.12+.32*i)**2))),(-1.12+.32*i+.3,-sqrt(max(0,1.25-(-1.12+.32*i+.3)**2))),(-1.12+.32*i+.3,sqrt(max(0,1.25-(-1.12+.32*i+.3)**2))),(-1.12+.32*i,sqrt(max(0,1.25-(-1.12+.32*i)**2)))],0,.13,'wood',.03,mul(t,[1.1,.85,1.,.9,1.15,.8,1.][i])) for i in range(7)],[prism(M,rect(-1.02,y-.09,1.02,y+.09),.12,.18,'iron',.02,1.3) for y in(-.55,.55)],sweep([(*M(.22*sin(a),.22*cos(a),.24+.02*sin(a)),.035) for a in np.linspace(0,tau,11)],'iron',5,1.6),[ball(tuple(M(x,y,.19)),.045,'iron',6,3,1.8) for x in(-.8,0,.8) for y in(-.55,.55)])
+    node('lid_on',(0,1.,0));lid(flat((-.02,1.05,.06),.35,-pi/2+.05),(.72,.55,.5));[ball((.95*sin(a)*.7,1.18,.12+.95*cos(a)*.6),.1,'trim',6,3,(.12,.3,.1),(1.4,.4,1.2)) for a in(.4,1.1,3.3,4.6)]
+    node('lid_off',(-1.9,.5,.7));lid(flat((-1.98,1.02,.72),-pi/2-.5+pi*.0,-.42),(.72,.55,.5))
+    node('deep',(0,.6,0));lathe([(1.03,.62),(.8,.3),(.01,.3)],'trim',14,(0,0,0),tint=(1.7,.13,.10));lathe([(.62,.33),(.01,.33)],'trim',12,(.05,0,.05),tint=(.5,.03,.05))
+    node('sash',(.6,1.1,-1.7));K=V((.63,1.0,-1.77));[rope([(K.x+.24*sin(a),K.y+.03+.24*cos(a)*.72,K.z+.24*cos(a)*.7+.03*j) for a in np.linspace(0,tau,12)],.05,6,1,(1.35,.35,.35),caps=False) for j in(-1,0,1)]
+    for q in(-1,1):add('cloth',[(K.x+.2,K.y+.2,K.z+.05*q),(K.x+.3,K.y+.18,K.z+.2*q),(K.x+.52,K.y-.38,K.z+.3*q),(K.x+.36,K.y-.42,K.z+.12*q)],None,1.5);add('cloth',[(K.x+.2,K.y+.2,K.z+.05*q),(K.x+.3,K.y+.18,K.z+.2*q),(K.x+.52,K.y-.38,K.z+.3*q),(K.x+.36,K.y-.42,K.z+.12*q)][::-1],None,1.5)
+    node('claw',(0,1,.6));rope([(-.35,.1,.2),(-.5,.9,.45),(-.75,1.75,.9),(-.7,1.95,1.5),(-.35,1.35,2.05),(.15,.75,2.15),(.6,1.05,1.95),(.72,1.75,1.45),(.55,1.6,.85),(.4,.9,.45),(.3,.1,.2)],.27,9,4,mul(RT,1.1),caps=False);node()
+    lamp((1.93*sin(.6),1.0,1.93*cos(.6)),.85,1.1,radius=5.5);bush((-2.05,.25,-1.1),(.5,.4,.45),14,None,.75,.55);bush((1.95,.2,-.6),(.35,.3,.35),9,None,.6,.5);[ball((2.15*sin(a),.06,2.15*cos(a)),.12,'trim',5,3,(.12,.3,.1),(1.5,.5,1.2)) for a in(1.3,2.7,4.4,4.9,5.9)]
+    LIGHTS.append([0,1.2,.6,'#ff4a38',3.4,1.0])
+    deliver('old_well',[[0,0,3.5,3.5]],[0,2.9],{'pat':(4,{('claw','rotation'):lambda t:(.05*sin(tau*t),.08*sin(tau*t+1),.04*sin(tau*2*t))},8,True)},dict(hidden=['lid_off','deep','sash','claw']),ao=1.,rays=22,max_lights=3)

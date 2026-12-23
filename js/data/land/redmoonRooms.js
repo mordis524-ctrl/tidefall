@@ -12,6 +12,7 @@ export const ROOMS = [
   { id: 'fairChance', piece: 'merry_house', name: 'The Fair Chance', door: AT.dicePier },
   { id: 'local13', piece: 'local13_hall', name: 'Local 13', door: AT.bumpDoor, when: { not: { quest: ['redmoon.thirdFromTheLeft', 'new'] } }, closed: 'No heroes without an appointment' },
   { id: 'mendery', piece: 'mendery', name: 'The Mendery', door: AT.mendery },
+  { id: 'underBell', piece: 'knot_cave', name: 'Under the Bell', door: AT.shaft, when: { any: ['shaft', 'foreman', 'tell', 'wedge', 'done'].map(s => ({ quest: ['redmoon.knot', s] })), not: { any: ['start', 'well', 'hitch', 'loop'].map(s => ({ quest: ['redmoon.sayWhen', s] })) } } },
 ];
 // The dungeon under the market: rooms that lead into each other (js/dungeons/checkroom.js). Only the first one has a door to the land.
 const CHECK = { counter: 'The Counter', small: 'Small Items', porch: 'Between Two Gates', heavy: 'Heavy Goods', animals: 'Live Animals', longTerm: 'Long-Term', underT: 'Under T', hoist: 'The Big Hoist', nook1: 'Umbrellas, Lost Twice', nook2: 'The Piano Bar' };

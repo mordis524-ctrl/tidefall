@@ -16,6 +16,7 @@ export const AT={
   sill:[89.1,130.6],     // Mrs. Sill, between her table and the door
   // the tide line, step sixty-one
   tideLine:[0,70.6],
+  supper:[1.7,68.7],      // your place at the long table, just east of it (the table: js/data/land/redmoonDress.js)
   // Awning Market
   haul:[-6,63.4],         // where the red rope runs along the wall
   lemonCart:[8,58.4],     // Bet Lowe, behind her stall
@@ -34,15 +35,15 @@ export const AT={
   farWall:[55.5,-5.5],
   // Bell Court
   gate:[3,-30],
-  carving:[21.5,-49.6],       // the wall with the night of the flood
+  carving:[24.5,-50.2],       // the wall with the night of the flood
   bell:[0,-47.6],         // under the bell tower
   // Main 2: the lights
   landing:[52,95],        // Sergeant Thole's rowboat
   breakwater:[58.5,115],  // Hazel, with a lamp boat under her arm
   thrupps:[24,49.8],      // Thrupp's shop, on the market
   // Main 3: the knot
-  yard:[-78,-14],         // Marl's cutting yard, west of the city
-  shaft:[-11,-44],        // the old well beside the bell tower
+  yard:[-83.2,-15.2],     // Marl's cutting yard, west of the city
+  shaft:[-14.4,-41.3],    // south of the old well beside the bell tower. The way down (room underBell)
   // the Evening Class
   lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
   classStep:[-15.4,16],   // the step outside it
@@ -68,8 +69,8 @@ export const AT={
   quietPasture:[-70,-130], // the edge of the Shepherd's pasture
   baldTor:[72,-146.5],    // the highest point: both ends of the rope
   // Main 5 to 8
-  forge:[90,78],          // Jo Tarrow, in the dry riverbed
-  sidewaysHouse:[97,83],  // the first Bellwarden's house, on its side
+  forge:[82.6,86.5],      // Jo Tarrow, in the dry riverbed
+  sidewaysHouse:[87.6,79.9],  // the first Bellwarden's house, on its side
   marketSquare:[5,57.5],  // by the fountain
   cut:[7.4,33.2],         // the frayed place, by the guard post on Upper Row
   courtRing:[0,-41],      // the middle of the Bell Court: the Hitch

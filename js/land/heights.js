@@ -124,7 +124,11 @@ export function bakeHeights(land) {
     return (A[k] * (1 - f) + A[k + 1] * f) * (1 - g) + (A[k + nx] * (1 - f) + A[k + nx + 1] * f) * g;
   }
   const rooms = land.rooms || null, far = rooms ? x1 + 40 : Infinity;      // the insides stand past the edge (js/land/spaces.js)
-  const groundAt = (x, z) => x > far ? rooms.ground(x, z) : sample(ground, x, z), clearAt = (x, z) => x > far ? rooms.clear(x, z) : sample(clear, x, z);
+  const groundAt = (x, z) => x > far ? rooms.ground(x, z) : sample(ground, x, z);
+  // things that stand in the way only for some heroes, or only later (js/land/changes.js): block('table', [{x,z,w,d,yaw}]) and block('table', null)
+  const later = new Map(); let extra = [];
+  const block = (name, boxes) => { if (boxes) later.set(name, boxes); else later.delete(name); extra = [...later.values()].flat(); };
+  const clearAt = (x, z) => { if (x > far) return rooms.clear(x, z); let c = sample(clear, x, z); for (const b of extra) if (Math.abs(x - b.x) + Math.abs(z - b.z) < b.w + b.d + 4) c = Math.min(c, boxDist(x, z, b) - .1); return c; };
   const bridgeAt = (x, z) => { if (x > far) return null; for (const b of bridges) if (hits(b.box, x, z) && b.has(x, z)) return b; return null; };
   const deckAt = (x, z) => { const b = bridgeAt(x, z); return b && Math.abs(b.at(x, z).off) <= b.w / 2 + .2 ? b.height(x, z) : null; };
   const heightAt = (x, z, under = false) => under ? groundAt(x, z) : deckAt(x, z) ?? groundAt(x, z);
@@ -183,7 +187,7 @@ export function bakeHeights(land) {
       const m = Math.min(want - c, .6); p.x += gx / l * m; p.z += gz / l * m;
     }
   }
-  return { land, step, x0, z0, nx, nz, ground, clear, owner, built, bridges, wild, groundAt, clearAt, deckAt, heightAt, bridgeAt, follow, walk, push };
+  return { land, step, x0, z0, nx, nz, ground, clear, owner, built, bridges, wild, groundAt, clearAt, block, deckAt, heightAt, bridgeAt, follow, walk, push };
 }
 
 // Wild ground is a mesh of triangles with a corner every `s` meters. The rules read the same triangles that are drawn.

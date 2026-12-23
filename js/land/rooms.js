@@ -85,7 +85,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
     play(id, clip) { const a = rooms.get(id)?.clips[clip]; if (!a) return false; a.reset().play(); return true; },
     // something to do in a room: { at: [x, z], name: 'Play Nine Lamps', run() }
     offer(room, o) { offers.push({ room, ...o }); }, set focus(f) { focus = f; }, get focus() { return focus; },
-    frame(dt) { here?.mixer?.update(dt); },                 // every drawn frame, also while the game holds its breath
+    frame(dt) { here?.mixer?.update(dt); const v = here?.info?.veil; if (v && here.root) { const on = player.position.z - here.z > v.north || Math.abs(player.position.x - here.x) > v.wide; for (const n of v.nodes) { const o = here.root.getObjectByName(n); if (o) o.visible = on && !here.gone?.has(n); } } },                 // every drawn frame, also while the game holds its breath
     // busy = a talk or a fight: nobody is asked about doors then
     update(dt, busy) {
       if (first && G.running && G.hero) { const id = first; first = null; if (rooms.get(id)?.start) { rooms.get(id).start(); return; } go(rooms.has(id) ? id : null); return; }

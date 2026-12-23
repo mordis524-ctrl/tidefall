@@ -68,6 +68,7 @@ export function dress(L) {
     }
   }
   put('brass_line', -1, 69.35, { y: 7.02, s: 1.02, ghost: true });
+  put('long_table', -1, 69.35, { y: 7, late: true });            // supper, main 6: across the line, half of it down the steps. late = only there once the story says so (redmoonChanges.js)
 
   L.rope.forEach((p, i) => { const q = L.rope[Math.min(L.rope.length - 1, i + 1)], o = L.rope[Math.max(0, i - 1)]; put('rope_post', p.x, p.z, { yaw: Math.atan2(-(q.z - o.z), q.x - o.x), ghost: true }); });
   // the lamps of the dead: small boats, all pointing out to sea
@@ -113,10 +114,11 @@ export function dress(L) {
   for (const [x, z, a] of [[18.4, -17.4, .6], [29.6, -17.2, -.6], [-29.6, -4, 1.2], [-18.6, -4.2, -1.2], [44, -3, .1], [-45.6, -10, 0]]) put('bench', x, z, { yaw: a }); for (const [x, z] of [[-7, -12.6], [7, -12.6], [12, -5.4], [36.4, -8.4], [-13, 1.6], [-32, .6], [49, -4.6], [-49, -5.4]]) put('planter', x, z);
 
   // ---------- Bell Court ----------
+  put('carving', 23, -53.4, { c: { stone: 'honey' } }); put('old_well', -14.4, -44.2, { yaw: -.75, c: { stone: 'honey' } });      // the night of the flood in stone; the well the moon's rope goes down into
   for (const id of ['palace_center', 'palace_west', 'palace_east', 'palace_steps']) put(id, 0, -80, { y: 30, ghost: true, c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' }, moves: id === 'palace_center' });
   put('bell_tower', 0, -58, { y: 30, ghost: true, moves: true, c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' } });
-  for (const [x, z, t] of [[-6.6, -31.6, 0], [6.6, -31.6, Math.PI], [-12, -47.6, 0], [12, -47.6, Math.PI], [-30, -36, 0], [28, -48.6, Math.PI], [-31, -56, 0], [-13.4, -70, 0], [13.4, -70, Math.PI], [-31, -84, 0], [31, -84, Math.PI]]) put('street_lamp', x, z, { yaw: t });
-  for (const [x, z, a] of [[-14.6, -34, 0], [15, -33.6, 0], [-27, -48, 1.57], [-20, -72, .4], [21, -72, -.4]]) put('bench', x, z, { yaw: a }); for (const [x, z] of [[-10, -32], [10, -32], [-18, -54], [18, -54], [-22, -64], [22, -64], [-34, -78], [34, -78]]) put('planter', x, z);
+  for (const [x, z, t] of [[-6.6, -31.6, 0], [6.6, -31.6, Math.PI], [-12, -47.6, 0], [12, -47.6, Math.PI], [-30, -36, 0], [-31, -56, 0], [-13.4, -70, 0], [13.4, -70, Math.PI], [-31, -84, 0], [31, -84, Math.PI]]) put('street_lamp', x, z, { yaw: t });
+  for (const [x, z, a] of [[-14.6, -34, 0], [15, -33.6, 0], [-27, -48, 1.57], [-20, -72, .4], [21, -72, -.4]]) put('bench', x, z, { yaw: a }); for (const [x, z] of [[-10, -32], [10, -32], [-18, -54], [-22, -64], [22, -64], [-34, -78], [34, -78]]) put('planter', x, z);
 
   // ---------- trees, stones: the round things of the land ----------
   for (const o of L.solids) {
@@ -138,7 +140,9 @@ export function dress(L) {
   // ---------- along the wild roads ----------
   for (const [x, z, a] of [[-28.6, -117, .3], [149.6, -80, -.4], [-116.4, 91.4, .2], [130.4, 57, -.2], [-131, -74, .4], [88, -101.4, .1]]) put('wayshrine', x, z, { yaw: a });
   for (const [x, z, a, s] of [[-8, -158, .5, 1.1], [160, -26, -.4, 1], [-150, -112, .2, 1.05], [112, -172, -.3, 1.1]]) put('ruined_arch', x, z, { yaw: a, s });
-  put('aqueduct_broken', 96, 70, { yaw: .12, up: -.2 });
+  put('aqueduct_broken', 97.4, 67, { yaw: .12, up: -.2 });
+  // main 5: Jo Tarrow's forge in the dry riverbed, and the first Bellwarden's house, as the flood put it down. main 3: Marl's yard
+  put('forge', 83, 85, { c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' } }); put('house_on_its_side', 89, 75.3, { c: { roof: 'rosewine', cloth: 'wine', stone: 'cream' } }); put('marls_yard', -82, -17.1, { c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' } });
   // ---------- the aqueduct you walk on ----------
   const B = L.bridges.find(b => b.id === 'aqueduct'), n = 6, W = (B.b[0] - B.a[0]) / n;
   for (let i = 0; i < n; i++) put('aqueduct_span', B.a[0] + W * (i + .5), B.a[1] - .435, { y: B.ha - 16, s: [W / 12, 1, 1], ghost: true, soft: 'aqueduct', c: { stone: 'honey' } });

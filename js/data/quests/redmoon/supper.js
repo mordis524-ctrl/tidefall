@@ -10,10 +10,10 @@ export const QUEST={
   needs:{quest:['redmoon.holdUntil','done']},
   steps:{
     start:{note:'Bet Lowe is counting chairs.',at:'bet',talk:'sup.bet',next:'table'},
-    table:{note:'Come to supper, at step sixty-one.',at:AT.tideLine,talk:'sup.table',next:'cut'},
+    table:{note:'Come to supper, at step sixty-one.',at:AT.supper,talk:'sup.table',next:'cut'},
     cut:{note:'Somebody has cut a strand of the rope. It happened up on Upper Row, by the guard post.',at:AT.cut,talk:'sup.cut',next:'boat'},
     boat:{note:'There was one empty chair at that table. Try the ugly rowboat by the breakwater.',at:'thole',talk:'sup.boat',next:'back'},
-    back:{note:'Go back to the table. They’re all still sitting there.',at:AT.tideLine,talk:'sup.back',
+    back:{note:'Go back to the table. They’re all still sitting there.',at:AT.supper,talk:'sup.back',
       next:[{when:stood,to:'stood'},{when:cover,to:'covered'},{to:'named'}]}
   },
   end:{
