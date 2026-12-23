@@ -27,7 +27,7 @@ export function playMap(game) {
   const say = t => { game.toast(t); if (coop.on) coop.tell('room', 'say', t); };
   // a point both can walk to near (x, z), off every solid thing
   const hooks = {
-    follows: () => !!coop.guest, heroPos: () => player.position, time: () => G.t,
+    follows: () => !!coop.guest, busy: () => st.dead || game.bossScene.active, heroPos: () => player.position, time: () => G.t,
     party: () => coop.on ? coop.heroes() : st.dead ? [] : [{ x: player.position.x, z: player.position.z, me: true }],
     hold: () => coop.on && coop.hold(), waiting: (...a) => { if (coop.on) coop.waiting(...a); }, tell: (...a) => { if (coop.host) coop.tell('room', ...a); }, say,
     kept: () => [...new Set([...book().open, ...(visit2 ? map.paths.filter(p => p.keep).map(p => p.id) : [])])], keep(id) { const b = book(); if (!b.open.includes(id)) { b.open.push(id); G.saveSoon = true; } },

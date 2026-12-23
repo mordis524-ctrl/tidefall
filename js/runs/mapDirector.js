@@ -13,7 +13,7 @@ function mulberry(a) { a >>>= 0; return () => { a = (a + 0x6D2B79F5) | 0; let t 
 export function createMapDirector({ map, layout, hooks, looks, colliders, rng, seed, makeRules }) {
   const { rooms, paths, gates, by } = layout, shown = layout.shown, say = map.say || {}, hyp = Math.hypot, copy = o => JSON.parse(JSON.stringify(o));
   const party = () => hooks.party(), me = () => hooks.heroPos(), host = () => !hooks.follows();
-  let S = null, last = null, live = false, lastGood = null, wait = 0, wave = -1, queue = [], spawnT = 0, waves = [], groups = [], bossT = -1, told = '', named = -1, nameT = 0, gateOpen = [], lostT = new Map(), heroRoom = 0, farT = 0;
+  let S = null, last = null, live = false, lastGood = null, wait = 0, wave = -1, queue = [], spawnT = 0, waves = [], groups = [], bossT = -1, told = '', named = -1, nameT = 0, gateOpen = [], lostT = new Map(), heroRoom = 0, farT = 0, outT = 0;
   const parentOf = i => rooms[i].def.parent ? by[rooms[i].def.parent].i : i;
   const tide = map.tide ? createTide(map.tide, layout.floorAt, (x, z) => { const r = layout.roomAt(x, z); return r?.def.dry ? rules.level?.(r, x, z) ?? -9 : null; }) : null;
   const G = { get S() { return S; }, map, layout, party, me, hooks, looks, tide, colliders, host, say, by, last: () => end,
@@ -132,8 +132,12 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
       const near = hyp(h.x - g.x, h.z - g.z); if (near > (g.path.def.opens === 'final' ? 4.2 : 3)) continue; const side = layout.sideOf(h.x, h.z); if (g.path.def.opens !== 'final' && side !== g.path.to) continue;
       nameT = 6; hooks.toast(g.path.def.opens === 'final' ? say.shut : say.far); if (g.path.def.opens === 'final') hooks.sfx('lampOut'); break;
     }
+    // a room's gates shut and this hero is on the wrong side of them (pulled along, thrown back): bring them in before the fight waits forever
+    const act = S.st.indexOf('active'), out = act >= 0 && r?.i !== act && !coming && !hooks.busy?.() && shutFrom(act); outT = out ? outT + dt : 0;
+    if (outT > 2) { outT = 0; const w = paths.find(p => p.to === act && p.gate != null) || paths.find(p => p.to === act), q = w.at(Math.min(w.length, w.sb + 2)); lastGood = null; hooks.teleport(q.x, q.z, Math.atan2(q.ux, q.uz)); }
     rules.frame?.(dt, t, S);
   }
+  const shutFrom = i => { const h = me(), a = layout.sideOf(h.x, h.z); return a >= 0 && a !== i && !layout.reach(a, passable).has(i); };
 
   // ---------- holding heroes ----------
   // A closed gate can't be passed by a roll, a jump or a blink: you stay in the part of the map you can walk to.

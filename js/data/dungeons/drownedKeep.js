@@ -77,7 +77,7 @@ export const KEEP_MAP = {
   // ---------- the tide ----------
   // levels = water height; a hero on ground lower than the water by `wades` or more is slower. It starts when somebody reaches `from`,
   // and stands still (low) in the rooms in `still`.
-  tide: { low: -.75, high: .34, seconds: { low: 30, warn: 4, high: 18 }, moves: 3, wades: .12, slow: .75, from: 'toll', still: ['table', 'chapel'], tells: 3 },   // tells = how often it is said in words
+  tide: { low: -.75, high: .34, seconds: { low: 30, warn: 4, high: 18 }, moves: 3, wades: .12, slow: .75, from: 'toll', still: ['table', 'chapel', 'end'], tells: 3 },   // tells = how often it is said in words
   lock: { full: .4, empty: -.5, moves: 1.4, turn: .7, rest: 4, reach: 1.9, wash: { every: .8, share: .16 } },
   ropes: { count: 11, right: 3, ring: 9.3, reach: 1.15, pull: .45, climbs: 40, top: .62, hint: 80, order: 5 },
   coat: { at: [-10.6, 4.4], reach: 1.3, seconds: 1.6, dye: 'tollTeal', wake: 3 },
