@@ -1,6 +1,7 @@
 // Boss arrival, the old generic boss moves, danger circles, tides, boss death and reset.
+import { createBossClip } from '../share/clip.js';
 import { firstBoss } from '../save.js';
-import { $, rng, scene } from '../core.js';
+import { $, rng, scene, renderer } from '../core.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
 import { BOSS_KITS } from '../data/bossKits.js';
@@ -62,7 +63,8 @@ export function bossThink(e,d,dx,dz,p,dt){const pp=player.position;const frac=e.
   if(d>e.def.reach*.9){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;return true;}
   return false;}
 function summonCrew(e,n){for(let i=0;i<n;i++){const a=i/n*Math.PI*2;{const sp=safeSpot(e.g.position.x+Math.cos(a)*3,e.g.position.z+Math.sin(a)*3,0,0);makeEnemy((e.def.crew||['sailor','archer'])[rng()<.25?1:0],sp[0],sp[1]);}}}
-export function updBossSys(dt){const pp=player.position;for(const b of Object.values(BRAINS))b.update(dt);lamps.update(G.boss);
+export const bossClip=createBossClip(renderer.domElement,{toast:t=>toast(t),sfx});   // CLIP: save the fight as a video
+export function updBossSys(dt){bossClip.watch(G.boss);const pp=player.position;for(const b of Object.values(BRAINS))b.update(dt);lamps.update(G.boss);
   for(const tl of teles){tl.t+=dt;const k=Math.min(1,tl.t/tl.time);tl.fill.scale.setScalar(tl.r*k);tl.fill.material.opacity=.18+.25*k;tl.edge.material.opacity=.6+.4*Math.sin(G.t*25);}
   for(let i=tides.length-1;i>=0;i--){const w=tides[i];
     if(w.delay>0){w.delay-=dt;w.m.material.opacity=.15+.15*Math.sin(G.t*20);continue;}
@@ -81,7 +83,7 @@ export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,
   G.toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
   for(const a of arrows)scene.remove(a.m);arrows.length=0;
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
-  G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
+  bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
   setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button

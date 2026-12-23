@@ -2,6 +2,7 @@
 // The game (js/main.js) passes in hooks; menus never touch game state directly.
 import { listHeroes, lastHero, newHero, saveHero, deleteHero, exportSaves, importSaves, MAX_HEROES } from './save.js';
 import { getVolume, setVolume, sfx } from './audio.js';
+import { setVoiceLevel, speak, voiceLevel } from './talk/mumble.js';
 import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.js';
 import { HAIR_COLORS } from './heroModel.js';
 import { DYES, STARTING_DYES } from './data/dyes.js';
@@ -201,6 +202,9 @@ export function initMenus(h) {
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coin'));
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });
+  $('voiR').value = Math.round(voiceLevel() * 100); $('voiV').textContent = $('voiR').value + '%';
+  $('voiR').addEventListener('input', e => { setVoiceLevel(e.target.value / 100); $('voiV').textContent = e.target.value + '%'; });
+  $('voiR').addEventListener('change', () => speak('Hello there!', 'nim'));
   click('musMute', () => { setMusicOn(!isMusicOn()); $('musMute').setAttribute('aria-pressed',isMusicOn()); $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off'; });
   click('setBack', onEsc);
   click('cfNo', onEsc);

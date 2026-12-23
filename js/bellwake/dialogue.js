@@ -1,4 +1,5 @@
 import {paint as p} from '../zones/bellwake.js';
+import {hush,speak} from '../talk/mumble.js';
 
 export function dialogue(quest){
   const box=document.createElement('section');
@@ -9,15 +10,21 @@ export function dialogue(quest){
     box-shadow:0 8px 20px ${p.ink}66;font:16px/1.32 Georgia,serif;color:${p.ink};pointer-events:auto`;
   for(const type of ['pointerdown','mousedown','click'])box.addEventListener(type,e=>e.stopPropagation());
   document.body.append(box);
-  let last='';
+  let last='',talk=null;
+  // a click on the box shows the whole line at once
+  box.addEventListener('click',()=>{if(talk&&!talk.done)talk.skip();});
   return ()=>{
     const text=quest.lines(),key=text?.join('|');
     if(key===last)return;
-    last=key;box.hidden=!text;box.replaceChildren();if(!text)return;
-    const [title,line,actions]=text;
+    last=key;talk=null;hush();box.hidden=!text;box.replaceChildren();if(!text)return;
+    const [title,line,actions,voice]=text;   // voice = who is speaking (js/data/voices.js); none = paper and signs
     const name=document.createElement('strong');name.textContent=title;box.append(name);
     if(line){
-      const prose=document.createElement('div');prose.style.margin='6px 0';prose.textContent=line;box.append(prose);
+      const prose=document.createElement('div');prose.style.margin='6px 0';
+      // The words appear as they are said. The hidden rest is already there, so the box never changes its size.
+      const said=document.createElement('span'),rest=document.createElement('span');rest.style.opacity=0;rest.setAttribute('aria-hidden','true');prose.setAttribute('aria-label',line);
+      said.textContent='';rest.textContent=line;prose.append(said,rest);box.append(prose);
+      talk=speak(line,voice??'letter',{onLetters:n=>{said.textContent=line.slice(0,n);rest.textContent=line.slice(n);}});
     }
     for(const [label,id] of actions){
       const btn=document.createElement('button');btn.textContent=label;
