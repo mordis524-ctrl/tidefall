@@ -127,6 +127,10 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Goal, in his words:** with a good build, good research and good gear you can "curb stomp the whole entire game", and that's what people love about these games.
   - Today (js/data/scaling.js, BOSS_OVER): dungeon bosses get +6% health and +2% damage per level the hero is over them, and it stops at 10 levels. Burn and poison hit bosses at full strength (js/stones/stoneCombat.js).
   - Claude's suggestions, not decided: elites and rares no resistance, mini-bosses a little (about 15%), final bosses more (about 30%). Each boss also resists one kind of damage more and is weak to another, so learning him pays off. Never immune. Scale to level only, never to gear. Count resistance and extra health together, so bosses don't turn into sponges.
+- **Decided: a mini-boss fight lasts 60 to 90 seconds on Normal** for a good player at the right level (final bosses stay at 2 to 3 minutes). Not by adding health alone: it comes with his heavier attacks and attack strings.
+- **Decided, his idea: in co-op, each player sees the scene for their own answer.** Two friends can watch two different cutscenes at the same time. After it, the world on screen is the host's, and each hero keeps their own answer for their own world. This replaces "the host's answer happens on screen" in research topic 7.
+  - If it turns out not to work well, the fallback is the host's scene for everyone, with each hero still keeping their own answer.
+  - Claude's suggestions, not decided: whoever finishes first waits for the other, then both come back together. Nobody can be hurt during the scenes. A short line on the way back says what the host's world looks like. If a choice leads to a fight or to a different place, the host's answer decides that part.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
