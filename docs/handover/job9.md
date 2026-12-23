@@ -1,3 +1,5 @@
+STAGE 1 READY: the gray Drowned Keep, commit STAGEID (COOP.build stays 7)
+
 # Job 9 handover: dungeons as real maps (Dec 23)
 Branch `job9-maps`. The Drowned Keep is playable from start to end on a test link. Ember Depths and Ice Caverns are not started. No blind score yet.
 
@@ -44,10 +46,11 @@ Small hooks in old files: world, main, travel, elites (`quiet`), coop/lobby, dat
 6. `COOP.build` is 7. `node tools/coop/map.mjs --talk` passes: two players through the whole map, the friend closes the page in room 5 and comes back, both fall in the Lock and stand at its door again, the friend is raised in the Ropes room, both browsers agree on everything every second.
 7. Nothing changed without `&map`: three old runs, two seeds each, against main: same rooms and floors, same draw calls, same pictures (the one difference was a sword that was still loading). tools/check-runs.mjs is fine.
 
-**Next, in this order**
-1. tools/coop/rules.mjs and looks.mjs (waiting in the queue).
-2. An old save and WASD (the save half passed). Bots are done: walk (494 legs, one gives up in the nook beside the low stones on the east side of the courtyard, which is open to the west, so nobody can be stuck there), Mage 5:21 and Ranger 4:39 without a death, Warrior 7:07 with two, later visit 4:08.
-3. What a helper needs to know for Ember Depths and Ice Caverns.
+**Stage 1, checked after main was merged in (Dec 23, 11:40)**
+8. `tools/coop/rules.mjs`, `tools/coop/looks.mjs` and `tools/coop/map.mjs` pass, no page errors.
+9. WASD (`&wasd`): every way walked with keys in both directions (28 legs, none stuck, never off the floor), nine closed gates pushed against for 3 seconds, all held. An old save was tried by the helper before (passed).
+10. Without `&map`: one run in each of the three dungeons against main 16e12430: same rooms and gates, same draw calls and triangles. tools/check-runs.mjs is fine.
+11. Bots: 494 legs, one gives up in the nook beside the low stones on the east side of the courtyard (open to the west, so nobody can be stuck there). Mage 5:21 and Ranger 4:39 without a death, Warrior 7:07 with two, later visit 4:08.
 
 ## Decisions
 - The Captain's Table is the old courtyard at 0, 0, because his fight is built for that spot.
