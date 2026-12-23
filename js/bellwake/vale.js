@@ -64,10 +64,6 @@ const lily=carve(o=>{
 const byGate=(x,z)=>DOORS.some(d=>dist(x,z,d.at)<9);
 // One more door (switch `vesperlock`). Off = the forest grows as before.
 const clearing=(x,z,r)=>NEW.vesperlock&&Math.hypot(x-GATE.arena.x,z-GATE.arena.z)<r;
-const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
-  const [x,z]=along(r,t),[a,b]=along(r,t+.01),f=3.22*(i%2?1:-1)/Math.hypot(a-x,b-z);
-  return [x+(b-z)*f,z-(a-x)*f];
-}));
 const flora=new Map(),crowns=new Set();
 function palette(key){
   if(!flora.has(key)){
