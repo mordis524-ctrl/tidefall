@@ -28,6 +28,7 @@ export const NEW = {
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
   // places
+  petalWindow: true,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: false,     // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). OFF: scored 8.7, the rule is 9. See them with &new=groveTree
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
