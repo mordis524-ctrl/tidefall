@@ -17,7 +17,7 @@ import { loadout } from '../skills.js';
 import { resetStreak } from '../comboRules.js';
 import { MAX_LEVEL, convertXp } from '../scaling.js';
 import { skillIconUrl } from '../data/skillTree.js';
-import { G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, elites, enemies, engine, 
+import { bossChest, G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, elites, enemies, engine, 
   gLoot, looks, marks, minions, player, pots, rares, removeGround, renderInv, resetBoss, settleGear, souls, st, stones, 
   toast, toggleInv, treeCombat, clearUltimate, updPots } from './index.js';
 

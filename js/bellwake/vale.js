@@ -258,7 +258,7 @@ export function createVale(env){
   // Leave room for both the lantern and the crest as the road reaches an arch.
   function approach(){
     const {x,z}=player.position;
-    for(const {at} of DOORS){
+    for(const {at} of gate&&env.boss()?.type!=='vesperlock'?[...DOORS,{at:GATE.door}]:DOORS){
       const d=dist(x,z,at);
       if(d<17)return 1-T.MathUtils.smoothstep(d,7,17);
     }

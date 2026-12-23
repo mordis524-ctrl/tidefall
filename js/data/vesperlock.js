@@ -14,7 +14,7 @@ export const VESPER_PLACE = {
   start: 1.5,                              // he comes this far out of the arch when he wakes
   chest: [64, -57],
   // three pairs of prints, from the farthest (smallest) to the sill. at = metres in front of the door, side = to the side, size = metres long, turn = radians
-  prints: [{ at: 9.6, side: -1.7, size: .40, turn: .30 }, { at: 7, side: -.75, size: .49, turn: .16 }, { at: 4.4, side: -.1, size: .58, turn: .03 }],
+  prints: [{ at: 9.6, side: -1.7, size: .62, turn: .30 }, { at: 7, side: -.75, size: .76, turn: .16 }, { at: 4.4, side: -.1, size: .90, turn: .03 }],
   step: 1.05,                              // this close to a pair counts as walking over it
   sill: 2.75,                              // this close to the shut door wakes him once all three are lit
   forget: 34,                              // go this far away and the prints go dark again
