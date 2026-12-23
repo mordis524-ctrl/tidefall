@@ -3,7 +3,8 @@ import {AT} from '../quests/redmoon/places.js';
 const by=(p,x,z)=>[p[0]+x,p[1]+z];   // beside a spot, so people move along when it does
 const pick=(id,a)=>({picked:[id,a]}),end=(id,out='done')=>({quest:[id,out]});
 const LIGHTS='redmoon.lights',KNOT='redmoon.knot';
-export const MORE=[
+import {GUILDFOLK} from './redmoonGuilds.js';
+export const MORE=[...GUILDFOLK,
   {id:'hazel',name:'Hazel Thrupp',job:'Thrupp’s: we sell what you need',at:AT.breakwater,face:.2,look:{model:'heroF',hair:'#4a2f24',dye:{main:'teal',trim:'snow',metal:'sunGold'},scale:1.14,prop:'lampBoat'},
     spots:[{when:end(LIGHTS,'shop'),at:by(AT.thrupps,2,.6)},{when:end(LIGHTS,'rope'),at:by(AT.thrupps,2,.6)},{when:end(LIGHTS,'answer'),at:by(AT.thrupps,2,.6)},{when:end(LIGHTS),at:by(AT.thrupps,2,.6)}],
     voice:{pitch:232,sway:.2,pace:8.6,size:.98,breath:.1,buzz:'round',bounce:.1},lines:[

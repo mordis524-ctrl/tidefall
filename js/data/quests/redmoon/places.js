@@ -74,6 +74,16 @@ export const AT={
   gardenWalk:[-1,-10],    // three spots on the way down, beside the street
   rowWalk:[8,34.6],
   quayWalk:[41.6,91.6],
+  // the guilds, second and third quests
+  bertaDoor:[30,31],      // Berta Lunn, Upper Row
+  bakery:[40,31],         // Abel Pinder
+  hugoBed:[25,31.6],      // Hugo Penn's house, until there is an inside
+  luskDoor:[49,31.6],     // Sim and Dora Lusk
+  doorstep:[-46,32],      // Edda and Joss
+  backRoom:[-26,60],      // the door nobody notices, behind Tansy's stall
+  beam:[-24.4,15.4],      // under the main beam of the Late Room
+  marketGate:[-55,58],    // where a sheet jumps out at people
+  alley:[-41,57],         // the alley with the rumor in it
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };
