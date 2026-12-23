@@ -133,7 +133,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       if(!film&&!views.far){quests.camera(cam);const f=quests.focus;if(f)seen.value.set(f.x,f.y-1.2,f.z);}cam.updateMatrixWorld();
       quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
-      posed(player,duels.kneeling?'kneel':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null,dt);
+      const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':seat?'sit':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null,dt,seat);
     },
     clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),

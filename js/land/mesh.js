@@ -96,10 +96,11 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
     }
   }
   // ---- terraces ----
-  for (const t of land.terraces || []) {
-    pave(t.skin); const shape = t.poly.map(p => new THREE.Vector2(p[0], p[1]));
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(shape, [])) lay(...[a, b, c].map(k => [t.poly[k][0], t.h, t.poly[k][1]]));
-    const edge = stepsAlong(t.poly, 1, true), turn = THREE.ShapeUtils.area(shape) > 0 ? 1 : -1;
+  for (const t of land.terraces || []) {      // show: what is drawn when that isn't the same as where one walks (a model brings its own ground), false = nothing
+    if (t.show === false) continue; const poly = t.show || t.poly;
+    pave(t.skin); const shape = poly.map(p => new THREE.Vector2(p[0], p[1]));
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(shape, [])) lay(...[a, b, c].map(k => [poly[k][0], t.h, poly[k][1]]));
+    const edge = stepsAlong(poly, 1, true), turn = THREE.ShapeUtils.area(shape) > 0 ? 1 : -1;
     side(edge.map(p => [p[0], p[1], t.h]), turn, t, true);
   }
   // ---- stairs, ramps and paths that climb ----

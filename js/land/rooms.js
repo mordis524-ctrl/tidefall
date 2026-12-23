@@ -104,7 +104,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
     sway(p) {
       if (!here) return; const { x, z } = player.position;
       if (focus) { const k = focus.near; p.set(focus.x + (p.x - x) * k + (focus.side ?? 2.1), p.y * k, focus.z + (p.z - z) * k); return; }     // sitting at a table: closer, and to the left of the panel
-      p.x += (here.x - x) * .5; p.z += (here.z + .6 - z) * (here.lean && z < here.z ? here.lean : .42); },
+      p.x += (here.x - x) * .5; p.z += Math.max(-2.4, (here.z + .6 - z) * (here.lean && z < here.z ? here.lean : .42)); },      // never so far that he stands behind his own skill bar
     // where to walk when the goal is on the other side of a door
     toward([gx, gz]) { const g = spaces.at(gx, gz), h = spaces.at(player.position.x, player.position.z); return g?.id === h?.id ? [gx, gz] : h?.dungeon ? [player.position.x, player.position.z] : h ? rooms.get(h.id).inner : g.door || rooms.get('check.counter').door; },
     reset() { shade.classList.remove('on'); moving = false; if (here) dress(null); ask(null); focus = null; },

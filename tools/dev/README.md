@@ -15,5 +15,6 @@ They use /usr/bin/google-chrome with software drawing and serve three.js from di
 | `shot.mjs 8765 "?..." out.png 20000 1280 720 "<js>"` | one picture |
 | `loadtime.mjs` | how long the land takes to load |
 | `sheet.py` | puts many pictures on one sheet |
+| `tower/tower.mjs`, `tower/live.mjs` + `tower/do.sh` | the real game with a clock stepped by hand (a minute of play in seconds). `live.mjs "?play&zone=redmoon&room=tower&floor=6"` keeps the page open for its turn: `do.sh 01 < file.js` runs js in it, a line `//shot name` takes a picture after the lines below it. `PORT=8795` = your server |
 Inside a list: `T(seconds)` waits, `go(x,z)` moves the hero, `tfLand`, `tfMarks` and `import('/js/game/index.js')` reach the game.
 Checks to run after every merge: `for t in quests/check land/check dungeons/check games/check favors/check check-loot check-stones check-shops; do node tools/$t.mjs | tail -1; done`

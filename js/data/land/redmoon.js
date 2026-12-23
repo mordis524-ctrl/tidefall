@@ -59,9 +59,9 @@ const terraces = [
   { id: 'fishPier', h: 1, skin: 'quay', rail: 0, poly: [[-30, 94], [-20, 94], [-20, 109], [-30, 109]] },
   { id: 'breakwater', h: 1, skin: 'quay', rail: 0, poly: [[50, 94], [57, 93], [64, 104], [62, 121], [55, 121], [56, 106]] },
   // a low stone causeway from the breakwater to the island of the tower
-  { id: 'causeway', h: 1, skin: 'quay', rail: 0, poly: [[60, 108.6], [70, 111.6], [80, 113.6], [80, 119.8], [69, 118], [60, 115.4]] },
-  { id: 'towerWharf', h: 1, skin: 'quay', rail: 0, poly: [[75.4, 113], [80, 113.6], [83, 124], [90, 130], [90, 134.8], [83.6, 134.8], [78.4, 130.4], [75.4, 123]] },
-  { id: 'towerIsle', h: 1, skin: 'quay', rail: 0, poly: Array.from({ length: 28 }, (_, i) => [+(TOWER[0] + Math.sin(i / 28 * 6.2832) * 16).toFixed(2), +Math.min(134.8, TOWER[1] + Math.cos(i / 28 * 6.2832) * 16).toFixed(2)]) },
+  { id: 'causeway', h: 1, skin: 'quay', rail: 0, poly: [[60, 108.6], [70, 111.6], [80, 113.6], [80, 119.8], [69, 118], [60, 115.4]], show: [[60, 108.6], [70, 111.6], [77.9, 113.2], [77.5, 119.2], [69, 118], [60, 115.4]] },
+  { id: 'towerWharf', h: 1, skin: 'quay', rail: 0, poly: [[75.4, 113], [80, 113.6], [83, 124], [90, 130], [90, 134.8], [83.6, 134.8], [78.4, 130.4], [75.4, 123]], show: [[75.4, 113], [78, 113.4], [77.3, 118], [78.2, 123], [80.7, 127.4], [84.6, 130.7], [87.4, 131.9], [84.6, 134.6], [83.2, 134.4], [78.4, 130.4], [75.4, 123]] },      // the island's own lawn begins where the paving ends
+  { id: 'towerIsle', h: 1, skin: 'quay', rail: 0, show: false, poly: Array.from({ length: 28 }, (_, i) => [+(TOWER[0] + Math.sin(i / 28 * 6.2832) * 16).toFixed(2), +Math.min(134.8, TOWER[1] + Math.cos(i / 28 * 6.2832) * 16).toFixed(2)]) },
   { id: 'quay', name: 'Harbor Row', h: 1, skin: 'quay', rail: 0, poly: [[-61, 68], [62, 68], [61, 97], [-34.6, 97], [-34.6, 86.6], [-43.4, 86.6], [-43.4, 97], [-60, 97]] },
   { id: 'slip', h: -2.4, skin: 'quay', rail: 0, poly: [[-43.4, 86.6], [-34.6, 86.6], [-34.6, 99], [-43.4, 99]] },      // water comes in here, to the door below the tide line
   { id: 'ledge', h: 8, skin: 'garden', poly: [[60, 40], [83, 41], [83.5, 53], [78, 63], [60, 65]] },

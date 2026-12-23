@@ -40,8 +40,8 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   // ---- dirt paths ----
   for (const r of land.roads || []) if (!r.over && near(boxOf(r.pts, r.w))) way(r);
   // ---- terraces, lowest first; each one throws a soft shadow on what lies at its foot ----
-  for (const t of land.terraces || []) {
-    const b = boxOf(t.poly, 2); if (!near(b)) continue;
+  for (const q of land.terraces || []) {
+    if (q.show === false) continue; const t = q.show ? { ...q, poly: q.show } : q, b = boxOf(t.poly, 2); if (!near(b)) continue;
     shadow(() => trace(t.poly));
     g.save(); trace(t.poly); g.clip(); floor(t.skin, b, t); g.restore();
   }
