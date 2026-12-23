@@ -35,3 +35,10 @@ export const ROOM_LOOKS = {
 };
 ROOM_LOOKS.tower_b = ROOM_LOOKS.tower_a;
 ROOM_LOOKS.tower_c = room({ ...ROOM_LOOKS.tower_a, lamp:1.9, sun:{ color:'#c8d0ff', strength:1.5, softness:3 }, fill:{ sky:'#a8b4ff', ground:'#5a4a8a', strength:1.35, bounce:'#ffb880', intensity:.8 }, surface:{ main:'#5a5a9a', accent:'#c8d0ff', glow:'#8ad0ff', intensity:.16 } });
+// CHECKROOM: gold lamps in a big dusty dark that goes blue. The lamps do most of the work (`lamp`), so keep the sun low.
+const checkroom = (o) => room({ from:[-.35,.86,.42], lamp:1.9, bloom:.34,
+  sky:{ top:'#0a1026', mid:'#101a3a', horizon:'#1a2a4a', bottom:'#0a1026', sunCol:'#6a7aa0' }, fog:{ color:'#0e1630', density:.006 },
+  sun:{ color:'#ffe2b4', strength:1.25, softness:3 }, fill:{ sky:'#a8b8e0', ground:'#6a5a6a', strength:1.1, bounce:'#ffc27a', intensity:.75 },
+  grade:{ shadows:'#1e2c66', highlights:'#ffdc9a', saturation:1.04, contrast:1.06 },
+  surface:{ main:'#7a6a7a', accent:'#ffd89a', glow:'#ffcf80', intensity:.12 }, ...o });
+for (const k of ['1', '2', 'porch', '3', '4', '5', 'under_t', '6', 'nook1', 'nook2', 'sheet']) ROOM_LOOKS['checkroom_' + k] = checkroom({});

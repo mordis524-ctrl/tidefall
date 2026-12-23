@@ -17,6 +17,8 @@ import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
 import { createCover } from './cover.js';
 import { redmoonGiants } from '../boss/redmoonGiants.js';
+import { createHands } from '../dungeons/hands.js';
+import { createCheckroom } from '../dungeons/checkroom.js';
 import { createHouse } from '../games/house.js';
 import { createSnail } from '../games/snail.js';
 import { createRooms } from './rooms.js';
@@ -98,6 +100,7 @@ export function createLand(env) {
   const regionAt = ZONE.land.regionAt, views = createViews({ player, st, enemies, scene, land, lift, toast });
   const rooms = land.rooms ? createRooms({ spaces: land.rooms, lift, player, st, G: env.game.G, env, opens: r => !r.when || !!story?.knows(r.when), outside(on) { root.visible = on; if (sky) sky.root.visible = on; } }) : null;
   const house = rooms?.room('fairChance') ? createHouse({ rooms, hero: () => env.game.G.hero, save: env.save, sfx: env.sfx, toast, pause(on) { const G = env.game.G; G.paused = on; G.running = !on && !!G.hero && !st.dead; if (on) G.moving = G.held = false; } }) : null;
+  const hands = createHands({ scene, player, st, sfx: env.sfx }), checkroom = rooms?.room('check.counter') ? createCheckroom({ env: { ...env, canStand: (x, z) => H.walk(x, z, null, null, true) && H.clearAt(x, z) > .3 }, rooms, hands }) : null;
   const snail = house ? createSnail({ scene, player, owns: () => !!env.game.G.hero?.fairChance?.won.snail, near(x, z) { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, r = rooms.here ? 3 : 7, u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (H.clearAt(u, v) > .6 && Math.abs(H.groundAt(u, v) - H.groundAt(x, z)) < 1.2) return [u, v]; } return null; } }) : null;
   if (rooms) rooms.onGo = r => { if (r?.id === 'fairChance') house.dress(); };
   const camps = createCamps(env, land, H, regionAt), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
@@ -107,9 +110,9 @@ export function createLand(env) {
   const storyCam = { p: new THREE.Vector3(), q: new THREE.Quaternion(), save(c) { this.p.copy(c.position); this.q.copy(c.quaternion); }, restore(c) { c.position.copy(this.p); c.quaternion.copy(this.q); c.updateMatrixWorld(); } };
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
-    sky, bay, rope, dress, extras, rooms, house, giants, act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
+    sky, bay, rope, dress, extras, rooms, house, giants, checkroom, carry: hands, hands: (k, at) => hands.key(k, at), pace: () => hands.pace(), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
-      camps.update(dt); story?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt);
+      camps.update(dt); story?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);
@@ -136,7 +139,7 @@ export function createLand(env) {
     },
     restore(cam) { storyCam.restore(cam); views.restore(cam); }, cull() {}, pollDoors() {},
     frameScale: zoom => rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1, lookout: () => rooms?.here ? 0 : giants?.lookout() ?? 0, sway: p => rooms?.sway(p),
-    reset() { camps.reset(); views.reset(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
+    reset() { camps.reset(); views.reset(); checkroom?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
   globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;
