@@ -25,6 +25,7 @@ export function isUnlocked(id,h){
 export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
   if(heroId)p.set('travel',heroId);else p.set('play','');
+  {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }

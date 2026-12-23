@@ -88,7 +88,8 @@ const canStand = (x, z) => { const p = { x, z }; collide(p, .45); return hyp(p.x
 const given = new WeakMap();
 function potion() { let b = null, bd = 1e9; for (const q of I.pots) { const p = q.g.position, n = given.get(q) || 0, d = hyp(p.x - P().x, p.z - P().z); if (n > 40 || !canStand(p.x, p.z) || d > bd) continue; b = q; bd = d; } if (b) given.set(b, (given.get(b) || 0) + (bd > 25 ? 0 : 1)); return b?.g.position; }
 
-export function createBot(cls, skill) {
+// sees(e) = optional: which enemies it may go for (a dungeon map has enemies in every room, tools/bots/mapBot.js)
+export function createBot(cls, skill, sees = () => true) {
   const S = SKILLS[skill], ranged = RANGED(cls), seen = new Map();
   let think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
   const v = (x, z) => P().clone().set(x, 0, z);
@@ -126,7 +127,7 @@ export function createBot(cls, skill) {
     if (wiggle > 0) { wiggle -= S.think; const q = Math.random() * 6.283; walk(pp.x + Math.sin(q) * 3, pp.z + Math.cos(q) * 3); return; }
     if (now.some(h => !h.roll && !(h.arrow && h.t > .45))) { const to = escape(noted); if (to) { walk(to.x, to.z); return; } }
     // who to fight: the boss while he is open, else the closest
-    const live = enemies.filter(e => !e.dead && e.spawn >= 1), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
+    const live = enemies.filter(e => !e.dead && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
     let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
     if (G.boss && !G.boss.dead && G.boss.spawn >= 1 && G.boss.exposed > .4) foe = G.boss;
     if (!foe) { if (goal) walk(goal.x, goal.z); return; }

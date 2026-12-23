@@ -8,7 +8,7 @@ import { ZONE } from '../world.js';
 import { GLASS } from '../hud/glassTide.js';
 import { BOSS_VIEW } from '../data/glassTide.js';
 import { lookout } from '../island/lookout.js';   // ISLAND
-import { G, bossScene, editorTick, player, stage, zoom } from './index.js';
+import { G, bossScene, dungeon, editorTick, player, stage, zoom } from './index.js';
 
 // ================= post =================
 export const composer=gamePost(renderer,scene,camera,lookFor(ZONE));   // GRAPHICS
@@ -33,6 +33,7 @@ export function updateCamera(dt){
   camPos.set(player.position.x,0,player.position.z).add(camOff);
   if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
   if(GLASS){const k=bossRoom(dt);if(k>.001){camPos.addScaledVector(camOff,(BOSS_VIEW.back-1)*k);camPos.z-=BOSS_VIEW.up*k;camOff.multiplyScalar(1+(BOSS_VIEW.back-1)*k);}}
+  dungeon?.leanCamera?.(camPos,dt);   // DUNGEON MAPS: a look-out stone
   lookout(player,camPos,camOff,dt);   // ISLAND: the lighthouse against the sky
   if(!(Math.abs(camera.position.x+camera.position.y+camera.position.z)<1e6))camera.position.copy(camPos);   // a broken camera spot would stay broken forever (black world, working bars)
   camera.position.lerp(camPos,1-Math.exp(-dt*6));

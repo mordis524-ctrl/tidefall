@@ -47,7 +47,9 @@ export function layoutMap(map) {
       if (d > 0) y = Math.max(y, q.y * smooth(d / rim));
     } return y;
   }
-  const floorAt = (x, z) => { const r = roomAt(x, z); if (r) return r.y + step(r, x, z); const p = pathAt(x, z); return p ? p.heightAt(p.along(x, z)) : -2.6; };
+  // broken columns out at sea with a gunner on top: no floor to walk on, but something to stand on
+  const perches = rooms.flatMap(r => (r.def.groups || []).flat().filter(g => g.job === 'perch').flatMap(g => g.spots.map(([dx, dz]) => ({ x: r.c[0] + dx, z: r.c[1] + dz, y: .8 }))));
+  const floorAt = (x, z) => { for (const q of perches) if (Math.abs(x - q.x) < .6 && Math.abs(z - q.z) < .6) return q.y; const r = roomAt(x, z); if (r) return r.y + step(r, x, z); const p = pathAt(x, z); return p ? p.heightAt(p.along(x, z)) : -2.6; };
   const stand = (x, z) => { const r = roomAt(x, z); if (r) return !r.closed; return !!pathAt(x, z); };
   // Which room a point belongs to. On a path: the room on this side of its gate (without a gate: the nearer end).
   function sideOf(x, z) { const r = roomAt(x, z); if (r) return r.i; const p = pathAt(x, z); if (!p) return -1; const s = p.along(x, z); return s < (p.gs ?? p.length / 2) ? p.from : p.to; }
@@ -63,5 +65,5 @@ export function layoutMap(map) {
   }
   for (const r of rooms) { r.spawns = []; for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2 + .3, x = r.c[0] + Math.sin(t) * r.rx * .74, z = r.c[1] + Math.cos(t) * r.rz * .74; if (inPoly(x, z, r.poly) && polyEdgeDist(x, z, r.poly) > 1) r.spawns.push([+x.toFixed(2), +z.toFixed(2)]); } }
   const shown = rooms.filter(r => !r.secret);
-  return { map, rooms, by, paths, gates, final: gates.find(g => g.path.def.opens === 'final') || null, corridors: paths.filter(p => !p.secret).flatMap(p => p.polys), shown, roomAt, pathAt, floorAt, stand, sideOf, reach, route, entry, inPoly, polyEdgeDist };
+  return { map, perches, rooms, by, paths, gates, final: gates.find(g => g.path.def.opens === 'final') || null, corridors: paths.filter(p => !p.secret).flatMap(p => p.polys), shown, roomAt, pathAt, floorAt, stand, sideOf, reach, route, entry, inPoly, polyEdgeDist };
 }

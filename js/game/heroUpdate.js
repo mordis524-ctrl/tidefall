@@ -62,7 +62,7 @@ export function updateHero(dt){const pp=player.position;
           else{heroModel.slashColor=warSwing()?WAR_SLASH:null;const heavy=heroModel.heavyHit(st.atkCd,bigNext());/* TWO HANDS: the hit lands when the blade does */st.hit={e,t:heavy??.1,swoosh:heavy?1:0};if(!heavy)sfx('swing');}}}}}
     else if(G.moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){G.moving=G.held;dir.set(0,0,0);}else dir.divideScalar(d);}
     if(keys)dir.set(keys.x,0,keys.z);   // WASD: the keys steer, the target only gets hit
-    if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||G.kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1))*treeCombat.moveMul()*marks.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(G.moving&&!st.target)stuck.want=sp*dt;if(!stepHero(pp,pp.x+dir.x*sp*dt,pp.z+dir.z*sp*dt))G.moving=false;   // LEVEL WALLS: slides along a floor edge instead of stopping dead
+    if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||G.kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1)*(dungeon?.moveScale?.()??1)/* DUNGEON MAPS: water */)*treeCombat.moveMul()*marks.moveMul();/* SKILLTREE: Unstoppable, Momentum */if(G.moving&&!st.target)stuck.want=sp*dt;if(!stepHero(pp,pp.x+dir.x*sp*dt,pp.z+dir.z*sp*dt))G.moving=false;   // LEVEL WALLS: slides along a floor edge instead of stopping dead
       if(st.spin<=0&&!(keys&&st.target)){const ang=Math.atan2(dir.x,dir.z);let da=ang-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);}walking=true;G.walkT+=dt*9;}
     pp.y=groundY(pp.x,pp.z)+(walking&&!heroModel.ready?Math.abs(Math.cos(G.walkT))*.06:0);}
   for(const b of Object.values(BRAINS))b.constrain(pp);

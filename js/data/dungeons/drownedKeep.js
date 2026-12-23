@@ -5,6 +5,7 @@
 //   place.lock    the gates shut while its waves last. Without it enemies stand there already, in `groups`, and nobody has to fight them
 //   groups        [{ at: [dx, dz], count, mix, job: 'camp' | 'guard' | 'perch' | 'coat', spots }]     one is picked when an entry is a list
 //   waves         [version A, version B]: the run's seed picks one
+//   place.walls   how high the wall behind the room is (none = open to the sea)
 //   path.opens    what opens its gate for good: '<place id>' = that room is done, 'far' = a hero comes to it from the `from` side, 'final' = not yet
 //   path.keep     stays open on every later visit (saved on the hero)
 const sailors = { sailor: 3, skeleton: 1 }, mixed = { sailor: 2, skeleton: 2, archer: 1 };
@@ -27,24 +28,24 @@ export const KEEP_MAP = {
         // out at sea, on broken columns. Up with the water, gone with it
         { at: [0, 0], count: 4, mix: { archer: 1 }, job: 'perch', spots: [[5.5, 9.5], [5.5, -6], [-5.5, 6], [-5.5, -10.5]] }] },
     { id: 'cross', name: 'The Cross', type: 'rest', at: [-40, 44], r: [10.5, 10.5], y: .7, lump: 0, level: 2 },
-    { id: 'drying', name: 'The Drying Room', type: 'strange', at: [-4, 48], r: [14, 8], shape: 'box', y: .7, level: 3,
+    { id: 'drying', name: 'The Drying Room', type: 'strange', walls: 2.6, at: [-4, 48], r: [14, 8], shape: 'box', y: .7, level: 3,
       groups: [{ at: [0, 0], count: 3, mix: { sailor: 1 }, job: 'coat', spots: [[-3.6, -2.6], [3.2, 2.2], [7.6, -2.6]] }] },
-    { id: 'lock', name: 'The Lock', type: 'fight', at: [38, 26], r: [12, 11], shape: 'box', y: 0, level: 3, lock: true, dry: true,
+    { id: 'lock', name: 'The Lock', type: 'fight', walls: 1.4, at: [38, 26], r: [12, 11], shape: 'box', y: 0, level: 3, lock: true, dry: true,
       steps: [{ at: [0, 0], r: [2.6, 8], y: .6 }],
       waves: [[{ count: 5, mix: { sailor: 2 }, plus: { crab: 1 } }, { count: 5, mix: { sailor: 3, skeleton: 1 }, plus: { crab: 1 } }], [{ count: 5, mix: { sailor: 1, archer: 1 }, plus: { crab: 1 } }, { count: 6, mix: { sailor: 3 }, plus: { crab: 1 } }]] },
     { id: 'table', name: 'The Captain\'s Table', type: 'mini', at: [0, 0], r: [17.3, 17.3], shape: 'box', corner: .8, y: 0, level: 4, lock: true, boss: true,
       steps: [{ at: [0, -8], r: [6.6, 1.9], y: .75, rim: .7 }] },
-    { id: 'chapel', name: 'The Drowned Chapel', type: 'strange', at: [-10, -43], r: [10, 12], shape: 'box', corner: 2.5, y: -.8, level: 4, dry: true },
-    { id: 'ropes', name: 'Eleven Ropes', type: 'fight', at: [-42, -46], r: [11.5, 11.5], y: 0, lump: 0, level: 5, lock: true, dry: true,
+    { id: 'chapel', name: 'The Drowned Chapel', type: 'strange', walls: 3.4, at: [-10, -43], r: [10, 12], shape: 'box', corner: 2.5, y: -.8, level: 4, dry: true },
+    { id: 'ropes', name: 'Eleven Ropes', type: 'fight', walls: 2.4, at: [-42, -46], r: [11.5, 11.5], y: 0, lump: 0, level: 5, lock: true, dry: true,
       steps: [{ at: [0, 0], r: [3.4, 3.4], y: .75, round: true }],
       waves: [[{ count: 6, mix: mixed, elites: 1, eliteMix: { sailor: 1 } }, { count: 7, mix: mixed }, { count: 6, mix: { sailor: 2, skeleton: 1 }, elites: 1, eliteMix: { crab: 1 } }],
         [{ count: 6, mix: { skeleton: 3, archer: 1 } }, { count: 6, mix: mixed, elites: 1, eliteMix: { skeleton: 1 } }, { count: 6, mix: { sailor: 1, skeleton: 1 }, elites: 1, eliteMix: { archer: 1 } }]] },
-    { id: 'unpaid', name: 'The Unpaid Toll', type: 'treasure', at: [-70, -20], r: [7.5, 7.5], y: .7, lump: .04, level: 5, chest: [-2.4, -2.6], bossChest: [2.4, -2.6],
+    { id: 'unpaid', name: 'The Unpaid Toll', type: 'treasure', walls: 2.2, at: [-70, -20], r: [7.5, 7.5], y: .7, lump: .04, level: 5, chest: [-2.4, -2.6], bossChest: [2.4, -2.6],
       loot: { gold: [80, 120], coins: 12, stones: 2, potions: 2 } },
-    { id: 'end', name: 'The Great Door', type: 'boss', at: [-40, 9], r: [15, 15], y: .7, lump: 0, level: 6, closed: true },
+    { id: 'end', name: 'The Great Door', type: 'boss', walls: 3.6, at: [-40, 9], r: [15, 15], y: .7, lump: 0, level: 6, closed: true },
     // the secrets (always last: they are not on the map)
-    { id: 'pocket', name: 'The Air Pocket', type: 'treasure', at: [-56, 82], r: [4.8, 4.6], y: -1.4, lump: .06, level: 3, secret: true, dry: true, parent: 'causeway', chest: [-1.6, -1.6], loot: { gold: [40, 60], coins: 8, stones: 1, potions: 1 } },
-    { id: 'crypt', name: 'Under the Altar', type: 'fight', at: [-10, -72], r: [8.5, 7.5], y: -1.8, lump: .05, level: 6, lock: true, secret: true, dry: true, parent: 'chapel', chest: [0, -3.5], loot: { gold: [90, 130], coins: 12, stones: 3, potions: 1 },
+    { id: 'pocket', name: 'The Air Pocket', type: 'treasure', walls: 2.4, at: [-56, 82], r: [4.8, 4.6], y: -1.4, lump: .06, level: 3, secret: true, dry: true, parent: 'causeway', chest: [-1.6, -1.6], loot: { gold: [40, 60], coins: 8, stones: 1, potions: 1 } },
+    { id: 'crypt', name: 'Under the Altar', type: 'fight', walls: 2.6, at: [-10, -72], r: [8.5, 7.5], y: -1.8, lump: .05, level: 6, lock: true, secret: true, dry: true, parent: 'chapel', chest: [0, -3.5], loot: { gold: [90, 130], coins: 12, stones: 3, potions: 1 },
       waves: [[{ count: 5, mix: { skeleton: 1 }, elites: 2, eliteMix: { skeleton: 1 } }, { count: 3, mix: { archer: 1 }, elites: 1, eliteMix: { crab: 1 } }]] },
   ],
   paths: [
@@ -62,8 +63,8 @@ export const KEEP_MAP = {
     // the two shortcuts
     { id: 'ladder', from: 'cross', to: 'beach', pts: [[-46, 49], [-60, 62], [-80, 88]], gate: .12, opens: 'far', keep: true, slope: [.12, .4] },
     { id: 'barred', from: 'table', to: 'cross', pts: [[-.75, 14], [-.75, 25], [-14, 31], [-34, 40.5]], gate: .16, opens: 'table' },
-    { id: 'stair', from: 'causeway', to: 'pocket', pts: [[-41.5, 82], [-54, 82]], w: 3.4, secret: true },
-    { id: 'altar', from: 'chapel', to: 'crypt', pts: [[-10, -51], [-10, -68]], w: 4.4, gate: .45, opens: 'bells', secret: true },
+    { id: 'stair', from: 'causeway', to: 'pocket', pts: [[-41.5, 82], [-54, 82]], w: 3.4, gate: .06, slope: [.12, .8], secret: true },
+    { id: 'altar', from: 'chapel', to: 'crypt', pts: [[-10, -51], [-10, -68]], w: 4.4, gate: .02, opens: 'bells', secret: true },
   ],
 
   // ---------- the tide ----------

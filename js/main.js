@@ -3,5 +3,6 @@
 // wrong order, so both are loaded here, one after the other, and not imported at the top like everything else.
 // CO-OP (?coop): the lobby comes first, because the friend's browser has to build the host's rooms (js/coop/lobby.js).
 if(new URLSearchParams(location.search).has('coop'))await (await import('./coop/lobby.js')).openLobby();
-await import('./world.js');
+const {ZONE}=await import('./world.js');
+if(ZONE.map)ZONE.playMap=(await import('./runs/mapGame.js')).playMap;   // DUNGEON MAPS (&map=new): their rules, after the world is built
 await import('./game/start.js');
