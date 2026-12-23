@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {NEW,NEW_MODELS} from './data/newLooks.js';
+import {TOLL_MODEL} from './data/tollkeeper.js';
+import {dressToll} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
 // anims: extra animation files (same Mixamo skeleton) added to the model's own clips by name.
@@ -75,10 +77,10 @@ const MODELS={
   frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'},
     recolor:[{from:'#33363f',to:'#46296f',range:.3}],glow:{color:'#4fa8ff',strength:.4,pulse:.6,lo:.55,hi:.85,rim:.45},sparkles:{count:16,color:'#d4c4ff',size:.26,spread:.32}}};
 // NEW LOOKS: the Blender models and their on/off switches are in js/data/newLooks.js.
-Object.assign(MODELS,NEW_MODELS);
+Object.assign(MODELS,NEW_MODELS,{bossTollkeeper:TOLL_MODEL});
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'bossTollkeeper','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 const gltfLoader=new GLTFLoader();
 const asked=new Set();
 function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}
@@ -95,7 +97,7 @@ async function mountProps(def,sceneM){
     sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012);});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
+    sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}

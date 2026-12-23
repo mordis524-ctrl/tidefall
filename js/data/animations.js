@@ -281,6 +281,20 @@ ANIMATIONS.push(
   })
 );
 
+// THE TOLLKEEPER (js/fx/tollFx.js + the shared warnings). Deep sea green, old brass, foam.
+const tollSea = { color: [.03, .46, .50], edge: [1.25, .92, .38], shadow: [.004, .05, .09], foam: [.82, 1, .95] };
+ANIMATIONS.push(
+  captain('tollTelegraph', 'Tollkeeper ground warning', 'bossTelegraph', { ...tollSea, color: [.02, .36, .40], edge: [1.5, 1.2, .5], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
+  captain('tollSafe', 'Toll stone, safe', 'safeCircle', { color: [1.35, .95, .28], edge: [1.5, 1.2, .5], shadow: [.10, .06, .01], duration: 3.2, radius: 2.3, thickness: .12, haloStrength: .3, count: 12, height: 2.4 }),
+  captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
+  captain('tollNote', 'One stroke of the bell', 'bellRing', { ...tollSea, duration: .6, radius: 3.4, halo: 3.4, height: 4.7, count: 2 }),
+  captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], duration: 3.4, radius: 2.7 }),
+  captain('tollBurst', 'A bell of light', 'bellBurst', { ...tollSea, color: [.05, .62, .62], duration: .85, radius: 3, height: 3.7, count: 18, spread: 3.2, lift: 2.6, shardSize: .13 }),
+  captain('tollWave', 'Ring of water', 'tollWave', { ...tollSea, color: [.03, .40, .48], duration: 1.5, from: 1.6, radius: 12.5, height: 1.15, width: 1.5 }),
+  captain('tollCrown', 'Crown of water', 'crown', { ...tollSea, color: [.04, .44, .52], duration: .9, radius: 1.9, height: 3, count: 20, spread: 3, lift: 3, shardSize: .12 }),
+  captain('tollCrash', 'The club lands', 'iceCrack', { ...brine, ...tollSea, edge: [1.3, 1, .45], mistColor: [.10, .26, .28], duration: 1.3, radius: 3, thickness: .09, count: 9, segments: 6, shake: .2, shakeDuration: .24, lift: 1.1, burst: .2, puffs: 26, opacity: .4 }, { count: 11 }, { count: 13 })
+);
+
 // THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
 const forge = { color: [2.2, .55, .06], edge: [2.6, 1.7, .4], shadow: [.07, .02, .01], mistColor: [.16, .12, .12] };
 ANIMATIONS.push(

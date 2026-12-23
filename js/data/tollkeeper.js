@@ -1,0 +1,60 @@
+// THE TOLLKEEPER, final boss of the Drowned Keep: his model, his moves, his numbers, his room and his colors, all in one place.
+// The fight: js/boss/tollkeeper.js. Room: js/boss/tollProps.js. Looks: js/fx/tollFx.js (settings in js/data/animations.js) and
+// js/fx/tollSkin.js (the light in his crack). Scenes: js/boss/acts/tollkeeper.js. He is met only by ?bossTest=tollkeeper for now.
+const B = 'assets/models/blender/bosses/';
+
+// ---------- model (made by tools/atelier/tollkeeper) ----------
+export const TOLL_MODEL = { url: B + 'tollkeeper.glb', height: 5.7, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'toll', glowMap: B + 'tollkeeper_glow.webp', props: [
+  { name: 'club', url: B + 'tollkeeper_club.glb', bone: 'weapon', length: 1.24, grip: -.27, dir: [0, 0, 1], face: [1, 0, 0] }] };
+// moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from tools/atelier/tollkeeper/moves.py
+export const TOLL_BODY = { model: 'bossTollkeeper', rig: 'sculpt', ownMoves: true, sculpt: { roar: 2.2, stride: 2.05, melee: { reach: 3.2 }, head: 'club', moves: {
+  roar: ['toll', 1.34], melee: ['strike1', .6], melee2: ['strike2', .5], melee3: ['strike3', .7], Q: ['slam', 1.12], W: ['toll', 1.34], E: ['chain', .9], tug: ['tug', 1.55, { rate: 1 }], R: ['bells', 4.55, { rate: 1 }],
+  bow: ['bow', 1.15, { rate: 1 }], rise: ['rise', 3.28, { rate: 1 }], riseLate: ['rise', 0, { rate: 1, from: 2.5 }], fall: ['fall', 2.42, { rate: 1 }] } } };
+
+// ---------- his room ----------
+// stones = the dry places, columns = one beside each, on the side of the middle. A zone may bring its own as ZONE.tollRoom.
+export const TOLL_ROOM = { stones: [[-8.6, -6.2], [8.6, -6.2], [-8.6, 6.4], [8.6, 6.4]], columns: [[-5.4, -3.9], [5.4, -3.9], [-5.4, 4.1], [5.4, 4.1]] };
+
+// ---------- the fight. Damage at boss level 1; seconds and metres. Lists = [phase 1, phase 2, phase 3] ----------
+// For a Warrior of his level: a plain blow about 11% of the health, a normal move 20 to 25%, the tide and the bells 35 to 40%.
+export const TOLL_KIT = {
+  name: 'The Tollkeeper',
+  colors: { danger: [.02, .42, .44], edge: [1.4, 1.15, .5], safe: [1.45, 1.1, .35] },
+  phases: { at: [.66, .33], banners: ['', 'The bell cracks wider', 'The tide will not leave'] },
+  speed: [1, 1.08, 1.2], cooldownScale: [1, .88, .76], pause: [.75, .62, .5], rest: [1.5, 1.35, 1.2],
+  firstUse: { Q: 2.5, W: 7, E: 5 },
+  arena: { x: 0, z: 0, half: 16.5 },
+  // the plain chain of three: right to left, back again, and down over his head. windup / again: seconds of warning
+  melee: { reach: 3.4, damage: 26, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 4.7, step: 1.7, look: 'tollTelegraph',
+    third: { windup: .75, damage: 40, radiusM: 2.5, ahead: 3.2, look: { warn: 'tollTelegraph', land: 'tollCrash' } } },
+  strings: [
+    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [[], ['melee']], E: [['melee', 'melee3']], W: [['melee']] },
+    { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['melee', 'melee3'], ['E']], E: [['melee', 'melee', 'melee3'], ['Q']], W: [['E'], ['melee', 'melee']] },
+    { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q', 'melee'], ['E']] },
+  ],
+  // Q: the club comes down on the spot, a ring of water runs out from it (jump it, roll through it, or stand high)
+  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, radiusM: 2.9, damage: 56, stuckSeconds: 1.1,
+    ring: { from: 1.6, speed: 7.2, maxRadius: 12.5, width: .7, damage: 34 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
+  // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
+  W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 84, knockback: 4, hurry: 1.12,
+    look: { ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown' } },
+  // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
+  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 34, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', mark: 'tollRing' } },
+  // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.
+  // lightAt/lightEvery and beatAt/beatEvery are the times of the clip `bells` (tools/atelier/tollkeeper/moves.py): change both.
+  R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 3, outer: 5.4, inner: 1.95, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 62, grace: .8, tiredSeconds: 3.2,
+    look: { warn: 'tollTelegraph', mark: 'tollMark', burst: 'tollBurst', note: 'tollNote', mood: 'arenaTint' } },
+  tide: { ankle: .22, waterHeightM: .62, stoneRadiusM: 2.35, stoneHeightM: .72, columnRadiusM: .82, low: .66, wade: .88, fromPhase: 3 },   // low / wade = your speed in high water and in the ankle-deep water of phase 3
+  freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
+  // Signature trick: his club hits a column while the water is high, and the bell will not stop ringing
+  clang: { seconds: 3, dizzy: 'bossDizzy' },
+  bow: { seconds: 2.5 },
+  extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'clang', name: 'Hits a column' }, { key: 'tug', name: 'Chain caught' }, { key: 'bow', name: 'Bow' }],
+};
+
+export const TOLL_LOOK = {
+  stone: { light: '#b9b3c9', mid: '#7f7a9c', dark: '#4d4a70', ink: '#201f3c', wet: '#2c3a5c', brass: '#c9934a', gleam: '#ffe3a0', old: '#7c4f2c', verdigris: '#3f9c8c', moss: '#2f7d63', mossLight: '#63b487', shell: '#e9e2cf' },
+  water: { deep: [.008, .10, .20], mid: [.02, .27, .36], bright: [.16, .66, .66], foam: [.80, 1, .95] },
+  chain: { iron: '#5c6278', rust: '#8a5a3c' },
+  crack: { core: [.62, 1.15, 1.02], light: [.05, .72, .62], seam: [.06, .62, .55] },
+};
