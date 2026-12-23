@@ -41,7 +41,7 @@ for s in(-1,1):
         if not(s>0 and z<-2):window((lambda u,v,w=0,W=W,z=z,s=s:W(-s*-z*-1*-1+u,v,w)) if False else flat((s*X,1.55 if z<-2 else 1.15,z),-s*pi/2),0,0,1.0,1.9 if z<-2 else 1.35,light=VIO,th=.24,n=7,pane='signs')
     for z in(-5.3,-1.4,2.6):box((s*(X-.18),UP,z),(.36,max(.3,side_h(z)-UP+.1),.4),'wood',0,.05,.85)
 low_wall(X,ZS,(-8.6,-6.2));node()
-prism(flat((-7.4,UP-.02,ZS+.3),0,-pi/2+.001),rect(-.95,-.1,.95,.95),0,.05,'cloth',.01,.7);box((-7.4,-.3,ZS+.35),(1.9,UP+.28,.8),'trim',0,.05)
+prism(flat((-7.4,UP-.02,ZS+.3),pi,pi/2-.001),rect(-.95,-.1,.95,.95),0,.05,'cloth',.01,.7);box((-7.4,-.3,ZS+.35),(1.9,UP+.28,.8),'trim',0,.05)
 # ---- the ring: nine posts wound with bandage, their numbers tilted up to be read; the ropes are old bandages knotted end to end
 TH=lambda j:D(-54-36*j)
 def plate(M,k,s,pre):

@@ -52,7 +52,7 @@ for a,b in zip(q,q[1:]+q[:1]):add('glow',[Md(*cz,.03),Md(*a,.03),Md(*b,.03)],[GL
 voussoirs(Md,DW,DHt,.36,0,.34,11,legs=4,bevel=.05);prism(Md,rect(-1.3,0,1.3,.1),0,.7,'trim',.04,1.1)
 for s in(-1,1):Mh=flat(tuple(Md(s*DW/2,.1,.2)),s*D(-72));lf=[(p[0]-s*DW/2,p[1]) for p in archline(DW-.06,DHt-.15,8) if p[0]*s>=-1e-6];prism(Mh,lf,-.05,.05,'wood',.02,(.35,.75,.72),back=True);[prism(Mh,rect(min(0,-s*.8),h,max(0,-s*.8),h+.13),.045,.09,'brass',.01,COPPER) for h in(.55,1.75)]
 for k in range(3):LIGHTS.append([DX,1.6,ZN+1.1+.9*k,'#ffc060',4.6-.5*k,1.9])
-prism(flat((DX,.06,ZN+1.75),0,-pi/2+.0001),rect(-.85,-.55,.85,.55),0,.03,'cloth',.01,.8)
+prism(flat((DX,.06,ZN+1.75),pi,pi/2-.001),rect(-.85,-.55,.85,.55),0,.03,'cloth',.01,.8)
 o0=lambda u,v:(.012+.976*u,(784-6+236*v)/1024);prism(Md,rect(-1.5,3.62,1.42,4.5),0,.1,'wood',.04,1.1);add('odds',[Md(-1.46,3.66,.105),Md(1.38,3.66,.105),Md(1.38,4.46,.105),Md(-1.46,4.46,.105)],[o0(0,1),o0(1,1),o0(1,0),o0(0,0)],1.25);lamp(bracket(tuple(Md(0,5.42,.02)),(0,0,1),.6),.55,1.6,radius=3.4)
 # ---- the odds, bigger than any person
 OX=-4.72;Oc=lambda u,v,w=0:M(OX+u,v,w);prism(Oc,rect(-1.86,1.02,1.86,3.9),0,.09,'brass',.05,COPPER);on_=lambda u,v:(.012+.976*u,(14+742*v)/1024)
@@ -158,7 +158,7 @@ sweep([(CX_+1.2*sin(t),.806,CZ_+1.2*cos(t),.012) for t in np.linspace(0,tau,25)]
 def cardat(nm,at,yaw,tip,s=1.):
     w,h=.2*s,.4*s;K=flat(at,yaw,tip);node(nm,at);fr=lambda u,v:CARD(.5+.5*u,v);bk=lambda u,v:CARD(.5*u,v)
     add('parlor',[K(-w,0,.006),K(w,0,.006),K(w,2*h,.006),K(-w,2*h,.006)],[bk(0,1),bk(1,1),bk(1,0),bk(0,0)],1.25);add('parlor',[K(w,0,-.006),K(-w,0,-.006),K(-w,2*h,-.006),K(w,2*h,-.006)],[fr(0,1),fr(1,1),fr(1,0),fr(0,0)],1.25);node()
-St=flat((CX_-.05,.8,CZ_-.55));prism(flat((CX_-.05,.8,CZ_-.55),0,-pi/2+.0001),[(-.9,-.1),(.9,-.1),(1.0,.0),(.9,.1),(-.9,.1),(-1.0,0)],0,.07,'wood',.02,1.2);sweep([(*St(-.9,.1,.1),.022),(*St(.9,.1,.1),.022)],'brass',4,COPPER)
+St=flat((CX_-.05,.8,CZ_-.55));prism(flat((CX_-.05,.8,CZ_-.55),pi,pi/2-.001),[(-.9,-.1),(.9,-.1),(1.0,.0),(.9,.1),(-.9,.1),(-1.0,0)],0,.07,'wood',.02,1.2);sweep([(*St(-.9,.1,.1),.022),(*St(.9,.1,.1),.022)],'brass',4,COPPER)
 for s in(-1,1):sweep([(*q,.02) for q in curve([St(s*.92,.06,.05),St(s*1.08,.25,.03),St(s*1.0,.42,-.02),St(s*.9,.34,.0)],3)],'brass',4,COPPER)
 for i in range(5):cardat(f'card_{i+1}',tuple(St(-.66+.33*i,.07,.015*i)),D(-10+5*i),D(32),.86)
 for i in range(3):cardat(f'laid_{i+1}',(CX_-.5+.5*i,.815,CZ_+.95-.03*i),D(-8+8*i),pi/2-.001,.78)
