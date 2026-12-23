@@ -193,11 +193,12 @@ class Skirt:
         X0, cols = (self.P0, self.at) if joints else (self.X0, self.cols); M = np.linalg.inv(hips); D = (X.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]).reshape(X.shape) - X0; deep = np.linalg.norm(X0 - X0[:, :1], axis=2)
         if self.K.get('back'):
             a = np.array([[self.panels[i]['mid'] + np.dot([v.mean() for v in (self.panels[i]['lo'], self.panels[i]['hi'])], [1 - s, s])] for i, s in cols]); edge = np.array([[smooth(.80, .97, abs(s - .5) * 2)] for i, s in cols])
-            out = np.stack([np.sin(a), 0 * a, np.cos(a)], -1); far = (D * out).sum(2); most = self.K['back'] * deep * (1 + .9 * smooth(-.35, .5, np.cos(a)) * (1 - .75 * edge)); D -= out * np.maximum(0, far - most)[..., None]
+            out = np.stack([np.sin(a), 0 * a, np.cos(a)], -1); far = (D * out).sum(2); most = self.K['back'] * deep * (1 + .9 * smooth(-.35, .5, np.cos(a)) * (1 - .6 * edge)); D -= out * np.maximum(0, far - most)[..., None]
         for i in range(len(self.panels)):
             ids = [k for k, q in enumerate(cols) if q[0] == i]; d = D[ids]
             for _ in range(times): e = np.concatenate([d[1:2], d, d[-2:-1]]); d = d * .5 + (e[:-2] + e[2:]) * .25
             D[ids] = d
+        if self.K.get('back'): line = (D * deep[..., None]).sum(1, keepdims=True) / (deep ** 2).sum(1)[:, None, None] * deep[..., None]; D = D * (1 - .9 * edge[..., None]) + line * .9 * edge[..., None]      # the edge of a slit hangs straight
         return ((X0 + D).reshape(-1, 3) @ hips[:3, :3].T + hips[:3, 3]).reshape(X.shape)
 
     # ---- motion
