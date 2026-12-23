@@ -6,6 +6,7 @@ import { openDuo, server } from './run.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, seed = +arg('seed', 11);
 const d = await openDuo({ seed, lag: 60, jitter: 30, w: 320, h: 200, extra: '&map=new' + (arg('new') ? '&new=' + arg('new') : '') + (arg('last') ? '&last=' + arg('last') : '') }), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, more) => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, more === undefined ? '' : JSON.stringify(more)); };
+if (process.argv.includes('--talk')) d.page.on('console', m => { if (m.text().startsWith('MAP')) console.log(m.text()); });
 const r = await d.page.evaluate(async ({ from, limit, plain, seed, last }) => {
   let q = seed * 7919 >>> 0; const rnd = () => { q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const ready = async f => { f.eval("import('/tools/coop/mapDuo.js').then(m=>window.md=m)"); while (!f.md) await new Promise(r => setTimeout(r, 50)); f.Math.random = rnd; f.md.start({ secrets: true }); };
@@ -13,7 +14,8 @@ const r = await d.page.evaluate(async ({ from, limit, plain, seed, last }) => {
   const out = { apart: [], notes: [], rejoin: null, wipe: null, fellAt: null }, same = () => { const a = { ...F.host.md.state().S }, b = { ...F.guest.md.state().S }; return JSON.stringify(a) === JSON.stringify(b); };
   const step = async (s, o = {}) => run(s, { bots: false, scenes: true, ...o });
   window.play = async (seconds, until) => { let off = 0, n = 0; return step(seconds, { every: (A, B, t) => {
-    for (const f of [F.host, F.guest]) if (f.md) f.md.tick(1 / 30); if (++n % 30 === 0) { if (!same()) { if (++off === 3) out.apart.push([Math.round(t), JSON.stringify(F.host.md.state().S), JSON.stringify(F.guest.md.state().S)]); } else off = 0; }
+    for (const f of [F.host, F.guest]) if (f.md) f.md.tick(1 / 30); if (n % 900 === 0) console.log('MAP', Math.round(limit - left + t), 's', JSON.stringify([F.host, F.guest].map(f => { const { S, ...o } = f.md.state(); return o; })), F.host.md.state().S.st.join());
+    if (++n % 30 === 0) { if (!same()) { if (++off === 3) out.apart.push([Math.round(t), JSON.stringify(F.host.md.state().S), JSON.stringify(F.guest.md.state().S)]); } else off = 0; }
     return until(F.host.md, F.guest.md); } }); };
   if (from) { F.host.md.I.coopRestart(from); await step(1); }
   const L = F.host.tfRun.layout, st = id => F.host.md.state().S.st[L.by[id].i], won = () => last ? F.host.md.state().beaten && F.guest.md.state().beaten : !!F.host.md.state().S.flags.home && !!F.guest.md.state().S.flags.home; let left = limit; const go = async until => { const t = await play(left, (a, b) => won() || until(a, b)); left -= t; return t; };

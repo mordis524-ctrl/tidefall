@@ -14,7 +14,7 @@ export function keepRules(D, looks, seed) {
   const wet = new Set(order(seed + R.order, R.count).slice(0, R.right)), tune = order(seed + 3, 3), pilesOf = piles.length;
   const door = L.gates.find(g => g.path.id === 'final');
   let rung = 0, echoT = 0, echo = -1, stay = 0;
-  let hold = {}, turnT = 0, washT = 0, west = K.empty, east = K.empty, up = -.3, humT = 4, hum = -1, seqT = 0, onBell = -1, hintT = 0;
+  let hold = {}, turnT = 0, washT = 0, west = K.empty, east = K.empty, up = -.3, humT = 4, hum = -1, seqT = 0, hintT = 0; const onBell = new Set();
   // stood next to a thing for `sec` seconds?
   const stood = (key, heroes, p, d, sec, dt) => { hold[key] = heroes.some(h => near(h, p, d)) ? (hold[key] || 0) + dt : 0; return hold[key] >= sec; };
   const bellsDone = S => !!S.open.altar, right = S => [...wet].filter(k => S.flags['rope:' + k]).length;
@@ -44,8 +44,12 @@ export function keepRules(D, looks, seed) {
     if (!F.coat && stood('coat', heroes, coat, C.reach, C.seconds, dt)) F.coat = 1;
     // three bells
     if (!bellsDone(S)) {
-      const k = bells.findIndex(p => heroes.some(h => near(h, p, B.reach))); seqT -= dt;
-      if (k !== onBell) { onBell = k; if (k >= 0 && seqT <= 0) { const s = [...(F.seq || []), k]; if (s[s.length - 1] !== tune[s.length - 1]) { F.seq = []; F.wrong = (F.wrong || 0) + 1; F.rang = [k, F.wrong]; seqT = B.quiet; } else { F.seq = s; F.rang = [k, s.length + (F.wrong || 0) * 4]; if (s.length === 3) S.open.altar = 1; } } }
+      // a bell rings when somebody comes to it (not again while they stand there). The first bell of the tune always starts it anew
+      seqT -= dt; bells.forEach((p, k) => {
+        if (!heroes.some(h => near(h, p, B.reach))) { onBell.delete(k); return; } if (onBell.has(k) || seqT > 0) return; onBell.add(k); let s = [...(F.seq || []), k];
+        if (s[s.length - 1] !== tune[s.length - 1]) { F.wrong = (F.wrong || 0) + 1; s = k === tune[0] ? [k] : []; if (!s.length) seqT = B.quiet; }
+        F.seq = s; F.rang = [k, s.length + (F.wrong || 0) * 4]; if (s.length === 3) S.open.altar = 1;
+      });
     }
     // the coins, and the one you leave
     piles.forEach((p, k) => { if (!F['pile:' + k] && heroes.some(h => near(h, p, .95))) F['pile:' + k] = 1; });
@@ -95,7 +99,7 @@ export function keepRules(D, looks, seed) {
   }
   // a look-out stone: the camera leans toward something worth seeing. Returns [dx, dz] for the camera
   function look(p) { for (const r of L.rooms) { const q = r.def.look; if (q && near(p, { x: r.c[0] + q.at[0], z: r.c[1] + q.at[1] }, q.reach || 1.5)) return q.to; } return null; }
-  const calm = () => { hold = {}; turnT = washT = seqT = hintT = 0; up = -.3; onBell = -1; };
+  const calm = () => { hold = {}; turnT = washT = seqT = hintT = 0; up = -.3; onBell.clear(); };
   return { host, flag, frame, tide: onTide, level, moveScale, look, sprung: k => { D.S.flags['sprung:' + k] = 1; }, shut: (id, S) => id === 'stair' && !S.flags.stair, reset(S) { calm(); rung = stay = echoT = 0; echo = -1; hooks.coin(!!S.flags.coin); S.flags.stair = 1; west = east = K.empty; humT = 4; hum = -1; looks?.reset?.(); },
     again(S) { calm(); if (S.st[by.ropes.i] !== 'cleared') for (const k in S.flags) if (k.startsWith('rope:') || k === 'drip') delete S.flags[k]; looks?.reset?.(S); }, spots: { wheel, coat, hand, bells, sand, piles, ropes, wet, tune, door }, pilesOf };
 }
