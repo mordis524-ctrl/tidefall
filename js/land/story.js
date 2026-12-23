@@ -44,8 +44,8 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   // ---- walking to somebody: corner by corner ----
   let steps=null,tap=0;
-  // Inside a room: around the furniture, and around people unless he is on his way to them.
-  const inRoom=(a,b)=>indoorWay(a,b,{free:(x,z,need)=>H.walk(x,z)&&H.clearAt(x,z)>=need&&!env.circles.some(c=>{const d=Math.hypot(c.x-x,c.z-z);return d<c.r+need-.02&&Math.hypot(c.x-b[0],c.z-b[1])>1&&Math.hypot(c.x-a[0],c.z-a[1])>.3;})});
+  // Inside a room: around the furniture.
+  const inRoom=(a,b)=>indoorWay(a,b,{free:(x,z,need)=>H.walk(x,z)&&H.clearAt(x,z)>=need});
   let led={t:0,to:null,way:null};
   function ledInRoom(a,b){const t=performance.now();if(!led.way||t-led.t>400||Math.hypot(led.to[0]-b[0],led.to[1]-b[1])>.5)led={t,to:b,way:inRoom(a,b)};return [a,...led.way.slice(1)];}
   // A click on the ground behind a corner, a lamp or a wall: he walks around it. Straight ways and long detours stay as they always were.
@@ -68,7 +68,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   // ---- nobody walks through people ----
   const bumps=new Map();
-  function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man&&!m.root.userData.along;/* who walks along never pins him against a wall */c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;}}
+  function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man&&!m.root.userData.along;/* who walks along never pins him against a wall */c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;c.r=rooms?.here?.08:.34;}}   // in a small room they make way: Dora Lusk could shut him in behind the counter
 
   // The door between two places: [x,z] on a's side, null = no door between, false = the rooms of a dungeon, which show the way themselves.
   function between(a,b){
