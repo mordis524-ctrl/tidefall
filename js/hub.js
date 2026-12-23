@@ -10,6 +10,10 @@
 //   hub.select('skills')   hub.tab   hub.reset()   (reset = back to the Bag tab, the moved screen put back)
 //
 // Later: the skill tree replaces the Skills page (docs/design: skill tree design doc).
+import { GLASS } from './hud/glassTide.js';
+import { TAB_ICONS } from './hud/glassBag.js';
+import { icon } from './ui/icons.js';
+
 export const HUB_TABS = [
   { id: 'bag', name: 'Bag', key: 'i' },
   { id: 'skills', name: 'Skills', key: 'k' },
@@ -25,7 +29,7 @@ export function createHub({ inv, pages, onTab }) {
   for (const t of HUB_TABS) {
     const b = document.createElement('button');
     b.type = 'button'; b.dataset.hub = t.id; b.setAttribute('role', 'tab');
-    b.innerHTML = `<span>${t.name}</span>` + (t.key ? `<kbd>${t.key.toUpperCase()}</kbd>` : '');
+    b.innerHTML = (GLASS ? `<i class="gtTab">${icon(TAB_ICONS[t.id])}</i>` : '') + `<span>${t.name}</span>` + (t.key ? `<kbd>${t.key.toUpperCase()}</kbd>` : '');
     b.addEventListener('click', () => select(t.id));
     nav.append(b);
   }

@@ -1,4 +1,6 @@
 // The hero in the world: the stand-in body, the real model, class looks, the close-up stage and weapon looks.
+import { GLASS } from '../hud/glassTide.js';
+import { createPond } from '../hud/pondStage.js';
 import { createHero } from '../heroModel.js';
 import { openClassMaster } from '../menus.js';
 import { createHeroStage } from '../heroStage.js';
@@ -35,6 +37,8 @@ export const heroModel=createHero(player);
 export const looks=createLooksGame({scene,texture:glowTex,player,heroModel,sfx,toast:m=>toast(m),zone:ZONE,groundY,circles,talk:()=>openClassMaster()});   // LOOKS:
 export const stuck={t:0,want:0,x:0,z:0};   // STUCK: see the hero movement update
 // Close-up hero view for character creation (and later the inventory): see js/heroStage.js.
-export const stage=createHeroStage({scene,camera,target:player,renderer});
+const pond=GLASS?createPond():null;   // GLASS TIDE: the Bag's hero stands on a lily pad in a night pond
+export const stage=createHeroStage({scene,camera,target:player,renderer,scenery:pond});
+if(pond)setTimeout(pond.fetchArt,6000);
 export const weaponLooks=createWeaponLooks({scene,heroModel,player,sfx});
 globalThis.tfWeaponLooks=weaponLooks;   // STONEFX: stoneword looks on the held weapon (js/stones/weaponLooks.js)
