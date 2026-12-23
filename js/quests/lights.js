@@ -38,10 +38,10 @@ export function personLight(scene){
   return {
     get kind(){return kind;},
     show(k){if(k===kind)return;if(k){m.map=mark(k);m.needsUpdate=true;f.material.map=pool(k);f.material.needsUpdate=true;pop=1;}kind=k;},
-    update(dt,[x,y,z],share=1,quiet=false){
+    update(dt,[x,y,z],share=1,quiet=false,tall=1){
       t+=dt;pop=Math.max(0,pop-dt*2.2);shown+=((kind&&!quiet?share:0)-shown)*(1-Math.exp(-dt*7));
       s.visible=f.visible=shown>.01;if(!s.visible)return;
-      const big=LIGHTS.size*(1+Math.sin(pop*Math.PI)*.35);s.scale.set(big,big,1);s.position.set(x,y+LIGHTS.height+Math.sin(t*1.9)*.08,z);m.rotation=Math.sin(t*1.3)*.07;m.opacity=shown;
+      const big=LIGHTS.size*(1+Math.sin(pop*Math.PI)*.35);s.scale.set(big,big,1);s.position.set(x,y+LIGHTS.height*tall+Math.sin(t*1.9)*.08,z);m.rotation=Math.sin(t*1.3)*.07;m.opacity=shown;
       f.position.set(x,y+.05,z);f.material.opacity=shown*(.62+.12*Math.sin(t*2.4));
     },
     dispose(){s.removeFromParent();f.removeFromParent();m.dispose();f.geometry.dispose();f.material.dispose();}

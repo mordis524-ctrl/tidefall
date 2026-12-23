@@ -19,13 +19,14 @@
 //
 //   quests.update(dt)                     every frame
 //   quests.clickAt({x,z,sx,sy})->bool     a click: the flat point under the mouse and/or window pixels. true = it was for a person
-//   quests.body(id, object3d)             a person's body, so they turn to him and the talk points at their face (.position is then followed)
+//   quests.body(id, object3d, {walk(on)}) a person's body: it is moved to where the person stands, turned, shown and hidden; walk tells it to play
+//                                         its walking or standing clip. The talk points at its face.
 //   quests.frame(camPos, lookAt)          put this last in the camera code: eases both vectors in while people talk
 //   quests.openJournal(page), quests.state(), quests.talking, quests.dispose()
 import * as THREE from 'three';
 import {LIGHTS,TALK} from '../data/questLook.js';
 import {hasNews,heard,know,lineFor} from '../story/facts.js';
-import {act,active,makeBook,meanwhile,questState,record,sceneFor,settle,stepOf,topics,words} from './rules.js';
+import {act,active,makeBook,meanwhile,questState,record,sceneFor,settle,standsAt,stepOf,topics,words} from './rules.js';
 import {createTalk} from './talk.js';
 import {personLight,placeMark,trail} from './lights.js';
 import {createMoments} from './moments.js';
@@ -43,18 +44,46 @@ export function createQuests(o){
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
   let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false;
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
-  const v=new THREE.Vector3(),at=new THREE.Vector3();
+  const v=new THREE.Vector3(),at=new THREE.Vector3(),aim=new THREE.Vector3();
 
   // ---- people ----
-  const here=p=>know(hero,p.when,now());
-  const spot=p=>{const b=bodies.get(p.id);return b?[b.position.x,b.position.y,b.position.z]:place(...p.at);};
-  const dist=p=>{const b=bodies.get(p.id),[x,z]=b?[b.position.x,b.position.z]:p.at;return Math.hypot(player.position.x-x,player.position.z-z);};
+  const inTalk=()=>talk.on,seen=new Map(),legs=new Map(),stand=new Map();   // who is there and where: kept as it was while people talk
+  const here=p=>inTalk()&&seen.has(p.id)?seen.get(p.id):know(hero,p.when,now());
+  const flat=p=>{const b=bodies.get(p.id);return b?[b.position.x,b.position.z]:(stand.get(p.id)||standsAt(hero,p,now())).at;};
+  const spot=p=>{const f=flat(p);return place(...f);};
+  const dist=p=>{const [x,z]=flat(p);return Math.hypot(player.position.x-x,player.position.z-z);};
+  const tall=p=>p.look?.scale||1;
+  // Someone who comes along with him on this step.
+  function follows(p){
+    for(const id in hero.quests){const q=book.quests.get(id),s=q&&stepOf(q,record(hero,id));if(s?.with!==p.id)continue;
+      return !Array.isArray(s.at)||Math.hypot(player.position.x-s.at[0],player.position.z-s.at[1])>7;}
+    return false;
+  }
+  function people(dt){
+    const P=player.position;
+    for(const p of o.people||[]){
+      if(!inTalk()){seen.set(p.id,know(hero,p.when,now()));stand.set(p.id,standsAt(hero,p,now()));}
+      const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;
+      const was=b.visible;b.visible=here(p);const x=b.position.x,z=b.position.z,along=!inTalk()&&b.visible&&follows(p);
+      let to=st.at,speed=2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
+      if(l>stop&&!inTalk()){
+        const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
+        if(!was||lost||b.userData.new){b.position.x=along?P.x-1.6:to[0];b.position.z=along?P.z+1.2:to[1];b.rotation.y=st.face;}
+        else{const way=o.path?.([x,z],to)?.[1];if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
+      }
+      b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
+      const near=with_===p||!walking&&dist(p)<4,a=walking?Math.atan2(dx,dz):near?Math.atan2(P.x-b.position.x,P.z-b.position.z):st.face,turn=a-b.rotation.y;
+      b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
+      if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
+    }
+  }
   const onScreen=(x,y,z)=>{v.set(x,y,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
-  const heads=id=>{if(id==='hero')return [player.position.x,player.position.y+HEAD,player.position.z];const p=book.people.get(id);if(!p||!(p.at||bodies.has(id)))return null;const [x,y,z]=spot(p);return [x,y+(p.head||HEAD),z];};
+  const heads=id=>{if(id==='hero')return [player.position.x,player.position.y+HEAD,player.position.z];const p=book.people.get(id);if(!p||!p.at&&!bodies.has(id))return null;const [x,y,z]=spot(p);return [x,y+(p.head||HEAD*tall(p)),z];};
   const speaker=id=>{
     if(id===null)return {name:'',voice:'letter',spot:()=>null};
     if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',spot:()=>onScreen(...heads('hero'))};
-    const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)?onScreen(...h):null;}};
+    const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)&&dist(p)<14?onScreen(...h):null;}};
   };
   // What light a person carries: his current step beats a new quest beats something new to say.
   function lightOf(p){
@@ -73,7 +102,7 @@ export function createQuests(o){
       if(['begin','step','end','rep','join','rank'].includes(e.type)){moved=true;waiting.push(e);}
     }
     if(fight)waiting.push(fight);
-    if(open&&talk.on)talk.show(view(open.id));else if(ev.some(e=>e.type==='close'))stop();
+    if(open&&talk.on)talk.show(view(open.id));else if(open){sfx('turn');begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
     if(moved||ev.length){save();refresh();}
   }
   const view=id=>sceneFor(book,hero,id,now());
@@ -86,18 +115,25 @@ export function createQuests(o){
   }
   async function brawl(f){
     if(fighting)return;fighting=true;let won=true;
-    try{won=o.fight?await o.fight(f.spec,f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
+    try{won=o.fight?await o.fight({...f.spec,name:f.spec.name&&words(f.spec.name,hero,now())},f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
     fighting=false;quest=f.quest;take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
   }
 
   // ---- talking ----
+  // Who the camera looks at: whoever speaks, if he stands close by.
+  const nearby=id=>{const p=id&&book.people.get(id);return p&&p.at&&here(p)&&dist(p)<9?p:null;};
+  const sideOf=p=>!p||onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]<=innerHeight*.07?'right':'left';   // the speaker stands next to the words
+  function options(p){
+    return {who:speaker,side,look:o.look||'tide',onLeave:stop,onLine(id){const n=nearby(id);if(n)with_=n;},
+      others:id=>['hero',...(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<9).map(x=>x.id)].filter(x=>x!==(id||'hero')).map(x=>onScreen(...heads(x)))};
+  }
+  // p = the person he talks to, or null when a place itself has something to tell
   function begin(p,topic){
-    going=null;with_=p;quest=topic?.quest||null;
-    const s=onScreen(...heads(p.id));side=onScreen(...heads('hero'))[0]-s[0]>innerHeight*.07?'left':'right';   // the speaker stands next to the words
-    const others=id=>['hero',p.id].filter(x=>x!==(id||'hero')).map(x=>onScreen(...heads(x)));
-    const opts={others,who:speaker,side,look:o.look||'tide',onLeave:stop};
+    going=null;quest=topic?.quest||null;
+    const first=topic&&view(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);with_=p;side=sideOf(p);
+    const opts=options(p);
     if(topic){
-      talk.open({...opts,scene:view(topic.scene),onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
+      talk.open({...opts,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
     const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text;
@@ -107,8 +143,8 @@ export function createQuests(o){
   // Someone with more than one story asks which one he means.
   function openHub(p,l){
     const hello=p.hello||'Well? Which is it?';
-    side=onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]>innerHeight*.07?'left':'right';with_=p;going=null;
-    talk.open({who:speaker,side,look:o.look||'tide',onLeave:stop,scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
+    side=sideOf(p);with_=p;going=null;
+    talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
       choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>i<0?stop():begin(p,l[i])});
   }
   const greet=p=>{const l=topics(book,hero,p.id,now());sfx('turn');l.length>1?openHub(p,l):begin(p,l[0]);};
@@ -119,30 +155,33 @@ export function createQuests(o){
     return open.find(q=>q.id===hero.questsTracked)||open.sort((a,b)=>(record(hero,b.id).t||0)-(record(hero,a.id).t||0))[0]||null;
   }
   function goal(q){const s=q&&stepOf(q,record(hero,q.id));if(!s?.at||s.guide===false)return null;
-    if(typeof s.at==='string'){const p=book.people.get(s.at);if(!p)return null;const [x,,z]=spot(p);return {at:[x,z],person:true};}return {at:s.at,person:false};}
+    if(typeof s.at==='string'){const p=book.people.get(s.at);if(!p)return null;return {at:flat(p),person:true};}return {at:s.at,person:false};}
   function refresh(loud){
     for(const p of o.people||[])lights.get(p.id).show(lightOf(p));
-    for(const [id,b] of bodies){const p=book.people.get(id);if(p?.when)b.visible=here(p);}
     const q=tracked(),s=q&&stepOf(q,record(hero,q.id)),is=q?q.id+'/'+record(hero,q.id).step:'';
     moments.track(q?{name:q.name,note:words(s.note,hero,now()),kind:q.kind,guild:q.guild}:null,is!==step);
-    if(is!==step||loud)guide.wake();if(is!==step)arrived=null;step=is;journal.refresh();
+    if(is!==step||loud)guide.wake();step=is;journal.refresh();
   }
 
   const api={
     get talking(){return talk.on;},talk,book,
-    body(id,b){bodies.set(id,b);refresh();},
+    body(id,b,{walk}={}){bodies.set(id,b);legs.set(id,{on:false,walk});b.userData.new=true;people(0);refresh();},
     clickAt({x,z,sx,sy}={}){
       if(talk.on)return true;if(o.busy?.())return false;let best=null,least=1e9;
       for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p))continue;const [px,py,pz]=spot(p);let d=1e9;
         if(x!==undefined)d=Math.hypot(px-x,pz-z)/1.15;
         if(sx!==undefined){const a=onScreen(px,py+.1,pz),b=onScreen(px,py+LIGHTS.height,pz),h=Math.max(20,a[1]-b[1]),cy=(a[1]+b[1])/2;if(a[2])d=Math.min(d,Math.max(Math.abs(sx-a[0])/(h*.3),Math.abs(sy-cy)/(h*.6)));}
         if(d<1&&d<least){least=d;best=p;}}
-      going=best;if(!best)return false;
+      going=best;
+      if(!best){                                                              // the place of the next step can be clicked too, once he stands on it
+        const g=goal(tracked());if(g&&!g.person&&x!==undefined&&Math.hypot(g.at[0]-x,g.at[1]-z)<1.4&&Math.hypot(g.at[0]-player.position.x,g.at[1]-player.position.z)<3)arrived=null;
+        return false;}
       if(dist(best)<=REACH)greet(best);
       else{const [px,,pz]=spot(best),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1;walkTo(px+dx/l*(REACH-.7),pz+dz/l*(REACH-.7));}
       return true;
     },
     talkTo(id){const p=book.people.get(id);if(p&&!talk.on)greet(p);},
+    where(id){return flat(book.people.get(id));},                             // [x,z] of a person right now
     openJournal(page){if(!talk.on)journal.open(page);},
     tell(list){take(list);},                                                  // CO-OP: events that came from the host
     update(dt){
@@ -152,21 +191,22 @@ export function createQuests(o){
       if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[])lights.get(q.id).show(lightOf(q));}
       const q=tracked(),g=goal(q);
       // he got to a place the step names
-      for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||s.talk||!Array.isArray(s.at)||fighting||talk.on)continue;
-        const far=Math.hypot(p.x-s.at[0],p.z-s.at[1]);if(far>(s.near||3)*1.4&&arrived===id)arrived=null;
-        if(far<=(s.near||3)&&arrived!==id){arrived=id;quest=id;take(act(book,hero,{type:'at',quest:id},now()));}}
-      for(const x of o.people||[]){const w=spot(x),d=dist(x),l=lights.get(x.id);l.update(dt,w,Math.min(1,Math.max(0,(LIGHTS.near-d)/6)),talk.on);
-        const b=bodies.get(x.id);if(b&&x.at){const a=with_===x||d<4&&here(x)?Math.atan2(p.x-w[0],p.z-w[2]):x.face||0;let turn=a-b.rotation.y;turn=Math.atan2(Math.sin(turn),Math.cos(turn));b.rotation.y+=turn*(1-Math.exp(-dt*5));}}
+      for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||!Array.isArray(s.at)||busy||talk.on||waiting.length||calm>0)continue;
+        const far=Math.hypot(p.x-s.at[0],p.z-s.at[1]),key=id+'/'+record(hero,id).step;if(far>(s.near||3)*1.4&&arrived===key)arrived=null;
+        if(far<=(s.near||3)&&arrived!==key){arrived=key;quest=id;take(act(book,hero,{type:'at',quest:id},now()));}}
+      people(dt);
+      for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
       const way=g&&!talk.on&&!busy?o.path?.([p.x,p.z],g.at)||[[p.x,p.z],g.at]:null;
       guide.update(dt,way,place,!!way);ring.update(dt,g&&!g.person&&!busy?place(...g.at):null);
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
-      if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?LIGHTS.height-HEAD+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
+      if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
       const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;
     },
     frame(cam,look){
-      if(!k)return false;const a=k*k*(3-2*k),V=TALK.view,w=with_?heads(with_.id):null;if(w)at.set(w[0]*.72+player.position.x*.28,w[1]*.6,w[2]*.72+player.position.z*.28);
+      if(!k)return false;const a=k*k*(3-2*k),V=TALK.view,P=player.position,w=with_?heads(with_.id):talk.on?[P.x,P.y+HEAD,P.z]:null;
+      if(w){aim.set(w[0]*.72+P.x*.28,w[1]*.6,w[2]*.72+P.z*.28);k<.05?at.copy(aim):at.lerp(aim,.07);}
       const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1,up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
       const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),rx=off.z/flatL,rz=-off.x/flatL;
       const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;

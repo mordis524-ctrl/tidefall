@@ -163,6 +163,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
     show(s){scene=s;at=0;out=0;later=null;list.classList.remove('picked');box.style.setProperty('--answers','0px');say();},
     close(){if(!o)return;o=null;voice?.stop();hush();voice=null;busy=false;out=0;box.classList.remove('on');document.documentElement.classList.remove('qTalking');list.replaceChildren();setTimeout(()=>{if(!o)box.hidden=true;},260);},
     next,pick,
+    open_:()=>scene?.choices.map((c,i)=>c.open?i:-1).filter(i=>i>=0)||[],     // for checks: which answers can be picked
     update(dt){
       if(!o)return;t+=dt;lift+=(TALK.calm-lift)*(1-Math.exp(-dt*5));
       if(out>0&&(out-=dt)<=0){out=0;const f=later;later=null;f?.();if(!o)return;}

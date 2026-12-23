@@ -9,6 +9,7 @@ import {THINGS} from '../../js/data/strangeThings.js';
 import {FACTIONS,FEUDS,STANDINGS} from '../../js/data/factions.js';
 import {GUILDS,GUILD_ORDER} from '../../js/data/guilds.js';
 import {VOICES} from '../../js/data/voices.js';
+import {ENEMIES} from '../../js/data/enemies.js';
 import {CRESTS} from '../../js/quests/crests.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),only=process.argv[2]||'';
@@ -56,10 +57,17 @@ function text(t,at){if(Array.isArray(t)){t.forEach(x=>{cond(x.when,at);text(x.te
   if(BANNED.test(t))fail(at+': a word or mark players must not see: "'+t.match(BANNED)[0]+'"');}
 function place(p,land,at){if(typeof p==='string'){if(!persons.has(p))fail(at+': nobody is called '+p);return;}
   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))return fail(at+': not a place: '+JSON.stringify(p));
-  const L=LANDS[land];if(!L)return warn(at+': land "'+land+'" has no size in this checker');
+  if(land==='')return;const L=LANDS[land];if(!L)return warn(at+': land "'+land+'" has no size in this checker');
   if(p[0]<L.x[0]||p[0]>L.x[1]||p[1]<L.z[0]||p[1]>L.z[1])fail(at+': outside the land '+p);
   else if(walkable&&land==='redmoon'&&!walkable(p[0],p[1]))fail(at+': nobody can stand at '+p);}
 function gain(e,at){for(const f in e?.rep||{})if(!FACTIONS[f])fail(at+': no such faction '+f);if(e?.join&&!GUILDS[e.join])fail(at+': no such guild '+e.join);}
+
+// A name nobody knows is nearly always a typing mistake. trace, music and so on are notes for people.
+const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace',step:'note at talk next near fight lost when end topic guide meanwhile with trace',ending:'memory rep reward pick join failed trace',
+  scene:'id lines choices next trace',line:'who text voice sound when mood',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head land trace',fight:'foe n at name boss hp until'};
+const keys=(o,k,at)=>{for(const x in o||{})if(!KNOWN[k].split(' ').includes(x))fail(at+': unknown word `'+x+'`, do you mean one of: '+KNOWN[k]);};
+function fight(f,land,at){if(!f)return;keys(f,'fight',at+' fight');if(!ENEMIES[f.foe])fail(at+': no such enemy '+f.foe);if(f.at)place(f.at,land,at+' fight');if(f.name)text(f.name,at+' fight name');if(f.until&&f.until!=='knee')fail(at+': until can only be knee');if(f.boss&&!f.name)fail(at+': a boss fight needs a name');}
+const landOf=id=>[...Object.keys(LANDS)].find(l=>id.startsWith(l+'.'))||'redmoon';
 
 // ---- look at every piece ----
 for(const [id,g] of Object.entries(GUILDS)){if(!CRESTS[g.crest])fail('guild '+id+': no crest '+g.crest);for(const x of g.exclusive||[])if(!GUILDS[x])fail('guild '+id+': no such guild '+x);
@@ -67,28 +75,28 @@ for(const [id,g] of Object.entries(GUILDS)){if(!CRESTS[g.crest])fail('guild '+id
 for(const [id,f] of Object.entries(FACTIONS)){if(!CRESTS[f.crest])fail('faction '+id+': no crest '+f.crest);if(f.rival&&FACTIONS[f.rival]?.rival!==id)fail('faction '+id+': the rival does not feud back');text(f.line,'faction '+id);}
 for(const p of FEUDS)if(!p.every(f=>FACTIONS[f]))fail('FEUDS: no such faction in '+p);
 if(STANDINGS.some((s,i)=>i&&s.from<=STANDINGS[i-1].from))fail('STANDINGS must go up');
-for(const p of persons.values()){const at='person '+p.id;if(!p.name)fail(at+': no name');cond(p.when,at);
+for(const p of persons.values()){const at='person '+p.id;keys(p,'person',at);if(!p.name)fail(at+': no name');cond(p.when,at);(p.spots||[]).forEach((s,i)=>{const a=at+' spot '+(i+1);cond(s.when,a);place(s.at,p.land||landOf(p.id),a);if(!Object.keys(s.when||{}).length)warn(a+': fits always, so nothing after it is ever used');});
   const land=p.land||[...Object.keys(LANDS)].find(l=>p.id.startsWith(l+'.'))||'redmoon';if(p.at)place(p.at,land,at);
   if(typeof p.voice==='string'&&!(p.voice in VOICES))warn(at+': no voice "'+p.voice+'" in js/data/voices.js yet (they will sound like anyone)');
   const ids=new Set();(p.lines||[]).forEach((l,i)=>{const t=typeof l==='string'?{text:l}:l;cond(t.when,at+' line '+i);text(t.text,at+' line '+i);if(t.once&&!t.id)fail(at+' line '+i+': a one-time line needs an id');if(t.id){if(ids.has(t.id))fail(at+': two lines are called '+t.id);ids.add(t.id);}});}
-for(const s of scenes.values()){const at='scene '+s.id;
+for(const s of scenes.values()){const at='scene '+s.id;keys(s,'scene',at);
   if(!s.lines?.length)fail(at+': no lines');
-  (s.lines||[]).forEach((l,i)=>{cond(l.when,at);text(l.text,at+' line '+(i+1));
+  (s.lines||[]).forEach((l,i)=>{keys(l,'line',at+' line '+(i+1));cond(l.when,at);text(l.text,at+' line '+(i+1));
     if(l.who&&l.who!=='hero'&&!persons.has(l.who))fail(at+': nobody is called '+l.who);
     if(l.sound&&!fs.existsSync(path.join(root,l.sound))&&!fs.existsSync(path.join(root,'assets/audio/voices',l.sound)))fail(at+': no sound file '+l.sound);});
   if(s.next&&!scenes.has(s.next))fail(at+': no scene '+s.next);
   if((s.choices||[]).length>4)warn(at+': '+s.choices.length+' answers, only 4 fit at a time');
   if(s.choices?.length&&s.choices.every(c=>c.when))fail(at+': every answer has a condition, someone could be stuck');
-  (s.choices||[]).forEach((c,i)=>{const a=at+' answer '+(i+1);cond(c.when,a);text(c.text,a);gain(c.do,a);if(c.to&&!scenes.has(c.to))fail(a+': no scene '+c.to);
+  (s.choices||[]).forEach((c,i)=>{const a=at+' answer '+(i+1);keys(c,'answer',a);fight(c.do?.fight,'',a);cond(c.when,a);text(c.text,a);gain(c.do,a);if(c.to&&!scenes.has(c.to))fail(a+': no scene '+c.to);
     if(c.text?.length>110)warn(a+': '+c.text.length+' letters is long for a button');
     for(const k in c.do||{})if(!['pick','rep','step','end','give','fight','join','start','stay','fail'].includes(k))fail(a+': unknown `do` '+k);});}
 const used=new Set();
-for(const q of quests.values()){if(!q.id.includes(only))continue;const at=q.id;text(q.name,at+' name');if(q.tale)text(q.tale,at+' tale');cond(q.needs,at+' needs');
+for(const q of quests.values()){if(!q.id.includes(only))continue;const at=q.id;keys(q,'quest',at);text(q.name,at+' name');if(q.tale)text(q.tale,at+' tale');cond(q.needs,at+' needs');
   if(!['main','guild','side'].includes(q.kind))fail(at+': kind must be main, guild or side');if(q.kind==='guild'&&!GUILDS[q.guild])fail(at+': no such guild '+q.guild);
   if(!persons.has(q.giver))fail(at+': the giver "'+q.giver+'" is nobody');if(!q.steps?.start)fail(at+': no start step');
   if(!Object.keys(q.end||{}).length)fail(at+': no ending');if(q.offer&&!scenes.has(q.offer))fail(at+': no scene '+q.offer);
-  for(const [o,e] of Object.entries(q.end||{})){e.memory?text(e.memory,at+' ending '+o):fail(at+' ending '+o+': no memory line for the journal');gain(e,at+' ending '+o);if(q.steps?.[o])fail(at+': "'+o+'" is a step and an ending');}
-  for(const [n,s] of Object.entries(q.steps||{})){const a=at+' step '+n;s.note?text(s.note,a+' note'):s.end||fail(a+': no note for the journal');if(s.at)place(s.at,q.land,a);cond(s.when,a);
+  for(const [o,e] of Object.entries(q.end||{})){keys(e,'ending',at+' ending '+o);e.memory?text(e.memory,at+' ending '+o):fail(at+' ending '+o+': no memory line for the journal');gain(e,at+' ending '+o);if(q.steps?.[o])fail(at+': "'+o+'" is a step and an ending');}
+  for(const [n,s] of Object.entries(q.steps||{})){const a=at+' step '+n;keys(s,'step',a);fight(s.fight,q.land,a);if(s.with&&!persons.has(s.with))fail(a+': nobody is called '+s.with);s.note?text(s.note,a+' note'):s.end||fail(a+': no note for the journal');if(s.at)place(s.at,q.land,a);cond(s.when,a);
     if(s.talk&&!scenes.has(s.talk))fail(a+': no scene '+s.talk);if(!s.talk&&!s.at&&!s.when&&!s.end&&!s.fight)fail(a+': nothing to do (no talk, at, when, fight or end)');
     if(s.end&&!q.end[s.end])fail(a+': no ending '+s.end);for(const t of [].concat(s.next||[],s.lost||[]).map(x=>x.to||x))if(!q.steps[t]&&!q.end[t])fail(a+': next goes nowhere: '+t);
     for(const x of Array.isArray(s.next)?s.next:[])cond(x.when,a);for(const [w,t] of Object.entries(s.meanwhile||{})){if(!persons.has(w))fail(a+': nobody is called '+w);text(t,a+' meanwhile');}}}
