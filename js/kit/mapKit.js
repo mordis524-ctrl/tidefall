@@ -20,14 +20,14 @@ export const MAP_KIT = {
   // the light a zone's own ground used to bring along (a map leaves that ground out)
   mapLight(ctx, { kind }) {
     if (kind === 'ember') { emberLight(ctx.scene); hemi.intensity = 1.6; sun.intensity = 2.8; }
-    if (kind === 'ice') { coldAtmosphere(ctx); hemi.intensity = .85; sun.intensity = 1.35; }   // plain blocks need a little more than painted snow
+    if (kind === 'ice') { coldAtmosphere(ctx); hemi.color.set('#b4c6ff'); hemi.groundColor.set('#4a4f96'); hemi.intensity = 1.7; sun.color.set('#e6ecff'); sun.intensity = 2.3; }   // plain blocks need a little more than painted snow
   },
   mapFloor(ctx, { layout: L, skip = [], look = 'gray' }) {
     const C = MAP_LOOKS[look], tone = toneOf(C);   // look = the dungeon's own colors
     const pos = [], col = [], uv = [], idx = [], c = new T.Color(), rep = 1 / 13.8, v = (x, y, z, k = 1) => { c.copy(tone(y)).multiplyScalar(k); pos.push(x, y, z); col.push(c.r, c.g, c.b); uv.push(x * rep, -z * rep); return pos.length / 3 - 1; };
     // ---- rooms: a fan from the middle, cut fine enough for the steps to show ----
     for (const r of L.rooms) {
-      if (skip.includes(r.id) || r.def.sand) continue; const y = r.y + .02;
+      if (skip.includes(r.id) || r.def.sand || r.def.glass) continue; const y = r.y + .02;
       const shape = new T.Shape(r.poly.map(([x, z]) => new T.Vector2(x, -z))), g = new T.ShapeGeometry(shape), p = g.attributes.position, base = pos.length / 3;
       for (let i = 0; i < p.count; i++) v(p.getX(i), y, -p.getY(i)); for (const i of g.index.array) idx.push(base + i);
     }
@@ -43,9 +43,10 @@ export const MAP_KIT = {
       const top = line(1); top.forEach(([x, z], k) => { const [a, b] = top[(k + 1) % top.length], l = Math.hypot(a - x, b - z); part(ctx, 'edge', 'block', C.edge, (x + a) / 2, y + .015, (z + b) / 2, l + .05, .03, .1, 'stone', Math.atan2(z - b, a - x)); });   // a light line around the top: this stays dry
     }
     // ---- ways: ribbons that follow the slope ----
+    const clear = L.rooms.filter(r => r.def.glass), under = (x, z) => clear.some(r => L.inPoly(x, z, r.poly) && L.polyEdgeDist(x, z, r.poly) > .5);   // a way ends where clear ice begins
     for (const p of L.paths) {
       let prev = null; for (let s = 0; s <= p.length + .01; s += .5) {
-        const q = p.at(Math.min(s, p.length)), n = p.at(Math.min(s + .25, p.length)), b = p.at(Math.max(0, s - .25)), dx = n.x - b.x, dz = n.z - b.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l * p.w / 2, nz = dx / l * p.w / 2, y = p.heightAt(Math.min(s, p.length)) + .008;
+        const q = p.at(Math.min(s, p.length)); if (clear.length && under(q.x, q.z)) { prev = null; continue; } const n = p.at(Math.min(s + .25, p.length)), b = p.at(Math.max(0, s - .25)), dx = n.x - b.x, dz = n.z - b.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l * p.w / 2, nz = dx / l * p.w / 2, y = p.heightAt(Math.min(s, p.length)) + .008;
         const a = v(q.x - nx, y, q.z - nz), c2 = v(q.x + nx, y, q.z + nz); if (prev) idx.push(prev[0], prev[1], a, a, prev[1], c2); prev = [a, c2];
       }
       p.polys.slice(p.seg.length).forEach((P, i) => { const e = p.seg[i + 1], y = p.heightAt(e.s) + .004, m = v(e.x0, y, e.z0), o = P.map(([x, z]) => v(x, p.heightAt(p.along(x, z)) + .004, z)); o.forEach((q, k) => idx.push(m, q, o[(k + 1) % o.length])); });
@@ -55,6 +56,8 @@ export const MAP_KIT = {
     const map = keepPaving().tex.clone(); map.needsUpdate = true;
     const m = new T.Mesh(g, new T.MeshToonMaterial({ map, vertexColors: true, gradientMap: toonRamp, side: T.DoubleSide })); m.receiveShadow = true; m.userData.part = 'floor'; ctx.scene.add(m);
     for (const r of L.rooms) if (r.def.sand) { const s = new T.Mesh(new T.ShapeGeometry(new T.Shape(r.poly.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-Math.PI / 2), toonOf(new T.MeshStandardMaterial({ color: C.sand }))); s.position.y = r.y + .02; s.receiveShadow = true; s.userData.part = 'floor'; ctx.scene.add(s); }
+    // clear ice: a thin sheet you can look through
+    for (const r of L.rooms) if (r.def.glass) { const s = new T.Mesh(new T.ShapeGeometry(new T.Shape(r.poly.map(([x, z]) => new T.Vector2(x, -z)))).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: C.glass, transparent: true, opacity: .5, depthWrite: false })); s.position.y = r.y + .02; s.renderOrder = -1; s.userData.part = 'floor'; s.userData.painted = true; ctx.scene.add(s); }
     // ---- edges: a kerb everywhere, a wall behind the rooms that have a roof in the story ----
     const polys = [...L.rooms.map(r => r.poly), ...L.paths.flatMap(p => p.polys)], straight = [...L.rooms.map(() => true), ...L.paths.flatMap(p => p.polys.map((_, i) => i < p.seg.length))];
     // the round joint of a bend only shows on its outer side: where it runs along a straight piece it would stick out of the kerb

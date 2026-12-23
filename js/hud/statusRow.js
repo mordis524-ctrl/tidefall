@@ -4,6 +4,7 @@
 //   the rim empties as the time runs out, a number = stacks, it blinks softly in the last 2 seconds; pointing at one tells everything
 // const row = createStatusRow({ className, most, foe, split })   row.el goes anywhere on the page
 //   most = how many are shown before the least important ones fold into "+3"    foe = the sentences about someone else
+//   clearOf = a CSS selector: the bubble with the words stands above these too
 //   split = good ones and bad ones in two groups (the hero: left and right of the abilities)
 // row.update(list, dt)   list = status.list(who), every frame
 import { icon } from '../ui/icons.js';
@@ -25,7 +26,7 @@ function pearl(s) {
 const put = (n, t) => { if (n.textContent !== t) n.textContent = t; };
 const clock = s => s >= 60 ? Math.ceil(s / 60) + ' min' : s >= 9.95 ? Math.ceil(s) + ' s' : Math.max(.1, s).toFixed(1) + ' s';
 
-export function createStatusRow({ className = '', most = K.most, foe = false, split = false } = {}) {
+export function createStatusRow({ className = '', most = K.most, foe = false, split = false, clearOf = '' } = {}) {
   const el = document.createElement('div'); el.className = 'statusRow ' + className;
   const good = document.createElement('div'), bad = split ? document.createElement('div') : good; good.className = 'srGood'; bad.className = split ? 'srBad' : 'srGood'; el.append(good); if (split) el.append(bad);
   const tip = document.createElement('div'); tip.className = 'srTip'; tip.hidden = true; tip.innerHTML = '<h4></h4><p></p><small></small>'; el.append(tip);
@@ -40,8 +41,8 @@ export function createStatusRow({ className = '', most = K.most, foe = false, sp
       const from = s.from.filter(x => x !== s.def.name).join(', ');
       f.innerHTML = ''; if (from) f.append(Object.assign(document.createElement('span'), { textContent: 'From ' + from })); if (Number.isFinite(s.left)) f.append(Object.assign(document.createElement('span'), { textContent: clock(s.left) + (s.def.rest ? ' to go' : ' left') }));
       tip.className = 'srTip ' + (s.def.good ? 'good' : 'bad'); }
-    tip.hidden = false; const r = b.getBoundingClientRect(), a = el.getBoundingClientRect(), w = tip.offsetWidth, x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), below = r.top < innerHeight / 2;
-    tip.style.left = x - a.left + 'px'; tip.style.top = (below ? r.bottom + 10 : r.top - 10 - tip.offsetHeight) - a.top + 'px';
+    tip.hidden = false; const r = b.getBoundingClientRect(), all = [...el.querySelectorAll('.sr'), ...(clearOf ? document.querySelectorAll(clearOf) : [])].map(q => q.getBoundingClientRect()).filter(q => q.height), a = el.getBoundingClientRect(), w = tip.offsetWidth, x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), below = r.top < innerHeight / 2;
+    tip.style.left = x - a.left + 'px'; tip.style.top = (below ? Math.max(r.bottom, ...all.map(q => q.bottom)) + 10 : Math.min(r.top, ...all.map(q => q.top)) - 10 - tip.offsetHeight) - a.top + 'px';
   }
   return {
     el,
@@ -57,8 +58,9 @@ export function createStatusRow({ className = '', most = K.most, foe = false, sp
         put(q.n, s.stacks > 0 ? String(s.stacks) : ''); const end = !calm && !s.def.rest && s.left < K.blink && s.total > K.blink; if (end !== q.end) { q.end = end; q.b.classList.toggle('end', end); }
         q.b.classList.toggle('calm', calm);
       });
-      if (folded.length) { if (!more) { more = document.createElement('div'); more.className = 'sr more'; more.innerHTML = '<b></b>'; watch(more, '+'); } const box = folded[0].def.good || !split ? good : bad; if (more.parentNode !== box) box.append(more); more.style.order = 99; put(more.firstChild, '+' + folded.length); }
+      if (folded.length) { if (!more) { more = pearl({ id: '+', def: { good: true, rest: true, color: '#8fb6d6', icon: '' } }).b; more.className = 'sr good more'; watch(more, '+'); } const box = folded[0].def.good || !split ? good : bad; if (more.parentNode !== box) box.append(more); more.style.order = 99; put(more.lastChild, '+' + folded.length); }
       else if (more?.parentNode) more.remove();
+      for (const box of split ? [good, bad] : [good]) box.classList.toggle('many', box.childElementCount > 6);
       if (over) show();
     },
   };

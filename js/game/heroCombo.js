@@ -34,12 +34,15 @@ export function basicHit(e){
 
 // COMBO: where the tip of the held weapon is right now (the twinkle rides on it).
 const tip=new THREE.Vector3(),box=new THREE.Box3(),part=new THREE.Box3(),toPivot=new THREE.Matrix4(),inverse=new THREE.Matrix4();
-const weaponTip={get position(){
-  const pivot=heldPivot(heroModel.body);
-  if(!pivot)return tip.copy(player.position).setY(player.position.y+1.6);
+// how high up its own axis the blade reaches
+export function tipHeight(pivot){
   if(pivot.userData.comboTip===undefined){   // measured once per weapon model: the blade points up in its own space
     pivot.updateWorldMatrix(true,true);inverse.copy(pivot.matrixWorld).invert();box.makeEmpty();
     pivot.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;o.geometry.computeBoundingBox();
       box.union(part.copy(o.geometry.boundingBox).applyMatrix4(toPivot.multiplyMatrices(inverse,o.matrixWorld)));});
     pivot.userData.comboTip=box.isEmpty()?0:box.max.y*.85;}
-  return pivot.localToWorld(tip.set(0,pivot.userData.comboTip,0));}};
+  return pivot.userData.comboTip;}
+const weaponTip={get position(){
+  const pivot=heldPivot(heroModel.body);
+  if(!pivot)return tip.copy(player.position).setY(player.position.y+1.6);
+  return pivot.localToWorld(tip.set(0,tipHeight(pivot),0));}};

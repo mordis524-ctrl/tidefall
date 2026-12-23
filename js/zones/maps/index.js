@@ -8,14 +8,17 @@ import { KEEP_MAP } from '../../data/dungeons/drownedKeep.js';
 import { TEST_MAP } from '../../data/dungeons/testMap.js';
 import { EMBER_MAP } from '../../data/dungeons/emberDepths.js';
 import { EMBER_MAP_KIT } from '../../kit/mapKitEmber.js';
+import { ICE_MAP } from '../../data/dungeons/iceCaverns.js';
+import { ICE_MAP_KIT } from '../../kit/mapKitIce.js';
+import { icePieces } from './iceCaverns.js';
 import { keepPieces } from './drownedKeep.js';
 import { emberPieces } from './emberDepths.js';
-Object.assign(KIT, MAP_KIT, EMBER_MAP_KIT);
+Object.assign(KIT, MAP_KIT, EMBER_MAP_KIT, ICE_MAP_KIT);
 // ?room=7 starts at the door of room 7 (rooms before it are done), ?room=boss at the great door
 function startRoom(layout, v) { if (!v) return 0; const n = layout.shown.length; return v === 'boss' ? n - 1 : Math.max(0, Math.min(n - 1, (parseInt(v) || 1) - 1)); }
 
 const MAPS = { drownedKeep: { new: [KEEP_MAP, keepPieces], test: [TEST_MAP, L => [{ type: 'keepDusk' }, { type: 'mapFloor', layout: L }]] },
-  emberDepths: { new: [EMBER_MAP, emberPieces] } };
+  emberDepths: { new: [EMBER_MAP, emberPieces] }, iceCaverns: { new: [ICE_MAP, icePieces] } };
 // Somebody lives behind the last door (map.last.boss, or &last=<enemy id> to try the way there with a stand-in): its room is a boss room then
 function withLast(map) {
   if (!map.last) return map; const boss = map.last.boss || new URLSearchParams(location.search).get('last'); if (!boss) return map;
