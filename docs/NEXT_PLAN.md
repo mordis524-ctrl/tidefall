@@ -205,6 +205,13 @@ For job 16 in docs/TONIGHT.md. This beats "two words at once" there and in docs/
 - **His direction:** large lands with high and low places, a lot to find, and world bosses of many strengths, some far too strong to go near at first. More weapons, Tidestones and stonewords, and room to keep them.
 - Not in docs/TONIGHT.md. The planning chat has offered to build the new land on its own branch, new files only, and waits for his go.
 
+**Quests, guilds and factions (Dec 23, 12:31 am, owner and Claude, the planning chat)**
+- **His direction:** quests and stories follow Kingdoms of Amalur, Baldur's Gate, Skyrim and The Elder Scrolls Online, more than Diablo. No quest repeats the same dungeon over and over. Events like "run around the circle" or "stand here" may be taken out.
+- **Decided:** guilds with their own stories, factions that feud, and a bar for each faction.
+- **Decided:** a Tidestone bag that opens on a click, with the weapon still in view to put stones in.
+- Test voices, sounds and a short test movie are fine now. Final voices still come last.
+- The planning chat plans to build this on its own branch and waits for his go. It touches nothing in docs/TONIGHT.md.
+
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
 - Claude's three tests for a new idea (not decided): the world remembers what you did, curiosity pays off, or your hero and home become more yours. An idea that does none of them waits.
