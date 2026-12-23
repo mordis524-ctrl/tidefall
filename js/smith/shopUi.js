@@ -1,5 +1,5 @@
 // THE SHOP SCREENS: the blacksmith (break down, raise, wake, move a power) and the Gambler's three cards. Rules: js/smith/smithRules.js.
-//   renderSmith(box, ctx)   renderGambler(box, ctx)
+//   renderSmith(box, ctx)   renderGambler(box, ctx)   renderStall(box, ctx, who) = the small goods of a market stall (js/data/stalls.js), in the smith's own layout
 // ctx = { hero(), kinds, changed(), toast(t), sfx(n), tip: { weapon(it, e), stone(key, e), hide() }, rng }
 import {RAR} from '../data/items.js';
 import {SMITH} from '../data/smith.js';
@@ -7,6 +7,7 @@ import {GAMBLER} from '../data/gambler.js';
 import {stoneName,stoneItem,STONES,parseKey} from '../data/tidestones.js';
 import {picture} from '../itemArt.js';
 import {stonePicture} from '../stones/stoneArt.js';
+import {buy,goodsOf,had} from './stallRules.js';   // LAND
 import {breakDown,spares,scrapFor,raise,raisePrice,deedOf,wake,canMove,movePower,deal,pick} from './smithRules.js';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
@@ -58,6 +59,20 @@ export function renderSmith(box,ctx){
     const go=()=>{const it=chosen;chosen=null;const r=breakDown(h,[it]);ctx.sfx('smithBreak');ctx.toast(`${it.name} became ${r.scrap} scrap`);done();};
     acts.append(job('Break down',chosen.kept?'You asked me to leave this one alone.':`Gives ${scrapFor(chosen)} scrap. Its stones go to your pouch.`,[button(chosen.kept?'Let go of it':'Keep it safe',()=>{chosen.kept=!chosen.kept;done();}),
       !chosen.kept&&(chosen.power?holdButton('Hold to break it',false,go):button('Break it',go))]));}
+}
+// LAND: a market stall. The thing he looks at lies on the plate, the counter is on the right: the same window as at the smith's.
+const goodPicture=g=>{const i=el('img','');i.src=new URL(`../../assets/art/stalls/${g.id}.webp`,import.meta.url).href;i.alt='';i.draggable=false;return i;};
+let looked=null;
+export function renderStall(box,ctx,who){
+  const h=ctx.hero(),goods=goodsOf(h,who),again=()=>renderStall(box,ctx,who);if(!goods.includes(looked))looked=goods.find(g=>!g.once||!had(h,who,g.id))||goods[0];box.replaceChildren();
+  const purse=el('p','purse2');purse.append(el('b','',String(h.gold||0)),' gold');box.append(purse);
+  const cols=el('div','smithCols stall'),left=el('section','smithBench'),right=el('section','smithRack');cols.append(left,right);box.append(cols);
+  right.append(el('h3','','On the counter'));const grid=el('div','smithGrid');right.append(grid);
+  for(const g of goods){const n=had(h,who,g.id),b=el('button','slot smithTile'+(g===looked?' on':''));b.type='button';b.setAttribute('aria-label',g.name);b.style.borderColor='#8fe6de99';b.append(goodPicture(g));if(g.once&&n)b.append(el('i','','yours'));b.onclick=()=>{looked=g;ctx.sfx('loot');again();};grid.append(b);}
+  const g=looked,n=had(h,who,g.id),gone=g.once&&n,plate=el('div','anvil'),top=el('div','smithTop'),about=el('div','');plate.style.setProperty('--glint','#8fe6de');plate.append(goodPicture(g));top.append(plate,about);left.append(top);
+  about.append(el('h3','smithName',g.name),el('p','smithLine',g.note));
+  const acts=el('div','smithActs');left.append(acts);
+  acts.append(job(gone?'Yours':`${g.price} gold`,gone?'There was only one.':n?`You’ve had ${n} so far.`:'',[!gone&&button('Buy it',()=>{const r=buy(h,who,g.id);if(r.error)return ctx.toast(r.error);ctx.sfx('coin');ctx.changed();again();ctx.toast(r.text);},'cut go',(h.gold||0)<g.price)]));
 }
 // Nothing precious breaks by a slip of the hand: the button has to be held while it fills.
 function holdButton(text,off,act){

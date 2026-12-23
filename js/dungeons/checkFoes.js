@@ -14,7 +14,7 @@ export function createFoes({ env, hands, marks, inside, api }) {
   const floored = s => { st.frozen = Math.max(st.frozen, s); env.shake(.25); };
 
   function spawn(kind, x, z, wave, extra = {}) {
-    const F = FOES[kind], b = base(), stats = enemyStats(b, level()), def = { ...b, ...stats, name: F.name, hp: Math.max(8, Math.round(stats.hp * F.hp / b.hp)), boss: false, ranged: false, ownMoves: true, steady: true, kbMul: F.kbMul ?? 1, size: undefined };
+    const F = FOES[kind], b = base(), stats = enemyStats(b, level()), def = { ...b, ...stats, name: F.name, hp: Math.max(8, Math.round(stats.hp * F.hp / b.hp)), boss: false, ranged: false, ownMoves: true, steady: true, kbMul: F.kbMul ?? 1, size: undefined, light: true /* favors stop him like anybody else (js/favors/sway.js) */ };
     const e = env.local(BASE, x, z, def), B = body(kind), dmg = stats.dmg * F.dmg / b.dmg; e.story = true; e.spawn = 1; e.g.scale.setScalar(1); e.g.traverse(o => { if (o.isMesh && !o.isSprite) o.visible = false; }); if (e.mdl) e.mdl.body.visible = false; e.g.add(B.root);
     const f = { kind, F, e, B, dmg, wave, state: 'walk', t: 0, cd: .6 + Math.random() * 1.4, face: 0, spd: F.spd[0] + Math.random() * (F.spd[1] - F.spd[0]), k: 0, ...extra }; live.push(f);
     e.valeThink = (p, dt) => { const v = THINK[kind](f, p, dt); f.t += dt; f.v = (f.v ?? 0) + ((v ? 1 : 0) - (f.v ?? 0)) * Math.min(1, dt * 10); B.pose(f.state, Math.min(1, f.k), f.v, clock + f.spd); e.g.rotation.y = e.face = f.face; return false; };

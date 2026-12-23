@@ -1,3 +1,4 @@
+@import url(windows.css);   /* titles, buttons, close bubble: the same in every window */
 /* FAVORS (js/favors/): what people say over their heads, the slot beside the abilities, and the page "People who owe you one".
    Works with the old bar and with Glass Tide (html.glassTide, where --u is one design unit of 1920 x 1080). */
 #favorSay{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
@@ -44,16 +45,14 @@ html.glassTide:not(#_#__#___#____) #bottom .ab.favor .fvLive{inset:3%}
 /* ---- the page ---- */
 #favorPage{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#10183fb8,#070a1ee8);color:#f4fffd;font:600 17px/1.42 Nunito,system-ui,sans-serif;animation:fvIn .16s}
 @keyframes fvIn{from{opacity:0}}
-#favorPage section{width:min(1180px,95vw);height:min(840px,93vh);display:flex;flex-direction:column;background:linear-gradient(165deg,#1b5f78,#10305e 52%,#0a1d40);border:3px solid #a8fff2;border-radius:34px;box-shadow:0 0 0 5px #07122e,0 26px 70px #0009;overflow:hidden}
-#favorPage header{display:flex;align-items:baseline;gap:20px;padding:20px 28px 12px;flex-wrap:wrap}
-#favorPage h2{font:700 34px/1.1 Fraunces,Georgia,serif;margin:0;color:#fff}
+#favorPage section{position:relative;width:min(1180px,95vw);height:min(840px,93vh);display:flex;flex-direction:column;background:linear-gradient(165deg,#1b5f78,#10305e 52%,#0a1d40);border:3px solid #a8fff2;border-radius:34px;box-shadow:0 0 0 5px #07122e,0 26px 70px #0009;overflow:hidden}
+#favorPage header{display:flex;align-items:baseline;gap:20px;padding:22px 90px 12px 28px;flex-wrap:wrap}
+#favorPage h2{font:700 34px/1.15 Fraunces,Georgia,serif;margin:0}
 #favorPage .fvNote{margin:0;flex:1;color:#c9f7f0;font-size:18px}
 #favorPage .fvNote.go{animation:fvShake .3s;color:#ffd98a}
 @keyframes fvShake{30%{translate:-6px}70%{translate:5px}}
-#favorPage button{font:700 18px/1 Nunito,sans-serif;min-height:44px;padding:0 22px;border-radius:999px;border:3px solid #07122e;background:#ffd98a;color:#3a1c08;box-shadow:0 0 0 2px #fff3d0;cursor:pointer}
-#favorPage button:hover{filter:brightness(1.07)}
+#favorPage .fvCard button{font-size:18px;line-height:1;min-height:44px;padding:0 22px}
 #favorPage button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#favorPage .fvClose{align-self:center;background:#123f63;color:#eafffb;box-shadow:0 0 0 2px #a8fff2}
 #favorPage .fvList{flex:1;overflow:auto;padding:12px 28px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px;align-content:start;scrollbar-color:#a8fff2 #0a1d40}
 .fvCard{position:relative;display:grid;grid-template-columns:132px 1fr;gap:4px 18px;padding:16px 18px 16px 16px;border-radius:24px 28px 22px 30px/28px 22px 30px 24px;background:var(--card);color:var(--ink);border:3px solid #07122e;box-shadow:inset 0 0 0 3px #fff8,0 0 0 2px var(--edge)}
 .fvCard.on{box-shadow:inset 0 0 0 3px #fff8,0 0 0 5px #ffd45e,0 0 30px #ffd45e77}
@@ -68,7 +67,6 @@ html.glassTide:not(#_#__#___#____) #bottom .ab.favor .fvLive{inset:3%}
 .fvCard .fvDoes{font-weight:700;font-size:17.5px}
 .fvCard .fvWhy{font:italic 600 16.5px/1.4 Fraunces,Georgia,serif;margin-top:8px;padding-top:8px;border-top:2px dashed color-mix(in srgb,var(--edge) 65%,transparent)}
 .fvCard button{justify-self:start;margin-top:8px}
-.fvCard.on button{background:#ffd45e}
 .fvCard.not,.fvCard.lost{background:#0d2a4c;color:#cfe8ee;border-style:dashed;border-color:#5f93a8;box-shadow:none;grid-template-columns:96px 1fr}
 .fvCard.not .fvPic,.fvCard.lost .fvPic{width:96px;height:96px}
 .fvCard.not svg{filter:grayscale(1) brightness(.32) contrast(.8)}

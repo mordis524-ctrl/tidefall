@@ -32,7 +32,7 @@ export function redmoonGiants(land, { only = null, at = null } = {}) {
   const wins = s => env.hero()?.worldBosses?.[s.id] || 0, dist = s => Math.hypot(env.player.position.x - s.at[0], env.player.position.z - s.at[1]);
   function make(spec) {
     const mdl = spawnModel('giant_' + spec.model), info = infos[spec.model]; if (!mdl || !info) return;
-    const e = bareFoe(env, spec.base, { name: spec.name, hp: spec.hp, xp: spec.xp, size: -9 /* its own parts must not crowd it away */, level: spec.level, giant: true }, 'giant:' + spec.id); e.g.position.set(spec.at[0], 0, spec.at[1]); e.g.add(mdl.body); const tag = nameTag(spec); e.g.add(tag);
+    const e = bareFoe(env, spec.base, { name: spec.name, hp: spec.hp, xp: spec.xp, size: -9 /* its own parts must not crowd it away */, level: spec.level, giant: true, bar: spec.bar }, 'giant:' + spec.id); e.g.position.set(spec.at[0], 0, spec.at[1]); e.g.add(mdl.body); const tag = nameTag(spec); e.g.add(tag);
     const G = BRAINS[spec.model](env, spec, e, mdl, info); e.valeThink = G.think; e.brain = G; { const wake = G.wake; G.wake = hit => { if (hit || !env.asleep?.(spec.id)) wake(hit); }; }   /* a story may need him quiet */ G.tag = tag; live.set(spec, G);
     G.fell = () => { called.delete(spec); reward(spec, e, G); };
   }

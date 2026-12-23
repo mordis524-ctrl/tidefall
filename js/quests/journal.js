@@ -10,7 +10,7 @@ import {lightPicture} from './lights.js';
 import {guildPage} from './guildPage.js';
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
-export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pause=()=>{},root=document.body}={}){
+export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pause=()=>{},pages=()=>[],root=document.body}={}){
   const box=el('dialog');box.id='qBook';box.setAttribute('aria-label','Journal');
   const sheet=el('div','qSheet'),art=el('canvas','qArt'),nav=el('nav','qTabs'),body=el('div','qBody'),x=el('button','qClose');
   x.type='button';x.setAttribute('aria-label','Close');x.innerHTML=icon('close');sheet.tabIndex=-1;sheet.append(art,nav,x,body);box.append(sheet);root.append(box);
@@ -18,6 +18,8 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
   const tabs={stories:'Stories',guilds:'Guilds and factions'};
   for(const [id,name] of Object.entries(tabs)){const b=el('button','',name);b.type='button';b.dataset.page=id;b.setAttribute('role','tab');b.onclick=()=>{sfx('turn');page=id;paint();draw();};nav.append(b);}
   nav.setAttribute('role','tablist');
+  // pages that belong to somebody else (pages() -> [{name, open()}]): the journal closes, then theirs opens
+  const others=()=>{for(const b of nav.querySelectorAll('.qOther'))b.remove();for(const p of pages()){const b=el('button','qOther',p.name);b.type='button';b.onclick=()=>{box.addEventListener('close',()=>p.open(),{once:true});api.close();};nav.append(b);}};
 
   let sheetArt=null;const pads=['a','b','c'].map(n=>{const i=new Image();i.src=new URL(`../../assets/art/glassTide/pad-${n}.webp`,import.meta.url).href;return i;});
   function paint(){
@@ -82,7 +84,7 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
   addEventListener('resize',()=>{if(box.open){paint();draw(true);}});
   const api={
     get on(){return box.open;},
-    open(p){if(p)page=p;if(!box.open){pause(true);box.showModal();document.documentElement.classList.add('qReading');sfx('turn');}paint();draw();sheet.focus();for(const p of pads)if(!p.complete)p.onload=()=>box.open&&paint();},
+    open(p){if(p)page=p;if(!box.open){pause(true);box.showModal();document.documentElement.classList.add('qReading');sfx('turn');}others();paint();draw();sheet.focus();for(const p of pads)if(!p.complete)p.onload=()=>box.open&&paint();},
     close(){if(box.open){box.close();sfx('turn');}},
     refresh(){if(box.open)draw(true);},
     dispose(){if(box.open)box.close();box.remove();}

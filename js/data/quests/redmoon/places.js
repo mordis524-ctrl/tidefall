@@ -21,6 +21,8 @@ export const AT={
   haul:[-6,63.4],         // where the red rope runs along the wall
   lemonCart:[8,58.4],     // Bet Lowe, behind her stall
   buttonStall:[-28,58.4], // Tansy, behind hers
+  joStall:[41,57.6],      // Jo Tarrow's stall, by the fire basket, once her story is over
+  marlStall:[-46,57.6],   // Marl Dunnock's, the same
   // Upper Row
   knife:[2,34.4],
   greenDoor:[-19,31],     // Corvin Hale's house
