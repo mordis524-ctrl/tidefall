@@ -162,6 +162,9 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided (Dec 22, 11:59 pm): the opening movie is mood plus one spoken line** (research idea 13, topic 9). No narrator, no backstory. Near the end it goes dark, a voice says one short line, and your eyes open on the beach. The exact words are not picked ("Wake up" is only Claude's example).
   - **Must be true of it, his words:** "not just pictures". It has to be a real moving cutscene that looks like a video: moving camera, moving characters, water and light. Still pictures are only allowed as a rough plan while making it, never in the finished movie.
 - **Wording, to avoid mix-ups:** the parked "boss video button" is only for players recording their own fight. Boss entrances, death scenes, boss talks and story cutscenes all stay in.
+- **Decided (Dec 23, 12:03 am): two kinds of light float over people in town who have something new for you** (research idea 14, topic 6). Gold means story or a quest, sea blue means something new at their shop. Each has its own small shape too, so color-blind players can tell them apart. The light goes away once you talk to them. Never a lantern: a lantern marks a choice that counts.
+  - Not decided: what shows when one person has both. Claude's suggestion: gold first, then blue.
+- **The 15 best ideas (docs/research/README.md) are all gone over.** Number 15, the petal window, was decided earlier the same night. What is left are the smaller questions at the end of each research file.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
