@@ -2,6 +2,8 @@
 
 Research chat, Dec 22 2026. Advice only. How ours work was read from js/data/runs.js, js/runs/runDirector.js, js/zones/bellwake.js and js/bellwake/journey.js.
 
+> **Update, same night:** the owner chose these rules (tide, hunt, rising lava, dark) and wants the dungeons rebuilt from the ground up, with slow lava so nobody feels rushed. The room-by-room plans are in topic 13, which wins where the two differ.
+
 ## The short answer
 1. Our testers are right, and it is easy to see why: **all three dungeons share one plan.** Two to four fight rooms, elites, treasure, boss, and the gate shuts behind you every time (`PLAN`, js/data/runs.js).
 2. Give each dungeon **one rule that changes how you move**, not only new walls. The rooms we have can stay.

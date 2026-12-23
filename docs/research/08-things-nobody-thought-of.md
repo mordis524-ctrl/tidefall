@@ -49,7 +49,7 @@ Research chat, Dec 22 2026. Advice only. I searched public GitHub, developer blo
 | The first time you win without being hit, everyone in town claps when you return | 8.5 | Small, with topic 7's lines |
 
 ## What will NOT work for us
-- **Moving to WebGPU now.** Newer, faster drawing that many 2026 examples use. But our special materials are written for the old way in more than 30 places (`onBeforeCompile`), and all of them would need rewriting. Look again after Chapter 1.
+- **Moving to WebGPU now.** Newer, faster drawing that many 2026 examples use. But our special materials are written for the old way in 28 places (`onBeforeCompile`), plus many hand-written shaders, and all of them would need rewriting. Look again after Chapter 1.
 - **Updating Three.js in the middle of the big build.** 0.170 to 0.186 changes colors and shaders in small ways everywhere.
 - **Anything with no license,** however pretty. That includes several of the nicest water demos I found.
 - **Voice chat between players.** Friends already use Discord.

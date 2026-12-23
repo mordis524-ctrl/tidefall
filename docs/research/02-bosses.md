@@ -2,6 +2,8 @@
 
 Research chat, Dec 22 2026. Advice only. Boss facts come from js/data/bossKits.js, js/boss/*.js, js/data/scaling.js and the bot numbers in HANDOFF.md. Scores are from the code, not from watching the fights.
 
+> **Update, same night:** after this was written, the owner decided that the Captain, Ice Giant and Forge Tyrant become halfway mini-bosses, each dungeon gets a new final boss (The Tollkeeper, The Hush, The Unfinished), and there are three difficulties (docs/NEXT_PLAN.md). Read this file that way: the big entrances, the 35 to 45% hits and the 90 seconds are now for a **mini-boss on Normal: shorter entrance (2 s) and about 60 seconds**. The rules, sounds and move fixes stay. The full 4.5-second entrance goes to the final bosses, whose fights should last 2 to 3 minutes. Dungeon order and boss set-up: topic 13.
+
 ## The short answer
 1. **Our bosses are readable but too gentle.** At the dungeon's own level, an ultimate takes only about 8 to 14% of a Warrior's health, so you can ignore the warning and drink.
 2. Make big moves hurt (35 to 45%), make fights last about 90 seconds instead of 35, and add strings of two or three hits with real openings after.
