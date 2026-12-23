@@ -5,6 +5,7 @@ Tidefall is a browser action RPG: Three.js 0.170, plain ES modules, no build ste
 - Do not edit docs/TONIGHT.md, HANDOFF.md, AGENTS.md, index.html or js/data/newLooks.js: say in your report the exact lines you need there. While you test you may add your switch to NEW in your own copy of newLooks.js; keep that in a separate commit called "LEAD: switches", and name it in the report. The same goes for index.html.
 - Data in js/data/, small files (split at about 1,000 lines), no emoji, no "·" in new player text, plain American English, never "ferry" or "ferryman", ability keys through keyLabel(slot). Nothing in player text or comments may explain why Old Wendell or the blue butterfly are where they are (the repo is public).
 - No paid services, no ElevenLabs, no Meshy.
+- docs/ONE_WORLD.md says what must look and work the same in every land (windows, shops, talking, signs, bars, doors). Never make a second version of any of those.
 ## Testing
 - `export THREE_DIR=/home/claude/cdn/node_modules/three` then
   `node /home/claude/work/shot.mjs <worktree> '?play&zone=drownedKeep' /home/claude/work/<you>/name --at 'x,z;x,z' --w 1600 --h 900 --steps 30 --eval 'js expression run in the page'` . It steps the game clock by hand (30 frames before each picture), prints draw calls/triangles and page errors, saves JPGs. `--page look-test.html` shoots another page. Harness functions: /home/claude/work/harness.mjs (open, load, step, close): write your own scripts on top of it, in /home/claude/work/<you>/.
