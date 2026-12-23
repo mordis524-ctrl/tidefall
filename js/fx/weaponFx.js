@@ -40,7 +40,7 @@ function shellMaterial(shared, toPivot) {
     ...PREMUL,
     vertexShader: /* glsl */`
       uniform mat4 uToPivot; uniform float uTime, uThick, uTop, uSym, uMode, uFlash;
-      varying vec3 vPiv, vN, vV; varying float vAlong;
+      varying vec3 vPiv, vN, vV; varying float vAlong, vFar;
       ${NOISE}
       void main(){
         vec3 piv = (uToPivot * vec4(position, 1.)).xyz; vPiv = piv;
@@ -50,6 +50,7 @@ function shellMaterial(shared, toPivot) {
         float th = uThick * (1. + uFlash * .8);
         if (uMode < .5) th *= .5 + 2.2 * vnoise(vec2((piv.x + piv.z) * 9., piv.y * 7. - uTime * 4.5));   // fire: the shell licks outward
         else if (uMode > 2.5 && uMode < 3.5) th *= .8 + .5 * sin(piv.y * 28. + uTime * 3.);   // water: ripples run down
+        vFar = smoothstep(4., 11., -mv.z); th *= mix(.24, 1., vFar);   // up close (the Bag) the shell hugs the blade, from the game camera it stands out
         mv.xyz += n * th;
         vN = n; vV = normalize(-mv.xyz);
         gl_Position = projectionMatrix * mv;
@@ -57,7 +58,7 @@ function shellMaterial(shared, toPivot) {
     fragmentShader: /* glsl */`
       uniform float uTime, uStart, uMode, uFlash, uBase, uStrength, uBoost, uTint;
       uniform vec3 uColor, uRim;
-      varying vec3 vPiv, vN, vV; varying float vAlong;
+      varying vec3 vPiv, vN, vV; varying float vAlong, vFar;
       ${NOISE}
       void main(){
         float blade = smoothstep(uStart, uStart + .22, vAlong);
@@ -85,7 +86,7 @@ function shellMaterial(shared, toPivot) {
           float flick = .85 + .15 * step(.5, h21(vec2(floor(uTime * 14.), 7.)));
           col = (mix(uColor, uRim, smoothstep(.08, .45, fres)) * (uBase + fres * .8) + uRim * sheen * .45) * flick;
         }
-        float k = blade * uStrength;
+        float near = mix(.42 + .58 * smoothstep(.1, .75, fres), 1., vFar), k = blade * uStrength * near;   // and lets the painted weapon show through
         col *= k * (1. + uFlash * 2.2);
         // alpha covers the bare metal a little (premultiplied), so the blade takes the color instead of washing white
         gl_FragColor = vec4(col, k * clamp(uTint + fres * .35, 0., .9));
@@ -279,7 +280,7 @@ export function createWeaponLook({ pivot, look, scene, bow = false, from }) {   
   // shell
   const shared = {
     uTime: { value: 0 }, uFlash: { value: 0 }, uStrength: { value: 1 }, uBoost: { value: 0 },
-    uThick: { value: (L.thick ?? .018) * worldLen }, uTop: { value: top }, uSym: { value: sym ? 1 : 0 }, uStart: { value: start },
+    uThick: { value: (L.thick ?? .018) * Math.min(worldLen, .95) }, uTop: { value: top }, uSym: { value: sym ? 1 : 0 }, uStart: { value: start },
     uMode: { value: MODES[L.mode] ?? 0 }, uBase: { value: L.base ?? .3 }, uTint: { value: L.tint ?? .45 },
     uColor: { value: new T.Color(...L.color) }, uRim: { value: new T.Color(...L.rim) },
   };
