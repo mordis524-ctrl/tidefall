@@ -94,7 +94,7 @@ export function interrupt(e, weight) {
   if (e.stun <= 0) e.flinch = I.seconds;   // a short flinch: it doesn't turn in circles like a dizzy enemy
   e.stun = Math.max(e.stun, I.seconds); e.firm = I.again + e.stun; e.swing = 0;
   if (!e.def?.ranged) e.atk = Math.max(e.atk, e.stun + I.windup);
-  if (busy && NEW.hitFeel) burst(e.g.position.x, 1.5 * (e.def?.size || 1), e.g.position.z, pop, 6);
+  if (busy && NEW.hitFeel && weight !== 'ultimate') burst(e.g.position.x, 1.5 * (e.def?.size || 1), e.g.position.z, pop, 6);
   return true;
 }
 
