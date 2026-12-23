@@ -7,7 +7,7 @@ import { ward } from '../skills.js';
 import { isWasd } from '../controls/scheme.js';
 import { moveDir } from '../controls/moveKeys.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
+import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, marks, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
   toast, treeCombat, ultimateOf, visuals } from './index.js';
 
 function facePoint(){if(hasAim&&!isTouch){if(isWasd())refreshAim();return aim;}let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
@@ -40,6 +40,9 @@ export function cast(k,at){if(k==='R'&&nightStep())return;   // ULTIMATES: Night
   if(st.dead||st.cd[k]>0||st.jump||st.frozen>0||st.gather>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const U=ultimateOf(a);
   if(U&&beginUltimate(k,a,U,fp,ang))return;   // ULTIMATES: the wind-up first; js/game/ultimates.js calls landAbility after it
   landAbility(k,a,fp,ang);}
+// TIDEMARKS: Echoing Q. The same ability once more, weaker, without touching its cooldown.
+export function castAgain(k,a,to,share){const cd=st.cd[k],dmg=st.dmg,fp=new THREE.Vector3(to.x,0,to.z),ang=Math.atan2(to.x-player.position.x,to.z-player.position.z);
+  st.dmg=Math.max(1,Math.round(dmg*share));try{landAbility(k,a,fp,ang);}finally{st.dmg=dmg;st.cd[k]=cd;}}
 export function landAbility(k,a,fp,ang){const eff=a.effect;
   if(eff==='arcDamage'){sfx('cleave');player.rotation.y=ang;st.swing=.25;visuals.cast('Q',player,a,ang);const hits=[];for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360)){hits.push(e);damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback,0,false,null,a.weight);}
     if(hits.length)feelHit(a.weight,hits[0].g.position);   // HITFEEL
@@ -58,4 +61,4 @@ export function landAbility(k,a,fp,ang){const eff=a.effect;
   if(coop.on)coop.cast(k,a,ang);   // CO-OP: the friend sees it
   if(!a.quiet)heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
-  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);}   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown
+  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);marks.onCast(k,a,fp);}   // TIDEMARKS   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown

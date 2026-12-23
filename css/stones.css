@@ -141,3 +141,16 @@ html body #inv #bag .slot .itemArt .pips i,html body:not(#_) .weaponCard .slot.w
 #tip .tip3d .item3d{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
 #tip .tip3d.on3d .item3d{visibility:visible}
 #tip .tip3d.on3d .itemArt{visibility:hidden}
+
+/* TIDEMARKS on a weapon's card, and the boss's loot under the Bag */
+#tip .pw.orange{color:#ffb45c}
+#tip .mark{display:flex;gap:.5em;align-items:flex-start;margin-top:7px;line-height:1.35;color:#e9f3ff;text-align:left}
+#tip .mark .ic{flex:none;width:1.15em;height:1.15em;margin-top:.1em}
+#tip .mark b{color:var(--mark)}
+#tip .mark.deep{padding:4px 7px;margin-left:-7px;margin-right:-7px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--mark) 26%,transparent),transparent);box-shadow:inset 2px 0 0 var(--mark)}
+#tip .mark.deep b{text-shadow:0 0 9px var(--mark)}
+.bossDrops{margin:9px 2px 0;font-size:.86rem;line-height:1.45}
+.bossDrops[hidden]{display:none}
+.wMarks{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}
+.wMarks span{font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:9px;color:#17314a;background:var(--mark)}
+.wMarks .deep{box-shadow:0 0 8px var(--mark)}

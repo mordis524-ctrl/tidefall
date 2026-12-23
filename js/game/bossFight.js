@@ -9,7 +9,7 @@ import { stageLamps } from '../boss/stageLamps.js';
 import { attachIceMace } from '../iceMace.js';
 import { attachToBone } from '../models.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
-import { RULES, legendaryChance } from '../data/creatorStats.js';
+import { RULES } from '../data/creatorStats.js';
 import { CLASSES } from '../data/classes.js';
 import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
@@ -75,7 +75,7 @@ export function updBossSys(dt){bossClip.watch(G.boss);const pp=player.position;f
   if(G.boss){const f=Math.max(0,G.boss.hp/G.boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);G.shake=.6;
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
-  const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */legendary:legendaryChance(ZONE.id),run:G.run});
+  const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */run:G.run,boss:e.type,book:(G.hero?((G.hero.loot??={})[e.type]??={}):{})});
   award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=G.hero.inv;st.gold=G.hero.gold;$('gold').textContent=st.gold+' gold';
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;for(const b of Object.values(BRAINS))b.clear();

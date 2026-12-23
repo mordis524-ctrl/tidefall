@@ -10,11 +10,12 @@
 //     so the first boss Tidestone has somewhere to go.
 //   - Level, gold, pets, skills and everything else are untouched.
 // hero.stonesNote = { gold, stones, pieces } tells the game to show a one-time "your armor was traded" message.
-import { OLD_SLOTS, WEAPON, WEAPON_KIND, TWO_HANDED } from '../data/items.js';
+import { OLD_SLOTS, WEAPON, WEAPON_KIND, TWO_HANDED, RAR, OLD_M, NAMED } from '../data/items.js';
+import { rollMarks } from '../data/tidemarks.js';
 import { TREASURE } from '../data/treasure.js';
 import { stoneKey } from '../data/tidestones.js';
 import { ensureStones, fitSockets, giveStone, socketStone } from './stoneRules.js';
-import { makeWeapon } from './weaponDrops.js';
+import { makeWeapon, namedWeapon } from './weaponDrops.js';
 import { CLASSES } from '../data/classes.js';
 
 export const STONES_VERSION = 1;
@@ -65,4 +66,31 @@ function weaponStats(it) {
   const S = WEAPON.speed, two = TWO_HANDED.includes(base);
   const as = Math.round(((S[WEAPON_KIND[base]] || 0) + (two ? S.twoHand : 0) + (S.byRarity[it.rar] || 0)) * 100) / 100;
   it.stats = { dmg: Math.round(it.stats?.dmg || 0), as };
+}
+
+// SECOND CHANGE (Tidemarks, Dec 2026; hero.marksVersion): the colors stand closer together in damage, and colored weapons get their
+// Tidemarks instead. Every weapon a hero owns is changed once. it.was keeps the old damage and color, so it could be turned back.
+// Last Watch was purple and is orange now: it keeps its stones, gets a fourth socket and damage for the hero's level, never less than before.
+export const MARKS_VERSION = 1;
+const seeded = text => { let q = 7; for (const c of text) q = (q * 31 + c.charCodeAt(0)) % 2147483647; return () => ((q = q * 16807 % 2147483647) - 1) / 2147483646; };
+export function migrateMarks(h) {
+  if (!h || (h.marksVersion || 0) >= MARKS_VERSION) return h;
+  let n = 0;
+  const change = it => {
+    if (it?.slot !== 'weapon' || it.marks) return;
+    const rng = seeded(it.name + (it.stats?.dmg || 0) + n++), old = { dmg: it.stats?.dmg || 0, rar: it.rar }, id = Object.keys(NAMED).find(k => NAMED[k].name === it.name);
+    if (id) {
+      const now = namedWeapon(id, it.ilvl || h.lvl || 1, rng);
+      Object.assign(it, { ...now, sockets: Math.max(now.sockets, it.sockets || 0), stones: it.stones || [], stats: { ...now.stats, dmg: Math.max(now.stats.dmg, old.dmg) } });
+    } else {
+      it.stats = { ...it.stats, dmg: Math.max(1, Math.round(old.dmg * (RAR[it.rar]?.m || 1) / (OLD_M[it.rar] || 1))) };
+      it.marks = rollMarks(rng, it.rar);
+    }
+    if (it.rar !== 'common') it.was = old;
+    fitSockets(it);
+  };
+  for (const it of [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || []), ...(h.treasure?.items || [])]) change(it);
+  if (n) h.marksNote = true;   // tells the game to say it once
+  h.marksVersion = MARKS_VERSION;
+  return h;
 }

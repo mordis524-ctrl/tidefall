@@ -56,7 +56,6 @@ export const DROP_RANKS = {
   boss:  [.7, .25, .05, 0, 0],   // chance of rank I, II, III, IV, V
   elite: [.85, .15, 0, 0, 0],
 };
-export const BOSS_STONES = { min: 1, max: 2 };   // every boss treasure has 1-2 Tidestones
 export function rollTidestone(rng = Math.random, opts = {}) {
   const ids = (opts.only || STONE_ORDER).filter(id => STONES[id]);
   const id = ids[Math.floor(rng() * ids.length)] || 'ember';

@@ -2,6 +2,8 @@
 // the weapon with its sockets, the stone pouch, the Stonewords book, and the first-discovery fanfare.
 // It only changes the hero through js/stones/stoneRules.js; `ctx` passes in the game's hooks.
 //   ctx = { hero(), weapon(), changed() (recalc + redraw + save), toast(t), sfx(n), banner(t, cls, sec), tip: {show(it, e), hide()} }
+import { TIDEMARKS, GROUPS, markName } from '../data/tidemarks.js';
+import { keyLabel } from '../controls/scheme.js';
 import { RAR } from '../data/items.js';
 import { STONES, ROMAN, MAX_RANK, COMBINE_COUNT, parseKey, stoneItem, stoneText, stoneName } from '../data/tidestones.js';
 import { STONEWORDS, STONEWORD_ORDER } from '../data/stonewords.js';
@@ -75,6 +77,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   info.append(sockets);
   const id = activeStoneword(w);
   if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name); info.append(ww); }
+  if (w?.marks?.length) { const m = el('div', 'wMarks'); for (const x of w.marks) if (TIDEMARKS[x.id]) { const s = el('span', x.deep ? 'deep' : '', markName(x, keyLabel)); s.style.setProperty('--mark', GROUPS[TIDEMARKS[x.id].group].color); m.append(s); } info.append(m); }   // TIDEMARKS
   if (w?.powerName) info.append(el('div', 'wPower', w.powerName + ': ' + w.powerText));
   box.append(slot, info);
   dropSpot(box, ['stone', 'bagWeapon']);   // DRAG: a stone dropped on the card goes in the first empty socket (or the socket under it)

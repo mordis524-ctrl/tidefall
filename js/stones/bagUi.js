@@ -14,6 +14,10 @@ import { createStatsPanel } from '../stats/statsPanel.js';   // STATS: totals bo
 import { createBagStage } from '../items3d/bagStage.js';   // 3D ITEM: the weapon turns in its hover card (switch: js/data/itemShow.js)
 import { BAG_SHOW } from '../data/itemShow.js';
 import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the weapons and the pouch side by side, cards over the hero
+import { markName, markText, TIDEMARKS, GROUPS } from '../data/tidemarks.js';   // TIDEMARKS
+import { bossTable } from './weaponDrops.js';
+import { ORANGE_RULE } from '../data/oranges.js';
+import { keyLabel } from '../controls/scheme.js';
 import { drawWho, cardSpot } from '../hud/glassBag.js';
 import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
 import { STONES, parseKey } from '../data/tidestones.js';
@@ -59,12 +63,24 @@ export function createBag(deps) {
     const gems = Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? icon('gem', { color: STONES[parseKey(k)?.id]?.color }) : icon('gemEmpty'); }).join('');
     return `<div class="sk"><span class="gems">${gems}</span> ${it.sockets} socket${it.sockets > 1 ? 's' : ''}</div>`;
   }
+  // TIDEMARKS: what its magic does, one line each. A deep one glows.
+  const marksLines = it => (it.marks || []).filter(m => TIDEMARKS[m.id]).map(m => { const g = GROUPS[TIDEMARKS[m.id].group];
+    return `<div class="mark${m.deep ? ' deep' : ''}" style="--mark:${g.color}">${icon(g.icon, { color: g.color })}<span><b>${m.deep ? 'Deep ' : ''}${markName(m, keyLabel)}</b> ${markText(m, keyLabel)}</span></div>`; }).join('');
+  // LOOT TABLE: under the Bag, what this dungeon's boss can drop, with this hero's real chances
+  function dropsLine() {
+    let box = $('bossDrops'); if (!box) { box = document.createElement('p'); box.id = 'bossDrops'; box.className = 'bossDrops'; $('bag').after(box); }
+    const d = deps.drops?.(), t = d && bossTable(d.boss, d.kinds, deps.hero()?.loot?.[d.boss]); box.hidden = !t; if (!t) return;
+    const pct = v => Math.round(v * 100) + '%', c = t.colors;
+    box.innerHTML = `<b>${d.name}</b> drops one weapon: <span style="color:${RAR.magic.c}">${RAR.magic.n} ${pct(c.magic)}</span>, <span style="color:${RAR.rare.c}">${RAR.rare.n} ${pct(c.rare + c.epic)}</span>.`
+      + t.oranges.map(o => ` <span style="color:${RAR.legendary.c}">${o.name} ${pct(o.chance)}</span>${o.chance < 1 ? `, certain within ${o.left} win${o.left === 1 ? '' : 's'}` : ''}.`).join('');
+  }
   // it = an item (weapon, or anything with a name) or a stone item; cmp = compare with the equipped weapon.
   function showTip(it, e, cmp) {
     if (it.stone) return showHtml(stoneTipHtml(it.key || it.stone + ':' + it.rank), e, RAR[it.rar]?.c || '#fff', stonePicture(it));
     const R0 = RAR[it.rar] || RAR.common, hands = handsText(it);
     let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${it.ilvl ? `<div class="t">Item level ${it.ilvl}</div>` : ''}${statRows(it)}${socketsLine(it)}`;   // SCALING: item level (named weapons have none)
-    if (it.powerName) h += `<div class="pw">${it.powerName}: ${it.powerText}</div>`;
+    if (it.powerName) h += `<div class="pw orange">${icon('star')}${it.powerName}: ${it.powerText}</div>`;
+    h += marksLines(it);
     const word = it === st.eq.weapon && activeStoneword(it);
     if (word) h += `<div class="pw">${icon('sparkle')}${STONEWORDS[word].name}: ${STONEWORDS[word].text}</div>`;
     const eq = st.eq.weapon;
@@ -150,7 +166,7 @@ export function createBag(deps) {
         }
         bag.appendChild(b);
       }
-      $('bagN').textContent = st.inv.length + ' / ' + TREASURE.bagSize;
+      $('bagN').textContent = st.inv.length + ' / ' + TREASURE.bagSize; dropsLine();
     } else if (tab === 'stones' && hero) renderPouch($('pouch'), ctx);
     else if (tab === 'words') renderBook($('book'), hero);
     else if (tab === 'stats' && stats) stats.table($('statsPage'));

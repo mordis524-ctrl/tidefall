@@ -15,7 +15,7 @@ import { resetStreak } from '../comboRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
-  onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
+  marks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat } from './index.js';
 
 // ================= combat =================
@@ -27,8 +27,8 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
-  if(!petHit)d=Math.round(d*treeCombat.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
-  e.hp-=d;if(!petHit)stones.onHit(e,d,crit);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
+  if(!petHit)d=Math.round(d*treeCombat.hitMul(e)*marks.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
+  e.hp-=d;if(!petHit){stones.onHit(e,d,crit);marks.onHit(e,d,crit);}else marks.onHelper(e);/* TIDEMARKS */   // STONES: on-hit Tidestones (procs come later, through stones.tick)
   num(blocked?'Blocked '+d:String(d),e.g.position,!style&&(crit||d>60)?'big':'',style);sfx(blocked?'block':crit?'crit':'hit');
   if(e.elite&&!coop.guest)elites.afterHit(e);   // ELITES: Splitting at half health
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
@@ -46,7 +46,7 @@ export function killEnemy(e){
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
   souls.onKill(e);elites.onKill(e);rares.onKill(e);/* RARES: gold, Tidestone, weapon chance, drop beam */   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
   if(G.hero && rewardKill(G.hero,e.def?.boss,rng)){toast('+ Sunapple Fruit');G.saveSoon=true;}
-  stones.onKill(e);   // STONES: Wildfire
+  stones.onKill(e);marks.onKill(e,!!(e.elite||e.rare));   // STONES: Wildfire · TIDEMARKS: Next!, Hungry Crown, Bright Spoils
   sfx('poof');if(e.def&&e.def.boss){onBossDeath(e);sfx('victory');}else eggsFromMob(e);e.dead=.001;poof(e.g.position.x,e.g.position.z,1);burst(e.g.position.x,1,e.g.position.z,new THREE.Color(.6,2,1.8),8);clearAim(e);gainXp(e.def?.xp??12,petKillXp(e.def?.xp??12,e.def?.level,e.def?.tier,G.wave));/* SCALING: xp already scaled by level and tier (enemyStats); pets get it without the level bonus */if(e.def&&!e.def.boss)G.runFoe={level:e.def.level,tier:e.def.tier};/* SCALING: treasure-room gold level */if(e.def?.boss){saveNow();return;}
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,killGold(e.def?.level,e.def?.tier,G.wave,rng()));   // SCALING: gold follows the enemy level
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
@@ -57,8 +57,10 @@ function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.js petKi
   st.xp+=v;while(st.xp>=st.next&&st.lvl<MAX_LEVEL/* SCALING: level cap */){sfx('levelup');st.xp-=st.next;st.lvl++;G.hero.lvl=st.lvl;syncSkills(G.hero);looks.levelUp(G.hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=xpToNext(st.lvl);/* SCALING: flat curve (js/data/scaling.js) */recalcStats();st.hp=st.maxHp;/* BALANCE: growth per class (js/data/classStats.js) */
   banner('Level '+st.lvl+'!');G.saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;/* SCALING: full bar at the cap */}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
-export function hurtPlayer(d,src){if(IS_TOWN||st.invuln>0||st.gather>0||st.dead||st.dodge)return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
-  for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
+export function hurtPlayer(d,src){if(st.dodge&&!st.dead)marks.onDodged();   // TIDEMARKS: Close Call
+  if(IS_TOWN||st.invuln>0||st.gather>0||st.dead||st.dodge)return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
+  const whole=d;for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(d<whole)marks.broke=true;if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
+  d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
   st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
   num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';resetStreak(st.streak);/* COMBO */}}

@@ -40,7 +40,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
 }
 import {syncSkills} from './skills.js';
 import {petState} from './pets/eggs.js';
-import {migrateStones} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
+import {migrateStones,migrateMarks} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
 import {migrateLooks} from './looks/heroLooks.js';
 import {storyState} from './story/facts.js';   // STORY
@@ -69,6 +69,7 @@ function fillDefaults(h, bosses = []) {
   h.overflow??=[];
   migrateLooks(h);petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
   migrateStones(h);   // STONES
+  migrateMarks(h);h.loot??={};   // TIDEMARKS: old weapons once; hero.loot[boss] = {wins, dry} (js/stones/weaponDrops.js bossLoot)
   soulState(h);   // SOULS: adds hero.souls to old and new heroes
   scalingState(h, bosses);   // SCALING: hero.scaling = { tier, beaten }
   return h;

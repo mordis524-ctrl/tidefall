@@ -37,7 +37,7 @@ export function pickType(){const r=rng();
 const aimGeo=new THREE.PlaneGeometry(1,.22).rotateX(-Math.PI/2).translate(.5,0,0);
 export const arrows=[];
 const arrowGeo=new THREE.CylinderGeometry(.03,.03,.9,5).rotateX(Math.PI/2),arrowM=glowMat(2.4,1.4,.6);
-export function startAim(e,at){e.aim=1;const tp=at||minions.aimAt(e)||(coop.host&&coop.prey(e))||player.position/* MINIONS + CO-OP */,dx=tp.x-e.g.position.x,dz=tp.z-e.g.position.z,l=Math.hypot(dx,dz)||1;e.ux=dx/l;e.uz=dz/l;
+export function startAim(e,at){e.aim=1;const tp=at||e.lure/* TIDEMARKS */||minions.aimAt(e)||(coop.host&&coop.prey(e))||player.position/* MINIONS + CO-OP */,dx=tp.x-e.g.position.x,dz=tp.z-e.g.position.z,l=Math.hypot(dx,dz)||1;e.ux=dx/l;e.uz=dz/l;
   const m=new THREE.Mesh(aimGeo,new THREE.MeshBasicMaterial({color:new THREE.Color(2.8,.7,.35),transparent:true,opacity:.2,depthWrite:false,toneMapped:false}));
   m.scale.set(15,1,1);m.rotation.y=Math.atan2(-e.uz,e.ux);m.position.set(e.g.position.x,groundY(e.g.position.x,e.g.position.z)+.08,e.g.position.z);scene.add(m);e.aimM=m;if(coop.host)coop.tellFoe('aim',e,e.ux,e.uz);}
 export function updAim(e){if(!e.aimM)return;const k=1-Math.max(0,e.aim);e.aimM.material.opacity=.2+.6*k*(.75+.25*Math.sin(G.t*30));e.aimM.scale.z=.6+k*.8;e.aimM.position.x=e.g.position.x;e.aimM.position.z=e.g.position.z;}

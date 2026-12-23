@@ -15,7 +15,8 @@ export function updateEnemies(dt){const pp=player.position;
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
     if(comeAndGo(e,i,dt))continue;
     e.stun=Math.max(0,e.stun-dt);e.flinch=Math.max(0,(e.flinch||0)-dt);e.firm=Math.max(0,(e.firm||0)-dt);/* HITFEEL */e.atk=Math.max(0,e.atk-dt);
-    const mt=minions.aggro(e,dt)||(coop.host?coop.prey(e,dt):null),air=mt?.friend?mt.jump:st.jump,dx=(mt?mt.x:pp.x)-g.position.x,dz=(mt?mt.z:pp.z)-g.position.z,d=Math.hypot(dx,dz);   // MINIONS: mt = the minion it goes for (null = hero)   // CO-OP: or the friend; air = that hero is in the middle of a jump
+    if(e.lure&&(e.lure.t-=dt)<=0)e.lure=null;   // TIDEMARKS: it goes for a copy or a wink of light
+    const mt=e.lure?{x:e.lure.x,z:e.lure.z,decoy:true}:minions.aggro(e,dt)||(coop.host?coop.prey(e,dt):null),air=mt?.friend?mt.jump:st.jump,dx=(mt?mt.x:pp.x)-g.position.x,dz=(mt?mt.z:pp.z)-g.position.z,d=Math.hypot(dx,dz);   // MINIONS: mt = the minion it goes for (null = hero)   // CO-OP: or the friend; air = that hero is in the middle of a jump
     const p={x:g.position.x+e.kb.x*dt,z:g.position.z+e.kb.z*dt};e.kb.multiplyScalar(Math.max(0,1-dt*6));
     const df=e.def||ENEMIES.sailor;e.flip=Math.max(0,e.flip-dt);let mvF=false;if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.spd=e.baseSpd;}
     if(G.vale&&e.valeThink)mvF=e.valeThink(p,dt);
@@ -28,7 +29,7 @@ export function updateEnemies(dt){const pp=player.position;
         else if(d>df.range){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
         else if(d<df.range-3.5){p.x-=dx/d*e.spd*.7*dt;p.z-=dz/d*e.spd*.7*dt;mvF=true;}
         else if(e.atk<=0)startAim(e);}
-      else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
+      else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0){e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
     else if(e.aim>0){e.aim=0;clearAim(e);}
     e.mv=mvF;
     for(const o of enemies){if(o===e||o.dead)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=.4*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}

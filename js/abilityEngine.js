@@ -68,7 +68,7 @@ export function createAbilityEngine(world) {
     world.look(a.look?.impact, { x: p.x, z: p.z, level: c.level, overrides: R ? { radius: R } : {} });
     world.sound(a.look?.impactSound ?? 'slam');
     const touched = [];
-    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0, a.weight); touched.push(direct); }
+    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0, a.weight, a.basic); touched.push(direct); }
     if (R > 0) for (const t of world.targets()) {
       if (t.ref === direct || Math.hypot(t.x - p.x, t.z - p.z) > R + t.r) continue;
       world.hit(t.ref, c.dmg * (a.splashDamageMultiplier ?? .5), { x: p.x, z: p.z }, a.knockback ?? 2, 0, a.weight);

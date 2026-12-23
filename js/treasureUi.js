@@ -1,5 +1,7 @@
 import {TREASURE as t,CURRENCIES} from './data/treasure.js';
 import {RAR,STAT} from './data/items.js';
+import {markName,markText} from './data/tidemarks.js';
+import {keyLabel} from './controls/scheme.js';
 import {sfx} from './audio.js';
 import {ENEMIES} from './data/enemies.js';
 
@@ -33,7 +35,7 @@ export function openTreasure(h,bag,town){
   // Opened again later: show only the gear still waiting to go in the bag (eggs already wait in Pets).
   const again=!!ledger.seen;
   const eggs=again?new Set():new Set([...ledger.eggs,...(bossEggs.get(ledger)||[])]);
-  const list=again?[...(h.overflow||[])]:[...(ledger.gold?[{goldCard:true,name:ledger.gold+' gold',rar:'common',label:'Gold'}]:[]),...ledger.items,...Array.from(eggs,eggReward)];
+  const list=again?[...(h.overflow||[])]:[...ledger.items,...Array.from(eggs,eggReward)];
   const best=Math.max(0,...list.map(rank));
   const chest=createChest(RAR[t.order[best]].c);
   const timers=new Set();
@@ -73,7 +75,8 @@ export function openTreasure(h,bag,town){
     else if(it.goldCard)line('p','Added to your purse');
     else if(it.stone){line('p',stoneText(it.stone,it.rank));line('em','Tidestone · in your stone pouch (Bag)');}
     else{if(it.ilvl)line('p','Item level '+it.ilvl);/* SCALING: item level */for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);}
-    if(it.slot==='weapon'&&it.sockets)line('p',it.sockets+' socket'+(it.sockets>1?'s':'')+(it.powerName?' · '+it.powerName+': '+it.powerText:''));
+    if(it.slot==='weapon'&&it.sockets)line('p',it.sockets+' socket'+(it.sockets>1?'s':'')+(it.powerName?'. '+it.powerName+': '+it.powerText:''));
+    for(const m of it.marks||[])line('p',(m.deep?'Deep ':'')+markName(m,keyLabel)+': '+markText(m,keyLabel));   // TIDEMARKS
     if(it.flavor)line('em',it.flavor);
   }
   function finish(){
