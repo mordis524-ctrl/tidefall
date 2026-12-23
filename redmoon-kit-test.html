@@ -82,7 +82,7 @@ async function street() {
   while (!MODELS.heroWarrior.ready && !MODELS.heroWarrior.failed) await new Promise(r => setTimeout(r, 100));
   const w = spawnModel('heroWarrior'); if (w && !q.has('nohero')) { w.body.traverse(o => { if (o.isMesh) o.castShadow = true; }); const hg = new T.Group(); hg.add(w.body); hg.position.set(hero[0], +(q.get('hy') || 0), hero[1]); if (seat) hg.rotation.y = seat[2] || 0; scene.add(hg); w.play?.('idle'); }
   for (const w of (q.get('with') || '').split(',').filter(Boolean)) {   // with=seventeen@seat17:sit:1.2 : a person on a spot of the first piece
-    const [who, rest = ''] = w.split('@'), [spot, clip, sc = 1.2] = rest.split(':'), p = await loadPiece(who), at = first.info.spots?.[spot] || [0, 0, 0], g = p.make(), h = new T.Group();
+    const [who, rest = ''] = w.split('@'), [spot, clip, sc = 1.2] = rest.split(':'), p = await loadPiece(who), sp = first.info.spots?.[spot] || [0, 0, 0], at = sp.length > 3 ? [sp[0], sp[2], sp[3], sp[1]] : sp, g = p.make(), h = new T.Group();
     h.add(g); h.scale.setScalar(+sc); h.position.set(at[0], at[3] ? at[3] - (p.info.seat || 0) * sc : 0, at[1]); h.rotation.y = at[2]; scene.add(h); paintGroup(ctx, h, { type: 'person' }); if (p.info.rig) outlineSkinned(h);
     const m = new T.AnimationMixer(g), c = p.clips.find(c => c.name === clip) || p.clips[0], act = m.clipAction(c); act.play(); m.update(Math.min(+(q.get('t') || 0), c.duration - .001)); mixers.push(m);
   }

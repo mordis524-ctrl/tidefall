@@ -166,15 +166,16 @@ if want('3'):
             while x<X-.05:
                 w_=min(rng.uniform(.9,1.7),X-x);w_=X-x if X-x-w_<.5 else w_;cx,cz=x+w_/2,z+dd/2;q=math.hypot(cx-PX,cz-PZ)
                 if q>1.75:
-                    v=.42+J(.07)+.10*max(0,1-min(abs(cx-r['cleats'][0]['at'][0])+abs(cz-3.6),abs(cz-.2)*1.2,abs(cx+8)*1.2)/2.2)-.06*smooth(8,11,abs(cx));g=.02;k=.05;P_=[(x+g+k,z+dd-g),(x+w_-g-k,z+dd-g),(x+w_-g,z+dd-g-k),(x+w_-g,z+g+k),(x+w_-g-k,z+g),(x+g+k,z+g),(x+g,z+g+k),(x+g,z+dd-g-k)];slab([(a,J(.006),b) for a,b in P_],v,'stone',.05,.04,pal='pave',skirt=False)
+                    v=.42+J(.07)+.10*max(0,1-min(abs(cx-r['cleats'][0]['at'][0])+abs(cz-3.6),abs(cz-.2)*1.2,abs(cx+8)*1.2)/2.2)-.06*smooth(8,11,abs(cx));g=.02;k=.05;P_=[(x+g+k,z+dd-g),(x+w_-g-k,z+dd-g),(x+w_-g,z+dd-g-k),(x+w_-g,z+g+k),(x+w_-g-k,z+g),(x+g+k,z+g),(x+g,z+g+k),(x+g,z+dd-g-k)];slab([(a,J(.006),b) for a,b in P_],v+.03,'paint',.05,.04,pal='pave',warm=pick([(.90,.86,.74),(.86,.84,.78),(.94,.86,.72),(.80,.82,.80)]),skirt=False)
                 x+=w_
             z+=dd
         add([(-X,-.06,Z),(X,-.06,Z),(X,-.06,-Z),(-X,-.06,-Z)],'paint',tint('soil',.12),reg='plain',ao=0)
-        band((PX,PZ),2.28,2.62,.014,'stone','stone',.5,n=22,reg='stone')
+        band((PX,PZ),2.28,2.62,.014,'paint','oak',.4,n=22,reg='stone')
         for i in range(20):                                              # the hole: a shaft with a glow far down
             a,b=tau*i/20,tau*(i+1)/20;p=lambda t,y,q=2.28:(PX+sin(t)*q,y,PZ+cos(t)*q);add([p(b,-2.6,1.9),p(a,-2.6,1.9),p(a,.0),p(b,.0)],'paint',[tint('oak',.05)]*2+[tint('oak',.36)]*2,reg='wood',ao=0);add([(PX,-2.6,PZ),p(a,-2.6,1.9),p(b,-2.6,1.9)],'paint',[tint('brass',.5),tint('oak',.12),tint('oak',.12)],reg='wood',ao=0)
     P=shell('heavy',2.9,fl,stones=.55)
-    with node('boards',(PX,0,PZ)):
+    MOVES['gate_S2']=dict(y=-2.5,hide=True)
+    with node('gate_S2',(PX,0,PZ)):
         n=11
         for i in range(n):
             z=PZ-2.3+4.6*(i+.5)/n;l=sqrt(max(.1,2.34**2-(z-PZ)**2));c=PX+J(.4)
@@ -186,7 +187,7 @@ if want('3'):
             for s,(p0,p1) in enumerate(zip(q,q[1:])):d=Vector((-(p1[2]-p0[2]),0,p1[0]-p0[0])).normalized()*(.06-.016*s);Q=[Vector(p0)-d,Vector(p0)+d,Vector(p1)+d*.6,Vector(p1)-d*.6];Q=Q if (Q[1]-Q[0]).cross(Q[2]-Q[0]).y>0 else Q[::-1];add(Q,'paint',tint('soil',.05),reg='plain',ao=0)
     CORDS={}
     for l in r['loads']:                                                  # what a family couldn't carry
-        f,hh,sc=LOADS[l['what']];x,z=l['at'];UPY=4.15 if l['what']!='grandfatherClock' else 3.7;PY=8.0;nm='load_'+l['id'];cx,cz=l['cord'];top_=UPY+hh*sc
+        f,hh,sc=LOADS[l['what']];x,z=l['at'];UPY=4.6;PY=8.6;nm='load_'+l['id'];cx,cz=l['cord'];top_=UPY+hh*sc
         with node(nm,(x,UPY,z)):
             with place((x,UPY,z),turn={'tub':.5,'piano':-.35,'clock':.25,'stove':.3}[l['id']],scale=sc):
                 f();s_=hh+.55
@@ -197,7 +198,7 @@ if want('3'):
                 tag((.3,hh*.6,.5),2.4,l=.3)
         with node('cord_'+l['id'],(x,PY,z)):rope([(x,PY,z),(x,top_+.5*sc,z)],.036,.8,5,'paint','cream')
         CORDS[l['id']]=dict(node='cord_'+l['id'],top=PY,length=round(PY-top_-.5*sc,2),up=UPY)
-        MOVES[nm]=dict(y=-UPY);rock((x,PY-.02,z),(.34,.3,.2),'paint','oak',.4,.03,jit=0,reg='wood');wheel_((x,PY+.02,z),'z',.2);tube([(x,PY+.2,z),(x,11.5,z)],.03,pal='iron',v=.4,n=4)
+        rock((x,PY-.02,z),(.34,.3,.2),'paint','oak',.4,.03,jit=0,reg='wood');wheel_((x,PY+.02,z),'z',.2);tube([(x,PY+.2,z),(x,11.5,z)],.03,pal='iron',v=.4,n=4)
         q=Vector((cx,1.35,cz));rope([(x,PY+.05,z),Vector((x,PY,z)).lerp(q,.5)-UP*.15,q],.03,.72,4,'paint','cream')
         rock((cx,0,cz),(.42,.14,.42),v=.55,bevel=.04);turn([(.12,.09,.4),(.9,.07,.55),(1.28,.06,.6),(1.34,.1,.75)],pal='cream',n=8,at=(cx,0,cz));tube([(cx-.2,.98,cz+.14),(cx-.08,.94,cz+.16),(cx+.08,.94,cz+.16),(cx+.2,.98,cz+.14)],.035,pal='iron',v=.6,n=5)
         rope([(cx+cos(k*.9)*.09,.95+.05*sin(k*.9)+.01*(k%3),cz+.16+.03*sin(k*.9)) for k in range(12)],.026,.86,4,'paint','cream');rope([(cx+.1,.9,cz+.16),(cx+.2,.4,cz+.25),(cx+.3,.03,cz+.3),(cx+.6,.03,cz+.2)],.026,.7,4,'paint','cream');B.append([cx,cz,.5,.5])
@@ -238,9 +239,5 @@ if want('3'):
     B+=[[-2.6,7.3,1.1,.8],[-1.2,7.35,1,.6]]
     for p in props('heavy','lamp'):B.append(glamp(p['at']))
     rig_line('heavy',P,'c','C');rig_line('heavy',P,'b2','B2');B+=[[-10,3.6,.5,.6],[-5.6,7,.6,.6]]
-    tr=motes(21,14,66);tr['load_piano']=[(0,None,quat(0,0,0),None),(.25,None,quat(0,pi/2,0),None),(.5,None,quat(0,pi,0),None),(.75,None,quat(0,3*pi/2,0),None),(1,None,tuple(-c for c in quat(0,0,0)),None)]
-    for i,k in enumerate(('tub','clock','stove')):tr['load_'+k]=key(lambda t,i=i:(None,quat(.02*sin(tau*2*t+i),.35*sin(tau*t+i*2),.02*sin(tau*3*t)),None),32)
-    k=tr['load_piano'];
-    for i in range(1,len(k)):
-        if sum(a*b for a,b in zip(k[i-1][2],k[i][2]))<0:k[i]=(k[i][0],None,tuple(-c for c in k[i][2]),None)
-    done('checkroom_3','heavy',B,{l['id']:[*l['at'],0] for l in r['loads']},{'live':(40.0,tr)},cords=CORDS,hidden=['cracks'],hole=dict(node='boards',at=[PX,PZ],r=2.2),chestUnder='tub')
+    tr=motes(21,14,66)                                                    # the code turns the loads itself (js/dungeons/checkroom.js)
+    done('checkroom_3','heavy',B,{l['id']:[*l['at'],0] for l in r['loads']},{'live':(40.0,tr)},cords=CORDS,hidden=['cracks'],hole=dict(node='gate_S2',at=[PX,PZ],r=2.2))

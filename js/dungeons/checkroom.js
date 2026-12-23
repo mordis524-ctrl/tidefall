@@ -63,6 +63,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
       if (l.state === 'falling') { l.t += dt; l.h = HANG * (1 - (l.t / .42) ** 2); if (l.t >= .42) { l.h = 0; l.state = 'down'; l.n++; crash(l); } }
       else if (l.state === 'rising') { l.h += dt * HANG / 2.6; if (l.h >= HANG) { l.h = HANG; l.state = 'up'; sfx('pickup'); } }
       l.o.position.y = (l.o.userData.mine ? 0 : l.base - HANG) + l.h; if (l.state === 'up') l.o.rotation.y += dt * .12;
+      const c = node('cord_' + l.id), ci = c && room.info?.cords?.[l.id]; if (ci) c.scale.y = (ci.length + HANG - l.h) / ci.length;      // the white rope runs out over its wheel
       const f = room.shape; f.fixed ||= [...f.blocks]; l.block ||= [...l.at, 1.7, 1.3]; const on = f.blocks.includes(l.block); if (l.h < .4 && !on && here(l.at) > 1.5) f.blocks.push(l.block); else if (l.h >= .4 && on) f.blocks.splice(f.blocks.indexOf(l.block), 1);
     }
   }
@@ -70,7 +71,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
     const [x, z] = at(...l.at); sfx('slam'); env.shake(.55); for (let i = 0; i < 5; i++) env.puff(x + Math.sin(i * 1.26) * l.r * .7, z + Math.cos(i * 1.26) * l.r * .7);
     for (const e of [...env.enemies]) if (!e.dead && Math.hypot(e.g.position.x - x, e.g.position.z - z) < l.r + .3) { e.crushed = true; hit?.(e, st.dmg * 7, { x, z }, 9, 1.2, false, null, 'heavy'); }
     if (Math.hypot(P.x - x, P.z - z) < l.r && !st.dodge && !st.jump) env.hurt(Math.round(st.maxHp * .3));
-    if (l.floor === 'boards' && l.n === 1) env.puff(x, z); if (l.floor === 'boards' && l.n >= 2 && !line.open('S2')) { changed(line.latch('S2')); sfx('crit'); }
+    if (l.floor === 'boards' && l.n === 1) { env.puff(x, z); const c = node('cracks'); if (c) c.visible = true; } if (l.floor === 'boards' && l.n >= 2 && !line.open('S2')) { changed(line.latch('S2')); sfx('crit'); }
   }
 
   // ---------- who waits where ----------

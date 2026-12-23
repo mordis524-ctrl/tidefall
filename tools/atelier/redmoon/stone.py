@@ -456,7 +456,7 @@ def fish(at,t,pal='sea',v=.62,L=.42,tip=0):
 # ---------- streets ----------
 def slab(P,v,mat='wet',th=.09,edge=.035,reg='pave',pal='pave',warm=None,skirt=True):
     """A worn paving stone from its outline (counter-clockwise from above, points on its top)."""
-    P=[Vector(p) for p in P];k=len(P);c=sum(P,Vector((0,0,0)))/k;w=np.array(warm or rng.choice([(1,1,1),(1,.92,.88),(.93,.92,1),(1,.97,.88),(1,.86,.84),(.9,.86,.96)]))
+    P=[Vector(p) for p in P];k=len(P);c=sum(P,Vector((0,0,0)))/k;w=np.array(warm if warm is not None else rng.choice([(1,1,1),(1,.92,.88),(.93,.92,1),(1,.97,.88),(1,.86,.84),(.9,.86,.96)]))
     I=[]
     for p in P:
         d=c-p;I.append(p+d*min(.3,edge*1.3/max(d.length,.05))+UP*(edge*.5+J(.006)))

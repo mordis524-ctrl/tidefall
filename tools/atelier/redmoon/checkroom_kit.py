@@ -477,7 +477,7 @@ def chest(at,turn_=0,s=1.0,pal='leaf',v=.32):
     MOVES['chest_lid']=dict(turnX=-1.75,about=round(turn_,3))
 def shell(room,zfull,floor=None,north=True,v=.6,stones=.4,south_gaps=()):
     """Floor, walls with holes for the gates, stones on top. zfull = the side walls are tall down to here, then they step down toward the camera."""
-    r=DATA[room];w,d=r['size'];X,Z=w/2,d/2;top=lambda z:.62+(H-.62)*(1-smooth(zfull,min(Z-.6,zfull+4.2),z));G=r['gates'];N=[g for g in G if abs(g['at'][1]+Z)<.01];S=[g for g in G if abs(g['at'][1]-Z)<.01];W_=[g for g in G if abs(g['at'][0]+X)<.01];E=[g for g in G if abs(g['at'][0]-X)<.01]
+    r=DATA[room];w,d=r['size'];X,Z=w/2,d/2;top=lambda z:.62+(H-.62)*(1-smooth(zfull,max(zfull+.5,min(Z-.6,zfull+4.2)),z));G=r['gates'];N=[g for g in G if abs(g['at'][1]+Z)<.01];S=[g for g in G if abs(g['at'][1]-Z)<.01];W_=[g for g in G if abs(g['at'][0]+X)<.01];E=[g for g in G if abs(g['at'][0]-X)<.01]
     with node('shell'):
         if floor:floor()
         if north:run((-X,0,-Z),w,0,[(g['at'][0]+X,3.1,2.9) for g in N],None,v=v,stones=stones);capstones((-X-.74,0,-Z),(X+.74,0,-Z),lambda u:H,(0,0,-1),v=v+.04)
