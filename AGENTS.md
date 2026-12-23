@@ -7,6 +7,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 ## Before you start
 1. Read `HANDOFF.md`. It says what changed last, what's broken and what's next.
 2. Read `docs/GAME_PLAN.md` if the task touches design (abilities, enemies, look).
+3. For planning, or when the owner says "pull up all our planning", start at START HERE in `docs/NEXT_PLAN.md`. It holds the newest decisions, what is left and a list of every planning document.
 
 ## The game
 - A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.

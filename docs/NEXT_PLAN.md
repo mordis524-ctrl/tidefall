@@ -13,6 +13,22 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - Applebell Green, the town built now, moves into one of the open lands and becomes a town you discover. Which land is not decided.
 - The boat, dock, beach props and sea creatures are made and reviewed (scores and fixes: "shore kit" entry in HANDOFF.md). Nothing is placed yet.
 
+**More from the same night (owner and Claude, a second chat)**
+- **Decided:** the order people arrive on the island is left open on purpose. It gets settled in the story and progression deep dive, with leveling speed and timing. Possible arrivals he named: a blacksmith, the Stonecutter, the Class Master.
+- **His ideas for Applebell Green** (scores are Claude's):
+  - You find it out in the world and walk in, like a town in Final Fantasy, and it is one of the first towns players explore (9.5).
+  - A quest there teaches you to grow plants, and after it you can take plants back and grow your own (9). A garden design already exists: docs/design/farm.md.
+  - A quest there teaches you to raise pets and gives you your first pet, instead of a boss dropping it (9.5). Today eggs drop from bosses: js/data/eggDrops.js.
+- **Claude's suggestions, not decided:**
+  - Put Applebell in Bellwake Vale, the boat's first stop.
+  - Keep everything players use all the time on the island, and make Applebell about learning and quests.
+  - Arrival order: Stonecutter after the first Bellwake quest, blacksmith after the Drowned Keep (freed when the Captain falls), Class Master after the Ice Caverns, before level 20. Each one must arrive before players need them.
+  - Side quests can add looks to the island (flowers, lanterns, a statue, animals), never power.
+  - Super rare pets like the Raven still come from hard bosses.
+  - Co-op: visitors see the host's island, and their own stays as it was.
+  - Build order: island, dock and boat, then the pet quest, then growing plants.
+- **Next job for ChatGPT, if the owner wants one** (new branch from main, new files only): fix the four shore pieces under 9 (net rack 8.8, driftwood arch 8.8, garden turtle's blossom tree 8.8, lantern jelly 8.6) and make a straight dock piece with one open side for boarding.
+
 **What is left, for the planning chat to put in order**
 
 | Job | Size | Waiting for |
@@ -33,6 +49,28 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 | Five rings: research, then our own system | Planning, then big | After co-op |
 
 **Open questions:** the island's name; which land Applebell Green is in; whether bosses still drop pet eggs after the first pet; what lights the Lighthouse Crab's lamp.
+
+**All the planning documents.** When the owner says "pull up all our planning", read START HERE and the story document, give him a short summary, then ask one question. Open the others only when the subject comes up.
+
+| Subject | Where |
+|---|---|
+| Story, characters, chapters, island, co-op rules, open questions | https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU |
+| Game direction: dungeon runs, horde mode, endgame, Steam | https://claude.ai/artifact/AV4EkKCkwtKkkr3XbxHUFF |
+| World, choices and replay research | https://claude.ai/artifact/TDC4iw8WTw8YrESDfd2Mih (copy: docs/design/rpg-world-design.md) |
+| Leveling and scaling | https://claude.ai/artifact/B3uKLbDtJNsv8Ah6iRmKsR (live numbers: js/data/scaling.js) |
+| Co-op scaling and pet raising research | https://claude.ai/artifact/YCEnMQKaoap1U5tTRpuNxN |
+| Skill tree | https://claude.ai/artifact/RW7GnMSgXAJEPnQ9D5vbKR |
+| Class lines, Tidestones, souls, elites | docs/design/REDESIGN.md |
+| Bosses | docs/design/BOSSES.md, docs/ideas/hidden-boss.md (Vesperlock) |
+| Class legendary quests | docs/EPIC_ITEMS.md |
+| Zone titles | docs/ideas/zone-title-screens.md |
+| Bellwake Vale | docs/design/bellwake-exploration.md, docs/design/bellwake-story.md |
+| Growing plants, pets | docs/design/farm.md, docs/design/pets.md, docs/design/hard-pets.md, docs/design/pet-evolutions.md |
+| Look standard | https://claude.ai/artifact/Bg7ZQAJFQzd1xrddqDvfkh (copy: docs/LOOK_STANDARD.md) |
+| The owner's playtest list | https://claude.ai/artifact/VFbaqwNcaGiVW6QMurDDJb |
+
+The newest decision wins: this section and the story document beat anything older, including parts of docs/GAME_PLAN.md and the Dec 17 design files.
+Keep the story's big secrets in the story document, not here. This repo is public.
 
 **Decided by the owner, Dec 22:**
 1. The geode boss is **Glimmergut, the Hollow Jewel**. His fight is approved: docs/design/BOSSES.md.
