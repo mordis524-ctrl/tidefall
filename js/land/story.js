@@ -19,7 +19,7 @@ import {addHelp,PAGE_KEYS} from '../data/controls.js';
 
 // What each land has to tell. Loaded only when somebody goes there.
 const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js')])
-  .then(([q,p,d,f,n,t])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...q.SCENES,...t.SCENES],dress:{...d.DRESS,...t.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
+  .then(([q,p,d,f,n,t])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...n.placed(q.SCENES),...t.SCENES],dress:{...d.DRESS,...t.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
 export const tells=id=>TOLD[id]?.()||null;
 
 export function createStory(env,land,H,views,told,rooms=null){
@@ -60,6 +60,10 @@ export function createStory(env,land,H,views,told,rooms=null){
   // ---- nobody walks through people ----
   const bumps=new Map();
   function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man&&!m.root.userData.along;/* who walks along never pins him against a wall */c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;}}
+
+  // the background people who are only there at times (when): they come at once, and leave when nobody is looking
+  const now_=folk.list.filter(m=>m.id.startsWith('crowd.')&&m.person.when);for(const m of now_)m.root.visible=false;let ask=0;
+  function crowd(dt){if((ask-=dt)>0||!hero)return;ask=.5;for(const m of now_){const on=know(hero,m.person.when,{zone:land.id}),p=m.root.position;if(on||Math.hypot(p.x-player.position.x,p.z-player.position.z)>24)m.root.visible=on;}}
 
   // The door between two places: [x,z] on a's side, null = no door between, false = the rooms of a dungeon, which show the way themselves.
   function between(a,b){
@@ -110,7 +114,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},set guests(g){guests=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();crowd(dt);},
     // after the camera has its place, every drawn frame
     frame(cam,dt){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;

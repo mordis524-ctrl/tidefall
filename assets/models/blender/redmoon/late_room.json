@@ -191,9 +191,9 @@
   ]
  },
  "board": {
-  "says": "Tonight you will learn how to hold on, and after that",
+  "says": "The one thing you must always remember is",
   "node": "board_text",
-  "note": "placeholder until the writer decides; SENTENCE in room_paint.py"
+  "note": "no period, ever; SENTENCE in room_paint.py"
  },
  "spots": {
   "door": [

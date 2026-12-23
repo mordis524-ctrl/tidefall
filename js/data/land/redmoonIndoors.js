@@ -17,11 +17,28 @@ const steps=(id,...s)=>any(...s.map(x=>q(id,x)));
 const waits=id=>both(QUESTS.find(x=>x.id===R+id)?.needs||{},q(id,'new'));
 const I=(room,spot,n)=>{const s=inside(room,spot,n);if(!s)throw new Error('no spot '+room+'.'+spot);return {at:[s[0],s[1]],face:s[2]};};
 const by=(p,x,z,face=0)=>({at:[p[0]+x,p[1]+z],face});
+// a chair at the long table (js/data/land/redmoonDress.js, placed at -1, 69.35): its south half stands on the steps, and so does whoever sits there
+const TABLE=[-1,69.35],CHAIRS=[[-.99,-5.77,1.36],[-.99,-4.91,1.3],[.99,-5.77,-1.21],[.99,-4.91,-1.09],[-.91,-3.99,1.31],[-.91,-3.13,1.22],[.91,-3.99,-1.18],[.91,-3.13,-1.21],[-1.04,-2.21,1.24],[-1.04,-1.35,1.19],[1.04,-2.21,-1.32],[1.04,-1.35,-1.21],[-.97,-.43,1.85],[-.97,.43,2.05],
+  [.97,-.43,-2.03],[.97,.43,-1.78],[-.92,1.35,1.91],[-.92,2.21,1.79],[.92,1.35,-2.04],[.92,2.21,-1.9],[-1.02,3.13,1.95],[-1.02,3.99,2.01],[1.02,3.13,-1.94],[1.02,3.99,-1.84],[-.95,4.91,1.89],[-.95,5.77,1.98],[.95,4.91,-2.02],[.95,5.77,-1.73]];
+const chair=n=>({at:[+(TABLE[0]+CHAIRS[n][0]).toFixed(2),+(TABLE[1]+CHAIRS[n][1]).toFixed(2)],face:CHAIRS[n][2],pose:'sit',y:.46});
+const SUPPER=steps('supper','table','cut','boat','back'),EATS=steps('supper','table','back'),COOK=a=>({picked:['redmoon.cook',a]});
 const SEAT={at:[inside('mendery','door')[0]+1.45-6.15,inside('mendery','door')[1]-4.72+4.5],face:-.12};   // Seventeen's window
 
 export const HOMES={
+  // ---- supper at the brass line, main quest 6. Chair 14 is yours, chair 18 is Sergeant Thole's ----
+  crane:[{when:EATS,...chair(8)}],
+  bet:[{when:SUPPER,...chair(19)}],
+  quill:[{when:EATS,...chair(17)}],
+  linnet:[{when:SUPPER,...chair(16)}],
+  jo:[{when:SUPPER,...chair(22)}],
+  fishman:[{when:SUPPER,...chair(20)}],
+  corvin:[{when:SUPPER,...chair(6)}],
+  thole:[{when:both(q('supper','back'),{picked:['redmoon.strand','stood']}),at:[1.3,71.4],face:-2.2}],
+  // ---- under the bell, main quest 3 ----
+  marl:[{when:steps('knot','shaft','foreman'),...I('underBell','marl'),face:-.7},{when:SUPPER,...chair(10)}],
+  josiah:[{...I('underBell','josiah'),face:.35,pose:'still'}],
   // ---- the Count House ----
-  constance:[{when:q('stayDown','fight'),...I('countHouse','fighterB'),face:-1.57},{when:q('stayDown','count'),...I('countHouse','fighterB'),face:-1.57},{when:q('stayDown','winner'),...I('countHouse','floorOfTheRing'),pose:'floor'},
+  constance:[{when:both(EATS,COOK('constance')),at:[-3.2,67.2],face:1.2},{when:q('stayDown','fight'),...I('countHouse','fighterB'),face:-1.57},{when:q('stayDown','count'),...I('countHouse','fighterB'),face:-1.57},{when:q('stayDown','winner'),...I('countHouse','floorOfTheRing'),pose:'floor'},
     {when:any(q('stayDown','nail'),q('coveredNail','wall')),...I('countHouse','wall')},{when:any(waits('eightQuest'),q('eightQuest','ring')),...I('countHouse','floorOfTheRing'),pose:'floor'},I('countHouse','constance')],
   timo:[{when:any(q('bestLoser','timo'),q('bestLoser','friday')),...I('countHouse','fighterB'),face:-1.57},{...I('countHouse','badChair'),face:.5}],
   bea:[{when:any(q('bestLoser','friday'),q('bestLoser','after'),q('bestLoser','done')),...I('countHouse','crowd',14)}],
@@ -50,9 +67,12 @@ export const HOMES={
   tibby:[{when:q('justForNow','animals'),...I('check.animals','tibby'),face:.3},{when:q('justForNow','counter'),...by(I('check.hoist','latch').at,2.5,.9,-.5)}]
 };
 export const STEPS={
+  'knot/shaft':I('underBell','loop').at,
   'stayDown/fight':I('countHouse','fighterA').at,'stayDown/count':I('countHouse','fighterA').at,'bestLoser/friday':I('countHouse','fighterA').at,'eightQuest/ring':[inside('countHouse','fighterA')[0]+.8,inside('countHouse','fighterA')[1]+1.6],
   'seventeenQuest/bench':I('mendery','bench').at,'classDismissed/coats':[inside('lateRoom','door')[0]+1.6,inside('lateRoom','door')[1]-.3],'justForNow/drawer':I('check.underT','drawerT').at,'unopened/open':[inside('snug','cake')[0],inside('snug','cake')[1]+2.6]
 };
+// the fights a scene asks for: 'scene id' -> where
+export const FIGHTS={'knot.rise':I('underBell','fight').at,'knot.stamp':I('underBell','fight').at,'knot.local':I('underBell','fight').at};
 // Looks for the background: [model, hair, main, trim, wear, build, scale]
 const M='heroM',F='heroF',W='heroFRobe',O='heroMRobe';
 const man=(id,room,n,model,hair,main,trim,wear,o={})=>{const s=o.at?{at:o.at,face:o.face||0}:I(room,o.spot||'crowd',n);const y=inside(room,o.spot||'crowd',n)?.[3];
@@ -66,7 +86,15 @@ export const CROWD=[
   ...[[0,W,'#2a2630'],[3,O,'#4a4450'],[4,W,'#8f8a94']].map(([n,m,h])=>man('k'+n,'snug',n,m,h,'ink','ink',[['shawl','#2e2436'],['hood','#241d2b']],{spot:'seats',y:.46}))
 ];
 
+// ---- supper: everybody else who came. After it, there's always somebody sitting there ----
+const eats=(id,n,model,hair,main,trim,wear,o={})=>man(id,'table',0,model,hair,main,trim,wear,{...chair(n),when:SUPPER,...o});
+CROWD.push(
+  eats('s1',0,O,'#efeae0','slate','snow',[['beard','#efeae0'],['cap','#39465a']]),eats('s2',3,W,'#b9b2a8','crimson','snow',[['bun','#b9b2a8'],['shawl','#f0dcc4']]),eats('s3',4,M,'#5b3a26','royal','snow',[['moustache','#5b3a26']],{build:[1,1.18,1]}),
+  eats('s4',11,F,'#2a2630','teal','snow',[['headscarf','#c75a8c']],{when:any(SUPPER,q('supper','done'))}),eats('s5',12,M,'#a8683c','moss','bark',[['knitCap','#a3202c']],{when:any(SUPPER,q('supper','done'))}),eats('s6',15,F,'#c78f4a','sunflower','bark',[],{scale:.86}),
+  eats('s7',21,M,'#1f1a26','ember','bark',[['strawHat','#d9b060','#7a3b2a']],{when:any(SUPPER,q('supper','done'))}),eats('s8',23,W,'#e7e2d8','violet','snow',[['shawl','#4f7a2c'],['bun','#e7e2d8']]),eats('s9',24,O,'#d9d3c6','bark','moss',[['beard','#d9d3c6'],['strawHat','#b98a4a','#7a3b2a']]),eats('s10',26,F,'#6d4a2e','rose','snow',[['apron','#f3e9d8']]));
+
 // Everything put together: the story as the land plays it.
+export const placed=scenes=>scenes.map(s=>{const at=FIGHTS[s.id];return at&&s.choices?{...s,choices:s.choices.map(c=>c.do?.fight?{...c,do:{...c.do,fight:{...c.do.fight,at}}}:c)}:s;});
 export function indoors({quests,people}){
   const put=q=>{let changed=null;for(const n in q.steps){const at=STEPS[q.id.slice(R.length)+'/'+n];if(!at)continue;changed??={...q.steps};const s=q.steps[n];changed[n]={...s,at,...(s.fight?{fight:{...s.fight,at}}:{})};}return changed?{...q,steps:changed}:q;};
   return {quests:quests.filter(q=>!OFF.includes(q.id)).map(put),
