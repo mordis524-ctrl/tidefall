@@ -97,7 +97,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
         ask(!busy && !moving && wait < 0 ? o : null); return;
       }
       let best = null, least = NEAR;
-      for (const r of rooms.values()) { if (!r.door) continue; const d = Math.hypot(x - r.door[0], z - r.door[1]); if (d < FETCH && !r.asked) fetchRoom(r).catch(() => {}); if (d < least) { least = d; best = r; } }
+      for (const r of rooms.values()) { if (!r.door || r.below) continue; const d = Math.hypot(x - r.door[0], z - r.door[1]); if (d < FETCH && !r.asked) fetchRoom(r).catch(() => {}); if (d < least) { least = d; best = r; } }
       if (best) best.open = opens(best); ask(!busy && !moving && wait < 0 && best && (best.open || best.closed) ? best : null);
     },
     // the camera's spot, leaning toward the middle of the room so that nobody looks at the dark outside

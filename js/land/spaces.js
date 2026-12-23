@@ -12,6 +12,7 @@ export function createSpaces(rooms, shapes, first, apart) {
   function clear(x, z) {
     const r = at(x, z); if (!r) return -4;
     const u = x - r.x, v = z - r.z, [a, b, c, d] = r.shape.walk; let m = r.shape.round ? r.shape.round - Math.hypot(u, v) : Math.min(u - a, c - u, v - b, d - v);
+    if (r.shape.hall) { const [e, f, g, h] = r.shape.hall; m = Math.max(m, Math.min(u - e, g - u, v - f, h - v)); }       // a way that leads out of a round room
     for (const [bx, bz, w, h, loose] of r.shape.blocks) { if (loose && r.gone?.has(loose)) continue; const p = Math.abs(u - bx) - w / 2, q = Math.abs(v - bz) - h / 2; m = Math.min(m, Math.min(Math.max(p, q), 0) + Math.hypot(Math.max(p, 0), Math.max(q, 0)) - .1); }
     const g = r.shape.ring; if (g && Math.hypot(u - g.gap[0], v - g.gap[1]) > g.gap[2] / 2) m = Math.min(m, Math.abs(Math.hypot(u - g.at[0], v - g.at[1]) - g.fence) - .16);
     return m;
