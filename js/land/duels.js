@@ -15,7 +15,7 @@ export const STYLES={
 };
 export function createDuels(env,{folk}){
   const {scene,player,st,enemies}=env;let now=null;
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,56).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.93,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ff5a3c',transparent:true,opacity:0,depthWrite:false}));
   ring.position.y=fill.position.y=.07;ring.visible=fill.visible=false;scene.add(ring,fill);
   const warn=(x,z,r,k)=>{const on=k>0;ring.visible=fill.visible=on;if(!on)return;ring.position.set(x,.07,z);fill.position.set(x,.065,z);ring.scale.setScalar(r);fill.scale.setScalar(r*Math.min(1,k));ring.material.opacity=.9;fill.material.opacity=.32;};
