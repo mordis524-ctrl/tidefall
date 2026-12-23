@@ -57,8 +57,9 @@ if which=='pier_post':
     for i in range(9):a=i*2.4;ball((.22*sin(a),-1.5+.1*(i%4),.22*cos(a)),.055,'trim',5,3,1.15)
     deliver('pier_post',[[0,0,.5,.5]],[0,1],None,dict(water=-1.6),ao=1,rays=24,ground=False)
 if which=='fishing_boat':
-    sec,P=hull(5.4,2.1,.75,.42,-.42,12,bands=(('wood',.75),('trim',(.015,.16,.2)),('trim',1.02),('trim',(.02,.3,.36))))
+    sec,P=hull(5.4,2.1,.75,.42,-.42,12,bands=(('wood',.75),('trim',(.02,.26,.32)),('trim',(.02,.28,.34)),('trim',(.02,.3,.36))))
     for s in(1,-1):sweep([(*P(j/12,4,s),.075) for j in range(13)],'wood',5,1.15)
+    for s in(1,-1):sweep([(*(V(P(j/12,3,s))+V((0,.02,s*.015))),.04) for j in range(13)],'trim',4,1.1)
     # floorboards, two benches, a little cabin with a round window, mast and patched sail furled in red
     fl=[P(j/8,1,1) for j in range(0,8)];
     for a,b in zip(fl,fl[1:]):add('wood',[(a[0],-.02,a[2]*1.35),(b[0],-.02,b[2]*1.35),(b[0],-.02,-b[2]*1.35),(a[0],-.02,-a[2]*1.35)],None,.8)
