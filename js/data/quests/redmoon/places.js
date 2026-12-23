@@ -1,0 +1,36 @@
+// EVERY SPOT THE REDMOON QUESTS USE, in one place: move a spot here and all quests follow. Meters, x east, z south.
+// Fitted to js/data/land/redmoon.js (streets, houses, stalls, spots). Heights come from the land, not from here.
+export const AT={
+  // Harbor Row
+  boat:[19,116],          // Wendell and his boat, at the end of the pier
+  firstLamp:[6.4,88],     // the first lamp of the Lantern Steps
+  fish:[33,93.5],         // the Fish Man, by his stall
+  berth:[42,92],          // Bastian Reed mends his net here
+  rowboat:[59,108],       // rowboats by the breakwater, out of his sight
+  bumpDoor:[-26,79.6],    // the sunken red door of Local 13
+  bumpHall:[-20.5,81.5],  // until the hall is built, the hearing is held on the quay beside the door
+  ring:[-35,85.5],        // a ring drawn in chalk
+  posters:[-29.5,80.5],   // where Oswin's poster goes up
+  // the tide line, step sixty-one
+  tideLine:[0,77],
+  // Awning Market
+  haul:[-6,63.4],         // where the red rope runs along the wall
+  lemonCart:[8,58.4],     // Bet Lowe, behind her stall
+  buttonStall:[-28,58.4], // Tansy, behind hers
+  // Upper Row
+  knife:[2,34.4],
+  greenDoor:[-19,31],     // Corvin Hale's house
+  guard:[6.4,32],
+  countStep:[17.2,16],    // Ambrose Tally, on the landing
+  lowerSteps:[13.8,26],
+  warmStep:[13,9.5],      // the step that is dry and warm
+  // the Hanging Gardens
+  dawnTable:[-9,-12.2],   // Hector and Lucius
+  fountain:[-24,-4.6],
+  eastWall:[55,-17],      // Ansel Coop and Prompt
+  farWall:[55.5,-5.5],
+  // Bell Court
+  gate:[3,-30],
+  carving:[21,-49],       // the wall with the night of the flood
+  bell:[-29,-43]          // under the bell tower
+};
