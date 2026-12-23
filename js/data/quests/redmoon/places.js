@@ -36,5 +36,8 @@ export const AT={
   // Main 2: the lights
   landing:[52,95],        // Sergeant Thole's rowboat
   breakwater:[58.5,115],  // Hazel, with a lamp boat under her arm
-  thrupps:[24,49.8]       // Thrupp's shop, on the market
+  thrupps:[24,49.8],      // Thrupp's shop, on the market
+  // Main 3: the knot
+  yard:[-78,-14],         // Marl's cutting yard, west of the city
+  shaft:[-36,-40],        // the old well beside the bell tower
 };

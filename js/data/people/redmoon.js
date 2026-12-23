@@ -23,6 +23,7 @@ const FIRST=[
       {id:'fishman.pulled',once:true,weight:3,when:pick('redmoon.haul','pulled'),text:'It’s you! Gap Two! My wife stood in that spot for twenty years. She’s got a bad shoulder now. She says you may keep it warm.'},
       {id:'fishman.watched',once:true,weight:3,when:pick('redmoon.haul','watched'),text:'No hard feelings about the haul. My brother doesn’t pull either. We still eat together. We just eat faster.'},
       {id:'fishman.oil',once:true,weight:2,when:pick('redmoon.livia','tired'),text:'Bastian told us. The whole street, all at once, with soup going cold. Somebody laughed, and then everybody did. Him too, in the end.'},
+      {id:'fishman.sorry',once:true,weight:2,when:{quest:['redmoon.knot','done']},text:'Did you see it? The BELLWARDEN! By the fountain! Saying SORRY! I had a melon with me, I didn’t know where to look!'},
       {id:'fishman.a',text:'Squid! As fresh as it gets! It doesn’t get very fresh! Squid!'},
       {id:'fishman.b',text:'It’s all bay fish now, and there’s less of it every year. The big ones used to come in with the tide, my grandfather said. Imagine. Delivered!'}]},
   {id:'bastian',name:'Bastian Reed',job:'Mends nets',at:AT.berth,face:0,look:{model:'heroM',hair:'#8c7a68',dye:{main:'ink',trim:'slate',metal:'slate'},scale:1.23},
@@ -157,13 +158,16 @@ const FIRST=[
       {id:'pym.a',text:'Is it cold enough for you? The tea, I mean.'}]},
 
   // ---- the Bell Court ----
-  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
+  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,spots:[{when:{quest:['redmoon.knot','holding']},at:[-3,60]}],look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
     voice:{pitch:186,sway:.1,pace:5.6,size:1.04,breath:.12,buzz:'round',bounce:.02},lines:[
       {id:'crane.told',once:true,weight:3,when:end(STEPS,'told'),text:'I’ve kept my hand on it since you left, in case it did that again. My arm is asleep. I’d be grateful if you told nobody that, either.'},
       {id:'crane.kept',once:true,weight:3,when:end(STEPS,'kept'),text:'You’re sure it was only a rope. Quite sure. Good. …You’d say, though.'},
       {id:'crane.asked',once:true,weight:3,when:end(STEPS,'asked'),text:'I’ve told you one thing in fifty years, and now I keep thinking of others. It’s very inconvenient. Sit down.'},
       {id:'crane.cock',once:true,weight:2,when:end(COCK),text:'Something screamed over my city, and for a moment four hundred people looked east. I haven’t slept. What WAS that?'},
       {id:'crane.pulled',when:{...pick('redmoon.haul','pulled'),not:{quest:[STEPS,'new']}},text:'I can tell every hand on this line. The baker pulls when he’s angry. You pull like you’ve got somewhere to be.'},
+      {id:'crane.morning',once:true,weight:3,when:pick('redmoon.josiah','morning'),text:'I took a whole hour off. I went and looked at a tree. I kept my hand out the entire time, like an idiot, and nobody said a word.'},
+      {id:'crane.hold',once:true,weight:3,when:pick('redmoon.josiah','hold'),text:'I’ve been going down to the well at night. I don’t say anything. I just breathe when he does.'},
+      {id:'crane.truth',once:true,weight:3,when:pick('redmoon.josiah','truth'),text:'I looked up his sash. There’s a spot on it that’s been mended by a child. My father always said he couldn’t sew.'},
       {id:'crane.lights',once:true,weight:2,when:{quest:['redmoon.lights','done']},text:'I’ve taken the law off the wall. “Nothing may be tied to the rope.” I’ve written a new one. “Nothing heavy.”'},
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];
