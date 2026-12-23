@@ -175,7 +175,7 @@ export const SCENES=[
   // ---- the carving ----
   {id:'steps.carving',lines:[
     {who:null,text:'The night of the flood, cut into the stone. Forty people on one rope, leaning back, mouths open. You can nearly hear them.'},
-    {who:null,text:'Under it is a list of names. Forty names.'},
+    {who:null,text:'Under it is a list of names. Forty names. One of them has been scratched out, and then carefully cut back in.'},
     {who:null,text:'You count the people again. There’s one more, at the very end of the rope, with his back to you. The others pull with all they’ve got. He’s holding it in one hand, like a dog’s leash.'}]},
 
   // ---- the Bellwarden ----
