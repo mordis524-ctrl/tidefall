@@ -1,6 +1,7 @@
 // HOW A DUNGEON MAP LOOKS WHILE YOU PLAY (gray test look; still parts: js/kit/mapKit.js). Gates, top bar and arrival come from
 // js/runs/runLooks.js. Here: the sea that rises, arrows where the way goes on, the chests. Rules never ask this file anything.
 import * as T from 'three';
+import { toonRamp } from '../core.js';
 import { createRunLooks } from './runLooks.js';
 import { createLootChest } from '../fx/lootChest.js';
 import { createUnder } from './mapUnder.js';
@@ -43,6 +44,7 @@ export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, 
     for (let i = 0; i < n; i++) { const q = p.at(p.sa + (i + .5) * (p.sb - p.sa) / n); o.position.set(q.x, groundY(q.x, q.z) + .05, q.z); o.rotation.set(0, Math.atan2(q.ux, q.uz) , 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, new T.Color(1, 1, 1)); }
     scene.add(m); trails.set(p.id, { m, n, p, t: 0, off: 0 });
   }
+  let bars = null, barsUp = 0, barsTo = 0; const dark = new T.MeshToonMaterial({ color: C.dark, gradientMap: toonRamp });
   const chests = new Map(); let time = 0, ringT = 9; const col = new T.Color();
   return {
     ...base, water(level, t) { if (!water) return; mat.uniforms.t.value = t; water.position.y = level; const q = mat.uniforms.pulse.value; if (ringT < 2.6) { q.z = 3 + ringT * 8; q.w = Math.max(0, 1 - ringT / 2.6); } else q.w = 0; for (const [, m] of lid) m.position.y = level; },
@@ -50,9 +52,12 @@ export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, 
     // which ways are open now; a newly opened one gets arrows
     ways(open) { const now = new Set(L.paths.filter(open).map(p => p.id)); if (known) for (const p of L.paths) if (now.has(p.id) && !known.has(p.id)) trail(p); known = now; },
     chest(id, x, z, open) { let c = chests.get(id); if (open && !c) return; if (!c) { c = createLootChest({ scene, groundY, burst, ringFx }); chests.set(id, c); c.make(x, z, 0, { size: L.by[id].secret ? 1.3 : 1.5 }); } },
+    // a low rail across the mouth of the last room (js/runs/mapDirector.js, shutMouth)
+    rail(p, on) { barsTo = on ? 1 : 0; if (bars || !on) return; const q = p.at(p.sb), n = Math.round(p.w / .55), o = new T.Object3D(); bars = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), dark, n + 3); bars.userData.painted = true; bars.frustumCulled = false; bars.position.set(q.x, groundY(q.x, q.z), q.z); bars.rotation.y = Math.atan2(q.ux, q.uz);
+      for (let i = 0; i <= n; i++) { o.position.set((i / n - .5) * p.w, .55, 0); o.scale.set(.12, 1.1, .12); o.updateMatrix(); bars.setMatrixAt(i, o.matrix); } for (const [i, y] of [[n + 1, .35], [n + 2, .95]]) { o.position.set(0, y, 0); o.scale.set(p.w, .1, .08); o.updateMatrix(); bars.setMatrixAt(i, o.matrix); } bars.userData.y = bars.position.y; scene.add(bars); },
     chestOpen(id) { chests.get(id)?.open(); },
     reset() { base.reset(); for (const c of chests.values()) c.remove(); chests.clear(); for (const q of trails.values()) { scene.remove(q.m); q.m.geometry = null; q.m.material.dispose(); q.m.dispose(); } trails.clear(); known = null; },
-    update(dt, t) { time = t; ringT += dt; deep?.update(t); base.update(dt, t); for (const c of chests.values()) c.update(dt, t);
+    update(dt, t) { time = t; ringT += dt; deep?.update(t); if (bars) { barsUp += (barsTo - barsUp) * Math.min(1, dt * 6); bars.position.y = bars.userData.y - 1.3 * (1 - barsUp); bars.visible = barsUp > .02; } base.update(dt, t); for (const c of chests.values()) c.update(dt, t);
       for (const [id, q] of trails) { q.t += dt; q.m.material.opacity = Math.min(1, q.t * 2) * (1 - q.off); if (q.off > 0 && (q.off += dt) >= 1) { scene.remove(q.m); q.m.material.dispose(); q.m.dispose(); trails.delete(id); continue; } for (let i = 0; i < q.n; i++) { const k = ((t * .8 - i * .11) % 1 + 1) % 1; q.m.setColorAt(i, col.setScalar(.25 + .75 * Math.sin(k * Math.PI) ** 2)); } q.m.instanceColor.needsUpdate = true; } },
     // the hero stands at (x, z): arrows behind them go out, and the lid over a hidden room lifts
     at(x, z) { const r = L.roomAt(x, z), p = r ? null : L.pathAt(x, z); if (r) for (const q of trails.values()) if (L.rooms[q.p.to] === r && !q.off) q.off = .01; for (const [s, m] of lid) m.visible = r !== s && !(p && p.secret && (L.rooms[p.to] === s && p.along(x, z) > p.length * .6)); },

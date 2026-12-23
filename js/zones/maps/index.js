@@ -3,6 +3,7 @@
 import { KIT } from '../../kit.js';
 import { MAP_KIT } from '../../kit/mapKit.js';
 import { layoutMap } from '../../runs/mapLayout.js';
+import { BOSS_KITS } from '../../data/bossKits.js';
 import { runSeed } from '../../runs/runPicker.js';
 import { KEEP_MAP } from '../../data/dungeons/drownedKeep.js';
 import { TEST_MAP } from '../../data/dungeons/testMap.js';
@@ -21,14 +22,16 @@ const MAPS = { drownedKeep: { new: [KEEP_MAP, keepPieces], test: [TEST_MAP, L =>
   emberDepths: { new: [EMBER_MAP, emberPieces] }, iceCaverns: { new: [ICE_MAP, icePieces] } };
 // Somebody lives behind the last door (map.last.boss, or &last=<enemy id> to try the way there with a stand-in): its room is a boss room then
 function withLast(map) {
-  if (!map.last) return map; const boss = map.last.boss || new URLSearchParams(location.search).get('last'); if (!boss) return map;
+  if (!map.last) return map; const want = new URLSearchParams(location.search).get('last'), boss = want === 'none' ? null : want || map.last.boss; if (!boss) return { ...map, last: { ...map.last, boss: null } };
   return { ...map, last: { ...map.last, boss }, places: map.places.map(p => p.id === map.last.room ? { ...p, closed: false, lock: true, boss: true, last: true } : p) };
 }
 // zone = the zone as it is today. Returns the same zone with the map's floors and rooms, or null.
 export function mapZone(zone, which) {
   const found = MAPS[zone.id]?.[which || 'new']; if (!found) return null;
   const [plain, pieces] = found, map = withLast(plain), layout = layoutMap(map), seed = runSeed(), first = layout.entry(0), mini = layout.rooms.find(r => r.def.boss);
-  const end = map.last && layout.by[map.last.room], from = p => [+(end.c[0] + p[0]).toFixed(2), +(end.c[1] + p[1]).toFixed(2)];
+  const end = map.last && layout.by[map.last.room], kit = BOSS_KITS[map.last?.boss];
+  if (kit?.arena && map.last.half) Object.assign(kit.arena, { x: end.c[0], z: end.c[1], half: map.last.half });   // his fight knows where his room is (before any brain is made)
+  const from = p => [+(end.c[0] + p[0]).toFixed(2), +(end.c[1] + p[1]).toFixed(2)];
   return { ...zone, map, ...(end ? { tollRoom: { stones: (map.last.stones || []).map(from), columns: (map.last.columns || []).map(from) }, lastSpawn: from(map.last.at), lastBoss: map.last.boss } : {}), layout, runSeed: seed, shape: 'island', floorAt: layout.floorAt, stand: layout.stand, waterY: -6, playerStart: [first.x, first.z],
     walk: (mini || layout.rooms[0]).poly, walkMore: [...layout.shown.slice(0, -1).map(r => r.poly), ...layout.corridors, ...(end && !end.closed ? [end.poly] : [])], arena: null,
     startRoom: v => startRoom(layout, v), pieces: pieces(layout, zone) };

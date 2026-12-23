@@ -4,6 +4,7 @@
 // Needs BOT_MODULES and BOT_CHROME like tools/coop/run.mjs.
 import { openDuo, server } from './run.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, seed = +arg('seed', 11);
+const LAST = arg('last') ? arg('last') !== 'none' : arg('zone', 'drownedKeep') === 'drownedKeep';   // somebody lives behind the last door: the map ends with him
 const WHERE = { emberDepths: ['rejects', 'molds', 'drop'], iceCaverns: ['wide', 'slope', 'slope'] }[arg('zone', '')] || ['drying', 'lock', 'ropes'];   // where the friend leaves, where both fall, where the friend falls
 const d = await openDuo({ seed, lag: 60, jitter: 30, w: 320, h: 200, hostExtra: process.argv.includes('--strong') ? '&strong' : '', extra: '&map=new' + (arg('new') ? '&new=' + arg('new') : '') + (arg('last') ? '&last=' + arg('last') : '') }), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, more) => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, more === undefined ? '' : JSON.stringify(more)); };
@@ -35,7 +36,7 @@ const r = await d.page.evaluate(async ({ from, limit, plain, seed, last, where }
     await go(() => st(where[2]) === 'active' && F.host.md.state().foes > 2); { const I = F.guest.md.I; I.st.invuln = 0; I.st.dodge = I.st.jump = null; I.hurtPlayer(9999); await step(.3); const t = await play(40, (a, b) => !b.state().dead); out.raised = { t: +t.toFixed(1), up: !F.guest.md.state().dead }; }
   }
   await go(() => false); await step(3); const a = F.host.md.state(), b = F.guest.md.state(); out.won = won(); out.t = Math.round(limit - left); out.end = [a, b].map(({ S, ...o }) => o); out.S = a.S; out.same = same(); for (let i = 0; i < 15 && !out.same; i++) { await step(.1); out.same = same(); }   /* a message may be on its way */ out.logs = [F.host.md.log, F.guest.md.log]; out.portal = [F.host, F.guest].map(f => f.document.querySelector('.coCard h2')?.textContent); return out;
-}, { from: +arg('from', 0), limit: +arg('limit', 1500), plain: process.argv.includes('--plain'), seed, last: !!arg('last'), where: WHERE });
+}, { from: +arg('from', 0), limit: +arg('limit', 1500), plain: process.argv.includes('--plain'), seed, last: LAST, where: WHERE });
 for (const n of r.notes) ok(n, false); if (r.rejoin) { ok('the host plays on alone', !r.alone.friend, r.alone); ok('the friend is back: same rooms, same place, own level', r.rejoin.live && r.rejoin.same && r.rejoin.near && r.rejoin.lvl[1] >= r.rejoin.lvl[0], r.rejoin); }
 if (r.wipe) ok('both fell and stand at the door of that room again', r.wipe.down.every(Boolean) && r.wipe.up && r.wipe.lock === 'ahead' && r.wipe.same && r.wipe.open, r.wipe); if (r.raised) ok('the friend is raised', r.raised.up, r.raised);
 ok('they finish the map together', r.won, { t: r.t, end: r.end, portal: r.portal }); ok('both agree on everything, all the way', !r.apart.length && r.same, r.apart.slice(0, 3)); if (!r.won) console.log(JSON.stringify(r.S));

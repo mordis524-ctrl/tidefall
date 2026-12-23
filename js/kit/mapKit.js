@@ -112,7 +112,7 @@ export const MAP_KIT = {
     // 10 each pile of coins on its own tile
     for (const p of M.piles) { const [x, z] = at('unpaid', ...p), h = y(x, z); box('tile', C.dark, x, h + .015, z, 1.3, .03, 1.3); box('tile', C.slab, x, h + .03, z, 1.1, .03, 1.1); }
     // 11 the room behind the great door: only a dark shape, until somebody lives there
-    { const r = L.by.end; for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.283; part(ctx, 'stone', 'pillar', C.kerb, r.c[0] + Math.sin(a) * 14.7, r.y + 2, r.c[1] + Math.cos(a) * 14.7, .8, 4, .8, 'edged'); } part(ctx, 'stone', 'disc', C.slab, r.c[0], r.y + .04, r.c[1], 3.4, .05, 3.4, 'stone'); part(ctx, 'mark', 'ring', C.look, r.c[0], r.y + .08, r.c[1], 3, 3, .3, 'light', 0, 0, -Math.PI / 2); }
+    { const r = L.by.end, [x, z] = r.c, a = r.rx - .9; for (const [dx, dz] of [[-a, -a], [-a / 3, -a], [a / 3, -a], [a, -a], [-a, -a / 3], [a, -a / 3], [-a, a / 3], [a, a / 3]]) { part(ctx, 'stone', 'pillar', C.kerb, x + dx, r.y + 2, z + dz, .8, 4, .8, 'edged'); ctx.circles.push({ x: x + dx, z: z + dz, r: .85 }); } part(ctx, 'stone', 'disc', C.slab, x, r.y + .04, z, 3.4, .05, 3.4, 'stone'); if (!M.last?.boss) part(ctx, 'mark', 'ring', C.look, x, r.y + .08, z, 3, 3, .3, 'light', 0, 0, -Math.PI / 2); }
     // the crypt and the air pocket
     { const c = L.by.crypt.c, h = L.by.crypt.y; for (const [a, b] of [[-5.6, -2], [5.6, -2], [-5.6, 2.6], [5.6, 2.6]]) { box('stone', C.wall, c[0] + a, h + .4, c[1] + b, 1.5, .8, 2.4, 0, 'edged'); solid(c[0] + a, c[1] + b, 1.5, 2.4); } }
     { const c = L.by.pocket.c, h = L.by.pocket.y; box('window', C.window, c[0] + .6, h + 1.7, c[1] - 4.7, 1.6, 2.4, .1, 0, 'light'); part(ctx, 'glow', 'halo', '#c97a2c', c[0] + .6, h + .08, c[1] - 2.6, 7, 7, 1, 'halo', 0, 0, -Math.PI / 2); }

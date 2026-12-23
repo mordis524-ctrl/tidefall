@@ -67,7 +67,7 @@ export function nextGoal({ secrets = true, later = false }) {
   const l = L(), s = S(), d = run().director, R = d.rules.spots, by = l.by, m = run().map, done = id => s.st[by[id].i] === 'cleared', c = id => ({ x: by[id].c[0], z: by[id].c[1] }), chest = id => ({ x: by[id].c[0] + by[id].def.chest[0], z: by[id].c[1] + by[id].def.chest[1] + 1.4 });
   const group = id => { const g = d.groups().find(g => g.room === by[id].i && !g.done && g.def.job !== 'perch'); const f = g?.def.job === 'coat' && g.foes.find(e => !e.dead); return f ? { x: f.g.position.x, z: f.g.position.z + 1 } : g ? { x: g.x, z: g.z } : null; }, me = P(), at = (p, r) => hyp(me.x - p.x, me.z - p.z) < r;
   if (!m.rules) { for (const r of l.shown) if (s.st[r.i] !== 'cleared') return group(r.id) || c(r.id); return s.flags['chest:end'] ? null : chest('end'); }
-  if (s.flags.home) return null;
+  if (s.flags.home) return null; if (s.st[by.end.i] !== 'ahead') return { x: by.end.c[0], z: by.end.c[1] + 3 };
   if (!later) {
     if (!done('beach')) return c('beach'); if (!done('toll')) return c('toll'); if (!done('causeway')) return group('causeway') || c('causeway');
     if (secrets && !s.flags['chest:pocket']) return s.flags.stair ? chest('pocket') : { x: by.causeway.c[0], z: by.causeway.c[1] };
@@ -127,7 +127,7 @@ export async function play({ cls = 'warrior', skill = 'careful', lvl = 1, later 
   const mineRoom = () => l.sideOf(P().x, P().z), sees = e => !e.coat && !e.perch && !(e.entering) && l.sideOf(e.g.position.x, e.g.position.z) === mineRoom() && hyp(e.g.position.x - P().x, e.g.position.z - P().z) < 16 && (!later || !e.calm || ['drying'].includes(l.rooms[e.place]?.id));
   const bot = createBot(cls, skill, sees, 9), log = {}, out = { cls, skill, later, seed, t: 0, walked: 0, deaths: [], stuck: [], kills: 0, rooms: log }; let deadAt = false, lv = st.lvl, way = { best: 1e9, t: 0, via: null, viaT: 0 }, key = '', bossT = 0, seenT = 0, tick = 0;
   while (out.t < limit) {
-    const d = run().info(), s = S(); if (s.flags.home || (!run().map.rules && s.flags['chest:end'])) { out.won = true; break; }
+    const d = run().info(), s = S(); if (s.flags.home || (run().director.last() && s.st[run().director.last().i] === 'cleared') || (!run().map.rules && s.flags['chest:end'])) { out.won = true; break; }
     if (st.dead) { if (!deadAt) { deadAt = true; out.deaths.push([l.rooms[mineRoom()]?.id || '?', Math.round(out.t)]); if (out.deaths.length > tries) break; } V.step(DT); out.t += DT; await breathe(); continue; } deadAt = false;
     if (document.getElementById('treasure').open || document.getElementById('hatch').classList.contains('on')) { I.bossChest.clear(); document.getElementById('treasure').open && document.getElementById('treasure').close?.(); document.getElementById('hatch').classList.remove('on'); G.paused = false; G.running = true; }
     if (st.lvl !== lv) { lv = st.lvl; I.heroSnapshot(); spend(G.hero); G.kit = loadout(G.hero); I.recalcStats(); }
