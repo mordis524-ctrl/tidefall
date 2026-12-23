@@ -30,13 +30,13 @@ html.glassTide:not(#_#__#___#____) #bottom .ab.favor.empty::before{inset:9%;font
 html.glassTide:not(#_#__#___#____) #bottom .ab.favor .fvLive{inset:3%}
 
 /* ---- somebody owes you one, in their own words ---- */
-.fvOffer{position:fixed;left:50%;bottom:250px;translate:-50% 0;z-index:7;width:min(640px,92vw);display:grid;grid-template-columns:92px 1fr;gap:18px;align-items:center;padding:16px 24px 16px 18px;background:var(--card);color:var(--ink);border:3px solid #07122e;border-radius:30px 36px 28px 38px/34px 28px 36px 30px;box-shadow:0 0 0 3px var(--edge),0 14px 40px #0008;font:700 19px/1.4 Nunito,system-ui,sans-serif;cursor:pointer;animation:fvUp .3s cubic-bezier(.2,1.5,.5,1);transition:opacity .25s,transform .25s}
+.fvOffer{position:fixed;left:22px;top:170px;z-index:7;width:min(440px,92vw);display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;padding:16px 24px 16px 18px;background:var(--card);color:var(--ink);border:3px solid #07122e;border-radius:30px 36px 28px 38px/34px 28px 36px 30px;box-shadow:0 0 0 3px var(--edge),0 14px 40px #0008;font:700 18px/1.35 Nunito,system-ui,sans-serif;cursor:pointer;animation:fvUp .3s cubic-bezier(.2,1.5,.5,1);transition:opacity .25s,transform .25s}
 .fvOffer.gone{opacity:0;transform:translateY(18px)}
-.fvOffer span{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 3px #07122e,0 0 0 6px var(--edge)}
+.fvOffer span{width:76px;height:76px;border-radius:50%;box-shadow:0 0 0 3px #07122e,0 0 0 6px var(--edge)}
 .fvOffer svg{width:100%;height:100%;display:block}
 .fvOffer b{font:700 20px/1.1 Fraunces,Georgia,serif}
 .fvOffer p{margin:3px 0 8px}
-.fvOffer small{font-size:16px;opacity:.86}
+.fvOffer small{display:block;line-height:1.7;font-size:16px;opacity:.86}
 .fvOffer em{font:italic 700 17px/1 Fraunces,Georgia,serif;margin-right:8px}
 .fvOffer kbd{font:700 15px/1 Nunito,sans-serif;background:var(--ink);color:var(--card);border-radius:7px;padding:3px 8px}
 @keyframes fvUp{from{opacity:0;transform:translateY(40px) scale(.94)}}

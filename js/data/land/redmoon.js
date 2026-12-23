@@ -29,6 +29,7 @@ export const gorgeX = z => 96 + 10 * Math.sin(z * .035 + .6);
 export const gorgeWide = z => 12.5 + 1.6 * Math.sin(z * .11) + 7.5 * Math.exp(-(((z - 18) / 15) ** 2));
 export const TOR = { at: [72, -150], r: 10.5, h: 42 }, TARN = { at: [104, -118], r: 13 };
 export const GATE = [-34, -100], GATE2 = [34, -100];     // the two ways from Bell Court out onto the moor
+export const TOWER = [92, 118];                          // the Tower Nobody Finished, on its own small island (js/tower/)
 export const SHEPHERD = [-70, -156], LONGLEGS = [104, 18], VINEGAR = [-150, 29];
 function wild(x, z) {
   const k = z + 2.6 * Math.sin(x * .07) + 1.4 * Math.sin(x * .19 + 1);
@@ -56,6 +57,10 @@ const terraces = [
   { id: 'pier', h: 1, skin: 'quay', rail: 0, poly: [[17, 94], [24, 94], [24, 120], [17, 120]] },
   { id: 'fishPier', h: 1, skin: 'quay', rail: 0, poly: [[-30, 94], [-20, 94], [-20, 109], [-30, 109]] },
   { id: 'breakwater', h: 1, skin: 'quay', rail: 0, poly: [[50, 94], [57, 93], [64, 104], [62, 121], [55, 121], [56, 106]] },
+  // a low stone causeway from the breakwater to the island of the tower
+  { id: 'causeway', h: 1, skin: 'quay', rail: 0, poly: [[60, 108.6], [70, 111.6], [80, 113.6], [80, 119.8], [69, 118], [60, 115.4]] },
+  { id: 'towerWharf', h: 1, skin: 'quay', rail: 0, poly: [[75.4, 113], [80, 113.6], [83, 124], [90, 130], [90, 134.8], [83.6, 134.8], [78.4, 130.4], [75.4, 123]] },
+  { id: 'towerIsle', h: 1, skin: 'quay', rail: 0, poly: Array.from({ length: 28 }, (_, i) => [+(TOWER[0] + Math.sin(i / 28 * 6.2832) * 16).toFixed(2), +Math.min(134.8, TOWER[1] + Math.cos(i / 28 * 6.2832) * 16).toFixed(2)]) },
   { id: 'quay', name: 'Harbor Row', h: 1, skin: 'quay', rail: 0, poly: [[-61, 68], [62, 68], [61, 97], [-34.6, 97], [-34.6, 86.6], [-43.4, 86.6], [-43.4, 97], [-60, 97]] },
   { id: 'slip', h: -2.4, skin: 'quay', rail: 0, poly: [[-43.4, 86.6], [-34.6, 86.6], [-34.6, 99], [-43.4, 99]] },      // water comes in here, to the door below the tide line
   { id: 'ledge', h: 8, skin: 'garden', poly: [[60, 40], [83, 41], [83.5, 53], [78, 63], [60, 65]] },
@@ -173,6 +178,7 @@ for (let i = 0; i < 170; i++) {
 // ---------- names: who is where, what can be found. at = where a hero stands. map = a mark on the map once seen ----------
 const spots = [
   { id: 'boat', name: 'Old Wendell’s boat', at: [20.5, 117], map: 'anchor' }, { id: 'quay', name: 'Harbor Row', at: [6, 91] }, { id: 'brassLine', name: 'The brass line, step sixty-one', at: [-1, 69.4], map: 'star', small: true }, { id: 'fishMarket', name: 'The fish market', at: [-25, 101], map: 'drop' },
+  { id: 'tower', name: 'The Tower Nobody Finished', at: [90, 131], map: 'star' },
   { id: 'monsterGuild', name: 'A door below the tide line', at: [-33.4, 88.6], map: 'skull' }, { id: 'marketSquare', name: 'Awning Market', at: [6, 57], map: 'chest' },
   { id: 'upperStreet', name: 'Upper Row', at: [-20, 34.5] }, { id: 'landing', name: 'The Lantern Steps', at: [13.7, 16.5], map: 'flame' }, { id: 'backStreet', name: 'Upper Row', at: [-20, 16] },
   { id: 'gardens', name: 'The Hanging Gardens', at: [-8, -3], map: 'flower' }, { id: 'fighters', name: 'The Fighters’ hall', at: [-30, -17], map: 'sword' }, { id: 'court', name: 'Bell Court', at: [0, -38], map: 'bell' }, { id: 'palace', name: 'The palace steps', at: [0, -69], map: 'shield' }, { id: 'tower', name: 'Under the great bell', at: [0, -47.6] },
@@ -201,10 +207,12 @@ const camps = [
 const rope = redRope(STREET.slice(1, -1));
 solids.push({ kind: 'none', x: 23, z: -52.4, w: 13.4, d: 1, yaw: 0 });          // the carved wall
 solids.push({ kind: 'none', x: 45.2, z: 11.2, w: 1.2, d: 2.8, yaw: 0 });          // a gap between two houses nobody should squeeze into
+solids.push({ kind: 'none', x: TOWER[0], z: TOWER[1], r: 9.7 });
 const bosses = [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }];
 const overlooks = [
   { id: 'court', name: 'The bay from Bell Court', at: [-22, -31.2], r: 2.6, eye: [2.2, 6, -7.5], to: [18, 2, 190] },
   { id: 'villa', name: 'The bay from the villa', at: [-111, -9.6], r: 2.6, eye: [-2, 5, -7.5], to: [-92, 1, 190] },
+  { id: 'tower', name: 'The Tower Nobody Finished', at: [67.4, 114.6], r: 2.2, eye: [-9, 3.2, 13], to: [90, 23, 116] },
   { id: 'tor', name: 'All of it, from Bald Tor', at: [72, -148], r: 2.8, eye: [1.5, 5, -7], to: [-16, 12, 120] },
 ];
 const inlays = [
@@ -224,12 +232,12 @@ const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const REDMOON = {
   id: 'redmoon', name: 'Redmoon Coast', start: [20.5, 114], bounds: [-195, -225, 195, 135], mapSize: 200, step: .5, lattice: 1.5,
   sea: 0, water: -.12, wild, moon: [.34, .74, .6], farFog: .0016, bossGround: SHEPHERD, bellTop: [-.2, 58.7, -44.85],
-  outline: [[-172, 97], [-60, 98.5], [-31, 98], [-31, 111], [-19, 111], [-19, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
-  coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
+  outline: [[-172, 97], [-60, 98.5], [-31, 98], [-31, 111], [-19, 111], [-19, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [65, 119], [75.2, 121.4], [75.2, 124], [78, 131], [83, 134.9], [87, 134.9], [97, 134.6], [101, 133], [106.6, 126], [108.6, 118], [104, 107], [92, 102], [81, 106], [77, 112], [66, 109], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
+  coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [64, 117], [77, 120], [79, 127], [84, 132], [92, 133.8], [100, 132], [106, 126], [107, 118], [104, 108], [92, 103], [82, 106], [78, 113], [65, 110], [65, 102], [195, 96], [195, -225], [-195, -225]],
   tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
   dress: placed, lights, rope, carving: { x: 23, z: -52.4, w: 13, h: 3.1 },
   terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps, rooms: SPACES, giants: true,
-  forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
+  forbidden: [[[80, 98], [114, 98], [114, 118], [92, 118], [82.6, 112.6]], Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses,
   inlays, brooks,
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
@@ -242,6 +250,7 @@ export const REDMOON = {
   paintAt: (x, z) => z < -150 + 14 * Math.sin(x * .05) ? 'high' : z < -60 ? 'moor' : x < -30 ? (z > 80 ? 'coast' : 'vines') : x > 30 ? (Math.abs(x - gorgeX(z)) < gorgeWide(z) + 4 ? 'gorge' : z > 82 ? 'coast' : 'rim') : 'coast',
   paints: PAINTS, skins: SKINS, ...COLORS, look: LOOK, sky: REDMOON_SKY, bay: REDMOON_BAY, bayBox: [-195, 60, 195, 135],
   regions: [   // first match wins. level = the lowest and highest level its enemies take
+    { id: 'tower', name: 'The Tower Nobody Finished', city: true, poly: box(75, 101, 110, 136) },
     { id: 'harbor', name: 'Harbor Row', city: true, poly: box(-61, 69, 66, 126) }, { id: 'market', name: 'Awning Market', city: true, poly: box(-61, 40, 61, 69) }, { id: 'upper', name: 'Upper Row', city: true, poly: box(-60, 5, 61, 40) },
     { id: 'gardens', name: 'The Hanging Gardens', city: true, poly: [[-60, 5], [60, 5], [60, -67], [46, -67], [46, -30], [-46, -30], [-46, -67], [-60, -67]] }, { id: 'court', name: 'Bell Court', city: true, poly: box(-46, -98, 46, -30) },
     { id: 'terraces', name: 'The Terraces', level: [16, 24], poly: box(-200, -60, -60, 140) }, { id: 'gorge', name: 'The Broken Aqueduct', level: [20, 30], poly: box(60, -60, 200, 140) },

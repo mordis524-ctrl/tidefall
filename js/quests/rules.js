@@ -31,7 +31,7 @@
 //   who: a person's id, 'hero', or null for the storyteller. sound: a recorded file instead of the mumble. voice: a name in js/data/voices.js.
 //   A scene without choices goes to `next`, or ends. A scene that ends moves its step to the step's `next`.
 // A CHOICE { text, when, to:'sceneId', do:{ pick:[id, answer], rep:{faction:n}, step:'stepId', end:'outcome', give:{...}, fight:{...},
-//            join:'guildId', start:true, stay:true, fail:true } }
+//            join:'guildId', start:true, stay:true, fail:true, signal:'name' } }      signal = an event for the room he is in (js/tower/tower.js)
 //   A choice whose `when` is about who he is (class, guild, rank, standing, level, gold) is shown grayed out with the reason; other ones are
 //   hidden until true. `hide:true` hides it anyway, `why:'...'` sets the reason in words. stay:true = the talk ends and nothing moves.
 //   With `fight`, the step (or ending) only comes after the fight is won. give:{gold:-50} takes. `counts:true` shows the little lantern
@@ -153,6 +153,7 @@ export function act(book,h,a,now={}){
     for(const [f,n] of Object.entries(d.rep||{}))changeRep(h,f,n,ev);
     if(d.join)ev.push(...join(h,d.join));
     if(d.give)ev.push({type:'give',reward:d.give,quest:a.quest});
+    if(d.signal)ev.push({type:'signal',name:d.signal});                 // TOWER: only the place he stands in hears it (js/tower/)
     if(d.fight)ev.push({type:'fight',spec:d.fight,quest:a.quest,then:d.end||d.step||null});
     else if(q&&d.fail)ev.push(...fail(book,h,q.id,now));
     else if(q&&d.end)ev.push(...finish(book,h,q.id,d.end,now));

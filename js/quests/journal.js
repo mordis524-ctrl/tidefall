@@ -28,7 +28,7 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
     if(page!=='stories')return;
     // every story that found its end floats here as a lantern
     g.save();g.clip(shape);tide(g,w,h,look,1.7,7*u,{deep:BOOK.deep*u});
-    const done=Object.entries(hero.quests||{}).filter(([id,r])=>r.out&&book.quests.has(id)&&!book.quests.get(id).end?.[r.out]?.failed).slice(-BOOK.lanterns),r=seeded('lanterns'),glow=lightPicture('gold');
+    const done=Object.entries(hero.quests||{}).filter(([id,r])=>r.out&&book.quests.has(id)&&!book.quests.get(id).end?.[r.out]?.failed).slice(-BOOK.lanterns),r=seeded('lanterns'),glow=lightPicture('done');
     done.map((_,i)=>{const k=(i*.618034+.72)%1;return [150*u+k*(w-330*u),h-(BOOK.deep*(.3+.52*r()))*u,(.8+r()*.35)*u,i];}).sort((a,b)=>a[1]-b[1]).forEach(([x,y,s,i])=>{
       for(let n=0;n<4;n++){g.globalAlpha=.34-.07*n;stroke(g,seeded('r'+i+n),[x-(30-n*5)*s,y+(20+n*11)*s],[x+(30-n*5)*s,y+(19+n*11)*s],6*s,'#ffcf6a',.6);}
       g.globalAlpha=1;const p=pads[i%3];if(p.complete&&p.naturalWidth)g.drawImage(p,x-58*s,y-24*s,116*s,48*s);g.drawImage(glow,x-62*s,y-108*s,124*s,124*s);});
@@ -50,7 +50,7 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
   }
   function stories(){
     const all=groups(),list=el('div','qList'),tale=el('article','qStory');body.append(list,tale);
-    if(!all.length){tale.append(el('h2','','Nothing written yet'),el('p','qNow','Talk to people. The ones with a lantern over their heads have a story and nobody to finish it.'));return;}
+    if(!all.length){tale.append(el('h2','','Nothing written yet'),el('p','qNow','Talk to people. The ones with a gold star over their heads have a story and nobody to finish it.'));return;}
     const ids=all.flatMap(g=>g.list.map(q=>q.id));if(!ids.includes(pick))pick=ids.includes(hero.questsTracked)&&active(hero,hero.questsTracked)?hero.questsTracked:ids.find(i=>active(hero,i))||ids[0];
     for(const g of all){const h=el('h3','',g.name);if(g.art)h.insertAdjacentHTML('afterbegin',g.art);list.append(h);
       for(const q of g.list){const r=record(hero,q.id),b=el('button',r.out?'done':'');b.type='button';b.dataset.id=q.id;if(q.id===pick)b.setAttribute('aria-current','true');

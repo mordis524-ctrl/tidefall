@@ -8,6 +8,7 @@ import { HORNS } from '../data/dungeons/checkroomFoes.js';
 import { createLine } from './line.js';
 import { createFoes } from './checkFoes.js';
 import { grayLoad } from './grayRoom.js';
+import { warm } from './checkBodies.js';
 import { createMarks, inside } from '../fx/giantFx.js';
 
 const PLAN = new Map(ROOMS.map(r => [r.id, r])), PASS = 1.15, HANG = 4.6, COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };
@@ -37,7 +38,8 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
     const plan = PLAN.get(cur); if (!plan.walls) return; const shape = room.shape; shape.fixed ||= [...shape.blocks]; const list = [...shape.fixed];
     for (const w of plan.walls) { const o = node('wall_' + w.id), open = line.open(w.id) || run.wide, half = plan.size[0] / 2; w.k = (w.k ?? 0) + Math.max(-dt / .5, Math.min(dt / .8, (open ? 1 : 0) - (w.k ?? 0)));
       const plug = o?.getObjectByName('plug'); if (plug) plug.visible = w.k < .5; else if (o) o.position.x = Math.sign(w.gap) * -2.6 * w.k;
-      if (run.wide) { if (o) o.position.y = -3 * w.k; continue; } const a = -half, b = w.gap - 1.3, c = w.gap + 1.3; if (w.k < .5) list.push([0, w.z, half * 2, .8]); else { if (b > a) list.push([(a + b) / 2, w.z, b - a, .8]); if (half > c) list.push([(c + half) / 2, w.z, half - c, .8]); } }
+      const ends = node('ends_' + w.id); w.s = Math.max(0, Math.min(1, (w.s ?? 0) + (run.wide ? dt / 1.1 : -1))); for (const q of [o, ends]) if (q) q.position.y = -3.6 * w.s * w.s;      // the whole lot goes down through the floor for the Head Porter
+      if (run.wide) continue; const a = -half, b = w.gap - 1.3, c = w.gap + 1.3; if (w.k < .5) list.push([0, w.z, half * 2, .8]); else { if (b > a) list.push([(a + b) / 2, w.z, b - a, .8]); if (half > c) list.push([(c + half) / 2, w.z, half - c, .8]); } }
     shape.blocks = list;
   }
   function changed(list) {
@@ -63,6 +65,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
       if (l.state === 'falling') { l.t += dt; l.h = HANG * (1 - (l.t / .42) ** 2); if (l.t >= .42) { l.h = 0; l.state = 'down'; l.n++; crash(l); } }
       else if (l.state === 'rising') { l.h += dt * HANG / 2.6; if (l.h >= HANG) { l.h = HANG; l.state = 'up'; sfx('pickup'); } }
       l.o.position.y = (l.o.userData.mine ? 0 : l.base - HANG) + l.h; if (l.state === 'up') l.o.rotation.y += dt * .12;
+      const c = node('cord_' + l.id), ci = c && room.info?.cords?.[l.id]; if (ci) c.scale.y = (ci.length + HANG - l.h) / ci.length;      // the white rope runs out over its wheel
       const f = room.shape; f.fixed ||= [...f.blocks]; l.block ||= [...l.at, 1.7, 1.3]; const on = f.blocks.includes(l.block); if (l.h < .4 && !on && here(l.at) > 1.5) f.blocks.push(l.block); else if (l.h >= .4 && on) f.blocks.splice(f.blocks.indexOf(l.block), 1);
     }
   }
@@ -70,7 +73,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
     const [x, z] = at(...l.at); sfx('slam'); env.shake(.55); for (let i = 0; i < 5; i++) env.puff(x + Math.sin(i * 1.26) * l.r * .7, z + Math.cos(i * 1.26) * l.r * .7);
     for (const e of [...env.enemies]) if (!e.dead && Math.hypot(e.g.position.x - x, e.g.position.z - z) < l.r + .3) { e.crushed = true; hit?.(e, st.dmg * 7, { x, z }, 9, 1.2, false, null, 'heavy'); }
     if (Math.hypot(P.x - x, P.z - z) < l.r && !st.dodge && !st.jump) env.hurt(Math.round(st.maxHp * .3));
-    if (l.floor === 'boards' && l.n === 1) env.puff(x, z); if (l.floor === 'boards' && l.n >= 2 && !line.open('S2')) { changed(line.latch('S2')); sfx('crit'); }
+    if (l.floor === 'boards' && l.n === 1) { env.puff(x, z); const c = node('cracks'); if (c) c.visible = true; } if (l.floor === 'boards' && l.n >= 2 && !line.open('S2')) { changed(line.latch('S2')); sfx('crit'); }
   }
 
   // ---------- who waits where ----------
@@ -89,7 +92,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
 
   // ---------- from room to room ----------
   function arrive(id) {
-    const from = cur; if (cur) leaveRoom(); cur = id; room = rooms.room('check.' + id); if (!line) begin(); run = { fired: new Set(), loads: null }; hang(); horn = 3; pull = null;
+    const from = cur; if (cur) leaveRoom(); cur = id; room = rooms.room('check.' + id); if (!line) { begin(); warm(); } run = { fired: new Set(), loads: null }; hang(); horn = 3; pull = null;
     const m = mine(); if (id !== 'nook1' && id !== 'nook2') m.last = id;
     if (id === 'counter') changed(line.latch('flap')); if (id === 'porch' || id === 'heavy') done('small'); if (id === 'animals') { done('heavy'); st.hp = st.maxHp; }
     later(.3, () => fire('enter')); keep();

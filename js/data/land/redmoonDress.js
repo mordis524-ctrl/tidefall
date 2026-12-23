@@ -73,7 +73,7 @@ export function dress(L) {
   // the lamps of the dead: small boats, all pointing out to sea
   for (let i = 0; i < 460; i++) {
     const t = roll(i, 2), x = -150 + 330 * roll(i, 1) + 14 * Math.sin(i), z = 108 + 250 * t * t + 9 * Math.sin(x * .05);
-    if ((x > 13 && x < 28 && z < 124) || (x > -34 && x < -16 && z < 113) || (x > 48 && x < 68 && z < 126)) continue;
+    if ((x > 13 && x < 28 && z < 124) || (x > -34 && x < -16 && z < 113) || (x > 48 && x < 68 && z < 126) || Math.hypot(x - 90, z - 118) < 21) continue;
     put('lamp_boat', +x.toFixed(1), +z.toFixed(1), { y: -.03, yaw: -Math.PI / 2 + (roll(i, 3) - .5) * .5, s: 1.25 + .5 * roll(i, 4), ghost: true, lamp: true });
   }
 
@@ -86,6 +86,9 @@ export function dress(L) {
   for (const [x, z] of [[17.6, 101], [17.6, 109], [17.6, 117.4], [23.4, 103], [23.4, 119.2], [-29.4, 101], [-29.4, 107.6], [-20.6, 101], [-20.6, 107.6]]) put('pier_post', x, z, { y: 1, yaw: x === 17.6 || x === -29.4 ? Math.PI : 0, ghost: true });
   for (const [x, z, a] of [[27.6, 112, 1.45], [13.6, 104.5, -1.75], [-34, 104.6, 1.7], [-16.4, 103, -1.4], [40, 103.4, .2], [48.4, 111, 1.9], [-54, 102.6, -.15], [7, 101.2, .1]]) put('fishing_boat', x, z, { yaw: a, y: 0, ghost: true, moves: true });
   put('tall_ship', -66, 131, { yaw: .35, y: 0, s: 1.1, ghost: true, moves: true }); put('tall_ship', 108, 139, { yaw: -2.7, y: 0, s: 1, ghost: true, moves: true, c: { cloth: 'bay' } });
+  // the Tower Nobody Finished on its island, and Mrs. Sill's hut at its door
+  put('tower_unfinished', 92, 118, { y: 1.05, ghost: true, moves: true }); put('underhill_hut', 86.4, 129.1, { yaw: .3, y: 1.06, moves: true });
+  for (const [x, z] of [[66.6, 111.2], [74.4, 113.2], [71, 118.2]]) put('pier_post', x, z, { y: 1, yaw: z > 116 ? 1.7 : -1.4, ghost: true });
   put('breakwater_end', 60.4, 119, { y: 1, s: 1.05, yaw: -Math.PI / 2 });
   put('street_lamp', -8.6, 91); put('street_lamp', 11.6, 91, { yaw: Math.PI }); put('street_lamp', -56, 88); put('street_lamp', 54.6, 90, { yaw: Math.PI }); put('street_lamp', 33, 81.6); put('street_lamp', -22.6, 83); put('street_lamp', 18.2, 97.6, { yaw: Math.PI }); put('street_lamp', 18.1, 113, { ghost: true }); put('street_lamp', -29.2, 96.8);
   for (const [x, z, a] of [[24, 86, .2], [-15, 86, -.1], [52, 84, .4]]) put('bench', x, z, { yaw: a }); for (const x of [-10.4, 13]) put('planter', x, 84.4);

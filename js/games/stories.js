@@ -1,5 +1,5 @@
 // TELL ME A LIE: what the cards say. A true card is something this hero really did (read from the save); every card also has two lies to tell instead.
-// Merry's own claims are about the hero too: he counted. When he lies, he counted wrong on purpose.
+// Merry's own claims are about the hero too: she counted. When she lies, she counted wrong on purpose.
 const n = v => Math.round(v || 0).toLocaleString('en-US'), hours = h => Math.max(1, Math.round((h.playTime || 0) / 3600));
 const DONE = h => Object.values(h.quests || {}).filter(q => q?.out || q?.done).length;
 const DEEDS = [

@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import REG, LEAF, GLOW, OUT
 
-FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff','names':'#f8cf94'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
+FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff','names':'#f8cf94','sway':'#ffffff'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
 PALETTES = {'roof':{'terracotta':'#ec8a5c','rosewine':'#b5405a','honey':'#dc9a3e'},
             'cloth':{'wine':'#c02744','bay':'#1f9a9c','saffron':'#e59a2c'},
             'shutter':{'teal':'#46b3b4','plum':'#7a4a9c','moss':'#6f9444'},
@@ -28,6 +28,8 @@ TINT = {  # dark to light. The darks stay colorful (wine), never gray.
  'shutter':'33224e 5a5078 8f97a4 c6d4cc eefae6 ffffff','wood':'2a1330 542436 86432f b8703c dfa35c ffdc9c','iron':'140f2a 2a2146 45395f 6a5f86 a09abf e6dcec',
  'brass':'4a1c34 86402c c1721f eba62e ffd560 fff3b8','cream':'553049 94606a cf9c86 f0cf9e ffeccb fffaf0','leaf':'123a44 1c5c50 3f9058 8cc462 dcec8c fff8c0',
  'deep':'061236 0b2c5c 11648a 22a8a8 86e6c8 f0fff0','reef':'2a1050 7a1f7a d8406e ff8a5c ffd07a fff6d0','kelp':'06263c 0c4c50 1c7e58 5cb35a bfe070 fbffb8','mint':'0c2440 155060 2a8482 3fae9d 96e2cc e6fff6','plum':'1c1038 3c2160 6a3c94 9a68c8 cfa6ee f8e8ff',
+ 'dust':'2a2342 4a4464 746e8e a49eb6 d2ccda f6f2f2',
+ 'oak':'171028 33262f 5f4534 936c42 c99c60 f2d698',
  'copper':'3a1430 7c2c36 bc573c ea8c5a ffc496 fff2dc','tin':'262846 4c5676 7f8fab b2c2d2 e0eaec ffffff',
  'pave':'251c40 4a4066 7a6c8c b09cae e2cdca fff6ea',
  'sea':'10203f 1c4a78 2c86b0 5cc4cc aef0dc f4ffee',
@@ -64,7 +66,7 @@ def world(p):return XF[0](p) if XF[0] else Vector(p)
 
 def px(reg,u,v,book=None):
     x,y,w,h=(book or REG)[reg];return (x+1.5+(w-3)*u,y+1.5+(h-3)*v)
-def add(P,mat,tints,uv=None,reg='stone',sm=False,ppm=130,along=None,ao=1,n=None):
+def add(P,mat,tints,uv=None,reg='stone',sm=False,ppm=130,along=None,ao=1,n=None,sw=None,bn=None):
     """One face. tints: one color or one per corner. uv: pixel coordinates, or None = a random window of the region."""
     P=[world(p) for p in P]
     if len(P)<3:return
@@ -80,7 +82,7 @@ def add(P,mat,tints,uv=None,reg='stone',sm=False,ppm=130,along=None,ao=1,n=None)
         du=(w-6-k*(max(U)-min(U)))*rng.random();dv=(h-6-k*(max(V)-min(V)))*rng.random()
         uv=[(x+3+du+k*(u-min(U)),y+3+dv+k*(q-min(V))) for u,q in zip(U,V)]
     if not isinstance(tints,list):tints=[tints]*len(P)
-    faces.append(dict(P=P,m=mat,c=[np.array(t,float) for t in tints],uv=uv,s=sm,node=NODE[0],ao=ao,n=Vector(n).normalized() if n is not None else None))
+    faces.append(dict(P=P,m=mat,c=[np.array(t,float) for t in tints],uv=uv,s=sm,node=NODE[0],ao=ao,n=Vector(n).normalized() if n is not None else None,w=sw,bn=bn))   # bn: with rig=True, a bone for every corner (cloth between two ribs). sw: only for the material `sway` (how far each corner swings, 0 to 1)
 
 # ---------- solid shapes ----------
 def rock(at,size,mat='stone',pal='stone',v=.6,bevel=.05,rot=(0,0,0),jit=.02,reg='stone',cut=0,ramp=.16,bottom=False,along=None,taper=0,sm=False,sides='nsew'):
@@ -455,7 +457,7 @@ def fish(at,t,pal='sea',v=.62,L=.42,tip=0):
 # ---------- streets ----------
 def slab(P,v,mat='wet',th=.09,edge=.035,reg='pave',pal='pave',warm=None,skirt=True):
     """A worn paving stone from its outline (counter-clockwise from above, points on its top)."""
-    P=[Vector(p) for p in P];k=len(P);c=sum(P,Vector((0,0,0)))/k;w=np.array(warm or rng.choice([(1,1,1),(1,.92,.88),(.93,.92,1),(1,.97,.88),(1,.86,.84),(.9,.86,.96)]))
+    P=[Vector(p) for p in P];k=len(P);c=sum(P,Vector((0,0,0)))/k;w=np.array(warm if warm is not None else rng.choice([(1,1,1),(1,.92,.88),(.93,.92,1),(1,.97,.88),(1,.86,.84),(.9,.86,.96)]))
     I=[]
     for p in P:
         d=c-p;I.append(p+d*min(.3,edge*1.3/max(d.length,.05))+UP*(edge*.5+J(.006)))
@@ -562,7 +564,8 @@ def bake(reach=1.0,power=1.0,ground=True):
                 memo[key]=(occ,min(1,lit))
             occ,lit=memo[key];o=min(1,occ*.98*f['ao'])**power;c=f['c'][i]
             f['c'][i]=c*(1-o)+c*wine*o;f['a'].append(lit)
-            if foliage:f['c'][i]=np.clip(f['c'][i]*(1+lit*np.array([.5,.3,.05])),0,1)
+            if f.get('w'):f['a'][-1]=f['w'][i]
+            if foliage or f['m']=='sway':f['c'][i]=np.clip(f['c'][i]*(1+lit*np.array([.5,.3,.05])),0,1)
 def lin(c):c=np.clip(c,0,1);return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,extra=None,reach=1.0,ground=True,floor=True,rig=False):
     """rig = one skinned mesh: every node is a bone (node(name, pivot, parent)), every face moves with its bone, nothing bends. Light it, warp it, write <name>.glb and <name>.json. anim = {clip:(seconds, {node:[(t, scale xyz or None, turn quaternion or None, move or None)...]})}"""
@@ -586,7 +589,8 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
         key=('body' if rig else f['node'],f['m']);jn=BONES.index(f['node']) if rig else 0
         if key not in prims:prims[key]=dict(ix={},pos=[],nor=[],uv=[],col=[],idx=[],jnt=[])
         g=prims[key];W=1024 if f['m'] not in('flower','leaf','glow') else 512;H=1024 if W==1024 else (256 if f['m']=='glow' else 512);ids=[];piv=(0,0,0) if rig else NODES.get(f['node'],(0,0,0))
-        for p,u,c,a in zip(f['P'],f['uv'],f['c'],f['a']):
+        for vi,(p,u,c,a) in enumerate(zip(f['P'],f['uv'],f['c'],f['a'])):
+            if rig and f.get('bn'):jn=BONES.index(f['bn'][vi])
             n=f['n'] or f['N']
             if f['s']:
                 n=Vector((0,0,0))

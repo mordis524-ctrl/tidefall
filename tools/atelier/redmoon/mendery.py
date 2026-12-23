@@ -313,4 +313,4 @@ blocks=[[-4.65,-5.6,7.3,.8],[1.4,-4.75,1.2,1.0],[2.5,-4.5,.6,.6],[.1,-4.65,.7,.6
 blocks+=[[round(x,2),round(z,2),.8,.8] for x,z in RIV[::2]]
 finish('mendery',blocks=blocks,stand=[6.1,-4.4],anim={'live':(16.0,anim)},ground=False,floor=False,reach=.9,
  extra=dict(room=True,walk=[[-8.2,-5.0],[8.2,-5.0],[8.2,5.7],[-8.2,5.7]],exits={'door':[6.15,-5.2]},
-  spots={'door':[6.15,-4.5,0],'seat17':[1.45,-4.72,-.12,.46],'seventeen':[.35,-3.3,.2],'pim':[3.0,-.75,0],'bench':[3.4,2.0,3.14],'lull':[-6.2,-2.6,.7],'drawer':[.1,-3.75,3.14],'counter':[5.35,-2.3,3.14],'piano':[5.6,.2,1.6],'ford':[round(float(FORD[0]),2),round(float(FORD[1]),2),0],'ward':[-6.0,1.8,-1.6],'boat':[2.9,4.0,1.6]}))
+  spots={'door':[6.15,-4.5,0],'seat17':[1.45,.46,-4.72,-.12],'seventeen':[.35,-3.3,.2],'pim':[3.0,-.75,0],'bench':[3.4,2.0,3.14],'lull':[-6.2,-2.6,.7],'drawer':[.1,-3.75,3.14],'counter':[5.35,-2.3,3.14],'piano':[5.6,.2,1.6],'ford':[round(float(FORD[0]),2),round(float(FORD[1]),2),0],'ward':[-6.0,1.8,-1.6],'boat':[2.9,4.0,1.6]}))

@@ -1,0 +1,33 @@
+// SOUNDS OF THE TOWER NOBODY FINISHED, made in code like all the others: towerSfx('name').
+import { soundTable } from './giantSounds.js';
+const table = ({ tone, noise, boom, crack, vary }) => ({
+  scuff: () => { noise({ dur: .13, a: .02, peak: .22, f: vary(1700, .15), f2: 900, q: 1.1 }); noise({ dur: .06, peak: .10, f: 3400, q: 1, delay: .05 }); },
+  tick: () => { tone({ type: 'triangle', f: vary(880, .04), dur: .07, peak: .10 }); noise({ dur: .03, peak: .12, f: 2600, q: 2 }); },
+  sweep: () => { noise({ long: true, dur: .42, a: .12, peak: .34, f: 900, f2: 2600, q: .8 }); noise({ dur: .2, a: .04, peak: .14, f: 4200, q: .7, delay: .14 }); },
+  matSlap: () => { boom(vary(120), 60, .22, .5); noise({ dur: .3, peak: .36, f: 700, f2: 300, q: .7 }); },
+  excuse: () => { tone({ type: 'triangle', f: 523, f2: 659, dur: .13, a: .01, peak: .11 }); tone({ type: 'triangle', f: 659, f2: 494, dur: .16, a: .01, peak: .10, delay: .16 }); },
+  sorry: () => { tone({ type: 'triangle', f: 494, f2: 370, dur: .3, a: .02, peak: .10 }); },
+  doorUp: () => { noise({ long: true, dur: .5, a: .1, peak: .16, f: 240, f2: 420, q: 5 }); [392, 494, 587, 784].forEach((f, i) => tone({ type: 'triangle', f, dur: .7, a: .01, peak: .07, delay: .1 + i * .09 })); boom(90, 50, .3, .3, .4); },
+  noKnock: () => { boom(vary(74), 44, .34, .55); noise({ dur: .12, peak: .2, f: 320, q: 1.4 }); tone({ type: 'triangle', f: vary(148), f2: 110, dur: .25, peak: .16 }); },
+  noCreak: () => { tone({ type: 'sawtooth', f: vary(88), f2: 132, dur: .7, a: .25, peak: .05 }); noise({ long: true, dur: .6, a: .2, peak: .06, f: 460, f2: 700, q: 7 }); },
+  noOpen: () => { noise({ dur: .05, peak: .3, f: 1700, q: 3 }); boom(110, 70, .2, .3); noise({ long: true, dur: 1.3, a: .4, peak: .10, f: 260, f2: 420, q: 6, delay: .3 }); [262, 330, 392, 523].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.4, a: .05, peak: .06, delay: .5 + i * .13 })); },
+  noFalls: () => { noise({ long: true, dur: .8, a: .5, peak: .16, f: 300, f2: 160, q: 4 }); boom(46, 24, 1.4, 1, .8); crack(.5, 1500, .8); noise({ long: true, dur: 1, peak: .4, type: 'lowpass', f: 900, f2: 100, delay: .82 }); },
+  chalk: () => { for (let i = 0; i < 3; i++) noise({ dur: .11, a: .02, peak: .12, f: vary(3000, .1), q: 3, delay: i * .2 }); },
+  // the party plays: note(i) of a little waltz of our own, a squeezebox and a plucked bass
+  waltz: i => { const T = [[7, 4], [9, 4], [7, 2], [4, 0], [7, 4], [12, 7], [11, 7], [9, 5], [9, 5], [11, 7], [9, 5], [5, 2], [7, 4], [4, 0], [2, -1], [0, -5]], f = n => 392 * 2 ** (n / 12); const b = i % 3, bar = (i / 3 | 0) % 16; if (b === 0) { tone({ type: 'triangle', f: f(T[bar][1] - 24), dur: .34, peak: .12 }); tone({ type: 'square', f: f(T[bar][0]), dur: .5, a: .04, peak: .022 }); tone({ type: 'triangle', f: f(T[bar][0]), dur: .5, a: .04, peak: .05 }); } else { for (const n of [T[bar][1] - 5, T[bar][1]]) tone({ type: 'triangle', f: f(n - 7), dur: .12, a: .01, peak: .025 }); if (b === 2 && bar % 2) tone({ type: 'triangle', f: f(T[bar][0] + 2), dur: .2, a: .02, peak: .035 }); } },
+  gaspAll: () => { for (let i = 0; i < 7; i++) noise({ dur: .4, a: .16, peak: .07, f: vary(900, .4), f2: 1700, q: 2.4, delay: i * .015 }); noise({ dur: .05, peak: .3, f: 3600, q: 4, delay: .5 }); for (let i = 0; i < 4; i++) tone({ f: vary(2200, .3), dur: .14, peak: .05, delay: .5 + i * .05 }); },
+  candleOut: () => { noise({ dur: .35, a: .02, peak: .14, f: 2400, f2: 700, q: .8 }); tone({ type: 'triangle', f: 440, f2: 330, dur: .4, peak: .06 }); },
+  candleOn: () => { noise({ dur: .18, a: .03, peak: .12, f: 1500, f2: 3800, q: 1 }); tone({ type: 'triangle', f: 660, f2: 880, dur: .25, peak: .05, delay: .06 }); },
+  clue: () => { noise({ dur: .12, a: .02, peak: .10, f: 3200, q: 3 }); [659, 880].forEach((f, i) => tone({ type: 'triangle', f, dur: .35, peak: .07, delay: .1 + i * .1 })); },
+  // forty voices, five keys
+  choir: i => { const M = [0, 0, 4, 4, 7, 7, 9, 7, 5, 5, 4, 2, 0], n = M[i % 13]; for (const [k, o, d] of [[0, 1, 0], [.4, .5, .03], [-.5, 1, .05], [1, .5, .02], [-.9, 2, .06]]) { const f = 262 * o * 2 ** ((n + k) / 12); tone({ type: 'sawtooth', f, f2: f * 1.01, dur: .46, a: .07, peak: .030, delay: d }); tone({ type: 'triangle', f: f * 2, dur: .4, a: .08, peak: .022, delay: d }); } },
+  gust: () => { noise({ long: true, dur: 1.3, a: .5, peak: .3, f: 420, f2: 900, q: .7 }); noise({ long: true, dur: 1.1, a: .5, peak: .08, f: 2200, f2: 3000, q: 2 }); },
+  leaves: () => { for (let i = 0; i < 4; i++) noise({ dur: .08, peak: .05, f: vary(3600, .3), q: 2, delay: i * .07 }); },
+  stepUp: i => { const f = 262 * 2 ** ([0, 2, 4, 7, 9, 12, 14][i || 0] / 12); boom(vary(120), 80, .16, .2); tone({ type: 'triangle', f, dur: .9, a: .01, peak: .12 }); tone({ f: f * 2, dur: .7, a: .02, peak: .05, delay: .06 }); },
+  crumble: () => { for (let i = 0; i < 7; i++) noise({ dur: .07, peak: .12, f: vary(600, .5), q: 1.5, delay: i * .05 }); },
+  layStone: () => { boom(92, 52, .5, .5); noise({ dur: .14, peak: .22, f: 900, q: 1.5 }); for (let i = 0; i < 4; i++) noise({ dur: .1, a: .03, peak: .10, f: 2600, q: 2.5, delay: .3 + i * .16 }); },
+  oneMore: () => { noise({ long: true, dur: 1.6, a: .8, peak: .16, type: 'lowpass', f: 300, f2: 900 }); [262, 330, 392, 523, 659, 784].forEach((f, i) => tone({ type: 'triangle', f, dur: 3, a: .1, peak: .075, delay: .9 + i * .16 })); boom(60, 40, .8, .5, 1.5); },
+  carry: () => { boom(70, 44, .3, .4); noise({ dur: .1, peak: .12, f: 500, q: 1 }); },
+});
+const play = soundTable(table, { scuff: .08, tick: .05, sweep: .1 });
+export const towerSfx = (name, i) => play(name, i);

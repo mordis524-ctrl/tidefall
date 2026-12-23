@@ -22,7 +22,7 @@ export const TALK={
   view:{back:.47,low:.46,aside:.165,ease:3.2}
 };
 export const LIGHTS={
-  gold:{core:'#ffe98a',mid:'#ffb01f',deep:'#c9500c'},      // a new quest
+  gold:{core:'#ffe98a',mid:'#ffb01f',deep:'#c9500c'},done:{core:'#ffe98a',mid:'#ffb01f',deep:'#c9500c'},      // a new quest
   blue:{core:'#eaffff',mid:'#59cdfa',deep:'#1c5cc0'},      // something new to say
   step:{core:'#ffd9b8',mid:'#ff6a5e',deep:'#b0204f'},      // the next step of what he is doing
   height:2.7,size:1.42,near:26                                     // meters over the ground; how far away it still shows

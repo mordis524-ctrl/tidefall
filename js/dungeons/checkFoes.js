@@ -93,14 +93,17 @@ export function createFoes({ env, hands, marks, inside, api }) {
   function leave(f, p, dt) { f.e.stun = 0; f.e.hp = f.e.max; f.e.spawn = .99; if (f.t < 1.4) { f.face = turn(f.face, aim(p), dt * 4); return false; } if (f.t > 4.2) { drop(f); return false; } p.z -= 1.6 * dt; f.face = turn(f.face, Math.PI, dt * 4); f.e.g.scale.setScalar(Math.max(.01, 1 - Math.max(0, f.t - 3.4) / .8)); return true; }
   let quietFor = 0; function bark(f, i) { if (quietFor > 0 && i !== 3) return; quietFor = 5; env.toast('“' + BARKS.porter[i] + '”'); }
   function drop(f) { const i = enemies.indexOf(f.e); if (i >= 0) enemies.splice(i, 1); f.e.dead = 1; f.e.g.removeFromParent(); f.rope?.off(); const j = live.indexOf(f); if (j >= 0) live.splice(j, 1); if (st.target === f.e) st.target = null; }
+  // one last small moment of its own (a coat folds itself up): the body leaves the enemy, which the game takes away at once
+  const bows = []; function bow(f) { if (!f.B?.fall) return; const r = f.B.root, g = f.e.g; r.position.copy(g.position); r.position.y = 0; r.rotation.y = f.face; r.scale.setScalar(1); scene.add(r); bows.push({ B: f.B, t: 0 }); f.B.fall(0); }
   const bits = []; let told = false;
   return {
     spawn, make, drop, live, land, give, alive: () => live.filter(f => !f.big && !f.e.dead && f.state !== 'thanks').length,
     update(dt) {
       clock += dt; quietFor -= dt; hands.slow('coats', coats() * .12);
-      for (let i = live.length - 1; i >= 0; i--) { const f = live[i]; if (f.e.dead) { f.rope?.off(); live.splice(i, 1); } }
+      for (let i = live.length - 1; i >= 0; i--) { const f = live[i]; if (f.e.dead) { f.rope?.off(); bow(f); live.splice(i, 1); } }
+      for (let i = bows.length - 1; i >= 0; i--) { const q = bows[i]; q.t += dt; if (!q.B.fall(q.t)) { q.B.root.removeFromParent(); bows.splice(i, 1); } }
       for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.y = Math.max(0, b.y - dt * b.t * 9); if (b.y > 0) { b.m.position.x += b.vx * dt; b.m.position.z += b.vz * dt; b.m.rotation.x += dt * 5; } b.m.position.y = b.y; if (b.t > 3) b.m.scale.setScalar(Math.max(.01, 1 - (b.t - 3) * 2)); if (b.t > 3.5) { b.m.removeFromParent(); bits.splice(i, 1); } }
     },
-    clear() { while (live.length) drop(live.at(-1)); for (const b of bits.splice(0)) b.m.removeFromParent(); hands.slow('coats', 0); hands.slow('dust', 0); },
+    clear() { while (live.length) drop(live.at(-1)); for (const b of bits.splice(0)) b.m.removeFromParent(); for (const q of bows.splice(0)) q.B.root.removeFromParent(); hands.slow('coats', 0); hands.slow('dust', 0); },
   };
 }

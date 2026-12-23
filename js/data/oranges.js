@@ -13,7 +13,7 @@ export const POWERS={
 };
 // Weapons that only one land has. Each world boss there has its own: chance per win, certain by that many wins without one.
 // A story or a dungeon may simply hand one over: landOrange('redmoon', 'justForNow').
-export const LAND_ORANGES={redmoon:{longlegs:'nineLamps',vinegar:'looseEnd',shepherd:'sayWhen',onHold:'justForNow'}},LAND_RULE={chance:.12,sure:8};
+export const LAND_ORANGES={redmoon:{longlegs:'nineLamps',vinegar:'looseEnd',shepherd:'sayWhen',onHold:'justForNow'}},LAND_RULE={chance:.04,sure:25}/* the same as in dungeons: these bosses can be fought again right away */;
 // WHO DROPS WHAT. pool = the weapon colors besides the first card; oranges = his own. chance = per win; sure = certain by that many wins
 // without one. Room for later: `own` = the boss's own weapon, certain by the 100th win; `luck` = the one very rare thing, never certain.
 export const ORANGE_RULE={chance:.04,sure:25,ownSure:100};

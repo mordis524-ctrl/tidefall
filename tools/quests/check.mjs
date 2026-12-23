@@ -36,9 +36,11 @@ let walkable=null;try{const g=await import(pathToFileURL(path.join(root,'js/land
 
 // ---- the words of a condition ----
 const picks=new Map(Object.entries(CHOICES).map(([k,v])=>[k,new Set(v.answers)]));
+const TOWER=(await import('../../js/data/tower/index.js')).SCENES;       // the tower's own talks (checked by spoken.mjs): their answers count here too
 const addPick=p=>{if(!p)return;if(!picks.has(p[0]))picks.set(p[0],new Set());picks.get(p[0]).add(p[1]);};
 for(const s of scenes.values())for(const c of s.choices||[])addPick(c.do?.pick);
 for(const q of quests.values())for(const e of Object.values(q.end||{}))addPick(e.pick);
+for(const s of TOWER)for(const c of s.choices||[])addPick(c.do?.pick);
 const CLASSES=['warrior','rogue','ranger','mage','summoner'];
 function cond(w,at){for(const [k,v] of Object.entries(w||{})){
   if(!WORDS.includes(k)){fail(at+': unknown condition "'+k+'"');continue;}

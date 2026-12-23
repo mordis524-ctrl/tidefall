@@ -9,6 +9,8 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 2. Read `docs/GAME_PLAN.md` if the task touches design (abilities, enemies, look).
 3. For planning, or when the owner says "pull up all our planning", start at START HERE in `docs/NEXT_PLAN.md`. It holds the newest decisions, what is left and a list of every planning document.
 
+4. Read `docs/ONE_WORLD.md`: what must look and work the same in every land, and the message board between the chats. Look at it again before you merge.
+
 ## The game
 - A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.
 - Entry point: `index.html` (page layout only). Play it by opening the GitHub Pages link or serving the folder locally (ES modules don't load from file://).
@@ -91,7 +93,7 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - **Everything recolorable (owner, Dec 20).** No baked-in colors on assets, effects, enemies, bosses or attacks. Colors come from data (a palette or a `colors`/tint setting), so one asset can be reused with a new look: black icicles with a purple tint for a dark cave, a fire attack turned frost blue, a boss in a new zone's colors. Keep enemy danger telegraphs in their own color range that player dyes can't use.
 
 ## Quality and usage rules (owner requirements)
-- **Quality bar: 9 out of 10.** Every task needs a clear finish line (what "done" looks like). Aim for 9/10 against that finish line, not endless polish.
+- **Quality bar: aim for 9 out of 10; over 8 from a blind second scorer may go live (the owner, Dec 23).** Whatever goes live under 9 gets a line in `docs/POLISH_LIST.md`. Every task needs a clear finish line (what "done" looks like). Aim for 9/10 against that finish line, not endless polish.
 - **Max 2 attempts per problem.** If something still isn't right after 2 tries, stop, write it in HANDOFF.md under "Needs owner review", and move to the next task.
 - **Test only what you changed.** Do a first test of your own change, plus a quick check that the game loads with no console errors. Don't re-test systems you didn't touch. The owner does the real playtesting.
 
@@ -132,3 +134,5 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 - The slash of two-handers is `js/fx/heavyTrail.js`; its timing is `TWO.slash` and its length on the weapon is `cut`, both in `js/data/twoHands.js`.
 - Start island (`?play&zone=startIsland`, `&island=all`): places and colors `js/data/startIsland.js`, ground and walking `js/island/shape.js`, pieces `js/kit/shoreKit.js`, models `js/data/shoreModels.js`. Baked models and pictures: `tools/atelier/isle/` (dump.mjs, bake.py, grade.py, pack.mjs; paint_ground.py). Move the shoreline, knoll or plots, then bake again. Its sun must match `sun.dir` in `zoneLooks.js`. Zone fields it added: `stand`, `floorAt`, `waterY`, `relief` (clicks follow hills), `ready`, `chart`, `depth`.
 - Painted fight effects: `js/fx/paintAtlas.js` (shapes drawn in code), `js/fx/paintKit.js` (`floor` strokes, `pieces` = many painted pieces in one draw, `trail`). Used by `js/items/markLooks.js` and `js/fx/stoneFx.js`. The Gambler's table: `js/smith/cardTable.js`.
+- Start island, more: fades are `fade` in `js/data/shoreModels.js` (code `fadeable` in `js/island/paint.js`), flames and the hero's ring `js/island/fire.js`. `bake.py <raw> 32 plots,garden` redoes single pieces; corners hidden inside another part bake black. Co-op also runs in zones without dungeon rooms.
+- **Zone titles** (switch `zoneTitles`): `js/zoneTitle/`, data `js/data/zoneTitles.js`, pictures `assets/art/titles/` made by `tools/atelier/zone_titles/make.py`. It loads before the world, so it must never import js/world.js or js/game/*. While `holds()` is true the solo fight waits; anything that must load meanwhile has to run outside that check (see `G.vale.stream`). Test: `?play&zone=<id>&title=1` (big) or `&title=2` (small); plain `?play` shows none. Check: `node tools/check-titles.mjs`.

@@ -22,6 +22,7 @@
 //     within(cam)                         keeps the talk's camera inside a room (js/land/story.js)
 //     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
+//     greet(person, asking)->sceneId|null, away(person)->bool,   people with a talk of their own, or who aren't there (js/tower/tower.js)
 //     pause(on),                          the journal opened or closed
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
 //
@@ -58,7 +59,7 @@ export function createQuests(o){
 
   // ---- people ----
   const inTalk=()=>talk.on,seen=new Map(),legs=new Map(),stand=new Map(),called=new Map(),held=new Map();   // held: he fell here in a fight and stays until somebody has talked to him   // who is there and where: kept as it was while people talk
-  const here=p=>p.id===rival?false:inTalk()&&seen.has(p.id)?seen.get(p.id):know(hero,p.when,now());
+  const here=p=>p.id===rival||o.away?.(p)?false:inTalk()&&seen.has(p.id)?seen.get(p.id):know(hero,p.when,now());
   const flat=p=>{const b=bodies.get(p.id);return b?[b.position.x,b.position.z]:(stand.get(p.id)||standsAt(hero,p,now())).at;};
   const spot=p=>{const f=flat(p);return place(...f);};
   const dist=p=>{const [x,z]=flat(p);return Math.hypot(player.position.x-x,player.position.z-z);};
@@ -66,7 +67,7 @@ export function createQuests(o){
   // A place has something to tell and its speakers stand far off: they come over for the talk (out of sight they are simply there), and go home after.
   function call(scene){
     const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero')ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}
-    let n=0;for(const id of ids){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||!here(p)||dist(p)<6)continue;
+    let n=0;for(const id of ids){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||p.floor||!here(p)||dist(p)<6)continue;
       const a=[-.75,.55,-1.7,1.5][n++%4],P=player.position,to=[P.x+Math.sin(a)*2.5,P.z-Math.cos(a)*2.5],s=onScreen(b.position.x,1,b.position.z);called.set(id,to);
       if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40||dist(p)>40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
   }
@@ -114,7 +115,7 @@ export function createQuests(o){
   };
   // What light a person carries: his current step beats a new quest beats something new to say.
   function lightOf(p){
-    if(!here(p))return null;const l=topics(book,hero,p.id,now());
+    if(!here(p))return null;if(o.greet?.(p,true))return 'gold';const l=topics(book,hero,p.id,now());
     if(l.some(t=>t.kind==='step'))return 'step';if(l.length)return 'gold';
     return hasNews(lines,hero,p.id,now())?'blue':null;
   }
@@ -179,7 +180,7 @@ export function createQuests(o){
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
       choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>i<0?stop():begin(p,l[i])});
   }
-  const greet=p=>{const l=topics(book,hero,p.id,now());sfx('turn');l.length>1?openHub(p,l):begin(p,l[0]);};
+  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=topics(book,hero,p.id,now());sfx('turn');l.length>1?openHub(p,l):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   function tracked(){

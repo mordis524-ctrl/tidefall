@@ -27,10 +27,6 @@ Meters, x east, z south (the camera stands south of the hero and looks north and
 
 | Part | Where | What |
 |---|---|---|
-| Should Wendell be the one who tied the knot around the moon? Light clues are already in main quest 1 (details: the lead's reply) | Kept as light clues, nothing is said out loud |
-| Is it right that this land has none of the five main villains, only the people's own mistake? | Yes |
-| Does this land come before or after the first villain? | Level 20, so just before |
-| May the ending where the moon is let go show one minute of real sunrise? | Yes |
 | The bay | z over 96 | Glowing green shallows, boats with lanterns, your own island far out |
 | Harbor Row (1) | x -60 to 60, z 70 to 96 | Quay, Wendell's boat, fish market, the Monster Guild's sunken door |
 | Awning Market (7) | z 40 to 70 | Shops, cafés, red awnings, the helpers' stalls |
@@ -74,25 +70,44 @@ Four strengths. A level shows over each one, and the land itself warns you first
 | **The Shepherd of No Sheep** | 40 | Redmoon Moor | Nine meters of quiet in a felt coat, with a lantern crook and hundreds of small bells on empty collars. The flock can't be seen, only heard, and the grass bends where it runs. Run from him at first |
 | **What the Bay Is For** | none shown | Out past the boats | Nobody fights it yet. A light under the water as wide as the harbor that turns when you stand on the breakwater too long |
 
-## Status
-| # | Job | State | Score | Notes |
+## Status (Dec 23, 8 am)
+Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is on this branch unless it says otherwise.
+| # | Job | State | Score | Where |
 |---|---|---|---|---|
-| 1 | Research, design, writing | done | 9 to 9.5 | 48 quests, 89 people, main quests 1 to 8, guilds, dungeon, tower as data |
-| 2 | Quest engine, journal, guilds, faction bars, first film | done, loose ends | 9 | js/quests, js/land/story.js. Helper quests |
-| 3 | Real heights, city, sky, bay | second look pass running | 9 | js/land. Helper ground. `?play&zone=redmoon` |
-| 4 | Rooms to walk into | done, 6 | 9.4 | js/land/rooms.js, `&room=countHouse, lateRoom, snug, fairChance, local13, mendery` |
-| 5 | The Fair Chance: Nine Lamps, Snail Derby, Tell Me a Lie, prizes | done | 9.3 | js/games, odds checked by tools/games/check.mjs. Play leaves only, never bought |
-| 6 | World bosses: Longlegs Arch, Old Vinegar, the Shepherd | done, in the land | 9 to 9.5 | js/boss/redmoonGiants.js |
-| 7 | The Hitch, boss of main quest 7 | done, in the story | 9.5 | js/boss/hitch.js, `redmoon-giants-test.html?boss=hitch` |
-| 8 | Dungeon "Just for Now" | plays from start to end; rooms 1, 2 and porch finished, the rest gray | code 9 | js/dungeons, `&room=check.counter`. Helper houses builds the rooms and bodies |
-| 9 | Favors: people you helped show up in a fight | nearly done | | docs/design/favors.md. Helper favors |
-| 10 | The Tower Nobody Finished | playing side being built | | js/data/tower, js/tower, `&room=tower`. Helper giants |
-| 11 | Places for main 3 to 7: knot cave, forge, house on its side, long table, carving, Marl's yard | waiting | | next for helper palace |
-| 12 | Candlewhile, the Halloween land | kit half built on land/palace | | docs/ideas/next-lands.md part 3 |
-| 13 | Voices | main quest 1 (2,891 credits) | not heard yet | assets/audio/voices/redmoon |
-| 14 | The moon let go or held: what changes in the land | waiting | | lead |
-| 15 | Stone bag, more weapons, stones and words | waiting | | plan first, the build chat owns the Bag |
+| 1 | Writing: main quests 1 to 8, guilds, side quests | done | 9.5 | js/data/quests/redmoon, docs/design/redmoon-stories.md |
+| 2 | Quest engine, journal, guilds, faction bars, films, bystanders | done | 9 | js/quests, js/land/story.js, tools/quests/check.mjs |
+| 3 | Heights, city, sky, bay, squares, gorge with water, 17 small scenes | done, second pass in | 8.3 to 9.5 | js/land (made.js, brook.js, cover.js), js/data/land/redmoon*. After moving people: `node tools/land/keep.mjs` |
+| 4 | Six rooms to walk into | done | 9.4 | js/land/rooms.js, `&room=countHouse, lateRoom, snug, fairChance, local13, mendery` |
+| 5 | The Fair Chance: Nine Lamps, Snail Derby, Tell Me a Lie | done | 9.3 | js/games. Play leaves only. Check the rules on gambling looks for young players before going live |
+| 6 | World bosses: Longlegs Arch, Old Vinegar, the Shepherd; the Hitch in main quest 7 | done | 9 to 9.5 | js/boss/redmoonGiants.js, hitch.js, `redmoon-giants-test.html?boss=arch` (vinegar, shepherd, hitch) |
+| 7 | Dungeon "Just for Now" | all ten rooms and six creatures done, needs one full play-through | 8.8 to 9.5 | js/dungeons, docs/design/redmoon-dungeon.md, docs/design/checkroom-models-status.md |
+| 8 | Favors: ten people you helped show up in a fight (C, V, Shift+C) | done, heavy ones are slow here | 8.8 to 9.4 | js/favors, docs/design/favors.md |
+| 9 | The Tower Nobody Finished | foot and floors 1, 4, 10, 12 can be played; 3, 6, 7, 9 not built | see page | js/tower, js/data/tower, docs/design/tower.md and tower-status.md, `&room=tower` |
+| 10 | Four weapons: Loose End, Nine Lamps, Just for Now, Say When | done, with borrowed models | 9 | js/items/coastLooks.js, `?play&gear=Loose End` |
+| 11 | The moon let go or held: sky, bay, rope, boats, one minute of sunrise | done | 9 | js/land/moonState.js, `redmoon-sky-test.html?after=free` (hold) |
+| 12 | Voices: the whole main story, 321 lines, 29 minutes | recorded, nobody has listened yet | ? | assets/audio/voices/redmoon/README.md |
+| 13 | Places for main 3 to 7: knot cave, forge, house on its side, long table, carving, Marl's yard | begun on `land/palace` | | not merged |
+| 14 | Candlewhile, the Halloween land | building kit half done on `land/palace` | | docs/ideas/next-lands.md part 3, not merged |
+| 15 | Pet battles, turn-based, and the Paper Crown (owner, Dec 23, 7:26 and 7:43 am) | plan written, wants his answers | 9 as a plan | docs/design/pet-battles.md |
+| 16 | Stone bag, more weapons, stones and words | not started | | plan first, the build chat owns the Bag |
 
-## For the owner
-| Question | What we did until he answers |
-|---|---|
+## Next, in this order
+1. **The owner plays the city** and says what he likes. Listen to the voices with him.
+2. **Lighter people.** Each person is 23,000 to 33,000 triangles, so a full square reaches 1.5 million. Make a light far version, or lower `near` in js/land/people.js (45 now). This matters most for a smooth game. Nobody has tried the land on a real graphics card yet.
+3. **Finish the places for main quests 3 to 7** (land/palace). The blackboard sentence in the Late Room is "The one thing you must always remember is" (no period): it replaces `SENTENCE` in room_paint.py.
+4. The dungeon's last nodes that wait for code (list in checkroom-models-status.md), and playing it once from start to end, with the Head Porter's phases 2 and 3.
+5. The rest of the tower.
+6. Pet battles, steps 1 and 2 only: the rules, then one field, four pets, one handler. He plays it before more is built.
+7. Candlewhile.
+
+## Known gaps
+- Favors: Good Evening, Lights On, Not Tonight and The Haul cost the most to draw. Measure on a real graphics card first. Not tried: Glass Tide look, V with two favors, boss fights. A journal link to `G.favors.openPage()` is missing. Test scripts: tools/dev/favors.
+- The owner, Dec 23, 7:51 am: the sea is the beginning area, not the whole story. New lands and systems shouldn't all be about the tide.
+- Co-op in this land: written for it, never tested. `tools/coop/rules.mjs` needs the full `playwright` package.
+- The snail that retires to you after the Derby was not seen on screen.
+- Merry Copperluck is "he" in the Redmoon texts, but the town's gambling shop (js/data/smith.js, FOLK) shows a woman. Ask the owner.
+- Bell Court has some empty corners, the gorge cliffs look a little like paving, the east rim is plain between lanterns.
+- Story questions for the owner are in the private notes page (link in the owner's chat), never in this repo.
+
+## Working with helpers
+docs/design/helper-brief.md is what every helper reads first. tools/dev/README.md sets up the test machine. One git worktree and one branch `land/<name>` per helper. At most 4 or 5 at once, and one browser at a time (`tools/dev/turn.sh`): the browser queue is what slows everybody down.

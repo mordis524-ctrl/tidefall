@@ -8,14 +8,15 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 2. **You are the lead.** At most 4 helpers at once, the rest wait in line. Each helper gets one job, its own worktree and its own branch from the newest main. Paste the whole job into its brief: helpers know nothing else.
 3. **When a helper is free,** start the next job in the table whose "Waits for" is done and which shares no files with a running job (see "Touches").
 4. **Only the lead** merges to main, and edits this page, HANDOFF.md, AGENTS.md, index.html and js/data/newLooks.js. Helpers say what they need there.
-5. **Get the newest main before every save.** Other chats are working too: small fixes to the game, the story chat (docs/STORY_BUILD.md) and the research review chat (docs/NEXT_PLAN.md). Never undo their work. If the plan changed, the newest decision wins.
+5. **Get the newest main before every save.** Other chats are working too: small fixes to the game, the story chat (docs/STORY_BUILD.md) and the research review chat (docs/NEXT_PLAN.md). Never undo their work. Read and answer the message board in docs/ONE_WORLD.md at every save, and compare with `claude/new-land` once an hour. If the plan changed, the newest decision wins.
 6. **Save as you go.** Push main after every merge. At least once an hour, push helper branches with unfinished work too. Update the status table at the same time.
 7. **Never sit still.** If a job needs the owner, use the default written in the job, note it under "For the owner", ask him in the chat in one short question, and go on with something else.
 8. **Wake-up:** after each merge, schedule one message to yourself about an hour ahead saying "Carry on with docs/TONIGHT.md", and cancel the older one. If usage runs out, that message may restart you. The owner can also write "continue".
 9. **If this chat gets long,** bring this page up to date, then tell the owner to start a fresh chat with the same prompt.
 
 ## Rules for every job
-- **9 out of 10 or better goes live.** Look at real pictures from the game camera and close up before scoring. For anything about looks, a second helper or the lead scores it too, without seeing the first score. The lower number counts. Two tries, then it stays on a test link with a note why.
+- **New from the owner, Dec 23, 7:09 AM: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game."** So: aim for 9, and anything the blind scorer puts over 8 goes live. 8 or under stays on a test link. Everything in the game under 9 goes on `docs/POLISH_LIST.md` for a later pass (also his word).
+- **9 out of 10 or better goes live.** (Old line, replaced by the one above; how to score still counts.) Look at real pictures from the game camera and close up before scoring. For anything about looks, a second helper or the lead scores it too, without seeing the first score. The lower number counts. Two tries, then it stays on a test link with a note why.
 - **Every new look has an off switch** (`NEW` in js/data/newLooks.js, `?old=name` shows the old one). Old looks stay in the game.
 - **No stand-ins live.** Work that waits for a model or for the owner's play test stays behind a link.
 - **Co-op must keep working:** the host decides, the friend is told (`coop.tell`, `share`, `mirror`). Run `node tools/coop/rules.mjs` and `node tools/coop/looks.mjs` after any job that touches fights. Raise `COOP.build` when messages change.
@@ -27,25 +28,32 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 - **Models from the owner:** the untouched original goes on the branch `originals` first (its README says how), then a lighter copy is made. Clones for this need `git fetch origin originals`.
 - **Money:** only the owner's ElevenLabs plan, only for sounds in job 6 and job 5, and only after checking that the plan is no longer the free one. No other paid service.
 
+## Start of a new chat (Dec 23, morning)
+
+1. Read this page, then `docs/handover/`. Run `bash tools/lead/setup.sh` once: it puts the test tools in /home/claude/work (shot.mjs, harness.mjs, coop.sh, BRIEF.md for helpers...).
+2. No helper is running. **Next, in this order:** finish job 9 (branch job9-maps) and job 10 (branch job10-tollkeeper) with a helper each, the second try of job 7 (Ice, Ember), then 11, 12, 14, 19, 13 (after 9), 23. Job 18 waits for the owner's play test of the gray Keep.
+3. Blind scoring: a helper that has not seen any score looks at the pictures only. Two tries per look, then docs/POLISH_LIST.md.
+4. At the very end: the test list, one HANDOFF.md entry, a short report, the open questions below one at a time.
+
 ## Status
 Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 
 | # | Job | Wave | Waits for | State | Score | Notes |
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
-| 2 | Health bar and Bag | 1 | 1 | test link | 8.5 | two tries used. Bag, hover card and Pets 8.5, boss bar 8, Skills and Looks 7.5, Minions 7. Holding it back: lotuses behind words on the tabs, dim locked skill icons, boss shout across the boss. ?play&stones&lvl=24&new=glassTide |
+| 2 | Health bar and Bag | 1 | 1 | live | 8.5 | on by the owner's "over an 8" rule. Old look: ?old=glassTide |
 | 3 | Night title screen | 1 | 1 | live | 8.8, then the new sky | on by the owner's word (Dec 23, 12:52 am). The sky was painted again from his photos in two passes; helper says 9.5, no blind score, waiting for his eyes |
-| 4 | Mage, Rogue and Ranger | 1 | 1 | test link | 8.2, 8.3, 8.3 | two tries used. Rogue: dark in fights, first two attacks stiff. Ranger: bow hand open while shooting, idle flat. Mage: free hand on his hair in the big cast. ?play&zone=applebellGreen&cls=rogue&new=heroRogue (ranger/heroRanger, mage/heroMage) |
-| 5 | Hits, ultimates and the sound player | 1 | 1 | live in part | 9.1, 9.0, 8.4 to 8.9 | two tries used. Live: sounds, Star Volley 9.1, Bloom 9.0 (`bloomAndStars`). On the link: Nightfall 8.9, War Cry 8.8, Stormfall 8.8, Army of the Dead 8.7, hit feel 8.6, weapon glow 8.4. ?new=hitFeel,bigUltimates,weaponGlow |
+| 4 | Mage, Rogue and Ranger | 1 | 1 | live | 8.2 to 8.3 | on by the owner's "over an 8" rule. Old bodies: ?old=heroMage,heroRogue,heroRanger |
+| 5 | Hits, ultimates and the sound player | 1 | 1 | live | 8.4 to 9.1 | on by the owner's "over an 8" rule: all six ultimates, hit feel, weapon glow, sounds. ?old=hitFeel,bigUltimates,weaponGlow,bloomAndStars |
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
-| 7 | Zone titles | 1 | 3 | building |  | helper |
+| 7 | Zone titles | 1 | 3 | live in part | Vale 8.7, Green 8.6, Keep 8.3, Ice 7.6, Ember 7.3 | one try used. Live: Vale, Green, Keep. **Building: the second try for Ice and Ember** (branch job7-second) (`link: true` in js/data/zoneTitles.js), then the untested list in docs/handover/job7.md |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
-| 9 | Dungeons as real maps | 2 | 6 | building |  | helper. The Drowned Keep first |
-| 10 | The Tollkeeper | 2 | 6, 2 | building |  | helper |
+| 9 | Dungeons as real maps | 2 | 6 | building (Keep: looks, co-op, proof) | gray, no score | **branch job9-maps, read docs/handover/job9.md there.** All 11 rooms of the Keep play in gray, bots finish it. Not merged: co-op never run, COOP.build must go up by one, "nothing changes without map=new" not proven. Then Ember and Ice |
+| 10 | The Tollkeeper | 2 | 6, 2 | building |  | **branch job10-tollkeeper, read docs/handover/job10.md there.** First version of everything; 7 known bugs, too many draw calls, no bots, co-op or scores yet |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
-| 14 | Vesperlock | 2 | 6 | waiting | | |
+| 14 | Vesperlock | 2 | 6 | building (branch job14-vesperlock) | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | marks 7 to 8.5 | two tries used. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw stays on the test link: ?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet and ?gear=Bellringer |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 7, verses 6.5 to 8.5 | two tries used. Live: word levels, spare socket, second verses, song and blend, the new Stonecutter window (7.5). Gems on the weapon stay on the link: ?new=weaponGems |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
@@ -54,7 +62,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
 | 20 | Shops | 3 | 15, 2 | test link | windows 7.5 to 8, town 7 to 8 | two tries used. The blacksmith and the Gambler: ?play&zone=applebellGreen&new=shops,weaponGems |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
-| 22 | The start island | 3 | 3 | second try | 7 to 8.5 | helper. In the game by link only: ?play&zone=startIsland and with &island=all (buildings standing). Lighthouse and dock 8.5, green 7. Second try running |
+| 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
 
 ## For the owner
@@ -69,17 +77,14 @@ Lead: add questions here with the default you used. He can change any of them.
 | Merge the nine kinds of money down to four? | No, leave it alone and write a plan | 20 |
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
-| Glass Tide (health bar and Bag) scored 8.5, not 9. Turn it on anyway, like the trees? | No, test link only | 2 |
 | The rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
 | The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
-| The three new heroes scored 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
 | No orange weapon fits the Ranger yet. Which boss should drop hers, once it is made? | Rangers get a fine plain orange with two Tidemarks from the Gambler only | 15 |
 | The new Mage is ready to be seen, but the class is still marked planned, so hero creation hides him. Show him? | No, still hidden | 4 |
 | The boss door, entrances and deaths scored 6 to 8.5 after two tries. Turn them on anyway? | No, test link only | 6 |
 | Greatswords and warhammers held in both hands scored 7 to 8 after two tries. Turn it on anyway? (Today they are held in one hand.) | No, test link only | 24 |
 | The blacksmith and the Gambler work but scored 7 to 8 after two tries. Open the shops anyway? | No, test link only | 20 |
 | What the Tidemarks draw (7 to 8.5) and gems on weapons (7): turn on anyway? Without it the marks work but only show their numbers and sounds. | No, test link only | 15, 16 |
-| Four ultimates scored 8.7 to 8.9 (Nightfall, War Cry, Stormfall, Army of the Dead). Turn them on anyway? | No, test link only. The Ranger's and the Summoner's are on | 5 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
 ---
