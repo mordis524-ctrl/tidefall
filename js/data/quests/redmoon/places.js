@@ -3,16 +3,16 @@
 export const AT={
   // Harbor Row
   boat:[19,116],          // Wendell and his boat, at the end of the pier
-  firstLamp:[6.4,88],     // the first lamp of the Lantern Steps
+  firstLamp:[6.2,92.4],     // the first lamp of the Lantern Steps
   fish:[33,93.5],         // the Fish Man, by his stall
   berth:[42,92],          // Bastian Reed mends his net here
   rowboat:[59,108],       // rowboats by the breakwater, out of his sight
-  bumpDoor:[-26,79.6],    // the sunken red door of Local 13
-  bumpHall:[-20.5,81.5],  // until the hall is built, the hearing is held on the quay beside the door
+  bumpDoor:[-33.2,88.8],    // the sunken red door of Local 13
+  bumpHall:[-30.6,83.4],  // until the hall is built, the hearing is held on the quay beside the door
   ring:[-35,85.5],        // a ring drawn in chalk
   posters:[-29.5,80.5],   // where Oswin's poster goes up
   // the tide line, step sixty-one
-  tideLine:[0,77],
+  tideLine:[0,70.6],
   // Awning Market
   haul:[-6,63.4],         // where the red rope runs along the wall
   lemonCart:[8,58.4],     // Bet Lowe, behind her stall
@@ -31,24 +31,24 @@ export const AT={
   farWall:[55.5,-5.5],
   // Bell Court
   gate:[3,-30],
-  carving:[21,-49],       // the wall with the night of the flood
-  bell:[-29,-43],         // under the bell tower
+  carving:[21.5,-49.6],       // the wall with the night of the flood
+  bell:[0,-47.6],         // under the bell tower
   // Main 2: the lights
   landing:[52,95],        // Sergeant Thole's rowboat
   breakwater:[58.5,115],  // Hazel, with a lamp boat under her arm
   thrupps:[24,49.8],      // Thrupp's shop, on the market
   // Main 3: the knot
   yard:[-78,-14],         // Marl's cutting yard, west of the city
-  shaft:[-36,-40],        // the old well beside the bell tower
+  shaft:[-11,-44],        // the old well beside the bell tower
   // the Evening Class
   lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
   classStep:[-15.4,16],   // the step outside it
-  dicePier:[-35,103.5],   // Merry's barrel, on the fish pier
+  dicePier:[-27.6,103.5],   // Merry's barrel, on the fish pier
   // the Ninth Count
   countHouse:[-30,-16.6], // the door of the Count House
   countRing:[-34,-14.4],  // until the hall is built, the ring is out front
   // the Kindly Dark and Good as New
-  darkBench:[-46,-10],    // Lull's bench, where the lamps don't reach. Behind it, sometimes, a door
+  darkBench:[-44.6,-8.8],    // Lull's bench, where the lamps don't reach. Behind it, sometimes, a door
   geranium:[-43.6,31.6],  // Basil's window, one side of the alley
   shutters:[-36.6,31.6],  // Mina's window, the other side
   mendery:[36,-14.4],     // the Mendery
@@ -61,7 +61,7 @@ export const AT={
   tollHouse:[141,-11.6],  // Ines Calloway, at the far end of the aqueduct
   tollTable:[138,-11.4],  // her book
   eastFarm:[150,36],      // Wren and her grandfather, on their wall
-  moorGate:[-33,-77],     // Ewan Marsh, a stool and six sheep in hats
+  moorGate:[-30.6,-102],     // Ewan Marsh, a stool and six sheep in hats
   quietPasture:[-70,-130], // the edge of the Shepherd's pasture
   baldTor:[72,-146.5],    // the highest point: both ends of the rope
   // Main 5 to 8
@@ -71,6 +71,9 @@ export const AT={
   cut:[7.4,33.2],         // the frayed place, by the guard post on Upper Row
   courtRing:[0,-41],      // the middle of the Bell Court: the Hitch
   courtView:[-20,-32.6],  // the edge of the court, over the whole bay
+  gardenWalk:[-1,-10],    // three spots on the way down, beside the street
+  rowWalk:[8,34.6],
+  quayWalk:[41.6,91.6],
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };
