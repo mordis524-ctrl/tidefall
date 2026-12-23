@@ -249,7 +249,7 @@ if want('stack'):
             if i:turn([(-.045,w*.30,.8),(.05,w*.36,.8)],pal='brass',n=10,at=(x,y,z),squash=d/w,caps=(False,False));shine(k0,'ember',lambda p:C('f04a22') if p.y<y else C('8e120e'))
     for i,a,t_,r_ in((0,.9,.62,.17),(2,-.5,.5,.12),(4,1.5,.5,.10),(1,2.6,.5,.13),(3,-2.2,.5,.11)):      # lichen, the only thing up here that grows
         y,h,w,d,x,z=ST[i]
-        with node(f's{i}'):ball((x+sin(a)*w*.445,y+h*(t_+.12),z+cos(a)*d*.445),(r_*1.25,r_*.55,r_*1.25),pal='leaf',v=.17,n=7,m=3)
+        with node(f's{i}'):ball((x+sin(a)*w*.445,y+h*(t_+.12),z+cos(a)*d*.445),(r_*1.2,r_*.42,r_*1.2),pal='sea',v=.24,n=7,m=3)
     with node('s0'):                                                      # somebody counted something here once
         for j in range(5):q=[(-.30+.075*j,.13,.545),(-.285+.075*j,.13,.545),(-.27+.075*j,.30,.515),(-.29+.075*j,.30,.515)];q=q if j<4 else [(-.32,.17,.55),(-.30,.15,.55),(.0,.28,.53),(-.02,.30,.53)];add(q,'paint',tint('iron',.7),reg='plain',ao=0)
     with node('s5'):                                                      # a crack in the second stone, on the side it turns to you

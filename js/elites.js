@@ -88,7 +88,7 @@ export function createElites(ctx) {
     e.elite = { traits, color: main.color, shield: opts.shield ?? (traits.includes('shielded') ? TRAITS.shielded.hits : 0), child: !!opts.child,
       split: !!opts.child, moltenT: 0, lx: e.g.position.x, lz: e.g.position.z, scale: 1, ph: rng() * 6 };
     e.def.name = `${main.name} ${ELITE_TITLES[e.type] || e.def.name}`;
-    e.max = e.hp = Math.round(e.max * K.hp);
+    e.max = e.hp = Math.round(e.max * K.hp * (e.def.eliteHp || 1)/* LAND: already tough */);
     e.def.dmg = Math.round(e.def.dmg * K.dmg); e.def.xp = Math.round((e.def.xp || 12) * K.xp);
     if (traits.includes('frenzied')) { e.def.atkCd *= TRAITS.frenzied.atkCd; e.spd *= TRAITS.frenzied.speed; }
     resize(e, K.size);

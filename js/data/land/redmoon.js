@@ -202,9 +202,9 @@ const secrets = [
 // the enemies of the first zones. Terraces: grapes and scarecrows. Gorge: waterspouts and gates. Moor and east rim: gates, stones, coats.
 const G = 'sourGrapes', B = 'strawBoss', D = 'downspout', Y = 'strayGate', K = 'stack', T = 'goodCoat';
 const camps = [
-  { id: 'beach', at: [-136, 92], foes: [D, G, G] }, { id: 'vines1', at: [-120, 76], foes: [G, B, G] }, { id: 'vines2', at: [-112, 54], foes: [G, G, B] }, { id: 'vines2w', at: [-150, 54], foes: [B, G, G, G, G] },
+  { id: 'beach', at: [-136, 92], foes: [D, G, G, G] }, { id: 'vines1', at: [-120, 76], foes: [G, B, G, G] }, { id: 'vines2', at: [-112, 54], foes: [G, G, B] }, { id: 'vines2w', at: [-150, 54], foes: [B, G, G, G, G] },
   { id: 'vines3', at: [-106, 34], foes: [G, G, G, B] }, { id: 'vines4', at: [-140, 2], foes: [B, G, G, G, B] }, { id: 'villaYard', name: 'The villa yard', at: [-132, -26], foes: [K, Y, T, Y], chief: true },
-  { id: 'gorge1', at: [gorgeX(66) - 3, 66], foes: [D, D, Y] }, { id: 'gorge2', at: [gorgeX(-34), -34], foes: [Y, Y, D, Y] }, { id: 'rim1', at: [148, 52], foes: [Y, T, Y] }, { id: 'rim2', at: [158, 6], foes: [Y, Y, T, Y] }, { id: 'rim3', name: 'The toll thieves', at: [138, -40], foes: [K, Y, T, Y], chief: true },
+  { id: 'gorge1', at: [gorgeX(66) - 3, 66], foes: [D, D, Y] }, { id: 'gorge2', at: [gorgeX(-34), -34], foes: [Y, Y, D, Y] }, { id: 'rim1', at: [148, 52], foes: [Y, T, Y, Y] }, { id: 'rim2', at: [158, 6], foes: [Y, Y, T, Y] }, { id: 'rim3', name: 'The toll thieves', at: [138, -40], foes: [K, Y, T, Y], chief: true },
   { id: 'moor1', at: [-96, -88], foes: [Y, Y, T, Y] }, { id: 'moor2', at: [2, -122], foes: [Y, Y, T, Y, Y] }, { id: 'moor3', at: [58, -104], foes: [K, Y, T] }, { id: 'moor4', at: [146, -110], foes: [K, D, T, Y] },
   { id: 'moor5', at: [128, -156], foes: [K, Y, Y, T] }, { id: 'moor6', at: [-136, -140], foes: [K, T, Y, Y] }, { id: 'moor7', name: 'The north cairns', at: [30, -182], foes: [K, K, Y, T], chief: true }, { id: 'moor8', at: [-24, -176], foes: [K, Y, Y, T, Y] },
 ];
