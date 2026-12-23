@@ -18,9 +18,20 @@ export const REDMOON_LOOK = {
 // south-west behind the camera (`from`), so the tall north wall is lit. `lamp` = strength of the baked lantern light in there.
 const room = (o) => ({ ...REDMOON_LOOK, bloom:.3, ao:.5, rays:0, wind:.3, ...o });
 export const ROOM_LOOKS = {
+  tower_a: room({ from:[-.35,.86,.42], lamp:1.55,
+    sky:{ top:'#160f3a', mid:'#33205e', horizon:'#7a3560', bottom:'#140e34', sunCol:'#ff7a5a' }, fog:{ color:'#221848', density:.004 },
+    sun:{ color:'#ffdcb0', strength:1.7, softness:3 }, fill:{ sky:'#cfc4f0', ground:'#80688a', strength:1.3, bounce:'#ffc890', intensity:.9 },
+    grade:{ shadows:'#40307e', highlights:'#ffdca8', saturation:1.06, contrast:1.05 }, surface:{ main:'#8a6a8a', accent:'#ffd8a0', glow:'#ffcf9a', intensity:.12 } }),
+  mendery: room({ from:[-.3,.86,.45], lamp:1.5,
+    sky:{ top:'#1c1038', mid:'#3a1c4a', horizon:'#6a3048', bottom:'#1c1038', sunCol:'#ff8a5a' }, fog:{ color:'#2a1840', density:.006 },
+    sun:{ color:'#ffe0b0', strength:1.7, softness:3 }, fill:{ sky:'#d8c8e8', ground:'#8a6a7a', strength:1.3, bounce:'#ffc890', intensity:.9 },
+    grade:{ shadows:'#4a3080', highlights:'#ffe0a8', saturation:1.06, contrast:1.05 },
+    surface:{ main:'#8a6a82', accent:'#ffdca0', glow:'#ffd9a0', intensity:.12 } }),
   local13_hall: room({ from:[-.35,.86,.42], lamp:1.5,
     sky:{ top:'#04122e', mid:'#062448', horizon:'#0a3a5c', bottom:'#04122e', sunCol:'#1a6a80' }, fog:{ color:'#06203c', density:.006 },
     sun:{ color:'#ffdcb4', strength:1.7, softness:3 }, fill:{ sky:'#a8d4e0', ground:'#7a6a90', strength:1.3, bounce:'#ffc48c', intensity:.9 },
     grade:{ shadows:'#1c4a86', highlights:'#ffd8a0', saturation:1.08, contrast:1.05 },
     surface:{ main:'#4a7a92', accent:'#ffd29a', glow:'#7ff0dc', intensity:.12 } }),
 };
+ROOM_LOOKS.tower_b = ROOM_LOOKS.tower_a;
+ROOM_LOOKS.tower_c = room({ ...ROOM_LOOKS.tower_a, lamp:1.9, sun:{ color:'#c8d0ff', strength:1.5, softness:3 }, fill:{ sky:'#a8b4ff', ground:'#5a4a8a', strength:1.35, bounce:'#ffb880', intensity:.8 }, surface:{ main:'#5a5a9a', accent:'#c8d0ff', glow:'#8ad0ff', intensity:.16 } });

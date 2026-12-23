@@ -5,6 +5,7 @@
 // The alpha of the vertex color holds lantern light baked by the sculpting script; `stairLight` turns it up and down.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { toonOf } from '../core.js';
 import { breeze } from '../graphics/materials.js';
 
@@ -75,7 +76,7 @@ function make(src, colors) {
     if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
-    const wet = name === 'wet', tiled = /^grand_/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
+    const wet = name === 'wet', tiled = /^(grand_|stairwater_names)/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
@@ -128,7 +129,7 @@ export async function loadPiece(id, colors = {}) {
   const [gltf, info] = await load(id), pick = {};
   for (const [k, v] of Object.entries(colors)) pick[k] = info.palettes?.[k]?.[v] !== undefined ? info.palettes[k][v] : v;
   return { id, info, clips: gltf.animations, make() {
-    const g = gltf.scene.clone(true);
+    const g = info.rig ? cloneRig(gltf.scene) : gltf.scene.clone(true);   // a rigged one (Seventeen) needs its own bones
     g.traverse(o => {
       if (!o.isMesh) return;
       o.material = make(o.material, pick); const n = o.material.name;

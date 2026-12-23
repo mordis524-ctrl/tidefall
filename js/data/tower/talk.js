@@ -22,6 +22,18 @@ export const TALK=[
   {id:'tower.foot.blank',lines:[{who:'sill',text:'Blank. That’s allowed. Some people don’t find out who it was for until they’re halfway.'}],next:'tower.foot.pocket'},
   {id:'tower.foot.pocket',lines:[{who:null,text:'She buttons your collar. You didn’t ask her to. When you’re on the first stair, there’s something in your pocket. It’s wrapped in a napkin, and it’s still warm.'}],choices:[{text:'(Go up.)',do:{signal:'cookie'}}]},
   {id:'tower.foot.again',lines:[{who:'sill',text:'Back again? I’ve kept your page open. It’s got a ring on it, from the cup. Go on up, your stone’s where you left it.'}]},
+  {id:'tower.foot.down1',lines:[{who:'sill',text:'Clean boots. So you’ve met him. He writes to me about you people, you know. “Dear Mrs. Sill, the edges.” Four pages.'}]},
+  {id:'tower.foot.down3',lines:[{who:'sill',text:'How was the judge? He asked me to marry him once. I said I’d think about it. It was the only lie anybody’s ever told him, and he wrote it DOWN.'}]},
+  {id:'tower.foot.down4',lines:[
+    {who:'sill',text:'You’ve got frosting on your chin. …Did they find out whose it was? This time?'}],
+   choices:[{text:'It’s Nettle’s.',to:'tower.foot.nettle'}]},
+  {id:'tower.foot.nettle',lines:[{who:null,text:'She writes it in the ledger, on the inside of the cover, where the important things are. She underlines it. Then she gets out her own calendar.'}]},
+  {id:'tower.foot.down7',lines:[{who:'sill',text:'Is that gravy? I told Anatole to use the elevator. He says it isn’t the same. We don’t HAVE an elevator, but it’s nice that he’s thought about it.'}]},
+  {id:'tower.foot.down9',lines:[
+    {who:'sill',text:'Somebody came down half an hour ago, and I said, “That was quick.” It had your face on. It was wearing one glove. It asked me what people do on a Tuesday.'}],
+   choices:[{text:'What did you tell it?',to:'tower.foot.tuesday'}]},
+  {id:'tower.foot.tuesday',lines:[{who:'sill',text:'Laundry. It was THRILLED.'}]},
+  {id:'tower.foot.down10',lines:[{who:'sill',text:'So it let you in? It’s never said a word to me. I went up there once, with soup. I asked if it wanted some. …Well, what do you think it said?'}]},
   {id:'tower.foot.letter',lines:[
     {who:null,text:'You give her the empty napkin. It’s folded into a boat. She turns it over. On the bottom it says, “Too much ginger. Send more.”'},
     {who:'sill',text:'Is he still tying that shoe?'}],
@@ -75,7 +87,7 @@ export const TALK=[
     {text:'(Say nothing.)',do:{signal:'begin'},to:'tower.honest.silent'}]},
   {id:'tower.honest.you',lines:[{who:'plumb',text:'If I were, I’d say no. No.'}],choices:[{text:'I’m going to win.',do:{signal:'begin'},to:'tower.honest.record'},{text:'I might lose.',do:{signal:'begin'},to:'tower.honest.record'}]},
   {id:'tower.honest.record',lines:[{who:'plumb',text:'Write that down. We’ll see.'}]},
-  {id:'tower.honest.silent',lines:[{who:'plumb',text:'The visitor has nothing to say. That’s the only way that I know of to be completely honest. Begin!'}]},
+  {id:'tower.honest.silent',lines:[{who:'plumb',text:'The visitor has nothing to say. That’s the only way I know of to be completely honest. Begin!'}]},
   {id:'tower.honest.won',lines:[
     {who:null,text:'The liar lies flat on his back. “That didn’t hurt at all,” he says. The other four put down their weapons, and clap.'},
     {who:'plumb',text:'You listened. Nearly everybody only hears. Take the sign off the wall. It says, IT’S TRUE. I’ve never been sure about that sign.'}]},
@@ -122,6 +134,30 @@ export const TALK=[
   {id:'tower.landing.again',lines:[{who:'alden',when:{picked:[W]},text:'You’ve been all the way? And you came back down HERE? …Well, sit! No, don’t tell me. Well, tell me a little. Is it windy?'},
     {who:'alden',when:{not:{picked:[W]}},text:'I kept it warm. That’s a lie, it’s stone. But I put a cushion.'}]},
 
+  // ---- 7: downhill ----
+  {id:'tower.tray',lines:[
+    {who:null,text:'The floor’s made of silver, and it’s moving. There’s a teapot as big as a shed. At the edge of the room, four enormous fingertips are holding on to the rim.'},
+    {who:'anatole',text:'EVENING! Table nine, is it? Hold on! It’s only four flights! Whatever you do, don’t all stand on ONE SIDE!'}],
+   choices:[
+    {text:'Who ARE you?',to:'tower.tray.who'},
+    {text:'(Get to the middle.)',do:{signal:'begin'}}]},
+  {id:'tower.tray.who',lines:[{who:'anatole',text:'Anatole! It’s my first night! It’s been my first night for sixty years! I haven’t made it to a table yet!'}],
+   choices:[{text:'(Get to the middle.)',do:{signal:'begin'}}]},
+  {id:'tower.tray.one',lines:[{who:'anatole',text:'That’s one! …Whoo. Did you order the dumplings? You’re getting the dumplings.'}]},
+  {id:'tower.tray.two',lines:[{who:'anatole',text:'Halfway! I’ve never BEEN halfway! It’s got a CARPET!'}]},
+  {id:'tower.tray.three',lines:[{who:'anatole',text:'Last one. It turns a little. Don’t talk to me. …No, do talk to me. How’s your evening?'}]},
+  {id:'tower.tray.spilled',lines:[
+    {who:null,text:'You’re lying in a napkin about the size of a sail. A very big eye looks in from the side.'},
+    {who:'anatole',text:'Nobody saw that! Nobody SAW that! I’ll get you a clean one!'}]},
+  {id:'tower.tray.won',lines:[
+    {who:null,text:'The room goes down very slowly, and stops with a small “clink.” It’s perfectly level. Outside, nobody says anything for a while.'},
+    {who:'anatole',text:'…I did it. I DID it! Table NINE! Careful, the plate’s hot. I’m supposed to say that. I’ve practiced it.'}],
+   choices:[
+    {text:'It was very good. Thank you.',to:'tower.tray.bill'},
+    {text:'There’s a leftover on my foot.',to:'tower.tray.bill'}]},
+  {id:'tower.tray.bill',lines:[{who:null,text:'Two fingertips push a piece of paper over the rim. “1 ADVENTURER, MEDIUM. 6 STAIRS TOO MANY. NO CHARGE.” Somebody’s drawn a small star on it. He’s kept the pencil out, in case you’d like to write something, too.'}]},
+  {id:'tower.tray.again',lines:[{who:'anatole',text:'My REGULAR! Sit down, I’ve put in a chair! No dumplings today! I’ve hidden them!'}]},
+
   // ---- 9: the understudy ----
   {id:'tower.study',lines:[
     {who:null,text:'It’s a stage. There are rows and rows of empty seats. Somebody walks out of the wings, and it’s you. Your hair, your weapon, your walk. Only it’s been ironed.'},
@@ -138,7 +174,7 @@ export const TALK=[
     {who:'understudy',text:'You didn’t do that before. You’ve never done that before. …What do I do now?'}]},
   {id:'tower.study.won',lines:[
     {who:null,text:'It sits down on the edge of the stage, and lets its legs hang. It doesn’t look so much like you from the side.'},
-    {who:'understudy',text:'I learned everything. I know the whole part. Nobody ever told me that it goes on after that.'}],
+    {who:'understudy',text:'I learned everything. I know the whole part. Nobody ever told me it goes on after that.'}],
    choices:[
     {text:'How would YOU do it?',do:{pick:[U,'asked'],signal:'dance'},to:'tower.study.dance'},
     {text:'You were better than me.',do:{pick:[U,'better']},to:'tower.study.better'},
@@ -149,7 +185,7 @@ export const TALK=[
   {id:'tower.study.better',lines:[{who:'understudy',text:'Yes. For four minutes. …I had a good four minutes, didn’t I? I’m going to go over them again, from the start.'}],next:'tower.study.glove'},
   {id:'tower.study.madeup',lines:[{who:'understudy',text:'ALL of it? The whole time? …That’s TERRIFYING. How do you ever leave the house?'}],next:'tower.study.glove'},
   {id:'tower.study.glove',lines:[{who:null,text:'It pulls off one glove, and gives it to you. It’s your size, of course. Its own hand looks a bit different without it. It keeps turning it over.'}]},
-  {id:'tower.study.lost',lines:[{who:'understudy',text:'You did just what I thought that you’d do. Twice! It was like singing together. Shall we take it from the top?'}]},
+  {id:'tower.study.lost',lines:[{who:'understudy',text:'You did just what I thought you’d do. Twice! It was like singing together. Shall we take it from the top?'}]},
 
   // ---- 10: no ----
   {id:'tower.no',lines:[
@@ -183,8 +219,8 @@ export const TALK=[
   {id:'tower.no.go',lines:[{who:'no',text:'…'},{who:'no',text:'No.'}],choices:[{text:'(Sit down, with your back against it.)',do:{pick:[D,'stayed'],signal:'stayed'},to:'tower.no.stayed'}]},
   {id:'tower.no.stayed',lines:[{who:null,text:'You sit there. It’s cold at first, and then it isn’t. After a while something clicks behind you, very softly, and you nearly fall in backward. It’s opened. It holds on to you until you’ve got your feet under you.'}],next:'tower.no.board'},
   {id:'tower.no.pushed',lines:[{who:null,text:'It swings open. It doesn’t even creak. “No” was the answer, and it was true. It looks a little embarrassed, for a door.'}],next:'tower.no.board'},
-  {id:'tower.no.minded',lines:[{who:'no',text:'No.'},{who:null,text:'There’s a pause, while both of you go over that again. Then it opens. You could swear that it’s trying not to laugh.'}],next:'tower.no.board'},
-  {id:'tower.no.picked',lines:[{who:null,text:'You’ve got three picks in before you notice that there’s no lock. There’s a keyhole. Somebody’s painted it on. You use the handle.'}],next:'tower.no.board'},
+  {id:'tower.no.minded',lines:[{who:'no',text:'No.'},{who:null,text:'There’s a pause, while both of you go over that again. Then it opens. You could swear it’s trying not to laugh.'}],next:'tower.no.board'},
+  {id:'tower.no.picked',lines:[{who:null,text:'You’ve got three picks in before you notice there’s no lock. There’s a keyhole. Somebody’s painted it on. You use the handle.'}],next:'tower.no.board'},
   {id:'tower.no.waited',lines:[{who:null,text:'You don’t do anything. You don’t say anything. It gets quieter and quieter. In the end, it’s the door that can’t stand it.'},{who:'no',text:'…No?'}],next:'tower.no.board'},
   {id:'tower.no.broke',lines:[{who:null,text:'It takes you a good while. At the end, it says it so quietly that you have to stop hitting to hear it. Then it falls over. There wasn’t any bolt on it. There wasn’t any lock.'}],next:'tower.no.board'},
   {id:'tower.no.board',lines:[

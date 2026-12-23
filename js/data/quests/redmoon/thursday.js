@@ -5,7 +5,7 @@ const T='redmoon.thursday',stay={picked:[T,'stay']},go={picked:[T,'go']},ring={p
 export const QUEST={
   id:'redmoon.thursdayQuest',name:'Thursday',giver:'constance',land:'redmoon',kind:'guild',guild:'fighters',level:22,
   topic:'About the lady with the jam',
-  tale:'“He’s tall. He’s always in a dark coat. He says that I can’t stay here.”',
+  tale:'“He’s tall. He’s always in a dark coat. He says I can’t stay here.”',
   needs:{quest:['redmoon.bestLoser','done']},
   steps:{
     start:{note:'Somebody has paid the Count in jam.',at:'constance',talk:'thur.constance',next:'berta'},
@@ -26,21 +26,21 @@ export const SCENES=[
    choices:[
     {text:'Who does she want to fight?',to:'thur.constance.who'},
     {text:'Not this week.',do:{stay:true}}]},
-  {id:'thur.constance.who',lines:[{who:'constance',text:'She wouldn’t say. She just said that he’s coming for her. …At that age, honey, there’s only one fellow I can think of. Be nice.'}]},
+  {id:'thur.constance.who',lines:[{who:'constance',text:'She wouldn’t say. She just said he’s coming for her. …At that age, honey, there’s only one fellow I can think of. Be nice.'}]},
   {id:'thur.berta',lines:[
     {who:null,text:'A flour sack hangs in a doorway on Upper Row. A tiny old woman is punching it. She’s got nothing behind it at all, and she isn’t stopping.'},
     {who:'berta',text:'He was here last week. He stood right where you are. He looked at the stairs, and he looked at me, and he shook his head.'}],
    choices:[
     {text:'What does he look like?',to:'thur.berta.look'},
     {text:'Have you… made your peace?',to:'thur.berta.peace'}]},
-  {id:'thur.berta.look',lines:[{who:'berta',text:'Tall. Dark coat. Very quiet. He says that I can’t stay here. He says it so GENTLY.'}],next:'thur.berta.train'},
+  {id:'thur.berta.look',lines:[{who:'berta',text:'Tall. Dark coat. Very quiet. He says I can’t stay here. He says it so GENTLY.'}],next:'thur.berta.train'},
   {id:'thur.berta.peace',lines:[{who:'berta',text:'I’ve made TRAPS. Don’t step on that rug.'}],next:'thur.berta.train'},
   {id:'thur.berta.train',lines:[
     {who:'berta',text:'I was born in that bed. I’ve buried two husbands and a horse out of this house. I’ll go when I say so. Hold the sack.'}],
    choices:[
     {text:'(Hold the sack.)',to:'thur.berta.sack'},
     {text:'Go for the knees. He won’t expect it.',to:'thur.berta.knees'}]},
-  {id:'thur.berta.sack',lines:[{who:null,text:'You hold it for an hour. By the end she can nearly make it move. She sits down on the bottom step, and you notice that she doesn’t use the banister. She looks to see if you noticed.'}]},
+  {id:'thur.berta.sack',lines:[{who:null,text:'You hold it for an hour. By the end she can nearly make it move. She sits down on the bottom step, and you notice she doesn’t use the banister. She looks to see if you noticed.'}]},
   {id:'thur.berta.knees',lines:[{who:'berta',text:'I like you. …You go up and get my other stick, would you? It’s at the top of the stairs. I’d go myself.'},{who:null,text:'She doesn’t say why she doesn’t.'}]},
 
   {id:'thur.knock',lines:[
@@ -70,7 +70,7 @@ export const SCENES=[
     {who:null,text:'The boy from the second row goes first. She teaches him to punch, and takes nine coppers off him at cards. By the end of the week there’s a list on the wall at the Count House, and a fight about who’s on it.'},
     {who:'berta',text:'If I fall down, I want all nine. SLOWLY. I’m not a young woman.'}]},
   {id:'thur.go',lines:[
-    {who:'berta',text:'…Has it got a door that I can slam?'},
+    {who:'berta',text:'…Does it have a door I can slam?'},
     {who:'edgar',text:'Yes, Mother.'},
     {who:'berta',text:'TWO?'},
     {who:'edgar',text:'I’ll put in another one.'}],
@@ -78,7 +78,7 @@ export const SCENES=[
   {id:'thur.go.up',lines:[{who:null,text:'She does the hill on Edgar’s arm, and complains about every step of it. At the top, she stops, and looks at the bay, which she’s never seen from up here. Then she goes in, and tries out both doors.'}]},
   {id:'thur.ring',lines:[
     {who:null,text:'She comes up to his elbow. The whole hall is there. She kicks him in the shin. He picks her up, very carefully, and she hits him over the head with a jar of apricot jam.'},
-    {who:null,text:'Edgar Lunn sits down. He’s got jam in his ears. He starts to laugh. You get the feeling that it’s been a few years.'},
+    {who:null,text:'Edgar Lunn sits down. He’s got jam in his ears. He starts to laugh. It squeaks a little at first, like a door.'},
     {who:'berta',text:'He’s DOWN! COUNT!'}],
    choices:[{text:'“One. Two. Three…”',to:'thur.ring.nine'}]},
   {id:'thur.ring.nine',lines:[

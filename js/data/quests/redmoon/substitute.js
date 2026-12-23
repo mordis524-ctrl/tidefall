@@ -48,7 +48,7 @@ export const SCENES=[
    choices:[{text:'(Lie down in it.)',to:'moss.window.hear'}]},
   {id:'moss.window.hear',lines:[{who:null,text:'You can hear everything from here. The chalk, and the benches, and Otto breathing through his mouth. The one thing you can’t do is put your hand up.'}]},
   {id:'moss.wake',lines:[
-    {who:null,text:'Professor Dill sits up with a jerk. The robe’s back on the chair. It’s inside out, and there’s a bit of fern in the sleeve. Forty people look at the ceiling.'},
+    {who:null,text:'Professor Dill sits up with a jerk. The robe’s back on the chair. It’s inside out, and there’s some fern in the sleeve. Forty people look at the ceiling.'},
     {who:'dill',text:'I was resting my eyes. …Why does everyone have wet knees?'}],
    choices:[
     {text:'There’s somebody who’d like a seat.',do:{pick:[S,'seat']},to:'moss.do.seat'},
@@ -58,8 +58,8 @@ export const SCENES=[
     {who:null,text:'You open the window. There’s a very large face there, much too close to it. It tries to duck. There’s nowhere to duck to.'},
     {who:'dill',text:'How long have you been out there?'},
     {who:'moss',text:'Sixty years. …I can go.'},
-    {who:'dill',text:'You’re LATE. Sixty years! Come in and sit down! …Has he got a question? You need a question.'}],
-   choices:[{text:'(He has. He’s had sixty years.)',to:'moss.do.seat.q'}]},
+    {who:'dill',text:'You’re LATE. Sixty years! Come in and sit down! …Does he have a question? You need a question.'}],
+   choices:[{text:'(He does. He’s had sixty years.)',to:'moss.do.seat.q'}]},
   {id:'moss.do.seat.q',lines:[
     {who:'moss',text:'What does it say? On the board? You’re always looking at it. Nobody ever reads it OUT.'},
     {who:null,text:'And Professor Dill, who has an answer for everything, turns around, and looks at the board for a long time.'}]},

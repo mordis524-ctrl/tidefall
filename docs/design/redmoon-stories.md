@@ -1,7 +1,7 @@
 # The Redmoon Coast: stories, guilds and people
 
 Helper "story", Dec 23 2026. The rules behind it: docs/research/15-quests-and-guilds.md.
-**Written and playable as data (47 quests):** the whole main story (1 to 8, both endings), all five quests of every guild, and all eight short stories (`js/data/quests/redmoon/`, 84 people in `js/data/people/`, 15 of them passersby). Also written: what the ten favors say (`js/data/lines/favors.js`) and seven floors of the tower (`js/data/tower/`). **Outlined here:** quests 4 and 5 of each guild.
+**Written and playable as data (48 quests):** the whole main story (1 to 8, both endings), all five quests of every guild, and all eight short stories, and the story of the dungeon (`js/data/quests/redmoon/`, 86 people in `js/data/people/`, 15 of them passersby). Also written: what the ten favors say (`js/data/lines/favors.js`) and eight floors of the tower (`js/data/tower/`, docs/design/tower.md). The dungeon: docs/design/redmoon-dungeon.md. **Outlined here:** quests 4 and 5 of each guild.
 Everything is our own. What was checked for lookalikes stands at the end.
 
 ## The land in one idea
@@ -143,7 +143,7 @@ They take only what nobody would miss. If you miss it within a week, it comes ba
 
 ### 3. The Evening Class (mages)
 Their lesson began the evening of the flood. Class ends when the bell rings. The bell has never rung.
-**Hall:** the Late Room, Upper Row. Benches worn to the shape of four generations. Seats are inherited. The same sentence has been on the blackboard for a hundred years, and it stops in the middle. **Leader:** Professor Perpetua Dill, who is *the* professor, from that evening, and is very tired, and very strict about it. **Look:** scarves, chalk on every sleeve, a slate on a string.
+**Hall:** the Late Room, Upper Row. Benches worn to the shape of four generations. Seats are inherited. The same sentence has been on the blackboard for a hundred years, and it stops in the middle. **It reads, exactly: “The one thing you must always remember is”. No period on the board, and after the last word the chalk line slips a little.** **Leader:** Professor Perpetua Dill, who is *the* professor, from that evening, and is very tired, and very strict about it. **Look:** scarves, chalk on every sleeve, a slate on a string.
 - **Joining, "A Question, Please" (written):** you may sit down once you ask something nobody in the room can answer. Borrow it from someone who has never been asked for one. The Fish Man's question has an answer. So does Sergeant Thole's, and it has been waiting for him for eight years. The one that silences the class is Linnet's: "What do you do after?"
 - **2, "Copied from the Board" (written):** plaster is falling on the class, because Clementine, thirteen, has corrected a spell. For a hundred years the beam said HOLD UP THE ROOK, and so the magic has been holding up one very old bird, with the roof on his head. Paint the mistake back, let him go and hold the roof yourselves for a night, or ask him what he'd like.
 - **3, "Absent" (written):** a pupil went out for chalk nineteen years ago. Every night the professor writes the A of "Absent" and stops. He's **Merry Copperluck, the Gambler**, and he hasn't lost since. Luck is a spell nobody has finished, so it isn't his: it's hers. Send him back without an excuse, take her the chalk yourself, or say that you never found him. **The Gambler joins you.**

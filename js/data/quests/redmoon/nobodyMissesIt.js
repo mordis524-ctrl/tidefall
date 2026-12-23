@@ -202,8 +202,8 @@ export const SCENES=[
     {who:'tansy',when:{picked:['redmoon.tansy','went']},text:'He kept my boots. Did you see? He polishes them. I’m fifty years old.'},
     {who:'tansy',when:{picked:['redmoon.tansy','quiet']},text:'Did he have shoes on? …No. He never does. Thank you, dear.'},
     {who:'tansy',when:{picked:['redmoon.tansy','told']},text:'That was the worst thing anybody’s ever taken from me. He brought the soup down, the fool. In the pot. Through the whole market.'},
-    {who:'tansy',when:{picked:['redmoon.took','cup']},text:'I sent you for the one thing he wouldn’t miss, and he missed it before the tea was cold. It’s the worst bit of thieving I ever saw.'},
-    {who:'tansy',when:{picked:['redmoon.took','nothing']},text:'I sent you out to steal one thing, and you came back with nothing and a cookie. It’s the worst bit of thieving I ever saw.'}],
+    {who:'tansy',when:{picked:['redmoon.took','cup']},text:'I sent you for the one thing he wouldn’t miss, and he missed it before the tea was cold. It’s the worst thieving I ever saw.'},
+    {who:'tansy',when:{picked:['redmoon.took','nothing']},text:'I sent you out to steal one thing, and you came back with nothing and a cookie. It’s the worst thieving I ever saw.'}],
    choices:[
     {text:'So I failed.',to:'miss.key.yes'},
     {text:'You start me tomorrow, then?',to:'miss.key.yes'},

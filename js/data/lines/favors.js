@@ -20,7 +20,7 @@ export const FAVOR_LINES={
   lightsOn:{
     offer:[
       {who:'linnet',when:pick('redmoon.knife','thole'),text:'You said it to his FACE. So if it’s ever dark where you are, and somebody’s in it, shout. I’ve got a ladder, and I’m quicker than I look.'},
-      {who:'linnet',when:pick('redmoon.knife','mine'),text:'I know that it wasn’t your knife. I’m not going to say anything. But I do lamps, and I do them anywhere. Shout, and I’ll do yours.'},
+      {who:'linnet',when:pick('redmoon.knife','mine'),text:'I know it wasn’t your knife. I’m not going to say anything. But I do lamps, and I do them anywhere. Shout, and I’ll do yours.'},
       {who:'linnet',text:'You said it was me, and it wasn’t. I was mad for two whole days. …I’ll still come. People do stupid things in the dark. That’s what lamps are FOR.'}],
     arrive:{
       thole:['There! Now nobody can say it wasn’t them!','I can see you! You, with the teeth!','Six lamps! New record! Did anybody count?'],
@@ -29,7 +29,7 @@ export const FAVOR_LINES={
 
   ninthPrompt:{
     offer:[
-      {who:'ansel',when:pick('redmoon.rooster','island'),text:'He’s yours, but he still listens for you. Wherever you are, if it gets dark enough, he’ll think that it’s his turn. I’m sorry in advance.'},
+      {who:'ansel',when:pick('redmoon.rooster','island'),text:'He’s yours, but he still listens for you. Wherever you are, if it gets dark enough, he’ll think it’s his turn. I’m sorry in advance.'},
       {who:'ansel',text:'Nine generations, and not one of them had anybody to wake up. If you ever need it to be morning, just for a second, you tell him. He’d be so proud.'}],
     arrive:{
       island:[{by:null,text:'He’s been practicing. It hasn’t helped.'},{by:null,text:'It’s morning. He’s decided.'},{by:null,text:'He looks at you to see if it was all right.'}],
@@ -37,19 +37,19 @@ export const FAVOR_LINES={
 
   nobodyMissesIt:{
     offer:[
-      {who:'tansy',when:pick('redmoon.tansy','went'),text:'You watched my stall, and nothing was gone when I got back. I counted. So I owe you one, dear. You won’t see me. You’ll just notice that they’re missing something.'},
+      {who:'tansy',when:pick('redmoon.tansy','went'),text:'You watched my stall, and nothing was gone when I got back. I counted. So I owe you one, dear. You won’t see me. You’ll just notice they’re missing something.'},
       {who:'tansy',when:pick('redmoon.tansy','quiet'),text:'You can keep your mouth shut, dear, and that’s rarer than silver. If somebody big is bothering you, touch your button. I’ll have a look at what he’s carrying.'},
       {who:'tansy',text:'Oh, all right, dear. Today. You told him, and he put the kettle on, and that’s that. Keep that button on you. I’ll be around.'}],
     lost:{who:'tansy',text:'I haven’t forgiven you. I’m going to, I can feel it coming on. But not today.'},
     arrive:{
       went:['Can’t stop, dear. There’s soup on.','He’ll get it back. I’ve only gone to polish it.','Goodness, that was heavy. What’s he need it for?'],
       quiet:['You never saw me, dear. …No. You really didn’t.','Somebody’s dropped this. Well, he will have.','Shh.'],
-      told:['I’m still cross with you, dear. Duck.','This is for you. The next one’s for me.','Don’t you tell anybody about THIS one.']}},
+      told:['I’m still mad at you, dear. Duck.','This is for you. The next one’s for me.','Don’t you tell anybody about THIS one.']}},
 
   mindTheStep:{
     offer:[
-      {who:'step',when:pick('redmoon.halfStep','met'),text:'He says that I’m allowed out! As long as I’m back by the time he counts! So if you need something to stand on, or somebody to fall over me…'},
-      {who:'step',when:pick('redmoon.halfStep','thirteen'),text:'I’m official! I’ve got a number! It means that I can be on DUTY! Would you like me to be on duty? I can come to wherever you are! I’m very flat!'},
+      {who:'step',when:pick('redmoon.halfStep','met'),text:'He says I’m allowed out! As long as I’m back by the time he counts! So if you need something to stand on, or somebody to fall over me…'},
+      {who:'step',when:pick('redmoon.halfStep','thirteen'),text:'I’m official! I’ve got a number! It means I can be on DUTY! Would you like me to be on duty? I can come to wherever you are! I’m very flat!'},
       {who:'step',text:'I can hold still for a hundred years. I can also not. If somebody’s chasing you, I could be where he didn’t think there was a step. I won’t mind if you don’t say anything.'}],
     arrive:{
       met:['He lent me the cushion!','Ambrose says hello! Sorry! Sorry! Ambrose says…','I have to be back at ten! Stand on me! Quick!'],

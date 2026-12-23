@@ -23,7 +23,7 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'nail.constance',lines:[
-    {who:'constance',text:'I can’t sleep. I’ve cooked under that thing for thirty years. He asked us not to look, so I won’t. But he never said that we couldn’t find out.'},
+    {who:'constance',text:'I can’t sleep. I’ve cooked under that thing for thirty years. He asked us not to look, so I won’t. But he never said we couldn’t find out.'},
     {who:null,text:'She turns over the little brass plate under the nail. There’s something scratched on the back, where nobody would see it. “Up on the moor. The night I learned to count.”'}],
    choices:[
     {text:'I’ll go up there.',to:'nail.constance.go'},
@@ -40,7 +40,7 @@ export const SCENES=[
    choices:[{text:'(Stay.)',to:'nail.count.four'}]},
   {id:'nail.count.four',lines:[
     {who:'shepherd',text:'Two. Three. Four.'},
-    {who:null,text:'The grass lies down around your feet. It would be so easy. You’d be warm, and you’d be looked after, and you’d never have to decide anything again.'},
+    {who:null,text:'The grass lies down around your feet. It would be so easy. You’d be warm. You’d never have to decide anything again.'},
     {who:'shepherd',text:'Five. Six. Seven.'}],
    choices:[{text:'(Stay.)',to:'nail.count.nine'}]},
   {id:'nail.count.nine',lines:[
@@ -55,7 +55,7 @@ export const SCENES=[
     {who:null,text:'The big footprints end at a flat rock, out of the wind. Somebody sat here for a long time. He scratched nine lines into it, neatly, side by side.'},
     {who:null,text:'Under the nine lines, it says: “I ran.” Under that, much smaller: “If they ask, I’ll tell them.”'}],
    choices:[{text:'(Sit down for a minute.)',to:'nail.rock.sit'}]},
-  {id:'nail.rock.sit',lines:[{who:null,text:'So it was never about the ring. Nine is where a big man got scared, and ran for his life. He named a hall after it, and hung up a cloth, so that somebody would ask him. And they were all much too polite.'}]},
+  {id:'nail.rock.sit',lines:[{who:null,text:'So it was never about the ring. You look at the nine lines for a while. He hung up a cloth, and he waited for somebody to ask him about it. And they were all much too polite.'}]},
   {id:'nail.wall',lines:[
     {who:null,text:'Nobody’s fighting. Nobody’s eating. They’re all trying hard not to look at you.'},
     {who:'constance',text:'Well? Was it terrible?'}],
@@ -64,7 +64,7 @@ export const SCENES=[
     {text:'(Tell her alone, over by the stove.)',do:{pick:[N,'whisper']},to:'nail.do.whisper'},
     {text:'It’s nothing worse than ours. Leave it be.',do:{pick:[N,'left']},to:'nail.do.left'}]},
   {id:'nail.do.lift',lines:[
-    {who:null,text:'It’s a bell. A small tin one, off a sheep’s collar. You tell them. Nobody makes a sound. The strongest man that this city ever had.'},
+    {who:null,text:'It’s a bell. A small tin one, off a sheep’s collar. You tell them. Nobody makes a sound. The strongest man this city ever had.'},
     {who:null,text:'Then the boy from the second row says, “I ran from a dog, once.” A man with a neck like a barrel says, “My father.” Someone says, “A girl called Rose,” and people laugh, but kindly. It goes around the hall.'}],
    choices:[{text:'(It stops at Constance.)',to:'nail.secret'}]},
   {id:'nail.do.whisper',lines:[
@@ -78,6 +78,6 @@ export const SCENES=[
   {id:'nail.secret',lines:[
     {who:'constance',text:'Rufus Dale. Twelve years ago. He was nineteen. I hit him, in that ring, and I counted, and I got to nine, and he didn’t get up. He didn’t get up until the next day.'},
     {who:'constance',text:'He was fine. They told me he was fine. I never went to look. I put on some soup.'},
-    {who:null,text:'The soup boils over. It’s the first time that you’ve ever seen it do that.'}]}
+    {who:null,text:'The soup boils over. It’s the first time you’ve ever seen it do that.'}]}
 ];
 export const CHOICES={[N]:{answers:['lift','whisper','left'],at:'nail.wall'}};

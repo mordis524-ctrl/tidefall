@@ -5,7 +5,7 @@ export const PEOPLE=[
     voice:{pitch:178,sway:.12,pace:6,size:1.06,breath:.16,buzz:'round',bounce:.06},lines:[
       {id:'sill.done',once:true,weight:3,when:{picked:['tower.wall']},text:'I looked, this morning. It’s a little bit taller on the left. That’s you.'},
       {id:'sill.blank',once:true,weight:2,when:pick('tower.stone','blank'),text:'I had to put something in the ledger, dear. I’ve put “Somebody.” There’s nine of you now.'},
-      {id:'sill.b',when:{level:20},text:'They all ask me what’s up there. I tell them that I do the door.'},
+      {id:'sill.b',when:{level:20},text:'They all ask me what’s up there. I tell them I do the door.'},
       {id:'sill.a',text:'Mind the pile. That one’s been waiting for someone since the spring.'}]},
   {id:'bristle',name:'Mr. Bristle',job:'Keeper of the first floor',floor:1,look:{model:null,body:'bristle',scale:.55,prop:'broom'},
     voice:{pitch:262,sway:.08,pace:7,size:.8,breath:.1,buzz:'soft',bounce:.1},lines:[
@@ -31,6 +31,8 @@ export const PEOPLE=[
     voice:{pitch:148,sway:.04,pace:6.4,size:1,breath:.34,buzz:'reed',bounce:0},lines:[{id:'ledge.a',text:'Forty. It comes out at forty. I slept so well.'}]},
   {id:'alden',name:'Alden Sill',job:'Sitting down',floor:6,look:{model:'heroM',hair:'#e6e2da',dye:{main:'sunflower',trim:'bark',metal:'slate'},scale:1.16,prop:'teacup'},
     voice:{pitch:112,sway:.16,pace:5.4,size:1.16,breath:.24,buzz:'round',bounce:.06},lines:[{id:'alden.a',text:'You’ve missed a good one. It was nearly all orange. There’s another one tomorrow.'}]},
+  {id:'anatole',name:'Anatole',job:'Carries table nine',floor:7,look:{model:null,body:'giantFingers'},
+    voice:{pitch:64,sway:.2,pace:7.4,size:2.2,breath:.5,buzz:'round',bounce:.1},lines:[{id:'anatole.a',text:'I’ve been promoted! I’ve got TWO trays now! Don’t look at the other one!'}]},
   {id:'understudy',name:'The Understudy',job:'You, but neater',floor:9,look:{model:'hero',scale:1},voice:{like:'hero',sway:.02,bounce:0},
     lines:[{id:'understudy.a',text:'I did it differently today. I came in from the LEFT.'}]},
   {id:'no',name:'No',job:'A door',floor:10,look:{model:null,body:'blackDoor',scale:2.4},voice:{pitch:70,sway:.02,pace:3.6,size:1.9,breath:.2,buzz:'reed',bounce:0},

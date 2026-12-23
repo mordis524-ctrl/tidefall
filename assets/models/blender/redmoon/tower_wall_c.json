@@ -1,0 +1,28 @@
+{
+ "size": [
+  4.84,
+  5.67,
+  1.61
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [
+  [
+   0.0,
+   1.62,
+   -7.98,
+   "#ffb45a",
+   6
+  ]
+ ],
+ "clips": {},
+ "palettes": {
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  }
+ },
+ "triangles": 562,
+ "tower": true
+}

@@ -11,7 +11,7 @@ export const PARTY=[
   {id:'tower.party.wrote',lines:[
     {who:'brack',text:'I wrote it down! On the calendar! And I can’t read my own WRITING! So I invited everybody. I thought, whoever it is will look happy. But they’re ALL happy! It’s a PARTY!'}],next:'tower.party.why'},
   {id:'tower.party.why',lines:[
-    {who:'brack',text:'You can’t ASK. Don’t ever ask. If you have to ask, then they’ll know we forgot. They’ve all been going around since six, being so careful. Everyone thinks that somebody else knows.'},
+    {who:'brack',text:'You can’t ASK. Don’t ever ask. If you have to ask, then they’ll know we forgot. They’ve all been going around since six, being so careful. Everyone thinks somebody else knows.'},
     {who:'brack',text:'Look around. Take your time. And when you’re sure, you take the cake, and you put it down in front of them. Just as if we’d always known.'}],
    choices:[
     {text:'I’ll find them.',to:'tower.party.go'},
@@ -43,7 +43,7 @@ export const PARTY=[
     ask()]},
   {id:'tower.party.nettle.coat',lines:[{who:'nettle',text:'Oh, I’m not staying. I’ve only got my three fingers on each hand, and there’s forty coats. Well, thirty-nine. It keeps me busy.'}]},
   {id:'tower.party.nettle.nuts',lines:[{who:'nettle',text:'Better not. My ears swell up. You’re kind to ask. Nobody ever remembers that.'}]},
-  {id:'tower.party.nettle.day',lines:[{who:'nettle',text:'Isn’t it? And it’s such a good day for it. I’ve always liked today. …I haven’t brought anything, I’m afraid. I didn’t think that it was for me. To come to, I mean.'}]},
+  {id:'tower.party.nettle.day',lines:[{who:'nettle',text:'Isn’t it? And it’s such a good day for it. I’ve always liked today. …I haven’t brought anything, I’m afraid. I didn’t think it was for me. To come to, I mean.'}]},
 
   {id:'tower.party.crumb',lines:[
     {who:'crumb',text:'I’ve got a CROWN on! Everybody keeps bowing at me! Then they look at the cake, and then they look at me, and then they wink!'}],
@@ -62,11 +62,11 @@ export const PARTY=[
     {text:'What are you eating?',to:'tower.party.fidget.nuts'},
     {text:'Which present is yours?',to:'tower.party.fidget.present'},
     ask()]},
-  {id:'tower.party.fidget.nuts',lines:[{who:'fidget',text:'Nuts. Walnuts, hazelnuts, and one that I think was a button. I live on them. My mother was a squirrel, on one side.'}]},
+  {id:'tower.party.fidget.nuts',lines:[{who:'fidget',text:'Nuts. Walnuts, hazelnuts, and one I think was a button. I live on them. My mother was a squirrel, on one side.'}]},
   {id:'tower.party.fidget.present',lines:[{who:'fidget',text:'It was a bag of nuts. It’s a long way here. …Now it’s a bag.'}]},
 
   {id:'tower.party.flitter',lines:[
-    {who:'flitter',text:'Up here, darling! You’re so tall from this side! I’d shake your hand, but I haven’t got any. It’s all wing, right down to the end.'}],
+    {who:'flitter',text:'Up here, darling! You’re so tall from this side! I’d shake your hand, but I don’t have any. It’s all wing, right down to the end.'}],
    choices:[
     {text:'Did you bring a present?',to:'tower.party.flitter.present'},
     {text:'Can I bring you something? Nuts?',to:'tower.party.flitter.nuts'},
@@ -111,9 +111,9 @@ export const PARTY=[
     {who:null,text:'The last candle goes out. It’s dark, and it smells of smoke and sugar. Nobody says anything. In the dark, somebody small says, “It’s all right. It was a lovely cake.”'},
     {who:'brack',text:'I’ve got more candles. I’ve got a whole drawer. I buy them every year. …Come on. Again.'}]},
   {id:'tower.party.wrong.crumb',lines:[{who:'crumb',text:'For ME? Is it my BIRTHDAY? …No. It’s in the summer. I remember, because of the bees. But I’d like to be there when you find them!'}]},
-  {id:'tower.party.wrong.fidget',lines:[{who:'fidget',text:'Has it got nuts in it? No? Then it isn’t for me. Anybody who knew me would’ve put nuts in it. …That’s all right. That’s all right! This one’s fine, too.'}]},
+  {id:'tower.party.wrong.fidget',lines:[{who:'fidget',text:'Are there nuts in it? No? Then it isn’t for me. Anybody who knew me would’ve put nuts in it. …That’s all right. That’s all right! This one’s fine, too.'}]},
   {id:'tower.party.wrong.flitter',lines:[{who:'flitter',text:'Darling! No! I was hatched on a Leap Day, I’m only nine! And I couldn’t get into those little red mittens if I tried!'}]},
-  {id:'tower.party.wrong.harold',lines:[{who:'harold',text:'I’d have to lie down on the floor to blow those out. That table’s for somebody little. …You looked at me, though. Nobody ever thinks that it might be me.'}]},
+  {id:'tower.party.wrong.harold',lines:[{who:'harold',text:'I’d have to lie down on the floor to blow those out. That table’s for somebody little. …You looked at me, though. Nobody ever thinks it might be me.'}]},
   {id:'tower.party.wrong.any',lines:[{who:null,text:'“Oh, that’s so nice,” they say, and there’s the smile. He was right. You don’t want to see it twice.'}]},
 
   // ---- when it goes right ----

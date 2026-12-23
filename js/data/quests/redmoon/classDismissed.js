@@ -24,7 +24,7 @@ export const SCENES=[
   {id:'bell.dill',lines:[
     {who:'dill',text:'Shut the door. Is Otto listening?'},
     {who:null,text:'There’s a small thump outside, and feet running off.'},
-    {who:'dill',text:'I’m going to tell you something, and you’re not to write it down. They’re waiting for me to finish that sentence. They’ve been waiting for a hundred years. They think it’s a test.'}],
+    {who:'dill',text:'I’m going to tell you something. Put your pencil down. They’re waiting for me to finish that sentence. They’ve been waiting for a hundred years. They think it’s a test.'}],
    choices:[
     {text:'Isn’t it?',to:'bell.dill.forgot'},
     {text:'I’ll come back later.',do:{stay:true}}]},
@@ -62,14 +62,14 @@ export const SCENES=[
     {who:'dill',text:'“…your COAT! It’s RAINING!”'},
     {who:null,text:'Nobody moves. A hundred years. Four generations. And then the oldest pupil, who’s ninety, starts to shake, and it goes along the benches like a dropped tray.'}],
    choices:[{text:'(Hold the door open for them.)',to:'bell.do.coat.out'}]},
-  {id:'bell.do.coat.out',lines:[{who:null,text:'They go out past her, one by one, still wiping their eyes. She says it to every one of them. “Have you got your coat? Have you got your coat? It’s chilly out. Go on. Go home.”'}]},
+  {id:'bell.do.coat.out',lines:[{who:null,text:'They go out past her, one by one, still wiping their eyes. She says it to every one of them. “Do you have your coat? Do you have your coat? It’s chilly out. Go on. Go home.”'}]},
   {id:'bell.do.each',lines:[
     {who:'otto',text:'Me? But I don’t KNOW it! …Oh. Nobody does. Do they?'},
     {who:null,text:'He climbs up on the bench. He thinks. He writes: “…that she’s nice really.” Then he gives the chalk to the next one.'},
     {who:null,text:'“…where you left your glasses.” “…her name.” “…that it’s only a roof.” When it gets to Professor Dill, there’s only one corner left. She writes one word, and stands in front of it, so that you can’t see.'}]},
   {id:'bell.do.open',lines:[
     {who:null,text:'You tell her. You feel her shoulders start to shake. She keeps her face to the board until it’s over.'},
-    {who:'dill',text:'I see. Thank you. I believe that I’ll leave it. It’s a much better sentence without it.'},
+    {who:'dill',text:'I see. Thank you. I believe I’ll leave it. It’s a much better sentence without it.'},
     {who:'dill',text:'Class is dismissed! …Until Monday. I’ve been thinking about it. We’re going to need a BREAK in the middle.'}]},
   {id:'bell.end',lines:[
     {who:null,when:said,text:'She’s standing in the empty room. It’s just a room. She’s got her own coat on, and she doesn’t seem to know which way the door opens.'},

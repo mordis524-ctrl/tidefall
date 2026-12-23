@@ -144,7 +144,7 @@ lantern((DX-1.35,2.7,Z0+.5),.95,hang=True,lamp=1.7,r=4.4);tube([(DX-1.35,3.3,Z0+
 with place((-4.35,0,-4.75),turn=.12):                              # Doris: front desk, visitors' book, yarn, two needles, a small brass bell
     for x in(-.72,.72):rock((x,0,0),(.34,.84,.62),'paint','wood',.62,.02,reg='slat',jit=.01,along=(0,1,0));[ball((x,.22+.24*i,.33),.03,v=.8,n=5,m=3) for i in range(3)]
     rock((0,.3,-.2),(1.2,.54,.08),'paint','wood',.42,.02,reg='slat',jit=.005,along=(0,1,0))
-    for i in range(3):bar((-1.02,.88,-.24+.25*i),(1.02,.88,-.24+.25*i),.24,.08,v=.74+J(.04))
+    for i in range(3):bar((-1.02,.88,-.24+.25*i),(1.02,.88,-.24+.25*i),.24,.08,v=.62+J(.04))
     for sd in(-1,1):add([(0,.95,.2),(sd*.34,.985,.2),(sd*.34,.985,-.2),(0,.95,-.2)][::sd],'paint',[tint('cream',.72),tint('cream',.92),tint('cream',.92),tint('cream',.72)],reg='plain')
     for sd in(-1,1):
         for i in range(5):y=-.13+.065*i;add([(sd*.17-.12,.975,y+.012),(sd*.17+.1+J(.03),.975,y+.012),(sd*.17+.1,.975,y-.012),(sd*.17-.12,.975,y-.012)],'paint',tint('iron',.36),reg='plain')

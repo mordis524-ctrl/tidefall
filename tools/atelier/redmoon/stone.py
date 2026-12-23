@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import REG, LEAF, GLOW, OUT
 
-FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
+FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff','names':'#f8cf94'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
 PALETTES = {'roof':{'terracotta':'#ec8a5c','rosewine':'#b5405a','honey':'#dc9a3e'},
             'cloth':{'wine':'#c02744','bay':'#1f9a9c','saffron':'#e59a2c'},
             'shutter':{'teal':'#46b3b4','plum':'#7a4a9c','moss':'#6f9444'},
@@ -28,6 +28,7 @@ TINT = {  # dark to light. The darks stay colorful (wine), never gray.
  'shutter':'33224e 5a5078 8f97a4 c6d4cc eefae6 ffffff','wood':'2a1330 542436 86432f b8703c dfa35c ffdc9c','iron':'140f2a 2a2146 45395f 6a5f86 a09abf e6dcec',
  'brass':'4a1c34 86402c c1721f eba62e ffd560 fff3b8','cream':'553049 94606a cf9c86 f0cf9e ffeccb fffaf0','leaf':'123a44 1c5c50 3f9058 8cc462 dcec8c fff8c0',
  'deep':'061236 0b2c5c 11648a 22a8a8 86e6c8 f0fff0','reef':'2a1050 7a1f7a d8406e ff8a5c ffd07a fff6d0','kelp':'06263c 0c4c50 1c7e58 5cb35a bfe070 fbffb8','mint':'0c2440 155060 2a8482 3fae9d 96e2cc e6fff6','plum':'1c1038 3c2160 6a3c94 9a68c8 cfa6ee f8e8ff',
+ 'copper':'3a1430 7c2c36 bc573c ea8c5a ffc496 fff2dc','tin':'262846 4c5676 7f8fab b2c2d2 e0eaec ffffff',
  'pave':'251c40 4a4066 7a6c8c b09cae e2cdca fff6ea',
  'sea':'10203f 1c4a78 2c86b0 5cc4cc aef0dc f4ffee',
  'bloom':'4a0c4a 8e1c62 c94a86 ee9ab4 ffe2dc fffaf0',
@@ -40,11 +41,14 @@ def blend(a,b,t):return np.array(a)*(1-t)+np.array(b)*t
 rng=random.Random(5)
 def seed(n):rng.seed(n)
 def J(s):return rng.uniform(-s,s)
-faces=[];LAMPS=[];LIGHTS=[];WARP=[None];NODES={};NODE=['body'];XF=[None]
+faces=[];LAMPS=[];LIGHTS=[];WARP=[None];NODES={};PARENT={};NODE=['body'];XF=[None]
 UP=Vector((0,1,0))
 class node:
     """with node('cat', pivot): faces built inside become their own part, so a clip can move it."""
-    def __init__(s,name,pivot=(0,0,0)):s.n=name;NODES[name]=tuple(pivot)
+    def __init__(s,name,pivot=None,parent=None):
+        s.n=name
+        if pivot is not None or name not in NODES:NODES[name]=tuple(pivot or (0,0,0))
+        if parent:PARENT[name]=parent
     def __enter__(s):s.o=NODE[0];NODE[0]=s.n
     def __exit__(s,*a):NODE[0]=s.o
 class place:
@@ -96,15 +100,16 @@ def rock(at,size,mat='stone',pal='stone',v=.6,bevel=.05,rot=(0,0,0),jit=.02,reg=
         add([A[i],A[j],B[j],B[i]],mat,[lo,lo,mi,mi],reg=reg,sm=sm,along=along);add([B[i],B[j],C[j],C[i]],mat,[mi,mi,hi,hi],reg=reg,sm=sm,along=along)
     add(C,mat,[tint(pal,v+.75*ramp+J(.05)) for _ in C],reg=reg,sm=sm,along=along)
     if bottom:add(A[::-1],mat,lo,reg=reg,along=along)
+OLD_BARS=[True]   # the first houses were built with beams whose faces look inward, so their contact shade is darker than meant. room.py turns this off.
 def bar(a,b,w,h=None,mat='paint',pal='wood',v=.5,reg='wood',ends=True,upv=None):
     """A straight beam from a to b."""
     a,b=Vector(a),Vector(b);d=(b-a).normalized();g=Vector(upv) if upv else (UP if abs(d.y)<.9 else Vector((0,0,1)))
     s=d.cross(g).normalized();u=s.cross(d);h=h or w;s=s*w/2;u=u*h/2
     A=[a-s-u,a+s-u,a+s+u,a-s+u];B=[p+(b-a) for p in A];k=[-.2,-.02,.18,-.06];v+=J(.04)
     for i in range(4):
-        j=(i+1)%4;add([A[i],B[i],B[j],A[j]][::-1],mat,tint(pal,v+k[i]),reg=reg,along=d)
+        j=(i+1)%4;q=[A[i],B[i],B[j],A[j]];add(q[::-1] if OLD_BARS[0] else q,mat,tint(pal,v+k[i]),reg=reg,along=d)
     if ends:
-        add(A[::-1],mat,tint(pal,v+.1),reg=reg);add(B,mat,tint(pal,v+.1),reg=reg)
+        for q in(A[::-1],B):add(q if OLD_BARS[0] else q[::-1],mat,tint(pal,v+.1),reg=reg)
 def loft(rows,mat,reg='plain',caps=(False,False),sm=True,close=True,ppm=130):
     """Rows of (point, tint)."""
     q=0                                      # outward is outward, however the rings were wound
@@ -491,6 +496,10 @@ def stairway(a,b,width,n,v=.66,side=None,lamp=False):
         lo=max(a.y,y-.5) if i>2 else a.y
         rock((c.x,lo,c.z),(width,y-lo,dep),v=v+J(.08),bevel=.04,rot=(0,t,0),jit=.012,ramp=.12)
 
+def nameuv(k,flip=False):
+    """Pixel corners of one of the 32 stones with a name on it: lower left, lower right, upper right, upper left."""
+    k=k%32;x,y=(k%4)*256,(k//4)*128;return [(x+2,y+126),(x+254,y+126),(x+254,y+2),(x+2,y+2)]
+
 # ---------- cloth ----------
 def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3):
     """Striped cloth from the wall edge a-b, reaching out and down. Scalloped front edge. a = left end seen from the front."""
@@ -555,8 +564,8 @@ def bake(reach=1.0,power=1.0,ground=True):
             f['c'][i]=c*(1-o)+c*wine*o;f['a'].append(lit)
             if foliage:f['c'][i]=np.clip(f['c'][i]*(1+lit*np.array([.5,.3,.05])),0,1)
 def lin(c):c=np.clip(c,0,1);return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,extra=None,reach=1.0,ground=True,floor=True):
-    """Light it, warp it, write <name>.glb and <name>.json. anim = {clip:(seconds, {node:[(t, scale xyz or None, turn quaternion or None, move or None)...]})}"""
+def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,extra=None,reach=1.0,ground=True,floor=True,rig=False):
+    """rig = one skinned mesh: every node is a bone (node(name, pivot, parent)), every face moves with its bone, nothing bends. Light it, warp it, write <name>.glb and <name>.json. anim = {clip:(seconds, {node:[(t, scale xyz or None, turn quaternion or None, move or None)...]})}"""
     bake(reach,power,ground)
     allp=[p for f in faces for p in f['P']]
     if WARP[0]:
@@ -571,11 +580,12 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
     for f in faces:
         if f['s']:
             for p in f['P']:acc.setdefault((f['node'],round(p.x,3),round(p.y,3),round(p.z,3)),[]).append(f['N'])
-    order=[];prims={}
+    order=[];prims={};BONES=list(NODES)
+    if rig and 'body' not in BONES and any(f['node']=='body' for f in faces):BONES.insert(0,'body');NODES['body']=(0,0,0)
     for f in faces:
-        key=(f['node'],f['m'])
-        if key not in prims:prims[key]=dict(ix={},pos=[],nor=[],uv=[],col=[],idx=[])
-        g=prims[key];W=1024 if f['m'] not in('flower','leaf','glow') else 512;H=1024 if W==1024 else (256 if f['m']=='glow' else 512);ids=[];piv=NODES.get(f['node'],(0,0,0))
+        key=('body' if rig else f['node'],f['m']);jn=BONES.index(f['node']) if rig else 0
+        if key not in prims:prims[key]=dict(ix={},pos=[],nor=[],uv=[],col=[],idx=[],jnt=[])
+        g=prims[key];W=1024 if f['m'] not in('flower','leaf','glow') else 512;H=1024 if W==1024 else (256 if f['m']=='glow' else 512);ids=[];piv=(0,0,0) if rig else NODES.get(f['node'],(0,0,0))
         for p,u,c,a in zip(f['P'],f['uv'],f['c'],f['a']):
             n=f['n'] or f['N']
             if f['s']:
@@ -585,7 +595,8 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
                 n.normalize()
             cc=lin(c) if f['m']!='glow' else np.ones(3);foliage=f['m'] in('flower','leaf','ray','lit')
             d=(round(p.x-piv[0],4),round(p.y-low-piv[1],4),round(p.z-piv[2],4),round(n.x*127),round(n.y*127),round(n.z*127),round(u[0]/W*65535),round(u[1]/H*65535),*(int(round(x*255)) for x in cc),255 if foliage else int(round(a*255)))
-            if d not in g['ix']:g['ix'][d]=len(g['pos']);g['pos'].append(d[:3]);g['nor'].append((*d[3:6],0));g['uv'].append(d[6:8]);g['col'].append(d[8:12])
+            d=(*d,jn)
+            if d not in g['ix']:g['ix'][d]=len(g['pos']);g['jnt'].append((jn,0,0,0));g['pos'].append(d[:3]);g['nor'].append((*d[3:6],0));g['uv'].append(d[6:8]);g['col'].append(d[8:12])
             ids.append(g['ix'][d])
         for i in range(1,len(ids)-1):
             if len({ids[0],ids[i],ids[i+1]})==3:g['idx']+=[ids[0],ids[i],ids[i+1]]
@@ -600,7 +611,7 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
     def material(m):
         if m in mi:return mi[m]
         h=FACTOR[m];col=[float(x) for x in lin(np.array([int(h[i:i+2],16)/255 for i in(1,3,5)]))]
-        d=dict(name=m,pbrMetallicRoughness=dict(baseColorFactor=[*col,1],metallicFactor=0,roughnessFactor=.35 if m=='wet' else .85,baseColorTexture=dict(index=1 if m in('flower','leaf') else 2 if m=='glow' else 0)))
+        d=dict(name=m,pbrMetallicRoughness=dict(baseColorFactor=[*col,1],metallicFactor=0,roughnessFactor=.35 if m=='wet' else .85,baseColorTexture=dict(index=1 if m in('flower','leaf') else 2 if m=='glow' else 3 if m=='names' else 0)))
         if m in('flower','leaf'):d.update(alphaMode='MASK',alphaCutoff=.42,doubleSided=True)
         if m=='ray':d['alphaMode']='BLEND'
         if m=='glow':d.update(emissiveFactor=[1,1,1],emissiveTexture=dict(index=2))
@@ -611,32 +622,44 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
         for (a,m),g in sorted(prims.items()):
             if a!=nd or not g['idx']:continue
             big=len(g['pos'])>65535;tris+=len(g['idx'])//3
-            ps.append(dict(attributes=dict(POSITION=put(np.array(g['pos'],'<f4'),5126,'VEC3',34962,mm=True),NORMAL=put(np.array(g['nor'],'i1'),5120,'VEC3',34962,True),TEXCOORD_0=put(np.array(g['uv'],'<u2'),5123,'VEC2',34962,True),COLOR_0=put(np.array(g['col'],'u1'),5121,'VEC4',34962,True)),
+            ps.append(dict(attributes=dict(POSITION=put(np.array(g['pos'],'<f4'),5126,'VEC3',34962,mm=True),NORMAL=put(np.array(g['nor'],'i1'),5120,'VEC3',34962,True),TEXCOORD_0=put(np.array(g['uv'],'<u2'),5123,'VEC2',34962,True),COLOR_0=put(np.array(g['col'],'u1'),5121,'VEC4',34962,True),**(dict(JOINTS_0=put(np.array(g['jnt'],'u1'),5121,'VEC4',34962),WEIGHTS_0=put(np.tile(np.array([255,0,0,0],'u1'),(len(g['jnt']),1)),5121,'VEC4',34962,True)) if rig else {})),
                 indices=put(np.array(g['idx'],'<u4' if big else '<u2'),5125 if big else 5123,'SCALAR',34963),material=material(m)))
             views[accs[ps[-1]['attributes']['NORMAL']]['bufferView']]['byteStride']=4
-        meshes.append(dict(name=nd,primitives=ps));where[nd]=len(nodes);nodes.append(dict(name=nd,mesh=len(meshes)-1,translation=[float(x) for x in NODES.get(nd,(0,0,0))]))
-    J_=dict(asset=dict(version='2.0',generator='Tidefall redmoon kit'),extensionsUsed=['KHR_mesh_quantization','EXT_texture_webp'],extensionsRequired=['KHR_mesh_quantization','EXT_texture_webp'],scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,materials=mats,
-        samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[dict(uri=u,mimeType='image/webp') for u in('stairwater.webp','stairwater_leaf.webp','stairwater_glow.webp')],
-        textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=i))) for i in range(3)])
+        meshes.append(dict(name=nd,primitives=ps));where[nd]=len(nodes);nodes.append(dict(name=nd+'_mesh',mesh=len(meshes)-1,skin=0) if rig else dict(name=nd,mesh=len(meshes)-1,translation=[float(x) for x in NODES.get(nd,(0,0,0))]))
+    skins=[];top=list(range(len(nodes)))
+    if rig:
+        base=len(nodes)
+        for i,b in enumerate(BONES):
+            pp=NODES.get(PARENT.get(b),(0,0,0));where[b]=base+i;kids=[base+j for j,c in enumerate(BONES) if PARENT.get(c)==b];nodes.append(dict(name=b,translation=[float(x-y) for x,y in zip(NODES[b],pp)],**({'children':kids} if kids else {})))
+            if b not in PARENT:top.append(base+i)
+        M=np.tile(np.eye(4,dtype='<f4'),(len(BONES),1,1))
+        for i,b in enumerate(BONES):M[i,3,:3]=[-x for x in NODES[b]]
+        skins=[dict(joints=[base+i for i in range(len(BONES))],inverseBindMatrices=put(M.reshape(-1,16),5126,'MAT4'))]
+    PICS=['stairwater.webp','stairwater_leaf.webp','stairwater_glow.webp']+(['stairwater_names.webp'] if 'names' in mi else [])
+    J_=dict(asset=dict(version='2.0',generator='Tidefall redmoon kit'),extensionsUsed=['KHR_mesh_quantization','EXT_texture_webp'],extensionsRequired=['KHR_mesh_quantization','EXT_texture_webp'],scene=0,scenes=[dict(nodes=top)],**({'skins':skins} if skins else {}),nodes=nodes,meshes=meshes,materials=mats,
+        samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[dict(uri=u,mimeType='image/webp') for u in PICS],
+        textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=i))) for i in range(len(PICS))])
     if anim:
         J_['animations']=[]
-        for clip,(sec,tracks) in anim.items():
-            ch=[];sa=[]
+        for clip,(sec,tracks,*_) in anim.items():
+            ch=[];sa=[];times={}
             for nd,keys in tracks.items():
-                t=put(np.array([k[0]*sec for k in keys],'<f4').reshape(-1,1),5126,'SCALAR',mm=True)
+                tk=tuple(k[0] for k in keys)
+                if tk not in times:times[tk]=put(np.array([k*sec for k in tk],'<f4').reshape(-1,1),5126,'SCALAR',mm=True)
+                t=times[tk]
                 for i,path in((1,'scale'),(2,'rotation'),(3,'translation')):
                     if keys[0][i] is None:continue
                     val=np.array([k[i] for k in keys],'<f4')
-                    if path=='translation':val=val+np.array(NODES[nd],'<f4')
-                    sa.append(dict(input=t,output=put(val,5126,'VEC4' if i==2 else 'VEC3'),interpolation='LINEAR'));ch.append(dict(sampler=len(sa)-1,target=dict(node=where[nd],path=path)))
+                    if path=='translation':val=val+np.array(NODES[nd],'<f4')-(np.array(NODES.get(PARENT.get(nd),(0,0,0)),'<f4') if rig else 0)
+                    sa.append(dict(input=t,output=put(np.round(np.clip(val,-1,1)*32767).astype('<i2'),5122,'VEC4',norm=True) if i==2 else put(val,5126,'VEC3'),interpolation='LINEAR'));ch.append(dict(sampler=len(sa)-1,target=dict(node=where[nd],path=path)))
             J_['animations'].append(dict(name=clip,channels=ch,samplers=sa))
     buf.extend(bytes(-len(buf)%4));J_.update(bufferViews=views,accessors=accs,buffers=[dict(byteLength=len(buf))])
     head=json.dumps(J_,separators=(',',':')).encode();head+=b' '*(-len(head)%4)
     OUT.mkdir(parents=True,exist_ok=True);(OUT/(name+'.glb')).write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(head)+len(buf),len(head),b'JSON')+head+struct.pack('<I4s',len(buf),b'BIN\0')+buf)
     A=np.array([p for f in faces if f['m'] not in('flower','leaf') for p in f['P']]);lo,hi=A.min(0),A.max(0);used={f['m'] for f in faces}
-    data=dict(size=[round(float(x),2) for x in hi-lo],blocks=[list(b) for b in blocks],stand=stand,lights=LIGHTS,clips={k:dict(duration=v[0],loop=True) for k,v in (anim or {}).items()},palettes={k:v for k,v in PALETTES.items() if k in used},triangles=tris)
+    data=dict(size=[round(float(x),2) for x in hi-lo],blocks=[list(b) for b in blocks],stand=stand,lights=LIGHTS,clips={k:dict(duration=v[0],loop=v[2] if len(v)>2 else True) for k,v in (anim or {}).items()},palettes={k:v for k,v in PALETTES.items() if k in used},triangles=tris)
     data.update(extra or {});(OUT/(name+'.json')).write_text(json.dumps(data,indent=1)+'\n')
     print(name,tris,'triangles',28+len(head)+len(buf),'bytes','size',data['size'],'low',round(low,2),{m:sum(len(g['idx'])//3 for (a,b),g in prims.items() if b==m) for m in used})
 def fresh():
     """Start another piece in the same script."""
-    faces.clear();LAMPS.clear();LIGHTS.clear();NODES.clear();WARP[0]=None
+    faces.clear();LAMPS.clear();LIGHTS.clear();NODES.clear();PARENT.clear();WARP[0]=None

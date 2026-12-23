@@ -123,8 +123,9 @@ export function bakeHeights(land) {
     const i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * nx + i;
     return (A[k] * (1 - f) + A[k + 1] * f) * (1 - g) + (A[k + nx] * (1 - f) + A[k + nx + 1] * f) * g;
   }
-  const groundAt = (x, z) => sample(ground, x, z), clearAt = (x, z) => sample(clear, x, z);
-  const bridgeAt = (x, z) => { for (const b of bridges) if (hits(b.box, x, z) && b.has(x, z)) return b; return null; };
+  const rooms = land.rooms || null, far = rooms ? x1 + 40 : Infinity;      // the insides stand past the edge (js/land/spaces.js)
+  const groundAt = (x, z) => x > far ? rooms.ground(x, z) : sample(ground, x, z), clearAt = (x, z) => x > far ? rooms.clear(x, z) : sample(clear, x, z);
+  const bridgeAt = (x, z) => { if (x > far) return null; for (const b of bridges) if (hits(b.box, x, z) && b.has(x, z)) return b; return null; };
   const deckAt = (x, z) => { const b = bridgeAt(x, z); return b && Math.abs(b.at(x, z).off) <= b.w / 2 + .2 ? b.height(x, z) : null; };
   const heightAt = (x, z, under = false) => under ? groundAt(x, z) : deckAt(x, z) ?? groundAt(x, z);
 

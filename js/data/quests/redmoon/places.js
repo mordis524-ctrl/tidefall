@@ -93,6 +93,9 @@ export const AT={
   marketClock:[-3,57],   // the foot of the market clock, by the fountain
   barrelCorner:[12.5,56.5],   // an old man with a lemon
   behindButtons:[-31.5,57],   // an old lady, about to be surprised
+  checkroom:[-18,64],   // the checkroom window, in the market wall. The way down to the dungeon
+  checkBench:[-21,64.4],   // a bench beside it
+  checkDrawer:[-16,64],   // in the dungeon: room underT, drawerT. Out here only until the dungeon is built
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };

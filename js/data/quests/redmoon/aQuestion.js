@@ -63,7 +63,7 @@ export const SCENES=[
   {id:'class.who',lines:[
     {who:'quill',when:{picked:['redmoon.knife','girl']},text:'Oh, good. It’s Hers. She sent you out for a question, didn’t she? I hope it takes you as long as it took me.'},
     {who:'quill',when:{not:{picked:['redmoon.knife','girl']}},text:'She sent you out for a question, didn’t she? It took me two years. I asked why my dad laughs when he’s sad. She let me sit down for that.'},
-    {who:'quill',text:'Don’t bother with clever people. They’ve asked theirs already. Who do you know that nobody ever asks anything?'}],
+    {who:'quill',text:'Don’t bother with clever people. They’ve asked theirs already. Who do you know nobody ever asks anything?'}],
    choices:[
     {text:'The Fish Man.',when:{not:{picked:['redmoon.askedFish']}},do:{pick:[Q,'fish']},to:'class.who.fish'},
     {text:'Sergeant Thole.',when:{not:{picked:['redmoon.askedThole']}},do:{pick:[Q,'thole']},to:'class.who.thole'},

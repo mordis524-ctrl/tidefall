@@ -46,7 +46,7 @@ export const SCENES=[
   {id:'stay.look.shoes',lines:[{who:null,text:'“One left shoe. Mr. Bell.” It’s a good shoe. It’s been polished. You try to think how a man walks all the way down to the harbor, and doesn’t notice.'}],next:'stay.more'},
   {id:'stay.look.old',lines:[{who:null,text:'It’s a fishhook, on a cushion. The label’s in an older hand than hers. “The gentleman with the boat. Back soon.” It must have been here when she moved in. She’s dusted it, too.'}],next:'stay.more'},
   {id:'stay.look.book',lines:[
-    {who:null,text:'People sign it when they go. “Lovely eggs.” “Best week of my life.” And then, next to the names, very small, as if they hoped that she wouldn’t see it:'},
+    {who:null,text:'People sign it when they go. “Lovely eggs.” “Best week of my life.” And then, next to the names, very small, as if they hoped she wouldn’t see it:'},
     {who:null,text:'“Left the harp.” “Left my hat, the good one.” “Left a shoe. I’ll say I forgot it.”'}],
    choices:[{text:'(Turn back a few pages.)',to:'stay.why'}]},
   {id:'stay.more',lines:[{who:null,text:'Downstairs, you can hear her telling somebody about Mr. Oddwell and the geese. There’s nobody down there. She’s practicing.'}],
@@ -61,12 +61,12 @@ export const SCENES=[
     {text:'(Do the job. Take the label off the shoe.)',do:{pick:[M,'took']},to:'stay.do.took'}]},
   {id:'stay.do.own',lines:[{who:null,text:'You put it down on the windowsill, where she’ll find it. You’re halfway down the stairs before it hits you that you’re smiling.'}]},
   {id:'stay.do.told',lines:[{who:null,text:'You carry it down, with your finger in the page. It’s a heavy book. It’s forty years of people who couldn’t say it to her face.'}]},
-  {id:'stay.do.took',lines:[{who:null,text:'It comes off easily. Without it, it’s only a shoe. You didn’t think that you’d be able to see the difference.'}]},
+  {id:'stay.do.took',lines:[{who:null,text:'It comes off easily. Without it, it’s only a shoe. You didn’t think you’d be able to see the difference.'}]},
   {id:'stay.end',lines:[
     {who:'cosima',when:own,text:'You’ve dropped a… oh. You’ve gone and forgotten your button.'},
     {who:null,when:own,text:'She looks at it, and she looks at you. She’s got a label out before you’ve reached the gate. You hear her say it over to herself. “Brave face. Kind. Doesn’t like the harp. Back soon.”'},
     {who:'cosima',when:told,text:'“I’ll say I forgot it.” …All of them? The HARP? Mr. Bell hopped down that road on one FOOT!'},
-    {who:null,when:told,text:'She has to sit down. She sits on a stranger’s trunk. “I thought that I was looking after their things,” she says.'},
+    {who:null,when:told,text:'She has to sit down. She sits on a stranger’s trunk. “I thought I was looking after their things,” she says.'},
     {who:'cosima',when:{not:{any:[own,told]}},text:'Leaving already? Did you see Mr. Bell’s shoe? Isn’t it a handsome one?'},
     {who:null,when:{not:{any:[own,told]}},text:'You’ve got his name in your pocket. She tells you all about him, there on the step. He sings when he’s nervous. She’s never needed the label.'}],
    choices:[{text:'Goodbye, Cosima.',to:'stay.end.bye'}]},
