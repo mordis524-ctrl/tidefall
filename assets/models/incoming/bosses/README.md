@@ -16,3 +16,19 @@ The Meshy originals were 1,856,430 triangles (95 MB) and 513,032 triangles (54 M
 - The bell, the chains and the coral are stiff: weight each to one bone. Two bronze shoulder rings were asked for but are not on this model.
 - The painted sea green crack and seams are where the real glow goes (tide low = dim, tide high = bright). The crack also shows a small diamond on the back of the bell.
 - The armor is painted with metal shine. Check it with the game's toon light, and keep the navy bright enough to stand out from the Keep floor.
+
+## The Hush, Ice Caverns
+The Meshy original was 871,886 triangles (66 MB). Her glaive is still coming.
+
+| File | Triangles | Use |
+|---|---|---|
+| hush_body_100k.glb | 99,992 | detail source, or close-ups in cutscenes |
+| hush_body_30k.glb | 30,000 | start of the game version |
+
+- One mesh, centered on 0, about 1.9 units tall, facing +Z, arms out at about 45 degrees, hands empty and slightly curled.
+- Give the ice feathers at her hips their own bones (front left, front right, sides, back), so they lift when she turns and never cut into her legs.
+- The antlers and the fur collar are stiff: antlers on the head bone, collar on the upper chest.
+- The crack in her mask and the veins on her arms are where the glow goes. Dark while she is silent, bright just before she strikes.
+- She is very dark, which stands out well on pale ice. Never put her in front of a dark wall without a rim light.
+
+Full quality originals of every model: branch `originals`.
