@@ -17,7 +17,6 @@ import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon } from '../stones/weaponDrops.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { pace } from '../strange/slowmo.js';   // the short slow motion of a rare event's shout
 import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
@@ -51,7 +50,7 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
-function frame(_,hidden){const dt=pace(Math.min(clock.getDelta(),.05),coop.on);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame

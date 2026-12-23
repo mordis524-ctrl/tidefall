@@ -115,10 +115,11 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Checked online: the Diablo 4 beta kept the same layouts on repeat runs, and players still found its dungeons samey. So a fixed map is not enough by itself. Rooms must be really different, and the changes easy to notice.
 - **Decided: rare events get a huge on-screen callout**, with the punch of a fighting game's finishing call, in our own letters and sound: Rare Event, Ultra Rare Event, Legendary Rare Event. This replaces "never announce it" in research topic 11.
   - Claude's suggestions, not decided: each level is bigger and louder, common events stay quiet, and a few secrets (like the blue butterfly) stay silent.
-  - **Decided (Dec 22, 11:52 pm): quick slow motion when the shout hits** (research idea 10). Everything slows for about half a second as the words land, then goes back to full speed. Legendary Rare Event gets about a full second. The game never freezes. Today's version on `job8-vale` (js/strange/callout.js) has no slow motion yet.
+  - **Decided (Dec 23, 12:26 am), after he saw it in the game: the words only, and no slowdown at all.** Same big, bright letters, in the upper part of the screen, away from the hero. No dark screen, no light rays, nothing covering the fight. This replaces the slow motion decided at 11:52 pm: players took it for lag. For job 8: js/strange/callout.js (`dim`, `rays`, `band`, `slowMotion`), css/callout.css.
 - **Decided: the new tree, lantern and planter go live** (research topic 10).
   - Claude's suggestions, not decided: one polish pass on the tree (8.5 now), old ones kept behind a switch. Check the wider crowns at paths and the Class Master, and the speed on the owner's PC.
 - **Decided: try the petal window** (research topic 3). Trees never shrink again. The petals around a covered hero disappear softly and the rest of the tree stays. He judges the size and the feel in the game, running and fighting in a forest.
+  - **Decided (Dec 23, 12:26 am): turn it on** (`petalWindow`). He tried it and it feels good. Bare branches still show in the gap: polish that later.
 - **Decided, hard rule: no boss or world boss is ever placed in a tree area.** If a player drags one into the trees, that's on the player.
   - Found in the code: trees keep 10 m from each Bellwake giant's home (js/bellwake/vale.js), but the giants patrol up to 7 m from home and their biggest ring reaches 10 m. Claude's suggestion: 18 m clear.
 - **His concern: enemies attacking from off screen, when you can't tell where it comes from.** Claude's suggestion, not decided: no enemy may start an attack while it is off the screen of the hero it is aiming at, and anything dangerous coming from off screen shows a mark on that edge of the screen with a sound from that side.
@@ -159,9 +160,13 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
 - **Decided (Dec 22, 11:54 pm): a small lantern glows beside a choice the game will remember** (research idea 11, topic 7). It only says "this one counts", never what will happen. No "they will remember that" messages. He picked this over keeping it a secret, and over a mix where small things are remembered without a lantern.
 - **Decided (Dec 22, 11:56 pm): the boss video button is parked until the game goes on Steam, if it does** (research idea 12). He doesn't care about it and doesn't think people will play to record. The code is already written on `job17-voices` (js/share/clip.js, switch `bossClips`): keep it, but leave the switch off and spend no more time on it.
-- **Decided (Dec 22, 11:59 pm): the opening movie is mood plus one spoken line** (research idea 13, topic 9). No narrator, no backstory. Near the end it goes dark, a voice says one short line, and your eyes open on the beach. The exact words are not picked ("Wake up" is only Claude's example).
+- **Decided (Dec 22, 11:59 pm): the opening movie is mood plus one spoken line** (research idea 13, topic 9). No narrator, no backstory. Near the end it goes dark and a voice says one short line. The exact words are not picked ("Wake up" is only Claude's example).
   - **Must be true of it, his words:** "not just pictures". It has to be a real moving cutscene that looks like a video: moving camera, moving characters, water and light. Still pictures are only allowed as a rough plan while making it, never in the finished movie.
+  - **Decided (Dec 23, 12:04 am): it ends in the dark.** The voice says its line, then the camera rises out of the water into the night and stops on the title screen, with no cut. The player presses play, makes the hero in the dark water, and only then wakes on the beach. The beach is never in the movie. This replaces the 50 to 57 second beach shot in research topic 9.
 - **Wording, to avoid mix-ups:** the parked "boss video button" is only for players recording their own fight. Boss entrances, death scenes, boss talks and story cutscenes all stay in.
+- **Decided (Dec 23, 12:03 am): two kinds of light float over people in town who have something new for you** (research idea 14, topic 6). Gold means story or a quest, sea blue means something new at their shop. Each has its own small shape too, so color-blind players can tell them apart. The light goes away once you talk to them. Never a lantern: a lantern marks a choice that counts.
+  - Not decided: what shows when one person has both. Claude's suggestion: gold first, then blue.
+- **The 15 best ideas (docs/research/README.md) are all gone over.** Number 15, the petal window, was decided earlier the same night. What is left are the smaller questions at the end of each research file.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
@@ -174,7 +179,7 @@ Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the ow
 - **Decided: real cloth that swings** (Open Cloth Sim, Apache license, keep its license file): a boss first, then the hero if it runs well. Off on Low, never on normal enemies.
 - **Later:** music in layers that follows the fight.
 - **Performance is key** (owner). Claude's suggestions, not decided: enemies find their way around walls (needed for the new dungeon maps), pack the model files smaller (faster loading only), and stop blurring the live game behind the top bar and minimap. The new health bar should paint its glass instead of using live blur.
-- **ElevenLabs:** he is on the free plan and picking a paid one. Claude's suggestion: Starter now, Creator in the month the story lines get recorded. Sounds made on the free plan must be made again before the game is sold.
+- **ElevenLabs:** he upgraded to a paid plan (Dec 22, 11:36 pm). Sounds made earlier on the free plan must be made again before the game is sold.
 
 **The island, Applebell and pets (Dec 22, 11:53 pm, owner and Claude, the planning chat)**
 - **Decided:** Applebell Green goes in Bellwake Vale, the boat's first stop.
@@ -183,6 +188,31 @@ Background: docs/research/14-github-finds.md. Not in docs/TONIGHT.md yet: the ow
   - Claude's suggestion, not decided: what rises is old streets, stairs and houses from before the flood, so new people have somewhere to live.
 - **Decided: pets.** The first one comes from the Applebell quest. Common pets: out in the world and the Wish Tree. Rare pets: bosses and the Wish Tree. The Raven: one boss only, never the Wish Tree (which boss is not decided). Today's eggs: js/data/eggDrops.js.
 - **The Wish Tree is still wanted and belongs on the island.** Design: docs/design/summons.md. The wishing part is not built and is not in docs/TONIGHT.md. His idea: a rare seed from the storyline, planted on the island, grows into it.
+
+**Stonewords (Dec 23, 12:26 am, owner and Claude)**
+For job 16 in docs/TONIGHT.md. This beats "two words at once" there and in docs/research/12-builds-and-merging.md.
+- **Decided: a word is as strong as its weakest stone.** Levels can be mixed. One level 1 stone makes it a level 1 word, all top level stones make the strongest one. Today every word has the same strength at any level (js/data/stonewords.js), so each word needs numbers for levels 1 to 5.
+  - Claude's suggestion, not decided: show the word's level on the weapon ("Wildfire, level 2").
+- **Decided: one word per weapon, never two,** no matter how many sockets it has or gains later. Two words would be far too strong.
+- **Decided: a 3-stone word works in a 4-socket weapon.** Today it doesn't: `activeStoneword` in js/stones/stoneRules.js wants the exact number of sockets. He tried it in the game and nothing happened.
+- **Decided (Dec 23, 12:32 am): a spare socket is never blocked.** It holds one plain stone for its normal bonus, but that stone is never part of the word. This replaces his red X idea: one word per weapon already stops the broken builds, and a better weapon should never feel worse.
+  - Claude's suggestion, not decided: the word's stones light up and link together, and the spare one sits apart and stays dim.
+  - For the balance: count the spare stone's bonus too, damage stones most of all.
+
+**People, towns and big lands (Dec 23, 12:11 am, owner and Claude, the planning chat)**
+- **His direction:** the people who help you are met through quests out in the lands, without having to finish a land first. Once they join you, they set up in the main town of every land.
+- **His direction:** every land has a main town, some of them gorgeous, like a castle city. He has a reference picture (not sent yet).
+- **Order:** the Stonecutter early, the Gambler and other shopkeepers early through one of the first quests, the blacksmith at the end of the first stretch, the Class Master later.
+- **Quests** feel like the ones in Japanese RPGs, never "fetch this" or "kill ten of those".
+- **His direction:** large lands with high and low places, a lot to find, and world bosses of many strengths, some far too strong to go near at first. More weapons, Tidestones and stonewords, and room to keep them.
+- Not in docs/TONIGHT.md. The planning chat has offered to build the new land on its own branch, new files only, and waits for his go.
+
+**Quests, guilds and factions (Dec 23, 12:31 am, owner and Claude, the planning chat)**
+- **His direction:** quests and stories follow Kingdoms of Amalur, Baldur's Gate, Skyrim and The Elder Scrolls Online, more than Diablo. No quest repeats the same dungeon over and over. Events like "run around the circle" or "stand here" may be taken out.
+- **Decided:** guilds with their own stories, factions that feud, and a bar for each faction.
+- **Decided:** a Tidestone bag that opens on a click, with the weapon still in view to put stones in.
+- Test voices, sounds and a short test movie are fine now. Final voices still come last.
+- The planning chat plans to build this on its own branch and waits for his go. It touches nothing in docs/TONIGHT.md.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
 A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.

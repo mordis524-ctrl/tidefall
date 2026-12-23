@@ -23,7 +23,9 @@ def borrow(names, rest, wanted):
 
 
 def main(folder, hero, out):
-    m = raw(folder, hero); names, parent, rest, P = rig.fit(hero); H = HEIGHT[hero]; u = m['u']; v = (u + [0, .5, 0]) * H; lab = heroes.pieces(m)
+    m = raw(folder, hero); names, parent, rest, P = rig.fit(hero); H = HEIGHT[hero]
+    if hero in cloth.SKIRTS: cloth.close_seams(hero, m)
+    u = m['u']; v = (u + [0, .5, 0]) * H; lab = heroes.pieces(m)
     skirt = cloth.Skirt(hero, m, H) if hero in cloth.SKIRTS else None
     body = np.isin(lab, heroes.BODY[hero](lab)); T = m['T']; tri = body[T[:, 0]]
     if skirt: tri &= ~skirt.cloth[T].any(1)            # the cloth would confuse the heat, it gets its own bones

@@ -30,22 +30,24 @@ export const NEW = {
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
   tidestones: true,     // the five gem pictures, one per rank
+  // extras
+  bossClips: false,     // after a boss falls: a button that saves the fight as a video (js/share/clip.js)
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
-  petalWindow: false,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
+  petalWindow: true,     // on by the owner's word (Dec 23). Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
   // screens
   glassTide: false,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
-  nightTitle: false,    // the night title screen (js/title/night/, colors in look.js)
+  nightTitle: true,     // on by the owner's word (Dec 23). the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // fighting
-  hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
-  bigUltimates: true,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
-  weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
+  hitFeel: false,       // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
+  bigUltimates: false,  // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
+  weaponGlow: false,    // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
   bossDoor: true,       // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
 };

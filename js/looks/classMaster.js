@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { createPuppet } from './puppet.js';
 import { LINE_RULES, lineOf, formOf, formAt } from '../data/classLines.js';
 import { LINES } from '../data/lines/index.js';
+import { speak } from '../talk/mumble.js';
 import { heard, lineFor, say as sayLine } from '../story/facts.js';
 import { nextStep, branchQuote } from './heroLooks.js';
 import { drawIcon } from '../ui/icons.js';   // ICONS: the marker's sparkle
@@ -79,6 +80,8 @@ export function renderClassMaster(box, h, { town, pick, evolve }) {
   const news = town && lineFor(LINES, h, 'master', { zone: 'applebellGreen' });
   box.querySelector('.cmTalk p').textContent = news ? sayLine(news, h) + ' ' + say : say;
   if (news) heard(h, news);
+  const talk = box.querySelector('.cmTalk p'), words = talk.textContent; talk.style.minHeight = '3em';
+  speak(words, 'master', { onLetters: n => { talk.textContent = words.slice(0, n); } });
   const cards = box.querySelector('.cmCards');
   for (const [id, b] of Object.entries(line.branches)) {
     const mine = h.line.branch === id, q = branchQuote(h, id, town);

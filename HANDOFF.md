@@ -2,7 +2,8 @@
 
 ## 2026-12-23 - Claude (Opus 5.6): the big build, jobs 2, 8 and 21, parts of 6
 - **Live: living camps in Bellwake** (`livingCamps`, js/bellwake/calm.js). Camps stand there from 28 m, resting, guarding or walking. They notice you at 10 m, give up 26 m from home and walk back. A calm enemy has `e.calm`: always test `!e.dead&&!e.calm` for "is there a fight". Now and then two crews fight each other, or a traveler is cornered (js/bellwake/quarrel.js, odds and words in js/data/trouble.js, `?camp=quarrel` / `?camp=traveler`).
-- **Test links, below 9 after two tries:** `glassTide` (8.5), `petalWindow` (7), `strangeThings` (6.5 to 8). What holds each one back is in docs/TONIGHT.md. A strange thing: js/strange/, models from tools/atelier/strange.py. The shout has half a second of slow motion (js/strange/slowmo.js), never in co-op.
+- **Test links, below 9 after two tries:** `glassTide` (8.5), `strangeThings` (6.5 to 8). What holds each one back is in docs/TONIGHT.md. A strange thing: js/strange/, models from tools/atelier/strange.py. The shout is words only, high on the screen: no dark screen, no rays, no slowdown (owner, Dec 23).
+- **On by the owner's word:** `petalWindow` (scored 7: bare branches show in the gap, polish later).
 - **Live: the game remembers what you did** (job 21): js/story/facts.js, lines in js/data/lines/, check with `node tools/check-lines.mjs`.
 - **Ready for job 6:** js/data/bossRules.js (ranks, strengths, `bossTakes`, not wired into damage yet) and assets/models/blender/boss_door.glb.
 - **Pet and minion pictures** for the new Bag come from `node tools/glass-tide/creature-pictures.mjs <pet id>`; add a new pet to the list in that file first.
