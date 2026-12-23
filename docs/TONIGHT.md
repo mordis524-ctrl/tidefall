@@ -43,7 +43,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
-| 12 | The Unfinished | 2 | 10 | waiting | | model coming |
+| 12 | The Unfinished | 2 | 10 | waiting | | body is on `originals`, sword coming |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | waiting | | |
@@ -129,7 +129,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Do, in this order:**
 1. **Hits that land** (Job A there): enemies flash and lean, one table decides how heavy each hit feels. Basic attacks included. **Heavy hits and ultimates interrupt a normal enemy's attack** (a very short stun, then about 2 s where the same enemy can't be interrupted again). Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean. Decided: heavy hits and ultimates interrupt normal enemies only, never elites, rares, mini-bosses or bosses (docs/NEXT_PLAN.md, research list).
 2. **The game can play recorded sounds:** js/audio.js plays files listed in new js/data/sounds.js, with the code sound as the backup when a file is missing. Add the echo, the boss path past the compressor, and music that dips for a big moment (docs/research/02-bosses.md, "Build this first", step 4).
-3. **Ultimates** (Job B): wind-up, a dark moment, the blow, the echo, the mark it leaves. Order: War Cry, Stormfall, Nightfall, Wildheart Bloom, Star Volley, then the Necromancer's. Each has its own sound. The hero can't be hurt during the 0.35 s wind-up.
+3. **Ultimates** (Job B): wind-up, a dark moment, the blow, the echo, the mark it leaves. Order: War Cry, Stormfall, Nightfall (second press ends behind the last enemy, docs/NEXT_PLAN.md), Wildheart Bloom, Star Volley, then the Necromancer's. Each has its own sound. The hero can't be hurt during the 0.35 s wind-up.
 4. Weapons whose power you can see: the glow or trail grows with the weapon's color, only on the blade or head.
 5. Recorded sounds for ultimates, only if the ElevenLabs plan is paid. Otherwise list the sounds wanted in js/data/sounds.js and go on.
 
@@ -221,7 +221,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Touches:** new js/boss/hush.js, new js/fx/hushFx.js, and the shared files of job 10 (one boss at a time)
 
 ## 12. The Unfinished, final boss of the Ember Depths
-**Files:** the owner is still making him. If he hasn't arrived, build moves, room and rules with a plain stand-in on the test link.
+**Files:** his body is on the branch `originals` (bosses/unfinished_body.glb, 1,114,140 triangles; make the lighter copies first). The greatsword is still coming. Until it is here, build moves, room and rules with a plain stand-in on the test link.
 **Who he is:** what the Forge Tyrant was making. Empty black armor with a burning greatsword and a burning cape. Wide and heavy, like a fortress that walks. If the model is slim, widen the shoulders, chest and arms and thicken the legs in Blender.
 **Do:**
 - The cape is made in Blender with its own bones and burns in code. The sword's fire is live: it runs along the blade, lights the floor and leaves a trail.

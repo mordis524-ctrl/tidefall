@@ -86,7 +86,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - After about 50 hours, great gear and a smart build may crush even Hard. That is a goal, not a bug.
   - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
   - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
-- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). Still coming: The Unfinished with his greatsword.
+- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). **The Unfinished's body arrived Dec 22, 10:47 pm** (Claude 9.5): the original is on the branch `originals`, bosses/unfinished_body.glb. The lighter copies are not made yet. His legs and waist are slim, so bulk him up. Still coming: his greatsword.
 - **Decided: sound.** The owner is upgrading ElevenLabs for sure.
   - In the big build: the game learns to play recorded sound files, and bosses and ultimates get real sound effects, made together with the moves so the timing fits. Every sound keeps its code version as a backup, so nothing waits on this.
   - Later, in its own build: character voices, story lines and cutscene sound, once the story is written.
@@ -134,6 +134,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: heavy hits and ultimates interrupt normal enemies** (research topic 1, "every hit answers back"). A well-timed heavy hit stops a normal enemy's attack. Elites, rares, mini-bosses and bosses keep swinging. Light and medium hits only flash and lean, they never interrupt.
   - Found in the code: a stun already stops an enemy's attack and cancels an archer's aim (js/game/enemyUpdate.js), so this can be a very short stun on heavy hits.
   - Claude's suggestion, not decided: one enemy can't be interrupted again for about 2 seconds, so nobody gets locked down forever.
+- **Decided, to try: the Rogue's Nightfall ends where the player chooses.** She stays put, unless the player presses the ultimate again during the last flash: then she appears behind the last enemy she cut. Never into lava or off the floor. He judges the feel in the game.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
