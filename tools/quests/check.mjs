@@ -67,7 +67,7 @@ for(const [id,g] of Object.entries(GUILDS)){if(!CRESTS[g.crest])fail('guild '+id
 for(const [id,f] of Object.entries(FACTIONS)){if(!CRESTS[f.crest])fail('faction '+id+': no crest '+f.crest);if(f.rival&&FACTIONS[f.rival]?.rival!==id)fail('faction '+id+': the rival does not feud back');text(f.line,'faction '+id);}
 for(const p of FEUDS)if(!p.every(f=>FACTIONS[f]))fail('FEUDS: no such faction in '+p);
 if(STANDINGS.some((s,i)=>i&&s.from<=STANDINGS[i-1].from))fail('STANDINGS must go up');
-for(const p of persons.values()){const at='person '+p.id;if(!p.name)fail(at+': no name');
+for(const p of persons.values()){const at='person '+p.id;if(!p.name)fail(at+': no name');cond(p.when,at);
   const land=p.land||[...Object.keys(LANDS)].find(l=>p.id.startsWith(l+'.'))||'redmoon';if(p.at)place(p.at,land,at);
   if(typeof p.voice==='string'&&!(p.voice in VOICES))warn(at+': no voice "'+p.voice+'" in js/data/voices.js yet (they will sound like anyone)');
   const ids=new Set();(p.lines||[]).forEach((l,i)=>{const t=typeof l==='string'?{text:l}:l;cond(t.when,at+' line '+i);text(t.text,at+' line '+i);if(t.once&&!t.id)fail(at+' line '+i+': a one-time line needs an id');if(t.id){if(ids.has(t.id))fail(at+': two lines are called '+t.id);ids.add(t.id);}});}

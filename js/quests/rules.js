@@ -107,7 +107,7 @@ export function askOf(k,v){
   if(k==='cls'){const c=[].concat(v);return {kind:'cls',id:c[0],tag:or(c.map(x=>ONE[x]||x)),why:or(c.map(x=>CLASS[x]||x))+' only'};}
   if(k==='member'){const g=[].concat(v),n=g.map(x=>GUILDS[x]?.name||x);return {kind:'guild',id:g[0],tag:n[0],why:'Only for '+or(n.map(x=>GUILDS[g[n.indexOf(x)]]?.members||x))};}
   if(k==='rank'){const g=GUILDS[v[0]],r=g?.ranks[v[1]]?.name||v[1];return {kind:'guild',id:v[0],tag:r,why:'Needs the rank '+r+' in '+(g?.name||v[0])};}
-  if(k==='rep'){const f=FACTIONS[v[0]],n=standing(v[1]).name;return {kind:'faction',id:v[0],tag:f?.name||v[0],why:v[1]<0?'Only if '+(f?.name||v[0])+' see you as '+n:(f?.name||v[0])+' must see you as '+n};}
+  if(k==='rep'){const f=FACTIONS[v[0]],n=standing(v[1]).name.toLowerCase();return {kind:'faction',id:v[0],tag:f?.name||v[0],why:v[1]<0?'Only if '+(f?.name||v[0])+' see you as '+n:(f?.name||v[0])+' must see you as '+n};}
   if(k==='level')return {kind:'level',tag:'Level '+v,why:'Needs level '+v};
   if(k==='gold')return {kind:'gold',tag:v+' gold',why:'You need '+v+' gold'};
   if(k==='branch')return {kind:'level',tag:'Path chosen',why:'You need to choose your path first'};
@@ -184,7 +184,7 @@ export function settle(book,h,now={}){
 // Everything this person can talk about right now, the most important first.
 //   {kind:'step'|'new', quest, scene, topic}
 export function topics(book,h,who,now={}){
-  const list=[];
+  const list=[];if(!know(h,book.people.get(who)?.when,now))return list;      // a person with `when` is only there while it is true
   for(const q of book.quests.values()){
     const r=record(h,q.id),s=stepOf(q,r);
     if(s&&s.at===who&&s.talk)list.push({kind:'step',quest:q.id,scene:s.talk,topic:s.topic||q.topic||q.name});

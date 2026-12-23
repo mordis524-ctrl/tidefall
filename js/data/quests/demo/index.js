@@ -8,7 +8,7 @@ export const PEOPLE=[
       {id:'demo.tamsin.dark',when:{quest:['demo.lamp','dark']},once:true,text:'I slept until noon, {name}. I had forgotten there was a noon.'},
       {id:'demo.tamsin.lit',when:{quest:['demo.lamp','lit']},once:true,text:'Three more boats last night. I made them all soup. I am running out of bowls.'},
       {id:'demo.tamsin.any',text:'Mind the top step. It has been loose since before you were born.'}]},
-  {id:'demo.sailor',name:'The wet man',job:'Nobody knows',at:[3.2,-4.4],face:-.4,voice:{pitch:92,sway:.08,pace:4.6,size:1.3,breath:.5,buzz:'soft',bounce:0},look:{model:'sailor'},
+  {id:'demo.sailor',name:'The wet man',job:'Nobody knows',color:'#2c7f86',when:{any:[{quest:['demo.lamp','visitor']},{quest:['demo.lamp','tell']},{quest:['demo.lamp','lit']}]},at:[3.2,-4.4],face:-.4,voice:{pitch:92,sway:.08,pace:4.6,size:1.3,breath:.5,buzz:'soft',bounce:0},look:{model:'sailor'},
     lines:[{id:'demo.sailor.any',text:'...bright. It is still so bright.'}]},
   {id:'demo.oriel',name:'Oriel',job:'Sells hats',at:[7.4,.2],face:-1,voice:{pitch:262,sway:.34,pace:9.2,size:.92,breath:.08,buzz:'round',bounce:.18},
     look:{model:'heroRanger',hair:'#3a2416',dye:{main:'teal',trim:'cream',metal:'sunGold'}},

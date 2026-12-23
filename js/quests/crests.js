@@ -33,11 +33,11 @@ export const CRESTS={
   openHand:{body:'M48 5C76 5 91 28 91 56C91 84 74 106 48 106C22 106 5 84 5 56C5 28 20 5 48 5Z',art:c=>
     P('M34 98C24 88 18 78 15 67C14 62 20 60 23 64L30 73L25 48C24 42 31 41 33 46L39 65L39 41C39 35 47 35 47 41L49 64L55 45C57 40 63 42 62 48L58 70C60 82 58 92 54 99Q44 103 34 98Z',c.hi,c.ink)
     +P('M36 76Q43 71 51 76',null,c.mid,2.4)+P('M58 30C63 24 68 24 71 29C74 22 80 20 85 21C82 30 78 36 69 37C64 37 60 35 58 30Z',c.hi,c.ink)+P('M50 26Q46 20 49 14M40 28Q34 24 34 17',null,c.hi,2.6,'opacity=".8"')},
-  // a closed fist around a rope that still pulls
+  // a closed fist around a rope that still pulls to both sides
   fist:{body:'M12 14H84Q92 14 91 24L84 78Q82 88 74 92L48 107L22 92Q14 88 12 78L5 24Q4 14 12 14Z',art:c=>
-    P('M48 0V34M48 88V112',null,c.ink,11)+P('M48 14V34M48 88V106',null,c.hi,6)+P('M48 18L51 22M48 27L51 31M48 92L51 96',null,c.mid,2.2)
-    +P('M24 48C24 38 32 36 36 40C37 33 46 32 49 38C52 33 61 34 62 41C67 38 74 41 73 49L71 68C70 80 62 88 48 88C34 88 26 80 25 68Z',c.hi,c.ink)
-    +P('M36 41V56M49 39V56M62 42V56',null,c.ink,2.4)+P('M25 60Q40 54 58 59C64 61 63 69 57 69H42',c.hi,c.ink)+P('M32 76Q42 82 56 80',null,c.mid,2.4)}
+    P('M-2 66Q24 56 48 57Q72 58 98 46',null,c.ink,17)+P('M0 66Q24 56 48 57Q72 58 96 46',null,c.mid,11.5)+P('M8 58L13 68M17 55L22 65M77 47L82 57M86 43L91 53',null,c.hi,2.8)
+    +P('M27 50C23 38 33 32 39 37C41 30 51 29 54 36C59 31 69 35 68 44C74 44 77 50 74 56L70 71C67 82 58 87 47 86C35 85 27 78 26 68Z',c.hi,c.ink)
+    +P('M39 38Q42 45 40 53M54 37Q57 44 55 52M68 45Q69 50 67 55',null,c.ink,2.4)+P('M27 57Q42 50 57 55C64 58 62 67 55 66L41 65',c.hi,c.ink)+P('M35 75Q46 81 60 75',null,c.mid,2.4)+P('M30 22L34 27M48 17V24M66 22L62 27',null,c.hi,2.8,'opacity=".75"')}
 };
 let n=0;
 export function crest(name,colors=['#e8fbff','#5aa8c8','#143a5c'],{size,dim=false,label=''}={}){
