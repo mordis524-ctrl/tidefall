@@ -46,7 +46,7 @@ export function createBag(deps) {
     if (!$('inv').classList.contains('open') || !tip.offsetWidth) return;
     if (GLASS) {
       const x = cardSpot(e.currentTarget, tip.offsetWidth, BAG_SHOW.gap), at = e.currentTarget?.getBoundingClientRect?.(); if (x == null) return;
-      docked = true; tip.style.left = x + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, (at?.height ? at.top + at.height / 2 : e.clientY) - tip.offsetHeight / 2)) + 'px'; return;
+      docked = true; tip.style.left = x + 'px'; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 8, Math.max($('hubTabs').getBoundingClientRect().bottom + 8, (at?.height ? at.top + at.height / 2 : e.clientY) - tip.offsetHeight / 2)) + 'px'; return;
     }
     const own = ['weaponCard', 'stats', 'packTabs', 'bag'].map(id => $(id)?.getBoundingClientRect()).filter(r => r?.width), w = tip.offsetWidth, h = tip.offsetHeight, G = BAG_SHOW.gap;
     const L = Math.min(...own.map(r => r.left)) - G - w, R = Math.max(...own.map(r => r.right)) + G, x = R + w <= innerWidth - 8 ? R : L; if (!own.length || x < 8) return;

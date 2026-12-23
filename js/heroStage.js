@@ -72,11 +72,12 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   let petOnly = false, petH = 1;   // PETS TAB: the hero is hidden and the pet stands alone in the middle, framed close
   let shadowLights = [], iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
   const keep = o => o === target || o === floor || o === scenery?.root || o.isLight || (o.userData.stageKeep && !petOnly) || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
+  const ringAtFeet = on => { const r = scenery && target.getObjectByName('footRing'); if (r) r.visible = on; };   // the pad's own rings take its place
   function isolateOn(fr) {
     if (!iso) {
       iso = true; saved = { bg: scene.background, fog: scene.fog };
       for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
-      scene.fog = null; if (scenery) scenery.root.visible = true; else floor.visible = true; reachT = 0;
+      scene.fog = null; ringAtFeet(false); if (scenery) scenery.root.visible = true; else floor.visible = true; reachT = 0;
       // no sun shadows on the clean stage: up close, the hero's own hair and armor shadows sat on his face as dark smudges
       for (const o of scene.children) if (o.isLight && o.castShadow) { o.castShadow = false; shadowLights.push(o); }
     }
@@ -92,7 +93,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   function isolateOff() {
     if (!iso) return; iso = false;
     for (const o of hidden) o.visible = true; hidden = [];
-    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false; if (scenery) scenery.root.visible = false;
+    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false; if (scenery) scenery.root.visible = false; ringAtFeet(true);
     for (const l of shadowLights) l.castShadow = true; shadowLights = [];
   }
   // How far the hero (weapon included) reaches out from his middle: used so a turn never swings the weapon out of frame.

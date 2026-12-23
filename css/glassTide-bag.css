@@ -72,13 +72,15 @@ html.glassTide:not(#_#__#___#____){
 & #inv .weaponCard .wWord{font:700 calc(30*var(--u))/1.1 Fraunces,Georgia,serif;color:var(--gt-gold)}
 & #inv .weaponCard .wPower{color:#e9c8ff}
 & #inv .weaponCard.wordFound{animation:gtWord 1.6s ease-out 2}
-& #inv #stats{position:absolute;left:calc(var(--X) + 44*var(--u));top:auto;bottom:calc(var(--Y) + 26*var(--u));width:calc(650*var(--u));margin:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:calc(12*var(--u)) calc(6*var(--u));font:700 calc(22*var(--u))/1 Nunito,sans-serif;z-index:2}
+& #inv #stats{position:absolute;left:calc(var(--X) + 44*var(--u));top:auto;bottom:calc(var(--Y) + 26*var(--u));width:calc(600*var(--u));margin:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(11*var(--u)) calc(12*var(--u));font:700 calc(22*var(--u))/1 Nunito,sans-serif;z-index:2}
 & #inv #stats.previewing{box-shadow:none}
 & #inv .gtStat{position:relative;display:grid;grid-template:auto auto/auto 1fr;column-gap:calc(9*var(--u));align-items:center;white-space:nowrap}
 & #inv .gtStat .ic{grid-row:1/3;width:calc(37*var(--u));height:calc(37*var(--u));color:#8ff5e2;--ic-halo:var(--gi)}
 & #inv #stats .gtStat b{font-size:calc(33*var(--u));line-height:1.02;text-align:left;color:#fff}
 & #inv .gtStat span{font-size:calc(22*var(--u));line-height:1.1;color:var(--gt-soft)}
-& #inv #stats .gtStat b em{position:absolute;left:calc(46*var(--u));top:calc(-23*var(--u));margin:0;padding:calc(2*var(--u)) calc(8*var(--u));border-radius:999px;font:800 calc(22*var(--u))/1.05 Nunito,sans-serif;-webkit-text-stroke:0;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);z-index:2}
+& #inv #stats .gtStat b{position:relative;justify-self:start}
+& #inv #stats .gtStat b em{position:absolute;left:calc(100% + 9*var(--u));top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:calc(4*var(--u));margin:0;padding:calc(3*var(--u)) calc(9*var(--u));border-radius:999px;font:800 calc(21*var(--u))/1.05 Nunito,sans-serif;-webkit-text-stroke:0;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);z-index:2}
+& #inv #stats .gtStat b em .ic{width:calc(16*var(--u));height:calc(16*var(--u));color:inherit}
 
 /* ---- right: twenty weapons on their pads, the stone pouch under them ---- */
 & #inv .packTabs{position:absolute;left:calc(var(--X) + 1244*var(--u));top:calc(var(--Y) + 176*var(--u));width:calc(640*var(--u));margin:0;display:flex;justify-content:center;gap:calc(8*var(--u));z-index:3}
@@ -145,6 +147,7 @@ html.glassTide:not(#_#__#___#____){
 & #inv .statsTable thead th{font-size:max(12px,calc(19*var(--u)));letter-spacing:0;text-transform:none;background:#12586e}
 
 /* ---- dragging: the places that take it light up ---- */
+& body.dragging #tip{display:none!important}
 & .dropCan{outline:none}
 & .dropOver{outline:none;box-shadow:none}
 & #inv .weaponCard.dropCan .wSlot,& #inv .socket.dropCan{filter:drop-shadow(0 0 calc(10*var(--u)) #9ffff0)}
@@ -188,14 +191,19 @@ html.glassTide:not(#_#__#___#____){
 & #inv[data-hub=skills] #skills{left:calc(var(--X) + 40*var(--u));width:calc(1840*var(--u));top:calc(var(--Y) + 170*var(--u));height:calc(894*var(--u))}
 & #inv[data-hub=skills] #skills>.panel{height:100%;background:none;border:0;box-shadow:none;padding:0 calc(20*var(--u))}
 & .stWrap{color:var(--gt-text)}
-& .stLbl{font-size:20px;fill:#fff;stroke:#07122e;stroke-width:6px}
-& .stLbl.small{font-size:17.5px;fill:#d9f7f2}
-& .stLbl.dim{fill:#a9c6d6}
+& .stLbl{font-size:18px;fill:#fff;stroke:#07122e;stroke-width:6px}
+& .stLbl.small{font-size:16px;fill:#d9f7f2}
+& .stLbl.dim{fill:#bfe0ea}
+& .stSvg [fill="url(#stDim)"]{fill:#134a6c;stroke:#7fd3dc;stroke-width:1.6px}
+& .stSvg image[opacity=".42"]{opacity:.85;filter:saturate(.7)}
+& .stSvg ellipse:first-of-type{display:none}
+& .stSvg{transform:scale(1.04)}
 & .stPts,& .stFoot p{color:var(--gt-soft);font-size:max(14px,calc(23*var(--u)))}
 & .stBubble{width:min(calc(430*var(--u)),340px);background:#072a4cf7;border:calc(4*var(--u)) solid var(--gt-rim);border-radius:calc(40*var(--u)) calc(30*var(--u)) calc(44*var(--u)) calc(32*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--gi);padding:calc(18*var(--u)) calc(24*var(--u))}
 & .stBubble p{color:#e4f6f4;font-size:max(14.5px,calc(22*var(--u)))}
 
 /* Pets */
+& #inv[data-hub=pets] .gtWho{display:none}
 & #pets .petGrid{grid-template-columns:repeat(auto-fill,minmax(calc(180*var(--u)),1fr));gap:calc(14*var(--u))}
 & #pets .petCard{background:#0a335699;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(30*var(--u));padding:calc(10*var(--u))}
 & #pets .petCard.active{background:#125a76;border-color:#fff3ee;box-shadow:0 0 0 calc(3*var(--u)) #ff5673}
@@ -207,6 +215,7 @@ html.glassTide:not(#_#__#___#____){
 & #souls .soulCard,& #souls.screen button.soulRow,& #souls .soulNow,& #souls .codexCard,& #wardrobe .aura{border-width:calc(3*var(--u));border-color:#3f98a8;border-radius:calc(28*var(--u));background-color:#0a335699}
 & #souls .altar{box-shadow:0 0 0 calc(5*var(--u)) var(--gt-rim),0 0 0 calc(9*var(--u)) var(--gi)}
 /* Minions */
+& #inv #minionsPage>.panel{height:auto;max-height:100%;padding-bottom:calc(36*var(--u))}
 & #minionsBody .mnList li{background:#0a3356cc;border:calc(3*var(--u)) solid #3f98a8;border-radius:calc(28*var(--u))}
 & #minionsBody :is(.mnHead,.mnNone){color:#fff;font-size:calc(30*var(--u))}
 & #minionsBody kbd{font-size:.85em;color:var(--gt-gold)}

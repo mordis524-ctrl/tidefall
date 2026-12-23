@@ -41,7 +41,7 @@ html.glassTide:not(#_#__#___#____){
 & #bottom .ab small{left:50%;top:calc(-17*var(--u));transform:translateX(-50%);z-index:3;background:none;padding:0;border-radius:0;font:700 calc(31*var(--u))/1 Nunito,sans-serif;color:#fff;white-space:nowrap}
 & .gtSec{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font-size:calc(50*var(--u));color:#fff;pointer-events:none}
 & #bottom .ab .cnt{right:calc(-2*var(--u));bottom:calc(-6*var(--u));z-index:3;font:700 calc(38*var(--u))/1 Nunito,sans-serif;color:#ffd6de}
-& #bottom .ab .minionN{z-index:3}
+& #bottom .ab .cnt[style]{font-size:calc(29*var(--u))!important;bottom:calc(-8*var(--u))!important}   /* raised minions, 2/3 (js/minions/minions.js) */
 @media (prefers-reduced-motion:reduce){& #bottom .ab .cd::after{animation:none!important}}
 
 /* ---------- boss bar: high in the window, clear of the boss ---------- */
@@ -51,13 +51,13 @@ html.glassTide:not(#_#__#___#____){
 & .gtBoss{display:block;width:100%;height:calc(66*var(--u));margin-top:calc(-2*var(--u))}
 
 /* ---------- top corner: two bubbles, the room, the pips under them ---------- */
-& #top{left:calc(20*var(--u));top:calc(16*var(--u));width:calc(430*var(--u));display:flex;flex-wrap:wrap;align-items:center;gap:calc(8*var(--u)) calc(10*var(--u))}
+& #top{left:calc(20*var(--u));top:calc(16*var(--u));width:calc(430*var(--u));display:flex;flex-wrap:wrap;align-items:center;gap:calc(18*var(--u)) calc(10*var(--u))}
 & #top :is(h1,#heroName,#gold,#lvl){display:none}
 & #top :is(#bagBtn,#sndBtn){order:-1;width:calc(72*var(--u));height:calc(72*var(--u));min-height:0;padding:0;border:0;border-radius:50%;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
  background:var(--gt-bubble) center/100% 100% no-repeat,radial-gradient(circle,#0b2a4aee 0 62%,#0000 64%);display:grid;place-items:center;position:relative;font-size:0;color:var(--gt-soft)}
 & #top :is(#bagBtn,#sndBtn):hover{filter:brightness(1.25)}
 & #top :is(#bagBtn,#sndBtn) .ic{width:calc(38*var(--u));height:calc(38*var(--u));margin:0;color:var(--gt-soft);--ic-halo:var(--gi)}
-& #top #bagBtn kbd{position:absolute;right:calc(2*var(--u));bottom:calc(-5*var(--u));font:700 calc(27*var(--u))/1 Nunito,sans-serif;color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill}
+& #top #bagBtn kbd{position:absolute;right:calc(1*var(--u));bottom:calc(-3*var(--u));font:700 calc(27*var(--u))/1 Nunito,sans-serif;color:#fff;-webkit-text-stroke:calc(6*var(--u)) var(--gi);paint-order:stroke fill}
 & #top #wave{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 calc(4*var(--u));font:700 calc(28*var(--u))/1 Nunito,sans-serif;color:var(--gt-text);white-space:nowrap}
 & #runPips{flex:none;order:3;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 0 0 calc(6*var(--u))}
 & #runPips i{width:calc(36*var(--u));height:calc(36*var(--u));background:#0b2444e6;border:0;box-shadow:0 0 0 calc(2.5*var(--u)) #6fb8c4,0 0 0 calc(5*var(--u)) var(--gi);color:#a9d8dc}
@@ -67,7 +67,7 @@ html.glassTide:not(#_#__#___#____){
 & #runPips i.now{color:#fff;background:radial-gradient(circle at 50% 85%,#ffb1a4,#ff5673 60%,#b71d54);box-shadow:0 0 0 calc(3*var(--u)) #fff3ee,0 0 0 calc(6*var(--u)) var(--gi)}
 
 /* ---------- messages: words on the picture, no plates ---------- */
-& body #banner:not(.victory){background:none;border:0;box-shadow:none;padding:0;border-radius:0;top:19%;font-size:calc(58*var(--u));line-height:1.12;color:#fff;-webkit-text-stroke:calc(10*var(--u)) var(--gi);paint-order:stroke fill;text-shadow:none}
+& body #banner:not(.victory){background:none;border:0;box-shadow:none;padding:0;border-radius:0;top:27%;font-size:calc(58*var(--u));line-height:1.12;color:#fff;-webkit-text-stroke:calc(10*var(--u)) var(--gi);paint-order:stroke fill;text-shadow:none}
 & #toast{top:calc(118*var(--u));font-size:max(15px,calc(24*var(--u)));background:#082a4aeb;border:calc(3*var(--u)) solid var(--gt-rim);border-radius:999px;box-shadow:0 0 0 calc(3*var(--u)) var(--gi);backdrop-filter:none;-webkit-backdrop-filter:none;padding:calc(9*var(--u)) calc(26*var(--u));max-width:min(92vw,calc(1100*var(--u)));text-align:center}
 
 /* ---------- co-op: the friend, in the same glass ---------- */
@@ -82,7 +82,8 @@ html.glassTide:not(#_#__#___#____){
 & .coFriend small{margin-top:calc(6*var(--u));font:700 calc(22*var(--u))/1.2 Nunito,sans-serif;color:var(--gt-soft)}
 & .coFriend.down .bar{border-color:#ff9a88}
 & .coFriend.down b{color:#ffb3a8}
-& .coFeed{bottom:calc(26*var(--u));width:min(330px,calc(50vw - 780*var(--u) + 60px));min-width:220px}
+& .coFeed{left:calc(20*var(--u));bottom:calc(140*var(--u));width:calc(400*var(--u));min-width:0}
+& .coFeed p{font:700 max(14px,calc(23*var(--u)))/1.3 Nunito,sans-serif;background:#082a4ad9;border-radius:calc(20*var(--u));padding:calc(7*var(--u)) calc(16*var(--u))}
 & .coDown{bottom:calc(290*var(--u))}
 & #coop .coCard.small{bottom:calc(290*var(--u))}
 }
