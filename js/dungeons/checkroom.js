@@ -10,6 +10,7 @@ import { createFoes } from './checkFoes.js';
 import { grayLoad } from './grayRoom.js';
 import { warm } from './checkBodies.js';
 import { createMarks, inside } from '../fx/giantFx.js';
+import { createNodes } from './checkNodes.js';
 
 const PLAN = new Map(ROOMS.map(r => [r.id, r])), PASS = 1.15, HANG = 4.6, COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };
 export function createCheckroom({ env, rooms, hands, on = () => true }) {
@@ -58,15 +59,15 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
   // ---------- what hangs up there ----------
   function hang() {
     run.loads = (PLAN.get(cur).loads || []).filter(l => l.cord).map(l => { const o = node('load_' + l.id) || grayLoad(l.what); if (!o.parent) { o.position.set(room.x + l.at[0], HANG, room.z + l.at[1]); rooms.room('check.' + cur).root.parent.add(o); o.userData.mine = true; }
-      return { ...l, o, h: HANG, state: 'up', t: 0, n: 0, base: o.userData.mine ? 0 : o.position.y }; });
+      const base = o.userData.mine ? 0 : o.userData.base ??= o.position.y; return l.over ? { ...l, o, h: l.rest, state: 'down', t: 0, n: 1, base } : { ...l, o, h: HANG, state: 'up', t: 0, n: 0, base }; });
   }
   function tickLoads(dt) {
     for (const l of run.loads || []) {
-      if (l.state === 'falling') { l.t += dt; l.h = HANG * (1 - (l.t / .42) ** 2); if (l.t >= .42) { l.h = 0; l.state = 'down'; l.n++; crash(l); } }
+      if (l.state === 'falling') { l.t += dt; l.h = Math.max(l.rest || 0, HANG * (1 - (l.t / .42) ** 2)); if (l.t >= .42) { l.h = l.rest || 0; l.state = 'down'; l.n++; crash(l); } }
       else if (l.state === 'rising') { l.h += dt * HANG / 2.6; if (l.h >= HANG) { l.h = HANG; l.state = 'up'; sfx('pickup'); } }
-      l.o.position.y = (l.o.userData.mine ? 0 : l.base - HANG) + l.h; if (l.state === 'up') l.o.rotation.y += dt * .12;
+      l.o.position.y = (l.o.userData.mine ? 0 : l.base - HANG) + l.h; if (l.state === 'up') l.o.rotation.y += dt * .12; if (l.over) l.o.rotation.z = .09 * Math.max(0, 1 - (l.h - l.rest) * 2);      // the bathtub doesn't stand quite straight: there's something under it
       const c = node('cord_' + l.id), ci = c && room.info?.cords?.[l.id]; if (ci) c.scale.y = (ci.length + HANG - l.h) / ci.length;      // the white rope runs out over its wheel
-      const f = room.shape; f.fixed ||= [...f.blocks]; l.block ||= [...l.at, 1.7, 1.3]; const on = f.blocks.includes(l.block); if (l.h < .4 && !on && here(l.at) > 1.5) f.blocks.push(l.block); else if (l.h >= .4 && on) f.blocks.splice(f.blocks.indexOf(l.block), 1);
+      const f = room.shape; f.fixed ||= [...f.blocks]; l.block ||= [...l.at, 1.7, 1.3]; const on = f.blocks.includes(l.block); if (l.over && !l.box) f.blocks.push(l.box = [...l.at, 1.2, .8]); const low = l.h < .4 + (l.rest || 0); if (low && !on && here(l.at) > 1.5) f.blocks.push(l.block); else if (!low && on) f.blocks.splice(f.blocks.indexOf(l.block), 1);
     }
   }
   function crash(l) {
@@ -76,14 +77,17 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
     if (l.floor === 'boards' && l.n === 1) { env.puff(x, z); const c = node('cracks'); if (c) c.visible = true; } if (l.floor === 'boards' && l.n >= 2 && !line.open('S2')) { changed(line.latch('S2')); sfx('crit'); }
   }
 
+  // ---------- lids, drawers, signs, the bathtub's chest, and the tortoise ----------
+  const nodes = createNodes({ env, rooms, hands, mine, keep, at, get: { get cur() { return cur; }, get loads() { return run.loads; }, get boss() { return run.boss; } } });
   // ---------- who waits where ----------
-  const foes = createFoes({ env, hands, marks, inside, api: { get room() { return room; }, get plan() { return PLAN.get(cur); }, line: () => line, at, slip: hook => { sfx('slam'); changed(line.unhook(hook)); }, later, boss: () => run.boss } });
+  const foes = createFoes({ env, hands, marks, inside, api: { get room() { return room; }, get plan() { return PLAN.get(cur); }, line: () => line, at, slip: hook => { sfx('slam'); changed(line.unhook(hook)); }, later, boss: () => run.boss, box: (x, z) => nodes.porterLeft(x, z) } });
   function fire(when) {
     const all = PLAN.get(cur).waves || []; for (const w of all) { const key = cur + ':' + w.when; if (w.when !== when || run.fired.has(key) || mine().done[key]) continue; run.fired.add(key); if (w.boss) { boss(w.boss, key); continue; }
-      let i = 0; const total = Object.values(w.foes).reduce((a, b) => a + b, 0); for (const [kind, n] of Object.entries(w.foes)) for (let k = 0; k < n; k++) { const j = i++; later(.25 + j * .16, () => foes.spawn(kind, ...spotFor(kind, j, total), key)); } run.waiting = key; run.count = .6 + total * .16; }
+      let i = 0; const total = Object.values(w.foes).reduce((a, b) => a + b, 0); for (const [kind, n] of Object.entries(w.foes)) for (let k = 0; k < n; k++) { const j = i++; const box = key === 'heavy:clear' && kind === 'porter' && !k && !mine().done.lettuce && !mine().box; later(.25 + j * .16, () => foes.spawn(kind, ...spotFor(kind, j, total), key, box ? { box } : {})); } run.waiting = key; run.count = .6 + total * .16; }
   }
   function spotFor(kind, i, n) { const s = room.shape.spots, c = s.coats; if (kind === 'hangerOn' && Array.isArray(c?.[0]) && i < c.length) { const o = node('coat' + i); if (o) o.visible = false; return at(c[i][0], c[i][1] + .8); }
-    const [w, d] = PLAN.get(cur).size; for (let k = 0; k < 40; k++) { const x = (Math.random() - .5) * (w - 2.4), z = (Math.random() - .5) * (d - 2.4), [X, Z] = at(x, z); if (env.canStand(X, Z) && Math.hypot(X - P.x, Z - P.z) > 4.5) return [X, Z]; } return at(0, 0); }
+    const [w, d] = PLAN.get(cur).size, walls = PLAN.get(cur).walls?.map(q => q.z), z0 = P.z - room.z, lo = Math.max(-d / 2 + 1.2, ...(walls || []).filter(q => q < z0).map(q => q + .9)), hi = Math.min(d / 2 - 1.2, ...(walls || []).filter(q => q > z0).map(q => q - .9));      // between shelves: in his lane, never behind one
+    for (let k = 0; k < 40; k++) { const x = (Math.random() - .5) * (w - 2.4), z = lo + Math.random() * (hi - lo), [X, Z] = at(x, z); if (env.canStand(X, Z) && Math.hypot(X - P.x, Z - P.z) > 4.5) return [X, Z]; } return at(0, 0); }
   function boss(id, key) { import('./checkBosses.js').then(m => { run.boss = m.start(id, { env, hands, marks, inside, foes, room, at, plan: PLAN.get(cur), later, hit: (...a) => hit(...a), run, node, grayLoad, won() { mine().done[key] = 1; run.boss = null; if (id === 'headPorter') { done('longTerm'); changed(line.latch('H0')); } else { done('hoist'); } keep(); } }); }).catch(e => console.warn('boss', e)); }
   function tickWave(dt) {
     if (run.count > 0) run.count -= dt; if (!run.waiting || run.count > 0 || foes.alive()) return; const key = run.waiting; run.waiting = null; mine().done[key] = 1; const [x, z] = [P.x, P.z];
@@ -92,14 +96,14 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
 
   // ---------- from room to room ----------
   function arrive(id) {
-    const from = cur; if (cur) leaveRoom(); cur = id; room = rooms.room('check.' + id); if (!line) { begin(); warm(); } run = { fired: new Set(), loads: null }; hang(); horn = 3; pull = null;
+    if (cur) leaveRoom(hands.held?.lettuce); cur = id; room = rooms.room('check.' + id); if (!line) { begin(); warm(); } run = { fired: new Set(), loads: null }; hang(); nodes.arrive(); horn = 3; pull = null;
     const m = mine(); if (id !== 'nook1' && id !== 'nook2') m.last = id;
     if (id === 'counter') changed(line.latch('flap')); if (id === 'porch' || id === 'heavy') done('small'); if (id === 'animals') { done('heavy'); st.hp = st.maxHp; }
     later(.3, () => fire('enter')); keep();
   }
-  function leaveRoom() { foes.clear(); marks.clear(); run.boss?.stop?.(); for (const l of run.loads || []) if (l.o.userData.mine) l.o.removeFromParent(); if (room.shape.fixed) { room.shape.blocks = room.shape.fixed; room.shape.fixed = null; } hands.clear(); queue = []; }
+  function leaveRoom(carry) { foes.clear(); marks.clear(); nodes.leave(); run.boss?.stop?.(); for (const l of run.loads || []) if (l.o.userData.mine) l.o.removeFromParent(); if (room.shape.fixed) { room.shape.blocks = room.shape.fixed; room.shape.fixed = null; } if (!carry) hands.clear(); queue = []; }
   function through(g) {
-    const to = PLAN.get(g.to), id = g.same || g.id, back = to.gates.find(o => (o.same || o.id) === id), [w, d] = to.size, r2 = rooms.room('check.' + to.id); let [x, z] = back.at; const side = Math.abs(Math.abs(x) - w / 2) < .3, end = Math.abs(Math.abs(z) - d / 2) < .3; if (side) x -= Math.sign(x) * 1.7; else if (end || to.round) z -= Math.sign(z) * 1.9; else z += 1.8;
+    const to = PLAN.get(g.to), id = g.same || g.id, back = to.gates.find(o => (o.same || o.id) === id), [w, d] = to.size, r2 = rooms.room('check.' + to.id); let [x, z] = back.at; const side = Math.abs(Math.abs(x) - w / 2) < .3, end = Math.abs(Math.abs(z) - d / 2) < .7; if (side) x -= Math.sign(x) * 1.7; else if (end || to.round) z -= Math.sign(z) * 1.9; else z += 2.9;
     away = false; rooms.go('check.' + to.id, { at: [r2.x + x, r2.z + z], sound: 'turn' });
   }
   function tickDoors() {
@@ -108,12 +112,12 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
   }
   // ---------- what the button under the hero says ----------
   for (const r of ROOMS) rooms.offer('check.' + r.id, { find(x, z) {
-    if (cur !== r.id || pull) return null; if (run.boss?.on) return run.boss.offer?.(x, z) || null; if (hands.held) return null; let best = null, m = 1.75; const see = (p, name, fn) => { const d = here(p); if (d < m) { m = d; best = { d, offer: { name, run: fn } }; } };
+    if (cur !== r.id || pull) return null; if (run.boss?.on) return run.boss.offer?.(x, z) || null; if (hands.held) return nodes.held(x, z); let best = null, m = 1.75; const see = (p, name, fn) => { const d = here(p); if (d < m) { m = d; best = { d, offer: { name, run: fn } }; } };
     for (const c of r.cleats) { const on = line.held(c.id); see(c.at, on ? 'Unhook the rope' : 'Pull the rope', () => on ? (sfx('pickup'), changed(line.unhook(c.id))) : haul(c)); }
     for (const l of run.loads || []) if (l.state === 'up') see(l.cord, 'Let it drop', () => { l.state = 'falling'; l.t = 0; sfx('swing'); }); else if (l.state === 'down') see(l.cord, 'Pull it up', () => { l.state = 'rising'; sfx('turn'); });
     for (const g of r.gates) if (g.kind === 'latch' && g.how === 'push' && !line.open(g.same || g.id)) see(g.at, 'Push the gate open', () => { sfx('door_open'); changed(line.latch(g.same || g.id)); });
-    for (const p of r.props) if (p.what === 'chest' && !mine().done['chest ' + r.id]) see(p.at, 'Open the chest', () => { mine().done['chest ' + r.id] = 1; sfx('victory'); env.reward({ gold: [40, 70], potions: 1, weapon: { rare: .6, epic: .2, legendary: .03 } }, ...at(...p.at)); keep(); });
-    return best; } });
+    for (const p of r.props) if (p.what === 'chest' && !mine().done['chest ' + r.id] && (!p.under || run.loads?.find(l => l.id === p.under)?.h > 3.4)) see(p.at, 'Open the chest', () => { mine().done['chest ' + r.id] = 1; sfx('victory'); env.reward({ gold: [40, 70], potions: 1, weapon: { rare: .6, epic: .2, legendary: .03 } }, ...at(...p.at)); keep(); });
+    nodes.offers(see); return best; } });
   // Tibby's jump rope: the second loop, once she has told her story
   function gifts() { const step = hero().quests?.['redmoon.justForNow']?.step; if (cur !== 'animals' || line.S.loops > LINE.loops || !step || ['start', 'small', 'heavy', 'animals'].includes(step)) return; line.more(1); changed(line.latch('E0')); sfx('soulChime'); env.toast('Tibby’s jump rope: you can hold two gates now'); keep(); }
 
@@ -122,7 +126,7 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
     update(dt) {
       const id = rooms.here?.dungeon || null; if (id !== cur && !rooms.moving) { if (id) arrive(id); else { leaveRoom(); cur = room = null; line = null; return; } } if (!cur) return;
       clock += dt; for (const q of [...queue]) if ((q.t -= dt) <= 0) { queue.splice(queue.indexOf(q), 1); if (q.room === cur) q.fn(); }
-      tickPull(dt); showGates(dt); tickLoads(dt); foes.update(dt); run.boss?.update(dt); marks.update(dt); tickWave(dt); gifts(); tickDoors();
+      tickPull(dt); showGates(dt); tickLoads(dt); nodes.update(dt); foes.update(dt); run.boss?.update(dt); marks.update(dt); tickWave(dt); gifts(); tickDoors();
       if (cur === 'longTerm') { const z = P.z - room.z, lane = z > 4.6 ? 'l1' : z > .8 ? 'l2' : z > -3 ? 'l3' : 'l4'; fire('lane ' + lane); }
       const words = HORNS[cur]; if (words && (horn -= dt) < 0) { horn = 16 + Math.random() * 12; run.horn = ((run.horn ?? -1) + 1) % words.length; env.toast('“' + words[run.horn] + '”'); }
     },

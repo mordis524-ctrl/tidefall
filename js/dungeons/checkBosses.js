@@ -69,7 +69,7 @@ function onHold(kit) {
     tug.m.position.set((mid[0] + P.x) / 2, 1.5, (mid[1] + P.z) / 2); tug.m.rotation.y = Math.atan2(dx, dz); tug.m.scale.set(1 + Math.sin(tug.t * 40) * .15, 1, d); tug.m.material.emissive.set('#ff2030').multiplyScalar(Math.min(1, tug.t / 14)); tug.hurt = (tug.hurt || 0) - dt; if (tug.hurt < 0) { tug.hurt = .8; st.hp = Math.max(Math.round(st.maxHp * .08), st.hp - st.maxHp * (away ? .06 : .03)); sfx('cardTick'); }
     if (tug.t > 12 && !tug.told) { tug.told = true; env.toast('“LET GO of it!”'); sfx('comboReady'); } if (tug.t > 25) { hands.drop(true); win(); }
   }
-  const api = { on: true,
+  const api = { on: true, get tug() { return !!tug; },
     offer: () => tug ? { d: 0, offer: { name: 'Let go', run: () => hands.drop() } } : null,
     thrown: (x, z) => left().some(a => a.state === 'up' && Math.hypot(a.x - x, a.z - z) < 2) ,
     hitBy(x, z) { const a = left().find(a => a.state === 'up' && Math.hypot(a.x - x, a.z - z) < 2.6); if (a) { a.goal = [a.x, a.z]; land(a); a.long = 5; } },

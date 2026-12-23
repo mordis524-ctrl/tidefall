@@ -29,8 +29,8 @@ export const ROOMS=[
 
   {id:'heavy',n:3,name:'Heavy Goods',size:[22,16],kind:'fight',minutes:6,
     start:[-8,6],people:{},
-    props:[{what:'crates',at:[-9.6,-6],size:[2,2]},{what:'crates',at:[0,-7],size:[4,1.4]},{what:'crates',at:[9.6,6.4],size:[2,1.6]},{what:'lamp',at:[-10,0]},{what:'lamp',at:[10,-6.6]}],
-    loads:[{id:'tub',what:'bathtub',at:[-5,-2],cord:[-9.4,-3],r:2.4},{id:'piano',what:'piano',at:[0,1.6],cord:[0,6.6],r:2.8,floor:'boards'},{id:'clock',what:'grandfatherClock',at:[5,-3],cord:[5,-6.8],r:2.2},{id:'stove',what:'stove',at:[7,3],cord:[6,6.8],r:2.4}],
+    props:[{what:'crates',at:[-9.6,-6],size:[2,2]},{what:'crates',at:[0,-7],size:[4,1.4]},{what:'crates',at:[9.6,6.4],size:[2,1.6]},{what:'lamp',at:[-10,0]},{what:'lamp',at:[10,-6.6]},{what:'chest',at:[-5,-2],under:'tub'}],
+    loads:[{id:'tub',what:'bathtub',at:[-5,-2],cord:[-9.4,-3],r:2.4,over:'chest',rest:.52},{id:'piano',what:'piano',at:[0,1.6],cord:[0,6.6],r:2.8,floor:'boards'},{id:'clock',what:'grandfatherClock',at:[5,-3],cord:[5,-6.8],r:2.2},{id:'stove',what:'stove',at:[7,3],cord:[6,6.8],r:2.4}],
     gates:[{id:'C',at:[11,0],kind:'pulled',cleat:'c',to:'animals'},{id:'B2',at:[-8,8],kind:'pulled',cleat:'b2',same:'B',to:'porch'},{id:'S2',at:[0,1.6],kind:'latch',how:'piano',to:'nook2',secret:2}],
     cleats:[{id:'c',at:[-10,3.6]},{id:'b2',at:[-5.6,7]}],
     waves:[{when:'enter',foes:{porter:2,hangerOn:3}},{when:'pull c',foes:{moth:2}},{when:'clear',foes:{porter:3,looseEnds:1,moth:1}}]},
