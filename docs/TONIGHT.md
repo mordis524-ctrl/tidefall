@@ -39,7 +39,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building | 7 to 8.8 | sounds live. Hit feel, ultimates and weapon glow behind ?new=hitFeel,bigUltimates,weaponGlow; second try running |
 | 6 | Boss rules, the door, entrances | 1 | 5 | building |  | helper, branch job6-fights. Rules in js/data/bossRules.js and the boss door model are in main |
 | 7 | Zone titles | 1 | 3 | building |  | helper, branch job7-zonetitles |
-| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). On test links after two tries: petal window 7 (bare branches in the gap), Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=petalWindow,strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
+| 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
@@ -70,7 +70,7 @@ Lead: add questions here with the default you used. He can change any of them.
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
 | Glass Tide (health bar and Bag) scored 8.5, not 9. Turn it on anyway, like the trees? | No, test link only | 2 |
-| The petal window and the rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
+| The rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
 | The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
 | The night title screen scored 8.8 and the three new heroes 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
 | No orange weapon fits the Ranger yet. Which boss should drop hers, once it is made? | Rangers get a fine plain orange with two Tidemarks from the Gambler only | 15 |

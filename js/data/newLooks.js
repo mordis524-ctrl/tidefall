@@ -35,7 +35,7 @@ export const NEW = {
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
-  petalWindow: false,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
+  petalWindow: true,     // on by the owner's word (Dec 23). Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
