@@ -3,43 +3,43 @@ const S='tower.stone',mine={picked:[S,'mine']},other={picked:[S,'other']},L='tow
 export const TALK=[
   // ---- the foot ----
   {id:'tower.foot',lines:[
-    {who:'underhill',text:'Name? No, not yet, let me find a dry page. Tea’s in the pot. It’s terrible. You’re going up, are you?'}],
+    {who:'sill',text:'Name? No, not yet, let me find a dry page. Tea’s in the pot. It’s terrible. You’re going up, are you?'}],
    choices:[
     {text:'What’s up there?',to:'tower.foot.what'},
     {text:'Who built this?',to:'tower.foot.who'},
     {text:'I’m only looking.',do:{stay:true}}]},
-  {id:'tower.foot.what',lines:[{who:'underhill',text:'I couldn’t tell you. I do the door. They come down and say, “Mrs. Underhill, you wouldn’t believe it.” So I don’t.'}],next:'tower.foot.stone'},
-  {id:'tower.foot.who',lines:[{who:'underhill',text:'You did. Well, you’re about to. Everyone who goes up takes one stone. That’s all that it’s ever been. Whoever started it only started it.'}],next:'tower.foot.stone'},
+  {id:'tower.foot.what',lines:[{who:'sill',text:'I couldn’t tell you. I do the door. They come down and say, “Mrs. Sill, you wouldn’t believe it.” So I don’t.'}],next:'tower.foot.stone'},
+  {id:'tower.foot.who',lines:[{who:'sill',text:'You did. Well, you’re about to. Everyone who goes up takes one stone. That’s all that it’s ever been. Whoever started it only started it.'}],next:'tower.foot.stone'},
   {id:'tower.foot.stone',lines:[
     {who:null,text:'She looks you up and down. She goes over to the pile, picks one up, puts it back, and takes another.'},
-    {who:'underhill',text:'This one. It’s heavier than it looks. They all say that. Now, what do I scratch on it?'}],
+    {who:'sill',text:'This one. It’s heavier than it looks. They all say that. Now, what do I scratch on it?'}],
    choices:[
     {text:'My name.',do:{pick:[S,'mine'],signal:'stone'},to:'tower.foot.mine'},
     {text:'Somebody else’s.',do:{pick:[S,'other'],signal:'stone'},to:'tower.foot.other'},
     {text:'Leave it blank.',do:{pick:[S,'blank'],signal:'stone'},to:'tower.foot.blank'}]},
-  {id:'tower.foot.mine',lines:[{who:'underhill',text:'{name}. With a big first letter. There. If you drop it, shout. There’s a school at the bottom.'}],next:'tower.foot.pocket'},
-  {id:'tower.foot.other',lines:[{who:null,text:'She holds out the nail to you. She turns around while you do it, and she looks at the sea for exactly as long as it takes.'},{who:'underhill',text:'Good. Then there’s two of you going up. Mind the both of you on the stairs.'}],next:'tower.foot.pocket'},
-  {id:'tower.foot.blank',lines:[{who:'underhill',text:'Blank. That’s allowed. Some people don’t find out who it was for until they’re halfway.'}],next:'tower.foot.pocket'},
+  {id:'tower.foot.mine',lines:[{who:'sill',text:'{name}. With a big first letter. There. If you drop it, shout. There’s a school at the bottom.'}],next:'tower.foot.pocket'},
+  {id:'tower.foot.other',lines:[{who:null,text:'She holds out the nail to you. She turns around while you do it, and she looks at the sea for exactly as long as it takes.'},{who:'sill',text:'Good. Then there’s two of you going up. Mind the both of you on the stairs.'}],next:'tower.foot.pocket'},
+  {id:'tower.foot.blank',lines:[{who:'sill',text:'Blank. That’s allowed. Some people don’t find out who it was for until they’re halfway.'}],next:'tower.foot.pocket'},
   {id:'tower.foot.pocket',lines:[{who:null,text:'She buttons your collar. You didn’t ask her to. When you’re on the first stair, there’s something in your pocket. It’s wrapped in a napkin, and it’s still warm.'}],choices:[{text:'(Go up.)',do:{signal:'cookie'}}]},
-  {id:'tower.foot.again',lines:[{who:'underhill',text:'Back again? I’ve kept your page open. It’s got a ring on it, from the cup. Go on up, your stone’s where you left it.'}]},
+  {id:'tower.foot.again',lines:[{who:'sill',text:'Back again? I’ve kept your page open. It’s got a ring on it, from the cup. Go on up, your stone’s where you left it.'}]},
   {id:'tower.foot.letter',lines:[
     {who:null,text:'You give her the empty napkin. It’s folded into a boat. She turns it over. On the bottom it says, “Too much ginger. Send more.”'},
-    {who:'underhill',text:'Is he still tying that shoe?'}],
+    {who:'sill',text:'Is he still tying that shoe?'}],
    choices:[
     {text:'He says he’s nearly done.',to:'tower.foot.shoe'},
     {text:'Don’t you miss him?',to:'tower.foot.miss'}]},
-  {id:'tower.foot.shoe',lines:[{who:'underhill',text:'Thirty years! One shoe! …I’d have gone up and done it for him. Then I’d have been up there. And who’d do the door?'}],next:'tower.foot.boats'},
-  {id:'tower.foot.miss',lines:[{who:'underhill',text:'We talk every day, dear. You’re the one doing the walking. When he lived in the house, I hardly got a word out of him.'}],next:'tower.foot.boats'},
+  {id:'tower.foot.shoe',lines:[{who:'sill',text:'Thirty years! One shoe! …I’d have gone up and done it for him. Then I’d have been up there. And who’d do the door?'}],next:'tower.foot.boats'},
+  {id:'tower.foot.miss',lines:[{who:'sill',text:'We talk every day, dear. You’re the one doing the walking. When he lived in the house, I hardly got a word out of him.'}],next:'tower.foot.boats'},
   {id:'tower.foot.boats',lines:[{who:null,text:'She puts the boat in a drawer. You get a look inside, before she shuts it. It’s boats all the way to the back.'}]},
   {id:'tower.foot.top',lines:[
     {who:null,text:'She sees it before you say anything. She closes the ledger, and moves over. It’s a short bench, and there’s a cup there already.'},
-    {who:'underhill',text:'Don’t tell me what’s up there. Just tell me one thing. Is it finished?'}],
+    {who:'sill',text:'Don’t tell me what’s up there. Just tell me one thing. Is it finished?'}],
    choices:[
     {text:'No.',to:'tower.foot.no'},
     {text:'It got taller while I was standing on it.',to:'tower.foot.no'},
     {text:'You should come and see.',to:'tower.foot.see'}]},
-  {id:'tower.foot.no',lines:[{who:'underhill',text:'Oh, thank goodness. I’ve only just bought new tea.'}]},
-  {id:'tower.foot.see',lines:[{who:'underhill',text:'Me? With these knees? …I’ve got my stone picked out, you know. It’s the one the pot’s standing on. I’ll go when somebody else can do the kettle.'}]},
+  {id:'tower.foot.no',lines:[{who:'sill',text:'Oh, thank goodness. I’ve only just bought new tea.'}]},
+  {id:'tower.foot.see',lines:[{who:'sill',text:'Me? With these knees? …I’ve got my stone picked out, you know. It’s the one the pot’s standing on. I’ll go when somebody else can do the kettle.'}]},
 
   // ---- 1: the doormat ----
   {id:'tower.mat',lines:[

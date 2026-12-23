@@ -7,10 +7,10 @@
 // For the whole tower: you keep your floor when you leave. A floor without a fight can't be lost. Every floor has a window, and your island gets smaller in it.
 // Every floor has something for a second player to do. Not written yet: 2, 5, 7, 8, 11 (docs: the design is with the lead).
 export const FLOORS=[
-  {n:0,id:'foot',name:'The Foot of It',keeper:'underhill',kind:'rest',line:'A ledger, a kettle, and a pile of stones',
+  {n:0,id:'foot',name:'The Foot of It',keeper:'sill',kind:'rest',line:'A ledger, a kettle, and a pile of stones',
     talk:{first:'tower.foot',again:'tower.foot.again',letter:'tower.foot.letter',finished:'tower.foot.top'},signals:['stone','cookie'],carry:'stone',
     rules:[
-      'Mrs. Underhill sits at a small table at the door, outside. The first talk ends with a stone in your arms: signal `stone`. You carry it on your back from then on, and everybody can see it.',
+      'Mrs. Sill sits at a small table at the door, outside. The first talk ends with a stone in your arms: signal `stone`. You carry it on your back from then on, and everybody can see it.',
       'The choice about the name on the stone is kept for good (tower.stone: mine, other or blank). It’s used at the very top, and on the wall that other players walk past.',
       'Signal `cookie`: something is put in your pocket. It isn’t in the bag and nobody mentions it. It’s for floor 6.',
       '`letter` opens once, if you come back down after floor 6 with the answer. `finished` opens once, after floor 12.'],
@@ -67,7 +67,7 @@ export const FLOORS=[
     rules:[
       'No test. A wide stone landing without a wall on one side, a bench, a small stove, a row of beans in a box, and the whole world to look at.',
       'If you sit down (signal `sit`), the sun starts to go down, for real, for ninety seconds. No timer on the screen, no reward, and nothing asks you to stay. If you stay to the end, `sat` opens, and you’re rested (full health, and the long wait of your ultimate is over).',
-      'The cookie from Mrs. Underhill comes out of your pocket here. He sends something back: signal `letter`. If you take it down, `letter` opens at the foot of the tower.',
+      'The cookie from Mrs. Sill comes out of your pocket here. He sends something back: signal `letter`. If you take it down, `letter` opens at the foot of the tower.',
       'This is the only floor where the way up is wide open the whole time.',
       'Two players: the bench is exactly long enough for three.',
       'You take one board of the bench along. He’s been meaning to fix that one.'],

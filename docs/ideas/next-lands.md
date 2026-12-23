@@ -5,7 +5,7 @@ No code. Our own ideas only. Searched on the web by title: an evening of Hallowe
 ## 1. The Tower Nobody Finished
 **The idea in one line:** everyone who climbs it adds one stone, so it's always one floor taller than anybody has climbed.
 
-It stands on a small island of its own, seen from everywhere. From far away it looks finished. From close up you see that every stone has a name scratched into it. Nobody knows who began it. At the foot there's a woman with a ledger, a kettle and a pile of stones, **Mrs. Underhill**. She gives you your stone on the way in. It's heavier than it looks, and you carry it the whole way.
+It stands on a small island of its own, seen from everywhere. From far away it looks finished. From close up you see that every stone has a name scratched into it. Nobody knows who began it. At the foot there's a woman with a ledger, a kettle and a pile of stones, **Mrs. Sill**. She gives you your stone on the way in. It's heavier than it looks, and you carry it the whole way.
 
 **Rules of the tower**
 - Every floor has its own test, and its own keeper. About half of them are fights.

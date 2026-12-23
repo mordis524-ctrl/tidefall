@@ -1,12 +1,12 @@
 // THE PEOPLE IN THE TOWER. Same shape as js/data/people/ (js/quests/rules.js, A PERSON), but with `floor` instead of `at`: the floor puts them in their place.
 const pick=(id,a)=>({picked:[id,a]});
 export const PEOPLE=[
-  {id:'underhill',name:'Mrs. Underhill',job:'Has a ledger',floor:0,look:{model:'heroF',hair:'#e8e4dc',dye:{main:'teal',trim:'snow',metal:'slate'},scale:1.08,prop:'kettle'},
+  {id:'sill',name:'Mrs. Sill',job:'Has a ledger',floor:0,look:{model:'heroF',hair:'#e8e4dc',dye:{main:'teal',trim:'snow',metal:'slate'},scale:1.08,prop:'kettle'},
     voice:{pitch:178,sway:.12,pace:6,size:1.06,breath:.16,buzz:'round',bounce:.06},lines:[
-      {id:'underhill.done',once:true,weight:3,when:{picked:['tower.wall']},text:'I looked, this morning. It’s a little bit taller on the left. That’s you.'},
-      {id:'underhill.blank',once:true,weight:2,when:pick('tower.stone','blank'),text:'I had to put something in the ledger, dear. I’ve put “Somebody.” There’s nine of you now.'},
-      {id:'underhill.b',when:{level:20},text:'They all ask me what’s up there. I tell them that I do the door.'},
-      {id:'underhill.a',text:'Mind the pile. That one’s been waiting for someone since the spring.'}]},
+      {id:'sill.done',once:true,weight:3,when:{picked:['tower.wall']},text:'I looked, this morning. It’s a little bit taller on the left. That’s you.'},
+      {id:'sill.blank',once:true,weight:2,when:pick('tower.stone','blank'),text:'I had to put something in the ledger, dear. I’ve put “Somebody.” There’s nine of you now.'},
+      {id:'sill.b',when:{level:20},text:'They all ask me what’s up there. I tell them that I do the door.'},
+      {id:'sill.a',text:'Mind the pile. That one’s been waiting for someone since the spring.'}]},
   {id:'bristle',name:'Mr. Bristle',job:'Keeper of the first floor',floor:1,look:{model:null,body:'bristle',scale:.55,prop:'broom'},
     voice:{pitch:262,sway:.08,pace:7,size:.8,breath:.1,buzz:'soft',bounce:.1},lines:[
       {id:'bristle.top',once:true,weight:3,when:{picked:['tower.wall']},text:'I’ve been stepped on by somebody who got to the TOP. I haven’t brushed it off.'},
@@ -29,7 +29,7 @@ export const PEOPLE=[
     voice:{pitch:190,sway:.1,pace:7.6,size:.96,breath:.12,buzz:'reed',bounce:.06},lines:[{id:'clack.a',text:'Hold out your hands, dear. Five on each? Goodness. What do you do with them all?'}]},
   {id:'ledge',name:'Mr. Ledge',job:'Counts the presents',floor:4,look:{model:null,body:'smallGhost',scale:1,prop:'list'},
     voice:{pitch:148,sway:.04,pace:6.4,size:1,breath:.34,buzz:'reed',bounce:0},lines:[{id:'ledge.a',text:'Forty. It comes out at forty. I slept so well.'}]},
-  {id:'alden',name:'Alden Underhill',job:'Sitting down',floor:6,look:{model:'heroM',hair:'#e6e2da',dye:{main:'sunflower',trim:'bark',metal:'slate'},scale:1.16,prop:'teacup'},
+  {id:'alden',name:'Alden Sill',job:'Sitting down',floor:6,look:{model:'heroM',hair:'#e6e2da',dye:{main:'sunflower',trim:'bark',metal:'slate'},scale:1.16,prop:'teacup'},
     voice:{pitch:112,sway:.16,pace:5.4,size:1.16,breath:.24,buzz:'round',bounce:.06},lines:[{id:'alden.a',text:'You’ve missed a good one. It was nearly all orange. There’s another one tomorrow.'}]},
   {id:'understudy',name:'The Understudy',job:'You, but neater',floor:9,look:{model:'hero',scale:1},voice:{like:'hero',sway:.02,bounce:0},
     lines:[{id:'understudy.a',text:'I did it differently today. I came in from the LEFT.'}]},

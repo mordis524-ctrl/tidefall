@@ -5,6 +5,7 @@
 import {AT} from '../quests/redmoon/places.js';
 const by=(p,x,z)=>[p[0]+x,p[1]+z];   // beside a spot, so people move along when it does
 import {MORE} from './redmoonMore.js';
+import {PASSERSBY} from './redmoonPassersby.js';
 const pick=(id,a)=>({picked:[id,a]}),end=(id,out='done')=>({quest:[id,out]});
 const STEPS='redmoon.steps',THIRD='redmoon.thirdFromTheLeft',MISS='redmoon.nobodyMissesIt',COCK='redmoon.rooster',HALF='redmoon.halfStep',OIL='redmoon.ownLight',DUEL='redmoon.dawnDuel';
 const FIRST=[
@@ -219,4 +220,4 @@ const FIRST=[
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];
 // The rest live in redmoonMore.js, so no file gets too long.
-export const PEOPLE=[...FIRST,...MORE];
+export const PEOPLE=[...FIRST,...MORE,...PASSERSBY];
