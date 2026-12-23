@@ -1,4 +1,4 @@
-// THE PEOPLE OF A LAND: a body for everyone in js/data/people/, dressed (js/data/people/redmoonDress.js, js/land/dress.js), breathing at their
+// THE PEOPLE OF A LAND: a body for everyone in js/data/people/, dressed (js/data/people/redmoonDress.js, js/land/wear.js), breathing at their
 // own pace, walking with a real walk, sitting, kneeling. Looks only: who stands where, who is there and who turns to whom is decided by
 // js/quests/world.js, which moves `root`.
 //   const folk=createPeople({scene, people, dress, know(when), near:45});
@@ -10,7 +10,7 @@ import {MODELS,needModel,spawnModel} from '../models.js';
 import {dyeMap,dyeReady,lookMaterial,markHead} from '../looks/dye.js';
 import {idleArms} from '../looks/idleArms.js';
 import {outline,toonOf} from '../core.js';
-import {BESIDE,PIECES,SEATS,sculpt} from './dress.js';
+import {BESIDE,PIECES,SEATS,sculpt} from './wear.js';
 
 // ---- everyone can walk: the Warrior's walk, turned to fit the bones of another body ----
 const walks=new Map();

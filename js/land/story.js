@@ -19,7 +19,7 @@ const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),i
   .then(([q,p,d,f])=>({quests:q.QUESTS,scenes:q.SCENES,dress:d.DRESS,people:p.PEOPLE.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'}))};
 export const tells=id=>TOLD[id]?.()||null;
 
-export function createStory(env,land,H,views,told){
+export function createStory(env,land,H,views,told,rooms=null){
   const {scene,player,camera,st,enemies}=env,{G,moveTo}=env.game,params=new URLSearchParams(location.search);
   const ways=createPaths(H),folk=createPeople({scene,people:told.people,dress:told.dress,know:w=>!!hero&&know(hero,w,{zone:land.id})}),duels=createDuels(env,{folk});
   let hero=null,quests=null,due=0,film=null,waits=false,button=null;
@@ -35,7 +35,7 @@ export function createStory(env,land,H,views,told){
 
   // ---- walking to somebody: corner by corner ----
   let steps=null;
-  function walkTo(x,z){const p=player.position,w=ways.find([p.x,p.z],[x,z],H===views.H&&views.lift?.hero.under)||[[p.x,p.z],[x,z]];steps=w.slice(1);st.target=null;next();}
+  function walkTo(x,z){const p=player.position;[x,z]=rooms?.toward([x,z])||[x,z];const w=rooms?.here?[[p.x,p.z],[x,z]]:ways.find([p.x,p.z],[x,z],H===views.H&&views.lift?.hero.under)||[[p.x,p.z],[x,z]];steps=w.slice(1);st.target=null;next();}
   function next(){if(!steps?.length){steps=null;return;}moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}
   function follow(){
     if(!steps)return;const p=player.position,[x,z]=steps[0];
@@ -51,7 +51,7 @@ export function createStory(env,land,H,views,told){
   function meet(h){
     quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
-      save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
+      save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
       clear,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
@@ -74,6 +74,7 @@ export function createStory(env,land,H,views,told){
   {const after=document.getElementById('pSkills');if(after){button=document.createElement('button');button.type='button';button.id='pJournal';button.className='alt';button.textContent='Journal';button.onclick=()=>{document.getElementById('pResume').click();open('stories');};after.after(button);}}
 
   return {
+    knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
     update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow();bump();},

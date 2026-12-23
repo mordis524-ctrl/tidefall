@@ -8,6 +8,9 @@
 // bridges   two layers: over the deck, or under it. a, b = the two ends, ha, hb = their heights.
 // plots     where houses stand: { kind, x, z, yaw, w, d }, front to +z (yaw 0 = the door looks south at the camera).
 import { PAINTS, SKINS, COLORS, LOOK } from './redmoonColors.js';
+import { PIECES } from './redmoonPieces.js';
+import { houseRow, dress, blocksOf, lightsOf, redRope } from './redmoonDress.js';
+import { SPACES } from './redmoonRooms.js';
 import { REDMOON_SKY } from './redmoonSky.js';
 import { REDMOON_BAY } from './redmoonBay.js';
 
@@ -33,8 +36,9 @@ function wild(x, z) {
   if (x < 0) h = slope(WEST, z > 60 || z < -50 ? k : z);
   else {
     const c = gorgeX(z), d = Math.abs(x - c), w = gorgeWide(z), bed = slope(BED, z) + .5 * (noise(x * .2, z * .2) - .5) * ease(94, 80, z);
-    h = mix(bed, slope(x < c ? BANK : EAST, z > 60 || z < -50 ? k : z), ease(w, w + 6.5, d + 1.6 * (noise(x * .13 + 9, z * .13) - .5)));
+    h = mix(bed, slope(x < c ? BANK : EAST, z > 60 || z < -50 ? k : z), ease(w, w + 6, d + .7 * (noise(x * .13 + 9, z * .13) - .5)));
   }
+  if (Math.abs(x) < 72 && z > 94) h = Math.min(h, -3 + 4.5 * ease(63, 72, Math.abs(x)));      // deep water right at the quay
   const moor = ease(-68, -96, z);
   if (moor) {
     let m = 31.4 + 3.4 * (noise(x / 34 + 3, z / 34) - .35) + 1.1 * (noise(x / 11, z / 11 + 5) - .5) + 4.5 * ease(-120, -188, z);
@@ -50,9 +54,10 @@ function wild(x, z) {
 // ---------- the city's floors ----------
 const terraces = [
   { id: 'pier', h: 1, skin: 'quay', rail: 0, poly: [[17, 94], [24, 94], [24, 120], [17, 120]] },
-  { id: 'fishPier', h: 1, skin: 'quay', rail: 0, poly: [[-41, 94], [-31, 94], [-31, 109], [-41, 109]] },
+  { id: 'fishPier', h: 1, skin: 'quay', rail: 0, poly: [[-30, 94], [-20, 94], [-20, 109], [-30, 109]] },
   { id: 'breakwater', h: 1, skin: 'quay', rail: 0, poly: [[50, 94], [57, 93], [64, 104], [62, 121], [55, 121], [56, 106]] },
-  { id: 'quay', name: 'Harbor Row', h: 1, skin: 'quay', rail: 0, poly: [[-61, 68], [62, 68], [61, 98.5], [30, 97], [0, 98], [-22, 96.5], [-60, 97.5]] },
+  { id: 'quay', name: 'Harbor Row', h: 1, skin: 'quay', rail: 0, poly: [[-61, 68], [62, 68], [61, 97], [-34.6, 97], [-34.6, 86.6], [-43.4, 86.6], [-43.4, 97], [-60, 97]] },
+  { id: 'slip', h: -2.4, skin: 'quay', rail: 0, poly: [[-43.4, 86.6], [-34.6, 86.6], [-34.6, 99], [-43.4, 99]] },      // water comes in here, to the door below the tide line
   { id: 'ledge', h: 8, skin: 'garden', poly: [[60, 40], [83, 41], [83.5, 53], [78, 63], [60, 65]] },
   { id: 'market', name: 'Awning Market', h: 7, skin: 'market', rail: .45, poly: [[-61, 36], [61, 36], [61.5, 70.5], [36, 68.5], [12, 70], [-12, 70], [-32, 69], [-61, 71]] },
   { id: 'upper', name: 'Upper Row', h: 14, skin: 'upper', rail: .45, poly: [[-60, 20], [60.5, 20], [60.5, 41], [30, 39], [8, 40.2], [-14, 40], [-34, 41], [-60, 39.5]] },
@@ -70,7 +75,7 @@ const terraces = [
   { id: 'vine5', h: 18.5, skin: 'farm', rail: 0, poly: [[-170, -54], [-68, -54], [-67, -7], [-96, -4.5], [-126, -7], [-152, -5], [-170, -8]] },
   { id: 'tor', name: 'Bald Tor', h: TOR.h, skin: 'tor', rail: .3, poly: Array.from({ length: 18 }, (_, i) => [+(TOR.at[0] + Math.sin(i / 18 * 6.2832) * TOR.r).toFixed(2), +(TOR.at[1] + Math.cos(i / 18 * 6.2832) * TOR.r).toFixed(2)]) },
   // the far end of the aqueduct and the toll yard
-  { id: 'toll', h: 16, skin: 'quay', rail: 0, poly: [[127, -22], [148, -22], [148, -3], [127, -3]] },
+  { id: 'toll', h: 21, skin: 'quay', rail: .4, poly: [[128, -24], [150, -24], [150, -5], [128, -5]] },
 ];
 
 // ---------- ways that climb ----------
@@ -109,6 +114,7 @@ const stairs = [
   { id: 'hundredSteps', skin: 'lane', w: 5, pts: [[-140, -39, 18.5], [-140, -45, 21], [-139, -48, 21], [-136, -68, 30.6], [-136, -72, 30.9]] },
   // out of the gorge
   { id: 'crabTrail', kind: 'ramp', skin: 'shingle', w: 4.4, pts: [[113, 88, 1.2], [118, 82, 2.6], [131, 64, 11.2], [134, 60, 11.6]] },
+  { id: 'tollSteps', skin: 'lane', w: 5, pts: [[139, 6.4, 16], [139, -5, 21]] },
   { id: 'goatSteps', skin: 'lane', w: 4.5, pts: [[152, -36, 16], [152, -48, 21.5], [153, -51, 21.5], [156, -69, 30.4], [156, -74, 30.9]] },
   { id: 'torSteps', skin: 'lane', w: 4, pts: [[72, -121, 35], [72, -123.5, 35], [72, -140, 42], [72, -143, 42]] },
 ];
@@ -118,7 +124,8 @@ const roads = [
   { skin: 'dirt', w: 4.6, pts: [[-58, 92], [-84, 91.5], [-112, 93], [-150, 91]] },
   { skin: 'shingle', w: 5, pts: [[58, 90], [82, 89], [gorgeX(74), 74], [gorgeX(50), 50], [gorgeX(20), 20], [gorgeX(-10), -10], [gorgeX(-34), -34], [gorgeX(-60), -60], [gorgeX(-88), -88], [92, -98]] },
   { skin: 'shingle', w: 3.6, pts: [[gorgeX(80), 80], [113, 88]] },
-  { skin: 'dirt', w: 4, pts: [[134, 60], [136, 47], [142, 20], [140, -4], [140, -22], [152, -36]] },
+  { skin: 'dirt', w: 4, pts: [[134, 60], [136, 47], [142, 20], [139, 8]] },
+  { skin: 'dirt', w: 3.4, pts: [[142, 14], [156, 4], [156, -22], [152, -36]] },
   { skin: 'dirt', w: 3.4, pts: [[126, 47], [136, 47]] },
   { skin: 'heath', w: 5, pts: [[-34, -97], [-32, -113], [-52, -134], [-70, -146]] },
   { skin: 'heath', w: 4.4, pts: [[-136, -70], [-128, -92], [-90, -104], [-34, -108], [34, -108], [92, -98], [132, -92], [156, -74]] },
@@ -128,39 +135,31 @@ const roads = [
   { skin: 'heath', w: 3.4, pts: [[-128, -92], [-146, -128], [-138, -168]] },
 ];
 const bridges = [
-  { id: 'aqueduct', name: 'The Broken Aqueduct', a: [59, -12], b: [129, -12], ha: 21, hb: 16, w: 6.4, span: 14, thick: 1.1, rail: .9 },
+  { id: 'aqueduct', name: 'The Broken Aqueduct', a: [59, -12], b: [129.4, -12], ha: 21, hb: 21, w: 4.4, span: 11.7, piece: true, thick: 1.1, rail: .9 },
   { id: 'ropeBridge', name: 'Fishwife Bridge', a: [82, 47], b: [127, 47], ha: 8, hb: 12, w: 3.6, arch: -.6, thick: .35, rail: .9 },
 ];
 
 // ---------- houses ----------
-const plots = [];
-function row(id, z, d, [x0, x1], gaps, kinds, size = [7.2, 9.6]) {
-  let x = x0, n = 0; const spans = [[x0, x0], ...gaps, [x1, x1]].sort((a, b) => a[0] - b[0]);
-  for (let s = 1; s < spans.length; s++) {
-    x = spans[s - 1][1]; const end = spans[s][0], room = end - x, mean = (size[0] + size[1]) / 2, k = Math.floor(room / mean + .35); if (k < 1) continue;
-    const parts = Array.from({ length: k }, (_, i) => .85 + .3 * dice(id, s, i)), sum = parts.reduce((a, b) => a + b, 0), use = Math.min(room, k * size[1]); x += (room - use) / 2;
-    for (const p of parts) { const w = p / sum * use, kind = kinds[n % kinds.length]; plots.push({ id: `${id}.${++n}`, kind, x: +(x + w / 2).toFixed(2), z: +(z + (dice(id, n, 8) - .5) * .7).toFixed(2), yaw: 0, w: +(w - .35).toFixed(2), d }); x += w; }
-  }
-}
-row(1, 74.2, 6.6, [-59, 59], [[-49.2, -42.8], [-7.5, 8.5], [42, 48.2]], ['shop', 'house', 'house', 'shop', 'tall']);
-row(2, 44.6, 6.8, [-59, 59], [[-44.5, -37], [-22.5, -7.8], [31.8, 39.2]], ['shop', 'house', 'tall', 'shop', 'house', 'shop']);
-row(3, 26, 6, [-56, 59], [[-35.4, -28.8], [6.8, 20.6], [43.8, 50.2]], ['cottage', 'cottage', 'shop']);
-row(4, 9, 6.4, [-57, 59], [[-49.4, -42.6], [5.6, 20], [33.6, 40.4]], ['house', 'cottage', 'house', 'tall']);
+const ROOF = (roof, more = {}) => ({ c: { roof, ...more } });
+const plots = [
+  ...houseRow(1, 70, [-60, 60], [[-49, -43], [-7.4, 9.4], [42.4, 47.6]], ['house_a', 'house_c', 'shop_front', 'house_low', 'house_a', 'cafe']),
+  ...houseRow(2, 40.6, [-60, 60], [[-43.6, -37.4], [-21.6, -8.4], [32.6, 38.8]], ['shop_front', 'house_b', 'house_a', 'cafe', 'house_c', 'shop_front', 'house_a']),
+  ...houseRow(3, 22.4, [-58, 60], [[-34.8, -29.4], [7.4, 20], [44.4, 49.6]], ['house_low', 'shop_front', 'house_low', 'cafe']),
+  ...houseRow(4, 5.6, [-57, 60], [[-48.6, -43.4], [5.6, 20], [34.4, 39.6]], ['house_a', 'house_c', 'house_low', 'house_b', 'house_a']),
+];
 plots.push(
-  { id: 'fighters', kind: 'hall', name: 'guild', x: -30, z: -24, yaw: 0, w: 14, d: 8.6 }, { id: 'teahouse', kind: 'shop', x: 28, z: -25, yaw: 0, w: 9, d: 6.4 }, { id: 'glasshouse', kind: 'cottage', x: 43, z: -23, yaw: 0, w: 8.4, d: 6 }, { id: 'keeper', kind: 'cottage', x: -14.5, z: -25.4, yaw: 0, w: 7, d: 5.4 },
-  { id: 'palace', kind: 'palace', x: 0, z: -85.9, yaw: 0, w: 40, d: 11.4, origin: [0, -80] }, { id: 'bellTower', kind: 'tower', x: 0, z: -58, yaw: 0, w: 14, d: 14, r: 7.8, h: 27 }, { id: 'court.1', kind: 'hall', x: -38, z: -64, yaw: Math.PI / 2, w: 11, d: 8 }, { id: 'court.2', kind: 'hall', x: 38, z: -64, yaw: -Math.PI / 2, w: 11, d: 8 }, { id: 'courtHouse', kind: 'hall', x: 36.5, z: -39, yaw: -Math.PI / 2, w: 10, d: 8 },
-  { id: 'cloister.1', kind: 'house', x: -52.5, z: -61, yaw: 0, w: 8.4, d: 6.6 }, { id: 'walk.1', kind: 'house', x: 53.5, z: -61, yaw: 0, w: 8.6, d: 6.6 }, { id: 'walk.2', kind: 'cottage', x: 56.4, z: -39, yaw: -Math.PI / 2, w: 6, d: 4.6 },
-  { id: 'villa', kind: 'villa', x: -110, z: -33, yaw: 0, w: 20, d: 12 }, { id: 'villa.barn', kind: 'barn', x: -86, z: -40, yaw: .3, w: 10, d: 7 },
-  { id: 'farm.1', kind: 'house', x: -84, z: 70.5, yaw: 0, w: 8.6, d: 6.6 }, { id: 'farm.2', kind: 'barn', x: -138, z: 71.5, yaw: 0, w: 11, d: 7 }, { id: 'farm.3', kind: 'cottage', x: -92, z: 24, yaw: 0, w: 7.4, d: 6 }, { id: 'farm.4', kind: 'barn', x: -118, z: 22, yaw: -.2, w: 10, d: 7 }, { id: 'press', kind: 'hall', x: -94, z: 4, yaw: 0, w: 10, d: 7 },
-  { id: 'tollhouse', kind: 'house', x: 141, z: -16.5, yaw: 0, w: 8, d: 6.4 }, { id: 'eastFarm', kind: 'cottage', x: 156, z: 30, yaw: -.3, w: 8, d: 6 }, { id: 'smuggler', kind: 'cottage', x: 110, z: 66, yaw: -.5, w: 6, d: 5 },
-  { id: 'hut', kind: 'cottage', x: 40, z: -128, yaw: .2, w: 7, d: 5.6 }, { id: 'northHut', kind: 'cottage', x: -146, z: -178, yaw: .3, w: 7, d: 5.6 },
+  { id: 'fighters', piece: 'house_c', x: -30, z: -24, yaw: 0, s: 1.4, c: { roof: 'rosewine', shutter: 'moss' } }, { id: 'teahouse', piece: 'cafe', x: 28, z: -25, yaw: 0, s: 1.2 }, { id: 'glasshouse', piece: 'house_a', x: 43, z: -23, yaw: 0, s: 1.05 }, { id: 'keeper', piece: 'house_low', x: -14.5, z: -25.4, yaw: 0, s: 1.05, c: { roof: 'rosewine', shutter: 'plum' } },
+  { id: 'palace', kind: 'palace', x: 0, z: -85.9, yaw: 0, w: 40, d: 11.4, origin: [0, -80] }, { id: 'bellTower', kind: 'tower', x: 0, z: -58, yaw: 0, w: 14, d: 14, r: 7.8, h: 27 }, { id: 'court.1', piece: 'house_c', x: -38, z: -64, yaw: Math.PI / 2, s: 1.15, c: { stone: 'cream' } }, { id: 'court.2', piece: 'house_c', x: 38, z: -64, yaw: -Math.PI / 2, s: 1.15, c: { stone: 'cream' } }, { id: 'courtHouse', piece: 'house_a', x: 36.5, z: -39, yaw: -Math.PI / 2, s: 1.15, c: { stone: 'cream' } },
+  { id: 'cloister.1', piece: 'house_a', x: -52.5, z: -61, yaw: 0, s: 1.1 }, { id: 'walk.1', piece: 'house_b', x: 53.5, z: -61, yaw: 0, s: 1.05 }, { id: 'walk.2', piece: 'house_low', x: 56.4, z: -39, yaw: -Math.PI / 2, s: 1 },
+  { id: 'villa', piece: 'old_villa', x: -110, z: -33, yaw: 0, s: 1.3 }, { id: 'villa.barn', piece: 'house_low', x: -86, z: -40, yaw: .3, s: 1.35 },
+  { id: 'farm.1', piece: 'house_a', x: -84, z: 70.5, yaw: 0, s: 1.1 }, { id: 'farm.2', piece: 'house_low', x: -138, z: 71.5, yaw: 0, s: 1.4 }, { id: 'farm.3', piece: 'house_low', x: -92, z: 24, yaw: 0, s: 1.1 }, { id: 'farm.4', piece: 'house_low', x: -118, z: 22, yaw: -.2, s: 1.35 }, { id: 'press', piece: 'house_c', x: -94, z: 4, yaw: 0, s: 1.05 },
+  { id: 'tollhouse', piece: 'house_b', x: 141, z: -16.5, yaw: 0, s: 1.1 }, { id: 'eastFarm', piece: 'house_a', x: 156, z: 30, yaw: -.3, s: 1.05 }, { id: 'smuggler', piece: 'house_low', x: 110, z: 66, yaw: -.5, s: 1 },
+  { id: 'hut', piece: 'house_low', x: 40, z: -128, yaw: .2, s: 1.1 }, { id: 'northHut', piece: 'house_low', x: -146, z: -178, yaw: .3, s: 1.1 },
 );
-// market stalls: low, and never in the line between the camera and the street
-for (const [x, z] of [[8, 61], [15, 61.6], [22, 61], [29, 62], [48, 61], [-28, 61], [-35, 61.6], [-50, 61]]) plots.push({ id: `stall${x}`, kind: 'stall', x, z, yaw: 0, w: 3.6, d: 2.4, plain: true, h: 2.3 });
-for (const [x, z] of [[-48, 90], [-26, 90.5], [30, 90.5]]) plots.push({ id: `fish${x}`, kind: 'stall', x, z, yaw: 0, w: 3.8, d: 2.4, plain: true, h: 2.2 });
+for (const p of plots) if (p.piece) { const { size } = PIECES[p.piece], k = p.s || 1; p.kind ??= 'house'; p.w ??= +(size[0] * k).toFixed(2); p.d ??= +(size[2] * k).toFixed(2); p.h ??= +(size[1] * k).toFixed(2); p.blocks = [...blocksOf(p), ...(p.back ? [p.back] : [])]; }   // back = nobody squeezes in behind a row
 
 // ---------- rocks, trees, standing stones: solid round things (kind picks the stand-in shape) ----------
-const solids = [{ kind: 'fountain', x: 0, z: 54, r: 2.6 }, { kind: 'fountain', x: 24, z: -12, r: 3.2 }, { kind: 'fountain', x: -24, z: -8, r: 2.4 }];
+const solids = [];
 const ring = (n, [x, z], r, kind, size, turn = 0) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + turn; solids.push({ kind, x: +(x + Math.sin(a) * r).toFixed(2), z: +(z + Math.cos(a) * r).toFixed(2), r: size }); } };
 ring(9, SHEPHERD, 28.5, 'stone', .9, .35); ring(5, [22, -146], 6, 'stone', .8, .2); ring(4, [-112, -120], 5, 'stone', .7, .4);
 for (const [x, z] of [[-50, -6], [-41, -14], [14, -14], [36, -4], [48, -8], [52, 0], [-18, -16], [24, -60], [-55, -40], [-24, -60], [-18, -42], [18, -42], [-24, -70], [24, -70]]) solids.push({ kind: 'tree', x, z, r: .6 });
@@ -173,20 +172,20 @@ for (let i = 0; i < 170; i++) {
 
 // ---------- names: who is where, what can be found. at = where a hero stands. map = a mark on the map once seen ----------
 const spots = [
-  { id: 'boat', name: 'Old Wendell’s boat', at: [20.5, 117], map: 'anchor' }, { id: 'quay', name: 'Harbor Row', at: [6, 91] }, { id: 'brassLine', name: 'The brass line, step sixty-one', at: [-1, 69.4], map: 'star', small: true }, { id: 'fishMarket', name: 'The fish market', at: [-36, 101], map: 'drop' },
-  { id: 'monsterGuild', name: 'A door below the tide line', at: [-26, 79.6], map: 'skull' }, { id: 'marketSquare', name: 'Awning Market', at: [6, 57], map: 'chest' },
+  { id: 'boat', name: 'Old Wendell’s boat', at: [20.5, 117], map: 'anchor' }, { id: 'quay', name: 'Harbor Row', at: [6, 91] }, { id: 'brassLine', name: 'The brass line, step sixty-one', at: [-1, 69.4], map: 'star', small: true }, { id: 'fishMarket', name: 'The fish market', at: [-25, 101], map: 'drop' },
+  { id: 'monsterGuild', name: 'A door below the tide line', at: [-33.4, 88.6], map: 'skull' }, { id: 'marketSquare', name: 'Awning Market', at: [6, 57], map: 'chest' },
   { id: 'upperStreet', name: 'Upper Row', at: [-20, 34.5] }, { id: 'landing', name: 'The Lantern Steps', at: [13.7, 16.5], map: 'flame' }, { id: 'backStreet', name: 'Upper Row', at: [-20, 16] },
   { id: 'gardens', name: 'The Hanging Gardens', at: [-8, -3], map: 'flower' }, { id: 'fighters', name: 'The Fighters’ hall', at: [-30, -17], map: 'sword' }, { id: 'court', name: 'Bell Court', at: [0, -38], map: 'bell' }, { id: 'palace', name: 'The palace steps', at: [0, -69], map: 'shield' }, { id: 'tower', name: 'Under the great bell', at: [0, -47.6] },
   { id: 'villa', name: 'The empty villa', at: [-110, -24], map: 'star' }, { id: 'cave', name: 'The cellar under the villa', at: [-106, -1.8], map: 'drop', small: true }, { id: 'press', name: 'The old wine press', at: [-94, 9.6] },
   { id: 'deckWest', name: 'The aqueduct', at: [64, -12] }, { id: 'deck', name: 'On the aqueduct', at: [94, -12], map: 'arrow' }, { id: 'under', name: 'Under the aqueduct', at: [gorgeX(-12), -12], under: true }, { id: 'ropeMiddle', name: 'Fishwife Bridge', at: [104, 47] }, { id: 'ropeUnder', name: 'Under Fishwife Bridge', at: [gorgeX(47), 47], under: true },
-  { id: 'toll', name: 'The toll yard', at: [136, -9] }, { id: 'eastRim', name: 'The east rim', at: [146, 18] }, { id: 'gorge', name: 'The gorge', at: [gorgeX(60), 60] }, { id: 'weepingSlope', name: 'The Weeping Slope', at: [gorgeX(-60), -60] },
+  { id: 'toll', name: 'The toll yard', at: [139, -9] }, { id: 'eastRim', name: 'The east rim', at: [146, 18] }, { id: 'gorge', name: 'The gorge', at: [gorgeX(60), 60] }, { id: 'weepingSlope', name: 'The Weeping Slope', at: [gorgeX(-60), -60] },
   { id: 'moorGate', name: 'The Moor Gate', at: [-34, -99], map: 'arrow' }, { id: 'moor', name: 'Redmoon Moor', at: [-31, -114] }, { id: 'tarn', name: 'Lantern Tarn', at: [104, -101], map: 'drop' }, { id: 'tor', name: 'Bald Tor', at: [72, -154], map: 'star' }, { id: 'stones', name: 'The Five Aunts', at: [22, -146], map: 'star', small: true },
   { id: 'vinegar', name: 'A cellar yard', at: [-150, 24] }, { id: 'longlegs', name: 'The wide bend', at: [104, 30] }, { id: 'shepherd', name: 'The quiet pasture', at: [-70, -134] },
 ];
 const secrets = [
   { id: 'breakwaterEnd', at: [58.5, 118], hint: 'the end of the breakwater' }, { id: 'ledgeEnd', at: [80, 57], hint: 'the ledge outside the market gate' }, { id: 'cove', at: [-160, 93], hint: 'the far end of the beach' },
-  { id: 'villaBack', at: [-118, -45], hint: 'behind the empty villa' }, { id: 'vineCorner', at: [-166, -2], hint: 'the last row of vines' }, { id: 'aqueductFoot', at: [gorgeX(-24) + 9, -24], hint: 'by the feet of the aqueduct' }, { id: 'rimEnd', at: [166, 70], hint: 'where the east rim runs out' },
-  { id: 'choirCorner', at: [30, -94], hint: 'behind the palace' }, { id: 'northWest', at: [-160, -186], hint: 'the corner of the moor nobody mows' }, { id: 'northEast', at: [160, -180], hint: 'past the last cairn' }, { id: 'tarnShore', at: [122, -120], hint: 'the far shore of the tarn' }, { id: 'pierUnder', at: [-58, 80], hint: 'the last house on Harbor Row' },
+  { id: 'villaBack', at: [-118, -46], hint: 'behind the empty villa' }, { id: 'vineCorner', at: [-166, -2], hint: 'the last row of vines' }, { id: 'aqueductFoot', at: [gorgeX(-24) + 9, -24], hint: 'by the feet of the aqueduct' }, { id: 'rimEnd', at: [166, 70], hint: 'where the east rim runs out' },
+  { id: 'choirCorner', at: [30, -94], hint: 'behind the palace' }, { id: 'northWest', at: [-160, -186], hint: 'the corner of the moor nobody mows' }, { id: 'northEast', at: [160, -180], hint: 'past the last cairn' }, { id: 'tarnShore', at: [122, -120], hint: 'the far shore of the tarn' }, { id: 'pierUnder', at: [-58.5, 82], hint: 'the last house on Harbor Row' },
 ];
 
 // ---------- enemies: only outside the city ----------
@@ -198,21 +197,30 @@ const camps = [
   { id: 'moor5', at: [128, -156], foes: ['frostTitan', 'skeleton', 'skeleton', 'archer'] }, { id: 'moor6', at: [-136, -140], foes: ['frostTitan', 'archer', 'archer', 'skeleton'] }, { id: 'moor7', name: 'The north cairns', at: [30, -182], foes: ['frostTitan', 'frostTitan', 'skeleton', 'archer'], chief: true }, { id: 'moor8', at: [-24, -176], foes: ['crab', 'frostTitan', 'archer'] },
 ];
 
+// ---------- everything else that stands on the land (redmoonDress.js), what of it is in the way, and where its lamps throw light ----------
+const rope = redRope(STREET.slice(1, -1));
+solids.push({ kind: 'none', x: 23, z: -52.4, w: 13.4, d: 1, yaw: 0 });          // the carved wall
+const placed = dress({ rope, plots, stairs, terraces, solids, bridges, camps, spots, secrets, skins: SKINS });
+solids.push(...placed.flatMap(p => p.ghost ? [] : blocksOf(p).map(b => ({ ...b, kind: 'none' }))));
+const lights = placed.flatMap(lightsOf);
+// lanterns of one piece that hang close together make one pool on the ground, not five on top of each other
+const pools = []; for (const l of lights) { if (l.r <= 1.5) continue; const p = pools.find(q => q.of === l.of && Math.hypot(q.x - l.x, q.z - l.z) < 5); if (p) { p.n++; p.x += (l.x - p.x) / p.n; p.z += (l.z - p.z) / p.n; p.r = Math.max(p.r, l.r); } else pools.push({ ...l, n: 1 }); }
+
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const REDMOON = {
   id: 'redmoon', name: 'Redmoon Coast', start: [20.5, 114], bounds: [-195, -225, 195, 135], mapSize: 200, step: .5, lattice: 1.5,
-  sea: 0, water: -.12, wild, moon: [.34, .74, .6], farFog: .0016, bossGround: SHEPHERD, bellTop: [0, 62, -58],
-  outline: [[-172, 97], [-60, 98.5], [-42, 98], [-42, 111], [-30, 111], [-30, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
-  coast: [[-195, 99], [-60, 98], [-42, 98], [-42, 110], [-30, 110], [-30, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
+  sea: 0, water: -.12, wild, moon: [.34, .74, .6], farFog: .0016, bossGround: SHEPHERD, bellTop: [-.2, 58.7, -44.85],
+  outline: [[-172, 97], [-60, 98.5], [-31, 98], [-31, 111], [-19, 111], [-19, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
+  coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
   tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
-  terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps,
+  dress: placed, lights, rope, carving: { x: 23, z: -52.4, w: 13, h: 3.1 },
+  terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps, rooms: SPACES,
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses: [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }],
   inlays: [
-    { x: 0, z: 54, r: 6.4, points: 12, colors: ['#d79f6f', '#a85a52', '#ffe3ae', '#c25f52'] }, { x: 0, z: -41, r: 9, points: 16, colors: ['#ecd0a4', '#a8504f', '#fff1cf', '#d98a5a'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#d9b48c', '#4f9a8a', '#ffe9bd', '#e07a9a'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#d9b48c', '#8a6aa8', '#ffe9bd', '#e0a05a'] },
-    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8d7596', '#5f4f80', '#c9a5b8', '#a687ac'] }, { x: 0, z: 88, r: 5, points: 10, colors: ['#c7a07c', '#4f8f8a', '#ffe3ae', '#d9805a'] },
+    { x: 2, z: 54, r: 6.4, points: 12, colors: ['#a08289', '#5a3c62', '#d2b2a4', '#a85a60'] }, { x: 0, z: -41, r: 7.6, points: 16, colors: ['#a88a90', '#5f3f66', '#dcbfae', '#b8665c'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#a88f92', '#3f7480', '#dcc4b2', '#b8708c'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#a88f92', '#5f4c86', '#dcc4b2', '#b88a62'] },
+    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8d7596', '#5f4f80', '#c9a5b8', '#a687ac'] }, { x: 1, z: 91.6, r: 3.6, points: 10, colors: ['#9c8088', '#3f6a78', '#cfb0a2', '#a86458'] },
   ],
-  lines: [{ id: 'brassLine', a: [-5.5, 69.1], b: [3.5, 69.1], w: .34, color: '#e0a030', light: '#fff0b0' }],   // step sixty-one: how high the water came
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
   overlooks: [
     { id: 'court', name: 'The bay from Bell Court', at: [-22, -31.2], r: 2.6, eye: [2.2, 6, -7.5], to: [18, 2, 190] },
@@ -220,9 +228,8 @@ export const REDMOON = {
     { id: 'tor', name: 'All of it, from Bald Tor', at: [72, -148], r: 2.8, eye: [1.5, 5, -7], to: [-16, 12, 120] },
   ],
   lamps: [
-    ...plots.filter(p => !p.yaw && p.kind !== 'stall' && p.kind !== 'tower' && p.kind !== 'palace').map(p => [p.x, p.z + p.d / 2 + 1, 5]), ...plots.filter(p => p.kind === 'stall').map(p => [p.x, p.z + 1.6, 4]),
-    ...[[-10, -49], [10, -49], [30, -57], [-30, -57], [-24, -41], [24, -31], [-8, -32], [8, -32], [-9, -69], [9, -69], [-15, -75], [15, -75]].map(([x, z]) => [x, z, 6]), ...STREET.flatMap(([x, z], i) => i && i < STREET.length - 1 ? [[x - 4, z, 4.5], [x + 4, z, 4.5]] : []),
-    [18, 100, 5], [23, 109, 5], [18, 117, 5], [-36, 104, 5], [60, 117, 5], [-52, 92, 6], [52, 92, 6], [12, 92, 6], [-14, 92, 6],
+    ...pools.map(l => [l.x, l.z + .4, Math.min(6.5, l.r * 1.05), l.color]),
+    [0, -46, 6], [-9, -69, 6], [9, -69, 6], [52, 92, 5], [23, 109, 5], [18, 117, 5],
   ],
   shore: (x, z) => z < 76 || (Math.abs(x) < 59 && z < 97) ? 9 : wild(x, z), 
   paintAt: (x, z) => z < -150 + 14 * Math.sin(x * .05) ? 'high' : z < -60 ? 'moor' : x < -30 ? (z > 80 ? 'coast' : 'vines') : x > 30 ? (Math.abs(x - gorgeX(z)) < gorgeWide(z) + 4 ? 'gorge' : z > 82 ? 'coast' : 'rim') : 'coast',
@@ -233,5 +240,10 @@ export const REDMOON = {
     { id: 'terraces', name: 'The Terraces', level: [16, 24], poly: box(-200, -60, -60, 140) }, { id: 'gorge', name: 'The Broken Aqueduct', level: [20, 30], poly: box(60, -60, 200, 140) },
     { id: 'moor', name: 'Redmoon Moor', level: [28, 40], poly: box(-200, -230, 200, -60) },
   ],
+  // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds
+  cover: {
+    coast: { thick: .8, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .8, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .85, size: .85, kinds: [4, 0, 6, 1, 3] }, gorge: { thick: .85, size: .85, kinds: [2, 0, 7, 5, 6] },
+    moor: { thick: 1, size: .95, kinds: [1, 1, 0, 4, 2] }, high: { thick: 1, size: 1, kinds: [1, 4, 1, 6] }, garden: { thick: .7, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .8, size: .72, kinds: [0, 5, 3, 4] },
+  },
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [14, 24], stones: 1, potions: 1 } },
 };

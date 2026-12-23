@@ -1,116 +1,163 @@
-// HATS, TOOLS AND OTHER THINGS PEOPLE CARRY: small shapes made in code, one mesh each (colors in the corners, toon light, an ink line).
-//   PIECES[name](colors) -> [{on:'head'|'chest'|'hips'|'handR'|'handL'|'ground', mesh}]    who wears what: js/data/people/redmoonDress.js
-// Sizes are for a grown-up of 1.85 m who looks toward +z, +y up; x below 0 is their right side. A piece starts at the bone it hangs on:
-// head = the bottom of the skull (the crown is .27 higher), chest = between the shoulder blades, hips = the belt, hand = the palm.
+// Draws everything that stands on a land (land.dress) in two draw calls, however many houses there are: one for all solid things, one
+// for all leaves and flowers. Every piece of the kit is loaded once and packed into two big buffers (three.js BatchedMesh); every copy is
+// only a place, a size and a row of colors. Copies outside the picture, and small ones far away, are skipped before anything is drawn.
+//   all pictures     -> the layers of one texture array
+//   material colors  -> roof, cloth, shutter, stone and flower colors per copy, in a little picture of their own (8 dots per copy)
+//   moving parts     -> their own copies (one per node), moved by the model's own clip only while the hero is near
+// Looks of the surfaces: js/land/dressPaint.js.
 import * as THREE from 'three';
-import {outline,toonOf} from '../core.js';
+import { loadModel } from '../kit/stairwater.js';
+import { PIECES } from '../data/land/redmoonPieces.js';
+import { solidPaint, leafPaint } from './dressPaint.js';
 
-const BASE={
-  ball:new THREE.IcosahedronGeometry(1,2),rod:new THREE.CylinderGeometry(1,1,1,14),cone:new THREE.CylinderGeometry(.12,1,1,14),cup:new THREE.CylinderGeometry(1,.72,1,14,1,false),
-  box:new THREE.BoxGeometry(1,1,1),ring:new THREE.TorusGeometry(1,.16,7,22),thin:new THREE.TorusGeometry(1,.09,6,22),half:new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),
-  arc:new THREE.TorusGeometry(1,.1,6,14,Math.PI),
-  wrap:new THREE.CylinderGeometry(1,1.12,1,14,3,true,-1.05,2.1),       // a piece of cloth laid around the front
-};
-const paint=toonOf(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide}));
-const glows=new Map();
-// put(shape, color, [x,y,z], [w,h,d] or number, [rx,ry,rz])   line(color, [[x,y,z],...], thickness)   '+#hex' = a light
-export function sculpt(draw,{ink=.012}={}){
-  const P=[],N=[],C=[],lit=[],m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3(),c=new THREE.Color(),s=new THREE.Vector3();
-  function add(shape,color,at,size,quat){
-    const g=BASE[shape].index?BASE[shape].toNonIndexed():BASE[shape],a=g.attributes.position,b=g.attributes.normal,light=color[0]==='+';
-    const w=Array.isArray(size)?size:[size,size,size];m.compose(v.fromArray(at),quat,s.fromArray(w));nm.getNormalMatrix(m);c.set(light?color.slice(1):color);
-    const out=light?(lit.push({color:color.slice(1),P:[]}),lit.at(-1).P):P;
-    for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);const y=v.y;v.applyMatrix4(m);out.push(v.x,v.y,v.z);if(light)continue;
-      n.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();N.push(n.x,n.y,n.z);const k=.82+.18*Math.min(1,Math.max(0,y*.5+.5));C.push(c.r*k,c.g*k,c.b*k);}
+const SLOTS = { roof: 1, cloth: 2, shutter: 3, stone: 4 }, ROW = 8;
+const isLeaf = n => n === 'leaf' || n === 'flower';
+const NEAR = 46;                                                   // meters: closer than this, clips play
+
+export function createDress({ land, H, root, renderer, small = false }) {
+  const S = small ? 512 : 1024, state = { ready: false, failed: null, bytes: 0, copies: 0 };
+  const layers = [], layerOf = new Map();                          // picture -> layer
+  const layer = tex => { if (!tex) return 0; const img = tex.image, k = tex.name || img?.src || tex.source.uuid, key = k + img.width; if (!layerOf.has(key)) { layerOf.set(key, layers.length); layers.push(img); } return layerOf.get(key); };
+  const M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
+
+  // ---------- one model file -> packed parts ----------
+  function pack(id, gltf) {
+    const scene = gltf.scene; scene.updateMatrixWorld(true);
+    const moving = new Set(); for (const clip of gltf.animations) for (const t of clip.tracks) moving.add(t.name.split('.')[0]);
+    const base = {}, groups = new Map([['', { solid: [], leaf: [] }]]);
+    scene.traverse(o => {
+      if (!o.isMesh) return;
+      let node = o; while (node && !moving.has(node.name)) node = node.parent;            // the moving thing this belongs to, if any
+      const key = node ? node.name : ''; if (!groups.has(key)) groups.set(key, { solid: [], leaf: [], node });
+      const m = o.material, name = m.name; if (SLOTS[name]) base[SLOTS[name]] = m.color.clone();
+      groups.get(key)[isLeaf(name) ? 'leaf' : 'solid'].push({ o, m, name, local: node ? M.copy(node.matrixWorld).invert().multiply(o.matrixWorld).clone() : o.matrixWorld.clone() });
+    });
+    const parts = []; for (const [node, g] of groups) for (const kind of ['solid', 'leaf']) if (g[kind].length) parts.push({ id, node, kind, geo: merge(g[kind]) });
+    return { id, parts, base, clips: gltf.animations, scene: moving.size ? scene : null };
   }
-  const put=(shape,color,at,size,turn=[0,0,0])=>add(shape,color,at,size,q.setFromEuler(e.set(...turn,'YXZ')));
-  const UP=new THREE.Vector3(0,1,0),d=new THREE.Vector3();
-  const line=(color,pts,r,ends=true)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const l=d.length();add('rod',color,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],[r,l,r],q.setFromUnitVectors(UP,d.normalize()));if(ends)add('ball',color,b,r,q.identity());}};
-  draw(put,line);
-  const root=new THREE.Group(),g=new THREE.BufferGeometry();
-  if(P.length){g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
-    const o=new THREE.Mesh(g,paint);o.castShadow=true;root.add(o);if(ink)outline(root,ink);}
-  for(const l of lit){const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.Float32BufferAttribute(l.P,3));if(!glows.has(l.color))glows.set(l.color,new THREE.MeshBasicMaterial({color:new THREE.Color(l.color).multiplyScalar(1.7),toneMapped:false}));
-    const o=new THREE.Mesh(h,glows.get(l.color));o.userData.painted=true;root.add(o);}
-  root.traverse(o=>{o.userData.painted=true;});
-  return root;
-}
-const WOOD='#7a4d30',DARK='#4a2d22',BRASS='#e0a530',IRON='#7d8794',PAPER='#f4ead2';
-const spin=(n,f)=>{for(let i=0;i<n;i++)f(i/n*Math.PI*2,i);};
-const on=(bone,draw,o)=>({on:bone,mesh:sculpt(draw,o)}),face=(draw,o)=>({on:'head',face:true,mesh:sculpt(draw,o)});
-// a small lantern, used by several
-const lantern=(put,x,y,z,s=1)=>{put('rod',DARK,[x,y-.075*s,z],[.05*s,.02*s,.05*s]);put('rod','+#ffc45c',[x,y,z],[.04*s,.11*s,.04*s]);put('cone','#1f7f86',[x,y+.085*s,z],[.07*s,.07*s,.07*s]);put('thin',BRASS,[x,y+.135*s,z],.022*s);spin(4,a=>put('rod',DARK,[x+Math.sin(a)*.044*s,y,z+Math.cos(a)*.044*s],[.006*s,.14*s,.006*s]));};
+  function merge(list) {
+    let nv = 0, ni = 0; for (const { o } of list) { nv += o.geometry.attributes.position.count; ni += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), col = new Uint8Array(nv * 4), kind = new Uint8Array(nv * 4), idx = new Uint32Array(ni); let a = 0, b = 0;
+    for (const { o, m, name, local } of list) {
+      const g = o.geometry, P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv, C = g.attributes.color, n = P.count, glow = name.startsWith('glow');
+      const map = layer(glow ? m.emissiveMap || m.map : m.map), slot = SLOTS[name] || 0; c.copy(slot || glow || isLeaf(name) ? c.set('#fff') : m.color); N.getNormalMatrix(local);
+      const what = glow ? 1 : name === 'wet' ? 2 : name === 'flower' ? 3 : name === 'cloth' ? 4 : 0, q = x => Math.max(0, Math.min(255, Math.round(x * 255)));
+      for (let i = 0; i < n; i++) {
+        const k = a + i; v.fromBufferAttribute(P, i).applyMatrix4(local).toArray(pos, k * 3); v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); nor.set([v.x * 127, v.y * 127, v.z * 127, 0], k * 4);
+        uv[k * 2] = U ? U.getX(i) : 0; uv[k * 2 + 1] = U ? U.getY(i) : 0; col.set(C ? [q(C.getX(i) * c.r), q(C.getY(i) * c.g), q(C.getZ(i) * c.b), C.itemSize > 3 ? q(C.getW(i)) : 0] : [q(c.r), q(c.g), q(c.b), 0], k * 4); kind.set([map, slot, what, 0], k * 4);
+      }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx[b + i] = g.index.getX(i) + a; else for (let i = 0; i < n; i++) idx[b + i] = a + i;
+      b += g.index ? g.index.count : n; a += n;
+    }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); G.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    G.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); G.setAttribute('kind', new THREE.BufferAttribute(kind, 4)); G.setIndex(new THREE.BufferAttribute(idx, 1)); G.computeBoundingSphere(); return coarser(G, [.16, .42]);
+  }
+  // Coarser versions of a shape that use the same corners: all corners inside one small cube become one, triangles that vanish are left out.
+  // [shape as it is, for the middle distance, for shadows and the far hillside]. Only the list of triangles grows, not the corners.
+  function coarser(G, cells) {
+    const P = G.attributes.position, main = G.index.array, lists = [main];
+    for (const cell of cells) {
+      const first = new Map(), to = new Uint32Array(P.count), out = [], had = new Set();
+      for (let i = 0; i < P.count; i++) { const k = (Math.round(P.getX(i) / cell) + 512) * 1048576 + (Math.round(P.getY(i) / cell) + 512) * 1024 + Math.round(P.getZ(i) / cell) + 512; const f = first.get(k); if (f === undefined) { first.set(k, i); to[i] = i; } else to[i] = f; }
+      for (let i = 0; i < main.length; i += 3) { const a = to[main[i]], b = to[main[i + 1]], c = to[main[i + 2]]; if (a === b || b === c || a === c) continue; const k = Math.min(a, b, c) * 4e10 + (a + b + c - Math.min(a, b, c) - Math.max(a, b, c)) * 2e5 + Math.max(a, b, c); if (had.has(k)) continue; had.add(k); out.push(a, b, c); }
+      lists.push(out.length && out.length < lists.at(-1).length * .8 ? out : lists.at(-1));
+    }
+    const ranges = [], all = []; for (const l of lists) { const at = lists.indexOf(l); if (ranges[at]) { ranges.push(ranges[at]); continue; } ranges.push([all.length, l.length]); for (const v of l) all.push(v); }
+    G.setIndex(new THREE.BufferAttribute(new Uint32Array(all), 1)); G.userData.ranges = ranges; return G;
+  }
+  // all pictures, one size, one texture
+  function pictures() {
+    const data = new Uint8Array(S * S * 4 * layers.length), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true });
+    layers.forEach((img, i) => { g.clearRect(0, 0, S, S); g.drawImage(img, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, i * S * S * 4); });
+    const t = new THREE.DataArrayTexture(data, S, S, layers.length); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
 
-export const PIECES={
-  // ---------- on the head ----------
-  strawHat:(c='#d9b35c',b='#7a3b2a')=>[on('head',(put,line)=>{put('rod',c,[0,.205,-.01],[.31,.018,.33],[-.06,0,0]);put('thin',c,[0,.2,-.01],[.31,.33,.31],[Math.PI/2-.06,0,0]);put('half',c,[0,.205,-.015],[.165,.15,.175]);put('rod',b,[0,.235,-.015],[.168,.045,.178]);spin(9,a=>line('#fff1c4',[[Math.sin(a)*.18,.216,Math.cos(a)*.19],[Math.sin(a)*.285,.212,Math.cos(a)*.305]],.004,false));})],
-  topHat:(c='#2a3f8a',b=BRASS)=>[on('head',put=>{put('rod',c,[0,.21,-.01],[.22,.02,.24]);put('rod',c,[0,.36,-.02],[.145,.3,.155],[-.05,0,0]);put('rod',b,[0,.25,-.012],[.15,.05,.16]);put('ball',b,[.11,.27,.1],.03);})],
-  tricorn:(c='#7a1f2e',b=BRASS)=>[on('head',(put,line)=>{put('half',c,[0,.2,-.01],[.17,.13,.18]);spin(3,a=>{const x=Math.sin(a+Math.PI),z=Math.cos(a+Math.PI);put('box',c,[x*.17,.25,z*.17-.01],[.36,.12,.025],[-.35,a+Math.PI,0]);});spin(3,a=>{const p=k=>[Math.sin(a+k)*.31,.27,Math.cos(a+k)*.31-.01];line(b,[p(0),p(Math.PI/3*1).map((v,i)=>i===1?.315:v*.62),p(Math.PI/3*2)],.011);});put('ball','#fff4d6',[-.19,.3,.12],[.03,.09,.03],[0,0,.5]);})],
-  cap:(c='#23606b')=>[on('head',put=>{put('half',c,[0,.165,-.02],[.182,.125,.195]);put('ball',c,[0,.21,.02],[.175,.06,.185]);put('half',c,[0,.18,.13],[.13,.03,.12],[.15,0,0]);put('ball',c,[0,.285,-.01],.022);})],
-  knitCap:(c='#39465a')=>[on('head',put=>{put('half',c,[0,.15,-.02],[.182,.18,.19]);put('ring',c,[0,.165,-.02],[.165,.175,.22],[Math.PI/2,0,0]);spin(12,a=>put('rod',c,[Math.sin(a)*.178,.165,Math.cos(a)*.188-.02],[.016,.07,.016]));put('ball','#e8e2d2',[0,.345,-.02],.042);})],
-  headscarf:(c='#d9a827')=>[on('head',put=>{put('half',c,[0,.09,-.02],[.186,.225,.2],[-.16,0,0]);put('thin',c,[0,.15,-.0],[.176,.19,.22],[Math.PI/2-.2,0,0]);put('ball',c,[0,.05,-.2],[.045,.04,.045]);for(const s of [-1,1])put('cone',c,[s*.035,-.02,-.225],[.045,.13,.025],[.2,0,-s*.35]);})],
-  hood:(c='#241d2b')=>[on('head',put=>{put('half',c,[0,.09,-.045],[.215,.235,.215],[-.12,0,0]);put('ring',c,[0,.13,.05],[.175,.19,.3],[-.1,0,0]);put('ball',c,[0,.0,-.08],[.23,.14,.17]);})],
-  circlet:(c=BRASS)=>[on('head',put=>{put('thin',c,[0,.19,-.005],[.172,.182,.25],[Math.PI/2-.1,0,0]);for(const [x,h] of [[0,.11],[-.075,.075],[.075,.075]])put('cone',c,[x,.21+h/2,.165-Math.abs(x)*.35],[.022,h,.014]);put('ball','+#ff7a5c',[0,.225,.185],.02);})],
-  goggles:(c='#c98a3a')=>[face(put=>{put('thin',DARK,[0,.2,-.01],[.172,.182,.3],[Math.PI/2-.12,0,0]);for(const x of [-.06,.06]){put('rod',c,[x,.215,.165],[.05,.045,.05],[Math.PI/2-.35,0,0]);put('rod','#8fe6de',[x,.222,.187],[.038,.012,.038],[Math.PI/2-.35,0,0]);}})],
-  glasses:(c='#2a2622')=>[face((put,line)=>{for(const x of [-.052,.052]){put('thin',c,[x,.115,.175],[.042,.042,.05]);}line(c,[[-.012,.118,.18],[.012,.118,.18]],.006);for(const s of [-1,1])line(c,[[s*.094,.12,.17],[s*.145,.125,.03]],.006);},{ink:.004})],
-  crabGlasses:()=>[{on:'eyes',mesh:sculpt((put,line)=>{for(const x of [-.17,.17])put('thin',BRASS,[x,.02,.2],[.15,.15,.16]);line(BRASS,[[-.03,.04,.21],[.03,.04,.21]],.018);},{ink:.01})}],
-  beard:(c='#d9dcdd')=>[face(put=>{put('ball',c,[0,-.01,.12],[.1,.085,.07]);put('cone',c,[0,-.085,.135],[.085,.15,.055],[Math.PI-.12,0,0]);for(const s of [-1,1]){put('ball',c,[s*.085,.035,.085],[.045,.075,.055]);put('ball',c,[s*.04,.045,.172],[.045,.018,.022],[0,0,-s*.3]);}},{ink:.008})],
-  moustache:(c='#2b211c')=>[face(put=>{for(const s of [-1,1]){put('ball',c,[s*.035,.048,.178],[.042,.02,.022],[0,0,-s*.25]);put('ball',c,[s*.078,.05,.162],[.026,.012,.014],[0,0,s*.6]);}},{ink:.006})],
-  bun:(c='#8a5a3a')=>[on('head',put=>{put('ball',c,[0,.285,-.09],[.085,.075,.085]);put('ring',c,[0,.245,-.075],[.07,.075,.12],[Math.PI/2-.4,0,0]);put('rod',WOOD,[0,.3,-.09],[.008,.24,.008],[0,0,1.2]);})],
-  // ---------- on the body ----------
-  scarf:(c='#d9a827')=>[on('chest',put=>{put('ring',c,[0,.2,.02],[.135,.14,.42],[Math.PI/2-.15,0,0]);put('box',c,[.075,.03,.185],[.075,.3,.03],[-.12,0,.1]);put('box','#fff3dc',[.09,-.1,.2],[.077,.03,.032],[-.12,0,.1]);})],
-  bowTie:(c='#7a2f3c')=>[on('chest',put=>{for(const s of [-1,1])put('cone',c,[s*.05,.155,.185],[.04,.07,.022],[0,0,s*Math.PI/2]);put('ball',c,[0,.155,.19],.02);},{ink:.006})],
-  badge:(c='#f2d64a')=>[on('chest',put=>{put('rod',c,[.1,.07,.185],[.05,.018,.05],[Math.PI/2,0,0]);put('ball','#6b8f2e',[.115,.115,.188],[.022,.01,.008],[0,0,.5]);},{ink:.006})],
-  shawl:(c='#7a4a68')=>[on('chest',(put,line)=>{put('half',c,[0,-.06,-.01],[.29,.28,.215]);put('ball',c,[0,.15,.0],[.17,.07,.15]);spin(16,a=>line(c,[[Math.sin(a)*.285,-.06,Math.cos(a)*.21-.01],[Math.sin(a)*.3,-.13,Math.cos(a)*.225-.01]],.011));put('ball',BRASS,[0,.1,.17],.026);})],
-  cardigan:(c='#d98fa6',b='#fff1e0')=>[on('chest',(put,line)=>{put('rod',c,[0,-.1,0],[.205,.42,.15]);put('half',c,[0,.09,0],[.24,.12,.165]);for(const s of [-1,1])put('ball',c,[s*.2,.08,0],[.085,.09,.09]);line(b,[[0,.16,.155],[0,-.3,.155]],.012);for(let i=0;i<4;i++)put('ball',b,[.035,.08-i*.11,.158],.017);put('ring',c,[0,-.3,0],[.19,.14,.2],[Math.PI/2,0,0]);})],
-  apron:(c='#f3e9d8')=>[on('hips',(put,line)=>{put('wrap',c,[0,-.14,.0],[.205,.4,.2]);put('ring',c,[0,.06,0],[.2,.18,.2],[Math.PI/2,0,0]);put('ball',c,[0,.06,-.19],[.07,.045,.03]);put('box','#ffffff',[.07,-.1,.222],[.12,.09,.012],[-.05,.3,0]);}),on('chest',(put,line)=>{put('wrap',c,[0,-.1,.0],[.17,.26,.185]);for(const s of [-1,1])line(c,[[s*.1,.02,.17],[s*.1,.17,.06],[s*.09,.17,-.08]],.014);})],
-  sash:(c='#a3202c')=>[on('hips',(put,line)=>{put('ring',c,[0,.05,0],[.2,.175,.34],[Math.PI/2,0,0]);put('box',c,[-.15,-.12,.08],[.085,.32,.03],[.05,-.5,.08]);put('box',BRASS,[-.155,-.27,.09],[.09,.025,.034],[.05,-.5,.08]);}),on('chest',(put,line)=>line(c,[[.2,.13,.02],[.09,-.02,.185],[-.07,-.2,.185],[-.2,-.34,.06]],.036))],
-  // ---------- in the hands ----------
-  fishingRod:()=>[on('handR',(put,line)=>{line(WOOD,[[0,-.25,-.12],[0,.15,.1],[0,.75,.5],[0,1.25,1.05],[0,1.42,1.45]],.014);put('rod',BRASS,[.03,-.02,.02],[.045,.03,.045],[0,0,Math.PI/2]);line('#f4fffd',[[0,1.42,1.45],[0,.6,1.75],[0,-.75,1.8]],.004,false);put('ball','#e0486a',[0,-.75,1.8],.035);},{ink:.007})],
-  halberd:()=>[on('handR',(put,line)=>{line(DARK,[[0,-.95,.02],[0,1.2,.02]],.021);put('cone',IRON,[0,1.35,.02],[.045,.32,.02]);put('box',IRON,[0,1.12,.13],[.018,.2,.2],[.35,0,0]);put('ball','#a3202c',[0,1.02,.02],[.05,.07,.05]);})],
-  bellStaff:()=>[on('handR',(put,line)=>{line('#5a1626',[[0,-.95,.02],[0,.82,.02]],.02);put('thin',BRASS,[0,.98,.02],.13);put('half',BRASS,[0,.94,.02],[.06,.09,.06]);put('ball','#fff1c4',[0,.93,.02],.02);})],
-  crook:()=>[on('handR',(put,line)=>line(WOOD,[[0,-.8,.02],[0,.72,.02],[0,.88,.06],[0,.95,.17],[0,.88,.28],[0,.77,.27]],.02))],
-  cane:()=>[on('handR',(put,line)=>line(WOOD,[[0,-.8,.05],[0,.03,.02],[0,.07,-.04]],.018))],
-  broom:()=>[on('handR',(put,line)=>{line(WOOD,[[0,.75,-.08],[0,-.62,.16]],.017);put('cone','#d9b35c',[0,-.76,.19],[.12,.3,.07],[-.17,0,0]);put('ring','#a3202c',[0,-.65,.165],[.05,.05,.1],[Math.PI/2-.17,0,0]);})],
-  axe:()=>[on('handR',(put,line)=>{line(WOOD,[[0,-.35,.12],[0,.42,-.06]],.02);put('box',IRON,[0,.38,.05],[.03,.13,.17],[.25,0,0]);put('box','#dfe6ee',[0,.4,.15],[.02,.19,.05],[.25,0,0]);})],
-  hammer:()=>[on('handR',(put,line)=>{line(WOOD,[[0,-.12,.06],[0,.3,-.04]],.018);put('box',IRON,[0,.33,-.04],[.09,.09,.18],[.2,0,0]);})],
-  ladle:()=>[on('handR',(put,line)=>{line('#c8d6ec',[[0,-.1,.08],[0,.42,-.02]],.014);put('ball','#c8d6ec',[0,.47,.03],[.085,.055,.085],[.4,0,0]);put('ball','#e2683f',[0,.495,.04],[.065,.02,.065],[.4,0,0]);})],
-  lampPole:()=>[on('handR',(put,line)=>{line(DARK,[[0,-.85,.02],[0,1.15,.02]],.015);line(BRASS,[[0,1.15,.02],[0,1.27,.06],[0,1.23,.15]],.012);put('ball','+#ffb648',[0,1.2,.16],[.024,.045,.024]);},{ink:.007})],
-  duelSword:()=>[on('handR',(put,line)=>{line('#dfe6ee',[[0,-.03,.05],[0,-.78,.28]],.011);put('thin',BRASS,[0,-.02,.05],.05,[1.2,0,0]);line(DARK,[[0,.0,.04],[0,.12,.0]],.017);},{ink:.006})],
-  candleSnuffer:()=>[on('handR',(put,line)=>{line(BRASS,[[0,-.05,.03],[0,.12,.28]],.01);put('cone',BRASS,[0,.1,.32],[.045,.08,.045]);},{ink:.006})],
-  bucket:()=>[on('handR',(put,line)=>{put('cup','#8a94a0',[0,-.27,.02],[.15,.24,.15]);put('rod','#59cdea',[0,-.165,.02],[.135,.015,.135]);put('thin',IRON,[0,-.15,.02],[.148,.148,.16],[Math.PI/2,0,0]);put('arc',IRON,[0,-.15,.02],[.14,.16,.1],[0,Math.PI/2,0]);})],
-  geranium:()=>[on('handL',put=>{put('cup','#c8573d',[0,.05,.06],[.09,.13,.09]);spin(6,(a,i)=>{put('ball','#5a9a4a',[Math.sin(a)*.07,.17+.03*(i%2),.06+Math.cos(a)*.07],[.055,.04,.055]);put('ball',i%2?'#ff5673':'#ff8a92',[Math.sin(a+.4)*.06,.25+.04*(i%3),.06+Math.cos(a+.4)*.06],.036);});})],
-  openBook:(c='#7a2f3c')=>[on('handL',put=>{for(const s of [-1,1]){put('box',c,[s*.075+.03,.04,.1],[.155,.02,.21],[-.5,0,s*.22]);put('box',PAPER,[s*.072+.03,.058,.107],[.14,.022,.19],[-.5,0,s*.22]);}})],
-  tallyBook:()=>[on('handL',(put,line)=>{put('box','#2a3f8a',[.02,.05,.08],[.15,.03,.2],[-.5,0,0]);put('box',PAPER,[.02,.068,.088],[.13,.012,.18],[-.5,0,0]);line(BRASS,[[.08,.1,.02],[.12,.2,.06]],.008);})],
-  chalkAndSlate:()=>[on('handL',put=>{put('box',WOOD,[0,-.05,.1],[.24,.18,.018],[-.15,.2,0]);put('box','#2b3a3f',[0,-.05,.111],[.2,.14,.012],[-.15,.2,0]);put('box','#ffffff',[-.03,-.03,.12],[.1,.012,.006],[-.15,.2,0]);put('box','#ffffff',[-.045,-.06,.12],[.07,.012,.006],[-.15,.2,0]);}),on('handR',put=>put('rod','#ffffff',[0,.02,.06],[.012,.08,.012],[.8,0,0]),{ink:.005})],
-  gluePot:()=>[on('handL',(put,line)=>{put('cup','#7d5a3a',[0,.03,.06],[.075,.12,.075]);put('rod','#ffe9a8',[0,.09,.06],[.066,.015,.066]);line('#ffe9a8',[[.05,.09,.1],[.07,.02,.115],[.065,-.05,.11]],.014);line(WOOD,[[0,.08,.06],[-.05,.26,.02]],.01);})],
-  lampBoat:()=>[on('handL',put=>{put('ball','#c98a5a',[0,.0,.08],[.08,.045,.17]);put('ball','#7a4d30',[0,.028,.08],[.062,.03,.145]);lantern(put,0,.13,.08,.9);})],
-  lemonBasket:()=>[on('handL',(put,line)=>{put('cup','#c99a55',[0,-.2,.05],[.17,.15,.17]);put('thin','#8a6436',[0,-.125,.05],[.165,.165,.2],[Math.PI/2,0,0]);put('arc','#8a6436',[0,-.125,.05],[.155,.2,.13]);spin(6,(a,i)=>put('ball',i%3?'#ffe14a':'#f2c92e',[Math.sin(a)*.09,-.1+.02*(i%2),.05+Math.cos(a)*.09],[.05,.042,.042],[0,a,0]));put('ball','#ffe14a',[0,-.055,.05],[.055,.045,.045]);put('ball','#6b8f2e',[.05,-.04,.1],[.04,.01,.02]);})],
-  fishBasket:()=>[on('handL',put=>{put('cup','#a87b4a',[0,-.16,.06],[.18,.13,.18]);for(const [x,z,r] of [[-.05,0,.4],[.06,.03,-.3],[0,-.07,1.2]]){put('ball','#8fc4d8',[x,-.07,.06+z],[.04,.03,.14],[-.25,r,0]);put('cone','#5a9ab8',[x+Math.sin(r)*-.14,-.045,.06+z-Math.cos(r)*.14],[.05,.07,.014],[1.2,r,0]);}})],
-  buttonTray:()=>[on('hips',(put,line)=>{put('box',WOOD,[0,.16,.3],[.46,.035,.26]);for(const s of [-1,1])line('#7a4a68',[[s*.2,.17,.2],[s*.1,.5,.02]],.012);const C=['#e0a530','#d6426b','#5fb8bd','#f4ead2','#8b74e0'];for(let i=0;i<15;i++)put('rod',C[(i*7)%5],[-.18+(i%5)*.09,.185,.22+Math.floor(i/5)*.075],[.026,.014,.026]);})],
-  dice:()=>[on('handR',put=>{for(const [x,y,r] of [[-.03,.02,.3],[.05,.07,.9]]){put('box','#fff6e4',[x,y,.07],.065,[r,r,0]);put('ball','#c8443c',[x,y,.105],.012);}},{ink:.006})],
-  teapot:()=>[on('handL',(put,line)=>{put('ball','#c8d6ec',[0,.03,.08],[.1,.085,.1]);line('#c8d6ec',[[.08,.02,.1],[.15,.08,.12]],.016);put('thin','#c8d6ec',[-.11,.04,.07],.05);put('half','#c8d6ec',[0,.1,.08],[.05,.03,.05]);put('ball',BRASS,[0,.135,.08],.016);})],
-  sheets:()=>[on('handL',put=>{['#ffffff','#f1e3ea','#ffffff','#dfeef2'].forEach((c,i)=>put('box',c,[-.12,.05+i*.05,.12],[.36,.045,.26],[0,.03*(i%2),0]));})],
-  keyRing:()=>[on('hips',(put,line)=>{put('thin',BRASS,[-.2,-.04,.05],.05,[0,1.2,0]);for(const a of [-.4,0,.4])line(BRASS,[[-.2,-.085,.05],[-.2+Math.sin(a)*.03,-.2,.05+Math.sin(a)*.09]],.008);},{ink:.006})],
-  // ---------- on the back ----------
-  ladderOnBack:()=>[on('chest',(put,line)=>{for(const s of [-1,1])line('#a8713f',[[s*.13,-.72,-.27],[s*.1,.62,-.24]],.02);for(let i=0;i<6;i++)line('#c98f55',[[-.125+i*.003,-.6+i*.22,-.265],[.125-i*.003,-.6+i*.22,-.265]],.013);line('#6e3b2a',[[-.13,.18,.0],[.12,-.2,.17]],.018);})],
-  netOnShoulder:()=>[on('chest',(put,line)=>{put('ring','#c9b48a',[.15,.02,0],[.17,.3,.34],[0,Math.PI/2-.2,.35]);put('ring','#b59c70',[.17,-.02,0],[.15,.26,.3],[0,Math.PI/2+.1,.45]);for(let i=0;i<4;i++)put('ball','#c8573d',[.2+.02*(i%2),-.28+i*.03,-.12+i*.08],.035);})],
-  blankets:()=>[on('hips',put=>{['#a3202c','#2a4fb8','#d9a827','#4f7a2c'].forEach((c,i)=>put('ball',c,[.03*(i%2),.12+i*.035,.05-i*.12],[.42-i*.03,.16,.36]));})]
-};
-// ---------- things people sit on or have beside them (they stand on the ground, front toward +z) ----------
-export const SEATS={
-  crate:()=>sculpt((put)=>{put('box','#a8713f',[0,.24,0],[.62,.48,.5]);for(const y of [.06,.42])put('box','#7a4d30',[0,y,0],[.65,.07,.53]);}),
-  wall:()=>sculpt(put=>{for(let i=0;i<3;i++)put('box',['#e8bd92','#d9a87e','#f0cba4'][i],[-.62+i*.62,.27,0],[.6,.54,.5]);put('box','#f7dcb8',[0,.57,0],[1.95,.09,.6]);}),
-  bench:()=>sculpt((put,line)=>{put('box','#a8713f',[0,.45,0],[1.3,.06,.42]);for(const s of [-1,1])put('box','#5e3b2c',[s*.5,.22,0],[.09,.44,.36]);}),
-  stool:()=>sculpt((put,line)=>{put('rod','#a8713f',[0,.42,0],[.22,.05,.22]);spin(3,a=>line('#7a4d30',[[Math.sin(a)*.11,.4,Math.cos(a)*.11],[Math.sin(a)*.19,0,Math.cos(a)*.19]],.02));}),
-  handcart:()=>sculpt((put,line)=>{put('box','#a8713f',[0,.5,0],[1,.09,1.9]);for(const s of [-1,1]){put('box','#8a5a36',[s*.5,.63,0],[.06,.22,1.9]);put('ring','#5e3b2c',[s*.6,.36,.1],[.33,.33,.3],[0,Math.PI/2,0]);put('rod',IRON,[s*.6,.36,.1],[.06,.1,.06],[0,0,Math.PI/2]);line('#7a4d30',[[s*.36,.5,.95],[s*.36,.42,1.6]],.025);}line('#7a4d30',[[-.36,.42,1.6],[.36,.42,1.6]],.025);})
-};
-export const BESIDE={
-  // six sheep, each with somebody else's hat
-  sheepInHats:()=>sculpt((put,line)=>{const H=['#a3202c','#2a4fb8','#d9a827','#5e3b22','#4f7a2c','#6a34a8'];
-    [[1.5,.5,.4],[2.4,-.3,-.8],[1.8,-1.4,2.2],[-1.6,-1.1,-.5],[-2.3,.1,1.1],[-1.4,.9,2.7]].forEach(([x,z,r],i)=>{const s=.8+.12*(i%3),f=[Math.sin(r),Math.cos(r)],at=(a,y,b=0)=>[x+f[0]*a*s+f[1]*b*s,y*s,z+f[1]*a*s-f[0]*b*s];
-      put('ball','#fff6e6',at(0,.52),[.3*s,.29*s,.42*s],[0,r,0]);spin(7,(a,k)=>put('ball',k%2?'#ffffff':'#f3e4d2',at(Math.cos(a)*.28,.56+.12*Math.sin(a*2),Math.sin(a)*.2),.15*s));put('ball','#4a3a44',at(.45,.63),[.11*s,.13*s,.15*s],[.3,r,0]);
-      for(const e of [-1,1]){put('ball','#4a3a44',at(.4,.68,e*.13),[.07*s,.03*s,.035*s],[0,r,0]);put('ball','#ffffff',at(.54,.67,e*.05),.024*s);}
-      for(const [a,b] of [[.24,.13],[.24,-.13],[-.24,.13],[-.24,-.13]])line('#4a3a44',[at(a,.32,b),at(a,.02,b)],.035*s);
-      const c=H[i],h=at(.42,.77);if(i%3===0){put('rod',c,h,[.17*s,.02,.17*s]);put('rod',c,[h[0],h[1]+.09,h[2]],[.09*s,.16,.09*s]);}else if(i%3===1){put('half',c,h,[.12*s,.13*s,.12*s]);put('ball','#ffffff',[h[0],h[1]+.13*s,h[2]],.035*s);}else{put('rod','#e0bd6a',h,[.21*s,.018,.21*s]);put('half','#e0bd6a',h,[.11*s,.1*s,.11*s]);put('rod',c,[h[0],h[1]+.03,h[2]],[.112*s,.03,.112*s]);}});})
-};
+  // ---------- the walls of the hill and their railings: measured from the heights ----------
+  function edges() {
+    const out = [], stairs = H.built.filter(b => b.pts);
+    for (const t of land.terraces) {
+      if (!t.rail || t.id === 'tor') continue; const P = t.poly, turn = THREE.ShapeUtils.area(P.map(p => new THREE.Vector2(...p))) > 0 ? 1 : -1;
+      for (let i = 0; i < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, ox = uz * turn, oz = -ux * turn, yaw = Math.atan2(ox, oz);
+        const low = s => H.groundAt(ax + ux * s + ox * .9, az + uz * s + oz * .9), free = (s, r) => { const x = ax + ux * s, z = az + uz * s; return t.h - low(s) > 1.3 && !stairs.some(w => w.pts.some((p, k) => k && Math.abs(p[2] - w.pts[k - 1][2]) > .5 && seg(x, z, w.pts[k - 1], p) < w.w / 2 + r)) && !H.bridges.some(b => { const m = b.at(x, z); return m.along > -2 && m.along < b.long + 2 && Math.abs(m.off) < b.w / 2 + r; }); };
+        // a railing wherever somebody could fall
+        const n = Math.max(1, Math.round(L / 4)), w = L / n; for (let k = 0; k < n; k++) { const s = (k + .5) * w; if (free(s, 1.6) && free(s - w * .42, .4) && free(s + w * .42, .4)) out.push({ id: 'balustrade', x: ax + ux * s - ox * .34, z: az + uz * s - oz * .34, y: t.h, yaw, s: [w / 4.02, .92, 1], c: { flower: ['magenta', 'magenta', 'coral', 'lilac'][(k * 7 + i) % 4], stone: 'cream' } }); }
+        // real masonry where no house stands in front of the wall
+        const m = Math.max(1, Math.round(L / 6)), u = L / m; if (oz > .5 && t.id !== 'palaceFloor') for (let k = 0; k < m; k++) { const s = (k + .5) * u, x = ax + ux * s, z = az + uz * s, d = t.h - low(s); if (d < 2.6 || !free(s, u * .55) || land.plots.some(p => Math.abs(p.x - x) < p.w / 2 + 1 && p.z > z && p.z - z < 8)) continue; out.push({ id: k % 3 === 1 ? 'wall_terrace' : 'wall_terrace_plain', x: x + ox * .05, z: z + oz * .05, y: t.h - d, yaw, s: [u / 6, d / 6, 1], c: { flower: 'magenta', stone: 'honey' } }); }
+      }
+    }
+    return out;
+  }
+  function seg(x, z, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }
+
+  // ---------- put it all up ----------
+  const batches = {}, movers = [], soft = { value: new THREE.Vector2(0, 0) }, SOFT = { aqueduct: 128, gate: 100 };      // x = the aqueduct, y = the city gate: 0 solid, 1 gauze
+  let spheres = {};
+  async function build() {
+    const list = [...land.dress, ...edges()], ids = [...new Set(list.map(p => p.id))], packs = new Map();
+    await Promise.all(ids.map(async id => { try { packs.set(id, (await loadModel(id))[0]); } catch (e) { console.warn('Could not load', id, e.message); } }));
+    const t1 = performance.now(); for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id))); performance.measure('land packing', { start: t1 });
+    const t0 = performance.now(), tex = pictures(), copies = { solid: [], leaf: [] };
+    const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+    for (const p of list) {
+      const k = packs.get(p.id); if (!k) continue; const s = Array.isArray(p.s) ? p.s : [p.s || 1, p.s || 1, p.s || 1], y = (p.y ?? H.groundAt(p.x, p.z)) + (p.up || 0);
+      const world = new THREE.Matrix4().compose(p3.set(p.x, y, p.z), q.setFromAxisAngle(up, p.yaw || 0), s3.set(...s)), mine = [];
+      for (const part of k.parts) { const e = { part, m: part.node ? new THREE.Matrix4().multiplyMatrices(world, k.scene.getObjectByName(part.node).matrixWorld) : world, p, k }; copies[part.kind].push(e); if (part.node) mine.push(e); }
+      if (mine.length) movers.push({ p, k, world, mine, x: p.x, z: p.z, y, mixer: null });
+    }
+    for (const kind of ['solid', 'leaf']) {
+      const L = copies[kind], geos = [...new Set(L.map(e => e.part))], verts = geos.reduce((n, g) => n + g.geo.attributes.position.count, 0), index = geos.reduce((n, g) => n + g.geo.index.count, 0);
+      const pal = new Uint8Array(ROW * L.length * 4).fill(255), palTex = new THREE.DataTexture(pal, ROW, L.length); palTex.colorSpace = THREE.SRGBColorSpace;
+      const mat = (kind === 'solid' ? solidPaint : leafPaint)({ pictures: tex, palette: palTex, soft }), B = new THREE.BatchedMesh(L.length, verts, index, mat);
+      for (const g of geos) { g.gid = B.addGeometry(g.geo); g.ball = g.geo.boundingSphere; g.tris = g.geo.index.count / 3; }
+      const ball = new Float32Array(L.length * 5), S1 = new THREE.Sphere();
+      L.forEach((e, i) => {
+        e.i = B.addInstance(e.part.gid); B.setMatrixAt(e.i, e.m); S1.copy(e.part.ball).applyMatrix4(e.m); const r = S1.radius + (e.part.node ? .8 : 0);
+        ball.set([S1.center.x, S1.center.y, S1.center.z, r, r < .5 ? 34 : r < 1.1 ? 60 : r < 2.2 ? 110 : 1e4], i * 5);
+        const row = (slot, col) => { if (col) { c.set(col); const h = c.getHex(); pal.set([h >> 16 & 255, h >> 8 & 255, h & 255, 255], (i * ROW + slot) * 4); } }, P = PIECES[e.p.id]?.palettes || {}, C = e.p.c || {};
+        for (const [name, slot] of Object.entries(SLOTS)) row(slot, P[name] ? P[name][C[name]] ?? Object.values(P[name])[0] : e.k.base[slot]);
+        const ramp = P.flower?.[C.flower]; pal[(i * ROW + 5) * 4 + 3] = ramp ? 255 : 0; if (ramp) ramp.forEach((h, n) => row(5 + n, h));
+        pal[i * ROW * 4 + 3] = e.p.soft ? SOFT[e.p.soft] : e.p.base ? 200 : 255;                     // dot 0: 128 = belongs to a bridge that can turn to gauze, 200 = something you walk on
+      });
+      palTex.needsUpdate = true; B.sortObjects = false; B.perObjectFrustumCulled = false; B.frustumCulled = false; B.castShadow = B.receiveShadow = true; B.userData.painted = true; B.name = 'dress:' + kind;
+      if (kind === 'leaf') B.receiveShadow = false; if (mat.userData.depth) B.customDepthMaterial = mat.userData.depth;
+      const starts = new Int32Array(L.length * 3), counts = new Int32Array(L.length * 3), wide = B.geometry.index.array.BYTES_PER_ELEMENT;
+      L.forEach((e, i) => { const r = B.getGeometryRangeAt(e.part.gid); e.part.geo.userData.ranges.forEach(([a, n], q) => { starts[i * 3 + q] = (r.start + a) * wide; counts[i * 3 + q] = n; }); });
+      const casts = Uint8Array.from(L, e => kind === 'solid' ? !e.p.base : /tree|vineyard/.test(e.p.id)); B.onBeforeRender = cull(ball, starts, counts, L.length, casts); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
+      batches[kind] = B; spheres[kind] = ball; root.add(B); state.copies += L.length;
+    }
+    for (const k of packs.values()) for (const p of k.parts || []) p.geo.dispose();
+    state.ready = true; performance.measure('land dress', { start: t0 });
+  }
+  // which copies this camera can see (the shadow's camera asks too)
+  const pv = new THREE.Matrix4(), F = new THREE.Frustum(), eye = new THREE.Vector3(), hero = new THREE.Vector3();
+  function cull(ball, starts, counts, n, casts) {
+    return function (r, sc, cam) {
+      F.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(this.matrixWorld)); eye.setFromMatrixPosition(cam.matrixWorld); eye.y -= this.matrixWorld.elements[13]; const flat = !cam.isPerspectiveCamera;
+      const [a, b, c1, d, e] = F.planes, A = this._indirectTexture.image.data; let k = 0;
+      for (let i = 0; i < n; i++) {
+        const x = ball[i * 5], y = ball[i * 5 + 1], z = ball[i * 5 + 2], q = -ball[i * 5 + 3], P = (p) => p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant;
+        if (P(a) < q || P(b) < q || P(c1) < q || P(d) < q || P(e) < q) continue; const far = ball[i * 5 + 4];
+        if (flat ? q > -.45 || !casts[i] || (x - hero.x) ** 2 + (z - hero.z + 4) ** 2 > (22 - q) ** 2 : far < 1e4 && (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > far * far) continue;
+        const D = flat ? 1e6 : (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2, lod = i * 3 + (D > 9800 ? 2 : D > 2300 ? 1 : 0);
+        this._multiDrawStarts[k] = starts[lod]; this._multiDrawCounts[k] = counts[lod]; A[k++] = i;
+      }
+      this._indirectTexture.needsUpdate = true; this._multiDrawCount = k; this._visibilityChanged = false; const sum = () => { let t = 0; for (let i = 0; i < k; i++) t += this._multiDrawCounts[i]; return t / 3 | 0; }; if (state.count) state.count[(this.name.slice(6)) + (flat ? '.shadow' : '')] = [k, sum()];
+    };
+  }
+  // ---------- clips, only near the hero ----------
+  const T = new THREE.Matrix4();
+  function update(dt, at) {
+    hero.copy(at);
+    if (!state.ready) return;
+    for (const m of movers) {
+      const d = Math.hypot(m.x - hero.x, m.z - hero.z) - (m.p.id === 'bell_tower' || m.p.id === 'tall_ship' ? 40 : 0); if (d > NEAR) continue;
+      if (!m.mixer) { m.body = m.k.scene.clone(true); m.mixer = new THREE.AnimationMixer(m.body); for (const clip of m.k.clips) if (!/^(ring|peek)$/.test(clip.name)) { const a = m.mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; } }
+      m.mixer.update(dt); m.body.updateMatrixWorld(true); for (const e of m.mine) batches[e.part.kind].setMatrixAt(e.i, T.multiplyMatrices(m.world, m.body.getObjectByName(e.part.node).matrixWorld));
+    }
+  }
+  // play a clip by hand: play('monster_door', 'peek')
+  function play(id, clip) { const m = movers.find(q => q.p.id === id), a = m?.k.clips.find(q => q.name === clip); if (!a) return false; if (!m.mixer) { m.body = m.k.scene.clone(true); m.mixer = new THREE.AnimationMixer(m.body); } const act = m.mixer.clipAction(a); act.reset().setLoop(THREE.LoopOnce); act.play(); return true; }
+  const done = build().catch(e => { state.failed = e; console.error('land dress:', e); });
+  return { state, done, update, play, soft, batches, movers };
+}

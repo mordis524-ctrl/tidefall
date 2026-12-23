@@ -96,7 +96,7 @@ export function bakeHeights(land) {
   // inside the band: how deep, so a push always points out the short way
   // ---- 3. everything else nobody walks through: houses, posts, water, the edge of the land ----
   const lower = (k, v) => { if (v < clear[k]) clear[k] = v; };
-  for (const p of [...(land.plots || []), ...(land.solids || [])]) {
+  for (const p of [...(land.plots || []).flatMap(p => p.blocks || [p]), ...(land.solids || [])]) {
     if (p.open) continue;                                   // a plot you can walk under or over (stalls on posts, arcades)
     const r = 3, half = p.r || Math.hypot(p.w, p.d) / 2;
     each([p.x - half - r, p.z - half - r, p.x + half + r, p.z + half + r], (x, z, k) => lower(k, (p.r ? Math.hypot(x - p.x, z - p.z) - p.r : boxDist(x, z, p)) - .1));
@@ -123,8 +123,9 @@ export function bakeHeights(land) {
     const i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * nx + i;
     return (A[k] * (1 - f) + A[k + 1] * f) * (1 - g) + (A[k + nx] * (1 - f) + A[k + nx + 1] * f) * g;
   }
-  const groundAt = (x, z) => sample(ground, x, z), clearAt = (x, z) => sample(clear, x, z);
-  const bridgeAt = (x, z) => { for (const b of bridges) if (hits(b.box, x, z) && b.has(x, z)) return b; return null; };
+  const rooms = land.rooms || null, far = rooms ? x1 + 40 : Infinity;      // the insides stand past the edge (js/land/spaces.js)
+  const groundAt = (x, z) => x > far ? rooms.ground(x, z) : sample(ground, x, z), clearAt = (x, z) => x > far ? rooms.clear(x, z) : sample(clear, x, z);
+  const bridgeAt = (x, z) => { if (x > far) return null; for (const b of bridges) if (hits(b.box, x, z) && b.has(x, z)) return b; return null; };
   const deckAt = (x, z) => { const b = bridgeAt(x, z); return b && Math.abs(b.at(x, z).off) <= b.w / 2 + .2 ? b.height(x, z) : null; };
   const heightAt = (x, z, under = false) => under ? groundAt(x, z) : deckAt(x, z) ?? groundAt(x, z);
 

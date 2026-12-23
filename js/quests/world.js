@@ -118,6 +118,7 @@ export function createQuests(o){
       o.onEvent?.(e);
       if(e.type==='give')give(e.reward);
       if(['begin','step','end','rep','join','rank'].includes(e.type)){moved=true;waiting.push(e);}
+      if(e.type==='begin'){const t=book.quests.get(hero.questsTracked);if(!t||!active(hero,t.id)||t.kind!=='main')hero.questsTracked=e.quest;}   // a new story is followed, unless he is on the big one
     }
     if(fight)waiting.push(fight);
     if(open&&talk.on)talk.show(view(open.id));else if(open){sfx('turn');begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();

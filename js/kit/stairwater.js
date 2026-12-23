@@ -5,6 +5,7 @@
 // The alpha of the vertex color holds lantern light baked by the sculpting script; `stairLight` turns it up and down.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { toonOf } from '../core.js';
 import { breeze } from '../graphics/materials.js';
 
@@ -56,6 +57,16 @@ function make(src, colors) {
         .replace('#include <opaque_fragment>', 'outgoingLight *= kitLeaf;\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'kit-leaf' + (ramp ? '-ramp' : '');
+  } else if (name === 'ray') {
+    // ROOMS: a beam of light, added on top. Its color is the vertex color; it breathes slowly.
+    m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb *= .82 + .18 * sin(kitTime * .7 + position.x * 1.7);'); };
+    m.customProgramCacheKey = () => 'kit-ray';
+  } else if (name === 'lit') {
+    // ROOMS: things that shine in their own color (the bay outside a window, jars of jellies). Tall ones sway like weeds.
+    m = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide });
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.x += .045 * max(0., position.y - .4) * sin(kitTime * .9 + position.x * .7 + position.y * .8);'); };
+    m.customProgramCacheKey = () => 'kit-lit';
   } else if (name === 'glow') {
     // Unlit, so the paint layer and the evening light can't wash the lanterns out (palace helper).
     m = new T.MeshBasicMaterial({ map: shared(src.emissiveMap), toneMapped: false }); m.color = stairLight.glow;
@@ -65,11 +76,11 @@ function make(src, colors) {
     if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
-    const wet = name === 'wet';
+    const wet = name === 'wet', tiled = /^(grand_|stairwater_names)/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
-        #ifdef USE_MAP   // whatever is painted with the cloth part of the picture moves in the wind, all stripes together
+        #if defined(USE_MAP) && ${tiled ? 0 : 1}   // whatever is painted with the cloth part of the picture moves in the wind, all stripes together
           vec3 kitC = (modelMatrix * vec4(transformed, 1.)).xyz;
           float kitH = step(.75, uv.x) * step(.25, uv.y) * step(uv.y, .5) * clamp(position.y - 1.3, 0., 1.);
           transformed.z += kitH * .035 * sin(kitTime * 1.7 + kitC.x * 1.3); transformed.y += kitH * .018 * sin(kitTime * 2.3 + kitC.x * 2.1 + kitC.z);
@@ -88,7 +99,7 @@ function make(src, colors) {
           #endif
           #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => 'kit-solid' + (wet ? '-wet' : '');
+    m.customProgramCacheKey = () => 'kit-solid' + (wet ? '-wet' : '') + (tiled ? '-tiled' : '');
   }
   m.name = name; mats.set(key, m); return m;
 }
@@ -99,30 +110,33 @@ const WET = `
     vec2 q = kitP.xz * .55 + vec2(0., kitP.y);
     float pud = sin(q.x*2.3 + 1.7*sin(q.y*1.9)) + sin(q.y*2.7 + 1.3*sin(q.x*1.6 + 2.)) + .6*sin(q.x*6.1 - q.y*4.7);
     pud = smoothstep(.1, 1.1, pud + (g - .82) * 5.);                                   // puddles lie in the hollows, broken up by the brush marks
-    float film = .22 + .78 * pud;
+    float film = .4 + .6 * pud;
     vec3 nn = normalize(N + (1. - .75*pud) * ((g-.82) * vec3(.6, 0., .6) + vec3(sin(kitP.x*5.3+kitP.z*2.1), 0., sin(kitP.z*7.1-kitP.x*1.7)) * .035));
-    vec3 Rf = reflect(-V, nn), sq = vec3(1.9, .5, 1.), Rs = normalize(Rf * sq);           // sq = stretch toward the eye, like light on water
+    vec3 Rf = reflect(-V, nn), sq = vec3(1.7, .42, 1.), Rs = normalize(Rf * sq);           // sq = stretch toward the eye, like light on water
     float md = max(dot(Rs, normalize(kitMoon * sq)), 0.);
-    vec3 shine = kitMoonColor * (pow(md, 26.) * .85 + pow(md, 260.) * 2.2);
+    vec3 shine = kitMoonColor * (pow(md, 14.) * .55 + pow(md, 60.) * 1.1 + pow(md, 420.) * 2.);
     for (int i = 0; i < 6; i++) { vec3 L = kitLamps[i].xyz - kitP; float d = length(L); L /= d;
       float fall = kitLamps[i].w * max(0., 1. - d / 12.), h = max(dot(Rs, normalize(L * sq)), 0.);
-      shine += kitLampColor * fall * (pow(h, 30.) * 2.2 + pow(h, 260.) * 4.5);
-      outgoingLight += diffuseColor.rgb * kitLampColor * (.9 * max(L.y, 0.) * fall * fall); }
+      shine += kitLampColor * fall * (pow(h, 16.) * 1.6 + pow(h, 70.) * 3.2 + pow(h, 420.) * 5.);
+      outgoingLight += diffuseColor.rgb * kitLampColor * (2.6 * max(L.y, 0.) * fall * fall * fall); }
     shine += vec3(.36,.30,.78) * (.10 + .9 * pow(1. - max(dot(N, V), 0.), 3.)) * .5;
     outgoingLight = outgoingLight * (1. - .3 * pud * kitWet) + kitWet * max(N.y, 0.) * film * shine + kitLampColor * diffuseColor.rgb * vColor.a; }`;
 
 const load = id => { if (!files.has(id)) files.set(id, Promise.all([loader.loadAsync(DIR + id + '.glb'), fetch(DIR + id + '.json').then(r => r.json())])); return files.get(id); };
+export const loadModel = load;   // LAND: [gltf, info] as they come, for the batched land (js/land/dress.js)
 /** colors: { stone, roof, cloth, shutter, flower } each a palette name from the piece's JSON or a '#hex' (flower: three hexes, dark to light). */
 export async function loadPiece(id, colors = {}) {
   const [gltf, info] = await load(id), pick = {};
   for (const [k, v] of Object.entries(colors)) pick[k] = info.palettes?.[k]?.[v] !== undefined ? info.palettes[k][v] : v;
   return { id, info, clips: gltf.animations, make() {
-    const g = gltf.scene.clone(true);
+    const g = info.rig ? cloneRig(gltf.scene) : gltf.scene.clone(true);   // a rigged one (Seventeen) needs its own bones
     g.traverse(o => {
       if (!o.isMesh) return;
       o.material = make(o.material, pick); const n = o.material.name;
       o.userData.part = PARTS[n] || n;
-      o.castShadow = n !== 'glow' && n !== 'leaf'; o.receiveShadow = !(n in PARTS) || n === 'cloth';
+      o.castShadow = n !== 'glow' && n !== 'leaf' && n !== 'lit' && n !== 'ray' && !/^shell/.test(o.name);   // 'shell' = the walls of a cut-away room
+      o.receiveShadow = !(n in PARTS) || n === 'cloth';
+      for (let q = o; q && info.noShadow; q = q.parent) if (info.noShadow.includes(q.name)) o.castShadow = false;   // rooms: the tall north wall must not darken its own floor
     });
     g.name = id; return g;
   } };

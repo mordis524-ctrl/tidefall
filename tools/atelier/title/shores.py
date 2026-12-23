@@ -4,6 +4,7 @@ from layout import *
 RIGHT=(17.5,20.5); LEFT=(-18,21); RY=2.7; LY=2.3
 def edgeR(a): k=1+.13*sin(a*2+2.6)+.07*sin(a*5+.4)+.035*sin(a*11); return 11.4*k*sin(a),8.2*k*cos(a)
 def edgeL(a): k=1+.12*sin(a*2+.2)+.08*sin(a*5+1.4)+.035*sin(a*12); return 10.2*k*sin(a),9.0*k*cos(a)
+RINGS=[]      # the edge of each bank, for the fringe of grass (grade.py)
 def meadow(c,edge,top,seed,path=None):
     n=200; A=np.linspace(0,tau,n,endpoint=False); q=np.array([edge(a) for a in A]); R=[];V=[]
     F=list(np.linspace(.03,.9,22))+[.94,.975,1.0,1.018,1.02,1.005,.98]
@@ -14,7 +15,7 @@ def meadow(c,edge,top,seed,path=None):
         P=np.c_[x,top+roll+drop+rag,z]; R.append(P)
         val=.5+.5*(fbm(np.c_[x*.75,0*x+seed,z*.75],3)-.5)+(.1 if -.5<drop<0 else 0)-(.22 if drop<-.7 else 0)
         V.append(val)
-    R=np.array(R);V=np.array(V); grid(R,V,'grass',True,True,flip=True)
+    R=np.array(R);V=np.array(V); RINGS.append(R[[24,26]]@stack[-1][:3,:3].T+stack[-1][:3,3]); grid(R,V,'grass',True,True,flip=True)
     return lambda x,z:top+.34*(noise(np.array([[x*.2+seed,0,z*.2]]))[0]-.5)+.35*(1-min(1,hypot(x/10,z/8)))
 def build():
     p=start('shores')

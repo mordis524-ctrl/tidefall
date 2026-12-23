@@ -9,8 +9,8 @@ from heroes import smooth, pieces
 
 # top = where the cloth leaves the belt, cut = below this the legs and the cloth are separate shapes, rows = bones per chain
 SKIRTS = {
-    'mage': dict(top=.022, cut=-.095, chains=[13], rows=3, stiff=.035, wind=5.0),
-    'ranger': dict(top=.055, cut=-.045, chains=[5, 4, 4, 2], rows=2, stiff=.05, wind=5.0),
+    'mage': dict(top=.022, cut=-.095, chains=[13], rows=3, stiff=.035, wind=4.0, even=6, back=.42),
+    'ranger': dict(top=.055, cut=-.045, chains=[5, 4, 4, 3], rows=2, stiff=.05, wind=5.0, seams=[(1, 1, 3, 0), (3, 1, 2, 0)]),
 }
 TAIL = {'ranger': [(0, .452, -.072), (0, .408, -.090), (0, .362, -.092), (0, .322, -.084)]}     # the ponytail, from its tie to its tip
 
@@ -55,6 +55,23 @@ def find(hero, m):
     return cloth, out, zc, ang
 
 
+def close_seams(hero, m):
+    """The slits left and right of the back panel are cut as square notches. Stretch both neighbours a little until their
+    edges meet: a slit stays, the square hole goes. Changes the resting shape, before anything else is measured."""
+    K = SKIRTS[hero]
+    if not K.get('seams'): return
+    cloth, P, zc, ang = find(hero, m); u = m['u']; move = np.zeros(len(u)); drop = smooth(K['cut'] + .024, K['cut'] + .002, u[:, 1])
+    for a, _, b, _ in K['seams']:
+        gap = np.mod((P[b]['mid'] + P[b]['lo'].mean()) - (P[a]['mid'] + P[a]['hi'].mean()), 2 * np.pi); wa, wb = P[a]['hi'].mean(), -P[b]['lo'].mean(); full = gap * .97
+        for p, side, wide, part in ((P[a], 1, wa, full * wa / (wa + wb)), (P[b], -1, wb, full * wb / (wa + wb))):
+            rel = np.mod(ang - p['mid'] + np.pi, 2 * np.pi) - np.pi; own = np.zeros(len(u), bool); own[p['verts']] = True
+            near = cloth & (np.abs(rel) < wide * 1.3) & (own | (u[:, 1] > K['cut'] - .004))
+            move += np.where(near & (rel * side > 0), side * part * np.clip(rel * side / wide, 0, 1) ** 1.3 * drop, 0)
+        print('  seam', round(np.degrees(gap), 1), 'degrees closed')
+    def spin(q, d): x, z = q[:, 0], q[:, 2] - zc; c, s = np.cos(d), np.sin(d); q[:, 0], q[:, 2] = x * c + z * s, z * c - x * s + zc
+    spin(m['u'], move); spin(m['v'], move[m['inv']])
+
+
 def unwind(ang, e, cloth, u, zc):
     ang = np.mod(ang, 2 * np.pi); e = e[cloth[e].all(1)]; n = len(ang); G = sp.coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
     ids = np.where(cloth)[0]; start = ids[np.argmin(np.abs(ang[ids] - np.pi) + np.abs(u[ids, 1] + .1))]; order, prev = cg.breadth_first_order(G, start, directed=False); out = ang.copy()
@@ -96,6 +113,8 @@ class Skirt:
             if self.cols[c][0] == self.cols[d][0] and d > c: L.append((idx[c], idx[d], .8))
         for c in range(C - 2):
             if self.cols[c][0] == self.cols[c + 2][0]: L.append((idx[c], idx[c + 2], .15))
+        for a, _, b, _ in self.K.get('seams', []):          # panels whose edges meet stay side by side
+            ca = [k for k, q in enumerate(self.cols) if q[0] == a][-1]; cb = [k for k, q in enumerate(self.cols) if q[0] == b][0]; L.append((idx[ca], idx[cb], .9))
         self.L = [(np.asarray(a), np.asarray(b), k, np.linalg.norm(self.X0.reshape(-1, 3)[a] - self.X0.reshape(-1, 3)[b], axis=1)) for a, b, k in L]
 
     def tuck(self, v):
@@ -112,7 +131,7 @@ class Skirt:
             q = np.linspace(-1, 1, n); q = np.sign(q) * np.abs(q) ** .72 if n > 6 else q
             for s in (.5 + .48 * q if n > 6 else .5 + .44 * q if n > 2 else (.15, .85)): self.at.append((i, float(s)))
         self.ry = np.array([[self.rows[0] + (self.panels[i]['hem'] - self.rows[0]) * f for f in np.linspace(0, 1, B + 1)] for i, s in self.at])
-        P = self.sample(self.X0); self.f0 = self.frames(P)
+        P = self.P0 = self.sample(self.X0); self.f0 = self.frames(P)
         for c in range(len(self.at)):
             for b in range(B):
                 n = f'x_skirt{c}_{b}'; self.names.append(n); self.parent[n] = 'Hips' if b == 0 else f'x_skirt{c}_{b - 1}'; M = np.eye(4); M[:3, :3] = self.f0[c, b]; M[:3, 3] = P[c, b]; self.rest[n] = M
@@ -141,7 +160,7 @@ class Skirt:
         u = self.m['u']; N = len(names); all_ = names + self.names; W2 = np.zeros((len(u), len(all_))); W2[:, :N] = W; B = self.K['rows']; hip = names.index('Hips')
         for v in np.where(self.cloth)[0]:
             y = u[v, 1]; i, s = self.pan[v], self.s[v]; ch = [c for c, q in enumerate(self.at) if q[0] == i]; ss = [self.at[c][1] for c in ch]
-            x = np.interp(s, ss, np.arange(len(ch))); a = int(min(x, len(ch) - 2)); f = smooth(0, 1, x - a); row = np.zeros(len(all_))
+            x = np.interp(s, ss, np.arange(len(ch))); a = int(min(x, len(ch) - 2)); f = x - a; row = np.zeros(len(all_))
             for c, k in ((ch[a], 1 - f), (ch[a + 1], f)):
                 r = np.interp(-y, -self.ry[c], np.arange(B + 1)); lo = int(min(r, B - 1)); g = r - lo
                 # joints blend over the middle half around them
@@ -168,6 +187,20 @@ class Skirt:
             D /= K; D[:, 0] = 0; P += D * 1.1
         return P
 
+    def even(self, X, hips, times, joints=False):
+        """cloth has no spikes: how far each strip has swung is shared with its neighbours, the back never flies up with the
+        leg, and the corners beside a slit hang lower than the cloth around them. X = the sheet, or the chains' joints"""
+        X0, cols = (self.P0, self.at) if joints else (self.X0, self.cols); M = np.linalg.inv(hips); D = (X.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]).reshape(X.shape) - X0; deep = np.linalg.norm(X0 - X0[:, :1], axis=2)
+        if self.K.get('back'):
+            a = np.array([[self.panels[i]['mid'] + np.dot([v.mean() for v in (self.panels[i]['lo'], self.panels[i]['hi'])], [1 - s, s])] for i, s in cols]); edge = np.array([[smooth(.80, .97, abs(s - .5) * 2)] for i, s in cols])
+            out = np.stack([np.sin(a), 0 * a, np.cos(a)], -1); far = (D * out).sum(2); most = self.K['back'] * deep * (1 + .9 * smooth(-.35, .5, np.cos(a)) * (1 - .6 * edge)); D -= out * np.maximum(0, far - most)[..., None]
+        for i in range(len(self.panels)):
+            ids = [k for k, q in enumerate(cols) if q[0] == i]; d = D[ids]
+            for _ in range(times): e = np.concatenate([d[1:2], d, d[-2:-1]]); d = d * .5 + (e[:-2] + e[2:]) * .25
+            D[ids] = d
+        if self.K.get('back'): line = (D * deep[..., None]).sum(1, keepdims=True) / (deep ** 2).sum(1)[:, None, None] * deep[..., None]; D = D * (1 - .9 * edge[..., None]) + line * .9 * edge[..., None]      # the edge of a slit hangs straight
+        return ((X0 + D).reshape(-1, 3) @ hips[:3, :3].T + hips[:3, 3]).reshape(X.shape)
+
     # ---- motion
     def bake(self, clip, FK, legs, loop, wind=0.):
         """adds the skirt bones' turns to a clip. FK = joint name -> (frames, 4, 4) world; legs = colliders()"""
@@ -191,7 +224,7 @@ class Skirt:
         rec = np.array(rec[-n + 1:] + [rec[-n + 1]] if loop else rec[-n:])
         self.last = rec; R = {k: [] for k in self.names}; B = K['rows']
         for f in range(n):
-            X = rec[f].reshape(C, 9, 3); fr = self.frames(self.clear(self.sample(X), lambda q, o: legs(q, f, f, 0, o), ca), X); Rh = FK['Hips'][f, :3, :3]
+            X = self.even(rec[f].reshape(C, 9, 3), hipsM[f], K.get('even', 2)); fr = self.frames(self.even(self.clear(self.sample(X), lambda q, o: legs(q, f, f, 0, o), ca), hipsM[f], 1, True), X); Rh = FK['Hips'][f, :3, :3]
             for c in range(len(self.at)):
                 up = Rh
                 for b in range(B): w = fr[c, b]; R[f'x_skirt{c}_{b}'].append(up.T @ w); up = w

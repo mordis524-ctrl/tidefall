@@ -9,7 +9,7 @@ for (const f of fs.readdirSync(RAW).filter(f => f.endsWith('.meta.json'))) {
   // fewer triangles where neither shape nor paint changes (the bake itself needs the fine mesh)
   const fp = new Float32Array(n * 3), fc = new Float32Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) fp[i * 3 + k] = pos[i * 4 + k] / 32767 * m.scale; for (let k = 0; k < 4; k++) fc[i * 4 + k] = col[i * 4 + k] / 255; }
   // err = how far a point may move, as a share of the piece's size: about one pixel on a full HD screen
-  const [want, err] = { castle: [.5, .0022], lighthouse: [.6, .0018], shores: [.3, .00016], boat: [.5, .01] }[m.name], full = idx.length / 3, cw = err / .055, lock = new Uint8Array(n).map((_, i) => col[i * 4 + 3] > 0 ? 1 : 0);
+  const [want, err] = { castle: [.5, .0027], lighthouse: [.6, .0018], shores: [.42, .00012], boat: [.5, .01] }[m.name], full = idx.length / 3, cw = err / .055, lock = new Uint8Array(n).map((_, i) => col[i * 4 + 3] > 0 ? 1 : 0);
   idx = Z.simplifyWithAttributes(idx, fp, 3, fc, 4, [cw, cw, cw, cw], lock, Math.floor(full * want) * 3, err, [])[0];
   const [remap, count] = E.reorderMesh(idx, true, true), P = new Int16Array(count * 4), C = new Uint8Array(count * 4), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < n; i++) { const r = remap[i]; if (r === 0xffffffff) continue; for (let k = 0; k < 4; k++) { P[r * 4 + k] = pos[i * 4 + k]; C[r * 4 + k] = col[i * 4 + k]; if (k < 3) { lo[k] = Math.min(lo[k], pos[i * 4 + k]); hi[k] = Math.max(hi[k], pos[i * 4 + k]); } } }

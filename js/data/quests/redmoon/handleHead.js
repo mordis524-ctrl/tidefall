@@ -70,7 +70,7 @@ export const SCENES=[
   {id:'axe.wagon.why',lines:[
     {who:'grandpa',text:'They’re so proud of me. You try it. …Do you want half of this? It’s egg.'}],next:'axe.tag'},
   {id:'axe.tag',lines:[
-    {who:null,text:'Pim has given you a paper tag, a bit of string, and a pencil that he’s sharpened at both ends.'}],
+    {who:null,text:'Pim has given you a paper tag, a piece of string, and a pencil he’s sharpened at both ends.'}],
    choices:[
     {text:'“Grandpa’s axe.” Tie it on Wat’s.',do:{pick:[A,'wat']},to:'axe.tag.wat'},
     {text:'“Grandpa’s axe.” Tie it on Gil’s.',do:{pick:[A,'gil']},to:'axe.tag.gil'},

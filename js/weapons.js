@@ -75,6 +75,7 @@ function loadProto(id) {
     m.traverse(o => {
       if (!o.isMesh) return;
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      if (o.material.name === 'String') o.userData.string = true;   // a bow's string bends to the drawing hand (js/looks/bowString.js)
       o.material = toonOf(o.material); if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(def.glow ?? 0x262626); }
       o.castShadow = true;
     });
@@ -171,9 +172,33 @@ export function equipWeapon(root, id, side = 'Right') {
     pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fist.through);
     pivot.scale.setScalar(length / handScale);
     const adj = adjGroup(id, obj.clone(true), length); pivot.add(adj);
+    thinHandle(adj, id);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
   return pivot;
+}
+
+// THIN HANDLES: the painted weapons have handles as thick as an arm. `thin` in a hero model's grip (js/data/grips.js) narrows
+// just the stretch inside the fist, so the fingers can close around it. One narrowed copy per weapon and thickness.
+const thinned = new Map(), HANDLE = [.075, .11];   // half the narrowed length and where it is back to full width, in weapon lengths
+function thinHandle(adj, id) {
+  let m = adj; while (m && !m.userData.modelKey) m = m.parent;
+  const k = placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
+  const g = WEAPONS[id].grip || [0, 0, 0];
+  adj.traverse(o => {
+    if (!o.isMesh || o.userData.string || o.parent.userData.string) return;   // (nor the string's ink line)
+    const key = o.geometry.uuid + '|' + k;
+    if (!thinned.has(key)) {
+      const geo = o.geometry.clone(), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i) - g[0], z = p.getZ(i) - g[2], far = Math.abs(p.getY(i) - g[1]);
+        if (far > HANDLE[1] || Math.hypot(x, z) > .07) continue;
+        const f = k + (1 - k) * THREE.MathUtils.smoothstep(far, HANDLE[0], HANDLE[1]); p.setX(i, g[0] + x * f); p.setZ(i, g[2] + z * f);
+      }
+      thinned.set(key, geo);
+    }
+    o.geometry = thinned.get(key);
+  });
 }
 
 // ITEM ADJUSTMENT (Grip Editor): a group between the grip and the model holding the slide, turn and size from

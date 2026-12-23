@@ -66,7 +66,7 @@ export const SCENES=[
    choices:[
     {text:'And then what?',to:'moor.kept'}]},
   {id:'moor.kept',lines:[
-    {who:'ewan',text:'Then you’re a sheep. He’ll keep you. He’ll be ever so good to you.'},
+    {who:'ewan',text:'Then you’re a sheep. He’ll keep you. He’ll be so good to you.'},
     {who:'ewan',text:'Walk while he counts. Stand still when he stops. And whatever you do, don’t run. He can’t stand to see one run.'}],
    choices:[
     {text:'How do you know all this?',to:'moor.worked'}]},
@@ -96,7 +96,7 @@ export const SCENES=[
   {id:'moor.still',lines:[
     {who:null,text:'You stand still. The lantern goes over you, and past you, and comes back, and goes away again.'},
     {who:'shepherd',text:'…and one. Three hundred and fifty-two.'},
-    {who:null,text:'You’re nearly across. You’ve started to think that it’s nice, being counted around.'}],
+    {who:null,text:'You’re nearly across. You’ve started to think it’s nice, being counted around.'}],
    choices:[
     {text:'(Keep walking.)',to:'moor.last'}]},
   {id:'moor.last',lines:[

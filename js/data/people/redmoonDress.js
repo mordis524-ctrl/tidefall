@@ -1,5 +1,5 @@
 // WHAT THE PEOPLE OF THE REDMOON COAST WEAR AND HOLD, so that no two of them look the same from the game camera.
-//   wear: pieces from js/land/dress.js. A piece can carry its own colors: ['cap', '#a33'].
+//   wear: pieces from js/land/wear.js. A piece can carry its own colors: ['cap', '#a33'].
 //   build: [height, width, head size] next to an ordinary grown-up of that body          idle: how fast they breathe and shift (1 = normal)
 //   poses: [{when, pose, y}]  the first that fits: 'sit' (y = height of the seat), 'floor', 'kneel', 'lie', else they stand
 //   model: another body than the people files name (theirs was a stand-in)
