@@ -84,6 +84,8 @@ export const AT={
   beam:[-24.4,15.4],      // under the main beam of the Late Room
   marketGate:[-55,58],    // where a sheet jumps out at people
   alley:[-41,57],         // the alley with the rumor in it
+  founderRock:[-78,-120],   // a flat rock on the moor, out of the wind
+  guesthouse:[-92,28.5],   // Cosima Vale, a farmhouse on the terraces
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };

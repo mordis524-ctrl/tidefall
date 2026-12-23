@@ -112,6 +112,9 @@ const FIRST=[
       {id:'tansy.went1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','went')},text:'He’s told me about the roof, dear. All of it. Thirty-one years of roof. I wouldn’t have missed it.'},
       {id:'tansy.quiet1',once:true,weight:2,when:pick('redmoon.tansy','quiet'),text:'He came by for a button today. For the green coat. I said, “You want to eat something, sir.” He said, “I’ve got soup on.” So that’s us caught up.'},
       {id:'tansy.told1',once:true,weight:2,when:pick('redmoon.tansy','told'),text:'I haven’t forgiven you. I’m going to, I can feel it coming on. But not today.'},
+      {id:'tansy.tower5',once:true,weight:4,when:pick('redmoon.otherHalf','tower'),text:'We gave a woman back her umbrella today. She’d been looking for it for nine years. She HIT me with it, dear, and then she kissed me.'},
+      {id:'tansy.quiet5',once:true,weight:4,when:pick('redmoon.otherHalf','quiet'),text:'I’ve put her button on my good coat. It doesn’t match. I’ve never had one that anybody gave me.'},
+      {id:'tansy.keep5',once:true,weight:4,when:pick('redmoon.otherHalf','keep'),text:'“May I?” It’s two words, and I’ve gotten a hat, a chair, and half a pie with it. All those years on tiptoe! I could cry!'},
       {id:'tansy.member',when:{member:'thieves'},text:'Notice anything missing? No? Good. …Good. Never mind, dear.'},
       {id:'tansy.a',text:'Horn, brass, bone and glass. And one that’s laughing, but you have to buy the whole coat.'}]},
 

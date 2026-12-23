@@ -91,5 +91,17 @@ export const GUILDFOLK=[
   {id:'oskar',name:'Oskar Vell',job:'Isn’t sure what day it is',at:by(AT.mendery,-5.6,.2),face:0.6,look:{model:'heroMRobe',hair:'#c4bcb0',dye:{main:'bark',trim:'snow',metal:'slate'},scale:1.18,prop:'letterBox'},
     voice:{pitch:136,sway:0.16,pace:6,size:1.1,breath:0.22,buzz:'round',bounce:0.05},lines:[
       {id:'oskar.done',once:true,weight:2,when:{quest:['redmoon.oneLetter','done']},text:'Is it Thursday? It isn’t? …Are you SURE? I’ll go anyway. She likes it when I’m early.'},
-      {id:'oskar.a',text:'I’ve got an appointment. I think it’s today.'}]}
+      {id:'oskar.a',text:'I’ve got an appointment. I think it’s today.'}]},
+  {id:'davy',name:'Davy',job:'Second row',at:by(AT.countHouse,3,1.4),face:0.3,look:{model:'heroM',hair:'#a0663a',dye:{main:'ember',trim:'snow',metal:'slate'},scale:1.04},
+    voice:{pitch:214,sway:0.18,pace:7.8,size:0.98,breath:0.14,buzz:'soft',bounce:0.1},lines:[
+      {id:'davy.hand',once:true,weight:2,when:pick('redmoon.eight','hand'),text:'She let me stir. ME. She said, “Don’t stop, and don’t taste it, and if anyone gets knocked out, ring the bell.”'},
+      {id:'davy.lie',once:true,weight:2,when:pick('redmoon.eight','lie'),text:'I fell asleep in there yesterday. I woke up, and someone had put a towel under my head. I hadn’t even been hit.'},
+      {id:'davy.nine',once:true,weight:2,when:pick('redmoon.eight','nine'),text:'I said it. At home. Under the blanket. “Ten.” Nothing happened. Don’t tell her.'},
+      {id:'davy.a',text:'You’ve got the bad chair, right? I had it before you. It gets better in the spring.'}]},
+  {id:'cosima',name:'Cosima Vale',job:'Keeps a guesthouse',at:by(AT.guesthouse,-2,1.4),face:0.3,look:{model:'heroFRobe',hair:'#e2dace',dye:{main:'crimson',trim:'snow',metal:'sunGold'},scale:1.14},
+    voice:{pitch:224,sway:0.24,pace:7.2,size:1,breath:0.18,buzz:'round',bounce:0.1},lines:[
+      {id:'cosima.own',once:true,weight:2,when:pick('redmoon.mustStay','own'),text:'I tell all of them about you! You’ve got the worst manners with a harp, and a very nice way of closing a door. When are you coming back for that button?'},
+      {id:'cosima.told',once:true,weight:2,when:pick('redmoon.mustStay','told'),text:'I’ve written to all of them. “Dear Mr. Bell, I know what you did.” Nineteen have answered. They want to come and visit their THINGS.'},
+      {id:'cosima.took',once:true,weight:2,when:pick('redmoon.mustStay','took'),text:'Somebody took the label off Mr. Bell’s shoe! Can you imagine? As if I’d need it! I made him a new one. It’s got a ribbon.'},
+      {id:'cosima.a',text:'Room four’s free, if you move the harp.'}]}
 ];

@@ -35,7 +35,11 @@ import * as bye from './goodbyeThen.js';
 import * as rumor from './rumor.js';
 import * as plate from './fridayPlate.js';
 import * as letter from './oneLetter.js';
-const ALL=[steps,lights,knot,moor,until,supper,when,way,third,missed,question,absent,down,song,axe,svt,loser,thursday,same,hook,copied,night,strike,bye,rumor,plate,letter,rooster,half,oil,duel,lady,refunds,wind,tobb];
+import * as nail from './coveredNail.js';
+import * as eight from './eight.js';
+import * as stay from './mustStay.js';
+import * as otherHalf from './otherHalf.js';
+const ALL=[steps,lights,knot,moor,until,supper,when,way,third,missed,question,absent,down,song,axe,svt,loser,thursday,same,hook,copied,night,strike,bye,rumor,plate,letter,nail,eight,stay,otherHalf,rooster,half,oil,duel,lady,refunds,wind,tobb];
 export const QUESTS=ALL.map(m=>m.QUEST);
 export const SCENES=ALL.flatMap(m=>m.SCENES);
 // id -> the answers it can have and the scene that asks. Same shape as CHOICES in js/data/lines/index.js.
