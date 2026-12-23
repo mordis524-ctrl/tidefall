@@ -21,9 +21,9 @@ export const GLASS = `uniform vec3 g_mint,g_teal,g_rose,g_plum,g_amber,g_brass,g
     vec2 cell=pieces(vec2(abs(p.x),p.y)*2.6/big+vec2(3.,1.)); float id=cell.x;
     // where which glass: roses at the crown, mint in the middle, plum at the foot, a few warm ones
     vec3 c=mix(g_plum,g_rose,smoothstep(.12,.48,u+.22*(id-.5))); c=mix(c,g_teal,step(.52,id)*smoothstep(.95,.5,u)); c=mix(c,g_mint,step(.74,id)); c=mix(c,g_amber,step(.93,id));
-    c*=.62+.5*vn(p*3.+id*9.)+.35*smoothstep(.0,.34,cell.y);
+    c*=.30+.42*vn(p*3.+id*9.)+.30*smoothstep(.0,.34,cell.y);
     // light behind the glass, wandering
-    c+=c*.65*smoothstep(.45,.95,vn(p*.8+vec2(t*.5,-t*.35)));
+    c+=c*.8*smoothstep(.45,.95,vn(p*.8+vec2(t*.5,-t*.35)));
     float lead=smoothstep(.055,.03,cell.y); c=mix(c,g_ink,lead*.92);
     // the diamond eye of each leaf in its brass ring
     vec2 e=vec2((abs(p.x)-.50*w)/(.27*w),(p.y-.56*h)/(.20*h)); float ring=max(abs(e.x)*.92+abs(e.y)*.38,abs(e.y)*.92+abs(e.x)*.38), dia=abs(e.x)*1.55+abs(e.y)*.95;

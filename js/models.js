@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {NEW,NEW_MODELS} from './data/newLooks.js';
+import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
@@ -96,7 +97,7 @@ async function mountProps(def,sceneM){
     sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012);});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
+    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}

@@ -34,14 +34,15 @@ export const inkLine = thick => new THREE.ShaderMaterial({ side: THREE.BackSide,
 
 const NOISE = `float dh(vec3 p){return fract(sin(dot(p,vec3(41.3,289.1,97.7)))*43758.5);}
   float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-export function doorPaint(source, tint) {
+// his: the same paint for Vesperlock's body, whose picture has seven rows in another order (tools/atelier/vesperlock.py)
+export function doorPaint(source, tint, his) {
   const C = DOOR.paint, m = toonOf(source).clone(); if (tint) m.color.multiply(new THREE.Color(tint)); m.emissiveMap = m.map; m.emissive.set(C.lift);
   m.onBeforeCompile = sh => {
     for (const k of ['brass', 'key', 'stoneWear', 'woodWear', 'dust']) sh.uniforms['d_' + k] = { value: new THREE.Color(...C[k]) };
     sh.vertexShader = 'attribute vec3 edgeFar; varying vec3 dE,dP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n dE=edgeFar; dP=position;');
     sh.fragmentShader = `varying vec3 dE,dP; uniform vec3 d_brass,d_key,d_stoneWear,d_woodWear,d_dust; ${NOISE}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', `
-      { float row=floor(vMapUv.y*9.), far=min(dE.x,min(dE.y,dE.z));
-        float big=dn(dP*2.3), mid=dn(dP*7.), fine=dn(dP*23.); vec3 K=normalize(vec3(-.5,.62,.6)); float lit=max(0.,dot(normalize(normal),K));
+      { float row=${his ? 'floor(vMapUv.y*7.)+2.' : 'floor(vMapUv.y*9.)'}, far=min(dE.x,min(dE.y,dE.z));
+        ${his ? 'if(row==3.) row=4.;' : ''} float big=dn(dP*2.3), mid=dn(dP*7.), fine=dn(dP*23.); vec3 K=normalize(vec3(-.5,.62,.6)); float lit=max(0.,dot(normalize(normal),K));
         if(row>7.5){                                                     // brass: rubbed bright on the edges, dull in the corners, one warm light
           float wear=1.-smoothstep(.0,.035+.05*mid,far); outgoingLight*=.72+.2*mid; outgoingLight+=d_brass*(.05+.3*pow(lit,1.8)+.55*pow(lit,12.))*(.86+.26*fine);
           outgoingLight+=d_key*wear*(.08+.4*lit)*smoothstep(.3,.65,mid+.2*fine);
@@ -53,9 +54,9 @@ export function doorPaint(source, tint) {
           outgoingLight*=(.6+.36*g2); outgoingLight=mix(vec3(dot(outgoingLight,vec3(.3,.6,.1))),outgoingLight,1.45); outgoingLight=mix(outgoingLight,outgoingLight*.42,line*.7); outgoingLight+=d_woodWear*.04*smoothstep(.6,.9,g2)*(.5+lit);
           float wear=1.-smoothstep(.01,.03+.07*smoothstep(.4,.85,mid),far); outgoingLight=mix(outgoingLight,d_woodWear*(.5+.7*lit)*(.75+.5*g2),wear*.55); outgoingLight+=d_key*.03*pow(lit,3.);
         }
-        outgoingLight*=mix(.5,1.,smoothstep(-.1,1.1,dP.y+.3*mid));       // darker where it meets the ground
+        ${his ? '' : 'outgoingLight*=mix(.5,1.,smoothstep(-.1,1.1,dP.y+.3*mid));'}       // darker where it meets the ground
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'bossDoor'; return m;
+  m.customProgramCacheKey = () => his ? 'bossDoorHim' : 'bossDoor'; return m;
 }

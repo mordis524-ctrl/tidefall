@@ -51,9 +51,9 @@ function vesperSweep({ group, s }) {
   const R = s.radius, A = s.turn, H = s.span / 2;
   const m = flat(group, R, `float r=length(p)/${R.toFixed(2)}, g=atan(p.x,p.y)-(${A.toFixed(3)}); g=atan(sin(g),cos(g)); float run=1.-pow(1.-clamp(k*2.3,0.,1.),2.), front=${H.toFixed(3)}-run*${(H * 2).toFixed(3)}, behind=(g-front)/${(H * 2).toFixed(3)}; if(behind<0.||abs(g)>${H.toFixed(3)}||r>1.||r<.10) discard;
     float tail=exp(-behind*mix(2.6,.6,k)); a=0.; float grain=vn(vec2(g*11.,r*26.));
-    // four talons, thick at the front and drawn out thin behind, each a blade of glass with a bright cutting edge
-    for(int i=0;i<4;i++){ float f=float(i), at=.32+f*.205+.05*behind, w=.082*pow(clamp(1.-behind*1.05,0.,1.),.7)*smoothstep(0.,.05,behind)+.002, d=(r-at)/w; float on=smoothstep(1.,.86,abs(d)); vec3 q=mix(f<1.?g_mint:f<2.?g_rose:f<3.?g_plum*1.5:g_mint, g_ink, smoothstep(.1,-1.,d)*.55); q=mix(q,g_light,smoothstep(.45,.95,d)); q*=.75+.5*grain; c=mix(c,q,on); a=max(a,on*.96); }
-    vec3 wash=mix(g_plum,g_teal,grain); float wa=(.50+.25*grain)*smoothstep(.10,.35,r)*smoothstep(1.,.93,r); c=mix(wash,c,step(.5,a)); a=max(a,wa); c=mix(c,g_light,smoothstep(.035,.0,behind)*.9); a*=tail*(1.-smoothstep(.5,1.,k));`, {}, 5, .30);
+    // three talons, thick at the front and drawn out thin behind, each a blade of dark glass with a bright cutting edge
+    for(int i=0;i<3;i++){ float f=float(i), at=.46+f*.225+.09*behind*(f-1.), w=(.075+.012*f)*pow(clamp(1.-behind*1.12,0.,1.),1.1)*smoothstep(0.,.10,behind)+.002, d=(r-at)/w; float on=smoothstep(1.,.86,abs(d)); vec3 q=mix(f==1.?g_rose:g_mint*.8,g_plum*.7,smoothstep(.35,-.7,d)); q=mix(q,g_light,smoothstep(.55,.95,d)); q*=.7+.6*grain; c=mix(c,q,on); a=max(a,on*.97); }
+    vec3 wash=mix(g_plum,g_teal,grain); float wa=(.50+.25*grain)*smoothstep(.10,.35,r)*smoothstep(1.,.93,r); wash*=.6; c=mix(wash,c,step(.5,a)); a=max(a,wa*.9); c=mix(c,g_light,smoothstep(.035,.0,behind)*.9); a*=tail*(1.-smoothstep(.5,1.,k));`, {}, 5, .30);
   const fly = shards(group, 40, .34, s.duration * .95, (i, rnd) => { const a = A + H - H * 2 * rnd(), r = R * (.35 + .6 * rnd()); return { at: [Math.sin(a) * r, .5, Math.cos(a) * r], v: [-Math.cos(a) * (4 + 5 * rnd()), 2 + 4 * rnd(), Math.sin(a) * (4 + 5 * rnd())] }; });
   return (k, t) => { set(m, k, t); fly(t - .04); };
 }

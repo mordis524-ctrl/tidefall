@@ -36,10 +36,10 @@ export function vesperProps({ scene, groundY, K }) {
     g.traverse(o => { o.frustumCulled = false; }); g.visible = false; scene.add(g); return { g, plate, turn, door, arrow, body, ink };
   }
   function makeWall(w) {
-    const g = new THREE.Group(), n = Math.max(1, Math.round(w / 5)), one = w / n, H = 4.1;
+    const g = new THREE.Group(), n = Math.max(1, Math.round(w / 5)), one = w / n, H = 5.6;
     // a row of his own doors made of light, brightest at the foot, and what it drags over the floor behind it
-    const pane = glassPlane(w, H, `float x=p.x+${(w / 2).toFixed(2)}, i=floor(x/${one.toFixed(3)}), lx=x-(i+.5)*${one.toFixed(3)}; vec4 d=door(vec2(lx,p.y/(.90+.10*sin(i*2.1+t*7.))),${(one * .5).toFixed(3)},${(H * .96).toFixed(2)},t*2.+i); float edge=smoothstep(${(w / 2).toFixed(2)},${(w / 2 - 1.2).toFixed(2)},abs(p.x)), foot=smoothstep(1.1,0.,p.y); vec3 L=mix(g_mint,g_light,.6);
-      c=mix(L*.8,d.rgb*1.15+L*.18,d.a); c=mix(c,L*1.12,foot*.85); float up=clamp(k*6.,0.,1.); a=max(d.a*.90,smoothstep(3.6,.6,p.y)*.42)*edge*step(p.y,up*${H.toFixed(1)}); a=max(a,foot*edge); a*=fade;`, { fade: { value: 1 } }, { order: 6 }); g.add(pane);
+    const pane = glassPlane(w, H, `float x=p.x+${(w / 2).toFixed(2)}, i=floor(x/${one.toFixed(3)}), lx=x-(i+.5)*${one.toFixed(3)}; vec4 d=door(vec2(lx,p.y),${(one * .5).toFixed(3)},3.9,t*2.+i); float rays=pow(vn(vec2(p.x*1.7+t*1.3,3.))*.6+vn(vec2(p.x*4.6-t*2.,9.))*.4,1.6); float edge=smoothstep(${(w / 2).toFixed(2)},${(w / 2 - 1.2).toFixed(2)},abs(p.x)), foot=smoothstep(1.1,0.,p.y); vec3 L=mix(g_mint,g_light,.6);
+      c=mix(L*.75,d.rgb*1.25+g_mint*.10,d.a); c=mix(c,L,foot*.9); c+=L*rays*.35*smoothstep(4.2,.5,p.y); float up=clamp(k*6.,0.,1.); a=max(d.a*.94,rays*smoothstep(${H.toFixed(1)},1.5,p.y)*1.1)*edge*step(p.y,up*${H.toFixed(1)}); a=max(a,foot*edge); a*=fade;`, { fade: { value: 1 } }, { order: 6 }); g.add(pane);
     const drag = glassPlane(w, 5.5, `float z=(2.75-p.y)/5.5, edge=smoothstep(${(w / 2).toFixed(2)},${(w / 2 - 1.4).toFixed(2)},abs(p.x)); float streak=vn(vec2(p.x*2.4,p.y*.35+t*3.)); c=mix(g_light,g_mint,smoothstep(0.,.3,z)); c=mix(c,g_plum,smoothstep(.35,1.,z)); a=edge*pow(1.-z,1.6)*(.55+.6*smoothstep(.4,.8,streak))*fade*clamp(k*6.,0.,1.);`, { fade: { value: 1 } }, { flat: true, order: 4 }); drag.position.set(0, .15, -2.75 + .4); g.add(drag);
     g.visible = false; scene.add(g); return { g, pane, drag, w };
   }
