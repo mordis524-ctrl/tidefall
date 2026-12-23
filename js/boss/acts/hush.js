@@ -61,7 +61,7 @@ export function enter(S) {
     update(t, dt) {
       flakes(t, null); S.light(.72 + .28 * smooth((t - 5.8) / .8)); const turn = smooth((t - 3.85) / .72); S.put(0, 0, 0, away + Math.PI * turn);
       skin.force({ lit: t < 4.5 ? (t > 2.1 && t < 2.7 ? .8 * Math.sin((t - 2.1) / .6 * 3.14) : 0) : smooth((t - 4.5) / .3) * (1 - .9 * smooth((t - 5.9) / .7)), open: .10, vein: t < 4.5 ? .05 : .5 * smooth((t - 4.5) / .4), wide: 0 });
-      chunks.update(dt); if (line) { line.material.uniforms.k.value = sat((t - CUT) / .5); line.visible = t >= CUT && t < CUT + .5; }
+      chunks.update(dt); if (t > 4.05) chunks.m.visible = false; if (line) { line.material.uniforms.k.value = sat((t - CUT) / .5); line.visible = t >= CUT && t < CUT + .5; }
       if (!G) return; const k = sat((t - 1) / (CUT - 1.05)), out = 17 - (17 - 4.1) * (1 - (1 - k) ** 1.35), [x, z] = at(-3.4 + 3.0 * smooth(k * 1.1), out);
       if (t < CRASH) { for (const g of G.root) g.visible = t > .95; G.put(S.at.x + x, S.at.z + z, yaw + Math.PI, t < CUT ? .10 * Math.abs(Math.sin(t * 9)) : 0); }
       if (t < 1.95) { if (play !== 'walk') { play = 'walk'; G.play('walk', 0, 2.1); } } else if (play !== 'attack') { play = 'attack'; G.play(play, .16, .75); }
