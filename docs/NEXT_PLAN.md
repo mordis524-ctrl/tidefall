@@ -140,6 +140,9 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - **Decided:** heroes hold and swing two-handed weapons with both hands. It is job 24 in docs/TONIGHT.md. Dual wielding comes later.
   - A perk system like Fallout's. Claude's suggestion: perks change the world, talking and exploring, not damage (9; as one more damage system 6).
   - "Soul words": certain souls worn together make something new, their own way, not like stonewords. Claude's suggestion (9): the five small souls on the altar form a "chorus". The boss soul keeps its "second verse" (research topic 12).
+- **Decided: on Hard, every boss gets one extra move that Normal never shows,** on top of bigger numbers.
+  - Claude's suggestions, not decided: build it last, after the boss is fun on Normal, and make it from moves he already has (two joined together, or one with a new twist). More damage before more health. Smarter choices on Hard: fewer repeats, and picking the move that fits where you stand.
+  - **His ideas, not decided:** on Hard, enemies drink potions and dodge. Claude: not for everyone (5), because healing undoes your work and dodging wastes your ultimate. As one boss's own trick it is great: the Drowned Captain stops to drink from a bottle, and enough damage in time breaks it (9.5). The Hush sidesteps now and then, and is open right after (9).
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
