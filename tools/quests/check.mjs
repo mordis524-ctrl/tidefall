@@ -67,7 +67,7 @@ function gain(e,at){for(const f in e?.rep||{})if(!FACTIONS[f])fail(at+': no such
 
 // A name nobody knows is nearly always a typing mistake. trace, music and so on are notes for people.
 const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace',step:'note at talk next near fight lost when end topic guide lead meanwhile with trace',ending:'memory rep reward pick join failed trace guild',
-  scene:'id lines choices next trace',line:'who text voice sound when mood off',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head land trace',fight:'foe n at name boss hp until body'};
+  scene:'id lines choices next trace',line:'who text voice sound when mood off',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head reach land trace',fight:'foe n at name boss hp until body'};
 const keys=(o,k,at)=>{for(const x in o||{})if(!KNOWN[k].split(' ').includes(x))fail(at+': unknown word `'+x+'`, do you mean one of: '+KNOWN[k]);};
 function fight(f,land,at){if(!f)return;keys(f,'fight',at+' fight');if(!ENEMIES[f.foe])fail(at+': no such enemy '+f.foe);if(f.at)place(f.at,land,at+' fight');if(f.name)text(f.name,at+' fight name');if(f.until&&f.until!=='knee')fail(at+': until can only be knee');if(f.boss&&!f.name)fail(at+': a boss fight needs a name');}
 const landOf=id=>[...Object.keys(LANDS)].find(l=>id.startsWith(l+'.'))||'redmoon';

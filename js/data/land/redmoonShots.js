@@ -13,11 +13,11 @@ export const SHOTS={
   // main 2: out among the lamps, and the city from there
   'lights.row':{from:[34,3.4,150],to:[-2,17,20],seconds:5},
   // main 4: a hill that isn't a hill
-  'moor.pasture':{from:[-64.5,37.4,-120.5],to:[-71,39.6,-156],seconds:4},
+  'moor.pasture':{from:[-65,37.2,-123.4],to:[-71,39.6,-156],seconds:4},
   'moor.caught':{from:[-67.5,43.5,-149.5],to:[-70.4,42.2,-156],seconds:1.6},
   'moor.walk':{from:[-66,36.4,-134],to:[-71,39.8,-156],seconds:4},
   'moor.last/1':{from:[-67.8,38.6,-145],to:[-71.2,42.4,-156],seconds:3},
-  'moor.no':{from:[-64.5,37.4,-120.5],to:[-71,39.6,-156],seconds:5},'moor.baa':{from:[-66,37.4,-140],to:[-71,39,-156],seconds:5},
+  'moor.no':{from:[-65,37.2,-123.4],to:[-71,39.6,-156],seconds:5},'moor.baa':{from:[-66,37.4,-140],to:[-71,39,-156],seconds:5},
   // main 4: everything, from Bald Tor; then the moon, close
   'moor.tor':{from:[74,46.5,-157],to:[-2,20,40],seconds:4},
   'moor.tor/1':{from:[74,46.5,-157],to:[96,82,-4],seconds:4},

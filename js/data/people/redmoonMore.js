@@ -21,7 +21,7 @@ export const MORE=[...GUILDFOLK,
       {id:'marl.tried',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','tried')},text:'I held that letter up to the light. The word she crossed out was “sorry.” She’d spelled it right and everything.'},
       {id:'marl.a',when:end(KNOT),text:'Hear that? No, you wouldn’t. That gray one’s lying. Leave it where it is.'},
       {id:'marl.b',when:{quest:[KNOT,'new']},text:'I don’t do towers. I do troughs. Nobody laughs at a trough.'}]},
-  {id:'josiah',name:'Josiah',job:'First shift',at:by(AT.shaft,-1.4,-1.4),face:.6,when:{any:[end(KNOT,'foreman'),{quest:[KNOT,'hold']}]},look:{model:'sailor',scale:1.08,prop:'redSash'},
+  {id:'josiah',name:'Josiah',job:'First shift',reach:3.1,at:by(AT.shaft,-1.4,-1.4),face:.6,when:{any:[end(KNOT,'foreman'),{quest:[KNOT,'hold']}]},look:{model:'sailor',scale:1.08,prop:'redSash'},
     voice:{pitch:120,sway:.12,pace:5.6,size:1.2,breath:.34,buzz:'soft',bounce:.04},lines:[
       {id:'josiah.a',when:{quest:[KNOT,'hold']},text:'Evening. Not yet, is it? No, no. I’m fine. I was only asking.'}]},
   // ---- the Evening Class ----

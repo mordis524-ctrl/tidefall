@@ -138,11 +138,13 @@ export function createQuests(o){
   // What this person can talk about now. A story waits until they are where they belong: nobody tells it on the way there.
   const home=p=>{const b=bodies.get(p.id),st=stand.get(p.id);return !b||!st?.at||called.has(p.id)||held.has(p.id)||Math.hypot(b.position.x-st.at[0],b.position.z-st.at[1])<6;};
   const says=p=>home(p)||comes(p.id)?topics(book,hero,p.id,now()):[];
+  // A shop is where the counter is: nobody opens it on the road.
+  const sells=p=>home(p)?o.shop?.(p)||null:null;
   // What light a person carries: his current step beats a new quest beats something new to say.
   function lightOf(p){
     if(!here(p))return null;if(o.greet?.(p,true))return 'gold';const l=says(p);
     if(l.some(t=>t.kind==='step'))return 'step';if(l.length)return 'gold';
-    return hasNews(lines,hero,p.id,now())?'blue':o.shop?.(p)?.sign||null;
+    return hasNews(lines,hero,p.id,now())?'blue':sells(p)?.sign||null;
   }
 
   // ---- doing things: everything goes through act() and comes back as events ----
@@ -194,7 +196,7 @@ export function createQuests(o){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
-    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=o.shop?.(p);
+    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=sells(p);
     // a shop: what they always say is the greeting at the counter; something new is told here first, and then he may look
     if(shop&&!m&&!l?.once){if(l){heard(hero,l);save();}stop();shop.open(l?words(l.text,hero):null);return;}
     if(!text)return stop();if(l){heard(hero,l);save();}
@@ -207,7 +209,7 @@ export function createQuests(o){
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
       choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),...(shop?[{i:-2,text:shop.ask,open:true,ask:null}]:[]),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>{if(i>=0)return begin(p,l[i]);stop();if(i===-2)shop.open();}});
   }
-  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=says(p);sfx('turn');const shop=o.shop?.(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
+  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=says(p);sfx('turn');const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   // Between two parts of the big story: who has the next one. The tracker and the light lead there, unless he follows something else.
@@ -232,7 +234,13 @@ export function createQuests(o){
 
   // Walk up to the one he clicked, and again when they have moved.
   let aimed=null,stuck=0,px=0,pz=0;
-  function approach(){const [px,,pz]=spot(going),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1;aimed=[px,pz];walkTo(px+dx/l*(REACH-.7),pz+dz/l*(REACH-.7));}
+  // Never right in front of somebody: from the camera he would hide the one who speaks. Then he takes the last steps around to their side.
+  const near=p=>p.reach||REACH;                                     // reach: he stands somewhere he can't be walked up to
+  const hides=p=>{const [x,z]=flat(p),dx=player.position.x-x,dz=player.position.z-z;return !!o.free&&Math.abs(dx)<Math.hypot(dx,dz)*.5;};
+  let beside=null;
+  function approach(){const [px,,pz]=spot(going),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1,to=near(going)-.7;aimed=[px,pz];beside=null;
+    if(hides(going))for(const [r,u] of [[to,.8],[to+.55,.8],[to+.6,.6],[to+.65,.7]])for(const s of dx<0?[-1,1]:[1,-1]){const x=px+s*u*r,z=pz+(dz<0?-1:1)*Math.sqrt(1-u*u)*r;if(!beside&&o.free(x,z))beside=[x,z];}
+    walkTo(...(beside||[px+dx/l*to,pz+dz/l*to]));}
   const api={
     get talking(){return talk.on;},talk,book,
     body(id,b,{walk}={}){bodies.set(id,b);legs.set(id,{on:false,walk});b.userData.new=true;people(0);refresh();},
@@ -246,7 +254,7 @@ export function createQuests(o){
       if(!best){                                                              // the place of the next step can be clicked too, once he stands on it
         const g=goal(tracked());if(g&&!g.person&&x!==undefined&&Math.hypot(g.at[0]-x,g.at[1]-z)<1.4&&Math.hypot(g.at[0]-player.position.x,g.at[1]-player.position.z)<3)arrived=null;
         return false;}
-      if(dist(best)<=REACH)greet(best);
+      if(dist(best)<=near(best)&&!hides(best))greet(best);
       else approach();
       return true;
     },
@@ -258,7 +266,7 @@ export function createQuests(o){
     update(dt){
       const p=player.position,busy=!!o.busy?.()||fighting;
       stuck=going&&Math.hypot(p.x-px,p.z-pz)<.02?stuck+dt:0;px=p.x;pz=p.z;                         // a table is in the way: he talks across it
-      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH||stuck>.35&&dist(going)<REACH+1.6)greet(going);else if(aimed){const [x,z]=flat(going);if(Math.hypot(x-aimed[0],z-aimed[1])>1.1)approach();}}
+      if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=near(going)&&(!beside||Math.hypot(p.x-beside[0],p.z-beside[1])<.35)||stuck>.35&&dist(going)<near(going)+1.6)greet(going);else if(aimed){const [x,z]=flat(going);if(Math.hypot(x-aimed[0],z-aimed[1])>1.1)approach();}}
       if(!talk.on){if(calm>0)calm-=dt;else if(waiting.length)flush();}
       if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[]){lights.get(q.id).show(lightOf(q));if(!talk.on&&here(q)&&dist(q)<14)for(const t of topics(book,hero,q.id,now()))recorded.prepare(book.quests.get(t.quest).land,[t.scene]);}}
       const q=tracked(),g=goal(q);

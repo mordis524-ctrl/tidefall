@@ -23,7 +23,8 @@
 // A FIGHT  { foe:'id in js/data/enemies.js', n:3, at:[x,z], name:text or [{when,text}], boss:true (the name comes up big), hp:2 (times the usual
 //            health), until:'knee' (he stops at his last bit of health instead of dying) }   the game's fight(spec) gets `name` as plain words
 // A PERSON { id, name, job, at:[x,z], face, look, voice, lines, when:{...} (only there while true), spots:[{when, at, face}] (the first that
-//            fits is where they stand, else `at`; they walk there), color (the brush stroke behind the name), hello ('Which story?') }
+//            fits is where they stand, else `at`; they walk there), color (the brush stroke behind the name), hello ('Which story?'),
+//            reach (meters: how close to talk, when he stands in water or behind something) }
 // Fields that are only notes for people (trace) are ignored.
 // AN END   { outcome:{ memory:'one line for the journal', rep:{faction:n}, reward:{gold, xp, ...}, pick:[id, answer], join:'guildId', failed:true } }
 //   memory may be a list [{when, text}, ...]. A guild quest that ends well counts for that guild by itself; an ending that joins another one counts there,

@@ -15,6 +15,7 @@ They use /usr/bin/google-chrome with software drawing and serve three.js from di
 | `shot.mjs 8765 "?..." out.png 20000 1280 720 "<js>"` | one picture |
 | `loadtime.mjs` | how long the land takes to load |
 | `quests/go.sh '<json>'` | plays whole quests with the real mouse, also inside the dungeon, takes pictures and writes down every step and answer. What the json may hold: top of `quests/page.mjs`. Your server must run on 8791 (or PORT=...), pictures go to OUT=... Example: `quests/go.sh '{"keep":"me","play":[{"quest":"steps","giver":"wendell"}]}'` |
+| `node tools/land/shots.mjs` | is a tree or a house in front of the camera when a story looks at something? Run it after planting |
 | `node tools/quests/places.mjs -v` | the same without a page, for all quests in seconds: does somebody stand there, can he walk there, who comes in for a talk |
 | `sheet.py` | puts many pictures on one sheet |
 | `tower/tower.mjs`, `tower/live.mjs` + `tower/do.sh` | the real game with a clock stepped by hand (a minute of play in seconds). `live.mjs "?play&zone=redmoon&room=tower&floor=6"` keeps the page open for its turn: `do.sh 01 < file.js` runs js in it, a line `//shot name` takes a picture after the lines below it. `PORT=8795` = your server |
