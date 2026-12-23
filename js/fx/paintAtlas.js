@@ -85,3 +85,12 @@ export function drawAtlas(canvas = document.createElement('canvas')) {
   });
   return canvas;
 }
+
+// one piece in its own two colors ([r, g, b] from 0 to 255), painted onto another canvas (the signs over the shopkeepers, js/smith/townFolk.js)
+let sheet = null;
+export function paintPiece(g, name, low, high, x, y, size) {
+  sheet ??= drawAtlas(); const i = CELL[name], c = document.createElement('canvas'); c.width = c.height = SIZE; const q = c.getContext('2d', { willReadFrequently: true });
+  q.drawImage(sheet, i % COLS * SIZE, Math.floor(i / COLS) * SIZE, SIZE, SIZE, 0, 0, SIZE, SIZE); const d = q.getImageData(0, 0, SIZE, SIZE), a = d.data;
+  for (let k = 0; k < a.length; k += 4) { const s = a[k] / 255; for (let j = 0; j < 3; j++) a[k + j] = s < .3 ? low[j] * (.16 + .84 * s / .3) : s < .72 ? low[j] + (high[j] - low[j]) * (s - .3) / .42 : high[j] + (255 - high[j]) * (s - .72) / .28; }
+  q.putImageData(d, 0, 0); g.drawImage(c, x, y, size, size);
+}
