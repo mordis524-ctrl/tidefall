@@ -244,7 +244,7 @@ export function createVale(env){
   const roam=wanderers(env,trip.state);
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.reading||quest.lines(),act:id=>{if(!roam.act(id))quest.act(id);}});
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}});
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;

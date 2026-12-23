@@ -45,6 +45,7 @@ const near=(e,x,z)=>Math.hypot(e.g.position.x-x,e.g.position.z-z);
 // One frame of one calm enemy. p = the spot it may step to (js/game/enemyUpdate.js). True while it walks.
 export function calmStep(e,p,dt,hero,t){
   const c=e.calm,pos=e.g.position;
+  if(c.step)return c.step(e,p,dt);                                 // something stranger is going on (js/strange/everyoneStops.js)
   c.deaf-=dt;
   const friend=coop.on&&!coop.friend?.dead?coop.friend:null;
   const d=Math.min(near(e,hero.x,hero.z),friend?near(e,friend.x,friend.z):Infinity);

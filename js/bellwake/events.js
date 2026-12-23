@@ -20,10 +20,10 @@ function destination(x,z,angle){
     return [u,v];
   }
 }
-export function happenings(env,s){
+export function happenings(env,s,strange){
   const {player,enemies,sfx,spawn,banner,toast,reward}=env;
   const calm=()=>!enemies.some(e=>!e.dead&&!e.calm);
-  let next,kind;
+  let next,kind,rolled=false;
   const test=new URLSearchParams(location.search).get('event'); // ?event=sunskip or squall: that one, right away
   function reset(){
     next=test?4:pacing.first;kind=test==='squall'?'squall':'sunskip';s.event=null;
@@ -38,7 +38,7 @@ export function happenings(env,s){
       for(const foe of e.pack||[])if(!foe.dead)foe.dead=.001;
       if(!s.active&&!s.won)toast(e.kind==='sunskip'?'Sunskip slips away':'The squall passes');
     }
-    const [a,b]=pacing.rest;s.event=null;next=s.time+a+Math.random()*(b-a);
+    rolled=false;const [a,b]=pacing.rest;s.event=null;next=s.time+a+Math.random()*(b-a);
     kind=e.kind==='sunskip'?'squall':'sunskip';
   }
   function fly(e,x,z,angle){
@@ -78,8 +78,9 @@ export function happenings(env,s){
       if(!calm()||Math.hypot(x-e.x,z-e.z)>20)return end(false);
       return chase(e,x,z);
     }
-    if(s.time<next||s.active||s.won||s.cave||s.crossing||s.busy||
+    if(s.time<next||s.active||s.won||s.cave||s.crossing||s.busy||strange?.busy||
       dist(x,z,den)<42||!calm())return;
+    if(!rolled){rolled=true;if(!test&&strange?.roll()){const [a,b]=pacing.rest;next=s.time+a+Math.random()*(b-a);rolled=false;return;}}   // STRANGE: the dice, once per tick of the clock
     if(kind==='sunskip'){
       if(Math.hypot(x,z)>120||s.near>=0)return;
       const ray={kind,x,z,end:s.time+encounters.sunskip.time,count:0};

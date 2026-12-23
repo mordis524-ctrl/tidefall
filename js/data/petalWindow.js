@@ -4,7 +4,7 @@ export const WINDOW={
   rim:5,         // every petal is back this far out
   ragged:1.5,    // how uneven the edge is
   above:1.1,     // petals lower than this stay (flowers, fallen petals)
-  enemies:12,    // fighting enemies this close to the hero get a window too (big ones from further away)
+  enemies:13,    // fighting enemies this close to the hero get a window too (big ones from further away)
   boss:1.6,      // size of the window for bosses and giants
   ease:.22       // seconds to open or close
 };

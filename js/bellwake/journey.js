@@ -1,4 +1,5 @@
 import {happenings} from './events.js';
+import {strangeThings} from '../strange/director.js';
 import {NEW} from '../data/newLooks.js';
 import {settle,goHome,fighting} from './calm.js';
 import {kites,ford,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,firm} from '../zones/bellwake.js';
@@ -9,12 +10,12 @@ export function journey(env,view){
   const {player,st,travelTo,reward,spawn,toast,banner,sfx}=env;
   const state={known:new Set([0]),freed:new Set(),claimed:new Set(),bells:0,checkpoint:0,near:-1,
     found:false,won:false,active:false,cave:false};
-  const events=happenings(env,state);
+  const strange=strangeThings(env,state),events=happenings(env,state,strange);
   const pos=()=>player.position;
   const range=([x,z])=>Math.hypot(x-pos().x,z-pos().z);
   let packs=[],gate=0,clock=0;
   function reset(){
-    events.reset();
+    events.reset();strange.reset();
     packs=camps.map(c=>({...c,group:null,ready:0}));
     if(state.won){hints.clear();state.claimed.clear();state.freed.clear();state.bells=0;state.found=state.won=false;state.checkpoint=0;}
     state.chime=null;state.active=false;state.cave=false;clock=0;
@@ -132,8 +133,8 @@ export function journey(env,view){
     }
     rescue();
     for(const c of packs)camp(c);
-    events.update();
+    events.update();strange.update(dt);
     if(!boss&&range(den)<12){state.active=true;env.spawnBoss();}
   }
-  return {state,visit,reset,update};
+  return {state,visit,reset,update,strange};
 }

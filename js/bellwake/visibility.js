@@ -7,7 +7,9 @@ import {WINDOW as W} from '../data/petalWindow.js';
 // THE PETAL WINDOW (switch `petalWindow`): trees never shrink. A crown that covers someone who matters loses whole petal
 // cards around them, most near them and fewer toward the rim, and the rest of the tree stays. It is decided on the
 // graphics card, so it costs nothing per tree. seen = x, y, z and how open (0..1) for each watched person; wide = size.
-const SLOTS=8;
+const SLOTS=10;
+// Anyone else worth seeing right now (rare events put theirs here): things with g.position, like an enemy.
+export const onlookers=[];
 const seen={value:Array.from({length:SLOTS},()=>new T.Vector4(0,0,0,0))},wide={value:new Float32Array(SLOTS).fill(1)};
 function crownWindow(petals){
   petals.onBeforeCompile=sh=>{
@@ -45,7 +47,7 @@ function watch(player,enemies,ray,dt){
   put(1,coop.on&&Number.isFinite(coop.friend?.x)?coop.friend:null);
   put(2,ray?{x:ray.x,y:1,z:ray.z}:null,1.3);
   const p=player.position,near=e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<W.enemies*(e.size>1.6?1.7:1);
-  const wanted=(enemies||[]).filter(near).sort((a,b)=>a.g.position.distanceToSquared(p)-b.g.position.distanceToSquared(p)).slice(0,SLOTS-3);
+  const wanted=[...onlookers.filter(near),...(enemies||[]).filter(near)].sort((a,b)=>a.g.position.distanceToSquared(p)-b.g.position.distanceToSquared(p)).slice(0,SLOTS-3);
   for(let i=3;i<SLOTS;i++){
     const e=guests[i];
     if(e&&!wanted.includes(e)){put(i,null);if(seen.value[i].w<=0)guests[i]=null;}
