@@ -203,8 +203,8 @@ export function createQuests(o){
     get talking(){return talk.on;},talk,book,
     body(id,b,{walk}={}){bodies.set(id,b);legs.set(id,{on:false,walk});b.userData.new=true;people(0);refresh();},
     clickAt({x,z,sx,sy}={}){
-      if(talk.on)return true;if(o.busy?.())return false;let best=null,least=1e9;
-      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||comes(p.id)&&!topics(book,hero,p.id,now()).length)continue;const [px,py,pz]=spot(p);let d=1e9;
+      if(talk.on)return true;if(o.busy?.())return false;let best=null,least=1e9;      // 45 m: the people inside the halls stand far off the land, all of them behind one spot of the screen
+      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||dist(p)>45||comes(p.id)&&!topics(book,hero,p.id,now()).length)continue;const [px,py,pz]=spot(p);let d=1e9;
         if(x!==undefined)d=Math.hypot(px-x,pz-z)/1.15;
         if(sx!==undefined){const h0=py+hill(px,pz),a=onScreen(px,h0+.1,pz),b=onScreen(px,h0+LIGHTS.height*tall(p),pz),h=Math.max(20,a[1]-b[1]),cy=(a[1]+b[1])/2;if(a[2])d=Math.min(d,Math.max(Math.abs(sx-a[0])/(h*.3),Math.abs(sy-cy)/(h*.6)));}
         if(d<1&&d<least){least=d;best=p;}}
