@@ -11,11 +11,13 @@ import { createMarkCombat } from '../items/markCombat.js';
 import { glowTex } from '../core.js';
 import { createMarkLooks } from '../items/markLooks.js';
 import { createStoneCombat } from '../stones/stoneCombat.js';
+import { learnVerse } from '../stones/stoneRules.js';
+import { STONEWORDS } from '../data/stonewords.js';
 import { createStoneFx } from '../fx/stoneFx.js';
 import { createTreeCombat } from '../skillTreeCombat.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
-import { G, IS_TOWN, PARAMS, addFx, burst, castAgain, companion, damageEnemy, dungeon, enemies, feelHit, heroModel, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
+import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageEnemy, dungeon, enemies, feelHit, heroModel, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
   visuals } from './index.js';
 
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
@@ -50,6 +52,9 @@ export const stones=createStoneCombat({st,rng,
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
   alive:e=>!e.dead,slowed:e=>e.slowT>0,
   hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
+  push:(e,amt,from,force)=>damageEnemy(e,amt,new THREE.Vector3(from.x,0,from.z),e.def?.boss?0:force,0,true),
+  soul:()=>G.hero?.souls?.altar?.boss||null,helpers:n=>minions.shieldAll(n,6),
+  verse:id=>{if(!G.hero||!learnVerse(G.hero,id))return;G.saveSoon=true;sfx('lootRare');banner('A second verse','victory',3);setTimeout(()=>toast('Your boss soul knows this word. The rest of '+STONEWORDS[id].name+' is in your Stonewords book.'),900);},
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
   slow:(e,f,sec)=>{if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
   freeze:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},

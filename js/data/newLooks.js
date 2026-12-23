@@ -47,6 +47,7 @@ export const NEW = {
   // fighting
   hitFeel: false,       // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: false,  // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
+  weaponGems: true,     // your Tidestones are real gems on the weapon in your hand (js/fx/weaponGems.js)
   weaponGlow: false,    // weapons glow in the color of their rarity (js/data/weaponGlow.js)
 };
 {

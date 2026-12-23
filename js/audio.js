@@ -231,6 +231,7 @@ const SOUNDS = {
   wakeTide: () => { tone({ f: 196, f2: 392, dur: .9, a: .25, peak: .12 }); noise({ dur: 1, a: .3, peak: .14, type: 'lowpass', f: 400, f2: 1400, q: .5 }); [587, 784].forEach((f, i) => tone({ f, dur: .5, peak: .05, delay: .45 + i * .1 })); },
   // STRANGE: the shout for a rare event, three sizes, and a giant nobody sees
   // TIDEMARKS (js/data/tidemarks.js)
+  stoneSong: () => { [659, 831, 988, 1319, 1661, 1976].forEach((f, i) => tone({ f, dur: 1.5 - i * .12, peak: .12 / (1 + i * .15), delay: i * .075 })); noise({ dur: .9, peak: .05, type: 'highpass', f: 5200, delay: .3 }); },
   markNotYet: () => { tone({ f: 196, f2: 392, dur: .5, peak: .2 }); [523, 659, 784, 1047].forEach((f, i) => tone({ f, dur: .9, peak: .12, delay: .12 + i * .07 })); noise({ dur: .6, peak: .16, type: 'bandpass', f: 500, f2: 3800 }); },
   markCloseCall: () => { tone({ f: 880, f2: 1320, dur: .13, peak: .13 }); tone({ f: 1760, dur: .22, peak: .07, delay: .09 }); },
   markAgain: () => { [988, 1319, 1568].forEach((f, i) => tone({ f, dur: .2, peak: .1, delay: i * .06 })); },

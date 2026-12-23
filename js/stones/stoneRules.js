@@ -2,7 +2,7 @@
 // so a future co-op server can run them too. Numbers live in js/data/tidestones.js and js/data/stonewords.js.
 //   hero.stones = { pouch: { 'ember:1': 2, ... }, words: ['thunderspin', ...] (stonewords this hero has found) }
 //   weapon.sockets = number of sockets; weapon.stones = [key or null, ...] (one entry per socket, in order)
-import { STONES, STONE_ORDER, MAX_RANK, COMBINE_COUNT, stoneKey, parseKey, stoneValue } from '../data/tidestones.js';
+import { STONES, STONE_ORDER, MAX_RANK, COMBINE_COUNT, REPEAT, SONG, LIMITS, stoneKey, parseKey, stoneValue } from '../data/tidestones.js';
 import { STONEWORDS } from '../data/stonewords.js';
 import { SOCKETS } from '../data/items.js';
 
@@ -62,33 +62,61 @@ export function moveStones(h, from, to) {
 // ---- the Stonecutter ----
 // Combine COMBINE_COUNT stones of one rank into one of the next rank. Returns the new key or null.
 export function canCombine(h, key) { const s = parseKey(key); return !!s && s.rank < MAX_RANK && (ensureStones(h).pouch[key] || 0) >= COMBINE_COUNT; }
-export function combine(h, key) {
+// -> { key, song: null | 'higher' | 'back' }. The song: about 1 cut in 8, certain by the 12th without one. key = the new stone.
+export function combine(h, key, rng = Math.random) {
   if (!canCombine(h, key)) return null;
-  const s = parseKey(key); takeStone(h, key, COMBINE_COUNT); return giveStone(h, stoneKey(s.id, s.rank + 1));
+  const s = parseKey(key), S = ensureStones(h); takeStone(h, key, COMBINE_COUNT);
+  let song = null, rank = s.rank + 1; S.silent = (S.silent || 0) + 1;
+  if (rng() < SONG.chance || S.silent >= SONG.sure) {
+    S.silent = 0; song = rank < MAX_RANK && rng() < SONG.higher ? 'higher' : 'back';
+    if (song === 'higher') rank++; else giveStone(h, key);
+  }
+  return { key: giveStone(h, stoneKey(s.id, rank)), song };
 }
+// BLEND: three different stones of one rank become one of the next rank. The Stonecutter shows three results, the player takes one.
+// The offer is kept on the hero, so closing the window never rolls again.
+export function canBlend(h, keys) {
+  const l = keys.map(parseKey), p = ensureStones(h).pouch;
+  return keys.length === 3 && l.every(Boolean) && new Set(l.map(s => s.id)).size === 3 && l.every(s => s.rank === l[0].rank) && l[0].rank < MAX_RANK && keys.every(k => p[k] > 0);
+}
+export function blend(h, keys, rng = Math.random) {
+  if (ensureStones(h).offer || !canBlend(h, keys)) return null;
+  const used = keys.map(k => parseKey(k).id), rank = parseKey(keys[0]).rank + 1, pool = STONE_ORDER.filter(id => !used.includes(id)), out = [];
+  for (const k of keys) takeStone(h, k);
+  while (out.length < 3) out.push(stoneKey(pool.splice(Math.floor(rng() * pool.length), 1)[0], rank));
+  return h.stones.offer = out;
+}
+export function takeOffer(h, key) { const o = ensureStones(h).offer; if (!o?.includes(key)) return null; delete h.stones.offer; return giveStone(h, key); }
 
 // ---- effects ----
 // Everything the socketed stones add up to. Stat stones: hp, def, ms, crit, cdr, gold, heal.
 // On-hit stones: ember, frost, venom, leech (fractions) and storm (chance) + stormJumps.
 export function stoneStats(weapon) {
   const t = { hp: 0, def: 0, ms: 0, crit: 0, cdr: 0, gold: 0, heal: 0, ember: 0, frost: 0, storm: 0, stormJumps: 0, venom: 0, leech: 0 };
-  for (const key of weapon?.stones || []) {
-    const s = parseKey(key); if (!s) continue;
-    const d = STONES[s.id], v = stoneValue(s.id, s.rank);
+  // the best of a kind first, every further one counts less (REPEAT)
+  const list = (weapon?.stones || []).map(parseKey).filter(Boolean).sort((a, b) => b.rank - a.rank), seen = {};
+  for (const s of list) {
+    const d = STONES[s.id], n = seen[s.id] = (seen[s.id] || 0) + 1, v = stoneValue(s.id, s.rank) * (REPEAT[n - 1] ?? REPEAT.at(-1));
     if (d.kind === 'stat') t[d.stat] += v; else t[s.id] += v;
     if (s.id === 'storm') t.stormJumps = Math.max(t.stormJumps, d.jumps[s.rank - 1]);
   }
-  t.def = Math.min(.6, t.def); t.cdr = Math.min(.6, t.cdr); t.frost = Math.min(.8, t.frost);
+  for (const k in LIMITS) t[k] = Math.min(LIMITS[k], t[k]);
   return t;
 }
-// The stoneword this weapon spells, or null: exact socket count, every socket filled, stones in order (any rank).
-export function activeStoneword(weapon) {
-  const st = weapon?.stones; if (!st?.length || st.length !== (weapon.sockets ?? st.length) || st.some(s => !s)) return null;
-  const ids = st.map(k => parseKey(k)?.id);
-  for (const [id, w] of Object.entries(STONEWORDS))
-    if (w.stones.length === ids.length && w.stones.every((s, i) => s === ids[i])) return id;
-  return null;
+// The stoneword this weapon spells, or null: its stones next to each other in order, anywhere in the row. One word, the longest.
+// -> { id, level: its weakest stone's rank, at: first socket, count }
+export function wordOn(weapon) {
+  const row = (weapon?.stones || []).map(k => k ? parseKey(k) : null); let best = null;
+  for (const [id, w] of Object.entries(STONEWORDS)) for (let at = 0; at + w.stones.length <= row.length; at++) {
+    if (!w.stones.every((s, i) => row[at + i]?.id === s)) continue;
+    const level = Math.min(...w.stones.map((_, i) => row[at + i].rank));
+    if (!best || w.stones.length > best.count || (w.stones.length === best.count && level > best.level)) best = { id, level, at, count: w.stones.length };
+  }
+  return best;
 }
+export const activeStoneword = weapon => wordOn(weapon)?.id || null;
+// A second verse was set off for the first time: the book shows it from now on. True the first time.
+export function learnVerse(h, id) { const s = ensureStones(h); s.verses ??= []; if (s.verses.includes(id)) return false; s.verses.push(id); return true; }
 // Mark a stoneword as found. Returns true the first time (the UI plays the fanfare).
 export function discover(h, id) {
   const w = ensureStones(h).words; if (!id || w.includes(id)) return false;

@@ -5,8 +5,8 @@
 import { RAR, STAT, SLOTS } from '../data/items.js';
 import { TREASURE } from '../data/treasure.js';
 import { equipWeapon, unequipWeapon, settle, handsText } from '../equip.js';
-import { activeStoneword, fitSockets } from './stoneRules.js';
-import { STONEWORDS } from '../data/stonewords.js';
+import { wordOn, fitSockets } from './stoneRules.js';
+import { STONEWORDS, wordText } from '../data/stonewords.js';
 import { stoneTipHtml, renderWeapon, renderPouch, renderBook, checkStoneword } from './stoneUi.js';
 import { picture } from '../itemArt.js';
 import { stonePicture } from './stoneArt.js';
@@ -81,8 +81,8 @@ export function createBag(deps) {
     let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${it.ilvl ? `<div class="t">Item level ${it.ilvl}</div>` : ''}${statRows(it)}${socketsLine(it)}`;   // SCALING: item level (named weapons have none)
     if (it.powerName) h += `<div class="pw orange">${icon('star')}${it.powerName}: ${it.powerText}</div>`;
     h += marksLines(it);
-    const word = it === st.eq.weapon && activeStoneword(it);
-    if (word) h += `<div class="pw">${icon('sparkle')}${STONEWORDS[word].name}: ${STONEWORDS[word].text}</div>`;
+    const word = it === st.eq.weapon && wordOn(it);
+    if (word) h += `<div class="pw">${icon('sparkle')}${STONEWORDS[word.id].name}, level ${word.level}: ${wordText(word.id, word.level)}</div>`;
     const eq = st.eq.weapon;
     if (cmp && it.slot === 'weapon' && eq !== it) {
       const keys = new Set([...Object.keys(it.stats || {}), ...Object.keys(eq?.stats || {})]); let rows = '';

@@ -6,13 +6,13 @@
 //   kind  = which system reads it: 'stat' (added to the hero's stats in js/equip.js gearStats) or 'hit' (on-hit, js/stones/stoneCombat.js)
 // A pouch or socket holds a stone as a key 'ember:1' (id:rank). Pure data + small helpers: no DOM, no 3D.
 export const STONES = {
-  ember:   { name: 'Ember',   color: '#ff7a2e', icon: 'flame', kind: 'hit',  val: [.12, .18, .25, .33, .42],
+  ember:   { name: 'Ember',   color: '#ff7a2e', icon: 'flame', kind: 'hit',  val: [.06, .09, .12, .15, .18],
     text: v => `Hits set enemies burning for ${pct(v)} of the hit as fire over 2 s` },
   frost:   { name: 'Frost',   color: '#7fd8ff', icon: 'snowflake', kind: 'hit',  val: [.12, .16, .2, .25, .3],
     text: v => `Hits slow enemies by ${pct(v)} for 2 s` },
   storm:   { name: 'Storm',   color: '#b48cff', icon: 'bolt', kind: 'hit',  val: [.08, .11, .14, .17, .2], jumps: [2, 2, 3, 3, 4],
     text: (v, r) => `${pct(v)} chance on hit: lightning jumps to ${STONES.storm.jumps[r - 1]} nearby enemies for half the hit` },
-  venom:   { name: 'Venom',   color: '#79e05a', icon: 'drop', kind: 'hit',  val: [.2, .28, .36, .45, .55],
+  venom:   { name: 'Venom',   color: '#79e05a', icon: 'drop', kind: 'hit',  val: [.08, .11, .14, .17, .2],
     text: v => `Hits poison enemies for ${pct(v)} of the hit over 4 s` },
   tide:    { name: 'Tide',    color: '#3fb6d8', icon: 'wave', kind: 'stat', stat: 'hp',   val: [30, 60, 100, 150, 220],
     text: v => `+${v} health` },
@@ -20,7 +20,7 @@ export const STONES = {
     text: v => `Take ${pct(v)} less damage` },
   swift:   { name: 'Swift',   color: '#9ef0c8', icon: 'wing', kind: 'stat', stat: 'ms',   val: [.04, .06, .08, .11, .14],
     text: v => `+${pct(v)} move speed` },
-  fury:    { name: 'Fury',    color: '#ff4f6a', icon: 'claws', kind: 'stat', stat: 'crit', val: [.03, .045, .06, .08, .1],
+  fury:    { name: 'Fury',    color: '#ff4f6a', icon: 'claws', kind: 'stat', stat: 'crit', val: [.06, .09, .12, .16, .2],
     text: v => `+${pct(v)} crit chance` },
   leech:   { name: 'Leech',   color: '#d8325a', icon: 'fangHeart', kind: 'hit',  val: [.015, .025, .035, .045, .06],
     text: v => `Heal ${pct(v)} of the damage you deal` },
@@ -38,6 +38,11 @@ export const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const RANK_RARITY = ['', 'common', 'magic', 'rare', 'legendary', 'named'];
 // The Stonecutter: how many stones of one rank make one of the next rank.
 export const COMBINE_COUNT = 3;
+// The same stone again on one weapon counts for less: the first in full, then 60%, 35%, 20%. Mixing wins, and words need a mix.
+export const REPEAT = [1, .6, .35, .2];
+// THE SONG: now and then a cut rings, and the stone comes out one rank higher still, or one stone comes back. Never a failure.
+export const SONG = { chance: 1 / 8, sure: 12, higher: .5 };
+export const LIMITS = { def: .5, cdr: .35, frost: .8 };
 
 const pct = v => (Math.round(v * 1000) / 10) + '%';
 export const stoneKey = (id, rank) => id + ':' + rank;

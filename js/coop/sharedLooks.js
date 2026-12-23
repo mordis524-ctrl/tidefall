@@ -43,7 +43,7 @@ export const gearOf = w => w ? { name: w.name, rar: w.rar, stones: w.stones || [
 
 export function createFriendLooks({ play, burst, sfx, color, stoneFx, markFx, weaponLooks, power = () => null, soundOf = () => undefined }) {
   const shots = new Map(); let weapon = null;
-  const STONES = ['chain', 'burn', 'poison', 'freeze', 'wildfire', 'storm', 'shield', 'shieldPop'];
+  const STONES = ['chain', 'burn', 'poison', 'freeze', 'wildfire', 'storm', 'shield', 'shieldPop', 'cannon', 'healWave', 'pull'];
   const HEAR = {
     look(id, x, z, level, overrides, fly) {
       let actor = null;

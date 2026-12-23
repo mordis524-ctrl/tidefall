@@ -6,8 +6,8 @@ import { TIDEMARKS, GROUPS, markName } from '../data/tidemarks.js';
 import { keyLabel } from '../controls/scheme.js';
 import { RAR } from '../data/items.js';
 import { STONES, ROMAN, MAX_RANK, COMBINE_COUNT, parseKey, stoneItem, stoneText, stoneName } from '../data/tidestones.js';
-import { STONEWORDS, STONEWORD_ORDER } from '../data/stonewords.js';
-import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword, discover, fitSockets } from './stoneRules.js';
+import { STONEWORDS, STONEWORD_ORDER, wordText } from '../data/stonewords.js';
+import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword, wordOn, canBlend, blend, takeOffer, discover, fitSockets } from './stoneRules.js';
 import { stonePicture } from './stoneArt.js';
 import { picture } from '../itemArt.js';
 import { GLASS } from '../hud/glassTide.js';
@@ -33,7 +33,7 @@ export function checkStoneword(ctx, root) {
     const w = STONEWORDS[id];
     ctx.sfx('victory'); setTimeout(() => ctx.sfx('sparkles'), 260);
     ctx.banner?.('Stoneword found: ' + w.name, 'victory', 2.4);
-    ctx.toast(w.name + ': ' + w.text + ' (written in your Stonewords book)');
+    ctx.toast(w.name + ': ' + wordText(id, wordOn(ctx.weapon()).level) + ' (written in your Stonewords book)');
     for (const r of document.querySelectorAll('.weaponCard')) { r.classList.remove('wordFound'); void r.offsetWidth; r.classList.add('wordFound'); }
     root?.classList.add('wordFound');
   }
@@ -59,9 +59,9 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   if (w) info.lastChild.style.color = w.rar === 'common' ? '#6b5560' : RAR[w.rar].c;
   info.append(el('small', 'wLine', w ? `${RAR[w.rar].n} weapon · ${w.stats?.dmg || 0} damage · ${w.sockets} socket${w.sockets > 1 ? 's' : ''}` : 'Pick one from your Bag'));
   if (w?.ilvl) info.append(el('small', 'wLine', `Item level ${w.ilvl}`));   // SCALING: item level
-  const sockets = el('div', 'sockets');
+  const sockets = el('div', 'sockets'), spell = wordOn(w);   // the word's stones light up together, a spare one stays apart
   for (let i = 0; i < (w?.sockets || 0); i++) {
-    const key = w.stones[i], b = el('button', 'socket' + (key ? ' full' : '')); b.type = 'button';
+    const key = w.stones[i], sung = spell && i >= spell.at && i < spell.at + spell.count, b = el('button', 'socket' + (key ? ' full' : '') + (sung ? ' sung' : '') + (sung && i > spell.at ? ' linked' : '')); b.type = 'button';
     if (key) {
       const s = parseKey(key); b.style.setProperty('--gem', STONES[s.id].color); b.append(stonePicture(key));
       b.setAttribute('aria-label', stoneName(s.id, s.rank) + ', drag to your pouch or double-click to take out');
@@ -75,8 +75,8 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
     sockets.append(b);
   }
   info.append(sockets);
-  const id = activeStoneword(w);
-  if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name); info.append(ww); }
+  const id = spell?.id;
+  if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name + ', level ' + spell.level); info.append(ww); }
   if (w?.marks?.length) { const m = el('div', 'wMarks'); for (const x of w.marks) if (TIDEMARKS[x.id]) { const s = el('span', x.deep ? 'deep' : '', markName(x, keyLabel)); s.style.setProperty('--mark', GROUPS[TIDEMARKS[x.id].group].color); m.append(s); } info.append(m); }   // TIDEMARKS
   if (w?.powerName) info.append(el('div', 'wPower', w.powerName + ': ' + w.powerText));
   box.append(slot, info);
@@ -122,8 +122,10 @@ export function renderPouch(box, ctx, { combine: cutter = false } = {}) {
       if (canCombine(ctx.hero(), s.key)) {
         const cut = el('button', 'cut', `Cut ${COMBINE_COUNT} → ${ROMAN[s.rank + 1]}`); cut.type = 'button';
         cut.onclick = () => {
-          const k = combine(ctx.hero(), s.key); if (!k) return;
-          ctx.sfx('lootRare'); ctx.toast('The Stonecutter made you a new ' + stoneName(parseKey(k).id, parseKey(k).rank)); ctx.changed();
+          const r = combine(ctx.hero(), s.key, ctx.rng); if (!r) return; const k = parseKey(r.key), name = stoneName(k.id, k.rank);
+          ctx.sfx(r.song ? 'stoneSong' : 'lootRare');
+          ctx.toast(r.song === 'higher' ? `The stone sang! It came out one rank higher: ${name}` : r.song === 'back' ? `The stone sang! ${name}, and one stone came back` : `The Stonecutter made you a new ${name}`);
+          ctx.changed(); const t = [...box.children].find(t => t.dataset.key === r.key); t?.classList.add('born', ...(r.song ? ['song'] : []));
         };
         tile.append(cut);
       } else tile.append(el('small', 'need', s.rank >= MAX_RANK ? 'Top rank' : `${s.n} / ${COMBINE_COUNT}`));
@@ -143,7 +145,8 @@ export function renderBook(box, hero) {
     if (found.has(id)) {
       page.append(el('b', '', w.name));
       const r = el('div', 'recipe'); w.stones.forEach((s, i) => { if (i) r.append(el('span', 'arrow', '›')); const g = stonePicture(s + ':1', { pips: false }); g.title = STONES[s].name; r.append(g); });
-      page.append(r, el('p', '', w.text), el('small', '', `${w.stones.length} sockets, in this order (any rank)`));
+      page.append(r, el('p', '', wordText(id, 1)), el('small', '', `${w.stones.length} stones side by side, in this order. Its weakest stone sets its level.`));
+      const sung = hero?.stones?.verses?.includes(id); page.append(el('p', 'verse' + (sung ? ' sung' : ''), sung ? 'Second verse: ' + w.verse.text : '')); if (!sung) page.lastChild.setAttribute('aria-label', 'An empty line');
     } else {
       if (GLASS) { const pad = el('div', 'recipe'); pad.innerHTML = `<span class="gtSecret">${icon('gemEmpty')}</span>`; page.append(pad); }
       page.append(el('b', '', 'An unread page'), el('p', 'rumor', '“' + w.rumor + '”'));
@@ -157,11 +160,38 @@ export function renderStonecutter(body, ctx) {
   const redraw = () => renderStonecutter(body, ctx);
   const c2 = { ...ctx, changed: () => { ctx.changed(); redraw(); } };
   body.replaceChildren();
-  body.append(el('p', 'cutIntro', `Setting and taking out stones is free. Bring ${COMBINE_COUNT} stones of one kind and rank, and I'll cut them into one of the next rank.`));
+  body.append(el('p', 'cutIntro', `Setting and taking out stones is free. Bring ${COMBINE_COUNT} of one kind and rank, and I'll cut them into the next rank. Now and then a stone sings, and gives you more.`));
   const cols = el('div', 'cutCols'), left = el('section', 'cutWeapon'), right = el('section', 'cutPouch');
   left.append(el('h3', '', 'Your weapon')); const card = el('div'); left.append(card); renderWeapon(card, c2, { onTip: ctx.weaponTip });
   left.append(el('p', 'cutHint', 'Stones move with you when you swap weapons. Some stones, set in the right order, wake a stoneword.'));
   const book = el('div', 'book'); left.append(el('h3', '', 'Stonewords')); left.append(book); renderBook(book, ctx.hero());
   right.append(el('h3', '', 'Stone pouch')); const grid = el('div', 'pouch cutter'); right.append(grid); renderPouch(grid, c2, { combine: true });
+  const bench = el('section', 'blend'); right.prepend(bench); renderBlend(bench, c2, grid);
   cols.append(left, right); body.append(cols);
+}
+
+// BLEND: three different stones of one rank go on the bench, three results come up, the player takes one.
+let onBench = [];
+function renderBlend(box, ctx, pouch) {
+  const h = ctx.hero(), offer = h.stones?.offer; box.append(el('h3', '', 'Blend'));
+  const tile = (key, title, act) => { const b = el('button', 'slot stone'); b.type = 'button'; const s = parseKey(key); b.dataset.rarity = stoneItem(s.id, s.rank).rar; b.style.borderColor = STONES[s.id].color; b.append(stonePicture(key, { pips: false }), el('span', 'rk', ROMAN[s.rank]));
+    b.setAttribute('aria-label', title + stoneName(s.id, s.rank)); b.onclick = act; b.onpointerenter = e => ctx.tip?.show(stoneTipHtml(key), e, STONES[s.id].color); b.onpointerleave = () => ctx.tip?.hide(); return b; };
+  const row = el('div', 'pouch bench');
+  if (offer) {
+    onBench = []; box.append(el('p', '', 'Three came out of the cut. Take one.'));
+    for (const key of offer) row.append(tile(key, 'Take the ', () => { ctx.tip?.hide(); takeOffer(h, key); ctx.sfx('stoneSong'); ctx.toast('You took the ' + stoneName(parseKey(key).id, parseKey(key).rank)); ctx.changed(); }));
+    row.classList.add('offer'); box.append(row); return;
+  }
+  onBench = onBench.filter(k => (h.stones?.pouch?.[k] || 0) > 0);
+  box.append(el('p', '', 'Three different stones of one rank go in. Three to choose from come out, one rank higher.'));
+  const again = () => { box.replaceChildren(); renderBlend(box, ctx, pouch); };
+  for (let i = 0; i < 3; i++) row.append(onBench[i] ? tile(onBench[i], 'Take back the ', () => { onBench.splice(i, 1); ctx.tip?.hide(); again(); }) : el('span', 'spot'));
+  const go = el('button', 'cut', 'Blend'); go.type = 'button'; go.disabled = !canBlend(h, onBench);
+  go.onclick = () => { if (blend(h, onBench, ctx.rng)) { onBench = []; ctx.sfx('lootRare'); ctx.changed(); } };
+  row.append(go); box.append(row);
+  for (const t of pouch.children) {   // each stack gets a small button that lays one on the bench
+    if (!t.dataset.key) continue; t.querySelector('.lay')?.remove(); const s = parseKey(t.dataset.key), first = onBench[0] && parseKey(onBench[0]);
+    if (s.rank >= MAX_RANK || onBench.length >= 3 || onBench.some(k => parseKey(k).id === s.id) || (first && first.rank !== s.rank)) continue;
+    const lay = el('button', 'lay', 'Blend'); lay.type = 'button'; lay.onclick = () => { onBench.push(t.dataset.key); ctx.sfx('loot'); again(); }; t.append(lay);
+  }
 }
