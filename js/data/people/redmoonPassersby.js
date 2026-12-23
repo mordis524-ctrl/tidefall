@@ -8,7 +8,7 @@ export const PASSERSBY=[
   // Harbor Row
   one('lars','Lars','Fishing, more or less',by(AT.bumpDoor,7,3),3,'heroM','#d8d2c8','royal','bark',1.16,'fishingRod',[108,.08,4.8,'round'],
     'I don’t use a hook. If they want to come up, they can come up.','One came up last week. We looked at each other. I think that was enough for both of us.'),
-  one('cyril','Cyril Ames','Umbrellas',by(AT.berth,-5,1.6),.2,'heroM','#3a2a20','ink','violet',1.14,'umbrella',[170,.16,7.2,'reed'],
+  one('cyril','Cyril Ames','Umbrellas',by(AT.berth,3.4,1.6),.2,'heroM','#3a2a20','ink','violet',1.14,'umbrella',[170,.16,7.2,'reed'],
     'It hasn’t rained in weeks. I’ve never felt so alone.','An umbrella’s also a cane, a roof for two, and something to leave at a friend’s house so that you have to go back.'),
   // the lower steps and the market
   one('hettie','Hettie Bloom','Resting',by(AT.tideLine,3.2,-1),.6,'heroF','#e8e4dc','rose','snow',1,'basket',[214,.14,6.2,'reed'],

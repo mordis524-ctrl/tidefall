@@ -1,7 +1,7 @@
 # The Redmoon Coast: stories, guilds and people
 
 Helper "story", Dec 23 2026. The rules behind it: docs/research/15-quests-and-guilds.md.
-**Written and playable as data (35 quests):** the whole main story (1 to 8, both endings), the first three quests of every guild, and all eight short stories (`js/data/quests/redmoon/`, 63 people in `js/data/people/`). **Outlined here:** quests 4 and 5 of each guild.
+**Written and playable as data (47 quests):** the whole main story (1 to 8, both endings), all five quests of every guild, and all eight short stories (`js/data/quests/redmoon/`, 84 people in `js/data/people/`, 15 of them passersby). Also written: what the ten favors say (`js/data/lines/favors.js`) and seven floors of the tower (`js/data/tower/`). **Outlined here:** quests 4 and 5 of each guild.
 Everything is our own. What was checked for lookalikes stands at the end.
 
 ## The land in one idea
@@ -127,8 +127,8 @@ Everybody in it has been beaten properly, once, and got up at nine.
 - **Joining, "Stay Down" (written):** Constance fights you with a ladle, because she has to keep stirring. You lose. From the floor, you can see something that can't be seen from anywhere people stand. What you do at nine is up to you, and every answer counts.
 - **2, "The Best Loser in Stairwater" (written):** Timo Ferrant has lost three hundred and twelve fights, for money, so that other people could win one. On Friday his daughter is watching for the first time. He'd like to win. If he does, three hundred and twelve people can do the math.
 - **3, "Thursday" (written):** Berta Lunn is eighty-eight, and wants to be trained, fast. "He's coming for me on Thursday." Tall, dark coat, very quiet. It's her son. She fell on the stairs in the spring, and there wasn't anybody there to count.
-- **4, "The Covered Nail":** Constance finally asks you to find out what beat the founder, so that they can stop wondering. The trail goes to the Shepherd of No Sheep, and **your job is to stand there while he counts, and then to run.** You get to nine before your legs decide. There are old footprints beside yours, a hundred years old and pressed deep, and they start running at the same place. Under the cloth hangs a small bell. The Ninth Count was never about the ring. It's where a man got scared and ran for it, and named a hall after it so somebody would ask him. Nobody did. You choose whether to lift the cloth in front of everyone.
-- **5, "Eight":** Constance is down. No enemy did it. She sits in the ring and isn't getting up, and the hall counts, slower and slower. Somebody has to say nine. You choose: pull her up, or get down there with her.
+- **4, "The Covered Nail"** (written): Constance has promised not to look, so you find out what beat the founder. The trail ends on the moor, with somebody who counts. Lift the cloth, whisper it, or leave it.
+- **5, "Eight"** (written): Constance is down, and no enemy did it. The hall counts, slower and slower. **Hall afterwards:** see `trace` in eight.js.
 - **Ending:** the cloth comes off. Pull her up: she fights again on Sundays, badly, happily, and the ring is always full. Sit with her: the ring gets benches and a stove, and people come there to *not* fight. The covered nail stays bare or carries a pair of running shoes.
 
 ### 2. The Unmissed (thieves)
@@ -137,8 +137,8 @@ They take only what nobody would miss. If you miss it within a week, it comes ba
 - **Joining, "Nobody Misses It" (written):** one thing from Corvin Hale's house.
 - **2, "Same Man, Again" (written):** a baker misses everything, within the hour, every single time. He counts his spoons because a stolen whisk was proof that somebody had been there. He puts out a bun for the thief every night. Steal the bun, his chalk, or the baker.
 - **3, "The Seventh Hook" (written):** six members, seven hooks. The seventh is the quiet one's. He does all the polishing, and nobody knows his name, because after twelve years it would be rude to ask. He signs with a 7. The sevens don't match: there are six different ones. **He never existed.** Each of the six has been doing small kind things in his name, and thinks they're the only one. Tell them, bring somebody for the chair, or make him his tea and add a seventh seven.
-- **4, "Everything Must Stay":** a house on the terraces with ten identical rooms, and every object labeled with the name of the person who left it. The owner is waiting for all of them to come and pick up their things. You take one label.
-- **5, "The Week":** steal something from the entire city and see if they miss it. Tansy wants to take one haul: a single hour in which nobody stamps. If the rope slips and nobody notices, the city learns something. You choose the hour, or you spoil it.
+- **4, "Everything Must Stay"** (written): Cosima Vale's house, where every object has the name of whoever left it. Own it, tell her, or take it.
+- **5, "The Other Half"** (written, was "The Week"): the first thing the Unmissed ever took was the bottom half of the first Bellwarden's order. A small boy wanted paper to draw on.
 - **Ending:** the door is still unnoticed, but somebody has put a doormat in front of it, and nobody noticed that either.
 
 ### 3. The Evening Class (mages)
@@ -147,8 +147,8 @@ Their lesson began the evening of the flood. Class ends when the bell rings. The
 - **Joining, "A Question, Please" (written):** you may sit down once you ask something nobody in the room can answer. Borrow it from someone who has never been asked for one. The Fish Man's question has an answer. So does Sergeant Thole's, and it has been waiting for him for eight years. The one that silences the class is Linnet's: "What do you do after?"
 - **2, "Copied from the Board" (written):** plaster is falling on the class, because Clementine, thirteen, has corrected a spell. For a hundred years the beam said HOLD UP THE ROOK, and so the magic has been holding up one very old bird, with the roof on his head. Paint the mistake back, let him go and hold the roof yourselves for a night, or ask him what he'd like.
 - **3, "Absent" (written):** a pupil went out for chalk nineteen years ago. Every night the professor writes the A of "Absent" and stops. He's **Merry Copperluck, the Gambler**, and he hasn't lost since. Luck is a spell nobody has finished, so it isn't his: it's hers. Send him back without an excuse, take her the chalk yourself, or say that you never found him. **The Gambler joins you.**
-- **4, "The Substitute":** Dill has fallen asleep, for the first time. The class needs a teacher for one lesson. Something from the moor puts on her robe and is wonderful at it. Do you tell her when she wakes?
-- **5, "Class Dismissed":** the last half of the sentence on the board. Dill has known it all along. If she writes it, the lesson is over, and so, she thinks, is she. You choose: finish the sentence with her, or start a new one.
+- **4, "The Substitute"** (written): Dill has fallen asleep. Something from the moor puts on her robe and is wonderful at it.
+- **5, "Class Dismissed"** (written): the end of the sentence on the board. It's much smaller than anyone thought.
 - **Ending:** finished: the benches are out in the street in the evening air and the room is a library with an open door. New sentence: the room is fuller than ever, the board is clean, and class has a *break* now.
 
 ### 4. Things That Go Bump, Local 13 (the monster guild)
@@ -157,8 +157,8 @@ A union for things that jump out at people. Dues, minutes, cake.
 - **Joining, "Third from the Left" (written):** a sailor you once defeated would like a proper fight, with his name first.
 - **2, "Night Off" (written, new idea):** Grub has lived under Hugo Penn's bed for sixty-six years, and has never had a night off. You cover the shift: one breath every four seconds, one growl at the second bell. "You're not him," says the old man in the dark. "It's all right. Is he sick?" He can't sleep when it's quiet.
 - **3, "Everybody Out" (written):** a strike, and it's going badly, because nobody has noticed. The innkeepers have hired an actress in a bedsheet, who has only ever played queens. There are thirty-four demands and room for one line on the wall. You pick it.
-- **4, "Dues":** one member pays on time every year and has never come to a meeting. The address is "the gorge, third arch". Bring the birthday cake. The aqueduct has one arch too many: it's the member (**the Longlegs Arch**), who has been holding still for years because people below find the shade so nice. It's a very small cake. Leave at a walk while it's blushing, and at a run if it sneezes.
-- **5, "The Chair":** the city offers a deal: a door above water, a real sign, in exchange for a list of names. Agnes is tired enough to sign. You hold the human seat, so your vote breaks the tie.
+- **4, "Dues"** (written): member number two pays every year and never comes. The aqueduct has one arch too many. He's shy (**the Longlegs Arch**, so his boss fight sleeps during this quest).
+- **5, "The Chair"** (written): a dry door in exchange for a list of names. What the city wanted the list for is the turn, and the choice stays hard anyway.
 - **Ending:** signed: the red door stands on the quay with a doorstep and a bell, and some members use the back way. Not signed: the door stays under water, there's a second window, and a hand-painted sign facing *out*: GOOD EVENING.
 
 ### 5. The Kindly Dark (the dark guild)
@@ -169,8 +169,8 @@ They're paid to end things. Never people. Never anything that could ask you for 
 - **Joining, "Seventeen" (written):** see below.
 - **2, "Goodbye, Then" (written):** two people have been saying goodbye on a doorstep for three years. Each is being brave about the other one leaving. Neither of them is going anywhere. He was taking out the garbage.
 - **3, "A Rumor of Some Size" (written):** it has filled up an alley, it has thirty mouths, and it says that nobody likes Abel Pinder, the baker. You walk it back from mouth to mouth. It started with Linnet, on her ladder, in the wind: "Nobody *bakes* like Abel Pinder!" That's why his shop is empty. (It hangs together with "Same Man, Again".)
-- **4, "Lull's Drawer":** she keeps one job in a drawer and says she's working on it. It's addressed to her. It's from a door she once closed on someone.
-- **5, "The Unopened Note":** the oldest note in the Snug has no name on it, and no one has dared to open it. It's cold, and a bit red along the fold. It says: "Please." Then one word more, which you get to read, and nobody else does. (Plays differently before and after main quest 7.)
+- **4, "The Space at the End"** (written, was "Lull's Drawer"): why Lull never finishes a sentence, and why there's always cake.
+- **5, "The Unopened Note"** (written): the oldest note, cold, a little red along the fold. Two words. They'd been afraid of it for ninety-seven years.
 - **Ending:** the Snug gets a window, the first it's ever had. Or it loses its door for good, and is wherever you put your light out.
 
 ### 6. Good as New (the menders: our own sixth guild)
@@ -180,8 +180,8 @@ They repair whatever comes in, and send nothing away.
 - **Joining, "Seventeen" (written):** see below.
 - **2, "The Friday Plate" (written):** the same plate comes in every Saturday, in pieces. Pim mends it so well that it can't break. Next Friday it bounces. Throwing it was the only fight that Dora and Sim ever had, and now the thing they were fighting about is still there. Un-mend it, give Sim a plate of his own, or sit between them until somebody finishes a sentence.
 - **3, "One Letter" (written):** a friendship comes in, in two boxes. It broke on one smudged letter: "I can no_ forgive you." He read a T. She waited twelve years for his answer. She *did* write a T, and was sorry within the hour. Turn it into a W yourself, give her the pen, or tell him everything.
-- **4, "Twelve Minutes":** the clock over the market is twelve minutes slow, and has been for sixty years. Pim fixes it overnight, as a surprise. By supper, the whole market has gone wrong: the fish is raw, two enemies have met on the stairs, and a couple who have run into each other by accident every single evening since they were young both walk home alone. You can put the twelve minutes back. Or you can tell those two that it was never an accident: one of them has always known about the clock.
-- **5, "Leave It":** a cracked bowl that has held one plant for so long that the roots are what hold *it*. The guild has never once decided not to fix something. Pim has to decide.
+- **4, "Twelve Minutes"** (written): Pim repairs the market clock as a surprise, and two people who meet by accident every evening miss each other. It wasn't broken.
+- **5, "The Wrong Note"** (written, was "Leave It"): Seventeen has worked out the right note of Pim's tune, and doesn't want Pim to know. There never was a right one. **Hall:** a shelf by the door, LEAVE THESE AS THEY ARE.
 - **Ending:** a new shelf, right by the door: LEAVE THESE AS THEY ARE. What stands on it depends on your choices in all five.
 
 ### "Seventeen" (written): the quest where you choose
@@ -259,7 +259,6 @@ Read the line out loud with the habit in it. If you can swap two people's lines 
 | **Wren**, 12, and **Old Rowan**, 90 | She: everything is weird. He: far away | Beans |
 | **Ida Tobb** and **Tobb** | She: loud pain. He: a very big whisper | "Is she looking?" "Is he looking?" |
 
-(Slanted names aren't written yet.)
 
 ## What stays small on purpose
 - The knife in main 1, the haul and the rope each come back in main 6 to 8. Everything else pays off in **one line by one person** (already in js/data/people/redmoon.js) and one thing you can see.
@@ -274,12 +273,17 @@ Read the line out loud with the habit in it. If you can swap two people's lines 
 6. **More bodies for the third batch:** `oldRook` (a bird under a roof), `grub` (large, lumpy, straw hat), `rumor` (gray, soft, thirty mouths, shrinks to a cat). Places: a house on its side in the riverbed, a table forty feet long at step sixty-one, a rope that visibly loses one strand.
    **Bodies from before** (`look.body`): `brassMan` (Seventeen), `giantAtWindow` (Tobb: only an eye and a hand are ever needed), `shepherdOfNoSheep` (helper giants). Doris wants a cardigan, Agnes very small glasses.
 7. **Props that carry a story:** the red rope along the Steps and up to the moon. The lamp boats on the bay, *all pointing out to sea*. The brass line at step sixty-one. The carving (forty-one men, the last one with his back to us, one name scratched out and cut in again). The old well beside the bell tower with its lid. A red door under water. Six sheep in blankets and straw hats, and one hill that chews. Two windows across an alley, one with a dead geranium. A chalk drawing with one arrow. A red line of wool around the moon, under the rope, if anyone ever makes a picture of her up close.
-8. The painted sun on the ceiling of the Count House can only be seen from the floor. It's the one time the camera may look up.
+8. **The last guild rank can't be reached.** It needs six finished quests (js/data/guilds.js), but every guild has five, counting the joining quest. It should need 5. For the Kindly Dark see number 3: they'd have 4.
+9. **Boss fights that must sleep:** the Shepherd during `redmoon.coveredNail` on step `count`, the Longlegs Arch for all of `redmoon.dues`.
+10. **Bodies for the last batch:** the Substitute (`moss`), `longlegsArch` as a person who talks, and in the tower `bristle` (a small round keeper made of doormat), `ogreCook`, `smallMonster` in three kinds, `bat`, `hillGiant`, `spider` with knitting, `smallGhost`, `blackDoor`.
+11. The market needs a clock (`marketClock` in places.js).
+12. The painted sun on the ceiling of the Count House can only be seen from the floor. It's the one time the camera may look up.
 
 ## Checked for lookalikes
 Searched on the web, by names: Stairwater, The Ninth Count, The Unmissed, The Evening Class, The Kindly Dark, Things That Go Bump Local 13, Ottavia Crane, Oswin Pell, Bet Lowe, Ambrose Tally, Corvin Hale, Hazel Thrupp, Marl Dunnock, Filomena Strand, Ines Calloway, Pim Tacker, Ewan Marsh. By plot: a moon on a rope, a union for monsters, a duel at a dawn that never comes, a rooster who never crowed, a fountain that returns wishes, sheep that grew until nobody could see them, a class that never ends, a brass man who loses his song, a fighters' hall you join by losing. The titles that came up showed nothing that does it our way. I didn't open every result.
 **Not searched:** The Grip, The Slack, Good as New, the remaining names, and the plots of the button theft, the odd step, the burning lamp, the parcels for the moon, the knocking and the two axes.
 Third batch, searched: a man who loses fights for a living (real boxers do it, no game quest came up), the monster under an old man's bed, a living knot as a boss, a thief nobody can remember. **The last one was too close to a famous thieves' story, so "The Seventh Hook" got a completely new twist.**
+Fourth batch, searched: the guild names all together, a clock kept slow on purpose, a mended brass man and a wrong note, a tower that grows by one stone per climber, a birthday among monsters, a door that only says no, and the tower's names. The titles that came up showed nothing that does it our way; I didn't open the results. **Changed:** the woman with the ledger was called Underhill, which is a famous false name in a famous book. She's Mrs. Sill now. "One of them always lies" is an old riddle; ours is about *how* he says it.
 Changed on the way because they came too close to something known: thieves named after moths, a hall you reach through a wardrobe of coats, a falling moon over a clock tower (ours never falls, has no face and no countdown), a champion whose rivals are paid to lose, any oath or prayer for the dark guild.
 Known cousins that are old folk ideas and not from one work: a chest that is alive, the axe with a new handle and a new head (our answer to it is new), a brass man rebuilt piece by piece, lamps on water for the dead, a shepherd counting sheep.
 
@@ -319,4 +323,16 @@ Harsh on purpose. 9 means "I'd tell a friend about it".
 | Night Off, Everybody Out | 9 | The strike is the lighter of the two |
 | Goodbye, Then; A Rumor of Some Size | 9 | The rumor needs a body, and its voice has to be fun, not loud |
 | The Friday Plate, One Letter | 9.5 | None that I can see. Two people, one table |
-| Guild quests 4 and 5 (outline) | 9 | "Lull's Drawer" and "The Week" are the thinnest |
+| The Covered Nail, Eight | 9 | "Eight" needs a hall full of people who count |
+| Everything Must Stay; The Other Half | 9 | The torn paper has to be readable |
+| The Substitute, Class Dismissed | 9 | The end is one line on a board. If it's shown too fast, it's gone |
+| Dues, The Chair | 9 | "Dues" stands or falls with an arch that breathes |
+| The Space at the End | 9.5 | It only works if you've done the first three |
+| The Unopened Note | 9.5 | Needs main quest 7 to be seen first |
+| Twelve Minutes | 9.5 | Needs a real clock over the market |
+| The Wrong Note | 9.5 | Needs three recorded notes. In text it's a 9 |
+| What the favors say | 9 | Some lines are only seen for a second |
+| The tower: floors 4, 10, 12 | 9.5 | Floor 4 needs forty bodies in one room |
+| The tower: floors 1, 6, 9 | 9 | 9 needs the record of how you fight |
+| The tower: floor 3 | 8.5 | The words over the heads have to be readable in the middle of a fight |
+| Passersby | 9 | None. They're small on purpose |
