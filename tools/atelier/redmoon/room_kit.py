@@ -84,3 +84,9 @@ def seep(P,w=.05,cell=SEA):
     for i,(a,b) in enumerate(zip(P,P[1:])):
         d=(b-a).normalized();o=V((-a.z,0,a.x));o=(o-d*o.dot(d)).normalized();w0,w1=w*(.35+.65*sin(pi*(i+.3)/n)),w*(.35+.65*sin(pi*(i+1.3)/n))
         q=[a-o*w0,a+o*w0,b+o*w1,b-o*w1];add('glow',q,[cell(.3,.62),cell(.7,.62),cell(.7,.5),cell(.3,.5)]);add('glow',q[::-1],[cell(.3,.5)]*4)
+
+def flame(x,y,z,h,w=None,lean=0.,yaw=0.):
+    """A tongue of fire: a curling leaf of light, wide low down, bright at the foot."""
+    w=w or h*.34;c,s_=cos(yaw),sin(yaw);n=6;f=lambda t,q:(x+(q*w*sin(pi*min(1,t*.86+.14))**.8*(1-t*.55)+(lean+.16*h)*t*t*sin(t*3+yaw))*c,y+h*t,z+(q*w*sin(pi*min(1,t*.86+.14))**.8*(1-t*.55)+(lean+.16*h)*t*t*sin(t*3+yaw))*s_+.04*t)
+    for i in range(n):
+        a,b=i/n,(i+1)/n;q=[f(a,-1),f(a,1),f(b,1),f(b,-1)] if i<n-1 else [f(a,-1),f(a,1),f(b,0)];add('glow',q,[GLASS(.12,.75-.7*a),GLASS(.88,.75-.7*a),GLASS(.88,.75-.7*b),GLASS(.12,.75-.7*b)][:len(q)])

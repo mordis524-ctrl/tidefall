@@ -106,6 +106,7 @@ def sweep(path,mat='wood',n=6,tint=1.,caps=True,flat_=False):
         g=last or (V((0,0,1)) if abs(d.z)<.9 else V((1,0,0)));u=d.cross(g);u.normalize();v=u.cross(d);last=v
         if j:L+=(p-P[j-1]).length
         r=path[j][3];rows.append([(p+(u*sin(tau*i/n)+v*cos(tau*i/n))*r,(i/n*max(1,round(tau*r/s)),L/s)) for i in range(n+1)])
+    if mat=='glow':rows=[[(p,GLASS(.3+.4*abs(2*i/n-1),.35+.3*(j%2))) for i,(p,_) in enumerate(r)] for j,r in enumerate(rows)]   # stay in one cell of the light sheet
     for a,b in zip(rows,rows[1:]):
         for i in range(n):
             q=[a[i],a[i+1],b[i+1],b[i]];add(mat,[t[0] for t in q],[(.52+.09*(k_ in(1,2)),t[1][1]*.3) for k_,t in enumerate(q)] if mat=='cloth' else [t[1] for t in q],tint,flat_)
