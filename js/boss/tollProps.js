@@ -98,7 +98,7 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
       const m = M4(x, groundY(x, z) - .02, z, 1, 1, 1, 0, Math.atan2(A.x - x, A.z - z)); rocks.put(j, m); caps.put(j, m);
       const up = { x, z, r: R + .5, h: H, edge: .55 }; raised.push(up); stones.push({ x, z, r: R, h: H, up });
     }); rocks.done(); caps.done();
-    posts = herd(scene, columnShape(), paint, spots.columns.length, .03); bits = herd(scene, new THREE.DodecahedronGeometry(.3, 0), toon(C.light), spots.columns.length * 9, .02); for (const m of bits.all) m.visible = false;
+    posts = herd(scene, columnShape(), paint, spots.columns.length, .03); bits = herd(scene, new THREE.DodecahedronGeometry(.3, 0), toon('#8d86b4'), spots.columns.length * 9, .02); for (const m of bits.all) m.visible = false;
     // ---------- the water ----------
     const isles = Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 0, 0)); stones.forEach((s, i) => isles[i].set(s.x, s.z, R + .56, 1));
     const W = LOOK.water, c = v => new THREE.Color(...v), m = new THREE.Mesh(new THREE.PlaneGeometry(A.half * 2 + 3, A.half * 2 + 3).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
@@ -119,7 +119,7 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
           c=mix(c,foam,clamp(lap,0.,1.)); float al=mix(.50,.88,smoothstep(0.,1.,level))+.10*swell; al=max(al,lap*.96); al*=smoothstep(0.,.10,front)*smoothstep(0.,.9,wall+.4*(fine-.5)); gl_FragColor=vec4(c,clamp(al,0.,1.));
           #include <colorspace_fragment>
         }` }));
-    m.renderOrder = 1; m.visible = false; m.position.set(A.x, 0, A.z); scene.add(m);
+    m.renderOrder = -.5; m.visible = false; m.position.set(A.x, 0, A.z);   // over the painted floor (-1), before every other see-through thing: sparks and stars over the water are not painted over scene.add(m);
     for (const v of isles) if (v.w) { v.x -= A.x; v.y -= A.z; } water = { m, u: m.material.uniforms, isles, goal: 0, level: 0, speed: 1, ringAge: 9, t: 0 };
     // ---------- the thrown chain ----------
     const link = new THREE.TorusGeometry(.19, .072, 8, 14).scale(1, 1.45, 1), a = herd(scene, link, toon(LOOK.chain.iron), 64, .022), b = herd(scene, link, toon(LOOK.chain.gold), 18, .022), show = v => { for (const m of [...a.all, ...b.all]) m.visible = v; };

@@ -288,7 +288,7 @@ ANIMATIONS.push(
   captain('tollSafe', 'Toll stone, safe', 'dryStone', { color: [1.05, .62, .12], edge: [1.5, 1.22, .55], shadow: [.10, .06, .01], duration: 3.2, radius: 2.35, lift: .72, height: 1.7 }),
   captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
   captain('tollNote', 'One stroke of the bell', 'bellRing', { ...tollSea, duration: .6, radius: 3.4, halo: 3.4, height: 4.7, count: 2 }),
-  captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], duration: 3.4, radius: 2.7 }),
+  captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], hot: [1.5, .30, .08], duration: 3.4, radius: 3, soon: 1.4 }),
   captain('tollBurst', 'A bell of light', 'bellBurst', { ...tollSea, color: [.05, .62, .62], duration: .85, radius: 3, height: 3.7, count: 18, spread: 3.2, lift: 2.6, shardSize: .13 }),
   captain('tollWave', 'Ring of water', 'tollWave', { ...tollSea, color: [.03, .40, .48], duration: 1.5, from: 1.6, radius: 12.5, height: 1.15, width: 1.5 }),
   captain('tollCrown', 'Crown of water', 'crown', { ...tollSea, color: [.04, .44, .52], duration: .9, radius: 1.5, height: 2.4, teeth: 11, count: 20, spread: 2.6, lift: 2.8, shardSize: .11 }),

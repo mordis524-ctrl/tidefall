@@ -56,9 +56,15 @@ export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringF
   const danger = colors?.danger || [.5, 1.6, 3.2], edgeC = colors?.edge || [2.4, 2.7, 3.2], safeC = colors?.safe || [2.6, 2.1, .9];
   const atGround = (o, x, z, lift = .06) => { o.position.set(x, groundY(x, z) + lift, z); return o; };
 
+  // A warning that reaches over a raised stone (js/world.js `raised`) lies on top of it there. {} where the floor is flat.
+  function draped(x, z, reach, ang = 0, mid = 0) {
+    if (floorY === groundY) return {}; const c = Math.cos(ang), s = Math.sin(ang), up = (lx, lz) => { const wx = x + lx * c + lz * s, wz = z - lx * s + lz * c; return groundY(wx, wz) - floorY(wx, wz); };
+    let any = false; for (let i = 0; i < 40 && !any; i++) { const a = i * 2.4, r = reach * Math.sqrt((i + .5) / 40); any = up(Math.sin(a) * r, mid + Math.cos(a) * r) > .03; }
+    return any ? { ground: true, drape: up } : {};
+  }
   // ---- ground warnings: circle, line (a lane of the given width and length), filling up over `time` ----
   function warnCircle(id, x, z, r, time, level) {
-    if (lib(id, x, z, { level, overrides: { shape: 'circle', radius: r, duration: time } })) return add(null, time);
+    const on = draped(x, z, r + .5); if (lib(id, x, z, { level, ground: on.ground, overrides: { shape: 'circle', radius: r, duration: time, ...(on.drape && { drape: on.drape }) } })) return add(null, time);
     const g = atGround(new THREE.Group(), x, z);
     const under = new THREE.Mesh(GEO.disc, basic('#0b1430', .35)); under.scale.setScalar(r);
     const fill = new THREE.Mesh(GEO.disc, basic(danger, .3)); const rim = new THREE.Mesh(GEO.ring, basic(edgeC, .9)); rim.scale.setScalar(r);
@@ -66,7 +72,7 @@ export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringF
     return add(g, time, (k, t) => { fill.scale.setScalar(Math.max(.01, r * k)); fill.material.opacity = .25 + .3 * k; rim.material.opacity = .5 + .35 * Math.abs(Math.sin(t * 14)); });
   }
   function warnLine(id, x, z, ang, len, width, time, level) {
-    if (lib(id, x, z, { facing: ang, level, overrides: { shape: 'line', length: len, width, duration: time } })) return add(null, time);
+    const on = draped(x, z, len / 2, ang, len / 2); if (lib(id, x, z, { facing: ang, level, ground: on.ground, overrides: { shape: 'line', length: len, width, duration: time, ...(on.drape && { drape: on.drape }) } })) return add(null, time);
     const g = atGround(new THREE.Group(), x, z); g.rotation.y = ang;
     const under = new THREE.Mesh(GEO.plane, basic('#0b1430', .35)); under.scale.set(width, 1, len);
     const fill = new THREE.Mesh(GEO.plane, basic(danger, .5)); fill.position.y = .01;
@@ -242,5 +248,5 @@ export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringF
     };
   })();
 
-  return { has, play: lib, update: dt => { update(dt); mood.update(dt); }, clear, add, warnCircle, warnLine, creep, spike, runes, crack, mistRing, icicle, chunk, glacier, safeCircle, frozen, shine, dizzy, crust, mood };
+  return { has, play: lib, draped, update: dt => { update(dt); mood.update(dt); }, clear, add, warnCircle, warnLine, creep, spike, runes, crack, mistRing, icicle, chunk, glacier, safeCircle, frozen, shine, dizzy, crust, mood };
 }

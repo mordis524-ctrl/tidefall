@@ -61,6 +61,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
     pull:(dx,dz)=>{if(st.dead)return;const pp=player.position,q={x:pp.x+dx,z:pp.z+dz};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}},
     hold:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;st.frozen=Math.max(st.frozen||0,sec);G.moving=false;},
+    burst:(x,y,z,n)=>{burst(x,y,z,new THREE.Color(1.1,.85,.4),n);burst(x,y,z,new THREE.Color(.45,1.4,1.3),n);},   // bronze and light fly off his bell
     coin:()=>!!G.run?.coin,   // a coin was left in the stone hand on the way here: he bows first
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),

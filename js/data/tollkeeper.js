@@ -43,7 +43,7 @@ export const TOLL_KIT = {
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.
   // lightAt/lightEvery and beatAt/beatEvery are the times of the clip `bells` (tools/atelier/tollkeeper/moves.py): change both.
   R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 3, outer: 5.4, inner: 1.95, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 62, grace: .8, tiredSeconds: 3.2,
-    look: { warn: 'tollTelegraph', mark: 'tollMark', burst: 'tollBurst', note: 'tollNote', mood: 'arenaTint' } },
+    look: { mark: 'tollMark', burst: 'tollBurst', note: 'tollNote', mood: 'arenaTint' } },
   tide: { ankle: .22, waterHeightM: .62, stoneRadiusM: 2.35, stoneHeightM: .72, columnRadiusM: .82, low: .66, wade: .88, fromPhase: 3 },   // low / wade = your speed in high water and in the ankle-deep water of phase 3
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
   // Signature trick: his club hits a column while the water is high, and the bell will not stop ringing

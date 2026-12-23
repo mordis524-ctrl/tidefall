@@ -37,7 +37,7 @@ export function createTollkeeper(env) {
     phase(n) {
       const e = boss; if (!e) return; e.phase = n; skin.wound(n);
       if (K.phases.banners[n - 1]) banner(K.phases.banners[n - 1]);
-      if (n > 1) { sfx('bellCrack'); env.shake(.3); }
+      if (n > 1) { sfx('bellCrack'); env.shake(.3); skin.ring(1); const p = e.g.position; play(K.W.look.ring, p.x, p.z, { level: n }); env.burst?.(p.x, env.groundY(p.x, p.z) + 4.6, p.z, 40); }
       props.columnsUp();
       if (!tide.phase) props.tide(n >= K.tide.fromPhase ? K.tide.ankle : 0, 1.6);
     },
@@ -73,7 +73,7 @@ export function createTollkeeper(env) {
     freed() { hook = null; props.stowChain(); },
     // Eleven Bells: every place with its number, the times are the same for both
     bells(list, lvl) {
-      const r = K.R; sfx('bellDraw'); skin.charge(r.lightAt); looks.mood.play(r.look.mood, [.01, .045, .075], .55, .6, r.beatAt + r.count * r.beatEvery - 1, 1); banner('Eleven Bells. Go where it has already rung');
+      const r = K.R; sfx('bellDraw'); skin.charge(r.lightAt); looks.mood.play(r.look.mood, [.01, .045, .075], .34, .6, r.beatAt + r.count * r.beatEvery - 1, 1); banner('Eleven Bells. Go where it has already rung');
       list.forEach(([x, z], i) => bells.push({ x, z, i, light: r.lightAt + i * r.lightEvery, burst: r.beatAt + i * r.beatEvery, t: 0, lit: false, lvl }));
     },
     clang(x, z) {
@@ -203,7 +203,7 @@ export function createTollkeeper(env) {
       else if (tide.phase === 'drain' && tide.t >= w.drain) tide.phase = null; }
     for (let i = bells.length - 1; i >= 0; i--) {   // Eleven Bells
       const b = bells[i], r = K.R; b.t += dt;
-      if (!b.lit && b.t >= b.light) { b.lit = true; const left = b.burst - b.light; looks.warnCircle(r.look.warn, b.x, b.z, r.radiusM, left, b.lvl); play(r.look.mark, b.x, b.z, { overrides: { radius: r.radiusM * .92, duration: left } }); sfx('bellNote' + b.i); skin.flare(.6, .2); }
+      if (!b.lit && b.t >= b.light) { b.lit = true; const left = b.burst - b.light; const on = looks.draped(b.x, b.z, r.radiusM + .3); play(r.look.mark, b.x, b.z, { ground: on.ground, overrides: { radius: r.radiusM, duration: left, ...(on.drape && { drape: on.drape }) } }); sfx('bellNote' + b.i); skin.flare(.6, .2); }
       if (b.t < b.burst) continue; bells.splice(i, 1); play(r.look.burst, b.x, b.z, { level: b.lvl, overrides: { radius: r.radiusM } }); sfx('bellBeat' + b.i); env.shake(.16); skin.ring(.25); if (boss) play(r.look.note, boss.g.position.x, boss.g.position.z);
       if (bellHurt <= 0 && dist(pp.x, pp.z, b.x, b.z) < r.radiusM && !st.jump) { bellHurt = r.grace; env.hurt(dmg(r.damage)); }
     }

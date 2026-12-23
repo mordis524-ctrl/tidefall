@@ -44,17 +44,23 @@ function bellBurst(ctx) {
 }
 
 // ---------- the mark of a circle that will ring ----------
+// Dark water in a brass rim with his bell in it. s.soon = the last seconds: then it heats up from the rim inward, so the next one is
+// always the hottest. s.drape = see js/fx/bossFx.js
 function bellMark({ group, s }) {
-  const R = s.radius, m = shader(group, floor(R), s, `vec2 p=vec2(P.x,-P.z)/${(R * .62).toFixed(3)}; float y=(p.y+.72)/1.35, x=abs(p.x);
+  const R = s.radius, side = R * 2.3, cuts = s.drape ? 40 : 1, geo = new T.PlaneGeometry(side, side, cuts, cuts).rotateX(-Math.PI / 2); if (s.drape) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, s.drape(p.getX(i), p.getZ(i))); }
+  const m = shader(group, geo, s, `float rr=length(P.xz)/${R.toFixed(3)}; vec2 p=vec2(P.x,-P.z)/${(R * .56).toFixed(3)}; float y=(p.y+.72)/1.35, x=abs(p.x);
     float w=y<0.?0.:y<.14?mix(.80,.66,y/.14):y<.42?mix(.66,.50,(y-.14)/.28):y<.76?mix(.50,.44,(y-.42)/.34):y<1.?.44*sqrt(max(0.,1.-pow((y-.76)/.24,2.))):0.;
-    float d=min(w-x,min(y*1.35,(1.-y)*1.35+.02)), clap=.13-length(p-vec2(.055*sin(t*(5.+9.*k)),-.80)), top=abs(length(p-vec2(0.,.70))-.10)-.035;
+    float d=min(w-x,min(y*1.35,(1.-y)*1.35+.02)), clap=.13-length(p-vec2(.055*sin(t*(5.+9.*heat)),-.80)), top=abs(length(p-vec2(0.,.70))-.10)-.035;
     float on=max(smoothstep(-.012,.012,d),max(smoothstep(-.012,.012,clap),smoothstep(.012,-.012,top))), rimm=smoothstep(.075,.045,d)*step(0.,d);
     float band=smoothstep(.035,.02,abs(y-.18))+smoothstep(.03,.015,abs(y-.74)); float jag=smoothstep(.045,.02,abs(p.x+.06*sin(y*16.)))*step(.12,y)*step(y,.86);
-    float hot=smoothstep(.72,1.,k), born=smoothstep(0.,.06,k); c=mix(body*.75,lit,clamp(rimm+band*.8,0.,1.)); c=mix(c,foam,jag*(.35+.65*k)); c=mix(c,foam,hot*.55); c=mix(c,foam,1.-smoothstep(0.,.14,k));
-    float ink=max(smoothstep(-.10,-.04,d),max(smoothstep(-.10,-.04,clap),smoothstep(.10,.04,top))); c=mix(deep,c,on); a=ink*(.78+.22*k)*born;`, { order: 4 }); m.position.y = .12;
-  // it always stands upright for the player, whatever way he looks
-  m.onBeforeRender = () => {};
-  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; const pop = 1 + .5 * Math.max(0, 1 - k * 14) + .05 * Math.sin(t * 9) * k; m.scale.setScalar(pop); m.rotation.y = -group.rotation.y; };
+    float born=smoothstep(0.,.03,k), fill=smoothstep(1.-heat-.03,1.-heat,rr)*step(.001,heat);
+    // the disc: dark water, and heat that runs in from the rim
+    vec3 disc=mix(deep,body*.42,.35+.3*n(P.xz*1.3+t*.4)); disc=mix(disc,hot*(.62+.2*heat),fill*.92); float da=mix(.50,.80,fill)*smoothstep(1.,.985,rr);
+    float line=smoothstep(.030,.016,abs(rr-.968)), inkl=smoothstep(.075,.045,abs(rr-.965)); vec3 rc=mix(lit*.8,hot,smoothstep(0.,.25,heat)); 
+    c=disc; a=da; c=mix(c,deep,inkl*(1.-line)*.8); a=max(a,inkl*.8*step(rr,1.03)); c=mix(c,rc,line); a=max(a,line);
+    float ink=max(smoothstep(-.10,-.04,d),max(smoothstep(-.10,-.04,clap),smoothstep(.10,.04,top))); c=mix(c,deep,ink); a=max(a,ink*.9);
+    vec3 b=mix(body*.75,lit,clamp(rimm+band*.8,0.,1.)); b=mix(b,foam,jag*(.35+.65*heat)); b=mix(b,foam,heat*.75); b=mix(b,foam,1.-smoothstep(0.,.05,k)); c=mix(c,b,on); a=max(a,on); a*=born;`, { order: 2, more: { heat: { value: 0 }, hot: { value: new T.Vector3(...s.hot) } } }); m.position.y = .13;
+  return (k, t) => { const u = m.material.uniforms; u.k.value = k; u.t.value = t; u.heat.value = sat((t - s.duration + s.soon) / s.soon) ** 1.4; const pop = 1 + .12 * Math.max(0, 1 - t * 5); m.scale.set(pop, 1, pop); m.rotation.y = -group.rotation.y; };
 }
 
 // ---------- a ring of water ----------
