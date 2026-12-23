@@ -1,6 +1,6 @@
 // live.mjs <query> : keeps ONE page open for its turn. Drop files in cmd/NN.js (js to run, first line may be "//shot name"); answers in cmd/NN.out ; cmd/quit ends it
 import { createRequire } from 'module'; const require = createRequire('/home/claude/cdn/'); const { chromium } = require('playwright-core'); import fs from 'fs';
-const D = '/home/claude/work/tower2/', C = D + 'cmd/', src = fs.readFileSync(D + 't.mjs', 'utf8'), T0 = Date.now(), secs = () => ((Date.now() - T0) / 1000).toFixed(0) + 's', bad = [];
+const D = '/home/claude/work/tower/', C = D + 'cmd/', src = fs.readFileSync(D + 'tower.mjs', 'utf8'), T0 = Date.now(), secs = () => ((Date.now() - T0) / 1000).toFixed(0) + 's', bad = [];
 fs.rmSync(C, { recursive: true, force: true }); fs.mkdirSync(C, { recursive: true });
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--disable-background-networking', '--disable-component-update'] });
 const p = await b.newPage({ viewport: { width: 1120, height: 630 } }); p.setDefaultTimeout(240000);
@@ -12,7 +12,7 @@ await p.route('**/js/game/start.js*', async r => { const f = await r.fetch(); le
 await p.route(/\/js\/tower\/tower\.js/, async r => { const f = await r.fetch(); r.fulfill({ response: f, body: (await f.text()).replace('import(`./floor${n}.js`)', 'import(`./floor${n}.js?v=${globalThis.__v||0}`)') }); });
 await p.route(/\/js\/(tower|data\/tower)\/\w+\.js\?v=/, async r => { const v = r.request().url().split('?v=')[1], f = await r.fetch(); r.fulfill({ response: f, body: v === '0' ? await f.text() : (await f.text()).replace(/(from\s*'(?:\.|\.\.\/data\/tower)\/[\w/]+\.js)'/g, `$1?v=${v}'`) }); });
 p.on('crash', () => { console.log('page crashed'); process.exit(1); }); process.on('SIGTERM', async () => { fs.writeFileSync(C + 'over', ''); await b.close(); process.exit(0); });
-await p.goto(`http://127.0.0.1:8782/${process.argv[2]}`, { waitUntil: 'load' }); await p.waitForFunction('globalThis.tfLand&&!document.getElementById("load")', null, { polling: 500 });
+await p.goto(`http://127.0.0.1:${process.env.PORT || 8795}/${process.argv[2]}`, { waitUntil: 'load' }); await p.waitForFunction('globalThis.tfLand&&!document.getElementById("load")', null, { polling: 500 });
 const setup = src.slice(src.indexOf('await p.evaluate(async () => {'), src.indexOf("await p.evaluate(fs.readFileSync")); await (new Function('p', 'return (async()=>{' + setup + '})()'))(p); await p.evaluate(fs.readFileSync(D + 'lib.js', 'utf8'));
 fs.writeFileSync(C + 'ready', secs()); console.log('ready', secs()); const done = new Set();
 while (Date.now() - T0 < 352000) {
