@@ -51,7 +51,7 @@ export const MORE=[
       {id:'constance.b',when:{member:'fighters'},text:'You’ve got the bad chair. Lean left. Your other left.'},
       {id:'constance.a',text:'Onions. They don’t chop themselves. I’ve asked them to.'}]},
   // ---- the Kindly Dark ----
-  {id:'lull',name:'Lull',job:'',at:AT.darkBench,face:.5,look:{model:'heroFRobe',hair:'#2a2630',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.18,prop:'candleSnuffer'},
+  {id:'lull',name:'Lull',job:'',at:AT.darkBench,face:.5,spots:[{when:{quest:['redmoon.seventeenQuest','bench']},at:[38.6,-15.6]}],look:{model:'heroFRobe',hair:'#2a2630',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.18,prop:'candleSnuffer'},
     voice:{pitch:196,sway:.05,pace:4.6,size:1.02,breath:.5,buzz:'soft',bounce:0},lines:[
       {id:'lull.finish',once:true,weight:2,when:{member:'dark'},text:'There’s a chair in there that’s started to look like you. I’d sit in it, before it gets'},
       {id:'lull.mend',once:true,weight:2,when:{member:'keepers'},text:'I’m not angry. I brought cake, you ate it, and he’s still here. I’ve had much worse evenings than'},
