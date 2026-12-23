@@ -95,7 +95,7 @@ if which=='house_on_its_side':
         Mf=flat((0,0,FR));window(Mf,-1.65,.95,.95,1.25,th=.2,n=7,shutters=True,box_=False);window(Mf,1.55,.95,.95,1.25,th=.2,n=7,shutters=True);window(Mf,-1.6,3.0,.85,1.1,th=.18,n=7);window(Mf,0,3.0,.85,1.1,th=.18,n=7);window(Mf,1.6,3.0,.85,1.1,th=.18,n=7,shutters=False)
         # the front door is in the wall that is now the roof
         Mw=flat((-Wd/2,0,0),-pi/2);q=archline(1.25,2.15,8);add('glow',[Mw(*a,.03) for a in q],[GLASS(.5+a[0]*.3,.5+(a[1]-1)*.2) for a in q]);voussoirs(Mw,1.25,2.15,.25,0,.2,9,legs=2);prism(Mw,rect(-.95,-.05,.95,.12),0,.75,'trim',.05)
-        Hd=flat(tuple(Mw(.62,.12,.12)),D(205));prism(Hd,[(a[0]+.6,a[1]) for a in archline(1.2,2.0,8)],-.05,.05,'wood',.02,(.35,.75,.75),back=True);prism(Hd,rect(.35,1.15,.85,1.4),.05,.08,'brass',.01,1.3);window(Mw,-1.7,1.0,.8,1.2,th=.18,n=5,bevel=0);window(Mw,1.75,3.1,.7,1.0,th=.18,n=5,bevel=0)
+        Hd=flat(tuple(Mw(-.62,.12,.12)),D(158));prism(Hd,[(a[0]+.6,a[1]) for a in archline(1.2,2.0,8)],-.05,.05,'wood',.02,(.35,.75,.75),back=True);prism(Hd,rect(.35,1.15,.85,1.4),.05,.08,'brass',.01,1.3);window(Mw,-1.7,1.0,.8,1.2,th=.18,n=5,bevel=0);window(Mw,1.75,3.1,.7,1.0,th=.18,n=5,bevel=0)
         # the roof now stands on end, its tiles full of gravel and grass
         ov=.5
         for s in(1,-1):tiles((lambda a,b,s=s:((-Wd/2-ov+(Wd+2*ov)*a)*s,H-.1+2.55*b-.2*sin(b*pi),s*(FR+ov)*(1-b))),6,7,Wd+2*ov,3.9,.11,tint=(.95,.85,.9))
@@ -217,7 +217,7 @@ if which=='carving':
     XS=np.linspace(-3.0,4.95,20);[person(x+.18,1.02+.04*sin(i*3),1.2,.02,i*3+1,1) for i,x in enumerate(XS)];[person(x-.05,.32+.04*sin(i*5),1.3,.24,i*7+2,0) for i,x in enumerate(XS)]
     sweep([(*M(a,b,c),.075) for a,b,c in RP],'rope',6,(.85,.6,.6))
     # and one more: at the very end, standing up straight, his back to us
-    x,fy,s,w=6.02,.36,1.08,.2;c=(.42,.40,.78)
+    x,fy,s,w=6.02,.36,1.08,.2;c=(.66,.66,1.25)
     [limb(M,[(x+q*.1,fy+.72,w,.125),(x+q*.12,fy+.05,w,.1)],'trim',mul(c,.7),6) for q in(-1,1)];prism(M,[(x-.26,fy+.55),(x+.26,fy+.55),(x+.24,fy+1.4),(x+.13,fy+1.52),(x-.13,fy+1.52),(x-.24,fy+1.4)],.02,w+.14,'trim',.07,c);limb(M,[(x-.2,fy+1.38,w+.08,.085),(x-.33,fy+1.18,w+.14,.075),(5.5,ry(5.45),.62,.075)],'trim',mul(c,1.05),6);limb(M,[(x+.21,fy+1.38,w+.08,.085),(x+.29,fy+1.0,w+.08,.075),(x+.22,fy+.72,w+.12,.07)],'trim',mul(c,1.05),6)
     ball(tuple(M(x,fy+1.72,w+.06)),.165,'trim',9,6,mul(c,.55),(1,1.12,1));lathe([(.29,0),(.3,.02),(.17,.05),(.15,.2),(.01,.22)],'trim',11,tuple(M(x,fy+1.76,w+.04)),tint=mul(c,1.25));limb(M,[(5.5,ry(5.45),.62,.055),(5.64,1.3,.5,.05),(5.72,.95,.36,.04),(5.62,.8,.36,.01)],'rope',.8,5)
     # the names: marks nobody can read any more, in four rows of ten. One was scratched out, and then cut back in, deeper, by a careful hand
