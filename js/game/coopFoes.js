@@ -3,9 +3,10 @@
 import { coop } from '../coop/state.js';
 import { mix, mixAngle } from '../coop/playback.js';
 import { COOP } from '../data/coop.js';
+import { WEIGHTS } from '../data/hitFeel.js';
 import * as THREE from 'three';
-import { G, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, killEnemy, makeEnemy, player, poseEnemy, 
-  rares, spawnBoss, st, startAim, treeCombat, updAim } from './index.js';
+import { G, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, interrupt, killEnemy, makeEnemy, player, poseEnemy, 
+  rares, reactTo, spawnBoss, st, startAim, treeCombat, updAim, weightAt } from './index.js';
 
 let next = 1, hits = 0, pending = [], dragging = null;   // pending = hits of ours the host hasn't counted yet
 const known = new Map();                // the host's number -> our enemy
@@ -60,11 +61,12 @@ coop.fell = e => {
 
 // What the guest did to an enemy, arriving at the host.
 export const HOST_HEARS = {
-  hit(n, d, kx, kz, stun, seq) {
+  hit(n, d, kx, kz, stun, seq, w) {
     hits = Math.max(hits, seq); const e = known.get(n); if (!e || e.dead || !(d >= 0)) return;
     e.hp -= d; e.kb.x += kx; e.kb.z += kz; if (stun) e.stun = Math.max(e.stun, e.def.boss ? Math.min(stun, .35) : stun);
     if (e.elite) elites.afterHit(e);
-    if (e.hp <= 0) killEnemy(e);
+    const f = coop.friend?.at, how = weightAt(w); if (f) reactTo(e, how, e.g.position.x - f.x, e.g.position.z - f.z);   // HITFEEL
+    if (e.hp <= 0) killEnemy(e); else interrupt(e, how);
   },
   kill(n) { const e = known.get(n); if (e && !e.dead && !e.def.boss) killEnemy(e); },
   ward(n) { const e = known.get(n); if (e?.elite && !e.dead) elites.blocks(e); },
@@ -84,9 +86,9 @@ export function dragFoes(dt) {   // host, every frame
 // ================= guest =================
 let dragT = 0;
 coop.drag = (radius, mps, dt) => { if (!radius) { if (dragT !== 0) coop.tell('drag', 0, 0); dragT = 0; } else if ((dragT -= dt) <= 0) { dragT = .1; coop.tell('drag', radius, mps); } return true; };
-coop.sendHit = (e, d, kb, stun) => {
+coop.sendHit = (e, d, kb, stun, weight = 'none') => {
   if (!e.nid) return; hits++; pending.push({ seq: hits, n: e.nid, d });
-  coop.tell('hit', e.nid, d, kb ? r2(kb.x) : 0, kb ? r2(kb.z) : 0, r2(stun || 0), hits);
+  coop.tell('hit', e.nid, d, kb ? r2(kb.x) : 0, kb ? r2(kb.z) : 0, r2(stun || 0), hits, WEIGHTS.indexOf(weight));
 };
 export const GUEST_HEARS = {
   foe(r) {
@@ -109,6 +111,7 @@ export const GUEST_HEARS = {
   shot(n, ux, uz, x, z) { const e = known.get(n); if (!e || e.dead) return; e.aim = 0; e.ux = ux; e.uz = uz; fireArrow(e); const a = arrows.at(-1); a.m.position.x = x; a.m.position.z = z; },
   split(n, size, max) { const e = known.get(n); if (e?.elite) { e.elite.split = true; e.max = max; elites.sizeTo(e, size); } },
   ward(n, left) { const e = known.get(n); if (e?.elite) while (e.elite.shield > left) elites.blocks(e); },
+  struck(n, w, dx, dz) { const e = known.get(n); if (e && !e.dead) reactTo(e, weightAt(w), dx, dz); },   // HITFEEL: a hit by the host
   hurt(n, d, reach) {   // a blow the host's enemy aimed at us: it misses if we are clearly out of its reach on our screen
     const e = known.get(n); if (e && dist(e.g.position.x, e.g.position.z, player.position.x, player.position.z) > reach + 1.5 * (e.def.size || 1)) return;
     hurtPlayer(d, e);

@@ -1,6 +1,7 @@
 // Background music. One looping track per zone, played with Web Audio so the loop has no gap.
 // Starts after the player's first click or key press (browsers block sound before that).
-import { audioContext, getVolume } from './audio.js';
+import { audioContext, getVolume, onDuck } from './audio.js';
+import { DUCK } from './data/sounds.js';
 import { trackFor } from './data/music.js';
 
 const KEY_VOL = 'tf_music', KEY_ON = 'tf_music_on';
@@ -10,7 +11,7 @@ try {
   if (localStorage.getItem(KEY_ON) === '0') musicOn = false;
 } catch (e) { /* storage blocked */ }
 
-let want = null, gain = null, src = null, current = null, loading = null, ctxFor = null;
+let want = null, gain = null, dip = null, src = null, current = null, loading = null, ctxFor = null;
 const buffers = new Map();
 
 function target() {
@@ -35,7 +36,7 @@ async function begin() {
     const buf = await load(track, ctx);
     if (want !== track) return; // the wanted track changed while loading
     if (src) { try { src.stop(); } catch (e) { /* already stopped */ } }
-    if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); gain.connect(ctx.destination); ctxFor = ctx; }
+    if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); dip = ctx.createGain(); gain.connect(dip); dip.connect(ctx.destination); ctxFor = ctx; }
     gain.gain.value = 0;
     src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.loopStart = Math.min(track.loopStart, buf.duration - 1); src.loopEnd = buf.duration;
@@ -53,6 +54,14 @@ export function fadeMusic() {
   gain.gain.cancelScheduledValues(ctx.currentTime);
   gain.gain.setTargetAtTime(0, ctx.currentTime, .2);
 }
+// Step back for a big moment (an ultimate, a boss's entrance), then come back by itself. depth = how much stays (0 to 1).
+let duckedTo = 0;
+export function duckMusic(seconds, depth = DUCK.music) {
+  const ctx = audioContext(); if (!ctx || !dip) return;
+  const t = ctx.currentTime, end = t + seconds; if (end < duckedTo) return; duckedTo = end;   // a longer one already runs
+  const p = dip.gain; p.cancelScheduledValues(t); p.setTargetAtTime(depth, t, DUCK.down); p.setTargetAtTime(1, end, DUCK.up);
+}
+onDuck(s => duckMusic(s));
 export function getMusicVolume() { return musicVol; }
 export function setMusicVolume(v) {
   musicVol = Math.max(0, Math.min(1, v));
@@ -65,7 +74,7 @@ export function setMusicOn(on) {
   try { localStorage.setItem(KEY_ON, musicOn ? '1' : '0'); } catch (e) { /* storage blocked */ }
   apply(true);
 }
-export function musicState() { const ctx = audioContext(); return { want: want?.name, current, gain: gain ? gain.gain.value : null, ctx: ctx?.state, time: ctx?.currentTime }; }
+export function musicState() { const ctx = audioContext(); return { want: want?.name, current, gain: gain ? gain.gain.value : null, dip: dip ? dip.gain.value : null, ctx: ctx?.state, time: ctx?.currentTime }; }
 
 addEventListener('pointerdown', () => begin()); addEventListener('keydown', () => begin());
 addEventListener('tf-volume', () => apply(true));

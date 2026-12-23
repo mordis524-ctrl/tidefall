@@ -4,6 +4,7 @@
 // Shared geometry and materials throughout; effects live in this file's own list (nothing shared gets disposed).
 import * as THREE from 'three';
 import { glowTex } from '../core.js';
+import { NEW } from '../data/newLooks.js';
 import { MINION_RULES } from '../data/minions.js';
 
 const GREEN = new THREE.Color('#5dff9a');
@@ -200,6 +201,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
     }
     else if (type === 'boneArmor') { startArmor(d.seconds); for (const m of d.minions) motes(m.x, gy(m.x, m.z) + 1, m.z, new THREE.Color(1, 1, .92), 5, 1.5, .6, .26, .6); sfx('boneArmor'); }
     else if (type === 'armyCircle') {
+      if (NEW.bigUltimates) return;   // ULTIMATES: js/fx/ultimates.js draws it, with its own sound
       runeCircle(d.x, d.z, d.radius + .6, 2.4, .5, '#3dff86', .38); pulseRing(d.x, d.z, .5, d.radius + 1.5, .9); pulseRing(d.x, d.z, .2, d.radius * .6, .7, '#b8ffcf');
       sfx('armyRise');
     }

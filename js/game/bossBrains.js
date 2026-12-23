@@ -23,7 +23,7 @@ export const BRAINS = { iceTroll: createIceGiant({
   player, st, looks:bossFxLooks, sfx, banner, toast, groundY, rand:R,
   hurt:d=>hurtPlayer(d),
   shake:v=>{G.shake=Math.max(G.shake,v);},
-  freeze:sec=>{if(st.invuln>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
+  freeze:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
    st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
   // push the player away from (x,z) by `force` metres, stopping at walls
   knock:(x,z,force)=>{const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;

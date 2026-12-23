@@ -1,5 +1,6 @@
 import { ABILITIES } from './abilityUpgrades.js';
 import { COMBOS } from './combos.js';
+import { ULTIMATE_ANIMATIONS } from './animationsUltimates.js';
 
 // RGB in linear light (values above one catch bloom). Dimensions in metres, time in seconds.
 const ice = [.16, 1.3, 2.9];
@@ -379,6 +380,9 @@ ANIMATIONS.push(
   finish('forgeRupture','Furnace rupture','rupture',FINISH_PAINTS.cataclysm,
     {...strike,crown:18,radius:6,lift:5,shardSize:.19,count:62,puffs:26,light:160,shake:.38,cracks:12,punch:.075}),
 );
+
+// ULTIMATES: the big looks of every R (js/data/animationsUltimates.js, drawn by js/fx/ultimates.js)
+ANIMATIONS.push(...ULTIMATE_ANIMATIONS);
 
 // GRAPHICS: the animated tile overlay shares the warning and shelter colours
 // between Floor Eruption and Cataclysm. These HDR triples use linear light.

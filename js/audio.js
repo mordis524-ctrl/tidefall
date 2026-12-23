@@ -1,22 +1,89 @@
-// Sound effects, synthesized in code with Web Audio (no sound files to load).
+// Sound effects. Every sound can be made in code with Web Audio (SOUNDS below); a sound listed in js/data/sounds.js with
+// a recording plays that instead, and falls back to the code sound when the file is missing.
 // Call sfx('name') anywhere. Sounds are throttled so big fights don't turn into noise.
 // Volume steps: 1 -> .5 -> 0 (muted), saved in localStorage 'tf_vol'.
+//
+//   small sounds:  sound -> master -> shared compressor -> speakers
+//   big sounds:    sound -> loud   -> a limiter that only stops clipping -> speakers     (big: true in js/data/sounds.js)
+//   echo:          a share of any sound -> the room -> speakers, past the shared compressor
+//   duck:          the music (js/music.js listens with onDuck) and the small sounds step back for a big moment
+import { DUCK, ECHO, SOUNDS_DATA } from './data/sounds.js';
 
-let ctx = null, master = null, noiseBuf = null;
+let ctx = null, noiseBuf = null, bus = null, out = null;   // bus = { master, loud, room, dip }; out = where the sound being made goes
+let when = 0, test = false;                                 // only for renderSound: a later start, and no speakers
 let vol = 1;
 try { const v = parseFloat(localStorage.getItem('tf_vol')); if (!isNaN(v)) vol = v; } catch (e) { /* storage blocked */ }
 
+// The echo of a big stone room: a few early knocks off the walls, then noise that fades and gets darker.
+function roomSound(c) {
+  const n = Math.ceil(c.sampleRate * ECHO.seconds), b = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch); let low = 0, sum = 0;
+    for (let i = 0; i < n; i++) {
+      const k = i / n; low += ((Math.random() * 2 - 1) - low) * Math.max(.04, .75 * Math.exp(-ECHO.dark * k * 2));
+      d[i] = low * Math.exp(-5.2 * k) * Math.min(1, i / (c.sampleRate * .012));
+    }
+    ECHO.early.forEach((s, j) => { d[Math.floor((s + ch * .0045) * c.sampleRate)] += .5 / (j + 1); });
+    for (let i = 0; i < n; i++) sum += d[i] * d[i];
+    const g = 1 / Math.sqrt(sum); for (let i = 0; i < n; i++) d[i] *= g;   // the same loudness however long it rings
+  }
+  return b;
+}
+function wire(c) {
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4;
+  const limit = c.createDynamicsCompressor(); limit.threshold.value = -5; limit.knee.value = 2; limit.ratio.value = 20; limit.attack.value = .001; limit.release.value = .12;
+  const trim = c.createGain(); trim.gain.value = .72;   // a compressor turns everything up a little by itself; this takes it back
+  const master = c.createGain(), dip = c.createGain(), loud = c.createGain(), room = c.createConvolver(), wet = c.createGain();
+  master.gain.value = loud.gain.value = vol * .55; wet.gain.value = ECHO.level;
+  room.normalize = false; room.buffer = roomSound(c);
+  master.connect(dip); dip.connect(comp); comp.connect(c.destination);
+  loud.connect(limit); room.connect(wet); wet.connect(limit); limit.connect(trim); trim.connect(c.destination);
+  return { master, dip, loud, room, limit };
+}
+function hiss(c) { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
 function init() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC();
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4;
-  master = ctx.createGain(); master.gain.value = vol * .55;
-  master.connect(comp); comp.connect(ctx.destination);
-  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  ctx = new AC(); bus = wire(ctx); noiseBuf = hiss(ctx); loadRecordings(ctx);
 }
+function setLevel() { if (bus) bus.master.gain.value = bus.loud.gain.value = vol * .55; }
+
+// ---- recordings ----
+// Only entries marked `here` are ever asked for. Loaded once, after the first click, in the background.
+const recorded = new Map();   // name -> [AudioBuffer]
+function loadRecordings(c) {
+  recorded.clear(); const all = [];
+  for (const [name, s] of Object.entries(SOUNDS_DATA)) if (s.here) for (const f of s.files) {
+    all.push(fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b))
+      .then(b => { if (!recorded.has(name)) recorded.set(name, []); recorded.get(name).push(b); })
+      .catch(() => { /* missing or broken file: the code sound plays */ }));
+  }
+  return all;
+}
+function playRecording(list, s) {
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = list[Math.floor(Math.random() * list.length)];
+  src.playbackRate.value = vary(1, s.pitch ?? 0); g.gain.value = 1; src.connect(g); g.connect(out); src.start(ctx.currentTime + when);
+}
+// Where one sound goes: its own volume, the small or the loud way, and its share of echo.
+function pathFor(s, seconds) {
+  if (!s || (!s.big && !s.echo && (s.volume ?? 1) === 1)) return bus.master;
+  const g = ctx.createGain(); g.gain.value = s.volume ?? 1; g.connect(s.big ? bus.loud : bus.master);
+  if (s.echo) { const e = ctx.createGain(); e.gain.value = s.echo * vol * .55; g.connect(e); e.connect(bus.room); }
+  if (!test) setTimeout(() => { try { g.disconnect(); } catch (e) { /* already gone */ } }, (seconds + 1.5) * 1000);
+  return g;
+}
+
+// ---- stepping back for a big moment ----
+const listeners = [];
+// js/music.js: called with the number of seconds to stay down.
+export function onDuck(f) { listeners.push(f); }
+function dipOthers() {
+  const t = ctx.currentTime + when, p = bus.dip.gain; p.cancelScheduledValues(t);
+  p.setTargetAtTime(DUCK.others, t, DUCK.down); p.setTargetAtTime(1, t + DUCK.othersFor, DUCK.up);
+}
+// Music and small sounds step back for `seconds`. Sounds with a `duck` do this by themselves.
+export function duckFor(seconds) { if (!ctx || vol <= 0) return; if (!test) for (const f of listeners) f(seconds); dipOthers(); }
+
 // Browsers only allow sound after the player clicks or presses a key.
 addEventListener('pointerdown', init); addEventListener('keydown', init);
 
@@ -27,22 +94,26 @@ function env(g, t, a, peak, dur) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 }
 function tone({ type = 'sine', f = 440, f2 = null, dur = .2, a = .005, peak = .3, delay = 0, detune = 0 }) {
-  const t = ctx.currentTime + delay;
+  const t = ctx.currentTime + when + delay;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  env(g, t, a, peak, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+  env(g, t, a, peak, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
 }
-function noise({ dur = .2, a = .005, peak = .3, delay = 0, type = 'bandpass', f = 1000, f2 = null, q = 1 }) {
-  const t = ctx.currentTime + delay;
-  const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+// The noise is one second long; long: true lets it run on for a rumble or a tail.
+function noise({ long = false, dur = .2, a = .005, peak = .3, delay = 0, type = 'bandpass', f = 1000, f2 = null, q = 1 }) {
+  const t = ctx.currentTime + when + delay;
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = long;
   const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
   fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
   const g = ctx.createGain(); env(g, t, a, peak, dur);
-  s.connect(fl); fl.connect(g); g.connect(master);
+  s.connect(fl); fl.connect(g); g.connect(out);
   s.start(t, Math.random() * .5); s.stop(t + dur + .05);
 }
 const vary = (x, amt = .08) => x * (1 + (Math.random() * 2 - 1) * amt);
+// a deep blow that falls in pitch, and the sharp first moment on top of it
+const boom = (f, f2, dur, peak, delay = 0) => { tone({ f: f * 1.9, f2: f, dur: .07, a: .002, peak: peak * .5, delay }); tone({ f, f2, dur, a: .004, peak, delay }); };
+const crack = (peak, f, delay = 0) => { noise({ dur: .045, a: .001, peak, type: 'highpass', f, delay }); noise({ dur: .11, a: .001, peak: peak * .6, f: f * .5, f2: f * .2, q: .6, delay }); };
 
 // ---- the sounds ----
 function chime(rank) {
@@ -163,6 +234,36 @@ const SOUNDS = {
   calloutLegend: () => { noise({ dur: 1, a: .8, peak: .12, f: 300, f2: 3000, q: .7 }); [0, .42, .84].forEach((d, i) => { noise({ dur: .7, peak: .42, type: 'lowpass', f: 1300, f2: 60, delay: .16 + d }); tone({ f: 105 - i * 12, f2: 32, dur: .95, peak: .5, delay: .16 + d }); [1, 1.26, 1.498, 2].forEach(m => tone({ type: 'sawtooth', f: [220, 262, 330][i] * m, dur: i === 2 ? 1.8 : .6, peak: .042, delay: .16 + d, detune: m * 5 })); }); tone({ f: 660, dur: 2.4, peak: .08, delay: 1.1 }); tone({ f: 1320, dur: 2, peak: .04, delay: 1.1 }); [1319, 1760, 2217, 2637].forEach((f, i) => tone({ f, dur: 1.3, peak: .03, delay: 1.4 + i * .08 })); },
   giantStep: () => { tone({ f: 58, f2: 26, dur: .7, peak: .5 }); noise({ dur: .5, peak: .2, type: 'lowpass', f: 260, f2: 50 }); noise({ dur: .35, peak: .05, f: 2400, delay: .1, q: .6 }); },
   wakeCrown: () => { [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f, dur: .6, peak: .08, delay: i * .06 })); tone({ f: 2093, dur: 1, peak: .04, delay: .3 }); },
+  // ULTIMATES. Built in layers, so they are big on small speakers too: a deep one for size, its copy an octave up,
+  // a sharp crack at the very start, and a long tail that the echo carries on. How loud and how echoing: js/data/sounds.js.
+  ultGather: () => { noise({ dur: .36, a: .33, peak: .3, f: 350, f2: 3800, q: .9 }); tone({ type: 'triangle', f: 110, f2: 330, dur: .36, a: .32, peak: .13 }); tone({ f: 660, f2: 1320, dur: .36, a: .33, peak: .05 }); },
+  ultWar: () => { boom(62, 36, 1.3, .85); boom(124, 74, .7, .3); crack(.34, 2600); noise({ dur: .6, peak: .3, type: 'lowpass', f: 1100, f2: 160 });
+    // the horn: a fifth and an octave, each a little out of tune with itself, opening up and holding
+    for (const [f, p, d] of [[147, .13, 0], [148.4, .11, 0], [220, .1, .03], [221.7, .08, .03], [294, .08, .06], [440, .035, .09]]) tone({ type: 'sawtooth', f: f * .97, f2: f, dur: 1.9, a: .07, peak: p, delay: .02 + d });
+    boom(70, 40, .8, .4, .42); [587, 880, 1175].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.5, a: .02, peak: .035, delay: .1 + i * .05 })); },
+  ultStorm: () => { crack(.55, 4200); noise({ dur: .22, peak: .5, f: 1700, f2: 500, q: .5 }); boom(66, 30, 1.6, .8, .03); boom(132, 60, .9, .28, .03);
+    noise({ long: true, dur: 2.4, a: .06, peak: .5, type: 'lowpass', f: 520, f2: 90, delay: .06 }); for (const d of [.42, .8, 1.25]) noise({ long: true, dur: .6, a: .12, peak: .26, type: 'lowpass', f: 380, f2: 120, delay: d }); },
+  stormBolt: () => { crack(.3, vary(5200, .2)); for (let i = 0; i < 4; i++) noise({ dur: .045, peak: .2, f: vary(3000, .4), q: 2, delay: .02 + i * .04 }); tone({ type: 'sawtooth', f: vary(980), f2: 120, dur: .22, peak: .09 }); boom(110, 55, .3, .3); },
+  stormEnd: () => { crack(.75, 5200); boom(58, 28, 2, 1); boom(116, 52, 1.2, .42); noise({ dur: .4, peak: .6, f: 2200, f2: 300, q: .4 }); noise({ long: true, dur: 2.6, a: .02, peak: .5, type: 'lowpass', f: 900, f2: 80 });
+    for (let i = 0; i < 9; i++) noise({ dur: .05, peak: .16 - i * .012, f: vary(4200, .35), q: 3, delay: .16 + i * .075 }); },
+  ultNight: () => { noise({ long: true, dur: 1.7, a: .25, peak: .22, f: 1900, f2: 220, q: .7 }); boom(82, 41, 1.7, .5); tone({ type: 'triangle', f: 164, f2: 82, dur: 1.5, a: .1, peak: .16 });
+    for (const [f, d] of [[311, .06], [466, .12], [622, .2]]) tone({ f, f2: f * .94, dur: 1.5, a: .25, peak: .06, delay: d, detune: 9 }); },
+  nightDash: () => { noise({ dur: .17, a: .04, peak: .32, f: vary(5200, .15), f2: 1700, q: 2.2 }); tone({ type: 'triangle', f: vary(2500, .1), f2: 1500, dur: .2, a: .03, peak: .05 }); },
+  nightEnd: () => { crack(.6, 6000); for (const f of [1244, 1867, 2489, 3322]) tone({ type: 'triangle', f: vary(f, .01), dur: 1.3, peak: .07 }); noise({ dur: .3, peak: .45, f: 5200, f2: 1300, q: 1.1 }); boom(74, 33, 1.3, .95, .01); boom(148, 66, .6, .35, .01); },
+  ultBloom: () => { for (let i = 0; i < 6; i++) tone({ type: 'triangle', f: 130 + i * 24, f2: 190 + i * 40, dur: .22, a: .05, peak: .08, delay: i * .085 }); noise({ long: true, dur: .8, a: .5, peak: .16, type: 'lowpass', f: 300, f2: 1500 });
+    for (const f of [131, 196, 262]) tone({ type: 'triangle', f, f2: f * 1.5, dur: .85, a: .5, peak: .09 }); },
+  bloomOpen: () => { boom(78, 44, 1.2, .8); boom(156, 88, .7, .3); noise({ dur: .7, a: .04, peak: .3, type: 'lowpass', f: 2200, f2: 300 }); for (const f of [262, 330, 392, 523]) tone({ type: 'triangle', f, dur: 2, a: .04, peak: .085 });
+    [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => tone({ f, dur: .9, a: .01, peak: .055, delay: .08 + i * .075 })); },
+  ultStars: () => { for (let i = 0; i < 12; i++) { const f = [2637, 2093, 1760, 1568, 1319, 1047][i % 6] * (i < 6 ? 1 : .5); tone({ f, f2: f * .82, dur: .5, a: .01, peak: .06, delay: i * .11 }); }
+    noise({ long: true, dur: 1.6, a: .3, peak: .14, f: 4200, f2: 900, q: .8 }); boom(98, 65, 1.2, .3); },
+  starHit: () => { boom(vary(120), 60, .3, .4); [1568, 2349, 3136].forEach((f, i) => tone({ type: 'triangle', f: vary(f, .04), dur: .3, peak: .06, delay: i * .03 })); noise({ dur: .12, peak: .2, f: 3200, q: .8 }); },
+  starEnd: () => { tone({ f: 2300, f2: 420, dur: .5, a: .3, peak: .11 }); noise({ dur: .5, a: .45, peak: .24, f: 4000, f2: 900, q: 1.2 }); const d = .5;   // the fall; it lands half a second in
+    crack(.65, 3600, d); boom(60, 30, 1.8, 1, d); boom(120, 58, 1, .4, d); noise({ long: true, dur: 1.4, peak: .5, type: 'lowpass', f: 2400, f2: 120, delay: d }); [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.3, a: .01, peak: .07, delay: d + .05 + i * .05 })); },
+  ultArmy: () => { crack(.4, 1500); boom(55, 32, 1.8, .85); boom(110, 62, 1, .34); noise({ long: true, dur: 2.2, a: .1, peak: .36, type: 'lowpass', f: 260, f2: 950, q: .7 });
+    for (const [f, d] of [[147, 0], [175, .12], [220, .24], [294, .36], [349, .5]]) for (const c of [-9, 9]) tone({ type: 'triangle', f, dur: 2, a: .5, peak: .075, delay: d, detune: c }); for (let i = 0; i < 10; i++) noise({ dur: .045, peak: .17, f: vary(2200, .35), q: 4, delay: .3 + i * .085 }); },
+  packHowl: () => { for (const [m, p, c] of [[1, .15, 0], [1, .09, 12], [2, .045, 0], [3, .018, 0]]) { tone({ f: 262 * m, f2: 523 * m, dur: .42, a: .16, peak: p, detune: c }); tone({ f: 523 * m, f2: 494 * m, dur: 1, a: .16, peak: p, delay: .24, detune: c }); tone({ f: 494 * m, f2: 330 * m, dur: .5, a: .12, peak: p * .7, delay: .95, detune: c }); }
+    noise({ long: true, dur: 1.2, a: .3, peak: .05, f: 1500, f2: 900, q: 1 }); },
+  hitHeavy: () => { boom(vary(98), 40, .3, .5); boom(196, 80, .14, .2); crack(.2, 1900); },
   // MINIONS: necromancy (bones rattling up out of the ground, crumbling, commands, bone armor, the army)
   boneRise: () => { noise({ dur: .45, a: .05, peak: .16, type: 'lowpass', f: 300, f2: 1400, q: .7 }); for (let i = 0; i < 4; i++) noise({ dur: .04, peak: .14, f: vary(2200, .3), q: 4, delay: .15 + i * .06 }); tone({ type: 'sine', f: 196, f2: 294, dur: .5, a: .1, peak: .05, detune: 15 }); },
   boneCrumble: () => { for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .12, f: vary(1800, .4), q: 3, delay: i * .045 }); noise({ dur: .4, peak: .1, type: 'lowpass', f: 900, f2: 200, delay: .05 }); },
@@ -173,21 +274,41 @@ const SOUNDS = {
 
 // Throttle: the same sound can't restart faster than this (seconds).
 // MINIONS: boneRise/boneCrumble throttled
-const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, soulChime: .25, rareSpawn: 1.2, rareDrop: .3 };
+const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, icicle: .09, shatter: .12, cardTick:.095, turn:.09, sparkles:.16, hit: .045, crit: .06, block: .08, hurt: .12, coin: .05, poof: .06, arrow: .08, swing: .05, eliteSpawn: .4, stormBolt: .09, nightDash: .07, starHit: .07, hitHeavy: .12, soulChime: .25, rareSpawn: 1.2, rareDrop: .3 };
 const last = {};
 
-export function sfx(name) {
-  if (!ctx || vol <= 0 || !SOUNDS[name]) return;
+// more = changes for this one time, in the words of js/data/sounds.js: sfx('roar', { big: true, echo: .5, duck: 1.5 })
+export function sfx(name, more) {
+  if (!ctx || vol <= 0 || (!SOUNDS[name] && !recorded.has(name))) return;
   const now = ctx.currentTime;
   if (now - (last[name] ?? -1) < (GAP[name] ?? .03)) return;
   last[name] = now;
-  try { SOUNDS[name](); } catch (e) { /* never let sound break the game */ }
+  try { make(name, more); } catch (e) { /* never let sound break the game */ }
 }
+function make(name, more) {
+  const s = more ? { ...SOUNDS_DATA[name], ...more } : SOUNDS_DATA[name], list = recorded.get(name);
+  out = pathFor(!list?.length && s?.code ? { ...s, volume: s.code * (more?.volume ?? 1) } : s, s?.seconds ?? 3);
+  if (s?.duck) duckFor(s.duck);
+  if (list?.length) playRecording(list, s); else SOUNDS[name]();
+  out = bus.master;
+}
+// CHECKS: makes sounds without speakers and hands back the samples, so loudness, clipping and length can be measured
+// (tools/sound-check.mjs). what = a name, or [[name, start in seconds], ...] to hear them on top of each other.
+export async function renderSound(what, seconds = 5, rate = 44100, code = false) {   // code = the backup sounds, as if no file were there
+  const off = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate); if (code) recorded.clear(); else await Promise.all(loadRecordings(off));
+  const was = { ctx, bus, noiseBuf, vol, out };
+  try {
+    test = true; vol = 1; ctx = off; bus = wire(off); noiseBuf = hiss(off);
+    for (const [name, at] of typeof what === 'string' ? [[what, 0]] : what) { when = at; make(name); }
+  } finally { ({ ctx, bus, noiseBuf, vol, out } = was); when = 0; test = false; }
+  return off.startRendering();
+}
+export const soundNames = () => Object.keys(SOUNDS);
 
 export function cycleVolume() {
   init();
   vol = vol >= 1 ? .5 : vol > 0 ? 0 : 1;
-  if (master) master.gain.value = vol * .55;
+  setLevel();
   try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
   dispatchEvent(new Event('tf-volume'));
   return vol;
@@ -200,7 +321,7 @@ export function getVolume() { return vol; }
 export function audioContext() { return ctx; }
 export function setVolume(v) {
   init(); vol = Math.max(0, Math.min(1, v));
-  if (master) master.gain.value = vol * .55;
+  setLevel();
   try { localStorage.setItem('tf_vol', String(vol)); } catch (e) { /* storage blocked */ }
   dispatchEvent(new Event('tf-volume'));
 }

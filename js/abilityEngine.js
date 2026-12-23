@@ -6,10 +6,12 @@
 // The game hands in a `world` with:
 //   targets()                              living enemies as [{ref, x, z, r}]
 //   alive(ref)                             false once that enemy is gone
-//   hit(ref, amount, from, knockback, stun) deal damage (the game adds crits, buffs and damage numbers)
+//   hit(ref, amount, from, knockback, stun, weight) deal damage (the game adds crits, buffs and damage numbers)
+//   feel(weight, x, z)                     the player feels a hit land: once per cast, not once per enemy (js/data/hitFeel.js)
 //   solid(x, z)                            true for walls, rock and water edges (projectiles stop there)
 //   look(id, {x, z, follow, level, overrides}) play an animation; `follow` is an object with x, z and done that it tracks
 //   sound(name)
+//   ended(a, refs)                         the last strike of an area landed on these enemies (Nightfall's step)
 //   slow(ref, fraction, seconds)           slow an enemy's movement (0.3 = 30% slower)
 //   canStand(x, z)                         true where the hero may stand
 //   moveCaster(x, z)                       put the hero there (blinks)
@@ -49,7 +51,8 @@ export function createAbilityEngine(world) {
         if (p.hits.has(t.ref) || Math.hypot(t.x - p.x, t.z - p.z) > p.r + t.r) continue;
         p.hits.add(t.ref);
         if (!p.pierce) { burst(p, t.ref); p.done = true; break; }
-        world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0);
+        world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0, a.weight);
+        if (p.hits.size === 1) world.feel?.(a.weight, t.x, t.z);
         world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
         if (--p.left <= 0) { p.done = true; break; }
       }
@@ -65,12 +68,13 @@ export function createAbilityEngine(world) {
     world.look(a.look?.impact, { x: p.x, z: p.z, level: c.level, overrides: R ? { radius: R } : {} });
     world.sound(a.look?.impactSound ?? 'slam');
     const touched = [];
-    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0); touched.push(direct); }
+    if (direct) { world.hit(direct, c.dmg * (a.damageMultiplier ?? 1), from, a.knockback ?? 2, a.stunSeconds ?? 0, a.weight); touched.push(direct); }
     if (R > 0) for (const t of world.targets()) {
       if (t.ref === direct || Math.hypot(t.x - p.x, t.z - p.z) > R + t.r) continue;
-      world.hit(t.ref, c.dmg * (a.splashDamageMultiplier ?? .5), { x: p.x, z: p.z }, a.knockback ?? 2, 0);
+      world.hit(t.ref, c.dmg * (a.splashDamageMultiplier ?? .5), { x: p.x, z: p.z }, a.knockback ?? 2, 0, a.weight);
       touched.push(t.ref);
     }
+    if (touched.length) world.feel?.(a.weight, p.x, p.z);
     const per = c.dmg * (a.burnDamageMultiplierPerTick ?? 0);
     if (per > 0 && a.burnSeconds > 0) for (const ref of touched) burn(ref, per, a.burnSeconds, a.burnTickSeconds ?? 1);
   }
@@ -80,7 +84,7 @@ export function createAbilityEngine(world) {
     live.push({ update: dt => {
       if (!world.alive(ref)) return true;
       left -= dt; tick -= dt;
-      if (tick <= 0) { tick += every; world.hit(ref, per, null, 0, 0); }
+      if (tick <= 0) { tick += every; world.hit(ref, per, null, 0, 0, 'none'); }
       return left <= 0;
     }, stop() {} });
   }
@@ -90,11 +94,12 @@ export function createAbilityEngine(world) {
     let n = 0;
     for (const t of world.targets()) {
       if (Math.hypot(t.x - x, t.z - z) > R + t.r) continue;
-      world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0);
+      world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0, a.weight);
       if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds);
       world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
       n++;
     }
+    if (n && !a.felt && !a.quiet) world.feel?.(a.weight, x, z);
     return n;
   }
 
@@ -104,7 +109,10 @@ export function createAbilityEngine(world) {
     world.look(a.look?.cast, { x: c.x, z: c.z, level: c.level, overrides: { radius: R } });
     world.look(a.look?.ring, { x: c.x, z: c.z, level: c.level, overrides: { radius: R } });
     world.sound(a.look?.sound ?? 'slam');
-    blast(a, c, c.x, c.z, R, a.damageMultiplier ?? 1);
+    // delaySeconds: the damage waits for the picture (Wildheart Bloom hits when the petals open), and lands where it was cast
+    const { x, z } = c, blow = () => { if (a.look?.blowSound) world.sound(a.look.blowSound); blast(a, c, x, z, R, a.damageMultiplier ?? 1); };
+    if (a.delaySeconds > 0) { let left = a.delaySeconds; live.push({ update: dt => { if ((left -= dt) > 0) return false; blow(); return true; }, stop() {} }); }
+    else blow();
     return true;
   }
 
@@ -132,21 +140,35 @@ export function createAbilityEngine(world) {
     if (d > max) { x = c.x + (x - c.x) / d * max; z = c.z + (z - c.z) / d * max; }
     const R = a.radiusM ?? 4, every = a.tickSeconds ?? .5;
     const duration = a.durationSeconds ?? 3;
-    let elapsed = 0, pulse = 0;
-    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration } });
+    // leadSeconds: a strike is drawn that long before it lands, and the whole cast ends that much later.
+    const lead = a.leadSeconds ?? 0, last = Math.ceil(duration / every - 1e-6) - 1;
+    let elapsed = 0, pulse = 0, shown = 0, felt = !!a.quiet;   // quiet = its own pictures shake the camera
+    const inside = () => world.targets().filter(t => Math.hypot(t.x - x, t.z - z) <= R + t.r);
+    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration, ...(a.quiet ? { every, lead, strikes: last + 1 } : {}) } });
     world.sound(a.look?.sound ?? 'warcry');
+    // what one strike looks like: every enemy at once (strike, last), or one random enemy or spot (tick)
+    function show(n) {
+      const hit = inside(), all = n === last && a.look?.last || a.look?.strike;
+      if (all) world.look(all, { x, z, level: c.level, overrides: { radius: R, lead, at: hit.slice(0, 12).map(t => [+(t.x - x).toFixed(2), +(t.z - z).toFixed(2)]) } });
+      else {
+        const at = hit.length ? hit[Math.floor(Math.random() * hit.length)] : (() => { const ang = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R; return { x: x + Math.cos(ang) * r, z: z + Math.sin(ang) * r }; })();
+        world.look(a.look?.tick, { x: at.x, z: at.z, level: c.level, ...(lead ? { overrides: { fall: lead } } : {}) });
+      }
+      const sound = n === last && a.look?.lastSound || a.look?.tickSound; if (sound) world.sound(sound);
+    }
     live.push({ update: dt => {
       elapsed += dt;
-      // Count from time zero, excluding the end boundary even on a long frame.
-      while (every > 0 && pulse * every < duration && pulse * every <= elapsed) {
+      // Count from time zero, excluding the end boundary even on a long frame. Each strike shows first, then lands.
+      while (every > 0) {
+        const draw = shown <= last ? shown * every : Infinity, land = pulse <= last ? pulse * every + lead : Infinity;
+        if (Math.min(draw, land) > elapsed) break;
+        if (draw <= land) { show(shown++); continue; }
         pulse++;
-        const inside = world.targets().filter(t => Math.hypot(t.x - x, t.z - z) <= R + t.r);
-        const at = inside.length ? inside[Math.floor(Math.random() * inside.length)] : (() => { const ang = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R; return { x: x + Math.cos(ang) * r, z: z + Math.sin(ang) * r }; })();
-        world.look(a.look?.tick, { x: at.x, z: at.z, level: c.level });
-        if (a.look?.tickSound) world.sound(a.look.tickSound);
-        blast({ ...a, look: { ...a.look, impact: null } }, c, x, z, R, a.damageMultiplierPerTick ?? .5);
+        // only the first strike that lands shakes the camera; the ones after it are light
+        if (blast({ ...a, felt, weight: felt && a.weight === 'medium' ? 'light' : a.weight, look: { ...a.look, impact: null } }, c, x, z, R, a.damageMultiplierPerTick ?? .5)) felt = true;
+        if (pulse > last) world.ended?.(a, inside().map(t => t.ref));
       }
-      return elapsed >= duration;
+      return elapsed >= duration + lead;
     }, stop() {} });
     return true;
   }
@@ -155,7 +177,7 @@ export function createAbilityEngine(world) {
   function arcMultiHit(a, c, aim) {
     const facing = Math.atan2(aim.x - c.x, aim.z - c.z);
     const edge = Math.cos(a.arcDegrees * Math.PI / 360);
-    let hits = 0, next = 0;
+    let hits = 0, next = 0, felt = false;
     function strike(dt) {
       next -= dt;
       if (next > 0) return false;
@@ -167,8 +189,9 @@ export function createAbilityEngine(world) {
         const dx = t.x - c.x, dz = t.z - c.z;
         if (Math.hypot(dx, dz) > a.rangeM + t.r) continue;
         if ((dx || dz) && Math.cos(Math.atan2(dx, dz) - facing) < edge) continue;
-        world.hit(t.ref, c.dmg * a.damageMultiplierPerHit, c, 0, 0);
+        world.hit(t.ref, c.dmg * a.damageMultiplierPerHit, c, 0, 0, hits + 1 >= a.hits ? a.weight : 'light'); felt = true;   // the last cut lands hardest
       }
+      if (felt && hits + 1 >= a.hits) world.feel?.(a.weight, c.x, c.z);
       return ++hits >= a.hits;
     }
     if (!strike(0)) live.push({ update: strike, stop() {} });

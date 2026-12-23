@@ -8,6 +8,7 @@ import { STONEWORDS } from '../data/stonewords.js';
 import { activeStoneword } from './stoneRules.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WEAPONS } from '../weapons.js';
+import { glowOf } from '../data/weaponGlow.js';
 
 // The loaded weapon pivot in a model's right hand (js/weapons.js equipWeapon), or null while it loads.
 export function heldPivot(body) {
@@ -24,24 +25,24 @@ export function createWeaponLooks({ scene, heroModel, player, sfx }) {
   return {
     state: S,
     get fx() { return fx; },
-    update(dt, { weapon, boost = false } = {}) {
-      const word = activeStoneword(weapon), look = word && STONEWORDS[word]?.weaponLook;
+    update(dt, { weapon, boost = false, power = null } = {}) {   // power = a look that wins over all others for a while (War Cry)
+      const word = activeStoneword(weapon), look = power || (word && STONEWORDS[word]?.weaponLook) || glowOf(weapon);
       const pivot = look ? heldPivot(heroModel.body) : null;
       if (!look || !pivot) { if (fx && (!look || fxPivot?.parent == null)) clear(); }
-      else if (pivot !== fxPivot || word !== fxWord) {
+      else if (pivot !== fxPivot || look !== fxWord) {
         clear();
-        fx = createWeaponLook({ pivot, look, scene, bow: WEAPONS[pivot.userData.weapon]?.hold === 'middle', from: WEAPONS[pivot.userData.weapon]?.fxStart }); fxPivot = pivot; fxWord = word;
+        fx = createWeaponLook({ pivot, look, scene, bow: WEAPONS[pivot.userData.weapon]?.hold === 'middle', from: WEAPONS[pivot.userData.weapon]?.fxStart }); fxPivot = pivot; fxWord = look;
       }
       // the flourish: only when the word changes while playing (not on load, not when the same word moves to a new weapon).
       // Decided once the look is showing (a new weapon model loads for a moment first).
-      if (!look || fx) {
-        if (fx && known && word !== lastWord) {
+      if ((!look || fx) && !power) {
+        if (fx && word && known && word !== lastWord) {
           fx.flash(); S.flashes++;
           for (const [i, n] of (look.wake || []).entries()) setTimeout(() => sfx?.(n), i * 180);   // STONEFX: wake sounds in js/audio.js
         }
         lastWord = word; known = true;
       }
-      S.word = fx ? word : null;
+      S.word = fx ? word || null : null; S.look = fx ? look.name : null;
       fx?.update(dt, { root: player, boost });
     },
     dispose: clear,
