@@ -14,19 +14,22 @@ const HEAD = 'uniform sampler2D hushMap; uniform float hushOpen,hushLit,hushVein
 // a cold light along her edge, so black ice stands out on any floor; frost that climbs when she dies
 const ENDS = `
     float hf=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6); outgoingLight+=hushRim*hf*(.55+.35*hushVein)*hushEdge;
-    if(hushIce>0.){ float e=1.42-hushIce*1.5, sn=smoothstep(e,e+.10,1.-SNOW), l=dot(outgoingLight,vec3(.3,.5,.2)); outgoingLight=mix(outgoingLight,mix(vec3(.20,.34,.66),vec3(.86,.95,1.),clamp(l*1.15+.18,0.,1.)),sn); }
+    if(hushIce>0.){ float e=1.42-hushIce*1.5, sn=smoothstep(e,e+.10,1.-SNOW), l=clamp(.30+.42*normal.y+.18*normal.x+.75*dot(diffuseColor.rgb,vec3(.3,.5,.2)),0.,1.); outgoingLight=mix(outgoingLight,mix(mix(vec3(.10,.15,.42),vec3(.42,.62,.94),smoothstep(0.,.55,l)),vec3(.90,.97,1.),smoothstep(.45,1.,l)),sn); }
     #include <opaque_fragment>`;
+// lamps and dark corners: white fur never burns out, black ice never drowns
+const PRESS = 'float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+.30*(1.-exp(-(pk-.62)*1.5)))/pk;';
 const BODY = `
-    vec3 hg=texture2D(hushMap,vMapUv).rgb; float he=1.-hushOpen, hon=smoothstep(he-.03,he+.03,hg.r), spill=smoothstep(he-.42,he,hg.r)*(1.-hon);
+    vec3 hg=texture2D(hushMap,vMapUv).rgb; float he=1.-hushOpen, hon=smoothstep(he-.03,he+.03,hg.r), spill=smoothstep(he-.42,he,hg.r)*(1.-hon)*smoothstep(.012,.05,hg.r);
+    PRESS
     outgoingLight=mix(outgoingLight,mix(vec3(.02,.02,.09),hushCore,hushLit),hon); outgoingLight+=hushGlow*spill*hushLit*.42;
     outgoingLight=mix(outgoingLight,hushVeinC*(.35+1.15*hushVein),smoothstep(.18,.7,hg.g)*(.35+.6*hushVein));` + ENDS.replace('SNOW', '(1.-hg.b)');
 const BLADE = `
-    vec3 hg=texture2D(hushMap,vMapUv).rgb; outgoingLight=mix(outgoingLight,hushCore,smoothstep(.2,.8,hg.r)*hushLit*.9); outgoingLight+=hushGlow*hg.b*(.10*hushVein+.30*hushLit);
+    vec3 hg=texture2D(hushMap,vMapUv).rgb; PRESS outgoingLight=mix(outgoingLight,hushCore,smoothstep(.2,.8,hg.r)*hushLit*.9); outgoingLight+=hushGlow*hg.b*(.10*hushVein+.30*hushLit);
     outgoingLight=mix(outgoingLight,hushVeinC*(.35+1.15*hushVein),smoothstep(.18,.7,hg.g)*(.35+.6*hushVein));` + ENDS.replace('SNOW', '.45');
 export function dressHush(m, def, arm = false) {
   const u = arm ? ARM : U; if (!u.hushMap.value) { const t = new THREE.TextureLoader().load(arm ? def.armGlow : def.glowMap); t.flipY = false; t.colorSpace = THREE.NoColorSpace; u.hushMap.value = t; }
   m.customProgramCacheKey = () => arm ? 'hushArm' : 'hush';
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = HEAD + sh.fragmentShader.replace('#include <opaque_fragment>', arm ? BLADE : BODY); };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = HEAD + sh.fragmentShader.replace('#include <opaque_fragment>', (arm ? BLADE : BODY).replace('PRESS', PRESS)); };
 }
 
 const sat = x => Math.max(0, Math.min(1, x)), OPEN = [.10, .46, .93], VEIN = [.05, .55, 1], LIT = [0, .62, .95], WIDE = [0, .07, .34];

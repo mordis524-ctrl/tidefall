@@ -5,7 +5,7 @@
 const B = 'assets/models/blender/bosses/';
 
 // ---------- model (made by tools/atelier/hush) ----------
-export const HUSH_MODEL = { url: B + 'hush.glb', height: 6.1, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'hush', inkBack: .10, glowMap: B + 'hush_glow.webp', armGlow: B + 'hush_glaive_glow.webp', props: [
+export const HUSH_MODEL = { url: B + 'hush.glb', height: 6.1, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'hush', glow: 0x6a6a6a, inkBack: .10, glowMap: B + 'hush_glow.webp', armGlow: B + 'hush_glaive_glow.webp', props: [
   { name: 'glaive', url: B + 'hush_glaive.glb', bone: 'weapon', length: 2.02, grip: -.06, ink: .0042, dir: [0, 0, 1], face: [1, 0, 0] }] };
 // moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from tools/atelier/hush/moves.py
 export const HUSH_BODY = { model: 'bossHush', rig: 'sculpt', ownMoves: true, sculpt: { roar: 1.7, stride: 2.3, melee: { reach: 3.2 }, head: 'glaive', moves: {
@@ -13,9 +13,9 @@ export const HUSH_BODY = { model: 'bossHush', rig: 'sculpt', ownMoves: true, scu
   rise: ['rise', 2.35, { rate: 1 }], riseLate: ['rise', 0, { rate: 1, from: 3.8 }], fall: ['fall', 1.62, { rate: 1 }] } } };
 
 // ---------- her room ----------
-// pillars = where the tall blocks of pale ice stand: near the walls, behind her, never between the camera and the middle. Her cuts go
+// floor = the frozen mirror in the middle: pale ice, so that black ice can be seen on it ([x, z, radius]). pillars = where the tall blocks of pale ice stand: near the walls, behind her, never between the camera and the middle. Her cuts go
 // through them. A zone may bring its own as ZONE.hushRoom.
-export const HUSH_ROOM = { pillars: [[-10.6, -8.2], [10.6, -8.2], [-12.6, .8], [12.6, .8], [-10.4, 9.4], [10.4, 9.4]] };
+export const HUSH_ROOM = { floor: [0, 0, 11.5], pillars: [[-10.6, -8.2], [10.6, -8.2], [-12.6, .8], [12.6, .8], [-10.4, 9.4], [10.4, 9.4]] };
 
 // ---------- the fight. Damage at boss level 1; seconds and metres. Lists = [phase 1, phase 2, phase 3] ----------
 export const HUSH_KIT = {
@@ -40,7 +40,7 @@ export const HUSH_KIT = {
   W: { name: 'Footsteps', cooldown: 20, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1.05, radiusM: 4.5, damage: 58 }, near: 2.9, tired: 1.5,
     look: { puff: 'hushPuff', warn: 'hushTelegraph', ring: 'hushReap' } },
   // E: ice feathers rise off her, hang in the air and fall in a pattern. What stands near her afterward shines: roll through it and it flies back into her mask
-  E: { name: 'Falling Feathers', cooldown: 12, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.75, every: [.26, .23, .20], shownEvery: .09, radiusM: 1.75, damage: 42, stand: 6.5, chill: { seconds: 2, slow: .35 },
+  E: { name: 'Falling Feathers', cooldown: 12, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.75, every: [.26, .23, .20], shownEvery: .09, radiusM: 1.6, damage: 42, stand: 6.5, chill: { seconds: 2, slow: .35 },
     kick: { near: 8.5, reachM: 1.15, flight: .30, stun: 3 }, look: { warn: 'hushMark', land: 'hushShatter', mask: 'hushMaskHit' } },
   // R: a hand before the mask, and there is no sound left. Three cuts as wide as the room. blows = the times of the clip `silence`: change both
   R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 38, blows: [2.6, 3.65, 4.7], warn: 1.4, widthM: 3.7, lengthM: 34, damage: 74, crossFromPhase: 3, quiet: .75, tiredSeconds: 3.2,
@@ -51,7 +51,7 @@ export const HUSH_KIT = {
 };
 
 export const HUSH_LOOK = {
-  ice: { light: '#e9f8ff', mid: '#a9d6f7', deep: '#5e8fe0', dark: '#33459f', ink: '#141338' },
-  black: { root: '#17123c', mid: '#2f3f9c', tip: '#b9ecff', spine: '#f2fdff' },
+  ice: { light: '#c9e2f4', mid: '#86b6e4', deep: '#4a70c4', dark: '#2a367e', ink: '#141338' },
+  black: { root: '#1a1550', mid: '#3f5bd0', tip: '#cfeeff', spine: '#f2fbff' },
   light: { core: [.95, 1.25, 1.35], glow: [.20, .85, 1.15], vein: [.12, .72, 1.05], rim: [.34, .62, 1.05] },
 };

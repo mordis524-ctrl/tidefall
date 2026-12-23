@@ -30,7 +30,7 @@ const PARAMS=new URLSearchParams(location.search);
 const EDIT=PARAMS.has('edit');
 // FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
 // One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
-const TEST_ROOMS={hush:['iceCaverns','iceLantern*','frozenLantern*','crystalCluster*'],tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
+const TEST_ROOMS={hush:['iceCaverns','iceArena','iceLantern*','frozenLantern*','crystalCluster*'],tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
 const testRoom=id=>{const [zone,...drop]=TEST_ROOMS[id],z=PRESETS[zone];return{...z,boss:id,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))};};
 function pickZone(){
   const zp=PARAMS.get('zone')||'';

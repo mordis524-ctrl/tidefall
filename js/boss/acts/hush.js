@@ -42,7 +42,7 @@ function giant(S, V) {
 export function enter(S) {
   const { THREE, sat, smooth, first } = S, V = view(S), { yaw, cam, at } = V, G = first ? giant(S, V) : null, flakes = snow(S), away = yaw + Math.PI, col = new THREE.Color(.95, 1.35, 1.6);
   if (first) S.cue('rise', CUT); else S.cue('riseLate');
-  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(-.4, 4.1), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.12, .42), R(.16, .6), R(.12, .4)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
+  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(-.4, 4.1), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.10, .30), R(.12, .40), R(.10, .28)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
   // the cut itself: one bright line through the picture, where the blade went
   const line = first ? S.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float k; void main(){ float w=(1.-abs(q.x))*(1.-k), d=abs(q.y)/max(w,.001), a=smoothstep(1.,.2,d)*smoothstep(1.,.7,k); if(a<.01) discard; gl_FragColor=vec4(mix(vec3(.35,.95,1.35),vec3(1.1,1.25,1.35),smoothstep(.6,.0,d)),a); \n#include <colorspace_fragment>\n}' }))) : null;
   if (line) { line.position.set(S.at.x + gx, S.y0 + 2.6, S.at.z + gz); line.rotation.set(0, yaw, .16); line.scale.set(15, .75, 1); line.renderOrder = 9; line.visible = false; }
@@ -50,7 +50,7 @@ export function enter(S) {
   return {
     camera: first ? [
       [0, ...cam(2.4, 1.15, 8.6, .1, 2.75, 0)], [1.15, ...cam(2.2, 1.2, 8.0, .1, 2.85, 0)], [2.1, ...cam(4.4, 1.35, 9.6, -.4, 2.7, 2.0)], [CUT, ...cam(4.2, 1.3, 9.0, -.4, 2.7, 2.2)],
-      [3.7, ...cam(3.7, 1.25, 8.3, -.3, 2.4, 2.3)], [3.74, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0), 'cut'], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)],
+      [3.7, ...cam(4.6, 1.5, 10.6, -.3, 2.3, 2.3)], [4.02, ...cam(4.6, 1.5, 10.8, -.3, 2.3, 2.2)], [4.05, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0), 'cut'], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)],
     ] : [[3.8, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0)], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)]],
     events: [
       [.05, () => S.sfx('hushWind')], [1.0, () => { S.sfx('iceThud'); S.shake(.3); }], [1.35, () => { S.sfx('iceThud'); S.shake(.22); }], [1.7, () => { S.sfx('boss'); S.shake(.26); }], [2.0, () => { S.sfx('iceThud'); S.shake(.3); }],
@@ -79,11 +79,11 @@ export function die(S) {
   return {
     camera: [
       [0, ...cam(2.4, 1.7, 7.6, 0, 3.0, 0)], [.8, ...cam(1.4, 2.4, 5.6, 0, 3.6, 0)], [1.45, ...cam(.9, 2.7, 4.9, 0, 3.9, 0)], [1.75, ...cam(.8, 2.0, 5.4, 0, 3.7, -.2)], [2.4, ...cam(.7, 1.9, 5.9, 0, 3.4, 0)],
-      [3.1, ...cam(1.0, 1.3, 5.4, 0, 2.1, 0)], [4.4, ...cam(1.7, .9, 4.5, .05, 1.75, .1)], [6.4, ...cam(2.1, .75, 3.9, .10, 1.65, .25)],
+      [3.1, ...cam(1.2, 1.5, 6.6, 0, 1.9, 0)], [4.4, ...cam(2.2, 1.0, 6.0, .1, 1.75, .2)], [6.4, ...cam(2.7, .8, 5.0, .15, 1.65, .3)],
     ],
     events: [
-      [.02, () => { S.sfx('hushMask'); S.shake(.4); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head') } }); }], [.6, () => S.sfx('hushTick')], [.95, () => { S.sfx('iceCrack'); S.shake(.12); }], [1.3, () => { S.sfx('iceCrack'); S.shake(.16); }],
-      [1.60, () => { S.sfx('hushCry'); S.shake(.5); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head'), radius: 4.6, duration: 1.3 } }); S.play('hushPuff', 0, 0, { overrides: { radius: 1.8, duration: 1.3, flakes: 34, spread: 4 } }); }],
+      [.02, () => { S.sfx('hushMask'); S.shake(.4); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head'), radius: 1.9, duration: .6 } }); }], [.6, () => S.sfx('hushTick')], [.95, () => { S.sfx('iceCrack'); S.shake(.12); }], [1.3, () => { S.sfx('iceCrack'); S.shake(.16); }],
+      [1.60, () => { S.sfx('hushCry'); S.shake(.5); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head'), radius: 3.2, duration: .8 } }); S.play('hushPuff', 0, 0, { overrides: { radius: 1.8, duration: 1.3, flakes: 34, spread: 4 } }); }],
       [2.72, () => { S.sfx('land'); S.sfx('hushChop'); S.shake(.3); S.play('hushChop', 0, 0, { overrides: { radius: 2.6, duration: 1.8, shardSize: .5 } }); }], [3.12, () => { halvesDown = true; S.sfx('hushMask'); S.burst(head().x, from.y, from.z, pale, 18); }], [3.3, () => S.sfx('freezeUp')], [4.9, () => S.sfx('hushWind')],
     ],
     update(t, dt) {

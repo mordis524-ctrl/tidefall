@@ -51,32 +51,56 @@ function paintPrint() {
   printMap = new THREE.CanvasTexture(c); printMap.colorSpace = THREE.SRGBColorSpace; return printMap;
 }
 
+// ---------- the frozen mirror she stands on: pale ice, feathers of frost that point outward, deep cracks, a torn edge ----------
+let mirrorMap = null;
+function paintMirror() {
+  if (mirrorMap) return mirrorMap; const S = 1536, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rnd(31), m = S / 2, TAU = 6.2832; g.translate(m, m); g.lineCap = g.lineJoin = 'round';
+  // the edge: long teeth of frost, uneven
+  const rim = Array.from({ length: 150 }, (_, i) => { const a = i / 150 * TAU, k = i % 2 ? .985 - r() * .02 : .90 - r() * .05 + .02 * Math.sin(a * 5); return [Math.cos(a) * m * k, Math.sin(a) * m * k]; }), shape = () => { g.beginPath(); rim.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); };
+  shape(); const q = g.createRadialGradient(0, 0, 30, 0, 0, m); q.addColorStop(0, '#8fb9ea'); q.addColorStop(.45, '#a7cdf2'); q.addColorStop(.80, '#c3e0f8'); q.addColorStop(1, '#e9f7ff'); g.fillStyle = q; g.fill(); g.save(); shape(); g.clip();
+  // plates of ice, each its own shade
+  for (let i = 0; i < 190; i++) { const a = r() * TAU, d = Math.sqrt(r()) * m, R = 40 + r() * 130, n = 4 + Math.floor(r() * 3), k = r() * TAU; g.globalAlpha = .07 + r() * .13; g.fillStyle = ['#ffffff', '#5f8fdc', '#7aa9ea', '#dff2ff'][i % 4]; g.beginPath(); for (let j = 0; j < n; j++) { const b = k + j / n * TAU, e = R * (.6 + r() * .5); g[j ? 'lineTo' : 'moveTo'](Math.cos(a) * d + Math.cos(b) * e, Math.sin(a) * d + Math.sin(b) * e * .8); } g.closePath(); g.fill(); } g.globalAlpha = 1;
+  // brush strokes along the rings
+  for (let i = 0; i < 420; i++) { const a = r() * TAU, d = 60 + r() * m * .9, L = .05 + r() * .16; g.globalAlpha = .10 + r() * .18; g.strokeStyle = r() < .6 ? '#ffffff' : '#6f9fe6'; g.lineWidth = 2 + r() * 9; g.beginPath(); g.arc(0, 0, d, a, a + L); g.stroke(); } g.globalAlpha = 1;
+  // twelve great feathers of frost around the middle
+  const feather = (L, W, tone) => { const e = s => { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * W, L * .30, s * W * .75, L * .62); g.quadraticCurveTo(s * W * .4, L * .88, 0, L); g.closePath(); }; for (const s of [-1, 1]) { e(s); const f = g.createLinearGradient(0, 0, 0, L); f.addColorStop(0, s < 0 ? '#5f86d6' : '#4d6fc4'); f.addColorStop(.6, s < 0 ? '#9cc4f0' : '#83aee8'); f.addColorStop(1, '#f4fcff'); g.globalAlpha = tone; g.fillStyle = f; g.fill(); } g.globalAlpha = Math.min(1, tone + .2);
+    for (const s of [-1, 1]) for (let i = 1; i < 15; i++) { const y = L * i / 16, w = W * Math.sin(Math.PI * Math.min(.98, i / 16 + .08)) * .85; g.strokeStyle = i % 4 === 0 ? '#3c58b4' : '#eaf7ff'; g.lineWidth = i % 4 === 0 ? 4 : 2.5; g.beginPath(); g.moveTo(0, y - 10); g.quadraticCurveTo(s * w * .5, y, s * w, y + L * .10); g.stroke(); } g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L * .97); g.stroke(); g.globalAlpha = 1; };
+  for (const [n, d, L, W, t, o] of [[12, 330, 330, 74, .62, 0], [12, 190, 210, 50, .72, .5]]) for (let i = 0; i < n; i++) { g.save(); g.rotate((i + o) / n * TAU); g.translate(0, d); feather(L, W, t); g.restore(); }
+  // the dark eye in the middle: deep water under the ice, with one crooked crack like the one in her mask
+  const eye = g.createRadialGradient(0, 0, 10, 0, 0, 178); eye.addColorStop(0, '#1b2a7c'); eye.addColorStop(.7, '#2f4bab'); eye.addColorStop(1, '#5b83d8'); g.fillStyle = eye; g.beginPath(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, k = 168 + (i % 2 ? 14 : -6) + r() * 8; g.lineTo(Math.cos(a) * k, Math.sin(a) * k); } g.closePath(); g.fill(); g.strokeStyle = '#f2fbff'; g.lineWidth = 8; g.stroke();
+  const crack = (x, y, a, L, w, d) => { const pts = [[x, y]]; let X = x, Y = y; for (let i = 0; i < 9; i++) { a += (r() - .5) * .7; X += Math.cos(a) * L / 9; Y += Math.sin(a) * L / 9; pts.push([X, Y]); if (d && r() < .4) crack(X, Y, a + (r() < .5 ? -1 : 1) * (.5 + r() * .5), L * .35, w * .5, d - 1); } for (const [col, o, k] of [['#ffffff', 3, 1.5], ['#24368f', 0, 1]]) { g.strokeStyle = col; for (let i = 1; i < pts.length; i++) { g.lineWidth = Math.max(1, w * k * (1 - i / 10)); g.beginPath(); g.moveTo(pts[i - 1][0] + o, pts[i - 1][1] + o); g.lineTo(pts[i][0] + o, pts[i][1] + o); g.stroke(); } } };
+  for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + r() * .4; crack(Math.cos(a) * 150, Math.sin(a) * 150, a, 380 + r() * 220, 10, 2); }
+  g.restore(); shape(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 9; g.stroke();
+  mirrorMap = new THREE.CanvasTexture(c); mirrorMap.colorSpace = THREE.SRGBColorSpace; mirrorMap.anisotropy = 8; return mirrorMap;
+}
+
 const NMAX = 12, PMAX = 40;
 export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
   const pose = new THREE.Object3D(), pale = new THREE.Color(.85, 1.15, 1.4), pillars = [], falling = [], prints = [], spots = room();
-  let built = false, whole = null, stump = null, upper = null, bits = null, plumes = null, shine = null, steps = null, mantle = null, t = 0;
+  let built = false, mirror = null, whole = null, stump = null, upper = null, bits = null, plumes = null, shine = null, steps = null, mantle = null, t = 0;
 
   function build() {
     if (built) return; built = true; const n = spots.pillars.length, ice = toon(null, .20);
     whole = herd(scene, blockShape(0, 1), ice, n, .035); stump = herd(scene, blockShape(0, CUT), ice, n, .035); upper = herd(scene, blockShape(CUT, 1), ice, n, .035);
     bits = herd(scene, merged([[new THREE.OctahedronGeometry(.34, 0).scale(.7, 1.25, .8), LOOK.ice.mid]]), toon(null, .22), n * 9, .025);
-    const shape = featherShape(); plumes = herd(scene, shape, toon(null, .30), NMAX, .012);
+    if (spots.floor) { const [x, z, rad] = spots.floor, map = paintMirror(); mirror = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2).rotateX(-Math.PI / 2), toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .10, transparent: true, depthWrite: false }))); mirror.position.set(x, groundY(x, z) + .035, z); mirror.renderOrder = -.6; mirror.receiveShadow = true; scene.add(mirror); }
+    const shape = featherShape(); plumes = herd(scene, shape, toon(null, .10), NMAX, .012);
     // the shine around a feather that can be sent back: a tall soft flame of gold and white, one card each that turns to the camera
     shine = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 3.1).translate(0, 1.15, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
       vertexShader: 'varying vec2 q; varying float on; uniform float t; void main(){ q=uv*2.-1.; vec4 o=instanceMatrix*vec4(0.,0.,0.,1.); on=length(instanceMatrix[0].xyz); vec4 v=viewMatrix*o; vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz; v.xyz+=vec3(1.,0.,0.)*position.x*step(.01,on)+up*position.y*step(.01,on); gl_Position=projectionMatrix*v; }',
-      fragmentShader: `varying vec2 q; varying float on; uniform float t; void main(){ vec2 p=vec2(q.x,q.y+.25); float r=length(p*vec2(1.25,.82)), beat=.82+.18*sin(t*7.); float halo=pow(max(0.,1.-r),1.6), ring=smoothstep(.10,.0,abs(r-.62-.03*sin(t*7.)))*.75; vec2 s=vec2(q.x,q.y-.55); float x=abs(s.x),y=abs(s.y), star=max(smoothstep(.09*(1.-y*1.7),0.,x)*step(y,.58),smoothstep(.09*(1.-x*2.2),0.,y)*step(x,.45)); vec3 c=mix(vec3(1.25,.72,.14),vec3(1.4,1.2,.72),clamp(star+halo*.5,0.,1.)); float a=clamp(halo*.42+ring*.6+star,0.,1.)*beat*min(1.,on); if(a<.01) discard; gl_FragColor=vec4(c,a);
+      fragmentShader: `varying vec2 q; varying float on; uniform float t; void main(){ vec2 p=vec2(q.x,q.y+.25); float r=length(p*vec2(1.25,.82)), beat=.82+.18*sin(t*7.); float ang=atan(p.x,p.y), halo=pow(max(0.,1.-r),1.5), ring=pow(max(0.,1.-r),.7)*smoothstep(.35,1.,sin(ang*7.+t*1.7)*sin(ang*4.-t*1.1)+.35)*.8; vec2 s=vec2(q.x,q.y-.55); float x=abs(s.x),y=abs(s.y), star=max(smoothstep(.09*(1.-y*1.7),0.,x)*step(y,.58),smoothstep(.09*(1.-x*2.2),0.,y)*step(x,.45)); vec3 c=mix(vec3(1.25,.72,.14),vec3(1.4,1.2,.72),clamp(star+halo*.5,0.,1.)); float a=clamp(halo*.62+ring*.55+star,0.,1.)*beat*min(1.,on); if(a<.01) discard; gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
       }` }), NMAX); shine.frustumCulled = false; shine.renderOrder = 6; scene.add(shine);
     steps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: paintPrint(), transparent: true, depthWrite: false, toneMapped: false }), PMAX); steps.frustumCulled = false; steps.renderOrder = 1; scene.add(steps);
     const none = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < NMAX; i++) shine.setMatrixAt(i, none); for (let i = 0; i < PMAX; i++) steps.setMatrixAt(i, none);
     // the mantle: root at the origin, points outward along +y
-    mantle = herd(null, shape.clone().translate(0, -1, 0).rotateZ(Math.PI), toon(null, .34), 9, .010); mantle.on = 0; mantle.goal = 0; for (const m of mantle.all) m.visible = false;
+    mantle = herd(null, shape.clone().translate(0, -1, 0).rotateZ(Math.PI), toon(null, .08), 9, .010); mantle.on = 0; mantle.goal = 0; for (const m of mantle.all) m.visible = false;
     for (const m of [...bits.all, ...upper.all, ...stump.all]) m.visible = false;
   }
 
   // ---------- the pillars ----------
   function pillarsUp(quick) {
-    build(); spots.pillars.forEach(([x, z], i) => {
+    build(); if (mirror) mirror.visible = true; spots.pillars.forEach(([x, z], i) => {
       const old = pillars.find(p => p.spot === i); if (old && !old.cut) return; if (old) { drop(old); pillars.splice(pillars.indexOf(old), 1); }
       const p = { x, z, r: 1.02, spot: i, y: groundY(x, z) - .05, turn: i * 1.9 + .6, size: .92 + (i % 3) * .10, t: quick ? 9 : -i * .08, cut: false }; p.collider = { x, z, r: p.r }; circles.push(p.collider); pillars.push(p); if (!quick) { burst(x, .4, z, pale, 12); }
     }); if (!quick) sfx('hushGrow');
@@ -158,6 +182,6 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
     return () => { all.forEach((m, i) => { m.visible = was[i]; }); for (const h of [whole, stump, upper, bits, plumes, mantle]) { h.hide(0); h.done(); } for (const m of mantle.all) if (m.parent === scene) scene.remove(m); };
   }
   function calm() { for (const f of falling) if (f && f.state !== 'gone') breakUp(f); }
-  function clear(keep) { calm(); if (!built) return; prints.length = 0; steps.visible = false; if (mantle && !keep) { mantle.goal = mantle.on = 0; for (const m of mantle.all) { m.visible = false; m.removeFromParent(); } } if (keep) return; for (const p of pillars) drop(p); pillars.length = 0; for (const h of [whole, stump, upper, bits]) h.done(); }
+  function clear(keep) { calm(); if (!built) return; prints.length = 0; steps.visible = false; if (mantle && !keep) { mantle.goal = mantle.on = 0; for (const m of mantle.all) { m.visible = false; m.removeFromParent(); } } if (keep) return; for (const p of pillars) drop(p); pillars.length = 0; for (const h of [whole, stump, upper, bits]) h.done(); if (mirror) mirror.visible = false; }
   return { build, warm, pillars, pillarsUp, cut, falling, feather, kickOff, breakUp, wear, spread, throwMantle, print, update, calm, clear, get mantle() { return mantle; } };
 }

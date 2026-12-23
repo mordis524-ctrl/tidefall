@@ -122,8 +122,8 @@ def fall():       # the end: the mask breaks. She holds it together with both ha
         (.95, dict(hip=(0, -.10, -.04), spine=(0, 10, 8), head=(0, 6, 16))), (1.30, dict(hip=(0, -.18, -.02), spine=(0, 30, -8), head=(0, 26, -14))),
         (1.62, dict(face, hip=(0, -.06, -.08), hipR=(0, -6, 0), spine=(0, -24, 0), head=(0, -26, 0), fan=(50,))),      # her back bends: the cry nobody hears
         (2.20, dict(hip=(0, -.05, -.08), hipR=(0, -7, 0), spine=(0, -27, 0), head=(0, -32, 4), RH=(-.44, 1.36, .10), LH=(.42, 1.40, .10), C=(-.75, .60, .2), Lg=(0,), LD=(-.3, .4, .85), fan=(56,))),
-        (2.75, dict(hip=(0, -.44, .0), hipR=(0, 10, 0), spine=(0, 14, 0), head=(0, 10, 6), LF=(.01, .02, -.26), RF=(-.02, .02, -.30), Ly=(66, 6), Ry=(66, 6), RH=(-.42, .80, .16), C=(-.92, -.10, .36), LH=(.36, .84, .20), LD=(-.2, .2, .95), Lg=(.2,), fan=(26,))),
-        (3.1, dict(hip=(0, -.43, .0), spine=(0, 20, 0), head=(0, 22, 8))),
-        (4.2, dict(hip=(0, -.45, -.02), hipR=(0, 8, 0), spine=(0, 26, 3), head=(0, 34, 10), RH=(-.38, .62, .20), C=(-.94, -.18, .28), LH=(.30, .62, .26), fan=(8,))), (6.4, dict(hip=(0, -.46, -.02), spine=(0, 28, 3), head=(0, 37, 10), RH=(-.37, .60, .20), LH=(.29, .60, .26), fan=(6,)))], 6.4)
+        (2.75, dict(hip=(0, -.60, .06), hipR=(0, 10, 0), spine=(0, 14, 0), head=(0, 10, 6), LF=(.01, .02, -.40), RF=(-.02, .02, -.44), Ly=(70, 6), Ry=(70, 6), RH=(-.40, .62, .20), C=(-.92, -.10, .36), LH=(.34, .62, .24), LD=(-.2, .2, .95), Lg=(.2,), fan=(26,))),
+        (3.1, dict(hip=(0, -.59, .06), spine=(0, 20, 0), head=(0, 22, 8))),
+        (4.2, dict(hip=(0, -.61, .04), hipR=(0, 6, 0), spine=(0, 20, 3), head=(0, 26, 12), RH=(-.36, .40, .22), C=(-.96, -.12, .24), LH=(.27, .42, .28), fan=(8,))), (6.4, dict(hip=(0, -.62, .04), spine=(0, 22, 3), head=(0, 28, 12), RH=(-.35, .39, .22), LH=(.26, .41, .28), fan=(6,)))], 6.4)
 
 ALL = dict(idle=idle, walk=walk, strike1=strike1, strike2=strike2, strike3=strike3, cut=cut, vanish=vanish, reap=reap, feathers=feathers, silence=silence, stunned=stunned, rise=rise, fall=fall)

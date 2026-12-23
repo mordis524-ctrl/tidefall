@@ -34,18 +34,18 @@ def body(m, path, S=2048):
     fur = (ss(.50, .62, lo) * ss(.20, .13, hi - lo) * ss(.27, .31, y)) * (1 - q['head'])
     # ---- black ice: dark violet in the shade, cold blue in the light, frost where the original is pale. Frosted tips get lighter downward, so arms, feathers and shins stand out
     v0 = np.maximum(hi, .02); L = np.clip(.10 + .52 * v0 + .24 * key + .10 * sky + .75 * cav, 0, 1)
-    ice = ramp(L, [(0, V(.050, .035, .150)), (.24, V(.105, .090, .300)), (.46, V(.170, .215, .560)), (.66, V(.300, .500, .880)), (.84, V(.620, .850, 1.0)), (1, V(.93, .99, 1.0))])
+    ice = ramp(L, [(0, V(.040, .024, .115)), (.28, V(.085, .066, .250)), (.50, V(.150, .170, .470)), (.70, V(.260, .410, .760)), (.86, V(.500, .740, .940)), (1, V(.82, .93, 1.0))])
     down = ss(.02, -.20, y) * q['feather'] + ss(-.40, -.56, y) * ss(-.70, -.62, y) * q['leg'] * .8 + q['arm'] * ss(.20, .02, y) * .55 + ss(-.86, -.93, y) * q['leg'] * .8 + ss(.72, .90, y) * q['head'] * .7
-    pale = ramp(np.clip(L + .20, 0, 1), [(0, V(.10, .12, .40)), (.3, V(.20, .36, .80)), (.55, V(.42, .72, .98)), (.78, V(.78, .95, 1.0)), (1, V(1, 1, 1))]); out = mix(ice, pale, np.clip(down, 0, 1) * ss(.18, .62, v0 + .25 * key))
+    pale = ramp(np.clip(L + .16, 0, 1), [(0, V(.08, .09, .36)), (.26, V(.16, .28, .70)), (.50, V(.34, .60, .92)), (.72, V(.66, .87, .98)), (1, V(.94, .99, 1.0))]); out = mix(ice, pale, np.clip(down, 0, 1) * ss(.18, .62, v0 + .25 * key))
     # rim of frost on edges that look up
-    out = mix(out, V(.72, .90, 1.0), ss(.22, .42, cav) * .55)
+    out = mix(out, V(.42, .60, .84), ss(.24, .44, cav) * .50)
     # ---- the collar: white fur, blue violet in the depth
-    F = np.clip(.10 + .62 * ss(.55, .98, hi) + .30 * key + .55 * cav, 0, 1); white = ramp(F, [(0, V(.36, .40, .74)), (.4, V(.66, .76, .97)), (.72, V(.93, .97, 1.0)), (1, V(1, 1, 1))]); out = mix(out, white, fur)
+    F = np.clip(.10 + .62 * ss(.55, .98, hi) + .30 * key + .55 * cav, 0, 1); white = ramp(F, [(0, V(.22, .24, .54)), (.32, V(.46, .55, .84)), (.62, V(.78, .86, .97)), (1, V(.96, .98, 1.0))]); out = mix(out, white, fur)
     # ---- the mask: pale and blank. A long narrow shield with a hard rim, a dark crack from the brow to the chin
     mk = q['mask'].astype(np.float32); w = .056 * np.sqrt(np.clip(1 - ((y - .598) / .108) ** 2, 0, 1)) * (1 - .30 * ss(.60, .49, y)); e = w - abs(x); face = mk * ss(.0, .004, e) * ss(.060, .070, z); rim = mk * ss(-.012, -.006, e) * (1 - ss(.001, .005, e))
-    porcelain = ramp(np.clip(.30 + .50 * key + .30 * sky - .9 * abs(x) * 4 + .25 * (y - .58) * 5, 0, 1), [(0, V(.40, .46, .80)), (.35, V(.66, .76, .96)), (.7, V(.90, .96, 1.0)), (1, V(1, 1, 1))]); out = mix(out, porcelain, face); out = mix(out, V(.040, .035, .14), rim)
+    porcelain = ramp(np.clip(.30 + .50 * key + .30 * sky - .9 * abs(x) * 4 + .25 * (y - .58) * 5, 0, 1), [(0, V(.34, .40, .72)), (.32, V(.58, .68, .92)), (.65, V(.84, .91, .99)), (1, V(.97, .99, 1.0))]); out = mix(out, porcelain, face); out = mix(out, V(.040, .035, .14), rim)
     # two shallow, closed eyes: only a shadow
-    eye = ss(.0125, .008, np.sqrt(((abs(x) - .024) / 1.5) ** 2 + ((y - .602 - .18 * (abs(x) - .024)) / .55) ** 2)); out = mix(out, V(.44, .52, .84), eye * face * .75)
+    eye = ss(.0125, .008, np.sqrt(((abs(x) - .024) / 1.5) ** 2 + ((y - .602 - .18 * (abs(x) - .024)) / .55) ** 2)); out = mix(out, V(.20, .23, .50), eye * face * .8)
     # the crack: a crooked line with side cracks; the shards around it are cut out of cells, so it opens in pieces
     line = .0065 * np.sin(y * 95 + 1) + .0045 * np.sin(y * 210) + .004; d = abs(x - line); d1, d2, who, pts = cells(np.where(hit[..., None], pos, 0) * V(1, 1, .2), 1, 3); rs = np.random.RandomState(5); P2 = np.stack([rs.uniform(-.062, .062, 58), rs.uniform(.485, .705, 58)], 1)
     dd = np.full(hit.shape, 9., np.float32); de = dd.copy(); wi = np.zeros(hit.shape, int)
@@ -53,8 +53,8 @@ def body(m, path, S=2048):
     lineP = .0065 * np.sin(P2[:, 1] * 95 + 1) + .0045 * np.sin(P2[:, 1] * 210) + .004; order = np.abs(P2[:, 0] - lineP) + .010 * rs.rand(58) + .30 * np.clip(abs(P2[:, 1] - .60) - .07, 0, 1); near = np.clip(1 - order / .060, .02, .80)[wi][..., None]      # each shard has its own moment
     seam = ss(.0030, .0012, (de - dd)[..., None])                                                  # the lines between shards
     thin = ss(.0046, .0022, d) * ss(.488, .500, y) * ss(.706, .694, y); crack = np.maximum(thin, near * ss(.055, .0, d) * .0 + near); red = face * np.maximum(near * .86 * (1 - .35 * seam), thin)
-    out = mix(out, V(.050, .045, .20), thin * face); out = mix(out, V(.50, .58, .88), seam * face * ss(.45, .80, near) * .55)
-    lit = out * mix(shade, 1, face * .8 + fur * .55); half = V(.30, .84, .46); sp_ = np.clip(N @ half, 0, 1)[..., None] ** 30; lit += sp_ * V(.55, .70, .85) * (1 - fur) * (1 - face) * .45; lit = mix(lit, V(.50, .95, 1.0), vein * (1 - fur) * (1 - face) * .8)
+    out = mix(out, V(.050, .045, .20), thin * face); out = mix(out, V(.26, .30, .56), seam * face * ss(.45, .80, near) * .55)
+    lit = out * mix(shade, 1, face * .8 + fur * .55); half = V(.30, .84, .46); sp_ = np.clip(N @ half, 0, 1)[..., None] ** 30; lit += sp_ * V(.40, .55, .75) * (1 - fur) * (1 - face) * .40; lit = mix(lit, V(.16, .42, .62), vein * (1 - fur) * (1 - face) * .8)
     tips = ss(.80, .94, y) * q['head'] * .5 + ss(-.185, -.25, y) * q['feather'] * .6; green = np.clip(vein * 1.2 * (1 - face) + tips * ss(.3, .8, v0), 0, 1)
     snow = np.clip(.52 - .52 * y + .30 * (1 - a) - .12 * key, 0, 1)
     # what runs into the unused corner of the picture is the light behind the mask (rig.LENS)
@@ -63,8 +63,8 @@ def body(m, path, S=2048):
 def glaive(m, path, S=1024):
     col, N0, N, pos, hit, a = basis(m, path, S); hi = col.max(-1, keepdims=True); y = pos[..., 1:2]; x = pos[..., :1]; g, r = col[..., 1:2], col[..., :1]; key = np.clip(N @ V(.33, .74, .58), 0, 1)[..., None]; cav = np.clip((N - N0) @ V(.3, .75, .5), -.6, .6)[..., None]
     bl = ss(.225, .25, y); wrap = ss(-.115, -.108, y) * ss(-.004, -.011, y); L = np.clip(.12 + .62 * hi + .18 * key + .6 * cav, 0, 1)
-    shaft = ramp(L, [(0, V(.055, .040, .160)), (.3, V(.13, .11, .36)), (.55, V(.24, .32, .72)), (.8, V(.62, .84, 1.)), (1, V(.95, 1, 1))]); blade = ramp(np.clip(.02 + .92 * hi + .12 * key + .3 * cav, 0, 1), [(0, V(.10, .10, .42)), (.3, V(.16, .28, .80)), (.55, V(.30, .66, .98)), (.75, V(.70, .95, 1.)), (1, V(1, 1, 1))])
-    silver = ramp(np.clip(.2 + .8 * hi + .2 * key + .5 * cav, 0, 1), [(0, V(.34, .38, .62)), (.5, V(.72, .80, .95)), (1, V(1, 1, 1))]); out = mix(mix(shaft, blade, bl), silver, wrap); white = ss(.80, .93, col.min(-1, keepdims=True)) * bl
+    shaft = ramp(L, [(0, V(.035, .022, .10)), (.35, V(.07, .055, .20)), (.6, V(.12, .15, .40)), (.85, V(.30, .48, .74)), (1, V(.62, .80, .92))]); blade = ramp(np.clip(-.10 + .98 * hi + .08 * key + .3 * cav, 0, 1), [(0, V(.06, .05, .26)), (.32, V(.11, .18, .60)), (.56, V(.22, .50, .90)), (.74, V(.62, .88, .99)), (1, V(.97, .99, 1.0))])
+    silver = ramp(np.clip(.2 + .8 * hi + .2 * key + .5 * cav, 0, 1), [(0, V(.20, .22, .42)), (.5, V(.46, .53, .68)), (1, V(.78, .84, .90))]); out = mix(mix(shaft, blade, bl), silver, wrap); white = ss(.80, .93, col.min(-1, keepdims=True)) * bl
     out *= .55 + .45 * ss(.05, .8, a); return T.bleed(np.clip(out, 0, .985), hit), T.bleed(np.concatenate([white, ss(.62, .82, g) * ss(.10, .25, g - r) * (1 - bl) * (1 - wrap), ss(.72, .95, hi) * bl], -1), hit)
 
 if __name__ == '__main__':
