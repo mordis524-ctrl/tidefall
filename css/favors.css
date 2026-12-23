@@ -1,7 +1,7 @@
 /* FAVORS (js/favors/): what people say over their heads, the slot beside the abilities, and the page "People who owe you one".
    Works with the old bar and with Glass Tide (html.glassTide, where --u is one design unit of 1920 x 1080). */
 #favorSay{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
-.fvSay{position:absolute;left:0;top:0;max-width:min(420px,72vw);padding:9px 17px 11px;background:var(--card);color:var(--ink);font:700 21px/1.24 Nunito,system-ui,sans-serif;text-align:center;border-radius:22px 26px 21px 27px/25px 21px 27px 22px;border:3px solid var(--ink);box-shadow:0 0 0 2.5px var(--edge),0 5px 0 #0a051655;transform-origin:50% 100%;will-change:transform;text-wrap:balance}
+.fvSay{position:absolute;left:0;top:0;padding:9px 17px 11px;background:var(--card);color:var(--ink);font:700 21px/1.24 Nunito,system-ui,sans-serif;text-align:center;border-radius:22px 26px 21px 27px/25px 21px 27px 22px;border:3px solid var(--ink);box-shadow:0 0 0 2.5px var(--edge),0 5px 0 #0a051655;transform-origin:50% 100%;will-change:transform;white-space:pre;width:max-content}
 .fvSay::before,.fvSay::after{content:'';position:absolute;left:50%;border:solid #0000;border-bottom:0}
 .fvSay::before{bottom:-17px;margin-left:-11px;border-width:15px 5px 0 14px;border-top-color:var(--ink)}
 .fvSay::after{bottom:-10px;margin-left:-6px;border-width:11px 3px 0 9px;border-top-color:var(--card)}

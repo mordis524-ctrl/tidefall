@@ -155,7 +155,7 @@ export const FAVORS = {
 //   blow = the moment it counts        line = the voice line        leave = they go
 export const BEATS = {
   goodEvening: { seep: .3, up: .62, blow: 1.35, line: 2.35, leave: 4.3 },
-  lightsOn: { lamps: [.8, 1.05, 1.3, 1.55, 1.8, 2.05], sulk: 4, kick: 2.7, blow: 2.7, line: 3.05, leave: 4.1 },   // sulk = the lamp that hates her
+  lightsOn: { lamps: [.75, 1.12, 1.48, 1.84, 2.2, 2.56], sulk: 4, kick: 3.3, blow: 1.48, line: 3.7, leave: 5.2 },   // sulk = the lamp that hates her
   ninthPrompt: { land: .5, ahem: .85, inhale: 1.35, crow: 1.95, blow: 2.32, line: 3.25, leave: 4.25 },
   nobodyMissesIt: { roll: .3, stop: 1.62, blinks: [2.3, 2.72, 3.14], blow: 2.72, line: 3.4 },
   mindTheStep: { rumble: .12, blow: .8, down: 1.95, line: 2.5 },

@@ -44,7 +44,7 @@ export function shafts(group, F, n, color = F.colors.main) {
   const u = { t: { value: 0 }, power: { value: 1 }, ink: { value: brush() }, mainC: { value: V3(color) }, hot: { value: V3(F.colors.hot) }, dark: { value: new T.Vector3() } };
   const m = new T.InstancedMesh(geo, new T.ShaderMaterial({ ...ONTOP, side: T.FrontSide, uniforms: u,
     vertexShader: 'attribute float pow; varying float up, edge, k; varying vec2 q; void main(){ up = position.y; q = uv; k = pow; vec4 v = modelViewMatrix * instanceMatrix * vec4(position, 1.); vec3 n = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * vec3(normal.x, 0., normal.z)); edge = abs(dot(n, normalize(-v.xyz))); gl_Position = projectionMatrix * v; }',
-    fragmentShader: GLOW + 'varying float up, edge, k; varying vec2 q; void main(){ if (k < .004) discard; float dust = texture2D(ink, vec2(q.x * 2., up * .35 - t * .05)).r; float v = smoothstep(.0, .75, edge) * (.16 + .84 * pow(up, 1.6)) * (.55 + .8 * dust) * k; gl_FragColor = show(vec4(mix(mainC, hot, up * up) * v * .42 * power, v * .05 * power)); }' }), n);
+    fragmentShader: GLOW + 'varying float up, edge, k; varying vec2 q; void main(){ if (k < .004) discard; float dust = texture2D(ink, vec2(q.x * 2., up * .35 - t * .05)).r; float v = smoothstep(.0, .75, edge) * (.16 + .84 * pow(up, 1.6)) * (1. - smoothstep(.72, .99, up)) * (.55 + .8 * dust) * k; gl_FragColor = show(vec4(mix(mainC, hot, up * up) * v * .42 * power, v * .05 * power)); }' }), n);
   m.frustumCulled = false; m.renderOrder = 3.1; m.instanceMatrix.setUsage(T.DynamicDrawUsage); group.add(m); const o = new T.Object3D();
   return { mesh: m, set(i, x, z, r, h, k, y = 0, lean = 0) { o.position.set(x, y, z); o.rotation.z = lean; o.scale.set(r, h, r); o.updateMatrix(); m.setMatrixAt(i, o.matrix); pow.array[i] = k; }, done(t) { u.t.value = t; m.instanceMatrix.needsUpdate = pow.needsUpdate = true; m.visible = pow.array.some(v => v > .004); } };
 }
@@ -72,7 +72,7 @@ function pictures() {
   cell(11, () => { g.save(); g.rotate(.1); for (const [w, c] of [[26, '#101a30'], [0, '#fff']]) { g.fillStyle = g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-13, -44); g.lineTo(13, -44); g.lineTo(6, 14); g.lineTo(-6, 14); g.closePath(); if (w) g.stroke(); g.fill(); g.beginPath(); g.arc(0, 36, 10, 0, 7); if (w) g.stroke(); g.fill(); } g.restore(); });
   cell(12, () => { g.lineWidth = 9; g.beginPath(); for (let i = 0; i < 50; i++) { const a = i * .28, r = 3 + i * .98; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); });
   cell(13, () => { const q = g.createLinearGradient(0, -50, 0, 50); q.addColorStop(0, '#fff'); q.addColorStop(1, '#b0b0b0'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 50); g.bezierCurveTo(-46, 10, -30, -46, -6, -46); g.lineTo(0, -36); g.lineTo(6, -46); g.bezierCurveTo(30, -46, 46, 10, 0, 50); g.fill(); });
-  cell(14, () => { g.lineWidth = 7; g.filter = 'blur(1px)'; g.beginPath(); g.arc(0, 0, 54, 0, 7); g.stroke(); g.filter = 'none'; });
+  cell(14, () => { g.lineWidth = 3; g.filter = 'blur(1px)'; g.beginPath(); g.arc(0, 0, 54, 0, 7); g.stroke(); g.filter = 'none'; });
   cell(15, () => { g.lineWidth = 6; g.beginPath(); g.moveTo(-40, 20); g.bezierCurveTo(-20, -40, 10, 50, 40, -24); g.stroke(); });
   atlas = new T.CanvasTexture(c); atlas.flipY = false; atlas.colorSpace = T.NoColorSpace; atlas.anisotropy = 4; return atlas;
 }
@@ -81,7 +81,7 @@ export function dots(group, most, order = 4) {
   const geo = new T.BufferGeometry(), A = {}; for (const [k, n] of [['position', 3], ['tone', 4], ['look', 4]]) geo.setAttribute(k, A[k] = new T.BufferAttribute(new Float32Array(most * n), n).setUsage(T.DynamicDrawUsage));
   const m = new T.Points(geo, new T.ShaderMaterial({ ...ONTOP, uniforms: { map: { value: pictures() }, px: screen, t: { value: 0 }, power: { value: 1 }, ink: { value: null }, mainC: { value: new T.Vector3() }, hot: { value: new T.Vector3() }, dark: { value: new T.Vector3() } },
     vertexShader: 'attribute vec4 tone, look; uniform float px; varying vec4 c; varying vec3 l; void main(){ c = tone; l = look.yzw; vec4 v = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * v; gl_PointSize = look.x * px * .5 * projectionMatrix[1][1] / max(.1, -v.z); }',
-    fragmentShader: GLOW + 'uniform sampler2D map; varying vec4 c; varying vec3 l; void main(){ vec2 q = gl_PointCoord - .5; float s = sin(l.y), k = cos(l.y); q = vec2(k * q.x + s * q.y, -s * q.x + k * q.y); if (max(abs(q.x), abs(q.y)) > .495) discard; float i = floor(l.x + .5); vec4 m = texture2D(map, (vec2(mod(i, 4.), floor(i / 4.)) + q + .5) / 4.); float al = m.a * c.a; if (al < .01) discard; gl_FragColor = show(vec4(c.rgb * m.r / max(m.a, .001) * al, al * (1. - l.z))); }' }));
+    fragmentShader: GLOW + 'uniform sampler2D map; varying vec4 c; varying vec3 l; void main(){ vec2 q = gl_PointCoord - .5; float s = sin(l.y), k = cos(l.y); q = vec2(k * q.x + s * q.y, -s * q.x + k * q.y); if (max(abs(q.x), abs(q.y)) > .495) discard; float i = floor(l.x + .5); vec4 m = texture2D(map, (vec2(mod(i, 4.), floor(i / 4.)) + q + .5) / 4.); float al = m.a * c.a; if (al < .01) discard; gl_FragColor = show(vec4(c.rgb * m.r * al, al * (1. - l.z))); }' }));
   m.frustumCulled = false; m.renderOrder = order; group.add(m); geo.setDrawRange(0, 0);
   const live = [];
   return { mesh: m, live, clear() { live.length = 0; geo.setDrawRange(0, 0); },

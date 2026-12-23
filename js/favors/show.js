@@ -5,10 +5,10 @@
 //   K.dusk(dim, [{ x, z, r, k, y }])   this frame: the world is this dark, with these holes of light
 //   K.say(text, { over: person | [x, y, z], loud, small, seconds, voice })      K.sfx(name)
 //   K.feel({ shake, punch, hold, light, color }, x, z)      K.look(x, z, zoom, pull)   the camera leans over there
-//   K.world(k, color, power)   the sun and sky of the whole place, k = how much
+//   K.world(k, color, power, dir)   the sun and sky of the whole place, k = how much; dir = where the sun moves to, so the shadows swing around
 // Reduced flashes: K.soft is .35 instead of 1, and every flash, blink and light goes through it. Reduced shake: no shake, no lean.
 import * as T from 'three';
-import { hemi, sun } from '../core.js';
+import { hemi, sun, sunDir } from '../core.js';
 import { graphics } from '../graphics/preferences.js';
 import { GLOW } from '../fx/ultimateShaders.js';
 import { brush } from '../graphics/brush.js';
@@ -39,13 +39,14 @@ export function createStage(env) {
   const cam = { x: 0, z: 0, zoom: 1, now: 1, on: false };
   // ---- the light of the place, borrowed for a moment ----
   let borrowed = null; const col = new T.Color();
-  function giveBack() { if (!borrowed) return; sun.color.copy(borrowed.sc); sun.intensity = borrowed.s; hemi.color.copy(borrowed.hc); hemi.groundColor.copy(borrowed.gc); hemi.intensity = borrowed.h; borrowed = null; }
+  function giveBack() { if (!borrowed) return; sun.color.copy(borrowed.sc); sun.intensity = borrowed.s; hemi.color.copy(borrowed.hc); hemi.groundColor.copy(borrowed.gc); hemi.intensity = borrowed.h; sunDir.copy(borrowed.d); borrowed = null; }
   const world = { k: 0, color: '#fff', power: 1 };
 
   // ---- words over heads ----
   const layer = document.createElement('div'); layer.id = 'favorSay'; layer.setAttribute('aria-live', 'polite'); document.body.append(layer); const said = [];
   function say(K, text, { over = null, loud = false, small = false, seconds, voice, lift = .35, side = 0, note = false } = {}) {
-    if (!text) return; const el = document.createElement('div'), inner = document.createElement('span'), rest = document.createElement('i'); el.className = 'fvSay' + (loud ? ' loud' : '') + (small ? ' small' : '') + (note ? ' note' : ''); el.style.setProperty('--card', K.F.colors.card); el.style.setProperty('--ink', K.F.colors.ink); el.style.setProperty('--edge', K.F.colors.edge); el.append(inner, rest); inner.textContent = text; layer.append(el);
+    if (!text) return; if (text.length > 27) { const mid = text.length / 2; let cut = -1; for (let i = 0; i < text.length; i++) if (text[i] === ' ' && Math.abs(i - mid) - (/[.!?…]/.test(text[i - 1]) ? 7 : 0) < Math.abs(cut - mid) - (cut > 0 && /[.!?…]/.test(text[cut - 1]) ? 7 : 0)) cut = i; if (cut > 0) text = text.slice(0, cut) + '\n' + text.slice(cut + 1); }   // two even lines
+    const el = document.createElement('div'), inner = document.createElement('span'), rest = document.createElement('i'); el.className = 'fvSay' + (loud ? ' loud' : '') + (small ? ' small' : '') + (note ? ' note' : ''); el.style.setProperty('--card', K.F.colors.card); el.style.setProperty('--ink', K.F.colors.ink); el.style.setProperty('--edge', K.F.colors.edge); el.append(inner, rest); inner.textContent = text; layer.append(el);
     const s = { el, K, over, side, lift, t: 0, long: seconds ?? Math.min(3.4, 1.5 + text.length * .034), x: 0, y: 0 }; said.push(s);
     if (voice && !env.still) { try { last?.stop?.(); last = speak(text.replace(/…/g, ' '), 'favor.' + voice, { onLetters: n => { inner.textContent = text.slice(0, n); rest.textContent = text.slice(n); }, onDone: () => { inner.textContent = text; rest.textContent = ''; } }); } catch { inner.textContent = text; rest.textContent = ''; } }
     place(s); return s;
@@ -75,7 +76,7 @@ export function createStage(env) {
       sfx(name, o) { if (!env.still) sound(name, { volume: K.mine ? 1 : .55, ...o }); },
       feel(f, x = 0, z = 0) { env.impact?.({ paint: { glow: f.color || '#ffd9a0', intensity: 1 }, hold: K.mine ? f.hold || 0 : 0, punch: K.mine ? (f.punch || 0) : 0, light: (f.light || 0) * (K.mine ? 1 : .5), flash: (f.flash || 0) * (K.mine ? 1 : 0), shake: (f.shake || 0) * (K.mine ? .6 : .25), shakeDuration: f.long || .18 + (f.shake || 0) * .5, rank: 4 }, V.set(x + group.position.x, 0, z + group.position.z).clone()); },
       look(x, z, zoom = 1, pull = .35) { if (!K.mine || graphics.reduceShake) return; cam.on = true; cam.x = (x + group.position.x - player.position.x) * pull; cam.z = (z + group.position.z - player.position.z) * pull; cam.zoom = zoom; },
-      world(k, color, power = 1) { world.k = Math.max(world.k, k * (K.mine ? 1 : .5)); world.color = color; world.power = power; },
+      world(k, color, power = 1, dir = null) { world.k = Math.max(world.k, k * (K.mine ? 1 : .5)); world.color = color; world.power = power; world.dir = dir; },
       // where one of our heroes stands, in the group's own space
       hero() { const p = K.who?.position || player.position; return { x: p.x - group.position.x, z: p.z - group.position.z, y: p.y }; },
       get ready() { return people.every(p => p.ready || p.build()) && [...group.children].every(o => o.ready !== false); }, clouds,
@@ -94,7 +95,7 @@ export function createStage(env) {
       if (sheet.visible) { const f = 1 / Math.tan(camera.fov * Math.PI / 360); wide.value.set(camera.aspect, 1, 0, 0); for (let i = 0; i < HOLES; i++) { const s = spots[i]; if (!s) { if (want) holes[i].w = 0; continue; } V.set(s.x, (s.y ?? .8) + raise(s.x, s.z), s.z); V.applyMatrix4(camera.matrixWorldInverse); const far = Math.max(.5, -V.z); V.applyMatrix4(camera.projectionMatrix); holes[i].set(V.x, V.y, s.r * f / far, s.k ?? 1); } }
       const soft = 1 - Math.exp(-dt * 6); if (cam.on) { camera.position.x += cam.x * soft; camera.position.z += cam.z * soft; }
       const goal = cam.on ? cam.zoom : 1; if (cam.now !== goal || camera.zoom !== cam.now) { cam.now += (goal - cam.now) * (1 - Math.exp(-dt * 5)); if (Math.abs(cam.now - goal) < .0008) cam.now = goal; camera.zoom = cam.now; camera.updateProjectionMatrix(); }
-      if (world.k > .004) { borrowed ??= { sc: sun.color.clone(), s: sun.intensity, hc: hemi.color.clone(), gc: hemi.groundColor.clone(), h: hemi.intensity }; const B = borrowed, k = Math.min(1, world.k); col.set(world.color); sun.color.copy(B.sc).lerp(col, k); hemi.color.copy(B.hc).lerp(col, k * .8); hemi.groundColor.copy(B.gc).lerp(col, k * .55); sun.intensity = B.s * (1 + (world.power - 1) * k); hemi.intensity = B.h * (1 + (world.power - 1) * .8 * k); } else giveBack();
+      if (world.k > .004) { borrowed ??= { sc: sun.color.clone(), s: sun.intensity, hc: hemi.color.clone(), gc: hemi.groundColor.clone(), h: hemi.intensity, d: sunDir.clone() }; const B = borrowed, k = Math.min(1, world.k); col.set(world.color); sun.color.copy(B.sc).lerp(col, k); hemi.color.copy(B.hc).lerp(col, k * .8); hemi.groundColor.copy(B.gc).lerp(col, k * .55); sun.intensity = B.s * (1 + (world.power - 1) * k); hemi.intensity = B.h * (1 + (world.power - 1) * .8 * k); if (world.dir) sunDir.copy(B.d).lerp(V.set(...world.dir), k).normalize(); } else giveBack();
       for (let i = said.length - 1; i >= 0; i--) { const s = said[i]; s.t += dt; if (s.t >= s.long) { s.el.remove(); said.splice(i, 1); } else place(s); }
     },
     clear() { quiet(); want = dim = 0; sheet.visible = false; giveBack(); if (cam.now !== 1) { cam.now = 1; camera.zoom = 1; camera.updateProjectionMatrix(); } last?.stop?.(); },
