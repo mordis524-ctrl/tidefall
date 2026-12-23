@@ -22,7 +22,7 @@ export const QUEST={
 export const SCENES=[
   {id:'oil.meet',lines:[
     {who:null,text:'A man is mending a net on the edge of the quay. He isn’t looking at it. He’s looking at the bay, where hundreds of little lamps float on little boats.'},
-    {who:'bastian',text:'When somebody dies here, we put a lamp on the water. It’s meant to go out with the tide. We haven’t got a tide. So they stay.'},
+    {who:'bastian',text:'When somebody dies here, we put a lamp on the water. It’s meant to go out with the tide. We don’t have a tide. So they stay.'},
     {who:'bastian',text:'Past the broken post. The yellowish one. That’s my wife, Livia.'}],
    choices:[
     {text:'It’s very bright.',to:'oil.bright'},

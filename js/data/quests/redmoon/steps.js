@@ -42,7 +42,7 @@ export const SCENES=[
     {who:'wendell',text:'The sea was coming up the stairs. People will grab whatever’s in reach. I wouldn’t laugh at it. It worked.'},
     {who:'wendell',text:'Go on up. A city that tall, somebody at the top has been watching you since you were a dot.'}]},
   {id:'steps.boat.you',lines:[
-    {who:'wendell',text:'Me? Four hundred steps? No. Somebody has to mind the boat, and I’ve got a line in the water.'},
+    {who:'wendell',text:'Me? Four hundred steps? No. Somebody has to watch the boat, and I’ve got a line in the water.'},
     {who:'wendell',text:'Nothing yet. But it’s a big bay. Go on, before your legs hear about it.'}]},
 
   // ---- the first lamp ----
@@ -76,7 +76,7 @@ export const SCENES=[
   {id:'steps.line',lines:[
     {who:null,text:'A line of brass is set into the street, and it goes on up the walls. Beside it, somebody has scratched rows and rows of little marks.'},
     {who:'linnet',text:'Step sixty-one. That’s how far the sea got, the night of the flood. Everything under here was gone, and it was still coming.'},
-    {who:'linnet',text:'Then they caught the moon and it stopped. Right there. My gran’s gran was on sixty-two with a cat under each arm.'}],
+    {who:'linnet',text:'Then they caught the moon and it stopped. Right there. My grandma’s grandma was on sixty-two with a cat under each arm.'}],
    choices:[
     {text:'What are the scratches for?',to:'steps.line.marks'},
     {text:'Did both cats make it?',to:'steps.line.cats'}]},
@@ -103,7 +103,7 @@ export const SCENES=[
     {who:null,text:'Something gives, a hand’s width. The whole street breathes out.'},
     {who:null,text:'Then they let go and carry on arguing about the price of squid. The fish man pats your arm like he’s known you for years.'}]},
   {id:'steps.haul.watch',lines:[
-    {who:null,text:'Sixty people lean back like one animal. Nobody tells you off. The gap next to the fish man just stays a gap.'},
+    {who:null,text:'Sixty people lean back like one animal. Nobody says a word. The gap next to the fish man just stays a gap.'},
     {who:null,text:'One other person isn’t pulling. She’s beside a cart of lemons with her arms crossed, and she’s looking right at you.'}]},
 
   // ---- Bet Lowe ----
@@ -168,7 +168,7 @@ export const SCENES=[
     {text:'Thanks for the company.',to:'steps.gate.bye'},
     {text:'I made it four hundred and thirteen steps.',to:'steps.gate.count'}]},
   {id:'steps.gate.bye',lines:[
-    {who:'linnet',text:'You carried the ladder past two of my brothers. That’s going to last me a month.'}]},
+    {who:'linnet',text:'You walked right past two of my brothers and talked to me. That’s going to last me a month.'}]},
   {id:'steps.gate.count',lines:[
     {who:'linnet',text:'Shh! Don’t say that. There’s a man whose whole job is that it’s twelve.'}]},
 

@@ -168,7 +168,7 @@ One person, one odd thing, one place, one turn, one trace. All of them about 5 t
 | 1 | **The Ninth Prompt** (written) | Ansel Coop, garden wall | A rooster who has never crowed | He crows at *you*. You smell of morning | Take him to your island, or leave him to his post | A bad crow at dawn, there or here |
 | 2 | **Two Hundred and Six and a Half** (written) | Ambrose Tally, Lantern Steps | One step too many | It's a former treasure chest who likes being walked on | A new number, the old number, or an introduction | New plates, a new counter, or a cushion |
 | 3 | **Eleven Years of Oil** (written) | Bastian Reed, the quay | A lamp for the dead that won't go out | His wife fills it herself. He knows | The truth, a miracle, or "she's tired" | Two boats, flowers, or one dark gap |
-| 4 | **Your Go** (written) | Hector and Pym, the gardens | A duel at dawn, and no dawn | One forgot why. The other remembers, and won't say, because then it would be over | Tell, invent, or make them fight now | An umbrella, two swords, or a hat stand |
+| 4 | **Your Turn** (written) | Hector and Pym, the gardens | A duel at dawn, and no dawn | One forgot why. The other remembers, and won't say, because then it would be over | Tell, invent, or make them fight now | An umbrella, two swords, or a hat stand |
 | 5 | **To the Lady of the House** | Filomena Strand, the empty villa on the terraces | She makes ten beds a day for a family that never comes | The family left it to her forty years ago. The letter's on the hall table, unopened. It isn't addressed to her, she says. It's addressed to the lady of the house | Read it to her, put it on her own pillow, or dust around it with her | One bed slept in, or a lamp in every window, or one more clean plate |
 | 6 | **Refunds** | Nello Bright, who sweeps the fountain | Coins come back out of the fountain with little notes: "Sorry, not possible." "Sorry, she's married." | Something down there takes wishes seriously. In sixty years there's one it could neither grant nor give back: a child's coin. "I want it to hold my hand again." | Return the coin to the Bellwarden, or tell the fountain it has been granted | A coin on a red string around Crane's wrist, or the fountain runs warm |
 | 7 | **The Missing Span** | Ines Calloway, engineer, the aqueduct | Every year she asks the city for money to close the gap. Every year they say "soon" | The bridge didn't fall that night. It was cut, from the city side, with people on the other. Her grandfather's name is on the saw. And the people below have been building toward her for years | Tell Ines, tell the people below, or drop the saw into the gorge | The gap closed from both sides with two kinds of stone, or a rope bridge with a name on it, or a gap and a garden |
@@ -249,7 +249,7 @@ Harsh on purpose. 9 means "I'd tell a friend about it".
 | The Ninth Prompt | 9 | Needs a really terrible crow |
 | Two Hundred and Six and a Half | 9 | The lightest one. The introduction is the ending most people will want |
 | Eleven Years of Oil | 9.5 | Quiet. Some players will click through it |
-| Your Go | 9 | Best pay-off comes only with the main story's ending |
+| Your Turn | 9 | Best pay-off comes only with the main story's ending |
 | The Unmissed, The Evening Class (outlines) | 9 | "The Week" needs the haul to exist in the world |
 | Local 13 (outline) | 9 | Five funny quests in a row need one that isn't. That's number 5 |
 | The Kindly Dark, "Seventeen" (outlines) | 9 | Must stay warm. One cold line and it turns creepy |

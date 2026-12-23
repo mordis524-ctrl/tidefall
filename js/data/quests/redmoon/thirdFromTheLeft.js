@@ -48,7 +48,7 @@ export const SCENES=[
     {who:'doris',text:'And you’re full of one. I don’t make a thing of it.'}],
    next:'bump.door.book'},
   {id:'bump.door.who',lines:[
-    {who:'doris',text:'Forty-one members, a sofa and a cake. So I’ll put you down as “no,” shall I?'}],
+    {who:'doris',text:'Forty-one members, a sofa and a cake. So I’ll put you down as a “no.”'}],
    next:'bump.door.book'},
   {id:'bump.door.book',lines:[
     {who:'doris',text:'Name? …{name}. Oh. Oh, my.'},
@@ -59,14 +59,14 @@ export const SCENES=[
   {id:'bump.hearing',lines:[
     {who:null,text:'A very large crab in very small glasses bangs a mug on a crate until the room is quiet.'},
     {who:'agnes',text:'Brothers, sisters and others. Case two hundred and six. Member hurt at work by a hero.'},
-    {who:'agnes',text:'Point one, the hero is {name}. Point two, the hero has turned up. That’s never happened, so I haven’t got a point three.'},
+    {who:'agnes',text:'Point one, the hero is {name}. Point two, the hero has turned up. That’s never happened, so I don’t have a point three.'},
     {who:'agnes',text:'The member was hit from the front, very hard, before he’d finished saying good evening.'}],
    choices:[
     {text:'He came at me with a sword!',to:'bump.hearing.sword'},
     {text:'Which one was he?',to:'bump.hearing.which'},
     {text:'I’m sorry.',to:'bump.hearing.sorry'}]},
   {id:'bump.hearing.sword',lines:[
-    {who:'oswin',text:'No, it’s fine. I did. That’s the job. I just like to say good evening as well.'}],
+    {who:'oswin',text:'No, it’s fine. I did. That’s the job. I just like to say good evening, too.'}],
    next:'bump.oswin'},
   {id:'bump.hearing.which',lines:[
     {who:null,text:'Nobody breathes. Half of them don’t anyway, but now you can tell.'},
@@ -77,14 +77,14 @@ export const SCENES=[
     {who:'doris',text:'How are we spelling “sorry”? We’ve never had one.'}],
    next:'bump.oswin'},
   {id:'bump.oswin',lines:[
-    {who:'oswin',text:'Oswin Pell. No, it’s fine, you wouldn’t know it. There were eight of us, and you did all eight in one go. It was very good.'},
+    {who:'oswin',text:'Oswin Pell. No, it’s fine, you wouldn’t know it. There were eight of us, and you did all eight in one swing. It was very good.'},
     {who:'oswin',when:{beat:'drownedKeep'},text:'Then you went in and did the Captain. His name came up over his head. In big letters. I could read it from the floor.'},
     {who:'oswin',when:{not:{beat:'drownedKeep'}},text:'When it’s somebody important, their name comes up. In big letters, right over the head. I’ve seen it from the floor.'}],
    choices:[
     {text:'What is it you want, Oswin?',to:'bump.want'},
     {text:'I could pay for the damage.',to:'bump.pay'}]},
   {id:'bump.pay',lines:[
-    {who:'oswin',text:'No, it’s fine. I’ve got a chest. I’ve got loads of chests. It’s mostly chests down there.'}],
+    {who:'oswin',text:'No, it’s fine. I’ve got a chest. I’ve got tons of chests. It’s mostly chests down there.'}],
    next:'bump.want'},
   {id:'bump.want',lines:[
     {who:'oswin',text:'I’ve been in a hundred and ninety fights. I’d like to be in one. Just me. And with my name first.'},
@@ -117,10 +117,10 @@ export const SCENES=[
   {id:'bump.ring.nice',lines:[
     {who:null,text:'A sigh goes all the way around the ring. Something huge at the back blows its nose.'}]},
   {id:'bump.ring.hard',lines:[
-    {who:'oswin',text:'Right. Yes. Straight in. That’s how the Captain does it.'}]},
+    {who:'oswin',text:'Okay. Yes. Right to it. That’s how the Captain does it.'}]},
   {id:'bump.lost',lines:[
     {who:'oswin',text:'Are you hurt? I’m so sorry. I’ve never won one. What happens next? Do I say something?'},
-    {who:'agnes',text:'The hero gets another go. That’s in the rules. It’s always been in the rules, and I’d like to talk about it some other time.'}],
+    {who:'agnes',text:'The hero gets another try. That’s in the rules. It’s always been in the rules, and I’d like to talk about it some other time.'}],
    choices:[{text:'Again. Properly.',to:'bump.lost.go'}]},
   {id:'bump.lost.go',lines:[{who:'oswin',text:'From the good evening?'}]},
 

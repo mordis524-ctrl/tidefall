@@ -63,7 +63,7 @@ export const SCENES=[
     {who:'ansel',text:'I’ve read every book in that library, and nobody ever put that in.'}]},
 
   {id:'cock.home',lines:[
-    {who:null,text:'Prompt is back on the wall. He isn’t looking east any more. He’s looking down the hill, at the boat.'},
+    {who:null,text:'Prompt is back on the wall. He isn’t looking east anymore. He’s looking down the hill, at the boat.'},
     {who:'ansel',text:'He ought to see one. A real one. You’ve got a boat, and I’ve got ears, I know what he’s asking for.'},
     {who:'ansel',text:'But there’s no tenth. If he goes, and it does get light here one day… it’ll come up, and nobody will say a word.'}],
    choices:[
@@ -71,7 +71,7 @@ export const SCENES=[
     {text:'Let him come with me.',do:{pick:['redmoon.rooster','island']},to:'cock.island'},
     {text:'Keep him. This city will need him.',do:{pick:['redmoon.rooster','stay']},to:'cock.stay'}]},
   {id:'cock.both',lines:[
-    {who:'ansel',text:'Me? No. No, I couldn’t. My father sat here, and his father. I can’t be the one who went and had a look.'},
+    {who:'ansel',text:'Me? No. No, I couldn’t. My father sat here, and his father. I can’t be the one who went and looked.'},
     {who:'ansel',text:'And what if it’s only nice? I’d have to come home and sit here, knowing that it’s only nice.'}],
    choices:[
     {text:'Then let him come with me.',do:{pick:['redmoon.rooster','island']},to:'cock.island'},

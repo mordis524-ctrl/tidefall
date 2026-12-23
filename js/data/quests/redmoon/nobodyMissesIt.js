@@ -14,7 +14,7 @@ export const QUEST={
     again:{note:'That goes back. Look around his house once more. What does he do without noticing?',at:'corvin',talk:'miss.again',next:'back'},
     back:{note:'Go and see Tansy.',at:'tansy',
       talk:'miss.back',next:[{when:{picked:['redmoon.tansy','went']},to:'stall'},{when:{picked:['redmoon.tansy','told']},to:'tell'},{to:'quiet'}]},
-    stall:{note:'Mind the button stall.',at:AT.buttonStall,talk:'miss.stall',next:'key'},
+    stall:{note:'Watch the button stall.',at:AT.buttonStall,talk:'miss.stall',next:'key'},
     tell:{note:'Go and tell Corvin who sells him his buttons.',at:'corvin',talk:'miss.tell',next:'key'},
     quiet:{note:'Go up to Corvin. Say nothing about her.',at:'corvin',talk:'miss.quiet',next:'key'},
     key:{note:'Talk to Tansy.',at:'tansy',talk:'miss.key',next:'joined'}
@@ -60,13 +60,13 @@ export const SCENES=[
     {who:'tansy',text:'In a city where nobody’s thrown out a spoon in a hundred years? I think of it as dusting.'}],
    next:'miss.job'},
   {id:'miss.job',lines:[
-    {who:'tansy',text:'Upper Row, the green door. Corvin Hale. He’s kept everything he ever touched. Go in, have a look around, and bring me one thing he won’t miss.'}],
+    {who:'tansy',text:'Upper Row, the green door. Corvin Hale. He’s kept everything he ever touched. Go in, take a look around, and bring me one thing he won’t miss.'}],
    choices:[
     {text:'And if he catches me?',to:'miss.job.caught'},
     {text:'One thing. All right.',to:'miss.job.go'},
     {text:'I’m not a thief.',do:{stay:true}}]},
   {id:'miss.job.caught',lines:[
-    {who:'tansy',text:'He’ll give you tea. He’s terribly nice. It makes the work very hard.'}]},
+    {who:'tansy',text:'He’ll give you tea. He’s awfully nice. It makes the work very hard.'}]},
   {id:'miss.job.go',lines:[
     {who:'tansy',text:'Don’t look for what he’s forgotten. He’ll tell you all about that. Look for what he doesn’t see himself doing.'}]},
 
@@ -103,7 +103,7 @@ export const SCENES=[
     {text:'I’m so sorry.',to:'miss.late.sorry'},
     {text:'Late for what?',to:'miss.late.what'}]},
   {id:'miss.late.sorry',lines:[
-    {who:'corvin',text:'So am I, the soup’s getting… oh! No, no. Not that sort of late. She went out one night and said she’d be back for supper.'},
+    {who:'corvin',text:'So am I, the soup’s getting… oh! No, no. Not that kind of late. She went out one night and said she’d be back for supper.'},
     {who:'corvin',text:'That’s thirty-one years in the spring. If we had one.'}],
    next:'miss.room.again'},
   {id:'miss.late.what',lines:[
@@ -111,7 +111,7 @@ export const SCENES=[
     {who:'corvin',text:'That’s thirty-one years in the spring. If we had one.'}],
    next:'miss.room.again'},
   {id:'miss.room.again',lines:[
-    {who:null,text:'He turns around to straighten a pile of plates. He straightens it for quite a while.'}],
+    {who:null,text:'He turns around to straighten a pile of plates. He straightens it for a good long while.'}],
    choices:[
     {text:'Look at the silver clock.',to:'miss.look.clock'},
     {text:'Look at the red boots.',to:'miss.look.boots'},
@@ -124,10 +124,10 @@ export const SCENES=[
     {text:'The red boots.',do:{pick:['redmoon.took','boots']},to:'miss.take.boots'},
     {text:'The second cup.',do:{pick:['redmoon.took','cup']},to:'miss.take.cup'},
     {text:'Nothing. He’d miss all of it.',do:{pick:['redmoon.took','nothing']},to:'miss.take.nothing'}]},
-  {id:'miss.take.clock',lines:[{who:null,text:'It ticks in your bag, all the way to the door. He says to come again, and to mind the third step.'}]},
-  {id:'miss.take.boots',lines:[{who:null,text:'They weigh nothing at all. He says to come again, and to mind the third step.'}]},
+  {id:'miss.take.clock',lines:[{who:null,text:'It ticks in your bag, all the way to the door. He says to come again, and to watch the third step.'}]},
+  {id:'miss.take.boots',lines:[{who:null,text:'They weigh nothing at all. He says to come again, and to watch the third step.'}]},
   {id:'miss.take.cup',lines:[{who:null,text:'You take it out of its ring on the table. He’s looking straight at you, telling you about gutters. He doesn’t see it go.'}]},
-  {id:'miss.take.nothing',lines:[{who:null,text:'He walks you to the door. “You didn’t take a biscuit,” he says, and gives you one.'}]},
+  {id:'miss.take.nothing',lines:[{who:null,text:'He walks you to the door. “You didn’t take a cookie,” he says, and gives you one.'}]},
 
   // ---- the wrong thing ----
   {id:'miss.wrong',lines:[
@@ -137,7 +137,7 @@ export const SCENES=[
     {who:'tansy',text:'You took something he looks at. What does he do with his hands while he’s talking? He never sees that. Look again.'}]},
   {id:'miss.again',lines:[
     {who:'corvin',text:'Back again! Good. You’re just in time.'},
-    {who:null,text:'While he talks, his hands lay the table. One spoon, two spoons. One blue cup, two blue cups. He never looks down.'}],
+    {who:null,text:'While he talks, his hands set the table. One spoon, two spoons. One blue cup, two blue cups. He never looks down.'}],
    choices:[
     {text:'Who’s that one for?',to:'miss.again.who'},
     {text:'(Put it back. Take the second cup.)',do:{pick:['redmoon.took','cup']},to:'miss.again.cup'},
@@ -168,7 +168,7 @@ export const SCENES=[
     {who:'tansy',text:'That’s not a week. That’s not even a quarter of an hour.',when:{picked:['redmoon.took','cup']}},
     {who:'tansy',text:'…Every night? I thought he’d have stopped by the first winter.',when:{picked:['redmoon.took','nothing']}}],
    choices:[
-    {text:'Then go up. I’ll mind the stall.',do:{pick:['redmoon.tansy','went']},to:'miss.went'},
+    {text:'Then go up. I’ll watch the stall.',do:{pick:['redmoon.tansy','went']},to:'miss.went'},
     {text:'I won’t tell him. It’s yours to tell.',do:{pick:['redmoon.tansy','quiet']},to:'miss.hush'},
     {text:'He should know. I’m telling him.',do:{pick:['redmoon.tansy','told']},to:'miss.telling'}]},
   {id:'miss.went',lines:[
@@ -203,14 +203,14 @@ export const SCENES=[
     {who:'tansy',when:{picked:['redmoon.tansy','quiet']},text:'Did he have shoes on? …No. He never does. Thank you, dear.'},
     {who:'tansy',when:{picked:['redmoon.tansy','told']},text:'That was the worst thing anybody’s ever taken from me. He brought the soup down, the fool. In the pot. Through the whole market.'},
     {who:'tansy',when:{picked:['redmoon.took','cup']},text:'I sent you for the one thing he wouldn’t miss, and he missed it before the tea was cold. It’s the worst bit of thieving I ever saw.'},
-    {who:'tansy',when:{picked:['redmoon.took','nothing']},text:'I sent you out to steal one thing, and you came back with nothing and a biscuit. It’s the worst bit of thieving I ever saw.'}],
+    {who:'tansy',when:{picked:['redmoon.took','nothing']},text:'I sent you out to steal one thing, and you came back with nothing and a cookie. It’s the worst bit of thieving I ever saw.'}],
    choices:[
     {text:'So I failed.',to:'miss.key.yes'},
     {text:'You start me tomorrow, then?',to:'miss.key.yes'},
     {text:'I need a moment.',do:{stay:true}}]},
   {id:'miss.key.yes',lines:[
     {who:'tansy',text:'There’s a door behind my stall. It’s been there forty years, and nobody has ever noticed it. Don’t point it out. They’d only feel silly.'},
-    {who:null,text:'She gives you a small brass key. You check your buttons. They’re all there. She looks a bit offended that you checked.'}]}
+    {who:null,text:'She gives you a small brass key. You check your buttons. They’re all there. She looks a little offended that you checked.'}]}
 ];
 export const CHOICES={
   'redmoon.took':{answers:['clock','boots','cup','nothing'],at:'miss.take'},

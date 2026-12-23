@@ -1,8 +1,8 @@
-// SHORT STORY: YOUR GO. Two men agreed to fight to the death at dawn. There hasn't been one.
+// SHORT STORY: YOUR TURN. Two men agreed to fight to the death at dawn. There hasn't been one.
 // Shapes: js/quests/rules.js.
 import {AT} from './places.js';
 export const QUEST={
-  id:'redmoon.dawnDuel',name:'Your Go',giver:'hector',land:'redmoon',kind:'side',level:20,
+  id:'redmoon.dawnDuel',name:'Your Turn',giver:'hector',land:'redmoon',kind:'side',level:20,
   topic:'About the duel',
   tale:'Two old men, two swords, one card table.',
   needs:{},
@@ -24,7 +24,7 @@ export const SCENES=[
     {who:null,text:'Two very old men sit at a card table on the grass. Behind each chair a sword stands in the ground. A rose has grown all the way up one of them.'},
     {who:'hector',text:'Don’t mind us. We’re about to fight to the death.'},
     {who:'pym',text:'At dawn.'},
-    {who:'hector',text:'At dawn. Is it my go, or yours?'}],
+    {who:'hector',text:'At dawn. Is it my turn, or yours?'}],
    choices:[
     {text:'There isn’t any dawn here.',to:'duel.nodawn'},
     {text:'How long have you been waiting?',to:'duel.long'},
@@ -34,7 +34,7 @@ export const SCENES=[
    next:'duel.chairs'},
   {id:'duel.long',lines:[
     {who:'hector',text:'Fifty-three years.'},
-    {who:'pym',text:'Fifty-four. He cheats at that as well.'}],
+    {who:'pym',text:'Fifty-four. He cheats at that, too.'}],
    next:'duel.chairs'},
   {id:'duel.chairs',lines:[
     {who:'pym',text:'You can’t go home before dawn. That’d be running away. So my wife brought us sandwiches. Then she brought us chairs.'},
@@ -55,7 +55,7 @@ export const SCENES=[
     {who:'hector',text:'He’d tell you. I can’t ask him, it would hurt his feelings. And there’s all this talk about the moon. I’d hate to kill him over nothing.'}],
    choices:[
     {text:'I’ll ask him.',to:'duel.ok'},
-    {text:'You sort it out.',do:{stay:true}}]},
+    {text:'You two work it out.',do:{stay:true}}]},
   {id:'duel.ok',lines:[{who:'hector',text:'Good. Don’t let him make the tea. He’s a dear man, and he makes it with cold water.'}]},
 
   {id:'duel.pym',lines:[
@@ -99,10 +99,10 @@ export const SCENES=[
     {who:'pym',text:'…What for?'},
     {who:'hector',text:'You owe me eleven thousand hands of cards.'}]},
   {id:'duel.dreadful',lines:[
-    {who:'hector',text:'I knew it! I knew I had it in me. Then there’s nothing for it, Lucius. To the death.'},
+    {who:'hector',text:'I knew it! I knew I had it in me. Then there’s no way around it, Lucius. To the death.'},
     {who:'pym',text:'To the death. At dawn.'},
-    {who:null,text:'He turns his cards the right way up. While Hector’s busy looking proud, Pym pours you a cup of tea. It’s awful. You drink all of it.'},
-    {who:'hector',text:'Your go.'}]},
+    {who:null,text:'He turns his cards right side up. While Hector’s busy looking proud, Pym pours you a cup of tea. It’s awful. You drink all of it.'},
+    {who:'hector',text:'Your turn.'}]},
   {id:'duel.now',lines:[
     {who:null,text:'It takes Hector three pulls to get his sword out of the ground, and then it’s mostly holding him up. Pym’s comes with the rose on.'},
     {who:null,text:'They hit each other once, very gently. Hector sits down on the grass.'},

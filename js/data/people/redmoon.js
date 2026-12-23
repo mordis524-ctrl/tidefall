@@ -28,7 +28,7 @@ export const PEOPLE=[
     voice:{pitch:112,sway:.08,pace:5.4,size:1.16,breath:.22,buzz:'reed',bounce:.02},lines:[
       {id:'bastian.truth1',once:true,weight:2,when:end(OIL,'truth'),text:'We talked until the oil ran out. That’s the first time that lamp was ever any use.'},
       {id:'bastian.truth2',when:end(OIL,'truth'),text:'She still comes Tuesdays. She brings a lemon. I bring a fish. Her fellow eats it with us. He laughs at her jokes. I’d forgotten she had jokes.'},
-      {id:'bastian.mir1',once:true,weight:2,when:end(OIL,'miracle'),text:'Two families came to see the lamp today. A little boy asked if it ever gets tired. I said go and buy a bun.'},
+      {id:'bastian.mir1',once:true,weight:2,when:end(OIL,'miracle'),text:'Two families came to see the lamp today. A little boy asked if it ever gets tired. I told him to go buy a cookie.'},
       {id:'bastian.mir2',when:end(OIL,'miracle'),text:'It’s Tuesday tomorrow. I thought I might sit facing the other way for a while.'},
       {id:'bastian.tir1',once:true,weight:2,when:end(OIL,'tired'),text:'You never know how many bowls you own until people start bringing them back empty.'},
       {id:'bastian.tir2',when:end(OIL,'tired'),text:'It’s darker out there without it. I can see the other ones better, though.'},
@@ -43,9 +43,9 @@ export const PEOPLE=[
   {id:'doris',name:'Doris',job:'Front desk, Local 13',at:AT.bumpDoor,face:.3,look:{model:'skeleton',scale:1.05,prop:'cardigan'},
     voice:{pitch:248,sway:.3,pace:7,size:.94,breath:.18,buzz:'reed',bounce:.14},lines:[
       {id:'doris.up',once:true,weight:2,when:pick('redmoon.oswin','up'),text:'He’s told everyone about the hand, dear. He’s told me four times. He does your voice.'},
-      {id:'doris.fair',once:true,weight:2,when:pick('redmoon.oswin','fair'),text:'We found the foot! It was in the cake. Nobody’s cross.'},
+      {id:'doris.fair',once:true,weight:2,when:pick('redmoon.oswin','fair'),text:'We found the foot! It was in the cake. Nobody’s mad.'},
       {id:'doris.fell',once:true,weight:2,when:pick('redmoon.oswin','fell'),text:'That was the worst falling over I’ve ever seen, and I work with people who do it for a living. Bless you.'},
-      {id:'doris.member',when:{member:'monsters'},text:'Good evening, dear. Go right in. There’s cake, and there’s a thing in the bath, so use the other bathroom.'},
+      {id:'doris.member',when:{member:'monsters'},text:'Good evening, dear. Go right in. There’s cake, and there’s a thing in the bathtub, so use the other bathroom.'},
       {id:'doris.a',text:'Good evening. Are you here to hit anybody?'}]},
   {id:'agnes',name:'Agnes Pinch',job:'Shop steward, Local 13',at:AT.bumpHall,face:.6,look:{model:'crimsonCrab',scale:1,prop:'glasses'},
     voice:{pitch:96,sway:.12,pace:6.6,size:1.4,breath:.1,buzz:'reed',bounce:.05},lines:[
@@ -55,7 +55,7 @@ export const PEOPLE=[
       {id:'agnes.b',text:'We’re in the middle of a meeting. We’re always in the middle of a meeting. That’s how you know it’s working.'}]},
   {id:'oswin',name:'Oswin Pell',job:'Drowned Sailor',at:[-47,84],when:{any:[{quest:[THIRD,'on']},{quest:[THIRD,'done']}]},spots:[{when:end(THIRD),at:AT.posters,face:.2}],face:.2,look:{model:'sailor',scale:1},
     voice:{pitch:166,sway:.16,pace:6.6,size:1.06,breath:.34,buzz:'soft',bounce:.08},lines:[
-      {id:'oswin.up1',once:true,weight:2,when:{...end(THIRD),...pick('redmoon.oswin','up')},text:'I’ve been practicing with my hand out. So far I’ve helped up two crabs and a hat stand.'},
+      {id:'oswin.up1',once:true,weight:2,when:{...end(THIRD),...pick('redmoon.oswin','up')},text:'I’ve been practicing with my hand out. So far I’ve helped up two crabs and a coat rack.'},
       {id:'oswin.fair1',once:true,weight:2,when:pick('redmoon.oswin','fair'),text:'You didn’t hold back on the last one. Everybody noticed. I’ve had three people ask what it was like.'},
       {id:'oswin.fell1',once:true,weight:2,when:pick('redmoon.oswin','fell'),text:'I haven’t told anyone. Somebody asked how I did it, and I said, “Good evening,” and walked off. I walked into a door. But still.'},
       {id:'oswin.terror',when:{...end(THIRD),...pick('redmoon.oswinTitle','terror')},text:'A child looked at my poster and then at me and said, “Him?” I said, “No, it’s fine, I thought so too.”'},
@@ -73,7 +73,7 @@ export const PEOPLE=[
       {id:'linnet.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'That wasn’t your knife. You put your things in the left pocket. I’ve carried a conversation up a hill with you, I notice stuff.'},
       {id:'linnet.count',once:true,weight:2,when:pick('redmoon.halfStep','twelve'),text:'I’ve got two jobs now. Light it, count it, light it, count it. Mr. Tally says I’m a natural. He says it like it hurts.'},
       {id:'linnet.half',once:true,weight:2,when:pick('redmoon.halfStep','met'),text:'There’s a cushion on the stairs. There’s a cushion, and Mr. Tally sits next to it and LAUGHS. I’m not asking. I’m never asking.'},
-      {id:'linnet.cock',once:true,weight:2,when:end(COCK),text:'Did you hear it? That awful noise? My gran sat up in bed and said, “It’s time to get up,” and she doesn’t know why.'},
+      {id:'linnet.cock',once:true,weight:2,when:end(COCK),text:'Did you hear it? That awful noise? My grandma sat up in bed and said, “It’s time to get up,” and she doesn’t know why.'},
       {id:'linnet.a',text:'Lamp forty’s out again. Lamp forty hates me.'},
       {id:'linnet.b',when:end(STEPS),text:'Your blue friend was on the rail this morning. Evening. You know what I mean. I said please, and it let me past.'}]},
   {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},
@@ -112,26 +112,26 @@ export const PEOPLE=[
   {id:'corvin',name:'Corvin Hale',job:'Keeps things',at:AT.greenDoor,face:.5,look:{model:'heroMRobe',hair:'#a9a29a',dye:{main:'moss',trim:'bark',metal:'sunGold'},scale:1.2},
     voice:{pitch:142,sway:.22,pace:7.4,size:1.08,breath:.18,buzz:'round',bounce:.09},lines:[
       {id:'corvin.went1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','went')},text:'She said the soup was cold. Thirty-one years, and she complains about the soup! I haven’t been this happy since I found that bucket.'},
-      {id:'corvin.told1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','told')},text:'She was cross with me for bringing the pot. Then she ate the whole pot. I told everyone at the market. I told a horse.'},
+      {id:'corvin.told1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','told')},text:'She was mad at me for bringing the pot. Then she ate the whole pot. I told everyone at the market. I told a horse.'},
       {id:'corvin.quiet1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','quiet')},text:'I bought a button today, and the woman gave me two. “In case,” she said. In case of what, I wonder. Very nice woman.'},
-      {id:'corvin.a',text:'Come in, come in! Don’t mind the bath. It’s not a bath any more. It’s where the lamps live.'},
+      {id:'corvin.a',text:'Come in, come in! Don’t mind the bathtub. That’s where the lamps live now.'},
       {id:'corvin.b',text:'That? That’s the leg of a chair. The rest of it’s around here. Still good! You’d only need the rest of it.'}]},
   {id:'ambrose',name:'Ambrose Tally',job:'Counts the steps',at:AT.countStep,face:.1,look:{model:'heroMRobe',hair:'#e7e2d8',dye:{main:'royal',trim:'snow',metal:'sunGold'},scale:1.12},
     spots:[{when:pick('redmoon.halfStep','met'),at:[-3,10],face:.8}],
     voice:{pitch:176,sway:.12,pace:7.2,size:.98,breath:.16,buzz:'reed',bounce:.04},lines:[
       {id:'ambrose.met1',once:true,weight:2,when:end(HALF,'met'),text:'Two hundred and six and a half used to be a chest, did you know? Terrible childhood. Very good listener.'},
-      {id:'ambrose.met2',when:end(HALF,'met'),text:'I haven’t got to the top since you came. I get as far as here and somebody says good evening. To be exact, two people.'},
+      {id:'ambrose.met2',when:end(HALF,'met'),text:'I haven’t made it to the top since you came. I get as far as here and somebody says good evening. To be exact, two people.'},
       {id:'ambrose.thir1',once:true,weight:2,when:end(HALF,'thirteen'),text:'I’m on plate two hundred and ninety. My thumb is blue. I’ve never had a better month.'},
       {id:'ambrose.thir2',when:end(HALF,'thirteen'),text:'I still wonder which one it is, you know. I say good evening a little louder in this part, just in case it’s new here.'},
       {id:'ambrose.twel1',once:true,weight:2,when:end(HALF,'twelve'),text:'The girl’s very good. She counts out loud. I sit here and move my lips.'},
-      {id:'ambrose.twel2',when:end(HALF,'twelve'),text:'I dreamed about it. Thirteen. It was warm. …Never mind. Mind that one, please.'},
-      {id:'ambrose.a',text:'Mind that one, please. And that one. To be exact, mind all of them.'}]},
+      {id:'ambrose.twel2',when:end(HALF,'twelve'),text:'I dreamed about it. Thirteen. It was warm. …Never mind. Careful with that one, please.'},
+      {id:'ambrose.a',text:'Careful with that one, please. And that one. To be exact, careful with all of them.'}]},
   {id:'step',name:'A Step',job:'Two hundred and six and a half',at:AT.warmStep,when:{any:[{quest:[HALF,'warm']},{quest:[HALF,'tell']},{quest:[HALF,'done']}]},head:.3,look:{model:null},
     voice:{pitch:84,sway:.1,pace:5,size:1.5,breath:.3,buzz:'round',bounce:.02},lines:[
       {id:'step.met1',once:true,weight:2,when:end(HALF,'met'),text:'He brought me a cushion. It’s for him. But he puts it on me when he goes home.'},
       {id:'step.thir1',once:true,weight:2,when:end(HALF,'thirteen'),text:'I’ve got a NUMBER. It’s on a little plate. He hammered it in himself. It tickled, and I didn’t move at all.'},
       {id:'step.twel1',once:true,weight:2,when:end(HALF,'twelve'),text:'He doesn’t come by now. He used to say good evening. …You could say it, if you want. You don’t have to.'},
-      {id:'step.a',text:'Oh! It’s you. Mind yourself, it’s steep here. That’s why I’m here.'}]},
+      {id:'step.a',text:'Oh! It’s you. Careful, it’s steep here. That’s why I’m here.'}]},
 
   // ---- the Hanging Gardens ----
   {id:'ansel',name:'Ansel Coop',job:'Keeps the rooster',at:AT.eastWall,face:1.2,look:{model:'heroRanger',hair:'#7c6a58',dye:{main:'bark',trim:'sunflower',metal:'bark'},scale:1.16},
@@ -144,7 +144,7 @@ export const PEOPLE=[
   {id:'hector',name:'Hector Vane',job:'About to fight to the death',at:AT.dawnTable,face:.9,look:{model:'heroM',hair:'#efece4',dye:{main:'crimson',trim:'snow',metal:'sunGold'},scale:1.22},
     voice:{pitch:118,sway:.24,pace:6,size:1.2,breath:.24,buzz:'round',bounce:.08},lines:[
       {id:'hector.truth1',once:true,weight:2,when:end(DUEL,'truth'),text:'I was late on Thursday. Couldn’t find my hat. He’d put his coat on and got as far as the gate. We’ve agreed I’ll buy a second hat.'},
-      {id:'hector.dread1',once:true,weight:2,when:end(DUEL,'dreadful'),text:'I’ve been trying to guess what I said. Lucius goes quite pink. It must have been about his mother.'},
+      {id:'hector.dread1',once:true,weight:2,when:end(DUEL,'dreadful'),text:'I’ve been trying to guess what I said. Lucius goes pink. It must have been about his mother.'},
       {id:'hector.now1',once:true,weight:2,when:end(DUEL,'now'),text:'I died on Monday, he died on Wednesday. We’re taking the weekend off.'},
       {id:'hector.a',text:'I’m told dawn is around the corner. I’ve been told that since I had teeth.'}]},
   {id:'pym',name:'Lucius Pym',job:'Also about to fight to the death',at:[-22,-15],face:-.9,spots:[{when:{quest:[DUEL,'pym']},at:AT.fountain,face:.2}],look:{model:'heroMRobe',hair:'#d9d3c6',dye:{main:'royal',trim:'bark',metal:'moonsilver'},scale:1.14},

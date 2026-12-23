@@ -22,7 +22,7 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'half.meet',lines:[
-    {who:'ambrose',text:'Mind that one, please. Two hundred and one. It’s a good step. They’re all good steps. I’m not supposed to have a favorite.'},
+    {who:'ambrose',text:'Careful with that one, please. Two hundred and one. It’s a good step. They’re all good steps. I’m not supposed to have a favorite.'},
     {who:'ambrose',text:'I’m Ambrose Tally. I count them, every night. My mother counted them, and before her, her uncle. Four hundred and twelve.'},
     {who:'ambrose',text:'Tonight there are four hundred and thirteen. I’ve done it six times. To be exact, seven.'}],
    choices:[
@@ -30,7 +30,7 @@ export const SCENES=[
     {text:'Maybe somebody built a new one.',to:'half.built'},
     {text:'I’m bad with numbers.',do:{stay:true}}]},
   {id:'half.miscount',lines:[
-    {who:'ambrose',text:'I have two children. I check that as well.'}],
+    {who:'ambrose',text:'I have two children. I check that, too.'}],
    next:'half.ask'},
   {id:'half.built',lines:[
     {who:'ambrose',text:'Without a form?'}],
@@ -64,12 +64,12 @@ export const SCENES=[
     {text:'Why would a chest want to be a step?',to:'half.why'},
     {text:'Are you going to bite anyone?',to:'half.bite'}]},
   {id:'half.why',lines:[
-    {who:'step',text:'Nobody was ever happy to have met me. But four hundred people a day walk on me now, and every one of them ends up a bit higher.'}],
+    {who:'step',text:'Nobody was ever happy to have met me. But four hundred people a day walk on me now, and every one of them ends up a little higher.'}],
    next:'half.moved'},
   {id:'half.bite',lines:[
     {who:'step',text:'I haven’t bitten anybody since spring.'},
     {who:null,text:'It thinks.'},
-    {who:'step',text:'I bit a cheese. It was in a bag. I said sorry to the bag.'}],
+    {who:'step',text:'I bit a cheese. It was in a bag. I apologized to the bag.'}],
    next:'half.moved'},
   {id:'half.moved',lines:[
     {who:'step',text:'I started over by the wall. Then an old lady nearly fell, right here, where it’s steep. So I moved over. She hasn’t nearly fallen since.'}],
