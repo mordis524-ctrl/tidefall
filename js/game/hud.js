@@ -4,11 +4,17 @@ import { updLowHealth } from '../lowHealth.js';
 import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the new look (switch in js/data/newLooks.js)
 import { createHeroBar } from '../hud/heroBar.js';
 import { createBossBar } from '../hud/bossBar.js';
+import { createStatusRow } from '../hud/statusRow.js';   // STATUS: buffs and status effects (switch statusLooks)
+import { status, HERO, FRIEND } from '../status/store.js';
+import { NEW } from '../data/newLooks.js';
 import { G, gLoot, nums, st, tmpV } from './index.js';
 
 const heroBar=GLASS&&createHeroBar();
 export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 
+// STATUS: the same row three times: over the hero's bar, under the boss bar, under the friend's bar
+const rows=NEW.statusLooks?{hero:createStatusRow({className:'srOfHero',split:true}),boss:createStatusRow({className:'srOfBoss',foe:true}),friend:createStatusRow({className:'srOfFriend',foe:true,most:6})}:null;
+if(rows){document.documentElement.classList.add('statusLooks');$('bottom').append(rows.hero.el);$('bossBar').append(rows.boss.el);document.querySelector('#coop .coFriend')?.append(rows.friend.el);}
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 const potCdEl=$('aP').querySelector('.cd');
 const cdEls={};
@@ -16,6 +22,7 @@ for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 // Bars, cooldowns, damage numbers, loot labels, toast and banner fade.
 export function updateHud(dt){
   if(heroBar&&G.hero){if($('bottom').checkVisibility({checkVisibilityCSS:true}))heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
+  if(rows){rows.hero.update(status.list(HERO),dt);const foe=G.boss||G.barFoe;rows.boss.update(foe?status.list(foe):[],dt);rows.friend.update(status.list(FRIEND),dt);}
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/G.kit[k].cooldownSeconds*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');
   for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.6;tmpV.copy(n.p).project(camera);n.d.style.left=((tmpV.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tmpV.y)/2*innerHeight)+'px';n.d.style.opacity=1-n.t/.9;
