@@ -35,7 +35,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
     id: 'h' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36),
     // TRAVEL: new heroes always begin in Applebell Green.
     zone: 'applebellGreen',
-    name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, hair2, created: now, played: now, playTime: 0,
+    name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, hair2, created: now, played: now, playTime: 0, titles: noTitles(),
   });
 }
 import {syncSkills} from './skills.js';
@@ -43,6 +43,7 @@ import {petState} from './pets/eggs.js';
 import {migrateStones,migrateMarks} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
 import {migrateLooks} from './looks/heroLooks.js';
+import {noTitles,titlesState} from './zoneTitle/seen.js';   // ZONE TITLES: hero.titles = { v, seen }
 import {storyState} from './story/facts.js';   // STORY
 import {xpToNext,scalingState} from './scaling.js';   // SCALING: XP curve + hero.scaling (tier, bosses beaten per zone)
 function fillDefaults(h, bosses = []) {
@@ -63,6 +64,7 @@ function fillDefaults(h, bosses = []) {
   // DOORS: the lamps in Bellwake Vale unlock dungeons per hero. Heroes from before the lamps (no doorLights yet) keep
   // what the old rule had opened for them: beating any boss opened the Ice Caverns and the Ember Depths.
   h.doorLights??=h.bossKills>0?{iceCaverns:true,emberDepths:true}:{};
+  titlesState(h);   // ZONE TITLES: old heroes count every place they have been to
   storyState(h);   // STORY: what this hero answered, saw and heard (js/story/facts.js)
   h.currency??={};
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;

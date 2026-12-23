@@ -3,6 +3,7 @@
 import { needModel } from './models.js';
 import { modelOf } from './enemyPool.js';
 import { ENEMIES, OLD_LOOKS } from './data/enemies.js';
+import { preloadTitle } from './zoneTitle/zoneTitle.js';
 import { RUNS } from './data/runs.js';
 import { NEW, NEW_BOSS, NEW_GUARD, allFor } from './data/newLooks.js';
 
@@ -12,6 +13,7 @@ export const NAMED_MODELS = [
   ...(NEW.castleGuards ? Object.values(NEW_GUARD).map(g => g.model) : [])];
 
 export function preloadFoes(zone) {
+  if (!new URLSearchParams(location.search).has('travel') && !document.getElementById('zoneTitle')) preloadTitle(zone.id);   // ZONE TITLES: a hero picked on the title screen may enter here
   if (zone.kind === 'town') return;
   const types = new Set([zone.boss || 'captain']);
   const run = RUNS[zone.run], rooms = run?.pool ? Object.values(run.pool).flat() : [];

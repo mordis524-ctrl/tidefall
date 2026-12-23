@@ -104,17 +104,17 @@ export function createHouse({ rooms, hero, save, sfx, toast, pause, won = () => 
 
   // ---------- Tell Me a Lie ----------
   function lie() {
-    tidy(); const el = show('Tell Me a Lie', 'Three rounds. A truth is 1 point, a lie he swallows is 3. Merry calls right 6 times in 10. A wrong call gives the other one 2. He starts with 1, because it’s his house.', line('lie'), body => { if (!poor(body)) { stakes(body); button(row(body), 'Deal', go); } exit(body); });
+    tidy(); const el = show('Tell Me a Lie', 'Three rounds. A truth is 1 point, a lie she swallows is 3. Merry calls right 6 times in 10. A wrong call gives the other one 2. She starts with 1, because it’s her house.', line('lie'), body => { if (!poor(body)) { stakes(body); button(row(body), 'Deal', go); } exit(body); });
     async function go() {
       const bet = stake; pay(-bet); const R = lieRound(), cards = deck(H()); let you = 0, he = LIE.head; const body = side.querySelector('.body');
       const score = () => `<div class="score"><span>You ${you}</span><span>Merry ${he}</span></div>`, ask = list => new Promise(ok => { body.innerHTML = score(); const r = row(body); list.forEach(([t, small, v], i) => button(r, t, () => ok(v), { cls: 'wide' + (i ? ' soft' : ''), small, key: String(i + 1) })); });
       for (let k = 0; k < LIE.rounds && open?.id === 'lie'; k++) {
         const c = cards[k] || { truth: 'I came here on my own two feet.', lies: ['I came here on somebody else’s feet.', 'I came by snail.'] }; says('Your turn. What have you done, then?');
-        const said = await ask([[c.truth, 'True. 1 point if he lets it go.', 0], [c.lies[0], 'A lie. 3 points if he swallows it.', 1], [c.lies[1], 'A lie. 3 points if he swallows it.', 1]]);
+        const said = await ask([[c.truth, 'True. 1 point if she lets it go.', 0], [c.lies[0], 'A lie. 3 points if she swallows it.', 1], [c.lies[1], 'A lie. 3 points if she swallows it.', 1]]);
         const card = node('laid_' + (k + 1)); if (card) { const h = home(card); card.visible = true; run(.3, q => { card.position.y = h.p.y + (1 - ease(q)) * .5; }); } sfx('cardTick'); body.innerHTML = score(); says('Hmm...'); await wait(.9);
         const t = R.tell(said); you += t.points; he += t.merry; says(line(said ? (t.calls ? 'caught' : 'swallowed') : t.calls ? 'doubted' : 'swallowed')); sfx(t.points ? 'pickup' : 'poof'); body.innerHTML = score(); await wait(1.7); if (!open) return;
         const m = R.merry(); says('My turn. ' + claim(H(), m.lies)); body.innerHTML = score(); await wait(.5); if (m.blinks) blink(); else sigh(); await wait(.8);
-        const called = await ask([['That’s a lie', 'Right: 2 points for you. Wrong: 2 for him.', true], ['I believe you', 'If it was a lie: 3 points for him.', false]]), r = R.call(m, called); you += r.you; he += r.merry;
+        const called = await ask([['That’s a lie', 'Right: 2 points for you. Wrong: 2 for her.', true], ['I believe you', 'If it was a lie: 3 points for her.', false]]), r = R.call(m, called); you += r.you; he += r.merry;
         says(line(m.lies ? (called ? 'mecaught' : 'mefooled') : called ? 'metrue' : 'mefair')); sfx(r.you ? 'pickup' : 'turn'); body.innerHTML = score(); await wait(1.8); if (!open) return;
       }
       const sum = you > he ? Math.floor(bet * LIE.pays) : you === he ? bet : 0; pay(sum); says(line(you > he ? 'youwin' : you === he ? 'tie' : 'iwin')); sfx(you > he ? 'victory' : 'turn');

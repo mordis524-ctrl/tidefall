@@ -273,7 +273,8 @@ export function createVale(env){
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
     vista:vista.frame,restore:vista.restore,
     pollDoors:doors.poll,
-    cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,
+    cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up
+    
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
       const {x,z}=player.position,d=dist(x,z,den);

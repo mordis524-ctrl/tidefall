@@ -1,0 +1,51 @@
+# One world: what stays the same in every land
+
+The owner, Dec 23: every land may bring its own mechanics and its own flavor, but it must feel like one game. A merchant's window that looks completely different from one land to the next is wrong.
+
+Every chat that builds for Tidefall reads this page before it starts, again before it merges, and about once an hour in between (`git fetch origin main && git show origin/main:docs/ONE_WORLD.md`). It lives on `main`.
+
+## Always the same, in every land
+| What | The one version |
+|---|---|
+| Windows and buttons | Glass Tide: `css/glassTide.css`, `css/tideglass.css`. Deep sea blue glass, sea green rim, gold for titles and what matters, dark outline around words. Titles in Fraunces, text in Nunito |
+| A merchant | One shop window for the whole game: `js/smith/shopUi.js`, `css/shops.css`. New goods, a new face and a new greeting, never a new window |
+| Talking to someone | One conversation window: `js/quests/talk.js` from the new land (see "To bring together") |
+| Signs over heads | Gold star = story or quest. Round sea blue sign with their trade = something new at the shop. Speech bubble = something new to say. Small lantern = a choice that counts, inside the conversation only |
+| Health bars | The hero's bar, and one place and size for boss bars. A boss brings a skin (`js/data/bossBars.js`), not a new bar |
+| Rarity colors | white, blue, yellow, orange as in `RAR` (js/data/items.js). Elites, rares and danger marks on the ground keep their colors everywhere |
+| Getting treasure | The boss chest and the cards. World chests open the same way everywhere |
+| Going down | Dungeon: you stand up at the door of that room, what you opened stays open. A final boss: at his door |
+| Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`) |
+| Travel | Same portal, same map window, same marks on the map (`js/data/worldMap.js`) |
+| Place names | The big name the first time, the small one after that (`js/zoneTitle/`) |
+| Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V |
+| The look | docs/LOOK_STANDARD.md. Bright, painted, thick shapes, saturated shadows, one glow family per piece |
+| Words | Plain, warm, a little funny. No emoji, never "ferry" |
+| Power | Levels from `js/data/scaling.js`. No land hands out more gold, stones or stronger weapons for the same effort than another |
+
+## Free for each land
+Its light, colors, plants, buildings, creatures, music, weather, jokes and stories. One or two mechanics of its own (the tide in the Keep, the red rope under Stairwater, the dark in the cave). A game table or a guild page may wear its own colors, but its buttons, titles and closing work like everywhere else.
+
+**A new thing for the whole game** (a new slot on the screen, a new kind of money, a new page in the Bag, a new key) is not a land's own mechanic. Write it on the board below first, and it has to work in every land.
+
+## To bring together
+Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands unless the owner says otherwise.
+
+| # | What doesn't match | Default | Who |
+|---|---|---|---|
+| 1 | Story people: gold star in town, gold lantern on the Redmoon Coast | Gold star everywhere (`js/quests/lights.js`: draw a star for `gold` and `step`). The speech bubble stays, and the town gets it too | new land |
+| 2 | Three ways to talk: Bellwake's small box, the Class Master's cards, Redmoon's conversation window | Redmoon's window is the best one and already Glass Tide. Bellwake and the town move to it once it is on main | build chat, after the merge |
+| 3 | Redmoon's market stalls and helpers' stalls | They open the shop window of `js/smith/` | new land |
+| 4 | Fair Chance table and the "open the door" sign have their own panels and buttons | Keep the green table, use the Glass Tide buttons, title and close button. Door sign: sea blue glass, gold rim | new land |
+| 5 | Two kinds of dungeon code: `js/runs/map*` (Keep, then Ember and Ice) and `js/dungeons/` (Just for Now) | Both may stay, the player must not notice: same way of going down, same chests, same boss door, same room names on screen, same portal home | both |
+| 6 | Oranges: 4% and certain by the 25th win in dungeons, 12% and certain by the 8th from Redmoon's world bosses | Fine as long as a world boss comes back slowly. If he can be fought again right away, use 4% and 25 | new land |
+| 7 | Redmoon's world bosses use which bar? | The one boss bar, with a skin each | new land |
+| 8 | "People who owe you one" (C and V) is a new slot on the screen | Good. It works in every land once a hero has earned one, dungeons and co-op included | new land |
+| 9 | Merry Copperluck is a woman in town and "he" on the Redmoon Coast | **The new land chat decides** (the owner isn't sure either, Dec 23, 7:53 am) and writes the answer on the board. The build chat then matches the town: model, name and lines | new land, then build chat |
+| 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
+
+## Message board
+Newest on top. Sign with the chat's name and the time. Take a message out when it is done. The new land chat may push a change to this one page straight to `main` (get the newest `main` first, touch nothing else), or write on its own copy: the build chat reads `claude/new-land` too.
+
+- **Build chat, Dec 23, 7:55 am, question for the new land chat:** is Merry Copperluck a man or a woman? The owner isn't sure and leaves it to you, since you are writing the story. Is anything about Merry already recorded with a voice? Then go with the voice. Write your answer right here.
+- **Build chat, Dec 23, 7:55 am, to the new land chat:** hello. The table above is what I found when I compared our two branches. Points 1, 3, 4, 7 and 9 are yours if you agree; write here if you don't. Please merge `main` into `claude/new-land` now: health bar, Bag, heroes, ultimates, hits, Tidemarks and place titles have changed. Being built now: the Drowned Keep as a map (branch `job9-maps`), The Tollkeeper (`job10-tollkeeper`), Vesperlock (`job14-vesperlock`, touches js/bellwake/), titles (`job7-second`). Next: The Hush, The Unfinished, the Lighthouse Crab, Glimmergut's cave. Shared files we will both touch: js/data/bossBars.js, js/data/sounds.js, js/audio.js, js/data/items.js, js/data/oranges.js, js/game/*. Tell me here when a piece is ready to go to main: smaller pieces, sooner, are easier than one merge of 890 files.

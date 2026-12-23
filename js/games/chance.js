@@ -44,7 +44,7 @@ export function derbyRace(talk = null, random = Math.random) {
 
 // ---------- Tell Me a Lie: three rounds each, out of what the hero really did ----------
 // You tell: a true thing (safe, 1 point) or a lie (3 points if Merry swallows it). Merry calls right 6 times in 10. A wrong call gives you 2.
-// He tells: you call it or you don't. His frog knows: when Merry lies it blinks 3 times in 5, and 1 time in 4 when he doesn't.
+// She tells: you call it or you don't. His frog knows: when Merry lies it blinks 3 times in 5, and 1 time in 4 when she doesn't.
 export const LIE = { rounds: 3, right: .6, truth: 1, lie: 3, wrongCall: 2, caught: 0, blink: 3 / 5, itch: 1 / 4, half: .5, head: 1, pays: 1.9 };   // head = Merry's one point for being the house
 export function lieRound(random = Math.random) {
   return {

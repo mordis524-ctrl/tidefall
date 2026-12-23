@@ -27,7 +27,7 @@ export const MORE=[...GUILDFOLK,
   // ---- the Evening Class ----
   {id:'dill',name:'Professor Dill',job:'The Evening Class',at:AT.lateRoom,face:.3,look:{model:'heroFRobe',hair:'#dcd8d2',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12,prop:'chalk'},
     voice:{pitch:206,sway:.08,pace:6.8,size:1,breath:.16,buzz:'reed',bounce:.02},lines:[
-      {id:'dill.went',once:true,weight:2,when:pick('redmoon.merry','went'),text:'He writes to me. He’s lost eight games, two hats and a boot. The spelling’s much better.'},
+      {id:'dill.went',once:true,weight:2,when:pick('redmoon.merry','went'),text:'She writes to me. She’s lost eight games, two hats and a boot. The spelling’s much better.'},
       {id:'dill.sent',once:true,weight:2,when:pick('redmoon.merry','sent'),text:'I haven’t used the new chalk yet. I’m saving it. Don’t ask me for what, I’ll only make up something clever.'},
       {id:'dill.kept',once:true,weight:2,when:pick('redmoon.merry','kept'),text:'I can write quite small, you know. This will last me another year, if I leave out the vowels.'},
       {id:'dill.coat5',once:true,weight:4,when:pick('redmoon.dismissed','said'),text:'I went down to the harbor. There’s a man down there who shouts. I taught him for two years, and I’d never seen him outdoors. He gave me a squid. What does one DO with it?'},
@@ -37,14 +37,14 @@ export const MORE=[...GUILDFOLK,
       {id:'dill.a',text:'Is that a question? It didn’t go up at the end.'}]},
   {id:'otto',name:'Otto',job:'Front bench',at:[-22.6,15.8],face:.4,look:{model:'heroMRobe',hair:'#c78f4a',dye:{main:'royal',trim:'sunflower',metal:'slate'},scale:.82,prop:'scarf'},
     voice:{pitch:334,sway:.2,pace:8.8,size:.78,breath:.08,buzz:'soft',bounce:.14},lines:[
-      {id:'otto.coat',once:true,weight:2,when:pick('redmoon.merry','went'),text:'I won his coat. It’s got thirteen pockets. I’ve only found nine so far, and I can’t find the way out of one of them.'},
+      {id:'otto.coat',once:true,weight:2,when:pick('redmoon.merry','went'),text:'I won Merry’s coat. It’s got thirteen pockets. I’ve only found nine so far, and I can’t find the way out of one of them.'},
       {id:'otto.after5',once:true,weight:4,when:{quest:['redmoon.classDismissed','done']},text:'I went HOME. After class. I’d never done it before. My mom said, “You’re early.” I said, “Early for WHAT?” She didn’t know, either!'},
       {id:'otto.member',when:{member:'mages'},text:'My great-grandfather had this seat. And he left a note in it. It says, “Bring a cushion.”'},
       {id:'otto.a',text:'I know the answer to that. Ask me the question.'}]},
-  {id:'merry',name:'Merry Copperluck',job:'Gambler',at:AT.dicePier,face:-.3,look:{model:'heroRogue',hair:'#b5512c',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.24,prop:'dice'},
+  {id:'merry',name:'Merry Copperluck',job:'Gambler',at:AT.dicePier,face:-.3,look:{model:'heroF',hair:'#d8582a',dye:{main:'violet',trim:'sunflower',metal:'sunGold'},scale:1.1,prop:'dice'},
     voice:{pitch:150,sway:.26,pace:7.8,size:1.08,breath:.14,buzz:'round',bounce:.12},lines:[
       {id:'merry.went',once:true,weight:2,when:end('redmoon.absent','went'),text:'I bet on rain, and it didn’t rain! I bet on heads, and it was tails! I had NO idea! How do you people stand it? It’s marvelous!'},
-      {id:'merry.luck',once:true,weight:2,when:{...end('redmoon.absent'),not:pick('redmoon.merry','went')},text:'I rolled a twelve just now, and I thanked her for it, out loud. A gull looked at me. I don’t care. You should always say thank you.'},
+      {id:'merry.luck',once:true,weight:2,when:{...end('redmoon.absent'),not:pick('redmoon.merry','went')},text:'I rolled a twelve just now, and I thanked the Professor for it, out loud. A gull looked at me. I don’t care. You should always say thank you.'},
       {id:'merry.a',text:'Three to one you walk away. Two to one you come back.'}]},
   // ---- the Ninth Count ----
   {id:'constance',name:'Big Constance',job:'The Ninth Count. Also cooks',at:AT.countHouse,face:.2,look:{model:'heroWarrior',hair:'#8a5a3a',dye:{main:'ember',trim:'snow',metal:'bark'},scale:1.42,prop:'ladle'},

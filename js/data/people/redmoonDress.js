@@ -32,7 +32,7 @@ export const DRESS={
   josiah:   {wear:[['sash','#a3202c']]},
   dill:     {wear:[['bun','#dcd8d2'],['glasses','#2f2740'],['scarf','#8b74e0'],'chalkAndSlate'],build:[1,.95,1],idle:.6},
   otto:     {wear:[['scarf','#d9a827'],['cap','#2a4fb8']],build:[1,1.02,1.2],idle:1.4},
-  merry:    {model:'heroM',wear:[['tricorn','#7a1f2e','#e0a530'],['scarf','#e0a530'],'dice'],build:[1,1,1],idle:1.3},
+  merry:    {model:'heroF',wear:[['tricorn','#7a1f2e','#e0a530'],['scarf','#e0a530'],'dice'],build:[1,1,1],idle:1.3},
   constance:{model:'heroF',wear:[['bun','#8a5a3a'],['apron','#f3e9d8'],'ladle'],build:[1.02,1.34,.92],idle:.8,poses:[{when:q('redmoon.stayDown','winner'),pose:'floor'}]},
   lull:     {wear:[['hood','#241d2b'],['shawl','#2e2436'],'candleSnuffer'],build:[1,.95,1],idle:.45,poses:[{when:{not:q('redmoon.seventeenQuest','bench')},pose:'sit',y:SEAT.bench}],seat:'bench'},
   basil:    {wear:[['cap','#6b7a52'],['glasses','#5a4a38'],'geranium'],build:[.97,1.02,1]},
