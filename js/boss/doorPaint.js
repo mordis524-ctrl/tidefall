@@ -24,7 +24,7 @@ export function prepare(geometry) {
     const hard = list.length !== 2 || faces[list[0][0]].N.dot(faces[list[1][0]].N) < .92; if (!hard) continue;
     for (const [f, j] of list) for (let k = 0; k < 3; k++) far[(f * 3 + k) * 3 + j] = k === j ? faces[f].high[j] : 0;
   }
-  g.setAttribute('edgeFar', new THREE.BufferAttribute(far, 3));
+  g.setAttribute('edgeFar', new THREE.BufferAttribute(far, 3)); g.setAttribute('own', p.clone());   // own = where a corner lies in its own piece: the paint stays put when pieces are drawn as one
   const line = new THREE.BufferGeometry(), dir = new Float32Array(n * 3); line.setAttribute('position', p.clone());
   for (let i = 0; i < n; i++) { const s = sum[ids[i]], l = s.length() || 1; dir[i * 3] = s.x / l; dir[i * 3 + 1] = s.y / l; dir[i * 3 + 2] = s.z / l; } line.setAttribute('normal', new THREE.BufferAttribute(dir, 3));
   return { painted: g, line };
@@ -39,7 +39,7 @@ export function doorPaint(source, tint, his) {
   const C = DOOR.paint, m = toonOf(source).clone(); if (tint) m.color.multiply(new THREE.Color(tint)); m.emissiveMap = m.map; m.emissive.set(C.lift);
   m.onBeforeCompile = sh => {
     for (const k of ['brass', 'key', 'stoneWear', 'woodWear', 'dust']) sh.uniforms['d_' + k] = { value: new THREE.Color(...C[k]) };
-    sh.vertexShader = 'attribute vec3 edgeFar; varying vec3 dE,dP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n dE=edgeFar; dP=position;');
+    sh.vertexShader = 'attribute vec3 edgeFar,own; varying vec3 dE,dP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n dE=edgeFar; dP=own;');
     sh.fragmentShader = `varying vec3 dE,dP; uniform vec3 d_brass,d_key,d_stoneWear,d_woodWear,d_dust; ${NOISE}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', `
       { float row=${his ? 'floor(vMapUv.y*7.)+2.' : 'floor(vMapUv.y*9.)'}, far=min(dE.x,min(dE.y,dE.z));
         ${his ? 'if(row==3.) row=4.;' : ''} float big=dn(dP*2.3), mid=dn(dP*7.), fine=dn(dP*23.); vec3 K=normalize(vec3(-.5,.62,.6)); float lit=max(0.,dot(normalize(normal),K));

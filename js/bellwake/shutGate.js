@@ -67,7 +67,7 @@ export function shutGate(env, state) {
     // somebody small walks behind you, all the way to the door
     const h = player.position; if (done === 3 && !home && !his && !scenes.active) { const m = lastPos ? Math.hypot(h.x - lastPos[0], h.z - lastPos[1]) : 0; walked += Math.min(m, .5); path.push([h.x, h.z]); if (path.length > 90) path.shift(); if (walked > .46 && path.length > 24) { walked = 0; const a = path[path.length - 24], b = path[path.length - 18], ang = Math.atan2(b[0] - a[0], b[1] - a[1]), k = steps % 2 ? 1 : -1, i = steps++ % 14; trail.put(i, a[0] + Math.cos(ang) * k * .13, Y + .01, a[1] - Math.sin(ang) * k * .13, .34, ang); born[i] = t; sfx('smallStep'); } } else path.length = 0;
     lastPos = [h.x, h.z];
-    for (let i = 0; i < 14; i++) { const u = t - born[i]; trail.alpha.array[i] = u < 0 || u > 5 ? 0 : sat(u * 6) * sat((5 - u) / 2); trail.lit.array[i] = 1; trail.m.geometry.attributes.side.array[i] = i % 2 ? 1 : -1; } trail.alpha.needsUpdate = trail.lit.needsUpdate = true;
+    for (let i = 0; i < 14; i++) { const u = t - born[i]; trail.alpha.array[i] = u < 0 || u > 5 ? 0 : sat(u * 6) * sat((5 - u) / 2); trail.lit.array[i] = 1; trail.m.geometry.attributes.side.array[i] = i % 2 ? 1 : -1; } trail.alpha.needsUpdate = trail.lit.needsUpdate = true; trail.m.visible = t - Math.max(...born) < 5;
     for (let i = 0; i < 3; i++) { glow[i] += Math.sign(want[i] - glow[i]) * Math.min(Math.abs(want[i] - glow[i]), dt * 2.6); marks.lit.array[i * 2] = marks.lit.array[i * 2 + 1] = glow[i]; } marks.lit.needsUpdate = true;
     open += ((his && !scenes.active ? .35 : 1) - open) * Math.min(1, dt * 2); marks.m.material.uniforms.low.value = open; marks.m.material.uniforms.t.value = trail.m.material.uniforms.t.value = t;
   }
