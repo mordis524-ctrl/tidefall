@@ -1,16 +1,17 @@
 // FAVORS, the rules only: what a hero has earned, wears and can call. No screen, no sound, nothing random.
 // (js/data/favors.js has the words and numbers; js/favors/favors.js ties this to the game; node tools/favors/check.mjs tests it.)
-// Saved on the hero:  hero.favors = { v: 1, worn: ['lightsOn'], told: { lightsOn: 1 }, rest: { notTonight: 5230 } }
-//   told = the hero has been told that he earned it     rest = play time (hero.playTime) at which a long rest is over
+// Saved on the hero:  hero.favors = { v: 1, worn: ['lightsOn'], told: { lightsOn: 1 }, rest: { notTonight: 5230 }, turn: { lightsOn: 2 } }
+//   told = the hero has been told that he earned it     rest = play time (hero.playTime) at which a long rest is over     turn = calls so far: they take turns with their lines
 // CO-OP: every hero keeps their own. A call is one small message, { id, answer, x, z, a, dmg, seed }: both browsers draw it, and the
 // host's enemies feel it.
 import { FAVORS, RULES } from '../data/favors.js';
+import { FAVOR_LINES } from '../data/lines/favors.js';
 import { know } from '../story/facts.js';
 
 export const IDS = Object.keys(FAVORS).sort((a, b) => FAVORS[a].order - FAVORS[b].order);
 export function favorState(h) {
   const s = h.favors = h.favors && typeof h.favors === 'object' ? h.favors : {};
-  s.v ??= RULES.version; if (!Array.isArray(s.worn)) s.worn = []; for (const k of ['told', 'rest']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  s.v ??= RULES.version; if (!Array.isArray(s.worn)) s.worn = []; for (const k of ['told', 'rest', 'turn']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
   return s;
 }
 // 'have' | 'lost' (a choice cost it) | 'not' (yet)
@@ -27,11 +28,16 @@ export function answerOf(h, id, now = {}) {
   const F = FAVORS[id], forced = h?.favors?.test?.[id];
   return F.answers.find(a => typeof forced === 'string' ? a.id === forced : !a.when || know(h, a.when, now)) || F.answers.at(-1);
 }
-export function withAnswer(id, a) {
-  const F = FAVORS[id], A = typeof a === 'string' ? F.answers.find(x => x.id === a) || F.answers.at(-1) : a;
-  return { ...F, id, answer: A.id, line: A.line, by: A.by, look: A.look || '', why: A.why, sees: A.sees || F.sees, does: A.does || F.does, seconds: A.seconds || F.seconds, power: { ...F.power, ...A.set } };
+// n = how often he has called them: they never say the same thing twice in a row. by = who says it, null = nobody, it is written.
+export function withAnswer(id, a, n = 0) {
+  const F = FAVORS[id], A = typeof a === 'string' ? F.answers.find(x => x.id === a) || F.answers.at(-1) : a, all = FAVOR_LINES[id].arrive[A.id], l = all[n % all.length];
+  return { ...F, id, answer: A.id, line: typeof l === 'string' ? l : l.text, by: typeof l === 'string' ? F.who[0] : l.by, n, look: A.look || '', why: A.why, sees: A.sees || F.sees, does: A.does || F.does, seconds: A.seconds || F.seconds, power: { ...F.power, ...A.set } };
 }
-export const favorOf = (h, id, now) => withAnswer(id, answerOf(h, id, now));
+export const favorOf = (h, id, now) => withAnswer(id, answerOf(h, id, now), h?.favors?.turn?.[id] || 0);
+// What they say when the story is over and the favor is his: { who, text }. Or, while his choice has cost him the favor, that.
+export const offerOf = (h, id, now = {}) => FAVOR_LINES[id].offer.find(l => !l.when || know(h, l.when, now));
+export const lostOf = id => FAVOR_LINES[id].lost;
+export const said = (h, id) => { const s = favorState(h); s.turn[id] = (s.turn[id] || 0) + 1; };
 // "take 20% more": numbers inside the text come from the data, so the words can never be wrong.
 const NUMBER = { more: v => Math.round((v - 1) * 100) + '%', health: v => Math.round(v * 100) + '%', hits: v => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][v] || v };
 export const words = f => f.does.replace(/\{(\w+)\}/g, (_, k) => (NUMBER[k] || String)(f.power[k]));
@@ -69,4 +75,4 @@ export function createClock() {
     clear() { left.clear(); ago.clear(); calm = 99; fight = false; },
   };
 }
-export const callOf = (f, x, z, a, dmg, seed) => ({ id: f.id, answer: f.answer, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, a: Math.round(a * 100) / 100, dmg: Math.round(dmg * 10) / 10, seed });
+export const callOf = (f, x, z, a, dmg, seed) => ({ id: f.id, answer: f.answer, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, a: Math.round(a * 100) / 100, dmg: Math.round(dmg * 10) / 10, seed, n: f.n });

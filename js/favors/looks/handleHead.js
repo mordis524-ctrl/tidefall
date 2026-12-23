@@ -51,7 +51,7 @@ export default K => {
       staff.u.open.value = seg(t, .2, B.start + .3); staff.u.head.value = m < 0 ? -1 : Math.min(15.999, m / B.note); staff.u.fade.value = 1 - go; staff.u.reach.value = 4.9; staff.at(t, K.fade);
       if (m >= 0 && n < TUNE.length && n !== fx.n) { fx.n = n; K.sfx('note', { n, last: n === TUNE.length - 1 }); const a = n / 16 * TAU, r = 2.8 + TUNE[n] / 12 * 1.55, x = Math.sin(a) * r, z = -Math.cos(a) * r; bits.add({ at: [x, .5, z], v: [0, 2.2, -.2], drag: 1.3, sway: 1, life: 1.3, size: [.4, 1], color: C.hot, shape: n % 3 ? 'note' : 'notes', glow: .2 }); for (let k = 0; k < 6; k++) bits.add({ at: [x, .3, z], v: [(K.rand() - .5) * 3, 2 + K.rand() * 2, (K.rand() - .5) * 3], g: 5, life: .6, size: [.2, .05], color: C.hot, shape: 'star', glow: .8 }); bits.add({ at: [(K.rand() - .5) * 1.4, 3.3, -3.1], v: [(K.rand() - .5) * 2, 1.4, .6], drag: .6, sway: 1.4, life: 1.6, size: [.25, .6], color: [1.6, 1.1, .5], shape: 'note', glow: .3 });
         for (const e of c.sway.near(c.x, c.z, c.P.radius)) bits.add({ at: [e.g.position.x - c.x, .2, e.g.position.z - c.z], life: .42, size: [.8, 2.2], color: C.main, shape: 'ring', glow: .7, alpha: .8 }); }
-      if (t > end - .2 && !fx.d) { fx.d = 1; K.say('All the way to the last note.', { over: [0, 3.4, -3.4], note: true, seconds: 1.5 }); }
+      if (t > end - .75 && !fx.d) { fx.d = 1; K.say(c.f.line, c.f.by ? { over: [2.6, 3.6, -3.6], voice: c.f.by, seconds: 1.7 } : { over: [0, 4.6, -3.6], note: true, seconds: 1.7 }); }
       K.dusk(.42 * seg(t, 0, .5) * (1 - go), [{ x: 0, z: 0, r: 6.4, k: 1 }, { x: 0, z: -3.6, y: 3.1, r: 2, k: 1 }]); if (t < 1.4) K.look(0, -1, .97, .4);
     },
   };

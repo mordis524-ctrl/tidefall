@@ -51,16 +51,16 @@ export function createFavors(game) {
   function crowd(x, z, r) { const l = sway.near(x, z, 9); let best = null, most = 0; for (const e of l) { const c = l.filter(o => Math.hypot(o.g.position.x - e.g.position.x, o.g.position.z - e.g.position.z) < r * .8), k = c.length - Math.hypot(e.g.position.x - x, e.g.position.z - z) * .03; if (k > most) { most = k; best = c; } } if (!best) return { x: x + Math.sin(player.rotation.y) * 4, z: z + Math.cos(player.rotation.y) * 4 }; return { x: best.reduce((s, e) => s + e.g.position.x, 0) / best.length, z: best.reduce((s, e) => s + e.g.position.z, 0) / best.length }; }
   function call(n = 0) {
     const h = hero(); if (!h || st.dead) return false; const id = R.worn(h, now())[n]; if (!id) return false; const F = R.favorOf(h, id, now()), say = t => { toast(t); return false; };
-    if (F.itself) return say(`${F.name} works by itself. Let’s hope you never see it.`); if (IS_TOWN) return say('Not here. Everybody’s having a nice evening.');
+    if (F.itself) return say(`${F.name} works by itself. Let’s hope you never see it.`); if (game.bossScene?.active) return false; if (IS_TOWN) return say('Not here. Everybody’s having a nice evening.');
     const left = clock.wait(h, id); if (left > 0) return say(`${F.name}: ${Math.ceil(left)} seconds. They have their own things to do, too.`); if (shows.get(id)?.state !== 'ready') return say('They’re on their way.'); if (runs.some(r => r.f.id === id && r.mine)) return false;
     const { x, z } = player.position; if (!FREE.includes(id) && !sway.near(x, z, RULES.reach + 3).length) return say('Nobody here needs it. Save it.');
     let at = { x, z }; if (PLACE[id] === 'crowd') at = crowd(x, z, F.power.radius); else if (PLACE[id] === 'strong') { const e = sway.strongest(sway.near(x, z, 13)); if (e) at = { x: e.g.position.x, z: e.g.position.z }; }
     let a = player.rotation.y; const l = sway.near(x, z, RULES.reach); if (id === 'theHaul' && l.length) { const mx = l.reduce((s, e) => s + e.g.position.x - x, 0), mz = l.reduce((s, e) => s + e.g.position.z - z, 0); if (Math.hypot(mx, mz) > .5) a = Math.atan2(mx, mz); }
-    clock.used(h, id); G.saveSoon = true; const m = R.callOf(F, at.x, at.z, a, st.dmg, Math.floor(Math.random() * 997)); if (F.titles) m.title = picked(h, 'redmoon.oswinTitle') || PARAMS?.get('title'); if (coop.on) coop.tell('favor', m); return begin(m, true);
+    clock.used(h, id); R.said(h, id); G.saveSoon = true; const m = R.callOf(F, at.x, at.z, a, st.dmg, Math.floor(Math.random() * 997)); if (F.titles) m.title = picked(h, 'redmoon.oswinTitle') || PARAMS?.get('title'); if (coop.on) coop.tell('favor', m); return begin(m, true);
   }
   // Starts one, ours or the friend's.
   function begin(m, mine) {
-    const f = R.withAnswer(m.id, m.answer), s = shows.get(m.id + (mine ? '' : '*')); if (s?.state !== 'ready') return false; const old = runs.find(r => r.s === s); if (old) finish(old);
+    const f = R.withAnswer(m.id, m.answer, m.n), s = shows.get(m.id + (mine ? '' : '*')); if (s?.state !== 'ready') return false; const old = runs.find(r => r.s === s); if (old) finish(old);
     const c = { f, P: f.power, B: BEATS[m.id], F: f, id: m.id, x: m.x, z: m.z, a: m.a, dmg: m.dmg, seed: m.seed, mine, s, t: 0, dt: 0, env, sway, todo: [], foes: [], D: DEEDS[m.id], who: mine ? player : coop.friend?.root || player };
     c.later = (sec, run) => c.todo.push([c.t + sec, run]); c.foes = c.D.pick?.(c, sway) || []; if (m.id === 'asFresh') { let r = m.seed * 7919 + 13; const R1 = () => (r = r * 16807 % 2147483647) / 2147483647; R1(); c.spots = c.B.hits.map((_, i) => { if (!i) return { x: c.x, z: c.z }; const e = c.foes[i % Math.max(1, c.foes.length)], a = R1() * 6.283, d = c.P.radius * (.35 + .5 * R1()); return e && i % 2 ? { x: c.x + (e.g.position.x - c.x) * .9, z: c.z + (e.g.position.z - c.z) * .9 } : { x: c.x + Math.sin(a) * d, z: c.z + Math.cos(a) * d }; }); }
     c.todo.push(...c.D.at(c, sway)); const K = s.K; K.F = f; K.title = f.titles?.[m.title] || 'Good evening.'; K.mine = mine; K.who = c.who; K.fade = 1; K.group.position.set(c.x, 0, c.z); K.group.visible = true; let rr = m.seed + 1; K.rand = () => (rr = (rr * 48271) % 2147483647) / 2147483647; for (let i = 0; i < 3; i++) K.rand();
@@ -82,7 +82,7 @@ export function createFavors(game) {
     st.hp = Math.max(1, st.hp - d); game.souls?.onHurt(d); game.num?.('-' + d, player.position, 'hurt'); sfx('hurt'); if (caught.kind === 'nine') { caught.c.D.wound(caught.c, sway); caught.c.s.look.wound?.(caught.c); }
   }
   // Not Tonight: he fell. The world waits, the boat comes, he stands up.
-  function rescue(id, live) { const h = hero(), F = R.favorOf(h, id, now()); clock.used(h, id); G.saveSoon = true; const p = player.position; down = { live, rot: player.rotation.y, t: 0 }; const m = R.callOf(F, p.x, p.z, player.rotation.y, st.dmg, Math.floor(Math.random() * 997)); if (coop.on) coop.tell('favor', m); if (!begin(m, true)) { down = null; if (live) { st.invuln = 1; safe = 1; st.hp = Math.round(st.maxHp * F.power.health); } return false; } if (!live) { const el = document.getElementById('dead'); if (el) el.style.display = 'none'; } sway.clear(); return true; }
+  function rescue(id, live) { const h = hero(), F = R.favorOf(h, id, now()); clock.used(h, id); R.said(h, id); G.saveSoon = true; const p = player.position; down = { live, rot: player.rotation.y, t: 0 }; const m = R.callOf(F, p.x, p.z, player.rotation.y, st.dmg, Math.floor(Math.random() * 997)); if (coop.on) coop.tell('favor', m); if (!begin(m, true)) { down = null; if (live) { st.invuln = 1; safe = 1; st.hp = Math.round(st.maxHp * F.power.health); } return false; } if (!live) { const el = document.getElementById('dead'); if (el) el.style.display = 'none'; } sway.clear(); return true; }
   function standUp(health, seconds) { st.dead = false; st.hp = Math.max(st.hp, Math.round(st.maxHp * health)); st.invuln = seconds; safe = seconds; if (G.run) G.run.died = false; down = down && { ...down, up: 0 }; G.moving = false; st.target = null; const el = document.getElementById('dead'); if (el) el.style.display = 'none'; }
   // he lies on his side, the way a downed friend does in co-op (js/coop/friendView.js)
   function lying(dt) {
@@ -99,7 +99,7 @@ export function createFavors(game) {
     if (h !== who) { who = h; clock.clear(); while (runs.length) finish(runs[0]); sway.clear(); stage.clear(); if (h) test(h); sig = ''; }
     if (!h) return; const n = now(), w = R.worn(h, n), s = w.join() + '|' + R.unlocked(h, n).length; if (s === sig) return; sig = s; for (const id of w) ready(id); if (coop.on && coop.friend) coop.tell('favors', w); slots.show(w.map(id => R.favorOf(h, id, n)), R.unlocked(h, n).length, R.places(h));
   }
-  function tellNews() { const h = hero(), l = R.news(h, now()); for (const id of l) { const F = R.favorOf(h, id, now()); toast(`${F.name}: somebody owes you one`); G.toastT = 3.4; sfx('sparkles'); } if (l.length) { sig = ''; G.saveSoon = true; } }
+  function tellNews() { const h = hero(), l = R.news(h, now()); for (const id of l) slots.offer(R.favorOf(h, id, now()), R.offerOf(h, id, now())); if (l.length) { sig = ''; G.saveSoon = true; } }
 
   const api = {
     call, wear(id) { const h = hero(), ok = h && R.wear(h, id, now(), clock.fighting && !IS_TOWN); if (ok) { sig = ''; G.saveSoon = true; check(h); } return !!ok; }, unlocked: () => R.unlocked(hero(), now()),
@@ -111,7 +111,7 @@ export function createFavors(game) {
     update(dt) {
       const h = hero(); if (h !== who || (look -= dt) <= 0) { look = .5; check(h); } if (!h || !shows.size && !runs.length) return; if (shows.size) warm();
       if (G.run && G.run.id !== runId) { runId = G.run.id; api.reset(); }   // a new run, or this one from the start
-      const going = G.running && !G.paused, asleep = st.dead && !coop.on, w = R.worn(h, now());
+      const going = G.running && !G.paused && !game.bossScene?.active, asleep = st.dead && !coop.on, w = R.worn(h, now());
       if (safe > 0 && going) { safe -= dt; if (safe <= 0) { safe = 0; st.invuln = 0; } }
       // fell: does somebody say no?
       if (st.dead && !coop.on && !down && w.includes('notTonight') && clock.ready(h, 'notTonight') && shows.get('notTonight')?.state === 'ready') rescue('notTonight', false);

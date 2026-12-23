@@ -31,7 +31,7 @@ export function createSlots({ api, hero, now, sfx, setPaused, coop, G, st }) {
     const h = hero(), stand = R.standing(h, id, now()), F = R.favorOf(h, id, now()), on = R.worn(h, now()).includes(id), who = F.who.map(w => names.get(w)?.name).filter(Boolean), c = F.colors, name = who.length > 1 && F.id !== 'notTonight' && F.id !== 'mindTheStep' ? who.slice(0, -1).join(', ') + ' and ' + who.at(-1) : F.id === 'theHaul' ? 'The whole street' : who[0];
     const a = el('article', 'fvCard ' + stand + (on ? ' on' : '')); a.style.cssText = `--card:${c.card};--ink:${c.ink};--edge:${c.edge}`;
     if (stand === 'have') a.innerHTML = `<div class="fvPic"><img src="assets/art/favors/${id}.webp" alt="" loading="lazy"><span>${favorIcon(id)}</span></div><div class="fvText"><h3>${esc(F.name)}</h3><p class="fvWho">${esc(F.id === 'theHaul' ? 'The whole street' : name)}</p><p class="fvDoes">${esc(R.words(F))}</p><p class="fvWhy">${esc(F.why)}</p></div><button type="button">${on ? 'With you' : 'Take along'}</button>`;
-    else a.innerHTML = `<div class="fvPic"><span>${favorIcon(id)}</span></div><div class="fvText"><h3>${stand === 'lost' ? esc(F.name) : 'Nobody yet'}</h3><p class="fvWho">${stand === 'lost' ? esc(name) : 'Somebody out there'}</p><p class="fvWhy">${esc(stand === 'lost' ? F.lost.text : F.hint)}</p></div>`;
+    else a.innerHTML = `<div class="fvPic"><span>${favorIcon(id)}</span></div><div class="fvText"><h3>${stand === 'lost' ? esc(F.name) : 'Nobody yet'}</h3><p class="fvWho">${stand === 'lost' ? esc(name) : 'Somebody out there'}</p><p class="fvWhy">${esc(stand === 'lost' ? `“${R.lostOf(id).text}”` : F.hint)}</p></div>`;
     const img = a.querySelector('.fvPic img'); if (img) img.onerror = () => img.remove();
     const b = a.querySelector('button'); if (b) { b.setAttribute('aria-pressed', on); b.onclick = () => { if (api.wear(id)) { sfx(on ? 'swing' : 'loot'); draw(id); } else if (api.clock.fighting) note('Not in the middle of a fight.'); }; } return a;
   }
@@ -45,7 +45,12 @@ export function createSlots({ api, hero, now, sfx, setPaused, coop, G, st }) {
     page.addEventListener('click', e => { if (e.target === page || e.target.closest('.fvClose')) close(); }); page.querySelector('.fvClose').focus({ preventScroll: true });
   }
   function close() { if (!page) return; page.remove(); page = null; setPaused(false); sfx('turn'); }
+  // ---------- the moment somebody owes him one: they say so themselves ----------
+  let card_ = null, queue = [];
+  function offer(F, l) { if (card_) { queue.push([F, l]); return; } const w = names.get(l.who), c = F.colors, e = card_ = el('div', 'fvOffer', `<span>${favorIcon(F.id)}</span><div><b>${esc(w?.name || '')}</b><p>${esc(l.text)}</p><small><em>${esc(F.name)}</em> ${F.itself ? 'It works by itself. You’ll know.' : shown.some(x => x.id === F.id) || R.worn(hero(), now()).includes(F.id) ? `Call with <kbd>${FAVOR_LABELS[Math.max(0, R.worn(hero(), now()).indexOf(F.id))]}</kbd>, once in a fight.` : 'Pick who comes along: <kbd>Shift + C</kbd>'}</small></div>`);
+    e.style.cssText = `--card:${c.card};--ink:${c.ink};--edge:${c.edge}`; document.body.append(e); sfx('sparkles'); const go = () => { if (!e.isConnected) return; e.classList.add('gone'); setTimeout(() => { e.remove(); if (card_ === e) card_ = null; const n = queue.shift(); if (n) offer(...n); }, 260); }; e.onclick = go; setTimeout(go, 6000 + l.text.length * 45); }
+
   // while the page is open, keys belong to it
   addEventListener('keydown', e => { if (!page) return; if (e.key === 'Escape' || (e.code === 'KeyC' && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); close(); } if (e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation(); }, true);
-  return { show, update, page: open, close, get open() { return !!page; } };
+  return { show, update, offer, page: open, close, get open() { return !!page; } };
 }

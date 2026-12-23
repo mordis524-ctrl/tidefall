@@ -1,6 +1,7 @@
 // Checks js/data/favors.js and js/favors/rules.js without a browser: node tools/favors/check.mjs
 import fs from 'fs';
 import { FAVORS, RULES } from '../../js/data/favors.js';
+import { FAVOR_LINES } from '../../js/data/lines/favors.js';
 import * as R from '../../js/favors/rules.js';
 import { QUESTS, CHOICES } from '../../js/data/quests/redmoon/index.js';
 import { PEOPLE } from '../../js/data/people/redmoon.js';
@@ -24,7 +25,8 @@ for (const [id, F] of Object.entries(FAVORS)) {
   for (const f of ['js/favors/looks/' + id + '.js']) ok(fs.existsSync(new URL('../../' + f, import.meta.url)), 'missing ' + f);
   for (const a of F.answers) { look(a.when, id, 'answer ' + a.id);
     const f = R.withAnswer(id, a), t = R.words(f); ok(!/[{}]|undefined|NaN/.test(t), `${id}.${a.id}: "${t}"`);
-    for (const s of [a.line, a.why, t, f.sees, F.sum, F.hint, F.name]) if (s) { ok(!/ferry/i.test(s), `${id}: says ferry`); ok(!/\p{Extended_Pictographic}/u.test(s), `${id}: emoji`); ok(!/['"]/.test(s), `${id}: straight quotes in ${s}`); ok(!/—/.test(s), `${id}: long dash in ${s}`); }
+    ok(FAVOR_LINES[id]?.arrive[a.id]?.length > 1, `${id}.${a.id}: no lines in js/data/lines/favors.js`); for (const k of Object.keys(FAVOR_LINES[id].arrive)) ok(F.answers.some(x => x.id === k), `${id}: lines for ${k}, but no such answer`);
+    for (const s of [f.line, a.why, t, f.sees, F.sum, F.hint, F.name]) if (s) { ok(!/ferry/i.test(s), `${id}: says ferry`); ok(!/\p{Extended_Pictographic}/u.test(s), `${id}: emoji`); ok(!/['"]/.test(s), `${id}: straight quotes in ${s}`); ok(!/—/.test(s), `${id}: long dash in ${s}`); }
     if (F.itself) continue; ok(f.seconds <= 14, `${id}: too long`);
   }
 }
@@ -37,6 +39,7 @@ end(h, 'redmoon.nobodyMissesIt'); h.story.picks['redmoon.tansy'] = 'told'; ok(R.
 end(h, 'redmoon.knot'); ok(R.standing(h, 'nobodyMissesIt') === 'have' && R.favorOf(h, 'nobodyMissesIt').answer === 'told', 'she forgives you later');
 ok(!R.wear(h, 'nobodyMissesIt', {}, true), 'not in a fight'); ok(R.wear(h, 'nobodyMissesIt') && R.worn(h).join() === 'nobodyMissesIt', 'one place: the new one takes it');
 h.guilds = { thieves: { rank: 3 } }; R.wear(h, 'lightsOn'); ok(R.worn(h).length === 2, 'two places after guild rank 3'); R.wear(h, 'lightsOn'); ok(R.worn(h).join() === 'nobodyMissesIt', 'again = put back');
+{ const a = R.favorOf(h, 'lightsOn').line; R.said(h, 'lightsOn'); ok(R.favorOf(h, 'lightsOn').line !== a, 'they take turns with their lines'); } ok(R.offerOf(h, 'lightsOn').text.includes('wasn’t your knife') && R.lostOf('nobodyMissesIt').text, 'offers fit the answer');
 const c = R.createClock(); ok(c.ready(h, 'lightsOn'), 'ready at first'); c.tick(.1, true); c.used(h, 'lightsOn'); ok(!c.ready(h, 'lightsOn'), 'used'); for (let i = 0; i < 100; i++) c.tick(.1, false); c.tick(.1, true); ok(!c.ready(h, 'lightsOn'), 'a new fight too soon doesn’t help');
 for (let i = 0; i < 500; i++) c.tick(.1, false); ok(!c.ready(h, 'lightsOn'), 'still resting'); ok(c.tick(.1, true) && c.ready(h, 'lightsOn'), 'the next fight brings it back');
 c.used(h, 'notTonight'); c.clear(); ok(!c.ready(h, 'notTonight'), 'a long rest is saved with the hero'); h.playTime += 601; ok(c.ready(h, 'notTonight'), 'and ends after ten minutes of play');
