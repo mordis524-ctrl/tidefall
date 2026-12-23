@@ -5,7 +5,7 @@
 import { glassPlane } from '../../fx/vesperGlass.js';
 import { VESPER_PLACE as AT } from '../../data/vesperlock.js';
 
-const LOCK = 1.24, FRONT = .60, WAKE = 1.75, BEHIND = -2.23;   // the height of the keyhole, how far in front of his middle it lies, when he starts to move, how far behind the door he crouches so that his wings are its leaves
+const LOCK = 1.40, FRONT = .60, WAKE = 1.75, BEHIND = -2.23;   // the height of the keyhole, how far in front of his middle it lies, when he starts to move, how far behind the door he crouches so that his wings are its leaves
 // the eye in the lock. open 0 to 1, at = where it looks (-1 to 1), slit = how narrow the pupil is, seam = light from between the leaves
 function eye(S) {
   const V = S.THREE.Vector2, m = S.add(glassPlane(1.9, 1.9, `vec2 q=p/.62; float lid=.62*open*sqrt(max(0.,1.-q.x*q.x*.98)); float up=lid*1.02-q.y, lo=q.y+lid*.86, in_=min(up,lo); if(abs(q.x)>1.02) in_=-1.;
@@ -26,7 +26,7 @@ export function enter(S) {
   const fell = (n, y) => { for (const x of [-3.4, 0, 3.4]) S.burst(S.at.x + x, S.y0 + y, S.at.z + .4, dust, n); };
   return {
     camera: [
-      [0, [.75, 2, 4.5], [0, 2.4, -.5]], [.7, [.55, 1.42, 2.7], [0, 1.27, .4]], [1.7, [.15, 1.32, 2.35], [0, 1.25, .4]],
+      [0, [.75, 2, 4.5], [0, 2.4, -.5]], [.7, [.55, 1.6, 2.9], [0, 1.42, .4]], [1.7, [.15, 1.48, 2.5], [0, 1.41, .4]],
       [2.25, [.3, 1.3, 4.4], [0, 1.9, .2]], [3.1, [1.7, 1.15, 9.3], [0, 2.55, .6]], [3.85, [.9, 1.05, 9.9], [-.1, 3.0, 1.2]], [5.7, [.2, 1.5, 10.8], [0, 2.9, 1.4]],
     ],
     events: [
@@ -54,7 +54,7 @@ export function die(S) {
   return {
     camera: [
       [0, [1.9, 1.5, 6.8], [0, 2.3, .4]], [1.3, [.9, 1.5, 6.0], [0, 2.1, .4]], [2.6, cam(1.4, 2.0, 9.4), cam(0, 2.5, 0)], [3.4, cam(.9, 1.9, 8.6), cam(0, 2.2, 0)],
-      [3.9, cam(-1.1, 3.1, 12.2), cam(-.5, .9, 3.4)], [4.75, cam(-.7, 2.2, 9.6), cam(-.2, 1.1, 1.5)], [5.3, cam(.2, 1.5, 4.0), cam(0, 1.3, 0)], [6.2, cam(.1, 1.6, 4.5), cam(0, 1.5, 0)],
+      [3.75, cam(-2.6, 4.7, 16.2), cam(-.7, .5, 4.2)], [4.8, cam(-1.0, 2.7, 11.4), cam(-.1, 1.1, 1.5)], [5.3, cam(.2, 1.5, 4.0), cam(0, 1.3, 0)], [6.2, cam(.1, 1.6, 4.5), cam(0, 1.5, 0)],
     ],
     events: [
       [.02, () => { S.sfx('bossFall'); S.sfx('kneel'); S.shake(.4); S.play('vesperShards', 0, 0, { overrides: { count: 60, height: 3.5, spread: 8, lift: 6, duration: 1.4 } }); }],
