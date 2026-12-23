@@ -28,7 +28,7 @@ export function makeGround(ctx, { solids }) {
       float line=tide(q),cc=F.r+(mid-.5)*.8;
       float wet=1.-smoothstep(line+.25,line+1.15+.5*mid,cc);float film=(1.-smoothstep(line-.1,line+.55,F.r))*step(-.2,F.r);
       vec3 damp=ramp3(sWet*.86,sWet,mix(sWet,sMid,.5),clamp(s,0.,1.));sand=mix(sand,damp,wet*.86);sand=mix(sand,sFilm,film*(.34+.3*d2.b));
-      float wrack=smoothstep(.16,.0,abs(cc-2.25-.35*sin(q.x*.5)-(d3.b-.5)*.8))*smoothstep(.50,.70,d3.g);sand=mix(sand,vec3(.50,.36,.42),wrack*.55);
+      float wrack=smoothstep(.16,.0,abs(cc-2.25-.35*sin(q.x*.5)-(d3.b-.5)*.8))*smoothstep(.50,.70,d3.g);sand=mix(sand,vec3(.72,.50,.44),wrack*.42);
       // turf
       float t=.42+(d1.g-.42)*.95+(d3.g-.42)*.35+(big-.5)*.75+(mid-.5)*.45+(lit-.80)*.8;
       vec3 turf=t<.5?mix(tLow,tMid,clamp(t*2.,0.,1.)):mix(tMid,tSun,clamp(t*2.-1.,0.,1.));turf=mix(turf,tTip,smoothstep(.86,1.25,t)*.75);

@@ -15,7 +15,7 @@ for f in sorted(RAW.glob('*.npz')):
     if f.stem=='isles': q=np.clip((-V[:,2]-60)/190,.12,.62)[:,None]; c=c*(1-q)+np.array([.62,.72,.92])*q
     s=kit.srgb(np.clip(c,0,1)); gl=glow>0; s[gl]=kit.srgb(kit.ramp(pal[gl].astype(int),val[gl]))
     keep=(lum[Fc].max(1)>.02)|(glow[Fc].max(1)>0)
-    if f.stem not in ('light','wendell'):   # the camera always stands to the south and above: backs it can never see are left out
+    if f.stem not in ('light','wendell','ship'):   # the camera always stands to the south and above: backs it can never see are left out
         a,b,q=V[Fc[:,0]],V[Fc[:,1]],V[Fc[:,2]]; N=np.cross(b-a,q-a); N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9); card=np.isin(pal[Fc[:,0]],[kit.PAL.index(x) for x in ('ivy','blossom','plaster','coral')]); keep&=card|(np.maximum(N[:,2]*.98,0)+np.abs(N[:,0])*.72+N[:,1]*.9>-.05)
     Fc=Fc[keep]; r=np.minimum(np.round(np.c_[s,glow]*63.75)*4,255).astype(np.uint8); used,inv=np.unique(Fc,return_inverse=True); V2=V[used]; r=r[used]; Fc=inv.reshape(-1,3)
     lo,hi=V2.min(0),V2.max(0); ctr=(lo+hi)/2; sc=float((hi-lo).max()/2); P=np.round((V2-ctr)/sc*32767).astype(np.int16); key=np.c_[P.astype(np.int64),r.astype(np.int64)]; u,i,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); P,r,Fc=P[i],r[i],inv.ravel()[Fc]; Fc=Fc[(Fc[:,0]!=Fc[:,1])&(Fc[:,1]!=Fc[:,2])&(Fc[:,0]!=Fc[:,2])]

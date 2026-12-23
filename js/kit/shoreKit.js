@@ -34,7 +34,8 @@ export const SHORE_KIT = {
     if (!buildings) baked(ctx, 'pegs', { hole: true });
     for (const k of ['rocks', 'light', 'ship', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
     ctx.circles.push({ x: PLAN.wish.at[0], z: PLAN.wish.at[1], r: PLAN.wish.r + .25 });
-    glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45); glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
+    glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45); for (const p of props) if (p.model === 'beachFire') glow(ctx, [p.x, heightAt(p.x, p.z) + .6, p.z], 3.6, '#ff9a3c', .42);
+    glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
   },
   shoreModel(ctx, { model: id, x, z, yaw = 0, size = 1, y }) { model(ctx, { model: id, x, y: y ?? floorAt(x, z), z, yaw, size }); },
   shoreDock(ctx) {
@@ -54,11 +55,11 @@ export const SHORE_KIT = {
     own(o, { receive: false }); o.frustumCulled = false; o.renderOrder = -5; ctx.scene.add(o);
   },
   islandLife(ctx) {
-    const swim = makeSwimmers(ctx), rnd = mulberry32(12), n = 70, g = new T.PlaneGeometry(.17, .12), seed = new Float32Array(n * 4).map(() => rnd()), o = new T.InstancedMesh(g, null, n), I = new T.Matrix4(); for (let i = 0; i < n; i++) o.setMatrixAt(i, I); g.setAttribute('seed', new T.InstancedBufferAttribute(seed, 4));
+    const swim = makeSwimmers(ctx), rnd = mulberry32(12), n = 70, g = new T.CircleGeometry(.085, 6).scale(1, .62, 1), seed = new Float32Array(n * 4).map(() => rnd()), o = new T.InstancedMesh(g, null, n), I = new T.Matrix4(); for (let i = 0; i < n; i++) o.setMatrixAt(i, I); g.setAttribute('seed', new T.InstancedBufferAttribute(seed, 4));
     // petals on the breeze, always round the hero
     o.material = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { now: time, islandHero: hero }, vertexShader: `attribute vec4 seed;uniform float now;uniform vec4 islandHero;varying float s;void main(){float t=now*(.5+.5*seed.w);vec3 b=vec3(seed.x*34.+t*1.7,0.,seed.z*28.+t*.55);b.xz=mod(b.xz-islandHero.xz,vec2(34.,28.))-vec2(17.,17.)+islandHero.xz;b.y=islandHero.y-.6+mod(seed.y*5.-t*.35,5.)+.4*sin(t*1.3+seed.x*30.);
         float a=t*2.+seed.y*20.,q=t*1.4+seed.x*9.;vec3 p=vec3(position.x*cos(a)-position.y*sin(a)*cos(q),position.y*sin(q)+position.x*.3,position.x*sin(a)+position.y*cos(a)*cos(q));s=seed.x;gl_Position=projectionMatrix*viewMatrix*vec4(b+p,1.);}`,
-      fragmentShader: `varying float s;${toLinear}void main(){gl_FragColor=vec4(toLinear(mix(vec3(1.,.62,.80),vec3(1.,.93,.95),fract(s*7.))),1.);\n#include <colorspace_fragment>\n}` });
+      fragmentShader: `varying float s;${toLinear}void main(){gl_FragColor=vec4(toLinear(mix(vec3(1.,.55,.76),vec3(1.,.82,.90),fract(s*7.))),1.);\n#include <colorspace_fragment>\n}` });
     own(o, { receive: false }); o.frustumCulled = false; ctx.scene.add(o);
     let first = true;
     ctx.handles.islandLife = t => {

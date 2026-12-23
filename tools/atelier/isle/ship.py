@@ -84,7 +84,7 @@ def build():
         for i in range(13): a,b=hull(1-.0,.3),0; tube([hull(.97,1)+[.1,-.2-.28*i,0],hull(.97,1)+[.1,-.42-.28*i,0]],'iron',[.06,.03],5,.5) if i<9 else None
     # washed ashore round it: planks, moss and weed on the hull, sand banked against the planks
     G=lambda x,z:float(kit_h(x,z))
-    for i,(x,z,l,a) in enumerate([(-21.8,15.6,2.4,.5),(-20.6,16.7,1.7,-.35),(-22.4,13.6,1.5,1.2),(-13.4,16.6,1.3,.8),(-19.2,17.3,1.1,.1)]): box((x,G(x,z)+.06,z),(l,.12,.34),'wood',.62+.06*sin(i*3),.03,a,0,.04)
+    for i,(x,z,l,a) in enumerate([(-21.8,15.6,2.4,.5),(-20.6,16.7,1.7,-.35),(-22.4,13.6,1.5,1.2),(-13.4,16.6,1.3,.8),(-19.2,17.3,1.1,.1)]): box((x,G(x,z)+.05,z),(l,.16,.30),'wood',.40+.05*sin(i*3),.05,a,0,.05); box((x+.3*sin(a),G(x,z)+.03,z+.36*cos(a)),(l*.6,.13,.24),'wood',.34,.05,a+.12,0,-.03)
     for i in range(46):
         s_=.03+.80*i/45; best=None
         if sin(i*.9+1)*sin(i*.37)<-.12: continue

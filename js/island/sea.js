@@ -18,7 +18,7 @@ export function makeSea(ctx, { solids }) {
   for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, x = L[i], z = L[j]; if (Math.abs(x) < 38 && Math.abs(z) < 36 && look('coast', x, z) > 4 && look('coast', x + .75, z + .75) > 4) continue; idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx);
   const S = PAINT.sea, c = k => ({ value: shown(S[k]) });
-  const m = painted({ name: 'sea', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  const m = painted({ name: 'sea', transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     uniforms: { ...pictures(), ...landMaps(solids), boatHull, wFilm: c('film'), wShal: c('shallow'), wMid: c('mid'), wDeep: c('deep'), wFar: c('far'), wFoam: c('foam'), wGlint: c('glint'), shadeC: { value: shown(PAINT.shade) } },
     vertexHead: landGLSL, vertex: `{ float cs=(abs(position.x)<39.&&abs(position.z)<37.)?texture2D(fieldA,landUv(position.xz)).r:-9.;float k=smoothstep(-.6,-3.,cs)*(1.-smoothstep(70.,200.,length(position.xz)));
       transformed.y+=k*(.055*sin(position.x*.33+now*.9)+.045*sin(position.z*.41-now*1.05+position.x*.12)); }`,

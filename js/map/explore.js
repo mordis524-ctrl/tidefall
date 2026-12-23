@@ -16,7 +16,7 @@ export function survey(zone,arena,dungeon) {
     bounds=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];
   }else{
     const w=zone.size||Math.max(...arena.map(([x])=>Math.abs(x)));
-    const h=zone.kind==='town'?spec.depth*(zone.scale||1):w;
+    const h=zone.kind==='town'?zone.depth||spec.depth*(zone.scale||1):w;
     bounds=[-w,-h,w,h];
   }
   return {mode,spec,bounds,zone,arena,rooms,corridors,dungeon};
