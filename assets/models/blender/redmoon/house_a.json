@@ -1,8 +1,8 @@
 {
  "size": [
-  6.78,
-  7.33,
-  6.64
+  6.38,
+  7.4,
+  6.06
  ],
  "blocks": [
   [
@@ -18,7 +18,7 @@
  ],
  "lights": [
   [
-   0.07,
+   0.09,
    1.7,
    2.57,
    "#ffb45a",
@@ -28,7 +28,7 @@
  "clips": {},
  "palettes": {
   "roof": {
-   "terracotta": "#e27a48",
+   "terracotta": "#ec8a5c",
    "rosewine": "#b5405a",
    "honey": "#dc9a3e"
   },
@@ -56,5 +56,5 @@
    ]
   }
  },
- "triangles": 11052
+ "triangles": 9458
 }

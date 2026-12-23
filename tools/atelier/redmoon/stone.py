@@ -17,8 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import REG, LEAF, GLOW, OUT
 
-FACTOR = {'stone':'#f8cf94','roof':'#e27a48','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#e3b795','glow':'#ffffff'}
-PALETTES = {'roof':{'terracotta':'#e27a48','rosewine':'#b5405a','honey':'#dc9a3e'},
+FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#c9b6bd','glow':'#ffffff'}
+PALETTES = {'roof':{'terracotta':'#ec8a5c','rosewine':'#b5405a','honey':'#dc9a3e'},
             'cloth':{'wine':'#c02744','bay':'#1f9a9c','saffron':'#e59a2c'},
             'shutter':{'teal':'#46b3b4','plum':'#7a4a9c','moss':'#6f9444'},
             'stone':{'honey':'#f8cf94','rose':'#f0b49a','cream':'#f3dcae'},
@@ -27,6 +27,9 @@ TINT = {  # dark to light. The darks stay colorful (wine), never gray.
  'stone':'43254a 74485f a87a77 d3ab93 f3dcc0 fffaf0','roof':'3f1838 743046 ac6660 dca48a fbdcbe fffaf0','cloth':'48183c 82405e bd8088 ecc6be fff0e4 ffffff',
  'shutter':'33224e 5a5078 8f97a4 c6d4cc eefae6 ffffff','wood':'2a1330 542436 86432f b8703c dfa35c ffdc9c','iron':'140f2a 2a2146 45395f 6a5f86 a09abf e6dcec',
  'brass':'4a1c34 86402c c1721f eba62e ffd560 fff3b8','cream':'553049 94606a cf9c86 f0cf9e ffeccb fffaf0','leaf':'123a44 1c5c50 3f9058 8cc462 dcec8c fff8c0',
+ 'pave':'251c40 4a4066 7a6c8c b09cae e2cdca fff6ea',
+ 'sea':'10203f 1c4a78 2c86b0 5cc4cc aef0dc f4ffee',
+ 'bloom':'4a0c4a 8e1c62 c94a86 ee9ab4 ffe2dc fffaf0',
  'tint':'5a2a5c 96587c c896a4 ecd0c8 fff4e4 ffffff','clay':'481a34 822f36 bb5434 e08048 f8b272 ffe0ae','soil':'231228 3e2031 5f3436 84503e a8744e cc9c6c','glaze':'5a3a70 8c74a0 c0b4c8 e8e0e4 fffaf4 ffffff'}
 TINT = {k:np.array([list(bytes.fromhex(c)) for c in v.split()])/255 for k,v in TINT.items()}
 def tint(pal,v):
@@ -103,6 +106,12 @@ def bar(a,b,w,h=None,mat='paint',pal='wood',v=.5,reg='wood',ends=True,upv=None):
         add(A[::-1],mat,tint(pal,v+.1),reg=reg);add(B,mat,tint(pal,v+.1),reg=reg)
 def loft(rows,mat,reg='plain',caps=(False,False),sm=True,close=True,ppm=130):
     """Rows of (point, tint)."""
+    q=0                                      # outward is outward, however the rings were wound
+    for A,B in zip(rows,rows[1:]):
+        c=sum((Vector(p) for p,_ in A),Vector((0,0,0)))/len(A);d=sum((Vector(p) for p,_ in B),Vector((0,0,0)))/len(B)
+        for i in range(0,len(A),2):
+            j=(i+1)%len(A);a,b,e=Vector(A[i][0]),Vector(A[j][0]),Vector(B[i][0]);f=Vector(B[j][0]);q+=(f-a).cross(e-b).dot((a+b+e+f)/4-(c+d)/2)
+    if q<0 and close:rows=[r[::-1] for r in rows]
     x,y,w,h=REG[reg];L=max((Vector(rows[-1][0][0])-Vector(rows[0][0][0])).length,.05);ox=rng.random()*.4;oy=rng.random()*.4
     for r,(A,B) in enumerate(zip(rows,rows[1:])):
         n=len(A)
@@ -138,15 +147,15 @@ class Wall:
     def at(s,u,v,d=0):return s.o+s.ax*u+UP*v+s.n*d
     def roofline(s,u):return min(s.h,s.top(u)) if s.top else s.h
     def hole(s,u0,u1,v0,v1):s.holes.append((u0,u1,v0,v1))
-    def back(s,pal='stone',v=.52):
+    def back(s,pal='stone',v=.8):
         # Mortar: a dark warm plane behind the blocks, finer where light falls on it.
-        nu=max(1,round(s.w/.9));nv=max(1,round(s.h/.9))
+        nu=max(1,round(s.w/1.3));nv=max(1,round(s.h/1.1))
         for i in range(nu):
             for j in range(nv):
                 u0,u1=s.w*i/nu,s.w*(i+1)/nu;v0,v1=s.h*j/nv,s.h*(j+1)/nv
                 q=[(u0,min(v0,s.roofline(u0))),(u1,min(v0,s.roofline(u1))),(u1,min(v1,s.roofline(u1))),(u0,min(v1,s.roofline(u0)))]
-                add([s.at(*p) for p in q],'stone',tint(pal,v),reg='plaster')
-    def blocks(s,cell=(.3,.28),deep=.09,gap=.022,v=.68,wide=(2,5),tall=(1,3),keep=None,rich=1,lift=.22,cut=True,mat='stone'):
+                add([s.at(*p) for p in q],'stone',[tint(pal,v+.12*(p[1]/max(s.h,3)-.6)+J(.03)) for p in q],reg='plaster',ao=.4)
+    def blocks(s,cell=(.3,.28),deep=.09,gap=.022,v=.76,wide=(2,5),tall=(1,3),keep=None,rich=1,lift=.22,cut=True,mat='stone'):
         """Uneven big stones fitted around the holes. keep(u,v) = how likely a stone sits here (the rest shows plaster)."""
         nu=max(1,round(s.w/cell[0]));nv=max(1,round(s.h/cell[1]));cu,cv=s.w/nu,s.h/nv;used=np.zeros((nu,nv),bool)
         for a,b,c,d in s.holes:
@@ -198,18 +207,22 @@ class Wall:
             up=(P[a][0]-P[b][0])/max(1e-6,math.dist(P[a],P[b]))   # 1 = this side looks up
             add([A,B,C,D],mat,[col(P[a],-.26),col(P[b],-.26),col(I[b],.16*up+.02),col(I[a],.16*up+.02)],reg='stone')
         add([s.at(*p,dd[a]) for a,p in enumerate(I)],mat,[col(p,.05) for p in I],reg='stone')
-    def corner(s,u=0,h=None,v=.7,size=.34,step=.42,y0=0,deep=.13):
+    def corner(s,u=0,h=None,v=.7,size=.34,step=.5,y0=0,deep=.13):
         """Big corner stones, long and short in turn. u = 0 left edge, w right edge."""
         h=h or s.h;y=y0;i=0
         while y<h-.12:
             t=min(step*rng.uniform(.85,1.2),h-y);w=size*(1.5 if i%2 else 1)
             c=s.at(w/2-deep*.6 if u<s.w/2 else s.w-w/2+deep*.6,y,0)-s.n*(size*(1.0 if i%2 else 1.5)/2-deep)
-            rock(c,(w,t-.03,size*(1.0 if i%2 else 1.5)),v=v+.12*(y/h-.5)+J(.09),bevel=.05,rot=(0,s.turn,0),jit=.018,cut=.05,ramp=.12);y+=t;i+=1
+            rock(c,(w,t-.03,size*(1.0 if i%2 else 1.5)),v=v+.12*(y/h-.5)+J(.09),bevel=.06,rot=(0,s.turn,0),jit=.03,ramp=.12);y+=t;i+=1
     # openings ------------------------------------------------
-    def arch(s,uc,v0,w,h,ring=.26,deep=.2,n=7,v=.74,sill=False,key=True,flat=False,jamb=None):
+    def arch(s,uc,v0,w,h,ring=.26,deep=.2,n=7,v=.74,sill=False,key=True,flat=False,jamb=None,plain=False):
         """Stone surround. h = to the top of the opening; the top is a half circle (or flat)."""
         r=w/2;sp=h-(0 if flat else r);s.hole(uc-r-ring,uc+r+ring,v0,v0+h+(ring if not flat else ring))
         def seg(q,vv,d):
+            if plain:
+                k=len(q)
+                for a in range(k):b=(a+1)%k;up=(q[a][0]-q[b][0])/max(1e-6,math.dist(q[a],q[b]));add([s.at(*q[a]),s.at(*q[b]),s.at(*q[b],d),s.at(*q[a],d)],'stone',[tint('stone',vv-.3)]*2+[tint('stone',vv+.12*up)]*2)
+                add([s.at(*p,d) for p in q],'stone',[tint('stone',vv+.04)]*k);return
             c=np.mean(q,axis=0);I=[(p[0]+(c[0]-p[0])*.13,p[1]+(c[1]-p[1])*.13) for p in q];k=len(q)
             for a in range(k):
                 b=(a+1)%k;up=(q[a][0]-q[b][0])/max(1e-6,math.dist(q[a],q[b]))
@@ -290,7 +303,7 @@ class Wall:
 # ---------- roofs ----------
 def tile(o,ax,up,n,w,l,v,seg=4,lip=True,lift=.07,mat='roof',half=False):
     """One curved clay tile: wide mouth at the low end, tucked under the next one at the high end."""
-    r=w*.54;L0=[];L1=[];I=[];hue=rng.choice([(1,1,1),(1,1.04,.98),(1,.86,.84),(1,1.12,.86),(.92,.84,.98),(1,.95,.9)])
+    r=w*.54;L0=[];L1=[];I=[];hue=rng.choice([(1,1,1),(1,1.04,1),(1,.82,.84),(1,1.2,.95),(.86,.76,1),(1,.93,.86),(1,1.1,1.1)])
     for i in range(seg+1):
         a=pi*(i/seg)-pi/2;x,y=sin(a),cos(a)
         L0.append(o+ax*x*r+n*(y*r*.74+lift));L1.append(o+up*l+ax*x*r*.84+n*(y*r*.66));I.append(o+ax*x*r*.78+n*(y*r*.5+lift))
@@ -315,7 +328,7 @@ def roof(o,ax,up,w,l,tw=.46,tl=.52,v=.56,lip=True,skip=None,broken=.05,loose=.05
             for j in range(gy):
                 P=[o+ax*(w*(i+a)/gx)+up*(l*(j+b)/gy)-n*.01 for a,b in((0,0),(1,0),(1,1),(0,1))]
                 if skip and skip(sum(P,Vector((0,0,0)))/4-n*.12):continue
-                add(P,'roof',tint('roof',.12),reg='plain')
+                add(P,'roof',tint('roof',.2),reg='plain')
     for j in range(ny):
         shift=J(.03)
         for i in range(nx):
@@ -330,11 +343,21 @@ def roof(o,ax,up,w,l,tw=.46,tl=.52,v=.56,lip=True,skip=None,broken=.05,loose=.05
             elif q<broken+loose:
                 t=J(.2);u2=(up+ax*t).normalized();a2=(ax-up*t).normalized();p=p-up*rng.uniform(.03,.14);lf+=.035
             tile(p+n*.0,a2,u2,n,tw*1.02,L,vv,seg,lip,lf)
+def cone(c,r,h,rings=5,n=12,v=.58,flare=.12):
+    """A round pointed tile roof. c = middle of its eave."""
+    c=Vector(c);sl=sqrt(r*r+h*h)
+    for i in range(12):a,b=tau*i/12,tau*(i+1)/12;add([c+Vector((sin(a)*r*.96,-.03,cos(a)*r*.96)),c+Vector((sin(b)*r*.96,-.03,cos(b)*r*.96)),c+Vector((0,h*.97,0))],'roof',tint('roof',.2),reg='plain')
+    for j in range(rings):
+        t=j/rings;k=max(5,round(n*(1-t*.82)));R=r*(1-t);y=h*(t-flare*sin(pi*t)*.5)
+        for i in range(k):
+            a=tau*(i+.5*(j%2))/k+J(.03);o=Vector((sin(a),0,cos(a)));q=Vector((sin(a),0,cos(a)))*-r+UP*h*(1+flare*(t-.5)*1.6);up=q.normalized();ax=Vector((cos(a),0,-sin(a)));nn=ax.cross(up).normalized()
+            p=c+o*R+UP*y-up*(.05+rng.random()*.05*(j==0))
+            tile(p,ax,up,nn,tau*R/k*1.06+.02,sl/rings*1.2,v+rng.choice([-.2,-.1,0,.05,.14])+.12*t,4,True,.05)
 def ridge(a,b,r=.2,step=.5,v=.66,sag=0,ends=True):
     """Round cap tiles along a ridge from a to b."""
     a,b=Vector(a),Vector(b);k=max(1,round((b-a).length/step));d=(b-a).normalized();s=d.cross(UP).normalized();n=s.cross(d)
     for i in range(k):
-        p=a.lerp(b,i/k);tile(p+n*.02,s*-1 if False else (n.cross(d)*-1),d,n,r*2.1,(b-a).length/k*1.2,v+J(.13),5,True,.05)
+        p=a.lerp(b,i/k);tile(p+n*.02,n.cross(d)*-1,d,n,r*2.1,(b-a).length/k*1.2,v+J(.13),5,True,.05)
 def flatdeck(pts,mat,pal,v,reg='plain',edge=.1,side=None):
     """A slab from an outline seen from above, counter-clockwise, points (x,y,z) on its top."""
     P=[Vector(p) for p in pts];add(P,mat,[tint(pal,v+J(.05)) for _ in P],reg=reg)
@@ -369,14 +392,13 @@ def bracket(w,u,v,out=.55,s=1,**k):
 FACE=Vector((0,.8,.6)).normalized()   # where the game camera is
 def card(p,s,kind,v,roll=None,face=None,spread=.5,aspect=1,hang=False,bend=.16):
     p=world(p);n=(Vector(face) if face is not None else FACE)
-    if XF[0] and face is None:pass
     n=(n+Vector((J(spread),J(spread),J(spread)))).normalized()
     g=UP if abs(n.y)<.95 else Vector((0,0,-1));a=g.cross(n).normalized();b=n.cross(a)
     if not hang:
         t=roll if roll is not None else rng.random()*tau;a,b=a*cos(t)+b*sin(t),b*cos(t)-a*sin(t)
     h=s*aspect/2;w=s/2;P=[p-a*w-b*h,p+a*w-b*h,p+a*w+b*h,p-a*w+b*h];x,y,W,H=LEAF[kind]
     if hang:P=[q-b*h for q in P]
-    c=tint('tint' if kind!='leaf' else 'tint',v)
+    c=tint('bloom' if kind in('flower','petal') else 'tint',v)
     keep=XF[0];XF[0]=None
     add(P,'flower' if kind in('flower','petal') else 'leaf',[c*.72]*2+[c]*2,uv=[(x+2,y+H-2),(x+W-2,y+H-2),(x+W-2,y+2),(x+2,y+2)],n=(n+FACE*1.4),ao=.45)
     XF[0]=keep
@@ -387,20 +409,20 @@ def clump(c,r,n=26,size=.7,leaf=.5,trail=0,v=0,ground=None):
         a=tau*rng.random();h=rng.uniform(-.9,.55);q=sqrt(max(0,1-h*h))*rng.uniform(.75,1.12);card(c+Vector((cos(a)*q*rx,h*ry,sin(a)*q*rz)),size*rng.uniform(.8,1.2),'leaf',.5+.35*h+v+J(.08),face=Vector((cos(a)*.5,.7+h*.3,sin(a)*.5+.4)))
     for i in range(n):
         a=i*2.4+J(.5);h=1-1.7*(i+.5)/n;q=sqrt(max(0,1-h*h))*rng.uniform(.8,1.02)
-        card(c+Vector((cos(a)*q*rx,h*ry,sin(a)*q*rz)),size*rng.uniform(.75,1.15),'flower',.6+.36*h+v+J(.09)+.06*sin(a),face=Vector((cos(a)*.45,.75+h*.3,sin(a)*.45+.45)))
+        card(c+Vector((cos(a)*q*rx,h*ry,sin(a)*q*rz)),size*rng.uniform(.75,1.15),'flower',.62+.46*h+v+J(.09)+.06*sin(a),face=Vector((cos(a)*.45,.75+h*.3,sin(a)*.45+.45)))
     for i in range(trail):
         a=pi*rng.random();card(c+Vector((cos(a)*rx*.9,-ry*.2,sin(a)*rz)),size*1.1,'sprig',.62+v+J(.1),face=(cos(a)*.4,.25,1),hang=True,aspect=1.25,spread=.2)
 def vine(path,n=60,size=.74,wide=.34,leaf=.55,stem=True,v=0,out=(0,.1,1),trail=.12):
     """Climbing flowers along a path of (x,y,z[,width]); shade follows height inside each clump so it reads as cushions."""
     P=[Vector(p[:3]) for p in path];W=[p[3] if len(p)>3 else wide for p in path];o=Vector(out).normalized();N=len(P)-1
     if stem:tube([p+o*.03 for p in P],.05,pal='wood',v=.3,n=4,reg='wood')
-    pin=[rng.random() for _ in range(max(3,n//13))]
+    pin=[(_+rng.random())/max(4,n//8) for _ in range(max(4,n//8))]
     for i in range(n):
-        base=rng.choice(pin);t=min(.999,max(0,base+rng.gauss(0,.055)));k=int(t*N);f=t*N-k;c=P[k].lerp(P[k+1],f);w=W[k]*(1-f)+W[k+1]*f
+        base=pin[i%len(pin)];t=min(.999,max(0,base+rng.gauss(0,.055)));k=int(t*N);f=t*N-k;c=P[k].lerp(P[k+1],f);w=W[k]*(1-f)+W[k+1]*f
         a=tau*rng.random();q=sqrt(rng.random());side=o.cross(UP);side=side.normalized() if side.length>.1 else Vector((1,0,0));vv=UP if abs(o.y)<.7 else Vector((0,0,-1))
         dx,dy=cos(a)*q*w,sin(a)*q*w;bulge=sqrt(max(0,1-q*q));p=c+side*dx+vv*dy+o*(.08+w*.55*bulge*rng.uniform(.5,1))
         s=size*rng.uniform(.7,1.15);h=dy/max(w,.05);kind='leaf' if rng.random()<leaf*(.5+.5*q) else 'flower'
-        card(p,s,kind,.55+.26*h+.16*bulge-.05*dx/w+v+J(.08),face=o*.8+UP*(.55+.3*h)+side*dx/w*.5)
+        card(p,s,kind,.5+.4*h+.2*bulge-.06*dx/w+v+J(.08),face=o*.8+UP*(.55+.3*h)+side*dx/w*.5)
         if rng.random()<trail:card(p-UP*.05,s*1.05,'sprig',.55+v+J(.1),face=o+UP*.2,hang=True,aspect=1.3,spread=.2)
 def petals(c,r,n=10,y=.02,size=.5,v=.7):
     for i in range(n):
@@ -417,8 +439,60 @@ def flowerbox(w,uc,v0,wide=.9,d=.36,s=1,n=14):
     bar(w.at(uc-wide/2,v0,d),w.at(uc+wide/2,v0,d),.26*s,.22*s,v=.5)
     for i in range(3):clump(tuple(w.at(uc-wide*.33+wide*.33*i,v0+.2*s,d+.04)),(.24*s,.17*s,.2*s),n//3+1,.52*s,leaf=.7,trail=1)
 
+# ---------- little creatures ----------
+def fish(at,t,pal='sea',v=.62,L=.42,tip=0):
+    with place(at,turn=t,tilt=(0,tip)):
+        rows=[(-.5,.005,.01),(-.42,.12,.05),(-.2,.2,.085),(.1,.17,.075),(.32,.06,.03),(.38,.045,.02)]
+        loft([[((x*L,.04+sin(tau*k/8)*h*L*.42,cos(tau*k/8)*h*L*.95),tint(pal,v+.26*sin(tau*k/8)-(.15 if abs(cos(tau*k/8))<.3 and k>4 else 0))) for k in range(8)] for x,h,_ in rows],'paint','plain')
+        add([(.36*L,.05,0),(.56*L,.05,-.15*L),(.5*L,.05,0),(.56*L,.05,.15*L)],'paint',tint(pal,v+.15),reg='plain')
+        ball((-.38*L,.075,.045),.014,pal='iron',v=.1,n=5,m=3)
+
+# ---------- streets ----------
+def slab(P,v,mat='wet',th=.09,edge=.035,reg='pave',pal='pave',warm=None,skirt=True):
+    """A worn paving stone from its outline (counter-clockwise from above, points on its top)."""
+    P=[Vector(p) for p in P];k=len(P);c=sum(P,Vector((0,0,0)))/k;w=np.array(warm or rng.choice([(1,1,1),(1,.92,.88),(.93,.92,1),(1,.97,.88),(1,.86,.84),(.9,.86,.96)]))
+    I=[]
+    for p in P:
+        d=c-p;I.append(p+d*min(.3,edge*1.3/max(d.length,.05))+UP*(edge*.5+J(.006)))
+    t=lambda q:tint(pal,q)*w
+    for a in range(k):
+        b=(a+1)%k;e=P[b]-P[a];south=e.x/max(1e-6,e.length)    # +1 = this side faces the viewer
+        if skirt or south>.7:add([P[a]-UP*th,P[b]-UP*th,P[b],P[a]],mat,[t(v-.42)]*2+[t(v-.12)]*2,reg=reg)
+        add([P[a],P[b],I[b],I[a]],mat,[t(v+.02+.16*south)]*2+[t(v+.2)]*2,reg=reg)
+    add(I,mat,[t(v+J(.05)) for _ in I],reg=reg,along=(1,0,0))
+def paving(x0,x1,z0,z1,height,w=(.5,1.1),d=.5,v=.55,gap=.02,mat='wet',shade=None,skirt=False):
+    """Rows of uneven flagstones between z0 (far) and z1 (near) on the surface height(x,z). Rows and ends fit neighbours exactly."""
+    n=max(1,round((z1-z0)/d));zz=[z0+(z1-z0)*i/n for i in range(n+1)];wob={}
+    for r in range(n):
+        x=x0
+        while x<x1-1e-4:
+            q=x+rng.uniform(*w);q=x1 if x1-q<w[0]*.7 else q
+            f=lambda a,b,g,h:(a+g,height(a+g,b+h),b+h);j1=0 if x==x0 else J(.03);j2=0 if q==x1 else J(.03)
+            a,b=zz[r],zz[r+1];slab([f(x,b,gap+j1,-gap),f(q,b,-gap+j2,-gap),f(q,a,-gap-j2,gap),f(x,a,gap-j1,gap)],v+rng.choice([-.15,-.08,0,0,.07,.13])+(shade((x+q)/2,(a+b)/2) if shade else 0),mat,skirt=skirt);x=q
+
+def flags(x0,x1,z0,z1,height,w=(.8,1.5),v=.55,gap=.018,mat='wet',shade=None):
+    """One strip of big irregular flagstones: some whole, some split in two, no brick rows."""
+    x=x0
+    def put(a,b,c,d,sk=0):
+        k=rng.uniform(.03,.07);P=[(a+gap+k,d-gap),(b-gap-k*.6,d-gap),(b-gap,d-gap-k),(b-gap,c+gap+k*.7),(b-gap-k,c+gap),(a+gap+k*.8,c+gap),(a+gap,c+gap+k),(a+gap,d-gap-k*.7)]
+        slab([(u,height(u,t),t) for u,t in P],v+rng.choice([-.17,-.09,0,0,.07,.15])+(shade((a+b)/2,(c+d)/2) if shade else 0),mat,skirt=False)
+    while x<x1-1e-4:
+        q=x+rng.uniform(*w);q=x1 if x1-q<w[0]*.8 else q;r=rng.random();m=z0+(z1-z0)*rng.uniform(.38,.62);h=x+(q-x)*rng.uniform(.35,.65)
+        if r<.42:put(x,q,z0,z1)
+        elif r<.72:put(x,q,z0,m);put(x,q,m,z1)
+        else:put(x,h,z0,z1);put(h,q,z0,m);put(h,q,m,z1)
+        x=q
+
+def stairway(a,b,width,n,v=.66,side=None,lamp=False):
+    """Solid outside steps from point a (foot, middle of the front edge) up to b. width across. side = +1/-1 adds a low wall on that side."""
+    a,b=Vector(a),Vector(b);d=Vector((b.x-a.x,0,b.z-a.z));L=d.length;d/=L;s=d.cross(UP).normalized();t=math.atan2(d.x,d.z)+pi;h=(b.y-a.y)/n
+    for i in range(n):
+        c=a+d*(L*(i+.5)/n);y=a.y+h*(i+1);dep=L/n+.05
+        lo=max(a.y,y-.5) if i>2 else a.y
+        rock((c.x,lo,c.z),(width,y-lo,dep),v=v+J(.08),bevel=.04,rot=(0,t,0),jit=.012,ramp=.12)
+
 # ---------- cloth ----------
-def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3,posts=False,back=True):
+def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3):
     """Striped cloth from the wall edge a-b, reaching out and down. Scalloped front edge. a = left end seen from the front."""
     a,b,out=Vector(a),Vector(b),Vector(out);ax=(b-a)/cols
     def P(i,t,x=0):
@@ -430,13 +504,11 @@ def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3,po
             t0,t1=k/rows,(k+1)/rows
             for s0,s1 in zip(sub,sub[1:]):
                 up=lambda s:UP*(-.045*sin(pi*s))   # each panel hangs between its seams
-                q=[P(i+s0,t1)+up(s0),P(i+s1,t1)+up(s1),P(i+s1,t0)+up(s1),P(i+s0,t0)+up(s0)];vv=lambda s,t:tint(pal,v+(.08 if not alt else .1)+.16*(1-abs(2*s-1))*-.6+.12*(1-t)+(-.06 if t>.8 else 0))
+                q=[P(i+s0,t1)+up(s0),P(i+s1,t1)+up(s1),P(i+s1,t0)+up(s1),P(i+s0,t0)+up(s0)];vv=lambda s,t:tint(pal,v+(.08 if not alt else .26)+.16*(1-abs(2*s-1))*-.6+.12*(1-t)+(-.06 if t>.8 else 0))
                 add(q,mat,[vv(s0,t1),vv(s1,t1),vv(s1,t0),vv(s0,t0)],reg='cloth',sm=True)
         # the hanging scallop
         L=P(i,1);R=P(i+1,1);o=out.normalized()*.02;pts=[L+o,L-UP*scallop*.45+o]+[L.lerp(R,(1-cos(pi*q/4))/2)-UP*scallop*(.45+.55*sin(pi*q/4))+o*(1+1.5*sin(pi*q/4)) for q in(1,2,3)]+[R-UP*scallop*.45+o,R+o]
         cc=[tint(pal,v+.1)]+[tint(pal,v-.16)]*5+[tint(pal,v+.1)];add(pts,mat,cc,reg='cloth');add(pts[::-1],mat,[tint(pal,.18)]*7,reg='cloth')
-        if back:
-            add([P(i,0),P(i+1,0),P(i+1,1),P(i,1)],mat,tint(pal,.16),reg='cloth')
     for i in range(cols+1):
         if i%2==0:ball(P(i,1)+out.normalized()*.03-UP*(scallop*.45),.028,n=5,m=3)
 
@@ -446,7 +518,7 @@ def dirs(n=22):
     for i in range(n):
         u=(i+.5)/n;r=sqrt(u);o.append((r*cos(i*g),r*sin(i*g),sqrt(1-u)))
     return o
-def bake(reach=1.5,power=1.0,ground=True):
+def bake(reach=1.0,power=1.0,ground=True):
     D=dirs();V=[];F=[]
     for f in faces:
         k=len(V);V+=f['P'];F.append(tuple(range(k,k+len(f['P']))))
@@ -479,7 +551,7 @@ def bake(reach=1.5,power=1.0,ground=True):
             f['c'][i]=c*(1-o)+c*wine*o;f['a'].append(lit)
             if foliage:f['c'][i]=np.clip(f['c'][i]*(1+lit*np.array([.5,.3,.05])),0,1)
 def lin(c):c=np.clip(c,0,1);return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
-def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,extra=None,reach=1.5,ground=True,floor=True):
+def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,extra=None,reach=1.0,ground=True,floor=True):
     """Light it, warp it, write <name>.glb and <name>.json. anim = {clip:(seconds, {node:[(t, scale xyz or None, turn quaternion or None, move or None)...]})}"""
     bake(reach,power,ground)
     allp=[p for f in faces for p in f['P']]
@@ -508,7 +580,7 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
                     if q.dot(f['N'])>.35:n+=q
                 n.normalize()
             cc=lin(c) if f['m']!='glow' else np.ones(3);foliage=f['m'] in('flower','leaf')
-            d=(round(p.x-piv[0],4),round(p.y-low-piv[1]+(low if f['node']!='body' and False else 0),4),round(p.z-piv[2],4),round(n.x*127),round(n.y*127),round(n.z*127),round(u[0]/W*65535),round(u[1]/H*65535),*(int(round(x*255)) for x in cc),255 if foliage else int(round(a*255)))
+            d=(round(p.x-piv[0],4),round(p.y-low-piv[1],4),round(p.z-piv[2],4),round(n.x*127),round(n.y*127),round(n.z*127),round(u[0]/W*65535),round(u[1]/H*65535),*(int(round(x*255)) for x in cc),255 if foliage else int(round(a*255)))
             if d not in g['ix']:g['ix'][d]=len(g['pos']);g['pos'].append(d[:3]);g['nor'].append((*d[3:6],0));g['uv'].append(d[6:8]);g['col'].append(d[8:12])
             ids.append(g['ix'][d])
         for i in range(1,len(ids)-1):
@@ -556,7 +628,7 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
     buf.extend(bytes(-len(buf)%4));J_.update(bufferViews=views,accessors=accs,buffers=[dict(byteLength=len(buf))])
     head=json.dumps(J_,separators=(',',':')).encode();head+=b' '*(-len(head)%4)
     OUT.mkdir(parents=True,exist_ok=True);(OUT/(name+'.glb')).write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(head)+len(buf),len(head),b'JSON')+head+struct.pack('<I4s',len(buf),b'BIN\0')+buf)
-    A=np.array([p for f in faces for p in f['P']]);lo,hi=A.min(0),A.max(0);used={f['m'] for f in faces}
+    A=np.array([p for f in faces if f['m'] not in('flower','leaf') for p in f['P']]);lo,hi=A.min(0),A.max(0);used={f['m'] for f in faces}
     data=dict(size=[round(float(x),2) for x in hi-lo],blocks=[list(b) for b in blocks],stand=stand,lights=LIGHTS,clips={k:dict(duration=v[0],loop=True) for k,v in (anim or {}).items()},palettes={k:v for k,v in PALETTES.items() if k in used},triangles=tris)
     data.update(extra or {});(OUT/(name+'.json')).write_text(json.dumps(data,indent=1)+'\n')
     print(name,tris,'triangles',28+len(head)+len(buf),'bytes','size',data['size'],'low',round(low,2),{m:sum(len(g['idx'])//3 for (a,b),g in prims.items() if b==m) for m in used})

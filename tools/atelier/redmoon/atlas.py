@@ -128,21 +128,20 @@ def solid():
 def bract(d,x,y,a,s,cols):
     # One heart-shaped papery petal, painted in steps from its dark root to its pale tip.
     for i,c in enumerate(cols):
-        t=1-i/len(cols)*.0;k=1-i*.17
+        k=1-i*.17
         ox,oy=x+math.cos(a)*s*i*.13,y+math.sin(a)*s*i*.13
         p=[]
         for q in range(21):
             u=q/20;w=math.sin(math.pi*u**.8)*.52
-            for_side=1
             p.append((u*(1-.16*math.exp(-((w)/.12)**2)*(u>.8)),w))
         pts=[(ox+k*s*(math.cos(a)*u-math.sin(a)*w),oy+k*s*(math.sin(a)*u+math.cos(a)*w)) for u,w in p]+[(ox+k*s*(math.cos(a)*u+math.sin(a)*w),oy+k*s*(math.sin(a)*u-math.cos(a)*w)) for u,w in p[::-1]]
         d.polygon(pts,fill=(*c,255))
 def lighter(cols,q):return [mix(c,(255,240,226),q) if q>0 else mix(c,(90,6,82),-q) for c in cols]
-MAG=[(132,8,84),(196,20,112),(238,52,140),(255,112,170),(255,178,200)]
+MAG=[(168,18,98),(222,40,126),(250,88,158),(255,150,190),(255,220,220)]
 def flowers():
     # Four big blossoms over a few darker ones, so one card still reads from far away.
     im=Image.new('RGBA',(1024,1024),(196,30,112,0));d=ImageDraw.Draw(im)
-    for i,(x,y,s,q) in enumerate([(300,250,270,-.55),(760,280,260,-.5),(790,760,270,-.6),(240,740,260,-.55),(520,520,330,-.5),(690,330,300,-.08),(330,360,310,.0),(690,690,310,.1),(350,700,290,.02)]):
+    for i,(x,y,s,q) in enumerate([(300,250,270,-.42),(760,280,260,-.38),(790,760,270,-.45),(240,740,260,-.42),(520,520,330,-.4),(690,330,300,-.08),(330,360,310,.0),(690,690,310,.1),(350,700,290,.02)]):
         a=r.random()*tau;n=5 if i%3 else 4
         for k in range(n):bract(d,x,y,a+k*tau/n+r.gauss(0,.08),s*r.uniform(.88,1.04),lighter(MAG,q+r.uniform(-.08,.08)))
         for k in range(3):
@@ -197,7 +196,7 @@ def glow():
     A=np.zeros((256,512,3),np.float32)
     def grad(w,h,cx,cy,rx,ry):
         yy,xx=np.mgrid[:h,:w];q=np.clip(np.hypot((xx/w-cx)/rx,(yy/h-cy)/ry),0,1)
-        st=np.array([[255,232,150],[255,196,88],[250,146,44],[214,84,28],[130,34,34]],float);t=np.linspace(0,1,5)
+        st=np.array([[255,214,112],[255,176,62],[246,126,34],[206,74,26],[124,30,34]],float);t=np.linspace(0,1,5)
         return np.dstack([np.interp(q,t,st[:,c]) for c in range(3)])
     A[:,0:128]=grad(128,256,.5,.62,.72,.66);A[:,128:256]=grad(128,256,.45,.6,.8,.72);A[:,256:384]=grad(128,256,.5,.55,.72,.62)
     A[0:128,384:512]=grad(128,128,.5,.55,.68,.68);A[128:,384:512]=grad(128,128,.5,.5,1.3,1.3)

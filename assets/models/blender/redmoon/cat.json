@@ -1,0 +1,18 @@
+{
+ "size": [
+  0.8,
+  0.41,
+  0.65
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {
+  "sleep": {
+   "duration": 4.0,
+   "loop": true
+  }
+ },
+ "palettes": {},
+ "triangles": 1030
+}
