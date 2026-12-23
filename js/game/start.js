@@ -64,6 +64,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   if(titleHolds()&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
+  if(G.petBattle?.frame(dt)){heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});requestAnimationFrame(frame);return;}   // LAND: a pet battle has a stage of its own (js/battles/corner.js)
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
   if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds())&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);

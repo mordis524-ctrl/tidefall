@@ -33,6 +33,7 @@ function sheet() {
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 let map = null;
+export const picture = () => map ||= sheet(), cell = k => { const i = CELLS.indexOf(k); return [(i % 4) / 4, (3 - (i >> 2)) / 4]; };   // for whoever needs thousands (js/battles/grands.js)
 const roll = (a, b) => a + (b - a) * Math.random(), col = new T.Color();
 export function createBits(scene) {
   map ||= sheet(); const g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv; g.instanceCount = 0;
