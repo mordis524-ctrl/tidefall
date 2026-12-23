@@ -59,7 +59,7 @@ await Promise.all([0, 1].map(async () => { while (jobs.length) { const [zone, se
   const page = await open(zone, seed);
   for (const cls of classes) for (const skill of skills) for (let k = 0; k < tries; k++) {
     const t0 = Date.now(), right = LEVEL[zone], lvl = lvlArg === 'right' ? ARRIVE[zone][part] : lvlArg[0] === '+' ? right + +lvlArg : +lvlArg;
-    const r = await page.evaluate(async o => { const { play } = await import('/tools/bots/bot.js'); const r = await play(o); delete r.hero; return r; }, { cls, skill, lvl, weapon: !(zone === 'drownedKeep' && lvlArg === 'right'), from: part === 'full' ? 0 : part, only: part === 'full' ? null : part, pots, seed: +seed * 100 + k });
+    const r = await page.evaluate(async o => { const { play } = await import('/tools/bots/bot.js'); const r = await play(o); delete r.hero; return r; }, { cls, skill, lvl, weapon: arg('weapon', '') || !(zone === 'drownedKeep' && lvlArg === 'right'), from: part === 'full' ? 0 : part, only: part === 'full' ? null : part, pots, seed: +seed * 100 + k });
     results.push({ zone, part, want: lvlArg, seed, ...r });
     if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(results));
     if (process.argv.includes('--log')) console.log(zone, seed, cls, skill, r.won ? 'won' : r.died ? 'died' : 'timeout', r.t + 's', 'lvl', r.lvl + '-' + r.end, r.log.map(l => l.type[0] + ':' + l.t.toFixed(0) + 's/' + l.pots + 'p/' + (l.hurt * 100).toFixed(0) + '%').join(' '), '(' + ((Date.now() - t0) / 1000).toFixed(0) + 's real)'); }

@@ -66,7 +66,7 @@ export const marks=createMarkCombat({st,rng,test:(PARAMS.get('marks')||'').split
   helpers:(amount,sec)=>minions.shieldAll(amount,sec),heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+stones.stat('heal')+(st.healBonus||0)));},
   // ordinary enemies go for a spot instead of the hero for a moment (js/game/enemyUpdate.js reads e.lure)
   lure:(p,sec,reach)=>{for(const e of enemies)if(!e.dead&&!e.calm&&!e.def?.boss&&!e.miniBoss&&!e.valeThink&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<reach)e.lure={x:p.x,z:p.z,t:e.elite||e.rare?sec/2:sec};},
-  look:(kind,p,o)=>markLooks.show(kind,p,o),sfx:n=>{sfx(n);share.sound(n);}});
+  look:(kind,p,o)=>{markLooks.show(kind,p,o);share.mark(kind,p,o);},sfx:n=>{sfx(n);share.sound(n);}});
 markLooks.watch(marks.isMarked);globalThis.tfMarks=marks;
 // Lab dummies: a few Sailors that never die, never move and never attack, placed in front of the hero.
 export function labDummies(n){for(const e of enemies)if(e.lab){scene.remove(e.g);e.dead=1;}

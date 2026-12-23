@@ -9,6 +9,7 @@ import { createPanel } from '../coop/panel.js';
 import { createFriendLooks, gearOf, share } from '../coop/sharedLooks.js';
 import { strongHero } from '../coop/strongHero.js';
 import { createStoneFx } from '../fx/stoneFx.js';
+import { createMarkLooks } from '../items/markLooks.js';
 import { createWeaponLooks } from '../stones/weaponLooks.js';
 import { COOP } from '../data/coop.js';
 import { RAR } from '../data/items.js';
@@ -33,7 +34,9 @@ const mine = coop.on ? createDownLook({ scene, glowTex, groundY, colors }) : nul
 // the friend's Awakenings, Tidestones and stoneword, drawn from what their browser says (looks only)
 const spot = (x, z) => new THREE.Vector3(x, groundY(x, z), z), looks = coop.on ? createFriendLooks({ burst, sfx, color: (...c) => new THREE.Color(...c),
   play: (id, o) => visuals.play(id, { origin: spot(o.x, o.z), level: o.level, overrides: o.overrides, actor: o.actor && { get position() { return spot(o.actor.x, o.actor.z); }, get done() { return o.actor.done; } } }),
-  stoneFx: createStoneFx({ play: (id, o) => visuals.play(id, o), addFx, groundY, player: view.root }), power: friendWarWeapon, soundOf: friendSound, weaponLooks: createWeaponLooks({ scene, heroModel: view.model, player: view.root, sfx }) }) : null;
+  stoneFx: createStoneFx({ play: (id, o) => visuals.play(id, o), addFx, groundY, player: view.root }),
+  markFx: createMarkLooks({ scene, player: view.root, groundY, addFx, body: () => view.model.body, play: () => {} }),   // TIDEMARKS: the plain effects come as looks already
+  power: friendWarWeapon, soundOf: friendSound, weaponLooks: createWeaponLooks({ scene, heroModel: view.model, player: view.root, sfx }) }) : null;
 let out = [], n = 0, sendT = 0, readySaid = false, friendReady = null, heard = 0, ping = null, pingT = 0, lostT = -1, retryT = 0;
 let want = false, raiseT = 0, tellT = 0, raising = 0, safeT = 0, wipeT = 0, wonT = -1, waitT = 0, waited = 0, remindT = 0, keepT = 5, gear = null;
 

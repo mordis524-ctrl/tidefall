@@ -32,6 +32,8 @@ export const share = {
     const lean = v => v && typeof v === 'object' ? { x: r2(v.x), z: r2(v.z) } : typeof v === 'number' ? r2(v) : v;
     return Object.fromEntries(Object.entries(looks).map(([k, f]) => [k, (...a) => { f(...a); tell('stone', k, a.map(lean)); }]));
   },
+  // a Tidemark or an orange weapon's power (js/items/markLooks.js draws it on both screens)
+  mark(kind, p, o = {}) { tell('mark', kind, r2(p.x), r2(p.z), { radius: o.radius, seconds: o.seconds, yaw: o.yaw && r2(o.yaw), length: o.length, count: o.count, to: o.to && { x: r2(o.to.x), z: r2(o.to.z) } }); },
   // every frame: a projectile that hit something stops on the friend's screen as well
   update() { for (let i = flying.length - 1; i >= 0; i--) if (flying[i].p.done) tell('end', flying.splice(i, 1)[0].n); },
   clear() { flying.length = 0; },
@@ -39,7 +41,7 @@ export const share = {
 // What the friend needs to show our weapon: its name and the stones in it (a stoneword makes it glow).
 export const gearOf = w => w ? { name: w.name, rar: w.rar, stones: w.stones || [], sockets: w.sockets || 0 } : null;
 
-export function createFriendLooks({ play, burst, sfx, color, stoneFx, weaponLooks, power = () => null, soundOf = () => undefined }) {
+export function createFriendLooks({ play, burst, sfx, color, stoneFx, markFx, weaponLooks, power = () => null, soundOf = () => undefined }) {
   const shots = new Map(); let weapon = null;
   const STONES = ['chain', 'burn', 'poison', 'freeze', 'wildfire', 'storm', 'shield', 'shieldPop'];
   const HEAR = {
@@ -52,6 +54,7 @@ export function createFriendLooks({ play, burst, sfx, color, stoneFx, weaponLook
     burst(x, y, z, c, n) { burst(x, y, z, color(...c), Math.min(40, n)); },
     sound(name) { sfx(name, soundOf(name)); },
     stone(k, a) { if (STONES.includes(k)) stoneFx[k](...a); },
+    mark(kind, x, z, o) { if (kind !== 'marked') markFx?.show(kind, { x, z }, { ...o, find: () => null }); },
   };
   return {
     hear(what, ...a) { HEAR[what]?.(...a); },

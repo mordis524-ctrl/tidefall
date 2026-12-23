@@ -93,7 +93,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
       m.scale.setScalar(.95);m.rotation.y+=dt*8;m.rotation.z+=dt*5;if((m.userData.s=(m.userData.s||0)+dt)>.07){m.userData.s=0;sparks({x:m.position.x,z:m.position.z},[.6,1.3,2.8],2,m.position.y-Y(m.position));}});},
     cometHit(p){play('starStrike',p,{});floor(p,1,[.4,.8,1.7],2.4,.5,{edge:C.gold});sparks(p,[1,1.6,2.8],18);},
     wink(p){const a={x:p.x+.9,z:p.z+.5};thing(star,C.white,1.6,(m,k,dt,o)=>{m.position.set(a.x,Y(a,1.5+.12*Math.sin(k*18)),a.z);m.scale.set(1,k>.35&&k<.45?.12:1,1);m.rotation.y=.5;o.value=Math.min(1,(1-k)*6);},C.gold);floor(a,1,C.rose,1.5,.5);},
-    parade(p,o){const cols=[C.rose,C.gold,C.mint,C.sea,C.violet];for(let i=0;i<5;i++)thing(lantern,cols[i],o.seconds+.25,(m,k,dt,a)=>{const q=o.ref.dead?p:o.ref.g.position,b=k*9-i*.55,R=1.35*(1+.3*((o.ref.def?.size||1)-1));m.position.set(q.x+Math.sin(b)*R,Y(q,.45+.28*Math.abs(Math.sin(k*30+i))),q.z+Math.cos(b)*R);m.rotation.set(0,b,.2*Math.sin(k*30+i));m.scale.setScalar(1.2);a.value=Math.min(1,k*8)*Math.min(1,(1-k)*7);});}
+    parade(p,o){const cols=[C.rose,C.gold,C.mint,C.sea,C.violet];for(let i=0;i<5;i++)thing(lantern,cols[i],o.seconds+.25,(m,k,dt,a)=>{const q=!o.ref||o.ref.dead?p:o.ref.g.position,b=k*9-i*.55,R=1.35*(1+.3*((o.ref?.def?.size||1)-1));m.position.set(q.x+Math.sin(b)*R,Y(q,.45+.28*Math.abs(Math.sin(k*30+i))),q.z+Math.cos(b)*R);m.rotation.set(0,b,.2*Math.sin(k*30+i));m.scale.setScalar(1.2);a.value=Math.min(1,k*8)*Math.min(1,(1-k)*7);});}
   };
   let isMarked=()=>true;
   return {

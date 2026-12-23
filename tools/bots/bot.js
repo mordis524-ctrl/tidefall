@@ -24,7 +24,7 @@ const RANGED = c => !!CLASSES[c].basicAttack.bolt;
 // A hero of `lvl` with every skill point spent and, above level 1, a rare weapon from about the level before.
 function makeHero(cls, lvl, weapon) {
   const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; spend(h);
-  if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
+  if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: typeof weapon === 'string' ? weapon : 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
   return h;
 }
 function spend(h) {
@@ -173,7 +173,7 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   V.clearTimers(); G.quickHero = true;
   const h = hero || makeHero(cls, lvl, weapon); h.pots = pots;
   if (hero) {   // a hero from an earlier dungeon: the strongest weapon it found, and its new skill points
-    const best = [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || [])].filter(w => w?.slot === 'weapon' && w.stats && !w.power).sort((a, b) => b.stats.dmg - a.stats.dmg)[0]; if (best) h.eq = { ...h.eq, weapon: best };
+    const best = [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || [])].filter(w => w?.slot === 'weapon' && w.stats).sort((a, b) => b.stats.dmg * (1 + .08 * ((b.marks?.length || 0) + !!b.power)) - a.stats.dmg * (1 + .08 * ((a.marks?.length || 0) + !!a.power)))[0]; if (best) h.eq = { ...h.eq, weapon: best };
     h.inv = []; h.overflow = []; spend(h); }
   I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.();
   const run = globalThis.tfRun, rooms = run.layout.rooms, gates = run.layout.gates, lastRoom = rooms.length - 1;
