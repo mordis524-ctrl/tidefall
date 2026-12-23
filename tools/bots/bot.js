@@ -83,6 +83,12 @@ function hazards() {
       out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c && !K.W.noRoll, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
     }
     for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
+  } else if (b.type === 'hush') {
+    for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
+    for (const l of H.cuts) out.push({ key: l, t: l.t, in: (px, pz) => H.inLane(l, px, pz, .4) });
+    for (const s of H.rounds) circle(s, s.x, s.z, K.W.strike.radiusM, s.t);
+    for (const q of H.plumes) if (!q.down && q.marked && q.land - q.t < 1.1) circle(q, q.x, q.z, K.E.radiusM, q.land - q.t);
+    for (const l of H.ice) out.push({ key: l, t: 0, stay: true, in: (px, pz) => H.inLane(l, px, pz) });
   } else if (b.type === 'tollkeeper') {
     const dry = (px, pz) => H.props.isDry(px, pz);
     for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);

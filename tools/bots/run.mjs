@@ -23,6 +23,7 @@ const patch = (f, s) => {
   if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
   if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
+  if (f === '/js/boss/hush.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
   if (f === '/js/boss/tollkeeper.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
   if (f === '/js/world.js' && arg('boss')) sub('return PRESETS[zp]||PRESETS.drownedKeep;', `return testRoom('${arg('boss')}');`);
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');

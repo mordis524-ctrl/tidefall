@@ -1,0 +1,57 @@
+// THE HUSH, final boss of the Ice Caverns: her model, her moves, her numbers, her room and her colors, all in one place.
+// The fight: js/boss/hush.js. Room and feathers: js/boss/hushProps.js. Looks: js/fx/hushFx.js (settings in js/data/animations.js),
+// js/fx/hushSkin.js (the light behind her mask) and js/fx/hushFrost.js (the frosted edge of the screen).
+// Scenes: js/boss/acts/hush.js. She is met only by ?bossTest=hush for now.
+const B = 'assets/models/blender/bosses/';
+
+// ---------- model (made by tools/atelier/hush) ----------
+export const HUSH_MODEL = { url: B + 'hush.glb', height: 6.1, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'hush', inkBack: .10, glowMap: B + 'hush_glow.webp', armGlow: B + 'hush_glaive_glow.webp', props: [
+  { name: 'glaive', url: B + 'hush_glaive.glb', bone: 'weapon', length: 2.02, grip: -.06, ink: .0042, dir: [0, 0, 1], face: [1, 0, 0] }] };
+// moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from tools/atelier/hush/moves.py
+export const HUSH_BODY = { model: 'bossHush', rig: 'sculpt', ownMoves: true, sculpt: { roar: 1.7, stride: 2.3, melee: { reach: 3.2 }, head: 'glaive', moves: {
+  roar: ['vanish', .34, { rate: .5 }], melee: ['strike1', .55], melee2: ['strike2', .48], melee3: ['strike3', .70], Q: ['cut', 1.15], W: ['vanish', .62], reap: ['reap', .75], E: ['feathers', .80], R: ['silence', 2.6, { rate: 1 }],
+  rise: ['rise', 2.35, { rate: 1 }], riseLate: ['rise', 0, { rate: 1, from: 3.8 }], fall: ['fall', 1.62, { rate: 1 }] } } };
+
+// ---------- her room ----------
+// pillars = where the tall blocks of pale ice stand: near the walls, behind her, never between the camera and the middle. Her cuts go
+// through them. A zone may bring its own as ZONE.hushRoom.
+export const HUSH_ROOM = { pillars: [[-10.6, -8.2], [10.6, -8.2], [-12.6, .8], [12.6, .8], [-10.4, 9.4], [10.4, 9.4]] };
+
+// ---------- the fight. Damage at boss level 1; seconds and metres. Lists = [phase 1, phase 2, phase 3] ----------
+export const HUSH_KIT = {
+  name: 'The Hush',
+  colors: { danger: [.05, .05, .22], edge: [.75, 1.25, 1.5], safe: [1.45, 1.1, .35] },
+  phases: { at: [.66, .33], banners: ['', 'Her mask is breaking', 'Nothing holds the light back now'] },
+  speed: [1, 1.1, 1.22], cooldownScale: [1, .88, .76], pause: [.75, .62, .5], rest: [1.55, 1.4, 1.25],
+  firstUse: { Q: 2.2, W: 11, E: 5.5 },
+  arena: { x: 0, z: 0, half: 15.6 },
+  // the plain chain: a flat cut, a full turn, and one straight down. windup / again: seconds of warning
+  melee: { reach: 3.5, damage: 16, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
+    third: { windup: .75, damage: 28, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
+  strings: [
+    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [[], []], E: [['melee', 'melee3'], ['melee']] },
+    { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], []], E: [['Q'], ['melee', 'melee', 'melee3']], W: [[], ['melee']] },
+    { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
+  ],
+  // Q: she draws the blade back, and then she is on the other side of you and the cut is through the whole room
+  Q: { name: 'Clean Cut', cooldown: 7, range: 13, windup: 1.12, again: .95, lengthM: 27, widthM: 2.2, damage: 46, past: 5.2, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 3, seconds: 5, slow: .32 },
+    look: { warn: 'hushTelegraph', cut: 'hushCut', frost: 'hushFrost' } },
+  // W: she is gone, and only the prints in the frost show where she walks. Where the two prints stop side by side, she strikes all around her
+  W: { name: 'Footsteps', cooldown: 20, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1.05, radiusM: 4.5, damage: 58 }, near: 2.9, tired: 1.5,
+    look: { puff: 'hushPuff', warn: 'hushTelegraph', ring: 'hushReap' } },
+  // E: ice feathers rise off her, hang in the air and fall in a pattern. What stands near her afterward shines: roll through it and it flies back into her mask
+  E: { name: 'Falling Feathers', cooldown: 12, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.75, every: [.26, .23, .20], shownEvery: .09, radiusM: 1.75, damage: 42, stand: 6.5, chill: { seconds: 2, slow: .35 },
+    kick: { near: 8.5, reachM: 1.15, flight: .30, stun: 3 }, look: { warn: 'hushMark', land: 'hushShatter', mask: 'hushMaskHit' } },
+  // R: a hand before the mask, and there is no sound left. Three cuts as wide as the room. blows = the times of the clip `silence`: change both
+  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 38, blows: [2.6, 3.65, 4.7], warn: 1.4, widthM: 3.7, lengthM: 34, damage: 74, crossFromPhase: 3, quiet: .75, tiredSeconds: 3.2,
+    look: { warn: 'hushTelegraph', cut: 'hushGreat', mood: 'arenaTint' } },
+  freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
+  dizzy: 'bossDizzy',
+  extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'kick', name: 'Feather in her mask' }],
+};
+
+export const HUSH_LOOK = {
+  ice: { light: '#e9f8ff', mid: '#a9d6f7', deep: '#5e8fe0', dark: '#33459f', ink: '#141338' },
+  black: { root: '#17123c', mid: '#2f3f9c', tip: '#b9ecff', spine: '#f2fdff' },
+  light: { core: [.95, 1.25, 1.35], glow: [.20, .85, 1.15], vein: [.12, .72, 1.05], rim: [.34, .62, 1.05] },
+};

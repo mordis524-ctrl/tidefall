@@ -1,0 +1,98 @@
+// THE HUSH. Entrance: she stands with her back to you in falling snow. The Ice Giant, the one you fought before, bursts in behind you and
+// charges at her. One swing, without looking round. He stops. His upper half slides off, both halves turn to ice and break. Then it is
+// quiet, she turns, the crack in her mask lights up and she lays a hand before it: not a word. Death: the mask breaks. She holds it
+// together with both hands, her back bends for a cry nobody hears, she goes down on her knees, the light goes out, and frost makes a
+// statue of her that stays.   Tools: `S` in js/boss/entrance.js. Times in seconds, places in metres.
+import { hushSkin as skin } from '../../fx/hushSkin.js';
+import { renderer } from '../../core.js';
+import { spawnModel } from '../../models.js';
+import { pieces } from './shards.js';
+
+const CUT = 2.35, SLIDE = 3.0, CRASH = 3.55;
+const view = S => { const yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c]; return { yaw, at, cam: (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; } }; };
+
+// snow that falls in the scene only: soft flakes near the camera, so it can be seen that nothing makes a sound
+function snow(S, n = 150) {
+  const T = S.THREE, m = S.add(new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: S.glow, color: new T.Color(.86, .96, 1.08), transparent: true, opacity: .85, depthWrite: false, toneMapped: false }), n)), o = new T.Object3D(); m.frustumCulled = false; m.renderOrder = 4;
+  return (t, cam) => { for (let i = 0; i < n; i++) { const a = i * 2.4, r = 1 + (i * 37 % 100) / 100 * 8.5, y = 7.5 - ((t * (.55 + (i % 7) * .07) + i * .83) % 7.5); o.position.set(S.at.x + Math.sin(a) * r + .25 * Math.sin(t * .9 + i), S.y0 + y, S.at.z + Math.cos(a) * r); if (cam) o.quaternion.copy(cam.quaternion); o.scale.setScalar(.07 + (i % 5) * .022); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; };
+}
+
+// ---------- the Ice Giant: his real body twice, each drawn only on its own side of the cut ----------
+function giant(S, V) {
+  const T = S.THREE, parts = [0, 1].map(() => spawnModel('bossTroll')); if (!parts[0] || !parts[1]) return null; renderer.localClippingEnabled = true;
+  const [nx, nz] = V.at(-.30, 0), n = new T.Vector3(nx, .95, nz).normalize(), slide = new T.Vector3(...(([x, z]) => [x, -.34, z])(V.at(.86, .18))).normalize(), planes = [new T.Plane(), new T.Plane()], mats = [], root = parts.map((p, i) => { const g = new T.Group(); g.add(p.body); S.add(g); for (const k in p.acts) p.acts[k].stop(); return g; });
+  parts.forEach((p, i) => p.body.traverse(o => {
+    if (!o.isMesh) return; if (o.isInstancedMesh || o.isSprite) { o.visible = false; return; }
+    if (o.material.isShaderMaterial) { if (!i) o.visible = false; return; }
+    let held = false; for (let q = o; q; q = q.parent) if (q.name?.startsWith('prop_')) held = true; if (held) { if (!i) o.visible = false; return; }     // the hammer goes with the upper half
+    const m = o.material.clone(); m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.clippingPlanes = [planes[i]]; m.clipShadows = false; if (!o.userData.ol) { m.side = T.DoubleSide; mats.push([m, m.color.clone(), m.emissive?.clone()]); } o.material = m; o.frustumCulled = false;
+  }));
+  const PALE = new T.Color('#bfe4ff'), GLOW = new T.Color('#5a86d8'), p0 = new T.Vector3(), d = new T.Vector3(); let on = null;
+  return {
+    root, put(x, z, yaw, up = 0) { for (const g of root) { g.position.set(x, S.y0 + up, z); g.rotation.y = yaw; } },
+    play(name, at = 0, rate = 1) { on = parts.map(p => { for (const k in p.acts) if (k !== name) p.acts[k].stop(); const a = p.acts[name]; if (!a) return null; a.reset(); a.time = at; a.setEffectiveTimeScale(rate); a.setEffectiveWeight(1); a.play(); return a; }); },
+    update(dt) { for (const p of parts) p.mixer.update(dt); },
+    // open = how far the upper half has slid (metres), drop = how far it has fallen
+    cut(whole, open = 0, drop = 0) { p0.set(root[0].position.x, S.y0 + 2.55, root[0].position.z); planes[0].normal.copy(n).negate(); planes[0].constant = whole ? 1e4 : n.dot(p0); root[1].position.copy(root[0].position).addScaledVector(slide, open); root[1].position.y -= drop; d.copy(p0).addScaledVector(slide, open); d.y -= drop; planes[1].normal.copy(n); planes[1].constant = whole ? -1e4 : -n.dot(d); root[1].visible = !whole; root[0].visible = root[0].visible && true; },
+    freeze(k) { for (const [m, c, e] of mats) { m.color.copy(c).lerp(PALE, k * .85); if (e) m.emissive.copy(e).lerp(GLOW, k * .8); } },
+    hide() { for (const g of root) g.visible = false; }, top: () => root[1].position,
+  };
+}
+
+export function enter(S) {
+  const { THREE, sat, smooth, first } = S, V = view(S), { yaw, cam, at } = V, G = first ? giant(S, V) : null, flakes = snow(S), away = yaw + Math.PI, col = new THREE.Color(.95, 1.35, 1.6);
+  if (first) S.cue('rise', CUT); else S.cue('riseLate');
+  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(-.4, 4.1), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.12, .42), R(.16, .6), R(.12, .4)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
+  // the cut itself: one bright line through the picture, where the blade went
+  const line = first ? S.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float k; void main(){ float w=(1.-abs(q.x))*(1.-k), d=abs(q.y)/max(w,.001), a=smoothstep(1.,.2,d)*smoothstep(1.,.7,k); if(a<.01) discard; gl_FragColor=vec4(mix(vec3(.35,.95,1.35),vec3(1.1,1.25,1.35),smoothstep(.6,.0,d)),a); \n#include <colorspace_fragment>\n}' }))) : null;
+  if (line) { line.position.set(S.at.x + gx, S.y0 + 2.6, S.at.z + gz); line.rotation.set(0, yaw, .16); line.scale.set(15, .75, 1); line.renderOrder = 9; line.visible = false; }
+  let play = '';
+  return {
+    camera: first ? [
+      [0, ...cam(2.4, 1.15, 8.6, .1, 2.75, 0)], [1.15, ...cam(2.2, 1.2, 8.0, .1, 2.85, 0)], [2.1, ...cam(4.4, 1.35, 9.6, -.4, 2.7, 2.0)], [CUT, ...cam(4.2, 1.3, 9.0, -.4, 2.7, 2.2)],
+      [3.7, ...cam(3.7, 1.25, 8.3, -.3, 2.4, 2.3)], [3.74, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0), 'cut'], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)],
+    ] : [[3.8, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0)], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)]],
+    events: [
+      [.05, () => S.sfx('hushWind')], [1.0, () => { S.sfx('iceThud'); S.shake(.3); }], [1.35, () => { S.sfx('iceThud'); S.shake(.22); }], [1.7, () => { S.sfx('boss'); S.shake(.26); }], [2.0, () => { S.sfx('iceThud'); S.shake(.3); }],
+      [CUT - .05, () => S.sfx('hushCut')], [CUT, () => { if (line) line.visible = true; S.shake(.10); S.play('hushSweep', 0, 0, { facing: yaw, overrides: { span: 3.2, radius: 6, height: 3.4 } }); }],
+      [SLIDE, () => S.sfx('iceCrack')], [CRASH, () => { G?.hide(); chunks.go(); S.sfx('shatter'); S.sfx('iceBurst'); S.shake(.5); S.burst(S.at.x + gx, S.y0 + 1.6, S.at.z + gz, col, 46); S.play('hushChop', gx, gz, { level: 3, overrides: { radius: 3.4, duration: 2.2 } }); }],
+      [4.55, () => S.sfx('hushTick')], [4.95, () => S.sfx('hushStill')],
+    ],
+    update(t, dt) {
+      flakes(t, null); S.light(.72 + .28 * smooth((t - 5.8) / .8)); const turn = smooth((t - 3.85) / .72); S.put(0, 0, 0, away + Math.PI * turn);
+      skin.force({ lit: t < 4.5 ? (t > 2.1 && t < 2.7 ? .8 * Math.sin((t - 2.1) / .6 * 3.14) : 0) : smooth((t - 4.5) / .3) * (1 - .9 * smooth((t - 5.9) / .7)), open: .10, vein: t < 4.5 ? .05 : .5 * smooth((t - 4.5) / .4), wide: 0 });
+      chunks.update(dt); if (line) { line.material.uniforms.k.value = sat((t - CUT) / .5); line.visible = t >= CUT && t < CUT + .5; }
+      if (!G) return; const k = sat((t - 1) / (CUT - 1.05)), out = 17 - (17 - 4.1) * (1 - (1 - k) ** 1.35), [x, z] = at(-3.4 + 3.0 * smooth(k * 1.1), out);
+      if (t < CRASH) { for (const g of G.root) g.visible = t > .95; G.put(S.at.x + x, S.at.z + z, yaw + Math.PI, t < CUT ? .10 * Math.abs(Math.sin(t * 9)) : 0); }
+      if (t < 1.95) { if (play !== 'walk') { play = 'walk'; G.play('walk', 0, 2.1); } } else if (play !== 'attack') { play = 'attack'; G.play(play, .16, .75); }
+      if (t < CUT + .02) G.update(dt); if (t < CRASH) { const u = Math.max(0, t - SLIDE); G.cut(t < CUT, .06 * smooth((t - CUT) / .3) + 1.6 * u * u * 3.2, Math.max(0, u - .28) ** 2 * 16); G.freeze(smooth((t - CUT) / .55)); }
+    },
+    end() { skin.force(null); S.put(0, 0, 0, yaw); S.cue(null); G?.hide(); renderer.localClippingEnabled = false; },
+  };
+}
+
+export function die(S) {
+  const { THREE, sat, smooth, e } = S, V = view(S), { yaw, cam, at } = V, flakes = snow(S, 170), mantle = S.bone('chest')?.children.filter(o => o.isInstancedMesh) || [], pale = new THREE.Color(.95, 1.35, 1.6); let halvesDown = false;
+  // the two halves of the mask, on the floor in front of her at the end
+  const half = side => { const s = new THREE.Shape(); s.moveTo(0, .52); s.quadraticCurveTo(side * .27, .34, side * .26, 0); s.quadraticCurveTo(side * .20, -.34, 0, -.56); s.lineTo(side * .035, -.36); s.lineTo(side * -.03, -.18); s.lineTo(side * .045, .02); s.lineTo(side * -.02, .22); s.lineTo(side * .04, .38); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .025, bevelThickness: .035, bevelSegments: 1, curveSegments: 5 }); const m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ color: '#eaf6ff', emissive: '#6d8fd0', emissiveIntensity: .35 })); m.castShadow = true; m.visible = false; return S.add(m); }, H = [half(1), half(-1)], from = new THREE.Vector3(); S.cue('fall', 1.62);
+  const head = () => { const b = S.bone('head'); if (b) { b.getWorldPosition(from); from.y += .1; } return from; };
+  return {
+    camera: [
+      [0, ...cam(2.4, 1.7, 7.6, 0, 3.0, 0)], [.8, ...cam(1.4, 2.4, 5.6, 0, 3.6, 0)], [1.45, ...cam(.9, 2.7, 4.9, 0, 3.9, 0)], [1.75, ...cam(.8, 2.0, 5.4, 0, 3.7, -.2)], [2.4, ...cam(.7, 1.9, 5.9, 0, 3.4, 0)],
+      [3.1, ...cam(1.0, 1.3, 5.4, 0, 2.1, 0)], [4.4, ...cam(1.7, .9, 4.5, .05, 1.75, .1)], [6.4, ...cam(2.1, .75, 3.9, .10, 1.65, .25)],
+    ],
+    events: [
+      [.02, () => { S.sfx('hushMask'); S.shake(.4); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head') } }); }], [.6, () => S.sfx('hushTick')], [.95, () => { S.sfx('iceCrack'); S.shake(.12); }], [1.3, () => { S.sfx('iceCrack'); S.shake(.16); }],
+      [1.60, () => { S.sfx('hushCry'); S.shake(.5); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head'), radius: 4.6, duration: 1.3 } }); S.play('hushPuff', 0, 0, { overrides: { radius: 1.8, duration: 1.3, flakes: 34, spread: 4 } }); }],
+      [2.72, () => { S.sfx('land'); S.sfx('hushChop'); S.shake(.3); S.play('hushChop', 0, 0, { overrides: { radius: 2.6, duration: 1.8, shardSize: .5 } }); }], [3.12, () => { halvesDown = true; S.sfx('hushMask'); S.burst(head().x, from.y, from.z, pale, 18); }], [3.3, () => S.sfx('freezeUp')], [4.9, () => S.sfx('hushWind')],
+    ],
+    update(t, dt) {
+      flakes(t, null); S.put(0, 0, 0, yaw); S.light(1 - .40 * smooth(t / 1.2) + .14 * smooth((t - 3.4) / 1.5));
+      const cry = t < 1.55 ? .62 + .3 * Math.sin(t * 17) * sat(t * 2) : t < 2.5 ? 1 : 1 - smooth((t - 2.6) / .9);
+      skin.force({ lit: cry, open: t < 1.55 ? .62 + .3 * smooth(t / 1.5) : 1.1, vein: t < 2.5 ? 1 : 1 - smooth((t - 2.6) / 1.2), wide: t < 1.55 ? .10 + .10 * Math.abs(Math.sin(t * 9)) : t < 3.12 ? .20 + .5 * smooth((t - 1.6) / .5) : .75, ice: smooth((t - 3.2) / 1.7), edge: 1 });
+      for (const m of mantle) m.visible = m.visible && t < 1.6;
+      for (const [i, m] of H.entries()) { m.visible = halvesDown; if (!halvesDown) continue; const u = t - 3.12, side = i ? -1 : 1, [x, z] = at(side * (.30 + .22 * sat(u / .45)), .95 + .35 * sat(u / .45)), y = Math.max(.07, 1.9 + .6 * u - 9 * u * u), down = y <= .07; m.position.set(S.at.x + x, S.y0 + y, S.at.z + z); m.rotation.set(-1.5708 * sat(u / .42) + (down ? 0 : u * 2.2) * 0, yaw * 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = yaw + side * (.35 + .4 * sat(u / .45)); m.scale.setScalar(1.05); }
+    },
+    end() { skin.force(null); e.g.visible = false; e.lift = 0; },
+  };
+}

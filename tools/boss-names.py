@@ -10,6 +10,7 @@ NAMES={'vesperlock':(F+'Fraunces_700Bold.ttf','THE_SHUT_GATE VESPERLOCK','swash'
  'captain':(F+'samples/chorus.woff','The Drowned Captain','swash',2),
  'iceTroll':(F+'Fraunces_700Bold.ttf','THE FROST TROLL','carved',9),
  'emberTyrant':(F+'samples/bitter-800.woff','THE FORGE TYRANT','forged',9),
+ 'hush':(F+'Fraunces_700Bold.ttf','THE HUSH','swash',16),
  'tollkeeper':(F+'Fraunces_700Bold.ttf','THE TOLLKEEPER','swash',7)}
 # a letter that is drawn, not written: in the O of the Tollkeeper hangs his bell, with its lip and the clapper under it
 def bell():

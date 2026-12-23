@@ -7,6 +7,8 @@ import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {TOLL_MODEL} from './data/tollkeeper.js';
+import {HUSH_MODEL} from './data/hush.js';
+import {dressHush} from './fx/hushSkin.js';   // THE HUSH: the light behind her mask
 import {dressToll} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
 // ---- model library: one definition per model, used by every copy in the game ----
@@ -79,10 +81,10 @@ const MODELS={
   frostColossus:{url:'assets/models/frostshard_colossus.glb',height:3.4,alias:{attack:'double_combo_attack',idle:'walking'},
     recolor:[{from:'#33363f',to:'#46296f',range:.3}],glow:{color:'#4fa8ff',strength:.4,pulse:.6,lo:.55,hi:.85,rim:.45},sparkles:{count:16,color:'#d4c4ff',size:.26,spread:.32}}};
 // NEW LOOKS: the Blender models and their on/off switches are in js/data/newLooks.js.
-Object.assign(MODELS,NEW_MODELS,{bossTollkeeper:TOLL_MODEL,bossVesperlock:VESPER_MODEL});
+Object.assign(MODELS,NEW_MODELS,{bossTollkeeper:TOLL_MODEL,bossHush:HUSH_MODEL,bossVesperlock:VESPER_MODEL});
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'bossTollkeeper','bossHush','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 const gltfLoader=new GLTFLoader();
 const asked=new Set();
 function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}
@@ -91,15 +93,15 @@ const toonMesh=(o,def)=>{const see=o.material.transparent;o.material=toonOf(o.ma
 const X=new THREE.Vector3(),Y=new THREE.Vector3();
 async function mountProps(def,sceneM){
   const files=await Promise.all(def.props.map(w=>gltfLoader.loadAsync(w.url)));
-  def.props.forEach((w,i)=>{const m=files[i].scene;m.traverse(o=>{if(o.isMesh){toonMesh(o,def);o.castShadow=true;o.frustumCulled=false;}});
+  def.props.forEach((w,i)=>{const m=files[i].scene;m.traverse(o=>{if(o.isMesh){toonMesh(o,def);if(def.dress==='hush')dressHush(o.material,def,true);o.castShadow=true;o.frustumCulled=false;}});
     Y.set(...w.dir).normalize();X.set(...w.face);X.addScaledVector(Y,-X.dot(Y)).normalize();
     const g=new THREE.Group();g.name='prop_'+w.name;g.userData.weapon=w.name;g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));
     m.position.y=-w.grip;g.add(m);g.scale.setScalar(w.length);
     const head=new THREE.Object3D();head.name='head_'+w.name;head.position.y=.36-w.grip;g.add(head);   // the striking end, for effects
-    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,.012,def.inkBack);});}
+    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012/* in the weapon's own units: a long one needs less */,def.inkBack);});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
+    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.dress==='toll')dressToll(o.material,def);if(def.dress==='hush')dressHush(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}

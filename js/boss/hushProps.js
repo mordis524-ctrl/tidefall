@@ -1,0 +1,163 @@
+// THE HUSH'S PROPS: what in her fight belongs to the room, and what hangs on her.
+//   pillars   tall blocks of pale ice near the walls, real colliders. Her cuts go through them: the upper part slides off and breaks, the
+//             stump stays until the next phase. Where they stand: ZONE.hushRoom ({ pillars: [[x, z]] }), else HUSH_ROOM in js/data/hush.js
+//   feathers  the feathers of Falling Feathers: they rise off her, hang, fall and stand in the floor. Those near her shine
+//   mantle    five, then nine feathers fanned out behind her shoulders, from phase 2 on. They hang on her chest bone
+//   prints    her footprints in the frost
+// Everything of one kind is one mesh (js/boss/oneMesh.js). Rules live in js/boss/hush.js, colors in HUSH_LOOK (js/data/hush.js).
+import * as THREE from 'three';
+import { toonOf } from '../core.js';
+import { herd, merged } from './oneMesh.js';
+import { HUSH_LOOK as LOOK } from '../data/hush.js';
+
+const toon = (map, glow = .16) => toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', map: map || null, roughness: .5, emissive: '#6f9be8', emissiveIntensity: glow, vertexColors: true }));
+const hex = c => new THREE.Color(c).toArray(), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), sat = x => Math.max(0, Math.min(1, x)), ease = x => 1 - (1 - sat(x)) ** 3;
+const rnd = s => { let a = s; return () => (a = (a * 16807) % 2147483647) / 2147483647; };
+
+// ---------- one ice feather: point down at 0, quill up at 1. A raised spine, notched edges, dark at the quill, pale at the point ----------
+function featherShape() {
+  const B = LOOK.black, root = hex(B.root), midC = hex(B.mid), tip = hex(B.tip), spine = hex(B.spine), at = [[0, 0], [.10, .055], [.24, .098], [.27, .080], [.46, .118], [.49, .096], [.66, .104], [.69, .084], [.82, .062], [.90, .020], [1, .012]], pos = [], col = [];
+  const paint = (y, edge) => mix(mix(tip, midC, sat((y - .06) / .42)), root, sat((y - .45) / .4)).map((v, i) => v + (spine[i] - v) * edge);
+  const tri = (a, b, c) => { for (const [p, e] of [a, b, c]) { pos.push(...p); col.push(...paint(p[1], e)); } };
+  for (const side of [-1, 1]) for (const f of [-1, 1]) for (let i = 0; i < at.length - 1; i++) {
+    const [y0, w0] = at[i], [y1, w1] = at[i + 1], s0 = [[0, y0, f * .030 * Math.sin(Math.PI * Math.min(1, y0 + .1))], .62 * (1 - y0)], s1 = [[0, y1, f * .030 * Math.sin(Math.PI * Math.min(1, y1 + .1))], .62 * (1 - y1)], e0 = [[side * w0, y0, 0], side > 0 ? .10 : .34], e1 = [[side * w1, y1, 0], side > 0 ? .10 : .34], out = side * f > 0;
+    if (out) { tri(s0, e0, s1); tri(e0, e1, s1); } else { tri(s0, s1, e0); tri(e0, s1, e1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.computeVertexNormals(); return g;
+}
+// ---------- a block of ice: a leaning, faceted column. from / to = the part of it between two slanted planes (0 to 1) ----------
+const TALL = 4.3, CUT = .30;   // where her blade goes through, as a share of its height
+function blockShape(from, to) {
+  const I = LOOK.ice, r = rnd(23), n = 7, levels = [[0, 1.16], [.10, .98], [.38, .90], [.66, .80], [.86, .62], [1, .10]], ring = levels.map(([y, w], i) => Array.from({ length: n }, (_, j) => { const a = j / n * 6.283 + i * .11, k = w * (.88 + .24 * r()); return [Math.sin(a) * k + y * .14, y, Math.cos(a) * k]; }));
+  // a slanted plane at the height u: every corner of the cut lies on it
+  const slab = u => Array.from({ length: n }, (_, j) => { let i = 0; const lean = q => u + .085 * q[0] * (u > .02 && u < .98 ? 1 : 0); while (i < levels.length - 2 && ring[i + 1][j][1] < lean(ring[i + 1][j])) i++; const a = ring[i][j], b = ring[i + 1][j], k = sat((lean(a) - a[1]) / (b[1] - a[1] || 1)); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; });
+  const rows = [slab(from), ...ring.filter((_, i) => levels[i][0] > from + .06 && levels[i][0] < to - .06), slab(to)], pos = [], col = [], c = [hex(I.light), hex(I.mid), hex(I.deep), hex(I.dark)];
+  const shade = (p, k) => { const y = p[1], a = mix(c[2], c[1], sat(y * 1.5)), b = mix(a, c[0], sat((y - .35) * 1.1)); return mix(b, k < .5 ? c[3] : c[0], Math.abs(k - .5) * .9); };
+  const tri = (a, b, d, k, flat) => { for (const p of [a, b, d]) { pos.push(p[0], p[1] * TALL, p[2]); col.push(...(flat || shade(p, k))); } };
+  for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n; j++) { const q = (j + 1) % n, k = r(); tri(rows[i][j], rows[i][q], rows[i + 1][j], k); tri(rows[i][q], rows[i + 1][q], rows[i + 1][j], sat(k + .18)); }
+  const lid = (row, up, light) => { const m = row.reduce((a, p) => a.map((v, i) => v + p[i] / n), [0, 0, 0]); for (let j = 0; j < n; j++) { const q = (j + 1) % n, k = light ? mix(hex('#ffffff'), c[0], j % 2 * .8) : null; if (up) tri(m, row[j], row[q], .8, k); else tri(m, row[q], row[j], .3, k); } };
+  if (to < 1) lid(rows.at(-1), true, true); else lid(rows.at(-1), true); if (from > 0) lid(rows[0], false, true);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.computeVertexNormals(); return g;
+}
+// ---------- one print of her shoe: sole and heel melted dark into a patch of frost ferns ----------
+let printMap = null;
+function paintPrint() {
+  if (printMap) return printMap; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = rnd(9); g.translate(128, 128); g.lineCap = 'round';
+  const fern = (x, y, a, L, w, d) => { g.strokeStyle = `rgba(236,250,255,${.35 + r() * .5})`; g.lineWidth = w; const X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); if (d) for (let i = 1; i < 5; i++) for (const s of [-1, 1]) fern(x + (X - x) * i / 5, y + (Y - y) * i / 5, a + s * .9, L * .34 * (1 - i / 7), w * .6, d - 1); };
+  const q = g.createRadialGradient(0, 0, 10, 0, 0, 118); q.addColorStop(0, 'rgba(205,238,255,.85)'); q.addColorStop(.55, 'rgba(190,228,255,.45)'); q.addColorStop(1, 'rgba(190,228,255,0)'); g.fillStyle = q; g.fillRect(-128, -128, 256, 256);
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283 + r() * .2; fern(Math.cos(a) * 34, Math.sin(a) * 40, a, 52 + r() * 26, 4.5, 2); }
+  const sole = () => { g.beginPath(); g.moveTo(0, -74); g.bezierCurveTo(24, -52, 27, -16, 13, 14); g.bezierCurveTo(8, 22, -8, 22, -13, 14); g.bezierCurveTo(-27, -16, -24, -52, 0, -74); g.closePath(); }, heel = () => { g.beginPath(); g.ellipse(0, 52, 10, 13, 0, 0, 7); };
+  for (const f of [sole, heel]) { f(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 9; g.stroke(); g.fillStyle = '#1b1c58'; g.fill(); f(); g.save(); g.clip(); g.strokeStyle = 'rgba(96,150,240,.9)'; g.lineWidth = 7; g.translate(2, 4); f(); g.stroke(); g.restore(); }
+  printMap = new THREE.CanvasTexture(c); printMap.colorSpace = THREE.SRGBColorSpace; return printMap;
+}
+
+const NMAX = 12, PMAX = 40;
+export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
+  const pose = new THREE.Object3D(), pale = new THREE.Color(.85, 1.15, 1.4), pillars = [], falling = [], prints = [], spots = room();
+  let built = false, whole = null, stump = null, upper = null, bits = null, plumes = null, shine = null, steps = null, mantle = null, t = 0;
+
+  function build() {
+    if (built) return; built = true; const n = spots.pillars.length, ice = toon(null, .20);
+    whole = herd(scene, blockShape(0, 1), ice, n, .035); stump = herd(scene, blockShape(0, CUT), ice, n, .035); upper = herd(scene, blockShape(CUT, 1), ice, n, .035);
+    bits = herd(scene, merged([[new THREE.OctahedronGeometry(.34, 0).scale(.7, 1.25, .8), LOOK.ice.mid]]), toon(null, .22), n * 9, .025);
+    const shape = featherShape(); plumes = herd(scene, shape, toon(null, .30), NMAX, .012);
+    // the shine around a feather that can be sent back: a tall soft flame of gold and white, one card each that turns to the camera
+    shine = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 3.1).translate(0, 1.15, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
+      vertexShader: 'varying vec2 q; varying float on; uniform float t; void main(){ q=uv*2.-1.; vec4 o=instanceMatrix*vec4(0.,0.,0.,1.); on=length(instanceMatrix[0].xyz); vec4 v=viewMatrix*o; vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz; v.xyz+=vec3(1.,0.,0.)*position.x*step(.01,on)+up*position.y*step(.01,on); gl_Position=projectionMatrix*v; }',
+      fragmentShader: `varying vec2 q; varying float on; uniform float t; void main(){ vec2 p=vec2(q.x,q.y+.25); float r=length(p*vec2(1.25,.82)), beat=.82+.18*sin(t*7.); float halo=pow(max(0.,1.-r),1.6), ring=smoothstep(.10,.0,abs(r-.62-.03*sin(t*7.)))*.75; vec2 s=vec2(q.x,q.y-.55); float x=abs(s.x),y=abs(s.y), star=max(smoothstep(.09*(1.-y*1.7),0.,x)*step(y,.58),smoothstep(.09*(1.-x*2.2),0.,y)*step(x,.45)); vec3 c=mix(vec3(1.25,.72,.14),vec3(1.4,1.2,.72),clamp(star+halo*.5,0.,1.)); float a=clamp(halo*.42+ring*.6+star,0.,1.)*beat*min(1.,on); if(a<.01) discard; gl_FragColor=vec4(c,a);
+        #include <colorspace_fragment>
+      }` }), NMAX); shine.frustumCulled = false; shine.renderOrder = 6; scene.add(shine);
+    steps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: paintPrint(), transparent: true, depthWrite: false, toneMapped: false }), PMAX); steps.frustumCulled = false; steps.renderOrder = 1; scene.add(steps);
+    const none = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < NMAX; i++) shine.setMatrixAt(i, none); for (let i = 0; i < PMAX; i++) steps.setMatrixAt(i, none);
+    // the mantle: root at the origin, points outward along +y
+    mantle = herd(null, shape.clone().translate(0, -1, 0).rotateZ(Math.PI), toon(null, .34), 9, .010); mantle.on = 0; mantle.goal = 0; for (const m of mantle.all) m.visible = false;
+    for (const m of [...bits.all, ...upper.all, ...stump.all]) m.visible = false;
+  }
+
+  // ---------- the pillars ----------
+  function pillarsUp(quick) {
+    build(); spots.pillars.forEach(([x, z], i) => {
+      const old = pillars.find(p => p.spot === i); if (old && !old.cut) return; if (old) { drop(old); pillars.splice(pillars.indexOf(old), 1); }
+      const p = { x, z, r: 1.02, spot: i, y: groundY(x, z) - .05, turn: i * 1.9 + .6, size: .92 + (i % 3) * .10, t: quick ? 9 : -i * .08, cut: false }; p.collider = { x, z, r: p.r }; circles.push(p.collider); pillars.push(p); if (!quick) { burst(x, .4, z, pale, 12); }
+    }); if (!quick) sfx('hushGrow');
+  }
+  function drop(p) { const i = circles.indexOf(p.collider); if (i >= 0) circles.splice(i, 1); whole.hide(p.spot); stump.hide(p.spot); upper.hide(p.spot); for (let j = 0; j < 9; j++) bits.hide(p.spot * 9 + j); }
+  // a cut along this line: every pillar it touches loses its upper part, which slides off to the side the blade went
+  function cut(x, z, ang, len, wide) {
+    const ux = Math.sin(ang), uz = Math.cos(ang); let any = 0;
+    for (const p of pillars) { if (p.cut) continue; const s = (p.x - x) * ux + (p.z - z) * uz, off = (p.x - x) * uz - (p.z - z) * ux; if (s < -1 || s > len + 1 || Math.abs(off) > wide / 2 + .8) continue; p.cut = true; p.t = -Math.max(0, s) / 90; p.way = ang + (off > 0 ? .9 : -.9); any++; }
+    if (any) sfx('hushPillar'); return any;
+  }
+  const PM = (p, dx = 0, dy = 0, dz = 0, rx = 0, rz = 0, k = 1) => { pose.position.set(p.x + dx, p.y + dy, p.z + dz); pose.rotation.set(rx, p.turn, rz, 'YXZ'); pose.scale.set(p.size, p.size * k, p.size); pose.updateMatrix(); return pose.matrix; };
+  function movePillars(dt) {
+    let up = false, fly = false, part = false;
+    for (const p of pillars) {
+      const was = p.t; p.t += dt;
+      if (!p.cut) { if (p.done) continue; const u = ease(p.t / .7); whole.put(p.spot, PM(p, 0, -TALL * 1.05 * (1 - u))); whole.done(); if (p.t > .7) p.done = true; continue; }
+      if (p.t < 0) continue;
+      if (!p.split) { p.split = true; whole.hide(p.spot); whole.done(); stump.put(p.spot, PM(p)); stump.done(); }
+      if (!p.gone) {   // it hangs a breath, slides along the cut, tips over and breaks on the floor
+        const u = Math.max(0, p.t - .10), s = 1.5 * u * u + .25 * u, wx = Math.sin(p.way), wz = Math.cos(p.way), fallY = Math.max(0, s - 1.0); const y = -.10 * s - 3.4 * fallY * fallY, tip = fallY * .75;
+        upper.put(p.spot, PM(p, wx * s * .95, y, wz * s * .95, tip * Math.cos(p.way - p.turn), -tip * Math.sin(p.way - p.turn))); upper.done(); up = true;
+        if (y < -CUT * TALL * .80) { p.gone = p.t; p.at = [p.x + wx * s * .95, p.z + wz * s * .95]; upper.hide(p.spot); upper.done(); burst(p.at[0], .8, p.at[1], pale, 26); sfx('shatter'); }
+      } else if (p.t - p.gone < 1.5) { fly = true; const u = p.t - p.gone; for (let j = 0; j < 9; j++) { const a = j * 2.4 + p.turn, v = 1.1 + (j % 4) * .7, y = Math.max(.14, .5 + (1.6 + (j % 3)) * u - 8.5 * u * u), k = 1 - sat((u - 1) / .5); pose.position.set(p.at[0] + Math.sin(a) * v * Math.min(u, .7), p.y + y, p.at[1] + Math.cos(a) * v * Math.min(u, .7)); pose.rotation.set(j + u * (y > .15 ? 7 : 0), a, j); pose.scale.setScalar(k * (.8 + (j % 3) * .5)); pose.updateMatrix(); bits.put(p.spot * 9 + j, pose.matrix); } }
+      if (p.split) part = true;
+    }
+    if (fly) bits.done(); const see = (h, on) => { if (h && h.body.visible !== on) for (const m of h.all) m.visible = on; }; see(bits, fly); see(upper, up); see(stump, part);
+  }
+
+  // ---------- the feathers ----------
+  // from = where they come off her; hang = how long they rise, land = the second one touches the floor
+  function feather(i, x, z, from, hang, land) { build(); falling[i] = { i, x, z, y: groundY(x, z), from: from.clone(), hang, land, t: 0, state: 'air', spin: i * 1.3, lean: ((i * 37) % 9 - 4) * .05, glow: 0, near: 0 }; }
+  function kickOff(f, goal, seconds) { f.state = 'back'; f.goal = goal; f.fly = seconds; f.t0 = f.t; f.start = [f.x, f.y + .9, f.z]; f.glow = 1; }
+  function breakUp(f) { f.state = 'gone'; f.gone = f.t; }
+  function moveFeathers(dt) {
+    let any = false, glow = false;
+    for (let i = 0; i < falling.length; i++) {
+      const f = falling[i]; if (!f) continue; f.t += dt; any = true; let x = f.x, y = f.y, z = f.z, k = 1.75, rx = f.lean, rz = f.lean * 1.4, ry = f.spin;
+      const high = f.y + 6.4 + .5 * Math.sin(f.spin * 3), wait = f.land - .17;
+      if (f.state === 'air' && f.t < f.hang) { const u = ease(f.t / f.hang); x = f.from.x + (f.x - f.from.x) * u; z = f.from.z + (f.z - f.from.z) * u; y = f.from.y + (high - f.from.y) * u + 1.4 * Math.sin(u * 3.14); k *= .4 + .6 * u; ry += (1 - u) * 9; rx += (1 - u) * 2.2; }
+      else if (f.state === 'air' && f.t < wait) { const near = sat((f.t - wait + .3) / .3); y = high + .12 * Math.sin(f.t * 2.2 + f.spin) + .5 * near; ry += .35 * Math.sin(f.t * 1.3 + f.spin); rz += .10 * Math.sin(f.t * 5 + i) * (1 - near); }
+      else if (f.state === 'air') { const u = sat((f.t - wait) / .17); y = high + .5 - (high + .5 - f.y) * u * u - .12; }
+      else if (f.state === 'stands') { y -= .22; const u = f.t - f.land; rx += .16 * Math.sin(u * 34) * Math.exp(-u * 6); }
+      else if (f.state === 'back') { const u = sat((f.t - f.t0) / f.fly), g = f.goal(); x = f.start[0] + (g.x - f.start[0]) * u; y = f.start[1] + (g.y - f.start[1]) * u; z = f.start[2] + (g.z - f.start[2]) * u; rx = 2.0 + u * 14; ry = Math.atan2(g.x - f.start[0], g.z - f.start[2]); if (u >= 1) { breakUp(f); } }
+      else { const u = (f.t - f.gone) / .35; k *= Math.max(0, 1 - u); y -= .3 * u; if (u >= 1) { plumes.hide(i); falling[i] = null; pose.scale.setScalar(0); pose.updateMatrix(); shine.setMatrixAt(i, pose.matrix); glow = true; continue; } }
+      pose.position.set(x, y, z); pose.rotation.set(rx, ry, rz, 'YXZ'); pose.scale.set(k * 1.25, k, k * 1.25); pose.updateMatrix(); plumes.put(i, pose.matrix);
+      f.glow += ((f.state === 'stands' ? f.near : f.state === 'back' ? 1 : 0) - f.glow) * Math.min(1, dt * 9); pose.position.set(x, y + .1, z); pose.rotation.set(0, 0, 0); pose.scale.setScalar(f.glow < .02 ? 0 : f.glow); pose.updateMatrix(); shine.setMatrixAt(i, pose.matrix); glow = true;
+    }
+    if (plumes) { if (any || plumes.body.visible) plumes.done(); for (const m of plumes.all) m.visible = any; if (glow) shine.instanceMatrix.needsUpdate = true; shine.visible = any; shine.material.uniforms.t.value = t; }
+  }
+
+  // ---------- the mantle ----------
+  const HUNG = new THREE.Matrix4(), FAN = [0, -1, 1, -2, 2, -3, 3, -4, 4];
+  function wear(body) { build(); const bone = body?.getObjectByName('chest'); if (!bone) return; for (const m of mantle.all) bone.add(m); mantle.on = mantle.goal = 0; mantle.out = 0; }
+  function spread(phase) { if (mantle) mantle.goal = phase - 1; }
+  function throwMantle(seconds) { if (mantle) { mantle.out = seconds; } }     // they are the ones that fall: gone from her back for a moment
+  function moveMantle(dt) {
+    if (!mantle?.all[0].parent) return; const M = mantle; M.on += (M.goal - M.on) * Math.min(1, dt * 2.6); M.out = Math.max(0, M.out - dt); M.seen = (M.seen ?? 1) + ((M.out > 0 ? 0 : 1) - (M.seen ?? 1)) * Math.min(1, dt * (M.out > 0 ? 12 : 3)); const on = M.on > .03 && M.seen > .03; for (const m of M.all) m.visible = on; if (!on) return;
+    for (let i = 0; i < 9; i++) {
+      const s = FAN[i], first = Math.abs(s) <= 2, k = first ? sat(M.on) : sat(M.on - 1), wide = .30 + .10 * sat(M.on - 1), a = s * wide * (.25 + .75 * k) + .03 * Math.sin(t * 1.7 + i * 1.9), long = (.46 + .16 * sat(M.on - 1) - Math.abs(s) * .022 + .05 * (i % 2)) * (.2 + .8 * k) * M.seen;
+      // in the space of her chest bone: x = her left, y = up, z = forward
+      pose.position.set(Math.sin(a) * .10, .13 + Math.cos(a) * .05, -.125 - .012 * Math.abs(s)); pose.rotation.set(-.62 + .10 * Math.abs(a) + .05 * Math.sin(t * 1.3 + i), 0, -a, 'YXZ'); pose.scale.set(long * 1.35, k < .02 ? 0 : long, long * 1.6); pose.updateMatrix(); M.put(i, pose.matrix);
+    } M.done();
+  }
+
+  // ---------- the prints ----------
+  let pi = 0;
+  function print(x, z, ang, side) { build(); const o = .30 * side, p = { i: pi, x: x + Math.cos(ang) * o, z: z - Math.sin(ang) * o, ang, t: 0, side }; pi = (pi + 1) % PMAX; prints[p.i] = p; }
+  function movePrints(dt) {
+    if (!steps) return; let any = false; for (let i = 0; i < PMAX; i++) { const p = prints[i]; if (!p) continue; any = true; p.t += dt; const k = p.t > 4.2 ? 0 : Math.min(1, p.t / .10) * (1 + .22 * Math.max(0, 1 - p.t / .28)) * (1 - ease((p.t - 3.2) / 1)); pose.position.set(p.x, groundY(p.x, p.z) + .085 + i * .0005, p.z); pose.rotation.set(0, p.ang + Math.PI, 0); pose.scale.set(k * p.side, k, k); pose.updateMatrix(); steps.setMatrixAt(i, pose.matrix); if (p.t > 4.2) prints[i] = null; }
+    steps.visible = any; if (any) steps.instanceMatrix.needsUpdate = true;
+  }
+
+  function update(dt) { t += dt; if (!built) return; movePillars(dt); moveFeathers(dt); moveMantle(dt); movePrints(dt); }
+  // under the loading screen: build it all and let everything be drawn once. Returns what puts it away again
+  function warm() {
+    build(); const all = [...whole.all, ...stump.all, ...upper.all, ...bits.all, ...plumes.all, shine, steps, ...mantle.all]; for (const m of mantle.all) scene.add(m); const was = all.map(m => m.visible); for (const m of all) m.visible = true;
+    pose.position.set(0, -60, 0); pose.scale.setScalar(.01); pose.updateMatrix(); for (const h of [whole, stump, upper, bits, plumes, mantle]) { h.put(0, pose.matrix); h.done(); } shine.setMatrixAt(0, pose.matrix); steps.setMatrixAt(0, pose.matrix); shine.instanceMatrix.needsUpdate = steps.instanceMatrix.needsUpdate = true;
+    return () => { all.forEach((m, i) => { m.visible = was[i]; }); for (const h of [whole, stump, upper, bits, plumes, mantle]) { h.hide(0); h.done(); } for (const m of mantle.all) if (m.parent === scene) scene.remove(m); };
+  }
+  function calm() { for (const f of falling) if (f && f.state !== 'gone') breakUp(f); }
+  function clear(keep) { calm(); if (!built) return; prints.length = 0; steps.visible = false; if (mantle && !keep) { mantle.goal = mantle.on = 0; for (const m of mantle.all) { m.visible = false; m.removeFromParent(); } } if (keep) return; for (const p of pillars) drop(p); pillars.length = 0; for (const h of [whole, stump, upper, bits]) h.done(); }
+  return { build, warm, pillars, pillarsUp, cut, falling, feather, kickOff, breakUp, wear, spread, throwMantle, print, update, calm, clear, get mantle() { return mantle; } };
+}
