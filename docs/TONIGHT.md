@@ -257,6 +257,9 @@ Lead: add questions here with the default you used. He can change any of them.
 3. Bellringer, Cometwick, The Wink Between and Pocket Parade become droppable oranges with the power described in docs/EPIC_ITEMS.md. Last Watch too.
 4. **Every boss has his own loot table.** A normal pool plus his own oranges. The Bag and the boss door show what he can drop.
 5. Last Watch: 4% per kill of a boss who can drop it, certain by the 25th. Same rule for the other oranges.
+6. **Bosses never drop white weapons** (owner, Dec 22, 11:32 pm).
+7. **Far fewer cards after a boss** (`TREASURE`, js/data/treasure.js; `bossLoot`, js/stones/weaponDrops.js). Default: three, and one more only for something really rare. Gold is not a card. Kills and no-death runs raise quality, not the count.
+8. The table shows real percentages. Leave room in it for the boss's soul, his own weapon and one very rare thing per boss.
 
 | Boss | His oranges (default, the owner can change it) |
 |---|---|

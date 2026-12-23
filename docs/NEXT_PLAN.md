@@ -149,6 +149,12 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: now and then, enemy groups in the open world fight each other.** Rare, so it stays a surprise. He likes the Xenoblade Chronicles feel of it.
   - **His ideas:** villagers and other people get attacked too, and helping them can start a quest or a storyline (Claude 9.5). Nobody wins until you step in (9.5). Some fights become a small story: a short scene where you hear both sides, then you pick who to help (10).
   - Claude's suggestions, not decided: they only pretend to hurt each other until a hero joins, so no healing is needed. XP and loot only for enemies the hero helped fight. The scene is short, with the camera easing down and a few lines, not a movie. Sides that are both a little right. The world remembers who you helped (research topic 7, job 21). Build the plain fights and the rescues first, the pick-a-side stories after job 21 and the story chat.
+- **Decided: bosses never drop white weapons.** Blue or better, always.
+- **Decided: far fewer cards after a boss.** He has seen 8 or more flip over, and that is too much loot.
+  - Claude's suggestion, not decided: three cards (one weapon, one Tidestone, one surprise), gold goes straight to the purse, and an extra card only when something really rare drops. Kills and no-death runs make the cards better, not more.
+- **Decided: every boss gets a real loot table with percentages,** the way EverQuest and World of Warcraft do it, so people farm one boss for one thing. It holds his soul, his oranges, and in time a small chance at his own weapon.
+  - Claude's suggestions, not decided: his soul about 1 in 15, an orange 4% (certain by the 25th), his own weapon about 1%, sized for a hero. One wow item per boss, like a rare pet, later maybe a mount.
+- **Decided: spare loot needs a use.** Sell it or break it down for materials that build something. The blacksmith plan already has it (research topic 6: scrap raises a favorite weapon and wakes oranges, job 20).
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
