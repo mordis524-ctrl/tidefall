@@ -98,6 +98,7 @@ for a in [-1.22,-.6,0,.6,1.22]:
     x,z=2.189*sin(a),z0+1.493*cos(a)
     star(x,3.214,z,.159,'brass',tilt=a)
 def polish(c,t):
-    p=.963+.063*cos(tau*t)
+    # Stay under 0.97: above that the core breaks through whole crystal faces at once and pops.
+    p=.93+.03*cos(tau*t)
     return {'wheel':((0,0,-2*tau*t),),'heart':(None,None,(p,1+.044*cos(tau*t),p))}
 build('stonecutter_hut',[-.392,1.43],[[0,-.926,4.038,2.319],[-1.708,1.251,1.193,.862],[1.36,1.383,2.332,1.029],[-2.3,.095,.68,.901],[2.3,.095,.68,.901]],4,polish)
