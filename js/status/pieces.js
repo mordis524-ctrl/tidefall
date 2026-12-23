@@ -36,9 +36,8 @@ function mesh(max) {
 // A block of ice: a crooked crystal with flat faces, bright along its edges, so you see who is inside.
 function iceShape() {
   const N = 7, rings = [[0, .66], [.42, .74], [1.5, .64], [1.98, .3]], pos = [], edge = [], P = (r, i) => { i %= N; const [y, q] = rings[r], w = (i + (r % 2) * .5) / N * TAU, k = q * (1 + .13 * sin(i * 2.7 + r * 1.9)); return [sin(w) * k + (r === 3 ? .08 : 0), y + (r ? .1 * sin(i * 3.1 + r) : 0), cos(w) * k * .92]; };
-  const tri = (a, b, c, e) => { pos.push(...a, ...b, ...c); edge.push(1, e[0], e[1], e[2], 1, e[1], e[0], e[2], 1); };   // a side with 1 at both ends is not drawn as an edge
   for (let r = 0; r < 3; r++) for (let i = 0; i < N; i++) { const a = P(r, i), b = P(r, i + 1), c = P(r + 1, i), d = P(r + 1, i + 1); pos.push(...a, ...b, ...c, ...b, ...d, ...c);
-    edge.push(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1); }
+    edge.push(1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1); }   // the line across each face (b to c) is left out
   for (let i = 0; i < N; i++) { pos.push(...P(3, i), ...P(3, i + 1), .1, 2.12, 0); edge.push(1, 0, 0, 0, 1, 0, 0, 0, 1); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('bary', new T.Float32BufferAttribute(edge, 3)); g.computeVertexNormals(); return g;
 }
@@ -46,7 +45,7 @@ const crowd = (g, m, n) => { const o = new T.InstancedMesh(g, m, n); o.instanceM
 const iceMesh = n => { const o = crowd(iceShape(), new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false,
   vertexShader: `attribute vec3 bary;varying vec3 e,n,v,p;void main(){e=bary;p=position;mat4 M=modelViewMatrix*instanceMatrix;vec4 q=M*vec4(position,1.);n=normalize(mat3(M)*normal);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;vec4 c=projectionMatrix*(q+vec4(v*.5,0.));gl_Position.z=c.z/c.w*gl_Position.w;}`,
   fragmentShader: `varying vec3 e,n,v,p;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),1.3),l=.5+.5*dot(N,normalize(vec3(-.45,.75,.5)));
-      float w=min(e.x,min(e.y,e.z)),k=1.-smoothstep(.0,.06,w),s=fract(p.x*.55+p.y*.8+.35*l),band=smoothstep(.1,.16,s)*(1.-smoothstep(.27,.33,s))+.6*smoothstep(.4,.42,s)*(1.-smoothstep(.46,.48,s));
+      float w=min(e.x,min(e.y,e.z)),k=1.-smoothstep(.02,.085,w),s=fract(p.x*.55+p.y*.8+.35*l),band=smoothstep(.1,.16,s)*(1.-smoothstep(.27,.33,s))+.6*smoothstep(.4,.42,s)*(1.-smoothstep(.46,.48,s));
       float frost=smoothstep(.55,.0,p.y);vec3 c=mix(vec3(.02,.2,.72),vec3(.2,.66,1.12),l*.75+f*.4);c=mix(c,vec3(.8,1.02,1.12),clamp(k*.85+band*.45+frost*.4,0.,1.));
       gl_FragColor=vec4(c,clamp(.2+.26*f+.14*l*l+.6*k+.2*band+.22*frost,0.,.9));
       #include <colorspace_fragment>
@@ -90,9 +89,9 @@ export function createPieces(scene) {
       if (hard && b.head && b.few > .6) { const u = (t * .62 + b.seed) % 1, d = .32 + .55 * u; put('puff', b.head.x + sin(b.yaw) * d * s, b.head.y - .04 * s + .16 * u * s, b.head.z + cos(b.yaw) * d * s, (.22 + .4 * u) * s, (.18 + .3 * u) * s, SNOW, { a: .62 * hump(u), how: near }); }
     },
     stars(b, s) {
-      const p = b.head || O.set(b.x, b.y + b.h * .92, b.z), y = p.y + .44 * s, r = .58 * s, up = min(1, b.age * 6), e = 5, d = b.few > .6 ? 14 : 0;
-      for (let i = 0; i < d; i++) { const q = i / d * TAU + t * 3.2, z = cos(q); put('beam', p.x + sin(q) * r, y, p.z + z * r, .085 * s, r * .5, GOLD, { ax: [cos(q), 0, -sin(q)], a: .55 * up, how: z > 0 ? .8 * s : -.35 * s }); }
-      const order = Array.from({ length: e }, (_, i) => i / e * TAU + t * 3.2).sort((a, c) => cos(a) - cos(c)); for (const q of order) { const z = cos(q), k = (.44 + .09 * z) * s * up; put('dizzy', p.x + sin(q) * r, y + .05 * s * sin(q * 2), p.z + z * r, k, k, GOLD, { rot: .35 * sin(t * 5 + q), how: z > 0 ? .8 * s : -.35 * s }); }
+      const p = b.head || O.set(b.x, b.y + b.h * .92, b.z), y = p.y + .58 * s, r = .56 * s, up = min(1, b.age * 6), e = 5, d = b.few > .6 ? 14 : 0;
+      for (let i = 0; i < d; i++) { const q = i / d * TAU + t * 3.2, z = cos(q); put('beam', p.x + sin(q) * r, y, p.z + z * r * .8, .085 * s, r * .46, GOLD, { ax: [cos(q), 0, -sin(q)], a: .55 * up, how: z > 0 ? .8 * s : -.35 * s }); }
+      const order = Array.from({ length: e }, (_, i) => i / e * TAU + t * 3.2).sort((a, c) => cos(a) - cos(c)); for (const q of order) { const z = cos(q), k = (.44 + .09 * z) * s * up; put('dizzy', p.x + sin(q) * r, y + .05 * s * sin(q * 2), p.z + z * r * .8, k, k, GOLD, { rot: .35 * sin(t * 5 + q), how: z > 0 ? .8 * s : -.35 * s }); }
     },
     strength(b, s, w) {
       const near = .7 * s; for (const [i, p] of b.hands.entries()) { const k = calm ? 1 : .9 + .14 * sin(t * 8 + i); put('glow', p.x, p.y, p.z, 1 * s * k, 1 * s * k, WARM, { a: .85, glow: 1, how: near }); }

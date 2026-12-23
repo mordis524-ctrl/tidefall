@@ -8,7 +8,8 @@ import { BODY } from '../data/statuses.js';
 import { OL_GLSL, OL_WIDTH, OUTLINE_COL, skinOlMat } from '../core.js';
 
 const V = a => new T.Vector3(...a), kinds = {};
-for (const [id, L] of Object.entries(BODY)) if (L.rim) kinds[id] = { L, stTint: { value: V(L.tint?.[0] || [1, 1, 1]) }, stRim: { value: V(L.rim[0]) }, stK: { value: new T.Vector2(L.tint?.[1] || 0, L.rim[1]) } };
+// '!' = the same for an elite or a rare: they keep their own outline and glow, so the tint and the edge light are a little stronger
+for (const [id, L] of Object.entries(BODY)) if (L.rim) for (const more of [0, 1]) kinds[id + (more ? '!' : '')] = { L, more, stTint: { value: V(L.tint?.[0] || [1, 1, 1]) }, stRim: { value: V(L.rim[0]) }, stK: { value: new T.Vector2() } };
 
 // The same paint with the status on top. It runs after everything the paint does by itself (dye, glow, a rare's pink), so all of that stays.
 const copies = new WeakMap();
@@ -51,7 +52,7 @@ export function createBodies({ flashOf = () => null } = {}) {
     root.traverse(o => {
       if (o.userData.ol) { if (!plain || !BODY[id].line || !o.isMesh) return; const m = o.material, now = m === skinOlMat ? skinLine(id) : m.uniforms?.col?.value === OUTLINE_COL ? shapeLine(id, m.uniforms.th.value) : null; if (now) { list.push({ o, was: m, now }); o.material = now; } return; }
       const own = flashOf(o)?.was || o.material; if (!own || !o.isMesh || !paintable(flashOf(o) ? { isMesh: true, userData: o.userData, material: own } : o)) return;
-      const now = painted(own, id); list.push({ o, was: own, now }); give(o, now);
+      const now = painted(own, plain ? id : id + '!'); list.push({ o, was: own, now }); give(o, now);
     });
   }
   return {
@@ -65,8 +66,8 @@ export function createBodies({ flashOf = () => null } = {}) {
     clear() { for (const root of [...worn.keys()]) off(root); },
     has: root => worn.has(root), get count() { return worn.size; },
     tick(t, calm) {
-      for (const id in kinds) { const { L, stK } = kinds[id], b = calm ? .5 : L.flicker ? .5 + .28 * Math.sin(t * 13) + .22 * Math.sin(t * 23 + 1) : L.pulse ? .5 + .5 * Math.sin(t * 6.283 / L.pulse) : .5;
-        stK.value.set((L.tint?.[1] || 0) * (.82 + .36 * b), L.rim[1] * (.7 + .6 * b)); }
+      for (const id in kinds) { const { L, more, stK } = kinds[id], b = calm ? .5 : L.flicker ? .5 + .28 * Math.sin(t * 13) + .22 * Math.sin(t * 23 + 1) : L.pulse ? .5 + .5 * Math.sin(t * 6.283 / L.pulse) : .5;
+        stK.value.set(Math.min(.8, (L.tint?.[1] || 0) * (more ? 1.5 : 1) * (.82 + .36 * b)), L.rim[1] * (more ? 1.5 : 1) * (.7 + .6 * b)); }
     },
   };
 }
