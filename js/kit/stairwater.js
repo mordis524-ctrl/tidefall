@@ -12,6 +12,7 @@ const DIR = 'assets/models/blender/redmoon/';
 export const stairLight = {
   lamp: { value: 1.6 },                              // strength of the baked lantern light (0 = daytime)
   lampColor: { value: new T.Color('#ff9a45') },
+  glow: new T.Color(1.3, 1.3, 1.3),                   // strength of windows and lanterns
   leaf: { value: new T.Color('#ffffff') },            // light on flowers and leaves
   moon: { value: new T.Vector3(.25, .42, -.87).normalize() },   // where the big moon stands (for wet stone)
   moonColor: { value: new T.Color('#ff5a3c') },
@@ -49,6 +50,9 @@ function make(src, colors) {
         .replace('#include <opaque_fragment>', 'outgoingLight *= kitLeaf;\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'kit-leaf' + (ramp ? '-ramp' : '');
+  } else if (name === 'glow') {
+    // Unlit, so the paint layer and the evening light can't wash the lanterns out (palace helper).
+    m = new T.MeshBasicMaterial({ map: shared(src.emissiveMap), toneMapped: false }); m.color = stairLight.glow;
   } else {
     m = toonOf(src).clone(); m.map = map;
     if (typeof pick === 'string') m.color.set(pick);

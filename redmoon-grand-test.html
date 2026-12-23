@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall · Stairwater landmarks</title>
+<style>
+body{margin:0;overflow:hidden;background:#1a1030;color:#fff0d0;font:14px system-ui}
+header{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px;background:#1c1130cc;z-index:2}
+strong{font:bold 18px Georgia}button,select{background:#4a2c4e;color:inherit;cursor:pointer;border:1px solid #8c5a72;border-radius:16px;padding:4px 12px;font-weight:600}
+button:hover,button[aria-pressed=true]{background:#96324f;border-color:#ffda81}
+</style>
+<header id="bar"><strong>Stairwater landmarks</strong><select id="piece"></select></header>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// Test page for tools/atelier/redmoon (landmarks). ?piece=bell_tower or a list a@x,z+b@x,z | ?view=game|far|close|side|top|low
+// ?clip=ring &t=1.2 (hold one moment) | ?sun=south (light from the camera side) | ?night (darker sky) | ?bar=0 | ?hx=&hz= hero spot | ?yaw=
+import * as T from 'three';
+import {scene,camera,renderer,sun,sunDir,sky} from './js/core.js';
+import {gamePost} from './js/graphics/post.js';
+import {MODELS,spawnModel,needModel} from './js/models.js';
+import {actorLight} from './js/graphics/actors.js';
+import {loadPiece} from './js/kit/stairwater.js';
+import {newZoneContext} from './js/kit.js';
+import {lightZone,paintGroup,breeze} from './js/graphics/materials.js';
+import {ZONE_LOOKS} from './js/data/zoneLooks.js';
+import {REDMOON_LOOK} from './js/data/redmoonLook.js';
+const q=new URLSearchParams(location.search),el=id=>document.getElementById(id);
+const LIST=['bell_tower','palace_front','city_gate','aqueduct_span','aqueduct_broken','quay_wall','pier_post','fishing_boat','tall_ship','harbor_crane','net_pile','breakwater_end','monster_door','guild_signs','vineyard_row','lemon_tree','old_villa','wayshrine','moor_stone_a','moor_stone_b','windbent_tree','ruined_arch'];
+const SETS={palace_front:'palace_center+palace_west+palace_east',guild_signs:'sign_fighters@-5,0+sign_thieves@-3,0+sign_mages@-1,0+sign_dark@1,0+sign_monsters@3,0+sign_lamplighters@5,0'};
+const LOOK={...REDMOON_LOOK};if(q.has('night'))Object.assign(LOOK,{sky:{top:'#0c0d2e',mid:'#2b1c52',horizon:'#8c2c4a',bottom:'#1c1236',sunCol:'#3a1020'},fog:{color:'#3c2350',density:.0022}});
+if(q.get('view')==='far'||q.get('view')==='side')LOOK.fog={...LOOK.fog,density:.0022};
+ZONE_LOOKS.redmoonGrand=LOOK;const ctx=newZoneContext({id:'redmoonGrand',size:200,pieces:[]},{scene,heightAt:()=>0,shoreZ:()=>999,waterY:-1});
+const from=q.get('sun')==='south'?new T.Vector3(-.55,.62,.62):sunDir.clone();
+const disc=new T.Mesh(new T.CircleGeometry(46,64),new T.MeshBasicMaterial({color:new T.Color(.75,.12,.06),fog:false,depthWrite:false}));disc.renderOrder=-1;disc.position.set(95,70,-330);scene.add(disc);
+const tile=document.createElement('canvas');tile.width=tile.height=512;{const g=tile.getContext('2d');g.fillStyle='#5d4660';g.fillRect(0,0,512,512);let s=9;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++){const c=['#b59a96','#a5898c','#c4a99c','#957a86','#b0928c'][r()*5|0];g.fillStyle=c;g.beginPath();g.roundRect(i*64+3+(j%2)*32-32,j*64+3,58,58,10);g.fill();}}
+const gt=new T.CanvasTexture(tile);gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(75,75);gt.colorSpace=T.SRGBColorSpace;gt.anisotropy=8;
+const ground=new T.Mesh(new T.PlaneGeometry(600,600).rotateX(-Math.PI/2),new T.MeshToonMaterial({map:gt,color:'#a89aa8'}));ground.receiveShadow=true;ground.position.y=+(q.get('floor')??0)-.01;if(q.get('floor')!=='none')scene.add(ground);
+ground.userData.finish='floor';paintGroup(ctx,ground,{type:'street'});lightZone(scene,LOOK);
+const post=gamePost(renderer,scene,camera,LOOK);
+let id=q.get('piece')||'bell_tower';
+for(const k of LIST){const o=document.createElement('option');o.value=o.textContent=k;el('piece').append(o);}el('piece').value=id;
+el('piece').onchange=()=>{q.set('piece',el('piece').value);location.search=q;};
+let view=q.get('view')||'game',box=new T.Box3(),acts=[],clock=0;const hold=q.has('t')?+q.get('t'):null;
+for(const v of ['game','far','close','side','low','top']){const b=document.createElement('button');b.textContent=v;b.onclick=()=>{view=v;};el('bar').append(b);}
+if(q.get('bar')==='0')el('bar').hidden=true,el('bar').style.display='none';
+const parts=(SETS[id]||id).split('+').map(s=>{const [n,at]=s.split('@'),[x,z,y]=(at||'0,0').split(',').map(Number);return {n,x,z,y:y||0};});
+let stand=[0,3];const colors={};for(const k of ['roof','cloth','stone'])if(q.has(k))colors[k]=q.get(k);
+for(const s of parts){try{
+  const p=await loadPiece(s.n,colors),root=p.make(),mixer=new T.AnimationMixer(root),a={root,mixer,play(n){const c=mixer.clipAction(T.AnimationClip.findByName(p.clips,n)).reset();return c.play();}};if(q.get('paint')!=='0')paintGroup(ctx,root,{type:'stairwater'});a.root.position.set(s.x,s.y,s.z);a.root.rotation.y=+(q.get('yaw')||0)*Math.PI/180;scene.add(a.root);acts.push(a);box.expandByObject(a.root);if(s===parts[0]&&p.info.stand)stand=[p.info.stand[0]+s.x,p.info.stand[1]+s.z];
+  for(const c of q.has('clip')?[q.get('clip')]:Object.keys(p.info.clips))if(p.info.clips[c]){a.play(c,true);const b=document.createElement('button');b.textContent='play '+c;b.onclick=()=>a.play(c,true);el('bar').append(b);}
+ }catch(e){console.error('piece '+s.n+': '+e.message);}}
+needModel('heroWarrior');const hero=new T.Group();scene.add(hero);
+(async()=>{for(let i=0;i<400&&!MODELS.heroWarrior.ready;i++)await new Promise(r=>setTimeout(r,50));const p=spawnModel('heroWarrior');hero.add(p.body);p.mixer.stopAllAction();(p.acts.idle||Object.values(p.acts)[0])?.reset().play();p.mixer.update(.4);window.heroReady=1;try{actorLight(LOOK,true);}catch{}})();
+hero.position.set(+(q.get('hx')??stand[0]),+(q.get('hy')??0),+(q.get('hz')??stand[1]));
+const c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3()),R=Math.max(s.x*.62,s.y)*1.0;
+function place(){const h=hero.position,f=+(q.get('zoom')||1);
+  if(view==='game'){camera.position.set(h.x,h.y+12.5*f,h.z+9.5*f);camera.lookAt(h.x,h.y+1,h.z);}
+  else if(view==='far'){const d=+(q.get('d')||150);camera.position.set(c.x-d*.25,c.y+d*.12,c.z+d*.96);camera.lookAt(c.x,c.y,c.z);}
+  else if(view==='side'){camera.position.set(c.x-R*.95*f,c.y+R*.35*f,c.z+R*1.25*f);camera.lookAt(c);}
+  else if(view==='top'){const y=+(q.get('y')||c.y+s.y*.3);camera.position.set(c.x+(+(q.get('dx')||-6))*f,y+4*f,c.z+16*f);camera.lookAt(c.x,y,c.z);}
+  else if(view==='low'){camera.position.set(h.x-3*f,1.7,h.z+9*f);camera.lookAt(c.x,Math.min(c.y,7),c.z);}
+  else {camera.position.set(h.x-2.5*f,h.y+4.2*f,h.z+6*f);camera.lookAt(h.x+.4,h.y+1.6,h.z-2);}
+  const t=view==='game'||view==='close'||view==='low'?h:c,k=view==='game'||view==='close'||view==='low'?22:Math.max(24,R*.9);
+  Object.assign(sun.shadow.camera,{left:-k,right:k,top:k,bottom:-k,far:300});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(t).addScaledVector(from,90);sun.target.position.copy(t);sky.position.copy(camera.position);}
+camera.far=900;camera.updateProjectionMatrix();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);post.setSize();});post.setSize();
+const ck=new T.Clock();
+function draw(){place();const dt=ck.getDelta();clock+=dt;breeze.value=clock;for(const a of acts)hold===null?a.mixer.update(dt):a.mixer.setTime(hold);post.render();}
+window.grandShot=v=>{view=v;draw();};window.tri=()=>renderer.info.render.triangles;
+if(q.get('still')){const wait=()=>{draw();if(!window.heroReady)setTimeout(wait,400);else{draw();window.done=1;}};setTimeout(wait,300);}else renderer.setAnimationLoop(draw);
+</script></html>
