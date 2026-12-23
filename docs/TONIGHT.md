@@ -278,6 +278,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Touches:** js/data/tidestones.js, js/data/stonewords.js, js/stones/*, js/souls/*, new js/fx/weaponGems.js
 
 ## 17. Mumble voices and boss clips
+**Changed by the owner, Dec 22, 11:56 pm:** the boss video is parked until Steam. Leave `bossClips` off and don't work on it. The voices stay in.
 **Read:** docs/research/08-things-nobody-thought-of.md, points 1 and 2 of "Build this first".
 **Do:** everyone who talks gets little voice sounds made in code, a different voice per person, with its own slider and a click to skip. After a boss kill, a button saves the last 20 seconds as a video. Off on Low graphics.
 **Done means:** the voices are cute and never annoying after ten lines, fights stay smooth while recording, the saved video plays on a phone.

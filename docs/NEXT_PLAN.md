@@ -99,7 +99,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Claude's suggestions, not decided: the boss door shows what he can drop. Last Watch and Bellringer belong to The Tollkeeper (Last Watch is the Drowned Keep's own guard sword).
 - **Balance goal, in his words:** people like winning, but they also want to feel they earned it.
 - **Idea, later:** a boss far bigger than you expect to fight, so big you only see parts of him at once (Claude 9.5). Claude's suggestion: he is what Vesperlock was holding in. The door opens, and one giant eye fills it (10).
-- **Decided: add little mumble voices for people who talk and a "save my last 20 seconds" button after a boss** (docs/research/08-things-nobody-thought-of.md), unless he says no.
+- **Decided: add little mumble voices for people who talk** (docs/research/08-things-nobody-thought-of.md), unless he says no. The boss video button that was here is parked, see the research review list below.
 - **Decided: the owner never has to keep model files himself.** Every model he sends goes, untouched, on the GitHub branch `originals` first (read its README: never merge it, never load it in the game). Then a lighter copy is made for the game. GitHub takes files up to 100 MB. If one is bigger, make a slightly lighter copy, save that, and tell him.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
@@ -158,6 +158,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: spare loot needs a use.** Sell it or break it down for materials that build something. The blacksmith plan already has it (research topic 6: scrap raises a favorite weapon and wakes oranges, job 20).
 - **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
 - **Decided (Dec 22, 11:54 pm): a small lantern glows beside a choice the game will remember** (research idea 11, topic 7). It only says "this one counts", never what will happen. No "they will remember that" messages. He picked this over keeping it a secret, and over a mix where small things are remembered without a lantern.
+- **Decided (Dec 22, 11:56 pm): the boss video button is parked until the game goes on Steam, if it does** (research idea 12). He doesn't care about it and doesn't think people will play to record. The code is already written on `job17-voices` (js/share/clip.js, switch `bossClips`): keep it, but leave the switch off and spend no more time on it.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
