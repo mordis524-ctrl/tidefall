@@ -4,7 +4,8 @@ import * as T from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { toonRamp } from '../core.js';
 export function lateShadow(scene, player, st, { late = 2, color = '#2a0b30', glow = '#5a0c34' } = {}) {
-  const body = SkeletonUtils.clone(player), A = [], B = []; body.name = 'lateShadow'; player.traverse(o => A.push(o)); body.traverse(o => B.push(o));
+  const kept = []; player.traverse(o => { kept.push([o, o.userData]); o.userData = {}; });                       // three.js copies userData as text, and the hero's points back at itself
+  let body; try { body = SkeletonUtils.clone(player); } finally { for (const [o, u] of kept) o.userData = u; } const A = [], B = []; body.name = 'lateShadow'; player.traverse(o => A.push(o)); body.traverse(o => B.push(o));
   const skin = new T.MeshToonMaterial({ gradientMap: toonRamp, color, emissive: glow, emissiveIntensity: .8, transparent: true, opacity: 0, depthWrite: true }), pairs = [];
   A.forEach((a, i) => { const b = B[i]; if (!b) return; if (a.isBone) pairs.push([a, b]); if (b.isLight || b.isSprite || b.isPoints || a.name === 'footRing' || a.userData?.ol) { b.visible = false; if (b.isLight) b.intensity = 0; return; } if (b.isMesh) { b.material = skin; b.castShadow = true; b.userData = { painted: true }; } });
   scene.add(body); const log = [], S = { body, x: player.position.x, z: player.position.z, turn: player.rotation.y, late, gone: false, age: 0 }; let clock = 0, spun = 0, was = 0, jumped = false;

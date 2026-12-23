@@ -7,21 +7,21 @@
 import * as T from 'three';
 import { OUTLINE_COL, toonRamp } from '../core.js';
 
-export const REDS = { deep: '#4a0a26', red: '#d8283c', lit: '#ff8a64' }, OLD = { deep: '#2c0820', red: '#a8183a', lit: '#f0604e' }, GOLD = { deep: '#a02a1c', red: '#ffb03a', lit: '#fff2b4' };
+export const REDS = { deep: '#4a0a26', red: '#d8283c', lit: '#ff8a64' }, OLD = { deep: '#2c0820', red: '#a8183a', lit: '#f0604e' }, GOLD = { deep: '#a8380e', red: '#f59a14', lit: '#ffdc5e' };
 export function ropePaint(look = REDS, { glow = .32, strands = 3 } = {}) {
   const u = { rDeep: { value: new T.Color(look.deep) }, rRed: { value: new T.Color(look.red) }, rLit: { value: new T.Color(look.lit) }, rHot: { value: 0 }, rGlow: { value: glow }, rHotColor: { value: new T.Color('#fff4dc') } };
-  const m = new T.MeshToonMaterial({ gradientMap: toonRamp, vertexColors: true }); m.userData.u = u;
+  const m = new T.MeshToonMaterial({ gradientMap: toonRamp }); m.userData.u = u;
   m.customProgramCacheKey = () => 'hitchRope' + strands;
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, u); sh.vertexShader = 'attribute vec2 twist;varying vec2 vTw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTw=twist;');
-    sh.fragmentShader = 'varying vec2 vTw;uniform vec3 rDeep,rRed,rLit,rHotColor;uniform float rHot,rGlow;vec3 rPaint;\n' + sh.fragmentShader
+    Object.assign(sh.uniforms, u); sh.vertexShader = 'attribute vec2 twist;attribute vec4 twine;varying vec2 vTw;varying vec4 vTwine;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTw=twist;vTwine=twine;');
+    sh.fragmentShader = 'varying vec2 vTw;varying vec4 vTwine;uniform vec3 rDeep,rRed,rLit,rHotColor;uniform float rHot,rGlow;vec3 rPaint;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', `
         float rp=vTw.y*${strands.toFixed(1)}-vTw.x,rf=fract(rp),rt=1.-abs(rf-.5)*2.,cut=1.-smoothstep(.0,.30,rt);          // rt: 1 on the back of a strand, 0 in the groove
         float fib=.5+.5*sin((rf*7.+vTw.x*9.)*6.2832),worn=.5+.5*sin(vTw.x*1.7+sin(vTw.x*.63)*2.4);
         rPaint=mix(rRed,rLit,smoothstep(.45,1.,rt)*(.35+.4*fib)*(.55+.45*worn));rPaint=mix(rPaint,rDeep,max(cut*.92,(1.-worn)*.22));
-        float rw=step(1.5,vColor.r);                                                                              // whipping: thin twine wound round, its color in vColor - 2
-        float tw=abs(fract(vTw.x*7.)-.5)*2.;rPaint=mix(rPaint,(vColor.rgb-2.)*(.45+.6*smoothstep(.0,.6,tw)),rw);
-        diffuseColor.rgb=rPaint*mix(vColor.rgb,vec3(1.),rw);`)
+        float rw=step(.5,vTwine.a);                                                                               // whipping: thin twine wound round (color x how much, how much)
+        float tw=abs(fract(vTw.x*7.)-.5)*2.;rPaint=mix(rPaint,vTwine.rgb/max(vTwine.a,.01)*(.45+.6*smoothstep(.0,.6,tw)),rw);
+        diffuseColor.rgb=rPaint;`)
       .replace('#include <opaque_fragment>', `
         float wet=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),2.6);outgoingLight+=rPaint*rGlow+rLit*wet*.22;outgoingLight=mix(outgoingLight,rHotColor*(.8+.35*rt),rHot);
         #include <opaque_fragment>`);
@@ -38,10 +38,10 @@ export class Rope {
     Object.assign(this, { n, sides, closed, turns, bump, strands }); this.P = new Float32Array(n * 3); this.R = new Float32Array(n).fill(.1);
     const rings = this.rings = closed ? n + 1 : n, W = this.W = sides + 1, V = rings * W, ix = [], tw = new Float32Array(V * 2), g = this.g = new T.BufferGeometry();
     for (let i = 0; i < rings; i++) for (let k = 0; k < W; k++) { const v = i * W + k; tw[v * 2] = i / (closed ? n : n - 1) * turns; tw[v * 2 + 1] = k / sides; if (i < rings - 1 && k < sides) ix.push(v, v + 1, v + W, v + 1, v + W + 1, v + W); }
-    const dyn = s => new T.BufferAttribute(new Float32Array(V * s), s).setUsage(T.DynamicDrawUsage); g.setAttribute('position', this.pos = dyn(3)); g.setAttribute('normal', this.nor = dyn(3)); g.setAttribute('color', this.col = new T.BufferAttribute(new Float32Array(V * 3).fill(1), 3)); g.setAttribute('twist', new T.BufferAttribute(tw, 2)); g.setIndex(ix);
+    const dyn = s => new T.BufferAttribute(new Float32Array(V * s), s).setUsage(T.DynamicDrawUsage); g.setAttribute('position', this.pos = dyn(3)); g.setAttribute('normal', this.nor = dyn(3)); g.setAttribute('twine', this.col = new T.BufferAttribute(new Float32Array(V * 4), 4)); g.setAttribute('twist', new T.BufferAttribute(tw, 2)); g.setIndex(ix);
     this.mesh = new T.Mesh(g, material || ropePaint()); this.mesh.frustumCulled = false; this.mesh.castShadow = shadow; this.mesh.receiveShadow = shadow; this.mesh.userData.painted = true; this.N = new Float32Array(rings * 3); this.cos = Array.from({ length: W }, (_, k) => [Math.cos(k / sides * 6.28319), Math.sin(k / sides * 6.28319)]);
   }
-  band(from, to, color) { const c = new T.Color(color); for (let i = Math.max(0, from | 0); i <= Math.min(this.rings - 1, to | 0); i++) for (let k = 0; k < this.W; k++) this.col.setXYZ(i * this.W + k, 2 + c.r, 2 + c.g, 2 + c.b); this.col.needsUpdate = true; return this; }
+  band(from, to, color) { const c = new T.Color(color); for (let i = Math.max(0, from | 0); i <= Math.min(this.rings - 1, to | 0); i++) for (let k = 0; k < this.W; k++) this.col.setXYZW(i * this.W + k, c.r, c.g, c.b, 1); this.col.needsUpdate = true; return this; }
   build() {
     const { P, R, n, rings, W, closed, N } = this, at = (i, c) => P[(closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))) * 3 + c], F = this.F ??= new Float32Array(rings * 3); let nx = 0, ny = 1, nz = 0;
     for (let i = 0; i < rings; i++) {
