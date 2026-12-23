@@ -87,10 +87,20 @@ export const MORE=[
     voice:{pitch:116,sway:.14,pace:6.8,size:1.24,breath:.12,buzz:'round',bounce:.06},lines:[{id:'gil.a',text:'He’s been wrong since he was four.'}]},
   {id:'grandpa',name:'A heap of blankets',job:'Snoring',at:[29,-14.2],face:.8,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#f0ece4',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.2,prop:'wagonAndBlankets'},
     voice:{pitch:104,sway:.16,pace:5.2,size:1.2,breath:.36,buzz:'reed',bounce:.04},lines:[{id:'grandpa.a',text:'Zzz. …Zzz. …Are they looking?'}]},
+  // ---- the big fountain ----
+  {id:'nello',name:'Nello Bright',job:'Sweeps the fountain',at:AT.sweeper,face:.3,look:{model:'heroM',hair:'#3a2a20',dye:{main:'teal',trim:'bark',metal:'slate'},scale:1.14,prop:'broom'},
+    voice:{pitch:164,sway:.22,pace:7.8,size:1.02,breath:.14,buzz:'round',bounce:.12},lines:[
+      {id:'nello.true',once:true,weight:2,when:pick('redmoon.coin','true'),text:'Eleven ducks. I’ve stopped sweeping. I just stand here with my feet in.'},
+      {id:'nello.again',once:true,weight:2,when:pick('redmoon.coin','again'),text:'It wrote a new sign. “You may now wish for other people.” Nobody knows what to do. There’s a line. They’re all being so NICE.'},
+      {id:'nello.back',once:true,weight:2,when:pick('redmoon.coin','back'),text:'The gulping stopped. It sent back a whole bucket of coins last night, all at once, like it was cleaning out a closet.'},
+      {id:'nello.a',text:'“Not possible. She’s your cousin.” I had to give that one back in person.'}]},
+  {id:'fountain',name:'The Fountain',job:'Wishes. Returns',at:AT.wishes,face:0,head:.9,look:{model:null},
+    voice:{pitch:210,sway:.24,pace:7,size:1.3,breath:.44,buzz:'soft',bounce:.1},lines:[
+      {id:'fountain.a',text:'Thank you for your wish. If it doesn’t come back, that’s good news.'}]},
   // ---- the terraces, the aqueduct, the moor ----
   {id:'filomena',name:'Filomena Strand',job:'Looks after the house',at:AT.villa,face:.3,look:{model:'heroF',hair:'#cfc8be',dye:{main:'slate',trim:'snow',metal:'slate'},scale:1.1,prop:'sheets'},
     voice:{pitch:218,sway:.18,pace:7.4,size:.96,breath:.18,buzz:'round',bounce:.08},lines:[
-      {id:'filomena.read1',once:true,weight:2,when:pick('redmoon.lady','read'),text:'The lady slept until noon! I’ve never been so shocked! I was lying right there when she did it!'},
+      {id:'filomena.read1',once:true,weight:2,when:pick('redmoon.lady','read'),text:'The lady slept right through breakfast! I’ve never been so shocked! I was lying right there when she did it!'},
       {id:'filomena.read2',when:pick('redmoon.lady','read'),text:'I’ve let the maid go. She was wonderful. I gave her a very good letter.'},
       {id:'filomena.chair1',once:true,weight:2,when:pick('redmoon.lady','chair'),text:'I’ve been keeping the big bed warm for her. It’s the least I can do. It’s a very good bed. She’ll like it.'},
       {id:'filomena.beds1',once:true,weight:2,when:pick('redmoon.lady','beds'),text:'I told them about you. When I was dusting. I said, “Somebody came, and did the corners.”'},

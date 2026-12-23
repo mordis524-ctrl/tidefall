@@ -53,6 +53,8 @@ export const AT={
   shutters:[-36.6,31.6],  // Mina's window, the other side
   mendery:[36,-14.4],     // the Mendery
   brothers:[30.5,-12.6],  // Wat, Gil and their wagon
+  sweeper:[20.4,-8.6],    // Nello, by the big fountain
+  wishes:[27.4,-8.4],     // the edge of the big fountain, where it listens
   // short stories outside the city
   villa:[-112,-23.5],     // Filomena, in front of the empty villa
   villaHall:[-104.5,-22], // its front door, until there is an inside

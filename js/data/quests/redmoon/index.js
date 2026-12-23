@@ -15,8 +15,9 @@ import * as rooster from './rooster.js';
 import * as half from './halfStep.js';
 import * as oil from './ownLight.js';
 import * as duel from './dawnDuel.js';
+import * as refunds from './refunds.js';
 import * as lady from './ladyOfTheHouse.js';
-const ALL=[steps,lights,knot,third,missed,question,absent,down,song,axe,svt,rooster,half,oil,duel,lady];
+const ALL=[steps,lights,knot,third,missed,question,absent,down,song,axe,svt,rooster,half,oil,duel,lady,refunds];
 export const QUESTS=ALL.map(m=>m.QUEST);
 export const SCENES=ALL.flatMap(m=>m.SCENES);
 // id -> the answers it can have and the scene that asks. Same shape as CHOICES in js/data/lines/index.js.

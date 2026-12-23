@@ -174,6 +174,8 @@ const FIRST=[
       {id:'crane.morning',once:true,weight:3,when:pick('redmoon.josiah','morning'),text:'I took a whole hour off. I went and looked at a tree. I kept my hand out the entire time, like an idiot, and nobody said a word.'},
       {id:'crane.hold',once:true,weight:3,when:pick('redmoon.josiah','hold'),text:'I’ve been going down to the well at night. I don’t say anything. I just breathe when he does.'},
       {id:'crane.truth',once:true,weight:3,when:pick('redmoon.josiah','truth'),text:'I looked up his sash. There’s a spot on it that’s been mended by a child. My father always said he couldn’t sew.'},
+      {id:'crane.coin',once:true,weight:2,when:{quest:['redmoon.refunds','returned']},text:'I’ve written to the fountain. I said, “Thank you for your letter.” I’ve been trying to think what else to put since Tuesday.'},
+      {id:'crane.twice',once:true,weight:2,when:{quest:['redmoon.refunds','twice']},text:'I’ve been very short with everyone today. It’s so that they don’t notice I’m smiling. Go away.'},
       {id:'crane.lights',once:true,weight:2,when:{quest:['redmoon.lights','done']},text:'I’ve taken the law off the wall. “Nothing may be tied to the rope.” I’ve written a new one. “Nothing heavy.”'},
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];
