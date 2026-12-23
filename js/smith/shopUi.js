@@ -68,8 +68,8 @@ export function renderStall(box,ctx,who){
   const purse=el('p','purse2');purse.append(el('b','',String(h.gold||0)),' gold');box.append(purse);
   const cols=el('div','smithCols stall'),left=el('section','smithBench'),right=el('section','smithRack');cols.append(left,right);box.append(cols);
   right.append(el('h3','','On the counter'));const grid=el('div','smithGrid');right.append(grid);
-  for(const g of goods){const n=had(h,who,g.id),b=el('button','slot smithTile'+(g===looked?' on':''));b.type='button';b.setAttribute('aria-label',g.name);b.append(goodPicture(g));if(g.once&&n)b.append(el('i','','yours'));b.onclick=()=>{looked=g;ctx.sfx('loot');again();};grid.append(b);}
-  const g=looked,n=had(h,who,g.id),gone=g.once&&n,plate=el('div','anvil'),top=el('div','smithTop'),about=el('div','');plate.append(goodPicture(g));top.append(plate,about);left.append(top);
+  for(const g of goods){const n=had(h,who,g.id),b=el('button','slot smithTile'+(g===looked?' on':''));b.type='button';b.setAttribute('aria-label',g.name);b.style.borderColor='#8fe6de99';b.append(goodPicture(g));if(g.once&&n)b.append(el('i','','yours'));b.onclick=()=>{looked=g;ctx.sfx('loot');again();};grid.append(b);}
+  const g=looked,n=had(h,who,g.id),gone=g.once&&n,plate=el('div','anvil'),top=el('div','smithTop'),about=el('div','');plate.style.setProperty('--glint','#8fe6de');plate.append(goodPicture(g));top.append(plate,about);left.append(top);
   about.append(el('h3','smithName',g.name),el('p','smithLine',g.note));
   const acts=el('div','smithActs');left.append(acts);
   acts.append(job(gone?'Yours':`${g.price} gold`,gone?'There was only one.':n?`You’ve had ${n} so far.`:'',[!gone&&button('Buy it',()=>{const r=buy(h,who,g.id);if(r.error)return ctx.toast(r.error);ctx.sfx('coin');ctx.changed();again();ctx.toast(r.text);},'cut go',(h.gold||0)<g.price)]));
