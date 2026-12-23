@@ -1,0 +1,81 @@
+{
+ "size": [
+  22.54,
+  4.28,
+  9.53
+ ],
+ "min": [
+  -11.3,
+  -0.39,
+  3.0
+ ],
+ "blocks": [
+  [
+   -6.8,
+   5.8,
+   1.6,
+   5.6
+  ],
+  [
+   6.8,
+   5.8,
+   1.6,
+   5.6
+  ]
+ ],
+ "stand": [
+  0,
+  9.6
+ ],
+ "lights": [
+  [
+   -8.56,
+   2.53,
+   8.49,
+   "#ffa23c",
+   8
+  ],
+  [
+   8.56,
+   2.53,
+   8.49,
+   "#ffa23c",
+   8
+  ]
+ ],
+ "palettes": {
+  "roof": {
+   "terracotta": "#ffffff",
+   "rosewine": "#c08a9c",
+   "honey": "#ffd98a"
+  },
+  "cloth": {
+   "wine": "#ffffff",
+   "bay": "#4fb0a8",
+   "saffron": "#ffb04a"
+  },
+  "stone": {
+   "honey": "#ffffff",
+   "rose": "#ffd6cc",
+   "cream": "#fff6e0"
+  }
+ },
+ "clips": {},
+ "triangles": 1626,
+ "origin": "palace",
+ "climb": {
+  "z": [
+   3,
+   8.39
+  ],
+  "y": [
+   1.8,
+   0
+  ],
+  "half": [
+   5.4,
+   8.0
+  ],
+  "steps": 11
+ }
+}

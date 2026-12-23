@@ -87,8 +87,8 @@ const HEAR = {
   found(name, rar) { if (coop.friend) panel.say(coop.friend.name + ' found ', { text: name, rar }); },
   bye() { lose('left'); },
 };
-if (view) view.model.onLand = (at, color) => heavyLanding(at, color);   // TWO HANDS
-function wear(w) { view.model.setGear({ weapon: modelFor(w?.name), rar: w?.rar, off: null }); looks.wear(w); }
+if(view)view.model.onLand=(at,color)=>heavyLanding(at,color);   // TWO HANDS
+function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: null }); looks.wear(w); }
 function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS : GUEST_HEARS)[what])?.(...a); }
 
 // ================= the two heroes =================

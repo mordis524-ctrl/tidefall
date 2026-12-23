@@ -1,0 +1,2 @@
+[['1',`tfLand.rooms.go('fairChance').then(async()=>{const G=(await import('/js/game/index.js')).G;G.hero.fairChance={leaves:900,met:true,won:{chair:1,snail:1},best:900,evenings:1};tfLand.house.dress();const s=tfLand.land.rooms.spot('fairChance','derbySeat');tfLand.player.position.set(s[0],0,s[1]);tfLand.house.sit('derby',[s[0],s[1]-2.4],.55);return 1})`],
+['2',`tfLand.house.leave();new Promise(r=>setTimeout(()=>r(tfLand.player.parent.getObjectByName('retiredSnail')?.visible),9000))`]]

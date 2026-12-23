@@ -1,0 +1,19 @@
+{
+ "size": [
+  40.44,
+  5.66,
+  33.66
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {
+  "drift": {
+   "duration": 40.0,
+   "loop": true
+  }
+ },
+ "palettes": {},
+ "triangles": 3555,
+ "tower": true
+}

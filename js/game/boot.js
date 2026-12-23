@@ -1,6 +1,7 @@
 // Starting up: editors, test links (?play, ?wave, ?boss, ?lab...), arriving heroes, or the title screen.
 import { storyTest } from '../story/testLink.js';
-import { newHero } from '../save.js';
+import { listHeroes, newHero, saveHero } from '../save.js';
+import { tester, wantsTester } from '../land/gate.js';   // LAND:
 import { arrivingHero } from '../travel.js';
 import { toTitle } from '../menus.js';
 import { cancel as dropTitle } from '../zoneTitle/zoneTitle.js';
@@ -38,7 +39,7 @@ else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAM
       respawn:()=>{resetBoss();player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;spawnBoss();}});
     else toast('No boss test panel for '+type+' yet (only the Ice Giant has one)');}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
-else {const arriving=arrivingHero(PARAMS,ZONE.id);if(arriving){playSaved(arriving);}else{dropTitle();toTitle();}}
+else {const arriving=arrivingHero(PARAMS,ZONE.id)||(wantsTester?tester({listHeroes,newHero,saveHero}):null)/* LAND: ?zone=redmoon&tester */;if(arriving){playSaved(arriving);}else{dropTitle();toTitle();}}
 // SCALING: say when this visit doesn't play on Normal
 if(G.hero&&!IS_TOWN&&!EDIT&&TIER()!=='normal'){const T=tierOf(TIER());setTimeout(()=>toast(T.name+(T.xp>1?' difficulty: enemies are tougher, +'+Math.round((T.xp-1)*100)+'% XP and gold':' difficulty. '+T.blurb)),2800);}
 }

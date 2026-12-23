@@ -1,0 +1,53 @@
+{
+ "size": [
+  4.27,
+  4.33,
+  0.88
+ ],
+ "blocks": [
+  [
+   -1.7,
+   0,
+   0.75,
+   0.8
+  ],
+  [
+   1.7,
+   0,
+   0.75,
+   0.8
+  ]
+ ],
+ "stand": null,
+ "lights": [
+  [
+   0.07,
+   2.3,
+   0.22,
+   "#ffb45a",
+   6
+  ]
+ ],
+ "clips": {},
+ "palettes": {
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  },
+  "flower": {
+   "magenta": null,
+   "coral": [
+    "#8c1f1a",
+    "#ff7a4a",
+    "#ffe3b0"
+   ],
+   "lilac": [
+    "#40207e",
+    "#9a6cf0",
+    "#f1dcff"
+   ]
+  }
+ },
+ "triangles": 1018
+}

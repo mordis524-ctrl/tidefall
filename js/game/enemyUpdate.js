@@ -39,7 +39,7 @@ export function updateEnemies(dt){const pp=player.position;
     {const mg=ZONE.walk?.9*(df.size||1):0,gx=g.position.x,gz=g.position.z,d0=mg?edgeDist(gx,gz):Infinity;
      // keep enemies off the banks: a step is fine if it stays clear of the edge, or at least moves away from it; if blocked, slide along one axis
      const lost=!walkable(gx,gz);   // off the floor (a Splitting elite's half can land there): let it walk back in, or it stands there forever and the room never clears
-     const okAt=(x,z)=>lost||walkable(x,z)&&(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
+     const okAt=(x,z)=>lost||walkable(x,z,gx,gz,1)&&/* LAND: from where, and it is a foe */(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
      if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;}
     poseEnemy(e,df,d,dx,dz,!!air,dt);}
 }
