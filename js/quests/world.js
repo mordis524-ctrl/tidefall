@@ -17,6 +17,7 @@
 //     host:true,                          CO-OP: false on a guest (his actions then go through `send(action)`)
 //     turn(angle),                        while he talks: which way he should look (rotation.y)
 //     raise(x,z)->meters,                 how much higher than y = 0 the ground is drawn there, for names and the camera
+//     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
 //     pause(on),                          the journal opened or closed
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
@@ -48,7 +49,7 @@ export function createQuests(o){
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
   const journal=createJournal({book,hero,sfx,now,pause:o.pause,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
-  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0;
+  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0;
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
   const v=new THREE.Vector3(),at=new THREE.Vector3(),aim=new THREE.Vector3(),gaze=new THREE.Vector3();
 
@@ -223,7 +224,7 @@ export function createQuests(o){
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
-      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k)settled=false;lag=dt;
+      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){settled=false;lowNow=0;peek=0;}lag=dt;
     },
     camera(cam){
       if(!k)return;const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
@@ -231,13 +232,17 @@ export function createQuests(o){
     frame(cam,look){
       if(!k)return false;const a=k*k*(3-2*k),V=TALK.view,P=player.position,w=with_?heads(with_.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
       if(w){aim.set(w[0]*.72+P.x*.28,rise*.72+hill(P.x,P.z)*.28+HEAD*.6,w[2]*.72+P.z*.28);settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
-      const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1,up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
+      const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1;
+      // low is beautiful, but not when a house stands between: then the camera climbs until it sees both of them
+      if((peek-=lag)<0){peek=.35;const see=l=>{const up=off.y*V.back*l,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,c=[aim.x+off.x/flatL*out,aim.y+.25+up,aim.z+off.z/flatL*out];return [w||[P.x,P.y+HEAD,P.z],heads('hero')].every(h=>o.clear(c,h));};
+        climb=o.clear?[V.low,V.low*1.35,V.low*1.75,V.low*2.2].find(see)??V.low*2.2:V.low;if(!lowNow)lowNow=climb;}
+      lowNow+=(climb-lowNow)*(1-Math.exp(-lag*2.6));const up=off.y*V.back*lowNow,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
       const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),rx=off.z/flatL,rz=-off.x/flatL;
       const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;
       look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);return true;
     },
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
-    act:send,refresh,
+    act:send,refresh,get focus(){return k>.02?at:null;},                       // what the camera looks at while people talk
     dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.dispose();talk.dispose();}
   };
   refresh();return api;

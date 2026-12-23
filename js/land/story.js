@@ -1,6 +1,8 @@
 // THE STORIES OF A LAND, plugged into the game: people (people.js), quests (js/quests/world.js), the way on foot (paths.js), named fights
 // (duels.js), the journal keys and the first film. js/land/land.js only calls what this gives back.
 import {raise} from './lift.js';
+import {boxDist} from './heights.js';
+import {seen} from './looks.js';
 import {createPaths} from './paths.js';
 import {createPeople,posed} from './people.js';
 import {createDuels} from './duels.js';
@@ -21,6 +23,14 @@ export function createStory(env,land,H,views,told){
   const {scene,player,camera,st,enemies}=env,{G,moveTo}=env.game,params=new URLSearchParams(location.search);
   const ways=createPaths(H),folk=createPeople({scene,people:told.people,dress:told.dress,know:w=>!!hero&&know(hero,w,{zone:land.id})}),duels=createDuels(env,{folk});
   let hero=null,quests=null,due=0,film=null,waits=false,button=null;
+  // Is a house between the camera and somebody? a and b in the picture's own heights (y = 0 is where the hero stands).
+  const walls=(land.plots||[]).filter(p=>p.kind!=='none').map(p=>({...p,top:(p.y??H.groundAt(p.x,p.z))+(p.h||land.tall?.[p.kind]||6)+(p.flat||p.kind==='stall'?.3:1.4),r:Math.hypot(p.w,p.d)/2}));
+  function clear(a,b){
+    const base=views.lift.base,l=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    for(const p of walls){if(Math.hypot((a[0]+b[0])/2-p.x,(a[2]+b[2])/2-p.z)>l/2+p.r+1)continue;
+      for(let k=.06;k<=1.12;k+=.08){const x=b[0]+(a[0]-b[0])*k,z=b[2]+(a[2]-b[2])*k,y=b[1]+(a[1]-b[1])*k+base;if(y<p.top&&boxDist(x,z,p)<.25)return false;}}
+    return true;
+  }
   const live=()=>G.running&&!!G.hero&&!st.dead;
 
   // ---- walking to somebody: corner by corner ----
@@ -33,12 +43,16 @@ export function createStory(env,land,H,views,told){
     if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.2){steps=null;return;}steps.shift();next();}
   }
 
+  // ---- nobody walks through people ----
+  const bumps=new Map();
+  function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man;c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;}}
+
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
-      fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
+      clear,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
@@ -62,14 +76,14 @@ export function createStory(env,land,H,views,told){
   return {
     get quests(){return quests;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow();},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow();bump();},
     // after the camera has its place, every drawn frame
     frame(cam,dt){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;
       if(film&&waits&&!document.getElementById('load')){waits=false;film.start();}                  // not under the loading screen
       film?.update(dt);ways.update();
       if(quests.talking){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;}
-      if(!film&&!views.far)quests.camera(cam);cam.updateMatrixWorld();
+      if(!film&&!views.far){quests.camera(cam);const f=quests.focus;if(f)seen.value.set(f.x,f.y-1.2,f.z);}cam.updateMatrixWorld();
       quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
       posed(player,duels.kneeling?'kneel':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null,dt);
