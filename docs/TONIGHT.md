@@ -56,7 +56,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 7 | Zone titles | 1 | 3 | live, Ember on a link | Vale 8.7, Green 8.6, Keep 8.3, Ice 8.2, Ember 7.8 | two tries used. Co-op checked: both see it, the fight waits for both. Ember: ?play&zone=emberDepths&title=1 |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | Keep and Ember on test links, Ice being built | gray, no score | ?play&zone=drownedKeep&map=new and ?play&zone=emberDepths&map=new : alone and with two players, COOP.build 7, old runs unchanged. Ember is short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test. Branch job9-maps goes on with Ice |
-| 10 | The Tollkeeper | 2 | 6, 2 | building |  | branch job10-tollkeeper. Looks, scenes, sounds and bots are in. Left: tuning, co-op, blind score |
+| 10 | The Tollkeeper | 2 | 6, 2 | test link | being scored | ?bossTest=tollkeeper. Merged c6d57469. Bots: 2 to 3 minutes, about 3 tries. Goes live with the new Keep. Next: stand him behind the Keep map's great door (job 9) |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
@@ -74,6 +74,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 25 | Buffs and status effects you can see | 2 | 2, 5 | building | | new from the owner, Dec 23, 10:47 am |
 
 ## For the owner
+**He asks for the links himself (Dec 23, 12:47 pm): send none in the chat, keep docs/TEST_LINKS.md true.**
 Lead: add questions here with the default you used. He can change any of them.
 
 | Question | Default until he answers | Job |
