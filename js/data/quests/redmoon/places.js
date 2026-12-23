@@ -64,6 +64,10 @@ export const AT={
   moorGate:[-33,-77],     // Ewan Marsh, a stool and six sheep in hats
   quietPasture:[-70,-130], // the edge of the Shepherd's pasture
   baldTor:[72,-146.5],    // the highest point: both ends of the rope
+  // Main 5 to 8
+  forge:[90,78],          // Jo Tarrow, in the dry riverbed
+  sidewaysHouse:[97,83],  // the first Bellwarden's house, on its side
+  marketSquare:[5,57.5],  // by the fountain
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };

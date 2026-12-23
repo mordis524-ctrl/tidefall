@@ -137,5 +137,10 @@ export const MORE=[
       {id:'ewan.boss',when:{level:35},text:'If you’re going up there to fight him, I won’t stop you. But let him finish the count first. He gets so near.'},
       {id:'ewan.a',text:'That one’s Margaret. She’d like to eat your sleeve. It isn’t personal.'}]},
   {id:'shepherd',name:'The Shepherd of No Sheep',job:'Counting',at:[-70,-146],face:0,head:6,when:{quest:['redmoon.moor','pasture']},look:{model:null,body:'shepherdOfNoSheep'},
-    voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]}
+    voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]},
+  {id:'jo',name:'Jo Tarrow',job:'Blacksmith',at:AT.forge,face:-.4,look:{model:'heroWarrior',hair:'#a3401f',dye:{main:'ember',trim:'ink',metal:'slate'},scale:1.3,prop:'hammer'},
+    voice:{pitch:178,sway:.3,pace:8.2,size:1.2,breath:.12,buzz:'round',bounce:.16},lines:[
+      {id:'jo.done',once:true,weight:2,when:{quest:['redmoon.holdUntil','done']},text:'I’ve made four hundred hooks! I put one up at the tower for Ottavia Crane. She said, “I don’t take my coat off.” I said, “I know. That’s why.”'},
+      {id:'jo.a',when:{quest:['redmoon.holdUntil','done']},text:'Winifred says hello. Little Paul doesn’t say anything, he’s shy, he’s an anvil.'},
+      {id:'jo.b',text:'Watch the sparks! Sorry! No, I don’t mean you, I mean the tongs!'}]}
 ];
