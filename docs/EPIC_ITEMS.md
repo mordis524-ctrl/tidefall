@@ -1,5 +1,7 @@
 # Epic class weapons and mystery finds
 
+**Changed Dec 22, late night:** Bellringer, Cometwick, The Wink Between, Pocket Parade and Last Watch become ORANGES. New epics get built, maybe as one living weapon that takes a shape per class. See "Items and looks" in docs/NEXT_PLAN.md. The quests below are kept as ideas.
+
 **Decided by the owner (Dec 22): each class has a secret quest line for its legendary weapon.** The Class Master gives one strange clue when the player picks a branch at level 20. Follow it, find hidden things, then beat a boss for the last piece. Proposed so each quest ends somewhere different (steps can still change, and they replace the older steps below):
 - Bellringer: three lost bells hidden in town, then the missing piece from the Drowned Captain on Hard.
 - Cometwick: an old star map, then catch a falling star while fighting Mistralune.

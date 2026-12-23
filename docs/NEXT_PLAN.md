@@ -29,11 +29,30 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Build order: island, dock and boat, then the pet quest, then growing plants.
 - **Next job for ChatGPT, if the owner wants one** (new branch from main, new files only): fix the four shore pieces under 9 (net rack 8.8, driftwood arch 8.8, garden turtle's blossom tree 8.8, lantern jelly 8.6) and make a straight dock piece with one open side for boarding.
 
+**Items and looks (Dec 22, late night, owner and Claude, the building chat)**
+- **Decided:**
+  - Color order: white, blue, yellow, orange, then purple (epic) on top. In code: common, magic, rare/epic, legendary, named.
+  - Our own affixes, by color: white 0, blue 1, yellow 2, orange 3. The items get reworked, after a deep dive on items.
+  - White, blue and yellow may share looks. Orange and purple never share a look with anything.
+  - Purple is one epic weapon per class, for that class only. It should be among the best looking and strongest things in the game, and it grows over the game (2.0, 3.0 and so on).
+  - The five purples made so far (Bellringer, Cometwick, The Wink Between, Pocket Parade, Last Watch) become the first oranges. New epics get built from scratch.
+- **His ideas, not decided:**
+  - The epic is a living weapon with a soul: it talks, you take care of it, and it takes the shape that suits your class, so everyone can do the same quest. This would replace "each class has its own secret quest" (story document and docs/EPIC_ITEMS.md).
+  - A blacksmith who unlocks an orange's true power, a strong and unique ability. Maybe later you can pull that ability off and put it on a skill or another weapon.
+  - Menu looks players unlock and choose, maybe one per level. For the full release, not now. He hasn't picked the first look yet. Claude's favorite is Look 1, Floating Glass Tide.
+- **Claude's suggestions, not decided:**
+  - Name for our affixes: Tidemarks. They change how you fight ("every third hit sends out a wave"), because Tidestones already give stats.
+  - The living weapon was your own plain weapon. It drowned with you and woke when you did. Five steps, 1.0 to 5.0, one per chapter; a hard trial could give 1.5. Reward care, never punish time away. It needs its own personality, nothing like One Piece's.
+  - Each chapter's oranges beat the epic until it grows again, so oranges stay worth finding. Only five epic models for Chapter 1.
+  - Pulling a power off an orange destroys the orange. Powers go on weapons, not skills, because the story rings already change skills. Never on an epic.
+- **To fix with the item rework:** every dungeon boss drops Last Watch every time, for every class (`bossLoot`, js/stones/weaponDrops.js). Ask him how rare it should be.
+
 **What is left, for the planning chat to put in order**
 
 | Job | Size | Waiting for |
 |---|---|---|
 | Play co-op from two homes: https://mordis524-ctrl.github.io/tidefall/?coop (every upgrade: https://mordis524-ctrl.github.io/tidefall/?coop&strong) | Small | The owner and a friend |
+| Deep dive on items: colors, affixes, oranges, the blacksmith, the living epic (notes above) | Planning, then big | The owner |
 | Pick a health bar and Bag look: https://mordis524-ctrl.github.io/tidefall/hud-bag-samples.html | Small to pick, medium to build | The owner's pick |
 | Zone titles, Drowned Keep first, then stop for his look. The new island needs a name and a title too | Medium | His go |
 | New names for Petal Ferry and the ferryman's find | Small | Names from the owner |
