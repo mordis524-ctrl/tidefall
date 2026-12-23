@@ -41,7 +41,7 @@ export default async T => {
     foe.cd = .9;
   }
   const rest = (f, k) => { f.set('idle'); f.cd = B.rest * k; }, sorry = f => { T.later(.35, () => { T.tower('sorry'); T.words(['I’m so sorry.', 'Oh, dear. Are you all right?', 'I did say.'][Math.random() * 3 | 0], () => [f.x, 1.5, f.z], { life: 1.5, small: true, key: 'bristle' }); }); };
-  function end() { T.env.bar(null); T.marks.clear(); const f = foe; foe = null; if (!f) return; man.own.position.set(f.x, 0, f.z); man.own.rotation.y = f.face; T.foes.drop(f); T.hide('bristle', false); }
+  function end() { T.env.bar(null); T.marks.clear(); T.wordsOff(); const f = foe; foe = null; if (!f) return; man.own.position.set(f.x, 0, f.z); man.own.rotation.y = f.face; T.foes.drop(f); T.hide('bristle', false); }
   function won(f) { beaten = true; T.marks.clear(); f.set('sit'); T.sfx('soulChime'); T.later(.7, () => { man.state = 'sit'; const [x, z] = [f.x - T.room.x, f.z - T.room.z]; end(); T.move('bristle', x, z, 0); T.say('tower.mat.won', () => { man.state = 'idle'; T.move('bristle', ...SPOT, -.5); rude = 0; }); }); }
   T.on('fight', () => T.then(fight));
 

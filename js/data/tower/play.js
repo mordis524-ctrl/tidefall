@@ -8,13 +8,13 @@ export const MARKS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe:
 const sky = { top: '#160f3a', mid: '#33205e', horizon: '#7a3560', bottom: '#140e34', sunCol: '#ff7a5a' };
 const light = (o = {}) => ({ from: [-.35, .86, .42], lamp: 1.55, sky, fog: { color: '#221848', density: .004 }, sun: { color: '#ffdcb0', strength: 1.7 }, fill: { sky: '#cfc4f0', ground: '#80688a', strength: 1.3 }, ...o });
 export const LOOKS = {
-  1: { shell: 'a', colors: { stone: '#dfeaff', cloth: '#5f9fb4' }, floor: 'tiles', light: light({ lamp: 1.8, sun: { color: '#ffe8c8', strength: 1.85 } }) },
+  1: { shell: 'a', colors: { stone: '#fff3e2', names: '#eef4ff', cloth: '#5f9fb4' }, floor: 'tiles', light: light({ lamp: 1.8, sun: { color: '#ffe8c8', strength: 1.85 } }) },
   3: { shell: 'b', colors: { cloth: '#7a2f3c' }, floor: 'court', light: light({ from: [-.75, .62, .25], sun: { color: '#ffe6b8', strength: 2.0 }, fill: { sky: '#b8b4e0', ground: '#6a4a4a', strength: 1.05 } }) },
   4: { shell: 'b', colors: { cloth: '#c0392b' }, floor: 'carpet', light: light({ lamp: 2, fog: { color: '#2a1430', density: .004 }, sun: { color: '#ffc890', strength: 1.05 }, fill: { sky: '#c8a0c0', ground: '#7a4a40', strength: 1.05 } }) },
   6: { shell: 'a', colors: { stone: '#f8cf94' }, floor: 'warm', light: light({ from: [.72, .5, .3], fog: { color: '#d88a80', density: .0012 }, sun: { color: '#ffb070', strength: 2.2 }, fill: { sky: '#ffc8b0', ground: '#8a6a9a', strength: 1.25 } }) },
   7: { light: light({ from: [-.2, .95, .25], lamp: 1, fog: { color: '#e8e0ee', density: .002 }, sun: { color: '#fff6e4', strength: 2.0 }, fill: { sky: '#ffffff', ground: '#b8a8c0', strength: 1.35 } }) },
   9: { shell: 'c', colors: { cloth: '#8c1f2e' }, floor: 'stage', light: light({ lamp: 1.3, fog: { color: '#0e0a24', density: .006 }, sun: { color: '#c8b8ff', strength: .75 }, fill: { sky: '#8a80d0', ground: '#4a3060', strength: .85 } }) },
-  10: { shell: 'a', colors: { stone: '#a9adba', cloth: '#5a6070' }, floor: 'slabs', light: light({ lamp: .9, fog: { color: '#1c2234', density: .005 }, sun: { color: '#cfdcf4', strength: 1.35 }, fill: { sky: '#b0bcd8', ground: '#5a5a70', strength: 1.15 } }) },
+  10: { shell: 'a', colors: { stone: '#a9adba', names: '#8f9ab8', cloth: '#5a6070' }, floor: 'slabs', light: light({ lamp: .9, fog: { color: '#1c2234', density: .005 }, sun: { color: '#cfdcf4', strength: 1.35 }, fill: { sky: '#b0bcd8', ground: '#5a5a70', strength: 1.15 } }) },
   12: { light: light({ from: [.6, .62, .3], fog: { color: '#c87a86', density: .001 }, sun: { color: '#ffb884', strength: 2.1 }, fill: { sky: '#ffd0c0', ground: '#7a68a8', strength: 1.35 } }) },
 };
 // 1 THE DOORMAT. blow = share of his health that one hit takes · hp = times a sailor's of the hero's level
