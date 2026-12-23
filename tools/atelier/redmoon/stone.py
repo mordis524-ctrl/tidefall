@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import REG, LEAF, GLOW, OUT
 
-FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
+FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff','names':'#f8cf94'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
 PALETTES = {'roof':{'terracotta':'#ec8a5c','rosewine':'#b5405a','honey':'#dc9a3e'},
             'cloth':{'wine':'#c02744','bay':'#1f9a9c','saffron':'#e59a2c'},
             'shutter':{'teal':'#46b3b4','plum':'#7a4a9c','moss':'#6f9444'},
@@ -496,6 +496,10 @@ def stairway(a,b,width,n,v=.66,side=None,lamp=False):
         lo=max(a.y,y-.5) if i>2 else a.y
         rock((c.x,lo,c.z),(width,y-lo,dep),v=v+J(.08),bevel=.04,rot=(0,t,0),jit=.012,ramp=.12)
 
+def nameuv(k,flip=False):
+    """Pixel corners of one of the 32 stones with a name on it: lower left, lower right, upper right, upper left."""
+    k=k%32;x,y=(k%4)*256,(k//4)*128;return [(x+2,y+126),(x+254,y+126),(x+254,y+2),(x+2,y+2)]
+
 # ---------- cloth ----------
 def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3):
     """Striped cloth from the wall edge a-b, reaching out and down. Scalloped front edge. a = left end seen from the front."""
@@ -607,7 +611,7 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
     def material(m):
         if m in mi:return mi[m]
         h=FACTOR[m];col=[float(x) for x in lin(np.array([int(h[i:i+2],16)/255 for i in(1,3,5)]))]
-        d=dict(name=m,pbrMetallicRoughness=dict(baseColorFactor=[*col,1],metallicFactor=0,roughnessFactor=.35 if m=='wet' else .85,baseColorTexture=dict(index=1 if m in('flower','leaf') else 2 if m=='glow' else 0)))
+        d=dict(name=m,pbrMetallicRoughness=dict(baseColorFactor=[*col,1],metallicFactor=0,roughnessFactor=.35 if m=='wet' else .85,baseColorTexture=dict(index=1 if m in('flower','leaf') else 2 if m=='glow' else 3 if m=='names' else 0)))
         if m in('flower','leaf'):d.update(alphaMode='MASK',alphaCutoff=.42,doubleSided=True)
         if m=='ray':d['alphaMode']='BLEND'
         if m=='glow':d.update(emissiveFactor=[1,1,1],emissiveTexture=dict(index=2))
@@ -631,9 +635,10 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
         M=np.tile(np.eye(4,dtype='<f4'),(len(BONES),1,1))
         for i,b in enumerate(BONES):M[i,3,:3]=[-x for x in NODES[b]]
         skins=[dict(joints=[base+i for i in range(len(BONES))],inverseBindMatrices=put(M.reshape(-1,16),5126,'MAT4'))]
+    PICS=['stairwater.webp','stairwater_leaf.webp','stairwater_glow.webp']+(['stairwater_names.webp'] if 'names' in mi else [])
     J_=dict(asset=dict(version='2.0',generator='Tidefall redmoon kit'),extensionsUsed=['KHR_mesh_quantization','EXT_texture_webp'],extensionsRequired=['KHR_mesh_quantization','EXT_texture_webp'],scene=0,scenes=[dict(nodes=top)],**({'skins':skins} if skins else {}),nodes=nodes,meshes=meshes,materials=mats,
-        samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[dict(uri=u,mimeType='image/webp') for u in('stairwater.webp','stairwater_leaf.webp','stairwater_glow.webp')],
-        textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=i))) for i in range(3)])
+        samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[dict(uri=u,mimeType='image/webp') for u in PICS],
+        textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=i))) for i in range(len(PICS))])
     if anim:
         J_['animations']=[]
         for clip,(sec,tracks,*_) in anim.items():

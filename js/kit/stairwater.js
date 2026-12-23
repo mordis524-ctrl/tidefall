@@ -76,7 +76,7 @@ function make(src, colors) {
     if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
-    const wet = name === 'wet', tiled = /^grand_/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
+    const wet = name === 'wet', tiled = /^(grand_|stairwater_names)/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
