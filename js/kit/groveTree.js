@@ -7,7 +7,7 @@
 // Colors: js/data/treeLooks.js (GROVE_TREE). Batched through put() like the green tree, so 60 copies stay cheap.
 // Zone piece: { type:'groveTree', x, z, seed?, ramp? (index into GROVE_TREE.leaves), fruit?:true, fallen?:true,
 // density?:1 (leaf cards per clump; ~.6 is plenty for far background rows) }.
-// In Applebell Green with ?new=groveTree (switch in js/data/newLooks.js, off for now). size: 1 = full grown.
+// Live in Applebell Green (switch groveTree in js/data/newLooks.js). size: 1 = full grown.
 import * as T from 'three';
 import {makeTex, mulberry32, toonOf, sunDir} from '../core.js';
 import {put, shapes, paints} from './pieces.js';

@@ -30,7 +30,7 @@ export const NEW = {
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   petalWindow: true,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
-  groveTree: false,     // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). OFF: scored 8.7, the rule is 9. See them with &new=groveTree
+  groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
