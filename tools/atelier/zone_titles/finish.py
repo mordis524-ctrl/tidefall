@@ -16,7 +16,7 @@ def finish(name,id_,RAW,OUT,G,mod):
             d=cv2.resize(D,(w,h)); a=np.clip((d-cam-f0)/(f1-f0),0,1)**.7*fm*(d<800); c=c*(1-a[...,None])+lin(hexc(fc))*G.get('fogk',1)*a[...,None]*dim
         if hook: c=hook(c,D if D is None else cv2.resize(D,(w,h)),xx,yy,m,k)
         ac,ak,ar=G['aura']; out_=1-np.clip(m*1.0,0,1); near=cv2.resize(cv2.GaussianBlur(cv2.resize(cv2.dilate(m,np.ones((5,5))),(w//4,h//4)),(0,0),w/4*.022),(w,h)); near=np.clip(near*1.5,0,1)*ak; front=1.0 if D is None else step(15,17.5,cv2.resize(D,(w,h))); near=near*front; c=c*(1-near[...,None])+c*lin(hexc(ac))*2.2*near[...,None]
-        c=bloom(c,G.get('bloom',.12),G.get('thr',.85)); p=tone(c,G['exposure']*(1 if k=='full' else G.get('lightk',1)),G.get('sat',1.08)); r=np.hypot((xx-.5)*1.0,(yy-.5)*.85); vg=1-G.get('vignette',.38)*step(.36,.68,r); p=p*vg[...,None]+hexc(G.get('corner','0a1440'))*(1-vg[...,None])*.5
+        c=bloom(c,G.get('bloom',.12),G.get('thr',.85)); p=tone(c,G['exposure']*(1 if k=='full' else G.get('lightk',1)),G.get('sat',1.08)); q_=G.get('contrast',0); p=np.clip(p+q_*(p-.52)*4*p.max(-1,keepdims=True)*(1-p.min(-1,keepdims=True))*.6,0,1); r=np.hypot((xx-.5)*1.0,(yy-.5)*.85); vg=1-G.get('vignette',.38)*step(.36,.68,r); p=p*vg[...,None]+hexc(G.get('corner','0a1440'))*(1-vg[...,None])*.5
         p=sharpen(p); out[k]=p
         cv2.imwrite(str(RAW/f'{name}_{k}.png'),(np.clip(p,0,1)*255).astype(np.uint8)[...,::-1]); 
         n=webp(OUT/(id_+('' if k=='full' else '-light')+'.webp'),p,G.get('q',84) if k=='full' else 74); print(k,p.shape,n//1024,'KB')

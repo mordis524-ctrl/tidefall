@@ -70,7 +70,8 @@ def lamp(p,col,e,r=.2,name='lamp'):
 
 # ---------------------------------------------------------------- materials
 def mat(name,rough=.7,spec=.35,metal=0,emit=0,**k):
-    m=bpy.data.materials.new(name); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; i=p.inputs; i['Roughness'].default_value=rough; i['Specular IOR Level'].default_value=spec; i['Metallic'].default_value=metal
+    m=bpy.data.materials.new(name); m.use_nodes=True; m.cycles.emission_sampling='NONE'      # shining corners are not counted as lamps: saves a lot of memory
+    p=m.node_tree.nodes['Principled BSDF']; i=p.inputs; i['Roughness'].default_value=rough; i['Specular IOR Level'].default_value=spec; i['Metallic'].default_value=metal
     return m,m.node_tree,p
 def node(t,kind,**k):
     n=t.nodes.new(kind)

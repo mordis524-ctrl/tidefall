@@ -12,6 +12,7 @@ def build(samples):
     v=.44+.52*(q.v-.38)+.34*(tn-.5)+.14*(ty+tx*.6)+.10*(t2-.5)+.16*(fine-.5)+.10*(big-.5); v=v+.34*lines*(.4+.6*t2)+.32*edge
     c=ramp(np.clip(v,0,1),even('1c1f9c 2a55d8 2fa5f2 6fe0fb c6fbff ffffff')); vio=step(.62,.95,rng.random(n)[i])*.55*(1-.5*q.v); c=c*(1-vio[...,None])+ramp(np.clip(v,0,1),even('3a1496 6a30d8 a765f5 d8a4ff f6dcff ffffff'))*vio[...,None]
     H=pillow(q,.18)*.4+(tx*dx+ty*dy)*.20*step(0,.05,e)+.012*fine
+    H=cv2.GaussianBlur(H,(0,0),1.7)
     inner=step(.05,.45,din)*(.16+.5*(1-q.v))*(.55+.9*big)
     face=sheet_mat('ice',c,H,rough=np.clip(.10+.35*step(.5,.75,big)+.1*fine,.05,.6),spec=.7,glow=np.clip(inner*.75,0,1),bump=.85,coat=.6)
     r=ramp(np.clip(.72+.5*(fine-.5)+.2*(q.v-.5),0,1),even('2a55d8 49b4f5 8fe6ff d6fcff ffffff ffffff')); rim=sheet_mat('rimice',r,.03*fine,rough=.18,spec=.7,bump=.8,coat=.5)
@@ -68,7 +69,8 @@ def floor(sm):
     mesh('floor',[(-60,FLOOR,30),(60,FLOOR,30),(60,FLOOR,-80),(-60,FLOOR,-80)],[(0,1,2,3)],None,m)
 def over(c,d,xx,yy,m,k):
     f=1 if k=='full' else .4
-    sky=(d>800); a=.5+.5*np.sin(xx*9+np.sin(yy*7+xx*4)*1.3); c=c+lin(hexc('5affd8'))*(sky*step(.55,1,a)*np.exp(-((yy-.30)/.16)**2)*.5*f)[...,None]+lin(hexc('ff6af0'))*(sky*step(.5,1,1-a)*np.exp(-((yy-.2)/.16)**2)*.4*f)[...,None]
+    sky=(d>800).astype(np.float32); wv=.50+.022*np.sin(xx*13+.6)+.012*np.sin(xx*31+2); curl=lambda y0,h,ph:np.where(yy<wv+y0,np.exp(-((wv+y0-yy)/h)),np.exp(-((yy-wv-y0)/.008)))*(.55+.45*np.sin(xx*95+ph+5*np.sin(xx*17)))      # curtains of northern light in the cave mouth
+    c=c*(1-.45*sky*f**0)[...,None]+c*lin(hexc('8f8cff'))*(.55*sky)[...,None]; c=c+lin(hexc('4affd0'))*(sky*curl(.03,.07,0)*.75*f)[...,None]+lin(hexc('d86aff'))*(sky*curl(-.02,.09,2)*.7*f)[...,None]
     rng=np.random.default_rng(3); s=np.zeros(xx.shape,np.float32); h,w=s.shape
     for i in range(170): x,y,r=rng.random()*w,rng.random()*h,(.4+1.5*rng.random()**3)*w/960; cv2.circle(s,(int(x*8),int(y*8)),int(r*8),float(.35+.65*rng.random()),-1,cv2.LINE_AA,3)
     return c+lin(hexc('dff6ff'))*(cv2.GaussianBlur(s,(0,0),w/1900)*(1-.75*m)*.8*f)[...,None]
@@ -76,3 +78,4 @@ def sweep():
     for n in ('key','behind','left','right'): LIGHTS[n].hide_render=True
     for n in ('behind',): LIGHTS[n].hide_render=False; LIGHTS[n].data.energy*=.5
     area('beam',(2.5,3.6,7),(0,-.2,0),'e9fbff',1300,1.4)
+GRADE=dict(sat=1.13,contrast=.15)
