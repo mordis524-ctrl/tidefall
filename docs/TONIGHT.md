@@ -28,12 +28,19 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 - **Models from the owner:** the untouched original goes on the branch `originals` first (its README says how), then a lighter copy is made. Clones for this need `git fetch origin originals`.
 - **Money:** only the owner's ElevenLabs plan, only for sounds in job 6 and job 5, and only after checking that the plan is no longer the free one. No other paid service.
 
-## Start of a new chat (Dec 23, morning)
+## Start of a new chat (Dec 23, 10:50 am)
 
-1. Read this page, then `docs/handover/`. Run `bash tools/lead/setup.sh` once: it puts the test tools in /home/claude/work (shot.mjs, harness.mjs, coop.sh, BRIEF.md for helpers...).
-2. No helper is running. **Next, in this order:** finish job 9 (branch job9-maps) and job 10 (branch job10-tollkeeper) with a helper each, the second try of job 7 (Ice, Ember), then 11, 12, 14, 19, 13 (after 9), 23. Job 18 waits for the owner's play test of the gray Keep.
-3. Blind scoring: a helper that has not seen any score looks at the pictures only. Two tries per look, then docs/POLISH_LIST.md.
-4. At the very end: the test list, one HANDOFF.md entry, a short report, the open questions below one at a time.
+1. Read this page, docs/ONE_WORLD.md (answer the board) and the handover notes on the branches. Run `bash tools/lead/setup.sh` once: it puts the test tools in /home/claude/work. Install Blender's Python module if it is missing: `pip install --break-system-packages bpy`. Boss models for the helpers: `git fetch origin claude/final-bosses`, copy assets/models/incoming/bosses/ to /home/claude/work/raw.
+2. No helper is running. All four stopped when usage ran out at about 9 am; everything they had is pushed. **Restart with one helper each,** from the branch and its note:
+   - **Job 7** (`job7-second`, docs/handover/job7.md): the new Ice and Ember titles are finished pictures, docs/handover/job7/ice2.jpg and ember2.jpg. Blind score first. Over 8: `link: true` off and merge. The lead's own look: Ice 8.8, Ember 8.7. The co-op check of the titles is still open.
+   - **Job 9** (`job9-maps`, docs/handover/job9.md): the gray Keep is finished and passes with two players. Left: rules.mjs, looks.mjs, an old save, WASD. Then merge (it stays on its link), then Ember Depths and Ice Caverns the same way.
+   - **Job 10** (`job10-tollkeeper`, docs/handover/job10.md, "Where it stands").
+   - **Job 14** (`job14-vesperlock`, docs/handover/job14.md).
+3. **Next free helper: job 25** (buffs and status effects, new from the owner), then 11, 12, 19, 13 (after 9), 23. Briefs for 11, 12, 13 and 19 are in tools/lead/. Job 18 waits for the owner's play test of the gray Keep.
+4. Helpers run heavy things through tools/lead/heavy.sh (two slots for all). The lead's own short tests may run beside it.
+5. Blind scoring: a helper that has not seen any score looks at the pictures only. Two tries per look, then docs/POLISH_LIST.md.
+6. At the very end: the test list, one HANDOFF.md entry, a short report, the open questions below one at a time.
+7. Known limit: usage runs out about every five hours when four helpers work. Helpers commit after every step and keep their handover note true.
 
 ## Status
 Lead: keep this up to date. States: waiting, building, test link, live, stuck.
@@ -46,14 +53,14 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 4 | Mage, Rogue and Ranger | 1 | 1 | live | 8.2 to 8.3 | on by the owner's "over an 8" rule. Old bodies: ?old=heroMage,heroRogue,heroRanger |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | live | 8.4 to 9.1 | on by the owner's "over an 8" rule: all six ultimates, hit feel, weapon glow, sounds. ?old=hitFeel,bigUltimates,weaponGlow,bloomAndStars |
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
-| 7 | Zone titles | 1 | 3 | live in part | Vale 8.7, Green 8.6, Keep 8.3, Ice 7.6, Ember 7.3 | one try used. Live: Vale, Green, Keep. **Building: the second try for Ice and Ember** (branch job7-second) (`link: true` in js/data/zoneTitles.js), then the untested list in docs/handover/job7.md |
+| 7 | Zone titles | 1 | 3 | live in part | Vale 8.7, Green 8.6, Keep 8.3, new Ice and Ember not scored yet | second try done on branch job7-second: blind score, then live |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
-| 9 | Dungeons as real maps | 2 | 6 | building (Keep: looks, co-op, proof) | gray, no score | **branch job9-maps, read docs/handover/job9.md there.** All 11 rooms of the Keep play in gray, bots finish it. Not merged: co-op never run, COOP.build must go up by one, "nothing changes without map=new" not proven. Then Ember and Ice |
-| 10 | The Tollkeeper | 2 | 6, 2 | building |  | **branch job10-tollkeeper, read docs/handover/job10.md there.** First version of everything; 7 known bugs, too many draw calls, no bots, co-op or scores yet |
+| 9 | Dungeons as real maps | 2 | 6 | stopped, nearly mergeable | gray, no score | branch job9-maps. The Keep is done in gray, co-op passes, old runs proven unchanged, COOP.build 7. Then Ember and Ice |
+| 10 | The Tollkeeper | 2 | 6, 2 | stopped, being tuned |  | branch job10-tollkeeper. Looks, scenes, sounds and bots are in. Left: tuning, co-op, blind score |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
-| 14 | Vesperlock | 2 | 6 | building (branch job14-vesperlock) | | |
+| 14 | Vesperlock | 2 | 6 | stopped, runs | | branch job14-vesperlock. All moves work. Left: tuning, co-op, blind score |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | marks 7 to 8.5 | two tries used. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw stays on the test link: ?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet and ?gear=Bellringer |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 7, verses 6.5 to 8.5 | two tries used. Live: word levels, spare socket, second verses, song and blend, the new Stonecutter window (7.5). Gems on the weapon stay on the link: ?new=weaponGems |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
@@ -63,7 +70,8 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 20 | Shops | 3 | 15, 2 | test link | windows 7.5 to 8, town 7 to 8 | two tries used. The blacksmith and the Gambler: ?play&zone=applebellGreen&new=shops,weaponGems |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
-| 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
+| 23 | Everything matches | 3 | the rest | live in part | Bellwake about 8.5 (lead), owner: "looks amazing" | Bellwake's ground, light, groves and river are live (`valeGround`). Left there: a landmark in each area. Then zone by zone |
+| 25 | Buffs and status effects you can see | 2 | 2, 5 | waiting, next free helper | | new from the owner, Dec 23, 10:47 am |
 
 ## For the owner
 Lead: add questions here with the default you used. He can change any of them.
@@ -86,6 +94,8 @@ Lead: add questions here with the default you used. He can change any of them.
 | The blacksmith and the Gambler work but scored 7 to 8 after two tries. Open the shops anyway? | No, test link only | 20 |
 | What the Tidemarks draw (7 to 8.5) and gems on weapons (7): turn on anyway? Without it the marks work but only show their numbers and sounds. | No, test link only | 15, 16 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
+
+| Should enemies be able to poison the hero, and set him on fire so it keeps burning after he leaves the flames? Today only standing in fire hurts, and only cold slows him. | The looks and icons get built for all of them. New burning and poison on the hero stay on a test link | 25 |
 
 ---
 
@@ -343,6 +353,29 @@ A secret boss in plain sight: an old broken lighthouse with its lamp out. He has
 If the story chat has finished by then, read docs/STORY_BUILD.md and build what it asks for.
 **Done means:** 9.5 or better as the first place a player ever sees, walkable, nobody can fall off or get stuck.
 **Touches:** new js/zones/startIsland.js, js/zoneStore.js, js/data/worldMap.js, new js/kit/shoreKit.js
+
+## 25. Buffs and status effects you can see
+**The owner, Dec 23, 10:47 am:** when you have buffs on, show what you have and what it does, at the bottom or by the name, like Diablo. And the character's look should tell it too: little flames when burning, a certain color for the moment you are poisoned, blue or a blue outline when slowed or cold.
+**In the game today (checked in the code):**
+- Good for the hero: War Cry, soul powers, the shield and other effects from stones and stonewords, Tidemarks that count up or wait, minion shields.
+- Bad for the hero: the slow of a Frostbound elite, the slow in the Captain's flood, burning ground of a Molten elite (hurts only while you stand in it), being frozen or knocked down in some boss fights. No poison and no lasting burn on the hero yet.
+- On enemies: burning and poison (Ember and Venom stones), slow, stun, freeze. Bosses shrug part of it off (js/data/bossRules.js).
+**Do:**
+1. **One list for everything** in new `js/data/statuses.js`: id, name, good or bad, color, icon, one plain sentence with real numbers ("You hit 30% harder"), look on the body. One small module (`js/game/statuses.js`) that every source reports to: `status.set(who, id, {seconds, stacks, from})`. Nobody draws his own icon or tint after that.
+2. **The row on the screen:** small round sea glass pearls right above the hero's health bar, never over the abilities, readable at 1280 x 720. Good ones on the left with a sea green or gold rim, bad ones on the right with a red rim and a different shape, so color is not the only sign. The rim empties as time runs out, stacks as a number. Point at one: name, what it does, where it comes from, time left. It pops in with a tiny bounce and blinks softly in the last 2 seconds. More than 8: the least important ones fold into "+3".
+3. **The same row, smaller,** under the boss bar and for the co-op friend.
+4. **On the body,** the same for the hero, friends, enemies and bosses, bright and clear from the game camera, and gone the moment it ends:
+   - **Burning:** little flames from shoulders and feet, warm rim light, a few sparks.
+   - **Poisoned:** green tint that pulses softly, small bubbles rising.
+   - **Slowed or cold:** blue outline and tint, frost at the feet, a little breath of cold.
+   - **Frozen:** inside clear ice that breaks. **Stunned:** small stars circling the head.
+   - **Shielded:** a thin glass shell. **Stronger:** a warm glow on weapon and arms. Never a full color wash that hides the hero's own colors.
+   - Two at once: the rim takes the strongest one, small effects may mix. Elites and rares keep their own glow and outline, a status must look different from both.
+5. **Performance:** flames, bubbles, stars and frost are drawn as one shared batch for everybody, warmed up behind the loading screen. Enemies far away get the tint only. Reduced flashes turns pulsing off.
+6. **Co-op:** both players see each other's and the enemies' statuses. Tell the lead if a message changes.
+7. A lasting burn and poison on the hero (`?status=burn,poison,chill,stun,shield,cry` shows any of them for testing): built, fair numbers, on a test link until the owner says yes.
+**Done means:** a blind scorer names each status from a picture without help, 8 or better each, no more than 6 extra draw calls in the biggest fight. Off switch `statusLooks`.
+**Touches:** js/game/hud.js, js/game/effects.js, js/elites.js, js/fx/stoneFx.js, js/stones/stoneCombat.js, js/souls/soulPowers.js, js/data/bossBars.js, css/game.css. The Redmoon Coast uses the same row (docs/ONE_WORLD.md).
 
 ## 23. Everything matches
 **Read:** docs/research/10-making-it-all-match.md. Work down its list in order. One zone or screen at a time, before and after pictures side by side. If the new one isn't clearly better, keep the old one and say so.
