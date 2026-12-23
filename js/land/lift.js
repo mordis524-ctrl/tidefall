@@ -94,6 +94,7 @@ float tfRead(vec2 w,bool under){
     const dx = x - m.x, dz = z - m.z, far = m.y === null || dx * dx + dz * dz > 9 || now - m.seen > .4, dt = Math.min(.1, now - m.seen);
     if (far) m.h = null;
     m.to(x, z, hero.under && m.h === null && Math.hypot(x - hero.x, z - hero.z) < 12); m.seen = now;
+    const told = root.userData.under; if (told !== undefined && m.bridge && m.under !== !!told) { m.under = !!told; m.h = H.heightAt(x, z, m.under); }   // CO-OP: a friend's own browser knows whether he is on the bridge or under it
     m.y = far ? m.h : m.y + Math.max(-CLIMB * dt, Math.min(CLIMB * dt, m.h - m.y));
     return m;
   }

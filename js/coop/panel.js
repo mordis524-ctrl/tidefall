@@ -18,7 +18,7 @@ export function createPanel({ sfx }) {
       set(who.querySelector('b'), f.name); set(who.querySelector('span'), 'Lv ' + (f.lvl || 1));
       const k = Math.max(0, Math.min(1, f.hp / (f.max || 1))); who.querySelector('i').style.width = k * 100 + '%';
       set(who.querySelector('em'), f.dead ? 'Down' : Math.ceil(f.hp) + ' / ' + Math.round(f.max)); who.classList.toggle('down', !!f.dead);
-      set(who.querySelector('small'), ping == null ? '' : 'Connection: ' + Math.round(ping) + ' ms');
+      set(who.querySelector('small'), (f.place ? f.place + (ping == null ? '' : ' · ') : '')/* LAND: where they are when they are far */ + (ping == null ? '' : 'Connection: ' + Math.round(ping) + ' ms'));
     },
     // parts = [text, { text, rar }, ...]: a rarity colors its piece
     say(...parts) {

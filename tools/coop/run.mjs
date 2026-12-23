@@ -9,7 +9,7 @@ const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
 const DRAW = process.argv.includes('--shots'), ZONE = arg('zone', ''), BOSS = arg('boss', '');   // --zone iceCaverns = the same check in another dungeon
 const patch = (f, s) => {
   const sub = (a, b) => { if (!s.includes(a)) throw new Error('patch no longer fits ' + f + ': ' + a); s = s.replace(a, b); };
-  if (f === '/js/game/start.js') sub('if(!hidden)lens.render(', 'if(!hidden&&(!globalThis.__v?.on||globalThis.__draw))lens.render(');
+  if (f === '/js/game/start.js') sub('if(!hidden)lens.render(', 'if(!hidden&&(globalThis.__v?.on?globalThis.__draw:!globalThis.__every||!((globalThis.__n=(globalThis.__n||0)+1)%globalThis.__every)))lens.render(');   // __every = 12: draw one frame in twelve while it loads (a whole land is slow without a graphics card)
   if (f === '/js/data/coop.js' && ZONE) sub("zone: 'drownedKeep'", `zone: '${ZONE}'`);
   // --boss vesperlock = that boss in the dungeon's boss room, at the heroes' level (a boss of the open Vale has no co-op of his own yet)
   if (f === '/js/zones/drownedKeep.js' && BOSS === 'vesperlock') sub('  bossSpawn: [0, -13],', `  boss: '${BOSS}', bossSpawn: [0, -13],`);
@@ -47,7 +47,7 @@ export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 40
     window.F = {};
     for (const role of ['host', 'guest']) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:0`; f.src = `/index.html?coop=ABCDE&coopLocal&auto=${role}&name=${role === 'host' ? 'Mara' : 'Finn'}&seed=${seed}&lag=${lag}&jitter=${jitter}${extra}${role === 'host' ? hostExtra : ''}`; document.body.append(f); F[role] = f.contentWindow; }
     const wait = c => new Promise((ok, no) => { const t0 = Date.now(), i = setInterval(() => { if (c()) { clearInterval(i); ok(); } else if (Date.now() - t0 > 240000) { clearInterval(i); no(new Error('loading took too long: ' + [F.host, F.guest].map(f => f.document.body?.innerText.slice(0, 200)).join(' | '))); } }, 200); });
-    await wait(() => [F.host, F.guest].every(f => f.tfCoop?.on && f.tfRun && !f.document.getElementById('load')));
+    await wait(() => [F.host, F.guest].every(f => f.tfCoop?.on && (f.tfRun || f.tfLand) && !f.document.getElementById('load')));
     for (const f of [F.host, F.guest]) f.eval("import('/tools/coop/duo.js').then(m=>window.duo=m)");
     await wait(() => F.host.duo && F.guest.duo);
     F.host.__v.go(); F.guest.__v.go(); await new Promise(r => setTimeout(r, 400));

@@ -152,7 +152,7 @@ export function painter(canvas,model,mini=false){
     hits=[];
     const r=mini?style.smallPin:style.pin;
     for(const p of pins){
-      const [x,y]=point(p.at);
+      let [x,y]=point(p.at);if(p.edge){x=Math.max(r,Math.min(w-r,x));y=Math.max(r,Math.min(h-r,y));}   // LAND: a friend far away sits on the edge, so you know which way
       if(mini&&(p.small||p.here||p.room!=null))continue;
       if(x<r||y<r||x>w-r||y>h-r)continue;
       if(mini&&Math.hypot(x-here[0],y-here[1])<r*2.25)continue;

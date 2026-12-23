@@ -6,6 +6,7 @@ import {seen} from './looks.js';
 import {createPaths} from './paths.js';
 import {createPeople,posed} from './people.js';
 import {createDuels} from './duels.js';
+import {coop} from '../coop/state.js';import {createSharedDuels} from './duelsTogether.js';   // CO-OP
 import {HITCH,HITCH_COURT} from '../data/land/hitch.js';
 import {createFilm} from './film.js';
 import {createQuests} from '../quests/world.js';
@@ -27,8 +28,8 @@ export const tells=id=>TOLD[id]?.()||null;
 
 export function createStory(env,land,H,views,told,rooms=null){
   const {scene,player,camera,st,enemies}=env,{G,moveTo}=env.game,params=new URLSearchParams(location.search);
-  const ways=createPaths(H),folk=createPeople({scene,people:[...told.people,...(told.crowd||[])],dress:{...told.dress,...Object.fromEntries((told.crowd||[]).map(c=>[c.id,{wear:c.wear,build:c.build,poses:c.pose?[{pose:c.pose,y:c.y||0}]:[]}]))},know:w=>!!hero&&know(hero,w,{zone:land.id})}),duels=createDuels(env,{folk});
-  let guests=null/* the Tower: js/tower/tower.js */,pets=null/* js/battles/corner.js */,hero=null,quests=null,due=0,film=null,waits=false,button=null;
+  const ways=createPaths(H),folk=createPeople({scene,people:[...told.people,...(told.crowd||[])],dress:{...told.dress,...Object.fromEntries((told.crowd||[]).map(c=>[c.id,{wear:c.wear,build:c.build,poses:c.pose?[{pose:c.pose,y:c.y||0}]:[]}]))},know:w=>!!hero&&know(hero,w,{zone:land.id})}),duels=coop.on?createSharedDuels(env,{folk,quests:()=>quests}):createDuels(env,{folk});
+  let together=null,guests=null/* the Tower: js/tower/tower.js */,pets=null/* js/battles/corner.js */,hero=null,quests=null,due=0,film=null,waits=false,button=null;
   // Is a house between the camera and somebody? a and b in the picture's own heights (y = 0 is where the hero stands).
   const walls=(land.plots||[]).filter(p=>p.kind!=='none').map(p=>({...p,top:(p.y??H.groundAt(p.x,p.z))+(p.h||land.tall?.[p.kind]||6)+(p.flat||p.kind==='stall'?.3:1.4),r:Math.hypot(p.w,p.d)/2}));
   function clear(a,b){
@@ -98,7 +99,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     quests?.dispose();hero=h;storyState(h).met.gambler??=h.shopSeen?.gambler===undefined?0:1;/* somebody who was at Merry's table before the game wrote that down */hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
-      clear,within,apart,through:between,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
+      clear,within,apart,through:between,coop:coop.on,did:(...a)=>together?.did(...a),/* CO-OP */fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);if(r.xp&&hero.fairChance?.met)addLeaves(hero,60);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
@@ -108,6 +109,7 @@ export function createStory(env,land,H,views,told,rooms=null){
   }
   // ---- the first time he sees it ----
   function arrive(){
+    if(coop.on)return;   // CO-OP: nobody stands and watches while the other one fights
     const seen=hero.story.done[told.film?.id];if(!told.film||film||!(params.has('film')||!seen&&!G.quickHero))return;
     hero.story.done[told.film.id]=1;env.save();
     film=createFilm({film:told.film,drive:views.drive,volume:getVolume,hold(on){document.documentElement.classList.toggle('landFilmOn',on);G.paused=on;G.running=!on&&!!G.hero&&!st.dead;},onEnd(){film=null;}});waits=true;
@@ -121,7 +123,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   return {
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
-    get quests(){return quests;},set guests(g){guests=g;},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
+    get quests(){return quests;},set together(t){together=t;},set guests(g){guests=g;},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
     update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();crowd(dt);},
     // after the camera has its place, every drawn frame

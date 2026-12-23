@@ -9,7 +9,7 @@ import { createGiant } from './giantKit.js';
 import { archWater } from '../fx/giantWater.js';
 
 export function createLonglegs(env, spec, e, mdl, info) {
-  const G = createGiant(env, spec, e, mdl, info), { clips, marks, pools, bits, shocks } = G, S = spec, hero = env.player.position, U = S.unit, L = S.look, W = S.words;
+  const G = createGiant(env, spec, e, mdl, info), { clips, marks, pools, bits, shocks } = G, S = spec, hero = G.aim, me = env.player.position, U = S.unit, L = S.look, W = S.words;
   const water = archWater(env.scene, mdl.body, L.water, U), up = new T.Vector3();
   const LEGS = { fftL: [1.8, 4.8], fftR: [-1.8, 4.8], bftL: [1.8, -4.8], bftR: [-1.8, -4.8] }, PHASE = { fftL: 0, fftR: .5, bftL: .75, bftR: .25 }, CYCLE = 2.4, SWING = .70, REACH = .56 * U;
   const hurt = { fftL: 0, fftR: 0, bftL: 0, bftR: 0 }; let low = false, moves = 0, parted = 0, wet = 0, side = 1, smoke = 0, belly = 0;
@@ -18,7 +18,7 @@ export function createLonglegs(env, spec, e, mdl, info) {
   // ---- where it can be hit ----
   for (const foot of Object.keys(LEGS)) G.part(foot, { size: S.feet.size, height: S.feet.height, at: () => { const b = G.bone(foot); return [b.x, b.z]; }, hit: d => {
     G.sfx('stoneHit'); const b = G.bone(foot); bits.spray('chip', b.x, 1.3, b.z, 4, L.stone, { size: .22, speed: 3.4, up: 3.6, spread: .8 });
-    if (low || G.state !== 'fight') return; hurt[foot] += d; if (hurt[foot] >= S.hp * S.feet.breaks) { hurt[foot] = 0; footBreaks(foot); } } });
+    if (low || G.state !== 'fight' || G.follows) return; hurt[foot] += d; if (hurt[foot] >= S.hp * S.feet.breaks) { hurt[foot] = 0; footBreaks(foot); } } });
   G.part('face', { size: S.face_.size, height: S.face_.height, at: () => { const b = G.bone('sock_mouth'); const [x, z] = [b.x - Math.sin(G.face) * .4, b.z - Math.cos(G.face) * .4]; return [x, z]; }, on: () => low, mul: () => S.face_.mul, hit: () => G.sfx('stoneHit') });
 
   // ---- dust, chips and water where a foot lands ----
@@ -45,7 +45,7 @@ export function createLonglegs(env, spec, e, mdl, info) {
   function* stomps() {
     const n = ph(S.stomp.chain), wind = ph(S.stomp.wind);
     for (let i = 0; i < n; i++) {
-      const lx = G.local(hero.x, hero.z)[0]; side = i ? -side : lx > 0 ? 1 : -1; const clip = side > 0 ? 'stomp_l' : 'stomp', q = info.clips[clip]; clips.play(clip, { rate: q.hit / wind, fade: .2 });
+      side = i ? -side : yield* G.ask('side', () => G.local(hero.x, hero.z)[0] > 0 ? 1 : -1); const clip = side > 0 ? 'stomp_l' : 'stomp', q = info.clips[clip]; clips.play(clip, { rate: q.hit / wind, fade: .2 });
       const [nx, nz] = G.at(side * 1.74, 6.18), dx = hero.x - nx, dz = hero.z - nz, d = Math.hypot(dx, dz), k = Math.min(1, S.stomp.reach / (d || 1)), x = nx + dx * k, z = nz + dz * k, x0 = G.pos.x, z0 = G.pos.z, last = i === n - 1;
       G.warn({ shape: 'circle', x, z, r: S.stomp.r, wind, share: S.stomp.share, push: 3, land: m => { thud(m.x, m.z, S.stomp.r, true); pools.add(m.x, m.z, S.pool.r, S.pool.life);
         if (last && G.phase === 3) G.warn({ shape: 'ring', x: m.x, z: m.z, inner: S.stomp.r, r: S.ring.r, wind: S.ring.wind, share: S.ring.share, jump: true, land: r => { shocks.add(r.x, r.z, S.stomp.r, S.ring.r, .4, '#ffd9a0', .9); G.sfx('archStep'); G.shake(.2); } }); } });
@@ -86,24 +86,25 @@ export function createLonglegs(env, spec, e, mdl, info) {
     yield* G.wait(seconds, k => { if (Math.random() < .25) { const m = G.bone('sock_mouth'); bits.spray('wisp', m.x, 1, m.z, 1, ['#ffd070', '#fff0b0'], { size: .22, speed: 1, up: 2.6, pull: -1, spread: 2.6, life: 1 }); } });
     low = false; e.exposed = 0; clips.play('rise', { fade: .2 }); yield* G.wait(clips.long('rise')); yield* settle(.5);
   }
-  function footBreaks(foot) {
+  const footBreaks = foot => { G.start('footBreaks', foot); };
+  function* gaveWay(foot) {
     const b = G.bone(foot); G.sfx('footBreaks'); G.toast(W.foot); G.shake(.4); bits.spray('chip', b.x, 1.6, b.z, 26, L.stone, { size: .38, speed: 6, up: 7, spread: 1, life: 1.3 }); shocks.add(b.x, b.z, .5, 4, .6, '#ffd070', 1);
-    marks.clear(); G.run(kneel(ph(S.kneel.seconds)), 'kneel'); water.set(1, 1);
+    marks.clear(); water.set(1, 1); yield* kneel(ph(S.kneel.seconds));
   }
 
   // ---- what next ----
   let turnOf = 0, owed = 0; const LIST = ['Q', 'W', 'Q', 'E'];
   G.think1 = () => {
-    if (owed) { owed = 0; G.run(river(), 'R'); return; }
-    if (G.phase > 1 && (G.cd.river ?? 0) <= 0) { G.run(river(), 'R'); return; }
-    if (moves >= S.kneel.after) { G.run(kneel(ph(S.kneel.seconds)), 'kneel'); return; }
+    if (owed) { owed = 0; G.start('R'); return; }
+    if (G.phase > 1 && (G.cd.river ?? 0) <= 0) { G.start('R'); return; }
+    if (moves >= S.kneel.after) { G.start('kneel', ph(S.kneel.seconds)); return; }
     const d = G.far(), [lx, lz] = G.local(hero.x, hero.z);
-    if (d > 11.5) { if ((G.cd.cross ?? 6) <= 0) { G.run(cross(), 'E'); moves++; } else G.run(plod(3.5, 8), 'walk'); return; }
-    if (lz < 2 || Math.abs(Math.atan2(lx, lz)) > .75) { G.run((function* () { if ((G.cd.cross ?? 0) <= 0 && d < 5) { moves++; yield* cross(); } else yield* aim(2.2); })(), 'aim'); return; }
+    if (d > 11.5) { if ((G.cd.cross ?? 6) <= 0) { G.start('E'); moves++; } else G.start('walk', 3.5, 8); return; }
+    if (lz < 2 || Math.abs(Math.atan2(lx, lz)) > .75) { if ((G.cd.cross ?? 0) <= 0 && d < 5) { moves++; G.start('E'); } else G.start('aim', 2.2); return; }
     let m = LIST[turnOf++ % LIST.length]; if (m === 'E' && (G.cd.cross ?? 0) > 0) m = 'Q'; moves++;
-    G.run((function* () { yield* aim(1.2); yield* m === 'Q' ? stomps() : m === 'W' ? sweep() : cross(); })(), m);
+    G.start(m, 1.2);
   };
-  G.onPhase = n => { env.banner(W.phase[n - 1]); owed = 1; const b = G.bone('bird'); bits.spray('leaf', b.x, b.y, b.z, 16, L.leaf, { size: .4, speed: 4, up: 5, pull: 2.5, drag: .8, spread: 2, life: 2 }); if (!low) G.run(settle(.6), 'phase'); };
+  G.onPhase = n => { env.banner(W.phase[n - 1]); owed = 1; const b = G.bone('bird'); bits.spray('leaf', b.x, b.y, b.z, 16, L.leaf, { size: .4, speed: 4, up: 5, pull: 2.5, drag: .8, spread: 2, life: 2 }); if (!low) G.start('phase'); };
 
   // ---- asleep, and the trick: the falling water stops ----
   let quiet = 0, still = 0;
@@ -112,10 +113,11 @@ export function createLonglegs(env, spec, e, mdl, info) {
     if (G.state === 'asleep') { still = near ? still + dt : Math.max(0, still - dt * 2); if (still > S.trick.still) { G.state = 'stirring'; quiet = 0; water.set(0, 0); G.sfx('waterStops'); G.toast(W.stir); } }
     else if (G.state === 'stirring') { quiet += dt; if (!near && G.far() > S.trick.near + 2) { G.state = 'asleep'; still = 0; water.set(1, 0); G.sfx('waterReturns'); } else if (quiet > S.trick.quiet) G.wake(); }
   };
-  G.wake = () => { if (G.state === 'waking') return; G.state = 'waking'; water.set(0, 0); G.run((function* () {
+  G.wake = () => { if (G.follows || G.state === 'waking') return; G.state = 'waking'; G.start('wake'); };
+  function* wake() { G.state = 'waking'; water.set(0, 0);
     clips.play('wake', { fade: .3 }); G.sfx('archWake'); yield* G.wait(info.clips.wake.hit, () => { if (Math.random() < .3) { const [x, z] = G.at((Math.random() - .5) * 5, (Math.random() - .5) * 13); bits.spray('dust', x, 7.5, z, 1, ['#d9b48e', '#efd6b4'], { size: .5, speed: .5, up: 0, pull: 6, life: 1.2 }); } });
     G.sfx('shutters'); water.set(1, 1); G.sfx('waterReturns'); env.banner(W.rise); env.sfx('boss'); G.shake(.45); yield* G.wait(clips.long('wake') - info.clips.wake.hit); G.startFight(); G.cd.cross = 5; clips.play('idle', { fade: .4 });
-  })(), 'wake'); };
+  }
   G.onSleep = () => { water.set(1, 0); still = 0; low = false; moves = 0; for (const k in hurt) hurt[k] = 0; };
 
   // ---- the end: it lies down and becomes a bridge ----
@@ -124,7 +126,7 @@ export function createLonglegs(env, spec, e, mdl, info) {
   G.cam = () => ({ zoom: S.zoom, north: S.north });
 
   // ---- every frame: the water, the pools it leaves, the chimney, and is it over the hero? ----
-  G.covers = () => { const [x, z] = G.local(hero.x, hero.z); up.set(0, 0, 0); return G.g.position.z > hero.z - 9 && Math.hypot(x, z) < 13; };
+  G.covers = () => { const [x, z] = G.local(me.x, me.z); up.set(0, 0, 0); return G.g.position.z > me.z - 9 && Math.hypot(x, z) < 13; };
   G.draw = dt => {
     const want = G.state === 'asleep' || G.state === 'stirring' ? 0 : 1; parted += (want - parted) * Math.min(1, dt * 1.6); water.set(waterOn(), parted); water.update(dt);
     wet -= dt; for (const l of water.landings) if (l.on && Math.random() < dt * 14) { bits.spray('drop', l.x, .12, l.z, 3, L.drops, { size: .2, speed: 2.4, up: 3.6, spread: .8, life: .5 }); if (Math.random() < .3) bits.spray('dust', l.x, .3, l.z, 1, ['#e6fff8'], { size: .9, speed: .8, up: 1.2, pull: -.3, drag: 1.5, grow: 1.4, life: 1 }); }
@@ -132,6 +134,7 @@ export function createLonglegs(env, spec, e, mdl, info) {
     smoke -= dt; if (smoke < 0) { smoke = .28; const c = G.bone('sock_smoke'); bits.spray('dust', c.x, c.y, c.z, 1, ['#d8c8e0', '#b9a6cc'], { size: .42, speed: .15, up: 1.5, pull: -.25, drag: .5, grow: 1.8, life: 2.4, spread: .05 }); if (Math.random() < .5) { const d = G.bone('sock_drip'); bits.spray('drop', d.x, d.y, d.z, 1, L.drops, { size: .2, speed: 0, up: 0, pull: 9.8, spread: .02, life: 1.6 }); } }
   };
   let flowing = 1; const setWater = water.set; water.set = (f, k) => { flowing = f; setWater(f, k); }; const waterOn = () => flowing;
-  G.undraw = () => water.dispose(); G.water = water; G.moves = { Q: stomps, W: sweep, E: cross, R: river, kneel: () => kneel(S.kneel.seconds[0]) }; G.isLow = () => low;
+  G.undraw = () => water.dispose(); G.water = water; const first = move => function* (s = 0) { if (s) yield* aim(s); yield* move(); };   // turns to him, then the move
+  G.names = { footBreaks: 'kneel' }; G.moves = { Q: first(stomps), W: first(sweep), E: first(cross), R: river, kneel: (s = S.kneel.seconds[0]) => kneel(s), footBreaks: gaveWay, walk: plod, aim, phase: () => settle(.6), wake }; G.isLow = () => low;
   return G;
 }

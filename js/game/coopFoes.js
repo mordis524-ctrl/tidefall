@@ -21,18 +21,18 @@ export function tellAgain() { for (const e of enemies) e.told = false; }
 // ================= host =================
 // Everything the friend's browser needs to make the same enemy.
 function announce(e) {
-  if (e.told || e.dead) return; e.told = true;
+  if (e.told || e.dead || e.own/* LAND: a giant and its parts: js/boss/giantsTogether.js */) return; e.told = true;
   if ((e.elite || e.rare) && !e.nid && !e.elite?.child && coop.friend) { const k = COOP.health.elite / COOP.health.normal; e.max = Math.round(e.max * k); e.hp = Math.min(e.max, Math.round(e.hp * k)); } e.nid ??= next++; known.set(e.nid, e);
   const d = e.def, el = e.elite;
   coop.tell('foe', { n: e.nid, y: e.type, so: e.soulOf, x: r2(e.g.position.x), z: r2(e.g.position.z), hp: e.hp, max: e.max, sp: r2(e.spd), d: d.dmg, l: d.level, ti: d.tier, xp: d.xp, ac: d.atkCd, sz: d.size, sc: d.specialScale, up: r2(e.spawn),
-    el: el ? { traits: el.traits, child: el.child, shield: el.shield } : 0, ra: e.rare ? 1 : 0, b: e === G.boss ? 1 : 0, en: e.entering ? 1 : 0 });
+    el: el ? { traits: el.traits, child: el.child, shield: el.shield } : 0, ra: e.rare ? 1 : 0, b: e === G.boss ? 1 : 0, en: e.entering ? 1 : 0, du: e.duel/* LAND: a story fight (js/land/duelsTogether.js) */ });
 }
 export function announceAll() { for (const e of enemies) announce(e); }
 // One picture: number, x, z, turn, health, flags (1 walks, 2 aims, 4 goes for the guest, 8 busy with a move), stun, flip, time to its next hit, swing
 export function foePicture() {
   const out = [];
   for (const e of enemies) if (e.told && !e.dead) out.push([e.nid, r2(e.g.position.x), r2(e.g.position.z), r2(e.g.rotation.y % 6.2832), e.hp,
-    (e.mv ? 1 : 0) | (e.aim > 0 ? 2 : 0) | (e.prey ? 4 : 0) | (e.act ? 8 : 0), r2(e.stun), r2(e.flip), r2(Math.min(9, e.def.boss ? e.melee || 0 : e.atk)), r2(e.swing || 0)]);
+    (e.mv ? 1 : 0) | (e.aim > 0 ? 2 : 0) | (e.prey ? 4 : 0) | (e.act ? 8 : 0) | (e.calm ? 16 : 0)/* LAND: a camp that hasn't seen anybody */, r2(e.stun), r2(e.flip), r2(Math.min(9, e.def.boss ? e.melee || 0 : e.atk)), r2(e.swing || 0)]);
   return out;
 }
 export const ackHits = () => hits, freshHits = () => { hits = 0; };   // freshHits: a friend who (re)joined counts from one again
@@ -40,7 +40,8 @@ export const ackHits = () => hits, freshHits = () => { hits = 0; };   // freshHi
 // Who an enemy goes for: null = this browser's own hero, else the friend ({ friend, x, z, jump }).
 coop.prey = (e, dt = 0) => {
   const f = coop.friend; if (!coop.host || !f) { if (e) e.prey = false; return null; }
-  if (f.dead || st.dead) e.prey = !f.dead;
+  const no = f.dead || f.knee, me = st.dead || coop.knee;   // LAND: knee = out of a story fight for now
+  if (no || me) e.prey = !no;
   else if (!e.act && (e.preyT = (e.preyT || 0) - dt) <= 0) {
     const x = e.g.position.x, z = e.g.position.z, mine = dist(x, z, player.position.x, player.position.z), theirs = dist(x, z, f.at.x, f.at.z);
     if (e.prey === undefined) e.prey = theirs < mine; else if (e.prey ? mine < theirs * COOP.aggro.closer : theirs < mine * COOP.aggro.closer) e.prey = !e.prey;
@@ -55,6 +56,7 @@ coop.tellFoe = (what, e, ...a) => { if (coop.host) announce(e); if (e.nid) coop.
 coop.blocked = e => coop.tellFoe('ward', e, e.elite.shield);
 // True = go on with the kill. The host tells the friend; the guest waits to be told.
 coop.fell = e => {
+  if (e.own) return true;   // LAND:
   if (coop.host) { announce(e); if (e.nid) { known.delete(e.nid); coop.tell('dead', e.nid, r2(e.g.position.x), r2(e.g.position.z)); } return true; }
   if (coop.byHost) return true;
   coop.tellFoe('kill', e); return false;
@@ -96,7 +98,7 @@ export const GUEST_HEARS = {
     if (known.has(r.n)) return;
     let e;
     if (r.b) { spawnBoss(!r.en); e = G.boss; } else { makeEnemy(r.y, r.x, r.z); e = enemies.at(-1); }
-    e.nid = r.n; known.set(r.n, e); e.soulOf = r.so; e.g.position.x = r.x; e.g.position.z = r.z;
+    e.nid = r.n; known.set(r.n, e); e.soulOf = r.so; e.duel = r.du;/* LAND: */ e.g.position.x = r.x; e.g.position.z = r.z;
     if (r.el) { elites.makeElite(e, r.el); if (Math.abs((e.def.size || 1) - (r.sz || 1)) > .01) elites.sizeTo(e, r.sz || 1); }
     else if (r.ra) rares.makeRare(e);
     if (r.up > e.spawn) e.spawn = r.up;
@@ -120,19 +122,21 @@ export const GUEST_HEARS = {
   },
 };
 // One frame of every enemy in the guest's browser.
+const at0 = { x: 0, z: 0 };
 export function moveFoes(play, dt) {
   const S = play.around(), f = coop.friend; if (S) pending = pending.filter(p => p.seq > (S.now.ack || 0));
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i], g = e.g;
     if (comeAndGo(e, i, dt)) continue;
     if (e.staged || e.dying) continue;   // BOSS SCENES
+    if (e.own) { at0.x = g.position.x; at0.z = g.position.z; e.valeThink?.(at0, dt); g.position.x = at0.x; g.position.z = at0.z; poseEnemy(e, e.def, 9, 0, 0, false, dt); continue; }   // LAND: its own brain listens to the host
     e.stun = Math.max(0, e.stun - dt); e.atk = Math.max(0, e.atk - dt); e.flip = Math.max(0, e.flip - dt); if (e.melee) e.melee = Math.max(0, e.melee - dt);
     const a = S?.a.f.get(e.nid), b = S?.b.f.get(e.nid), now = S && (S.now.f.get(e.nid) || a || b);
     if (!now) { if (S && (e.lost = (e.lost || 0) + dt) > 2.5) e.dead = .001; poseEnemy(e, e.def, 9, null, null, false, dt); continue; }   // the host no longer has it
     e.lost = 0;
     const p = a || b, q = b || a, k = S.k;
     g.position.x = mix(p[1], q[1], k); g.position.z = mix(p[2], q[2], k); g.rotation.y = mixAngle(p[3], q[3], Math.min(1, k));
-    const F = now[5]; e.mv = !!(F & 1);
+    const F = now[5]; e.mv = !!(F & 1); if (!e.def.boss) e.calm = F & 16 ? e.calm || { told: true } : null;   // LAND: 16 = calm
     if (now !== e.pic) {
       e.pic = now; e.stun = now[6]; e.flip = now[7]; if (e.def.boss) e.melee = now[8]; e.atk = now[8];
       if (now[9] > (e.swing || 0) + .05) e.swing = now[9];

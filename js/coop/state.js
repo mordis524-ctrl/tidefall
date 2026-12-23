@@ -5,6 +5,7 @@
 //   friend  the other hero as this browser knows it (null while nobody is connected)
 export const coop = {
   on: false, host: false, guest: false, live: false,
+  zone: null,      // LAND: the open land the two play in (COOP.lands), null = the Keep
   code: '', name: 'Hero', seed: 0, strong: false, link: null, friend: null,
 };
 globalThis.tfCoop = coop;   // for automated checks

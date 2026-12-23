@@ -49,6 +49,7 @@ export function killEnemy(e){
   if(e.def?.boss)bareBody(e);
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
+  if(coop.on&&coop.far(e)){bareBody(e);clearAim(e);e.dead=.001;return;}   // LAND: his friend did it, far away: no pay for that
   bareBody(e);   // STATUS: over at once, and his own paint back before a death scene copies it
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
   if((e.elite||e.rare)&&marks.has('brightSpoils'))markLooks.dim();   // TIDEMARKS: its gold lights need a calm drop behind them

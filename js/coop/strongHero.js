@@ -10,6 +10,11 @@ import { xpToNext } from '../scaling.js';
 
 const RARITY = { 1: 'common', 2: 'magic', 3: 'rare', 4: 'legendary' };
 
+// LAND: the plain test hero of an open land (COOP.lands): the right level, a weapon for it, every skill he can have
+export function landHero(h, land) {
+  h.lvl = land.level; h.next = xpToNext(land.level); h.eq.weapon = makeWeapon(Math.random, { rar: land.weapon, kinds: CLASSES[h.cls].weapons, level: land.level });
+  syncSkills(h); return h;
+}
 export function strongHero(h, who) {
   const S = COOP.strong, pick = S[who], slots = slotsFor(h), kinds = CLASSES[h.cls].weapons;
   h.lvl = S.level; h.next = xpToNext(S.level);

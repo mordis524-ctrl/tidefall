@@ -149,6 +149,7 @@ export function createQuests(o){
     rival=who?.id||null;                                                  // he fights as an enemy now: the person himself steps out of the picture
     try{won=o.fight?await o.fight({...f.spec,name,who:rival},f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
     if(rival){const b=bodies.get(rival);if(b)held.set(rival,[b.position.x,b.position.z]);}
+    if(won===true&&!f.then)o.did?.(f.quest,record(hero,f.quest)?.step,{type:'won',quest:f.quest,then:null},book.quests.get(f.quest)?.name);   // CO-OP: it counts for a friend on the same step
     fighting=false;rival=null;quest=f.quest;if(won===null){arrived=null;return;}take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
   }
 
@@ -225,6 +226,8 @@ export function createQuests(o){
     goal:()=>goal(tracked()),                                                // {at:[x,z], person} of the next step, or null
     where(id){return flat(book.people.get(id));},                             // [x,z] of a person right now
     openJournal(page){if(!talk.on)journal.open(page);},
+    get partner(){return talk.on&&with_?.name||'';},lend(id){rival=id;},             // CO-OP: whom he talks to · somebody's body goes to a fight the friend started
+    join(id,step,action){const r=record(hero,id);if(!r||r.out||r.step!==step||fighting||talk.on)return false;quest=id;take(act(book,hero,action,now()));return true;},   // CO-OP: the friend finished this step
     tell(list){take(list);},                                                  // CO-OP: events that came from the host
     update(dt){
       const p=player.position,busy=!!o.busy?.()||fighting;
@@ -235,7 +238,7 @@ export function createQuests(o){
       // he got to a place the step names
       for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||!Array.isArray(s.at)||busy||talk.on||waiting.length||calm>0)continue;
         const far=Math.hypot(p.x-s.at[0],p.z-s.at[1]),key=id+'/'+record(hero,id).step;if(far>(s.near||3)*1.4&&arrived===key)arrived=null;
-        if(far<=(s.near||3)&&arrived!==key){arrived=key;quest=id;take(act(book,hero,{type:'at',quest:id},now()));}}
+        if(far<=(s.near||3)&&arrived!==key){arrived=key;quest=id;if(!s.talk&&!s.fight)o.did?.(id,record(hero,id).step,{type:'at',quest:id},x.name);/* CO-OP */take(act(book,hero,{type:'at',quest:id},now()));}}
       people(dt);
       for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}

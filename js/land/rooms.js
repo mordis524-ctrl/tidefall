@@ -9,6 +9,7 @@ import { scene, sun, sunDir, hemi } from '../core.js';
 import { loadPiece, nearLamps, stairLight } from '../kit/stairwater.js';
 import { ROOM_LOOKS } from '../data/redmoonLook.js';
 import { grayRoom } from '../dungeons/grayRoom.js';
+import { coop } from '../coop/state.js'; import { notYet } from './together.js';   // CO-OP
 import { ROOMS as CHECKROOM } from '../data/dungeons/checkroom.js';
 
 const NEAR = 2.1, FETCH = 26;
@@ -55,6 +56,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   const pause = s => new Promise(ok => setTimeout(ok, s * 1000));
   async function go(id, { quick = false, at = null, sound = 'door' } = {}) {
     if (moving) return false; const to = id ? rooms.get(id) : null, from = here; if (id && !to || to === from) return false;
+    if (coop.on && to && (id === 'tower' || to.dungeon)) { env.toast(notYet[id === 'tower' ? 'tower' : 'dungeon']); ask(null); wait = 2.5; return false; }   // CO-OP: not for two yet
     moving = true; ask(null); G.moving = G.held = false; st.target = null; st.invuln = Math.max(st.invuln || 0, 1.5);
     try {
       if (!quick) { shade.classList.add('on'); sound && env.sfx?.(sound); await Promise.all([pause(.34), to && fetchRoom(to)]); } else if (to) await fetchRoom(to);

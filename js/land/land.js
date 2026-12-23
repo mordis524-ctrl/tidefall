@@ -29,6 +29,7 @@ import { createHouse } from '../games/house.js';
 import { createSnail } from '../games/snail.js';
 import { createRooms } from './rooms.js';
 import { createCorner } from '../battles/corner.js';   // PET BATTLES
+import { coop } from '../coop/state.js'; import { createTogether } from './together.js';   // CO-OP: what two players share here
 import { createStory } from './story.js';   // QUESTS: people, stories, the first film
 
 const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
@@ -103,7 +104,7 @@ export function createLand(env) {
     const S = ZONE.size, art = document.createElement('canvas'); art.width = art.height = 960; const g = art.getContext('2d'), k = 960 / (S * 2);
     g.beginPath(); (land.coast || land.outline).forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + S) * k, (z + S) * k)); g.closePath(); g.save(); g.clip();
     g.drawImage(overview, (x0 + S) * k, (z0 + S) * k, (x1 - x0) * k, (z1 - z0) * k); g.restore(); env.atlas.art = art;
-    env.atlas.vale = { location: () => rooms?.here ? rooms.here.door : [player.position.x, player.position.z], survey: (hero, log) => (land.spots || []).filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: s.color || '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
+    env.atlas.vale = { location: () => rooms?.here ? rooms.here.door : [player.position.x, player.position.z], survey: (hero, log) => (land.spots || []).filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: s.color || '#ffda81', small: s.small })).concat(together?.pins() || []), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
   const regionAt = ZONE.land.regionAt, views = createViews({ player, st, enemies, scene, land, lift, toast });
@@ -116,7 +117,8 @@ export function createLand(env) {
   const camps = createCamps(env, land, H, regionAt), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
   const tower = story && rooms?.room('tower') ? createTower({ env, rooms, hands, story, lift }) : null;   // the Tower Nobody Finished (js/tower/)
   const petCorner = story ? createCorner({ env, story, renderer, scene, player, sky: () => sky }) : null; if (story) story.pets = petCorner;   // PET BATTLES: a mat on the quay
-  const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) }) : null;
+  const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) || !!together?.quiet(id) }) : null;
+  const together = coop.on ? createTogether({ player, camps, story, rooms, regionAt }) : null; if (story) story.together = together;
   const changes = story && dress && land.changes ? createChanges({ land, H, dress, rooms, knows: story.knows, blocksOf, onWalk: () => story.ways.forget() }) : null;
   let lampWait = 0; const gaze = new THREE.Vector3(); const lampSpots = dressed ? land.lights.filter(l => l.r > 1.5).map(l => ({ of: l.of, x: l.x, z: l.z, r: l.r, y: (l.of.y ?? H.groundAt(l.of.x, l.of.z)) + (l.of.up || 0) + l.y })) : [];
   let last = performance.now(), region = null, soon = 0;
@@ -125,7 +127,7 @@ export function createLand(env) {
   const live = {
     sky, bay, rope, moon, dress, extras, rooms, house, giants, checkroom, tower, carry: hands, hands: (k, at) => hands.key(k, at), pace: () => hands.pace(), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!tower?.fall() || !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
-      camps.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); if (!rooms?.here) petCorner?.update(dt, camera);
+      camps.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here || coop.on) giants?.update(dt); together?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); if (!rooms?.here) petCorner?.update(dt, camera);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);

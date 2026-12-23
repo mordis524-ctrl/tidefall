@@ -32,7 +32,7 @@ export function createDownLook({ scene, glowTex, groundY, colors }) {
   root.add(pool, fill, beam);
   let t = 0;
   return {
-    show(on) { root.visible = on; t = 0; fill.visible = false; },
+    root, show(on) { root.visible = on; t = 0; fill.visible = false; },
     progress(k) { fill.visible = k > 0; fill.material.uniforms.k.value = k; },
     update(dt, x, z) {
       if (!root.visible) return; t += dt; const y = groundY(x, z), up = Math.min(1, t * 2);
@@ -73,7 +73,7 @@ export function createFriendView({ scene, glowTex, groundY, colors }) {
     show(on) { root.visible = head.visible = on; if (!on) down.show(false); },
     // f = the friend ({ name, x, y, z, rot, walk, spin, swing, dodge, dead, hp, max, speed, raising })
     update(f, dt) {
-      t += dt; root.position.set(f.x, f.y, f.z);
+      t += dt; root.position.set(f.x, f.y, f.z); root.userData.under = head.userData.under = down.root.userData.under = f.under;   // LAND: under a bridge or on it (js/land/lift.js)
       if (f.dead !== this.dead) { this.dead = f.dead; down.show(!!f.dead); model.paused = !!f.dead; }
       if (f.dead) { root.rotation.set(...LYING.turn); root.position.y = groundY(f.x, f.z) + .22; down.progress(f.raising || 0); down.update(dt, f.x + LYING.x, f.z + LYING.z); }
       else root.rotation.set(f.dodge ? .5 : 0, f.rot, 0);
@@ -81,7 +81,7 @@ export function createFriendView({ scene, glowTex, groundY, colors }) {
       model.update(dt, { walking: f.walk && !f.dead, speed: f.speed, swing: f.swing, spin: f.spin && !f.dead ? .2 : 0 });
       head.position.set(f.dead ? f.x + LYING.x : f.x, (f.dead ? groundY(f.x, f.z) + 2.5 : f.y + 2.35), f.dead ? f.z + LYING.z : f.z);
       back.visible = front.visible = !f.dead; front.scale.x = Math.max(.001, 1.2 * Math.max(0, f.hp / f.max));
-      if (f.dead) write(f.name + ' is down', f.raising ? 'Hold still…' : 'Click to raise', COOP.tagDown); else write(f.name, f.menu ? 'in a menu' : '', COOP.tag);
+      if (f.dead) write(f.name + ' is down', f.raising ? 'Hold still…' : 'Click to raise', COOP.tagDown); else write(f.name, f.doing/* LAND: talking to somebody */ || (f.menu ? 'in a menu' : ''), COOP.tag);
     },
   };
 }

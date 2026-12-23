@@ -1,9 +1,17 @@
 // CO-OP TEST: every number, color and line of text for two players (rules in js/coop/ and js/game/coop*.js).
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
-  build: 8,                 // both players must have the same number: raise it when messages or numbers here change
+  build: 9,                 // both players must have the same number: raise it when messages or numbers here change
   zone: 'drownedKeep',
   cls: 'warrior', level: 1, potions: 3,
+  // LAND: a land of its own (?coop&zone=redmoon; only where js/land/gate.js lets both players in). Everything two players share there: js/land/together.js
+  lands: {
+    redmoon: { level: 20, potions: 5, weapon: 'rare', title: 'the Redmoon Coast', sub: 'Two Warriors on the Redmoon Coast. This is a test: these heroes are not saved.',
+      share: 45,      // m: farther away than this, a kill or a cleared camp pays only the one who did it
+      story: 28,      // m: this near, a step you finish with your hands counts for a friend on the same step
+      duel: 30,       // m: this near, you both fight a story fight
+      wipe: 'You both wake up on the quay in a moment.' },
+  },
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart
 
   // ---------- test heroes with every upgrade (?coop&strong), to look at each other's effects ----------
@@ -36,6 +44,7 @@ export const COOP = {
     drownedKeep: { pool: '#0e6f86', ring: '#7fe9e2', soul: '#bff4ff', core: '#ffffff' },
     iceCaverns: { pool: '#3a6fb8', ring: '#d6f1ff', soul: '#cfe6ff', core: '#ffffff' },
     emberDepths: { pool: '#7a2412', ring: '#ffb04a', soul: '#ffd9a0', core: '#fff6e0' },
+    redmoon: { pool: '#7a1f4a', ring: '#ff9ac0', soul: '#ffd9c0', core: '#fff6ea' },   // LAND:
   },
   tag: '#bfe9ff', tagDown: '#ffb3a8',
 };
