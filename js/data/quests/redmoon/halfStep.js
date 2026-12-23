@@ -8,7 +8,7 @@ export const QUEST={
   needs:{quest:['redmoon.steps','done']},
   steps:{
     start:{note:'The man who counts the Steps looks like he needs to sit down.',at:'ambrose',talk:'half.meet',next:'look'},
-    look:{note:'One of the steps on the street below Ambrose is new. Every step in Stairwater has been wet for a hundred years.',at:AT.lowerSteps,talk:'half.wet',next:'warm'},
+    look:{note:'One of the steps around here is new. Every step in Stairwater has been wet for a hundred years.',at:AT.lowerSteps,talk:'half.wet',next:'warm'},
     warm:{note:'Find the step that isn’t like the others.',at:AT.warmStep,guide:false,talk:'half.warm',next:'tell'},
     tell:{note:'Ambrose is waiting for a number.',at:'ambrose',talk:'half.tell',
       next:[{when:{picked:['redmoon.halfStep','thirteen']},to:'thirteen'},{when:{picked:['redmoon.halfStep','twelve']},to:'twelve'},{to:'met'}]}
