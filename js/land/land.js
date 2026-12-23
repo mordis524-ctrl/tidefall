@@ -1,7 +1,7 @@
 // A land with real heights, as the game loop sees it: the same calls js/bellwake/vale.js answers (G.vale).
 // The land itself is data (js/data/land/<id>.js). Rules: heights.js. Raising everything while a frame is drawn: lift.js.
 import * as THREE from 'three';
-import { renderer, sunDir, sky as oldSky } from '../core.js';
+import { renderer, sunDir, isTouch, sky as oldSky } from '../core.js';
 import { ZONE } from '../world.js';
 import { createLift } from './lift.js';
 import { distances } from './heights.js';
@@ -12,6 +12,10 @@ import { createSky, moonRope } from './sky.js';
 import { createBay } from './bay.js';
 import { createViews } from './views.js';
 import { createCamps } from './camps.js';
+import { createDress } from './dress.js';
+import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
+import { createExtras } from './extras.js';
+import { createCover } from './cover.js';
 
 const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
 const FAR_PX = 2.4;                          // the one picture of the whole land that far squares wear
@@ -21,6 +25,7 @@ const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.
 export function createLand(env) {
   const { scene, player, camera, st, enemies, toast, banner } = env, { land, H, me } = ZONE.land;
   const params = new URLSearchParams(location.search), [x0, z0, x1, z1] = land.bounds, clock = { value: 0 };
+  const dressed = !!land.dress && !params.has('gray');            // ?gray = the plain blocks
   if (land.moon) sunDir.set(...land.moon).normalize();
   const lift = createLift({ renderer, scene, heights: H, player, st }); me.hero = lift.hero;
   const root = new THREE.Group(); root.name = 'land'; lift.addLand(root);
@@ -28,20 +33,22 @@ export function createLand(env) {
   // ---- the shapes: every square of the land is always there, wearing the far picture until its own is painted ----
   const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false));
   const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
-  const paint = groundPaint(land), farPaint = paint(wide), walls = wallPaint(), tiles = new Map();
-  for (const t of mark('shapes', () => buildLand(land, H))) {
+  const paint = groundPaint(land, dressed ? { WET, nightUniforms } : null), farPaint = paint(wide), walls = wallPaint(dressed ? nightUniforms : null), tiles = new Map();
+  for (const t of mark('shapes', () => buildLand(land, H, dressed))) {
     const group = new THREE.Group(); let top = null;
     if (t.top) { top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = true; group.add(top); }
     if (t.wall) { const w = new THREE.Mesh(t.wall, walls); w.castShadow = w.receiveShadow = true; group.add(w); }
     group.traverse(o => { o.userData.painted = true; o.matrixAutoUpdate = false; });
     root.add(group); tiles.set(t.key, { ...t, group, top, near: null, asked: false });
   }
+  const dress = dressed ? createDress({ land, H, root, renderer, small: isTouch }) : null, extras = dressed ? createExtras({ land, H, root, dress }) : null, cover = dressed ? createCover({ land, H, root }) : null;
   const bridges = H.bridges.map(b => {
+    if (dressed && b.piece) return { ...b, soft: { get value() { return dress.soft.value.x; }, set value(v) { dress.soft.value.x = v; } }, mesh: null };
     const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m);
     return { ...b, soft, mesh: m };
   });
-  const town = land.plots?.length ? grayTown(land, H) : new THREE.Group(); root.add(town);
-  if (land.stuff !== false) root.add(mark('stuff', () => stuff(land, H, TILE)));
+  const town = land.plots?.length && !dressed ? grayTown(land, H) : new THREE.Group(); root.add(town);
+  if (land.stuff !== false) root.add(mark('stuff', () => stuff(land, H, TILE, dressed ? ['rock'] : null)));
   let sky = null, bay = null, rope = null;
   if (land.sky) { sky = mark('sky', () => createSky(renderer, land.sky)); sky.root.userData.tfSky = true; scene.add(sky.root); oldSky.visible = false; if (land.bellTop) { rope = moonRope(land.sky, sky, new THREE.Vector3(...land.bellTop)); root.add(rope.root); } }
   if (land.bay) {                                                       // the bay wants to know how far out from the beach every spot is
@@ -54,10 +61,10 @@ export function createLand(env) {
     try {
       worker = new Worker(new URL('./paintWorker.js', import.meta.url), { type: 'module' });
       worker.onerror = () => { worker = null; busy = 0; for (const t of tiles.values()) t.asked = !!t.near; };
-      worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) dress(t, data.image); else data.image.close(); };
+      worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) wear(t, data.image); else data.image.close(); };
     } catch { worker = null; }
   }
-  function dress(t, picture) {
+  function wear(t, picture) {
     const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2;
     map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 4;
     renderer.initTexture(map); t.near = paint(map); t.top.material = t.near;
@@ -70,10 +77,10 @@ export function createLand(env) {
     for (const t of want) {
       if (t.asked) continue;
       if (worker) { if (busy > 1) break; t.asked = true; busy++; worker.postMessage({ land: land.id, key: t.key, x: t.x, z: t.z, size: TILE, px: PX, rim: RIM }); }
-      else { t.asked = true; const cv = paintGround(land, t.x, t.z, TILE, TILE, PX, RIM); dress(t, cv); break; }
+      else { t.asked = true; const cv = paintGround(land, t.x, t.z, TILE, TILE, PX, RIM); wear(t, cv); break; }
     }
   }
-  const covered = () => { const { x, z } = player.position; for (const t of tiles.values()) if (t.top && !t.near && gap(t, x, z - 5) < 14) return false; return true; };
+  const covered = () => { if (dress && !dress.state.ready && !dress.state.failed) return false; const { x, z } = player.position; for (const t of tiles.values()) if (t.top && !t.near && gap(t, x, z - 5) < 14) return false; return true; };
 
   // ---- the map window gets the same painting ----
   if (env.atlas) {
@@ -85,10 +92,11 @@ export function createLand(env) {
 
   const regionAt = ZONE.land.regionAt, views = createViews({ player, st, enemies, scene, land, lift, toast });
   const camps = createCamps(env, land, H, regionAt);
+  let lampWait = 0; const gaze = new THREE.Vector3(); const lampSpots = dressed ? land.lights.filter(l => l.r > 1.5).map(l => ({ x: l.x, z: l.z, r: l.r, y: (l.of.y ?? H.groundAt(l.of.x, l.of.z)) + (l.of.up || 0) + l.y })) : [];
   let last = performance.now(), region = null, soon = 0;
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
-    sky, bay, rope, ropePull: 0, people: [], lift, H, look: views.look, land, camps, covered, root, town, bridges,
+    sky, bay, rope, dress, extras, ropePull: 0, people: [], lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
       camps.update(dt);
       const r = regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
@@ -98,7 +106,8 @@ export function createLand(env) {
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
-      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); views.frame(cam); sky?.update(clock.value, cam); rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
+      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); if (dress) { dress.update(dt, player.position); extras.update(dt, clock.value, player.position); cover.update(player.position); openNear.value = 1 - views.far; lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots, player.position.x, player.position.z); } } views.frame(cam); if (sky) { cam.getWorldDirection(gaze); sky.root.visible = Math.asin(gaze.y) + cam.fov * .0088 > -.16; sky.update(clock.value, cam); }      // looking down at the hero, nobody sees it rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
+      if (dress) { const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far ? 1 : 0) - v.y)); }      // under the gate and just behind it
       for (const b of bridges) {
         const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2;
         const hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && (lift.hero.bridge?.id === b.id || (player.position.z < Math.max(b.a[1], b.b[1]) && Math.abs(p.off) < 17));

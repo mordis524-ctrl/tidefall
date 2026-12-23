@@ -96,7 +96,7 @@ export function bakeHeights(land) {
   // inside the band: how deep, so a push always points out the short way
   // ---- 3. everything else nobody walks through: houses, posts, water, the edge of the land ----
   const lower = (k, v) => { if (v < clear[k]) clear[k] = v; };
-  for (const p of [...(land.plots || []), ...(land.solids || [])]) {
+  for (const p of [...(land.plots || []).flatMap(p => p.blocks || [p]), ...(land.solids || [])]) {
     if (p.open) continue;                                   // a plot you can walk under or over (stalls on posts, arcades)
     const r = 3, half = p.r || Math.hypot(p.w, p.d) / 2;
     each([p.x - half - r, p.z - half - r, p.x + half + r, p.z + half + r], (x, z, k) => lower(k, (p.r ? Math.hypot(x - p.x, z - p.z) - p.r : boxDist(x, z, p)) - .1));

@@ -112,6 +112,7 @@ const WET = `
     outgoingLight = outgoingLight * (1. - .3 * pud * kitWet) + kitWet * max(N.y, 0.) * film * shine + kitLampColor * diffuseColor.rgb * vColor.a; }`;
 
 const load = id => { if (!files.has(id)) files.set(id, Promise.all([loader.loadAsync(DIR + id + '.glb'), fetch(DIR + id + '.json').then(r => r.json())])); return files.get(id); };
+export const loadModel = load;   // LAND: [gltf, info] as they come, for the batched land (js/land/dress.js)
 /** colors: { stone, roof, cloth, shutter, flower } each a palette name from the piece's JSON or a '#hex' (flower: three hexes, dark to light). */
 export async function loadPiece(id, colors = {}) {
   const [gltf, info] = await load(id), pick = {};

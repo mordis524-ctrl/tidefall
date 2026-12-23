@@ -26,7 +26,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   });
   if (fine) cells(.62, (i, j, a, b) => {
     const u = a + roll(i, j, 11) * .62, v = b + roll(i, j, 12) * .62, p = kind(u, v), k = roll(i, j, 13);
-    if (k < .5) { g.globalAlpha = .55; oval(u, v, .035, .13, p[k < .2 ? 1 : 2], roll(i, j, 14) - .5); }
+    if (k < .62) { g.globalAlpha = .6; oval(u, v, .05, .17, p[k < .24 ? 1 : k < .5 ? 2 : 3], roll(i, j, 14) - .5); }
     else if (k > .985) { g.globalAlpha = .95; for (let q = 0; q < 4; q++) oval(u + roll(i, j, 20 + q) * .5, v + roll(i, j, 30 + q) * .4, .07, .06, p[4]); }
   });
   g.globalAlpha = 1;
@@ -66,12 +66,15 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     g.restore();
   }
   g.globalAlpha = 1;
-  g.globalCompositeOperation = 'soft-light';
-  for (const l of land.lamps || []) {
-    const r = l[2] || 5; if (!near([l[0] - r, l[1] - r, l[0] + r, l[1] + r])) continue;
-    const f = g.createRadialGradient(l[0], l[1], 0, l[0], l[1], r), c = l[3] || land.lampColor; f.addColorStop(0, c); f.addColorStop(.35, c + 'aa'); f.addColorStop(1, c + '00');
-    g.fillStyle = f; for (let q = 0; q < 2; q++) g.fillRect(l[0] - r, l[1] - r, r * 2, r * 2);
+  // lantern light: warm in the middle, gone after a few steps. First it lifts the stones' own color, then it lays a little gold on top
+  for (const [how, k] of [['color-dodge', .34], ['soft-light', .8], ['lighter', .07]]) {
+    g.globalCompositeOperation = how; g.globalAlpha = k;
+    for (const l of land.lamps || []) {
+      const r = l[2] || 5; if (!near([l[0] - r, l[1] - r, l[0] + r, l[1] + r])) continue;
+      const f = g.createRadialGradient(l[0], l[1], 0, l[0], l[1], r), c = /^#..[4-9]/.test(l[3]) || !l[3] ? land.lampColor : l[3]; f.addColorStop(0, c); f.addColorStop(.3, c + '99'); f.addColorStop(.65, c + '2c'); f.addColorStop(1, c + '00'); g.fillStyle = f; g.fillRect(l[0] - r, l[1] - r, r * 2, r * 2);
+    }
   }
+  g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   return cv;
 
@@ -82,7 +85,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
       g.globalAlpha = 1;
       for (let i = 1; i < r.pts.length; i++) {                                      // a worn, uneven edge: overlapping blots, some of grass
         const [a, b] = r.pts[i - 1], [c, d] = r.pts[i], l = Math.hypot(c - a, d - b);
-        for (let q = 0; q < l * 2.2; q++) { const t = roll(i, q, 31), e = q % 2 ? 1 : -1, o = e * r.w * (.36 + .16 * roll(i, q, 32)), u = a + (c - a) * t - (d - b) / l * o, v = b + (d - b) * t + (c - a) / l * o; if (u < X0 - 1 || u > X1 + 1 || v < Z0 - 1 || v > Z1 + 1) continue; g.globalAlpha = .75; oval(u, v, .5 + .7 * roll(i, q, 33), .3 + .35 * roll(i, q, 34), q % 5 ? s.tones[q % s.tones.length] : kind(u, v)[1 + q % 3], roll(i, q, 35) * 1.2 - .6); }
+        for (let q = 0; q < l * 4; q++) { const t = roll(i, q, 31), e = q % 2 ? 1 : -1, o = e * r.w * (.36 + .16 * roll(i, q, 32)), u = a + (c - a) * t - (d - b) / l * o, v = b + (d - b) * t + (c - a) / l * o; if (u < X0 - 1 || u > X1 + 1 || v < Z0 - 1 || v > Z1 + 1) continue; g.globalAlpha = .4; oval(u, v, .22 + .42 * roll(i, q, 33), .14 + .2 * roll(i, q, 34), q % 3 ? s.base : kind(u, v)[1 + q % 3], roll(i, q, 35) * 1.2 - .6); }
       }
       g.globalAlpha = 1;
       if (fine) for (let i = 1; i < r.pts.length; i++) {
@@ -120,13 +123,17 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
       for (let q = Math.floor(Math.max(b[1], Z0) / row); q * row < Math.min(b[3], Z1); q++) { const off = roll(q, 3, 3) * wide; for (let k = Math.floor((Math.max(b[0], X0) - off) / wide) - 1; k * wide + off < Math.min(b[2], X1); k++) stone(k * wide + off, q * row, wide, row, s, q, k); }
       cells(5, (i, j, a, c) => { g.globalAlpha = .16; oval(a + roll(i, j, 1) * 5, c + roll(i, j, 2) * 5, 2 + 3 * roll(i, j, 3), 1 + 1.6 * roll(i, j, 4), s.stain[(roll(i, j, 5) * s.stain.length) | 0]); }, b);
     } else if (s.style === 'checks') {
-      const e = s.size || 2; cells(e, (i, j, a, c) => { const u = (i + j) & 1; g.fillStyle = s.tones[u * 2 + (roll(i, j, 1) < .5 ? 0 : 1)]; g.fillRect(a + .03, c + .03, e - .06, e - .06); if (fine) { g.globalAlpha = .16; oval(a + roll(i, j, 2) * e, c + roll(i, j, 3) * e, .6, .25, s.light); g.globalAlpha = 1; } }, b);
+      const e = s.size || 2; cells(e, (i, j, a, c) => { const u = (i + j) & 1; g.fillStyle = s.tones[u * 2 + (roll(i, j, 1) < .5 ? 0 : 1)]; g.fillRect(a + .03, c + .03, e - .06, e - .06); if (fine) {                 // every field is four slabs around a small dark lozenge, worn by a hundred years of feet
+          g.globalAlpha = .5; g.strokeStyle = s.base; g.lineWidth = .05; g.beginPath(); g.moveTo(a + e / 2, c); g.lineTo(a + e / 2, c + e); g.moveTo(a, c + e / 2); g.lineTo(a + e, c + e / 2); g.stroke();
+          for (let q = 0; q < 4; q++) { g.globalAlpha = .18 * roll(i, j, 10 + q); g.fillStyle = q % 2 ? s.light : land.shade; g.fillRect(a + (q & 1) * e / 2 + .05, c + (q >> 1) * e / 2 + .05, e / 2 - .1, e / 2 - .1); }
+          g.globalAlpha = .9; for (const [w, col] of [[.3, s.base], [.2, s.tones[u ? 0 : 3]]]) { g.fillStyle = col; g.beginPath(); g.moveTo(a, c - w); g.lineTo(a + w, c); g.lineTo(a, c + w); g.lineTo(a - w, c); g.fill(); }
+          g.globalAlpha = .14; oval(a + roll(i, j, 2) * e, c + roll(i, j, 3) * e, .7, .25, s.light); g.globalAlpha = 1; } }, b);
     } else if (s.style === 'grass' || s.style === 'vines') {
       cells(.8, (i, j, a, c) => { g.globalAlpha = .3; const q = roll(i, j, 3) ** 2; oval(a + roll(i, j, 1), c + roll(i, j, 2), .2 + q * 1.4, .1 + q * .6, s.tones[(roll(i, j, 4) * s.tones.length) | 0], roll(i, j, 5) - .5); }, b); g.globalAlpha = 1;
       if (s.style === 'vines') for (let v = Math.ceil(b[1] / s.gap) * s.gap; v < b[3]; v += s.gap) {
         if (v < Z0 || v > Z1) continue; g.fillStyle = s.soil; g.globalAlpha = .8; g.fillRect(X0, v - .45, X1 - X0, .9); g.globalAlpha = 1;
         if (fine) for (let k = Math.floor(X0 / .4); k * .4 < X1; k++) oval(k * .4 + roll(k, v, 1) * .4, v - .3 + roll(k, v, 2) * .6, .09, .06, s.tones[0]);
-      } else if (fine) cells(1.7, (i, j, a, c) => { if (roll(i, j, 21) > .42) return; const col = land.blooms[(roll(i >> 2, j >> 2, 22) * land.blooms.length) | 0]; for (let q = 0; q < 6; q++) { g.globalAlpha = .95; oval(a + roll(i, j, 30 + q) * 1.2, c + roll(i, j, 40 + q) * .9, .085, .07, col); } }, b);
+      } else if (fine) cells(1.7, (i, j, a, c) => { if (roll(i, j, 21) > .5) return; const col = land.blooms[(roll(i >> 2, j >> 2, 22) * land.blooms.length) | 0]; for (let q = 0; q < 9; q++) { const u = a + roll(i, j, 30 + q) * 1.3, v = c + roll(i, j, 40 + q) * 1; g.globalAlpha = .5; oval(u + .03, v + .05, .11, .08, land.shade); g.globalAlpha = .97; oval(u, v, .1, .08, col); oval(u - .02, v - .02, .035, .03, '#fff3c8'); } }, b);
     }
     g.globalAlpha = 1;
     // a pale curb along the rim
@@ -136,7 +143,10 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     const c = m.colors; g.save(); g.translate(m.x, m.z); oval(0, 0, m.r, m.r, c[0]);
     for (const [k, w0, q] of [[.93, .1, 1], [.8, .22, 2], [.5, .08, 1], [.24, .14, 2]]) { g.beginPath(); g.arc(0, 0, m.r * k, 0, 6.2832); g.lineWidth = m.r * w0; g.strokeStyle = c[q]; g.stroke(); }
     const n = m.points || 12; for (let i = 0; i < n; i++) { g.rotate(6.2832 / n); g.fillStyle = c[i % 2 ? 1 : 3]; g.beginPath(); g.moveTo(0, -m.r * (i % 2 ? .62 : .78)); g.lineTo(m.r * .08, -m.r * .3); g.lineTo(-m.r * .08, -m.r * .3); g.fill(); }
-    oval(0, 0, m.r * .17, m.r * .17, c[3]); g.restore();
+    oval(0, 0, m.r * .17, m.r * .17, c[3]);
+    // it is laid from cut stones: joints around and across, every stone a little lighter or darker
+    if (fine) for (const [a, b, k] of [[.17, .31, 8], [.31, .5, 14], [.5, .69, 20], [.69, .88, 28], [.88, 1, 36]]) for (let i = 0; i < k; i++) { const u = i / k * 6.2832, v = (i + 1) / k * 6.2832, t = roll(i, k, m.x + 40); g.beginPath(); g.arc(0, 0, m.r * b, u, v); g.arc(0, 0, m.r * a, v, u, true); g.closePath(); g.globalAlpha = Math.abs(t - .5) * .34; g.fillStyle = t > .5 ? c[2] : land.shade; g.fill(); g.globalAlpha = .5; g.lineWidth = .045; g.strokeStyle = land.shade; g.stroke(); }
+    g.globalAlpha = 1; g.restore();
   }
 }
 export { inPoly, polyDist, onWay };

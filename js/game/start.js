@@ -114,5 +114,5 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){
-    if(G.vale&&!G.vale.covered()&&performance.now()-t0<10000){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
+    if(G.vale&&!G.vale.covered()&&performance.now()-t0<(ZONE.land?30000:10000)/* LAND: a whole city to load */){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
     if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>(G.warm?10000:WAIT+1000)){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}
