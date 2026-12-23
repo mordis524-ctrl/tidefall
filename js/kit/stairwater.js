@@ -123,6 +123,7 @@ export async function loadPiece(id, colors = {}) {
       o.material = make(o.material, pick); const n = o.material.name;
       o.userData.part = PARTS[n] || n;
       o.castShadow = n !== 'glow' && n !== 'leaf'; o.receiveShadow = !(n in PARTS) || n === 'cloth';
+      for (let q = o; q && info.noShadow; q = q.parent) if (info.noShadow.includes(q.name)) o.castShadow = false;   // rooms: the tall north wall must not darken its own floor
     });
     g.name = id; return g;
   } };
