@@ -6,6 +6,7 @@ import {seen} from './looks.js';
 import {createPaths} from './paths.js';
 import {createPeople,posed} from './people.js';
 import {createDuels} from './duels.js';
+import {HITCH,HITCH_COURT} from '../data/land/hitch.js';
 import {createFilm} from './film.js';
 import {createQuests} from '../quests/world.js';
 import {addLeaves} from '../games/chance.js';
@@ -48,14 +49,33 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   // ---- nobody walks through people ----
   const bumps=new Map();
-  function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man;c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;}}
+  function bump(){for(const m of folk.list){let c=bumps.get(m);if(!c){bumps.set(m,c={x:0,z:9999,r:.34});env.circles.push(c);}const on=m.root.visible&&m.mdl&&!m.on&&m.id!==duels.man&&!m.root.userData.along;/* who walks along never pins him against a wall */c.x=on?m.root.position.x:0;c.z=on?m.root.position.z:9999;}}
+
+  // The door between two places: [x,z] on a's side, null = no door between, false = the rooms of a dungeon, which show the way themselves.
+  function between(a,b){
+    const s=rooms?.spaces;if(!s)return null;const g=s.at(...b),h=s.at(...a);if(g?.id===h?.id)return null;
+    if(h?.dungeon)return h.door&&!g?.dungeon?rooms.room(h.id).inner:false;
+    return h?rooms.room(h.id).inner:rooms.room(g.id).door||rooms.room('check.counter').door;
+  }
+  // The Hitch needs the whole court: whoever stands in it steps back to the edge until he lies still.
+  const aside=new Map(),EDGE=HITCH.radius+.6;
+  function apart(id,to,from){
+    if(!duels.boss||!duels.on){aside.clear();return null;}const [cx,cz]=HITCH_COURT.at,far=p=>Math.hypot(p[0]-cx,p[1]-cz);
+    if(aside.has(id))return aside.get(id);if(far(to)>EDGE&&far(from)>EDGE)return null;
+    const p=far(from)<EDGE?from:to,a=Math.atan2(p[0]-cx,p[1]-cz);let spot=null;
+    for(let i=0;i<40&&!spot;i++){const w=a+(i%2?1:-1)*Math.ceil(i/2)*.16,x=cx+Math.sin(w)*(EDGE+.6),z=cz+Math.cos(w)*(EDGE+.6);if(H.walk(x,z)&&H.clearAt(x,z)>.35&&![...aside.values()].some(q=>q&&Math.hypot(q[0]-x,q[1]-z)<1.1))spot=[x,z];}
+    aside.set(id,spot);return spot;
+  }
+  // What a scene does to the world while it is told.
+  let telling='';
+  function tell(){const s=quests.talk.state?.scene||'';if(s===telling)return;telling=s;if(s==='when.loop.open')duels.boss?.undo?.();if(s==='when.boats.dawn')env.game.G.vale.moon?.sunrise?.();}
 
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
-      save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
-      clear,within,through:(a,b)=>{const s=rooms?.spaces;if(!s)return null;const g=s.at(...b),h=s.at(...a);return g?.id===h?.id?null:h?rooms.room(h.id).inner:rooms.room(g.id).door||rooms.room('check.counter').door;},fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
+      save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
+      clear,within,apart,through:between,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
       give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);if(r.xp&&hero.fairChance?.met)addLeaves(hero,60);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
@@ -86,7 +106,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;
       if(film&&waits&&!document.getElementById('load')){waits=false;film.start();}                  // not under the loading screen
       film?.update(dt);ways.update();
-      if(quests.talking){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;}
+      tell();if(quests.talking){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;}
       if(!film&&!views.far){quests.camera(cam);const f=quests.focus;if(f)seen.value.set(f.x,f.y-1.2,f.z);}cam.updateMatrixWorld();
       quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
