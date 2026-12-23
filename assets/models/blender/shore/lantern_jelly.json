@@ -12,5 +12,6 @@
       "seconds": 3,
       "loop": false
     }
-  }
+  },
+  "float": 0.9
 }

@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-22 (night) - Claude (Opus 5.6): ChatGPT's shore kit reviewed and merged (files only, nothing placed)
+- **Reviewed `chat/shore-kit`:** clean, only new files, no game code, nothing paid, no page errors. Checked all 14 beside the Warrior, then in the Drowned Keep's real sea with the game's own light and post.
+- **My scores:** Star Manta 9.4, Wendell's ferry 9.3, dock lantern 9.3, giant shell 9.3, dock end 9.2, serpent hatchling 9.2, dock straight 9, dock corner 9, tide crate 9, upturned boat 9. Under 9: net rack 8.8 (thin cords), driftwood arch 8.8 (charms hidden from above), garden turtle 8.8 (its blossom tree reads as lumps, not the blossom tree standard), lantern jelly 8.6 (the game camera sees only the bell).
+- **Water comes through the ferry's deck** at the kit's origin height: in `sail` the deck dips to 0.02 m under the waterline, and the Keep's waves add up to 0.21 m (js/game/scenery.js). Fix when placing it: follow the wave height at the boat AND add `float` from its JSON (0.12 m). Seen dry at 0.12 on a still sea; the wave following is not built yet.
+- **`float` (metres above the water) added** to three JSONs: ferry 0.12, manta 0.5 (its wings vanish under the 86% solid water on each downstroke; better, not fully cured), jelly 0.9.
+- **Before wiring the dock:** both long sides of `dock_straight` have rope rails, so there is no open side to board from. Board from the corner's or a straight's open end, or make a straight with one rail. The boat deck is 0.39 m lower than the dock.
+- The ferry's idle clip is `idle_bob`, not `idle`.
+- **Not checked:** real frame rate, boarding, collision.
+- **Next (owner decides first):** town with paths, or town as an island with the ferryman. The dock and ferry wait for that.
+
 ## 2026-12-22 (evening) - Claude (Opus 5.6) with four helpers: last ten weapons, ice floor, gate tops, 3D reward cards, menu samples
 - **Ten weapons in Blender** (every droppable weapon now has a Blender model): Morningstar 9.3, Battle Axe 9.3, Shortbow 9.2, Recurve Bow 9.2, Owl Totem 9.1, Claymore 9.1, Runeblade 9.1, Longbow 9, Hand Axe 9, Seed Totem 9. Rows in `NEW_ARMS`, switches in `NEW`, `&old=<id>`. A row can carry `hold` and `hand` (its own place in the hand; bows, axes and totems use it, so the Grip Editor's TYPE edits no longer move them: use per-item edits). Scripts tools/atelier/*.py run with `python3` and bpy 5.3.1.
 - **Ice Caverns floor (9) and gate tops** (ice 9.2, Keep 9.1, Ember 9): see AGENTS.md. Draw calls the same or lower. Ice zones saved in the Creator keep the old floor.
