@@ -10,6 +10,7 @@ import { toonOf } from '../core.js';
 import { herd, merged } from './oneMesh.js';
 import { NOISE } from '../fx/lookKit.js';
 import { UNFIN_LOOK as LOOK } from '../data/unfinished.js';
+import { FLOOR } from '../fx/unfinishedFx.js';
 
 export const TILE = 1.55;   // one side of a tile
 const V = a => new THREE.Vector3(...a), M4 = (x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
@@ -24,7 +25,7 @@ function paintFloor(R) {
     g.save(); g.fillStyle = C.ink; hex(x + 3, y + 7, r); g.fill(); g.fillStyle = base; hex(x, y, r); g.fill(); g.clip();
     // light from above left, worn brighter toward the middle; blows of the hammer; scratches
     const l = g.createLinearGradient(x - s * .7, y - s, x + s * .6, y + s); l.addColorStop(0, C.light + 'aa'); l.addColorStop(.35, C.light + '22'); l.addColorStop(.7, C.ink + '11'); l.addColorStop(1, C.ink + 'aa'); g.fillStyle = l; g.fillRect(x - s, y - s, 2 * s, 2 * s);
-    for (let k = 0; k < 15; k++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * s * .74, q = s * (.05 + rnd() * .10), hx = x + Math.cos(a) * d, hy = y + Math.sin(a) * d; g.globalAlpha = .30; g.fillStyle = C.ink; g.beginPath(); g.ellipse(hx, hy, q, q * .82, rnd() * 3, 0, 7); g.fill(); g.globalAlpha = .34; g.strokeStyle = C.worn; g.lineWidth = 2; g.beginPath(); g.ellipse(hx + 1, hy + 2, q * .86, q * .7, 0, .3, 2.2); g.stroke(); }
+    for (let k = 0; k < 7; k++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * s * .74, q = s * (.05 + rnd() * .10), hx = x + Math.cos(a) * d, hy = y + Math.sin(a) * d; g.globalAlpha = .16; g.fillStyle = C.ink; g.beginPath(); g.ellipse(hx, hy, q, q * .82, rnd() * 3, 0, 7); g.fill(); g.globalAlpha = .26; g.strokeStyle = C.worn; g.lineWidth = 2; g.beginPath(); g.ellipse(hx + 1, hy + 2, q * .86, q * .7, 0, .3, 2.2); g.stroke(); }
     g.globalAlpha = .26; for (let k = 0; k < 4; k++) { const a = rnd() * 3.14, d = (rnd() - .5) * s, w = s * (.2 + rnd() * .5); g.strokeStyle = rnd() < .5 ? C.worn : C.ink; g.lineWidth = 1.5 + rnd() * 2; g.beginPath(); g.moveTo(x + d - Math.cos(a) * w, y + d * .6 - Math.sin(a) * w); g.lineTo(x + d + Math.cos(a) * w, y + d * .6 + Math.sin(a) * w); g.stroke(); }
     if (rnd() < .16) { g.globalAlpha = .8; g.strokeStyle = C.ink; g.lineWidth = 5; let a = rnd() * 6.28, qx = x + Math.cos(a) * s * .8, qy = y + Math.sin(a) * s * .8; g.beginPath(); g.moveTo(qx, qy); for (let k = 0; k < 5; k++) { a += 3.14 / 5 * (rnd() - .5); qx -= Math.cos(a) * s * .22; qy -= Math.sin(a) * s * .22; g.lineTo(qx, qy); } g.stroke(); }
     g.restore(); g.globalAlpha = 1; g.lineWidth = 5; g.strokeStyle = C.worn; g.globalAlpha = .55; g.beginPath(); for (let i2 = 2; i2 <= 5; i2++) { const a = i2 / 6 * 6.2832 + .5236; g[i2 === 2 ? 'moveTo' : 'lineTo'](x + Math.cos(a) * r * .965, y + Math.sin(a) * r * .965); } g.stroke(); g.globalAlpha = 1;
@@ -39,7 +40,7 @@ function paintFloor(R) {
 // ---------- a great anvil: 2.7 m from heel to horn, 1.45 m high, standing on a block of slag stone ----------
 function anvilShape() {
   const C = LOOK.steel, col = h => new THREE.Color(h), dark = col(C.dark), mid = col(C.mid), light = col(C.light), worn = col(C.worn), m = new THREE.Color();
-  const steel = (hot = 0) => (x, y, z) => { const n = Math.sin(x * 9.1 + z * 4.3) * Math.sin(z * 11.7 - y * 6.1) * .5 + .5; m.copy(dark).lerp(mid, Math.min(1, .25 + y * .55 + n * .22)); if (y > 1.38) m.lerp(worn, .62 + .3 * n); else if (y > 1.05) m.lerp(light, .35 + .3 * n); return m.toArray(); };
+  const steel = (hot = 0) => (x, y, z) => { const n = Math.sin(x * 9.1 + z * 4.3) * Math.sin(z * 11.7 - y * 6.1) * .5 + .5; m.copy(dark).lerp(mid, Math.min(1, .10 + y * .42 + n * .20)); if (y > 1.445) m.copy(mid).lerp(light, .12 + .35 * n); else if (y > 1.36) m.lerp(worn, .85); else if (y > 1.05) m.lerp(light, .10 + .22 * n); if (x > .84 && y < 1.36 && y > 1.0) m.lerp(light, Math.min(.8, (x - .84) * .7)); return m.toArray(); };   // worn bright along the rim of its face and at the point of the horn
   const side = new THREE.Shape([[-.72, 0], [.72, 0], [.72, .20], [.50, .30], [.34, .46], [.33, .74], [.52, .92], [.86, 1.02], [.86, 1.40], [-.98, 1.40], [-1.12, 1.30], [-1.12, 1.12], [-.62, 1.02], [-.40, .84], [-.34, .56], [-.46, .34], [-.72, .20]].map(p => new THREE.Vector2(...p)));
   const body = new THREE.ExtrudeGeometry(side, { depth: .62, bevelEnabled: true, bevelThickness: .09, bevelSize: .06, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -.31);
   // the horn: a cone that bends up a little
@@ -54,7 +55,7 @@ export function unfinishedProps({ scene, groundY, circles, burst, sfx, room, K }
   const spots = room(), anvils = [], F = spots.floor, cover = K.R.coverM; let floor = null, built = false, herdA = null, plate = null, y0 = 0, seam = 0, seamTo = 0, t = 0, cool = 0;
   const U = { ufT: { value: 0 }, ufSrc: { value: new THREE.Vector3() }, ufHeat: { value: 0 }, ufFront: { value: -9 }, ufSeam: { value: 0 }, ufAnvil: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, -1)) }, ufMid: { value: new THREE.Vector2(F.x, F.z) }, ufA: { value: V(LOOK.fire.low) }, ufB: { value: V(LOOK.fire.mid) }, ufC: { value: V(LOOK.fire.hot) } };
   function build() {
-    if (built) return; built = true; y0 = groundY(F.x, F.z);
+    if (built) return; built = true; y0 = groundY(F.x, F.z); FLOOR.at.value.set(F.x, y0, F.z); FLOOR.tile.value = TILE;
     const m = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', map: paintFloor(F.r), roughness: .9, emissive: '#6b62a8', emissiveIntensity: .10 })); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
     m.customProgramCacheKey = () => 'unfinfloor'; m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = 'varying vec3 ufP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n ufP=(modelMatrix*vec4(position,1.)).xyz;');
       sh.fragmentShader = `varying vec3 ufP; uniform float ufT,ufHeat,ufFront,ufSeam; uniform vec3 ufSrc,ufAnvil[6],ufA,ufB,ufC; uniform vec2 ufMid; ${NOISE}
@@ -63,17 +64,17 @@ export function unfinishedProps({ scene, groundY, circles, burst, sfx, room, K }
         { vec2 p=ufP.xz-ufMid; float sd=seamOf(p), r=length(p), br=n(p*1.7+vec2(0.,ufT*.25)), fine=n(p*5.3-ufT*.35);
           float inside=smoothstep(${(F.r - .75).toFixed(2)},${(F.r - 1.0).toFixed(2)},r);
           // the seams hold more heat with every phase, in patches that breathe
-          float warm=smoothstep(1.02-ufSeam*.75,1.25-ufSeam*.75,br+.35*sin(ufT*.8+p.x*.35)*.5+.25), line=smoothstep(.115,.03,sd)*inside; outgoingLight=mix(outgoingLight,mix(ufA*.55,ufB*.95,smoothstep(.07,.0,sd)*fine),line*warm*clamp(ufSeam*1.2,0.,1.)); outgoingLight+=ufA*.10*smoothstep(.55,.0,sd)*warm*ufSeam*inside;
+          float warm=smoothstep(1.10-ufSeam*.62,1.42-ufSeam*.62,br+.35*sin(ufT*.8+p.x*.35)*.5+.25), line=smoothstep(.115,.03,sd)*inside; outgoingLight=mix(outgoingLight,mix(ufA*.55,ufB*.95,smoothstep(.07,.0,sd)*fine),line*warm*clamp(ufSeam*1.2,0.,1.)*.85); outgoingLight+=ufA*.10*smoothstep(.55,.0,sd)*warm*ufSeam*inside;
           // his furnace: the light it throws, and the shadows that stay cold
           if(ufHeat>.003){ vec2 s=ufP.xz-ufSrc.xz; float d=length(s), lit=1., rim=0.;
             for(int i=0;i<6;i++){ vec3 a=ufAnvil[i]; if(a.z<0.) continue; vec2 c=a.xy-ufSrc.xz; float cd=length(c), u=dot(s,c)/cd, off=abs(s.x*c.y-s.y*c.x)/cd, wide=a.z*u/max(cd,.1); float beyond=smoothstep(-.15,.35,u-cd+a.z*.2); float e=wide-off+.10*(n(vec2(u*1.4,off*2.)+ufT*.6)-.5); lit=min(lit,1.-beyond*smoothstep(-.10,.16,e)); rim=max(rim,beyond*smoothstep(.20,.05,abs(e+.02))*step(0.,u)); }
             float g=atan(s.x,s.y), ray=n(vec2(g*7.,d*.35-ufT*2.4))*.6+n(vec2(g*19.,d*.9-ufT*4.))*.4, band=smoothstep(.30,.42,ray)*.5+smoothstep(.52,.62,ray)*.5, near=smoothstep(17.,2.,d);
-            vec3 hotc=mix(ufA*.50,mix(ufB*.74,ufC*.80,smoothstep(.55,1.,band*near)),clamp(band*.8+near*.45,0.,1.)); hotc*=.62+.38*smoothstep(.02,.16,sd);
-            vec3 cold=mix(vec3(.035,.050,.15),vec3(.12,.21,.46),smoothstep(.02,.2,sd)*(.45+.55*br)); outgoingLight=mix(outgoingLight,cold,(1.-lit)*clamp(ufHeat*1.6,0.,1.)*.92);
-            outgoingLight=mix(outgoingLight,hotc,lit*clamp(ufHeat,0.,1.)*(.58+.30*near)); outgoingLight=mix(outgoingLight,vec3(.55,1.0,1.35),rim*clamp(ufHeat*1.5,0.,1.)*.85); } }
+            vec3 hotc=mix(ufA*.42,mix(ufA*1.05,mix(ufB*.92,ufC*.85,smoothstep(.62,1.,near)*band),clamp(near*1.25,0.,1.)),clamp(band*.75+near*.55,0.,1.)); hotc*=.62+.38*smoothstep(.02,.16,sd);
+            vec3 cold=mix(vec3(.012,.018,.075),vec3(.045,.095,.27),smoothstep(.02,.2,sd)*(.40+.60*br)); outgoingLight=mix(outgoingLight,cold,(1.-lit)*clamp(ufHeat*1.6,0.,1.)*.92);
+            outgoingLight=mix(outgoingLight,hotc,lit*clamp(ufHeat,0.,1.)*(.74+.20*near)); outgoingLight=mix(outgoingLight,vec3(.35,.85,1.25),rim*clamp(ufHeat*1.5,0.,1.)*.85); } }
         #include <opaque_fragment>`); };
     floor = new THREE.Mesh(new THREE.CircleGeometry(F.r, 96).rotateX(-Math.PI / 2), m); floor.position.set(F.x, y0 + .045, F.z); floor.receiveShadow = true; floor.renderOrder = -1; { const u = floor.geometry.attributes.uv, p = floor.geometry.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, .5 + p.getX(i) / F.r / 2, .5 - p.getZ(i) / F.r / 2); } scene.add(floor);
-    const mat = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .6, emissive: LOOK.steel.mid, emissiveIntensity: .12, vertexColors: true })); herdA = herd(scene, anvilShape(), mat, spots.anvils.length, .03);
+    const mat = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .6, emissive: LOOK.steel.mid, emissiveIntensity: .05, vertexColors: true })); herdA = herd(scene, anvilShape(), mat, spots.anvils.length, .03);
     spots.anvils.forEach(([x, z, turn = 0], i) => { const a = { x, z, r: 1.28, cover, y: groundY(x, z) }; a.collider = { x, z, r: a.r }; circles.push(a.collider); anvils.push(a); herdA.put(i, M4(x, a.y - .02, z, 1.06, 1, 1.06, 0, turn, 0)); U.ufAnvil.value[i].set(x, z, cover); }); herdA.done();
   }
   // behind an anvil, seen from a spot: no heat comes there

@@ -7,9 +7,9 @@ import { NOISE } from './lookKit.js';
 import { UNFIN_HEAT as H, UNFIN_LOOK as LOOK } from '../data/unfinished.js';
 
 const F = LOOK.fire, V = a => new THREE.Vector3(...a), f = v => ({ value: v });
-const U = { ufTime: f(0), ufHeat: f(.1), ufChest: f(.5), ufCape: f(0), ufRaw: f(0), ufBlade: f(.3), ufCold: f(0), ufDeep: f(V(F.deep)), ufLow: f(V(F.low)), ufMid: f(V(F.mid)), ufHot: f(V(F.hot)) }, map = url => { const t = new THREE.TextureLoader().load(url); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return { value: t }; };
+const U = { ufTime: f(0), ufHeat: f(.1), ufChest: f(.5), ufCape: f(0), ufRaw: f(0), ufBlade: f(.3), ufCold: f(0), ufColdB: f(0), ufDeep: f(V(F.deep)), ufLow: f(V(F.low)), ufMid: f(V(F.mid)), ufHot: f(V(F.hot)) }, map = url => { const t = new THREE.TextureLoader().load(url); t.flipY = false; t.colorSpace = THREE.NoColorSpace; return { value: t }; };
 let body = null, blade = null;
-const HEAD = `uniform float ufTime,ufHeat,ufChest,ufCape,ufRaw,ufBlade,ufCold; uniform vec3 ufDeep,ufLow,ufMid,ufHot; ${NOISE}
+const HEAD = `uniform float ufTime,ufHeat,ufChest,ufCape,ufRaw,ufBlade,ufCold,ufColdB; uniform vec3 ufDeep,ufLow,ufMid,ufHot; ${NOISE}
   vec3 ufFire(float x){ return x<.33?mix(ufDeep,ufLow,x/.33):x<.68?mix(ufLow,ufMid,(x-.33)/.35):mix(ufMid,ufHot,min(1.,(x-.68)/.32)); }\n`;
 export function dressUnfin(o, def, sword) {
   const m = o.material; if (m.name === 'Fire' || o.name === 'unfinished_fire') return dressFire(o);
@@ -17,20 +17,20 @@ export function dressUnfin(o, def, sword) {
   m.customProgramCacheKey = () => sword ? 'unfinsword' : 'unfinished';
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, { ufMap: sword ? blade : body });
     sh.fragmentShader = 'uniform sampler2D ufMap;\n' + HEAD + sh.fragmentShader.replace('#include <opaque_fragment>', `
-    { vec3 ug=texture2D(ufMap,vMapUv).rgb; float fl=n(vec2(vViewPosition.x*3.1,vViewPosition.y*3.1+ufTime*2.6)), hotness=${sword ? 'ufBlade' : 'ufHeat'}, live=1.-ufCold, src=${sword ? '.35+.75*ufBlade' : 'ufChest'};
+    { vec3 ug=texture2D(ufMap,vMapUv).rgb; float fl=n(vec2(vViewPosition.x*3.1,vViewPosition.y*3.1+ufTime*2.6)), hotness=${sword ? 'ufBlade' : 'ufHeat'}, cold=${sword ? 'ufColdB' : 'ufCold'}, live=1.-cold, src=${sword ? '.35+.75*ufBlade' : 'ufChest'};
       // rough iron: gray, then it takes on the heat from its edges inward
       float iron=ug.b*ufRaw, bite=smoothstep(.95-.75*iron,1.25-.75*iron,fl*.55+.45*n(vMapUv*46.)+ug.g*.5); outgoingLight=mix(outgoingLight,ufFire(.18+.5*bite*iron)*(.55+.5*bite),ug.b*smoothstep(0.,.35,iron)*(.30+.62*bite));
       // the edges of the plates glow, wider and hotter with every phase
-      float e=ug.g*live; vec3 edge=ufFire(clamp(.30+.62*hotness*(.55+.6*fl)*ug.g,0.,1.)); outgoingLight=mix(outgoingLight,edge,smoothstep(.62-.52*hotness,.95-.35*hotness,e)*clamp(.25+hotness,0.,1.));
+      float e=ug.g*live; vec3 edge=ufFire(clamp(.28+.55*hotness*(.45+.7*fl)*ug.g,0.,1.)); outgoingLight=mix(outgoingLight,edge,smoothstep(.62-.52*hotness,.95-.35*hotness,e)*clamp(.25+hotness,0.,1.));
       // the fire itself
-      float g=clamp(src*(.72+.42*fl),0.,1.25); vec3 fire=ufFire(clamp(.30+.62*g,0.,1.))*(.70+.34*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,ufCold),smoothstep(.12,.55,ug.r));
+      float g=clamp(src*(.72+.42*fl),0.,1.25); vec3 fire=ufFire(clamp(.26+.62*g+.18*(fl-.5),0.,1.))*(.74+.22*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,cold),smoothstep(.12,.55,ug.r));
       // everything near the furnace takes a warm light along its rim; cold iron loses all of it
-      float rim=pow(1.-clamp(abs(normal.z),0.,1.),2.4); outgoingLight+=ufLow*rim*(.10+.42*hotness)*live*(1.-ug.r); outgoingLight=mix(outgoingLight,outgoingLight*vec3(.52,.58,.82),ufCold*.75); }
+      float rim=pow(1.-clamp(abs(normal.z),0.,1.),2.4); outgoingLight+=ufLow*rim*(.10+.42*hotness)*live*(1.-ug.r); outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.42,.42,.16))*vec3(.50,.52,.80),cold*mix(.55,.92,ug.g)); diffuseColor.rgb*=1.-max(ug.r,ug.g*cold); }
     #include <opaque_fragment>`); };
 }
 function dressFire(o) {
   const m = o.material; o.userData.noOutline = o.userData.wfx = true;   // wfx = no white flash when he is hit: it would paint the whole cloth
-  o.castShadow = false; m.side = THREE.DoubleSide; m.defines = { ...(m.defines || {}), USE_UV: '' }; m.customProgramCacheKey = () => 'unfinfire';
+  o.castShadow = false; m.side = THREE.DoubleSide; m.color.set(0); m.emissive?.set(0); m.defines = { ...(m.defines || {}), USE_UV: '' }; m.customProgramCacheKey = () => 'unfinfire';
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.fragmentShader = HEAD + sh.fragmentShader.replace('#include <opaque_fragment>', `
     { float live=1.-ufCold;
       if(vUv.x<1.5){   // the cape. u across, v down. The fire eats it from below
@@ -39,7 +39,7 @@ function dressFire(o) {
         // holes with glowing rims
         float hole=n(vec2(u*7.+3.,v*8.-1.))*.65+n(vec2(u*17.,v*19.))*.35, eat=.80-.20*ufCape*smoothstep(.25,.95,v); if(hole>eat) discard;
         float lit=dot(normalize(normal),normalize(vec3(.3,.75,.55))); lit=clamp(abs(lit)*.75+.35+.30*sin(u*19.+.6)*smoothstep(.02,.3,v),.22,1.25);
-        vec3 cloth=mix(vec3(.105,.018,.075),vec3(.46,.030,.085),lit*.9); cloth=mix(cloth,vec3(.72,.10,.10),smoothstep(.95,1.2,lit)*.6); float trim=smoothstep(.030,.022,abs(side-.030)); cloth=mix(cloth,vec3(.80,.46,.16)*lit,trim*.85*step(.02,v));
+        vec3 cloth=mix(vec3(.070,.010,.045),vec3(.34,.014,.034),lit*.9); cloth=mix(cloth,vec3(.58,.06,.05),smoothstep(.95,1.2,lit)*.6); float trim=smoothstep(.030,.022,abs(side-.030)); cloth=mix(cloth,vec3(.80,.46,.16)*lit,trim*.85*step(.02,v));
         float edge=min(min(d,side*1.6),(eat-hole)*.55), heat=clamp(ufCape*1.15,0.,1.)*live; cloth=mix(cloth,vec3(.030,.014,.040),smoothstep(.20,.05,edge)*(.55+.4*ufCape));
         // the glowing line, and flames that climb the cloth
         float ember=smoothstep(.034+.030*heat,.008,edge); float wob=u+.03*sin(v*21.+ufTime*5.), tongue=n(vec2(wob*13.,v*4.6+ufTime*2.3))*.62+n(vec2(wob*29.,v*9.+ufTime*3.9))*.38, reach=.10+.62*heat, up=clamp(1.-d/reach,0.,1.); float x=tongue*.75+up*.72-.50; float fire=smoothstep(.22,.34,x)*heat;
@@ -60,13 +60,13 @@ function control() {
     // before a blow: the fire climbs for that long. k = how much
     flare(k, seconds) { flash = { t: 0, for: seconds, k }; }, charge(seconds) { up = { t: 0, for: seconds }; }, rest() { up = null; }, gone(v) { hold = v; },
     force(v) { forced = v; if (v) for (const k in v) if (k in now) now[k] = v[k]; },   // the scenes hold everything themselves: { heat, chest, cape, blade, crown, cold, doors }. null = give it back
-    set cold(v) { cold = coldTo = v; }, now, get v() { return now; }, get doors() { return now.doors * (forced ? 1 : 1); }, get blaze() { return U.ufBlade.value; }, get live() { return 1 - U.ufCold.value; },
-    clear(keep) { up = flash = null; forced = null; if (!keep) { phase = 1; for (const k in goal) now[k] = goal[k] = H[k][0]; U.ufCold.value = 0; } },
+    set cold(v) { cold = coldTo = v; }, now, get v() { return now; }, get doors() { return now.doors * (forced ? 1 : 1); }, get blaze() { return U.ufBlade.value; }, get live() { return 1 - U.ufCold.value; }, get liveB() { return 1 - U.ufColdB.value; }, room: null,
+    clear(keep) { up = flash = null; forced = null; if (!keep) { phase = 1; for (const k in goal) now[k] = goal[k] = H[k][0]; U.ufCold.value = U.ufColdB.value = 0; } },
     update(dt) {
       t += dt; U.ufTime.value = t; if (!forced) for (const k in goal) { const d = goal[k] - now[k]; now[k] += Math.sign(d) * Math.min(Math.abs(d), dt * (k === 'doors' ? 60 : .8)); }
       let add = 0; if (flash) { flash.t += dt; const k = flash.t / flash.for; add = flash.k * (k < 1 ? k * k : Math.max(0, 1 - (k - 1) * 3)); if (k > 1.35) flash = null; }
       let ch = 0; if (up) { up.t += dt; const k = Math.min(1, up.t / up.for); ch = .75 * k * k; }
-      U.ufHeat.value = now.heat + add * .5 + ch * .4; U.ufChest.value = now.chest * hold + add * .4 + ch + .06 * Math.sin(t * 9); U.ufCape.value = now.cape; U.ufRaw.value = now.raw; U.ufBlade.value = now.blade + add; U.ufCold.value = forced?.cold ?? 0;
+      U.ufHeat.value = now.heat + add * .5 + ch * .4; U.ufChest.value = now.chest * hold + add * .4 + ch + .06 * Math.sin(t * 9); U.ufCape.value = now.cape; U.ufRaw.value = now.raw; U.ufBlade.value = now.blade + add; U.ufCold.value = forced?.cold ?? 0; U.ufColdB.value = forced?.coldB ?? forced?.cold ?? 0;
     },
   };
 }

@@ -188,9 +188,9 @@ def drape(frames, wind, loop, fan=None):
         R, X = frames[i]; Rc, Xc = R['chest'], X['chest']; at = lambda b, p: X[b] + R[b] @ (p - P[b]); caps = [(X['leg' + s], X['shin' + s], .165) for s in 'LR'] + [(X['shin' + s], X['foot' + s], .150) for s in 'LR'] + [(at('hips', V(0, .10, -.05)), at('chest', V(0, .60, -.06)), .235)]
         back = Rc @ V(0, 0, -1); back[1] = 0; back = nrm(back)
         for sub in range(4):
-            vel = (x - old) * .960; old[:] = x; tm = (step * 4 + sub) / 4 / 30; f = np.arange(N) / SEGS
+            vel = (x - old) * .935; old[:] = x; tm = (step * 4 + sub) / 4 / 30; f = np.arange(N) / SEGS
             w = np.broadcast_to(wind[i], (COLS, N, 3)) + back * 1.7 + np.stack([.9 * np.sin(tm * 2.1 + np.arange(COLS)[:, None] * 1.3 - f * 3), .5 * np.sin(tm * 3.1 + np.arange(COLS)[:, None] - f * 5), .9 * np.sin(tm * 2.6 + np.arange(COLS)[:, None] * .8 - f * 4)], -1)
-            x = x + vel + (V(0, -4.4, 0) + w) / 120 ** 2
+            x = x + vel + (V(0, -5.4, 0) + w) / 120 ** 2
             for it in range(6):
                 x[:, 0] = Xc + (rest[:, 0] - P['chest']) @ Rc.T
                 for s in range(1, N): d = x[:, s] - x[:, s - 1]; x[:, s] = x[:, s - 1] + nrm(d) * down[:, s - 1:s]

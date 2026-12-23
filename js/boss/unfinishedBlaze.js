@@ -18,13 +18,14 @@ export function unfinishedBlaze({ scene, groundY }) {
       // iDat: size, how long, how far through its life (0 to 1, below 0 = not there), kind + random part (0.x = a tongue of fire, 1.x = a spark, 2.x = smoke)
       vertexShader: `attribute vec3 iPos,iDir; attribute vec4 iDat; varying vec2 q; varying float k,s,kind; void main(){ q=vec2(position.x,position.y); k=iDat.z; kind=floor(iDat.w); s=fract(iDat.w);
         vec4 c=viewMatrix*vec4(iPos,1.); vec2 up=(viewMatrix*vec4(iDir,0.)).xy; float l=length(up); up=l>.001?up/l:vec2(0.,1.); vec2 rt=vec2(up.y,-up.x);
-        float w=iDat.x, h=iDat.y; if(kind>.5&&kind<1.5){ c.xy+=rt*position.x*w+up*(position.y*2.-1.)*h; } else c.xy+=rt*position.x*w*.62+up*(position.y-.16)*h*mix(.55,1.,min(l*1.6,1.));
+        float w=iDat.x, h=iDat.y; if(kind>.5&&kind<1.5){ c.xy+=rt*position.x*w+up*(position.y*2.-1.)*h; } else c.xy+=rt*position.x*w*(s<.44?.62:1.05)+up*(position.y-.16)*h*mix(.55,1.,min(l*1.6,1.))*(1.-.45*k*k);
         gl_Position=iDat.z<0.?vec4(0.,0.,9.,1.):projectionMatrix*c; }`,
       fragmentShader: `varying vec2 q; varying float k,s,kind; uniform float t; uniform vec3 A,B,C,D; ${NOISE} void main(){ vec3 c; float a;
         if(kind<.5){ // a tongue: round at the foot, torn at the tip, every one different
-          float y=q.y, x=q.x+(.34*sin(y*4.2+s*40.-t*7.)+.22*sin(y*8.7+s*17.-t*11.))*y*y; float w=.74*pow(max(0.,sin(3.1416*pow(clamp(y,0.,1.),.52+.30*s))),.85)*(1.-.35*y); float nn=n(vec2(x*2.6+s*30.,y*3.4-t*3.4+s*9.));
-          float d=w-abs(x)-.30*(nn-.35)*(.35+y); float gone=smoothstep(.45,1.,k)*.62; d-=gone; if(d<0.) discard;
-          float core=clamp(d*2.0+.34*(1.-y)-.62*k+.10,0.,1.); c=core<.24?A:core<.50?mix(B,C,smoothstep(.40,.50,core)*.0):core<.80?C:D; c=mix(c,core<.24?mix(A,B,smoothstep(.12,.24,core)):c,1.); a=smoothstep(0.,.035,d)*(1.-smoothstep(.80,1.,k))*smoothstep(-.02,.10,y)*.94; }
+          float y=q.y, warp=(n(vec2(y*2.4-t*2.3,s*50.))-.5)*.95*y+(n(vec2(y*6.-t*4.4,s*31.+9.))-.5)*.36*y, d=-1.; float many=s<.44?1.:s<.74?2.:3.;
+          for(float i=0.;i<3.;i++){ if(i>=many) break; float z=h(vec2(floor(s*997.),i+1.)), mid=many<1.5?0.:(i-(many-1.)*.5)*(many<2.5?.62:.52)+.12*(z-.5), tall=many<1.5?1.:.34+.66*z, yy=y/tall, xx=q.x+warp*(.7+.6*z)-mid*(1.-.25*yy); float w=(many<1.5?.62:.44)*sqrt(clamp(yy*4.5+.12,0.,1.))*(1.-pow(min(yy,1.),1.35+.8*z)); d=max(d,yy>1.?-1.:w-abs(xx)); }
+          float nn=n(vec2((q.x+warp)*4.+s*30.,y*4.4-t*4.2+s*9.)); d-=.26*(nn-.40)*(.25+y); d-=smoothstep(.42,1.,k)*.42; if(d<0.) discard;
+          float core=clamp(d*2.1+.32*(1.-y)-.26*y-.62*k+.14*(nn-.5)-.02,0.,1.); c=core<.15?mix(A,B,smoothstep(.0,.15,core)*.6):core<.38?B:core<.68?C:D; a=smoothstep(0.,.03,d)*(1.-smoothstep(.82,1.,k))*smoothstep(-.02,.06,y)*.95; }
         else if(kind<1.5){ float r=length(vec2(q.x,q.y*2.-1.)); a=smoothstep(1.,.35,r)*(1.-k*k); c=mix(C,D,smoothstep(.6,.1,r)); }
         else { float y=q.y*2.-1., r=length(vec2(q.x,y)); float nn=n(vec2(q.x*2.2+s*20.,y*2.2-t*.8)); a=smoothstep(1.,.3,r+.55*(nn-.4))*.62*(1.-k)*smoothstep(0.,.15,k); c=mix(vec3(.035,.025,.055),vec3(.15,.11,.18),smoothstep(.3,.8,nn+.3*y)); }
         if(a<.01) discard; gl_FragColor=vec4(c,a);
@@ -39,16 +40,16 @@ export function unfinishedBlaze({ scene, groundY }) {
   // one tongue (kind 0), spark (1) or puff of smoke (2). s = size, v = how it moves, sec = how long it lives
   function born(x, y, z, s, vx, vy, vz, sec, kind = 0, tall = 2.1) {
     const i = next; next = (next + 1) % N; const { pos, dat, dir } = made; age[i] = 0; life[i] = sec * (.75 + Math.random() * .5); pos.setXYZ(i, x, y, z); vel[i * 3] = vx; vel[i * 3 + 1] = vy; vel[i * 3 + 2] = vz;
-    const q = kind === 1 ? s : s * (.65 + Math.random() * .75); dat.setXYZW(i, q, kind === 1 ? s * (1 + Math.min(3, Math.hypot(vx, vy, vz) * .22)) : kind === 2 ? q : q * tall * (.75 + Math.random() * .55), 0, kind + Math.random() * .98); dir.setXYZ(i, vx * .5, vy + .6, vz * .5);
+    const q = kind === 1 ? s : s * (.5 + Math.random() ** 2 * 1.35); dat.setXYZW(i, q, kind === 1 ? s * (1 + Math.min(3, Math.hypot(vx, vy, vz) * .22)) : kind === 2 ? q : q * tall * (.75 + Math.random() * .55), 0, kind + Math.random() * .98); dir.setXYZ(i, vx * .5, vy + .6, vz * .5);
   }
   const owes = (key, rate, dt) => { const n = (owe[key] || 0) + rate * dt * (graphics.high ? 1 : .6), k = Math.floor(n); owe[key] = n - k; return Math.min(k, 40); }, R = v => (Math.random() * 2 - 1) * v;
   function lay(points, o) { floors.push({ points, t: 0, rate: 30, size: .5, seconds: 3, after: 0, ...o }); return floors.at(-1); }
   const bone = (e, n) => e.mdl?.body.getObjectByName(n);
   function burnHim(dt, e, skin) {
-    const v = skin.now, live = skin.live, sword = bone(e, 'prop_sword'), k = skin.blaze * live, seen = e.g.visible;
+    const v = skin.now, live = skin.live, sword = bone(e, 'prop_sword'), k = skin.blaze * skin.liveB, seen = e.g.visible;
     if (sword && sword.visible && seen && k > .02) {   // the blade: from the guard to the tip, between where it was and where it is
-      p0.set(0, .20, 0); p1.set(0, .73, 0); sword.localToWorld(p0); sword.localToWorld(p1); if (!was.on) { was.hilt.copy(p0); was.tip.copy(p1); was.on = true; } const fast = was.tip.distanceTo(p1) / Math.max(dt, .004), run = Math.min(fast * 3.2, 95), n = owes('blade', (46 + 62 * k) * Math.min(1, k * 2.2) + run * k, dt), vx = (p1.x - was.tip.x) / Math.max(dt, .004), vy = (p1.y - was.tip.y) / Math.max(dt, .004), vz = (p1.z - was.tip.z) / Math.max(dt, .004);
-      for (let i = 0; i < n; i++) { const u = Math.random() ** .85, w = Math.random(); a.lerpVectors(was.hilt, p0, w); b.lerpVectors(was.tip, p1, w); a.lerp(b, u); const s = (.17 + .20 * k) * (1.15 - .35 * u); born(a.x + R(.06), a.y - .06 + R(.05), a.z + R(.06), s, vx * .05 * u, 1.3 + 1.5 * k + vy * .03, vz * .05 * u, .34 + .20 * k); }
+      p0.set(0, .20, 0); p1.set(0, .73, 0); sword.localToWorld(p0); sword.localToWorld(p1); if (!was.on) { was.hilt.copy(p0); was.tip.copy(p1); was.on = true; } const fast = was.tip.distanceTo(p1) / Math.max(dt, .004), run = Math.min(fast * 3.2, 95), n = owes('blade', (62 + 60 * k) * Math.min(1, k * 2.2) + run * k, dt), vx = (p1.x - was.tip.x) / Math.max(dt, .004), vy = (p1.y - was.tip.y) / Math.max(dt, .004), vz = (p1.z - was.tip.z) / Math.max(dt, .004);
+      for (let i = 0; i < n; i++) { const u = Math.random() ** .85, w = Math.random(); a.lerpVectors(was.hilt, p0, w); b.lerpVectors(was.tip, p1, w); a.lerp(b, u); const s = (.20 + .19 * k) * (1.15 - .35 * u); born(a.x + R(.06), a.y - .06 + R(.05), a.z + R(.06), s, vx * .05 * u, 1.3 + 1.5 * k + vy * .03, vz * .05 * u, .26 + .18 * k); }
       for (let i = owes('spark', (6 + run * .5) * k, dt); i > 0; i--) { a.lerpVectors(p0, p1, Math.random()); born(a.x, a.y, a.z, .035 + Math.random() * .03, vx * .12 + R(1.2), 1.6 + Math.random() * 2, vz * .12 + R(1.2), .7, 1); }
       was.hilt.copy(p0); was.tip.copy(p1); made.blade.visible = true; const y = groundY(p1.x, p1.z), mx = (p0.x + p1.x * 2) / 3, mz = (p0.z + p1.z * 2) / 3; made.blade.position.set(mx, y + .10, mz); const far = 2.2 + 1.2 * k; made.blade.scale.set(far, 1, far); made.blade.material.uniforms.k.value = (.26 + .30 * k) * Math.max(.15, 1 - (Math.min(p0.y, p1.y) - y) / 7) * (.92 + .08 * Math.sin(t * 17));
     } else { was.on = false; made.blade.visible = false; }

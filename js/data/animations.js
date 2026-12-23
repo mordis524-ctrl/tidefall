@@ -434,9 +434,10 @@ export const FORGE_TILES = {
 };
 
 // THE UNFINISHED (js/fx/unfinishedFx.js). Fire in torn bands of dark red, orange and yellow; warnings in hot rose with a dark rim, never in orange.
-const slag = { color: [.62, .030, .105], edge: [1.32, .30, .40], shadow: [.045, .012, .055], foam: [1.25, .98, .82] };
+const slag = { color: [.40, .008, .030], edge: [1.25, .26, .20], shadow: [.040, .006, .035], foam: [1.2, .82, .62] };
 ANIMATIONS.push(
   captain('unfinTelegraph', 'The Unfinished: a blow is coming', 'unfMark', { ...slag, shape: 'circle', duration: 1, radius: 3, length: 7, width: 2.2, span: 1.45 }),
+  captain('unfinShine', 'Free hits on him', 'freeHitShine', { color: [1.0, .42, .06], edge: [1.25, 1.0, .5], shadow: [.2, .06, .01], haloStrength: .16, duration: 3, radius: 2.3, height: 4.4, count: 26, size: .22, pulse: 4, speed: .54, thickness: .07, opacity: .30 }),
   captain('unfinSeams', 'Quench: fire between the tiles', 'unfSeams', { ...slag, duration: 3.4, hit: 1.15, speed: 13, width: .85, length: 15, burn: 1.6 }),
   captain('unfinPath', 'The way his plate will fly', 'unfFlight', { ...slag, duration: 3, hit: 1.05, outFor: .7, hang: .2, backFor: .8, width: 1.9 }),
   captain('unfinSweep', 'Fire behind the blade', 'unfSweep', { ...slag, duration: .62, radius: 5.4, inner: 1.7, span: 2.7, height: 2.3, side: 1 }),

@@ -30,7 +30,7 @@ def shade(m, path, S=2048, sword=False):
     L = np.clip(.10 + .52 * key + .26 * sky * a + .62 * cav + .55 * (V_ - .12) + .20 * pale, 0, 1); L = ss(0, 1, L) * .55 + L * .45
     ramp = lambda L, c: np.where(L < .38, c[0] + (c[1] - c[0]) * (L / .38), np.where(L < .72, c[1] + (c[2] - c[1]) * ((L - .38) / .34), c[2] + (c[3] - c[2]) * ((L - .72) / .28)))
     black = ramp(L, (V(.046, .032, .105), V(.100, .088, .215), V(.200, .208, .430), V(.52, .60, .90))); light = ramp(L, (V(.130, .105, .250), V(.33, .33, .55), V(.62, .66, .88), V(.93, .96, 1.0)))
-    raw = ramp(np.clip(L * 1.02 + .10 * (V_ - .3), 0, 1), (V(.165, .140, .215), V(.375, .345, .410), V(.625, .595, .610), V(.90, .87, .84)))
+    raw = ramp(np.clip(L * 1.02 + .10 * (V_ - .3), 0, 1), (V(.120, .110, .180), V(.285, .280, .360), V(.480, .480, .560), V(.80, .82, .88)))
     steel = black * (1 - pale) + (black * .30 + light * .70) * pale; body = steel * (1 - iron) + raw * iron
     if sword: leather = ramp(L, (V(.12, .05, .08), V(.30, .13, .13), V(.52, .26, .19), V(.78, .46, .28))); body = body * (1 - grip) + leather * grip
     # edges: hot copper, not yet light: the light comes from the glow map and grows with every phase

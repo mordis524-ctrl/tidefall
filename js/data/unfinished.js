@@ -46,7 +46,7 @@ export const UNFIN_KIT = {
   // choke = hit him from the front that often while the doors stand open, and he swallows his own fire
   R: { name: 'The Last Blow', castAtPhase: [2, 3], cooldown: 36, open: 1.0, blast: 3.2, speed: 30, damage: 76, coverM: 1.45, burnSeconds: 2, tickDamage: 9, again: { fromPhase: 3, stride: .85, metres: 5.5, blast: 2.05 }, tiredSeconds: 2.8,
     choke: { hits: 5, frontDeg: 170, seconds: 3.6 }, look: { mood: 'arenaTint', wave: 'unfinBlast', cough: 'unfinCough' } },
-  freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
+  freeHits: { damageTaken: 1.5, look: 'unfinShine' },
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'choke', name: 'He chokes' }, { key: 'stuck', name: 'Plate in the anvil' }],
 };
 
@@ -55,7 +55,7 @@ export const UNFIN_KIT = {
 export const UNFIN_HEAT = { heat: [.10, .62, 1.0], chest: [.55, .85, 1.15], cape: [.22, .62, 1.0], blade: [.35, .7, 1.0], crown: [0, .32, 1.0], doors: [0, 16, 74], raw: [0, .5, 1.0] };
 
 export const UNFIN_LOOK = {
-  fire: { deep: [.34, .015, .03], low: [.95, .10, .02], mid: [1.12, .42, .04], hot: [1.18, .92, .32] },
+  fire: { deep: [.17, .008, .022], low: [.76, .055, .012], mid: [1.0, .265, .020], hot: [1.02, .60, .105] },
   steel: { ink: '#120b22', dark: '#262042', mid: '#4a4372', light: '#8580b4', worn: '#c3c2e6', brass: '#c98a3c', gleam: '#ffd98f', rust: '#7c3a2c' },
   floor: { ink: '#0d0a1c', tile: ['#2b2748', '#332d54', '#3b3560', '#29264a'], light: '#645d92', worn: '#8a84b8', seam: '#120d22', brass: '#8a5f3a', char: '#1a1024' },
 };

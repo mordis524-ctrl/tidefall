@@ -35,6 +35,7 @@ export const ACTS = {
   tollkeeper:  { act: 'tollkeeper', seconds: 5.4, from: 2.75, name: 3.36, die: 6 },
   emberTyrant: { act: 'forgeTyrant', seconds: 4.6, from: 3, name: 3.4, die: 5.2, forge: [0, -14.6] },   // forge = where the fire behind him is, in the zone
 };
+ACTS.unfinished = { act: 'unfinished', seconds: 6.6, from: 3.5, name: 4.62, die: 6.8 };
 // The names. Colors only; the letters are baked by tools/boss-names.py. style picks how js/boss/nameArt.js paints them.
 export const NAME_LOOK = {
   vesperlock: { style: 'glass', size: .96, ink: '#0b0418', back: '#1a0834', shade: ['f4', '9c'], fat: 1.2, brass: ['#ffe9ae', '#f0a548', '#8a4a20'], lead: '#16082c', glass: ['#ff5a78', '#d81e4e', '#7a2ba6', '#2fe0c4', '#12a5a0', '#3a1c86', '#ffb04a'], edge: '#fff2c4', dark: '#4a2210', mint: '#7dffe8', small: '#ffdf9c' },
@@ -43,3 +44,4 @@ export const NAME_LOOK = {
   iceTroll: { style: 'ice', size: 1, ink: '#0a1748', back: '#1a3a9a', ice: ['#ffffff', '#a9e2ff', '#4a86f0'], facet: '#dff6ff', dark: '#2a4fc0', crack: '#0d2a8a', glow: '#7fe0ff', small: '#dff4ff' },
   emberTyrant: { style: 'iron', size: 1, ink: '#160509', back: '#3a0d10', iron: ['#5a4654', '#2e2029', '#150c12'], hot: ['#fff6cf', '#ffc04a', '#ff5a14'], cool: ['#ffb45a', '#f0661c', '#8e1c0c'], edge: '#ffd98a', small: '#ffcf94' },
 };
+NAME_LOOK.unfinished = { style: 'forged', size: 1, ink: '#0c0616', back: '#1c0c2c', shade: ['f4', 'a0'], fat: 1.2, steel: ['#8f8fc4', '#3b3a68', '#1c1938', '#0e0b20'], raw: ['#c9cbd6', '#8b8c9c', '#55566a', '#2c2b3c'], hot: ['#fff1b0', '#ffb030', '#f2560c'], edge: '#ff8a24', glow: '#ff5a10', chalk: '#cfc4e8', small: '#ffc27a' };

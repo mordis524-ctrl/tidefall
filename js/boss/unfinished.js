@@ -24,6 +24,7 @@ const TAU = Math.PI * 2, turnTo = q => Math.atan2(Math.sin(q), Math.cos(q));
 export function createUnfinished(env) {
   const { looks, props, skin, blaze, sfx, banner, toast, rand } = env;
   let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, burning = 0, burnTick = 0, burnHurt = 0, standT = 0;
+  skin.room = { props, blaze };   // the scenes use both (js/boss/acts/unfinished.js)
   const swipes = [], drops = [], fires = [], cuts = [];   // wide swings on their way, blows on one spot, burning half rings, lines of Quench
   let throwing = null, roar = null;                       // the plate in the air; the furnace: { x, z, t, blast, done, front, hit }
   const P = () => env.player.position, me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
