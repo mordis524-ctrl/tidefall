@@ -1,0 +1,129 @@
+until tfScene.active
+until tfScene.scenes.time>.6
+shot 20_entrance_1
+until tfScene.scenes.time>1.8
+shot 20_entrance_2
+until tfScene.scenes.time>3.15
+shot 20_entrance_3
+until tfScene.scenes.time>3.4
+shot 20_entrance_4
+until tfScene.scenes.time>4.4
+shot 21_name
+until !tfScene.active
+ai off
+god
+run 15
+at 0 3 0 -4
+run 60
+js (()=>{window.__seen=new Set(C.renderer.info.programs.map(p=>p.cacheKey));window.__new=()=>{const o=C.renderer.info.programs.filter(p=>!__seen.has(p.cacheKey)).map(p=>p.type+p.name);for(const p of C.renderer.info.programs)__seen.add(p.cacheKey);return o;};})()
+shot 24_health_bar_and_screen
+hud off
+shot 01_standing
+cam 2.2 3.6 7 0 2.9 0
+shot 02_close_front
+cam 1.2 4.6 3.6 0 4.3 0
+shot 03_close_bell
+cam -7 3.2 4.5 0 2.7 0
+shot 04_close_side
+cam off
+run 2
+fire melee
+act .5
+shot 05_blow1_windup
+until tfBossTest.brain.boss.act?.landed
+run 1
+shot 06_blow1_hit
+until tfBossTest.brain.boss.act?.kind==='melee3'
+act .5
+shot 07_blow3_windup
+until tfBossTest.brain.boss.act?.landed
+run 3
+shot 08_blow3_hit
+run 80
+at 0 3 0 -4
+fire Q
+act 1
+shot 09_Q_windup
+until tfBossTest.brain.boss.act?.landed
+run 3
+shot 10_Q_hit
+run 14
+shot 11_Q_after
+run 60
+at 0 5 0 -5
+run 20
+fire E
+act .75
+shot 12_E_windup
+until tfBossTest.brain.boss.act?.stage==='fly'
+run 8
+shot 13_E_hit
+run 70
+at 3 5 1 -4
+fire tug
+until tfBossTest.brain.boss.act?.stage==='held'
+run 12
+shot 14_E_caught_on_a_column
+run 90
+at 0 3 0 -4
+run 30
+fire W
+act 1.28
+shot 15_W_windup
+run 30
+shot 16_W_water_comes
+until tfBossTest.brain.hazards().tide.phase==='high'
+run 5
+shot 17_W_hit
+run 50
+shot 18_W_after
+js ['before R',__new()]
+until !tfBossTest.brain.hazards().tide.phase
+phase 2
+run 9
+shot 19_phase2_begins
+run 60
+at 0 3 0 -4
+fire R
+act 3.6
+shot 22_R_windup
+act 6.4
+shot 22_R_hit
+until tfBossTest.brain.boss.act===null
+run 20
+shot 22_R_after_tired
+js ['R',__new()]
+run 90
+phase 3
+run 90
+at 0 3 0 -4
+run 30
+shot 23_phase3_ground
+cam 2.2 3.6 7 0 2.9 0
+shot 23_phase3_close
+cam off
+fire W
+until tfBossTest.brain.hazards().tide.phase==='high'
+run 20
+js (()=>{const b=tfBossTest.brain.boss,c=tfBossTest.brain.props.columns[2];b.g.position.x=c.x+2.6;b.g.position.z=c.z-1.5;tfBossTest.player.position.set(c.x-1.2,0,c.z+1.2);})()
+run 30
+fire Q
+until tfBossTest.brain.boss.stun>0
+run 30
+shot 25_trick_stunned
+js ['trick',__new()]
+until !tfBossTest.brain.hazards().tide.phase
+at 0 5 0 -4
+run 60
+js tfScene.show('die')
+until tfScene.active
+until tfScene.scenes.time>1
+shot 26_death_1
+until tfScene.scenes.time>2.45
+shot 26_death_2
+until tfScene.scenes.time>3.6
+shot 26_death_3
+until tfScene.scenes.time>4.9
+shot 26_death_4
+until tfScene.scenes.time>5.5
+shot 26_death_5
