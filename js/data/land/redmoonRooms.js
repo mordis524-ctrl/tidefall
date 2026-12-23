@@ -11,6 +11,7 @@ export const ROOMS = [
   { id: 'snug', piece: 'snug', name: 'The Snug', door: AT.darkBench },
   { id: 'fairChance', piece: 'merry_house', name: 'The Fair Chance', door: AT.dicePier },
   { id: 'local13', piece: 'local13_hall', name: 'Local 13', door: AT.bumpDoor },
+  { id: 'mendery', piece: 'mendery', name: 'The Mendery', door: AT.mendery },
 ];
 export const FIRST = [420, 420], APART = 70;      // the middle of the first room, and how far apart they stand (x and z both past the land's edge)
 export const SPACES = createSpaces(ROOMS, SHAPES, FIRST, APART);
