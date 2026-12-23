@@ -41,18 +41,18 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 7 | Zone titles | 1 | 3 | building |  | helper |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
 | 9 | Dungeons as real maps | 2 | 6 | building |  | helper. The Drowned Keep first |
-| 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
+| 10 | The Tollkeeper | 2 | 6, 2 | building |  | helper |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
-| 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | looks 7.9 | lead. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw is behind ?new=markLooks; second try running. ?marks=thirdWave,notYet and ?gear=Bellringer |
-| 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 8.2, verses 7.3 | lead. Live: word levels, spare socket, second verses, song and blend. Gems on the weapon behind ?new=weaponGems; second try running |
+| 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | marks 7 to 8.5 | two tries used. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw stays on the test link: ?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet and ?gear=Bellringer |
+| 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 7, verses 6.5 to 8.5 | two tries used. Live: word levels, spare socket, second verses, song and blend, the new Stonecutter window (7.5). Gems on the weapon stay on the link: ?new=weaponGems |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
 | 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | test link | 7 to 8 | two tries used. ?play&zone=drownedKeep&cls=warrior&gear=Greatsword&new=twoHands. Running 7, swings 7.5 to 8, slash 7.5, Bag 8 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
-| 20 | Shops | 3 | 15, 2 | test link | 8.3 | lead. The blacksmith and the Gambler, ?play&zone=applebellGreen&new=shops; second try running. Prices and rules checked by tools/check-shops.mjs |
+| 20 | Shops | 3 | 15, 2 | test link | windows 7.5 to 8, town 7 to 8 | two tries used. The blacksmith and the Gambler: ?play&zone=applebellGreen&new=shops,weaponGems |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | second try | 7 to 8.5 | helper. In the game by link only: ?play&zone=startIsland and with &island=all (buildings standing). Lighthouse and dock 8.5, green 7. Second try running |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
@@ -77,6 +77,8 @@ Lead: add questions here with the default you used. He can change any of them.
 | The new Mage is ready to be seen, but the class is still marked planned, so hero creation hides him. Show him? | No, still hidden | 4 |
 | The boss door, entrances and deaths scored 6 to 8.5 after two tries. Turn them on anyway? | No, test link only | 6 |
 | Greatswords and warhammers held in both hands scored 7 to 8 after two tries. Turn it on anyway? (Today they are held in one hand.) | No, test link only | 24 |
+| The blacksmith and the Gambler work but scored 7 to 8 after two tries. Open the shops anyway? | No, test link only | 20 |
+| What the Tidemarks draw (7 to 8.5) and gems on weapons (7): turn on anyway? Without it the marks work but only show their numbers and sounds. | No, test link only | 15, 16 |
 | Four ultimates scored 8.7 to 8.9 (Nightfall, War Cry, Stormfall, Army of the Dead). Turn them on anyway? | No, test link only. The Ranger's and the Summoner's are on | 5 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
