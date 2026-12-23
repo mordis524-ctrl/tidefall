@@ -206,7 +206,11 @@ const overlooks = [
   { id: 'villa', name: 'The bay from the villa', at: [-111, -9.6], r: 2.6, eye: [-2, 5, -7.5], to: [-92, 1, 190] },
   { id: 'tor', name: 'All of it, from Bald Tor', at: [72, -148], r: 2.8, eye: [1.5, 5, -7], to: [-16, 12, 120] },
 ];
-const placed = dress({ rope, plots, stairs, terraces, solids, bridges, camps, spots, secrets, roads, bosses, overlooks, skins: SKINS });
+const inlays = [
+  { x: 2, z: 54, r: 6.4, points: 12, colors: ['#a7a0b4', '#2f4a72', '#f0dcc4', '#dca04a'] }, { x: 0, z: -41, r: 7.6, points: 16, colors: ['#a7a0b8', '#34336e', '#f0dfc8', '#e0a84a'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#a8a6b4', '#1f5c66', '#f2e2c8', '#e0a04c'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#aaa2b8', '#4a3a80', '#f2e0cc', '#dca850'] },
+  { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8a84a8', '#33306a', '#c9bcd0', '#a89ab8'] }, { x: 1, z: 91.6, r: 3.6, points: 10, colors: ['#a09cb0', '#24506e', '#ecdac4', '#dc9c48'] },
+];
+const placed = dress({ rope, plots, stairs, terraces, solids, bridges, camps, spots, secrets, roads, bosses, overlooks, inlays, skins: SKINS });
 solids.push(...placed.flatMap(p => p.ghost ? [] : blocksOf(p).map(b => ({ ...b, kind: 'none' }))));
 const lights = placed.flatMap(lightsOf);
 // lanterns of one piece that hang close together make one pool on the ground, not five on top of each other
@@ -223,10 +227,7 @@ export const REDMOON = {
   terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps, rooms: SPACES, giants: true,
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses,
-  inlays: [
-    { x: 2, z: 54, r: 6.4, points: 12, colors: ['#a7a0b4', '#2f4a72', '#f0dcc4', '#dca04a'] }, { x: 0, z: -41, r: 7.6, points: 16, colors: ['#a7a0b8', '#34336e', '#f0dfc8', '#e0a84a'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#a8a6b4', '#1f5c66', '#f2e2c8', '#e0a04c'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#aaa2b8', '#4a3a80', '#f2e0cc', '#dca850'] },
-    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8a84a8', '#33306a', '#c9bcd0', '#a89ab8'] }, { x: 1, z: 91.6, r: 3.6, points: 10, colors: ['#a09cb0', '#24506e', '#ecdac4', '#dc9c48'] },
-  ],
+  inlays,
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
   overlooks,
   lamps: [
