@@ -112,7 +112,7 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
     steps = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: paintPrint(), transparent: true, depthWrite: false, toneMapped: false }), PMAX); steps.frustumCulled = false; steps.renderOrder = 1; scene.add(steps);
     const none = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < NMAX; i++) shine.setMatrixAt(i, none); for (let i = 0; i < PMAX; i++) steps.setMatrixAt(i, none);
     // the mantle: root at the origin, points outward along +y
-    mantle = herd(null, shape.clone().translate(0, -1, 0).rotateZ(Math.PI), plumePaint(.30), 9, .010); mantle.on = 0; mantle.goal = 0; for (const m of mantle.all) m.visible = false;
+    mantle = herd(null, shape.clone().translate(0, -1, 0).rotateZ(Math.PI), plumePaint(.30), 9, .010); mantle.on = 0; mantle.goal = 0; mantle.body.castShadow = false; for (const m of mantle.all) m.visible = false;
     for (const m of [...bits.all, ...upper.all, ...stump.all]) m.visible = false;
   }
 

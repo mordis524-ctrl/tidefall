@@ -8,7 +8,7 @@ import { renderer } from '../../core.js';
 import { spawnModel } from '../../models.js';
 import { pieces } from './shards.js';
 
-const CUT = 2.35, SLIDE = 3.0, CRASH = 3.55;
+const CUT = 2.35, SLIDE = 2.85, CRASH = 3.62;
 const view = S => { const yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c]; return { yaw, at, cam: (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; } }; };
 
 // snow that falls in the scene only: soft flakes near the camera, so it can be seen that nothing makes a sound
@@ -50,8 +50,8 @@ export function enter(S) {
   return {
     camera: first ? [
       [0, ...cam(2.4, 1.15, 8.6, .1, 2.75, 0)], [1.15, ...cam(2.2, 1.2, 8.0, .1, 2.85, 0)], [2.1, ...cam(4.4, 1.35, 9.6, -.4, 2.7, 2.0)], [CUT, ...cam(4.2, 1.3, 9.0, -.4, 2.7, 2.2)],
-      [3.7, ...cam(4.6, 1.5, 10.6, -.3, 2.3, 2.3)], [4.02, ...cam(4.6, 1.5, 10.8, -.3, 2.3, 2.2)], [4.05, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0), 'cut'], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)],
-    ] : [[3.8, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0)], [4.7, ...cam(.9, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(.7, 2.1, 6.1, 0, 3.0, 0)], [6.7, ...cam(.5, 2.1, 6.7, 0, 2.85, 0)]],
+      [3.7, ...cam(4.6, 1.5, 10.6, -.3, 2.3, 2.3)], [4.02, ...cam(4.6, 1.5, 10.8, -.3, 2.3, 2.2)], [4.05, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0), 'cut'], [4.7, ...cam(.3, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(-.2, 2.2, 6.1, 0, 3.0, 0)], [6.7, ...cam(-.35, 2.2, 6.7, 0, 2.85, 0)],
+    ] : [[3.8, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0)], [4.7, ...cam(.3, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(-.2, 2.2, 6.1, 0, 3.0, 0)], [6.7, ...cam(-.35, 2.2, 6.7, 0, 2.85, 0)]],
     events: [
       [.05, () => S.sfx('hushWind')], [1.0, () => { S.sfx('iceThud'); S.shake(.3); }], [1.35, () => { S.sfx('iceThud'); S.shake(.22); }], [1.7, () => { S.sfx('boss'); S.shake(.26); }], [2.0, () => { S.sfx('iceThud'); S.shake(.3); }],
       [CUT - .05, () => S.sfx('hushCut')], [CUT, () => { if (line) line.visible = true; S.shake(.10); S.play('hushSweep', 0, 0, { facing: yaw, overrides: { span: 3.2, radius: 6, height: 3.4 } }); }],
