@@ -7,11 +7,13 @@
 //
 // No game imports: everything it draws with is handed in.
 import { coop } from './state.js';
+import { FRIEND_ULT, ULTIMATES } from '../data/ultimates.js';
 
 const r2 = v => Math.round(v * 100) / 100;
 const tell = (...a) => { if (coop.on && coop.friend) coop.tell('fx', ...a); };
 const flying = [];   // our projectiles still in the air: { n, p }
 let next = 1;
+const ULT_PARTS = new Set(Object.values(ULTIMATES).flatMap(U => [U.look.strike, U.look.last]));
 
 export const share = {
   // an ability engine look; o.follow = the projectile it rides on (it flies in a straight line, so the friend can fly it too)
@@ -35,20 +37,20 @@ export const share = {
   clear() { flying.length = 0; },
 };
 // What the friend needs to show our weapon: its name and the stones in it (a stoneword makes it glow).
-export const gearOf = w => w ? { name: w.name, stones: w.stones || [], sockets: w.sockets || 0 } : null;
+export const gearOf = w => w ? { name: w.name, rar: w.rar, stones: w.stones || [], sockets: w.sockets || 0 } : null;
 
-export function createFriendLooks({ play, burst, sfx, color, stoneFx, weaponLooks }) {
+export function createFriendLooks({ play, burst, sfx, color, stoneFx, weaponLooks, power = () => null, soundOf = () => undefined }) {
   const shots = new Map(); let weapon = null;
   const STONES = ['chain', 'burn', 'poison', 'freeze', 'wildfire', 'storm', 'shield', 'shieldPop'];
   const HEAR = {
     look(id, x, z, level, overrides, fly) {
       let actor = null;
       if (fly) { actor = { x, z, vx: fly[1], vz: fly[2], done: false, left: (overrides?.duration || 2) + .1 }; shots.set(fly[0], actor); }
-      play(id, { x, z, actor, level, overrides: overrides || {} });
+      play(id, { x, z, actor, level, overrides: { ...overrides, ...(id.startsWith('ult') || ULT_PARTS.has(id) ? { strength: FRIEND_ULT.strength } : {}) } });
     },
     end(n) { const s = shots.get(n); if (s) { s.done = true; shots.delete(n); } },
     burst(x, y, z, c, n) { burst(x, y, z, color(...c), Math.min(40, n)); },
-    sound(name) { sfx(name); },
+    sound(name) { sfx(name, soundOf(name)); },
     stone(k, a) { if (STONES.includes(k)) stoneFx[k](...a); },
   };
   return {
@@ -56,7 +58,7 @@ export function createFriendLooks({ play, burst, sfx, color, stoneFx, weaponLook
     wear(gear) { weapon = gear; },
     update(dt, spinning) {
       for (const [n, s] of shots) { s.x += s.vx * dt; s.z += s.vz * dt; if ((s.left -= dt) <= 0) { s.done = true; shots.delete(n); } }
-      weaponLooks.update(dt, { weapon, boost: spinning });
+      weaponLooks.update(dt, { weapon, boost: spinning, power: power() });
     },
     clear() { for (const s of shots.values()) s.done = true; shots.clear(); stoneFx.shield(false); weapon = null; weaponLooks.dispose(); },
   };

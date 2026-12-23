@@ -12,14 +12,15 @@ import { createStoneFx } from '../fx/stoneFx.js';
 import { createTreeCombat } from '../skillTreeCombat.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
-import { G, IS_TOWN, addFx, burst, companion, damageEnemy, dungeon, enemies, killEnemy, makeEnemy, num, player, st, toast, 
+import { G, IS_TOWN, addFx, burst, companion, damageEnemy, dungeon, enemies, feelHit, killEnemy, makeEnemy, num, player, st, toast, 
   visuals } from './index.js';
 
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
 export const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
   alive:e=>!e.dead,
-  hit:(e,amt,from,kb,stun)=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0),
+  hit:(e,amt,from,kb,stun,weight='light')=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight),
+  feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
   solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
   look:(id,o)=>{if(!id)return;const pos=new THREE.Vector3(o.x,groundY(o.x,o.z),o.z),f=o.follow;
     const actor=f?{get position(){return pos.set(f.x,groundY(f.x,f.z),f.z);},get done(){return f.done;}}:null;

@@ -2,6 +2,7 @@
 // Warrior cooldowns reuse the existing live CD table. Other Warrior base combat numbers
 // are transcribed from main.js until Claude moves the literals into this catalog.
 // Units: seconds, metres, fractions (0.15 = 15%), multipliers of current hero damage.
+// weight = how heavy its hits feel: light, medium, heavy or ultimate (js/data/hitFeel.js).
 // Each rank's set is an absolute replacement, applied cumulatively in rank order.
 import { CD } from './abilities.js';
 
@@ -19,7 +20,7 @@ export const ABILITY_RANK_RULES = {
 export const ABILITIES = {
   // Warrior: rank zero matches the live prototype.
   cleave: {
-    name: 'Cleave', icon: 'cleave', owner: 'warrior', slot: 'Q', effect: 'arcDamage',
+    name: 'Cleave', icon: 'cleave', owner: 'warrior', slot: 'Q', effect: 'arcDamage', weight: 'medium',
     base: { cooldownSeconds: CD.Q, damageMultiplier: 1.8, rangeM: 3.4, arcDegrees: 120, knockback: 4 },
     ranks: [
       { set: { damageMultiplier: 2.0 } }, // 180% -> 200% damage
@@ -28,7 +29,7 @@ export const ABILITIES = {
     ],
   },
   spinAttack: {
-    name: 'Spin Attack', icon: 'spin', owner: 'warrior', slot: 'W', effect: 'movingPulseDamage',
+    name: 'Spin Attack', icon: 'spin', owner: 'warrior', slot: 'W', effect: 'movingPulseDamage', weight: 'medium',
     base: { cooldownSeconds: CD.W, damageMultiplierPerTick: .7, durationSeconds: 2, tickSeconds: .25, radiusM: 3, knockback: 2, moveSpeedMps: 5 },
     ranks: [
       { set: { damageMultiplierPerTick: .76 } },
@@ -37,7 +38,7 @@ export const ABILITIES = {
     ],
   },
   jumpAttack: {
-    name: 'Jump Attack', icon: 'jump', owner: 'warrior', slot: 'E', effect: 'leapImpact',
+    name: 'Jump Attack', icon: 'jump', owner: 'warrior', slot: 'E', effect: 'leapImpact', weight: 'heavy',
     base: { cooldownSeconds: CD.E, damageMultiplier: 2.2, rangeM: 9, radiusM: 4, durationSeconds: .45, heightM: 2.6, knockback: 7, stunSeconds: .6, crabFlipSeconds: 3, selfShieldDamageMultiplier: 0, shieldSeconds: 3 },
     ranks: [
       { set: { damageMultiplier: 2.4 } },
@@ -46,7 +47,7 @@ export const ABILITIES = {
     ],
   },
   warCry: {
-    name: 'War Cry', icon: 'warcry', owner: 'warrior', slot: 'R', effect: 'rallyImpact',
+    name: 'War Cry', icon: 'warcry', owner: 'warrior', slot: 'R', effect: 'rallyImpact', weight: 'ultimate',
     base: { cooldownSeconds: CD.R, damageMultiplier: 2.6, radiusM: 7.5, knockback: 6, stunSeconds: 2, selfBuffSeconds: 8, selfDamageMultiplier: 2, allyShieldMaxHpFraction: 0, allyShieldSeconds: 4 },
     ranks: [
       { set: { damageMultiplier: 2.9 } },
@@ -56,7 +57,7 @@ export const ABILITIES = {
   },
   // Ranger: pin a pack in Arrow Rain, reposition and fire through the line.
   piercingShot: {
-    name: 'Piercing Shot', icon: 'piercingshot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile',
+    name: 'Piercing Shot', icon: 'piercingshot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile', weight: 'medium',
     // look = Animation Library ids: travel (the flying part), impact (on each hit). Sounds are optional.
     look: { travel: 'arrowShot', impact: null, sound: 'arrow' },
     base: { cooldownSeconds: 3, damageMultiplier: 1.65, rangeM: 12, widthM: .9, maxTargets: 3, speedMps: 26, knockback: 1 },
@@ -67,7 +68,7 @@ export const ABILITIES = {
     ],
   },
   arrowRain: {
-    name: 'Arrow Rain', icon: 'arrowrain', owner: 'ranger', slot: 'W', effect: 'groundPulseDamage',
+    name: 'Arrow Rain', icon: 'arrowrain', owner: 'ranger', slot: 'W', effect: 'groundPulseDamage', weight: 'medium',
     look: { area: 'wave', tick: 'volley', sound: 'arrow', tickSound: 'arrow' },
     base: { cooldownSeconds: 8, castRangeM: 10, radiusM: 3, durationSeconds: 3, tickSeconds: .5, damageMultiplierPerTick: .65, slowFraction: .35, slowSeconds: .8 },
     ranks: [
@@ -77,7 +78,7 @@ export const ABILITIES = {
     ],
   },
   quickstep: {
-    name: 'Quickstep', icon: 'quickstep', owner: 'ranger', slot: 'E', effect: 'blinkImpact',
+    name: 'Quickstep', icon: 'quickstep', owner: 'ranger', slot: 'E', effect: 'blinkImpact', weight: 'heavy',
     look: { cast: 'dodge', arrive: 'wind', sound: 'dodge' },
     base: { cooldownSeconds: 10, rangeM: 5, radiusM: 1.6, damageMultiplier: .6, knockback: 4 },
     ranks: [
@@ -87,7 +88,7 @@ export const ABILITIES = {
     ],
   },
   starVolley: {
-    name: 'Star Volley', icon: 'starvolley', owner: 'ranger', slot: 'R', effect: 'groundPulseDamage',
+    name: 'Star Volley', icon: 'starvolley', owner: 'ranger', slot: 'R', effect: 'groundPulseDamage', weight: 'ultimate',
     look: { area: 'starRain', tick: 'starStrike', sound: 'warcry', tickSound: 'arrow' },
     base: { cooldownSeconds: 60, castRangeM: 12, radiusM: 5, durationSeconds: 2, tickSeconds: .5, damageMultiplierPerTick: 1.35, stunSeconds: .2 },
     ranks: [
@@ -98,7 +99,7 @@ export const ABILITIES = {
   },
   // Mage: base fire/ice/lightning identities with a healing path available.
   firebolt: {
-    name: 'Firebolt', icon: 'firebolt', owner: 'mage', slot: 'Q', effect: 'projectileSplash',
+    name: 'Firebolt', icon: 'firebolt', owner: 'mage', slot: 'Q', effect: 'projectileSplash', weight: 'medium',
     // look = Animation Library ids: travel (the flying orb), impact (the burst). A Poison Bolt = copy this, new name, new looks, burn numbers.
     look: { travel: 'fireOrb', impact: 'fire', sound: 'arrow', impactSound: 'slam' },
     base: { cooldownSeconds: 3, rangeM: 11, damageMultiplier: 1.65, splashRadiusM: 1.8, splashDamageMultiplier: .5, burnDamageMultiplierPerTick: 0, burnSeconds: 0, burnTickSeconds: 1, speedMps: 16, hitRadiusM: .6, knockback: 2 },
@@ -109,7 +110,7 @@ export const ABILITIES = {
     ],
   },
   frostNova: {
-    name: 'Frost Nova', icon: 'frostnova', owner: 'mage', slot: 'W', effect: 'radialDamageSlow',
+    name: 'Frost Nova', icon: 'frostnova', owner: 'mage', slot: 'W', effect: 'radialDamageSlow', weight: 'medium',
     look: { cast: 'ice', ring: 'wave', impact: null, sound: 'slam' },
     base: { cooldownSeconds: 8, damageMultiplier: 1.55, radiusM: 4, slowFraction: .30, slowSeconds: 3, allyHealDamageMultiplier: 0 },
     ranks: [
@@ -119,7 +120,7 @@ export const ABILITIES = {
     ],
   },
   arcStep: {
-    name: 'Arc Step', icon: 'arcstep', owner: 'mage', slot: 'E', effect: 'blinkImpact',
+    name: 'Arc Step', icon: 'arcstep', owner: 'mage', slot: 'E', effect: 'blinkImpact', weight: 'heavy',
     look: { cast: null, arrive: 'bolt', impact: null, sound: 'jump' },
     base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.1, selfShieldDamageMultiplier: .8, shieldSeconds: 3 },
     ranks: [
@@ -129,7 +130,7 @@ export const ABILITIES = {
     ],
   },
   stormfall: {
-    name: 'Stormfall', icon: 'stormfall', owner: 'mage', slot: 'R', effect: 'groundPulseDamage',
+    name: 'Stormfall', icon: 'stormfall', owner: 'mage', slot: 'R', effect: 'groundPulseDamage', weight: 'ultimate',
     look: { area: 'wave', tick: 'bolt', sound: 'warcry', tickSound: 'slam' },
     base: { cooldownSeconds: 60, castRangeM: 10, radiusM: 5, durationSeconds: 4, tickSeconds: .5, damageMultiplierPerTick: .75, allyHealDamageMultiplierPerTick: 0 },
     ranks: [
@@ -140,7 +141,7 @@ export const ABILITIES = {
   },
   // Rogue: manual strike, poison area, mobility and a burst ultimate.
   twinStrike: {
-    name: 'Twin Strike', icon: 'twinstrike', owner: 'rogue', slot: 'Q', effect: 'arcMultiHit',
+    name: 'Twin Strike', icon: 'twinstrike', owner: 'rogue', slot: 'Q', effect: 'arcMultiHit', weight: 'medium',
     look: { cast: 'trail', sound: 'swing' },
     base: { cooldownSeconds: 3, rangeM: 2.8, arcDegrees: 100, hits: 2, intervalSeconds: .13, damageMultiplierPerHit: .95 },
     ranks: [
@@ -150,7 +151,7 @@ export const ABILITIES = {
     ],
   },
   venomCloud: {
-    name: 'Venom Cloud', icon: 'venomcloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage',
+    name: 'Venom Cloud', icon: 'venomcloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage', weight: 'medium',
     look: { area: 'smoke', tick: 'smoke', sound: 'spin' },
     base: { cooldownSeconds: 8, castRangeM: 5, radiusM: 3, durationSeconds: 4, tickSeconds: 1, damageMultiplierPerTick: .9, slowFraction: .15, slowSeconds: 1.2 },
     ranks: [
@@ -160,7 +161,7 @@ export const ABILITIES = {
     ],
   },
   shadowstep: {
-    name: 'Shadowstep', icon: 'shadowstep', owner: 'rogue', slot: 'E', effect: 'blinkImpact',
+    name: 'Shadowstep', icon: 'shadowstep', owner: 'rogue', slot: 'E', effect: 'blinkImpact', weight: 'heavy',
     look: { cast: 'smoke', arrive: 'trail', impact: null, sound: 'dodge' },
     base: { cooldownSeconds: 10, rangeM: 6, radiusM: 2, damageMultiplier: 1.25, selfShieldDamageMultiplier: 0, shieldSeconds: 0 },
     ranks: [
@@ -170,7 +171,7 @@ export const ABILITIES = {
     ],
   },
   nightfall: {
-    name: 'Nightfall', icon: 'nightfall', owner: 'rogue', slot: 'R', effect: 'groundPulseDamage',
+    name: 'Nightfall', icon: 'nightfall', owner: 'rogue', slot: 'R', effect: 'groundPulseDamage', weight: 'ultimate',
     look: { area: 'smoke', tick: 'trail', sound: 'warcry', tickSound: 'cleave' },
     base: { cooldownSeconds: 60, castRangeM: 0, radiusM: 5, durationSeconds: 1, tickSeconds: .25, damageMultiplierPerTick: 1.25 },
     ranks: [
@@ -181,7 +182,7 @@ export const ABILITIES = {
   },
   // Summoner (was Keeper): pet-themed effects are one hero-owned cast, NOT one copy per pet.
   briarLash: {
-    name: 'Briar Lash', icon: 'briarlash', owner: 'summoner', slot: 'Q', effect: 'lineProjectile',
+    name: 'Briar Lash', icon: 'briarlash', owner: 'summoner', slot: 'Q', effect: 'lineProjectile', weight: 'medium',
     look: { travel: 'briar', impact: 'roots', sound: 'arrow' },
     base: { cooldownSeconds: 3, speedMps: 18, stunSeconds: .55, knockback: 0, rangeM: 8, widthM: 1.2, damageMultiplier: 1.65, maxTargets: 3 },
     ranks: [
@@ -191,8 +192,8 @@ export const ABILITIES = {
     ],
   },
   packSignal: {
-    name: 'Pack Signal', icon: 'packsignal', owner: 'summoner', slot: 'W', effect: 'projectileSplash',
-    look: { travel: 'packSpirit', impact: 'wave', sound: 'warcry', impactSound: 'slam' },
+    name: 'Pack Signal', icon: 'packsignal', owner: 'summoner', slot: 'W', effect: 'projectileSplash', weight: 'medium',
+    look: { travel: 'packSpirit', impact: 'wave', sound: 'packHowl', impactSound: 'slam' },
     base: { cooldownSeconds: 8, rangeM: 8, splashRadiusM: 3.5, damageMultiplier: 2.4, splashDamageMultiplier: 1.4, speedMps: 13, hitRadiusM: .7, knockback: 2, stunSeconds: .8 },
     ranks: [
       { set: { damageMultiplier: 2.7 } },
@@ -201,7 +202,7 @@ export const ABILITIES = {
     ],
   },
   guardianBond: {
-    name: 'Guardian Bond', icon: 'guardianbond', owner: 'summoner', slot: 'E', effect: 'blinkImpact',
+    name: 'Guardian Bond', icon: 'guardianbond', owner: 'summoner', slot: 'E', effect: 'blinkImpact', weight: 'heavy',
     look: { cast: 'heal', arrive: 'wave', sound: 'potion' },
     base: { cooldownSeconds: 10, rangeM: 0, radiusM: 3, damageMultiplier: .5, knockback: 5, shieldSeconds: 4, selfShieldDamageMultiplier: 1.4, selfHealDamageMultiplier: 1 },
     ranks: [
@@ -211,7 +212,7 @@ export const ABILITIES = {
     ],
   },
   wildheartBloom: {
-    name: 'Wildheart Bloom', icon: 'wildheartbloom', owner: 'summoner', slot: 'R', effect: 'blinkImpact',
+    name: 'Wildheart Bloom', icon: 'wildheartbloom', owner: 'summoner', slot: 'R', effect: 'blinkImpact', weight: 'ultimate',
     look: { cast: 'wildBloom', arrive: 'heal', sound: 'warcry' },
     base: { cooldownSeconds: 60, rangeM: 0, radiusM: 6, damageMultiplier: 3.5, selfHealDamageMultiplier: 2.1, selfShieldDamageMultiplier: 1, shieldSeconds: 4, slowFraction: .6, slowSeconds: 3 },
     ranks: [
@@ -250,7 +251,7 @@ export const ABILITIES = {
     ],
   },
   armyOfTheDead: {
-    name: 'Army of the Dead', icon: 'armyofthedead', owner: 'necromancer', slot: 'R', effect: 'armyOfDead',
+    name: 'Army of the Dead', icon: 'armyofthedead', owner: 'necromancer', slot: 'R', effect: 'armyOfDead', weight: 'ultimate',
     base: { cooldownSeconds: 60, minion: 'armySkeleton', count: 5, durationSeconds: 12, radiusM: 4.5, riseDamageMultiplier: 1.2, riseRadiusM: 1.6, knockback: 3 },
     ranks: [
       { set: { count: 6, riseDamageMultiplier: 1.4 } },

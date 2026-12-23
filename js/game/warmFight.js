@@ -10,7 +10,7 @@ import { MODELS, needModel, spawnModel } from '../models.js';
 import { bodyReady, buildBody, eachWaiting, store } from '../enemyPool.js';
 import { SHOTS, makeShot } from '../fx/enemyShots.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
-import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, fx, visuals } from './index.js';
+import { G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, visuals } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -28,7 +28,7 @@ function wanted() {
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.openVale ? NAMED_MODELS : [];
-let state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null;
+let state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
@@ -52,9 +52,11 @@ export function warmFight() {
     for (const id of visuals.samples()) visuals.play(id, { origin: at });
     const looks = fx.splice(n);
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
-    const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
-    state = 'shown'; return false;
+    const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
+    state = 'shown'; warmed = all; return false;
   }
+  // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
+  if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }
   clear(); clear = null; state = 'done'; return true;
 }
 // Programs three.js would throw away with a finished effect are kept for next time.

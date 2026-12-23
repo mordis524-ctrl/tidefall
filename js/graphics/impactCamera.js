@@ -17,8 +17,10 @@ export function impactCamera(scene,focus) {
   let pending=null, current=null, age=0;
   function impact(settings,origin) {
     // Simultaneous hits share a single reaction, at the nearest real impact.
-    const distance=focus.position.distanceToSquared(origin);
-    if(!pending || distance<pending.distance) pending={settings,origin,distance};
+    // A heavier one (rank) always wins over a lighter one.
+    const distance=focus.position.distanceToSquared(origin), rank=settings.rank??3;
+    if(current && age<.12 && rank<(current.rank??3)) return;
+    if(!pending || rank>pending.rank || rank===pending.rank && distance<pending.distance) pending={settings,origin,distance,rank};
   }
   function render(camera,dt,draw) {
     if(pending) {

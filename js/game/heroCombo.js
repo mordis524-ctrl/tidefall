@@ -5,7 +5,7 @@ import { comboFor, landed, nextHit, tickStreak } from '../comboRules.js';
 import { heldPivot } from '../stones/weaponLooks.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
-import { G, burst, damageEnemy, heroModel, player, st, visuals } from './index.js';
+import { G, burst, damageEnemy, heroModel, player, st, visuals, warSwing } from './index.js';
 
 // COMBO: rules in js/comboRules.js, numbers and colors in js/data/combos.js, drawing in js/fx/comboFx.js.
 const heroCombo=()=>comboFor(formOf(G.hero).id);
@@ -14,13 +14,13 @@ export const tickCombo=dt=>tickStreak(st.streak,heroCombo(),dt);
 // One basic attack reaches enemy e. A hit that does no damage (a Warded elite's shield) neither counts nor uses up the big one.
 export function basicHit(e){
   const combo=heroCombo(),hit=nextHit(st.streak,combo),pp=player.position,at=e.g.position;
-  if(!hit.big)visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)));
-  const did=damageEnemy(e,st.dmg*attackScale('basic')*hit.multiplier,pp,1.5,0,false,hit.big?combo.number:null);
+  if(!hit.big)visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)),warSwing());
+  const did=damageEnemy(e,st.dmg*attackScale('basic')*hit.multiplier,pp,1.5,0,false,hit.big?combo.number:null,hit.big?'heavy':'light');
   burst(at.x,1,at.z,new THREE.Color(1.6,2,2.6),5);
   if(did&&landed(st.streak,combo).ready){visuals.play('comboGlint',{origin:pp,actor:weaponTip,overrides:combo.glint});sfx('comboReady');}
   if(!hit.big)return;
   if(did){visuals.play('comboFinisher',{origin:pp,facing:Math.atan2(at.x-pp.x,at.z-pp.z),overrides:{...combo.look,target:{x:at.x,z:at.z}}});sfx('comboFinisher');}
-  else visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)));
+  else visuals.strike(pp,at,1+Math.min(3,Math.floor(st.lvl/10)),warSwing());
 }
 
 // COMBO: where the tip of the held weapon is right now (the twinkle rides on it).

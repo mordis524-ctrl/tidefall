@@ -6,6 +6,7 @@ import { captainFx } from './fx/captainFx.js';
 import { fireFx } from './fx/fireFx.js';
 import { auraFx } from './fx/auraFx.js';
 import { comboFx } from './fx/comboFx.js';   // COMBO
+import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
 import * as THREE from 'three';
 import { ANIMATIONS, SLOTS, readAnimations } from './data/animations.js';
 
@@ -588,7 +589,7 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, {surge,rupture}, bossFx, captainFx, fireFx, auraFx, comboFx);
+Object.assign(drawings, {surge,rupture}, bossFx, captainFx, fireFx, auraFx, comboFx, ultimateFx);
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
@@ -647,7 +648,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     const group = new THREE.Group();
     group.position.copy(origin);
     group.rotation.y = facing;
-    const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});
+    const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,focus,play:(other,overrides)=>play(other,{origin,overrides}),impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});
     if(focus && s.clearHero) keepHeroVisible(group,focus);
     // Level extras (set in an animation's levels): extraSparks = one more spark burst (negative gravity floats up);
     // also = other looks played with it, e.g. a shockwave ring (inherit scales their radius from this look's radius).
@@ -665,8 +666,8 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   }
 
   // Contact sparks belong to the hit feedback in main, independent of the equipped swing.
-  function strike(origin, target, level = 1) {
-    play(choices.basic ?? defaults.basic,{origin,level,facing:Math.atan2(target.x-origin.x,target.z-origin.z)});
+  function strike(origin, target, level = 1, overrides) {
+    play(choices.basic ?? defaults.basic,{origin,level,overrides,facing:Math.atan2(target.x-origin.x,target.z-origin.z)});
   }
 
   function cast(slot, player, ability, facing=player.rotation.y) {
@@ -697,5 +698,6 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   }
   // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
   const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
-  return {cast,strike,play,render,samples};
+  const feel = (settings, at) => { if (shakeTime <= 0 || settings.shake >= amplitude * (shakeTime / shakeLife) ** 2) shake(settings.shake, settings.shakeDuration); impact(settings, at); };   // HITFEEL: camera and light only
+  return {cast,strike,play,render,samples,impact:feel};
 }

@@ -7,6 +7,7 @@ export * from './enemyShapes.js';     // Enemy bodies built in code
 export * from './enemySpawn.js';      // Making enemies
 export * from './bossFight.js';       // Boss arrival, the old generic boss moves, danger circles, tides, boss death and reset
 export * from './effects.js';         // Small shared effects
+export * from './hitReact.js';         // Hits that land: flash, lean, camera, interrupts
 export * from './bossBrains.js';      // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType])
 export * from './rarities.js';        // Fire looks, elites, rares and souls
 export * from './dungeon.js';         // Dungeon runs
@@ -16,6 +17,7 @@ export * from './heroStats.js';       // The hero's numbers
 export * from './loot.js';            // Things on the ground
 export * from './bagScreen.js';       // The Bag window, the hero window in it, the boss treasure reveal, the boss chest and the blue butterfly
 export * from './heroMoves.js';       // Aiming, walking along walls, the safety fence, and cast()
+export * from './ultimates.js';       // Ultimates: wind-up, dark moment, blow, War Cry's glow
 export * from './wasd.js';            // WASD movement mode (Settings)
 export * from './session.js';         // Heroes and runs
 export * from './coopFoes.js';        // CO-OP: the same enemies on both screens

@@ -80,13 +80,13 @@ export function createTreeCombat(c) {
     const a = st.spinA, w = a?.tree; if (!w?.endBurstMultiplier) return;                 // Eye of the Storm
     const p = player.position;
     c.sfx('warcry'); c.play('impact', p, { radius: w.endBurstRadiusM, color: [2.6, 1.9, .6] });
-    for (const e of enemies) if (!e.dead && e.g.position.distanceTo(p) < w.endBurstRadiusM) c.damageEnemy(e, st.dmg * w.endBurstMultiplier, p, w.endBurstKnockback);
+    for (const e of enemies) if (!e.dead && e.g.position.distanceTo(p) < w.endBurstRadiusM) c.damageEnemy(e, st.dmg * w.endBurstMultiplier, p, w.endBurstKnockback, 0, false, null, 'heavy');
   }
 
   function landed(a, at) {
     const q = a.tree; if (!q) return;
     const near = enemies.filter(e => !e.dead && e.g.position.distanceTo(at) < a.radiusM).length;
-    if (q.crackSeconds) c.engine.cast({ effect: 'groundPulseDamage', castRangeM: 0.01, radiusM: q.crackRadiusM, durationSeconds: q.crackSeconds,   // Earthshaker
+    if (q.crackSeconds) c.engine.cast({ effect: 'groundPulseDamage', weight: 'none', castRangeM: 0.01, radiusM: q.crackRadiusM, durationSeconds: q.crackSeconds,   // Earthshaker
       tickSeconds: q.crackTickSeconds, damageMultiplierPerTick: q.crackDamagePerTick, slowFraction: q.crackSlow, slowSeconds: .8,
       look: { area: 'groundCrack', tick: null, sound: 'land' } }, { x: at.x, z: at.z, dmg: st.dmg, level: (a.rank || 0) + 1 }, { x: at.x, z: at.z });
     if (q.aftershockMultiplier) quakes.push({ t: q.aftershockDelay, x: at.x, z: at.z, r: a.radiusM, m: q.aftershockMultiplier * a.damageMultiplier });   // Aftershock

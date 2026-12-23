@@ -23,8 +23,8 @@ import { sfx } from '../audio.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
-import { BRAINS, G, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, 
-  forgetFoes, gLoot, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, updPots, visuals } from './index.js';
+import { BRAINS, G, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
+  forgetFoes, gLoot, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -33,7 +33,7 @@ const mine = coop.on ? createDownLook({ scene, glowTex, groundY, colors }) : nul
 // the friend's Awakenings, Tidestones and stoneword, drawn from what their browser says (looks only)
 const spot = (x, z) => new THREE.Vector3(x, groundY(x, z), z), looks = coop.on ? createFriendLooks({ burst, sfx, color: (...c) => new THREE.Color(...c),
   play: (id, o) => visuals.play(id, { origin: spot(o.x, o.z), level: o.level, overrides: o.overrides, actor: o.actor && { get position() { return spot(o.actor.x, o.actor.z); }, get done() { return o.actor.done; } } }),
-  stoneFx: createStoneFx({ play: (id, o) => visuals.play(id, o), addFx, groundY, player: view.root }), weaponLooks: createWeaponLooks({ scene, heroModel: view.model, player: view.root, sfx }) }) : null;
+  stoneFx: createStoneFx({ play: (id, o) => visuals.play(id, o), addFx, groundY, player: view.root }), power: friendWarWeapon, soundOf: friendSound, weaponLooks: createWeaponLooks({ scene, heroModel: view.model, player: view.root, sfx }) }) : null;
 let out = [], n = 0, sendT = 0, readySaid = false, friendReady = null, heard = 0, ping = null, pingT = 0, lostT = -1, retryT = 0;
 let want = false, raiseT = 0, tellT = 0, raising = 0, safeT = 0, wipeT = 0, wonT = -1, waitT = 0, waited = 0, remindT = 0, keepT = 5, gear = null;
 
@@ -51,7 +51,7 @@ function hear(m) {
   else if (m.k === 'ping') coop.link.quick({ k: 'pong', t: m.t }); else if (m.k === 'pong') { const p = (heard - m.t) * 1000; ping = ping == null ? p : ping + (p - ping) * .3; }
 }
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
-const NOW = new Set(['go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'land', 'fx']);
+const NOW = new Set(['go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx']);
 const HEAR = {
   ready(f) { friendReady = f; if (coop.host) freshHits(); },
   go(o) { begin2(o); },
@@ -62,8 +62,10 @@ const HEAR = {
   say(t) { toast(t); },
   pull(x, z) { if (!st.dead) stand(x, z); },
   // the size and rank of the friend's ability come along: theirs may be stronger than ours
-  cast(k, ang, id, rank, radiusM, durationSeconds) {
+  gather(id, rank) { if (coop.friend) { friendGathers(id, rank, view.root); view.model.ability(id, 1.2); } },   // ULTIMATES: the wind-up; the blow comes as `cast` and `fx`
+  cast(k, ang, id, rank, radiusM, durationSeconds, buffSeconds) {
     const a = { id, rank, radiusM, durationSeconds }, f = coop.friend; if (!f) return;
+    if (k === 'R' && ultimateOf({ id, weight: 'ultimate' })) { if (buffSeconds) friendRallies(buffSeconds); return; }
     if (k === 'E') sfx('jump'); else visuals.cast(k === 'S' ? 'Space' : k, view.root, a, ang);
     if (k === 'Q') sfx('cleave'); if (k === 'W') sfx('spin'); if (k === 'R') sfx('warcry');
     view.model.ability(a.id, a.durationSeconds);
@@ -139,7 +141,8 @@ coop.clickAt = p => {
   if (!f?.dead || st.dead || dist(p, body(f)) > R.click) return false;
   want = true; st.target = null; G.held = false; moveTo.set(f.x + LYING.x, 0, f.z + LYING.z); G.moving = dist(player.position, body(f)) > R.stopAt; return true;
 };
-coop.cast = (k, a, ang) => { want = false; coop.tell('cast', k, r2(ang), a.id, a.rank || 0, a.radiusM, a.durationSeconds); };
+coop.cast = (k, a, ang) => { want = false; coop.tell('cast', k, r2(ang), a.id, a.rank || 0, a.radiusM, a.durationSeconds, a.selfBuffSeconds); };
+coop.friendBody = () => view.model.body;
 function raiseFriend(dt) {
   const f = coop.friend;
   if (want && (!f?.dead || st.dead || moveDir() || st.target)) want = false;
