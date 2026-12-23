@@ -27,6 +27,7 @@ function brightCopy(m, k) {
   b.customProgramCacheKey = () => 'hitFlash'; bright.set(key, b); return b;
 }
 const flashing = [];   // { o, was, now, t }: kept by mesh, so a body that goes back to the pool is always put right again
+export const flashOn = o => flashing.length ? flashing.find(f => f.o === o) : undefined;   // STATUS: whoever changes a body's paint changes `was` while it flashes
 function paintable(o) {
   const m = o.material;
   return o.isMesh && !o.isInstancedMesh && o.visible && !o.userData.ol && !o.userData.rareFx && !o.userData.wfx && m && !Array.isArray(m)

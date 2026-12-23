@@ -47,7 +47,7 @@ function sceneOver() {
   if (G.hero) { G.hero.metBosses = { ...G.hero.metBosses, [e.type]: (G.hero.metBosses?.[e.type] || 0) + 1 }; G.saveSoon = true; }
   $('bossBar').style.display = 'block'; for (const c of e.g.children) if (c.isSprite) c.visible = false;
   if (coop.guest) { coop.tell('scene', 'done'); if (!e.entering) release(e); return; }
-  over = coop.friend && !friendDone ? SCENE.wait : 0; if (over <= 0) release(e);
+  over = coop.friend && !friendDone ? SCENE.wait + Math.max(0, (ACTS[e.type]?.seconds || 0) - 4.6) : 0; if (over <= 0) release(e);
 }
 
 export const bossScene = {

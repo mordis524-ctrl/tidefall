@@ -4,6 +4,7 @@ import { coop } from '../coop/state.js';
 import { mix, mixAngle } from '../coop/playback.js';
 import { COOP } from '../data/coop.js';
 import { WEIGHTS } from '../data/hitFeel.js';
+import { status } from '../status/store.js';   // STATUS
 import * as THREE from 'three';
 import { G, bossScene, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, interrupt, killEnemy, makeEnemy, player, poseEnemy, 
   rares, reactTo, spawnBoss, st, startAim, treeCombat, updAim, weightAt } from './index.js';
@@ -72,7 +73,7 @@ export const HOST_HEARS = {
   ward(n) { const e = known.get(n); if (e?.elite && !e.dead) elites.blocks(e); },
   flip(n, s) { const e = known.get(n); if (e) { e.flip = s; e.stun = Math.max(e.stun, s); } },
   freeze(n, s) { const e = known.get(n); if (e) e.stun = Math.max(e.stun, s); },
-  slow(n, f, s) { const e = known.get(n); if (!e) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, s); e.spd = Math.min(e.spd, e.baseSpd * (1 - Math.min(.9, f))); },
+  slow(n, f, s) { const e = known.get(n); if (!e) return; status.set(e, 'chill', { seconds: s, slow: Math.min(.9, f), told: true, from: coop.friend?.name });/* STATUS */ e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, s); e.spd = Math.min(e.spd, e.baseSpd * (1 - Math.min(.9, f))); },
   // the friend's Cyclone pulls enemies toward them: on until the next word (or .3 s of silence)
   drag(radius, mps) { dragging = radius > 0 ? { radius, mps, t: .3 } : null; },
   heal(n, h) { const e = known.get(n); if (e && !e.dead) e.hp = Math.min(e.max, e.hp + h); },

@@ -1,6 +1,7 @@
 // BALANCE BOTS: plays a dungeon by itself inside the real game (loaded by tools/bots/run.mjs, never by the game).
-// The bot only does what a player can: walk, attack, cast, dodge, drink. Two players:
+// The bot only does what a player can: walk, attack, cast, dodge, drink. Three players:
 //   careful  reacts in a third of a second, steps out of nearly every warning, drinks early, keeps its distance if ranged
+//   good     in between, for final bosses
 //   clumsy   reacts slowly, misses almost half of the warnings, drinks late, holds abilities too long, never backs off
 import * as I from '/js/game/index.js';
 import { newHero } from '/js/save.js';
@@ -82,6 +83,14 @@ function hazards() {
       out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c && !K.W.noRoll, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
     }
     for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
+  } else if (b.type === 'tollkeeper') {
+    const dry = (px, pz) => H.props.isDry(px, pz);
+    for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
+    for (const s of H.rings) if (!s.hit && !dry(pp.x, pp.z)) { const d = hyp(pp.x - s.x, pp.z - s.z) - s.r - K.Q.ring.width / 2 - .3; if (d > 0 && d < 3) out.push({ key: s, t: d / K.Q.ring.speed, roll: true, in: () => true }); }
+    // the tide: from the moment he rings, on to a stone (a careful player goes already while the crack blazes, seen in `react`)
+    if (H.tide.phase === 'rise' || a?.kind === 'W' && a.t > .5) out.push({ key: 'tide', t: H.tide.phase === 'rise' ? K.W.rise - H.tide.t : K.W.windup - a.t + K.W.rise, goto: H.props.stones, in: (px, pz) => !dry(px, pz) });
+    for (const s of H.bells) if (s.lit && s.burst - s.t < 1.15) circle(s, s.x, s.z, K.R.radiusM, s.burst - s.t);
+    if (a?.kind === 'E' && a.stage === 'windup') { const col = H.props.columns.filter(c => !c.gone).map(c => { const d = hyp(c.x - x, c.z - z) || 1; return { x: c.x + (c.x - x) / d * 1.9, z: c.z + (c.z - z) / d * 1.9 }; }); line(a, x, z, a.ang, 0, K.E.lengthM, K.E.widthM / 2 + .35, K.E.windup - a.t); out.at(-1).goto = col.filter(c => hyp(c.x - pp.x, c.z - pp.z) < 3); }
   } else {
     for (const s of H.blobs) circle(s, s.x, s.z, K.Q.radiusM, s.t);
     for (const s of H.puddles) circle(s, s.x, s.z, K.Q.puddleRadiusM, 0, true);
@@ -243,4 +252,4 @@ export async function duel({ cls, skill, lvl = 35, weapon = 'epic', pots = 5, se
   while (t < limit && !st.dead && G.boss) { bot(DT, null); V.step(DT); if (!e.dying) t += DT; if (st.hp < hp) hurt += (hp - st.hp) / st.maxHp; hp = st.hp; if (e.act && e.act !== act) moves[e.act.kind] = (moves[e.act.kind] || 0) + 1; act = e.act; if (e.stun > 3 && was <= 3) tricks++; was = e.stun; if (e.phase !== ph) { ph = e.phase; at.push(+t.toFixed(0)); } }
   return { cls, skill, lvl, boss: e.def.level, hp: e.max, hero: st.maxHp, won: !st.dead && !G.boss, left: +Math.max(0, e.hp / e.max).toFixed(2), t: +t.toFixed(0), at, hurt: +hurt.toFixed(2), pots: pots - st.pots, tricks, moves, by };
 }
-export { spend };
+export { spend, makeHero };

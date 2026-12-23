@@ -281,6 +281,24 @@ ANIMATIONS.push(
   })
 );
 
+// THE TOLLKEEPER (js/fx/tollFx.js + the shared warnings). Deep sea green, old brass, foam.
+const tollSea = { color: [.03, .46, .50], edge: [1.25, .92, .38], shadow: [.004, .05, .09], foam: [.82, 1, .95] };
+ANIMATIONS.push(
+  captain('tollTelegraph', 'Tollkeeper ground warning', 'bossTelegraph', { ...tollSea, color: [.02, .36, .40], edge: [1.5, 1.2, .5], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
+  captain('tollSafe', 'Toll stone, safe', 'dryStone', { color: [1.05, .62, .12], edge: [1.5, 1.22, .55], shadow: [.10, .06, .01], duration: 3.2, radius: 2.35, lift: .72, height: 1.7 }),
+  captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
+  captain('tollBlaze', 'Light gathers in the crack', 'blaze', { ...tollSea, color: [.02, .62, .56], edge: [.55, 1.25, 1.1], duration: 1.34, radius: 3.1, height: 4.5, count: 15 }),
+  captain('tollNote', 'One stroke of the bell', 'bellRing', { ...tollSea, duration: .6, radius: 3.4, halo: 3.4, height: 4.7, count: 2 }),
+  captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], hot: [1.5, .30, .08], duration: 3.4, radius: 3, soon: 1.4 }),
+  captain('tollBurst', 'A bell of light', 'bellBurst', { ...tollSea, color: [.05, .62, .62], duration: .85, radius: 3, height: 3.7, count: 18, spread: 3.2, lift: 2.6, shardSize: .13 }),
+  captain('tollWave', 'Ring of water', 'tollWave', { ...tollSea, color: [.03, .40, .48], duration: 1.5, from: 1.6, radius: 12.5, height: 1.15, width: 1.5 }),
+  captain('tollCrown', 'Crown of water', 'crown', { ...tollSea, color: [.04, .44, .52], duration: .9, radius: 1.5, height: 2.4, teeth: 11, count: 20, spread: 2.6, lift: 2.8, shardSize: .11 }),
+  captain('tollSurge', 'The tide breaks on a stone', 'crown', { ...tollSea, color: [.04, .44, .52], duration: 1, radius: 2.95, height: 1.15, teeth: 23, skirt: .22, drops: false }),
+  captain('tollSweep', 'The club sweeps', 'sweep', { ...tollSea, color: [.04, .46, .54], duration: .5, radius: 4.7, span: 2.6, height: 2, side: 1 }),
+  captain('tollCrash', 'The club lands', 'clubFall', { ...tollSea, color: [.05, .60, .62], duration: 1.3, radius: 3, count: 9, splash: 1.5, spread: 2.2, lift: 2.4, shardSize: .11, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13 }),
+  captain('tollCatch', 'The chain bites', 'bellRing', { ...tollSea, edge: [1.3, .9, .35], duration: .55, radius: 2.4, halo: 1.6, height: 1.2, count: 3 }),
+);
+
 // THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
 const forge = { color: [2.2, .55, .06], edge: [2.6, 1.7, .4], shadow: [.07, .02, .01], mistColor: [.16, .12, .12] };
 ANIMATIONS.push(

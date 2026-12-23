@@ -2,6 +2,7 @@
 //   brass  the Captain: brass letters that fill with sea water from the bottom, then drip
 //   ice    the Frost Troll: letters carved from ice that split once
 //   glass  Vesperlock: stained glass in brass, one piece after another lights up; the O is his lock, and it opens like an eye
+//   bell   the Tollkeeper: cast bronze gone green with age; the bell in it is struck, the letters ring, and its crack lights up
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
 // Letters: js/data/bossNameLetters.js. Colors: NAME_LOOK in js/data/bossEntrances.js.
 //   const name = createNameArt();  name.show('captain');  name.update(dt);  name.hide()
@@ -97,6 +98,26 @@ export function createNameArt() {
         const o = ease((t - .1) / .24) * (1 - .94 * Math.max(0, 1 - Math.abs(t - 1.55) / .08)); g.save(); g.translate(ox, oy); g.fillStyle = C.ink; g.beginPath(); g.arc(0, 0, r * 1.08, 0, 7); g.fill(); g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 1.9 * o, r, 0); g.quadraticCurveTo(0, r * 1.9 * o, -r, 0); g.closePath(); g.clip();
         const e = g.createRadialGradient(0, 0, r * .1, 0, 0, r); e.addColorStop(0, '#f4fffb'); e.addColorStop(.35, C.mint); e.addColorStop(.75, C.glass[4]); e.addColorStop(1, C.glass[5]); g.fillStyle = e; g.fillRect(-r, -r, r * 2, r * 2); g.fillStyle = C.ink; g.beginPath(); g.arc(0, -r * .16, r * .24, 0, 7); g.fill(); g.beginPath(); g.moveTo(-r * .10, 0); g.lineTo(r * .10, 0); g.lineTo(r * .24, r * .60); g.lineTo(-r * .24, r * .60); g.closePath(); g.fill(); g.restore();
         g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 * o; const h = g.createRadialGradient(ox, oy, 0, ox, oy, r * 2.6); h.addColorStop(0, 'rgba(60,230,205,.5)'); h.addColorStop(1, 'rgba(60,230,205,0)'); g.fillStyle = h; g.fillRect(ox - r * 3, oy - r * 3, r * 6, r * 6); g.restore();
+      };
+    },
+    bell(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); };
+      const cast = layer(q => each(q, (p, l) => {
+        q.fillStyle = ramp(q, T(), B, [C.metal[0], C.metal[1], C.metal[1], C.metal[2]]); fat(q, p); q.fill(p);
+        // green that grew up from the foot and ran down from the edges
+        q.save(); q.clip(p); const v = ramp(q, T(), B + 8, [C.patina[1] + '00', C.patina[1] + '22', C.patina[1] + 'dd', C.patina[2]]); q.fillStyle = v; q.fillRect(-10, -130, 150, 160);
+        for (let i = 0; i < 26; i++) { q.globalAlpha = .25 + rnd() * .4; q.fillStyle = C.patina[rnd() < .5 ? 0 : 1]; q.beginPath(); q.ellipse(rnd() * 110, -(rnd() ** 1.5) * 104, 1.5 + rnd() * 6, 2 + rnd() * 11, 0, 0, 7); q.fill(); } q.globalAlpha = 1; q.restore(); bevel(q, p, C.edge, C.dark, 3);
+      }));
+      const { top, base, x0, x1 } = n.L, O = n.L.letters.filter(l => l.big)[1], bx = O.x + 54 * O.s, by = base - 49 * O.s, r0 = O.s * 56;
+      const jag = [[-2, -82], [5, -66], [-6, -52], [4, -36], [-4, -22], [3, -10], [-1, 1]].map(([x, y]) => [bx + x * .6 * O.s, base + (y * .6 - 24) * O.s]);
+      return t => {
+        // struck at .05 s: every letter shakes, the nearest to the bell first
+        const shake = Math.max(0, 1 - t / .9), still = graphics.reduceShake;
+        for (const l of n.L.letters) { const d = Math.abs(l.x + l.w / 2 - bx) / 900, u = t - .05 - d * .28, a = u > 0 && !still ? Math.exp(-u * 5) * 5 * Math.sin(u * 62) : 0, lift = l.big ? 1 : .5; const x = l.x - 7, w = l.w + 14, y = l.big ? top - 40 : l.y - 60, h = l.big ? H - y : 80; g.drawImage(cast, x * k, y * k, w * k, h * k, x + a * .5, y + a * lift, w, h); }
+        // the crack in the bell
+        const c = Math.min(1, t / .12) * (1 - .35 * sat((t - .4) / 1.4)) + (still ? 0 : .12 * Math.sin(t * 40) * shake); g.lineJoin = 'miter'; for (const [w, col, a] of [[10 * O.s, C.ink, 1], [6.5 * O.s, C.patina[1], c], [3.4 * O.s, C.crack, c]]) { g.globalAlpha = Math.max(0, a); g.strokeStyle = col; g.lineWidth = w * .55; g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); } g.globalAlpha = 1;
+        // rings run out of the bell, behind the letters
+        g.save(); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 4; i++) { const u = (t - .05 - i * .17) / 1.15; if (u <= 0 || u >= 1) continue; const e = ease(u); g.globalAlpha = (1 - u) ** 1.4 * .95; g.strokeStyle = i % 2 ? C.patina[0] : C.crack; g.lineWidth = 7 * (1 - u) + 2; g.beginPath(); g.ellipse(bx, by, r0 + 640 * e, (r0 + 640 * e) * .30, 0, 0, 7); g.stroke(); } g.restore(); g.globalAlpha = 1;
       };
     },
     iron(C) {

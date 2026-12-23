@@ -17,8 +17,9 @@ addEventListener('resize',onResize);
 export const camOff=new THREE.Vector3(),camPos=new THREE.Vector3(),dir=new THREE.Vector3();
 // GLASS TIDE: while a boss stands up the screen, the camera steps back and looks a little further his way, so his face stays clear of the boss bar.
 let room=0;
-function bossRoom(dt){const b=G.boss,far=b&&!b.dead?player.position.z-b.g.position.z:0,[a,z]=BOSS_VIEW.from,k=Math.min(1,Math.max(0,(far-a)/(z-a)));
-  room+=(k*k*(3-2*k)-room)*(1-Math.exp(-dt*BOSS_VIEW.ease));return room;}
+const bossView=()=>G.boss?.def.view?{...BOSS_VIEW,...G.boss.def.view}:BOSS_VIEW;   // a very tall boss brings his own numbers (def.view)
+function bossRoom(dt){const b=G.boss,far=b&&!b.dead?player.position.z-b.g.position.z:0,V=bossView(),[a,z]=V.from,k=Math.min(1,Math.max(0,(far-a)/(z-a)));
+  room+=(k*k*(3-2*k)-room)*(1-Math.exp(-dt*V.ease));return room;}
 // Where the game's own camera wants to be right now: the boss scenes ease back to it (js/boss/entrance.js)
 const camLook=new THREE.Vector3();
 export function gameCam(){const tall=innerHeight>innerWidth,p=player.position;camPos.set(p.x,(tall?18:12.5)*zoom,p.z+(tall?12.5:9.5)*zoom);return{pos:camPos,look:camLook.set(p.x,1,p.z)};}
@@ -33,7 +34,7 @@ export function updateCamera(dt){
   camPos.set(player.position.x,0,player.position.z).add(camOff);
   if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
   G.vale?.sway?.(camPos); // LAND: inside a room the camera leans toward its middle
-  if(GLASS){const k=bossRoom(dt);if(k>.001){camPos.addScaledVector(camOff,(BOSS_VIEW.back-1)*k);camPos.z-=BOSS_VIEW.up*k;camOff.multiplyScalar(1+(BOSS_VIEW.back-1)*k);}}
+  if(GLASS){const k=bossRoom(dt),V=bossView();if(k>.001){camPos.addScaledVector(camOff,(V.back-1)*k);camPos.z-=V.up*k;camOff.multiplyScalar(1+(V.back-1)*k);}}
   dungeon?.leanCamera?.(camPos,dt);   // DUNGEON MAPS: a look-out stone
   lookout(player,camPos,camOff,dt);   // ISLAND: the lighthouse against the sky
   if(!(Math.abs(camera.position.x+camera.position.y+camera.position.z)<1e6))camera.position.copy(camPos);   // a broken camera spot would stay broken forever (black world, working bars)

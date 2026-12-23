@@ -1,13 +1,14 @@
 // CO-OP BOTS: one of the two players, driven by the balance bot (tools/bots/bot.js). Loaded by tools/coop/run.mjs only.
 import * as I from '/js/game/index.js';
 import { coop } from '/js/coop/state.js';
-import { createBot } from '/tools/bots/bot.js';
+import { createBot, makeHero } from '/tools/bots/bot.js';
 
 const { G, st, player, enemies, moveTo } = I, hyp = Math.hypot;
 let bot = null, way = null, raiseWait = 0, lastRoom = -1;
 export const log = { hurt: {}, downs: 0, raised: 0, restarts: 0, rooms: [], boss: null, t: 0, feed: [] };
 globalThis.__hurt = (d, src) => { const k = src ? (src.elite ? 'elite ' : '') + src.type : G.boss?.act?.kind || 'other'; log.hurt[k] = Math.round((log.hurt[k] || 0) + d); };
-export function start(skill = 'careful') { bot = createBot('warrior', skill); way = { best: 1e9, t: 0, tries: 0, via: null }; }
+// lvl: a hero of that level with every point spent and a rare weapon, instead of the new hero of the test page
+export function start(skill = 'careful', lvl = 0) { if (lvl) { const h = makeHero('warrior', lvl); h.name = I.G.hero?.name || h.name; h.pots = 5; I.applyHero(h); I.recalc(); st.hp = st.maxHp; st.pots = 5; } bot = createBot('warrior', skill); way = { best: 1e9, t: 0, tries: 0, via: null }; }
 let wasDead = false, idle = 0;
 export function tick(dt, { afk = false } = {}) {
   log.t += dt; if (!coop.live) return;

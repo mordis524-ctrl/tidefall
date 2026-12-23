@@ -1,5 +1,5 @@
 // CO-OP BOSS SCENES CHECK: the door, the entrance, the fight and the death scene on two screens.
-//   node tools/coop/scenes.mjs [--zone iceCaverns] [--shots dir]
+//   node tools/coop/scenes.mjs [--zone iceCaverns] [--boss tollkeeper] [--shots dir]
 import fs from 'node:fs'; import { openDuo, server } from './run.mjs';
 const i = process.argv.indexOf('--shots'), dir = i > 0 ? process.argv[i + 1] : null; if (dir) fs.mkdirSync(dir, { recursive: true });
 const d = await openDuo({ seed: 123, extra: '&new=bossDoor', lag: 60, jitter: 30, w: dir ? 800 : 480, h: dir ? 450 : 270 }), P = d.page; let bad = 0, n = 0;
@@ -13,7 +13,7 @@ a = await go(2.6); await shot('entrance'); ok('both see him arrive, at the same 
 await go(1.2); await shot('name');
 // one skips, the other keeps watching: he waits
 a = await P.evaluate(async () => { F.host.tfScene.skip(true); return go(.2); }); ok('the host skips: his boss still waits for the friend', !a.host.kind && a.guest.kind === 'enter' && a.host.boss.entering, a);
-a = await go(2.6); ok('then the fight starts for both', !a.guest.kind && !a.host.boss.entering && !a.guest.boss.entering, a);
+a = await go(3.4); ok('then the fight starts for both', !a.guest.kind && !a.host.boss.entering && !a.guest.boss.entering, a);
 // every move on both screens: the guest's browser hurts its own hero, and the host's never does it for them
 const r = await P.evaluate(async () => { const out = {}; const B = [F.host, F.guest].map(f => f.duo.I.BRAINS[f.duo.I.G.boss.type]); B[0].test.setAi(false); await go(3);
   for (const f of [F.host, F.guest]) { f.duo.I.st.regen = 0; f.duo.I.st.maxHp = f.duo.I.st.hp = 1e5; }

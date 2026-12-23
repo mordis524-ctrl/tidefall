@@ -9,12 +9,18 @@ R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');F=os.path.join(R
 NAMES={'vesperlock':(F+'Fraunces_700Bold.ttf','THE_SHUT_GATE VESPERLOCK','swash',8),
  'captain':(F+'samples/chorus.woff','The Drowned Captain','swash',2),
  'iceTroll':(F+'Fraunces_700Bold.ttf','THE FROST TROLL','carved',9),
- 'emberTyrant':(F+'samples/bitter-800.woff','THE FORGE TYRANT','forged',9)}
-# a letter that is drawn, not written: the O of Vesperlock is his lock. js/boss/nameArt.js puts the keyhole into it
+ 'emberTyrant':(F+'samples/bitter-800.woff','THE FORGE TYRANT','forged',9),
+ 'tollkeeper':(F+'Fraunces_700Bold.ttf','THE TOLLKEEPER','swash',7)}
+# a letter that is drawn, not written: in the O of the Tollkeeper hangs his bell, with its lip and the clapper under it
+def bell():
+    k,cx,y0=.60,54,-24;R=[(50,2),(46,-8),(36,-22),(31,-40),(28,-60),(24,-74),(14,-84),(5,-87)];body=[(cx+x*k,y0+y*k) for x,y in R]+[(cx-x*k,y0+y*k) for x,y in reversed(R)]
+    o=lambda cx,cy,rx,ry,n=18,back=False:[(cx+rx*math.sin(i/n*6.2832*(-1 if back else 1)),cy-ry*math.cos(i/n*6.2832)) for i in range(n)]
+    return [o(cx,-49,55,56,48),o(cx,-49,42.5,45,48,True),body,o(cx,y0+7,6.5,6)]
+# the O of Vesperlock is his lock: js/boss/nameArt.js puts the keyhole into it
 def lock():
     o=lambda cx,cy,rx,ry,n=20,back=False:[(cx+rx*math.sin(i/n*6.2832*(-1 if back else 1)),cy-ry*math.cos(i/n*6.2832)) for i in range(n)]
     return [o(50,-50,50,53),o(50,-50,31,34,20,True)]
-DRAWN={('vesperlock','O'):(lock,100)}
+DRAWN={('tollkeeper','O'):(bell,108),('vesperlock','O'):(lock,100)}
 def flat(font,ch,steps):
     gs=font.getGlyphSet();n=font.getBestCmap()[ord(ch)];p=DecomposingRecordingPen(gs);gs[n].draw(p);out=[];cur=[]
     q=lambda a,b,c,t:tuple((1-t)**2*a[i]+2*t*(1-t)*b[i]+t*t*c[i] for i in (0,1))

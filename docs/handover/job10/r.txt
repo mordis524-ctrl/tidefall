@@ -1,0 +1,45 @@
+until tfScene.active
+run 20
+js tfScene.skip(true)
+ai off
+god
+until !tfScene.active
+run 15
+hud off
+at 0 3 0 -3
+run 70
+fire R
+act 2.6
+shot r1
+act 4.2
+shot r2
+act 4.62
+shot r3
+act 5.6
+shot r4
+act 7.2
+shot r5
+act 9
+shot r6
+until tfBossTest.brain.boss.act===null
+run 100
+phase 2
+run 6
+shot p2
+run 60
+fire W
+until tfBossTest.brain.hazards().tide.phase==='high'
+run 20
+js (()=>{const b=tfBossTest.brain.boss,c=tfBossTest.brain.props.columns[2];b.g.position.x=c.x+2.6;b.g.position.z=c.z-1.5;tfBossTest.player.position.set(c.x-1.2,0,c.z+1.2);})()
+run 40
+fire Q
+act 1.0
+shot c1
+until tfBossTest.brain.boss.stun>0
+run 3
+js import('/js/game/index.js').then(m=>m.fx.map(f=>[f.life.toFixed(2),f.max,f.mesh.visible,f.mesh.position.toArray().map(v=>+v.toFixed(1)),f.mesh.children.length]))
+run 6
+shot c3
+run 30
+js import('/js/game/index.js').then(m=>[tfBossTest.brain.boss.stun,tfBossTest.brain.boss.exposed,m.fx.map(f=>[f.life.toFixed(2),f.max,f.mesh.visible,f.mesh.position.toArray().map(v=>+v.toFixed(1)),f.mesh.children.length])])
+shot c4

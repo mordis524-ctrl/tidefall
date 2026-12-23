@@ -17,6 +17,8 @@ import { STONEWORDS } from '../data/stonewords.js';
 import { createStoneFx } from '../fx/stoneFx.js';
 import { createTreeCombat } from '../skillTreeCombat.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { status } from '../status/store.js';   // STATUS
+import { TOUCH } from '../data/statuses.js';
 import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
 import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageEnemy, dungeon, enemies, feelHit, heroModel, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
   visuals, numLift } from './index.js';
@@ -25,7 +27,7 @@ import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageE
 export const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
   alive:e=>!e.dead,
-  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
+  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{const T=TOUCH[id];if(T)status.set(e,T.id,{seconds:T.seconds,from:nameOf(id)});/* STATUS */const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
   ended:(a,refs)=>lastCut(a,refs),   // ULTIMATES: Nightfall
   solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
@@ -34,14 +36,15 @@ export const engine = createAbilityEngine({
     visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});share.look(id,o);},
   sound:n=>{if(!n)return;sfx(n);share.sound(n);},
   // SLOW: an enemy moves slower for a while (Frost Nova). The original speed comes back when the timer runs out.
-  slow:(e,f,sec,quiet)=>slowEnemy(e,f,sec,quiet),
+  slow:(e,f,sec,quiet,from)=>slowEnemy(e,f,sec,quiet,from),told:(e,id,o)=>status.set(e,id,o),   // STATUS
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;G.moving=false;st.target=null;},
 });
 // MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
 export const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>G.wards,toast,isTown:()=>IS_TOWN,kit:()=>G.kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
 // SLOW: an enemy moves slower for a while (Frost Nova, Riptide Roll). The original speed comes back when the timer runs out.
-function slowEnemy(e,f,sec,quiet){if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));if(quiet)return;/* an ultimate shows it in its own way */const c=new THREE.Color(.5,1.6,2.6);burst(e.g.position.x,1,e.g.position.z,c,6);share.burst(e.g.position.x,1,e.g.position.z,c,6);}
+const nameOf=id=>Object.values(G.kit).find(a=>a?.id===id)?.name||'';
+function slowEnemy(e,f,sec,quiet,from=G.kit.S?.name){status.set(e,'chill',{seconds:sec,slow:Math.min(.9,f),from});/* STATUS */if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));if(quiet)return;/* an ultimate shows it in its own way */const c=new THREE.Color(.5,1.6,2.6);burst(e.g.position.x,1,e.g.position.z,c,6);share.burst(e.g.position.x,1,e.g.position.z,c,6);}
 // SKILLTREE: what the Warrior's Awakenings, Apexes and passives do in a fight (js/skillTreeCombat.js; numbers js/data/skillTree.js)
 export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
   engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
@@ -59,8 +62,9 @@ export const stones=createStoneCombat({st,rng,
   verse:id=>{if(!G.hero||!learnVerse(G.hero,id))return;G.saveSoon=true;sfx('lootRare');banner('A second verse','verse',2.4);const say=()=>G.bannerT>0?setTimeout(say,250):toast('The rest of '+STONEWORDS[id].name+' is in your Stonewords book');setTimeout(say,500);   // the message waits until the title is gone
   },
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
-  slow:(e,f,sec)=>{if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
-  freeze:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},
+  told:(e,id,o)=>status.set(e,id,e.def?.boss&&o.hurt?{...o,hurt:()=>o.hurt()*bossTakes(e.type,id)}:o),   // STATUS
+  slow:(e,f,sec)=>{status.set(e,'chill',{seconds:sec,slow:Math.min(.9,f),from:'Frost'});if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
+  freeze:(e,sec)=>{status.set(e,'freeze',{seconds:sec,from:STONEWORDS.frostbiteEdge.name});if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},
   look:share.stones(createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player})),toast,sfx:n=>{sfx(n);share.sound(n);}});
 // TIDEMARKS + ORANGES: what the weapon's magic does (rules js/items/markCombat.js, looks js/items/markLooks.js, numbers js/data/tidemarks.js).
 export const markLooks=createMarkLooks({scene,player,groundY,addFx,glowTex,body:()=>heroModel.body,play:(id,at,o)=>{visuals.play(id,{origin:new THREE.Vector3(at.x,groundY(at.x,at.z)+(at.y||0),at.z),overrides:o});share.play(id,at,o);}});

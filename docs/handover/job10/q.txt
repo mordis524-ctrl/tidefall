@@ -1,0 +1,41 @@
+run 40
+js tfScene.skip(true)
+ai off
+god
+until !tfScene.active
+run 40
+at 0 2 0 -4
+run 60
+shot q0
+fire Q
+act .6
+shot q1
+act 1.0
+shot q2
+run 5
+shot q3
+run 6
+shot q4
+run 14
+shot q5
+calls 2
+run 30
+shot q6
+at 1 -1 0 -5
+fire melee
+act .5
+shot m1
+run 7
+shot m2
+until tfBossTest.brain.boss.act?.kind==='melee'&&tfBossTest.brain.boss.act.t<.1
+act .4
+shot m3
+run 5
+shot m4
+until tfBossTest.brain.boss.act?.kind==='melee3'
+act .5
+shot m5
+run 8
+shot m6
+run 6
+shot m7
