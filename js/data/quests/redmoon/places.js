@@ -47,4 +47,10 @@ export const AT={
   // the Ninth Count
   countHouse:[-30,-16.6], // the door of the Count House
   countRing:[-34,-14.4],  // until the hall is built, the ring is out front
+  // the Kindly Dark and Good as New
+  darkBench:[-46,-10],    // Lull's bench, where the lamps don't reach. Behind it, sometimes, a door
+  geranium:[-43.6,31.6],  // Basil's window, one side of the alley
+  shutters:[-36.6,31.6],  // Mina's window, the other side
+  mendery:[36,-14.4],     // the Mendery
+  brothers:[30.5,-12.6],  // Wat, Gil and their wagon
 };

@@ -49,5 +49,42 @@ export const MORE=[
       {id:'constance.up',once:true,weight:2,when:pick('redmoon.nine','up'),text:'That boot you pulled yourself up on was mine. I’m not saying anything. I’m saying I stood still.'},
       {id:'constance.won',once:true,weight:2,when:pick('redmoon.nine','won'),text:'People keep asking me what it was like. I tell them the truth. It was lovely. I could see the whole ceiling.'},
       {id:'constance.b',when:{member:'fighters'},text:'You’ve got the bad chair. Lean left. Your other left.'},
-      {id:'constance.a',text:'Onions. They don’t chop themselves. I’ve asked them to.'}]}
+      {id:'constance.a',text:'Onions. They don’t chop themselves. I’ve asked them to.'}]},
+  // ---- the Kindly Dark ----
+  {id:'lull',name:'Lull',job:'',at:AT.darkBench,face:.5,look:{model:'heroFRobe',hair:'#2a2630',dye:{main:'ink',trim:'ink',metal:'slate'},scale:1.18,prop:'candleSnuffer'},
+    voice:{pitch:196,sway:.05,pace:4.6,size:1.02,breath:.5,buzz:'soft',bounce:0},lines:[
+      {id:'lull.finish',once:true,weight:2,when:{member:'dark'},text:'There’s a chair in there that’s started to look like you. I’d sit in it, before it gets'},
+      {id:'lull.mend',once:true,weight:2,when:{member:'keepers'},text:'I’m not angry. I brought cake, you ate it, and he’s still here. I’ve had much worse evenings than'},
+      {id:'lull.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','done']},text:'The Song sent a thank-you note. It’s very short. It’s just the word “The” and then the word'},
+      {id:'lull.a',text:'Don’t mind me. Hardly anyone ever'}]},
+  {id:'basil',name:'Basil',job:'Keeps a geranium',at:AT.geranium,face:.6,look:{model:'heroM',hair:'#8f8a84',dye:{main:'moss',trim:'snow',metal:'bark'},scale:1.18},
+    voice:{pitch:146,sway:.18,pace:6,size:1.06,breath:.26,buzz:'round',bounce:.06},lines:[
+      {id:'basil.mina',once:true,weight:2,when:pick('redmoon.song','mina'),text:'She’s got worse! Eleven years of no practice, and she’s got so much worse! I’ve asked her to dinner.'},
+      {id:'basil.you',once:true,weight:2,when:pick('redmoon.song','you'),text:'She sang so quietly. She must be getting old. I leave her flowers now. She looks at them as if they’d fallen off a roof.'},
+      {id:'basil.basil',once:true,weight:2,when:pick('redmoon.song','basil'),text:'We’ve got a sign for “soup’s ready” now, and one for “rain.” Last night she did a long one I didn’t know. I think it was a joke. I laughed with both arms.'},
+      {id:'basil.a',text:'It’s not dead. It’s resting. …It’s dead.'}]},
+  {id:'mina',name:'Mina',job:'Reads',at:AT.shutters,face:-.6,look:{model:'heroF',hair:'#d8d2c8',dye:{main:'crimson',trim:'snow',metal:'sunGold'},scale:1.1},
+    voice:{pitch:240,sway:.3,pace:7.4,size:1.2,breath:.04,buzz:'reed',bounce:.2},lines:[
+      {id:'mina.mina',once:true,weight:2,when:pick('redmoon.song','mina'),text:'PEOPLE KEEP SHUTTING THEIR WINDOWS! I THINK IT’S THE WIND!'},
+      {id:'mina.you',once:true,weight:2,when:pick('redmoon.song','you'),text:'THERE WERE FLOWERS HERE AGAIN! WHO’S LOSING ALL THESE FLOWERS?'},
+      {id:'mina.basil',once:true,weight:2,when:pick('redmoon.song','basil'),text:'HE CAN’T SPELL! ELEVEN YEARS I LOOKED AT THAT MAN, AND I NEVER KNEW HE COULDN’T SPELL! IT’S ADORABLE!'},
+      {id:'mina.a',text:'WHAT? COME INTO THE LIGHT!'}]},
+  // ---- Good as New ----
+  {id:'pim',name:'Pim Tacker',job:'Good as New',at:[34.4,-14],face:.2,look:{model:'heroRogue',hair:'#d29a5a',dye:{main:'bark',trim:'teal',metal:'sunGold'},scale:1.16,prop:'gluePot'},
+    voice:{pitch:204,sway:.28,pace:9.8,size:.98,breath:.14,buzz:'soft',bounce:.18},lines:[
+      {id:'pim.finish',once:true,weight:2,when:{member:'dark'},text:'Your boots need new heels. Leave them on the bench. …I’m not doing it for you. It’s for the boots.'},
+      {id:'pim.mend',once:true,weight:2,when:{member:'keepers'},text:'Hold this? Great. Now it’s glued to you. It’s fine! It’s fine, it happens to everyone, there’s a bucket.'},
+      {id:'pim.marit',once:true,weight:2,when:pick('redmoon.axe','marit'),text:'Those brothers came back! They want a new handle. One that fits their grandma’s hand. I said it won’t fit yours, and they said, “We know.”'},
+      {id:'pim.a',text:'If it’s broken, put it on the left. If it’s on the right, it’s fixed. If it’s in the middle, please don’t breathe.'}]},
+  {id:'seventeen',name:'Seventeen',job:'Good as New',at:[38,-14.2],face:-.2,look:{model:null,body:'brassMan',scale:1.2},
+    voice:{pitch:172,sway:.1,pace:5.4,size:1.1,breath:.02,buzz:'reed',bounce:.06},lines:[
+      {id:'seventeen.still',weight:2,when:{member:'dark'},text:'…'},
+      {id:'seventeen.new',once:true,weight:2,when:{member:'keepers'},text:'Pim tells me I don’t care for pears. I had one, to check. He’s quite right. Isn’t that wonderful? Somebody knew.'},
+      {id:'seventeen.a',text:'Good mor… good evening. How’s your left knee? You’re walking around it.'}]},
+  {id:'wat',name:'Wat',job:'Has an axe',at:AT.brothers,face:.3,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#6d4a2e',dye:{main:'ember',trim:'bark',metal:'slate'},scale:1.3,prop:'axe'},
+    voice:{pitch:110,sway:.12,pace:6.6,size:1.24,breath:.12,buzz:'round',bounce:.06},lines:[{id:'wat.a',text:'It’s the handle that counts. And the head.'}]},
+  {id:'gil',name:'Gil',job:'Also has an axe',at:[32,-12.8],face:-.3,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#6d4a2e',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.3,prop:'axe'},
+    voice:{pitch:116,sway:.14,pace:6.8,size:1.24,breath:.12,buzz:'round',bounce:.06},lines:[{id:'gil.a',text:'He’s been wrong since he was four.'}]},
+  {id:'grandpa',name:'A heap of blankets',job:'Snoring',at:[29,-14.2],face:.8,when:{not:{quest:['redmoon.handleHead','done']}},look:{model:'heroM',hair:'#f0ece4',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.2,prop:'wagonAndBlankets'},
+    voice:{pitch:104,sway:.16,pace:5.2,size:1.2,breath:.36,buzz:'reed',bounce:.04},lines:[{id:'grandpa.a',text:'Zzz. …Zzz. …Are they looking?'}]}
 ];
