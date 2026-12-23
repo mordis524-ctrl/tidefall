@@ -39,7 +39,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **His ideas, not decided:**
   - The epic is a living weapon with a soul: it talks, you take care of it, and it takes the shape that suits your class, so everyone can do the same quest. This would replace "each class has its own secret quest" (story document and docs/EPIC_ITEMS.md).
   - A blacksmith who unlocks an orange's true power, a strong and unique ability. Maybe later you can pull that ability off and put it on a skill or another weapon.
-  - Menu looks players unlock and choose, maybe one per level. For the full release, not now. He hasn't picked the first look yet. Claude's favorite is Look 1, Floating Glass Tide.
+  - Menu looks players unlock and choose, maybe one per level. For the full release, not now. The first look is picked: Look 1, Floating Glass Tide.
 - **Claude's suggestions, not decided:**
   - Name for our affixes: Tidemarks. They change how you fight ("every third hit sends out a wave"), because Tidestones already give stats.
   - The living weapon was your own plain weapon. It drowned with you and woke when you did. Five steps, 1.0 to 5.0, one per chapter; a hard trial could give 1.5. Reward care, never punish time away. It needs its own personality, nothing like One Piece's.
@@ -47,13 +47,18 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - Pulling a power off an orange destroys the orange. Powers go on weapons, not skills, because the story rings already change skills. Never on an epic.
 - **To fix with the item rework:** every dungeon boss drops Last Watch every time, for every class (`bossLoot`, js/stones/weaponDrops.js). Ask him how rare it should be.
 
+**Planning tonight's big job (Dec 22, from 8:15 pm, running list)**
+- **Decided:** Look 1, Floating Glass Tide, for the health bar and the Bag. The big curve goes, on the hero's health bar and on the boss's. Claude's plan for that: nearly straight bars that keep the living water.
+- **Must be true of the build:** the samples show 9 weapons and the real Bag holds 20, so all 20 have to fit without crowding.
+- **His idea, not decided yet:** each major boss (the ones that get a cinematic entrance) has its own health bar look. World bosses and the rest share the normal one.
+
 **What is left, for the planning chat to put in order**
 
 | Job | Size | Waiting for |
 |---|---|---|
 | Play co-op from two homes: https://mordis524-ctrl.github.io/tidefall/?coop (every upgrade: https://mordis524-ctrl.github.io/tidefall/?coop&strong) | Small | The owner and a friend |
 | Deep dive on items: colors, affixes, oranges, the blacksmith, the living epic (notes above) | Planning, then big | The owner |
-| Pick a health bar and Bag look: https://mordis524-ctrl.github.io/tidefall/hud-bag-samples.html | Small to pick, medium to build | The owner's pick |
+| Build the health bar and Bag in Look 1, with nearly straight bars: https://mordis524-ctrl.github.io/tidefall/hud-bag-samples.html | Medium | His go |
 | Zone titles, Drowned Keep first, then stop for his look. The new island needs a name and a title too | Medium | His go |
 | New names for Petal Ferry and the ferryman's find | Small | Names from the owner |
 | Story and progression deep dive: who joins the island and when, leveling speed, when systems open | Planning | The owner |
