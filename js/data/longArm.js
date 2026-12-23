@@ -1,7 +1,7 @@
 // THE LONG ARM: every number of his fight. Rules js/boss/longArm/fight.js, body js/boss/longArm/body.js, plan docs/design/long-arm.md. Metres and seconds.
 //   share = damage as a part of the full health of a Warrior of his level (.25 = a quarter)     wind = warning before it lands
 export const LONG_ARM = {
-  id: 'longArm', name: 'The Long Arm', base: 'basaltBrute', level: 30, at: [0, 0], face: 0, hp: 30000, xp: 2400, tag: 6, near: 60, zoom: 1.62, north: 4.6,
+  id: 'longArm', name: 'The Long Arm', base: 'basaltBrute', level: 30, at: [0, 0], face: 0, hp: 30000, xp: 2400, tag: 6, near: 60, zoom: 1.4, north: 3.6,
   phases: [.5], leash: 60, wake: 13, mend: .10, pace: 1.35, turn: 1.15, unit: 1, mercy: .55, slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 2.2 },
   body: { size: 2.5, height: 2.4 }, fist: { size: 2.6, height: 1, mul: 1.5 }, heart: { size: 3.2, height: 2, mul: 2 },
   rest: [1.0, .75],                                                                           // the breath he takes after a move, per phase

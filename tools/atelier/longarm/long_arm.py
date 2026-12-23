@@ -50,11 +50,11 @@ MAT={}
 def iron(seed=1,base=0.,heat=None,rust=.5,rough=.42,dark=0.):
     def f(q,N,Nw,ao,cv):
         big=fbm(q,.55,seed);sm=noise(q,.045,seed+5);L=.36+.26*Nw[:,2]-.10*Nw[:,1]+(big-.5)*.30+(sm-.5)*.07+base-(1-ao)*.42
-        c=ramp(L,'#0c1122','#18233d','#293a5c','#425675','#6b82a0')
+        c=ramp(L,'#0a0c15','#161b29','#272f42','#414c61','#6d7b8f')
         c=mix(c,'#0a0b16',(1-ao)*.75+dark)                                                            # soot sits in the corners
         r=ss(.52,.75,fbm(q,.20,seed+9))*ss(1.,.35,ao)*rust;c=mix(c,'#4a1a16',r*.75)                   # dried blood and rust, only where water stands
         st=ss(.60,.80,noise(q*A(1,1,.12),.05,seed+2))*ss(.2,-.5,Nw[:,2])*.35;c=mix(c,'#080a14',st)     # streaks running down
-        w=np.clip(cv,0,1)*(.35+1.15*noise(q,.16,seed+3));e=ss(.17,.50,w);c=mix(c,'#8b9fb6',e*.85);c=mix(c,'#dfe3e4',ss(.50,.85,w)*.9)     # worn, pale edges
+        w=np.clip(cv,0,1)*(.35+1.15*noise(q,.16,seed+3));e=ss(.20,.56,w);c=mix(c,'#8b9fb6',e*.85);c=mix(c,'#dfe3e4',ss(.50,.85,w)*.9)     # worn, pale edges
         sc=ss(.83,.88,noise(q*A(3.2,.5,1.1),.035,seed+4))*ss(.45,.6,big);c=mix(c,'#7f90a6',sc*.5)       # scratches
         R=rough+.05*(sm-.5)+.10*(big-.5)+.22*(1-ao)+.30*r-.20*e-.10*sc;m=1-.55*r
         h=heat(q,N,cv) if heat else np.zeros(len(q),F);c=mix(c,'#1a0705',np.clip(h*1.5,0,1)*.8)
@@ -94,7 +94,7 @@ def helmf(p,det=False):
     keel=smax(smax(helm0(q,.050),x-.034-.02*ss(.2,.55,z),.012),.17-z,.02);d=np.minimum(d,keel)
     band=smax(helm0(q,.032),np.maximum(np.abs(y-.17+.12*z)-.028,z-.5),.01);d=np.minimum(d,band)
     # the slit: from the chin to the crown, so it can be seen from above, too
-    w=.017+.013*ss(-.42,-.05,z)*ss(.42,.05,z);cut=np.maximum(np.maximum(x-w,y-(-.13+.35*np.maximum(z-.25,0))),np.maximum(-.50-z,z-.47));d=smax(d,-cut,.010)
+    w=.022+.017*ss(-.42,-.05,z)*ss(.42,.05,z);cut=np.maximum(np.maximum(x-w,y-(-.13+.35*np.maximum(z-.25,0))),np.maximum(-.50-z,z-.47));d=smax(d,-cut,.010)
     for i in range(4):                                               # breathing cuts, slanted like gills
         c=np.maximum(np.abs((z+.44-i*.075)-.75*(x-.09))-.011,np.maximum(np.abs(y+.20+.02*i)-.10,.045-x));d=smax(d,-np.maximum(c,-helm0(q,-.03)-0.),.006)
     return d
@@ -104,7 +104,7 @@ for s in(-1,1):
     for z in np.linspace(-.42,.36,7):
         y=.17-.12*z;W=np.interp(z,_zz,_Wz)+.032;f=np.interp(z,_zz,_Fz)+.032;b=np.interp(z,_zz,_Bz)+.032;L=(f+b)/2;cy=(b-f)/2;R=(L*L+W*W)/(2*W);x=np.sqrt(max(R*R-(y-cy)**2,0))-(R-W);HRIV.append((RH[:3,:3]@np.array([s*x,y,z]))*HK+np.array(HEAD))
 def helmd(p): return np.minimum(helmf(p,True),pts(p,HRIV,.015))
-def slitheat(q,N,cv): h=hl(q);return (ss(.034,.020,np.abs(h[:,0]))*ss(-.004,-.030,helm0(h))*ss(.52,.46,h[:,2])*ss(-.54,-.48,h[:,2])*(h[:,1]<.1)*(.55+.75*np.exp(-((h[:,2]-.06)/.17)**2))).astype(F)
+def slitheat(q,N,cv): h=hl(q);return (ss(.046,.032,np.abs(h[:,0]))*ss(-.004,-.030,helm0(h))*ss(.52,.46,h[:,2])*ss(-.54,-.48,h[:,2])*(h[:,1]<.1)*(.55+.75*np.exp(-((h[:,2]-.06)/.17)**2))).astype(F)
 part('helm',helmf,((-.14,-1.62,3.02),(.74,-.18,4.66)),.0115,2400,fd=helmd,paint=iron(1,.02,slitheat,rust=.12,rough=.33),bone='head',w=1.25)
 # horns: out, back, then up. His right one is whole, the left one is a stump that never went out
 def hornpts(s): return [RH[:3,:3]@(np.array([s*a,b,c]))*1.0+np.array(HEAD) for a,b,c in((.15,.12,.40),(.46,.30,.62),(.98,.62,.66),(1.16,1.12,.98),(.80,1.20,1.72))]

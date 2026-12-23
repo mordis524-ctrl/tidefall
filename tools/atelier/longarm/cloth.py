@@ -23,6 +23,6 @@ def pn(k,o): return noise(np.stack([q2[:,0]*k,q2[:,1]*k,np.full(len(q2),o*1.7)],
 def tile(k,seed):
     a=np.random.default_rng(seed).random((k,k));a=np.pad(a,1,mode='wrap')[:, :];return cv2.resize(a.astype(F),None,fx=N/k,fy=N/k,interpolation=cv2.INTER_CUBIC)[int(N/k):int(N/k)+N,int(N/k):int(N/k)+N].ravel()
 w=np.stack([tile(16,1)-.5,tile(16,2)-.5],1)*.018+np.stack([tile(64,3)-.5,tile(64,4)-.5],1)*.006;d,i=t.query((q2+w)%1.,k=2,workers=-1);edge=(d[:,1]-d[:,0])*n;tone=g.random(n*n)[i[:,0]];hue=g.random(n*n)[i[:,0]]
-b=.5*tile(8,5)+.3*tile(32,6)+.2*tile(128,7);L=.30+.30*(tone-.5)+.50*(b-.5)+.16*ss(.05,.28,edge)*ss(.5,.25,edge);c=ramp(np.clip(L,0,1),'#141230','#25254f','#3a3f70','#5a6291','#8089b0');c=mix(c,'#4a3a6b',hue*.35);c=mix(c,'#0b0a1f',ss(.15,.03,edge)*.92);c=mix(c,'#1f4a4a',ss(.60,.72,tile(24,8)*.6+tile(96,9)*.4)*ss(.30,.08,edge)*.8)
+b=.5*tile(8,5)+.3*tile(32,6)+.2*tile(128,7);L=.30+.30*(tone-.5)+.50*(b-.5)+.16*ss(.05,.28,edge)*ss(.5,.25,edge);c=ramp(np.clip(L,0,1),'#1d1b38','#34345a','#4d4f78','#6b6e96','#9296b4');c=mix(c,'#5c4a70',hue*.35);c=mix(c,'#0b0a1f',ss(.15,.03,edge)*.92);c=mix(c,'#1f4a4a',ss(.60,.72,tile(24,8)*.6+tile(96,9)*.4)*ss(.30,.08,edge)*.8)
 c=c*(.90+.2*tile(256,10))[:,None];cv2.imwrite(OUT+'floor.webp',(c.reshape(N,N,3)[:,:,::-1]*255).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,82]);cv2.imwrite('/tmp/cl.png',cv2.resize(np.dstack([img[:,:,2],img[:,:,1],img[:,:,0]])*img[:,:,3:]*255+60*(1-img[:,:,3:]),(1100,800)))
 print({f:os.path.getsize(OUT+f)//1024 for f in os.listdir(OUT)})

@@ -43,7 +43,7 @@ function ironOf(f, renderer, own) {
       .replace('#include <emissivemap_fragment>', `float hm=mm.b;vec3 vN=normalize(normal),vE=normalize(vViewPosition);vec3 rl=normalize((viewMatrix*vec4(uRimAt,0.)).xyz);
         float fr=pow(1.-clamp(dot(vN,vE),0.,1.),2.6);totalEmissiveRadiance+=uRim*fr*smoothstep(-.25,.75,dot(vN,rl))*mix(.15,1.,gAo)*uRimK;
         vec3 toH=uLamp-vWp;float dh=length(toH);vec3 lh=(viewMatrix*vec4(toH/dh,0.)).xyz;totalEmissiveRadiance+=coal(.9)*(diffuseColor.rgb*1.6+.05)*uFlare*pow(clamp(dot(vN,lh)*.7+.3,0.,1.),1.7)/(.30+dh*dh*2.6)*mix(.3,1.,gAo);
-        totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.10,.07,.16),vec3(.44,.52,.80),clamp(vN.z*.6+dot(vN,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*.45+.1,0.,1.))*mix(.25,1.,gAo)*.80*uRimK;
+        totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.10,.07,.14),vec3(.50,.55,.70),clamp(vN.z*.6+dot(vN,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))*.45+.1,0.,1.))*mix(.25,1.,gAo)*.62*uRimK;
         gHot=clamp(hm*(vHeat+uAll)*1.6-.25,0.,1.);totalEmissiveRadiance*=1.-gHot;totalEmissiveRadiance+=coal(hm*(vHeat+uAll))*step(.004,hm)+vec3(1.,.55,.35)*uHit*(.10+fr*.9);`); };
   m.customProgramCacheKey = () => 'longarm'; return m;
 }
@@ -84,7 +84,7 @@ export async function longArmBody(scene, renderer) {
   // ---- the chain and the fist: two heavy points, the eye at the wrist and the middle of the hand
   const N0 = LINKS, chain = new Rope(N0 + 1, LINK, { radius: .155, drag: .25, grip: 9, rounds: 18, gravity: 24 }), REACH = .98; chain.r[N0] = .30; chain.r[N0 + 1] = .54; chain.stiffAt = N0; chain.stiff = REACH;
   const HEAVY = .035; let lead = null, leadAge = 0, second = null; const fistUp = new T.Vector3(0, 1, 0), fistDir = V(), fistAt = V();
-  const B = { root, model, air, bones, chain, iron, mixer: new T.AnimationMixer(model), acts: {}, info: f.info, heat: { slit: 1.45, stump: 1, heart: 1, chain: 0, fist: 0 }, grip: 0, cage: 0, wind: [0, 0, -1.2], beat: 0, flare: .5, time: 0, hit: 0, phaseNow: 1, bones2: bind, sock, carried, fistAt, fistDir, touch: false, slide: 0, tight: 0 };
+  const B = { root, model, air, bones, chain, iron, mixer: new T.AnimationMixer(model), acts: {}, info: f.info, heat: { slit: 1.45, stump: 1, heart: 1, chain: 0, fist: 0 }, grip: 0, cage: 0, out: 0 /* 1 = the heart has slid out of the open cage */, wind: [0, 0, -1.2], beat: 0, flare: .5, time: 0, hit: 0, phaseNow: 1, bones2: bind, sock, carried, fistAt, fistDir, touch: false, slide: 0, tight: 0 };
   for (const k of f.glb.animations) B.acts[k.name] = B.mixer.clipAction(k);
   // the second chain of phase two, from his left hand
   const chainL = new Rope(10, LINK, { radius: .155, drag: .25, grip: 9, rounds: 16, gravity: 24 }); chainL.w[10] = .12; chainL.r[10] = .2; B.chainL = chainL;
@@ -148,13 +148,13 @@ export async function longArmBody(scene, renderer) {
     for (const o of backs) { sock(o.s, a); o.r.hold(0, a.x, a.y, a.z); o.r.step(h); if (own) o.r.avoid(...bars[0].slice(0, 6), .40, 2); }
     // the heart: a pendulum on three chains that only pull
     if (B.heartHand) { heartWas.copy(heartAt); heartAt.lerp(B.heartHand, .2); return; }
-    a.copy(heartAt); heartAt.multiplyScalar(1.985).addScaledVector(heartWas, -.985); heartAt.y -= 16 * h * h; heartWas.copy(a); const m = bones.chest.matrixWorld; for (let r = 0; r < 6; r++) hold.forEach((n, i) => { sock(n, b); c.copy(heartAt); c.y += .22; d.subVectors(c, b); const L = d.length(), R = rest[i] * 1.01; if (L > R) heartAt.addScaledVector(d, -(L - R) / L * .5); });
-    carried('chest', P.heart, b); d.subVectors(heartAt, b); if (d.length() > .16) { d.setLength(.16); heartAt.copy(b).add(d); }
+    a.copy(heartAt); heartAt.multiplyScalar(1.985).addScaledVector(heartWas, -.985); heartAt.y -= 16 * h * h; heartWas.copy(a); const m = bones.chest.matrixWorld; for (let r = 0; r < 6; r++) hold.forEach((n, i) => { sock(n, b); c.copy(heartAt); c.y += .22; d.subVectors(c, b); const L = d.length(), R = rest[i] * (1.01 + 1.2 * B.out); if (L > R) heartAt.addScaledVector(d, -(L - R) / L * .5); });
+    carried('chest', P.heart, b); if (B.out > .01) { d.set(0, -.22, .62).transformDirection(root.matrixWorld).multiplyScalar(.66 * B.out); b.add(d); heartAt.lerp(b, .06); } d.subVectors(heartAt, b); if (d.length() > .16) { d.setLength(.16); heartAt.copy(b).add(d); }
   }
   function draw(dt) {
     root.updateMatrixWorld(); // bones that hang
     const t = B.time, pulse = Math.pow(Math.max(0, Math.sin(t * B.rate)), 14) + .55 * Math.pow(Math.max(0, Math.sin(t * B.rate - .75)), 14); B.beat = pulse; const h = B.heat;
-    mB.makeRotationFromQuaternion(bones.chest.getWorldQuaternion(qA).multiply(qB.setFromRotationMatrix(bind.chest).invert())); const hs = 1 + pulse * .10 + (B.swell || 0) * .5; moveOf.copy(mB).scale(e.setScalar(hs * (B.heartSize ?? 1))); moveOf.setPosition(heartAt); moveOf.multiply(mA.makeTranslation(-P.heart[0], -P.heart[1], -P.heart[2])); setBone('heart', new T.Matrix4().multiplyMatrices(moveOf, bind.heart));
+    mB.makeRotationFromQuaternion(bones.chest.getWorldQuaternion(qA).multiply(qB.setFromRotationMatrix(bind.chest).invert())); const hs = 1 + pulse * .10 + (B.swell || 0) * .5; moveOf.copy(mB).scale(e.setScalar(hs * (B.heartSize ?? 1) * (1 + .35 * B.out))); moveOf.setPosition(heartAt); moveOf.multiply(mA.makeTranslation(-P.heart[0], -P.heart[1], -P.heart[2])); setBone('heart', new T.Matrix4().multiplyMatrices(moveOf, bind.heart));
     drawFist();
     u.uHeat.value.set(h.slit, h.stump * (1 + .12 * Math.sin(t * 7.3) + .08 * Math.sin(t * 17)), h.heart * (.72 + .5 * pulse)); u.uLamp.value.copy(heartAt); u.uFlare.value = B.flare * (.6 + .6 * pulse); u.uHit.value = B.hit; B.hit = Math.max(0, B.hit - dt * 5);
     // chains
