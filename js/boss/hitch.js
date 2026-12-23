@@ -187,7 +187,9 @@ export function createHitch(env, given = {}) {
   }
   H.redAt = (x, z) => { const o = onLine(x, z, ra, rb); return [o.x, o.z]; };                    // the nearest spot on the red rope
   H.finish = () => { if (resting) return; resting = true; H.hp = e.hp = 1; H.state = 'letting go'; reached.delete(hero || S); run((function* () { yield* rest(); H.end(true); })(), 'rest'); };
-  H.end = (won, pause = 0) => { if (H.over) return; H.over = true; marks.clear(); env.bar?.(null); if (won !== true) { clean(); if (won === false) reached.set(hero || S, H.phase); H.act = null; for (const L of [...H.lines]) drop(L, false); for (const s of shadows) s.s.gone = true; B.tie('bow', 3); aim.limp = 1; } if (st.target?.giantPart) st.target = null; const go = () => { S.done?.(won); if (won !== true) H.dispose(); }; pause ? setTimeout(go, pause) : go(); };
+  // nobody is fighting anymore: as long as his parts counted as enemies nearby, no story could go on in this court
+  const gone = () => { for (const q of [...H.parts.map(o => o.p), e]) { const i = env.enemies.indexOf(q); if (i >= 0) env.enemies.splice(i, 1); } };
+  H.end = (won, pause = 0) => { if (H.over) return; H.over = true; gone(); marks.clear(); env.bar?.(null); if (won !== true) { clean(); if (won === false) reached.set(hero || S, H.phase); H.act = null; for (const L of [...H.lines]) drop(L, false); for (const s of shadows) s.s.gone = true; B.tie('bow', 3); aim.limp = 1; } if (st.target?.giantPart) st.target = null; const go = () => { S.done?.(won); if (won !== true) H.dispose(); }; pause ? setTimeout(go, pause) : go(); };
   H.undo = () => { H.state = 'undone'; B.tie('undone', 1.3); B.slideBy = 0; aim.limp = 1; B.shineBy = 0; sfx('letGo'); };                                        // "It comes undone like a shoelace."
   H.run = (name, ...a) => { clean(); marks.clear(); run({ Q: slip, W: halves, E: cinch, R: fast, whip: whips, grab, climb, haul, down: () => down(4, 1.5) }[name](...a), name); };   // tests
 

@@ -16,6 +16,7 @@
 //   optional: fight:{...}      starts when he gets there; won = next, lost = `lost` (a step) or stay and try again
 //             when:{...}       the step waits until this is true, then goes to next (no `at` needed)
 //             end:'outcome'    getting to this step ends the quest
+//             lead:[x,z]       for a step that only waits (`when`): the light leads here, the entrance of the place where it happens
 //             topic:'...'      see above            guide:false  no light on the ground (he has to find it himself)
 //             meanwhile:{ npcId:'line' }  what people say while he is on this step
 //             with:'npcId'     this person walks along with him until he is nearly there
