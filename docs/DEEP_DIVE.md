@@ -1,6 +1,6 @@
 # The big research deep dive
 
-Written Dec 22 (night) by Claude with the owner. The research chat works from this file. It looks things up and writes advice. It never changes the game.
+Written Dec 22 (night) by Claude with the owner. The research chat works from this file. Topics 11 and 12 were added at 9:10 pm. It looks things up and writes advice. It never changes the game.
 
 ## Rules
 - Only write inside `docs/research/`. Don't touch game code, docs/NEXT_PLAN.md, docs/TONIGHT.md, docs/STORY_BUILD.md or HANDOFF.md. Get the newest main before every save.
@@ -40,6 +40,10 @@ Written Dec 22 (night) by Claude with the owner. The research chat works from th
 **9. The opening video.** Ways to make a gorgeous opening movie: inside the game's own engine, in Blender, or with video tools, and what each costs. Story cutscenes never show the player's hero. Say which one you would pick and what must be finished first.
 
 **10. Making the whole game match.** The new look is Blender models and paint that match the pink blossom tree (docs/LOOK_STANDARD.md). List every zone, screen and character that still has the old look, score each one from the code and its test pages, and put them in the best order to fix. This is the plan for the big graphics overhaul, so be complete.
+
+**11. A world full of stories and surprises.** How Elder Scrolls writes short side stories, how Fallout does super rare random events, how Dragon Age and Mass Effect bring a choice back hours later without building the game twice, how Elden Ring hides bosses that many players never find, and how a tower or a prison can be a whole adventure without always ending in a boss. Give 10 rare events, 5 tower floors with different rules, and 5 choices with a payoff much later, all our own. Leave out anything about our main story, because this repo is public.
+
+**12. Builds, merging and showing off.** How Path of Exile, Diablo and Elden Ring let players become overpowered without ruining the game or co-op, and how long that should take. How merging systems stay exciting. Give a plan for making our souls, Tidestones and stonewords (js/data/souls.js, tidestones.js, stonewords.js) work together, and for making each one visible on the weapon.
 
 ## At the end
 Write `docs/research/README.md`: one page with the 15 best ideas from all topics, ranked, each with its score, cost and link. The owner goes through it with Claude, one question at a time.

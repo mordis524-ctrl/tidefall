@@ -70,6 +70,27 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   2. Boss health bars, Glimmergut's cave and fight, Vesperlock's fight, ultimates, trees that fade around the hero, open-world enemies already standing there, the new heroes as their models arrive.
   3. As the research and story chats finish: Lighthouse Crab moves, painted Keep walls and floors, items and affixes, shopkeepers, choices, the start island, then the graphics overhaul zone by zone.
 
+**What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
+A place people come to with friends to explore, build strong characters, fight wild bosses, raise animals and hang out. A little of what makes many games good, not a copy of any one. Not everything at launch.
+- Claude's three tests for a new idea (not decided): the world remembers what you did, curiosity pays off, or your hero and home become more yours. An idea that does none of them waits.
+
+| His idea | Claude's score | When |
+|---|---|---|
+| Good short storylines all through the world, like Elder Scrolls side quests | 9.5 | Story chat writes them, then wave 3 |
+| A prison that ends with a shackled creature and a choice (free it or not) instead of a boss, paid off much later | 10 | Story chat, then wave 3 |
+| Choices for a town that come back later, some big enough to change the main story | 9 | One big one per land. Later scenes change, the road stays the same |
+| Super rare random events | 9.5 | Wave 2, open world |
+| A tower to climb, every floor a different test (our own floors and story) | 9.5 | After the story chat |
+| Bosses in random places that not everybody finds | 9.5 | Wave 2 and on |
+| All boss doors look the same, and one of them is a boss. Beat him and the door is still there, with something worse behind it | 10 | Fits Vesperlock, wave 2, waiting for a yes |
+| Merging, souls and stonewords as a very big thing | 9.5 | After research topic 5 |
+| Weapons whose effects you can really see | 9.5 | Wave 2, with the ultimates |
+| Builds that can get overpowered, earned slowly | 9 | With the item rework |
+| Opening cutscene and boss cutscenes that look like Blender movies | 9 | After the heroes and the story |
+| Voice acting | 9.5 | Last, after the writing |
+| Planting, seeds, crops and animals | 8.5 | Later, starts at Applebell Green |
+| House building | 8 | Later |
+
 **What is left, for the planning chat to put in order**
 
 | Job | Size | Waiting for |
