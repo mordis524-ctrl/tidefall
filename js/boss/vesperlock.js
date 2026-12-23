@@ -42,7 +42,7 @@ export function createVesperlock(env) {
       sfx('keyWind'); fans.push({ x, z, ang, t, all: t }); later.push({ t: t - .24, f: () => sfx('latch') });
     },
     lane(x, z, ang, t, lvl) {
-      const w = K.W, back = w.lengthM / 2; looks.warnLine(w.look.warn, x - Math.sin(ang) * back, z - Math.cos(ang) * back, ang, w.lengthM, w.halfM * 2, t, lvl); play(w.look.doors, x, z, { facing: ang, overrides: { duration: t / .675, half: w.halfM, length: w.lengthM } });
+      const w = K.W, back = w.lengthM / 2; looks.warnLine(w.look.warn, x - Math.sin(ang) * back, z - Math.cos(ang) * back, ang, w.lengthM, w.halfM * 2, t, lvl); play(w.look.doors, x, z, { facing: ang, overrides: { duration: t / .52, half: w.halfM, length: w.lengthM } });
       sfx('doorsRise'); lanes.push({ x, z, ang, t }); later.push({ t: t - .24, f: () => sfx('latch') });
     },
     leap(x, z, t, lvl) { looks.warnCircle(K.E.look.warn, x, z, K.E.radiusM, t, lvl); sfx('wingLeap'); drops.push({ x, z, t }); later.push({ t: t - .24, f: () => sfx('latch') }); },
@@ -61,10 +61,10 @@ export function createVesperlock(env) {
     kneel() {
       const e = boss, T = K.trick, { x, z } = e.g.position; if (back) props.endWall(back.id); back = null; for (const w of walls) props.endWall(w.id); walls.length = fans.length = lanes.length = drops.length = later.length = 0; swings.clear();
       e.act = null; e.face = null; cue(e, null); e.stun = Math.max(e.stun, T.seconds); sfx('kneel'); env.shake(.6); play('vesperShards', x, z, { overrides: { count: 60, height: 3.6, spread: 9, lift: 7, duration: 1.3 } }); play('vesperLatch', x, z, { facing: e.g.rotation.y, overrides: { radius: 7 } });
-      looks.dizzy(T.dizzy, actorOf(e), T.seconds); SHOW.expose(T.seconds); toast('Caught by his own wall!');   // up there, so nothing hides him while he is open
+      looks.dizzy(T.dizzy, actorOf(e), T.seconds); SHOW.expose(T.seconds); later.push({ t: 1.1, f: () => toast('Caught by his own wall!') });   // only when his wall is gone, so the words never cover it
     },
   };
-  let back = null;   // the wall that comes out behind him
+  let veil = 0, back = null;   // the wall that comes out behind him
   const share = (name, ...a) => { env.share?.(name, a); return SHOW[name](...a); };
   function mirror(name, a) { if (!boss) return; mirrored = true; SHOW[name]?.(...a); }
 
@@ -77,6 +77,12 @@ export function createVesperlock(env) {
   function checkPhase() { const f = boss.hp / boss.max; if (boss.phase === 1 && f < K.phases.at[0]) enterPhase(2); if (boss.phase === 2 && f < K.phases.at[1]) enterPhase(3); }
   const inside = (x, z, m = 1.2) => { const a = A(), d = dist(x, z, a.x, a.z), k = d > a.r - m ? (a.r - m) / d : 1; return [a.x + (x - a.x) * k, a.z + (z - a.z) * k]; };
 
+  // where he comes down: never on the plate or on you, but next to it on the far side from the camera, so you both stay in sight
+  function beside(x, z, tx, tz) {
+    const m = K.E.landM, d = dist(x, z, tx, tz) || 1; let ox = (x - tx) / d * m, oz = (z - tz) / d * m; if (oz > -m * .6) { ox = Math.sign(ox || 1) * m * .62; oz = -m * .78; }
+    for (const s of [1, -1]) { const [bx, bz] = inside(tx + ox * s, tz + oz, 1).map(r2); if (dist(bx, bz, tx, tz) > m * .6 && env.canStand(bx, bz)) return [bx, bz]; } return [tx, tz];
+  }
+
   // ---------- the moves ----------
   function begin(kind, again = false) {
     const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase, cd = s => s * K.cooldownScale[ph()], d = dist(x, z, p.x, p.z) || 1, ang = Math.atan2(p.x - x, p.z - z);
@@ -87,7 +93,7 @@ export function createVesperlock(env) {
     } else if (kind === 'W') {
       const w = K.W, t = again ? w.again : w.windup, k = Math.min(d, w.range); share('cue', 'W', t); share('lane', r2(x + Math.sin(ang) * k), r2(z + Math.cos(ang) * k), r2(ang), t, lvl); e.act = { kind, t: 0, end: t + .5 }; e.face = ang; e.cds.W = cd(w.cooldown);
     } else if (kind === 'E') {
-      const q = K.E, k = Math.min(d, q.range), [tx, tz] = inside(x + Math.sin(ang) * k, z + Math.cos(ang) * k, 2.2).map(r2); share('cue', 'E', q.windup); share('leap', tx, tz, q.windup, lvl); e.act = { kind, t: 0, x, z, tx, tz, windup: q.windup, end: q.windup + q.stuckSeconds }; e.face = ang; e.cds.E = cd(q.cooldown);
+      const q = K.E, k = Math.min(d, q.range), [tx, tz] = inside(x + Math.sin(ang) * k, z + Math.cos(ang) * k, 2.2).map(r2); share('cue', 'E', q.windup); share('leap', tx, tz, q.windup, lvl); const [sx, sz] = beside(x, z, tx, tz); e.act = { kind, t: 0, x, z, tx, tz, sx, sz, windup: q.windup, end: q.windup + q.stuckSeconds }; e.face = ang; e.cds.E = cd(q.cooldown);
     } else if (kind === 'R') {
       const r = K.R; pending = pending.filter(m => m !== 'R'); share('cue', 'R', r.windup); share('fold'); e.act = { kind, t: 0, left: r.walls[Math.min(casts++, r.walls.length - 1)], next: r.windup }; e.face = ang; e.cds.R = r.cooldown;
     }
@@ -99,8 +105,8 @@ export function createVesperlock(env) {
     const a = e.act; a.t += dt;
     if (a.kind === 'melee') { if (a.t < a.windup) swings.walk(a, p, dt); if (a.t >= a.end) finish(e); return false; }
     if (a.kind === 'E') {   // up, over, down on the spot
-      const u = a.t / a.windup, k = Math.max(0, Math.min(1, (u - .30) / .66)), go = k * k * (3 - 2 * k); if (u < 1) { p.x = a.x + (a.tx - a.x) * go; p.z = a.z + (a.tz - a.z) * go; e.lift = K.E.liftM * Math.sin(Math.PI * k); }
-      else if (!a.landed) { a.landed = true; e.lift = 0; p.x = a.tx; p.z = a.tz; while (prints.length >= K.print.most) share('unprint', prints[0].id); share('print', nextId++, a.tx, a.tz); }
+      const u = a.t / a.windup, k = Math.max(0, Math.min(1, (u - .30) / .66)), go = k * k * (3 - 2 * k); if (u < 1) { p.x = a.x + (a.sx - a.x) * go; p.z = a.z + (a.sz - a.z) * go; e.lift = K.E.liftM * Math.sin(Math.PI * k); }
+      else if (!a.landed) { a.landed = true; e.lift = 0; p.x = a.sx; p.z = a.sz; e.face = Math.atan2(a.tx - a.sx, a.tz - a.sz) || e.face; while (prints.length >= K.print.most) share('unprint', prints[0].id); share('print', nextId++, a.tx, a.tz); }
       if (a.t >= a.end) { pending = pending.filter(m => m !== 'E'); finish(e); } return false;
     }
     if (a.kind === 'R') {
@@ -153,6 +159,8 @@ export function createVesperlock(env) {
 
   function update(dt) {
     looks.update(dt); const pp = P(), st = env.st; props.update(dt, pp); if (!boss) return;
+    // he is tall: when he stands between the camera and you, your shape shines through him
+    { const q = boss.g.position, dx = Math.abs(pp.x - q.x), dz = q.z - pp.z, on = !boss.dying && !boss.entering && dx < 2.5 && dz > -.7 && dz < 4.6 ? 1 : 0; veil += (on - veil) * Math.min(1, dt * 7); env.unveil?.(veil * .95); }
     if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt);
     swings.update(dt, () => dmg(K.melee.damage));
     for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) later.splice(i, 1)[0].f();
@@ -176,7 +184,7 @@ export function createVesperlock(env) {
   function constrain(pp) { if (!boss || boss.dead || boss.dying) return; const a = A(), d = dist(pp.x, pp.z, a.x, a.z); if (d > a.r) { pp.x = a.x + (pp.x - a.x) / d * a.r; pp.z = a.z + (pp.z - a.z) / d * a.r; } }
   // a wall can come from outside the picture (js/hud/edgeMarks.js)
   const dangers = () => walls.filter(w => !w.hit).map(w => ({ key: w, x: w.x + Math.sin(w.ang) * w.d, z: w.z + Math.cos(w.ang) * w.d, sign: 'wave' }));
-  function clear() { const was = boss; fans.length = lanes.length = drops.length = prints.length = walls.length = later.length = 0; back = null; pending = []; swings.clear(); S.clear(); looks.clear(); props.clear(); if (was) { was.act = null; was.face = null; was.lift = 0; } boss = null; }
+  function clear() { const was = boss; env.unveil?.(0); fans.length = lanes.length = drops.length = prints.length = walls.length = later.length = 0; back = null; pending = []; swings.clear(); S.clear(); looks.clear(); props.clear(); if (was) { was.act = null; was.face = null; was.lift = 0; } boss = null; }
 
   // a threshold between him and the hero, already crossed the right way (the test panel, the pictures, the bot's proof)
   function yourDoor(cross = true) { const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, k = .62; while (prints.length >= K.print.most) share('unprint', prints[0].id); const id = nextId++, px = r2(x + (p.x - x) * k), pz = r2(z + (p.z - z) * k); share('print', id, px, pz); if (cross) share('turn', id, r2(Math.atan2(x - px, z - pz))); }
