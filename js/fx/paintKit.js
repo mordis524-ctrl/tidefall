@@ -98,8 +98,8 @@ export function createPaint({ addFx, groundY }) {
     addFx(m, life, run); run({ life, max: life }, 0, 0); return m;
   }
   // a glowing trail through points [x, y, z], thin at the start and thick at the end
-  function trail(put, pts, width, colors, a = 1) {
-    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d), k = .25 + .75 * i / (pts.length - 1); if (l > .001) put('beam', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, width * k, l * 1.12, colors, { ax: d, a: a * Math.min(1, k * 1.6) }); }
+  function trail(put, pts, width, colors, a = 1, thin = .25) {
+    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d), k = thin + (1 - thin) * i / (pts.length - 1); if (l > .001) put('beam', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, width * k, l * 1.12, colors, { ax: d, a: a * Math.min(1, k * 1.6) }); }
   }
   return { floor, pieces, trail, Y };
 }

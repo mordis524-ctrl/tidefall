@@ -7,29 +7,19 @@ import { INK, createPaint, paintSamplesOf } from '../fx/paintKit.js';
 import { dimDrops } from '../rares/rareLooks.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
-const solidPaint=(color,glow)=>new T.ShaderMaterial({transparent:true,toneMapped:false,uniforms:{o:{value:1},c:{value:new T.Vector3(...color)},e:{value:new T.Vector3(...(glow||[1.5,1.45,1.25]))}},
-  vertexShader:'varying vec3 n,p;void main(){n=normalize(mat3(modelMatrix)*normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform vec3 c,e;uniform float o;varying vec3 n,p;void main(){float l=dot(normalize(n),normalize(vec3(-.4,.85,.45)))*.5+.5;
-    vec3 k=mix(c*vec3(.2,.17,.34),c*.62,smoothstep(.25,.62,l));k=mix(k,mix(c+.05,e,.4),smoothstep(.8,.97,l)*.7);gl_FragColor=vec4(k,o);
-    #include <colorspace_fragment>
-  }`});
-const bell=new T.LatheGeometry([[0,1.05],[.2,1.02],[.34,.88],[.4,.6],[.46,.32],[.62,.08],[.72,0],[.66,-.06],[.5,-.02],[0,-.02]].reverse().map(([x,y])=>new T.Vector2(x,y)),24);
-const lantern=new T.LatheGeometry([[0,.34],[.07,.33],[.09,.27],[.2,.17],[.22,0],[.16,-.16],[.08,-.2],[0,-.2]].reverse().map(([x,y])=>new T.Vector2(x,y)),10);
-for(const g of [bell,lantern])g.userData.kept=true;
 // the copy you leave behind: your own armor in deep sea light with a bright edge. The edge light is one small round picture (a matcap)
 let edge=null;
 const edgeLight=()=>{if(edge)return edge;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),f=g.createRadialGradient(60,56,6,64,64,64);
   f.addColorStop(0,'#5fb4e8');f.addColorStop(.5,'#2f86d8');f.addColorStop(.74,'#2f9cf0');f.addColorStop(.86,'#9ff0ff');f.addColorStop(1,'#ffffff');g.fillStyle=f;g.fillRect(0,0,128,128);edge=new T.CanvasTexture(c);edge.colorSpace=T.SRGBColorSpace;return edge;};
-const ghostPaint=map=>new T.MeshMatcapMaterial({matcap:edgeLight(),map:map||null,color:new T.Color(2.5,2.7,2.9),transparent:true,opacity:.94,toneMapped:false});
+const ghostPaint=map=>new T.MeshMatcapMaterial({matcap:edgeLight(),map:map||null,color:new T.Color(1.7,1.9,2.1),transparent:true,opacity:.94,toneMapped:false});
 // its outline: the hero's own ink line, wide and shining instead of dark
 const ghostLine=()=>{const m=new T.MeshBasicMaterial({color:new T.Color(.5,1.35,1.6),side:T.BackSide,transparent:true,toneMapped:false});
-  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 lN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.);vec2 lA=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.),lD=lN.xy*lA;if(dot(lD,lD)>1e-8)gl_Position.xy+=normalize(lD)/lA*.0062*gl_Position.w;');};return m;};
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 lN=projectionMatrix*vec4(normalize(normalMatrix*objectNormal),0.);vec2 lA=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.),lD=lN.xy*lA;if(dot(lD,lD)>1e-8)gl_Position.xy+=normalize(lD)/lA*.005*gl_Position.w;');};return m;};
 const out=x=>1-(1-Math.min(1,Math.max(0,x)))**3,hump=x=>Math.sin(Math.PI*Math.min(1,Math.max(0,x))),{sin,cos,PI,min,max}=Math,TAU=PI*2;
 const pop=(k,a=.18)=>k<a?out(k/a)*(1+.25*sin(PI*k/a)):1;   // jumps in, a little too big at first
 
 export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
   const {floor,pieces,trail,Y}=createPaint({addFx,groundY});
-  function thing(geo,color,life,upd,glow){const m=new T.Mesh(geo,solidPaint(color,glow));m.userData.shared=true;m.frustumCulled=false;addFx(m,life,(f,k,dt)=>upd(m,k,dt,m.material.uniforms.o));return m;}
   // small things thrown out from a point: what = the piece, n of them, reach in metres, up = how high they hop
   function spray(p,what,colors,n,{reach=1.6,up=1,h=.6,size=.3,long=1.3,life=.55,from=.2,turn=0,fan=TAU,yaw=0}={}){const y=Y(p);
     pieces(n,life,(put,k)=>{for(let i=0;i<n;i++){const a=yaw+(fan===TAU?i/n*TAU+.4*sin(i*5):(i/(n-1)-.5)*fan),far=reach*(.7+.3*sin(i*7+1)),r=from+far*out(k),q=y+h+up*(.7+.4*cos(i*3))*(4*k*(1-k))-.3*k,d=[sin(a)*far*(1-k),up*(1-2*k)*1.6,cos(a)*far*(1-k)];
@@ -80,13 +70,14 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
       let g;try{g=SkeletonUtils.clone(src);}finally{for(const [m,u] of notes)m.userData=u;}
       const line=ghostLine(),paints=new Map([['line',line]]),drop=[];let i=0;
       g.traverse(m=>{const from=mine[i++];if(!m.isMesh)return;const own=[].concat(m.material)[0];
-        if(ink.has(from.uuid)&&m.isSkinnedMesh){m.material=line;m.userData={shared:true};m.castShadow=false;m.renderOrder=1;return;}
+        if(ink.has(from.uuid)&&m.isSkinnedMesh){m.material=line;m.userData={shared:true};m.castShadow=false;m.renderOrder=3;return;   // after the body, so only the outer edge is left
+       }
         if(m.isInstancedMesh||ink.has(from.uuid)||own.isShaderMaterial||own.blending===T.AdditiveBlending){drop.push(m);return;}
         const map=own.map||null;if(!paints.has(map))paints.set(map,ghostPaint(map));m.material=paints.get(map);m.userData={shared:true};m.castShadow=false;m.renderOrder=2;});for(const m of drop)m.removeFromParent();
       const root=new T.Group();src.updateWorldMatrix(true,false);src.matrixWorld.decompose(g.position,g.quaternion,g.scale);root.add(g);
       floor(p,'ripples',INK.sea,1.6,.7);floor(p,'swirl',INK.sea,1.15,o.seconds,{strength:.75});let burst=0;
       addFx(root,o.seconds,(f,k)=>{for(const m of paints.values())m.opacity=min(1,(1-k)*7)*(.93+.07*sin(k*40));if(k>.96&&!burst){burst=1;spray(p,'drop',INK.sea,10,{reach:1.4,up:1.5,h:.9});}});
-      const y=Y(p);pieces(9,o.seconds,(put,k,t)=>{const e=min(1,k*9)*min(1,(1-k)*7);put('glow',p.x,y+1,p.z,2.8,3.6,INK.sea,{a:.6*e,glow:1});for(let i=0;i<8;i++){const b=(t*.6+i*.23)%1,a=i*2.4;put('drop',p.x+sin(a)*.62,y+.1+1.9*b,p.z+cos(a)*.62,.13*hump(b),.24*hump(b),INK.sea,{a:e});}});
+      const y=Y(p);pieces(9,o.seconds,(put,k,t)=>{const e=min(1,k*9)*min(1,(1-k)*7);put('glow',p.x,y+1,p.z,2.6,3.4,INK.sea,{a:.34*e,glow:1});for(let i=0;i<8;i++){const b=(t*.6+i*.23)%1,a=i*2.4;put('drop',p.x+sin(a)*.62,y+.1+1.9*b,p.z+cos(a)*.62,.13*hump(b),.24*hump(b),INK.sea,{a:e});}});
     },
     closeCall(p){floor(p,'ripples',INK.mint,2,.55);sign('star',INK.mint,.7,{w:1,h:1,spin:2.5});},
     rippleStep(p,o){floor(p,'ripples',INK.sea,o.radius*1.12,.75);spray(p,'drop',INK.sea,14,{reach:o.radius*.75,up:1.5,h:.15,from:.5,size:.27,long:1.7,life:.65});},
@@ -112,19 +103,18 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
         for(let i=0;i<n;i++){const w=i/n*TAU+t*.5,r=1.05+.35*sin(t*7+i%2*3);put('shard',q.x+sin(w)*r,y+cos(w)*r,q.z,.2*s,.75*s,INK.gold,{rot:-w,a:a*.8});const b=out(k*1.3),v=i/n*TAU+.4;put('star',p.x+sin(v)*2.6*b,Y(p,.4+1.1*hump(k*1.3)),p.z+cos(v)*2.6*b,.42*(1-k),.42*(1-k),INK.gold,{rot:t*5+i,a:a*.7});}
         put('star',q.x,y,q.z,1.95*s,1.95*s,INK.gold,{rot:.14*sin(t*6),a});const c=.55*s*(.9+.1*sin(t*22));put('ember',q.x,y,q.z,c,c,[[1.5,1.3,.8],[1.5,1.5,1.3]],{a});});},
     // the orange weapons
-    bell(p,o){thing(bell,[1.5,.85,.18],1.15,(m,k,dt,a)=>{const s=1.7*min(1,k*7);m.position.set(player.position.x,Y(player.position,2.3),player.position.z);m.scale.setScalar(s);m.rotation.x=-.25;m.rotation.z=.75*sin(k*13)*(1-k);a.value=min(1,(1-k)*4);});
-      floor(p,'ripples',INK.gold,o.radius*1.05,.95);pieces(8,.9,(put,k,t)=>{const q=player.position;for(let i=0;i<8;i++){const s=i%2?1:-1,b=(k*2.2+(i>>1)*.25)%1,x=q.x+s*(1.35+1.1*b);put('streak',x,Y(q,3+.25*((i>>1)-1.5)),q.z,.55+.4*b,.45+.3*b,INK.gold,{rot:s>0?-1.05:1.05+PI/2,a:hump(b)*min(1,(1-k)*4)});}});},
+    bell(p,o){floor(p,'ripples',INK.gold,o.radius*1.05,.95);pieces(12,1.2,(put,k)=>{const q=player.position,s=min(1,k*7)*(1+.12*hump(k*5)),a=(1-k)*4,y=Y(q,3.2),x=q.x+.28*sin(k*15)*(1-k);put('glow',q.x,y,q.z,4.4*s,4.4*s,INK.gold,{a:.5*min(1,a),glow:1});put('bell',x,y,q.z,2.5*s,2.5*s,INK.gold,{rot:.55*sin(k*15)*(1-k),a});
+      for(let i=0;i<8;i++){const m=i%2?1:-1,b=(k*2.4+(i>>1)*.25)%1;put('streak',q.x+m*(1.5+1.1*b),y+.42*((i>>1)-1.5),q.z,.6+.4*b,.5+.3*b,INK.gold,{rot:m>0?-1.05:1.05+PI/2,a:hump(b)*min(1,a)});}});},
     // a small comet circles you, then dives: star, hot middle, a tapering tail along its path
     comet(p,o){let target=null,rest=0;const from=[0,0,0],been=[];pieces(34,o.seconds,(put,k,t,dt)=>{const q=player.position,a=k*13;let c;
       if(k<.78)from[0]=q.x+sin(a)*1.75,from[1]=Y(q,1.35+.35*sin(a*.7)),from[2]=q.z+cos(a)*1.75;else target??=o.find?.()||null;
       if(k<.78||!target)c=[...from];else{const u=(k-.78)/.22;c=[from[0]+(target.x-from[0])*u*u,from[1]+1.2*sin(u*3.1)-.8*u,from[2]+(target.z-from[2])*u*u];}
-      if((rest-=dt)<=0||!been.length){rest=.022;been.push(c);if(been.length>20)been.shift();}
-      const pts=[...been,c];trail(put,pts,.62,INK.ice,1.6);trail(put,pts.slice(-9),.36,INK.fire,1.6);const g=min(1,k*8);put('glow',...c,2.1*g,2.1*g,INK.gold,{a:.85,glow:1});put('star',...c,1.1*g,1.1*g,INK.gold,{rot:t*7});put('ember',...c,.42*g,.42*g,[[1.5,1.2,.6],[1.5,1.5,1.3]]);});},
+      if((rest-=dt)<=0||!been.length){rest=.022;been.push(c);if(been.length>15)been.shift();}
+      const pts=[...been,c];trail(put,pts,.95,INK.sea,1.6,0);trail(put,pts.slice(-9),.6,INK.fire,1.6,0);const g=min(1,k*8);put('glow',...c,2.1*g,2.1*g,INK.gold,{a:.85,glow:1});put('star',...c,1.1*g,1.1*g,INK.gold,{rot:t*7});put('ember',...c,.42*g,.42*g,[[1.5,1.2,.6],[1.5,1.5,1.3]]);});},
     cometHit(p){floor(p,'glow',INK.fire,2.3,.7);floor(p,'burst',INK.ice,2.6,.5);sign('burst',INK.gold,.45,{w:2.4,h:2.4,up:.9,rise:0,at:{x:p.x,z:p.z},glint:false});spray(p,'star',INK.gold,9,{reach:2.3,up:1.6,turn:1,size:.42,long:1});},
     wink(p){const a={x:p.x+.9,z:p.z+.5};floor(a,'burst',INK.rose,1.5,.5);pieces(3,1.6,(put,k,t)=>{const s=pop(k,.1),y=Y(a,1.5+.12*sin(k*18)),e=(1-k)*6;put('glow',a.x,y,a.z,2.6*s,2.6*s,INK.gold,{a:.5*min(1,e),glow:1});put('star',a.x,y,a.z,1.35*s,1.35*s*(k>.35&&k<.45?.16:1),INK.gold,{a:e});});},
-    parade(p,o){const cols=[[1.5,.36,.62],[1.5,.85,.18],[.3,1.35,.85],[.16,.95,1.35],[.72,.42,1.6]],inks=[INK.rose,INK.gold,INK.mint,INK.sea,INK.violet],life=o.seconds+.25,at=(k,i)=>{const q=!o.ref||o.ref.dead?p:o.ref.g.position,b=k*9-i*.55,R=1.35*(1+.3*((o.ref?.def?.size||1)-1));return [q.x+sin(b)*R,Y(q,.5+.3*Math.abs(sin(k*30+i))),q.z+cos(b)*R,b];};
-      for(let i=0;i<5;i++)thing(lantern,cols[i],life,(m,k,dt,a)=>{const c=at(k,i);m.position.set(c[0],c[1],c[2]);m.rotation.set(0,c[3],.2*sin(k*30+i));m.scale.setScalar(1.35);a.value=min(1,k*8)*min(1,(1-k)*7);});
-      pieces(15,life,(put,k)=>{const e=min(1,k*8)*min(1,(1-k)*7);for(let i=0;i<5;i++){const c=at(k,i);put('glow',c[0],c[1],c[2],1.3,1.3,inks[i],{a:.55*e,glow:1});for(let j=1;j<3;j++){const d=at(k-.022*j,i+.12*j);put('ember',d[0],d[1]+.05*j,d[2],.2/j,.2/j,inks[i],{a:e});}}});}
+    parade(p,o){const inks=[INK.rose,INK.gold,INK.mint,INK.sea,INK.violet],life=o.seconds+.25,at=(k,i)=>{const q=!o.ref||o.ref.dead?p:o.ref.g.position,b=k*9-i*.62,R=1.55*(1+.3*((o.ref?.def?.size||1)-1));return [q.x+sin(b)*R,Y(q,.75+.32*Math.abs(sin(k*30+i))),q.z+cos(b)*R];};
+      pieces(25,life,(put,k,t)=>{const e=min(1,k*8)*min(1,(1-k)*7),row=[0,1,2,3,4].map(i=>[at(k,i),i]).sort((a,b)=>a[0][2]-b[0][2]);for(const [c,i] of row){put('glow',...c,1.7,1.7,inks[i],{a:.4*e,glow:1});for(let j=1;j<3;j++){const d=at(k-.03*j,i+.1*j);put('star',d[0],d[1]-.1,d[2],.24/j+.06,.24/j+.06,inks[i],{a:e,rot:t*4});}put('lantern',...c,.74,.9,inks[i],{a:e*2,rot:.22*sin(k*30+i)});}});}
   };
   let isMarked=()=>true;
   return {
@@ -132,6 +122,6 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
     watch(f){isMarked=f;},
     // one of each paint for the loading screen (js/game/warmFight.js)
     samples(){if(!NEW.markLooks)return [];const bone=new T.Bone(),g=new T.BoxGeometry(.1,.1,.1),n=g.attributes.position.count;g.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(n*4),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(new Float32Array(n*4).fill(.25),4));
-      const ghost=new T.SkinnedMesh(g,ghostPaint(edgeLight()));ghost.add(bone);ghost.bind(new T.Skeleton([bone]));ghost.frustumCulled=false;const rim=new T.SkinnedMesh(g,ghostLine());rim.bind(ghost.skeleton);rim.frustumCulled=false;const b=new T.Mesh(bell,solidPaint([1,1,1]));b.frustumCulled=false;b.userData.shared=true;return [...paintSamplesOf(),b,ghost,rim];}
+      const ghost=new T.SkinnedMesh(g,ghostPaint(edgeLight()));ghost.add(bone);ghost.bind(new T.Skeleton([bone]));ghost.frustumCulled=false;const rim=new T.SkinnedMesh(g,ghostLine());rim.bind(ghost.skeleton);rim.frustumCulled=false;return [...paintSamplesOf(),ghost,rim];}
   };
 }

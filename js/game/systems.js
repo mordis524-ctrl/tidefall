@@ -56,7 +56,7 @@ export const stones=createStoneCombat({st,rng,
   hit:(e,amt,kind)=>damageEnemy(e,amt,null,0,0,true,null,'none',kind),
   push:(e,amt,from,force,kind)=>damageEnemy(e,amt,new THREE.Vector3(from.x,0,from.z),e.def?.boss?0:force,0,true,null,'none',kind),
   soul:()=>G.hero?.souls?.altar?.boss||null,helpers:n=>minions.shieldAll(n,6),
-  verse:id=>{if(!G.hero||!learnVerse(G.hero,id))return;G.saveSoon=true;sfx('lootRare');banner('A second verse','verse',2.4);setTimeout(()=>toast('The rest of '+STONEWORDS[id].name+' is in your Stonewords book now'),2900);   // the message waits until the title is gone
+  verse:id=>{if(!G.hero||!learnVerse(G.hero,id))return;G.saveSoon=true;sfx('lootRare');banner('A second verse','verse',2.4);const say=()=>G.bannerT>0?setTimeout(say,250):toast('The rest of '+STONEWORDS[id].name+' is in your Stonewords book');setTimeout(say,500);   // the message waits until the title is gone
   },
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
   slow:(e,f,sec)=>{if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},

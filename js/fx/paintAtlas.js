@@ -1,8 +1,8 @@
 // THE PAINTED PIECES: small storybook shapes (star, sword, flame, bolt, leaf, cup...) drawn once in code on one picture.
 // Every shape is painted in shades of grey: dark = ink edge, middle = body, bright = rim and core. The colors come later, so one flame
 // can be fire or poison (js/fx/paintKit.js). Look at them all: globalThis.tfPaint?.canvas on a page that has drawn one.
-export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst'];
-export const COLS = 6, ROWS = 4;
+export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst', 'bell', 'lantern', 'hammer', 'dice'];
+export const COLS = 6, ROWS = 5;
 const SIZE = 256;
 export const CELL = Object.fromEntries(NAMES.map((n, i) => [n, i]));
 
@@ -33,7 +33,7 @@ export function drawAtlas(canvas = document.createElement('canvas')) {
       for (const a of [0, 1, 2, 3]) { g.save(); g.translate(50, 50); g.rotate(a * Math.PI / 2); face('M0 0 L0 -46 Q7 -9 9 -9Z', .4); face('M0 0 L0 -46 Q-7 -9 -9 -9Z', .66); g.restore(); } spot(50, 50, 24, .95); spot(50, 50, 13, 1); }); },
     sword() {
       solid('M50 3 L60 17 L57 68 L43 68 L40 17Z', { hi: .8, lo: .5 }, () => { face('M50 3 L60 17 L57 68 L50 68Z', .5); face('M50 3 L40 17 L43 68 L50 68Z', .97); line('M50 16 L50 62', .66, 2.4); });
-      solid('M46 72 L54 72 L54 90 L46 90Z', { hi: .4, lo: .22, rim: .5, width: 3 }); solid('M24 65 Q50 74 76 65 L78 73 Q50 82 22 73Z', { hi: .75, lo: .42, width: 4 }); solid('M50 86 A6.500 6.500 0 1 1 49.900 86Z', { hi: .95, lo: .5, width: 3 });
+      solid('M46 72 L54 72 L54 90 L46 90Z', { hi: .4, lo: .22, rim: .5, width: 3 }); solid('M24 65 Q50 74 76 65 L78 73 Q50 82 22 73Z', { hi: .75, lo: .42, width: 4 }); solid('M50 86 A6.5 6.5 0 1 1 49.9 86Z', { hi: .95, lo: .5, width: 3 });
     },
     shard() { solid('M50 2 L68 38 L54 98 L33 44Z', { ink: 8 }, () => { face('M50 2 L68 38 L52 46Z', .52); face('M50 2 L33 44 L52 46Z', .86); face('M33 44 L52 46 L54 98Z', .56); face('M68 38 L52 46 L54 98Z', .3); line('M50 2 L52 46 L54 98 M33 44 L52 46 L68 38', 1, 1.8, .9); }); },
     gem() { solid('M26 12 L74 12 L95 38 L50 95 L5 38Z', { ink: 10, width: 6 }, () => {
@@ -62,6 +62,20 @@ export function drawAtlas(canvas = document.createElement('canvas')) {
     ember() { const f = g.createRadialGradient(50, 50, 0, 50, 50, 42); f.addColorStop(0, grey(1)); f.addColorStop(.45, grey(.8)); f.addColorStop(.75, grey(.4)); f.addColorStop(1, grey(.1, 0)); g.fillStyle = f; g.fillRect(0, 0, 100, 100); },
     petal() { solid('M50 4 C72 18 90 52 72 82 C62 98 38 98 28 82 C10 52 28 18 50 4Z', { hi: .78, lo: .42 }, () => { spot(42, 36, 24, .97, .8); line('M50 92 C46 70 48 50 50 30', .3, 2.5, .6); }); },
     crownBolt() { solid('M58 3 L24 56 L46 56 L38 97 L78 38 L55 38Z', { hi: .98, lo: .6, ink: 11, rim: 1, width: 5 }, () => face('M58 3 L55 38 L78 38 L38 97 L50 50 L36 50Z', .52, .7)); },
+    bell() {
+      solid('M42 86 A9 9 0 1 0 58 86Z', { hi: .5, lo: .25, ink: 7 }); g.lineWidth = 8; g.strokeStyle = grey(.04); g.beginPath(); g.arc(50, 11, 6.5, 0, 7); g.stroke(); g.lineWidth = 3.5; g.strokeStyle = grey(.7); g.stroke();
+      solid('M50 15 C68 15 72 30 74 48 C76 64 82 72 93 79 C95 85 90 88 84 88 L16 88 C10 88 5 85 7 79 C18 72 24 64 26 48 C28 30 32 15 50 15Z', { hi: .72, lo: .36, width: 6 }, () => {
+        face('M58 14 C76 16 74 40 78 54 C82 70 90 74 96 80 L92 90 L62 90 C70 66 68 34 58 14Z', .34, .8); line('M4 77 Q50 87 96 77', .2, 3.5); line('M4 71 Q50 81 96 71', .92, 3); line('M26 45 Q50 52 74 45', .2, 3); line('M27 40 Q50 47 73 40', .9, 2.5); line('M36 24 C31 38 32 56 24 70', 1, 6, .9); face('M50 55 L53 61 L60 62 L55 67 L56 74 L50 70 L44 74 L45 67 L40 62 L47 61Z', .95, .9); });
+    },
+    lantern() {
+      line('M50 2 L50 14', .05, 8); line('M50 2 L50 14', .6, 3); solid('M22 24 C10 36 10 66 22 78 L78 78 C90 66 90 36 78 24Z', { hi: .66, lo: .4 }, () => { spot(50, 52, 38, 1, .95); spot(50, 52, 24, 1); for (const x of [30, 50, 70]) line(`M${x} 22 Q${50 + (x - 50) * 1.55} 51 ${x} 80`, .3, 2.4, .7); });
+      solid('M34 12 L66 12 L74 25 L26 25Z', { hi: .5, lo: .26, ink: 7, width: 4 }); solid('M28 76 L72 76 L66 87 L34 87Z', { hi: .5, lo: .26, ink: 7, width: 4 }); line('M50 87 L50 99', .05, 8); line('M50 87 L50 98', .62, 4);
+    },
+    hammer() { g.save(); g.translate(50, 50); g.rotate(.62); g.translate(-50, -50); solid('M44 30 L56 30 L58 99 L42 99Z', { hi: .5, lo: .24, width: 4 }, () => line('M44 84 L58 78 M43 92 L58 86', .85, 3)); solid('M16 8 L80 8 L88 16 L88 32 L80 40 L16 40 L12 34 L12 14Z', { hi: .84, lo: .44 }, () => { face('M12 24 L88 24 L88 42 L12 42Z', .4, .7); line('M26 6 L26 42 M74 6 L74 42', .18, 3); }); g.restore(); },
+    dice() {
+      const die = (x, y, a, z) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); solid('M-24 -20 Q-24 -24 -20 -24 L20 -24 Q24 -24 24 -20 L24 20 Q24 24 20 24 L-20 24 Q-24 24 -24 20Z', { hi: .9, lo: .62, ink: 8 }); for (const [i, j] of [[-12, -12], [12, -12], [0, 0], [-12, 12], [12, 12]]) { g.fillStyle = grey(.08); g.beginPath(); g.arc(i, j, 4.6, 0, 7); g.fill(); } g.restore(); };
+      die(66, 34, .3, 1); die(35, 64, -.28, 1.12);
+    },
     burst() { let d = ''; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 20 : [47, 32, 40, 30][(i >> 1) % 4]; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (50 - Math.cos(a) * r).toFixed(1); } solid(d + 'Z', { hi: .6, lo: .45, ink: 6, rim: .6, width: 3 }, () => { spot(50, 50, 38, .8, .9); spot(50, 50, 24, 1); }); },
   };
   NAMES.forEach((n, i) => {
