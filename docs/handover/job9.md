@@ -41,13 +41,13 @@ Small hooks in old files: world, main, travel, elites (`quiet`), coop/lobby, dat
 3. Checked: the warrior can hit the gunners, no slowing on the table in the Captain's flood.
 4. `&new=bossDoor`: door shut at room 11, the Captain's entrance and death inside the map, a death puts you at the door of his room, all looked at.
 5. The way to the last fight: `last` in js/data/dungeons/drownedKeep.js, started only in `startLast` in js/runs/mapGame.js. Tried with a stand-in, `&last=captain`, with and without the real door: walk in, die, come back, win.
-6. `COOP.build` is 7. tools/coop/map.mjs and mapDuo.js are written (whole map with two players, one leaves and returns, both fall) but have NOT passed yet: the first run stopped while loading.
+6. `COOP.build` is 7. `node tools/coop/map.mjs --talk` passes: two players through the whole map, the friend closes the page in room 5 and comes back, both fall in the Lock and stand at its door again, the friend is raised in the Ropes room, both browsers agree on everything every second.
+7. Nothing changed without `&map`: three old runs, two seeds each, against main: same rooms and floors, same draw calls, same pictures (the one difference was a sword that was still loading). tools/check-runs.mjs is fine.
 
 **Next, in this order**
-1. Make tools/coop/map.mjs run and fix what it finds, then tools/coop/rules.mjs and looks.mjs.
-2. Proof that nothing changed without `&map`: same seed, rooms, draw calls and pictures against main for the three old runs, plus tools/check-runs.mjs.
-3. Mage and Ranger bots, two more seeds, `&visit=2`, an old save, WASD. Walk bot again: the Lock's floor and its way to the table changed.
-4. What a helper needs to know for Ember Depths and Ice Caverns.
+1. tools/coop/rules.mjs and looks.mjs.
+2. Mage and Ranger bots, two more seeds, `&visit=2`, an old save, WASD. Walk bot again: the Lock's floor and its way to the table changed.
+3. What a helper needs to know for Ember Depths and Ice Caverns.
 
 ## Decisions
 - The Captain's Table is the old courtyard at 0, 0, because his fight is built for that spot.
