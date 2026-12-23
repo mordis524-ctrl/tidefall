@@ -16,9 +16,9 @@ import { G, burst, player, visuals } from './index.js';
 // One material per picture, made once. The copy keeps the picture, so the enemy stays readable while it is bright.
 const bright = new Map(), WHITE = new THREE.Color(...HIT_LOOK.flashColor).multiplyScalar(lookFor(ZONE) ? 1 : .6);
 function brightCopy(m, k) {
-  const step = Math.round(k * 10) / 10, key = (m.map?.uuid || m.color?.getHex()) + '|' + m.side + '|' + step;
+  const step = Math.round(k * 10) / 10, shade = m.vertexColors && m.name === 'paint'/* LAND: painted corner by corner */, key = (m.map?.uuid || m.color?.getHex()) + '|' + m.side + '|' + step + (shade ? '|v' : '');
   let b = bright.get(key); if (b) return b;
-  b = new THREE.MeshBasicMaterial({ map: m.map || null, color: m.color || 0xffffff, side: m.side, toneMapped: false });
+  b = new THREE.MeshBasicMaterial({ map: m.map || null, color: m.color || 0xffffff, side: m.side, toneMapped: false, vertexColors: !!shade });
   b.onBeforeCompile = sh => {
     sh.uniforms.hitWhite = { value: WHITE }; sh.uniforms.hitK = { value: step };
     sh.fragmentShader = 'uniform vec3 hitWhite;uniform float hitK;\n' + sh.fragmentShader

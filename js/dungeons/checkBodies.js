@@ -13,9 +13,13 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, x)
 export const warm = () => { for (const id of [...Object.values(FILES), 'check_trunk', 'check_lettuce']) loadPiece(id).catch(() => {}); };
 
 // a model with named bones. turn('armL', x, y, z) and move('trunk6', x, y, z) are away from how it was sculpted; ease() slides a number toward its goal
-function puppet(id, colors) {
+// (js/land/foes/bodies.js uses it too: dress(model) = its own last touch before the outline. A model that is already here is on at once.)
+const here = new Map();
+export const fetchBody = (id, colors) => loadPiece(id, colors).then(p => { here.set(id + JSON.stringify(colors || 0), p); return p; });
+export function puppet(id, colors, dress) {
   const root = new THREE.Group(), man = new THREE.Group(), bones = {}, soft = {}; let last = null, dt = .016; root.add(man);
-  loadPiece(id, colors).then(p => { const g = p.make(); g.traverse(o => { if (o.isBone) bones[o.name] = { o, p: o.position.clone() }; if (o.isMesh) { o.userData.painted = true; o.frustumCulled = false; } }); man.add(g); outlineSkinned(g); g.traverse(o => { if (o.userData.ol) { o.userData.painted = true; o.frustumCulled = false; } }); }).catch(e => console.warn('body', id, e.message));
+  const put = p => { const g = p.make(); g.traverse(o => { if (o.isBone) bones[o.name] = { o, p: o.position.clone() }; if (o.isMesh) { o.userData.painted = true; o.frustumCulled = false; } }); dress?.(g); man.add(g); outlineSkinned(g); g.traverse(o => { if (o.userData.ol) { o.userData.painted = true; o.frustumCulled = false; } }); };
+  const now = here.get(id + JSON.stringify(colors || 0)); if (now) put(now); else fetchBody(id, colors).then(put).catch(e => console.warn('body', id, e.message));
   return { root, man, bones,
     tick(t) { dt = last == null ? .016 : clamp(t - last, 0, .1); last = t; }, get dt() { return dt; },
     turn(n, x = 0, y = 0, z = 0) { bones[n]?.o.rotation.set(x, y, z); }, axis(n, a, v) { bones[n]?.o.quaternion.setFromAxisAngle(a, v); },
