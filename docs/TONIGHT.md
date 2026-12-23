@@ -34,7 +34,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
 | 2 | Health bar and Bag | 1 | 1 | test link | 8.5 | two tries used. Bag, hover card and Pets 8.5, boss bar 8, Skills and Looks 7.5, Minions 7. Holding it back: lotuses behind words on the tabs, dim locked skill icons, boss shout across the boss. ?play&stones&lvl=24&new=glassTide |
-| 3 | Night title screen | 1 | 1 | test link | 8.8 | two tries used. Holding it back: the near grass banks are a bit bright and repeat, a pale foam squiggle bottom left. The page with ?new=nightTitle |
+| 3 | Night title screen | 1 | 1 | live | 8.8 | the owner calls it beautiful (Dec 23, 12:52 am), so it is on. Two more passes on the sky only, from his photos: bright mint and pink glow at the horizon, a rich star band, spiked stars, a moon lit from one side |
 | 4 | Mage, Rogue and Ranger | 1 | 1 | test link | 8.2, 8.3, 8.3 | two tries used. Rogue: dark in fights, first two attacks stiff. Ranger: bow hand open while shooting, idle flat. Mage: free hand on his hair in the big cast. ?play&zone=applebellGreen&cls=rogue&new=heroRogue (ranger/heroRanger, mage/heroMage) |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building | 7 to 8.8 | sounds live. Hit feel, ultimates and weapon glow behind ?new=hitFeel,bigUltimates,weaponGlow; second try running |
 | 6 | Boss rules, the door, entrances | 1 | 5 | building |  | helper, branch job6-fights. Rules in js/data/bossRules.js and the boss door model are in main |
@@ -72,7 +72,7 @@ Lead: add questions here with the default you used. He can change any of them.
 | Glass Tide (health bar and Bag) scored 8.5, not 9. Turn it on anyway, like the trees? | No, test link only | 2 |
 | The rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
 | The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
-| The night title screen scored 8.8 and the three new heroes 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
+| The three new heroes scored 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
 | No orange weapon fits the Ranger yet. Which boss should drop hers, once it is made? | Rangers get a fine plain orange with two Tidemarks from the Gambler only | 15 |
 | The new Mage is ready to be seen, but the class is still marked planned, so hero creation hides him. Show him? | No, still hidden | 4 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
