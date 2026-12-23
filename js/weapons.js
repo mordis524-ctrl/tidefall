@@ -121,7 +121,7 @@ export function fistOf(root, side = 'Right') {
   root.updateMatrixWorld(true);
   const wrist = wpos(hand), along = wpos(mid).sub(wrist).normalize(), across = wpos(idx).sub(wpos(pinky)).normalize();
   const palm = new THREE.Vector3().crossVectors(along, across).normalize();
-  if (thumb && wpos(thumb).sub(wrist).dot(palm) < 0) palm.negate();   // palm faces the thumb's side
+  if (side === 'Right') palm.negate();   // a right hand's palm is always on this side. (The thumb's place fooled this on the new Ranger, whose thumb lies flat.)
   // Each joint: its rest turn, the axis that bends it toward the palm (in the bone's own space) and, for the
   // thumb's base, a second axis that swings it across the palm (thumbSpread).
   const joints = [];

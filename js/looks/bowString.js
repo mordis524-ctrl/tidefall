@@ -16,6 +16,7 @@ function arrow(cfg) {
 }
 
 // body = the hero's model, cfg = its `draw`, fist = its left hand (fistOf). Returns { update(acts, dt) }.
+const HOOK = { Thumb: [6, 14, 10], Index: [38, 62, 40], Middle: [42, 64, 42], Ring: [44, 62, 42], Pinky: [52, 66, 48], thumbSpread: 14 };
 export function bowString(body, cfg, fist) {
   let parts = null, string = null, mid = null, half = 1, bent = 0, free = 0, shaft = null, warm = 0;
   const pull = new THREE.Vector3(), now = new THREE.Vector3();
@@ -55,6 +56,7 @@ export function bowString(body, cfg, fist) {
       if (!held && !bent && !free) { if (shaft) shaft.visible = false; return; }
       if (!find()) return;
       if (held) {
+        fist.apply(HOOK);   // fingers hooked round the string
         body.updateMatrixWorld(true); hand.copy(fist.center); fist.hand.localToWorld(hand); string.worldToLocal(hand);
         pull.copy(hand).sub(mid); bent = 1; free = 0; set(pull);
         shaft.visible = true; shaft.position.copy(hand); to.set(0, mid.y + .05, 0).sub(hand).normalize(); shaft.quaternion.setFromUnitVectors(UP, to);

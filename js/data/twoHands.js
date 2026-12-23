@@ -17,10 +17,10 @@ export const TWO = {
   beat: .54, hit: .185, letGo: .12, chain: 1.6,   // chain = after this many seconds without a strike the next one is the first swing again
   swings: ['left', 'right', 'over'],
   fist: { Thumb: [2, 24, 14], Index: [40, 42, 40], Middle: [42, 44, 40], Ring: [42, 44, 40], Pinky: [42, 44, 40], thumbSpread: 26 },
-  // bodies whose finger bones sit differently: heroF's first joint is in her wrist, the new Ranger's palm is found on the wrong side (fistOf, js/weapons.js), so her fingers close the other way
+  // bodies whose finger bones sit differently: heroF's first joint is in her wrist; the new Ranger closes her fingers a little further
   fists: {
     heroF: { Thumb: [2, 24, 14], Index: [4, 62, 78], Middle: [4, 62, 80], Ring: [4, 62, 80], Pinky: [4, 60, 78], thumbSpread: 26 },
-    heroRanger: { Thumb: [0, 10, 6], Index: [-42, -58, -48], Middle: [-44, -60, -48], Ring: [-46, -60, -48], Pinky: [-48, -60, -48], thumbSpread: -20 },
+    heroRanger: { Thumb: [0, 10, 6], Index: [42, 58, 48], Middle: [44, 60, 48], Ring: [46, 60, 48], Pinky: [48, 60, 48], thumbSpread: 20 },
   },
   items: {
     greatsword: { left: .19, up: .035, thin: .62, handle: [-.445, -.262] },
