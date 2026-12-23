@@ -8,7 +8,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - An island is the main hub of the whole game. You wash up there. It starts almost empty, and story quests every player finishes add its people and places. No upgrade can be missed.
 - There is ONE boat, with one boatman, Old Wendell. It replaces the town teleporter and is the only way off the island.
 - **Never say "ferry" or "ferryman" to players.** They would guess who Wendell is. Say "boat", "Wendell's boat" or "boatman". File names like `wendell_ferry.glb` can stay: players don't see them.
-  - Two places in the game say it today: the place name Petal Ferry (js/zones/bellwake.js) and the find "The ferryman's back pay" (js/data/valeFinds.js). Pick new names with the owner, then change both.
+  - Two places in the game say it today: the place name Petal Ferry (js/zones/bellwake.js) and the find "The ferryman's back pay" (js/data/valeFinds.js). New names are picked: Petal Landing and "The toll keeper's back pay".
   - Claude's suggestion, not decided: he also never asks for a coin, which is the other thing people know about the boatman of the dead.
 - Applebell Green, the town built now, moves into one of the open lands and becomes a town you discover. Which land is not decided.
 - The boat, dock, beach props and sea creatures are made and reviewed (scores and fixes: "shore kit" entry in HANDOFF.md). Nothing is placed yet.
@@ -57,6 +57,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided:** every starting hero gets into the game before the later class forms. The Warrior and Summoner are in. The owner makes the Mage (from docs/blender/mage-reference.png), Rogue and Ranger in Meshy, and Claude adds moves in Blender.
 - **Decided:** towns share four or five townspeople, mixed with new colors and small extras. People with a job (blacksmith, Stonecutter, Class Master) have one model each and look the same in every town, like Diablo. Prompts for all of them were written Dec 22.
 - **ChatGPT's job, written, waiting for the owner to start it:** docs/CHATGPT_JOB.md (the island kit in Blender, new files only).
+- **Decided:** Petal Ferry becomes **Petal Landing**, and "The ferryman's back pay" becomes **"The toll keeper's back pay"**. Both go in with the big build (js/zones/bellwake.js, js/data/valeFinds.js, plus a search for any other "ferry" a player can read).
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose. It can run through the night and all of Dec 23, while the owner is at work, so it must never wait on him: a job that needs an answer is skipped and written down.
@@ -69,7 +70,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 | Deep dive on items: colors, affixes, oranges, the blacksmith, the living epic (notes above) | Planning, then big | The owner |
 | Build the health bar and Bag in Look 1, with nearly straight bars: https://mordis524-ctrl.github.io/tidefall/hud-bag-samples.html | Medium | His go |
 | Zone titles, Drowned Keep first, then stop for his look. The new island needs a name and a title too | Medium | His go |
-| New names for Petal Ferry and the ferryman's find | Small | Names from the owner |
+| Rename Petal Ferry to Petal Landing, and the ferryman's find to "The toll keeper's back pay" | Small | Ready, goes in the big build |
 | Story and progression deep dive: who joins the island and when, leveling speed, when systems open | Planning | The owner |
 | Deep dive on lands, dungeon styles and features | Planning | The owner |
 | Build the start island with the dock and Wendell's boat to Bellwake Vale | Big | Both deep dives |
