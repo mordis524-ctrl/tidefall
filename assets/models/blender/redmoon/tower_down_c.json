@@ -1,0 +1,20 @@
+{
+ "size": [
+  2.63,
+  4.44,
+  5.21
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {},
+ "palettes": {
+  "cloth": {
+   "wine": "#c02744",
+   "bay": "#1f9a9c",
+   "saffron": "#e59a2c"
+  }
+ },
+ "triangles": 774,
+ "tower": true
+}

@@ -58,7 +58,7 @@ if not ONLY or 'tower_unfinished' in ONLY:
         o=.20 if f%3 else .28
         for i in range(n):
             a0,a1=tau*i/n,tau*(i+1)/n;s=vv+J(.05);g=.004;A=[P(a0+g,y-.13,.0),P(a1-g,y-.13,0),P(a1-g,y-.10,o),P(a0+g,y-.10,o)];Bb=[P(a0+g,y+.12,o),P(a1-g,y+.12,o)];C=[P(a0+g,y+.17,0),P(a1-g,y+.17,0)]
-            add([A[0],A[1],A[2],A[3]][::-1] if False else [A[3],A[2],A[1],A[0]][::-1],m_,tint(p_,s-.42),reg='plain');add([A[3],A[2],Bb[1],Bb[0]],m_,[tint(p_,s-.12)]*2+[tint(p_,s+.04)]*2,reg='plaster');add([Bb[0],Bb[1],C[1],C[0]],m_,tint(p_,s+.16),reg='plaster')
+            add(A,m_,tint(p_,s-.42),reg='plain');add([A[3],A[2],Bb[1],Bb[0]],m_,[tint(p_,s-.12)]*2+[tint(p_,s+.04)]*2,reg='plaster');add([Bb[0],Bb[1],C[1],C[0]],m_,tint(p_,s+.16),reg='plaster')
     # timber on the plaster floor
     for i in range(15):
         a=tau*i/15;y=5*FL+FL/4
@@ -76,7 +76,7 @@ if not ONLY or 'tower_unfinished' in ONLY:
         c=P(a,y,-.02);return Wall((c.x-cos(a)*ww/2,0,c.z+sin(a)*ww/2),ww,TOP+9,math.degrees(a))
     STUFF=['box','line','bell','box','flag','kite','bird','box','lamp','line','box','lamp'];j=0
     for f,a,y in WIN:
-        main_=any(abs(a-w[1])<1e-9 and w[0]==f for w in WIN if True) and WIN[[w[0] for w in WIN].index(f)][1]==a
+        main_=any(abs(a-w[1])<1e-9 and w[0]==f for w in WIN) and WIN[[w[0] for w in WIN].index(f)][1]==a
         ww,hh=((1.25,1.75),(1.5,1.6),(.95,1.5),(1.35,1.9),(1.6,1.5),(1.2,1.7))[f%6];w=patch(a,y,3.2)
         if f%5==4:
             r=.72;yy=y+.75;pts=[w.at(1.6+cos(tau*i/14)*r,yy+sin(tau*i/14)*r,.16) for i in range(14)];add(pts,'glow',(1,1,1),uv=[px('round',.5+.48*cos(tau*i/14),.5-.48*sin(tau*i/14),GLOW) for i in range(14)],ao=0)

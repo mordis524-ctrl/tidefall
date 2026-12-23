@@ -1,0 +1,21 @@
+{
+ "size": [
+  4.84,
+  7.67,
+  2.91
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {},
+ "palettes": {
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  }
+ },
+ "triangles": 818,
+ "tower": true,
+ "island": "scale node `island`: 1 on the first floor, about .85 less each floor above"
+}

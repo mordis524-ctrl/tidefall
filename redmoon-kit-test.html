@@ -16,9 +16,10 @@ import { ZONE_LOOKS } from './js/data/zoneLooks.js';
 import { needModel, spawnModel, MODELS } from './js/models.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadPiece, stairLight, nearLamps } from './js/kit/stairwater.js';
+import { towerFloor } from './js/kit/towerFloor.js';
 import { REDMOON_LOOK, ROOM_LOOKS } from './js/data/redmoonLook.js';
 const q = new URLSearchParams(location.search), day = q.has('day');
-const roomLook = ROOM_LOOKS[q.get('look') || (q.get('piece') || '').split(',')[0]];   // ?look=<room> : the light of a room (rooms use their own by themselves)
+const roomLook = ROOM_LOOKS[q.get('look') || (q.has('tower') && 'tower_' + q.get('tower')) || (q.get('piece') || '').split(',')[0]];   // ?look=<room> : the light of a room (rooms use their own by themselves)
 ZONE_LOOKS.redmoonKit = roomLook ? roomLook : day ? ZONE_LOOKS.applebellGreen : REDMOON_LOOK; if (roomLook) { stairLight.lamp.value = roomLook.lamp; sunDir.set(...roomLook.from).normalize(); } if (day) stairLight.lamp.value = .25;
 const ctx = newZoneContext({ id: 'redmoonKit', size: 40, pieces: [] }, { scene, heightAt: () => 0, shoreZ: () => 999, waterY: -1 });
 // street
@@ -36,7 +37,8 @@ const STREET = [
   ['house_a', -8.6, 3, -5], ['house_c', 10.4, 3, -6.6, 0, { roof: 'honey', shutter: 'plum' }], ['house_low', -8.2, 0, 4.2, 0, { roof: 'rosewine', shutter: 'moss' }], ['house_b', 8.4, 0, 3.4, 0, { flower: 'coral' }],
   ['street_lamp', -5.0, 1.55, -1.2], ['street_lamp', 5.1, .4, 6.4, 180], ['street_lamp', 5.0, 3.3, -7.5, 180], ['balustrade', -7.2, 3, .1], ['planter', 6.6, 3, .2], ['cat', -5.3, .5, 5.6], ['bench', -12.3, 3, -1.2], ['laundry_line', 0, 3.6, -4.5], ['market_stall_fruit', 12.9, 0, 6.2],
 ];
-const names = q.get('scene') ? [] : (q.get('piece') || 'house_a').split(','), mixers = []; window.kit = { ready: false };
+// ?tower=a|b|c : one round floor of the unfinished tower  &level=1..12  &windows=0,-1  &noup  &nodown
+const names = q.get('scene') || q.has('tower') ? [] : (q.get('piece') || 'house_a').split(','), mixers = []; window.kit = { ready: false };
 let lamps = [], x = 0, focus = [0, 0], first = null, note = [];
 async function street() {
   floor.visible = false; await Promise.all(STREET.filter(p => p[0] !== 'ground').map(p => loadPiece(p[0], p[5])));
@@ -49,6 +51,11 @@ async function street() {
 }
 (async () => {
   if (q.get('scene')) await street();
+  if (q.has('tower')) {
+    const f = await towerFloor({ look: q.get('tower'), level: +(q.get('level') || 4), windows: (q.get('windows') || '0,-1').split(',').map(Number), up: !q.has('noup'), down: !q.has('nodown'), colors });
+    scene.add(f.group); for (const c of [...f.group.children]) paintGroup(ctx, c, { type: 'stairwater' }); mixers.push(...f.mixers); for (const m of f.mixers) m.update(+(q.get('t') || 0));
+    first = { info: { size: [17, 5, 17], spots: f.spots } }; note.push('tower floor ' + q.get('tower'));
+  }
   const list = await Promise.all(names.map(n => loadPiece(n, colors)));
   const gap = +(q.get('gap') ?? 1.2), total = list.reduce((a, p) => a + p.info.size[0] + gap, -gap); x = -total / 2;
   for (const p of list) {
