@@ -8,6 +8,8 @@ import { MODELS, needModel, spawnModel } from '../models.js';
 import { idleArms } from './idleArms.js';
 import { WEAPONS, equipWeapon, fistOf } from '../weapons.js';
 import { GRIPS, rad, fistFor, typeOf } from '../data/grips.js';
+import { createTwoHands, twoGrip } from './twoHands.js';
+import { twoFist, twoHold } from '../data/twoHands.js';
 import { dyeMap, dyeReady, markHead, lookMaterial } from './dye.js';
 
 // Casters hold the staff upright at the side (same resting pose as the hero, js/heroModel.js pose()).
@@ -20,7 +22,7 @@ function hold(body) {
 
 export function createPuppet(look) {
   const root = new THREE.Group(); root.name = 'puppet';
-  let mdl = null, fist = null, fistL = null, gone = false;
+  let mdl = null, fist = null, fistL = null, two = null, gone = false;
   const key = MODELS[look.model] ? look.model : 'heroM';
   function build() {
     const def = MODELS[key]; needModel(key);
@@ -34,7 +36,8 @@ export function createPuppet(look) {
     });
     if (look.weapon !== null) { // OPENWORLD: explicit null leaves a villager's hands empty
       const w = WEAPONS[look.weapon] ? look.weapon : 'oathblade';
-      equipWeapon(mdl.body, w, 'Right');
+      const hold = twoHold(w, WEAPONS[w].name, key); two = hold && createTwoHands(mdl.body, mdl.mixer, key, hold);   // TWO HANDS
+      equipWeapon(mdl.body, w, 'Right', hold ? { hold, grip: twoGrip(key, 'Right') } : {});
       fist = fistOf(mdl.body, 'Right'); if (fist) fist.w = w;
       if (MODELS[key].pair && MODELS[key].pair === typeOf(w)) { equipWeapon(mdl.body, w, 'Left'); fistL = fistOf(mdl.body, 'Left'); }   // the Rogue's second dagger
     }
@@ -49,8 +52,9 @@ export function createPuppet(look) {
     get ready() { return !!mdl; },
     update(dt) {
       build(); if (!mdl) return;
-      mdl.mixer.update(dt); idleArms(mdl.body, 1); fist?.apply(fistFor(fist.w, key)); fistL?.apply(fistFor(fist.w, key));
-      if (look.caster && !MODELS[key].ownHold) hold(mdl.body);
+      const both = two?.ready; if (both) { (mdl.acts.idle || mdl.acts.run)?.setEffectiveWeight(0); two.update(dt); }
+      mdl.mixer.update(dt); if (!both) idleArms(mdl.body, 1); fist?.apply(both ? twoFist(key) : fistFor(fist.w, key)); fistL?.apply(fistFor(fist.w, key));
+      if (both) two.grab(dt); else if (look.caster && !MODELS[key].ownHold) hold(mdl.body);
     },
     dispose() { gone = true; root.parent?.remove(root); },
   };

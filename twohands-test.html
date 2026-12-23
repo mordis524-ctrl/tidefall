@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Tidefall: two hands</title>
+<style>body{margin:0;background:#2a2150;color:#fff5d7;font:14px system-ui;overflow:hidden}canvas{position:fixed;inset:0}#bar{position:fixed;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}button,select{font:inherit;padding:6px 10px}</style>
+<div id="bar"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// Two-handed weapons on every hero body: ?new=twoHands&body=heroWarrior&gear=greatsword (&slow=.25). Drag to turn.
+import * as T from 'three';
+import { renderer, scene, camera, sky, sun, hemi, OL_WIDTH } from './js/core.js';
+import { createHero } from './js/heroModel.js';
+import { TWO } from './js/data/twoHands.js';
+import { MODELS } from './js/models.js';
+const q = new URLSearchParams(location.search), root = new T.Group(); let yaw = .6, walking = false, swing = 0, speed = +(q.get('slow') || 1);
+sky.visible = false; scene.background = new T.Color('#59648f'); scene.fog = null; hemi.intensity = 1.7; sun.position.set(4, 9, 7); sun.target.position.set(0, 1, 0); OL_WIDTH.value *= .5;
+const ground = new T.Mesh(new T.CircleGeometry(14, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#8fb58a' })); ground.receiveShadow = true; scene.add(ground, root);
+const hero = createHero(root); let body = q.get('body') || 'heroWarrior', gear = q.get('gear') || 'greatsword';
+const wear = () => { hero.setLook({ model: body }); hero.setGear({ weapon: gear, off: null }); }; wear();
+const bar = document.getElementById('bar'), pick = (list, now, set) => { const s = document.createElement('select'); for (const x of list) s.add(new Option(x, x, x === now, x === now)); s.onchange = () => { set(s.value); wear(); }; bar.append(s); };
+pick(Object.keys(TWO.bodies), body, v => body = v); pick(Object.keys(TWO.items), gear, v => gear = v);
+for (const [n, f] of [['Run', () => walking = !walking], ['Swing', () => swing = .25], ['Slow', () => speed = speed < 1 ? 1 : .2], ['Ability', () => { const a = Object.keys(MODELS[body].abilities || {}); if (a.length) hero.ability(a[Math.random() * a.length | 0], .6); }]]) { const b = document.createElement('button'); b.textContent = n; b.onclick = f; bar.append(b); }
+addEventListener('pointermove', e => { if (e.buttons) yaw -= e.movementX * .01; });
+camera.fov = 30; camera.updateProjectionMatrix();
+globalThis.tfTwo = { hero, root, T, renderer, scene, camera, OL_WIDTH, set: (b, g) => { body = b; gear = g; wear(); }, step: (dt, o = {}) => hero.update(dt, { walking: false, swing: 0, ...o }) };
+let last = performance.now();
+if (!q.has('still')) renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000) * speed; last = now;
+  hero.update(dt, { walking, swing }); swing = Math.max(0, swing - dt);
+  camera.position.set(Math.sin(yaw) * 6, 2.2, Math.cos(yaw) * 6); camera.lookAt(0, 1, 0); renderer.render(scene, camera);
+});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>

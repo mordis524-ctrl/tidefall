@@ -46,6 +46,7 @@ class Body:
         chest = done @ ypr(sp); look = ypr(k['head'])                       # the head looks where it is told, whatever the body does
         mid = lambda t: self._mix(chest, look, t)
         put('Neck', mid(.45) @ self.R['Neck']); put('Head', look @ self.R['Head'])
+        self.now = (R, p)
         for s, m in (('Left', 1), ('Right', -1)):
             a = s[0]; self._arm(s, m, k, R, p, chest, ypr((k['hipR'][0] + sp[0], 0, 0)))
             U, L, T = s + 'UpLeg', s + 'Leg', s + 'Foot'
