@@ -121,7 +121,7 @@ export function buildLand(land, H) {
       const ox = dz / l * turn, oz = -dx / l * turn, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, mh = (a[2] + b[2]) / 2;
       const under = (x, z) => Math.min(H.groundAt(x + ox * .8, z + oz * .8), H.groundAt(x + ox * .55, z + oz * .55)), here = under(mx, mz);
       const low = Math.min(here, under(a[0] + dx * .1, a[1] + dz * .1), under(a[0] + dx * .9, a[1] + dz * .9));   // no gap where a stair joins halfway
-      const drop = mh - low, open = mh - here < .32, deck = H.bridges.some(q => { const m = q.at(mx, mz); return m.along > -.6 && m.along < q.long + .6 && Math.abs(m.off) < q.w / 2 - .1; });
+      const drop = mh - low, open = mh - here < .5, deck = H.bridges.some(q => { const m = q.at(mx, mz); return m.along > -.6 && m.along < q.long + .6 && Math.abs(m.off) < q.w / 2 - .1; });
       run += l;
       if (drop < .32) continue;
       const T = tileAt(mx, mz).wall, y0 = low - .8, shade = .9 + .16 * hash(Math.round(mx), Math.round(mz)), k = tint.map(v => v * shade), u = run - l, v0 = -drop - .8;
@@ -129,7 +129,7 @@ export function buildLand(land, H) {
       turn > 0 ? T.quad(face[1], face[0], face[3], face[2], false, k) : T.quad(...face, false, k);
       if (!lip || deck || open) continue;
       // the coping: a pale stone lip, and where people could fall a low rail wall
-      const tall = .16 + rail * Math.min(1, Math.max(0, (Math.min(drop, mh - here) - .5) / .9)), c = (look.cap || [1.25, 1.18, 1.05]).map(v => v * (.94 + .12 * hash(Math.round(mz), Math.round(mx))));
+      const tall = .16 + rail * Math.min(1, Math.max(0, (Math.min(drop, mh - here) - .5) / .9)), c = (look.cap || [1.25, 1.18, 1.05]).map(v => v * (.96 + .08 * hash(Math.round(mz / 4), Math.round(mx / 4))));
       const P = (p, out, y) => [p[0] + ox * out, p[2] + y, p[1] + oz * out, out === lip ? 0 : .4, y];
       const A = [P(a, .12, -.12), P(a, .12, tall), P(a, -lip, tall), P(a, -lip, 0)], B = [P(b, .12, -.12), P(b, .12, tall), P(b, -lip, tall), P(b, -lip, 0)];
       for (let q = 0; q < 3; q++) turn > 0 ? T.quad(B[q], A[q], A[q + 1], B[q + 1], false, c) : T.quad(A[q], B[q], B[q + 1], A[q + 1], false, c);

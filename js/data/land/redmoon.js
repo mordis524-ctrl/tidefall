@@ -24,7 +24,7 @@ const BANK = [[140, -7], [106, -3.4], [98, -.3], [91, 1], [78, 1.3], [72, 2], [6
 const BED = [[140, -7], [106, -3.2], [98, -.1], [90, .9], [60, 2], [20, 3.2], [-20, 5], [-34, 7.4], [-90, 31.4], [-100, 31.6]];
 export const gorgeX = z => 96 + 10 * Math.sin(z * .035 + .6);
 export const gorgeWide = z => 12.5 + 1.6 * Math.sin(z * .11) + 7.5 * Math.exp(-(((z - 18) / 15) ** 2));
-export const TOR = { at: [72, -150], r: 11, up: 8 }, TARN = { at: [104, -118], r: 13 };
+export const TOR = { at: [72, -150], r: 10.5, h: 42 }, TARN = { at: [104, -118], r: 13 };
 export const GATE = [-34, -100], GATE2 = [34, -100];     // the two ways from Bell Court out onto the moor
 export const SHEPHERD = [-70, -156], LONGLEGS = [104, 18], VINEGAR = [-150, 29];
 function wild(x, z) {
@@ -38,9 +38,8 @@ function wild(x, z) {
   const moor = ease(-68, -96, z);
   if (moor) {
     let m = 31.4 + 3.4 * (noise(x / 34 + 3, z / 34) - .35) + 1.1 * (noise(x / 11, z / 11 + 5) - .5) + 4.5 * ease(-120, -188, z);
-    for (const [[a, b], r, y] of [[GATE, 7, 30.25], [GATE2, 7, 30.25], [SHEPHERD, 27, 34.4], [TARN.at, 15, 31.6], [TOR.at, 14, 35]]) m = mix(m, y, ease(r + 16, r, Math.hypot(x - a, z - b)));
+    for (const [[a, b], r, y] of [[GATE, 7, 30.25], [GATE2, 7, 30.25], [SHEPHERD, 27, 34.4], [TARN.at, 15, 31.6], [TOR.at, 26, 35]]) m = mix(m, y, ease(r + 16, r, Math.hypot(x - a, z - b)));
     m -= 4 * ease(TARN.r, TARN.r - 5, Math.hypot(x - TARN.at[0], z - TARN.at[1]));
-    m += TOR.up * ease(TOR.r + 3.4, TOR.r - .6, Math.hypot(x - TOR.at[0], z - TOR.at[1]));
     h = mix(h, m, moor);
   }
   // the hills that hold the land in: west, east and north
@@ -69,12 +68,13 @@ const terraces = [
   { id: 'vine3', h: 12.5, skin: 'farm', rail: 0, poly: [[-170, 10], [-68, 10], [-67, 41], [-94, 44], [-120, 42], [-148, 45], [-170, 42]] },
   { id: 'vine4', h: 15.5, skin: 'vines', rail: 0, poly: [[-170, -10], [-68, -10], [-67, 12], [-88, 15], [-116, 12.5], [-142, 13], [-170, 11]] },
   { id: 'vine5', h: 18.5, skin: 'farm', rail: 0, poly: [[-170, -54], [-68, -54], [-67, -7], [-96, -4.5], [-126, -7], [-152, -5], [-170, -8]] },
+  { id: 'tor', name: 'Bald Tor', h: TOR.h, skin: 'tor', rail: .3, poly: Array.from({ length: 18 }, (_, i) => [+(TOR.at[0] + Math.sin(i / 18 * 6.2832) * TOR.r).toFixed(2), +(TOR.at[1] + Math.cos(i / 18 * 6.2832) * TOR.r).toFixed(2)]) },
   // the far end of the aqueduct and the toll yard
   { id: 'toll', h: 16, skin: 'quay', rail: 0, poly: [[127, -22], [148, -22], [148, -3], [127, -3]] },
 ];
 
 // ---------- ways that climb ----------
-export const STREET = [[0, 92, 1], [1, 84, 1], [-1, 69.5, 7], [-4, 64, 7], [-14, 58.5, 7], [-15, 55, 7], [-15, 39, 14], [-12.5, 35.5, 14], [-3, 34.5, 14], [9, 34, 14], [13.5, 30.5, 14], [14, 21.5, 17.5], [13.5, 13.5, 17.5], [12, 4, 21], [7, 0, 21], [0, -5, 21], [0, -8.5, 21], [0, -28, 30], [0, -46, 30]];
+export const STREET = [[0, 93, 1], [1, 88, 1], [1, 84, 1], [-1, 69.5, 7], [-1.5, 65.5, 7], [-8, 61, 7], [-15, 58.5, 7], [-15, 55, 7], [-15, 39, 14], [-15, 35.6, 14], [-9, 33.8, 14], [7, 35.6, 14], [13.6, 33.6, 14], [13.6, 30.5, 14], [14, 21.5, 17.5], [13.5, 13.5, 17.5], [12, 4, 21], [11.6, 1, 21], [6, -3, 21], [0, -5.5, 21], [0, -8.5, 21], [0, -28, 30], [0, -46, 30]];
 const stairs = [
   { id: 'lanternSteps', skin: 'street', w: 9, rail: .35, pts: STREET },
   { id: 'palaceSteps', skin: 'street', w: 13, rail: 0, pts: [[0, -71.6, 30], [0, -77, 31.8], [0, -79, 31.8]] },
@@ -110,7 +110,7 @@ const stairs = [
   // out of the gorge
   { id: 'crabTrail', kind: 'ramp', skin: 'shingle', w: 4.4, pts: [[113, 88, 1.2], [118, 82, 2.6], [131, 64, 11.2], [134, 60, 11.6]] },
   { id: 'goatSteps', skin: 'lane', w: 4.5, pts: [[152, -36, 16], [152, -48, 21.5], [153, -51, 21.5], [156, -69, 30.4], [156, -74, 30.9]] },
-  { id: 'torSteps', skin: 'lane', w: 4, pts: [[72, -130, 34.8], [72, -134, 35.2], [72, -151, 43]] },
+  { id: 'torSteps', skin: 'lane', w: 4, pts: [[72, -121, 35], [72, -123.5, 35], [72, -140, 42], [72, -143, 42]] },
 ];
 
 // ---------- paths, bridges ----------
@@ -122,7 +122,7 @@ const roads = [
   { skin: 'dirt', w: 3.4, pts: [[126, 47], [136, 47]] },
   { skin: 'heath', w: 5, pts: [[-34, -97], [-32, -113], [-52, -134], [-70, -146]] },
   { skin: 'heath', w: 4.4, pts: [[-136, -70], [-128, -92], [-90, -104], [-34, -108], [34, -108], [92, -98], [132, -92], [156, -74]] },
-  { skin: 'heath', w: 4, pts: [[92, -98], [80, -114], [72, -130]] },
+  { skin: 'heath', w: 4, pts: [[92, -98], [80, -112], [72, -122]] },
   { skin: 'heath', w: 3.6, pts: [[34, -97], [32, -110], [22, -124], [12, -160], [-10, -184]] },
   { skin: 'heath', w: 3.4, pts: [[132, -92], [142, -130], [126, -168], [72, -178], [12, -160]] },
   { skin: 'heath', w: 3.4, pts: [[-128, -92], [-146, -128], [-138, -168]] },
@@ -167,7 +167,7 @@ for (const [x, z] of [[-50, -6], [-41, -14], [14, -14], [36, -4], [48, -8], [52,
 for (let i = 0; i < 170; i++) {
   const x = -168 + 336 * dice(i, 1), z = -196 + 280 * dice(i, 2); if (Math.abs(x) < 64 && z > -104) continue;
   const near = (P, w) => P.some((p, k) => k && (() => { const [a, b] = P[k - 1], [c, d] = p, l = (c - a) ** 2 + (d - b) ** 2, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < w; })());
-  if (roads.some(r => near(r.pts, r.w / 2 + 2.2)) || stairs.some(s => near(s.pts, s.w / 2 + 2.6)) || bridges.some(b => near([b.a, b.b], 9)) || [[SHEPHERD, 32], [LONGLEGS, 21], [VINEGAR, 16], [TOR.at, 18], [TARN.at, 16]].some(([p, r]) => Math.hypot(p[0] - x, p[1] - z) < r) || plots.some(p => Math.hypot(p.x - x, p.z - z) < 11)) continue;
+  if (roads.some(r => near(r.pts, r.w / 2 + 2.2)) || stairs.some(s => near(s.pts, s.w / 2 + 2.6)) || bridges.some(b => near([b.a, b.b], 9)) || [[SHEPHERD, 32], [LONGLEGS, 21], [VINEGAR, 16], [TOR.at, 17], [TARN.at, 16]].some(([p, r]) => Math.hypot(p[0] - x, p[1] - z) < r) || plots.some(p => Math.hypot(p.x - x, p.z - z) < 11)) continue;
   solids.push({ kind: z < -70 || x > 70 ? (i % 3 ? 'rock' : 'pine') : i % 4 ? 'tree' : 'rock', x: +x.toFixed(1), z: +z.toFixed(1), r: i % 3 ? .6 : 1.1 });
 }
 
@@ -180,7 +180,7 @@ const spots = [
   { id: 'villa', name: 'The empty villa', at: [-110, -24], map: 'star' }, { id: 'cave', name: 'The cellar under the villa', at: [-106, -1.8], map: 'drop', small: true }, { id: 'press', name: 'The old wine press', at: [-94, 9.6] },
   { id: 'deckWest', name: 'The aqueduct', at: [64, -12] }, { id: 'deck', name: 'On the aqueduct', at: [94, -12], map: 'arrow' }, { id: 'under', name: 'Under the aqueduct', at: [gorgeX(-12), -12], under: true }, { id: 'ropeMiddle', name: 'Fishwife Bridge', at: [104, 47] }, { id: 'ropeUnder', name: 'Under Fishwife Bridge', at: [gorgeX(47), 47], under: true },
   { id: 'toll', name: 'The toll yard', at: [136, -9] }, { id: 'eastRim', name: 'The east rim', at: [146, 18] }, { id: 'gorge', name: 'The gorge', at: [gorgeX(60), 60] }, { id: 'weepingSlope', name: 'The Weeping Slope', at: [gorgeX(-60), -60] },
-  { id: 'moorGate', name: 'The Moor Gate', at: [-34, -99], map: 'arrow' }, { id: 'moor', name: 'Redmoon Moor', at: [-31, -114] }, { id: 'tarn', name: 'Lantern Tarn', at: [104, -101], map: 'drop' }, { id: 'tor', name: 'Bald Tor', at: [72, -152], map: 'star' }, { id: 'stones', name: 'The Five Aunts', at: [22, -146], map: 'star', small: true },
+  { id: 'moorGate', name: 'The Moor Gate', at: [-34, -99], map: 'arrow' }, { id: 'moor', name: 'Redmoon Moor', at: [-31, -114] }, { id: 'tarn', name: 'Lantern Tarn', at: [104, -101], map: 'drop' }, { id: 'tor', name: 'Bald Tor', at: [72, -154], map: 'star' }, { id: 'stones', name: 'The Five Aunts', at: [22, -146], map: 'star', small: true },
   { id: 'vinegar', name: 'A cellar yard', at: [-150, 24] }, { id: 'longlegs', name: 'The wide bend', at: [104, 30] }, { id: 'shepherd', name: 'The quiet pasture', at: [-70, -134] },
 ];
 const secrets = [
@@ -204,6 +204,7 @@ export const REDMOON = {
   sea: 0, water: -.12, wild, moon: [.34, .74, .6], farFog: .0016, bossGround: SHEPHERD, bellTop: [0, 62, -58],
   outline: [[-172, 97], [-60, 98.5], [-42, 98], [-42, 111], [-30, 111], [-30, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
   coast: [[-195, 99], [-60, 98], [-42, 98], [-42, 110], [-30, 110], [-30, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
+  tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
   terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps,
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses: [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }],
@@ -213,9 +214,9 @@ export const REDMOON = {
   ],
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
   overlooks: [
-    { id: 'court', name: 'The bay from Bell Court', at: [-22, -31.2], r: 2.6, eye: [2.2, 4.6, -7.5], to: [18, 6, 190] },
-    { id: 'villa', name: 'The bay from the villa', at: [-101, -9.4], r: 2.6, eye: [-3, 4.4, -7.5], to: [-20, 3, 190] },
-    { id: 'tor', name: 'All of it, from Bald Tor', at: [72, -147], r: 2.8, eye: [2, 5, -8], to: [-16, 12, 120] },
+    { id: 'court', name: 'The bay from Bell Court', at: [-22, -31.2], r: 2.6, eye: [2.2, 6, -7.5], to: [18, 2, 190] },
+    { id: 'villa', name: 'The bay from the villa', at: [-111, -9.6], r: 2.6, eye: [-2, 5, -7.5], to: [-92, 1, 190] },
+    { id: 'tor', name: 'All of it, from Bald Tor', at: [72, -148], r: 2.8, eye: [1.5, 5, -7], to: [-16, 12, 120] },
   ],
   lamps: [
     ...plots.filter(p => !p.yaw && p.kind !== 'stall' && p.kind !== 'tower' && p.kind !== 'palace').map(p => [p.x, p.z + p.d / 2 + 1, 5]), ...plots.filter(p => p.kind === 'stall').map(p => [p.x, p.z + 1.6, 4]),

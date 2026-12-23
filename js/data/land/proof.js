@@ -5,6 +5,7 @@ export const PROOF = {
   id: 'proof', name: 'Proof of the lift', start: [0, 24], mapSize: 50, bounds: [-54, -54, 54, 54], step: .5, lattice: 1.5, sea: -30, water: -20,
   outline: [[-48, -48], [48, -48], [48, 48], [-48, 48]], moon: [.38, .62, .68], farFog: .003,
   wild: (x, z) => { const t = Math.min(1, Math.max(0, (Math.abs(x) - 24) / 3)); return x > 14 ? Math.min(6, Math.max(0, (14 - z) * .3)) : (z < 8 && z > -30 && x > -40) ? 0 : 0; },
+  tall: { house: 6.6 },
   terraces: [{ id: 'low', h: 5, skin: 'market', rail: .5, poly: [[-14, -8], [14, -8], [14, -34], [-14, -34]] }, { id: 'west', h: 5, skin: 'garden', rail: .4, poly: [[-46, -8], [-26, -8], [-26, -34], [-46, -34]] }],
   stairs: [{ id: 'up', skin: 'street', w: 7, pts: [[0, 8, 0], [0, 4, 0], [0, -8, 5], [0, -12, 5]] }],
   roads: [{ skin: 'dirt', w: 4, pts: [[-20, 20], [-20, -44]] }, { skin: 'dirt', w: 4, pts: [[0, 24], [20, 20], [22, -20]] }],

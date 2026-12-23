@@ -77,7 +77,6 @@ const facade = () => canvas(256, 256, (g, w) => {
   g.globalAlpha = 1; for (const [x, y, u, v] of [[36, 48, 44, 62], [106, 48, 44, 62], [176, 48, 44, 62], [30, 150, 50, 62], [176, 150, 50, 62]]) { g.fillStyle = '#6d4c4c'; g.fillRect(x - 6, y - 6, u + 12, v + 12); const f = g.createLinearGradient(0, y, 0, y + v); f.addColorStop(0, '#ffe9a6'); f.addColorStop(1, '#ff9d4a'); g.fillStyle = f; g.fillRect(x, y, u, v); g.fillStyle = '#6d4c4c'; g.fillRect(x + u / 2 - 2, y, 4, v); }
   g.fillStyle = '#5b2f3c'; g.beginPath(); g.roundRect(100, 160, 56, 96, [28, 28, 0, 0]); g.fill(); g.fillStyle = '#ffcf7a'; g.beginPath(); g.arc(128, 188, 14, Math.PI, 0); g.fill();
 }, false);
-const TALL = { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, arcade: 5.6, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5, gate: 7 };
 export function grayTown(land, H) {
   const list = land.plots.filter(p => p.kind !== 'none'), n = list.length, g = new THREE.Group(); g.name = 'grayTown';
   const box = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), roof = new THREE.BufferGeometry();
@@ -87,7 +86,7 @@ export function grayTown(land, H) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   const W = ['#ffe0b8', '#f7cfa4', '#ffd9c2', '#f2c79a', '#ffe9cc', '#f5c4ae'], R = ['#c8573d', '#b94a3a', '#d76a45', '#a8423f', '#c95f50'];
   list.forEach((p, i) => {
-    const y = p.y ?? H.groundAt(p.x, p.z), h = p.h || (TALL[p.kind] || 6) * (.92 + .16 * roll(p.x, p.z)), top = p.kind === 'tower' ? 6 : Math.min(2.2, p.d * .24) * (p.flat ? .1 : 1);
+    const y = p.y ?? H.groundAt(p.x, p.z), h = p.h || (land.tall[p.kind] || 6) * (.92 + .16 * roll(p.x, p.z)), top = p.kind === 'tower' ? 6 : Math.min(2.2, p.d * .24) * (p.flat ? .1 : 1);
     q.setFromAxisAngle(up, p.yaw || 0);
     walls.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, y - .3, p.z), q, new THREE.Vector3(p.w, h + .3, p.d))); walls.setColorAt(i, c.set(W[(roll(p.x, p.z, 1) * W.length) | 0]));
     roofs.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, y + h, p.z), q, new THREE.Vector3(p.w, top, p.d))); roofs.setColorAt(i, c.set(R[(roll(p.x, p.z, 2) * R.length) | 0]));

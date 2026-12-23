@@ -76,7 +76,12 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   function way(r) {
     const s = land.skins[r.skin], line = () => { g.beginPath(); r.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
     if (s.style === 'dirt') {
-      for (const [k, c, a] of [[1.25, s.edge, .5], [1, s.base, 1], [.55, s.tones[0], .5]]) { line(); g.lineWidth = r.w * k; g.strokeStyle = c; g.globalAlpha = a; g.stroke(); }
+      for (const [k, c, a] of [[1.12, s.edge, .28], [.84, s.base, 1], [.5, s.tones[0], .35]]) { line(); g.lineWidth = r.w * k; g.strokeStyle = c; g.globalAlpha = a; g.stroke(); }
+      g.globalAlpha = 1;
+      for (let i = 1; i < r.pts.length; i++) {                                      // a worn, uneven edge: overlapping blots, some of grass
+        const [a, b] = r.pts[i - 1], [c, d] = r.pts[i], l = Math.hypot(c - a, d - b);
+        for (let q = 0; q < l * 2.2; q++) { const t = roll(i, q, 31), e = q % 2 ? 1 : -1, o = e * r.w * (.36 + .16 * roll(i, q, 32)), u = a + (c - a) * t - (d - b) / l * o, v = b + (d - b) * t + (c - a) / l * o; if (u < X0 - 1 || u > X1 + 1 || v < Z0 - 1 || v > Z1 + 1) continue; g.globalAlpha = .75; oval(u, v, .5 + .7 * roll(i, q, 33), .3 + .35 * roll(i, q, 34), q % 5 ? s.tones[q % s.tones.length] : kind(u, v)[1 + q % 3], roll(i, q, 35) * 1.2 - .6); }
+      }
       g.globalAlpha = 1;
       if (fine) for (let i = 1; i < r.pts.length; i++) {
         const [a, b] = r.pts[i - 1], [c, d] = r.pts[i], n = Math.hypot(c - a, d - b) * 7;

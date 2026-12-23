@@ -37,6 +37,11 @@ if (land.id === 'redmoon') {   // everybody the stories put somewhere (js/data/p
   for (const k in AT) want('quest spot ' + k, ...AT[k], .6); for (const p of PEOPLE) for (const s of [p, ...(p.spots || [])]) if (s.at) want('person ' + p.id, ...s.at, .6);
 }
 function inside([x, z], P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
+// can the camera see the street? It stands 12.5 m up and 9.5 m south of the hero. A house whose wall or roof is in the way hides him.
+{ let all = 0, hid = 0; const spots = new Map(), houses = land.plots.filter(p => p.kind !== 'stall').map(p => ({ ...p, y: H.groundAt(p.x, p.z) + (p.h || land.tall?.[p.kind] || 6) }));
+  for (let j = 0; j < H.nz; j += 2) for (let i = 0; i < H.nx; i += 2) { const k = j * H.nx + i; if (!seen[k * 2] || H.clear[k] < 0) continue; const x = H.x0 + i * S, z = H.z0 + j * S, r = land.regions.find(q => inside([x, z], q.poly)); if (!r?.city) continue; all++;
+    const near = houses.filter(p => Math.abs(p.x - x) < p.w && p.z > z - 1 && p.z < z + 14); let by = null; for (let t = .06; t < 1 && !by; t += .06) { const pz = z + 9.5 * t, py = H.ground[k] + 1 + 11.5 * t; by = near.find(p => py < p.y && Math.abs(x - p.x) < p.w / 2 && Math.abs(pz - p.z) < p.d / 2) || null; } if (by) { hid++; spots.set(by.id, (spots.get(by.id) || 0) + 1); } }
+  console.log(`streets hidden behind a house: ${(hid / all * 100).toFixed(1)}% of the city`, [...spots].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} (${n} sq m)`).join('  ')); if (hid / all > .05) fail('too much of the city is hidden behind houses'); }
 // islands: walkable ground nobody can reach on foot (a leap could land there)
 let lost = 0; const where = new Map(); for (let j = 0; j < H.nz; j++) for (let i = 0; i < H.nx; i++) { const k = j * H.nx + i; if (H.clear[k] > .3 && !seen[k * 2] && !seen[k * 2 + 1]) { lost++; const key = `${Math.round((H.x0 + i * S) / 15) * 15},${Math.round((H.z0 + j * S) / 15) * 15}`; where.set(key, (where.get(key) || 0) + 1); } }
 console.log(`${(lost * S * S) | 0} square meters can be stood on but not walked to:`, [...where].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${k} (${(n * S * S) | 0})`).join('  '));

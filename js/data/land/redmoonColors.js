@@ -4,7 +4,7 @@ export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flowe
   vines:  ['#94a55a', '#627f4f', '#cdbb62', '#a3a04f', '#ffd06a'],
   gorge:  ['#8b7f86', '#5e7276', '#b79c8a', '#6f9a80', '#ffb3c9'],
   rim:    ['#8ca06e', '#5a7d68', '#c9b377', '#a08f68', '#ff9f8f'],
-  moor:   ['#8a6494', '#5f5189', '#c0769c', '#6f8f86', '#ffa6d2'],
+  moor:   ['#86688f', '#5c5a88', '#b97a9a', '#6f9488', '#ffa6d2'],
   high:   ['#75608f', '#4f4a80', '#a66f9e', '#8d86a8', '#ffc2e0'],
 };
 export const SKINS = {
@@ -18,7 +18,8 @@ export const SKINS = {
   vines:   { style: 'vines', base: '#9aa65a', tones: ['#7f9a4c', '#b4ad5c', '#cdbd68', '#6d8a4f'], light: '#f1e69a', soil: '#a5714f', gap: 2.6, curb: '#d9bd95' },
   farm:    { style: 'grass', base: '#a3a962', tones: ['#bdb868', '#8a9a56', '#d2c67a', '#a59a58'], light: '#f3e8a4', curb: '#d9bd95' },
   dirt:    { style: 'dirt', base: '#c79a72', edge: '#8d6a58', tones: ['#e2bd90', '#b5835f', '#d3a97e', '#c08c6c'] },
-  heath:   { style: 'dirt', base: '#a3839a', edge: '#5f5080', tones: ['#c5a3b0', '#8a6d90', '#b893a6', '#94789a'] },
+  tor:     { style: 'flags', base: '#6a5478', tones: ['#b79aa6', '#a3889c', '#c9adb0', '#947a94'], light: '#ffe6e0', stain: ['#6f9488', '#7a5a92'], row: 1.2, wide: 1.6 },
+  heath:   { style: 'dirt', base: '#b8958f', edge: '#6a5480', tones: ['#d6b3a0', '#9a7a8c', '#c7a294', '#a88698'] },
   shingle: { style: 'dirt', base: '#a89a96', edge: '#6d6f78', tones: ['#c9b9ac', '#8d868c', '#b8a79f', '#9c8f96'] },
 };
 export const COLORS = {
@@ -29,8 +30,8 @@ export const COLORS = {
 export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains every number)
   sky: { top: '#2a2468', mid: '#7d4a9c', horizon: '#ff8a6e', bottom: '#3a2c5c', sunCol: '#ff7a55' },
   fog: { color: '#8a6aa6', density: .0085 },
-  sun: { color: '#ffcfa6', strength: 2.35, softness: 2.4 },
-  fill: { sky: '#d6c8ff', ground: '#a06a78', strength: 1.5, bounce: '#ffb98a', intensity: .5 },
+  sun: { color: '#ffbf9c', strength: 2.0, softness: 2.4 },
+  fill: { sky: '#c3b4ff', ground: '#94607a', strength: 1.42, bounce: '#ffa98a', intensity: .42 },
   grade: { shadows: '#6a4c9c', highlights: '#ffd69a', saturation: 1.1, contrast: 1.03 },
   bloom: .3, ao: .5, rays: 0, wind: 1,
   actor: { glow: '#ffe6bd', intensity: .75 },

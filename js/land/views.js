@@ -32,7 +32,14 @@ export function createViews({ player, st, enemies, scene, land, lift, toast }) {
     if (!blend && !on) spot = null;
     if (shot) shot.t += dt;
   }
-  const mix = (camera, A, B, k) => { camera.position.lerpVectors(A.p, B.p, k); camera.quaternion.slerpQuaternions(A.q, B.q, k); };
+  // turning: yaw and pitch each on their own, the short way round, so the horizon never tips over
+  const ea = new THREE.Euler(0, 0, 0, 'YXZ'), eb = new THREE.Euler(0, 0, 0, 'YXZ');
+  function turn(camera, A, B, k, way = 0) {
+    ea.setFromQuaternion(A.q, 'YXZ'); eb.setFromQuaternion(B.q, 'YXZ');
+    let d = (eb.y - ea.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; if (way && d * way < 0 && Math.abs(d) > 2) d += way * Math.PI * 2;
+    ea.set(ea.x + (eb.x - ea.x) * k, ea.y + d * k, 0, 'YXZ'); camera.quaternion.setFromEuler(ea); return ea.y;
+  }
+  const mix = (camera, A, B, k) => { camera.position.lerpVectors(A.p, B.p, k); turn(camera, A, B, k); };
   function frame(camera) {
     if (!blend && !shot) return;
     pos.copy(camera.position); rot.copy(camera.quaternion); fog = scene.fog?.density;
@@ -46,8 +53,11 @@ export function createViews({ player, st, enemies, scene, land, lift, toast }) {
       return;
     }
     const y = H.groundAt(...spot.at), e = smooth(blend), [ex, ey, ez] = spot.eye;
+    // the camera swings around the hero while it turns, so he stays in the picture the whole way
     place(goal, [spot.at[0] + ex, y + ey, spot.at[1] + ez], spot.to);
-    mix(camera, start, goal, e); camera.position.y += Math.sin(Math.PI * e) * 1.5;
+    const yaw = turn(camera, start, goal, e, spot.to[0] < spot.at[0] ? 1 : -1), h = player.position, flat = p => Math.hypot(p.x - h.x, p.z - h.z);
+    const r = flat(start.p) + (flat(goal.p) - flat(start.p)) * e;
+    b.set(h.x + Math.sin(yaw) * r, start.p.y + (goal.p.y - start.p.y) * e, h.z + Math.cos(yaw) * r); a.lerpVectors(b, goal.p, e * e * e); camera.position.copy(a);
     if (scene.fog) scene.fog.density = fog + (land.farFog - fog) * e;
   }
   function restore(camera) {
