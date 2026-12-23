@@ -34,7 +34,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
 | 2 | Health bar and Bag | 1 | 1 | test link | 8.5 | two tries used. Bag, hover card and Pets 8.5, boss bar 8, Skills and Looks 7.5, Minions 7. Holding it back: lotuses behind words on the tabs, dim locked skill icons, boss shout across the boss. ?play&stones&lvl=24&new=glassTide |
-| 3 | Night title screen | 1 | 1 | live | 8.8 | the owner calls it beautiful (Dec 23, 12:52 am), so it is on. Two more passes on the sky only, from his photos: bright mint and pink glow at the horizon, a rich star band, spiked stars, a moon lit from one side |
+| 3 | Night title screen | 1 | 1 | live | 8.8, then the new sky | on by the owner's word (Dec 23, 12:52 am). The sky was painted again from his photos in two passes; helper says 9.5, no blind score, waiting for his eyes |
 | 4 | Mage, Rogue and Ranger | 1 | 1 | test link | 8.2, 8.3, 8.3 | two tries used. Rogue: dark in fights, first two attacks stiff. Ranger: bow hand open while shooting, idle flat. Mage: free hand on his hair in the big cast. ?play&zone=applebellGreen&cls=rogue&new=heroRogue (ranger/heroRanger, mage/heroMage) |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | building | 7 to 8.8 | sounds live. Hit feel, ultimates and weapon glow behind ?new=hitFeel,bigUltimates,weaponGlow; second try running |
 | 6 | Boss rules, the door, entrances | 1 | 5 | building |  | helper, branch job6-fights. Rules in js/data/bossRules.js and the boss door model are in main |
@@ -47,12 +47,12 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | building |  | lead, branch job15-marks: 24 Tidemarks, 5 oranges, loot tables and the save change work, co-op check left. ?marks=thirdWave,notYet and ?gear=Bellringer |
-| 16 | Tidestones, stonewords, gems you can see | 2 | 15 | waiting | | |
+| 16 | Tidestones, stonewords, gems you can see | 2 | 15 | building |  | lead, same branch as job 15: word levels, spare socket, second verses, song and blend, gems on the weapon work; co-op check left |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
-| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | waiting | | added by the owner Dec 22, 11:03 pm. Start it right after 4 and 5 |
+| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | building |  | helper, branch job24-twohands |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
-| 20 | Shops | 3 | 15, 2 | waiting | | |
+| 20 | Shops | 3 | 15, 2 | building |  | lead, branch job20-shops |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | waiting | | layout only until the story is ready |
 | 23 | Everything matches | 3 | the rest | waiting | | zone by zone |
