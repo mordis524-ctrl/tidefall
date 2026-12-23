@@ -3,13 +3,15 @@
 import * as steps from './steps.js';
 import * as lights from './lights.js';
 import * as knot from './knot.js';
+import * as question from './aQuestion.js';
+import * as absent from './absent.js';
 import * as third from './thirdFromTheLeft.js';
 import * as missed from './nobodyMissesIt.js';
 import * as rooster from './rooster.js';
 import * as half from './halfStep.js';
 import * as oil from './ownLight.js';
 import * as duel from './dawnDuel.js';
-const ALL=[steps,lights,knot,third,missed,rooster,half,oil,duel];
+const ALL=[steps,lights,knot,third,missed,question,absent,rooster,half,oil,duel];
 export const QUESTS=ALL.map(m=>m.QUEST);
 export const SCENES=ALL.flatMap(m=>m.SCENES);
 // id -> the answers it can have and the scene that asks. Same shape as CHOICES in js/data/lines/index.js.

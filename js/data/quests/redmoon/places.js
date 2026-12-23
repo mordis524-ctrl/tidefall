@@ -40,4 +40,8 @@ export const AT={
   // Main 3: the knot
   yard:[-78,-14],         // Marl's cutting yard, west of the city
   shaft:[-36,-40],        // the old well beside the bell tower
+  // the Evening Class
+  lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
+  classStep:[-15.4,16],   // the step outside it
+  dicePier:[-35,103.5],   // Merry's barrel, on the fish pier
 };
