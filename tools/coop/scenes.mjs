@@ -1,5 +1,5 @@
 // CO-OP BOSS SCENES CHECK: the door, the entrance, the fight and the death scene on two screens.
-//   node tools/coop/scenes.mjs [--zone iceCaverns] [--shots dir]
+//   node tools/coop/scenes.mjs [--zone iceCaverns] [--boss tollkeeper] [--shots dir]
 import fs from 'node:fs'; import { openDuo, server } from './run.mjs';
 const i = process.argv.indexOf('--shots'), dir = i > 0 ? process.argv[i + 1] : null; if (dir) fs.mkdirSync(dir, { recursive: true });
 const d = await openDuo({ seed: 123, extra: '&new=bossDoor', lag: 60, jitter: 30, w: dir ? 800 : 480, h: dir ? 450 : 270 }), P = d.page; let bad = 0, n = 0;
