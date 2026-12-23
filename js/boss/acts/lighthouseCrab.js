@@ -13,9 +13,9 @@ function hill(S) {
   g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals(); const m = S.add(new T.Mesh(g, new T.MeshToonMaterial({ vertexColors: true, transparent: true }))); m.receiveShadow = true; return m;
 }
 // sand that runs off the balcony, the claws and the roof: streaks of grains that fall, and puffs where they land
-function runs(S, n = 260) {
-  const T = S.THREE, m = S.add(new T.InstancedMesh(new T.SphereGeometry(.03, 5, 4), new T.MeshBasicMaterial({ color: new T.Color(.62, .50, .52) }), n)), q = new T.Object3D(); m.frustumCulled = false;
-  return (t, from, to, top) => { for (let i = 0; i < n; i++) { const a = (i % 13) / 13 * 6.283 + .13 * Math.sin(i), r = .55 + (i % 4) * .42, u = (t * 1.5 + i * .381) % 1, on = t > from && t < to ? Math.min(1, (t - from) * 3, (to - t) * 2) : 0; q.position.set(S.at.x + Math.sin(a) * (r + .25 * u), S.y0 + Math.max(.03, top * (.45 + .55 * ((i * 7) % 10) / 10) - 5.2 * u * u), S.at.z + Math.cos(a) * (r + .25 * u)); q.scale.setScalar(on * (.7 + (i % 5) * .28)); q.scale.y *= 1.5 + 5 * u; q.updateMatrix(); m.setMatrixAt(i, q.matrix); } m.instanceMatrix.needsUpdate = true; };
+function runs(S, n = 420) {
+  const T = S.THREE, m = S.add(new T.InstancedMesh(new T.SphereGeometry(.018, 5, 4), new T.MeshBasicMaterial({ color: new T.Color(.44, .33, .42) }), n)), q = new T.Object3D(); m.frustumCulled = false;
+  return (t, from, to, top) => { for (let i = 0; i < n; i++) { const a = (i % 13) / 13 * 6.283 + .13 * Math.sin(i), r = .55 + (i % 4) * .42, u = (t * 1.5 + i * .381) % 1, on = t > from && t < to ? Math.min(1, (t - from) * 3, (to - t) * 2) : 0; q.position.set(S.at.x + Math.sin(a) * (r + .25 * u), S.y0 + Math.max(.03, top * (.45 + .55 * ((i * 7) % 10) / 10) - 5.2 * u * u), S.at.z + Math.cos(a) * (r + .25 * u)); q.scale.setScalar(on * (.7 + (i % 5) * .28)); q.scale.y *= 1.5 + 7 * u; q.updateMatrix(); m.setMatrixAt(i, q.matrix); } m.instanceMatrix.needsUpdate = true; };
 }
 
 export function enter(S) {
@@ -23,9 +23,10 @@ export function enter(S) {
   const mound = hill(S), sand = runs(S), puff = (n, y = .3) => S.burst(S.at.x, S.y0 + y, S.at.z, new THREE.Color(...SAND), n); if (S.first) S.cue('rise', 4.3); else S.cue('riseLate');
   return {
     camera: [
-      [0, ...cam(-4.6, .75, 8.6, .5, 2.6, 0)], [1.3, ...cam(-3.3, .95, 7.4, .2, 2.8, 0)],
-      [1.75, ...cam(-3.0, 1.0, 7.4, .1, 2.6, 0)], [2.8, ...cam(-1.5, 1.35, 9.2, 0, 2.75, 0)], [3.4, ...cam(-.7, 1.2, 9.4, 0, 2.7, 0)],
-      [4.15, ...cam(.5, 1.15, 9.3, 0, 3.05, 0)], [4.4, ...cam(.5, 1.1, 9.7, 0, 3.05, 0)], [6, ...cam(1.0, 1.25, 10.2, 0, 3.0, 0)],
+      // it stands well to one side: the hero looks at him from the front, and must not stand in the picture
+      [0, ...cam(7.4, .75, 6.6, -.4, 2.6, 0)], [1.25, ...cam(6.0, .95, 5.4, -.2, 2.9, 0)],
+      [1.8, ...cam(5.9, 1.0, 5.4, -.1, 2.7, 0)], [2.8, ...cam(8.0, 1.2, 6.6, 0, 2.4, 0)], [3.5, ...cam(8.4, 1.2, 6.9, 0, 2.3, 0)],
+      [4.2, ...cam(10.2, 1.1, 8.2, 0, 1.75, 0)], [4.45, ...cam(10.7, 1.0, 8.6, 0, 1.45, 0)], [6, ...cam(11.2, 1.1, 8.9, 0, 1.45, 0)],   // far enough that he stands over his name
     ],
     events: [
       [.34, () => S.sfx('lampFlick')], [.80, () => S.sfx('lampFlick')], [1.22, () => { S.sfx('lampOn'); }], [1.3, () => S.sfx('sandRun')], [1.6, () => { S.shake(.16); puff(20); }],
@@ -49,8 +50,8 @@ export function die(S) {
   const sand = runs(S, 160), puff = (n, y = .3, k = SAND) => S.burst(S.at.x, S.y0 + y, S.at.z, new THREE.Color(...k), n), hot = [1.4, .7, .2]; S.cue('fall', 7);
   return {
     camera: [
-      [0, ...cam(-3.4, 1.9, 9.6, 0, 2.7, 0)], [1.1, ...cam(-2.0, 1.7, 9.2, 0, 2.6, 0)], [1.9, ...cam(-.6, 1.2, 8.8, 0, 3.0, 0)], [2.2, ...cam(-.4, 1.15, 8.6, 0, 3.1, 0)],
-      [2.65, ...cam(.2, 1.1, 8.8, .3, 2.1, 0)], [4.2, ...cam(1.4, 1.0, 7.8, .5, 2.0, 0)], [5.6, ...cam(2.3, .95, 7.0, .6, 2.05, 0)], [7.2, ...cam(2.8, .95, 6.7, .7, 2.1, 0)],   // the last picture still has all of him in it: tower, lamp, closed eyes, open claw
+      [0, ...cam(8.4, 1.9, 7.0, 0, 2.7, 0)], [1.1, ...cam(7.6, 1.7, 6.6, 0, 2.6, 0)], [1.9, ...cam(6.8, 1.2, 6.2, 0, 3.0, 0)], [2.2, ...cam(6.8, 1.15, 6.2, 0, 3.1, 0)],
+      [2.65, ...cam(7.0, 1.1, 6.6, -.2, 2.2, 0)], [4.2, ...cam(6.6, 1.0, 6.4, -.2, 2.0, 0)], [5.6, ...cam(6.1, .95, 6.2, -.2, 2.0, 0)], [7.2, ...cam(5.8, .95, 6.1, -.2, 2.0, 0)],   // the last picture still has all of him in it: tower, lamp, closed eyes, open claw
     ],
     events: [
       [.02, () => { S.sfx('crabHurt'); S.shake(.35); puff(26, 3, hot); }], [.56, () => { S.sfx('crabThud'); S.shake(.22); puff(16); }], [1.02, () => { S.sfx('crabThud'); S.shake(.22); puff(16); }], [1.1, () => puff(16, 4, hot)],

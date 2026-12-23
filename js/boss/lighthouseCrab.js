@@ -8,7 +8,7 @@
 // Rules only. Looks go through `looks` (js/boss/bossStandIns.js), his light through `light` (js/boss/crabLight.js), the shells through `props`
 // (js/boss/crabProps.js), his lamp through `skin` (js/fx/crabSkin.js).
 // CO-OP as in js/boss/drownedCaptain.js: share() = here and in the friend's browser (mirror()). Each browser checks its own hero.
-import { CRAB_KIT as K } from '../data/lighthouseCrab.js';
+import { CRAB_KIT as K, CRAB_WOUND } from '../data/lighthouseCrab.js';
 import { cue, enter } from './sculptMotion.js';
 import { createStrings, createSwings } from './strings.js';
 import { FAIR } from '../data/bossFair.js';
@@ -32,13 +32,14 @@ export function createLighthouseCrab(env) {
     for (let i = 0; i < beam.n; i++) { const a = beamAt(i), along = dx * Math.sin(a) + dz * Math.cos(a); if (along > 0 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < K.W.near + K.W.widen * along + more) return true; } return false;
   }
 
+  const evening = () => CRAB_WOUND.dim[ph()];   // every phase is a little darker
   // ---------- what both players see ----------
   const SHOW = {
     cue(move, hitIn) { if (boss) cue(boss, move, hitIn); },
     phase(n) {
       const e = boss; if (!e) return; e.phase = n; skin.wound(n); if (K.phases.banners[n - 1]) banner(K.phases.banners[n - 1]);
       if (n > 1) { sfx('towerCrack'); env.shake(.35); skin.flash(1); const p = e.g.position; env.burst?.(p.x, env.groundY(p.x, p.z) + 3.2, p.z, 34); }
-      props.up();
+      props.up(); if (!darkness) light.night(evening(), 1.6);
     },
     swing(x, z, ang, windup, side = 1) {
       swings.show(x, z, ang, windup, boss.phase); sfx('clawLift'); const s = swings.list.at(-1);
@@ -59,7 +60,7 @@ export function createLighthouseCrab(env) {
     lampOff() { beam = null; light.off(); sfx('beamOff'); },
     // the shell is full: back it goes
     bounce(i) {
-      const s = props.list[i], e = boss, B = K.bounce; if (!s || !e) return; const y = env.groundY(s.x, s.z); beam = null; light.off(); light.night(0, .3); darkness = 0; swings.clear(); drops.length = 0;
+      const s = props.list[i], e = boss, B = K.bounce; if (!s || !e) return; const y = env.groundY(s.x, s.z); beam = null; light.off(); light.night(evening(), .3); darkness = 0; swings.clear(); drops.length = 0;
       const eye = e.mdl?.body.getObjectByName('eyeL'), at = light.lampPos(e).clone(); if (eye) { eye.getWorldPosition(at); at.y += .5; }
       play(B.look, s.x, s.z, { overrides: { from: 1.25, to: [r2(at.x - s.x), r2(at.y - y), r2(at.z - s.z)], flight: B.flight } }); sfx('shellRing'); env.shake(.25);
       e.act = null; e.face = null; e.stun = Math.max(e.stun, B.flight + B.seconds);   // from this moment he does nothing more
@@ -78,7 +79,7 @@ export function createLighthouseCrab(env) {
     dark() { const r = K.R; cue(boss, 'rage', 1.5); sfx('lightsOut'); banner('Lights Out. Walk with the gap'); after(.55, () => { skin.out(true); light.night(r.dark, .45); darkness = 1; }); },
     round(x, z, ang, turn, lvl) { const r = K.R; sfx('lampDraw'); skin.out(false); skin.charge(r.warn); cue(boss, 'spokes', r.warn); beam = { kind: 'spokes', x, z, ang, vel: 0, turn, n: r.spokes[lvl - 1], lvl, t: 0, warn: r.warn, for: r.turnFor }; },
     roundOver() { beam = null; light.off(); skin.out(true); sfx('beamOff'); },
-    dawn() { beam = null; light.off(); skin.out(false); light.night(0, 1); darkness = 0; const e = boss; cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('The lamp has to cool down. Now'); },
+    dawn() { beam = null; light.off(); skin.out(false); light.night(evening(), 1); darkness = 0; const e = boss; cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('The lamp has to cool down. Now'); },
   };
   const share = (name, ...a) => { env.share?.(name, a); return SHOW[name](...a); };
   function mirror(name, a) { if (!boss) return; mirrored = true; SHOW[name]?.(...a); }
@@ -233,7 +234,7 @@ export function createLighthouseCrab(env) {
   const test = {
     setPhase(n) { if (!boss) return; const e = boss; e.hp = Math.max(1, Math.round(e.max * (n === 1 ? 1 : K.phases.at[n - 2] - .01))); if (n === 1) { e.phase = 2; share('phase', 1); pendingR = false; } else { if (e.phase >= n) e.phase = n - 1; enterPhase(n); pendingR = false; } },
     fire(kind) {
-      if (!boss || boss.dead) return; const e = boss; calm(); light.night(0, .2); skin.out(false); e.act = null; e.face = null; cue(e, null); e.stun = 0; e.gcd = e.rest = e.roar = 0; queue = [];
+      if (!boss || boss.dead) return; const e = boss; calm(); darkness = 0; light.night(evening(), .2); skin.out(false); e.act = null; e.face = null; cue(e, null); e.stun = 0; e.gcd = e.rest = e.roar = 0; queue = [];
       if (kind === 'bounce') { props.up(true); const s = props.list.map(s => [dist(s.x, s.z, e.g.position.x, e.g.position.z), s]).sort((a, b) => a[0] - b[0])[0][1]; begin('W'); beam.t = beam.warn; beam.ang = beam.goal = Math.atan2(s.x - e.g.position.x, s.z - e.g.position.z); e.act.t = beam.warn; e.act.tell = 9; cue(e, 'W', .01); return; }
       if (kind === 'caught') { begin('Q'); const p = P(); p.x = e.act.tx; p.z = e.act.tz; return; }
       if (kind === 'melee') { S.lead('melee', 0); begin('melee'); if (!ai) queue = ['melee', 'melee3']; return; } if (ai) S.lead(kind, ph()); begin(kind);

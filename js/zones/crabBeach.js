@@ -15,8 +15,8 @@ ZONE_LOOKS.crabBeach = { ...ZONE_LOOKS.startIsland, ...{
   actor: { glow: '#ffe9c4', intensity: .8 },
   sky: { top: '#101550', mid: '#3b3f9e', horizon: '#a98ad2', bottom: '#2c3a86', sunCol: '#4a4a90' },
   fog: { color: '#6f74c4', density: .0065 },
-  sun: { color: '#cfd6ff', strength: 2.0, softness: 2.4, dir: [.42, .66, -.62] },
-  fill: { sky: '#a9b6ff', ground: '#8d6f9c', strength: 1.22, bounce: '#ffc9a0', intensity: .42 },
+  sun: { color: '#cfd6ff', strength: 1.62, softness: 2.4, dir: [.42, .66, -.62] },
+  fill: { sky: '#a9b6ff', ground: '#8d6f9c', strength: .98, bounce: '#ffc9a0', intensity: .42 },
   grade: { shadows: '#5a56b4', highlights: '#ffe6c2', saturation: 1.12, contrast: 1.04 },
   bloom: .26, ao: .46, rays: .02, wind: .8,
 } };

@@ -51,12 +51,12 @@ export const CRAB_KIT = {
 };
 
 // what the phases do to his body (js/boss/crabLight.js): radians the lamp house and the tower lean, how far the lids come down (angry), size of the light around him
-export const CRAB_WOUND = { top: [0, .20, .34], tower: [0, .05, .10], lids: [0, .30, .52], shine: [0, 3.1, 4.0], embers: [0, 14, 46] };
+export const CRAB_WOUND = { top: [0, .20, .34], tower: [0, .05, .10], lids: [0, .30, .52], shine: [0, 3.1, 4.0], embers: [0, 18, 60], dim: [0, .17, .34] };   // dim = how much darker the beach is, so that his light stands out
 export const CRAB_LOOK = {
   // the lamp in the three phases: heart, light, far glow
   lamp: [{ heart: [1.18, .98, .60], light: [1.05, .62, .16], far: [.80, .34, .05] }, { heart: [1.25, .86, .42], light: [1.18, .46, .07], far: [.95, .24, .03] }, { heart: [1.35, .74, .34], light: [1.30, .26, .05], far: [1.05, .11, .03] }],
   beam: { core: [1.02, .80, .42], body: [.86, .47, .13], hot: [1.5, .22, .07], ink: [.10, .03, .05], dust: [1.1, .86, .5] },
   dark: [.010, .016, .055],
-  sand: { light: '#efe2d8', mid: '#c9b3b8', dark: '#7d6c92', wet: '#57527f', ink: '#2a2348' },
-  pearl: { in1: '#fdf3ff', in2: '#ffc9e4', in3: '#9fe8ee', in4: '#b9a5f0', out: '#e88f86', outDark: '#9c4d6d', outLight: '#ffd3b0', ink: '#2a1838' },
+  sand: { light: '#ecd9cf', mid: '#bfa6b4', dark: '#77648f', wet: '#57527f', ink: '#2a2348' },
+  pearl: { in1: '#fff2fb', in2: '#ff86c4', in3: '#58e8d6', in4: '#8a66ee', out: '#f0806e', outDark: '#a33f63', outLight: '#ffcf9f', ink: '#2a1838' },
 };

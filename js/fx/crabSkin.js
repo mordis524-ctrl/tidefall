@@ -30,10 +30,11 @@ export function dressCrab(m, name = '') {
       if(vTower>.5){ float lum=dot(diffuseColor.rgb,vec3(.3,.5,.2)), cw=crabWound, cp=clamp(crabPower,0.,1.4);
         // through the holes one looks into the lit inside of the tower
         float inside=smoothstep(.055,.018,lum)*(gl_FrontFacing?.75:1.); outgoingLight=mix(outgoingLight,mix(crabLight*.55,crabHeart*.80,cn(vCrabP*3.+vec3(0.,crabTime*.9,0.))*.6+.2*cw),inside*clamp(.16+cw*1.1,0.,1.)*cp);
-        // cracks: they follow the joints of the bricks, grow from below, and the light stands in them
-        vec3 q=vCrabP*vec3(3.1,4.4,3.1); float a1=cn(q), a2=cn(q*1.03+17.), line=abs(a1-a2), grow=smoothstep(.0,.55,cw*1.25-.35*cn(vCrabP*1.1+5.)-.10*abs(vCrabP.y-1.8)); float ck=smoothstep(.055,.012,line-.030*cw)*grow*smoothstep(.30,.52,cn(vCrabP*2.2+31.)+.25*cw);
-        float edge=smoothstep(.15,.04,line-.04*cw)*grow; outgoingLight=mix(outgoingLight,outgoingLight*.45+crabLight*.30*cp,edge*.7); outgoingLight=mix(outgoingLight,mix(crabLight,crabHeart,.55)*(.35+.85*cp),ck);
-        outgoingLight+=crabLight*cw*cp*.13*smoothstep(.2,1.,vCrabP.y/4.); }
+        // cracks: branching, they grow from the foot up, black at their edges, and the light stands in them. Around them the plaster is sooty
+        vec3 q=vCrabP*vec3(2.0,2.6,2.0); q+=.35*vec3(cn(q*2.1),cn(q*2.1+9.),cn(q*2.1+4.)); float a1=cn(q), a2=cn(q+17.), line=abs(a1-a2), grow=smoothstep(.10,.55,cw*1.3-.42*cn(vCrabP*.9+5.)-.16*abs(vCrabP.y-1.9)); float wide=(.012+.040*cw)*(.55+.9*cn(vCrabP*3.+31.));
+        float ck=smoothstep(wide,wide*.45,line)*grow, edge=smoothstep(wide*3.2,wide*.9,line)*grow, soot=smoothstep(.34,.0,line)*grow; outgoingLight*=1.-.55*soot*cw-.16*cw; outgoingLight=mix(outgoingLight,vec3(.10,.025,.03)+crabLight*.16*cp,edge*.85); outgoingLight=mix(outgoingLight,mix(crabLight,crabHeart,.10+.40*smoothstep(wide*.4,.0,line))*(.35+.80*cp),ck);
+        outgoingLight+=crabLight*cw*cp*.10*smoothstep(.2,1.,vCrabP.y/4.); }
+      else if(crabWound>.6){ float hc=(crabWound-.6)*2.5, te=pow(1.-clamp(abs(normal.z),0.,1.),2.); outgoingLight+=crabLight*hc*clamp(crabPower,0.,1.2)*(.10+.42*te); }   // phase 3: he glows like a coal along every edge
       #include <opaque_fragment>`);
   };
 }

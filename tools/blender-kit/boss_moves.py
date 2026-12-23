@@ -32,7 +32,7 @@ def solve2(ctrl, nf, loop):
                     if ang > lm: ax = np.cross(bd, d); d = (raa(ax, np.radians(lm)) @ np.array([*bd, 0]))[:3]; x = p + d * L; v = pv_ + (v - pv_) * .45
                     else: x = p + d * L
                     v = v - d * ((v - pv_) @ d); st[n] = [x, v]; M = about(p, between(bd, d)) @ Dp
-                    e = c.get(n)
+                    e = c.get(n); e = (c['ant'][0], 0) if n.startswith('ant') and n.endswith('_1') and 'ant' in c else e
                     if e is not None: M = about(p, Dp[:3, :3] @ (rot('y', e[1]) @ rot('x', e[0]))[:3, :3] @ Dp[:3, :3].T if False else _r(Dp, e)) @ M
                     return M
             for n in ('shell', 'top', 'lamp', 'float'): D[n] = spring(n)
@@ -92,6 +92,7 @@ def lift(D, dz):   # the whole pose up or down
 # ---------- key poses ----------
 RB = (*BIG['wr'], *BIG['dir'], BIG['roll'], 6); LB = (*SML['wr'], *SML['dir'], SML['roll'], 10)
 DOOR = (-.62, -1.02, .55, .95, -.30, .22, -20, 0); LTUCK = (.50, -1.22, .62, -.75, -.45, .35, 30, 0)      # the big claw closes the shell like a door
+LOW = (-.62, -.72, .50, .15, -.12, -1, -20, 0)   # the claw folded under him
 EYEIN = (-78, 6, 0)   # the eyes fold back into the hole of the tower
 REST = dict(pos=(0, 0, 0), ang=(0, 0, 0), R=RB, L=LB, eye=(0, 0, 0), eye2=(0, 0, 0), lid=(-10,), jaw=(3,), tuck=(0,), shell=(0, 0), top=(0, 0), feet=(0,) * 6)
 FN = ('L1', 'R1', 'L2', 'R2', 'L3', 'R3')
@@ -99,7 +100,7 @@ def K(**ch):
     """channels -> ctrl(t). A channel left out stays at rest. `feet` = six lifts; `gust`, `shake` = functions of t; eye2 = the right eye, added to the left"""
     F_ = {k: keyed([(r[0], tuple(r[1:])) for r in v]) if len(v) > 1 else (lambda t, q=np.array(v[0][1:], float): q) for k, v in ch.items() if isinstance(v, list)}; fn = {k: v for k, v in ch.items() if callable(v)}
     def ctrl(t):
-        c = {k: (F_[k](t) if k in F_ else np.array(v, float)) for k, v in REST.items()}
+        c = {k: (F_[k](t) if k in F_ else np.array(v, float)) for k, v in REST.items()}; c.update({k: F_[k](t) for k in F_ if k not in c})
         for k in ('pos', 'ang', 'R', 'L', 'shell', 'top'):
             if k + '_' in fn: c[k] = c[k] + np.array(fn[k + '_'](t))
         c['eyeL'] = c['eye']; c['eyeR'] = c['eye'] + c['eye2']; c['feet'] = {n: np.array([0, 0, c['feet'][i]]) for i, n in enumerate(FN)}; c['gust'] = fn['gust'](t) if 'gust' in fn else 0; c['B'] = fn['B'](t) if 'B' in fn else None; return c
@@ -174,9 +175,9 @@ clip('rage', 2.0, pos=[(0, 0, 0, 0), (.4, 0, .14, -.22), (.72, 0, -.10, .16), (1
      eye=[(0, 0, 0, 0), (.4, -30, 0, 0), (.72, -12, 0, 0), (1.5, -8, 0, 0), (2, 0, 0, 0)], lid=[(0, -10), (.4, 50), (.72, -36), (1.5, -30), (1.7, 14), (2, -10)], jaw=[(0, 3), (.7, 26), (1.5, 24), (2, 3)])
 
 # THE WAKING. He lies folded under the sand (the scene sinks him 1.05 units), only the old lighthouse looks out. .0 to 1.7 nothing but a shiver
-clip('rise', 5.0, pos=[(0, 0, 0, 0), (2.0, 0, 0, 0), (2.75, 0, .04, .14), (3.0, 0, 0, -.10), (3.25, 0, 0, .02), (5, 0, 0, 0)], ang=[(0, 0, 0, 0), (1.95, 0, 0, 0), (2.2, 0, 5, 3), (2.5, 0, -5, -4), (2.8, 0, 2, -9), (3.02, 0, 0, 5), (3.3, 0, 0, 0), (4.0, 0, 0, -4), (4.3, 0, 0, -9), (4.7, 0, 0, -6), (5, 0, 0, 0)],
+clip('rise', 5.0, deep=lambda t: .03 + 2.2 * float(ss_(2.35, 2.0, t)), ant=[(0, 88), (2.35, 88), (2.8, 0), (5, 0)], pos=[(0, 0, 0, 0), (2.0, 0, 0, 0), (2.75, 0, .04, .14), (3.0, 0, 0, -.10), (3.25, 0, 0, .02), (5, 0, 0, 0)], ang=[(0, 0, 0, 0), (1.95, 0, 0, 0), (2.2, 0, 5, 3), (2.5, 0, -5, -4), (2.8, 0, 2, -9), (3.02, 0, 0, 5), (3.3, 0, 0, 0), (4.0, 0, 0, -4), (4.3, 0, 0, -9), (4.7, 0, 0, -6), (5, 0, 0, 0)],
      ang_=lambda t: [1.0 * sn(t * 44) * bmp(t, 1.0, 1.35) + 1.6 * sn(t * 44) * bmp(t, 1.55, 2.0) + 9 * sn(t * 21) * bmp(t, 3.25, 3.95), 1.2 * sn(t * 39) * bmp(t, 1.55, 2.0), 0],
-     tuck=[(0, 1), (2.0, 1), (2.72, 0), (5, 0)], R=[(0, *DOOR), (1.95, *DOOR), (2.35, -.95, -1.1, 1.3, -.1, -.5, 1, -30, 20), (2.72, -1.35, -1.1, .62, -.2, -1, -.2, -40, 20), (3.4, *RB), (4.0, *with_(RB, z=1.15, dz=.4)), (4.26, *HI), (4.7, *HI), (5, *RB)], R_=lambda t: [0, 0, 0, 0, 0, 0, 0, -30 * (bmp(t, 4.36, 4.5) + bmp(t, 4.54, 4.68))],
+     tuck=[(0, 1), (2.0, 1), (2.72, 0), (5, 0)], R=[(0, *LOW), (1.95, *LOW), (2.35, -.95, -1.1, 1.3, -.1, -.5, 1, -30, 20), (2.72, -1.35, -1.1, .62, -.2, -1, -.2, -40, 20), (3.4, *RB), (4.0, *with_(RB, z=1.15, dz=.4)), (4.26, *HI), (4.7, *HI), (5, *RB)], R_=lambda t: [0, 0, 0, 0, 0, 0, 0, -30 * (bmp(t, 4.36, 4.5) + bmp(t, 4.54, 4.68))],
      L=[(0, *LTUCK), (2.1, *LTUCK), (2.5, .95, -1.05, 1.0, .3, -.6, .9, 40, 20), (2.8, *with_(LB, z=.5, dz=-.1)), (3.4, *LB), (4.0, *LB), (4.26, *HL), (4.7, *HL), (5, *LB)],
      eye=[(0, *EYEIN), (2.55, *EYEIN), (2.78, -14, 0, 0), (3.0, 4, 0, 0), (3.3, 0, 0, 0), (4.3, -8, 0, 0), (5, 0, 0, 0)], eye2=[(0, 0, 0, 0), (2.5, 0, 0, 0), (2.72, -62, 0, 0), (2.9, -54, 0, 0), (3.12, 0, 0, 0), (5, 0, 0, 0)],   # the left eye is up a moment before the right one
      lid=[(0, 78), (2.7, 78), (2.95, 52), (3.35, 70), (3.6, 20), (3.8, 60), (3.98, -30), (4.7, -36), (5, -10)], jaw=[(0, 0), (4.0, 0), (4.3, 26), (4.7, 24), (5, 3)])
