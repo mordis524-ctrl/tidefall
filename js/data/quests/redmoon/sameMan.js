@@ -66,6 +66,6 @@ export const SCENES=[
     {who:'tansy',when:him,text:'You can’t STEAL a person, dear! He’s missed them all! He’s learned everyone’s name! He wants to come back on Sunday!'},
     {who:'tansy',text:'So that was it. He never wanted the spoons back. He wanted to know that somebody’d been. …Why does no one buy bread from him, though? It’s very good bread.'}],
    choices:[{text:'Somebody should find out.',to:'bake.back.end'}]},
-  {id:'bake.back.end',lines:[{who:'tansy',when:him,text:'Yes. …He said a strange thing, on his way out. He asked whose the seventh hook was. What seventh hook?'},{who:'tansy',when:{not:him},text:'Yes. Somebody quiet. …Look at this. Someone’s polished the spoon already. I could have sworn I’d only just started.'}]}
+  {id:'bake.back.end',lines:[{who:'tansy',when:him,text:'Yes. …He asked me who the seventh hook was for. I told him it’s the quiet one’s. He said, “I’d like to meet him.” Well, wouldn’t we all, dear.'},{who:'tansy',when:{not:him},text:'Yes. …Oh, look. The spoon’s done. The quiet one must have finished it while we were talking. He’s so good.'}]}
 ];
 export const CHOICES={[B]:{answers:['bun','chalk','him'],at:'bake.abel.for'}};

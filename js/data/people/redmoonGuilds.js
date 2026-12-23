@@ -25,17 +25,15 @@ export const GUILDFOLK=[
   {id:'abel',name:'Abel Pinder',job:'Baker',at:AT.bakery,face:0.1,look:{model:'heroM',hair:'#d8b98a',dye:{main:'snow',trim:'snow',metal:'slate'},scale:1.24,prop:'rollingPin'},
     voice:{pitch:152,sway:0.2,pace:6.8,size:1.14,breath:0.2,buzz:'round',bounce:0.08},lines:[
       {id:'abel.bun',once:true,weight:2,when:pick('redmoon.baker','bun'),text:'There was a NOTE under the plate! It said, “More cinnamon.” I’ve framed it!'},
-      {id:'abel.him',once:true,weight:2,when:pick('redmoon.baker','him'),text:'I can’t tell you where I go on Sundays. I don’t actually know. They make me shut my eyes. Six very nice people. Seven! No. Six.'},
+      {id:'abel.him',once:true,weight:2,when:pick('redmoon.baker','him'),text:'I can’t tell you where I go on Sundays. I don’t actually know. They make me shut my eyes. Six very nice people. And there’s a seventh one they keep telling me about.'},
       {id:'abel.chalk',once:true,weight:2,when:pick('redmoon.baker','chalk'),text:'I’ve lost a ladle! I’ve no idea where it is! It could be ANYWHERE! Would you like a roll? The lady next door’s coming over later.'},
       {id:'abel.a',text:'Good evening! …Oh, don’t go. Do you want to see the spoons?'}]},
-  // one man, two names: nobody knows his until Tansy says it
-  {id:'seventh',name:'Somebody',job:'In the chair',at:by(AT.backRoom,1.6,.8),face:-.4,when:{any:[{quest:['redmoon.seventhHook','him']},{quest:['redmoon.seventhHook','a_little']}]},look:{model:'heroMRobe',hair:'#8a8078',dye:{main:'slate',trim:'slate',metal:'slate'},scale:1.16},
-    voice:{pitch:160,sway:0.06,pace:5.6,size:1,breath:0.36,buzz:'soft',bounce:0.01},lines:[
-      {id:'seventh.bit',text:'Good evening. You’ve got jam on your sleeve. …No, no. It’s gone now.'}]},
-  {id:'philip',name:'Philip',job:'Polishes',at:by(AT.backRoom,1.6,.8),face:-.4,when:{any:[{quest:['redmoon.seventhHook','end']},{quest:['redmoon.seventhHook','found']}],not:{any:[pick('redmoon.seventh','bit'),pick('redmoon.seventh','hung')]}},look:{model:'heroMRobe',hair:'#8a8078',dye:{main:'slate',trim:'slate',metal:'slate'},scale:1.16},
-    voice:{pitch:160,sway:0.06,pace:5.6,size:1,breath:0.36,buzz:'soft',bounce:0.01},lines:[
-      {id:'philip.back',once:true,weight:2,text:'They all talk to me! ALL the time! I’d forgotten how much there is! Somebody asked me what I THINK! I had to go and lie down!'},
-      {id:'philip.a',text:'Two sugars. Everybody gets it right, every time. I still say thank you as if they hadn’t.'}]},
+  {id:'oddy',name:'Mrs. Oddy',job:'Never here',at:by(AT.backRoom,1.6,.8),face:-.4,when:{member:'thieves'},look:{model:'heroF',hair:'#8f8378',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.04},
+    voice:{pitch:216,sway:.16,pace:7.8,size:.96,breath:.3,buzz:'soft',bounce:.06},lines:[
+      {id:'oddy.tell',once:true,weight:2,when:pick('redmoon.seventh','tell'),text:'I did the locks man’s boots last night. I signed it. ODDY. It felt very forward. He’s left me a pear.'},
+      {id:'oddy.abel',once:true,weight:2,when:pick('redmoon.seventh','abel'),text:'He’s much louder than I remembered. But it’s him. I’d know those hands anywhere.'},
+      {id:'oddy.tea',once:true,weight:2,when:pick('redmoon.seventh','tea'),text:'He’s been doing more lately, have you noticed? The quiet one. I think he’s happier. I think that somebody’s being nice to him.'},
+      {id:'oddy.a',text:'You didn’t see me. …Nobody ever does, dear, I’m not complaining.'}]},
   {id:'clementine',name:'Clementine',job:'Right about everything',at:by(AT.lateRoom,3,.4),face:0.2,look:{model:'heroFRobe',hair:'#33241c',dye:{main:'teal',trim:'snow',metal:'slate'},scale:0.96},
     voice:{pitch:286,sway:0.2,pace:9.2,size:0.88,breath:0.08,buzz:'reed',bounce:0.1},lines:[
       {id:'clementine.wrong',once:true,weight:2,when:pick('redmoon.rook','wrong'),text:'I found nine other mistakes in here. I’m not touching them. I don’t know what they’re HOLDING.'},

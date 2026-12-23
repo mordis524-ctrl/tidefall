@@ -1,95 +1,105 @@
-// THE UNMISSED, 3: THE SEVENTH HOOK. Seven hooks, six coats, and nobody has ever wondered about it.
-// Shapes: js/quests/rules.js. Everything points at him, and all of it is said out loud by people who don't hear themselves say it.
+// THE UNMISSED, 3: THE SEVENTH HOOK. Seven hooks, six coats. The seventh belongs to the quiet one. Nobody knows his name, and it'd be rude to ask now.
+// Shapes: js/quests/rules.js. THE TURN: there is no quiet one. There never was. Each of the six has been doing small kind things in his name.
+// The clue is in plain sight: every job he ever did is signed with a 7, and the sevens don't match.
 import {AT} from './places.js';
-const H='redmoon.seventh',back={picked:[H,'back']},bit={picked:[H,'bit']};
+const H='redmoon.seventh',tell={picked:[H,'tell']},abel={picked:[H,'abel']};
 export const QUEST={
   id:'redmoon.seventhHook',name:'The Seventh Hook',giver:'tansy',land:'redmoon',kind:'guild',guild:'thieves',level:22,
   topic:'About the coat hooks',
-  tale:'Who polishes the things that go back?',
+  tale:'“Oh, that’s his, dear. The quiet one’s. You’ll have seen him.”',
   needs:{quest:['redmoon.sameMan','done']},
   steps:{
-    start:{note:'There’s something odd about the coat hooks in the back room.',at:'tansy',talk:'hook.tansy',next:'room'},
-    room:{note:'Have a good look around the back room, behind the door that no one notices.',at:AT.backRoom,talk:'hook.room',next:'him'},
-    him:{note:'Say something to the empty chair.',at:'seventh',talk:'hook.him',next:'end'},
-    end:{note:'Talk to Tansy.',at:'tansy',talk:'hook.end',next:[{when:back,to:'found'},{when:bit,to:'a_little'},{to:'hung'}]}
+    start:{note:'There’s one coat hook too many in the back room.',at:'tansy',talk:'hook.tansy',next:'oddy'},
+    oddy:{note:'Everybody says that somebody else knows the quiet one best. Tansy says it’s Mrs. Oddy.',at:'oddy',talk:'hook.oddy',next:'room'},
+    room:{note:'Look around the back room, behind the door that no one notices.',at:AT.backRoom,talk:'hook.room',next:'secret'},
+    secret:{note:'Ask Mrs. Oddy about the sevens.',at:'oddy',talk:'hook.secret',next:'end'},
+    end:{note:'Go back to Tansy. She’ll ask you if you met him.',at:'tansy',talk:'hook.end',next:[{when:tell,to:'told'},{when:abel,to:'filled'},{to:'poured'}]}
   },
   end:{
-    found:{memory:'You missed him. Rules are rules, so the Unmissed had to give him back. His name is Philip. He takes two sugars.',reward:{gold:120,xp:500}},
-    a_little:{memory:'There’s somebody in the empty chair. He asked if he could be found just a little. You say good evening to him.',reward:{gold:120,xp:500}},
-    hung:{memory:'You hung a coat on the seventh hook, and said nothing. Somebody has been wearing it.',reward:{gold:120,xp:500}}
+    told:{memory:'You showed the Unmissed six different sevens. There never was a quiet one. It was all of them, being nice to each other in secret.',reward:{gold:120,xp:500}},
+    filled:{memory:'You brought Abel Pinder, the baker, to the seventh chair. They told him that they’d been expecting him for twelve years.',reward:{gold:120,xp:500}},
+    poured:{memory:'You didn’t say anything about the quiet one. You made him a cup of tea, and wrote a small seven in the book.',reward:{gold:120,xp:500}}
   },
-  trace:'found: seven coats on seven hooks, and a thin man in the seventh chair, who’s a little too loud now. a_little: a cup of tea is always waiting for you, at the right temperature. hung: the seventh coat is never on the same button twice.'
+  trace:'told: the polish book has names in it now, and the seventh hook is where visitors hang their coats. filled: a white baker’s coat on the seventh hook. poured: there are seven different sevens in the polish book, and one day the button that you were missing is back on your coat.'
 };
 export const SCENES=[
   {id:'hook.tansy',lines:[
     {who:'tansy',text:'Hang your coat up, dear. There’s always a hook.'},
-    {who:null,text:'There always is. There are seven hooks. You’ve had the sixth one since you joined.'}],
+    {who:null,text:'There always is. There are six of you, and there are seven hooks.'}],
    choices:[
-    {text:'Who’s the seventh one for?',to:'hook.tansy.six'},
+    {text:'Whose is the last one?',to:'hook.tansy.his'},
     {text:'(Hang up your coat.)',do:{stay:true}}]},
-  {id:'hook.tansy.six',lines:[
-    {who:'tansy',text:'What seventh one? There’s six of us. There’s me, and you, and the twins, and Mrs. Oddy, and… and that’s five. There’s six. I’m sure there’s six.'},
-    {who:null,text:'She counts on her fingers again. She gets six. She looks at the sixth finger for a moment, and then she starts talking about buttons.'}],
-   choices:[{text:'Can I look around in the back?',to:'hook.tansy.go'}]},
-  {id:'hook.tansy.go',lines:[{who:'tansy',text:'Of course. Watch out for the chair. …I don’t know why I said that. Everyone says it.'}]},
+  {id:'hook.tansy.his',lines:[
+    {who:'tansy',text:'Oh, that’s his, dear. The quiet one’s. You’ll have seen him. He does all the polishing.'}],
+   choices:[
+    {text:'What’s his name?',to:'hook.tansy.name'},
+    {text:'I’ve never seen him.',to:'hook.tansy.name'}]},
+  {id:'hook.tansy.name',lines:[
+    {who:'tansy',text:'Do you know, I never liked to ask. And now it’s been twelve years. It would only hurt his feelings. Mrs. Oddy’s the one who knows him best.'}]},
+
+  {id:'hook.oddy',lines:[
+    {who:'oddy',text:'Me? I hardly know the man! It’s the twins he talks to. I only know what the twins have told me.'}],
+   choices:[
+    {text:'What did they tell you?',to:'hook.oddy.nice'},
+    {text:'(Ask the twins.)',to:'hook.oddy.twins'}]},
+  {id:'hook.oddy.nice',lines:[
+    {who:'oddy',text:'That he’s ever so nice. He put a blanket over Tansy when she fell asleep at the table. He left me an umbrella once. He never says a word about it.'}],next:'hook.oddy.twins'},
+  {id:'hook.oddy.twins',lines:[
+    {who:null,text:'You ask the twins. “Us?” says one. “It’s Tansy he talks to,” says the other. They both look a little jealous.'}]},
 
   {id:'hook.room',lines:[
-    {who:null,text:'Shelves of things that no one asked for. A table, seven chairs. A calendar, a sink, a tin of polish.'}],
-   choices:[
-    {text:'Look at the seventh hook.',to:'hook.look.hook'},
-    {text:'Look at the calendar.',to:'hook.look.calendar'},
-    {text:'Look at the sink.',to:'hook.look.sink'},
-    {text:'Look at the polish.',to:'hook.look.polish'}]},
-  {id:'hook.look.hook',lines:[{who:null,text:'It’s worn just as smooth as all the others. Somebody hangs something there every day.'}],next:'hook.more'},
-  {id:'hook.look.calendar',lines:[{who:null,text:'There’s a circle around today, and a small drawing of a cake. There’s no name. Next to it, in Tansy’s writing: “Don’t forget!!” And below that: “Forget what?”'}],next:'hook.more'},
-  {id:'hook.look.sink',lines:[{who:null,text:'Seven cups. Six of them are dirty. The seventh is clean, and it’s still warm.'}],next:'hook.more'},
-  {id:'hook.look.polish',lines:[{who:null,text:'It’s nearly empty. Each of them has told you that one of the others does the polishing. You’ve now asked all of them.'}],next:'hook.more'},
-  {id:'hook.more',lines:[{who:null,text:'Mrs. Oddy comes through with a box. She walks around the seventh chair, the long way, and she says “excuse me.”'}],
+    {who:null,text:'A table, seven chairs. The seventh one has a cushion on it. A calendar, a sink, a book for the polishing.'}],
    choices:[
     {text:'Look at the calendar.',to:'hook.look.calendar'},
     {text:'Look at the sink.',to:'hook.look.sink'},
-    {text:'Look at the polish.',to:'hook.look.polish'},
-    {text:'(Walk up to the empty chair.)',to:'hook.chair'}]},
-  {id:'hook.chair',lines:[{who:null,text:'There’s nobody in it. You’re quite sure. You go on being sure for about as long as it takes to hold your breath.'}]},
+    {text:'Look at the polish book.',to:'hook.look.book'}]},
+  {id:'hook.look.calendar',lines:[{who:null,text:'There’s a circle around next Friday. HIS BIRTHDAY!! Around it, people have written notes: “He likes lemon.” “No nuts!” “I’ll get the candles.” Nobody’s signed them.'}],next:'hook.more'},
+  {id:'hook.look.sink',lines:[{who:null,text:'Six dirty cups. The seventh one is on the table, in front of the chair with the cushion. It’s full, and it’s gone cold. Somebody makes it for him every day.'}],next:'hook.more'},
+  {id:'hook.look.book',lines:[{who:null,text:'It says who polished what. It’s nearly always him. He never writes his name, he only writes a 7. There are twelve years of it. Seven, seven, seven, seven.'}],next:'hook.more'},
+  {id:'hook.more',lines:[{who:null,text:'It’s a friendly sort of room. You could wait here for him all night.'}],
+   choices:[
+    {text:'Look at the calendar.',to:'hook.look.calendar'},
+    {text:'Look at the sink.',to:'hook.look.sink'},
+    {text:'(Look at the sevens. Really look.)',to:'hook.sevens'}]},
+  {id:'hook.sevens',lines:[
+    {who:null,text:'This one has a little line through it. That one has a curl. This one leans over, like somebody in a hurry.'},
+    {who:null,text:'You go back through twelve years of them, with your finger on the page. There are six. There are six different sevens.'}],
+   choices:[{text:'(Sit down for a minute.)',to:'hook.sevens.sit'}]},
+  {id:'hook.sevens.sit',lines:[
+    {who:null,text:'You sit down in his chair. It’s hardly been used. On the back of the seventh hook there’s still a price tag from Thrupp’s: HOOKS, SEVEN TO A PACK.'}]},
 
-  {id:'hook.him',lines:[
-    {who:null,text:'“Good evening,” you say, to the chair.'},
-    {who:'seventh',text:'…Me?'},
-    {who:null,text:'He’s been there the whole time. He’s a thin man with a rag in his hand, and a very clean spoon. You can see him perfectly well. You just hadn’t.'}],
-   choices:[{text:'How long have you been sitting there?',to:'hook.him.long'}]},
-  {id:'hook.him.long',lines:[
-    {who:'seventh',text:'Twelve years. I was the best we ever had. I could take the hat off your head, and you’d thank me. And I got to thinking, what’s the hardest thing there is? So I took me.'},
-    {who:'seventh',text:'It was only for a week. That’s the rule. If they miss it inside a week, it goes back. I sat right here. I waited for seven days, and I was so sure that…'}],
-   choices:[{text:'(He doesn’t finish it.)',to:'hook.him.rule'}]},
-  {id:'hook.him.rule',lines:[
-    {who:'seventh',text:'Well. Rules are rules. So I thought, I’ll do the polishing. Somebody has to.'},
-    {who:'seventh',text:'It isn’t bad. It’s very restful. They’re nice people. I know all of their birthdays.'}],
+  {id:'hook.secret',lines:[
+    {who:'oddy',text:'Shh! …All right. Yes. I do a few of his. At night, when they’ve all gone home. He works so hard. I put a seven, so that he gets the credit.'}],
    choices:[
-    {text:'I miss you. As of right now. You have to go back.',do:{pick:[H,'back']},to:'hook.him.back'},
-    {text:'Would you like to be found?',to:'hook.him.like'},
-    {text:'(Hang your own coat on his hook. Say nothing.)',do:{pick:[H,'hung']},to:'hook.him.hung'}]},
-  {id:'hook.him.like',lines:[
-    {who:'seventh',text:'…I don’t know. It’s been a long time. I’m not sure I’d know what to do with my face. Could I be found just a little?'}],
-   choices:[
-    {text:'Just by me, then. Good evening, sir.',do:{pick:[H,'bit']},to:'hook.him.bit'},
-    {text:'No. All the way. I miss you, as of now.',do:{pick:[H,'back']},to:'hook.him.back'}]},
-  {id:'hook.him.back',lines:[
-    {who:'seventh',text:'You can’t miss me. You’ve only just met me.'},
-    {who:null,text:'You tell him that nobody ever said the owner had to do it. He opens his mouth. He was the best they ever had, and he can’t find the hole in that.'},
-    {who:'seventh',text:'I’d… I’d have to be polished.'}]},
-  {id:'hook.him.bit',lines:[
-    {who:'seventh',text:'Good evening. …Oh, that’s very nice. That’s about the right amount.'}]},
-  {id:'hook.him.hung',lines:[
-    {who:null,text:'You hang it up. It’s a good coat. You walk away without looking around. Behind you there’s a very small sound, like a man putting his hand into a sleeve.'}]},
+    {text:'Does anyone else know?',to:'hook.secret.know'},
+    {text:'And the umbrella?',to:'hook.secret.umbrella'}]},
+  {id:'hook.secret.umbrella',lines:[{who:'oddy',text:'No, no, the umbrella was HIM. I found it on my chair. It was pouring.'}],next:'hook.secret.know'},
+  {id:'hook.secret.know',lines:[
+    {who:'oddy',text:'Nobody knows. It’s our little secret, his and mine. You won’t tell them?'},
+    {who:null,text:'You’ve just heard the same thing from both of the twins. Separately. And from the man who does the locks.'}]},
 
   {id:'hook.end',lines:[
-    {who:null,when:back,text:'You take him by the elbow, and stand him in front of Tansy. She looks at you. She looks beside you. It takes a while, like eyes getting used to the dark.'},
-    {who:'tansy',when:back,text:'Oh, PHILIP.'},
-    {who:null,when:back,text:'She drops every button she has.'},
-    {who:'tansy',when:back,text:'It’s your birthday. I knew there was something. I’ve been writing it down for twelve years. Two sugars. You take two sugars.'},
-    {who:'tansy',when:bit,text:'You were in there for a long time, dear. Were you talking to somebody?'},
-    {who:null,when:bit,text:'On the stall, next to your hand, there’s a cup of tea. It wasn’t there before. It’s just how you like it. She doesn’t seem to notice.'},
-    {who:'tansy',when:{not:{any:[back,bit]}},text:'You’ve lost your coat, dear.'},
-    {who:null,when:{not:{any:[back,bit]}},text:'She frowns. She looks at the door behind the stall, the one no one ever notices. “I put a cake in the oven today,” she says, slowly. “I don’t know who for. Isn’t that funny? I made seven slices.”'}]}
+    {who:'tansy',text:'Well? Did you meet him? Isn’t he a dear?'}],
+   choices:[
+    {text:'(Put the polish book down. Show her the sevens.)',do:{pick:[H,'tell']},to:'hook.do.tell'},
+    {text:'(Bring somebody for that chair. You know who.)',do:{pick:[H,'abel']},to:'hook.do.abel'},
+    {text:'He is. (Go and make him his tea.)',do:{pick:[H,'tea']},to:'hook.do.tea'}]},
+  {id:'hook.do.tell',lines:[
+    {who:null,text:'They all come and look. It’s quiet for a long time. Everyone can find their own.'},
+    {who:'tansy',text:'But I’d MISS him.'},
+    {who:'tansy',text:'…No. No, wait. Somebody put a blanket over me. When I fell asleep. That was real. I’ve still got it.'},
+    {who:null,text:'One of the twins has gone as red as a beet.'}],
+   choices:[{text:'(Say nothing.)',to:'hook.do.tell.umbrella'}]},
+  {id:'hook.do.tell.umbrella',lines:[
+    {who:'oddy',text:'Then who left me the UMBRELLA?'},
+    {who:null,text:'The man who does the locks starts to look for something in his bag. He looks for a very long time. Nobody says anything else. But they stay late that night, and Tansy counts the cups, and gets six, and smiles at it.'}]},
+  {id:'hook.do.abel',lines:[
+    {who:null,text:'You bring him in with his eyes shut, and sit him down on the cushion. He fits it. Six people look at him, and not one of them is surprised.'},
+    {who:'tansy',text:'There you are, dear. We were just talking about you. It’s two sugars, isn’t it?'},
+    {who:'abel',text:'It IS! How did you know that?'},
+    {who:null,text:'Nobody can say. “You like lemon,” says a twin, slowly. “No nuts,” says the other. “It’s your birthday on Friday.” Abel Pinder looks from one to the next. “It could be,” he says. “It really could be.”'}]},
+  {id:'hook.do.tea',lines:[
+    {who:null,text:'You pour out the cold one, and make a new one, and put it down by the cushion. There’s a spoon that needs doing. You do it. It takes you an hour.'},
+    {who:null,text:'Then you open the book, and write down a small seven. You try to make it look like his. It doesn’t. You can see right away that it’s yours.'}]}
 ];
-export const CHOICES={[H]:{answers:['back','bit','hung'],at:'hook.him.rule'}};
+export const CHOICES={[H]:{answers:['tell','abel','tea'],at:'hook.end'}};
