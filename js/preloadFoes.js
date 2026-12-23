@@ -15,7 +15,7 @@ export const NAMED_MODELS = [
 export function preloadFoes(zone) {
   if (!new URLSearchParams(location.search).has('travel') && !document.getElementById('zoneTitle')) preloadTitle(zone.id);   // ZONE TITLES: a hero picked on the title screen may enter here
   if (zone.kind === 'town') return;
-  const types = new Set([zone.boss || 'captain']);
+  const types = new Set([zone.boss || 'captain', ...(zone.lastBoss ? [zone.lastBoss] : [])]);   // DUNGEON MAPS: lastBoss = behind the last door
   const run = RUNS[zone.run], rooms = run?.pool ? Object.values(run.pool).flat() : [];
   for (const r of rooms) for (const w of r.waves || []) for (const t of Object.keys({ ...w.mix, ...w.eliteMix })) types.add(t);
   if (zone.openVale) for (const t of ['sailor', 'archer', 'skeleton', 'crab', 'frostTitan']) types.add(t);

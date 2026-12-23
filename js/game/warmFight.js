@@ -26,7 +26,7 @@ function wanted() {
   else for (const t of ZONE.id === 'emberDepths' ? ['lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute'] : ['sailor', 'archer', 'skeleton', ...(ZONE.id === 'iceCaverns' ? ['frostTitan', 'frostColossus'] : ['crab'])]) more(t, 3);
   if (bossScene.his) more('vesperlock', 1);   // VESPERLOCK
   if (PARAMS.get('enemy')) more(PARAMS.get('enemy'), 3);
-  if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); }
+  if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); if (ZONE.lastBoss) more(ZONE.lastBoss, 1); }
   return n;
 }
 
@@ -59,7 +59,9 @@ export function warmFight() {
     }
     const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
     // far under the floor: drawn, never seen
-    const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]); left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
+    const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]);
+    if (ZONE.lastBoss && ZONE.lastBoss !== his) { let m2 = null; const id = ZONE.lastBoss; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(id, ENEMIES[id])) m2 ??= m; }); const a = acts, b = bossScene.warm(id, m2, ENEMIES[id]); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // DUNGEON MAPS: the one behind the last door too
+    left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
     clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
@@ -67,7 +69,7 @@ export function warmFight() {
     const looks = fx.splice(n); lens.forget();
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
     const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
-    warmWeapon(); warmSplash(); room = ZONE.openVale ? null : BRAINS[bossType()]?.warm?.();   // a boss whose room has pieces of its own builds and draws them now (js/boss/tollkeeper.js)
+    warmWeapon(); warmSplash(); { const r = ZONE.openVale ? [] : [...new Set([bossType(), ZONE.lastBoss])].map(id => BRAINS[id]?.warm?.()).filter(Boolean); room = () => { for (const f of r) f(); }; }   // a boss whose room has pieces of its own builds and draws them now (js/boss/tollkeeper.js)
     state = 'shown'; warmed = all; return false;
   }
   // STATUS: one frame with every body in the paint of a status (js/status/bodies.js), then off again

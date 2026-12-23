@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
-const ON = HIS || NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
+const ON = HIS || (NEW.bossDoor || !!ZONE.map?.last?.boss) /* DUNGEON MAPS: somebody lives behind the last door */ && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
 const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
   door: () => door,
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
