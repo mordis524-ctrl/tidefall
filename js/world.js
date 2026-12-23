@@ -31,12 +31,12 @@ function pickZone(){
   const zp=PARAMS.get('zone')||'';
   if(EDIT){const id=PARAMS.get('edit');return (id&&loadZone(id))||copyOfPreset(PRESETS[zp]?zp:'drownedKeep');}
   // BOSS TEST MODE: ?bossTest=iceTroll opens the zone that boss lives in (unless ?zone= picks one).
-  if(!zp&&PARAMS.get('bossTest')==='vesperlock')return {...PRESETS.bellwake,boss:'vesperlock',bossSpawn:[64,-64.5]};   // VESPERLOCK
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
+const ZONE=VESPER ? {...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]} : !EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
