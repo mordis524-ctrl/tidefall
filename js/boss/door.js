@@ -42,14 +42,14 @@ export function createBossDoor({ scene, gate, groundY, zone }) {
     }
     api.shut = shut;
     for (const s of [-1, 1]) { const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(.5, 1.25, 1.1), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); g.position.set(s * 3.42, 3.38, -.2); g.scale.setScalar(2.6); root.add(g); glows.push(g); }
-    holder.add(root); parts = { L: root.getObjectByName('LeafL'), R: root.getObjectByName('LeafR'), lamps, still, loose }; api.root = root; swap(); api.loaded = true;
+    holder.add(root); parts = { L: root.getObjectByName('LeafL'), R: root.getObjectByName('LeafR'), lamps, still, loose }; api.root = root; swap(); for (const g of glows) g.visible = warming; api.loaded = true;
   }, undefined, () => { api.loaded = true; console.warn('The boss door did not load'); });
   // one piece or three? Three while a leaf moves, or while he has taken them along
   function swap() { if (!parts?.loose.length) return; const s = on && ajar < 1e-4; parts.still.visible = warming || s; for (const o of parts.loose) o.visible = warming || !s; }
   const api = {
     root: null, holder, yaw, loaded: false,
     // under the loading screen: drawn once, wherever the camera looks
-    warm(on) { warming = on; swap(); for (const g of glows) g.visible = true; holder.visible = on || shown; holder.traverse(o => { o.frustumCulled = !on; }); },
+    warm(on) { warming = on; swap(); for (const g of glows) g.visible = on || g.material.opacity > .004; holder.visible = on || shown; holder.traverse(o => { o.frustumCulled = !on; }); },
     show(on) { shown = on; holder.visible = on; }, get shown() { return shown; },
     ready(on) { want = on ? 1 : 0; },
     // the leaves swing inward, heavy at first

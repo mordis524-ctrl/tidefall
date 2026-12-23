@@ -140,7 +140,7 @@ export function createScenes(world) {
   }
 
   function update(dt) {
-    name.update(dt); door?.update(dt);
+    name.update(dt); (door ?? world.door?.())?.update(dt);   // before the first scene too: its lamps wake when you may come in
     dark += Math.max(-dt * darkFast, Math.min(dt * darkFast, darkTo - dark)); black.style.opacity = dark.toFixed(3);
     const c = cur; if (!c) return; c.t += dt;
     if (!box.classList.contains('may') && c.t - (c.t0 || 0) > (c.first ? 1 : .3)) box.classList.add('may');
