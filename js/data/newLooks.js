@@ -46,6 +46,8 @@ export const NEW = {
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: true,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
+  fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
+  bossDoor: true,       // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
