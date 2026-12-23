@@ -4,8 +4,8 @@ export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flowe
   vines:  ['#6acc7a', '#48a676', '#b2ea78', '#8cd678', '#ffd06a'],
   gorge:  ['#8f8ba6', '#648a9a', '#c4a8a4', '#78b89a', '#ffb3c9'],
   rim:    ['#76c484', '#4c9e80', '#c6d880', '#98bc82', '#ff9f8f'],
-  moor:   ['#8d84a4', '#6a72a0', '#c88cb0', '#78a49a', '#ffa6d2'],
-  high:   ['#807ca6', '#5e649e', '#b886b4', '#90a4b4', '#ffc2e0'],
+  moor:   ['#6f9c8c', '#56789a', '#c987b4', '#9cc088', '#ffa6d2'],
+  high:   ['#7088a0', '#586a9c', '#bd86b8', '#94b8a0', '#ffc2e0'],
 };
 export const SKINS = {
   // pave = [1 slabs / 2 cobbles / 3 marble, meters per picture, turned by]: the crisp stones (js/land/paving.js). The colors here are only washes under them
@@ -20,7 +20,7 @@ export const SKINS = {
   farm:    { style: 'grass', base: '#70d07c', tones: ['#9ae872', '#50b076', '#c8f07c', '#68cc8c'], light: '#dbe6a0', curb: '#b89a8c' },
   dirt:    { style: 'dirt', base: '#a89a80', edge: '#5f5a60', tones: ['#cbbb98', '#8c8070', '#b6a88a', '#9a8e78'] },
   tor:     { style: 'flags', pave: [1, 9, .4], base: '#8f8cae', tones: ['#a29cb8', '#7c7ea8', '#b4a8b8'], light: '#ffe6e0', stain: ['#6f94a0', '#8a6aa0'] },
-  heath:   { style: 'dirt', base: '#b3a096', edge: '#5f5880', tones: ['#d4c0aa', '#94868e', '#c4b09e', '#a49498'] },
+  heath:   { style: 'dirt', base: '#c8ae94', edge: '#6c6470', tones: ['#e8d0a8', '#a4948a', '#d8bc98', '#b8a490'] },
   shingle: { style: 'dirt', base: '#a89a96', edge: '#6d6f78', tones: ['#c9b9ac', '#8d868c', '#b8a79f', '#9c8f96'] },
 };
 export const COLORS = {

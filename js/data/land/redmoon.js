@@ -200,6 +200,7 @@ const camps = [
 // ---------- everything else that stands on the land (redmoonDress.js), what of it is in the way, and where its lamps throw light ----------
 const rope = redRope(STREET.slice(1, -1));
 solids.push({ kind: 'none', x: 23, z: -52.4, w: 13.4, d: 1, yaw: 0 });          // the carved wall
+solids.push({ kind: 'none', x: 45.2, z: 11.2, w: 1.2, d: 2.8, yaw: 0 });          // a gap between two houses nobody should squeeze into
 const bosses = [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }];
 const overlooks = [
   { id: 'court', name: 'The bay from Bell Court', at: [-22, -31.2], r: 2.6, eye: [2.2, 6, -7.5], to: [18, 2, 190] },
