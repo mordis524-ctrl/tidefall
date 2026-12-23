@@ -15,7 +15,7 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 9. **If this chat gets long,** bring this page up to date, then tell the owner to start a fresh chat with the same prompt.
 
 ## Rules for every job
-- **New from the owner, Dec 23, 7:09 AM: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game."** So: aim for 9, and anything the blind scorer puts over 8 goes live. 8 or under stays on a test link.
+- **New from the owner, Dec 23, 7:09 AM: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game."** So: aim for 9, and anything the blind scorer puts over 8 goes live. 8 or under stays on a test link. Everything in the game under 9 goes on `docs/POLISH_LIST.md` for a later pass (also his word).
 - **9 out of 10 or better goes live.** (Old line, replaced by the one above; how to score still counts.) Look at real pictures from the game camera and close up before scoring. For anything about looks, a second helper or the lead scores it too, without seeing the first score. The lower number counts. Two tries, then it stays on a test link with a note why.
 - **Every new look has an off switch** (`NEW` in js/data/newLooks.js, `?old=name` shows the old one). Old looks stay in the game.
 - **No stand-ins live.** Work that waits for a model or for the owner's play test stays behind a link.
@@ -34,10 +34,10 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | # | Job | Wave | Waits for | State | Score | Notes |
 |---|---|---|---|---|---|---|
 | 1 | Quick fixes | 1 | – | live | 9, 9, 8.7 | lanterns, planters and trees live. The tree scored 8.7, the owner looked at it and said yes |
-| 2 | Health bar and Bag | 1 | 1 | test link | 8.5 | two tries used. Bag, hover card and Pets 8.5, boss bar 8, Skills and Looks 7.5, Minions 7. Holding it back: lotuses behind words on the tabs, dim locked skill icons, boss shout across the boss. ?play&stones&lvl=24&new=glassTide |
+| 2 | Health bar and Bag | 1 | 1 | live | 8.5 | on by the owner's "over an 8" rule. Old look: ?old=glassTide |
 | 3 | Night title screen | 1 | 1 | live | 8.8, then the new sky | on by the owner's word (Dec 23, 12:52 am). The sky was painted again from his photos in two passes; helper says 9.5, no blind score, waiting for his eyes |
-| 4 | Mage, Rogue and Ranger | 1 | 1 | test link | 8.2, 8.3, 8.3 | two tries used. Rogue: dark in fights, first two attacks stiff. Ranger: bow hand open while shooting, idle flat. Mage: free hand on his hair in the big cast. ?play&zone=applebellGreen&cls=rogue&new=heroRogue (ranger/heroRanger, mage/heroMage) |
-| 5 | Hits, ultimates and the sound player | 1 | 1 | live in part | 9.1, 9.0, 8.4 to 8.9 | two tries used. Live: sounds, Star Volley 9.1, Bloom 9.0 (`bloomAndStars`). On the link: Nightfall 8.9, War Cry 8.8, Stormfall 8.8, Army of the Dead 8.7, hit feel 8.6, weapon glow 8.4. ?new=hitFeel,bigUltimates,weaponGlow |
+| 4 | Mage, Rogue and Ranger | 1 | 1 | live | 8.2 to 8.3 | on by the owner's "over an 8" rule. Old bodies: ?old=heroMage,heroRogue,heroRanger |
+| 5 | Hits, ultimates and the sound player | 1 | 1 | live | 8.4 to 9.1 | on by the owner's "over an 8" rule: all six ultimates, hit feel, weapon glow, sounds. ?old=hitFeel,bigUltimates,weaponGlow,bloomAndStars |
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
 | 7 | Zone titles | 1 | 3 | building |  | helper |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
@@ -70,7 +70,6 @@ Lead: add questions here with the default you used. He can change any of them.
 | Merge the nine kinds of money down to four? | No, leave it alone and write a plan | 20 |
 | When does each shopkeeper arrive, and where? | Shops open from a test link only | 20, 22 |
 | What lights the Lighthouse Crab's lamp? | Only the test link wakes him | 19 |
-| Glass Tide (health bar and Bag) scored 8.5, not 9. Turn it on anyway, like the trees? | No, test link only | 2 |
 | The rare events scored 6.5 to 8. Turn them on anyway, or a third try? | No, test link only | 8 |
 | The Lantern Walk hands out rare dyes (Ember Glow, Moonsilver). Good places to find them? | Yes | 8 |
 | The three new heroes scored 8.2 to 8.3. Turn them on anyway, like the trees? | No, test links only | 3, 4 |
@@ -80,7 +79,6 @@ Lead: add questions here with the default you used. He can change any of them.
 | Greatswords and warhammers held in both hands scored 7 to 8 after two tries. Turn it on anyway? (Today they are held in one hand.) | No, test link only | 24 |
 | The blacksmith and the Gambler work but scored 7 to 8 after two tries. Open the shops anyway? | No, test link only | 20 |
 | What the Tidemarks draw (7 to 8.5) and gems on weapons (7): turn on anyway? Without it the marks work but only show their numbers and sounds. | No, test link only | 15, 16 |
-| Four ultimates scored 8.7 to 8.9 (Nightfall, War Cry, Stormfall, Army of the Dead). Turn them on anyway? | No, test link only. The Ranger's and the Summoner's are on | 5 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
 ---

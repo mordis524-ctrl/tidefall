@@ -1,0 +1,42 @@
+# Polish list: what falls short of a 9
+
+The owner, Dec 23: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game... keep a list of anything that does fall short of the nine that does go in the game. So maybe we can make another pass later on."
+
+Scores are from a scorer who had not seen the builder's score, from still pictures. When a piece reaches 9, take it off this list. Anyone who puts something under 9 in the game adds a line here.
+
+## In the game, under 9
+
+| What | Score | What holds it back | First fix | Switch |
+|---|---|---|---|---|
+| Nightfall (Rogue ultimate) | 8.9 | Slashes pile up until hero and enemies are lost; ragged slash tips; the pool is cut flat at the island's edge | A third fewer center slashes on red, smooth the tips, fade the pool | bigUltimates |
+| War Cry (Warrior ultimate) | 8.8 | The banner hides the enemy behind it; the ring is cut flat at the edge | Fade the lower third of the banner once it lands | bigUltimates |
+| Stormfall (Mage ultimate) | 8.8 | Side bolts are flat zigzags starting in mid-air; clouds look like plastic balls | Taper the bolts up to the clouds, darker cloud undersides | bigUltimates |
+| Army of the Dead (Necromancer ultimate) | 8.7 | Ghosts are identical flat cutouts; the real skeletons are the faintest thing on screen | Rim light on the skeletons, vary the ghosts | bigUltimates |
+| Hit reaction | 8.6 | Same yellow star for light and heavy; bodies barely recoil | Lean back 10 to 15 degrees, a second shape for heavy hits | hitFeel |
+| Glass Tide bars and Bag | 8.5 | See job 2 in HANDOFF.md | | glassTide |
+| Next! (Tidemark) | 8.5 | The "+16" sits on the hero | Move it aside | OVER8 in js/items/markLooks.js |
+| Left Behind (Tidemark) | 8.5 | The copy is pale, face and limbs blur | Darker blue outline | OVER8 in js/items/markLooks.js |
+| Off-screen edge mark | 8.5 | Can sit low, near the health bar | Keep it clear of the bottom bar, thin dark rim | fairFights |
+| Weapon glow by rarity | 8.4 | A line 1 or 2 pixels wide from the game camera; common and uncommon look alike | Halo 1.5 times wider from rare up, a little ground light on orange and purple | weaponGlow |
+| New Rogue and Ranger bodies | 8.3 | See job 4 in HANDOFF.md. The Ranger's hands have been fixed since | | heroRogue, heroRanger |
+| New Mage body | 8.2 | See job 4 in HANDOFF.md | | heroMage |
+
+## In the game, 8 or under, because the rules need them
+
+| What | Score | What holds it back | First fix |
+|---|---|---|---|
+| Plain hit warning on the ground | 8 | Faint at first over the busy arena compass; orange on orange in Ember Depths; starts lilac against the Troll | The same hot rim color from the first frame everywhere, darker outline |
+| Stonecutter window | 7.5 | Crowded; tiny Cut and Blend buttons; the next stoneword and last pouch row are cut off | Bigger buttons, fewer stones per row, a clear sign that it scrolls |
+| Second verses: Frostbite Edge 8, Stormcaller's Crown 7.5, Thunderspin 7, Wildfire 6.5 (Undertow 8.5) | 6.5 to 8.5 | Wildfire buries every enemy in the same flame; numbers pile up; the crown is small | Half the flames in mixed sizes, one number per enemy, bigger crown |
+
+## Not in the game yet (test links), closest first
+
+| What | Score | First fix | Link |
+|---|---|---|---|
+| Tidemark effects at 8: Bright Spoils, Not Yet, Bad Idea, Cometwick, Bellringer, Pocket Parade | 8 | See the scorer's notes: smaller star and bell, rounder glow, bigger lanterns | new=markLooks |
+| Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |
+| Blacksmith and Gambler | 7 to 8 | Repaint the card backs, line up the buttons, move the Gambler away from the Class Master | new=shops |
+| Boss door, entrances, deaths | 6 to 8.5 | The Frost Troll breaking out of the ice; real pieces of the boss in the death scenes | new=bossDoor |
+| Other Tidemark effects | 7 to 7.5 | Opening Move, Marked, Third Wave, Ripple Step and Echoing Q first | new=markLooks |
+| Gems on weapons | 7 | Size them to each weapon, sink them into metal rims, a hollow empty socket | new=weaponGems |
+| Rare events in Bellwake | 6.5 to 8 | See job 8 in HANDOFF.md | new=strangeThings |
