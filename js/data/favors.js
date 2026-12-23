@@ -81,7 +81,7 @@ export const FAVORS = {
     sum: 'Number two hundred and six and a half, reporting.', sees: 'One step rises under the crowd. “Sorry. Sorry. Sorry.”',
     does: 'Throws everybody up and over. The step stays for {last} seconds: you hit {more} harder from up there.',
     seconds: 10.6, cooldown: 105, power: { radius: 3.6, dmg: 1.1, stun: 1.3, last: 8, more: 1.25, stand: 2.0 },
-    colors: { main: [1.2, .74, .42], hot: [1.9, 1.35, .8], dark: [.09, .05, .05], dusk: [.02, .012, .04], card: '#ffe6cc', ink: '#5b2f3c', edge: '#e0a878', stone: ['#c99a78', '#f0cfa6', '#8d5f5a'] },
+    colors: { main: [1.2, .74, .42], hot: [1.9, 1.35, .8], dark: [.09, .05, .05], dusk: [.02, .012, .04], card: '#ffe6cc', ink: '#5b2f3c', edge: '#e0a878', stone: ['#8f6058', '#c69676', '#57363f'] },
     needs: done('redmoon.halfStep'), hint: 'A man counts the steps every evening. He keeps getting one too many.',
     answers: [
       { id: 'met', when: pick('redmoon.halfStep', 'met'), line: 'He lent me the cushion!', why: 'You introduced Ambrose Tally to a step. They sit together now.', set: { last: 9 }, look: 'cushion' },

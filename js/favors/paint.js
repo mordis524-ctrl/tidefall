@@ -122,11 +122,11 @@ export function sculptGeo(draw) {
   function put(geo, color, at = [0, 0, 0], size = [1, 1, 1], turn = [0, 0, 0]) {
     const lit = [].concat(color)[0][0] === '+', [lo, hi] = [].concat(color, color).slice(0, Array.isArray(color) ? 2 : 2).map(c => c.replace('+', '')), D = parts[lit ? 'lit' : 'soft'], g = geo.index ? geo.toNonIndexed() : geo;
     if (typeof size === 'number') size = [size, size, size]; M.compose(vA.set(...at), K.setFromEuler(E.set(...turn, 'YXZ')), vB.set(...size)); NM.getNormalMatrix(M); g.computeBoundingBox(); const { min, max } = g.boundingBox, P = g.attributes.position, Q = g.attributes.normal; cA.set(lo); cB.set(hi || lo); if (lit) { cA.multiplyScalar(1.7); cB.multiplyScalar(1.7); }
-    for (let i = 0; i < P.count; i++) { const k = smooth((P.getY(i) - min.y) / (max.y - min.y || 1)); vA.fromBufferAttribute(P, i).applyMatrix4(M); D.p.push(vA.x, vA.y, vA.z); vA.fromBufferAttribute(Q, i).applyMatrix3(NM).normalize(); D.n.push(vA.x, vA.y, vA.z); D.c.push(mix(cA.r, cB.r, k), mix(cA.g, cB.g, k), mix(cA.b, cB.b, k)); }
+    const flip = M.determinant() < 0; for (let j = 0; j < P.count; j++) { const i = flip && j % 3 ? j + (j % 3 === 1 ? 1 : -1) : j, k = smooth((P.getY(i) - min.y) / (max.y - min.y || 1)); vA.fromBufferAttribute(P, i).applyMatrix4(M); D.p.push(vA.x, vA.y, vA.z); vA.fromBufferAttribute(Q, i).applyMatrix3(NM).normalize(); D.n.push(vA.x, vA.y, vA.z); D.c.push(mix(cA.r, cB.r, k), mix(cA.g, cB.g, k), mix(cA.b, cB.b, k)); }
   }
   const s = { put,
     ball: (c, at, size, turn, d = 3) => put(new T.IcosahedronGeometry(1, d), c, at, size, turn),
-    box: (c, at, size, turn, r = .12) => put(rounded(r / Math.min(...[].concat(size))), c, at, size, turn),
+    box: (c, at, size, turn, r = .12) => put(rounded(size, r), c, at, 1, turn),
     cyl: (c, at, r, h, turn, top = r, n = 16) => put(new T.CylinderGeometry(top, r, h, n), c, at, 1, turn),
     cone: (c, at, r, h, turn, n = 12) => put(new T.ConeGeometry(r, h, n), c, at, 1, turn),
     ring: (c, at, R, r, turn, arc = Math.PI * 2, n = 24) => put(new T.TorusGeometry(R, r, 8, n, arc), c, at, 1, turn),
@@ -141,8 +141,13 @@ export function sculptGeo(draw) {
   return { soft: make(parts.soft), lit: make(parts.lit) };
 }
 function weld(g, rows, S) { const N = g.attributes.normal; for (let i = 0; i < rows; i++) { const a = i * S, b = a + S - 1; vA.set(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, vA.x, vA.y, vA.z); N.setXYZ(b, vA.x, vA.y, vA.z); } }
-const boxes = new Map();
-function rounded(r) { r = Math.min(.45, Math.round(r * 50) / 50); if (boxes.has(r)) return boxes.get(r); const g = new T.BoxGeometry(1, 1, 1, 4, 4, 4), P = g.attributes.position, N = g.attributes.normal, h = .5 - r, map = v => Math.sign(v) * (Math.abs(v) < .3 ? h : .5); for (let i = 0; i < P.count; i++) { const x = map(P.getX(i)), y = map(P.getY(i)), z = map(P.getZ(i)), cx = Math.max(-h, Math.min(h, x)), cy = Math.max(-h, Math.min(h, y)), cz = Math.max(-h, Math.min(h, z)); vA.set(x - cx, y - cy, z - cz); const L = vA.length() || 1; vA.divideScalar(L); P.setXYZ(i, cx + vA.x * r, cy + vA.y * r, cz + vA.z * r); N.setXYZ(i, vA.x, vA.y, vA.z); } boxes.set(r, g); return g; }
+// a box with real round edges, whatever its shape
+function rounded(size, r) {
+  const [w, h, d] = [].concat(size, size, size), q = [w / 2, h / 2, d / 2]; r = Math.min(r, ...q.map(v => v * .96)); const g = new T.BoxGeometry(2, 2, 2, 5, 5, 5), P = g.attributes.position, N = g.attributes.normal, c = [0, 0, 0];
+  const map = (v, k) => { const s = Math.sign(v), a = Math.abs(v); return a < .3 ? s * (q[k] - r) * .5 : a < .8 ? s * (q[k] - r) : s * q[k]; };
+  for (let i = 0; i < P.count; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i)], e = v.map(map); vA.set(0, 0, 0); for (let k = 0; k < 3; k++) { const m = q[k] - r; c[k] = Math.max(-m, Math.min(m, e[k])); vA.setComponent(k, Math.abs(v[k]) > .99 ? e[k] - c[k] : 0); } if (vA.lengthSq() < 1e-9) vA.set(0, 1, 0); vA.normalize(); P.setXYZ(i, c[0] + vA.x * r, c[1] + vA.y * r, c[2] + vA.z * r); N.setXYZ(i, vA.x, vA.y, vA.z); }
+  return g;
+}
 export function sculpt(draw, { line = .022, shadow = true } = {}) {
   const { soft, lit } = sculptGeo(draw), m = soft ? new T.Mesh(soft, softMat) : new T.Group(); if (soft) { m.castShadow = shadow; if (line) outline(m, line); } if (lit) { const l = new T.Mesh(lit, litMat); m.add(l); m.lit = l; }
   m.traverse(o => { o.userData.painted = true; o.frustumCulled = false; }); return m;
