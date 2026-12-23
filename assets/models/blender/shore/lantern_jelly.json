@@ -13,5 +13,11 @@
       "loop": false
     }
   },
-  "float": 0.9
+  "stand": [
+    0,
+    2.7
+  ],
+  "blocks": [],
+  "float": 0.9,
+  "waterline": 1.604
 }
