@@ -8,6 +8,36 @@
 - **Not checked:** real frame rate on a graphics card, sounds, the totems' final tilt in a fight.
 - **ChatGPT may be on `chat/shore-kit`** (boat, dock, shore props, sea creatures; new files only).
 - **Overnight queue the owner has seen, waiting for his go:** night title screen with castle and lighthouse in Blender (no glass box, big logo in the sky), the picked HUD and Bag look, Glimmergut's fight, Vesperlock's fight (decided: hidden secret boss), Lighthouse Crab moves, painted Keep walls and floors, a deep dive on lands, dungeon styles and features. Human heroes: the owner makes them in Meshy, Claude adds moves; the Blender Mage stays off.
+## 2026-12-22 — ChatGPT, Blender shore kit ready for Claude’s review
+
+`chat/shore-kit` from `7474a3a`. Fourteen individual asset commits. No runtime changes, placement, gameplay hooks, paid services or merge. GLBs live in `assets/models/blender/shore/`. From the repository root, rebuild any stem with Blender 4.3.2 using e.g. `blender -b -t 4 -P tools/atelier/shore/wendell_ferry.py`. Uses the existing atelier paint and forge helpers. Shots and test harness changes were kept out of the repo.
+
+| Stem | GLB bytes | Triangles | My score /10 | Clip lengths in seconds |
+|---|---:|---:|---:|---|
+| wendell_ferry | 755612 | 9340 | 9.1 | idle_bob 4, sail 2.5, dock 2 |
+| dock_straight | 232016 | 3528 | 8.8 | — |
+| dock_corner | 216420 | 3532 | 8.7 | — |
+| dock_end | 275444 | 4286 | 9.0 | — |
+| dock_lantern | 121876 | 2420 | 9.0 | — |
+| tide_crate | 276360 | 3822 | 8.7 | — |
+| net_rack | 163960 | 3378 | 8.8 | — |
+| upturned_boat | 157608 | 2976 | 8.6 | — |
+| giant_shell | 209912 | 4016 | 9.1 | — |
+| driftwood_arch | 221944 | 4892 | 8.4 | — |
+| garden_turtle | 499148 | 9064 | 9.0 | idle 4, swim 2.5, greet 3 |
+| star_manta | 386004 | 5984 | 9.2 | idle 4, swim 2, star_bank 3 |
+| lantern_jelly | 459188 | 7956 | 9.1 | idle 3, swim 1.5, lantern_bloom 3 |
+| serpent_hatchling | 378380 | 6800 | 9.0 | idle 3, swim 1.75, huff 2.5 |
+
+- Each animated GLB has matching JSON with `clips[name].seconds` and `loop`. The first two clips in each row loop, the last plays once. Set LoopOnce in the player. Drive forward travel externally. The dock clip eases the body from local Z −0.85 m to 0. Parent passengers to the animated body. Four standing places tested at X ±0.50, Y 0.164, Z −0.554 and +0.48. Hull length 5.12 m including the bow fitting.
+- Native metres, Y up, +Z forward. Water is Y 0 for boat, pier and creatures. Keep their origins when placing them. The creature test page normally lifts the lowest vertex to its floor. Shore props and the separate lantern stand on local Y 0. Deck surface Y 0.556. Snap deck centres 3 m apart. Straight opens at ±Z, corner at −Z and +X, end receives at −Z with ladder on +Z. Lantern arm points +X. Allow for the 0.392 m step down to the boat and choose an open edge for boarding.
+- Checked all fourteen with the Warrior in `assets/models/blender/bosses/blender-creature-test.html` close up and at zoom=1. Example query `?f=../shore/garden_turtle.glb:2.485&hero=1&gap=3.35&zoom=1&clip=swim`. Local Three 0.170.0, unrelated preloads filtered or stubbed in the test browser. Also checked a temporary water plane with the linked docks and four Warriors aboard. No full-game run or live water integration. Inspected all 15 clips. Verified durations, matching endpoints on all 10 loops, skin weight sums, indices, size limits, one embedded 1024×1024 WebP per GLB and separate untextured emission where used.
+
+### Needs owner review
+
+- Strongest at distance are the manta and jelly. The manta spans 5.82 m and its wing tips dip underwater. The jelly’s lowest lights hang about 1.95 m below its waterline. Check water transparency and depth before placing either. The hatchling’s frown shows best from the front. The turtle’s flippers paddle as broad rigid sections.
+- The ferry’s rod and the net’s fine cords thin out at distance. The straight and corner share a conspicuous plank rhythm in long runs. The crate’s coin trail, the paddle beside the overturned boat and the arch’s hanging glass read better close up. The arch is the weakest overhead, where the crown hides the charms. No more than two art passes per piece.
+- Next step for Claude is to review the models at the intended water level and check clearance for boarding and the camera before wiring them in.
 
 ## 2026-12-22 (evening) - Claude (Opus 5.6): Rending Cleave and Cyclone work for the player who joins
 - **Fixed, with the owner's yes:** the guest's bleed now does damage (each tick goes to the host as a hit) and the guest's Cyclone pulls enemies (the host moves them toward the friend while the spin lasts). Measured on two screens: bleed 0.57 of the hit for the guest, 0.62 for the host (random spread); both pull from 4.6 m to about 1.2 m.

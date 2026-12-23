@@ -1,0 +1,16 @@
+{
+  "clips": {
+    "idle_bob": {
+      "seconds": 4,
+      "loop": true
+    },
+    "sail": {
+      "seconds": 2.5,
+      "loop": true
+    },
+    "dock": {
+      "seconds": 2,
+      "loop": false
+    }
+  }
+}

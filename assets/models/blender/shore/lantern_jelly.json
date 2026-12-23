@@ -1,0 +1,16 @@
+{
+  "clips": {
+    "idle": {
+      "seconds": 3,
+      "loop": true
+    },
+    "swim": {
+      "seconds": 1.5,
+      "loop": true
+    },
+    "lantern_bloom": {
+      "seconds": 3,
+      "loop": false
+    }
+  }
+}
