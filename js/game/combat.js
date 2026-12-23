@@ -12,6 +12,7 @@ import { ENEMIES } from '../data/enemies.js';
 import { showBossEggs } from '../treasureUi.js';
 import { syncSkills } from '../skills.js';
 import { resetStreak } from '../comboRules.js';
+import { bossTakes, takesWord } from '../data/bossRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
@@ -21,15 +22,17 @@ import { G, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, e
 // ================= combat =================
 // Returns true when the hit did damage. style = a look for the number (COMBO: { color, outline, size }).
 // weight = how heavy it feels (js/data/hitFeel.js); heavy hits and ultimates break off a normal enemy's attack.
-export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light'){if(e.dead||e.spawn<1)return;
+// kind = hit, burn, poison, storm or frost: bosses shrug off some and hate others (js/data/bossRules.js).
+export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light',kind='hit'){if(e.dead||e.spawn<1)return;
   if(e.elite&&elites.blocks(e)){if(coop.on)coop.blocked(e);return;}if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Warded blocks the first hits · SOULS: Forge Heat counts hero hits
   const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   if(!petHit)d=Math.round(d*treeCombat.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
-  e.hp-=d;if(!petHit)stones.onHit(e,d,crit);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
-  num(blocked?'Blocked '+d:String(d),e.g.position,!style&&(crit||d>60)?'big':'',style);sfx(blocked?'block':crit?'crit':'hit');
+  const takes=df.boss?bossTakes(e.type,kind):1;const full=d;if(takes!==1)d=Math.max(1,Math.round(d*takes));const word=df.boss?takesWord(e.type,kind):'';   // BOSS RULES
+  e.hp-=d;if(!petHit)stones.onHit(e,d,crit,full);   // STONES: on-hit Tidestones (procs come later, through stones.tick)
+  num((blocked?'Blocked '+d:String(d))+word,e.g.position,!style&&(crit||d>60)?'big':'',style);sfx(blocked?'block':crit?'crit':'hit');
   if(e.elite&&!coop.guest)elites.afterHit(e);   // ELITES: Splitting at half health
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
   if(stun)e.stun=Math.max(e.stun,(e.def&&e.def.boss)?Math.min(stun,.35):stun);

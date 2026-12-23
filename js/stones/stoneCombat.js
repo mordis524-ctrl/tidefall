@@ -8,7 +8,7 @@
 //   origin()                   the hero's {x, z}
 //   targets()                  living enemies as [{ ref, x, z, boss }]
 //   alive(ref), slowed(ref)    is that enemy still alive / currently slowed?
-//   hit(ref, amount)           proc damage (no crit, never procs stones again)
+//   hit(ref, amount, kind)     proc damage (no crit, never procs stones again); kind = burn, poison, storm (js/data/bossRules.js)
 //   heal(amount)               heal the hero (main applies healing-received bonuses)
 //   slow(ref, fraction, sec)   freeze(ref, sec)
 //   look: { chain(a,b), burn(p), poison(p), freeze(p), wildfire(p,r), storm(p), shield(on), shieldPop() }   (p = {x, z})
@@ -48,7 +48,7 @@ export function createStoneCombat(deps) {
     let p = from, k = 0;
     const step = () => {
       const next = near(p, CHAIN_RANGE, skip)[0]; if (!next || k++ >= jumps) return;
-      skip.add(next.ref); look.chain?.(p, next); deps.hit(next.ref, Math.max(1, Math.round(dmg)));
+      skip.add(next.ref); look.chain?.(p, next); deps.hit(next.ref, Math.max(1, Math.round(dmg)), 'storm');
       p = { x: next.x, z: next.z }; later(.08, step);
     };
     step();
@@ -60,15 +60,16 @@ export function createStoneCombat(deps) {
   }
 
   return {
-    // Call after any hit the hero lands (not pets, not procs). dmg = damage dealt, crit = was it a critical hit.
-    onHit(ref, dmg, crit) {
+    // Call after any hit the hero lands (not pets, not procs). dmg = damage dealt, crit = was it a critical hit,
+    // full = the hit before a boss shrugged part of it off (burns, poison and lightning are resisted by themselves later).
+    onHit(ref, dmg, crit, full = dmg) {
       sync(); if (!(dmg > 0)) return;
       if (S.leech) deps.heal(dmg * S.leech);
       if (S.frost) deps.slow(ref, S.frost, 2);
-      if (S.ember) addDot(ref, 'burn', dmg * S.ember, 2);
-      if (S.venom) addDot(ref, 'poison', dmg * S.venom, 4);
+      if (S.ember) addDot(ref, 'burn', full * S.ember, 2);
+      if (S.venom) addDot(ref, 'poison', full * S.venom, 4);
       const t = posOf(ref);
-      if (S.storm && t && rng() < S.storm) later(.05, () => chain({ x: t.x, z: t.z }, dmg * .5, S.stormJumps, new Set([ref])));
+      if (S.storm && t && rng() < S.storm) later(.05, () => chain({ x: t.x, z: t.z }, full * .5, S.stormJumps, new Set([ref])));
       if (word === 'frostbiteEdge' && crit && t && !t.boss && deps.slowed(ref)) { deps.freeze(ref, W.frostbiteEdge.freeze); look.freeze?.(t); }
     },
     onKill(ref) {
@@ -76,7 +77,7 @@ export function createStoneCombat(deps) {
       if (word === 'wildfire' && t) {
         const p = { x: t.x, z: t.z }, w = W.wildfire;
         later(.12, () => { look.wildfire?.(p, w.radius);
-          for (const o of near(p, w.radius, new Set([ref]))) { deps.hit(o.ref, Math.round(st.dmg * w.damage)); addDot(o.ref, 'burn', st.dmg * w.damage * .5, 2); } });
+          for (const o of near(p, w.radius, new Set([ref]))) { deps.hit(o.ref, Math.round(st.dmg * w.damage), 'burn'); addDot(o.ref, 'burn', st.dmg * w.damage * .5, 2); } });
       }
     },
     // Damage the hero is about to take -> damage after Bulwark defense, Last Watch and the Undertow shield.
@@ -108,7 +109,7 @@ export function createStoneCombat(deps) {
         for (const kind of ['burn', 'poison']) {
           const o = d[kind]; if (!o) continue;
           const n = Math.min(o.left, o.left * DOT_TICK / Math.max(DOT_TICK, o.t)); o.left -= n; o.t -= DOT_TICK;
-          if (n >= .5) { deps.hit(ref, Math.round(n)); if (t) look[kind]?.(t); }
+          if (n >= .5) { deps.hit(ref, Math.round(n), kind); if (t) look[kind]?.(t); }
           if (o.t <= 0 || o.left < .5) delete d[kind];
         }
         if (!d.burn && !d.poison) dots.delete(ref);
@@ -123,7 +124,7 @@ export function createStoneCombat(deps) {
       if (stormT > 0) {
         stormT -= dt; stormTick -= dt;
         if (stormTick <= 0) { stormTick = W.stormcallersCrown.every; const pool = near(deps.origin(), W.stormcallersCrown.radius);
-          if (pool.length) { const t = pool[Math.floor(rng() * pool.length)]; look.storm?.(t); deps.hit(t.ref, Math.round(st.dmg * W.stormcallersCrown.damage)); } }
+          if (pool.length) { const t = pool[Math.floor(rng() * pool.length)]; look.storm?.(t); deps.hit(t.ref, Math.round(st.dmg * W.stormcallersCrown.damage), 'storm'); } }
       }
       // Undertow: a water shield forms below 30% health
       undertow.cd = Math.max(0, undertow.cd - dt); nsCd = Math.max(0, nsCd - dt);

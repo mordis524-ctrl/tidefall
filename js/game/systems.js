@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { createAbilityEngine } from '../abilityEngine.js';
 import { createMinions } from '../minions/minions.js';
 import { MODELS, spawnModel } from '../models.js';
+import { abilityKind, bossTakes } from '../data/bossRules.js';
 import { collide, groundY, walkable } from '../world.js';
 import { createStoneCombat } from '../stones/stoneCombat.js';
 import { createStoneFx } from '../fx/stoneFx.js';
@@ -19,7 +20,7 @@ import { G, IS_TOWN, addFx, burst, companion, damageEnemy, dungeon, enemies, fee
 export const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
   alive:e=>!e.dead,
-  hit:(e,amt,from,kb,stun,weight='light')=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight),
+  hit:(e,amt,from,kb,stun,weight='light',id)=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit'),
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
   ended:(a,refs)=>lastCut(a,refs),   // ULTIMATES: Nightfall
   solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
@@ -40,13 +41,14 @@ function slowEnemy(e,f,sec){if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd
 export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
   engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
   sfx:n=>{sfx(n);share.sound(n);},burst:(...a)=>{burst(...a);share.burst(...a);},num,minions,companion,
+  takes:e=>e.def?.boss?bossTakes(e.type,'hit'):1,
   bled:(e,amt)=>{if(coop.guest)coop.sendHit(e,amt,null,0);},pulls:(...a)=>coop.guest&&coop.drag(...a)});   // CO-OP: the host owns health and places, so the guest's bleed and Cyclone go there
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 export const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
   targets:()=>enemies.filter(e=>!e.dead&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
   alive:e=>!e.dead,slowed:e=>e.slowT>0,
-  hit:(e,amt)=>damageEnemy(e,amt,null,0,0,true),
+  hit:(e,amt,kind)=>damageEnemy(e,amt,null,0,0,true,null,'none',kind),
   heal:v=>{st.hp=Math.min(st.maxHp,st.hp+v*(1+bonus('healingReceived')+stones.stat('heal')+(st.healBonus||0)));},   // BALANCE: class healing
   slow:(e,f,sec)=>{if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=Math.min(e.spd,e.baseSpd*(1-Math.min(.9,f)));},
   freeze:(e,sec)=>{if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},
