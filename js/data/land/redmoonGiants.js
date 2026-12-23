@@ -13,7 +13,7 @@ export const GIANT_MODELS = {   // height = metres from the lowest to the highes
 export const redmoonGiants = [
   // ---------------------------------------------------------------- The Longlegs Arch
   { id: 'longlegs', name: 'The Longlegs Arch', model: 'longlegs', base: 'basaltBrute', level: 28, at: [104, 18], face: .5,
-    hp: 27000, xp: 2300, stone: 'tide', rank: 3, tag: 15, near: 60, zoom: 1.9, north: 5,
+    hp: 27000, xp: 2300, stone: 'tide', rank: 3, tag: 15, near: 60, zoom: 2.1, north: 7.5,
     phases: [.66, .33], leash: 36, wake: 9, mend: .10, pace: 2, turn: .55, unit: 3,
     slip: { grip: 1.1, share: .85 }, window: { from: 2.6, open: 3.1 },
     trick: { near: 13, still: 1.5, quiet: 1.7 },                      // stand this near for `still` seconds: the water stops, and `quiet` seconds later it wakes. Walk off in time and it runs again
@@ -31,7 +31,7 @@ export const redmoonGiants = [
     words: { rise: 'The Longlegs Arch', bored: 'The Longlegs Arch forgets about you', stir: 'The water stopped.', foot: 'A foot gave way! Hit the face!', kneel: 'It has to catch its breath', river: 'The Whole River! The dry place is under its belly.', cross: 'Step Over', phase: ['', 'The Longlegs Arch shakes the birds out of its hair', 'Something in the old stone gives. It is angry now'], fall: 'The Longlegs Arch lies down. It makes a good bridge.' } },
   // ---------------------------------------------------------------- Old Vinegar
   { id: 'vinegar', name: 'Old Vinegar', model: 'vinegar', base: 'basaltBrute', level: 20, at: [-150, 29], face: .3,
-    hp: 17500, xp: 1150, stone: 'leech', rank: 2, tag: 5.6, near: 46, zoom: 1.5, north: 3,
+    hp: 17500, xp: 1150, stone: 'leech', rank: 2, tag: 5.6, near: 46, zoom: 1.65, north: 4.5,
     phases: [.66, .33], leash: 28, wake: 5.5, mend: .12, pace: 2.3, turn: 2.6, unit: 1.325,
     slip: { grip: 1.5, share: .7 }, window: { on: false },
     body: { size: 3, height: 1.9 }, tap: { size: 1.9, height: 1.8, mul: 1.6, breaks: .035 },   // breaks: the tap gives way after this share of his health
@@ -46,7 +46,7 @@ export const redmoonGiants = [
     words: { rise: 'Old Vinegar', bored: 'Old Vinegar goes back to sleep it off', slam: 'Double Pour', roll: 'Barrel Roll', spray: 'On the House! Hit the tap!', tap: 'The tap broke!', whirl: 'Bottoms Up! Run around him, ahead of the spray.', phase: ['', 'Old Vinegar has had a few', 'Old Vinegar turns sour'], fall: 'Old Vinegar is out. For good this time.' } },
   // ---------------------------------------------------------------- The Shepherd of No Sheep. Meant to kill a level 22 hero in two mistakes
   { id: 'shepherd', name: 'The Shepherd of No Sheep', model: 'shepherd', base: 'frostColossus', level: 40, at: [-70, -156], face: 0,
-    hp: 47000, xp: 4200, stone: 'echo', rank: 4, tag: 10.6, near: 58, zoom: 1.95, north: 5,
+    hp: 47000, xp: 4200, stone: 'echo', rank: 4, tag: 10.6, near: 58, zoom: 2, north: 6,
     phases: [.66, .33], leash: 42, wake: 8.5, mend: .08, pace: 1.85, turn: 1.1, unit: 2.27,
     slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 2.5 },
     gentle: { casts: 2, slower: 1.35 }, mercy: .6,                     // he is learnable: the first two casts of every move come slower, and no two blows land at once

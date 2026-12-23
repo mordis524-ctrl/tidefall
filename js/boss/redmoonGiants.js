@@ -54,5 +54,5 @@ export function redmoonGiants(land, { only = null, at = null } = {}) {
   const near = () => { let best = null, bd = 1e9; for (const [s, G] of live) { if (G.state === 'remains') continue; const d = G.far(); if (d < bd) { bd = d; best = G; } } return best && bd < 24 ? [best, 1 - T.MathUtils.smoothstep(bd, 15, 24)] : null; };
   return { update, reset() { for (const s of specs) { drop(s); s.asked = false; } called.clear(); }, brains: () => [...live.values()], get: id => [...live.values()].find(G => G.spec.id === id),
     act(id) { const s = specs.find(o => 'rematch:' + o.id === id); if (!s) return false; drop(s); called.add(s); return true; },
-    frameScale(zoom) { const n = near(); return n ? T.MathUtils.lerp(zoom, Math.max(zoom, n[0].cam().zoom), n[1]) / zoom : 1; }, lookout() { const n = near(); if (!n) return 0; const up = env.player.position.z - n[0].g.position.z; return n[0].cam().north * n[1] * T.MathUtils.clamp(up / 9, -.4, 1); } };
+    frameScale(zoom) { const n = near(); return n ? T.MathUtils.lerp(zoom, Math.max(zoom, n[0].cam().zoom), n[1]) / zoom : 1; }, lookout() { const n = near(); if (!n) return 0; const up = env.player.position.z - n[0].g.position.z; return n[0].cam().north * n[1] * T.MathUtils.clamp(up / 9, -.9, 1)/* he stands south of you: look south, or he is behind the ability bar */; } };
 }
