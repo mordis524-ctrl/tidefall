@@ -44,7 +44,8 @@ export function createStory(env,land,H,views,told,rooms=null){
   function goTo(p){
     if(rooms?.here||isWasd()||!live()||enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<4))return false;
     const a=[player.position.x,player.position.z],b=[p.x,p.z],l=Math.hypot(a[0]-b[0],a[1]-b[1]),under=views.lift?.hero.under;if(l>45||ways.straight(a,b,under))return false;
-    const w=ways.find(a,b,under);if(!w)return false;let long=0;for(let i=1;i<w.length;i++)long+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(long>l*2.5+12)return false;
+    const w=ways.find(a,b,under);if(!w)return false;let long=0;for(let i=1;i<w.length;i++)long+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(long>(l<5?l*2+6:l*4+18))return false;   // a near click never sends him far away, a far one finds the stairs
+   
     steps=w.slice(1);st.target=null;tap=.35;next();return true;
   }
   function walkTo(x,z){const p=player.position;[x,z]=rooms?.toward([x,z])||[x,z];const w=rooms?.here?[[p.x,p.z],[x,z]]:ways.find([p.x,p.z],[x,z],H===views.H&&views.lift?.hero.under)||[[p.x,p.z],[x,z]];steps=w.slice(1);st.target=null;next();}
