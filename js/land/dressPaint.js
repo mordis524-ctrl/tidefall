@@ -46,8 +46,8 @@ const START = sway => `#include <begin_vertex>
 const FRAG = `precision highp sampler2DArray; uniform sampler2DArray tfPics; uniform highp sampler2D tfPal; uniform vec2 tfSoft; uniform float nLamp,nGlow; uniform vec3 nLeaf; varying vec2 tfUv; varying vec3 tfP,tfW,tfUp; varying vec4 tfSee; flat varying vec4 tfKind; flat varying int tfId; flat varying float tfMark;\n`;
 // what stands between the camera and the hero opens up around him; a bridge he is under turns to gauze
 const OPEN = `{ float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
-  if(tfMark<.6&&grain<(tfMark<.45?tfSoft.y:tfSoft.x)*.9) discard;
-  if(tfSee.z>1.1&&tfSee.w>.45&&(tfMark<.7||tfMark>.85)&&grain>smoothstep(1.7,3.4,length(tfSee.xy*vec2(.92,1.)))) discard; }`;
+  if(tfMark<.6&&grain<(tfMark<.45?tfSoft.y*1.01:tfSoft.x*.97)) discard;
+  if(tfSee.z>1.1&&tfSee.w>.45&&(tfMark<.7||tfMark>.85)&&grain>smoothstep(2.1,4.2,length(tfSee.xy*vec2(.92,1.)))) discard; }`;
 
 export function solidPaint({ pictures, palette, soft }) {
   const m = new THREE.MeshToonMaterial({ gradientMap: toonRamp, vertexColors: true, side: THREE.DoubleSide }); m.shadowSide = THREE.FrontSide;
@@ -59,7 +59,7 @@ export function solidPaint({ pictures, palette, soft }) {
       .replace('#include <map_fragment>', `vec4 tx=texture(tfPics,vec3(tfUv,tfKind.x)); int slot=int(tfKind.y+.5); diffuseColor.rgb*=tx.rgb; if(slot>0) diffuseColor.rgb*=texelFetch(tfPal,ivec2(slot,tfId),0).rgb; bool isGlow=tfKind.z>.5&&tfKind.z<1.5;`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor.rgb;')
       .replace('#include <opaque_fragment>', `outgoingLight+=diffuseColor.rgb*nLampColor*(vColor.a*nLamp*1.9);
-        { vec3 V=normalize(cameraPosition-tfW),up=normalize(tfUp); if(tfKind.z>1.5&&tfKind.z<2.5) outgoingLight=wetStone(outgoingLight,diffuseColor.rgb,tfP,up,V,dot(tx.rgb,vec3(.33)));
+        { vec3 V=normalize(cameraPosition-tfW),up=normalize(tfUp); if(tfKind.z>1.5&&tfKind.z<2.5) outgoingLight=wetStone(outgoingLight*1.45,diffuseColor.rgb*1.45,tfP,up,V,dot(tx.rgb,vec3(.33)));
           else outgoingLight+=nMoon*diffuseColor.rgb*.30*pow(1.-abs(dot(up,V)),3.)*max(0.,.4+up.z); }                 // a thin red edge where the moon grazes
         if(isGlow) outgoingLight=tx.rgb*nGlow;
         #include <opaque_fragment>`)

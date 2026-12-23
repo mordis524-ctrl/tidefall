@@ -50,7 +50,20 @@ export function createDress({ land, H, root, renderer, small = false }) {
       b += g.index ? g.index.count : n; a += n;
     }
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); G.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    G.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); G.setAttribute('kind', new THREE.BufferAttribute(kind, 4)); G.setIndex(new THREE.BufferAttribute(idx, 1)); G.computeBoundingSphere(); return G;
+    G.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); G.setAttribute('kind', new THREE.BufferAttribute(kind, 4)); G.setIndex(new THREE.BufferAttribute(idx, 1)); G.computeBoundingSphere(); return coarser(G, [.16, .42]);
+  }
+  // Coarser versions of a shape that use the same corners: all corners inside one small cube become one, triangles that vanish are left out.
+  // [shape as it is, for the middle distance, for shadows and the far hillside]. Only the list of triangles grows, not the corners.
+  function coarser(G, cells) {
+    const P = G.attributes.position, main = G.index.array, lists = [main];
+    for (const cell of cells) {
+      const first = new Map(), to = new Uint32Array(P.count), out = [], had = new Set();
+      for (let i = 0; i < P.count; i++) { const k = (Math.round(P.getX(i) / cell) + 512) * 1048576 + (Math.round(P.getY(i) / cell) + 512) * 1024 + Math.round(P.getZ(i) / cell) + 512; const f = first.get(k); if (f === undefined) { first.set(k, i); to[i] = i; } else to[i] = f; }
+      for (let i = 0; i < main.length; i += 3) { const a = to[main[i]], b = to[main[i + 1]], c = to[main[i + 2]]; if (a === b || b === c || a === c) continue; const k = Math.min(a, b, c) * 4e10 + (a + b + c - Math.min(a, b, c) - Math.max(a, b, c)) * 2e5 + Math.max(a, b, c); if (had.has(k)) continue; had.add(k); out.push(a, b, c); }
+      lists.push(out.length && out.length < lists.at(-1).length * .8 ? out : lists.at(-1));
+    }
+    const ranges = [], all = []; for (const l of lists) { const at = lists.indexOf(l); if (ranges[at]) { ranges.push(ranges[at]); continue; } ranges.push([all.length, l.length]); for (const v of l) all.push(v); }
+    G.setIndex(new THREE.BufferAttribute(new Uint32Array(all), 1)); G.userData.ranges = ranges; return G;
   }
   // all pictures, one size, one texture
   function pictures() {
@@ -83,8 +96,8 @@ export function createDress({ land, H, root, renderer, small = false }) {
   async function build() {
     const list = [...land.dress, ...edges()], ids = [...new Set(list.map(p => p.id))], packs = new Map();
     await Promise.all(ids.map(async id => { try { packs.set(id, (await loadModel(id))[0]); } catch (e) { console.warn('Could not load', id, e.message); } }));
-    for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id)));
-    const tex = pictures(), copies = { solid: [], leaf: [] };
+    const t1 = performance.now(); for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id))); performance.measure('land packing', { start: t1 });
+    const t0 = performance.now(), tex = pictures(), copies = { solid: [], leaf: [] };
     const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
     for (const p of list) {
       const k = packs.get(p.id); if (!k) continue; const s = Array.isArray(p.s) ? p.s : [p.s || 1, p.s || 1, p.s || 1], y = (p.y ?? H.groundAt(p.x, p.z)) + (p.up || 0);
@@ -108,31 +121,34 @@ export function createDress({ land, H, root, renderer, small = false }) {
       });
       palTex.needsUpdate = true; B.sortObjects = false; B.perObjectFrustumCulled = false; B.frustumCulled = false; B.castShadow = B.receiveShadow = true; B.userData.painted = true; B.name = 'dress:' + kind;
       if (kind === 'leaf') B.receiveShadow = false; if (mat.userData.depth) B.customDepthMaterial = mat.userData.depth;
-      const info = L.map(e => { const r = B.getGeometryRangeAt(e.part.gid); return [r.start * B.geometry.index.array.BYTES_PER_ELEMENT, r.count]; }), starts = Int32Array.from(info, r => r[0]), counts = Int32Array.from(info, r => r[1]);
-      B.onBeforeRender = cull(ball, starts, counts, L.length); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
+      const starts = new Int32Array(L.length * 3), counts = new Int32Array(L.length * 3), wide = B.geometry.index.array.BYTES_PER_ELEMENT;
+      L.forEach((e, i) => { const r = B.getGeometryRangeAt(e.part.gid); e.part.geo.userData.ranges.forEach(([a, n], q) => { starts[i * 3 + q] = (r.start + a) * wide; counts[i * 3 + q] = n; }); });
+      const casts = Uint8Array.from(L, e => kind === 'solid' ? !e.p.base : /tree|vineyard/.test(e.p.id)); B.onBeforeRender = cull(ball, starts, counts, L.length, casts); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
       batches[kind] = B; spheres[kind] = ball; root.add(B); state.copies += L.length;
     }
     for (const k of packs.values()) for (const p of k.parts || []) p.geo.dispose();
-    state.ready = true;
+    state.ready = true; performance.measure('land dress', { start: t0 });
   }
   // which copies this camera can see (the shadow's camera asks too)
-  const pv = new THREE.Matrix4(), F = new THREE.Frustum(), eye = new THREE.Vector3();
-  function cull(ball, starts, counts, n) {
+  const pv = new THREE.Matrix4(), F = new THREE.Frustum(), eye = new THREE.Vector3(), hero = new THREE.Vector3();
+  function cull(ball, starts, counts, n, casts) {
     return function (r, sc, cam) {
       F.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(this.matrixWorld)); eye.setFromMatrixPosition(cam.matrixWorld); eye.y -= this.matrixWorld.elements[13]; const flat = !cam.isPerspectiveCamera;
       const [a, b, c1, d, e] = F.planes, A = this._indirectTexture.image.data; let k = 0;
       for (let i = 0; i < n; i++) {
         const x = ball[i * 5], y = ball[i * 5 + 1], z = ball[i * 5 + 2], q = -ball[i * 5 + 3], P = (p) => p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant;
         if (P(a) < q || P(b) < q || P(c1) < q || P(d) < q || P(e) < q) continue; const far = ball[i * 5 + 4];
-        if (flat ? q > -.45 : far < 1e4 && (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > far * far) continue;
-        this._multiDrawStarts[k] = starts[i]; this._multiDrawCounts[k] = counts[i]; A[k++] = i;
+        if (flat ? q > -.45 || !casts[i] || (x - hero.x) ** 2 + (z - hero.z + 4) ** 2 > (22 - q) ** 2 : far < 1e4 && (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2 > far * far) continue;
+        const D = flat ? 1e6 : (x - eye.x) ** 2 + (y - eye.y) ** 2 + (z - eye.z) ** 2, lod = i * 3 + (D > 9800 ? 2 : D > 2300 ? 1 : 0);
+        this._multiDrawStarts[k] = starts[lod]; this._multiDrawCounts[k] = counts[lod]; A[k++] = i;
       }
-      this._indirectTexture.needsUpdate = true; this._multiDrawCount = k; this._visibilityChanged = false; if (!flat) state.drawn = k;
+      this._indirectTexture.needsUpdate = true; this._multiDrawCount = k; this._visibilityChanged = false; const sum = () => { let t = 0; for (let i = 0; i < k; i++) t += this._multiDrawCounts[i]; return t / 3 | 0; }; if (state.count) state.count[(this.name.slice(6)) + (flat ? '.shadow' : '')] = [k, sum()];
     };
   }
   // ---------- clips, only near the hero ----------
   const T = new THREE.Matrix4();
-  function update(dt, hero) {
+  function update(dt, at) {
+    hero.copy(at);
     if (!state.ready) return;
     for (const m of movers) {
       const d = Math.hypot(m.x - hero.x, m.z - hero.z) - (m.p.id === 'bell_tower' || m.p.id === 'tall_ship' ? 40 : 0); if (d > NEAR) continue;

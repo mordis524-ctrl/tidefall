@@ -196,10 +196,12 @@ const camps = [
 
 // ---------- everything else that stands on the land (redmoonDress.js), what of it is in the way, and where its lamps throw light ----------
 const rope = redRope(STREET.slice(1, -1));
-solids.push({ kind: 'none', x: 21.5, z: -52.4, w: 9.8, d: 1, yaw: 0 });          // the carved wall
+solids.push({ kind: 'none', x: 23, z: -52.4, w: 13.4, d: 1, yaw: 0 });          // the carved wall
 const placed = dress({ rope, plots, stairs, terraces, solids, bridges, camps, spots, secrets, skins: SKINS });
 solids.push(...placed.flatMap(p => p.ghost ? [] : blocksOf(p).map(b => ({ ...b, kind: 'none' }))));
 const lights = placed.flatMap(lightsOf);
+// lanterns of one piece that hang close together make one pool on the ground, not five on top of each other
+const pools = []; for (const l of lights) { if (l.r <= 1.5) continue; const p = pools.find(q => q.of === l.of && Math.hypot(q.x - l.x, q.z - l.z) < 5); if (p) { p.n++; p.x += (l.x - p.x) / p.n; p.z += (l.z - p.z) / p.n; p.r = Math.max(p.r, l.r); } else pools.push({ ...l, n: 1 }); }
 
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const REDMOON = {
@@ -208,13 +210,13 @@ export const REDMOON = {
   outline: [[-172, 97], [-60, 98.5], [-31, 98], [-31, 111], [-19, 111], [-19, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
   coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [65, 102], [195, 96], [195, -225], [-195, -225]],
   tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
-  dress: placed, lights, rope, carving: { x: 21.5, z: -52.4, w: 9.4, h: 2.7 },
+  dress: placed, lights, rope, carving: { x: 23, z: -52.4, w: 13, h: 3.1 },
   terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps,
   forbidden: [Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses: [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }],
   inlays: [
-    { x: 2, z: 54, r: 6.4, points: 12, colors: ['#d79f6f', '#a85a52', '#ffe3ae', '#c25f52'] }, { x: 0, z: -41, r: 9, points: 16, colors: ['#ecd0a4', '#a8504f', '#fff1cf', '#d98a5a'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#d9b48c', '#4f9a8a', '#ffe9bd', '#e07a9a'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#d9b48c', '#8a6aa8', '#ffe9bd', '#e0a05a'] },
-    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8d7596', '#5f4f80', '#c9a5b8', '#a687ac'] }, { x: 0, z: 88, r: 5, points: 10, colors: ['#c7a07c', '#4f8f8a', '#ffe3ae', '#d9805a'] },
+    { x: 2, z: 54, r: 6.4, points: 12, colors: ['#a08289', '#5a3c62', '#d2b2a4', '#a85a60'] }, { x: 0, z: -41, r: 7.6, points: 16, colors: ['#a88a90', '#5f3f66', '#dcbfae', '#b8665c'] }, { x: 24, z: -12, r: 6.5, points: 10, colors: ['#a88f92', '#3f7480', '#dcc4b2', '#b8708c'] }, { x: -24, z: -8, r: 5, points: 8, colors: ['#a88f92', '#5f4c86', '#dcc4b2', '#b88a62'] },
+    { x: SHEPHERD[0], z: SHEPHERD[1], r: 9, points: 18, colors: ['#8d7596', '#5f4f80', '#c9a5b8', '#a687ac'] }, { x: 1, z: 91.6, r: 3.6, points: 10, colors: ['#9c8088', '#3f6a78', '#cfb0a2', '#a86458'] },
   ],
   // three places to stand still and look: eye = where the camera goes (from the spot: x, up, z), to = what it looks at (true height)
   overlooks: [
@@ -223,7 +225,7 @@ export const REDMOON = {
     { id: 'tor', name: 'All of it, from Bald Tor', at: [72, -148], r: 2.8, eye: [1.5, 5, -7], to: [-16, 12, 120] },
   ],
   lamps: [
-    ...lights.filter(l => l.r > 1.5).map(l => [l.x, l.z + .4, Math.min(8, l.r * 1.05), l.color]),
+    ...pools.map(l => [l.x, l.z + .4, Math.min(6.5, l.r * 1.05), l.color]),
     [0, -46, 6], [-9, -69, 6], [9, -69, 6], [52, 92, 5], [23, 109, 5], [18, 117, 5],
   ],
   shore: (x, z) => z < 76 || (Math.abs(x) < 59 && z < 97) ? 9 : wild(x, z), 

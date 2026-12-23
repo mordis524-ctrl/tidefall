@@ -102,7 +102,7 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
     const steps = w.kind !== 'ramp' && !(dressed && w.id !== 'palaceSteps'), bed = dressed && w.kind !== 'ramp' ? .3 : 0, line = stepsAlong(w.pts, steps ? .38 : 1.5), R = ribbon(line, w.w);
     for (let i = 1; i < R.length; i++) {
       const a = R[i - 1], b = R[i];
-      if (!steps || Math.abs(a.h - b.h) < .02) { const d = Math.abs(a.h - b.h) < .02 ? 0 : bed; lay(at(a.l, a.h - d), at(a.r, a.h - d), at(b.r, b.h - d)); lay(at(a.l, a.h - d), at(b.r, b.h - d), at(b.l, b.h - d)); continue; }
+      if (!steps || Math.abs(a.h - b.h) < .02) { const d = Math.abs(a.h - b.h) < .02 ? 0 : bed; if (d) continue; lay(at(a.l, a.h - d), at(a.r, a.h - d), at(b.r, b.h - d)); lay(at(a.l, a.h - d), at(b.r, b.h - d), at(b.l, b.h - d)); continue; }
       const y = Math.max(a.h, b.h) - .02, low = Math.min(a.h, b.h) - .04, lo = a.h < b.h ? a : b;          // one tread and its riser
       lay(at(a.l, y), at(a.r, y), at(b.r, y)); lay(at(a.l, y), at(b.r, y), at(b.l, y));
       const t = tileAt((a.l[0] + a.r[0]) / 2, (a.l[1] + a.r[1]) / 2).wall, k = [1.12, 1.05, .95];

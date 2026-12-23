@@ -1,9 +1,9 @@
 // Every color of the Redmoon Coast. Change one here and the ground, walls, rock, bay and light follow.
 export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flower
-  coast:  ['#638f6c', '#477468', '#98ad70', '#7c9c6e', '#ff8fb4'],
-  vines:  ['#5f8a66', '#477267', '#93a96c', '#79986a', '#ffd06a'],
-  gorge:  ['#75708a', '#51657a', '#a08a8c', '#5f8a80', '#ffb3c9'],
-  rim:    ['#6b8a70', '#4a6e6a', '#a89c78', '#847e74', '#ff9f8f'],
+  coast:  ['#6cab74', '#4c8a6e', '#a9c874', '#86b474', '#ff8fb4'],
+  vines:  ['#68a26c', '#4c866c', '#a4c270', '#86ae6e', '#ffd06a'],
+  gorge:  ['#7c7a96', '#567488', '#ac9698', '#66a08c', '#ffb3c9'],
+  rim:    ['#72a076', '#4e8072', '#b4b27c', '#90937a', '#ff9f8f'],
   moor:   ['#76708e', '#565a88', '#a5789a', '#658a88', '#ffa6d2'],
   high:   ['#6a688e', '#4c4f84', '#96709c', '#7a8aa0', '#ffc2e0'],
 };
@@ -13,10 +13,10 @@ export const SKINS = {
   quay:    { style: 'flags', base: '#38283f', tones: ['#9d8585', '#8c747c', '#ad938d', '#7f6876', '#957b80'], light: '#f6dccb', stain: ['#5f9a94', '#7a5470', '#c79a84'], row: 1.1, wide: 1.7 },
   market:  { style: 'flags', base: '#3a2740', tones: ['#a98a83', '#987a7b', '#b99a8d', '#8a6d77', '#a28284'], light: '#f8dcc8', stain: ['#8a4f66', '#cfa184', '#75587c'], row: .92, wide: 1.2 },
   upper:   { style: 'flags', base: '#382742', tones: ['#9f8486', '#8e7480', '#b0948e', '#826a7a', '#988086'], light: '#f5d9cc', stain: ['#7c5070', '#c49a88', '#6a5480'], row: .8, wide: 1.05 },
-  garden:  { style: 'grass', base: '#4f7c68', tones: ['#5f9168', '#416f66', '#7fa86c', '#548a78'], light: '#cfe6a0', curb: '#c4a294' },
-  court:   { style: 'checks', base: '#4a3148', tones: ['#c9ac9f', '#bb9d98', '#94606f', '#87576a'], light: '#ffeedd', size: 2.4, curb: '#dcbfae' },
-  vines:   { style: 'vines', base: '#5f8a63', tones: ['#4f7c5c', '#86a566', '#a3b672', '#46706a'], light: '#d6e298', soil: '#7a5258', gap: 5.2, curb: '#b89a8c' },
-  farm:    { style: 'grass', base: '#668e64', tones: ['#83a567', '#51805f', '#a6b874', '#5f8c70'], light: '#dbe6a0', curb: '#b89a8c' },
+  garden:  { style: 'grass', base: '#6bb673', tones: ['#86cc6c', '#51a072', '#b2de74', '#66c088'], light: '#ecfab0', curb: '#c4a294' },
+  court:   { style: 'checks', base: '#3a2742', tones: ['#ae9296', '#9f858e', '#76526a', '#6b4a66'], light: '#ffeedd', size: 2.4, curb: '#dcbfae' },
+  vines:   { style: 'vines', base: '#6aa468', tones: ['#5a9462', '#92bc68', '#b4cc74', '#4c8470'], light: '#e2f0a0', soil: '#8a5c5c', gap: 5.2, curb: '#b89a8c' },
+  farm:    { style: 'grass', base: '#72aa6c', tones: ['#94c26a', '#5a9666', '#bccf78', '#6aa878'], light: '#dbe6a0', curb: '#b89a8c' },
   dirt:    { style: 'dirt', base: '#a07a6e', edge: '#5f4860', tones: ['#c09a82', '#8a6464', '#b08876', '#99736a'] },
   tor:     { style: 'flags', base: '#6a5478', tones: ['#b79aa6', '#a3889c', '#c9adb0', '#947a94'], light: '#ffe6e0', stain: ['#6f9488', '#7a5a92'], row: 1.2, wide: 1.6 },
   heath:   { style: 'dirt', base: '#b8958f', edge: '#6a5480', tones: ['#d6b3a0', '#9a7a8c', '#c7a294', '#a88698'] },
