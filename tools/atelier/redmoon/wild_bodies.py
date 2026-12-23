@@ -53,7 +53,7 @@ if want('grapes'):
             a=tau*i/n+ph;p=(sin(a)*r_,y+J(.025),cos(a)*r_);eye=False;q=rng.uniform(.125,.16) if y>.3 else .115
             if y in(.88,.68) and cos(a)>.80:continue                                                                # the face goes here
             with node('low' if y<.55 else 'bunch'):
-                pal,v=(('plum',.56+J(.09)) if k%3 else ('cloth',.42+J(.05)));ball(p,q,pal=pal,v=v+(y-.6)*.22,n=7 if cos(a)>-.3 else 6,m=4)
+                pal,v=(('plum',.62+J(.09)) if k%3 else ('cloth',.42+J(.05)));ball(p,q,pal=pal,v=v+(y-.6)*.22,n=7 if cos(a)>-.3 else 6,m=4)
                 o=Vector((-.35,.75,.55)).normalized();s=Vector((1,.3,0)).normalized();c=Vector(p)+o*(q+.004);u=o.cross(s).normalized();add([c-s*.028-u*.012,c+s*.022-u*.02,c+s*.03+u*.014,c-s*.018+u*.022],'paint',tint('plum',.98),reg='plain',ao=0);k+=1
     with node('bunch'):
         ball((0,.70,0),(.25,.32,.25),pal='plum',v=.16,n=8,m=5)                                                      # the dark between them
@@ -73,7 +73,7 @@ if want('grapes'):
         with node(f'leg{i}'):tube([(sx*.06,1.00,sz*.05,.052),(sx*.26,1.14,sz*.18,.050),(sx*.48,1.05,sz*.33,.046),(sx*.60,.78,sz*.42,.042)],.04,pal='leaf',v=.44,n=5,caps=False)
         with node(f'leg{i}2'):
             tube([(sx*.60,.79,sz*.42,.042),(sx*.66,.50,sz*.46,.040),(sx*.62,.22,sz*.44,.038),(sx*.66,.05,sz*.47,.038),(sx*.78,.035,sz*.55,.034),(sx*.86,.12,sz*.60,.028),(sx*.81,.20,sz*.57,.018),(sx*.745,.15,sz*.52,.012)],.03,pal='leaf',v=.50,n=5)
-    out('wild_grapes',1.3,.80)
+    out('wild_grapes',1.3,.95)
 if want('grape'):
     fresh();seed(32);ball((0,.15,0),.15,pal='plum',v=.55,n=9,m=6);c=Vector((-.05,.27,.08));add([c+Vector((-.035,-.01,.0)),c+Vector((.02,-.02,.03)),c+Vector((.03,.0,-.01)),c+Vector((-.02,.01,-.03))],'paint',tint('plum',1),reg='plain',ao=0)
     tube([(0,.29,0),(.02,.36,-.01)],.014,pal='leaf',v=.6,n=4);finish('wild_grape',ground=False,floor=False,reach=.2)
@@ -200,7 +200,7 @@ if want('spout'):
         with node('cheek'+nm):[boulder((sd*(.47-.02*i),.62+.02*i,.30-.21*i),(.20,.40-.04*i,.16),v=BK+.05+.03*(i%2),n=6) for i in range(3)]
         with node('nub'+nm):boulder((sd*.60,.44,.10),(.22,.30,.26),v=BK+.06,n=6)
         with node('leg'+nm):boulder((sd*.56,.0,-.14),(.44,.42,.62),v=BK+.02,n=7);[ball((sd*.58+x,.07,.18),(.075,.07,.09),pal='iron',v=BK+.22,n=5,m=3) for x in(-.13,0,.13)]
-    out('wild_spout',1.5)
+    out('wild_spout',1.5,.20)
 if want('gate'):
     # ---------------------------------------------------------------- somebody left it open once, and it followed them home
     fresh();seed(36);W_=.86;H_=2.02;bones({'root':((0,0,0),None),'frame':((0,H_,0),'root'),'postL':((W_,H_,0),'frame'),'postR':((-W_,H_,0),'frame'),'leaf':((W_-.10,1.0,0),'frame'),'latch':((-W_+.24,1.10,.07),'leaf'),'chain':((-W_,1.55,.12),'postR')});IR=.24
@@ -235,7 +235,7 @@ if want('gate'):
     with node('postL'):                                                   # what grew on it while it waited
         P=[(W_+sin(t*7)*.12,.30+t*1.35,cos(t*7)*.12) for t in np.linspace(0,1,13)];tube([(*p,.026-.012*i/12) for i,p in enumerate(P)],.02,pal='leaf',v=.16,n=4)
         for i in range(1,12):p=Vector(P[i]);o=(p-Vector((W_,p.y,0))).normalized();s=UP*.022;w=o.cross(UP)*.018;T=p+o*.085+UP*.03;[add(q,'paint',[tint('wood',.3)]*2+[tint('wood',.7)],reg='plain',ao=0) for q in([p-s,p+w,T],[p+w,p+s,T],[p+s,p-w,T],[p-w,p-s,T])]
-    out('wild_gate',2.4)
+    out('wild_gate',2.4,.24)
 if want('stack'):
     # ---------------------------------------------------------------- seven stones, to remember a thing by. Which thing, nobody knows
     fresh();seed(37);ST=[(.0,.44,1.30,1.04,0,0),(.47,.42,.88,.80,.07,.02),(.92,.34,1.30,.80,-.11,.0),(1.31,.40,.70,.66,.05,-.02),(1.74,.30,1.10,.70,.07,.03),(2.09,.34,.62,.58,-.05,.0),(2.46,.44,.56,.54,.0,.01)]
@@ -255,7 +255,7 @@ if want('stack'):
             if i:turn([(-.045,w*.30,.8),(.05,w*.36,.8)],pal='brass',n=10,at=(x,y,z),squash=d/w,caps=(False,False));shine(k0,'ember',lambda p:C('f04a22') if p.y<y else C('8e120e'))
     for i,a,t_,r_ in((0,.9,.62,.17),(2,-.5,.5,.12),(4,1.5,.5,.10),(1,2.6,.5,.13),(3,-2.2,.5,.11)):      # lichen, the only thing up here that grows
         y,h,w,d,x,z=ST[i]
-        with node(f's{i}'):ball((x+sin(a)*w*.445,y+h*(t_+.12),z+cos(a)*d*.445),(r_*1.2,r_*.42,r_*1.2),pal='sea',v=.24,n=7,m=3)
+        with node(f's{i}'):ball((x+sin(a)*w*.445,y+h*(t_+.12),z+cos(a)*d*.445),(r_*1.2,r_*.42,r_*1.2),pal='mint',v=.30,n=7,m=3)
     with node('s0'):                                                      # somebody counted something here once
         for j in range(5):q=[(-.30+.075*j,.13,.545),(-.285+.075*j,.13,.545),(-.27+.075*j,.30,.515),(-.29+.075*j,.30,.515)];q=q if j<4 else [(-.32,.17,.55),(-.30,.15,.55),(.0,.28,.53),(-.02,.30,.53)];add(q,'paint',tint('iron',.7),reg='plain',ao=0)
     with node('s5'):                                                      # a crack in the second stone, on the side it turns to you
@@ -264,9 +264,9 @@ if want('stack'):
         for a,b in zip(PP,PP[1:]+PP[:1]):q=[a,b,cc];add(q if (b-a).cross(cc-a).z>0 else q[::-1],'paint',tint('iron',1),reg='plain',ao=0)
         shine(k0,'ember',lambda p:C('ffc08a') if (p-cc).length<.02 else C('ff3a20'))
         for a,b in zip(PP,PP[1:]+PP[:1]):A_,B_=[p+(p-cc)*.75+Vector((0,0,.004)) for p in(a,b)];q=[a,A_,B_,b];co=[MOON*.8,MOON0,MOON0,MOON*.8];s=(A_-a).cross(B_-a).z>0;add(q if s else q[::-1],'ray',co if s else co[::-1],reg='plain',ao=0)
-    out('wild_stack',2.9)
+    out('wild_stack',2.9,.24)
 if want('stone'):
-    fresh();seed(39);boulder((0,0,0),(.60,.52,.58),v=.29,n=8,rows=((0,.50,-.08),(.22,.90,-.02),(.55,1,.06),(.84,.74,.2),(1,.34,.32)));k0=len(faces);turn([(-.03,.17,.8),(.03,.20,.8)],pal='brass',n=9,at=(0,0,0),caps=(True,False));shine(k0,'ember',C('f04a22'));finish('wild_stone',ground=False,floor=False,reach=.2)
+    fresh();seed(39);boulder((0,0,0),(.60,.52,.58),v=.29,n=8,rows=((0,.50,-.08),(.22,.90,-.02),(.55,1,.06),(.84,.74,.2),(1,.34,.32)));k0=len(faces);turn([(-.03,.17,.8),(.03,.20,.8)],pal='brass',n=9,at=(0,0,0),caps=(True,False));shine(k0,'ember',C('f04a22'));moonlight(.24);finish('wild_stone',ground=False,floor=False,reach=.2)
 if want('coat'):
     # ---------------------------------------------------------------- a long black mourning coat, nobody in it, the sleeves too long. It doesn't hurry
     fresh();seed(38);BL=.13;BLUE=C('4a9dff');Y0=2.08
@@ -310,4 +310,4 @@ if want('coat'):
         with node('line'):bar((sd*.24,1.90,.0),(sd*.24,2.16,.0),.055,.045,pal='brass',v=.74);bar((sd*.24,1.93,.04),(sd*.24,2.14,.04),.05,.03,pal='wood',v=.72)          # two pegs
         with node('line'+nm):tube([(sd*.60,Y0-.03,0),(sd*.86,Y0+.0,-.02),(sd*1.08,Y0+.09,-.05),(sd*1.26,Y0+.10,-.10),(sd*1.38,Y0-.04,-.14),(sd*1.42,Y0-.24,-.15)],.024,pal='cream',v=.78,n=5)
     with node('line'):tube([(.62,Y0-.03,0),(.24,Y0-.05,0),(0,Y0-.055,0),(-.24,Y0-.05,0),(-.62,Y0-.03,0)],.024,pal='cream',v=.78,n=5)
-    out('wild_coat',2.1)
+    out('wild_coat',2.1,.16)

@@ -9,7 +9,7 @@ export const REDMOON_FOES = {
   sourGrapes: { ...own, name: 'Sour Grapes', like: 'sailor', tough: 3.5, bite: 1.2, eliteHp: 0.5, tall: 1.25, size: .95 },
   strawBoss: { ...own, name: 'The Straw Boss', like: 'archer', tough: 4, bite: 1.2, eliteHp: 0.5, tall: 2.3, size: 1, ranged: true, range: 8 },
   downspout: { ...own, name: 'Downspout', like: 'crab', tough: 2.2, bite: 1.5, eliteHp: 0.6, tall: 1.7, size: 1.5, kbMul: .2, frontArmor: .34 },
-  strayGate: { ...own, name: 'The Stray Gate', like: 'skeleton', tough: 3.5, bite: 1.6, eliteHp: 0.5, tall: 2.4, size: 1.2, reach: 2.1 },
+  strayGate: { ...own, name: 'The Stray Gate', like: 'skeleton', tough: 3.5, bite: 1.6, eliteHp: 0.5, tall: 2.4, size: 1.7, reach: 2.1 },
   stack: { ...own, name: 'Stack', like: 'frostTitan', tough: 2.8, bite: 1.5, eliteHp: 0.45, tall: 2.8, size: 1.7, kbMul: .15 },
   goodCoat: { ...own, name: 'The Good Coat', like: 'archer', tough: 3.5, bite: 1, eliteHp: 0.5, tall: 2.1, size: 1, spd: [2.6, 3.1] },
 };
@@ -27,4 +27,4 @@ export const MOVES = {
   goodCoat: { wear: { wind: .9, near: 1.7, look: 14 }, takes: .67, down: 5, push: 3.2, touch: 1.15 },
 };
 // How big the coat is on whoever wears it: [across, up, deep]
-export const FITS = { sourGrapes: [.72, .52, .72], strawBoss: [1.12, .98, 1.1], downspout: [1.55, .74, 1.7], strayGate: [1.75, 1.08, 1.1], stack: [2.1, 1.26, 2.1], other: [1.15, 1, 1.15] };
+export const FITS = { sourGrapes: [.72, .52, .72], strawBoss: [1.12, .98, 1.1], downspout: [1.55, .74, 1.7], strayGate: [1.75, 1.08, 1.1], stack: [1.8, 1.2, 1.8], other: [1.15, 1, 1.15] };

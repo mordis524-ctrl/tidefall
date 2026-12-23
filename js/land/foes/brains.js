@@ -4,7 +4,7 @@
 //   tick(f, dt, W)            both browsers, every frame      off[state] when a state ends      signs[x] something besides its state
 //   nudge(f, what, W)         the host: something a hero did to it      last(f, W, died)      breaks = states that a stun ends      firm(f) = no stun shows
 import * as THREE from 'three';
-import { MOVES, FITS } from '../../data/land/redmoonFoes.js';
+import { MOVES, FITS, REDMOON_FOES } from '../../data/land/redmoonFoes.js';
 const rnd = (a, b) => a + Math.random() * (b - a), S = Math.sin, C = Math.cos, at = f => f.e.g.position, aim = (p, T) => Math.atan2(T.x - p.x, T.z - p.z);
 const lane = (f, a, M, W, extra) => { f.long = M.wind; f.face = a.face; f.m = W.marks.add({ shape: 'lane', x: a.x, z: a.z, len: M.len * f.big, width: M.wide * f.big, face: a.face, wind: M.wind, ...extra }); f.hit = f.m; };
 const slot = f => f.e.def.atkCd;                                            // Frenzied elites have a shorter one
@@ -216,8 +216,8 @@ const goodCoat = {
     const u = aim(p, T) + 2.6 + S(W.clock * .4 + f.ph) * .4; W.to(f, p, T.x, T.z, 0, dt); if (d > 6.5) return W.to(f, p, T.x, T.z, e.spd * .8, dt); if (d < 4.5) { p.x += S(u) * e.spd * .7 * dt; p.z += C(u) * e.spd * .7 * dt; return true; } return false;      // nobody left to be of use to: it keeps away from you, and flaps
   },
   on: {
-    wind(f, a, W) { f.long = GC.wear.wind; if (a.on) f.m = W.marks.add({ shape: 'circle', color: '#4a8cff', edge: '#cfe4ff', x: a.on.g.position.x, z: a.on.g.position.z, r: 1.15 * Math.max(1, a.on.def.size || 1), wind: GC.wear.wind, move: () => [a.on.g.position.x, a.on.g.position.z] }); W.sfx('swing'); },
-    worn(f, a, W) { const o = a.on; f.on = o; if (!o) return; o.takes = GC.takes; o.coat = f.e; const r = f.B.root.scale; f.was3 = [r.x, r.y, r.z]; const k = (o.def.size || 1) / (o.type in FITS ? { sourGrapes: .95, strawBoss: 1, downspout: 1.5, strayGate: 1.2, stack: 1.7 }[o.type] : 1); W.fits(f.B.root, [k, k, k], FITS[o.type] || FITS.other); W.sfx('pickup'); W.bits.spray('wisp', o.g.position.x, 1.2, o.g.position.z, 10, ['#6aa8ff', '#cfe4ff'], { speed: 2, up: 2.5, size: .14, life: .8, pull: 1 }); },
+    wind(f, a, W) { f.long = GC.wear.wind; if (a.on) f.m = W.marks.add({ shape: 'circle', color: '#4a8cff', edge: '#cfe4ff', x: a.on.g.position.x, z: a.on.g.position.z, r: Math.min(2.2, 1.15 * Math.max(1, a.on.def.size || 1)), wind: GC.wear.wind, move: () => [a.on.g.position.x, a.on.g.position.z] }); W.sfx('swing'); },
+    worn(f, a, W) { const o = a.on; f.on = o; if (!o) return; o.takes = GC.takes; o.coat = f.e; const r = f.B.root.scale; f.was3 = [r.x, r.y, r.z]; const k = (o.def.size || 1) / (REDMOON_FOES[o.type]?.size || 1); W.fits(f.B.root, [k, k, k], FITS[o.type] || FITS.other); W.sfx('pickup'); W.bits.spray('wisp', o.g.position.x, 1.2, o.g.position.z, 10, ['#6aa8ff', '#cfe4ff'], { speed: 2, up: 2.5, size: .14, life: .8, pull: 1 }); },
     floor(f, a, W) { f.long = GC.down; W.sfx('poof'); const p = at(f); W.bits.spray('dust', p.x, .3, p.z, 5, ['#6a7a9a', '#4a4a6a'], { speed: 2, up: 1, size: .6, life: .6, pull: .8 }); },
   },
   off: { worn(f, W) { undress(f, W); } },
