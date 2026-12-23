@@ -26,6 +26,7 @@ def build():
             near2=lambda a:3 if sin(a)*side>-.1 and cos(a)>-.75 else 1
             boulders(lambda a:edge(a),-1.0,top-.12,30,seed*7+400,(1.0,1.75),near,v=.5,inset=.75)
             boulders(lambda a:tuple(1.08*k for k in edge(a)),-1.0,1.15,30,seed*7+440,(.7,1.35),near2,v=.44,inset=.6)
+            for k,q,v0 in ((.93,26,.44),(.80,18,.4)): boulders(lambda a:tuple(k*w for w in edge(a)),-1.0,top-.3,q,seed*7+470+q,(1.5,2.1),lambda a:3 if near(a)==4 and k>.9 else 2,v=v0,inset=.8)   # no gaps between the front stones
             g=meadow((cx,cz),edge,top,seed)
             for i in range(110): a=i*tau/110; x,z=edge(a); leaves((x*1.0,top-.06,z*1.0),.22,16,'ivy',1500+i+seed*200,.1,.5,(1.2,.8,1.2))
             if name=='right':   # a stone path wandering in from the front to a lamp

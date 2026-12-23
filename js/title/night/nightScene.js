@@ -82,7 +82,7 @@ function compose(renderer, parts) {
   // ---------- the lamp and its beam
   const beam = makeBeam(L.lamp, shared, P.lamp); scene.add(beam.group);
   const glow = (p, s, c, o) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: new THREE.Color(...c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o, toneMapped: false, fog: false })); g.position.set(...p); g.scale.setScalar(s); scene.add(g); return g; };
-  const boatGlow = glow(P.boatLamp, 3.4, [1.5, .82, .32], .8), boatGlow0 = P.boatLamp;
+  const boatGlow = glow(P.boatLamp, 5, [1.7, .86, .28], .8), boatGlow0 = P.boatLamp;
 
   // ---------- the waterfall
   const [fx, fy, fz, ox, oz] = P.fall, foot = [fx + ox * 3.4, fz + oz * 3.4];
@@ -92,7 +92,7 @@ function compose(renderer, parts) {
   scene.add(makeSmoke(P.chimney));
 
   // ---------- small life
-  scene.add(makePetals(L.petals.n, [[-30, 0, -26], [62, 22, 56]], L.petals));
+  scene.add(makePetals(L.petals.n, [[-30, 0, -26], [62, 22, 46]], L.petals));
   const T = P.trees, spot = { right: [T[0][0] - 5, T[0][1], T[0][2]], left: [T[1][0] + 5, T[1][1], T[1][2]], castle: [12, 13, -52] };
   scene.add(makeMotes(L.flies.map(m => ({ ...m, c: spot[m.at] }))));
   const B = L.butterfly, fly = makeButterfly({ size: B.size, glow: B.glow }), trail = makeSparkTrail(B.trailN, B.trail); scene.add(fly.root, trail.points);

@@ -203,7 +203,9 @@ def tiles_cone(r,h,pal,rows,n,flare=.22,bell=.28,seed=0,v=.52,tip=.05,sx=1,sz=1)
 
 def tiles_plane(A,B,C,D,pal,rows,n,seed=0,v=.52,lift=.1):
     """Tiled roof plane: A,B along the eave (left to right seen from outside), D,C along the ridge."""
-    A,B,C,D=[np.array(p,float) for p in (A,B,C,D)]; rng=np.random.default_rng(seed); N=np.cross(B-A,D-A); N/=np.linalg.norm(N)
+    A,B,C,D=[np.array(p,float) for p in (A,B,C,D)]; rng=np.random.default_rng(seed); N=np.cross(B-A,D-A)
+    if N[1]<0: A,B,C,D=B,A,D,C; N=-N      # a roof always looks up
+    N/=np.linalg.norm(N)
     X,Y=np.meshgrid(np.linspace(0,1,n//2+2),np.linspace(0,1,rows+1)); P=lambda x,y:(A*(1-x)+B*x)*(1-y)+(D*(1-x)+C*x)*y
     G=np.array([[P(x,y)-N*.03 for x in X[0]] for y in Y[:,0]]); grid(G,v-.3,pal)
     V=[];F=[];vals=[]

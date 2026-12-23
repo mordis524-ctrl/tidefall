@@ -1,5 +1,5 @@
 // NIGHT TITLE: grass and flowers of the two near meadows. One instanced draw: painted cards that face the camera and sway.
-// Where they stand and how bright the ground is there comes from the bake (title.json "tufts": x, y, z in cm, moonlight, lamplight 0..255).
+// Where they stand and how bright the ground is there comes from the bake (title.json "tufts": x, y, z in cm, moonlight, lamplight 0..255, 1 = hangs over the edge).
 import * as THREE from 'three';
 import { mulberry32 } from '../../core.js';
 import { U } from '../titleArt.js';
@@ -21,16 +21,19 @@ function cards(look) {   // 4 x 2 cells: 4 grass clumps (grey: the ramp gives th
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 export function makeMeadow(look, shared, tufts) {
-  const n = tufts.length / 5, a = new Float32Array(n * 3), b = new Float32Array(n * 4), d = new Float32Array(n * 2), rnd = mulberry32(9);
-  for (let i = 0; i < n; i++) { a.set([tufts[i * 5] / 100, tufts[i * 5 + 1] / 100, tufts[i * 5 + 2] / 100], i * 3); const fl = rnd() < .2; b.set([fl ? 4 + Math.floor(rnd() * 4) : Math.floor(rnd() * 4), fl ? .62 + rnd() * .35 : .55 + rnd() * .6, rnd(), rnd() < .5 ? -1 : 1], i * 4); d.set([tufts[i * 5 + 3] / 255, tufts[i * 5 + 4] / 255], i * 2); }
+  const n = tufts.length / 6, a = new Float32Array(n * 3), b = new Float32Array(n * 4), d = new Float32Array(n * 2), rnd = mulberry32(9);
+  for (let i = 0; i < n; i++) { const x = tufts[i * 6] / 100, z = tufts[i * 6 + 2] / 100, hang = tufts[i * 6 + 5]; a.set([x, tufts[i * 6 + 1] / 100, z], i * 3);
+    const patch = Math.sin(x * .9 + 2) * Math.sin(z * 1.1 + x * .4) + .5 * Math.sin(x * 2.3 - z * 1.7), fl = !hang && rnd() < (patch > .35 ? .34 : .035);   // flowers grow in drifts
+    b.set([fl ? 4 + Math.floor(rnd() * 4) : Math.floor(rnd() * 4), fl ? .62 + rnd() * .35 : .55 + rnd() * .6, rnd(), (rnd() < .5 ? -1 : 1) * (hang ? 2 : 1)], i * 4); d.set([tufts[i * 6 + 3] / 255, tufts[i * 6 + 4] / 255], i * 2); }
   const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv; g.instanceCount = n;
   g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); g.setAttribute('b', new THREE.InstancedBufferAttribute(b, 4)); g.setAttribute('d', new THREE.InstancedBufferAttribute(d, 2));
-  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, time: U.time, map: { value: cards(look) }, lo: { value: col(look.meadow.grassLow) }, hi: { value: col(look.meadow.grassTop) } },
-    vertexShader: `uniform float time;attribute vec3 a;attribute vec4 b;attribute vec2 d;varying vec2 vU;varying float vF,vT;varying vec2 vL;
-      void main(){vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])+vec3(1e-4,0.,0.));float s=b.y;float sw=(sin(time*1.2+a.x*.5+a.z*.35)*.09+sin(time*2.6+b.z*20.)*.03)*uv.y*uv.y;
-        vec3 p=a+r*(position.x*s*b.w+sw*s)+vec3(0.,position.y*s*(.85+.4*b.z)-.05,0.);float k=floor(b.x+.5);vF=step(3.5,k);vU=vec2((mod(k,4.)+uv.x*.98+.01)/4.,(1.-vF+uv.y*.98+.01)/2.);vT=uv.y;vL=d;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-    fragmentShader: `uniform sampler2D map;uniform vec3 lo,hi;varying vec2 vU;varying float vF,vT;varying vec2 vL;
-      void main(){vec4 t=texture2D(map,vU);if(t.a<.5)discard;float l=.35+.75*vL.x;vec3 g=mix(lo,hi,t.r*(.25+.75*vT))*l+vec3(1.,.62,.24)*vL.y*(.25+t.r*.75)*vT*.9;
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, time: U.time, map: { value: cards(look) }, lo: { value: col(look.meadow.grassLow) }, mid: { value: col(look.meadow.grassMid) }, hi: { value: col(look.meadow.grassTop) } },
+    vertexShader: `uniform float time;attribute vec3 a;attribute vec4 b;attribute vec2 d;varying vec2 vU;varying float vF,vT;varying vec2 vL;varying float vH;
+      void main(){vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])+vec3(1e-4,0.,0.));float s=b.y,hang=step(1.5,abs(b.w)),side=sign(b.w);float sw=(sin(time*1.2+a.x*.5+a.z*.35)*.09+sin(time*2.6+b.z*20.)*.03)*uv.y*uv.y;
+        vec3 p=a+r*(position.x*s*side+sw*s)+vec3(0.,position.y*s*(.85+.4*b.z)*(1.-1.75*hang)-.05+.12*hang,0.)+hang*vec3(0.,0.,.10);float k=floor(b.x+.5);vF=step(3.5,k);vU=vec2((mod(k,4.)+uv.x*.98+.01)/4.,(1.-vF+uv.y*.98+.01)/2.);vT=uv.y;vH=hang;vL=d;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    fragmentShader: `uniform sampler2D map;uniform vec3 lo,mid,hi;varying vec2 vU;varying float vF,vT;varying vec2 vL;varying float vH;
+      void main(){vec4 t=texture2D(map,vU);if(t.a<.5||vH>.5&&vT<.30*abs(sin(vU.x*131.)+.5*sin(vU.x*57.)))discard;   // hanging tufts start ragged, not in a straight line
+        float l=.52+.72*vL.x;float k=clamp(t.r*(.35+.75*vT)*1.12,0.,1.);vec3 g=mix(lo,mid,smoothstep(0.,.55,k));g=mix(g,hi,smoothstep(.45,1.,k));g=mix(mid*vec3(.55,.86,.92),g,smoothstep(.02,.42,vT));g=g*l+vec3(1.,.62,.24)*vL.y*(.25+t.r*.75)*vT*.75;
         vec3 f=t.rgb*(.62+.45*vL.x)+t.rgb*vec3(1.,.55,.2)*vL.y*.7;gl_FragColor=vec4(mix(g,f,vF),1.);}` });
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
 }

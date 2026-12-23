@@ -11,7 +11,9 @@ for f in sorted(RAW.glob('*.npz')):
     d=np.load(f); V,F,base,glow,pal,val,cool,warm=[d[k].astype(float) if k!='F' else d[k] for k in ('V','F','base','glow','pal','val','cool','warm')]
     lum=(cool.sum(1)+warm.sum(1)); 
     L=cool*COOL; warm=warm*WARM; w=warm/(1+.28*warm.max(1,keepdims=True))            # lamplight rolls off softly, never a white blot
+    green=np.isin(pal,[kit.PAL.index(k) for k in ('grass','ivy')]); stone=pal==kit.PAL.index('cliff'); mixg=(.62*green+.42*stone)[:,None]; g0=L@np.array([.35,.5,.15]); L=L*(1-mixg)+g0[:,None]*np.array([.93,1.04,1.10])*mixg   # greens stay green and the cliffs keep their rose in blue light
     c=base*(L+w)+base**.6*FLOOR                                                         # the floor keeps the darkest shade a rich violet
+    t=np.clip((kit.fbm(V*np.array([.16,.30,.16])+40,2)-.5)*3.2+.5+.12*(V[:,1]>3),0,1)[:,None]; c=np.where(stone[:,None],c*((1-t)*np.array([.74,1.02,1.10])+t*np.array([1.24,.96,.94])),c)   # cool and rosy patches in the rock
     c=c*1.12; m=c.max(1,keepdims=True); c=np.where(m>.62,c*(.62+(1-.62)*np.tanh((m-.62)/(1-.62)))/np.maximum(m,1e-6),c)
     g=c@np.array([.25,.6,.15]); c=np.clip(g[:,None]+(c-g[:,None])*1.14,0,1)              # a little more color
     s=kit.srgb(c); gl=glow>0
@@ -39,14 +41,17 @@ for f in sorted(RAW.glob('*.npz')):
 # grass and flowers for the near meadows, standing on the baked ground: x, y, z in cm, moonlight and lamplight 0..255
 import shores
 d=np.load(RAW/'shores.npz'); V,F,pal,cool,warm=d['V'],d['F'],d['pal'],d['cool'],d['warm']; rng=np.random.default_rng(5); T=F[pal[F[:,0]]==kit.PAL.index('grass')]; tufts=[]
-for (cx,cz),edge,n in ((shores.RIGHT,shores.edgeR,1500),(shores.LEFT,shores.edgeL,1100)):
+for (cx,cz),edge,n in ((shores.RIGHT,shores.edgeR,1700),(shores.LEFT,shores.edgeL,1300)):
     a,b,c=V[T[:,0]],V[T[:,1]],V[T[:,2]]; m=(a+b+c)/3; N=np.cross(b-a,c-a); ar=np.linalg.norm(N,axis=1)/2; up=N[:,1]/np.maximum(ar*2,1e-9)
-    lx,lz=m[:,0]-cx,m[:,2]-cz; an=np.arctan2(lx,lz); lim=np.array([np.hypot(*edge(q)) for q in an]); ok=(np.hypot(lx,lz)<lim*.985)&(up>.6)&(m[:,2]<43); dist=np.hypot(m[:,0],m[:,2]-46)
+    lx,lz=m[:,0]-cx,m[:,2]-cz; an=np.arctan2(lx,lz); lim=np.array([np.hypot(*edge(q)) for q in an]); ok=(np.hypot(lx,lz)<lim*1.0)&(up>.45)&(m[:,2]<43); dist=np.hypot(m[:,0],m[:,2]-46)
     seen=np.abs(m[:,0])/np.maximum(46-m[:,2],1)<.95; w=ar*ok*seen; w/=w.sum(); i=rng.choice(len(T),n,p=w); r=rng.random((n,2)); f=r.sum(1)>1; r[f]=1-r[f]; P=a[i]+(b[i]-a[i])*r[:,:1]+(c[i]-a[i])*r[:,1:]
     if cx>0:   # keep the stone path clear
         t=np.linspace(0,1,60); path=np.c_[-1.0-4.6*t+np.sin(t*5)+cx,6.6-8.2*t+cz]; near=np.min(np.hypot(P[:,None,0]-path[None,:,0],P[:,None,2]-path[None,:,1]),1); k=near>.62; P=P[k];i=i[k]
     l=np.clip(cool[T[i]].mean(1)@np.array([.3,.5,.2])/1.7,0,1); w=np.clip(warm[T[i]].mean(1).max(1)/2.2,0,1)
-    o=np.argsort(P[:,2]); tufts+=np.c_[np.round(P*100),np.round(l*255),np.round(w*255)].astype(int)[o].ravel().tolist()
+    o=np.argsort(P[:,2]); tufts+=np.c_[np.round(P*100),np.round(l*255),np.round(w*255),np.zeros(len(P))].astype(int)[o].ravel().tolist()
+    # grass that hangs over the edge towards the viewer
+    lip=(np.hypot(lx,lz)>lim*.955)&(m[:,1]>1.6)&(m[:,2]<43)&seen&(((np.array([0,6,46])-m)*N).sum(1)>0); q=np.where(lip)[0]; i=rng.choice(q,1100,p=ar[q]/ar[q].sum()); r=rng.random((1100,2)); f=r.sum(1)>1; r[f]=1-r[f]; P=a[i]+(b[i]-a[i])*r[:,:1]+(c[i]-a[i])*r[:,1:]
+    l=np.clip(cool[T[i]].mean(1)@np.array([.3,.5,.2])/1.7,0,1); w=np.clip(warm[T[i]].mean(1).max(1)/2.2,0,1); o=np.argsort(P[:,1]); tufts+=np.c_[np.round(P*100),np.round(l*255),np.round(w*255),np.ones(1100)].astype(int)[o].ravel().tolist()
 places['tufts']=tufts
 # shore map: how far each spot of sea is from the nearest rock (0 = touching, 255 = 8 m or more)
 X0,X1,Z0,Z1=-64,64,-104,32; W=1024; H=round(W*(Z1-Z0)/(X1-X0)); im=np.zeros((H,W),np.uint8); s=np.array(segs); px=lambda x:(x-X0)/(X1-X0)*W; pz=lambda z:(z-Z0)/(Z1-Z0)*H
