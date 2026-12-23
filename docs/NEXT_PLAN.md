@@ -64,7 +64,11 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Research chat:** docs/DEEP_DIVE.md (ten topics, writes only in docs/research/). Topics 1 to 4 help tonight's build.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
-- **Decided:** the job is massive on purpose. It can run through the night and all of Dec 23, while the owner is at work, so it must never wait on him: a job that needs an answer is skipped and written down.
+- **Decided:** the job is massive on purpose and everything on the list goes in. It can run through the night and all of Dec 23. The owner has plenty of usage (jobs ran for hours on Opus 5.6 high without getting close to the limit), so don't cut or shrink jobs to save it. He checks his phone often and can answer questions or approve things: ask in the chat, keep building something else while waiting.
+- **Order:** only by what needs what, and so that no two helpers edit the same files. Three waves, 4 helpers at once:
+  1. Health bar and Bag (Look 1), the night title screen, zone titles, boss entrances and heavier boss attacks. The two renames go in here.
+  2. Boss health bars, Glimmergut's cave and fight, Vesperlock's fight, ultimates, trees that fade around the hero, open-world enemies already standing there, the new heroes as their models arrive.
+  3. As the research and story chats finish: Lighthouse Crab moves, painted Keep walls and floors, items and affixes, shopkeepers, choices, the start island, then the graphics overhaul zone by zone.
 
 **What is left, for the planning chat to put in order**
 
