@@ -20,7 +20,13 @@ def bell():
 def lock():
     o=lambda cx,cy,rx,ry,n=20,back=False:[(cx+rx*math.sin(i/n*6.2832*(-1 if back else 1)),cy-ry*math.cos(i/n*6.2832)) for i in range(n)]
     return [o(50,-50,50,53),o(50,-50,31,34,20,True)]
+# the I of the Lighthouse Crab is his lighthouse: foot, tower, balcony, lamp room (open), dome. js/boss/nameArt.js lights the lamp
+def tower():
+    m=lambda R:[(31+x,y) for x,y in R]+[(31-x,y) for x,y in reversed(R)]
+    return [m([(30,0),(30,-7),(22,-10),(16,-74),(27,-78),(27,-85),(17,-85),(17,-88)])[::1]+[],m([(17,-88),(17,-106),(20,-106),(18,-113),(10,-121),(3,-124),(2,-134)]),m([(10,-90),(10,-104)])[::-1]]
+NAMES['lighthouseCrab']=(F+'Fraunces_700Bold.ttf','THE LIGHTHOUSE CRAB','swash',7)
 DRAWN={('tollkeeper','O'):(bell,108),('vesperlock','O'):(lock,100)}
+DRAWN['lighthouseCrab','I']=(tower,62)
 def flat(font,ch,steps):
     gs=font.getGlyphSet();n=font.getBestCmap()[ord(ch)];p=DecomposingRecordingPen(gs);gs[n].draw(p);out=[];cur=[]
     q=lambda a,b,c,t:tuple((1-t)**2*a[i]+2*t*(1-t)*b[i]+t*t*c[i] for i in (0,1))

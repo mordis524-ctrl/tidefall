@@ -66,6 +66,7 @@ export const NEW = {
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
   if (P.get('bossTest') === 'vesperlock') NEW.vesperlock = true;
+  if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;

@@ -32,6 +32,7 @@ import { TOWN_KIT } from './kit/townKit.js';
 // TRAVEL: reusable animated zone portal.
 import { PORTAL_KIT } from './kit/portalKit.js';
 import { SHORE_KIT } from './kit/shoreKit.js';   // ISLAND
+import { CRAB_BEACH_KIT } from './kit/crabBeach.js';   // LIGHTHOUSE CRAB: the beach of his test link
 
 const reg = (ctx, piece) => { ctx.boxes.push(...piece.boxes); ctx.circles.push(...piece.circles); };
 
@@ -257,6 +258,7 @@ Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, k
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
 Object.assign(KIT, SHORE_KIT);   // ISLAND: the start island
+Object.assign(KIT, CRAB_BEACH_KIT);   // LIGHTHOUSE CRAB
 for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
 
 // ---------- placing pieces ----------

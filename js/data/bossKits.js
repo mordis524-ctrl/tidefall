@@ -7,7 +7,9 @@ import { NEW } from './newLooks.js';
 import { makeFair } from './bossFair.js';
 import { VESPER_KIT } from './vesperlock.js';
 import { TOLL_KIT } from './tollkeeper.js';
+import { CRAB_KIT } from './lighthouseCrab.js';
 export const BOSS_KITS = {
+  lighthouseCrab: CRAB_KIT,   // js/data/lighthouseCrab.js
   tollkeeper: TOLL_KIT,   // The Tollkeeper has a file of his own: js/data/tollkeeper.js
   vesperlock: VESPER_KIT,   // he has a file of his own: js/data/vesperlock.js
   iceTroll: {

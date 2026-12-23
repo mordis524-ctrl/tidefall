@@ -21,13 +21,13 @@ import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
-const ON = HIS || NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
+const ON = HIS || NEW.bossDoor && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && (!!RUNS[ZONE.run] || ZONE.scenes/* a beach has no door: the Lighthouse Crab */) && typeof document !== 'undefined';
 const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
   door: () => door,
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
-const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
+const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON && !ZONE.scenes ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 if (HIS) { door.his = HIS_DOOR; door.show(true); }
 const who = () => HIS ? 'vesperlock' : ZONE.boss || 'captain';
