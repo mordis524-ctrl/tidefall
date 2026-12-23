@@ -71,6 +71,7 @@ export function createScenes(world) {
       const S = stageFor(e, true); Object.assign(S, { add(o) { o.traverse?.(m => { m.visible = true; m.frustumCulled = false; }); objects.push(o); return o; }, cue() {}, sfx() {}, burst() {}, ring() {}, shake() {}, play() {} });
       const act = FILES[A.act][kind](S); if (kind === 'enter') act.end?.(); else ends.push(() => act.end?.());
     }
+    for (const o of objects) o.traverse?.(m => { m.visible = true; m.frustumCulled = false; });   // an act hides what comes later: here all of it is drawn
     return { objects, done() { for (const f of ends) f(); for (const o of objects) { o.parent?.remove(o); if (!o.userData.borrowed) o.traverse?.(m => { m.geometry?.dispose?.(); for (const w of [].concat(m.material || [])) w.dispose?.(); }); } e.g.visible = true; } };
   }
 

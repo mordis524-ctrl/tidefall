@@ -14,6 +14,15 @@ const tube = (pts, r, shape = null, seg = 22) => {
 };
 const knuckly = u => 1.12 - .42 * u + .2 * Math.exp(-(((u - .36) / .07) ** 2)) + .17 * Math.exp(-(((u - .66) / .06) ** 2));   // two joints, thinner to the tip
 
+// All parts of one paint in one piece, so that a thing made of forty parts costs a handful of draw calls. keep = parts that move on their own
+function fuse(g, keep = []) {
+  g.updateMatrixWorld(true); const back = g.matrixWorld.clone().invert(), sets = new Map(), M = new THREE.Matrix4();
+  g.traverse(o => { if (!o.isMesh || keep.includes(o)) return; const m = o.material, k = m.side === THREE.BackSide ? 'ink' : m.uuid; if (!sets.has(k)) sets.set(k, { m, geo: [], shadow: o.castShadow }); const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(M.multiplyMatrices(back, o.matrixWorld)); sets.get(k).geo.push(q); });
+  for (const o of [...g.children]) if (!keep.includes(o)) g.remove(o);
+  for (const { m, geo, shadow } of sets.values()) { const out = new THREE.BufferGeometry(); for (const n of ['position', 'normal']) { const all = new Float32Array(geo.reduce((a, q) => a + q.attributes[n].array.length, 0)); let i = 0; for (const q of geo) { all.set(q.attributes[n].array, i); i += q.attributes[n].array.length; } out.setAttribute(n, new THREE.BufferAttribute(all, 3)); } const o = new THREE.Mesh(out, m); o.castShadow = shadow; g.add(o); }
+  return g;
+}
+
 // A giant drowned hand over the edge of a wall. .grip (0..1) = how hard the fingers hold on
 export function grippingHand(S, skin = '#3a9a98', dark = '#164a58') {
   const g = new THREE.Group(), M = toon(skin), D = toon(dark), nail = toon('#cfe0a8'), fingers = [];
@@ -28,6 +37,7 @@ export function grippingHand(S, skin = '#3a9a98', dark = '#164a58') {
   const cuff = lined(g, new THREE.TorusGeometry(.5, .16, 9, 20), toon('#e9b94e', { emissive: '#4a2c06' }), 1.05); cuff.position.set(0, .16, -1.05); cuff.scale.set(1.15, .78, 1.4);
   const sleeve = lined(g, new THREE.CylinderGeometry(.6, .85, 1.7, 14).rotateX(Math.PI / 2 - .75), toon('#c22a26'), 1.05); sleeve.position.set(0, -.42, -1.75);
   // sea water still on it
+  fingers.forEach(f => fuse(f)); fuse(g, fingers);
   for (const [x, y, z, s] of [[-.32, .47, -.45, .07], [.2, .5, -.62, .09], [.42, .42, -.3, .06], [-.1, .42, -.2, .05]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), new THREE.MeshBasicMaterial({ color: '#dffdf4' })); b.scale.y = .5; b.position.set(x, y, z); g.add(b); }
   S.add(g); return { g, set grip(k) { fingers.forEach((f, i) => { f.rotation.x = .75 * (1 - k) * -(1 + i * .12); f.rotation.z = (i - 1.5) * .05; }); } };
 }
@@ -110,6 +120,23 @@ export function trollPieces() {
   for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .26; lined(fist, tube([[x, .28, .1], [x, .3, .42], [x, .04, .58], [x, -.2, .44], [x, -.18, .26]], .15), skin); const k = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), snow); k.scale.set(1.3, .5, 1); k.position.set(x, .42, .34); fist.add(k); }
   lined(fist, tube([[-.5, .02, .2], [-.46, -.2, .5], [-.14, -.28, .64], [.08, -.26, .62]], .15), skin); const nl = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), nail); nl.position.set(.12, -.24, .72); fist.add(nl);
   const stump = lined(fist, new THREE.CylinderGeometry(.36, .3, .5, 12), skin, 1.07); stump.rotation.x = Math.PI / 2; stump.position.z = -.5; const cut = new THREE.Mesh(new THREE.CircleGeometry(.3, 12), new THREE.MeshBasicMaterial({ color: '#c9f0ff', side: THREE.DoubleSide })); cut.position.z = -.77; fist.add(cut);
-  return { tusk, nose, fist };
+  return { tusk: fuse(tusk), nose: fuse(nose), fist: fuse(fist) };
+}
+// What is left of the Forge Tyrant: his crown of candle towers and his furnace mouth (.heat 0..1 = the ember in it)
+export function tyrantPieces() {
+  const clay = toon('#e2502c', { emissive: '#4a100a', fog: false }), gold = toon('#ffb13c', { emissive: '#5c2c04', fog: false }), iron = toon('#6b5268', { emissive: '#1c1020', fog: false }), dark = toon('#3c2b40', { emissive: '#120a16', fog: false }), bone = toon('#ffd98e', { emissive: '#5a3208', fog: false }), black = new THREE.MeshBasicMaterial({ color: '#0d070c' });
+  const crown = new THREE.Group(), band = lined(crown, new THREE.CylinderGeometry(.95, .86, .34, 20), clay, 1.06); band.position.y = .17; for (const y of [.03, .33]) { const r = lined(crown, new THREE.TorusGeometry(.92 + y * .1, .065, 8, 26).rotateX(Math.PI / 2), gold, 1.02); r.position.y = y; }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, h = i % 2 ? .52 : .72, t = lined(crown, new THREE.CylinderGeometry(.16, .2, h, 10), clay, 1.13); t.position.set(Math.sin(a) * .76, .36 + h / 2, Math.cos(a) * .76); const c = lined(crown, new THREE.CylinderGeometry(.235, .19, .15, 10), gold, 1.12); c.position.set(Math.sin(a) * .76, .4 + h, Math.cos(a) * .76); const w = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .2, 6), black); w.position.set(Math.sin(a) * .76, .56 + h, Math.cos(a) * .76); w.rotation.z = .3 * (i % 3 - 1); crown.add(w); }
+  const maw = new THREE.Group(), glow = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1), new THREE.ShaderMaterial({ toneMapped: false, uniforms: { heat: { value: 1 }, t: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec2 p; uniform float heat,t; ${NOISE} void main(){ float d=length(p*vec2(1.25,1.7)+vec2(0.,.12)), c=n(p*vec2(9.,6.)+3.)*.6+n(p*21.)*.4, q=heat*(1.15+.12*sin(t*9.))-d*1.5-abs(c-.5)*1.1; vec3 k=mix(vec3(.022,.008,.02),vec3(.36,.03,.015),smoothstep(-.35,.1,q)); k=mix(k,vec3(1.05,.3,.03),smoothstep(.08,.4,q)); k=mix(k,vec3(1.25,.85,.3),smoothstep(.5,.85,q)); gl_FragColor=vec4(k,1.);
+      #include <colorspace_fragment>
+    }` })); glow.position.z = .1; maw.add(glow);
+  const o = [[-1.05, .3], [-.8, .56], [0, .66], [.8, .56], [1.05, .3], [1.05, -.3], [.8, -.54], [0, -.62], [-.8, -.54], [-1.05, -.3]].map(([x, y]) => new THREE.Vector3(x, y, .12)), c = new THREE.CatmullRomCurve3(o, true), ringOf = r => new THREE.TubeGeometry(c, 60, r, 9, true), rimG = ringOf(.17); rimG.userData.fat = ringOf(.205); lined(maw, rimG, iron);
+  const inG = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(o.map(v => new THREE.Vector3(v.x * .88, v.y * .82, .24)), true), 60, .05, 7, true); inG.userData.fat = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(o.map(v => new THREE.Vector3(v.x * .88, v.y * .82, .24)), true), 60, .072, 7, true); lined(maw, inG, gold);
+  const back = lined(maw, new THREE.SphereGeometry(1.05, 18, 12), dark, 1.04); back.scale.set(1.08, .66, .5); back.position.z = -.42;
+  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .3, up = lined(maw, new THREE.ConeGeometry(.125, .42, 7).rotateX(Math.PI), bone, 1.16); up.position.set(x, .36 - Math.abs(x) * .1, .2); if (i < 5) { const lo = lined(maw, new THREE.ConeGeometry(.12, .36, 7), bone, 1.16); lo.position.set(x + .15, -.36 + Math.abs(x + .15) * .1, .2); } }
+  for (const a of [.5, 1.57, 2.64, 3.7, 4.71, 5.7]) { const b = lined(maw, new THREE.SphereGeometry(.075, 9, 7), gold, 1.25); b.position.set(Math.cos(a) * 1.02, Math.sin(a) * .62, .29); }
+  fuse(crown); fuse(maw, [glow]);
+  return { crown, maw, set heat(v) { glow.material.uniforms.heat.value = v; }, tick(t) { glow.material.uniforms.t.value = t; } };
 }
 export { toon, ink, lined, tube };
