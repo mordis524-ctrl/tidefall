@@ -43,6 +43,7 @@ import {petState} from './pets/eggs.js';
 import {migrateStones} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
 import {migrateLooks} from './looks/heroLooks.js';
+import {storyState} from './story/facts.js';   // STORY
 import {xpToNext,scalingState} from './scaling.js';   // SCALING: XP curve + hero.scaling (tier, bosses beaten per zone)
 function fillDefaults(h, bosses = []) {
   const d = {
@@ -62,8 +63,7 @@ function fillDefaults(h, bosses = []) {
   // DOORS: the lamps in Bellwake Vale unlock dungeons per hero. Heroes from before the lamps (no doorLights yet) keep
   // what the old rule had opened for them: beating any boss opened the Ice Caverns and the Ember Depths.
   h.doorLights??=h.bossKills>0?{iceCaverns:true,emberDepths:true}:{};
-  if(!h.vale||typeof h.vale!=='object')h.vale={};   // Bellwake: answers this hero gave (else: 'inn' or 'road', js/bellwake/story.js)
-  if(!h.story||typeof h.story!=='object')h.story={};   // what this hero has seen and settled (seen: rare events, thief: js/strange/)
+  storyState(h);   // STORY: what this hero answered, saw and heard (js/story/facts.js)
   h.currency??={};
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
   h.overflow??=[];
