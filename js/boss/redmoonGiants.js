@@ -1,7 +1,7 @@
 // WHO STANDS WHERE: brings the Redmoon giants into an open land, takes them out again, and pays for a win. Made in the pattern of
 // js/boss/valeGiants.js, so any land that has its env can host them:
-//   const giants = redmoonGiants(env);          env = what js/game/start.js hands to createVale / createLand, plus canStand(x, z), and if you have it haven(x, z)
-//                                               and kill: killEnemy (js/game/combat.js), which pays the experience
+//   const giants = redmoonGiants(env);          env = what js/game/start.js hands to createVale / createLand. Optional: haven(x, z) = true where
+//                                               no giant may follow, canStand(x, z), kill(e) (pays experience) if the land has its own
 //   giants.update(dt)                            once per frame, after the hero moved
 //   zoom = giants.frameScale(zoom)               the camera steps back near a giant (a factor, like G.vale.frameScale) · giants.lookout() = metres to look further north
 //   giants.reset()                               when the hero dies or travels · giants.act('rematch:<id>') calls a beaten one back
@@ -9,13 +9,15 @@
 import * as T from 'three';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { redmoonGiants as LIST, giantRewards, GIANT_MODELS } from '../data/land/redmoonGiants.js';
+import { collide, walkable } from '../world.js';
 import { giveStone } from '../stones/stoneRules.js';
 import { stoneName } from '../data/tidestones.js';
 import { bareFoe, pick } from './giantKit.js';
 import { createLonglegs } from './longlegsArch.js';
 import { createVinegar } from './oldVinegar.js';
+import { createShepherd } from './shepherd.js';
 
-const BRAINS = { longlegs: createLonglegs, vinegar: createVinegar };
+const BRAINS = { longlegs: createLonglegs, vinegar: createVinegar, shepherd: createShepherd };
 for (const [k, m] of Object.entries(GIANT_MODELS)) MODELS['giant_' + k] ??= { url: m.url, height: m.height, alias: {} };
 const infos = {}, infoOf = async k => infos[k] ??= await (await fetch(GIANT_MODELS[k].info)).json();
 
@@ -24,7 +26,8 @@ function nameTag(spec) {
   c.font = 'bold 36px Georgia'; c.textAlign = 'center'; c.fillStyle = '#ffdf9c'; c.fillText('Lv ' + spec.level + '  ·  ' + spec.name, 256, 44, 478);
   const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false, depthWrite: false, toneMapped: false, transparent: true })); s.scale.set(6, .75, 1); s.position.y = spec.tag; s.renderOrder = 14; return s;
 }
-export function redmoonGiants(env, { only = null, at = null } = {}) {
+export function redmoonGiants(land, { only = null, at = null } = {}) {
+  const env = { canStand: (x, z) => { const p = { x, z }; collide(p, .45); return Math.abs(p.x - x) < 1e-3 && Math.abs(p.z - z) < 1e-3 && walkable(x, z); }, kill: e => import('../game/index.js').then(m => m.killEnemy(e)), ...land };
   const live = new Map(), called = new Set(), remains = []; const specs = LIST.filter(s => BRAINS[s.model] && (!only || only.includes(s.id))).map(s => at ? { ...s, at } : s);
   const wins = s => env.hero()?.worldBosses?.[s.id] || 0, dist = s => Math.hypot(env.player.position.x - s.at[0], env.player.position.z - s.at[1]);
   function make(spec) {
