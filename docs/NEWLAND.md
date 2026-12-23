@@ -2,7 +2,7 @@
 
 Branch `claude/new-land`. Nothing here is live: it is played from a test link until the owner says yes.
 The owner's go: Dec 23 2026, 12:36 am, on Opus 5.6 high, up to 6 helpers, up to 200 Meshy credits (Blender first), up to 10,000 ElevenLabs credits.
-**A new chat picking this up:** read this page, then carry on with the first job that isn't done.
+**A new chat picking this up:** read `docs/ONE_WORLD.md` on `main` first (the shared page of all chats: check it about once an hour and before every merge), then this page, then carry on with "Next, in this order".
 
 ## What he asked for
 - A world that plays at the scale of a massive multiplayer game, for 1 to 4 players. Large lands with high and low places, lots to find, world bosses of many strengths, some you should run from.
@@ -70,7 +70,7 @@ Four strengths. A level shows over each one, and the land itself warns you first
 | **The Shepherd of No Sheep** | 40 | Redmoon Moor | Nine meters of quiet in a felt coat, with a lantern crook and hundreds of small bells on empty collars. The flock can't be seen, only heard, and the grass bends where it runs. Run from him at first |
 | **What the Bay Is For** | none shown | Out past the boats | Nobody fights it yet. A light under the water as wide as the harbor that turns when you stand on the breakwater too long |
 
-## Status (Dec 23, 8 am)
+## Status (Dec 23, 8:40 am)
 Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is on this branch unless it says otherwise.
 | # | Job | State | Score | Where |
 |---|---|---|---|---|
@@ -92,20 +92,25 @@ Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is
 | 16 | Stone bag, more weapons, stones and words | not started | | plan first, the build chat owns the Bag |
 
 ## Next, in this order
-1. **The owner plays the city** and says what he likes. Listen to the voices with him.
-2. **Lighter people.** Each person is 23,000 to 33,000 triangles, so a full square reaches 1.5 million. Make a light far version, or lower `near` in js/land/people.js (45 now). This matters most for a smooth game. Nobody has tried the land on a real graphics card yet.
-3. **Finish the places for main quests 3 to 7** (land/palace). The blackboard sentence in the Late Room is "The one thing you must always remember is" (no period): it replaces `SENTENCE` in room_paint.py.
-4. The dungeon's last nodes that wait for code (list in checkroom-models-status.md), and playing it once from start to end, with the Head Porter's phases 2 and 3.
-5. The rest of the tower.
-6. Pet battles, steps 1 and 2 only: the rules, then one field, four pets, one handler. He plays it before more is built.
-7. Candlewhile.
+1. **The owner plays the city.** GitHub Pages only shows `main`, so he needs a way in: ask him whether the land may go to `main` behind its test link (`?play&zone=redmoon`), nothing in the normal game leads there. After his yes, in small pieces, in the order on the ONE_WORLD board: (a) quests and talk window, (b) favors, (c) lift and rooms, (d) the land and its bosses, (e) dungeon and tower, (f) voices.
+2. **One World, the new land's points:** 3 market stalls open the shop window of js/smith/; 4 Fair Chance and the door sign get Glass Tide buttons; 7 a bar skin each for the Longlegs Arch, Old Vinegar, the Shepherd and the Hitch (js/data/bossBars.js); 8 favors (C and V) in dungeons and co-op.
+3. **Lighter people.** Each person is 23,000 to 33,000 triangles, so a full square reaches 1.5 million. Make a light far version, or lower `near` in js/land/people.js (45 now). This matters most for a smooth game. Nobody has tried the land on a real graphics card yet.
+4. **Play the main story with the real mouse from start to end.** Main quest 1 was played to step `knife`. Use tools/dev/walk.mjs and tools/dev/quests. Two click bugs were fixed on Dec 23 at 8:30 am. Never seen running: the end of main quest 7 (the Hitch comes undone), the sunrise at `when.boats.dawn`, the dungeon's own story `redmoon.justForNow`.
+5. **The places for main quests 3 to 7** (land/palace). The blackboard sentence in the Late Room is "The one thing you must always remember is" (no period): it replaces `SENTENCE` in room_paint.py.
+6. **Pet battles**, steps 1 and 2 only (docs/design/pet-battles.md): the rules, then one field, four pets, one handler. He plays it before more is built.
+7. The dungeon's last nodes that wait for code (list in checkroom-models-status.md).
+8. The tower's floors 6, 3, 7 and 9 (tower-status.md), 6 first.
+9. Candlewhile.
 
 ## Known gaps
+- From the build chat: the moor repeats one purple flower, the aqueduct path is plain.
+- Tower: floor 12 froze once when loaded a second time in one visit, cause unknown.
+- A warning at load: `THREE.Material: parameter 'color' has value of undefined`, source not found.
 - Favors: Good Evening, Lights On, Not Tonight and The Haul cost the most to draw. Measure on a real graphics card first. Not tried: Glass Tide look, V with two favors, boss fights. A journal link to `G.favors.openPage()` is missing. Test scripts: tools/dev/favors.
 - The owner, Dec 23, 7:51 am: the sea is the beginning area, not the whole story. New lands and systems shouldn't all be about the tide.
 - Co-op in this land: written for it, never tested. `tools/coop/rules.mjs` needs the full `playwright` package.
 - The snail that retires to you after the Derby was not seen on screen.
-- Merry Copperluck is "he" in the Redmoon texts, but the town's gambling shop (js/data/smith.js, FOLK) shows a woman. Ask the owner.
+- Merry Copperluck is a woman, in every land (decided Dec 23).
 - Bell Court has some empty corners, the gorge cliffs look a little like paving, the east rim is plain between lanterns.
 - Story questions for the owner are in the private notes page (link in the owner's chat), never in this repo.
 
