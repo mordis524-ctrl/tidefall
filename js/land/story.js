@@ -6,6 +6,7 @@ import {createPeople,posed} from './people.js';
 import {createDuels} from './duels.js';
 import {createFilm} from './film.js';
 import {createQuests} from '../quests/world.js';
+import {addLeaves} from '../games/chance.js';
 import {know} from '../story/facts.js';
 import {fighting} from '../bellwake/calm.js';
 import {menuOpen} from '../menus.js';
@@ -39,7 +40,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
       fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
-      give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);hero.gold=st.gold;hero.lvl=st.lvl;},
+      give(r){if(r.gold)env.gold(r.gold);if(r.xp)env.game.xp(r.xp);if(r.xp&&hero.fairChance?.met)addLeaves(hero,60);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
       pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;env.save();}},
