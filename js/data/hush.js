@@ -22,28 +22,29 @@ export const HUSH_KIT = {
   name: 'The Hush',
   colors: { danger: [.05, .05, .22], edge: [.75, 1.25, 1.5], safe: [1.45, 1.1, .35] },
   phases: { at: [.66, .33], banners: ['', 'Her mask is breaking', 'Nothing holds the light back now'] },
-  speed: [1, 1.1, 1.22], cooldownScale: [1, .88, .76], pause: [.75, .62, .5], rest: [1.55, 1.4, 1.25],
-  firstUse: { Q: 2.2, W: 11, E: 5.5 },
+  speed: [1.08, 1.2, 1.32], cooldownScale: [1, .88, .76], pause: [.6, .48, .38], rest: [1.4, 1.25, 1.1],
+  firstUse: { Q: 1.6, W: 9, E: 4.5 },
   arena: { x: 0, z: 0, half: 15.6 },
   // the plain chain: a flat cut, a full turn, and one straight down. windup / again: seconds of warning
-  melee: { reach: 3.5, damage: 16, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
-    third: { windup: .75, damage: 28, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
+  melee: { reach: 3.5, damage: 31, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
+    third: { windup: .75, damage: 52, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
   strings: [
-    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [[], []], E: [['melee', 'melee3'], ['melee']] },
-    { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], []], E: [['Q'], ['melee', 'melee', 'melee3']], W: [[], ['melee']] },
+    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
+    { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [['Q'], ['Q', 'melee3']], W: [[], ['melee']] },
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
   ],
   // Q: she draws the blade back, and then she is on the other side of you and the cut is through the whole room
-  Q: { name: 'Clean Cut', cooldown: 7, range: 13, windup: 1.12, again: .95, lengthM: 27, widthM: 2.2, damage: 46, past: 5.2, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 3, seconds: 5, slow: .32 },
+  Q: { name: 'Clean Cut', cooldown: 5, range: 13, windup: 1.05, again: .85, lengthM: 27, widthM: 2.5, damage: 76, past: 5.2, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 3, seconds: 5, slow: .32 },
     look: { warn: 'hushTelegraph', cut: 'hushCut', frost: 'hushFrost' } },
   // W: she is gone, and only the prints in the frost show where she walks. Where the two prints stop side by side, she strikes all around her
-  W: { name: 'Footsteps', cooldown: 20, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1.05, radiusM: 4.5, damage: 58 }, near: 2.9, tired: 1.5,
+  W: { name: 'Footsteps', cooldown: 16, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1, radiusM: 5, damage: 76 }, near: 2.9, tired: 1.5,
     look: { puff: 'hushPuff', warn: 'hushTelegraph', ring: 'hushReap' } },
   // E: ice feathers rise off her, hang in the air and fall in a pattern. What stands near her afterward shines: roll through it and it flies back into her mask
-  E: { name: 'Falling Feathers', cooldown: 12, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.75, every: [.26, .23, .20], shownEvery: .09, radiusM: 1.6, damage: 42, stand: 6.5, chill: { seconds: 2, slow: .35 },
+  E: { name: 'Falling Feathers', cooldown: 8.5, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.75, every: [.22, .18, .15], shownEvery: .09, again: { fromPhase: 2, at: 1.5, count: [0, 5, 6], first: 1.25 }, radiusM: 1.95, damage: 72, stand: 6.5, chill: { seconds: 2, slow: .35 },
     kick: { near: 8.5, reachM: 1.15, flight: .30, stun: 3 }, look: { warn: 'hushMark', land: 'hushShatter', mask: 'hushMaskHit' } },
+  // again = from phase 2 on she sends a few more after you, aimed at where you are by then
   // R: a hand before the mask, and there is no sound left. Three cuts as wide as the room. blows = the times of the clip `silence`: change both
-  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 38, blows: [2.6, 3.65, 4.7], warn: 1.4, widthM: 3.7, lengthM: 34, damage: 74, crossFromPhase: 3, quiet: .75, tiredSeconds: 3.2,
+  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 32, blows: [2.6, 3.65, 4.7], warn: 1.25, widthM: 4, lengthM: 34, damage: 88, crossFromPhase: 2, quiet: .75, tiredSeconds: 3.2,
     look: { warn: 'hushTelegraph', cut: 'hushGreat', mood: 'arenaTint' } },
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
   dizzy: 'bossDizzy',

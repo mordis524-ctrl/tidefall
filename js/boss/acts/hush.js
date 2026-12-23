@@ -91,7 +91,7 @@ export function die(S) {
       const cry = t < 1.55 ? .62 + .3 * Math.sin(t * 17) * sat(t * 2) : t < 2.5 ? 1 : 1 - .96 * smooth((t - 2.7) / 1.6);
       skin.force({ lit: cry, open: t < 1.55 ? .60 + .3 * smooth(t / 1.5) : .97, bare: t > 3.12, vein: t < 2.5 ? 1 : 1 - smooth((t - 2.6) / 1.2), wide: t < 1.55 ? .06 + .08 * Math.abs(Math.sin(t * 9)) : .14 + .30 * smooth((t - 1.6) / .5), ice: smooth((t - 3.2) / 1.7), edge: 1 });
       for (const m of mantle) m.visible = m.visible && t < 1.6;
-      for (const [i, m] of H.entries()) { m.visible = halvesDown; if (!halvesDown) continue; const u = t - 3.12, side = i ? -1 : 1, [x, z] = at(1.0 * sat(u / .8) + side * (.20 + .24 * sat(u / .45)), .75 + 1.7 * (1 - (1 - sat(u / .8)) ** 2)), y = Math.max(.20, 2.4 + .6 * u - 9 * u * u); m.position.set(S.at.x + x, S.y0 + y, S.at.z + z); m.rotation.set(-1.18 * sat(u / .42), 0, side * -.25 * sat(u / .42)); m.rotation.order = 'YXZ'; m.rotation.y = yaw + side * (.35 + .4 * sat(u / .45)); m.scale.setScalar(.80); }
+      for (const [i, m] of H.entries()) { m.visible = halvesDown; if (!halvesDown) continue; const u = t - 3.12, side = i ? -1 : 1, [x, z] = at(.62 * sat(u / .8) + side * (.20 + .24 * sat(u / .45)), .75 + 1.35 * (1 - (1 - sat(u / .8)) ** 2)), y = Math.max(.20, 2.4 + .6 * u - 9 * u * u); m.position.set(S.at.x + x, S.y0 + y, S.at.z + z); m.rotation.set(-1.18 * sat(u / .42), 0, side * -.25 * sat(u / .42)); m.rotation.order = 'YXZ'; m.rotation.y = yaw + side * (.35 + .4 * sat(u / .45)); m.scale.setScalar(.80); }
     },
     end() { skin.force(null); e.g.visible = false; e.lift = 0; },
   };

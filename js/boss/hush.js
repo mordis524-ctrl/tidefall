@@ -64,9 +64,9 @@ export function createHush(env) {
     print(x, z, ang, side) { props.print(x, z, ang, side); sfx('hushStep'); },
     // both feet side by side, then she is there again, low, and the blade goes round
     reap(x, z, ang, lvl) { const w = K.W.strike; props.print(x, z, ang, 1); props.print(x, z, ang, -1); sfx('hushStep'); looks.warnCircle(K.W.look.warn, x, z, w.radiusM, w.windup, lvl); rounds.push({ x, z, ang, t: w.windup, there: false, lvl }); sfx('hushTick'); },
-    feathers(list, lvl) {
-      const f = K.E, y = headAt().y - 1.2; props.throwMantle(f.first + list.length * f.every[(lvl || 1) - 1]); sfx('hushFeathers'); kicked = false;
-      list.forEach(([x, z, land], i) => { spot.set(boss.g.position.x, y, boss.g.position.z); props.feather(i, x, z, spot, f.hang, land); plumes.push({ i, x, z, land, t: 0, lvl, down: false, mark: i * f.shownEvery + .25 }); });
+    feathers(list, lvl, base = 0) {
+      const f = K.E, y = headAt().y - 1.2; if (!base) props.throwMantle(f.first + list.length * f.every[(lvl || 1) - 1]); sfx('hushFeathers'); kicked = false;
+      list.forEach(([x, z, land], i) => { spot.set(boss.g.position.x, y, boss.g.position.z); props.feather(base + i, x, z, spot, base ? .7 : f.hang, land); plumes.push({ i: base + i, x, z, land, t: 0, lvl, down: false, mark: base ? .05 : i * f.shownEvery + .25 }); });
     },
     // her own feather, back into her mask
     kick(i) {
@@ -119,7 +119,7 @@ export function createHush(env) {
     } else if (kind === 'W') {
       share('cue', 'W', K.W.windup); share('vanish'); e.act = { kind, t: 0, stage: 'go', round: 1, step: 0, side: 1, way: rand(0, 1) < .5 ? 1 : -1 }; e.cds.W = cd(K.W.cooldown);
     } else if (kind === 'E') {
-      const f = K.E, n = f.count[ph()], every = f.every[ph()], list = pattern(p, n).map(([a, b], i) => [a, b, r2(f.first + i * every)]); share('cue', 'E', f.windup); warnSoon(f.windup); e.act = { kind, t: 0, windup: f.windup, list, end: f.windup + 1 }; e.face = ang; e.cds.E = cd(f.cooldown);
+      const f = K.E, n = f.count[ph()], every = f.every[ph()], list = pattern(p, n).map(([a, b], i) => [a, b, r2(f.first + i * every)]); share('cue', 'E', f.windup); warnSoon(f.windup); e.act = { kind, t: 0, windup: f.windup, list, end: f.windup + (lvl >= f.again.fromPhase ? f.again.at + .15 : 1) }; e.face = ang; e.cds.E = cd(f.cooldown);
     } else if (kind === 'R') { pendingR = false; share('cue', 'R', K.R.blows[0]); share('silence'); e.act = { kind, t: 0, i: 0, end: K.R.blows[2] + .55 }; e.face = ang; e.cds.R = K.R.cooldown; }
   }
   const warnSoon = s => skin.wake(s, .8);
@@ -132,7 +132,9 @@ export function createHush(env) {
       if (a.t >= a.windup && !a.over) { a.over = true; p.x = a.bx; p.z = a.bz; if (!S.busy) share('expose', a.end - a.windup); }
       if (a.t >= a.end) finish(e); return false;
     }
-    if (a.kind === 'E') { if (a.t >= a.windup && !a.up) { a.up = true; share('feathers', a.list, e.phase); } if (a.t >= a.end) finish(e); return false; }
+    if (a.kind === 'E') { if (a.t >= a.windup && !a.up) { a.up = true; share('feathers', a.list, e.phase); }
+      const g = K.E.again; if (e.phase >= g.fromPhase && !a.more && a.t >= a.windup + g.at) { a.more = true; const n = g.count[ph()], q = prey(), a0 = rand(0, 6.283); share('feathers', Array.from({ length: n }, (_, i) => { const w = a0 + i / (n - 1) * 6.283, r = i === n - 1 ? 0 : 2.7; return [...inside(q.x + Math.sin(w) * r, q.z + Math.cos(w) * r, 1).map(r2), r2(g.first + (i === n - 1 ? .35 : i * .05))]; }), e.phase, 12); }
+      if (a.t >= a.end) finish(e); return false; }
     if (a.kind === 'W') {
       const w = K.W, q = prey();
       if (a.stage === 'go') { if (a.t >= w.windup) { a.stage = 'walk'; a.t = 0; a.next = .12; a.head = Math.atan2(q.x - p.x, q.z - p.z); a.need = w.seconds[ph()] * (a.round > 1 ? .55 : 1); } return false; }

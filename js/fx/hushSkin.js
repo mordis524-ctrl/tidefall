@@ -14,7 +14,7 @@ const HEAD = 'uniform sampler2D hushMap; uniform float hushOpen,hushLit,hushVein
 // a cold light along her edge, so black ice stands out on any floor; frost that climbs when she dies
 const ENDS = `
     float hf=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6); outgoingLight+=hushRim*hf*(.55+.35*hushVein)*hushEdge;
-    if(hushIce>0.){ float e=1.42-hushIce*1.5, sn=smoothstep(e,e+.10,1.-SNOW), l=clamp(.30+.42*normal.y+.18*normal.x+.75*dot(diffuseColor.rgb,vec3(.3,.5,.2)),0.,1.); outgoingLight=mix(outgoingLight,mix(mix(vec3(.10,.15,.42),vec3(.42,.62,.94),smoothstep(0.,.55,l)),vec3(.90,.97,1.),smoothstep(.45,1.,l))*.86,sn); }
+    if(hushIce>0.){ float e=1.42-hushIce*1.5, sn=smoothstep(e,e+.10,1.-SNOW), l=clamp(.30+.42*normal.y+.18*normal.x+.75*dot(diffuseColor.rgb,vec3(.3,.5,.2)),0.,1.); outgoingLight=mix(outgoingLight,mix(mix(vec3(.07,.10,.36),vec3(.30,.48,.86),smoothstep(0.,.58,l)),vec3(.84,.94,1.),smoothstep(.52,1.05,l))*.86,sn); }
     #include <opaque_fragment>`;
 // lamps and dark corners: white fur never burns out, black ice never drowns
 const PRESS = 'float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+.30*(1.-exp(-(pk-.62)*1.5)))/pk;';

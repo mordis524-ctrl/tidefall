@@ -20,7 +20,7 @@ let plumeMap = null;
 function paintPlume() {
   if (plumeMap) return plumeMap; const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'), r = rnd(77), B = LOOK.black; g.lineCap = 'round';
   const q = g.createLinearGradient(0, 0, 0, 512); for (const [k, v] of [[0, B.root], [.22, '#2b3aa6'], [.52, B.mid], [.76, '#79c0f4'], [.92, B.tip], [1, '#f4fdff']]) q.addColorStop(k, v); g.fillStyle = q; g.fillRect(0, 0, 256, 512);      // top of the picture = quill
-  for (const s of [-1, 1]) for (let i = 0; i < 46; i++) { const y = -30 + i * 12 + r() * 6, L = 118, d = 62 + r() * 24; g.strokeStyle = i % 5 === 0 ? 'rgba(18,20,84,.75)' : i % 2 ? 'rgba(206,240,255,.55)' : 'rgba(58,96,214,.6)'; g.lineWidth = i % 5 === 0 ? 5 : 2 + r() * 4; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + s * L * .5, y + d * .3, 128 + s * L, y + d); g.stroke(); }
+  for (const s of [-1, 1]) for (let i = 0; i < 120; i++) { const y = -120 + i * 5.2 + r() * 5, L = 122, d = 118 + r() * 34; g.strokeStyle = i % 9 === 0 ? 'rgba(16,18,80,.7)' : i % 2 ? 'rgba(206,240,255,.42)' : 'rgba(58,96,214,.5)'; g.lineWidth = i % 9 === 0 ? 4 : 1 + r() * 2.6; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + s * L * .62, y + d * .28, 128 + s * L, y + d); g.stroke(); }
   for (const s of [0, 1]) { const e = g.createLinearGradient(s ? 256 : 0, 0, s ? 226 : 30, 0); e.addColorStop(0, 'rgba(228,248,255,.85)'); e.addColorStop(1, 'rgba(228,248,255,0)'); g.fillStyle = e; g.fillRect(s ? 226 : 0, 0, 30, 512); }
   for (const [w, col] of [[16, 'rgba(70,190,255,.45)'], [8, 'rgba(150,230,255,.9)'], [3, '#f6feff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 490); g.stroke(); }
   plumeMap = new THREE.CanvasTexture(c); plumeMap.colorSpace = THREE.SRGBColorSpace; return plumeMap;
@@ -28,13 +28,13 @@ function paintPlume() {
 const plumePaint = glow => { const map = paintPlume(), m = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', map, emissive: '#ffffff', emissiveIntensity: glow })); m.emissiveMap = map; return m; };
 // ---------- one ice feather: point down at 0, quill up at 1. A raised spine, notched edges, dark at the quill, pale at the point ----------
 function featherShape() {
-  const at = [[0, 0], [.10, .055], [.24, .098], [.27, .080], [.46, .118], [.49, .096], [.66, .104], [.69, .084], [.82, .062], [.90, .020], [1, .012]], pos = [];
+  const at = [[0, 0], [.08, .036], [.20, .068], [.23, .052], [.40, .092], [.43, .072], [.60, .094], [.63, .074], [.76, .066], [.87, .024], [1, .010]], pos = [];
   const tri = (a, b, c) => { for (const [p] of [a, b, c]) pos.push(...p); };
   for (const side of [-1, 1]) for (const f of [-1, 1]) for (let i = 0; i < at.length - 1; i++) {
     const [y0, w0] = at[i], [y1, w1] = at[i + 1], s0 = [[0, y0, f * .030 * Math.sin(Math.PI * Math.min(1, y0 + .1))], .62 * (1 - y0)], s1 = [[0, y1, f * .030 * Math.sin(Math.PI * Math.min(1, y1 + .1))], .62 * (1 - y1)], e0 = [[side * w0, y0, 0], side > 0 ? .10 : .34], e1 = [[side * w1, y1, 0], side > 0 ? .10 : .34], out = side * f > 0;
     if (out) { tri(s0, e0, s1); tri(e0, e1, s1); } else { tri(s0, s1, e0); tri(e0, s1, e1); }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, (_, i) => [.5 + pos[i * 3] / .25, pos[i * 3 + 1]]).flat(), 2)); g.computeVertexNormals(); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, (_, i) => [.5 + pos[i * 3] / .20, pos[i * 3 + 1]]).flat(), 2)); g.computeVertexNormals(); return g;
 }
 // ---------- a block of ice: a leaning, faceted column. from / to = the part of it between two slanted planes (0 to 1) ----------
 const TALL = 4.3, CUT = .30;   // where her blade goes through, as a share of its height
@@ -76,7 +76,7 @@ function paintMirror() {
   for (let i = 0; i < 420; i++) { const a = r() * TAU, d = 60 + r() * m * .9, L = .05 + r() * .16; g.globalAlpha = .10 + r() * .18; g.strokeStyle = r() < .6 ? '#ffffff' : '#6f9fe6'; g.lineWidth = 2 + r() * 9; g.beginPath(); g.arc(0, 0, d, a, a + L); g.stroke(); } g.globalAlpha = 1;
   // twelve great feathers of frost around the middle
   const feather = (L, W, tone) => { const e = s => { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * W, L * .30, s * W * .75, L * .62); g.quadraticCurveTo(s * W * .4, L * .88, 0, L); g.closePath(); }; for (const s of [-1, 1]) { e(s); const f = g.createLinearGradient(0, 0, 0, L); f.addColorStop(0, s < 0 ? '#5f86d6' : '#4d6fc4'); f.addColorStop(.6, s < 0 ? '#9cc4f0' : '#83aee8'); f.addColorStop(1, '#f4fcff'); g.globalAlpha = tone; g.fillStyle = f; g.fill(); } g.globalAlpha = Math.min(1, tone + .2);
-    for (const s of [-1, 1]) for (let i = 1; i < 15; i++) { const y = L * i / 16, w = W * Math.sin(Math.PI * Math.min(.98, i / 16 + .08)) * .85; g.strokeStyle = i % 4 === 0 ? '#3c58b4' : '#eaf7ff'; g.lineWidth = i % 4 === 0 ? 4 : 2.5; g.beginPath(); g.moveTo(0, y - 10); g.quadraticCurveTo(s * w * .5, y, s * w, y + L * .10); g.stroke(); } g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L * .97); g.stroke(); g.globalAlpha = 1; };
+    for (const s of [-1, 1]) for (let i = 1; i < 15; i++) { const y = L * i / 16, w = W * Math.sin(Math.PI * Math.min(.98, i / 16 + .08)) * .85; g.strokeStyle = i % 4 === 0 ? '#3c58b4' : '#eaf7ff'; g.lineWidth = i % 4 === 0 ? 4 : 2.5; g.beginPath(); g.moveTo(0, y - 10); g.quadraticCurveTo(s * w * .6, y + L * .05, s * w, y + L * .24); g.stroke(); } g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L * .97); g.stroke(); g.globalAlpha = 1; };
   for (const [n, d, L, W, t, o] of [[12, 330, 330, 74, .62, 0], [12, 190, 210, 50, .72, .5]]) for (let i = 0; i < n; i++) { g.save(); g.rotate((i + o) / n * TAU); g.translate(0, d); feather(L, W, t); g.restore(); }
   // the deep in the middle: dark water under clear ice, fading outward in brush strokes
   const eye = g.createRadialGradient(0, 0, 10, 0, 0, 230); eye.addColorStop(0, 'rgba(24,38,128,.95)'); eye.addColorStop(.55, 'rgba(40,70,180,.80)'); eye.addColorStop(1, 'rgba(70,120,220,0)'); g.fillStyle = eye; g.beginPath(); g.arc(0, 0, 230, 0, 7); g.fill();
@@ -87,7 +87,7 @@ function paintMirror() {
   mirrorMap = new THREE.CanvasTexture(c); mirrorMap.colorSpace = THREE.SRGBColorSpace; mirrorMap.anisotropy = 8; return mirrorMap;
 }
 
-const NMAX = 12, PMAX = 40;
+const NMAX = 19, PMAX = 40;
 export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
   const pose = new THREE.Object3D(), pale = new THREE.Color(.85, 1.15, 1.4), pillars = [], falling = [], prints = [], spots = room();
   let built = false, mirror = null, aura = null, auraOn = 0, whole = null, stump = null, upper = null, bits = null, plumes = null, shine = null, steps = null, mantle = null, t = 0;
@@ -98,8 +98,8 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
     bits = herd(scene, merged([[new THREE.OctahedronGeometry(.34, 0).scale(.7, 1.25, .8), LOOK.ice.mid]]), toon(null, .22), n * 9, .025);
     if (spots.floor) { const [x, z, rad] = spots.floor, map = paintMirror(); mirror = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2).rotateX(-Math.PI / 2), toonOf(new THREE.MeshStandardMaterial({ color: '#8fa8e6', map, emissive: '#ffffff', emissiveIntensity: .42, transparent: true, depthWrite: false }))); mirror.material.emissiveMap = map; mirror.position.set(x, groundY(x, z) + .035, z); mirror.renderOrder = -.6; mirror.receiveShadow = true; scene.add(mirror); }
     // the cold that runs off her: nothing in phase 1, a thin breath in phase 2, a flood over the floor in phase 3
-    aura = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 7.6).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 }, on: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p=position.xz/3.8; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 p; uniform float t,on; ${NOISE} void main(){ float r=length(p), g=atan(p.x,p.y), k=min(1.,on), full=clamp(on-1.,0.,1.); float a1=n(vec2(g*4.+sin(r*3.-t*.4),r*3.6-t*1.15)), a2=n(vec2(g*11.,r*6.-t*2.1)), w=a1*.62+a2*.38; float reach=.52+.50*full, edge=smoothstep(reach,reach-.42,r+.34*(a1-.5)); float strokes=smoothstep(.40,.72,w); vec3 c=mix(vec3(.03,.10,.60),vec3(.30,.72,1.10),strokes); c=mix(c,vec3(.80,.97,1.06),smoothstep(.66,.84,w)*.8); float al=edge*(.40+.55*strokes)*k*(.46+.54*full); if(al<.01) discard; gl_FragColor=vec4(c,al);
+    aura = new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 }, on: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p=position.xz/4.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec2 p; uniform float t,on; ${NOISE} void main(){ float r=length(p), g=atan(p.x,p.y), k=min(1.,on), full=clamp(on-1.,0.,1.); float bend=g+.55*sin(r*2.6-t*.35); float a1=n(vec2(bend*3.,r*3.2-t*.9)), a2=n(vec2(bend*9.,r*3.4-t*1.7)), a3=n(vec2(bend*24.,r*7.-t*2.6)); float reach=.50+.44*full, edge=smoothstep(reach,reach-.30,r+.42*(a1-.5)+.16*(a2-.5)); float w=a2*.6+a3*.4, strokes=smoothstep(.54,.70,w)*smoothstep(.10,.26,r); vec3 c=mix(vec3(.008,.012,.10),vec3(.02,.06,.36),a1); c=mix(c,vec3(.24,.66,1.10),strokes*.9); c=mix(c,vec3(.74,.94,1.05),smoothstep(.70,.82,w)*smoothstep(.10,.26,r)); float rimm=smoothstep(.0,.35,edge)*(1.-smoothstep(.35,.8,edge)); c=mix(c,vec3(.50,.86,1.08),rimm*.75); float al=edge*(.70+.25*strokes)*k*(.42+.58*full); if(al<.01) discard; gl_FragColor=vec4(c,al);
         #include <colorspace_fragment>
       }` })); aura.renderOrder = 1.5; aura.visible = false; aura.frustumCulled = false; scene.add(aura);
     const shape = featherShape(); plumes = herd(scene, shape, plumePaint(.38), NMAX, .012);
@@ -156,7 +156,7 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
   function moveFeathers(dt) {
     let any = false, glow = false;
     for (let i = 0; i < falling.length; i++) {
-      const f = falling[i]; if (!f) continue; f.t += dt; any = true; let x = f.x, y = f.y, z = f.z, k = 1.75, rx = f.lean, rz = f.lean * 1.4, ry = f.spin;
+      const f = falling[i]; if (!f) continue; f.t += dt; any = true; let x = f.x, y = f.y, z = f.z, k = 2.45, rx = f.lean, rz = f.lean * 1.4, ry = .75 * Math.sin(f.spin);
       const high = f.y + 6.4 + .5 * Math.sin(f.spin * 3), wait = f.land - .17;
       if (f.state === 'air' && f.t < f.hang) { const u = ease(f.t / f.hang); x = f.from.x + (f.x - f.from.x) * u; z = f.from.z + (f.z - f.from.z) * u; y = f.from.y + (high - f.from.y) * u + 1.4 * Math.sin(u * 3.14); k *= .4 + .6 * u; ry += (1 - u) * 9; rx += (1 - u) * 2.2; }
       else if (f.state === 'air' && f.t < wait) { const near = sat((f.t - wait + .3) / .3); y = high + .12 * Math.sin(f.t * 2.2 + f.spin) + .5 * near; ry += .35 * Math.sin(f.t * 1.3 + f.spin); rz += .10 * Math.sin(f.t * 5 + i) * (1 - near); }
@@ -180,7 +180,7 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
     for (let i = 0; i < 9; i++) {
       const s = FAN[i], first = Math.abs(s) <= 2, k = first ? sat(M.on) : sat(M.on - 1), wide = .30 + .10 * sat(M.on - 1), a = s * wide * (.25 + .75 * k) + .03 * Math.sin(t * 1.7 + i * 1.9), long = (.46 + .28 * sat(M.on - 1) - Math.abs(s) * .022 + .05 * (i % 2)) * (.2 + .8 * k) * M.seen;
       // in the space of her chest bone: x = her left, y = up, z = forward
-      pose.position.set(Math.sin(a) * .10, .13 + Math.cos(a) * .05, -.125 - .012 * Math.abs(s)); pose.rotation.set(-.62 + .10 * Math.abs(a) + .05 * Math.sin(t * 1.3 + i), 0, -a, 'YXZ'); pose.scale.set(long * 1.35, k < .02 ? 0 : long, long * 1.6); pose.updateMatrix(); M.put(i, pose.matrix);
+      pose.position.set(Math.sin(a) * .10, .13 + Math.cos(a) * .05, -.125 - .012 * Math.abs(s)); pose.rotation.set(-.62 + .10 * Math.abs(a) + .05 * Math.sin(t * 1.3 + i), 0, -a, 'YXZ'); pose.scale.set(long * 1.55, k < .02 ? 0 : long, long * 1.6); pose.updateMatrix(); M.put(i, pose.matrix);
     } M.done();
   }
 
