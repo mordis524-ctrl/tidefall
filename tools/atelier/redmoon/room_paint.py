@@ -79,43 +79,60 @@ def parlor(S=512,seed=360):
         for i in range(24):
             if i%2:d.rectangle([i/24*q,.085*q,(i+1)/24*q,.1*q],fill=255)
     m=mix(m,rgb('6a1c34')*np.ones_like(m),mask(S,ink)*.88);e=np.minimum(np.minimum(xx,1-xx),np.minimum(yy,1-yy));m=mix(m,ramp(.5+.15*st,['7a1c30','b83040','e06048']),np.clip((.022-e)/.004,0,1));out[:S,:S]=m
-    # the pool: eight coves, each with its own creature laid in shell and stone
-    K=8;A=(a/(2*np.pi)*K)%K;s=np.floor(A).astype(int);pal=['0a4a5c 148088 5cc8b0 d8f4d0','3a1c5a 6a4698 a890d0 e8dcf4','6a1c38 b03c50 ee8070 ffd0b0','5c3a18 b07a2c f0b84c fff0b0'];tl=.1*np.random.default_rng(3).standard_normal((40,40)).astype(np.float32)[np.floor(r*24).astype(int)%40,np.floor(A*5).astype(int)%40]
-    p=np.zeros((S,S,3),np.float32)
-    for i in range(K):p=np.where((s==i)[...,None],ramp(.45+.1*st+tl+.12*np.sin(r*30),pal[i%4].split()),p)
-    g=np.minimum((r*24)%1,1-(r*24)%1);p=p*(1-.3*np.clip(1-g/.1,0,1))[...,None];div=np.minimum(A%1,1-A%1)*r*2*np.pi/K;p=mix(p,rgb('f4dca8')*np.ones_like(p),np.clip((.018-div)/.006,0,1))
-    def beasts(d,q):
-        C=lambda i,R=.68:(q*(.5+.5*R*np.cos((i+.5)*2*np.pi/K)),q*(.5+.5*R*np.sin((i+.5)*2*np.pi/K)));u=q*.05
-        def el(c,x,y,w,h=None):h=h or w;d.ellipse([c[0]+(x-w)*u,c[1]+(y-h)*u,c[0]+(x+w)*u,c[1]+(y+h)*u],fill=255)
-        def ln(c,P,w):P=[(c[0]+x*u,c[1]+y*u) for x,y in smooth(P)];d.line(P,fill=255,width=int(w*u),joint='curve')
-        c=C(0);[d.polygon([(c[0]+u*(1.4 if j%2==0 else .55)*np.sin(j*np.pi/5),c[1]-u*(1.4 if j%2==0 else .55)*np.cos(j*np.pi/5)) for j in range(10)],fill=255)]
-        c=C(1);el(c,0,.1,1.,.65);[ln(c,[(sx*.8,0),(sx*1.3,-.5),(sx*1.0,-1.)],.32) for sx in(-1,1)];[ln(c,[(sx*.7,.4),(sx*1.3,.4+.35*j)],.18) for sx in(-1,1) for j in(0,1,2)]
-        c=C(2);ln(c,[(-1.3,.7),(-.6,-.6),(.2,.5),(.9,-.5),(1.3,-.9)],.42)
-        c=C(3);el(c,.15,0,.95,.55);d.polygon([(c[0]-1.5*u,c[1]-.6*u),(c[0]-.6*u,c[1]),(c[0]-1.5*u,c[1]+.6*u)],fill=255)
-        c=C(4);el(c,0,-.35,.85,.75);[ln(c,[(.5*j,.2),(.5*j+.15,.8),(.5*j-.1,1.4)],.22) for j in(-1,0,1)]
-        c=C(5);ln(c,[(1.*np.cos(t)*t/7,1.*np.sin(t)*t/7) for t in np.linspace(.5,8.5,14)],.26);ln(c,[(-1.3,1.05),(.8,1.1),(1.5,.6)],.3)
-        c=C(6);el(c,0,0,1.);[d.line([(c[0]+u*.9*np.cos(t),c[1]+u*.9*np.sin(t)),(c[0]+u*1.5*np.cos(t),c[1]+u*1.5*np.sin(t))],fill=255,width=int(.16*u)) for t in np.linspace(0,6.28,15)]
-        c=C(7);d.pieslice([c[0]-1.2*u,c[1]-1.0*u,c[0]+1.2*u,c[1]+1.4*u],200,340,fill=255);el(c,0,.35,.28)
-    p=mix(p,rgb('fff2cc')*np.ones_like(p),mask(S,beasts)*.95);p=mix(p,ramp(.6+.15*st,['8a3a20','d8842c','ffcc60']),np.clip((.2-r)/.006,0,1));out[:S,S:]=p
+    # cards for Tell Me a Lie: the back (a copper leaf, never a suit) and an empty front, where the game writes a true small thing
+    p=np.where((xx<.5)[...,None],ramp(.42+.13*st+.06*b,['04261f','0b4a36','17704c','3c9c68']),ramp(.7+.1*st+.06*b,['c08858','e8c08a','fbe4b8','fff6de']))
+    def back(d,q):
+        L=lambda t,k:(.25+k*.105*np.sin(np.pi*t)**.8*(1.15-.5*t),.83-.6*t);d.polygon([(a*q,c*q) for a,c in [L(t,1) for t in np.linspace(0,1,16)]+[L(t,-1) for t in np.linspace(1,0,16)]],fill=255);d.line([(.25*q,.9*q),(.25*q,.8*q)],fill=255,width=int(.02*q))
+        for x0,x1 in((.03,.47),(.53,.97)):d.rounded_rectangle([x0*q,.05*q,x1*q,.95*q],radius=.04*q,outline=255,width=int(.013*q))
+        for x,y in((.08,.12),(.42,.12),(.08,.88),(.42,.88)):d.ellipse([(x-.018)*q,(y-.018)*q,(x+.018)*q,(y+.018)*q],fill=255)
+    def veins(d,q):
+        d.line([(.25*q,.84*q),(.25*q,.26*q)],fill=255,width=int(.011*q))
+        for y in np.linspace(.36,.72,5):[d.line([(.25*q,(y+.05)*q),((.25+k*.075)*q,(y-.02)*q)],fill=255,width=int(.008*q)) for k in(-1,1)]
+    m1=mask(S,back);p=mix(p,ramp(.55+.2*st,['7a3418','c0682c','f0a050','ffd48c']),m1);p=mix(p,rgb('7a3418')*np.ones_like(p),mask(S,veins)*.8);out[:S,S:]=p
     # the rug
     q=ramp(.45+.14*st+.05*b,['30081f','5c1030','901c3c','b83244']);w=np.cos(a*12)
     for lo,hi,c in((.88,.93,'e8b050'),(.5,.53,'e8b050')):q=mix(q,rgb(c)*np.ones_like(q)*(.9+.2*st[...,None]),np.clip((np.minimum(r-lo,hi-r))/.004,0,1))
     d=np.minimum(r-.56,.85-r)-.05*(1-w);q=mix(q,ramp(.5+.15*st,['0a4048','106c6c','30a48c']),np.clip(d/.006,0,1));d=.42-r*(1+.16*np.cos(a*8));q=mix(q,ramp(.5+.15*st,['a85a28','e09a3c','ffd880']),np.clip(d/.006,0,1));d=.2-r*(1+.1*np.cos(a*8+3));q=mix(q,ramp(.5+.12*st,['30081f','6c1434','a82840']),np.clip(d/.006,0,1));out[S:,:S]=q
-    # the odds, told straight
-    o=ramp(.35+.12*st+.1*b,['0c2430','12383e','1c5450','3a7868']);f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',10) if Path('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf').exists() else None
-    def board(d,z):
-        F=lambda s:ImageFont.truetype(f.path,int(s*z)) if f else ImageFont.load_default(int(s*z))
-        d.text((.5*z,.105*z),'HONEST ODDS',font=F(.082),fill=255,anchor='mm');d.line([(.1*z,.17*z),(.9*z,.168*z)],fill=255,width=int(.007*z))
-        for k,(t,y) in enumerate((('1 in 5',.31),('1 in 8',.53),('15 in 36',.75))):d.text((.37*z,y*z),t,font=F(.115),fill=255,anchor='lm')
-        d.text((.5*z,.915*z),'(A tie? We both say thank you.)',font=F(.044),fill=255,anchor='mm')
-        c=(.2*z,.31*z);P=smooth([(c[0]+.065*z*np.cos(t)*t/8-.0*z,c[1]-.01*z+.065*z*np.sin(t)*t/8) for t in np.linspace(.5,9,14)]);d.line(P,fill=255,width=int(.014*z));d.line(smooth([(c[0]-.09*z,c[1]+.065*z),(c[0]+.06*z,c[1]+.065*z),(c[0]+.1*z,c[1]+.01*z)]),fill=255,width=int(.018*z))
-        c=(.2*z,.53*z);d.ellipse([c[0]-.085*z,c[1]-.085*z,c[0]+.085*z,c[1]+.085*z],outline=255,width=int(.012*z));[d.line([c,(c[0]+.08*z*np.cos(t),c[1]+.08*z*np.sin(t))],fill=255,width=int(.007*z)) for t in np.arange(8)*np.pi/4]
-        for i,(dx,dy) in enumerate(((-.05,-.03),(.045,.03))):
-            c=((.2+dx)*z,(.75+dy)*z);e=.045*z;d.rounded_rectangle([c[0]-e,c[1]-e,c[0]+e,c[1]+e],radius=.012*z,outline=255 if i else 255,width=int(.009*z),fill=None if i==0 else 255)
-            for u,v in((-.4,-.4),(.4,.4),(0,0)):g=.008*z;d.ellipse([c[0]+u*e-g,c[1]+v*e-g,c[0]+u*e+g,c[1]+v*e+g],fill=0 if i else 255)
-    o=mix(o,rgb('fff0cc')*np.ones_like(o),np.clip(mask(S,board)*(.86+.2*noise(S,S,2,2,seed+8)),0,1));out[S:,S:]=o
+    # the table of the Nine Lamps: green cloth, nine rings to stand in, a border of copper leaves
+    o=ramp(.42+.12*st+.07*b,['042018','0a4030','146648','2f9464','6cc48c'])
+    def cloth9(d,q):
+        for i in range(3):
+            for k in range(3):c=(.5+(k-1)*.225,.5+(i-1)*.225);d.ellipse([(c[0]-.083)*q,(c[1]-.083)*q,(c[0]+.083)*q,(c[1]+.083)*q],outline=255,width=int(.009*q))
+        for w in(.485,.4):d.ellipse([(.5-w)*q,(.5-w)*q,(.5+w)*q,(.5+w)*q],outline=255,width=int(.007*q))
+        for i in range(26):
+            t=i*2*np.pi/26;P=[]
+            for k in(1,-1):P+=[(.5+(.442+.03*np.cos(np.pi*v))*np.cos(t+k*.055*np.sin(np.pi*v)),.5+(.442+.03*np.cos(np.pi*v))*np.sin(t+k*.055*np.sin(np.pi*v))) for v in (np.linspace(0,1,7) if k>0 else np.linspace(1,0,7))]
+            d.polygon([(a*q,c*q) for a,c in P],fill=255)
+    out[S:,S:]=mix(o,ramp(.55+.2*st,['8a3c1c','c8702e','f4a856','ffd890']),mask(S,cloth9))
     save('parlor',out,86)
+def odds(n=1024,seed=420):
+    """Everything the house has to say, painted big. Top 1024 x 768: the odds. Bottom 1024 x 256: the rule over the door."""
+    fp=[f for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf','/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf') if Path(f).exists()][0]
+    st=strokes(n,n,seed,.5,1.3);b=noise(n,n,70,90,seed+1);chip=np.clip(noise(n,n,2.2,2.2,seed+2)*.35+1.15,0,1)
+    yy,xx=np.mgrid[:n,:n].astype(np.float32);bg=ramp(.4+.11*st+.08*b,['06201c','0c3a30','165846','2c7c60']);bg[768:]=ramp(.42+.11*st+.08*b,['2c0818','58102a','8a1c34','b43a40'])[768:]
+    F=lambda s:ImageFont.truetype(fp,s)
+    def layer(items):
+        im=Image.new('L',(n,n),0);d=ImageDraw.Draw(im)
+        for t,x,y,s,an in items:d.text((x,y),t,font=F(s),fill=255,anchor=an)
+        return np.asarray(im,np.float32)/255,d,im
+    cream=[('THE HONEST ODDS',512,66,66,'mm'),('3 in 9',190,232,74,'mm'),('2 in 8',500,232,74,'mm'),('1 in 7',810,232,74,'mm'),('Written over each snail.',56,434,46,'lm'),('No luck in it.',56,620,46,'lm')]
+    small=[('first light',190,290,28,'mm'),('second light',500,290,28,'mm'),('third light',810,290,28,'mm'),('All three: 1 in 84.  A lamp tells you the truth 2 times in 3.',56,334,27,'lm'),('A snail flies: 1 in 50.',56,484,29,'lm'),('Merry calls it right: 6 in 10.',56,670,29,'lm'),('The house keeps 2 in 100. It goes in the soup.',512,732,27,'mm')]
+    gold=[('NINE LAMPS',56,158,40,'lm'),('THE SNAIL DERBY',56,392,40,'lm'),('TELL ME A LIE',56,574,40,'lm')]
+    A,_,_=layer(cream);B,_,_=layer(small);C,_,_=layer(gold)
+    im=Image.new('L',(n,n),0);d=ImageDraw.Draw(im)
+    for y in(112,360,544,704):
+        P=[(56+i*(912/60),y+3*np.sin(i*.6)) for i in range(61)];d.line(P,fill=255,width=4)
+    d.rounded_rectangle([18,18,1006,752],radius=26,outline=255,width=9);d.rounded_rectangle([18,784,1006,1008],radius=26,outline=255,width=9)
+    P=[(840+70*np.cos(t)*t/8,440+70*np.sin(t)*t/8) for t in np.linspace(.5,9,40)];d.line(P,fill=255,width=11,joint='curve');d.line([(730,512),(860,514),(926,500),(944,452)],fill=255,width=16,joint='curve');d.line([(944,456),(932,424)],fill=255,width=7);d.line([(944,456),(960,426)],fill=255,width=7)
+    for k,(x,an) in enumerate(((800,-14),(860,0),(920,14))):
+        c=Image.new('L',(90,124),0);e=ImageDraw.Draw(c);e.rounded_rectangle([4,4,84,118],radius=10,fill=255);e.rounded_rectangle([13,13,75,109],radius=6,fill=90);e.ellipse([30,40,58,82],fill=255);c=c.rotate(-an,expand=True,resample=Image.BICUBIC);im.paste(c,(x-c.width//2,622-c.height//2),c)
+    G=np.asarray(im,np.float32)/255
+    D,_,_=layer([('NO REAL MONEY. EVER.',512,858,58,'mm'),('When your leaves are gone, there’s soup.',512,948,38,'mm')])
+    sh=lambda m:np.roll(np.roll(m,4,0),4,1);allm=np.maximum.reduce([A,B,C,D,G]);bg=bg*(1-.6*sh(allm))[...,None]
+    copper=ramp(.6+.2*st,['9a4a20','d8843a','ffb860','ffe0a0']);pale=ramp(.75+.12*st,['e0b078','fbe2b0','fff6dc'])
+    for m,c in((G,copper),(C,copper),(A,pale),(B,pale),(D,pale)):bg=mix(bg,c,m*np.clip(chip,0,1))
+    save('odds',bg,88)
 if __name__=='__main__':
     import sys
-    fs=dict(quilt=quilt,sun=sun,parlor=parlor)
+    fs=dict(quilt=quilt,sun=sun,parlor=parlor,odds=odds)
     for k in (sys.argv[1:] or fs):fs[k]()
