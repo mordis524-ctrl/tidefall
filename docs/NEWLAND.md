@@ -80,9 +80,9 @@ Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is
 | 4 | Six rooms to walk into | done | 9.4 | js/land/rooms.js, `&room=countHouse, lateRoom, snug, fairChance, local13, mendery` |
 | 5 | The Fair Chance: Nine Lamps, Snail Derby, Tell Me a Lie | done | 9.3 | js/games. Play leaves only. Check the rules on gambling looks for young players before going live |
 | 6 | World bosses: Longlegs Arch, Old Vinegar, the Shepherd; the Hitch in main quest 7 | done | 9 to 9.5 | js/boss/redmoonGiants.js, hitch.js, `redmoon-giants-test.html?boss=arch` (vinegar, shepherd, hitch) |
-| 7 | Dungeon "Just for Now" | plays from start to end, some rooms gray | rules 9 | js/dungeons, docs/design/redmoon-dungeon.md, docs/design/checkroom-models-status.md |
-| 8 | Favors: people you helped show up in a fight | done | see page | js/favors, docs/design/favors.md |
-| 9 | The Tower Nobody Finished | some floors playable | see page | js/tower, js/data/tower, docs/design/tower.md and tower-status.md, `&room=tower` |
+| 7 | Dungeon "Just for Now" | all ten rooms and six creatures done, needs one full play-through | 8.8 to 9.5 | js/dungeons, docs/design/redmoon-dungeon.md, docs/design/checkroom-models-status.md |
+| 8 | Favors: ten people you helped show up in a fight (C, V, Shift+C) | done, heavy ones are slow here | 8.8 to 9.4 | js/favors, docs/design/favors.md |
+| 9 | The Tower Nobody Finished | foot and floors 1, 4, 10, 12 can be played; 3, 6, 7, 9 not built | see page | js/tower, js/data/tower, docs/design/tower.md and tower-status.md, `&room=tower` |
 | 10 | Four weapons: Loose End, Nine Lamps, Just for Now, Say When | done, with borrowed models | 9 | js/items/coastLooks.js, `?play&gear=Loose End` |
 | 11 | The moon let go or held: sky, bay, rope, boats, one minute of sunrise | done | 9 | js/land/moonState.js, `redmoon-sky-test.html?after=free` (hold) |
 | 12 | Voices: the whole main story, 321 lines, 29 minutes | recorded, nobody has listened yet | ? | assets/audio/voices/redmoon/README.md |
@@ -95,12 +95,14 @@ Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is
 1. **The owner plays the city** and says what he likes. Listen to the voices with him.
 2. **Lighter people.** Each person is 23,000 to 33,000 triangles, so a full square reaches 1.5 million. Make a light far version, or lower `near` in js/land/people.js (45 now). This matters most for a smooth game. Nobody has tried the land on a real graphics card yet.
 3. **Finish the places for main quests 3 to 7** (land/palace). The blackboard sentence in the Late Room is "The one thing you must always remember is" (no period): it replaces `SENTENCE` in room_paint.py.
-4. Dungeon rooms that are still gray, and the real creature bodies in place of js/dungeons/checkBodies.js.
+4. The dungeon's last nodes that wait for code (list in checkroom-models-status.md), and playing it once from start to end, with the Head Porter's phases 2 and 3.
 5. The rest of the tower.
 6. Pet battles, steps 1 and 2 only: the rules, then one field, four pets, one handler. He plays it before more is built.
 7. Candlewhile.
 
 ## Known gaps
+- Favors: Good Evening, Lights On, Not Tonight and The Haul cost the most to draw. Measure on a real graphics card first. Not tried: Glass Tide look, V with two favors, boss fights. A journal link to `G.favors.openPage()` is missing. Test scripts: tools/dev/favors.
+- The owner, Dec 23, 7:51 am: the sea is the beginning area, not the whole story. New lands and systems shouldn't all be about the tide.
 - Co-op in this land: written for it, never tested. `tools/coop/rules.mjs` needs the full `playwright` package.
 - The snail that retires to you after the Derby was not seen on screen.
 - Merry Copperluck is "he" in the Redmoon texts, but the town's gambling shop (js/data/smith.js, FOLK) shows a woman. Ask the owner.
