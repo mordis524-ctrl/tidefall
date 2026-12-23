@@ -1,6 +1,8 @@
 # Next plan
 
 ## START HERE (updated 2026-12-22, night)
+**The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.
+
 **Next step: one planning chat.** The owner is closing his other chats. In the new one he talks everything through with Claude, then the two of them decide what can really be built and in what order. No building in that chat until he says go.
 Read first: this section, the top three entries of HANDOFF.md, and the owner's story document: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU
 
