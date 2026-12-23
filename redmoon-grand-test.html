@@ -23,7 +23,7 @@ import {ZONE_LOOKS} from './js/data/zoneLooks.js';
 import {REDMOON_LOOK} from './js/data/redmoonLook.js';
 const q=new URLSearchParams(location.search),el=id=>document.getElementById(id);
 const LIST=['bell_tower','palace_front','city_gate','aqueduct_span','aqueduct_broken','quay_wall','pier_post','fishing_boat','tall_ship','harbor_crane','net_pile','breakwater_end','monster_door','guild_signs','vineyard_row','lemon_tree','old_villa','wayshrine','moor_stone_a','moor_stone_b','windbent_tree','ruined_arch'];
-const SETS={palace_front:'palace_steps+palace_center+palace_west+palace_east',guild_signs:'sign_fighters@-5,0+sign_thieves@-3,0+sign_mages@-1,0+sign_dark@1,0+sign_monsters@3,0+sign_lamplighters@5,0'};
+const SETS={palace_front:'palace_steps+palace_center+palace_west+palace_east',guild_signs:'sign_fighters@-4,0,2.6+sign_thieves@-2.4,0,2.6+sign_mages@-.8,0,2.6+sign_dark@.8,0,2.6+sign_monsters@2.4,0,2.6+sign_keepers@4,0,2.6'};
 const LOOK={...REDMOON_LOOK};if(q.has('night'))Object.assign(LOOK,{sky:{top:'#0c0d2e',mid:'#2b1c52',horizon:'#8c2c4a',bottom:'#1c1236',sunCol:'#3a1020'},fog:{color:'#3c2350',density:.0022}});
 if(q.get('view')==='far'||q.get('view')==='side')LOOK.fog={...LOOK.fog,density:.0022};
 ZONE_LOOKS.redmoonGrand=LOOK;const ctx=newZoneContext({id:'redmoonGrand',size:200,pieces:[]},{scene,heightAt:()=>0,shoreZ:()=>999,waterY:-1});
