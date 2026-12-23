@@ -1,5 +1,5 @@
 // the rest of the list, in few page loads.   node t3.mjs look <zone> | sizes <zone> | calm <zone> | die <zone>
-import {open} from './harness.mjs';
+import {open} from './h2.mjs';
 const [,,what,zone='emberDepths']=process.argv, WT=new URL('../../../',import.meta.url).pathname, OUT=(process.env.OUT||'/home/claude/work/job7/shots')+'/';
 const g=await open(WT,'js/data/coop.js',{w:1280,h:720}).catch(e=>{console.log(e.message);process.exit(1);}); g.errs.length=0; const base=new URL(g.p.url()).origin+'/';
 const go=async q=>{await g.p.goto(base+q);await g.p.evaluate(async()=>{const c=await import(location.origin+'/js/core.js');window.C=c;const r=c.renderer,rr=r.render;window.__draw=true;r.render=function(...a){if(window.__draw)return rr.apply(r,a);};r.info.autoReset=false;});};
