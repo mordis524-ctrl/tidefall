@@ -12,6 +12,7 @@ import { picture } from '../fx/paintKit.js';
 import { CELL, COLS, ROWS } from '../fx/paintAtlas.js';
 
 const { sin, cos, PI, min, max } = Math, TAU = PI * 2, hump = x => sin(PI * min(1, max(0, x)));
+const COALS = [[.62, .03, .01], [1.25, .27, .01]];   // the fire behind the body: darker, so the body stands out in front of it
 const FIRE = [[.95, .07, .01], [1.55, .62, .05]], GREEN = [[.03, .4, .02], [.55, 1.35, .16]], ICE = [[.03, .3, .95], [.5, 1.05, 1.45]], SNOW = [[.1, .42, 1.05], [.75, 1.1, 1.35]], RIME = [[.02, .2, .8], [.28, .72, 1.15]], GOLD = [[.85, .3, .01], [1.55, 1.02, .16]], BLOOD = [[.42, 0, .02], [1.25, .1, .14]], WARM = [[.9, .3, .02], [1.5, .8, .2]];
 const MOST = 900, LAY = [['at', 4], ['ax', 4], ['sz', 4], ['lo', 3], ['hi', 3], ['how', 1]];
 const FLAT = 99;   // `how`: metres toward the camera (minus = behind the body), or FLAT = lying on the ground
@@ -75,13 +76,13 @@ export function createPieces(scene) {
     // back and let go. In a crowd only the feet and one shoulder burn.
     flames(b, s, w) {
       const near = .75 * s, back = -.6 * s, up = min(1, b.age * 6), z = b.size, full = b.few > .6, B = ['blazeA', 'blazeB'], F = ['flameA', 'flameC', 'flameB'], n0 = step + (b.seed | 0);
-      put('glow', b.x, b.y + .8 * s, b.z, 2.7 * w * z, 2.7 * s * z, FIRE, { a: .5 * up, glow: 1, how: back });
-      const blaze = (i, width, high, lift, how, a) => { const k = n0 + i, h = high * up * (.93 + .09 * sin(t * 11 + i * 2 + b.seed)); put(B[k % 2], b.x + .03 * w * sin(t * 6 + i), b.y + (lift - .06) * s + h * .5, b.z + (how > 0 ? .25 * w : 0), width * (k % 4 > 1 ? -1 : 1), h, FIRE, { how, a }); };
-      if (full) blaze(0, 1.95 * w * z, 2.35 * s * z, .02, back, 1);
+      put('glow', b.x, b.y + .8 * s, b.z, 2.7 * w * z, 2.7 * s * z, FIRE, { a: .3 * up, glow: 1, how: back });
+      const blaze = (i, width, high, lift, how, ink) => { const k = n0 + i, h = high * up * (.93 + .09 * sin(t * 11 + i * 2 + b.seed)); put(B[k % 2], b.x + .03 * w * sin(t * 6 + i), b.y + (lift - .06) * s + h * .5, b.z + (how > 0 ? .25 * w : 0), width * (k % 4 > 1 ? -1 : 1), h, ink, { how }); };
+      if (full) { blaze(0, 1.62 * w * z, 2.2 * s * z, .06, back, COALS); }
       // tongues on the body itself: [side, height, size, lean]
       const T = full ? [[-.36, 1.12, .74, .3], [.3, 1.22, .56, -.26], [.44, .66, .5, -.42], [-.42, .55, .4, .4]] : [[-.3, 1.1, .6, .2]];
-      T.forEach(([x, y, size, lean], i) => { const u = (t * (1.15 + .22 * (i % 3)) + i * .43 + b.seed) % 1, k = size * s * z * up * (.55 + .75 * hump(u * .8 + .15)); put(F[(i + (n0 >> 1)) % 3], b.x + x * w, b.y + (y + .3 * u) * s + k * .4, b.z + .1 * w, k * .62, k * 1.15, FIRE, { how: near, rot: lean * (.6 + .4 * u), a: min(1, (1 - u) * 5) }); });
-      blaze(3, 1.3 * w * z, .7 * s * z, -.02, near, 1);
+      T.forEach(([x, y, size, lean], i) => { const u = (t * (1.15 + .22 * (i % 3)) + i * .43 + b.seed) % 1, k = size * s * z * up * (.55 + .75 * hump(u * .8 + .15)); put(F[(i + (n0 >> 1)) % 3], b.x + x * w * (s > 2 ? 1.5 : 1.12), b.y + (y + .3 * u) * s + k * .4, b.z + .1 * w, k * .62, k * 1.15, FIRE, { how: near, rot: lean * (.6 + .4 * u), a: min(1, (1 - u) * 5) }); });
+      blaze(3, 1.12 * w * z, .52 * s * z, -.03, near, FIRE);
       const e = full ? 5 : 1; for (let i = 0; i < e; i++) { const u = (t * .85 + i * .37 + b.seed) % 1, q = i * 2.4 + b.seed, k = (.12 + .1 * ((i * .618) % 1)) * s * hump(u); put('ember', b.x + (sin(q) * .5 + .14 * sin(t * 4 + i)) * w * (1 + .5 * u), b.y + (.9 + 1.9 * u) * s, b.z + cos(q) * .4 * w, k, k * 1.4, FIRE, { a: 2, how: near }); }
     },
     // bubbles rise all around, more of them on a bigger body
@@ -105,13 +106,13 @@ export function createPieces(scene) {
     },
     // stronger: light in the arms and along the weapon, and a gold sword with rising arrow heads over the head. The body keeps its own colors.
     strength(b, s) {
-      const near = .5 * s, beat = calm ? 1 : .9 + .12 * sin(t * 8), up = min(1, b.age * 5);
+      const near = .5 * s, over = 3 * s /* the sign shows over whoever stands in front */, beat = calm ? 1 : .9 + .12 * sin(t * 8), up = min(1, b.age * 5);
       b.hands.forEach((p, i) => { put('glow', p.x, p.y, p.z, .62 * s * beat, .62 * s * beat, WARM, { a: .7, glow: 1, how: near }); const e = b.arms?.[i]; if (e) { const d = [p.x - e.x, p.y - e.y, p.z - e.z], l = Math.hypot(...d); if (l > .05) put('beam', (p.x + e.x) / 2, (p.y + e.y) / 2, (p.z + e.z) / 2, .3 * s, l * 1.25, WARM, { ax: d, a: .6, glow: 1, how: near }); } });
       const W = b.weapon; if (W) { const [g, e] = W, d = [e.x - g.x, e.y - g.y, e.z - g.z], l = Math.hypot(...d); if (l > .05) {
         put('beam', (g.x + e.x) / 2, (g.y + e.y) / 2, (g.z + e.z) / 2, .62 * s * beat, l * 1.3, WARM, { ax: d, a: .75, glow: 1, how: -.1 }); const u = (t * .9) % 1, k = .5 * s * hump(u); put('star', g.x + d[0] * u, g.y + d[1] * u, g.z + d[2] * u, k, k, GOLD, { rot: t * 2, how: near }); } }
       const p = b.head || O.set(b.x, b.y + b.h * .84, b.z), x = p.x, hop = 1 + .5 * hump(min(1, b.age * 2.2)), k = .92 * s * up * hop, y = p.y + 1.02 * s + .04 * s * sin(t * 3);
-      put('glow', x, y, p.z, 1.25 * s, 1.35 * s, WARM, { a: .45 * up, glow: 1, how: near }); put('sword', x, y, p.z, k * .62, k, GOLD, { how: near, a: 3 });
-      for (const side of [-1, 1]) for (let i = 0; i < 2; i++) { const u = (t * .9 + i * .5 + (side > 0 ? .12 : 0)) % 1, q = .36 * s * up * min(1, hump(u) * 2); put('up', x + side * .46 * s, y + (-.42 + .8 * u) * s, p.z, q, q, GOLD, { how: near, a: hump(u) * 3 }); }
+      put('glow', x, y, p.z, 1.25 * s, 1.35 * s, WARM, { a: .45 * up, glow: 1, how: near }); put('sword', x, y, p.z, k * .62, k, GOLD, { how: over, a: 3 });
+      for (const side of [-1, 1]) for (let i = 0; i < 2; i++) { const u = (t * .9 + i * .5 + (side > 0 ? .12 : 0)) % 1, q = .36 * s * up * min(1, hump(u) * 2); put('up', x + side * .46 * s, y + (-.42 + .8 * u) * s, p.z, q, q, GOLD, { how: over, a: hump(u) * 3 }); }
     },
     drops(b, s, w) { for (let i = 0; i < (b.few > .6 ? 4 : 2); i++) { const u = (t * .9 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('drop', b.x + sin(q) * .34 * w, b.y + (1.1 - 1.05 * u * u) * s, b.z + .28 * w, .24 * s, .42 * s, BLOOD, { a: (1 - u) * 5, how: .7 * s }); } },
     frozen(b, s, w) {

@@ -29,7 +29,7 @@ function painted(m, id) {
         outgoingLight=mix(outgoingLight,stTint*(stL*1.45+.05),stK.x)+stRim*stE*stK.y;
         if(stK.z>0.){ vec2 q=vec2(-vViewPosition.x,-vViewPosition.y);   // firelight climbing over the body: strongest on the sides and low down
           float lick=stN(q*vec2(5.,3.2)-vec2(0.,stT*4.6))*.62+stN(q*vec2(10.,6.5)-vec2(1.3,stT*8.))*.38,side=.35+.65*(1.-clamp(normal.y,0.,1.));
-          float hot=smoothstep(.5,.78,lick)*side; outgoingLight+=stK.z*(vec3(1.2,.3,.02)*(.13*side+hot*.75)+vec3(.5,.42,.1)*smoothstep(.68,.86,lick)*side); } }
+          float hot=smoothstep(.5,.78,lick)*side; outgoingLight+=stK.z*(vec3(1.2,.3,.02)*(.05*side+hot*.75)+vec3(.5,.42,.1)*smoothstep(.68,.86,lick)*side); } }
       #include <opaque_fragment>`);
   };
   return all[id] = c;
@@ -74,7 +74,7 @@ export function createBodies({ flashOf = () => null } = {}) {
     tick(t, calm) {
       stT.value = calm ? t * .25 : t % 600;
       for (const id in kinds) { const { L, more, stK } = kinds[id], b = calm ? .5 : L.flicker ? .5 + .28 * Math.sin(t * 13) + .22 * Math.sin(t * 23 + 1) : L.pulse ? .5 + .5 * Math.sin(t * 6.283 / L.pulse) : .5;
-        stK.value.set(Math.min(.8, (L.tint?.[1] || 0) * (more ? 1.5 : 1) * (.82 + .36 * b)), L.rim[1] * (more ? 1.5 : 1) * (.7 + .6 * b), L.fire || 0); }
+        stK.value.set(Math.min(.8, (L.tint?.[1] || 0) * (more ? 1.9 : 1) * (.82 + .36 * b)), L.rim[1] * (more ? 1.5 : 1) * (.7 + .6 * b), L.fire || 0); }
     },
   };
 }

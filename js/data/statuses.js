@@ -61,7 +61,7 @@ export const TOUCH = { venomCloud: { id: 'poison', seconds: 1.15 } };
 // ice / shell = the block of ice and the glass shell (a shell's color is `shell` in the status itself).
 export const BODY = {
   freeze: { rank: 90, tint: [[.2, .55, 1.05], .3], rim: [[.35, .8, 1.25], .45], line: [.2, .6, 1.2], wide: 1.3, still: true, ice: true, pieces: 'frozen' },
-  burn: { rank: 70, tint: [[1.05, .3, .06], .1], rim: [[1.35, .34, .02], .6], fire: 1, line: [1.25, .24, .01], wide: 1.6, flicker: true, pieces: 'flames' },
+  burn: { rank: 70, tint: [[1.05, .3, .06], .1], rim: [[1.35, .34, .02], .55], fire: .75, line: [.62, .07, 0], wide: 1.3, flicker: true, pieces: 'flames' },
   poison: { rank: 75, tint: [[.3, .95, .08], .2], rim: [[.3, 1.25, .04], 1.15], line: [.12, .85, .03], wide: 1.6, pulse: 1.5, pieces: 'bubbles' },
   chill: { rank: 60, tint: [[.2, .5, 1.15], .4], rim: [[.2, .62, 1.4], .65], line: [.05, .4, 1.35], wide: 1.8, pieces: 'frost' },
   strong: { rank: 40, pieces: 'strength' },   // no paint on the body: only the arms, the weapon and the sign over the head
