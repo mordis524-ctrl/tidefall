@@ -119,7 +119,7 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
           c=mix(c,foam,clamp(lap,0.,1.)); float al=mix(.50,.88,smoothstep(0.,1.,level))+.10*swell; al=max(al,lap*.96); al*=smoothstep(0.,.10,front)*smoothstep(0.,.9,wall+.4*(fine-.5)); gl_FragColor=vec4(c,clamp(al,0.,1.));
           #include <colorspace_fragment>
         }` }));
-    m.renderOrder = -.5; m.visible = false; m.position.set(A.x, 0, A.z);   // over the painted floor (-1), before every other see-through thing: sparks and stars over the water are not painted over scene.add(m);
+    m.renderOrder = -.5; m.visible = false; m.position.set(A.x, 0, A.z); scene.add(m);   // order: over the painted floor (-1), before every other see-through thing, so sparks and stars over the water are not painted over
     for (const v of isles) if (v.w) { v.x -= A.x; v.y -= A.z; } water = { m, u: m.material.uniforms, isles, goal: 0, level: 0, speed: 1, ringAge: 9, t: 0 };
     // ---------- the thrown chain ----------
     const link = new THREE.TorusGeometry(.19, .072, 8, 14).scale(1, 1.45, 1), a = herd(scene, link, toon(LOOK.chain.iron), 64, .022), b = herd(scene, link, toon(LOOK.chain.gold), 18, .022), show = v => { for (const m of [...a.all, ...b.all]) m.visible = v; };
