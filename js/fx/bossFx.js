@@ -151,7 +151,9 @@ function footprint({group, s}, mode = 'warning') {
         #include <colorspace_fragment>
       }`
   });
-  const plane = new T.Mesh(new T.PlaneGeometry(2 * extent + 2, 2 * extent + 2).rotateX(-Math.PI / 2), material);
+  const side = 2 * extent + 2, cuts = s.drape ? Math.min(90, Math.ceil(side * 5)) : 1;   // drape(x, z) = how much higher the ground is there (raised stones): the warning lies on top of them
+  const plane = new T.Mesh(new T.PlaneGeometry(side, side, cuts, cuts).rotateX(-Math.PI / 2), material);
+  if (s.drape) { const q = plane.geometry.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, s.drape(q.getX(i), q.getZ(i))); }
   plane.position.y = .147;
   plane.renderOrder = 2;
   group.add(plane);

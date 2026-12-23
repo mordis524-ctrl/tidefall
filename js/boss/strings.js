@@ -37,7 +37,8 @@ export function createSwings(K, { looks, sfx, shake, hurt, me, jumping, canStand
       return [x + ux * s, z + uz * s, Math.atan2(ux, uz), again ? m.again : m.windup];
     },
     show(x, z, ang, windup, level) {
-      looks.play(m.look, x, z, { facing: ang, level, overrides: { shape: 'cone', length: m.range, span: half * 2, duration: windup } });
+      const on = looks.draped?.(x, z, m.range, ang) || {};
+      looks.play(m.look, x, z, { facing: ang, level, ground: on.ground, overrides: { shape: 'cone', length: m.range, span: half * 2, duration: windup, ...(on.drape && { drape: on.drape }) } });
       list.push({ x, z, ang, t: windup });
     },
     // the step: moves p toward the spot during the first part of the wind-up

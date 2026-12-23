@@ -5,7 +5,11 @@
 // Timings in seconds, distances in metres. Per-phase lists are [phase 1, phase 2, phase 3].
 import { NEW } from './newLooks.js';
 import { makeFair } from './bossFair.js';
+import { VESPER_KIT } from './vesperlock.js';
+import { TOLL_KIT } from './tollkeeper.js';
 export const BOSS_KITS = {
+  tollkeeper: TOLL_KIT,   // The Tollkeeper has a file of his own: js/data/tollkeeper.js
+  vesperlock: VESPER_KIT,   // he has a file of his own: js/data/vesperlock.js
   iceTroll: {
     name: 'Ice Giant',
     colors: { danger: [.16, .42, 1.05], edge: [1.05, 1.55, 2.2], safe: [1.5, 1.1, .3] },

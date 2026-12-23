@@ -1,0 +1,13 @@
+/* Going through a door (js/land/rooms.js) */
+#doorShade{position:fixed;inset:0;z-index:55;background:#140e28;opacity:0;pointer-events:none;transition:opacity .3s ease}
+#doorShade.on{opacity:1}
+#doorAsk{position:fixed;left:50%;bottom:max(168px,24vh);transform:translateX(-50%);z-index:22;display:flex;gap:.7em;align-items:center;padding:.6em 1em .62em 1.1em;border:1px solid #ffd99a88;border-radius:999px;
+  background:linear-gradient(#3a2452f2,#24163af2);color:#fff1d8;font:600 16px/1.2 Nunito,system-ui,sans-serif;box-shadow:0 6px 22px #0b061a99,inset 0 1px 0 #ffffff22;cursor:pointer;animation:doorUp .22s ease-out}
+#doorAsk[hidden]{display:none}
+#doorAsk b{font-weight:700}
+#doorAsk i{font:700 12px/1 Nunito,system-ui,sans-serif;padding:.35em .55em;border-radius:6px;background:#ffd99a;color:#3a2452}
+#doorAsk.shut{cursor:default;opacity:.85}#doorAsk.shut i{display:none}
+#doorAsk:hover:not(.shut){border-color:#ffe6b8;background:linear-gradient(#4b2f66f5,#2f1d4af5)}
+@keyframes doorUp{from{opacity:0;transform:translate(-50%,8px)}}
+@media (pointer:coarse){#doorAsk i{display:none}#doorAsk{padding:.85em 1.3em;bottom:max(210px,30vh)}}
+html.inside #tfMini{visibility:hidden}

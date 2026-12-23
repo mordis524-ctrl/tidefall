@@ -36,7 +36,7 @@ export function createAuraView({ scene, texture }) {
       t += dt;
       group.position.copy(target.position);
       group.rotation.y = target.rotation.y;
-      update(0, t);
+      update(0, t, target.userData.dodging);
     },
     dispose() { clear(); id = null; },
   };

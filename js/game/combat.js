@@ -15,7 +15,7 @@ import { resetStreak } from '../comboRules.js';
 import { bossTakes, takesWord } from '../data/bossRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
+import { G, ailment, bareBody, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
   dungeon, marks, markLooks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat } from './index.js';
 
@@ -46,8 +46,11 @@ export function eggsFromBoss(e){const got=rollEggs(G.hero,{kind:'boss',zone:ZONE
 function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',zone:ZONE.id,enemy:e.soulOf||e.type});if(got.length){G.saveSoon=true;petUi.eggToast(got);}}
 export function killEnemy(e){
   if(e.def?.boss&&!coop.guest&&dungeon?.spared?.(e))return;   // DUNGEON MAPS: the Ice Giant goes under the ice instead
+  if(e.def?.yields?.(e))return;   // LAND: somebody with a name gives up instead
+  if(e.def?.boss)bareBody(e);
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
+  bareBody(e);   // STATUS: over at once, and his own paint back before a death scene copies it
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
   if((e.elite||e.rare)&&marks.has('brightSpoils'))markLooks.dim();   // TIDEMARKS: its gold lights need a calm drop behind them
   souls.onKill(e);elites.onKill(e);rares.onKill(e);/* RARES: gold, Tidestone, weapon chance, drop beam */   // SOULS: soul orb roll + Ghost Shipmate · ELITES: extra gold + Tidestone hook
@@ -57,7 +60,7 @@ export function killEnemy(e){
   if(rng()<.65)dropGold(e.g.position.x,e.g.position.z,killGold(e.def?.level,e.def?.tier,G.wave,rng()));   // SCALING: gold follows the enemy level
   if(rng()<.12)dropPotion(e.g.position.x+R(-.5,.5),e.g.position.z+R(-.5,.5));
   maybeDropItem(e.g.position.x+R(-.6,.6),e.g.position.z+R(-.6,.6));}
-function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.js petKillXp)
+export function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.js petKillXp)
   const pet=activePet(G.hero);
   if(addXp(pet,pv)){petFollow.happy();toast(pet.name+' · Lv '+pet.lvl);}
   st.xp+=v;while(st.xp>=st.next&&st.lvl<MAX_LEVEL/* SCALING: level cap */){sfx('levelup');st.xp-=st.next;st.lvl++;G.hero.lvl=st.lvl;syncSkills(G.hero);looks.levelUp(G.hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=xpToNext(st.lvl);/* SCALING: flat curve (js/data/scaling.js) */recalcStats();st.hp=st.maxHp;/* BALANCE: growth per class (js/data/classStats.js) */
@@ -69,5 +72,5 @@ export function hurtPlayer(d,src,noRoll){if(st.dodge&&!st.dead&&!noRoll){marks.o
   const whole=d;for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(d<whole)marks.broke=true;if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
-  st.hp-=d;souls.onHurt(d);if(src)elites.onHitPlayer(src,d);   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
-  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}
+  st.hp-=d;souls.onHurt(d);if(src){elites.onHitPlayer(src,d);ailment(src);/* STATUS: ?new=heroAilments */}   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
+  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;if(G.vale?.fall?.())return;/* LAND: a fight that ends on one knee */G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}

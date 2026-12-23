@@ -1,0 +1,197 @@
+{
+ "model": "hero_m.glb",
+ "size": 512,
+ "zones": {
+  "main": {
+   "lum": 0.0294,
+   "share": 0.518,
+   "color": "#562413"
+  },
+  "trim": {
+   "lum": 0.6506,
+   "share": 0.187,
+   "color": "#c9c3a5"
+  },
+  "metal": {
+   "lum": 0.4227,
+   "share": 0.009,
+   "color": "#dd9c4f"
+  }
+ },
+ "groups": [
+  {
+   "id": 0,
+   "L": 74.695,
+   "a": 28.05,
+   "b": 36.84,
+   "C": 46.303,
+   "hue": 52.714,
+   "share": 0.189,
+   "head": 0.118,
+   "face": 0.148,
+   "rgb": "#faa275",
+   "zone": "skip",
+   "why": "skin"
+  },
+  {
+   "id": 1,
+   "L": 13.838,
+   "a": 16.883,
+   "b": 14.2,
+   "C": 22.06,
+   "hue": 40.066,
+   "share": 0.117,
+   "head": 0.004,
+   "face": 0.004,
+   "rgb": "#3c180e",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 2,
+   "L": 27.598,
+   "a": 26.069,
+   "b": 32.165,
+   "C": 41.403,
+   "hue": 50.976,
+   "share": 0.159,
+   "head": 0.442,
+   "face": 0.18,
+   "rgb": "#6d2e0e",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 3,
+   "L": 87.454,
+   "a": 5.53,
+   "b": 23.754,
+   "C": 24.389,
+   "hue": 76.895,
+   "share": 0.107,
+   "head": 0.002,
+   "face": 0.148,
+   "rgb": "#f6d6ae",
+   "zone": "trim",
+   "why": "second color"
+  },
+  {
+   "id": 4,
+   "L": 77.092,
+   "a": 7.147,
+   "b": 23.044,
+   "C": 24.127,
+   "hue": 72.77,
+   "share": 0.05,
+   "head": 0.009,
+   "face": 0.061,
+   "rgb": "#dab894",
+   "zone": "trim",
+   "why": "second color"
+  },
+  {
+   "id": 5,
+   "L": 56.846,
+   "a": -25.804,
+   "b": -18.157,
+   "C": 31.552,
+   "hue": 215.131,
+   "share": 0.029,
+   "head": 0.0,
+   "face": 0.0,
+   "rgb": "#0a96a7",
+   "zone": "trim",
+   "why": "second color"
+  },
+  {
+   "id": 6,
+   "L": 22.615,
+   "a": 24.314,
+   "b": 26.023,
+   "C": 35.614,
+   "hue": 46.944,
+   "share": 0.085,
+   "head": 0.072,
+   "face": 0.055,
+   "rgb": "#5d240e",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 7,
+   "L": 29.372,
+   "a": 15.54,
+   "b": 15.949,
+   "C": 22.268,
+   "hue": 45.744,
+   "share": 0.024,
+   "head": 0.059,
+   "face": 0.086,
+   "rgb": "#623b2d",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 8,
+   "L": 56.826,
+   "a": 17.331,
+   "b": 27.32,
+   "C": 32.353,
+   "hue": 57.611,
+   "share": 0.015,
+   "head": 0.22,
+   "face": 0.282,
+   "rgb": "#b27c59",
+   "zone": "skip",
+   "why": "skin"
+  },
+  {
+   "id": 9,
+   "L": 36.071,
+   "a": 26.745,
+   "b": 32.673,
+   "C": 42.224,
+   "hue": 50.697,
+   "share": 0.045,
+   "head": 0.098,
+   "face": 0.038,
+   "rgb": "#864120",
+   "zone": "main",
+   "why": "main color family"
+  },
+  {
+   "id": 10,
+   "L": 70.633,
+   "a": 16.708,
+   "b": 49.619,
+   "C": 52.356,
+   "hue": 71.39,
+   "share": 0.009,
+   "head": 0.005,
+   "face": 0.005,
+   "rgb": "#e19f51",
+   "zone": "metal",
+   "why": "gold / brass"
+  },
+  {
+   "id": 11,
+   "L": 18.06,
+   "a": 20.889,
+   "b": 16.602,
+   "C": 26.683,
+   "hue": 38.477,
+   "share": 0.171,
+   "head": 0.002,
+   "face": 0.002,
+   "rgb": "#4b1e14",
+   "zone": "main",
+   "why": "main color family"
+  }
+ ],
+ "note": "made by tools/dyemap.py; red = main, green = trim, blue = metal; fix with --set N=zone",
+ "emblem": {
+  "color": "#7d7a5d",
+  "lum": 0.1907,
+  "map": "hero_m.emblem.png"
+ }
+}

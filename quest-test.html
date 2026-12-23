@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidefall: quest test</title>
+<!-- The quest system on a small stand-in street with a throwaway hero. Nothing is ever saved.
+     ?quest=demo                the demo quest from the beginning
+     &at=wait|visitor|tell      start at that step       &end=dark|lit   start after that ending
+     &cls=mage &guild=keepers   who he is                &open=stories|guilds   open the journal
+     &full                      a made-up past, so the journal and the guild page have something to show
+     Click to walk, click a person to talk, 1 to 4 answers, J the journal, G the guilds. -->
+<link rel="stylesheet" href="css/icons.css">
+<style>
+@font-face{font-family:Nunito;font-weight:700;src:url(assets/fonts/Nunito_700Bold.ttf)}
+@font-face{font-family:Fraunces;font-weight:700;src:url(assets/fonts/Fraunces_700Bold.ttf)}
+html,body{margin:0;height:100%;overflow:hidden;background:#241a40}canvas{display:block}
+#tfMini{position:fixed;top:12px;right:15px;width:clamp(172px,25vh,260px);aspect-ratio:1;border-radius:22px;background:#123a55cc;border:1px solid #a8fff266;z-index:4;display:grid;place-items:center;color:#a8fff2;font:700 15px Nunito}
+#hint{position:fixed;left:14px;bottom:12px;color:#fff;font:700 15px Nunito;-webkit-text-stroke:4px #07122e;paint-order:stroke fill;pointer-events:none}
+html.qTalking #hint{opacity:0}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);color:#fff;font:700 17px Nunito;-webkit-text-stroke:4px #07122e;paint-order:stroke fill;z-index:9}
+</style>
+<div id="tfMini">the map is here</div><div id="hint">Click to walk. Click a person to talk. J: journal, G: guilds.</div><div id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/quests/testPage.js"></script>
+</html>

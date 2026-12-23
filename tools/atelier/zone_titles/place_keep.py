@@ -60,8 +60,8 @@ def build(samples):
     kit.start('lamps')
     for x,z in ((-7.35,-1.35),(7.3,-1.5)): kit.lamppost((x,WATER+.5,z),1.75,0 if x<0 else pi,.8,1.1)
     piece()
-    kit.start('perch'); rock((6.15,WATER+.1,2.3),(1.0,.62,.7),91,3,'keep',.5); leaves((6.7,WATER+.5,2.5),.3,120,'ivy',98,.08,.55,(1.4,.45,1)); piece()
-    model('blender/enemies/barrel_crab.glb',(6.1,WATER+.62,2.3),1.05,yaw=-.35)
+    kit.start('perch'); rock((5.6,WATER+.1,2.3),(1.0,.62,.7),91,3,'keep',.5); leaves((6.15,WATER+.5,2.5),.3,120,'ivy',98,.08,.55,(1.4,.45,1)); piece()
+    model('blender/enemies/barrel_crab.glb',(5.55,WATER+.62,2.3),1.05,yaw=-.35)
     water(LT,q)
     sun('key',(-.55,.75,.75),'ffe6bc',3.7,.12); sun('rim',(.7,.5,-.7),'c4f0ff',1.6,.2); area('low',(0,WATER+.1,4),(0,1,0),'7af0e0',25,9,2)
     return dict(sheet=q,obs=obs,fog=('6fc4d8',6,60,.62),aura=('0b3a66',.7,.35),exposure=.98,sweep=lambda:sweep(('fff3c8',),1.0))
@@ -73,7 +73,7 @@ def water(LT,q):
     r=node(t,'ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=L('a8f7ea'); e[1].position=.30; e[1].color=L('0b86a4'); a=e.new(.03); a.color=L('4fdcd6'); a=e.new(.08); a.color=L('17a9b8'); t.links.new(vo.outputs[0],r.inputs[0])
     # foam where stone meets the sea, painted from the letters' own footprint
     w_=1600; h_=800; row=int((H0/2-WATER)*q.PX); on=cv2.resize((q.m[row:row+1]>127).astype(np.uint8)*255,(w_,1),interpolation=cv2.INTER_AREA)[0]>90; f=np.ones((h_,w_),np.uint8); z=(np.arange(h_)+.5)/h_*8-4; f[(z>-1.0)&(z<.3)]=1-on.astype(np.uint8); d=cv2.distanceTransform(f,cv2.DIST_L2,5)*16/w_
-    xg,zg=np.meshgrid((np.arange(w_)+.5)/w_*16-8,z); nn=kit.fbm(np.c_[xg.ravel()*1.6,zg.ravel()*2.4,0*xg.ravel()],3).reshape(h_,w_); foam=np.maximum(step(.13,.05,d+(nn-.5)*.16),.75*np.exp(-((d-.34-(nn-.5)*.3)/.035)**2)*step(.35,.5,nn)); foam=np.maximum(foam,.45*np.exp(-((d-.62-(nn-.5)*.5)/.03)**2)*step(.45,.6,nn))
+    xg,zg=np.meshgrid((np.arange(w_)+.5)/w_*16-8,z); nn=kit.fbm(np.c_[xg.ravel()*1.6,zg.ravel()*2.4,0*xg.ravel()],3).reshape(h_,w_); n3=kit.fbm(np.c_[xg.ravel()*4.2+9,zg.ravel()*5.5,0*xg.ravel()+2],3).reshape(h_,w_); foam=np.maximum(.85*step(.17,.02,d+(nn-.5)*.26)*step(.36,.60,n3+.25*step(.05,0,d)),.75*np.exp(-((d-.34-(nn-.5)*.3)/.035)**2)*step(.35,.5,nn)); foam=np.maximum(foam,.45*np.exp(-((d-.62-(nn-.5)*.5)/.03)**2)*step(.45,.6,nn))
     im=image('foam',foam[::-1].astype(np.float32),False); tx=node(t,'ShaderNodeTexImage',image=im,extension='CLIP'); m2=node(t,'ShaderNodeMapping'); m2.inputs[1].default_value=(.5,.5,0); m2.inputs[3].default_value=(1/16,1/8,1); t.links.new(g.outputs['Position'],m2.inputs[0]); t.links.new(m2.outputs[0],tx.inputs[0])
     mx=node(t,'ShaderNodeMix',data_type='RGBA'); t.links.new(tx.outputs[0],mx.inputs[0]); t.links.new(r.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=L('ffffff'); t.links.new(mx.outputs[2],p.inputs['Base Color']); t.links.new(mx.outputs[2],p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value=.30
     bu=node(t,'ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.16; t.links.new(n.outputs[0],bu.inputs['Height']); t.links.new(bu.outputs[0],p.inputs['Normal'])

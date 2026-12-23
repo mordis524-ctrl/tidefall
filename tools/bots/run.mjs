@@ -1,5 +1,6 @@
 // BALANCE BOTS runner: loads the real game without drawing it and lets bots (tools/bots/bot.js) play it on a fast clock.
 //   node tools/bots/run.mjs --zones drownedKeep,iceCaverns --classes warrior,ranger,mage --skills careful,clumsy
+//        --boss tollkeeper   a final boss that has no room of his own yet, as the last room of --zones (js/world.js TEST_ROOMS); with --part boss
 //        --part full|elite|boss|chain --tries 4 --seeds 11,12 --lvl right|+5|+10|<n> [--root <other checkout>] [--out file.json]
 // Needs: npm packages playwright and three@0.170.0 (set BOT_MODULES to the folder that holds node_modules).
 // "right" level = the dungeon's own level (Keep 1, Ice 8, Ember 15: the floors in js/data/scaling.js); a hero past level 1 gets a rare weapon.
@@ -22,6 +23,8 @@ const patch = (f, s) => {
   if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
   if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
+  if (f === '/js/boss/tollkeeper.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
+  if (f === '/js/world.js' && arg('boss')) sub('return PRESETS[zp]||PRESETS.drownedKeep;', `return testRoom('${arg('boss')}');`);
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');
   return s;
 };

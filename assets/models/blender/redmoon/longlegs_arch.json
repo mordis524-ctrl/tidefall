@@ -1,0 +1,76 @@
+{
+ "clips": {
+  "asleep": {
+   "seconds": 3.0,
+   "loop": true,
+   "note": "a plain ruin: shutters closed, legs straight. Only the bird, the vines and the washing move"
+  },
+  "wake": {
+   "seconds": 4.0,
+   "loop": false,
+   "hit": 2.47,
+   "note": "a shiver, one peek through the shutters, then they fly open (2.47 s: the water comes back)"
+  },
+  "idle": {
+   "seconds": 4.0,
+   "loop": true,
+   "note": "breathes, looks both ways, blinks with its shutters"
+  },
+  "walk": {
+   "seconds": 2.4,
+   "loop": true,
+   "note": "four heavy beats, one per foot: feet land at [0.0, 0.6, 1.2, 1.8] s (front left at 0). Covers 2.00 m a second"
+  },
+  "stomp": {
+   "seconds": 1.8,
+   "loop": false,
+   "hit": 1.03,
+   "note": "right front foot comes down 1.4 m further forward than it stood"
+  },
+  "stomp_l": {
+   "seconds": 1.8,
+   "loop": false,
+   "hit": 1.03,
+   "note": "left front foot comes down 1.4 m further forward than it stood"
+  },
+  "sweep": {
+   "seconds": 2.2,
+   "loop": false,
+   "hit": 1.1,
+   "note": "right front leg sweeps across the front, a hand above the ground"
+  },
+  "kneel": {
+   "seconds": 1.4,
+   "loop": false,
+   "hit": 0.83,
+   "note": "both knees hit the ground, the face comes down to 3 m. Hold with kneeling"
+  },
+  "kneeling": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "out of breath, face low: the opening"
+  },
+  "rise": {
+   "seconds": 1.2,
+   "loop": false,
+   "note": "back up"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 0.83,
+   "note": "head up, balcony wide open: all the water lets go from 0.83 to 2 s"
+  },
+  "stunned": {
+   "seconds": 2.67,
+   "loop": true,
+   "note": "knock-kneed and swaying, lanterns rolling round in the windows"
+  },
+  "death": {
+   "seconds": 5.0,
+   "loop": false,
+   "hit": 2.33,
+   "note": "legs slide out front and back, the span settles on the ground (2.33 s) and the shutters close: a bridge. Deck 3.5 m up, 22 m from foot to foot"
+  }
+ }
+}

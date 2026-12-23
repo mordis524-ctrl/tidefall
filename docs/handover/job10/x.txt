@@ -1,0 +1,41 @@
+until tfScene.active
+run 20
+js tfScene.skip(true)
+ai off
+god
+until !tfScene.active
+run 15
+hud off
+at 0 3 0 -3
+run 30
+cam 2.2 3.6 9 0 2.9 0
+shot x_front
+cam 1.2 4.6 3.6 0 4.3 0
+shot x_bell
+cam -7 3.2 4.5 0 2.7 0
+shot x_side
+cam 1.5 4 -9 0 2.8 0
+shot x_back
+cam off
+fire W
+act 1.3
+cam 1.2 4.6 5.2 0 3.9 0
+shot x_blaze
+cam off
+until tfBossTest.brain.hazards().tide.phase==='high'
+run 20
+js (()=>{const b=tfBossTest.brain.boss,c=tfBossTest.brain.props.columns[2];b.g.position.x=c.x+2.6;b.g.position.z=c.z-1.5;tfBossTest.player.position.set(c.x-1.2,0,c.z+1.2);})()
+run 40
+fire Q
+until tfBossTest.brain.boss.stun>0
+run 9
+shot c3
+run 30
+shot c4
+cam 3 3.5 7.5 0 2.2 0
+shot c5
+js tfBossTest.player.position.set(-2.4,0,7)
+cam off
+run 120
+hud on
+shot w9

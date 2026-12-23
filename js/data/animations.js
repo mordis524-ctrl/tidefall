@@ -281,6 +281,24 @@ ANIMATIONS.push(
   })
 );
 
+// THE TOLLKEEPER (js/fx/tollFx.js + the shared warnings). Deep sea green, old brass, foam.
+const tollSea = { color: [.03, .46, .50], edge: [1.25, .92, .38], shadow: [.004, .05, .09], foam: [.82, 1, .95] };
+ANIMATIONS.push(
+  captain('tollTelegraph', 'Tollkeeper ground warning', 'bossTelegraph', { ...tollSea, color: [.02, .36, .40], edge: [1.5, 1.2, .5], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
+  captain('tollSafe', 'Toll stone, safe', 'dryStone', { color: [1.05, .62, .12], edge: [1.5, 1.22, .55], shadow: [.10, .06, .01], duration: 3.2, radius: 2.35, lift: .72, height: 1.7 }),
+  captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
+  captain('tollBlaze', 'Light gathers in the crack', 'blaze', { ...tollSea, color: [.02, .62, .56], edge: [.55, 1.25, 1.1], duration: 1.34, radius: 3.1, height: 4.5, count: 15 }),
+  captain('tollNote', 'One stroke of the bell', 'bellRing', { ...tollSea, duration: .6, radius: 3.4, halo: 3.4, height: 4.7, count: 2 }),
+  captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], hot: [1.5, .30, .08], duration: 3.4, radius: 3, soon: 1.4 }),
+  captain('tollBurst', 'A bell of light', 'bellBurst', { ...tollSea, color: [.05, .62, .62], duration: .85, radius: 3, height: 3.7, count: 18, spread: 3.2, lift: 2.6, shardSize: .13 }),
+  captain('tollWave', 'Ring of water', 'tollWave', { ...tollSea, color: [.03, .40, .48], duration: 1.5, from: 1.6, radius: 12.5, height: 1.15, width: 1.5 }),
+  captain('tollCrown', 'Crown of water', 'crown', { ...tollSea, color: [.04, .44, .52], duration: .9, radius: 1.5, height: 2.4, teeth: 11, count: 20, spread: 2.6, lift: 2.8, shardSize: .11 }),
+  captain('tollSurge', 'The tide breaks on a stone', 'crown', { ...tollSea, color: [.04, .44, .52], duration: 1, radius: 2.95, height: 1.15, teeth: 23, skirt: .22, drops: false }),
+  captain('tollSweep', 'The club sweeps', 'sweep', { ...tollSea, color: [.04, .46, .54], duration: .5, radius: 4.7, span: 2.6, height: 2, side: 1 }),
+  captain('tollCrash', 'The club lands', 'clubFall', { ...tollSea, color: [.05, .60, .62], duration: 1.3, radius: 3, count: 9, splash: 1.5, spread: 2.2, lift: 2.4, shardSize: .11, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13 }),
+  captain('tollCatch', 'The chain bites', 'bellRing', { ...tollSea, edge: [1.3, .9, .35], duration: .55, radius: 2.4, halo: 1.6, height: 1.2, count: 3 }),
+);
+
 // THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
 const forge = { color: [2.2, .55, .06], edge: [2.6, 1.7, .4], shadow: [.07, .02, .01], mistColor: [.16, .12, .12] };
 ANIMATIONS.push(
@@ -314,12 +332,29 @@ ANIMATIONS.push(
   })
 );
 
+// VESPERLOCK (js/fx/vesperFx.js + the shared warnings). Mint light, stained glass, old brass; plum ink under the warnings.
+const dusk = { color: [.02, .50, .47], edge: [.62, 1.42, 1.22], shadow: [.05, .008, .11] };
+ANIMATIONS.push(
+  captain('vesperTelegraph', 'Vesperlock ground warning', 'bossTelegraph', { ...dusk, shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 13, hot: [1.0, .03, .11] }),
+  captain('vesperSafe', 'Safe behind your door', 'safeCircle', { color: [.85, .52, .10], edge: [1.2, .92, .35], shadow: [.10, .05, .01], haloStrength: .3, duration: 1.4, radius: 1.3, thickness: .12, opacity: .72, pulse: 3, count: 14, size: .12, height: 1.6, ticks: 8, speed: .45 }),
+  captain('vesperRoad', 'The way of the wall', 'vesperRoad', { duration: 1.25, length: 28, width: 15 }),
+  captain('vesperKey', 'The key turns', 'vesperKey', { duration: 1.65, hit: .76, radius: 7.4, turn: -.73, span: 3.6 }),
+  captain('vesperSweep', 'Talons', 'vesperSweep', { duration: .8, radius: 7.4, turn: -.73, span: 3.6 }),
+  captain('vesperStab', 'Claw', 'vesperStab', { duration: .42, radius: 5.2 }),
+  captain('vesperBars', 'Two doors slam', 'vesperBars', { duration: 1.85, hit: .675, half: 4.3, length: 8, height: 3.6 }),
+  captain('vesperLatch', 'The lock springs', 'vesperLatch', { duration: .9, height: 4.4, radius: 9 }),
+  captain('vesperRing', 'A ring of light runs out', 'vesperRing', { duration: .7, radius: 6.5 }),
+  captain('vesperShards', 'Glass flies', 'vesperShards', { duration: 1, count: 30, size: .38, radius: 2.5, height: 1.4, spread: 6, lift: 5 }),
+  captain('vesperStamp', 'He stamps down', 'iceCrack', { ...brine, ...dusk, edge: [1.25, .85, .36], mistColor: [.20, .30, .30], duration: 1.3, radius: 3.2, thickness: .09, count: 9, segments: 6, shake: .2, shakeDuration: .24, lift: 1.1, burst: .2, puffs: 22, opacity: .38 }, { count: 11 }, { count: 13 })
+);
+
 // AURAS (js/fx/auraFx.js, worn through js/looks/auras.js; catalog in js/data/auras.js). Looping cosmetic looks around
 // the hero. `duration` is only for previews in the Animation Library; worn auras loop forever.
 ANIMATIONS.push(
   { id: 'auraPetalDrift', name: 'Aura: Petal Drift', draw: 'auraPetals', settings: {
     duration: 6, glow: 1, color: [1, .2, .5], edge: [1, .5, .68], sparkle: [1.15, .85, .3],
     count: 18, size: .23, radius: 1, height: 2.3, speed: .55, opacity: 1, sparkles: 10, sparkleSize: .2 } },
+  { id: 'auraHomewardWings', name: 'Aura: Homeward Wings', draw: 'auraWings', settings: { duration: 6, glow: 1, color: [.06, .86, .76], edge: [.62, 1.35, 1.2], width: .66, tall: 1.34, height: .52, back: .27, motes: 9 } },
   { id: 'auraRuneOrbit', name: 'Aura: Rune Orbit', draw: 'auraRunes', settings: {
     duration: 6, glow: 1, color: [.35, .85, 1.25], edge: [.45, .75, 1.2], count: 6, size: .3, radius: .85, height: 1.05,
     speed: .7, opacity: .9, ringRadius: .78, ringWidth: .035, ticks: 18, motes: 10 } },

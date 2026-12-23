@@ -7,6 +7,10 @@ const SHARED = [
 ];
 const ABILITY_ROW = 'Cleave · Spin · Jump · War Cry';
 
+// LAND: the pages of the journal, only where a land has stories (js/land/story.js). The same keys in both ways of moving.
+export const PAGE_KEYS = { KeyJ: 'stories', KeyG: 'guilds' };
+export const addHelp = () => { for (const s of Object.values(SCHEMES)) if (!s.help.some(h => h[0] === 'Journal')) s.help.push(['Journal', 'J'], ['Guilds and factions', 'G']); };
+
 export const DEFAULT_SCHEME = 'click';
 export const SCHEMES = {
   click: {
@@ -28,3 +32,10 @@ export const SCHEMES = {
       ['Walk to a chest or villager', 'Click it'], ...SHARED],
   },
 };
+
+// FAVORS: the keys that call the people who owe you one (first and second place), the same in both ways of moving. By key position, so
+// every keyboard has them under the same finger. With Shift: the page where you pick them. The row below joins the Controls list in
+// Settings once a hero has earned one (js/favors/slot.js).
+export const FAVOR_KEYS = { KeyC: 0, KeyV: 1 };
+export const FAVOR_LABELS = ['C', 'V'];
+export const FAVOR_HELP = [['Call someone who owes you one', 'C · V'], ['Pick who comes along', 'Shift + C']];

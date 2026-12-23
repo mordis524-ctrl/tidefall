@@ -1,0 +1,30 @@
+{
+ "size": [
+  3.0,
+  1.65,
+  6.04
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {},
+ "palettes": {
+  "flower": {
+   "magenta": null,
+   "coral": [
+    "#8c1f1a",
+    "#ff7a4a",
+    "#ffe3b0"
+   ],
+   "lilac": [
+    "#40207e",
+    "#9a6cf0",
+    "#f1dcff"
+   ]
+  }
+ },
+ "triangles": 1288,
+ "run": 6.0,
+ "rise": 1.5,
+ "width": 3.0
+}

@@ -1,0 +1,88 @@
+{
+ "clips": {
+  "asleep": {
+   "seconds": 5.0,
+   "loop": true,
+   "note": "stands with his head down, waiting for something"
+  },
+  "wake": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.87,
+   "note": "he heard you: listens left, listens right, then the light in the hood looks straight at you"
+  },
+  "idle": {
+   "seconds": 5.0,
+   "loop": true,
+   "note": "turns his head and tilts it, listening for bells"
+  },
+  "walk": {
+   "seconds": 2.27,
+   "loop": true,
+   "note": "very slow, long steps, the crook planted once a stride. Covers 1.75 m a second"
+  },
+  "whistle": {
+   "seconds": 2.4,
+   "loop": false,
+   "hit": 1.0,
+   "note": "two fingers to where a mouth would be. The flock comes"
+  },
+  "sweep": {
+   "seconds": 2.4,
+   "loop": false,
+   "hit": 1.2,
+   "note": "the crook mows the moor from his right to his left"
+  },
+  "hook": {
+   "seconds": 2.6,
+   "loop": false,
+   "hit": 1.03,
+   "note": "reaches out with the hook (1.03 s), holds, and pulls you in (1.2 to 1.5 s)"
+  },
+  "lantern": {
+   "seconds": 4.2,
+   "loop": false,
+   "hit": 3.23,
+   "note": "the ultimate: lantern high from 1.7 s, brought down at 3.23 s"
+  },
+  "kneel": {
+   "seconds": 1.33,
+   "loop": false,
+   "hit": 0.73,
+   "note": "folds down like a paper lantern. Goes into kneeling"
+  },
+  "kneeling": {
+   "seconds": 3.0,
+   "loop": true,
+   "note": "on his knees, holding on to the crook: the opening"
+  },
+  "rise": {
+   "seconds": 1.47,
+   "loop": false,
+   "note": "back up"
+  },
+  "stunned": {
+   "seconds": 3.2,
+   "loop": true,
+   "note": "sways like a bell, one mitten on his hat"
+  },
+  "vanish": {
+   "seconds": 1.4,
+   "loop": false,
+   "hit": 1.13,
+   "note": "folds up and goes into the ground like a stone into water"
+  },
+  "appear": {
+   "seconds": 1.33,
+   "loop": false,
+   "hit": 0.53,
+   "note": "comes up hat first"
+  },
+  "death": {
+   "seconds": 5.67,
+   "loop": false,
+   "hit": 3.2,
+   "note": "he sits down (3.2 s), looks once to the side, the lantern goes out (4.9 s), then the light in the hood. The bells go quiet"
+  }
+ }
+}

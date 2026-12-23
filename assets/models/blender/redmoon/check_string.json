@@ -1,0 +1,22 @@
+{
+ "size": [
+  0.64,
+  0.8,
+  0.79
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {},
+ "palettes": {
+  "shutter": {
+   "teal": "#46b3b4",
+   "plum": "#7a4a9c",
+   "moss": "#6f9444"
+  }
+ },
+ "triangles": 1724,
+ "rig": true,
+ "creature": true,
+ "height": 0.75
+}

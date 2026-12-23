@@ -4,6 +4,7 @@
 // Soul damage goes through ctx.damageEnemy with petHit = true (no crits, and it never feeds Forge Heat).
 import * as THREE from 'three';
 import { soulPower } from './soulState.js';
+import { status } from '../status/store.js';   // STATUS
 
 export function createSoulPowers(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
@@ -12,7 +13,7 @@ export function createSoulPowers(ctx) {
   let heat = 0, heatGlow = null, guard = 0;   // guard = seconds of Undying Tide protection left
   const alive = () => enemies.filter(e => !e.dead && e.spawn >= 1);
   const hitEnemy = (e, amt, from, kb = 0, stun = 0, kind = 'hit') => ctx.damageEnemy(e, Math.max(1, Math.round(amt)), from, kb, stun, true, null, 'none', kind);
-  const slowEnemy = (e, f, sec) => { if (e.def?.boss) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, sec); e.spd = e.baseSpd * (1 - f); };
+  const slowEnemy = (e, f, sec) => { if (e.def?.boss) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, sec); e.spd = e.baseSpd * (1 - f); status.set(e, 'chill', { seconds: sec, slow: f, from: 'Your souls' }); };
   const nearest = (p, r) => { let best = null, bd = r; for (const e of alive()) { const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (d < bd) { bd = d; best = e; } } return best; };
   const area = (x, z, r, fn) => { for (const e of alive()) if (Math.hypot(e.g.position.x - x, e.g.position.z - z) < r + .4 * (e.def?.size || 1)) fn(e); };
 
@@ -162,5 +163,5 @@ export function createSoulPowers(ctx) {
     for (const c of chunks) scene.remove(c.m); chunks.length = 0;
     heat = 0; guard = 0; for (const k in cd) cd[k] = 0;
   }
-  return { onKill, onCast, onHit, onHurt, update, clear, get heat() { return heat; } };
+  return { onKill, onCast, onHit, onHurt, update, clear, get heat() { return heat; }, get rest() { return soulPower('undyingTide') ? cd.undyingTide : 0; } };
 }

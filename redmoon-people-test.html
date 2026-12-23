@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tidefall: people of the Redmoon Coast</title>
+<!-- Everybody in a row, dressed. ?from=0&n=8  ?id=linnet,ambrose  ?walk  ?close  ?pose=sit|kneel -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#241a40}.t{position:fixed;color:#fff;font:700 13px Nunito,system-ui;-webkit-text-stroke:3px #07122e;paint-order:stroke fill;transform:translate(-50%,0)}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {scene,camera,renderer,sun} from './js/core.js';import {createPeople} from './js/land/people.js';import {PEOPLE} from './js/data/people/redmoon.js';import {DRESS,SIZE} from './js/data/people/redmoonDress.js';import {newZoneContext} from './js/kit.js';import {lightZone} from './js/graphics/materials.js';import {TOWN_SHAPE} from './js/zones/applebellGreen.js';
+const q=new URLSearchParams(location.search),ids=q.get('id')?.split(',');let P=PEOPLE.filter(p=>p.look?.model||DRESS[p.id]?.body);P=ids?P.filter(p=>ids.includes(p.id)):P.slice(+q.get('from')||0,(+q.get('from')||0)+(+q.get('n')||8));
+const step=+q.get('step')||1.7,row=P.map((p,i)=>({...p,at:[(i-(P.length-1)/2)*step,0],face:+q.get('face')||0,look:{...p.look,scale:(p.look.scale||1)*SIZE}}));
+const ctx=newZoneContext({id:'applebellGreen',size:34,shape:'town',pieces:[]},{scene,heightAt:TOWN_SHAPE.heightAt,shoreZ:()=>999,waterY:-1});lightZone(scene,ctx.look);
+const g=new T.Mesh(new T.PlaneGeometry(200,200).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#d9b08c'}));g.receiveShadow=true;scene.add(g);
+const folk=createPeople({scene,people:row,dress:DRESS,know:()=>q.has('pose')});for(const m of folk.list){m.root.rotation.y=+q.get('face')||0;if(q.has('walk'))m.walk(true);if(q.get('pose')&&q.get('pose')!=='own')m.as(q.get('pose'));}
+const wide=P.length*step,d=wide*.5/Math.tan(camera.fov*Math.PI/360)/camera.aspect;camera.position.set(0,q.has('top')?d*1.1:1.5+d*.1,d+.6);camera.lookAt(0,q.has('top')?.8:+q.get('y')||1,0);
+for(const p of row){const t=document.createElement('div');t.className='t';t.textContent=p.id;const v=new T.Vector3(p.at[0],0,.6);camera.updateMatrixWorld();v.project(camera);t.style.left=(v.x+1)*50+'%';t.style.top=(1-v.y)*50+'%';document.body.append(t);}
+sun.position.set(-20,40,30);const c=new T.Clock();globalThis.folk=folk;let n=0;renderer.setAnimationLoop(()=>{folk.update(Math.min(.05,c.getDelta()),0,0);renderer.render(scene,camera);if(folk.list.every(m=>m.mdl||m.made)&&++n>6)globalThis.READY=true;});
+</script></html>

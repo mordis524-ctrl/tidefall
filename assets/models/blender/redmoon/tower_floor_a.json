@@ -1,0 +1,37 @@
+{
+ "size": [
+  17.0,
+  0.05,
+  17.0
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [],
+ "clips": {},
+ "palettes": {
+  "cloth": {
+   "wine": "#c02744",
+   "bay": "#1f9a9c",
+   "saffron": "#e59a2c"
+  },
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  }
+ },
+ "triangles": 1623,
+ "tower": true,
+ "look": "a",
+ "radius": 8.5,
+ "hole": {
+  "angles": [
+   -1.72,
+   -1.02
+  ],
+  "from_wall": [
+   1.0,
+   2.55
+  ]
+ }
+}

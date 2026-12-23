@@ -1,0 +1,21 @@
+{
+ "size": [
+  0.66,
+  0.72,
+  0.55
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [
+  [
+   0.0,
+   0.4,
+   0.1,
+   "#ffb45a",
+   2
+  ]
+ ],
+ "clips": {},
+ "palettes": {},
+ "triangles": 576
+}

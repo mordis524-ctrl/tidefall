@@ -1,0 +1,18 @@
+until tfScene.active
+run 20
+js tfScene.skip(true)
+ai off
+god
+until !tfScene.active
+run 15
+at 0 3 0 -4
+run 60
+fire Q
+act 1.0
+shot 05_Q_slam_windup
+until tfBossTest.brain.boss.act?.landed
+run 4
+shot 06_Q_slam_hit
+run 13
+shot 07_Q_slam_after
+run 60
