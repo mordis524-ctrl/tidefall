@@ -4,6 +4,12 @@ The owner, Dec 23, 11:40 am: "How are the creatures looking? Do we need to make 
 
 **The one idea they share:** nobody on this coast has let go of anything for a hundred years, and by now the *things* have started to do it, too. Nobody is evil. Each one can be read from its outline alone, does one thing no other enemy does, and has one trick a player learns after two or three fights.
 
+**Two moods (the owner, 12:21 pm: "can you make them not so cutesy all the time?"):** the terraces may stay playful. **The gorge and the moor are menacing:** the same six ideas, but nobody winks. Dark, worn, sharp, larger than you'd like, slow to turn their heads. What's funny up there is only what you think afterward.
+- *Downspout:* wet black stone, a jaw that opens much too far, no arms to speak of. The green light sits deep in the throat.
+- *The Stray Gate:* tall wrought iron, two meters, the bars end in points like teeth, one post drags. The red latch is an eye until you're close enough.
+- *Stack:* seven black standing stones with moonlight in the joints, taller than a house door, and it turns its whole body to look at you.
+- *The Good Coat:* a long black mourning coat, nobody in it, the sleeves too long. It doesn't hurry.
+
 | Creature | Lives on | Takes the place of | Outline | Glow |
 |---|---|---|---|---|
 | **Sour Grapes** | Terraces | Sailor (swarm) | A fat bunch on four curly tendrils | wine violet |
