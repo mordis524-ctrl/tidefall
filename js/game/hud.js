@@ -1,7 +1,13 @@
 // Health and cooldown bars, damage numbers, loot labels, toast and banner fade.
 import { $, camera } from '../core.js';
 import { updLowHealth } from '../lowHealth.js';
+import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the new look (switch in js/data/newLooks.js)
+import { createHeroBar } from '../hud/heroBar.js';
+import { createBossBar } from '../hud/bossBar.js';
 import { G, gLoot, nums, st, tmpV } from './index.js';
+
+const heroBar=GLASS&&createHeroBar();
+export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 const potCdEl=$('aP').querySelector('.cd');
@@ -9,6 +15,7 @@ const cdEls={};
 for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 // Bars, cooldowns, damage numbers, loot labels, toast and banner fade.
 export function updateHud(dt){
+  if(heroBar&&G.hero){if($('bottom').checkVisibility({checkVisibilityCSS:true}))heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/G.kit[k].cooldownSeconds*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');
   for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.6;tmpV.copy(n.p).project(camera);n.d.style.left=((tmpV.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tmpV.y)/2*innerHeight)+'px';n.d.style.opacity=1-n.t/.9;

@@ -32,6 +32,8 @@ export const NEW = {
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
+  // screens
+  glassTide: true,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
 };
 {
