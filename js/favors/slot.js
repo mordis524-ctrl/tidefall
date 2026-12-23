@@ -5,6 +5,7 @@ import { FAVOR_HELP, FAVOR_LABELS, SCHEMES } from '../data/controls.js';
 import { PEOPLE } from '../data/people/redmoon.js';
 import { favorIcon, favorIconUrl } from './icons.js';
 import * as R from './rules.js';
+import { icon } from '../ui/icons.js';
 
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../css/favors.css', import.meta.url).href; document.head.append(css);
 const el = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -41,7 +42,7 @@ export function createSlots({ api, hero, now, sfx, setPaused, coop, G, st }) {
     page.querySelector('.fvNote').textContent = n > 1 ? 'Two of them come along. Once in a fight, each.' : 'One of them comes along. Once in a fight.'; if (focus) [...box.children].find(c => c.querySelector('h3').textContent === FAVORS[focus].name)?.querySelector('button')?.focus();
   }
   function open() {
-    if (page || !hero() || document.body.classList.contains('inMenu') || st.dead) return; page = el('div', '', `<section role="dialog" aria-modal="true" aria-labelledby="fvTitle"><header><h2 id="fvTitle">People who owe you one</h2><p class="fvNote"></p><button type="button" class="fvClose" aria-label="Close">Close</button></header><div class="fvList"></div></section>`); page.id = 'favorPage'; document.body.append(page); draw(); setPaused(true); sfx('turn');
+    if (page || !hero() || document.body.classList.contains('inMenu') || st.dead) return; page = el('div', '', `<section role="dialog" aria-modal="true" aria-labelledby="fvTitle"><header><h2 id="fvTitle">People who owe you one</h2><p class="fvNote"></p></header><button type="button" class="close fvClose" aria-label="Close">${icon('close', { cls: 'inherit' })}</button><div class="fvList"></div></section>`); page.id = 'favorPage'; document.body.append(page); draw(); setPaused(true); sfx('turn');
     page.addEventListener('click', e => { if (e.target === page || e.target.closest('.fvClose')) close(); }); page.querySelector('.fvClose').focus({ preventScroll: true });
   }
   function close() { if (!page) return; page.remove(); page = null; setPaused(false); sfx('turn'); }

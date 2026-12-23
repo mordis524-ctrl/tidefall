@@ -23,6 +23,7 @@
 //     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
 //     greet(person, asking)->sceneId|null, away(person)->bool,   people with a talk of their own, or who aren't there (js/tower/tower.js)
+//     shop(person)->{ask, sign, open(line)}|null,   somebody who sells: `ask` = what he says to see it, `sign` = the trade when there is something new
 //     pause(on),                          the journal opened or closed
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
 //
@@ -117,7 +118,7 @@ export function createQuests(o){
   function lightOf(p){
     if(!here(p))return null;if(o.greet?.(p,true))return 'gold';const l=topics(book,hero,p.id,now());
     if(l.some(t=>t.kind==='step'))return 'step';if(l.length)return 'gold';
-    return hasNews(lines,hero,p.id,now())?'blue':null;
+    return hasNews(lines,hero,p.id,now())?'blue':o.shop?.(p)?.sign||null;
   }
 
   // ---- doing things: everything goes through act() and comes back as events ----
@@ -169,18 +170,20 @@ export function createQuests(o){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
-    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text;
+    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=o.shop?.(p);
+    // a shop: what they always say is the greeting at the counter; something new is told here first, and then he may look
+    if(shop&&!m&&!l?.once){if(l){heard(hero,l);save();}stop();shop.open(l?words(l.text,hero):null);return;}
     if(!text)return stop();if(l){heard(hero,l);save();}
-    talk.open({...opts,scene:{id:null,lines:[{who:p.id,text:words(text,hero),sound:l?.sound,voice:l?.voice}],choices:[]},onOver:()=>{stop();refresh();}});
+    talk.open({...opts,scene:{id:null,lines:[{who:p.id,text:words(text,hero),sound:l?.sound,voice:l?.voice}],choices:shop?[{i:0,text:shop.ask,open:true,ask:null},{i:-1,text:'Another time.',open:true,ask:null}]:[]},onChoose:i=>{stop();refresh();if(!i)shop.open();},onOver:()=>{stop();refresh();}});
   }
   // Someone with more than one story asks which one he means.
-  function openHub(p,l){
+  function openHub(p,l,shop){
     const hello=p.hello||'Well? Which is it?';
     side=sideOf(p);with_=p;going=null;
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
-      choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>i<0?stop():begin(p,l[i])});
+      choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),...(shop?[{i:-2,text:shop.ask,open:true,ask:null}]:[]),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>{if(i>=0)return begin(p,l[i]);stop();if(i===-2)shop.open();}});
   }
-  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=topics(book,hero,p.id,now());sfx('turn');l.length>1?openHub(p,l):begin(p,l[0]);};
+  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=topics(book,hero,p.id,now());sfx('turn');const shop=o.shop?.(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   function tracked(){

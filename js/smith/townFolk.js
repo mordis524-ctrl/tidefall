@@ -5,7 +5,7 @@
 import * as T from 'three';
 import {createPuppet} from '../looks/puppet.js';
 import {FOLK} from '../data/smith.js';
-import {paintPiece} from '../fx/paintAtlas.js';
+import {SIGNS,shopSign} from './sign.js';   // LAND: the same sign for every land
 import {createCardTable} from './cardTable.js';
 import {heldPivot} from '../stones/weaponLooks.js';
 
@@ -20,12 +20,10 @@ const shown=(c,w,h,order)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBCo
 const TALL=340;
 function plate(text,[what,low,high],news){
   const c=document.createElement('canvas');let g=c.getContext('2d');const font='700 44px Fraunces,Georgia,serif';g.font=font;const w=Math.max(TALL-84,Math.ceil(g.measureText(text).width)+64),y=TALL-84;c.width=w;c.height=TALL;g=c.getContext('2d');g.font=font;g.textAlign='center';g.textBaseline='middle';
-  if(news){g.save();g.translate(w/2,130);let f=g.createRadialGradient(0,0,70,0,0,130);f.addColorStop(0,'#6fd8ff');f.addColorStop(.35,'#4ab8ff99');f.addColorStop(1,'#4ab8ff00');g.fillStyle=f;g.fillRect(-130,-130,260,260);
-    f=g.createRadialGradient(-24,-38,8,0,0,100);f.addColorStop(0,'#5fdcff');f.addColorStop(.55,'#1a83e6');f.addColorStop(1,'#0b3b96');for(const [r,k] of [[98,'#06142b'],[91,'#e9f9ff'],[82,f]]){g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=k;g.fill();}paintPiece(g,what,low,high,-74,-74,148);g.restore();}
+  if(news){g.save();g.translate(w/2,130);shopSign(g,[what,low,high]);g.restore();}
   const f=g.createLinearGradient(0,y,0,TALL);f.addColorStop(0,'#17466aee');f.addColorStop(1,'#081a35f2');g.fillStyle=f;g.beginPath();g.roundRect(4,y+4,w-8,76,24);g.fill();g.lineWidth=4;g.strokeStyle='#e8bd78';g.stroke();
   g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#04101f';g.strokeText(text,w/2,y+45);g.fillStyle='#fff4d6';g.fillText(text,w/2,y+45);const s=shown(c,w*.0068,TALL*.0068,8);s.center.set(.5,42/TALL);return s;
 }
-const SIGNS={smith:['hammer',[120,52,20],[255,176,64]],gambler:['dice',[176,96,60],[255,226,170]]};
 export function createTownFolk({scene,player,groundY,circles,glowTex,news,open}){
   let asked=null,t=0;const tmp=new T.Vector3();
   const people=FOLK.map(f=>{

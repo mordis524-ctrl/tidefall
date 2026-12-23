@@ -23,7 +23,7 @@ initMenus({
     if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
   stonecutter(){renderStonecutter($('stoneBody'),{...bag.ctx,changed(){bag.ctx.changed();saveNow();},weaponTip:(w,e)=>showTip(w,e,false)});},   // STONES: town service
-  shop:id=>showShop(id),   // SHOPS
+  shop(id){showShop(id);if(id==='stonecutter')this.stonecutter();},   // SHOPS
   skills(){stage.show({dom:$('skills'),avoid:$('skills').querySelector('.panel')});showSkills();},
   wardrobe(){stage.show({dom:$('wardrobe'),avoid:$('wardrobe').querySelector('.panel')});looks.wardrobe(G.hero,$('wardrobeBody'),()=>{saveNow();});},   // LOOKS: Wardrobe (dye, aura)
   classMaster(){heroSnapshot();   // LOOKS: Class Master (branch pick, evolution)

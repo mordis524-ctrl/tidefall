@@ -1,6 +1,7 @@
 // THE EVENING CLASS: ABSENT. A pupil went out for chalk. That was nineteen years ago, or eleven minutes, depending on who you ask.
 // Shapes: js/quests/rules.js. The clue to her luck stands in the first scene: she never finishes the word.
 import {AT} from './places.js';
+const KNOWN={met:['gambler',1]};   // he has been at her table in Applebell Green (js/game/shops.js)
 const M='redmoon.merry',went={picked:[M,'went']},sent={picked:[M,'sent']},kept={picked:[M,'kept']};
 export const QUEST={
   id:'redmoon.absent',name:'Absent',giver:'dill',land:'redmoon',kind:'guild',guild:'mages',level:21,
@@ -50,7 +51,9 @@ export const SCENES=[
 
   // ---- Merry ----
   {id:'chalk.merry',lines:[
-    {who:null,text:'A woman in a very good coat sits on a barrel, rolling two dice from hand to hand.'},
+    {who:null,when:{not:KNOWN},text:'A woman in a very good coat sits on a barrel, rolling two dice from hand to hand.'},
+    {who:null,when:KNOWN,text:'It’s Merry Copperluck, on a barrel, rolling two dice from hand to hand. The coat is better than the one she wears in Applebell Green.'},
+    {who:'merry',when:KNOWN,text:'You! HERE! I had you at twelve to one against. Those are a LOT of stairs. All right, let me think.'},
     {who:'merry',text:'Four to one you say “Good evening.” Nine to one you say my name. Even money you just stand there, and right now you’re costing me a fortune.'}],
    choices:[
     {text:'Good evening. (4 to 1)',do:{give:{gold:4}},to:'chalk.bet.evening'},
@@ -59,7 +62,8 @@ export const SCENES=[
   {id:'chalk.bet.evening',lines:[
     {who:'merry',text:'And I pay! I always pay. It just hardly ever comes up.'}],next:'chalk.roll'},
   {id:'chalk.bet.name',lines:[
-    {who:'merry',text:'Nine! Who’s been talking? …I bet it was Otto. I’d give you even money it was Otto.'}],next:'chalk.roll'},
+    {who:'merry',when:{not:KNOWN},text:'Nine! Who’s been talking? …I bet it was Otto. I’d give you even money it was Otto.'},
+    {who:'merry',when:KNOWN,text:'Nine! And I should have seen it coming. You’ve sat at my table. Of course you know my name.'}],next:'chalk.roll'},
   {id:'chalk.bet.chalk',lines:[
     {who:null,text:'The dice stop.'},
     {who:'merry',text:'I didn’t have a price on that one.'}],next:'chalk.roll'},

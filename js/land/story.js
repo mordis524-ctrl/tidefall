@@ -10,12 +10,15 @@ import {HITCH,HITCH_COURT} from '../data/land/hitch.js';
 import {createFilm} from './film.js';
 import {createQuests} from '../quests/world.js';
 import {addLeaves} from '../games/chance.js';
-import {know} from '../story/facts.js';
+import {know,storyState} from '../story/facts.js';
 import {fighting} from '../bellwake/calm.js';
 import {menuOpen} from '../menus.js';
 import {isWasd} from '../controls/scheme.js';
 import {getVolume} from '../audio.js';
 import {addHelp,PAGE_KEYS} from '../data/controls.js';
+import {STALLS} from '../data/stalls.js';
+import {newOnStall} from '../smith/stallRules.js';
+import {hasNews} from '../smith/smithRules.js';
 
 // What each land has to tell. Loaded only when somebody goes there.
 const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js')])
@@ -80,9 +83,15 @@ export function createStory(env,land,H,views,told,rooms=null){
   let telling='';
   function tell(){const s=quests.talk.state?.scene||'';if(s===telling)return;telling=s;if(s==='when.loop.open')duels.boss?.undo?.();if(s==='when.boats.dawn')env.game.G.vale.moon?.sunrise?.();}
 
+  // ---- who keeps a shop here: the one shop window of the game (js/data/stalls.js) ----
+  function shop(p){
+    const s=STALLS[p.id];if(!s||!know(hero,s.when,{zone:land.id}))return null;
+    return {ask:s.ask,sign:(s.opens==='wares'?newOnStall(hero,p.id,{zone:land.id}):hasNews({...hero,inv:st.inv,eq:st.eq},s.opens))?s.opens:null,open:line=>env.game.openStall(p,s,line)};
+  }
+
   // ---- the hero of this visit ----
   function meet(h){
-    quests?.dispose();hero=h;hero.gold=st.gold;hero.lvl=st.lvl;
+    quests?.dispose();hero=h;storyState(h).met.gambler??=h.shopSeen?.gambler===undefined?0:1;/* somebody who was at Merry's table before the game wrote that down */hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?[a,b]:ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
       clear,within,apart,through:between,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,
@@ -90,7 +99,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
       pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;env.save();}},
-      greet:(p,asking)=>guests?.greet(p,asking)||null,away:p=>!!guests?.away(p),onEvent(e){if(e.type==='scene')G.moving=G.held=false;guests?.hear(e);}});
+      greet:(p,asking)=>guests?.greet(p,asking)||null,away:p=>!!guests?.away(p),shop,onEvent(e){if(e.type==='scene')G.moving=G.held=false;guests?.hear(e);}});
     const named=new Set(told.people.map(p=>p.id));for(const p of folk.list)if(named.has(p.id))quests.body(p.id,p.root,{walk:p.walk});
   }
   // ---- the first time he sees it ----
