@@ -8,11 +8,13 @@ export const DOOR = {
   // together with the act below: about 6.5 s, then about 2.5 s
   first: { seconds: 2, push: .45, open: 1.75 }, later: { seconds: 1, push: .1, open: .9 },
   angle: 1.45,                         // how far the leaves swing (radians)
-  lamps: { asleep: .12, ready: 1.9 },  // the two witch lamps light when the way is free
+  lamps: { asleep: .12, ready: 1.9, halo: [.25, 1.15, .95] },  // the two witch lamps light when the way is free
+  // the paint over the model (js/boss/doorPaint.js): key = the one warm light on the brass, wear = bare edges, lift = how dark the shade may get
+  paint: { brass: [1, .5, .1], key: [1.5, .95, .42], stoneWear: [.5, .46, .72], woodWear: [.62, .3, .2], dust: [.16, .3, .3], lift: '#34323f' },
   // the camera, seen from the door: x = along it, y = up, z = toward the hero. [seconds (0 to 1 of the door part), place, looks at]
   camera: [[0, [1.5, 2.1, 5.6], [0, 2.3, 0]], [.55, [.75, 2, 4.5], [0, 2.4, -.5]], [1, [0, 2, .4], [0, 2.1, -4]]],
   // small touches from the zone on the same door: never its shape
-  touch: { drownedKeep: { tint: '#cfeee6' }, iceCaverns: { tint: '#d8ecff' }, emberDepths: { tint: '#f1c9b4' } },
+  touch: { drownedKeep: { tint: '#cfeee6' }, iceCaverns: { tint: '#d8ecff', halo: .3 }, emberDepths: { tint: '#f1c9b4', halo: .3 } },
 };
 export const SCENE = {
   noSkip: .5,                          // no skipping in the first half second of a first meeting, so a key held in a fight doesn't end it

@@ -28,7 +28,7 @@ const gate = ON ? layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 
 const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
-let free = true, friendDone = false, over = 0, queued = null, late = null;   // free = our own scene is over
+let free = true, friendDone = false, over = 0, queued = null, late = null, sheathed = false;   // free = our own scene is over
 const met = type => (G.hero?.metBosses?.[type] || 0) > 0;
 const heroYaw = () => Math.atan2(gate.ux, gate.uz);
 function standAt(x, z, yaw) { const p = player.position, ox = camera.position.x - p.x, oz = camera.position.z - p.z; p.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = G.held = false; st.target = st.pick = null; st.jump = st.dodge = null; st.spin = 0; st.gather = 0; }
@@ -86,7 +86,8 @@ export const bossScene = {
     if (what === 'door') { resetBoss(); this.openDoor(() => { const c = scenes.cur, first = c.first; again(first); }); } else again();
   },
   skip(force) { return scenes?.skip(force) || false; },
-  warm: (type, mdl, def) => scenes ? scenes.warm(type, mdl, def) : { objects: [], done() {} },
+  get waiting() { return !!door && !door.loaded; },   // the loading screen waits for the door (js/game/warmFight.js)
+  warm(type, mdl, def) { if (!scenes) return { objects: [], done() {} }; const w = scenes.warm(type, mdl, def); door?.warm(true); return { objects: w.objects, done() { w.done(); door?.warm(false); } }; },
   clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
   update(dt) {
     if (!scenes) return; scenes.update(dt);
@@ -95,7 +96,12 @@ export const bossScene = {
   },
   camera: dt => !!scenes?.camera(dt),
   // both hands on the leaves: after the hero's own animation (js/game/start.js)
-  hands() { if (scenes?.kind === 'door' && heroModel.body) reach(heroModel.body, scenes.cur); },
+  hands() {
+    const on = scenes?.kind === 'door', body = heroModel.body; if (!body) return;
+    if (on !== sheathed || on) { sheathed = on; for (const s of ['Right', 'Left']) for (const c of body.getObjectByName(`mixamorig${s}Hand`)?.children || []) if (c.userData.weapon) c.visible = !on; }   // the weapon is put away: two free hands
+    if (on) reach(body, scenes.cur);
+  },
+  get sheathed() { return sheathed; },
   // ---------- a hero who falls at a boss stands at his door again a moment later ----------
   fell() {
     if (!scenes || coop.on || !dungeon || !G.boss || G.boss.dying) return false;
