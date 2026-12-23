@@ -128,12 +128,11 @@ def solid():
 def bract(d,x,y,a,s,cols):
     # One heart-shaped papery petal, painted in steps from its dark root to its pale tip.
     for i,c in enumerate(cols):
-        t=1-i/len(cols)*.0;k=1-i*.17
+        k=1-i*.17
         ox,oy=x+math.cos(a)*s*i*.13,y+math.sin(a)*s*i*.13
         p=[]
         for q in range(21):
             u=q/20;w=math.sin(math.pi*u**.8)*.52
-            for_side=1
             p.append((u*(1-.16*math.exp(-((w)/.12)**2)*(u>.8)),w))
         pts=[(ox+k*s*(math.cos(a)*u-math.sin(a)*w),oy+k*s*(math.sin(a)*u+math.cos(a)*w)) for u,w in p]+[(ox+k*s*(math.cos(a)*u+math.sin(a)*w),oy+k*s*(math.sin(a)*u-math.cos(a)*w)) for u,w in p[::-1]]
         d.polygon(pts,fill=(*c,255))

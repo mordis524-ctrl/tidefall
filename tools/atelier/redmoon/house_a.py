@@ -22,7 +22,7 @@ g=Wall((GX-1.12,F2,S),2.24,1.3,top=lambda x:(1.12-abs(x-1.12))*.86+.12);g.back(v
 R=.24;c=(1.12,.5)
 add([g.at(c[0]+cos(a)*R,c[1]+sin(a)*R,.05) for a in(tau*i/12 for i in range(12))],'glow',(1,1,1),uv=[px('round',.5+.48*cos(tau*i/12),.5-.48*sin(tau*i/12),GLOW) for i in range(12)],ao=0)
 for i in range(9):
-    a=tau*i/9;q=g.at(c[0]+cos(a)*(R+.09),c[1]+sin(a)*(R+.09),0);rock(q-UP*.0+g.n*0,(.2,.1,.17),rot=(pi/2,0,0) if False else (0,0,a-pi/2),v=.72+J(.1),bevel=.03,jit=.01,bottom=False)
+    a=tau*i/9;q=g.at(c[0]+cos(a)*(R+.09),c[1]+sin(a)*(R+.09),0);rock(q,(.2,.1,.17),rot=(0,0,a-pi/2),v=.72+J(.1),bevel=.03,jit=.01,bottom=False)
 g.hole(.7,1.54,.1,.92);g.blocks(cell=(.26,.24),v=.76,deep=.06,tall=(1,2),wide=(1,3));lamps(g.at(*c,.5),1.6,.7)
 # floor beam and painted tiles
 bar((-W-.12,F1-.03,S-.04),(W+.12,F1-.04,S-.04),.24,.3,v=.46)

@@ -22,7 +22,7 @@ s.tiles(0,s.w,2.45,size=.33,d=.1)
 f=Wall((AX0,0,AZ),AX1-AX0,H);f.back(v=.88)
 f.arch(1.65,.75,1.7,1.65,ring=.26,n=7,sill=True);f.glass(1.65,.75,1.7,1.65,lead=(3,3));flowerbox(f,1.65,.5,wide=1.9,d=.38,n=20)
 f.tiles(-.05,f.w+.05,2.72,size=.33,d=.1)
-opening(f,.9,3.12,.75,1.12,sh=False);opening(f,2.4,3.12,.75,1.12,sh=False);f.shutters(1.65,3.15,.62,.8,open_=(1,1),slats=5) if False else None
+opening(f,.9,3.12,.75,1.12,sh=False);opening(f,2.4,3.12,.75,1.12,sh=False);
 f.blocks(cell=(.38,.35),v=.74,cut=False,keep=lambda u,v:1 if v<1.0 else .5);f.corner(0,h=H-.2,v=.8);f.corner(f.w,h=H-.2,v=.8)
 g=Wall((AX0,H,AZ),AX1-AX0,1.5,top=lambda u:max(0,(1.65-abs(u-1.65))*.74+.32));g.back(v=.88);R=.27
 add([g.at(1.65+cos(a)*R,.62+sin(a)*R,.05) for a in(tau*i/12 for i in range(12))],'glow',(1,1,1),uv=[px('round',.5+.48*cos(tau*i/12),.5-.48*sin(tau*i/12),GLOW) for i in range(12)],ao=0)
