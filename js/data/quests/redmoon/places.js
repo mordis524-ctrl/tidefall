@@ -32,5 +32,38 @@ export const AT={
   // Bell Court
   gate:[3,-30],
   carving:[21,-49],       // the wall with the night of the flood
-  bell:[-29,-43]          // under the bell tower
+  bell:[-29,-43],         // under the bell tower
+  // Main 2: the lights
+  landing:[52,95],        // Sergeant Thole's rowboat
+  breakwater:[58.5,115],  // Hazel, with a lamp boat under her arm
+  thrupps:[24,49.8],      // Thrupp's shop, on the market
+  // Main 3: the knot
+  yard:[-78,-14],         // Marl's cutting yard, west of the city
+  shaft:[-36,-40],        // the old well beside the bell tower
+  // the Evening Class
+  lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
+  classStep:[-15.4,16],   // the step outside it
+  dicePier:[-35,103.5],   // Merry's barrel, on the fish pier
+  // the Ninth Count
+  countHouse:[-30,-16.6], // the door of the Count House
+  countRing:[-34,-14.4],  // until the hall is built, the ring is out front
+  // the Kindly Dark and Good as New
+  darkBench:[-46,-10],    // Lull's bench, where the lamps don't reach. Behind it, sometimes, a door
+  geranium:[-43.6,31.6],  // Basil's window, one side of the alley
+  shutters:[-36.6,31.6],  // Mina's window, the other side
+  mendery:[36,-14.4],     // the Mendery
+  brothers:[30.5,-12.6],  // Wat, Gil and their wagon
+  sweeper:[20.4,-8.6],    // Nello, by the big fountain
+  wishes:[27.4,-8.4],     // the edge of the big fountain, where it listens
+  // short stories outside the city
+  villa:[-112,-23.5],     // Filomena, in front of the empty villa
+  villaHall:[-104.5,-22], // its front door, until there is an inside
+  tollHouse:[141,-11.6],  // Ines Calloway, at the far end of the aqueduct
+  tollTable:[138,-11.4],  // her book
+  eastFarm:[150,36],      // Wren and her grandfather, on their wall
+  moorGate:[-33,-77],     // Ewan Marsh, a stool and six sheep in hats
+  quietPasture:[-70,-130], // the edge of the Shepherd's pasture
+  baldTor:[72,-146.5],    // the highest point: both ends of the rope
+  moorHut:[36,-122],      // Ida Tobb and a bucket
+  moorWindow:[42.5,-122.6], // the window with the eye in it
 };

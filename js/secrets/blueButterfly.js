@@ -5,6 +5,7 @@
 // still to be decided by the owner, so nothing here is saved and no UI mentions it.
 //   const bf = createBlueButterfly({ scene, groundY, walkable, zone, isTown, hooks });
 //   bf.update(dt, heroPos)   bf.hitAt(clientX, clientY, camera)  (true = the click was on it)   bf.remove()
+import { raise } from '../land/lift.js';
 import * as THREE from 'three';
 import { makeButterfly } from '../fx/butterflyLook.js';
 
@@ -96,7 +97,7 @@ export function createBlueButterfly({ scene, groundY, walkable, zone, isTown, ho
     // A click: true when it lands on the butterfly (then it startles; the secret hook gets called).
     hitAt(cx, cy, camera) {
       if (gone || !b.root.parent) return false;
-      scr.copy(pos).project(camera); if (scr.z > 1) return false;
+      scr.copy(pos); scr.y += raise(pos.x, pos.z); /* LAND: hills */ scr.project(camera); if (scr.z > 1) return false;
       const x = (scr.x + 1) / 2 * innerWidth, y = (1 - scr.y) / 2 * innerHeight;
       if (Math.hypot(x - cx, y - cy) > BUTTERFLY.clickPx) return false;
       startle(null); hooks.touched?.();

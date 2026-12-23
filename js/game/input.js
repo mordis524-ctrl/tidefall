@@ -7,6 +7,7 @@ import { $, camera, renderer, scene } from '../core.js';
 import { MODELS } from '../models.js';
 import { cycleVolume } from '../audio.js';
 import * as THREE from 'three';
+import { pick, raise } from '../land/lift.js';   // LAND: the mouse on hills
 import { coop } from '../coop/state.js';   // CO-OP
 import { EDITING, G, HUB_KEYS, bossChest, butterfly, cast, drink, enemies, hubKey, inv, looks, player, sndLabel, st, toast, 
   toggleInv, wasdKey, wasdPress } from './index.js';
@@ -18,7 +19,7 @@ export let steer=null;
 export const dropSteer=()=>{steer=null;};   // WASD: switching modes
 export const aim=new THREE.Vector3();
 export let hasAim=false;
-export function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(gplane,hit)?hit:null;}
+export function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const high=pick(ray.ray,hit);if(high!==undefined)return high;/* LAND: hills */return ray.ray.intersectPlane(gplane,hit)?hit:null;}
 export const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:0,depthWrite:false}));
 marker.position.y=.06;
 scene.add(marker);
@@ -26,7 +27,7 @@ export function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.d
 export function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 // NEW LOOKS: the tall bosses can be clicked anywhere on the body, not only at their feet
 const foot=new THREE.Vector3(),crown=new THREE.Vector3();
-function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def?.sculpt)continue;const h=MODELS[e.def.model]?.height||4,{x,y,z}=e.g.position;
+function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def?.sculpt)continue;const h=MODELS[e.def.model]?.height||4,{x,z}=e.g.position,y=e.g.position.y+raise(x,z)/* LAND: */;
   const k=ray.ray.distanceSqToSegment(foot.set(x,y+.5,z),crown.set(x,y+h*.8,z))/(h*.26)**2;if(k<bd){bd=k;best=e;}}return best;}
 function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)

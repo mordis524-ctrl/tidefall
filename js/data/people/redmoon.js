@@ -3,9 +3,10 @@
 // look = a body from js/models.js with dyes (js/data/dyes.js), or a creature. voice = numbers as in js/data/voices.js.
 // lines = what they say when no quest needs them. Picked by js/story/facts.js: once = one time only, weight = goes first.
 import {AT} from '../quests/redmoon/places.js';
+import {MORE} from './redmoonMore.js';
 const pick=(id,a)=>({picked:[id,a]}),end=(id,out='done')=>({quest:[id,out]});
 const STEPS='redmoon.steps',THIRD='redmoon.thirdFromTheLeft',MISS='redmoon.nobodyMissesIt',COCK='redmoon.rooster',HALF='redmoon.halfStep',OIL='redmoon.ownLight',DUEL='redmoon.dawnDuel';
-export const PEOPLE=[
+const FIRST=[
   // ---- Harbor Row ----
   {id:'wendell',name:'Wendell',job:'Has a boat',at:AT.boat,face:.4,look:{model:'heroMRobe',hair:'#cfd3d6',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.18,prop:'fishingRod'},
     voice:{pitch:108,sway:.14,pace:5.8,size:1.2,breath:.2,buzz:'round',bounce:.04},lines:[
@@ -22,6 +23,8 @@ export const PEOPLE=[
       {id:'fishman.pulled',once:true,weight:3,when:pick('redmoon.haul','pulled'),text:'It’s you! Gap Two! My wife stood in that spot for twenty years. She’s got a bad shoulder now. She says you may keep it warm.'},
       {id:'fishman.watched',once:true,weight:3,when:pick('redmoon.haul','watched'),text:'No hard feelings about the haul. My brother doesn’t pull either. We still eat together. We just eat faster.'},
       {id:'fishman.oil',once:true,weight:2,when:pick('redmoon.livia','tired'),text:'Bastian told us. The whole street, all at once, with soup going cold. Somebody laughed, and then everybody did. Him too, in the end.'},
+      {id:'fishman.sorry',once:true,weight:2,when:{quest:['redmoon.knot','done']},text:'Did you see it? The BELLWARDEN! By the fountain! Saying SORRY! I had a melon with me, I didn’t know where to look!'},
+      {id:'fishman.name',once:true,weight:2,when:pick('redmoon.askedFish','yes'),text:'NESTOR! Somebody shouted NESTOR at me! From all the way up there! I dropped a whole tray! Best day of my LIFE!'},
       {id:'fishman.a',text:'Squid! As fresh as it gets! It doesn’t get very fresh! Squid!'},
       {id:'fishman.b',text:'It’s all bay fish now, and there’s less of it every year. The big ones used to come in with the tide, my grandfather said. Imagine. Delivered!'}]},
   {id:'bastian',name:'Bastian Reed',job:'Mends nets',at:AT.berth,face:0,look:{model:'heroM',hair:'#8c7a68',dye:{main:'ink',trim:'slate',metal:'slate'},scale:1.23},
@@ -74,6 +77,8 @@ export const PEOPLE=[
       {id:'linnet.count',once:true,weight:2,when:pick('redmoon.halfStep','twelve'),text:'I’ve got two jobs now. Light it, count it, light it, count it. Mr. Tally says I’m a natural. He says it like it hurts.'},
       {id:'linnet.half',once:true,weight:2,when:pick('redmoon.halfStep','met'),text:'There’s a cushion on the stairs. There’s a cushion, and Mr. Tally sits next to it and LAUGHS. I’m not asking. I’m never asking.'},
       {id:'linnet.cock',once:true,weight:2,when:end(COCK),text:'Did you hear it? That awful noise? My grandma sat up in bed and said, “It’s time to get up,” and she doesn’t know why.'},
+      {id:'linnet.after',once:true,weight:2,when:{quest:['redmoon.aQuestion','done']},text:'They’re ALL asking each other my question now. An old man stopped me and said, “Fishing. I think I’d go fishing.” I said good for you! Then he cried!'},
+      {id:'linnet.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','mina_sang']},text:'I was under that window when she did the end. I fell off the LADDER. It’s so BAD! I waited NINE YEARS for that!'},
       {id:'linnet.a',text:'Lamp forty’s out again. Lamp forty hates me.'},
       {id:'linnet.b',when:end(STEPS),text:'Your blue friend was on the rail this morning. Evening. You know what I mean. I said please, and it let me past.'}]},
   {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},
@@ -82,6 +87,7 @@ export const PEOPLE=[
       {id:'bet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'I hear you gave Quill up to the sergeant. She’s twenty, and she thinks a book is a weapon. Have a lemon. It’s a sour one.'},
       {id:'bet.duel',once:true,weight:2,when:end(DUEL,'dreadful'),text:'Hector Vane came by and asked me to please not free the moon until he’s practiced. I’ve had better reasons. Not many.'},
       {id:'bet.livia',once:true,weight:2,when:end(OIL,'truth'),text:'Livia from the next farm’s been singing in the trees. I’ve told her it scares the lemons. I haven’t told her to stop.'},
+      {id:'bet.pulling',once:true,weight:3,when:pick('redmoon.whoKnows','bet'),text:'So I was right. I’ve been right all along, and I did it to her for thirty years, with these. Have a lemon. Have the whole crate, would you? I don’t want to look at them.'},
       {id:'bet.a',text:'They call us the Slack. “Slackers.” We liked it, so we had badges made. Do you want a badge? They’re shaped like lemons. They’re mostly just lemons.'},
       {id:'bet.b',when:end(STEPS),text:'My mother’s one of those lights out there. I row out and tell her about the trees. I still say let them go. You can want two things. It’s just tiring.'}]},
   {id:'tansy',name:'Tansy',job:'Sells buttons',at:AT.buttonStall,face:.4,look:{model:'heroFRobe',hair:'#b9b2a8',dye:{main:'rose',trim:'bark',metal:'sunGold'},scale:1.04},
@@ -94,26 +100,30 @@ export const PEOPLE=[
       {id:'tansy.a',text:'Horn, brass, bone and glass. And one that’s laughing, but you have to buy the whole coat.'}]},
 
   // ---- Upper Row ----
-  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
+  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]},{when:{quest:['redmoon.lights','boat']},at:[53,96]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
     voice:{pitch:102,sway:.07,pace:5.8,size:1.24,breath:.1,buzz:'reed',bounce:.02},lines:[
       {id:'thole.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'I’ve thrown it away. The knife. There won’t be any more apples. …I’m told the girl’s name is Quill. I’ve told her mine. It’s Amos.'},
       {id:'thole.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'You’ve still got it? In your bag? Good. Keep it down there. I’d take it as a kindness if you never told me where you found it.'},
       {id:'thole.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'You did your duty, I suppose. I did mine. I’ve been feeling unwell since.'},
       {id:'thole.step',once:true,weight:2,when:pick('redmoon.halfStep','thirteen'),text:'Four hundred and thirteen, now. I’ve had to have the law reprinted. It said twelve in the poem.'},
+      {id:'thole.lights',once:true,weight:2,when:{quest:['redmoon.lights','told']},text:'She stopped pulling. A whole hour. I rowed out to Ada, and for once I didn’t say good night. I just sat. She didn’t mind. I’d have been told.'},
+      {id:'thole.joke',once:true,weight:2,when:pick('redmoon.askedThole','yes'),text:'I went to see the Professor. She told me the end of the joke. It was about my hat. I’ve been laughing on duty. I’m told that’s allowed.'},
       {id:'thole.a',text:'They call us the Grip. It’s meant to be rude. I’ve got a daughter asleep on step fifty-eight. Somebody ought to have a grip.'},
       {id:'thole.b',when:end(STEPS),text:'My wife’s light is the third one out from the harbor wall. I have the late watch, so I can say good night to it. I say it at every bell. It adds up.'}]},
-  {id:'quill',name:'Quill',job:'Student, usually',at:[-7,32.4],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[.4,33]}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
+  {id:'quill',name:'Quill',job:'Student, usually',at:[-7,32.4],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[.4,33]},{when:{quest:['redmoon.aQuestion','on']},at:AT.classStep,face:.5}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
     voice:{pitch:258,sway:.26,pace:9,size:.96,breath:.1,buzz:'reed',bounce:.12},lines:[
       {id:'quill.girl1',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'Oh, look. It’s Hers. That’s what I’m calling you. “Hers.” It’s the only word I’ve ever heard you say.'},
       {id:'quill.girl2',when:pick('redmoon.knife','girl'),text:'Can’t talk. I’m not allowed near books, so I’m memorizing you.'},
       {id:'quill.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'He came back and said sorry. The sergeant. He’d written it down first. I corrected his spelling, and we both felt a lot better.'},
       {id:'quill.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'You took the blame for a guard. I’ve been thinking about that all night, and I hate it, because I can’t tell which side it’s on.'},
+      {id:'quill.class',once:true,weight:2,when:{quest:['redmoon.aQuestion','done']},text:'You took nine minutes to do what took me two years. I’m not upset. I’ve written a short speech about how I’m not upset.'},
       {id:'quill.a',text:'Bet wants to let the rope out slowly. Slowly! It’s been a hundred years! How much slower does she want it?'}]},
   {id:'corvin',name:'Corvin Hale',job:'Keeps things',at:AT.greenDoor,face:.5,look:{model:'heroMRobe',hair:'#a9a29a',dye:{main:'moss',trim:'bark',metal:'sunGold'},scale:1.2},
     voice:{pitch:142,sway:.22,pace:7.4,size:1.08,breath:.18,buzz:'round',bounce:.09},lines:[
       {id:'corvin.went1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','went')},text:'She said the soup was cold. Thirty-one years, and she complains about the soup! I haven’t been this happy since I found that bucket.'},
       {id:'corvin.told1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','told')},text:'She was mad at me for bringing the pot. Then she ate the whole pot. I told everyone at the market. I told a horse.'},
       {id:'corvin.quiet1',once:true,weight:2,when:{...end(MISS),...pick('redmoon.tansy','quiet')},text:'I bought a button today, and the woman gave me two. “In case,” she said. In case of what, I wonder. Very nice woman.'},
+      {id:'corvin.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','done']},text:'I’ve lost something, and I can’t think what it is. It’s very quiet without it. I’ve looked under everything.'},
       {id:'corvin.a',text:'Come in, come in! Don’t mind the bathtub. That’s where the lamps live now.'},
       {id:'corvin.b',text:'That? That’s the leg of a chair. The rest of it’s around here. Still good! You’d only need the rest of it.'}]},
   {id:'ambrose',name:'Ambrose Tally',job:'Counts the steps',at:AT.countStep,face:.1,look:{model:'heroMRobe',hair:'#e7e2d8',dye:{main:'royal',trim:'snow',metal:'sunGold'},scale:1.12},
@@ -155,12 +165,21 @@ export const PEOPLE=[
       {id:'pym.a',text:'Is it cold enough for you? The tea, I mean.'}]},
 
   // ---- the Bell Court ----
-  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
+  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,spots:[{when:{quest:['redmoon.knot','holding']},at:[-3,60]}],look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
     voice:{pitch:186,sway:.1,pace:5.6,size:1.04,breath:.12,buzz:'round',bounce:.02},lines:[
       {id:'crane.told',once:true,weight:3,when:end(STEPS,'told'),text:'I’ve kept my hand on it since you left, in case it did that again. My arm is asleep. I’d be grateful if you told nobody that, either.'},
       {id:'crane.kept',once:true,weight:3,when:end(STEPS,'kept'),text:'You’re sure it was only a rope. Quite sure. Good. …You’d say, though.'},
       {id:'crane.asked',once:true,weight:3,when:end(STEPS,'asked'),text:'I’ve told you one thing in fifty years, and now I keep thinking of others. It’s very inconvenient. Sit down.'},
       {id:'crane.cock',once:true,weight:2,when:end(COCK),text:'Something screamed over my city, and for a moment four hundred people looked east. I haven’t slept. What WAS that?'},
+      {id:'crane.pulling',once:true,weight:3,when:pick('redmoon.whoKnows','crane'),text:'I heard what you told me. I’ve heard it four thousand times since, in my own head. At the last haul I stamped twice. Then I stamped the third one. I always do stamp the third one.'},
       {id:'crane.pulled',when:{...pick('redmoon.haul','pulled'),not:{quest:[STEPS,'new']}},text:'I can tell every hand on this line. The baker pulls when he’s angry. You pull like you’ve got somewhere to be.'},
+      {id:'crane.morning',once:true,weight:3,when:pick('redmoon.josiah','morning'),text:'I took a whole hour off. I went and looked at a tree. I kept my hand out the entire time, like an idiot, and nobody said a word.'},
+      {id:'crane.hold',once:true,weight:3,when:pick('redmoon.josiah','hold'),text:'I’ve been going down to the well at night. I don’t say anything. I just breathe when he does.'},
+      {id:'crane.truth',once:true,weight:3,when:pick('redmoon.josiah','truth'),text:'I looked up his sash. There’s a spot on it that’s been mended by a child. My father always said he couldn’t sew.'},
+      {id:'crane.coin',once:true,weight:2,when:{quest:['redmoon.refunds','returned']},text:'I’ve written to the fountain. I said, “Thank you for your letter.” I’ve been trying to think what else to put since Tuesday.'},
+      {id:'crane.twice',once:true,weight:2,when:{quest:['redmoon.refunds','twice']},text:'I’ve been very short with everyone today. It’s so that they don’t notice I’m smiling. Go away.'},
+      {id:'crane.lights',once:true,weight:2,when:{quest:['redmoon.lights','done']},text:'I’ve taken the law off the wall. “Nothing may be tied to the rope.” I’ve written a new one. “Nothing heavy.”'},
       {id:'crane.a',text:'Your shoes are wet. Everyone’s are. I haven’t seen a dry shoe in my life.'}]}
 ];
+// The rest live in redmoonMore.js, so no file gets too long.
+export const PEOPLE=[...FIRST,...MORE];
