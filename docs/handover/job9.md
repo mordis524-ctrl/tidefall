@@ -1,4 +1,4 @@
-STAGE 1 READY: the gray Drowned Keep, commit STAGEID (COOP.build stays 7)
+STAGE 1 READY: the gray Drowned Keep, commit 133ae710 (COOP.build stays 7)
 
 # Job 9 handover: dungeons as real maps (Dec 23)
 Branch `job9-maps`. The Drowned Keep is playable from start to end on a test link. Ember Depths and Ice Caverns are not started. No blind score yet.

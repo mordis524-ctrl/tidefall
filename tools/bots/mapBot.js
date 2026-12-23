@@ -6,6 +6,9 @@ import { newHero } from '/js/save.js';
 import { createBot, spend } from '/tools/bots/bot.js';
 import { loadout } from '/js/skills.js';
 import { walkable } from '/js/world.js';
+import { rng } from '/js/core.js';
+import { makeWeapon } from '/js/stones/weaponDrops.js';
+import { CLASSES } from '/js/data/classes.js';
 const { G, st, player, enemies, moveTo } = I, V = globalThis.__v, DT = 1 / 30, hyp = Math.hypot, P = () => player.position;
 const run = () => globalThis.tfRun, L = () => run().layout, S = () => run().info().S;
 let budget = 0; const breathe = async () => { if (++budget % 300 === 0) await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); };
@@ -21,7 +24,7 @@ export function steer(x, z, from = P()) {
 }
 function mouth(p, a, from) { const dir = p.from === a ? 1 : -1, s = dir > 0 ? p.sa - .6 : p.sb + .6, q = p.at(s); return hyp(from.x - q.x, from.z - q.z) < 1.1 ? (() => { const n = p.at(s + dir * 2.6); return { x: n.x, z: n.z }; })() : { x: q.x, z: q.z }; }
 
-function fresh(cls, lvl, room = 0) { V.clearTimers(); G.quickHero = true; const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; h.gold = 20; spend(h); I.applyHero(h); I.recalc(); I.restartRun(); if (room) run().start(room); st.hp = st.maxHp; return h; }
+function fresh(cls, lvl, room = 0) { V.clearTimers(); G.quickHero = true; const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; h.gold = 20; spend(h); if (lvl > 6) h.eq = { weapon: makeWeapon(rng, { rar: 'rare', kinds: CLASSES[cls].weapons, level: lvl - 2 }) }; /* nobody comes this far with the first sword */ I.applyHero(h); I.recalc(); I.restartRun(); if (room) run().start(room); st.hp = st.maxHp; return h; }
 
 // ---------- every way, both directions ----------
 export async function walkAll({ tide = 'low', seed = 1 }) {
@@ -45,7 +48,7 @@ export async function walkAll({ tide = 'low', seed = 1 }) {
   // from the middle and the rim of every room to each of its ways
   for (const r of l.rooms) { if (r.closed) continue; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, x = r.c[0] + Math.sin(a) * r.rx * .8, z = r.c[1] + Math.cos(a) * r.rz * .8, q = { x, z }; if (!l.inPoly(x, z, r.poly) || l.polyEdgeDist(x, z, r.poly) < .7) continue;
     for (const p of l.paths.filter(p => (p.from === r.i || p.to === r.i) && p.def.opens !== 'final' && !shut(p, p.to === r.i))) { run().teleport(x, z, 0); let t = 0, ok = false, last = 1e9, since = 0, side = null, sideT = 0; const e = p.from === r.i ? p.at(p.sa + 1.2) : p.at(p.sb - 1.2);
-      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
+      for (; t < 14; t += DT) { hold(); const c = P(), D = hyp(c.x - e.x, c.z - e.z); if (D < 1) { ok = true; break; } if (D < last - .2) { last = D; since = 0; } else since += DT; if (since > .7) { side = Math.random() < .5 ? Math.atan2(r.c[0] - c.x, r.c[1] - c.z) : Math.random() * 6.283; sideT = .4 + Math.random(); since = 0; last = 1e9; out.slow++; }
         if ((sideT -= DT) > 0) moveTo.set(c.x + Math.sin(side) * 3, 0, c.z + Math.cos(side) * 3); else moveTo.set(e.x, 0, e.z); G.moving = true; st.target = null; V.step(DT); await breathe(); }
       out.legs++; if (!ok) out.stuck.push([r.id + ' rim ' + k, p.id, +P().x.toFixed(1), +P().z.toFixed(1)]); } } }
   return out;
@@ -57,6 +60,7 @@ function free(p) { const q = { ...p }; collide(q, .5); return hyp(q.x - p.x, q.z
 // ---------- what a player does next ----------
 // Returns { x, z } to stand at, or null = wait. secrets = look for all three
 export function nextGoal({ secrets = true, later = false }) {
+  const other = GOALS[run().map.rules]; if (other) return other({ secrets, later }, tools());
   const l = L(), s = S(), d = run().director, R = d.rules.spots, by = l.by, m = run().map, done = id => s.st[by[id].i] === 'cleared', c = id => ({ x: by[id].c[0], z: by[id].c[1] }), chest = id => ({ x: by[id].c[0] + by[id].def.chest[0], z: by[id].c[1] + by[id].def.chest[1] + 1.4 });
   const group = id => { const g = d.groups().find(g => g.room === by[id].i && !g.done && g.def.job !== 'perch'); const f = g?.def.job === 'coat' && g.foes.find(e => !e.dead); return f ? { x: f.g.position.x, z: f.g.position.z + 1 } : g ? { x: g.x, z: g.z } : null; }, me = P(), at = (p, r) => hyp(me.x - p.x, me.z - p.z) < r;
   if (!m.rules) { for (const r of l.shown) if (s.st[r.i] !== 'cleared') return group(r.id) || c(r.id); return s.flags['chest:end'] ? null : chest('end'); }
@@ -78,12 +82,32 @@ export function nextGoal({ secrets = true, later = false }) {
   if (!s.open.road) { const g = l.gates.find(g => g.path.id === 'road'); return { x: g.x - g.ux * 1.4, z: g.z - g.uz * 1.4 }; }
   const g = R.door; return { x: g.x - g.ux * 2.4, z: g.z - g.uz * 2.4 };
 }
+const tools = () => { const l = L(), s = S(), d = run().director, by = l.by, me = P(); return { l, s, d, by, me, R: d.rules.spots, m: run().map, done: id => s.st[by[id].i] === 'cleared', active: id => s.st[by[id].i] === 'active', c: id => ({ x: by[id].c[0], z: by[id].c[1] }), chest: id => ({ x: by[id].c[0] + by[id].def.chest[0], z: by[id].c[1] + by[id].def.chest[1] + 1.4 }), near: (p, r) => hyp(me.x - p.x, me.z - p.z) < r,
+  group: id => { const g = d.groups().find(g => g.room === by[id].i && !g.done); const f = g?.def.job === 'coat' && g.foes.find(e => !e.dead); return f ? { x: f.g.position.x, z: f.g.position.z + 1 } : g ? { x: g.x, z: g.z } : null; }, gate: (id, far = 1.5) => { const g = l.gates.find(g => g.path.id === id); return { x: g.x - g.ux * far, z: g.z - g.uz * far }; }, boss: I.bossChest }; };
+// ---------- the Ember Depths ----------
+const GOALS = { ember({ secrets, later }, { s, d, by, m, R, done, active, c, chest, near, group, gate, boss }) {
+  if (s.flags.home) return null;
+  if (!later) {
+    if (!done('stove')) return c('stove'); if (!done('bellows')) return c('bellows'); if (!s.open.flue) return R.bellows; if (!done('ladle')) return c('ladle');
+    if (secrets && !s.flags.key) { const p = R.levers[1], good = Array.from({ length: R.n }, (_, k) => R.ladleX(k)).some(x => x > R.mold.x - 1.9 && x < R.mold.x + .2); return good || s.flags.tries >= 12 ? { ...p, force: true } : { x: p.x - 2.4, z: p.z }; }
+    if (secrets && !s.flags['chest:vault']) return s.open.keyway ? chest('vault') : gate('keyway', 2);
+  }
+  if (!s.open.lift) return done('yard') ? gate('lift') : { x: by.yard.c[0] + 4, z: by.yard.c[1] + 5 };
+  if (!done('rejects')) return group('rejects') || c('rejects'); if (!done('molds')) return { x: by.molds.c[0] - 3.4, z: by.molds.c[1] + 3 };
+  if (secrets && !s.flags['chest:bed']) return chest('bed'); if (secrets && !s.flags.tool) return R.drawings[m.drawings.right];
+  if (!done('tyrant')) return { x: 0, z: 3 }; if (!done('drop')) return c('drop'); if (!done('quench')) return { x: by.quench.c[0] + 3, z: by.quench.c[1] + 5 }; if (!s.flags['chest:quench']) return chest('quench');
+  if (boss.waiting && !later) return { x: boss.spot.x, z: boss.spot.z + 1.4 }; if (secrets && !s.flags.dive) return R.pool;
+  const g = R.door; return { x: g.x - g.ux * 2.4, z: g.z - g.uz * 2.4 };
+} };
+// what of the map itself is dangerous now
+const HAZ = { ember({ s, d, by, m, me }) { const out = []; if (d.rules.lava.at(me.x, me.z)) out.push({ key: 'lava', t: 0, stay: true, in: (x, z) => !!d.rules.lava.at(x, z) });
+  for (const q of d.rules.danger()) out.push({ key: q.key, t: q.t, stay: q.t <= 0, in: q.in }); return out; } };
 // to bell k without brushing the other bells: along the row of space in front of the benches
 function via(R, k) { const me = P(), b = R.bells[k], lane = Math.max(...R.bells.map(q => q.z)) + 1.75; if (Math.abs(me.x - b.x) > .5 && me.z < lane - .3) return { x: me.x, z: lane }; if (Math.abs(me.x - b.x) > .5) return { x: b.x, z: lane }; return b; }
 
 export async function play({ cls = 'warrior', skill = 'careful', lvl = 1, later = false, secrets = true, seed = 1, limit = 1800, room = 0, tries = 20, pots = 3 }) {
   let q = seed * 7919 >>> 0; Math.random = () => { q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  fresh(cls, lvl, room); st.pots = pots; if (later) S().open.ladder = 1; const l = L();
+  fresh(cls, lvl, room); st.pots = pots; if (later) for (const p of L().paths) if (p.def.keep) S().open[p.id] = 1; globalThis.__mapHaz = HAZ[run().map.rules] ? () => HAZ[run().map.rules](tools()) : null; const l = L();
   const mineRoom = () => l.sideOf(P().x, P().z), sees = e => !e.coat && !e.perch && !(e.entering) && l.sideOf(e.g.position.x, e.g.position.z) === mineRoom() && hyp(e.g.position.x - P().x, e.g.position.z - P().z) < 16 && (!later || !e.calm || ['drying'].includes(l.rooms[e.place]?.id));
   const bot = createBot(cls, skill, sees, 9), log = {}, out = { cls, skill, later, seed, t: 0, walked: 0, deaths: [], stuck: [], kills: 0, rooms: log }; let deadAt = false, lv = st.lvl, way = { best: 1e9, t: 0, via: null, viaT: 0 }, key = '', bossT = 0, seenT = 0, tick = 0;
   while (out.t < limit) {

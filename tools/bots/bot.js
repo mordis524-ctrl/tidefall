@@ -46,6 +46,7 @@ function hazards() {
   for (const e of enemies) if (!e.dead && e.aim > 0) line(e.aimM, e.g.position.x, e.g.position.z, Math.atan2(e.ux, e.uz), 0, 16, .7, e.aim + hyp(e.g.position.x - pp.x, e.g.position.z - pp.z) / 20, true);
   for (const a of I.arrows) line(a, a.m.position.x, a.m.position.z, Math.atan2(a.ux, a.uz), 0, 17 - a.dist, .7, Math.max(0, hyp(a.m.position.x - pp.x, a.m.position.z - pp.z) / 20 - .05), true);
   for (const p of globalThis.__patches || []) circle(p, p.x, p.z, 1.05, 0, true);
+  for (const q of globalThis.__mapHaz?.() || []) out.push(q);   // a dungeon map's own dangers (tools/bots/mapBot.js)
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
   for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit
