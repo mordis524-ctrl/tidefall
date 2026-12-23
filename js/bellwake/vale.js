@@ -30,15 +30,22 @@ import {landmarks} from './landmarks.js';
 import {chart} from './chart.js';
 import {kites,ford,camps,mouth,exit,secret,bridges,onBridge} from '../zones/bellwake.js';
 import * as T from 'three';
+import {lightZone} from '../graphics/materials.js';
+import {lookFor} from '../data/zoneLooks.js';
 import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
 import {ground} from './ground.js';
-import {span,near,corridor} from './brush.js';
+import {span,near,corridor,lamps} from './brush.js';
+import {drift} from '../kit/groundStrokes.js';
+import {GROVES,PETALS,SHADE} from '../data/valeGround.js';
 import {finish,flowers,crag,torch,belfry,carve} from './carve.js';
 
 import {orchard,petals,meadow,cushion} from './bloom.js';
 
-const shadow=carve(o=>o('disc',P.shadow,0,.018,0,1,1,.74));
-const shade=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.31,depthWrite:false});
+// VALE GROUND: a soft pool of shade instead of a flat disc
+function pool(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),f=g.createRadialGradient(64,64,4,64,64,64);for(const [t,a] of [[0,1],[.45,.8],[.75,.34],[1,0]])f.addColorStop(t,`rgba(255,255,255,${a})`);g.fillStyle=f;g.fillRect(0,0,128,128);return new T.CanvasTexture(c);}
+const shadow=NEW.valeGround?new T.PlaneGeometry(2.5,2).rotateX(-Math.PI/2).translate(0,.018,0):carve(o=>o('disc',P.shadow,0,.018,0,1,1,.74));
+const shade=NEW.valeGround?new T.MeshBasicMaterial({color:SHADE.color,map:pool(),transparent:true,opacity:SHADE.strength,depthWrite:false}):new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.31,depthWrite:false});
+if(NEW.valeGround)petals.color.setRGB(...PETALS);
 const shroom=carve((o,line,lamp,r)=>{
   for(let i=0;i<5;i++){
     const x=r()*1.44-.72,z=r()-.5,h=r()*.78+.28;
@@ -72,6 +79,7 @@ function palette(key){
 }
 // No boss in the trees, ever, and no crown over a camp, a bell, a door or a find.
 const covers=[...posts.map(p=>[p[0],p[1]]),...DOORS.map(d=>d.at),...finds.map(f=>f.at)];
+const grove=(a,b)=>!NEW.valeGround||a<-160||drift(a,b,GROVES.size,5)>GROVES.from;   // VALE GROUND: groups of trees with clearings between them
 function treeRoom(a,b){
   if(clearing(a,b,GATE.trees)||clearing(a,b-9,GATE.trees-4))return false;
   if(!NEW.petalWindow)return !giants.some(g=>dist(a,b,g.at)<10);
@@ -104,7 +112,7 @@ function tile(i,j,clearings,bitmap){
   }
   // A tree that lost its spot moves to another one in the same tile, so the forest stays as full. Its own random numbers.
   const M=stream(seed^0x2f6e2b1),open=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
-    &&!path(a,b)&&!path(a-1,b)&&!path(a+1,b)&&dist(a,b,den)>=16&&!near(a,b,clearings,4)&&!near(a,b,posts,9)&&treeRoom(a,b);
+    &&!path(a,b)&&!path(a-1,b)&&!path(a+1,b)&&dist(a,b,den)>=16&&!near(a,b,clearings,4)&&!near(a,b,posts,9)&&treeRoom(a,b)&&grove(a,b);
   function elsewhere(pal,k,s){
     for(let n=0;n<40;n++){
       const a=x+M()*span,b=z+M()*span;
@@ -122,7 +130,7 @@ function tile(i,j,clearings,bitmap){
     if(reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
-    if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)&&(treeRoom(a,b)||(elsewhere(pal,k,s),false))){
+    if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)&&grove(a,b)&&(treeRoom(a,b)||(elsewhere(pal,k,s),false))){
       const yaw=R()*6,[wood,bloom]=pal.trees[k%2];
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);
     }else if(k<35&&(!cave||dist(a,b,grotto)>11)){if(!clearing(a,b,GATE.lamps))add(pal.cushion,a,b,s,R()*6,1.39);else R();}
@@ -217,7 +225,7 @@ function terrain({scene,circles,player,enemies},clearings){
       if(!worker){if(!installed)install(queue.shift());break;}
       if(pending.has(e.id)){queue.shift();continue;}
       if(pending.size>=3)break;
-      queue.shift();pending.set(e.id,e);worker.postMessage(e);
+      queue.shift();pending.set(e.id,e);worker.postMessage({...e,rich:NEW.valeGround});
     }
     if(crossing&&covered(x,z)){
       const {arrive}=crossing;cancel();arrive();
@@ -239,7 +247,7 @@ function terrain({scene,circles,player,enemies},clearings){
 }
 export function createVale(env){
   const {scene,player}=env;
-  scene.fog.color.set(P.mist);
+  if(NEW.valeGround)lightZone(scene,lookFor({id:'bellwake'}));else scene.fog.color.set(P.mist);
   sightline(player,petals);
   const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104]]);
   const palace=castle(env);

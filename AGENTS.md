@@ -9,6 +9,8 @@ Two agents work on this game: Claude and ChatGPT (Codex). The owner decides what
 2. Read `docs/GAME_PLAN.md` if the task touches design (abilities, enemies, look).
 3. For planning, or when the owner says "pull up all our planning", start at START HERE in `docs/NEXT_PLAN.md`. It holds the newest decisions, what is left and a list of every planning document.
 
+4. Read `docs/ONE_WORLD.md`: what must look and work the same in every land, and the message board between the chats. Look at it again before you merge.
+
 ## The game
 - A browser game: plain HTML and JavaScript with Three.js loaded from cdn.jsdelivr.net. No build step, no npm in the game itself.
 - Entry point: `index.html` (page layout only). Play it by opening the GitHub Pages link or serving the folder locally (ES modules don't load from file://).
