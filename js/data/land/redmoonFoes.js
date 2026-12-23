@@ -1,17 +1,17 @@
 // THE REDMOON COAST'S OWN CREATURES, as data (docs/design/redmoon-creatures.md). Brains: js/land/foes/brains.js. Bodies: js/land/foes/bodies.js.
 // `like` = the enemy whose place it takes: health, damage, speed, experience and gold are that enemy's numbers (js/data/enemies.js), and so is its soul for now.
-// tough and bite = times that health and that damage: heroes of level 20 to 40 hit very hard, so with the plain numbers a whole camp fell in 3 seconds and
-// nobody saw a trick (measured with tools/land/foes.mjs). Experience and gold stay those of the enemy it replaces.
+// tough and bite = times that health and that damage: heroes of level 20 to 40 hit very hard, so with the plain numbers a whole camp fell in 1 second and
+// nobody saw a trick (measured with tools/land/foes.mjs: a perfect opening of all abilities now takes about 2 to 15 seconds, only basic attacks 9 to 35). Experience and gold stay those of the enemy it replaces.
 // eliteHp = an elite or a rare has only this share of the health it would get on top, or one of them would take a minute.
 // puppet = it has a body of its own and a brain of its own. tall = height in meters (glow, shield). size = how much room it takes.
 const own = { puppet: true, rig: 'puppet', ownMoves: true, steady: true };
 export const REDMOON_FOES = {
-  sourGrapes: { ...own, name: 'Sour Grapes', like: 'sailor', tough: 3.5, bite: 1.2, eliteHp: 0.5, tall: 1.25, size: .95 },
-  strawBoss: { ...own, name: 'The Straw Boss', like: 'archer', tough: 4, bite: 1.2, eliteHp: 0.5, tall: 2.3, size: 1, ranged: true, range: 8 },
-  downspout: { ...own, name: 'Downspout', like: 'crab', tough: 2.2, bite: 1.5, eliteHp: 0.6, tall: 1.7, size: 1.5, kbMul: .2, frontArmor: .34 },
-  strayGate: { ...own, name: 'The Stray Gate', like: 'skeleton', tough: 3.5, bite: 1.6, eliteHp: 0.5, tall: 2.4, size: 1.7, reach: 2.1 },
-  stack: { ...own, name: 'Stack', like: 'frostTitan', tough: 2.8, bite: 1.5, eliteHp: 0.45, tall: 2.8, size: 1.7, kbMul: .15 },
-  goodCoat: { ...own, name: 'The Good Coat', like: 'archer', tough: 3.5, bite: 1, eliteHp: 0.5, tall: 2.1, size: 1, spd: [2.6, 3.1] },
+  sourGrapes: { ...own, name: 'Sour Grapes', like: 'sailor', tough: 6, bite: 1.2, eliteHp: 0.35, tall: 1.25, size: .95 },
+  strawBoss: { ...own, name: 'The Straw Boss', like: 'archer', tough: 8, bite: 1.2, eliteHp: 0.3, tall: 2.3, size: 1, ranged: true, range: 8 },
+  downspout: { ...own, name: 'Downspout', like: 'crab', tough: 2.6, bite: 1.5, eliteHp: 0.5, tall: 1.7, size: 1.5, kbMul: .2, frontArmor: .34 },
+  strayGate: { ...own, name: 'The Stray Gate', like: 'skeleton', tough: 7.5, bite: 1.6, eliteHp: 0.3, tall: 2.4, size: 1.7, reach: 2.1 },
+  stack: { ...own, name: 'Stack', like: 'frostTitan', tough: 4.6, bite: 1.5, eliteHp: 0.3, tall: 2.8, size: 1.7, kbMul: .15 },
+  goodCoat: { ...own, name: 'The Good Coat', like: 'archer', tough: 5, bite: 1, eliteHp: 0.4, tall: 2.1, size: 1, spd: [2.6, 3.1] },
 };
 const NUMBERS = ['hp', 'hpW', 'spd', 'dmg', 'dmgW', 'reach', 'atkCd', 'xp', 'kbMul'];
 /** Their entries for js/data/enemies.js, with the numbers of whoever they replace. */

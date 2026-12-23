@@ -53,7 +53,7 @@ if want('grapes'):
             a=tau*i/n+ph;p=(sin(a)*r_,y+J(.025),cos(a)*r_);eye=False;q=rng.uniform(.125,.16) if y>.3 else .115
             if y in(.88,.68) and cos(a)>.80:continue                                                                # the face goes here
             with node('low' if y<.55 else 'bunch'):
-                pal,v=(('plum',.62+J(.09)) if k%3 else ('cloth',.42+J(.05)));ball(p,q,pal=pal,v=v+(y-.6)*.22,n=7 if cos(a)>-.3 else 6,m=4)
+                pal,v=(('plum',.58+J(.09)) if k%3 else ('cloth',.42+J(.05)));ball(p,q,pal=pal,v=v+(y-.6)*.22,n=7 if cos(a)>-.3 else 6,m=4)
                 o=Vector((-.35,.75,.55)).normalized();s=Vector((1,.3,0)).normalized();c=Vector(p)+o*(q+.004);u=o.cross(s).normalized();add([c-s*.028-u*.012,c+s*.022-u*.02,c+s*.03+u*.014,c-s*.018+u*.022],'paint',tint('plum',.98),reg='plain',ao=0);k+=1
     with node('bunch'):
         ball((0,.70,0),(.25,.32,.25),pal='plum',v=.16,n=8,m=5)                                                      # the dark between them
@@ -73,7 +73,7 @@ if want('grapes'):
         with node(f'leg{i}'):tube([(sx*.06,1.00,sz*.05,.052),(sx*.26,1.14,sz*.18,.050),(sx*.48,1.05,sz*.33,.046),(sx*.60,.78,sz*.42,.042)],.04,pal='leaf',v=.44,n=5,caps=False)
         with node(f'leg{i}2'):
             tube([(sx*.60,.79,sz*.42,.042),(sx*.66,.50,sz*.46,.040),(sx*.62,.22,sz*.44,.038),(sx*.66,.05,sz*.47,.038),(sx*.78,.035,sz*.55,.034),(sx*.86,.12,sz*.60,.028),(sx*.81,.20,sz*.57,.018),(sx*.745,.15,sz*.52,.012)],.03,pal='leaf',v=.50,n=5)
-    out('wild_grapes',1.3,.95)
+    out('wild_grapes',1.3,.62)
 if want('grape'):
     fresh();seed(32);ball((0,.15,0),.15,pal='plum',v=.55,n=9,m=6);c=Vector((-.05,.27,.08));add([c+Vector((-.035,-.01,.0)),c+Vector((.02,-.02,.03)),c+Vector((.03,.0,-.01)),c+Vector((-.02,.01,-.03))],'paint',tint('plum',1),reg='plain',ao=0)
     tube([(0,.29,0),(.02,.36,-.01)],.014,pal='leaf',v=.6,n=4);finish('wild_grape',ground=False,floor=False,reach=.2)
@@ -255,7 +255,7 @@ if want('stack'):
             if i:turn([(-.045,w*.30,.8),(.05,w*.36,.8)],pal='brass',n=10,at=(x,y,z),squash=d/w,caps=(False,False));shine(k0,'ember',lambda p:C('f04a22') if p.y<y else C('8e120e'))
     for i,a,t_,r_ in((0,.9,.62,.17),(2,-.5,.5,.12),(4,1.5,.5,.10),(1,2.6,.5,.13),(3,-2.2,.5,.11)):      # lichen, the only thing up here that grows
         y,h,w,d,x,z=ST[i]
-        with node(f's{i}'):ball((x+sin(a)*w*.445,y+h*(t_+.12),z+cos(a)*d*.445),(r_*1.2,r_*.42,r_*1.2),pal='mint',v=.30,n=7,m=3)
+        with node(f's{i}'):ball((x+sin(a)*w*.445,y+h*(t_+.12),z+cos(a)*d*.445),(r_*1.2,r_*.42,r_*1.2),pal='iron',v=.44,n=7,m=3)
     with node('s0'):                                                      # somebody counted something here once
         for j in range(5):q=[(-.30+.075*j,.13,.545),(-.285+.075*j,.13,.545),(-.27+.075*j,.30,.515),(-.29+.075*j,.30,.515)];q=q if j<4 else [(-.32,.17,.55),(-.30,.15,.55),(.0,.28,.53),(-.02,.30,.53)];add(q,'paint',tint('iron',.7),reg='plain',ao=0)
     with node('s5'):                                                      # a crack in the second stone, on the side it turns to you
