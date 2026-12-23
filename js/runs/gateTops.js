@@ -1,7 +1,7 @@
 // GATE TOPS (Dec 22): the carved tops of the dungeon gate posts, which stand right at the front of the screen. One look per dungeon,
 // picked by `top.style` in GATE_LOOKS (js/data/runs.js), with every color from there too:
 //   crystal  Ice Caverns: a cluster of ice crystals growing out of a carved frost collar
-//   lantern  Drowned Keep: a stone crown around a glowing lantern dome with copper ribs
+//   lantern  Drowned Keep: four broad stone petals curling in over one warm light
 //   basalt   Ember Depths: a ring of broken basalt columns around a bowl of embers
 // Post and top are ONE shape (corner colors do the painting), so all posts of a run are drawn in three goes: body, ink line, glow.
 // No taller (3.66 m) and no wider at the walking height than the plain posts; the colliders are not touched.
@@ -46,6 +46,14 @@ const prism = (top, bottom, h, sides = 6) => new T.CylinderGeometry(top, bottom,
 const ring = pts => new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), 6);      // six-sided like the post; pts go up the outside, over the rim and down the inside
 const round = (pts, n = 18) => new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), n);
 const shard = new T.LatheGeometry([[0, 0], [.8, 0], [1, .62], [0, 1]].map(([x, y]) => new T.Vector2(x, y)), 6);
+// a curved stone petal: rows of [height, inner radius, outer radius, half its angle], bottom to top
+function petal(rows, n = 4) {
+  const at = (r, y, a) => [Math.sin(a) * r, y, Math.cos(a) * r], pos = [], quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const loop = rows.map(([y, r0, r1, h]) => { const out = [], back = []; for (let i = 0; i <= n; i++) { const a = -h + 2 * h * i / n; out.push(at(r1, y, a)); back.unshift(at(r0, y, a)); } return [...out, ...back]; });
+  for (let k = 1; k < loop.length; k++) for (let i = 0; i < loop[k].length; i++) { const j = (i + 1) % loop[k].length; quad(loop[k - 1][i], loop[k - 1][j], loop[k][j], loop[k][i]); }
+  const top = loop.at(-1), m = top.length - 1; for (let i = 0; i < n; i++) quad(top[i], top[i + 1], top[m - i - 1], top[m - i]);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); return g;
+}
 const around = (n, r, f, from = 0) => { for (let i = 0; i < n; i++) { const a = from + i / n * tau; f(Math.sin(a) * r, Math.cos(a) * r, a, i); } };
 
 // the shaft every post shares, with two carved grooves (the rune sits on its front, just under the collar)
@@ -69,19 +77,16 @@ const STYLES = {
   },
   lantern(B, L, GL) {
     const t = GL.top;
-    B.add(ring([[.6, 2.88], [.82, 3.0], [.88, 3.08], [.86, 3.17], [.62, 3.17], [.56, 3.08], [0, 3.08]]), [0, 0, 0], [t.collar, t.rim]);
-    B.add(round([[.57, 3.1], [.57, 3.215], [.46, 3.215], [.46, 3.1]], 24), [0, 0, 0], [t.copperDark, t.copper], { ink: .018 });                      // copper seat of the lamp
-    around(6, .705, (x, z, a) => {                                                                                                                 // six carved crown teeth leaning in over it
-      B.add(prism(.16, .215, .3, 4), [x, 3.27, z], [t.rim, t.stone], { turn: a + tau / 8, scale: [1, 1, 1], ink: .028 });
-      B.add(new T.ConeGeometry(.165, .13, 4), [x, 3.475, z], [t.stone, t.light], { turn: a + tau / 8, ink: .02 });
-    });
-    around(6, .77, (x, z, a) => B.add(new T.OctahedronGeometry(.06), [x, 3.17, z], [t.copper, t.copperLight], { turn: a, ink: .014 }), tau / 12);
-    // the lamp: six flat panes of warm glass, brightest in the middle, straight copper bars between them, a cap with a finial
-    L.add(ring([[.45, 3.14], [.45, 3.23], [.13, 3.47]]), [0, 0, 0], [t.glowDeep, t.glow], { ink: 0, cut: .3 });
-    around(6, .29, (x, z, a) => B.add(new T.BoxGeometry(.05, .05, .42), [x, 3.37, z], [t.copperDark, t.copper], { turn: a, lean: .65, ink: .012 }));
-    around(6, .45, (x, z, a) => B.add(new T.BoxGeometry(.06, .14, .06), [x, 3.18, z], [t.copperDark, t.copper], { turn: a, ink: 0 }));
-    B.add(prism(.13, .19, .07, 6), [0, 3.5, 0], [t.copper, t.copperLight], { ink: .02 });
-    B.add(new T.SphereGeometry(.055, 8, 6), [0, 3.575, 0], [t.copper, t.light], { ink: .014, smooth: true });
+    B.add(round([[.6, 2.88], [.82, 3.0], [.88, 3.08], [.86, 3.16], [.76, 3.16], [.7, 3.06], [0, 3.04]], 8), [0, 0, 0], [t.collar, t.rim]);
+    B.add(round([[.76, 3.07], [0, 3.075]], 16), [0, 0, 0], [t.dark, t.dark], { ink: 0 });                                                              // the dark dish the light sits in
+    // the light: one big flame-bright stone, pale in the middle and amber at its rim, with nothing across it
+    L.add(round([[.5, 3.085], [.455, 3.12], [.4, 3.12]], 16), [0, 0, 0], [t.ember, t.ember], { ink: 0 });
+    L.add(round([[.41, 3.12], [.37, 3.25], [.26, 3.36], [.12, 3.43], [0, 3.46]], 10), [0, 0, 0], [t.glowDeep, t.glow], { ink: .022, cut: .16, bright: 1.12 });
+    // four broad stone petals curl up around it, lit warm on the inside
+    around(4, 0, (x, z, a) => {
+      B.add(petal([[3.06, .62, .84, .5], [3.2, .62, .875, .52], [3.4, .56, .835, .4], [3.54, .5, .72, .2], [3.61, .47, .56, .05]]), [0, 0, 0], [t.rim, t.light], { turn: a, ink: .034 });
+      L.add(petal([[3.1, .59, .62, .42], [3.2, .59, .62, .44], [3.38, .54, .57, .32], [3.5, .485, .51, .14]]), [0, 0, 0], [t.glowDeep, t.ember], { turn: a, ink: 0 });
+    }, tau / 8);
   },
   basalt(B, L, GL) {
     const t = GL.top, tall = [.36, .16, .27, .43, .2, .33, .12, .39, .24, .3];

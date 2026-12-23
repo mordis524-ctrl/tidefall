@@ -41,7 +41,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
     const { g, h, yaw } = G[k], y = groundY(g.x, g.z), e = ease(h);
     for (let s = 0; s < 2; s++) {
       const off = (s ? 1 : -1) * (g.w / 2 + .75), x = g.x + g.nx * off, z = g.z + g.nz * off;
-      o.position.set(x, y - .05, z); o.rotation.set(0, yaw, 0); o.scale.set(1, 1, 1); o.updateMatrix();
+      o.position.set(x, y - .05, z); o.rotation.set(0, carved ? 0 : yaw, 0); o.scale.set(1, 1, 1); o.updateMatrix();   // carved tops all face the camera the same way
       for (const m of still) m.setMatrixAt(k * 2 + s, o.matrix);
       o.scale.set(inkScale, 1.02, inkScale); o.updateMatrix(); for (const m of blown) m.setMatrixAt(k * 2 + s, o.matrix);
       // rune on the camera side of the post, near the top

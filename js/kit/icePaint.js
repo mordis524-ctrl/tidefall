@@ -5,9 +5,11 @@
 //   plan     this run's floor plan, 3 dots a metre: R metres to the wall (below .25 = outside), G metres to the worn way, B and A soft noise
 //   under    14 dots a metre: R this run's frozen shapes, G its aurora veins (they were props made of light sticks)
 // The light in the cracks and the frozen shapes are drawn a little below the surface, so they slide under the ice as you walk.
+// Graphics set to Low: one copy of the pattern, no lip on the cracks, and the light and shapes lie still.
 // Works for any run layout: it only uses the floor polygons, rooms and gates it is given.
 import * as T from 'three';
 import { mulberry32 } from '../core.js';
+import { graphics } from '../graphics/preferences.js';
 import { ICE_PAINT as LOOK } from '../data/icePaint.js';
 import { inPoly } from '../runs/runLayout.js';
 import { bankPieces } from './runKit.js';
@@ -20,6 +22,14 @@ function soft(src, k) {
   const { width: w, height: h } = src.canvas, small = canvas(Math.ceil(w / k), Math.ceil(h / k)), out = canvas(w, h);
   small.imageSmoothingQuality = out.imageSmoothingQuality = 'high';
   small.drawImage(src.canvas, 0, 0, small.canvas.width, small.canvas.height); out.drawImage(small.canvas, 0, 0, w, h); return out;
+}
+
+// the same for the repeating tile: its edges must blur into the far side, or a hairline shows where two tiles meet
+function softTile(src, k) {
+  const n = src.canvas.width, m = Math.round(n / k), small = canvas(m * 3), out = canvas(n);
+  small.imageSmoothingQuality = out.imageSmoothingQuality = 'high';
+  for (let i = 0; i < 9; i++) small.drawImage(src.canvas, (i % 3) * m, Math.floor(i / 3) * m, m, m);
+  out.drawImage(small.canvas, -n, -n, n * 3, n * 3); return out;
 }
 
 // ---- the pattern tile ----
@@ -59,15 +69,15 @@ export function pattern(size = 1024) {
   const crack = canvas(size), light = canvas(size), curls = canvas(size), wind = canvas(size);
   wrap(crack, () => strokes(crack, lines.crack));
   wrap(light, () => strokes(light, lines.crack, 2.6, .02));
-  const glow = canvas(size); glow.globalAlpha = .8; glow.drawImage(soft(light, 8).canvas, 0, 0); glow.globalCompositeOperation = 'lighter'; glow.globalAlpha = .9; glow.drawImage(soft(light, 40).canvas, 0, 0);
+  const glow = canvas(size); glow.globalAlpha = .8; glow.drawImage(softTile(light, 8).canvas, 0, 0); glow.globalCompositeOperation = 'lighter'; glow.globalAlpha = .9; glow.drawImage(softTile(light, 40).canvas, 0, 0);
   wrap(curls, () => { strokes(curls, lines.curl); for (const [x, z, k] of dots) { curls.beginPath(); curls.arc(x, z, k, 0, tau); curls.fill(); }
     for (const [x, z, k] of stars) for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + k * 9; curls.lineWidth = .022; curls.beginPath(); curls.moveTo(x, z); curls.lineTo(x + Math.cos(a) * k, z + Math.sin(a) * k); curls.stroke(); } });
-  const frost = canvas(size); frost.globalAlpha = .5; frost.drawImage(soft(curls, 24).canvas, 0, 0); frost.globalAlpha = .85; frost.drawImage(soft(curls, 2).canvas, 0, 0);   // breath of frost round each curl
+  const frost = canvas(size); frost.globalAlpha = .5; frost.drawImage(softTile(curls, 24).canvas, 0, 0); frost.globalAlpha = .85; frost.drawImage(softTile(curls, 2).canvas, 0, 0);   // breath of frost round each curl
   // wind strokes: long soft lens shapes lying roughly one way, light on a middle grey
   wind.fillStyle = '#000'; wind.fillRect(0, 0, size, size); wind.fillStyle = '#fff';
   const brushed = Array.from({ length: 110 }, () => [r() * M, r() * M, .9 + r() * 2.4, .08 + r() * .3, .22 + (r() - .5) * .8, .14 + r() * .26]);
   wrap(wind, () => { for (const [x, z, l, w, a, k] of brushed) { wind.save(); wind.translate(x, z); wind.rotate(a); wind.globalAlpha = k; wind.beginPath(); wind.moveTo(-l, 0); wind.quadraticCurveTo(0, -w * 2, l, w * .3); wind.quadraticCurveTo(0, w * 1.6, -l, 0); wind.fill(); wind.restore(); } });
-  const read = g => g.getImageData(0, 0, size, size).data, a = read(crack), b = read(glow), c = read(frost), e = read(soft(wind, 14)), px = new Uint8Array(size * size * 4);
+  const read = g => g.getImageData(0, 0, size, size).data, a = read(crack), b = read(glow), c = read(frost), e = read(softTile(wind, 14)), px = new Uint8Array(size * size * 4);
   for (let i = 0; i < px.length; i += 4) { px[i] = a[i + 3]; px[i + 1] = b[i + 3]; px[i + 2] = c[i + 3]; px[i + 3] = e[i]; }
   tile = new T.DataTexture(px, size, size); tile.wrapS = tile.wrapT = T.RepeatWrapping;
   tile.minFilter = T.LinearMipmapLinearFilter; tile.magFilter = T.LinearFilter; tile.generateMipmaps = true; tile.anisotropy = 4; tile.needsUpdate = true;
@@ -143,7 +153,11 @@ uniform vec4 iceBox;
 uniform vec3 cWash, cShade, cSwirl, cCrack, cLip, cGlow, cGlow2, cPath, cShapes, cSnow, cSnowShade, cVein;
 vec3 iceLight;
 mat2 iceTurn = mat2(-.62, .785, -.785, -.62);
+#ifdef ICE_LOW
+vec4 icePat(vec2 p, float mixer) { return texture2D(icePattern, p / ${LOOK.tile.toFixed(2)}); }
+#else
 vec4 icePat(vec2 p, float mixer) { p /= ${LOOK.tile.toFixed(2)}; return mix(texture2D(icePattern, p), texture2D(icePattern, iceTurn * p + .37), mixer); }
+#endif
 `;
 const f = n => Number(n).toFixed(3);
 const BODY = () => `
@@ -156,27 +170,36 @@ const BODY = () => `
   vec4 pat = icePat(p, turnTo);
   float wall = plan.r * ${f(REACH + OUT)} - ${f(OUT)}, way = plan.g * 8.;
   float inside = smoothstep(-.5, .1, wall);
-  float calm = mix(1., ${f(LOOK.calm)}, smoothstep(${f(LOOK.calmFrom[0])}, ${f(LOOK.calmFrom[1])}, wall)) * mix(${f(LOOK.outside)}, 1., inside);
+  float calm = mix(1., ${f(LOOK.calm)}, smoothstep(${f(LOOK.calmFrom[0])}, ${f(LOOK.calmFrom[1])}, wall));
   vec3 c = diffuseColor.rgb;
   // wind strokes
   float st = pat.a;
-  c = mix(c, cShade, (1. - smoothstep(.0, .22, st)) * ${f(LOOK.wash.strength)} * .8 * mix(.4, 1., inside));
-  c = mix(c, cWash, smoothstep(.16, .6, st) * ${f(LOOK.wash.strength)} * mix(.35, 1., inside));
+  c = mix(c, cShade, (1. - smoothstep(.0, .22, st)) * ${f(LOOK.wash.strength)} * .8 * mix(${f(LOOK.outside.wash)}, 1., inside));
+  c = mix(c, cWash, smoothstep(.16, .6, st) * ${f(LOOK.wash.strength)} * mix(${f(LOOK.outside.wash)}, 1., inside));
   // the worn way: polished, so it has less frost on it
   float worn = (1. - smoothstep(${f(LOOK.path.width * .45)}, ${f(LOOK.path.width * 1.35)}, way + lump * 1.8 + (.2 - st) * .9)) * inside;
   c = mix(c, cPath, worn * ${f(LOOK.path.strength)} * (.75 + .6 * st));
   // frozen shapes
-  float deep = texture2D(iceUnder, (p + down * ${f(LOOK.shapes.depth)} - iceBox.xy) / iceBox.zw).r * inside;
+#ifdef ICE_LOW
+  vec4 below = texture2D(iceUnder, (p - iceBox.xy) / iceBox.zw);      // shapes and veins in one read: the shapes lie still
+  float deep = below.r * inside, vein = below.g;
+#else
+  float deep = texture2D(iceUnder, (p + down * ${f(LOOK.shapes.depth)} - iceBox.xy) / iceBox.zw).r * inside, vein = texture2D(iceUnder, (p - iceBox.xy) / iceBox.zw).g;
+#endif
   c = mix(c, cShapes, deep * ${f(LOOK.shapes.strength)});
   // cracks: light below, dark groove, pale lip on the far side
-  float some = mix(.35, 1., smoothstep(.3, .6, lump + .5)) * mix(.75, 1., inside);
+  float some = mix(.35, 1., smoothstep(.3, .6, lump + .5)) * mix(${f(LOOK.outside.cracks)}, 1., inside);
+#ifdef ICE_LOW
+  float glow = pat.g * some;
+#else
   float glow = icePat(p + down * ${f(LOOK.glow.depth)}, turnTo).g * some;
   float lip = icePat(p + vec2(.0, .045), turnTo).r;
   c = mix(c, cLip, clamp(lip - pat.r, 0., 1.) * some * calm * ${f(LOOK.crack.lipStrength)});
+#endif
   c = mix(c, cCrack, pat.r * some * calm * ${f(LOOK.crack.strength)});
   iceLight = mix(cGlow, cGlow2, smoothstep(.3, .7, broad)) * glow * (.55 + .45 * calm) * ${f(LOOK.glow.strength)};
   // frost curls
-  c = mix(c, cSwirl, pat.b * (1. - worn * .55) * calm * ${f(LOOK.swirl.strength)});
+  c = mix(c, cSwirl, pat.b * (1. - worn * .55) * calm * mix(${f(LOOK.outside.curls)}, 1., inside) * ${f(LOOK.swirl.strength)});
   // snow against the walls: a soft heap, its blue shadow, thin powder blown further in
   float lumpy = wall + lump * 1.5 + (.2 - st) * .5, W = ${f(LOOK.snow.width)};
   float near = smoothstep(-2.2, -1.2, wall);
@@ -185,7 +208,6 @@ const BODY = () => `
   c = mix(c, cShade, shadow * .38);
   c = mix(c, cSwirl, powder * .3);
   c = mix(c, mix(cSnowShade, cSnow, smoothstep(W, W * .1, lumpy) * .75 + .25 * smoothstep(.1, .5, st)), heap * ${f(LOOK.snow.strength)});
-  float vein = texture2D(iceUnder, (p - iceBox.xy) / iceBox.zw).g;
   iceLight = (iceLight + mix(cGlow2, cVein, smoothstep(.12, .6, vein)) * vein * ${f(LOOK.vein.strength)}) * (1. - heap);
   diffuseColor.rgb = c;
 }
@@ -211,6 +233,9 @@ export const ICE_PAINTER = {
     coat = floor => {
       const m = floor.material = floor.material.clone();
       m.customProgramCacheKey = () => 'ice-paint';
+      // Graphics: Low (Settings) paints with 3 picture reads a dot instead of 9. It switches live, in the same frame.
+      const mode = () => { const low = !graphics.high; if (low === !!m.defines?.ICE_LOW) return; m.defines = { ...m.defines }; if (low) m.defines.ICE_LOW = 1; else delete m.defines.ICE_LOW; m.needsUpdate = true; };
+      mode(); floor.onBeforeRender = mode;
       m.onBeforeCompile = sh => {
         Object.assign(sh.uniforms, own);
         sh.vertexShader = 'varying vec3 iceAt;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n iceAt = (modelMatrix * vec4(transformed, 1.)).xyz;');

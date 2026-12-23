@@ -5,7 +5,7 @@ export const ICE_PAINT = {
   tile: 13,                                              // metres before the hand-painted pattern repeats (two turned copies are mixed, so it doesn't show)
   calm: .55,                                             // how much of the swirls and cracks stay where the fighting happens (1 = all)
   calmFrom: [1.2, 3.4],                                  // metres from the wall where the floor starts to calm down, and is calm
-  outside: .5,                                           // how much paint the shelf outside the walls gets
+  outside: { curls: 0, cracks: .22, wash: .12 },         // how much of each the dark shelf outside the walls keeps, so the eye stays in the room
   wash: { color: '#6d8cf0', shade: '#2a2a90', strength: .3 },       // soft light and dark strokes
   swirl: { color: '#b4ccff', strength: .5 },            // frost curls
   crack: { color: '#17185e', lip: '#b9d2ff', strength: .62, lipStrength: .3 },
