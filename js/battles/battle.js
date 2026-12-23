@@ -14,7 +14,7 @@ import { LYING, SCENES, capRoof, eat, face, nap, travel } from './scenes.js';
 import { GRANDS } from './grands.js';
 
 // where everybody is: [0] me, [1] the other side. `bench` = the two who wait (and, later, sleep)
-const FIELD = [{ at: [-.74, 0, -1.42], yaw: .42, bench: [{ at: [-2.75, 0, .35], yaw: 2.2 }, { at: [-3.25, 0, 1.65], yaw: 2.5 }] }, { at: [.40, 0, 1.55], yaw: Math.PI + .30, bench: [{ at: [2.55, 0, 2.55], yaw: Math.PI + .5 }, { at: [3.25, 0, 1.45], yaw: Math.PI + .9 }] }];
+const FIELD = [{ at: [-.74, 0, -1.42], yaw: .66, bench: [{ at: [-2.75, 0, .35], yaw: 2.2 }, { at: [-3.25, 0, 1.65], yaw: 2.5 }] }, { at: [.40, 0, 1.55], yaw: Math.PI + .30, bench: [{ at: [2.55, 0, 2.55], yaw: Math.PI + .5 }, { at: [3.25, 0, 1.45], yaw: Math.PI + .9 }] }];
 const COLOR = { showoff: 'Red', sleepy: 'Blue', nosy: 'Yellow', sly: 'Purple', cuddly: 'Pink', grumpy: 'Gray' };
 let now = null;
 export const petBattle = { get on() { return !!now; }, get stage() { return now?.S; }, get state() { return now; }, frame(dt) { now?.S.frame(dt); }, size() { now?.S.size(); }, start: opts => evening(opts) };
@@ -37,8 +37,8 @@ async function evening({ renderer, handler: id = 'winnie', hero = {}, people = n
   const where = (a, y = a.size.eye + .3) => S.screen(a.spot(0, y, 0));
   // ---- every drawn frame ----
   S.ticks.push(dt => {
-    const tall = innerWidth / innerHeight < .9, my = up(0), her = up(1), p0 = plates && S.screen([my.home.x - (tall ? -.1 : .95), my.home.y + (tall ? 1.95 : 1.55), my.home.z]), p1 = plates && S.screen([her.home.x + (tall ? .1 : .1), her.home.y + her.size.eye * her.pose.big + (tall ? .62 : .68) + (roofs[1] ? .42 : 0), her.home.z]);
-    W.frame(dt / S.fast, { plates: [p0, p1], thought: thinks ? S.screen([her.home.x - .50, her.home.y + her.size.eye + .30, her.home.z]) : null, says: extra?.head ? S.screen(extra.head()) : S.screen([2.1, 2.2, 3.0]) });
+    const tall = innerWidth / innerHeight < .9, my = up(0), her = up(1), p0 = plates && S.screen([my.home.x - (tall ? -.1 : .95), my.home.y + (tall ? 1.95 : 1.55), my.home.z]), p1 = plates && S.screen([her.home.x + (tall ? .1 : .55), her.home.y + (her.size.eye + (her.size.up || 0)) * her.pose.big + (tall ? .62 : .66) + (roofs[1] ? .42 : 0), her.home.z]);
+    W.frame(dt / S.fast, { plates: [p0, p1], thought: thinks ? S.screen([her.home.x - .46, her.home.y + her.size.eye + (her.size.up || 0) + .24, her.home.z]) : null, says: extra?.head ? S.screen(extra.head()) : S.screen([2.1, 2.2, 3.0]) });
     rings.forEach((r, s) => { const a = up(s); r.follow(a, a.alive && !over, PERSONALITIES[PERSONALITY_OF[a.id]].color, dt); });
     crew.forEach(c => c.forEach(a => { if (a !== up(a.side) && a.alive && a.pose.curl < .1) { a.cheer = Math.max(0, (a.cheer || 0) - dt); a.pose.y = a.cheer > 0 ? Math.abs(Math.sin(S.t * 9 + a.i)) * .16 : 0; } })); extra?.update?.(dt);
     beats += dt / S.fast / .235; const n = Math.floor(beats); if (n > (me.note ?? -1)) { me.note = n; if (!still) petBand(n, Math.min(1, claps * 1.05)); if (n % 4 === 0) duck?.(); }
@@ -48,9 +48,9 @@ async function evening({ renderer, handler: id = 'winnie', hero = {}, people = n
   async function land(e) {
     const a = e.pet !== undefined ? crew[e.side][e.pet] : null, front_ = e.pet === b.sides[e.side]?.front || e.pet === shown[e.side];
     if (e.t === 'tire') { view[e.side][e.pet] = e.left; const q = where(a); if (q) W.float([q[0], q[1] - 10], String(e.n), e.how === 'strong' ? 'strong' : e.by === 'late' || e.by === 'drowsy' ? 'little' : ''); plate(e.side, false); if (e.shield) { roofs[e.side]?.crack(); roofs[e.side] = null; plate(e.side, false); } }
-    if (e.t === 'wake' && e.n > 0) { view[e.side][e.pet] = e.left; const q = where(a); if (q) W.float([q[0] + 26, q[1] - 24], '+' + e.n, 'up' + (e.how === 'rest' ? ' little' : '')); if (e.pet === shown[e.side]) plate(e.side, false); }
+    if (e.t === 'wake' && e.n > 0) { view[e.side][e.pet] = e.left; const q = where(a); if (q && (e.how !== 'rest' || e.n > 5)) W.float([q[0] + 26, q[1] - 24], '+' + e.n, 'up' + (e.how === 'rest' ? ' little' : '')); if (e.pet === shown[e.side]) plate(e.side, false); }
     if (e.t === 'clap') { const was = Math.floor(claps * 10); claps = e.total / RULES.full; S.set.applause(claps); W.lanterns(claps, b.star); for (let i = was; i < Math.floor(claps * 10 + .001); i++) S.wait((i - was) * .12).then(() => petSfx('lantern', i)); petSfx('clap', Math.min(1, e.n / 30)); cheer(e.side); if (e.n > 10) S.bits.burst(['petal', 'star'], [e.side ? 3 : -3.2, 2.2, 1.2], 14, { speed: [.6, 1.6], up: 1, g: 1.6, flutter: .4, sizes: [.08, .16], colors: ['#ffd98a', '#ff8ac4', '#8af0ff', '#c8a0ff'], life: [1.2, 2.2], spin: 3 }); }
-    if (e.t === 'mark' && e.mark === 'guard') { const bud = crew[e.side][e.pet]; if (roofs[e.side]) roofs[e.side].crack(); const c = bud.parts.cap.clone(true); c.position.set(0, -.62, 0); c.scale.setScalar(1.25); roofs[e.side] = capRoof(S, c, up(e.side)); plate(e.side, false); }
+    if (e.t === 'mark' && e.mark === 'guard') { const bud = crew[e.side][e.pet]; if (roofs[e.side]) roofs[e.side].crack(); const c = bud.parts.cap.clone(true); c.position.set(0, -.22, 0); c.scale.setScalar(1.25); roofs[e.side] = capRoof(S, c, up(e.side)); plate(e.side, false); }
   }
   // the little joke between two personalities, once it really lands
   function joke(s, how) { const my = up(s), you = up(1 - s), p = PERSONALITIES[PERSONALITY_OF[my.id]]; if (how !== 'strong') return; W.shout('Strong!', p.because); if (PERSONALITY_OF[you.id] === 'sleepy') { you.pose.lid = 0; S.act(you, { y: .4, tall: 1.2 }, .14, out).then(() => S.act(you, { y: 0, tall: .8 }, .14).then(() => S.act(you, { tall: 1 }, .3, back))); } if (PERSONALITY_OF[you.id] === 'nosy') for (let i = 0; i < 3; i++) S.bits.add({ kind: 'moon', at: you.spot((i - 1) * .35, you.size.eye + .4), v: [0, .5, 0], size: .24, color: '#a8c4ff', life: 1.4, wait: i * .12, rot: 0 }); }
@@ -134,7 +134,7 @@ function ring(S) {
 }
 // a picture of a pet for its button, taken from the pet itself
 function portrait(renderer, a) {
-  const N = 160, rt = new T.WebGLRenderTarget(N, N, { samples: 4 }), s = new T.Scene(), c = new T.PerspectiveCamera(26, 1, .1, 20); rt.isXRRenderTarget = true; rt.texture.colorSpace = T.SRGBColorSpace; s.add(new T.HemisphereLight('#ffffff', '#b090c0', 2.4)); const k = new T.DirectionalLight('#fff0d8', 2); k.position.set(1, 2, 3); s.add(k, a.root); const lid = a.pose.lid; if (a.id !== 'bud') a.pose.lid = 0; a.place([0, 0, 0], .5); a.update(.001, V.set(0, 1, 3)); const y = a.size.eye + (a.id === 'zip' ? .02 : .04); c.position.set(0, y + .12, 2.35); c.lookAt(0, y - .02, 0);
+  const N = 256, rt = new T.WebGLRenderTarget(N, N), s = new T.Scene(), c = new T.PerspectiveCamera(26, 1, .1, 20); rt.isXRRenderTarget = true; rt.texture.colorSpace = T.SRGBColorSpace; s.add(new T.HemisphereLight('#ffffff', '#b090c0', 2.4)); const k = new T.DirectionalLight('#fff0d8', 2); k.position.set(1, 2, 3); s.add(k, a.root); const lid = a.pose.lid; if (a.id !== 'bud') a.pose.lid = 0; a.place([0, 0, 0], .5); a.update(.001, V.set(0, 1, 3)); const y = a.size.eye + (a.id === 'zip' ? .02 : .04); c.position.set(0, y + .12, 2.35); c.lookAt(0, y - .02, 0);
   const old = renderer.getRenderTarget(), al = renderer.getClearAlpha(), col = renderer.getClearColor(new T.Color()), sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.setRenderTarget(rt); renderer.setClearColor('#000000', 0); renderer.clear(); renderer.render(s, c); const px = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px); renderer.setRenderTarget(old); renderer.setClearColor(col, al); renderer.shadowMap.enabled = sh; rt.dispose(); a.pose.lid = lid; a.root.removeFromParent();
   const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), im = g.createImageData(N, N); for (let j = 0; j < N; j++) im.data.set(px.subarray((N - 1 - j) * N * 4, (N - j) * N * 4), j * N * 4); g.putImageData(im, 0, 0); return cv.toDataURL();
 }

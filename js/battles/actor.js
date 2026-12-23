@@ -11,7 +11,7 @@ import { createMeshyPet } from '../pets/meshyPets.js';
 export const REST = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, tall: 1, lid: 0, jaw: 0, nod: 0, turn: 0, tilt: 0, cap: 0, wing: 1, wag: 1, arms: 0, glow: 0, curl: 0, big: 1 };
 // how each of them usually looks
 const MANNER = { pip: { lid: 0, breath: 1.5, hop: .012 }, bud: { lid: .52, breath: .8, hop: 0 }, kip: { lid: 0, breath: 1.7, hop: .02 }, zip: { lid: .12, breath: 2, hop: 0 } };
-export const SIZES = { pip: { eye: .8, wide: .36 }, bud: { eye: .82, wide: .46 }, kip: { eye: .64, wide: .46 }, zip: { eye: .95, wide: .38 } };
+export const SIZES = { pip: { eye: .8, wide: .36 }, bud: { eye: .82, wide: .46 }, kip: { eye: .64, wide: .46 }, zip: { eye: .72, wide: .38, up: .3 } };
 const CLAY = { bud: 'assets/models/pets/battle/bud.glb', zip: 'assets/models/pets/battle/zip.glb' }, LIDS = { pip: 'assets/models/pets/battle/pip_lids.png', kip: 'assets/models/pets/battle/kip_lids.png' };
 const loader = new GLTFLoader(), files = new Map(), pictures = new T.TextureLoader();
 const soft = (() => { const t = new T.DataTexture(new Uint8Array([88, 104, 128, 172, 214, 238, 250, 255]), 8, 1, T.RedFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
@@ -27,7 +27,7 @@ function light(sh, own) {
     .replace('#include <emissivemap_fragment>', own.lids ? 'totalEmissiveRadiance*=diffuseColor.rgb;' : own.clay ? 'totalEmissiveRadiance+=diffuseColor.rgb*' + own.clay + ';' : '#include <emissivemap_fragment>')
     .replace('#include <opaque_fragment>', `
       vec3 tfN=normalize(normal),tfV=normalize(vViewPosition),tfD=normalize((viewMatrix*vec4(tfRimDir,0.)).xyz);float tfF=pow(1.-clamp(dot(tfN,tfV),0.,1.),2.4);
-      outgoingLight+=tfRim*tfF*smoothstep(-.25,.75,dot(tfN,tfD))*tfRimK*1.5;outgoingLight*=tfTint;outgoingLight=mix(outgoingLight,outgoingLight*1.25+diffuseColor.rgb*.55+vec3(.10,.08,.03),tfGlow);
+      outgoingLight+=tfRim*tfF*smoothstep(-.25,.75,dot(tfN,tfD))*tfRimK*1.5;outgoingLight*=tfTint;outgoingLight=mix(outgoingLight,outgoingLight*1.10+diffuseColor.rgb*vec3(.34,.24,.10)+vec3(.05,.03,.0),min(tfGlow,1.));
       #include <opaque_fragment>`);
 }
 const dress = (m, own) => { const was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was?.call(m, sh, r); light(sh, own); }; m.customProgramCacheKey = () => 'pet-actor' + (own.lids ? 1 : 0) + (own.clay || 0); return m; };
@@ -41,7 +41,7 @@ async function clay(id, hue) {
   const make = {
     skin: () => dress(new T.MeshToonMaterial({ vertexColors: true, gradientMap: soft }), own), eye: () => dress(new T.MeshToonMaterial({ vertexColors: true, gradientMap: soft }), eyes),
     leaf: () => dress(new T.MeshToonMaterial({ vertexColors: true, gradientMap: soft, side: T.DoubleSide }), own), glow: () => new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(1.35, 1.3, 1.2), toneMapped: false }),
-    wing: () => { const m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .74, side: T.DoubleSide, depthWrite: false }); m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float w=dot(outgoingLight,vec3(.33));outgoingLight*=1.15;diffuseColor.a*=smoothstep(.2,.95,w)*.65+.35;\n#include <opaque_fragment>'); }; return m; },
+    wing: () => { const m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .74, side: T.DoubleSide, depthWrite: false }); m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float w=dot(outgoingLight,vec3(.33));outgoingLight=mix(outgoingLight*outgoingLight*1.05,outgoingLight,.35);diffuseColor.a*=.55+.45*smoothstep(.95,.55,w);\n#include <opaque_fragment>'); }; return m; },
   }, shared = {};
   const meshes = []; inst.traverse(o => { P[o.name] = o; o.userData.q = o.quaternion.clone(); o.userData.p = o.position.clone(); if (o.isMesh) meshes.push(o); });
   for (const o of meshes) { const n = o.material.name; if (!shared[n]) mats.push(shared[n] = make[n]?.() || make.skin()); o.material = shared[n]; o.castShadow = n !== 'wing'; o.raycast = () => {}; o.frustumCulled = false; if (n === 'wing') o.renderOrder = 5; if (n === 'skin') { const h = new T.Mesh(o.geometry, line); h.raycast = () => {}; h.frustumCulled = false; h.userData.ol = true; o.add(h); } }

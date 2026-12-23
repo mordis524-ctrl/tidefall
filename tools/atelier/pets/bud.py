@@ -3,10 +3,12 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__)); from clay import 
 MOSS, LIME, CREAM, DARK = '#4fae5a', '#a8dc62', '#f4edbb', '#2c7a4e'
 def spots(P, N): return smooth(.60, .66, noise(P, 8.5, 4)) * smooth(-.1, .3, N[:, 1] - .5 * N[:, 2] + .25)
 def belly(P, N): return smooth(-.02, .26, N[:, 2] - .55 * N[:, 1] - .1)
+KEEP = .15
 root = Part('bud')
 body = Part('body', (0, .10, -.04), 'bud')
 body.add(ell((0, .37, -.05), (.40, .35, .40)), MOSS).add(ell((0, .30, .08), (.35, .28, .30)), MOSS, .1)
 body.dab(lambda P, N: smooth(.02, .16, P[:, 2]) * smooth(.36, .27, np.abs(P[:, 0])) * smooth(-.35, .2, N[:, 2]), CREAM).dab(spots, DARK, .8)
+body.cut(ell((0, .60, .20), (.285, .17, .27)), .02, '#8e2440')     # room for the mouth, and what one sees of it when he yawns
 def leg(s):
     p = Part('leg' + 'RL'[s > 0], (s * .30, .30, -.14), 'bud')
     p.add(ell((s * .35, .23, -.14), (.155, .20, .25), rot(0, s * 14, 0)), MOSS).add(cap((s * .40, .08, -.24), (s * .43, .055, .10), .085, .06), MOSS, .07)
@@ -37,12 +39,13 @@ head.cut(lambda P: mouth(P) - .004, .012, '#7a2440').cut(ell((0, .545, .20), (.2
 jaw.cut(lambda P: -(mouth(P) + .004), .012, '#7a2440').cut(ell((0, .585, .20), (.27, .10, .24)), .03, '#d4627a').cut(lambda P: P[:, 2] + .02, .02)
 head.dab(lambda P, N: smooth(.05, -.01, mouth(P)) * smooth(.0, .2, P[:, 2]), LIME, .75).dab(spots, DARK, .8).dab(lambda P, N: sum(smooth(.017, .009, np.hypot(P[:, 0] - s * .042, P[:, 1] - .672)) * smooth(.3, .4, P[:, 2]) for s in (-1, 1)), '#1f5a3e').dab(lambda P, N: sum(smooth(.085, .03, np.hypot(P[:, 0] - s * .275, (P[:, 1] - .645) * 1.3)) * smooth(.1, .3, P[:, 2]) for s in (-1, 1)), '#ff9a6a', .6)
 jaw.dab(lambda P, N: np.where(mouth(P) < -.012, smooth(-.1, .1, P[:, 2]), 0), CREAM)
-throat = Part('throat', (0, .47, .30), 'jaw').add(ell((0, .465, .285), (.20, .085, .15)), CREAM)
+throat = Part('throat', (0, .47, .30), 'jaw').add(ell((0, .447, .285), (.20, .072, .15)), CREAM)
+tongue = Part('tongue', (0, .50, .05), 'jaw', step=.012).add(ell((0, .488, .20), (.17, .030, .20)), '#ff8d9c').dab(lambda P, N: smooth(.02, .0, np.abs(P[:, 0])) * smooth(.3, .8, N[:, 1]), '#e0607a', .8)
 # eyes: a warm amber disc with a wide lazy pupil, lids that really close
 def eye(s):
     c, R = np.array([s * .178, .785, .335]), rot(-6, s * 15, 0); L = []
     L.append(dome(c, .104, '#fff6df', R, 0, 100)); L.append(dome(c, .1062, lambda D: np.where((np.hypot(D[:, 0], D[:, 1]) > .72)[:, None], rgb('#6b2f12'), rgb('#ffb52e') * (1 - .55 * smooth(.1, .8, D[:, 1])[:, None]) + rgb('#e0641c') * .55 * smooth(.1, .8, D[:, 1])[:, None]), R, 0, 50))
-    L.append(dome(c, (.1085, .1085, .1085), '#221018', R @ np.diag([1.25, .72, 1.]), 0, 30)); g = R @ rot(-24, -s * 6 + 14, 0); L.append(dome(c, .1105, '#ffffff', g, 0, 13)); L.append(dome(c, .1105, '#fff2cf', R @ rot(26, -12, 0), 0, 6)); return join('eye' + 'RL'[s > 0], L, c, 'head', 'eye')
+    p = dome(c, .1085, '#221018', R @ np.diag([1.25, .72, 1.]), 0, 30); q = p.mesh[0] - c; p.mesh = (c + q * .1085 / np.linalg.norm(q, axis=1, keepdims=True), *p.mesh[1:]); L.append(p); g = R @ rot(-24, -s * 6 + 14, 0); L.append(dome(c, .1105, '#ffffff', g, 0, 13)); L.append(dome(c, .1105, '#fff2cf', R @ rot(26, -12, 0), 0, 6)); return join('eye' + 'RL'[s > 0], L, c, 'head', 'eye')
 def lid(s, low=False):
     c = np.array([s * .178, .785, .335]); R = rot(-6, s * 15, -s * 13 if not low else 0); D = dome(c, .1175, MOSS if not low else LIME, R @ rot(-90 if not low else 90, 0, 0), 0, 88 if not low else 58, 30, 12, lambda D, C: C * (1 - .45 * smooth(.35, 0, D[:, 2])[:, None]) if not low else C)
     return join(('low' if low else 'lid') + 'RL'[s > 0], [D], c, 'head')
@@ -69,5 +72,6 @@ leaves = join('leaves', [leaf((s * .355, .80, .13), rot(0, s * 62, 0) @ rot(28, 
 bib = join('bib', [leaf((s * .03, .43, .395), rot(0, s * 34, 0) @ rot(6, 0, -s * 104), .27, '#6fb53a') for s in (-1, 1)] + [leaf((0, .40, .405), rot(188, 0, 0) @ rot(0, 180, 0), .20, '#8fd046')], (0, .42, .36), 'body', 'leaf')
 gem = Part('gem', (0, .40, .42), 'body', 'glow', .009).add(ell((0, .395, .425), (.050, .066, .036)), '#ffb42e').dab(lambda P, N: smooth(.2, .9, N[:, 1] - .4 * N[:, 0]), '#fff3b0').dab(lambda P, N: smooth(.1, -.9, N[:, 1]), '#e0601a')
 rim = Part('gemRim', (0, .40, .40), 'body', step=.009).add(ell((0, .395, .412), (.068, .086, .028)), '#c98a34').dab(lambda P, N: smooth(.1, .9, N[:, 1]), '#ffe09a')
-parts = [root, body, shell, head, jaw, throat, cap_, brim, leaves, bib, rim, gem, leg(-1), leg(1), arm(-1), arm(1)] + [eye(s) for s in (-1, 1)] + [lid(s) for s in (-1, 1)] + [lid(s, True) for s in (-1, 1)]
+parts = [root, body, shell, head, jaw, throat, tongue, cap_, brim, leaves, bib, rim, gem, leg(-1), leg(1), arm(-1), arm(1)] + [eye(s) for s in (-1, 1)] + [lid(s) for s in (-1, 1)] + [lid(s, True) for s in (-1, 1)]
+for p in parts: p.keep = KEEP if p.name not in ('head', 'jaw', 'cap') else .2
 save(sys.argv[1], parts)

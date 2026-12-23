@@ -16,13 +16,13 @@ export async function createStage({ renderer, place = 'harbor', sky = null, smal
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, innerWidth / innerHeight, .1, 1500); scene.name = 'petBattle'; scene.fog = new T.FogExp2('#5a3a80', .004);
   const set = await PLACES[place]({ scene, renderer, sky, small }); const bits = createBits(scene), mat = createMat(); scene.add(mat); mood.rim.value.set(set.light.rim); mood.rimDir.value.set(...set.light.rimFrom).normalize();
   const hemi = new T.HemisphereLight(set.light.sky, set.light.ground, set.light.fill), key = new T.DirectionalLight(set.light.key, set.light.strength); key.position.set(...set.light.from); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 }); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 3; scene.add(hemi, key, key.target);
-  const flash = new T.PointLight('#ffd9a0', 0, 9, 1.6); scene.add(flash);
+  const flash = new T.PointLight('#ffd9a0', 0, 7, 1.8); scene.add(flash);
   const post = gamePost(renderer, scene, cam, set.look), tasks = [], actors = [], ticks = []; let t = 0, shake = 0, wide = 1, dark = 0, fast = 1;
   // ---- the camera ----
   // `home` says what has to be seen; the lens opens until it fits, so a phone held upright shows both pets too
   const now = { at: new T.Vector3(), look: new T.Vector3(), fov: 34, lift: 0, tilt: 0 }, V = new T.Vector3();
   const tall = () => innerWidth / innerHeight < .9;
-  function home() { const p = tall(); return p ? { at: [1.55, 1.55, -6.2], look: [-.08, .98, .9], fov: 44, lift: .17 } : { at: [1.15, 1.18, -5.35], look: [-.18, 1.02, 1.1], fov: innerWidth / innerHeight > 1.5 ? 33 : 38, lift: .105 }; }
+  function home() { const p = tall(); return p ? { at: [1.55, 1.55, -6.2], look: [-.08, .98, .9], fov: 44, lift: .17 } : { at: [1.12, 1.22, -4.75], look: [-.16, 1.24, 1.1], fov: innerWidth / innerHeight > 1.5 ? 40 : 45, lift: .10 }; }
   const full = s => ({ fov: 34, lift: 0, tilt: 0, ...(s === 'home' ? home() : s) }); let goal = 'home', on = 0;
   function set_(s) { s = full(s); now.at.set(...s.at); now.look.set(...s.look); now.fov = s.fov; now.lift = s.lift; now.tilt = s.tilt; }
   function shot(s, seconds = 1, ease = smooth) { const mine = ++on, a = { at: now.at.clone(), look: now.look.clone(), fov: now.fov, lift: now.lift, tilt: now.tilt }, b = full(s); goal = s; if (!seconds) { set_(s); return Promise.resolve(); }
@@ -41,7 +41,7 @@ export async function createStage({ renderer, place = 'harbor', sky = null, smal
   }
   const base = { hemi: hemi.intensity, key: key.intensity, rim: mood.rimK.value };
   const me = { scene, cam, bits, set, mat, key, hemi, run, wait, act, shot, actors, ticks, now, get t() { return t; }, set fast(v) { fast = v; }, get fast() { return fast; },
-    shake(k = .4) { shake = Math.max(shake, k); }, light(at, color, k = 14) { flash.position.set(...at); flash.color.set(color); flash.intensity = k; },
+    shake(k = .4) { shake = Math.max(shake, k); }, light(at, color, k = 4) { flash.position.set(...at); flash.color.set(color); flash.intensity = k; },
     /** 0 = as always, 1 = only what glows can be seen (for the grand moves) */
     dim(to, seconds = .8) { const a = dark; return run(seconds, k => { dark = mix(a, to, smooth(k)); hemi.intensity = base.hemi * (1 - .72 * dark); key.intensity = base.key * (1 - .85 * dark); mood.rimK.value = base.rim * (1 - .3 * dark); mood.tint.value.setRGB(1 - .52 * dark, 1 - .50 * dark, 1 - .36 * dark); set.dim?.(dark); }); }, get dark() { return dark; },
     add(a) { actors.push(a); scene.add(a.root); return a; }, remove(a) { const i = actors.indexOf(a); if (i >= 0) actors.splice(i, 1); a.dispose(); },

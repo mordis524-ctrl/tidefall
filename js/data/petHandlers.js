@@ -35,9 +35,9 @@ export const HANDLERS = {
 };
 // ---------- where they stand in the land, and the short talk before a battle (js/battles/corner.js) ----------
 export const CORNERS = { winnie: { land: 'redmoon', at: [-9.6, 92.6], mat: [-12.4, 91.4], face: -.35 } };
-export const PEOPLE = [{ id: 'winnie', name: 'Winnie Hollis', job: 'Has never won', at: CORNERS.winnie.at, face: CORNERS.winnie.face, look: { model: 'heroF', hair: '#d9d2c4', dye: { main: 'rose', trim: 'sunflower', metal: 'slate' }, scale: 1.08 }, voice: HANDLERS.winnie.voice,
+export const PEOPLE = [{ id: 'winnie', name: 'Winnie Hollis', job: 'Has never won', at: CORNERS.winnie.at, face: CORNERS.winnie.face, look: { model: 'heroFRobe', hair: '#e4dccb', dye: { main: 'violet', trim: 'sunflower', metal: 'slate' }, scale: 1.02 }, voice: HANDLERS.winnie.voice,
   lines: [{ id: 'winnie.new', once: true, text: 'Mind the mat, dear. Gerald’s on it.' }, { id: 'winnie.a', text: 'Any time. We’re here every night.' }] }];
-export const DRESS = { winnie: { wear: [['bun', '#d9d2c4'], ['cardigan', '#d9577c', '#ffe6b0'], ['scarf', '#e8b23a']], build: [.96, 1.08, 1.03], idle: .9 } };
+export const DRESS = { winnie: { wear: [['bun', '#e4dccb'], ['shawl', '#d9577c'], ['glasses', '#7a3a5a']], build: [.95, 1.12, 1.06], idle: .9 } };
 export const SCENES = [
   { id: 'pets.winnie.first', lines: [{ who: 'winnie', text: 'Mind the mat, dear. Gerald’s on it.' }, { who: 'winnie', text: 'You don’t happen to battle, do you? Pets, I mean. Nobody gets hurt. They get tired, and then they nap. It’s the nicest evening you can have standing up.' }], choices: [{ text: 'Unroll the mat, then.', do: { signal: 'pets.winnie' } }, { text: 'Who’s Gerald?', to: 'pets.winnie.gerald' }, { text: 'Not tonight.' }] },
   { id: 'pets.winnie.gerald', lines: [{ who: 'winnie', text: 'The frog. He’s asleep. That’s Duchess with the crown, and that’s Mrs. Fuss, she’ll be through your pockets in a minute.' }, { who: 'winnie', text: 'I’ve lost with them every night for eleven years. I wouldn’t trade them for anybody who wins.' }], choices: [{ text: 'Then let’s see it.', do: { signal: 'pets.winnie' } }, { text: 'Maybe later.' }] },

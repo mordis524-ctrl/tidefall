@@ -6,7 +6,7 @@ import { needModel } from '../models.js';
 import { PEOPLE, DRESS } from '../data/petHandlers.js';
 import { berry } from './scenes.js';
 
-const AT = [[-1.98, 0, -2.75], [1.86, 0, 3.35]], BASKET = [[-2.35, 0, -1.55], [2.62, 0, 3.42]];
+const AT = [[-1.98, 0, -2.75], [1.86, 0, 3.35]], BASKET = [[-2.35, 0, -1.55], [1.02, 0, 3.62]];
 function basket() {
   const g = new T.Group(), c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#8a5428'; x.fillRect(0, 0, 128, 128); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = (i + j) % 2 ? '#d79a54' : '#b5753a'; x.fillRect(i * 16 + 1, j * 16 + 3, 15, 11); x.fillStyle = '#ffd99a66'; x.fillRect(i * 16 + 2, j * 16 + 4, 13, 3); }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 1); const m = new T.MeshToonMaterial({ map: t, side: T.DoubleSide }), rim = new T.MeshToonMaterial({ color: '#e0a85e' }), cloth = new T.MeshToonMaterial({ color: '#f4e2d0' });
