@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { gltfLoader } from '../models.js';
 import { fistOf } from '../weapons.js';
+import { heavyTrail } from '../fx/heavyTrail.js';
 import { TWO, twoFile, twoFist } from '../data/twoHands.js';
 
 const files = new Map();   // file -> Promise of { clips, hands }
@@ -29,11 +30,11 @@ export const twoGrip = (key, side) => loadTwoHands(key).then(f => f.hands[side])
 const NAMES = { idle: 'TwoIdle', run: 'TwoRun', left: 'TwoLeft', right: 'TwoRight', over: 'TwoOver' };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3(), v6 = new THREE.Vector3(), scale = new THREE.Vector3();
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), q4 = new THREE.Quaternion();
-const UP = new THREE.Vector3(0, 1, 0), tipNow = new THREE.Vector3(), move = new THREE.Vector3(), turnW = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
 const smooth = x => x * x * (3 - 2 * x);
 
 export function createTwoHands(body, mixer, key, hold) {
-  let acts = null, hands = null, gone = false, turn = 0, since = 99, held = 1, roll = 0, rest = null, tipWas = null;
+  let acts = null, hands = null, gone = false, turn = 0, since = 99, held = 1, roll = null, rest = null, running = 0, trail = null, color = '#ffffff', onLand = null;
   const playing = [];   // swings, oldest first: { a, w, t, end }
   const bone = n => body.getObjectByName('mixamorig' + n), arm = bone('LeftArm'), fore = bone('LeftForeArm'), hand = bone('LeftHand'), right = bone('RightHand');
   const curl = structuredClone(TWO.fist), shape = twoFist(key), fist = fistOf(body, 'Left');
@@ -60,7 +61,7 @@ export function createTwoHands(body, mixer, key, hold) {
       return TWO.hit / rate;
     },
     update(dt, { run = 0, speed = 1, other = 0 } = {}) {
-      since += dt; if (!acts) return;
+      since += dt; running = run; if (!acts) return;
       let left = 1; const share = new Map();   // how much of the body each move has, newest swing first
       for (let i = playing.length - 1; i >= 0; i--) {
         const p = playing[i]; p.t += dt; p.w = Math.min(1, p.w + dt / (.075 / p.rate));
@@ -75,23 +76,25 @@ export function createTwoHands(body, mixer, key, hold) {
       acts.run[1].setEffectiveWeight(left * run * keep); acts.idle[1].setEffectiveWeight(left * still * keep);
       for (const a of acts.run) a.setEffectiveTimeScale(speed);
     },
-    // The edge leads: during a swing the weapon rolls in the fists until its edge (or the hammer's face) points where the tip is flying.
-    // The handle is round, so the hands stay as they are. Call after mixer.update.
+    // The weapon rolls in the fists: the edge (or the hammer's face) leads while it flies, and its guard keeps clear of the body.
+    // Worked out with the clips (turn_weapon in tools/blender-heroes/rig/twohands.py). The handle is round, so the hands stay as they are.
+    // Call after mixer.update.
     lead(dt) {
-      const pivot = right?.children.find(c => c.userData.weapon && c.children.length); if (!acts || !pivot || dt <= 0) return;
-      if (rest?.pivot !== pivot) { rest = { pivot, q: pivot.quaternion.clone() }; roll = 0; tipWas = null; }
-      pivot.quaternion.copy(rest.q); pivot.updateWorldMatrix(true, false); body.updateWorldMatrix(true, false);
-      const tip = body.worldToLocal(pivot.localToWorld(tipNow.set(0, 1, 0))); let k = 0;
-      if (tipWas) {
-        move.copy(tip).sub(tipWas).divideScalar(dt); const speed = move.length(); k = playing.length ? THREE.MathUtils.smoothstep(speed, 4, 11) : 0;
-        if (k > 0) {   // the flight of the tip, seen from the weapon: the edge is its x axis, and either edge will do
-          pivot.getWorldQuaternion(turnW).invert(); move.applyQuaternion(body.getWorldQuaternion(q1)).applyQuaternion(turnW);
-          const want = Math.atan2(-move.z, move.x), d = Math.atan2(Math.sin(2 * (want - roll)), Math.cos(2 * (want - roll))) / 2; roll += d * (1 - Math.exp(-dt * 40 * k));
-        }
-      }
-      if (k < 1) { const home = Math.round(roll / Math.PI) * Math.PI; roll += (home - roll) * (1 - Math.exp(-dt * 7 * (1 - k))); }
-      (tipWas ??= new THREE.Vector3()).copy(tip); pivot.quaternion.multiply(q1.setFromAxisAngle(UP, roll));
+      const pivot = right?.children.find(c => c.userData.weapon && c.children.length); if (!acts || !pivot) return;
+      if (rest?.pivot !== pivot) { rest = { pivot, q: pivot.quaternion.clone() }; roll = null; trail?.dispose(); trail = null; }
+      const p = playing.at(-1), still = !p || p.end - p.t < .16, [name, t] = still ? (running > .5 ? ['TwoRun', acts.run[1].time] : ['TwoIdle', acts.idle[1].time]) : [NAMES[p.name], p.t * p.rate];
+      const R = hands.roll[name], x = Math.min(R.at.length - 1.001, t * R.fps), i = Math.floor(x), want = R.at[i] + (R.at[i + 1] - R.at[i]) * (x - i);
+      if (roll === null) roll = want;
+      const d = Math.atan2(Math.sin(2 * (want - roll)), Math.cos(2 * (want - roll))) / 2;   // either edge will do
+      roll += d * (1 - Math.exp(-dt * (still ? 9 : 45)));
+      pivot.quaternion.copy(rest.q).multiply(q1.setFromAxisAngle(UP, roll));
+      // the slash: a ribbon along the weapon's real path
+      trail ??= heavyTrail(body, pivot, hold);
+      const cut = !still && p.t * p.rate; trail.update(dt, cut !== false && cut > TWO.slash.from && cut < TWO.slash.to, color);
+      if (p && !p.landed && p.name === 'over' && p.t * p.rate >= TWO.slash.land) { p.landed = true; onLand?.(trail.tip, color); }
     },
+    set color(c) { color = c; },
+    set onLand(f) { onLand = f; },
     // The left hand: a two-bone reach from the shoulder to the handle, `hold.left` metres below the right hand.
     grab(dt, holding = true) {
       if (!acts || !arm || !fore || !hand || !right) return;
@@ -122,7 +125,7 @@ export function createTwoHands(body, mixer, key, hold) {
       const a = arm.getWorldPosition(new THREE.Vector3()), e = fore.getWorldPosition(new THREE.Vector3()), h = hand.getWorldPosition(new THREE.Vector3());
       return { off: place(hand, L.at).distanceTo(goal) / s, turned: down.angleTo(thru) * 180 / Math.PI, elbow: a.sub(e).angleTo(h.sub(e)) * 180 / Math.PI, held };
     },
-    stop() { gone = true; if (acts) for (const p of Object.values(acts)) for (const a of p) { a.stop(); mixer.uncacheAction(a.getClip()); } acts = null; playing.length = 0; },
+    stop() { gone = true; trail?.dispose(); trail = null; if (acts) for (const p of Object.values(acts)) for (const a of p) { a.stop(); mixer.uncacheAction(a.getClip()); } acts = null; playing.length = 0; },
   };
 }
 // a hand bone's size next to the model's own (old bodies were saved a hundred times too small)
