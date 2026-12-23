@@ -5,13 +5,10 @@ export default K => {
     float rings = pow(.5 + .5 * sin(r * 10. - t * 6. + w * 6.), 9.) * in_ * k; float rim = band(k, edge - .05, .035) * (.35 + .65 * smoothstep(-.6, .8, p.y / size));
     vec2 q = vec2(abs(p.x) - .3, (p.y + .1) / max(.05, eyes)); float eye = (1. - smoothstep(.10, .17, length(q * vec2(1., .72)))) * step(.04, eyes) * in_;
     return vec4(mainC * rim * .5 + hot * rings * .16 + hot * eye * 1.1 + mainC * in_ * .07, in_ * .93);`, { open: 0, eyes: 0 }));
-  const rim = { color: '#8ff5dd', strength: .16, pulse: 1, lo: .75, hi: .95, rim: .22 }, bits = K.dots(150), who = [K.person('oswin', { scale: 1.5, tint: { glow: rim } }), K.person('doris', { scale: 1.45, tint: { glow: rim } }), K.person('agnes', { scale: 1.15, tint: { glow: rim } })];
+  const bits = K.dots(150), who = [K.person('oswin', { scale: 1.5, glow: '#4fe0c8' }), K.person('doris', { scale: 1.45, glow: '#9ff5e4' }), K.person('agnes', { scale: 1.25, glow: '#3fae9d' })];
   // Oswin put on a bow tie and a bowler for the occasion. Doris never goes anywhere without the cardigan. Agnes can't read the form without her glasses.
   who[0].carry(K.sculpt(s => { s.lathe(['#1d3550', '#33587a'], [0, 0, 0], [[.36, 0], [.38, .03], [.24, .05], [.24, .2], [.16, .3], [0, .33]]); s.cyl('#e0574f', [0, .08, 0], .247, .07, undefined, .247, 18); }), 'head', [0, .32, -.1]).rotation.x = -.4;
   who[0].carry(K.sculpt(s => { s.cone('#e0574f', [.13, 0, 0], .11, .2, [0, 0, 1.57]); s.cone('#e0574f', [-.13, 0, 0], .11, .2, [0, 0, -1.57]); s.ball('#ffd98a', [0, 0, .02], .06); }), 'spine', [0, .3, .3]);
-  who[1].carry(K.sculpt(s => { for (const x of [-1, 1]) { s.ball(['#d8628c', '#ff9dbb'], [x * .2, 0, .02], [.19, .3, .22], [0, 0, x * .18]); s.ball('#ff9dbb', [x * .36, .13, 0], [.14, .13, .14]); } s.ball('#e8739b', [0, .02, -.1], [.3, .31, .18]); for (let i = 0; i < 3; i++) s.ball('#fff3d0', [.04, .16 - i * .15, .23], .035); }), 'spine', [0, .12, 0]);
-  who[1].carry(K.sculpt(s => { s.ball(['#b9b2a8', '#efeae0'], [0, .12, -.1], [.21, .17, .2]); s.ball('#efeae0', [0, .3, -.14], .12); s.cyl('#ff9dbb', [.02, .3, -.14], .02, .42, [0, 0, 1.2]); }), 'head', [0, .16, 0]);
-  who[2].carry(K.sculpt(s => { for (const x of [-1, 1]) { s.ring('#f2c566', [x * .13, 0, 0], .1, .022); s.ball('+#c8fff4', [x * .13, 0, -.01], [.085, .085, .012]); } s.cyl('#f2c566', [0, 0, 0], .016, .1, [0, 0, 1.57]); }), 'spine', [0, .72, .66]);
   const form = who[2].carry(K.sculpt(s => { s.box('#8a5a3a', [0, 0, 0], [.42, .56, .05]); s.box('#fff8e2', [0, -.02, .035], [.36, .46, .02]); for (let i = 0; i < 5; i++) s.box('#5a7a88', [-.02, .13 - i * .075, .05], [.24 - (i % 2) * .07, .018, .01]); s.box('#f2c566', [0, .26, .045], [.14, .07, .04]); }), 'L', [.05, .16, .18]);
   let at = [], said = [], told = false, sweat = 0;
   return {

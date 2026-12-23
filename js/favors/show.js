@@ -67,7 +67,7 @@ export function createStage(env) {
       mark: (size, code, extra, o) => paint.mark(group, K.F, size, code, extra, o), shafts: (n, c) => paint.shafts(group, K.F, n, c), rope: (...a) => paint.rope(group, ...a), card: (...a) => paint.card(group, ...a), many: (...a) => paint.many(group, ...a),
       dots(n, order) { const d = paint.dots(group, n, order); clouds.push(d); return d; },
       sculpt(draw, o) { const m = paint.sculpt(draw, o); group.add(m); return m; },
-      person(id, more = {}) { const w = folk.get(id), p = person(group, { weapon: null, ...w?.look, ...more }); p.id = id; people.push(p); return p; },
+      person(id, more = {}) { const p = person(group, folk.get(id), more); p.id = id; people.push(p); return p; },
       // a piece of the Stairwater kit (a lamp, a boat): comes when its file is here
       piece(id, colors) { const h = new T.Group(); group.add(h); const wait = loadPiece(id, colors).then(p => { const m = p.make(); m.traverse(o => { if (o.isMesh) { o.castShadow = !/flower|leaf|glow/.test(o.material.name); o.frustumCulled = false; o.userData.painted = true; } }); h.add(m); h.info = p.info; h.ready = true; }).catch(e => { console.warn('Favor piece', id, e); h.ready = true; }); waits.push(wait); return h; },
       // n copies of a piece in a handful of draws: place the stand-ins it gives back (position, rotation, scale, visible); .glow = light of its lantern (a Color)

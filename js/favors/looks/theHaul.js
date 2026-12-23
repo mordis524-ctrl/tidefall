@@ -3,8 +3,7 @@ import { back, bump, hash, mix, out3, sat, seg, smooth } from '../paint.js';
 import { strangers } from './crowd.js';
 const TAU = Math.PI * 2, HALF = 14, NEAR = 5.7;
 export default K => {
-  const C = K.F.colors, T = K.T, line = K.rope(C.rope[1], .1, 110, 8, .024), folk = strangers(K, 30), first = K.person('fishman', {}), second = K.person('linnet', { scale: 1.2 });
-  const cap = K.sculpt(s => { s.ball(['#1f8a9c', '#45b9d6'], [0, .04, 0], [.25, .19, .27]); s.ring('#fff', [0, 0, 0], .24, .045, [1.57, 0, 0]); s.box('#1f8a9c', [0, -.02, .25], [.3, .05, .22], [.15, 0, 0], .025); }); first.carry(cap, 'head', [0, .24, .02]);
+  const C = K.F.colors, T = K.T, line = K.rope(C.rope[1], .1, 110, 8, .024), folk = strangers(K, 30), first = K.person('fishman', { scale: 1.22, without: ['fishBasket'] }), second = K.person('linnet', { scale: 1.2, without: ['lampPole', 'ladderOnBack'] });
   const moon = K.mark(9.5, `vec2 q = turn(p, -ang); float w = tex(p * .035 + .2).r - .5, disc = 1. - smoothstep(6.6, 7.1, r + w * .9); float sea = smoothstep(-.02, .12, w); vec3 c = mainC * disc * (.05 + .055 * (1. - sea) + .06 * band(r, 6.6, .5)) * come;
     float l = abs(q.y - off); float reach = 1. - smoothstep(8., 9.4, abs(q.x)); c += (hot * exp(-l * 5.) * .34 + mainC * exp(-l * 1.5) * .2) * pull * reach; float snap = band(l, go * 5., .16 + go * .3) * (1. - go) * step(.001, go) * reach; c += hot * snap * .6; float tick = pow(.5 + .5 * sin(q.x * 9.), 12.) * exp(-l * 3.) * pull * (1. - come * .3); c += hot * tick * .16 * reach;
     return vec4(c, disc * .1 * come + exp(-l * 2.) * .12 * pull * reach);`, { ang: 0, off: 0, come: 0, pull: 0, go: 0 }), bits = K.dots(190); let fx = {}, f = [0, 1], u = [1, 0], mid = [0, 0], where = [];

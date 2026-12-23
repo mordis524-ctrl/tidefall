@@ -1,9 +1,9 @@
-// FAVORS, people: a body from js/models.js (dyed like in js/data/people/) that can walk, stand and be posed bone by bone.
-//   p = person(group, look); p.g = where it stands (position, rotation.y; +z is its face); p.pose({ RA: [x, y, z], ... }) = where the limbs point,
+// FAVORS, people: somebody from js/data/people/ who can walk, stand and be posed bone by bone.
+//   p = person(group, who, { scale }); p.g = where it stands (position, rotation.y; +z is its face); p.pose({ RA: [x, y, z], ... }) = where the limbs point,
 //   in the body's own space (x = its left, y = up, z = forward); p.pose({}) lets the clip play. p.play('run'), p.carry(thing, 'R'), p.update(dt)
 import * as T from 'three';
-import { MODELS, needModel, spawnModel } from '../models.js';
-import { dyeMap, dyeReady, lookMaterial, markHead } from '../looks/dye.js';
+import { createPeople } from '../land/people.js';
+import { DRESS } from '../data/people/redmoonDress.js';
 import { idleArms } from '../looks/idleArms.js';
 
 const FIND = { RA: /(RightArm|^arm1R)$/, RF: /(RightForeArm|^arm2R)$/, RH: /(RightHand|^handR|^clawR)$/, LA: /(LeftArm|^arm1L)$/, LF: /(LeftForeArm|^arm2L)$/, LH: /(LeftHand|^handL|^clawL)$/, spine: /(Spine1|^chest|^body)$/, head: /(Head|^head)$/,
@@ -11,14 +11,15 @@ const FIND = { RA: /(RightArm|^arm1R)$/, RF: /(RightForeArm|^arm2R)$/, RH: /(Rig
 const NEXT = { RA: 'RF', RF: 'RH', LA: 'LF', LF: 'LH', RL: 'RK', RK: 'RT', LL: 'LK', LK: 'LT' };
 const a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3(), q = new T.Quaternion(), pq = new T.Quaternion(), wq = new T.Quaternion(), bq = new T.Quaternion(), e = new T.Euler();
 
-export function person(group, look) {
-  const g = new T.Group(); g.visible = false; group.add(g); const key = look.model, hero = key.startsWith('hero'), scale = look.scale || 1, carried = [];
-  let mdl = null, now = '', want = 'idle', rate = 1, target = {}, ease = 12; const bone = {}, at = {}, own = new Map();   // own = how the clip left a bone we then turned: three.js doesn't write a bone again that stands still
+// Who they are and what they wear is exactly what the land shows (js/land/people.js, js/data/people/): its tailor makes the body, we move it.
+export function person(group, who, { scale = who.look?.scale || 1, without = [], glow = null } = {}) {
+  const home = new T.Group(), kit = DRESS[who.id] || {}, dress = { ...kit, seat: null, beside: null, poses: null, wear: (kit.wear || []).filter(w => !without.includes([].concat(w)[0])) }; group.add(home);
+  const me = createPeople({ scene: home, people: [{ ...who, at: [0, 0], look: { ...who.look, scale } }], dress: { [who.id]: dress }, near: 1e9 }).list[0], g = me.root, carried = []; g.visible = false; me.skin.visible = true;
+  let mdl = null, hero = false, now = '', want = 'idle', rate = 1, target = {}, ease = 12; const bone = {}, at = {}, own = new Map();   // own = how the clip left a bone we then turned: three.js doesn't write a bone again that stands still
   function build() {
-    if (mdl) return true; const def = MODELS[key]; needModel(key); if (!def?.ready || hero && !dyeReady(key)) return false;
-    if (hero) markHead(def); mdl = spawnModel(key, look.tint); if (!mdl) return false; const map = hero && dyeMap(key);
-    mdl.body.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } if (hero && o.isSkinnedMesh && !o.userData.ol) o.material = lookMaterial(o.material, look, map); if (o.isBone) for (const k in FIND) if (!bone[k] && FIND[k].test(o.name)) bone[k] = o; });
-    mdl.mixer.stopAllAction(); mdl.body.scale.setScalar(scale); g.add(mdl.body); play(want, rate, true); return true;
+    if (mdl) return true; me.build(); if (!me.mdl) return false; mdl = me.mdl; hero = /^hero/.test(mdl.body.userData.modelKey);
+    mdl.body.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; if (glow && o.material?.emissive && !o.userData.ol) { o.material = o.material.clone(); o.material.emissive.lerp(new T.Color(glow), .35); } } if (o.isBone) for (const k in FIND) if (!bone[k] && FIND[k].test(o.name)) bone[k] = o; });
+    mdl.mixer.stopAllAction(); now = ''; play(want, rate, true); return true;
   }
   function play(name, speed = 1, force) {
     want = name; rate = speed; if (!mdl) return; const A = mdl.acts, pickOf = { idle: A.idle || A.run, run: A.run || A.running || A.idle, walk: A.walking || A.running || A.run }[name] || A[name]; if (!pickOf) return;
@@ -32,7 +33,7 @@ export function person(group, look) {
   }
   function turn(k, [x = 0, y = 0, z = 0], w) { const B = bone[k]; if (!B) return; q.setFromEuler(e.set(x * w, y * w, z * w, 'YXZ')); q.premultiply(bq).multiply(pq.copy(bq).invert()); B.getWorldQuaternion(wq); B.parent.getWorldQuaternion(pq); B.quaternion.copy(pq.invert()).multiply(q).multiply(wq); B.updateWorldMatrix(false, true); }
   const api = {
-    g, scale, look, get ready() { return !!mdl; }, get body() { return mdl?.body; }, build, play, tall: (look.tall || MODELS[key]?.height || 1.8) * scale,
+    g, scale, get ready() { return !!mdl; }, get body() { return mdl?.body; }, build, play, tall: 1.85 * scale * (kit.build?.[0] || 1),
     pose(p, speed = 12) { target = p; ease = speed; },
     snap() { for (const k in at) delete at[k]; },
     // 'R' or 'L' = in that hand, 'head' = on the head, 'spine' = on the chest
