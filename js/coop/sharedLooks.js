@@ -13,7 +13,7 @@ const r2 = v => Math.round(v * 100) / 100;
 const tell = (...a) => { if (coop.on && coop.friend) coop.tell('fx', ...a); };
 const flying = [];   // our projectiles still in the air: { n, p }
 let next = 1;
-const ULT_PARTS = new Set(Object.values(ULTIMATES).flatMap(U => [U.look.strike, U.look.last]));
+const ULT_PARTS = new Set(Object.values(ULTIMATES).flatMap(U => [U.look.strike, U.look.tick, U.look.last]));
 
 export const share = {
   // an ability engine look; o.follow = the projectile it rides on (it flies in a straight line, so the friend can fly it too)

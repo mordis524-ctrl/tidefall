@@ -3,8 +3,9 @@
 import { NEW } from '../data/newLooks.js';
 import { FRIEND_ULT, NIGHT_STEP, ULTIMATES, WAR_GLOW } from '../data/ultimates.js';
 import { createWarGlow } from '../fx/warGlow.js';
-import { ghostsOf, groundTest } from '../fx/ultimates.js';
-import { collide, groundY, walkable } from '../world.js';
+import { lookFor } from '../data/zoneLooks.js';
+import { ghostsOf, groundTest, lightOf } from '../fx/ultimates.js';
+import { ZONE, collide, groundY, walkable } from '../world.js';
 import { keyLabel } from '../controls/scheme.js';
 import * as THREE from 'three';
 import { share } from '../coop/sharedLooks.js';   // CO-OP
@@ -108,5 +109,6 @@ export function updateWarGlow(dt, friendBody) {
 export function friendGathers(id, rank, body) { const U = NEW.bigUltimates && ULTIMATES[id]; if (U) windUp(U, body, rank + 1, true); }
 export function friendRallies(seconds) { if (NEW.bigUltimates) friendBuff = seconds || 0; }
 export const friendSound = name => (Object.values(ULTIMATES).some(U => U.sound === name || Object.values(U.look).includes(name)) ? quieter : undefined);
+lightOf(lookFor(ZONE) ? 1 : .64);
 groundTest((x, z) => walkable(x, z));
 ghostsOf({ me: () => heroModel.body, friend: () => coop.friendBody?.() });   // Nightfall's silver ghosts are the hero's own body

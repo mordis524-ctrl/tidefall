@@ -95,7 +95,7 @@ export function createAbilityEngine(world) {
     for (const t of world.targets()) {
       if (Math.hypot(t.x - x, t.z - z) > R + t.r) continue;
       world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0, a.weight);
-      if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds);
+      if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds, a.quiet);
       world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
       n++;
     }
