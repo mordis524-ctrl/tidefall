@@ -52,6 +52,7 @@ if(q.has('full')){
   on('fake.villa','start','done');on('fake.wall','s1','done');on('fake.hat','start','done');on('fake.club','start');on('fake.bell','s2');
   join(hero,'fighters');Object.assign(hero.guilds.fighters,{rank:1,done:3});join(hero,'monsters');join(hero,'keepers');hero.guilds.keepers={rank:2,done:4};hero.rep={letgo:46,holdon:-23};
 }
+{const n=QUESTS[0].needs?.quest;if(n)hero.quests[n[0]]={step:'start',out:n[1]&&n[1]!=='done'?n[1]:'told',t:0,was:[]};}   // a quest that needs another one first
 if(q.get('at')){const s=Object.keys(QUESTS[0].steps);hero.quests[QUESTS[0].id]={step:q.get('at'),out:null,t:99,was:s.slice(0,s.indexOf(q.get('at'))+1)};}
 if(q.get('end')){hero.quests['demo.lamp']={step:'tell',out:q.get('end'),t:99,was:Object.keys(QUESTS[0].steps)};choose(hero,'demo.lamp',q.get('end')==='dark'?'told':'kept');}
 
@@ -69,7 +70,7 @@ const quests=createQuests({scene,player,hero,camera,sfx,toast(t){toastBox.textCo
 let lampOn=q.get('end')==='dark'?0:1;
 // ---- people ----
 const actors=[];
-for(const p of PEOPLE){
+for(const p of PEOPLE){if(!p.look?.model)continue;                       // a voice without a body
   const g=new THREE.Group();if(p.at)g.position.set(p.at[0],0,p.at[1]);g.rotation.y=p.face||0;scene.add(g);
   if(!p.look.model.startsWith('hero')){const key=p.look.model;needModel(key);actors.push({g,mdl:null,update(dt){if(!this.mdl){this.mdl=spawnModel(key);if(this.mdl){const a=this.mdl.acts,k=a.idle||a.run;for(const x in a)if(a[x]!==k)a[x].stop();if(k){k.play();k.timeScale=.35;}g.add(this.mdl.body);}}else this.mdl.mixer.update(dt);}});}
   else{const b=createPuppet({weapon:null,...p.look});g.add(b.root);actors.push(b);}
@@ -108,7 +109,7 @@ const T={quests,hero,player,auto:false,crabs,step(s){for(let t=0;t<s;t+=.05)tick
     while(n++<900&&idle<40){
       tick(.05);tick(.05);const st=quests.state(),r=hero.quests[Q.id];
       if(r&&log.at(-1)!==(r.out?'END '+r.out:r.step)&&!st.talk)log.push(r.out?'END '+r.out:r.step);
-      if(st.talk){idle=0;const t=st.talk;if(t.answers.length){const open=quests.talk.open_();let i=pick?pick(t.answers):open[spin++%open.length];if(i==null||i<0)i=open[0];quests.talk.pick(i);tick(.05);for(let k=0;k<14;k++)tick(.05);}else quests.talk.next();continue;}
+      if(st.talk){idle=0;const t=st.talk;if(t.answers.length){const open=quests.talk.open_();let i=pick?pick(t.answers):open[Math.floor(Math.abs(Math.sin(++spin*12.9898)*43758.5453)%1*open.length)];if(i==null||i<0)i=open[0];quests.talk.pick(i);tick(.05);for(let k=0;k<14;k++)tick(.05);}else quests.talk.next();continue;}
       if(r?.out){tick(.05);if(idle++>4)break;await wait(0);continue;}
       if(st.fighting){await wait(5);continue;}
       const s=r&&Q.steps[r.step],to=r?s.at:Q.giver;idle++;

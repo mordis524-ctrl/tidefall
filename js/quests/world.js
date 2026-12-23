@@ -6,7 +6,8 @@
 //     sfx(name), toast(text), banner(text), save(),
 //     walkTo(x,z),                        send him there (click to move); update() notices when he arrived
 //     place(x,z)->[x,y,z],                where a flat spot is drawn (the land has hills)
-//     fight(spec, quest)->Promise<won>,   start the fight a quest asks for; true = won
+//     fight(spec, quest)->Promise<won>,   start the fight a quest asks for; true = won. spec: A FIGHT in rules.js, plus who = the id of the
+//                                         person he fights (that body is hidden meanwhile: start the enemy at quests.where(who))
 //     give(reward),                       {gold, xp, ...}; gold can be negative (a price)
 //     people, quests, scenes,             the data (js/data/people, js/data/quests)
 //   // all of these may be left out:
@@ -43,17 +44,24 @@ export function createQuests(o){
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
   const journal=createJournal({book,hero,sfx,now,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
-  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false;
+  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null;
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
   const v=new THREE.Vector3(),at=new THREE.Vector3(),aim=new THREE.Vector3();
 
   // ---- people ----
-  const inTalk=()=>talk.on,seen=new Map(),legs=new Map(),stand=new Map();   // who is there and where: kept as it was while people talk
-  const here=p=>inTalk()&&seen.has(p.id)?seen.get(p.id):know(hero,p.when,now());
+  const inTalk=()=>talk.on,seen=new Map(),legs=new Map(),stand=new Map(),called=new Map();   // who is there and where: kept as it was while people talk
+  const here=p=>p.id===rival?false:inTalk()&&seen.has(p.id)?seen.get(p.id):know(hero,p.when,now());
   const flat=p=>{const b=bodies.get(p.id);return b?[b.position.x,b.position.z]:(stand.get(p.id)||standsAt(hero,p,now())).at;};
   const spot=p=>{const f=flat(p);return place(...f);};
   const dist=p=>{const [x,z]=flat(p);return Math.hypot(player.position.x-x,player.position.z-z);};
   const tall=p=>p.look?.scale||1;
+  // A place has something to tell and its speakers stand far off: they come over for the talk (out of sight they are simply there), and go home after.
+  function call(scene){
+    const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero')ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}
+    let n=0;for(const id of ids){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||!here(p)||dist(p)<6)continue;
+      const a=[-.75,.55,-1.7,1.5][n++%4],P=player.position,to=[P.x+Math.sin(a)*2.5,P.z-Math.cos(a)*2.5],s=onScreen(b.position.x,1,b.position.z);called.set(id,to);
+      if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
+  }
   // Someone who comes along with him on this step.
   function follows(p){
     for(const id in hero.quests){const q=book.quests.get(id),s=q&&stepOf(q,record(hero,id));if(s?.with!==p.id)continue;
@@ -64,11 +72,12 @@ export function createQuests(o){
     const P=player.position;
     for(const p of o.people||[]){
       if(!inTalk()){seen.set(p.id,know(hero,p.when,now()));stand.set(p.id,standsAt(hero,p,now()));}
+      const call=called.get(p.id);
       const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;
       const was=b.visible;b.visible=here(p);const x=b.position.x,z=b.position.z,along=!inTalk()&&b.visible&&follows(p);
-      let to=st.at,speed=2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      let to=call||st.at,speed=call?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
       let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
-      if(l>stop&&!inTalk()){
+      if(l>stop&&(!inTalk()||call)){
         const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
         if(!was||lost||b.userData.new){b.position.x=along?P.x-1.6:to[0];b.position.z=along?P.z+1.2:to[1];b.rotation.y=st.face;}
         else{const way=o.path?.([x,z],to)?.[1];if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
@@ -107,7 +116,7 @@ export function createQuests(o){
     if(moved||ev.length){save();refresh();}
   }
   const view=id=>sceneFor(book,hero,id,now());
-  function stop(){talk.close();with_=null;calm=.25;}
+  function stop(){talk.close();called.clear();with_=null;calm=.25;}
   // After a talk: the moments one after the other, then the fight.
   function flush(){
     const list=waiting;waiting=[];if(!list.length)return;
@@ -115,9 +124,10 @@ export function createQuests(o){
     const f=list.find(e=>e.type==='fight');if(f)brawl(f);
   }
   async function brawl(f){
-    if(fighting)return;fighting=true;let won=true;
-    try{won=o.fight?await o.fight({...f.spec,name:f.spec.name&&words(f.spec.name,hero,now())},f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
-    fighting=false;quest=f.quest;take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
+    if(fighting)return;fighting=true;let won=true;const name=f.spec.name&&words(f.spec.name,hero,now()),who=name&&(o.people||[]).find(p=>name.includes(p.name))||null;
+    rival=who?.id||null;                                                  // he fights as an enemy now: the person himself steps out of the picture
+    try{won=o.fight?await o.fight({...f.spec,name,who:rival},f.quest):true;}catch(e){console.warn('Quest fight',e);won=false;}
+    fighting=false;rival=null;quest=f.quest;take(act(book,hero,{type:won===false||won?.won===false?'lost':'won',quest:f.quest,then:f.then},now()));arrived=null;
   }
 
   // ---- talking ----
@@ -133,7 +143,7 @@ export function createQuests(o){
   // p = the person he talks to, or null when a place itself has something to tell
   function begin(p,topic){
     going=null;quest=topic?.quest||null;
-    const first=topic&&view(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);with_=p;side=sideOf(p);
+    const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);with_=p;side=sideOf(p);
     const opts=options(p);
     if(topic){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
@@ -202,7 +212,7 @@ export function createQuests(o){
       for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
       const way=g&&!talk.on&&!busy?o.path?.([p.x,p.z],g.at)||[[p.x,p.z],g.at]:null;
-      guide.update(dt,way,place,!!way);ring.update(dt,g&&!g.person&&!busy?place(...g.at):null);
+      guide.update(dt,way,place,!!way);ring.update(dt,g&&!g.person&&!busy&&!talk.on?place(...g.at):null);
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});

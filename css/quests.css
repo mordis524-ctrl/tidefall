@@ -41,6 +41,8 @@
 #qTalk .qAnswer:not(.shut):is(:hover,:focus-visible,.mine) .qLit{clip-path:inset(0 0 0 0)}
 #qTalk .qAnswers:hover .qAnswer:focus-visible:not(:hover){transform:none}
 #qTalk .qAnswers:hover .qAnswer:focus-visible:not(:hover) .qLit{clip-path:inset(0 100% 0 0)}
+#qTalk .qAnswers.tight{gap:calc(7*var(--u))}
+#qTalk .qAnswers.tight .qAnswer{font-size:max(14.5px,calc(24*var(--u)));line-height:1.18;padding-top:calc(7*var(--u));padding-bottom:calc(7*var(--u))}
 #qTalk .qTag{font-style:normal;color:var(--gold);margin-right:calc(12*var(--u))}
 #qTalk .qAnswer:is(:hover,.mine) .qTag{color:#fff3c0}
 #qTalk .qBadge{flex:none;width:calc(44*var(--u));margin:calc(-8*var(--u)) 0}
