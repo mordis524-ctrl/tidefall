@@ -31,7 +31,7 @@ export function createBay(L,{shore,box,sky,size=1300,ripples=6}){
         float az=dot(normalize(vec2(-v.x,-v.z)+1e-4),normalize(moon.xz)),run=smoothstep(.955,1.,az)*smoothstep(.95,.35,v.y);
         float br=vn(vec2(p.x*.9+time*.2,p.y*2.3-time*.5))*.6+vn(vec2(p.x*2.6-time*.3,p.y*5.1+time*.7))*.4;br=mix(br,.55+(br-.5)*.3,far);
         c+=mix(c_moonlit,c_path,run)*smoothstep(mix(.80,.44,run),mix(.90,.62,run),br)*run*.95+c_moonlit*run*.16;
-        {vec2 q=vec2(p.x*1.3+time*.08+w2*2.,p.y*4.4-time*.4);float g1=soft(q);c=mix(c,mix(c_moonlit,c_path,smoothstep(.62,.78,g1)),smoothstep(.57,.66,g1)*smoothstep(.42,.62,w1)*fine*.62*smoothstep(4.,14.,s));}   // the moon's red, broken on the ripples
+        {vec2 q=vec2(p.x*1.3+time*.08+w2*2.,p.y*6.5-time*.5);float g1=soft(q);c=mix(c,mix(c_moonlit,c_path,smoothstep(.62,.78,g1)),smoothstep(.60,.72,g1)*smoothstep(.42,.62,w1)*fine*.50*smoothstep(4.,14.,s));}   // the moon's red, broken on the ripples
         // the lines of light that roll in, thick and slow, tearing into lace near the beach
         vec2 lp=p+vec2(soft(p*.8+time*.06),soft(p*.8+9.-time*.05))*1.5;float cell=net(lp*1.05),cell2=net(lp*2.3+4.);float lace=clamp(smoothstep(.22,.02,cell)*.75+smoothstep(.20,.02,cell2)*.45+(soft(p*1.9)-.5)*.5,0.,1.),G=0.,F=0.;
         for(int k=0;k<3;k++){float phase=fract(time*speed*.42+float(k)/3.),at=mix(21.,-.6,phase),q=s-at;                 // one line on its way to the sand
