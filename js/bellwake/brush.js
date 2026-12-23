@@ -1,6 +1,8 @@
 import {paint as P,regions,region,roads,brook,along,posts,den,grotto,radius,stream,dist} from '../zones/bellwake.js';
 
 import {avenue,court,lacquer as p} from '../data/larkglass.js';
+import {painter} from '../kit/groundStrokes.js';
+import {MEADOWS,TRACK,LAMP,PX,ROUND,BROOK} from '../data/valeGround.js';
 const [cx,cz]=court;
 // Keep the court painted on the streamed ground so there is no separate floor pass.
 function inlay(g,x,z,span){
@@ -49,13 +51,20 @@ function banks(g,lines,col,width){
   g.stroke();
 }
 
-// One painted ground texture per tile. Draw in world coordinates with a gutter for linear filtering.
-export function paintTile(x,z,seed){
-  const n=span*12,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n+8,n+8):document.createElement('canvas');
+// VALE GROUND: the lamps along the roads (js/bellwake/vale.js puts the models there) and the tracks, a point every half meter
+export const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
+  const [x,z]=along(r,t),[a,b]=along(r,t+.01),f=3.22*(i%2?1:-1)/Math.hypot(a-x,b-z);
+  return [x+(b-z)*f,z-(a-x)*f];
+}));
+const line=l=>{const n=Math.max(8,Math.ceil(Math.hypot(l[4]-l[0],l[5]-l[1])*2.6));return Array.from({length:n+1},(_,i)=>along(l,i/n));};
+const ways=trails.map(line),waters=[brook.flatMap((b,i)=>line(b).slice(i?1:0))];
+// One painted ground texture per tile. Draw in world coordinates with a gutter for linear filtering. rich = the painted meadow (switch valeGround)
+export function paintTile(x,z,seed,rich=false){
+  const px=rich?PX:12,n=span*px,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n+8,n+8):document.createElement('canvas');
   cv.width=cv.height=n+8;
   const local=paths.filter(([u,v])=>u>=x-4&&u<=x+span+4&&v>=z-4&&v<=z+span+4);
   const g=cv.getContext('2d'),R=stream(seed);
-  g.setTransform(12,0,0,12,4-x*12,4-z*12);
+  g.setTransform(px,0,0,px,4-x*px,4-z*px);
   g.lineCap='round';g.lineJoin='round';
   function oval(a,b,w,h,col,rot=0){
     g.fillStyle=col;g.beginPath();g.ellipse(a,b,w,h,rot,0,Math.PI*2);g.fill();
@@ -66,7 +75,10 @@ export function paintTile(x,z,seed){
     g.lineWidth=w;g.strokeStyle=c;g.stroke(rim);
   }
   g.save();g.clip(rim);
+  const brush=rich&&painter(g,[x-2,z-2,x+span+2,z+span+2]),pal=(a,b)=>MEADOWS[region(a,b)];
+  if(rich){g.fillStyle=pal(x+span/2,z+span/2).base;g.fill(rim);brush.meadow((a,b)=>pal(a+(Math.sin(b*.31)+Math.sin(b*.13+2))*2.4,b+(Math.sin(a*.29)+Math.sin(a*.11+1))*2.4));}
   // Overlapping meadow colours feather across district lines.
+  if(!rich){
   g.fillStyle=regions.orchard[0];g.fill(rim);
   for(let i=Math.floor(x/8)-3;i<=x/8+7;i++)for(let j=Math.floor(z/8)-3;j<=z/8+7;j++){
     const a=i*8,b=j*8,col=regions[region(a,b)][0],f=g.createRadialGradient(a,b,4,a,b,16);
@@ -76,9 +88,12 @@ export function paintTile(x,z,seed){
     const a=x+R()*span,b=z+R()*span,p=regions[region(a,b)],s=R()**4;
     g.globalAlpha=.16+.23*R();oval(a,b,.18+s*1.4,.08+s*.6,p[1+(i%2)],R()*1.4-.7);
   }
+  }
   g.globalAlpha=1;
-  for(const [w,c] of [[9,P.moss],[8.4,P.foam],[8,P.shallows],[6.4,P.pool],[3.9,P.sea]])banks(g,brook,c,w);
-  for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
+  if(rich)for(const w of waters)brush.river(w,8,BROOK,pal);
+  else for(const [w,c] of [[9,P.moss],[8.4,P.foam],[8,P.shallows],[6.4,P.pool],[3.9,P.sea]])banks(g,brook,c,w);
+  if(rich)for(const w of ways)brush.path(w,4.7,TRACK,pal);
+  else for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
     g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,trails,c,w);
   }
   // Mooring pool at Petal Landing, with a short tongue of sand for the landing.
@@ -93,14 +108,14 @@ export function paintTile(x,z,seed){
     }
   }
   // Grass, petals and small worn stones break up the edges of the dirt tracks.
-  for(let i=0;i<1600;i++){
+  for(let i=0;i<(rich?0:1600);i++){
     const a=x+R()*span,b=z+R()*span;
     if(Math.hypot(a+10,b-105)<6.9||!near(a,b,local,3.14)||near(a,b,local,1.94)||dist(a,b,den)<14)continue;
     const palette=regions[region(a,b)];
     g.globalAlpha=.68;
     oval(a,b,R()*.41+.07,R()*.27+.05,i%5?palette[i%3]:palette[5],R()*3);
   }
-  for(let i=0;i<100;i++){
+  for(let i=0;i<(rich?0:100);i++){
     const a=x+R()*span,b=z+R()*span;
     if(Math.hypot(a+10,b-105)<6.9||!near(a,b,local,1.68)||dist(a,b,den)<14)continue;
     g.globalAlpha=.49;
@@ -111,7 +126,7 @@ export function paintTile(x,z,seed){
   }
   g.globalAlpha=1;
   for(const [a,b] of posts){
-    oval(a,b,5,5,P.rut);oval(a,b,4.75,4.75,P.road);
+    oval(a,b,5,5,rich?ROUND.rim:P.rut);oval(a,b,4.75,4.75,rich?ROUND.floor:P.road);
   }
   for(const [a,b,r] of [[...den,14],[...grotto,10],...posts.map(([u,v])=>[u,v,3.6])]){
     if(a<x-r||a>x+span+r||b<z-r||b>z+span+r)continue;
@@ -128,13 +143,14 @@ export function paintTile(x,z,seed){
     }
   }
   g.globalAlpha=.48;
-  for(let i=0;i<450;i++){
+  for(let i=0;i<(rich?0:450);i++){
     const a=x+R()*span,b=z+R()*span;
     if(near(a,b,local,3)){if(!near(a,b,posts,3.8)&&dist(a,b,den)>14)oval(a,b,.08+R()*.33,.06+R()*.12,i%3?P.dust:P.rut,R()-.5);}
     else if(near(a,b,streams,4))oval(a,b,.08+R()*.7,.04,P.foam);
     else oval(a,b,.05,.13,regions[region(a,b)][2],R()-.5);
   }
   inlay(g,x,z,span);
+  if(rich)brush.lamps([...lamps.map(([a,b])=>[a,b,5]),...posts.map(([a,b])=>[a,b,7])],LAMP);
   g.restore();
   for(let i=0;i<300;i++){
     const a=x+R()*span,b=z+R()*span;
