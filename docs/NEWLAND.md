@@ -75,23 +75,23 @@ Four strengths. A level shows over each one, and the land itself warns you first
 | **What the Bay Is For** | none shown | Out past the boats | Nobody fights it yet. A light under the water as wide as the harbor that turns when you stand on the breakwater too long |
 
 ## Status
-| # | Job | Who | State | Score | Notes |
-|---|---|---|---|---|---|
-| 1 | Research: what makes quests, guilds and lands great | helper story | done | 9 | docs/research/15-quests-and-guilds.md |
-| 2 | Write: city quests, guild stories, short stories | helper story | 20 quests and 44 people playable as data; main 5 to 8 being written | 9 to 9.5 | docs/design/redmoon-stories.md, js/data/quests/redmoon |
-| 3 | Quest engine, journal, guilds, faction bars | helper quests | done, now being plugged into the land | 9 | js/quests, `quest-test.html?quest=steps&look=redmoon` |
-| 4 | Real heights, the bridge, the land in gray | helper ground | done | | js/land, `?play&zone=redmoon`, `?gray` |
-| 5 | City kit: houses, street, awnings, flowers | helper houses | done, 31 pieces | 9 | `redmoon-kit-test.html?scene=street` |
-| 6 | City kit: palace, bell tower, gate, bridge, harbor | helper palace | done, 30 pieces | 9.3 | `redmoon-grand-test.html?piece=bell_tower&view=far` |
-| 7 | The sky and the bay | lead | done | 9.3 | js/land/sky.js, bay.js, `redmoon-sky-test.html?bay&yaw=168&up=6&y=34&z=70` |
-| 8 | Dress the city, light and mood | helper ground | building | | |
-| 9 | People, one full quest from start to end, test voices | lead | voices for main quest 1 done (2,891 credits) | | assets/audio/voices/redmoon |
-| 10 | The first walk in (short film in the game) | lead, helper quests | written, being plugged in | | js/land/film.js |
-| 11 | World bosses, from beatable to run | helper giants | two models with clips done, fights and the Shepherd being built | | |
-| 13 | **Favors**: the people you helped show up in a fight | helper favors | building | | docs/design/favors.md |
-| 14 | Rooms: the fighting ring, the gambling house, the guild halls | helpers palace, houses | building | | |
-| 15 | The tower, Halloween Town | – | ideas being collected | | |
-| 12 | Stone bag, more weapons, stones and words | – | waiting | | plan first, the build chat owns the Bag |
+| # | Job | State | Score | Notes |
+|---|---|---|---|---|
+| 1 | Research, design, writing | done | 9 to 9.5 | 48 quests, 89 people, main quests 1 to 8, guilds, dungeon, tower as data |
+| 2 | Quest engine, journal, guilds, faction bars, first film | done, loose ends | 9 | js/quests, js/land/story.js. Helper quests |
+| 3 | Real heights, city, sky, bay | second look pass running | 9 | js/land. Helper ground. `?play&zone=redmoon` |
+| 4 | Rooms to walk into | done, 6 | 9.4 | js/land/rooms.js, `&room=countHouse, lateRoom, snug, fairChance, local13, mendery` |
+| 5 | The Fair Chance: Nine Lamps, Snail Derby, Tell Me a Lie, prizes | done | 9.3 | js/games, odds checked by tools/games/check.mjs. Play leaves only, never bought |
+| 6 | World bosses: Longlegs Arch, Old Vinegar, the Shepherd | done, in the land | 9 to 9.5 | js/boss/redmoonGiants.js |
+| 7 | The Hitch, boss of main quest 7 | done, in the story | 9.5 | js/boss/hitch.js, `redmoon-giants-test.html?boss=hitch` |
+| 8 | Dungeon "Just for Now" | plays from start to end; rooms 1, 2 and porch finished, the rest gray | code 9 | js/dungeons, `&room=check.counter`. Helper houses builds the rooms and bodies |
+| 9 | Favors: people you helped show up in a fight | nearly done | | docs/design/favors.md. Helper favors |
+| 10 | The Tower Nobody Finished | playing side being built | | js/data/tower, js/tower, `&room=tower`. Helper giants |
+| 11 | Places for main 3 to 7: knot cave, forge, house on its side, long table, carving, Marl's yard | waiting | | next for helper palace |
+| 12 | Candlewhile, the Halloween land | kit half built on land/palace | | docs/ideas/next-lands.md part 3 |
+| 13 | Voices | main quest 1 (2,891 credits) | not heard yet | assets/audio/voices/redmoon |
+| 14 | The moon let go or held: what changes in the land | waiting | | lead |
+| 15 | Stone bag, more weapons, stones and words | waiting | | plan first, the build chat owns the Bag |
 
 ## For the owner
 | Question | What we did until he answers |

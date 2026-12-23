@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import {ENEMIES} from '../data/enemies.js';
 import {enemyStats} from '../scaling.js';
+import {createHitch} from '../boss/hitch.js';
+import {HITCH_COURT} from '../data/land/hitch.js';
 
 // How a named one fights: seconds and meters. gives = the health share they hold back to; ends = after so many seconds one blow nobody dodges.
 export const STYLES={
@@ -21,7 +23,8 @@ export function createDuels(env,{folk}){
   const warn=(x,z,r,k)=>{const on=k>0;ring.visible=fill.visible=on;if(!on)return;ring.position.set(x,.07,z);fill.position.set(x,.065,z);ring.scale.setScalar(r);fill.scale.setScalar(r*Math.min(1,k));ring.material.opacity=.9;fill.material.opacity=.32;};
 
   function fight(spec){
-    now?.end(null);
+    now?.end(null);now?.dispose?.();
+    if(spec.body==='hitch')return new Promise(done=>{now=createHitch(env,{...HITCH_COURT,done:won=>{if(won!==true)now=null;done(won);}});});
     return new Promise(done=>{
       const base=ENEMIES[spec.foe]||ENEMIES.sailor,level=Math.max(base.level||1,st.lvl),stats=enemyStats(base,level),man=spec.who?folk.fighter(spec.who):null,style=STYLES[spec.who]||STYLES.any;
       const duel=now={spec,time:0,foes:[],man,over:false,end};
@@ -69,8 +72,8 @@ export function createDuels(env,{folk}){
     down.t=2.6;now.end(false,1700);return true;
   }
   const down={t:0};
-  return {fight,fall,get on(){return !!now&&!now.over;},get kneeling(){return down.t>0;},get man(){return now?.man?.me.id||null;},
-    update(dt){if(down.t>0){down.t-=dt;st.frozen=Math.max(st.frozen,.1);st.invuln=Math.max(st.invuln||0,.4);if(down.t<=0&&st.hp<st.maxHp*.6)st.hp=st.maxHp*.6;}
+  return {fight,fall,get boss(){return now?.frameScale?now:null;},get on(){return !!now&&!now.over;},get kneeling(){return down.t>0;},get man(){return now?.man?.me.id||null;},
+    update(dt){now?.update?.(dt);if(down.t>0){down.t-=dt;st.frozen=Math.max(st.frozen,.1);st.invuln=Math.max(st.invuln||0,.4);if(down.t<=0&&st.hp<st.maxHp*.6)st.hp=st.maxHp*.6;}
       if(now&&!now.over&&!now.man&&Math.hypot((now.spec.at||[player.position.x])[0]-player.position.x,(now.spec.at||[0,player.position.z])[1]-player.position.z)>34)now.end(null);},
-    stop(){now?.end(null);now=null;down.t=0;}};
+    stop(){now?.end(null);now?.dispose?.();now=null;down.t=0;}};
 }

@@ -49,12 +49,13 @@ export const redmoonGiants = [
     hp: 47000, xp: 4200, stone: 'echo', rank: 4, tag: 10.6, near: 58, zoom: 1.95, north: 5,
     phases: [.66, .33], leash: 42, wake: 8.5, mend: .08, pace: 1.85, turn: 1.1, unit: 2.27,
     slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 2.5 },
+    gentle: { casts: 2, slower: 1.35 }, mercy: .6,                     // he is learnable: the first two casts of every move come slower, and no two blows land at once
     body: { size: 3.6, height: 3.2 }, lantern: { size: 2.6, height: 1.8, mul: 1.6, breaks: .035 },      // breaks: this share of his health off the stuck lantern, and he reels
-    sweep: { share: .34, r: 8.2, half: 1.35, wind: 1.25, push: 5, chain: [1, 2, 2], second: .95 },
-    hook: { share: .20, len: 11, width: 2.4, wind: 1.2, to: 3.1, pull: .36, stuck: 2.3 },                // it misses: the hook is stuck in the ground, and the lantern hangs in reach
-    boot: { share: .34, r: 3.4, wind: .95 },                          // what comes after he pulled you in: get out of the ring
-    flock: { share: .27, len: 30, width: 2.6, room: 1.9, wind: 1.25, speed: 16, lanes: [3, 4, 4], waves: [2, 2, 3], gap: 1.5, every: [17, 15, 13], heads: 5 },
-    count: { share: .56, r: 24, wind: 4.4, hollows: [3, 3, 2], hr: 2.5, drift: [0, 0, .9], again: 42 },   // "Count Them": hide among the sheep you can't see
+    sweep: { share: .31, r: 8, half: 1.3, wind: 1.35, push: 5, chain: [1, 2, 2], second: 1.1 },
+    hook: { share: .20, len: 11, width: 2.4, wind: 1.3, to: 3.1, pull: .36, stuck: 2.3 },                // it misses: the hook is stuck in the ground, and the lantern hangs in reach
+    boot: { share: .31, r: 3.3, wind: 1.1 },                          // what comes after he pulled you in: get out of the ring
+    flock: { share: .23, len: 30, width: 2.5, room: 2, wind: 1.45, speed: 16, lanes: [3, 4, 4], waves: [2, 2, 3], gap: 1.75, every: [19, 17, 15], heads: 5 },
+    count: { share: .56, r: 24, wind: 5, hollows: [3, 3, 2], hr: 2.5, drift: [0, 0, .9], again: 42 },   // "Count Them": hide among the sheep you can't see
     vanish: { from: 13, every: [16, 14, 11], under: 1.5, wind: 1.15, r: 3.4, share: .30 },
     kneel: { seconds: 6.5, mul: 1.6 }, reel: { seconds: 4.6, mul: 1.5 }, graze: 13,
     look: { marks: { ink: '#0a0b2c', danger: '#3f7fb8', edge: '#d8fff4', safe: '#d8a02c', safeEdge: '#fff0b0' }, pools: { deep: '#16305a', body: '#3a7f94', foam: '#c8f4e8' }, light: '#8ffff0', dust: ['#b9a6cc', '#8f86b8', '#d8c8e0'], grass: ['#2f8a4c', '#7fb045', '#12544a'], wool: ['#f4ead8', '#d8c8e0'], bloom: ['#d458ac', '#ff9cc4', '#8a2488'] },

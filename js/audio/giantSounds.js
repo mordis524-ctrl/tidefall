@@ -3,7 +3,8 @@
 // into SOUNDS and `...GIANT_GAP` into GAP, then make giantSfx = sfx here. Until then giantSfx plays them by itself through the game's own mixer.
 import { audioContext, getVolume, mixOut } from '../audio.js';
 
-export const GIANT_GAP = { giantWarn: .12, archStep: .09, waterDrop: .07, vinSlosh: .16, vinSpray: .13, vinRumble: .12, bellFar: .05, bellNear: .05, stoneHit: .07, clothSwing: .12 };
+export const GIANT_GAP = { giantWarn: .12, archStep: .09, waterDrop: .07, vinSlosh: .16, vinSpray: .13, vinRumble: .12, bellFar: .05, bellNear: .05, stoneHit: .07, clothSwing: .12, hitchStep: .09, hitchCreak: .4 };
+let letting = 0;                                      // the lines he lets go of at the end, each one a note lower
 export const giantSounds = ({ tone, noise, boom, crack, vary }) => ({
   giantWarn: () => { tone({ type: 'triangle', f: 196, f2: 294, dur: .3, a: .04, peak: .10 }); tone({ f: 392, f2: 588, dur: .26, a: .05, peak: .045, delay: .03 }); },
   // --- the Longlegs Arch: stone on stone, and water
@@ -43,7 +44,26 @@ export const giantSounds = ({ tone, noise, boom, crack, vary }) => ({
   lanternUp: () => { for (const [f, d] of [[131, 0], [196, .25], [262, .5], [311, .8]]) for (const c of [-7, 7]) tone({ type: 'triangle', f, dur: 2.8 - d, a: .8, peak: .075, delay: d, detune: c }); noise({ long: true, dur: 2.6, a: 1.4, peak: .12, f: 700, f2: 3200, q: .6 }); },
   lanternOut: () => { boom(52, 26, 2, .9); noise({ long: true, dur: 1.5, peak: .32, type: 'lowpass', f: 3400, f2: 120 }); [1568, 1319, 1047, 784].forEach((f, i) => tone({ f, dur: 1.2, peak: .05, delay: .05 + i * .1 })); },
   shepGone: () => { noise({ long: true, dur: .9, a: .5, peak: .2, f: 500, f2: 2600, q: 1.2 }); tone({ f: 660, f2: 220, dur: .8, a: .3, peak: .07 }); },
-  shepQuiet: () => { for (let i = 0; i < 12; i++) tone({ f: 1568 * Math.pow(.94, i), dur: .9, peak: .05 * (1 - i / 14), delay: i * i * .035 }); boom(58, 30, 1.6, .5, .5); }
+  shepQuiet: () => { for (let i = 0; i < 12; i++) tone({ f: 1568 * Math.pow(.94, i), dur: .9, peak: .05 * (1 - i / 14), delay: i * i * .035 }); boom(58, 30, 1.6, .5, .5); },
+  // --- the Hitch: rope under strain, wood, breath. Every line has a note, and it goes up when it is pulled
+  hitchCreak: () => { for (let i = 0; i < 5; i++) { const f = vary(88, .18) + i * 7; tone({ type: 'sawtooth', f, f2: f * 1.18, dur: .10, a: .02, peak: .045, delay: i * vary(.075, .3) }); } noise({ dur: .45, a: .2, peak: .06, f: 520, f2: 760, q: 3 }); },
+  hitchStep: () => { noise({ dur: .12, peak: .12, type: 'lowpass', f: vary(420), f2: 160 }); tone({ f: vary(96), f2: 58, dur: .12, peak: .14 }); },
+  hitchBreath: () => { noise({ long: true, dur: 1.1, a: .85, peak: .26, f: 240, f2: 900, q: .9 }); tone({ type: 'triangle', f: 65, f2: 98, dur: 1.1, a: .8, peak: .14 }); },
+  ropeThrow: () => { noise({ dur: .4, a: .12, peak: .24, f: 500, f2: 1900, q: 1.1 }); tone({ type: 'triangle', f: 140, f2: 230, dur: .3, a: .08, peak: .07 }); },
+  ropeTied: () => { noise({ dur: .06, peak: .3, f: 1500, q: 1.4 }); tone({ type: 'triangle', f: 196, f2: 262, dur: .5, a: .004, peak: .2 }); tone({ f: 392, f2: 523, dur: .7, a: .004, peak: .08 }); },
+  lineHit1: () => { tone({ type: 'triangle', f: 294, dur: .5, a: .002, peak: .2 }); tone({ f: 588, dur: .3, peak: .06 }); noise({ dur: .05, peak: .2, f: 2200 }); },
+  lineHit2: () => { tone({ type: 'triangle', f: 370, dur: .5, a: .002, peak: .2 }); tone({ f: 740, dur: .3, peak: .06 }); noise({ dur: .05, peak: .2, f: 2600 }); },
+  lineCut: () => { tone({ type: 'triangle', f: 494, f2: 110, dur: .5, a: .002, peak: .26 }); noise({ dur: .10, peak: .34, type: 'highpass', f: 2400 }); noise({ dur: .3, peak: .14, f: 900, f2: 300, delay: .05 }); },
+  unwound: () => { [294, 370, 440, 587].forEach((f, i) => tone({ type: 'triangle', f, dur: .3, peak: .09, delay: i * .06 })); },
+  linesUp: () => { for (const f of [110, 165, 220, 277]) tone({ type: 'triangle', f, f2: f * 1.5, dur: 1.2, a: 1, peak: .07 }); },
+  cinchPull: () => { crack(.4, 2000); boom(58, 30, .7, .7); noise({ dur: .4, peak: .3, f: 300, f2: 1600, q: .8 }); },
+  postHit: () => { crack(.75, 1700); boom(52, 27, 1.2, 1); boom(104, 50, .6, .4); for (let i = 0; i < 9; i++) noise({ dur: .07, peak: .16, f: vary(1200, .5), q: 3, delay: .05 + i * .06 }); },
+  shadowTear: () => { noise({ long: true, dur: .6, a: .02, peak: .24, f: 2600, f2: 400, q: .8 }); tone({ f: 220, f2: 82, dur: .6, a: .02, peak: .15 }); },
+  cityStamp: () => { boom(44, 27, .9, .95); boom(88, 46, .4, .4); noise({ long: true, dur: .5, a: .004, peak: .32, type: 'lowpass', f: 800, f2: 120 }); },
+  cityHaul: () => { boom(40, 24, 1.6, 1); for (const [f, p] of [[98, .10], [131, .10], [147, .09], [196, .07], [247, .05]]) for (const c of [-14, 11]) tone({ type: 'sawtooth', f, f2: f * .94, dur: 1.4, a: .12, peak: p * .55, detune: c }); noise({ long: true, dur: 1.4, a: .1, peak: .24, f: 420, f2: 300, q: .7 }); },
+  hitchTidy: () => { [330, 294, 262].forEach((f, i) => tone({ type: 'triangle', f, dur: .4, a: .05, peak: .07, delay: i * .2 })); noise({ dur: .7, a: .3, peak: .07, f: 700, f2: 500, q: 2 }); },
+  letGo: () => { const f = [392, 349, 330, 294, 262, 220, 196][Math.min(6, letting++)]; tone({ type: 'triangle', f, f2: f * .5, dur: 1.3, a: .01, peak: .15 }); noise({ dur: .3, peak: .08, f: 600, f2: 250, delay: .3 }); },
+  lastNote: () => { letting = 0; tone({ type: 'triangle', f: 440, dur: 4, a: .4, peak: .12 }); tone({ f: 880, dur: 3.4, a: .6, peak: .035 }); }
 });
 
 // ---- until the table is in js/audio.js: the same building blocks, over the game's own mixer ----

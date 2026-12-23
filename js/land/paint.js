@@ -51,7 +51,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     g.globalAlpha = 1; g.lineCap = 'round';
   }
   // ---- marks: round floors, stars, rings ----
-  for (const m of land.inlays || []) if (near([m.x - m.r, m.z - m.r, m.x + m.r, m.z + m.r])) inlay(m);
+  if (!land.crisp) for (const m of land.inlays || []) if (near([m.x - m.r, m.z - m.r, m.x + m.r, m.z + m.r])) inlay(m);
   // ---- lines laid into the floor (the brass line of the old flood) ----
   for (const l of land.lines || []) for (const [k, c, a] of [[2.2, land.shade, .45], [1, l.color, 1], [.35, l.light, .9]]) { g.beginPath(); g.moveTo(...l.a); g.lineTo(...l.b); g.lineCap = 'butt'; g.lineWidth = l.w * k; g.strokeStyle = c; g.globalAlpha = a; g.stroke(); g.globalAlpha = 1; }
   // ---- houses sit on the ground: a dark hem, then flower beds and a pool of lantern light at the door ----
@@ -66,6 +66,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     g.restore();
   }
   g.globalAlpha = 1;
+  if (land.crisp) return cv;                                  // its light is worked out while drawing (js/land/paving.js)
   // lantern light: warm in the middle, gone after a few steps. First it lifts the stones' own color, then it lays a little gold on top
   for (const [how, k] of [['color-dodge', .34], ['soft-light', .8], ['lighter', .07]]) {
     g.globalCompositeOperation = how; g.globalAlpha = k;
@@ -98,7 +99,8 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     const R = ribbon(r.pts, r.w), flat = i => Math.abs(r.pts[i][2] - r.pts[i - 1][2]) < .05;
     g.save(); g.beginPath();
     for (let i = 1; i < r.pts.length; i++) { const a = R[i - 1], b = R[i]; g.moveTo(...a.l); g.lineTo(...a.r); g.lineTo(...b.r); g.lineTo(...b.l); g.closePath(); }
-    g.clip(); const row = s.row || .62, wide = s.wide || .95, b = boxOf(r.pts, r.w); g.fillStyle = s.base; g.fillRect(X0, Z0, X1 - X0, Z1 - Z0);
+    g.clip(); if (land.crisp && s.pave) { wash(s, boxOf(r.pts, r.w)); line(); g.lineWidth = r.w * .34; g.strokeStyle = s.worn; g.globalAlpha = .22; g.stroke(); g.restore(); return; }
+    const row = s.row || .62, wide = s.wide || .95, b = boxOf(r.pts, r.w); g.fillStyle = s.base; g.fillRect(X0, Z0, X1 - X0, Z1 - Z0);
     for (let q = Math.floor(Math.max(b[1], Z0) / row); q * row < Math.min(b[3], Z1); q++) { const off = roll(q, 4, 3) * wide; for (let k = Math.floor((Math.max(b[0], X0) - off) / wide) - 1; k * wide + off < Math.min(b[2], X1); k++) stone(k * wide + off, q * row, wide, row, s, q, k); }
     // stairs: every step is a row of slabs, worn pale in the middle
     for (let i = 1; i < r.pts.length; i++) {
@@ -110,6 +112,12 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
     }
     g.restore();
   }
+  // under crisp paving (js/land/paving.js) the picture carries only what is bigger than a stone: warm and cool washes, stains, worn lanes
+  function wash(s, b) {
+    g.fillStyle = s.base; g.fillRect(X0, Z0, X1 - X0, Z1 - Z0);
+    cells(1.6, (i, j, a, c) => { g.globalAlpha = .32; oval(a + roll(i, j, 1) * 1.6, c + roll(i, j, 2) * 1.6, .7 + 1.5 * roll(i, j, 3), .5 + .9 * roll(i, j, 4), s.tones[(roll(i, j, 5) * s.tones.length) | 0], roll(i, j, 6) * 3); }, b);
+    cells(6, (i, j, a, c) => { if (roll(i, j, 7) > .6) return; g.globalAlpha = .2; oval(a + roll(i, j, 8) * 6, c + roll(i, j, 9) * 6, 1.4 + 2.4 * roll(i, j, 10), .8 + 1.4 * roll(i, j, 11), s.stain[(roll(i, j, 12) * s.stain.length) | 0], roll(i, j, 13) * 3); }, b); g.globalAlpha = 1;
+  }
   function stone(a, b, u, v, s, q, k) {
     const t = roll(q, k, 1), c = s.tones[(t * s.tones.length) | 0]; g.fillStyle = c;
     if (!fine) { g.fillRect(a, b, u, v); return; }
@@ -118,7 +126,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   }
   function floor(name, b, t) {
     const s = land.skins[name]; g.fillStyle = s.base; g.fillRect(X0, Z0, X1 - X0, Z1 - Z0);
-    if (s.style === 'flags') {
+    if (land.crisp && s.pave) wash(s, b); else if (s.style === 'flags') {
       const row = s.row || .9, wide = s.wide || 1.25;
       for (let q = Math.floor(Math.max(b[1], Z0) / row); q * row < Math.min(b[3], Z1); q++) { const off = roll(q, 3, 3) * wide; for (let k = Math.floor((Math.max(b[0], X0) - off) / wide) - 1; k * wide + off < Math.min(b[2], X1); k++) stone(k * wide + off, q * row, wide, row, s, q, k); }
       cells(5, (i, j, a, c) => { g.globalAlpha = .16; oval(a + roll(i, j, 1) * 5, c + roll(i, j, 2) * 5, 2 + 3 * roll(i, j, 3), 1 + 1.6 * roll(i, j, 4), s.stain[(roll(i, j, 5) * s.stain.length) | 0]); }, b);
