@@ -159,6 +159,9 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided: a boss's own weapon is certain by the 100th win. The one brag item per boss is pure luck, forever,** never guaranteed.
 - **Decided (Dec 22, 11:54 pm): a small lantern glows beside a choice the game will remember** (research idea 11, topic 7). It only says "this one counts", never what will happen. No "they will remember that" messages. He picked this over keeping it a secret, and over a mix where small things are remembered without a lantern.
 - **Decided (Dec 22, 11:56 pm): the boss video button is parked until the game goes on Steam, if it does** (research idea 12). He doesn't care about it and doesn't think people will play to record. The code is already written on `job17-voices` (js/share/clip.js, switch `bossClips`): keep it, but leave the switch off and spend no more time on it.
+- **Decided (Dec 22, 11:59 pm): the opening movie is mood plus one spoken line** (research idea 13, topic 9). No narrator, no backstory. Near the end it goes dark, a voice says one short line, and your eyes open on the beach. The exact words are not picked ("Wake up" is only Claude's example).
+  - **Must be true of it, his words:** "not just pictures". It has to be a real moving cutscene that looks like a video: moving camera, moving characters, water and light. Still pictures are only allowed as a rough plan while making it, never in the finished movie.
+- **Wording, to avoid mix-ups:** the parked "boss video button" is only for players recording their own fight. Boss entrances, death scenes, boss talks and story cutscenes all stay in.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **Fights, shadows and cloth (Dec 22, 11 pm, owner and Claude, the GitHub research chat)**
