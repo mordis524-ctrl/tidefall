@@ -24,6 +24,7 @@
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
 //     greet(person, asking)->sceneId|null, away(person)->bool,   people with a talk of their own, or who aren't there (js/tower/tower.js)
 //     shop(person)->{ask, sign, open(line)}|null,   somebody who sells: `ask` = what he says to see it, `sign` = the trade when there is something new
+//     pages()->[{name, open()}],           more tabs for the journal that open a page of their own
 //     pause(on),                          the journal opened or closed
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
 //
@@ -52,7 +53,7 @@ export function createQuests(o){
   questState(hero);
   const book=makeBook(o),now=()=>({zone:o.zone,t:Date.now(),coop:!!o.coop}),lines=(o.people||[]).flatMap(p=>(p.lines||[]).map((l,i)=>({who:p.id,id:p.id+'.'+i,...(typeof l==='string'?{text:l}:l)})));
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
-  const journal=createJournal({book,hero,sfx,now,pause:o.pause,track(id){hero.questsTracked=id;save();refresh(true);}});
+  const journal=createJournal({book,hero,sfx,now,pause:o.pause,pages:o.pages,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
   let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0;
   for(const p of o.people||[])lights.set(p.id,personLight(scene));

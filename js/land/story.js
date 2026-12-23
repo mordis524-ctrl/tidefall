@@ -99,7 +99,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       busy:()=>!live()||duels.on||duels.kneeling||enemies.some(e=>fighting(e)&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<15),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
       pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;env.save();}},
-      greet:(p,asking)=>guests?.greet(p,asking)||null,away:p=>!!guests?.away(p),shop,onEvent(e){if(e.type==='scene')G.moving=G.held=false;guests?.hear(e);}});
+      greet:(p,asking)=>guests?.greet(p,asking)||null,away:p=>!!guests?.away(p),shop,pages:()=>G.favors?.unlocked().length?[{name:'People who owe you one',open:()=>G.favors.openPage()}]:[],onEvent(e){if(e.type==='scene')G.moving=G.held=false;guests?.hear(e);}});
     const named=new Set(told.people.map(p=>p.id));for(const p of folk.list)if(named.has(p.id))quests.body(p.id,p.root,{walk:p.walk});
   }
   // ---- the first time he sees it ----

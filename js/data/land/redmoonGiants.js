@@ -12,7 +12,7 @@ export const GIANT_MODELS = {   // height = metres from the lowest to the highes
 };
 export const redmoonGiants = [
   // ---------------------------------------------------------------- The Longlegs Arch
-  { id: 'longlegs', name: 'The Longlegs Arch', model: 'longlegs', base: 'basaltBrute', level: 28, at: [104, 18], face: .5,
+  { id: 'longlegs', name: 'The Longlegs Arch', model: 'longlegs', bar: 'longlegs', base: 'basaltBrute', level: 28, at: [104, 18], face: .5,
     hp: 27000, xp: 2300, stone: 'tide', rank: 3, tag: 15, near: 60, zoom: 1.9, north: 5,
     phases: [.66, .33], leash: 36, wake: 9, mend: .10, pace: 2, turn: .55, unit: 3,
     slip: { grip: 1.1, share: .85 }, window: { from: 2.6, open: 3.1 },
@@ -30,7 +30,7 @@ export const redmoonGiants = [
     look: { marks: { ink: '#1c0b34', danger: '#e2503c', edge: '#ffd9a0', safe: '#1fae8a', safeEdge: '#c8fff0' }, pools: { deep: '#07406a', body: '#1590a0', foam: '#dcfff4' }, water: { deep: '#0b5674', body: '#1fa8a0', foam: '#f2fff8', glow: .55 }, stone: ['#e6bd83', '#c08a62', '#8d74a0', '#7f4a58'], drops: ['#bdf6ee', '#5fd6cc', '#ffffff'], leaf: ['#d42a7c', '#ff6aa0', '#2f8a4c'] },
     words: { rise: 'The Longlegs Arch', bored: 'The Longlegs Arch forgets about you', stir: 'The water stopped.', foot: 'A foot gave way! Hit the face!', kneel: 'It has to catch its breath', river: 'The Whole River! The dry place is under its belly.', cross: 'Step Over', phase: ['', 'The Longlegs Arch shakes the birds out of its hair', 'Something in the old stone gives. It is angry now'], fall: 'The Longlegs Arch lies down. It makes a good bridge.' } },
   // ---------------------------------------------------------------- Old Vinegar
-  { id: 'vinegar', name: 'Old Vinegar', model: 'vinegar', base: 'basaltBrute', level: 20, at: [-150, 29], face: .3,
+  { id: 'vinegar', name: 'Old Vinegar', model: 'vinegar', bar: 'vinegar', base: 'basaltBrute', level: 20, at: [-150, 29], face: .3,
     hp: 17500, xp: 1150, stone: 'leech', rank: 2, tag: 5.6, near: 46, zoom: 1.5, north: 3,
     phases: [.66, .33], leash: 28, wake: 5.5, mend: .12, pace: 2.3, turn: 2.6, unit: 1.325,
     slip: { grip: 1.5, share: .7 }, window: { on: false },
@@ -45,7 +45,7 @@ export const redmoonGiants = [
     look: { marks: { ink: '#1c0726', danger: '#d81e5e', edge: '#ffd0e0', safe: '#d69a1e', safeEdge: '#fff0b0' }, pools: { deep: '#4a0630', body: '#a3154e', foam: '#ff9ac0' }, jet: { core: '#ff5a92', edge: '#ffc4dc', mist: '#ff86b0' }, wood: ['#eaa552', '#c06a34', '#7a3030', '#8c2a9c'], drops: ['#ff4a86', '#c21a58', '#ffb0cc'], leaf: ['#4f9a3c', '#d8442e', '#a8cc4c'] },
     words: { rise: 'Old Vinegar', bored: 'Old Vinegar goes back to sleep it off', slam: 'Double Pour', roll: 'Barrel Roll', spray: 'On the House! Hit the tap!', tap: 'The tap broke!', whirl: 'Bottoms Up! Run around him, ahead of the spray.', phase: ['', 'Old Vinegar has had a few', 'Old Vinegar turns sour'], fall: 'Old Vinegar is out. For good this time.' } },
   // ---------------------------------------------------------------- The Shepherd of No Sheep. Meant to kill a level 22 hero in two mistakes
-  { id: 'shepherd', name: 'The Shepherd of No Sheep', model: 'shepherd', base: 'frostColossus', level: 40, at: [-70, -156], face: 0,
+  { id: 'shepherd', name: 'The Shepherd of No Sheep', model: 'shepherd', bar: 'shepherd', base: 'frostColossus', level: 40, at: [-70, -156], face: 0,
     hp: 47000, xp: 4200, stone: 'echo', rank: 4, tag: 10.6, near: 58, zoom: 1.95, north: 5,
     phases: [.66, .33], leash: 42, wake: 8.5, mend: .08, pace: 1.85, turn: 1.1, unit: 2.27,
     slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 2.5 },
