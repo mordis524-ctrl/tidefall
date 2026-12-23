@@ -55,7 +55,7 @@ export function createFavors(game) {
     const left = clock.wait(h, id); if (left > 0) return say(`${F.name}: ${Math.ceil(left)} seconds. They have their own things to do, too.`); if (shows.get(id)?.state !== 'ready') return say('They’re on their way.'); if (runs.some(r => r.f.id === id && r.mine)) return false;
     const { x, z } = player.position; if (!FREE.includes(id) && !sway.near(x, z, RULES.reach).length) return say('Nobody here needs it. Save it.');
     let at = { x, z }; if (PLACE[id] === 'crowd') at = crowd(x, z, F.power.radius); else if (PLACE[id] === 'strong') { const e = sway.strongest(sway.near(x, z, 13)); if (e) at = { x: e.g.position.x, z: e.g.position.z }; }
-    let a = player.rotation.y; const l = sway.near(x, z, RULES.reach); if (id === 'theHaul' && l.length) { const mx = l.reduce((s, e) => s + e.g.position.x - x, 0), mz = l.reduce((s, e) => s + e.g.position.z - z, 0); if (Math.hypot(mx, mz) > .5) a = Math.atan2(mx, mz); }
+    let a = player.rotation.y; const l = sway.near(x, z, RULES.reach); if (id === 'theHaul' && l.length) { const mx = l.reduce((s, e) => s + e.g.position.x - x, 0), mz = l.reduce((s, e) => s + e.g.position.z - z, 0); if (Math.hypot(mx, mz) > .5) a = Math.atan2(mx * .5, mz); }   // rather across the picture than up and down: that is where the street has room
     clock.used(h, id); R.said(h, id); G.saveSoon = true; const m = R.callOf(F, at.x, at.z, a, st.dmg, Math.floor(Math.random() * 997)); if (F.titles) m.title = picked(h, 'redmoon.oswinTitle') || PARAMS?.get('title'); if (coop.on) coop.tell('favor', m); return begin(m, true);
   }
   // Starts one, ours or the friend's.
