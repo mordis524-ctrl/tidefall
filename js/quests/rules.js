@@ -124,7 +124,7 @@ export function askOf(k,v){
 }
 export function sceneFor(book,h,id,now={}){
   const s=book.scenes.get(id);if(!s)return null;
-  const lines=(s.lines||[]).filter(l=>know(h,l.when,now)).map(l=>({...l,text:words(l.text,h,now)}));
+  const lines=(s.lines||[]).map((l,n)=>({...l,n})).filter(l=>know(h,l.when,now)).map(l=>({...l,text:words(l.text,h,now)}));   // n = its place in the file (recorded voices)
   const choices=[];
   (s.choices||[]).forEach((c,i)=>{
     const w=Object.entries(c.when||{}),open=know(h,c.when,now),asks=w.map(([k,v])=>PERSONAL.includes(k)&&askOf(k,v)).filter(Boolean);

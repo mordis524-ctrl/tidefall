@@ -17,6 +17,7 @@ export const TALK={
   chosen:{base:['#ff8f7a','#ec4a68','#b0245a'],strokes:['#ffab8c','#ff6f74','#d93a66','#a01f58'],rim:'#fff3ee'},
   shut:{base:['#2a3456','#1f2848','#1a2140'],strokes:['#333f64','#28325a','#1e2748'],rim:'#7688ac'},
   splash:7,calm:2.2,                    // how high the tide in the panel jumps with every syllable, and how it lies when nobody talks
+  voice:{volume:1.15,music:.5,wait:1.2},   // recorded lines: loudness next to the mumble, how much of the music stays (.5 = 6 dB less), longest wait for a file in seconds
   // the camera while people talk (world.js `view`): share of the usual distance, how low it comes, how far the two stand off the middle (share of the window)
   view:{back:.5,low:.46,aside:.165,ease:3.2}
 };

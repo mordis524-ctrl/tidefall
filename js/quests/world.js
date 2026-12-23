@@ -28,6 +28,7 @@ import {LIGHTS,TALK} from '../data/questLook.js';
 import {hasNews,heard,know,lineFor} from '../story/facts.js';
 import {act,active,makeBook,meanwhile,questState,record,sceneFor,settle,standsAt,stepOf,topics,words} from './rules.js';
 import {createTalk} from './talk.js';
+import {recorded} from './recorded.js';
 import {personLight,placeMark,trail} from './lights.js';
 import {createMoments} from './moments.js';
 import {createJournal} from './journal.js';
@@ -120,6 +121,8 @@ export function createQuests(o){
   }
 
   // ---- talking ----
+  // The talks that may follow this one: loaded early, so recorded voices never make him wait.
+  const ahead=id=>{const s=book.scenes.get(id),q=book.quests.get(quest),r=q&&record(hero,q.id),n=q&&(r?stepOf(q,r)?.next:null);return s?[s.next,...(s.choices||[]).map(c=>c.to),q?.steps[typeof n==='string'?n:'']?.talk]:[];};
   // Who the camera looks at: whoever speaks, if he stands close by.
   const nearby=id=>{const p=id&&book.people.get(id);return p&&p.at&&here(p)&&dist(p)<9?p:null;};
   const sideOf=p=>!p||onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]<=innerHeight*.07?'right':'left';   // the speaker stands next to the words
@@ -133,7 +136,7 @@ export function createQuests(o){
     const first=topic&&view(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);with_=p;side=sideOf(p);
     const opts=options(p);
     if(topic){
-      talk.open({...opts,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
+      talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
     const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text;
@@ -160,6 +163,7 @@ export function createQuests(o){
     for(const p of o.people||[])lights.get(p.id).show(lightOf(p));
     const q=tracked(),s=q&&stepOf(q,record(hero,q.id)),is=q?q.id+'/'+record(hero,q.id).step:'';
     moments.track(q?{name:q.name,note:words(s.note,hero,now()),kind:q.kind,guild:q.guild}:null,is!==step);
+    if(is!==step)recorded.prepare(q?.land,[s?.talk]);
     if(is!==step||loud)guide.wake();step=is;journal.refresh();
   }
 
@@ -188,7 +192,7 @@ export function createQuests(o){
       const p=player.position,busy=!!o.busy?.()||fighting;
       if(going&&!talk.on){if(busy)going=null;else if(dist(going)<=REACH)greet(going);}
       if(!talk.on){if(calm>0)calm-=dt;else if(waiting.length)flush();}
-      if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[])lights.get(q.id).show(lightOf(q));}
+      if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[]){lights.get(q.id).show(lightOf(q));if(!talk.on&&here(q)&&dist(q)<14)for(const t of topics(book,hero,q.id,now()))recorded.prepare(book.quests.get(t.quest).land,[t.scene]);}}
       const q=tracked(),g=goal(q);
       // he got to a place the step names
       for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||!Array.isArray(s.at)||busy||talk.on||waiting.length||calm>0)continue;

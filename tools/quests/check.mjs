@@ -173,6 +173,16 @@ function play(q){
 for(const q of quests.values())if(q.id.includes(only)&&q.steps?.start)try{play(q);}catch(e){fail(q.id+' breaks while playing: '+(e.stack||e).toString().split('\n').slice(0,3).join(' '));}
 if(!only)for(const id of scenes.keys())if(!used.has(id))fail('scene '+id+': no quest ever gets here');
 
+// ---- recorded voices ----
+for(const land of fs.existsSync(path.join(root,'assets/audio/voices'))?fs.readdirSync(path.join(root,'assets/audio/voices')):[]){
+  const f=path.join(root,'assets/audio/voices',land,'lines.json');if(only||!fs.existsSync(f))continue;const list=JSON.parse(fs.readFileSync(f,'utf8'));let n=0;
+  for(const [k,[file,seconds]] of Object.entries(list)){const i=k.lastIndexOf('.'),l=scenes.get(k.slice(0,i))?.lines[+k.slice(i+1)];n++;
+    if(!l)fail('voices '+land+': '+k+' is no line any more');else if(!l.who)warn('voices '+land+': '+k+' belongs to the storyteller now');
+    else if(seconds<l.text.length/32||seconds>4+l.text.length/7)warn('voices '+land+': '+k+' lasts '+seconds+' s for '+l.text.length+' letters, is it still the same line?');
+    if(!fs.existsSync(path.join(path.dirname(f),file)))fail('voices '+land+': no file '+file);}
+  ok('voices '+land+': '+n+' recorded lines, each belongs to a line that is still there');
+}
+
 // ---- the rules themselves ----
 { const h={lvl:3,quests:[],story:null};questState(h);h.questsVersion===1&&!Array.isArray(h.quests)&&h.rep&&h.guilds?ok('an old save gets its empty slots'):fail('an old save does not load');
   join(h,'keepers');!canJoin(h,'dark').ok&&canJoin(h,'thieves').ok?ok('guilds that hate each other can not both be joined'):fail('exclusive guilds');
