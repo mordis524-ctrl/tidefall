@@ -1,0 +1,105 @@
+// A land with real heights, as the game loop sees it: the same calls js/bellwake/vale.js answers (G.vale).
+// The land itself is data (js/data/land/<id>.js). Rules: heights.js. Raising everything while a frame is drawn: lift.js.
+import * as THREE from 'three';
+import { renderer, sunDir } from '../core.js';
+import { ZONE } from '../world.js';
+import { createLift } from './lift.js';
+import { buildLand, buildBridge, TILE } from './mesh.js';
+import { paintGround } from './paint.js';
+import { groundPaint, wallPaint, bridgePaint, grayTown, bay, seen } from './looks.js';
+import { createViews } from './views.js';
+import { createCamps } from './camps.js';
+
+const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
+const FAR_PX = 2.4;                          // the one picture of the whole land that far squares wear
+const KEEP = 14;                             // near squares kept painted
+
+export function createLand(env) {
+  const { scene, player, camera, st, enemies, toast, banner } = env, { land, H, me } = ZONE.land;
+  const params = new URLSearchParams(location.search), [x0, z0, x1, z1] = land.bounds, clock = { value: 0 };
+  if (land.moon) sunDir.set(...land.moon).normalize();
+  const lift = createLift({ renderer, scene, heights: H, player, st }); me.hero = lift.hero;
+  const root = new THREE.Group(); root.name = 'land'; lift.addLand(root);
+
+  // ---- the shapes: every square of the land is always there, wearing the far picture until its own is painted ----
+  const overview = paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false);
+  const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
+  const paint = groundPaint(land), farPaint = paint(wide), walls = wallPaint(), tiles = new Map();
+  for (const t of buildLand(land, H)) {
+    const group = new THREE.Group(); let top = null;
+    if (t.top) { top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = true; group.add(top); }
+    if (t.wall) { const w = new THREE.Mesh(t.wall, walls); w.castShadow = w.receiveShadow = true; group.add(w); }
+    group.traverse(o => { o.userData.painted = true; o.matrixAutoUpdate = false; });
+    root.add(group); tiles.set(t.key, { ...t, group, top, near: null, asked: false });
+  }
+  const bridges = H.bridges.map(b => {
+    const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m);
+    return { ...b, soft, mesh: m };
+  });
+  const town = land.plots?.length ? grayTown(land, H) : new THREE.Group(); root.add(town);
+  if (land.bay) root.add(bay(land, H, clock));
+
+  // ---- painting near squares, in a worker when the browser has one ----
+  let worker = null, busy = 0;
+  if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
+    try {
+      worker = new Worker(new URL('./paintWorker.js', import.meta.url), { type: 'module' });
+      worker.onerror = () => { worker = null; busy = 0; for (const t of tiles.values()) t.asked = !!t.near; };
+      worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) dress(t, data.image); else data.image.close(); };
+    } catch { worker = null; }
+  }
+  function dress(t, picture) {
+    const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2;
+    map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 4;
+    renderer.initTexture(map); t.near = paint(map); t.top.material = t.near;
+  }
+  function strip(t) { if (t.near) { t.top.material = farPaint; t.near.map.dispose(); t.near.map.image?.close?.(); t.near.dispose(); t.near = null; } t.asked = false; }
+  const gap = (t, x, z) => Math.hypot(Math.max(t.x - x, 0, x - t.x - TILE), Math.max(t.z - z, 0, z - t.z - TILE));
+  function stream() {
+    const { x, z } = player.position, want = [...tiles.values()].filter(t => t.top && gap(t, x, z - 5) < 34).sort((a, b) => gap(a, x, z) - gap(b, x, z)).slice(0, KEEP);
+    for (const t of tiles.values()) if (t.asked && gap(t, x, z) > 62) strip(t);
+    for (const t of want) {
+      if (t.asked) continue;
+      if (worker) { if (busy > 1) break; t.asked = true; busy++; worker.postMessage({ land: land.id, key: t.key, x: t.x, z: t.z, size: TILE, px: PX, rim: RIM }); }
+      else { t.asked = true; const cv = paintGround(land, t.x, t.z, TILE, TILE, PX, RIM); dress(t, cv); break; }
+    }
+  }
+  const covered = () => { const { x, z } = player.position; for (const t of tiles.values()) if (t.top && !t.near && gap(t, x, z - 5) < 14) return false; return true; };
+
+  // ---- the map window gets the same painting ----
+  if (env.atlas) {
+    const S = ZONE.size, art = document.createElement('canvas'); art.width = art.height = 960; const g = art.getContext('2d'), k = 960 / (S * 2);
+    g.beginPath(); (land.coast || land.outline).forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + S) * k, (z + S) * k)); g.closePath(); g.save(); g.clip();
+    g.drawImage(overview, (x0 + S) * k, (z0 + S) * k, (x1 - x0) * k, (z1 - z0) * k); g.restore(); env.atlas.art = art;
+    env.atlas.vale = { location: () => [player.position.x, player.position.z], survey: (hero, log) => (land.spots || []).filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: s.color || '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
+  }
+
+  const regionAt = ZONE.land.regionAt, views = createViews({ player, st, enemies, scene, land, lift, toast });
+  const camps = createCamps(env, land, H, regionAt);
+  let last = performance.now(), region = null, soon = 0;
+  const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
+  const live = {
+    people: [], lift, H, look: views.look, land, camps, covered, root, town, bridges,
+    update(dt) {
+      camps.update(dt);
+      const r = regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
+      if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
+      env.hud(region?.name || land.name);
+    },
+    // every drawn frame, running or paused: after the walk and the usual camera, before the picture
+    vista(cam) {
+      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
+      lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); stream(); views.update(dt); views.frame(cam);
+      for (const b of bridges) {
+        const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2;
+        const hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && (lift.hero.bridge?.id === b.id || (player.position.z < Math.max(b.a[1], b.b[1]) && Math.abs(p.off) < 17));
+        b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value));
+      }
+    },
+    restore: views.restore, cull() {}, pollDoors() {},
+    frameScale: () => 1, lookout: () => 0,
+    reset() { camps.reset(); views.reset(); region = null; if (review) env.travelTo(...review.at); },
+  };
+  globalThis.tfLand = { ...live, go: (x, z) => env.travelTo(x, z), player, st, renderer, tiles, views, painted: () => [...tiles.values()].filter(t => t.near).length };
+  return live;
+}
