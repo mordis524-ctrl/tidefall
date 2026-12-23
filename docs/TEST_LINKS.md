@@ -10,7 +10,7 @@ The live game asks for the password first.
 | The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight, the entrance, the water rising when he strikes his bell. The panel on the left fires single moves | 8.0 |
 | The Ice Caverns as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&map=new&lvl=8 | The Ice Giant hunts you before his fight, and goes under the ice at 30% | gray, no score |
 | The Ember Depths as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&map=new&lvl=15 | Is it fun without art? The lava climbs behind you | gray, no score |
-| The Drowned Keep as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&map=new | **Question:** more fun than the old Keep, even in gray? The art waits for the yes | gray, no score |
+| The Drowned Keep as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&map=new | **Question:** more fun than the old Keep, even in gray? The art waits for the yes. The Tollkeeper waits behind the big door at the end (straight to him: add &room=11&lvl=5) | gray, no score |
 | Two-handed weapons | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&gear=Greatsword&new=twoHands | Holding and swinging with both hands | 7 to 8 |
 | The blacksmith and the Gambler | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=shops,weaponGems | Click the people in town | 7 to 8 |
 | Boss door, entrances and deaths (Captain, Ice Giant, Tyrant) | https://mordis524-ctrl.github.io/tidefall/?bossTest=captain&new=bossDoor | The scenes | 6 to 8.5 |
