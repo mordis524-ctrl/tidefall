@@ -1,6 +1,7 @@
 // BALANCE BOTS: plays a dungeon by itself inside the real game (loaded by tools/bots/run.mjs, never by the game).
-// The bot only does what a player can: walk, attack, cast, dodge, drink. Two players:
+// The bot only does what a player can: walk, attack, cast, dodge, drink. Three players:
 //   careful  reacts in a third of a second, steps out of nearly every warning, drinks early, keeps its distance if ranged
+//   good     in between, for final bosses
 //   clumsy   reacts slowly, misses almost half of the warnings, drinks late, holds abilities too long, never backs off
 import * as I from '/js/game/index.js';
 import { newHero } from '/js/save.js';
@@ -15,6 +16,8 @@ import { rng } from '/js/core.js';
 const { G, st, player, enemies, moveTo } = I;
 export const SKILLS = {
   careful: { react: .33, miss: .05, think: .1, drink: .45, hold: .12, dodgeMiss: .08, kite: true, step: true },
+  // between the two: sees most warnings, a bit late, rolls a little too often. The measure for a final boss (3 to 6 tries)
+  good: { react: .45, miss: .17, think: .15, drink: .4, hold: .4, dodgeMiss: .2, kite: true, step: true },
   clumsy: { react: .75, miss: .45, think: .3, drink: .28, hold: 1.1, dodgeMiss: .5, kite: false },
 };
 const DT = 1 / 30, V = globalThis.__v;
@@ -71,6 +74,14 @@ function hazards() {
       out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c && !K.W.noRoll, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
     }
     for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
+  } else if (b.type === 'tollkeeper') {
+    const dry = (px, pz) => H.props.isDry(px, pz);
+    for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
+    for (const s of H.rings) if (!s.hit && !dry(pp.x, pp.z)) { const d = hyp(pp.x - s.x, pp.z - s.z) - s.r - K.Q.ring.width / 2 - .3; if (d > 0 && d < 3) out.push({ key: s, t: d / K.Q.ring.speed, roll: true, in: () => true }); }
+    // the tide: from the moment he rings, on to a stone (a careful player goes already while the crack blazes, seen in `react`)
+    if (H.tide.phase === 'rise' || a?.kind === 'W' && a.t > .5) out.push({ key: 'tide', t: H.tide.phase === 'rise' ? K.W.rise - H.tide.t : K.W.windup - a.t + K.W.rise, goto: H.props.stones, in: (px, pz) => !dry(px, pz) });
+    for (const s of H.bells) if (s.lit && s.burst - s.t < 1.15) circle(s, s.x, s.z, K.R.radiusM, s.burst - s.t);
+    if (a?.kind === 'E' && a.stage === 'windup') { const col = H.props.columns.filter(c => !c.gone).map(c => { const d = hyp(c.x - x, c.z - z) || 1; return { x: c.x + (c.x - x) / d * 1.9, z: c.z + (c.z - z) / d * 1.9 }; }); line(a, x, z, a.ang, 0, K.E.lengthM, K.E.widthM / 2 + .35, K.E.windup - a.t); out.at(-1).goto = col.filter(c => hyp(c.x - pp.x, c.z - pp.z) < 3); }
   } else {
     for (const s of H.blobs) circle(s, s.x, s.z, K.Q.radiusM, s.t);
     for (const s of H.puddles) circle(s, s.x, s.z, K.Q.puddleRadiusM, 0, true);
@@ -215,4 +226,4 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
 }
-export { spend };
+export { spend, makeHero };

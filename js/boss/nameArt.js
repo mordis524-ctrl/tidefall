@@ -1,6 +1,7 @@
 // THE BOSS'S NAME, in lettering of his own, painted on a canvas over the picture.
 //   brass  the Captain: brass letters that fill with sea water from the bottom, then drip
 //   ice    the Frost Troll: letters carved from ice that split once
+//   bell   the Tollkeeper: cast bronze gone green with age; the bell in it is struck, the letters ring, and its crack lights up
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
 // Letters: js/data/bossNameLetters.js. Colors: NAME_LOOK in js/data/bossEntrances.js.
 //   const name = createNameArt();  name.show('captain');  name.update(dt);  name.hide()
@@ -74,6 +75,26 @@ export function createNameArt() {
         if (gap) { g.save(); g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x - gap - 2, y)); [...jag].reverse().forEach(([x, y]) => g.lineTo(x + gap + 2, y)); g.clip(); g.drawImage(dark, 0, 0, W, H); g.restore(); }
         g.drawImage(small, 0, 0, W, H); for (const s of [-1, 1]) { g.save(); g.translate(s * gap, s * gap * .45); if (gap) { g.translate(W / 2, base); g.rotate(s * -.006 * ease(u / .16)); g.translate(-W / 2, -base); } half(s); g.clip(); g.drawImage(body, 0, 0, W, H); g.restore(); }
         if (u > 0) for (const c of chips) { const j = jag[Math.floor(c.i)], a = sat((1.15 - u) * 4); if (a <= 0) continue; g.save(); g.globalAlpha = a; g.translate(j[0] + c.vx * u, j[1] + c.vy * u + 480 * u * u); g.rotate(c.a + c.w * u); chip(c); g.restore(); }
+      };
+    },
+    bell(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); };
+      const cast = layer(q => each(q, (p, l) => {
+        q.fillStyle = ramp(q, T(), B, [C.metal[0], C.metal[1], C.metal[1], C.metal[2]]); fat(q, p); q.fill(p);
+        // green that grew up from the foot and ran down from the edges
+        q.save(); q.clip(p); const v = ramp(q, T(), B + 8, [C.patina[1] + '00', C.patina[1] + '22', C.patina[1] + 'dd', C.patina[2]]); q.fillStyle = v; q.fillRect(-10, -130, 150, 160);
+        for (let i = 0; i < 26; i++) { q.globalAlpha = .25 + rnd() * .4; q.fillStyle = C.patina[rnd() < .5 ? 0 : 1]; q.beginPath(); q.ellipse(rnd() * 110, -(rnd() ** 1.5) * 104, 1.5 + rnd() * 6, 2 + rnd() * 11, 0, 0, 7); q.fill(); } q.globalAlpha = 1; q.restore(); bevel(q, p, C.edge, C.dark, 3);
+      }));
+      const { top, base, x0, x1 } = n.L, O = n.L.letters.filter(l => l.big)[1], bx = O.x + 54 * O.s, by = base - 49 * O.s, r0 = O.s * 56;
+      const jag = [[-2, -82], [5, -66], [-6, -52], [4, -36], [-4, -22], [3, -10], [-1, 1]].map(([x, y]) => [bx + x * .6 * O.s, base + (y * .6 - 24) * O.s]);
+      return t => {
+        // struck at .05 s: every letter shakes, the nearest to the bell first
+        const shake = Math.max(0, 1 - t / .9), still = graphics.reduceShake;
+        for (const l of n.L.letters) { const d = Math.abs(l.x + l.w / 2 - bx) / 900, u = t - .05 - d * .28, a = u > 0 && !still ? Math.exp(-u * 5) * 5 * Math.sin(u * 62) : 0, lift = l.big ? 1 : .5; const x = l.x - 7, w = l.w + 14, y = l.big ? top - 40 : l.y - 60, h = l.big ? H - y : 80; g.drawImage(cast, x * k, y * k, w * k, h * k, x + a * .5, y + a * lift, w, h); }
+        // the crack in the bell
+        const c = Math.min(1, t / .12) * (1 - .35 * sat((t - .4) / 1.4)) + (still ? 0 : .12 * Math.sin(t * 40) * shake); g.lineJoin = 'miter'; for (const [w, col, a] of [[10 * O.s, C.ink, 1], [6.5 * O.s, C.patina[1], c], [3.4 * O.s, C.crack, c]]) { g.globalAlpha = Math.max(0, a); g.strokeStyle = col; g.lineWidth = w * .55; g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); } g.globalAlpha = 1;
+        // rings run out of the bell, behind the letters
+        g.save(); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 4; i++) { const u = (t - .05 - i * .17) / 1.15; if (u <= 0 || u >= 1) continue; const e = ease(u); g.globalAlpha = (1 - u) ** 1.4 * .95; g.strokeStyle = i % 2 ? C.patina[0] : C.crack; g.lineWidth = 7 * (1 - u) + 2; g.beginPath(); g.ellipse(bx, by, r0 + 640 * e, (r0 + 640 * e) * .30, 0, 0, 7); g.stroke(); } g.restore(); g.globalAlpha = 1;
       };
     },
     iron(C) {
