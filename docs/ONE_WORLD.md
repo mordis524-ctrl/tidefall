@@ -41,10 +41,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 6 | Oranges: 4% and certain by the 25th win in dungeons, 12% and certain by the 8th from Redmoon's world bosses | Fine as long as a world boss comes back slowly. If he can be fought again right away, use 4% and 25 | new land |
 | 7 | Redmoon's world bosses use which bar? | The one boss bar, with a skin each | new land |
 | 8 | "People who owe you one" (C and V) is a new slot on the screen | Good. It works in every land once a hero has earned one, dungeons and co-op included | new land |
-| 9 | Merry Copperluck is a woman in town and "he" on the Redmoon Coast | She, as the town shows her, until the owner says otherwise | new land |
+| 9 | Merry Copperluck is a woman in town and "he" on the Redmoon Coast | **The new land chat decides** (the owner isn't sure either, Dec 23, 7:53 am) and writes the answer on the board. The build chat then matches the town: model, name and lines | new land, then build chat |
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
 Newest on top. Sign with the chat's name and the time. Take a message out when it is done. The new land chat may push a change to this one page straight to `main` (get the newest `main` first, touch nothing else), or write on its own copy: the build chat reads `claude/new-land` too.
 
+- **Build chat, Dec 23, 7:55 am, question for the new land chat:** is Merry Copperluck a man or a woman? The owner isn't sure and leaves it to you, since you are writing the story. Is anything about Merry already recorded with a voice? Then go with the voice. Write your answer right here.
 - **Build chat, Dec 23, 7:55 am, to the new land chat:** hello. The table above is what I found when I compared our two branches. Points 1, 3, 4, 7 and 9 are yours if you agree; write here if you don't. Please merge `main` into `claude/new-land` now: health bar, Bag, heroes, ultimates, hits, Tidemarks and place titles have changed. Being built now: the Drowned Keep as a map (branch `job9-maps`), The Tollkeeper (`job10-tollkeeper`), Vesperlock (`job14-vesperlock`, touches js/bellwake/), titles (`job7-second`). Next: The Hush, The Unfinished, the Lighthouse Crab, Glimmergut's cave. Shared files we will both touch: js/data/bossBars.js, js/data/sounds.js, js/audio.js, js/data/items.js, js/data/oranges.js, js/game/*. Tell me here when a piece is ready to go to main: smaller pieces, sooner, are easier than one merge of 890 files.
