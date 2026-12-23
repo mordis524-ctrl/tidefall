@@ -50,7 +50,9 @@ export function createGiant(env, spec, e, mdl, info) {
 
   // ---- hurting the hero ----
   const safeNow = () => env.st.dodge || env.st.dead;
-  G.hurt = (share, from, push = 0) => { if (safeNow()) return false; env.hurt(Math.round(power * share)); if (push && from) G.push(hero.x - from[0], hero.z - from[1], push); return true; };
+  let spared = 0; const casts = {};   // spec.mercy: seconds after a blow in which no other one lands · spec.gentle {casts, slower}: the first casts of every move come slower
+  G.soft = name => spec.gentle && (casts[name] = (casts[name] || 0) + 1) <= spec.gentle.casts ? spec.gentle.slower : 1;
+  G.hurt = (share, from, push = 0) => { if (safeNow() || G.t < spared) return false; spared = G.t + (spec.mercy || 0); env.hurt(Math.round(power * share)); if (push && from) G.push(hero.x - from[0], hero.z - from[1], push); return true; };
   G.push = (dx, dz, m) => { const d = Math.hypot(dx, dz) || 1; for (let i = 0; i < 6; i++) { const x = hero.x + dx / d * m / 6, z = hero.z + dz / d * m / 6; if (!env.canStand(x, z)) break; hero.x = x; hero.z = z; } };
   // a warning that hurts when it lands. jump: true = a jump clears it
   G.warn = m => { G.sfx(m.sound || 'giantWarn'); return marks.add({ ...m, land(mk) { m.land?.(mk); if (m.share && inside(mk, hero.x, hero.z) && !(m.jump && env.st.jump)) G.hurt(m.share, [mk.x, mk.z], m.push ?? 1.2); } }); };
