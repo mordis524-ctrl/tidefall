@@ -74,7 +74,7 @@ export function groundPaint(land, night = null) {      // night = { WET, nightUn
           else if(floorKind==0){ vec3 t=texture2D(pTurf,tfAt.xz/5.2).rgb*.7+texture2D(pTurf,tfAt.zx/13.7+.31).rgb*.3; float green=smoothstep(-.02,.10,diffuseColor.g-diffuseColor.r),blue=smoothstep(.0,.08,diffuseColor.b-diffuseColor.g); d=vec3(mix(mix(t.g,t.r,green),t.b,blue)); d=.5+(d-.47)*1.5; }
           grain=dot(d,vec3(.34)); diffuseColor.rgb*=mix(vec3(1.),d*2.,floorKind==9?0.:1.); }
         ${steep}`)
-        .replace('#include <opaque_fragment>', `{ vec2 lamp=lanterns(tfAt); vec3 warm=nLampColor*lamp.x*1.75+vec3(.16,.95,.62)*lamp.y*.8; outgoingLight*=mix(floorKind>0?vec3(.60,.70,.98):vec3(.80,.90,1.),vec3(.72),min(1.,lamp.x*1.3)); outgoingLight+=diffuseColor.rgb*warm;     // cool night between, gold under the lamps
+        .replace('#include <opaque_fragment>', `{ vec2 lamp=lanterns(tfAt); vec3 warm=nLampColor*lamp.x*1.75+vec3(.16,.95,.62)*lamp.y*.8; outgoingLight*=mix(floorKind>0?vec3(.60,.70,.98):vec3(.80,.90,1.)*mix(1.65,1.,smoothstep(.55,.8,tfUp.y)),vec3(.72),min(1.,lamp.x*1.3)); outgoingLight+=diffuseColor.rgb*warm;     // cool night between, gold under the lamps
             float wetness=floorKind>0?smoothstep(.7,.95,tfUp.y):0.; if(wetness>.01) outgoingLight=mix(outgoingLight,wetStone(outgoingLight,diffuseColor.rgb,tfAt,normalize(tfUp),normalize(cameraPosition-tfEye),grain),wetness); }
           #include <opaque_fragment>`);
     };

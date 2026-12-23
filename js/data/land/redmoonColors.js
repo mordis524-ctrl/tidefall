@@ -2,7 +2,7 @@
 export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flower
   coast:  ['#6cd080', '#46a878', '#b4ec78', '#8cd87c', '#ff8fb4'],
   vines:  ['#6acc7a', '#48a676', '#b2ea78', '#8cd678', '#ffd06a'],
-  gorge:  ['#8f8ba6', '#648a9a', '#c4a8a4', '#78b89a', '#ffb3c9'],
+  gorge:  ['#7c9f94', '#588a98', '#c6b29c', '#74c096', '#ffb3c9'],
   rim:    ['#76c484', '#4c9e80', '#c6d880', '#98bc82', '#ff9f8f'],
   moor:   ['#6f9c8c', '#56789a', '#c987b4', '#9cc088', '#ffa6d2'],
   high:   ['#7088a0', '#586a9c', '#bd86b8', '#94b8a0', '#ffc2e0'],
@@ -24,7 +24,7 @@ export const SKINS = {
   shingle: { style: 'dirt', base: '#a89a96', edge: '#6d6f78', tones: ['#c9b9ac', '#8d868c', '#b8a79f', '#9c8f96'] },
 };
 export const COLORS = {
-  shade: '#241c48', curb: '#bf9f92', sand: ['#c2a596', '#ab8d88', '#85787f', '#4f9490'], rock: ['#4c3a66', '#c08e86'],
+  shade: '#241c48', curb: '#bf9f92', sand: ['#c2a596', '#ab8d88', '#85787f', '#4f9490'], rock: ['#5a5296', '#c49cb0'],
   blooms: ['#ff5f9e', '#ff8fc4', '#e0408a', '#ffd06a', '#ffffff', '#ff7a5a', '#c86bff'], lampColor: '#ffbf72', crisp: true,
   walls: { tint: [.94, .8, .74], lip: .32, cap: [1.08, .98, .96] },
 };

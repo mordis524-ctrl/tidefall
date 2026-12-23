@@ -69,6 +69,10 @@ export function fill(put, L, all, blocksOf) {
   for (const [x, z, a, s] of [[-51.6, 57.6, 0, 1], [-35, 57.2, .05, 1.1], [-26.4, 57.2, -.05, 1], [12.4, 56.6, .06, 1], [21.4, 57.4, 0, 1.1], [29.8, 57, -.04, 1], [41, 57.4, 0, 1.1], [47.4, 57.2, .05, 1], [9.2, 60, .04, 1], [15.4, 60.6, 0, 1.1], [28, 60.8, .05, 1.1], [34.6, 60.4, 0, 1], [54.4, 61.2, 0, 1], [-34.6, 60.6, 0, 1.1], [-47, 61.8, .1, 1], [-7.4, 56, .3, 1], [40, 51, 0, 1.2], [-30, 51, 0, 1.2], [22, 51, 0, 1.2], [-52, 51, 0, 1.2]]) put('rug', x, z, { yaw: a, s, ghost: true, base: true, c: { cloth: oneOf(['wine', 'bay', 'saffron', 'wine'], roll(x, z, 41)) } });
   for (const [x, z, a] of [[-31, 58.6, .5], [-47, 57.4, -.4], [17, 58.4, -.45], [31.4, 62.6, .5], [44, 58.6, .4], [-24.4, 64.6, -.4], [8, 65.6, .2], [57, 50.4, .5]]) set('bunting', x, z, { yaw: a, free: true, slim: true, near: 2.4, over: true });
 
+  // Upper Row: small tables, flags across the street
+  for (const [x, z, a] of [[-26, 31, .2], [-4, 36.6, -.1], [24, 32, .3], [40, 35, -.2], [-46, 34, .15], [-30, 16, -.2], [-6, 14.6, .2], [26, 15.6, -.15], [44, 17, .2], [-50, 14.6, -.1]]) set('bunting', x, z, { yaw: a, free: true, slim: true, near: 2.4 });
+  for (const [id, x, z] of [['parasol', -30, 37], ['parasol', -39, 36.8], ['parasol', 2, 37.6], ['tables', 27, 36.8], ['parasol', 44.6, 36.6], ['parasol', -24, 19], ['tables', -34, 18.8], ['parasol', 4, 18.8], ['parasol', 34, 19], ['tables', 56, 18]]) { const q = set(id, x, z, { near: 2.4 }); if (q) put('rug', q.x, q.z, { ghost: true, base: true, yaw: roll(x, z) * .4 - .2, c: { cloth: oneOf(['bay', 'wine', 'saffron'], roll(x, z, 2)) } }); }
+
   // ---------- a garden room: low walls with a way in on every side, green corners, something in the middle ----------
   function room(x, z, w, d, middle, { south = 'flower_wall', side = 'low_wall', corner = 'topiary', gap = 2.8 } = {}) {
     if (middle) set(middle, x, z);
@@ -126,6 +130,10 @@ export function fill(put, L, all, blocksOf) {
     const id = moor ? oneOf(['rock_a', 'rock_b', 'rock_c', 'bush', 'cypress', 'cypress', 'column_fallen', 'bush_big', 'rock_a', 'cypress'], q) : gorge ? oneOf(['rock_a', 'rock_c', 'bush', 'rock_b', 'bush_big', 'column_fallen', 'rock_a'], q) : west ? oneOf(['cypress', 'cypress', 'hay', 'bush', 'fence', 'bush_big', 'cypress', 'rock_a'], q) : oneOf(['cypress', 'bush_big', 'rock_c', 'cypress', 'bush', 'hay', 'rock_a', 'fence'], q);
     const flat = /cypress|bush|fence|hay/.test(id); if (!set(id, a, b, { yaw: flat ? (yaw - 3.14) * .12 : yaw, s, quiet: true })) continue; if (id === 'cypress') for (let i = 0, n = roll(x, z, 26) * 3 | 0; i < n; i++) set('cypress', a + 1.9 * (i + 1) * (roll(x, z, 27) > .5 ? 1 : -1), b + (roll(x, i, 28) - .5) * 1.6, { s: s * (.7 + .5 * roll(x, i, 29)), quiet: true });
   }
+  // stones and ferns along the running water
+  for (const b of L.brooks || []) for (let i = 1; i < b.pts.length; i++) for (const s of [-1, 1]) { const [a, c] = b.pts[i - 1], [d, e] = b.pts[i], l = Math.hypot(d - a, e - c), q = roll(a, c, s + 40); if (q > .72) continue; const w = b.w / 2 + .8 + .7 * roll(c, a, s), x = a + (d - a) * q + (e - c) / l * s * w, z = c + (e - c) * q - (d - a) / l * s * w; set(oneOf(['rock_a', 'bush', 'rock_b', 'rock_a', 'bush', 'rock_c'], roll(a, c, s + 50)), x, z, { yaw: roll(x, z, 5) * 1.6 - .8, s: .34 + .4 * roll(x, z, 6), quiet: true }); }
+  // what the thieves and the bones sit around: a fire, a cart, crates, at the edge of every camp
+  for (const [n, c] of L.camps.entries()) { const a = roll(n, 3) * 6.28, at = (u, r) => [c.at[0] + Math.sin(a + u) * r, c.at[1] + Math.cos(a + u) * r]; for (const [id, u, r, o] of [['brazier', 0, 8.6], ['cart', .55, 9.6], ['crates', 1, 8.9], ['barrels', 2.6, 9], ['sacks', 3, 9.2], ['banner_pole', 4.2, 9.4], ['column_fallen', 5, 10], ['hay', 3.7, 10]]) { const [x, z] = at(u, r); set(id, x, z, { yaw: roll(n, u) - .5, near: 1.2, quiet: true }); } }
   // the gorge: stepped cliffs along both sides
   const gx = z => 96 + 10 * Math.sin(z * .035 + .6), gw = z => 12.5 + 1.6 * Math.sin(z * .11) + 7.5 * Math.exp(-(((z - 18) / 15) ** 2));
   for (let z = 82; z > -92; z -= 7.4) for (const s of [-1, 1]) { const w = gw(z) + 1.4, q = roll(z, s, 31); set('cliff', gx(z) + s * w, z, { yaw: s * -.55 + (q - .5) * .5, s: [.9 + .3 * q, .75 + .75 * roll(z, s, 32), 1], up: -.5, quiet: true }); }
