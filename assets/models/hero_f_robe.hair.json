@@ -1,0 +1,7 @@
+{
+ "model": "hero_f_robe.glb",
+ "lum": 0.0906,
+ "share": 0.0702,
+ "color": "#87290e",
+ "note": "made by tools/hairmap.py; white = hair on top of the head"
+}

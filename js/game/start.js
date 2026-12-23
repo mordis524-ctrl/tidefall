@@ -17,12 +17,11 @@ import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon } from '../stones/weaponDrops.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { pace } from '../strange/slowmo.js';   // the short slow motion of a rare event's shout
-import { BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
+import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, weaponLooks, keepShaders } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -31,13 +30,14 @@ import * as GAME from './index.js';import * as WORLD from '../world.js';import {
 const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>G.hero, // MAP:
   ready:()=>G.running&&!!G.hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
   pause:on=>{G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on)saveNow();}}); // MAP:
-G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   atlas, // MAP: give the chart access to this journey
   hero:()=>G.hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
   shake(v){G.shake=Math.max(G.shake,v);},puff:(x,z)=>poof(x,z,1),clearAim, // STRANGE:
   gold(n=0){if(n){st.gold=Math.max(0,st.gold+n);$('gold').textContent=st.gold+' gold';G.saveSoon=true;}return st.gold;}, // STRANGE: the honest thief
+  game:{G,moveTo,xp:v=>gainXp(v)}, // LAND: the stories pause, walk and reward (js/land/story.js)
   soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
   weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
   bar(e,name,marks=[]){if(G.boss)return;G.barFoe=e||null;/* GLASS TIDE: whose bar it is */const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
@@ -54,7 +54,7 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
-function frame(_,hidden){const dt=pace(Math.min(clock.getDelta(),.05),coop.on);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
@@ -83,6 +83,7 @@ function frame(_,hidden){const dt=pace(Math.min(clock.getDelta(),.05),coop.on); 
     if(!coop.on)travel.poll();
   }
   if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
+  bossScene.update(dt);updateOffScreen(dt);   // BOSS SCENES · FAIR FIGHTS: marks on the edge
   // fx
   atlas?.update(G.t); // MAP: sample after movement
   tickHits(dt);   // HITFEEL
@@ -90,14 +91,15 @@ function frame(_,hidden){const dt=pace(Math.min(clock.getDelta(),.05),coop.on); 
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);}}
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
+  folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
-  updateCamera(dt);
+  bossScene.hands();updateCamera(dt);   // BOSS SCENES
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
-  sun.position.set(player.position.x,0,player.position.z).addScaledVector(sunDir,70);sun.target.position.set(player.position.x,0,player.position.z);
+  {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}
   const warm=warmFight();if(warm)G.warm=true;   // SPEED: one drawn frame of everything a fight needs
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=G.t; actorLight(lookFor(ZONE),G.running);
@@ -119,5 +121,5 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
 {const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
   (function lift(){
-    if(G.vale&&!G.vale.covered()&&performance.now()-t0<10000){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
+    if(G.vale&&!G.vale.covered()&&performance.now()-t0<(ZONE.land?30000:10000)/* LAND: a whole city to load */){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
     if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>(G.warm?10000:WAIT+1000)){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}

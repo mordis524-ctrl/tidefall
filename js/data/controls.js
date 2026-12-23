@@ -7,6 +7,10 @@ const SHARED = [
 ];
 const ABILITY_ROW = 'Cleave · Spin · Jump · War Cry';
 
+// LAND: the pages of the journal, only where a land has stories (js/land/story.js). The same keys in both ways of moving.
+export const PAGE_KEYS = { KeyJ: 'stories', KeyG: 'guilds' };
+export const addHelp = () => { for (const s of Object.values(SCHEMES)) if (!s.help.some(h => h[0] === 'Journal')) s.help.push(['Journal', 'J'], ['Guilds and factions', 'G']); };
+
 export const DEFAULT_SCHEME = 'click';
 export const SCHEMES = {
   click: {

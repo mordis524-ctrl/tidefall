@@ -24,8 +24,8 @@ function stage(film){
   .landFilm .dark{position:absolute;inset:0;background:#05030c;pointer-events:none}
   .landFilm h1{position:absolute;left:50%;top:39%;margin:0;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(54px,9.4vw,148px);letter-spacing:.012em;white-space:nowrap;opacity:0;
     background:linear-gradient(178deg,#fffaf0 18%,#ffd9a0 48%,#ff8a63 78%,#d63a4e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3b0f2e) drop-shadow(0 10px 26px #14061ecc)}
-  .landFilm h1 s{position:absolute;left:4%;right:4%;top:56%;height:3px;border-radius:3px;background:linear-gradient(90deg,#e01f3d00,#ff5b6b 12%,#e01f3d 88%,#e01f3d00);transform-origin:right;transform:scaleX(0);text-decoration:none}
-  .landFilm p{position:absolute;left:50%;top:51%;margin:0;transform:translateX(-50%);font:600 clamp(16px,1.9vw,28px) Nunito,system-ui;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;opacity:0;text-shadow:0 2px 10px #14061e}
+  .landFilm h1 s{position:absolute;left:4%;right:4%;top:97%;height:3px;border-radius:3px;background:linear-gradient(90deg,#e01f3d00,#ff5b6b 12%,#e01f3d 88%,#e01f3d00);transform-origin:right;transform:scaleX(0);text-decoration:none}
+  .landFilm p{position:absolute;left:50%;top:53%;margin:0;transform:translateX(-50%);font:600 clamp(16px,1.9vw,28px) Nunito,system-ui;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;opacity:0;text-shadow:0 2px 10px #14061e}
   .landFilm small{position:absolute;right:26px;bottom:calc(4.5vh - 9px);font:600 14px Nunito,system-ui;opacity:.55}`;
   const el=document.createElement('div');el.className='landFilm';el.innerHTML='<i></i><i></i><div class="dark"></div><h1></h1><p></p><small>Any key skips</small>';
   el.querySelector('h1').append(film.title.name,document.createElement('s'));el.querySelector('p').textContent=film.title.under;document.head.append(css);document.body.append(el);

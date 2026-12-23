@@ -12,6 +12,9 @@ import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapon
 import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
+import { createTwoHands, twoGrip } from './looks/twoHands.js';
+import { TWO, twoFist, twoHold } from './data/twoHands.js';
+import { bowString } from './looks/bowString.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
 const NO_POSE = {};
@@ -49,7 +52,10 @@ export function createHero(player) {
     const body = hero.mdl?.body; if (!body) return;
     clearHands(body);
     const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
-    equipWeapon(body, w, 'Right');
+    // TWO HANDS: the weapon decides, not the class. Until the moves are loaded the old ones play.
+    const hold = WEAPONS[hero.gear?.off] ? null : twoHold(w, WEAPONS[w].name, hero.key), was = hero.two;
+    hero.two = hold && createTwoHands(body, hero.mdl.mixer, hero.key, hold); was?.stop();
+    equipWeapon(body, w, 'Right', hold ? { hold, grip: twoGrip(hero.key, 'Right') } : {});
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
     hero.pair = !WEAPONS[hero.gear?.off] && MODELS[hero.key].pair === typeOf(w) ? w : null;   // the Rogue holds her dagger in both hands
     if (hero.pair) equipWeapon(body, w, 'Left');
@@ -76,7 +82,7 @@ export function createHero(player) {
     markHead(def);
     const mdl = spawnModel(key); if (!mdl) return false;
     mdl.body.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    player.add(mdl.body); hero.mdl = mdl; hero.key = key; hero.poser = null;
+    player.add(mdl.body); hero.mdl = mdl; hero.key = key; hero.poser = null; hero.string = null;
     paint();
     oldHero(false);   // hide the old code-built hero (keeps the ground ring)
     holdGear();   // weapon glued into the fist by the grip rule, off-hand on the left hand (js/weapons.js)
@@ -128,18 +134,27 @@ export function createHero(player) {
       if (key === hero.gearKey) return; hero.gearKey = key; hero.gear = gear;
       holdGear();
     },
+    // TWO HANDS: the basic attack asks when the blade will land (js/game/heroUpdate.js). beat = seconds until the next strike.
+    // null = not a two-handed weapon: the swing and its hit stay as they are.
+    heavyHit(beat, big) { hero.beat = beat; hero.big = big; return hero.two?.ready ? TWO.hit / Math.min(2.4, Math.max(1, TWO.beat / beat)) : null; },
+    get two() { return hero.two || null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
       tickDyes(dt);
       if (hero.pending && hero.look) hero.pending = !build();
       if (!hero.mdl) return;
-      const mdl = hero.mdl;
-      const A = mdl.acts;
+      const mdl = hero.mdl, two = hero.two?.ready ? hero.two : null;
+      const A = two ? { ...mdl.acts, idle: null, run: null, slash: null } : mdl.acts;   // TWO HANDS: its own idle, run and swings
+      if (two && !hero.wasTwo) for (const k of ['idle', 'run', 'slash']) mdl.acts[k]?.setEffectiveWeight(0);
+      if (hero.wasTwo && !two) for (const k of ['idle', 'run']) mdl.acts[k]?.setEffectiveWeight(hero.weights[k]);
+      hero.wasTwo = !!two;
       // start a sword slash when the attack timer starts (swing jumps up from zero)
       const caster = !!hero.look?.caster && !MODELS[hero.key]?.spellClips;   // a model with its own spell casts plays them instead of the staff raise
       if (caster && swing > hero.swingPrev + .1) hero.castT = GRIPS.cast.seconds;   // casters raise the staff instead of slashing
       const own = !!MODELS[hero.key]?.ownHold, fresh = own && hero.oneShot?.fresh; if (hero.oneShot) hero.oneShot.fresh = false;   // an ability with its own move doesn't also swing
       if (!caster && swing > hero.swingPrev + .1 && A.slash && !fresh) { if (own) { if (hero.oneShot) hero.oneShot.t = 0; hero.weights.run *= .3; hero.weights.idle *= .3; } A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
+      hero.sinceSwing = (hero.sinceSwing ?? 9) + dt;
+      if (two && swing > hero.swingPrev + .1 && !hero.oneShot && spin <= 0) { two.swing(hero.beat || (hero.sinceSwing < 1 ? hero.sinceSwing : undefined), hero.big ? 'over' : undefined); hero.big = false; hero.beat = 0; hero.sinceSwing = 0; }   // (a friend's hero: the beat is the time since their last swing)
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;
@@ -157,21 +172,28 @@ export function createHero(player) {
         if (!A[n]) continue; hero.weights[n] += (target[n] - hero.weights[n]) * k; A[n].setEffectiveWeight(hero.weights[n]);
       }
       if (A.slash && !slashing) A.slash.setEffectiveWeight(Math.max(0, A.slash.getEffectiveWeight() - dt * 8));
+      if (two) {
+        for (const n of ['run', 'idle']) hero.weights[n] += ((n === 'run' ? walking : !walking) - hero.weights[n]) * k;
+        const o = hero.oneShot?.A.getEffectiveWeight() || 0, s = A.ab_spin?.isRunning() ? A.ab_spin.getEffectiveWeight() : 0;
+        two.update(dt, { run: hero.weights.run, speed: walking ? speed : 1, other: Math.min(1, Math.max(o, s)) });
+      }
       if (A.run) {
         if (!A.idle) { A.run.setEffectiveWeight(1); A.run.paused = !walking && !spin; if (!walking) A.run.time = .1; }   // no idle clip yet: stand on a run frame
         A.run.setEffectiveTimeScale(walking ? speed : 1);
       }
-      if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => MODELS[hero.key]?.ownHold ? NO_POSE : POSES.hero); hero.poser.root = mdl.body; }
+      if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => MODELS[hero.key]?.ownHold || hero.wasTwo ? NO_POSE : POSES.hero); hero.poser.root = mdl.body; }
       hero.poser.before();   // undo last frame's Pose Editor corrections (js/data/poses.js)
       mdl.mixer.update(hero.paused ? 0 : dt);   // paused (Grip Editor): hold the current frame, but keep re-posing it
       if (A.idle) idleArms(mdl.body, hero.weights.idle - (A.slash?.getEffectiveWeight() || 0));   // lower Idle_4's half-raised arms
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
-      hero.fist?.apply(fistFor(wId, hero.key));
+      hero.fist?.apply(two ? twoFist(hero.key) : fistFor(wId, hero.key));
       const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
       if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
-      if (caster) pose(mdl.body, dt);
+      if (caster && !two) pose(mdl.body, dt);
+      two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
+      if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
       hero.poser.after();    // Pose Editor corrections on top of everything
     },
   };

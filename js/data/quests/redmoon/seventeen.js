@@ -19,7 +19,7 @@ export const QUEST={
   end:{
     mend:{memory:[
       {when:{picked:[N,'pim']},text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says to ask Pim to hum it.'},
-      {when:{picked:[N,'kind']},text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says that he was kind.'},
+      {when:{picked:[N,'kind']},text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says he was kind.'},
       {text:'You changed the last old piece in Seventeen. He’s well, and he’s new. The note says he had a tune, and that he liked it.'}],join:'keepers',reward:{gold:170,xp:650}},
     finish:{memory:'You let the tune finish. Seventeen sits in the window of the Mendery, and every hour he plays it, to the very last note.',join:'dark',reward:{gold:170,xp:650}}
   },
@@ -85,7 +85,7 @@ export const SCENES=[
     {who:'seventeen',text:'I went on buying my bread there for the rest of her life. Lovely woman. I could never think why I walked so far for it.'}],
    next:'svt.next'},
   {id:'svt.next',lines:[
-    {who:'seventeen',text:'I’ve been trying to write the next one for a week. “You had a tune.” And then what? You can’t write down a tune. It just says that you had one.'}],
+    {who:'seventeen',text:'I’ve been trying to write the next one for a week. “You had a tune.” And then what? You can’t write down a tune. It just says you had one.'}],
    choices:[
     {text:'Who taught it to you?',to:'svt.girl'}]},
   {id:'svt.girl',lines:[
@@ -129,7 +129,7 @@ export const SCENES=[
     {who:'seventeen',when:{picked:[N,'kind']},text:'“You were kind. Keep doing that.” Well, that doesn’t sound hard. There, there. Is this young man all right?'}]},
   {id:'svt.pimlast',lines:[
     {who:'pim',text:'He asked me what my name was. He said, “That’s a good one, I’ll hang on to that.” He put it in the drawer.'},
-    {who:'pim',text:'I hum it to him every night. I always get one note wrong, right near the end. I can hear that it’s wrong, and I can’t find the right one.'},
+    {who:'pim',text:'I hum it to him every night. I always get one note wrong, right near the end. I can hear it’s wrong, and I can’t find the right one.'},
     {who:null,text:'Inside, somebody is humming. He gets to the end, and he gets the same note wrong.'}],
    choices:[
     {text:'(Listen for a while.)',to:'svt.pimlast.thimble'}]},
@@ -154,7 +154,7 @@ export const SCENES=[
    choices:[
     {text:'“…out.”',to:'svt.lulllast.in'}]},
   {id:'svt.lulllast.in',lines:[
-    {who:'lull',text:'There are armchairs. Nobody in there will ask you if you’re all right. The boy’s been coming on Thursdays. He doesn’t say much. He’s fixed the'},
+    {who:'lull',text:'There are armchairs. Nobody in there will ask you if you’re all right. The boy’s been coming on Fridays. He doesn’t say much. He’s fixed the'},
     {who:null,text:'“…chairs,” you say. From inside, very faintly, there’s a smell of vanilla, and glue.'},
     {who:'lull',text:'Come'}],
    choices:[

@@ -7,7 +7,7 @@ import { gamePost } from '../graphics/post.js';
 import { ZONE } from '../world.js';
 import { GLASS } from '../hud/glassTide.js';
 import { BOSS_VIEW } from '../data/glassTide.js';
-import { G, editorTick, player, stage, zoom } from './index.js';
+import { G, bossScene, editorTick, player, stage, zoom } from './index.js';
 
 // ================= post =================
 export const composer=gamePost(renderer,scene,camera,lookFor(ZONE));   // GRAPHICS
@@ -18,19 +18,24 @@ export const camOff=new THREE.Vector3(),camPos=new THREE.Vector3(),dir=new THREE
 let room=0;
 function bossRoom(dt){const b=G.boss,far=b&&!b.dead?player.position.z-b.g.position.z:0,[a,z]=BOSS_VIEW.from,k=Math.min(1,Math.max(0,(far-a)/(z-a)));
   room+=(k*k*(3-2*k)-room)*(1-Math.exp(-dt*BOSS_VIEW.ease));return room;}
+// Where the game's own camera wants to be right now: the boss scenes ease back to it (js/boss/entrance.js)
+const camLook=new THREE.Vector3();
+export function gameCam(){const tall=innerHeight>innerWidth,p=player.position;camPos.set(p.x,(tall?18:12.5)*zoom,p.z+(tall?12.5:9.5)*zoom);return{pos:camPos,look:camLook.set(p.x,1,p.z)};}
 // The follow camera (or an editor / close-up stage), screen shake, and outline width by distance.
 export function updateCamera(dt){
   if(editorTick){editorTick(dt,G.t);}
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
+  else if(bossScene.camera(dt)){/* BOSS SCENES: the door, an entrance, a death */}
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   if(G.vale)camOff.multiplyScalar(G.vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
   camPos.set(player.position.x,0,player.position.z).add(camOff);
   if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
+  G.vale?.sway?.(camPos); // LAND: inside a room the camera leans toward its middle
   if(GLASS){const k=bossRoom(dt);if(k>.001){camPos.addScaledVector(camOff,(BOSS_VIEW.back-1)*k);camPos.z-=BOSS_VIEW.up*k;camOff.multiplyScalar(1+(BOSS_VIEW.back-1)*k);}}
   if(!(Math.abs(camera.position.x+camera.position.y+camera.position.z)<1e6))camera.position.copy(camPos);   // a broken camera spot would stay broken forever (black world, working bars)
   camera.position.lerp(camPos,1-Math.exp(-dt*6));
   camera.lookAt(camera.position.x,camera.position.y-camOff.y+1,camera.position.z-camOff.z);}if(G.shake>0){camera.position.x+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);camera.position.y+=R(-1,1)*G.shake*(graphics.reduceShake?0:.5);G.shake=Math.max(0,G.shake-dt*1.5);}sky.position.copy(camera.position);
   // thinner hero outlines when the camera is close (gameplay distance keeps the full width)
-  {const d=camera.position.distanceTo(player.position);OL_WIDTH.value=OL_FULL*Math.min(1,Math.max(.5,(d-1.5)/7.5));}
+  {const d=bossScene.focus?camera.position.distanceTo(bossScene.focus):camera.position.distanceTo(player.position);OL_WIDTH.value=OL_FULL*Math.min(1,Math.max(.5,(d-1.5)/7.5));}
 }

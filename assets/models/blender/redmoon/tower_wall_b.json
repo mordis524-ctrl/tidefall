@@ -1,0 +1,33 @@
+{
+ "size": [
+  4.84,
+  5.66,
+  1.57
+ ],
+ "blocks": [],
+ "stand": null,
+ "lights": [
+  [
+   0.0,
+   1.67,
+   -8.01,
+   "#ffb45a",
+   6
+  ]
+ ],
+ "clips": {},
+ "palettes": {
+  "cloth": {
+   "wine": "#c02744",
+   "bay": "#1f9a9c",
+   "saffron": "#e59a2c"
+  },
+  "stone": {
+   "honey": "#f8cf94",
+   "rose": "#f0b49a",
+   "cream": "#f3dcae"
+  }
+ },
+ "triangles": 570,
+ "tower": true
+}

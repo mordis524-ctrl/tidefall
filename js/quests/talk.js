@@ -141,7 +141,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
   box.addEventListener('pointerdown',e=>e.stopPropagation());box.addEventListener('mousedown',e=>e.stopPropagation());
   box.addEventListener('click',e=>{e.stopPropagation();if(!e.target.closest('.qAnswer'))next();});
   box.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();});
-  addEventListener('keydown',e=>{
+  const keys=e=>{
     if(!o||e.ctrlKey||e.metaKey||e.altKey)return;
     const n=/^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2];
     if(e.code==='Tab'){e.stopImmediatePropagation();return;}                                      // Tab still walks through the answers
@@ -151,7 +151,8 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
     if(n){e.preventDefault();list.children.length?pick(n-1):next();return;}
     if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const b=[...list.children],i=b.indexOf(document.activeElement),up=e.code==='ArrowUp';b[i<0?up?b.length-1:0:(i+(up?-1:1)+b.length)%b.length]?.focus();return;}
     if(e.code==='Space'||e.code==='Enter'){if(document.activeElement?.classList.contains('qAnswer')&&!busy)return;e.preventDefault();list.children.length===1?pick(0):next();}
-  },true);
+  };
+  addEventListener('keydown',keys,true);
   addEventListener('resize',()=>{if(!o)return;measure();tex=wash(W,H,look,'talk'+(person?.name||''),{motes:9});key='';paint();if(list.children.length)answers();});
 
   const api={
@@ -161,7 +162,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
     show(s){scene=s;at=0;out=0;later=null;list.classList.remove('picked');lift_(0);say();
       if(s.id&&o)recorded.prepare(o.land,[s.id]).then(()=>o&&recorded.prepare(o.land,o.ahead?.(s.id)||[]));},
     close(){if(!o)return;o=null;turn++;voice?.stop();hush();voice=null;busy=false;out=0;box.classList.remove('on');document.documentElement.classList.remove('qTalking');list.replaceChildren();setTimeout(()=>{if(!o)box.hidden=true;},260);},
-    next,pick,
+    next,pick,dispose(){api.close();removeEventListener('keydown',keys,true);box.remove();},
     open_:()=>scene?.choices.map((c,i)=>c.open?i:-1).filter(i=>i>=0)||[],     // for checks: which answers can be picked
     update(dt){
       if(!o)return;t+=dt;lift+=(TALK.calm-lift)*(1-Math.exp(-dt*5));

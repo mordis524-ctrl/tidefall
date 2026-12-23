@@ -35,19 +35,26 @@ export const NEW = {
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
-  petalWindow: false,    // Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
+  petalWindow: true,     // on by the owner's word (Dec 23). Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
   lanternPost: true,    // Applebell Green: paper lantern posts (colors in js/data/townLooks.js)
   flowerPlanter: true,  // Applebell Green: flower beds, and the flower boxes on stalls and cottages
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
   // screens
   glassTide: false,      // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
-  nightTitle: false,    // the night title screen (js/title/night/, colors in look.js)
+  nightTitle: true,     // on by the owner's word (Dec 23). the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // fighting
+  twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
   hitFeel: false,       // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: false,  // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
+  bloomAndStars: true,  // the same for the Summoner's and the Ranger's ultimate only (the two that scored 9)
+  markLooks: false,     // what the Tidemarks and orange powers draw; they work and sound either way (js/items/markLooks.js)
+  shops: false,         // the blacksmith and the Gambler in Applebell Green, on a test link until the story brings them (js/smith/)
+  weaponGems: false,    // your Tidestones are real gems on the weapon in your hand (js/fx/weaponGems.js)
   weaponGlow: false,    // weapons glow in the color of their rarity (js/data/weaponGlow.js)
+  fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
+  bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');

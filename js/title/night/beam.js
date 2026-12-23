@@ -18,14 +18,14 @@ export function makeBeam(L, shared, [x, y, z]) {
   const halo = sprite(L.halo, 9, .5), lamp = sprite(L.lamp, 2.6, .9);
   const flare = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, c: { value: new THREE.Vector3(...L.beam) } },
     vertexShader: `varying vec2 vP;void main(){vP=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform float k;uniform vec3 c;varying vec2 vP;void main(){float r=length(vP);float s=smoothstep(.022,.0,abs(vP.y))*pow(max(1.-abs(vP.x),0.),3.)+smoothstep(.016,.0,abs(vP.x))*pow(max(1.-abs(vP.y)*1.7,0.),3.)*.7;gl_FragColor=vec4(c*(s+pow(max(1.-r,0.),4.)*.8)*k,1.);}` }));
+    fragmentShader: `uniform float k;uniform vec3 c;varying vec2 vP;void main(){float r=length(vP);float s=smoothstep(.022,.0,abs(vP.y))*pow(max(1.-abs(vP.x),0.),3.)+smoothstep(.016,.0,abs(vP.x))*pow(max(1.-abs(vP.y)*1.7,0.),3.)*.7;gl_FragColor=vec4(c*(s+pow(max(1.-r,0.),4.)*.25)*k,1.);}` }));
   flare.scale.setScalar(22); flare.renderOrder = 10; group.add(flare);
   function update(t, cam) {
     const a = 2.2 + t * L.spin; beams.rotation.y = a; const to = Math.atan2(-(cam.position.z - z), cam.position.x - x);
     const face = Math.pow(Math.abs(Math.cos(a - to)), 26), breath = .94 + .06 * Math.sin(t * 2.1);
     shared.beamAng.value = a; shared.beamK.value = breath; m.uniforms.k.value = L.beamK * breath * (1 - .75 * Math.pow(Math.abs(Math.cos(a - to)), 5));
-    lamp.material.opacity = .85 + face * .15; lamp.scale.setScalar(2.6 + face * 1.6); halo.material.opacity = .42 + face * .25; halo.scale.setScalar(9 + face * 6);
-    flare.material.uniforms.k.value = .16 + face * .7; flare.quaternion.copy(cam.quaternion);
+    lamp.material.opacity = .5 + face * .22; lamp.scale.setScalar(2.6 + face * .6); halo.material.opacity = .42 + face * .15; halo.scale.setScalar(9 + face * 4);
+    flare.material.uniforms.k.value = .14 + face * .45; flare.quaternion.copy(cam.quaternion);
   }
   return { group, update };
 }

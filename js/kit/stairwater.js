@@ -5,6 +5,7 @@
 // The alpha of the vertex color holds lantern light baked by the sculpting script; `stairLight` turns it up and down.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { toonOf } from '../core.js';
 import { breeze } from '../graphics/materials.js';
 
@@ -56,6 +57,16 @@ function make(src, colors) {
         .replace('#include <opaque_fragment>', 'outgoingLight *= kitLeaf;\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'kit-leaf' + (ramp ? '-ramp' : '');
+  } else if (name === 'ray') {
+    // ROOMS: a beam of light, added on top. Its color is the vertex color; it breathes slowly.
+    m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb *= .82 + .18 * sin(kitTime * .7 + position.x * 1.7);'); };
+    m.customProgramCacheKey = () => 'kit-ray';
+  } else if (name === 'lit') {
+    // ROOMS: things that shine in their own color (the bay outside a window, jars of jellies). Tall ones sway like weeds.
+    m = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide });
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.x += .045 * max(0., position.y - .4) * sin(kitTime * .9 + position.x * .7 + position.y * .8);'); };
+    m.customProgramCacheKey = () => 'kit-lit';
   } else if (name === 'glow') {
     // Unlit, so the paint layer and the evening light can't wash the lanterns out (palace helper).
     m = new T.MeshBasicMaterial({ map: shared(src.emissiveMap), toneMapped: false }); m.color = stairLight.glow;
@@ -65,7 +76,7 @@ function make(src, colors) {
     if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
-    const wet = name === 'wet', tiled = /^grand_/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
+    const wet = name === 'wet', tiled = /^(grand_|stairwater_names)/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
@@ -112,17 +123,20 @@ const WET = `
     outgoingLight = outgoingLight * (1. - .3 * pud * kitWet) + kitWet * max(N.y, 0.) * film * shine + kitLampColor * diffuseColor.rgb * vColor.a; }`;
 
 const load = id => { if (!files.has(id)) files.set(id, Promise.all([loader.loadAsync(DIR + id + '.glb'), fetch(DIR + id + '.json').then(r => r.json())])); return files.get(id); };
+export const loadModel = load;   // LAND: [gltf, info] as they come, for the batched land (js/land/dress.js)
 /** colors: { stone, roof, cloth, shutter, flower } each a palette name from the piece's JSON or a '#hex' (flower: three hexes, dark to light). */
 export async function loadPiece(id, colors = {}) {
   const [gltf, info] = await load(id), pick = {};
   for (const [k, v] of Object.entries(colors)) pick[k] = info.palettes?.[k]?.[v] !== undefined ? info.palettes[k][v] : v;
   return { id, info, clips: gltf.animations, make() {
-    const g = gltf.scene.clone(true);
+    const g = info.rig ? cloneRig(gltf.scene) : gltf.scene.clone(true);   // a rigged one (Seventeen) needs its own bones
     g.traverse(o => {
       if (!o.isMesh) return;
       o.material = make(o.material, pick); const n = o.material.name;
       o.userData.part = PARTS[n] || n;
-      o.castShadow = n !== 'glow' && n !== 'leaf'; o.receiveShadow = !(n in PARTS) || n === 'cloth';
+      o.castShadow = n !== 'glow' && n !== 'leaf' && n !== 'lit' && n !== 'ray' && !/^shell/.test(o.name);   // 'shell' = the walls of a cut-away room
+      o.receiveShadow = !(n in PARTS) || n === 'cloth';
+      for (let q = o; q && info.noShadow; q = q.parent) if (info.noShadow.includes(q.name)) o.castShadow = false;   // rooms: the tall north wall must not darken its own floor
     });
     g.name = id; return g;
   } };

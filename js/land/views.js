@@ -39,11 +39,19 @@ export function createViews({ player, st, enemies, scene, land, lift, toast }) {
     let d = (eb.y - ea.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; if (way && d * way < 0 && Math.abs(d) > 2) d += way * Math.PI * 2;
     ea.set(ea.x + (eb.x - ea.x) * k, ea.y + d * k, 0, 'YXZ'); camera.quaternion.setFromEuler(ea); return ea.y;
   }
+  // the first film (film.js) moves the camera itself: drive({x, y, z, yaw, up} at true heights, blend), blend 0 = the film's camera, 1 = the game's own
+  const RAD = Math.PI / 180; let driven = null;
+  const drive = (o, k = 0) => { driven = o ? { ...o, k } : null; };
+  function drove(camera) {
+    const { x, y, z, yaw, up: tilt, k } = driven; goal.p.set(x, y - lift.base, z); goal.q.setFromEuler(ea.set(tilt * RAD, -yaw * RAD, 0, 'YXZ'));
+    camera.position.lerpVectors(goal.p, start.p, k); turn(camera, goal, start, k); if (scene.fog) scene.fog.density = land.farFog + (fog - land.farFog) * k;
+  }
   const mix = (camera, A, B, k) => { camera.position.lerpVectors(A.p, B.p, k); turn(camera, A, B, k); };
   function frame(camera) {
-    if (!blend && !shot) return;
+    if (!blend && !shot && !driven) return;
     pos.copy(camera.position); rot.copy(camera.quaternion); fog = scene.fog?.density;
     start.p.copy(pos); start.q.copy(rot);
+    if (driven) return drove(camera);
     if (shot) {
       const k = shot.seconds ? Math.min(1, shot.t / shot.seconds) : 1, e = shot.ease ? smooth(k) : k;
       const A = shot.was ? { p: shot.was.p.clone().setY(shot.was.p.y - lift.base), q: shot.was.q } : start, B = shot.home ? start : place(goal, shot.from, shot.to);
@@ -64,5 +72,5 @@ export function createViews({ player, st, enemies, scene, land, lift, toast }) {
     if (fog === undefined) return;
     camera.position.copy(pos); camera.quaternion.copy(rot); camera.updateMatrixWorld(); if (scene.fog) scene.fog.density = fog; fog = undefined;
   }
-  return { look, update, frame, restore, reset() { spot = null; blend = still = 0; shot = null; back?.(); back = null; }, get far() { return Math.max(blend, shot ? 1 : 0); }, filming: () => !!shot };
+  return { look, drive, lift, H, update, frame, restore, reset() { spot = null; blend = still = 0; shot = null; back?.(); back = null; }, get far() { return Math.max(blend, shot || driven ? 1 : 0); }, filming: () => !!shot };
 }

@@ -25,7 +25,7 @@
 #qTalk .qRest{opacity:0}
 #qTalk.story .qLine{color:#e6e2ff}
 #qTalk .qHeard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#qTalk .qMore{position:absolute;right:calc(58*var(--u));bottom:calc(20*var(--u));width:calc(104*var(--u));height:calc(66*var(--u));background:url(../assets/art/glassTide/pearl.webp) 46% 0/calc(40*var(--u)) no-repeat,url(../assets/art/glassTide/pad-a.webp) center bottom/100% auto no-repeat;animation:qBob 1.3s ease-in-out infinite}
+#qTalk .qMore{position:absolute;right:calc(34*var(--u));bottom:calc(8*var(--u));width:calc(104*var(--u));height:calc(66*var(--u));background:url(../assets/art/glassTide/pearl.webp) 46% 0/calc(40*var(--u)) no-repeat,url(../assets/art/glassTide/pad-a.webp) center bottom/100% auto no-repeat;animation:qBob 1.3s ease-in-out infinite}
 #qTalk .qMore[hidden]{display:none}
 @keyframes qBob{50%{transform:translateY(calc(-7*var(--u))) rotate(-2.5deg)}}
 #qTalk .qAnswers{position:absolute;left:calc(50vw + 46*var(--u));top:calc(50vh + 16*var(--u));width:calc(840*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(12*var(--u))}
@@ -59,7 +59,8 @@
 
 /* the rest of the screen steps back while people talk */
 #bottom,#top,#tfMini,#qTrack,#qWho,#qMoment,#bossBar{transition:opacity .25s}
-html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar){opacity:0!important;pointer-events:none!important}
+html.landFilmOn :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#qMoment){opacity:0!important;pointer-events:none!important}
+html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner){opacity:0!important;pointer-events:none!important}
 .qQuiet :is(#qTrack,#qWho,#qMoment){opacity:0;pointer-events:none}
 
 /* ---------- the reminder on the right, under the map ---------- */

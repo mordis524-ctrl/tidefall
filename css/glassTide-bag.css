@@ -71,7 +71,7 @@ html.glassTide:not(#_#__#___#____){
 & #inv .weaponCard .socket.full:hover{transform:translateY(calc(-5*var(--u)))}
 & #inv .weaponCard :is(.wWord,.wPower){order:5;position:static;max-width:calc(620*var(--u));margin-top:calc(4*var(--u));text-align:center;font:700 calc(23*var(--u))/1.15 Nunito,sans-serif}
 & #inv .weaponCard .wWord{font:700 calc(30*var(--u))/1.1 Fraunces,Georgia,serif;color:var(--gt-gold)}
-& #inv .weaponCard .wPower{color:#e9c8ff}
+& #inv .weaponCard .wPower{color:#ffc684}
 & #inv .weaponCard.wordFound{animation:gtWord 1.6s ease-out 2}
 & #inv #stats{position:absolute;left:calc(var(--X) + 36*var(--u));top:auto;bottom:calc(var(--Y) + 26*var(--u));width:calc(590*var(--u));margin:0;padding:0;background:none;box-shadow:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(11*var(--u)) calc(12*var(--u));font:700 calc(22*var(--u))/1 Nunito,sans-serif;z-index:2}
 & #inv #stats.previewing{box-shadow:none}

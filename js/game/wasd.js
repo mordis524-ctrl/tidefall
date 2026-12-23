@@ -2,7 +2,7 @@
 import { scheme, isWasd, onScheme } from '../controls/scheme.js';
 import { isMoveKey, moveDir, pressMove } from '../controls/moveKeys.js';
 import { pickInReach } from '../controls/reach.js';
-import { G, aim, basicAttack, cast, dropSteer, dungeon, enemies, looks, moveTo, pickEnemy, player, refreshAim, st } from './index.js';
+import { G, aim, basicAttack, cast, dropSteer, dungeon, enemies, folk, looks, moveTo, pickEnemy, player, refreshAim, st } from './index.js';
 
 let chase=false;   // walk up to the target: only after a click right on an enemy, until a movement key is pressed
 
@@ -28,7 +28,7 @@ export function wasdStep(){
   if(!isWasd())return null;
   const keys=moveDir(),pp=player.position;
   refreshAim();
-  if(keys){G.moving=false;looks.cancelTalk?.();}   // the keys win over a walk to a chest, a villager or loot
+  if(keys){G.moving=false;looks.cancelTalk?.();folk?.cancel();}   // the keys win over a walk to a chest, a villager or loot
   if(keys||!st.target)chase=false;
   if(!chase){const reach=basicAttack().rangeM,t=st.target,ok=t&&!t.dead&&Math.hypot(t.g.position.x-pp.x,t.g.position.z-pp.z)<=reach;
     if(!ok)st.target=null;

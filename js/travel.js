@@ -18,7 +18,8 @@ export const DESTINATIONS=[
   VALE_ROUTE,...DOORS // OPENWORLD: lamps replace the old Captain gate
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
-export const zoneForHero=h=>destinationOf(h?.zone)?.id||TOWN_ID;
+const LINKED=new URLSearchParams(globalThis.location?.search||'').get('zone')==='redmoon';   // LAND: only the test link leads there for now
+export const zoneForHero=h=>LINKED?'redmoon':destinationOf(h?.zone)?.id||TOWN_ID;
 export function isUnlocked(id,h){
   return id===TOWN_ID||id===VALE_ROUTE.id||reachable(h,id); // OPENWORLD: hero-specific
 }

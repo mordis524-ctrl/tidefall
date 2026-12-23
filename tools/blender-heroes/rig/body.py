@@ -7,7 +7,7 @@ from rig import turn, about, frame
 RAD = np.pi / 180
 FIST = dict(Thumb=(-4, 19, -5), Index=(33, 28, 44), Middle=(33, 28, 44), Ring=(33, 28, 44), Pinky=(33, 28, 44), spread=26)   # js/data/grips.js
 OPEN = dict(Thumb=(0, 6, 4), Index=(6, 9, 6), Middle=(9, 11, 8), Ring=(12, 13, 9), Pinky=(14, 15, 10), spread=6)
-HOOK = dict(Thumb=(0, 14, 10), Index=(24, 48, 30), Middle=(26, 50, 32), Ring=(28, 50, 32), Pinky=(46, 56, 40), spread=16)   # on a bowstring
+HOOK = dict(Thumb=(0, 20, 14), Index=(30, 78, 52), Middle=(32, 80, 54), Ring=(36, 80, 54), Pinky=(58, 80, 55), spread=24)   # on a bowstring
 unit = lambda v: v / np.linalg.norm(v)
 
 
@@ -46,6 +46,7 @@ class Body:
         chest = done @ ypr(sp); look = ypr(k['head'])                       # the head looks where it is told, whatever the body does
         mid = lambda t: self._mix(chest, look, t)
         put('Neck', mid(.45) @ self.R['Neck']); put('Head', look @ self.R['Head'])
+        self.now = (R, p)
         for s, m in (('Left', 1), ('Right', -1)):
             a = s[0]; self._arm(s, m, k, R, p, chest, ypr((k['hipR'][0] + sp[0], 0, 0)))
             U, L, T = s + 'UpLeg', s + 'Leg', s + 'Foot'

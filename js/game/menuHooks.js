@@ -7,7 +7,7 @@ import { renderStonecutter } from '../stones/stoneUi.js';
 import { loadout } from '../skills.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, IS_TOWN, applyLook, bag, clearRun, heroSnapshot, looks, openHub, petUi, playSaved, player, recalc, saveNow, 
-  setBarIcons, showSkills, showTip, sndLabel, soulUi, st, stage, toast, travel } from './index.js';
+  setBarIcons, showShop, showSkills, showTip, sndLabel, soulUi, st, stage, toast, travel } from './index.js';
 
 initMenus({
   openHub,   // HUB: pause menu Skills / Pets / Souls / Wardrobe open the hub on that tab
@@ -23,6 +23,7 @@ initMenus({
     if(look){applyLook(look);const [x,z]=ZONE.playerStart;player.position.set(x,groundY(x,z),z);stage.show({dom:$('create'),avoid:$('create').querySelector('.panel'),exposure:IS_TOWN?.78:.95});}
     else stage.hide();},
   stonecutter(){renderStonecutter($('stoneBody'),{...bag.ctx,changed(){bag.ctx.changed();saveNow();},weaponTip:(w,e)=>showTip(w,e,false)});},   // STONES: town service
+  shop:id=>showShop(id),   // SHOPS
   skills(){stage.show({dom:$('skills'),avoid:$('skills').querySelector('.panel')});showSkills();},
   wardrobe(){stage.show({dom:$('wardrobe'),avoid:$('wardrobe').querySelector('.panel')});looks.wardrobe(G.hero,$('wardrobeBody'),()=>{saveNow();});},   // LOOKS: Wardrobe (dye, aura)
   classMaster(){heroSnapshot();   // LOOKS: Class Master (branch pick, evolution)

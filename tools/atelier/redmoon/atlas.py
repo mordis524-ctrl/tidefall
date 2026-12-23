@@ -209,6 +209,41 @@ def glow():
         for _ in range(90):stroke(d,r.random()*1024,r.random()*1024,r.gauss(-.9,.2),r.uniform(80,300),r.uniform(10,40),(255,244,190,r.randint(14,44)))
     im=layer(im,deco,3).resize((512,256),Image.LANCZOS).convert('RGB');im.save(OUT/'stairwater_glow.webp',quality=88,method=6)
 
+def names():
+    """stairwater_names.webp: 32 wall stones (4 x 8), each with somebody's name scratched in. The writing is made up (snails, waves, kites, hooks), and some people drew something instead."""
+    global r
+    r=random.Random(12);W,H=512,256;A=Image.new('RGB',(1024,1024))
+    for k in range(32):
+        im=stone(W//2,H//2,16,k%3==0);d=ImageDraw.Draw(im,'RGBA')
+        x=r.uniform(50,110);y=H*r.uniform(.42,.62);size=r.uniform(46,72);slant=r.uniform(-.25,.35);pts=[]
+        for w in range(r.choice([1,1,2])):
+            for c in range(r.randint(3,6)):
+                if x>W-80:break
+                kind=r.randrange(6);s=size*r.uniform(.7,1.05);P=[]
+                arc=lambda cx,cy,q,a0,a1,n=9:[(cx+math.cos(a0+(a1-a0)*i/n)*q,cy+math.sin(a0+(a1-a0)*i/n)*q) for i in range(n+1)]
+                if kind==0:P=arc(.28,-.28,.27,.4,5.6)+arc(.28,-.28,.12,5.6,2.2)          # a snail
+                if kind==1:P=[(.02,.25),(.16,-.95),(.30,-.1),(.44,-.95),(.56,.25)]          # two peaks with long feet
+                if kind==2:P=arc(.25,-.75,.2,2.4,8.6)+[(.28,.0),(.02,.28),(.55,.22)]       # a hook on a boat
+                if kind==3:P=[(.0,-.35),(.14,-.6),(.28,-.35),(.42,-.6),(.56,-.35)]          # a wave
+                if kind==4:P=[(.28,.3),(.28,-1.0),(.02,-.72),(.28,-.45),(.55,-.72),(.28,-1.0)]   # a kite on a stick
+                if kind==5:P=arc(.27,-.05,.26,3.14,6.28)+[(.27,-.05),(.27,-.8)]             # an anchor upside down
+                if kind in(1,3) and r.random()<.6:pts.append([(x+.28*s,y-1.15*s),(x+.30*s,y-1.13*s)])
+                Q=[(x+(px_-slant*py)*s,y+py*s+r.uniform(-2,2)) for px_,py in P];pts.append(Q);x+=s*r.uniform(.7,.92)
+            x+=size*.6
+        if r.random()<.35:pts.append([(x*.3+30,y+size*.45),(x,y+size*.4+r.uniform(-6,6))])
+        if k%5==2:                                                   # somebody who drew instead
+            pts=[];cx,cy=W*.5,H*.52;q=62;m=(k//5)%4
+            if m==0:pts=[[(cx+math.cos(i*.4)*q*1.3,cy+math.sin(i*.4)*q*.6) for i in range(17)],[(cx+q*1.2,cy),(cx+q*1.9,cy-q*.5),(cx+q*1.9,cy+q*.5),(cx+q*1.2,cy)],[(cx-q*.8,cy-8),(cx-q*.76,cy-6)]]
+            if m==1:pts=[[(cx+math.cos(i*.4)*q,cy+math.sin(i*.4)*q) for i in range(17)]]+[[(cx-q*1.2+i*q*.8,cy+q*.6),(cx-q*.8+i*q*.8,cy+q*.3),(cx-q*.4+i*q*.8,cy+q*.6)] for i in range(3)]
+            if m==2:pts=[[(cx+math.cos(i*.45)*q*i/34,cy+math.sin(i*.45)*q*i/34) for i in range(35)]]
+            if m==3:pts=[[(cx-q*.6,cy+q),(cx-q*.6,cy-q*.2),(cx,cy-q),(cx+q*.6,cy-q*.2),(cx+q*.6,cy+q),(cx-q*.6,cy+q)],[(cx-q*.15,cy+q),(cx-q*.15,cy+q*.3),(cx+q*.2,cy+q*.3),(cx+q*.2,cy+q)]]
+        for Q in pts:d.line([(a+3,b+4) for a,b in Q],fill=(255,250,236,170),width=5,joint='curve');d.line(Q,fill=(104,62,92,225),width=7,joint='curve')
+        b=ImageDraw.Draw(im,'RGBA')                                  # rounded edge: lit above, dark below, mortar all around
+        for q,a in((16,190),(11,120),(6,70)):b.rounded_rectangle((-6,-6,W+5,H+5),30,outline=(74,38,72,a),width=q+6)
+        b.line([(26,17),(W-26,17)],fill=(255,252,238,170),width=8);b.line([(18,26),(18,H-26)],fill=(255,252,238,90),width=6);b.line([(26,H-16),(W-26,H-16)],fill=(90,48,84,130),width=10)
+        A.paste(im.convert('RGB').resize((256,128),Image.LANCZOS),((k%4)*256,(k//4)*128))
+    A.save(OUT/'stairwater_names.webp',quality=82,method=6)
+
 if __name__=='__main__':
-    OUT.mkdir(parents=True,exist_ok=True);solid();cut();glow()
+    OUT.mkdir(parents=True,exist_ok=True);solid();cut();glow();names()
     for p in sorted(OUT.glob('*.webp')):print(p.name,p.stat().st_size)

@@ -23,7 +23,7 @@ export const QUEST={
 };
 export const SCENES=[
   {id:'coin.nello',lines:[
-    {who:null,text:'Coins are hopping out of the fountain, one at a time, with a small wet sound. A man with a broom is sweeping them into a pile. Each one has a bit of paper stuck to it.'},
+    {who:null,text:'Coins are hopping out of the fountain, one at a time, with a small wet sound. A man with a broom is sweeping them into a pile. Each one has a slip of paper stuck to it.'},
     {who:'nello',text:'Don’t stand there, you’ll get paid. Here, this one’s from Monday.'},
     {who:null,text:'“One coin returned. Wish: a horse. Sorry, not possible. We’re a fountain.”'}],
    choices:[
@@ -72,7 +72,7 @@ export const SCENES=[
     {text:'Yes. It came true.',do:{pick:[C,'true']},to:'coin.true'},
     {text:'(Throw in one of yours. Wish it for her.)',do:{pick:[C,'again'],give:{gold:-1}},to:'coin.again'}]},
   {id:'coin.take',lines:[
-    {who:'fountain',text:'There’s a paper with it. We’ve written it over a few times. Tell her it’s late. She’ll see that it’s late.'}]},
+    {who:'fountain',text:'There’s a paper with it. We’ve written it over a few times. Tell her it’s late. She’ll see it’s late.'}]},
   {id:'coin.true',lines:[
     {who:'fountain',text:'It did? It DID?'},
     {who:null,text:'The little coin goes down, slowly, turning, all the way to the bottom. Then every bit of water in the fountain jumps about a foot in the air.'}]},

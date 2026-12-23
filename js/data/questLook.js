@@ -19,7 +19,7 @@ export const TALK={
   splash:7,calm:2.2,                    // how high the tide in the panel jumps with every syllable, and how it lies when nobody talks
   voice:{volume:1.15,music:.5,wait:1.2},   // recorded lines: loudness next to the mumble, how much of the music stays (.5 = 6 dB less), longest wait for a file in seconds
   // the camera while people talk (world.js `view`): share of the usual distance, how low it comes, how far the two stand off the middle (share of the window)
-  view:{back:.5,low:.46,aside:.165,ease:3.2}
+  view:{back:.47,low:.46,aside:.165,ease:3.2}
 };
 export const LIGHTS={
   gold:{core:'#ffe98a',mid:'#ffb01f',deep:'#c9500c'},      // a new quest
