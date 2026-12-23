@@ -14,7 +14,7 @@ def meadow(c,edge,top,seed,path=None):
         P=np.c_[x,top+roll+drop+rag,z]; R.append(P)
         val=.5+.5*(fbm(np.c_[x*.75,0*x+seed,z*.75],3)-.5)+(.1 if -.5<drop<0 else 0)-(.22 if drop<-.7 else 0)
         V.append(val)
-    R=np.array(R);V=np.array(V); grid(R,V,'grass',True,True)
+    R=np.array(R);V=np.array(V); grid(R,V,'grass',True,True,flip=True)
     return lambda x,z:top+.34*(noise(np.array([[x*.2+seed,0,z*.2]]))[0]-.5)+.35*(1-min(1,hypot(x/10,z/8)))
 def build():
     p=start('shores')
@@ -32,7 +32,7 @@ def build():
                 for i in range(15):
                     t=i/14; x=-1.0-4.6*t+1.0*sin(t*5); z=6.6-8.2*t; h=g(x,z)
                     lathe_at=(x,h,z)
-                    with at(x,h+.03,z,i*1.3): lathe([(-.1,.5,.3),(.02,.52,.55),(.07,.44,.75),(.075,.02,.68)],'path',9,False,.12,i)
+                    with at(x,h+.03,z,i*1.3): lathe([(-.1,.42,.2),(.02,.43,.42),(.07,.36,.62),(.08,.02,.5)],'path',9,False,.12,i)
                 lamppost((-5.6,g(-5.6,-1.6)-.1,-1.6),2.5,-.5,.95,46)
                 for i,(x,z,s) in enumerate([(-8.4,-1.2,.55),(-7.9,-.5,.32),(-3.2,-4.6,.6),(2.5,-5.5,.8)]): rock((x,g(x,z)+.1,z),(s*1.2,s*.8,s),1700+i,3,v=.5)
             else:
@@ -43,7 +43,7 @@ def build():
         with at(x,0,z):
             e=lambda a,r=r,i=i:(r*(1+.12*sin(a*3+i))*sin(a),r*.8*(1+.12*sin(a*2+i))*cos(a))
             boulders(lambda a:e(a),-1,h,10,2000+i*20,(r*.32,r*.5),2,v=.48); boulders(lambda a:tuple(1.3*k for k in e(a)),-1,h*.42,10,2010+i*20,(r*.25,r*.4),2,v=.42)
-            A=np.linspace(0,tau,40,endpoint=False); q=np.array([e(a) for a in A]); P=np.array([np.c_[q[:,0]*f,0*A+h+d+(.05*r*np.sin(A*13)*(d<-.2)),q[:,1]*f] for f,d in ((.02,.06*r),(.6,.05*r),(.92,.02*r),(1.04,-.04*r),(1.0,-.14*r))]); grid(P,np.array([[.6],[.58],[.56],[.6],[.3]])+.05*np.sin(A*5)[None],'grass',True)
+            A=np.linspace(0,tau,40,endpoint=False); q=np.array([e(a) for a in A]); P=np.array([np.c_[q[:,0]*f,0*A+h+d+(.05*r*np.sin(A*13)*(d<-.2)),q[:,1]*f] for f,d in ((.02,.06*r),(.6,.05*r),(.92,.02*r),(1.04,-.04*r),(1.0,-.14*r))]); grid(P,np.array([[.6],[.58],[.56],[.6],[.3]])+.05*np.sin(A*5)[None],'grass',True,flip=True)
             if t:
                 tree((-r*.25,h,0),r*.24,2100+i); tree((r*.35,h,-.1*r),r*.17,2120+i)
     return p

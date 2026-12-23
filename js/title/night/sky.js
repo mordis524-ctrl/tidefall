@@ -6,8 +6,8 @@ import { mulberry32 } from '../../core.js';
 import { U, noiseGLSL } from '../titleArt.js';
 const col = h => new THREE.Color(h).convertLinearToSRGB();   // hand made shaders write screen colors as they are
 
-// The painted sky covers the half of the world in front of the camera: u = -90..90 degrees sideways, v = -10..60 degrees up.
-export const skyGLSL = `vec2 skyUv(vec3 d){float l=max(length(d.xz),1e-4);return vec2(atan(d.x,max(-d.z,1e-4))/3.14159+.5,(atan(d.y,l)+.1745)/1.2217);}`;
+// The painted sky covers the half of the world in front of the camera: u = -70..70 degrees sideways, v = -10..60 degrees up.
+export const skyGLSL = `vec2 skyUv(vec3 d){float l=max(length(d.xz),1e-4);return vec2(atan(d.x,max(-d.z,1e-4))/2.4435+.5,(atan(d.y,l)+.1745)/1.2217);}`;
 export function paintSky(renderer, look, moonDir) {
   const s = look.sky, rt = new THREE.WebGLRenderTarget(2048, 1024, { type: THREE.HalfFloatType, depthBuffer: false });
   rt.texture.wrapS = rt.texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -17,7 +17,7 @@ export function paintSky(renderer, look, moonDir) {
     vertexShader: `varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader: `varying vec2 vU;uniform vec3 moonDir,axis,c_horizon,c_horizonMoon,c_low,c_mid,c_high,c_top,c_violet,c_teal,c_milky,c_milkyWarm,glow;uniform float milkyK;${noiseGLSL}
       float fb(vec2 p){float a=0.,w=.5;for(int i=0;i<6;i++){a+=w*vn(p);p=p*2.03+vec2(17.3,9.1);w*=.5;}return a;}
-      void main(){float az=(vU.x-.5)*3.14159,el=vU.y*1.2217-.1745;vec3 d=vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));
+      void main(){float az=(vU.x-.5)*2.4435,el=vU.y*1.2217-.1745;vec3 d=vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));
         float h=max(d.y,0.),md=max(dot(d,moonDir),0.);float near=pow(max(dot(normalize(vec2(d.x,d.z)),normalize(moonDir.xz)),0.),7.);
         float w=(fb(vec2(az*2.2,el*3.)+3.)-.5)*.10;float e=h+w*smoothstep(.0,.25,h);
         vec3 c=mix(mix(c_horizon,c_horizonMoon,near*.8),c_low,smoothstep(.0,.10,e));
@@ -32,9 +32,9 @@ export function paintSky(renderer, look, moonDir) {
         c+=mix(c_milky,c_milkyWarm,smoothstep(.55,.8,r1)*.8)*river*milkyK*(1.-.55*pow(md,40.));
         // star dust
         for(int L=0;L<3;L++){float sc=L==0?210.:L==1?330.:520.;vec2 g=vec2(az*cos(el*.6),el)*sc;vec2 id=floor(g);float rr=h21(id+float(L)*31.);
-          float den=(L==2?.05:.03)*(1.+river*5.);if(rr>1.-den){vec2 o=vec2(h21(id+3.1),h21(id+7.7))*.5+.25;float dd=length(fract(g)-o);
-            c+=mix(vec3(.75,.85,1.),vec3(1.,.88,.8),h21(id+5.5))*smoothstep(.34,.0,dd)*(.18+.5*h21(id+9.))*smoothstep(.03,.25,h)*(1.-pow(md,60.));}}
-        c+=glow*(pow(md,8.)*.10+pow(md,60.)*.20+pow(md,420.)*.30);
+          float den=(L==2?.06:.012)*(1.+river*4.);if(rr>1.-den){vec2 o=vec2(h21(id+3.1),h21(id+7.7))*.5+.25;float dd=length(fract(g)-o);
+            c+=mix(vec3(.75,.85,1.),vec3(1.,.88,.8),h21(id+5.5))*smoothstep(.34,.0,dd)*(.12+.30*h21(id+9.))*smoothstep(.03,.25,h)*(1.-pow(md,60.));}}
+        c+=glow*(pow(md,8.)*.07+pow(md,60.)*.13+pow(md,420.)*.16);
         gl_FragColor=vec4(max(c,vec3(0.)),1.);}` });
   const sc = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); quad.frustumCulled = false; sc.add(quad);
   const old = renderer.getRenderTarget(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
@@ -54,7 +54,7 @@ const SKY_R = 560;
 export function makeStars(look, moonDir) {
   const rnd = mulberry32(2026), axis = new THREE.Vector3(...look.sky.milkyAxis).normalize(), pos = [], sd = [], v = new THREE.Vector3(), moon = new THREE.Vector3().copy(moonDir), n = look.stars.n;
   for (let i = 0, guard = 0; i < n && guard < n * 30; guard++) {
-    const az = (rnd() - .5) * 2.7, el = .03 + Math.pow(rnd(), .85) * .95; v.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    const az = (rnd() - .5) * 2.3, el = .03 + Math.pow(rnd(), .85) * .95; v.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
     const b = Math.abs(v.dot(axis)); if (rnd() > .42 + .75 * Math.exp(-b * b / .03)) continue;
     if (v.dot(moon) > .9905) continue;
     const big = i < look.stars.big; if (big && el < .14) continue;
@@ -65,7 +65,7 @@ export function makeStars(look, moonDir) {
     vertexShader: `uniform float time,px;attribute vec3 sd;varying vec3 vC;varying float vB;
       void main(){float el=normalize(position).y;float tw=.62+.38*sin(time*(.8+sd.y*2.4)+sd.z*40.);
         vB=sd.x;vC=mix(vec3(.70,.83,1.),sd.y>.72?vec3(1.,.80,.66):vec3(1.,.97,.92),sd.z)*tw*smoothstep(.02,.2,el)*(.45+sd.x*.75);
-        vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=max(px*(sd.x>1.?.0135*sd.x:.0034+.0032*sd.x),1.6);gl_Position=projectionMatrix*mv;}`,
+        vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=max(px*(sd.x>1.?.0135*sd.x:.0026+.0034*sd.x),1.4);gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform float k;varying vec3 vC;varying float vB;void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);float a;
         if(vB>1.){float core=smoothstep(.2,.0,r),halo=pow(max(1.-r,0.),3.)*.35;float ray=(smoothstep(.05,.0,abs(q.x))*pow(max(1.-abs(q.y),0.),2.5)+smoothstep(.05,.0,abs(q.y))*pow(max(1.-abs(q.x),0.),2.5))*.75;a=core+halo+ray;}
         else a=smoothstep(1.,.1,r);
@@ -87,7 +87,7 @@ export function makeMoon(look, moonDir) {
         float cr=crater(q,vec2(.38,-.5),.15)+crater(q,vec2(-.12,-.68),.10)+crater(q,vec2(.58,.18),.09)+crater(q,vec2(-.62,-.22),.12)+crater(q,vec2(.12,.02),.07)+crater(q,vec2(.2,.62),.08);
         vec3 mc=mix(face,seaC,sea*.85);mc*=.90+.10*fb(q*6.);mc+=cr*.055;mc*=mix(.80,1.,smoothstep(0.,.5,z));mc*=.99;
         float o=max(r-1.,0.);float fade=smoothstep(${S.toFixed(1)},1.6,r);
-        vec3 g=glow*(exp(-o*3.2)*.55+exp(-o*.95)*.26)+ring*exp(-(r-2.35)*(r-2.35)/.0784)*.055;
+        vec3 g=glow*(exp(-o*3.4)*.42+exp(-o*.95)*.17)+ring*exp(-(r-2.35)*(r-2.35)/.0784)*.055;
         gl_FragColor=vec4(mix(g*fade,mc,disc),disc);}` });
   const o = new THREE.Mesh(new THREE.PlaneGeometry(R * S * 2, R * S * 2), m); o.position.copy(moonDir).normalize().multiplyScalar(SKY_R * .98); o.lookAt(0, 0, 0); o.renderOrder = 2; o.frustumCulled = false; return o;
 }

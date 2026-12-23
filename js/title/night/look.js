@@ -2,17 +2,17 @@
 // Glow colors are [r, g, b] and may go above 1 (they bloom); plain colors are hex.
 export const LOOK = {
   exposure: 1.06,
-  bloom: { strength: .5, radius: .62, threshold: .86 },
-  fog: { color: '#3b4aa6', density: .0036 },
-  moonDir: [-.073, .289, -1], moonSize: 3.0,          // radius in degrees
-  sky: { horizon: '#6f86d8', horizonMoon: '#b9c6f6', low: '#4152b4', mid: '#26308c', high: '#121858', top: '#080b34', violet: '#4a2f96', teal: '#1d5f9c',
-    milky: '#a79cf2', milkyWarm: '#e9a8d8', milkyK: .62, milkyAxis: [.52, -.80, -.26] },
-  stars: { n: 1500, big: 34, bright: 1.5 },
-  moon: { face: '#fffaf0', sea: '#c9cdea', glow: '#9fb6ff', ring: '#cfd9ff' },
+  bloom: { strength: .42, radius: .6, threshold: .9 },
+  fog: { color: '#2f3f9a', density: .0036 },
+  moonDir: [-.080, .285, -1], moonSize: 2.35,          // radius in degrees
+  sky: { horizon: '#5571cc', horizonMoon: '#9db0ee', low: '#2f43a2', mid: '#1b2576', high: '#0e1450', top: '#060828', violet: '#41298a', teal: '#164f8e',
+    milky: '#8f8bea', milkyWarm: '#d08fd0', milkyK: .40, milkyAxis: [.52, -.80, -.26] },
+  stars: { n: 3000, big: 40, bright: 1.35 },
+  moon: { face: '#f3eee6', sea: '#b4badf', glow: '#7f9aff', ring: '#cfd9ff' },
   clouds: { opacity: .92 },
-  sea: { deep: '#0a1a58', near: '#0e2f74', shallow: '#1fa0b8', path: '#e6eeff', foam: '#dcecff', skyK: .8 },
-  lamp: { beam: [1.0, .86, .58], beamK: .62, wash: [.62, .40, .16], seaK: .8, lamp: [3.4, 2.7, 1.6], halo: [1.5, 1.08, .56], spin: .17 },
-  glow: 1.55,                                          // how hard the baked windows and lanterns shine
+  sea: { deep: '#0a1a58', near: '#0c2766', shallow: '#1fa0b8', path: '#e6eeff', foam: '#dcecff', skyK: .8 },
+  lamp: { beam: [1.0, .86, .58], beamK: .5, wash: [.62, .40, .16], seaK: .8, lamp: [2.6, 2.0, 1.15], halo: [1.2, .86, .45], spin: .17 },
+  glow: 1.3,                                          // how hard the baked windows and lanterns shine
   reflect: .62,                                        // castle and lighthouse mirrored in the water
   fall: { a: '#9fd4ff', b: '#f4f9ff', c: '#3f72c0' },
   petals: { n: 90, a: '#ff8ec8', b: '#ffe4f2' },

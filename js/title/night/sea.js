@@ -31,11 +31,11 @@ export function makeSea(look, shared, parts, skyTex, moonDir) {
         c=mix(c,cFoam*.92,clamp(edge*.95+ring*.62,0.,1.)*(1.-.35*far));
         // the moon path: broken silver running from under the moon to the viewer
         vec2 tp=p-cameraPosition.xz;float az=atan(tp.x,-tp.y)-atan(moonDir.x,-moonDir.z);
-        float wid=mix(.105,.050,smoothstep(12.,170.,dist));float g=exp(-az*az/(wid*wid)),core=exp(-az*az/(wid*wid*.16));
+        float wid=mix(.085,.040,smoothstep(12.,170.,dist));float g=exp(-az*az/(wid*wid)),core=exp(-az*az/(wid*wid*.16));
         float gx=vn(vec2(p.x*.62+time*.24,p.y*2.1-time*.5)),gy=vn(vec2(p.x*1.7-time*.33,p.y*4.6+time*.8));
         float lod=smoothstep(60.,210.,dist);float br=mix(gx*.6+gy*.4,.56+(gx-.5)*.35,lod);
         float cut=mix(.70,.40,g);float shine=smoothstep(cut,cut+.09,br+core*.05);
-        c+=cPath*(shine*g*(.62+.5*core)+g*.13+core*lod*.30);
+        c+=cPath*(shine*g*(.42+.34*core)+g*.06+core*lod*.16);
         // the lighthouse beam gliding over the water: a warm sheen with sparks on the crests
         float br2=length(p-lamp.xz);float fan=beamFan(p,.07)*smoothstep(5.,16.,br2)*(1.-smoothstep(60.,150.,br2))*beamK;
         c+=vec3(1.,.74,.40)*fan*seaK*(.20+1.25*smoothstep(.55,.72,gx*.5+gy*.5));

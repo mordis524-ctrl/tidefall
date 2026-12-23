@@ -52,16 +52,17 @@ def build():
         k=1+.09*sin(a*3+ph[0])+.05*sin(a*5+ph[1])+.03*sin(a*9+ph[2]); return r*k*sin(a),r*.86*k*cos(a)
     with at(X,0,Z):
         # the cliff: a tall broken face, wider at the foot
-        boulders(lambda a:edge(a,11.2),4.2,T-.1,26,3,(2.6,3.7),lambda a:3 if cos(a)>-.3 else 1,v=.5)
-        boulders(lambda a:edge(a,12.6),-1,7.4,24,5,(2.5,3.9),3,v=.45,arc=(-pi*.75,pi*.75))
-        boulders(lambda a:edge(a,14.6),-1.2,2.7,20,8,(1.5,2.7),2,v=.4,arc=(-pi*.7,pi*.7))
+        boulders(lambda a:edge(a,11.4),6.2,T-.1,34,3,(1.7,2.7),lambda a:3 if cos(a)>-.3 else 1,v=.5)
+        boulders(lambda a:edge(a,11.6),2.4,8.6,34,4,(1.9,2.9),lambda a:3 if cos(a)>-.3 else 1,v=.47)
+        boulders(lambda a:edge(a,12.9),-1,5.6,30,5,(1.8,2.9),3,v=.45,arc=(-pi*.75,pi*.75))
+        boulders(lambda a:edge(a,14.6),-1.2,2.7,26,8,(1.1,2.1),3,v=.4,arc=(-pi*.7,pi*.7))
         boulders(lambda a:edge(a,16.6),-1,.9,12,9,(.8,1.6),2,v=.4,arc=(-pi*.6,pi*.6))
         # grass top with a soft lip over the rock
         A=np.linspace(0,tau,96,endpoint=False); rows=[]; vv=[]
         for f,dy,d in [(.02,.55,0),(.3,.5,0),(.55,.42,0),(.75,.32,0),(.9,.2,.02),(.98,.0,.03),(1.03,-.3,.05),(1.04,-.62,-.12),(1.0,-.85,-.28)]:
             rag=.35*np.sin(A*17+1)*np.sin(A*6)-.25*np.sin(A*29)
             q=np.array([edge(a,11.75) for a in A]); rows.append(np.c_[q[:,0]*f,T+dy+(rag*(dy<-.4)),q[:,1]*f]); vv.append(.56+d+.0*A)
-        P=np.array(rows); N=fbm(P.reshape(-1,3)*.55,3).reshape(P.shape[:2]); grid(P,np.array(vv)+.36*(N-.5),'grass',True,True)
+        P=np.array(rows); N=fbm(P.reshape(-1,3)*.55,3).reshape(P.shape[:2]); grid(P,np.array(vv)+.36*(N-.5),'grass',True,True,flip=True)
         for i in range(60):   # tufts along the lip
             a=-pi*.6+1.2*pi*i/60; x,z=edge(a,11.9); leaves((x,T-.05,z),.5,16,'ivy',i,.26,.5)
         with at(0,T+.35,0):
@@ -87,9 +88,9 @@ def build():
                     with at(0,3.95,.04):
                         A=np.linspace(0,tau,28,endpoint=False); ring=lambda r,z:np.c_[r*np.sin(A),r*np.cos(A),0*A+z]
                         add(np.vstack([[0,0,.03],ring(1.1,.03)]),[(0,(i+1)%28+1,i+1) for i in range(28)],np.r_[.98,np.full(28,.12)],'tide',False,1)
-                        grid(np.array([ring(1.1,.03),ring(1.12,.16),ring(1.32,.2),ring(1.42,.08),ring(1.42,-.05)]),np.array([[.3],[.6],[.9],[.55],[.3]]),'gold',True,False,flip=True)
+                        grid(np.array([ring(1.1,.03),ring(1.12,.16),ring(1.32,.2),ring(1.42,.08),ring(1.42,-.05)]),np.array([[.3],[.6],[.9],[.55],[.3]]),'gold',True,False)
                         for i in range(8): a=i*tau/8; tube([(.24*sin(a),.24*cos(a),.08),(1.1*sin(a),1.1*cos(a),.08)],'iron',.035,4)
-                        grid(np.array([ring(.24,.05),ring(.25,.12),ring(.33,.12),ring(.34,.03)]),np.array([[.3],[.7],[.8],[.4]]),'gold',True,False,flip=True)
+                        grid(np.array([ring(.24,.05),ring(.25,.12),ring(.33,.12),ring(.34,.03)]),np.array([[.3],[.7],[.8],[.4]]),'gold',True,False)
                         light((0,0,1.0),(.1,.75,1),26,.8)
                     for s in (-1,1):
                         box((s*hw,hh/2,.1),(.55,hh+.2,.6),'trim',.55,.08); box((s*hw,hh+.35,.1),(.7,.35,.75),'trim',.7,.08)
@@ -114,9 +115,9 @@ def build():
             for i,(x,y,z,r) in enumerate([(-6.9,.2,5.9,.6),(3.4,.2,6.9,.6),(6.9,.2,5.9,.55),(-3.2,.2,4.4,.5),(2.9,.2,4.0,.7),(-8.6,.1,5.2,.6),(9.9,.1,3.8,.6),(-5.4,.3,1.6,.9),(5.9,.3,1.9,.9)]): leaves((x,y,z),r,90,'ivy',60+i,.17,.5)
             for i,(x,y,z,r) in enumerate([(-2.1,3.4,-1.5,.5),(6.2,2.2,-1.6,.6),(6.4,3.4,-1.9,.45),(8.9,1.4,1.2,.6),(9.2,2.6,1.1,.5),(-7.4,1.2,.4,.6),(-7.7,2.4,.3,.45),(2.6,1.2,.6,.8),(2.9,2.8,.1,.6),(3.0,4.2,-.2,.45)]): leaves((x,y,z),r,80,'ivy',80+i,.15,.45,(1,1.5,.6))
         # a watchtower on its own sea stack, joined by a stone bridge
-        sx,sz=-16.8,3.5
+        sx,sz=-14.9,3.5
         with at(sx,0,sz):
-            boulders(lambda a:(1.9*sin(a),1.9*cos(a)),2.6,9.2,7,33,(1.3,1.9),3,v=.5,inset=.4); boulders(lambda a:(2.7*sin(a),2.6*cos(a)),-1,5,9,34,(1.2,1.9),3,v=.45,inset=.4); boulders(lambda a:(4.2*sin(a),3.9*cos(a)),-1,1.2,9,35,(.8,1.4),2,v=.4)
+            boulders(lambda a:(1.7*sin(a),1.7*cos(a)),4.4,9.2,8,33,(1.0,1.5),3,v=.5,inset=.4); boulders(lambda a:(2.3*sin(a),2.2*cos(a)),-1,6,10,34,(1.0,1.7),3,v=.45,inset=.4); boulders(lambda a:(4.2*sin(a),3.9*cos(a)),-1,1.2,9,35,(.8,1.4),2,v=.4)
             lathe([(8.7,2.55,.3),(9.05,2.6,.45),(9.35,2.2,.6),(9.45,0.05,.6)],'grass',26,wob=.06)
             tower(0,0,9.2,1.25,4.6,3.6,'rose',15,[(1.7,.3,.42,1.0),(3.3,-.2,.4,.9)],11,.52,flag=('teal',1.4),ledge=(2.5,))
             for i in range(8): a=i*.8; leaves((2.2*sin(a),9.3,2.2*cos(a)),.5,40,'ivy',120+i,.18,.5)
@@ -131,7 +132,7 @@ def build():
             for j in range(11):
                 t=t0+(t1-t0)*j/10; c=a*(1-t)+b*t; c[1]+=1.0*sin(pi*t)-.35-1.5*(abs(2*j/10-1)**2.4); pts.append(c)
             tube(pts,'trim',.3,6,.5)
-        c=a*.5+b*.5; rock((c[0],4.2,c[2]),(1.0,5.6,1.0),77,3,v=.48)
+        c=a*.5+b*.5; rock((c[0],4.2,c[2]),(.8,5.4,.8),77,3,v=.48)
         for i,(x,z,s) in enumerate([(19.5,6,1.7),(22,1,1.1),(-23,8,1.3),(-12,16,1.2),(16,15,.9)]): rock((x,.2,z),(s*1.3,s,s),300+i,2,v=.42)
     # where the water leaves the cliff, for the game: lip, direction, height
     wa=.33; ex,ez=edge(wa,11.9); p.places['fall']=[X+ex,T+.12,Z+ez,sin(wa),cos(wa)]

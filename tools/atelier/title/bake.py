@@ -49,7 +49,7 @@ W=bpy.data.worlds.new('sky'); S.world=W; W.use_nodes=True; wt=W.node_tree; bg=wt
 warm=[]
 for p,*_ in pieces.values():
     for (x,y,z),rgb,e,r in p.lights:
-        l=bpy.data.lights.new('w','POINT'); l.energy=e*11; l.color=rgb; l.shadow_soft_size=float(r); o=bpy.data.objects.new('w',l); o.location=(x,-z,y); bpy.context.collection.objects.link(o); warm.append(o)
+        l=bpy.data.lights.new('w','POINT'); l.energy=e*10; l.color=rgb; l.shadow_soft_size=float(r); o=bpy.data.objects.new('w',l); o.location=(x,-z,y); bpy.context.collection.objects.link(o); warm.append(o)
 for x,y,z,s in json.loads((Path(__file__).parent/'trees.json').read_text()):   # their paper lanterns
     for dx in (-2,1.6):
         l=bpy.data.lights.new('w','POINT'); l.energy=130*s*s; l.color=(1,.5,.16); l.shadow_soft_size=.3; o=bpy.data.objects.new('w',l); o.location=(x+dx*s,-(z+1.1*s),y+2.7*s); bpy.context.collection.objects.link(o); warm.append(o)

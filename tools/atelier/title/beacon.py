@@ -7,13 +7,13 @@ def build():
     p=start('lighthouse'); X,Z=LIGHT; T=LIGHT_TOP
     def edge(a,r=6.4): k=1+.1*sin(a*2+.6)+.06*sin(a*5+2)+.03*sin(a*9); return r*1.12*k*sin(a),r*.92*k*cos(a)
     with at(X,0,Z):
-        boulders(lambda a:edge(a,6.0),.6,T-.05,17,103,(1.5,2.3),3,v=.5,inset=.55)
-        boulders(lambda a:edge(a,7.4),-1,2.9,18,105,(1.3,2.2),3,v=.45,inset=.5)
+        boulders(lambda a:edge(a,6.0),.6,T-.05,21,103,(1.2,2.0),3,v=.5,inset=.55)
+        boulders(lambda a:edge(a,7.4),-1,2.9,23,105,(1.0,1.9),3,v=.45,inset=.5)
         boulders(lambda a:edge(a,9.2),-.9,1.0,17,108,(.7,1.4),2,v=.42,inset=.5)
         A=np.linspace(0,tau,120,endpoint=False); q=np.array([edge(a,6.35) for a in A]); rows=[];vv=[]
         for f,dy,d in [(.02,.4,0),(.25,.4,0),(.45,.38,0),(.62,.33,0),(.76,.26,0),(.87,.18,.0),(.95,.06,.03),(1.0,-.12,.06),(1.03,-.36,.0),(1.02,-.6,-.12),(.98,-.8,-.28)]:
             rag=.3*np.sin(A*19+1)*np.sin(A*7)-.2*np.sin(A*31); rows.append(np.c_[q[:,0]*f,T+dy+rag*(dy<-.3),q[:,1]*f]); vv.append(.54+d+0*A)
-        P=np.array(rows); N=fbm(P.reshape(-1,3)*.9,3).reshape(P.shape[:2]); grid(P,np.array(vv)+.4*(N-.5),'grass',True,True)
+        P=np.array(rows); N=fbm(P.reshape(-1,3)*.9,3).reshape(P.shape[:2]); grid(P,np.array(vv)+.4*(N-.5),'grass',True,True,flip=True)
         for i in range(70): a=i*tau/70; x,z=edge(a,6.45); leaves((x,T+.0,z),.34,18,'ivy',500+i,.15,.5)
         with at(-.2,T+.3,-.3):
             # stone foot, then the tower: big hand laid blocks in white and coral bands with thin gold lines
@@ -71,7 +71,7 @@ def build():
                 for q in (.36,.68): tube([(LR*sin(a),g+.7+LH*q,LR*cos(a)),(LR*sin(b),g+.7+LH*q,LR*cos(b))],'iron',.03,4,.5)
             m=g+.7+LH/2
             lens=[(-1.05,.3,.2)]+[k for j in range(9) for k in ((-1.0+j*.22,.42+.36*cos((j-4)*.33),.45),(-.9+j*.22,.52+.36*cos((j-4)*.33),1.))]+[(1.08,.3,.4)]
-            with at(0,m,0): lathe([(a,b*.92,.55+.45*c) for a,b,c in lens],'warm',16,False,glow=1); lathe([(-1.25,.6,.3),(-1.05,.5,.7)],'gold',14); lathe([(1.05,.5,.4),(1.25,.62,.8)],'gold',14)
+            with at(0,m,0): lathe([(a,b*.92,.55+.45*c) for a,b,c in lens],'warm',16,False,glow=.5); lathe([(-1.25,.6,.3),(-1.05,.5,.7)],'gold',14); lathe([(1.05,.5,.4),(1.25,.62,.8)],'gold',14)
             p.places['lamp']=list(world((0,m,0))); light((0,m,0),(1,.72,.36),420,.5)
             # dome: ribbed teal copper with gold seams, ball and a fish weather vane
             d=g+.7+LH
@@ -81,9 +81,6 @@ def build():
             for i in range(10):
                 a=i*tau/10; tube([((r+.02)*sin(a),yy,(r+.02)*cos(a)) for yy,r,_ in prof],'gold',.05,5,.6)
             top=d+2.0
-            for i in range(6):
-                a=i*tau/6+.35
-                with onwall(LR+.3,a,d+.62,-.45): window(.3,.45,'gold','warm',.06,.14,point=0,sill=False,bars=False)
             lathe([(top-.15,.36,.4),(top,.4,.7),(top+.1,.2,.6),(top+.22,.14,.5),(top+.34,.32,.75),(top+.6,.36,.9),(top+.84,.2,.95),(top+.9,.05,.8),(top+2.1,.03,.8)],'gold',14)
             yv=top+1.45; tube([(-.55,yv,0),(.55,yv,0)],'gold',.028,5,.7)
             f=[(-.62,.0),(-.3,.2),(.1,.24),(.42,.1),(.72,.27),(.62,.0),(.72,-.27),(.42,-.1),(.1,-.2),(-.3,-.17)]; fv=np.array([(a,yv+.42+b,.03) for a,b in f]); FI=[(0,8,1) if 0 else (0,9,1),(1,9,2),(9,8,2),(8,7,2),(7,3,2),(7,5,3),(3,5,4),(7,6,5)]

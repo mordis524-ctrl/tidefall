@@ -20,6 +20,7 @@ import { paintSky, makeSky, makeStars, makeMoon, makeClouds } from './sky.js';
 import { makeSea } from './sea.js';
 import { makeMeadow } from './meadow.js';
 import { makeBeam } from './beam.js';
+import { makeSmoke } from './smoke.js';
 const screen = h => new THREE.Color(h).convertLinearToSRGB();
 
 export function buildNight(renderer) {
@@ -88,12 +89,14 @@ function compose(renderer, parts) {
   scene.add(makeWaterfall({ x: fx, z: fz, top: fy, width: 2.6, out: [ox, 0, oz], drop: fy, colors: L.fall }));
   { const f = makeFallFoot(foot[0], foot[1], 3.6); f.position.y = .06; scene.add(f); } scene.add(makeMist(foot[0] + ox, foot[1] + oz, 22, 2.8));
 
+  scene.add(makeSmoke(P.chimney));
+
   // ---------- small life
   scene.add(makePetals(L.petals.n, [[-30, 0, -26], [62, 22, 56]], L.petals));
-  const T = P.trees, spot = { right: [T[0][0] - 5, T[0][1], T[0][2]], left: [T[1][0] + 5, T[1][1], T[1][2]], castle: [9.8, 13, -52] };
+  const T = P.trees, spot = { right: [T[0][0] - 5, T[0][1], T[0][2]], left: [T[1][0] + 5, T[1][1], T[1][2]], castle: [12, 13, -52] };
   scene.add(makeMotes(L.flies.map(m => ({ ...m, c: spot[m.at] }))));
   const B = L.butterfly, fly = makeButterfly({ size: B.size, glow: B.glow }), trail = makeSparkTrail(B.trailN, B.trail); scene.add(fly.root, trail.points);
-  const flyAt = q => { const a = q * .3; return [9.4 + Math.sin(a) * 1.7, 4.5 + Math.sin(a * 2.3) * .35 + Math.sin(q * 3.1) * .06, 18.6 + Math.sin(a * 2) * 1.1]; };
+  const flyAt = q => { const a = q * .3; return [6.3 + Math.sin(a) * 1.5, 4.0 + Math.sin(a * 2.3) * .35 + Math.sin(q * 3.1) * .06, 18.6 + Math.sin(a * 2) * 1.1]; };
 
   // ---------- glow (the buffers are flagged like the screen, so each material keeps its own colors: see titleScene.js)
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));

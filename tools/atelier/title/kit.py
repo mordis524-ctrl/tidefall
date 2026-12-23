@@ -256,19 +256,22 @@ def ico(sub):
         F=G
     return np.array(V),np.array(F)
 _I={}
-def rock(c,d,seed,sub=3,pal='cliff',v=.48,planes=15,soft=26,yaw=0,flat=1):
-    """A chunky carved stone: a ball cut by random planes with softened, lighter edges. d = half sizes."""
+def rock(c,d,seed,sub=3,pal='cliff',v=.48,planes=20,soft=30,yaw=0,flat=1):
+    """A chunky carved stone: a ball cut by random planes, with worn light edges and thin ledges. d = half sizes."""
     if sub not in _I:_I[sub]=ico(sub)
-    D,F=_I[sub]; rng=np.random.default_rng(seed); N=rng.normal(size=(planes,3)); N[:,1]*=.62*flat; N/=np.linalg.norm(N,axis=1)[:,None]
-    N=np.vstack([N,[[0,1,0],[0,-1,0]]]); H=np.r_[.72+.26*rng.random(planes),.86,.9]
-    q=(D@N.T)/H; e=np.exp(soft*(q-q.max(1)[:,None])); R=1/(q.max(1)+np.log(e.sum(1))/soft); srt=np.sort(q,1); edge=np.exp(-((srt[:,-1]-srt[:,-2])*16)**2)
-    which=q.argmax(1); tone=(rng.random(len(H))-.5)*.2
+    D,F=_I[sub]; rng=np.random.default_rng(seed); N=rng.normal(size=(planes,3)); N[:,1]*=.55*flat; N/=np.linalg.norm(N,axis=1)[:,None]
+    N=np.vstack([N,[[0,1,0],[0,-1,0]]]); H=np.r_[.66+.3*rng.random(planes),.84,.9]
+    q=(D@N.T)/H; e=np.exp(soft*(q-q.max(1)[:,None])); R=1/(q.max(1)+np.log(e.sum(1))/soft); srt=np.sort(q,1); edge=np.exp(-((srt[:,-1]-srt[:,-2])*13)**2)
+    which=q.argmax(1); tone=(rng.random(len(H))-.5)*.26
     P=D*R[:,None]; M=mat(*c,yaw=yaw)[:3]; V=(P*np.array(d))@M[:,:3].T+M[:,3]
-    n=noise(V*1.1+seed)*.5+noise(V*np.array([2.6,5.5,2.6])+3)*.5     # strata: flat strokes across the stone
-    val=v+tone[which]+.13*edge*(.4+D[:,1])+.09*P[:,1]+.26*(n-.5)
+    if sub>2:   # ledges: the stone steps in and out in uneven layers
+        lay=V[:,1]*1.55+1.3*fbm(V*.35+seed,2); st=lay-np.floor(lay); step=np.where(st<.8,st/.8,(1-st)/.2); k=(1+.055*(step-.5)*np.clip(1-abs(D[:,1])*1.2,0,1))[:,None]
+        ax=np.array([1,0,1.]); V=np.where(ax>0,(V-M[:,3])*k+M[:,3],V)
+    else: step=.5
+    n=noise(V*np.array([1.5,1.9,1.5])+seed)*.5+noise(V*np.array([3.1,6.5,3.1])+3)*.5     # flat strokes across the stone
+    wy=stack[-1][1,3]+V[:,1]*np.linalg.norm(stack[-1][:3,1])
+    val=v+tone[which]+.19*edge*(.35+D[:,1])+.10*P[:,1]+.40*(n-.5)+.10*(step-.5)-.24*np.exp(-np.maximum(wy,0)/.55)   # wet and dark at the waterline
     add(V,F,val,pal,True)
-
-
 def boulders(outline,y0,y1,count,seed,size=(2,3),sub=3,lean=.12,inset=.6,arc=None,v=.48,pal='cliff'):
     """Stand rocks along an outline fn(angle)->(x,z). They overlap into one broken cliff face."""
     rng=np.random.default_rng(seed)
