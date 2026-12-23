@@ -90,6 +90,9 @@ export const AT={
   gorgeView:[101,-2],   // where people sit under the third arch
   larchFoot:[94.6,-20],   // his foot. Beside the aqueduct, on the ground
   candleShop:[-45,37],   // the candle maker’s shutters, across from Edda’s door
+  marketClock:[-3,57],   // the foot of the market clock, by the fountain
+  barrelCorner:[12.5,56.5],   // an old man with a lemon
+  behindButtons:[-31.5,57],   // an old lady, about to be surprised
   moorHut:[36,-122],      // Ida Tobb and a bucket
   moorWindow:[42.5,-122.6], // the window with the eye in it
 };

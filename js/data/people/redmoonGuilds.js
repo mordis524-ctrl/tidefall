@@ -114,5 +114,17 @@ export const GUILDFOLK=[
       {id:'larch.meeting',once:true,weight:2,when:pick('redmoon.dues','meeting'),text:'I seconded a motion! I don’t know what it was! I just said “seconded,” and they wrote it DOWN!'},
       {id:'larch.told',once:true,weight:2,when:pick('redmoon.dues','told'),text:'They’ve painted a little door on my foot. It doesn’t open. It’s so that I’ve got one.'},
       {id:'larch.secret',once:true,weight:2,when:pick('redmoon.dues','secret'),text:'Shhh. She’s doing her crossword. She’s stuck on seven down. It’s “bridge.” I can’t TELL her.'},
-      {id:'larch.a',text:'…'}]}
+      {id:'larch.a',text:'…'}]},
+  {id:'barnaby',name:'Barnaby Gill',job:'Only passing',at:AT.barrelCorner,face:-0.6,when:{any:[{quest:['redmoon.twelveMinutes','on']},{quest:['redmoon.twelveMinutes','done']}]},look:{model:'heroM',hair:'#e6e2da',dye:{main:'moss',trim:'bark',metal:'slate'},scale:1.12,prop:'lemon'},
+    voice:{pitch:140,sway:0.14,pace:6.4,size:1.06,breath:0.24,buzz:'round',bounce:0.08},lines:[
+      {id:'barnaby.told',once:true,weight:2,when:pick('redmoon.twelve','told'),text:'She’s asked me what I’d like instead of a lemon. I said, a pear. I’ve been wanting to tell somebody that since I was forty-four.'},
+      {id:'barnaby.hand',once:true,weight:2,when:pick('redmoon.twelve','hand'),text:'I go by the red one. So does she. Don’t tell her that I know. …Do you think that she knows?'},
+      {id:'barnaby.slow',once:true,weight:2,when:pick('redmoon.twelve','slow'),text:'That clock’s slow again. Isn’t that a stroke of luck?'},
+      {id:'barnaby.a',text:'Evening! Only passing.'}]},
+  {id:'rosalind',name:'Rosalind Quade',job:'Only passing',at:AT.behindButtons,face:0.6,spots:[{when:pick('redmoon.twelve','told'),at:by(AT.barrelCorner,1.2,.2),face:-.6}],when:{any:[{quest:['redmoon.twelveMinutes','on']},{quest:['redmoon.twelveMinutes','done']}]},look:{model:'heroF',hair:'#d8d2c8',dye:{main:'royal',trim:'snow',metal:'moonsilver'},scale:1.1,prop:'hat'},
+    voice:{pitch:206,sway:0.16,pace:6.8,size:1.02,breath:0.14,buzz:'reed',bounce:0.1},lines:[
+      {id:'rosalind.told',once:true,weight:2,when:pick('redmoon.twelve','told'),text:'I showed him the place behind the buttons. He brought me a chair for it. We both fit, if I take off my hat.'},
+      {id:'rosalind.hand',once:true,weight:2,when:pick('redmoon.twelve','hand'),text:'I still wait back here. It isn’t the same if you just arrive.'},
+      {id:'rosalind.slow',once:true,weight:2,when:pick('redmoon.twelve','slow'),text:'Shh. It’s eleven minutes past. Go away, dear, you’ll spoil it.'},
+      {id:'rosalind.a',text:'I’m only looking at the buttons.'}]}
 ];
