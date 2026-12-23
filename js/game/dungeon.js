@@ -14,6 +14,7 @@ import { pickRun } from '../runs/runPicker.js';
 import { createRunDirector } from '../runs/runDirector.js';
 import { createRunLooks } from '../runs/runLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import * as game from './index.js';   // DUNGEON MAPS: handed to js/runs/mapGame.js
 import { BOSS_TEST, G, bossScene, LAB, PARAMS, TIER, banner, bossType, burst, dropGold, dropPotion, elites, enemies, killEnemy, 
   makeEnemy, player, rares, ringFx, safeSpot, spawnBoss, st, toast } from './index.js';
 
@@ -21,8 +22,8 @@ import { BOSS_TEST, G, bossScene, LAB, PARAMS, TIER, banner, bossType, burst, dr
 // rules, main.js only lends it these hooks. ?wave=N, ?boss, ?bossTest and the Lab keep the old waves. ?room=3 starts in room 3, ?room=boss at the boss.
 // SHUFFLE (Dec 21): the rooms come from the run's pool, picked by the zone's seed (js/runs/runPicker.js; the zone file used the same
 // seed for its floors). ?seed=123 replays a layout; a zone saved from the builder before shuffling has no seed and plays the classic run.
-const RUN_DEF=!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]?pickRun(RUNS[ZONE.run],ZONE.runSeed??null):null;
-export const START_ROOM=(()=>{const v=PARAMS.get('room');if(!RUN_DEF||!v)return 0;return v==='boss'?RUN_DEF.rooms.length-1:Math.max(0,(parseInt(v)||1)-1);})();
+const RUN_DEF=!ZONE.map&&!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]?pickRun(RUNS[ZONE.run],ZONE.runSeed??null):null;
+export const START_ROOM=(()=>{const v=PARAMS.get('room');if(ZONE.map)return ZONE.startRoom(v);if(!RUN_DEF||!v)return 0;return v==='boss'?RUN_DEF.rooms.length-1:Math.max(0,(parseInt(v)||1)-1);})();
 // SCALING: treasure-room gold follows the run's enemy level and tier (the last mob killed; no kill yet = the level a mob would spawn at)
 export function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,foe=G.runFoe||{level:enemyLevel(st.lvl,ZONE.id),tier:TIER()},total=chestGold(R(g0,g1),foe.level,foe.tier,G.wave);   // SCALING: was x(1 + room x 10%) only
   for(let i=0;i<n;i++){const a=i/n*6.283,d=R(.5,1.7);dropGold(x+Math.cos(a)*d,z+Math.sin(a)*d,Math.max(1,Math.round(total/n)));}
@@ -30,9 +31,9 @@ export function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,f
   if(G.hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
   G.saveSoon=true;}
 // ELITE ROOM: an enemy spawned in a run's elite room is a little softer than the same enemy elsewhere (numbers in js/data/runs.js).
-function soften(e){const m=ELITE_ROOM[e.elite||e.rare?'elite':'normal'];
+export function soften(e){const m=ELITE_ROOM[e.elite||e.rare?'elite':'normal'];
   e.max=e.hp=Math.max(1,Math.round(e.max*m.hp));e.def.dmg=Math.max(1,Math.round(e.def.dmg*m.dmg));if(e.def.specialScale)e.def.specialScale*=m.dmg;}
-export const dungeon=RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
+export const dungeon=ZONE.map?ZONE.playMap(game):RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
   const d=createRunDirector({run:RUN_DEF,layout,arena:ARENA,/* LEVEL WALLS: the same arena as the walk fence (js/world.js) */colliders:circles,rng,looks,hooks:{
     heroPos:()=>player.position,
     teleport:(x,z,yaw)=>{const ox=camera.position.x-player.position.x,oz=camera.position.z-player.position.z;if(coop.on)[x,z]=coop.place(x,z,yaw);player.position.set(x,groundY(x,z),z);player.rotation.set(0,yaw,0);camera.position.x=x+ox;camera.position.z=z+oz;G.moving=false;st.target=null;},

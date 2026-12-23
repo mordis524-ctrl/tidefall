@@ -1,0 +1,71 @@
+// Ties a dungeon map to the game. js/game/dungeon.js calls ZONE.playMap(game) when the zone is a map (`&map=new`); nobody downloads this
+// file otherwise. `game` = everything js/game/index.js exports. Rules: js/runs/mapDirector.js.
+import * as T from 'three';
+import { $, camera, rng, scene } from '../core.js';
+import { sfx } from '../audio.js';
+import { ZONE, circles, groundY } from '../world.js';
+import { coop } from '../coop/state.js';
+import { giveBody } from '../enemyPool.js';
+import { unlockDye } from '../looks/heroLooks.js';
+import { DYES } from '../data/dyes.js';
+import { BOSS_KITS } from '../data/bossKits.js';
+import { RETRY } from '../data/bossEntrances.js';
+import { createMapDirector } from './mapDirector.js';
+import { createMapLooks } from './mapLooks.js';
+import { createKeepLooks } from './keepLooks.js';
+import { keepRules } from './keepRooms.js';
+
+// What a hero opened for good: hero.dungeonMaps = { <map id>: { v: 1, open: [way ids], secrets: [names] } }. Only made when a map is played.
+export function mapBook(hero, id) { const all = hero.dungeonMaps ??= {}, b = all[id] ??= { v: 1, open: [], secrets: [] }; return b; }
+
+export function playMap(game) {
+  const { map, layout, runSeed: seed } = ZONE;
+  const { G, st, player, enemies } = game, P = new URLSearchParams(location.search), hyp = Math.hypot, book = () => map.test ? { open: [], secrets: [] } : mapBook(G.hero, map.id);
+  ZONE.size = 400;   // the portal home may open anywhere on the map (js/travel.js keeps it inside the zone's size)
+  const looks = createMapLooks({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, sfx, gateLook: map.gates, sea: map.tide });
+  const splashCol = new T.Color(.5, 1.6, 1.7), first = { boss: ZONE.boss, spawn: ZONE.bossSpawn, end: ZONE.lastSpawn, gone: false }, realDoor = game.bossScene.on, visit2 = P.get('visit') === '2';
+  const say = t => { game.toast(t); if (coop.on) coop.tell('room', 'say', t); };
+  // a point both can walk to near (x, z), off every solid thing
+  const hooks = {
+    follows: () => !!coop.guest, busy: () => st.dead || game.bossScene.active, heroPos: () => player.position, time: () => G.t,
+    party: () => coop.on ? coop.heroes() : st.dead ? [] : [{ x: player.position.x, z: player.position.z, me: true }],
+    hold: () => coop.on && coop.hold(), waiting: (...a) => { if (coop.on) coop.waiting(...a); }, tell: (...a) => { if (coop.host) coop.tell('room', ...a); }, say,
+    kept: () => [...new Set([...book().open, ...(visit2 ? map.paths.filter(p => p.keep).map(p => p.id) : [])])], keep(id) { const b = book(); if (!b.open.includes(id)) { b.open.push(id); G.saveSoon = true; } },
+    secret(id) { const b = book(); if (!b.secrets.includes(id)) { b.secrets.push(id); G.saveSoon = true; } },
+    banner: (t, c, d) => game.banner(t, c, d), toast: t => game.toast(t), sfx: (n, o) => sfx(n, o), hud: t => { $('wave').textContent = t; }, setWave: n => { G.wave = n; },
+    make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1]; if (o.elite) game.elites.makeElite(e, { quiet: !o.rare }); else if (o.rare && !game.rares.maybe(e)) game.elites.maybe(e); if (o.softer) game.soften(e); return e; },
+    remove(e) { game.clearAim(e); game.poof(e.g.position.x, e.g.position.z, .6); e.dead = .001; e.left = true; },
+    clearAim: e => game.clearAim(e), updAim: e => game.updAim(e), fire: e => game.fireArrow(e), aim: (e, h) => game.startAim(e, h), mayStart: e => game.mayStart(e),
+    splash(x, z) { game.burst(x, groundY(x, z) + .4, z, splashCol, 9); }, foes: () => enemies, damage: (e, d) => game.damageEnemy(e, d, null, 0, 0, true),
+    spawnBoss(r) { if (G.boss || coop.guest) return; if (r.def.last) startLast(r); else game.spawnBoss(); },
+    nextBoss(last) { if (last !== first.gone) { first.gone = last; ZONE.boss = last ? map.last.boss : first.boss; ZONE.bossSpawn = last ? first.end : first.spawn; } },
+    door: realDoor ? { near: h => game.bossScene.near(h), outside: () => game.bossScene.outside(), yaw: () => game.bossScene.yaw(), ready: on => game.bossScene.ready(on), hide: () => game.bossScene.hide(), open: f => game.bossScene.openDoor(f) } : null,
+    coin(v) { G.run.coin = v; },   // a coin lies in the stone hand: the one behind the great door will know
+    treasure: (r, x, z) => game.runTreasure(r.def.loot || {}, x, z),
+    teleport(x, z, yaw) { const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); if (hyp(ox, oz) > 24) camera.position.copy(game.gameCam().pos); else { camera.position.x = x + ox; camera.position.z = z + oz; } G.moving = false; st.target = null; },
+    gold: () => st.gold, pay(n) { st.gold = Math.max(0, st.gold - n); $('gold').textContent = st.gold + ' gold'; G.saveSoon = true; }, pile(x, z) { for (let i = 0; i < 4; i++) game.dropGold(x + (i % 2 - .5) * .6, z + (i > 1 ? .4 : -.4), 5); },
+    potions(x, z) { game.runTreasure({ gold: [30, 50], coins: 6, potions: 2 }, x, z); },
+    dye(id, text) { const fresh = G.hero && unlockDye(G.hero, id); game.toast(fresh ? `${text} New dye: ${DYES[id].name}` : text); sfx('rareDrop'); G.saveSoon = true; },
+    // the Captain's treasure waits in the room before the last door. It was already won when he fell (js/treasure.js)
+    bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
+    home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
+    flooded: () => { const b = G.boss; return !!b && !b.dead && b.type === 'captain' && game.BRAINS.captain.props.inFlood(player.position.x, player.position.z); }, slow: () => BOSS_KITS.captain.flood.playerSpeed,
+  };
+  // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)
+  function startLast() { hooks.nextBoss(true); game.spawnBoss(); }
+  const keep = map.rules === 'keep' ? createKeepLooks({ scene, layout, groundY, burst: game.burst, realDoor }) : null;
+  const d = createMapDirector({ map, layout, hooks, looks, colliders: circles, rng, seed, makeRules: keep ? D => keepRules(D, keep, seed) : null });
+  // js/game/start.js calls looks.update on both browsers, every frame, also while a hero is down
+  d.looks = { update(dt, t) { d.frame(dt, t); looks.at(player.position.x, player.position.z); } };
+  if (realDoor) { game.bossScene.door?.show(true); game.bossScene.door?.ready(false); }
+  // the Captain fell, but the dungeon goes on (js/game/bossFight.js). His banner and the treasure wait
+  d.miniDown = e => { if (!d.mini()) return false; G.bossBeaten = false; game.banner(e.def.name + ' falls', 'victory', 3); return true; };
+  // solo: you fell. A moment later you stand at the door of the room again
+  d.fell = () => {
+    if (coop.on) return; const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = map.say.fell; setTimeout(() => game.backToDoor(), RETRY.seconds * 1000);
+  };
+  // the camera leans toward something worth seeing while you stand on a look-out stone
+  const lean = [0, 0]; d.leanCamera = (pos, dt) => { const to = d.look?.(player.position) || [0, 0], k = 1 - Math.exp(-dt * 1.6); lean[0] += (to[0] - lean[0]) * k; lean[1] += (to[1] - lean[1]) * k; pos.x += lean[0]; pos.z += lean[1]; };
+  globalThis.tfRun = { info: d.info, layout, player, enemies, map, director: d, start: (i, o) => d.start(i, o), go: (x, z) => { player.position.set(x, groundY(x, z), z); }, teleport: hooks.teleport, killAll: () => { for (const e of enemies) if (!e.dead && !e.def?.boss) game.killEnemy(e); } };
+  return d;
+}

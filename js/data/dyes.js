@@ -26,6 +26,7 @@ export const DYES = {
   moonsilver: { name: 'Moonsilver', hex: '#c8d6ec', tier: 'rare', finish: 'metallic' },
   sunGold:    { name: 'Sun Gold',   hex: '#e0a530', tier: 'rare', finish: 'metallic' },
   auroraTide: { name: 'Aurora Tide', hex: '#2fb6a0', hex2: '#7a4fe0', tier: 'rare', finish: 'shift' },
+  tollTeal:   { name: 'Toll Teal',  hex: '#18a79c', hex2: '#e0b45a', tier: 'rare', finish: 'shift' },   // only in the Drowned Keep's Drying Room (DUNGEON MAPS)
   emberGlow:  { name: 'Emberglow',  hex: '#e0561e', tier: 'rare', finish: 'glow' },
 };
 

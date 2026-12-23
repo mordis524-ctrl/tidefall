@@ -53,7 +53,7 @@ function hear(m) {
   heard = now();
   if (m.k === 'e') for (const e of m.e) { if (coop.guest && !NOW.has(e[0]) && coop.live) play.event(m.t, e, heard); else if (coop.host && LATER.has(e[0])) play.event(m.t, e, heard); else act(e); }
   else if (m.k === 's') { if (coop.friend || coop.guest) play.picture(m.t, m.n, { h: m.h, f: new Map((m.f || []).map(r => [r[0], r])), ack: m.ack }, heard); if (coop.friend) latest(m.h); }
-  else if (m.k === 'hello') { if (coop.host) coop.link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong }); }   // the friend refreshed the page and is in the lobby again
+  else if (m.k === 'hello') { if (coop.host) coop.link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong, map: PARAMS.get('map') || undefined }); }   // the friend refreshed the page and is in the lobby again
   else if (m.k === 'ping') coop.link.quick({ k: 'pong', t: m.t }); else if (m.k === 'pong') { const p = (heard - m.t) * 1000; ping = ping == null ? p : ping + (p - ping) * .3; }
 }
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
@@ -211,6 +211,7 @@ function go() {
   if (!again1) { coop.live = true; coop.tell('go', { me: me(), room: 0, fresh: true }); again(0); return; }
   const I = rooms.info(), p = player.position;
   coop.tell('go', { me: me(), room: I.cur, cleared: I.state[I.cur] === 'cleared' && !G.bossBeaten, won: G.bossBeaten, at: [r2(p.x), r2(p.z)] });
+  dungeon.tellAll?.();   // DUNGEON MAPS: what is open, solved and flooded
   tellAgain(); announceAll(); if (G.boss?.phase > 1) coop.tell('boss', 'phase', G.boss.phase);
   panel.say(coop.friend.name + ' is back.');
 }
