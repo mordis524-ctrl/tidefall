@@ -39,5 +39,15 @@ export const MORE=[
     voice:{pitch:150,sway:.26,pace:7.8,size:1.08,breath:.14,buzz:'round',bounce:.12},lines:[
       {id:'merry.went',once:true,weight:2,when:end('redmoon.absent','went'),text:'I bet on rain, and it didn’t rain! I bet on heads, and it was tails! I had NO idea! How do you people stand it? It’s marvelous!'},
       {id:'merry.luck',once:true,weight:2,when:{...end('redmoon.absent'),not:pick('redmoon.merry','went')},text:'I rolled a twelve just now, and I thanked her for it, out loud. A gull looked at me. I don’t care. You should always say thank you.'},
-      {id:'merry.a',text:'Three to one you walk away. Two to one you come back.'}]}
+      {id:'merry.a',text:'Three to one you walk away. Two to one you come back.'}]},
+  // ---- the Ninth Count ----
+  {id:'constance',name:'Big Constance',job:'The Ninth Count. Also cooks',at:AT.countHouse,face:.2,look:{model:'heroWarrior',hair:'#8a5a3a',dye:{main:'ember',trim:'snow',metal:'bark'},scale:1.42,prop:'ladle'},
+    voice:{pitch:138,sway:.2,pace:6.2,size:1.34,breath:.14,buzz:'round',bounce:.1},lines:[
+      {id:'constance.hand',once:true,weight:2,when:pick('redmoon.nine','hand'),text:'The boy from the second row held his hand up at supper yesterday. He only wanted the salt. Eleven people passed it.'},
+      {id:'constance.soup',once:true,weight:2,when:pick('redmoon.nine','soup'),text:'They all do it now. Everyone who gets knocked down asks about the soup. I’ve had to start making it better.'},
+      {id:'constance.stay',once:true,weight:2,when:pick('redmoon.nine','stay'),text:'I lay down in there again last night, after everyone went home. I should fix the eyebrows. …No. I don’t think I will.'},
+      {id:'constance.up',once:true,weight:2,when:pick('redmoon.nine','up'),text:'That boot you pulled yourself up on was mine. I’m not saying anything. I’m saying I stood still.'},
+      {id:'constance.won',once:true,weight:2,when:pick('redmoon.nine','won'),text:'People keep asking me what it was like. I tell them the truth. It was lovely. I could see the whole ceiling.'},
+      {id:'constance.b',when:{member:'fighters'},text:'You’ve got the bad chair. Lean left. Your other left.'},
+      {id:'constance.a',text:'Onions. They don’t chop themselves. I’ve asked them to.'}]}
 ];

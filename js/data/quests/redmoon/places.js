@@ -44,4 +44,7 @@ export const AT={
   lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
   classStep:[-15.4,16],   // the step outside it
   dicePier:[-35,103.5],   // Merry's barrel, on the fish pier
+  // the Ninth Count
+  countHouse:[-30,-16.6], // the door of the Count House
+  countRing:[-34,-14.4],  // until the hall is built, the ring is out front
 };
