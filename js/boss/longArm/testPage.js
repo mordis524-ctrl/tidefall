@@ -2,6 +2,7 @@
 import { PRESETS } from '../../zoneStore.js';
 const R = 46, ring = Array.from({ length: 40 }, (_, i) => [Math.cos(i / 40 * 6.283) * R, Math.sin(i / 40 * 6.283) * R].map(v => +v.toFixed(2)));
 PRESETS.longArmField = { id: 'longArmField', look: 'bellwake', name: 'A field at night', kind: 'combat', size: R, shape: 'cave', playerStart: [0, 7.5], bossSpawn: [0, 0], enemySpawns: [[0, -40]], walk: ring, pieces: [] };
+await (await import("../../lock.js")).door();   // LOCK
 const { BOSS_BARS } = await import('../../data/bossBars.js'), { LONG_ARM_BAR } = await import('../../data/bossBarLongArm.js'); BOSS_BARS.longArm = LONG_ARM_BAR;
 await import('../../world.js'); await import('../../game/start.js');
 const T = await import('three'), game = await import('../../game/index.js'), core = await import('../../core.js'), world = await import('../../world.js'), { bareFoe } = await import('../giantKit.js'), { LONG_ARM } = await import('../../data/longArm.js');
