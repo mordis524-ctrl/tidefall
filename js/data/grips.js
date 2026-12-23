@@ -20,6 +20,7 @@
 //   shield      shield strap on the left forearm: along = elbow (0) to wrist (1), out = push in forearm
 //               lengths [x, y, z], rot = turn of the shield face in degrees
 
+const FINGER = [26, 26, 33], WRAP = { Thumb: [-4, 12, -5], Index: FINGER, Middle: FINGER, Ring: FINGER, Pinky: FINGER, thumbSpread: 20 };
 export const GRIP_DEFAULTS = {
   // The owner's grips, set in the Grip Editor (2026-12-18; updated 2026-12-19 for the Blue Tide Knight Warrior model).
   fist: {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26},
@@ -45,10 +46,11 @@ export const GRIP_DEFAULTS = {
   // The owner's Summoner staff grip (Grip Editor, 2026-12-20): every staff on the Summoner model and its forms.
   models: { heroSummoner: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },
     heroMage: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },   // same skeleton as the Summoner
-    // The owner's Dec 22 heroes: their clips point the fist, so a weapon only needs to sit in it.
-    heroRogue: { types: { dagger: { pos: [0.026, 0, -0.004], rot: [0, 0, 0], size: 1 } }, items: {} },
-    heroRanger: { types: { bow: { pos: [0.02, 0, 0], rot: [0, 180, 0], size: 1 } }, items: {} },
-    heroStarweaver: { types: { staff: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1 }, wand: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1 } }, items: {} },
+    // The owner's Dec 22 heroes: their clips point the fist, so a weapon only needs to sit in it. The hand is a little more open
+    // than the default, because the painted weapons have thick handles.
+    heroRogue: { types: { dagger: { pos: [0.045, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP } }, items: {} },
+    heroRanger: { types: { bow: { pos: [0.07, 0, -0.02], rot: [0, 180, 0], size: .88, fist: WRAP } }, items: {} },
+    heroStarweaver: { types: { staff: { pos: [0.052, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP }, wand: { pos: [0.045, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP } }, items: {} },
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },
     basaltBrute: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.15 } } } },
   cast: { seconds: .35, holdArm: [26, 0, 0], holdFore: [0, 0, 0], castArm: [49, 0, 0], castFore: [0, 0, 0] },

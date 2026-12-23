@@ -42,12 +42,12 @@ def main(hero):
         cloth = clean(cloth | (body & (ax < .1) & (y > .03) & (L < 30) & (C > 4) & (A > 3) & (B < 4)))
         main_, trim, metal = cloth * 1., clean(leather & ~cloth) * 1., silver * 1.
         face = (z > .035) & (ax < np.where(y < .42, .044, .034)) & (y < .434) & (y > .33); teal = (hue > 150) & (hue < 235) & (C > 9)
-        hd = top & ~skin & ~maroon & ((L < 34) | teal) & (~face | (z > .072) | teal) & ~((hue > 20) & (hue < 90) & (C > 9))
+        hd = top & ~skin & ~maroon & ((L < 34) | teal) & (~face | (z > .064) | teal) & ~((hue > 20) & (hue < 90) & (C > 9))
         eye = (np.abs(ax - .0205) < .017) & (np.abs(y - .412) < .013) & (z > .03); hd = ndimage.binary_closing(hd & ~eye, iterations=1) & ~eye
         t = soft(7, 17, C) * soft(140, 160, hue) * soft(240, 225, hue) * hd; hair = hd * (1 - t); tips = t
     elif hero == 'ranger':
         green = (hue > 105) & (hue < 185) & (C > 5); warm = (hue > 30) & (hue < 85) & (C > 7); body = (y < .335)
-        flesh = skin & ((ax > .115) & (L > 60) | (y > .30))
+        flesh = skin & ((ax > .115) & (L > 60) & ((x < 0) | (y < .22)) | (y > .30) & (ax < .06))
         pale = body & (L > 47) & (hue > 88) & (hue < 185) & (C < 24); leaf = (np.hypot(x, (y - .095) * .9) < .034) & (z > .083) & (hue > 60)
         cloth = body & green & ~pale; trousers = (y < .0) & (y > -.235) & (np.hypot(ax - .06, z) < .085) & (L < 27)
         leather = body & warm & ~flesh & ~trousers & ~leaf & (((y > .05) & (L > 14)) | (y < -.215)); metal = (pale | (leaf & (L > 35))) * 1.
@@ -58,7 +58,7 @@ def main(hero):
         gold &= body & ~boots; star = gold & (y < -.05) & (y > -.232) & (ndimage.uniform_filter(gold * 1., 23) < .45); robe = body & (y > -.265) & ~gold & ~skin & ~((hue > 25) & (hue < 60) & (C > 14) & (L > 40))
         glow = np.clip(soft(24, 36, L) + soft(300, 312, hue) * soft(14, 24, C), 0, 1) * soft(.0, -.07, y) * robe; inner = (np.hypot(ax - .062, z - .003) < .078) & (y < -.05) & (L < 12)
         robe &= ~inner; main_, trim, metal = robe * (1 - glow), glow * robe, gold * 1. ; metal[star] = 0; trim[star] = 1
-        face = (z > .04) & (ax < .05) & (y < .403) | (y < .405) & (ax < .062) & (z > -.005) & (L > 45); flesh = (L > 45) & (hue < 58) & (hue > 15) & (y < .43) | (L > 55) & (hue < 74) & (y < .418) & (z > .04) & (ax < .055)
+        face = (z > .04) & (ax < .05) & (y < .397) | (y < .405) & (ax < .062) & (z > -.005) & (L > 45); flesh = (L > 45) & (hue < 58) & (hue > 15) & (y < .43) | (L > 55) & (hue < 74) & (y < .418) & (z > .04) & (ax < .055)
         hd = ndimage.binary_closing((y > .33) & ~flesh & ~face & ((L < 45) | (hue > 58)), iterations=2) & ~face; hd &= ~((y < .345) & (L > 30))
         t = soft(-4, 7, ndimage.gaussian_filter(B, .8)); tips = hd * t; hair = hd * (1 - t)
     grow = lambda m: np.where(used, m, ndimage.maximum_filter(m, 7))
