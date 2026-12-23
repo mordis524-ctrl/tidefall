@@ -60,7 +60,7 @@ export function createPaths(H,{cell=1}={}){
     while(i<pts.length-1){let n=Math.min(pts.length-1,i+26);for(;n>i+1;n--){const r=reach(pts[i][0],pts[i][1],pts[i][2],pts[n][0],pts[n][1]);if(r>=0&&roomy(pts[i],pts[n]))break;}out.push(pts[n]);i=n;}
     return out.map(([x,z])=>[x,z]);
   }
-  const roomy=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=.5;d<l;d+=.5){const x=a[0]+(b[0]-a[0])*d/l,z=a[1]+(b[1]-a[1])*d/l;const br=H.bridgeAt(x,z);if(br?Math.abs(br.at(x,z).off)>br.w/2-.75&&Math.abs(br.at(x,z).off)<br.w/2+.6:H.clearAt(x,z)<.35)return false;}return true;};
+  const roomy=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=.5;d<l;d+=.5){const x=a[0]+(b[0]-a[0])*d/l,z=a[1]+(b[1]-a[1])*d/l;const br=H.bridgeAt(x,z);if(br?Math.abs(br.at(x,z).off)>br.w/2-.75&&Math.abs(br.at(x,z).off)<br.w/2+.6:H.clearAt(x,z)<(d<1||l-d<1?.35:.5))return false;}return true;};
 
   // ---- many askers, at most one search a frame ----
   const asks=new Map();
