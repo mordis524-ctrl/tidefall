@@ -51,6 +51,8 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided:** Look 1, Floating Glass Tide, for the health bar and the Bag. The big curve goes, on the hero's health bar and on the boss's. Claude's plan for that: nearly straight bars that keep the living water.
 - **Must be true of the build:** the samples show 9 weapons and the real Bag holds 20, so all 20 have to fit without crowding.
 - **Decided:** each major boss gets his own health bar look, tonight, right after the main health bar and Bag. Ice Giant: a slab of ice that cracks, with chunks breaking off. Forge Tyrant: glowing hot metal that cools to black iron. Drowned Captain: sea water in a brass ship's tube that drains out, with an anchor on the end. Same size, place and phase marks for all of them. World bosses and the rest share the normal Look 1 bar. Later bosses get theirs with their fights.
+- **Decided:** the title screen is a full rebuild at the game's new look, not a touch-up. Night sky, the castle, lighthouse and cliffs remade in Blender, everything matching the pink blossom tree, no box around the menu, the logo big in the sky.
+- **Decided:** Old Wendell is on the title screen: a tiny boat far out on the water, one warm lantern, his back to us, fishing and never catching anything. The blue butterfly stays on the far side of the screen from him. Never put a name or label on him.
 - **Decided:** the job is massive on purpose. It can run through the night and all of Dec 23, while the owner is at work, so it must never wait on him: a job that needs an answer is skipped and written down.
 
 **What is left, for the planning chat to put in order**
