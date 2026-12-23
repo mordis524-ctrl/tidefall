@@ -26,7 +26,7 @@ export function makeGround(ctx, { solids }) {
       sand+=vec3(.07,.06,.03)*smoothstep(.80,.95,d1.r);
       // the tide line: dark damp sand, a mirror film where a wave has just run back, a thin line of weed and froth it left
       float line=tide(q),cc=F.r+(mid-.5)*.8;
-      float wet=1.-smoothstep(line+.25,line+1.15+.5*mid,cc);float film=(1.-smoothstep(line-.1,line+.55,F.r))*step(-.2,F.r);
+      float wet=1.-smoothstep(line+.25,line+1.15+.5*mid,cc);float film=(1.-smoothstep(line-.1,line+.55,F.r))*smoothstep(-1.9,-.3,F.r);
       vec3 damp=ramp3(sWet*.86,sWet,mix(sWet,sMid,.5),clamp(s,0.,1.));sand=mix(sand,damp,wet*.86);sand=mix(sand,sFilm,film*(.16+.16*d2.b));
       float wrack=smoothstep(.16,.0,abs(cc-2.25-.35*sin(q.x*.5)-(d3.b-.5)*.8))*smoothstep(.50,.70,d3.g);sand=mix(sand,vec3(.72,.50,.44),wrack*.42);
       // turf

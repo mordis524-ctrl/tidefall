@@ -32,7 +32,7 @@ export const SHORE_KIT = {
     const free = (x, z) => { let d = 4; for (const [a, b, r] of all) d = Math.min(d, Math.hypot(x - a, z - b) - r * .92); for (const k of PLOTS) { const [a, b] = PLAN.plots[k].at, [w, h] = half(k), R = PLAN.plots[k].round; d = Math.min(d, R ? Math.hypot(x - a, z - b) - R : Math.hypot(Math.max(Math.abs(x - a) - w, 0), Math.max(Math.abs(z - b) - h, 0))); } const W = PLAN.wish; d = Math.min(d, Math.hypot(x - W.at[0], z - W.at[1]) - W.r - .15); if (Math.abs(x - PLAN.dock.x) < 1.6 && z > PLAN.dock.z0) d = -1; return d; };
     makeShells(ctx, { free: (x, z, r) => free(x, z) > r }); makeTurf(ctx, { free });
     const box = (x0, x1, z0, z1) => ({ box: [x0, x1, z0, z1] });
-    baked(ctx, 'rocks'); baked(ctx, 'light', { fade: box(7, 18, -28, -18.4) }); baked(ctx, 'porch', { fade: { box: [9.6, 15.2, -19, -14.2], whole: true } }); baked(ctx, 'ship', { fade: box(-25, -8, 2, 13.2) }); baked(ctx, 'plots');
+    baked(ctx, 'rocks'); baked(ctx, 'light', { fade: box(7, 18, -28, -18.4) }); baked(ctx, 'porch', { fade: { box: [9.6, 15.2, -19, -14.2], whole: true } }); baked(ctx, 'ship', { fade: box(-25, -8, 2, 13.2) }); baked(ctx, 'plots'); baked(ctx, 'garden');
     if (!buildings) baked(ctx, 'pegs', { fade: box(-20, 20, -22, 0) });
     for (const k of ['rocks', 'light', 'ship', 'pockets', 'cargo', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
     ctx.circles.push({ x: PLAN.wish.at[0], z: PLAN.wish.at[1], r: PLAN.wish.r + .25 });

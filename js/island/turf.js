@@ -44,9 +44,9 @@ export function makeTurf(ctx, { free, seed = 5 }) {
     const room = Math.min(free(x, z, 0), p - .06); if (room < .04) continue;
     const rim = Math.exp(-Math.pow((Math.min(l, room * 1.4) - .35) / .4, 2)), v = drift(x, z);
     // three moods: open lawn (nearly bare), longer grass, and beds where the flowers crowd together
-    const bed = Math.max(0, Math.min(1, (v + .25 * Math.sin(x * 2.3 + z) - .50) / .25)), calm = Math.max(0, Math.min(1, (.10 - v) / .35));
-    if (rnd() > (.10 + .46 * wave(x, z)) * (1 - .82 * calm) + .34 * bed + .40 * rim) continue;
-    const fl = rnd() < .62 * bed + .004, kind = fl ? 4 + (Math.floor((x + 40) / 6) * 3 + Math.floor((z + 40) / 6) * 5 + (rnd() < .22 ? 3 : 0)) % 8 : Math.floor(rnd() * 4);
+    const bed = Math.max(0, Math.min(1, (Math.sin(x * .36 + 1.1) * Math.sin(z * .41 + x * .13 + .4) + .16 * Math.sin(x * 1.9 + z * 1.3) - .50) / .14)), calm = Math.max(0, Math.min(1, (.10 - v) / .35));
+    if (rnd() > (.10 + .46 * wave(x, z)) * (1 - .82 * calm) + .55 * bed + .40 * rim) continue;
+    const fl = rnd() < .74 * bed + .003, kind = fl ? 4 + (Math.floor((x + 40) / 6) * 3 + Math.floor((z + 40) / 6) * 5 + (rnd() < .22 ? 3 : 0)) % 8 : Math.floor(rnd() * 4);
     let s = fl ? .52 + rnd() * .30 : .34 + rnd() * .30 + .20 * wave(x, z); s = Math.min(s, .30 + room * .9);
     spots.push([x, z, kind, s, rnd()]);
   }

@@ -37,7 +37,7 @@ export function makeSea(ctx, { solids }) {
       // a faint net of light over the shallow sand
       vec2 wob=vec2(n2-.5,n3-.5)*.10;float net=texture2D(water,q*.085+wob+vec2(now*.006,-now*.004)).g;c+=vec3(.12,.15,.11)*smoothstep(.25,.8,net)*smoothstep(4.4,1.2,dep)*smoothstep(.5,1.5,sd);
       // short glints lying along the ripples
-      float gl=texture2D(water,q*vec2(.075,.12)+vec2(now*.012,-now*.018)).b*smoothstep(.50,.66,n2*.6+n1*.4)*smoothstep(2.,4.5,sd);c+=wGlint*gl*.30*(1.-far*.7);
+      float gl=texture2D(water,q*vec2(.075,.12)+vec2(now*.012,-now*.018)).b*smoothstep(.50,.66,n2*.6+n1*.4)*smoothstep(2.,4.5,sd);c+=wGlint*gl*.21*(1.-far*.7);
       a=mix(.16,.95,smoothstep(.0,3.0,dep));a=max(a,far);
       // foam. One soft running edge, broken into lace behind it; a second, thinner thread of lace farther out; rings round stones and posts
       float t1=texture2D(water,q*.17+wob*.6+vec2(now*.010,0.)).g,t2=texture2D(water,q*.31-wob*.5-vec2(0.,now*.012)).g,lace=max(t1,t2*.7);

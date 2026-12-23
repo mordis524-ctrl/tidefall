@@ -9,7 +9,7 @@ from math import *
 SUN=(-.56,.62,.46)
 SAMPLES=int(sys.argv[2]) if len(sys.argv)>2 else 48; only=sys.argv[3].split(',') if len(sys.argv)>3 else None
 import rocks,light,ship,plots,isles,wendell
-MAKE={'rocks':rocks.build,'light':light.build,'porch':light.porch,'ship':ship.build,'plots':plots.build,'pegs':plots.pegs,'isles':isles.build,'wendell':wendell.build}
+MAKE={'rocks':rocks.build,'light':light.build,'porch':light.porch,'ship':ship.build,'plots':plots.build,'pegs':plots.pegs,'garden':plots.garden,'isles':isles.build,'wendell':wendell.build}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=SAMPLES; S.cycles.max_bounces=3; S.cycles.diffuse_bounces=2; S.cycles.sample_clamp_indirect=4
 S.render.bake.margin=0; S.render.bake.target='VERTEX_COLORS'; S.render.bake.use_clear=True; S.render.threads_mode='FIXED'; S.render.threads=2

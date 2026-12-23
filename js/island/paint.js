@@ -54,7 +54,7 @@ export function fader(whole = false) {
   const k = { value: 0 }, kept = new Map();
   const glsl = `uniform float fadeK;uniform vec4 islandHero;
     float fadeOf(vec3 w){ if(fadeK<.004)return 1.;
-      ${whole ? 'return 1.-.86*fadeK;' : `vec3 to=islandHero.xyz-cameraPosition;float L=length(to);to/=L;vec3 f=w-cameraPosition;float al=dot(f,to);float miss=length((f-to*al)*L/max(al,1.));
+      ${whole ? 'return 1.-.93*fadeK;' : `vec3 to=islandHero.xyz-cameraPosition;float L=length(to);to/=L;vec3 f=w-cameraPosition;float al=dot(f,to);float miss=length((f-to*al)*L/max(al,1.));
       float front=smoothstep(L-.35,L-1.1,al);return 1.-fadeK*front*.88*(1.-smoothstep(1.0,3.1,miss));`} }\n`;
   return { k, soften(m) {
     if (kept.has(m)) return kept.get(m); const c = m.clone(), before = m.onBeforeCompile, key = m.customProgramCacheKey(); kept.set(m, c); c.toneMapped = m.toneMapped; c.transparent = true; c.depthWrite = true; if (m.emissiveMap) c.emissiveMap = m.emissiveMap; if (m.gradientMap) c.gradientMap = m.gradientMap;

@@ -27,7 +27,7 @@ def cutter_floor():     # big pale slabs of every shape, one corner still open s
     x,z=P['stonecutter']['at']; w,d=P['stonecutter']['size']; r=np.random.default_rng(6); w2,d2=w/2-.34,d/2-.34
     pts=np.array([[(-w2+(i+.5+(r.random()-.5)*.6)*2*w2/6),(-d2+(j+.5+(r.random()-.5)*.6)*2*d2/5)] for i in range(6) for j in range(5)]); al=np.vstack([pts]+[pts*[sx,1]+[tx,0] for sx,tx in ((-1,-2*w2),(-1,2*w2))]+[pts*[1,-1]+[0,tz] for tz in (-2*d2,2*d2)]); V=Voronoi(al)
     with kit.at(x,0,z):
-        box((0,-.02,0),(2*w2,.10,2*d2),'drift',.62,.01)
+        g=np.array([[(a,.03+.02*sin(a*5+b*3),b) for a in np.linspace(-w2,w2,40)] for b in np.linspace(-d2,d2,34)]); grid(g,.60+.5*(fbm(g.reshape(-1,3)*3,3).reshape(34,40)-.5),'drift')
         for i in range(len(pts)):
             c=pts[i]
             if c[0]>w2-2.0 and c[1]>d2-1.7: continue
@@ -45,6 +45,8 @@ def pavilion_floor():   # a round floor in rings, rose and cream, with gold stud
             for i in range(n):
                 g=.018; a0,a1=i*tau/n+g/r1,(i+1)*tau/n-g/r1; vv=v+.16*(r.random()-.5); A=np.linspace(a0,a1,4); rows=[[(q*sin(a),y,q*cos(a)) for a in A] for q,y in ((r1-.01,.0),(r1-.01,top-.03),(r1-.05,top),(r0+.05,top),(r0+.01,top-.03))]; grid(np.array(rows),np.array([[vv-.3],[vv-.05],[vv+.12],[vv+.08],[vv-.1]]),pal,False,False)
         for i in range(10): a=(i+.5)*tau/10; ball((3.24*sin(a),.27,3.24*cos(a)),(.10,.07,.10),'gold',.75,9,5)
+def garden():
+    p=start('garden'); soil(); return p
 def soil():
     x,z=PLAN['wish']['at']; R=PLAN['wish']['r']; r=np.random.default_rng(4)
     with kit.at(x,0,z):
@@ -52,31 +54,31 @@ def soil():
         for i in range(n):
             a=(i+.5)*tau/n; s=.30+.11*r.random(); rock((R*sin(a),.06,R*cos(a)),(s*1.15,s*.85,s*.9),60+i,2,'crag' if i%3 else 'slab',.60,yaw=a)
         # freshly raked rows with loose clods on them
-        m=96; u=np.linspace(-R+.1,R-.1,m); X,Z=np.meshgrid(u,u); D=np.hypot(X,Z)/(R-.1); bend=.10*np.sin(Z*1.6)+.05*np.sin(Z*4.1+1); ro=np.sin((X+bend)*tau/.46); N=fbm(np.c_[X.ravel()*7,Z.ravel()*7,0*X.ravel()],3).reshape(m,m); Y=.05+.12*(1-D**2)+.055*ro+.07*(N-.5); Y=np.where(D>1,-.2,Y)
+        m=74; u=np.linspace(-R+.1,R-.1,m); X,Z=np.meshgrid(u,u); D=np.hypot(X,Z)/(R-.1); bend=.10*np.sin(Z*1.6)+.05*np.sin(Z*4.1+1); ro=np.sin((X+bend)*tau/.46); N=fbm(np.c_[X.ravel()*7,Z.ravel()*7,0*X.ravel()],3).reshape(m,m); Y=.05+.12*(1-D**2)+.055*ro+.07*(N-.5); Y=np.where(D>1,-.2,Y)
         I=np.arange(m*m).reshape(m,m); ok=(D<1.02); q=[]; 
         for i in range(m-1):
             for j in range(m-1):
                 if ok[i,j] and ok[i+1,j] and ok[i,j+1] and ok[i+1,j+1]: q+=[(I[i,j],I[i+1,j],I[i+1,j+1]),(I[i,j],I[i+1,j+1],I[i,j+1])]
         add(np.stack([X,Y,Z],-1).reshape(-1,3),q,(.44+.17*ro+.34*(N-.5)).ravel(),'soil',True)
-        for i in range(120): a=r.random()*tau; d=(R-.45)*r.random()**.5; s=.03+.05*r.random()**2; X_,Z_=d*sin(a),d*cos(a); rock((X_,.06+.12*(1-(d/R)**2)+.05*sin(X_*tau/.46),Z_),(s*1.3,s,s),400+i,1,'soil',.42+.25*r.random(),planes=8)
+        for i in range(120): a=r.random()*tau; d=(R-.45)*r.random()**.5; s=.03+.05*r.random()**2; X_,Z_=d*sin(a),d*cos(a); rock((X_,.06+.12*(1-(d/R)**2)+.05*sin(X_*tau/.46),Z_),(s*1.3,s,s),400+i,1,'soil',.42+.25*r.random(),planes=20)
         for i in range(40): a=i*tau/40+.1*r.random(); q=R-.42-.16*r.random(); leaves((q*sin(a),.10,q*cos(a)),.15+.05*r.random(),14,['ivy','ivy','blossom','gold','ivy','plaster'][i%6],70+i,.085,.6,(1,.8,1))
 def crate(x,y,z,s,a,v=.5):
     with kit.at(x,y,z,a,s):
         box((0,.5,0),(.94,.94,.94),'wood',v-.16,.02)
         for k in range(4):
             with kit.at(0,.5,0,k*pi/2):
-                for i in range(4): box((-.34+.227*i,0,.475),(.205,.84,.05),'wood',v+.10*sin(i*5+k*3),.015)
+                for i in range(3): box((-.245+.245*i,0,.485),(.225,.73,.05),'wood',v+.04+.10*sin(i*5+k*3),.02)   # boards end at the frame: a corner hidden under it would bake black
                 for q in (-.44,.44): box((q,0,.51),(.13,1.0,.07),'wood',v+.16,.02); box((0,q,.512),(.78,.12,.07),'wood',v+.14,.02)
                 for q in (-.44,.44):
                     for t in (-.44,.44): ball((q,t,.55),.028,'iron',.7,6,4)
-        for i in range(4): box((-.35+.235*i,.985,0),(.215,.05,.94),'wood',v+.20+.10*sin(i*4),.015)
+        for i in range(4): box((-.35+.235*i,.985,0),(.215,.05,.62),'wood',v+.20+.10*sin(i*4),.02)
         for q in (-.40,.40): box((0,1.02,q),(1.0,.05,.12),'wood',v+.26,.02)
 def barrel(x,y,z,s,v=.5,pal='teal'):
     with kit.at(x,y,z,v*7,s):
         A=np.arange(14)*tau/14
         for i,a in enumerate(A): rows=[[(q*sin(b),h,q*cos(b)) for b in (a-.21,a,a+.21)] for h,q in ((0,.36),(.25,.45),(.5,.48),(.75,.45),(1.0,.37))]; grid(np.array(rows),np.array([[.3],[.48],[.58],[.66],[.72]])+.10*sin(i*4.4),'wood',False,False)
         for h,q in ((.14,.425),(.36,.48),(.66,.478),(.88,.42)): lathe([(h-.035,q,.4),(h,q+.022,.75),(h+.035,q,.55)],pal,22)
-        disc(.94,.36,'wood',.62,16); box((0,.955,0),(.60,.03,.10),'wood',.8,.01)
+        lathe([(.93,.35,.42),(.935,.30,.60),(.94,.18,.68),(.94,.01,.72)],'wood',18)
 def coil(x,y,z,s,pal='trim'):
     for k in range(4): tube([(x+(s-.03*k)*cos(a),y+.05+.075*k,z+(s-.03*k)*sin(a)) for a in np.linspace(0,tau,20)],pal,.05,6,.6)
 def cargo():
@@ -86,7 +88,7 @@ def cargo():
     with kit.at(21.6,G(21.6,11.2)+.30,11.2,1.2,.62,pi/2): lathe([(-.5,.36,.45),(-.25,.45,.6),(0,.48,.7),(.25,.45,.6),(.5,.36,.45)],'wood',18); [lathe([(h-.03,.44,.4),(h,.475,.75),(h+.03,.44,.5)],'teal',18) for h in (-.3,.3)]; disc(.5,.36,'wood',.7,16); disc(-.5,.36,'wood',.5,16,False)
     S.append([21.6,11.2,.4,0])
 def build():
-    p=start('plots'); forge_floor(); cutter_floor(); pavilion_floor(); soil(); rocks.steps(); cargo(); return p
+    p=start('plots'); forge_floor(); cutter_floor(); pavilion_floor(); rocks.steps(); cargo(); return p
 def emblem(name):
     lathe([(-.05,.50,.35),(0,.54,.6),(.05,.50,.8)],'gold',26); disc(.052,.45,PAL[name],.42,26)
     if name=='forge':
@@ -119,7 +121,7 @@ def pegs():
         for a,b in ((-w2,-d2),(w2,-d2),(w2,d2),(-w2,d2),(0,-d2)): post(a,b)
         line((-w2,-d2),(0,-d2),PAL[n],1); line((0,-d2),(w2,-d2),PAL[n],2); line((w2,-d2),(w2,d2),PAL[n],3); line((-w2,-d2),(-w2,d2),PAL[n],4)
     with kit.at(x-w2+1.35,.1,z-d2+1.2):
-        for i in range(46): a=i*2.4; q=.95*(i/46)**.55; s=.13+.09*r.random(); rock((q*sin(a),.52*(1-(i/46)**.8)+.05,q*.8*cos(a)),(s*1.2,s,s),700+i,1,'ash',.30+.2*r.random(),planes=9)
+        for i in range(46): a=i*2.4; q=.95*(i/46)**.55; s=.13+.09*r.random(); rock((q*sin(a),.52*(1-(i/46)**.8)+.05,q*.8*cos(a)),(s*1.2,s,s),700+i,1,'ash',.30+.2*r.random(),planes=20)
         tube([(.75,.05,.55),(.35,.75,.0),(.18,1.05,-.2)],'wood',.045,6,.6); box((.86,.10,.68),(.34,.05,.40),'iron',.6,.02,.6,.3)
     solid(n,x-w2+1.35,z-d2+1.2,.9)
     with kit.at(x+w2-1.25,.12,z-d2+1.05,-.3):
