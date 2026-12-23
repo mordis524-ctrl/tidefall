@@ -45,6 +45,7 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
 export function eggsFromBoss(e){const got=rollEggs(G.hero,{kind:'boss',zone:ZONE.id,enemy:e.type});if(got.length)showBossEggs(G.hero.treasure,got);if(got.length)setTimeout(()=>{if(G.running&&!menuOpen())petUi.hatchEggs(got);else petUi.eggToast(got);},2000);}
 function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',zone:ZONE.id,enemy:e.soulOf||e.type});if(got.length){G.saveSoon=true;petUi.eggToast(got);}}
 export function killEnemy(e){
+  if(e.def?.boss&&!coop.guest&&dungeon?.spared?.(e))return;   // DUNGEON MAPS: the Ice Giant goes under the ice instead
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
   treeCombat.onKill(e);   // SKILLTREE: Second Wind

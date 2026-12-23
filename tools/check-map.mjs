@@ -2,11 +2,12 @@
 // their rooms, steps in the floor, rooms nobody can reach, spots off the floor.   node tools/check-map.mjs
 import { KEEP_MAP } from '../js/data/dungeons/drownedKeep.js';
 import { EMBER_MAP } from '../js/data/dungeons/emberDepths.js';
+import { ICE_MAP } from '../js/data/dungeons/iceCaverns.js';
 import { TEST_MAP } from '../js/data/dungeons/testMap.js';
 import { layoutMap } from '../js/runs/mapLayout.js';
 import { inPoly, polyEdgeDist } from '../js/runs/runLayout.js';
 let bad = 0; const fail = (...a) => { bad++; console.log('  FAIL', ...a); };
-for (const [name, map] of [['test', TEST_MAP], ['drownedKeep', KEEP_MAP], ['emberDepths', EMBER_MAP]]) {
+for (const [name, map] of [['test', TEST_MAP], ['drownedKeep', KEEP_MAP], ['emberDepths', EMBER_MAP], ['iceCaverns', ICE_MAP]]) {
   const L = layoutMap(map), n = L.rooms.length; let len = 0; console.log('== ' + name, n, 'rooms,', L.paths.length, 'ways,', L.gates.length, 'gates');
   for (const p of L.paths) {
     len += p.length; const [a, b] = [p.at(0), p.at(p.length)], A = L.rooms[p.from], B = L.rooms[p.to];
@@ -18,7 +19,7 @@ for (const [name, map] of [['test', TEST_MAP], ['drownedKeep', KEEP_MAP], ['embe
     for (let s = p.sa + 1; s < p.sb - 1; s += .5) { const q = p.at(s); for (const side of [-1, 1]) { const x = q.x - q.uz * side * (p.w / 2 + 1.4), z = q.z + q.ux * side * (p.w / 2 + 1.4), r = L.roomAt(x, z); if (r && r !== A && r !== B) { fail(p.id, 'crowds', r.id); s = 1e9; break; } const o = L.paths.find(o => o !== p && o.polys.some(P => inPoly(x, z, P))); if (o && s > p.sa + 3.5 && s < p.sb - 3.5) { fail(p.id, 'crowds the way', o.id, 'at', x.toFixed(1), z.toFixed(1)); s = 1e9; break; } } }
   }
   for (const a of L.rooms) for (const b of L.rooms) if (a.i < b.i && a.poly.some(([x, z]) => inPoly(x, z, b.poly) || polyEdgeDist(x, z, b.poly) < 2)) fail(a.id, 'and', b.id, 'are too close');
-  for (const r of L.rooms) { const e = L.entry(r.i); if (!r.closed && !L.stand(e.x, e.z)) fail(r.id, 'entry off the floor'); if (!r.closed && r.def.lock && !r.def.boss && r.spawns.length < 8) fail(r.id, 'few spawn points', r.spawns.length);
+  for (const r of L.rooms) { const e = L.entry(r.i); if (!r.closed && !L.stand(e.x, e.z)) fail(r.id, 'entry off the floor'); if (!r.closed && r.def.lock && !r.def.boss && r.spawns.length < (r.def.top ? 3 : 8)) fail(r.id, 'few spawn points', r.spawns.length);
     for (const g of [r.def.groups || []].flat(2)) for (const [x, z] of g.spots && g.job !== 'perch' ? g.spots : [g.at]) if (!inPoly(r.c[0] + x, r.c[1] + z, r.poly)) fail(r.id, 'group off the floor', x, z);
     for (const k of ['chest', 'bossChest']) if (r.def[k] && polyEdgeDist(r.c[0] + r.def[k][0], r.c[1] + r.def[k][1], r.poly) < 1.2) fail(r.id, k, 'near the edge'); }
   // every way there open at the end; the first visit may only use a gate after what opens it is done

@@ -11,4 +11,6 @@ export const AURAS = {
     blurb: 'Glowing runes circle your waist.' },
   frostBreath:{ name: 'Frost Breath', look: 'auraFrostBreath', starter: true, color: '#cfeeff',
     blurb: 'Cold mist and snow sparkles curl around your feet.' },
+  stillRing:  { name: 'Still Ring', look: 'auraStillRing', color: '#6fa8ff',
+    blurb: 'A cold ring lies around your feet. Somebody drew it for you.' },   // only in the Ice Caverns, for whoever can stand still (DUNGEON MAPS)
 };

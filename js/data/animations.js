@@ -325,7 +325,11 @@ ANIMATIONS.push(
     speed: .7, opacity: .9, ringRadius: .78, ringWidth: .035, ticks: 18, motes: 10 } },
   { id: 'auraFrostBreath', name: 'Aura: Frost Breath', draw: 'auraFrost', settings: {
     duration: 6, glow: 1, color: [.7, .88, 1.05], edge: [1, 1.25, 1.45], count: 14, size: .07, radius: .95, height: 1.9,
-    speed: .45, opacity: .3, puffs: 9, puffSize: .9, breathEvery: 3.2, breathHeight: 1.62 } }
+    speed: .45, opacity: .3, puffs: 9, puffSize: .9, breathEvery: 3.2, breathHeight: 1.62 } },
+  // DUNGEON MAPS: the same frost, lying flat and wide around the feet
+  { id: 'auraStillRing', name: 'Aura: Still Ring', draw: 'auraFrost', settings: {
+    duration: 6, glow: 1.1, color: [.35, .6, 1.1], edge: [.8, 1.15, 1.45], count: 22, size: .06, radius: 1.35, height: .45,
+    speed: .3, opacity: .42, puffs: 12, puffSize: .55, breathEvery: 9, breathHeight: .3 } }
 );
 
 // COMBO: the Gladiator's big third hit and the twinkle before it (js/fx/comboFx.js; colors and sizes in js/data/combos.js).

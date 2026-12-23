@@ -98,10 +98,23 @@ const GOALS = { ember({ secrets, later }, { s, d, by, m, R, done, active, c, che
   if (!done('tyrant')) return { x: 0, z: 3 }; if (!done('drop')) return c('drop'); if (!done('quench')) return { x: by.quench.c[0] + 3, z: by.quench.c[1] + 5 }; if (!s.flags['chest:quench']) return chest('quench');
   if (boss.waiting && !later) return { x: boss.spot.x, z: boss.spot.z + 1.4 }; if (secrets && !s.flags.dive) return R.pool;
   const g = R.door; return { x: g.x - g.ux * 2.4, z: g.z - g.uz * 2.4 };
+},
+// ---------- the Ice Caverns ----------
+ice({ secrets, later }, { s, d, by, me, R, done, active, c, chest, near, group, gate, boss }) {
+  if (s.flags.home) return null; const H = d.rules.hunt, wall = { x: R.hole.x - R.hole.ux * 1.4, z: R.hole.z - R.hole.uz * 1.4 };
+  if (!later) {
+    if (!done('mouth')) return c('mouth'); if (secrets && s.flags.knock && !s.flags.out && d.rules.clock() > 5.2) { const w = R.wall('den'); return { x: w.x, z: w.z + 2, force: true }; }
+    if (!done('knocking') || d.rules.clock() >= 0) return { x: by.knocking.c[0] + 4, z: by.knocking.c[1] + 6 }; if (secrets && s.open.denway && !s.flags.egg) return R.egg;
+    if (!done('wide')) return group('wide') || c('wide');
+  }
+  if (!s.open.tunnel) return done('kettle') ? gate('tunnel') : { x: by.kettle.c[0] + 3, z: by.kettle.c[1] + 4 };
+  if (!done('cuts')) { if (secrets && !s.open.cacheway && (s.flags.chase || 0) < 4) { if (H.on) return { ...wall, force: true }; if ((s.flags.chase || 0) < 3) { const q = by.narrow.hall.at(15); return q; } } if (secrets && s.open.cacheway && !s.flags['chest:cache']) return chest('cache'); return c('cuts'); }
+  if (secrets && !s.flags.still) return R.stand; if (!done('slope')) return c('slope'); if (!done('giant')) return { x: 0, z: 3 }; if (!done('stair')) return c('stair'); if (!done('rack')) return c('rack'); if (!s.flags['chest:rack']) return chest('rack');
+  if (boss.waiting && !later) return { x: boss.spot.x, z: boss.spot.z + 1.4 }; const g = R.door; return { x: g.x - g.ux * 2.4, z: g.z - g.uz * 2.4 };
 } };
 // what of the map itself is dangerous now
 const HAZ = { ember({ s, d, by, m, me }) { const out = []; if (d.rules.lava.at(me.x, me.z)) out.push({ key: 'lava', t: 0, stay: true, in: (x, z) => !!d.rules.lava.at(x, z) });
-  for (const q of d.rules.danger()) out.push({ key: q.key, t: q.t, stay: q.t <= 0, in: q.in }); return out; } };
+  for (const q of d.rules.danger()) out.push({ key: q.key, t: q.t, stay: q.t <= 0, in: q.in }); return out; }, ice({ d }) { return d.rules.danger().map(q => ({ key: q.key, t: q.t, in: q.in })); } };
 // to bell k without brushing the other bells: along the row of space in front of the benches
 function via(R, k) { const me = P(), b = R.bells[k], lane = Math.max(...R.bells.map(q => q.z)) + 1.75; if (Math.abs(me.x - b.x) > .5 && me.z < lane - .3) return { x: me.x, z: lane }; if (Math.abs(me.x - b.x) > .5) return { x: b.x, z: lane }; return b; }
 
