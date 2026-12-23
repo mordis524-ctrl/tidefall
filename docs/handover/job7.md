@@ -1,3 +1,18 @@
+# Job 7, second try: where it stands (Dec 23, branch `job7-second`)
+**Done**
+- `place_ice.py` and `place_ember.py` are rewritten: calm dark cave of big ice splinters with pale carved letters and a white rim; dark basalt cliffs with round lavafalls, whole E and D, few thick drips. New shared helpers in `stage.py`: `shard`, and `patch` / `foot` in `words`.
+- Drafts only so far. The pictures in `assets/art/titles/` are still the OLD ones, and Ice and Ember still have `link: true`.
+
+**Next, in this order**
+1. Judge the drafts, last touches, then the finals: `bash /home/claude/work/heavy.sh python3 tools/atelier/zone_titles/make.py <ice|ember> /home/claude/work/job7/raw --w 1920 --samples 24`, then `node tools/check-titles.mjs`.
+2. The "NOT tested yet" list below.
+3. Small flaws of Vale, Green and Keep (docs/POLISH_LIST.md). Never make a live title worse.
+4. `link: true` off for both, in its own commit "LEAD: ice and ember live".
+5. Pictures for the blind scorer in `/home/claude/work/judge7`.
+
+**Commands**: draft `bash tools/atelier/zone_titles/draft.sh <place> [samples] [full,depth]` (960 wide, about 40 seconds; `W=1920` takes 2 to 5 minutes). Everything heavy through `/home/claude/work/heavy.sh`.
+
+---
 # Job 7, zone titles: handover (Dec 23)
 Branch `job7-zonetitles`, not pushed by the helper. The pictures and the code are done. What is left is outside scoring, a co-op check and a few small tests.
 
