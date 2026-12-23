@@ -1,12 +1,11 @@
-// The shout for a rare event: huge letters slam in one word after the other, each kind bigger and louder than the last.
+// The shout for a rare event. Words only (owner, Dec 23): no dark screen, no rays, no slowdown, up high and away from the hero. Letters slam in one word after the other, each kind bigger and louder than the last.
 // Common events and the blue butterfly never use it. Look: css/callout.css. Words: SHOUT in js/data/strangeThings.js.
 import {SHOUT} from '../data/strangeThings.js';
 import {sfx} from '../audio.js';
-import {slowMotion} from './slowmo.js';
 import {graphics} from '../graphics/preferences.js';
 
 const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/callout.css',import.meta.url).href;document.head.append(css);
-const SOUND={strange:'calloutRare',rare:'calloutUltra',once:'calloutLegend'},LONG={strange:2.1,rare:2.8,once:3.7},BEAT={strange:.2,rare:.3,once:.42},SLOW={strange:.5,rare:.55,once:1};
+const SOUND={strange:'calloutRare',rare:'calloutUltra',once:'calloutLegend'},LONG={strange:2.1,rare:2.8,once:3.7},BEAT={strange:.2,rare:.3,once:.42};
 let box=null;
 export const calloutTime=kind=>LONG[kind];
 export function callout(kind,shake=()=>{}){
@@ -32,8 +31,6 @@ export function callout(kind,shake=()=>{}){
     }
     lines.append(line);
   }
-  for(const c of ['dim','rays','band']){const d=document.createElement('div');d.className=c;here.append(d);}
   here.append(lines);document.body.append(here);sfx(SOUND[kind]);
-  setTimeout(()=>{if(box===here)slowMotion(SLOW[kind]);},260);        // just as the first word lands
   setTimeout(()=>{here.remove();if(box===here)box=null;},t*1000+80);
 }
