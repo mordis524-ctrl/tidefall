@@ -1,9 +1,30 @@
-# Job 14, Vesperlock: handover (Dec 23)
+# Job 14, Vesperlock: handover (Dec 23, second helper)
 
 Branch `job14-vesperlock`. Switch `vesperlock` (off). Everything about him in one file: `js/data/vesperlock.js`.
-**State (lead, Dec 23, 10:50 am, from the commits; the helper stopped when usage ran out at about 9 am):** it runs. All moves work, colors, glass and talons were reworked, sounds, aura, warm-up and the test link are in, the footprints can be read from the game camera, bots can duel him (`tools/bots/duel.mjs`), his eye sits in the lock. Steps 1 and 2 under "Next" are done or nearly done. Look at everything once more, then go on from step 3. Test scripts: docs/handover/job14/ (they use /home/claude/work/job14 and harness.mjs).
 
-## Done (files)
+## State: finished, waits for the blind scorer
+| Checked | Result |
+|---|---|
+| Bots at level 35 (`tools/bots/duel.mjs`) | wins take 146 to 196 s as Warrior, 114 to 135 s as Mage, 94 to 124 s as Ranger. The new middle bot `good` wins 18 of 24 with 5 potions and 5 of 24 with 2 potions (what you have when you try again) |
+| Co-op | `tools/coop/vesper.mjs --boss vesperlock` all good (each move, a door the friend raised, the trick, his fall), two bots beat him, rules.mjs and looks.mjs all good. See "Open" |
+| Switch off | Bellwake looks the same as main at ten spots |
+| Draw calls | next to his door 88 instead of 77 at the worst spot I counted, elsewhere the same. The shut boss door is now drawn as one piece in every zone |
+| Sounds | every warning of his was far too quiet (latch, key, claw, leap, lock): fixed with `code` in js/data/sounds.js |
+| Loot, stones | check-loot.mjs and check-stones.mjs all good |
+| No hint | nothing in js/map, js/quests, js/data/lines or worldMap.js names him |
+
+## Changed by the second helper
+- `js/boss/door.js`, `js/boss/doorPaint.js`: a shut door is one mesh per material (`still`), three when a leaf moves. `own` = the paint's place in its own piece.
+- `js/boss/entrance.js`: the door's lamps also wake before the first scene (they stayed dark until you touched the door, in every zone).
+- `dusk` in js/data/vesperlock.js: how dark it gets while he folds. "Caught by his own wall!" is a small note at the top now, so he is not covered.
+- `tools/bots/bot.js` skill `good` (same line as on job10-tollkeeper), `tools/coop/run.mjs --boss`, `tools/coop/vesper.mjs`.
+
+## Open
+- Co-op has no open world yet: he can't be met there. The co-op check borrows the dungeon's boss room, with less health.
+- He does not raise COOP.build by himself: his messages go through the same `boss` message as every boss.
+- Pictures: /home/claude/work/judge14, made with docs/handover/job14/judge.sh and judge2.sh.
+
+## Where things are
 | What | Where |
 |---|---|
 | Place, model, moves, numbers, colors | `js/data/vesperlock.js` |
@@ -13,10 +34,3 @@ Branch `job14-vesperlock`. Switch `vesperlock` (off). Everything about him in on
 | Entrance and death | `js/boss/acts/vesperlock.js`, door part `HIS_DOOR` in `js/data/bossEntrances.js` |
 | His door in the Vale, the footprints | `js/bellwake/shutGate.js`, `js/bellwake/vale.js` (clearing) |
 | Name (style `glass`), bar (`vesper`) | `js/boss/nameArt.js`, `tools/boss-names.py`, `js/data/bossBars.js` |
-
-## Next, in this order
-1. Sounds in code + `wish` rows, the aura Homeward Wings, the switch in newLooks.js, warm-up (js/game/warmFight.js).
-2. First run: `?bossTest=vesperlock`. Look at every move, the scenes, the bar, the name.
-3. Scripted hero: 2 to 3 minutes at level 35. Tune health (`hp` in js/data/enemies.js) and damage.
-4. Co-op check, sound check, loot check, draw calls, Bellwake unchanged with the switch off.
-5. Pictures for the blind scorer in /home/claude/work/judge14.
