@@ -11,11 +11,11 @@ from stage import *
 import stage
 A=sys.argv; arg=lambda k,d:A[A.index('--'+k)+1] if '--'+k in A else d
 IDS=dict(keep='drownedKeep',ice='iceCaverns',ember='emberDepths',vale='bellwake',green='applebellGreen')
-name=A[1]; RAW=Path(A[2]); RAW.mkdir(parents=True,exist_ok=True); W=int(arg('w',1920)); mod=importlib.import_module('place_'+name); only=arg('only','full,light,small,depth').split(','); t0=time.time()
+name=A[1]; RAW=Path(A[2]); RAW.mkdir(parents=True,exist_ok=True); W=int(arg('w',1920)); mod=importlib.import_module('place_'+name); only=arg('only','full,light,small,depth').split(','); t0=time.time(); guard(float(arg('mem',1.5)))
 if '--grade' not in A:
     P=mod.build(int(arg('samples',64))); print('built',round(time.time()-t0),flush=True); S=stage.S
-    np.savez(RAW/f'{name}_mask.npz',m=cv2.resize(P['sheet'].m,(W,round(W*9/16)),interpolation=cv2.INTER_AREA))
-    def go(k,*a,**q): t=time.time(); render(RAW/f'{name}_{k}.exr',*a,**q); print(k,round(time.time()-t),'s',flush=True)
+    np.savez(RAW/f'{name}_mask.npz',m=cv2.resize(P['sheet'].m,(W,round(W*9/16)),interpolation=cv2.INTER_AREA)); P.pop('sheet'); import gc,ctypes; gc.collect(); ctypes.CDLL('libc.so.6').malloc_trim(0); print('after building',[l.split()[1] for l in open('/proc/self/status') if l.startswith('VmRSS')],'kB',flush=True)
+    def go(k,*a,**q): t=time.time(); render(RAW/f'{name}_{k}.npy',*a,**q); print(k,round(time.time()-t),'s','top',round(guard.top,2),'GB',flush=True)
     if 'depth' in only:
         m,t,p=mat('depth'); t.nodes.clear(); cd=node(t,'ShaderNodeCameraData'); em=node(t,'ShaderNodeEmission'); o=node(t,'ShaderNodeOutputMaterial'); dv=node(t,'ShaderNodeMath',operation='DIVIDE'); dv.inputs[1].default_value=1000; t.links.new(cd.outputs['View Distance'],dv.inputs[0]); t.links.new(dv.outputs[0],em.inputs[0]); t.links.new(em.outputs[0],o.inputs[0])
         S.view_layers[0].material_override=m; n=S.cycles.samples; S.cycles.samples=8; S.cycles.use_denoising=False; bg=S.world.node_tree.nodes['World Output'].inputs[0].links[0]; fr=bg.from_socket; S.world.node_tree.links.remove(bg); go('depth',W); S.world.node_tree.links.new(fr,S.world.node_tree.nodes['World Output'].inputs[0]); S.view_layers[0].material_override=None; S.cycles.samples=n; S.cycles.use_denoising=True

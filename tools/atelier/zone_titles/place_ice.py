@@ -3,17 +3,17 @@ from stage import *
 FLOOR=-3.25
 def build(samples):
     begin(34,(0,-.75),(0,.1),samples=samples)
-    world(even('1b1a78 4a3fc4 7fd8ff c7fbff 8f7dff 4a2bb8 1d1270'),1.15,('6f7cf0',.75))
-    add_ramp('frost','130b45 27197c 3a3bb4 4b7de0 8fd0fb f0feff'); add_ramp('cyan','0a3fa8 0f7fe0 25c4ff 7af0ff c9ffff ffffff'); add_ramp('pink','5a12a8 a024d8 ea3fe6 ff7af0 ffbdfb ffffff')
-    LT=words([dict(text='Ice',font='germania-one',width=5.3,y=.98,jig=.02,gap=.11,grow={0:1.05},seed=2),dict(text='Caverns',font='germania-one',width=11.9,y=-2.78,arc=.10,jig=.016,gap=.085,grow={0:1.12},seed=6)])
+    world(even('1b1a78 4a3fc4 7fd8ff c7fbff 8f7dff 4a2bb8 1d1270'),1.15,('7f86f0',.6))
+    add_ramp('frost','170a4c 2e1682 4a2fb0 5a64d8 8fbcf6 f0feff'); add_ramp('cyan','0a3fa8 0f7fe0 25c4ff 7af0ff c9ffff ffffff'); add_ramp('pink','5a12a8 a024d8 ea3fe6 ff7af0 ffbdfb ffffff')
+    LT=words([dict(text='Ice',font='germania-one',width=4.75,y=.86,jig=.02,gap=.11,grow={0:1.05},seed=2),dict(text='Caverns',font='germania-one',width=11.6,x=-.1,y=-2.78,arc=.10,jig=.016,gap=.085,grow={0:1.12},seed=6)])
     fat=.07; q=Sheet(LT); m=np.clip((q.sd+fat)*q.PX+.5,0,1); din=np.maximum(q.sd+fat,0)
     e,i,dx,dy,n=q.cells(.62,5,1,1.25); rng=np.random.default_rng(7); tx,ty,tn=(rng.normal(size=n)*.5)[i],(rng.normal(size=n)*.5)[i],rng.random(n)[i]; e2,i2,_,_,n2=q.cells(.23,9,1,1.6); t2=rng.random(n2)[i2]
     fine=q.noise(6,3,sx=.5,sy=1.4,seed=3); big=q.noise(1.1,3,seed=8); edge=np.exp(-(din/.05)**2); lines=np.exp(-(e/.013)**2)
-    v=.40+.42*(q.v-.35)+.34*(tn-.5)+.14*(ty+tx*.6)+.10*(t2-.5)+.16*(fine-.5)+.10*(big-.5); v=v+.34*lines*(.4+.6*t2)+.32*edge
+    v=.44+.52*(q.v-.38)+.34*(tn-.5)+.14*(ty+tx*.6)+.10*(t2-.5)+.16*(fine-.5)+.10*(big-.5); v=v+.34*lines*(.4+.6*t2)+.32*edge
     c=ramp(np.clip(v,0,1),even('1c1f9c 2a55d8 2fa5f2 6fe0fb c6fbff ffffff')); vio=step(.62,.95,rng.random(n)[i])*.55*(1-.5*q.v); c=c*(1-vio[...,None])+ramp(np.clip(v,0,1),even('3a1496 6a30d8 a765f5 d8a4ff f6dcff ffffff'))*vio[...,None]
     H=pillow(q,.18)*.4+(tx*dx+ty*dy)*.20*step(0,.05,e)+.012*fine
     inner=step(.05,.45,din)*(.16+.5*(1-q.v))*(.55+.9*big)
-    face=sheet_mat('ice',c,H,rough=np.clip(.10+.35*step(.5,.75,big)+.1*fine,.05,.6),spec=.7,glow=np.clip(inner*.55,0,1),bump=.85,coat=.6)
+    face=sheet_mat('ice',c,H,rough=np.clip(.10+.35*step(.5,.75,big)+.1*fine,.05,.6),spec=.7,glow=np.clip(inner*.75,0,1),bump=.85,coat=.6)
     r=ramp(np.clip(.72+.5*(fine-.5)+.2*(q.v-.5),0,1),even('2a55d8 49b4f5 8fe6ff d6fcff ffffff ffffff')); rim=sheet_mat('rimice',r,.03*fine,rough=.18,spec=.7,bump=.8,coat=.5)
     back,t,p=mat('back',.35,.6); p.inputs['Base Color'].default_value=L('1d1478')
     obs=[solid('front',q,-.12,.32,.03,face,fat,1,.004),solid('rim',q,-.46,.20,.07,rim,fat+.055,1,.006),solid('back',q,-1.05,-.2,.06,back,fat+.19,2)]
@@ -44,19 +44,19 @@ def build(samples):
     kit.start('gems')
     def bunch(x,z,s_,pal,seed,n_=9,y=FLOOR-.1,lean=.0):
         h=np.random.default_rng(seed)
-        for j in range(n_): a=h.random()*tau; o=h.random()**.6; crystal((x+.45*s_*o*cos(a),y,z+.4*s_*o*sin(a)),(.75*o*cos(a)+lean,1.25,.5*o*sin(a)+.1),s_*(1.9-1.05*o)*(.8+.35*h.random()),.21*s_*(1.15-.4*o),.22,.62,pal,glow=.42,seed=seed*31+j)
-        lamp((x,FLOOR+1.1*s_,z+1.0*s_),{'pink':'ff4fe6','cyan':'35d6ff'}[pal],75*s_*s_,.4)
+        for j in range(n_): a=h.random()*tau; o=h.random()**.6; crystal((x+.45*s_*o*cos(a),y,z+.4*s_*o*sin(a)),(.75*o*cos(a)+lean,1.25,.5*o*sin(a)+.1),s_*(1.9-1.05*o)*(.8+.35*h.random()),.21*s_*(1.15-.4*o),.08,.46,pal,glow=.30,seed=seed*31+j)
+        lamp((x,FLOOR+1.1*s_,z+1.0*s_),{'pink':'ff4fe6','cyan':'35d6ff'}[pal],12*s_*s_,.4)
     bunch(-7.0,-1.9,1.55,'pink',1,11,lean=-.1); bunch(7.15,-2.0,1.6,'cyan',2,11,lean=.1); bunch(-5.2,-6,1.2,'cyan',3); bunch(5.0,-6.5,1.3,'pink',4); bunch(-8.2,1.6,.75,'cyan',5,8); bunch(8.1,1.7,.75,'pink',6,8); bunch(-1.6,-13,1.7,'pink',7); bunch(2.6,-15,1.9,'cyan',8)
-    piece(paint_mat(.15,.8,.05,1.5,'gem'))
+    piece(paint_mat(.15,.8,.05,1.3,'gem'))
     P=[];R=[]; g=np.random.default_rng(4)
     for l in LT:
         if l['line']==1:
             for j in range(9): P.append((g.uniform(l['box'][0]-.1,l['box'][2]+.1),FLOOR+.02,g.uniform(-.6,.45))); s_=g.uniform(.22,.5); R.append((s_*1.5,s_*.8,s_*.9))
     for j in range(60): x=g.choice([-1,1])*g.uniform(5.6,10); P.append((x,FLOOR-.08,g.uniform(-3.5,3.2))); s_=g.uniform(.3,.85); R.append((s_*1.6,s_*.5,s_*1.1))
     snow('drift',P,R,.06,sm); floor(sm)
-    model('blender/enemies/snowglobe_imp.glb',(-5.05,FLOOR+.05,1.9),1.35,yaw=.45); model('blender/enemies/icicle_lobber.glb',(5.25,FLOOR+.05,1.6),1.65,yaw=-.45)
-    sun('key',(-.45,.8,.75),'dff2ff',2.5,.15); area('behind',(0,2.5,-3.5),(0,-.2,0),'7fe8ff',700,9,4); area('left',(-9,1,4),(0,0,0),'ff6af0',170,4); area('right',(9,1,4),(0,0,0),'38c8ff',170,4)
-    return dict(sheet=q,obs=obs,fog=('8fc6ff',4,34,.72),aura=('140c5c',.72,.35),exposure=.95,sweep=sweep)
+    model('blender/enemies/snowglobe_imp.glb',(-5.95,FLOOR+.05,1.9),1.35,yaw=.45); model('blender/enemies/icicle_lobber.glb',(6.35,FLOOR+.05,1.7),1.65,yaw=-.45)
+    sun('key',(-.45,.8,.75),'eaf6ff',3.1,.15); area('behind',(0,2.5,-3.5),(0,-.2,0),'7fe8ff',700,9,4); area('left',(-9,1,4),(0,0,0),'ff6af0',170,4); area('right',(9,1,4),(0,0,0),'38c8ff',170,4)
+    return dict(sheet=q,obs=obs,fog=('8f9cff',5,40,.62),aura=('140c5c',.72,.35),exposure=.95,sweep=sweep)
 def spike(x,y,z,ln,r,pal='cyan',v=.62):
     n=7; A=np.arange(n)*tau/n; ring=lambda yy,k:np.c_[x+r*k*np.sin(A),0*A+yy,z+r*k*np.cos(A)]; kit.grid(np.array([ring(y-ln,.02),ring(y-ln*.62,.42),ring(y-ln*.2,.8),ring(y,1.05)]),np.array([[v+.35],[v+.12],[v],[v+.2]])+.1*np.sin(A+1)[None],pal,True,True)
 def floor(sm):

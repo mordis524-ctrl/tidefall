@@ -26,6 +26,16 @@ def b(x,y,z): return (x,-z,y)
 
 # ---------------------------------------------------------------- scene
 S=None
+def guard(limit=1.5):
+    """Stops this process by itself before it takes memory away from others (GB)."""
+    import threading,time,os
+    def watch():
+        while True:
+            m=int(next(l for l in open('/proc/self/status') if l.startswith('VmRSS')).split()[1])/1e6; guard.top=max(guard.top,m)
+            if m>limit: print('STOPPED: memory',round(m,2),'GB',flush=True); os._exit(3)
+            time.sleep(.2)
+    threading.Thread(target=watch,daemon=True).start()
+guard.top=0
 def begin(fov=30,cam=(0,0),look=(0,0),sky=None,samples=64):
     """cam/look = x,y of the camera and of its aim on the letters' plane"""
     global S
@@ -162,7 +172,7 @@ def solid(name,sheet,z0,z1,bevel,m,grow=0,res=4,soft=.012):
     nz=np.zeros(len(me.polygons)*3,'f'); me.polygons.foreach_get('normal',nz); nz=nz.reshape(-1,3)[:,2]; me.polygons.foreach_set('use_smooth',(abs(nz)<.995)&(abs(nz)>.02)); return ob
 class Sheet:
     """The flat paint of the letters: numpy pictures laid over the front, PX pixels to a unit."""
-    PX=160
+    PX=128
     def __init__(s,letters):
         s.w,s.h=int(W0*s.PX),int(H0*s.PX); s.y,s.x=np.mgrid[:s.h,:s.w].astype(np.float32); s.x=(s.x+.5)/s.PX-W0/2; s.y=H0/2-(s.y+.5)/s.PX; s.m=np.zeros((s.h,s.w),np.uint8); s.id=np.zeros((s.h,s.w),np.int16)-1; s.letters=letters
         for i,l in enumerate(letters):
@@ -206,9 +216,15 @@ def render(path,w,only=None,keep_lights=True):
     if only is not None:
         for o in S.objects:
             if o.type=='MESH' and o not in only and o.visible_camera: o.visible_camera=False; back.append(o)
-    bpy.ops.render.render(write_still=True)
+    # in pieces with a margin, so the picture never needs much memory at once
+    h=S.render.resolution_y; nx,ny=(1,1) if w<=960 else (2,2) if w<=1920 else (3,3); mg=24; whole=np.zeros((h,w,4),np.float32); r=S.render; r.use_border=nx>1; r.use_crop_to_border=nx>1
+    for j in range(ny):
+        for i in range(nx):
+            x0,x1,y0,y1=w*i//nx,w*(i+1)//nx,h*j//ny,h*(j+1)//ny; a0,a1,b0,b1=max(0,x0-mg),min(w,x1+mg),max(0,y0-mg),min(h,y1+mg); r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=a0/w,a1/w,1-b1/h,1-b0/h
+            r.filepath=str(path)+'.part.exr'; bpy.ops.render.render(write_still=True); q=load(r.filepath); whole[y0:y1,x0:x1]=q[y0-b0:y1-b0,x0-a0:x1-a0]
+    np.save(path,whole.astype(np.float16)); Path(r.filepath).unlink()
     for o in back:o.visible_camera=True
-    S.render.film_transparent=False
+    S.render.film_transparent=False; S.render.use_border=False
 def load(path):
     im=bpy.data.images.load(str(path)); w,h=im.size; a=np.zeros(w*h*4,np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h,w,4)[::-1].copy()
 def tone(c,exposure=1.,sat=1.08):
@@ -219,11 +235,13 @@ def bloom(c,k=.12,thr=.85):
     h,w=c.shape[:2]; q=cv2.resize(np.minimum(np.maximum(c-thr,0),4),(w//4,h//4),interpolation=cv2.INTER_AREA); s=sum(cv2.GaussianBlur(q,(0,0),w/4*f)*a for f,a in ((.006,.5),(.02,.3),(.06,.2))); return c+cv2.resize(s,(w,h))*k*4
 
 # ---------------------------------------------------------------- things that grow on letters
-def edges(letters,sheet,up=True,step_=.09,lo=.55,seed=0):
+def edges(letters,sheet,up=True,step_=.09,lo=.55,inner=False):
     """Points along the letters' top (or bottom) edges: x, y, how far the edge runs sideways, letter number."""
     out=[]; s=sheet
     for li,l in enumerate(letters):
+        big=max(np.ptp(c[:,0])*np.ptp(c[:,1]) for c in l['c'])
         for c in l['c']:
+            if np.ptp(c[:,0])*np.ptp(c[:,1])<big*.5 and not inner: continue          # not inside the round of an e or a p
             c=dense(c,step_); d=np.roll(c,-1,0)-np.roll(c,1,0); n=np.stack([d[:,1],-d[:,0]],1); n/=np.linalg.norm(n,axis=1)[:,None]+1e-9; t=c+n*.03; ix=np.clip(((t[:,0]+W0/2)*s.PX).astype(int),0,s.w-1); iy=np.clip(((H0/2-t[:,1])*s.PX).astype(int),0,s.h-1); n[s.m[iy,ix]>127]*=-1
             ok=(n[:,1]>lo) if up else (n[:,1]<-lo); out+= [(x,y,q[0],q[1],li) for (x,y),q in zip(c[ok],n[ok])]
     return np.array(out)

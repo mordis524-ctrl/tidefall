@@ -5,7 +5,7 @@ from keep import tower
 WATER=-2.72
 def build(samples):
     begin(33,(0,-.9),(0,.12),samples=samples)
-    world(even('0a6f8c 25b8bd 8ff0dc fff0c4 6fd3d6 1d7fb4 124a8f'),1.0,('8fc9ee',.95))
+    world(even('0a6f8c 25b8bd 8ff0dc fff0c4 6fd3d6 1d7fb4 124a8f'),1.0,('c4cdea',.85))
     LT=words([dict(text='DROWNED',font='almendra',width=12.9,y=.62,arc=.2,jig=.018,gap=.06,grow={0:1.22,6:1.0},seed=3),dict(text='KEEP',font='almendra',width=9.4,y=-2.98,jig=.016,gap=.07,grow={0:1.2},seed=5)])
     q=Sheet(LT); X,Y=q.x,q.y
     # stone courses, every letter with its own rows
@@ -13,15 +13,15 @@ def build(samples):
     e=np.minimum(np.minimum(fx,1-fx)*wd,np.minimum(fy,1-fy)*ch); joint=step(.012,.045,e); h=np.sin(cx*127.1+r*311.7+q.near*7.7)*43758.5; tone_=h-np.floor(h)
     edge=np.exp(-(q.din/.055)**2); n=q.noise(2.2,4,seed=2); fine=q.noise(7,3,sx=.6,sy=1.6,seed=9)
     v=.60+.24*(tone_-.5)+.34*(n-.5)+.16*(fine-.5)+.20*(q.v-.5)+.14*np.exp(-(e-.06)**2/.0006)*(fy>.45)-.10*(fy<.3)*(1-step(.03,.12,e))
-    v=v-.10+.26*(q.v-.45); v=v*joint+.17*(1-joint)+.20*edge
-    c=ramp(np.clip(v,0,1),even('37184f 6a3570 a85a86 d98486 f7b987 ffe6b0'))
+    v=v-.02+.26*(q.v-.45); v=v*joint+.17*(1-joint)+.20*edge
+    c=ramp(np.clip(v,0,1),even('3a1850 74386e b85f84 ea9384 ffc890 fff0c4'))
     cool=step(.62,.95,tone_)*.5; c=c*(1-cool[...,None])+ramp(np.clip(v,0,1),even('2a1c5c 523f92 8068b8 b08fcb e0b6cf ffe9da'))*cool[...,None]
     wet=step(.75,-.05,Y-WATER+(n-.5)*.9); alg=ramp(np.clip(v*1.05,0,1),even('07334a 0b5a62 168c7c 4cc08a b4e88e f4ffc4')); c=c*(1-.82*wet[...,None])+alg*.82*wet[...,None]
     H=pillow(q,.2)*.9+joint*.06+.03*n+.012*fine+tone_*.02
     face=sheet_mat('stone',c,H,rough=np.clip(.72-.35*wet-.1*(fine-.5),.2,.9),spec=.4,bump=.9)
     # rim: old gold, sea-green in the low places
-    g=np.clip(.62+.5*(q.noise(3,3,seed=5)-.5)+.25*(q.v-.4),0,1); gc=ramp(g,even('6a2a2c b45a28 e89a34 ffc94f fff0a8 fffbe0')); pat=step(.56,.72,q.noise(1.7,3,seed=6))*.4*(1-.8*q.v); pat=np.maximum(pat,wet*.6); gc=gc*(1-pat[...,None])+ramp(g,even('0a3f58 0f7480 27ad9f 74dcb9 c9f7d2 ffffff'))*pat[...,None]
-    rim=sheet_mat('rim',gc,.02*q.noise(5,3,seed=8),rough=.32,spec=.6,metal=.55,bump=.6)
+    g=np.clip(.62+.5*(q.noise(3,3,seed=5)-.5)+.25*(q.v-.4),0,1); gc=ramp(g,even('7a2a2a c4552a f08a34 ffb84a ffdc86 fff2c4')); pat=step(.56,.72,q.noise(1.7,3,seed=6))*.15*(1-.8*q.v); pat=np.maximum(pat,wet*.6); gc=gc*(1-pat[...,None])+ramp(g,even('0a3f58 0f7480 27ad9f 74dcb9 c9f7d2 ffffff'))*pat[...,None]
+    rim=sheet_mat('rim',gc,.02*q.noise(5,3,seed=8),rough=.34,spec=.5,metal=.12,bump=.6)
     back,t,p=mat('back',.6,.4); p.inputs['Base Color'].default_value=L('3a1550')
     obs=[solid('front',q,-.10,.30,.035,face),solid('rim',q,-.42,.25,.085,rim,.075),solid('back',q,-1.0,-.2,.07,back,.20)]
     E=edges(LT,q,True,.05,.6); kit.start('moss'); r2=np.random.default_rng(8)
@@ -63,8 +63,8 @@ def build(samples):
     kit.start('perch'); rock((6.15,WATER+.1,2.3),(1.0,.62,.7),91,3,'keep',.5); leaves((6.7,WATER+.5,2.5),.3,120,'ivy',98,.08,.55,(1.4,.45,1)); piece()
     model('blender/enemies/barrel_crab.glb',(6.1,WATER+.62,2.3),1.05,yaw=-.35)
     water(LT,q)
-    sun('key',(-.55,.75,.75),'fff0d0',3.4,.12); sun('rim',(.7,.5,-.7),'8ff4ff',2.0,.2); area('low',(0,WATER+.1,4),(0,1,0),'49f0e0',90,9,2)
-    return dict(sheet=q,obs=obs,fog=('7fd8dc',6,46,.9),aura=('0b3a66',.7,.35),exposure=.98,sweep=lambda:sweep(('fff3c8',),1.0))
+    sun('key',(-.55,.75,.75),'ffe6bc',3.7,.12); sun('rim',(.7,.5,-.7),'c4f0ff',1.6,.2); area('low',(0,WATER+.1,4),(0,1,0),'7af0e0',25,9,2)
+    return dict(sheet=q,obs=obs,fog=('6fc4d8',6,60,.62),aura=('0b3a66',.7,.35),exposure=.98,sweep=lambda:sweep(('fff3c8',),1.0))
 def water(LT,q):
     m,t,p=mat('sea',.08,.5); g=node(t,'ShaderNodeNewGeometry'); mp=node(t,'ShaderNodeMapping'); mp.inputs[3].default_value=(1,1.7,1); t.links.new(g.outputs['Position'],mp.inputs[0])
     n=node(t,'ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.9; n.inputs['Detail'].default_value=3; n.inputs['Distortion'].default_value=.6; t.links.new(mp.outputs[0],n.inputs['Vector'])
@@ -82,7 +82,7 @@ def over(c,d,xx,yy,m,k):
     f=1 if k=='full' else .35
     c=c+lin(hexc('ffd98a'))*(np.exp(-(((xx-.5)/.42)**2+((yy-.6)/.16)**2))*.35*f*(d>30))[...,None]
     c=sky_clouds(c,d,xx,yy,[(0,.5,.47,.62,.95,0),(1,.12,.50,.5,.9,1),(2,.9,.49,.5,.9,0),(3,.47,.10,.5,.55,1),(1,.80,.16,.34,.5,0)],'2f7fb4 59b2cf 93dada d6efd6 ffeec2 fffbe8',f)
-    return rays(c,xx,yy,(.62,-.12),'fff3c0',.42*f,3,mask=(d>18)*.9+.12)
+    return rays(c,xx,yy,(.62,-.12),'fff3c0',.24*f,3,mask=(d>18)*.9+.12)
 def sweep(c,k):
     for n in ('key','rim'): LIGHTS[n].hide_render=True
     bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value*=.25
