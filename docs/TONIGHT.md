@@ -55,7 +55,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
 | 7 | Zone titles | 1 | 3 | live, Ember on a link | Vale 8.7, Green 8.6, Keep 8.3, Ice 8.2, Ember 7.8 | two tries used. Co-op checked: both see it, the fight waits for both. Ember: ?play&zone=emberDepths&title=1 |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
-| 9 | Dungeons as real maps | 2 | 6 | Keep and Ember on test links, Ice being built | gray, no score | ?play&zone=drownedKeep&map=new and ?play&zone=emberDepths&map=new : alone and with two players, COOP.build 7, old runs unchanged. Ember is short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test. Branch job9-maps goes on with Ice |
+| 9 | Dungeons as real maps | 2 | 6 | all three on test links | gray, no score | ?play&zone=drownedKeep&map=new, emberDepths, iceCaverns: alone and with two players, old runs unchanged. Ember and Ice are short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test. Now: The Tollkeeper goes behind the Keep's door |
 | 10 | The Tollkeeper | 2 | 6, 2 | test link, second try running | 8.2 | ?bossTest=tollkeeper. Merged c6d57469. Bots: 2 to 3 minutes, about 3 tries. Goes live with the new Keep. Next: stand him behind the Keep map's great door (job 9) |
 | 11 | The Hush | 2 | 10 | building | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
@@ -71,7 +71,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
 | 23 | Everything matches | 3 | the rest | live in part | Bellwake about 8.5 (lead), owner: "looks amazing" | Bellwake's ground, light, groves and river are live (`valeGround`). Left there: a landmark in each area. Then zone by zone |
-| 25 | Buffs and status effects you can see | 2 | 2, 5 | on main, off; second try running | shield 8.6, frozen 8.4, stunned 8.4, cold 8.3, row 8.3, burning 8, poison 7.7, stronger 7.6 | every status named right by the blind scorer. COOP.build 8 |
+| 25 | Buffs and status effects you can see | 2 | 2, 5 | row live, bodies on a link | row 8.6, bodies 7.2 to 8.6 | two tries, two scorers. Every status named right at once. ?new=statusLooks. COOP.build 8 |
 
 ## For the owner
 **He asks for the links himself (Dec 23, 12:47 pm): send none in the chat, keep docs/TEST_LINKS.md true.**
@@ -96,6 +96,7 @@ Lead: add questions here with the default you used. He can change any of them.
 | What the Tidemarks draw (7 to 8.5) and gems on weapons (7): turn on anyway? Without it the marks work but only show their numbers and sounds. | No, test link only | 15, 16 |
 | How high a level is Vesperlock? | 35, met in Bellwake, one number in data | 14 |
 
+| The looks on the body (flames, bubbles, frost, stars) are read at once, but scored 7.2 to 8.6 after two tries. Turn them on anyway? | No, only the icon row is live | 25 |
 | Should enemies be able to poison the hero, and set him on fire so it keeps burning after he leaves the flames? Today only standing in fire hurts, and only cold slows him. | The looks and icons get built for all of them. New burning and poison on the hero stay on a test link | 25 |
 
 ---

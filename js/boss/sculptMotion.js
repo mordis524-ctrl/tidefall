@@ -67,4 +67,5 @@ export function animateSculpt(e, distance, dt) {
   acts.idle.setEffectiveWeight(rest * (1 - s.dizzy) * (1 - s.walk));
   acts.walk.setEffectiveTimeScale(clamp((S.pace ?? e.spd) / S.stride, .8, 1.9));
   mixer.update(dt);
+  e.afterPose?.(e);   // a brain may bend a bone on top of the clip (the Tollkeeper's bell stands open)
 }
