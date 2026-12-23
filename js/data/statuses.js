@@ -14,16 +14,16 @@ import { TIDEMARKS } from './tidemarks.js';
 
 const pct = v => Math.round(v * 100) + '%', num = v => Math.max(1, Math.round(v)).toLocaleString('en-US');
 const every = s => s === .5 ? 'every half second' : s === 1 || !s ? 'every second' : `every ${s} seconds`;
-const hurts = (n, a, b) => n.hurt ? `${a} ${num(n.hurt)} ${every(n.every)}.` : b;
+const hurts = (n, a, b) => n.hurt ? `${a} ${num(n.hurt)} ${every(n.every)}.` : b, loses = (n, b) => n.hurt ? `Loses ${num(n.hurt)} health ${every(n.every)}.` : b;
 
 export const STATUSES = {
   // ---------- bad ones ----------
   freeze: { name: 'Frozen', good: false, icon: 'iceBlock', color: '#bdf0ff', weight: 100, body: 'freeze', text: () => 'You are stuck in ice and cannot move or act.', foe: () => 'Stuck in ice. Cannot move or attack.' },
   stun: { name: 'Stunned', good: false, icon: 'dizzy', color: '#ffe066', weight: 98, body: 'stun', text: () => 'You see stars and cannot move or act.', foe: () => 'Sees stars. Cannot move or attack.' },
-  poison: { name: 'Poisoned', good: false, icon: 'poison', color: '#a6f04a', weight: 92, best: 'hurt', body: 'poison', text: n => hurts(n, 'Poison hurts you for', 'Poison hurts you.'), foe: n => hurts(n, 'Poison does', 'Poison eats away at its health.') },
-  burn: { name: 'Burning', good: false, icon: 'flame', color: '#ffa03c', weight: 90, best: 'hurt', body: 'burn', text: n => hurts(n, 'Fire hurts you for', 'Fire hurts you.'), foe: n => hurts(n, 'Fire does', 'Fire eats away at its health.') },
+  poison: { name: 'Poisoned', good: false, icon: 'poison', color: '#a6f04a', weight: 92, best: 'hurt', body: 'poison', text: n => hurts(n, 'Poison hurts you for', 'Poison hurts you.'), foe: n => loses(n, 'Loses health to poison.') },
+  burn: { name: 'Burning', good: false, icon: 'flame', color: '#ffa03c', weight: 90, best: 'hurt', body: 'burn', text: n => hurts(n, 'Fire hurts you for', 'Fire hurts you.'), foe: n => loses(n, 'Loses health to the fire.') },
   chill: { name: 'Slowed', good: false, icon: 'snowflake', color: '#8fdcff', weight: 86, best: 'slow', body: 'chill', text: n => `You move ${pct(n.slow)} slower.`, foe: n => `Moves ${pct(n.slow)} slower.` },
-  bleed: { name: 'Bleeding', good: false, icon: 'drop', color: '#ff6f7d', weight: 80, best: 'hurt', body: 'bleed', text: n => hurts(n, 'You lose', 'You lose health.'), foe: n => hurts(n, 'Loses', 'Loses health.') },
+  bleed: { name: 'Bleeding', good: false, icon: 'drop', color: '#ff6f7d', weight: 80, best: 'hurt', body: 'bleed', text: n => n.hurt ? `You lose ${num(n.hurt)} health ${every(n.every)}.` : 'You lose health.', foe: n => loses(n, 'Loses health.') },
   // ---------- good ones ----------
   warCry: { name: 'War Cry', good: true, icon: 'horn', color: '#ffc457', weight: 95, body: 'strong', text: n => `You hit ${pct(n.mul - 1)} harder.`, foe: n => `Hits ${pct(n.mul - 1)} harder.` },
   safe: { name: 'Untouchable', good: true, icon: 'star', color: '#fff0b0', weight: 94, body: 'shield', shell: [1.5, 1.05, .3], text: () => 'Nothing can hurt you.', foe: () => 'Nothing can hurt your friend.' },
