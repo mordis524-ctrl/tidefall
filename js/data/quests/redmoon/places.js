@@ -3,16 +3,16 @@
 export const AT={
   // Harbor Row
   boat:[19,116],          // Wendell and his boat, at the end of the pier
-  firstLamp:[6.4,88],     // the first lamp of the Lantern Steps
+  firstLamp:[6.2,92.4],     // the first lamp of the Lantern Steps
   fish:[33,93.5],         // the Fish Man, by his stall
   berth:[42,92],          // Bastian Reed mends his net here
   rowboat:[59,108],       // rowboats by the breakwater, out of his sight
-  bumpDoor:[-26,79.6],    // the sunken red door of Local 13
-  bumpHall:[-20.5,81.5],  // until the hall is built, the hearing is held on the quay beside the door
+  bumpDoor:[-33.2,88.8],    // the sunken red door of Local 13
+  bumpHall:[-30.6,83.4],  // until the hall is built, the hearing is held on the quay beside the door
   ring:[-35,85.5],        // a ring drawn in chalk
   posters:[-29.5,80.5],   // where Oswin's poster goes up
   // the tide line, step sixty-one
-  tideLine:[0,77],
+  tideLine:[0,70.6],
   // Awning Market
   haul:[-6,63.4],         // where the red rope runs along the wall
   lemonCart:[8,58.4],     // Bet Lowe, behind her stall
@@ -31,8 +31,8 @@ export const AT={
   farWall:[55.5,-5.5],
   // Bell Court
   gate:[3,-30],
-  carving:[21,-49],       // the wall with the night of the flood
-  bell:[-29,-43],         // under the bell tower
+  carving:[21.5,-49.6],       // the wall with the night of the flood
+  bell:[0,-47.6],         // under the bell tower
   // Main 2: the lights
   landing:[52,95],        // Sergeant Thole's rowboat
   breakwater:[58.5,115],  // Hazel, with a lamp boat under her arm
@@ -43,7 +43,7 @@ export const AT={
   // the Evening Class
   lateRoom:[-20,15.6],    // the door of the Late Room, on Upper Row
   classStep:[-15.4,16],   // the step outside it
-  dicePier:[-35,103.5],   // Merry's barrel, on the fish pier
+  dicePier:[-27.6,103.5],   // Merry's barrel, on the fish pier
   // the Ninth Count
   countHouse:[-30,-16.6], // the door of the Count House
   countRing:[-34,-14.4],  // until the hall is built, the ring is out front
@@ -61,7 +61,7 @@ export const AT={
   tollHouse:[141,-11.6],  // Ines Calloway, at the far end of the aqueduct
   tollTable:[138,-11.4],  // her book
   eastFarm:[150,36],      // Wren and her grandfather, on their wall
-  moorGate:[-33,-77],     // Ewan Marsh, a stool and six sheep in hats
+  moorGate:[-30.6,-102],     // Ewan Marsh, a stool and six sheep in hats
   quietPasture:[-70,-130], // the edge of the Shepherd's pasture
   baldTor:[72,-146.5],    // the highest point: both ends of the rope
   moorHut:[36,-122],      // Ida Tobb and a bucket

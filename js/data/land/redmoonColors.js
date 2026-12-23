@@ -15,7 +15,7 @@ export const SKINS = {
   upper:   { style: 'flags', base: '#6e4a4c', tones: ['#d3a582', '#c69274', '#dfb894', '#b98572', '#cfa08c'], light: '#ffeccb', stain: ['#a55d6b', '#ffcf9a', '#8f6a7d'], row: .8, wide: 1.05 },
   garden:  { style: 'grass', base: '#6f9a5e', tones: ['#86b368', '#5b8a61', '#a9c873', '#73a574'], light: '#e6f0a0', curb: '#e2c39c' },
   court:   { style: 'checks', base: '#8c5b55', tones: ['#f0d6ae', '#e8c79c', '#cf8f7c', '#c58073'], light: '#fff6dd', size: 2.4, curb: '#fff0cf' },
-  vines:   { style: 'vines', base: '#93b868', tones: ['#74a35a', '#b5c870', '#d3d180', '#5f9460'], light: '#f1e69a', soil: '#a5714f', gap: 2.6, curb: '#d9bd95' },
+  vines:   { style: 'vines', base: '#93b868', tones: ['#74a35a', '#b5c870', '#d3d180', '#5f9460'], light: '#f1e69a', soil: '#a5714f', gap: 5.2, curb: '#d9bd95' },
   farm:    { style: 'grass', base: '#9bbb6e', tones: ['#bccb78', '#76a363', '#d8d48a', '#93b466'], light: '#f3e8a4', curb: '#d9bd95' },
   dirt:    { style: 'dirt', base: '#c79a72', edge: '#8d6a58', tones: ['#e2bd90', '#b5835f', '#d3a97e', '#c08c6c'] },
   tor:     { style: 'flags', base: '#6a5478', tones: ['#b79aa6', '#a3889c', '#c9adb0', '#947a94'], light: '#ffe6e0', stain: ['#6f9488', '#7a5a92'], row: 1.2, wide: 1.6 },
