@@ -78,9 +78,9 @@ if want('flower_arch'):
 def stall(name,second,goods):
     if not want(name):return
     P=[(-1.45,.75),(1.45,.75),(-1.45,-.75),(1.45,-.75)]
-    for i,(x,z) in enumerate(P):h=2.35 if z>0 else 2.8;bar((x,0,z),(x+J(.05),h,z),.11,v=.5+J(.05))
+    for i,(x,z) in enumerate(P):h=2.3 if z>0 else 2.78;bar((x,0,z),(x+J(.05),h,z),.11,v=.5+J(.05))
     awning((-1.65,2.92,-.86),(1.65,2.92,-.86),(0,0,1.5),.62,cols=8,cloth2=second,sag=.1,scallop=.26)
-    bar((-1.6,2.9,-.86),(1.6,2.9,-.86),.09,v=.55)
+    bar((-1.6,2.8,-.9),(1.6,2.8,-.9),.09,v=.55)
     for i in range(3):bar((-1.55,.86,.28+.3*i),(1.55,.86,.28+.3*i),.29,.08,v=.64+J(.06))
     for i in range(7):x=-1.38+i*.46;rock((x,.06,.92),(.44,.76,.06),'paint','wood',.52+J(.08),.01,reg='slat',jit=.01,along=(0,1,0))
     for x in(-1.55,1.55):bar((x*.98,.45,-.7),(x*.98,.45,.85),.07,.1,v=.45)
@@ -101,7 +101,7 @@ def fruitgoods():
         for i in range(7):a=i*2.4;q=.2*sqrt(i/7);ball((x+cos(a)*q,.42+.06*(1-q/.2),.55+sin(a)*q),.08,pal=c,v=.66+J(.07),n=6,m=3)
 def fishgoods():
     rock((0,.9,.58),(2.5,.06,.62),'paint','sea',.7,.02,reg='wood',jit=.005)
-    for i in range(26):ball((-1.15+2.3*(i*.618%1),.97,.36+.46*(i*.37%1)),(.06,.04,.06),pal='cream',v=.92+J(.05),n=5,m=3)
+    for i in range(15):ball((-1.15+2.3*(i*.618%1),.97,.36+.46*(i*.37%1)),(.06,.04,.06),pal='cream',v=.92+J(.05),n=5,m=3)
     for i in range(9):fish((-1.05+.27*i,1.0+.015*(i%2),.58+J(.05)),pi/2+J(.25),*(('sea',.62),('clay',.7),('sea',.75),('brass',.68))[i%4],L=.46)
     for x in(1.95,-1.95):
         for i in range(4):fish((x+J(.06),.36+.03*i,.55+J(.06)),J(.9),'sea',.6+.05*i,L=.38,tip=.2)

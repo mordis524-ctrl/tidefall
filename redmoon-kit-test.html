@@ -6,7 +6,7 @@
 <script type="module">
 // Stairwater kit test: any piece beside the Warrior, from the game camera.
 // ?piece=house_a[,street_lamp,...] (side by side)  &zoom=1 (game zoom, bigger = farther)  &view=game|close|front|side|top  &turn=degrees
-// &roof= &cloth= &shutter= &stone= &flower= palette names  &ref=blossom|forge|both (the pieces to measure against)  &day  &lift=1.2 (look higher)  &chain=3 (repeat the first piece up the hill)
+// &roof= &cloth= &shutter= &stone= &flower= palette names  &ref=blossom|forge|both (the pieces to measure against)  &day  &lift=1.2 (look higher)  &goods (fill a shop's slots)  &chain=3 (repeat the first piece up the hill)
 import * as T from 'three';
 import { scene, camera, renderer, sun, sunDir, toonOf, makeTex } from './js/core.js';
 import { buildPiece, newZoneContext } from './js/kit.js';
@@ -53,6 +53,7 @@ async function street() {
   for (const p of list) {
     const g = p.make(), h = new T.Group(); h.add(g); h.rotation.y = (+q.get('turn') || 0) * Math.PI / 180; h.position.set(x + p.info.size[0] / 2, 0, 0); x += p.info.size[0] + gap;
     scene.add(h); paintGroup(ctx, h, { type: 'stairwater' });
+    if (p.info.slots && q.has('goods')) { const G = ['bread', 'bottles', 'books', 'lanterns', 'fruit', 'fish', 'shells', 'cloth']; await Promise.all(p.info.slots.map(async (v, i) => { const o = (await loadPiece('goods_' + G[i % 8], colors)).make(); o.position.set(...v); if (i > 3) o.rotation.x = .3; h.add(o); })); }
     if (p.clips.length) { const m = new T.AnimationMixer(g); m.clipAction(p.clips[0]).play(); mixers.push(m); }
     for (const [lx, ly, lz, c, r] of p.info.lights) { // a pool of light on the street, the way the land will do it
       h.updateMatrixWorld(); lamps.push(new T.Vector3(lx, ly, lz).applyMatrix4(h.matrixWorld).toArray());

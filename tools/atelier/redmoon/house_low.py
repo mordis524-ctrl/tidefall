@@ -22,11 +22,11 @@ for t,o in((90,(W,0,D)),(270,(-W,0,-D))):
     a.blocks(cell=(.5,.42),v=.74,deep=.06,cut=False,wide=(1,3),tall=(1,1),keep=lambda u,v:.95 if v<.8 else .5)
 n=Wall((W,0,-D),2*W,H,180);n.back();n.blocks(cell=(.8,.7),cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.5)
 upS=(0,PITCH/sl,-1/sl);upN=(0,PITCH/sl,1/sl)
-hood=lambda p:abs(p.x+1.1)<.8 and p.y<3.25-abs(p.x+1.1)*.8 and p.z>.45
+hood=lambda p:abs(p.x+1.1)<.8 and p.y<3.1-abs(p.x+1.1)*.8 and p.z>.45
 roof((-W-.45,EY,EZ),(1,0,0),upS,2*W+.9,EZ*sl,v=.58,skip=hood);roof((W+.45,EY,-EZ),(-1,0,0),upN,2*W+.9,EZ*sl,lip=False,seg=3,tw=.6,tl=.7)
 ridge((-W-.5,RY+.02,0),(W+.5,RY+.02,0),r=.24,step=.5)
 # a pointed little hood over the door
-hl=sqrt(1+.8**2);un=lambda p:p.y<main(p.z)-.03
+hl=sqrt(1+.8**2);un=lambda p:p.y<main(p.z)-.16
 roof((-1.1-.82,3.28-.82*.8,.2),(0,0,1),(1/hl,.8/hl,0),2.42,.82*hl,skip=un,tw=.4,tl=.4,broken=0);roof((-1.1+.82,3.28-.82*.8,2.62),(0,0,-1),(-1/hl,.8/hl,0),2.42,.82*hl,skip=un,tw=.4,tl=.4,broken=0)
 ridge((-1.1,3.3,2.66),(-1.1,3.3,.2),r=.17,step=.4);ball((-1.1,3.52,2.6),(.08,.12,.08))
 for sd in(-1,1):bar((-1.1+sd*.8,3.28-.8*.8-.07,2.55),(-1.1,3.21,2.55),.09,.17,mat='shutter',pal='shutter',v=.62,reg='slat');tube([(-1.1+sd*.62,1.75,D+.05),(-1.1+sd*.64,2.1,D+.45),(-1.1+sd*.66,2.6,D+.75)],.05,pal='wood',v=.5,n=4,reg='wood')

@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import REG, LEAF, GLOW, OUT
 
-FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#c9b6bd','glow':'#ffffff'}
+FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff'}
 PALETTES = {'roof':{'terracotta':'#ec8a5c','rosewine':'#b5405a','honey':'#dc9a3e'},
             'cloth':{'wine':'#c02744','bay':'#1f9a9c','saffron':'#e59a2c'},
             'shutter':{'teal':'#46b3b4','plum':'#7a4a9c','moss':'#6f9444'},
@@ -213,7 +213,7 @@ class Wall:
         while y<h-.12:
             t=min(step*rng.uniform(.85,1.2),h-y);w=size*(1.5 if i%2 else 1)
             c=s.at(w/2-deep*.6 if u<s.w/2 else s.w-w/2+deep*.6,y,0)-s.n*(size*(1.0 if i%2 else 1.5)/2-deep)
-            rock(c,(w,t-.03,size*(1.0 if i%2 else 1.5)),v=v+.12*(y/h-.5)+J(.09),bevel=.06,rot=(0,s.turn,0),jit=.03,ramp=.12);y+=t;i+=1
+            rock(c,(w,t-.03,size*(1.0 if i%2 else 1.5)),v=v+.12*(y/h-.5)+J(.09),bevel=.06,rot=(0,s.turn,0),jit=.03,ramp=.12,sides='sew');y+=t;i+=1
     # openings ------------------------------------------------
     def arch(s,uc,v0,w,h,ring=.26,deep=.2,n=7,v=.74,sill=False,key=True,flat=False,jamb=None,plain=False):
         """Stone surround. h = to the top of the opening; the top is a half circle (or flat)."""
@@ -337,8 +337,7 @@ def roof(o,ax,up,w,l,tw=.46,tl=.52,v=.56,lip=True,skip=None,broken=.05,loose=.05
             q=rng.random();L=tl*1.22;a2,u2=ax,up;lf=.06+J(.014)
             vv=v+rng.choice([-.24,-.13,-.06,0,.05,.12,.2])*wild+grade*(j/max(1,ny-1)-.5)
             if j==0:p=p-up*(.03+rng.random()*.09*wild)
-            if q<broken:
-                if j==0:continue
+            if q<broken and j:
                 p=p+up*tl*.34;L*=.74                                   # snapped short, the dark shows under it
             elif q<broken+loose:
                 t=J(.2);u2=(up+ax*t).normalized();a2=(ax-up*t).normalized();p=p-up*rng.uniform(.03,.14);lf+=.035
@@ -400,7 +399,7 @@ def card(p,s,kind,v,roll=None,face=None,spread=.5,aspect=1,hang=False,bend=.16):
     if hang:P=[q-b*h for q in P]
     c=tint('bloom' if kind in('flower','petal') else 'tint',v)
     keep=XF[0];XF[0]=None
-    add(P,'flower' if kind in('flower','petal') else 'leaf',[c*.72]*2+[c]*2,uv=[(x+2,y+H-2),(x+W-2,y+H-2),(x+W-2,y+2),(x+2,y+2)],n=(n+FACE*1.4),ao=.45)
+    add(P,'leaf' if kind=='leaf' else 'flower',[c*.72]*2+[c]*2,uv=[(x+2,y+H-2),(x+W-2,y+H-2),(x+W-2,y+2),(x+2,y+2)],n=(n+FACE*1.4),ao=.45)
     XF[0]=keep
 def clump(c,r,n=26,size=.7,leaf=.5,trail=0,v=0,ground=None):
     """A soft cushion of flowers: dark wine belly, pale top. c = middle, r = (x,y,z) radii."""
@@ -430,7 +429,7 @@ def petals(c,r,n=10,y=.02,size=.5,v=.7):
 def grass(c,s=.4,n=4):
     for i in range(n):card(Vector(c)+Vector((J(s*.6),s*.18,J(s*.3))),s*rng.uniform(.8,1.2),'leaf',.5+J(.15),spread=.5)
 def pot(at,s=1,kind='flower',pal='clay',v=.52,n=16,trail=1):
-    x,y,z=at;turn([(0,.17*s,v-.22),(.05*s,.2*s,v),(.27*s,.28*s,v+.06),(.29*s,.33*s,v+.2),(.38*s,.33*s,v+.14),(.4*s,.29*s,v+.22),(.35*s,.26*s,.1)],pal=pal,n=9,at=at,reg='roof',caps=(False,True),wob=.03)
+    x,y,z=at;turn([(0,.17*s,v-.22),(.05*s,.2*s,v),(.27*s,.28*s,v+.06),(.29*s,.33*s,v+.2),(.38*s,.33*s,v+.14),(.4*s,.29*s,v+.22),(.35*s,.26*s,.1)],pal=pal,n=8,at=at,reg='roof',caps=(False,True),wob=.03)
     if kind=='flower':clump((x,y+.58*s,z),(.33*s,.26*s,.33*s),n,.56*s,trail=trail)
     else:
         for i in range(n):a=i*2.4;card((x+cos(a)*.14*s,y+(.5+.24*rng.random())*s,z+sin(a)*.14*s),.52*s,'leaf',.5+.3*(i/n)+J(.08),spread=.8)
