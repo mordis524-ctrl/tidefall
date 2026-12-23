@@ -2,6 +2,7 @@
 import { saveHero } from '../save.js';
 import { TOWN_ID, createTravel, routeHero } from '../travel.js';
 import { toTitle } from '../menus.js';
+import { enter } from '../zoneTitle/zoneTitle.js';
 import { $, scene } from '../core.js';
 import { giveBody } from '../enemyPool.js';
 import { createPetFollow } from '../pets/petFollow.js';
@@ -73,6 +74,6 @@ function lootNoteToast(h){const n=h.lootNote;if(!n)return;delete h.lootNote;G.sa
 export function playSaved(h){
   G.quickHero=false;
   const route=routeHero(h,ZONE.id);
-  if(route==='here'){applyHero(h);restartRun();looks.arrive(h,IS_TOWN);lootNoteToast(h);}   // LOOKS: branch reminder in town
+  if(route==='here'){enter(ZONE.id,h);/* ZONE TITLES */applyHero(h);restartRun();looks.arrive(h,IS_TOWN);lootNoteToast(h);}   // LOOKS: branch reminder in town
   else if(route==='failed'){toTitle();toast('Could not save your hero. Please try again.');}
 }

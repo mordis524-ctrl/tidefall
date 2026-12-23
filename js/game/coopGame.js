@@ -24,6 +24,7 @@ import { sfx } from '../audio.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
+import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
 import { BRAINS, G, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
   forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
@@ -234,9 +235,9 @@ coop.update = dt => {
   const t = now(), f = coop.friend, link = coop.link;
   play.tick(t); for (const e of play.due()) act(e);
   // both ready?
-  if (link.open && !readySaid && G.warm && heroModel.ready) { readySaid = true; coop.tell('ready', me()); }
-  if (coop.host && friendReady && G.warm && heroModel.ready) go();
-  if (!coop.live && lostT < 0 && G.warm && !panel.cardId) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: 'Leave', go: coop.leave });
+  if (link.open && !readySaid && G.warm && heroModel.ready && !titleHolds()) { readySaid = true; coop.tell('ready', me()); }
+  if (coop.host && friendReady && G.warm && heroModel.ready && !titleHolds()) go();   // ZONE TITLES: nobody fights while a title is up
+  if (!coop.live && lostT < 0 && G.warm && !panel.cardId && !titleHolds()) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: 'Leave', go: coop.leave });
   // lost?
   if (coop.live && f && t - heard > COOP.net.lostAfter) lose('lost');
   if (coop.guest && lostT >= 0) {
