@@ -25,7 +25,7 @@ const farther=new Map();
 export const basicAttack=()=>{const B=CLASSES[G.hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;if(!marks.has('longReach'))return B;   // TIDEMARKS: Long Reach
   if(!farther.has(B))farther.set(B,{...B,rangeM:B.rangeM*marks.reach(),hitRangeM:B.hitRangeM*marks.reach()});return farther.get(B);};
 // STONES: the weapon is the only gear (no armor look); gearStats adds the socketed Tidestones (js/equip.js).
-export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),off:modelFor(st.eq.off?.name)});recalcStats();}
+export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name),rar:st.eq.weapon?.rar,off:modelFor(st.eq.off?.name)});recalcStats();}
 // BALANCE: the hero's own stats come from class + level + form (js/data/classStats.js via js/heroStats.js), worked out
 // fresh every time (old saves' stored dmg/maxHp are replaced). Gear, Tidestones and souls go on top (st.gb).
 // Extra fields: st.base (class part), st.critMul, st.as (class + weapon attack speed), st.dr (class armor), st.healBonus, st.petMul.

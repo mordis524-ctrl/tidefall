@@ -13,6 +13,7 @@ import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
 import { createTwoHands, twoGrip } from './looks/twoHands.js';
+import { RAR } from './data/items.js';
 import { TWO, twoFist, twoHold } from './data/twoHands.js';
 import { bowString } from './looks/bowString.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
@@ -55,6 +56,7 @@ export function createHero(player) {
     // TWO HANDS: the weapon decides, not the class. Until the moves are loaded the old ones play.
     const hold = WEAPONS[hero.gear?.off] ? null : twoHold(w, WEAPONS[w].name, hero.key), was = hero.two;
     hero.two = hold && createTwoHands(body, hero.mdl.mixer, hero.key, hold); was?.stop();
+    if (hero.two) hero.two.onLand = (at, color) => hero.onLand?.(at, color);
     equipWeapon(body, w, 'Right', hold ? { hold, grip: twoGrip(hero.key, 'Right') } : {});
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
     hero.pair = !WEAPONS[hero.gear?.off] && MODELS[hero.key].pair === typeOf(w) ? w : null;   // the Rogue holds her dagger in both hands
@@ -131,12 +133,15 @@ export function createHero(player) {
     // gear.armor is ignored: armor never changes the hero's body.
     setGear(gear) {
       const key = (gear.weapon || '') + '|' + (gear.off || '');
+      if (hero.gear && gear.weapon === hero.gear.weapon) hero.gear.rar = gear.rar;
       if (key === hero.gearKey) return; hero.gearKey = key; hero.gear = gear;
       holdGear();
     },
     // TWO HANDS: the basic attack asks when the blade will land (js/game/heroUpdate.js). beat = seconds until the next strike.
     // null = not a two-handed weapon: the swing and its hit stay as they are.
     heavyHit(beat, big) { hero.beat = beat; hero.big = big; return hero.two?.ready ? TWO.hit / Math.min(2.4, Math.max(1, TWO.beat / beat)) : null; },
+    // the slash of a two-handed weapon has the color of its rarity; a color set here wins (War Cry). onLand(at, color) = the overhead swing comes down
+    set slashColor(c) { hero.slash = c; }, set onLand(f) { hero.onLand = f; },
     get two() { return hero.two || null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
@@ -191,6 +196,7 @@ export function createHero(player) {
       const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
       if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
       if (caster && !two) pose(mdl.body, dt);
+      if (two) two.color = hero.slash || RAR[hero.gear?.rar]?.c || '#ffffff';
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
       if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);

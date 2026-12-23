@@ -1,11 +1,12 @@
 import { icon } from '../ui/icons.js';
-import { style, ink, world } from '../data/worldMap.js';
+import {startIsland, style, ink, world } from '../data/worldMap.js';
 import { survey, journal, localPins, knownLands } from './explore.js';
 import { painter } from './render.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
+  if(zone.id===startIsland.id&&!world.lands.includes(startIsland))world.lands.push(startIsland);   // ISLAND
   const map=survey(zone,arena,dungeon);
   const mini=document.createElement('aside'),book=document.createElement('dialog');
   mini.id='tfMini';mini.hidden=true;mini.style.setProperty('--chart-size',style.mini+'px');

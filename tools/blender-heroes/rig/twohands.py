@@ -163,12 +163,40 @@ class Holder(Body):
             self.path[s] = list(zip(w, phi))
         self.scan = None
 
+    def keep(self, k):
+        R, p = self.now; h = R['RightHand']; b = unit(h @ self.thru['Right']); x = h @ self.x['Right']; yaw = (k['hipR'][0] + k['spine'][0]) * RAD
+        self.poses.append(dict(p=dict(p), at=p['RightHand'] + h @ self.at['Right'], b=b, x=unit(x - (x @ b) * b), up=R['Head'] @ self.R['Head'].T @ np.array([0, 1., 0]), fwd=np.array([np.sin(yaw), 0, np.cos(yaw)])))
+
+    def turn_weapon(self, loop, fps, face=0.):
+        """How the weapon is turned in the fists, frame by frame: while it flies its edge leads, and all the time its wide guard
+        (or the hammer's head) keeps clear of the head, chest, shoulders and arms. face = how much the flat side wants to look forward.
+        -> radians around the handle, and the closest the weapon comes to the body in every frame (metres)"""
+        A = np.radians(np.arange(0, 180, 5)); n = len(self.poses); cost = np.zeros((n, len(A))); gap = np.zeros((n, len(A))); tips = np.array([q['at'] + q['b'] * 1.1 for q in self.poses])
+        for i, q in enumerate(self.poses):
+            p, b, x = q['p'], q['b'], q['x']; z = np.cross(x, b); e = np.cos(A)[:, None] * x - np.sin(A)[:, None] * z
+            W = np.concatenate([q['at'] + b * h + e[:, None] * np.array(across)[None, :, None] for h, across in ((.10, (-.18, .18)), (.18, (-.36, -.2, .2, .36)), (.26, (-.36, -.2, .2, .36)), (.36, (-.34, .34)), (.7, (-.16, 0, .16)), (.95, (-.3, .3)))], 1)
+            up = q['up']; best = np.full((len(A), W.shape[1]), 9.)
+            for a, c, rad in ((p['Head'], p['Head'] + up * .13, .125), (p['Neck'], p['Head'], .06), (p['Spine1'], p['Spine2'], .15), (p['LeftArm'], p['RightArm'], .10), (p['Hips'], p['Spine1'], .14), (p['LeftArm'], p['LeftForeArm'], .06), (p['RightArm'], p['RightForeArm'], .06)):
+                d = c - a; t = np.clip((W - a) @ d / (d @ d), 0, 1); best = np.minimum(best, np.linalg.norm(W - a - t[..., None] * d, axis=-1) - rad)
+            gap[i] = best.min(1); v = (tips[min(i + 1, n - 1)] - tips[max(i - 1, 0)]) * fps / 2; sp = np.linalg.norm(v); cost[i] = 14 * np.maximum(0, .07 - gap[i]) / .07 + 40 * np.maximum(0, -gap[i]) / .05
+            if sp > 1: off = np.degrees(np.arccos(np.clip(np.abs(e @ (v / sp)), 0, 1))); cost[i] += min(1, (sp / 9) ** 2) * (off / 28) ** 2
+            cost[i] += face * (e @ q['fwd']) ** 2
+        D = np.abs(A[:, None] - A[None]); D = np.minimum(D, np.pi - D); step = (np.degrees(D) / (16 * 60 / fps)) ** 2; order = list(range(n - 1)) * 3 if loop else list(range(n)); best = cost[order[0]].copy(); back = []
+        for i in order[1:]: tot = best[:, None] + step; back.append(tot.argmin(0)); best = tot.min(0) + cost[i]
+        at = [int(best.argmin())]
+        for q in back[::-1]: at.append(int(q[at[-1]]))
+        at = at[::-1]
+        if loop: at = at[n - 1:2 * (n - 1)]; at += at[:1]
+        roll = np.unwrap(A[at] * 2) / 2
+        for _ in range(3): e = np.r_[roll[:1], roll, roll[-1:]]; roll = e[:-2] * .25 + e[1:-1] * .5 + e[2:] * .25
+        return roll, gap[np.arange(n), at]
+
     def play(self, frames, fps=30, loop=False, gap=GAP):
         """frames = one dict of numbers each -> [(local turns, hips)]"""
         self.scan = dict(Right=[], Left=[]); self.twist = dict(Left=[], Right=[]); self.log = []; self.track = []; out = []
         for k in frames: self.hold(k, gap)
-        self.settle(fps, loop); self.twist = dict(Left=[], Right=[])
-        for i, k in enumerate(frames): self.frame_no = i; out.append(self.hold(k, gap)); self.log.append(self.miss); self.track.append(self.tip)
+        self.settle(fps, loop); self.twist = dict(Left=[], Right=[]); self.poses = []
+        for i, k in enumerate(frames): self.frame_no = i; out.append(self.hold(k, gap)); self.log.append(self.miss); self.track.append(self.tip); self.keep(k)
         return out
 
     def movie(self, keys, seconds, loop=False, wave=None, fps=30, gap=GAP):
@@ -201,7 +229,7 @@ def write(path, full, names, clips, B):
         if dt == '<i2': f['normalized'] = True
         if bounds: f.update(min=np.atleast_1d(a.min(0)).tolist(), max=np.atleast_1d(a.max(0)).tolist())
         doc['accessors'].append(f); return len(doc['accessors']) - 1
-    ids = {n: i for i, n in enumerate(names)}; doc['nodes'] = [dict(name=full[n]) for n in names]; doc['scenes'] = [dict(nodes=[i for i, n in enumerate(names)], extras={s: dict(at=B.at[s].round(5).tolist(), thru=B.thru[s].round(5).tolist(), along=B.x[s].round(5).tolist()) for s in B.at})]; doc['scene'] = 0; still = acc([[0.]], 'SCALAR', bounds=True)
+    ids = {n: i for i, n in enumerate(names)}; doc['nodes'] = [dict(name=full[n]) for n in names]; doc['scenes'] = [dict(nodes=[i for i, n in enumerate(names)], extras={s: dict(at=B.at[s].round(5).tolist(), thru=B.thru[s].round(5).tolist(), along=B.x[s].round(5).tolist()) for s in B.at} | dict(roll={n: dict(fps=c['fps'], at=c['roll'].round(3).tolist()) for n, c in clips.items()}))]; doc['scene'] = 0; still = acc([[0.]], 'SCALAR', bounds=True)
     for cn, c in clips.items():
         an = dict(name=cn, channels=[], samplers=[]); keep = np.unique(np.r_[np.arange(0, c['n'], c.get('step', 1)), c['n'] - 1]); time = acc((keep / c['fps'])[:, None], 'SCALAR', bounds=True)
         def chan(n, path_, a, kind, dt):
@@ -217,6 +245,10 @@ def write(path, full, names, clips, B):
 key_name = lambda p: Path(p).stem
 
 
+def far(name, near, fps):
+    print(f'      {name}: weapon {near.min() * 100:.0f} cm from the body at the closest; under 4 cm at', ' '.join(f'{i / fps:.2f}' for i in np.where(near < .04)[0]) or 'no time')
+
+
 def tell(key, name, B):
     m = np.array(B.log); print(f'{key:14} {name:9} hands off the handle R {m[:, 0].max() * 100:.1f} L {m[:, 1].max() * 100:.1f} cm (L at {", ".join(str(i) for i in np.where(m[:, 1] > .02)[0][:40])}), wrists bent R {m[:, 2].max():.0f} L {m[:, 3].max():.0f}, elbows R {m[:, 4].min():.0f}-{m[:, 4].max():.0f} L {m[:, 5].min():.0f}-{m[:, 5].max():.0f}, forearms turned R {min(B.twist["Right"])}..{max(B.twist["Right"])} L {min(B.twist["Left"])}..{max(B.twist["Left"])}')
 
@@ -226,8 +258,8 @@ def make(key, raw=None, check=False):
     B = Holder(body, {n: parent[n] for n in body}, rest, P); B.grips(BODIES[key].get('spot'), BODIES[key].get('flip')); print(f'{key:14} handle at {B.spot[0]:.3f} along, {B.spot[1]:.3f} out, ring {B.ring:.3f}'); c = own_run(key, names, parent, rest, back, k); clips = {}
     for name, m in moves.build(B).items():
         cl = B.movie(m['keys'], m['seconds'], m.get('loop'), m.get('wave'), m.get('fps', 30)); cl['step'] = m.get('step', 1); clips[name] = cl
-        tell(key, name, B)
-    clips['TwoRun'] = moves.run(B, c, rest, parent, back, k); tell(key, 'TwoRun', B)
+        tell(key, name, B); cl['roll'], near = B.turn_weapon(m.get('loop'), cl['fps'], moves.FACE if m.get('loop') else .3); far(name, near, cl['fps'])
+    clips['TwoRun'] = moves.run(B, c, rest, parent, back, k); tell(key, 'TwoRun', B); clips['TwoRun']['roll'], near = B.turn_weapon(True, 30); far('TwoRun', near, 30)
     if BODIES[key].get('robe') and raw: import twohand_cloth; twohand_cloth.bake(BODIES[key]['robe'], raw, clips)
     if check: return B, clips
     # back into the file's own space

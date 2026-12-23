@@ -22,6 +22,8 @@ export const world={
     ...DOORS.map(d=>({...d,...isles[d.id],color:d.light,from:vale}))
   ]
 };
+// ISLAND: not one of the lands yet. It is added only while a hero stands on it (js/map/atlas.js), so nobody else sees it.
+export const startIsland={id:'startIsland',name:'The Island',icon:'wheel',at:[49,72],size:9,color:ink.mint};
 export const style={
   town:{cell:2,sight:14,span:35,focus:42,depth:25,tile:2.95},
   vale:{cell:5,sight:30,span:82,focus:103,bridge:13,width:4.4,water:7.8,road:2.6},
