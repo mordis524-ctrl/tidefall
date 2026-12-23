@@ -7,6 +7,7 @@ import {createPuppet} from '../looks/puppet.js';
 import {FOLK} from '../data/smith.js';
 import {paintPiece} from '../fx/paintAtlas.js';
 import {createCardTable} from './cardTable.js';
+import {heldPivot} from '../stones/weaponLooks.js';
 
 const TALK=1.9;
 const star=(()=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.13:.3;s[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r);}return new T.ExtrudeGeometry(s,{depth:.07,bevelSize:.03,bevelThickness:.03,bevelSegments:2}).translate(0,0,-.035);})();
@@ -45,8 +46,8 @@ export function createTownFolk({scene,player,groundY,circles,glowTex,news,open})
         p.body.update(dt);
         const kind=news(p.f.id);p.names[1].visible=kind==='shop';p.names[0].visible=!p.names[1].visible;
         if(p.fire)p.fire.children[0].material.opacity=.7+.08*Math.sin(t*9)+.05*Math.sin(t*23);
-        // once, when the body is there: fire light on the smith, and no shadow or ink line of their own for the small parts (draw calls)
-        if(!p.lit&&p.body.ready){p.lit=true;p.body.root.traverse(o=>{if(!o.isMesh)return;let held=false;for(let q=o;q&&q!==p.body.root;q=q.parent)held=held||!!q.userData.weapon;const small=(o.geometry.index?.count||9e9)<3000;if(held||small)o.castShadow=false;if(small&&o.userData.ol)o.visible=false;
+        // once, when the body and what it holds are there: fire light on the smith, and no shadow or ink line of their own for the small parts (draw calls)
+        if(!p.lit&&p.body.ready&&(!p.f.look.weapon||heldPivot(p.body.root))){p.lit=true;p.body.root.traverse(o=>{if(!o.isMesh)return;let held=false;for(let q=o;q&&q!==p.body.root;q=q.parent)held=held||!!q.userData.weapon;const small=(o.geometry.index?.count||9e9)<3000;if(held||small)o.castShadow=false;if(small&&o.userData.ol)o.visible=false;
           if(p.fire&&!o.userData.ol)for(const m of [].concat(o.material||[]))m.emissive?.add(new T.Color(.1,.036,.005));});}
         p.k+=((kind==='story'?1:0)-p.k)*Math.min(1,dt*5);p.light.visible=p.k>.02;p.light.scale.setScalar(Math.max(.001,p.k*1.25));
         p.light.position.y=p.root.position.y+3.3+.09*Math.sin(t*2.1+p.f.at[0]);p.shape.rotation.y=t*1.1;p.halo.material.opacity=.45+.2*Math.sin(t*2.6);
