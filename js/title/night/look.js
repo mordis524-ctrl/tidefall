@@ -11,7 +11,7 @@ export const LOOK = {
   moon: { face: '#f1ebe0', sea: '#b3badf', glow: '#7f9aff', ring: '#cfd9ff' },
   clouds: { opacity: .92 },
   sea: { deep: '#0a1a58', near: '#0c2766', shallow: '#1fa0b8', path: '#e6eeff', foam: '#dcecff', skyK: .8 },
-  lamp: { beam: [1.0, .78, .40], beamK: 1.05, wash: [.46, .30, .12], seaK: .8, lamp: [1.15, .84, .42], halo: [1.0, .70, .34], spin: .17 },
+  lamp: { beam: [1.0, .78, .40], beamK: 1.05, wash: [.46, .30, .12], seaK: .8, lamp: [.72, .52, .26], halo: [.72, .50, .24], spin: .17 },
   glow: 1.3,                                          // how hard the baked windows and lanterns shine
   reflect: .62,                                        // castle and lighthouse mirrored in the water
   fall: { a: '#9fd4ff', b: '#f4f9ff', c: '#3f72c0' },

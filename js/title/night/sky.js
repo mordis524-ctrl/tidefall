@@ -90,7 +90,7 @@ export function makeMoon(look, moonDir) {
         float o=max(r-1.,0.);float fade=smoothstep(${S.toFixed(1)},1.6,r);
         vec3 g=glow*(exp(-o*3.4)*.42+exp(-o*.95)*.17)+ring*exp(-(r-2.35)*(r-2.35)/.0784)*.055;
         gl_FragColor=vec4(mix(g*fade,mc,disc),disc);}` });
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(R * S * 2, R * S * 2), m); o.position.copy(moonDir).normalize().multiplyScalar(SKY_R * .98); o.lookAt(0, 0, 0); o.renderOrder = 2; o.frustumCulled = false; return o;
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(R * S * 2, R * S * 2), m); o.position.copy(moonDir).normalize().multiplyScalar(SKY_R * .98); o.userData.r = SKY_R * .98; o.lookAt(0, 0, 0); o.renderOrder = 2; o.frustumCulled = false; return o;
 }
 
 // Clouds: painted puffs (assets/models/blender/title/clouds.webp, four in a column, made by tools/atelier/title/clouds.py). [which, degrees sideways, degrees up, width, speed, see-through]

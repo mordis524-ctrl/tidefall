@@ -27,14 +27,18 @@ body.nightTitle #title .panel{position:absolute;inset:0;display:block;width:auto
  background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
 body.nightTitle #title .panel::before,body.nightTitle #title .panel::after,body.nightTitle #title .menu::before,body.nightTitle #title .tgLight{display:none}
 body.nightTitle #title{--tw:min(9.3vw,18.4vh)}   /* logo size */
-body.nightTitle.titleScene #title h1{position:absolute;left:4.6vw;top:6.2vh;margin:0;padding:.04em .12em .12em .04em;font-size:var(--tw);line-height:1.08;text-align:left;white-space:nowrap;
- -webkit-text-stroke:0;filter:drop-shadow(0 .012em 0 #7a4a1c) drop-shadow(0 -.006em .004em #7a4a1c) drop-shadow(0 .03em .05em #060a36) drop-shadow(0 0 .22em #ffbf6a66)}
-body.nightTitle #title .menu{position:absolute;left:5.4vw;top:calc(6.2vh + var(--tw)*1.42);width:clamp(250px,20.5vw,390px);display:grid;gap:clamp(8px,1.5vh,16px)}
+/* the logo picture (tools/atelier/title/logo.py): the word stays in the page for screen readers */
+body.nightTitle.titleScene #title h1{position:absolute;left:4.1vw;top:4.6vh;margin:0;padding:0;width:calc(var(--tw)*3.52);aspect-ratio:1560/406;font-size:0;line-height:0;color:transparent;
+ -webkit-text-stroke:0;background:url(../assets/art/logo-night.webp) center/contain no-repeat;-webkit-background-clip:border-box;background-clip:border-box;animation:none;filter:drop-shadow(0 0 calc(var(--tw)*.16) #ffbf6a44)}
+body.nightTitle.titleScene #title h1::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#fffdf2b0 50%,transparent 58%) 160% 0/260% 100% no-repeat;
+ -webkit-mask:url(../assets/art/logo-night.webp) center/contain no-repeat;mask:url(../assets/art/logo-night.webp) center/contain no-repeat;mix-blend-mode:soft-light;animation:nightGlint 9s ease-in-out 2s infinite}
+@keyframes nightGlint{0%,60%{background-position:160% 0}100%{background-position:-60% 0}}
+body.nightTitle #title .menu{position:absolute;left:5.4vw;top:calc(6.2vh + var(--tw)*1.34);width:clamp(250px,20.5vw,390px);display:grid;gap:clamp(8px,1.5vh,16px)}
 body.nightTitle #title .menu button{min-height:clamp(42px,6.6vh,66px);font-size:clamp(17px,1.35vw,25px);border-radius:999px;color:#fdfcff;text-shadow:0 1px 3px #02062a,0 0 10px #02062a88;
- background:linear-gradient(180deg,#5c78d8a6,#1c2c86c2 58%,#121d66d0);border:1.5px solid #c9d8ffb0;box-shadow:inset 0 1px 0 #ffffff70,0 6px 20px #04083a80}
-body.nightTitle #title .menu button:enabled:is(:hover,:focus-visible){background:linear-gradient(180deg,#7f9cf4c8,#2f45b0d8 58%,#1c2c86e0);border-color:#ffe3a0;box-shadow:inset 0 1px 0 #ffffff90,0 0 22px #9fc0ff88}
-body.nightTitle #title .menu :is(#tContinue,#tContinue[style*=none]+#tNew){color:#4a2412;text-shadow:0 1px 0 #fff3cf;background:linear-gradient(180deg,#fff0bd,#ffd079 46%,#eda24c);border-color:#fff4d0;box-shadow:inset 0 1px 0 #ffffffd0,0 0 26px #ffb95a70,0 6px 20px #04083a80}
-body.nightTitle #title .menu :is(#tContinue,#tContinue[style*=none]+#tNew):enabled:is(:hover,:focus-visible){background:linear-gradient(180deg,#fff7d6,#ffdd92 46%,#f7b45e);box-shadow:inset 0 1px 0 #fff,0 0 34px #ffc66ea8}
+ background:linear-gradient(180deg,#5c78d8a6,#1c2c86c2 58%,#121d66d0);border:2px solid #e9b65c;box-shadow:0 0 0 1px #5a2c2ccc,inset 0 0 0 1.5px #1a2370,inset 0 0 0 2.5px #ffe3a066,inset 0 3px 0 #ffffff30,0 6px 20px #04083a80}   /* thin gold trim */
+body.nightTitle #title .menu button:enabled:is(:hover,:focus-visible){background:linear-gradient(180deg,#7f9cf4c8,#2f45b0d8 58%,#1c2c86e0);border-color:#ffe6a6;box-shadow:0 0 0 1px #5a2c2ccc,inset 0 0 0 1.5px #1a2370,inset 0 0 0 2.5px #ffe3a0aa,inset 0 3px 0 #ffffff50,0 0 22px #9fc0ff88}
+body.nightTitle #title .menu :is(#tContinue,#tContinue[style*=none]+#tNew){color:#4a2412;text-shadow:0 1px 0 #fff3cf;background:linear-gradient(180deg,#fff0bd,#ffd079 46%,#eda24c);border-color:#fff0c0;box-shadow:0 0 0 1px #6b2f35,inset 0 0 0 1.5px #c9762f,inset 0 0 0 2.5px #fff3c8,inset 0 4px 0 #ffffff80,0 0 26px #ffb95a70,0 6px 20px #04083a80}
+body.nightTitle #title .menu :is(#tContinue,#tContinue[style*=none]+#tNew):enabled:is(:hover,:focus-visible){background:linear-gradient(180deg,#fff7d6,#ffdd92 46%,#f7b45e);box-shadow:0 0 0 1px #6b2f35,inset 0 0 0 1.5px #c9762f,inset 0 0 0 2.5px #fff,inset 0 4px 0 #ffffffb0,0 0 34px #ffc66ea8}
 body.nightTitle #title #tContinue{min-height:clamp(52px,8.4vh,82px)}
 body.nightTitle #title #tContinue small{color:#6b3a1a;opacity:1;font-size:.72em;text-shadow:none}
 /* the opening movie hands over: logo and buttons fade in last */
@@ -44,7 +48,7 @@ body.nightTitle.titleArrive #title :is(h1,.menu){animation:nightArrive var(--men
 @media (max-aspect-ratio:13/10){
  body.nightTitle #title{--tw:min(19vw,15vh)}
  body.nightTitle.titleScene #title{background:linear-gradient(transparent 58%,#060b3a99)}
- body.nightTitle.titleScene #title h1{left:0;right:0;text-align:center;top:3.4vh}
+ body.nightTitle.titleScene #title h1{left:50%;transform:translateX(-50%);top:2.6vh}
  body.nightTitle #title .menu{left:50%;top:auto;bottom:4vh;transform:translateX(-50%);width:min(78vw,340px);gap:9px}
  body.nightTitle #title .menu button{min-height:clamp(40px,5.4vh,56px)}
 }
