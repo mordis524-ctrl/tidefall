@@ -119,6 +119,12 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Decided, hard rule: no boss or world boss is ever placed in a tree area.** If a player drags one into the trees, that's on the player.
   - Found in the code: trees keep 10 m from each Bellwake giant's home (js/bellwake/vale.js), but the giants patrol up to 7 m from home and their biggest ring reaches 10 m. Claude's suggestion: 18 m clear.
 - **His concern: enemies attacking from off screen, when you can't tell where it comes from.** Claude's suggestion, not decided: no enemy may start an attack while it is off the screen of the hero it is aiming at, and anything dangerous coming from off screen shows a mark on that edge of the screen with a sound from that side.
+- **Decided: balance the Tidestones, no gift** (research topic 12). Nobody has these builds yet, so just set the numbers right: Venom and Ember down, Fury up, and extra copies of the same stone count for less.
+- **Decided: bosses get resistance.** They must not get shredded the way elites and rares do, and a build that shreds a mini-boss shouldn't automatically shred the final boss. Never so much that they can't be killed.
+- **Decided: bosses scale to the player's level in their own way, apart from the zone.** The zone scales slightly, so you can still crush it if you want.
+- **Goal, in his words:** with a good build, good research and good gear you can "curb stomp the whole entire game", and that's what people love about these games.
+  - Today (js/data/scaling.js, BOSS_OVER): dungeon bosses get +6% health and +2% damage per level the hero is over them, and it stops at 10 levels. Burn and poison hit bosses at full strength (js/stones/stoneCombat.js).
+  - Claude's suggestions, not decided: elites and rares no resistance, mini-bosses a little (about 15%), final bosses more (about 30%). Each boss also resists one kind of damage more and is weak to another, so learning him pays off. Never immune. Scale to level only, never to gear. Count resistance and extra health together, so bosses don't turn into sponges.
 - **Tone, in his words:** the game is meant to be "pretty great", and the story should hit hard, a bit like Expedition 33. Trees must be gorgeous, never a worry in a fight and never comical.
 
 **What the owner wants Tidefall to be (Dec 22, 9:04 pm)**
