@@ -43,12 +43,13 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
 | 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
-| 12 | The Unfinished | 2 | 10 | waiting | | body is on `originals`, sword coming |
+| 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | waiting | | |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | waiting | | |
 | 17 | Mumble voices and boss clips | 2 | 5 | waiting | | |
+| 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | waiting | | added by the owner Dec 22, 11:03 pm. Start it right after 4 and 5 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
 | 19 | Lighthouse Crab moves | 3 | 6 | waiting | | |
 | 20 | Shops | 3 | 15, 2 | waiting | | |
@@ -221,7 +222,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Touches:** new js/boss/hush.js, new js/fx/hushFx.js, and the shared files of job 10 (one boss at a time)
 
 ## 12. The Unfinished, final boss of the Ember Depths
-**Files:** his body is on the branch `originals` (bosses/unfinished_body.glb, 1,114,140 triangles; make the lighter copies first). The greatsword is still coming. Until it is here, build moves, room and rules with a plain stand-in on the test link.
+**Files:** branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there (body and greatsword, lighter copies). Full quality originals: branch `originals`. He always swings the sword with both hands. Widen the blade about 20%.
 **Who he is:** what the Forge Tyrant was making. Empty black armor with a burning greatsword and a burning cape. Wide and heavy, like a fortress that walks. If the model is slim, widen the shoulders, chest and arms and thicken the legs in Blender.
 **Do:**
 - The cape is made in Blender with its own bones and burns in code. The sword's fire is live: it runs along the blade, lights the floor and leaves a trail.
@@ -279,6 +280,20 @@ Lead: add questions here with the default you used. He can change any of them.
 **Do:** everyone who talks gets little voice sounds made in code, a different voice per person, with its own slider and a click to skip. After a boss kill, a button saves the last 20 seconds as a video. Off on Low graphics.
 **Done means:** the voices are cute and never annoying after ten lines, fights stay smooth while recording, the saved video plays on a phone.
 **Touches:** js/audio.js (after job 5), new js/data/voices.js, js/bellwake/dialogue.js, js/looks/classMaster.js, new js/share/, js/game/bossFight.js (after job 6), js/menus.js (Settings, after job 3)
+
+## 24. Two-handed weapons, held in both hands
+**Why:** greatswords and warhammers hit 60% harder (`TWO_HANDED`, js/data/items.js), but the hero swings them with one hand, like any sword. A huge weapon in one hand looks weightless.
+**Do:**
+- In Blender, on the heroes' shared skeleton: a two-handed ready stance, a run with the weapon held in both hands, and three heavy swings (left, right, overhead) played in turn.
+- In code, keep the left hand on the handle while the weapon is held in two hands, whatever its length. Where the left hand goes is one number per weapon, beside the grip.
+- Pick the moves by weapon, not by class, with `twoHanded()` in js/equip.js. Bows are on that list too: leave them alone.
+- Let go with the left hand smoothly for abilities that need it, then take hold again.
+- The hit lands when the blade does. Damage and attack speed stay as they are.
+- The friend's hero in co-op, the Bag's hero view and hero creation show the same hold.
+- Dual wielding is NOT part of this job. It comes later, with the Gladiator's own swings. Keep the code open for it.
+
+**Done means:** 9 or better standing, running and swinging, for a male and a female hero, with the Greatsword and the Warhammer. The left hand never floats off the handle, and no arm bends the wrong way. One switch in js/data/newLooks.js.
+**Touches:** js/heroModel.js, js/weapons.js, js/data/grips.js, js/models.js, js/data/newLooks.js (lead), assets/models/
 
 ---
 
