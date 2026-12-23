@@ -7,7 +7,7 @@ export function canJoin(h,id){
   if(!GUILDS[id])return {ok:false,why:'No such guild'};
   if(member(h,id))return {ok:false,why:'You are already one of them'};
   const no=enemies(id).find(g=>member(h,g));
-  return no?{ok:false,why:GUILDS[no].name+' would never forgive you'}:{ok:true,why:null};
+  return no?{ok:false,why:'You chose '+GUILDS[no].name}:{ok:true,why:null};
 }
 export function join(h,id){
   if(!canJoin(h,id).ok)return [];

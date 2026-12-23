@@ -5,19 +5,20 @@
 //     who(id) -> {name, job, color, voice, spot()->[x,y] on the window or null},       id 'hero' and null (the storyteller) too
 //     side:'left'|'right',            where the panel stands (the people are on the other side)
 //     look:'tide',                    a look in js/data/questLook.js
+//     land:'redmoon',                 where to look for recorded lines (js/quests/recorded.js); ahead(scene id) -> ids of the talks that may follow
 //     others(id) -> [[x,y],...],      where the other faces are, so the tail never points through one of them
 //     onLine(id), onChoose(i), onOver(), onLeave() })      onLeave = he pressed Esc; leave it out where nobody may walk away
 //   talk.show(scene)                  the next scene of the same talk: the panel stays where it is
 //   talk.close(), talk.update(dt), talk.on
-// A line with `sound` plays that recording instead of the mumble (js/talk/mumble.js); its words appear over the length of the recording.
+// A recorded line (js/quests/recorded.js, or a file in `sound`) plays instead of the mumble (js/talk/mumble.js); its words appear along with it.
 import {TALK} from '../data/questLook.js';
 import {VOICES} from '../data/voices.js';
-import {hush,speak,voiceLevel} from '../talk/mumble.js';
+import {hush,speak} from '../talk/mumble.js';
 import {lantern} from '../talk/lantern.js';
-import {getVolume} from '../audio.js';
 import {iconEl} from '../ui/icons.js';
 import {canvas,cutOut,outline,seeded,stroke,tide,wash} from './paint.js';
 import {crest} from './crests.js';
+import {recorded} from './recorded.js';
 import {FACTIONS} from '../data/factions.js';
 import {GUILDS} from '../data/guilds.js';
 
@@ -31,23 +32,13 @@ export function badge(ask){
   else s.append(iconEl(ask.kind==='cls'?CLASS_ICON[ask.id]||'star':ask.kind==='gold'?'coin':'star'));
   return s;
 }
-// A recorded line. Same shape as speak(): letters come out while it plays.
-function playSound(url,text,{onLetters,onDone}){
-  const a=new Audio(url),t0=performance.now();let over=false,frame=0;a.volume=Math.min(1,getVolume()*voiceLevel()*1.6);
-  const finish=()=>{if(over)return;over=true;cancelAnimationFrame(frame);onLetters(text.length);onDone();};
-  const tick=()=>{if(over)return;const long=isFinite(a.duration)&&a.duration>0?a.duration*.94:text.length/16,t=a.currentTime||(performance.now()-t0)/1000;
-    onLetters(Math.min(text.length,Math.round(text.length*t/long)));if(t>=long)finish();else frame=requestAnimationFrame(tick);};
-  a.play().catch(()=>{});frame=requestAnimationFrame(tick);
-  return {skip:finish,stop(){a.pause();over=true;cancelAnimationFrame(frame);},get done(){return over;}};
-}
-
 export function createTalk({sfx=()=>{},root=document.body}={}){
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box=el('section');box.id='qTalk';box.hidden=true;box.setAttribute('aria-label','Conversation');
   const dim=el('div','qDim'),panel=el('div','qPanel'),art=el('canvas','qArt'),sea=el('canvas','qSea'),name=el('div','qName'),line=el('p','qLine'),more=el('span','qMore'),list=el('div','qAnswers');
   const said=el('span'),rest=el('span','qRest'),heard=el('span','qHeard');heard.setAttribute('aria-live','polite');rest.setAttribute('aria-hidden','true');said.setAttribute('aria-hidden','true');
   line.append(said,rest);panel.append(art,sea,name,line,more);box.append(dim,panel,list,heard);root.append(box);
-  let o=null,scene=null,at=0,voice=null,person=null,look=null,tex=null,t=0,lift=TALK.calm,tip=null,path=null,W=0,H=0,key='',busy=false,out=0;
+  let o=null,scene=null,at=0,voice=null,person=null,look=null,tex=null,t=0,lift=TALK.calm,tip=null,path=null,W=0,H=0,key='',busy=false,out=0,turn=0;
   const MARGIN=300;                                                     // room around the panel for its tail
 
   // ---- painting ----
@@ -93,7 +84,11 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
     let last=0;const hooks={onLetters(n){if(n===last)return;last=n;said.textContent=l.text.slice(0,n);rest.textContent=l.text.slice(n);if(!calm)lift=Math.min(TALK.splash,lift+TALK.splash*.55);},onDone:lineDone};
     let v=l.voice??person.voice??(l.who?'anyone':'letter');
     if(v&&typeof v==='object'){const id='person:'+(l.who||'story');VOICES[id]=v;v=id;}
-    busy=true;hush();voice=l.sound?playSound(/[/:]/.test(l.sound)?l.sound:'assets/audio/voices/'+l.sound,l.text,hooks):speak(l.text,v,hooks);
+    busy=true;hush();voice?.stop();voice=null;const mine=++turn,mumble=()=>{voice=speak(l.text,v,hooks);};
+    const file=recorded.find(o.land,scene.id,l.n,l.sound&&(/[/:]/.test(l.sound)?new URL(l.sound,document.baseURI).href:l.sound));
+    if(!file)return mumble();
+    voice={skip(){turn++;hooks.onLetters(l.text.length);lineDone();},stop(){turn++;}};                              // until the file is here
+    file.then(f=>{if(mine!==turn||!o)return;f?voice=recorded.play(f,l.text,hooks):mumble();});
   }
   function lineDone(){
     busy=false;
@@ -108,8 +103,9 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
   function after(){if(!o)return;const f=o.onOver;f?.();}
 
   // ---- the answers ----
+  const lift_=y=>{for(const e of [panel,list])e.style.translate=y?`0 ${-y}px`:'';};
   function answers(){
-    list.replaceChildren();list.style.top=panel.offsetTop+panel.offsetHeight+20*unit()+'px';
+    const paints=[];lift_(0);list.classList.remove('tight');list.replaceChildren();list.style.top=panel.offsetTop+panel.offsetHeight+20*unit()+'px';
     scene.choices.slice(0,9).forEach((c,n)=>{
       const b=el('button','qAnswer'+(c.open?'':' shut'));b.type='button';b.style.setProperty('--n',n);
       const num=el('span','qNum',String(n+1)),words=el('span','qWords'),mark=badge(c.ask);
@@ -119,11 +115,13 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
       const back=el('canvas','qBack'),lit=el('canvas','qLit');b.append(back,lit,num);if(mark)b.append(mark);b.append(words);
       if(c.counts&&c.open)b.append(lantern());
       b.onclick=()=>pick(n);b.onpointerenter=()=>{if(c.open)sfx('cardTick');};list.append(b);
-      const w=b.offsetWidth,h=b.offsetHeight,cut={seed:'answer'+n,corners:[h*.5,h*.34,h*.46,h*.5],wob:1.3};
+      paints.push(()=>{const w=b.offsetWidth,h=b.offsetHeight,cut={seed:'answer'+n,corners:[h*.5,h*.34,h*.46,h*.5],wob:1.3};
       const draw=(cv,k)=>{const [,g]=canvas(w+24,h+24,cv);g.translate(12,12);const lk={...look,...k};cutOut(g,outline(w,h,cut),wash(w,h,lk,'answer'+n+k.rim),lk,{w,h,ink:2.6,rim:2.2,shadow:k!==TALK.chosen});};
-      draw(back,c.open?look.answer||(TALK.looks[o.look]||{}).answer||TALK.answer:TALK.shut);if(c.open)draw(lit,TALK.chosen);
+      draw(back,c.open?look.answer||(TALK.looks[o.look]||{}).answer||TALK.answer:TALK.shut);if(c.open)draw(lit,TALK.chosen);});
     });
-    box.style.setProperty('--answers',list.offsetHeight+'px');
+    // many long answers in a small window: closer together first, then the whole talk moves up
+    const over=()=>list.offsetTop+list.offsetHeight-innerHeight+12;if(over()>0)list.classList.add('tight');if(over()>0)lift_(Math.min(over(),panel.offsetTop-44*unit()));
+    for(const f of paints)f();
     document.activeElement?.blur?.();                                  // nothing is chosen until he chooses
   }
   function pick(n){
@@ -160,9 +158,11 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
     get on(){return !!o;},
     get state(){return o?{scene:scene.id,line:at,speaking:busy,answers:[...list.children].map(b=>b.querySelector('.qWords').textContent),side:o.side}:null;},
     open(opts){o=opts;later=null;out=0;box.hidden=false;document.documentElement.classList.add('qTalking');requestAnimationFrame(()=>box.classList.add('on'));api.show(opts.scene);},
-    show(s){scene=s;at=0;out=0;later=null;list.classList.remove('picked');box.style.setProperty('--answers','0px');say();},
-    close(){if(!o)return;o=null;voice?.stop();hush();voice=null;busy=false;out=0;box.classList.remove('on');document.documentElement.classList.remove('qTalking');list.replaceChildren();setTimeout(()=>{if(!o)box.hidden=true;},260);},
+    show(s){scene=s;at=0;out=0;later=null;list.classList.remove('picked');lift_(0);say();
+      if(s.id&&o)recorded.prepare(o.land,[s.id]).then(()=>o&&recorded.prepare(o.land,o.ahead?.(s.id)||[]));},
+    close(){if(!o)return;o=null;turn++;voice?.stop();hush();voice=null;busy=false;out=0;box.classList.remove('on');document.documentElement.classList.remove('qTalking');list.replaceChildren();setTimeout(()=>{if(!o)box.hidden=true;},260);},
     next,pick,
+    open_:()=>scene?.choices.map((c,i)=>c.open?i:-1).filter(i=>i>=0)||[],     // for checks: which answers can be picked
     update(dt){
       if(!o)return;t+=dt;lift+=(TALK.calm-lift)*(1-Math.exp(-dt*5));
       if(out>0&&(out-=dt)<=0){out=0;const f=later;later=null;f?.();if(!o)return;}

@@ -12,12 +12,18 @@
 //             tale:'...'       one line under the name in the journal
 // A STEP   { note:'journal line', at:[x,z] or 'npcId', talk:'sceneId', next:'stepId' }
 //   note may be a list [{when, text}, ...]: the first that fits. next too: [{when, to}, ...]. next may also name an ending.
-//   no talk: getting within `near` meters (3) of `at` is enough, then `next`.
+//   no talk: getting within `near` meters (3) of `at` is enough, then `next`. With a place AND a talk, the talk opens when he gets there.
 //   optional: fight:{...}      starts when he gets there; won = next, lost = `lost` (a step) or stay and try again
 //             when:{...}       the step waits until this is true, then goes to next (no `at` needed)
 //             end:'outcome'    getting to this step ends the quest
 //             topic:'...'      see above            guide:false  no light on the ground (he has to find it himself)
 //             meanwhile:{ npcId:'line' }  what people say while he is on this step
+//             with:'npcId'     this person walks along with him until he is nearly there
+// A FIGHT  { foe:'id in js/data/enemies.js', n:3, at:[x,z], name:text or [{when,text}], boss:true (the name comes up big), hp:2 (times the usual
+//            health), until:'knee' (he stops at his last bit of health instead of dying) }   the game's fight(spec) gets `name` as plain words
+// A PERSON { id, name, job, at:[x,z], face, look, voice, lines, when:{...} (only there while true), spots:[{when, at, face}] (the first that
+//            fits is where they stand, else `at`; they walk there), color (the brush stroke behind the name), hello ('Which story?') }
+// Fields that are only notes for people (trace) are ignored.
 // AN END   { outcome:{ memory:'one line for the journal', rep:{faction:n}, reward:{gold, xp, ...}, pick:[id, answer], join:'guildId', failed:true } }
 //   memory may be a list [{when, text}, ...]. A guild quest that ends well counts for that guild by itself.
 // A SCENE  { id, lines:[{who, text, voice, sound, when}], choices:[{text, when, do, to}], next:'sceneId' }
@@ -57,6 +63,9 @@ export const active=(h,id)=>{const q=record(h,id);return !!q&&!q.out;};
 export const available=(h,q,now)=>!record(h,q.id)&&know(h,q.needs,now);
 export const stepOf=(q,r)=>r&&!r.out?q.steps[r.step]:null;
 export const near=(p,at,r=NEAR)=>Math.hypot(p[0]-at[0],p[1]-at[1])<=r;
+
+// Where a person stands right now, and which way they look.
+export const standsAt=(h,p,now)=>{const s=fit(p.spots,h,now);return {at:s?.at||p.at,face:s?.face??p.face??0};};
 
 // ---- what happens. Each of these changes the hero and returns a list of events for the screen to show ----
 export function changeRep(h,id,by,out=[]){
@@ -107,7 +116,7 @@ export function askOf(k,v){
   if(k==='cls'){const c=[].concat(v);return {kind:'cls',id:c[0],tag:or(c.map(x=>ONE[x]||x)),why:or(c.map(x=>CLASS[x]||x))+' only'};}
   if(k==='member'){const g=[].concat(v),n=g.map(x=>GUILDS[x]?.name||x);return {kind:'guild',id:g[0],tag:n[0],why:'Only for '+or(n.map(x=>GUILDS[g[n.indexOf(x)]]?.members||x))};}
   if(k==='rank'){const g=GUILDS[v[0]],r=g?.ranks[v[1]]?.name||v[1];return {kind:'guild',id:v[0],tag:r,why:'Needs the rank '+r+' in '+(g?.name||v[0])};}
-  if(k==='rep'){const f=FACTIONS[v[0]],n=standing(v[1]).name.toLowerCase();return {kind:'faction',id:v[0],tag:f?.name||v[0],why:v[1]<0?'Only if '+(f?.name||v[0])+' see you as '+n:(f?.name||v[0])+' must see you as '+n};}
+  if(k==='rep'){const f=FACTIONS[v[0]],n=standing(v[1]).name.toLowerCase();return {kind:'faction',id:v[0],tag:f?.name||v[0],why:v[1]<0?'Only if '+(f?.name||v[0])+' sees you as '+n:(f?.name||v[0])+' must see you as '+n};}
   if(k==='level')return {kind:'level',tag:'Level '+v,why:'Needs level '+v};
   if(k==='gold')return {kind:'gold',tag:v+' gold',why:'You need '+v+' gold'};
   if(k==='branch')return {kind:'level',tag:'Path chosen',why:'You need to choose your path first'};
@@ -115,7 +124,7 @@ export function askOf(k,v){
 }
 export function sceneFor(book,h,id,now={}){
   const s=book.scenes.get(id);if(!s)return null;
-  const lines=(s.lines||[]).filter(l=>know(h,l.when,now)).map(l=>({...l,text:words(l.text,h,now)}));
+  const lines=(s.lines||[]).map((l,n)=>({...l,n})).filter(l=>know(h,l.when,now)).map(l=>({...l,text:words(l.text,h,now)}));   // n = its place in the file (recorded voices)
   const choices=[];
   (s.choices||[]).forEach((c,i)=>{
     const w=Object.entries(c.when||{}),open=know(h,c.when,now),asks=w.map(([k,v])=>PERSONAL.includes(k)&&askOf(k,v)).filter(Boolean);
@@ -158,6 +167,7 @@ export function act(book,h,a,now={}){
   if(q&&active(h,q.id)){
     const s=stepOf(q,record(h,q.id));
     if(a.type==='at'&&s.fight)ev.push({type:'fight',spec:s.fight,quest:q.id,then:null});
+    else if(a.type==='at'&&s.talk&&Array.isArray(s.at))ev.push({type:'scene',id:s.talk,quest:q.id});
     else if(a.type==='at'&&!s.talk)ev.push(...advance(book,h,q.id,s.next,now));
     if(a.type==='won')ev.push(...advance(book,h,q.id,a.then||s.next,now));
     if(a.type==='lost'&&s.lost)ev.push(...advance(book,h,q.id,s.lost,now));

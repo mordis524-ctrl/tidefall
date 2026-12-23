@@ -41,6 +41,8 @@
 #qTalk .qAnswer:not(.shut):is(:hover,:focus-visible,.mine) .qLit{clip-path:inset(0 0 0 0)}
 #qTalk .qAnswers:hover .qAnswer:focus-visible:not(:hover){transform:none}
 #qTalk .qAnswers:hover .qAnswer:focus-visible:not(:hover) .qLit{clip-path:inset(0 100% 0 0)}
+#qTalk .qAnswers.tight{gap:calc(7*var(--u))}
+#qTalk .qAnswers.tight .qAnswer{font-size:max(14.5px,calc(24*var(--u)));line-height:1.18;padding-top:calc(7*var(--u));padding-bottom:calc(7*var(--u))}
 #qTalk .qTag{font-style:normal;color:var(--gold);margin-right:calc(12*var(--u))}
 #qTalk .qAnswer:is(:hover,.mine) .qTag{color:#fff3c0}
 #qTalk .qBadge{flex:none;width:calc(44*var(--u));margin:calc(-8*var(--u)) 0}
@@ -97,6 +99,9 @@ html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar){opacity:0!important;poin
 #qMoment .qSeal.lamp{width:calc(190*var(--u));margin:calc(-24*var(--u)) 0 calc(-26*var(--u))}
 #qMoment .qSeal canvas{display:block;width:100%;height:auto;transform-origin:50% 18%;animation:qSwing 2.6s ease-in-out infinite}
 @keyframes qSwing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+#qMoment.foe{top:calc(170*var(--u))}
+#qMoment.foe h2{font-size:calc(84*var(--u))}
+#qMoment.foe small,#qMoment.foe .qSeal{display:none}
 #qMoment .qTale{margin:calc(12*var(--u)) 0 0;max-width:calc(900*var(--u));font-size:max(16px,calc(29*var(--u)));line-height:1.32;text-wrap:balance;animation:qRise .5s ease-out .6s both,qGo .5s ease-in calc(var(--t) - .5s) forwards}
 #qMoment .qGains{display:flex;gap:calc(34*var(--u));animation:qRise .5s ease-out 1s both,qGo .5s ease-in calc(var(--t) - .5s) forwards}
 #qMoment .qGains span{display:flex;align-items:center;gap:calc(9*var(--u));font-size:max(16px,calc(29*var(--u)));color:var(--gold)}

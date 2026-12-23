@@ -28,7 +28,7 @@ export function createMoments({sfx=()=>{},openJournal=()=>{},root=document.body}
   function show(m){
     left=MOMENTS[m.kind==='failed'?'end':m.kind];box.className=m.kind;box.replaceChildren();box.style.setProperty('--t',left+'s');
     const row=el('div','qTitle'),u=Math.min(innerWidth/1920,innerHeight/1080),head=el('h2','',m.title);
-    const s=el('span','qSeal'+(m.crest?'':' lamp'));if(m.crest)s.innerHTML=m.crest;else s.append(lightPicture(m.kind==='failed'?'blue':m.kind==='end'?'gold':'step'));row.append(s);
+    const s=el('span','qSeal'+(m.crest?'':' lamp'));if(m.crest)s.innerHTML=m.crest;else if(m.kind!=='foe')s.append(lightPicture(m.kind==='failed'?'blue':m.kind==='end'?'gold':'step'));row.append(s);
     row.append(el('small','',m.small),head);box.append(row);
     const w=Math.max(520*u,row.offsetWidth+190*u),c=sweep(w,150*u,MOMENTS.colors[m.kind],m.title);c.className='qSweep';row.prepend(c);
     if(m.text)box.append(el('p','qTale',m.text));
@@ -55,8 +55,9 @@ export function createMoments({sfx=()=>{},openJournal=()=>{},root=document.body}
             const pair=f.rival?[r.faction,f.rival]:null;if(pair)feuds.push({pair,now:hero.rep,was:{[r.faction]:r.now-r.by,[f.rival]:(hero.rep[f.rival]||0)-(other?.by||0)}});}
           list.push({kind:e.failed?'failed':'end',small:e.failed?'A story lost':'The end of a story',title:q.name,text:words(x.memory,hero,now),gains,feuds,sound:e.failed?'soulRelease':'soulRank'});
         }
-        if(e.type==='join'){const g=GUILDS[e.guild];list.push({kind:'join',small:'You are one of',title:g.name,text:g.line,crest:crest(g.crest,g.colors),sound:'soulFirst'});}
-        if(e.type==='rank'){const g=GUILDS[e.guild];list.push({kind:'rank',small:g.name+' call you',title:e.name,crest:crest(g.crest,g.colors),sound:'soulRank'});}
+        if(e.type==='join'){const g=GUILDS[e.guild];list.push({kind:'join',small:'You belong to',title:g.name,text:g.line,crest:crest(g.crest,g.colors),sound:'soulFirst'});}
+        if(e.type==='fight'&&e.spec.boss&&e.spec.name)list.push({kind:'foe',small:'',title:words(e.spec.name,hero,now),sound:'boss'});
+        if(e.type==='rank'){const g=GUILDS[e.guild];list.push({kind:'rank',small:g.name+' calls you',title:e.name,crest:crest(g.crest,g.colors),sound:'soulRank'});}
       }
     },
     track(q,fresh){

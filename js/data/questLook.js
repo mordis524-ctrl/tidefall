@@ -17,6 +17,7 @@ export const TALK={
   chosen:{base:['#ff8f7a','#ec4a68','#b0245a'],strokes:['#ffab8c','#ff6f74','#d93a66','#a01f58'],rim:'#fff3ee'},
   shut:{base:['#2a3456','#1f2848','#1a2140'],strokes:['#333f64','#28325a','#1e2748'],rim:'#7688ac'},
   splash:7,calm:2.2,                    // how high the tide in the panel jumps with every syllable, and how it lies when nobody talks
+  voice:{volume:1.15,music:.5,wait:1.2},   // recorded lines: loudness next to the mumble, how much of the music stays (.5 = 6 dB less), longest wait for a file in seconds
   // the camera while people talk (world.js `view`): share of the usual distance, how low it comes, how far the two stand off the middle (share of the window)
   view:{back:.5,low:.46,aside:.165,ease:3.2}
 };
@@ -33,4 +34,4 @@ export const BOOK={look:'tide',deep:118,lanterns:14,          // design units of
   lands:{redmoon:'Redmoon Coast',applebellGreen:'Applebell Green',bellwake:'Bellwake Vale',demo:'The practice steps'},
   kinds:{main:'The big story',guild:'Guild stories',side:'Short stories'},
   brush:{main:'#d6426b',guild:'#8a5fd0',side:'#1d8f97',done:'#3a5478'}};
-export const MOMENTS={begin:4.6,end:7.2,rank:4.6,join:4.6,colors:{begin:['#c8385f','#ff8a72'],end:['#c07a1c','#ffd069'],failed:['#3b4a78','#8da2d8'],join:['#5b3fae','#a58cf0'],rank:['#1b7f86','#74e2cf']}};   // seconds; [deep, bright] of the brush stroke
+export const MOMENTS={begin:4.6,end:7.2,rank:4.6,join:4.6,foe:3.2,colors:{foe:['#7a1030','#ff5d5d'],begin:['#c8385f','#ff8a72'],end:['#c07a1c','#ffd069'],failed:['#3b4a78','#8da2d8'],join:['#5b3fae','#a58cf0'],rank:['#1b7f86','#74e2cf']}};   // seconds; [deep, bright] of the brush stroke
