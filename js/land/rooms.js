@@ -55,7 +55,7 @@ export function createRooms({ spaces, lift, player, st, G, env, outside, opens =
   const pause = s => new Promise(ok => setTimeout(ok, s * 1000));
   async function go(id, { quick = false, at = null, sound = 'door' } = {}) {
     if (moving) return false; const to = id ? rooms.get(id) : null, from = here; if (id && !to || to === from) return false;
-    moving = true; near = null; ask(null); G.moving = G.held = false; st.target = null; st.invuln = Math.max(st.invuln || 0, 1.5);
+    moving = true; ask(null); G.moving = G.held = false; st.target = null; st.invuln = Math.max(st.invuln || 0, 1.5);
     try {
       if (!quick) { shade.classList.add('on'); sound && env.sfx?.(sound); await Promise.all([pause(.34), to && fetchRoom(to)]); } else if (to) await fetchRoom(to);
       const [x, z] = at || (to ? to.inner : from.out || from.door); env.travelTo(x, z); dress(to); wait = .8; onGo?.(to, from);
