@@ -132,7 +132,38 @@ def odds(n=1024,seed=420):
     copper=ramp(.6+.2*st,['9a4a20','d8843a','ffb860','ffe0a0']);pale=ramp(.75+.12*st,['e0b078','fbe2b0','fff6dc'])
     for m,c in((G,copper),(C,copper),(A,pale),(B,pale),(D,pale)):bg=mix(bg,c,m*np.clip(chip,0,1))
     save('odds',bg,88)
+def school(n=1024,seed=510):
+    """The Late Room. Top 1024 x 512: the board with the sentence that stops (SENTENCE: the writer may change it). Below: the chalk circle on the
+    floor, the line somebody added, the slate with an A, the star chart."""
+    SENTENCE=['Tonight you will learn','how to hold on,','and after that']
+    from PIL import ImageFont
+    base='/usr/share/fonts/truetype/google-fonts/';c=[base+'ofl/gelasio/Gelasio-Italic[wght].ttf',base+'Lora-Italic-Variable.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'];fp=[f for f in c if Path(f).exists()][0]
+    F=lambda z:ImageFont.truetype(fp,z);st=strokes(n,n,seed,.35,1.8);b=noise(n,n,80,140,seed+1);dust=noise(n,n,1.4,1.4,seed+2);yy,xx=np.mgrid[:n,:n].astype(np.float32)
+    bg=ramp(.38+.12*st+.09*b,['0a1428','14263c','24405a','44647c']);im=Image.new('L',(n,n),0);d=ImageDraw.Draw(im)
+    for i,t in enumerate(SENTENCE):d.text((70+[0,6,2][i],98+128*i),t,font=F(88),fill=255,anchor='lm',stroke_width=2,stroke_fill=255)
+    w=d.textlength(SENTENCE[-1],font=F(88));d.line([(76+w,372),(100+w,366),(118+w,372)],fill=255,width=6)               # the chalk was put down here
+    d.text((536,560),'AFTER WHAT?',font=F(60),fill=255,anchor='lm')
+    q=256;cx,cy=256,768                                       # the circle: a spell copied by four generations, one mark in it back to front
+    for r in(.93,.86,.52,.47):d.ellipse([cx-r*q,cy-r*q,cx+r*q,cy+r*q],outline=255,width=5 if r in(.93,.52) else 3)
+    P=[(cx+.86*q*np.cos(-np.pi/2+i*4*np.pi/7),cy+.86*q*np.sin(-np.pi/2+i*4*np.pi/7)) for i in range(8)];d.line(P,fill=255,width=4)
+    for i in range(14):
+        a=i*2*np.pi/14;x,y=cx+.69*q*np.cos(a),cy+.69*q*np.sin(a);k=i%5
+        if k==0:d.ellipse([x-11,y-11,x+11,y+11],outline=255,width=4)
+        if k==1:d.arc([x-14,y-14,x+14,y+14],60 if i!=6 else 240,300 if i!=6 else 480,fill=255,width=5)
+        if k==2:d.line([(x-11,y+9),(x,y-12),(x+11,y+9)],fill=255,width=4)
+        if k==3:d.line([(x-13,y),(x+13,y)],fill=255,width=4);d.line([(x,y-13),(x,y+13)],fill=255,width=4)
+        if k==4:[d.line([(x-12,y+v),(x-4,y+v-6),(x+4,y+v),(x+12,y+v-6)],fill=255,width=3) for v in(-5,6)]
+    d.ellipse([cx-46,cy-46,cx+46,cy+46],outline=255,width=5);d.arc([cx-26,cy-34,cx+42,cy+34],100,260,fill=255,width=5)
+    d.text((640,870),'A',font=F(190),fill=255,anchor='mm')
+    m=np.asarray(im,np.float32)/255;chalk=np.clip(m*(.95+.3*dust),0,1);smear=np.clip(np.asarray(im.filter(ImageFilter.GaussianBlur(9)),np.float32)/255*.35,0,1)
+    out=mix(bg,rgb('9fb4c8')*np.ones_like(bg),smear);out=mix(out,rgb('fff4dc')*np.ones_like(bg),chalk*.93)
+    # star chart, lower right: pale ink on night blue parchment
+    X=(xx-896)/112;Y=(yy-870)/140;c_=ramp(.5+.14*st+.1*b,['1c1450','34287c','5c4cb0','8c80d8']);im=Image.new('L',(n,n),0);d=ImageDraw.Draw(im);r_=np.random.default_rng(5);S=[(790+r_.uniform(10,200),740+r_.uniform(10,260)) for _ in range(15)]
+    for a,b_ in zip(S[:9],S[1:9]):d.line([a,b_],fill=170,width=3)
+    for i,(x,y) in enumerate(S):e=5+3*(i%3);d.polygon([(x,y-e*1.6),(x+e*.5,y-e*.5),(x+e*1.6,y),(x+e*.5,y+e*.5),(x,y+e*1.6),(x-e*.5,y+e*.5),(x-e*1.6,y),(x-e*.5,y-e*.5)],fill=255)
+    c_=mix(c_,rgb('ffe8a8')*np.ones_like(c_),np.asarray(im,np.float32)/255);box_=(xx>=784)&(yy>=720);out=np.where(box_[...,None],c_,out);save('school',out,88)
+
 if __name__=='__main__':
     import sys
-    fs=dict(quilt=quilt,sun=sun,parlor=parlor,odds=odds)
+    fs=dict(quilt=quilt,sun=sun,parlor=parlor,odds=odds,school=school)
     for k in (sys.argv[1:] or fs):fs[k]()
