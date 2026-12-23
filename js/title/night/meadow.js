@@ -18,7 +18,7 @@ function cards(look) {   // 4 x 2 cells: 4 grass clumps (grey: the ramp gives th
       for (let q = 0; q < 5; q++) { g.rotate(Math.PI * .4); g.fillStyle = h; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-r * .75, -r * .5, -r * .4, -r * 1.12, 0, -r * .86); g.bezierCurveTo(r * .4, -r * 1.12, r * .75, -r * .5, 0, 0); g.fill(); const pg = g.createLinearGradient(0, 0, 0, -r); pg.addColorStop(0, 'rgba(120,30,120,.55)'); pg.addColorStop(.55, 'rgba(255,255,255,0)'); pg.addColorStop(1, 'rgba(255,255,255,.75)'); g.fillStyle = pg; g.fill(); }
       g.fillStyle = '#ffd36e'; g.beginPath(); g.arc(0, 0, r * .2, 0, 7); g.fill(); g.restore(); }
     g.restore(); });
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); return t;
 }
 export function makeMeadow(look, shared, tufts) {
   const n = tufts.length / 5, a = new Float32Array(n * 3), b = new Float32Array(n * 4), d = new Float32Array(n * 2), rnd = mulberry32(9);
@@ -35,7 +35,7 @@ export function makeMeadow(look, shared, tufts) {
     fragmentShader: `uniform sampler2D map;uniform vec3 lo,mid,hi;varying vec2 vU;varying float vF,vT;varying vec2 vL;
       void main(){vec4 t=texture2D(map,vU);if(t.a<.5)discard;float l=.52+.72*vL.x;float k=clamp(t.r*(.35+.75*vT)*1.12,0.,1.);vec3 g=mix(lo,mid,smoothstep(0.,.55,k));g=mix(g,hi,smoothstep(.45,1.,k));g=mix(mid*vec3(.55,.86,.92),g,smoothstep(.02,.42,vT));g=g*l+vec3(1.,.62,.24)*vL.y*(.25+t.r*.75)*vT*.75;
         vec3 f=t.rgb*(.62+.45*vL.x)+t.rgb*vec3(1.,.55,.2)*vL.y*.7;gl_FragColor=vec4(mix(g,f,vF),1.);}` });
-  const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -2; return o;   // before the bank behind it, so hidden ground is never painted
 }
 
 // The fringe: turf hanging over the edge of the banks in two close rows, dark at the root with moonlit tips.
@@ -48,7 +48,7 @@ function fringeArt() {
       const gr = g.createLinearGradient(0, y, 0, y + L); gr.addColorStop(0, `rgb(${70 * s},${70 * s},${70 * s})`); gr.addColorStop(.55, `rgb(${150 * s},${150 * s},${150 * s})`); gr.addColorStop(1, `rgb(${255 * s},${255 * s},${255 * s})`);
       g.fillStyle = gr; g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w + b * .2, y + L * .6, x + b, y + L); g.quadraticCurveTo(x + w * 1.2 + b * .3, y + L * .5, x + w, y); g.fill(); }
     g.restore(); }
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); return t;
 }
 export function makeFringe(look, shared, list) {
   const n = list.length / 7, a = new Float32Array(n * 3), b = new Float32Array(n * 4), d = new Float32Array(n * 2), rnd = mulberry32(12);
@@ -63,5 +63,5 @@ export function makeFringe(look, shared, list) {
     fragmentShader: `uniform sampler2D map;uniform vec3 lo,mid,hi;varying vec2 vU;varying float vT;varying vec2 vL;
       void main(){vec4 t=texture2D(map,vU);if(t.a<.5)discard;float k=t.r;vec3 g=mix(mix(lo,mid,.55),mid*1.12,smoothstep(.15,.5,k));g=mix(g,hi,smoothstep(.45,.98,k));
         gl_FragColor=vec4(g*(.74+.55*vL.x)+vec3(1.,.62,.24)*vL.y*k*.55,1.);}` });
-  const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -2; return o;   // before the bank behind it, so hidden ground is never painted
 }

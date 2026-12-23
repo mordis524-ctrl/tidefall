@@ -69,7 +69,7 @@ function compose(renderer, parts) {
   const boat = place(parts.boat, paint), boatMirror = place(parts.boat, mirror, -7), boatRest = parts.boat.matrix.clone(); scene.add(boatMirror, boat);
 
   // ---------- the painted pieces
-  scene.add(place(parts.lighthouse, paint), place(parts.shores, paintMaterial(shared, { detail: parts.detail })), place(parts.castle, paint), makeMeadow(L, shared, P.tufts), makeFringe(L, shared, P.fringe));
+  scene.add(place(parts.lighthouse, paint), place(parts.shores, paintMaterial(shared, { detail: parts.detail }), -1), place(parts.castle, paint), makeMeadow(L, shared, P.tufts), makeFringe(L, shared, P.fringe));
 
   // ---------- the blossom trees, as they are in the game
   const anim = { torches: [], banners: [], lanterns: [] };
