@@ -7,6 +7,7 @@ globalThis.mouseAim=async(giver,want=null,near=11)=>{
  const free=(x,y)=>x>8&&y>8&&x<innerWidth-8&&y<innerHeight-8&&document.elementFromPoint(x,y)===cv;
  const mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
  const info={scene:T.talk?.scene||null,line:T.talk?.n,at:[+P.x.toFixed(1),+P.z.toFixed(1)],hp:Math.round(g.G.hero?.hp??st.hp??0),q:T.tracked&&[T.tracked.id,T.tracked.step]};
+ const book=document.querySelector('#qBook[open] .qClose');if(book){const [x,y]=mid(book);return {do:'click',x,y,why:'closes the journal',...info};}
  if(st.dead){const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/again|rise|wake|back/i.test(b.textContent));return {do:b?'click':'wait',...(b?{x:mid(b)[0],y:mid(b)[1]}:{}),why:'dead',...info};}
  if(T.talk&&q.talking){const as=[...document.querySelectorAll('.qAnswer')].filter(b=>!b.disabled&&b.offsetParent);
   if(as.length){const can=as.filter(b=>!b.classList.contains('shut')),tried=globalThis.triedAnswers??={},key=b=>T.talk.scene+'/'+line(b),n=b=>(tried[key(b)]||0)+(/not right now|come back later|not today|later\.|leave it|not yet|maybe later/i.test(line(b))?.5:0);

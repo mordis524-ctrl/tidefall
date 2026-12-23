@@ -107,7 +107,7 @@ export function createQuests(o){
       const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;b.userData.stand=st;
       if(p.id===rival&&o.ownBody){b.visible=true;b.userData.fought=true;continue;}                // js/land/duels.js moves them now
       const was=b.visible;b.visible=here(p);let x=b.position.x,z=b.position.z;const along=!inTalk()&&b.visible&&follows(p);
-      let to=call||st.at,speed=call?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      let to=call||st.at,speed=call||expects(p.id)?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
       const off=o.apart?.(p.id,to,[x,z]);if(off){to=off;speed=5;stop=.08;}                                  // a big fight: everybody steps back
       b.userData.along=along;
       // the other side of a door: walk to it when he can see that, then be there
@@ -133,9 +133,9 @@ export function createQuests(o){
     if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',spot:()=>onScreen(...heads('hero'))};
     const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)&&dist(p)<(giant(p)?30:14)?onScreen(...h):null;}};
   };
-  // What this person can talk about now. A new story waits until they are where they belong: nobody begins one on the walk home.
-  const home=p=>{const b=bodies.get(p.id),st=stand.get(p.id);return !b||!st||called.has(p.id)||held.has(p.id)||Math.hypot(b.position.x-st.at[0],b.position.z-st.at[1])<6;};
-  const says=p=>{const l=topics(book,hero,p.id,now());return l.some(t=>t.kind==='new')&&!home(p)?l.filter(t=>t.kind!=='new'):l;};
+  // What this person can talk about now. A story waits until they are where they belong: nobody tells it on the way there.
+  const home=p=>{const b=bodies.get(p.id),st=stand.get(p.id);return !b||!st?.at||called.has(p.id)||held.has(p.id)||Math.hypot(b.position.x-st.at[0],b.position.z-st.at[1])<6;};
+  const says=p=>home(p)||comes(p.id)?topics(book,hero,p.id,now()):[];
   // What light a person carries: his current step beats a new quest beats something new to say.
   function lightOf(p){
     if(!here(p))return null;if(o.greet?.(p,true))return 'gold';const l=says(p);
@@ -217,7 +217,7 @@ export function createQuests(o){
     return open.find(q=>q.id===hero.questsTracked)||open.sort((a,b)=>(record(hero,b.id).t||0)-(record(hero,a.id).t||0))[0]||null;
   }
   function goal(q){if(!q)return wanted();const s=q&&stepOf(q,record(hero,q.id)),P=player.position;if(s?.lead&&!s.at)return o.through?.([P.x,P.z],s.lead)==null?{at:s.lead,person:false}:null;if(!s?.at||s.guide===false)return null;
-    if(typeof s.at==='string'){const p=book.people.get(s.at);if(!p)return null;return {at:flat(p),person:true};}return {at:s.at,person:false};}
+    if(typeof s.at==='string'){const p=book.people.get(s.at);if(!p)return null;return {at:home(p)||comes(p.id)?flat(p):(stand.get(p.id)||standsAt(hero,p,now())).at,person:true};}return {at:s.at,person:false};}
   function refresh(loud){
     for(const p of o.people||[])lights.get(p.id).show(lightOf(p));
     const q=tracked(),s=q&&stepOf(q,record(hero,q.id)),c=q?null:calling(),is=q?q.id+'/'+record(hero,q.id).step:c?'next/'+c.quest.id:'';
