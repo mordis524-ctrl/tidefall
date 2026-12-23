@@ -12,7 +12,7 @@ export const RULES=[
   {id:'back',name:'Backward',text:'You both start with nothing. Every blow you land fills you up. First one full wins.',sign:'Backward: hit to fill up',mod:{backward:true,potions:false},who:['quick','ashgrove'],art:'back'},
   {id:'dark',name:'Lights Out',text:'The lamps go out. You can see them. They can see you. That’s it.',sign:'Lights out',mod:{dark:true},who:['ashgrove','nobody'],art:'lamp'},
   {id:'slow',name:'Sunday',text:'Nobody’s in a hurry. Everybody walks.',sign:'It’s Sunday',mod:{pace:.55},who:['ashgrove','pinn'],art:'slipper'},
-  {id:'feet',name:'Feet on the Floor',text:'No rolling, no jumping. They have to warn you longer.',sign:'Feet on the floor',mod:{roll:false,warn:1.4},who:['peg','quick'],art:'foot'},
+  {id:'feet',name:'Feet on the Floor',text:'Nobody rolls. And they have to warn you longer.',sign:'Feet on the floor',mod:{roll:false,warn:1.4},who:['peg','quick'],art:'foot'},
   {id:'lemon',name:'Lemons',text:'The crowd is allowed to throw lemons. They aren’t good at it, so watch your head. So will they.',sign:'Mind the lemons',mod:{lemons:.85},who:['goat','peg'],art:'lemon'},
   {id:'rope',name:'Tied Together',text:'One red rope, both ends taken. Nobody gets farther away than it reaches.',sign:'Tied together',mod:{rope:4.6},who:['bollard','pinn'],art:'rope'},
   {id:'swap',name:'Fair Trade',text:'Every ten seconds the gong rings, and you two trade health.',sign:'The gong trades your health',mod:{swap:10},who:['nobody','quick'],art:'swap'},

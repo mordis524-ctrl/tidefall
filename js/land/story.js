@@ -21,8 +21,8 @@ import {newOnStall} from '../smith/stallRules.js';
 import {hasNews} from '../smith/smithRules.js';
 
 // What each land has to tell. Loaded only when somebody goes there.
-const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js')])
-  .then(([q,p,d,f,n,t])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...n.placed(q.SCENES),...t.SCENES],dress:{...d.DRESS,...t.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
+const TOLD={redmoon:()=>Promise.all([import('../data/quests/redmoon/index.js'),import('../data/people/redmoon.js'),import('../data/people/redmoonDress.js'),import('../data/land/redmoonFilm.js'),import('../data/land/redmoonIndoors.js'),import('../data/tower/index.js'),import('../data/ring/words.js')])
+  .then(([q,p,d,f,n,t,w])=>{const all=n.indoors({quests:q.QUESTS,people:p.PEOPLE});all.people=[...all.people,...t.towerPeople(),...w.ringPeople()];return {crowd:n.CROWD.map(x=>({...x,look:{...x.look,scale:x.look.scale*d.SIZE}})),quests:all.quests,scenes:[...n.placed(q.SCENES),...t.SCENES,...w.SCENES],dress:{...d.DRESS,...t.DRESS,...w.DRESS},people:all.people.map(x=>({...x,look:{...x.look,scale:(x.look?.scale||1)*d.SIZE}})),film:f.ARRIVAL,look:'redmoon'};})};
 export const tells=id=>TOLD[id]?.()||null;
 
 export function createStory(env,land,H,views,told,rooms=null){
@@ -121,7 +121,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   return {
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
-    get quests(){return quests;},set guests(g){guests=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
+    get quests(){return quests;},set guests(g){const a=guests;guests=!a||!g?g:{greet:(p,x)=>a.greet?.(p,x)||g.greet?.(p,x)||null,away:p=>!!(a.away?.(p)||g.away?.(p)),seat:()=>a.seat?.()||g.seat?.()||0,hear(e){a.hear?.(e);g.hear?.(e);},pose:()=>a.pose?.()||g.pose?.()||null};/* the Tower and the Big Ring, side by side */},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,
     reset(){if(!G.hero)return;duels.stop();steps=null;if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
     update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);duels.update(dt);follow(dt);bump();crowd(dt);},
     // after the camera has its place, every drawn frame
@@ -133,7 +133,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       if(!film&&!views.far){quests.camera(cam);const f=quests.focus;if(f)seen.value.set(f.x,f.y-1.2,f.z);}cam.updateMatrixWorld();
       quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
-      const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':seat?'sit':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null,dt,seat);
+      const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':guests?.pose?.()||(seat?'sit':quests.talking&&/^down\.count/.test(quests.talk.state?.scene||'')?'floor':null),dt,seat);
     },
     clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),

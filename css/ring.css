@@ -1,0 +1,47 @@
+@import url(windows.css);
+/* THE BIG RING (js/ring/show.js): the names before a duel, the board, the three cards, the small sign with the rule. Titles, buttons and the close bubble: windows.css */
+#ringNames{position:fixed;inset:0;z-index:24;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:.4vh;text-align:center;opacity:0;transition:opacity .3s}
+#ringNames.on{opacity:1}
+#ringNames::before{content:'';position:absolute;left:-5vw;right:-5vw;top:50%;height:44vh;translate:0 -50%;rotate:-1.5deg;background:linear-gradient(#170b2a00,#170b2ae8 18%,#2c0f35e8 50%,#170b2ae8 82%,#170b2a00)}
+#ringNames>*{position:relative}
+#ringNames .big{display:flex;flex-wrap:wrap;justify-content:center;font:900 clamp(46px,min(13vw,21vh),230px)/.92 Fraunces,Georgia,serif;letter-spacing:.01em;max-width:94vw}
+#ringNames .big.long{font-size:clamp(34px,min(7.4vw,14vh),130px)}
+#ringNames .big i{font-style:normal;white-space:pre;background:linear-gradient(#fffbe6 12%,#ffe08a 45%,#e8962e 78%,#b8541e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .035em 0 #5a1630) drop-shadow(0 .06em .06em #0009);opacity:0;animation:ringLetter .34s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--i)*var(--gap,70ms))}
+#ringNames .foe .big i,#ringNames .big.foe i{background:linear-gradient(#f4fffb 12%,#a8f0e4 45%,#3fa8b0 78%,#1f5a78);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .035em 0 #0a1c3c) drop-shadow(0 .06em .06em #0009)}
+#ringNames .sub{font:700 clamp(17px,2.5vh,30px)/1.3 Nunito,sans-serif;color:#fff2d6;-webkit-text-stroke:5px #170b2a;paint-order:stroke fill;max-width:min(1000px,86vw);opacity:0;animation:ringRise .5s forwards;animation-delay:var(--at,.6s);text-wrap:balance}
+#ringNames .called{color:#ffd98a;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:clamp(20px,3.2vh,38px)}
+#ringNames .versus{font:italic 700 clamp(18px,2.8vh,32px)/1 Fraunces,Georgia,serif;color:#ffd98a;-webkit-text-stroke:5px #170b2a;paint-order:stroke fill}
+@keyframes ringLetter{0%{opacity:0;transform:translateY(-.55em) scale(1.7) rotate(-6deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes ringRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* the count: one number at a time, over the one who is down */
+#ringCount{position:fixed;left:50%;top:30%;z-index:23;pointer-events:none;translate:-50% -50%;font:900 clamp(80px,22vh,240px)/1 Fraunces,Georgia,serif;color:#ffe08a;-webkit-text-stroke:14px #2c0f35;paint-order:stroke fill;opacity:0}
+#ringCount.on{animation:ringBeat .42s cubic-bezier(.2,1.5,.4,1)}#ringCount.last{animation-duration:1s;color:#fffbe6}
+@keyframes ringBeat{0%{opacity:0;scale:1.9}25%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0;scale:.94}}
+/* the rule of this round, and how many rounds each has */
+#ringRule{position:fixed;left:50%;top:max(92px,11.5vh);z-index:18;translate:-50% 0;display:flex;align-items:center;gap:14px;pointer-events:none;font:800 clamp(14px,1.9vh,19px)/1.15 Nunito,sans-serif;color:#fff6e0;-webkit-text-stroke:4px #170b2a;paint-order:stroke fill}
+#ringRule[hidden]{display:none}#ringRule svg{width:1.9em;height:1.9em;flex:none;filter:drop-shadow(0 2px 2px #000a)}
+#ringRule .pips{display:flex;gap:5px}#ringRule .pips u{width:15px;height:15px;border-radius:50%;border:2px solid #170b2a;background:#3a2a5a;box-shadow:inset 0 0 0 2px #ffffff30}#ringRule .pips.me u.on{background:#ffd34a}#ringRule .pips.them u.on{background:#4fd0c8}
+/* windows */
+.ringWin{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#0a0618b8;font-family:Nunito,system-ui,sans-serif;color:#eafcff;animation:ringFade .18s}
+@keyframes ringFade{from{opacity:0}}
+.ringWin section{position:relative;width:min(1180px,95vw);max-height:92vh;overflow:auto;padding:26px 30px 24px;border-radius:26px;background:linear-gradient(170deg,#0e4a6cf2,#0a2c56f5 55%,#081d42f8);border:1.5px solid #8ff0e4aa;box-shadow:inset 0 1px 0 #ffffff55,inset 0 0 46px #35d0d022,0 24px 70px #000b}
+.ringWin h2{margin:0 60px 2px 0;font-size:clamp(26px,4vh,42px);line-height:1.1;font-weight:900}
+.ringWin .hint{margin:0 60px 14px 0;color:#bfe9ee;font-size:16px;line-height:1.35}
+.ringWin .tabs{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.ringWin button{padding:10px 18px;font-size:16px;line-height:1.15}
+.ringWin .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+#ringBoard .who{display:grid;grid-template-columns:92px 1fr;gap:2px 12px;align-content:start;text-align:left;padding:10px 12px 11px 10px;min-height:124px;border-radius:18px}
+#ringBoard .who img{grid-row:1/6;width:92px;height:112px;object-fit:cover;object-position:50% 20%;border-radius:12px;background:radial-gradient(circle at 50% 35%,#5a3a7a,#1c1038);box-shadow:inset 0 0 0 1.5px #ffffff44}
+#ringBoard .who b{font:900 19px/1.08 Fraunces,Georgia,serif;color:#ffe08a}#ringBoard .who em{font:italic 700 14px/1.2 Fraunces,Georgia,serif;color:#cdf5f0}#ringBoard .who span{font-size:13.5px;line-height:1.28;color:#d6eef4;font-weight:600;white-space:normal}
+#ringBoard .who .bells{font-size:0;display:flex;gap:4px;margin:1px 0}#ringBoard .who .bells i{width:13px;height:13px;border-radius:50% 50% 35% 35%;background:#ffb43a;box-shadow:inset 0 -3px 0 #b8541e}#ringBoard .who .bells.b3 i{background:#ff5a4a;box-shadow:inset 0 -3px 0 #8a1a2a}
+#ringBoard .who:disabled{opacity:.5;filter:saturate(.35);cursor:default}#ringBoard .who:disabled img{filter:brightness(.18)}
+#ringBoard .foot{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:16px;margin-top:16px;font-size:15px;line-height:1.35}#ringBoard .foot h3{margin:0 0 5px;font:900 18px/1.1 Fraunces,Georgia,serif;color:#ffe08a}#ringBoard .foot p{margin:0 0 6px;color:#d6eef4}#ringBoard .foot button{padding:6px 12px;font-size:14px;margin:0 6px 6px 0}
+#ringCards section{width:min(980px,95vw);text-align:center}#ringCards h2,#ringCards .hint{margin-right:0}
+#ringCards .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:900px}
+#ringCards .card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px 22px;min-height:290px;border-radius:20px;animation:ringDeal .45s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--i)*.11s)}
+#ringCards .card svg{width:92px;height:92px;filter:drop-shadow(0 4px 5px #0008)}#ringCards .card b{font:900 25px/1.05 Fraunces,Georgia,serif;color:#ffe08a}#ringCards .card span{font-size:16.5px;line-height:1.35;color:#eafcff;font-weight:600}
+#ringCards.theirs .card{pointer-events:none}#ringCards.theirs .card.no{opacity:.35;transform:scale(.94);transition:.35s}#ringCards .card.yes{border-color:#ffe3a0;box-shadow:0 0 34px #ffcf6a99;transform:translateY(-6px) scale(1.03);transition:.35s}
+@keyframes ringDeal{from{opacity:0;transform:translateY(60px) rotate(calc((var(--i) - 1)*9deg)) rotateY(80deg)}}
+#ringAfter section{width:min(620px,94vw);text-align:center}#ringAfter h2,#ringAfter .hint{margin-right:0}#ringAfter .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#ringAfter .got{margin:8px 0;padding:9px 14px;border-radius:14px;background:#ffffff14;font-size:16.5px;line-height:1.35}#ringAfter .got b{color:#ffe08a}
+@media(max-width:820px){.ringWin section{padding:18px 14px}#ringBoard .foot{grid-template-columns:1fr}#ringCards .three{grid-template-columns:1fr;gap:10px}#ringCards .card{min-height:0;flex-direction:row;text-align:left;padding:10px 14px}#ringCards .card svg{width:54px;height:54px;flex:none}#ringCards .card span{font-size:14.5px}#ringCards .card div{flex:1}}
+@media(prefers-reduced-motion:reduce){#ringNames .big i,#ringNames .sub,#ringCards .card{animation-duration:.01s;animation-delay:0s}}

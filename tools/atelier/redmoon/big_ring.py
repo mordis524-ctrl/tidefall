@@ -174,7 +174,7 @@ for i in range(26):
     elif k==1:lathe([(.07,0),(.08,.1),(.07,.2),(.055,.2),(.05,.06),(0,.05)],'trim',7,q,tint=(.3,.7,.8))
     else:lathe([(.05,0),(.08,.03),(.07,.09),(0,.12)],'trim',7,q,tint=(1.6,1.2,.2))
 info=dict(room=True,round=True,walkRound=R-.0,floor=[18,18],walk=dict(x=[-17.2,9],z=[-9,9]),noShadow=['walls'],hidden=[f'lit_{k}' for k in range(1,10)],
-  heights=[dict(shape='box',at=[(XE+X1)/2,0],w=X1-XE+.02,d=2.9,y=LAND)]+[dict(shape='box',at=[round(X0-DX*(i+.5),3),0],w=round(DX+.002,3),d=2.9,y=round(RISE*(i+1),3)) for i in range(STEPS)],
+  heights=[dict(shape='circle',at=[round(P(R+1.25,am)[0],2),round(P(R+1.25,am)[2],2)],r=.7,y=round(ym,2)),dict(shape='box',at=[(XE+X1)/2,0],w=X1-XE+.02,d=2.9,y=LAND)]+[dict(shape='box',at=[round(X0-DX*(i+.5),3),0],w=round(DX+.002,3),d=2.9,y=round(RISE*(i+1),3)) for i in range(STEPS)],
   hall=[-17.0,-1.15,-7.4,1.15],
   spots=dict(door=[-16.1,LAND,0,pi/2],fighterA=[-3.4,0,0,pi/2],fighterB=[3.4,0,0,-pi/2],middle=[0,0,0],maude=[*[round(v,2) for v in P(R+1.25,am,ym)],round(am+pi,2)],chair=[*[round(v,2) for v in P(TOP[0][0]+.76,pi,low(pi)+.12)],0],band=[[round(v,2) for v in P(TOP[1][0]+.6,an+q,yn)]+[round(an+q+pi,2)] for q in(-.09,.0,.09)]))
 deliver('big_ring',[],[0,0],{'gong':(3,{('gong','rotation'):lambda t:(.34*sin(tau*4*t)*(1-t)**2.2,0,0)},16,False)},info,ao=2.2,rays=18,ground=False,max_lights=16)
