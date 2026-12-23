@@ -69,7 +69,7 @@ def build():
         if not gap:
             box((x,T+.36,z),(.17,.86,.17),'plaster',.66,.03,a,roll=.07*sin(i*7)); ball((x,T+.8,z),.085,'gold',.8,8,5)
             if last is not None:
-                for h in (.28,.56): tube([(last[0],T+h+.02*sin(i),last[1]),(x,T+h,z)],'plaster',.055,6,.7)
+                for h in (.28,.56): tube([(last[0]+(x-last[0])*u,T+h+.02*sin(i)*(1-u),last[1]+(z-last[1])*u) for u in (.09,.12,.5,.88,.91)],'plaster',.055,6,.7)   # the ends stop short of the post's middle, or they would bake black
         last=None if gap else (x,z)
     return p
 SOL=[]

@@ -18,7 +18,7 @@ import { hero, time, own, seeThrough, painted, shown, toLinear } from '../island
 import { glowTex, mulberry32 } from '../core.js';
 
 const PLOTS = ['forge', 'stonecutter', 'pavilion'];
-export const heroOnIsland = { at: null };   // js/game/heroUpdate.js is not asked: the frame loop hands the hero over once (js/game/start.js)
+export const heroOnIsland = { at: null };   // js/game/start.js hands over the hero's position once
 let then = 0;
 function glow(ctx, [x, y, z], size, color, op) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); s.scale.setScalar(size); s.position.set(x, y, z); s.userData.ol = s.userData.painted = true; ctx.scene.add(s); return s; }
 
@@ -32,7 +32,7 @@ export const SHORE_KIT = {
     makeShells(ctx, { free: (x, z, r) => free(x, z) > r }); makeTurf(ctx, { free });
     baked(ctx, 'rocks', { hole: true }); baked(ctx, 'light', { hole: true }); baked(ctx, 'ship', { hole: true }); baked(ctx, 'plots');
     if (!buildings) baked(ctx, 'pegs', { hole: true });
-    for (const k of ['rocks', 'light', 'ship', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
+    for (const k of ['rocks', 'light', 'ship', 'pockets', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
     ctx.circles.push({ x: PLAN.wish.at[0], z: PLAN.wish.at[1], r: PLAN.wish.r + .25 });
     glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45); for (const p of props) if (p.model === 'beachFire') glow(ctx, [p.x, heightAt(p.x, p.z) + .6, p.z], 3.6, '#ff9a3c', .42);
     glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
