@@ -3,7 +3,7 @@ import { PLAN } from '../data/startIsland.js';
 import { ZONE } from '../world.js';
 import { look } from './shape.js';
 
-const V = { back: 19.5, up: 7.4, aim: 9.0, ease: 1.9, x: 12.0 };
+const V = { back: 25, up: 9.2, aim: 7.2, ease: 1.9, x: 12.0 };
 let k = 0;
 // Changes camPos (where the camera wants to be) and camOff (from what it looks at) in place. Returns how far along it is, 0..1.
 export function lookout(player, camPos, camOff, dt) {

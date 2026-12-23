@@ -31,12 +31,12 @@ export const PLAN = {
 
 // Colors of the ground and the sea as they appear on screen (no tone mapping on these).
 export const PAINT = {
-  sand: { sun: '#ffe9bd', mid: '#f9cf97', low: '#dd9a86', wet: '#b77a80', film: '#8fd6d8' },
+  sand: { sun: '#ffe9bd', mid: '#f9cf97', low: '#dd9a86', wet: '#d2957e', film: '#a9ece0' },
   turf: { low: '#1f8a78', mid: '#4dbb6d', sun: '#a5dd66', tip: '#f0f3a0' },
   bank: { low: '#6d4a86', mid: '#b07a92' },
   path: { sun: '#ffdfae', mid: '#eeb78c', low: '#b5788a' },
   stone: { low: '#7d6aa6', mid: '#b9a0c6', sun: '#f6dfd0' },
   shade: '#8d86c9',                   // what the sun's shadows multiply by
-  sea: { film: '#b9fbe6', shallow: '#54e6d4', mid: '#1fb6cf', deep: '#2274c4', far: '#3a5fb8', foam: '#fbfff4', glint: '#fff3cf' },
+  sea: { film: '#b9fbe6', shallow: '#54e6d4', mid: '#1fb6cf', deep: '#2274c4', far: '#3a5fb8', foam: '#fbfff4', glint: '#fff6da' },
   fringe: ['#135f63', '#2f9d70', '#a9e07a'],
 };

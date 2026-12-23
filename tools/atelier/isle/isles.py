@@ -14,7 +14,7 @@ def build():
     isle(-34,-92,11,5.2,31,3); isle(-20,-150,17,9,33,3); isle(30,-128,13,6,35,2); isle(58,-88,9,4,37,2); isle(8,-210,24,11,39,0); isle(-70,-120,12,6,41,2)
     # a natural arch out in the open water
     with kit.at(2,W,-104):
-        for i,t in enumerate(np.linspace(0,pi,13)): rock((7.4*cos(t),8.2*sin(t)**.8-.4,0),(2.0+.5*sin(i*3),1.8,2.0),800+i,2,'cliff',.56,yaw=i)
+        for i,t in enumerate(np.linspace(0,pi,13)): rock((7.4*cos(t),8.2*sin(t)**.8-.4,0),(2.0+.5*sin(i*3),1.8,2.0),800+i,2,'crag',.56,yaw=i)
         for i in range(9): leaves((-3.4+.85*i,9.2+.35*sin(i*2)-.09*(i-4)**2,.3),.95,60,'ivy',820+i,.35,.56,(1.2,.5,1))
         tree((1.0,9.1,0),.8,99)
     return p

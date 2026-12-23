@@ -67,9 +67,9 @@ def build():
         a=i*tau/44; c,s=cos(a),sin(a); q=1/hypot(c/K['r'][0],s/K['r'][1])*(1+.05*sin(a*3+1)+.035*sin(a*5))-.62; x,z=K['at'][0]+c*q,K['at'][1]+s*q
         gap=hypot(x-S['to'][0],z-S['to'][1])<1.9
         if not gap:
-            box((x,T+.36,z),(.13,.8,.13),'plaster',.66,.03,a,roll=.07*sin(i*7)); ball((x,T+.8,z),.085,'gold',.8,8,5)
+            box((x,T+.36,z),(.17,.86,.17),'plaster',.66,.03,a,roll=.07*sin(i*7)); ball((x,T+.8,z),.085,'gold',.8,8,5)
             if last is not None:
-                for h in (.28,.56): tube([(last[0],T+h+.02*sin(i),last[1]),(x,T+h,z)],'plaster',.038,5,.66)
+                for h in (.28,.56): tube([(last[0],T+h+.02*sin(i),last[1]),(x,T+h,z)],'plaster',.055,6,.7)
         last=None if gap else (x,z)
     return p
 SOL=[]

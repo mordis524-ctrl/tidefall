@@ -45,24 +45,24 @@ void islandHole(vec3 w){
   vec3 to=islandHero.xyz-cameraPosition;float L=length(to);to/=L;vec3 f=w-cameraPosition;float al=dot(f,to);
   if(al>L-.75)return;
   vec3 off=(f-to*al)*L/max(al,1.);float miss=length(off);
-  vec2 q=mod(floor(gl_FragCoord.xy),4.);float b=mod(q.x*7.+q.y*5.+q.x*q.y*3.,16.)/16.;
-  if(miss<(1.25+.75*b)*islandHero.w)discard;
+  if(miss<(1.45+.10*sin(w.x*5.+w.y*3.)+.08*sin(w.z*7.-w.y*4.))*islandHero.w)discard;
 }\n`;
 const done = new WeakSet();
-export function seeThrough(m) {
+// leaves = whole cards go, at uneven distances, so a crown opens like petals and not like a cut circle
+export function seeThrough(m, leaves = false) {
   if (!m || done.has(m)) return m; done.add(m);
   const before = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r); sh.uniforms.islandHero = hero;
-    sh.vertexShader = 'varying vec3 holeAt;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      { vec4 q=vec4(transformed,1.);
+    sh.vertexShader = `${leaves ? 'flat ' : ''}varying vec3 holeAt;\n` + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 q=vec4(${leaves ? 'vec3(0.)' : 'transformed'},1.);
       #ifdef USE_INSTANCING
         q=instanceMatrix*q;
       #endif
       holeAt=(modelMatrix*q).xyz; }`);
-    sh.fragmentShader = 'varying vec3 holeAt;\n' + holeGLSL + sh.fragmentShader.replace(/void main\(\)\s*{/, 'void main(){ islandHole(holeAt);');
+    sh.fragmentShader = `${leaves ? 'flat ' : ''}varying vec3 holeAt;\n` + (leaves ? holeGLSL.replace('1.45+', '1.55+.9*fract(sin(dot(w,vec3(12.9,78.2,37.7)))*43758.5)+') : holeGLSL) + sh.fragmentShader.replace(/void main\(\)\s*{/, 'void main(){ islandHole(holeAt);');
   };
-  m.customProgramCacheKey = () => key + '-hole'; m.needsUpdate = true; return m;
+  m.customProgramCacheKey = () => key + (leaves ? '-petals' : '-hole'); m.needsUpdate = true; return m;
 }
 
 // ---------- a painted, shadowed surface ----------
@@ -92,7 +92,18 @@ export function painted({ name, uniforms = {}, head = '', vertex = '', vertexHea
 export function own(o, { cast = false, receive = true } = {}) { o.userData.ol = o.userData.painted = true; o.castShadow = cast; o.receiveShadow = receive; return o; }
 
 // Baked pieces: light and color are in their corners already; alpha = how much a spot shines by itself.
-let bakedMat, bakedHole;
+let bakedMat, bakedHole, crag;
+// Rock: brush marks over the baked light, and moss that creeps over the flat tops.
+export function cragPaint() {
+  if (crag) return crag; crag = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }); crag.toneMapped = false;
+  crag.onBeforeCompile = sh => { Object.assign(sh.uniforms, pictures()); sh.vertexShader = 'varying vec3 vAt;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vAt=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
+    sh.fragmentShader = 'varying vec3 vAt;uniform sampler2D ground;\n' + toLinear + sh.fragmentShader.replace('#include <color_fragment>', `vec3 fn=normalize(cross(dFdx(vAt),dFdy(vAt))+vec3(1e-7));if(dot(fn,cameraPosition-vAt)<0.)fn=-fn;vec3 bw=fn*fn;vec3 k=texture2D(ground,vAt.zy*.23).rgb*bw.x+texture2D(ground,vAt.xz*.23).rgb*bw.y+texture2D(ground,vAt.xy*.23+.3).rgb*bw.z;
+      vec3 c=vColor.rgb;c*=.74+.52*k.r;c+=vec3(.10,.07,.06)*smoothstep(.60,.80,k.r);
+      vec3 g=texture2D(ground,vAt.xz*.21).rgb;float moss=smoothstep(.74,.92,fn.y*.9+(texture2D(ground,vAt.xz*.13+.4).b-.5)*1.5+(g.g-.42)*.5)*smoothstep(-.03,.05,vColor.b-vColor.g)*smoothstep(${(PLAN.water + .45).toFixed(2)},${(PLAN.water + .8).toFixed(2)},vAt.y);
+      float li=dot(vColor.rgb,vec3(.35));vec3 gr=mix(vec3(.10,.47,.42),vec3(.52,.82,.38),clamp(g.g*.9+li*.55-.12,0.,1.));c=mix(c,gr*(.55+.62*li),moss*.92);
+      diffuseColor.rgb=toLinear(c);diffuseColor.a=1.;`); };
+  crag.customProgramCacheKey = () => 'island-crag'; return seeThrough(crag);
+}
 export function bakedPaint(hole) {
   const make = () => { const m = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }); m.toneMapped = false;
     m.onBeforeCompile = sh => { sh.uniforms.now = time; sh.fragmentShader = 'uniform float now;\n' + toLinear + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=toLinear(vColor.rgb*(1.+.22*vColor.a*(.9+.1*sin(now*2.1))));diffuseColor.a=1.;'); };

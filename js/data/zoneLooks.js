@@ -43,7 +43,7 @@ export const ZONE_LOOKS = {
 
 // START ISLAND (job 22): early morning, the sun low on the left behind the camera. tools/atelier/isle/bake.py uses the same sun.
 ZONE_LOOKS.startIsland = {
-  sky: { top:'#4f9fe8', mid:'#9fdcf4', horizon:'#ffe3bd', bottom:'#7fd0e0', sunCol:'#ffd9a0' },
+  sky: { top:'#0d5fe0', mid:'#38b4ff', horizon:'#ffc2ae', bottom:'#4cc4e4', sunCol:'#ffb870' },
   fog: { color:'#cfe6f2', density:.0042 },
   sun: { color:'#ffe0b0', strength:2.5, softness:2.6, dir:[-.56,.62,.46] },
   fill: { sky:'#e6ecff', ground:'#e0a98c', strength:1.32, bounce:'#ffdcb8', intensity:.3 },

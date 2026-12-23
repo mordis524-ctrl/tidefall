@@ -34,13 +34,13 @@ export const SHORE_KIT = {
     if (!buildings) baked(ctx, 'pegs', { hole: true });
     for (const k of ['rocks', 'light', 'ship', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
     ctx.circles.push({ x: PLAN.wish.at[0], z: PLAN.wish.at[1], r: PLAN.wish.r + .25 });
-    glow(ctx, PLACES.lamp, 6.5, '#ffd58a', .5); glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
+    glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45); glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
   },
   shoreModel(ctx, { model: id, x, z, yaw = 0, size = 1, y }) { model(ctx, { model: id, x, y: y ?? floorAt(x, z), z, yaw, size }); },
   shoreDock(ctx) {
     const { x, z0, z1 } = PLAN.dock, W = PLAN.water;
     ['dockStraight', 'dockStraight', 'dockBoard', 'dockEnd'].forEach((m, i) => model(ctx, { model: m, x, y: W, z: z0 + 2.05 + i * 3 }));
-    for (const [lx, lz, yaw] of [[x - 1.75, z0 + .9, 0], [x - 1.62, z0 + 9.8, Math.PI]]) model(ctx, { model: 'dockLantern', x: lx, y: Math.max(heightAt(lx, lz), PLAN.dock.deck), z: lz, yaw });
+    for (const [lx, lz, yaw] of [[x - 1.75, z0 + .9, 0], [x - 1.12, z0 + 9.75, Math.PI]]) model(ctx, { model: 'dockLantern', x: lx, y: Math.max(heightAt(lx, lz), PLAN.dock.deck), z: lz, yaw });
     ctx.handles.islandBoat = makeBoat(ctx, { x: x + 3.15, z: z0 + 8.35 });
   },
   islandSky(ctx) {
@@ -64,7 +64,7 @@ export const SHORE_KIT = {
     ctx.handles.islandLife = t => {
       const dt = Math.min(.1, Math.max(0, t - then)); then = t; time.value = t; for (const m of mixers) m.update(dt); swim.tick(t);
       const p = heroOnIsland.at; if (p) hero.value.set(p.x, p.y + .95, p.z, 1);
-      if (first) { first = false; ctx.scene.traverse(q => { if (q.isMesh && !Array.isArray(q.material) && ['leaves', 'trunk', 'lanterns'].includes(q.userData.part)) seeThrough(q.material); }); }   // the blossom trees
+      if (first) { first = false; ctx.scene.traverse(q => { if (q.isMesh && !Array.isArray(q.material) && ['leaves', 'trunk', 'lanterns'].includes(q.userData.part)) seeThrough(q.material, q.isInstancedMesh && q.userData.part === 'leaves'); }); }   // the blossom trees
     };
     globalThis.tfIsland = { swim, hero, time };   // for automated checks
   },

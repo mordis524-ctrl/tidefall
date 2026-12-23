@@ -37,11 +37,11 @@ export function makeSea(ctx, { solids }) {
       // a net of light over the shallow sand
       float net=smoothstep(.055,.0,abs(texture2D(ground,q*.12+vec2(now*.013,-now*.008)).b-texture2D(ground,q*.14+vec2(-now*.011,now*.012)+.4).b));c+=vec3(.20,.22,.16)*net*smoothstep(5.,1.2,dep)*smoothstep(.15,.9,sd);
       // sparks of morning sun
-      float gl=smoothstep(.735,.80,texture2D(ground,q*vec2(.21,.40)+vec2(now*.035,-now*.05)).b*.55+n2*.45)*smoothstep(1.5,4.,sd);c+=wGlint*gl*.55*(1.-far*.4);
-      a=mix(.30,.93,smoothstep(.0,3.4,dep));a=max(a,far);
+      float gl=smoothstep(.60,.72,texture2D(ground,q*vec2(.10,.27)+vec2(now*.02,-now*.03)).r)*smoothstep(.55,.70,n2*.6+n1*.4)*smoothstep(1.5,4.,sd);c+=wGlint*gl*.42*(1.-far*.6);
+      a=mix(.42,.95,smoothstep(.0,2.6,dep));a=max(a,far);
       // foam: the running edge, two older lines behind it, rings round stones and posts
       float f1=texture2D(ground,q*.27+vec2(now*.015,0.)).b,f2=texture2D(ground,q*.55-vec2(0.,now*.02)).b,lace=f1*.55+f2*.45;
-      float e=smoothstep(.40+.34*(f1-.4),.06,sd+(f2-.5)*.22);float open=smoothstep(.40,.62,lace);
+      float e=smoothstep(.62+.5*(f1-.4),.10,sd+(f2-.5)*.26);float open=smoothstep(.40,.62,lace);
       float r1=sd-1.15-.40*sin(now*.62+1.1+q.x*.1)-(f1-.5)*1.1,r2=sd-2.75-.55*sin(now*.5+q.x*.13+2.)-(f1-.5)*1.7;
       float roll=smoothstep(.20,.03,abs(r1))*smoothstep(.36,.56,f2)*.85+smoothstep(.17,.02,abs(r2))*smoothstep(.44,.62,lace)*.6;
       float veil=smoothstep(1.15,.1,sd)*smoothstep(.50,.66,lace)*.42;

@@ -4,13 +4,12 @@ import cv2, kit
 FLOOR=np.array([.050,.034,.105]); out={'places':{}}
 for f in sorted(RAW.glob('*.npz')):
     d=np.load(f); V,Fc,base,glow,pal,val,L=[d[k].astype(float) if k!='F' else d[k] for k in ('V','F','base','glow','pal','val','light')]
-    stone=np.isin(pal,[kit.PAL.index('cliff')]); green=np.isin(pal,[kit.PAL.index(k) for k in ('grass','ivy')]); lum=L.sum(1)
+    stone=np.isin(pal,[kit.PAL.index('cliff'),kit.PAL.index('crag')]); green=np.isin(pal,[kit.PAL.index(k) for k in ('grass','ivy')]); lum=L.sum(1)
     c=base*L*1.02+base**.6*FLOOR
     t=np.clip((kit.fbm(V*np.array([.22,.4,.22])+40,2)-.5)*3.2+.5,0,1)[:,None]; c=np.where(stone[:,None],c*((1-t)*np.array([.86,1.0,1.10])+t*np.array([1.14,.98,.94])),c)
     E=np.vstack([Fc[:,[0,1]],Fc[:,[1,2]],Fc[:,[2,0]]]); a,b,q=V[Fc[:,0]],V[Fc[:,1]],V[Fc[:,2]]; fn=np.cross(b-a,q-a); vn=np.zeros_like(V); [np.add.at(vn,Fc[:,i],fn) for i in range(3)]; vn/=np.maximum(np.linalg.norm(vn,axis=1,keepdims=True),1e-9)
     lap=np.zeros_like(V); cnt=np.zeros(len(V)); ln=cnt.copy(); dv=V[E[:,1]]-V[E[:,0]]; np.add.at(lap,E[:,0],dv); np.add.at(cnt,E[:,0],1); np.add.at(ln,E[:,0],np.linalg.norm(dv,axis=1)); k=-(lap*vn).sum(1)/np.maximum(ln,1e-6); w=np.clip((k-.09)/.16,0,1)*np.clip(.55+.6*vn[:,1],.1,1)*stone; c=c+w[:,None]*(c*.45+np.array([.12,.075,.08]))
-    if f.stem in ('rocks','isles'):   # moss on the flat tops, a dark wet foot at the water, never one plain color
-        m=np.clip((vn[:,1]-.62)/.25,0,1)*np.clip((kit.fbm(V*1.7+9,3)-.42)*5,0,1)*stone*np.clip((V[:,1]-PLAN['water']-.55)/.4,0,1); g=kit.ramp(np.full(len(V),kit.PAL.index('grass')),np.clip(.42+.5*(L.mean(1)-.6)+.5*(kit.noise(V*6)-.5),0,1)); c=c*(1-.86*m[:,None])+g*.95*.86*m[:,None]
+    if f.stem in ('rocks','isles'):   # (moss is drawn live, js/island/paint.js) a dark wet foot at the water, never one plain color
         wet=np.exp(-np.maximum(V[:,1]-PLAN['water'],0)/.22)*stone; c=c*(1-.5*wet[:,None])+np.array([.02,.10,.14])*wet[:,None]*.6
     c=c*1.02; m=c.max(1,keepdims=True); c=np.where(m>.62,c*(.62+.38*np.tanh((m-.62)/.38))/np.maximum(m,1e-6),c); g=c@np.array([.25,.6,.15]); c=np.clip(g[:,None]+(c-g[:,None])*1.12,0,1)
     if f.stem=='isles': q=np.clip((-V[:,2]-60)/190,.12,.62)[:,None]; c=c*(1-q)+np.array([.62,.72,.92])*q

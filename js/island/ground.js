@@ -51,13 +51,13 @@ export function makeGround(ctx, { solids }) {
 }
 
 // Shells, starfish, pebbles, weed and twigs, painted, lying on the sand. Most of them along the tide line.
-export function makeShells(ctx, { free, n = 420, seed = 7 }) {
+export function makeShells(ctx, { free, n = 230, seed = 7 }) {
   const rnd = mulberry32(seed), g = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), at = [], spots = [];
   for (let tries = 0; tries < 60000 && spots.length < n; tries++) {
     const x = -30 + rnd() * 60, z = -2 + rnd() * 27, c = look('coast', x, z), l = look('lawn', x, z); if (c < 1.0 || l > -.7 || !free(x, z, .3)) continue;
     const near = Math.exp(-Math.pow((c - 2.1) / .9, 2)), drift = .5 + .5 * Math.sin(x * .9 + z * .6) * Math.sin(z * .8 - x * .35); if (rnd() > .10 + .9 * near * (.35 + .65 * drift) + .25 * drift * drift) continue;
-    if (spots.some(s => Math.hypot(s[0] - x, s[1] - z) < .42)) continue;
-    const kinds = near > .4 ? [0,1,2,7,8,9,10,12,14,14,7,5,6,9,3] : [0,1,3,4,5,7,8,11,13,14,15,2,14,7]; spots.push([x, z, kinds[Math.floor(rnd() * kinds.length)]]);
+    if (spots.some(s => Math.hypot(s[0] - x, s[1] - z) < .7)) continue;
+    const kinds = near > .4 ? [0,1,2,7,8,9,10,12,14,14,7,5,6,9,3,8] : [0,1,7,5,7,8,11,14,14,12,2,14,7,4]; spots.push([x, z, kinds[Math.floor(rnd() * kinds.length)]]);
   }
   const o = new T.InstancedMesh(g, null, spots.length), d = new T.Object3D(), up = new T.Vector3(), q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), cell = new Float32Array(spots.length);
   spots.forEach(([x, z, k], i) => {

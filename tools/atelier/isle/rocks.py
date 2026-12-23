@@ -5,7 +5,7 @@ import kit
 W=PLAN['water']; SOLID=[]      # [x, z, radius, stands in water]
 def one(x,z,s,h,seed,sub=3,v=.5,solid=True,yaw=0,wide=1.):
     g=float(ground('h',x,z)); top=h
-    rock((x,(g-.5+top)/2,z),(s*wide,max(.3,(top-g+.5)/2*1.1),s*.92),seed,sub,'cliff',v,yaw=yaw)
+    rock((x,(g-.5+top)/2,z),(s*wide,max(.3,(top-g+.5)/2*1.1),s*.92),seed,sub,'crag',v,yaw=yaw,planes=26,soft=46)
     if solid: SOLID.append([round(x,2),round(z,2),round(s*.86*max(1,wide*.92),2),1 if float(ground('coast',x,z))<.3 else 0])
 def spread(n,ok,gap,seed):
     r=np.random.default_rng(seed); P=[]
@@ -42,7 +42,7 @@ def build():
     yaw=atan2(su[0],su[1]); N=8
     for i in range(N):
         t=(i+.5)/N; x,z=S['from']+sv*t*1.04; y=K['top']*(i+1)/N
-        with kit.at(x,0,z,yaw): box((.04*sin(i*5),y-.14,0),(2*S['half']-.14+.1*sin(i*3),.3,sl/N+.16),'path',.66+.07*sin(i*4),.07,.03*sin(i*7))
+        with kit.at(x,0,z,yaw): box((.04*sin(i*5),y-.14,0),(2*S['half']-.14+.1*sin(i*3),.3,sl/N+.16),'slab',.62+.09*sin(i*4),.05,.03*sin(i*7))
     nx=np.array([su[1],-su[0]])
     for s in (-1,1):
         L=[]

@@ -10,10 +10,10 @@ const tree = (x, z, seed, scale) => ({ type: 'blossomTree', x, z, seed, vines: f
 const props = [
   // the beach
   at('beachFire', -3.4, 14.6, -.25), at('upturnedBoat', 2.6, 15.0, .95), at('netRack', 7.4, 13.4, -.12), at('giantShell', -24.0, 11.6, .5, { size: .9 }),
-  at('crate', -11.9, 11.6, .5, { size: .8 }), at('crate', 13.6, 14.4, -.3, { size: .85 }), at('crate', 21.2, 12.4, .4, { size: .8 }),
+  at('crate', -9.0, 9.3, .5, { size: .8 }), at('crate', 13.6, 14.4, -.3, { size: .85 }), at('crate', 21.2, 12.4, .4, { size: .8 }),
   at('arch', -5.75, 8.35, .10),
   // blossom trees where the green ends
-  tree(-17.2, 4.6, 451, .92), tree(20.4, 3.9, 452, .80), tree(-21.4, -8.6, 453, .84), tree(-8.6, -18.4, 454, .80),
+  tree(-20.2, 5.0, 451, .78), tree(21.0, 5.6, 452, .66), tree(-21.6, -8.8, 453, .76), tree(-8.0, -18.8, 454, .74),
   ...(full ? Object.entries(PLAN.plots).map(([k, p]) => at(k, p.at[0], p.at[1] - .1, 0, { y: .12 })) : []),
 ];
 export const START_ISLAND = {

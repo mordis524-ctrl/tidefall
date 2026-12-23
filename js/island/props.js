@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { SHORE_MODELS } from '../data/shoreModels.js';
 import { toonOf } from '../core.js';
-import { bakedPaint, own, seeThrough, track } from './paint.js';
+import { bakedPaint, cragPaint, own, seeThrough, track } from './paint.js';
 
 const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
 const files = new Map(), load = f => { if (!files.has(f)) files.set(f, gl.loadAsync(f)); return files.get(f); };
@@ -13,7 +13,7 @@ export const mixers = [];
 
 export function baked(ctx, name, { hole = false, cast = true, parent = ctx.scene } = {}) {
   const holder = new T.Group(); holder.name = 'island:' + name; parent.add(holder);
-  track(load('assets/models/blender/isle/' + name + '.glb').then(g => { g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const m = own(new T.Mesh(o.geometry, bakedPaint(hole)), { cast, receive: false }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); holder.add(m); }); }));
+  track(load('assets/models/blender/isle/' + name + '.glb').then(g => { g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const m = own(new T.Mesh(o.geometry, name === 'rocks' ? cragPaint() : bakedPaint(hole)), { cast, receive: false }); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); holder.add(m); }); }));
   return holder;
 }
 // Keep the model's own glow picture: toonOf only carries the glow color over.
