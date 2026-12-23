@@ -1,0 +1,18 @@
+# Final boss models from the owner (Meshy, not rigged, not in the game)
+
+## The Tollkeeper, Drowned Keep
+The Meshy originals were 1,856,430 triangles (95 MB) and 513,032 triangles (54 MB). These are lighter copies.
+
+| File | Triangles | Use |
+|---|---|---|
+| tollkeeper_body_100k.glb | 99,998 | detail source: bake its detail onto the game version, or for close-ups in cutscenes |
+| tollkeeper_body_30k.glb | 29,998 | start of the game version |
+| tollkeeper_club_30k.glb | 30,000 | detail source |
+| tollkeeper_club_6k.glb | 6,000 | start of the game version |
+
+- Pictures: color 2048, normal and rough/metal 1024.
+- One mesh each, centered on 0, about 1.9 units tall, facing +Z, arms out at about 45 degrees, hands empty. The club stands upright, ball on top.
+- The long cloth in front and back hangs past the knees: give it its own bones, so the legs never go through it.
+- The bell, the chains and the coral are stiff: weight each to one bone. Two bronze shoulder rings were asked for but are not on this model.
+- The painted sea green crack and seams are where the real glow goes (tide low = dim, tide high = bright). The crack also shows a small diamond on the back of the bell.
+- The armor is painted with metal shine. Check it with the game's toon light, and keep the navy bright enough to stand out from the Keep floor.
