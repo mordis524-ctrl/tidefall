@@ -10,7 +10,7 @@ export function hatch(){
     for(const s of [-1,1]){put('box',WOOD,[s*.98,.5,-1.05],[.13,1,.13]);put('box',WOOD,[s*.98,.5,1.05],[.13,1,.13]);line('#c8443c',[[s*.98,.86,-1.05],[s*.98,.74,0],[s*.98,.86,1.05]],.045);line('#c8443c',[[s*.98,.5,-1.05],[s*.98,.4,0],[s*.98,.5,1.05]],.035);put('ball',BRASS,[s*.98,1.05,1.05],.1);put('ball',BRASS,[s*.98,1.05,-1.05],.1);}line('#c8443c',[[-.98,.86,-1.05],[0,.74,-1.05],[.98,.86,-1.05]],.045);line('#c8443c',[[-.98,.5,-1.05],[0,.4,-1.05],[.98,.5,-1.05]],.035);
     put('box',DARK,[0,1.75,-1.12],[1.9,.72,.08]);put('box',WOOD,[-.8,1.2,-1.12],[.09,1.2,.09]);put('box',WOOD,[.8,1.2,-1.12],[.09,1.2,.09]);},.018));
   const sign=card(1.74,.58,(c,w,h)=>{wash(c,w,h,'#7a1f2e',4);write(c,'THE BIG RING',w/2,h*.4,w*.9,25,'#ffe6b0','Fraunces, Georgia, serif',900);write(c,'down, and mind your head',w/2,h*.76,w*.8,12,'#ffd0b0','Nunito, sans-serif',800);});sign.position.set(0,1.46,-1.07);g.add(sign);
-  const light=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.9).rotateX(-Math.PI/2),glow('#ffb45a',{opacity:.42,blending:THREE.AdditiveBlending}));light.position.set(0,.13,.05);g.add(light);g.userData.light=light;
+  const light=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.9).rotateX(-Math.PI/2),glow('#ffb45a',{opacity:.2,blending:THREE.AdditiveBlending}));light.position.set(0,.13,.05);g.add(light);g.userData.light=light;
   const shut=made(put=>{for(let i=0;i<4;i++)put('box',['#a8713f','#96623a'][i%2],[0,.18,-.75+i*.5],[2.0,.07,.26],[0,.05*(i%2?1:-1),0]);});g.add(shut);g.userData.shut=shut;return paint(g);
 }
 // ---- your chair. level 1 stool, 2 chair, 3 the good armchair

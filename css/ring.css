@@ -31,7 +31,7 @@
 .ringWin .hint{margin:0 60px 14px 0;color:#bfe9ee;font-size:16px;line-height:1.35}
 .ringWin .tabs{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
 .ringWin button{padding:10px 18px;font-size:16px;line-height:1.15}
-.ringWin .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:12px}
+.ringWin .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px}
 #ringBoard .who{display:grid;grid-template-columns:78px 1fr;gap:1px 10px;align-content:start;text-align:left;padding:10px 12px 11px 10px;min-height:0;border-radius:18px}
 #ringBoard .who img{grid-row:1/6;width:78px;height:96px;object-fit:cover;object-position:50% 20%;border-radius:12px;background:radial-gradient(circle at 50% 35%,#5a3a7a,#1c1038);box-shadow:inset 0 0 0 1.5px #ffffff44}
 #ringBoard .who b{font:900 19px/1.08 Fraunces,Georgia,serif;color:#ffe08a}#ringBoard .who em{font:italic 700 14px/1.2 Fraunces,Georgia,serif;color:#cdf5f0}#ringBoard .who span{font-size:13.5px;line-height:1.28;color:#d6eef4;font-weight:600;white-space:normal}

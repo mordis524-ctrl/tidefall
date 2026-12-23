@@ -104,12 +104,12 @@ node()
 for i,a in enumerate((pi-.72,pi-.31,pi+.31,pi+.72)):
     M=flat(P(r-.25,a,0),a+pi);prism(M,[(-.62,7.9),(-.62,5.0),(0,4.4),(.62,5.0),(.62,7.9)],0,.06,'cloth',.03,1.05 if i%2 else (.35,.75,.95));digit(M,9,1.25,.12,.085,'trim',1.35)
 # ---- the lamps on the wall: iron posts that lean in, a big lantern each
-LAMPS=[-52,-128,-155,155,128,90,52]
+LAMPS=[-52,-116,-167,155,128,90,52]
 for d in LAMPS:
     a=math.radians(d);h=low(a)+.12;p=P(R+.42,a,h);q=P(R-.35,a,h+2.75)
     lathe([(.2,0),(.22,.1),(.12,.22),(.09,.4)],'trim',8,p,tint=IRON);sweep([(*c,.075-.03*i/12) for i,c in enumerate(curve([p,P(R+.5,a,h+1.4),P(R+.3,a,h+2.5),P(R-.05,a,h+2.95),q],3))],'iron',6,2.2)
     lamp((q[0],q[1]-1.25,q[2]),1.25,1.1,radius=5.6)
-A=[math.radians(d) for d in(-128,-155,-205,-232)]
+A=[math.radians(d) for d in(-116,-167,-205,-232)]
 for a,b in zip(A,A[1:]):
     n=11;f=lambda t:P(R+.05,a+(b-a)*t,low(a)+2.75-.62*4*t*(1-t));sweep([(*f(i/n),.018) for i in range(n+1)],'trim',4,CREAM)
     for i in range(1,n):
@@ -160,8 +160,8 @@ node()
 am=math.radians(-141);ym=low(am)+.12;m0=P(R+.62,am,ym);Mm=flat(m0,am+pi)
 BOOK=[WINE,(.14,.3,.6),(.5,.36,.1),(.12,.42,.32),(.4,.16,.4)]
 for j in range(6):
-    c=Mm(.03*sin(j*2),.21*j,0);box(tuple(c),(1.25-.05*(j%2),.2,.62),'cloth' if False else 'wood',am+pi+.07*sin(j*3),.03,BOOK[j%5]);q=Mm(.03*sin(j*2)+.02,.21*j+.03,.012);box(tuple(q),(1.2-.05*(j%2),.14,.62),'trim',am+pi+.07*sin(j*3),.0,CREAM)
-sweep([(*Mm(.42,1.32,.1),.03),(*Mm(.42,1.5,.25),.05),(*Mm(.42,1.66,.45),.11),(*Mm(.42,1.74,.56),.2),(*Mm(.42,1.76,.58),.21)],'brass',10,1.1,False)
+    c=Mm(.03*sin(j*2),.21*j,0);box(tuple(c),(1.35-.06*(j%2),.2,.8),'cloth' if False else 'wood',am+pi+.07*sin(j*3),.03,BOOK[j%5]);q=Mm(.03*sin(j*2)+.02,.21*j+.03,.012);box(tuple(q),(1.3-.06*(j%2),.14,.8),'trim',am+pi+.07*sin(j*3),.0,CREAM)
+sweep([(*Mm(.98,.0,.05),.035),(*Mm(.98,1.7,.05),.03),(*Mm(.92,1.95,.12),.05),(*Mm(.84,2.06,.32),.11),(*Mm(.8,2.1,.46),.21),(*Mm(.8,2.1,.48),.22)],'brass',10,1.1,False)
 # ---- the frame of the big chalk board, north west (js/ring/board.js writes on it)
 ab=math.radians(-112) if False else math.radians(-70);
 # ---- the band's shelf: a drum, a stool, a case, north east on the second tier
@@ -174,8 +174,8 @@ for i in range(26):
     elif k==1:lathe([(.07,0),(.08,.1),(.07,.2),(.055,.2),(.05,.06),(0,.05)],'trim',7,q,tint=(.3,.7,.8))
     else:lathe([(.05,0),(.08,.03),(.07,.09),(0,.12)],'trim',7,q,tint=(1.6,1.2,.2))
 info=dict(room=True,round=True,walkRound=R-.0,floor=[18,18],walk=dict(x=[-17.2,9],z=[-9,9]),noShadow=['walls'],hidden=[f'lit_{k}' for k in range(1,10)],
-  heights=[dict(shape='circle',at=[round(P(R+1.25,am)[0],2),round(P(R+1.25,am)[2],2)],r=.7,y=round(ym,2)),dict(shape='box',at=[(XE+X1)/2,0],w=X1-XE+.02,d=2.9,y=LAND)]+[dict(shape='box',at=[round(X0-DX*(i+.5),3),0],w=round(DX+.002,3),d=2.9,y=round(RISE*(i+1),3)) for i in range(STEPS)],
+  heights=[dict(shape='circle',at=[round(P(R+.62,am)[0],2),round(P(R+.62,am)[2],2)],r=.6,y=round(ym+1.26,2)),dict(shape='box',at=[(XE+X1)/2,0],w=X1-XE+.02,d=2.9,y=LAND)]+[dict(shape='box',at=[round(X0-DX*(i+.5),3),0],w=round(DX+.002,3),d=2.9,y=round(RISE*(i+1),3)) for i in range(STEPS)],
   hall=[-17.0,-1.15,-7.4,1.15],
-  spots=dict(door=[-16.1,LAND,0,pi/2],fighterA=[-3.4,0,0,pi/2],fighterB=[3.4,0,0,-pi/2],middle=[0,0,0],maude=[*[round(v,2) for v in P(R+1.25,am,ym)],round(am+pi,2)],chair=[*[round(v,2) for v in P(TOP[0][0]+.76,pi,low(pi)+.12)],0],band=[[round(v,2) for v in P(TOP[1][0]+.6,an+q,yn)]+[round(an+q+pi,2)] for q in(-.09,.0,.09)]))
+  spots=dict(door=[-16.1,LAND,0,pi/2],fighterA=[-3.4,0,0,pi/2],fighterB=[3.4,0,0,-pi/2],middle=[0,0,0],maude=[*[round(v,2) for v in P(R+.62,am,ym+1.26)],round(am+pi,2)],chair=[*[round(v,2) for v in P(TOP[0][0]+.76,pi,low(pi)+.12)],0],band=[[round(v,2) for v in P(TOP[1][0]+.6,an+q,yn)]+[round(an+q+pi,2)] for q in(-.09,.0,.09)]))
 deliver('big_ring',[],[0,0],{'gong':(3,{('gong','rotation'):lambda t:(.34*sin(tau*4*t)*(1-t)**2.2,0,0)},16,False)},info,ao=2.2,rays=18,ground=False,max_lights=16)
 import json as J_;f=OUT/'big_ring_seats.json';f.write_text(J_.dumps(SEATS,separators=(',',':'))+'\n');print(len(SEATS),'seats')
