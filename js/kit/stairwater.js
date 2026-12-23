@@ -5,6 +5,7 @@
 // The alpha of the vertex color holds lantern light baked by the sculpting script; `stairLight` turns it up and down.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { toonOf } from '../core.js';
 import { breeze } from '../graphics/materials.js';
 
@@ -127,7 +128,7 @@ export async function loadPiece(id, colors = {}) {
   const [gltf, info] = await load(id), pick = {};
   for (const [k, v] of Object.entries(colors)) pick[k] = info.palettes?.[k]?.[v] !== undefined ? info.palettes[k][v] : v;
   return { id, info, clips: gltf.animations, make() {
-    const g = gltf.scene.clone(true);
+    const g = info.rig ? cloneRig(gltf.scene) : gltf.scene.clone(true);   // a rigged one (Seventeen) needs its own bones
     g.traverse(o => {
       if (!o.isMesh) return;
       o.material = make(o.material, pick); const n = o.material.name;
