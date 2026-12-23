@@ -32,7 +32,7 @@ export const STATUSES = {
   swift: { name: 'Swift', good: true, icon: 'wing', color: '#9df7c8', weight: 70, best: 'speed', text: n => `You run ${pct(n.speed)} faster.`, foe: n => `Runs ${pct(n.speed)} faster.` },
   stormCrown: { name: 'Storm', good: true, icon: 'bolt', color: '#c9b2ff', weight: 66, text: n => `Lightning strikes for ${pct(n.damage)} of your damage, ${Math.round(1 / n.every * 10) / 10} times a second.`, foe: () => 'Calls down lightning.' },
   thunderspin: { name: 'Thunderspin', good: true, icon: 'bolt', color: '#b8a6ff', weight: 60, text: n => `A lightning chain leaps out ${every(n.every)} for ${pct(n.damage)} of your damage.`, foe: () => 'Lightning leaps out of each spin.' },
-  combo: { name: 'Combo', good: true, icon: 'daggers', color: '#ff8f7a', weight: 40, quiet: true, text: n => n.left === 1 ? `Your next hit strikes ${pct(n.mul - 1)} harder.` : `${n.left - 1} more hit${n.left === 2 ? '' : 's'}, then one strikes ${pct(n.mul - 1)} harder.`, foe: () => '' },
+  combo: { name: 'Combo', good: true, icon: 'daggers', color: '#ff8f7a', weight: 40, quiet: true, text: n => n.more <= 1 ? `Your next hit strikes ${pct(n.mul - 1)} harder.` : `${n.more - 1} more hit${n.more === 2 ? '' : 's'}, then one strikes ${pct(n.mul - 1)} harder.`, foe: () => '' },
   forgeHeat: { name: 'Forge Heat', good: true, icon: 'anvil', color: '#ff9d5c', weight: 36, quiet: true, text: n => `At ${n.need} hits, fire bursts out of you for ${pct(n.damage)} of your damage.`, foe: () => '' },
   // something strong that has to rest first: a dim pearl, it fills up again as the time runs
   restUndertow: { name: 'Undertow is resting', good: true, rest: true, icon: 'wave', color: '#7fa6c9', weight: 12, quiet: true, text: () => 'The water shield cannot rise again yet.', foe: () => '' },
@@ -72,7 +72,7 @@ export const BODY = {
 
 // ---------- THE TEST LINK: ?status=burn,poison,chill,freeze,stun,shield,cry   &statusOn=foes | boss | friend ----------
 export const TEST_NAMES = { cry: 'warCry', slow: 'chill', frozen: 'freeze' };
-export const TEST_NUMBERS = { hurt: 6, every: .5, slow: .45, mul: 2, amount: 120, big: 60, speed: .25, damage: .75, need: 20, left: 1, count: 3, v: .35 };
+export const TEST_NUMBERS = { hurt: 6, every: .5, slow: .45, mul: 2, amount: 120, big: 60, speed: .25, damage: .75, need: 20, more: 1, count: 3, v: .35 };
 
 // ---------- A LASTING BURN AND POISON ON THE HERO (only with ?new=heroAilments, until the owner says yes) ----------
 // Who does it, and how much: share = the whole of it as a share of the hero's health over `seconds`, spread over ticks. A new hit starts the

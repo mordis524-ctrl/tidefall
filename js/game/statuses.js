@@ -33,7 +33,7 @@ function readHero() {
   if (S.rest > 0) tell('restUndertow', 'Undertow', { left: () => stones.now.rest });
   if (souls.powers.rest > 0) tell('restTide', 'Heart of the Tide', { left: () => souls.powers.rest });
   const heat = souls.powers.heat, F = heat > 0 && soulPower('forgeHeat'); if (F) tell('forgeHeat', 'Your boss soul', { on: () => souls.powers.heat > 0, stacks: () => souls.powers.heat, of: F.heat, need: F.heat, damage: F.damage * F.mul });
-  const c = st.streak.hits > 0 && comboFor(formOf(G.hero).id); if (c) tell('combo', formOf(G.hero).name, { on: () => st.streak.hits > 0, stacks: () => st.streak.hits, of: c.everyHits, left: () => c.pauseSeconds - st.streak.idle, mul: c.damageMultiplier, need: c.everyHits });
+  const c = st.streak.hits > 0 && comboFor(formOf(G.hero).id); if (c) tell('combo', formOf(G.hero).name, { on: () => st.streak.hits > 0, stacks: () => st.streak.hits, of: c.everyHits, left: () => c.pauseSeconds - st.streak.idle, mul: c.damageMultiplier, more: () => c.everyHits - st.streak.hits });
   const fast = () => treeCombat.moveMul() * marks.moveMul() - 1;
   if (st.momentumT > 0 && treeCombat.moveMul() > 1) tell('swift', 'Momentum', { left: () => st.momentumT, speed: fast });
   if (marks.fast > 0) tell('swift', TIDEMARKS.secondWind.name, { left: () => marks.fast, speed: fast });

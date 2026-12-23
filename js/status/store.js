@@ -34,7 +34,7 @@ function set(who, id, o = {}) {
   let mine = all.get(who); if (!mine) all.set(who, mine = new Map());
   let s = mine.get(id); if (!s) mine.set(id, s = { id, age: 0, parts: new Map() });
   const from = o.from || '', was = s.parts.get(from), p = was || { time: 0, total: 0 };
-  p.read = o.left || null; p.on = o.on || null; p.hold = !!o.hold; p.stacks = o.stacks; p.of = o.of; p.look = o.look; p.told = !!o.told;
+  p.read = typeof o.left === 'function' ? o.left : null; p.on = o.on || null; p.hold = !!o.hold; p.stacks = o.stacks; p.of = o.of; p.look = o.look; p.told = !!o.told;
   p.time = o.hold ? KEEP : o.left ? 0 : o.seconds > 0 ? Math.max(was && !was.hold && was.time < 1e8 ? was.time : 0, o.seconds) : 1e9;
   p.n = Object.fromEntries(Object.entries(o).filter(([k]) => !OWN.has(k)));
   const left = timeOf(p); if (!was || left > p.total) p.total = left;
