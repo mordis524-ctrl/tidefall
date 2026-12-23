@@ -28,3 +28,10 @@ export const SCHEMES = {
       ['Walk to a chest or villager', 'Click it'], ...SHARED],
   },
 };
+
+// FAVORS: the keys that call the people who owe you one (first and second place), the same in both ways of moving. By key position, so
+// every keyboard has them under the same finger. With Shift: the page where you pick them. The row below joins the Controls list in
+// Settings once a hero has earned one (js/favors/slot.js).
+export const FAVOR_KEYS = { KeyC: 0, KeyV: 1 };
+export const FAVOR_LABELS = ['C', 'V'];
+export const FAVOR_HELP = [['Call someone who owes you one', 'C · V'], ['Pick who comes along', 'Shift + C']];

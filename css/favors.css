@@ -1,0 +1,66 @@
+/* FAVORS (js/favors/): what people say over their heads, the slot beside the abilities, and the page "People who owe you one".
+   Works with the old bar and with Glass Tide (html.glassTide, where --u is one design unit of 1920 x 1080). */
+#favorSay{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.fvSay{position:absolute;left:0;top:0;max-width:min(420px,72vw);padding:9px 17px 11px;background:var(--card);color:var(--ink);font:700 21px/1.24 Nunito,system-ui,sans-serif;text-align:center;border-radius:22px 26px 21px 27px/25px 21px 27px 22px;border:3px solid var(--ink);box-shadow:0 0 0 2.5px var(--edge),0 5px 0 #0a051655;transform-origin:50% 100%;will-change:transform;text-wrap:balance}
+.fvSay::before,.fvSay::after{content:'';position:absolute;left:50%;border:solid #0000;border-bottom:0}
+.fvSay::before{bottom:-17px;margin-left:-11px;border-width:15px 5px 0 14px;border-top-color:var(--ink)}
+.fvSay::after{bottom:-10px;margin-left:-6px;border-width:11px 3px 0 9px;border-top-color:var(--card)}
+.fvSay i{font-style:normal;opacity:0}
+.fvSay.loud{font:900 34px/1.05 Fraunces,Georgia,serif;letter-spacing:.01em;padding:12px 24px 14px;border-width:4px;border-radius:30px 36px 28px 38px/34px 28px 36px 30px}
+.fvSay.small{font-size:17px;padding:6px 13px 7px}
+.fvSay.note{background:none;border:0;box-shadow:none;color:#fff8e6;font:italic 700 20px/1.25 Fraunces,Georgia,serif;-webkit-text-stroke:5px #170b2a;paint-order:stroke fill}
+.fvSay.note::before,.fvSay.note::after{display:none}
+@media (max-width:700px){.fvSay{font-size:18px}.fvSay.loud{font-size:26px}}
+
+/* ---- the slot ---- */
+.ab.favor{overflow:visible}
+.ab.favor img{border-radius:50%}
+.ab.favor .cd{border-radius:50%}
+.ab.favor .fvSec{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font:800 19px/1 Nunito,Inter,sans-serif;color:#fff;-webkit-text-stroke:4px #170b2a;paint-order:stroke fill;pointer-events:none}
+.ab.favor .fvLive{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px #ffd98a00;transition:box-shadow .25s}
+.ab.favor.live .fvLive{box-shadow:0 0 0 3px #ffd98a,0 0 18px 4px #ffb34788}
+.ab.favor:not(.wait):not(.empty) .fvLive{box-shadow:0 0 0 2px #ffe3a0cc,0 0 10px 1px #ffb34766}
+.ab.favor.wait img{filter:saturate(.5) brightness(.8)}
+.ab.favor.empty::before{content:'+';position:absolute;inset:0;display:grid;place-items:center;font:700 30px/1 Nunito,sans-serif;color:#ffe3a0;border:2px dashed #ffe3a088;border-radius:50%;background:#170b2a99}
+.ab.favor.woke{animation:fvWoke .5s}
+@keyframes fvWoke{40%{scale:1.16}}
+html.glassTide .ab.favor .fvSec{font-size:calc(46*var(--u));-webkit-text-stroke-width:calc(7*var(--u))}
+html.glassTide:not(#_#__#___#____) #bottom .ab.favor{--s:calc(98*var(--u))}
+html.glassTide:not(#_#__#___#____) #bottom .ab.favor.empty::before{inset:9%;font-size:calc(52*var(--u))}
+html.glassTide:not(#_#__#___#____) #bottom .ab.favor .fvLive{inset:3%}
+
+/* ---- the page ---- */
+#favorPage{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#10183fb8,#070a1ee8);color:#f4fffd;font:600 17px/1.42 Nunito,system-ui,sans-serif;animation:fvIn .16s}
+@keyframes fvIn{from{opacity:0}}
+#favorPage section{width:min(1180px,95vw);height:min(840px,93vh);display:flex;flex-direction:column;background:linear-gradient(165deg,#1b5f78,#10305e 52%,#0a1d40);border:3px solid #a8fff2;border-radius:34px;box-shadow:0 0 0 5px #07122e,0 26px 70px #0009;overflow:hidden}
+#favorPage header{display:flex;align-items:baseline;gap:20px;padding:20px 28px 12px;flex-wrap:wrap}
+#favorPage h2{font:700 34px/1.1 Fraunces,Georgia,serif;margin:0;color:#fff}
+#favorPage .fvNote{margin:0;flex:1;color:#c9f7f0;font-size:18px}
+#favorPage .fvNote.go{animation:fvShake .3s;color:#ffd98a}
+@keyframes fvShake{30%{translate:-6px}70%{translate:5px}}
+#favorPage button{font:700 18px/1 Nunito,sans-serif;min-height:44px;padding:0 22px;border-radius:999px;border:3px solid #07122e;background:#ffd98a;color:#3a1c08;box-shadow:0 0 0 2px #fff3d0;cursor:pointer}
+#favorPage button:hover{filter:brightness(1.07)}
+#favorPage button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#favorPage .fvClose{align-self:center;background:#123f63;color:#eafffb;box-shadow:0 0 0 2px #a8fff2}
+#favorPage .fvList{flex:1;overflow:auto;padding:12px 28px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px;align-content:start;scrollbar-color:#a8fff2 #0a1d40}
+.fvCard{position:relative;display:grid;grid-template-columns:132px 1fr;gap:4px 18px;padding:16px 18px 16px 16px;border-radius:24px 28px 22px 30px/28px 22px 30px 24px;background:var(--card);color:var(--ink);border:3px solid #07122e;box-shadow:inset 0 0 0 3px #fff8,0 0 0 2px var(--edge)}
+.fvCard.on{box-shadow:inset 0 0 0 3px #fff8,0 0 0 5px #ffd45e,0 0 30px #ffd45e77}
+.fvPic{grid-row:1/3;width:132px;height:132px;position:relative}
+.fvPic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #07122e;box-shadow:0 0 0 3px var(--edge)}
+.fvPic span{position:absolute;inset:0}
+.fvPic img+span{inset:auto -8px -8px auto;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px #07122e,0 0 0 5px var(--card)}
+.fvPic svg{width:100%;height:100%;display:block}
+.fvCard h3{font:700 25px/1.1 Fraunces,Georgia,serif;margin:2px 0 0}
+.fvCard p{margin:0}
+.fvCard .fvWho{font-weight:700;opacity:.78;font-size:16px;margin-bottom:6px}
+.fvCard .fvDoes{font-weight:700;font-size:17.5px}
+.fvCard .fvWhy{font:italic 600 16.5px/1.4 Fraunces,Georgia,serif;margin-top:8px;padding-top:8px;border-top:2px dashed color-mix(in srgb,var(--edge) 65%,transparent)}
+.fvCard button{justify-self:start;margin-top:8px}
+.fvCard.on button{background:#ffd45e}
+.fvCard.not,.fvCard.lost{background:#0d2a4c;color:#cfe8ee;border-style:dashed;border-color:#5f93a8;box-shadow:none;grid-template-columns:96px 1fr}
+.fvCard.not .fvPic,.fvCard.lost .fvPic{width:96px;height:96px}
+.fvCard.not svg{filter:grayscale(1) brightness(.32) contrast(.8)}
+.fvCard.lost svg{filter:grayscale(.8) brightness(.62)}
+.fvCard.not .fvWhy,.fvCard.lost .fvWhy{border-color:#5f93a888}
+@media (max-width:560px){#favorPage .fvList{grid-template-columns:1fr;padding:8px 14px 20px}.fvCard{grid-template-columns:88px 1fr}.fvPic{width:88px;height:88px}}
+@media (prefers-reduced-motion:reduce){.ab.favor.woke,#favorPage,#favorPage .fvNote.go{animation:none}}
