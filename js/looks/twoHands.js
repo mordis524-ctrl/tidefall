@@ -29,10 +29,11 @@ export const twoGrip = (key, side) => loadTwoHands(key).then(f => f.hands[side])
 const NAMES = { idle: 'TwoIdle', run: 'TwoRun', left: 'TwoLeft', right: 'TwoRight', over: 'TwoOver' };
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), v5 = new THREE.Vector3(), v6 = new THREE.Vector3(), scale = new THREE.Vector3();
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), q4 = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0), tipNow = new THREE.Vector3(), move = new THREE.Vector3(), turnW = new THREE.Quaternion();
 const smooth = x => x * x * (3 - 2 * x);
 
 export function createTwoHands(body, mixer, key, hold) {
-  let acts = null, hands = null, gone = false, turn = 0, since = 99, held = 1;
+  let acts = null, hands = null, gone = false, turn = 0, since = 99, held = 1, roll = 0, rest = null, tipWas = null;
   const playing = [];   // swings, oldest first: { a, w, t, end }
   const bone = n => body.getObjectByName('mixamorig' + n), arm = bone('LeftArm'), fore = bone('LeftForeArm'), hand = bone('LeftHand'), right = bone('RightHand');
   const curl = structuredClone(TWO.fist), fist = fistOf(body, 'Left');
@@ -73,6 +74,23 @@ export function createTwoHands(body, mixer, key, hold) {
       acts.run[0].setEffectiveWeight((1 - legs) * run * keep); acts.idle[0].setEffectiveWeight((1 - legs) * still * keep);
       acts.run[1].setEffectiveWeight(left * run * keep); acts.idle[1].setEffectiveWeight(left * still * keep);
       for (const a of acts.run) a.setEffectiveTimeScale(speed);
+    },
+    // The edge leads: during a swing the weapon rolls in the fists until its edge (or the hammer's face) points where the tip is flying.
+    // The handle is round, so the hands stay as they are. Call after mixer.update.
+    lead(dt) {
+      const pivot = right?.children.find(c => c.userData.weapon && c.children.length); if (!acts || !pivot || dt <= 0) return;
+      if (rest?.pivot !== pivot) { rest = { pivot, q: pivot.quaternion.clone() }; roll = 0; tipWas = null; }
+      pivot.quaternion.copy(rest.q); pivot.updateWorldMatrix(true, false); body.updateWorldMatrix(true, false);
+      const tip = body.worldToLocal(pivot.localToWorld(tipNow.set(0, 1, 0))); let k = 0;
+      if (tipWas) {
+        move.copy(tip).sub(tipWas).divideScalar(dt); const speed = move.length(); k = playing.length ? THREE.MathUtils.smoothstep(speed, 4, 11) : 0;
+        if (k > 0) {   // the flight of the tip, seen from the weapon: the edge is its x axis, and either edge will do
+          pivot.getWorldQuaternion(turnW).invert(); move.applyQuaternion(body.getWorldQuaternion(q1)).applyQuaternion(turnW);
+          const want = Math.atan2(-move.z, move.x), d = Math.atan2(Math.sin(2 * (want - roll)), Math.cos(2 * (want - roll))) / 2; roll += d * (1 - Math.exp(-dt * 40 * k));
+        }
+      }
+      if (k < 1) { const home = Math.round(roll / Math.PI) * Math.PI; roll += (home - roll) * (1 - Math.exp(-dt * 7 * (1 - k))); }
+      (tipWas ??= new THREE.Vector3()).copy(tip); pivot.quaternion.multiply(q1.setFromAxisAngle(UP, roll));
     },
     // The left hand: a two-bone reach from the shoulder to the handle, `hold.left` metres below the right hand.
     grab(dt, holding = true) {

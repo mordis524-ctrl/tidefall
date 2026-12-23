@@ -191,7 +191,7 @@ export function createHero(player) {
       const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
       if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
       if (caster && !two) pose(mdl.body, dt);
-      two?.grab(hero.paused ? 0 : dt, !busy);
+      two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
       if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
       hero.poser.after();    // Pose Editor corrections on top of everything
