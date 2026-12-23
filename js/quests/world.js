@@ -24,6 +24,8 @@
 //     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
 //     greet(person, asking)->sceneId|null, away(person)->bool,   people with a talk of their own, or who aren't there (js/tower/tower.js)
+//     shop(person)->{ask, sign, open(line)}|null,   somebody who sells: `ask` = what he says to see it, `sign` = the trade when there is something new
+//     pages()->[{name, open()}],           more tabs for the journal that open a page of their own
 //     pause(on),                          the journal opened or closed
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
 //
@@ -52,7 +54,7 @@ export function createQuests(o){
   questState(hero);
   const book=makeBook(o),now=()=>({zone:o.zone,t:Date.now(),coop:!!o.coop}),lines=(o.people||[]).flatMap(p=>(p.lines||[]).map((l,i)=>({who:p.id,id:p.id+'.'+i,...(typeof l==='string'?{text:l}:l)})));
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
-  const journal=createJournal({book,hero,sfx,now,pause:o.pause,track(id){hero.questsTracked=id;save();refresh(true);}});
+  const journal=createJournal({book,hero,sfx,now,pause:o.pause,pages:o.pages,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
   let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0;
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
@@ -66,7 +68,7 @@ export function createQuests(o){
   const dist=p=>{const [x,z]=flat(p);return Math.hypot(player.position.x-x,player.position.z-z);};
   const tall=p=>p.look?.scale||1;
   // A place has something to tell and its speakers stand far off: they come over for the talk (out of sight they are simply there), and go home after.
-  const castOf=scene=>{const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero')ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}return ids;};
+  const castOf=scene=>{const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero'&&!l.off)ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}return ids;};
   let cast=new Set();                                                       // who has words in the talk that is going on: they stay, everybody else may walk on
   function call(scene){
     let n=0;for(const id of cast){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||p.floor||!here(p)||dist(p)<6)continue;
@@ -120,7 +122,7 @@ export function createQuests(o){
         else{const way=o.path?.([x,z],to,p.id)?.[1];if(b.userData.late)speed=Math.max(speed,4.4);if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
       }
       if(!walking)b.userData.late=false;b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
-      const near=with_===p||!walking&&dist(p)<4,a=walking?Math.atan2(dx,dz):near?Math.atan2(P.x-b.position.x,P.z-b.position.z):st.face,turn=a-b.rotation.y;
+      const near=!p.still&&(with_===p||!walking&&dist(p)<4)/* still: he sits and looks at something else */,a=walking?Math.atan2(dx,dz):near?Math.atan2(P.x-b.position.x,P.z-b.position.z):st.face,turn=a-b.rotation.y;
       b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
       if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
     }
@@ -140,7 +142,7 @@ export function createQuests(o){
   function lightOf(p){
     if(!here(p))return null;if(o.greet?.(p,true))return 'gold';const l=says(p);
     if(l.some(t=>t.kind==='step'))return 'step';if(l.length)return 'gold';
-    return hasNews(lines,hero,p.id,now())?'blue':null;
+    return hasNews(lines,hero,p.id,now())?'blue':o.shop?.(p)?.sign||null;
   }
 
   // ---- doing things: everything goes through act() and comes back as events ----
@@ -180,7 +182,7 @@ export function createQuests(o){
   const giant=p=>p?.head>3,nearby=id=>{const p=id&&book.people.get(id);return p&&p.at&&here(p)&&dist(p)<(giant(p)?26:9)?p:null;};   // giant: as tall as a house, seen from farther away
   const sideOf=p=>!p||onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]<=innerHeight*.07?'right':'left';   // the speaker stands next to the words
   function options(p){
-    return {who:speaker,side,look:o.look||'tide',onLeave:stop,onLine(id){if(id&&id!=='hero')bring(book.people.get(id));const n=nearby(id);if(n)with_=n;},
+    return {who:speaker,side,look:o.look||'tide',onLeave:stop,onLine(id,l){if(id&&id!=='hero'&&!l?.off)bring(book.people.get(id));const n=nearby(id);if(n)with_=n;},
       others:id=>['hero',...(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<9).map(x=>x.id)].filter(x=>x!==(id||'hero')).map(x=>onScreen(...heads(x)))};
   }
   // p = the person he talks to, or null when a place itself has something to tell
@@ -192,18 +194,20 @@ export function createQuests(o){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
-    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text;
+    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=o.shop?.(p);
+    // a shop: what they always say is the greeting at the counter; something new is told here first, and then he may look
+    if(shop&&!m&&!l?.once){if(l){heard(hero,l);save();}stop();shop.open(l?words(l.text,hero):null);return;}
     if(!text)return stop();if(l){heard(hero,l);save();}
-    talk.open({...opts,scene:{id:null,lines:[{who:p.id,text:words(text,hero),sound:l?.sound,voice:l?.voice}],choices:[]},onOver:()=>{stop();refresh();}});
+    talk.open({...opts,scene:{id:null,lines:[{who:p.id,text:words(text,hero),sound:l?.sound,voice:l?.voice}],choices:shop?[{i:0,text:shop.ask,open:true,ask:null},{i:-1,text:'Another time.',open:true,ask:null}]:[]},onChoose:i=>{stop();refresh();if(!i)shop.open();},onOver:()=>{stop();refresh();}});
   }
   // Someone with more than one story asks which one he means.
-  function openHub(p,l){
+  function openHub(p,l,shop){
     const hello=p.hello||'Well? Which is it?';
     side=sideOf(p);with_=p;going=null;
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
-      choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>i<0?stop():begin(p,l[i])});
+      choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),...(shop?[{i:-2,text:shop.ask,open:true,ask:null}]:[]),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>{if(i>=0)return begin(p,l[i]);stop();if(i===-2)shop.open();}});
   }
-  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=says(p);sfx('turn');l.length>1?openHub(p,l):begin(p,l[0]);};
+  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=says(p);sfx('turn');const shop=o.shop?.(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   // Between two parts of the big story: who has the next one. The tracker and the light lead there, unless he follows something else.

@@ -17,13 +17,15 @@ import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { makeWeapon, landOrange } from '../stones/weaponDrops.js';
+import { status, HERO } from '../status/store.js';   // STATUS
+import { NEW } from '../data/newLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.js';   // ZONE TITLES
 import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
-  st, poof, clearAim, startGame, startWave, stones, tickHits, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -33,6 +35,7 @@ const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,p
   ready:()=>G.running&&!!G.hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
   pause:on=>{G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on)saveNow();}}); // MAP:
 G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+  bossScene,boss:()=>G.boss, // VESPERLOCK: the door scene and whether he is up (js/bellwake/shutGate.js)
   atlas, // MAP: give the chart access to this journey
   hero:()=>G.hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
@@ -64,6 +67,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   if(titleHolds()&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
+  if(G.petBattle?.frame(dt)){heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});requestAnimationFrame(frame);return;}   // LAND: a pet battle has a stage of its own (js/battles/corner.js)
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
   if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds())&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
@@ -82,6 +86,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
     if(!st.dead)updateHero(dt);
     if(coop.guest)coop.updateFoes(dt);else updateEnemies(dt);
     fireFx.update(dt,G.t,enemies);   // FIRE
+    tickStatuses(dt);   // STATUS
     updateArrows(dt);
     if(!st.dead)updatePickups(dt);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
@@ -98,8 +103,10 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
+  player.userData.dodging=!!st.dodge;   // for an aura that opens on a dodge
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
-  heroModel.update(dt,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture

@@ -82,5 +82,5 @@ export function createPaths(H,{cell=1}={}){
     for(const [n,q] of asks){if(t-q.used>4000)asks.delete(n);else if(q.want&&(!next||q.at<next.at))next=q;}
     if(next){next.way=find(...next.want);next.to=next.want[1];next.want=null;next.at=performance.now();}
   }
-  return {find,ask,update,reach:(a,b,u)=>reach(...a,u,...b)>=0,straight:(a,b,u)=>reach(...a,u,...b)>=0&&roomy(a,b)};
+  return {find,ask,update,forget(){known.fill(0);open.fill(0);up.fill(0);asks.clear();},reach:(a,b,u)=>reach(...a,u,...b)>=0,straight:(a,b,u)=>reach(...a,u,...b)>=0&&roomy(a,b)};
 }

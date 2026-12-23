@@ -29,7 +29,7 @@
 //   memory may be a list [{when, text}, ...]. A guild quest that ends well counts for that guild by itself; an ending that joins another one counts there,
 //   and guild:'id' on an ending says so outright (Seventeen: two guilds want the same man).
 // A SCENE  { id, lines:[{who, text, voice, sound, when}], choices:[{text, when, do, to}], next:'sceneId' }
-//   who: a person's id, 'hero', or null for the storyteller. sound: a recorded file instead of the mumble. voice: a name in js/data/voices.js.
+//   who: a person's id, 'hero', or null for the storyteller. off:true = only his voice is here (out of a well, through a wall): he doesn't walk into the picture. sound: a recorded file instead of the mumble. voice: a name in js/data/voices.js.
 //   A scene without choices goes to `next`, or ends. A scene that ends moves its step to the step's `next`.
 // A CHOICE { text, when, to:'sceneId', do:{ pick:[id, answer], rep:{faction:n}, step:'stepId', end:'outcome', give:{...}, fight:{...},
 //            join:'guildId', start:true, stay:true, fail:true, signal:'name' } }      signal = an event for the room he is in (js/tower/tower.js)

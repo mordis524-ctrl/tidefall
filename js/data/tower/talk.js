@@ -107,11 +107,11 @@ export const TALK=[
     {who:'alden',text:'I sat down here to tie my shoe. And I looked up, and the sun was going down. I thought, I’ll just watch this one. That was thirty years ago, in the spring.'}],
    choices:[
     {text:'So you gave up.',to:'tower.landing.gave'},
-    {text:'(Give him what’s in your pocket.)',do:{signal:'letter'},to:'tower.landing.cookie'},
+    {text:'(Give him what’s in your pocket.)',when:{not:{picked:['tower.cookie','given']}},do:{pick:['tower.cookie','given'],signal:'letter'},to:'tower.landing.cookie'},
     {text:'(Sit down.)',do:{pick:[L,'sat'],signal:'sit'},to:'tower.landing.sit'}]},
   {id:'tower.landing.gave',lines:[{who:'alden',text:'I did! I’m extremely good at it! …It’s a funny thing. They all say it as if I’d dropped something. I’ve looked everywhere. I can’t find what it was.'}],
    choices:[
-    {text:'(Give him what’s in your pocket.)',do:{signal:'letter'},to:'tower.landing.cookie'},
+    {text:'(Give him what’s in your pocket.)',when:{not:{picked:['tower.cookie','given']}},do:{pick:['tower.cookie','given'],signal:'letter'},to:'tower.landing.cookie'},
     {text:'(Sit down.)',do:{pick:[L,'sat'],signal:'sit'},to:'tower.landing.sit'},
     {text:'I should get going.',do:{pick:[L,'went']},to:'tower.landing.plank'}]},
   {id:'tower.landing.cookie',lines:[

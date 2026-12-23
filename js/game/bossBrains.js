@@ -7,9 +7,17 @@ import { createDrownedCaptain } from '../boss/drownedCaptain.js';
 import { captainProps } from '../boss/captainProps.js';
 import { createForgeTyrant } from '../boss/forgeTyrant.js';
 import { forgeFloor } from '../boss/forgeProps.js';
+import { createVesperlock } from '../boss/vesperlock.js';
+import { vesperProps } from '../boss/vesperProps.js';
+import { VESPER_PLACE } from '../data/vesperlock.js';
+import { createTollkeeper } from '../boss/tollkeeper.js';
+import { tollProps } from '../boss/tollProps.js';
+import { tollSkin } from '../fx/tollSkin.js';
+import { TOLL_ROOM } from '../data/tollkeeper.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
-import { ZONE, circles, collide, edgeDist, groundY, walkable } from '../world.js';
+import { ZONE, circles, collide, edgeDist, floorY, groundY, raised, walkable } from '../world.js';
+import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { NEW } from '../data/newLooks.js';
 import { G, seenBy, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
@@ -28,12 +36,22 @@ export const BRAINS = { iceTroll: createIceGiant({
   hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
   shake:v=>{G.shake=Math.max(G.shake,v);},
   freeze:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;   // SKILLTREE: Unstoppable
-   st.frozen=Math.max(st.frozen||0,sec);st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
+   st.frozen=Math.max(st.frozen||0,sec);status.set(HERO,'freeze',{left:()=>st.frozen,from:G.boss?.def.name});/* STATUS */st.jump=null;st.dodge=null;player.rotation.x=0;G.moving=false;},
   // push the player away from (x,z) by `force` metres, stopping at walls
   knock:(x,z,force)=>{const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
     for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
 }),
+  vesperlock: createVesperlock({
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO,
+    looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.vesperlock.colors,lights:{hemi,sun}}),
+    props:vesperProps({scene,groundY,K:BOSS_KITS.vesperlock}),
+    arena:()=>ZONE.id==='bellwake'?VESPER_PLACE.arena:{x:0,z:0,r:16},
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  }),
   captain: createDrownedCaptain({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
@@ -47,6 +65,19 @@ export const BRAINS = { iceTroll: createIceGiant({
     summon:(type,x,z)=>{makeEnemy(type,x,z);const e=enemies[enemies.length-1];e.spawn=.2;return e;},
     aliveCount:()=>enemies.filter(o=>!o.dead&&!o.def?.boss).length,
     tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
+  }),
+  tollkeeper: createTollkeeper({
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin,
+    looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
+    props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    pull:(dx,dz)=>{if(st.dead)return;const pp=player.position,q={x:pp.x+dx,z:pp.z+dz};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}},
+    hold:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;st.frozen=Math.max(st.frozen||0,sec);G.moving=false;},
+    burst:(x,y,z,n)=>{burst(x,y,z,new THREE.Color(1.1,.85,.4),n);burst(x,y,z,new THREE.Color(.45,1.4,1.3),n);},   // bronze and light fly off his bell
+    coin:()=>!!G.run?.coin,   // a coin was left in the stone hand on the way here: he bows first
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
   emberTyrant: createForgeTyrant({
     player, st, sfx, banner, toast, groundY, rand:R,

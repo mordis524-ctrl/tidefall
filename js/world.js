@@ -10,6 +10,7 @@ import { ICE_SHAPE } from './zones/iceCaverns.js';
 // TRAVEL: the hilltop has a flat village green instead of a shoreline.
 import { TOWN_SHAPE } from './zones/applebellGreen.js';
 import { PRESETS, loadZone, copyOfPreset } from './zoneStore.js';
+import { open as landOpen } from './land/gate.js';   // LAND: only with the test link
 
 // ================= ground shapes =================
 const coastShore=x=>23+3.5*Math.sin(x*.07+.5)+1.5*Math.sin(x*.19+2);
@@ -27,15 +28,23 @@ const waterOf=zone=>zone.waterY??-.35;
 // ?edit=<id> or ?edit&zone=<preset> opens the builder (the builder builds the pieces itself).
 const PARAMS=new URLSearchParams(location.search);
 const EDIT=PARAMS.has('edit');
+// FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
+// One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
+const TEST_ROOMS={tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
+const testRoom=id=>{const [zone,...drop]=TEST_ROOMS[id],z=PRESETS[zone];return{...z,boss:id,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))};};
 function pickZone(){
   const zp=PARAMS.get('zone')||'';
   if(EDIT){const id=PARAMS.get('edit');return (id&&loadZone(id))||copyOfPreset(PRESETS[zp]?zp:'drownedKeep');}
   // BOSS TEST MODE: ?bossTest=iceTroll opens the zone that boss lives in (unless ?zone= picks one).
+  if(!zp&&TEST_ROOMS[PARAMS.get('bossTest')])return testRoom(PARAMS.get('bossTest'));
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
   if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
-const ZONE=!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='redmoon' ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
+let ZONE=VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+// DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
+if(!EDIT&&PARAMS.has('map')&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,PARAMS.get('map'))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}
@@ -98,6 +107,10 @@ function collide(p,r){for(const b of boxes){const cx=Math.max(b.x0,Math.min(p.x,
     if(d<r){if(d<1e-4){const pen=[p.x-b.x0,b.x1-p.x,p.z-b.z0,b.z1-p.z];const k=pen.indexOf(Math.min(...pen));if(k===0)p.x=b.x0-r;else if(k===1)p.x=b.x1+r;else if(k===2)p.z=b.z0-r;else p.z=b.z1+r;}
       else{p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}
   for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}ZONE.push?.(p,r);/* LAND: cliffs and houses */}
-const groundY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),WATER_Y-.05)+.02;
+// Raised stones a boss room brings along (js/boss/tollProps.js): { x, z, r, h, edge } lifts whoever stands there, over a short slope at its rim
+const raised=[];
+const lifted=(x,z)=>{let y=0;for(const s of raised){const d=s.r-Math.hypot(x-s.x,z-s.z);if(d>0)y=Math.max(y,s.h*Math.min(1,d/s.edge));}return y;};
+const floorY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),WATER_Y-.05)+.02;   // the floor itself, under the raised stones
+const groundY=(x,z)=>floorY(x,z)+(raised.length?lifted(x,z):0);
 
-export {ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,edgeDist};
+export {raised,ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,floorY,edgeDist};

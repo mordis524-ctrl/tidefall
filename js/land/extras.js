@@ -1,8 +1,6 @@
-// The small things around the pieces that no model holds: the red rope on its posts, the light of the lamp boats, the carved wall in
-// Bell Court, moths at the lamps, mist low over the bay, gulls asleep. One draw call each. All at true heights, inside the land's group.
+// The small things around the pieces that no model holds: the red rope on its posts, the light of the lamp boats, moths at the lamps, mist low over the bay, gulls asleep. One draw call each. All at true heights, inside the land's group.
 import * as THREE from 'three';
 import { toonRamp } from '../core.js';
-import { seeThrough, masonry } from './looks.js';
 
 const roll = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const buffer = o => { const g = new THREE.BufferGeometry(); for (const k in o) if (k !== 'index') g.setAttribute(k, new THREE.Float32BufferAttribute(o[k][0], o[k][1])); if (o.index) g.setIndex(o.index); return g; };
@@ -15,7 +13,6 @@ export function createExtras({ land, H, root }) {
   const SAIL = `uniform float away; vec2 sail(vec2 p,float k){ float t=clamp(away*2.2-length(p-vec2(66.,152.))*.0052-k*.12,0.,1.2); vec2 gap=vec2(66.+k*5.,152.+k*4.),out_=gap+vec2(.60,.80)*max(0.,t-.42)*520.; float a=smoothstep(0.,.5,t); return mix(mix(p,gap,a),out_,smoothstep(.38,.6,t)); }`;
   if (land.rope) redRope();
   lampBoats(); moths(); mist(); gulls();
-  if (land.carving) carving();
 
   // ---------- hangs between the posts, lies on the stones where people cross ----------
   function redRope() {
@@ -87,34 +84,5 @@ export function createExtras({ land, H, root }) {
     at.forEach(([x, z, y], i) => o.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, roll(i, 9) * 6.28), big))); o.castShadow = true; o.computeBoundingSphere(); add(o, 'gulls');
   }
 
-  // ---------- the carved wall: the night of the flood, forty people on one rope ----------
-  function carving() {
-    const { x, z, w, h } = land.carving, W = 3072, T = Math.round(W * h * .8 / (w - .5)), cv = document.createElement('canvas'); cv.width = W; cv.height = T; const g = cv.getContext('2d');
-    const base = g.createLinearGradient(0, 0, 0, T); base.addColorStop(0, '#6d4a58'); base.addColorStop(.6, '#8a6062'); base.addColorStop(1, '#5a3c50'); g.fillStyle = base; g.fillRect(0, 0, W, T);
-    for (let i = 0; i < 1500; i++) { g.globalAlpha = .1; g.fillStyle = i % 2 ? '#fff0d0' : '#5a3040'; g.fillRect(roll(i, 1) * W, roll(i, 2) * T, 4 + 30 * roll(i, 3), 2 + 5 * roll(i, 4)); } g.globalAlpha = 1; g.lineCap = g.lineJoin = 'round';
-    // everything is drawn three times: its shadow below, its lit edge above, itself
-    const cut = (draw, tone = '#d9ab84') => { for (const [dx, dy, c] of [[8, 10, '#2f1b33'], [-4, -5, '#fff0c8'], [0, 0, tone]]) { g.save(); g.translate(dx, dy); g.strokeStyle = g.fillStyle = c; draw(); g.restore(); } };
-    cut(() => { g.beginPath(); g.arc(W * .07, T * .27, T * .2, 0, 7); g.fill(); }, '#d6705a');                                       // the moon
-    for (let k = 0; k < 7; k++) cut(() => { g.lineWidth = 7; g.beginPath(); for (let u = 0; u <= 40; u++) g.lineTo(u / 40 * W, T * (.9 + k * .017) + Math.sin(u / 40 * W * .018 + k * 2) * 7); g.stroke(); }, k % 2 ? '#7f6a7c' : '#6a5a74');
-    const line = u => T * (.36 + .3 * Math.min(1, Math.max(0, u) * 2.2) ** .7);
-    cut(() => { g.lineWidth = 10; g.beginPath(); g.moveTo(W * .07, T * .3); for (let u = .02; u <= .965; u += .02) g.lineTo(W * (.07 + u * .9), line(u)); g.stroke(); }, '#cf5a4e');       // the rope
-    const person = (a, s, i) => {
-      const f = T * .88, hipY = f - s * .44, hx = a + s * .22, shX = a + s * .5, shY = f - s * .78, hand = line((a / W - .07) / .9) + 2;
-      g.lineWidth = s * .13; g.beginPath(); g.moveTo(a - s * .2, f); g.lineTo(hx, hipY); g.lineTo(a + s * .12, f); g.stroke(); g.lineWidth = s * (.2 + .05 * roll(i, 5)); g.beginPath(); g.moveTo(hx, hipY); g.lineTo(shX, shY); g.stroke();
-      g.lineWidth = s * .09; g.beginPath(); g.moveTo(shX, shY + s * .04); g.lineTo(a - s * .24, hand); g.moveTo(shX, shY + s * .06); g.lineTo(a - s * .06, hand); g.stroke(); g.beginPath(); g.arc(shX + s * .06, shY - s * .17, s * .115, 0, 7); g.fill();
-      if (i % 5 === 1) { g.beginPath(); g.moveTo(shX - s * .2, shY - s * .2); g.lineTo(shX + s * .24, shY - s * .22); g.lineTo(shX + s * .03, shY - s * .36); g.fill(); }                    // a hat
-      if (i % 4 === 2) { g.beginPath(); g.moveTo(hx - s * .12, hipY - s * .1); g.lineTo(a - s * .24, f - s * .08); g.lineTo(a + s * .22, f - s * .08); g.fill(); }                          // a skirt
-    };
-    for (let i = 0; i < 39; i++) { const s = T * (.40 + .08 * roll(i, 6)) * (i % 7 === 3 ? .7 : 1); cut(() => person(W * (.15 + i * .0197), s, i), ['#d9ab84', '#c2917a', '#e8c49c', '#b98678'][i % 4]); }
-    cut(() => {                                                                                                                     // the fortieth, at the very end, his back to us
-      const a = W * .952, f = T * .88, s = T * .55; g.beginPath(); g.moveTo(a - s * .17, f); g.lineTo(a - s * .2, f - s * .62); g.quadraticCurveTo(a, f - s * .8, a + s * .2, f - s * .62); g.lineTo(a + s * .19, f); g.fill();
-      g.beginPath(); g.arc(a, f - s * .86, s * .13, 0, 7); g.fill(); g.beginPath(); g.ellipse(a, f - s * .92, s * .27, s * .055, 0, 0, 7); g.fill(); g.lineWidth = s * .09; g.beginPath(); g.moveTo(a - s * .17, f - s * .6); g.lineTo(a - s * .3, line(.96)); g.stroke();
-    }, '#dcb48c');
-    const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    const stone = seeThrough(new THREE.MeshLambertMaterial({ map: masonry(), color: '#ffe3bd' })), all = new THREE.Group(); all.position.set(x, H.groundAt(x, z + 2), z);
-    const box = (a, b, c, py) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), stone), u = o.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * a, u.getY(i) * b); o.position.y = py; o.castShadow = o.receiveShadow = true; o.userData.painted = true; all.add(o); };
-    box(w, h, .7, h / 2); box(w + .5, .26, 1, h + .13); box(w + .5, .3, 1.05, .15);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(w - .5, h * .8), new THREE.MeshLambertMaterial({ map, emissive: '#ff9a45', emissiveMap: map, emissiveIntensity: .3 })); face.position.set(0, h * .52, .36); face.receiveShadow = true; face.userData.painted = true; all.add(face); add(all, 'carving');
-  }
   return { update(dt, t) { time.value = t; }, sail(k) { away.value = k; }, show(name, on) { for (const n of name === 'lampBoats' ? [name, 'lampGlints'] : [name]) { const o = root.getObjectByName(n); if (o) o.visible = on; } } };
 }

@@ -1,8 +1,26 @@
 # Pet battles and the Paper Crown
 
-Status: PLAN, nothing built.
+Status (Dec 23): **steps 1 and 2 are built. The owner plays now, nothing beyond them is started.** See "What is built" right below; the rest of this page is the plan.
 **The owner decided (Dec 23, 7:26 and 7:43 am):** collect pets, battle them all over the world, and in the end join a big tournament. The battles are **turn-based**, slow and fun, with **no dodging and no quick reactions**, and they should look beautiful in our game. He named Pokemon as the kind of battle and Rogue Galaxy's beetles as the feeling. His main rule holds: inspiration, never a copy.
 Everything marked (?) is Claude's suggestion and waits for his yes.
+
+## What is built (steps 1 and 2)
+**Play it:** `?play&zone=redmoon&battle=winnie` starts a battle right away (`&mypets=pip,bud,zip` = with your own pets instead of the lent ones). Without `battle`: Winnie Hollis stands on Harbor Row, left of the Lantern Steps, by a round mat with a frog asleep on it. Test page without the land: `pet-battle-test.html` (`?none`, `?mine=pip,bud,kip`, `?theirs=`, `?seed=5`, `?quick`).
+**The handler** is the woman who has lost for eleven years. She lends three pets to whoever has none. She explains nothing; what she mutters while it happens says it all (`first` in `js/data/petHandlers.js`). She never says that this is the first battle anywhere.
+| What | Where |
+|---|---|
+| Personalities, moves, numbers, places | `js/data/petBattles.js` (four pets have full moves, all sixteen have a personality) |
+| Rules, thinking | `js/battles/rules.js`, `js/battles/mind.js` (pure: choices in, events out, same seed = same battle) |
+| Proof | `node tools/pets/check-battles.mjs 8000`, places as second word (harbor, square, coliseum, sky, meadow) |
+| The evening | `js/battles/battle.js`, the field `stage.js` + `places/harbor.js`, the mat `mat.js`, words and buttons `screen.js` + `css/petBattle.css` |
+| Acting | `actor.js` (a few words like `lid`, `jaw`, `curl` for every body), `scenes.js` (sixteen moves), `grands.js` (four grand moves), `bits.js` (everything small that flies) |
+| Sounds and the little waltz | `js/audio/petSounds.js` (made in code, the band gets fuller with the lanterns) |
+| In the land | `js/battles/corner.js`, `people.js`, one line in `js/game/start.js`, a few in `js/land/story.js` and `land.js` |
+| Bodies | Bud and Zip sculpted in code (`tools/atelier/pets/bud.py`, `zip.py`, `clay.py`), closed eyes for Pip and Kip (`eyelids.py`), all in `assets/models/pets/battle/` |
+
+**Small rules that came out of the balancing:** the same move twice in a row does less ("they just saw that"). From the sixth round on it gets late and everybody tires faster. The applause belongs to both sides until ten lanterns are lit; whoever lights the last one gets the grand move, and after that the lanterns wait for the other side. A battle has about 14 rounds between two good players and 11 against somebody who only hits.
+**Measured, 200,000 battles, both sides thinking two rounds ahead:** wins against a team without that pet: Pip 49.5, Bud 52.5, Kip 48.3, Zip 49.8. Thinking and swapping beats "always the biggest hit" 81 times out of 100. Every move is the best choice in at least 5 of 100 rounds.
+**Not built, on purpose:** levels, ribbons and prizes, other handlers, moves for the other twelve pets, wild pets, two players (the rules are ready for it).
 
 ## What makes it ours: personality instead of elements (the owner said yes, 7:56 am)
 **Decided by the owner (Dec 23, 7:50 am): no tide in the battles.** They have to work everywhere: in a town, in a coliseum, on another continent, up in the sky. The sea is where the game begins, not what everything is about.

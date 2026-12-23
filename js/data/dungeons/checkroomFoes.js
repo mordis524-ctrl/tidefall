@@ -1,4 +1,5 @@
 // WHO'S IN THE CHECKROOM, as recipes. Numbers are on the same scale as js/data/enemies.js (before levels are added). size = height in meters.
+//   hits (the two big ones) = at least so many plain blows of the hero who's there, however strong he is.
 //   tell = what you see and hear before it lands, wind = for how many seconds. trick = what a player learns after two or three of them.
 // Nobody down here is evil. They were all told, “Hold this for a second.”
 export const FOES={
@@ -23,7 +24,7 @@ export const FOES={
     does:[{id:'trip',wind:.6,tell:'They look at each other, and the string goes tight with a “ping”',what:'Both run past you, one on the left, one on the right. The string between them is 5 m long, at ankle height: you fall down. Jump or dodge over it'}],
     trick:'They trip everybody. If a Porter’s in the way, he goes down, and all seven trunks with him. Beat one, and the other one rolls itself up and lies still.',falls:'A bow.'},
 
-  headPorter:{name:'The Head Porter',size:3.4,hp:1500,boss:'mini',seconds:75,
+  headPorter:{name:'The Head Porter',size:3.4,hp:1500,hits:200,boss:'mini',seconds:75,
     looks:'The biggest of them. On his back there’s a whole room: a wall with wallpaper, a bed, a lamp that still works, a cat on the bed (stuffed, it’s all right). He has a small brass badge, and he’s very proud of it.',
     teaches:'That you can put things down. The Big Hoist asks for the same thing, later and bigger.',
     does:[{id:'shift',wind:1.1,tell:'Bends his knees, and the lamp on his back swings to one side',what:'Drops his shoulder: a slam 3.2 m around, on the side the lamp swings to'},
@@ -32,7 +33,7 @@ export const FOES={
     phases:['The room on his back is complete','At 60 percent the wall falls off. He gets faster. The lamp lies on the floor and still burns','At 25 percent there’s only the bed left. He stops, and holds it out to you with both hands: “Hold this.” If you TAKE it, the fight is over. If you hit him instead, it goes on to the end'],
     falls:'He stands up straight. It takes a while, there’s so much of him. His cap touches the ceiling. “A hundred years,” he says. “And it was only a bed.”'},
 
-  onHold:{name:'Everything on Hold',size:9,hp:5200,boss:'final',seconds:180,
+  onHold:{name:'Everything on Hold',size:9,hp:5200,hits:220,boss:'final',seconds:180,
     looks:'No monster. A crane with four arms that turns around a high desk, and on each arm something that a family once couldn’t carry: a wardrobe, a bathtub, a piano, a clock. Up at the desk sits Mr. Latch, with all the ropes in his hands, being very sorry. A barrel organ plays the same eight bars, over and over.',
     health:'The bar is the four loads, a quarter each. Mr. Latch can’t be hurt, and he’s never aimed at. A load that’s beaten comes off its rope and lands in one piece, with a tag on it: PICKED UP.',
     does:[{id:'drop',wind:1.1,tell:'A round shadow, and “Mind your head, please”',what:'The load falls, 2.6 to 2.9 m around. Then it lies there for 3.5 seconds: that’s when you hit it'},

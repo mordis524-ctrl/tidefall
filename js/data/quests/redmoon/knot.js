@@ -14,7 +14,7 @@ export const QUEST={
     back:{note:'Marl will come if Ottavia Crane says sorry in the market, out loud. Tell her.',at:'crane',talk:'knot.back',next:'holding'},
     holding:{note:'Hold the rope while the Bellwarden is gone.',at:AT.bell,talk:'knot.holding',next:'tap'},
     tap:{note:'They’re back. Let Marl listen to the tower.',at:'marl',talk:'knot.tap',next:'shaft'},
-    shaft:{note:'Look down the old well beside the bell tower.',at:AT.shaft,talk:'knot.shaft'},
+    shaft:{note:'Marl has gone down the old well beside the bell tower. Go after her.',at:AT.shaft,talk:'knot.shaft'},
     foreman:{note:'One of them never joined the fight. He’s still holding the end of the rope.',at:'josiah',talk:'knot.josiah',next:'tell'},
     tell:{note:'Tell Ottavia Crane who is down there.',at:'crane',talk:'knot.tell',next:'wedge'},
     wedge:{note:'Marl wants a word.',at:'marl',talk:'knot.wedge',next:[{when:morning,to:'morning'},{when:hold,to:'hold'},{to:'truth'}]}
@@ -144,7 +144,7 @@ export const SCENES=[
 
   // ---- the well ----
   {id:'knot.shaft',lines:[
-    {who:null,text:'Marl drags the lid off the old well. The rope goes down, and around a stone beam as thick as a ship’s mast. And there’s the knot. You’d thought a knot would be smaller.'},
+    {who:null,text:'You climb down after Marl, a long way. The rope comes down with you, and around a stone beam that stands on end, as thick as a ship’s mast. And there’s the knot. You’d thought a knot would be smaller.'},
     {who:null,text:'It’s the size of a cottage. The loops are moving. Very slowly, each one is pulling the next one tighter.'},
     {who:'marl',text:'There’s your dust. It’s eating the beam. …I know every knot there is, and I can’t read that one. It’s like somebody did it with one hand.'}],
    choices:[
@@ -152,10 +152,10 @@ export const SCENES=[
     {text:'What’s holding the other end?',to:'knot.shaft.end'}]},
   {id:'knot.shaft.chisel',lines:[
     {who:'marl',text:'No. I could make it a softer bed, though. Hold my hammer.'},
-    {who:null,text:'The chisel touches the beam. Far below, the breathing stops.'}],
+    {who:null,text:'The chisel touches the beam. The breathing stops.'}],
    next:'knot.rise'},
   {id:'knot.shaft.end',lines:[
-    {who:null,text:'Below the knot, the rope runs on, down into black water. It’s tight. You both lean over, and the lid scrapes on the stone. Far below, the breathing stops.'}],
+    {who:null,text:'Behind the knot, the rope runs on, into black water. It’s tight. You both lean over to look, and your boot scrapes on the stone. The breathing stops.'}],
    next:'knot.rise'},
   {id:'knot.rise',lines:[
     {who:null,text:'The water bulges, and there are men in it. They come up the rope hand over hand. They caught the moon, the night of the flood, and nobody ever told them they could stop.'},

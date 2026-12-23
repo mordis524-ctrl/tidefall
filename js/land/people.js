@@ -9,8 +9,9 @@ import * as THREE from 'three';
 import {MODELS,needModel,spawnModel} from '../models.js';
 import {dyeMap,dyeReady,lookMaterial,markHead} from '../looks/dye.js';
 import {idleArms} from '../looks/idleArms.js';
-import {outline,toonOf} from '../core.js';
+import {camera,outline,toonOf} from '../core.js';
 import {loadPiece} from '../kit/stairwater.js';
+import {lightBody} from '../kit/lightBody.js';
 import {BESIDE,PIECES,SEATS,sculpt} from './wear.js';
 
 // ---- everyone can walk: the Warrior's walk, turned to fit the bones of another body ----
@@ -37,12 +38,16 @@ function skull(body,key){
   const most=(l,p)=>l.sort((a,b)=>a-b)[Math.floor((l.length-1)*p)]??0,r=X.length>30?{w:most(X,.9),top:most(Y,.93),front:most(F,.95),back:-most(K,.04),W:most(X,.985)+.012,T:most(Y,.985)+.03,F:most([...F,...K],.97)+.01,B:-most([...F,...K],.02)+.012}:{...MADE_FOR,W:.18,T:.32,F:.19,B:.2};
   skulls.set(key,r);return r;
 }
+const NEAR_EYE=11;   // meters from the camera
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),PQ=new THREE.Quaternion(),AX=new THREE.Vector3();
 
 // ---- poses, laid over a clip: legs bent, seat lowered ----
-function bend(b,deg){if(!b)return;b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));b.updateMatrixWorld(true);}
+// The mixer leaves a bone alone when its value hasn't changed since the last frame. Such a bone still has our bend in it, and bending it
+// again and again tears a sitting person apart. So: still exactly as we left it = start again from how it was before.
+function bend(b,deg){if(!b)return;const u=b.userData.bend??={from:new THREE.Quaternion(),to:new THREE.Quaternion(9,9,9,9)};if(b.quaternion.equals(u.to))b.quaternion.copy(u.from);u.from.copy(b.quaternion);
+  b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));u.to.copy(b.quaternion);b.updateMatrixWorld(true);}
 // b = the body, up = the thing whose height the seat is measured in, k = 0 (as it was) to 1, y = height of the seat
-function settle(b,root,n,k,y,s){
+export function settle(b,root,n,k,y,s){
   const L=['Left','Right'].map(x=>['UpLeg','Leg','Foot'].map(z=>bone(b,x+z)));
   root.updateMatrixWorld(true);AX.set(1,0,0).applyQuaternion(root.getWorldQuaternion(Q));
   const hip=bone(b,'Hips'),high=hip?(hip.getWorldPosition(V).y-b.getWorldPosition(W).y)/s:.95;
@@ -53,9 +58,9 @@ function settle(b,root,n,k,y,s){
 }
 // The hero himself on one knee or on the floor, after his own model has moved this frame. pose = null: he gets up.
 const heroPose={k:0,n:null};
-export function posed(player,pose,dt){
-  if(pose)heroPose.n=pose;heroPose.k+=((pose?1:0)-heroPose.k)*(1-Math.exp(-dt*(pose?9:5)));if(heroPose.k<.01){if(heroPose.b){heroPose.b.position.y=heroPose.b.position.z=0;heroPose.b=null;}return;}
-  let b=null;player.traverse(o=>{if(!b&&o.userData?.modelKey&&o.visible)b=o;});if(!b)return;heroPose.b=b;settle(b,player,heroPose.n,heroPose.k,0,1);
+export function posed(player,pose,dt,y=0){
+  if(pose){heroPose.n=pose;heroPose.y=y;}heroPose.k+=((pose?1:0)-heroPose.k)*(1-Math.exp(-dt*(pose?9:5)));if(heroPose.k<.01){if(heroPose.b){heroPose.b.position.y=heroPose.b.position.z=0;heroPose.b=null;}return;}
+  let b=null;player.traverse(o=>{if(!b&&o.userData?.modelKey&&o.visible)b=o;});if(!b)return;heroPose.b=b;settle(b,player,heroPose.n,heroPose.k,heroPose.y||0,1);
 }
 export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden=()=>false}){
   const list=[],props=new THREE.Group();props.name='seats';scene.add(props);
@@ -73,13 +78,13 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
         const key=d.model||FOLK[p.look.model]||p.look.model,def=MODELS[key];needModel(key);
         if(!def?.ready||def.failed||!MODELS.heroWarrior.ready)return;const human=!!dyeLook(p.look);if(human&&!dyeReady(key))return;
         if(human)markHead(def);const mdl=spawnModel(key);if(!mdl)return;
-        if(human){const map=dyeMap(key),look=dyeLook(p.look,key);mdl.body.traverse(o=>{if(o.isMesh)o.castShadow=true;if(o.isSkinnedMesh&&!o.userData.ol)o.material=lookMaterial(o.material,look,map);});}
+        if(human){const map=dyeMap(key),look=dyeLook(p.look,key);mdl.body.traverse(o=>{if(o.isMesh&&!o.userData.ol)o.castShadow=true;if(o.isSkinnedMesh&&!o.userData.ol)o.material=lookMaterial(o.material,look,map);});}
         const acts=mdl.acts;acts.walking??=(c=>c&&mdl.mixer.clipAction(c))(walkOf(key));
         me.idle=acts.idle||null;me.step=acts.walking||acts.run;
         for(const a of new Set(Object.values(acts)))if(a!==me.idle&&a!==me.step)a.stop();
         for(const a of [me.idle,me.step])if(a){a.enabled=true;a.play();a.time=roll(3)*a.getClip().duration;}
         me.idle?.setEffectiveWeight(1);me.step?.setEffectiveWeight(me.idle?0:1);if(!me.idle&&me.step){me.step.paused=true;me.step.time=.02;}
-        me.mdl=mdl;skin.add(mdl.body);const top=bone(mdl.body,'Head')||bone(mdl.body,'head');me.top=top;me.head=head;
+        me.mdl=mdl;skin.add(mdl.body);me.light=lightBody(mdl.body,key);const top=bone(mdl.body,'Head')||bone(mdl.body,'head');me.top=top;me.head=head;
         wear(me,d);
       }};
     return me;
@@ -105,7 +110,7 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
     settle(b,me.root,me.pose.pose,k,me.pose.y||0,me.skin.scale.y);
   }
   // A child has a bigger head, a big man a smaller one.
-  function update(dt,x,z){
+  function update(dt,x,z){const eye=camera.position,close=NEAR_EYE*camera.zoom;
     for(const me of list){
       const d=dress[me.id]||{},p=me.root.position,far=Math.hypot(p.x-x,p.z-z),show=me.root.visible&&!hidden(me.id)&&far<near;
       if(far<near+14&&me.root.visible)me.build();
@@ -113,6 +118,7 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
       if(me.seats){const st=me.root.userData.stand;me.seats.visible=me.root.visible&&far<near+8&&(!st?.home||st.seat);if(still){const f=me.person.face||0;me.seats.position.set(p.x-Math.sin(f)*.24,0,p.z-Math.cos(f)*.24);me.seats.rotation.y=f;}}
       if(me.near){me.near.visible=me.root.visible&&far<near+8;if(still&&!me.nearAt){me.nearAt=true;me.near.position.copy(p);me.near.rotation.y=me.person.face||0;}}
       if(!show)continue;
+      me.light?.(Math.hypot(p.x-eye.x,p.z-eye.z,eye.y-1)>close);   // a face that fills the picture gets its full body
       if(me.made){me.made.update?.(dt,x-p.x,z-p.z,me);continue;}if(!me.mdl)continue;
       me.w+=((me.on?1:0)-me.w)*(1-Math.exp(-dt*8));
       if(me.idle){me.idle.setEffectiveWeight(1-me.w);me.idle.timeScale=me.pace;}

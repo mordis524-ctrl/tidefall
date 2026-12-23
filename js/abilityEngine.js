@@ -12,6 +12,7 @@
 //   look(id, {x, z, follow, level, overrides}) play an animation; `follow` is an object with x, z and done that it tracks
 //   sound(name)
 //   ended(a, refs)                         the last strike of an area landed on these enemies (Nightfall's step)
+//   told(ref, id, o)                       an enemy got a status (js/status/store.js); it changes nothing here
 //   slow(ref, fraction, seconds)           slow an enemy's movement (0.3 = 30% slower)
 //   canStand(x, z)                         true where the hero may stand
 //   moveCaster(x, z)                       put the hero there (blinks)
@@ -76,11 +77,12 @@ export function createAbilityEngine(world) {
     }
     if (touched.length) world.feel?.(a.weight, p.x, p.z);
     const per = c.dmg * (a.burnDamageMultiplierPerTick ?? 0);
-    if (per > 0 && a.burnSeconds > 0) for (const ref of touched) burn(ref, per, a.burnSeconds, a.burnTickSeconds ?? 1);
+    if (per > 0 && a.burnSeconds > 0) for (const ref of touched) burn(ref, per, a.burnSeconds, a.burnTickSeconds ?? 1, a);
   }
 
-  function burn(ref, per, seconds, every) {
+  function burn(ref, per, seconds, every, a) {
     let left = seconds, tick = every;
+    world.told?.(ref, 'burn', { left: () => left, hurt: per, every, from: a.name });
     live.push({ update: dt => {
       if (!world.alive(ref)) return true;
       left -= dt; tick -= dt;
@@ -95,7 +97,7 @@ export function createAbilityEngine(world) {
     for (const t of world.targets()) {
       if (Math.hypot(t.x - x, t.z - z) > R + t.r) continue;
       world.hit(t.ref, c.dmg * mult, from, a.knockback ?? 0, a.stunSeconds ?? 0, a.weight, a.id);
-      if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds, a.quiet);
+      if (a.slowFraction > 0 && a.slowSeconds > 0) world.slow(t.ref, a.slowFraction, a.slowSeconds, a.quiet, a.name);
       world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
       n++;
     }

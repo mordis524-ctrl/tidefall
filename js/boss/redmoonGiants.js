@@ -32,7 +32,7 @@ export function redmoonGiants(land, { only = null, at = null } = {}) {
   const wins = s => env.hero()?.worldBosses?.[s.id] || 0, dist = s => Math.hypot(env.player.position.x - s.at[0], env.player.position.z - s.at[1]);
   function make(spec) {
     const mdl = spawnModel('giant_' + spec.model), info = infos[spec.model]; if (!mdl || !info) return;
-    const e = bareFoe(env, spec.base, { name: spec.name, hp: spec.hp, xp: spec.xp, size: -9 /* its own parts must not crowd it away */, level: spec.level, giant: true }, 'giant:' + spec.id); e.g.position.set(spec.at[0], 0, spec.at[1]); e.g.add(mdl.body); const tag = nameTag(spec); e.g.add(tag);
+    const e = bareFoe(env, spec.base, { name: spec.name, hp: spec.hp, xp: spec.xp, size: -9 /* its own parts must not crowd it away */, level: spec.level, giant: true, bar: spec.bar }, 'giant:' + spec.id); e.g.position.set(spec.at[0], 0, spec.at[1]); e.g.add(mdl.body); const tag = nameTag(spec); e.g.add(tag);
     const G = BRAINS[spec.model](env, spec, e, mdl, info); e.valeThink = G.think; e.brain = G; { const wake = G.wake; G.wake = hit => { if (hit || !env.asleep?.(spec.id)) wake(hit); }; }   /* a story may need him quiet */ G.tag = tag; live.set(spec, G);
     G.fell = () => { called.delete(spec); reward(spec, e, G); };
   }
@@ -54,5 +54,5 @@ export function redmoonGiants(land, { only = null, at = null } = {}) {
   const near = () => { let best = null, bd = 1e9; for (const [s, G] of live) { if (G.state === 'remains') continue; const d = G.far(); if (d < bd) { bd = d; best = G; } } return best && bd < 24 ? [best, 1 - T.MathUtils.smoothstep(bd, 15, 24)] : null; };
   return { update, reset() { for (const s of specs) { drop(s); s.asked = false; } called.clear(); }, brains: () => [...live.values()], get: id => [...live.values()].find(G => G.spec.id === id),
     act(id) { const s = specs.find(o => 'rematch:' + o.id === id); if (!s) return false; drop(s); called.add(s); return true; },
-    frameScale(zoom) { const n = near(); return n ? T.MathUtils.lerp(zoom, Math.max(zoom, n[0].cam().zoom), n[1]) / zoom : 1; }, lookout() { const n = near(); if (!n) return 0; const up = env.player.position.z - n[0].g.position.z; return n[0].cam().north * n[1] * T.MathUtils.clamp(up / 9, -.4, 1); } };
+    frameScale(zoom) { const n = near(); return n ? T.MathUtils.lerp(zoom, Math.max(zoom, n[0].cam().zoom), n[1]) / zoom : 1; }, lookout() { const n = near(); if (!n) return 0; const up = env.player.position.z - n[0].g.position.z; return n[0].cam().north * n[1] * T.MathUtils.clamp(up / 9, -.9, 1)/* he stands south of you: look south, or he is behind the ability bar */; } };
 }

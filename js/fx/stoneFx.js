@@ -31,8 +31,8 @@ export function createStoneFx({ play, addFx, groundY, player }) {
     addFx(g, .32, (f, k, dt) => { flick -= dt; if (flick <= 0) { flick = .05; jag(); } mats[0].opacity = 1 - k; mats[1].opacity = .45 * (1 - k); });
     play('bolt', { origin: at(b), overrides: { length: 1.4, count: 1, spread: .4, duration: .25, flashSize: 2, thickness: .05 } });
   }
-  const burn = p => play('fire', { origin: at(p, .2), overrides: { radius: .7, count: 7, size: .3, length: .7, lift: 1.3, duration: .4 } });
-  const poison = p => play('smoke', { origin: at(p, .2), overrides: { color: [.04, .45, .02], edge: [.6, 2.2, .25], radius: .7, count: 6, size: .5, lift: 1.4, duration: .7, speed: 1 } });
+  let burn = p => play('fire', { origin: at(p, .2), overrides: { radius: .7, count: 7, size: .3, length: .7, lift: 1.3, duration: .4 } });
+  let poison = p => play('smoke', { origin: at(p, .2), overrides: { color: [.04, .45, .02], edge: [.6, 2.2, .25], radius: .7, count: 6, size: .5, lift: 1.4, duration: .7, speed: 1 } });
   const freeze = p => play('ice', { origin: at(p), overrides: { radius: 1.1, count: 9, length: 1.7, lift: .9, duration: 1.1 } });
   const wildfire = (p, r) => play('fire', { origin: at(p), overrides: { radius: r, count: 22, duration: .7 } });
   const storm = p => play('bolt', { origin: at(p), overrides: { length: 9, count: 2, flashSize: 4 } });
@@ -50,6 +50,7 @@ export function createStoneFx({ play, addFx, groundY, player }) {
   // Undertow's water shield: a soft blue bubble that follows the hero until it pops.
   let bubble = null;
   function shield(on) {
+    if (NEW.statusLooks) { if (on) play('wave', { origin: at(player.position), overrides: { color: [.2, 1.3, 2.6], radius: 2, count: 1, duration: .6 } }); return; }   // STATUS: the shell is js/status/pieces.js
     if (!on) { if (bubble) bubble.userData.off = true; return; }
     if (bubble && !bubble.userData.off) return;
     const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(.25, 1.3, 2.4), transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -68,6 +69,7 @@ export function createStoneFx({ play, addFx, groundY, player }) {
     play('wave', { origin: at(player.position), overrides: { color: [.2, 1.3, 2.6], radius: 4, count: 2, duration: .7 } });
     play('potion', { origin: at(player.position), overrides: { color: [.3, 1.4, 2.6] } });
   }
+  if (NEW.statusLooks) burn = poison = () => {};   // STATUS: flames and bubbles stay on the body as long as it lasts (js/status/pieces.js)
   const looks = { chain, burn, poison, freeze, wildfire, storm, shield, shieldPop, cannon, healWave, pull };
   return NEW.markLooks ? { ...looks, ...painted({ addFx, groundY, player, play, at, shield }) } : looks;
 }
@@ -144,5 +146,5 @@ function painted({ addFx, groundY, player, play, at, shield }) {
   const healWave = (p, r) => { floor(p, 'burst', INK.sea, r, .8); inward(p, min(4.6, r * .8), 1.15, player.position); splash(p, 1.5, 10, 0); };
   const pull = p => { inward(p, 1.7, .55); };
   function shieldPop() { shield(false); const p = { x: player.position.x, z: player.position.z }; floor(p, 'ripples', INK.sea, 3.6, .8); splash(p, 1.9, 14, 0); }
-  return { chain, burn, wildfire, freeze, storm, cannon, healWave, pull, shieldPop };
+  return { chain, ...(NEW.statusLooks ? {} : { burn }), wildfire, freeze, storm, cannon, healWave, pull, shieldPop };
 }

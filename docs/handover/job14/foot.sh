@@ -1,0 +1,4 @@
+. /home/claude/work/job14/go.sh; export THREE_DIR=/home/claude/cdn/node_modules/three; W=/home/claude/work/job14
+Q="js:for(const e of I.enemies)C.scene.remove(e.g);I.enemies.length=0;I.st.invuln=1e9"
+bash /home/claude/work/heavy.sh timeout 280 node $W/drive.mjs /home/claude/work/judge14 "?play&zone=bellwake&lvl=35&new=vesperlock" "js:$PUT;;js:(async()=>{window.I=await import(location.origin+'/js/game/index.js');})();;$Q;;js:PUT(60.5,-57);;s:60;;js:0;;s:60;;js:1;;s:60;;$Q;;s:4;;crop:01_footprints_close:700,200,640,440;;js:PUT(62.3,-54.2);;s:30;;js:PUT(63.25,-57.5);;$Q;;s:30;;js:PUT(60.5,-57);;s:25;;crop:01_footprints_two_lit:700,200,640,440;;js:tfVale.gate.lit" 1600 900 2>&1 | tail -4
+bash /home/claude/work/heavy.sh timeout 200 node $W/drive.mjs $W/d "?bossTest=vesperlock&lvl=35" "until:tfScene.scenes.kind==='enter';;js:tfScene.skip(true);;s:60;;shot:aftermerge;;js:tfBossTest.brain.boss.phase" 1280 720 | tail -4

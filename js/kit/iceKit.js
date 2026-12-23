@@ -26,7 +26,7 @@ function lamp(ctx,x,y,z,colors){
 
 // Ice zones get their own light: a cold moonlit cavern, so the snow stays below the bloom threshold
 // and only crystals, cracks and runes glow. (Each zone is its own page load, so nothing needs undoing.)
-function coldAtmosphere(ctx){
+export function coldAtmosphere(ctx){
   // Dec 20 look pass: a little less fill and sun (the floor read washed out), deeper fog
   hemi.color.set('#8296e6');hemi.groundColor.set('#221d55');hemi.intensity=.6;
   sun.color.set('#d2dbff');sun.intensity=1.15;

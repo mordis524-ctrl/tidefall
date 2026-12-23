@@ -26,6 +26,7 @@ export const LIGHTS={
   gold:{core:'#ffe98a',mid:'#ffb01f',deep:'#c9500c'},done:{core:'#ffe98a',mid:'#ffb01f',deep:'#c9500c'},      // a new quest
   blue:{core:'#eaffff',mid:'#59cdfa',deep:'#1c5cc0'},      // something new to say
   step:{core:'#ffd9b8',mid:'#ff6a5e',deep:'#b0204f'},      // the next step of what he is doing
+  ...Object.fromEntries(['smith','gambler','stones','wares'].map(k=>[k,{core:'#e9f9ff',mid:'#4ab8ff',deep:'#0b3b96'}])),   // something new at the shop
   height:2.7,size:1.42,near:26                                     // meters over the ground; how far away it still shows
 };
 export const TRAIL={color:'#ffd25e',edge:'#ff7a3c',size:.58,every:.95,count:10,first:1.15,show:9};   // the soft guide on the ground, meters and seconds

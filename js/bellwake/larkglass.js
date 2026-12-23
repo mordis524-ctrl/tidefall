@@ -3,6 +3,10 @@ import {court,orchardLights,lacquer as p} from '../data/larkglass.js';
 import {carve,finish} from './carve.js';
 import {orchard} from './bloom.js';
 import {dist} from '../zones/bellwake.js';
+import {NEW} from '../data/newLooks.js';
+import {VESPER_PLACE} from '../data/vesperlock.js';
+// one lantern tree stands a few steps further north while the switch `vesperlock` is on
+if(NEW.vesperlock){const {from,to}=VESPER_PLACE.lanternTree,l=orchardLights.find(([x,z])=>x===from[0]&&z===from[1]);if(l){l[0]=to[0];l[1]=to[1];}}
 
 const [cx,cz]=court;
 export const courtFloor=(x,z)=>Math.abs(x-cx)<16.5&&Math.abs(z-cz)<13;

@@ -1,20 +1,25 @@
 // CO-OP CHECK: two copies of the real game in one browser window, played by bots on a fast clock with a delay between them.
-//   node tools/coop/run.mjs --seed 123 --lag 60 --jitter 30 --skills careful,clumsy --tries 1 [--from boss] [--limit 900] [--shots dir]
+//   node tools/coop/run.mjs --seed 123 --lag 60 --jitter 30 --skills careful,clumsy --tries 1 [--from boss] [--lvl 3] [--limit 900] [--shots dir]
 // Needs the npm packages playwright and three@0.170.0 (BOT_MODULES = the folder that holds node_modules, BOT_CHROME = the browser).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.resolve(here, '../..'), mods = process.env.BOT_MODULES || root, req = createRequire(path.join(mods, 'x.js'));
 const { chromium } = req('playwright'), three = path.join(mods, 'node_modules/three');
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' };
-const DRAW = process.argv.includes('--shots'), ZONE = arg('zone', '');   // --zone iceCaverns = the same check in another dungeon
+const DRAW = process.argv.includes('--shots'), ZONE = arg('zone', ''), BOSS = arg('boss', '');   // --zone iceCaverns = the same check in another dungeon
 const patch = (f, s) => {
   const sub = (a, b) => { if (!s.includes(a)) throw new Error('patch no longer fits ' + f + ': ' + a); s = s.replace(a, b); };
   if (f === '/js/game/start.js') sub('if(!hidden)lens.render(', 'if(!hidden&&(!globalThis.__v?.on||globalThis.__draw))lens.render(');
   if (f === '/js/data/coop.js' && ZONE) sub("zone: 'drownedKeep'", `zone: '${ZONE}'`);
+  // --boss vesperlock = that boss in the dungeon's boss room, at the heroes' level (a boss of the open Vale has no co-op of his own yet)
+  if (f === '/js/zones/drownedKeep.js' && BOSS === 'vesperlock') sub('  bossSpawn: [0, -13],', `  boss: '${BOSS}', bossSpawn: [0, -13],`);
+  if (f === '/js/data/enemies.js' && BOSS === 'vesperlock') { sub('minLevel:VESPER_LEVEL,aside:true,', ''); sub('hp:11000', 'hp:2600'); }
   if (f === '/js/game/combat.js') sub('st.hp-=d;souls.onHurt(d);', 'globalThis.__hurt?.(d,src);st.hp-=d;souls.onHurt(d);');
   if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
   if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
+  if (f === '/js/boss/tollkeeper.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
+  if (f === '/js/world.js' && BOSS && BOSS !== 'vesperlock') sub('return PRESETS[zp]||PRESETS.drownedKeep;', `return testRoom('${arg('boss')}');`);   // --boss tollkeeper = a final boss without a room of his own, as the last room of the Keep
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');
   return s;
 };
@@ -33,11 +38,11 @@ const clock = () => { if (window === window.top) return; const raf = requestAnim
   window.clearTimeout = i => { timers = timers.filter(t => t.id !== i); cT(i); };
   window.__v = { get on() { return on; }, go() { now = pn(); on = true; }, step(dt) { now += dt * 1000; const due = timers.filter(t => t.at <= now).sort((a, b) => a.at - b.at); timers = timers.filter(t => t.at > now); for (const t of due) t.f(); const f = q; q = []; for (const x of f) x(now); } }; };
 
-export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 400, extra = '', hostExtra = '' } = {}) {   // hostExtra = page options only the host has
+export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 400, extra = '', hostExtra = '', init = null } = {}) {   // hostExtra = page options only the host has, init = a function run in every page before the game
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--ignore-gpu-blocklist'], executablePath: process.env.BOT_CHROME || undefined });
   const page = await browser.newPage({ viewport: { width: w * 2, height: h } }), errors = [];
   page.on('pageerror', e => errors.push('PAGE ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); page.on('console', m => { if (m.type() === 'error' && !/404|ERR_/.test(m.text())) errors.push(m.text().slice(0, 300)); });
-  await page.addInitScript(clock); await page.goto(base + '/duo.html');
+  await page.addInitScript(clock); if (init) await page.addInitScript(init); await page.goto(base + '/duo.html');
   await page.evaluate(async ({ seed, lag, jitter, w, h, extra, hostExtra }) => {
     window.F = {};
     for (const role of ['host', 'guest']) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:0`; f.src = `/index.html?coop=ABCDE&coopLocal&auto=${role}&name=${role === 'host' ? 'Mara' : 'Finn'}&seed=${seed}&lag=${lag}&jitter=${jitter}${extra}${role === 'host' ? hostExtra : ''}`; document.body.append(f); F[role] = f.contentWindow; }
@@ -58,9 +63,9 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [ha, ga] = arg('skills', 'careful,careful').split(',');
   for (const seed of arg('seed', '123').split(',')) for (let k = 0; k < +arg('tries', 1); k++) {
     const d = await openDuo({ seed, lag: +arg('lag', 60), jitter: +arg('jitter', 30), hostExtra: process.argv.includes('--strong') ? '&strong' : '' }), t0 = Date.now();
-    const r = await d.page.evaluate(async ({ ha, ga, from, limit, k, seed }) => {
+    const r = await d.page.evaluate(async ({ ha, ga, from, limit, k, seed, lvl }) => {
       let s = (+seed + k * 977) >>> 0; for (const f of [F.host, F.guest]) f.Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      F.host.duo.start(ha); F.guest.duo.start(ga);
+      F.host.duo.start(ha, lvl); F.guest.duo.start(ga, lvl);
       if (from) { const n = F.host.tfRun.layout.rooms.length - 1, room = from === 'boss' ? n : from === 'elite' ? n - 2 : +from; F.host.duo.I.coopRestart(room); }
       let bossT = 0, worst = 0, gap = 0, seen = 0;
       const t = await run(limit, { every: (a, b) => { const A = a.I.G, B = b.I.G; if (A.boss) bossT += 1 / 30;
@@ -70,7 +75,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
       await run(7, { bots: false });
       const show = f => ({ ...f.duo.log, feed: [...f.document.querySelectorAll('.coFeed p')].map(p => p.textContent) });
       return { left, stuck, t: Math.round(t), bossT: +bossT.toFixed(1), gap: +(gap / Math.max(1, seen)).toFixed(2), worst: +worst.toFixed(1), host: { ...F.host.duo.state(), log: show(F.host) }, guest: { ...F.guest.duo.state(), log: show(F.guest) } };
-    }, { ha, ga, from: arg('from', ''), limit: +arg('limit', 900), k, seed });
+    }, { ha, ga, from: arg('from', ''), limit: +arg('limit', 900), k, seed, lvl: +arg('lvl', 0) });
     const line = p => `lvl ${p.lvl} room ${p.room} ${p.beaten ? 'WON' : 'not beaten'} hp ${p.hp}/${p.max} pots ${p.pots} gold ${p.gold} bag ${p.inv} downs ${p.log.downs} raised ${p.log.raised} restarts ${p.log.restarts}\n      hurt ${JSON.stringify(p.log.hurt)} rooms ${JSON.stringify(p.log.rooms)}\n      treasure ${JSON.stringify(p.treasure)} foes ${p.foes.length} feed ${JSON.stringify(p.log.feed)}`;
     console.log(`seed ${seed} try ${k} ${ha}+${ga}: ${r.t} s, boss ${r.bossT} s, enemies apart on average ${r.gap} m, worst ${r.worst} m (${Math.round((Date.now() - t0) / 1000)} s real)\n host  ${line(r.host)}\n guest ${line(r.guest)}`);
     if (!r.host.beaten) console.log(' LEFT', JSON.stringify(r.left), JSON.stringify(r.stuck));

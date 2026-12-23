@@ -1,0 +1,18 @@
+until tfScene.active
+until tfScene.scenes.time>5
+shot n10
+until !tfScene.active
+ai off
+at 0 4 0 -6
+run 60
+shot n12
+js tfScene.show('die')
+until tfScene.active
+until tfScene.scenes.time>3.6
+shot d6
+until tfScene.scenes.time>4.2
+shot d7
+until tfScene.scenes.time>4.9
+shot d8
+until tfScene.scenes.time>5.3
+shot d9

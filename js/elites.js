@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { ELITE_RULES as K, ELITE_TRAITS as TRAITS, ELITE_TITLES, TRAIT_ORDER } from './data/elites.js';
 import { MODELS } from './models.js';
 import { OL_FULL, OL_GLSL } from './core.js';
+import { status, HERO } from './status/store.js';   // STATUS
 
 export function createElites(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
@@ -81,7 +82,7 @@ export function createElites(ctx) {
     e.def.size = (e.def.size || 1) * k; e.elite.scale *= k;
   }
 
-  // Turn enemy e into an elite. opts.traits forces traits; opts.child = a split half (no drops, no flare).
+  // Turn enemy e into an elite. opts.traits forces traits; opts.child = a split half (no drops, no flare). opts.quiet = no flare (it was standing there already).
   function makeElite(e, opts = {}) {
     if (!e || e.elite || e.rare || e.def?.boss) return;   // RARES: a rare is never also an elite
     const traits = opts.traits || pickTraits(), main = TRAITS[traits[0]];
@@ -106,7 +107,7 @@ export function createElites(ctx) {
       const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shieldMat());
       bub.position.y = h * .5; bub.scale.set(h * .42 + .35, h * .58, h * .42 + .35); e.g.add(bub); e.elite.bubble = bub;
     }
-    if (!opts.child) flare(e, main.color, h);
+    if (!opts.child && !opts.quiet) flare(e, main.color, h);
   }
   // Spawn flare: a burst of light, a pillar, a ring and a warning sound.
   function flare(e, hex, h) {
@@ -165,6 +166,7 @@ export function createElites(ctx) {
     if (el.traits.includes('frost')) {
       if (slow.t <= 0) { slow.base = st.slowMul ?? 1; slow.wrote = null; }
       slow.t = TRAITS.frost.slowSeconds; slow.f = TRAITS.frost.slow;
+      status.set(HERO, 'chill', { left: () => slow.t, slow: () => 1 - (st.slowMul ?? 1), from: e.def.name });   // STATUS
       burst(pp.x, 1, pp.z, new THREE.Color('#7fdcff'), 12); sfx('freeze');
     }
     if (el.traits.includes('vampiric') && !e.dead) {
@@ -232,6 +234,7 @@ export function createElites(ctx) {
       if (k >= 1) { dropPatch(i); continue; }
       if (k < .9 && Math.hypot(pp.x - p.x, pp.z - p.z) < r * .95) burn = Math.max(burn, p.dmg);
     }
+    if (burn && !st.jump) status.set(HERO, 'burn', { hold: true, hurt: burn, every: M.tick, from: TRAITS.molten.name + ' ground' });   // STATUS: only while standing in it
     burnT = Math.max(0, burnT - dt);
     if (burn && burnT <= 0 && !st.jump) { burnT = M.tick; ctx.hurt(burn); burst(pp.x, .5, pp.z, new THREE.Color(M.color), 6); }
     // Frostbound slow on the hero: scale whatever st.slowMul other systems set (e.g. the Captain's flood), then restore it.

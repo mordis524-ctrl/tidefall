@@ -16,6 +16,7 @@
 //   soul()                     the boss soul in the middle of the altar (id or null)
 //   verse(id)                  a second verse just played (main writes it in the book the first time)
 //   toast(text), sfx(name)
+//   told(ref, id, o)           STATUS: this enemy burns or is poisoned (js/status/store.js); it changes nothing here
 // }
 import { stoneStats, wordOn } from './stoneRules.js';
 import { wordNumbers } from '../data/stonewords.js';
@@ -62,6 +63,7 @@ export function createStoneCombat(deps) {
     if (amount < .5) return;
     const d = dots.get(ref) || { tick: DOT_TICK }; const o = d[kind] ||= { left: 0, t: 0 };
     o.left += amount; o.t = Math.max(o.t, sec); dots.set(ref, d);
+    deps.told?.(ref, kind, { left: () => dots.get(ref)?.[kind] === o ? o.t + Math.min(0, dots.get(ref).tick - DOT_TICK) : 0, hurt: () => o.left / Math.max(DOT_TICK, o.t), from: kind === 'burn' ? 'Ember' : 'Venom' });
   }
 
   return {
@@ -154,6 +156,8 @@ export function createStoneCombat(deps) {
       }
     },
     get shieldUp() { return undertow.up; },
+    // STATUS: what the row over the health bar tells about the stoneword (js/game/statuses.js)
+    get now() { return { storm: stormT, thunder: st.spin > 0 && word === 'thunderspin' ? Math.max(st.spin, thunderT) : thunderT, rest: undertow.cd, big: undertow.up ? N.bigHit * st.maxHp : 0, N }; },
     procs,
     clear() { dots.clear(); frozen.clear(); blazeCd = 0; queue.length = 0; thunderT = stormT = 0; nsCd = 0; undertow.cd = 0; if (undertow.up) { undertow.up = false; look.shield?.(false); } },
   };

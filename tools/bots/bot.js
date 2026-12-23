@@ -1,6 +1,7 @@
 // BALANCE BOTS: plays a dungeon by itself inside the real game (loaded by tools/bots/run.mjs, never by the game).
-// The bot only does what a player can: walk, attack, cast, dodge, drink. Two players:
+// The bot only does what a player can: walk, attack, cast, dodge, drink. Three players:
 //   careful  reacts in a third of a second, steps out of nearly every warning, drinks early, keeps its distance if ranged
+//   good     in between, for final bosses
 //   clumsy   reacts slowly, misses almost half of the warnings, drinks late, holds abilities too long, never backs off
 import * as I from '/js/game/index.js';
 import { newHero } from '/js/save.js';
@@ -15,6 +16,8 @@ import { rng } from '/js/core.js';
 const { G, st, player, enemies, moveTo } = I;
 export const SKILLS = {
   careful: { react: .33, miss: .05, think: .1, drink: .45, hold: .12, dodgeMiss: .08, kite: true, step: true },
+  // between the two: sees most warnings, a bit late, rolls a little too often. The measure for a final boss (3 to 6 tries)
+  good: { react: .45, miss: .17, think: .15, drink: .4, hold: .4, dodgeMiss: .2, kite: true, step: true },
   clumsy: { react: .75, miss: .45, think: .3, drink: .28, hold: 1.1, dodgeMiss: .5, kite: false },
 };
 const DT = 1 / 30, V = globalThis.__v;
@@ -46,6 +49,16 @@ function hazards() {
   for (const e of enemies) if (!e.dead && e.aim > 0) line(e.aimM, e.g.position.x, e.g.position.z, Math.atan2(e.ux, e.uz), 0, 16, .7, e.aim + hyp(e.g.position.x - pp.x, e.g.position.z - pp.z) / 20, true);
   for (const a of I.arrows) line(a, a.m.position.x, a.m.position.z, Math.atan2(a.ux, a.uz), 0, 17 - a.dist, .7, Math.max(0, hyp(a.m.position.x - pp.x, a.m.position.z - pp.z) / 20 - .05), true);
   for (const p of globalThis.__patches || []) circle(p, p.x, p.z, 1.05, 0, true);
+  if (b?.type === 'vesperlock') {   // his numbers come straight from js/boss/vesperlock.js
+    const H = brain.hazards(), K = H.K;
+    for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (x, z) => H.swings.reaches(s, x, z) });
+    for (const f of H.fans) out.push({ key: f, t: f.t, in: (x, z) => H.inFan(f, x, z) });
+    for (const l of H.lanes) out.push({ key: l, t: l.t, in: (x, z) => H.inLane(l, x, z) });
+    for (const s of H.drops) circle(s, s.x, s.z, K.E.radiusM, s.t);
+    for (const w of H.walls) if (!w.hit) { const s = (pp.x - w.x) * Math.sin(w.ang) + (pp.z - w.z) * Math.cos(w.ang) - w.d; if (s > -.3) out.push({ key: w, t: Math.max(0, s - .7) / K.R.speed, roll: true, in: () => true }); }
+    return out;
+  }
+  for (const q of globalThis.__mapHaz?.() || []) out.push(q);   // a dungeon map's own dangers (tools/bots/mapBot.js)
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
   for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit
@@ -70,6 +83,14 @@ function hazards() {
       out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c && !K.W.noRoll, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
     }
     for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
+  } else if (b.type === 'tollkeeper') {
+    const dry = (px, pz) => H.props.isDry(px, pz);
+    for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
+    for (const s of H.rings) if (!s.hit && !dry(pp.x, pp.z)) { const d = hyp(pp.x - s.x, pp.z - s.z) - s.r - K.Q.ring.width / 2 - .3; if (d > 0 && d < 3) out.push({ key: s, t: d / K.Q.ring.speed, roll: true, in: () => true }); }
+    // the tide: from the moment he rings, on to a stone (a careful player goes already while the crack blazes, seen in `react`)
+    if (H.tide.phase === 'rise' || a?.kind === 'W' && a.t > .5) out.push({ key: 'tide', t: H.tide.phase === 'rise' ? K.W.rise - H.tide.t : K.W.windup - a.t + K.W.rise, goto: H.props.stones, in: (px, pz) => !dry(px, pz) });
+    for (const s of H.bells) if (s.lit && s.burst - s.t < 1.15) circle(s, s.x, s.z, K.R.radiusM, s.burst - s.t);
+    if (a?.kind === 'E' && a.stage === 'windup') { const col = H.props.columns.filter(c => !c.gone).map(c => { const d = hyp(c.x - x, c.z - z) || 1; return { x: c.x + (c.x - x) / d * 1.9, z: c.z + (c.z - z) / d * 1.9 }; }); line(a, x, z, a.ang, 0, K.E.lengthM, K.E.widthM / 2 + .35, K.E.windup - a.t); out.at(-1).goto = col.filter(c => hyp(c.x - pp.x, c.z - pp.z) < 3); }
   } else {
     for (const s of H.blobs) circle(s, s.x, s.z, K.Q.radiusM, s.t);
     for (const s of H.puddles) circle(s, s.x, s.z, K.Q.puddleRadiusM, 0, true);
@@ -86,11 +107,12 @@ const canStand = (x, z) => { const p = { x, z }; collide(p, .45); return hyp(p.x
 
 // the nearest potion that can be reached (one can fall off the floor), given up on after a few seconds
 const given = new WeakMap();
-function potion() { let b = null, bd = 1e9; for (const q of I.pots) { const p = q.g.position, n = given.get(q) || 0, d = hyp(p.x - P().x, p.z - P().z); if (n > 40 || !canStand(p.x, p.z) || d > bd) continue; b = q; bd = d; } if (b) given.set(b, (given.get(b) || 0) + (bd > 25 ? 0 : 1)); return b?.g.position; }
+function potion(max = 1e9) { let b = null, bd = 1e9; for (const q of I.pots) { const p = q.g.position, n = given.get(q) || 0, d = hyp(p.x - P().x, p.z - P().z); if (n > 40 || !canStand(p.x, p.z) || d > bd || d > max) continue; b = q; bd = d; } if (b) given.set(b, (given.get(b) || 0) + (bd > 25 ? 0 : 1)); return b?.g.position; }
 
-export function createBot(cls, skill) {
+// sees(e) = optional: which enemies it may go for (a dungeon map has enemies in every room, tools/bots/mapBot.js); fetch = how far it goes for a potion
+export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
   const S = SKILLS[skill], ranged = RANGED(cls), seen = new Map();
-  let think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
+  let plan = null, think = 0, hold = 0, dodgeIdea = null, stuckT = 0, last = [0, 0], wiggle = 0, side = 1, drinkWait = 0;
   const v = (x, z) => P().clone().set(x, 0, z);
   const walk = (x, z) => { st.target = null; moveTo.set(x, 0, z); G.moving = true; };
   function noticed(list, dt) {   // hazards the player has had time to see (and did not miss)
@@ -125,8 +147,14 @@ export function createBot(cls, skill) {
     last = [pp.x, pp.z]; if (stuckT > .5) { stuckT = 0; wiggle = .7; side = -side; }
     if (wiggle > 0) { wiggle -= S.think; const q = Math.random() * 6.283; walk(pp.x + Math.sin(q) * 3, pp.z + Math.cos(q) * 3); return; }
     if (now.some(h => !h.roll && !(h.arrow && h.t > .45))) { const to = escape(noted); if (to) { walk(to.x, to.z); return; } }
+    // Vesperlock's doors: a careful hero crosses a threshold toward him, then stands behind it when he folds shut
+    if (S.kite && G.boss?.type === 'vesperlock' && !(G.boss.exposed > .4) && G.boss.phase > 2) {
+      const H = I.BRAINS.vesperlock.hazards(), e = G.boss.g.position, a = G.boss.act, right = H.prints.find(p => H.right(p));
+      if (a?.kind === 'R' && right) { const q = Math.atan2(right.x - e.x, right.z - e.z); walk(right.x + Math.sin(q) * 2.1, right.z + Math.cos(q) * 2.1); return; }
+      const p = H.prints[0]; if (p && !right && a?.kind !== 'E') { const q = Math.atan2(e.x - p.x, e.z - p.z), off = hyp(p.x - pp.x, p.z - pp.z), behind = (pp.x - p.x) * Math.sin(q) + (pp.z - p.z) * Math.cos(q) < -.9; plan ??= null; if (off > 1.7 && !behind) { walk(p.x - Math.sin(q) * 2.3 + Math.cos(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0), p.z - Math.cos(q) * 2.3 - Math.sin(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0)); return; } walk(p.x + Math.sin(q) * 1.2, p.z + Math.cos(q) * 1.2); return; }
+    }
     // who to fight: the boss while he is open, else the closest
-    const live = enemies.filter(e => !e.dead && e.spawn >= 1), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
+    const live = enemies.filter(e => !e.dead && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
     let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
     if (G.boss && !G.boss.dead && G.boss.spawn >= 1 && G.boss.exposed > .4) foe = G.boss;
     if (!foe) { if (goal) walk(goal.x, goal.z); return; }
@@ -153,7 +181,7 @@ export function createBot(cls, skill) {
       }
     }
     // potions on the ground, when it is quiet
-    if (S.kite && st.pots < 5 && D > 5) { const q = potion(); if (q) { walk(q.x, q.z); return; } }
+    if (S.kite && st.pots < 5 && D > 5) { const q = potion(fetch); if (q) { walk(q.x, q.z); return; } }
     // a careful hero steps back between hits (ranged: keeps its distance; melee: out of a normal enemy's reach, never from the boss)
     if (S.kite && st.atkCd > .12 && !st.spin && (ranged || S.step && !G.boss && !foe.elite)) {
       let ax = 0, az = 0; for (const e of live) { const k = d(e), r = e === G.boss ? 5.2 : (e.def.ranged ? 0 : e.def.reach + (ranged ? 2.2 : .45)); if (k < r) { ax += (pp.x - e.g.position.x) / k * (r - k); az += (pp.z - e.g.position.z) / k * (r - k); } }
@@ -213,4 +241,15 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
 }
-export { spend };
+// ---------- a duel in the open world: one hero against the boss of ?bossTest=vesperlock (tools/bots/duel.mjs) ----------
+export async function duel({ cls, skill, lvl = 35, weapon = 'epic', pots = 5, seed = 1, limit = 420 }) {
+  let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < seed * 13; i++) rng();
+  V.clearTimers(); G.quickHero = true; const h = makeHero(cls, lvl, weapon); h.pots = pots; I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.(); I.bossScene.show('later');
+  for (let i = 0; i < 200 && (!G.boss || G.boss.entering || I.bossScene.active); i++) { if (I.bossScene.active) I.bossScene.skip(true); V.step(DT); }
+  st.hp = st.maxHp; st.pots = pots; const bot = createBot(cls, skill), moves = {}, by = {}, at = []; let t = 0, act = null, hp = st.hp, hurt = 0, tricks = 0, was = 0, ph = 1; const e = G.boss; if (!e) return { cls, skill, none: true };
+  globalThis.__hurt = d => { const k = e.act?.kind || 'other'; by[k] = +((by[k] || 0) + d / st.maxHp).toFixed(2); };
+  while (t < limit && !st.dead && G.boss) { bot(DT, null); V.step(DT); if (!e.dying) t += DT; if (st.hp < hp) hurt += (hp - st.hp) / st.maxHp; hp = st.hp; if (e.act && e.act !== act) moves[e.act.kind] = (moves[e.act.kind] || 0) + 1; act = e.act; if (e.stun > 3 && was <= 3) tricks++; was = e.stun; if (e.phase !== ph) { ph = e.phase; at.push(+t.toFixed(0)); } }
+  return { cls, skill, lvl, boss: e.def.level, hp: e.max, hero: st.maxHp, won: !st.dead && !G.boss, left: +Math.max(0, e.hp / e.max).toFixed(2), t: +t.toFixed(0), at, hurt: +hurt.toFixed(2), pots: pots - st.pots, tricks, moves, by };
+}
+export { spend, makeHero };

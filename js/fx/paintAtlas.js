@@ -1,8 +1,8 @@
 // THE PAINTED PIECES: small storybook shapes (star, sword, flame, bolt, leaf, cup...) drawn once in code on one picture.
 // Every shape is painted in shades of grey: dark = ink edge, middle = body, bright = rim and core. The colors come later, so one flame
 // can be fire or poison (js/fx/paintKit.js). Look at them all: globalThis.tfPaint?.canvas on a page that has drawn one.
-export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst', 'bell', 'lantern', 'hammer', 'dice'];
-export const COLS = 6, ROWS = 5;
+export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst', 'bell', 'lantern', 'hammer', 'dice', 'bubble', 'flake', 'frost', 'dizzy', 'up'];
+export const COLS = 6, ROWS = 6;
 const SIZE = 256;
 export const CELL = Object.fromEntries(NAMES.map((n, i) => [n, i]));
 
@@ -76,6 +76,16 @@ export function drawAtlas(canvas = document.createElement('canvas')) {
       const die = (x, y, a, z) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(z, z); solid('M-24 -20 Q-24 -24 -20 -24 L20 -24 Q24 -24 24 -20 L24 20 Q24 24 20 24 L-20 24 Q-24 24 -24 20Z', { hi: .9, lo: .62, ink: 8 }); for (const [i, j] of [[-12, -12], [12, -12], [0, 0], [-12, 12], [12, 12]]) { g.fillStyle = grey(.08); g.beginPath(); g.arc(i, j, 4.6, 0, 7); g.fill(); } g.restore(); };
       die(66, 34, .3, 1); die(35, 64, -.28, 1.12);
     },
+    // for statuses (js/status/pieces.js): a soap bubble, a snowflake, frost creeping over the ground (seen from above), a comic star, an arrow head
+    bubble() { g.lineWidth = 13; g.strokeStyle = grey(.04); g.beginPath(); g.arc(50, 50, 38, 0, 7); g.stroke(); const f = g.createRadialGradient(56, 60, 8, 50, 50, 38); f.addColorStop(0, grey(.5, .3)); f.addColorStop(.7, grey(.5, .5)); f.addColorStop(1, grey(.68, .95)); g.fillStyle = f; g.beginPath(); g.arc(50, 50, 38, 0, 7); g.fill();
+      g.lineWidth = 5.5; g.strokeStyle = grey(.8); g.beginPath(); g.arc(50, 50, 35, 0, 7); g.stroke(); line('M25 45 C27 34 34 27 44 24', 1, 9); face('M66 70 A7 7 0 1 0 66.1 70Z', 1, .85); },
+    flake() { for (const [v, w, a] of [[.04, 15, 1], [.98, 6.5, 1]]) for (let i = 0; i < 6; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 3); g.strokeStyle = grey(v, a); g.lineWidth = w; g.stroke(P('M0 0 L0 -40 M-13 -36 L0 -23 L13 -36 M-9 -19 L0 -11 L9 -19')); g.restore(); } },
+    frost() {
+      const edge = (r, k) => { let d = ''; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, q = r * (i % 2 ? .74 + .05 * Math.sin(i * 3) : 1 - .14 * Math.abs(Math.sin(i * 1.7))) * k; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * q).toFixed(1) + ' ' + (50 + Math.cos(a) * q).toFixed(1); } return P(d + 'Z'); };
+      const f = g.createRadialGradient(50, 50, 6, 50, 50, 48); f.addColorStop(0, grey(.4, .45)); f.addColorStop(.6, grey(.52, .7)); f.addColorStop(1, grey(.68, .95)); g.fillStyle = f; g.fill(edge(48, 1)); g.lineWidth = 2; g.strokeStyle = grey(.86); g.stroke(edge(48, 1));
+      for (let i = 0; i < 12; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 6 + .13); g.strokeStyle = grey(.88, .9); g.lineWidth = i % 2 ? 1.6 : 2.4; g.stroke(P('M0 -10 L0 -37 M-6 -32 L0 -25 L6 -32 M-5 -23 L0 -17 L5 -23')); g.restore(); } },
+    dizzy() { let d = ''; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 21 : 45; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (53 - Math.cos(a) * r).toFixed(1); } solid(d + 'Z', { hi: .8, lo: .58, ink: 13, rim: .98, width: 6 }, () => { spot(43, 46, 20, 1, .95); }); },
+    up() { solid('M50 8 L94 52 L94 78 L50 36 L6 78 L6 52Z', { hi: .84, lo: .5, ink: 12, width: 6 }, () => line('M14 55 L50 19 L86 55', 1, 6)); },   // a fat arrow head: stronger
     burst() { let d = ''; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 20 : [47, 32, 40, 30][(i >> 1) % 4]; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (50 - Math.cos(a) * r).toFixed(1); } solid(d + 'Z', { hi: .6, lo: .45, ink: 6, rim: .6, width: 3 }, () => { spot(50, 50, 38, .8, .9); spot(50, 50, 24, 1); }); },
   };
   NAMES.forEach((n, i) => {

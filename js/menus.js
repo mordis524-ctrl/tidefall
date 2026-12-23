@@ -150,11 +150,12 @@ function openSettings(from) {
 // ---------- play / pause ----------
 function play(hero) { hideAll(); hooks.play(hero); }
 // TRAVEL: return-to-town shortcut only in a combat zone.
-export function openPause() { if (current) return; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
+export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
 export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
 // SHOPS: click the blacksmith or the Gambler in town.
-export function openShop(id) { if (current) return; hooks.setPaused(true); show(id); hooks.shop(id); }
+let atStall = false;   // LAND: the stonecutter of another land closes back into the world, not into the pause menu
+export function openShop(id) { if (current) return; atStall = true; hooks.setPaused(true); show(id); hooks.shop(id); }
 function resume() { hideAll(); hooks.setPaused(false); }
 export function menuOpen() { return current !== null; }
 // LOOKS: close any pause screen and resume (the class-up moment plays in the world).
@@ -163,7 +164,7 @@ export function toTitle() { openTitle(); }
 
 // Esc inside menus: step back one screen.
 function onEsc() {
-  if (current === 'pause' || current === 'classMaster' || current === 'smith' || current === 'gambler') resume();
+  if (current === 'pause' || current === 'classMaster' || current === 'smith' || current === 'gambler' || atStall && current === 'stonecutter') resume();
   else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls') show('pause');   // STONES + SOULS + LOOKS
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
   else if (current === 'create') show('classPick');
@@ -211,7 +212,7 @@ export function initMenus(h) {
   click('pPetsBack', () => show('pause'));
   click('pStone', () => { show('stonecutter'); hooks.stonecutter(); });   // STONES
   click('smithBack', resume); click('gamblerBack', resume);   // SHOPS
-  click('stoneBack', () => show('pause'));   // STONES
+  click('stoneBack', () => atStall ? resume() : show('pause'));   // STONES
   click('pSouls', () => { resume(); hooks.openHub('souls'); });   // SOULS: Soul Altar / Spirit Medium / Codex
   click('soulsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));

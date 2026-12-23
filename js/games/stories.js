@@ -39,6 +39,7 @@ export function claim(hero, lies, random = Math.random) {
 }
 export const MERRY = {
   first: ['Sit, sit, sit. Everybody gets five hundred leaves the first time. They aren’t worth a thing. That’s the beauty of them.'],
+  known: ['You! Sit, sit, sit. You know my cards. Well, this is my HOUSE. Five hundred leaves, because it’s your first time in it. They aren’t worth a thing, and that’s the beauty of them.'],   // he knows her from Applebell Green
   hello: ['Look who the tide left on my floor.', 'Back again. The lamps asked about you.', 'Odds that you’d come tonight: five in eight. I took the other side.'],
   lamps: ['Three are lit. Six are sulking. Turn one.', 'They hate losing. So do I. We’re a lot alike, the lamps and me.'], please: ['Oh, manners! The nearest one likes that. It’s telling the truth, two times in three.'],
   lit: ['Would you look at that.', 'Warm, isn’t it?', 'She’s been waiting for somebody to do that.'], dark: ['Dark. And proud of it.', 'That one’s been dark since Tuesday.', 'Ooh. No. Sorry. No.'], three: ['All three. ALL THREE! Somebody wake the crabs!'], stop: ['Wise. Boring, but wise.', 'And there goes a person who will own a house someday.'],

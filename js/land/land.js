@@ -20,12 +20,15 @@ import { createBrooks } from './brook.js';
 import { paving, paveUniforms, LIGHT, mosaics } from './paving.js';
 import { redmoonGiants } from '../boss/redmoonGiants.js';
 import { createMoonState } from './moonState.js';
+import { createChanges } from './changes.js';
+import { blocksOf } from '../data/land/redmoonDress.js';
 import { createHands } from '../dungeons/hands.js';
 import { createCheckroom } from '../dungeons/checkroom.js';
 import { createTower } from '../tower/tower.js';
 import { createHouse } from '../games/house.js';
 import { createSnail } from '../games/snail.js';
 import { createRooms } from './rooms.js';
+import { createCorner } from '../battles/corner.js';   // PET BATTLES
 import { createStory } from './story.js';   // QUESTS: people, stories, the first film
 
 const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
@@ -112,15 +115,17 @@ export function createLand(env) {
   if (rooms) rooms.onGo = r => { if (r?.id === 'fairChance') house.dress(); };
   const camps = createCamps(env, land, H, regionAt), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
   const tower = story && rooms?.room('tower') ? createTower({ env, rooms, hands, story, lift }) : null;   // the Tower Nobody Finished (js/tower/)
+  const petCorner = story ? createCorner({ env, story, renderer, scene, player, sky: () => sky }) : null; if (story) story.pets = petCorner;   // PET BATTLES: a mat on the quay
   const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) }) : null;
-  let lampWait = 0; const gaze = new THREE.Vector3(); const lampSpots = dressed ? land.lights.filter(l => l.r > 1.5).map(l => ({ x: l.x, z: l.z, r: l.r, y: (l.of.y ?? H.groundAt(l.of.x, l.of.z)) + (l.of.up || 0) + l.y })) : [];
+  const changes = story && dress && land.changes ? createChanges({ land, H, dress, rooms, knows: story.knows, blocksOf, onWalk: () => story.ways.forget() }) : null;
+  let lampWait = 0; const gaze = new THREE.Vector3(); const lampSpots = dressed ? land.lights.filter(l => l.r > 1.5).map(l => ({ of: l.of, x: l.x, z: l.z, r: l.r, y: (l.of.y ?? H.groundAt(l.of.x, l.of.z)) + (l.of.up || 0) + l.y })) : [];
   let last = performance.now(), region = null, soon = 0;
   const storyCam = { p: new THREE.Vector3(), q: new THREE.Quaternion(), save(c) { this.p.copy(c.position); this.q.copy(c.quaternion); }, restore(c) { c.position.copy(this.p); c.quaternion.copy(this.q); c.updateMatrixWorld(); } };
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
     sky, bay, rope, moon, dress, extras, rooms, house, giants, checkroom, tower, carry: hands, hands: (k, at) => hands.key(k, at), pace: () => hands.pace(), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!tower?.fall() || !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
-      camps.update(dt); story?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt);
+      camps.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy()); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); if (!rooms?.here) petCorner?.update(dt, camera);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);
@@ -132,7 +137,7 @@ export function createLand(env) {
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); if (!inside) stream();
       if (dress && !inside) {
         dress.update(dt, player.position); extras.update(dt, clock.value, player.position); cover.update(player.position); openNear.value = 1 - views.far;
-        lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots, player.position.x, player.position.z); }
+        lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots.filter(l => !l.of.late || !dress.gone(l.of.id)), player.position.x, player.position.z); }
         const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far ? 1 : 0) - v.y));      // under the gate and just behind it
       }
       storyCam.save(cam); story?.lens(cam); views.frame(cam); story?.frame(cam, dt); tower?.frame(cam, dt);      // the talk's camera first: a look at something far away starts and ends there

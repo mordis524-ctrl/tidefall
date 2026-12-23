@@ -9,7 +9,7 @@
 export const ZONE_TITLES = {
   drownedKeep: { name: 'Drowned Keep', sky: ['#0b4a78', '#1795a8', '#0b5f7c'], edge: '#0d4f74', sound: 'wakeTide',
     bits: [{ look: 'mote', n: 20, up: true, colors: ['#fff3c4', '#b8fff2', '#ffe08a'] }] },
-  iceCaverns: { name: 'Ice Caverns', link: true, sky: ['#1a1468', '#3f4cc4', '#1d1a7a'], edge: '#1a1566', sound: 'wakeFrost',
+  iceCaverns: { name: 'Ice Caverns', sky: ['#1a1468', '#3f4cc4', '#1d1a7a'], edge: '#1a1566', sound: 'wakeFrost',
     bits: [{ look: 'snow', n: 34, colors: ['#ffffff', '#dff4ff'] }] },
   emberDepths: { name: 'Ember Depths', link: true, sky: ['#1d0a2c', '#7a1e34', '#2a0a26'], edge: '#2a0b28', sound: 'wakeFire',
     bits: [{ look: 'ember', n: 34, up: true, colors: ['#ffb43c', '#ff7a1e', '#ffe08a'] }] },
