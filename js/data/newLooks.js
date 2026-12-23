@@ -116,7 +116,7 @@ export const NEW_GUARD = {
 // slim = width (above 1 = broader: the sabre's blade got lost next to its ink line).
 const W = 'assets/models/blender/';
 const BOW = { pos: [-0.04, 0.0, -0.01], rot: [-130.0, 55.0, -180.0], size: 1 };
-const AXE = { pos: [.0395, -.1, -.0027], rot: [0, 0, 0], size: 1 }, TOTEM = { pos: [.064, .12, -.017], rot: [0, 0, 0], size: 1 };
+const AXE = { pos: [.0395, -.1, -.0027], rot: [0, 0, 0], size: 1 }, TOTEM = { pos: [.064, .05, -.03], rot: [-42, 0, 0], size: 1 };
 export const NEW_ARMS = {
   cutlass: { item: 'Cutlass', type: 'sword', url: W + 'cutlass.glb', length: 1.04, grip: -.335, fx: -.141 },
   broadsword: { item: 'Broadsword', type: 'sword', url: W + 'broadsword.glb', length: 1.23, grip: -.343, fx: -.106 },

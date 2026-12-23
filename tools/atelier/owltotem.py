@@ -1,46 +1,52 @@
 import os,sys
 sys.path.insert(0,os.path.dirname(__file__))
 from trim import *
-# An owl that never looks away: one face in front, one behind, both with lantern eyes.
+# An owl that never looks away: one face in front, one behind, both with great lantern eyes that tip up to the sky.
 ramps['plume']='1a0f45 38207f 5b3ac6 8f63ee c79af7 ffe2d2'
-eye=shine((1,.52,.02),1.4,'Eyes')
+ramps['down']='5a2f8c 9a5fd0 d79af0 ffc9d8 ffe0c0 fff0cf'
+eye=shine((1,.52,.02),1.42,'Eyes')
 grip(4.5,'ink','violet',.24,8,'violet')
 turn([(4.4,.26,.3),(5.0,.27,.6),(5.45,.4,.45)],'wood',12)
 band(4.75,.36,.24)
-# perch
 turn([(-1.05,.12,.4),(-.95,.24,.6),(-.3,.27,.5),(.3,.27,.5),(.95,.24,.6),(1.05,.12,.4)],'gold',9,(0,5.5,0),'x')
-ball(0,6.9,0,.98,1.32,.84,'plume',11,6,.5)
-ball(0,8.55,0,1.24,1.05,.98,'plume',14,7,.55)
+ball(0,6.7,0,.96,1.2,.84,'plume',12,7,.46)
+ball(0,8.3,0,1.3,1.02,1.0,'plume',14,8,.5)
+# pale cap over the top of the head
+ball(0,8.74,0,.98,.78,.84,'down',12,6,.62)
 for z in (1,-1):
-    # scalloped chest
-    for r in range(3):
-        m=3-r
-        for c in range(m):
-            x=(c-(m-1)/2)*.46;y=7.36-r*.45
-            q=.84*sqrt(max(.05,1-(x/.98)**2-((y-6.9)/1.32)**2))
-            slab([(x-.24,y+.24),(x-.2,y-.1),(x,y-.36),(x+.2,y-.1),(x+.24,y+.24)],.1,'gold' if r%2 else 'cream',None,.06,z*(q+.02),light=.58)
-    # face: two gold rims around the lamps
+    # chest: one pale bib with three gold chevrons
+    ball(0,6.72,z*.42,.62,.86,.5,'down',10,6,.5)
+    for y,w in ((7.12,.42),(6.74,.4),(6.38,.3)):
+        sweep([(-w,y+.16,z*.86,.06),(0,y-.12,z*.95,.13),(w,y+.16,z*.86,.06)],'gold',5,.7)
     for d in (1,-1):
-        turn([(z*-.1,.62,.3),(z*.1,.64,.52),(z*.2,.56,.78),(z*.22,.46,.4)],'gold',10,(d*.56,8.62,z*.78),'z')
-        turn([(z*0,.47,.5),(z*.22,.42,.6),(z*.3,.22,.7),(z*.31,.02,.7)],eye,10,(d*.56,8.62,z*.8),'z')
-        ball(d*.52,8.6,z*1.08,.21,.31,.1,'ink',8,4,.3)
-        # heavy brows that run into the ear tufts
-        sweep([(d*.06,8.62,z*.98,.09),(d*.42,9.12,z*.92,.27),(d*.95,9.52,z*.62,.27),(d*1.32,9.98,z*.3,.04)],'teal',7,.7)
-        for t in (0,2):   # claws on the perch
-            sweep([(d*.42+(t-1)*.15,5.86,z*.24,.12),(d*.42+(t-1)*.15,5.6,z*.38,.12),(d*.42+(t-1)*.15,5.34,z*.3,.03)],'fire',5,1)
-    sweep([(0,8.62,z*.96,.2),(0,8.3,z*1.2,.17),(0,7.96,z*1.12,.03)],'fire',6,.9,True)
-# ear tufts and wings that open like a fan
+        # an eye: a gold cup tipped upward, the lamp, the pupil
+        c=Vector((d*.66,8.42,z*.76));n=Vector((d*.16,.46,z)).normalized();u=Vector((1,0,0));u=(u-n*u.dot(n)).normalized();v=n.cross(u)
+        def cup(prof,k,m,o=0,sm=True):
+            rows=[]
+            for j,(h,r,l) in enumerate(prof):
+                row=[]
+                for i in range(m):
+                    a=i*tau/m;p=c+n*h+u*(r*cos(a)+o)+v*(r*sin(a));row.append((tuple(p),l+.18*sin(a)*(1 if v.y>0 else -1),j/max(1,len(prof)-1)))
+                rows.append(row)
+            loft(rows,k,sm)
+        cup([(-.2,.6,.3),(.06,.74,.5),(.2,.7,.8),(.24,.6,.42)],'gold',12)
+        cup([(.1,.6,.5),(.3,.52,.6),(.42,.28,.7)],eye,12)
+        cup([(.3,.34,.3),(.46,.31,.4),(.52,.12,.55)],'ink',9,-d*.08)
+        # brow running out into the ear tuft
+        sweep([(d*.04,8.7,z*1.02,.1),(d*.48,9.14,z*.72,.24),(d*1.02,9.52,z*.4,.24),(d*1.42,9.95,z*.1,.05)],'teal',7,.9)
+        for t in (0,2):
+            sweep([(d*.42+(t-1)*.15,5.86,z*.24,.12),(d*.42+(t-1)*.15,5.6,z*.38,.12),(d*.42+(t-1)*.15,5.34,z*.3,.03)],'fire',5)
+    sweep([(0,8.4,z*1.0,.22),(0,8.05,z*1.22,.18),(0,7.7,z*1.12,.03)],'fire',7,.9)
+# crest: three bright plumes along the crown of the head
+for x,y,r in ((0,10.15,.3),(-.42,9.86,.24),(.42,9.86,.24)):
+    sweep([(x*.4,9.1,0,.24),(x*.8,9.5,0,r),(x*1.2,y,0,.05)],'gold' if x==0 else 'rose',8,1,light=.62)
+# wings: three fat feathers a side in an open fan
 for d in (1,-1):
-    sweep([(d*.62,9.05,0,.4),(d*1.0,9.55,0,.33),(d*1.38,10.08,0,.05)],'plume',8,.8,light=.62)
-    for i in range(1,5):
-        a=[-1.12,-.72,-.3,.13,.55][i];L=[1.45,1.85,2.25,2.6,2.75][i]
-        ox,oy=d*(.6+.06*i),6.95+.16*i
-        spine((ox,oy,0),(ox+d*L*cos(a),oy+L*sin(a),0),.52,['plume','teal','plume','teal','plume'][i],7,.62,.3+.05*(i%2),.12)
-        ex,ey=ox+d*L*.72*cos(a),oy+L*.72*sin(a)
-        spine((ex,ey,0),(ox+d*L*1.04*cos(a),oy+L*1.04*sin(a),0),.3,'gold',6,.6,.62,.05)
-    ball(d*.86,7.45,0,.5,.62,.5,'plume',9,5,.6)
-    jewel(d*.98,7.45,.4,.24,.28,.13,'rose',6)
-sweep([(0,4.95,0,.3),(-.42,4.9,.2,.24),(-.7,4.5,.25,.03)],'teal',6,.6,True)
-sweep([(0,4.95,0,.3),(.42,4.9,-.2,.24),(.7,4.5,-.25,.03)],'teal',6,.6,True)
+    for a,L,k,l in ((-.42,1.9,'violet',.5),(.12,2.45,'teal',.55),(.66,2.6,'violet',.62)):
+        o=Vector((d*.62,7.0,0));q=Vector((d*cos(a),sin(a),0))
+        sweep([(*(o+q*t*L),r) for t,r in ((0,.3),(.34,.52),(.7,.5),(.84,.4))],k,9,.5,light=l)
+        sweep([(*(o+q*t*L),r) for t,r in ((.72,.52),(.86,.4),(1.02,.05))],'gold',9,.56,light=.6)
+    ball(d*.82,7.1,0,.5,.56,.5,'plume',9,5,.6)
+    jewel(d*.95,7.1,.4,.24,.28,.13,'rose',6)
 fit()
 finish('owltotem',3.8,5.7)
