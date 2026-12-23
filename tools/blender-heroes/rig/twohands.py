@@ -19,10 +19,11 @@ import twohand_moves as moves
 
 CORE = ('Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head') + tuple(s + n for s in ('Left', 'Right') for n in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot', 'ToeBase'))
 GAP = .25                                   # metres between the hands in the clips
+# flip = her thumb starts so close to the wrist that the palm is found on the wrong side (js/weapons.js fistOf finds it there too)
 # body: file, height in the game, metres; robe = the raw model whose cloth is baked (cloth.py)
 BODIES = dict(heroWarrior=dict(file='hero_warrior', height=1.9), heroSummoner=dict(file='hero_summoner', height=1.9), heroRogue=dict(file='hero_rogue', height=1.8, spot=(.062, .036)),
-              heroRanger=dict(file='hero_ranger', height=1.8, robe='ranger', spot=(.088, .042)), heroStarweaver=dict(file='hero_mage', height=1.95, robe='mage'),
-              heroF=dict(file='hero_f', height=1.8, spot=(.075, .036)), heroM=dict(file='hero_m', height=1.9), heroFRobe=dict(file='hero_f_robe', height=1.8), heroMRobe=dict(file='hero_m_robe', height=1.9))
+              heroRanger=dict(file='hero_ranger', height=1.8, robe='ranger', spot=(.088, .042), flip=True), heroStarweaver=dict(file='hero_mage', height=1.95, robe='mage'),
+              heroF=dict(file='hero_f', height=1.8, spot=(.105, .038)), heroM=dict(file='hero_m', height=1.9), heroFRobe=dict(file='hero_f_robe', height=1.8), heroMRobe=dict(file='hero_m_robe', height=1.9))
 CURL = dict(Thumb=(2, 24, 14), Index=(40, 42, 40), Middle=(42, 44, 40), Ring=(42, 44, 40), Pinky=(42, 44, 40), spread=26)   # TWO.fist in js/data/grips.js
 
 
@@ -70,16 +71,19 @@ def turns(a, b):
 
 class Holder(Body):
     """a body that holds one handle with both hands"""
-    def grips(self, spot=None):
+    def grips(self, spot=None, flip=False):
         """where the handle runs through each closed fist, seen from the hand bone: the middle of the ring the curled fingers make.
         spot = (along the fingers, out of the palm) from the wrist in metres, for a body whose finger bones lie"""
-        self.at, self.thru, self.x = {}, {}, {}
+        self.at, self.thru, self.x, self.calm = {}, {}, {}, {}
         for s in ('Left', 'Right'):
             h = s + 'Hand'; along = unit(self.p[h + 'Middle1'] - self.p[h]); across = self.p[h + 'Index1'] - self.p[h + 'Pinky1']; across = unit(across - (across @ along) * along); palm = np.cross(along, across)
             if (self.p[h + 'Thumb1'] - self.p[h]) @ palm < 0: palm = -palm
+            if flip: palm = -palm
+            # the turn of the forearm at which the palm looks at the thigh: no strain there
+            d = unit(self.p[h] - self.p[s + 'ForeArm']); inn = np.array([-1. if s == 'Left' else 1., 0, 0]); inn = unit(inn - (inn @ d) * d); q_ = unit(palm - (palm @ d) * d); self.calm[s] = np.degrees(np.arctan2(np.cross(q_, inn) @ d, q_ @ inn))
             R, q = self.R[h], self.p[h]; ring = [q + self.R[h] @ self.off[h + 'Middle1']]
             for i in (1, 2):
-                n = f'{h}Middle{i}'; f, j, ax, _ = self.fing[s][n]; R = R @ self.R[h if i == 1 else f'{h}Middle1'].T @ self.R[n] @ about(ax, CURL['Middle'][i - 1] * RAD); ring.append(ring[-1] + R @ self.off[f'{h}Middle{i + 1}'])
+                n = f'{h}Middle{i}'; f, j, ax, _ = self.fing[s][n]; R = R @ self.R[h if i == 1 else f'{h}Middle1'].T @ self.R[n] @ about(ax, CURL['Middle'][i - 1] * (-RAD if flip else RAD)); ring.append(ring[-1] + R @ self.off[f'{h}Middle{i + 1}'])
             a, b, c = (np.array([(x - q) @ along, (x - q) @ palm]) for x in ring)
             A = 2 * np.array([b - a, c - a]); mid = np.linalg.solve(A, [b @ b - a @ a, c @ c - a @ a]); self.ring = np.linalg.norm(mid - a)
             if spot: mid = np.array(spot)
@@ -113,7 +117,7 @@ class Holder(Body):
         if tip is None: self.tip = (spot, b)
         if self.scan is not None:
             e = unit(np.cross(b, [.31, .2, .93])); f = np.cross(b, e); w = np.cos(ROLL)[:, None] * e + np.sin(ROLL)[:, None] * f; W = np.repeat(w, len(SWING), 0); PHI = np.tile(SWING, len(ROLL)); o = self._bend(ctx, W, PHI)
-            edge = np.degrees(np.arccos(np.clip(np.abs(W @ like) / (np.linalg.norm(like) + 1e-9), 0, 1))); cost = (np.maximum(0, o['wrist'] - 15) / 32) ** 2 + (o['twist'] / 48) ** 2 + (np.degrees(PHI) / 48) ** 2 + np.linalg.norm(like) * (edge / 60) ** 2 + (o['miss'] / .01) ** 2
+            edge = np.degrees(np.arccos(np.clip(np.abs(W @ like) / (np.linalg.norm(like) + 1e-9), 0, 1))); cost = (np.maximum(0, o['wrist'] - 15) / 32) ** 2 + ((o['twist'] - self.calm[s]) / 48) ** 2 + (np.degrees(PHI) / 48) ** 2 + np.linalg.norm(like) * (edge / 60) ** 2 + (o['miss'] / .01) ** 2
             self.scan[s].append(dict(b=b, W=W, phi=PHI, cost=cost))
             for n in self.names:
                 if n.startswith((A, F, H)): put(n, self.R[n])
@@ -219,7 +223,7 @@ def tell(key, name, B):
 
 def make(key, raw=None, check=False):
     names, parent, rest, P, full, back, k = load(key); body = [n for n in names if n in CORE or 'Hand' in n and not n.endswith('4')]
-    B = Holder(body, {n: parent[n] for n in body}, rest, P); B.grips(BODIES[key].get('spot')); print(f'{key:14} handle at {B.spot[0]:.3f} along, {B.spot[1]:.3f} out, ring {B.ring:.3f}'); c = own_run(key, names, parent, rest, back, k); clips = {}
+    B = Holder(body, {n: parent[n] for n in body}, rest, P); B.grips(BODIES[key].get('spot'), BODIES[key].get('flip')); print(f'{key:14} handle at {B.spot[0]:.3f} along, {B.spot[1]:.3f} out, ring {B.ring:.3f}'); c = own_run(key, names, parent, rest, back, k); clips = {}
     for name, m in moves.build(B).items():
         cl = B.movie(m['keys'], m['seconds'], m.get('loop'), m.get('wave'), m.get('fps', 30)); cl['step'] = m.get('step', 1); clips[name] = cl
         tell(key, name, B)

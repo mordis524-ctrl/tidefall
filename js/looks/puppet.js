@@ -9,7 +9,7 @@ import { idleArms } from './idleArms.js';
 import { WEAPONS, equipWeapon, fistOf } from '../weapons.js';
 import { GRIPS, rad, fistFor, typeOf } from '../data/grips.js';
 import { createTwoHands, twoGrip } from './twoHands.js';
-import { TWO, twoHold } from '../data/twoHands.js';
+import { twoFist, twoHold } from '../data/twoHands.js';
 import { dyeMap, dyeReady, markHead, lookMaterial } from './dye.js';
 
 // Casters hold the staff upright at the side (same resting pose as the hero, js/heroModel.js pose()).
@@ -53,7 +53,7 @@ export function createPuppet(look) {
     update(dt) {
       build(); if (!mdl) return;
       const both = two?.ready; if (both) { (mdl.acts.idle || mdl.acts.run)?.setEffectiveWeight(0); two.update(dt); }
-      mdl.mixer.update(dt); if (!both) idleArms(mdl.body, 1); fist?.apply(both ? TWO.fist : fistFor(fist.w, key)); fistL?.apply(fistFor(fist.w, key));
+      mdl.mixer.update(dt); if (!both) idleArms(mdl.body, 1); fist?.apply(both ? twoFist(key) : fistFor(fist.w, key)); fistL?.apply(fistFor(fist.w, key));
       if (both) two.grab(dt); else if (look.caster && !MODELS[key].ownHold) hold(mdl.body);
     },
     dispose() { gone = true; root.parent?.remove(root); },

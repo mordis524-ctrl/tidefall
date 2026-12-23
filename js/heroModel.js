@@ -13,7 +13,7 @@ import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
 import { POSES } from './data/poses.js';
 import { createPoser } from './poser.js';
 import { createTwoHands, twoGrip } from './looks/twoHands.js';
-import { TWO, twoHold } from './data/twoHands.js';
+import { TWO, twoFist, twoHold } from './data/twoHands.js';
 import { bowString } from './looks/bowString.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
@@ -187,7 +187,7 @@ export function createHero(player) {
       if (A.idle) idleArms(mdl.body, hero.weights.idle - (A.slash?.getEffectiveWeight() || 0));   // lower Idle_4's half-raised arms
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
-      hero.fist?.apply(two ? TWO.fist : fistFor(wId, hero.key));
+      hero.fist?.apply(two ? twoFist(hero.key) : fistFor(wId, hero.key));
       const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
       if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
       if (caster && !two) pose(mdl.body, dt);

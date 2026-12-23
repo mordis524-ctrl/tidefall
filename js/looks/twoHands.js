@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { gltfLoader } from '../models.js';
 import { fistOf } from '../weapons.js';
-import { TWO, twoFile } from '../data/twoHands.js';
+import { TWO, twoFile, twoFist } from '../data/twoHands.js';
 
 const files = new Map();   // file -> Promise of { clips, hands }
 const LEGS = /(Hips|UpLeg|Leg|Foot|ToeBase|Toe_End)\.|^x_skirt/;
@@ -36,7 +36,7 @@ export function createTwoHands(body, mixer, key, hold) {
   let acts = null, hands = null, gone = false, turn = 0, since = 99, held = 1, roll = 0, rest = null, tipWas = null;
   const playing = [];   // swings, oldest first: { a, w, t, end }
   const bone = n => body.getObjectByName('mixamorig' + n), arm = bone('LeftArm'), fore = bone('LeftForeArm'), hand = bone('LeftHand'), right = bone('RightHand');
-  const curl = structuredClone(TWO.fist), fist = fistOf(body, 'Left');
+  const curl = structuredClone(TWO.fist), shape = twoFist(key), fist = fistOf(body, 'Left');
   loadTwoHands(key).then(f => {
     if (gone) return; acts = {}; hands = f.hands;
     for (const [k, n] of Object.entries(NAMES)) acts[k] = f.clips[n].map(c => { const a = mixer.clipAction(c); a.enabled = true; a.setEffectiveWeight(0); if (k !== 'idle' && k !== 'run') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.play(); return a; });
@@ -96,7 +96,7 @@ export function createTwoHands(body, mixer, key, hold) {
     grab(dt, holding = true) {
       if (!acts || !arm || !fore || !hand || !right) return;
       held = Math.max(0, Math.min(1, held + (holding ? dt : -dt) / TWO.letGo)); const k = smooth(held); if (k <= .001) return;
-      for (const f of Object.keys(curl)) curl[f] = f === 'thumbSpread' ? TWO.fist[f] * k : TWO.fist[f].map(n => n * k);
+      for (const f of Object.keys(curl)) curl[f] = f === 'thumbSpread' ? shape[f] * k : shape[f].map(n => n * k);
       fist?.apply(curl);
       right.updateWorldMatrix(true, false); hand.updateWorldMatrix(true, false);
       const m = right.getWorldScale(scale).x / handScale(right, body), R = hands.Right, L = hands.Left;   // metres in this hero's world
