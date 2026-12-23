@@ -26,7 +26,7 @@ export const bag=createBag({st,hero:()=>G.hero,recalc,toast,sfx,banner,wallet,st
 export const fresh=bag.fresh,renderInv=bag.render,showTip=bag.showTip,hideTip=bag.hideTip,settleGear=bag.settleGear;
 export function toggleInv(force){const o=force??!inv.classList.contains('open');if(o===inv.classList.contains('open')||(o&&(!G.running||st.dead)))return;
   inv.classList.toggle('open',o);G.paused=o;G.running=!o&&!!G.hero&&!st.dead;
-  if(o){G.held=false;showSheetStage();soulDot();}else{stage.hide();G.hub?.reset();}hideTip();if(o){settleGear();renderInv();inv.scrollTop=0;}}
+  if(o){G.held=false;showSheetStage();soulDot();}else{stage.hide();G.hub?.reset();}hideTip();if(!o)bag.close3d();/* 3D ITEM: freed with the Bag */if(o){settleGear();renderInv();inv.scrollTop=0;}}
 export function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,petOnly:G.hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
@@ -41,7 +41,7 @@ export function revealTreasure(){
   if(menuOpen()||$('hatch').classList.contains('on')||(!G.running&&!inv.classList.contains('open'))){revealLater=true;return;}   // BOSSCHEST: a menu or hatch screen is up; reveal once it closes
   revealLater=false;
   if(G.hero.treasure.seen&&!G.hero.overflow.length){$('treasureBtn').hidden=true;toast('Everything is already in your Bag');renderInv();return;}   // nothing left to pick up
-  toggleInv(true);stage.hide();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
+  toggleInv(true);stage.hide();bag.close3d();$('treasureBtn').hidden=true;   // the reveal plays over the dimmed world, not the Bag close-up
   const collect=()=>{const n=G.hero.overflow.length,before=new Set(st.inv);claimOverflow(G.hero,st.inv);const left=G.hero.overflow.length,got=n-left;
     for(const it of st.inv)if(!before.has(it)){fresh.add(it);if(coop.on)coop.found(it);}
     setTimeout(()=>{fresh.clear();if(inv.classList.contains('open'))renderInv();},6000);

@@ -44,7 +44,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   const slot = el('button', 'slot wSlot'); slot.type = 'button';
   if (w) {
     fitSockets(w); const c = RAR[w.rar].c;
-    slot.dataset.rarity = w.rar; slot.style.borderColor = c; slot.style.boxShadow = `inset 0 0 16px ${c}66`; slot.append(picture(w));
+    slot.dataset.rarity = w.rar; slot.style.setProperty('--glint', c); slot.style.borderColor = c; slot.style.boxShadow = `inset 0 0 16px ${c}66`; slot.append(picture(w));
     slot.setAttribute('aria-label', w.name);
     slot.onpointerenter = e => onTip?.(w, e); slot.onpointerleave = () => ctx.tip?.hide();
     slot.onclick = e => onTip?.(w, e);   // DRAG: a click only shows the weapon; it never takes it off

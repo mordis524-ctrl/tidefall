@@ -1,0 +1,66 @@
+// THE BAG'S TURNING WEAPON (Dec 22): one small see-through canvas inside the hover card. Never more than one item at a time.
+// Off switch and numbers: js/data/itemShow.js. Used by js/stones/bagUi.js:
+//   const view = createBagStage();        nothing is made until the first weapon is pointed at
+//   view.show(item, box)   box = the element in the hover card that holds it; gets the class `on3d` when the weapon is in
+//   view.hide()            the hover card closed: stops drawing (kept a while for the next weapon)
+//   view.dispose()         the Bag closed: everything is freed
+import * as THREE from 'three';
+import { ITEM_3D, BAG_SHOW as B, RARITY_GLOW } from '../data/itemShow.js';
+import { RAR } from '../data/items.js';
+import { modelFor } from '../data/gear.js';
+import { itemModel, has3d, extent } from './itemModels.js';
+import { makeStage, swayAt } from './itemStage.js';
+
+export function createBagStage() {
+  let S = null, canvas = null, raf = 0, idle = 0, box = null, wanted = null, t0 = 0, broken = false, still = false;
+  const ready = new Map();   // the last few weapons, ready to show again: key -> { m, all, spin }
+  const drop = k => { const e = ready.get(k); if (e) { S?.scene.remove(e.all); e.m.dispose(); ready.delete(k); } };
+  function dispose() {
+    cancelAnimationFrame(raf); raf = 0; clearTimeout(idle); wanted = null; box?.classList.remove('on3d'); box = null;
+    for (const k of [...ready.keys()]) drop(k);
+    S?.dispose(); S = null; canvas?.remove(); canvas = null;
+  }
+  function open() {
+    canvas = document.createElement('canvas'); canvas.className = 'item3d'; canvas.setAttribute('aria-hidden', 'true');
+    S = makeStage(canvas); if (!S) { broken = true; canvas = null; return false; }
+    const mine = canvas; canvas.addEventListener('webglcontextlost', () => { if (canvas === mine) dispose(); });
+    return true;
+  }
+  async function load(it, key) {
+    const color = RAR[it.rar]?.c || '#ffffff', stage = S, m = await itemModel(it, { rim: color, rimPower: (RARITY_GLOW[it.rar] || RARITY_GLOW.common).rim });
+    if (S !== stage || !m) { m?.dispose(); return; }
+    if (ready.has(key)) { m.dispose(); return; }
+    const all = new THREE.Group(), spin = new THREE.Group(); spin.add(m.root); all.add(spin); all.rotation.z = B.tilt; const fit = extent(m, B.tilt); all.position.set(-fit.x, -fit.y, 0); all.visible = false; S.scene.add(all);
+    ready.set(key, { m, all, spin, fit }); for (const k of ready.keys()) if (ready.size > B.keep && k !== key && k !== wanted) drop(k);
+  }
+  function tick(now) {
+    raf = 0; if (!S || !wanted || !box?.isConnected) return;
+    const e = ready.get(wanted), w = box.clientWidth, h = box.clientHeight;
+    if (e && w && h) {
+      const { renderer, scene, cam } = S, pr = Math.min(devicePixelRatio, 2);
+      if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) { renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      if (!box.classList.contains('on3d')) { box.classList.add('on3d'); t0 = now; }
+      const t = (now - t0) / 1000, tall = Math.max(e.fit.h, e.fit.w / cam.aspect) * B.room; cam.position.z = tall / 2 / Math.tan(cam.fov * Math.PI / 360) + e.m.half.r * .5;
+      e.spin.rotation.y = e.m.face + (still ? .2 : swayAt(t, B.sway, B.swayTime)); e.m.pulse(still ? 0 : t);
+      for (const x of ready.values()) x.all.visible = x === e;
+      renderer.clear(); renderer.render(scene, cam);
+      if (still) return;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  const fail = err => { console.warn('3D weapon in the Bag failed, the picture stays:', err); broken = true; dispose(); };
+  const safe = now => { try { tick(now); } catch (err) { fail(err); } };
+  return {
+    can: it => ITEM_3D.bag && !broken && !it.stone && has3d(it),
+    show(it, el) {
+      if (!this.can(it) || (!S && !open())) return;
+      clearTimeout(idle); still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const key = modelFor(it.name) + '|' + it.rar; wanted = key; box = el; el.append(canvas); cancelAnimationFrame(raf);
+      const go = () => { if (wanted === key && box === el && !raf) raf = requestAnimationFrame(safe); };
+      raf = 0; if (ready.has(key)) go(); else load(it, key).then(go).catch(fail);
+    },
+    hide() { if (!S) return; cancelAnimationFrame(raf); raf = 0; wanted = null; box = null; clearTimeout(idle); idle = setTimeout(dispose, B.idleOff * 1000); },
+    dispose,
+    get info() { return { on: !!S, drawing: !!raf, held: ready.size, ...(S ? S.renderer.info.memory : {}) }; },   // for automated checks
+  };
+}

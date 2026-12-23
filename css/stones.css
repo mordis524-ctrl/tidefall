@@ -121,3 +121,23 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 html body:not(#_):not(#__) .dropCan{outline:2px dashed #e8bd7888;outline-offset:3px;transition:outline-color .15s}
 html body:not(#_):not(#__) .dropOver{outline:2px solid #ffd98a;outline-offset:3px;box-shadow:0 0 18px #ffd98a66}
 html body:not(#_):not(#__) #bag .slot:not(.empty),html body:not(#_):not(#__) .pouch .slot.stone,html body:not(#_):not(#__) .weaponCard .wSlot:not(.empty):not(.still),html body:not(#_):not(#__) .weaponCard .socket.full{cursor:grab}
+/* BIGGER ITEMS (Dec 22): the weapon fills its slot, with a soft light in its rarity color behind it instead of a flat box.
+   To go back to the old look: delete from here to the end of the file. */
+html body #inv #bag .slot[data-rarity],html body:not(#_) .weaponCard .slot.wSlot[data-rarity]{
+ background:radial-gradient(ellipse 62% 58% at 50% 46%,color-mix(in srgb,var(--glint) 62%,#3a2a5c),color-mix(in srgb,var(--glint) 24%,#241a44) 58%,#150d2c)}
+html body #inv #bag .slot[data-rarity=common],html body:not(#_) .weaponCard .slot.wSlot[data-rarity=common]{
+ background:radial-gradient(ellipse 62% 58% at 50% 46%,#7d7a9c,#3b3560 58%,#1a1233)}
+html body #inv #bag .slot[data-rarity] .itemArt,html body:not(#_) .weaponCard .slot.wSlot[data-rarity] .itemArt{inset:-13%;width:auto;height:auto;aspect-ratio:auto;z-index:1}
+/* socket dots sit on the slot's bottom frame, off the weapon (10.3% = where the slot's edge is inside the bigger picture) */
+html body #inv #bag .slot .itemArt .pips,html body:not(#_) .weaponCard .slot.wSlot .itemArt .pips{bottom:10.3%;transform:translate(-50%,62%);
+ gap:clamp(2px,3cqw,4px);padding:clamp(2px,2.6cqw,4px) clamp(4px,5cqw,8px)}
+html body #inv #bag .slot .itemArt .pips i,html body:not(#_) .weaponCard .slot.wSlot .itemArt .pips i{width:clamp(8px,11.5cqw,13px);height:clamp(8px,11.5cqw,13px);border-width:2px}
+/* 3D ITEM (js/items3d/bagStage.js): the window at the top of a weapon's hover card. The flat picture shows until the model is in. */
+#tip .tip3d{position:relative;height:clamp(108px,calc(19vh - 26px),190px);margin:-2px -6px 10px;border-radius:12px;overflow:hidden;
+ background:radial-gradient(ellipse 58% 72% at 50% 50%,color-mix(in srgb,var(--glint) 46%,#22406a),color-mix(in srgb,var(--glint) 12%,#0c2244) 62%,#081a35)}
+#tip .tip3d .itemArt{position:absolute;inset:4px 0;width:auto;float:none;margin:0;aspect-ratio:auto;height:auto}
+#tip .tip3d .itemArt img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+#tip .tip3d .pips{display:none}
+#tip .tip3d .item3d{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+#tip .tip3d.on3d .item3d{visibility:visible}
+#tip .tip3d.on3d .itemArt{visibility:hidden}

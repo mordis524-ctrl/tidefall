@@ -10,6 +10,7 @@ import {picture} from './itemArt.js';
 import {createChest,sparks} from './chestStage.js';
 import {stonePicture,goldPicture} from './stones/stoneArt.js';
 import {stoneText} from './data/tidestones.js';
+import {createCardStage} from './items3d/cardStage.js';   // 3D CARDS: the real item floats out of the turned card (switch: js/data/itemShow.js)
 // Treasure cards: weapons, Tidestones (it.stone), eggs (it.egg) and the gold card (it.goldCard).
 const art=it=>it.stone?stonePicture(it):it.goldCard?goldPicture():picture(it);
 
@@ -57,6 +58,7 @@ export function openTreasure(h,bag,town){
     ledger.gold+' gold',ledger.sigils+' Boss Sigils'].filter(Boolean).join('  ·  ');
   let phase='closed',remaining=list.length,selected,auto=false;
   const cards=[];
+  let show=null;   // 3D CARDS: made when the cards are dealt
   function inspect(b,it){
     selected?.classList.remove('inspecting');
     selected=b;b.classList.add('inspecting');
@@ -95,10 +97,11 @@ export function openTreasure(h,bag,town){
     b.onpointermove=e=>{
       if(reduced)return;
       const box=b.getBoundingClientRect();
+      show?.lean(b,(e.clientX-box.left)/box.width-.5,(e.clientY-box.top)/box.height-.5);
       tilt.style.transform='rotateY('+((e.clientX-box.left)/box.width-.5)*12+'deg) rotateX('+
         (.5-(e.clientY-box.top)/box.height)*10+'deg)';
     };
-    b.onpointerleave=()=>{tilt.style.transform='';};
+    b.onpointerleave=()=>{tilt.style.transform='';show?.lean(b,0,0);};
     b.onpointerenter=()=>{sfx('cardTick');if(state==='up')inspect(b,it);};
     b.onfocus=()=>{if(state==='up')inspect(b,it);};
     function flip(instant=false){
@@ -107,7 +110,7 @@ export function openTreasure(h,bag,town){
       state='turning';
       if(r>=2&&!instant)b.classList.add('charging');
       later(()=>{
-        b.classList.remove('charging');b.classList.add('flipped');
+        b.classList.remove('charging');b.classList.add('flipped');show?.reveal(b,instant);
         if(!instant)sfx('turn');
         later(()=>{
           state='up';b.setAttribute('aria-label',it.name);
@@ -122,7 +125,7 @@ export function openTreasure(h,bag,town){
     }
     b.dataset.index=i;
     b.onclick=()=>flip();
-    spread.append(b);cards.push({flip,b});
+    spread.append(b);cards.push({flip,b});show?.add(b,it);
   }
   function revealAll(instant=false){
     auto=true;
@@ -144,6 +147,7 @@ export function openTreasure(h,bag,town){
       if(list.length>4)spread.classList.add('many');
       if(list.length>4&&list.length<=8)spread.classList.add('rows2');
       if(!instant)sfx('fan');
+      try{show=createCardStage(dialog,{reduced});}catch(err){console.warn('3D cards are off:',err);}
       list.forEach(card);all.hidden=false;
       balanceRows();
       if(!instant&&!reduced){
@@ -198,7 +202,7 @@ export function openTreasure(h,bag,town){
     if(e.code==='Space'&&phase!=='done'){e.preventDefault();if(!e.repeat)advance();}
   };
   const leave=fn=>{
-    timers.forEach(clearTimeout);chest.dispose();dialog.close();dialog.replaceChildren();fn();
+    timers.forEach(clearTimeout);chest.dispose();show?.dispose();show=null;dialog.close();dialog.replaceChildren();fn();
   };
   find('[data-bag]').onclick=()=>flyToBag(()=>leave(bag));
   find('[data-town]').onclick=()=>leave(town);
