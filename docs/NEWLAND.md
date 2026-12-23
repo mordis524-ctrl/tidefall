@@ -27,6 +27,10 @@ Meters, x east, z south (the camera stands south of the hero and looks north and
 
 | Part | Where | What |
 |---|---|---|
+| Should Wendell be the one who tied the knot around the moon? Light clues are already in main quest 1 (details: the lead's reply) | Kept as light clues, nothing is said out loud |
+| Is it right that this land has none of the five main villains, only the people's own mistake? | Yes |
+| Does this land come before or after the first villain? | Level 20, so just before |
+| May the ending where the moon is let go show one minute of real sunrise? | Yes |
 | The bay | z over 96 | Glowing green shallows, boats with lanterns, your own island far out |
 | Harbor Row (1) | x -60 to 60, z 70 to 96 | Quay, Wendell's boat, fish market, the Monster Guild's sunken door |
 | Awning Market (7) | z 40 to 70 | Shops, cafés, red awnings, the helpers' stalls |
@@ -73,15 +77,15 @@ Four strengths. A level shows over each one, and the land itself warns you first
 ## Status
 | # | Job | Who | State | Score | Notes |
 |---|---|---|---|---|---|
-| 1 | Research: what makes quests, guilds and lands great | helper story | building | | docs/research/15-quests-and-guilds.md |
-| 2 | Write: city quests, guild stories, eight short stories | helper story | building | | docs/design/redmoon-stories.md, then js/data/quests |
+| 1 | Research: what makes quests, guilds and lands great | helper story | done | 9 | docs/research/15-quests-and-guilds.md |
+| 2 | Write: city quests, guild stories, eight short stories | helper story | first 7 quests written, more coming | 9 to 9.5 | docs/design/redmoon-stories.md, js/data/quests/redmoon |
 | 3 | Quest engine, journal, guilds, faction bars | helper quests | building | | js/quests, `quest-test.html` |
 | 4 | Real heights, the bridge, the land in gray | helper ground | building | | js/land, `?play&zone=redmoon` |
 | 5 | City kit: houses, street, awnings, flowers | helper houses | building | | tools/atelier/redmoon |
 | 6 | City kit: palace, bell tower, gate, bridge, harbor | helper palace | building | | tools/atelier/redmoon |
 | 7 | The sky and the bay | lead | done | 9.3 | js/land/sky.js, bay.js, `redmoon-sky-test.html?bay&yaw=168&up=6&y=34&z=70` |
 | 8 | Dress the city | – | waiting | | after 4, 5, 6 |
-| 9 | People, one full quest from start to end, test voices | – | waiting | | after 2, 3, 8 |
+| 9 | People, one full quest from start to end, test voices | lead | voices for main quest 1 done (2,891 credits) | | assets/audio/voices/redmoon |
 | 10 | The first walk in (short film in the game) | – | waiting | | after 7, 8 |
 | 11 | World bosses, from beatable to run | helper giants | building | | models and clips in Blender first, fights after 4 |
 | 12 | Stone bag, more weapons, stones and words | – | waiting | | plan first, the build chat owns the Bag |
