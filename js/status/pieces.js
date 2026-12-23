@@ -10,7 +10,7 @@ import { picture } from '../fx/paintKit.js';
 import { CELL, COLS, ROWS } from '../fx/paintAtlas.js';
 
 const { sin, cos, PI, min, max } = Math, TAU = PI * 2, hump = x => sin(PI * min(1, max(0, x)));
-const FIRE = [[.95, .07, .01], [1.55, .62, .05]], GREEN = [[.03, .4, .02], [.55, 1.35, .16]], ICE = [[.03, .3, .95], [.5, 1.05, 1.45]], SNOW = [[.12, .5, 1.1], [.85, 1.2, 1.45]], GOLD = [[.85, .3, .01], [1.55, 1.02, .16]], BLOOD = [[.42, 0, .02], [1.25, .1, .14]], WARM = [[.9, .3, .02], [1.5, .8, .2]];
+const FIRE = [[.95, .07, .01], [1.55, .62, .05]], GREEN = [[.03, .4, .02], [.55, 1.35, .16]], ICE = [[.03, .3, .95], [.5, 1.05, 1.45]], SNOW = [[.1, .42, 1.05], [.75, 1.1, 1.35]], RIME = [[.02, .2, .8], [.28, .72, 1.15]], GOLD = [[.85, .3, .01], [1.55, 1.02, .16]], BLOOD = [[.42, 0, .02], [1.25, .1, .14]], WARM = [[.9, .3, .02], [1.5, .8, .2]];
 const MOST = 900, LAY = [['at', 4], ['ax', 4], ['sz', 4], ['lo', 3], ['hi', 3], ['how', 1]];
 const FLAT = 99;   // `how`: metres toward the camera (minus = behind the body), or FLAT = lying on the ground
 
@@ -47,8 +47,8 @@ const iceMesh = n => { const o = crowd(iceShape(), new T.ShaderMaterial({ transp
   vertexShader: `attribute vec3 bary;varying vec3 e,n,v,p;void main(){e=bary;p=position;mat4 M=modelViewMatrix*instanceMatrix;vec4 q=M*vec4(position,1.);n=normalize(mat3(M)*normal);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;vec4 c=projectionMatrix*(q+vec4(v*.5,0.));gl_Position.z=c.z/c.w*gl_Position.w;}`,
   fragmentShader: `varying vec3 e,n,v,p;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),1.3),l=.5+.5*dot(N,normalize(vec3(-.45,.75,.5)));
       float w=min(e.x,min(e.y,e.z)),k=1.-smoothstep(.0,.06,w),s=fract(p.x*.55+p.y*.8+.35*l),band=smoothstep(.1,.16,s)*(1.-smoothstep(.27,.33,s))+.6*smoothstep(.4,.42,s)*(1.-smoothstep(.46,.48,s));
-      float frost=smoothstep(.55,.0,p.y);vec3 c=mix(vec3(.05,.34,.85),vec3(.45,.95,1.35),l*.75+f*.5);c=mix(c,vec3(1.15,1.35,1.5),clamp(k*.9+band*.4+frost*.55,0.,1.));
-      gl_FragColor=vec4(c,clamp(.24+.34*f+.2*l*l+.62*k+.26*band+.3*frost,0.,.94));
+      float frost=smoothstep(.55,.0,p.y);vec3 c=mix(vec3(.02,.2,.72),vec3(.2,.66,1.12),l*.75+f*.4);c=mix(c,vec3(.8,1.02,1.12),clamp(k*.85+band*.45+frost*.4,0.,1.));
+      gl_FragColor=vec4(c,clamp(.2+.26*f+.14*l*l+.6*k+.2*band+.22*frost,0.,.9));
       #include <colorspace_fragment>
     }` }), n); o.renderOrder = 5; return o; };
 // A thin glass shell: clear in the middle, bright along the edge, with a window of light on its shoulder.
@@ -84,7 +84,7 @@ export function createPieces(scene) {
     },
     frost(b, s, w) {
       const hard = b.slow === undefined || b.slow >= .2, near = .6 * s, up = min(1, b.age * 5);
-      if (hard) put('frost', b.x, b.y + .05, b.z, 2.3 * w * up, 2.3 * w * up, SNOW, { a: .85, rot: b.seed, how: FLAT });
+      if (hard) put('frost', b.x, b.y + .05, b.z, 2.15 * w * up, 2.15 * w * up, RIME, { a: .72, rot: b.seed, how: FLAT });
       const c = hard ? b.few > .6 ? 7 : 4 : 2; for (let i = 0; i < c; i++) { const q = i / c * TAU + .4 + b.seed, h = (.42 + .24 * ((i * .618) % 1)) * s * up, x = sin(q) * .62 * w, z = cos(q) * .52 * w; put('ice', b.x + x, b.y + h * .4, b.z + z, h * .56, h, ICE, { rot: -x / w * .75, how: z > 0 ? near : -.4 * s }); }
       const f = hard ? b.few > .6 ? 4 : 2 : 1; for (let i = 0; i < f; i++) { const u = (t * .45 + i * .29 + b.seed) % 1, q = i * 2.1 + b.seed; put('flake', b.x + (sin(q) * .66 + .12 * sin(t * 2 + i)) * w, b.y + (2 - 1.7 * u) * s, b.z + cos(q) * .4 * w, .3 * s * min(1, hump(u) * 2), .3 * s * min(1, hump(u) * 2), SNOW, { rot: t * .8 + i, how: near }); }
       if (hard && b.head && b.few > .6) { const u = (t * .62 + b.seed) % 1, d = .32 + .55 * u; put('puff', b.head.x + sin(b.yaw) * d * s, b.head.y - .04 * s + .16 * u * s, b.head.z + cos(b.yaw) * d * s, (.22 + .4 * u) * s, (.18 + .3 * u) * s, SNOW, { a: .62 * hump(u), how: near }); }
@@ -98,9 +98,9 @@ export function createPieces(scene) {
       const near = .7 * s; for (const [i, p] of b.hands.entries()) { const k = calm ? 1 : .9 + .14 * sin(t * 8 + i); put('glow', p.x, p.y, p.z, 1 * s * k, 1 * s * k, WARM, { a: .85, glow: 1, how: near }); }
       const e = b.few > .6 ? 6 : 3; for (let i = 0; i < e; i++) { const u = (t * .7 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('star', b.x + sin(q) * .55 * w, b.y + (.1 + 1.9 * u) * s, b.z + cos(q) * .45 * w, .3 * s * hump(u), .42 * s * hump(u), GOLD, { how: near, a: 2 }); }
     },
-    drops(b, s, w) { for (let i = 0; i < (b.few > .6 ? 4 : 2); i++) { const u = (t * .9 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('drop', b.x + sin(q) * .34 * w, b.y + (1.1 - 1.05 * u * u) * s, b.z + .28 * w, .18 * s, .32 * s, BLOOD, { a: (1 - u) * 5, how: .7 * s }); } },
+    drops(b, s, w) { for (let i = 0; i < (b.few > .6 ? 4 : 2); i++) { const u = (t * .9 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('drop', b.x + sin(q) * .34 * w, b.y + (1.1 - 1.05 * u * u) * s, b.z + .28 * w, .24 * s, .42 * s, BLOOD, { a: (1 - u) * 5, how: .7 * s }); } },
     frozen(b, s, w) {
-      put('frost', b.x, b.y + .05, b.z, 2.9 * w, 2.9 * w, SNOW, { a: .95, rot: b.seed, how: FLAT });
+      put('frost', b.x, b.y + .05, b.z, 2.5 * w, 2.5 * w, RIME, { a: .8, rot: b.seed, how: FLAT });
       for (let i = 0; i < 3; i++) { const u = (t * .7 + i / 3) % 1, k = .5 * s * hump(u), q = i * 2.2 + b.seed; put('star', b.x + sin(q) * .5 * w, b.y + (.6 + .55 * i) * s, b.z + .5 * w, k, k, SNOW, { rot: u, how: 1.1 * s }); }
     },
   };

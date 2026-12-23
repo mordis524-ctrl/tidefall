@@ -21,7 +21,7 @@ function painted(m, id) {
   c.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r); sh.uniforms.stTint = K.stTint; sh.uniforms.stRim = K.stRim; sh.uniforms.stK = K.stK;
     sh.fragmentShader = 'uniform vec3 stTint,stRim;uniform vec2 stK;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
-      { float stL=dot(outgoingLight,vec3(.2126,.7152,.0722)),stE=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),1.7);
+      { float stL=dot(outgoingLight,vec3(.2126,.7152,.0722)),stE=pow(1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),2.3);
         outgoingLight=mix(outgoingLight,stTint*(stL*1.45+.05),stK.x)+stRim*stE*stK.y; }
       #include <opaque_fragment>`);
   };
