@@ -231,6 +231,13 @@ const SOUNDS = {
   wakeTide: () => { tone({ f: 196, f2: 392, dur: .9, a: .25, peak: .12 }); noise({ dur: 1, a: .3, peak: .14, type: 'lowpass', f: 400, f2: 1400, q: .5 }); [587, 784].forEach((f, i) => tone({ f, dur: .5, peak: .05, delay: .45 + i * .1 })); },
   // STRANGE: the shout for a rare event, three sizes, and a giant nobody sees
   // TIDEMARKS (js/data/tidemarks.js)
+  // SHOPS (js/smith/)
+  smithHit1: () => { tone({ f: 1240, f2: 1180, dur: .5, peak: .13 }); tone({ f: 1860, dur: .3, peak: .06 }); noise({ dur: .05, peak: .3, type: 'highpass', f: 2400 }); tone({ f: 120, f2: 70, dur: .16, peak: .22 }); },
+  smithHit2: () => { tone({ f: 1390, f2: 1330, dur: .6, peak: .17 }); tone({ f: 2090, dur: .4, peak: .08 }); noise({ dur: .06, peak: .38, type: 'highpass', f: 2400 }); tone({ f: 126, f2: 68, dur: .18, peak: .28 }); },
+  smithHit3: () => { [1560, 2340, 3120].forEach((f, i) => tone({ f, dur: 1.2 - i * .25, peak: .19 / (1 + i) })); noise({ dur: .08, peak: .5, type: 'highpass', f: 2200 }); tone({ f: 134, f2: 60, dur: .26, peak: .36 }); },
+  smithBreak: () => { noise({ dur: .22, peak: .32, type: 'bandpass', f: 1800, f2: 500 }); [880, 660, 1100, 740].forEach((f, i) => tone({ type: 'triangle', f, dur: .16, peak: .07, delay: .03 + i * .045 })); },
+  smithWake: () => { tone({ f: 98, f2: 196, dur: 1.2, peak: .2 }); [294, 440, 587, 880, 1175].forEach((f, i) => tone({ f, dur: 1.3 - i * .12, peak: .1, delay: .35 + i * .12 })); noise({ dur: 1.2, peak: .08, type: 'bandpass', f: 300, f2: 4200 }); },
+  cardDeal: () => { [0, .12, .24].forEach(d => noise({ dur: .09, peak: .16, type: 'bandpass', f: 1400, f2: 3400, delay: d })); },
   stoneSong: () => { [659, 831, 988, 1319, 1661, 1976].forEach((f, i) => tone({ f, dur: 1.5 - i * .12, peak: .12 / (1 + i * .15), delay: i * .075 })); noise({ dur: .9, peak: .05, type: 'highpass', f: 5200, delay: .3 }); },
   markNotYet: () => { tone({ f: 196, f2: 392, dur: .5, peak: .2 }); [523, 659, 784, 1047].forEach((f, i) => tone({ f, dur: .9, peak: .12, delay: .12 + i * .07 })); noise({ dur: .6, peak: .16, type: 'bandpass', f: 500, f2: 3800 }); },
   markCloseCall: () => { tone({ f: 880, f2: 1320, dur: .13, peak: .13 }); tone({ f: 1760, dur: .22, peak: .07, delay: .09 }); },

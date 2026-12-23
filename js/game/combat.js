@@ -57,7 +57,7 @@ function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.js petKi
   st.xp+=v;while(st.xp>=st.next&&st.lvl<MAX_LEVEL/* SCALING: level cap */){sfx('levelup');st.xp-=st.next;st.lvl++;G.hero.lvl=st.lvl;syncSkills(G.hero);looks.levelUp(G.hero,IS_TOWN);/* LOOKS: Class Master hints at 20 and 40 */st.next=xpToNext(st.lvl);/* SCALING: flat curve (js/data/scaling.js) */recalcStats();st.hp=st.maxHp;/* BALANCE: growth per class (js/data/classStats.js) */
   banner('Level '+st.lvl+'!');G.saveSoon=true;ringFx(player.position.x,player.position.z,.5,4,new THREE.Color(2.6,2,.6),.8);burst(player.position.x,1.2,player.position.z,new THREE.Color(2.6,2,.7),26);$('lvl').textContent='Lv '+st.lvl;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;/* SCALING: full bar at the cap */}
 // TRAVEL: town is a safe zone even if damage is called by a future system.
-export function hurtPlayer(d,src){if(st.dodge&&!st.dead)marks.onDodged();   // TIDEMARKS: Close Call
+export function hurtPlayer(d,src){if(st.dodge&&!st.dead){marks.onDodged();if(G.t-(G.run.dodgedAt||-9)>.6){G.run.dodgedAt=G.t;G.run.dodged=(G.run.dodged||0)+1;}}   // TIDEMARKS: Close Call
   if(IS_TOWN||st.invuln>0||st.gather>0||st.dead||st.dodge)return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
   const whole=d;for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(d<whole)marks.broke=true;if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)

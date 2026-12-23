@@ -61,4 +61,4 @@ export function landAbility(k,a,fp,ang){const eff=a.effect;
   if(coop.on)coop.cast(k,a,ang);   // CO-OP: the friend sees it
   if(!a.quiet)heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
-  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);marks.onCast(k,a,fp);}   // TIDEMARKS   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown
+  st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);marks.onCast(k,a,fp);if(k==='R')G.run.ultimateAt=G.t;}   // TIDEMARKS   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown

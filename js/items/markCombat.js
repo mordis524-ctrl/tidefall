@@ -3,16 +3,19 @@
 // deps = { st, rng, hero() {x,z,yaw}, targets() [{ref,x,z,boss,ordinary,full}], hit(ref,amt,from,push), again(k,a,aim,share), lure(p,sec),
 //          stagger(ref,sec), shield(id,amount,sec), shields(), helpers(amount,sec), heal(n), look(kind,p,o), num(text,p), sfx(name), free() }
 import {TIDEMARKS as M,markValue} from '../data/tidemarks.js';
-import {POWERS} from '../data/oranges.js';
+import {POWERS as BASE} from '../data/oranges.js';
+import {AWAKE} from '../data/smith.js';
 
 export function createMarkCombat(deps){
+  // an awake power (the blacksmith) hits harder and waits less
+  const awake=Object.fromEntries(Object.entries(BASE).map(([k,p])=>[k,{...p,damage:p.damage*AWAKE.damage,...(p.wait?{wait:p.wait*AWAKE.wait}:{})}]));let POWERS=BASE;
   const {st,rng=Math.random}=deps,procs={},queue=[],zones=[];
-  let on=new Map(),power=null,last=null,time=0,busy=false,strike=false,ghost=false;
+  let on=new Map(),power=null,last=null,woke=false,time=0,busy=false,strike=false,ghost=false;
   let hits=0,ring=0,same=null,sameN=0,angry=false,hunter=false,casts=0,quiet=9,strong=0,glow=0,still=0,crown=0,wind=0,fast=0,charge=0,wink=false,had=0;
   const waits={},marks=new Map(),seen=new WeakSet();
   function sync(){
-    const w=st.eq?.weapon;if(w===last)return;last=w;
-    on=new Map((w?.marks||[]).filter(m=>M[m.id]).map(m=>[m.id,markValue(m.id,m.deep)]));power=POWERS[w?.power]?w.power:null;
+    const w=st.eq?.weapon;if(w===last&&!!w?.awake===woke)return;last=w;woke=!!w?.awake;
+    on=new Map((w?.marks||[]).filter(m=>M[m.id]).map(m=>[m.id,markValue(m.id,m.deep)]));POWERS=w?.awake?awake:BASE;power=POWERS[w?.power]?w.power:null;
     for(const m of deps.test||[])if(M[m])on.set(m,M[m].v);
     marks.clear();
   }

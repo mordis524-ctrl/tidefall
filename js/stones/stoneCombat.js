@@ -21,7 +21,7 @@ import { stoneStats, wordOn } from './stoneRules.js';
 import { wordNumbers } from '../data/stonewords.js';
 
 // Named weapon powers (NAMED[...].power in js/data/items.js).
-export const POWERS = { neverSleeps: { every: 8, mul: .5 } };
+export const POWERS = { neverSleeps: { every: 8, awake: 5, mul: .5 } };
 const CHAIN_RANGE = 6.5, DOT_TICK = .5;
 
 export function createStoneCombat(deps) {
@@ -91,7 +91,7 @@ export function createStoneCombat(deps) {
     // Damage the hero is about to take -> damage after Bulwark defense, Last Watch and the Undertow shield.
     onHurt(d) {
       sync();
-      if (power === 'neverSleeps' && nsCd <= 0) { d = Math.ceil(d * POWERS.neverSleeps.mul); nsCd = POWERS.neverSleeps.every; }
+      if (power === 'neverSleeps' && nsCd <= 0) { d = Math.ceil(d * POWERS.neverSleeps.mul); nsCd = st.eq?.weapon?.awake ? POWERS.neverSleeps.awake : POWERS.neverSleeps.every; }
       d = Math.max(1, Math.round(d * (1 - S.def)));
       if (undertow.up && d >= N.bigHit * st.maxHp) { undertow.up = false; undertow.cd = N.cooldown; look.shieldPop?.(); deps.sfx?.('shatter');
         const V = verse(); if (V) { sang(); look.healWave?.(deps.origin(), V.radius); deps.heal(st.maxHp * V.heal); deps.helpers?.(st.maxHp * V.heal); for (const o of near(deps.origin(), V.radius)) deps.push?.(o.ref, 1, deps.origin(), 7); }
