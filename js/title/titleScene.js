@@ -17,7 +17,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bake } from './mergeStill.js';
+import { NEW } from '../data/newLooks.js';
+import { buildNight } from './night/nightScene.js';   // NIGHT TITLE: the new title screen (?old=nightTitle brings this file's dusk back)
+import { restShot } from './night/shot.js';
 import { KIT } from '../kit.js';
 import { toonOf, scene as gameScene } from '../core.js';
 import { makeLighthouse } from './lighthouse.js';
@@ -26,7 +29,9 @@ import { makeFallFoot, makeSpray, makeNearLayer, makeSparkTrail } from './titleD
 import { TITLE_NIGHT, NIGHT } from './titleNight.js';
 import { U, FOG, makeSky, makeSea, makeCliff, makeWaterfall, makeMist, makeClouds, makePetals, makeMotes, makeSkyLanterns, makeFlowers, makeGrass, makeSeaMist, soft } from './titleArt.js';
 
+const NIGHT_TITLE = !!NEW.nightTitle;
 let want = false, S = null;            // S = the built scene (null until the title first shows)
+if (NIGHT_TITLE) document.body.classList.add('nightTitle');   // css/titleScene.css: no panel, the logo up in the sky
 
 // Show or hide the backdrop. Building waits for the next frame (it needs the renderer).
 export function titleBackdrop(on) { want = !!on; document.body.classList.toggle('titleScene', want); }
@@ -34,11 +39,24 @@ export function titleBackdrop(on) { want = !!on; document.body.classList.toggle(
 // Called by the game loop every frame. Returns true when it drew the title (the game should skip its own frame).
 export function titleFrame(renderer, dt) {
   if (!want) return false;
-  try { if (!S) S = build(renderer); }
+  try { if (!S) S = (NIGHT_TITLE ? buildNight : build)(renderer); }
   catch (err) { console.error('Title scene failed to build', err); want = false; document.body.classList.remove('titleScene', 'titleLive'); return false; }
   S.update(dt, renderer);
   return true;
 }
+
+// NIGHT TITLE: the one way in for the opening movie. End the movie with its camera on titleRest(width / height), then:
+//   toTitle();  arriveAtTitle();          (toTitle is in js/menus.js)
+// The live title takes over standing perfectly still on that same spot, the logo and the buttons fade in after `menuDelay`
+// seconds, and the slow drift begins by itself. Call preloadTitle(renderer) while the movie plays so nothing has to load.
+export const titleRest = restShot;     // (aspect) -> { position, quaternion, fov }
+export function arriveAtTitle({ menuDelay = .6, menuFade = 1.6 } = {}) {
+  S?.setTime?.(0); S?.showAtOnce?.();
+  const b = document.body; b.style.setProperty('--menuDelay', menuDelay + 's'); b.style.setProperty('--menuFade', menuFade + 's');
+  b.classList.remove('titleArrive'); void b.offsetWidth; b.classList.add('titleArrive');
+  setTimeout(() => b.classList.remove('titleArrive'), (menuDelay + menuFade) * 1000 + 200);
+}
+export function preloadTitle(renderer) { if (!S) S = (NIGHT_TITLE ? buildNight : build)(renderer); return S.ready || Promise.resolve(); }
 
 // Free everything the backdrop made (kept while menus are open; dropped once a game starts).
 export function disposeTitleScene() {
@@ -255,28 +273,5 @@ function build(renderer) {
   return { update, dispose, scene, cam, bloom, setTime(v) { t = v; intro = 1; }, stats: () => new Promise(res => { probe = res; }) };
 }
 
-// Merge every still, single-material mesh into one mesh per (material, layout), baked in world space.
-// Runs once before the first draw, so the originals were never uploaded to the GPU.
-function bake(scene, live) {
-  scene.updateMatrixWorld(true);
-  const groups = new Map(), done = [];
-  scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || o.material.isShaderMaterial && !o.userData.ol) return;
-    for (let p = o; p; p = p.parent) if (live.has(p)) return;
-    const g = o.geometry; if (g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return;
-    const key = [o.material.uuid, Object.keys(g.attributes).sort().join(','), !!g.index, o.castShadow, o.receiveShadow, o.renderOrder].join('|');
-    if (!groups.has(key)) groups.set(key, { o, list: [] });
-    const c = g.clone().applyMatrix4(o.matrixWorld); c.groups = []; groups.get(key).list.push(c); done.push(o);
-  });
-  for (const o of done) o.removeFromParent();
-  for (const { o, list } of groups.values()) {
-    const merged = list.length > 1 ? mergeGeometries(list, false) : list[0];
-    if (!merged) continue;
-    if (list.length > 1) for (const c of list) c.dispose();
-    const m = new THREE.Mesh(merged, o.material); Object.assign(m, { castShadow: o.castShadow, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder });
-    m.raycast = () => {}; scene.add(m);
-  }
-}
-
 // For automated checks: globalThis.tfTitle.state() -> { want, built }.
-globalThis.tfTitle = { state: () => ({ want, built: !!S }), cam: () => S?.cam, bloom: () => S?.bloom, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };
+globalThis.tfTitle = { arrive: arriveAtTitle, rest: titleRest, ready: () => !!S && (!S.isReady || S.isReady()), state: () => ({ want, built: !!S }), cam: () => S?.cam, bloom: () => S?.bloom, scene: () => S?.scene, setTime: v => S?.setTime(v), stats: () => S?.stats() };
