@@ -36,6 +36,6 @@ else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAM
     else toast('No boss test panel for '+type+' yet (only the Ice Giant has one)');}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
 else {const arriving=arrivingHero(PARAMS,ZONE.id);if(arriving){playSaved(arriving);}else toTitle();}
-// SCALING: say when this visit plays above Normal
-if(G.hero&&!IS_TOWN&&!EDIT&&TIER()!=='normal'){const T=tierOf(TIER());setTimeout(()=>toast(T.name+' difficulty: enemies are tougher, +'+Math.round((T.xp-1)*100)+'% XP and gold'),2800);}
+// SCALING: say when this visit doesn't play on Normal
+if(G.hero&&!IS_TOWN&&!EDIT&&TIER()!=='normal'){const T=tierOf(TIER());setTimeout(()=>toast(T.name+(T.xp>1?' difficulty: enemies are tougher, +'+Math.round((T.xp-1)*100)+'% XP and gold':' difficulty. '+T.blurb)),2800);}
 }
