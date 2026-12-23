@@ -34,10 +34,10 @@ export const HUSH_KIT = {
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
   ],
   // Q: she draws the blade back, and then she is on the other side of you and the cut is through the whole room
-  Q: { name: 'Clean Cut', cooldown: 5, range: 13, windup: 1.05, again: .85, lengthM: 27, widthM: 2.5, damage: 76, past: 5.2, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 3, seconds: 5, slow: .32 },
+  Q: { name: 'Clean Cut', cooldown: 5, range: 13, windup: 1.05, again: .85, lengthM: 27, widthM: 2.5, damage: 80, past: 3.7, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 3, seconds: 5, slow: .32 },
     look: { warn: 'hushTelegraph', cut: 'hushCut', frost: 'hushFrost' } },
   // W: she is gone, and only the prints in the frost show where she walks. Where the two prints stop side by side, she strikes all around her
-  W: { name: 'Footsteps', cooldown: 16, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1, radiusM: 5, damage: 76 }, near: 2.9, tired: 1.5,
+  W: { name: 'Footsteps', cooldown: 16, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1, radiusM: 5, damage: 80 }, near: 2.9, tired: 1.5,
     look: { puff: 'hushPuff', warn: 'hushTelegraph', ring: 'hushReap' } },
   // E: ice feathers rise off her, hang in the air and fall in a pattern. What stands near her afterward shines: roll through it and it flies back into her mask
   E: { name: 'Falling Feathers', cooldown: 8.5, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.75, every: [.22, .18, .15], shownEvery: .09, again: { fromPhase: 2, at: 1.5, count: [0, 5, 6], first: 1.25 }, radiusM: 1.95, damage: 72, stand: 6.5, chill: { seconds: 2, slow: .35 },
@@ -54,5 +54,5 @@ export const HUSH_KIT = {
 export const HUSH_LOOK = {
   ice: { light: '#c9e2f4', mid: '#86b6e4', deep: '#4a70c4', dark: '#2a367e', ink: '#141338' },
   black: { root: '#1a1550', mid: '#3f5bd0', tip: '#cfeeff', spine: '#f2fbff' },
-  light: { core: [.74, 1.02, 1.10], glow: [.10, .52, 1.05], vein: [.12, .72, 1.05], rim: [.34, .62, 1.05] },
+  light: { core: [.62, .94, 1.08], glow: [.10, .52, 1.05], vein: [.12, .72, 1.05], rim: [.34, .62, 1.05] },
 };

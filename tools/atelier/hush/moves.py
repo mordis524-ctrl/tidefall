@@ -64,7 +64,7 @@ def cut():        # Q: low, the glaive drawn back along her hip; stillness; then
         (2.05, dict(hip=(0, -.29, .14), hipR=(40, 18, 2), spine=(38, 12, 0), head=(-56, -10, 0), RH=(.20, 1.11, .34), C=(.96, .20, .02), fan=(3,))),
         (2.6, R())], 2.6)
 
-HUSHED = dict(LH=(.0, 1.475, .265), LD=(-1, .0, .05), Lg=(0,), Le=(1, -.55, .25))      # the left hand before the mask: not a word
+HUSHED = dict(LH=(.0, 1.41, .265), LD=(-1, .0, .05), Lg=(0,), Le=(1, -.55, .25))      # the left hand before the mask: not a word
 def vanish():     # W: she puts a hand to her mask, sinks a little and is gone (the brain hides her at .62)
     return bake([(0, READY), (.34, R(hip=(.01, -.05, -.02), hipR=(-6, 0, 0), spine=(-4, 0, 0), head=(4, 10, -6), **HUSHED)), (.52, dict(hip=(.0, -.06, -.02))), (.70, dict(hip=(0, -.26, 0), hipR=(20, 14, 0), spine=(30, 20, 0), head=(-20, 10, 0), fan=(40,))), (1.2, R())], 1.2)
 
