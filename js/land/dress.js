@@ -7,7 +7,8 @@
 // Looks of the surfaces: js/land/dressPaint.js.
 import * as THREE from 'three';
 import { loadModel } from '../kit/stairwater.js';
-import { PIECES } from '../data/land/redmoonPieces.js';
+import { PIECES } from '../data/land/redmoonMade.js';
+import { MAKE, makePiece } from './made.js';
 import { solidPaint, leafPaint } from './dressPaint.js';
 
 const SLOTS = { roof: 1, cloth: 2, shutter: 3, stone: 4 }, ROW = 8;
@@ -95,8 +96,11 @@ export function createDress({ land, H, root, renderer, small = false }) {
   let spheres = {};
   async function build() {
     const list = [...land.dress, ...edges()], ids = [...new Set(list.map(p => p.id))], packs = new Map();
-    await Promise.all(ids.map(async id => { try { packs.set(id, (await loadModel(id))[0]); } catch (e) { console.warn('Could not load', id, e.message); } }));
-    const t1 = performance.now(); for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id))); performance.measure('land packing', { start: t1 });
+    const made = ids.filter(id => MAKE[id]), LOOKS = { bell_tower: 0, city_gate: 0 };   // the pieces built in code borrow the painted surfaces of these two
+    for (const id of made.length ? Object.keys(LOOKS) : []) if (!ids.includes(id)) ids.push(id);
+    await Promise.all(ids.map(async id => { if (!MAKE[id]) try { packs.set(id, (await loadModel(id))[0]); } catch (e) { console.warn('Could not load', id, e.message); } }));
+    const t1 = performance.now(); if (made.length) { const mats = {}; for (const id in LOOKS) packs.get(id)?.scene.traverse(o => { const m = o.material; if (m && /^grand_/.test((m.emissiveMap || m.map)?.name || m.map?.source?.data?.src || '') && !mats[m.name]) mats[m.name] = m; }); mats.iron = mats.trim && Object.assign(mats.trim.clone(), { name: 'iron' }); for (const id of made) packs.set(id, makePiece(id, mats)); }
+    for (const id of ids) if (packs.has(id)) packs.set(id, pack(id, packs.get(id))); performance.measure('land packing', { start: t1 });
     const t0 = performance.now(), tex = pictures(), copies = { solid: [], leaf: [] };
     const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
     for (const p of list) {

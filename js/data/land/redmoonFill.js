@@ -1,0 +1,121 @@
+// WHAT FILLS THE REDMOON COAST: rows of stalls, garden rooms, castle walls and towers, trees and rocks, and the small odd scenes.
+// Everything here asks first: a piece that would stand on a road, a stair, a story spot or another piece is left out (`left`, see check.mjs).
+import { PIECES } from './redmoonMade.js';
+import { KEEP } from './redmoonKeep.js';
+
+const roll = (a, b, n = 0) => { const s = Math.sin(a * 63.17 + b * 91.31 + n * 17.77) * 35791.379; return s - Math.floor(s); };
+const oneOf = (list, r) => list[Math.min(list.length - 1, (r * list.length) | 0)], H = Math.PI / 2;
+export const left = [];
+
+// ways that stay open: [half width, points]
+const LANES = [
+  [1.9, [[-58, 57.5], [-48, 59.6], [-20, 59.8], [20, 59.6], [58, 59.6]]], [1.4, [[-59, 50], [-20, 50.4], [20, 50.4], [59, 50]]], [1.7, [[-46, 70], [-46, 59]]], [1.7, [[45, 69], [45, 59]]], [1.6, [[-41, 56], [-41, 60]]], [1.6, [[35, 55], [35, 60]]], [1.3, [[-10, 66.6], [-46, 66.2]]], [1.3, [[8, 66.2], [45, 66]]],
+  [1.4, [[-59, 34.4], [59, 34.4]]], [1.3, [[-58, 16.6], [59, 16.6]]],
+  [1.8, [[0, -8], [-26, -11.8], [-50, -12.4], [-58, -14]]], [1.8, [[4, -5], [16, -5.6], [40, -5.4], [57, -12]]], [1.5, [[-46, 3], [-44, -11]]], [1.5, [[37, 4], [38, -6]]], [1.5, [[-6, -12], [-30, -17.6]]], [1.5, [[4, -12], [14, -18.6], [30, -19]]], [1.5, [[-52, -13], [-52, -21]]], [1.5, [[54, -10], [54, -21]]],
+  [1.9, [[-9.6, -47], [-11, -58], [-9, -70], [9, -70], [11, -58], [9.6, -47]]], [1.7, [[-11, -52], [-31, -56], [-32, -76], [-34, -97]]], [1.7, [[11, -56], [31, -57], [32, -76], [34, -97]]], [1.6, [[-46, -47], [-11, -47]]], [1.6, [[46, -47], [30, -47], [11, -46]]], [1.6, [[-20, -33], [0, -33], [20, -33]]],
+  [1.4, [[-52, -31], [-52, -44], [-57, -47]]], [1.4, [[54, -31], [50, -40], [50, -47], [58, -47]]],
+];
+const ROUND = [[0, -41, 9.4], [1, 91.6, 4.4], [2, 54, 5.4], [20.5, 116, 4]];       // circles that stay empty: the ring in Bell Court, the first lamp, the well in the market, the boat
+
+export function fill(put, L, all, blocksOf) {
+  left.length = 0;
+  const cell = 6, grid = new Map(), lines = [...L.stairs.map(s => [s.w / 2 + .25, s.pts]), ...(L.roads || []).map(r => [r.w / 2 + .2, r.pts]), ...L.bridges.map(b => [b.w / 2 + 1, [b.a, b.b]])], ways = [...lines, ...LANES];
+  const note = b => { const r = Math.hypot(b.w, b.d) / 2; for (let i = Math.floor((b.x - r - 2) / cell); i <= Math.floor((b.x + r + 2) / cell); i++) for (let j = Math.floor((b.z - r - 2) / cell); j <= Math.floor((b.z + r + 2) / cell); j++) { const k = i * 1000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push({ ...b, c: Math.cos(b.yaw || 0), n: Math.sin(b.yaw || 0) }); } };
+  for (const p of all) if (!p.ghost) blocksOf(p).forEach(note); for (const p of L.plots) for (const b of p.blocks || [{ x: p.x, z: p.z, w: p.w, d: p.d, yaw: p.yaw || 0 }]) note({ yaw: p.yaw || 0, ...b }); for (const s of L.solids) if (s.r) note({ x: s.x, z: s.z, w: s.r * 1.8, d: s.r * 1.8, yaw: 0 }); else note(s);
+  const gap = (x, z) => { let m = 9; for (const b of grid.get(Math.floor(x / cell) * 1000 + Math.floor(z / cell)) || []) { const u = x - b.x, v = z - b.z, a = Math.abs(u * b.c - v * b.n) - b.w / 2, e = Math.abs(u * b.n + v * b.c) - b.d / 2; m = Math.min(m, a > 0 && e > 0 ? Math.hypot(a, e) : Math.max(a, e)); } return m; };
+  const off = (x, z, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); m = Math.min(m, (x - a - (c - a) * t) ** 2 + (z - b - (d - b) * t) ** 2); } return Math.sqrt(m); };
+  const spots = [...KEEP, ...L.spots.map(s => s.at), ...(L.secrets || []).map(s => s.at)], wide = [...ROUND, ...L.camps.map(c => [...c.at, 8]), ...(L.bosses || []).map(b => [...b.at, b.r + 2.4]), ...(L.overlooks || []).map(o => [...o.at, o.r + .6]), [104, -118, 14]];
+  // why a spot is taken: '' = free. room = how much air it needs; loose = also refuse gaps too narrow to walk through
+  function taken(x, z, room = 0, loose = false, roads = ways, body = .95) {
+    if (spots.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < (body + room) ** 2)) return 'story'; if (wide.some(([a, b, r]) => (a - x) ** 2 + (b - z) ** 2 < (r + room) ** 2)) return 'open ground';
+    for (const [w, P] of roads) if (off(x, z, P) < w + room) return 'way'; const g = gap(x, z); return g < room + .02 || loose && g > .35 && g < 1.5 ? 'piece' : '';
+  }
+  // put it there if it fits, or up to `o.near` meters beside it. free = only real roads and stairs count, over = it may touch other pieces
+  function set(id, x, z, o = {}) {
+    if (o.ghost) return put(id, x, z, o);
+    const { near = 1.8, ...rest } = o; for (let r = 0; r <= (o.quiet || o.over ? 0 : near); r += .6) for (let i = 0; i < (r ? 8 : 1); i++) { const a = i * .785, q = tryAt(id, x + Math.sin(a) * r, z + Math.cos(a) * r, rest); if (q) return q; }
+    if (!o.quiet) left.push(`${id} ${x.toFixed(1)},${z.toFixed(1)} ${why}`); return null;
+  }
+  let why = '';
+  function tryAt(id, x, z, o) {
+    const p = { id, x, z, yaw: o.yaw || 0, s: o.s || 1 }, B = blocksOf(p);
+    for (const b of B.length ? B : [{ x, z, w: .4, d: .4, yaw: 0 }]) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw), I = Math.max(1, Math.ceil(b.w / .8)), J = Math.max(1, Math.ceil(b.d / .8)); for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) { const u = (i / I - .5) * b.w, v = (j / J - .5) * b.d, no = taken(b.x + u * c + v * n, b.z - u * n + v * c, 0, o.loose, o.free ? lines : ways, o.slim ? .62 : .95); if (no && !(o.over && no === 'piece')) { why = no; return null; } } }
+    const { loose, quiet, free, over, slim, ...rest } = o, q = put(id, +x.toFixed(2), +z.toFixed(2), rest); if (!q.ghost) B.forEach(note); return q;
+  }
+  const turned = (x, z, yaw, [u, v]) => [x + u * Math.cos(yaw) + v * Math.sin(yaw), z - u * Math.sin(yaw) + v * Math.cos(yaw)];
+
+  // ---------- castle walls around the city ----------
+  const stoneOf = { c: { stone: 'honey', cloth: 'wine', roof: 'terracotta' } };
+  const wall = (x, z0, z1, floor) => { const n = Math.max(1, Math.round(Math.abs(z1 - z0) / 12)), l = (z1 - z0) / n; for (let i = 0; i < n; i++) set('wall_long', x, z0 + l * (i + .5), { yaw: x < 0 ? -H : H, y: floor - 3.4, s: [Math.abs(l) / 12, 1, 1], free: true, over: true, ...stoneOf }); };
+  const tower = (x, z, floor, s = 1) => set('tower_round', x, z, { y: floor - 4, s, free: true, over: true, yaw: x < 0 ? .25 : -.25, ...stoneOf });
+  for (const [x, runs, towers] of [
+    [-63.3, [[88, 74, 3], [72, 62.6, 7], [49.4, 40, 7.6], [26.6, 14, 16], [14, -7.4, 19.6], [-20.6, -44, 21.6], [-44, -66, 25]], [[89.6, 3.4, .8], [73, 7, .85], [61.4, 7.4, .62], [50.6, 7.4, .62], [38.6, 13.4, .7], [27.4, 13.6, .62], [6, 19.5, .8], [-8.6, 21, .62], [-19.4, 21, .62], [-44, 24, .85], [-67, 26, 1]]],
+    [64.6, [[84, 74, 3], [72, 58, 7], [46, 40, 8], [36, 14, 15.6], [14, -7, 19.6], [-17.6, -44, 21.6], [-44, -66, 25]], [[84, 4, .8], [71.6, 7, .85], [57.4, 7.4, .62], [46.6, 7.4, .62], [37.6, 13.4, .8], [12, 18.6, .8], [-6.4, 21, .66], [-17.6, 21, .66], [-44, 24, .85], [-67, 26, 1]]],
+  ]) { for (const [z, f, s] of towers) tower(x + (x < 0 ? -.6 : .6) * s, z, f, s); for (const [a, b, f] of runs) wall(x, a, b, f); }
+  for (const s of [-1, 1]) { tower(s * 48.6, -98.6, 34, 1); tower(s * 25.4, -99.4, 33.6, .85); const g = s * 34; set('gate_arch', g, -98.8, { y: 30, s: [.92, 1, 1], free: true, over: true, ...stoneOf }); set('wall_long', s * 42.2, -98.8, { y: 28.6, s: [.62, 1, 1], free: true, over: true, ...stoneOf }); set('wall_long', s * 49, -82, { yaw: s * H, y: 28.6, s: [2.1, 1, 1], free: true, over: true, ...stoneOf }); set('wall_long', s * 55.6, -68.4, { y: 25, s: [1, 1, 1], free: true, over: true, ...stoneOf }); set('wall_long', s * 17.6, -98.8, { y: 28.6, free: true, over: true, ...stoneOf }); set('wall_long', s * 6, -98.8, { y: 28.6, free: true, over: true, ...stoneOf }); }
+  // more houses where the hill was bare
+  for (const [id, x, z, yaw, s] of [['house_low', -55.4, -38, H, 1], ['house_a', 45, -57.4, 0, 1], ['house_low', 45, -36.4, H, .95], ['house_low', 72.6, 57.6, -.3, 1.05], ['house_a', 77, 44.6, 0, .95], ['house_low', -39, -91, 0, 1], ['house_low', 40, -91.4, 0, 1]]) set(id, x, z, { yaw, s, c: undefined });
+
+  for (const [x, z, yaw, s] of [[-158, -40, .3, 1.15], [-76.6, 27, .25, .95], [163, 46, -.35, 1.1], [120, -66, -.2, 1], [-160, 74, .3, 1], [-116, -84, .25, 1.05]]) set('mill', x, z, { yaw, s, moves: true });
+  // ---------- Awning Market: rows of stalls with lanes between, awnings overhead ----------
+  const CLOTH = ['wine', 'saffron', 'bay', 'wine'], stall = (kind, x, z, i) => { const yaw = (roll(x, z) - .5) * .1, c = { cloth: CLOTH[i % 4] }; if (/fruit|fish/.test(kind)) return set('market_stall_' + kind, x, z, { yaw, c }); const q = set(kind, x, z + .1, { yaw, c: { cloth: CLOTH[(i + 1) % 4] } }); if (q) set('awning', q.x, q.z - .2, { over: true, free: true, slim: true, near: 1, yaw, c, s: [.96, 1, 1.1] }); };
+  [[-51.6, 'spices'], [-46, 'potter'], [-35, 'rugs'], [-26.6, 'spices'], [12.6, 'rugs'], [21.4, 'spices'], [29.6, 'potter'], [41, 'spices'], [47.2, 'rugs'], [53, 'potter']].forEach(([x, k], i) => stall(k, x, 54.6, i));
+  [[34.6, 'fruit'], [40.2, 'spices'], [54.8, 'rugs'], [-21.4, 'spices'], [-40.8, 'potter'], [-56, 'fish']].forEach(([x, k], i) => stall(k, x, 63, i + 1));
+  for (const [id, x, z, a] of [['parasol', -7.4, 53.4], ['tables', -5.6, 49.2], ['cart', 9.4, 52.4, .3], ['notice', -9.2, 65.4, .3], ['well', 50.4, 65.4], ['parasol', -52.6, 65.6], ['parasol', 57, 66], ['tables', 57, 54], ['banner_pole', -9.4, 51.6], ['banner_pole', 9.2, 48.6], ['banner_pole', -20.4, 65.6], ['banner_pole', 12, 67.8], ['banner_pole', 31.4, 57], ['banner_pole', -38, 57], ['brazier', -19.8, 53], ['brazier', 38.6, 57]]) set(id, x, z, { yaw: a || 0 });
+  for (let i = 0; i < 26; i++) { const x = -57 + i * 4.55 + roll(i, 1); set(oneOf(['barrels', 'crates', 'sacks', 'baskets', 'cart', 'flower_tub', 'crates', 'baskets'], roll(i, 2)), x, 68 + roll(i, 3) * .4, { yaw: (roll(i, 4) - .5) * .7, quiet: true }); }
+  for (let i = 0; i < 190; i++) set(oneOf(['baskets', 'sacks', 'crates', 'barrels', 'baskets', 'flower_tub'], roll(i, 5)), -58 + 116 * roll(i, 6), oneOf([52.4, 56.8, 64.6, 48.6, 62], roll(i, 7)) + roll(i, 8), { yaw: roll(i, 9) * 1.4 - .7, s: .9, quiet: true, loose: true });
+
+  // ---------- a garden room: low walls with a way in on every side, green corners, something in the middle ----------
+  function room(x, z, w, d, middle, { south = 'flower_wall', side = 'low_wall', corner = 'topiary', gap = 2.8 } = {}) {
+    if (middle) set(middle, x, z);
+    for (const s of [-1, 1]) { set(corner, x - w / 2, z + s * d / 2); set(corner, x + w / 2, z + s * d / 2);
+      const l = (w - gap - 1.2) / 2, m = (d - gap - 1.2) / 2; for (const e of [-1, 1]) { set(s > 0 ? south : 'lamp_wall', x + e * (gap / 2 + l / 2), z + s * d / 2, { s: [l / 4.4, 1, 1] }); set(side, x + s * w / 2, z + e * (gap / 2 + m / 2), { yaw: H * s, s: [m / 4.4, 1, 1] }); } }
+  }
+  // ---------- Bell Court ----------
+  room(-31, -38.6, 14, 10, 'statue_rope'); 
+  room(-22, -65.4, 9.4, 9, 'statue_bell'); room(22, -66, 9.4, 9, 'statue_lamp'); room(-40, -78.4, 8.6, 9, 'well'); room(40, -78.4, 8.6, 9, 'statue_bell');
+  for (const s of [-1, 1]) { for (const [x, z] of [[14.4, -51], [14, -62], [12, -73], [7.2, -30.4], [12.6, -36.4]]) set('banner_pole', s * x, z); set('brazier', s * 7.4, -75.4); set('brazier', s * 11.6, -39); set('flower_tub', s * 15, -75.2, { s: 1.2 }); set('topiary', s * 18.4, -75.4, { s: 1.15 }); set('tower_round', s * 25.6, -89, { s: 1.2, y: 30, c: { roof: 'terracotta', cloth: 'wine', stone: 'honey' } }); }
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .22, r = 11.4; set(i % 2 ? 'flower_wall' : 'lamp_wall', Math.sin(a) * r, -41 + Math.cos(a) * r, { yaw: a, s: [.82, 1, 1], quiet: true }); }
+  for (const s of [-1, 1]) for (const [id, x, z] of [['bed', 15.4, -36.8], ['bed', 38.6, -43], ['pool', 21.6, -57], ['bed', 15.6, -69.6], ['bed_round', 16, -46.6], ['bed_round', 41, -52.6], ['bed_round', 27.4, -71.6], ['bed', 26.8, -83.4], ['bed_round', 38.6, -90], ['bed', 26.6, -34], ['bed_round', 24, -43.4], ['bed_round', 42.6, -36]]) set(id, s * x, z, { near: 2.4 });
+  // ---------- the Hanging Gardens ----------
+  for (const [id, x, z] of [['bed', -8.6, .6], ['bed', 8.4, .8], ['pool', 25, -1.6], ['bed_round', 16.8, -8.8], ['bed_round', 31.6, -8.6], ['bed', -17, 1.4], ['bed_round', -31, -8.6], ['bed_round', -17.4, -8.8], ['pool', -45, -5.6], ['bed', -30, 1.6], ['bed', 43.4, 1.4], ['bed_round', 52.4, -4], ['bed', 16.4, -22.6], ['bed_round', 8.4, -21.6], ['bed_round', -8, -21.6], ['bed', -44.4, -20.4], ['bed', -47, -26.4], ['bed_round', 35.6, -20], ['bed_round', 49, -16.4], ['bed', -45.4, -37], ['bed', -45.4, -42.6], ['pool', 45, -50.6], ['bed', 46, -40.6], ['bed_round', -54, -55.6], ['bed_round', 55, -54]]) set(id, x, z, { near: 2.4 });
+
+  room(45.6, -9.8, 8, 4.6, 'statue_lamp', { gap: 2.4 }); room(-36, -2.2, 9, 5.4, 'statue_bell', { gap: 2.4 }); room(-13.6, -4, 8, 6, 'well', { gap: 2.4 }); set('statue_bell', 10.4, -9.6);
+  // ---------- small odd scenes, for whoever looks ----------
+  const scene = (x, z, list) => { for (const [id, u, v, o = {}] of list) set(id, x + u, z + v, { free: true, ...o }); };
+  scene(9.4, 80.6, [['barrels', 0, 0], ['cat', 0, -.1, { up: 1.86, ghost: true, moves: true, yaw: .4 }]]);                       // a cat on the top barrel
+  scene(-16.4, -37, [['chess', 0, 0, { yaw: .2 }]]); scene(78.6, -151, [['king', 0, 0, { ghost: true, s: .6 }]]);                 // a game with one piece missing, and where the piece went
+  scene(-84, 55.4, [['lemon_tree', 0, 0, { s: 1.5 }], ['fishing_boat', .2, -.3, { up: 3.7, yaw: .5, s: .8, ghost: true }]]);      // a boat in a tree
+  scene(108, 40, [['bathtub', 0, 0, { yaw: .4 }]]);                                                                           // somebody bathes in the gorge
+  scene(27.6, -140.6, [['tea_ghosts', 0, 0]]);                                                                                 // tea for four, laid among the stones
+  scene(24.7, 111.4, [['shoes', -1.6, 0, { yaw: -H, ghost: true }]]);                                                          // six shoes at the end of the pier
+  scene(92, -13.4, [['kite', 0, 0, { y: 15.4, s: 1.5, ghost: true }]]);                                                         // a kite caught on the aqueduct
+  scene(-163.6, -4.6, [['ladder_books', 0, 0, { yaw: .3 }], ['cat', 1.7, .5, { yaw: 2, ghost: true, moves: true }]]);              // a tower of books in the last row of vines
+  scene(-96, 57, [['scarecrow', 0, 0]]); scene(-141, 58, [['scarecrow', 0, 0, { yaw: .3 }]]);
+  scene(60.6, 116.6, [['telescope', 0, 0, { yaw: 0 }]]); scene(-153, 92.6, [['umbrella_stand', 0, 0], ['parasol', -2.6, .4]]);     // umbrellas for a beach where it never rains
+  scene(55.6, 31.4, [['instruments', 0, 0, { yaw: -.2 }], ['tables', -2.6, .6]]); scene(140, 10.6, [['snow_globe', -4.4, 0, { ghost: true, s: .8 }]]);
+  scene(-24, -178, [['bathtub', 9, 4, { yaw: 1 }]]); scene(-52, 90.4, [['chess', 0, 0]]);
+  scene(118.6, 57, [['notice', 0, 0, { yaw: -.3 }], ['shoes', 1.8, .4, { ghost: true }]]); scene(-126, -100, [['instruments', 0, 0], ['ladder_books', 2.6, -.4]]);
+
+  // ---------- quiet corners all over the city: every few steps something small ----------
+  const THINGS = {
+    court: ['flower_tub', 'flower_wall', 'topiary', 'lamp_wall', 'brazier', 'topiary', 'flower_tub', 'bush'], garden: ['flower_tub', 'bush', 'topiary', 'bush_big', 'flower_wall', 'parasol', 'tables', 'bush', 'cypress'], street: ['barrels', 'crates', 'flower_tub', 'baskets', 'topiary', 'tables', 'sacks', 'flower_wall', 'cart'], quay: ['barrels', 'crates', 'sacks', 'barrels', 'baskets', 'cart', 'brazier'],
+  };
+  const scatter = (kind, x0, z0, x1, z1, step, room = 0) => { for (let x = x0; x <= x1; x += step) for (let z = z0; z <= z1; z += step) { const a = x + (roll(x, z, 1) - .5) * step * .8, b = z + (roll(x, z, 2) - .5) * step * .8; if (room && taken(a, b, room, true)) continue; const id = oneOf(THINGS[kind], roll(x, z, 3)); set(id, a, b, { yaw: /wall|tub|topi|cyp/.test(id) ? 0 : (roll(x, z, 4) - .5) * .9, s: .92 + .2 * roll(x, z, 5), quiet: true, loose: true }); } };
+  scatter('court', -44, -95, 44, -31, 3.3); scatter('garden', -56, -34, 58, 3, 3.3); scatter('garden', -57, -65, -42, -33, 4); scatter('garden', 42, -65, 59, -33, 4); scatter('street', -57, 29, 58, 38, 3.4); scatter('street', -56, 13, 58, 20.6, 3.4); scatter('quay', -56, 78, 58, 95, 4.6);
+
+  // ---------- the big walls of the hill: buttresses, niches with a lamp, ivy, drains, cellar doors ----------
+  for (const [x0, x1, z, h, ghost] of [[-23, 23, -26.6, 21], [-45, -25, -29.4, 21], [25, 45, -29.4, 21], [-57.5, -41, -29.2, 21], [41, 59.5, -29.2, 21]]) for (let x = x0, i = 0; x <= x1; x += 3.3, i++) { const id = ['buttress', 'niche', 'buttress', 'drain', 'buttress', 'cellar_door', 'ivy'][(i + (x0 & 3)) % 7]; set(id, x, z + (id === 'ivy' ? -.6 : id === 'niche' ? -.3 : 0), { y: h, s: id === 'buttress' ? [1, h === 21 && z > -28 ? 1.35 : 1, 1] : 1, quiet: true }); }
+
+  // ---------- the country around: cypresses, bushes, rocks, hay, fences ----------
+  const wildAt = (x, z) => Math.abs(x) < 67 && z > -103;
+  for (let x = -178; x <= 180; x += 9.5) for (let z = -200; z <= 88; z += 9.5) {
+    const a = x + (roll(x, z, 21) - .5) * 8, b = z + (roll(x, z, 22) - .5) * 8; if (wildAt(a, b) || taken(a, b, 1.9)) continue; const q = roll(x, z, 23), moor = b < -62, west = a < 0, gorge = !moor && a > 66 && a < 124, s = .85 + .45 * roll(x, z, 24), yaw = roll(x, z, 25) * 6.28;
+    const id = moor ? oneOf(['rock_a', 'rock_b', 'rock_c', 'bush', 'cypress', 'cypress', 'column_fallen', 'bush_big', 'rock_a', 'cypress'], q) : gorge ? oneOf(['rock_a', 'rock_c', 'bush', 'rock_b', 'bush_big', 'column_fallen', 'rock_a'], q) : west ? oneOf(['cypress', 'cypress', 'hay', 'bush', 'fence', 'bush_big', 'cypress', 'rock_a'], q) : oneOf(['cypress', 'bush_big', 'rock_c', 'cypress', 'bush', 'hay', 'rock_a', 'fence'], q);
+    const flat = /cypress|bush|fence|hay/.test(id); if (!set(id, a, b, { yaw: flat ? (yaw - 3.14) * .12 : yaw, s, quiet: true })) continue; if (id === 'cypress') for (let i = 0, n = roll(x, z, 26) * 3 | 0; i < n; i++) set('cypress', a + 1.9 * (i + 1) * (roll(x, z, 27) > .5 ? 1 : -1), b + (roll(x, i, 28) - .5) * 1.6, { s: s * (.7 + .5 * roll(x, i, 29)), quiet: true });
+  }
+  // the gorge: stepped cliffs along both sides
+  const gx = z => 96 + 10 * Math.sin(z * .035 + .6), gw = z => 12.5 + 1.6 * Math.sin(z * .11) + 7.5 * Math.exp(-(((z - 18) / 15) ** 2));
+  for (let z = 82; z > -92; z -= 7.4) for (const s of [-1, 1]) { const w = gw(z) + 1.4, q = roll(z, s, 31); set('cliff', gx(z) + s * w, z, { yaw: s * -.55 + (q - .5) * .5, s: [.9 + .3 * q, .75 + .75 * roll(z, s, 32), 1], up: -.5, quiet: true }); }
+
+}

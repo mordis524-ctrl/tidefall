@@ -53,7 +53,7 @@ export function createLand(env) {
     return { ...b, soft, mesh: m };
   });
   const town = land.plots?.length && !dressed ? grayTown(land, H) : new THREE.Group(); root.add(town);
-  if (land.stuff !== false) root.add(mark('stuff', () => stuff(land, H, TILE, dressed ? ['rock'] : null)));
+  if (land.stuff !== false && !dressed) root.add(mark('stuff', () => stuff(land, H, TILE)));
   let sky = null, bay = null, rope = null;
   if (land.sky) { sky = mark('sky', () => createSky(renderer, land.sky)); sky.root.userData.tfSky = true; scene.add(sky.root); oldSky.visible = false; if (land.bellTop) { rope = moonRope(land.sky, sky, new THREE.Vector3(...land.bellTop)); root.add(rope.root); } }
   if (land.bay) {                                                       // the bay wants to know how far out from the beach every spot is

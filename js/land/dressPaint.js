@@ -10,7 +10,7 @@ import { seen } from './looks.js';
 const LAMPS = 8;
 export const night = {
   lamp: stairLight.lamp, lampColor: stairLight.lampColor, glow: { value: 1.35 }, leaf: stairLight.leaf, moonAt: stairLight.moon, moon: stairLight.moonColor,      // shared with single pieces (js/kit/stairwater.js)
-  low: { value: new THREE.Color('#d0508a') }, high: { value: new THREE.Color('#3b2f9a') },
+  low: { value: new THREE.Color('#9a4a9c') }, high: { value: new THREE.Color('#3b2f9a') },
   wet: stairLight.wet, lamps: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)) },
 };
 stairLight.moon.value.set(.13, .33, .936); stairLight.leaf.value.set('#dfd0ee'); stairLight.lamp.value = 1.5;
