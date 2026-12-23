@@ -42,7 +42,10 @@ const NEAR_EYE=11;   // meters from the camera
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),PQ=new THREE.Quaternion(),AX=new THREE.Vector3();
 
 // ---- poses, laid over a clip: legs bent, seat lowered ----
-function bend(b,deg){if(!b)return;b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));b.updateMatrixWorld(true);}
+// The mixer leaves a bone alone when its value hasn't changed since the last frame. Such a bone still has our bend in it, and bending it
+// again and again tears a sitting person apart. So: still exactly as we left it = start again from how it was before.
+function bend(b,deg){if(!b)return;const u=b.userData.bend??={from:new THREE.Quaternion(),to:new THREE.Quaternion(9,9,9,9)};if(b.quaternion.equals(u.to))b.quaternion.copy(u.from);u.from.copy(b.quaternion);
+  b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));u.to.copy(b.quaternion);b.updateMatrixWorld(true);}
 // b = the body, up = the thing whose height the seat is measured in, k = 0 (as it was) to 1, y = height of the seat
 function settle(b,root,n,k,y,s){
   const L=['Left','Right'].map(x=>['UpLeg','Leg','Foot'].map(z=>bone(b,x+z)));
