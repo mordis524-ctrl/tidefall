@@ -75,7 +75,7 @@ function make(src, colors) {
     if (name === 'glow') { m.emissiveMap = shared(src.emissiveMap); m.emissive.set('#ffffff'); m.emissiveIntensity = 1.0; m.color.set('#1c0c06'); }
     else m.emissive.set(0x000000);
     m.side = T.DoubleSide; m.shadowSide = T.FrontSide;
-    const wet = name === 'wet', tiled = /^grand_/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
+    const wet = name === 'wet', tiled = /^(grand|candle)_/.test(map?.name || '');   // the landmarks' pictures repeat, so the cloth patch test below must not touch them
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, { kitLamp: stairLight.lamp, kitLampColor: stairLight.lampColor, kitMoon: stairLight.moon, kitMoonColor: stairLight.moonColor, kitWet: stairLight.wet, kitLamps: stairLight.lamps, kitTime: breeze });
       sh.vertexShader = 'varying vec3 kitP; uniform float kitTime;\n' + sh.vertexShader.replace('#include <project_vertex>', `
@@ -121,7 +121,8 @@ const WET = `
     shine += vec3(.36,.30,.78) * (.10 + .9 * pow(1. - max(dot(N, V), 0.), 3.)) * .5;
     outgoingLight = outgoingLight * (1. - .3 * pud * kitWet) + kitWet * max(N.y, 0.) * film * shine + kitLampColor * diffuseColor.rgb * vColor.a; }`;
 
-const load = id => { if (!files.has(id)) files.set(id, Promise.all([loader.loadAsync(DIR + id + '.glb'), fetch(DIR + id + '.json').then(r => r.json())])); return files.get(id); };
+const at = id => id.includes('/') ? 'assets/models/blender/' + id : DIR + id;   // 'candlewhile/house_a' = another land's folder
+const load = id => { if (!files.has(id)) files.set(id, Promise.all([loader.loadAsync(at(id) + '.glb'), fetch(at(id) + '.json').then(r => r.json())])); return files.get(id); };
 export const loadModel = load;   // LAND: [gltf, info] as they come, for the batched land (js/land/dress.js)
 /** colors: { stone, roof, cloth, shutter, flower } each a palette name from the piece's JSON or a '#hex' (flower: three hexes, dark to light). */
 export async function loadPiece(id, colors = {}) {

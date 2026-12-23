@@ -77,3 +77,10 @@ SHARP=(1,4,7)
 def digit(M,k,s,w,r,mat='trim',tint=1.3,n=4):
     for st in DIG[k]:
         P=[(a*s,b*s,w) for a,b in st];P=P if k in SHARP else curve(P,2);sweep([(*M(*p),r) for p in P],mat,n,tint)
+
+def seep(P,w=.05,cell=SEA):
+    """A thread of lit water running down a wall. P = points a little in front of it, top first."""
+    P=[V(p) for p in P];n=len(P)
+    for i,(a,b) in enumerate(zip(P,P[1:])):
+        d=(b-a).normalized();o=V((-a.z,0,a.x));o=(o-d*o.dot(d)).normalized();w0,w1=w*(.35+.65*sin(pi*(i+.3)/n)),w*(.35+.65*sin(pi*(i+1.3)/n))
+        q=[a-o*w0,a+o*w0,b+o*w1,b-o*w1];add('glow',q,[cell(.3,.62),cell(.7,.62),cell(.7,.5),cell(.3,.5)]);add('glow',q[::-1],[cell(.3,.5)]*4)
