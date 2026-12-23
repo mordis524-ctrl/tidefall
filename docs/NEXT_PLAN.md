@@ -62,6 +62,12 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Glimmergut's home:** the main cave of Bellwake Vale, a short crystal cave ending in his room (Claude's pick, 9.5; waiting for a clear yes). If the cave is under 9, he stays on a test link.
 - **Wanted, from the owner's list (Dec 22, 8:49 pm):** boss entrances with a signature move or scream and his name in his own style; boss attacks that look and sound more devastating, and bosses that are really hard; ultimates that look amazing; open-world enemies already standing there, built behind the zone title; something better than trees shrinking near the hero; a graphics overhaul so everything matches the new look; an opening video; a pick-a-character screen; character voices last.
 - **Research chat:** docs/DEEP_DIVE.md (ten topics, writes only in docs/research/). Topics 1 to 4 help tonight's build.
+- **Decided: one boss door for the whole game, and one of them is alive.** Every major boss room has the same door, and its look is Vesperlock when he is shut. Small touches from the zone (frost, soot, seaweed) are fine, the shape never changes.
+  - The door opening and the boss's entrance are ONE connected scene: hands on the door, it swings open, straight into the boss doing his one act, then his name. The boss room loads behind the door.
+  - Claude's timing: about 2 s of door plus 4.5 s of boss the first time. After that about 1 s plus 1.5 s. Any key skips. Entrances for the three dungeon bosses: docs/research/02-bosses.md.
+  - The door scene always starts the same way, so players stop thinking about it. At Vesperlock's door it starts the same, then the keyhole opens like an eye.
+  - Vesperlock is met much later, when players are strong. After he is beaten his door still stands, and something worse is behind it: he wasn't locked out, he was holding it in. Who that is gets decided with the story.
+  - Claude's suggestion: the three pairs of small brass footprints in docs/ideas/hidden-boss.md stay as the only clue that his door is different.
 - **Idea, not decided:** the Class Master shows the next forms as dark silhouettes until the player reaches that level (Claude: 8.5).
 - **Voices:** the owner asked if most of the game could be voiced. It can. Nothing is decided, and final recording still comes near the end. NPCs can't say the hero's name out loud, because players make up their own.
 - **Decided:** the job is massive on purpose and everything on the list goes in. It can run through the night and all of Dec 23. The owner has plenty of usage (jobs ran for hours on Opus 5.6 high without getting close to the limit), so don't cut or shrink jobs to save it. He checks his phone often and can answer questions or approve things: ask in the chat, keep building something else while waiting.
@@ -82,7 +88,7 @@ A place people come to with friends to explore, build strong characters, fight w
 | Super rare random events | 9.5 | Wave 2, open world |
 | A tower to climb, every floor a different test (our own floors and story) | 9.5 | After the story chat |
 | Bosses in random places that not everybody finds | 9.5 | Wave 2 and on |
-| All boss doors look the same, and one of them is a boss. Beat him and the door is still there, with something worse behind it | 10 | Fits Vesperlock, wave 2, waiting for a yes |
+| All boss doors look the same, and one of them is a boss. Beat him and the door is still there, with something worse behind it | 10 | Decided: it is Vesperlock, wave 2 |
 | Merging, souls and stonewords as a very big thing | 9.5 | After research topic 5 |
 | Weapons whose effects you can really see | 9.5 | Wave 2, with the ultimates |
 | Builds that can get overpowered, earned slowly | 9 | With the item rework |
