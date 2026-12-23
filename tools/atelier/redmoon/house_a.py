@@ -26,21 +26,21 @@ for i in range(9):
 g.hole(.7,1.54,.1,.92);g.blocks(cell=(.26,.24),v=.76,deep=.06,tall=(1,2),wide=(1,3));lamps(g.at(*c,.5),1.6,.7)
 # floor beam and painted tiles
 bar((-W-.12,F1-.03,S-.04),(W+.12,F1-.04,S-.04),.24,.3,v=.46)
-for i in range(6):bar((-W+.2+i*(2*W-.4)/5,F1-.2,D-.1),(-W+.2+i*(2*W-.4)/5,F1-.2,S+.12),.16,.18,v=.42)
+for i in range(4):bar((-W+.2+i*(2*W-.4)/3,F1-.2,D-.1),(-W+.2+i*(2*W-.4)/3,F1-.2,S+.12),.16,.18,v=.42)
 u.tiles(-.1,2*W+.1,-.2,size=.32,d=.12)
 # sides and back
 for t,o in((90,(W,0,D)),(270,(-W,0,-D))):
     a=Wall(o,2*D,F1,t);a.back()
     if t==90:
         a.arch(2.4,.95,.85,1.15,ring=.2,n=4,key=False,jamb=1,plain=True,sill=True);a.glass(2.4,.95,.85,1.15,r=2);a.shutters(2.4,.98,.85,.9)
-    a.blocks(cell=(.5,.42),cut=False,wide=(1,3),tall=(1,2))
+    a.blocks(cell=(.6,.5),cut=False,wide=(1,3),tall=(1,2))
 for t,o in((90,(W,F1,S)),(270,(-W,F1,-D))):
     dep=S+D;zz=(lambda x:S-x) if t==90 else (lambda x:-D+x)
     a=Wall(o,dep,4.0,t,top=lambda x:main(zz(x))-F1-.12);a.back(v=.88)
     k=1.9 if t==90 else dep-1.9
     a.arch(k,.7,.8,1.2,ring=.2,n=4,key=False,jamb=1,plain=True,sill=True);a.glass(k,.7,.8,1.2,r=2);a.shutters(k,.72,.8,.94)
     a.blocks(cell=(.5,.44),v=.72,deep=.06,cut=False,wide=(1,3),tall=(1,2))
-n=Wall((W,0,-D),2*W,F2,180);n.back();n.blocks(cell=(.8,.7),cut=False,wide=(1,2),tall=(1,1))
+n=Wall((W,0,-D),2*W,F2,180);n.back();n.blocks(cell=(1,.9),cut=False,wide=(1,2),tall=(1,1),keep=lambda u,v:.3)
 # corner stones
 for x,t,o,w in((0,0,(-W,0,D),2*W),(1,0,(-W,0,D),2*W)):s.corner(x*2*W,h=F1-.18,size=.36)
 u.corner(0,h=F2-F1-.1,v=.76,size=.3);u.corner(2*W,h=F2-F1-.1,v=.76,size=.3)
@@ -48,7 +48,7 @@ u.corner(0,h=F2-F1-.1,v=.76,size=.3);u.corner(2*W,h=F2-F1-.1,v=.76,size=.3)
 sl=sqrt(1+PITCH**2);upS=(0,PITCH/sl,-1/sl);upN=(0,PITCH/sl,1/sl);RZ=.15;RY=main(RZ)
 hide=lambda p:abs(p.x-GX)<GW and p.y<gab(p.x)-.02
 roof((-3.0,EY,EZ),(1,0,0),upS,6.0,(EZ-RZ)*sl,skip=hide)
-roof((3.0,EY+.3,-D-.42),(-1,0,0),upN,6.0,(RZ+D-.02)*sl,lip=False,broken=.03,seg=3,tw=.6,tl=.7)
+roof((3.0,EY+.3,-D-.42),(-1,0,0),upN,6.0,(RZ+D-.02)*sl,lip=False,broken=.03,seg=2,tw=.7,tl=.8)
 ridge((-3.05,RY+.02,RZ),(3.05,RY+.02,RZ),r=.23,step=.5)
 gl=sqrt(1+.86**2);under=lambda p:p.y<main(p.z)-.02
 GL=GW*gl;GZ=2.86;GB=1.0

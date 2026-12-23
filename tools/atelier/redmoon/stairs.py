@@ -11,8 +11,8 @@ def run(name,width,sd,n=6,rise=1.5,length=6.0,tiles=True,dip=.09):
         # the worn edge stones: long, thick, rounded, lighter where feet have passed
         x=-H;k=0
         while x<H-1e-4:
-            q=x+rng.uniform(.9,1.7);q=H if H-q<.8 else q;g=.014;m=(x+q)/2
-            worn=.13*max(0,1-(m/(H*.75))**2);vv=.70+worn+rng.choice([-.1,-.04,0,.05,.09]);w=np.array(rng.choice([(1,1,1),(1,.94,.88),(.95,.93,1),(1,.98,.9)]))
+            q=x+rng.uniform(.6,1.35);q=H if H-q<.6 else q;g=.014;m=(x+q)/2
+            worn=.13*max(0,1-(m/(H*.75))**2);vv=.78+worn+rng.choice([-.16,-.07,0,.05,.09]);w=np.array(rng.choice([(1,1,.97),(1,.96,.9),(.96,.95,1),(1,.98,.92),(1,.93,.9)]))*1.12
             cuts=[x+g]+[x+(q-x)*c for c in(.33,.67)]+[q-g];zf=z1+.035+J(.015);zb=z1-.34+J(.02)
             pr=lambda X,j:[(X,surf(X,z1)-.17,zf-.03),(X,surf(X,z1)-.035,zf),(X,surf(X,z1)+.012+J(.004),zf-.05),(X,surf(X,zb)+.016,zb+.03),(X,surf(X,zb)-.03,zb)]
             rows=[pr(X,j) for j,X in enumerate(cuts)];sh=[-.62,-.22,.30,.06,-.2]
@@ -33,7 +33,7 @@ def run(name,width,sd,n=6,rise=1.5,length=6.0,tiles=True,dip=.09):
                     add([(u,surf(u,w)+.012,w) for u,w in p],'paint',tint('glaze',.8+J(.1)),uv=[(cx+3,cy+Hh/2-3),(cx+W/4-3,cy+Hh/2-3),(cx+W/4-3,cy+3),(cx+3,cy+3)])
         # dark bed, a bit of green in the joints, drifted petals
         for a in range(4):
-            u0,u1=-H+width*a/4,-H+width*(a+1)/4;add([(u0,surf(u0,z1)-.05,z1),(u1,surf(u1,z1)-.05,z1),(u1,surf(u1,z0)-.05,z0),(u0,surf(u0,z0)-.05,z0)],'paint',tint('soil',.2),reg='plain')
+            u0,u1=-H+width*a/4,-H+width*(a+1)/4;add([(u0,surf(u0,z1)-.05,z1),(u1,surf(u1,z1)-.05,z1),(u1,surf(u1,z0)-.05,z0),(u0,surf(u0,z0)-.05,z0)],'paint',tint('soil',.2),reg='plain');add([(u0,surf(u0,z1)-.22,z1-.04),(u1,surf(u1,z1)-.22,z1-.04),(u1,surf(u1,z1)-.03,z1-.04),(u0,surf(u0,z1)-.03,z1-.04)],'paint',tint('soil',.12),reg='plain')
         for s in(-1,1):
             if rng.random()<.6:card((s*(H-.12-rng.random()*.3),surf(s*H,z1)+.05,z1-.2-rng.random()*.6),rng.uniform(.3,.42),'leaf',.45+J(.1),spread=.4)
         if rng.random()<.8:
