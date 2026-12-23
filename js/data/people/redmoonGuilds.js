@@ -28,7 +28,7 @@ export const GUILDFOLK=[
       {id:'abel.him',once:true,weight:2,when:pick('redmoon.baker','him'),text:'I can’t tell you where I go on Sundays. I don’t actually know. They make me shut my eyes. Six very nice people. And there’s a seventh one they keep telling me about.'},
       {id:'abel.chalk',once:true,weight:2,when:pick('redmoon.baker','chalk'),text:'I’ve lost a ladle! I’ve no idea where it is! It could be ANYWHERE! Would you like a roll? The lady next door’s coming over later.'},
       {id:'abel.a',text:'Good evening! …Oh, don’t go. Do you want to see the spoons?'}]},
-  {id:'oddy',name:'Mrs. Oddy',job:'Never here',at:by(AT.backRoom,1.6,.8),face:-.4,when:{member:'thieves'},look:{model:'heroF',hair:'#8f8378',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.04},
+  {id:'oddy',name:'Mrs. Oddy',job:'Never here',at:by(AT.backRoom,1.6,.8),face:-.4,when:{any:[{member:'thieves'},{quest:['redmoon.sameMan','done']}]},look:{model:'heroF',hair:'#8f8378',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.04},
     voice:{pitch:216,sway:.16,pace:7.8,size:.96,breath:.3,buzz:'soft',bounce:.06},lines:[
       {id:'oddy.tell',once:true,weight:2,when:pick('redmoon.seventh','tell'),text:'I did the locks man’s boots last night. I signed it. ODDY. It felt very forward. He’s left me a pear.'},
       {id:'oddy.abel',once:true,weight:2,when:pick('redmoon.seventh','abel'),text:'He’s much louder than I remembered. But it’s him. I’d know those hands anywhere.'},

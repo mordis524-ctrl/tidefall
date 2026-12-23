@@ -271,7 +271,8 @@ Read the line out loud with the habit in it. If you can swap two people's lines 
 3. **An ending that names its guild.** "Seventeen" belongs to Good as New in the data. Who ends up with the Kindly Dark has one finished quest too few in the count. `guild:'dark'` on that ending would solve it.
 4. `trace` on every quest says what changes in the world. Text only, for whoever dresses the city.
 5. `js/data/quests/redmoon/places.js` holds every spot. All of them were tested against helper ground's map: everyone stands on free ground.
-6. **Bodies that don't exist yet** (`look.body`): `brassMan` (Seventeen), `giantAtWindow` (Tobb: only an eye and a hand are ever needed), `shepherdOfNoSheep` (helper giants). Doris wants a cardigan, Agnes very small glasses.
+6. **More bodies for the third batch:** `oldRook` (a bird under a roof), `grub` (large, lumpy, straw hat), `rumor` (gray, soft, thirty mouths, shrinks to a cat). Places: a house on its side in the riverbed, a table forty feet long at step sixty-one, a rope that visibly loses one strand.
+   **Bodies from before** (`look.body`): `brassMan` (Seventeen), `giantAtWindow` (Tobb: only an eye and a hand are ever needed), `shepherdOfNoSheep` (helper giants). Doris wants a cardigan, Agnes very small glasses.
 7. **Props that carry a story:** the red rope along the Steps and up to the moon. The lamp boats on the bay, *all pointing out to sea*. The brass line at step sixty-one. The carving (forty-one men, the last one with his back to us, one name scratched out and cut in again). The old well beside the bell tower with its lid. A red door under water. Six sheep in blankets and straw hats, and one hill that chews. Two windows across an alley, one with a dead geranium. A chalk drawing with one arrow. A red line of wool around the moon, under the rope, if anyone ever makes a picture of her up close.
 8. The painted sun on the ceiling of the Count House can only be seen from the floor. It's the one time the camera may look up.
 
@@ -308,5 +309,14 @@ Harsh on purpose. 9 means "I'd tell a friend about it".
 | Refunds | 9 | If you only do this one, the Bellwarden means less |
 | Wind | 9.5 | Its far end is a long walk past enemies |
 | Small for His Age | 9 | An eye in a window has to be built |
-| Main 5 to 8 (outline) | 9 | Quest 6 needs everybody in one place |
-| Later guild quests (outline) | 9 | The new middle quests of the Count and the Menders were the weak ones and are now among the best. Local 13 number 2 is the plainest left |
+| 5 Hold Until Morning | 9.5 | The sideways house is only told until somebody builds it |
+| 6 Supper at the Brass Line | 9.5 | Needs the long table and at least ten people sitting at it |
+| 7 Say When | 9.5 | Everything hangs on the sky, the bay and the crowd changing for real. Without that it's a 7 |
+| 8 The Way Down | 9 | Somebody who did only the main story gets a shorter walk |
+| The Best Loser, Thursday | 9 | Both need bodies that fall down well |
+| Same Man, Again; The Seventh Hook | 9.5 | "Hook" needs a small room with seven of everything |
+| Copied from the Board | 9 | The joke is one letter on a beam: it has to be readable |
+| Night Off, Everybody Out | 9 | The strike is the lighter of the two |
+| Goodbye, Then; A Rumor of Some Size | 9 | The rumor needs a body, and its voice has to be fun, not loud |
+| The Friday Plate, One Letter | 9.5 | None that I can see. Two people, one table |
+| Guild quests 4 and 5 (outline) | 9 | "Lull's Drawer" and "The Week" are the thinnest |
