@@ -45,8 +45,8 @@ Small hooks in old files: world, main, travel, elites (`quiet`), coop/lobby, dat
 7. Nothing changed without `&map`: three old runs, two seeds each, against main: same rooms and floors, same draw calls, same pictures (the one difference was a sword that was still loading). tools/check-runs.mjs is fine.
 
 **Next, in this order**
-1. tools/coop/rules.mjs and looks.mjs.
-2. Mage and Ranger bots, two more seeds, `&visit=2`, an old save, WASD. Walk bot again: the Lock's floor and its way to the table changed.
+1. tools/coop/rules.mjs and looks.mjs (waiting in the queue).
+2. An old save and WASD (the save half passed). Bots are done: walk (494 legs, one gives up in the nook beside the low stones on the east side of the courtyard, which is open to the west, so nobody can be stuck there), Mage 5:21 and Ranger 4:39 without a death, Warrior 7:07 with two, later visit 4:08.
 3. What a helper needs to know for Ember Depths and Ice Caverns.
 
 ## Decisions
