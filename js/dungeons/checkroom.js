@@ -37,7 +37,8 @@ export function createCheckroom({ env, rooms, hands, on = () => true }) {
     const plan = PLAN.get(cur); if (!plan.walls) return; const shape = room.shape; shape.fixed ||= [...shape.blocks]; const list = [...shape.fixed];
     for (const w of plan.walls) { const o = node('wall_' + w.id), open = line.open(w.id) || run.wide, half = plan.size[0] / 2; w.k = (w.k ?? 0) + Math.max(-dt / .5, Math.min(dt / .8, (open ? 1 : 0) - (w.k ?? 0)));
       const plug = o?.getObjectByName('plug'); if (plug) plug.visible = w.k < .5; else if (o) o.position.x = Math.sign(w.gap) * -2.6 * w.k;
-      if (run.wide) { if (o) o.position.y = -3 * w.k; continue; } const a = -half, b = w.gap - 1.3, c = w.gap + 1.3; if (w.k < .5) list.push([0, w.z, half * 2, .8]); else { if (b > a) list.push([(a + b) / 2, w.z, b - a, .8]); if (half > c) list.push([(c + half) / 2, w.z, half - c, .8]); } }
+      const ends = node('ends_' + w.id); w.s = Math.max(0, Math.min(1, (w.s ?? 0) + (run.wide ? dt / 1.1 : -1))); for (const q of [o, ends]) if (q) q.position.y = -3.6 * w.s * w.s;      // the whole lot goes down through the floor for the Head Porter
+      if (run.wide) continue; const a = -half, b = w.gap - 1.3, c = w.gap + 1.3; if (w.k < .5) list.push([0, w.z, half * 2, .8]); else { if (b > a) list.push([(a + b) / 2, w.z, b - a, .8]); if (half > c) list.push([(c + half) / 2, w.z, half - c, .8]); } }
     shape.blocks = list;
   }
   function changed(list) {

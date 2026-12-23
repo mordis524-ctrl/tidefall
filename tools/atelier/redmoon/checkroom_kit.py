@@ -33,6 +33,13 @@ def tag(p,s=1,l=.16,mark=True):
     add([P(-w,h),P(w,h),P(w,.03*s),P(w*.45,0),P(-w*.45,0),P(-w,.03*s)],'sway',[col*.9]*2+[col]*4,reg='plain',sw=W(h,h,.03,0,0,.03),ao=.3)
     if mark:
         for i in range(rng.choice([1,2,2,3])):a=-w*.62+i*w*.5;add([P(a,h*.78,.004),P(a+w*.28,h*.78,.004),P(a+w*.34,h*.36,.004),P(a+w*.08,h*.36,.004)],'sway',tint('deep',.2),reg='plain',sw=W(h*.78,h*.78,h*.36,h*.36),ao=.3)
+# Things on the boards are small on the screen: they're built with fewer sides (FINE[0] < 1) than the ones on top of a shelf.
+FINE=[1.0];_ball,_tube,_turn=ball,tube,turn
+def ball(at,r,mat='paint',pal='brass',v=.6,n=8,m=5,**k):q=FINE[0];_ball(at,r,mat,pal,v,max(4,round(n*q)),max(2 if q<1 and n<8 else 3,round(m*q)) if m>2 else m,**k)
+def tube(path,r,mat='paint',pal='iron',v=.5,n=5,**k):
+    if FINE[0]<1:n=3;path=path[::2]+([path[-1]] if len(path)%2==0 else []) if len(path)>7 else path
+    _tube(path,r,mat,pal,v,n,**k)
+def turn(prof,mat='paint',pal='brass',n=10,**k):_turn(prof,mat,pal,max(5,round(n*FINE[0])),**k)
 # ---------------------------------------------------------------- luggage
 def case(w=.7,h=.45,d=.22,pal='wood',v=.5,straps=True,label=True,back=False):
     rock((0,0,0),(w,h,d),'paint',pal,v,.03,reg='plain',jit=.004,sides='nsew' if back else 'sew');zf=d/2+.006;m='brass' if pal!='brass' else 'wood'
@@ -154,19 +161,21 @@ ITEMS={'case':(.72,.55,lambda:case(.7,rng.uniform(.4,.48),.24,*pick(LEATHER),str
  'globe':(.42,.54,globe),'mantel':(.46,.4,mantel),'boots':(.4,.4,boots),'horn':(.55,.72,horn),'painting':(.76,.62,painting),'jar':(.34,.44,shine_jar),'bear':(.36,.45,bear),'boat':(.6,.62,boat),'carpet':(1.25,.28,carpet),'drum':(.46,.3,drum),'plant':(.44,.55,plant),'wheel':(.74,.72,wheel),
  'tophat':(.4,.4,tophat),'helmet':(.46,.42,helmet),'dummy':(.42,1.05,dummy),'accordion':(.56,.38,accordion),'goose':(.4,.54,goose),'ladder':(.5,1.55,ladder),'cradle':(.84,.5,cradle),'urn':(.38,.46,urn),'shoes':(.4,.16,shoes_box)}
 COMMON=['case']*7+['smallcase']*5+['stack']*4+['stack2']*3+['trunk']*2+['parcel']*3+['hatbox']*3+['books']*3+['shoes']*2+['boots','jar','urn']
-RARE=[k for k in ITEMS if k not in COMMON]
-def filler(x0,x1,y,z,hmax,rare=.45,tags=.6,seen=None,must=(),depth=.5):
+RARE=[k for k in ITEMS if k not in COMMON];ONCE=('dress','cello','sled','cradle','bear','goose','helmet','horn')   # at most once on a shelf
+def filler(x0,x1,y,z,hmax,rare=.45,tags=.6,seen=None,must=(),depth=.5,fine=.62):
     """A row of things between x0 and x1 on a board at height y, facing +z. Never the same rare thing twice in a row (seen remembers)."""
     x=x0+rng.random()*.12;seen=seen if seen is not None else [];must=list(must)
     while x<x1-.3:
         ok=lambda k:ITEMS[k][1]<=hmax and x+ITEMS[k][0]<=x1+.02
         if must and ok(must[0]):k=must.pop(0)
         else:
-            l=[k for k in RARE if ok(k) and k not in seen[-9:]];c=[k for k in COMMON if ok(k)]
+            l=[k for k in RARE if ok(k) and k not in seen[-9:] and not(k in ONCE and k in seen[-40:])];c=[k for k in COMMON if ok(k)]
             if not c and not l:break
             k=pick(l) if l and (rng.random()<rare or not c) else pick(c)
         w,h,f=ITEMS[k];seen.append(k)
+        FINE[0]=fine
         with place((x+w/2,y,z+J(.03)),turn=J(.12)):f()
+        FINE[0]=1.0
         if rng.random()<tags:tag((x+w*rng.uniform(.3,.7),y+min(h,hmax)*.72,z+depth*.5+.03),1.25)
         x+=w+rng.uniform(.02,.12)
 # ---------------------------------------------------------------- suitcases with a little life in them
@@ -210,8 +219,8 @@ def life(kind,s=1.0):
     if kind=='stage':
         f,L=lined(w,d,h,pal,v,'plum',.3);[bar((-.45,f+.02,-.2+.09*i),(.45,f+.02,-.2+.09*i),.085,.03,v=.6+J(.05)) for i in range(5)]
         for sd in(-1,1):
-            for i in range(4):x=sd*(.46-.055*i);p,q=L(x,0),L(x,.95);tube([(p[0],f+.05,p[2]+.05),(q[0]+sd*.01,q[1],q[2]+.04)],.034,pal='leaf',v=.36+.08*(i%2),n=5,reg='cloth')
-        for i in range(7):p=L(-.36+.12*i,.93);ball((p[0],p[1],p[2]+.05),(.065,.06,.02),pal='leaf',v=.5,n=6,m=3)
+            for i in range(4):x=sd*(.46-.055*i);p,q=L(x,0),L(x,.95);tube([(p[0],f+.05,p[2]+.05),(q[0]+sd*.01,q[1],q[2]+.04)],.036,pal='leaf',v=.36+.08*(i%2),n=4,reg='cloth',caps=False)
+        for i in range(7):p=L(-.36+.12*i,.93);ball((p[0],p[1],p[2]+.05),(.065,.06,.02),pal='leaf',v=.5,n=5,m=2)
         with place((.02,f+.04,-.02),scale=.8):turn([(0,.08,.5),(.14,.04,.7),(.2,.03,.7)],pal='brass',n=8);ball((0,.245,0),.04,pal='cream',v=.86,n=7,m=4);turn([(.27,.05,.6),(.28,.05,.7),(.281,.03,.6),(.33,.026,.7)],pal='iron',n=7);tube([(.03,.17,.02),(.13,.24,.05)],.012,pal='brass',v=.7,n=4);tube([(-.03,.17,.02),(-.12,.22,.06)],.012,pal='brass',v=.7,n=4)
         [dot((-.36+.18*i,f+.05,.25),.022,n=5,m=3) for i in range(5)];lamps((0,.35,.25),.9,1.2)
     if kind=='stairs':
@@ -220,7 +229,7 @@ def life(kind,s=1.0):
         [add([(sd*.42,h*.8,.26),(sd*.46,h*.8,.3),(sd*.46,h*.8,-.3),(-sd*.0,h*.8,-.3),(0,h*.8,-.19)][::sd],'paint',tint('wood',.3),reg='wood') for sd in(1,-1)];add([(-.46,h*.8,.3),(.46,h*.8,.3),(.42,h*.8,.26),(-.42,h*.8,.26)],'paint',tint('wood',.34),reg='wood');add([(-.03,h*.79,-.17),(.03,h*.79,-.17),(.03,h*.79,-.24),(-.03,h*.79,-.24)],'glow',(1,1,1),uv=[px('round',*q,GLOW) for q in((.2,.8),(.8,.8),(.8,.2),(.2,.2))],ao=0);lamps((0,h+.1,-.15),.7,.9)
     if kind=='snow':
         f,L=lined(w,d,h,pal,v,'sea',.72)
-        for x,z,r in((-.25,-.1,.26),(.2,-.16,.3),(.0,.12,.3)):ball((x,f,z),(r,r*.42,r*.7),pal='tint',v=.86,n=10,m=5)
+        for x,z,r in((-.25,-.1,.26),(.2,-.16,.3),(.0,.12,.3)):_turn([(0,r,.7),(r*.24,r*.82,.86),(r*.42,r*.35,.96)],pal='tint',n=9,at=(x,f,z),squash=.7)
         for x,z in((-.33,.02),(.3,-.02),(.38,.12)):turn([(0,.06,.36),(.1,.035,.5),(.101,.05,.4),(.2,.004,.9)],pal='leaf',n=6,at=(x,f+.06,z))
         with place((-.02,f+.12,.12),turn=.4,scale=.3,tilt=(0,.15)):sled()
         [ball((*L(x,y)[:2],L(x,y)[2]),.012,pal='tint',v=1,n=4,m=2) for x,y in((-.3,.7),(-.1,.5),(.1,.8),(.3,.6),(.0,.3),(.38,.25))]
@@ -247,8 +256,8 @@ def shelf(L,h=2.2,levels=3,D=.55,rare=.45,top=True,seen=None,lives=(),back=True,
     for j,y in enumerate(hs):
         m=max(1,round(L/3.2))
         for i in range(m):a,b=-L/2+L*i/m+.004,-L/2+L*(i+1)/m-.004;bar((a,y-.03,0),(b,y-.03,0),D+.06,.07,v=v+.12+J(.05) if j<levels else v+.2,pal='oak',upv=(0,1,0))
-        if j<levels:filler(-L/2+.08,L/2-.08,y+.006,0,hs[j+1]-y-.1,rare,.5,seen,must=must[j::levels],depth=D)
-        for _ in range(int(L*.7)):tag((J(L/2-.2),y-.05,D/2+.05),1.2,l=rng.uniform(.06,.14))
+        if j<levels:filler(-L/2+.08,L/2-.08,y+.006,0,hs[j+1]-y-.1,rare*(.62 if j<levels-1 else .8),.4,seen,must=must[j::levels],depth=D)
+        for _ in range(int(L*.4)):tag((J(L/2-.2),y-.05,D/2+.05),1.2,l=rng.uniform(.06,.14))
     if top:
         x=-L/2+.6
         for q in lives:
@@ -258,7 +267,7 @@ def shelf(L,h=2.2,levels=3,D=.55,rare=.45,top=True,seen=None,lives=(),back=True,
             x+=L/max(1,len(lives))
         spans=[(-L/2+.05,L/2-.05)] if not lives else [(-L/2+.6+L/len(lives)*i+.85,min(L/2-.05,-L/2+.6+L/len(lives)*(i+1)-.6)) for i in range(len(lives))]
         for a,b in spans:
-            if b-a>.4:filler(a,b,h+.006,0,tophmax,rare*.8,.5,seen,depth=D)
+            if b-a>.4:filler(a,b,h+.006,0,tophmax,rare*.8,.5,seen,depth=D,fine=.8)
 def shelf2(at,size,h=2.2,levels=3,seen=None,lives=(),must=((),())):
     """A free-standing shelf with two faces, running north to south. at, size as in the data."""
     w,d=size;seen=[] if seen is None else seen

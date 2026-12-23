@@ -241,3 +241,61 @@ if want('3'):
     rig_line('heavy',P,'c','C');rig_line('heavy',P,'b2','B2');B+=[[-10,3.6,.5,.6],[-5.6,7,.6,.6]]
     tr=motes(21,14,66)                                                    # the code turns the loads itself (js/dungeons/checkroom.js)
     done('checkroom_3','heavy',B,{l['id']:[*l['at'],0] for l in r['loads']},{'live':(40.0,tr)},cords=CORDS,hidden=['cracks'],hole=dict(node='gate_S2',at=[PX,PZ],r=2.2))
+if want('5'):
+    begin(1006);SEEN=[];B=[];r=DATA['longTerm'];X,Z=12,9
+    def fl():
+        floorboards(24,18,.42,worn=[(0,9,0,7),(-9.5,6.8,9.5,6.8),(-9,4.6,-9,2.8),(-9.5,2.8,9,2.7),(9,.8,9,-1),(9.4,-1.1,-9,-1.1),(-9,-3,-9,-5),(-8,-6,8,-6)],L=(2.0,4.2))
+        for w in r['walls']:                                              # brass rails, let into the boards
+            for dz in(-.27,.27):z=w['z']+dz;add([(-X,.012,z+.05),(X,.012,z+.05),(X,.012,z-.05),(-X,.012,z-.05)],'paint',tint('brass',.5),reg='plain',ao=.4);add([(-X,.016,z+.018),(X,.016,z+.018),(X,.016,z-.018),(-X,.016,z-.018)],'paint',tint('brass',.82),reg='plain',ao=.3)
+            for i in range(24):x=-X+.5+i;add([(x-.09,.009,w['z']+.42),(x+.09,.009,w['z']+.42),(x+.09,.009,w['z']-.42),(x-.09,.009,w['z']-.42)],'paint',tint('oak',.22),reg='wood',ao=.3)
+    P=shell('longTerm',1.0,fl)
+    WAS=dict(E=(1.44,('sea','supper','night','garden'),('dress','cello')),F=(1.40,('room','stage','snow','train'),('sled','horn')),G=(1.44,('stairs','night','sea','room'),('dress','globe')))
+    for w in r['walls']:
+        z=w['z'];sg=1 if w['gap']<0 else -1;hh,lv,mu=WAS[w['id']]         # it rolls toward sg. One end stays: a tall cupboard that swallows the shelf
+        x0,x1=sorted((w['gap']+-sg*1.3,sg*9.5));L=x1-x0;m=(x0+x1)/2
+        with node('wall_'+w['id'],(0,0,z)):
+            with place((m,.16,z)):
+                k0=len(faces);shelf(L,hh,2,.78,.34,seen=SEEN,lives=lv,must=mu,tophmax=.5,v=.42)
+                rect(-L/2,L/2,-.02,.1,.42,'paint','brass',.44)             # the wagon under it
+                for i in range(7):q=-L/2+.5+(L-1)*i/6;cut(oval(q,-.04,.13,.13,10),.36,.44,pal='iron',v=.5);cut(oval(q,-.04,.05,.05,7),.44,.46,pal='brass',v=.8)
+            for e in(x0,x1):                                              # its two ends: green, with a brass plate
+                s=1 if e==x1 else -1;q=[(e+s*.012,.1,z+.42),(e+s*.012,.1,z-.42),(e+s*.012,hh+.2,z-.42),(e+s*.012,hh+.2,z+.42)];add(q if s>0 else q[::-1],'paint',[tint('leaf',.22)]*2+[tint('leaf',.34)]*2,reg='wood')
+            e=x0 if sg>0 else x1;bar((e,hh+.16,z),(e,.1,z),.1,.9,pal='brass',v=.5,reg='plain');tube([(e-sg*.07,.6,z+.2),(e-sg*.16,.7,z+.2),(e-sg*.16,1.1,z+.2),(e-sg*.07,1.2,z+.2)],.03,pal='brass',v=.78,n=5)
+        with node('ends_'+w['id'],(0,0,z)):
+            a,b=sorted((sg*9.32,sg*12));mm=(a+b)/2;h2=2.5
+            with place((mm,0,z)):                                         # the cupboard
+                W=b-a;add([(-W/2,0,.56),(W/2,0,.56),(W/2,h2,.56),(-W/2,h2,.56)],'paint',[tint('leaf',.18)]*2+[tint('leaf',.30)]*2,reg='wood',along=(0,1,0));add([(-W/2,h2,.6),(W/2,h2,.6),(W/2,h2,-.6),(-W/2,h2,-.6)],'paint',tint('oak',.6),reg='wood');q=[(-sg*W/2,0,.56),(-sg*W/2,0,.46),(-sg*W/2,h2,.46),(-sg*W/2,h2,.56)]
+                for u in(-W/2+.09,W/2-.09):bar((u,0,.59),(u,h2,.59),.18,.08,pal='oak',v=.5)
+                for y in(.12,h2-.12):bar((-W/2,y,.6),(W/2,y,.6),.08,.22,pal='oak',v=.54)
+                cut([(-.55,.75),(.55,.75),(.55,1.75),(0,2.1),(-.55,1.75)],.56,.6,pal='brass',v=.58);L_=w['id'];cut([(-.42,.88),(.42,.88),(.42,1.68),(0,1.95),(-.42,1.68)],.6,.605,pal='leaf',v=.2)
+                for k in range({'E':1,'F':2,'G':3}[w['id']]):n_={'E':1,'F':2,'G':3}[w['id']];cx=(k-(n_-1)/2)*.24;cut([(cx-.06,1.02),(cx+.06,1.02),(cx+.06,1.6),(cx-.06,1.6)],.605,.63,pal='brass',v=.8)        # one, two or three brass bars: which shelf it is
+                s_=-sg;yb=hh+.75;q=[(s_*W/2,yb,.56),(s_*W/2,yb,-.56),(s_*W/2,h2,-.56),(s_*W/2,h2,.56)];add(q if s_>0 else q[::-1],'paint',tint('leaf',.3),reg='wood');q=[(s_*(W/2-.02),0,.5),(s_*(W/2-.02),0,-.5),(s_*(W/2-.02),yb,-.5),(s_*(W/2-.02),yb,.5)];add(q if s_>0 else q[::-1],'paint',tint('deep',.05),reg='plain',ao=0)
+                filler(-W/2+.2,W/2-.2,h2+.004,.1,.6,.5,.6,SEEN)
+            wheel_((sg*9.6,2.72,z+.2),'x',.15)
+            a,b=sorted((-sg*12,w['gap']-sg*1.36))                         # and on the other side of the gap, a piece that stands still
+            with place(((a+b)/2,0,z)):shelf(b-a,hh+.16,2,.8,.5,seen=SEEN,must=('cello',),tophmax=.55,v=.42)
+    # the hooks and their ropes: from the post up to a wheel on the cupboard that pulls the shelf in
+    for c in r['cleats']:
+        w=next(q for q in r['walls'] if q['cleat']==(c.get('same') or c['id']));sg=1 if w['gap']<0 else -1;x,z=c['at'];a,b=hook(c);end=Vector((sg*9.6,2.86,w['z']+.2));B.append([x,z,.5,.5])
+        far_=abs(x-end.x)>4;way=[]
+        if far_:
+            n=3
+            for i in range(1,n+1):q=Vector((x+(end.x-x)*(i-.4)/n,3.45,z-.1));way.append(q);tube([q+UP*.2,q+UP*5],.018,pal='iron',v=.42,n=3)
+        line(c['id'],way,a,b,end)
+    for p in props('longTerm','lamp'):B.append(glamp(p['at']))
+    # the last lane: the archive. Drawers and boxes to the ceiling, his desk, and a place for his hat
+    for x,L,must in((-8.0,7.4,('ladder','cello','dummy')),(8.0,7.4,('dummy','ladder','cello')),(-3.05,2.0,()),(3.05,2.0,())):
+        with place((x,0,-8.66)):shelf(L,3.2,3,.56,.34,seen=SEEN,must=must,tophmax=.7)
+        B.append([x,-8.66,L,.6])
+    x,z=props('longTerm','desk')[0]['at'];B.append([x,z,3,1.2])
+    for sd in(-1,1):rock((x+sd*1.05,0,z),(.8,.86,1.0),'paint','oak',.42,.02,reg='wood',jit=0);[rect(x+sd*1.05-.3,x+sd*1.05+.3,.1+.25*k,.31+.25*k,z+.512,'paint','leaf',.3) or ball((x+sd*1.05,.2+.25*k,z+.54),.03,v=.8,n=5,m=3) for k in range(3)]
+    for i in range(4):bar((x-1.5,.9,z-.42+.28*i),(x+1.5,.9,z-.42+.28*i),.27,.09,pal='oak',v=.62+J(.04))
+    with place((x-.9,.95,z)):turn([(0,.15,.4),(.04,.16,.65),(.08,.04,.5),(.34,.025,.6)],pal='brass',n=9);turn([(.32,.24,.32),(.35,.25,.6),(.46,.15,.5),(.52,.05,.7)],pal='leaf',n=11);dot((0,.29,0),.05);lamps((0,.5,.6),4.6,1.8);light((0,.4,.6),r=6)
+    with place((x+.1,.95,z+.05),turn=.1):rock((0,0,0),(.8,.06,.5),'paint','leaf',.3,.01,jit=0);[add([(0,.09,.24),(sd*.38,.066,.24),(sd*.38,.066,-.24),(0,.09,-.24)][::sd],'paint',tint('cream',.88),reg='plain') for sd in(-1,1)]
+    with place((x+1.0,.95,z),turn=-.2):goose()
+    with place((x+.55,0,z-1.0)):stool((0,0,0),.6,.3)
+    # small things along the front, and the marks on the wall where the shelves have been
+    for q,zz,f,t in((-4.6,8.35,lambda:stack(3,back=True),.2),(-6.3,8.3,lambda:trunk(),-.1),(4.4,8.35,lambda:cradle(),.15),(6.4,8.3,lambda:life('garden'),-.12),(8.2,8.35,lambda:stack(4,back=True),.3)):
+        with place((q,0,zz),turn=t):f()
+        B.append([q,zz,1.0,.7])
+    done('checkroom_5','longTerm',B,{'desk':[0,-6.4,3.14],'headPorter':[0,-5.6,0]},{'live':(40.0,motes(23,16,66))})
