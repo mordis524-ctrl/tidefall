@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import REG, LEAF, GLOW, OUT
 
-FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff'}
+FACTOR = {'stone':'#f8cf94','roof':'#ec8a5c','cloth':'#c02744','shutter':'#46b3b4','flower':'#ffffff','leaf':'#ffffff','paint':'#ffffff','wet':'#a08a92','glow':'#ffffff','lit':'#ffffff','ray':'#ffffff'}   # lit = shines by itself in its own color, ray = beam of light added on top (black = nothing)
 PALETTES = {'roof':{'terracotta':'#ec8a5c','rosewine':'#b5405a','honey':'#dc9a3e'},
             'cloth':{'wine':'#c02744','bay':'#1f9a9c','saffron':'#e59a2c'},
             'shutter':{'teal':'#46b3b4','plum':'#7a4a9c','moss':'#6f9444'},
@@ -27,6 +27,7 @@ TINT = {  # dark to light. The darks stay colorful (wine), never gray.
  'stone':'43254a 74485f a87a77 d3ab93 f3dcc0 fffaf0','roof':'3f1838 743046 ac6660 dca48a fbdcbe fffaf0','cloth':'48183c 82405e bd8088 ecc6be fff0e4 ffffff',
  'shutter':'33224e 5a5078 8f97a4 c6d4cc eefae6 ffffff','wood':'2a1330 542436 86432f b8703c dfa35c ffdc9c','iron':'140f2a 2a2146 45395f 6a5f86 a09abf e6dcec',
  'brass':'4a1c34 86402c c1721f eba62e ffd560 fff3b8','cream':'553049 94606a cf9c86 f0cf9e ffeccb fffaf0','leaf':'123a44 1c5c50 3f9058 8cc462 dcec8c fff8c0',
+ 'deep':'061236 0b2c5c 11648a 22a8a8 86e6c8 f0fff0','reef':'2a1050 7a1f7a d8406e ff8a5c ffd07a fff6d0','kelp':'06263c 0c4c50 1c7e58 5cb35a bfe070 fbffb8','mint':'0c2440 155060 2a8482 3fae9d 96e2cc e6fff6','plum':'1c1038 3c2160 6a3c94 9a68c8 cfa6ee f8e8ff',
  'pave':'251c40 4a4066 7a6c8c b09cae e2cdca fff6ea',
  'sea':'10203f 1c4a78 2c86b0 5cc4cc aef0dc f4ffee',
  'bloom':'4a0c4a 8e1c62 c94a86 ee9ab4 ffe2dc fffaf0',
@@ -512,6 +513,10 @@ def awning(a,b,out,drop,cols=8,cloth2='cream',scallop=.26,sag=.1,v=.62,rows=3):
         if i%2==0:ball(P(i,1)+out.normalized()*.03-UP*(scallop*.45),.028,n=5,m=3)
 
 # ---------- finish ----------
+_mk=[0]
+def mark(name):
+    """Print how many triangles were added since the last mark (to find what is expensive)."""
+    t=sum(len(f['P'])-2 for f in faces[_mk[0]:]);_mk[0]=len(faces);print('  ',name,t)
 def dirs(n=22):
     g=pi*(3-sqrt(5));o=[]
     for i in range(n):
@@ -531,7 +536,7 @@ def bake(reach=1.0,power=1.0,ground=True):
             key=(round(p.x,2),round(p.y,2),round(p.z,2),round(n.x,1),round(n.y,1),round(n.z,1),foliage)
             if key not in memo:
                 q=p.lerp(mid,.12)+n*.03;occ=0
-                if f['ao'] and f['m']!='glow':
+                if f['ao'] and f['m'] not in('glow','ray'):
                     for x,y,z in D:
                         d=t*x+s*y+n*z;h=tree.ray_cast(q,d,reach)
                         if h[0] is not None:occ+=(1-h[3]/reach)**.8
@@ -578,7 +583,7 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
                 for q in acc[f['node'],round(p.x,3),round(p.y,3),round(p.z,3)]:
                     if q.dot(f['N'])>.35:n+=q
                 n.normalize()
-            cc=lin(c) if f['m']!='glow' else np.ones(3);foliage=f['m'] in('flower','leaf')
+            cc=lin(c) if f['m']!='glow' else np.ones(3);foliage=f['m'] in('flower','leaf','ray','lit')
             d=(round(p.x-piv[0],4),round(p.y-low-piv[1],4),round(p.z-piv[2],4),round(n.x*127),round(n.y*127),round(n.z*127),round(u[0]/W*65535),round(u[1]/H*65535),*(int(round(x*255)) for x in cc),255 if foliage else int(round(a*255)))
             if d not in g['ix']:g['ix'][d]=len(g['pos']);g['pos'].append(d[:3]);g['nor'].append((*d[3:6],0));g['uv'].append(d[6:8]);g['col'].append(d[8:12])
             ids.append(g['ix'][d])
@@ -597,6 +602,7 @@ def finish(name,blocks=(),stand=None,clips=None,anim=None,power=1.0,center=True,
         h=FACTOR[m];col=[float(x) for x in lin(np.array([int(h[i:i+2],16)/255 for i in(1,3,5)]))]
         d=dict(name=m,pbrMetallicRoughness=dict(baseColorFactor=[*col,1],metallicFactor=0,roughnessFactor=.35 if m=='wet' else .85,baseColorTexture=dict(index=1 if m in('flower','leaf') else 2 if m=='glow' else 0)))
         if m in('flower','leaf'):d.update(alphaMode='MASK',alphaCutoff=.42,doubleSided=True)
+        if m=='ray':d['alphaMode']='BLEND'
         if m=='glow':d.update(emissiveFactor=[1,1,1],emissiveTexture=dict(index=2))
         mats.append(d);mi[m]=len(mats)-1;return mi[m]
     meshes=[];nodes=[];where={};tris=0

@@ -56,6 +56,16 @@ function make(src, colors) {
         .replace('#include <opaque_fragment>', 'outgoingLight *= kitLeaf;\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => 'kit-leaf' + (ramp ? '-ramp' : '');
+  } else if (name === 'ray') {
+    // ROOMS: a beam of light, added on top. Its color is the vertex color; it breathes slowly.
+    m = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.rgb *= .82 + .18 * sin(kitTime * .7 + position.x * 1.7);'); };
+    m.customProgramCacheKey = () => 'kit-ray';
+  } else if (name === 'lit') {
+    // ROOMS: things that shine in their own color (the bay outside a window, jars of jellies). Tall ones sway like weeds.
+    m = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide });
+    m.onBeforeCompile = sh => { sh.uniforms.kitTime = breeze; sh.vertexShader = 'uniform float kitTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.x += .045 * max(0., position.y - .4) * sin(kitTime * .9 + position.x * .7 + position.y * .8);'); };
+    m.customProgramCacheKey = () => 'kit-lit';
   } else if (name === 'glow') {
     // Unlit, so the paint layer and the evening light can't wash the lanterns out (palace helper).
     m = new T.MeshBasicMaterial({ map: shared(src.emissiveMap), toneMapped: false }); m.color = stairLight.glow;
@@ -122,7 +132,7 @@ export async function loadPiece(id, colors = {}) {
       if (!o.isMesh) return;
       o.material = make(o.material, pick); const n = o.material.name;
       o.userData.part = PARTS[n] || n;
-      o.castShadow = n !== 'glow' && n !== 'leaf'; o.receiveShadow = !(n in PARTS) || n === 'cloth';
+      o.castShadow = n !== 'glow' && n !== 'leaf' && n !== 'lit' && n !== 'ray' && !/^shell/.test(o.name);   // 'shell' = the walls of a cut-away room o.receiveShadow = !(n in PARTS) || n === 'cloth';
     });
     g.name = id; return g;
   } };
