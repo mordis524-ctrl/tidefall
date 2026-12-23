@@ -29,7 +29,7 @@ export const SCENES=[
   {id:'until.crane',lines:[
     {who:'crane',when:{picked:[K,'crane']},text:'You told me that we’re the ones who pull. I’ve thought about it at every haul since. I’d like it to stop.'},
     {who:'crane',when:{picked:[K,'bet']},text:'Bet Lowe was up here. She’d been crying. We’re the ones who pull, she said, and she said you’d told her first. …That’s fair.'},
-    {who:'crane',when:{picked:[K,'nobody']},text:'You’ve been up on Bald Tor, and you haven’t said a word about it to anyone. I know that face. I’ve been wearing it since I was nine. It’s us, isn’t it? We’re the ones who pull.'},
+    {who:'crane',when:{not:{any:[{picked:[K,'crane']},{picked:[K,'bet']}]}},text:'You’ve been up on Bald Tor, and you haven’t said a word about it to anyone. I know that face. I’ve been wearing it since I was nine. It’s us, isn’t it? We’re the ones who pull.'},
     {who:'crane',text:'So I’ve ordered a chain. Iron doesn’t slip. Nobody would ever have to haul again. It would only hold.'}],
    choices:[
     {text:'And what about her?',to:'until.crane.her'},

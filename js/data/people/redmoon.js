@@ -81,7 +81,7 @@ const FIRST=[
       {id:'linnet.song',once:true,weight:2,when:{quest:['redmoon.loudestSong','mina_sang']},text:'I was under that window when she did the end. I fell off the LADDER. It’s so BAD! I waited NINE YEARS for that!'},
       {id:'linnet.a',text:'Lamp forty’s out again. Lamp forty hates me.'},
       {id:'linnet.b',when:end(STEPS),text:'Your blue friend was on the rail this morning. Evening. You know what I mean. I said please, and it let me past.'}]},
-  {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},
+  {id:'bet',name:'Bet Lowe',job:'Grows lemons',at:AT.lemonCart,face:-.5,spots:[{when:{quest:['redmoon.supper','table']},at:[2.4,79]},{when:{quest:['redmoon.supper','back']},at:[2.4,79]}],look:{model:'heroWarrior',hair:'#6b625c',dye:{main:'moss',trim:'sunflower',metal:'bark'},scale:1.24},
     voice:{pitch:148,sway:.14,pace:6.4,size:1.16,breath:.14,buzz:'reed',bounce:.05},lines:[
       {id:'bet.told',once:true,weight:3,when:pick('redmoon.rope','told'),text:'Ottavia’s been polishing that bell all night, and it doesn’t even ring. What did you say to her up there? No. Don’t tell me. Have a lemon.'},
       {id:'bet.girl',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'I hear you gave Quill up to the sergeant. She’s twenty, and she thinks a book is a weapon. Have a lemon. It’s a sour one.'},
@@ -101,7 +101,7 @@ const FIRST=[
       {id:'tansy.a',text:'Horn, brass, bone and glass. And one that’s laughing, but you have to buy the whole coat.'}]},
 
   // ---- Upper Row ----
-  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]},{when:{quest:['redmoon.lights','boat']},at:[53,96]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
+  {id:'thole',name:'Sergeant Thole',job:'Guards the rope',at:AT.guard,face:0,spots:[{when:{quest:[STEPS,'knife']},at:[3.6,33]},{when:{quest:['redmoon.lights','boat']},at:[53,96]},{when:{quest:['redmoon.supper','cut']},at:[53,96]},{when:{quest:['redmoon.supper','boat']},at:[53,96]}],look:{model:'heroMKnight',hair:'#5b4a3c',dye:{main:'crimson',trim:'ink',metal:'moonsilver'},scale:1.27},
     voice:{pitch:102,sway:.07,pace:5.8,size:1.24,breath:.1,buzz:'reed',bounce:.02},lines:[
       {id:'thole.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'I’ve thrown it away. The knife. There won’t be any more apples. …I’m told the girl’s name is Quill. I’ve told her mine. It’s Amos.'},
       {id:'thole.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'You’ve still got it? In your bag? Good. Keep it down there. I’d take it as a kindness if you never told me where you found it.'},
@@ -109,15 +109,19 @@ const FIRST=[
       {id:'thole.step',once:true,weight:2,when:pick('redmoon.halfStep','thirteen'),text:'Four hundred and thirteen, now. I’ve had to have the law reprinted. It said twelve in the poem.'},
       {id:'thole.lights',once:true,weight:2,when:{quest:['redmoon.lights','told']},text:'She stopped pulling. A whole hour. I rowed out to Ada, and for once I didn’t say good night. I just sat. She didn’t mind. I’d have been told.'},
       {id:'thole.joke',once:true,weight:2,when:pick('redmoon.askedThole','yes'),text:'I went to see the Professor. She told me the end of the joke. It was about my hat. I’ve been laughing on duty. I’m told that’s allowed.'},
+      {id:'thole.stood',once:true,weight:4,when:{quest:['redmoon.supper','stood']},text:'I said it. I. Did you notice? I’ve been trying it out. I’d like an egg. I don’t care for this hat. I think that I’m going to rain. …That one didn’t work.'},
+      {id:'thole.cover',once:true,weight:4,when:{quest:['redmoon.supper','covered']},text:'Somebody left supper on my boat. There wasn’t a note. There was a hook, though, screwed into the seat, for my coat. I’ve never had a hook.'},
+      {id:'thole.named',once:true,weight:4,when:{quest:['redmoon.supper','named']},text:'The girl brought me bread. She sat in the boat for an hour, and asked me things. I didn’t know I had so many answers. You did right. I’m not told so. I think so.'},
       {id:'thole.a',text:'They call us the Grip. It’s meant to be rude. I’ve got a daughter asleep on step fifty-eight. Somebody ought to have a grip.'},
       {id:'thole.b',when:end(STEPS),text:'My wife’s light is the third one out from the harbor wall. I have the late watch, so I can say good night to it. I say it at every bell. It adds up.'}]},
-  {id:'quill',name:'Quill',job:'Student, usually',at:[-7,32.4],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[.4,33]},{when:{quest:['redmoon.aQuestion','on']},at:AT.classStep,face:.5}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
+  {id:'quill',name:'Quill',job:'Student, usually',at:[-7,32.4],face:.7,spots:[{when:{quest:[STEPS,'knife']},at:[.4,33]},{when:{quest:['redmoon.aQuestion','on']},at:AT.classStep,face:.5},{when:{quest:['redmoon.supper','table']},at:[-2.2,77.6]},{when:{quest:['redmoon.supper','cut']},at:[4.6,34.6]},{when:{quest:['redmoon.supper','back']},at:[-2.2,77.6]}],look:{model:'heroRogue',hair:'#1f1a26',dye:{main:'violet',trim:'ink',metal:'moonsilver'},scale:1.12},
     voice:{pitch:258,sway:.26,pace:9,size:.96,breath:.1,buzz:'reed',bounce:.12},lines:[
       {id:'quill.girl1',once:true,weight:3,when:pick('redmoon.knife','girl'),text:'Oh, look. It’s Hers. That’s what I’m calling you. “Hers.” It’s the only word I’ve ever heard you say.'},
       {id:'quill.girl2',when:pick('redmoon.knife','girl'),text:'Can’t talk. I’m not allowed near books, so I’m memorizing you.'},
       {id:'quill.thole',once:true,weight:3,when:pick('redmoon.knife','thole'),text:'He came back and said sorry. The sergeant. He’d written it down first. I corrected his spelling, and we both felt a lot better.'},
       {id:'quill.mine',once:true,weight:3,when:pick('redmoon.knife','mine'),text:'You took the blame for a guard. I’ve been thinking about that all night, and I hate it, because I can’t tell which side it’s on.'},
       {id:'quill.class',once:true,weight:2,when:{quest:['redmoon.aQuestion','done']},text:'You took nine minutes to do what took me two years. I’m not upset. I’ve written a short speech about how I’m not upset.'},
+      {id:'quill.supper',once:true,weight:4,when:{quest:['redmoon.supper','done']},text:'I’ve torn up the speech. I’m writing a new one. It’s only got one sentence, and I can’t get it right. It starts with “What do you.”'},
       {id:'quill.a',text:'Bet wants to let the rope out slowly. Slowly! It’s been a hundred years! How much slower does she want it?'}]},
   {id:'corvin',name:'Corvin Hale',job:'Keeps things',at:AT.greenDoor,face:.5,look:{model:'heroMRobe',hair:'#a9a29a',dye:{main:'moss',trim:'bark',metal:'sunGold'},scale:1.2},
     voice:{pitch:142,sway:.22,pace:7.4,size:1.08,breath:.18,buzz:'round',bounce:.09},lines:[
@@ -166,7 +170,7 @@ const FIRST=[
       {id:'pym.a',text:'Is it cold enough for you? The tea, I mean.'}]},
 
   // ---- the Bell Court ----
-  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,spots:[{when:{quest:['redmoon.knot','holding']},at:[-3,60]}],look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
+  {id:'crane',name:'Ottavia Crane',job:'The Bellwarden',at:AT.bell,face:0,spots:[{when:{quest:['redmoon.knot','holding']},at:[-3,60]},{when:{quest:['redmoon.supper','table']},at:[2.4,75.4]},{when:{quest:['redmoon.supper','back']},at:[2.4,75.4]}],look:{model:'heroSummoner',hair:'#f3f0ea',dye:{main:'crimson',trim:'sunGold',metal:'sunGold'},scale:1.18},
     voice:{pitch:186,sway:.1,pace:5.6,size:1.04,breath:.12,buzz:'round',bounce:.02},lines:[
       {id:'crane.told',once:true,weight:3,when:end(STEPS,'told'),text:'I’ve kept my hand on it since you left, in case it did that again. My arm is asleep. I’d be grateful if you told nobody that, either.'},
       {id:'crane.kept',once:true,weight:3,when:end(STEPS,'kept'),text:'You’re sure it was only a rope. Quite sure. Good. …You’d say, though.'},
