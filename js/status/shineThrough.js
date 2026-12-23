@@ -9,9 +9,9 @@ export function createShine(color) {
     sh.uniforms.shA = a;
     // a step nearer to the camera than he is, so his own back never shines through his own front
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 shN,shV;').replace('#include <project_vertex>', `#include <project_vertex>
-      shN=normalize(normalMatrix*objectNormal);shV=normalize(-mvPosition.xyz);vec4 shP=projectionMatrix*vec4(mvPosition.xyz+shV*.55,1.);gl_Position.z=shP.z/shP.w*gl_Position.w;`);
+      shN=normalize(normalMatrix*objectNormal);shV=normalize(-mvPosition.xyz);vec4 shP=projectionMatrix*vec4(mvPosition.xyz+shV*.36,1.);gl_Position.z=shP.z/shP.w*gl_Position.w;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 shN,shV;uniform float shA;')
-      .replace('#include <opaque_fragment>', 'float shE=pow(1.-abs(dot(normalize(shN),normalize(shV))),1.4);outgoingLight*=.35+.9*shE;diffuseColor.a=shA*(.4+.6*shE);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'float shE=pow(1.-abs(dot(normalize(shN),normalize(shV))),1.4);outgoingLight=mix(outgoingLight*vec3(.3,.42,.62),outgoingLight+vec3(.45,.2,.2),smoothstep(.12,.6,shE));diffuseColor.a=shA*(.8+.2*shE);\n#include <opaque_fragment>');
   };
   paint.customProgramCacheKey = () => 'shineThrough';
   let body = null, parts = [];
