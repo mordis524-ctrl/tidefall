@@ -17,7 +17,7 @@
 @keyframes srPop{from{transform:scale(.2);opacity:0}60%{transform:scale(1.16);opacity:1}}
 @keyframes srEnd{from{opacity:1}to{opacity:.38}}
 @media (prefers-reduced-motion:reduce){.sr,.sr.end{animation:none}}
-.srTip{position:absolute;z-index:5;width:max-content;max-width:max(230px,calc(430*var(--su)));padding:max(8px,calc(13*var(--su))) max(12px,calc(20*var(--su)));border-radius:max(12px,calc(20*var(--su)));color:#f4fffd;text-align:left;
+.srTip{position:absolute;z-index:5;width:max-content;max-width:max(330px,calc(560*var(--su)));padding:max(8px,calc(13*var(--su))) max(12px,calc(20*var(--su)));border-radius:max(12px,calc(20*var(--su)));color:#f4fffd;text-align:left;
  background:linear-gradient(160deg,#1c6b7ef2,#0d2a4ff7 55%,#0a1d3dfa);border:max(2px,calc(3*var(--su))) solid #a8fff2;box-shadow:0 0 0 max(2px,calc(3*var(--su))) var(--ink)}
 .srTip.bad{border-color:#ff6b7d}
 .srTip h4{margin:0 0 .15em;font:700 max(16px,calc(29*var(--su)))/1.15 Fraunces,Georgia,serif;color:#ffe08a}
@@ -30,9 +30,9 @@
 .statusRow.srOfHero>.srGood{right:calc(50% + 368*var(--su));flex-flow:row-reverse wrap-reverse}
 .statusRow.srOfHero>.srBad{left:calc(50% + 386*var(--su));flex-flow:row wrap-reverse}
 .statusRow.srOfHero{position:absolute;inset:0}
-/* under the boss bar */
+/* under the boss bar, at its left end: a tall boss stands right behind the middle */
 .statusRow.srOfBoss{--p:calc(50*var(--su));position:relative;margin-top:calc(8*var(--su))}
-.statusRow.srOfBoss>.srGood{justify-content:center}
+.statusRow.srOfBoss>.srGood{justify-content:flex-start;padding-left:calc(56*var(--su))}
 /* under the friend's bar */
 .statusRow.srOfFriend{--p:calc(46*var(--su));position:relative;margin-top:calc(9*var(--su))}
 html.statusLooks .coFeed{bottom:calc(286*min(calc(100vw/1920),calc(100vh/1080)))!important}

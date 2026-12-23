@@ -47,9 +47,9 @@ const iceMesh = n => { const o = crowd(iceShape(), new T.ShaderMaterial({ transp
   fragmentShader: `varying vec3 e,n,v,p;void main(){vec3 N=normalize(n);float f=pow(1.-abs(dot(N,normalize(v))),1.3),l=.5+.5*dot(N,normalize(vec3(-.45,.75,.5)));
       float w=min(e.x,min(e.y,e.z)),k=1.-smoothstep(.02,.085,w),s=fract(p.x*.55+p.y*.8+.35*l),band=smoothstep(.1,.16,s)*(1.-smoothstep(.27,.33,s))+.6*smoothstep(.4,.42,s)*(1.-smoothstep(.46,.48,s));
       float frost=smoothstep(.55,.0,p.y);vec3 c=mix(vec3(.02,.2,.72),vec3(.2,.66,1.12),l*.75+f*.4);c=mix(c,vec3(.8,1.02,1.12),clamp(k*.85+band*.45+frost*.4,0.,1.));
-      gl_FragColor=vec4(c,clamp(.2+.26*f+.14*l*l+.6*k+.2*band+.22*frost,0.,.9));
+      gl_FragColor=vec4(c,clamp(.27+.26*f+.14*l*l+.6*k+.2*band+.22*frost,0.,.9));
       #include <colorspace_fragment>
-    }` }), n); o.renderOrder = 5; return o; };
+    }` }), n); o.renderOrder = 7; return o; };
 // A thin glass shell: clear in the middle, bright along the edge, with a window of light on its shoulder.
 const shellMesh = n => { const o = crowd(new T.SphereGeometry(1, 28, 20), new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 } },
   vertexShader: `varying vec3 n,v,c,p;void main(){c=instanceColor;p=position;mat4 M=modelViewMatrix*instanceMatrix;vec4 q=M*vec4(position,1.);n=normalize(mat3(M)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))));v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}`,
@@ -95,7 +95,8 @@ export function createPieces(scene) {
     },
     strength(b, s, w) {
       const near = .7 * s; for (const [i, p] of b.hands.entries()) { const k = calm ? 1 : .9 + .14 * sin(t * 8 + i); put('glow', p.x, p.y, p.z, 1 * s * k, 1 * s * k, WARM, { a: .85, glow: 1, how: near }); }
-      const e = b.few > .6 ? 6 : 3; for (let i = 0; i < e; i++) { const u = (t * .7 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('star', b.x + sin(q) * .55 * w, b.y + (.1 + 1.9 * u) * s, b.z + cos(q) * .45 * w, .3 * s * hump(u), .42 * s * hump(u), GOLD, { how: near, a: 2 }); }
+      const e = b.few > .6 ? 4 : 2; for (let i = 0; i < e; i++) { const u = (t * .62 + i / e + b.seed) % 1, x = (i % 2 ? 1 : -1) * (.62 + .1 * (i >> 1)), k = .42 * s * min(1, hump(u) * 1.9); put('up', b.x + x * w, b.y + (.25 + 1.7 * u) * s, b.z + .1, k, k, GOLD, { how: near, a: hump(u) * 3 }); }   // arrow heads rising left and right: stronger
+      for (let i = 0; i < 3; i++) { const u = (t * .8 + i / 3) % 1, q = i * 2.4 + b.seed; put('star', b.x + sin(q) * .4 * w, b.y + (.1 + 1.7 * u) * s, b.z + cos(q) * .4 * w, .2 * s * hump(u), .28 * s * hump(u), GOLD, { how: near, a: 2 }); }
     },
     drops(b, s, w) { for (let i = 0; i < (b.few > .6 ? 4 : 2); i++) { const u = (t * .9 + i * .29 + b.seed) % 1, q = i * 2.4 + b.seed; put('drop', b.x + sin(q) * .34 * w, b.y + (1.1 - 1.05 * u * u) * s, b.z + .28 * w, .24 * s, .42 * s, BLOOD, { a: (1 - u) * 5, how: .7 * s }); } },
     frozen(b, s, w) {
