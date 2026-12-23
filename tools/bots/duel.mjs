@@ -1,8 +1,8 @@
 // BALANCE BOTS, one boss of the open world: node tools/bots/duel.mjs [--boss vesperlock] [--classes warrior,ranger,mage] [--skills careful,clumsy]
-//        [--tries 3] [--lvl 35] [--weapon epic] [--pots 5]        Same bots and the same needs as tools/bots/run.mjs (BOT_MODULES, BOT_CHROME).
+//        [--tries 3] [--lvl 35] [--weapon epic] [--pots 5]        Same bots and the same needs as tools/bots/run.mjs (BOT_MODULES, BOT_CHROME; THREE_DIR = another place of three@0.170).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '../..'), mods = process.env.BOT_MODULES || root, req = createRequire(path.join(mods, 'x.js')), { chromium } = req('playwright'), three = path.join(mods, 'node_modules/three');
+const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '../..'), mods = process.env.BOT_MODULES || root, req = createRequire(path.join(mods, 'x.js')), { chromium } = req('playwright'), three = process.env.THREE_DIR || path.join(mods, 'node_modules/three');
 const types = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary' };
 // Small changes to the served copy only: skip drawing, and let the bot see warnings a player sees on screen.
 const patch = (f, s) => {
@@ -29,8 +29,8 @@ const clock = () => { const raf = requestAnimationFrame.bind(window), pn = perfo
   window.clearTimeout = i => { timers = timers.filter(t => t.id !== i); cT(i); };
   window.__v = { go() { now = pn(); on = true; }, clearTimers() { timers = []; }, step(dt) { now += dt * 1000; const due = timers.filter(t => t.at <= now); timers = timers.filter(t => t.at > now); for (const t of due) t.f(); const f = q; q = []; for (const x of f) x(now); } }; };
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'], executablePath: process.env.BOT_CHROME || undefined });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.on('pageerror', e => console.error('PAGE ERROR', e.message)); await page.addInitScript(clock);
-await page.goto(`${base}/index.html?bossTest=${arg('boss', 'vesperlock')}`); await page.waitForFunction(() => globalThis.tfBossTest && !document.getElementById('load'), null, { timeout: 240000 });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.on('pageerror', e => console.error('PAGE ERROR', e.message)); page.on('response', r => { if (r.status() >= 400) console.error(r.status(), r.url()); }); await page.addInitScript(clock);
+await page.goto(`${base}/index.html?bossTest=${arg('boss', 'vesperlock')}`); await page.waitForFunction(() => globalThis.tfBossTest && !document.getElementById('load'), null, { timeout: 60000 });
 await page.evaluate(() => { __v.go(); return new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); }); await new Promise(r => setTimeout(r, 300));
 for (const cls of arg('classes', 'warrior,ranger,mage').split(',')) for (const skill of arg('skills', 'careful').split(',')) for (let k = 0; k < +arg('tries', 3); k++)
   console.log(JSON.stringify(await page.evaluate(async o => (await import('/tools/bots/bot.js')).duel(o), { cls, skill, lvl: +arg('lvl', 35), weapon: arg('weapon', 'epic'), pots: +arg('pots', 5), seed: 100 + k })));

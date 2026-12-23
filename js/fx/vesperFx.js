@@ -88,7 +88,7 @@ function vesperBars({ group, s }) {
 const ringOf = (group, r) => flat(group, r, `float r=length(p)/${r.toFixed(2)}, e=1.-pow(1.-k,2.2), d=(r-e*.95), w=.10*(1.-k)+.012; float notch=step(.30,fract(atan(p.x,p.y)*3.8197)); float on=smoothstep(w,w*.7,abs(d)); c=mix(g_mint,g_light,smoothstep(-w,w,d)); c=mix(c,g_brass,(1.-notch)*.8); float veil=smoothstep(-.42,0.,d)*step(d,0.)*.42; a=max(on,veil*vn(p*3.))*(1.-k*k);`, {}, 4, .2);
 function vesperRing({ group, s }) { const m = ringOf(group, s.radius); return (k, t) => set(m, k, t); }
 function vesperRoad({ group, s }) {
-  const L = s.length, W = s.width, m = glassPlane(W, L, `float z=(p.y+${(L / 2).toFixed(1)}), x=abs(p.x)/${(W / 2).toFixed(2)}, e=(1.-x)*${(W / 2).toFixed(2)}, fill=smoothstep(.0,.05,k*1.06-z/${L.toFixed(1)}); vec3 red=vec3(.80,.02,.12);
+  const L = s.length, W = s.width, m = glassPlane(W, L, `float z=(p.y+${(L / 2).toFixed(1)}), x=abs(p.x)/${(W / 2).toFixed(2)}, e=(1.-x)*${(W / 2).toFixed(2)}, fill=smoothstep(.0,.05,k*1.06-z/${L.toFixed(1)}); vec3 red=vec3(.52,.008,.075);
     float rail=smoothstep(.20,.12,abs(e-.32)), ink=smoothstep(.75,.5,e); float bar=fract(z/2.4-t*1.5), slat=smoothstep(.0,.08,bar)*smoothstep(.62,.5,bar); float ray=pow(.5+.5*cos(p.x*2.1),6.);
     c=mix(g_ink,g_plum*1.1,.5); c=mix(c,mix(g_plum*1.5,red,.35+.5*k),fill*(.55+.45*slat)); c=mix(c,red*1.2,fill*slat*ray*.8); c=mix(c,g_ink,ink*(1.-rail)); c=mix(c,mix(red*1.35,g_gleam,.25+.25*sin(t*9.)),rail);
     a=(.50+.30*fill)*smoothstep(0.,.08,k); a=max(a,max(rail,ink*.8)*smoothstep(0.,.08,k)); a*=smoothstep(0.,.03,1.-x+.02)*smoothstep(${L.toFixed(1)},${(L - 5).toFixed(1)},z)*smoothstep(0.,1.2,z);`, {}, { flat: true, order: 3 }); m.position.set(0, .12, L / 2); group.add(m);

@@ -317,7 +317,7 @@ ANIMATIONS.push(
 // VESPERLOCK (js/fx/vesperFx.js + the shared warnings). Mint light, stained glass, old brass; plum ink under the warnings.
 const dusk = { color: [.02, .50, .47], edge: [.62, 1.42, 1.22], shadow: [.05, .008, .11] };
 ANIMATIONS.push(
-  captain('vesperTelegraph', 'Vesperlock ground warning', 'bossTelegraph', { ...dusk, shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 13, hot: [1.15, .03, .17] }),
+  captain('vesperTelegraph', 'Vesperlock ground warning', 'bossTelegraph', { ...dusk, shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 13, hot: [1.0, .03, .11] }),
   captain('vesperSafe', 'Safe behind your door', 'safeCircle', { color: [.85, .52, .10], edge: [1.2, .92, .35], shadow: [.10, .05, .01], haloStrength: .3, duration: 1.4, radius: 1.3, thickness: .12, opacity: .72, pulse: 3, count: 14, size: .12, height: 1.6, ticks: 8, speed: .45 }),
   captain('vesperRoad', 'The way of the wall', 'vesperRoad', { duration: 1.25, length: 28, width: 15 }),
   captain('vesperKey', 'The key turns', 'vesperKey', { duration: 1.65, hit: .76, radius: 7.4, turn: -.73, span: 3.6 }),
