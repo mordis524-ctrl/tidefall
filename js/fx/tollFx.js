@@ -4,6 +4,7 @@
 //   bellMark   the bell drawn in a circle that is going to ring, brighter as its turn comes
 //   tollWave   a ring of real water running outward along the floor, foam on its lip
 //   crown      a crown of water thrown up around a heavy blow
+//   sweep      a fan of water behind the swinging club      clubFall   where it lands
 //   dryStone   a toll stone that stays dry: "stand here"
 // Painted by small shaders with solid colors (nothing brighter than the bloom can take). Local +Z = the aim direction.
 import * as T from 'three';
@@ -96,4 +97,28 @@ function dryStone({ group, s }) {
 }
 const flatPlaneRing = (a, b) => new T.RingGeometry(a, b, 72, 1).rotateX(-Math.PI / 2);
 
-export const tollFx = { bellRing, bellBurst, bellMark, tollWave, crown, dryStone };
+// ---------- the sweep of the club ----------
+// A fan of sea water dragged through the air by the clapper, from one side to the other. s.side = 1: from his right to his left, -1: back.
+function sweep({ group, s }) {
+  const half = s.span / 2, seg = 56, rows = 8, pos = [], uv = [], idx = [];
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= seg; i++) { const u = i / seg, v = j / rows, a = (-half + 2 * half * u) * (s.side || 1), r = s.radius * (.34 + .66 * v), y = s.height * (1 - .62 * v) + .25 * Math.sin(u * 3.14); pos.push(Math.sin(a) * r, y, Math.cos(a) * r); uv.push(u, v); }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(pos.map((_, i) => +(i % 3 === 1)), 3)); g.setIndex(idx);
+  const m = shader(group, g, s, `float u=q.x, v=q.y, f=1.16*(1.-pow(1.-min(1.,k/.52),1.25)), back=f-u, len=.95*(1.-.45*smoothstep(.5,1.,k)); if(back<0.) discard;
+    float tail=1.-smoothstep(0.,len,back), line=n(vec2(v*17.,u*5.-k*3.)), fine=n(vec2(v*42.,u*9.-k*5.)), rag=n(vec2(u*16.,k*4.)); float lip=smoothstep(.80,.93,v+.10*(rag-.5)), cut=smoothstep(1.,.95,v+.07*rag);
+    c=mix(deep,body,smoothstep(.05,.7,v)); c=mix(c,body*1.5+.04,smoothstep(.5,.72,line)*.7); c=mix(c,foam,max(lip,smoothstep(.72,.82,fine)*.7*v)); c=mix(c,foam,smoothstep(.10,.0,back)*.8);
+    a=tail*cut*smoothstep(.02,.40,v+.3*(line-.5))*(.55+.45*max(lip,line)); a*=smoothstep(.0,.25,tail+.5*(line-.35)); a*=1.-smoothstep(.72,1.,k);`, { order: 6 });
+  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; };
+}
+
+// ---------- the club on the stones ----------
+// Black cracks with sea light in them, a ring of spray that runs off, a wet patch that stays a moment. `splash` = height of a small crown (0 = none)
+function clubFall(ctx) {
+  const { group, s } = ctx, R = s.radius * 1.25, m = shader(group, floor(R), s, `vec2 p=P.xz/${R.toFixed(3)}; float r=length(p), g=atan(p.x,p.y)*${(s.count / 6.2832).toFixed(4)}+.18*sin(r*9.), id=floor(g), f=fract(g)-.5; f+=.42*(n(vec2(id*7.3,r*7.))-.5)*smoothstep(.05,.3,r); float far=.52+.38*h(vec2(id,3.)), open=min(1.,k*9.), w=.30*(1.-r/(far*open+.001)); float away=abs(f)*r*${(6.2832 / s.count).toFixed(4)}; float ck=smoothstep(w*.34,w*.16,away)*step(0.,w), glow=smoothstep(w*.13,w*.03,away)*step(0.,w), pit=smoothstep(.17,.10,r+.05*(n(p*22.)-.5));
+    float e=1.-pow(1.-min(1.,k*1.9),2.4), d=e-r+.05*(n(p*9.+2.)-.5), foamy=smoothstep(0.,.015,d)*smoothstep(.20*(1.-k)+.02,.02,d)*(1.-smoothstep(.42,.62,k)); float brush=n(vec2(g*5.,r*4.-k*3.)); foamy*=.5+.6*smoothstep(.3,.6,brush);
+    float wet=smoothstep(1.,.82,r+.16*(n(p*5.)-.5))*.42*smoothstep(0.,.1,k); c=deep; a=wet; float ink=max(ck,pit); c=mix(c,deep*.35,ink); a=max(a,ink*.95); c=mix(c,mix(body*1.5,foam,.35),glow*(1.-smoothstep(.35,.9,k))); c=mix(c,foam,clamp(foamy,0.,1.)); a=max(a,foamy); a*=1.-smoothstep(.62,1.,k);`, { order: 3 }); m.position.y = .09;
+  const c2 = s.splash ? crown({ ...ctx, s: { ...s, radius: s.radius * .34, height: s.splash, teeth: 9, skirt: .7 } }) : null;
+  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; c2?.(Math.min(1, k * 1.7), t); };
+}
+
+export const tollFx = { sweep, clubFall, bellRing, bellBurst, bellMark, tollWave, crown, dryStone };

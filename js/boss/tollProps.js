@@ -122,7 +122,8 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
     m.renderOrder = 1; m.visible = false; m.position.set(A.x, 0, A.z); scene.add(m);
     for (const v of isles) if (v.w) { v.x -= A.x; v.y -= A.z; } water = { m, u: m.material.uniforms, isles, goal: 0, level: 0, speed: 1, ringAge: 9, t: 0 };
     // ---------- the thrown chain ----------
-    const iron = toon(LOOK.chain.iron), rust = toon(LOOK.chain.rust), link = new THREE.TorusGeometry(.17, .062, 8, 14).scale(1, 1.45, 1), links = new THREE.InstancedMesh(link, iron, 64), loop = new THREE.InstancedMesh(link, rust, 14); links.castShadow = loop.castShadow = true; links.frustumCulled = loop.frustumCulled = false; scene.add(links, loop); links.visible = loop.visible = false; chain = { links, loop, q: new THREE.Object3D() };
+    const link = new THREE.TorusGeometry(.19, .072, 8, 14).scale(1, 1.45, 1), a = herd(scene, link, toon(LOOK.chain.iron), 64, .022), b = herd(scene, link, toon(LOOK.chain.gold), 18, .022), show = v => { for (const m of [...a.all, ...b.all]) m.visible = v; };
+    show(false); chain = { links: a.body, loop: b.body, inks: [a.line, b.line], all: [...a.all, ...b.all], show, q: new THREE.Object3D() };
   }
   // ---------- the columns: they come up out of the floor, and break into pieces ----------
   function columnsUp() {
@@ -151,13 +152,13 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
   // the chain from his hand to a place, with its loop there. wrap = a column it is slung around
   const v = new THREE.Vector3(), Z = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3();
   function placeChain(hand, end, slack, time, wrap = 0) {
-    if (!chain) return; const { links, loop, q } = chain; links.visible = loop.visible = true; const len = hand.distanceTo(end), n = Math.min(64, Math.max(4, Math.round(len / .36)));
-    links.count = n; const at = u => { v.lerpVectors(hand, end, u); const w = Math.sin(u * Math.PI); v.y += -slack * w + slack * .35 * Math.sin(u * 9 - time * 13) * w; const s = slack * .5 * Math.sin(u * 7 + time * 11) * w; v.x += s * (end.z - hand.z) / (len + .1); v.z -= s * (end.x - hand.x) / (len + .1); return v; };
+    if (!chain) return; const { links, loop, q } = chain; chain.show(true); const len = hand.distanceTo(end), n = Math.min(64, Math.max(4, Math.round(len / .36)));
+    links.count = chain.inks[0].count = n; const at = u => { v.lerpVectors(hand, end, u); const w = Math.sin(u * Math.PI); v.y += -slack * w + slack * .35 * Math.sin(u * 9 - time * 13) * w; const s = slack * .5 * Math.sin(u * 7 + time * 11) * w; v.x += s * (end.z - hand.z) / (len + .1); v.z -= s * (end.x - hand.x) / (len + .1); return v; };
     for (let i = 0; i < n; i++) { const u = (i + .5) / n; at(Math.min(1, u + .01)); d.copy(v); at(u); q.position.copy(v); d.sub(v).normalize(); q.quaternion.setFromUnitVectors(Z, d); q.rotateY(i % 2 ? Math.PI / 2 : 0); q.scale.setScalar(1); q.updateMatrix(); links.setMatrixAt(i, q.matrix); }
-    const r = wrap || .62; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; q.position.set(end.x + Math.sin(a) * r, end.y + (wrap ? .22 * Math.sin(a * 2) : .08 * Math.sin(a * 3 + time * 9)), end.z + Math.cos(a) * r); q.rotation.set(i % 2 ? Math.PI / 2 : 0, a + Math.PI / 2, Math.PI / 2, 'YXZ'); q.scale.setScalar(r / .62 * .95); q.updateMatrix(); loop.setMatrixAt(i, q.matrix); }
+    const r = wrap || .74, m = loop.count; for (let i = 0; i < m; i++) { const a = i / m * 6.283; q.position.set(end.x + Math.sin(a) * r, end.y + (wrap ? .22 * Math.sin(a * 2) : .10 * Math.sin(a * 3 + time * 9)), end.z + Math.cos(a) * r); q.quaternion.setFromUnitVectors(Z, d.set(Math.cos(a), 0, -Math.sin(a))); q.rotateY(i % 2 ? Math.PI / 2 : .2); q.scale.setScalar(r * 6.283 / m / .40); q.updateMatrix(); loop.setMatrixAt(i, q.matrix); }
     links.instanceMatrix.needsUpdate = loop.instanceMatrix.needsUpdate = true;
   }
-  function stowChain() { if (chain) chain.links.visible = chain.loop.visible = false; }
+  function stowChain() { chain?.show(false); }
 
   function update(dt, feet = []) {
     moveColumns(dt); if (!water) return; const w = water, u = w.u; w.t += dt; const d_ = w.goal - w.level; w.level += Math.sign(d_) * Math.min(Math.abs(d_), w.speed * dt);
@@ -171,7 +172,7 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
   const inRoom = (x, z) => Math.abs(x - A.x) < A.half && Math.abs(z - A.z) < A.half;
   // under the loading screen: build it all and let everything be drawn once. Returns what puts it away again
   function warm() {
-    build(); const all = [water.m, ...bits.all, chain.links, chain.loop]; for (const m of all) { m.visible = true; m.userData.cull = m.frustumCulled; m.frustumCulled = false; }
+    build(); const all = [water.m, ...bits.all, ...chain.all]; for (const m of all) { m.visible = true; m.userData.cull = m.frustumCulled; m.frustumCulled = false; }
     pose.position.set(A.x, y0 - 40, A.z); pose.scale.setScalar(.01); pose.updateMatrix(); for (const h of [posts, bits]) { h.put(0, pose.matrix); h.done(); } chain.links.setMatrixAt(0, pose.matrix); chain.loop.setMatrixAt(0, pose.matrix);
     return () => { for (const m of all) { m.visible = false; m.frustumCulled = m.userData.cull; } posts.hide(0); bits.hide(0); posts.done(); };
   }

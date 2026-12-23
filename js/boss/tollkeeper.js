@@ -41,7 +41,10 @@ export function createTollkeeper(env) {
       props.columnsUp();
       if (!tide.phase) props.tide(n >= K.tide.fromPhase ? K.tide.ankle : 0, 1.6);
     },
-    swing(...a) { swings.show(...a, boss.phase); skin.flare(.35, a[3]); },
+    swing(x, z, ang, windup, side = 1) {
+      swings.show(x, z, ang, windup, boss.phase); skin.flare(.35, windup); const s = swings.list.at(-1);
+      looks.add(null, Math.max(.01, windup - .09), null, () => { if (swings.list.includes(s)) play(K.melee.sweep, x, z, { facing: ang, level: boss?.phase, overrides: { side } }); });
+    },
     // the third blow: down on one spot
     drop(x, z, r, t, lvl, damage) { const m = K.melee.third; looks.warnCircle(m.look.warn, x, z, r, t, lvl); drops.push({ x, z, r, t, damage, land: m.look.land }); },
     expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
@@ -66,7 +69,7 @@ export function createTollkeeper(env) {
     // the chain. len = how far it flies, cx = the column that is in its way (null = none)
     aimChain(x, z, ang, len, lvl) { const q = K.E; looks.warnLine(q.look.warn, x, z, ang, len, q.widthM, q.windup, lvl); sfx('chainLift'); if (mirrored) boss.act = { kind: 'E', t: 0 }; },
     hurl(x, z, ang, len, cx, cz, cr) { sfx('chainThrow'); hook = { x, z, ang, len, t: 0, col: cx === null ? null : { x: cx, z: cz, r: cr }, caught: false, stage: 'fly' }; },
-    held() { toast('His chain is caught on the column. Hit him'); sfx('chainCatch'); SHOW.expose(K.E.tugSeconds); if (hook) hook.stage = 'held'; },
+    held() { toast('His chain is caught on the column. Hit him'); sfx('chainCatch'); SHOW.expose(K.E.tugSeconds); if (hook) { hook.stage = 'held'; if (hook.col) play(K.E.look.caught, hook.col.x, hook.col.z, { overrides: { radius: 3 } }); } },
     freed() { hook = null; props.stowChain(); },
     // Eleven Bells: every place with its number, the times are the same for both
     bells(list, lvl) {
@@ -103,14 +106,14 @@ export function createTollkeeper(env) {
   function begin(kind, again = false) {
     const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase, cd = s => s * K.cooldownScale[ph()], d = dist(x, z, p.x, p.z) || 1, ang = Math.atan2(p.x - x, p.z - z);
     if (kind === 'melee') {
-      blow = again ? (blow + 1) % 2 : 0; share('cue', PLAIN[blow], again ? K.melee.again : K.melee.windup); const a = swings.aim(e, p, again).map(r2); share('swing', ...a);
+      blow = again ? (blow + 1) % 2 : 0; share('cue', PLAIN[blow], again ? K.melee.again : K.melee.windup); const a = swings.aim(e, p, again).map(r2); share('swing', ...a, blow ? -1 : 1);
       e.act = { kind, t: 0, x: a[0], z: a[1], ang: a[2], windup: a[3], end: a[3] + .3 }; e.face = a[2]; e.melee = K.melee.cooldown;
     } else if (kind === 'melee3') {
-      const m = K.melee.third, k = Math.min(m.ahead, Math.max(2, d)), tx = r2(x + (p.x - x) / d * k), tz = r2(z + (p.z - z) / d * k); blow = 1; share('cue', 'melee3', m.windup); share('drop', tx, tz, m.radiusM, m.windup, lvl, m.damage);
+      const m = K.melee.third, k = Math.min(m.ahead, Math.max(m.near, d)), tx = r2(x + (p.x - x) / d * k), tz = r2(z + (p.z - z) / d * k); blow = 1; share('cue', 'melee3', m.windup); share('drop', tx, tz, m.radiusM, m.windup, lvl, m.damage);
       e.act = { kind, t: 0, tx, tz, r: m.radiusM, windup: m.windup, end: m.windup + .55 }; e.face = ang; e.melee = K.melee.cooldown;
     } else if (kind === 'Q') {
       // he steps in while the club goes up, so the head of it comes down where you stood
-      const q = K.Q, go = Math.max(0, d - q.reachM), step = Math.min(go, q.range - q.reachM), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = ok ? sx : x, bz = ok ? sz : z, k = Math.min(q.reachM, Math.max(2, dist(bx, bz, p.x, p.z)));
+      const q = K.Q, go = Math.max(0, d - q.reachM), step = Math.min(go, q.range - q.reachM), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = ok ? sx : x, bz = ok ? sz : z, k = Math.min(q.reachM, Math.max(q.nearM, dist(bx, bz, p.x, p.z)));
       const tx = r2(bx + (p.x - x) / d * k), tz = r2(bz + (p.z - z) / d * k); share('cue', 'Q', q.windup); share('slam', tx, tz, lvl);
       e.act = { kind, t: 0, x: bx, z: bz, tx, tz, r: q.radiusM, windup: q.windup, end: q.windup + q.stuckSeconds }; e.face = ang; e.cds.Q = cd(q.cooldown);
     } else if (kind === 'W') {
@@ -213,7 +216,7 @@ export function createTollkeeper(env) {
     const h = hook, q = K.E, ux = Math.sin(h.ang), uz = Math.cos(h.ang), e = boss; h.t += dt; fist(); const y = env.groundY(e.g.position.x, e.g.position.z);
     if (h.stage === 'held') { tip.set(h.col.x, env.groundY(h.col.x, h.col.z) + 1.35, h.col.z); props.placeChain(hand, tip, .10, h.t, h.col.r + .22); return; }
     const go = Math.min(1, h.t / q.flight), back = Math.max(0, h.t - q.flight) / q.pullSeconds, reach = h.len * (h.caughtAt ? Math.min(go, h.caughtAt / h.len) : go);
-    if (!h.caught && !h.col && !env.st.dead) { const s = (pp.x - h.x) * ux + (pp.z - h.z) * uz, off = Math.abs((pp.x - h.x) * uz - (pp.z - h.z) * ux); if (s > .5 && s < reach + .3 && back < .15 && off < q.widthM / 2 + .35 && !env.st.jump && !env.st.dodge) { h.caught = true; h.caughtAt = Math.max(s, .6); h.hold = 0; sfx('chainCatch'); env.hurt(dmg(q.damage)); env.shake(.25); } }
+    if (!h.caught && !h.col && !env.st.dead) { const s = (pp.x - h.x) * ux + (pp.z - h.z) * uz, off = Math.abs((pp.x - h.x) * uz - (pp.z - h.z) * ux); if (s > .5 && s < reach + .3 && back < .15 && off < q.widthM / 2 + .35 && !env.st.jump && !env.st.dodge) { h.caught = true; h.caughtAt = Math.max(s, .6); h.hold = 0; sfx('chainCatch'); play(q.look.caught, pp.x, pp.z); env.hurt(dmg(q.damage)); env.shake(.25); } }
     if (h.caught) {   // pulled in, stopped by anything solid
       h.hold += dt; env.hold?.(.08); const d = dist(pp.x, pp.z, e.g.position.x, e.g.position.z), step = Math.min(Math.max(0, d - q.pullTo), h.caughtAt / q.pullSeconds * dt * 1.15); if (step > 0) env.pull((e.g.position.x - pp.x) / d * step, (e.g.position.z - pp.z) / d * step);
       tip.set(pp.x, env.groundY(pp.x, pp.z) + 1, pp.z); props.placeChain(hand, tip, .15, h.t); if (h.hold > q.pullSeconds) { hook = null; props.stowChain(); } return;

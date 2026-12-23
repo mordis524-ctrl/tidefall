@@ -293,7 +293,9 @@ ANIMATIONS.push(
   captain('tollWave', 'Ring of water', 'tollWave', { ...tollSea, color: [.03, .40, .48], duration: 1.5, from: 1.6, radius: 12.5, height: 1.15, width: 1.5 }),
   captain('tollCrown', 'Crown of water', 'crown', { ...tollSea, color: [.04, .44, .52], duration: .9, radius: 1.5, height: 2.4, teeth: 11, count: 20, spread: 2.6, lift: 2.8, shardSize: .11 }),
   captain('tollSurge', 'The tide breaks on a stone', 'crown', { ...tollSea, color: [.04, .44, .52], duration: 1, radius: 2.95, height: 1.15, teeth: 23, skirt: .22, drops: false }),
-  captain('tollCrash', 'The club lands', 'iceCrack', { ...brine, ...tollSea, edge: [1.3, 1, .45], mistColor: [.10, .26, .28], duration: 1.3, radius: 3, thickness: .09, count: 9, segments: 6, shake: .2, shakeDuration: .24, lift: 1.1, burst: .2, puffs: 26, opacity: .4 }, { count: 11 }, { count: 13 })
+  captain('tollSweep', 'The club sweeps', 'sweep', { ...tollSea, color: [.04, .46, .54], duration: .5, radius: 4.7, span: 2.6, height: 2, side: 1 }),
+  captain('tollCrash', 'The club lands', 'clubFall', { ...tollSea, color: [.05, .60, .62], duration: 1.3, radius: 3, count: 9, splash: 1.5, spread: 2.2, lift: 2.4, shardSize: .11, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13 }),
+  captain('tollCatch', 'The chain bites', 'bellRing', { ...tollSea, edge: [1.3, .9, .35], duration: .55, radius: 2.4, halo: 1.6, height: 1.2, count: 3 }),
 );
 
 // THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
