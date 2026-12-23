@@ -1,9 +1,11 @@
 # Job 25, buffs and status effects: where it stands
-Branch `job25-status`. Order: docs/TONIGHT.md, job 25. All three steps are built. Open: the blind score (pictures in the lead's judge25 folder), and the owner's yes for the lasting burn and poison.
+Branch `job25-status`. Order: docs/TONIGHT.md, job 25. All three steps are built and on main. The second try (burning, poisoned, stronger, big fights, the row) is on this branch; open: its blind score, then `statusLooks: true`, and the owner's yes for the lasting burn and poison.
 
 1. **The list and the module.** `js/data/statuses.js` (names, colors, icons, sentences, looks, test names, the numbers of the lasting burn and poison), `js/status/store.js` (the pure store: `status.set / clear / list / tick`), `js/game/statuses.js` (reads timers that were there before, co-op, test link). No fight number changed.
 2. **The row.** `js/hud/statusRow.js`, `js/data/statusRow.js`, `css/statusRow.css`; put on the page by `js/game/hud.js`: over the hero's bar, under the boss bar (left end, so it never covers his face), under the friend's bar.
 3. **The body.** `js/status/bodies.js` (tint, edge light and colored ink line on the meshes that are there anyway), `js/status/pieces.js` (flames, bubbles, frost, stars, drops, arrow heads in one draw; ice blocks in one; glass shells in one), `js/game/statusLooks.js` (who gets what each frame). Five new painted shapes at the end of `js/fx/paintAtlas.js`.
+
+4. **Crowds** (second try): from 4 bodies with a status on, enemies' pieces shrink and thin out (`CROWD` in js/game/statusLooks.js); the hero's and a boss's never do. What others wear fades where it would cover the hero (`keepClear`), and he shines through whoever stands in front of him (`js/status/shineThrough.js`, one more draw, only then).
 
 Switches: `statusLooks` (row and bodies), `heroAilments` (enemies can set the hero on fire or poison him; off).
 
@@ -29,4 +31,4 @@ js/abilityEngine.js `burn()` used a name it never got (`a`), so the first abilit
 ## Left as it is
 - A Warded elite keeps his gold bubble and the Necromancer his bone shards: they are their own signs, not a second status look.
 - Minions and pets show no statuses.
-- War Cry's gold edge no longer blinks in its last second; its pearl and the weapon glow still do.
+- War Cry has no gold edge around the body anymore (the scorer: a wash that hides the hero): light in arms and weapon, a gold sword and arrow heads over the head.

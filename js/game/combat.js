@@ -47,6 +47,7 @@ function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',
 export function killEnemy(e){
   if(e.def?.yields?.(e))return;   // LAND: somebody with a name gives up instead
   if(e.def?.boss)bareBody(e);
+  if(e.def?.boss&&!coop.guest&&dungeon?.spared?.(e))return;   // DUNGEON MAPS: the Ice Giant goes under the ice instead
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
   if(coop.on&&coop.far(e)){bareBody(e);clearAim(e);e.dead=.001;return;}   // LAND: his friend did it, far away: no pay for that

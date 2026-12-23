@@ -3,6 +3,7 @@
 import { status, HERO, FRIEND } from '../status/store.js';
 import { createBodies } from '../status/bodies.js';
 import { createPieces } from '../status/pieces.js';
+import { createShine } from '../status/shineThrough.js';
 import { BODY, STATUSES } from '../data/statuses.js';
 import { NEW } from '../data/newLooks.js';
 import { graphics } from '../graphics/preferences.js';
@@ -10,19 +11,25 @@ import { MODELS } from '../models.js';
 import { modelOf } from '../enemyPool.js';
 import { camera, scene } from '../core.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { heldPivot } from '../stones/weaponLooks.js';
 import * as THREE from 'three';
-import { G, bossScene, flashOn, heroModel, player, stage } from './index.js';
+import { G, bossScene, enemies, flashOn, heroModel, st, player, stage, tipHeight } from './index.js';
 
-export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null;
-const FAR = 25, CROWD = 9;   // metres from the camera (the hero stands at 16) after which only the tint is left; more bodies than this draw half of everything
-const seen = new WeakMap(), iced = new Map(); let busy = 0, seeds = 0;
+export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks ? createShine([.35, 1.25, 1.3]) : null;
+const FAR = 25;   // metres from the camera (the hero stands at 16) after which only the tint is left
+const CROWD = { from: 4, full: 10, size: .6 };   // this many bodies with a status and the enemies' pieces start to shrink, from `full` on only the main ones are left; the hero's and a boss's never do
+const seen = new WeakMap(), iced = new Map(); let busy = 0, crowd = 0, seeds = 0, hidden = 0;
+// how many enemies stand between the hero and the camera
+const inFront = () => { const p = player.position; let n = 0; for (const e of enemies) { if (e.dead) continue; const x = e.g.position.x - p.x, z = e.g.position.z - p.z; if (Math.abs(x) < 1.1 && z > -.2 && z < 2.6) n++; } return n; };
 
 // where its head and hands are, found once per body
 function partsOf(root) {
-  let p = seen.get(root); if (p) return p; p = { head: null, hands: [], at: new THREE.Vector3(), hand: [new THREE.Vector3(), new THREE.Vector3()], seed: (seeds = (seeds + 2.4) % 40) };
+  let p = seen.get(root); if (p) return p; p = { head: null, hands: [], at: new THREE.Vector3(), hand: [new THREE.Vector3(), new THREE.Vector3()], arm: [new THREE.Vector3(), new THREE.Vector3()], blade: [new THREE.Vector3(), new THREE.Vector3()], seed: (seeds = (seeds + 2.4) % 40) };
   root.traverse(o => { if (!o.isBone) return; const n = o.name.replace(/^mixamorig:?/i, '').toLowerCase(); if (!p.head && (n === 'head' || n === 'mask' || n === 'crown')) p.head = o; if (/^(hand[lr]|(left|right)hand|claw-?1)$/.test(n) && p.hands.length < 2) p.hands.push(o); });
   seen.set(root, p); return p;
 }
+// where the held weapon is: its grip and its tip (measured once per weapon, js/game/heroCombo.js)
+function bladeOf(root, [grip, tip]) { const v = heldPivot(root), y = v && tipHeight(v); if (!y) return null; v.localToWorld(grip.set(0, 0, 0)); v.localToWorld(tip.set(0, y, 0)); return [grip, tip]; }
 const place = (o, v) => v.setFromMatrixPosition(o.matrixWorld);
 function bodyOf(who) {
   let root, at, yaw, h = 1.8, w = 1, plain = true;
@@ -34,27 +41,30 @@ function bodyOf(who) {
     h = m ? (MODELS[modelOf(who.type, who.def)]?.height || 1.8) * (m.body.scale.y || 1) : 1.8 * (who.def.size || 1); w = Math.min(1.7, Math.max(.8, (who.def.size || 1) * 1.8 / h));
   }
   if (!root) return null; const p = partsOf(root);
-  return { root, plain, x: at.x, y: at.y, z: at.z, yaw, h, w, seed: p.seed, head: p.head && place(p.head, p.at), hands: p.hands.map((o, i) => place(o, p.hand[i])) };
+  return { root, plain, x: at.x, y: at.y, z: at.z, yaw, h, w, seed: p.seed, head: p.head && place(p.head, p.at), hands: p.hands.map((o, i) => place(o, p.hand[i])), arms: p.hands.map((o, i) => o.parent?.isBone ? place(o.parent, p.arm[i]) : null), weapon: who === HERO || who === FRIEND ? bladeOf(root, p.blade) : null };
 }
 // Called once a frame after every body has moved (js/game/start.js)
 export function updateStatusLooks(dt) {
   if (!bodies) return; const calm = graphics.reduceFlash, wearing = new Set(); let now = 0;
-  pieces.begin(dt, calm); bodies.tick(G.t, calm);
+  pieces.begin(dt, calm); bodies.tick(G.t, calm); pieces.keepClear(player.position.x, player.position.y + .95, player.position.z);
+  crowd += (Math.min(1, Math.max(0, (busy - CROWD.from) / (CROWD.full - CROWD.from))) - crowd) * Math.min(1, dt * 4);
   if (!bossScene.active && !stage.on) for (const who of status.everyone()) {
     if (who.dead) continue; const list = status.list(who).filter(s => s.def.body && s.look); if (!list.length) continue;
     const b = bodyOf(who); if (!b) continue;
     let top = null; for (const s of list) { const L = BODY[s.def.body]; if (L.rim && (!top || L.rank > BODY[top].rank)) top = s.def.body; }
     bodies.wear(b.root, top, b.plain); if (top) wearing.add(b.root);
     if (Math.hypot(b.x - camera.position.x, b.y - camera.position.y, b.z - camera.position.z) > FAR && !who.def?.boss) continue;
-    now++; b.few = busy > CROWD && who !== HERO ? .5 : 1; let shell = false;
+    const mine = who === HERO, big = mine || who.def?.boss, k = big ? 0 : crowd; now++; b.few = 1 - .7 * k; b.size = 1 - (1 - CROWD.size) * k; let shell = false;
+    // in a crowd an enemy shows the one that counts most, not three on top of each other
+    const main = k > .5 ? list.filter(s => BODY[s.def.body].pieces).sort((a, c) => BODY[c.def.body].rank - BODY[a.def.body].rank)[0] : null;
     for (const s of list) {
       const L = BODY[s.def.body]; b.age = s.age; b.slow = s.n.slow;
       if (L.ice) { pieces.ice(b); iced.set(who, { x: b.x, y: b.y, z: b.z, h: b.h, seed: b.seed, f: G.t }); }
       if (L.shell && !shell) { shell = true; pieces.shell(b, s.def.shell); }
-      if (L.pieces) pieces.show(L.pieces, b);
+      if (L.pieces && (!main || main === s)) pieces.show(L.pieces, b, mine);
     }
   }
-  busy = now;
+  busy = now; hidden += ((crowd > .2 && !st.dead && inFront() >= 1 ? 1 : 0) - hidden) * Math.min(1, dt * 6); shine.show(heroModel.body, bossScene.active || stage.on ? 0 : hidden * .95);
   for (const [who, b] of iced) if (b.f !== G.t) { iced.delete(who); if (dt > 0) pieces.shatter(b); }
   bodies.keep(wearing); pieces.end();
 }
@@ -63,5 +73,5 @@ export const bareBody = e => { status.forget(e); bodies?.wear(e.g, null); };
 export function clearStatusLooks() { bodies?.clear(); pieces?.clear(); iced.clear(); }
 // Drawn once behind the loading screen (js/game/warmFight.js)
 export const statusSamples = () => pieces ? pieces.samples() : [];
-export const tryOn = (roots, on) => { if (bodies) for (const r of roots) if (r) bodies.wear(r, on ? 'chill' : null); };
-globalThis.tfStatus.looks = { bodies, pieces, STATUSES };
+export const tryOn = (roots, on) => { shine?.show(heroModel.body, on ? 1 : 0); if (bodies) for (const r of roots) if (r) bodies.wear(r, on ? 'chill' : null); };
+globalThis.tfStatus.looks = { bodies, pieces, shine, STATUSES };

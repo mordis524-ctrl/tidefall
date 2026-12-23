@@ -3,7 +3,7 @@
 // The friend in a co-op game draws the same (share.mark in js/coop/sharedLooks.js): only p and the plain numbers in o get there.
 import * as T from 'three';
 import { NEW } from '../data/newLooks.js';
-const OVER8 = ['next', 'leftBehind'];   // these are on without the switch
+const OVER8 = ['next', 'leftBehind', 'brightSpoils', 'notYet', 'badIdea', 'comet', 'cometHit', 'bell', 'parade'];   // these are on without the switch (8 or more; the owner, Dec 23: small things may be a little under)
 import { INK, createPaint, paintSamplesOf } from '../fx/paintKit.js';
 import { dimDrops } from '../rares/rareLooks.js';
 import { COAST, createCoastLooks } from './coastLooks.js';   // LAND

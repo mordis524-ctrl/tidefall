@@ -1,18 +1,32 @@
 // DUNGEON MAPS: turns a map file (js/data/dungeons/*.js: places and paths) into floors, gates and heights. Pure geometry, no three.js:
 // the zone file, the director (js/runs/mapDirector.js) and tools/check-map.mjs share it. The old shuffled runs use runLayout.js instead.
-//   place  { id, name, type, at: [x, z], shape: 'round' | 'box' | 'poly' (poly: [[dx, dz], ...] seen from `at`), r: [half width, half depth], y: floor height, secret, closed,
+//   place  { id, name, type, at: [x, z], shape: 'round' | 'box' | 'hall' (js/data/dungeons/iceCaverns.js) | 'poly' (poly: [[dx, dz], ...] seen from `at`), r: [half width, half depth], y: floor height, secret, closed,
 //            steps: [{ at: [dx, dz], r: [half width, half depth], y: how much higher, round, rim: slope width }] }
 //   path   { id, from, to, pts: [[x, z], ...] (the first point lies inside `from`, the last inside `to`), w, gate: 0..1 along it, opens, secret }
 import { inPoly, polyEdgeDist } from './runLayout.js';
 
 const ring = (x, z, rx, rz, n, lump = 0, seed = 0) => Array.from({ length: n }, (_, k) => { const t = k / n * Math.PI * 2, j = 1 - lump * (.5 + .5 * Math.sin(3 * t + seed * 2.1) * Math.cos(2 * t + seed)); return [+(x + Math.sin(t) * rx * j).toFixed(2), +(z + Math.cos(t) * rz * j).toFixed(2)]; });
 const box = (x, z, a, b, c = 1.4) => [[x - a + c, z + b], [x + a - c, z + b], [x + a, z + b - c], [x + a, z - b + c], [x + a - c, z - b], [x - a + c, z - b], [x - a, z - b + c], [x - a, z + b - c]];
+// a long bending room: its middle line, half its width, and gaps to hide in. Returns the outline and the line itself with lengths
+function hall({ line, half, bays = [] }, x0, z0) {
+  const P = line.map(([x, z]) => [x + x0, z + z0]), seg = []; let L = 0; for (let i = 1; i < P.length; i++) { const dx = P[i][0] - P[i - 1][0], dz = P[i][1] - P[i - 1][1], l = Math.hypot(dx, dz); seg.push({ x: P[i - 1][0], z: P[i - 1][1], ux: dx / l, uz: dz / l, l, s: L }); L += l; }
+  const side = e => { const out = []; seg.forEach((q, i) => {
+    const nx = -q.uz * e, nz = q.ux * e, prev = seg[i - 1], pt = (s, d) => [q.x + q.ux * s + nx * d, q.z + q.uz * s + nz * d];
+    if (!prev) out.push(pt(0, half)); else { const bx = nx - prev.uz * e, bz = nz + prev.ux * e, k = half * 2 / (bx * bx + bz * bz); out.push([q.x + bx * k, q.z + bz * k]); }
+    for (const b of bays) if (b.side === e && b.s >= q.s && b.s < q.s + q.l) { const s = b.s - q.s; out.push(pt(s - b.w / 2, half), pt(s - b.w / 2 + .3, half + b.d), pt(s + b.w / 2 - .3, half + b.d), pt(s + b.w / 2, half)); }
+    if (i === seg.length - 1) out.push(pt(q.l, half)); }); return out; };
+  const at = s => { const q = seg.findLast(q => q.s <= s) || seg[0], d = Math.max(0, Math.min(q.l, s - q.s)); return { x: q.x + q.ux * d, z: q.z + q.uz * d, ux: q.ux, uz: q.uz }; };
+  // where a point lies: s = how far along, off = how far from the middle
+  const along = (x, z) => { let best = { s: 0, off: 1e9 }; for (const q of seg) { const d = Math.max(0, Math.min(q.l, (x - q.x) * q.ux + (z - q.z) * q.uz)), o = Math.hypot(x - q.x - q.ux * d, z - q.z - q.uz * d); if (o < best.off) best = { s: q.s + d, off: o }; } return best; };
+  return { poly: [...side(1), ...side(-1).reverse()].map(p => p.map(v => +v.toFixed(2))), length: L, at, along };
+}
 const smooth = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
 export function layoutMap(map) {
   const rooms = map.places.map((def, i) => {
     const [x, z] = def.at, [rx, rz] = def.r;
-    return { i, id: def.id, def, type: def.type, c: [x, z], rx, rz, y: def.y || 0, poly: def.shape === 'poly' ? def.poly.map(([a, b]) => [x + a, z + b]) : def.shape === 'box' ? box(x, z, rx, rz, def.corner) : ring(x, z, rx, rz, 28, def.lump ?? .05, i + 1), secret: !!def.secret, closed: !!def.closed };
+    const H = def.shape === 'hall' ? hall(def, x, z) : null;
+    return { i, id: def.id, def, hall: H, type: def.type, c: [x, z], rx, rz, y: def.y || 0, poly: H ? H.poly : def.shape === 'poly' ? def.poly.map(([a, b]) => [x + a, z + b]) : def.shape === 'box' ? box(x, z, rx, rz, def.corner) : ring(x, z, rx, rz, 28, def.lump ?? .05, i + 1), secret: !!def.secret, closed: !!def.closed };
   });
   const by = Object.fromEntries(rooms.map(r => [r.id, r]));
   const paths = map.paths.map(def => {
@@ -63,7 +77,7 @@ export function layoutMap(map) {
     if (r.def.start || !p) { const [dx, dz] = r.def.start || [0, 0]; return { x: r.c[0] + dx, z: r.c[1] + dz, yaw: r.def.yaw ?? Math.PI }; }
     const q = p.at(p.gs == null ? p.sb + 1.5 : Math.max(p.sa, p.gs - 2.6)); return { x: q.x, z: q.z, yaw: Math.atan2(q.ux, q.uz) };
   }
-  for (const r of rooms) { r.spawns = []; for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2 + .3, x = r.c[0] + Math.sin(t) * r.rx * .74, z = r.c[1] + Math.cos(t) * r.rz * .74; if (inPoly(x, z, r.poly) && polyEdgeDist(x, z, r.poly) > 1) r.spawns.push([+x.toFixed(2), +z.toFixed(2)]); } }
+  for (const r of rooms) { r.spawns = []; for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2 + .3, x = r.c[0] + Math.sin(t) * r.rx * .74, z = r.c[1] + Math.cos(t) * r.rz * .74; if (inPoly(x, z, r.poly) && polyEdgeDist(x, z, r.poly) > 1 && !(r.def.top && z > r.c[1] - r.rz * .3)) r.spawns.push([+x.toFixed(2), +z.toFixed(2)]); } }
   const shown = rooms.filter(r => !r.secret);
   return { map, perches, rooms, by, paths, gates, final: gates.find(g => g.path.def.opens === 'final') || null, corridors: paths.filter(p => !p.secret).flatMap(p => p.polys), shown, roomAt, pathAt, floorAt, stand, sideOf, reach, route, entry, inPoly, polyEdgeDist };
 }

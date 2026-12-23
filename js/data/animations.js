@@ -289,6 +289,7 @@ ANIMATIONS.push(
   captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
   captain('tollBlaze', 'Light gathers in the crack', 'blaze', { ...tollSea, color: [.02, .62, .56], edge: [.55, 1.25, 1.1], duration: 1.34, radius: 3.1, height: 4.5, count: 15 }),
   captain('tollNote', 'One stroke of the bell', 'bellRing', { ...tollSea, duration: .6, radius: 3.4, halo: 3.4, height: 4.7, count: 2 }),
+  captain('tollThread', 'The order of the bells', 'thread', { ...tollSea, duration: 9.6 }),
   captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], hot: [1.5, .30, .08], duration: 3.4, radius: 3, soon: 1.4 }),
   captain('tollBurst', 'A bell of light', 'bellBurst', { ...tollSea, color: [.05, .62, .62], duration: .85, radius: 3, height: 3.7, count: 18, spread: 3.2, lift: 2.6, shardSize: .13 }),
   captain('tollWave', 'Ring of water', 'tollWave', { ...tollSea, color: [.03, .40, .48], duration: 1.5, from: 1.6, radius: 12.5, height: 1.15, width: 1.5 }),
@@ -360,7 +361,11 @@ ANIMATIONS.push(
     speed: .7, opacity: .9, ringRadius: .78, ringWidth: .035, ticks: 18, motes: 10 } },
   { id: 'auraFrostBreath', name: 'Aura: Frost Breath', draw: 'auraFrost', settings: {
     duration: 6, glow: 1, color: [.7, .88, 1.05], edge: [1, 1.25, 1.45], count: 14, size: .07, radius: .95, height: 1.9,
-    speed: .45, opacity: .3, puffs: 9, puffSize: .9, breathEvery: 3.2, breathHeight: 1.62 } }
+    speed: .45, opacity: .3, puffs: 9, puffSize: .9, breathEvery: 3.2, breathHeight: 1.62 } },
+  // DUNGEON MAPS: the same frost, lying flat and wide around the feet
+  { id: 'auraStillRing', name: 'Aura: Still Ring', draw: 'auraFrost', settings: {
+    duration: 6, glow: 1.1, color: [.35, .6, 1.1], edge: [.8, 1.15, 1.45], count: 22, size: .06, radius: 1.35, height: .45,
+    speed: .3, opacity: .42, puffs: 12, puffSize: .55, breathEvery: 9, breathHeight: .3 } }
 );
 
 // COMBO: the Gladiator's big third hit and the twinkle before it (js/fx/comboFx.js; colors and sizes in js/data/combos.js).

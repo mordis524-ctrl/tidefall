@@ -122,7 +122,10 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
     m.renderOrder = -.5; m.visible = false; m.position.set(A.x, 0, A.z); scene.add(m);   // order: over the painted floor (-1), before every other see-through thing, so sparks and stars over the water are not painted over
     for (const v of isles) if (v.w) { v.x -= A.x; v.y -= A.z; } water = { m, u: m.material.uniforms, isles, goal: 0, level: 0, speed: 1, ringAge: 9, t: 0 };
     // ---------- the thrown chain ----------
-    const link = new THREE.TorusGeometry(.19, .072, 8, 14).scale(1, 1.45, 1), a = herd(scene, link, toon(LOOK.chain.iron), 64, .022), b = herd(scene, link, toon(LOOK.chain.gold), 18, .022), show = v => { for (const m of [...a.all, ...b.all]) m.visible = v; };
+    // old iron like the chains around his chest: brown, darker inside, worn bright on the outside, rust in patches
+    const ci = new THREE.Color(LOOK.chain.iron), cr = new THREE.Color(LOOK.chain.rust), cd = new THREE.Color(LOOK.chain.dark), cw = new THREE.Color(LOOK.chain.worn), mix = new THREE.Color();
+    const paintLink = (x, y, z) => { const r = Math.hypot(x, y / 1.45), out = (r - .19) / .072, spot = Math.sin(x * 41 + z * 23) * Math.sin(y * 29 + 1.7); mix.copy(ci).lerp(cr, spot > .15 ? .8 : 0).lerp(cd, Math.max(0, -out) * .75).lerp(cw, Math.max(0, out - .35) * .7); return mix.toArray(); };
+    const link = merged([[new THREE.TorusGeometry(.19, .072, 8, 14).scale(1, 1.45, 1), paintLink]]), ironPaint = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .85, emissive: LOOK.chain.iron, emissiveIntensity: .10, vertexColors: true })), a = herd(scene, link, ironPaint, 64, .022), b = herd(scene, link, ironPaint, 18, .022), show = v => { for (const m of [...a.all, ...b.all]) m.visible = v; };
     show(false); chain = { links: a.body, loop: b.body, inks: [a.line, b.line], all: [...a.all, ...b.all], show, q: new THREE.Object3D() };
   }
   // ---------- the columns: they come up out of the floor, and break into pieces ----------
@@ -155,7 +158,7 @@ export function tollProps({ scene, groundY, circles, raised, burst, sfx, room, K
     if (!chain) return; const { links, loop, q } = chain; chain.show(true); const len = hand.distanceTo(end), n = Math.min(64, Math.max(4, Math.round(len / .36)));
     links.count = chain.inks[0].count = n; const at = u => { v.lerpVectors(hand, end, u); const w = Math.sin(u * Math.PI); v.y += -slack * w + slack * .35 * Math.sin(u * 9 - time * 13) * w; const s = slack * .5 * Math.sin(u * 7 + time * 11) * w; v.x += s * (end.z - hand.z) / (len + .1); v.z -= s * (end.x - hand.x) / (len + .1); return v; };
     for (let i = 0; i < n; i++) { const u = (i + .5) / n; at(Math.min(1, u + .01)); d.copy(v); at(u); q.position.copy(v); d.sub(v).normalize(); q.quaternion.setFromUnitVectors(Z, d); q.rotateY(i % 2 ? Math.PI / 2 : 0); q.scale.setScalar(1); q.updateMatrix(); links.setMatrixAt(i, q.matrix); }
-    const r = wrap || .74, m = loop.count; for (let i = 0; i < m; i++) { const a = i / m * 6.283; q.position.set(end.x + Math.sin(a) * r, end.y + (wrap ? .22 * Math.sin(a * 2) : .10 * Math.sin(a * 3 + time * 9)), end.z + Math.cos(a) * r); q.quaternion.setFromUnitVectors(Z, d.set(Math.cos(a), 0, -Math.sin(a))); q.rotateY(i % 2 ? Math.PI / 2 : .2); q.scale.setScalar(r * 6.283 / m / .40); q.updateMatrix(); loop.setMatrixAt(i, q.matrix); }
+    const r = wrap || .86, m = loop.count;   /* links leaning, not standing: a round loop from above */ for (let i = 0; i < m; i++) { const a = i / m * 6.283; q.position.set(end.x + Math.sin(a) * r, end.y + (wrap ? .22 * Math.sin(a * 2) : .05 * Math.sin(a + time * 9)), end.z + Math.cos(a) * r); q.quaternion.setFromUnitVectors(Z, d.set(Math.cos(a), 0, -Math.sin(a))); q.rotateY(i % 2 ? 1.05 : .25); q.scale.setScalar(r * 6.283 / m / .40); q.updateMatrix(); loop.setMatrixAt(i, q.matrix); }
     links.instanceMatrix.needsUpdate = loop.instanceMatrix.needsUpdate = true;
   }
   function stowChain() { chain?.show(false); }

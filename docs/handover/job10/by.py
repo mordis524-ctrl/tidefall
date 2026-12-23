@@ -1,5 +1,5 @@
 import json,sys,collections
-R=json.load(open('/home/claude/work/job10/bots.json'));g=collections.defaultdict(list)
+R=json.load(open(sys.argv[1]));g=collections.defaultdict(list)
 for r in R:g[r['cls'],r['skill']].append(r)
 for k,v in g.items():
     w=[r for r in v if r['won']];n=len(v);by=collections.Counter()

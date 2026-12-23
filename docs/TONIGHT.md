@@ -15,6 +15,7 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 9. **If this chat gets long,** bring this page up to date, then tell the owner to start a fresh chat with the same prompt.
 
 ## Rules for every job
+- **Newest word from the owner, Dec 23, 2:08 PM: "not every single thing in the game is going to score 8 and above. There are going to be some minor elements that aren't huge that score a little bit under, so that's okay. But for the majority of the main stuff, all the stuff that is really fun, I would like to score eight and above."** So: bosses, fights, ultimates, zones, the main screens need 8 or more. Small things (a title, an icon, one effect) may go live a little under 8, and go on the polish list.
 - **New from the owner, Dec 23, 7:09 AM: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game."** So: aim for 9, and anything the blind scorer puts over 8 goes live. 8 or under stays on a test link. Everything in the game under 9 goes on `docs/POLISH_LIST.md` for a later pass (also his word).
 - **9 out of 10 or better goes live.** (Old line, replaced by the one above; how to score still counts.) Look at real pictures from the game camera and close up before scoring. For anything about looks, a second helper or the lead scores it too, without seeing the first score. The lower number counts. Two tries, then it stays on a test link with a note why.
 - **Every new look has an off switch** (`NEW` in js/data/newLooks.js, `?old=name` shows the old one). Old looks stay in the game.
@@ -53,12 +54,12 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 4 | Mage, Rogue and Ranger | 1 | 1 | live | 8.2 to 8.3 | on by the owner's "over an 8" rule. Old bodies: ?old=heroMage,heroRogue,heroRanger |
 | 5 | Hits, ultimates and the sound player | 1 | 1 | live | 8.4 to 9.1 | on by the owner's "over an 8" rule: all six ultimates, hit feel, weapon glow, sounds. ?old=hitFeel,bigUltimates,weaponGlow,bloomAndStars |
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
-| 7 | Zone titles | 1 | 3 | live, Ember on a link | Vale 8.7, Green 8.6, Keep 8.3, Ice 8.2, Ember 7.8 | two tries used. Co-op checked: both see it, the fight waits for both. Ember: ?play&zone=emberDepths&title=1 |
+| 7 | Zone titles | 1 | 3 | live, all five | Vale 8.7, Green 8.6, Keep 8.3, Ice 8.2, Ember 7.8 | two tries used. Ember on by the owner's word about small things. Co-op checked |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
-| 9 | Dungeons as real maps | 2 | 6 | Keep and Ember on test links, Ice being built | gray, no score | ?play&zone=drownedKeep&map=new and ?play&zone=emberDepths&map=new : alone and with two players, COOP.build 7, old runs unchanged. Ember is short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test. Branch job9-maps goes on with Ice |
-| 10 | The Tollkeeper | 2 | 6, 2 | test link, second try running | 8.2 | ?bossTest=tollkeeper. Merged c6d57469. Bots: 2 to 3 minutes, about 3 tries. Goes live with the new Keep. Next: stand him behind the Keep map's great door (job 9) |
+| 9 | Dungeons as real maps | 2 | 6 | all three on test links | gray, no score | ?play&zone=drownedKeep&map=new, emberDepths, iceCaverns: alone and with two players, old runs unchanged. Ember and Ice are short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test. Now: The Tollkeeper goes behind the Keep's door |
+| 10 | The Tollkeeper | 2 | 6, 2 | test link | 8.2, then 8.0 | Tide 8.6, name 8.6, entrance 8.3, body 8.2; phase 3 7.2, phase 2 7.4, Eleven Bells 7.7. Two tries used. He is a main thing: one more pass on his bell in phases 2 and 3 and on Eleven Bells before he goes live with the new Keep. Ranger finds him too easy. COOP.build 9 |
 | 11 | The Hush | 2 | 10 | building | | body and glaive are here |
-| 12 | The Unfinished | 2 | 10 | waiting | | body and greatsword are here |
+| 12 | The Unfinished | 2 | 10 | building | | body and greatsword are here |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | test link, second try next | 8.2 (name 9.1, entrance 8.7, Threshold 7, claw 7.4) | on main, switch `vesperlock` off. Bots 2 to 3 minutes. Live after the second try if the hero is never hidden any more |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | marks 7 to 8.5 | two tries used. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw stays on the test link: ?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet and ?gear=Bellringer |
@@ -71,7 +72,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |
 | 23 | Everything matches | 3 | the rest | live in part | Bellwake about 8.5 (lead), owner: "looks amazing" | Bellwake's ground, light, groves and river are live (`valeGround`). Left there: a landmark in each area. Then zone by zone |
-| 25 | Buffs and status effects you can see | 2 | 2, 5 | on main, off; second try running | shield 8.6, frozen 8.4, stunned 8.4, cold 8.3, row 8.3, burning 8, poison 7.7, stronger 7.6 | every status named right by the blind scorer. COOP.build 8 |
+| 25 | Buffs and status effects you can see | 2 | 2, 5 | live | row 8.6, bodies 7.2 to 8.6 | on by the owner's word (Dec 23, 2:08 pm). ?old=statusRow,statusLooks |
 
 ## For the owner
 **He asks for the links himself (Dec 23, 12:47 pm): send none in the chat, keep docs/TEST_LINKS.md true.**
