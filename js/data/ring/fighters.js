@@ -13,7 +13,7 @@ export const FIGHTERS=[
     how:'He steps, he steps, and on three he comes. Listen to him count. Sometimes there’s a two and a half.',
     colors:['#ffd9ee','#7a1650'],says:{start:'May I have this one?',hit:['Three!','And turn!','Lovely!'],hurt:['Off the beat!','My tails!'],won:'You’ve got two left feet, and I got both of them.',lost:'You lead beautifully.'},
     blow:{lunge:.075,spin:.07},title:'Leads'},
-  {id:'goat',short:'Humphrey',name:'Humphrey',called:'Nobody Knows How He Got In',bells:1,hits:175,size:1.2,height:2.2,pace:3.4,near:5,
+  {id:'goat',short:'Humphrey',name:'Humphrey',called:'Nobody Knows How He Got In',bells:1,hits:200,size:1.2,height:2.2,pace:3.4,near:5,
     card:['Somebody entered a goat by mistake in the spring.','He’s won eleven. Nobody has managed to get him out.'],
     how:'He runs straight, and he doesn’t brake. The wall does.',
     colors:['#fff0cf','#5a3a1c'],says:{start:'…',hit:['Mehh.','MEHHH!'],hurt:['Meh?','…Mehh.'],won:'Mehhh.',lost:'(He’s eating the bell.)'},

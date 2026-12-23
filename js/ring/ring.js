@@ -103,7 +103,7 @@ export function createRing({env,rooms,story}){
   // a blow for the hero. share = part of his health, for a whole duel
   function hurt(n,{from=null,push=0,pull=0,dodge=true,jump=false}={}){
     if(!F||F.state!=='fight'||st.dead||(dodge&&st.dodge)||(jump&&st.jump)||st.invuln>0)return false;const M=mod(),d=n*M.hurt*(F.kind==='loser'?HARDER:1);burst=Math.max(burst,cl(d*3,.2,.9));
-    if(M.backward){F.fill[1]=Math.min(1,F.fill[1]+d*1.1);env.sfx('hurt');env.shake(.2);if(F.fill[1]>=1)later(.01,()=>won(false));}else env.hurt(Math.max(1,Math.round(st.maxHp*d/(1-(st.dr||0)))));
+    if(M.backward){F.fill[1]=Math.min(1,F.fill[1]+d*.95);env.sfx('hurt');env.shake(.2);if(F.fill[1]>=1)later(.01,()=>won(false));}else env.hurt(Math.max(1,Math.round(st.maxHp*d/(1-(st.dr||0)))));
     if(from&&(push||pull)){const a=Math.atan2(P.x-from[0],P.z-from[1]),m=pull?-pull:push;for(let i=0;i<8;i++){const x=P.x+Math.sin(a)*m/8,z=P.z+Math.cos(a)*m/8;if(!free(x,z))break;P.x=x;P.z=z;}G.moving=false;}
     if(d>.1&&Math.random()<.5)react();return true;
   }
@@ -182,7 +182,7 @@ export function createRing({env,rooms,story}){
   function lamps(dt){const want=F?.state==='fight'&&mod().dark?1:F?.state==='intro'&&F.kind==='name'?.45:0;dim+=Math.max(-dt*1.6,Math.min(dt*1.2,want-dim));if(dim>.001){night??={sun:sun.intensity,hemi:hemi.intensity,lamp:stairLight.lamp.value};const k=1-dim;sun.intensity=night.sun*(.03+.97*k);hemi.intensity=night.hemi*(.1+.9*k);stairLight.lamp.value=night.lamp*(.06+.94*k);stairLight.glow.setScalar(1.3*(.1+.9*k));crowd.u.light.value.setRGB(1.02*(.09+.91*k),.92*(.08+.92*k),.92*(.14+.86*k));}else if(night){sun.intensity=night.sun;hemi.intensity=night.hemi;stairLight.lamp.value=night.lamp;stairLight.glow.setScalar(1.3);crowd.u.light.value.setRGB(1.02,.92,.92);night=null;}
     const [x,z]=local(),on=!!F;spots[0].visible=on;spots[1].visible=on&&!F?.away;if(on){spots[0].userData.at(x,z);spots[1].userData.at(F.f.x-room.x,F.f.z-room.z);const g=mod().dark&&F.state==='fight';for(const s of spots)s.userData.mats?.forEach((m,i)=>{m.opacity=g?[.03,.3,.6][i]:F.state==='intro'?[.05,.12,.3][i]:[0,mod().hurt>1?.09:.025,mod().hurt>1?.4:.13][i];});spots.forEach((s,i)=>s.userData.mats?.forEach(m=>m.color.set(mod().hurt>1&&F.state==='fight'?'#ff7a5a':i?'#bfe8ff':'#ffdf9e')));}}
   // the trapdoor in the hall above
-  function trap(){if(rooms.here!==hall||!hall.root)return;if(!hatchAt){hatchAt=hatch();hatchAt.position.set(HALLSPOT[0],.42,HALLSPOT[1]);hall.root.add(hatchAt);hall.shape.blocks.push([HALLSPOT[0],HALLSPOT[1],1.9,1.9]);}const on=open();hatchAt.userData.shut.visible=!on;hatchAt.userData.light.visible=on;hatchAt.userData.light.material.opacity=.2+.07*Math.sin(clock*2.3);}
+  function trap(){if(rooms.here!==hall||!hall.root)return;if(!hatchAt){hatchAt=hatch();hatchAt.position.set(HALLSPOT[0],.42,HALLSPOT[1]);hall.root.add(hatchAt);hall.shape.blocks.push([HALLSPOT[0],HALLSPOT[1],1.9,1.9]);}const on=open();hatchAt.userData.shut.visible=!on;hatchAt.userData.light.visible=on;hatchAt.userData.light.material.opacity=.3+.09*Math.sin(clock*2.3);}
 
   addEventListener('pointerdown',()=>{if(F?.skip&&F.t>.9)hurry();},true);addEventListener('keydown',e=>{if(F?.skip&&F.t>.9&&(e.key==='Enter'||e.key===' ')&&!e.repeat){hurry();}},true);
   // a click while the names are up: on to the next one, then to the gong
