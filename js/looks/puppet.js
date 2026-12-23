@@ -29,7 +29,7 @@ export function createPuppet(look) {
     mdl = spawnModel(key); if (!mdl) return;
     const map = dyeMap(key);
     mdl.body.traverse(o => {
-      if (o.isMesh) o.castShadow = true;
+      if (o.isMesh) o.castShadow = !o.userData.ol;   // the ink line needs no shadow of its own
       if (o.isSkinnedMesh && !o.userData.ol) o.material = lookMaterial(o.material, look, map);
     });
     if (look.weapon !== null) { // OPENWORLD: explicit null leaves a villager's hands empty

@@ -68,3 +68,6 @@ html body:has(#smith.on,#gambler.on) #toast{top:auto;bottom:1vh}
 :is(#smith,#gambler) .panel{overflow:hidden!important;grid-template-rows:auto auto minmax(0,1fr) auto}
 :is(#smithBody,#gamblerBody){min-height:0;max-height:calc(96vh - 168px);overflow-y:auto;scrollbar-width:thin;margin:0 -8px;padding:0 8px 16px;
  -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0000);mask-image:linear-gradient(#000 calc(100% - 20px),#0000)}
+/* the moving water light covers the whole panel, also right after it grows */
+:is(#smith,#gambler) .panel>.tgLight{top:0!important;height:100%!important}
+:is(#smith,#gambler) .panel>.tgLight canvas{height:100%}
