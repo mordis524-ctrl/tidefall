@@ -86,7 +86,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
   - After about 50 hours, great gear and a smart build may crush even Hard. That is a goal, not a bug.
   - Claude's suggestions, not decided: change difficulty any time in town, keep the best cosmetics for Hard, and never lock story behind Hard.
   - Today the game has Normal and Hard per zone (js/data/scaling.js). Story is new.
-- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Still coming: her glaive, and The Unfinished with his greatsword.
+- **The Tollkeeper's 3D model is here** (Dec 22, Claude 9.7): branch `claude/final-bosses`, assets/models/incoming/bosses/, read the README there. The Hush's body is here too (Claude 9.6), same branch. Her glaive is here (9.5). Still coming: The Unfinished with his greatsword.
 - **Decided: sound.** The owner is upgrading ElevenLabs for sure.
   - In the big build: the game learns to play recorded sound files, and bosses and ultimates get real sound effects, made together with the moves so the timing fits. Every sound keeps its code version as a backup, so nothing waits on this.
   - Later, in its own build: character voices, story lines and cutscene sound, once the story is written.

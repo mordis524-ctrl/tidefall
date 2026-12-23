@@ -42,7 +42,7 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | waiting | | |
 | 9 | Dungeons as real maps | 2 | 6 | waiting | | grey rooms, then his play test |
 | 10 | The Tollkeeper | 2 | 6, 2 | waiting | | model is here |
-| 11 | The Hush | 2 | 10 | waiting | | body is here, glaive coming |
+| 11 | The Hush | 2 | 10 | waiting | | body and glaive are here |
 | 12 | The Unfinished | 2 | 10 | waiting | | model coming |
 | 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
 | 14 | Vesperlock | 2 | 6 | waiting | | |
@@ -206,7 +206,7 @@ Lead: add questions here with the default you used. He can change any of them.
 **Touches:** new js/boss/tollkeeper.js, new js/fx/tollFx.js, js/data/bossKits.js, js/data/bossBars.js, js/data/newLooks.js (through the lead), js/data/enemies.js
 
 ## 11. The Hush, final boss of the Ice Caverns
-**Files:** as job 10. The body is there. Her glaive is coming: until then a plain stand-in on the test link.
+**Files:** as job 10. Her body and her glaive are both there.
 **Who she is:** a tall, silent huntress of black ice with a blank mask. **Sound is her warning.**
 **Do:**
 - Entrance: the door scene. She stands with her back to you. The Ice Giant bursts in behind you, and she cuts him down with one swing. Everything goes quiet. She turns around.
