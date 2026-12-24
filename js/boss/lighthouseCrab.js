@@ -156,7 +156,7 @@ export function createLighthouseCrab(env) {
   function choose(e, d) {
     const c = e.cds; if (pendingR) return 'R';
     if (c.W <= 0) return 'W';
-    if (c.E <= 0 && d > 2.5) return 'E';
+    if (c.E <= 0) return 'E';
     if (c.Q <= 0 && d < K.Q.range) return 'Q';
     return null;
   }
