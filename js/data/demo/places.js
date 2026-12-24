@@ -7,3 +7,5 @@ import {CLEAR} from './stories/spots.js';   // the three short stories
 export const clearings=[...FINDS.flatMap(f=>[f.at,...(f.clear||[])]),...(CAVE_GROUND.clear||[]),...(HIGH_GROUND.clear||[]),
   [-5,83],[19,79],[86,52],...CLEAR];                                       // the thread: the first camp, the Knocker, the Bosun's party
 export const more=(x,z)=>CAVE_GROUND.inside(x,z)||HIGH_GROUND.inside(x,z);
+// may somebody stand there? undefined = the Vale decides
+export const rule=(x,z)=>HIGH_GROUND.stand(x,z)??CAVE_GROUND.stand?.(x,z);

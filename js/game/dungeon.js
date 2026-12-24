@@ -9,6 +9,8 @@ import { rollTidestone, stoneName } from '../data/tidestones.js';
 import { giveStone } from '../stones/stoneRules.js';
 import { chestGold, enemyLevel } from '../scaling.js';
 import { ELITE_ROOM, RUNS } from '../data/runs.js';
+import { NEW } from '../data/newLooks.js';
+import { DEMO_ELITES } from '../data/demo/fights.js';
 import { layoutRun } from '../runs/runLayout.js';
 import { pickRun } from '../runs/runPicker.js';
 import { createRunDirector } from '../runs/runDirector.js';
@@ -31,7 +33,7 @@ export function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,f
   if(G.hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
   G.saveSoon=true;}
 // ELITE ROOM: an enemy spawned in a run's elite room is a little softer than the same enemy elsewhere (numbers in js/data/runs.js).
-export function soften(e){const m=ELITE_ROOM[e.elite||e.rare?'elite':'normal'];
+export function soften(e){const m=NEW.demo?DEMO_ELITES[e.elite||e.rare?'elite':'normal']/* DEMO: a first-time player's first champions */:ELITE_ROOM[e.elite||e.rare?'elite':'normal'];
   e.max=e.hp=Math.max(1,Math.round(e.max*m.hp));e.def.dmg=Math.max(1,Math.round(e.def.dmg*m.dmg));if(e.def.specialScale)e.def.specialScale*=m.dmg;}
 export const dungeon=ZONE.map?ZONE.playMap(game):RUN_DEF?(()=>{const layout=layoutRun(RUN_DEF),looks=createRunLooks({scene,layout,groundY,burst,ringFx,sfx,gateLook:RUN_DEF.gates});
   const d=createRunDirector({run:RUN_DEF,layout,arena:ARENA,/* LEVEL WALLS: the same arena as the walk fence (js/world.js) */colliders:circles,rng,looks,hooks:{

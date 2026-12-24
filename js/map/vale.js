@@ -13,7 +13,7 @@ const terrain={roads:[...roads,...avenue],brook,bridges,inside,tints:(x,z)=>regi
 export function chart({atlas,player,hud,enemies},trip){
   if(!atlas)return ()=>{};
   const s=trip.state;
-  const location=()=>s.cave?mouth:[player.position.x,player.position.z];
+  const location=()=>s.away?s.away:s.cave?mouth:[player.position.x,player.position.z];
   function survey(hero,log){
     const [x,z]=location(), m=log.marks;
     const pins=[];
@@ -41,7 +41,7 @@ export function chart({atlas,player,hud,enemies},trip){
     if(log.seen(square))add(square,sites.village,'flower',ink.blossom);
     if(log.seen(court))add(court,sites.castle,'iceCrown',ink.text);
     if(log.seen(den)&&!s.won)add(den,sites.boss,'skull',ink.rose);
-    if(s.cave)m.vault=true;
+    if(s.cave&&!s.away)m.vault=true;
     if(m.vault)add(mouth,sites.vault,'echo',ink.dusk);
     if(s.found)m.hoard=true;
     if(m.hoard)add(secret,sites.hoard,'chest',ink.gold,{small:true});
@@ -66,8 +66,8 @@ export function chart({atlas,player,hud,enemies},trip){
   let label;
   function place(){
     const [x,z]=location(),town=dist(x,z,square)<sites.villageRange;
-    const name=s.cave?sites.vault:dist(x,z,court)<sites.castleRange?sites.castle:town?sites.village:
-      s.near>=0?posts[s.near][2]:districts[region(x,z)];
+    const name=trip.demo?.name()||(s.cave?sites.vault:dist(x,z,court)<sites.castleRange?sites.castle:town?sites.village:
+      s.near>=0?posts[s.near][2]:districts[region(x,z)]);   // DEMO: its places have names
     return {town,name};
   }
   function status(){
@@ -78,7 +78,7 @@ export function chart({atlas,player,hud,enemies},trip){
         'Hold the bell · '+(e.pack?e.wave:e.wave+1)+'/'+def.waves.length;
       return [def.name+' · '+Math.max(0,Math.ceil(e.end-s.time))+'s',task];
     }
-    const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.cave?'South arch to return':
+    const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.away?'Something glows further in':s.cave?'South arch to return':
       town&&!s.won?(q.pack?'Defeat the bailiffs':q.ending?'Else is free':q.free?'Return to Else':
         q.read.size>=2&&q.met.size===3?'Ring with Nim':'Talk '+q.met.size+'/3 · Clues '+Math.min(q.read.size,2)+'/2'):
       s.near>=0&&s.known.size>1?'Click a lit bell to travel':s.won?'The Vale sings again':

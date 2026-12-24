@@ -32,3 +32,5 @@ export const BOSUN={at:[86,52],r:15,xp:.4,
     {foes:{sailor:12,archer:3},next:6,wait:18,say:'EVERYBODY! Off your chairs! Bring the chairs!'},
     {foes:{skeleton:10,sailor:8,crab:2},next:6,wait:22,say:'That’s it. NOBODY goes to supper!'}],
   boss:{type:'sailor',name:'The Bosun',scale:1.62,hp:16,dmg:1.7,speed:.92,say:'Fine! I’ll do it MYSELF!',with:{sailor:5}}};
+// THE KEEP: the champions' room on somebody's first evening. Bots of all classes at level 4: a careful Warrior lost 3.7 of his own health there.
+export const DEMO_ELITES={elite:{hp:.72,dmg:.8},normal:{hp:.85,dmg:.75}};

@@ -31,7 +31,7 @@ const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[5.2,103.
 export function createDemo(g){
   const {scene,camera,player,G,st,enemies,circles,walkable,groundY,sfx,toast,banner,saveNow,moveTo,gainXp,ZONE}=g,zone=ZONE.id;
   if(![TOWN,VALE,KEEP].includes(zone))return null;
-  const shout=createShout(),env={...g,shout},data=bookOf(zone,EXITS[zone],keyLabel),ways=createWays({walkable,circles});
+  const shout=createShout(),env={...g,shout,menuOpen},data=bookOf(zone,EXITS[zone],keyLabel),ways=createWays({walkable,circles});
   const dress=Object.fromEntries(data.people.map(p=>[p.id,{wear:p.wear||[],build:p.build,idle:p.idle,poses:p.poses,seat:p.seat}]));
   let hero=null,quests=null,brawls=null,steps=null,tap=0;
   const folk=createPeople({scene,people:data.people.filter(p=>!p.body),dress,know:w=>!!hero&&know(hero,w,{zone})});
@@ -83,15 +83,16 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
-  const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0;
+  const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
   const api={
     zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
-      if(!G.hero)return;if(G.hero!==hero)meet(G.hero);hero.gold=st.gold;hero.lvl=st.lvl;
+      if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
       const on=G.running&&!G.paused;due=on?dt:0;
       if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
       if(on){follow(dt);brawls.update(dt);keep?.update(dt);bump();}
+      if(closing.on||g.stage?.on){closing.update(dt);for(const m of folk.list)m.root.visible=false;return;}   // the hero alone on his stage (the Bag, the closing page)
       extra.update?.(dt);tales.update(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
       quests.update(on?dt:0);
       folk.update(on?dt:0,player.position.x,player.position.z);
@@ -100,7 +101,7 @@ export function createDemo(g){
     frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);},
     restore(cam){if(!keepCam.on)return;keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
-    fall:()=>!!keep?.fall(),
+    fall:()=>!!keep?.fall(),room:()=>keep?.room(),
     damage(d){if(hero&&d>book(hero).hit)hero.demo.hit=d;},
     found:s=>import('./finds/index.js').then(m=>m.showFound?m.showFound(s):banner(s.name)),
     cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
