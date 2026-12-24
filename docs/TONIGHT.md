@@ -39,10 +39,16 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | 2 | Finding your hero in a big crowd; see-through only for things like trees, never bosses | n2-hero | started |
 | 3 | Redmoon to main | claude/new-land | **done by the other chat**, 9 pm. COOP.build 11 |
 | 4 | The Hush: bots, sound check, blind score | job11-hush | started |
-| 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | started |
-| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | waiting |
+| 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | merged behind his test link. Blind 7.5 (body 8, attacks 8, entrance 7.5, death 7.5, bar 6.5). Second try running: flames, the stun, impacts, his face at the ignition |
+| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | **done** (side chat A): the bell is a real bell, wide open, 9 (lead). Eleven Bells comes to the hero. Bots of 16: Warrior 8, Ranger 9, Mage 10, so about 2 tries, the goal is 3 to 6: Q.damage and melee.damage up a little if he finds him easy |
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
-| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | waiting, check the last save first |
+| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
+
+**Side chat D is finished and live (Dec 24, 0:10 am):** 0 programs built in any boss fight or in Bellwake (Vesperlock had 31). Price: loading the Keep takes about a third longer on this machine without a graphics card (17 -> 22 s); to be watched on a real one. Left over: the minimap's `clientWidth` in js/map/atlas.js, the Hush's fallen Troll in her entrance.
+
+**Side chats: A, C, E, F and G are finished and merged (C, F, G live; A behind his test link; E off until the owner has tried it: `abilityUnlocks`). B is working.** Job 2 (finding the hero): first blind score 6 (finding 6.6, looks 5.6), second try running, not live. Another chat of his builds a sixth boss, the Winged One (branch test/meshy-boss), leave it alone.
+
+**Side chats (10:25 pm):** the owner may open extra chats, one job each, briefs in docs/side/. Branches: A n6-toll, B job19-crab, C n9-bars, D n10-speed, E n11-unlock, F n12-giants, G n13-viewer. **Lead: before you start one of these jobs, look whether its branch has fresh pushes. If it has, it is taken.** They push only their own branch, the lead reviews and merges.
 
 **Decided by the owner tonight:**
 - "Slower" bosses means the ENTRANCE: he wants the "what the heck is that?" moment. Slow the scenes we have, build no longer ones now. The Captain's was far too quick, The Tollkeeper's is close. Each boss may differ. The name must come sooner and stay long enough to read.
@@ -51,6 +57,11 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 - New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
 - Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
 - **After the list, only once he says so in this chat:** the Warrior's body should turn while he spins (the other chat passed that on, 9:02 pm). Until then nothing about the spin changes.
+- **New, 9:06 pm:** music has to start right away on the title and on direct links (it waited for a click and only then loaded the file), and no blue or empty screen at the first load. Both belong to job 1: one beautiful loading screen that covers everything and ends in "Click to begin" when the browser still blocks sound.
+- **Done, live (11:15 pm):** health bars of their own for the Captain (ship in a bottle), the Frost Troll (his hammer) and the Forge Tyrant (furnace doors). Side chat C, reviewed by the lead: 9, 8.5, 9.
+- **Every boss, mini-bosses too, gets a health bar of his own** (owner, 10:22 pm). Replaces "mini-bosses have the normal bar" further down. He calls Vesperlock one of the coolest bosses in the game (looks, scene, feel): that is the level for the others.
+- **Hiccups:** Vesperlock's closing doors built two shader programs anew on every use. Fixed for the whole game (`ShaderMaterial.dispose` in js/graphics/warmUp.js keeps the first of each). The first use of an effect can still cost a moment: job D of the side chats. **F8 or `&fps` shows an FPS meter** with the last hiccups and their likely cause (js/graphics/fpsMeter.js).
+- **Done, live on the test links (11:25 pm):** the entrance viewer (side chat G): play, stop, slide, slow motion, save the picture.
 - Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
 
 ## Start of a new chat (Dec 23, 10:50 am)

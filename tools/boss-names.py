@@ -12,6 +12,7 @@ NAMES={'vesperlock':(F+'Fraunces_700Bold.ttf','THE_SHUT_GATE VESPERLOCK','swash'
  'emberTyrant':(F+'samples/bitter-800.woff','THE FORGE TYRANT','forged',9),
  'hush':(F+'Fraunces_700Bold.ttf','THE HUSH','swash',16),
  'tollkeeper':(F+'Fraunces_700Bold.ttf','THE TOLLKEEPER','swash',7)}
+NAMES['unfinished']=(F+'samples/bitter-800.woff','THE UNFINISHED','forged',10)
 # a letter that is drawn, not written: in the O of the Tollkeeper hangs his bell, with its lip and the clapper under it
 def bell():
     k,cx,y0=.60,54,-24;R=[(50,2),(46,-8),(36,-22),(31,-40),(28,-60),(24,-74),(14,-84),(5,-87)];body=[(cx+x*k,y0+y*k) for x,y in R]+[(cx-x*k,y0+y*k) for x,y in reversed(R)]

@@ -6,10 +6,11 @@ import {aviary} from './aviary.js';
 import {clues} from '../data/larkglassWatch.js';
 import {overlooks,signs} from './overlooks.js';
 import {court,perches} from '../data/larkglass.js';
-import {castle,reserved,lanternTrees} from './larkglass.js';
+import {castle,reserved,lanternTrees,growLanternTrees} from './larkglass.js';
 import {DOORS} from '../data/bellwakeDoors.js';
 import {doorways} from './doors.js';
 import {village,folk,letters} from './story.js';
+import {residentsWaiting,warmResidents} from './residents.js';
 import {villageLooks,clearVillage} from './villageLooks.js';
 import {dialogue} from './dialogue.js';
 import {eventLooks} from './eventLooks.js';
@@ -83,7 +84,8 @@ function treeRoom(a,b){
   return !giants.some(g=>dist(a,b,g.at)<ROOM.giants)&&!camps.some(c=>Math.hypot(c.x-a,c.z-b)<ROOM.camps)
     &&!covers.some(([x,z])=>Math.abs(x-a)<2.6&&b-z>ROOM.south[0]&&b-z<ROOM.south[1]);
 }
-function tile(i,j,clearings,bitmap){
+// SPEED: a piece of ground is laid in three steps, one per frame (terrain() below), so walking never waits for a whole one.
+function* tile(i,j,clearings,bitmap){
   const x=i*span,z=j*span,seed=i*60493+j*177903+5417,R=stream(seed);
   const group=new T.Group(),floor=ground(x,z,seed,bitmap),batches=new Map(),trunks=[];
   const {path,wet}=corridor(x,z);
@@ -118,7 +120,9 @@ function tile(i,j,clearings,bitmap){
       add(wood,a,b,s,yaw,2.46);add(bloom,a,b,s,yaw);trunks.push([a,b,s*.39]);return;
     }
   }
+  yield;
   for(let k=0;k<202;k++){
+    if(k===22)yield;   // the trees are placed, now the small things
     const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
     if(!inside(a,b)){
       if(dist(a,b,grotto)<21||Math.abs(Math.hypot(a,b)-135)<4)add(crag,a,b,s*(a<-160?3.9:1.5),R()*6);
@@ -145,6 +149,7 @@ function tile(i,j,clearings,bitmap){
       if(clearing(u,v,GATE.arena.r+.6))for(const geo of [patch.flowers,patch.bed]){const list=batches.get(geo);duck.push({list,i:list.length-1,mat:list.at(-1)});}
     }
   }
+  yield;
   for(const [geo,list] of batches){
     const batch=new T.InstancedMesh(geo,geo===shadow?shade:geo.userData.petals?petals:finish,list.length);
     list.forEach((m,k)=>batch.setMatrixAt(k,m));
@@ -168,8 +173,17 @@ function terrain({scene,circles,player,enemies},clearings){
   function lay(m){for(const d of m.duck)d.list[d.i]=low?d.mat.clone().scale(flat.setScalar(Math.max(.0001,1-low))):d.mat;m.group.userData.clipped=false;}
   function flowers(k){if(k===low)return;low=k;for(const m of live.values())if(m.duck.length)lay(m);}
   const pending=new Map(),ready=[];
-  function install(e,image){
-    const m=Object.assign(tile(e.i,e.j,clearings,image),e);
+  // SPEED: every kind of tree and flower is grown while loading, not when you first come near its part of the land
+  for(const key in regions)palette(key);growLanternTrees();
+  let laying=null;   // the piece of ground being laid right now
+  function install(e,image,atOnce){
+    laying={e,work:tile(e.i,e.j,clearings,image)};
+    do lay1();while(laying&&atOnce);
+  }
+  function lay1(){
+    const {e,work}=laying,{value,done}=work.next();
+    if(!done)return;
+    laying=null;const m=Object.assign(value,e);
     renderer.initTexture(m.group.children[0].material.map);
     live.set(e.id,m);scene.add(m.group);circles.push(...m.colliders);if(low)lay(m);
   }
@@ -210,21 +224,23 @@ function terrain({scene,circles,player,enemies},clearings){
       const a=Math.floor(x/span),b=Math.floor(z/span);
       for(let i=a-2;i<=a+2;i++)for(let j=viewing?-4:b-2;j<=b+2;j++){
         const d=range(i,j),id=i+','+j;
-        if(!live.has(id)&&(d<65||backdrop(i,j)||needed(i,j,x,z)))queue.push({id,i,j,d});
+        if(!live.has(id)&&laying?.e.id!==id&&(d<65||backdrop(i,j)||needed(i,j,x,z)))queue.push({id,i,j,d});
       }
       queue.sort((a,b)=>needed(b.i,b.j,x,z)-needed(a.i,a.j,x,z)||a.d-b.d);
     }
     // One install (including texture upload) per frame, also on the non-worker path.
-    let installed=false;
-    while(ready.length){
+    // While you are waiting for it (loading, crossing, or it is in the picture already) a piece is laid in one go.
+    let installed=false;const rush=!live.size||crossing||!covered();
+    if(laying){do lay1();while(laying&&rush);installed=true;}
+    while(!installed&&ready.length){
       const {id,image}=ready.shift(),e=pending.get(id);
       if(!e||live.has(id)){image.close();continue;}
-      pending.delete(id);install(e,image);installed=true;break;
+      pending.delete(id);install(e,image,rush);installed=true;break;
     }
     while(queue.length){
       const e=queue[0];
       if(live.has(e.id)){queue.shift();continue;}
-      if(!worker){if(!installed)install(queue.shift());break;}
+      if(!worker){if(!installed)install(queue.shift(),undefined,rush);break;}
       if(pending.has(e.id)){queue.shift();continue;}
       if(pending.size>=3)break;
       queue.shift();pending.set(e.id,e);worker.postMessage({...e,rich:NEW.valeGround});
@@ -289,7 +305,7 @@ export function createVale(env){
   globalThis.tfVale={player,gate,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
-    gate,
+    gate,waiting:residentsWaiting,warm:warmResidents, // SPEED: js/game/warmFight.js
     vista:vista.frame,restore:vista.restore,
     pollDoors:doors.poll,
     cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up

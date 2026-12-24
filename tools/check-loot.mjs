@@ -7,7 +7,7 @@ import {TIDEMARKS,markText} from '../js/data/tidemarks.js';
 let bad=0;const ok=(what,yes,more='')=>{console.log(yes?'ok  ':'BAD ',what,more);if(!yes)bad++;};
 let q=12345;const rng=()=>((q=q*16807%2147483647)-1)/2147483646;
 for(const cls in CLASSES){const kinds=CLASSES[cls].weapons;console.log(cls,'oranges:',orangesFor(kinds).join(', ')||'none yet');
-  for(const boss of ['captain','tollkeeper','hush','iceTroll','emberTyrant']){
+  for(const boss of ['captain','tollkeeper','hush','iceTroll','emberTyrant','unfinished']){
     const n=6000,c={},cards={};let longest=0;const book={};let dry=0;
     for(let i=0;i<n;i++){const l=bossLoot(rng,{kinds,level:10,boss,book,run:{kills:20,died:i%2===0}});for(const w of l.gear)c[w.rar]=(c[w.rar]||0)+1;const k=l.gear.length+l.stones.length;cards[k]=(cards[k]||0)+1;if(l.gear.length>1)dry=0;else longest=Math.max(longest,++dry);}
     ok(cls+' '+boss,!c.common&&Object.keys(cards).every(k=>k==='3'||k==='4'),JSON.stringify(c)+' cards '+JSON.stringify(cards)+(BOSS_TABLES[boss].oranges.some(o=>orangesFor(kinds).includes(o))?' longest wait '+longest:''));

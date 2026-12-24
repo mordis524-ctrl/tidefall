@@ -127,6 +127,31 @@ export const SOUNDS_DATA = {
   // danger from outside the picture (js/hud/edgeMarks.js), played from its side
   edgeWarn:  have('edge_warn', .3, 1, 'A short soft two-note warning, glassy, like a finger tapping a crystal glass twice. Not an alarm.', {}),
 
+  // ---------- The Unfinished (js/boss/unfinished.js). Nothing recorded yet: the sounds made in code play ----------
+  unfinSwing:  wish('unfin_swing', .8, .8, 'A burning greatsword as long as a wagon swung hard: a deep whoosh with fire roaring in its wake.', { echo: .2, big: true, code: 4, pitch: .06 }),
+  unfinDrag:   wish('unfin_drag', 1.2, .6, 'The tip of a huge raw iron sword dragged over iron tiles, sparks, strain.', { echo: .25, big: true, code: 7 }),
+  unfinLift:   wish('unfin_lift', .9, .6, 'A gigantic sword heaved overhead by an empty suit of armor: creaking plates, air, a low hum of fire.', { echo: .2, big: true, code: 4.4 }),
+  unfinHeave:  wish('unfin_heave', 1.5, .9, 'A furnace giant gathers himself for a huge blow: a rising groan of metal and fire with four heartbeats that come faster and faster, cut off at the top.', { echo: .3, big: true, code: 1.1 }),
+  unfinSlam:   wish('unfin_slam', 1.6, 1, 'A gigantic glowing sword crashing onto iron tiles: a deep hit, a dull ring, fire bursting up.', { echo: .45, big: true, duck: .8, code: 1 }),
+  unfinQuench: wish('unfin_quench', 2, 1, 'Red hot steel driven through an iron floor: a huge clang and a long violent hiss that runs away in all directions.', { echo: .5, big: true, duck: 1, code: 1 }),
+  unfinSeams:  wish('unfin_seams', 1, .5, 'Heat gathering under iron plates: a rising metallic whine.', { echo: .3, code: 2.2 }),
+  unfinCrackle: wish('unfin_crackle', 1.6, .5, 'A strip of floor on fire, crackling coals.', { echo: .15, code: 2.7 }),
+  unfinHeat:   wish('unfin_heat', 2, 1, 'A forge blown to full heat at once: bellows, roaring fire, armor groaning as it glows.', { echo: .5, big: true, duck: 1.4, code: 1 }),
+  unfinTear:   wish('unfin_tear', .8, .8, 'A thick iron plate torn off a suit of armor, rivets popping one by one.', { echo: .3, big: true, code: 4 }),
+  unfinThrow:  wish('unfin_throw', 1, .7, 'A heavy slab of iron spinning through the air like a discus.', { echo: .2, big: true, code: 4.2 }),
+  unfinAnvil:  wish('unfin_anvil', 2.2, 1, 'A slab of iron hitting a giant anvil: one clear, bright, enormous ring.', { echo: .5, big: true, duck: .8, code: 1 }),
+  unfinCatch:  wish('unfin_catch', .6, .8, 'An armored fist catching a heavy iron plate and slamming it back into place.', { echo: .3, big: true, code: 1.7 }),
+  unfinDoors:  wish('unfin_doors', 1.2, .9, 'Two iron furnace doors swinging open, heavy hinges, fire behind them.', { echo: .4, big: true, code: 7 }),
+  unfinRoar:   wish('unfin_roar', 2.4, 1, 'A furnace drawing one long breath, louder and louder, cut off at the top.', { echo: .3, big: true, duck: 2, code: 2.1 }),
+  unfinBlast:  wish('unfin_blast', 2.8, 1.15, 'A furnace emptied in one blow: an explosive wall of fire rolling over an iron hall.', { echo: .6, big: true, duck: 1.8, code: 1 }),
+  unfinCough:  wish('unfin_cough', .4, .7, 'A furnace coughing once: a thud of soot and sparks.', { echo: .25, big: true, code: 9, pitch: .08 }),
+  unfinChoke:  wish('unfin_choke', 2.4, 1.05, 'A giant furnace choking on its own fire: four heavy coughs, soot, a long hiss, iron knees hitting the floor.', { echo: .5, big: true, duck: 1.4, code: 1 }),
+  unfinWake:   wish('unfin_wake', 1.6, 1, 'A fire catching inside empty armor all at once: a deep whoomp, metal ticking as it warms.', { echo: .5, big: true, duck: 1.4, code: 1 }),
+  unfinHook:   wish('unfin_hook', 1.4, .8, 'A long blade lifted off iron hooks: a bright scrape and a slow ring.', { echo: .5, big: true, code: 1.4 }),
+  unfinPain:   wish('unfin_pain', 2, 1.1, 'A hollow iron giant hurt to the core: a groan of metal and a burst of fire, no human voice.', { echo: .6, big: true, duck: 1.6, code: 1 }),
+  unfinCool:   wish('unfin_cool', 2.2, .7, 'Glowing iron going black: a long hiss and slow ticking.', { echo: .4, big: true, code: 1.2 }),
+  unfinLast:   wish('unfin_last', 1.2, .7, 'The last ember in a cold furnace going out: one soft sigh.', { echo: .5, big: true, code: 1.6 }),
+
   // ---------- boss sounds that can take the loud way (see js/audio.js). Off until the boss fights ask for it: add big, echo and duck ----------
 };
 // How the echo sounds: one shared room, made in code. seconds = how long it rings, dark = how fast the bright part dies away.

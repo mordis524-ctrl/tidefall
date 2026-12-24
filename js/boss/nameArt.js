@@ -4,6 +4,7 @@
 //   glass  Vesperlock: stained glass in brass, one piece after another lights up; the O is his lock, and it opens like an eye
 //   bell   the Tollkeeper: cast bronze gone green with age; the bell in it is struck, the letters ring, and its crack lights up
 //   hush   The Hush: letters of black ice that are simply there, without a sound; frost grows up them, and one crack of light runs through
+//   forged The Unfinished: the heat runs from the left and finishes one letter after the other. It doesn't get to the end
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
 // Letters: js/data/bossNameLetters.js. Colors: NAME_LOOK in js/data/bossEntrances.js.
 //   const name = createNameArt();  name.show('captain');  name.update(dt);  name.hide()
@@ -16,7 +17,7 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 
 export function createNameArt() {
   const cv = document.createElement('canvas'); cv.id = 'bossName'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
-  const g = cv.getContext('2d'); let n = null, k = 1;
+  const g = cv.getContext('2d'); let n = null, k = 1, kept = null, keep = false;
   const layer = draw => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'); q.scale(k, k); draw(q); return c; };
 
   // where every letter stands: the first word small above, the rest big on one line
@@ -152,28 +153,49 @@ export function createNameArt() {
         for (const s of sparks) { const u = t - s.at; if (u <= 0 || u > .9) continue; g.globalAlpha = 1 - u / .9; g.fillStyle = u < .3 ? C.hot[0] : C.hot[1]; g.beginPath(); g.arc(s.x + s.vx * u, s.y + s.vy * u, s.r * (1 - u * .6), 0, 7); g.fill(); } g.globalAlpha = 1;
       };
     },
+    forged(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); }, { top, base, x0, x1 } = n.L, big = n.L.letters.filter(l => l.big), last = big.at(-1), stop = big.at(-3), end = stop.x + stop.w * .45, small = l => !l.big, whole = l => l !== last;
+      const dents = (q, c, k) => { for (let i = 0; i < k; i++) { q.globalAlpha = .16 + rnd() * .22; q.fillStyle = c[Math.floor(rnd() * c.length)]; q.beginPath(); q.ellipse(rnd() * 100, -rnd() * 104, 4 + rnd() * 9, 3 + rnd() * 7, rnd() * 3, 0, 7); q.fill(); } q.globalAlpha = 1; };
+      // rough iron, as it comes out of the mold: gray, pitted, seams of slag on its rim
+      const raw = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, C.raw); fat(q, p); q.fill(p); q.save(); q.clip(p); dents(q, [C.raw[0], C.raw[3], C.raw[2]], 16); q.restore(); bevel(q, p, C.raw[0], C.raw[3], 3); }, whole));
+      // finished: dark steel with an edge that still glows
+      const done = layer(q => each(q, p => { q.save(); q.shadowColor = C.glow; q.shadowBlur = 26 * k; q.fillStyle = C.edge; fat(q, p); q.fill(p); q.restore(); q.fillStyle = ramp(q, T(), B, C.steel); q.fill(p); q.save(); q.clip(p); q.globalAlpha = .5; q.strokeStyle = C.steel[0]; q.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const y = -rnd() * 100; q.beginPath(); q.moveTo(-5, y); q.lineTo(110, y - 16 + rnd() * 6); q.stroke(); } q.globalAlpha = 1; q.lineJoin = 'round'; q.strokeStyle = C.glow; q.lineWidth = 9; q.globalAlpha = .55; q.stroke(p); q.globalAlpha = 1; q.strokeStyle = C.edge; q.lineWidth = 4.6; q.stroke(p); q.strokeStyle = C.hot[0]; q.lineWidth = 1.5; q.stroke(p); q.restore(); }, whole));
+      const melt = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, C.hot); fat(q, p); q.fill(p); bevel(q, p, '#ffffff', C.hot[2], 3); }, whole));
+      // the last letter is only a drawing yet
+      const plan = layer(q => each(q, (p, l) => { q.fillStyle = 'rgba(28,12,44,.55)'; q.fill(p); q.strokeStyle = C.chalk; q.lineWidth = 2.6; q.setLineDash([8, 5]); q.stroke(p); q.setLineDash([]); q.lineWidth = 1; q.globalAlpha = .75; q.beginPath(); q.moveTo(-10, 0); q.lineTo(l.w / l.s + 12, 0); q.moveTo(-10, -100); q.lineTo(l.w / l.s + 12, -100); q.moveTo(-8, 6); q.lineTo(-8, -108); q.stroke(); }, l => l === last));
+      const cut = (img, a, b) => { g.save(); g.beginPath(); g.moveTo(a + 34, -10); g.lineTo(b + 34, -10); g.lineTo(b - 34, H + 10); g.lineTo(a - 34, H + 10); g.closePath(); g.clip(); g.drawImage(img, 0, 0, W, H); g.restore(); };
+      const sparks = Array.from({ length: 46 }, () => ({ u: rnd(), at: rnd(), vx: (rnd() - .35) * 150, vy: -60 - rnd() * 170, r: 1.6 + rnd() * 3 }));
+      return t => {
+        const go = smooth((t - .10) / 1.15), front = x0 - 60 + (end - x0 + 60) * go, tail = front - 190 * (1 - .82 * smooth((t - 1.2) / .9)); g.globalAlpha = sat(t * 6); cut(raw, front, W + 60); g.drawImage(plan, 0, 0, W, H); g.globalAlpha = 1;
+        cut(done, -60, tail); const m = 12, w = (front - tail) / m; for (let i = 0; i < m; i++) { const u = (i + .5) / m; cut(done, tail + i * w, tail + (i + 1) * w + 1); g.globalAlpha = u ** .8 * (t > 1.3 ? .80 + .20 * Math.sin(t * 7) : 1); cut(melt, tail + i * w, tail + (i + 1) * w + 1); g.globalAlpha = 1; }
+        for (const s of sparks) { const at = .12 + s.at * 1.5, u = t - at; if (u <= 0 || u > .8) continue; const go2 = smooth((at - .10) / 1.15), x = x0 - 60 + (end - x0 + 60) * go2 + s.vx * u, y = top + (base - top) * s.u + s.vy * u + 210 * u * u; g.globalAlpha = 1 - u / .8; g.fillStyle = u < .3 ? C.hot[0] : C.hot[1]; g.beginPath(); g.ellipse(x, y, s.r, s.r * (1 + .4 * u), 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+      };
+    },
   };
 
   function show(id) {
     if (!NAME_LETTERS[id]) return; seed = 7;
     k = Math.min(1.6, Math.min(innerWidth / 1600, innerHeight / 900) * Math.min(2, devicePixelRatio || 1)) || 1; cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+    if (keep && kept?.id === id && kept.k === k) { n = kept; n.t = n.out = 0; cv.style.display = 'block'; return; }
     const C = NAME_LOOK[id]; n = { id, C, t: 0, out: 0, L: lay(id) };
     // behind the letters: a soft dark bloom in his color, so the name reads on any picture, and one thick ink line around the letters
     n.back = layer(q => { const { top, base } = n.L, y = (top + base) / 2; q.save(); q.translate(W / 2, y); q.scale(1, C.shade ? .24 : .3); const r = q.createRadialGradient(0, 0, 60, 0, 0, W * .5); const [b0, b1] = C.shade || ['d0', '70']; r.addColorStop(0, C.back + b0); r.addColorStop(.6, C.back + b1); if (C.shade) r.addColorStop(.82, C.back + '34'); r.addColorStop(1, C.back + '00'); q.fillStyle = r; q.fillRect(-W / 2, -H * 2, W, H * 4); q.restore();
       q.lineJoin = 'round'; q.strokeStyle = C.ink; q.fillStyle = C.ink; each(q, (p, l) => { q.lineWidth = 15 / l.s * (l.big ? 1 : .62) + (C.fat || 0); q.stroke(p); q.save(); q.translate(0, (l.big ? 7 : 4) / l.s); q.stroke(p); q.restore(); q.fill(p); }, l => !l.big || C.style !== 'ice');
       const { small: m } = n.L; q.lineCap = 'round'; for (const [c, w] of [[C.ink, 11], [C.small, 3.5]]) { q.strokeStyle = c; q.lineWidth = w; for (const s of [-1, 1]) { const a = s < 0 ? m.x0 - 26 : m.x1 + 26; q.beginPath(); q.moveTo(a, m.y); q.lineTo(a + s * 190, m.y); q.stroke(); q.beginPath(); q.moveTo(a + s * 202, m.y - 7); q.lineTo(a + s * 209, m.y); q.lineTo(a + s * 202, m.y + 7); q.lineTo(a + s * 195, m.y); q.closePath(); q.stroke(); } } });
-    n.paint = STYLES[C.style](C); cv.style.display = 'block';
+    n.paint = STYLES[C.style](C); cv.style.display = 'block'; if (keep) { kept = n; n.k = k; }
   }
-  return {
+  const api = {
+    set keep(on) { keep = on; if (!on) kept = null; }, quiet: false, canvas: cv,   // SCENE VIEWER: keep = the painted letters stay for the next time, quiet = the clock runs, nothing is drawn
     show, hide() { if (n && !n.out) n.out = .001; }, get on() { return !!n; },
     clear() { n = null; cv.style.display = 'none'; },
     update(dt) {
       if (!n) return; n.t += dt; if (n.out) n.out += dt;
-      const a = ease(n.t / .16) * (n.out ? 1 - sat(n.out / .35) : 1); if (n.out > .35) { this.clear(); return; }
+      const a = ease(n.t / .16) * (n.out ? 1 - sat(n.out / .35) : 1); if (n.out > .35) { this.clear(); return; } if (api.quiet) return;
       const land = graphics.reduceShake ? 1 : 1 + .34 * (1 - ease(n.t / .2)) + .012 * n.t;
       cv.style.opacity = a.toFixed(3); cv.style.transform = `translateX(-50%) scale(${land.toFixed(4)})`;
       g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); n.paint(n.t);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.drawImage(n.back, 0, 0); g.restore();
     },
   };
+  return api;
 }

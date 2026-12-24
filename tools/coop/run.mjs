@@ -19,6 +19,7 @@ const patch = (f, s) => {
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
   if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
   if (f === '/js/boss/hush.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
+  if (f === '/js/boss/unfinished.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
   if (f === '/js/boss/tollkeeper.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
   if (f === '/js/world.js' && BOSS && BOSS !== 'vesperlock') sub('return PRESETS[zp]||PRESETS.drownedKeep;', `return testRoom('${arg('boss')}');`);   // --boss tollkeeper = a final boss without a room of his own, as the last room of the Keep
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],');

@@ -46,6 +46,12 @@ function hat(job,color){
   }),silk);
 }
 
+// SPEED: everybody's body and paint once, for the loading screen (js/game/warmFight.js). They used to be built when you first walked up to them
+let sample=null;
+const samples=()=>sample??=Object.values(RESIDENTS).map(look=>createPuppet({...look,weapon:null}));
+export const residentsWaiting=()=>{for(const a of samples())if(!a.ready)a.update(0);return samples().some(a=>!a.ready);};
+export const warmResidents=()=>samples().map(a=>a.root);
+
 export function resident({job,name,color}){
   const look=RESIDENTS[job],actor=createPuppet({...look,weapon:null}),root=actor.root;
   root.name=name;root.scale.setScalar(look.scale);

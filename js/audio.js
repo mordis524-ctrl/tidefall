@@ -276,6 +276,30 @@ const SOUNDS = {
   hushGrow: () => { noise({ long: true, dur: .9, a: .4, peak: .16, f: 1200, f2: 3800, q: 1.2 }); for (let i = 0; i < 10; i++) tone({ type: 'triangle', f: 800 + i * 160, dur: .16, a: .002, peak: .035, delay: i * .06 }); },
   hushWind: () => { noise({ long: true, dur: 3, a: 1.3, peak: .12, f: 420, f2: 700, q: 2.2 }); noise({ long: true, dur: 2.6, a: 1, peak: .05, type: 'highpass', f: 3600 }); },
   hushCry: () => { boom(52, 26, 1.8, .9); noise({ long: true, dur: 1.5, a: .06, peak: .34, f: 6000, f2: 700, q: .7 }); for (const [f, p] of [[1760, .07], [2217, .06], [2637, .05], [3520, .03]]) tone({ type: 'sine', f, f2: f * .7, dur: 1.9, a: .02, peak: p }); },
+  // THE UNFINISHED: a furnace that walks. Heavy raw steel, fire that catches, iron on iron
+  unfinSwing: () => { noise({ long: true, dur: .5, a: .10, peak: .42, f: 420, f2: 1900, q: .9 }); noise({ long: true, dur: .7, a: .12, peak: .20, type: 'lowpass', f: 1500, f2: 260 }); tone({ type: 'sawtooth', f: 92, f2: 58, dur: .4, a: .06, peak: .07 }); },
+  unfinDrag: () => { for (let i = 0; i < 9; i++) noise({ dur: .11, peak: .10 + .012 * i, f: vary(2300, .25), q: 4, delay: i * .10 }); noise({ long: true, dur: 1.1, a: .5, peak: .15, f: 240, f2: 420, q: 1.6 }); },
+  unfinLift: () => { noise({ long: true, dur: .8, a: .55, peak: .17, f: 300, f2: 1100, q: 1.2 }); for (const f of [70, 105]) tone({ type: 'sawtooth', f, f2: f * 1.5, dur: .8, a: .5, peak: .045 }); },
+  unfinHeave: () => { noise({ long: true, dur: 1.5, a: 1.35, peak: .34, type: 'lowpass', f: 180, f2: 1500 }); for (const f of [44, 66, 88.5]) tone({ type: 'sawtooth', f, f2: f * 1.6, dur: 1.5, a: 1.3, peak: .06 }); for (const d of [0, .5, .9, 1.2]) boom(58, 36, .3, .35 + d * .25, d); },   // ends with the blow: four beats that come faster
+  unfinSlam: () => { crack(.75, 2100); boom(70, 28, 1.2, 1); for (const [f, p] of [[311, .10], [467, .07], [823, .05], [1247, .03]]) tone({ type: 'triangle', f: vary(f, .02), f2: f * .97, dur: .9, a: .002, peak: p }); noise({ long: true, dur: .9, a: .03, peak: .24, type: 'lowpass', f: 1700, f2: 200, delay: .04 }); },
+  unfinQuench: () => { crack(.8, 1700); boom(58, 25, 1.6, 1); noise({ long: true, dur: 1.6, a: .02, peak: .34, type: 'highpass', f: 2400, f2: 5200, delay: .05 }); for (const [f, p] of [[233, .11], [349, .08], [622, .05]]) tone({ type: 'triangle', f, f2: f * .96, dur: 1.4, a: .002, peak: p }); },
+  unfinSeams: () => { noise({ long: true, dur: .9, a: .6, peak: .16, f: 700, f2: 2600, q: 1.6 }); tone({ type: 'sine', f: 220, f2: 440, dur: .8, a: .6, peak: .06 }); },
+  unfinCrackle: () => { for (let i = 0; i < 16; i++) noise({ dur: .03 + (i % 3) * .02, peak: .10 + (i % 4) * .03, f: vary(2100, .6), q: 2, delay: i * .07 + (i % 5) * .02 }); noise({ long: true, dur: 1.4, a: .1, peak: .13, type: 'lowpass', f: 700, f2: 300 }); },
+  unfinHeat: () => { noise({ long: true, dur: 1.5, a: .5, peak: .42, type: 'lowpass', f: 300, f2: 2800 }); boom(60, 44, 1.6, .8); for (const f of [55, 82.5, 110]) tone({ type: 'sawtooth', f, f2: f * 1.5, dur: 1.4, a: .7, peak: .07 }); crack(.5, 2400); },
+  unfinTear: () => { for (let i = 0; i < 6; i++) tone({ type: 'square', f: vary(540 - i * 42, .06), f2: 180, dur: .16, a: .002, peak: .05, delay: i * .07 }); noise({ dur: .5, a: .2, peak: .30, f: 900, f2: 3200, q: 1.4 }); crack(.35, 2600); },
+  unfinThrow: () => { noise({ long: true, dur: .9, a: .04, peak: .36, f: 900, f2: 340, q: 1 }); for (let i = 0; i < 6; i++) noise({ dur: .09, peak: .16 * (1 - i * .1), f: 700 + i * 60, q: 2.5, delay: i * .12 }); },
+  unfinAnvil: () => { crack(.6, 3200); for (const [f, p, d] of [[587, .15, 1.8], [884, .11, 1.5], [1466, .08, 1.1], [2217, .05, .8], [3320, .03, .5]]) for (const w of [1, 1.007]) tone({ type: 'sine', f: f * w, dur: d, a: .001, peak: p * .7 }); boom(110, 50, .5, .5); },
+  unfinCatch: () => { crack(.45, 1900); boom(120, 60, .35, .6); for (const f of [392, 587]) tone({ type: 'triangle', f, f2: f * .95, dur: .4, a: .001, peak: .08 }); },
+  unfinDoors: () => { for (let i = 0; i < 5; i++) noise({ dur: .10, peak: .16, f: vary(900, .3), q: 5, delay: .25 + i * .09 }); tone({ type: 'sawtooth', f: 165, f2: 98, dur: .8, a: .3, peak: .05, delay: .3 }); crack(.4, 1500); },
+  unfinRoar: () => { noise({ long: true, dur: 2.3, a: 1.9, peak: .55, type: 'lowpass', f: 240, f2: 2600 }); for (const f of [49, 73.5, 98.5, 147]) tone({ type: 'sawtooth', f, f2: f * 1.33, dur: 2.2, a: 1.8, peak: .065 }); },
+  unfinBlast: () => { crack(.95, 2600); boom(52, 22, 2.4, 1); boom(104, 40, 1.1, .7); noise({ long: true, dur: 2.0, a: .02, peak: .6, type: 'lowpass', f: 5200, f2: 180 }); },
+  unfinCough: () => { noise({ dur: .22, a: .02, peak: .34, type: 'lowpass', f: 900, f2: 220 }); crack(.25, 1500); tone({ type: 'sawtooth', f: 98, f2: 60, dur: .22, a: .01, peak: .09 }); },
+  unfinChoke: () => { for (const [d, p] of [[0, .5], [.24, .42], [.55, .34], [1.0, .24]]) { noise({ dur: .22, a: .02, peak: p, type: 'lowpass', f: 1100, f2: 160, delay: d }); tone({ type: 'sawtooth', f: 110, f2: 52, dur: .22, a: .01, peak: p * .3, delay: d }); } noise({ long: true, dur: 2, a: .3, peak: .24, type: 'highpass', f: 1800, f2: 700, delay: .2 }); boom(80, 34, 1, .7); },
+  unfinWake: () => { crack(.4, 2200); noise({ long: true, dur: 1.2, a: .03, peak: .5, type: 'lowpass', f: 3200, f2: 380 }); boom(66, 40, 1.2, .8); for (const f of [65, 98]) tone({ type: 'sawtooth', f, f2: f * 1.2, dur: 1.2, a: .3, peak: .06 }); },
+  unfinHook: () => { for (const [f, p] of [[740, .10], [1108, .07], [1661, .045]]) tone({ type: 'sine', f, f2: f * .99, dur: 1.4, a: .02, peak: p }); noise({ long: true, dur: .7, a: .3, peak: .22, f: 2600, f2: 4300, q: 3 }); },
+  unfinPain: () => { crack(.7, 1800); boom(76, 30, 1.5, .9); noise({ long: true, dur: 1.5, a: .05, peak: .42, type: 'lowpass', f: 2600, f2: 300 }); for (const f of [98, 104, 147]) tone({ type: 'sawtooth', f, f2: f * .5, dur: 1.5, a: .04, peak: .07 }); },
+  unfinCool: () => { noise({ long: true, dur: 1.9, a: .05, peak: .26, type: 'highpass', f: 3800, f2: 1500 }); for (let i = 0; i < 7; i++) tone({ type: 'triangle', f: vary(1500, .4), dur: .09, a: .001, peak: .05, delay: .2 + i * .2 }); },
+  unfinLast: () => { tone({ type: 'sine', f: 330, f2: 110, dur: 1.1, a: .02, peak: .08 }); noise({ dur: .5, a: .02, peak: .10, type: 'highpass', f: 3000 }); },
   // THE TOLLKEEPER: a huge ship's bell with a crack in it. Every partial sounds twice, a hair apart, so it beats; the crack buzzes on top.
   tollBell: () => { crack(.6, 2600); boom(62, 40, 2.2, .8); for (const [r, p, d] of [[.5, .20, 4.6], [1, .22, 4], [1.19, .15, 3.2], [1.5, .11, 2.6], [2, .13, 2.4], [2.52, .07, 1.7], [3.02, .06, 1.2], [4.2, .035, .8]]) for (const w of [1, 1.011]) tone({ type: 'sine', f: 98 * r * w, dur: d, a: .004, peak: p * .62 }); noise({ long: true, dur: 1.1, a: .004, peak: .10, f: 1500, f2: 620, q: 5 }); },
   bellClang: () => { for (let i = 0; i < 6; i++) { tone({ type: 'triangle', f: 196 * (i % 2 ? 1.06 : 1), dur: .5, peak: .12 * (1 - i * .13), delay: i * .16 }); noise({ dur: .12, peak: .14 * (1 - i * .13), f: 2100, q: 3, delay: i * .16 }); } },
@@ -286,6 +310,13 @@ const SOUNDS = {
   clubSlam: () => { crack(.55, 1700); boom(84, 30, 1.1, .95); noise({ long: true, dur: .9, a: .01, peak: .34, type: 'lowpass', f: 1300, f2: 160 }); for (const f of [156, 158]) tone({ type: 'sine', f, dur: .9, a: .003, peak: .09 }); },
   tideRise: () => { noise({ long: true, dur: 3, a: 2.4, peak: .34, type: 'lowpass', f: 240, f2: 1500 }); noise({ long: true, dur: 2.8, a: 2, peak: .14, f: 500, f2: 1700, q: .7 }); },
   tideSlam: () => { boom(70, 32, 1.1, .7); noise({ long: true, dur: 1.4, a: .02, peak: .48, type: 'lowpass', f: 2600, f2: 260 }); noise({ long: true, dur: 1.6, a: .1, peak: .16, type: 'highpass', f: 2600 }); },
+  // GIANTS: the world bosses of Bellwake (js/data/valeGiants.js)
+  spikesUp: () => { for (let i = 0; i < 4; i++) crack(.55 - i * .08, 1500 + i * 260, i * .055); boom(72, 30, 1.1, .95); noise({ long: true, dur: .9, a: .01, peak: .34, type: 'lowpass', f: 1300, f2: 150 }); for (const f of [330, 494]) tone({ type: 'triangle', f, dur: .7, a: .003, peak: .055, delay: .08 }); },
+  digDown: () => { crack(.4, 900); noise({ long: true, dur: 1.2, a: .3, peak: .36, type: 'lowpass', f: 300, f2: 620 }); boom(50, 40, 1.1, .4); for (let i = 0; i < 9; i++) noise({ dur: .07, peak: .15, f: vary(700, .4), q: 1.5, delay: .12 + i * .1 }); },
+  digOut: () => { crack(.8, 1300); boom(62, 26, 1.4, 1); noise({ long: true, dur: 1, a: .006, peak: .42, type: 'lowpass', f: 1700, f2: 160 }); for (let i = 0; i < 8; i++) noise({ dur: .08, peak: .15, f: vary(1100, .5), q: 1.6, delay: .3 + i * .07 }); },
+  platesUp: () => { for (let i = 0; i < 5; i++) { crack(.4, 1100 + i * 150, i * .05); boom(80 - i * 6, 36, .5, .4, i * .05); } boom(54, 27, 1.5, .9); noise({ long: true, dur: 1.2, a: .02, peak: .36, type: 'lowpass', f: 900, f2: 140 }); crack(.4, 800, .72); boom(66, 34, .7, .5, .72); },
+  starCall: () => { for (const [f, d] of [[1568, 0], [2093, .06], [2637, .12]]) tone({ type: 'sine', f, dur: .8, a: .004, peak: .07, delay: d }); tone({ type: 'sine', f: 1760, f2: 520, dur: .85, a: .3, peak: .06, delay: .2 }); },
+  haloCall: () => { for (const f of [262, 392, 523]) tone({ type: 'sine', f, f2: f * .84, dur: 1.4, a: .5, peak: .075 }); noise({ long: true, dur: 1.35, a: 1.1, peak: .15, f: 2400, f2: 700, q: 1.6 }); },
   tideEbb: () => { noise({ long: true, dur: 1.5, a: .3, peak: .26, f: 1500, f2: 260, q: .7 }); for (let i = 0; i < 7; i++) tone({ f: vary(430, .4), f2: 210, dur: .1, peak: .04, delay: .3 + i * .13 }); },
   chainLift: () => { for (let i = 0; i < 7; i++) { noise({ dur: .05, peak: .13, f: vary(2300, .2), q: 5, delay: i * .10 }); tone({ type: 'square', f: vary(520, .2), dur: .04, peak: .02, delay: i * .10 }); } },
   chainThrow: () => { noise({ dur: .4, peak: .30, f: 600, f2: 2800, q: 1.1 }); for (let i = 0; i < 10; i++) noise({ dur: .045, peak: .16, f: vary(2700, .2), q: 5, delay: i * .034 }); },
@@ -311,6 +342,12 @@ const SOUNDS = {
   gateShut: () => { tone({ type: 'sine', f: 95, f2: 40, dur: .5, peak: .45 }); noise({ dur: .35, peak: .25, type: 'lowpass', f: 1400, f2: 200 }); tone({ type: 'square', f: 180, f2: 150, dur: .12, peak: .05, delay: .05 }); },
   chestOpen: () => { noise({ dur: .4, peak: .12, type: 'bandpass', f: 700, f2: 300, q: 2 }); [659, 784, 988, 1318, 1568].forEach((f, i) => tone({ type: 'triangle', f, dur: .45, peak: .1, delay: .25 + i * .09 })); },
   eliteSplit: () => { noise({ dur: .3, peak: .25, type: 'bandpass', f: 600, f2: 200, q: 1.2 }); tone({ type: 'sine', f: 300, f2: 120, dur: .3, peak: .2 }); },
+  // UNLOCK (js/game/unlocks.js): an ability comes back: air and a climbing shimmer while the light flies, then a warm chord as it lands
+  remember: () => { noise({ dur: 1.15, a: .9, peak: .07, f: 900, f2: 6200, q: 1.4 }); [392, 494, 587, 740, 880].forEach((f, i) => tone({ type: 'sine', f: f * 2, dur: .3, a: .02, peak: .035, delay: .2 + i * .16 }));
+    tone({ type: 'sine', f: 98, f2: 74, dur: .8, peak: .3, delay: 1.13 }); for (const [f, d] of [[392, 0], [494, .03], [587, .06], [784, .1], [1175, .17]]) tone({ type: 'triangle', f, dur: 1.7, a: .01, peak: .095, delay: 1.13 + d }); [1568, 1976, 2349, 3136].forEach((f, i) => tone({ f, dur: .9, a: .01, peak: .035, delay: 1.32 + i * .1 })); },
+  rememberBig: () => { noise({ dur: 1.15, a: 1, peak: .12, f: 500, f2: 5200, q: 1 }); [196, 294, 392].forEach(f => tone({ type: 'sawtooth', f, f2: f * 1.5, dur: 1, a: .8, peak: .025 })); [392, 494, 587, 740, 880, 988].forEach((f, i) => tone({ type: 'sine', f: f * 2, dur: .3, a: .02, peak: .035, delay: .15 + i * .15 }));
+    boom(62, 38, 1.5, .6, 1.13); noise({ dur: .8, a: .01, peak: .16, type: 'lowpass', f: 2600, f2: 300, delay: 1.13 }); for (const [f, d] of [[196, 0], [294, 0], [392, .03], [494, .06], [587, .09], [784, .13], [1175, .2], [1568, .28]]) tone({ type: 'triangle', f, dur: 2.5, a: .012, peak: .085, delay: 1.13 + d }); [1568, 1976, 2349, 3136, 3951].forEach((f, i) => tone({ f, dur: 1.2, a: .01, peak: .032, delay: 1.4 + i * .11 })); },
+  asleep: () => { tone({ type: 'sine', f: 262, f2: 208, dur: .18, peak: .3 }); tone({ type: 'triangle', f: 131, dur: .14, peak: .2, delay: .03 }); },   // a key that isn't remembered yet
   soulChime: () => { [1175, 1568, 2349].forEach((f, i) => tone({ f, dur: .9, a: .02, peak: .05, delay: i * .12 })); },
   soulGet: () => { [784, 1047, 1319].forEach((f, i) => tone({ type: 'triangle', f, dur: .45, peak: .09, delay: i * .06 })); noise({ dur: .4, peak: .04, type: 'highpass', f: 6000 }); },
   soulFirst: () => { [523, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone({ type: 'triangle', f, dur: .7, peak: .09, delay: i * .08 })); tone({ f: 262, dur: 1.4, a: .1, peak: .08 }); noise({ dur: .9, a: .2, peak: .05, type: 'highpass', f: 5000 }); },
@@ -389,8 +426,9 @@ const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, i
 const last = {};
 
 // more = changes for this one time, in the words of js/data/sounds.js: sfx('roar', { big: true, echo: .5, duck: 1.5 })
+let quiet = false; export const hush = on => { quiet = on; };   // SCENE VIEWER: silent while a scene is run up to a moment
 export function sfx(name, more) {
-  if (!ctx || vol <= 0 || (!SOUNDS[name] && !recorded.has(name))) return;
+  if (quiet || !ctx || vol <= 0 || (!SOUNDS[name] && !recorded.has(name))) return;
   const now = ctx.currentTime;
   if (now - (last[name] ?? -1) < (GAP[name] ?? .03)) return;
   last[name] = now;

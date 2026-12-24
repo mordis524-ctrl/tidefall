@@ -2,18 +2,19 @@
 import { createRequire } from 'module'; const require=createRequire('/opt/node22/lib/node_modules/');
 const { chromium } = require('playwright'); import http from 'http'; import fs from 'fs'; import path from 'path';
 const MT={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'};
-export async function open(dir,q,{w=960,h=540,seed=1}={}){
+export async function open(dir,q,{w=960,h=540,seed=1,init}={}){
   const srv=http.createServer((r,s)=>{const f=path.join(dir,decodeURIComponent(r.url.split('?')[0]).replace(/\/$/,'/index.html'));
     fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return;}s.writeHead(200,{'content-type':MT[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});s.end(b);});});
   await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--mute-audio']});
   const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];
   p.on('pageerror',e=>errs.push('PAGE '+e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error'||/THREE|failed/i.test(m.text()))errs.push(m.type()+' '+m.text().slice(0,300));});
-  await p.route('https://cdn.jsdelivr.net/**',r=>{const u=new URL(r.request().url());const f=u.pathname.replace(/^\/npm\/three@[\d.]+\//,(process.env.THREE_DIR||'/home/claude/w/node_modules/three')+'/');r.fulfill({body:fs.readFileSync(f),contentType:'text/javascript'});});
+  await p.route('https://cdn.jsdelivr.net/**',r=>{const u=new URL(r.request().url());const f=u.pathname.replace(/^\/npm\/three@[\d.]+\//,(process.env.THREE_DIR||'/home/claude/cdn/node_modules/three')+'/');r.fulfill({body:fs.readFileSync(f),contentType:'text/javascript'});});
   await p.addInitScript(seed=>{let a=seed;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     const real=performance.now.bind(performance);window.__real=real;let T=1000;performance.now=()=>T;let q=[];window.requestAnimationFrame=f=>q.push(f);window.cancelAnimationFrame=()=>{};
     window.__pump=(ms=33.333)=>{T+=ms;const l=q;q=[];for(const f of l)f(T);};
   },seed);
+  if(init)await p.addInitScript(init);
   await p.goto(`http://localhost:${port}/${q}`);
   await p.evaluate(async()=>{const c=await import(location.origin+'/js/core.js');window.C=c;const r=c.renderer,rr=r.render;window.__draw=true;r.render=function(...a){if(window.__draw)return rr.apply(r,a);};r.info.autoReset=false;});
   return {p,errs,close:async()=>{await b.close();srv.close();},

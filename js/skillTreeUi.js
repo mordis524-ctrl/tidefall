@@ -10,6 +10,8 @@ import { ABILITIES, ABILITY_RANK_RULES as R } from './data/abilityUpgrades.js';
 import { AWAKENINGS, TREE_RULES, TREE_COLORS, SKILL_ICONS, skillIconUrl } from './data/skillTree.js';
 import { nodeState, passivesFor, tree } from './skillTree.js';
 import { values } from './skills.js';
+import { isOpen, opensAt } from './abilityUnlocks.js';   // UNLOCK
+import { iconInner } from './ui/icons.js';
 import { lineOf, formOf, LINE_RULES } from './data/classLines.js';
 import { nextStep } from './looks/heroLooks.js';
 import { GLASS } from './hud/glassTide.js';
@@ -58,7 +60,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     for (let n = 1; n <= 3; n++) { const f = .2 + n * .22; P[k + 'r' + n] = [c + Math.sin(f * 3.1) * (i < 2 ? -10 : 10), by + (fy - by) * f]; }
     P[k + 'f'] = [c, fy];
     nodes.push({ key: k, kind: 'base', id, at: P[k + 'b'] });
-    edges.push([trunk, P[k + 'b'], true]);
+    edges.push([trunk, P[k + 'b'], isOpen(h, k)]);   // UNLOCK
     for (let n = 1; n <= R.maxRank; n++) { nodes.push({ key: k, kind: 'rank', id, r: n, at: P[k + 'r' + n] }); edges.push([n === 1 ? P[k + 'b'] : P[k + 'r' + (n - 1)], P[k + 'r' + n], r >= n]); }
     if (!aw) return;   // abilities without Awakenings yet (other classes' kits): ranks only
     edges.push([P[k + 'r3'], P[k + 'f'], t.aw[id] != null]);
@@ -133,21 +135,27 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
       el('polygon', { points: `${l} ${tip} ${r} ${x},${y}`, fill: lit ? 'url(#stLit)' : 'url(#stDim)', stroke: lit ? col.c : '#ffffff2a', 'stroke-width': 1.1 }, g);
     }
   }
+  // UNLOCK: an ability the hero hasn't remembered yet: a padlock on its crystal and the level it opens at
+  function asleep(g, n) {
+    const [x, y] = n.at, s = 40 * z, i = el('g', { transform: `translate(${x - s / 2},${y - s / 2 - 5 * z}) scale(${s / 24})`, color: col.c }, g);
+    i.innerHTML = iconInner('lock', { ink: '#fff6e4', halo: '#07060d' });
+    el('text', { x, y: y + 27 * z, class: 'stLbl stOpens' }, g).textContent = 'Level ' + opensAt(h.cls, n.key);
+  }
   const nodeId = n => [n.kind, n.id, n.r ?? '', n.j ?? ''].join(':');
   for (const n of nodes) {
     const [x, y] = n.at, s = n.kind === 'base' || n.kind === 'ult' ? { own: true } : nodeState(h, slots, n);
     const g = el('g', { class: 'stNode', 'data-id': nodeId(n) }, ng);
     const a = ABILITIES[n.id], aw = n.j != null && AWAKENINGS[n.id]?.[n.j];
     if (n.kind === 'base') {
-      gem(g, x, y, 40 * z, true, false); icon(g, x, y, 26 * z, abilityPic(n.id), true);
-      const kw = n.key === 'S' ? 56 : 24, kx = x + 30 * z, ky = y + 22 * z;
-      el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = keyLabel(n.key);
-      el('text', { x, y: y + 66 * z, class: 'stLbl' }, g).textContent = a.name;
+      const open = isOpen(h, n.key); gem(g, x, y, 40 * z, open, false); icon(g, x, y, 26 * z, abilityPic(n.id), open); if (!open) asleep(g, n);   // UNLOCK
+      if (open) { const kw = n.key === 'S' ? 56 : 24, kx = x + 30 * z, ky = y + 22 * z;
+      el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = keyLabel(n.key); }
+      el('text', { x, y: y + 66 * z, class: 'stLbl' + (open ? '' : ' dim') }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 48 * z, class: 'stHit' }, g);
     } else if (n.kind === 'ult') {
-      gem(g, x, y, 42 * z, true, false); icon(g, x, y, 26 * z, abilityPic(n.id), true);
-      el('rect', { x: x - 12, y: y - 66 * z, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 66 * z + 15, class: 'stKey' }, g).textContent = 'R';
-      el('text', { x, y: y + 66 * z, class: 'stLbl' }, g).textContent = a.name;
+      const open = isOpen(h, 'R'); gem(g, x, y, 42 * z, open, false); icon(g, x, y, 26 * z, abilityPic(n.id), open); if (!open) asleep(g, n);   // UNLOCK
+      if (open) { el('rect', { x: x - 12, y: y - 66 * z, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 66 * z + 15, class: 'stKey' }, g).textContent = 'R'; }
+      el('text', { x, y: y + 66 * z, class: 'stLbl' + (open ? '' : ' dim') }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 50 * z, class: 'stHit' }, g);
     } else if (n.kind === 'rank') {
       gem(g, x, y, 10 * z, s.own, s.canBuy, 'diamond'); el('circle', { cx: x, cy: y, r: 20 * z, class: 'stHit' }, g);
@@ -203,6 +211,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
   // ---------- the bubble beside the crystal ----------
   function info(n) {
     const a = ABILITIES[n.id], s = n.kind === 'base' || n.kind === 'ult' ? null : nodeState(h, slots, nodeOf(n));
+    if ((n.kind === 'base' || n.kind === 'ult') && !isOpen(h, n.key)) return { kind: n.kind === 'ult' ? 'Ultimate' : 'Ability', name: a.name, text: 'You don\'t remember this one yet. It comes back to you as you fight.', st: 'Opens at level ' + opensAt(h.cls, n.key) };   // UNLOCK
     if (n.kind === 'base' || n.kind === 'ult') {
       const v = values(h, n.id), keys = Object.keys(v).filter(k => FIELDS[k]).slice(0, 4);
       const awName = t.aw[n.id] != null ? AWAKENINGS[n.id]?.[t.aw[n.id]]?.name : null;
