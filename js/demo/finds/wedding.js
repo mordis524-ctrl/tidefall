@@ -1,12 +1,16 @@
-// DEMO: a very small wedding is crossing the road. Stand still and it goes around your boots; run through it and everybody digs in, and they
+// DEMO: a small wedding comes along beside the road. Stand still and it goes around your boots; run through it and everybody digs in, and they
 // have to start again. Either way they marry in the end, and the bouquet is for you.
 import * as T from 'three';
 import {mold,crowd,shape,shadeUnder,pool,smooth,ease} from './tools.js';
+import {bed,flora,ringOf,MOSS} from './beds.js';
 
-const LONG=9.4,GUESTS=12;
+const GUESTS=12,S=1.65;                                            // everything in here is built and moved in units of 1.65 m
 export function make(env,site){
-  const root=new T.Group(),[ax,az]=site.at;root.position.set(ax,0,az);
-  const A=[2.6,5],B=[-1.6,-4.3],way=k=>[A[0]+(B[0]-A[0])*k+.9*Math.sin(k*5),A[1]+(B[1]-A[1])*k];   // from the south meadow over the road to the arch
+  const all_=new T.Group(),root=new T.Group(),[ax,az]=site.at;all_.position.set(ax,0,az);root.scale.setScalar(S);
+  // along the north side of the road from the east, then up to the arch
+  const way=k=>[5.6*(1-k),k>0?-1.3*k*k:0],head=k=>{const [a,b]=way(k-.01),[c,d]=way(k+.01);return Math.atan2(c-a,d-b);};
+  all_.add(bed([.6,-.3],[7,4.1],MOSS,({light,petals,path})=>{path([[9,.2],[5,-.1],[2,-.9],[0,-2]],1.3);light(0,-.6,5,'#ffd9a0');petals(0,-.2,3.4,2.4,150,['#ff9ab8','#fff3dc','#ffc3d3']);petals(5,0,3.4,.7,50,['#ff9ab8','#fff3dc']);}),
+    flora([...ringOf(.4,-.6,6.3,3.6,1.75,5.3,24,['rose','sun','rose'],.45),['rose','bush',-2.6,-3.1,.8],['rose','bush',2.6,-3.3,.85],['sun','tuft',-5.6,1.3,1.2],['rose','tuft',-4.9,2.1,1.1]]));
   const [ex,ez]=way(1);
   const stage=mold(({put,limb,tube,lathe,r})=>{
     // the arch: two reeds bent together, full of flowers
@@ -14,12 +18,12 @@ export function make(env,site){
     for(let i=0;i<34;i++){const a=i/33*Math.PI,q=1.03+.1*Math.sin(i*2.4),c=[['#ff5c86','#ffc3d3'],['#fff1dc','#ffffff'],['#ffb347','#ffe9a0'],['#2f8a5b','#a8dc62']][i%4];put('ball',c,ex-Math.cos(a)*q,.1+Math.sin(a)*1.62,ez-.52+.12*Math.sin(i*1.9),.12+r()*.07,.1+r()*.05,.12);}
     // a shell to stand on, a carpet of petals, two rows of candles
     lathe(['#d98a9a','#fff0e0'],[[.62,0],[.6,.07],[.42,.13],[0,.15]],ex,0,ez-.35,1,18);for(let i=0;i<7;i++)put('box','#ff9aa8',ex+(i-3)*.14,.12-Math.abs(i-3)*.016,ez-.15,.03,.03,.42,0,(i-3)*.22);
-    for(let i=0;i<44;i++){const k=.62+r()*.36,[x,z]=way(k);put('disc',['#ff8fa4','#fff1dc','#ffc3d3'][i%3],x+(r()-.5)*.9,.02+i*.0004,z+(r()-.5)*.4,.05+r()*.05,1,.08+r()*.03,0,r()*6);}
+    for(let i=0;i<44;i++){const x=ex,z=ez+.2+r()*2.1;put('disc',['#ff8fa4','#fff1dc','#ffc3d3'][i%3],x+(r()-.5)*.9,.02+i*.0004,z+(r()-.5)*.4,.05+r()*.05,1,.08+r()*.03,0,r()*6);}
     // the feast: a leaf on four pebbles, and a cake that is higher than any guest
-    const tx=ex+2.3,tz=ez+.5;for(const [u,v] of [[-.5,-.25],[.5,-.25],[-.5,.25],[.5,.25]])put('ball',['#6f6b8c','#c2bbd2'],tx+u,.1,tz+v,.11,.12,.11);put('ball',['#2f7a5b','#a8dc62'],tx,.24,tz,.86,.045,.5);
+    const tx=ex+2.25,tz=ez-.35;for(const [u,v] of [[-.5,-.25],[.5,-.25],[-.5,.25],[.5,.25]])put('ball',['#6f6b8c','#c2bbd2'],tx+u,.1,tz+v,.11,.12,.11);put('ball',['#2f7a5b','#a8dc62'],tx,.24,tz,.86,.045,.5);
     lathe(['#ff9ab0','#fff6ea'],[[.3,0],[.3,.16],[.21,.17],[.21,.31],[.12,.32],[.12,.44],[0,.46]],tx,.28,tz,1,18);for(let i=0;i<9;i++){const a=i*.698;put('bead','#e0506f',tx+Math.sin(a)*.27,.46,tz+Math.cos(a)*.27,.032);}put('ball','#ffd56e',tx,.77,tz,.05);
     for(const [u,c] of [[-.6,'#5fc9e8'],[-.45,'#ff8fa4'],[.55,'#ffd56e'],[.66,'#5fc9e8']])lathe([c,'#ffffff'],[[.05,0],[.015,.03],[.015,.08],[.055,.15],[.05,.15]],tx+u,.27,tz+.1,1,10);
-  },{line:.01}),flames=mold(({put})=>{for(let i=0;i<5;i++)for(const k of [-1,1]){const [x,z]=way(.66+i*.07);put('rod','#fff1d8',x+k*.78,.07,z,.035,.14,.035);put('ball',['+#ff8a3a','+#ffe08a'],x+k*.78,.19,z,.035,.06,.035);}},{glow:true});
+  },{line:.01}),flames=mold(({put})=>{for(let i=0;i<4;i++)for(const k of [-1,1]){const x=ex+k*1.42,z=ez+.35+i*.5,h=.16+.08*(i%2);put('rod','#fff1d8',x,h/2,z,.045,h,.045);put('ball',['+#ff8a3a','+#ffe08a'],x,h+.05,z,.04,.07,.04);}},{glow:true});
   root.add(shadeUnder(3.4,2.4,ex,ez-.4),stage,flames,pool('#ffb060',4.4,3.6,ex,ez+.4,.34));
   // one guest: round, flat, on eight feet, with claws held up
   const crab=(c,extra)=>shape(k=>{const {put,limb}=k;put('ball',c,0,.13,0,.2,.115,.15);put('ball',['#ffd9b8','#fff3e0'],0,.09,.05,.15,.07,.12);
@@ -39,17 +43,18 @@ export function make(env,site){
   let k=0,step='march',at=0,calm=0,ran=0,note=0,beat=0,px=0,pz=0,heard=0;
   // where number i stands: 0 the bride, 1 the groom, then the guests two by two
   function place(i,t){
-    if(step==='party'){const n=GUESTS+2,a=i/n*6.283+t*.55*(1),q=1.5+.12*Math.sin(t*3+i);return [ex-.1+Math.sin(a)*q*1.15,ez+1.95+Math.cos(a)*q,a+Math.PI];}
-    if(i<2){const u=Math.min(1,k),[x,z]=way(u);return [x+(i?.27:-.27),z-(u>=1?.0:0),Math.PI+(u>=1?(i?-.9:.9):0)];}
-    const row=Math.floor((i-2)/2),u=Math.max(-.6,Math.min(.93-row*.045,k-.1-row*.075)),[x,z]=way(u),w=k>=1?.95:.34;return [x+(i%2?w:-w),z+(k>=1?.25:0),Math.PI];
+    if(step==='party'){const n=GUESTS+2,a=i/n*6.283+t*.55*(1),q=1.5+.1*Math.sin(t*3+i);return [ex+Math.sin(a)*q*1.2,ez+1.42+Math.cos(a)*q*.68,a+Math.PI];}
+    if(i<2){const u=Math.min(1,k),[x,z]=way(u);const h=u>=1?Math.PI:head(u),w=i?-.27:.27;return [x+Math.cos(h)*w,z-Math.sin(h)*w,h+(u>=1?(i?-.9:.9):0)];}
+    const row=Math.floor((i-2)/2),e=i%2?1:-1;if(k>=1)return [ex+e*(.98+.1*(row%2)),ez+.35+row*.36,Math.PI];
+    const u=Math.max(-.6,k-.1-row*.075),[x,z]=way(u),h=head(u);return [x+Math.cos(h)*e*.32,z-Math.sin(h)*e*.32,h];
   }
   const settleAll=t=>all.forEach((c,i)=>{[c.x,c.z,c.face]=place(i,t);});
   settleAll(0);
-  return {root,
+  return {root:all_,
     settle(){step='party';k=1;settleAll(0);bouquet.visible=false;},
     reset(){if(step!=='party'){step='march';k=0;ran=0;settleAll(0);}},
     update(t,dt,{found,x,z,d}){
-      const v=Math.hypot(x-px,z-pz)/Math.max(.001,dt);px=x;pz=z;at+=dt;let won=null;
+      x/=S;z/=S;const v=Math.hypot(x-px,z-pz)/Math.max(.001,dt);px=x;pz=z;at+=dt;let won=null;
       const hidden=all.reduce((s,c)=>s+c.hide,0)/all.length;
       // somebody runs into them: everybody digs in on the spot
       if(step!=='toss'&&step!=='kiss'&&v>1.2&&v<60&&all.some(c=>c.hide<.3&&Math.hypot(c.x-x,c.z-z)<.78)){
@@ -60,10 +65,10 @@ export function make(env,site){
       if(spooked){calm+=(v<.5||all.every(c=>Math.hypot(c.x-x,c.z-z)>2.4))?dt:-dt*.5;if(calm>2){for(const c of all)c.sx=c.sz=0;calm=0;if(step==='march')k=Math.max(0,k-.25);env.sound('peep');}}
       if(step==='march'&&d<15&&!spooked&&hidden<.4){k=Math.min(1,k+dt*(k<.1?.09:.062));if(k>=1){step='kiss';at=0;}}
       if(step==='kiss'){
-        if(at>1.7&&at-dt<=1.7){env.sound('kiss');env.bits.add(ax+ex,.7,az+ez,{n:12,colors:['#ff5c86','#ffc3d3'],up:1.6,out:.7,g:.6,life:1.6,size:.07,glow:1.5});env.bits.add(ax+ex,1.9,az+ez-.4,{n:34,colors:['#ff9ab0','#fff6ea','#ffd56e'],up:1.6,out:1.8,g:1.7,life:2.6,size:.08,flat:true});env.sound('cheers');}
+        if(at>1.7&&at-dt<=1.7){env.sound('kiss');env.bits.add(ax+ex*S,.7,az+ez*S,{n:12,colors:['#ff5c86','#ffc3d3'],up:1.6,out:.7,g:.6,life:1.6,size:.07,glow:1.5});env.bits.add(ax+ex*S,1.9,az+(ez-.4)*S,{n:34,colors:['#ff9ab0','#fff6ea','#ffd56e'],up:1.6,out:1.8,g:1.7,life:2.6,size:.08,flat:true});env.sound('cheers');}
         if(at>3&&d<13){step='toss';at=0;env.sound('hop');}
       }
-      if(step==='toss'&&at>.95){step='party';at=0;if(!found){won=ran?{line:site.again}:{line:site.line};env.bits.add(ax+x,1.2,az+z,{n:14,colors:['#ff5c86','#fff3f0','#ffd56e'],up:2,out:1.2,g:3,life:1.2,size:.08,flat:true});}}
+      if(step==='toss'&&at>.95){step='party';at=0;if(!found){won=ran?{line:site.again}:{line:site.line};env.bits.add(ax+x*S,1.4,az+z*S,{n:14,colors:['#ff5c86','#fff3f0','#ffd56e'],up:2,out:1.2,g:3,life:1.2,size:.08,flat:true});}}
       // the band: our own small tune, quicker at the party. It stops when they hide
       beat-=dt;if(beat<=0&&d<13&&!spooked&&step!=='kiss'){beat=step==='party'?.21:.3;env.sound('tune',[note++,step==='party'?1:0,ran]);}
       all.forEach((c,i)=>{
@@ -78,7 +83,7 @@ export function make(env,site){
         if(i===0){veil.position.copy(o.position);veil.quaternion.copy(o.quaternion);veil.scale.copy(o.scale);}else if(i===1){groom.position.copy(o.position);groom.quaternion.copy(o.quaternion);groom.scale.copy(o.scale);if(step==='kiss'){const n=smooth(1.2,1.7,at)*(1-smooth(2.3,2.8,at));groom.position.x-=.1*n;veil.position.x+=.1*n;}}
         else guests.setMatrixAt(i-2,o.matrix);
       });guests.instanceMatrix.needsUpdate=true;
-      for(let i=0;i<3;i++){o.position.set(ex-2.55-(i%2)*.35,.02+Math.abs(Math.sin(t*5+i))*(spooked?0:.05),ez-.35+i*.42);o.rotation.set(spooked?.35:-.12,1.1,.08*Math.sin(t*5+i));o.scale.setScalar(1.15);o.updateMatrix();band.setMatrixAt(i,o.matrix);}band.instanceMatrix.needsUpdate=true;
+      for(let i=0;i<3;i++){o.position.set(ex-2.35-(i%2)*.35,.02+Math.abs(Math.sin(t*5+i))*(spooked?0:.05),ez+.1+i*.42);o.rotation.set(spooked?.35:-.12,1.1,.08*Math.sin(t*5+i));o.scale.setScalar(1.15);o.updateMatrix();band.setMatrixAt(i,o.matrix);}band.instanceMatrix.needsUpdate=true;
       vicar.rotation.y=.12*Math.sin(t*.9);vicar.rotation.x=.08*Math.max(0,Math.sin(t*2.2));
       if(step==='toss'){const f=Math.min(1,at/.95),b=all[0];bouquet.position.set(b.x+(x-b.x)*f,.45+(1.25-.45)*f+Math.sin(f*3.14)*1.7,b.z+(z-b.z)*f);bouquet.rotation.set(f*7,f*4,0);bouquet.scale.setScalar(1.6);}
       else{const b=all[0];bouquet.visible=step!=='party';bouquet.position.set(b.x+.02,.36-.42*b.hide,b.z-.3);bouquet.rotation.set(-.3,0,0);bouquet.scale.setScalar(1.25);}
