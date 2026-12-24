@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {wet} from '../../zones/bellwake.js';
 import {mold,crowd,shape,halo,smooth,ease} from './tools.js';
+import {bed,flora,BLUE_MOSS} from './beds.js';
 
 const REACH=8.2,TIMES=3;
 export function make(env,site){
@@ -21,17 +22,21 @@ export function make(env,site){
   // the frame it hung in once: one post still stands, the beam lies across it, a rope goes down into the water
   const frame=mold(({limb,put,tube})=>{
     limb(['#3b2350','#a8655f'],[-2.05,-.2,-.35],[-1.85,3.35,-.2],.2,.16);limb(['#3b2350','#a8655f'],[2.1,-.2,-.35],[1.9,3.35,-.2],.2,.16);
-    limb(['#7a4250','#d39a62'],[-2.35,3.4,-.2],[2.35,3.4,-.2],.17,.17);for(const k of [-1,1]){limb(['#7a4250','#c98a5a'],[k*1.9,2.5,-.2],[k*1.15,3.32,-.2],.09);put('ball',['#2f8a6b','#8fdc72'],k*2,.12,-.3,.36,.16,.34);put('ball',['#d9812f','#ffe39a'],k*2.38,3.4,-.2,.2);}
+    limb(['#7a4250','#d39a62'],[-2.35,3.4,-.2],[2.35,3.4,-.2],.17,.17);for(const k of [-1,1]){limb(['#7a4250','#c98a5a'],[k*1.9,2.5,-.2],[k*1.15,3.32,-.2],.09);put('ball',['#d9812f','#ffe39a'],k*2.38,3.4,-.2,.2);}
     for(let i=0;i<7;i++)put('ball',i%2?['#2f8a6b','#8fdc72']:['#ff8fa4','#ffe0e6'],-1.7+i*.56,3.55,-.2+.05*Math.sin(i*3),.2,.1,.18);
   },{line:.02});
   // stones by the bank to stand on, and a mallet somebody lost
-  const shore=mold(({put,limb})=>{const [u,v]=site.bank;for(const [x,z,s] of [[0,0,.8],[-1.5,.2,.55],[1.45,.3,.5]])put('ball',['#6f6b8c','#d5cfe2'],u+x,.05,v+z,s,.12,s*.7);limb(['#7a4250','#e0a878'],[u+.85,.1,v+1.0],[u+1.75,.14,v+1.35],.05);put('rod',['#c23a62','#ff8fa4'],u+.8,.15,v+.98,.15,.42,.15,Math.PI/2,-.35);},{line:.013});
+  const shore=mold(({put,limb})=>{const [u,v]=site.bank;for(const [x,z,s] of [[0,-.1,.8],[-1.5,.2,.55],[1.55,.25,.5],[-2.6,.5,.34],[2.7,.7,.3]]){put('ball',['#4f4c78','#a79dc0'],u+x,.05,v+z,s,.24,s*.7);put('ball',['#a79dc0','#e6deec'],u+x-.03,.2,v+z-.03,s*.78,.1,s*.52);}
+    // stone feet for the frame: a carved block on a heap of boulders, with moss and shells
+    for(const k of [-1,1]){const x=k*2.05,z=-.35;for(let i=0;i<9;i++){const a=i*2.4,q=.5+.42*(i%3)/2,s=.46-.05*(i%4);put('rock',i%3?['#4a4776','#a79dc4']:['#5a5488','#c9c0da'],x+Math.sin(a)*q,.08+.12*(i%2),z+Math.cos(a)*q*.8,s,s*.72,s*.9,i,i*1.7);}
+      put('rod',['#4a4776','#978db8'],x,.55,z,.56,.5,.56);put('rod',['#6f6b96','#b4aacb'],x,.84,z,.64,.14,.64);put('ring',['#d9812f','#ffe39a'],x,.7,z,.55,.55,.6,Math.PI/2);for(let i=0;i<5;i++){const a=i*1.3+.4;put('ball',['#2f8a6b','#a8e47a'],x+Math.sin(a)*.72,.34,z+Math.cos(a)*.62,.24,.12,.2);}put('ball',['#ff8fa4','#fff0e0'],x-k*.62,.42,z+.5,.13,.1,.11);}
+    limb(['#7a4250','#e0a878'],[u+.85,.1,v+1.0],[u+1.75,.14,v+1.35],.05);put('rod',['#c23a62','#ff8fa4'],u+.8,.15,v+.98,.15,.42,.15,Math.PI/2,-.35);},{line:.013});
   const ringGeo=new T.RingGeometry(.9,1,44).rotateX(-Math.PI/2),rings=[0,1,2,3].map(()=>{const m=new T.Mesh(ringGeo,new T.MeshBasicMaterial({color:'#d8fff6',transparent:true,depthWrite:false}));m.position.y=.045;return m;});
   const water=new T.Mesh(new T.CircleGeometry(1.75,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#8ff0e4',transparent:true,opacity:.34,depthWrite:false}));water.position.y=.05;
   const fish=crowd(shape(({put})=>{put('ball',['#ff7a4a','#ffe08a'],0,0,0,.12,.17,.34);put('cone',['#ff9a5a','#ffd0a0'],0,0,-.42,.2,.26,.05,-Math.PI/2);put('gem','#ffd0a0',0,.18,-.02,.03,.1,.16);for(const k of [-1,1]){put('bead','#fffbe8',k*.1,.04,.19,.045);put('bead','#22143a',k*.125,.045,.205,.025);}}),14);
   const glow=halo('#ffe0a0',7,.55);glow.position.y=1.6;
   const glint=mold(({put})=>{put('gem','+#ffe9a8',0,0,0,.04,.5,.04);put('gem','+#ffe9a8',0,0,0,.36,.04,.04);put('gem','+#ffffff',0,0,0,.09,.09,.09);},{glow:true}),spark=halo('#ffe0a0',1.5,.8);{const [u,v]=site.bank;glint.position.set(u+.72,.5,v+1.05);spark.position.copy(glint.position);}
-  root.add(glint,spark,frame,shore,water,bell,...rings,fish,glow);
+  root.add(bed([-.2,6.9],[6.6,2.9],BLUE_MOSS,({sand,light,petals})=>{sand(-.3,5.3,3.7,1.25);light(-.3,5.6,3.4);petals(0,7,5.4,2,50,['#ffc4e8','#fff3dc','#d2b8ff']);},site),flora([['sky','bush',-5.0,5.9,.75],['rose','tuft',-4.2,7.2,1.2],['sky','tuft',-3.1,8.4,1.1],['rose','bush',3.9,6.4,.7],['sky','tuft',3.2,7.9,1.2],['rose','tuft',5.2,7.6,1.1],['sun','tuft',-5.8,7.0,1.1],['sky','tuft',1.4,9.0,1]]),glint,spark,frame,shore,water,bell,...rings,fish,glow);
   const o=new T.Object3D(),leaps=[];
   let hits=0,ang=0,vel=.25,rise=0,goal=0,at=0,step='sunk',chime=0,last=-9,now=0,ripple=[],nap=0,far=99,bounce=0;
   const ringOut=(s=1)=>{ripple.push({t:0,s});if(ripple.length>4)ripple.shift();};

@@ -156,9 +156,8 @@ export function makeHall(){
     if(hold==='cup')lathe(['#5f9cc0','#c8ecf0'],[[.1,0],[.03,.04],[.03,.2],[.13,.3],[.14,.44],[.12,.44],[.1,.3],[0,.24]],1.0,h+.04,.3,1.15,16);
     if(hold==='pot'){round(['#8f4f26','#f0bc6c'],[[.2,0],[.3,.12],[.26,.28],[.1,.36],[0,.37]],1.0,h+.04,.3,1,20);put('ball','#ffe39a',1.0,h+.45,.3,.05);taper(['#8f4f26','#f0bc6c'],[[1.26,h+.16,.3],[1.42,h+.2,.3],[1.5,h+.34,.3]],.05,.035,8,8);}
     if(hold==='spoon'){taper(['#c98a3c','#ffe39a'],[[1.0,h-.1,.32],[1.0,h+.25,.32],[1.0,h+.5,.32]],.022,.022,4,6);put('ball',['#c98a3c','#ffe39a'],1.0,h+.6,.32,.1,.14,.04);}
-    if(hold==='cloth')for(let q=0;q<6;q++)put('rod',q%2?['#b8a0c4','#fff0ea']:['#a890b8','#f4e0e4'],.72+q*.06,-.44+.02*(q%3),.32,.036,.5+.05*(q%2),.03);
   },{line:.012});
-  const arms=[['plates',.75,-.5],['cup',.4,.55],['pot',.6,2.6],['spoon',.5,3.6],['cloth',-.2,-1.25],[null,-.25,4.4],[null,-.2,1.5]].map(([hold,h,a])=>{const g=new T.Group();g.position.set(0,.92,0);g.userData.a=g.rotation.y=a;g.add(arm(h,hold));he.add(g);return g;});
+  const arms=[['plates',.75,-.5],['cup',.4,.55],['pot',.6,2.6],['spoon',.5,3.6],[null,-.2,-1.25],[null,-.25,4.4],[null,-.2,1.5]].map(([hold,h,a])=>{const g=new T.Group();g.position.set(0,.92,0);g.userData.a=g.rotation.y=a;g.add(arm(h,hold));he.add(g);return g;});
   const scratch=new T.Group();scratch.position.set(.42,1.25,.1);scratch.add(mold(({taper})=>taper(SKIN,[[-.1,-.08,0],[.42,.12,.1],[.68,.7,.12],[.46,1.28,.14],[.1,1.42,.16]],.13,.06,28,12),{line:.012}));he.add(bodyO,scratch);he.position.set(1.95,.1,5.0);he.rotation.y=-.12;root.add(he);
   const bubbles=crowd(shape(({put})=>put('ball',['#7fc4d8','#e8fff8'],0,0,0,.05)),16);root.add(bubbles);
   const o=new T.Object3D();
