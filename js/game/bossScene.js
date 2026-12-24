@@ -100,7 +100,7 @@ export const bossScene = {
   clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
   update(dt) {
     if (!scenes) return; scenes.update(dt);
-    if (scenes.active) standStill();
+    if (scenes.active) standStill(dt);
     if (over > 0 && (over -= dt) <= 0) release(G.boss);
   },
   camera: dt => !!scenes?.camera(dt),
@@ -118,7 +118,11 @@ export const bossScene = {
     scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(backToDoor, RETRY.seconds * 1000); return true;
   },
 };
-function standStill() { st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null; }
+function standStill(dt = 0) {
+  st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null;
+  if (st.jump || st.dodge) { st.jump = st.dodge = null; player.rotation.x = 0; }   // he fell while the hero was in the air: come down, don't hang there for the whole scene
+  const p = player.position, floor = groundY(p.x, p.z); if (p.y > floor) p.y = Math.max(floor, p.y - dt * 16);
+}
 export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
