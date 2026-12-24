@@ -15,7 +15,7 @@ Branch `test/meshy-boss`, only her own files, nothing in the game uses them. Wor
 - No hit over 47% of a Mage's full health (590 at level 30). `cap` in js/data/seraph.js holds every hit under 48% of the hero's own health, whatever he wears.
 - Nothing stacks. After a hit no other one lands for 0.45 s. One hit per feather wave.
 - A test player who only walks (6.5 m/s, a quarter second to react, never rolls) avoided nearly everything: 2 to 6 hits in 90 s. A Mage who never moves dies after three or four hits.
-- One whole fight with a test player took about 2 min 45 s. No page errors. Not tested on a real graphics card, and nobody has played it by hand yet.
+- Two whole fights with a test player took about 2 min 20 s and 2 min 50 s (its damage is a guess, not a real hero). No page errors. Not tested on a real graphics card, and nobody has played it by hand yet.
 
 ## Blind scores (a scorer who saw only pictures, without names)
 | | Looks | Movement | Scariness |
