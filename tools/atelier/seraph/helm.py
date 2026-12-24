@@ -24,8 +24,8 @@ def slit(p):
     q=side(p);a=np.radians(24);u=(q[:,0]-.0125)*np.cos(a)+(q[:,1]-.2512)*np.sin(a);v=-(q[:,0]-.0125)*np.sin(a)+(q[:,1]-.2512)*np.cos(a);return np.maximum(np.abs(u)-.0098,np.abs(v)-(.0021-.09*np.maximum(u,-u*.5)))
 def helm(p): h=head(p);return smax(h,-np.maximum(np.maximum(slit(p),-(h+.0040)),.17-p[:,2]),.0008)
 def paint(p,N):
-    q=side(p);h=head(p);sh=.40+.24*N[:,1]+.12*N[:,2]+.16*np.clip(curv(head,p.astype(F),.0025),-1,1);gl=(slit(p)<.0003)&(h<-.0020)&(p[:,2]>.17);br=np.min([cone(q,a,b,0,0) for a,b in zip(BROW[:-1],BROW[1:])],0)
-    go=np.maximum(ss(.0030,.0020,br),ss(.0016,.0008,q[:,0])*(p[:,2]>.17)*(p[:,1]>.205));lines=ss(.0009,.0004,np.abs((q[:,1]-.238)+(q[:,0])*.9-.0-.012*np.sin(q[:,0]*90)))*(p[:,2]>.165)*(q[:,0]>.004);sh=sh-.16*lines;row=(q[:,1]-.262)*.55-(q[:,2]-.17);dome=ss(.002,.006,cone(q,BROW[0],BROW[1],0,0))*((q[:,1]>.262)|(q[:,2]<.165))*(q[:,1]>.215)*(go<.2);k=row/.0085;an=np.arctan2(q[:,0],q[:,1]-.24)/.42+.5*(np.floor(k)%2);e=(k%1)-.55*np.abs((an%1)*2-1)**2;sh=sh+dome*(.13*ss(.15,.45,e)*ss(.8,.5,e)-.13*ss(.12,-.05,e))
+    q=side(p);h=head(p);sh=.40+.24*N[:,1]+.12*N[:,2]+.10*np.clip(curv(head,p.astype(F),.0025),-1,1);gl=(slit(p)<.0003)&(h<-.0020)&(p[:,2]>.17);br=np.min([cone(q,a,b,0,0) for a,b in zip(BROW[:-1],BROW[1:])],0)
+    go=np.maximum(ss(.0030,.0020,br),ss(.0016,.0008,q[:,0])*(p[:,2]>.17)*(p[:,1]>.205));lines=ss(.0009,.0004,np.abs((q[:,1]-.238)+(q[:,0])*.9-.0-.012*np.sin(q[:,0]*90)))*(p[:,2]>.165)*(q[:,0]>.004);sh=sh-.16*lines;row=(q[:,1]-.262)*.55-(q[:,2]-.17);dome=ss(.002,.006,cone(q,BROW[0],BROW[1],0,0))*((q[:,1]>.262)|(q[:,2]<.165))*(q[:,1]>.215)*(go<.2);k=row/.0085;an=np.arctan2(q[:,0],q[:,1]-.24)/.42+.5*(np.floor(k)%2);e=(k%1)-.55*np.abs((an%1)*2-1)**2;sh=sh-dome*.05*ss(.12,-.05,e)
     return np.stack([np.clip(sh,0,1),go*~gl,gl*1.],1)
 def feather(b,d,up,L,W,bend=.25,rows=9,thick=.12,seed=0):   # a blade with a ridge, dense enough to paint; returns V,F,N,A, plus s along it
     b=np.array(b,float);d=np.array(d,float);d/=np.linalg.norm(d);up=np.array(up,float);up-=d*(up@d);up/=np.linalg.norm(up);w=np.cross(d,up);V=[];sv=[];ev=[];cols=7

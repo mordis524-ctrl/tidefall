@@ -28,6 +28,23 @@ def trim(Q):   # the empty end of her sleeve and the rod in it: her new hands st
     f=i.reshape(-1,3);n=len(u);g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(n,n));_,l=connected_components(g,directed=False);keep=(np.bincount(l)>900)[l];f=f[keep[f].all(1)];u,i=np.unique(f,return_inverse=True)      # and the crumbs
     for k in('V','N','C','cv','cw'): q[k]=q[k][u]
     q['F']=i.reshape(-1,3)
+# her paint, cleaned up: the sculpture's own picture was blotchy and its metal lumpy
+def near(V,Fc):
+    n=len(V);i=np.r_[Fc[:,0],Fc[:,1],Fc[:,2]];j=np.r_[Fc[:,1],Fc[:,2],Fc[:,0]];A=coo_matrix((np.ones(len(i)*2,np.float32),(np.r_[i,j],np.r_[j,i])),shape=(n,n)).tocsr();A.data[:]=1;return A
+def spread(A,a,k):      # average with the neighbors, k times
+    d=np.maximum(np.asarray(A.sum(1)).ravel(),1);d=d if a.ndim==1 else d[:,None]
+    for _ in range(k): a=.4*a+.6*(A@a)/d
+    return a
+def plates(V,Fc,N,A,k=14,deg=24):      # hammered metal becomes smooth plates, real edges stay sharp: a point only listens to neighbors that look about the same way
+    C=A.tocoo();i,j=C.row,C.col;n=len(V)
+    for _ in range(k):
+        w=np.exp(-((1-(N[i]*N[j]).sum(1))/(1-np.cos(np.radians(deg))))**2)+1e-4;M=np.stack([np.bincount(i,w*N[j,q],n) for q in range(3)],1)+N*.6;N=M/(np.linalg.norm(M,axis=1)[:,None]+1e-9)
+    return N
+def trimming(V,Fc,A,raw,least=.00006):      # gold only where there is a real rim, a ridge or a spike: one clean line around every patch, and no crumbs
+    on=raw>.60;f=Fc[on[Fc].all(1)];g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(len(V),)*2);_,l=connected_components(g,directed=False);on&=(np.bincount(l,raw>.92)>10)[l];m=spread(A,on.astype(np.float32),7);on=m>.45;area=np.linalg.norm(np.cross(V[Fc[:,1]]-V[Fc[:,0]],V[Fc[:,2]]-V[Fc[:,0]]),axis=1)/2;va=np.bincount(Fc.ravel(),np.repeat(area/3,3),len(V))
+    for flip in(False,True):
+        q=on^flip;f=Fc[q[Fc].all(1)];g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(len(V),)*2);_,l=connected_components(g,directed=False);small=(np.bincount(l,va)<least*(1. if not flip else .8))[l];on=np.where(q&small,flip,on)
+    return step(.38,.62,spread(A,on.astype(np.float32),8))
 src={};low={}         # src: detail to bake from (V,N,A = light, second, glow)   low: V,F
 def main():
     Q=pickle.load(open(WK+'parts.pkl','rb'));trim(Q);names=['arm','torso','leg','tas','thigh'];every=np.concatenate([Q[k]['C'].mean(1) for k in names]);lo,hi=np.percentile(every,(8,96));scv=np.percentile(np.abs(np.concatenate([Q[k]['cv'] for k in names])),85);scw=np.percentile(np.abs(np.concatenate([Q[k]['cw'] for k in names])),85)
@@ -37,11 +54,12 @@ def main():
         if k=='wing':
             u,s=fan(V*[-1,1,1]*[-1,1,1]);sh=.16+.44*norm(C.mean(1)-.55*step(.0,1.,s)*0,3,97)+.17*np.clip(q['cv']/np.percentile(np.abs(q['cv']),85),-1,1)+.16*np.clip(q['cw']/np.percentile(np.abs(q['cw']),85),-1.2,1);A=np.stack([sh,s,np.clip(cw*.3,0,1)*step(.55,1,s)],1);N=q['N'];V=wing(V)
         elif k=='sword':
-            d=np.array([-.709,-.652,.271]);d/=np.linalg.norm(d);g=np.array([-.246,-.020,.160]);t=(V-g)@d;blade=step(.075,.100,t);sh=.34+.34*L*.7+.2*cv*.5;ac=np.abs((V-g-t[:,None]*d)@np.array([.415,-.695,-.586]));hw=np.interp(t,[.05,.10,.30,.40,.4275],[.0165,.0155,.0125,.0075,.0010]);ed=step(.60,.90,ac/hw)*blade;fu=step(.20,.06,ac/hw)*blade*step(.38,.30,t);A=np.stack([np.where(blade>.5,.22+.35*ac/hw+.1*cv,sh),(1-blade)*(.55+.45*step(.2,.9,cw)),np.clip(ed+fu*.28,0,1)],1);N=q['N']
+            d=np.array([-.709,-.652,.271]);d/=np.linalg.norm(d);g=np.array([-.246,-.020,.160]);t=(V-g)@d;blade=step(.075,.100,t);sh=.34+.34*L*.7+.2*cv*.5;ac=np.abs((V-g-t[:,None]*d)@np.array([.415,-.695,-.586]));hw=np.interp(t,[.05,.10,.30,.40,.4275],[.0165,.0155,.0125,.0075,.0010]);ed=step(.80,.95,ac/hw)*blade;fu=step(.12,.05,ac/hw)*blade*step(.36,.26,t);G_=near(V,Fc);A=np.stack([np.where(blade>.5,.52+.30*ac/hw-.30*step(.26,.10,ac/hw)+.03*cv,.34+.16*L+.18*np.clip(cv,-1,1)),1-blade,np.clip(ed*.85+fu*.10,0,1)],1);N=plates(V,Fc,q['N'],G_,10,30)
             r=V-g-t[:,None]*d;V=g+d*(t*np.where(t>0,1.25,1.))[:,None]+r*(1+.62*step(.02,.09,t))[:,None]        # a longer, broader blade than she came with
             q0=V-g;old=np.stack([d,np.array([.415,-.695,-.586])],1);old[:,1]/=np.linalg.norm(old[:,1]);old=np.c_[old,np.cross(old[:,0],old[:,1])];new=np.c_[HA.BLADE,HA.FLAT,np.cross(HA.BLADE,HA.FLAT)];q0=q0@old+[.0325,0,0];V=HA.GRIP+q0@new.T;N=N@old@new.T        # across her fist
         else:
-            T_=cKDTree(V);dn,jn=T_.query(V,40,workers=-1);cs=(cw[jn]*1.).mean(1);gold=step(.50,.92,cs+.12*cv);dn,jn=T_.query(V,14,workers=-1);gold=gold[jn].mean(1)*(step(.165,.185,V[:,2]) if k=='thigh' else 1);gem=violet&(k=='torso')&(np.abs(V[:,0])<.022);sh=.20+.36*L+.13*cv+.15*cw;A=np.stack([sh,gold*~gem,gem*step(.1,.6,L)],1);N=q['N']
+            G_=near(V,Fc);cs=spread(G_,cw*1.,12);gold=trimming(V,Fc,G_,cs+(.8*((V-HA.ELBOW)@HA.ARM>.0985) if k=='arm' else 0));gold=gold*(step(.165,.185,V[:,2]) if k=='thigh' else 1);gem=spread(G_,(violet&(k=='torso')&(np.abs(V[:,0])<.022)).astype(np.float32),4);gem=step(.45,.65,gem);N=plates(V,Fc,q['N'],G_)
+            edge=step(.35,1.1,spread(G_,cv*1.,2));deep=step(-.35,-1.2,spread(G_,cv*1.,2));broad=spread(G_,L,30);sh=.30+.13*broad+.13*N[:,1]+.24*edge-.20*deep+gold*(.10+.10*edge);A=np.stack([sh,gold*(1-gem),gem*(.45+.55*step(.1,.6,L))],1)
         A=np.clip(A,0,1);src[k]=(V,N,A);low[k]=less(V,Fc,budget[k]);log(k,len(Fc),'->',len(low[k][1]))
     # the back of her breastplate: the front again, turned around (the wings and the cloak cover most of it)
     V,N,A=src['torso'];m=(V[:,2]>.172);W=V.copy();W[:,2]=.316-V[:,2]*.98;NN=N*[1,1,-1];AA=A.copy();AA[:,2]=0;src['back']=(W[m],NN[m],AA[m]);v,f=low['torso'];keep=(v[f][:,:,2]>.176).all(1);u,j=np.unique(f[keep],return_inverse=True);b=v[u].copy();b[:,2]=.316-b[:,2]*.98;low['back']=(b,j.reshape(-1,3)[:,::-1])
