@@ -109,12 +109,13 @@ export function createDemo(g){
     frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);},
     restore(cam){if(!keepCam.on)return;keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
+    walk(x,z){const p=player.position,at=through([p.x,p.z],[x,z])||[x,z];walkTo(...at);},   // tools/demo/clock.mjs
     fall:()=>!!keep?.fall(),room:()=>keep?.room(),
     damage(d){if(hero&&d>book(hero).hit)hero.demo.hit=d;},
     found:s=>import('./finds/index.js').then(m=>m.showFound?m.showFound(s):banner(s.name)),
     // the star on the map: where the next step is (the door of the cave while he is outside of it)
     pin(){const g=quests&&!quests.talking&&quests.goal();if(!g)return null;const P=player.position,at=through([P.x,P.z],g.at)||g.at;if(zone===VALE&&inCave(...at))return null;return {at:[...at],name:'Your next step',icon:'star',color:'#ffd25e',detail:document.querySelector('#qTrack b')?.textContent||''};},
-    guard(d){const k=HELP_CLASS[hero?.cls];return k?Math.max(1,Math.round(d*k)):d;},
+    guard(d){const k=(HELP_CLASS[hero?.cls]||1)*(keep?.ease()||1);return k<1?Math.max(1,Math.round(d*k)):d;},
     cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
     // the Keep opens for guests with a place card (js/travel.js asks; the door in the Vale too)
     allows(id){const m=hero?.quests['demo.table'];if(id===KEEP)return !!m&&(['keep','home'].includes(m.step)||!!m.out);return id===TOWN||id===VALE;},
