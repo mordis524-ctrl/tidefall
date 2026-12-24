@@ -76,12 +76,17 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - Too easy for the Summoner (1.2 tries); the Rogue wins in 105 s, 2 to 3 minutes is the goal.
 - **Start island, batch 1 (Dec 24, behind its link, whole 8 in the second blind round, small changes after it not scored):** stone steps 6.5, look a little flat from high up; water 7 and tree shade 7, both changed again since; empty plots 7.5, look bare (idea: half-built frames); flowers spread too evenly; Wendell's boat does nothing yet with two players. Notes: docs/handover/island.md
 
+## The second looks pass (one blind judge, Dec 24, 7.1 on average; docs/handover/looks-2.md)
+- **Road and open meadow, 6.5:** nothing to look at, the hero is small in all the green. Needs a focal point, not more flowers.
+- **The Bosun's yard, 7:** a big empty floor.
+- **How swords are held in talks:** the sword sticks out sideways and seems to float beside the hero, it can point into the other person.
+- **The old tree on Lookout Hill:** its flowers are stretched and jagged at the edge of the picture.
+- **The portal at the landing:** a faint straight seam across the swirl.
+- The signpost at the first camp can hide an enemy.
+
 ## The looks pass (two blind judges, Dec 24, branch looks-pass: 7.0 and 6.6)
+- **Fights:** the hero is small, enemies pile up on one spot, hit effects are weak in a still.
+
 - **Ground up close:** live (`closeGround`), by the owner's word, blind 7.4 against 4.5 for the old one. What is left: docs/handover/ground.md.
-- **Lookout Hill, 5.5 to 6:** the view is washed out, far trees break into speckles, a thin dark line across the valley, plain rock and roots on the left.
-- **Shadows in talks** are cross-hatched stripes (the shadow filter in js/graphics/post.js uses few samples for its width).
-- **Talk framing:** half the picture is empty grass, people can be cut off at the edge.
-- **Fights:** the hero is small, enemies pile up on one spot, hit effects are weak in a still. The camp on the first road is just scattered chairs.
-- The campfire at the party is crude flat shapes. Big pink petals fly too close to the camera in talks.
 ## The opening on the beach (blind, Dec 24: 5.5, branch island/batch2)
 Minnow's own model. A fire that holds up close. The first Cleave needs a bigger arc. More in docs/handover/opening.md.

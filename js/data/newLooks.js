@@ -8,7 +8,7 @@ export const NEW = {
   heroMage: true,       // the owner's three starting heroes (Dec 22): Starweaver, the Mage
   heroRogue: true,      // Nightstride, the Rogue
   heroRanger: true,     // Verdant, the Ranger
-  newWarrior: false,    // the new Warrior in blue, steel and gold (Dec 24). OFF until the owner says yes; try him with &new=newWarrior on a game link
+  newWarrior: true,     // on by the owner's word (Dec 24, 7:50 am). The new Warrior in blue, steel and gold; the old one: &old=newWarrior on a game link
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer
@@ -54,9 +54,14 @@ export const NEW = {
   softPetals: true,     // on by the owner's word (Dec 24, after old and new side by side). Bellwake's trees and bushes: whole flowers turned to the eye, calm colors, lit top and dark belly (js/bellwake/bloom.js, numbers in js/data/petalLooks.js)
   fineInk: true,        // the ink line on weapons is never thicker than the hero's own, however close the camera is (js/weapons.js)
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
+  fineGround: true,     // the grounds of the demo's finds, the first camp and the Bosun's yard: blades, grit and pebbles, sharp up close (js/graphics/fineGround.js, numbers in js/data/fineGround.js). The Vale itself: closeGround
+  softShade: true,      // shadows on High and Low with one smooth edge instead of fine stripes (js/graphics/softShade.js)
+  closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
   closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
+  spreadOut: true,      // enemies who can't get past each other walk around you instead of piling up on one spot, Bellwake only (js/game/spread.js, numbers in js/data/spread.js)
+  bigHits: true,        // the burst where a blow lands is bigger and throws shards (js/fx/contactBurst.js, sizes in js/data/hitFeel.js)
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: true,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
   bloomAndStars: true,  // the same for the Summoner's and the Ranger's ultimate only (the two that scored 9)

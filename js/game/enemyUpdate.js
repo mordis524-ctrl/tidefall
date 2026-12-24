@@ -9,6 +9,7 @@ import { calmStep } from '../bellwake/calm.js';
 import { status } from '../status/store.js';   // STATUS
 import { NEW } from '../data/newLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { ROOM, wayAround } from './spread.js';   // SPREAD OUT
 import { BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
   updAim } from './index.js';
 
@@ -34,10 +35,10 @@ export function updateEnemies(dt){const pp=player.position;
         else if(d>df.range||(d>2.5&&e.atk<=0&&!mayStart(e))){/* FAIR FIGHTS: off the hero's screen it comes closer first */p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
         else if(d<df.range-3.5){p.x-=dx/d*e.spd*.7*dt;p.z-=dz/d*e.spd*.7*dt;mvF=true;}
         else if(e.atk<=0)startAim(e);}
-      else{if(d>df.reach){p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}else if(e.atk<=0&&ready(e)){e.up=0;e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
+      else{if(d>df.reach){const w=wayAround(e,dx/d,dz/d,d,enemies,dt);p.x+=w[0]*e.spd*dt;p.z+=w[1]*e.spd*dt;mvF=true;}else if(e.atk<=0&&ready(e)){e.up=0;e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
     else if(e.aim>0){e.aim=0;clearAim(e);}
     e.mv=mvF;
-    for(const o of enemies){if(o===e||o.dead||o.coat===e||e.coat===o/* LAND: one wears the other */)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=.4*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}
+    for(const o of enemies){if(o===e||o.dead||o.coat===e||e.coat===o/* LAND: one wears the other */)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=ROOM*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}
     collide(p,.35*(df.size||1));
     {const mg=ZONE.walk?.9*(df.size||1):0,gx=g.position.x,gz=g.position.z,d0=mg?edgeDist(gx,gz):Infinity;
      // keep enemies off the banks: a step is fine if it stays clear of the edge, or at least moves away from it; if blocked, slide along one axis

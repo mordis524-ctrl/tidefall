@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-24 (8 to 9 am) - Claude (Opus 5.6): the second looks pass, live
+- **The new Warrior is on** (owner, 7:50 am). The old one: `&old=newWarrior`.
+- **Live, each with a switch:** `fineGround` (finds, first camp, party; the Vale has `closeGround`), `softShade`, `closeTalks` (demo), `spreadOut` (Bellwake only), `bigHits`. Demo: a new first camp, new campfires, a clearer Lookout Hill.
+- **Scores:** blind, 8 scenes, 6.1 -> 7.1, the new one better in 7. What is left: docs/POLISH_LIST.md. Details and what was not checked: docs/handover/looks-2.md.
+
 ## 2026-12-24 (8:20 am) - Claude (Opus 5.6): the demo starts on the beach
 - **On main, behind `?demo`:** New Hero -> the beach (js/opening/) -> Wendell's boat -> Applebell -> the demo as it was. A second hero may skip the beach; eight heroes are never pushed out. `?demo&old=opening` = as before. In the demo his boat only goes to Applebell (js/data/boat.js, last lines).
 - **Tests:** `node tools/demo/beach.mjs --cls mage` (real clicks from the title to Applebell), `node tools/demo/beach-saves.mjs`. All five classes pass, two of them in a narrow window and missing the dodge.
@@ -13,7 +18,7 @@
 - **Not checked:** real frame rate, flicker in motion, two players. Details: docs/handover/ground.md.
 
 ## 2026-12-24 (morning) - Claude (Opus 5.6): the new Warrior, on main, switched off
-- **Built, off:** the owner's new Meshy Warrior (blue, steel and gold, no sea theme) as `heroDawnguard`, switch `newWarrior` in js/data/newLooks.js. Try him: `?play&zone=applebellGreen&cls=warrior&new=newWarrior` (add `,twoHands&gear=Greatsword` for both hands). The old Warrior stays for everybody until the owner says yes, and for the Redmoon people who wear his body.
+- **Built (switched on later the same morning, see above):** the owner's new Meshy Warrior (blue, steel and gold, no sea theme) as `heroDawnguard`, switch `newWarrior` in js/data/newLooks.js. Try him: `?play&zone=applebellGreen&cls=warrior&new=newWarrior` (add `,twoHands&gear=Greatsword` for both hands). The old Warrior stays for everybody until the owner says yes, and for the Redmoon people who wear his body.
 - **How he is made:** `tools/blender-heroes/rig/build.py <folder with warrior_dawnguard.glb> dawnguard <out>`, then `maps.py dawnguard` (outfit: main = blue cloth, trim = gold, metal = steel; hair and blue streak apart), then `twohands.py heroDawnguard --raw <folder>`. The raw model and the picture are on the branch `claude/warrior-remake`. Meshy made him as one closed skin: dawnguard.py cuts the skirt loose and puts thighs under it.
 - **Moves:** new idle, run, slash, cleave, jump and War Cry. The spin is the old Warrior's own clip; the game still turns the body (nothing changed there).
 - **Checked:** every move from still pictures, no joint snaps between frames, dyes and two hair colors, town and Keep load without errors with the switch on and off. **Not checked:** played by a person, real frame rate, co-op, shields (a shield sits too high on his arm; none can be worn right now).

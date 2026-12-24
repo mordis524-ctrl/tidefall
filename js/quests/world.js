@@ -20,8 +20,11 @@
 //     raise(x,z)->meters,                 how much higher than y = 0 the ground is drawn there, for names and the camera
 //     apart(id,to,from)->[x,z]|null       where this person waits instead while a big fight needs the place
 //     free(x,z)->bool,                    can somebody stand there? For people who join a talk
+//     low(x,z)->bool,                     something hangs there at the height of a head (a paper lantern): nobody stops there for a talk
 //     within(cam)                         keeps the talk's camera inside a room (js/land/story.js)
 //     clear(a,b)->bool,                   can the camera at a=[x,y,z] see b? (js/land/story.js looks for houses in between)
+//     sight:{yaw(...),end()},             the camera swings around the two until nothing hides a face (js/demo/talkView.js)
+//     view:{back,low,aside,ease},         a camera of its own for this land's talks (TALK.view in js/data/questLook.js)
 //     ownBody:true,                       a person he fights keeps their body on the street: fight() moves it (`who` in the spec)
 //     greet(person, asking)->sceneId|null, away(person)->bool,   people with a talk of their own, or who aren't there (js/tower/tower.js)
 //     shop(person)->{ask, sign, open(line)}|null,   somebody who sells: `ask` = what he says to see it, `sign` = the trade when there is something new
@@ -236,10 +239,10 @@ export function createQuests(o){
   let aimed=null,stuck=0,px=0,pz=0;
   // Never right in front of somebody: from the camera he would hide the one who speaks. Then he takes the last steps around to their side.
   const near=p=>p.reach||REACH;                                     // reach: he stands somewhere he can't be walked up to
-  const hides=p=>{const [x,z]=flat(p),dx=player.position.x-x,dz=player.position.z-z;return !!o.free&&Math.abs(dx)<Math.hypot(dx,dz)*.5;};
+  const hides=p=>{const [x,z]=flat(p),dx=player.position.x-x,dz=player.position.z-z;return !!o.free&&(Math.abs(dx)<Math.hypot(dx,dz)*.5||!!o.low?.(player.position.x,player.position.z));};
   let beside=null;
   function approach(){const [px,,pz]=spot(going),dx=player.position.x-px,dz=player.position.z-pz,l=Math.hypot(dx,dz)||1,to=near(going)-.7;aimed=[px,pz];beside=null;
-    if(hides(going))for(const [r,u] of [[to,.8],[to+.55,.8],[to+.6,.6],[to+.65,.7]])for(const s of dx<0?[-1,1]:[1,-1]){const x=px+s*u*r,z=pz+(dz<0?-1:1)*Math.sqrt(1-u*u)*r;if(!beside&&o.free(x,z))beside=[x,z];}
+    if(hides(going)||o.low?.(px+dx/l*to,pz+dz/l*to))for(const [r,u] of [[to,.8],[to+.55,.8],[to+.6,.6],[to+.65,.7]])for(const s of dx<0?[-1,1]:[1,-1]){const x=px+s*u*r,z=pz+(dz<0?-1:1)*Math.sqrt(1-u*u)*r;if(!beside&&o.free(x,z)&&!o.low?.(x,z))beside=[x,z];}
     walkTo(...(beside||[px+dx/l*to,pz+dz/l*to]));}
   const api={
     get talking(){return talk.on;},talk,book,
@@ -282,15 +285,18 @@ export function createQuests(o){
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
-      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){settled=false;lowNow=0;peek=0;}lag=dt;
+      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){settled=false;lowNow=0;peek=0;o.sight?.end();}lag=dt;
     },
     camera(cam){
       if(!k)return;const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
     },
     frame(cam,look){
-      if(!k)return false;const a=k*k*(3-2*k),big=giant(with_),V=big?{...TALK.view,...TALK.giant}:TALK.view,m=big?TALK.giant.near:.72,P=player.position,w=with_?heads(with_.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
+      if(!k)return false;const a=k*k*(3-2*k),big=giant(with_),V=big?{...TALK.view,...TALK.giant}:o.view||TALK.view,m=big?TALK.giant.near:.72,P=player.position,w=with_?heads(with_.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
       if(w){aim.set(w[0]*m+P.x*(1-m),rise*m+hill(P.x,P.z)*(1-m)+HEAD*.6,w[2]*m+P.z*(1-m));settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
-      const off=v.copy(cam).sub(look),far=off.length()*V.back,flatL=Math.hypot(off.x,off.z)||1;
+      const off=v.copy(cam).sub(look),far=off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(with_?.look?.scale||1)-1):1)/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
+      if(o.sight&&w&&!big){const x0=off.x,z0=off.z,turned=t=>[x0*Math.cos(t)-z0*Math.sin(t),x0*Math.sin(t)+z0*Math.cos(t)];
+        const t=o.sight.yaw({key:with_?.id,dt:lag,heads:[w,heads('hero')],spot:t=>{const [x,z]=turned(t),up=off.y*V.back*(lowNow||V.low),out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1);return [aim.x+x/flatL*out+z/flatL*q,aim.y+.25+up,aim.z+z/flatL*out-x/flatL*q];}});
+        [off.x,off.z]=turned(t);}
       // low is beautiful, but not when a house stands between: then the camera climbs until it sees both of them
       if((peek-=lag)<0){peek=.35;const see=l=>{const up=off.y*V.back*l,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,c=[aim.x+off.x/flatL*out,aim.y+.25+up,aim.z+off.z/flatL*out];return [w||[P.x,P.y+HEAD,P.z],heads('hero')].every(h=>o.clear(c,h));};
         climb=o.clear?[V.low,V.low*1.35,V.low*1.75,V.low*2.2].find(see)??V.low*2.2:V.low;if(!lowNow)lowNow=climb;}

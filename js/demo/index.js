@@ -28,7 +28,10 @@ import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
 import {createSpoils} from './spoils.js';
 import {createSky} from './sky.js';
+import {createTalkView,VIEW} from './talkView.js';
+import {NEW} from '../data/newLooks.js';
 import {highAt} from '../data/demo/high.js';
+import {composer} from '../game/index.js';
 
 import {ELITE_TITLES} from '../data/elites.js';
 ELITE_TITLES.sailor='Quartermaster';   // there is only one Bosun in the demo
@@ -61,12 +64,14 @@ export function createDemo(g){
     if(i&&o)return upper(a)&&!upper(b)?SLIDE[0]:null;
     if(i)return upper(a)?CAVE_BACK:CAVE_OUT;
     return o?Math.hypot(a[0]-FALL.ledge[1][0],a[1]-FALL.ledge[1][1])<3?FALL.mouth:FALL.ledge[1]:null;}
+  // the paper lanterns of the town hang as high as a head. Counted once at the start: later only those in the picture are in the list
+  let hung=null;function lamps(){if(!hung){hung=[];const m=new THREE.Matrix4(),v=new THREE.Vector3();if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.userData.part==='lantern'&&(o.updateWorldMatrix(true,false),true))for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){m.copy(o.matrixWorld);if(o.isInstancedMesh){const q=new THREE.Matrix4();o.getMatrixAt(i,q);m.multiply(q);}(o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox)).getCenter(v).applyMatrix4(m);if(v.y<2.6)hung.push([v.x,v.z]);}});}return hung;}
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
-    quests=createQuests({...data,scene,player,hero,camera,zone,sfx,toast,banner,walkTo,
+    quests=createQuests({...data,...(NEW.closeTalks?{view:VIEW,sight:createTalkView(scene)}:{}),scene,player,hero,camera,zone,sfx,toast,banner,walkTo,
       save(){hero.gold=st.gold;hero.lvl=st.lvl;saveNow();},place:(x,z)=>[x,groundY(x,z)||0,z],through:zone===VALE?through:undefined,path:(a,b,who)=>ways.ask(who||'guide',a,through(a,b)||b),
-      free:(x,z)=>ways.free(x,z,.3),fight:(spec)=>{G.moving=false;return brawls.start(spec,'demo.bosun');},
+      free:(x,z)=>ways.free(x,z,.3),low:(x,z)=>lamps().some(([a,b])=>Math.hypot(a-x,b-z)<.95),fight:(spec)=>{G.moving=false;return brawls.start(spec,'demo.bosun');},
       give(r){if(r.gold){st.gold=Math.max(0,st.gold+r.gold);document.getElementById('gold').textContent=st.gold+' gold';}if(r.xp)gainXp(r.xp);if(r.pots){st.pots+=r.pots;g.updPots();sfx('potion');}if(r.stone)g.runTreasure?.({gold:[0,0],coins:0,stones:r.stone},player.position.x,player.position.z);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||!!brawls?.on||closing.on||enemies.some(e=>fighting(e)&&near(e,15)),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
@@ -101,13 +106,14 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
+  lamps();
   const sky=zone===KEEP?null:createSky(scene);let skyWarm=30;sky?.show(camera);   // drawn behind the loading screen once, so that the first talk doesn't have to build it
   
   // Applebell: everything is drawn once behind the loading screen, also what stands out of the picture (8 programs less on the first walk to the gate)
   let whole=[];if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;whole.push(o);}});
-  let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
+  let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false,fog:0};let due=0,dead=false;
   const api={
-    zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
+    zone,env,ways,lamps,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
       if(skyWarm&&G.warm&&!--skyWarm){sky?.hide();for(const o of whole)o.frustumCulled=true;whole=[];}if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
@@ -121,8 +127,9 @@ export function createDemo(g){
       folk.update(on?dt:0,player.position.x,player.position.z);
       for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
     },
-    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z)))sky.show(cam,zone===VALE?highAt(player.position.x,player.position.z):0);},
-    restore(cam){if(!keepCam.on)return;sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
+    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;if(NEW.closeTalks)composer.closeUp=true;/* no ghost edges up close */quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z))){const high=zone===VALE?highAt(player.position.x,player.position.z):0;sky.show(cam,high);
+      if(NEW.closeTalks&&high>6&&scene.fog){keepCam.fog=scene.fog.density;scene.fog.density=.0042;}}},   // up here the mist lies far below: the Vale keeps its colors behind the two who talk
+    restore(cam){if(!keepCam.on)return;if(NEW.closeTalks)composer.closeUp=false;if(keepCam.fog){scene.fog.density=keepCam.fog;keepCam.fog=0;}sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
     beaten(c){spoils?.drop(c);},   // js/bellwake/journey.js: a camp has fallen
     walk(x,z){const p=player.position,at=through([p.x,p.z],[x,z])||[x,z];walkTo(...at);},   // tools/demo/clock.mjs
