@@ -33,10 +33,10 @@ function delayed(link) {
 
 // ---------- two tabs of one browser ----------
 function localLink(code, host) {
-  const link = blank(), bus = new BroadcastChannel('tf_coop_' + code), me = host ? 'h' : 'g', arrive = delayed(link);
-  const opened = () => { if (!link.open) { link.open = true; link.onOpen(); } };
-  bus.onmessage = ({ data: d }) => {
-    if (d.from === me) return;
+  const link = blank(), line = new BroadcastChannel('tf_coop_' + code), bus = { postMessage(m) { if (!gone) line.postMessage(m); } }, me = host ? 'h' : 'g', arrive = delayed(link);
+  let gone = false; const opened = () => { if (!link.open) { link.open = true; link.onOpen(); } };
+  line.onmessage = ({ data: d }) => {
+    if (gone || d.from === me) return;   // gone: this page has hung up, another one may be answering by now
     if (d.sys === 'hello') { bus.postMessage({ from: me, sys: 'hi' }); opened(); }
     else if (d.sys === 'hi') opened();
     else if (d.sys === 'bye') { if (link.open) { link.open = false; link.onClose('left'); } }
@@ -44,8 +44,8 @@ function localLink(code, host) {
   };
   const post = (m, o) => bus.postMessage({ from: me, m: JSON.stringify(m), o });
   link.send = m => post(m, true); link.quick = m => post(m, false);
-  link.retry = () => bus.postMessage({ from: me, sys: 'hello' }); link.drop = () => { link.open = false; };
-  link.close = () => { bus.postMessage({ from: me, sys: 'bye' }); link.open = false; bus.onmessage = null; setTimeout(() => bus.close(), 50); };
+  link.retry = () => { gone = false; bus.postMessage({ from: me, sys: 'hello' }); }; link.drop = () => { link.open = false; };
+  link.close = () => { bus.postMessage({ from: me, sys: 'bye' }); link.open = false; gone = true; };
   if (!host) { link.retry(); const t = setInterval(() => { if (link.open) clearInterval(t); else link.retry(); }, 400); }
   return link;
 }

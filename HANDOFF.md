@@ -5,11 +5,12 @@
 - **Live, each with a switch:** `fineGround` (finds, first camp, party; the Vale has `closeGround`), `softShade`, `closeTalks` (demo), `spreadOut` (Bellwake only), `bigHits`. Demo: a new first camp, new campfires, a clearer Lookout Hill.
 - **Scores:** blind, 8 scenes, 6.1 -> 7.1, the new one better in 7. What is left: docs/POLISH_LIST.md. Details and what was not checked: docs/handover/looks-2.md.
 
-## 2026-12-24 (8:20 am) - Claude (Opus 5.6): the demo starts on the beach
-- **On main, behind `?demo`:** New Hero -> the beach (js/opening/) -> Wendell's boat -> Applebell -> the demo as it was. A second hero may skip the beach; eight heroes are never pushed out. `?demo&old=opening` = as before. In the demo his boat only goes to Applebell (js/data/boat.js, last lines).
-- **Tests:** `node tools/demo/beach.mjs --cls mage` (real clicks from the title to Applebell), `node tools/demo/beach-saves.mjs`. All five classes pass, two of them in a narrow window and missing the dodge.
-- **Being worked on today** by four more windows: docs/side/xmas/README.md. The beach scored 5.5 in the night; Minnow is still the stand-in until window 1 is merged.
-- **Not checked:** a person playing it, sound, real speed.
+## 2026-12-24 (9:25 am) - Claude (Opus 5.6): the demo's start, "Are you ready?", and Applebell for two
+- **The demo starts with the class cards again** (owner, 8:06 am). The beach opening is on main, only by link: `?demo&new=opening` (or `?zone=startIsland&opening`). It scored 5.5 and is not needed for the demo. Tests: tools/demo/beach.mjs, beach-saves.mjs.
+- **`readyCheck` (on in the demo):** before a dungeon a window asks "Are you ready?" (js/ui/ready.js, words js/data/ready.js, js/travel.js `enter`). The normal game goes at once, as before. Test: tools/demo/ready.mjs.
+- **`coopTown` (off, `?demo&town`):** two players meet in Applebell, talk to Hattie and Dob, and go into the Keep and back together. The portal asks both; 5 seconds after the second yes both go (js/coop/gate.js). Each place is its own page: both write down who they are and find each other again under the same code (js/coop/trip.js, `steadyLink` in net.js; the host keeps the code with a token). A refresh by either one recovers the same way. The town for two: js/demo/coopTown.js, lines js/data/demo/coopTown.js (drafts). `COOP.build` 21.
+- **Tests:** `node tools/coop/town.mjs` (the whole round trip), `town2.mjs` (refresh, leaving), `PEER_DIR=... node tools/coop/town-net.mjs` (two browsers, a real WebRTC connection, matchmaking on this machine). All good, also rules.mjs, demo.mjs and the story up to the Keep.
+- **Not checked:** two houses over the internet, a person playing it, real speed. Bellwake and the long story are still for one player.
 
 ## 2026-12-24 (late morning) - Claude (Opus 5.6): sharp ground up close, live
 - **`closeGround` (on by the owner's word, 8:12 am):** Bellwake and Lookout Hill have a sharp painted grain, real tufts, flowers and stones near the hero, foam at the brook, fitted flagstones on the hilltop. The old ground: `&old=closeGround`.

@@ -1,4 +1,6 @@
 # The demo for Dec 25: five windows, one game
+**Changed at 8:41 am: the demo starts with the class cards, the beach is not part of it. Windows 1 (Minnow) and 2 (crab) are not needed now.** Windows 3 and 4 go on. The lead builds Applebell and the Keep for two (`coopTown`).
+
 The owner's go: Dec 24, 7:58 am. The goal: tonight at 5 pm (Central) he plays one path: New Hero, the beach, Wendell's boat, Applebell, Bellwake, the Drowned Keep, the closing page.
 
 | Window | Branch | Brief | Files it owns |
