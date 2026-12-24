@@ -95,7 +95,7 @@ export const CRAB_BEACH_KIT = {
           float lip=smoothstep(.0,.05,d)*smoothstep(.78,.22,d+.40*(n(p*3.4+t*.5)-.5)); lip*=1.-inPool*.75; c=mix(c,foam,clamp(lip+comb*.85*(1.-inPool),0.,1.));
           for(int i=0;i<${SEA_ROCKS.length};i++){ float k=length(p-rock[i].xy)-rock[i].z*.94-.25*sin(t*.9+rock[i].x)*.5-.5*(n(p*1.8+t*.2)-.5); c=mix(c,foam,smoothstep(.75,.15,k)*step(0.,k+.9)*.92); }
           // moonlight: a road of glitter that comes toward whoever looks, wide and broken near the beach, close and bright far out
-          float far_=max(0.,cameraPosition.z-p.y), lean=mix(.74,.16,smoothstep(3.,8.,cameraPosition.y)), road=smoothstep(5.5+far_*.22,0.,abs(p.x-cameraPosition.x+far_*lean)); float gl=smoothstep(.60,.74,n(vec2(p.x*.55,p.y*2.6+t*1.1))), near_=smoothstep(.70,.80,n(p*vec2(1.5,4.4)+vec2(t*.5,t*.9)))*smoothstep(34.,12.,far_);
+          float far_=max(0.,cameraPosition.z-p.y), lean=mix(.74,.16,smoothstep(3.,8.,cameraPosition.y)), road=smoothstep(5.5+far_*.22,0.,abs(p.x-cameraPosition.x+far_*lean)); float gl=smoothstep(.62,.72,n(vec2(p.x*.85,p.y*4.6+t*1.6)))*mix(1.,smoothstep(.35,.6,n(p*.5+t*.2)),smoothstep(3.,8.,cameraPosition.y)), near_=smoothstep(.70,.80,n(p*vec2(1.5,4.4)+vec2(t*.5,t*.9)))*smoothstep(34.,12.,far_);
           c=mix(c,moon*1.06,road*max(gl*smoothstep(14.,30.,far_),near_)*.90*smoothstep(.3,1.6,d)); float glint=smoothstep(.80,.86,n(p*3.1+t*.35))*(.4+.6*inPool); c=mix(c,moon,glint*.55*smoothstep(.1,.5,d)); c=mix(c,moon,inPool*smoothstep(.16,.02,abs(d-.35-.12*sin(p.x*3.+t)))*step(p.y,pool[0].y+99.)*.35);
           float a=smoothstep(-.02,.05,d)*mix(.58,1.,smoothstep(.2,5.,d)); a=max(a,max(lip,comb)*.96); a=mix(a,smoothstep(0.,.08,d)*.80,inPool); gl_FragColor=vec4(c,a);
           #include <colorspace_fragment>
