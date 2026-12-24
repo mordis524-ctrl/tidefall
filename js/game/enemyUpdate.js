@@ -10,10 +10,21 @@ import { status } from '../status/store.js';   // STATUS
 import { NEW } from '../data/newLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { ROOM, wayAround } from './spread.js';   // SPREAD OUT
-import { BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
+import { openLine, BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
   updAim } from './index.js';
 
 // One frame of every enemy: fade in and out, who it goes for, its brain, crowding, walls, facing, attack pose, health bar.
+// ROUND THE CORNER: a crate or a pillar right between an enemy and the hero, and it walked into it forever; the room never got clear.
+// Hardly any headway for half a second = it goes sideways for a moment, the other way the next time, a little longer every time.
+function jammed(e,dt,got,at){if(got>.3){e.jam=Math.max(0,(e.jam||0)-dt);if(got>.8&&!(e.round>0))e.detours=0;return;}
+  if((e.jam=(e.jam||0)+dt)<.4)return;e.jam=0;e.detours=(e.detours||0)+1;e.side=-(e.side||((e.ph||0)%2<1?1:-1));e.round=Math.min(2.4,.55+.35*e.detours);e.via=corner(e,at);if(e.via)e.round=3;}
+// the shortest way with one bend in it: a spot he can see from here, and that sees the hero
+function corner(e,at){const {x,z}=e.g.position,size=e.def?.size||1,r=.38*size,rim=ZONE.walk?.92*size:0,been=e.been=(e.detours>1?e.been:null)||[];let best=null,least=1e9;
+  for(let i=0;i<20;i++)for(const far of [1.3,2.2,3.4,5]){const a=i*.31416,X=x+Math.cos(a)*far,Z=z+Math.sin(a)*far,all=far+Math.hypot(at.x-X,at.z-Z);if(all>=least||!walkable(X,Z)||rim&&edgeDist(X,Z)<rim||been.some(b=>Math.hypot(b[0]-X,b[1]-Z)<.9)||!openLine(x,z,X,Z,r,.2,0)||!openLine(X,Z,at.x,at.z,r,.2,.6))continue;least=all;best=[X,Z];}
+  if(best){been.push(best);if(been.length>6)been.shift();}return best;}   // been = tried already, and it didn't get him there
+function roundIt(e,dt,ux,uz){if(!(e.round>0))return null;e.round-=dt;
+  if(e.via){const x=e.via[0]-e.g.position.x,z=e.via[1]-e.g.position.z,l=Math.hypot(x,z);if(l<.25){e.via=null;e.round=0;return null;}return [x/l,z/l];}
+  return [-uz*e.side*.97+ux*.24,ux*e.side*.97+uz*.24];}
 export function updateEnemies(dt){const pp=player.position;
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
     if(comeAndGo(e,i,dt))continue;
@@ -32,10 +43,10 @@ export function updateEnemies(dt){const pp=player.position;
     else if(e.stun<=0&&!air){
       if(df.ranged){
         if(e.aim>0){e.aim-=dt;updAim(e);if(e.aim<=0)fireArrow(e);}
-        else if(d>df.range||(d>2.5&&e.atk<=0&&!mayStart(e))){/* FAIR FIGHTS: off the hero's screen it comes closer first */p.x+=dx/d*e.spd*dt;p.z+=dz/d*e.spd*dt;mvF=true;}
+        else if(d>df.range||(d>2.5&&e.atk<=0&&!mayStart(e))){/* FAIR FIGHTS: off the hero's screen it comes closer first */const w=roundIt(e,dt,dx/d,dz/d)||[dx/d,dz/d];p.x+=w[0]*e.spd*dt;p.z+=w[1]*e.spd*dt;mvF=true;}
         else if(d<df.range-3.5){p.x-=dx/d*e.spd*.7*dt;p.z-=dz/d*e.spd*.7*dt;mvF=true;}
         else if(e.atk<=0)startAim(e);}
-      else{if(d>df.reach){const w=wayAround(e,dx/d,dz/d,d,enemies,dt);p.x+=w[0]*e.spd*dt;p.z+=w[1]*e.spd*dt;mvF=true;}else if(e.atk<=0&&ready(e)){e.up=0;e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
+      else{if(d>df.reach){const w=roundIt(e,dt,dx/d,dz/d)||wayAround(e,dx/d,dz/d,d,enemies,dt);p.x+=w[0]*e.spd*dt;p.z+=w[1]*e.spd*dt;mvF=true;}else if(e.atk<=0&&ready(e)){e.up=0;e.atk=df.atkCd;if(mt?.decoy);else if(mt?.friend)coop.strike(e,df.dmg);else if(mt)minions.hurt(mt,df.dmg,e);else hurtPlayer(df.dmg,e);e.swing=.25;}}}   // MINIONS: blow lands on its minion   // ELITES: e = attacker
     else if(e.aim>0){e.aim=0;clearAim(e);}
     e.mv=mvF;
     for(const o of enemies){if(o===e||o.dead||o.coat===e||e.coat===o/* LAND: one wears the other */)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);const md=ROOM*((df.size||1)+((o.def&&o.def.size)||1));if(od<md&&od>1e-4){p.x+=ox/od*(md-od)*.5;p.z+=oz/od*(md-od)*.5;}}
@@ -44,7 +55,8 @@ export function updateEnemies(dt){const pp=player.position;
      // keep enemies off the banks: a step is fine if it stays clear of the edge, or at least moves away from it; if blocked, slide along one axis
      const lost=!walkable(gx,gz);   // off the floor (a Splitting elite's half can land there): let it walk back in, or it stands there forever and the room never clears
      const okAt=(x,z)=>lost||walkable(x,z,gx,gz,1)&&/* LAND: from where, and it is a foe */(!mg||edgeDist(x,z)>=mg||edgeDist(x,z)>=d0);
-     if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;}
+     if(okAt(p.x,p.z)){g.position.x=p.x;g.position.z=p.z;}else if(okAt(p.x,gz))g.position.x=p.x;else if(okAt(gx,p.z))g.position.z=p.z;
+     if(mvF&&!df.boss&&!e.calm&&e.stun<=0&&!e.valeThink)jammed(e,dt,Math.hypot(g.position.x-gx,g.position.z-gz)/(e.spd*dt||1),mt||pp);}
     poseEnemy(e,df,d,dx,dz,!!air,dt);}
 }
 // Growing in when it spawns, shrinking away when it dies. True = it is dead, nothing more to do this frame.

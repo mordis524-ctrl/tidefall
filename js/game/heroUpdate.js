@@ -15,7 +15,7 @@ import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, bigNext, burst, coin
 // CLEAR SHOT: for classes whose basic attack flies. A wall, tree or pillar in the way = step to the nearest spot with a clear
 // shot instead of firing into it (or walking into it) forever.
 const probe={x:0,z:0};
-function openLine(ax,az,bx,bz,r,from,till){   // nothing solid between two points, for something r wide
+export function openLine(ax,az,bx,bz,r,from,till){   // nothing solid between two points, for something r wide
   const d=Math.hypot(bx-ax,bz-az)||1;
   for(let s=from;s<=d-till;s+=.2){const x=ax+(bx-ax)*s/d,z=az+(bz-az)*s/d;probe.x=x;probe.z=z;collide(probe,r);if(probe.x!==x||probe.z!==z)return false;}
   return true;}
