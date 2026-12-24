@@ -14,6 +14,7 @@ export * from './offScreen.js';       // Marks on the edge of the picture for da
 export * from './bossBrains.js';      // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType])
 export * from './rarities.js';        // Fire looks, elites, rares and souls
 export * from './dungeon.js';         // Dungeon runs
+export * from './hordeTest.js';       // HORDES: the test room (?horde)
 export * from './systems.js';         // Ability engine, minions, skill tree combat, Tidestone combat, and the Ability Lab dummies
 export * from './combat.js';          // Damage in both directions
 export * from './heroStats.js';       // The hero's numbers
@@ -22,6 +23,7 @@ export * from './bagScreen.js';       // The Bag window, the hero window in it, 
 export * from './heroMoves.js';       // Aiming, walking along walls, the safety fence, and cast()
 export * from './statuses.js';        // Buffs and status effects: who has what (js/status/store.js)
 export * from './statusLooks.js';     // What a status looks like on a body
+export * from './foeBodies.js';      // SPEED: lighter enemies, fewer real lamps
 export * from './heroMark.js';       // Finding your hero in a big crowd: line, ring, quieter surroundings
 export * from './ultimates.js';       // Ultimates: wind-up, dark moment, blow, War Cry's glow
 export * from './wasd.js';            // WASD movement mode (Settings)
