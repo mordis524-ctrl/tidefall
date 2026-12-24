@@ -35,7 +35,7 @@ function blackIce({ group, s }) {
     if(kind<.5){ d=rad-r; along=g*rad; deepest=rad; } else if(kind<1.5){ d=min(half_-abs(p.x),min(p.y,len-p.y)); along=p.y+p.x; deepest=min(half_,len*.5); } else { float side=p.y*sin(ang)-abs(p.x)*cos(ang); d=min(len-r,side); along=side<len-r?r:g*len; deepest=len*sin(ang)/(1.+sin(ang)); }
     float big=n(p*1.15+7.), mid=n(p*3.1), fine=n(p*8.5), brush=n(vec2(along*4.2,d*.9)), hair=n(vec2(along*13.,d*2.2)); float late=soon>0.?smoothstep(0.,1.,(k-1.)*dur/soon+1.):1., heat=smoothstep(.50,.98,k)*late;
     // a shadow of black ice first: dim, but whole and easy to see on pale and on dark ground
-    float in_=smoothstep(-.02,.10,d+.10*(hair-.5)), crk=abs(n(p*1.7+.8*vec2(mid,fine))-.5); vec3 night=mix(deep,body,.10+.55*big); c=mix(hot*.10+deep,hot*.20+body*.5,smoothstep(.45,.75,brush)); a=in_*(.62+.16*hair);
+    float in_=smoothstep(-.02,.10,d+.10*(hair-.5)), crk=abs(n(p*1.7+.8*vec2(mid,fine))-.5); vec3 night=mix(deep,body,.10+.55*big); c=mix(hot*.03+deep,hot*.07+body*.6,smoothstep(.45,.75,brush)); a=in_*(.62+.16*hair);
     // then the ground itself turns black, from the rim inward, in torn strokes with a cold light at their front
     float edge=deepest*(k*k*.35+k*.65), f=d+.55*(brush-.5)*(.4+edge*.5)+.18*(hair-.5), fr=(1.-smoothstep(edge-.14,edge+.05,f))*in_, wall=smoothstep(.20,.0,abs(f-edge))*in_; vec3 ice=mix(night,body*1.7+.02,smoothstep(.52,.76,brush)*.55); ice=mix(ice,lit*.55,smoothstep(.026,.004,crk)*(.25+.35*k)); c=mix(c,ice,fr); a=max(a,fr*.90); c=mix(c,lit,wall*.85*smoothstep(.30,.6,hair)); a=max(a,wall*.8*smoothstep(.30,.6,hair));
     // the rim: a torn white line, needles of frost outside of it. It turns hot at the end

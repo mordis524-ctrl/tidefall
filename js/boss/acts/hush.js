@@ -4,13 +4,16 @@
 // together with both hands, her back bends for a cry nobody hears, she goes down on her knees, the light goes out, and frost makes a
 // statue of her that stays.   Tools: `S` in js/boss/entrance.js. Times in seconds, places in metres.
 import { hushSkin as skin } from '../../fx/hushSkin.js';
+import { ACTS } from '../../data/bossEntrances.js';
 import { HUSH_MODEL } from '../../data/hush.js';
 import { renderer } from '../../core.js';
 import { spawnModel } from '../../models.js';
 import { pieces } from './shards.js';
 
 const BIG = HUSH_MODEL.height / 6.1;   // the camera places below were made for a body of 6.1 m
-const CUT = 2.35, SLIDE = 2.85, CRASH = 3.62;
+const CUT = 2.35, SLIDE = 2.85, CRASH = 3.62, ASIDE = .80;
+// she turns around to the camera, which stands far enough to the side that the warm gate is not behind her: only cold rock, and her antlers have room
+const NAME = [[5.6, 1.5, 6.4, 0, 3.0, 0], [5.4, 1.9, 6.0, 0, 3.3, 0], [5.1, 2.1, 5.8, 0, 3.2, 0], [5.4, 2.1, 6.2, 0, 3.1, 0]];
 const view = (S, yaw = S.toHero()) => { const c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c]; return { yaw, at, cam: (side, up, out, ls, lu, lo) => { const [x, z] = at(side * BIG, out * BIG), [a, b] = at(ls * BIG, lo * BIG); return [[x, up * BIG, z], [a, lu * BIG, b]]; } }; };
 
 // snow that falls in the scene only: soft flakes near the camera, so it can be seen that nothing makes a sound
@@ -45,16 +48,16 @@ function giant(S, V) {
 export function enter(S) {
   const { THREE, sat, smooth, first } = S, V = view(S), { yaw, cam, at } = V, G = first ? giant(S, V) : null, flakes = snow(S), away = yaw + Math.PI, col = new THREE.Color(.95, 1.35, 1.6);
   if (first) S.cue('rise', CUT); else S.cue('riseLate');
-  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(-.9, 4.1), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.10, .30), R(.12, .40), R(.10, .28)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
+  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(2.1, 3.7), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.10, .30), R(.12, .40), R(.10, .28)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
   // the cut itself: one bright line through the picture, where the blade went
   const line = first ? S.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float k; void main(){ float w=(1.-abs(q.x))*(1.-k), d=abs(q.y)/max(w,.001), a=smoothstep(1.,.2,d)*smoothstep(1.,.7,k); if(a<.01) discard; gl_FragColor=vec4(mix(vec3(.35,.95,1.35),vec3(1.1,1.25,1.35),smoothstep(.6,.0,d)),a); \n#include <colorspace_fragment>\n}' }))) : null;
-  if (line) { line.position.set(S.at.x + gx, S.y0 + 2.6, S.at.z + gz); line.rotation.set(0, yaw, .16); line.scale.set(15, .75, 1); line.renderOrder = 9; line.visible = false; }
-  let play = '';
+  if (line) { line.position.set(S.at.x + gx, S.y0 + 2.6, S.at.z + gz); line.rotation.set(0, yaw, .16); line.scale.set(9.5, .5, 1); line.renderOrder = 9; line.visible = false; }
+  let play = ''; const endAt = first ? ACTS.hush.seconds : ACTS.hush.from + ACTS.hush.again;
   return {
     camera: first ? [
-      [0, ...cam(2.4, 1.15, 8.6, .1, 2.75, 0)], [1.15, ...cam(2.2, 1.2, 8.0, .1, 2.85, 0)], [2.1, ...cam(4.4, 1.35, 9.6, -.4, 2.7, 2.0)], [CUT, ...cam(4.2, 1.3, 9.0, -.4, 2.7, 2.2)],
-      [3.7, ...cam(4.6, 1.5, 10.6, -.3, 2.3, 2.3)], [4.02, ...cam(4.6, 1.5, 10.8, -.3, 2.3, 2.2)], [4.05, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0), 'cut'], [4.7, ...cam(.3, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(-.2, 2.2, 6.1, 0, 3.0, 0)], [6.7, ...cam(-.35, 2.2, 6.7, 0, 2.85, 0)],
-    ] : [[3.8, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0)], [4.7, ...cam(.3, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(-.2, 2.2, 6.1, 0, 3.0, 0)], [6.7, ...cam(-.35, 2.2, 6.7, 0, 2.85, 0)]],
+      [0, ...cam(2.4, 1.15, 8.6, .1, 2.75, 0)], [1.15, ...cam(2.2, 1.2, 8.0, .1, 2.85, 0)], [2.1, ...cam(-2.6, 1.5, 9.4, .9, 2.8, 1.4)], [CUT, ...cam(-2.4, 1.5, 8.8, .9, 2.8, 1.4)],
+      [3.7, ...cam(-2.9, 1.6, 10.0, .8, 2.4, 1.4)], [4.02, ...cam(-2.9, 1.6, 10.1, .8, 2.4, 1.4)], [4.05, ...cam(...NAME[0]), 'cut'], [4.7, ...cam(...NAME[1])], [5.1, ...cam(...NAME[2])], [6.7, ...cam(...NAME[3])],
+    ] : [[3.8, ...cam(...NAME[0])], [4.7, ...cam(...NAME[1])], [5.1, ...cam(...NAME[2])], [6.7, ...cam(...NAME[3])]],
     events: [
       [.05, () => S.sfx('hushWind')], [1.0, () => { S.sfx('iceThud'); S.shake(.3); }], [1.35, () => { S.sfx('iceThud'); S.shake(.22); }], [1.7, () => { S.sfx('boss'); S.shake(.26); }], [2.0, () => { S.sfx('iceThud'); S.shake(.3); }],
       [CUT - .05, () => S.sfx('hushCut')], [CUT, () => { if (line) line.visible = true; S.shake(.10); }],
@@ -62,10 +65,10 @@ export function enter(S) {
       [4.55, () => S.sfx('hushTick')], [4.95, () => S.sfx('hushStill')],
     ],
     update(t, dt) {
-      flakes(t, null); S.light(.72 + .28 * smooth((t - 5.8) / .8)); const turn = smooth((t - 3.85) / .72); S.put(0, 0, 0, away + Math.PI * turn);
+      flakes(t, null); S.light(.72 + .28 * smooth((t - 5.8) / .8)); const turn = smooth((t - 3.85) / .72); S.put(0, 0, 0, away + (Math.PI + ASIDE) * turn - ASIDE * smooth((t - endAt + .45) / .45));
       skin.force({ lit: t < 4.5 ? (t > 2.1 && t < 2.7 ? .8 * Math.sin((t - 2.1) / .6 * 3.14) : 0) : smooth((t - 4.5) / .3) * (1 - .9 * smooth((t - 5.9) / .7)), open: .10, vein: t < 4.5 ? .05 : .5 * smooth((t - 4.5) / .4), wide: 0 });
       chunks.update(dt); if (t > 4.05) chunks.m.visible = false; if (line) { line.material.uniforms.k.value = sat((t - CUT) / .5); line.visible = t >= CUT && t < CUT + .5; }
-      if (!G) return; const k = sat((t - 1) / (CUT - 1.05)), out = 17 - (17 - 4.1) * (1 - (1 - k) ** 1.35), [x, z] = at(-3.6 + 2.7 * smooth(k * 1.1), out);
+      if (!G) return; const k = sat((t - 1) / (CUT - 1.05)), out = 17 - (17 - 3.7) * (1 - (1 - k) ** 1.35), [x, z] = at(4.6 - 2.5 * smooth(k * 1.1), out);
       if (t < CRASH) { for (const g of G.root) g.visible = t > .95; G.put(S.at.x + x, S.at.z + z, yaw + Math.PI, t < CUT ? .10 * Math.abs(Math.sin(t * 9)) : 0); }
       if (t < 1.95) { if (play !== 'walk') { play = 'walk'; G.play('walk', 0, 2.1); } } else if (play !== 'attack') { play = 'attack'; G.play(play, .16, .75); }
       if (t < CUT + .02) G.update(dt); if (t < CRASH) { const u = Math.max(0, t - SLIDE); G.cut(t < CUT, .06 * smooth((t - CUT) / .3) + 1.6 * u * u * 3.2, Math.max(0, u - .28) ** 2 * 16); G.freeze(smooth((t - CUT) / .55)); }
@@ -74,29 +77,39 @@ export function enter(S) {
   };
 }
 
+const BREAK = 4.6;   // the statue bursts. What is left: her glaive, upright in the ice, the two halves of her mask at its foot, black feathers in the snow
 export function die(S) {
   const { THREE, sat, smooth, e } = S, home = S.toHero(), away = [1.1, -1.1].sort((a, b) => Math.cos(home + b) - Math.cos(home + a))[0], V = view(S, home + away), { yaw, cam, at } = V,   // she reels away from the hero, so nobody stands between her and the camera
      flakes = snow(S, 170), mantle = S.bone('chest')?.children.filter(o => o.isInstancedMesh) || [], pale = new THREE.Color(.95, 1.35, 1.6); let halvesDown = false;
   // the two halves of the mask, on the floor in front of her at the end
-  const half = side => { const s = new THREE.Shape(); s.moveTo(0, .52); s.quadraticCurveTo(side * .27, .34, side * .26, 0); s.quadraticCurveTo(side * .20, -.34, 0, -.56); s.lineTo(side * .035, -.36); s.lineTo(side * -.03, -.18); s.lineTo(side * .045, .02); s.lineTo(side * -.02, .22); s.lineTo(side * .04, .38); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .025, bevelThickness: .035, bevelSegments: 1, curveSegments: 5 }); const m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ color: '#dff0ff', emissive: '#bcd8ff', emissiveIntensity: .75 })); m.castShadow = true; m.visible = false; return S.add(m); }, H = [half(1), half(-1)], from = new THREE.Vector3(); S.cue('fall', 1.62);
+  const half = side => { const s = new THREE.Shape(); s.moveTo(0, .52); s.quadraticCurveTo(side * .27, .34, side * .26, 0); s.quadraticCurveTo(side * .20, -.34, 0, -.56); s.lineTo(side * .035, -.36); s.lineTo(side * -.03, -.18); s.lineTo(side * .045, .02); s.lineTo(side * -.02, .22); s.lineTo(side * .04, .38); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelSize: .025, bevelThickness: .035, bevelSegments: 1, curveSegments: 5 }); const m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ color: '#dff0ff', emissive: '#bcd8ff', emissiveIntensity: .75 })); m.castShadow = true; m.visible = false; return S.add(m); }, H = [half(1), half(-1)], from = new THREE.Vector3(); S.cue('fall', 1.62); if (e.mdl) e.mdl.body.visible = true;
+  const R = (a, b) => a + Math.random() * (b - a), burst = pieces(S, Array.from({ length: S.low ? 34 : 64 }, () => { const x = R(-.9, .9), z = R(-.7, .7); return { x: S.at.x + x, y: S.y0 + R(.2, 3.6), z: S.at.z + z, vx: x * R(2, 5), vy: R(1, 6.5), vz: z * R(2, 5), s: [R(.07, .24), R(.12, .42), R(.07, .22)] }; }), ['#2c62c8', '#16307f', '#7fc4ff', '#0d1a52'], { glow: '#0c2a7a' });
+  // feathers that come down slowly, turning
+  const plume = S.add(new THREE.InstancedMesh(new THREE.CircleGeometry(1, 8).scale(.22, 1, 1), new THREE.MeshBasicMaterial({ color: '#101c58', side: THREE.DoubleSide }), 26)), o = new THREE.Object3D(), fall = Array.from({ length: 26 }, () => ({ a: R(0, 6.28), r: R(.5, 4.2), up: R(1.2, 5.4), v: R(.5, 1.0), p: R(0, 6.28), s: R(.34, .62) })); plume.frustumCulled = false; plume.visible = false;
+  const src = S.held('glaive'), stand = src ? S.add(src.clone(true)) : null, size = new THREE.Vector3(); if (stand) { stand.userData.borrowed = true; stand.visible = false; }
+  // one cold ray from above on what is left
+  const ray = S.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { on: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float on; void main(){ float w=mix(.46,.20,q.y), d=abs(q.x-.5)/w, a=pow(max(0.,1.-d),1.4)*smoothstep(0.,.10,q.y)*smoothstep(1.,.55,q.y)*.42*on; if(a<.004) discard; gl_FragColor=vec4(.42,.78,1.10,a); \n#include <colorspace_fragment>\n}' }))); ray.position.set(S.at.x, S.y0, S.at.z); ray.scale.set(5.4, 13, 1); ray.renderOrder = 2; ray.visible = false; let broke = false;
   const head = () => { const b = S.bone('head'); if (b) { b.getWorldPosition(from); from.y += .1; } return from; };
   return {
     camera: [
-      [0, ...cam(2.4, 1.7, 7.6, 0, 3.0, 0)], [.8, ...cam(1.4, 2.4, 5.6, 0, 3.6, 0)], [1.45, ...cam(.9, 2.7, 4.9, 0, 3.9, 0)], [1.75, ...cam(.8, 2.0, 5.4, 0, 3.7, -.2)], [2.4, ...cam(.7, 1.9, 5.9, 0, 3.4, 0)],
-      [3.1, ...cam(1.2, 1.5, 6.6, 0, 1.9, 0)], [4.4, ...cam(2.2, 1.0, 6.0, .1, 1.75, .2)], [6.4, ...cam(2.7, .8, 5.0, .15, 1.65, .3)],
+      [0, ...cam(2.4, 1.7, 7.6, 0, 3.0, 0)], [.8, ...cam(1.4, 2.4, 5.6, 0, 3.6, 0)], [1.45, ...cam(.9, 2.7, 4.9, 0, 3.9, 0)], [1.75, ...cam(.8, 3.0, 5.9, 0, 3.6, 0)], [2.4, ...cam(.7, 2.7, 6.3, 0, 3.2, 0)],
+      [3.1, ...cam(1.2, 1.5, 6.6, 0, 2.0, 0)], [BREAK, ...cam(1.7, 1.2, 6.2, 0, 2.0, 0)], [5.0, ...cam(1.5, 1.3, 7.4, 0, 2.3, 0)], [6.4, ...cam(1.2, 1.5, 9.0, 0, 2.45, 0)],
     ],
     events: [
       [.02, () => { S.sfx('hushMask'); S.shake(.4); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head'), radius: 1.9, duration: .6 } }); }], [.6, () => S.sfx('hushTick')], [.95, () => { S.sfx('iceCrack'); S.shake(.12); }], [1.3, () => { S.sfx('iceCrack'); S.shake(.16); }],
       [1.60, () => { S.sfx('hushCry'); S.shake(.5); S.play('hushMaskHit', 0, 0, { overrides: { anchor: S.bone('head'), radius: 3.4, duration: 1.0, flakes: 40, spread: 4.5 } }); S.play('hushReap', 0, 0, { overrides: { radius: 4.2, duration: 1.6, height: .2, lift: .3 } }); }],
-      [2.72, () => { S.sfx('land'); S.sfx('hushChop'); S.shake(.3); S.play('hushChop', 0, 0, { overrides: { radius: 2.6, duration: 1.8, shardSize: .5 } }); }], [3.12, () => { halvesDown = true; S.sfx('hushMask'); S.burst(head().x, from.y, from.z, pale, 18); }], [3.3, () => S.sfx('freezeUp')], [4.9, () => S.sfx('hushWind')],
+      [2.72, () => { S.sfx('land'); S.sfx('hushChop'); S.shake(.3); S.play('hushChop', 0, 0, { overrides: { radius: 2.6, duration: 1.8, shardSize: .5 } }); }], [3.12, () => { halvesDown = true; S.sfx('hushMask'); S.burst(head().x, from.y, from.z, pale, 18); }], [3.3, () => S.sfx('freezeUp')], [BREAK, () => { S.sfx('hushMask'); S.sfx('iceBurst'); S.sfx('shatter'); S.shake(.55); burst.go(); S.burst(S.at.x, S.y0 + 2, S.at.z, pale, 60); S.play('hushMaskHit', 0, 0, { overrides: { height: 2.2, radius: 4.2, duration: .8, flakes: 40, spread: 5 } }); S.play('hushChop', 0, 0, { level: 3, overrides: { radius: 3.2, duration: 1.4 } }); }], [5.1, () => S.sfx('hushWind')],
     ],
     update(t, dt) {
-      flakes(t, null); S.put(0, 0, 0, home + away * smooth(t / .8)); S.light(1 - .40 * smooth(t / 1.2) + .14 * smooth((t - 3.4) / 1.5));
+      e.mv = false; flakes(t, null); S.put(0, 0, 0, home + away * smooth(t / .8)); S.light(1 - .40 * smooth(t / 1.2) + .14 * smooth((t - 3.4) / 1.5));
       const cry = t < 1.55 ? .62 + .3 * Math.sin(t * 17) * sat(t * 2) : t < 2.5 ? 1 : 1 - .97 * smooth((t - 2.6) / 1.0);
-      skin.force({ lit: cry, open: t < 1.55 ? .60 + .3 * smooth(t / 1.5) : .97, bare: t > 3.12, vein: t < 2.5 ? 1 : 1 - smooth((t - 2.6) / 1.2), wide: t < 1.55 ? .06 + .08 * Math.abs(Math.sin(t * 9)) : .14 + .30 * smooth((t - 1.6) / .5), ice: smooth((t - 3.2) / 1.7), edge: 1 });
+      skin.force({ lit: cry, open: t < 1.55 ? .60 + .3 * smooth(t / 1.5) : .97, bare: t > 3.12, vein: t < 2.5 ? 1 : 1 - smooth((t - 2.6) / 1.2), wide: t < 1.55 ? .06 + .08 * Math.abs(Math.sin(t * 9)) : .14 + .30 * smooth((t - 1.6) / .5), ice: t < BREAK ? smooth((t - 3.1) / 1.25) : 0, edge: 1 });
+      if (t >= BREAK) skin.force({ lit: .9, open: .97, bare: true, vein: 1, wide: .4, ice: 0, edge: 1 });
+      if (t >= BREAK && !broke) { broke = true; if (stand) { src.getWorldScale(size); stand.scale.copy(size); stand.position.set(S.at.x, S.y0 + .40 * size.y, S.at.z); stand.rotation.set(0, yaw + .25, .07, 'YXZ'); stand.visible = true; } if (e.mdl) e.mdl.body.visible = false; plume.visible = ray.visible = true; }
+      burst.update(dt); const after = t - BREAK; if (after > 0) { ray.rotation.y = yaw; ray.material.uniforms.on.value = smooth(after / .9); fall.forEach((f, i) => { const y = Math.max(.06, f.up + 1.6 * (1 - (1 - sat(after / .35)) ** 2) - f.v * after * 1.3), down = y <= .07; o.position.set(S.at.x + Math.sin(f.a) * f.r * sat(after / .3 + .3) + (down ? 0 : .25 * Math.sin(after * 2 + f.p)), S.y0 + y, S.at.z + Math.cos(f.a) * f.r * sat(after / .3 + .3)); o.rotation.set(down ? 1.5 : 1.1 + .5 * Math.sin(after * 2.3 + f.p), f.p + after * (down ? 0 : 1.2), .4 * Math.sin(after * 1.7 + f.p)); o.scale.setScalar(f.s); o.updateMatrix(); plume.setMatrixAt(i, o.matrix); }); plume.instanceMatrix.needsUpdate = true; }
       for (const m of mantle) m.visible = m.visible && t < 1.6;
-      for (const [i, m] of H.entries()) { m.visible = halvesDown; if (!halvesDown) continue; const u = t - 3.12, side = i ? -1 : 1, [x, z] = at(.62 * sat(u / .8) + side * (.20 + .24 * sat(u / .45)), .75 + 1.35 * (1 - (1 - sat(u / .8)) ** 2)), y = Math.max(.20, 2.4 + .6 * u - 9 * u * u); m.position.set(S.at.x + x, S.y0 + y, S.at.z + z); m.rotation.set(-1.18 * sat(u / .42), 0, side * -.25 * sat(u / .42)); m.rotation.order = 'YXZ'; m.rotation.y = yaw + side * (.35 + .4 * sat(u / .45)); m.scale.setScalar(.62); }
+      for (const [i, m] of H.entries()) { m.visible = halvesDown; if (!halvesDown) continue; const u = t - 3.12, side = i ? -1 : 1, [x, z] = at(side * (.20 + .75 * sat(u / .45)), .4 + .75 * (1 - (1 - sat(u / .8)) ** 2)), y = Math.max(.20, 2.4 + .6 * u - 9 * u * u); m.position.set(S.at.x + x, S.y0 + y, S.at.z + z); m.rotation.set((i ? -1.0 : -.62) * sat(u / .42), 0, side * -.30 * sat(u / .42)); m.rotation.order = 'YXZ'; m.rotation.y = yaw + side * (.35 + .4 * sat(u / .45)); m.scale.setScalar(1.0); }
     },
-    end() { skin.force(null); e.g.visible = false; e.lift = 0; },
+    end() { skin.force(null); e.g.visible = false; if (e.mdl) e.mdl.body.visible = true; e.lift = 0; },
   };
 }

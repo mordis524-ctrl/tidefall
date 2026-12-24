@@ -52,7 +52,7 @@ export const HUSH_KIT = {
   // her feathers turn aside a part of what comes from farther away than this (each hero's own distance)
   train: { fromM: 5, takes: .56 },
   // light = the pale light that stands behind her, so that black ice never drowns in the picture (strength per phase, size in metres)
-  back: { light: [.55, .66, .80], sizeM: [4.4, 4.8, 5.6] },
+  back: { light: [.46, .56, .72], sizeM: [4.4, 4.8, 5.6] },
   freeHits: { damageTaken: 1.5, look: 'hushOpen' },
   dizzy: 'bossDizzy',
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'kick', name: 'Feather in her mask' }],
