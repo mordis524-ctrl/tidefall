@@ -1,10 +1,9 @@
-// FINE GROUND (switch `fineGround`): the painted ground stays sharp when the camera comes close.
+// FINE GROUND (switch `fineGround`): the grounds that lie ON the land (js/demo/finds/beds.js: every find, the first camp, the Bosun's yard). The Vale
+// and Lookout Hill have their own way, js/bellwake/closeGround.js. A painted ground stays sharp when the camera comes close.
 // The big pictures hold 15 to 26 dots per meter, enough from the game's camera and far too few in a talk. One small seamless picture (256 dots per
 // meter) is laid over all of them: blades of grass where the paint is green, grit and pebbles where it is earth. It has no color of its own, it only
 // makes the paint under it lighter and darker, so every land keeps its own colors. From far away it melts into the paint by itself.
 //   fineGround(material)                       a Lambert material with a painted picture that lies flat on the ground
-//   fineGround(material, {still, box})         still = picture of the special places: red = leave it alone (water, floors), green = earth whatever its color
-//                                              (paving, sand); box = [x0, z0, x1, z1] in meters
 // Numbers: js/data/fineGround.js
 import * as T from 'three';
 import {NEW} from '../data/newLooks.js';
@@ -47,27 +46,25 @@ function picture(){
   return kept;
 }
 const num=x=>Number(x).toFixed(4);
-export function fineGround(m,{still=null,box=[0,0,1,1]}={}){
+export function fineGround(m){
   if(!NEW.fineGround)return m;
-  const prior=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m),area=new T.Vector4(box[0],box[1],1/(box[2]-box[0]),1/(box[3]-box[1]));
-  m.customProgramCacheKey=()=>key()+'fine'+(still?1:0);
+  const prior=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey=()=>key()+'fine';
   m.onBeforeCompile=(sh,r)=>{
     prior.call(m,sh,r);
-    Object.assign(sh.uniforms,{fineMap:{value:picture()},stillMap:{value:still},stillBox:{value:area}});
+    Object.assign(sh.uniforms,{fineMap:{value:picture()}});
     sh.vertexShader='varying vec3 vFine;\n'+sh.vertexShader.replace('#include <project_vertex>','vFine=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
-    // `lay` in the note at the top: how much of it is grass, how much is earth. `far` = meters to the camera.
-    sh.fragmentShader='varying vec3 vFine;uniform sampler2D fineMap,stillMap;uniform vec4 stillBox;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+    sh.fragmentShader='varying vec3 vFine;uniform sampler2D fineMap;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
       vec2 fineAt=vFine.xz*${num(1/F.meters)};
       vec4 fineA=texture2D(fineMap,fineAt),fineB=texture2D(fineMap,vec2(.7986*fineAt.x-.6018*fineAt.y,.6018*fineAt.x+.7986*fineAt.y)*.37+.31);
-      vec2 fineSpot=${still?'texture2D(stillMap,(vFine.xz-stillBox.xy)*stillBox.zw).rg':'vec2(0.)'};float fineOff=fineSpot.r;
-      vec2 finePush=(vec2(fineA.b,fineB.b)-.5+(fineA.rg-.5)*.55)*${num(F.push)}*(1.-fineOff);
+      vec2 finePush=(vec2(fineA.b,fineB.b)-.5+(fineA.rg-.5)*.55)*${num(F.push)};
       mat2 fineTurn=mat2(dFdx(vMapUv),dFdy(vMapUv))*inverse(mat2(dFdx(vFine.xz)+vec2(1e-6,0.),dFdy(vFine.xz)+vec2(0.,1e-6)));
       vec4 sampledDiffuseColor=texture2D(map,vMapUv+clamp(fineTurn*finePush,vec2(-.01),vec2(.01)));
       vec3 finePaint=sampledDiffuseColor.rgb;
-      float fineEarth=max(fineSpot.g,smoothstep(${num(F.earth[0])},${num(F.earth[1])},(finePaint.r-finePaint.g)/(finePaint.r+.002)));
+      float fineEarth=smoothstep(${num(F.earth[0])},${num(F.earth[1])},(finePaint.r-finePaint.g)/(finePaint.r+.002));
       float fineFar=length(vViewPosition),fineNear=1.-smoothstep(${num(F.near)},${num(F.far)},fineFar);
       float fineShade=mix((fineA.r-.5)*${num(F.grass)},(fineA.g-.5)*${num(F.grit)}+(fineB.g-.5)*${num(F.grit*.4)},fineEarth);
-      fineShade*=mix(${num(F.rest)},1.,fineNear)*(1.-fineOff);
+      fineShade*=mix(${num(F.rest)},1.,fineNear);
       finePaint*=exp2(fineShade);
       // the lit tips of the blades are a little warmer than the paint, the feet a little cooler
       finePaint*=mix(vec3(1.),vec3(1.05,1.02,.9),clamp(fineShade*(1.-fineEarth),0.,1.))*mix(vec3(1.),vec3(.9,.97,1.1),clamp(-fineShade*(1.-fineEarth),0.,1.));

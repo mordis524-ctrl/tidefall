@@ -31,6 +31,7 @@ import {createSky} from './sky.js';
 import {createTalkView,VIEW} from './talkView.js';
 import {NEW} from '../data/newLooks.js';
 import {highAt} from '../data/demo/high.js';
+import {composer} from '../game/index.js';
 
 import {ELITE_TITLES} from '../data/elites.js';
 ELITE_TITLES.sailor='Quartermaster';   // there is only one Bosun in the demo
@@ -126,9 +127,9 @@ export function createDemo(g){
       folk.update(on?dt:0,player.position.x,player.position.z);
       for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
     },
-    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z))){const high=zone===VALE?highAt(player.position.x,player.position.z):0;sky.show(cam,high);
+    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;if(NEW.closeTalks)composer.closeUp=true;/* no ghost edges up close */quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z))){const high=zone===VALE?highAt(player.position.x,player.position.z):0;sky.show(cam,high);
       if(NEW.closeTalks&&high>6&&scene.fog){keepCam.fog=scene.fog.density;scene.fog.density=.0042;}}},   // up here the mist lies far below: the Vale keeps its colors behind the two who talk
-    restore(cam){if(!keepCam.on)return;if(keepCam.fog){scene.fog.density=keepCam.fog;keepCam.fog=0;}sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
+    restore(cam){if(!keepCam.on)return;if(NEW.closeTalks)composer.closeUp=false;if(keepCam.fog){scene.fog.density=keepCam.fog;keepCam.fog=0;}sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
     beaten(c){spoils?.drop(c);},   // js/bellwake/journey.js: a camp has fallen
     walk(x,z){const p=player.position,at=through([p.x,p.z],[x,z])||[x,z];walkTo(...at);},   // tools/demo/clock.mjs

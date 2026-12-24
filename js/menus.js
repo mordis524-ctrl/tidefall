@@ -24,6 +24,7 @@ import { initControls } from './controls/controlsUi.js';   // WASD: the Movement
 import {CLASSES} from './data/classes.js';
 import {NEW} from './data/newLooks.js';
 import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
+import {leave} from './ui/loading.js';import {carryScheme} from './controls/scheme.js';const withScheme=p=>{carryScheme(p);return p;};   // DEMO: off to the beach
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
 // Each class card's drawn glyph (js/ui/icons.js).
 const CLASS_ICON = { warrior: 'sword', rogue: 'daggers', ranger: 'bow', mage: 'staff', summoner: 'orb' };
@@ -46,11 +47,17 @@ function openTitle() {
   const last = lastHero(), any = listHeroes().length > 0;
   $('tContinue').style.display = last ? '' : 'none';
   if (last) $('tContinueWho').textContent = `${last.name} · Level ${last.lvl}`;
-  $('tLoad').style.display = any ? '' : 'none';
+  $('tLoad').style.display = any ? '' : 'none'; if ($('tQuick')) $('tQuick').style.display = any ? '' : 'none';
   show('title');
 }
 
 // ---------- create ----------
+// DEMO + OPENING: a new hero wakes on the beach (js/opening/), the way through the class cards stays for somebody who has seen it
+const beach = NEW.demo && NEW.opening;
+function newOne() {
+  if (!beach || listHeroes().length >= MAX_HEROES) return openCreate();   // full: openCreate says so
+  leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '' })));
+}
 function openCreate() {
   if (listHeroes().length >= MAX_HEROES) { openSelect(); hooks.toast(`You can have up to ${MAX_HEROES} heroes. Delete one to make room.`); return; }
   for (const id in CLASS_LINES) needModel(CLASS_LINES[id].start.model);   // the class bodies start loading while the player reads the cards
@@ -187,7 +194,8 @@ export function initMenus(h) {
     if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('ribbon');
   }, true);
   click('tContinue', () => { const last = lastHero(); if (last) play(last); });
-  click('tNew', openCreate);
+  click('tNew', newOne);
+  if (beach) { const b = document.createElement('button'); b.type = 'button'; b.id = 'tQuick'; b.className = 'alt'; b.textContent = 'New Hero, skip the beach'; $('tNew').after(b); b.addEventListener('click', openCreate); }
   click('tLoad', openSelect);
   click('tSettings', () => openSettings('title'));
   click('tEdit', () => hooks.openEditor(true));   // from the title: open the New level window
@@ -197,7 +205,7 @@ export function initMenus(h) {
   click('cGo', createHero);
   $('cName').addEventListener('keydown', e => { if (e.key === 'Enter') createHero(); e.stopPropagation(); });
   click('sBack', openTitle);
-  click('sNew', openCreate);
+  click('sNew', newOne);
   click('sExport', exportSaves);
   click('sImport', () => $('sFile').click());
   $('sFile').addEventListener('change', async e => {

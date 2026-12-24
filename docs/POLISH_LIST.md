@@ -87,3 +87,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 ## The looks pass (two blind judges, Dec 24, branch looks-pass: 7.0 and 6.6)
 - **Fights:** the hero is small, enemies pile up on one spot, hit effects are weak in a still.
+
+- **Ground up close:** live (`closeGround`), by the owner's word, blind 7.4 against 4.5 for the old one. What is left: docs/handover/ground.md.
+## The opening on the beach (blind, Dec 24: 5.5, branch island/batch2)
+Minnow's own model. A fire that holds up close. The first Cleave needs a bigger arc. More in docs/handover/opening.md.

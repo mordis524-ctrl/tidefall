@@ -1,0 +1,9 @@
+# Window 4: Applebell, Bellwake and the way through
+Read docs/handover/side-H.md, docs/design/first-hour.md, docs/design/demo-stories.md and docs/POLISH_LIST.md ("The looks pass"). Start: `?demo`.
+1. **Play it through first:** `tools/demo/thread.mjs` with all five classes, `tools/demo/valebot.mjs` careful and clumsy. Every dead end, stuck quest, wrong star, error, 404 (`assets/audio/voices/bellwake/lines.json` is one), text on top of text. Fix those before any look. Reload and Continue in the middle of every step: nothing may be lost.
+2. **Is it always clear where to go next?** One star, one line, one mark on the map at every step, from the first second in Applebell to the closing page. A player who never reads must still get to the Captain. All three place cards, only one, and none.
+3. **The five weakest pictures, in this order:** the Bosun's party in the big fight (4: enemies pile up on one spot, the hero is small, the campfire is crude flat shapes), Petal Landing (5.5, the first sight of the Vale), the wedding (5.5), Lookout Hill (5.5 to 6: washed out view, a thin dark line across the valley), candlesticks (5).
+4. **Talks:** half the picture is empty grass and people are cut off at the edge; big pink petals fly too close to the camera. Better framing for every talk.
+5. **Fights in the Vale:** they build up, never unfair at level 1 and 2, no camp that kills a clumsy player five times in a row. The party up to 33 enemies stays, he liked about 40.
+6. **The closing page** is the last thing a friend sees: hero, time, hardest hit, finds, how much is hidden. Check every class, a short and a long name, a small window.
+Leave js/demo/keep.js, js/demo/coop.js and js/demo/index.js alone (index.js is the lead's: small tagged lines only). Leave Bellwake's ground to the other chat.

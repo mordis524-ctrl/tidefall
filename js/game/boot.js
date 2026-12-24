@@ -42,7 +42,7 @@ else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAM
       if(bossScene.on&&PARAMS.get('viewer')!=='0'&&(PARAMS.has('viewer')||!navigator.webdriver))import('../boss/viewer.js').then(m=>m.openViewer(G,BOSS_KITS[type].name)).catch(err=>console.error(err));}   // SCENE VIEWER: play, stop and slide through his scenes. Off for the automatic checks, which play on their own
     else toast('No boss test panel for '+type+' yet (only the Ice Giant has one)');}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
-else {const arriving=arrivingHero(PARAMS,ZONE.id)||(wantsTester?tester({listHeroes,newHero,saveHero}):null)/* LAND: ?zone=redmoon&tester */;if(arriving){playSaved(arriving);}else{dropTitle();toTitle();}}
+else {const arriving=arrivingHero(PARAMS,ZONE.id)||(wantsTester?tester({listHeroes,newHero,saveHero}):null)/* LAND: ?zone=redmoon&tester */;if(arriving){playSaved(arriving);G.opening?.home();/* OPENING */}else if(G.opening?.wants()){dropTitle();G.opening.begin();}else{dropTitle();toTitle();}}
 // SCALING: say when this visit doesn't play on Normal
 if(G.hero&&!IS_TOWN&&!EDIT&&TIER()!=='normal'){const T=tierOf(TIER());setTimeout(()=>toast(T.name+(T.xp>1?' difficulty: enemies are tougher, +'+Math.round((T.xp-1)*100)+'% XP and gold':' difficulty. '+T.blurb)),2800);}
 }

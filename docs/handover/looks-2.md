@@ -4,7 +4,7 @@ The owner's go: Dec 24, 7:50 am: five fixes for the demo, the ones that score be
 | What | Switch | Where |
 |---|---|---|
 | The new Warrior is on for everybody | `newWarrior` | js/data/newLooks.js |
-| Ground stays sharp up close: blades, grit, pebbles over the painted pictures (Bellwake, Lookout Hill, the finds) | `fineGround` | js/graphics/fineGround.js, numbers js/data/fineGround.js |
+| Ground stays sharp up close: the finds, the first camp, the Bosun's yard. **For the Vale and Lookout Hill the ground chat's `closeGround` won (live 8:12 am by the owner's word); this pass had built the same idea at the same time and took its own out there** | `fineGround` | js/graphics/fineGround.js, numbers js/data/fineGround.js |
 | Shadows without crossed stripes, on High and Low, in every painted zone | `softShade` | js/graphics/softShade.js (changes three.js's own shadow text before anything is built) |
 | Demo talks: closer, the camera swings around what stands in front of a face, nobody stops under a paper lantern, less mist on the hill | `closeTalks` | js/demo/talkView.js; `view`, `sight`, `low` in js/quests/world.js |
 | Lookout Hill: less haze, the dark line across the valley gone, moss and flowers instead of bare rock, the sea runs on to the horizon | (demo) | js/demo/places/farVale.js, high.js |
@@ -16,6 +16,7 @@ The owner's go: Dec 24, 7:50 am: five fixes for the demo, the ones that score be
 - To see the old look: `&old=fineGround,softShade,closeTalks,spreadOut,bigHits,newWarrior`.
 
 ## Scores
+The pictures were taken with this pass's own ground in the Vale, before `closeGround` was merged in.
 One blind judge, old and new shuffled, 8 scenes: the new one better in 7, average 6.1 -> 7.1. First camp 5.5 -> 7.5, talk on the hill 5.5 -> 7.5, talk in town 4.5 -> 7, lookout 7.5 -> 8, landing 6.5 -> 7, road 6 -> 6.5, fight 6.5 -> 7. The party 6.5 -> 6, only because the test jumped there before the ground had loaded (an empty corner); the judge gave 7 without it. **8 on average is not reached.** The new Warrior is in all the new pictures and helps the score.
 
 ## Checked

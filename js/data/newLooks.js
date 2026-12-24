@@ -54,9 +54,10 @@ export const NEW = {
   softPetals: true,     // on by the owner's word (Dec 24, after old and new side by side). Bellwake's trees and bushes: whole flowers turned to the eye, calm colors, lit top and dark belly (js/bellwake/bloom.js, numbers in js/data/petalLooks.js)
   fineInk: true,        // the ink line on weapons is never thicker than the hero's own, however close the camera is (js/weapons.js)
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
-  fineGround: true,     // Bellwake and Lookout Hill: blades, grit and pebbles in the painted ground, sharp when the camera comes close (js/graphics/fineGround.js, numbers in js/data/fineGround.js)
+  fineGround: true,     // the grounds of the demo's finds, the first camp and the Bosun's yard: blades, grit and pebbles, sharp up close (js/graphics/fineGround.js, numbers in js/data/fineGround.js). The Vale itself: closeGround
   softShade: true,      // shadows on High and Low with one smooth edge instead of fine stripes (js/graphics/softShade.js)
   closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
+  closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
   spreadOut: true,      // enemies who can't get past each other walk around you instead of piling up on one spot, Bellwake only (js/game/spread.js, numbers in js/data/spread.js)
@@ -79,6 +80,7 @@ export const NEW = {
   lightFoes: false,      // SPEED: enemies are drawn with a third to a half of their triangles from the game's camera (js/game/foeBodies.js)
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
   autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
+  opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
   abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)
 };
 {
@@ -88,7 +90,8 @@ export const NEW = {
   if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (P.get('bossTest') === 'unfinished') NEW.bossDoor = NEW.glassTide = true;   // THE UNFINISHED: his entrance, his death and his health bar
-  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = true;   // DEMO
+  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = NEW.opening = true;   // DEMO: New Hero wakes on the beach. ?demo&old=opening = the class cards, as before
+  if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }
