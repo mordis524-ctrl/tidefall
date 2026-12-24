@@ -11,7 +11,7 @@ const touch = (m, W) => W.minions().some(o => W.inside(m, o.x, o.z, .2));
 const BB = BLOOM_MOVES.blowball;
 const blowball = {
   breaks: ['wind', 'bump'],
-  birth(f) { f.next = rnd(.3, 2.2); f.side = Math.random() * 6.28; },
+  birth(f) { f.next = rnd(.1, 1.3); f.side = Math.random() * 6.28; },
   think(f, p, dt, T, d, W) {
     f.next -= dt; const B = BB.breath;
     if (f.state === 'walk') {
@@ -51,6 +51,7 @@ const blowball = {
 const TL = BLOOM_MOVES.twolip;
 const twolip = {
   breaks: ['wind'],
+  birth(f) { f.cd = rnd(0, .6); },
   think(f, p, dt, T, d, W) {
     const N = TL.snap;
     if (f.state === 'walk') {
@@ -87,7 +88,7 @@ const twolip = {
 const LK = BLOOM_MOVES.looseKite;
 const looseKite = {
   breaks: ['wind'],
-  birth(f) { f.way = Math.random() < .5 ? 1 : -1; f.cd = rnd(.8, 2.2); },
+  birth(f) { f.way = Math.random() < .5 ? 1 : -1; f.cd = rnd(.4, 1.4); },
   think(f, p, dt, T, d, W) {
     const D = LK.dive;
     if (f.state === 'walk') {
@@ -126,7 +127,7 @@ const ready = (f, a, M, W) => { f.long = a.w || M.wind; f.face = a.face; f.m = W
 const land = (f, a, M, W) => { f.long = .28; if (f.hit) W.strike(f, f.hit, M.hurt * mul(f)); snd('hayFist'); W.shake(.16); W.shocks.add(a.x, a.z, .3, HM.one.r * 1.15 * f.big, .32, hot(f) ? '#ffb04a' : '#ffe9b0', .7); W.bits.spray('leaf', a.x, .3, a.z, 7, CHAFF, { speed: 3.4, up: 3.2, size: .15, life: .8, pull: 6 }); if (hot(f)) W.bits.spray('wisp', a.x, .4, a.z, 8, EMBERS, { speed: 3.4, up: 3.4, size: .13, life: .6, pull: 2 }); };
 const haymaker = {
   breaks: ['one', 'two', 'wind'], fire: true,
-  birth(f) { f.lit = 0; f.face ??= 0; },
+  birth(f) { f.lit = 0; f.cd = .2; f.face ??= 0; },
   calm(f) { f.lit = 0; },
   think(f, p, dt, T, d, W) {
     const e = f.e, H = HM.hay; if (hot(f) && (f.burn = (f.burn ?? HM.fire.tick) - dt) < 0) { f.burn += HM.fire.tick; W.I.damageEnemy(e, Math.max(1, Math.round(e.max * HM.fire.share)), null, 0, 0, true, null, 'none', 'burn'); if (e.dead) return false; }
