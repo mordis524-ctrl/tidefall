@@ -28,10 +28,10 @@ GRIP0 = V(.414, -.012, .050)       # where the handle runs through the closed fi
 
 # ---------- how he is made wide ----------
 along = lambda a, b, r, l: (lambda u: r * np.eye(3) + (l - r) * np.outer(u, u))(nrm(J0[b] - J0[a]))     # r = how thick, l = how long
-BULK = dict(hips=np.diag([1.44, 1.0, 1.36]), spine=np.diag([1.58, 1.0, 1.46]), chest=np.diag([1.48, 1.05, 1.38]), head=np.eye(3) * 1.24, sh=np.eye(3) * 1.34,
-            arm=along('arm', 'fore', 1.60, 1.02), fore=along('fore', 'hand', 1.48, .98), hand=np.eye(3) * 1.46, leg=along('leg', 'shin', 1.56, .90), shin=along('shin', 'foot', 1.42, .88), foot=np.diag([1.42, 1.12, 1.16]))
+BULK = dict(hips=np.diag([1.62, 1.0, 1.50]), spine=np.diag([1.78, 1.0, 1.60]), chest=np.diag([1.68, 1.05, 1.50]), head=np.eye(3) * 1.24, sh=np.eye(3) * 1.50,
+            arm=along('arm', 'fore', 1.90, 1.02), fore=along('fore', 'hand', 1.78, .98), hand=np.eye(3) * 1.56, leg=along('leg', 'shin', 1.92, .90), shin=along('shin', 'foot', 1.82, .88), foot=np.diag([1.74, 1.16, 1.32]))
 BULK.update(bellL=BULK['head'], bellR=BULK['head'], doorL=BULK['chest'], doorR=BULK['chest'], fA=BULK['hand'], fB=BULK['hand'], th=BULK['hand'], toe=BULK['foot'])
-SPREAD = dict(sh=V(.022, .0, 0), arm=V(.030, -.004, 0), leg=V(.012, 0, 0))                              # and shoulders and hips a little further out
+SPREAD = dict(sh=V(.022, .0, 0), arm=V(.034, -.004, 0), leg=V(.020, 0, 0))                              # and shoulders and hips a little further out
 def grow():
     G = {}
     for n in PARENT: p = PARENT[n]; G[n] = J0[n].copy() if p is None else G[p] + BULK[p] @ (J0[n] - J0[p])
