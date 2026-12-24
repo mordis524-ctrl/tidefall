@@ -11,10 +11,11 @@ await p.goto('http://localhost:8791/' + q);
 await p.waitForFunction(() => { const l = document.getElementById('load'); return !l || l.style.opacity === '0'; }, null, { timeout: 240000, polling: 500 });
 await p.evaluate(async () => { window.S = await import(location.origin + '/js/game/index.js'); const c = await import(location.origin + '/js/core.js'); c.renderer.setPixelRatio(.4); S.st.maxHp > 0 && (S.st.invuln = 9999); });
 await p.waitForTimeout(1500);
+if (process.env.SETUP) await p.evaluate(process.env.SETUP);   // e.g. learn an Awakening first
 const read = () => p.evaluate(() => { const t = document.querySelector('.abTip'); if (!t || t.hidden) return null; const r = t.getBoundingClientRect(), a = [...document.querySelectorAll('#abil .ab,#abil small')].map(x => x.getBoundingClientRect().top); return { text: t.innerText.replace(/\s*\n+\s*/g, ' | '), box: [r.left, r.top, r.right, r.bottom].map(Math.round), above: r.bottom < Math.min(...a), inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0, font: getComputedStyle(t.querySelector('p')).fontSize }; });
 const mid = async s => { const r = await p.locator('#a' + s).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
 if (!touch) {
-  for (const s of slots.split(',')) { const [x, y] = await mid(s); await p.mouse.move(x, y); await p.waitForTimeout(700); console.log(name, s, JSON.stringify(await read())); if (s !== 'P' || slots.length < 6) await p.screenshot({ path: `${out}/${name}_${s}.png` }); }
+  for (const s of slots.split(',')) { const [x, y] = await mid(s); await p.mouse.move(x, y); await p.waitForFunction(() => { const t = document.querySelector('.abTip'); return t && !t.hidden; }, null, { timeout: 8000, polling: 100 }).catch(() => 0); await p.waitForTimeout(400); console.log(name, s, JSON.stringify(await read())); if (s !== 'P' || slots.length < 6) await p.screenshot({ path: `${out}/${name}_${s}.png` }); }
   const [x, y] = await mid('Q'); await p.mouse.move(x, y); await p.waitForTimeout(400);
   await p.evaluate(() => { S.st.cd.Q = 0; }); await p.mouse.click(x, y); await p.waitForTimeout(300); console.log('click casts:', await p.evaluate(() => S.st.cd.Q > 0), 'still open:', !!(await read()));
   await p.mouse.move(+w / 2, +h / 3); await p.waitForTimeout(300); console.log('gone after leaving:', !(await read()));

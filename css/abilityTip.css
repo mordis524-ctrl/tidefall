@@ -1,7 +1,7 @@
 /* ABILITY TIP: the bubble over the ability bar (js/hud/abilityTip.js, switch abilityTips). The same glass, rim and letters as .srTip in css/statusRow.css.
    --su = one design unit, the layout is 1920 x 1080; it follows the interface size (--fs). */
 .abTip{--su:calc(min(calc(100vw/1920),calc(100vh/1080))*var(--fs,1));--ink:#07122e;--rim:max(2px,calc(3*var(--su)));position:fixed;z-index:15;pointer-events:none;box-sizing:border-box;width:max-content;
- max-width:min(calc(100vw - 16px),max(340px,calc(600*var(--su))));padding:max(10px,calc(16*var(--su))) max(14px,calc(24*var(--su)));border-radius:max(12px,calc(20*var(--su)));color:#f4fffd;text-align:left;font-family:Nunito,sans-serif;
+ max-width:min(calc(100vw - 16px),max(390px,calc(620*var(--su))));padding:max(10px,calc(16*var(--su))) max(14px,calc(24*var(--su)));border-radius:max(12px,calc(20*var(--su)));color:#f4fffd;text-align:left;font-family:Nunito,sans-serif;
  background:linear-gradient(160deg,#1c6b7ef5,#0d2a4ffa 55%,#0a1d3dfc);border:var(--rim) solid #a8fff2;box-shadow:0 0 0 var(--rim) var(--ink)}
 .abTip[hidden]{display:none}
 .abTip::after{content:'';position:absolute;left:clamp(18px,var(--at,50%),calc(100% - 18px));top:100%;width:13px;height:13px;transform:translate(calc(-50% - var(--rim)),calc(-50% + var(--rim)/2)) rotate(45deg);background:#0a1d3d;

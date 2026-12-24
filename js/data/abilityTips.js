@@ -29,10 +29,10 @@ export const ABILITY_TIPS = {
   guardianBond: 'Heals you, gives you a shield, and pushes away everything near you.',
   wildheartBloom: 'A giant flower opens around you. It hits and slows your enemies, heals you and gives you a shield.',
 
-  raiseSkeleton: 'Raises skeletons that fight for you. If you have the most you can, one is replaced and the rest are healed.',
+  raiseSkeleton: 'Raises skeletons that fight for you. At the limit, the oldest is swapped for a new one and the rest heal.',
   boneRush: 'All your skeletons rush the enemy you point at. They are faster and hit harder for {durationSeconds} seconds.',
   boneArmor: 'Puts a shield of bone around you and your skeletons.',
-  armyOfTheDead: '{count} dead burst out of the ground, hit what stands there, and fight for you for {durationSeconds} seconds.',
+  armyOfTheDead: '{count} skeletons burst out of the ground, hit what stands there, and fight for you for {durationSeconds} seconds.',
 
   dodge: 'A quick roll. Most attacks can\'t hurt you while you roll.',
   potion: 'Drink it to get health back.',
@@ -41,7 +41,7 @@ export const ABILITY_TIPS = {
 // the small words around the numbers
 export const TIP_WORDS = {
   potion: 'Health Potion',
-  damage: 'Damage', perHit: 'Damage per hit', splash: 'To the ones around it', rising: 'Bursting out',
+  damage: 'Damage', perHit: 'Damage per hit', splash: 'To the ones around it', rising: 'When they rise',
   about: n => 'about ' + n, hits: (n, most) => `about ${n}, up to ${most} hits`,
   times: (n, k) => `about ${n}, ${k === 2 ? 'twice' : k + ' times'}`,
   heal: 'Heals you', shield: 'Shield', forSeconds: (n, s) => `${n} for ${s} seconds`,
