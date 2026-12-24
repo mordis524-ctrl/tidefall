@@ -14,11 +14,11 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 export function createClosing(env){
   const {G,st,stage,sfx,travel,saveNow}=env;let page=null,calm=0;
   const busy=()=>!!document.querySelector('dialog[open],#inv.open')||document.getElementById('hatch')?.classList.contains('on');
-  function open(h=G.hero){
+  function open(h=G.hero,two={}){   // two = with a friend (js/demo/coop.js): { guest: 28 or 29, home() }
     if(page)return;const d=book(h),t=tally(h);G.paused=true;G.running=false;G.moving=G.held=false;env.heroSnapshot?.();
     page=el('section');page.id='demoEnd';page.setAttribute('role','dialog');page.setAttribute('aria-label','The end of the demo');
     const hero=el('div','deHero'),side=el('div','deSide'),card=el('div','deCard');
-    card.append(el('small','','Guest 28'),el('b','',h.name),el('span','',formOf(h).title+', level '+h.lvl));
+    card.append(el('small','','Guest '+(two.guest||28)),el('b','',h.name),el('span','',formOf(h).title+', level '+h.lvl));
     side.append(el('p','deTop','The Drowned Keep is quiet'),el('h2','','There’s a chair for you now'));
     const rows=el('dl','deRows'),row=(pic,name,value,more)=>{const r=el('div');const i=el('i');i.innerHTML=icon(pic);r.append(i,el('dt','',name),el('dd','',value));if(more)r.append(el('small','',more));rows.append(r);};
     row('hourglass','Your time',minutes(t.time));row('sword','Your hardest hit',t.hit.toLocaleString('en-US'));
@@ -30,7 +30,7 @@ export function createClosing(env){
     const end=el('p','deEnd','To be continued'),btns=el('div','deBtns'),home=el('button','main','Go home for supper'),on=el('button','','Keep exploring');home.type=on.type='button';btns.append(home,on);
     side.append(rows,lamps,end,btns);page.append(hero,card,side);document.body.append(page);document.body.classList.add('demoEnded');
     stage.show({dom:hero,frame:hero,isolate:true,facing:.12});sfx('victory');requestAnimationFrame(()=>page?.classList.add('on'));
-    home.onclick=()=>{close();if(env.ZONE.id!=='applebellGreen')travel.go('applebellGreen');};on.onclick=()=>close();home.focus({preventScroll:true});
+    home.onclick=()=>{close();if(two.home)two.home();else if(env.ZONE.id!=='applebellGreen')travel.go('applebellGreen');};on.onclick=()=>close();home.focus({preventScroll:true});
     page.addEventListener('pointerdown',e=>e.stopPropagation());d.closed=1;saveNow();
   }
   function close(){if(!page)return;const p=page;page=null;p.classList.remove('on');document.body.classList.remove('demoEnded');stage.hide();setTimeout(()=>p.remove(),350);G.paused=false;G.running=!!G.hero&&!st.dead;sfx('ribbon');}

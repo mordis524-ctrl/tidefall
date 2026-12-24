@@ -1,10 +1,16 @@
 // CO-OP TEST: every number, color and line of text for two players (rules in js/coop/ and js/game/coop*.js).
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
-  build: 18,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass
+  build: 20,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo
   zone: 'drownedKeep',
   cls: 'warrior', level: 1, potions: 3,
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart
+
+  // ---------- DEMO (?demo&coop): real heroes, any class, everything is kept (js/demo/coop.js, js/coop/heroPick.js) ----------
+  // Different levels: both fight with the higher level's health and damage, and so do the enemies. Abilities, XP and loot stay each hero's own.
+  demo: { potions: 3,        // the fewest potions a hero starts the Keep with
+    page: 8,                 // seconds one waits for the other's cards before the closing page comes anyway
+    again: 14 },             // seconds one waits for the other's pages before the Keep starts over anyway
 
   // ---------- test heroes with every upgrade (?coop&strong), to look at each other's effects ----------
   // awakenings: 0 = the first of the two, 1 = the second (js/data/skillTree.js)

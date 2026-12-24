@@ -10,6 +10,7 @@ import { gearStats } from '../equip.js';
 import { fitSockets } from '../stones/stoneRules.js';
 import { stoneTestKit } from '../stones/testKit.js';
 import { heroBase } from '../heroStats.js';
+import { coop } from '../coop/state.js';   // CO-OP
 import { G, GRIP, PARAMS, enemies, heroModel, marks, player, renderInv, st, stones, treeCombat } from './index.js';
 
 // ================= items (one definition each, data-driven) =================
@@ -29,7 +30,7 @@ export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapo
 // BALANCE: the hero's own stats come from class + level + form (js/data/classStats.js via js/heroStats.js), worked out
 // fresh every time (old saves' stored dmg/maxHp are replaced). Gear, Tidestones and souls go on top (st.gb).
 // Extra fields: st.base (class part), st.critMul, st.as (class + weapon attack speed), st.dr (class armor), st.healBonus, st.petMul.
-export function recalcStats(){const b=heroBase(G.hero),g=gearStats(G.hero,st.eq),r3=v=>Math.round(v*1000)/1000;st.base=b;
+export function recalcStats(){const b=heroBase(coop.lift>G.hero?.lvl?{...G.hero,lvl:coop.lift}:G.hero)/* CO-OP: the lower one fights with the higher one's strength (js/data/coop.js demo) */,g=gearStats(G.hero,st.eq),r3=v=>Math.round(v*1000)/1000;st.base=b;
   st.dmg=b.dmg;st.maxHp=b.maxHp;st.gb={dmg:0,hp:0,crit:0,ms:0,regen:0};   // BALANCE: soul % stats read the hero's base from st
   addSoulStats(g,st);   // SOULS: altar stats ride along with gear stats (st.gb keeps track)
   st.dmg=b.dmg+g.dmg;st.maxHp=b.maxHp+g.hp;st.crit=r3(b.crit+g.crit);st.ms=r3(b.ms+g.ms);st.regen=Math.round((b.regen+g.regen)*10)/10;st.gb=g;
