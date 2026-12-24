@@ -68,3 +68,9 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 ## The Lighthouse Crab (blind judge, second try, Dec 24: 7.8)
 - The Barrel Roll is the weakest: a jumble of parts, the tower sticks out of its lane. Wish: one tight ball with the tower inside the lane, a heavy wave of sand in front, a deep furrow behind.
 - The shell that glows gold doesn't say whether it is danger, cover or a reward. Phase 2 and 3 look nearly the same. The mound at the start is a smooth lump, the falling rocks are gray blobs.
+
+## The Hush (blind judge, second try, Dec 24: 7.2)
+- Falling Feathers: about seven circles overlap, no clear safe gap. Silence: old cracks, new lanes and frost pile up. The frozen hero gets lost in white. Footsteps: the prints are small, the ring has a hard straight seam.
+- On her dashes she ends at the bottom edge of the picture, partly cut off. Her body can cover the hero in the big blows.
+- Death: the mask halves look like gray paper, her face turns into a flat black oval for a moment.
+- Too easy for the Summoner (1.2 tries); the Rogue wins in 105 s, 2 to 3 minutes is the goal.
