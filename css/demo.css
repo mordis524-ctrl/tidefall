@@ -45,3 +45,7 @@ body.demoEnded :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#q
 #demoNight{position:fixed;inset:0;display:none;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 62% 45%,#1b2a6acc,#070b2cf5 78%)}
 /* the class cards of the demo: who they are, not ten numbers a new player can't read yet */
 body.demo #cClass .cl small{display:none}
+/* guilds belong to a later land */
+body.demo #qBook .qTabs button[data-page=guilds]{display:none}
+/* "Level 2" and "Level 3" side by side at the smaller interface sizes */
+body.demo .abLock b{letter-spacing:-.02em;font-size:max(11px,calc(20*var(--lu,1px)))!important}
