@@ -70,12 +70,12 @@ export const BOSS_BARS = {
   // left sits her mask: it breaks open with her
   hush: {
     id: 'hush', name: 'Black Ice',
-    colors: { ink: '#050412', black: ['#4a58b4', '#262a70', '#12103a', '#080618'], frost: '#eaf8ff', hollow: '#0d0e30', ice: ['#f6fdff', '#a8e0ff', '#4f97ee', '#2a55c0'], facet: ['rgba(255,255,255,.24)', 'rgba(210,240,255,.12)', 'rgba(20,50,150,.18)', 'rgba(120,190,255,.14)'], crack: '#17206e', lost: '#cfeaff', light: '#b8f4ff', mask: ['#ffffff', '#cfe0fa', '#7f93d8'] },
+    colors: { ink: '#050412', black: ['#4a58b4', '#262a70', '#12103a', '#080618'], frost: '#eaf8ff', hollow: '#0d0e30', ice: ['#ffffff', '#8ad6ff', '#2c7cf0', '#143896'], facet: ['rgba(255,255,255,.24)', 'rgba(210,240,255,.12)', 'rgba(20,50,150,.18)', 'rgba(120,190,255,.14)'], crack: '#17206e', lost: '#cfeaff', light: '#b8f4ff', mask: ['#ffffff', '#cfe0fa', '#7f93d8'] },
     draw(g, b) {
       const { T, C } = b, H = T.half, cy = T.mid(T.x), M = b.mem, ramp = (y0, y1, c, at) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(at ? at[i] : i / (c.length - 1), v)); return q; }, poly = l => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); };
       if (!M.facets) { let a = 5; const R = () => (a = (a * 16807) % 2147483647) / 2147483647; M.facets = []; for (let x = T.x0 - 10; x < T.x1 + 10;) { const w = 16 + R() * 34; M.facets.push([x, w, R() * 26 - 13, R() * 26 - 13, Math.floor(R() * 4)]); x += w; } M.rim = Array.from({ length: 74 }, (_, i) => [i / 73, 3 + R() * 8, 2.5 + R() * 3, R() < .5 ? -1 : 1]); M.cracks = Array.from({ length: 34 }, () => { const x = R(), n = 3 + Math.floor(R() * 3), l = [[0, -14 + R() * 6]]; for (let i = 1; i <= n; i++) l.push([l[i - 1][0] + (R() - .5) * 20, -12 + 25 * i / n]); return [x, l, R()]; }); M.chips = Array.from({ length: 9 }, () => [R(), R(), R(), R()]); }
       // the bed: rough black ice with needles of frost on it
-      path(g, T); g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 18; g.stroke(); g.strokeStyle = ramp(cy - H - 8, cy + H + 8, C.black); g.lineWidth = 13; g.stroke();
+      path(g, T); g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 23; g.stroke(); g.strokeStyle = '#58b4f4'; g.lineWidth = 18.5; g.stroke(); g.strokeStyle = ramp(cy - H - 10, cy + H + 10, C.black); g.lineWidth = 16; g.stroke();
       for (const [u, h, w, s] of M.rim) { const x = T.at(u), y = T.mid(x) + s * (H + 5); poly([[x - w, y], [x + w * .4, y + s * h], [x + w, y]]); g.fillStyle = C.ink; g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke(); g.fillStyle = s < 0 ? C.black[0] : C.black[1]; g.fill(); }
       path(g, T); g.fillStyle = C.hollow; g.fill(); g.strokeStyle = C.frost; g.globalAlpha = .75; g.lineWidth = 1.6; path(g, T, 0, 1, -.4); g.stroke(); g.globalAlpha = 1;
       // the slab, to a broken edge where his health ends

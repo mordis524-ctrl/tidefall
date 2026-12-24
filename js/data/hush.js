@@ -30,9 +30,9 @@ export const HUSH_KIT = {
     third: { windup: .75, damage: 96, radiusM: 2.5, ahead: 4.8, near: 3.7, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
   // farQ = a Clean Cut at somebody who keeps away: she comes back through
   strings: [
-    { farQ: [['Q']], hears: [['melee', 'melee3']], melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
-    { farQ: [['Q', 'Q'], ['Q', 'melee']], hears: [['melee', 'melee3'], ['melee', 'Q']], melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [['Q'], ['Q', 'melee3']], W: [[], ['melee']] },
-    { farQ: [['Q', 'Q']], hears: [['melee', 'melee3', 'Q'], ['melee', 'Q']], melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
+    { farQ: [['Q', 'Q']], hears: [['melee', 'melee3']], melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
+    { farQ: [['Q', 'Q'], ['Q', 'Q', 'melee']], hears: [['melee', 'melee3'], ['melee', 'Q']], melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [['Q'], ['Q', 'melee3']], W: [[], ['melee']] },
+    { farQ: [['Q', 'Q', 'Q'], ['Q', 'Q']], hears: [['melee', 'melee3', 'Q'], ['melee', 'Q']], melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
   ],
   // Q: she draws the blade back, and then she is on the other side of you and the cut is through the whole room
   Q: { name: 'Clean Cut', cooldown: 4.6, range: 13, windup: 1.55, again: 1, lengthM: 27, widthM: 3.6, damage: 110, past: 3.1, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 2, seconds: 5, slow: .32 },
@@ -48,9 +48,9 @@ export const HUSH_KIT = {
   R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 23, blows: [3, 4.5, 6], warn: 1.5, widthM: 5.4, lengthM: 34, damage: 112, loom: 5, crossFromPhase: 2, tick: .72, quiet: .75, tiredSeconds: 3.2,
     look: { warn: 'hushTelegraph', cut: 'hushGreat', mood: 'arenaTint' } },
   // she hears whoever hurts her from far away: when that has cost her this share of her health, she is gone and stands beside them, blade drawn
-  hears: { fromM: 6, share: [.028, .025, .02], again: 3, vanish: .4, near: 2.7, windup: .7 },
+  hears: { fromM: 6, share: [.02, .018, .015], again: 2.4, vanish: .4, near: 2.7, windup: .7 },
   // her feathers turn aside a part of what comes from farther away than this (each hero's own distance)
-  train: { fromM: 5, takes: .56 },
+  train: { fromM: 4.6, takes: .56 },
   // light = the pale light that stands behind her, so that black ice never drowns in the picture (strength per phase, size in metres)
   back: { light: [.46, .56, .72], sizeM: [4.4, 4.8, 5.6] },
   freeHits: { damageTaken: 1.5, look: 'hushOpen' },

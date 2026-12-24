@@ -91,7 +91,7 @@ function reap(ctx) {
 
 // ---------- where something lands ----------
 function iceFall(ctx) {
-  const { group, s } = ctx, rr = s.radius * 1.3;
+  const { group, s } = ctx, rr = s.radius * 1.08;
   const star = shader(group, flatPlane(rr), s, `vec2 p=P.xz/rad; float r=length(p), g=atan(p.x,p.y)*(cnt/6.2832)+(.10*floor(4.*n(p*3.))+.10*(n(p*13.)-.5))*smoothstep(.1,.4,r), id=floor(g), f=fract(g)-.5, far=.48+.45*h(vec2(id,5.)), open=min(1.,k*10.), w=.34*(1.-r/(far*open+.001)); float away=abs(f)*r*(6.2832/cnt), ck=smoothstep(w*.34,w*.14,away)*step(0.,w), glow=smoothstep(w*.15,w*.02,away)*step(0.,w), pit=smoothstep(.20,.10,r+.08*(n(p*14.)-.5));
     float brush=n(vec2(g*2.6,r*3.)), hair=n(vec2(g*9.,r*5.)), fr=smoothstep(.98,.35,r+.40*(brush-.5))*(.45+.55*hair); c=mix(body*1.7,lit,.25+.6*hair); c=mix(c,foam,smoothstep(.55,.78,brush)*.7); a=fr*.66*open*(1.-smoothstep(.45,.95,k)); float ink=max(ck,pit); c=mix(c,deep*.5,ink); a=max(a,ink*.95); c=mix(c,mix(lit,foam,.5),glow*(1.-smoothstep(.35,.9,k)));
     float e=1.-pow(1.-min(1.,k*2.1),2.4), wave=smoothstep(.10*(1.-k)+.02,.0,abs(r-e*.96+.05*(brush-.5)))*(1.-smoothstep(.3,.5,k))*(.5+.5*hair); c=mix(c,foam,wave); a=max(a,wave); a*=1.-smoothstep(.78,1.,k);`, { order: 3, more: { rad: { value: rr }, cnt: { value: s.count } } }); star.position.y = .11;
