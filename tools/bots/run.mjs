@@ -47,7 +47,7 @@ const clock = () => { const raf = requestAnimationFrame.bind(window), pn = perfo
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'], executablePath: process.env.BOT_CHROME || undefined }), results = [];
 const open = async (zone, seed) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.on('pageerror', e => console.error('PAGE ERROR', zone, e.message)); await page.addInitScript(clock);
-  await page.goto(`${base}/index.html?play&zone=${zone}&seed=${seed}${arg('new') ? '&new=' + arg('new') : ''}${arg('old') ? '&old=' + arg('old') : ''}`); await page.waitForFunction(() => globalThis.tfRun && !document.getElementById('load'), null, { timeout: 240000 });
+  await page.goto(`${base}/index.html?play&zone=${zone}&seed=${seed}${arg('new') ? '&new=' + arg('new') : ''}${arg('old') ? '&old=' + arg('old') : ''}${arg('q', '')}`); await page.waitForFunction(() => globalThis.tfRun && !document.getElementById('load'), null, { timeout: 240000 });
   await page.evaluate(d => { window.__dbg = d; __v.go(); return new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); }, process.argv.includes('--debug')); await new Promise(r => setTimeout(r, 300));
   return page; };
 // --part chain: one brand-new hero plays the zones in order, trying each again (keeping level, skills and gear) until it wins, up to 6 times.

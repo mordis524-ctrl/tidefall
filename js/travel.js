@@ -13,6 +13,7 @@ import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's
 import { open as landOpen } from './land/gate.js';   // LAND:
 import { boatHere, boatInLink } from './data/boat.js';   // ISLAND
 import { carryScheme } from './controls/scheme.js';   // WASD:
+import { NEW } from './data/newLooks.js';
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
 export const TOWN_ID='applebellGreen';
@@ -32,6 +33,7 @@ export function travelURL(id,heroId=null){
   if(heroId)p.set('travel',heroId);else p.set('play','');
   {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
   if(boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
+  if(NEW.demo)p.set('demo','');   // DEMO
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }
@@ -52,6 +54,7 @@ export function routeHero(h,zoneId){
   leave(destinationOf(dest)?.name);location.assign(travelURL(dest,h.id));return 'leaving';
 }
 
+const demo=()=>globalThis.tfDemo?.();   // DEMO: G.demo (js/demo/index.js)
 export function createTravel({zone,base,circles,walkable,collide,groundY,player,hero,quickHero,saveTo,pause,unpause,stop,toast}){
   const $=id=>document.getElementById(id);
   const panel=$('travelPanel'),cards=$('travelCards');
@@ -92,7 +95,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function render(portal,h){
     cards.replaceChildren();
     for(const dest of DESTINATIONS){
-      if(dest.boat/* ISLAND */||!isUnlocked(dest.id,h)||dest.id===zone.id)continue; // OPENWORLD: list only discovered routes
+      if(dest.boat/* ISLAND */||!isUnlocked(dest.id,h)||dest.id===zone.id)continue;if(NEW.demo&&demo()&&!demo().allows(dest.id))continue;   // DEMO // OPENWORLD: list only discovered routes
       const reason=status(dest,portal),button=document.createElement('button');
       button.type='button';button.className='travelCard '+dest.id;
       button.disabled=!!reason;
@@ -114,7 +117,8 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     return want!==DEFAULT_TIER&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
   }
   function go(id){
-    if(leaving||!hero()||id===zone.id||!(destinationOf(id)?.boat?boatHere(zone.id):isUnlocked(id,hero())))return false;
+    if(leaving||!hero()||id===zone.id||!(destinationOf(id)?.boat?boatHere(zone.id):isUnlocked(id,hero())))return false;   // ISLAND
+    if(NEW.demo&&demo()&&!demo().allows(id)){toast(demo().why(id));return false;}   // DEMO: doors that lead out of it say so
     // Save before starting the animation; a failed write leaves the player here.
     if(!quickHero()&&!saveTo(id)){toast('Could not save your hero. Travel cancelled.');return false;}
     leaving=true;stop();pause();panel.classList.remove('on');open=false;

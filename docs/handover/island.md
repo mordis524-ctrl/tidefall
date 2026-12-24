@@ -1,5 +1,5 @@
 # The start island, batch 1 (Dec 24, night). Branch `island/batch1`
-The owner's go: Dec 24, 0:46 am. Looks and the working boat. Everything stays on the test link until he has played it.
+The owner's go: Dec 24, 0:46 am. Looks and the working boat. He said yes to `main` at 3:13 am: it is there behind its links, he plays it next.
 
 **Start it:** `?play&zone=startIsland&island=all` (with the three buildings), `?play&zone=startIsland` (empty plots). Bellwake with the boat there: `?play&zone=bellwake&boat=1`.
 

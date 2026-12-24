@@ -1,3 +1,4 @@
+import {NEW} from '../data/newLooks.js';
 import {posts,dist,camps,den,mouth,fields,stand,firm} from '../zones/bellwake.js';
 
 // One timed event about every 4 to 6 minutes, so each one stands out. Seconds.
@@ -81,6 +82,7 @@ export function happenings(env,s,strange){
     if(s.time<next||s.active||s.won||s.cave||s.crossing||s.busy||strange?.busy||
       dist(x,z,den)<42||!calm())return;
     if(!rolled){rolled=true;if(!test&&strange?.roll()){const [a,b]=pacing.rest;next=s.time+a+Math.random()*(b-a);rolled=false;return;}}   // STRANGE: the dice, once per tick of the clock
+    if(NEW.demo&&!test){const [a,b]=pacing.rest;next=s.time+a+Math.random()*(b-a);rolled=false;return;}   // DEMO: only the rare events. No sky ray and no bell squall: there are things to find (js/demo/finds/)
     if(kind==='sunskip'){
       if(Math.hypot(x,z)>120||s.near>=0)return;
       const ray={kind,x,z,end:s.time+encounters.sunskip.time,count:0};

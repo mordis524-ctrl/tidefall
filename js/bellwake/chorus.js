@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {paint as p,dist,den} from '../zones/bellwake.js';
 import {carve} from './carve.js';
+import {NEW} from '../data/newLooks.js';
+import {demoSfx} from '../audio/demoSounds.js';
 
 // A treasure trail heard in any order. The last instrument wakes a choir over the crown.
 const stops=[
@@ -74,6 +76,7 @@ export function chorus(env,state){
       if(!body.visible)continue;
       stars.rotation.y=t*1.8;
       stars.position.y=heard.has(name)?.73:3.84+Math.sin(3*t)*.23;
+      if(NEW.demo){const on=d<2.9;if(on&&!body.userData.on)demoSfx('instrument',sites.findIndex(s=>s.body===body));body.userData.on=on;stars.scale.setScalar(1+.35*(on?Math.abs(Math.sin(t*6)):0));continue;}   // DEMO: a toy that plays its own little tune, nothing to collect
       if(d>2.9||heard.has(name)||state.won||state.crossing)continue;
       heard.add(name);
       const all=heard.size===sites.length;
@@ -82,7 +85,7 @@ export function chorus(env,state){
       if(all)env.banner('The crown sings back');
       env.reward(all?finale:reward,...at);
     }
-    choir.visible=!state.active&&!state.won&&dist(x,z,den)<48;
+    choir.visible=!NEW.demo&&!state.active&&!state.won&&dist(x,z,den)<48;
     if(choir.visible){
       choir.position.set(den[0],heard.size===sites.length?5.6:.25,den[1]);
       choir.rotation.y=t*.68;

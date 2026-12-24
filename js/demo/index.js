@@ -1,0 +1,127 @@
+// DEMO (?demo): the first hour. One golden thread through Applebell Green, Bellwake Vale and the Drowned Keep, told with the quest engine
+// (js/quests/world.js) and the one talk window. js/game/start.js makes it once per page as G.demo (null without the switch) and calls:
+//   update(dt)       every frame after the game has moved      frame(cam,dt)/restore(cam)   around the drawing (the talk moves the camera)
+//   clickAt(p,e)     a click on the world, true = it was for somebody          fall()   the hero is about to die, true = he gets up again
+//   damage(d)        a hit of the hero's (for the closing page)
+// Data: js/data/demo/ (people, thread, fights, places, finds, stories). What the Vale gets on top: js/demo/vale.js. Saved: hero.demo (book.js).
+import * as THREE from 'three';
+import {createQuests} from '../quests/world.js';
+import {createPeople} from '../land/people.js';
+import {keyLabel} from '../controls/scheme.js';
+import {isWasd} from '../controls/scheme.js';
+import {menuOpen} from '../menus.js';
+import {SCHEMES,PAGE_KEYS} from '../data/controls.js';
+import {know} from '../story/facts.js';
+import {fighting} from '../bellwake/calm.js';
+import {STALLS} from '../data/stalls.js';
+import {BOOK,bookOf} from '../data/demo/index.js';
+import {createWays} from './ways.js';
+import {HELP_CLASS} from '../data/demo/fights.js';
+import {createBrawls} from './brawl.js';
+import {book} from './book.js';
+import {CAVE_BACK,FALL,inCave} from '../data/demo/cave.js';
+import {knocker} from './props.js';
+import {createValeTalk} from './valeTalk.js';
+import {createScenery} from './scenery.js';
+import {createStoryProps,STORY_BODIES} from './storyProps.js';
+import {createKeep} from './keep.js';
+import {createClosing} from './closing.js';
+
+const TOWN='applebellGreen',VALE='bellwake',KEEP='drownedKeep';
+// the way out of this land to that one
+const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[5.2,103.4],[KEEP]:[19,75]},[KEEP]:{}};
+export function createDemo(g){
+  const {scene,camera,player,G,st,enemies,circles,walkable,groundY,sfx,toast,banner,saveNow,moveTo,gainXp,ZONE}=g,zone=ZONE.id;
+  if(![TOWN,VALE,KEEP].includes(zone))return null;
+  const shout=createShout(),env={...g,shout,menuOpen},data=bookOf(zone,EXITS[zone],keyLabel),ways=createWays({walkable,circles});
+  const dress=Object.fromEntries(data.people.map(p=>[p.id,{wear:p.wear||[],build:p.build,idle:p.idle,poses:p.poses,seat:p.seat}]));
+  let hero=null,quests=null,brawls=null,steps=null,tap=0;
+  const folk=createPeople({scene,people:data.people.filter(p=>!p.body),dress,know:w=>!!hero&&know(hero,w,{zone})});
+  const made=new Map(data.people.filter(p=>p.body).map(p=>{const m={knocker,...STORY_BODIES}[p.body]();m.root.name='person:'+p.id;scene.add(m.root);return [p.id,m];}));
+  const extra=createScenery(env,zone),tales=createStoryProps(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),vale=zone===VALE?createValeTalk(env):null;
+  const live=()=>G.running&&!!G.hero&&!st.dead&&G.warm,near=(e,r)=>Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<r;
+
+  // ---- on foot: around corners, up to somebody ----
+  function walkTo(x,z){const p=player.position,w=ways.find([p.x,p.z],[x,z]);steps=w.slice(1);st.target=null;tap=.35;next();}
+  function next(){if(!steps?.length){steps=null;return;}moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}
+  function follow(dt){if(!steps)return;if((tap-=dt)>0&&G.held){moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}const p=player.position,[x,z]=steps[0];
+    if(Math.hypot(moveTo.x-x,moveTo.z-z)>.05||st.target){steps=null;return;}
+    if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.4){steps=null;return;}steps.shift();next();}}
+
+  // the cave behind the waterfall is a pocket of its own: its door on this side
+  const through=(a,b)=>zone!==VALE||inCave(...a)===inCave(...b)?null:inCave(...a)?CAVE_BACK:FALL.ledge[1];
+  // ---- the hero of this visit ----
+  function meet(h){
+    quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
+    quests=createQuests({...data,scene,player,hero,camera,zone,sfx,toast,banner,walkTo,
+      save(){hero.gold=st.gold;hero.lvl=st.lvl;saveNow();},place:(x,z)=>[x,groundY(x,z)||0,z],through:zone===VALE?through:undefined,path:(a,b,who)=>ways.ask(who||'guide',a,through(a,b)||b),
+      free:(x,z)=>ways.free(x,z,.3),fight:(spec)=>{G.moving=false;return brawls.start(spec,'demo.bosun');},
+      give(r){if(r.gold){st.gold=Math.max(0,st.gold+r.gold);document.getElementById('gold').textContent=st.gold+' gold';}if(r.xp)gainXp(r.xp);if(r.pots){st.pots+=r.pots;g.updPots();sfx('potion');}if(r.stone)g.runTreasure?.({gold:[0,0],coins:0,stones:r.stone},player.position.x,player.position.z);hero.gold=st.gold;hero.lvl=st.lvl;},
+      busy:()=>!live()||!!brawls?.on||closing.on||enemies.some(e=>fighting(e)&&near(e,15)),
+      turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
+      pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;saveNow();}},
+      shop,greet:()=>null,away:p=>p.id==='demo.bosun'&&!!brawls?.boss||!!p.guest&&(!!brawls?.on||hero.quests['demo.bosun']?.step==='card'),   // he watches his party, until he steps in himself
+      onEvent});
+    brawls=createBrawls(env,quests);
+    for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
+    extra.meet?.(hero,quests);tales.meet(hero,quests,folk);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
+    invite();
+  }
+  // Somebody who keeps a shop: `opens` on the person (js/data/demo/stories/), the one shop window of the game
+  function shop(p){if(!p.opens||!know(hero,p.opensWhen,{zone}))return null;const s=STALLS[p.id]||{ask:p.ask||'Show me what you do.',opens:p.opens,hello:p.shopHello||['Take your time.','Look, touch, think about it.'],back:p.back||'Back to '+p.name};
+    return {ask:s.ask,sign:hero.shopSeen?.['demo.'+p.id]?null:p.opens==='stones'?'stones':p.opens,open:line=>{(hero.shopSeen??={})['demo.'+p.id]=1;import('../game/shops.js').then(m=>m.openStall(p,s,line));}};}
+  // The three cards become three stories the moment the Knocker has told him about them.
+  function invite(){const m=hero.quests['demo.table'];if(!m||m.out||m.step!=='cards')return;let k=3;for(const id of ['demo.bosun','demo.cook','demo.lookout'])if(!hero.quests[id]){quests.act({type:'start',quest:id});const r=hero.quests[id];if(r)r.t+=k--;}
+    hero.questsTracked=['demo.bosun','demo.cook','demo.lookout'].find(id=>!hero.quests[id]?.out)||null;quests.refresh(true);}
+  function onEvent(e){
+    if(e.type==='scene'){G.moving=G.held=false;steps=null;}
+    if(e.type==='step'&&e.step==='cards'||e.type==='end'&&/^demo\.(bosun|cook|lookout)$/.test(e.quest))setTimeout(invite,0);
+    if(e.type==='end'&&e.quest==='demo.table')hero.demo.home=1;
+    extra.hear?.(e);keep?.hear?.(e);
+  }
+
+  // ---- nobody walks through people ----
+  const bumps=new Map();
+  function bump(){for(const [id,root,on] of [...folk.list.map(m=>[m.id,m.root,m.root.visible&&!!(m.mdl||m.made)&&!m.on]),...[...made].map(([id,m])=>[id,m.root,true])]){let c=bumps.get(id);if(!c){bumps.set(id,c={x:0,z:9999,r:.42});circles.push(c);}c.x=on?root.position.x:0;c.z=on?root.position.z:9999;}}
+
+  globalThis.tfDemo=()=>api;
+  for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
+  addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
+
+  const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
+  const api={
+    zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
+    get talking(){return !!quests?.talking||!!vale?.talking;},
+    update(dt){
+      if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
+      const on=G.running&&!G.paused;due=on?dt:0;
+      if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
+      if(on){follow(dt);brawls.update(dt);keep?.update(dt);bump();}
+      if(closing.on||g.stage?.on){closing.update(dt);for(const m of folk.list)m.root.visible=false;return;}   // the hero alone on his stage (the Bag, the closing page)
+      extra.update?.(dt);tales.update(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
+      quests.update(on?dt:0);
+      folk.update(on?dt:0,player.position.x,player.position.z);
+      for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
+    },
+    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);},
+    restore(cam){if(!keepCam.on)return;keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
+    clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
+    fall:()=>!!keep?.fall(),room:()=>keep?.room(),
+    damage(d){if(hero&&d>book(hero).hit)hero.demo.hit=d;},
+    found:s=>import('./finds/index.js').then(m=>m.showFound?m.showFound(s):banner(s.name)),
+    // the star on the map: where the next step is (the door of the cave while he is outside of it)
+    pin(){const g=quests&&!quests.talking&&quests.goal();if(!g)return null;const P=player.position,at=through([P.x,P.z],g.at)||g.at;if(zone===VALE&&inCave(...at))return null;return {at:[...at],name:'Your next step',icon:'star',color:'#ffd25e',detail:document.querySelector('#qTrack b')?.textContent||''};},
+    guard(d){const k=HELP_CLASS[hero?.cls];return k?Math.max(1,Math.round(d*k)):d;},
+    cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
+    // the Keep opens for guests with a place card (js/travel.js asks; the door in the Vale too)
+    allows(id){const m=hero?.quests['demo.table'];if(id===KEEP)return !!m&&(['keep','home'].includes(m.step)||!!m.out);return id===TOWN||id===VALE;},
+    why(id){return id===KEEP?'The door won’t budge. The brass fish next to it clears its throat.':'This door isn’t part of the demo. It will still be here when the rest of the world is.';}
+  };
+  return api;
+}
+// Words somebody shouts in the middle of a fight: high on the screen, long enough to read, never over the hero.
+function createShout(){
+  const box=document.createElement('div');box.id='demoShout';box.setAttribute('role','status');document.body.append(box);const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/demo.css',import.meta.url).href;document.head.append(css);let left=0;
+  const f=(who,text)=>{const n=BOOK.people.find(p=>p.id===who||p.name===who)?.name||who;box.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:text}));box.classList.remove('on');void box.offsetWidth;box.classList.add('on');left=2.6+text.length*.055;};
+  f.update=dt=>{if(left>0&&(left-=dt)<=0)box.classList.remove('on');};return f;
+}
