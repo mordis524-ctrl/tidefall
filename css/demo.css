@@ -43,3 +43,5 @@ body.demoEnded :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#q
 @media (prefers-reduced-motion:reduce){#demoEnd .deRow i.lit{animation:none}}
 /* The short stories: night falls while somebody talks (js/demo/storyProps.js) */
 #demoNight{position:fixed;inset:0;display:none;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 62% 45%,#1b2a6acc,#070b2cf5 78%)}
+/* the class cards of the demo: who they are, not ten numbers a new player can't read yet */
+body.demo #cClass .cl small{display:none}

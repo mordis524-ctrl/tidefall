@@ -20,6 +20,8 @@ const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: scr
 import { initGraphicsRow } from './graphics/settingsRow.js';   // GRAPHICS: the High / Low choice in Settings
 import { initControls } from './controls/controlsUi.js';   // WASD: the Movement choice in Settings
 import {CLASSES} from './data/classes.js';
+import {NEW} from './data/newLooks.js';
+import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
 // Each class card's drawn glyph (js/ui/icons.js).
 const CLASS_ICON = { warrior: 'sword', rogue: 'daggers', ranger: 'bow', mage: 'staff', summoner: 'orb' };
@@ -55,12 +57,12 @@ function openCreate() {
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
   for (const [id,c] of Object.entries(CLASSES)) {
-    if (!CLASS_LINES[id] || c.status!=='live') continue;   // POLISH: classes that aren't playable yet stay hidden (no "Coming soon" cards)
+    if (!CLASS_LINES[id] || c.status!=='live' && !NEW.demo/* DEMO: all five, the Mage too */) continue;   // POLISH: classes that aren't playable yet stay hidden (no "Coming soon" cards)
     const b=document.createElement('button'),stats=classStatsAt(id,1),/* BALANCE: same numbers as the game (js/data/classStats.js) */br=Object.values(lineOf(id).branches).map(x=>x.name).join(' or ');
     b.type='button';
     b.className='cl on';
     b.innerHTML=`<span class="clIcon">${icon(CLASS_ICON[id]||'sword')}</span><b>${c.name}</b>
-      <span>${c.role}</span><p>${c.identity}</p>
+      <span>${NEW.demo ? CLASS_WORDS[id][0] : c.role}</span><p>${NEW.demo ? CLASS_WORDS[id][1] : c.identity}</p>
       <small>${stats.maxHp} HP · ${stats.dmg} damage · ${Math.round(stats.crit*100)}% crit<br>
       +${Math.round(stats.ms*100)}% speed · ${stats.regen} HP/s${stats.dr?' · '+Math.round(stats.dr*100)+'% armor':''}<br>Grows: ${growthOf(id)}<br>Level 20 path: ${br}</small>`;
     b.onclick=()=>{

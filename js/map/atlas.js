@@ -36,6 +36,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     yaw=player.rotation.y;
     log.trace(at);
     pins=map.vale?.survey(owner,log)||localPins(map,log);
+    {const next=globalThis.tfDemo?.().pin();if(next)pins=[...pins,next];}   // DEMO: a star on the next step
   }
   function note(){
     if(map.vale)return map.vale.status();

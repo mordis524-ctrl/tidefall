@@ -1,5 +1,6 @@
 // Starting up: editors, test links (?play, ?wave, ?boss, ?lab...), arriving heroes, or the title screen.
 import { storyTest } from '../story/testLink.js';
+import { NEW } from '../data/newLooks.js';
 import { listHeroes, newHero, saveHero } from '../save.js';
 import { tester, wantsTester } from '../land/gate.js';   // LAND:
 import { arrivingHero } from '../travel.js';
@@ -22,6 +23,7 @@ import { bossScene, BOSS_TEST, BRAINS, G, GRIP, IS_TOWN, LAB, PARAMS, POSE, TIER
 export let editorTick=null;
 // Runs once, after the zone is built: an editor, a quick test hero, the hero who just travelled here, or the title screen.
 export function startGame(){
+if(NEW.demo)document.body.classList.add('demo');   // DEMO
 if(coop.on){coop.begin();return;}   // CO-OP: js/game/coopGame.js
 if(GRIP){import('../gripEditor.js').then(m=>{editorTick=m.startGripEditor({scene,camera,dom:renderer.domElement,player,heroModel,toast,hero:()=>G.hero,
   setClass:cls=>applyHero(newHero({name:'Tester',cls})),
