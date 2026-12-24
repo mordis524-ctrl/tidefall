@@ -1,0 +1,141 @@
+until tfScene.active
+until tfScene.scenes.time>1.0
+shot j_ent1
+until tfScene.scenes.time>2.12
+shot j_ent2
+until tfScene.scenes.time>4.0
+shot j_ent3
+until tfScene.scenes.time>4.52
+shot j_ent4
+until tfScene.scenes.time>6.4
+shot j_name
+until !tfScene.active
+ai off
+god
+run 15
+at 0 3 0 -4
+run 60
+js (()=>{window.__seen=new Set(C.renderer.info.programs.map(p=>p.cacheKey));window.__new=()=>{const o=C.renderer.info.programs.filter(p=>!__seen.has(p.cacheKey)).map(p=>p.type+p.name);for(const p of C.renderer.info.programs)__seen.add(p.cacheKey);return o;};})()
+shot j_hud
+hud off
+shot j_stand
+cam 2.2 3.6 7.6 0 2.9 0
+shot j_front
+cam -5 3.4 5.2 0 2.9 0
+shot j_side
+cam off
+run 2
+fire melee
+act .6
+shot j_m1w
+until tfBossTest.brain.boss.act?.kind==='melee3'
+act .55
+shot j_m3w
+until !tfBossTest.brain.hazards().drops.length
+run 3
+shot j_m3h
+run 80
+at 0 3 0 -4
+run 10
+fire Q
+act 1.55
+shot j_Qw
+until !tfBossTest.brain.hazards().swipes.length
+run 2
+shot j_Qh
+run 25
+shot j_Qa
+run 120
+at 0 4 0 -4
+run 20
+fire W
+act 1.55
+shot j_Ww
+until !tfBossTest.brain.hazards().drops.length
+run 20
+shot j_Wh
+run 150
+js ['QW',__new()]
+at 1 6 0 -4
+run 20
+fire E
+act .85
+shot j_Ew
+until tfBossTest.brain.hazards().throwing?.stage==='fly'
+run 13
+shot j_Eh
+run 100
+at 3 4 0 -5
+run 20
+fire stuck
+until tfBossTest.brain.boss.act?.stage==='stuck'
+run 12
+shot j_stuck
+run 110
+at 0 8.6 0 -3
+run 10
+fire rush
+act .85
+shot j_rush
+run 90
+js ['E',__new()]
+at 5.5 8.2 0 -4
+run 20
+fire R
+act 2.9
+shot j_Rw
+until tfBossTest.brain.hazards().roar?.front>9
+shot j_Rh
+run 50
+shot j_Rt
+run 90
+at 0 1.6 0 -4
+run 20
+fire R
+act 1.8
+fire choke
+run 22
+shot j_choke
+run 130
+at 0 3 0 -4
+phase 2
+run 90
+at 0 3 0 -4
+run 5
+shot j_p2
+cam 2.2 3.6 7.6 0 2.9 0
+shot j_p2c
+cam off
+run 2
+fire Q
+act 1.2
+shot j_p2Q
+run 160
+phase 3
+run 90
+at 0 3 0 -4
+run 5
+shot j_p3
+cam 2.2 3.6 7.6 0 2.9 0
+shot j_p3c
+cam off
+run 2
+at 0 5 0 -3
+fire W
+act 3.1
+shot j_p3W
+run 200
+js ['p23',__new()]
+calls 3
+at 0 5 0 -4
+run 30
+js tfScene.show('die')
+until tfScene.active
+until tfScene.scenes.time>.9
+shot j_die1
+until tfScene.scenes.time>3
+shot j_die2
+until tfScene.scenes.time>4.7
+shot j_die3
+until tfScene.scenes.time>5.9
+shot j_die4
