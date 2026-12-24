@@ -2,7 +2,7 @@
 // Starts after the player's first click or key press (browsers block sound before that).
 import { audioContext, getVolume, mixOut, onDuck } from './audio.js';
 import { DUCK } from './data/sounds.js';
-import { trackFor } from './data/music.js';
+import { trackFor, trackForBoss } from './data/music.js';
 
 const KEY_VOL = 'tf_music', KEY_ON = 'tf_music_on';
 let musicVol = .7, musicOn = true, held = false;   // held = THE HUSH: no music while she says so
@@ -11,7 +11,8 @@ try {
   if (localStorage.getItem(KEY_ON) === '0') musicOn = false;
 } catch (e) { /* storage blocked */ }
 
-let want = null, gain = null, dip = null, src = null, current = null, loading = null, ctxFor = null;
+let place = null, foe = null;   // the zone's own track, and whose fight is on
+let want = null, gain = null, dip = null, src = null, voice = null, current = null, loading = null, ctxFor = null;
 const buffers = new Map();
 
 function target() {
@@ -38,19 +39,29 @@ async function begin() {
   try {
     const buf = await load(track);
     if (want !== track) return; // the wanted track changed while loading
-    if (src) { try { src.stop(); } catch (e) { /* already stopped */ } }
+    if (src) { const t = ctx.currentTime; voice.gain.setTargetAtTime(0, t, .22); try { src.stop(t + 1.4); } catch (e) { /* already stopped */ } }   // the old track leaves while the new one comes in
     if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); dip = ctx.createGain(); gain.connect(dip); dip.connect(mixOut()); ctxFor = ctx; }
-    gain.gain.value = 0;
+    const first = !current;
+    if (first) gain.gain.value = 0;
+    voice = ctx.createGain(); voice.connect(gain); if (!first) { voice.gain.value = 0; voice.gain.setTargetAtTime(1, ctx.currentTime, .12); }
     src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.loopStart = Math.min(track.loopStart, buf.duration - 1); src.loopEnd = buf.duration;
-    src.connect(gain); src.start();
-    const first = !current; current = track.name;
+    src.connect(voice); src.start(); current = track.name;
     apply(first);   // the first one is there right away, a change of track comes in slowly
   } catch (e) { /* missing file or no audio: the game plays on without music */ }
   finally { if (loading === track.name) loading = null; }
 }
 
-export function startMusic(zone) { want = trackFor(zone); if (musicOn) load(want).catch(() => {}); begin(); }
+export function startMusic(zone) {
+  want = place = trackFor(zone); if (musicOn) load(want).catch(() => {}); begin();
+  const his = zone?.kind !== 'town' && trackForBoss(zone?.boss || 'captain'); if (his && musicOn) load(his).catch(() => {});   // unpacked before the fight, not in it
+}
+// Called every frame with the boss who is up, or null (js/game/start.js). Only a boss with a song of his own changes anything.
+export function bossMusic(type = null) {
+  if (type === foe) return; foe = type;
+  const next = trackForBoss(type) || place; if (!next || next.name === want?.name) return;
+  want = next; begin();
+}
 // A fight without music: the track runs on unheard and swells up again when it is let go.
 export function holdMusic(on) { if (held === !!on) return; held = !!on; apply(false); }
 // Fade out quickly (used right before travelling to another zone).

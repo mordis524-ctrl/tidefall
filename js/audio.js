@@ -515,6 +515,7 @@ export function getVolume() { return vol; }
 // The shared audio context (null until the player's first click or key press). Music uses it too.
 export function audioContext() { return ctx; }
 export const mixOut = () => bus?.all || null;
+export const softOut = () => bus?.master || null;   // the way of the small sounds: follows the Volume slider and steps back for big moments (js/audio/ambience.js)
 export function setVolume(v) {
   init(); vol = Math.max(0, Math.min(1, v));
   setLevel();

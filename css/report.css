@@ -1,0 +1,15 @@
+/* "REPORT A PROBLEM" (js/ui/report.js). Glass Tide, colors from tideglass.css. Over everything, the loading screen too. */
+#report{z-index:120;background:#041022b3}
+#report .panel{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:12px;box-sizing:border-box}
+#report h2{margin:0;text-align:center}
+#report p{margin:0;font-size:17px;line-height:1.4;color:var(--tg-ink-2);text-wrap:pretty}
+#report .lbl{margin:4px 0 -6px}
+#report textarea{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:2px solid var(--tg-btn-edge);background:var(--tg-well);color:#f4fffd;font:600 18px/1.4 Nunito,system-ui,sans-serif;resize:vertical;min-height:84px;user-select:text;-webkit-user-select:text}
+#report textarea::placeholder{color:#9fc4cc}
+#report :is(textarea,pre,summary):focus-visible{outline:3px solid var(--tg-gold);outline-offset:2px}
+#report summary{cursor:pointer;font:700 16px Nunito,system-ui,sans-serif;color:var(--tg-ink-2);width:max-content;border-radius:6px}
+#report pre{margin:8px 0 0;padding:12px 14px;max-height:30vh;overflow:auto;border-radius:12px;background:#04142a;color:#d9f3f1;font:500 13.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#report .rpSay{min-height:1.4em;text-align:center;font-weight:700;color:var(--tg-gold)}
+#report .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#report .row button{margin:0;flex:1 1 150px;max-width:260px}
+#report [hidden]{display:none!important}
