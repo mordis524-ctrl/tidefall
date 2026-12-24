@@ -12,6 +12,7 @@ import { needModel } from '../models.js';
 import { makeButterfly } from '../fx/butterflyLook.js';
 import { newHero, listHeroes, deleteHero } from '../save.js';
 import { choose, picked } from '../story/facts.js';
+import { makeWeapon } from '../stones/weaponDrops.js';
 import { travelURL } from '../travel.js';
 import { keyLabel } from '../controls/scheme.js';
 import { up as coverUp } from '../ui/loading.js';
@@ -72,7 +73,8 @@ export function createOpening(g) {
 
   // ---------- the hero ----------
   const draft = { name: '', cls: CLASSES[Q.get('cls')] ? Q.get('cls') : 'warrior', hair: null, hair2: null, main: null, want: null };
-  function wear() { const h = newHero({ name: draft.name || 'You', cls: draft.cls, body: lineOf(draft.cls).gender, hair: draft.hair, hair2: draft.hair2 }); h.zone = 'startIsland'; h.cosmetics.wardrobe.dye = { main: draft.main, trim: null, metal: null }; G.quickHero = true; applyHero(h); return h; }
+  const totem = () => makeWeapon(() => 0, { rar: 'common', kinds: ['totemStaff'], level: 1 });
+  function wear() { const h = newHero({ name: draft.name || 'You', cls: draft.cls, body: lineOf(draft.cls).gender, hair: draft.hair, hair2: draft.hair2 }); h.zone = 'startIsland'; if (draft.cls === 'summoner' && h.eq.weapon) h.eq.weapon = totem();/* the one that stood in the sand */ h.cosmetics.wardrobe.dye = { main: draft.main, trim: null, metal: null }; G.quickHero = true; applyHero(h); return h; }
   function hold(on) { G.running = !on; G.paused = on; G.moving = G.held = false; G.heroWalk = false; st.target = st.pick = null; }
   const put = (x, z, face = Math.PI) => { player.position.set(x, groundY(x, z), z); player.rotation.set(0, face, 0); };
 
@@ -92,7 +94,7 @@ export function createOpening(g) {
       const x = R.x[0] + (R.x[1] - R.x[0]) * i / (CLASS_ORDER.length - 1), z = R.z + .25 * Math.abs(i - 2), y = groundY(x, z), root = new T.Group(); root.position.set(x, y, z); group.add(root);
       const light = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: '#ffd98a', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); light.scale.setScalar(2.1); light.position.y = .75; root.add(light);
       const w = { cls: c, root, light, lift: 0, body: null, mid: V(x, y + .75, z), y }; weapons.push(w);
-      loadWeaponModel(CLASSES[c].heldWeapon || (c === 'summoner' ? 'owltotem' : 'oathblade')).then(p => {
+      loadWeaponModel(CLASSES[c].heldWeapon || (c === 'summoner' ? 'owltotem' : 'cutlass')).then(p => {
         const blade = c === 'warrior' || c === 'rogue', all = new T.Group(), one = () => { const o = p.obj.clone(true), h = new T.Group(); h.add(o); if (blade) h.rotation.x = Math.PI; return h; }; const a = one(); all.add(a); if (c === 'rogue') { a.rotation.z = .24; a.position.x = -.16; const b = one(); b.rotation.z = -.24; b.position.x = .16; all.add(b); }
         all.rotation.set(-.10, (i - 2) * -.16, (i - 2) * -.05); const tall = new T.Box3().setFromObject(all); all.scale.setScalar(({ rogue: 1.0, warrior: 1.5, ranger: 1.45 }[c] || 1.4) / (tall.max.y - tall.min.y)); const box = new T.Box3().setFromObject(all); all.position.y = -box.min.y - .24; all.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(all); w.body = all; w.base = all.position.y; w.mid.y = y + (box.max.y - box.min.y) * .5; light.position.y = (box.max.y - box.min.y) * .45;
       }).catch(err => console.warn('opening: no weapon for ' + c, err));
@@ -161,10 +163,11 @@ export function createOpening(g) {
   function flyTick(dt) {
     if (!fly) return; const p = player.position, f = fly; f.a += dt * 2.6; let goal = V(0, 0, 0);
     if (f.mode === 'come') { goal.set(p.x + 1.1, p.y + 2.0, p.z); if (f.pos.distanceTo(goal) < .9) { f.mode = 'round'; } } else if (f.mode === 'round') goal.set(p.x + Math.cos(f.a) * 1.15, p.y + 1.7 + .25 * Math.sin(f.a * 1.7), p.z + Math.sin(f.a) * 1.15);
-    else { const L = PLACES.trail, c = L[Math.min(f.i, L.length - 1)]; goal.set(c[0] + .35 * Math.sin(f.a * .8), groundY(...c) + 1.7 + .22 * Math.sin(f.a * 1.3), c[1] + .35 * Math.cos(f.a * .6)); if (!cam.own && Math.hypot(p.x - c[0], p.z - c[1]) < 3.4 && f.i < L.length - 1) { f.i++; sfx('sparkles'); } if (f.i === L.length - 1 && G.boatTrip?.busy) { f.mode = 'gone'; } }
+    else { const L = PLACES.trail, c = L[Math.min(f.i, L.length - 1)], ax = c[0] - p.x, az = c[1] - p.z, far = Math.hypot(ax, az) || 1, k = Math.min(1, 4.0 / far), gx = p.x + ax * k, gz = p.z + az * k;   // a few steps ahead of him, never out of the picture
+      if (cam.own && cam.to) goal.set(p.x - 1.15 + .2 * Math.sin(f.a * .8), p.y + 2.0 + .16 * Math.sin(f.a * 1.3), p.z - 1.1); else goal.set(gx + .35 * Math.sin(f.a * .8), groundY(gx, gz) + 1.7 + .22 * Math.sin(f.a * 1.3), gz + .35 * Math.cos(f.a * .6)); if (!cam.own && Math.hypot(p.x - c[0], p.z - c[1]) < 3.4 && f.i < L.length - 1) { f.i++; sfx('sparkles'); } if (f.i === L.length - 1 && G.boatTrip?.busy) { f.mode = 'gone'; } }
     if (f.mode === 'gone') goal.set(f.pos.x + 3, f.pos.y + 2, f.pos.z + 5);
     const way = goal.sub(f.pos), l = way.length(), v = Math.min(l * 2.4, f.mode === 'trail' && G.running ? 7.5 : 6.2); if (l > .01) { const w = Math.atan2(way.x, way.z); f.b.root.rotation.y = w + Math.PI; f.pos.addScaledVector(way, Math.min(1, v * dt / l)); }
-    f.b.root.position.copy(f.pos); f.b.root.position.y += Math.sin(f.a * 3.1) * .05; f.b.update(dt, { flap: l > .8 ? 7 : 4.5, open: .7 });
+    f.size = (f.size || 1) + ((cam.own ? 1 : 2.1) - (f.size || 1)) * (1 - Math.exp(-dt * 2)); f.b.root.scale.setScalar(f.size); f.b.root.position.copy(f.pos); f.b.root.position.y += Math.sin(f.a * 3.1) * .05; f.b.update(dt, { flap: l > .8 ? 7 : 4.5, open: .7 });
     if (f.mode === 'gone' && f.pos.y > 16) { scene.remove(f.b.root); f.b.dispose?.(); fly = null; }
   }
   // ---------- somebody who has been here before: she is at her fire, and has a word ----------
@@ -197,7 +200,7 @@ export function createOpening(g) {
       wear(); restartRun(); hold(true); put(...PLACES.wake); player.visible = false; if (START[Q.get('at')] > 3) player.visible = true; const [x, z] = PLACES.wake; shot(E(x, z, .34), [kid.x, .6, kid.z], { fov: 46 }); },
     home, update, camera: camera_, get on() { return !!S && !over; },
     clickAt(ray, e) { if (S && !over) return cam.own; if (!over) return false; const s = px(headAt()); if (!s || Math.hypot(player.position.x - kid.x, player.position.z - kid.z) > 5.5 || Math.hypot(s[0] - e.clientX, s[1] - e.clientY) > innerHeight * .07 || talk.on) return false; chat(); return true; },
-    state: () => ({ on: !!S && !over, clock: +clock.toFixed(2), cls: draft.cls, name: draft.name, want: draft.want, talk: talk.state, open: !!S?.open, picking: !!picking, click: clickable ? px(clickable.at[0]) : null, hint: S?.root.querySelector('.opHint.on')?.textContent || '', say: S?.root.querySelector('.opSay.on span')?.textContent || '', crab: crab?.on ? { hits: crab.hits, at: px(crab.g.position.clone().setY(1)) } : null, fly: fly ? { mode: fly.mode, i: fly.i } : null, over, quick: G.quickHero }),
+    state: () => ({ on: !!S && !over, clock: +clock.toFixed(2), cls: draft.cls, name: draft.name, want: draft.want, talk: talk.state, open: !!S?.open, picking: !!picking, click: clickable ? px(clickable.at[0]) : null, hint: S?.root.querySelector('.opHint.on')?.textContent || '', say: S?.root.querySelector('.opSay.on span')?.textContent || '', crab: crab?.on ? { hits: crab.hits, at: px(crab.g.position.clone().setY(1)) } : null, fly: fly ? { mode: fly.mode, i: fly.i, at: px(fly.pos) } : null, over, quick: G.quickHero }),
   };
   globalThis.tfOpening = api; return api;
 }
