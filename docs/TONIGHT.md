@@ -42,7 +42,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | started |
 | 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | waiting |
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
-| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | waiting, check the last save first |
+| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
 
 **Decided by the owner tonight:**
 - "Slower" bosses means the ENTRANCE: he wants the "what the heck is that?" moment. Slow the scenes we have, build no longer ones now. The Captain's was far too quick, The Tollkeeper's is close. Each boss may differ. The name must come sooner and stay long enough to read.
@@ -52,6 +52,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 - Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
 - **After the list, only once he says so in this chat:** the Warrior's body should turn while he spins (the other chat passed that on, 9:02 pm). Until then nothing about the spin changes.
 - **New, 9:06 pm:** music has to start right away on the title and on direct links (it waited for a click and only then loaded the file), and no blue or empty screen at the first load. Both belong to job 1: one beautiful loading screen that covers everything and ends in "Click to begin" when the browser still blocks sound.
+- **Noticed by the owner, 10:12 and 10:18 pm:** the Forge Tyrant's health bar looks standard, not like the cool new ones (he first wrote Vesperlock by mistake: **Vesperlock's bar is fine, leave it as it is**). The Tyrant gets a skin of his own after the running jobs (js/data/bossBars.js, `BAR_OF`; not the same idea as The Unfinished, whose bar is hot metal cooling to black iron). The Frost Troll misses his too (owner, 10:19 pm). The Captain has the same plain bar; he is going to look at it. Plan: all three get one, unless he says no.
 - **Later, he said not now:** a viewer for boss entrances with play, stop and a slider to go back and forth, so he can stop at a moment, take a picture and say what looks off. How: every scene runs on one clock (`cur.t` in js/boss/entrance.js). Forward is easy; going back = start the act again without sound and run it quickly to that moment. Show the moment as a number, so he can name it.
 - Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
 
