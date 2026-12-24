@@ -45,5 +45,7 @@ const table=({tone,noise,boom,crack,vary})=>({
   pop(){tone({f:260,f2:1000,dur:.08,a:.002,peak:.34});noise({dur:.05,peak:.18,f:1700,q:1});},
   dive(){noise({long:true,dur:1.2,a:.9,peak:.2,type:'lowpass',f:300,f2:1400});[0,3,7,10,14].forEach((n,i)=>tone({f:hz(n,262),dur:1.2,a:.1,peak:.05,delay:i*.13}));},
   hall(){[0,7,12,16,19].forEach((n,i)=>{tone({type:'triangle',f:hz(n,131),dur:5,a:1.4,peak:.035,delay:i*.5});});for(let i=0;i<9;i++){const f=vary(420,.4);tone({f,f2:f*1.8,dur:.1,peak:.03,delay:1+i*.8+Math.random()*.3});}[2.1,4.3,6.2].forEach(d=>{tone({f:vary(2600,.05),dur:.5,peak:.03,delay:d});});},
+  // the six instruments of the Vale: each has its own voice and its own little line
+  instrument(i=0){const L=[[0,4,7,12,11,7,4,7],[7,7,9,7,4,5,2,0],[0,3,7,10,12,10,7,3],[12,11,9,7,5,4,2,0],[0,7,14,16,14,7,4,0],[4,5,7,11,12,16,14,12]][i%6],pipe=i===1||i===2;L.forEach((n,k)=>{const d=k*(pipe?.22:.16);if(pipe){tone({type:'square',f:hz(n-12),dur:.26,a:.03,peak:.03,delay:d});tone({type:'triangle',f:hz(n-12),dur:.3,a:.03,peak:.11,delay:d});noise({dur:.08,a:.01,peak:.03,f:2400,delay:d});}else{tone({type:'triangle',f:hz(n),dur:1.2,a:.003,peak:.10,delay:d});tone({f:hz(n+12),dur:.7,a:.003,peak:.03,delay:d});}});},
 });
 export const demoSfx=soundTable(table,{tip:.05,purr:.8,reel:.1,scatter:.5,tune:.1});
