@@ -13,7 +13,8 @@ import { warmUltimates } from '../fx/ultimates.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, markLooks, visuals, warmSplash } from './index.js';
+import { stillLoading, wholeZone } from '../graphics/warmZone.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, markLooks, marks, minions, rares, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -32,7 +33,7 @@ function wanted() {
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.openVale ? NAMED_MODELS : [];
-let acts = null, room = null, left = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
+let calm = 0, zone = null, dressed = null, acts = null, room = null, left = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
@@ -44,6 +45,8 @@ function warmWeapon() {
   for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
   blade = () => { pivot.visible = fx.world.visible = false; };
 }
+// one waiting body per model: all of them wear the same paints
+const oneOfEach = () => { const by = new Map(); eachWaiting(m => { const k = m.body.userData.modelKey || m.body.uuid; if (!by.has(k)) by.set(k, m.body); }); return [...by.values()]; };
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
 export function warmFight() {
   if (state === 'done') return true;
@@ -51,7 +54,9 @@ export function warmFight() {
     // start the downloads right away, also while a hero is still being picked
     if (!list) { list = wanted(); for (const t in list) bodyReady(t, ENEMIES[t]); for (const k of NAMED) needModel(k); }
     if (!G.hero) return false;
-    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting) && performance.now() - t0 < WAIT) return false;
+    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting || !heroModel.ready || minions.waiting() || G.vale?.waiting?.()) && performance.now() - t0 < WAIT) return false;
+    // the last pictures and people of the zone: a little patience (4 s at most), so they are drawn now and not when you meet them
+    calm ||= performance.now(); if (stillLoading() && performance.now() - calm < 4000) return false;
     for (const t in list) for (let i = 0; i < list[t]; i++) {
       const mdl = buildBody(t, ENEMIES[t], bowM); if (!mdl) break;
       fireFx.attach({ def: ENEMIES[t], mdl, g: new THREE.Group() });   // FIRE: the lava glow picture is made here, not at the first spawn
@@ -62,19 +67,23 @@ export function warmFight() {
     const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]);
     if (ZONE.lastBoss && ZONE.lastBoss !== his) { let m2 = null; const id = ZONE.lastBoss; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(id, ENEMIES[id])) m2 ??= m; }); const a = acts, b = bossScene.warm(id, m2, ENEMIES[id]); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // DUNGEON MAPS: the one behind the last door too
     left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(one), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(oneOfEach()), ...rares.warm(), ...minions.warm(), ...(G.vale?.warm?.() || []), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples()) visuals.play(id, { origin: at });
     const looks = fx.splice(n); lens.forget();
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
     const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
-    warmWeapon(); warmSplash(); { const r = ZONE.openVale ? [] : [...new Set([bossType(), ZONE.lastBoss])].map(id => BRAINS[id]?.warm?.()).filter(Boolean); room = () => { for (const f of r) f(); }; }   // a boss whose room has pieces of its own builds and draws them now (js/boss/tollkeeper.js)
+    warmWeapon(); warmSplash(); zone = wholeZone(scene); { const r = ZONE.openVale ? [] : [...new Set([bossType(), ZONE.lastBoss])].map(id => BRAINS[id]?.warm?.()).filter(Boolean); room = () => { for (const f of r) f(); }; }   // a boss whose room has pieces of its own builds and draws them now (js/boss/tollkeeper.js)
     state = 'shown'; warmed = all; return false;
   }
+  zone?.(); zone = null;
   // STATUS: one frame with every body in the paint of a status (js/status/bodies.js), then off again
   if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); if (acts) { acts.done(); acts = null; } return false; }
   if (tried?.length) { tryOn(tried, false); tried = []; }
+  // RARES: and one frame in the pink of a rare
+  if (warmed && !dressed) { dressed = rares.tryOn(oneOfEach()); return false; }
+  dressed?.(); dressed = () => {};
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
   if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }

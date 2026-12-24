@@ -16,6 +16,8 @@ import { createNecroKit } from './necroKit.js';
 import { createMinionView } from './minionView.js';
 import { LINE_RULES, CLASS_LINES } from '../data/classLines.js';
 import { CLASSES } from '../data/classes.js';
+import { MINIONS } from '../data/minions.js';
+import { needModel } from '../models.js';
 
 export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown, kit: heroKit = () => ({}), blocked = () => false }) {
   const V = (x, z) => ({ x, y: 0, z, clone() { return this; } });
@@ -61,7 +63,11 @@ export function createMinions({ scene, spawnModel, MODELS, groundY, collide, wal
     const t = rules.count('q') + '/' + (k[key].maxMinions ?? '?');
     if (t !== badgeTxt) { badge.textContent = t; badgeTxt = t; }
   }
+  // SPEED: which kinds this hero can call (js/game/warmFight.js draws one of each under the loading screen)
+  const mine = () => { const keys = new Set(Object.values(heroKit()).map(a => a?.effect)); return keys.has('raiseMinions') || keys.has('armyOfDead') || keys.has('boneArmor') ? Object.values(MINIONS) : []; };
   const api = {
+    waiting: () => mine().some(d => { needModel(d.model); const M = MODELS[d.model]; return M && !M.ready && !M.failed; }),
+    warm: () => view.warm(mine()),
     rules, view, wards,
     handles: eff => kit.handles(eff),
     // SKILLTREE: Stand Together (Guardian Leap Apex) shields every living minion

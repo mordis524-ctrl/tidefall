@@ -125,7 +125,7 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
     watch(f){isMarked=f;},
     dim(){if(NEW.markLooks)dimDrops();},
     // one of each paint for the loading screen (js/game/warmFight.js)
-    samples(){if(!NEW.markLooks)return [];const bone=new T.Bone(),g=new T.BoxGeometry(.1,.1,.1),n=g.attributes.position.count;g.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(n*4),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(new Float32Array(n*4).fill(.25),4));
+    samples(worn){if(!NEW.markLooks&&!worn)return [];const bone=new T.Bone(),g=new T.BoxGeometry(.1,.1,.1),n=g.attributes.position.count;g.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(n*4),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(new Float32Array(n*4).fill(.25),4));
       const ghost=new T.SkinnedMesh(g,ghostPaint(edgeLight()));ghost.add(bone);ghost.bind(new T.Skeleton([bone]));ghost.frustumCulled=false;const rim=new T.SkinnedMesh(g,ghostLine());rim.bind(ghost.skeleton);rim.frustumCulled=false;return [...paintSamplesOf(),ghost,rim];}
   };
 }

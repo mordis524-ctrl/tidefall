@@ -294,5 +294,12 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
     for (const k of marks) { scene.remove(k.mk); k.mat.dispose(); } marks.length = 0;
     if (armor) armor.grp.visible = false;
   }
-  return { update, look, clear, objs };
+  // SPEED: one of everything a necromancer draws, for the loading screen
+  function warm(defs) {
+    if (!defs.length) return []; const out = [];
+    for (const def of defs) { const b = spawnModel(def.model, def.look); if (b) out.push(b.body); out.push(new THREE.Mesh(S.ringGeo, ringMat(def.ring || '#5dff9a'))); }
+    for (const m of [S.runeMat, S.shardMat, S.shellMat]) out.push(new THREE.Mesh(m === S.shellMat ? new THREE.SphereGeometry(.95, 20, 14) : S.discGeo, m));
+    return [...out, ...[S.barBg, S.barFg, S.barShield].map(m => new THREE.Sprite(m))];
+  }
+  return { update, look, clear, objs, warm };
 }

@@ -4,6 +4,7 @@
 // Scenes:  boss:captain  boss:iceTroll  boss:emberTyrant  boss:tollkeeper  boss:vesperlock   every move in every phase
 //          hero:warrior  hero:necromancer ...   the basic attack and every key, on a crowd
 //          foes:drownedKeep ...                 every enemy, elite, rare, soul and drop of a zone, in and out
+//          rage:captain ...  the boss as he really fights      fight:iceCaverns ...  real waves      things:drownedKeep  drops, statuses, marks, level up
 //          bellwake  redmoon                    a walk past groves, camps and world bosses (tools/speed/walks.mjs)
 // --profile 60 also lists what the frames whose game code took longer than 60 ms were doing.
 // A program costs 50 to 300 ms on Windows, so that column matters most. Milliseconds here are from a slow machine: only compare them with each other.
@@ -32,7 +33,7 @@ const inPage = async () => {
   C.sun.shadow.mapSize.set(256, 256); C.sun.shadow.map?.dispose(); C.sun.shadow.map = null;   // same work, fewer dots
   const name = o => { let s = ''; for (let p = o; p && p !== C.scene; p = p.parent) { const n = p.name || p.userData.part || p.userData.modelKey; if (n) s = n + '/' + s; } return s || o.type; };
   const tag = (mat, geo, o) => (mat.type.replace('Material', '') + (mat.name ? ':' + mat.name : '') + (mat.transparent ? ' see' : '') + (mat.map ? ' map' : '') + (mat.side ? ' side' + mat.side : '') + (o.isInstancedMesh ? ' inst' : '') + (o.isSkinnedMesh ? ' skin' : '') + (mat.toneMapped ? '' : ' noTM')
-    + (mat.isShaderMaterial ? ' {' + mat.fragmentShader.replace(/\s+/g, ' ').replace(/^.*?(void main|float|vec3 \w+\()/, '$1').slice(0, 90) + '}' : '') + ' @' + name(o)).slice(0, 190);
+    + (mat.isShaderMaterial ? ' {' + mat.fragmentShader.replace(/\s+/g, ' ').replace(/^.*void main\(\) ?\{/, '').slice(0, 130) + '}' : '') + ' @' + name(o)).slice(0, 230);
   const rbd = R.renderBufferDirect; R.renderBufferDirect = function (cam, sc, geo, mat, o, g) { const was = window.__cur; window.__cur = { toString: () => tag(mat, geo, o), mat, geo, o }; const n = K.why.length; rbd.call(R, cam, sc, geo, mat, o, g); for (let i = n; i < K.why.length; i++) K.why[i][2] = tag(mat, geo, o); window.__cur = was; };
   let drawMs = 0; const rr = R.render; R.render = function (...a) { const t = __real(); try { return rr.apply(R, a); } finally { drawMs += __real() - t; } };
   window.__rows = [];
@@ -78,6 +79,33 @@ const plays = {
       for (let rep = 1; rep <= reps; rep++) for (const id of Object.keys(SOULS || {}).slice(0, 40)) { const p = I.player.position; if (rep > 1 && n++ > 12) break; __watch('soul ' + id, rep, 14, i => { if (!i) I.souls.dropOrb(id, p.x + 3, p.z + 2); }); } }, REPS);
     return rowsOf(g.p);
   },
+  // the game as it is really played: waves come, everybody thinks and shoots, the hero uses every key, they fall, things drop
+  async fight(g) {
+    const step = [0, 1, 2, 3, 4, 5]; for (const n of step) { await g.p.evaluate(n => { I.st.lvl === 40 || 0; __watch('wave, part ' + n, 1, 300, f => { I.st.hp = I.st.maxHp; I.st.dead = false; if (!f && I.enemies.filter(e => !e.dead).length < 2) { I.G.waveTimer = 0; }
+        const e = I.enemies.find(e => !e.dead && e.spawn >= 1); if (f % 25 === 12) { const k = 'QWER'[(f / 25 | 0) % 4]; I.st.cd[k] = 0; I.cast(k, e ? e.g.position.clone() : null); } if (e && f % 9 === 4) I.st.target = e;
+        if (f % 16 === 10 && n > 0 && e && !e.def.boss) { e.elite && (e.elite.shield = 0); I.damageEnemy(e, e.hp + 99); } }); }, n); await g.p.waitForTimeout(60); }
+    return rowsOf(g.p);
+  },
+  // the boss as he really fights: his own choices, all three phases
+  async rage(g) {
+    await g.p.evaluate(() => { const b = tfBossTest.brain; for (let i = 0; i < 400 && !(b.boss && b.boss.spawn >= 1); i++) __pump(50); });
+    for (const ph of [1, 2, 3]) for (let part = 1; part <= 3; part++) { await g.p.evaluate(([ph, part]) => { const b = tfBossTest.brain; __watch('phase ' + ph + ', part ' + part, 1, 300, i => { if (!i && part === 1) b.test.setPhase(ph); I.st.hp = I.st.maxHp; I.st.dead = false; const p = I.player.position, B = b.boss?.g.position; if (B && b.boss.hp > 0) { b.boss.hp = Math.max(b.boss.hp, b.boss.max * [.8, .5, .2][ph - 1]);
+        const a = i * .02, x = B.x + Math.sin(a) * 5, z = B.z + Math.cos(a) * 5; if (W.walkable(x, z) && Math.hypot(x - p.x, z - p.z) > .4) { const d = Math.hypot(x - p.x, z - p.z); p.x += (x - p.x) / d * .3; p.z += (z - p.z) / d * .3; } if (i % 40 === 20) { const k = 'QWER'[(i / 40 | 0) % 4]; I.st.cd[k] = 0; I.cast(k, B.clone()); } } }); }, [ph, part]); await g.p.waitForTimeout(60); }
+    return rowsOf(g.p);
+  },
+  // everything small: drops, potions, level up, being hurt, statuses, marks, the chest
+  async things(g) {
+    await g.p.evaluate(async reps => { const [{ makeWeapon }, { STATUSES }, { TIDEMARKS }, { status, HERO }] = await Promise.all([import('/js/stones/weaponDrops.js'), import('/js/data/statuses.js'), import('/js/data/tidemarks.js'), import('/js/status/store.js')]); const p = I.player.position, at = i => [p.x + 2 + i % 3, p.z - 2 + i % 4]; I.G.toSpawn = 0; let n = 0;
+      const act = (l, rep, f, frames = 26) => { try { __watch(l, rep, frames, i => { if (!i) f(); }); } catch (e) { console.error(l + ' ' + e.message); } };
+      for (let rep = 1; rep <= Math.min(2, reps); rep++) {
+        for (const rar of ['common', 'magic', 'rare', 'epic', 'legendary']) act('drop ' + rar, rep, () => I.dropItem(makeWeapon(Math.random, { rar, kinds: ['sword', 'axe', 'mace'], level: 20 }), ...at(n++)));
+        act('potion', rep, () => I.dropPotion(...at(n++))); act('drink', rep, () => { I.st.pots = 5; I.st.hp = 5; I.st.potCd = 0; I.drink(); }); act('gold', rep, () => I.dropGold(...at(n++), 30)); act('level up', rep, () => { const l = I.st.lvl; I.st.lvl = 20; I.st.next = 10; I.gainXp(11); }, 50);
+        act('hurt', rep, () => { const g = I.G.godMode; I.st.invuln = 0; I.hurtPlayer(9); I.st.invuln = 9999; }); act('poof', rep, () => I.poof(p.x + 2, p.z, 1)); act('ring', rep, () => I.ringFx(p.x, p.z, .5, 4, new C.sun.color.constructor(2, 2, 1), .8));
+        I.makeEnemy(I.pickType(), p.x + 2, p.z); const e = I.enemies.at(-1); e.spawn = 1; e.hp = e.max = 1e6; e.atk = 1e9; for (const id in STATUSES) { act('status ' + id + ' foe', rep, () => status.set(e, id, { seconds: 1, from: 'test' }), 30); act('status ' + id + ' hero', rep, () => status.set(HERO, id, { seconds: 1, from: 'test' }), 30); }
+        for (const id in TIDEMARKS) act('mark ' + id, rep, () => { I.markLooks.show(id, { x: p.x + 1, z: p.z, yaw: 1 }, { r: 3, e }); }); for (const w of ['light', 'medium', 'heavy', 'ultimate']) act('blow ' + w, rep, () => I.damageEnemy(e, 5, p, 1, 0, false, null, w));
+        e.hp = 1; I.damageEnemy(e, 9); act('chest', rep, () => (I.bossChest.show || I.bossChest.place || I.bossChest.appear || I.bossChest.spawn)?.(p.x + 3, p.z, I.G.hero.treasure), 60); }
+    }, REPS); return rowsOf(g.p);
+  },
   async walk(g, stops) {
     const rows = []; for (const [label, x, z, what] of stops) {
       await g.p.evaluate(async ([label, x, z]) => { const p = I.player.position, n = Math.min(420, Math.ceil(Math.hypot(x - p.x, z - p.z) / .4)), fx = p.x, fz = p.z;
@@ -106,7 +134,7 @@ async function profile(p) {
 const all = {}, t0 = Date.now();
 for (const s of scenes) {
   const [kind, id] = s.split(':');
-  const q = kind === 'boss' ? `?bossTest=${id}&lvl=35&new=${id === 'vesperlock' ? 'vesperlock' : 'none'}` : kind === 'hero' ? `?play&zone=drownedKeep&cls=${id}&lvl=40&seed=5` : kind === 'foes' ? `?play&zone=${id}&lvl=20&seed=5` : `?play&zone=${kind}&lvl=20`;
+  const q = kind === 'boss' || kind === 'rage' ? `?bossTest=${id}&lvl=35&new=${id === 'vesperlock' ? 'vesperlock' : 'none'}` : kind === 'hero' ? `?play&zone=drownedKeep&cls=${id}&lvl=40&seed=5` : kind === 'foes' || kind === 'fight' || kind === 'things' ? `?play&zone=${id}&lvl=20&seed=5` : `?play&zone=${kind}&lvl=20`;
   const g = await open(dir, q + EXTRA, { w: 480, h: 270, init: hooks }); let rows = [];
   try { const sec = await g.load(400); await g.p.evaluate(inPage); const stop = PROF && await profile(g.p);
     rows = kind === 'boss' ? await plays.boss(g, id) : plays[kind] ? await plays[kind](g) : await plays.walk(g, (await import('./walks.mjs')).WALKS[kind]);
