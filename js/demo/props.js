@@ -16,9 +16,10 @@ export function knocker(){
     for(const s of [-1,1]){put('ball',C,[s*.2,.13,.25],[.115,.125,.07]);put('ring',D,[s*.2,.13,.27],[.12,.13,.3]);put('ball','#17233f',[s*.185,.115,.312],[.05,.06,.03]);
       put('cone',B,[s*.56,.03,-.02],[.2,.36,.06],[0,0,-s*1.35]);line(D,[[s*.46,.03,.05],[s*.7,.1,.02]],.014);line(D,[[s*.46,-.02,.05],[s*.7,-.03,.02]],.014);line(D,[[s*.08,.3,.24],[s*.31,.345,.16]],.024);}
     put('cone',B,[0,.5,-.04],[.24,.34,.07]);put('cone',B2,[-.17,.47,-.04],[.12,.28,.05],[0,0,.6]);put('cone',B2,[.17,.47,-.04],[.12,.28,.05],[0,0,-.6]);
-  },{ink:.018}),ring=sculpt(put=>{put('ring',B2,[0,-.24,.0],[.24,.27,.32]);put('ball',D,[0,-.5,.02],[.07,.06,.07]);},{ink:.016});
-  ring.position.set(0,-.13,.34);head.add(face,ring);head.position.set(0,1.95,.08);root.add(head);let t=0,say=0;
-  return {root,speak(on){say=on?1:0;},update(dt){t+=dt;head.rotation.z=.03*Math.sin(t*.9);head.rotation.x=-.06+.03*Math.sin(t*.6);ring.rotation.x=.05*Math.sin(t*1.7)+(say?.34*Math.abs(Math.sin(t*11)):0);face.scale.y=1+(say?.035*Math.sin(t*22):.008*Math.sin(t*2));}};
+  },{ink:.018}),spoon=sculpt((put,line)=>{put('ball',C,[0,.62,.0],[.15,.2,.05]);put('ball',D,[0,.63,.035],[.1,.145,.03]);line(C,[[0,.46,0],[.01,.1,.015],[0,-.3,0]],.034);put('ball',C,[0,-.33,0],[.06,.05,.035]);put('cone',B2,[-.05,-.02,.02],[.13,.26,.09],[0,0,1.25]);},{ink:.016});
+  // it knocks with a soup spoon that it holds in one fin
+  spoon.position.set(.66,-.12,.24);spoon.rotation.z=-.22;head.add(face,spoon);head.position.set(0,1.95,.08);root.add(head);let t=0,say=0;
+  return {root,speak(on){say=on?1:0;},update(dt){t+=dt;head.rotation.z=.03*Math.sin(t*.9);head.rotation.x=-.06+.03*Math.sin(t*.6);spoon.rotation.z=-.22+.05*Math.sin(t*1.7)+(say?.3*Math.abs(Math.sin(t*5.5)):0);face.scale.y=1+(say?.035*Math.sin(t*22):.008*Math.sin(t*2));}};
 }
 export const chair=(cloth=R)=>sculpt((put,line)=>{
   put('box',W,[0,.5,0],[.62,.09,.58]);put('box',cloth,[0,.56,0],[.52,.06,.48]);for(const x of [-.26,.26]){line(W2,[[x,.5,.24],[x,0,.27]],.045);line(W2,[[x,0,-.28],[x,.5,-.25],[x*.96,1.2,-.34]],.045);}
