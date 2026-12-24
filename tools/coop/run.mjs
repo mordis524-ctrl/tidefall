@@ -30,6 +30,7 @@ export const server = http.createServer((q, r) => {
   try { let b = fs.readFileSync(file); if (f.endsWith('.js') && !f.startsWith('/__')) b = patch(f, b.toString()); if (f === '/index.html') b = b.toString().replaceAll('https://cdn.jsdelivr.net/npm/three@0.170.0/', '/__three/');
     r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); } catch (e) { if (e.code !== 'ENOENT') console.error(e.message); r.writeHead(404); r.end(); }
 }).listen(0);
+server.keepAliveTimeout = 600000;   // or a slow machine now and then asks on a line that was just closed, and a module "failed to fetch"
 const base = 'http://127.0.0.1:' + server.address().port;
 const clock = () => { if (window === window.top) return; const raf = requestAnimationFrame.bind(window), pn = performance.now.bind(performance), sT = setTimeout.bind(window), cT = clearTimeout.bind(window); let on = false, now = 0, q = [], timers = [], id = 1e6;
   window.requestAnimationFrame = f => { if (on) { q.push(f); return ++id; } return raf(t => on ? q.push(f) : f(t)); };
@@ -59,6 +60,15 @@ export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 40
   return { page, errors, close: async () => { await browser.close(); }, state: () => page.evaluate(() => ({ host: F.host.duo.state(), guest: F.guest.duo.state() })) };
 }
 
+// One page of the game alone on the same fast clock: F = its window, one(seconds, t => true to stop).   ready = when it has loaded (js, in the page)
+export async function openOne(url, ready) {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--ignore-gpu-blocklist'], executablePath: process.env.BOT_CHROME || undefined }), page = await browser.newPage({ viewport: { width: 640, height: 400 } }), errors = [];
+  page.on('pageerror', e => errors.push('PAGE ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); page.on('console', m => { if (m.type() === 'error' && !/404|ERR_/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+  await page.addInitScript(clock); await page.addInitScript(() => { globalThis.__every = 12; }); await page.goto(base + '/duo.html');
+  await page.evaluate(async ([url, ready]) => { const f = document.createElement('iframe'); f.style.cssText = 'width:640px;height:400px;border:0'; f.src = url; document.body.append(f); const w = window.F = f.contentWindow, t0 = Date.now(); while (!w.eval(ready)) { await new Promise(r => setTimeout(r, 200)); if (Date.now() - t0 > 200000) throw new Error('loading took too long'); } w.__v.go(); await new Promise(r => setTimeout(r, 300));
+    const ch = new MessageChannel(); let done = null; ch.port1.onmessage = () => done(); window.one = async (s, stop) => { for (let t = 0; t < s; t += 1 / 30) { w.__v.step(1 / 30); await new Promise(r => { done = r; ch.port2.postMessage(0); }); if (stop?.(t) === true) return t; } return s; }; }, [url, ready]).catch(e => { console.error(errors.join('\n')); throw e; });
+  return { page, errors, close: () => browser.close() };
+}
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [ha, ga] = arg('skills', 'careful,careful').split(',');
   for (const seed of arg('seed', '123').split(',')) for (let k = 0; k < +arg('tries', 1); k++) {
