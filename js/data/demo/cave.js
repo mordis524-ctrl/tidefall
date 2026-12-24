@@ -26,8 +26,8 @@ export const SLIDE=[[77.5,223,-8],[82,217.5,-9.4],[82.5,211.5,-11.4],[78,207,-13
 export const LAKE={at:[76,184],rx:33,rz:18.5};         // the water. The shore lies along its south side
 export const SHORE=[[50,201.5],[58,204.8],[67,206.2],[76,206.6],[86,206],[96,203.6],[104,199]];
 export const SHORE_HALF=3.4;
-export const JETTY=[[76,204],[76,196.4]];              // a root you can walk out on
-export const LOOK={at:[76,198],r:9};                   // where the big picture opens the first time
+export const JETTY=[[62,204],[63.4,196.2]];              // a root you can walk out on
+export const LOOK={at:[74.5,201],r:8};                   // where the big picture opens the first time
 export const COOK_SPOT={at:[95.4,205.6],face:-.55};    // the Cook hides here, beside a small fire
 export const CAVE_START=[45,275.6],CAVE_BACK=[45,279.2],CAVE_OUT=[105,197.8];   // where you arrive, the way back, the quick way out
 export const GAP={at:[52,235.4],down:[41.5,229]};      // stand here and look down there

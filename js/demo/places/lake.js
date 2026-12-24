@@ -10,8 +10,8 @@ import {glowTex} from '../../core.js';
 import {deepPaint} from './deepPaint.js';
 import {DEEP,LAKE,JETTY,COOK_SPOT,CAVE_OUT} from '../../data/demo/cave.js';
 
-const WL=DEEP-.16,TREE=[76,DEEP+19.5,178.5],SIZE=2.55;
-const VIEW={eye:[76,DEEP+3.6,213.6],to:[76,DEEP+3.1,178],fog:.0045,sway:.6};
+const WL=DEEP-.16,TREE=[77.5,DEEP+15.4,178.5],SIZE=2.12;
+const VIEW={eye:[78.6,DEEP+7,214.8],to:[78,DEEP+.9,178],fog:.0045,sway:.6};
 const PALE=['#8fb7ff','#54579f','#ffffff','#7c3fb0','#e564bd','#ff9ed2','#ffe0ee','#fff3c4'];
 export function createLake(kit,root,{add,halo}){
   const R=stream(1207),all=new T.Group(),low=new T.Group();root.add(all);all.add(low);
@@ -26,12 +26,12 @@ export function createLake(kit,root,{add,halo}){
     both(()=>{const m=new T.Mesh(geo,glow);m.position.set(...TREE);m.scale.set(SIZE,-SIZE,SIZE);return m;});
   }
   const wood=carve((o,line,lamp,r)=>{
-    const [X,Y,Z]=TREE,at=(x,y,z)=>[X+x*SIZE,Y-y*SIZE,Z+z*SIZE],limb=(pts,r0,r1)=>pts.slice(1).forEach((q,i)=>{const n=pts.length-1;line(i%2?'#a56a92':'#8a5580',pts[i],q,r0+(r1-r0)*(i+.5)/n);o('puff','#8a5580',...q,(r0+(r1-r0)*(i+1)/n)*1.03);});
-    limb([at(0,-1.6,0),at(.1,.3,0),at(.28,1.5,0),at(-.05,2.4,0),at(-.2,3.3,0)],1.35,.7);
+    const [X,Y,Z]=TREE,at=(x,y,z)=>[X+x*SIZE,Y-y*SIZE,Z+z*SIZE],limb=(pts,r0,r1)=>pts.slice(1).forEach((q,i)=>{const n=pts.length-1;line(i%2?'#8a6aa0':'#6f558c',pts[i],q,r0+(r1-r0)*(i+.5)/n);o('puff','#6f558c',...q,(r0+(r1-r0)*(i+1)/n)*1.03);});
+    limb([at(-.3,-4.6,0),at(0,-1.6,0),at(.1,.3,0),at(.28,1.5,0),at(-.05,2.4,0),at(-.2,3.3,0)],1.35,.7);
     for(let i=0;i<9;i++){const a=i*2.4,x=Math.cos(a),z=Math.sin(a),d=i===8?.3:1.6;limb([at(.1-.03*i,1.4+i*.17,0),at(x*d*.6,2.4+i*.1,z*d*.6),at(x*d,3.1+i*.19,z*d)],.4,.16);}
     // the other roots of the forest above: they come through the ceiling everywhere, most of them stop halfway
     for(let i=0;i<46;i++){
-      const a=r()*6.283,d=.25+r()*.85,x=LAKE.at[0]+Math.cos(a)*LAKE.rx*d,z=LAKE.at[1]-3+Math.sin(a)*(LAKE.rz+3)*d;if(Math.hypot(x-X,z-Z)<9||z>200)continue;
+      const a=r()*6.283,d=.25+r()*.85,x=LAKE.at[0]+Math.cos(a)*LAKE.rx*d,z=LAKE.at[1]-3+Math.sin(a)*(LAKE.rz+3)*d;if(Math.hypot(x-X,z-Z)<9||z>193||z>Z-3&&Math.abs(x-X)<13)continue;
       const l=5+r()*9*(z<172?1.25:.8),top=DEEP+24,pts=[];for(let k=0;k<=6;k++)pts.push([x+Math.sin(k*1.1+i)*.7+(k>3?Math.sin(i*3)*(k-3)*.3:0),top-l*k/6*1.5,z+Math.cos(k*.9+i)*.6]);
       limb(pts,.55,.07);for(let k=3;k<=6;k++){const [u,v,w]=pts[k];o('bud','+'+['#ffb0dc','#ffd08a','#9ff2ff'][(i+k)%3],u+.12,v-.2,w,.1+.09*r());}
     }
@@ -42,12 +42,12 @@ export function createLake(kit,root,{add,halo}){
     const n=56,k=12,xyz=[],rgb=[],lit=[],idx=[],c=new T.Color(),d=new T.Color();
     for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){
       const a=(i/n*1.24-.12)*Math.PI,v=j/k,bend=1+.1*drift(i*.5,j*.6,1.4,3)-.22*v*v,x=LAKE.at[0]-Math.cos(a)*(LAKE.rx+2.5)*bend,z=LAKE.at[1]-Math.sin(a)*(LAKE.rz+3)*bend+1,y=DEEP-.8+v*27+(drift(i,j,1.3,5)-.5)*1.5;
-      xyz.push(x,y,z);c.set(['#7d7bbd','#6a78b0','#8f86c9','#6272a8'][(i*7+j*3)%4]);rgb.push(c.r,c.g,c.b);
-      d.set('#4a5fd0').multiplyScalar(.55*Math.exp(-v*3.2)).add(c.set('#c06ad0').multiplyScalar(.62*Math.exp(-((v-.42)**2)*9)*Math.max(.25,Math.sin(a))));d.r+=.05;d.g+=.05;d.b+=.13;lit.push(d.r,d.g,d.b);
+      xyz.push(x,y,z);c.set(['#6d6bad','#5a78b0','#7f76b9','#4f72a8'][(i*7+j*3)%4]);rgb.push(c.r,c.g,c.b);
+      d.set('#2f9fc0').multiplyScalar(.6*Math.exp(-v*4)).add(c.set('#c06ad0').multiplyScalar(.36*Math.exp(-((v-.42)**2)*9)*Math.max(.25,Math.sin(a))));d.r+=.03;d.g+=.035;d.b+=.08;lit.push(d.r,d.g,d.b);
       if(i<n&&j<k){const q=j*(n+1)+i;idx.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1);}
     }
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
-    const f=g.toNonIndexed(),L=new T.Float32BufferAttribute(idx.flatMap(q=>[lit[q*3],lit[q*3+1],lit[q*3+2]]),3);f.computeVertexNormals();
+    const f=g.toNonIndexed(),L=new T.Float32BufferAttribute(idx.flatMap(q=>[lit[q*3],lit[q*3+1],lit[q*3+2]]).map((v,i)=>v*(.62+.76*roll(Math.floor(i/9),5))),3);f.computeVertexNormals();
     const m=add(f);f.setAttribute('lit',L);m.material=deepPaint({side:T.DoubleSide});all.add(m);const b=m.clone();low.add(b);
   }
   // ---- the water ----
@@ -69,19 +69,19 @@ export function createLake(kit,root,{add,halo}){
     vertexShader:`attribute float arm;uniform float t;varying vec3 vC,vN,vV;varying float vA;void main(){float ph=instanceMatrix[3].x*1.7+instanceMatrix[3].z,beat=sin(t*2.1+ph);vec3 q=position;
       if(arm<=0.){q.xz*=1.-.1*beat;q.y*=1.+.12*beat;}else{q.x+=sin(t*1.7+ph+q.y*2.3)*.16*arm;q.z+=cos(t*1.3+ph+q.y*1.9)*.14*arm;q.y+=.1*beat;}
       vC=instanceColor;vA=arm;vec4 v=modelViewMatrix*instanceMatrix*vec4(q,1.);vN=normalize(mat3(modelViewMatrix)*mat3(instanceMatrix)*normal);vV=normalize(-v.xyz);gl_Position=projectionMatrix*v;}`,
-    fragmentShader:`varying vec3 vC,vN,vV;varying float vA;void main(){float rim=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.7);vec3 c=vA>0.?vC*(.75*(1.15-vA)):vC*(.2+1.05*rim)+vec3(1.,.93,.8)*.16;gl_FragColor=vec4(c,1.);}`});
+    fragmentShader:`varying vec3 vC,vN,vV;varying float vA;void main(){float rim=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.7);vec3 c=vA>0.?vC*(.42*(1.15-vA)):vC*vC*(.14+.8*rim)+vC*.07;gl_FragColor=vec4(c,1.);}`});
   const [bells,under]=both(()=>{const m=new T.InstancedMesh(jelly,jellyPaint,N);J.forEach((j,i)=>m.setColorAt(i,j.c));m.frustumCulled=false;return m;});under.renderOrder=-3;under.instanceMatrix=bells.instanceMatrix;under.instanceColor=bells.instanceColor;
   const points=(n,size,a)=>{const xyz=new Float32Array(n*3),rgb=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(xyz,3));g.setAttribute('color',new T.BufferAttribute(rgb,3));const mat=new T.PointsMaterial({map:glowTex,size,vertexColors:true,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false});
     const [m,q]=both(()=>{const p=new T.Points(g,mat);p.frustumCulled=false;return p;});q.renderOrder=-3;void m;return {xyz,rgb,g,n};};
-  const halos=points(N,5.2,.42),fallen=points(120,.42,.95);
+  const halos=points(N,5.2,.3),fallen=points(120,.42,.95);
   J.forEach((j,i)=>halos.rgb.set([j.c.r,j.c.g,j.c.b],i*3));for(let i=0;i<120;i++){const c=J[i%5].c;fallen.rgb.set([c.r,c.g,c.b],i*3);}
   halo(TREE[0],DEEP+8.5,TREE[2]+1,34,'#ff9ad8',.32);
   // ---- lily pads and shore lights ----
   add(carve((o,line,lamp,r)=>{
-    for(let i=0;i<64;i++){const a=.12*Math.PI+r()*.76*Math.PI,d=.74+r()*.24,x=LAKE.at[0]+Math.cos(a)*LAKE.rx*d,z=LAKE.at[1]+Math.sin(a)*LAKE.rz*d,s=.35+r()*.5;if(Math.abs(x-JETTY[0][0])<2.2)continue;o('disc',i%2?'#3fa58f':'#4c8fb4',x,WL+.05,z,s,1,s*.86,0,r()*6);if(i%4===0){for(let k=0;k<5;k++)o('gem',i%8?'+#ff9fd8':'+#ffe39a',x+Math.cos(k*1.257)*.16,WL+.2,z+Math.sin(k*1.257)*.16,.1,.17,.1);}}
+    for(let i=0;i<64;i++){const a=.12*Math.PI+r()*.76*Math.PI,d=.74+r()*.24,x=LAKE.at[0]+Math.cos(a)*LAKE.rx*d,z=LAKE.at[1]+Math.sin(a)*LAKE.rz*d,s=.35+r()*.5;if(Math.abs(x-63)<2.4)continue;o('disc',i%2?'#3fa58f':'#4c8fb4',x,WL+.05,z,s,1,s*.86,0,r()*6);if(i%4===0){for(let k=0;k<5;k++)o('gem',i%8?'+#ff9fd8':'+#ffe39a',x+Math.cos(k*1.257)*.16,WL+.2,z+Math.sin(k*1.257)*.16,.1,.17,.1);}}
     // the great root you can walk out on
-    const [a,b]=JETTY;for(let i=0;i<9;i++){const z=a[1]+1.2-i*1.12,q=1.15-.035*i;o('rod',i%2?'#a56a92':'#8a5580',a[0]+.12*Math.sin(i*1.3),DEEP-.62,z,q,1.2,.66,Math.PI/2);o('puff','#b87ba0',a[0]+.5*Math.sin(i*2.1),DEEP-.07,z,.4,.08,.42);}
-    for(const s of [-1,1])for(let i=0;i<4;i++){const z=a[1]-1.2-i*2;line('#a56a92',[a[0]+s*1.05,DEEP-.3,z],[a[0]+s*1.3,DEEP+.62,z-.2],.07);o('bud','+'+['#ffd08a','#ff9fd8'][i%2],a[0]+s*1.32,DEEP+.74,z-.2,.12);}
+    const [a,b]=JETTY;for(let i=0;i<9;i++){const z=a[1]+1.2-i*1.12,q=1.15-.035*i,mx=a[0]+(b[0]-a[0])*Math.max(0,(i-1)/7);o('rod',i%2?'#8a6aa0':'#6f558c',mx+.12*Math.sin(i*1.3),DEEP-.62,z,q,1.2,.66,Math.PI/2);o('puff','#9a80b4',mx+.5*Math.sin(i*2.1),DEEP-.07,z,.4,.08,.42);}
+    for(const s of [-1,1])for(let i=0;i<4;i++){const z=a[1]-1.2-i*2,mx=a[0]+(b[0]-a[0])*(1.2+i*2)/7.8;line('#8a6aa0',[mx+s*1.05,DEEP-.3,z],[mx+s*1.3,DEEP+.62,z-.2],.07);o('bud','+'+['#ffd08a','#ff9fd8'][i%2],mx+s*1.32,DEEP+.74,z-.2,.12);}
     void b;
   },88));
   // ---- the Cook's kitchen: a fire, a dented pot, and everything that went wrong so far ----
