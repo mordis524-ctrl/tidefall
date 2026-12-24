@@ -88,7 +88,7 @@ export function createFall(kit,enter){
     const list=new Map(),put=(geo,mat,x,y,z,s,lean=0)=>{if(!list.has(geo))list.set(geo,{mat,all:[]});list.get(geo).all.push(M.clone().compose(V.set(x,y,z),q.setFromEuler(e.set(lean,R()*6.28,0)),W.setScalar(s)));};
     const bush=cushion(pal),bloom=flowers(pal),bed=meadow(pal);
     for(let i=0;i<120;i++){const x=-139+R()*33,z=-3+R()*31;if(!inCliff(x,z)||edge(x,z)<1.3||Math.abs(x-LX)<3.6)continue;const y=cliffAt(x,z)-.05;if(i%4===0)put(bush,petals,x,y,z,.6+R()*.5);else{put(bloom,paintFor(bloom),x,y,z,.9+R()*.4);put(bed,petals,x,y,z,1);}}
-    for(const [x,z,s] of [[-106.4,16.9,.55],[-119.2,17.8,.6],[-120.2,21.6,.8],[-108.4,11.9,.7],[-103.8,12.6,.6]])put(crag,finish,x,0,z,s*1.25);
+    for(const [x,z,s] of [[-106.4,16.9,.55],[-119.2,17.8,.6],[-120.2,21.6,.8],[-103.8,12.6,.6]])put(crag,finish,x,0,z,s*1.25);
     for(const [x,z,s] of [[-105.6,11.4,.62],[-104.4,17.6,.5],[-110.2,20.9,.4]])put(bush,petals,x,0,z,s);
     for(const [geo,{mat,all}] of list){const m=new T.InstancedMesh(geo,mat,all.length);all.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();root.add(m);}
     const trees=[[-110.4,5,.95],[-121.6,6.6,1.05],[-130.5,13,.9]];

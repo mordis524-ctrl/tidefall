@@ -78,7 +78,7 @@ export function chart({atlas,player,hud,enemies},trip){
         'Hold the bell · '+(e.pack?e.wave:e.wave+1)+'/'+def.waves.length;
       return [def.name+' · '+Math.max(0,Math.ceil(e.end-s.time))+'s',task];
     }
-    const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.away?'Something glows further in':s.cave?'South arch to return':
+    const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.away?s.hint||'':s.cave?'South arch to return':
       town&&!s.won?(q.pack?'Defeat the bailiffs':q.ending?'Else is free':q.free?'Return to Else':
         q.read.size>=2&&q.met.size===3?'Ring with Nim':'Talk '+q.met.size+'/3 · Clues '+Math.min(q.read.size,2)+'/2'):
       s.near>=0&&s.known.size>1?'Click a lit bell to travel':s.won?'The Vale sings again':

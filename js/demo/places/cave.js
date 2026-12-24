@@ -16,7 +16,7 @@ import {createLake} from './lake.js';
 const [X0,Z0,X1,Z1]=C.CAVE_BOX,DEEP=C.DEEP,PIT={x:43.4,z:236.8,rx:6.7,rz:9.6,y:-20};
 const inBrook=(x,z)=>((x-64.7)/8.7)**2+((z-226.4)/3.7)**2<1,pit=(x,z)=>((x-PIT.x)/PIT.rx)**2+((z-PIT.z)/PIT.rz)**2;
 const shoreIn=(x,z)=>(1-Math.hypot((x-C.LAKE.at[0])/C.LAKE.rx,(z-C.LAKE.at[1])/C.LAKE.rz))*C.LAKE.rz;   // meters into the lake, about
-const open=(x,z)=>{const [d,h]=C.caveFloor(x,z,false);return C.inLake(x,z)&&d>-.2?[-.5,DEEP-.25-1.6*Math.min(1,shoreIn(x,z)/2.6)]:[d,h];};
+const open=(x,z)=>{const [d,h]=C.caveFloor(x,z,false),out=-shoreIn(x,z);if(out>=0&&out<d)return [out,DEEP-.3];return C.inLake(x,z)&&d>-.2?[-.5,DEEP-.25-1.6*Math.min(1,shoreIn(x,z)/2.6)]:[d,h];};
 // The rock around the way. North of it the wall is high; south of it, where the camera looks over, it stays low.
 function rockAt(x,z){
   if(pit(x,z)<1)return PIT.y;
@@ -24,7 +24,8 @@ function rockAt(x,z){
   const [d,h]=open(x,z);if(d<0)return h+(d>-.5?0:(drift(x,z,2.2,6)-.5)*.12);
   if(z<189)return h+Math.min(2.2+1.6*drift(x,z,2.4,8),d*2.2);   // behind the lake the rock stays low, the great wall stands there (lake.js)
   const gx=open(x+.8,z)[0]-open(x-.8,z)[0],gz=open(x,z+.8)[0]-open(x,z-.8)[0],k=.5-.5*gz/(Math.hypot(gx,gz)||1),most=1.9+k*k*6.4,rise=.75+k*4.2;   // k = 1: the floor lies south of here
-  return h+Math.min(most+(drift(x,z,3,8)-.5)*1.8*k,d*rise+(drift(x,z,1.7,9)-.5)*Math.min(1,d)*1.2);
+  const cap=z<217&&z>200&&Math.abs(x-78)<15?DEEP+Math.max(.5,(z-205.5)*.55):99;   // nothing stands between the lake's own camera and the lake
+  return Math.min(Math.max(cap,h),h+Math.min(most+(drift(x,z,3,8)-.5)*1.8*k,d*rise+(drift(x,z,1.7,9)-.5)*Math.min(1,d)*1.2));
 }
 const LIGHTS=[
   [45,2.4,281,'#9deeff',13,2.3],[51,.8,262,'#ff8fd0',5.5,1.3],[63,-.6,268,'#ffb45e',5.5,1.3],[73,-2,259,'#7dffd0',6,1.1],
@@ -58,7 +59,7 @@ export function createCave(kit,hills,fall){
   // ---- rock and floor ----
   {
     const grid={x0:X0,z0:Z0,nx:X1-X0+1,nz:Z1-Z0+1,raw:null};grid.raw=new Float32Array(grid.nx*grid.nz);for(let j=0,k=0;j<grid.nz;j++)for(let i=0;i<grid.nx;i++,k++)grid.raw[k]=rockAt(X0+i,Z0+j);
-    const {flat,rock}=cutGround(grid,{keep:(x,z)=>pit(x,z)<1.6||(open(x,z)[0]<5.5&&!(C.inLake(x,z,-2.4)))||inBrook(x,z),box:C.CAVE_BOX,tint,fine:3});
+    const {flat,rock}=cutGround(grid,{keep:(x,z)=>pit(x,z)<1.6||(open(x,z)[0]<5.5&&!(C.inLake(x,z,z<188?-.4:-2.4)))||inBrook(x,z),box:C.CAVE_BOX,tint,fine:3});
     // light stays in the way: a few steps into the rock it is night
     const near=(x,yy,z)=>pit(x,z)<1.3||inBrook(x,z)?1:C.inLake(x,z)&&open(x,z)[0]===-.5?1-T.MathUtils.smoothstep(shoreIn(x,z),.1,1.9):1-T.MathUtils.smoothstep(open(x,z)[0],.7,3.1),side=(x,yy,z)=>pit(x,z)<1.3||z<190?1:1-.95*T.MathUtils.smoothstep(open(x,z)[0],1.3,4.2);
     add(flat,deepPaint({map:floorPicture()}),near);add(rock[0],plain,side);
@@ -152,6 +153,7 @@ export function createCave(kit,hills,fall){
     shade+=((z<212?.45:1)-shade)*Math.min(1,dt*2);hero.at.value.copy(player.position);hero.light.value=shade*(.96+.04*Math.sin(t*3.1));
     if(Math.hypot(x-C.CAVE_BACK[0],z-C.CAVE_BACK[1])<1.75)return leave(false);
     if(Math.hypot(x-C.CAVE_OUT[0],z-C.CAVE_OUT[1])<1.7)return leave(true);
+    kit.trip.state.hint=z<212?'Stand still and look':group&&group.some(e=>!e.dead&&!e.calm)?'They live here':'Something glows further in';
     fight(x,z);sliding(dt);look(dt,x,z);lake.update(t,dt,z<222);
     candle.material.opacity=.7+.12*Math.sin(t*9)+.08*Math.sin(t*23);day.material.opacity=.7+.08*Math.sin(t*2);brook.position.y=-8.05+.03*Math.sin(t*1.4);
     drip-=dt;if(drip<0){drip=1.4+Math.random()*3;if(z>212)placeSfx('drip');}

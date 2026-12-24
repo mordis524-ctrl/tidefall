@@ -39,7 +39,7 @@ export function createFarVale(root,hills){
   // ---- the ground, and sea to the end of the world. Its outer ring wears one dot of the picture's own sea ----
   const map=new T.TextureLoader().load('assets/demo/vale-far.webp');map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
   {
-    const S=160,B=900,xyz=[],uv=[],idx=[],quad=(a,b,c,d,flat)=>{const o=xyz.length/3;for(const [x,z] of [[a,b],[c,b],[a,d],[c,d]]){xyz.push(x,0,z);uv.push(flat?.004:(x+S)/(S*2),flat?.004:1-(z+S)/(S*2));}idx.push(o,o+2,o+1,o+1,o+2,o+3);};
+    const S=160,B=600,xyz=[],uv=[],idx=[],quad=(a,b,c,d,flat)=>{const o=xyz.length/3;for(const [x,z] of [[a,b],[c,b],[a,d],[c,d]]){xyz.push(x,0,z);uv.push(flat?.004:(x+S)/(S*2),flat?.004:1-(z+S)/(S*2));}idx.push(o,o+2,o+1,o+1,o+2,o+3);};
     quad(-S,-S,S,S);quad(-B,-B,B,-S,1);quad(-B,S,B,B,1);quad(-B,-S,-S,S,1);quad(S,-S,B,S,1);
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new T.Mesh(g,new T.MeshLambertMaterial({map}));m.position.y=-.45;all.add(m);
@@ -105,13 +105,13 @@ export function createFarVale(root,hills){
       const s=Math.sin(clock*.17),base=hills.lift.base,top=TOP.h-base;
       eye.set(EDGE.at[0]+4.6+s*.5,top+8.2+.12*Math.sin(clock*.4),EDGE.at[1]+12.4);to.set(26+s*3,-.5-base,-34);
       goal.setFromRotationMatrix(mat.lookAt(eye,to,up));void hero;
-      camera.position.lerp(eye,k);camera.quaternion.slerp(goal,k);
+      camera.position.lerp(eye,k);camera.quaternion.slerp(goal,k);camera.near=.1+.9*k;camera.updateProjectionMatrix();   // finer depth far away: no specks on the horizon
       scene.fog.density=T.MathUtils.lerp(fog,.0031,k);scene.fog.color.lerp(haze,k);
       const sky=view.userData.sky;sky.position.set(camera.position.x,camera.position.y+base,camera.position.z);sky.material.opacity=Math.min(1,k*1.6);
     },
     restore(camera){
       if(fog===undefined)return;
-      camera.position.copy(pos);camera.quaternion.copy(rot);camera.updateMatrixWorld();scene.fog.density=fog;scene.fog.color.copy(was);fog=undefined;
+      camera.position.copy(pos);camera.quaternion.copy(rot);camera.updateMatrixWorld();camera.near=.1;camera.updateProjectionMatrix();scene.fog.density=fog;scene.fog.color.copy(was);fog=undefined;
     }
   };
 }
