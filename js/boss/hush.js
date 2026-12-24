@@ -196,7 +196,7 @@ export function createHush(env) {
     if ((e.roar -= dt) > 0 || (e.rest -= dt) > 0) return false;
     if (e.gcd <= 0) {
       if (S.busy) { const m = S.next(d < K.melee.reach + FAIR.chase); if (m === 'melee3' && d > K.melee.reach + FAIR.chase + .8) S.rest(e, ph()); else if (m) begin(m, true); else S.rest(e, ph()); return false; }
-      if (env.seen?.(e) ?? true) { const m = choose(e, d); if (m) { S.lead(m === 'Q' && d > K.train.fromM ? 'farQ' : m, ph()); begin(m); return false; } }
+      if (env.seen?.(e) ?? true) { const m = choose(e, d); if (m) { S.lead(m === 'Q' && d > K.hears.fromM ? 'farQ' : m, ph()); begin(m); return false; } }
     }
     if (prey().jump || S.busy) return false;
     if (d < K.melee.reach && e.melee <= 0 && e.gcd <= 0) { S.lead('melee', ph()); begin('melee'); return false; }
