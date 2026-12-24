@@ -2,14 +2,14 @@
 // Shapes: js/quests/rules.js. The clue stands in the first scene: every night the bird tips her head and waits, "like it's my turn."
 import {AT} from './spots.js';
 const V='bellwake',Q='demo.quiet',J='demo.june',W='demo.hush',H='demo.harlan',B='demo.pickle';
-const say={picked:[J,'say']},keep={picked:[J,'keep']},won={beat:'drownedKeep'},step=s=>({quest:[Q,s]});
+const say={picked:[J,'say']},keep={picked:[J,'keep']},won={beat:'drownedKeep'},over={quest:[Q,'done']},step=s=>({quest:[Q,s]});
 // It takes a while: if the Captain fell before this story ended (the endings called Late), Harlan talks about other things first
 const later={any:[{quest:[Q,'say']},{quest:[Q,'keep']},{met:[H,2]}]};
 const his={pitch:128,sway:.12,pace:5.8,size:1.16,breath:.44,buzz:'soft',bounce:.03},june={pitch:246,sway:.28,pace:8,size:.96,breath:.16,buzz:'round',bounce:.14};
 const NIGHT='’Night, you old goat. Scoot over.';
 export const PEOPLE=[
   {id:H,zone:V,name:'Harlan',job:'Whispers',at:AT.harlan,face:.3,color:'#5a6f8f',
-    spots:[{when:{any:[step('both'),step('night')]},at:AT.harlanIn,face:.35},{when:step('after'),at:AT.harlanWindow,face:-.5},{when:say,at:AT.harlanPorch,face:.35},{when:keep,at:AT.gate,face:.2}],
+    spots:[{when:{any:[step('both'),step('night')]},at:AT.harlanIn,face:.35},{when:step('after'),at:AT.harlanWindow,face:-.5},{when:{...say,...over},at:AT.harlanPorch,face:.35},{when:{...keep,...over},at:AT.gate,face:.2}],
     look:{model:'heroMRobe',hair:'#b8b4ac',dye:{main:'royal',trim:'cream',metal:'slate'},scale:1.02},wear:[['knitCap','#8a4a3a'],['beard','#cfcabf'],['scarf','#d98f4a']],build:[.98,1.06,1],idle:.6,voice:his,
     lines:[
       {id:'demo.harlan.sayAfter',once:true,weight:5,when:{...say,...won,...later},text:'She said “Good night” in MY voice last night. The rest was still June. So we’re about half and half now. That’s how it always was.'},
@@ -20,7 +20,7 @@ export const PEOPLE=[
       {id:'demo.harlan.keep1',once:true,weight:2,when:keep,text:'I put a rug down, for the boots. It’s nice and quiet in there. The good kind. Like when somebody’s reading in the same room.'},
       {id:'demo.harlan.keep2',when:keep,text:'I scoot over every night. She watches me do it. I think she approves.'},
       {id:'demo.harlan.a',text:'Not so loud. She’s got ears like a cat. Don’t tell her I said cat.'}]},
-  {id:B,zone:V,name:'Pickle',job:'A magpie',at:AT.pickle,face:-.25,spots:[{when:say,at:AT.pickleOut,face:-.2}],body:'magpie',still:true,head:1.35,reach:2.9,color:'#33405f',voice:june,
+  {id:B,zone:V,name:'Pickle',job:'A magpie',at:AT.pickle,face:-.25,spots:[{when:{...say,...over},at:AT.pickleOut,face:-.2}],body:'magpie',still:true,head:1.35,reach:2.9,color:'#33405f',voice:june,
     lines:[
       {id:'demo.pickle.sayAfter',once:true,weight:5,when:{...say,...won},voice:his,text:'Boots, Pickle!'},
       {id:'demo.pickle.a',text:'Boots, Harlan!'},{id:'demo.pickle.b',text:'Did you eat?'},{id:'demo.pickle.c',text:'Who left this open?'},{id:'demo.pickle.d',text:'That’s my GOOD spoon.'}]}
@@ -83,7 +83,7 @@ export const SCENES=[
    choices:[{text:'(Go outside.)',do:{step:'after'}}]},
 
   {id:'quiet.fetch',lines:[{who:H,text:'What does she want? Is it the seeds? I got her the good seeds.'}],
-   choices:[{text:'What did you used to say to June, when the lamp went out?',to:'quiet.fetch.night'}]},
+   choices:[{text:'What did you say to June at night, when the lamp went out?',to:'quiet.fetch.night'}]},
   {id:'quiet.fetch.night',lines:[{who:H,text:'Nothing. Just “Good night, June.” Everybody says good night. …Oh.'}],
    choices:[{text:'I think it’s your turn, Harlan.',do:{step:'both'}}]},
   {id:'quiet.both',lines:[

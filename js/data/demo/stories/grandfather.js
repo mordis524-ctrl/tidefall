@@ -5,7 +5,7 @@ import {AT} from './spots.js';
 const T='applebellGreen',V='bellwake',Q='demo.grandfather',P='demo.grandpa',M='demo.merry',MT='demo.merryTown',O='demo.otis',OT='demo.otisTown',OH='demo.otisHome',N='demo.ned';
 const road={picked:[P,'road']},home={picked:[P,'home']},moved={any:[{quest:[Q,'town']},{quest:[Q,'done']}]},won={beat:'drownedKeep'};
 const merry={name:'Merry Copperluck',color:'#7a3fb0',look:{model:'heroF',hair:'#d8582a',dye:{main:'violet',trim:'sunflower',metal:'sunGold'},scale:1.02},wear:[['scarf','#e8b84a'],['sash','#d9a827']],build:[1,1,1],idle:1.3,voice:'gambler'};
-const otis={name:'Otis Fenn',color:'#4f6a2c',look:{model:'heroM',hair:'#e4e0d6',dye:{main:'moss',trim:'cream',metal:'slate'},scale:.98},wear:[['strawHat','#b9a06a','#d2263a'],['moustache','#e4e0d6']],build:[1,1.02,1.02],idle:.55,
+const otis={name:'Otis Fenn',color:'#4f6a2c',look:{model:'heroM',hair:'#e4e0d6',dye:{main:'moss',trim:'cream',metal:'slate'},scale:.98},wear:[['topHat','#6e4a34','#d2263a'],['moustache','#e4e0d6']],build:[1,1.02,1.02],idle:.55,
   poses:[{pose:'sit',y:.5}],still:true,voice:{pitch:112,sway:.08,pace:5,size:1.14,breath:.3,buzz:'reed',bounce:.02}};
 export const PEOPLE=[
   {id:M,zone:V,job:'Never loses',when:{not:moved},at:AT.merry,face:.2,...merry,lines:[{id:'demo.merry.a',text:'Heads I win, tails I win. I’m so tired of it.'}]},
@@ -70,7 +70,7 @@ export const SCENES=[
   {id:'cards.sir',lines:[{who:O,text:'No, thank you. I’ve never been won before. It’s a nice change.'}],next:'cards.lose'},
   {id:'cards.lose',lines:[
     {who:M,text:'I never cheat. I don’t have to. I’ve never lost a game in my life. And today I’ve tried to lose him FOUR TIMES!'},
-    {who:M,text:'Would you win him off me? Please? He’s started giving me advice.'}],
+    {who:M,text:'Would you win him from me? Please? He’s started giving me advice.'}],
    choices:[deal,{text:'Can’t you just give him back?',to:'cards.give'}]},
   {id:'cards.give',lines:[{who:M,text:'You can’t give back a win! Then it wasn’t a game. Then I’m just a woman with a table who takes people’s grandfathers.'}],
    choices:[deal,{text:'Let me think about it.',do:{stay:true}}]},
@@ -144,7 +144,7 @@ export const SCENES=[
     {who:M,text:'I LOST! Did you see that? I’ve never… What do people DO now? Do we shake hands? I’m going to shake everybody’s hand!'}],
    choices:[{text:'(Shake her hand.)',to:'cards.win.home'}]},
   {id:'cards.win.home',lines:[
-    {who:M,text:'Take the chair with the wheels, too! Take everything! They’ll finally let me play in a town! Applebell, by the lamps! Come and beat me!'},
+    {who:M,text:'Take the chair with the wheels, too! They’ll finally let me play in a town! Applebell, by the lamps! Come and beat me!'},
     {who:O,text:'What’s for supper?'},
     {who:N,text:'Soup. Sorry.'},
     {who:null,text:'Otis nods. He carries his own bag up the hill. He doesn’t let Ned take it.'}],

@@ -73,7 +73,7 @@ const house=({w=4.6,d=3.2,roof=['#3ca9a3','#256778'],edge='#e8c98c',open=false})
   if(!open)o('box','+'+p.paper,0,h/2+.2,0,w,h,d);
   else{                                                                 // left of the window, over it, under it, and the room behind it
     const a=w*.52-w/2;o('box','+'+p.paper,(a-w/2)/2,h/2+.2,0,a+w/2,h,d);o('box','+'+p.paper,(a+w/2)/2,h+.02,0,w/2-a,.36,d);o('box','+'+p.paper,(a+w/2)/2,.58,0,w/2-a,.76,d);o('box','+'+p.paper,w/2-.09,h/2+.2,0,.18,h,d);
-    o('box','#c98a55',(a+w/2)/2,1.4,-.25,w/2-a,1.3,d-1.7);for(const y of [1.32,1.72])o('box','#8a5230',(a+w/2)/2-.35,y+.12,z-.95,1.1,.06,.26);for(let i=0;i<5;i++)o('rod',['#f2a7b5','#7fb4d8','#fff1d8','#e8b84a','#7fbf5a'][i],a+.22+i*.21,(i%2?1.54:1.94),z-.93,.075,.16,.075);o('box',p.wood,(a+w/2)/2,1.0,z+.06,w/2-a+.2,.1,.42);o('rod',p.bark,w/2-.5,1.98,z-.35,.02,.3,.02);o('cap',p.roof,w/2-.5,1.86,z-.35,.2,.14,.2);o('puff','+'+p.glow,w/2-.5,1.72,z-.35,.13,.15,.13);
+    o('box','#c98a55',(a+w/2)/2,1.4,-.25,w/2-a,1.3,d-1.7);for(const y of [1.32,1.72])o('box','#8a5230',(a+w/2)/2-.35,y+.12,z-.95,1.1,.06,.26);for(let i=0;i<5;i++)o('rod',['#f2a7b5','#7fb4d8','#fff1d8','#e8b84a','#7fbf5a'][i],a+.22+i*.21,(i%2?1.54:1.94),z-.93,.075,.16,.075);o('box',p.wood,(a+w/2)/2,1.0,z+.06,w/2-a+.2,.1,.42);o('rod',p.bark,w/2-.5,1.98,z-.35,.02,.3,.02);o('cap',p.roof,w/2-.5,1.86,z-.35,.2,.14,.2);
   }
   for(const x of [-w/2,w/2])for(const s of [-1,1])o('box',p.bark,x,h/2+.2,s*z,.2,h+.1,.2);o('box',p.bark,0,h+.22,z,w+.2,.18,.22);
   const door=open?-.95:-.9;o('box',p.bark,door,1.12,z+.05,1.16,1.95,.12);for(let i=-2;i<=2;i++)o('box',p.wood,door+.2*i,1.1,z+.12,.17,1.78,.08);o('bud','+'+p.sun,door+.38,1.05,z+.2,.07);
@@ -108,7 +108,7 @@ function magpie(){
 export const STORY_BODIES={magpie};
 
 export function createStoryProps(env,zone){
-  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,due=0,dark=0;
+  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,due=0,dark=0,glow=null;
   // night, in a talk only: a blue veil over the world, under the words
   const veil=document.createElement('div');veil.id='demoNight';veil.setAttribute('aria-hidden','true');document.body.append(veil);
   const NIGHT={'quiet.lamp':.5,'quiet.wait':.5,'quiet.said':.42,'quiet.both':.42,'quiet.night':.62};
@@ -132,8 +132,9 @@ export function createStoryProps(env,zone){
     put(deck(),[x,z+.55]);const home={...pick('demo.grandpa','home'),...gone(G)},road={...pick('demo.grandpa','road'),...gone(G)};
     put(armchair(true),behind(AT.otisHome,.3),{yaw:.3,when:home});put(bag(),beside(AT.otisHome,.3,.95,.1),{yaw:-.3,when:home});put(bowls(),[x+.75,z+1.75],{when:road,r:.45});
     // Indoor Voice
-    const [u,w]=AT.cabin,say=pick('demo.june','say'),keep=pick('demo.june','keep');put(house({w:4.8,d:3.4,open:true}),AT.cabin);for(const k of [-1.7,0,1.7])circles.push({x:u+k,z:w,r:1.55});
-    put(boots(),[u-1.85,w+2.15],{yaw:.25,when:{any:[say,keep,q(Q,'after')]}});
+    const [u,w]=AT.cabin,say={...pick('demo.june','say'),...q(Q,'done')},keep={...pick('demo.june','keep'),...q(Q,'done')};put(house({w:4.8,d:3.4,open:true}),AT.cabin);for(const k of [-1.7,0,1.7])circles.push({x:u+k,z:w,r:1.55});
+    glow=put(sculpture(o=>o('puff','+'+p.glow,0,0,0,.13,.15,.13)),[u+1.9,w+1.35],{y:1.72}).g.children[0];                      // the lamp he blows out
+    put(boots(),[u-1.85,w+2.15],{yaw:.25,when:{any:[q(Q,'done'),q(Q,'after'),q(Q,'night')]}});
     put(stand(),AT.pickleOut,{yaw:-.2,when:say,r:.3});put(cups(),[AT.harlanPorch[0]-.95,AT.harlanPorch[1]+.1],{when:say,r:.35});
     put(rug(6.6),[(AT.gate[0]+AT.door[0])/2+.35,38.85],{yaw:.1,when:keep});put(sock(),[u-.95,w+1.98],{y:1.4,when:keep});
   }
@@ -144,11 +145,11 @@ export function createStoryProps(env,zone){
     if(!NEW.shops)put(createCardTable(),AT.merryTownTable,{yaw:.25,when:gone(G),r:.72});
     const road={...pick('demo.grandpa','road'),...gone(G)},home={...pick('demo.grandpa','home'),...gone(G)};
     put(armchair(false),behind(AT.otisTown,.15),{yaw:.15,when:road});put(bag(),beside(AT.otisTown,.15,-.85,.2),{yaw:.3,when:road});
-    put(applePost(),[AT.otisTown[0]+.5,AT.otisTown[1]-.2],{yaw:.12,when:home,r:.3});
+    put(applePost(),[AT.merryTown[0]-1.5,AT.merryTown[1]-.1],{yaw:.12,when:home,r:.3});
   }
   const look=()=>{for(const e of list){const on=!e.when||!!hero&&know(hero,e.when,{zone});e.g.visible=on;if(e.c)e.c.z=on?e.home:9999;}};
   look();
   return {list,meet(h,q){hero=h;quests=q;look();},update(dt){
-    const want=quests?.talking&&NIGHT[quests.talk.state?.scene]||0;if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
+    const want=quests?.talking&&NIGHT[quests.talk.state?.scene]||0;if(glow)glow.visible=!want;if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
     if((due-=dt)>0||!hero)return;due=.3;look();}};
 }
