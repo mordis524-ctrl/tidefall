@@ -34,7 +34,7 @@ export const REMEMBER = {
 
 // The moment itself, in seconds.
 export const MOMENT = {
-  flight: .95,          // the light's way from the hero to the slot
+  flight: 1.15,          // the light's way from the hero to the slot
   big: 1.1,             // how long the name stays big
   read: 5.2,            // how long the words stay at least, once the light is in; perLetter is added for long lines
   perLetter: .045,

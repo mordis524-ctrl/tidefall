@@ -47,7 +47,7 @@ export function createLearnShow({ heroAt, sound, woke }) {
     const all = [...document.querySelectorAll('#abil .ab')].map(b => b.getBoundingClientRect()).filter(r => r.width), right = Math.max(...all.map(r => r.right)), top = Math.min(...all.map(r => r.top)), low = Math.max(...all.map(r => r.bottom));
     const u = Math.min(innerWidth / 1920, innerHeight / 1080), room = innerWidth - right - 46 * u - 24 * u, over = room < Math.max(270, 430 * u);
     words.classList.toggle('over', over);
-    words.style.cssText += over ? `;left:0;width:${innerWidth}px;top:auto;bottom:${innerHeight - top + 44}px` : `;left:${right + 46 * u}px;width:${room}px;bottom:auto;top:${(top + low) / 2}px`;
+    words.style.cssText += over ? `;left:0;width:${innerWidth}px;top:auto;bottom:${innerHeight - top + 44}px` : `;left:${right + 46 * u}px;width:${room}px;bottom:auto;top:${low}px`;
   }
   /** a = { slot, key, name, line, colors: { c, c2 }, ult } */
   function play(a) {
@@ -74,25 +74,33 @@ export function createLearnShow({ heroAt, sound, woke }) {
     const len = M.flight - .035 * s.ribbons.length;
     // it wakes in him first: a glow where he stands, sinking in as the light leaves
     const warm = Math.sin(Math.PI * clamp(s.t / (M.flight * .7))); g.globalAlpha = .5 * warm; const R0 = 150 * u * big * (.7 + .5 * warm); g.drawImage(s.S.soft, x0 - R0, y0 - R0, 2 * R0, 2 * R0);
+    const at = (b, p) => { const k = p ** 1.45 * (1.12 - .12 * p), bow = Math.sin(Math.PI * k), wide = 190 * u * b.side * big; return [x0 + dx * k + wide * bow + Math.sin(k * 9 + b.spin) * 13 * u * bow, y0 + dy * k - 90 * u * bow * (1 - k)]; };
     for (const b of s.ribbons) {
       const head = (s.t - b.late) / len; if (head <= 0) continue;
-      const wide = 190 * u * b.side * big;
-      for (let i = 26; i >= 0; i--) {
-        const p = head - i * .013; if (p <= 0 || p > 1) continue;
-        const k = p * p * (1.65 - .65 * p), bow = Math.sin(Math.PI * k), lift = -90 * u * bow * (1 - k), f = 1 - i / 27;
-        const x = x0 + dx * k + wide * bow + Math.sin(k * 9 + b.spin) * 13 * u * bow, y = y0 + dy * k + lift;
-        const S = (i ? 20 * f + 5 : 34) * u * b.size * big;
-        g.globalAlpha = f * f * .8; g.drawImage(s.S.soft, x - S * 1.7, y - S * 1.7, S * 3.4, S * 3.4);
-        g.globalAlpha = f * f; g.drawImage(s.S.core, x - S * .7, y - S * .7, S * 1.4, S * 1.4);
+      const tip = Math.min(1, head), end = Math.max(0, head - .5); if (end >= 1) continue;
+      const line = []; for (let i = 0; i <= 22; i++) line.push(at(b, end + (tip - end) * i / 22));
+      const [ax, ay] = line[0], [bx, by] = line[22];
+      // a tapered streak: a wide soft one in the class's deep color, its bright color, a white-hot heart
+      for (const [w, color, a] of [[30, s.a.colors.c2, .42], [15, s.a.colors.c, .95], [6.5, '#fffdf0', 1]]) {
+        const half = w * u * b.size * big / 2 + .4, fade = g.createLinearGradient(ax, ay, bx, by + .01); fade.addColorStop(0, color + '00'); fade.addColorStop(.75, color); g.fillStyle = fade; g.globalAlpha = a;
+        g.beginPath(); const back = [];
+        for (let i = 0; i <= 22; i++) { const [px, py] = line[Math.max(0, i - 1)], [qx, qy] = line[Math.min(22, i + 1)], l = Math.hypot(qx - px, qy - py) || 1, h = half * (i / 22) ** .8, nx = -(qy - py) / l * h, ny = (qx - px) / l * h; g.lineTo(line[i][0] + nx, line[i][1] + ny); back.push([line[i][0] - nx, line[i][1] - ny]); }
+        for (const [x, y] of back.reverse()) g.lineTo(x, y); g.fill();
       }
+      if (head < 1) { const S = 44 * u * b.size * big; g.globalAlpha = 1; g.drawImage(s.S.soft, bx - S * 1.5, by - S * 1.5, S * 3, S * 3); g.drawImage(s.S.core, bx - S * .75, by - S * .75, S * 1.5, S * 1.5); }
+      for (let i = 0; i < 5; i++) { const p = end + (tip - end) * (i + .5) / 5, [x, y] = at(b, p), q = s.t * 5 + i * 2.4 + b.spin, S = 11 * u * (.6 + .4 * Math.sin(q * 3)); g.globalAlpha = .9 * (i + 1) / 5; g.drawImage(s.S.core, x + Math.cos(q) * 20 * u - S, y + Math.sin(q) * 20 * u - S, 2 * S, 2 * S); }
     }
     // the slot feels it coming
     const near = clamp((s.t / M.flight - .55) / .45); if (near > 0) { g.globalAlpha = .75 * near; const Q = r * (2.6 - .7 * near); g.drawImage(s.S.soft, x1 - Q, y1 - Q, 2 * Q, 2 * Q); }
   }
   function drawBurst(b) {
     const [x, y, r] = slotAt(b.k), k = b.t / b.life, o = out(k), big = b.a.ult ? 1.35 : 1;
-    const flash = clamp(1 - b.t / .34); g.globalAlpha = flash; let Q = r * 2.9 * big; g.drawImage(b.S.core, x - Q, y - Q, 2 * Q, 2 * Q);
-    g.globalAlpha = .7 * (1 - k); Q = r * (1.9 + .9 * o) * big; g.drawImage(b.S.soft, x - Q, y - Q, 2 * Q, 2 * Q);
+    let Q = r * (1.9 + .9 * o) * big; g.globalAlpha = .8 * (1 - k); g.drawImage(b.S.soft, x - Q, y - Q, 2 * Q, 2 * Q);
+    g.globalCompositeOperation = 'destination-out'; g.globalAlpha = clamp((b.t - .1) / .3); g.beginPath(); g.arc(x, y, r * .87, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';   // the picture shows through
+    // rays, turning slowly
+    const long = clamp(b.t / .16) * (1 - ease(clamp((b.t - .16) / (b.life * .62)))), rays = b.a.ult ? 14 : 10;
+    if (long > 0) { g.save(); g.translate(x, y); g.rotate(b.t * .55); const far = r * 2.75 * big, ink = c => { const q = g.createRadialGradient(0, 0, r * .8, 0, 0, far); q.addColorStop(0, c); q.addColorStop(.35, c + 'd0'); q.addColorStop(1, c + '00'); return q; }, hot = ink('#fffdf0'), warm = ink(b.a.colors.c); for (let i = 0; i < rays; i++) { g.rotate(6.2832 / rays); const L = r * (i % 2 ? 1.95 : 2.75) * big * (.5 + .5 * long), w = r * (i % 2 ? .13 : .2); g.globalAlpha = .95 * long; g.fillStyle = i % 2 ? warm : hot; g.beginPath(); g.moveTo(-w, -r * .8); g.lineTo(0, -L); g.lineTo(w, -r * .8); g.fill(); } g.restore(); }
+    g.globalAlpha = clamp(1 - b.t / .3) ** 1.5; Q = r * 2.7 * big; g.drawImage(b.S.core, x - Q, y - Q, 2 * Q, 2 * Q);
     g.lineCap = 'round';
     for (let i = 0; i < (b.a.ult ? 3 : 2); i++) { const q = clamp((b.t - i * .13) / (b.life * .72)); if (q <= 0 || q >= 1) continue; g.globalAlpha = (1 - q) ** 1.4; g.strokeStyle = i ? b.a.colors.c : '#ffffff'; g.lineWidth = r * .17 * (1 - q) + 1; g.beginPath(); g.arc(x, y, r * (1 + 1.25 * out(q) * big), 0, 7); g.stroke(); }
     for (const p of b.bits) {
@@ -102,7 +110,7 @@ export function createLearnShow({ heroAt, sound, woke }) {
     }
   }
   return {
-    play, used, get busy() { return !!show; }, get free() { return !show || (show.landed && show.t > M.flight + M.next); },
+    play, used, hide(on) { if (box.hidden !== on) box.hidden = on; }, get free() { return !show || (show.landed && show.t > M.flight + M.next); },
     clear() { show = null; tail = []; for (const k in glow) used(k); words.classList.remove('in'); words.style.opacity = 0; g.clearRect(0, 0, cv.width, cv.height); },
     update(dt) {
       for (const k in glow) if ((glow[k] -= dt) <= 0) used(k);

@@ -3,12 +3,12 @@
 :root{--lu:min(calc(100vw/1920),calc(100vh/1080))}
 /* ---------- a slot that is still asleep ---------- */
 .ab.asleep{cursor:default}
-.ab.asleep img{filter:grayscale(.75) brightness(.5) contrast(.9)}
+.ab.asleep img{filter:grayscale(1) brightness(.95) contrast(.8)}
 #bottom .ab.asleep>:is(small,.cd,.gtSec){visibility:hidden}
 .abLock{position:absolute;inset:7%;z-index:2;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#c9f7f0}
-.abLock i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 62% 34% at 50% 8%,#a8fff255,#0000 70%),radial-gradient(circle at 50% 96%,#2b8ea566,#0000 52%),linear-gradient(#0c2c52b0,#071334cc)}
-.abLock .ic{position:relative;width:44%;height:44%;margin:0 0 19%;color:#d8fff8;--ic-halo:#07122e;transform-origin:50% 22%;filter:drop-shadow(0 0 5px #7fe9e088)}
-.abLock b{position:absolute;left:50%;bottom:5%;translate:-50% 0;white-space:nowrap;font:800 max(11px,calc(25*var(--lu)))/1 Nunito,Inter,sans-serif;color:#eafffb;-webkit-text-stroke:max(3px,calc(6*var(--lu))) #07122e;paint-order:stroke fill;stroke-linejoin:round}
+.abLock i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 62% 34% at 50% 8%,#a8fff255,#0000 70%),radial-gradient(circle at 50% 96%,#2b8ea566,#0000 52%),linear-gradient(#0d356199,#0a1c48c4)}
+.abLock .ic{position:relative;width:50%;height:50%;color:#d8fff8;--ic-halo:#07122e;transform-origin:50% 22%;filter:drop-shadow(0 0 5px #7fe9e088)}
+.abLock b{position:absolute;left:50%;top:calc(-25*var(--lu));translate:-50% 0;white-space:nowrap;font:800 max(11px,calc(28*var(--lu)))/1 Nunito,Inter,sans-serif;color:#eafffb;-webkit-text-stroke:max(3px,calc(6*var(--lu))) #07122e;paint-order:stroke fill;stroke-linejoin:round}
 /* ---------- just learned: it calls until it is used ---------- */
 .ab.fresh{z-index:3}
 .ab.fresh>img{animation:lnGlow 1.15s ease-in-out infinite alternate}
@@ -16,12 +16,12 @@
 /* ---------- the light and the words ---------- */
 #learn{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #learn canvas{position:absolute;inset:0;width:100%;height:100%}
-.lnWords{position:absolute;visibility:hidden;translate:0 -50%;color:#fff;-webkit-text-stroke:max(4px,calc(9*var(--lu))) #07122e;paint-order:stroke fill;stroke-linejoin:round}
+.lnWords{position:absolute;visibility:hidden;translate:0 -100%;color:#fff;-webkit-text-stroke:max(4px,calc(9*var(--lu))) #07122e;paint-order:stroke fill;stroke-linejoin:round}
 .lnWords.in{visibility:visible}
 .lnWords h3{margin:0;display:flex;align-items:center;gap:calc(14*var(--lu));font:700 max(23px,calc(56*var(--lu)))/1.05 Fraunces,Georgia,serif;color:var(--c,#fff);white-space:nowrap;transform-origin:0 60%;transform:scale(calc(1 + .2*var(--big,0)))}
 .lnWords h3 span{color:color-mix(in srgb,var(--c,#fff) 55%,#fff)}
 .lnWords kbd{flex:none;min-width:1.25em;padding:.1em .28em .14em;border-radius:.34em;text-align:center;font:800 .62em/1.1 Nunito,sans-serif;color:#07122e;-webkit-text-stroke:0;background:linear-gradient(#fff,var(--c,#fff));box-shadow:0 0 0 max(2px,calc(4*var(--lu))) #07122e}
-.lnWords p{margin:calc(10*var(--lu)) 0 0;font:700 max(15px,calc(31*var(--lu)))/1.22 Nunito,Inter,sans-serif;color:#fff;-webkit-text-stroke-width:max(3px,calc(7*var(--lu)));text-wrap:balance;opacity:var(--line,1);translate:0 calc((1 - var(--line,1))*14px)}
+.lnWords p{margin:calc(10*var(--lu)) 0 0;font:700 max(15px,calc(31*var(--lu)))/1.22 Nunito,Inter,sans-serif;color:#fff;-webkit-text-stroke-width:max(3px,calc(7*var(--lu)));text-wrap:pretty;opacity:var(--line,1);translate:0 calc((1 - var(--line,1))*14px)}
 .lnWords em{font-style:normal;color:#bdf5ec}
 .lnWords.over{translate:none;text-align:center}
 .lnWords.over h3{justify-content:center;transform-origin:50% 100%}

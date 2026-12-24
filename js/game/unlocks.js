@@ -11,7 +11,7 @@ import { NEW } from '../data/newLooks.js';
 import { keyLabel } from '../controls/scheme.js';
 import { menuOpen } from '../menus.js';
 import { createLearnShow, lockSlot, stir } from '../hud/learnShow.js';
-import { G, bossScene, player } from './index.js';
+import { G, bossScene, player, st } from './index.js';
 
 const on = NEW.abilityUnlocks, spot = new THREE.Vector3();
 let queue = [], owner = null, quiet = 0;
@@ -30,7 +30,8 @@ export const learning = {
   update(dt) {
     if (!on) return;
     if (G.hero !== owner) { owner = G.hero; queue = []; show.clear(); this.paint(); }
-    if (!G.hero || !G.running || bossScene.active) return;   // a pause, the Bag or a boss's entrance: it waits, words too
+    show.hide(!!st.dead || !!bossScene.active);
+    if (!G.hero || !G.running || st.dead || bossScene.active) return;   // a pause, the Bag or a boss's entrance: it waits, words too
     if (queue.length && show.free && !menuOpen() && $('bottom').checkVisibility({ checkVisibilityCSS: true })) {
       const k = queue[0], a = G.kit[k];
       show.play({ slot: k, key: keyLabel(k), name: a.name, line: REMEMBER[a.id] || 'you have done this before.', colors: TREE_COLORS[G.hero.cls] || TREE_COLORS.warrior, ult: k === 'R' });
