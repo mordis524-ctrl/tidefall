@@ -88,9 +88,9 @@ function treeRoom(a,b){
     &&!covers.some(([x,z])=>Math.abs(x-a)<2.6&&b-z>ROOM.south[0]&&b-z<ROOM.south[1]);
 }
 // SPEED: a piece of ground is laid in three steps, one per frame (terrain() below), so walking never waits for a whole one.
-function* tile(i,j,clearings,bitmap){
+function* tile(i,j,clearings,bitmap,mask){
   const x=i*span,z=j*span,seed=i*60493+j*177903+5417,R=stream(seed);
-  const group=new T.Group(),floor=ground(x,z,seed,bitmap),batches=new Map(),trunks=[];
+  const group=new T.Group(),floor=ground(x,z,seed,bitmap,mask),batches=new Map(),trunks=[];
   const {path,wet}=corridor(x,z);
   const insideTile=(a,b)=>a>=x&&a<x+span&&b>=z&&b<z+span;
   group.add(floor);
@@ -162,7 +162,7 @@ function* tile(i,j,clearings,bitmap){
     group.add(batch);
   }
   return {group,duck,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){
-    group.removeFromParent();bitmap?.close();floor.material.map.dispose();floor.userData.mask?.dispose();floor.material.dispose();
+    group.removeFromParent();bitmap?.close();mask?.close();floor.material.map.dispose();floor.userData.mask?.dispose();floor.material.dispose();
     for(const m of group.children)if(m.isInstancedMesh)m.dispose();
   }};
 }
@@ -179,8 +179,8 @@ function terrain({scene,circles,player,enemies},clearings){
   // SPEED: every kind of tree and flower is grown while loading, not when you first come near its part of the land
   for(const key in regions)palette(key);growLanternTrees();
   let laying=null;   // the piece of ground being laid right now
-  function install(e,image,atOnce){
-    laying={e,work:tile(e.i,e.j,clearings,image)};
+  function install(e,image,atOnce,mask){
+    laying={e,work:tile(e.i,e.j,clearings,image,mask)};
     do lay1();while(laying&&atOnce);
   }
   function lay1(){
@@ -200,7 +200,7 @@ function terrain({scene,circles,player,enemies},clearings){
       worker.onerror=fallback;
       worker.onmessage=({data})=>{
         if(!data.image){fallback();return;}
-        if(!pending.has(data.id)){data.image.close();return;}
+        if(!pending.has(data.id)){data.image.close();data.mask?.close();return;}
         ready.push(data);
       };
     }catch{fallback();}
@@ -236,9 +236,9 @@ function terrain({scene,circles,player,enemies},clearings){
     let installed=false;const rush=!live.size||crossing||!covered();
     if(laying){do lay1();while(laying&&rush);installed=true;}
     while(!installed&&ready.length){
-      const {id,image}=ready.shift(),e=pending.get(id);
-      if(!e||live.has(id)){image.close();continue;}
-      pending.delete(id);install(e,image,rush);installed=true;break;
+      const {id,image,mask}=ready.shift(),e=pending.get(id);
+      if(!e||live.has(id)){image.close();mask?.close();continue;}
+      pending.delete(id);install(e,image,rush,mask);installed=true;break;
     }
     while(queue.length){
       const e=queue[0];

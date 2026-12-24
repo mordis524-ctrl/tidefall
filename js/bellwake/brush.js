@@ -93,14 +93,18 @@ export function plazaPicture(px,wide){
 }
 // CLOSE GROUND: distance to the middle of the nearest road and brook, for a small square
 const wander=pts=>pts.map((p,i)=>{const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)],l=Math.hypot(q[0]-o[0],q[1]-o[1])||1,s=(drift(p[0],p[1],2.6,61)-.5)*.5;return [p[0]+(q[1]-o[1])/l*s,p[1]-(q[0]-o[0])/l*s];});
-const roadPoints=ways.flatMap(wander),brookPoints=waters.flat();
+const inDrawers=l=>{const m=new Map();for(const p of l){const k=Math.floor(p[0]/16)+','+Math.floor(p[1]/16);(m.get(k)||m.set(k,[]).get(k)).push(p);}return m;};
+const roadPoints=inDrawers(ways.flatMap(wander)),brookPoints=inDrawers(waters.flat());
 export function roadside(x,z,size){
-  const here=([a,b])=>a>x-6&&a<x+size+6&&b>z-6&&b<z+size+6,far=l=>{const q=l.filter(here);return (u,v)=>{let d=99;for(const [a,b] of q){const e=Math.hypot(a-u,b-v);if(e<d)d=e;}return d;};};
+  const here=([a,b])=>a>x-4&&a<x+size+4&&b>z-4&&b<z+size+4;
+  // SPEED: the points lie in drawers of 16 m
+  const far=drawers=>{const q=[];for(let i=Math.floor((x-4)/16);i<=Math.floor((x+size+4)/16);i++)for(let j=Math.floor((z-4)/16);j<=Math.floor((z+size+4)/16);j++)for(const p of drawers.get(i+','+j)||[])if(here(p))q.push(p);
+    return q.length?(u,v)=>{let d=1e4;for(const p of q){const a=p[0]-u,b=p[1]-v,e=a*a+b*b;if(e<d)d=e;}return Math.sqrt(d);}:()=>99;};
   return {path:far(roadPoints),wet:far(brookPoints)};
 }
 // CLOSE GROUND: what lies where on one tile, 8 dots per meter: red = road, green = water and its banks, blue = paving. Soft edges about a meter wide
 export function maskTile(x,z){
-  const n=256,k=n/span,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);
+  const n=256,k=n/span,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n,n):document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);
   g.setTransform(k,0,0,k,-x*k,-z*k);g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='lighten';
   const soft=(lists,w,rgb)=>{for(let i=0;i<9;i++){const v=Math.round(255*(i+1)/9);g.strokeStyle=`rgb(${rgb.map(c=>c*v)})`;g.lineWidth=w+1-i*.25;for(const l of lists){g.beginPath();l.forEach(([a,b],q)=>q?g.lineTo(a,b):g.moveTo(a,b));g.stroke();}}};
   const round=(a,b,r)=>{for(let i=0;i<5;i++){g.fillStyle=`rgb(0,0,${51*(i+1)})`;g.beginPath();g.arc(a,b,r+.25-i*.12,0,7);g.fill();}};

@@ -118,15 +118,15 @@ function stoneShape(){
   for(let j=0;j<n;j++){const a=ring(1,.04,j),b=ring(1,.04,j+1),c=ring(.8,.3,j),d=ring(.8,.3,j+1),m=(j+.5)/n*6.2832,o=[Math.cos(m)*.75,.55,Math.sin(m)*.75];tri(.5,o,a,c,b);tri(.5,o,b,c,d);tri(1,[0,1,0],[0,.35,0],d,c);}
   return shape(P,C,N);
 }
-const U={cgHero:{value:new T.Vector3()},cgRim:{value:new T.Vector2(CARPET.reach-CARPET.fade,CARPET.reach)},cgWind:breeze,cgLean:{value:new T.Vector2(CARPET.sway,CARPET.part)}};
+const U={cgHero:{value:new T.Vector3()},cgRim:{value:new T.Vector2(CARPET.reach-CARPET.fade,CARPET.reach)},cgWind:breeze,cgView:{value:new T.Vector2(...CARPET.view)},cgLean:{value:new T.Vector2(CARPET.sway,CARPET.part)}};
 function stuff(kind){
   const m=new T.MeshLambertMaterial({color:'#fff',side:T.DoubleSide,depthWrite:false});
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U);
-    s.vertexShader=`attribute vec4 at;attribute float up;attribute vec3 ca,cb;attribute vec2 part;varying vec3 cgC;uniform vec3 cgHero;uniform vec2 cgRim,cgLean;uniform float cgWind;\n`+s.vertexShader
+    s.vertexShader=`attribute vec4 at;attribute float up;attribute vec3 ca,cb;attribute vec2 part;varying vec3 cgC;uniform vec3 cgHero;uniform vec2 cgRim,cgLean,cgView;uniform float cgWind;\n`+s.vertexShader
       .replace('#include <beginnormal_vertex>',`float cgS=sin(at.w),cgO=cos(at.w);vec3 objectNormal=${kind==='stone'?'vec3(normal.x*cgO+normal.z*cgS,normal.y,normal.z*cgO-normal.x*cgS)':'vec3(0.,1.,0.)'};`)
       .replace('#include <begin_vertex>',`
-        float cgFar=distance(at.xy,cgHero.xz),cgGrow=at.z*(1.-smoothstep(cgRim.x,cgRim.y,cgFar+sin(at.w*7.)*.8));
+        float cgFar=distance(at.xy,cgHero.xz),cgGrow=at.z*(1.-smoothstep(cgRim.x,cgRim.y,cgFar+sin(at.w*7.)*.8))*(1.-smoothstep(cgView.x,cgView.y,distance(cameraPosition.xz,cgHero.xz)));
         vec3 transformed=position*cgGrow;transformed.xz=${kind==='stone'?'mat2(cgO,-cgS,cgS,cgO)*transformed.xz':'transformed.xz*vec2(sign(cgS+.0001),1.)+transformed.y*vec2(sin(at.w*3.)*.18,0.)'};
         ${kind==='stone'?'':`float cgUp=${kind==='tuft'?'part.x*part.x':'position.y'};
         transformed.x+=cgUp*cgLean.x*(sin(cgWind*1.7+at.x*.45+at.y*.3)+.5*sin(cgWind*3.1+at.w*4.+part.y*5.));
@@ -152,7 +152,7 @@ export function carpet(scene,player,open){
   const kinds={tuft:layer(tuftShape(),'tuft',ROOM),flower:layer(flowerShape(),'flower',500),stone:layer(stoneShape(),'stone',420)},group=new T.Group();
   for(const k of ['stone','tuft','flower'])group.add(kinds[k].m);kinds.stone.m.renderOrder=-2.5;kinds.flower.m.renderOrder=-1.5;group.name='closeGround';scene.add(group);
   group.userData={tfLand:true,flat:'turf'};   // for places with real heights (js/land/lift.js): the whole carpet goes down by the height the hero stands at
-  const S=CARPET.cell,cells=new Map();let last='',high=null,hill=null;
+  const S=CARPET.cell,cells=new Map();let last='',high=null,hill=null;const wait=[];
   // what grows in one square: always the same, whoever comes and when
   function grow(i,j){
     const x=i*S,z=j*S,out={tuft:[],flower:[],stone:[]},{path:road,wet}=roadside(x-1,z-1,S+2);
@@ -176,18 +176,25 @@ export function carpet(scene,player,open){
     }
     return out;
   }
+  function make([i,j]){
+    const c=grow(i,j),on=hill&&hill.near((i+.5)*S,(j+.5)*S);
+    for(const k in c){if(on)for(const p of c[k])p[7]=hill.y(p[0],p[1]);c[k].sort((a,b)=>a[1]-b[1]);}
+    cells.set(i+','+j,c);
+  }
   function lay(){
-    const p=player.position,i0=Math.floor(p.x/S),j0=Math.floor(p.z/S),key=i0+','+j0;if(key===last&&high===graphics.high)return;last=key;high=graphics.high;
+    // SPEED: at most two new squares per frame, and only while walking; the whole carpet at once when he has just arrived
+    if(wait.length){const many=wait.length>40;for(let n=0;wait.length&&(many||n<2);n++)make(wait.shift());if(!wait.length)last='';}
+    const p=player.position,i0=Math.floor(p.x/S),j0=Math.floor(p.z/S),key=i0+','+j0;if(key===last&&high===graphics.high)return;last=key;high=graphics.high;wait.length=0;
     const n=Math.ceil(CARPET.reach/S),keep=high?1:CARPET.low;for(const l of Object.values(kinds))l.n=0;
     // rows from far to near: they are painted over each other like the strokes of a brush
     for(let j=j0-n;j<=j0+n;j++)for(let i=i0-n;i<=i0+n;i++){
-      if(Math.hypot((i+.5)*S-p.x,(j+.5)*S-p.z)>CARPET.reach+S)continue;const id=i+','+j;let c=cells.get(id);if(!c){c=grow(i,j);const on=hill&&hill.near((i+.5)*S,(j+.5)*S);for(const k in c){if(on)for(const p of c[k])p[7]=hill.y(p[0],p[1]);c[k].sort((a,b)=>a[1]-b[1]);}cells.set(id,c);}
+      if(Math.hypot((i+.5)*S-p.x,(j+.5)*S-p.z)>CARPET.reach+S)continue;const c=cells.get(i+','+j);if(!c){wait.push([i,j]);continue;}
       for(const k in kinds){const l=kinds[k];for(const [u,v,s,t,a,b,q,y=0] of c[k]){if(l.n>=l.most||q%10>=keep*10)continue;l.up.setX(l.n,y);l.at.setXYZW(l.n,u,v,s,t);l.ca.setXYZ(l.n,a.r,a.g,a.b);l.cb.setXYZ(l.n,b.r,b.g,b.b);l.n++;}}
     }
     if(cells.size>900)for(const id of [...cells.keys()].slice(0,300))cells.delete(id);
     for(const l of Object.values(kinds)){l.m.geometry.instanceCount=l.n;l.m.visible=l.n>0;for(const a of [l.at,l.ca,l.cb,l.up]){a.clearUpdateRanges();a.addUpdateRange(0,l.n*a.itemSize);a.needsUpdate=true;}}
   }
-  return {set hill(h){hill=h;cells.clear();last='';},update(){U.cgHero.value.copy(player.position);lay();},group,kinds};
+  return {set hill(h){hill=h;cells.clear();last='';},cells,update(){U.cgHero.value.copy(player.position);lay();},group,kinds};
 }
 const STONE_SHADE=new T.Color('#a06a58');
 // ---------- the paved round places ----------
