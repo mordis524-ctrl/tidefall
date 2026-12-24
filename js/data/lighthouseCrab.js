@@ -53,7 +53,7 @@ export const CRAB_KIT = {
 };
 
 // what the phases do to his body (js/boss/crabLight.js): radians the lamp house and the tower lean, how far the lids come down (angry), size of the light around him
-export const CRAB_WOUND = { top: [0, .20, .34], tower: [0, .05, .10], lids: [0, .30, .52], shine: [0, 3.1, 4.0], embers: [0, 18, 60], dim: [0, .17, .34] };   // dim = how much darker the beach is, so that his light stands out
+export const CRAB_WOUND = { top: [0, .26, .38], tower: [0, .05, .10], lids: [0, .30, .52], shine: [0, 3.6, 4.2], embers: [0, 32, 60], dim: [0, .17, .34] };   // dim = how much darker the beach is, so that his light stands out
 export const CRAB_LOOK = {
   // the lamp in the three phases: heart, light, far glow
   lamp: [{ heart: [1.18, .98, .60], light: [1.05, .62, .16], far: [.80, .34, .05] }, { heart: [1.25, .86, .42], light: [1.18, .46, .07], far: [.95, .24, .03] }, { heart: [1.35, .74, .34], light: [1.30, .26, .05], far: [1.05, .11, .03] }],

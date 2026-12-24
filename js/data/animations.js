@@ -438,11 +438,11 @@ const crabSand = { color: [.62, .47, .50], edge: [1.25, .82, .34], shadow: [.10,
 ANIMATIONS.push(
   captain('crabTelegraph', 'Crab ground warning', 'sandWarn', { ...crabSand, color: [.92, .40, .10], edge: [1.25, .74, .26], shadow: [.10, .045, .10], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .86, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
   captain('crabLane', 'Where he will roll', 'rollLane', { ...crabSand, color: [.66, .30, .08], edge: [1.4, .85, .28], hot: [1.5, .22, .07], duration: 1.15, length: 14, width: 5.3 }),
-  captain('crabTrack', 'The groove he leaves', 'rollTrack', { ...crabSand, color: [.30, .22, .38], foam: [.62, .50, .58], duration: 4.2, length: 14, width: 5, speed: 12.5 }),
+  captain('crabTrack', 'The groove he leaves', 'rollTrack', { ...crabSand, color: [.24, .16, .34], foam: [.72, .58, .62], duration: 4.2, length: 14, width: 5, speed: 12.5 }),
   captain('crabSweep', 'The claw sweeps', 'sweep', { ...crabSand, color: [.70, .44, .36], foam: [.92, .66, .42], duration: .48, radius: 4.9, span: 2.6, height: 1.7, side: 1 }),
   captain('crabCrash', 'The claw lands', 'clubFall', { ...crabSand, color: [.95, .50, .20], duration: 1.3, radius: 2.4, count: 9, splash: 1.2, spread: 2.2, lift: 2.4, shardSize: .10, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13 }),
   captain('crabPlume', 'Sand flies up', 'crown', { ...crabSand, color: [.50, .38, .46], duration: .85, radius: 1.5, height: 2, teeth: 11, count: 18, spread: 2.4, lift: 2.4, shardSize: .09 }),
-  captain('crabDust', 'Sand beside the barrel', 'crown', { ...crabSand, color: [.50, .38, .46], duration: .55, radius: .7, height: .9, teeth: 7, drops: false }),
+  captain('crabDust', 'Sand beside the barrel', 'sandPuff', { ...crabSand, color: [.52, .40, .50], foam: [.90, .76, .74], shadow: [.22, .15, .30], duration: .85, radius: 1 }),
   captain('crabScorch', 'Caught by the light', 'scorch', { ...crabSand, color: [1.2, .62, .16], edge: [1.4, 1.0, .5], hot: [1.5, .30, .07], duration: .8, radius: 1.7, count: 14, spread: 1.7, lift: 2.2, shardSize: .08 }),
   captain('crabGlint', 'The shell throws the light back', 'glint', { ...crabSand, color: [1.15, .72, .30], edge: [1.3, 1.12, .80], duration: .95, from: 1.25, flight: .28 }),
 );

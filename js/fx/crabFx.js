@@ -1,6 +1,7 @@
 // THE LIGHTHOUSE CRAB'S LOOKS: warm sand, foam and lamp light. Every number is in the look's settings (js/data/animations.js).
 //   sandWarn   the ground warning of his blows
 //   rollLane   where he will roll: the sand trembles in furrows, the danger runs out from him between two hot edges
+//   sandPuff   the clouds he throws up beside him while he rolls
 //   rollTrack  the groove he leaves behind him, with the marks of his railing in it
 //   scorch     the light has caught somebody: a flare around them, sparks, smoke off the sand
 //   glint      the pearl shell throws the light back: a ray from the shell to his eyes, and a flash where it hits
@@ -50,4 +51,12 @@ function glint({ group, s }) {
   const mirror = star(1.5, A, 6), eyes = star(2.3, B, 7);
   return (k, t) => { const w = .34 * Math.min(1, k * 14) * (1 + .12 * Math.sin(t * 40)); ray.scale.set(w, len, w); for (const m of [ray, mirror, eyes]) { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; } mirror.material.uniforms.grow.value = sat(k * 10); eyes.material.uniforms.grow.value = ease((k - hit) * 9); };
 }
-export const crabFx = { sandWarn, rollLane, rollTrack, scorch, glint };
+// a painted cloud of sand: round lumps with a moonlit top and a violet foot, it swells, rises a little and falls apart
+function sandPuff({ group, s }) {
+  const R = s.radius, m = shader(group, new T.PlaneGeometry(R * 2.6, R * 2.2), s, `vec2 p=(q-.5)*vec2(2.6,2.2); float grow=.45+.62*(1.-(1.-k)*(1.-k)), big=9.; vec2 lit2=vec2(-.35,.55); float shade=0.;
+    for(int i=0;i<6;i++){ float f=float(i), g=f*1.047+seed*6.3; vec2 at=vec2(cos(g)*.62,sin(g)*.34+.10)*grow; float r=(.40+.16*sin(f*2.4+seed*9.))*grow, d=length(p-at)-r; if(d<big){ big=d; shade=dot((p-at)/r,lit2); } }
+    big+=.20*(n(p*3.4+seed*7.+vec2(0.,-t*1.2))-.5)+.08*(n(p*9.+seed*3.)-.5)+max(0.,-.55-p.y)*2.; float gone=smoothstep(.30,1.,k), body_=smoothstep(.02,-.05,big+gone*.55*n(p*4.+seed*5.)); if(body_<.01) discard;
+    float up=smoothstep(-.35,.55,shade+.35*(n(p*5.+seed)-.5)); c=mix(deep,body,smoothstep(.0,.45,up)); c=mix(c,foam,smoothstep(.45,.80,up)); a=body_*.90*(1.-smoothstep(.55,1.,k));`, { order: 5, more: { seed: { value: Math.random() } } });
+  m.position.y = R * .62; face(m, group); return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; m.position.y = R * (.55 + .45 * k); };
+}
+export const crabFx = { sandPuff, sandWarn, rollLane, rollTrack, scorch, glint };

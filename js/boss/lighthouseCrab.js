@@ -53,11 +53,11 @@ export function createLighthouseCrab(env) {
     reach(x, z, lvl) { const q = K.Q; sfx('clawOpen'); sfx('crabHeave'); after(q.windup - .5, () => env.shake(.10)); looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); },
     snap(x, z, caught) {
       const q = K.Q, pp = P(), on = dist(pp.x, pp.z, x, z) < q.radiusM && !env.st.jump && !env.st.dead; play(q.look.land, x, z, { overrides: { radius: q.radiusM } }); play(q.look.splash, x, z, { overrides: { radius: 1.5, height: 1.5 } }); sfx('clawSnap'); env.shake(.3);
-      if (on) { env.hurt(dmg(q.damage)); if (caught && !env.st.dead && !env.st.dodge) { held = { t: 0, thrown: false }; } }
+      if (on) { env.hurt(dmg(q.damage)); if (caught && !env.st.dead && !env.st.dodge && !(env.st.invuln > 0 || env.st.gather > 0)) { high = 0; held = { t: 0, thrown: false }; } }
       if (caught) { cue(boss, 'squeeze', 1.05); sfx('clawSqueeze'); } else SHOW.expose(q.stuckSeconds);
     },
     // the lamp. side = where it starts, seen from the hero
-    lamp(x, z, ang, n, lvl) { const w = K.W; sfx('lampDraw'); sfx('crabHeave'); skin.charge(w.windup); beam = { kind: 'hunt', x, z, ang, vel: 0, goal: ang, n, lvl, t: 0, warn: w.windup, for: w.seconds[lvl - 1] }; looks.mood.play(w.look.mood, [.012, .014, .06], .40, .6, w.windup + beam.for - .5, .8); },
+    lamp(x, z, ang, n, lvl) { const w = K.W; sfx('lampDraw'); sfx('crabHeave'); skin.charge(w.windup); beam = { kind: 'hunt', x, z, ang, vel: 0, goal: ang, n, lvl, t: 0, warn: w.windup, for: w.seconds[lvl - 1] }; looks.mood.play(w.look.mood, [.012, .014, .06], .30, .6, w.windup + beam.for - .5, .8); },
     steer(ang, vel, goal) { if (beam?.kind === 'hunt') { if (mirrored) { beam.ang += wrap(ang - beam.ang) * .5; beam.vel = vel; } beam.goal = goal; } },
     lampOff() { beam = null; light.off(); sfx('beamOff'); },
     // the shell is full: back it goes
@@ -217,13 +217,13 @@ export function createLighthouseCrab(env) {
   // the barrel: each browser its own hero
   function tumble(dt, pp, st) {
     const b = barrel, q = K.E; b.t += dt; if (b.t < b.warn) return; const s = Math.min(b.len, (b.t - b.warn) * q.speed), ux = Math.sin(b.ang), uz = Math.cos(b.ang), x = b.x + ux * s, z = b.z + uz * s, dx = pp.x - x, dz = pp.z - z, along = dx * ux + dz * uz, off = dx * uz - dz * ux;
-    if ((b.puff -= dt) <= 0) { b.puff = .11; for (const k of [-1, 1]) play(q.look.dust, r2(x + uz * q.halfM * .8 * k), r2(z - ux * q.halfM * .8 * k), { overrides: { radius: .55 + .2 * rand(0, 1), height: .8 } }); }
+    if ((b.puff -= dt) <= 0) { b.puff = .11; for (const k of [-1, 1]) play(q.look.dust, r2(x + uz * q.halfM * .8 * k), r2(z - ux * q.halfM * .8 * k), { overrides: { radius: .8 + .5 * rand(0, 1) } }); }
     if (!b.hit && !st.dead && Math.abs(along) < q.deepM && Math.abs(off) < q.halfM) { b.hit = true; if (!st.jump && !st.dodge) { env.hurt(dmg(q.damage)); env.shake(.35); sfx('crabThud'); env.knock(pp.x - uz * Math.sign(off || 1) - ux * .3, pp.z + ux * Math.sign(off || 1) - uz * .3, q.knockback); } }   // out to the side, never under him
     if (s >= b.len) barrel = null;
   }
   // you are in the claw: up, a squeeze, and away
   function carry(dt, pp) {
-    const h = held, q = K.Q, c = boss.mdl?.body.getObjectByName('fingR'); h.t += dt; if (env.st.dead) { held = null; return; }
+    const h = held, q = K.Q, c = boss.mdl?.body.getObjectByName('fingR'); h.t += dt; if (env.st.dead) { held = null; high = 0; return; }
     if (h.t < q.hold && c) { env.hold?.(.08); c.getWorldPosition(hand); env.carry(hand.x, hand.z); high += (Math.max(0, hand.y - 1.1 - env.groundY(pp.x, pp.z)) - high) * .4; return; }
     held = null; high = 0; const a = boss.g.rotation.y; env.hurt(dmg(q.squeeze), true); sfx('clawThrow'); env.knock(pp.x - Math.sin(a), pp.z - Math.cos(a), q.throwM);
   }
