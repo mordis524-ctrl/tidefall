@@ -50,6 +50,12 @@ export function slab(seed,r=1,h=.5,color='#ffffff'){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(rgb.map(v=>Math.min(1,v*.86)),3));g.setIndex(idx);g.computeVertexNormals();
   return g;
 }
+export function boulder(seed,r=1,color='#8f8ac4'){   // round, a little squat, flat below
+  const n=18,m=10,xyz=[],uv=[],rgb=[],idx=[],c=new T.Color(color);
+  for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const a=(i%n)/n*6.283,b=j/m*Math.PI,x=Math.cos(a)*Math.sin(b),y=Math.cos(b),z=Math.sin(a)*Math.sin(b),w=1+.13*Math.sin(x*3+seed)*Math.cos(z*2.6+seed*1.7)+.1*Math.sin(y*4+seed*2.1+x*2);
+    xyz.push(x*r*w*1.12,Math.max(-.35,y)*r*w*.74,z*r*w*.95);uv.push(i/n,j/m);const k=.52+.5*Math.max(0,y+.25);rgb.push(Math.min(1,c.r*k*1.3),Math.min(1,c.g*k*1.3),Math.min(1,c.b*k*1.3));if(i<n&&j<m){const o=j*(n+1)+i;idx.push(o,o+1,o+n+1,o+1,o+n+2,o+n+1);}}
+  const g=new T.BufferGeometry();for(const [q,l,k] of [['position',xyz,3],['uv',uv,2],['color',rgb,3]])g.setAttribute(q,new T.Float32BufferAttribute(l,k));g.setIndex(idx);g.computeVertexNormals();return g;
+}
 export function together(list){             // [[geometry, x, y, z, turn, size]] as one mesh
   const out={position:[],uv:[],color:[],normal:[]},idx=[],m=new T.Matrix4();
   for(const [geo,x,y,z,turn=0,s=1] of list){const g=geo.clone().applyMatrix4(m.makeRotationY(turn).scale(new T.Vector3(s,s,s)).setPosition(x,y,z)),o=out.position.length/3;for(const k in out)for(const v of g.attributes[k].array)out[k].push(v);for(const i of g.index.array)idx.push(o+i);}

@@ -35,8 +35,8 @@ export function createHigh(kit,hills){
       if(i)run+=Math.hypot(x-way[i-1][0],z-way[i-1][1]);
       if(run<1.95||i<8||Math.abs(x-TOP.x)<TOP.rx&&i>way.length-9)return;run=0;
       const wide=HALF*.86,yaw=Math.atan2(ux,uz);
-      o('box',i%3?'#a5694c':'#bd835a',x,h+.03,z,wide*2,.17,.26,0,yaw+(i%5-2)*.02);
-      for(const s of [-1,1])o('rod',p.bark,x+uz*s*wide,h+.08,z-ux*s*wide,.13,.34,.13);
+      // a round log holds each step, two pegs hold the log, its cut ends are pale
+      const E=s=>[x+uz*s*(wide+.1),h+.07,z-ux*s*(wide+.1)];line(['#a5694c','#97604a','#b37a55'][i%3],E(-1),E(1),.19);for(const s of [-1,1]){const e=E(s);line('#eec08a',e,[e[0]+uz*s*.03,e[1],e[2]-ux*s*.03],.15);o('rod',p.bark,x-ux*.2+uz*s*wide*.72,h+.06,z-uz*.2-ux*s*wide*.72,.075,.5,.075);}void yaw;
       // the rope
       const L=[x+uz*(HALF+.5),z-ux*(HALF+.5)],R=[x-uz*(HALF+.5),z+ux*(HALF+.5)],low=highAt(x+uz*4.4,z-ux*4.4)<highAt(x-uz*4.4,z+ux*4.4)?L:R,g=highAt(...low);
       if(h<1.2||h-highAt(x+(low[0]-x)*1.7,z+(low[1]-z)*1.7)<.5){last=null;return;}
