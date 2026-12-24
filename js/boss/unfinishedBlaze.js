@@ -42,8 +42,8 @@ export function unfinishedBlaze({ scene, groundY }) {
       fragmentShader: `varying vec2 q; varying float k,s,kind,lay; uniform float t; uniform sampler2D tex; uniform vec3 A,B,C,D,E; ${NOISE} void main(){ vec3 c; float a;
         if(kind<.5||kind>2.5){ float y=q.y, id=floor(s*16.), cell=floor(id*.5), flip=mod(id,2.)*2.-1.; float x=q.x*flip+(sin(y*5.5-t*8.5+s*41.)*.11+sin(y*12.-t*15.+s*83.)*.045)*y;
           float h=texture2D(tex,vec2((clamp(x/2.2+.5,.01,.99)+cell)/8.,y)).r; h-=(.10+.62*smoothstep(.30,1.,k))*smoothstep(.18,1.,y*.75+k*.55);   // it burns off from its tips
-          float foot=smoothstep(.02,kind>2.5?.20:.13,y);
-          if(lay<.5){ c=A; a=smoothstep(.0,.16,h)*.60; } else if(lay<1.5){ c=B; a=smoothstep(.09,.14,h); } else if(lay<2.5){ c=mix(C,D,smoothstep(.40,.80,h)); a=smoothstep(.29,.35,h); } else { c=mix(D,E,smoothstep(.78,.97,h)); a=smoothstep(.70,.78,h); }
+          float foot=smoothstep(.0,kind>2.5?.20:.17,y-.24*q.x*q.x);
+          if(lay<.5){ c=A; a=smoothstep(.0,.16,h)*.60; } else if(lay<1.5){ c=B; a=smoothstep(.09,.14,h); } else if(lay<2.5){ c=mix(C,D,smoothstep(.56,.94,h)); a=smoothstep(.36,.43,h); } else { c=mix(D,E,smoothstep(.88,1.,h)); a=smoothstep(.80,.88,h); }
           a*=foot*(1.-smoothstep(.86,1.,k)); }
         else if(kind<1.5){ float r=length(vec2(q.x,q.y*2.-1.)); a=smoothstep(1.,.35,r)*(1.-k*k); c=mix(D,E,smoothstep(.6,.1,r)); }
         else { float y=q.y*2.-1., r=length(vec2(q.x,y)); float nn=n(vec2(q.x*2.2+s*20.,y*2.2-t*.8)); a=smoothstep(1.,.3,r+.55*(nn-.4))*.62*(1.-k)*smoothstep(0.,.15,k); c=mix(vec3(.020,.013,.034),vec3(.085,.06,.11),smoothstep(.3,.8,nn+.3*y)); }
@@ -61,6 +61,7 @@ export function unfinishedBlaze({ scene, groundY }) {
     const i = next, j = i * 3; next = (next + 1) % N; age[i] = 0; life[i] = sec * (.75 + Math.random() * .5); kinds[i] = kind; roots[i] = root; tallK[i] = 1; P[j] = x; P[j + 1] = y; P[j + 2] = z; vel[j] = vx; vel[j + 1] = vy; vel[j + 2] = vz;
     const flame = kind === 0 || kind === 3, q = flame ? s * (.78 + Math.random() ** 2.2 * 1.45) : s; S[j] = q; S[j + 1] = kind === 1 ? s * (1 + Math.min(3, Math.hypot(vx, vy, vz) * .22)) : flame ? q * tall * (.75 + Math.random() * .55) : q; S[j + 2] = Math.random() * .98; D[j] = vx * .5 + (flame ? R(.22) : 0); D[j + 1] = vy + .6; D[j + 2] = vz * .5;
   }
+  function hold(i) { const j = i * 3; q0.set(P[j], P[j + 1], P[j + 2]); d0.set(D[j], D[j + 1], D[j + 2]); tallK[i] = roots[i](q0, d0) || 1; P[j] = q0.x; P[j + 1] = q0.y; P[j + 2] = q0.z; D[j] = d0.x; D[j + 1] = d0.y; D[j + 2] = d0.z; }
   // everything alive, sorted into its layers: smoke, the four layers of fire, sparks
   function fill() {
     const { g, pos, dat, dir } = made; let n = 0; const put = (i, lay) => { const j = i * 3, o = n * 3, w = n * 4; n++; pos.array[o] = P[j]; pos.array[o + 1] = P[j + 1]; pos.array[o + 2] = P[j + 2]; dat.array[w] = S[j]; dat.array[w + 1] = S[j + 1] * tallK[i]; dat.array[w + 2] = Math.min(1, age[i] / life[i]); dat.array[w + 3] = kinds[i] + S[j + 2]; dir.array[w] = D[j]; dir.array[w + 1] = D[j + 1]; dir.array[w + 2] = D[j + 2]; dir.array[w + 3] = lay; };
@@ -97,17 +98,21 @@ export function unfinishedBlaze({ scene, groundY }) {
     t += dt; if (!made) { if (!e) return; build(); } made.u.t.value = t; let any = floors.length > 0;
     for (let i = floors.length - 1; i >= 0; i--) { const s = floors[i]; s.t += dt; if (s.t > s.seconds + s.after) { floors.splice(i, 1); continue; } if (s.t < s.after) continue; const u = (s.t - s.after) / s.seconds, k = Math.min(1, (s.t - s.after) * 5) * (1 - Math.max(0, u - .72) / .28); s.owe = (s.owe || 0) + s.rate * k * dt * (graphics.high ? 1 : .6); while (s.owe > 1) { s.owe--; const p = s.points(s.t - s.after); if (!p) continue; born(p[0] + R(.10), groundY(p[0], p[1]) + .05, p[1] + R(.10), s.size * 1.15 * (.6 + .4 * k), R(.12), .10, R(.12), .62, 3, 2.0); if (Math.random() < .12) born(p[0], groundY(p[0], p[1]) + .4, p[1], .035, R(.8), 1.8 + Math.random() * 1.5, R(.8), 1, 1); } }
     if (e && !e.gone) burnHim(dt, e, skin); else { made.blade.visible = made.him.visible = false; was.on = false; }
-    for (let i = 0; i < N; i++) { if (age[i] > life[i]) { roots[i] = null; continue; } any = true; age[i] += dt; const j = i * 3; if (roots[i]) { q0.set(P[j], P[j + 1], P[j + 2]); d0.set(D[j], D[j + 1], D[j + 2]); tallK[i] = roots[i](q0, d0) || 1; P[j] = q0.x; P[j + 1] = q0.y; P[j + 2] = q0.z; D[j] = d0.x; D[j + 1] = d0.y; D[j + 2] = d0.z; continue; }
+    for (let i = 0; i < N; i++) { if (age[i] > life[i]) { roots[i] = null; continue; } any = true; age[i] += dt; const j = i * 3; if (roots[i]) { hold(i); continue; }
       if (kinds[i] === 1) vel[j + 1] -= 1.4 * dt; const drag = 1 - (kinds[i] === 0 ? 3.4 : 2.2) * dt; vel[j] *= drag; vel[j + 2] *= drag; P[j] += vel[j] * dt; P[j + 1] += vel[j + 1] * dt; P[j + 2] += vel[j + 2] * dt; }
     fill(); made.m.visible = any;
   }
   // a puff: n flames, sparks or smoke from one place
   function puff(x, y, z, n, o = {}) { build(); const { size = .4, speed = 2.4, up = 2, sec = .6, kind = 0, wide = .4 } = o, calm = kind === 0 ? .72 : 1; for (let i = 0; i < n; i++) { const g = Math.random() * 6.283, v = speed * (.4 + Math.random() * .8) * calm; born(x + R(wide), y + R(wide * .6), z + R(wide), size, Math.sin(g) * v, up * (.5 + Math.random()) * calm, Math.cos(g) * v, sec, kind); } }
   // n flames that hold on to something for as long as they live: root(place, direction)
-  function cling(n, size, sec, root) { build(); for (let i = 0; i < n; i++) born(0, -99, 0, size, 0, 1, 0, sec, 0, 2.3, root(i)); }
+  function cling(n, size, sec, root, kind = 0) { build(); for (let i = 0; i < n; i++) born(0, -99, 0, size, 0, 1, 0, sec, kind, 2.3, root(i)); }
+  // a ring of flames that leans outward: where something heavy came down
+  function ring(x, z, r, n, size, sec) { const y = groundY(x, z) + .08; cling(n, size, sec, i => { const g = (i + Math.random() * .7) / n * 6.283, q = r * (.82 + Math.random() * .30), s = Math.sin(g), c = Math.cos(g); return (p, d) => { p.set(x + s * q, y, z + c * q); d.set(s * .75, 1, c * .75); return 1; }; }, 3); }
+  // after his clip has moved him in this frame: the fire goes along at once, never a frame behind the blade
+  function settle(e) { if (!made || !e?.g) return; e.g.updateMatrixWorld(true); for (let i = 0; i < N; i++) if (roots[i] && age[i] <= life[i]) hold(i); fill(); }
   function warm() { build(); const all = [made.m, made.blade, made.him]; for (const o of all) o.visible = true; for (const o of [made.blade, made.him]) o.position.set(0, -60, 0); born(0, -60, 0, .1, 0, 0, 0, 1); fill(); return () => { for (const o of all) o.visible = false; }; }
   function clear() { floors.length = 0; age.fill(9); roots.fill(null); was.on = false; if (made) { made.g.instanceCount = 0; made.blade.visible = made.him.visible = false; } }
-  return { update, lay, puff, cling, warm, clear, floors, get parts() { return made; } };
+  return { update, lay, puff, cling, ring, settle, warm, clear, floors, get parts() { return made; } };
 }
 // On top of the clip: the doors of the furnace stand open more with every phase, and the plate is not on his shoulder while it flies. Careful:
 // three.js writes a bone only when its clip changes it: `base` = the bone as the clip left it, `mine` = what this function made of it.

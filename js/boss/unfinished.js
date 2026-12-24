@@ -45,7 +45,7 @@ export function createUnfinished(env) {
     phase(n) {
       const e = boss; if (!e) return; e.phase = n; e.stance = n; skin.phase(n); props.seams([0, .5, 1][n - 1]);
       if (K.phases.banners[n - 1]) banner(K.phases.banners[n - 1]);
-      if (n > 1) { sfx('unfinHeat'); env.shake(.35); const p = e.g.position, y = env.groundY(p.x, p.z); play('unfinGush', p.x, p.z, { level: n, overrides: { radius: 2.4, height: 4.2, duration: 1 } }); blaze.puff(p.x, y + 2.6, p.z, 30, { size: .5, speed: 3.6, up: 2.4, wide: .8 }); blaze.puff(p.x, y + 3, p.z, 26, { kind: 1, size: .06, speed: 5, up: 4, sec: 1.1 }); }
+      if (n > 1) { sfx('unfinHeat'); env.shake(.35); const p = e.g.position, y = env.groundY(p.x, p.z); blaze.ring(p.x, p.z, 1.9, 24, .95, .95); blaze.puff(p.x, y + 2.6, p.z, 30, { size: .5, speed: 3.6, up: 2.4, wide: .8 }); blaze.puff(p.x, y + 3, p.z, 26, { kind: 1, size: .06, speed: 5, up: 4, sec: 1.1 }); }
     },
     swing(x, z, ang, windup, side = 1) {
       swings.show(x, z, ang, windup, boss.phase); skin.flare(.30, windup); const s = swings.list.at(-1), m = K.melee;
@@ -98,7 +98,7 @@ export function createUnfinished(env) {
   function start(e) {
     boss = e; props.build(); e.phase = 1; e.stance = 1; e.act = null; e.gcd = 1.2; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null; e.exposedMul = K.freeHits.damageTaken; e.warns = true;
     S.clear(); glanced = 0; e.cds = { ...K.firstUse, rush: 4, R: 99 }; pendingR = false; mirrored = false; blow = 0; skin.phase(1); props.seams(0); if (e.mdl) props.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x);
-    e.afterPose = pose(() => skin.doors, () => !plateAway()); enter(e);
+    { const bend = pose(() => skin.doors, () => !plateAway()); e.afterPose = x => { bend(x); blaze.settle(x); }; } enter(e);
   }
 
   // ---------- phases ----------
@@ -217,8 +217,8 @@ export function createUnfinished(env) {
     swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // the sword comes down on a spot
       const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); const h = K.melee.third.look, y = env.groundY(s.x, s.z);
-      if (s.sword) { sfx('unfinQuench'); env.shake(.5); play(K.W.look.land, s.x, s.z, { facing: 0, overrides: { radius: 1.6, length: 1.4 } }); play(h.splash, s.x, s.z, { overrides: { radius: 1.1, height: 2.4 } }); }
-      else { const a = Math.atan2(s.x - on.x, s.z - on.z); sfx('unfinSlam'); env.shake(.36); play(h.land, s.x, s.z, { facing: s.ang ?? a, level: boss.phase, overrides: { radius: s.r, length: 4.6 } }); play(h.splash, s.x + Math.sin(a) * .5, s.z + Math.cos(a) * .5, { overrides: { radius: 1.5, height: 2.6 } }); }
+      if (s.sword) { sfx('unfinQuench'); env.shake(.5); play(K.W.look.land, s.x, s.z, { facing: 0, overrides: { radius: 1.6, length: 1.4 } }); blaze.ring(s.x, s.z, 1.0, 14, .55, .6); }
+      else { const a = Math.atan2(s.x - on.x, s.z - on.z); sfx('unfinSlam'); env.shake(.36); play(h.land, s.x, s.z, { facing: s.ang ?? a, level: boss.phase, overrides: { radius: s.r, length: 4.6 } }); blaze.ring(s.x, s.z, 1.75, 20, .72, .62); }
       blaze.puff(s.x, y + .2, s.z, 16, { size: .38, speed: 3.4, up: 2.2, wide: .8 }); blaze.puff(s.x, y + .3, s.z, 18, { kind: 1, size: .055, speed: 5, up: 4.4, sec: .9 });
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !safe()) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.4); ignite(1, dmg(K.R.tickDamage)); }
     }
@@ -233,7 +233,7 @@ export function createUnfinished(env) {
     for (let i = fires.length - 1; i >= 0; i--) { const f = fires[i]; f.t += dt; if (f.t > f.life) { fires.splice(i, 1); continue; } if (f.t > .25 && f.t < f.life - .5 && inFire(f, pp.x, pp.z) && !safe() && !st.dodge) { floor = true; standT -= dt; if (standT <= 0) { standT = K.Q.fire.tick; env.hurt(dmg(K.Q.fire.damage), true); } } }
     for (let i = cuts.length - 1; i >= 0; i--) {   // Quench
       const s = cuts[i], q = K.W; s.t += dt; if (s.t < 0) continue; const front = s.t * q.speed, end = q.lengthM / q.speed + q.burnSeconds; if (s.t > end) { cuts.splice(i, 1); continue; }
-      if (!s.lit) { s.lit = true; if (s.k) { const [x, z] = s.way.at(0); if (cuts.find(c => c.k === s.k) === s || cuts.filter(c => c.k === s.k).at(-1) === s) { sfx('unfinQuench', { volume: .7 }); env.shake(.2); play('unfinGush', x, z, { overrides: { radius: 1, height: 1.9, duration: .6 } }); } } blaze.lay(t => { const far = Math.min(s.way.length, t * q.speed), near = Math.max(0, (t - q.burnSeconds) * q.speed); return far <= near ? null : s.way.at(near + (far - near) * Math.sqrt(rand(0, 1))); }, { rate: 34, size: .42, seconds: end - .15 }); }
+      if (!s.lit) { s.lit = true; if (s.k) { const [x, z] = s.way.at(0); if (cuts.find(c => c.k === s.k) === s || cuts.filter(c => c.k === s.k).at(-1) === s) { sfx('unfinQuench', { volume: .7 }); env.shake(.2); blaze.ring(x, z, .8, 10, .5, .5); } } blaze.lay(t => { const far = Math.min(s.way.length, t * q.speed), near = Math.max(0, (t - q.burnSeconds) * q.speed); return far <= near ? null : s.way.at(near + (far - near) * Math.sqrt(rand(0, 1))); }, { rate: 34, size: .42, seconds: end - .15 }); }
       const [m, off] = s.way.near(pp.x, pp.z); if (off > q.width || safe()) continue; const ago = s.t - m / q.speed;
       if (ago >= 0 && ago < .16 && !s.hit) { s.hit = true; if (!st.dodge) { env.hurt(dmg(q.damage)); ignite(q.burnSeconds, dmg(q.tickDamage)); } }
       else if (ago >= .16 && ago < q.burnSeconds * .8 && off < q.width * .62 && !st.dodge) { floor = true; standT -= dt; if (standT <= 0) { standT = q.tick; env.hurt(dmg(q.tickDamage), true); } }
