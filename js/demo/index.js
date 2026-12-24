@@ -55,12 +55,13 @@ export function createDemo(g){
     quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
     quests=createQuests({...data,scene,player,hero,camera,zone,sfx,toast,banner,walkTo,
       save(){hero.gold=st.gold;hero.lvl=st.lvl;saveNow();},place:(x,z)=>[x,groundY(x,z)||0,z],through:zone===VALE?through:undefined,path:(a,b,who)=>ways.ask(who||'guide',a,through(a,b)||b),
-      free:(x,z)=>ways.free(x,z,.3),fight:(spec)=>{G.moving=false;return brawls.start(spec,spec.who);},
+      free:(x,z)=>ways.free(x,z,.3),fight:(spec)=>{G.moving=false;return brawls.start(spec,'demo.bosun');},
       give(r){if(r.gold){st.gold=Math.max(0,st.gold+r.gold);document.getElementById('gold').textContent=st.gold+' gold';}if(r.xp)gainXp(r.xp);if(r.pots){st.pots+=r.pots;g.updPots();sfx('potion');}if(r.stone)g.runTreasure?.({gold:[0,0],coins:0,stones:r.stone},player.position.x,player.position.z);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||!!brawls?.on||closing.on||enemies.some(e=>fighting(e)&&near(e,15)),
       turn(a,dt){const d=a-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*(1-Math.exp(-dt*7));},
       pause(on){G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on){G.moving=G.held=false;saveNow();}},
-      shop,greet:()=>null,onEvent});
+      shop,greet:()=>null,away:p=>p.id==='demo.bosun'&&!!brawls?.boss||!!p.guest&&(!!brawls?.on||hero.quests['demo.bosun']?.step==='card'),   // he watches his party, until he steps in himself
+      onEvent});
     brawls=createBrawls(env,quests);
     for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
     extra.meet?.(hero,quests);tales.meet(hero,quests,folk);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);

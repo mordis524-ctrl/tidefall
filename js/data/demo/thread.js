@@ -28,7 +28,7 @@ export const QUESTS=[
   {id:'demo.bosun',name:'The Bosun Regrets',giver:BO,land:V,kind:'side',level:2,needs:{},tale:'He can’t come to supper. He’s having a party.',
     steps:{
       start:{note:'The Bosun is throwing a party of his own at Saffron Mill, in the east. You can hear it from the road.',zone:V,at:BO,talk:'bosun.hello',topic:'Your place card'},
-      fight:{note:'He wants to see you earn it. Break up the party at Saffron Mill.',zone:V,at:[86,53],near:7,fight:{demo:'bosun',name:'The Bosun'},next:'card'},
+      fight:{note:'He wants to see you earn it. Break up the party at Saffron Mill.',zone:V,at:[86,53],near:7,fight:{demo:'bosun'},next:'card'},
       card:{note:'The party is over. Talk to the Bosun.',zone:V,at:BO,talk:'bosun.card'}},
     end:{done:{memory:'The Bosun gave you his place card. His men in the Keep will look the other way when you come in.',reward:{gold:60,xp:220}}}},
   {id:'demo.cook',name:'The Cook Regrets',giver:CO,land:V,kind:'side',level:2,needs:{},tale:'He can’t come to supper. Somebody might ask him to make it.',

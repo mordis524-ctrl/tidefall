@@ -48,3 +48,27 @@ export function dragMarks(points){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.setIndex(idx);
   const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=1;m.userData.painted=true;return m;
 }
+// THE BOSUN'S PARTY: barrels, a plank for a table, cups, a string of paper lanterns, a big fire, and the one rule on a sign.
+export function party(){
+  const g=new THREE.Group();
+  g.add(sculpt((put,line)=>{
+    const barrel=(x,z,s=1,lie=0)=>{const r=lie?[0,lie,Math.PI/2]:[0,0,0],y=(lie?.36:.5)*s;put('rod',W,[x,y,z],[.36*s,.92*s,.36*s],r);if(!lie){put('ring',B,[x,.24*s,z],[.37*s,.37*s,.4*s],[Math.PI/2,0,0]);put('ring',B,[x,.76*s,z],[.37*s,.37*s,.4*s],[Math.PI/2,0,0]);put('rod',W2,[x,.97*s,z],[.31*s,.03,.31*s]);}};
+    for(const [x,z,s,l] of [[-6.2,-2.2,1.1,0],[-5.3,-2.9,.95,0],[-5.8,-1.2,.9,1.1],[5.8,-2.8,1.05,0],[6.7,-2,1.15,0],[6.2,-1,.85,2.3],[-1.9,-4.2,1,0],[1.9,-4.2,1,0]])barrel(x,z,s,l);
+    put('box',W,[0,1.05,-4.2],[5.4,.12,1.1]);for(const [x,z] of [[-2,-4.1],[-1.2,-4.4],[-.3,-4],[.6,-4.35],[1.5,-4.05],[2.2,-4.4]]){put('rod',T,[x,1.22,z],[.1,.22,.1]);put('rod','#fff4dc',[x,1.34,z],[.105,.05,.105]);}
+    put('ball','#c9782e',[.1,1.24,-4.4],[.42,.2,.3]);put('ball','#f2c45a',[.2,1.38,-4.35],[.2,.08,.16]);
+    // two masts, the string between them
+    for(const x of [-7.4,7.4]){line(W2,[[x,0,-3.4],[x*.985,5.4,-3.4]],.11);put('ball',B,[x*.985,5.5,-3.4],.17);}
+    const P=[];for(let i=0;i<=12;i++){const k=i/12*2-1;P.push([k*7.3,3.95+1.45*k*k,-3.4]);}line(B,P,.022,false);
+    for(let i=1;i<12;i++){const [x,y,z]=P[i],c=[R,B2,T][i%3];if(i%2){put('ball','+'+['#ff8a5c','#ffd27a','#6ff0dc'][i%3],[x,y-.36,z],[.2,.26,.2]);put('rod',D,[x,y-.1,z],[.1,.05,.1]);}else put('cone',c,[x,y-.24,z],[.17,-.42,.04]);}
+    // the fire
+    for(let i=0;i<9;i++){const a=i*.698;put('ball','#59677f',[Math.sin(a)*1.05+3.6,.14,Math.cos(a)*1.05+2.6],[.26,.19,.24]);}for(let i=0;i<5;i++){const a=i*1.257;line(W2,[[3.6+Math.sin(a)*.8,.1,2.6+Math.cos(a)*.8],[3.6-Math.sin(a)*.1,.85,2.6-Math.cos(a)*.1]],.09);}
+    for(const [x,y,z,w,h,r,c] of [[0,1.0,0,.5,.8,0,'#ff5a4a'],[-.38,.8,.05,.26,.52,.35,'#ff5a4a'],[.4,.85,.02,.26,.56,-.3,'#ff5a4a'],[0,.85,.24,.35,.6,.05,'#ff9a3c'],[-.25,.7,.28,.18,.36,.3,'#ff9a3c'],[.24,.72,.28,.18,.4,-.25,'#ff9a3c'],[.02,.66,.42,.2,.38,0,'#ffe08a']]){put('ball','+'+c,[3.6+x,y,2.6+z],[w,h,w*.6],[0,0,r]);put('cone','+'+c,[3.6+x-r*h*.9,y+h*.86,2.6+z],[w*.62,h*.7,w*.4],[0,0,r*1.3]);}
+    // the sign
+    line(W2,[[-4.4,0,2.4],[-4.4,1.9,2.4]],.09);
+  },{ink:.018}));
+  const c=document.createElement('canvas');c.width=512;c.height=256;const q=c.getContext('2d');q.fillStyle='#e9c48a';q.fillRect(0,0,512,256);q.strokeStyle='#b9854a';q.lineWidth=5;for(let i=1;i<4;i++){q.beginPath();q.moveTo(0,i*64+4);q.bezierCurveTo(160,i*64-6,330,i*64+12,512,i*64);q.stroke();}
+  q.textAlign='center';q.fillStyle='#7a1f2e';q.font='700 104px Fraunces,Georgia,serif';q.save();q.translate(256,112);q.rotate(-.04);q.fillText('NO',0,0);q.restore();q.save();q.translate(256,212);q.rotate(.025);q.font='700 92px Fraunces,Georgia,serif';q.fillText('NAPKINS',0,0);q.restore();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.25),new THREE.MeshBasicMaterial({map:t}));m.position.set(-4.4,2.15,2.52);m.rotation.set(-.18,.1,-.05);m.userData.painted=true;g.add(m);
+  const back=sculpt(put=>put('box',W2,[-4.4,2.14,2.43],[2.66,1.4,.12],[-.18,.1,-.05]),{ink:.02});g.add(back);
+  return g;
+}

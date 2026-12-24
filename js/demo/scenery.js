@@ -1,7 +1,7 @@
 // DEMO: what the golden thread puts into the world: the puddles to the gate, the chairs at the first camp, the marks in the grass, and in the end the long
 // table in the middle of Applebell Green with everybody on it.
 import * as THREE from 'three';
-import {chair,dragMarks,longTable,stewPot} from './props.js';
+import {chair,dragMarks,longTable,party as bosunParty,stewPot} from './props.js';
 import {createTableParty} from './supper.js';
 export function createScenery(env,zone){
   const {scene,groundY,circles,G}=env,all=new THREE.Group();all.name='demo thread';scene.add(all);
@@ -20,6 +20,8 @@ export function createScenery(env,zone){
   if(zone==='bellwake'){
     const colors=['#e2574c','#2f8f96','#e8b84a'];[[-7.4,81.2,1],[-3,81,-1],[-5.4,86.2,3],[-8.2,84.6,2],[-1.9,84.4,-2.2]].forEach(([x,z,a],i)=>{const m=put(chair(colors[i%3]),x,z,a,1.12);if(i===3){m.rotation.z=1.45;m.position.y=.3;}});put(stewPot(),-4.2,82.6,.4,1.15);
     const marks=dragMarks([[-3.4,83.8],[1.5,86.2],[7,86],[11.5,82],[14.4,79.4],[17.6,76.6]]);all.add(marks);put(chair('#e8b84a'),7.9,87.6,1.9,1.1).rotation.x=-1.35;
+    // Saffron Mill: the Bosun's party
+    put(bosunParty(),86,48.6);for(const [x,z,r] of [[-8,0,.5],[-1.9,-4.2,.6],[1.9,-4.2,.6],[0,-4.2,.7],[-5.8,-2.2,.8],[6.3,-2,.8],[3.6,2.6,1],[-4.4,2.4,.35],[-7.4,-3.4,.25],[7.4,-3.4,.25]])circles.push({x:86+x,z:48.6+z,r});
   }
   // THE KEEP: when the Captain has fallen, the table he sent for stands in his yard, and his crew sits down. One chair is empty
   let shown=0;const CREW=[['drownedSailor',1],['drownedSailor',1],['rattlingSkeleton',1],['drownedSailor',1],['drownedGunner',1],['drownedSailor',1]];
