@@ -41,8 +41,9 @@ void main(){
   float z=metres(vUv);
   if(ao>0.){
     vec2 tap=pixel*clamp(90./z,2.,10.);
-    float occlusion=contact(vUv,z,tap*vec2(1.,0.))+contact(vUv,z,tap*vec2(0.,1.))
-      +contact(vUv,z,tap*vec2(1.45,1.45))+contact(vUv,z,tap*vec2(1.45,-1.45));
+    vec2 at=(floor(vUv/pixel)+.5)*pixel;   // SHARPNESS: the middle of a dot that was really worked out, or a softer picture gets fine stripes
+    float occlusion=contact(at,z,tap*vec2(1.,0.))+contact(at,z,tap*vec2(0.,1.))
+      +contact(at,z,tap*vec2(1.45,1.45))+contact(at,z,tap*vec2(1.45,-1.45));
     c*=1.-ao*.20*occlusion;
   }
   float l=dot(c,vec3(.24,.67,.09));
@@ -103,7 +104,7 @@ export function gamePost(renderer,scene,camera,look) {
     const full=Math.min(renderer.getPixelRatio(),high?1.5:1);
     composer.setPixelRatio((NEW.autoSharp?Math.min(full,Math.sqrt(SHARP.most/(innerWidth*innerHeight))):full)*share);
     composer.setSize(innerWidth,innerHeight);
-    if(grade) grade.uniforms.pixel.value.set(1/composer.readBuffer.width,1/composer.readBuffer.height);
+    if(grade) grade.uniforms.pixel.value.set(1/Math.floor(composer.readBuffer.width),1/Math.floor(composer.readBuffer.height));
     bloom.enabled=high;
   }
   return {setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
