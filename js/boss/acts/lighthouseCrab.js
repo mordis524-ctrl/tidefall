@@ -114,7 +114,7 @@ export function die(S) {
       skin.dim(.46 * smooth((t - 3.8) / .8) + .32 * smooth((t - 6.45) / .5)); skin.force(t < 1.7 ? .75 * f : t < 2.4 ? .75 + .75 * ease((t - 1.7) / .45) : Math.max(.04, (1.5 - 1.08 * smooth((t - 2.45) / .5) - (t > 3 ? .36 * (1 - f) : 0)) * (1 - smooth((t - 4.2) / .3)), .72 * one));
     },
     after(t) {
-      const b = S.bone('lamp'); if (b) b.getWorldPosition(lampAt); const on = smooth((t - 4.8) / .25) * (1 - smooth((t - 6.6) / .45)), phi = 2.3 - 3.75 * smooth((t - 4.75) / 2.1), [x, z] = at(Math.sin(phi), Math.cos(phi)); last(lampAt, x, .10 + .05 * Math.cos(phi), z, on, t);
+      const b = S.bone('lamp'); if (b) b.getWorldPosition(lampAt); const on = smooth((t - 4.8) / .25) * (1 - smooth((t - 6.6) / .45)), phi = 2.3 - 3.75 * smooth((t - 4.75) / 2.1), [x, z] = at(Math.sin(phi), Math.cos(phi)); last(lampAt, x, .10 + .05 * Math.cos(phi), z, on * (S.still() ? .5 : 1), t);
       // his lids sink like those of somebody who falls asleep, the outer corners first. They never quite shut: one still sees where he looks
       const k = smooth((t - 2.9) / .5); if (k > 0) { const lid = .72 - .40 * smooth((t - 4.6) / .4) + .36 * smooth((t - 5.6) / 1.1); pose.to('lidL', lid, .30, 0, k); pose.to('lidR', lid, -.30, 0, k); pose.to('eyeL', .10 - .16 * smooth((t - 5.6) / 1), .22, 0, k); pose.to('eyeR', .10 - .16 * smooth((t - 5.6) / 1), .10, 0, k); }
     },
