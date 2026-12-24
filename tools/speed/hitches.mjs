@@ -1,0 +1,114 @@
+// Hiccup finder. Plays things in the real game, one frame at a time, and writes down what each frame had to build:
+// new programs (shaders), new pictures, new shapes, uploads in MB, and the time of the game code alone.
+//   node tools/speed/hitches.mjs <repo> <scene> [<scene> ...] [--json out.json] [--reps 3] [--show 12]
+// Scenes:  boss:captain  boss:iceTroll  boss:emberTyrant  boss:tollkeeper  boss:vesperlock   every move in every phase
+//          hero:warrior  hero:necromancer ...   the basic attack and every key, on a crowd
+//          foes:drownedKeep ...                 every enemy, elite, rare, soul and drop of a zone, in and out
+//          bellwake  redmoon                    a walk past groves, camps and world bosses (tools/speed/walks.mjs)
+// A program costs 50 to 300 ms on Windows, so that column matters most. Milliseconds here are from a slow machine: only compare them with each other.
+import fs from 'fs';
+import { open } from './harness.mjs';
+const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1]; };
+const out = opt('json'), REPS = +opt('reps', 3), SHOW = +opt('show', 12), EXTRA = opt('extra', ''), [dir, ...scenes] = args;
+
+const hooks = () => {
+  const N = window.__n = { prog: 0, tex: 0, texMB: 0, buf: 0, bufMB: 0, why: [] }, P = WebGL2RenderingContext.prototype;
+  const wrap = (k, f) => { const o = P[k]; P[k] = function (...a) { f.call(this, ...a); return o.apply(this, a); }; };
+  const say = (what, mb) => { if (N.why.length < 400) N.why.push([what, +(mb || 0).toFixed(2), window.__cur || '']); };
+  wrap('linkProgram', () => { N.prog++; say('program'); });
+  const px = (w, h, layers = 1) => w * h * layers * 4 / 1048576, size = s => s ? [s.width || s.videoWidth || s.displayWidth || 0, s.height || 0] : [0, 0];
+  const tex = mb => { if (mb > .002) { N.tex++; N.texMB += mb; if (mb > .2) say('picture', mb); } };
+  const O = P.texSubImage2D; P.texSubImage2D = function (...a) { const s = a.at(-1); tex(ArrayBuffer.isView(s) ? s.byteLength / 1048576 : px(...(a.length > 7 ? [a[4], a[5]] : size(s)))); return O.apply(this, a); };
+  const Q = P.texImage2D; P.texImage2D = function (...a) { const s = a.at(-1); if (s) tex(ArrayBuffer.isView(s) ? s.byteLength / 1048576 : px(...(a.length > 7 ? [a[3], a[4]] : size(s)))); return Q.apply(this, a); };
+  wrap('texSubImage3D', (...a) => tex((ArrayBuffer.isView(a[10]) ? a[10].byteLength : 0) / 1048576));
+  wrap('bufferData', (t, d) => { const mb = (typeof d === 'number' ? d : d?.byteLength || 0) / 1048576; N.buf++; N.bufMB += mb; if (mb > .1) say('shape', mb); });
+  // nothing is really painted: programs, pictures and shapes are still made, and the run is ten times faster
+  if (!window.__paint) for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'multiDrawElementsWEBGL']) if (P[k]) P[k] = () => {};
+  wrap('bufferSubData', (t, o, d) => { N.bufMB += (d?.byteLength || 0) / 1048576; });
+};
+const inPage = async () => {
+  const [I, W] = await Promise.all([import('/js/game/index.js'), import('/js/world.js')]), R = C.renderer, K = window.__n; window.I = I; window.W = W;
+  C.sun.shadow.mapSize.set(256, 256); C.sun.shadow.map?.dispose(); C.sun.shadow.map = null;   // same work, fewer dots
+  const name = o => { let s = ''; for (let p = o; p && p !== C.scene; p = p.parent) { const n = p.name || p.userData.part || p.userData.modelKey; if (n) s = n + '/' + s; } return s || o.type; };
+  const tag = (mat, geo, o) => (mat.type.replace('Material', '') + (mat.name ? ':' + mat.name : '') + (mat.transparent ? ' see' : '') + (mat.map ? ' map' : '') + (mat.side ? ' side' + mat.side : '') + (o.isInstancedMesh ? ' inst' : '') + (o.isSkinnedMesh ? ' skin' : '') + (mat.toneMapped ? '' : ' noTM')
+    + (mat.isShaderMaterial ? ' {' + mat.fragmentShader.replace(/\s+/g, ' ').replace(/^.*?(void main|float|vec3 \w+\()/, '$1').slice(0, 90) + '}' : '') + ' @' + name(o)).slice(0, 190);
+  const rbd = R.renderBufferDirect; R.renderBufferDirect = function (cam, sc, geo, mat, o, g) { const was = window.__cur; window.__cur = { toString: () => tag(mat, geo, o), mat, geo, o }; const n = K.why.length; rbd.call(R, cam, sc, geo, mat, o, g); for (let i = n; i < K.why.length; i++) K.why[i][2] = tag(mat, geo, o); window.__cur = was; };
+  let drawMs = 0; const rr = R.render; R.render = function (...a) { const t = __real(); try { return rr.apply(R, a); } finally { drawMs += __real() - t; } };
+  window.__rows = [];
+  // one row per action and time: what its frames cost
+  const start = (label, rep) => ( { label, rep, prog: 0, tex: 0, texMB: 0, buf: 0, bufMB: 0, worstMB: 0, game: 0, gameAt: 0, draw: 0, over: 0, why: [] });
+  const one = (row, i, each) => {
+      Object.assign(K, { prog: 0, tex: 0, texMB: 0, buf: 0, bufMB: 0 }); K.why.length = 0; drawMs = 0;
+      const t = __real(); each?.(i); __pump(50); const all = __real() - t, game = all - drawMs;
+      row.prog += K.prog; row.tex += K.tex; row.texMB += K.texMB; row.buf += K.buf; row.bufMB += K.bufMB; row.worstMB = Math.max(row.worstMB, K.texMB + K.bufMB);
+      if (game > row.game) { row.game = game; row.gameAt = i; } row.draw = Math.max(row.draw, drawMs); if (game > 12) row.over++;
+      for (const w of K.why) if (row.why.length < 40) row.why.push([i, w[0], w[1], String(w[2])]);
+  };
+  const end = row => { for (const k of ['texMB', 'bufMB', 'worstMB', 'game', 'draw']) row[k] = +row[k].toFixed(2); window.__rows.push(row); return row; };
+  window.__watch = (label, rep, frames, each) => { const row = start(label, rep); for (let i = 0; i < frames; i++) one(row, i, each); return end(row); };
+  window.__stroll = async (label, rep, frames, each) => { const row = start(label, rep); for (let i = 0; i < frames; i++) { one(row, i, each); if (i % 3 === 2) { const t = __real(); await new Promise(r => setTimeout(r, 25)); row.gap = Math.max(row.gap || 0, +(__real() - t - 25).toFixed(1)); } } return end(row); };
+  I.G.godMode = true; I.st.invuln = 9999; for (let i = 0; i < 20; i++) __pump(50);
+};
+const rowsOf = p => p.evaluate(() => { const r = __rows; __rows = []; return r; });
+
+const plays = {
+  async boss(g, id) {
+    await g.p.evaluate(() => { const b = tfBossTest.brain; for (let i = 0; i < 400 && !(b.boss && b.boss.spawn >= 1); i++) __pump(50); for (let i = 0; i < 60; i++) __pump(50); b.test.setAi(false); });
+    const keys = await g.p.evaluate(async () => { const { BOSS_KITS } = await import('/js/data/bossKits.js'), K = BOSS_KITS[tfBossTest.brain.boss?.type || I.bossType()]; return [...new Set(['melee', 'Q', 'W', 'E', 'R', ...Object.keys(K).filter(k => /^melee|grab|bait/.test(k))])].filter(k => K[k] || k === 'melee'); });
+    const rows = []; for (const ph of [1, 2, 3]) { for (let rep = 1; rep <= REPS; rep++) { if (rep === 1) { await g.p.evaluate(([ph]) => { __watch('phase ' + ph, 1, 70, i => { if (!i) tfBossTest.brain.test.setPhase(ph); }); }, [ph]); }
+      for (const k of keys) await g.p.evaluate(([ph, k, rep]) => { const b = tfBossTest.brain, p = I.player.position, B = b.boss; B.hp = Math.max(B.hp, 2); I.st.dead = 0;
+        if (!k.startsWith('E')) { const x = B.g.position.x, z = B.g.position.z + 4; if (W.walkable(x, z)) p.set(x, p.y, z); }
+        try { __watch('P' + ph + ' ' + k, rep, k === 'R' ? 130 : 75, i => { if (!i) b.test.fire(k); }); } catch (e) { console.error('move ' + k + ' ' + e.message); } }, [ph, k, rep]); }
+      rows.push(...await rowsOf(g.p)); }
+    await g.p.evaluate(() => { const b = tfBossTest.brain.boss; __watch('he dies', 1, 160, i => { if (!i) { I.G.godMode = true; I.damageEnemy(b, b.hp + 1e7); } }); }); rows.push(...await rowsOf(g.p)); return rows;
+  },
+  async hero(g) {
+    await g.p.evaluate(() => { const crowd = () => { const p = I.player.position; while (I.enemies.filter(e => !e.dead).length < 7) { const a = Math.random() * 6.28, r = 2 + Math.random() * 3, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; I.makeEnemy(I.pickType(), W.walkable(x, z) ? x : p.x + 1, W.walkable(x, z) ? z : p.z + 1); const e = I.enemies.at(-1); e.spawn = 1; e.hp = e.max = 1e6; e.spd = 0; e.atk = 1e9; } }; window.__crowd = crowd; crowd(); I.G.toSpawn = 0; for (let i = 0; i < 40; i++) __pump(50); });
+    for (let rep = 1; rep <= REPS; rep++) for (const k of ['hit', 'Q', 'W', 'E', 'R', 'S']) await g.p.evaluate(([k, rep]) => { __crowd(); for (const c in I.st.cd) I.st.cd[c] = 0; const e = I.enemies.find(e => !e.dead), name = I.G.kit[k]?.name || 'basic attack';
+      __watch(k + ' ' + name, rep, k === 'R' ? 150 : 60, i => { if (k === 'hit') { if (!i) I.st.target = e; if (i === 40) I.st.target = null; } else if (!i) I.cast(k, e.g.position.clone()); }); }, [k, rep]);
+    return rowsOf(g.p);
+  },
+  async foes(g) {
+    await g.p.evaluate(async reps => { const { SOULS } = await import('/js/data/souls.js').catch(() => ({})); const types = [...new Set(Array.from({ length: 300 }, () => I.pickType()))], kinds = ['plain', 'elite', 'rare']; I.G.toSpawn = 0; let n = 0;
+      for (let rep = 1; rep <= reps; rep++) for (const t of types) for (const kind of kinds) { const p = I.player.position; let e;
+        __watch('in ' + kind + ' ' + t, rep, 26, i => { if (i) return; I.makeEnemy(t, p.x + 2.5, p.z - 1.5); e = I.enemies.at(-1); if (kind === 'rare') I.rares.makeRare(e); if (kind === 'elite') I.elites.makeElite(e); });
+        __watch('fights ' + kind + ' ' + t, rep, 50, () => { e.hp = Math.max(e.hp, 5); I.st.hp = I.st.maxHp; });
+        __watch('out ' + kind + ' ' + t, rep, 45, i => { if (!i) { if (e.elite) e.elite.shield = 0; I.damageEnemy(e, 1e7); } }); }
+      for (let rep = 1; rep <= reps; rep++) for (const id of Object.keys(SOULS || {}).slice(0, 40)) { const p = I.player.position; if (rep > 1 && n++ > 12) break; __watch('soul ' + id, rep, 14, i => { if (!i) I.souls.dropOrb(id, p.x + 3, p.z + 2); }); } }, REPS);
+    return rowsOf(g.p);
+  },
+  async walk(g, stops) {
+    const rows = []; for (const [label, x, z, what] of stops) {
+      await g.p.evaluate(async ([label, x, z]) => { const p = I.player.position, n = Math.min(420, Math.ceil(Math.hypot(x - p.x, z - p.z) / .4)), fx = p.x, fz = p.z;
+        // helpers in other threads (Bellwake's ground painter) need real time: a short breath every few frames
+        await __stroll('walk to ' + label, 1, n, i => { const k = (i + 1) / n; p.x = fx + (x - fx) * k; p.z = fz + (z - fz) * k; I.st.hp = I.st.maxHp; I.G.moving = false; }); }, [label, x, z]);
+      if (what === 'fight') await g.p.evaluate(async l => { const near = () => I.enemies.filter(e => !e.dead && e.g.position.distanceTo(I.player.position) < 20);
+        await __stroll('fight at ' + l, 1, 160, i => { I.st.hp = I.st.maxHp; const e = near()[0]; if (e && i % 40 === 10) { const k = 'QWER'[i / 40 | 0]; I.st.cd[k] = 0; I.cast(k, e.g.position.clone()); } });
+        await __stroll('they fall, ' + l, 1, 110, i => { I.st.hp = I.st.maxHp; const e = near()[0]; if (e && i % 12 === 3) { if (e.elite) e.elite.shield = 0; I.damageEnemy(e, 1e7); } }); }, label);
+      else await g.p.evaluate(l => __stroll('at ' + l, 1, 60), label);
+      rows.push(...await rowsOf(g.p)); }
+    return rows;
+  },
+};
+const all = {}, t0 = Date.now();
+for (const s of scenes) {
+  const [kind, id] = s.split(':');
+  const q = kind === 'boss' ? `?bossTest=${id}&lvl=35&new=${id === 'vesperlock' ? 'vesperlock' : 'none'}` : kind === 'hero' ? `?play&zone=drownedKeep&cls=${id}&lvl=40&seed=5` : kind === 'foes' ? `?play&zone=${id}&lvl=20&seed=5` : `?play&zone=${kind}&lvl=20`;
+  const g = await open(dir, q + EXTRA, { w: 480, h: 270, init: hooks }); let rows = [];
+  try { const sec = await g.load(400); await g.p.evaluate(inPage);
+    rows = kind === 'boss' ? await plays.boss(g, id) : plays[kind] ? await plays[kind](g) : await plays.walk(g, (await import('./walks.mjs')).WALKS[kind]);
+    print(s, rows, sec); } catch (e) { console.log(s, 'FAILED', e.message.slice(0, 400)); rows = await rowsOf(g.p).catch(() => []); }
+  for (const e of [...new Set(g.errs)].filter(e => !/value of undefined/.test(e)).slice(0, 5)) console.log('  !', e.slice(0, 260));
+  all[s] = rows; await g.close(); if (out) fs.writeFileSync(out, JSON.stringify(all));
+}
+function print(s, rows, sec) {
+  const sum = (k, f = () => 1) => rows.filter(f).reduce((a, r) => a + r[k], 0), first = r => r.rep === 1, later = r => r.rep > 1;
+  console.log(`\n== ${s}  (loaded in ${sec | 0} s, ${(Date.now() - t0) / 1000 | 0} s so far)`);
+  console.log(`   programs: first time ${sum('prog', first)}, repeats ${sum('prog', later)} | pictures ${sum('tex')} (${sum('texMB').toFixed(0)} MB) | shapes ${sum('buf')} (${sum('bufMB').toFixed(0)} MB) | most uploaded in one frame ${Math.max(0, ...rows.map(r => r.worstMB))} MB | game code: worst ${Math.max(0, ...rows.map(r => r.game))} ms, frames over 12 ms ${sum('over')}`);
+  const score = r => r.prog * 100 + r.worstMB * 12 + r.game, top = [...rows].sort((a, b) => score(b) - score(a)).slice(0, SHOW);
+  console.log('   ' + ['what', 'time', 'prog', 'pics', 'picMB', 'shapes', 'shpMB', 'frameMB', 'game ms', 'draw ms', 'between'].map((h, i) => i ? h.padStart(8) : h.padEnd(34)).join(''));
+  for (const r of top) console.log('   ' + r.label.slice(0, 33).padEnd(34) + [r.rep, r.prog, r.tex, r.texMB, r.buf, r.bufMB, r.worstMB, r.game, r.draw, r.gap ?? '-'].map(v => String(v).padStart(8)).join(''));
+  const why = {}; for (const r of rows) for (const [f, w, mb, who] of r.why) if (w === 'program' || mb > .5) { const k = w + (mb ? ' ' + mb + ' MB' : '') + '  ' + who; (why[k] ??= new Set()).add(r.label + '#' + r.rep); }
+  for (const [k, v] of Object.entries(why).sort((a, b) => b[1].size - a[1].size).slice(0, SHOW * 2)) console.log('   > ' + k + '   x' + v.size + ' in ' + [...v].slice(0, 3).join(', '));
+}
+console.log('\ndone in', (Date.now() - t0) / 1000 | 0, 's');
