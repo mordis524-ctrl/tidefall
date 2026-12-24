@@ -100,7 +100,7 @@ export const GUEST_HEARS = {
     e.nid = r.n; known.set(r.n, e); e.soulOf = r.so; e.g.position.x = r.x; e.g.position.z = r.z;
     if (r.el) { elites.makeElite(e, r.el); if (Math.abs((e.def.size || 1) - (r.sz || 1)) > .01) elites.sizeTo(e, r.sz || 1); }
     else if (r.ra) rares.makeRare(e);
-    if (r.up > e.spawn) e.spawn = r.up;
+    if (r.up > e.spawn) { e.spawn = r.up; e.g.scale.setScalar(Math.max(.01, Math.min(1, r.up))); }   // already grown up over there: a friend who came back saw none of them
     Object.assign(e, { hp: r.hp, max: r.max, spd: r.sp }); Object.assign(e.def, { dmg: r.d, level: r.l, tier: r.ti, xp: r.xp, atkCd: r.ac, specialScale: r.sc });
     if (!r.b) burst(r.x, .6, r.z, spawnCol, 10);
   },

@@ -5,13 +5,16 @@
 //   settle()        it was found on an earlier visit: stand in the found state right away
 //   solid           [{x,z,r}] what the hero cannot walk through (world meters), may be left out
 //   click(p) -> true   he clicked the ground point p and the find takes the click, may be left out
+//   prop {x,z,r,hit()}   something a bolt or an ability can hit (js/abilityEngine.js).  over(x,z) -> true   a shot may cross this spot
 //   frame(cam), restore(cam)   the camera for a moment, may be left out }
-// env = the kit of js/demo/vale.js and: bits, say, sound, hit(fn) (somebody struck), still() (seconds he has been standing still), local(x,z)
+// env = the kit of js/demo/vale.js and: bits, say, sound, hit(fn(flies)) (he struck; flies = a bolt or an ability is on its way and will hit `prop` by itself), still() (seconds he has been standing still), local(x,z)
 import {FINDS} from '../../data/demo/finds.js';
 import {DYES} from '../../data/dyes.js';
 import {unlockDye} from '../../looks/heroLooks.js';
 import {owns,petState} from '../../pets/eggs.js';
 import {demoSfx} from '../../audio/demoSounds.js';
+import * as T from 'three';
+import {glowTex,toonOf} from '../../core.js';
 import {bitPool,voices} from './tools.js';
 import {findCard} from './card.js';
 import {make as door} from './door.js';
@@ -26,6 +29,8 @@ import {make as frog} from './frog.js';
 import {make as well} from './well.js';
 
 const MAKERS={door,cat,egg,race,wedding,rod,bell,hat,frog,well};
+let game=null;import('../../game/index.js').then(m=>{game=m;});     // the hero's own attack; the game is still being built when this file loads
+const FLY=new Set(['projectileSplash','lineProjectile','groundPulseDamage']);   // these reach `prop` by themselves; every other ability counts like a swing
 const NEAR=45,card=findCard();
 // The one moment for everything that is found in the demo. site = {name, line, got?, letter?}
 export function showFound(site){card.show(site);}
@@ -39,7 +44,12 @@ export function createFinds(kit){
     still:()=>still,
     solid(c){if(!circles.includes(c))circles.push(c);},open(c){const i=circles.indexOf(c);if(i>=0)circles.splice(i,1);},
     // swing at something that is not an enemy
-    swing(x,z){player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);st.swing=.25;kit.sfx('swing');},
+    // swing at something that is not an enemy; the classes that shoot, shoot
+    shoots:()=>!!game?.basicAttack().bolt,
+    swing(x,z){
+      if(st.atkCd>0)return;const B=game?.basicAttack();player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);st.swing=.25;if(B)st.atkCd=B.intervalSeconds;
+      if(B?.bolt)game.engine.cast({effect:'projectileSplash',basic:true,...B.bolt,rangeM:B.hitRangeM+2,damageMultiplier:B.damageMultiplier},{x:player.position.x,z:player.position.z,dmg:st.dmg,level:1},{x,z});else kit.sfx('swing');
+    },
     stop(){kit.game.G.moving=kit.game.G.held=false;st.target=null;}};
   const live=[];
   for(const site of FINDS){
@@ -58,9 +68,9 @@ export function createFinds(kit){
   }
   // somebody struck: a swing, a spin, or any ability that starts to cool down
   function watchHands(){
-    let hit=st.swing>wasSwing+.05||st.spin>0&&!wasSpin;
-    for(const k of ['Q','W','E','R']){const v=st.cd?.[k]||0;if(v>(cds[k]||0)+.2)hit=true;cds[k]=v;}
-    wasSwing=st.swing;wasSpin=st.spin>0;if(hit)for(const f of struck)f();
+    const swung=st.swing>wasSwing+.05;let hit=swung||st.spin>0&&!wasSpin,flies=swung&&env.shoots();
+    for(const k of ['Q','W','E','R']){const v=st.cd?.[k]||0;if(v>(cds[k]||0)+.2){hit=true;flies=FLY.has(game?.G.kit?.[k]?.effect);}cds[k]=v;}
+    wasSwing=st.swing;wasSpin=st.spin>0;if(hit)for(const f of struck)f(flies);
   }
   function update(t,dt){
     const {x,z}=player.position;tick++;
@@ -81,8 +91,15 @@ export function createFinds(kit){
     bits.update(dt);talk.update(dt);card.update(dt);
   }
   globalThis.tfFinds={live,show:showFound,env};
+  // Drawn once behind the loading screen (js/game/warmFight.js): many of one thing, then one thing with a picture on it, both throwing a shadow.
+  // three.js picks the paint for shadows again only when the kind of thing changes, so this pair is what the hero's own weapon needs later.
+  function warm(){
+    const g=new T.BoxGeometry(),many=new T.InstancedMesh(g,toonOf(new T.MeshStandardMaterial()),1);many.setMatrixAt(0,new T.Matrix4());
+    const one=new T.Mesh(g,toonOf(new T.MeshStandardMaterial({map:glowTex,side:T.DoubleSide})));many.castShadow=one.castShadow=true;return [many,one];
+  }
   return {
-    update,reset(){bits.clear();talk.hush();for(const l of live)l.part.reset?.();},
+    warm,update,reset(){bits.clear();talk.hush();for(const l of live)l.part.reset?.();},
+    props:()=>live.filter(l=>l.part.prop&&l.part.root.visible).map(({part:{prop:q}})=>({ref:q,x:q.x,z:q.z,r:q.r})),over:(x,z)=>live.some(l=>l.part.root.visible&&l.part.over?.(x,z)),
     clickAt:p=>!!p&&!st.dead&&!kit.enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<1.7)&&live.some(l=>l.part.root.visible&&l.part.click?.(p)),
     frame(c){for(const l of live)if(l.part.root.visible)l.part.frame?.(c);},restore(c){for(const l of live)l.part.restore?.(c);},
     pins:()=>FINDS.filter(has).map(({at,name,pin})=>({at:pin||at,name}))

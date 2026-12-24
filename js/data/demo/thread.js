@@ -15,9 +15,9 @@ export const QUESTS=[
       road:{note:'Go through the gate to Bellwake Vale. Somebody at the landing may have seen the table.',zone:V,at:B,talk:'table.marlow',next:'chairs',
         meanwhile:{[D]:'Right through there. It tickles a bit. Pick Bellwake Vale.',[H]:'Go on, {name}. Before somebody sits on the ground and gets used to it.'}},
       chairs:{note:'A few of them are up the road, sitting on Hattie’s chairs. Have a word with them.',zone:V,at:[-5,83],near:9,fight:{demo:'chairs'},next:'marks',
-        meanwhile:{[B]:'Just up the road there. Follow the smell. It’s our stew.'}},
+        meanwhile:{[B]:'Just up the road there. Follow the smell. It’s our stew. The rest of the supper, they split up. I saw a cheese go by. It needed four men.'}},
       marks:{note:'No table here. But something heavy was dragged off to the east, and it left marks in the grass.',zone:V,at:N,talk:'table.knock',next:'cards',
-        meanwhile:{[B]:'Drag marks, huh? They go right across my road. East, toward the old Keep. I just did that stretch.'}},
+        meanwhile:{[B]:'Drag marks, huh? They go right across my road. East, toward the old Keep. I just did that stretch. And whoever’s camping out here has the good candlesticks.'}},
       cards:{note:[{when:three,text:'You have three place cards. The Knocker at the Drowned Keep is waiting.'},{when:any,text:'You have a place card. One is enough for the Knocker, but two more chairs stay empty.'},
           {text:'The Keep only opens for guests with a place card. The Bosun, the Cook and the Lookout each have one.'}],zone:V,at:N,talk:'table.count',topic:'About those cards'},
       keep:{note:[{when:{zone:K},text:'Hattie’s table is somewhere in here. So is the one who sent for it.'},{text:'The door is open. The table is somewhere in the Drowned Keep.'}],zone:K,lead:[19,74],when:{beat:K},next:'home',
@@ -65,7 +65,8 @@ export const SCENES=[
     {who:B,text:'Mind that stone, I just put it back. They came through here with a table. Nine of them, walking sideways.'},
     {who:B,text:'See the bell behind you? It knows you now. Touch every bell you pass, and any of them will carry you back to the others.'},
     {who:B,text:'A few of them stayed up the road. They’re sitting on Hattie’s chairs, eating Hattie’s stew. They didn’t save me any.'}],
-    choices:[{text:'I’ll have a word with them.'},{text:'Anything else out here?',to:'table.else'}]},
+    choices:[{text:'I’ll have a word with them.'},{text:'I haven’t had a fight in a while. Remind me?',to:'table.how'},{text:'Anything else out here?',to:'table.else'}]},
+  {id:'table.how',lines:[{who:B,text:'Click them. Keep clicking, or just hold it down. {key:Q} is that thing you’re good at. {key:S} gets you out of the way. {key:P} is for when you didn’t.'},{who:B,text:'You’ll remember the rest. People do, once somebody’s swinging a chair at them.'}],choices:[{text:'I’ll have a word with them.'}]},
   {id:'table.else',lines:[{who:B,text:'Plenty. If something in the grass looks odd, it is. I never go look. I’ve got a road to do. You don’t.'}]},
   // ---- the Knocker ----
   {id:'table.knock',lines:[

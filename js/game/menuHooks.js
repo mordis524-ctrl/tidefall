@@ -13,9 +13,9 @@ initMenus({
   openHub,   // HUB: pause menu Skills / Pets / Souls / Wardrobe open the hub on that tab
   souls:()=>soulUi.open(),   // SOULS: Pause menu > Souls
   play:playSaved,
-  canReturnTown:()=>!IS_TOWN&&!coop.on,
-  returnTown:()=>travel.go(TOWN_ID),
-  quit(){if(coop.on){coop.leave();return;}saveNow();clearRun();G.running=false;G.paused=false;G.hero=null;},
+  canReturnTown:()=>!IS_TOWN&&(!coop.on||coop.demo),   // DEMO: with a friend you may go home too
+  returnTown:()=>coop.on?coop.leave():travel.go(TOWN_ID),
+  quit(){if(coop.on){coop.leave(true);return;}saveNow();clearRun();G.running=false;G.paused=false;G.hero=null;},
   setPaused(p){G.paused=p;G.running=!p&&!!G.hero;if(p)saveNow();},
   openEditor(fresh){saveNow();const z=ZONE.id||'';location.href=(z.startsWith('my')?'?edit='+z:'?edit&zone='+(z||'drownedKeep'))+(fresh?'&new':'');},
   preview(look){G.showcase=look;for(const c of player.children)if(c.userData.keep)c.visible=!look;   // no ground ring on the character screen
