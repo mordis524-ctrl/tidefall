@@ -459,11 +459,11 @@ ANIMATIONS.push(
   captain('unfinPath', 'The way his plate will fly', 'unfFlight', { ...slag, duration: 3, hit: 1.05, outFor: .7, hang: .2, backFor: .8, width: 1.9 }),
   captain('unfinSweep', 'Fire behind the blade', 'unfSweep', { ...slag, duration: .62, radius: 5.4, inner: 1.7, span: 2.7, height: 2.3, side: 1 }),
   captain('unfinCleave', 'The sword in the floor', 'unfCleave', { ...slag, duration: 1.7, radius: 2.5, length: 4.6 }),
-  captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .75, radius: 1.7, height: 2.9 }),
+  captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .55, radius: 1.7, height: 2.1 }),
   captain('unfinScorch', 'What the wide swing leaves', 'unfScorch', { ...slag, duration: 4, radius: 6.2, inner: 3.5, span: 3.9 }),
-  captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 2.9 }),
-  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: 1.0, radius: 2.3, height: 4.1 }),
-  captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .5, radius: 2.4, height: 1.5, count: 17 }),
+  captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 3.7 }),
+  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: .55, radius: 1.5, height: 4.1 }),
+  captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .6, radius: 3.0, height: 1.5, count: 17 }),
 );
 // THE LIGHTHOUSE CRAB (js/fx/crabFx.js, and the sand versions of the shared drawings in js/fx/tollFx.js). Warm sand, foam, lamp light.
 const crabSand = { color: [.62, .47, .50], edge: [1.25, .82, .34], shadow: [.10, .06, .13], foam: [.70, .57, .60] };   // foam under .75: sand by moonlight, never plain white
