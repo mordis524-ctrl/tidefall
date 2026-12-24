@@ -51,6 +51,8 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 - New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
 - Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
 - **After the list, only once he says so in this chat:** the Warrior's body should turn while he spins (the other chat passed that on, 9:02 pm). Until then nothing about the spin changes.
+- **New, 9:06 pm:** music has to start right away on the title and on direct links (it waited for a click and only then loaded the file), and no blue or empty screen at the first load. Both belong to job 1: one beautiful loading screen that covers everything and ends in "Click to begin" when the browser still blocks sound.
+- **Later, he said not now:** a viewer for boss entrances with play, stop and a slider to go back and forth, so he can stop at a moment, take a picture and say what looks off. How: every scene runs on one clock (`cur.t` in js/boss/entrance.js). Forward is easy; going back = start the act again without sound and run it quickly to that moment. Show the moment as a number, so he can name it.
 - Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
 
 ## Start of a new chat (Dec 23, 10:50 am)
