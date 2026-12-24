@@ -14,6 +14,7 @@ export function createDemoVale(env,trip,land,told){
     kit,told,
     update(t,dt){for(const p of parts)p.update(t,dt);},
     props:()=>parts.flatMap(p=>p.props?.()||[]),over:(x,z)=>parts.some(p=>p.over?.(x,z)),   // for bolts (js/game/systems.js)
+    warm:()=>parts.flatMap(p=>p.warm?.()||[]),
     reset(){for(const p of parts)p.reset?.();},
     clickAt(p,e){return parts.some(x=>x.clickAt?.(p,e));},
     frame(cam){for(const p of parts)p.frame?.(cam);},restore(cam){for(const p of [...parts].reverse())p.restore?.(cam);},

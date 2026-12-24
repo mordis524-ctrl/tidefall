@@ -308,7 +308,7 @@ export function createVale(env){
   globalThis.tfVale={player,gate,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
-    gate,waiting:residentsWaiting,warm:warmResidents, // SPEED: js/game/warmFight.js
+    gate,waiting:residentsWaiting,warm:()=>[...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
     vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
     clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
     pollDoors:doors.poll,

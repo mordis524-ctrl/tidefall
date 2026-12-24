@@ -13,6 +13,8 @@ import {DYES} from '../../data/dyes.js';
 import {unlockDye} from '../../looks/heroLooks.js';
 import {owns,petState} from '../../pets/eggs.js';
 import {demoSfx} from '../../audio/demoSounds.js';
+import * as T from 'three';
+import {glowTex,toonOf} from '../../core.js';
 import {bitPool,voices} from './tools.js';
 import {findCard} from './card.js';
 import {make as door} from './door.js';
@@ -28,6 +30,7 @@ import {make as well} from './well.js';
 
 const MAKERS={door,cat,egg,race,wedding,rod,bell,hat,frog,well};
 let game=null;import('../../game/index.js').then(m=>{game=m;});     // the hero's own attack; the game is still being built when this file loads
+const FLY=new Set(['projectileSplash','lineProjectile','groundPulseDamage']);   // these reach `prop` by themselves; every other ability counts like a swing
 const NEAR=45,card=findCard();
 // The one moment for everything that is found in the demo. site = {name, line, got?, letter?}
 export function showFound(site){card.show(site);}
@@ -66,7 +69,7 @@ export function createFinds(kit){
   // somebody struck: a swing, a spin, or any ability that starts to cool down
   function watchHands(){
     const swung=st.swing>wasSwing+.05;let hit=swung||st.spin>0&&!wasSpin,flies=swung&&env.shoots();
-    for(const k of ['Q','W','E','R']){const v=st.cd?.[k]||0;if(v>(cds[k]||0)+.2){hit=true;flies=!!game?.engine.handles(game.G.kit?.[k]?.effect);}cds[k]=v;}
+    for(const k of ['Q','W','E','R']){const v=st.cd?.[k]||0;if(v>(cds[k]||0)+.2){hit=true;flies=FLY.has(game?.G.kit?.[k]?.effect);}cds[k]=v;}
     wasSwing=st.swing;wasSpin=st.spin>0;if(hit)for(const f of struck)f(flies);
   }
   function update(t,dt){
@@ -88,8 +91,14 @@ export function createFinds(kit){
     bits.update(dt);talk.update(dt);card.update(dt);
   }
   globalThis.tfFinds={live,show:showFound,env};
+  // Drawn once behind the loading screen (js/game/warmFight.js): many of one thing, then one thing with a picture on it, both throwing a shadow.
+  // three.js picks the paint for shadows again only when the kind of thing changes, so this pair is what the hero's own weapon needs later.
+  function warm(){
+    const g=new T.BoxGeometry(),many=new T.InstancedMesh(g,toonOf(new T.MeshStandardMaterial()),1);many.setMatrixAt(0,new T.Matrix4());
+    const one=new T.Mesh(g,toonOf(new T.MeshStandardMaterial({map:glowTex,side:T.DoubleSide})));many.castShadow=one.castShadow=true;return [many,one];
+  }
   return {
-    update,reset(){bits.clear();talk.hush();for(const l of live)l.part.reset?.();},
+    warm,update,reset(){bits.clear();talk.hush();for(const l of live)l.part.reset?.();},
     props:()=>live.filter(l=>l.part.prop&&l.part.root.visible).map(({part:{prop:q}})=>({ref:q,x:q.x,z:q.z,r:q.r})),over:(x,z)=>live.some(l=>l.part.root.visible&&l.part.over?.(x,z)),
     clickAt:p=>!!p&&!st.dead&&!kit.enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<1.7)&&live.some(l=>l.part.root.visible&&l.part.click?.(p)),
     frame(c){for(const l of live)if(l.part.root.visible)l.part.frame?.(c);},restore(c){for(const l of live)l.part.restore?.(c);},
