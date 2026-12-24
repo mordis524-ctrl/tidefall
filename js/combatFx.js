@@ -7,6 +7,7 @@ import { tollFx } from './fx/tollFx.js';
 import { crabFx } from './fx/crabFx.js';
 import { fireFx } from './fx/fireFx.js';
 import { vesperFx } from './fx/vesperFx.js';
+import { valeGiantFx } from './fx/valeGiantFx.js';   // GIANTS
 import { auraFx } from './fx/auraFx.js';
 import { comboFx } from './fx/comboFx.js';   // COMBO
 import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
@@ -592,7 +593,7 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx);
+Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
 Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
@@ -703,5 +704,6 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
   const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
   const feel = (settings, at) => { if (shakeTime <= 0 || settings.shake >= amplitude * (shakeTime / shakeLife) ** 2) shake(settings.shake, settings.shakeDuration); impact(settings, at); };   // HITFEEL: camera and light only
-  return {cast,strike,play,render,samples,impact:feel};
+  const calm = () => { shakeTime = 0; };   // SCENE VIEWER
+  return {cast,strike,play,render,samples,impact:feel,calm};
 }

@@ -16,7 +16,7 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 
 export function createNameArt() {
   const cv = document.createElement('canvas'); cv.id = 'bossName'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
-  const g = cv.getContext('2d'); let n = null, k = 1;
+  const g = cv.getContext('2d'); let n = null, k = 1, kept = null, keep = false;
   const layer = draw => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'); q.scale(k, k); draw(q); return c; };
 
   // where every letter stands: the first word small above, the rest big on one line
@@ -163,23 +163,26 @@ export function createNameArt() {
   function show(id) {
     if (!NAME_LETTERS[id]) return; seed = 7;
     k = Math.min(1.6, Math.min(innerWidth / 1600, innerHeight / 900) * Math.min(2, devicePixelRatio || 1)) || 1; cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+    if (keep && kept?.id === id && kept.k === k) { n = kept; n.t = n.out = 0; cv.style.display = 'block'; return; }
     const C = NAME_LOOK[id]; n = { id, C, t: 0, out: 0, L: lay(id) };
     // behind the letters: a soft dark bloom in his color, so the name reads on any picture, and one thick ink line around the letters
     n.back = layer(q => { const { top, base } = n.L, y = (top + base) / 2; q.save(); q.translate(W / 2, y); q.scale(1, C.shade ? .24 : .3); const r = q.createRadialGradient(0, 0, 60, 0, 0, W * .5); const [b0, b1] = C.shade || ['d0', '70']; r.addColorStop(0, C.back + b0); r.addColorStop(.6, C.back + b1); if (C.shade) r.addColorStop(.82, C.back + '34'); r.addColorStop(1, C.back + '00'); q.fillStyle = r; q.fillRect(-W / 2, -H * 2, W, H * 4); q.restore();
       q.lineJoin = 'round'; q.strokeStyle = C.ink; q.fillStyle = C.ink; each(q, (p, l) => { q.lineWidth = 15 / l.s * (l.big ? 1 : .62) + (C.fat || 0); q.stroke(p); q.save(); q.translate(0, (l.big ? 7 : 4) / l.s); q.stroke(p); q.restore(); q.fill(p); }, l => !l.big || C.style !== 'ice');
       const { small: m } = n.L; q.lineCap = 'round'; for (const [c, w] of [[C.ink, 11], [C.small, 3.5]]) { q.strokeStyle = c; q.lineWidth = w; for (const s of [-1, 1]) { const a = s < 0 ? m.x0 - 26 : m.x1 + 26; q.beginPath(); q.moveTo(a, m.y); q.lineTo(a + s * 190, m.y); q.stroke(); q.beginPath(); q.moveTo(a + s * 202, m.y - 7); q.lineTo(a + s * 209, m.y); q.lineTo(a + s * 202, m.y + 7); q.lineTo(a + s * 195, m.y); q.closePath(); q.stroke(); } } });
-    n.paint = STYLES[C.style](C); cv.style.display = 'block';
+    n.paint = STYLES[C.style](C); cv.style.display = 'block'; if (keep) { kept = n; n.k = k; }
   }
-  return {
+  const api = {
+    set keep(on) { keep = on; if (!on) kept = null; }, quiet: false, canvas: cv,   // SCENE VIEWER: keep = the painted letters stay for the next time, quiet = the clock runs, nothing is drawn
     show, hide() { if (n && !n.out) n.out = .001; }, get on() { return !!n; },
     clear() { n = null; cv.style.display = 'none'; },
     update(dt) {
       if (!n) return; n.t += dt; if (n.out) n.out += dt;
-      const a = ease(n.t / .16) * (n.out ? 1 - sat(n.out / .35) : 1); if (n.out > .35) { this.clear(); return; }
+      const a = ease(n.t / .16) * (n.out ? 1 - sat(n.out / .35) : 1); if (n.out > .35) { this.clear(); return; } if (api.quiet) return;
       const land = graphics.reduceShake ? 1 : 1 + .34 * (1 - ease(n.t / .2)) + .012 * n.t;
       cv.style.opacity = a.toFixed(3); cv.style.transform = `translateX(-50%) scale(${land.toFixed(4)})`;
       g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); n.paint(n.t);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.drawImage(n.back, 0, 0); g.restore();
     },
   };
+  return api;
 }

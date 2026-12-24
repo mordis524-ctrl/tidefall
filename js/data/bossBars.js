@@ -19,6 +19,7 @@
 //   path(g, b.T, from, to, inset) = the shape of the tube between two shares, to fill, stroke or clip.
 import { glassBack, glassFront, path, water } from '../hud/water.js';
 import { REDMOON_BARS } from './bossBarsRedmoon.js';   // LAND
+import { MINI_BARS } from './bossBarsMini.js';
 
 export const BOSS_BAR = { w: 1000, h: 50, tube: { x: 500, y: 26, len: 900, half: 13, sag: -5 }, mark: '#ffe9b8', markPast: '#8f86b8' };
 
@@ -30,6 +31,7 @@ export const BOSS_BARS = {
     draw(g, b) { glassBack(g, b.T, b.C, 3.5); water(g, b.T, b.hp, b.C, { t: b.t * .7, wave: 1.8 + b.hit * 3, lag: b.lag, still: b.still }); glassFront(g, b.T, b.C, 3.5); },
   },
   ...REDMOON_BARS,   // LAND: Longlegs Arch, Old Vinegar, the Shepherd of No Sheep, the Hitch
+  ...MINI_BARS,   // the Drowned Captain, the Frost Troll, the Forge Tyrant
   // VESPERLOCK: a bar of dark wood with brass ends. In it panes of mint glass with a light behind them, one after another put out; on the
   // left his lock, whose keyhole burns brighter in every phase
   vesper: {
@@ -106,6 +108,11 @@ export const BOSS_BARS = {
 };
 // enemy type (js/data/enemies.js) -> skin id. Not listed = the normal one. A boss that borrows another enemy's type (the world
 // bosses) names its skin itself: `bar: '<id>'` in its def.
-export const BAR_OF = { tollkeeper: 'toll', vesperlock: 'vesper' };
+export const BAR_OF = {
+  tollkeeper: 'toll', vesperlock: 'vesper',
+  captain: 'voyage',
+  iceTroll: 'pelt',
+  emberTyrant: 'furnace',
+};
 BAR_OF.lighthouseCrab = 'beacon';
 export const barFor = foe => BOSS_BARS[foe.def?.bar || BAR_OF[foe.type]] || BOSS_BARS.tide;
