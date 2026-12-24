@@ -1,0 +1,14 @@
+// The Dandledown, the first land attached to Bellwake Vale, as a zone (docs/BLOOMLAND.md). Everything about it is data: js/data/land/bloomland.js.
+import { BLOOMLAND as land } from '../data/land/bloomland.js';
+import { bakeHeights, inPoly } from '../land/heights.js';
+import { ZONE_LOOKS } from '../data/zoneLooks.js';
+
+const H = bakeHeights(land), me = { hero: null };
+ZONE_LOOKS.bloomland = land.look;
+const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);
+export const bloomland = {
+  id: 'bloomland', name: land.name, kind: 'combat', shape: 'bellwake', size: land.mapSize, look: 'bloomland', land: { land, H, me, regionAt, make: 'bloom' },
+  playerStart: land.start, bossSpawn: land.bossGround, enemySpawns: [], pieces: [],
+  openVale: (x, z, fx, fz, foe) => H.walk(x, z, me.hero, fx === undefined ? null : { x: fx, z: fz }, foe),
+  push: (p, r) => H.push(p, r, me.hero),
+};

@@ -50,7 +50,7 @@ function pickZone(){
 }
 const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
 const CRAB=!EDIT&&PARAMS.get('bossTest')==='lighthouseCrab'&&!PARAMS.get('zone');   // LIGHTHOUSE CRAB: his test link opens a beach at night
-let ZONE=CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+let ZONE=CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
 if(!EDIT&&PARAMS.has('map')&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,PARAMS.get('map'))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
