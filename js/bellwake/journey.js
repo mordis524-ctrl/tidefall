@@ -80,7 +80,7 @@ export function journey(env,view){
     }
     if(NEW.demo&&callHelp(c,{spawn,firm,player,sfx}))return;   // DEMO
     if(c.group.every(e=>e.dead)){
-      c.trouble?.won();c.group=null;c.ready=clock+F.again;prize(c);
+      c.trouble?.won();c.group=null;c.ready=clock+F.again;prize(c);if(NEW.demo)globalThis.tfDemo?.()?.beaten(c);/* DEMO */
     }else if(d>F.remove||!open){
       for(const e of c.group)if(!e.dead)e.dead=.001;
       c.trouble?.stop();c.trouble=null;c.group=null;c.ready=clock+1;
