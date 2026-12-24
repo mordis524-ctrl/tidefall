@@ -5,6 +5,58 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Tidefall</title>
 <meta name="description" content="Tidefall: a browser action RPG at magical dusk. Fight through the Drowned Keep, the Ice Caverns and the Ember Depths, beat their bosses, socket Tidestones into your weapon and grow your class.">
+<!-- LOADING SCREEN: everything it needs to be on screen from the very first picture is right here, before any other file. It covers the whole way
+     from an empty page to a game that is drawn and ready. Its brain: js/ui/loading.js, its words: js/data/loadingLines.js. -->
+<style>
+html{background:#1b1f58}body{margin:0}
+@font-face{font-family:Fraunces;src:url(assets/fonts/Fraunces_700Bold.ttf);font-weight:700;font-display:block}
+@font-face{font-family:Nunito;src:url(assets/fonts/Nunito_700Bold.ttf);font-weight:700;font-display:block}
+#load{--k:0;--u:min(calc(100vw/1920),calc(100vh/1080));--ink:#07122e;--tw:min(9.3vw,18.4vh);position:fixed;inset:0;z-index:90;overflow:hidden;color:#f4fffd;user-select:none;-webkit-user-select:none;transition:opacity .65s ease-in;
+ background:linear-gradient(#2a2f86,#6b56b4 34%,#b98ac4 58%,#5f86b8 64%,#27418c 78%,#14265c)}
+#load[hidden]{display:none}
+/* the still of the title screen, framed just like the live one, so the one melts into the other */
+.ldArt{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%);opacity:0;transition:opacity .5s}
+.ldArt.on{opacity:1}.ldArt img{display:block;width:100%;height:100%}
+.ldLamp{position:absolute;left:76.3%;top:23.6%;width:18%;aspect-ratio:1;margin:-9% 0 0 -9%;border-radius:50%;background:radial-gradient(closest-side,#fff3c4d0,#ffd98a66 22%,#ffd98a22 52%,#ffd98a00);animation:ldLamp 3.2s steps(12) infinite alternate}   /* in steps: a glow this big costs a weak graphics chip something every time it changes */
+@keyframes ldLamp{from{opacity:.15}to{opacity:1}}
+.ldShade{position:absolute;inset:0;background:linear-gradient(#07122e00 52%,#07122e9c 80%,#07122ee0),radial-gradient(ellipse 60% 60% at 60% 42%,#07122e00 40%,#07122e66)}
+#load.zone .ldShade{background:linear-gradient(#07122e00 45%,#07122ec0 82%,#07122ef0),#100c4640}
+#load.zone .ldArt img{filter:brightness(.66) saturate(1.2)}
+.ldLogo{position:absolute;left:4.1vw;top:4.6vh;width:calc(var(--tw)*3.52);aspect-ratio:1560/406;filter:drop-shadow(0 0 calc(var(--tw)*.16) #ffbf6a44)}
+.ldFoot{position:absolute;left:50%;bottom:calc(70*var(--u));width:min(calc(900*var(--u)),86vw);transform:translateX(-50%);text-align:center;font:700 max(16px,calc(29*var(--u)))/1.35 Nunito,system-ui,sans-serif}
+.ldPlace,.ldTip,.ldGo{-webkit-text-stroke:max(4px,calc(8*var(--u))) var(--ink);paint-order:stroke fill;stroke-linejoin:round;transition:opacity .4s}
+.ldPlace{font:700 max(34px,calc(84*var(--u)))/1.1 Fraunces,Georgia,serif;color:#ffe08a;margin-bottom:calc(22*var(--u));-webkit-text-stroke-width:max(6px,calc(13*var(--u)))}
+.ldPlace:empty{display:none}
+.ldTip{margin:0 auto calc(26*var(--u));min-height:2.7em;display:flex;align-items:flex-end;justify-content:center;text-wrap:balance}
+#load:not(.words) :is(.ldPlace,.ldTip){opacity:0}
+/* the bar: a glass tube, the tide rises in it, a small light rides on its front */
+.ldBar{position:relative;height:max(16px,calc(28*var(--u)));border-radius:99px;box-shadow:0 0 0 max(2px,calc(4*var(--u))) #a8fff2,0 0 0 max(5px,calc(9*var(--u))) var(--ink),0 calc(12*var(--u)) calc(30*var(--u)) #0008;background:#0b2348e8;transition:opacity .4s}
+.ldTube{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.ldTube i,.ldHead{position:absolute;inset:0;transform:translateX(calc((var(--k) - 1)*100%));transition:transform .7s cubic-bezier(.25,.7,.35,1)}
+.ldTube i{overflow:hidden;background:linear-gradient(#c9fff5,#54e0d2 22%,#1fa5b4 62%,#13698c)}
+.ldTube i::after{content:'';position:absolute;inset:0 0 0 calc(-340*var(--u));background:linear-gradient(100deg,#fff0 30%,#ffffff8c 50%,#fff0 70%) 0 0/calc(340*var(--u)) 100%;animation:ldRun 2.4s linear infinite}
+@keyframes ldRun{to{transform:translateX(calc(340*var(--u)))}}
+.ldTube::after{content:'';position:absolute;left:1.5%;right:1.5%;top:14%;height:22%;border-radius:99px;background:#ffffff5c}
+.ldHead::after{content:'';position:absolute;right:0;top:50%;width:calc(74*var(--u));height:calc(74*var(--u));margin:calc(-37*var(--u)) calc(-37*var(--u)) 0 0;border-radius:50%;background:radial-gradient(closest-side,#fff 0 20%,#ffe9a8 30%,#ffc65a99 46%,#ffc65a2e 70%,#ffc65a00)}
+/* sound is still locked on a first visit: the bar gives way to one line */
+.ldGo{position:absolute;left:0;right:0;bottom:calc(-8*var(--u));font:700 max(26px,calc(58*var(--u)))/1.2 Fraunces,Georgia,serif;color:#fff3c8;opacity:0;pointer-events:none;transition:opacity .7s .15s}
+.ldGo::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:calc(620*var(--u));height:calc(230*var(--u));transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffd98aa8,#ffc65a4d 45%,#ffc65a00)}
+#load.go{cursor:pointer}#load.go :is(.ldBar,.ldTip){opacity:0}
+#load.go .ldGo{opacity:1}#load.go .ldGo::before{animation:ldGlow 1.9s ease-in-out infinite alternate}
+@keyframes ldGlow{from{opacity:.25}to{opacity:1}}
+/* the password door stands in front of the same picture */
+#load:is(.door,.quiet) .ldFoot{visibility:hidden}
+/* a place with a painted title of its own (js/zoneTitle/): that picture is the screen, only the bar stands on it */
+body.zoneTitleUp:has(.zt.big) #load{z-index:41;background:none;pointer-events:none}
+body.zoneTitleUp:has(.zt.big) :is(.ldArt,.ldShade,.ldLogo,.ldPlace,.ldTip){display:none}
+body.zoneTitleUp:has(.zt.small) #load{z-index:39}
+body.zoneTitleUp:has(.zt.small) .ldPlace{display:none}
+body:has(#coopLobby) #load{z-index:20}   /* the co-op lobby stands in front of it */
+@media (max-aspect-ratio:13/10){#load{--tw:min(19vw,15vh)}.ldLogo{left:50%;top:2.6vh;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#load *,#load *::after{animation:none!important}}
+</style>
+<!-- STYLES: a new css file gets its line in here, in this order. They are copied into the page below, so none of them can hold up the first picture; js/main.js waits for all of them. -->
+<template id="styles">
 <link rel="stylesheet" href="css/game.css">
 <!-- // TRAVEL: destination menu and transition styles. -->
 <link rel="stylesheet" href="css/travel.css">
@@ -31,10 +83,20 @@
 <link rel="stylesheet" href="css/glassTide.css"><!-- GLASS TIDE: health bar, boss bar (switch glassTide in js/data/newLooks.js); after the others -->
 <link rel="stylesheet" href="css/glassTide-bag.css"><!-- GLASS TIDE: the Bag and its tabs -->
 <link rel="stylesheet" href="css/statusRow.css"><!-- STATUS: the row of buffs and status effects (switch statusRow) -->
+<link rel="stylesheet" href="css/uiSize.css"><!-- INTERFACE SIZE: Small, Medium, Large (js/ui/size.js); after the others -->
 <link rel="stylesheet" href="css/bossScene.css"><!-- BOSS SCENES: the door, entrances, names, deaths, marks on the edge of the picture -->
+</template>
+<script>{const all=document.getElementById('styles').content.cloneNode(true),links=[...all.querySelectorAll('link')];
+globalThis.tfStyles=Promise.all(links.map(l=>new Promise(done=>{l.onload=l.onerror=done;})));document.head.append(all);}</script>
 </head>
 <body>
-<div id="load">Lighting the lanterns…</div>
+<div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+  <div class="ldArt"><img src="assets/art/loading.webp" alt="" fetchpriority="high" onload="this.parentNode.classList.add('on')"><div class="ldLamp"></div></div>
+  <div class="ldShade"></div><img class="ldLogo" src="assets/art/logo-night.webp" alt="Tidefall" fetchpriority="high">
+  <div class="ldFoot"><div class="ldPlace"></div><div class="ldTip"></div><div class="ldBar"><div class="ldTube"><i></i></div><div class="ldHead"></div></div><div class="ldGo">Click to begin</div></div>
+</div>
+<script>/* he comes from another place: the name and the words are the ones he was just reading */
+try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.getElementById('load');if(c&&Date.now()-c.t<60000){l.classList.add('words','zone');l.querySelector('.ldPlace').textContent=c.name;l.querySelector('.ldTip').textContent=c.tip;}else if(/[?&](play|zone|boss|bossTest|wave|travel)\b/.test(location.search))l.classList.add('zone');}catch(e){}</script>
 <div id="top"><h1>Tidefall</h1><span class="chip" id="heroName"></span><span class="chip" id="wave">Wave 1</span><span class="chip" id="gold">0 gold</span><span class="chip" id="lvl">Lv 1</span><button class="chip" id="bagBtn" type="button">Bag · I</button><button class="chip" id="sndBtn" type="button" title="Sound volume (N)">Sound</button></div>
 <div id="lowhp"></div>
 <div id="bossBar"><div class="nm">The Drowned Captain</div><div class="bb"><i></i><b style="left:50%"></b><b style="left:25%"></b></div></div>
@@ -154,6 +216,7 @@
     <button id="pWardrobe" type="button" class="alt">Wardrobe</button>
     <button id="pMaster" type="button" class="alt" hidden>Class Master</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
+    <button id="pFull" type="button" class="alt" data-full></button><!-- FULL SCREEN: js/ui/fullScreen.js -->
     <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
   </div>
@@ -187,15 +250,21 @@
     <button id="musMute" type="button" class="alt">Music: on</button>
     <label class="lbl" for="voiR">Voices <span id="voiV"></span></label>
     <input id="voiR" type="range" min="0" max="100" step="5">
-    <div class="lbl">Music made with Suno</div>
-    <!-- WASD: js/controls/controlsUi.js fills both from js/data/controls.js -->
-    <div class="lbl">Movement</div>
-    <div class="row" id="moveMode" role="group" aria-label="Movement"></div>
-    <!-- GRAPHICS: js/graphics/settingsRow.js -->
-    <div class="lbl">Graphics</div>
-    <div class="row" id="gfxMode" role="group" aria-label="Graphics"></div>
+    <div class="setPair even">
+      <!-- WASD: js/controls/controlsUi.js fills #moveMode and #keyList from js/data/controls.js -->
+      <div><div class="lbl">Movement</div><div class="row" id="moveMode" role="group" aria-label="Movement"></div></div>
+      <!-- GRAPHICS: js/graphics/settingsRow.js -->
+      <div><div class="lbl">Graphics</div><div class="row" id="gfxMode" role="group" aria-label="Graphics"></div></div>
+    </div>
+    <!-- INTERFACE SIZE: js/ui/size.js -->
+    <div class="setPair">
+      <div><div class="lbl">Interface size</div><div class="row" id="sizeMode" role="group" aria-label="Interface size"></div></div>
+      <!-- FULL SCREEN: js/ui/fullScreen.js; hidden where the browser can't -->
+      <div data-full><div class="lbl">Screen</div><div class="row" id="screenMode"><button id="setFull" type="button"></button></div></div>
+    </div>
     <div class="lbl">Controls</div>
     <div class="keys" id="keyList"></div>
+    <p class="credit">Music made with Suno</p>
     <button id="setBack" type="button">Back</button>
   </div>
 </div>
@@ -207,7 +276,6 @@
 <div id="travelPanel" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="travelTitle">
   <div class="panel wide"><h2 id="travelTitle">Choose your destination</h2><div id="travelCards"></div><button id="travelCancel" class="alt" type="button">Stay here</button></div>
 </div>
-<div id="travelFade" role="status"><span id="travelArrivalName"></span></div>
 <div id="edNewDlg" class="screen dim" role="dialog" aria-label="New level"><div class="panel">
   <h2>New level</h2>
   <label class="lbl" for="nlName">Name</label><input id="nlName" maxlength="40" spellcheck="false" placeholder="Name your level">

@@ -300,6 +300,25 @@ ANIMATIONS.push(
   captain('tollCatch', 'The chain bites', 'bellRing', { ...tollSea, edge: [1.3, .9, .35], duration: .55, radius: 2.4, halo: 1.6, height: 1.2, count: 3 }),
 );
 
+// THE HUSH (js/fx/hushFx.js). Black ice, white frost, one cold light. Hot = the rim of a warning in its last moment.
+const hushIce = { color: [.055, .085, .30], edge: [.42, .92, 1.28], shadow: [.012, .010, .060], foam: [.80, .95, 1.04], hot: [1.45, .20, .30] };
+ANIMATIONS.push(
+  captain('hushTelegraph', 'The Hush: black ice, a blow is coming', 'blackIce', { ...hushIce, shape: 'circle', duration: 1, radius: 3, length: 7, width: 2.2, span: 1.45 }),
+  captain('hushLoom', 'The shadow of her blade grows over her: a great blow is coming', 'loom', { ...hushIce, color: [.05, .30, .95], edge: [.40, .98, 1.32], duration: 1.4, radius: 5, height: 5 }),
+  captain('hushOpen', 'Free hits shine, dim enough to see her black ice', 'freeHitShine', { ...sanctuary, duration: 3, radius: 2.3, height: 5, count: 18, size: .25, pulse: 4, speed: .54, thickness: .085, opacity: .012 }),
+  captain('hushMark', 'A feather will fall here', 'blackIce', { ...hushIce, shape: 'circle', duration: 2, radius: 1.6, soon: .6 }),
+  captain('hushSweep', 'The glaive passes', 'bladeSweep', { ...hushIce, color: [.10, .26, .72], duration: .46, radius: 5, span: 2.6, height: 1.2, side: 1 }),
+  captain('hushChop', 'The glaive comes down', 'iceFall', { ...hushIce, color: [.09, .22, .66], duration: 1.5, radius: 2.5, count: 11, shards: 20, shardSize: 1.75, flakes: 34, flake: .22, spread: 4.2, lift: .9, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13, shards: 16 }),
+  captain('hushCut', 'Clean Cut', 'cutLine', { ...hushIce, color: [.09, .22, .66], duration: 1.25, length: 24, width: 2.2, height: .5, every: .62, shardSize: .85 }),
+  captain('hushGreat', 'Silence: a cut as wide as a street', 'greatCut', { ...hushIce, color: [.09, .22, .66], duration: 1.6, length: 34, width: 3.7, height: .6, every: .50, shardSize: 1.25, moon: 8.5 }),
+  captain('hushFrost', 'The cut stays frozen', 'frostLane', { ...hushIce, color: [.16, .36, .82], duration: 5, length: 24, width: 2 }),
+  captain('hushReap', 'Out of nothing: a full circle', 'reap', { ...hushIce, color: [.10, .26, .72], duration: 1.05, radius: 4.5, height: 1.7, lift: .5, count: 34, shardSize: .8 }),
+  captain('hushShatter', 'A feather lands', 'iceFall', { ...hushIce, color: [.09, .22, .66], duration: .95, radius: 1.75, count: 7, shards: 7, shardSize: .7, flakes: 8, flake: .12, spread: 1.7, lift: .5 }),
+  captain('hushPuff', 'She is gone', 'puff', { ...hushIce, color: [.20, .42, .85], duration: .95, radius: 1.35, height: 4.6, flakes: 22, flake: .22, spread: 2.6, lift: .8, way: 1 }),
+  captain('hushWake', 'The mask lights up', 'wake', { ...hushIce, color: [.08, .42, .92], edge: [.35, 1.0, 1.35], duration: .7, radius: 1.5, height: 4.6 }),
+  captain('hushMaskHit', 'Her own feather in her mask', 'maskHit', { ...hushIce, color: [.08, .42, .92], duration: .8, radius: 3.0, height: 4.6, flakes: 26, flake: .2, spread: 3.2, lift: .5, shake: .3, shakeDuration: .3 }),
+);
+
 // THE FORGE TYRANT (js/fx/fireFx.js + the Captain's cannonball and blast drawings in fire colors). Orange and molten gold.
 const forge = { color: [2.2, .55, .06], edge: [2.6, 1.7, .4], shadow: [.07, .02, .01], mistColor: [.16, .12, .12] };
 ANIMATIONS.push(
@@ -459,22 +478,23 @@ ANIMATIONS.push(
   captain('unfinPath', 'The way his plate will fly', 'unfFlight', { ...slag, duration: 3, hit: 1.05, outFor: .7, hang: .2, backFor: .8, width: 1.9 }),
   captain('unfinSweep', 'Fire behind the blade', 'unfSweep', { ...slag, duration: .62, radius: 5.4, inner: 1.7, span: 2.7, height: 2.3, side: 1 }),
   captain('unfinCleave', 'The sword in the floor', 'unfCleave', { ...slag, duration: 1.7, radius: 2.5, length: 4.6 }),
-  captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .75, radius: 1.7, height: 2.9 }),
+  captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .55, radius: 1.7, height: 2.1 }),
   captain('unfinScorch', 'What the wide swing leaves', 'unfScorch', { ...slag, duration: 4, radius: 6.2, inner: 3.5, span: 3.9 }),
-  captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 2.9 }),
-  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: 1.0, radius: 2.3, height: 4.1 }),
-  captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .5, radius: 2.4, height: 1.5, count: 17 }),
+  captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 3.7 }),
+  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: .55, radius: 1.5, height: 4.1 }),
+  captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .6, radius: 3.0, height: 1.5, count: 17 }),
 );
 // THE LIGHTHOUSE CRAB (js/fx/crabFx.js, and the sand versions of the shared drawings in js/fx/tollFx.js). Warm sand, foam, lamp light.
 const crabSand = { color: [.62, .47, .50], edge: [1.25, .82, .34], shadow: [.10, .06, .13], foam: [.70, .57, .60] };   // foam under .75: sand by moonlight, never plain white
 ANIMATIONS.push(
   captain('crabTelegraph', 'Crab ground warning', 'sandWarn', { ...crabSand, color: [.92, .40, .10], edge: [1.25, .74, .26], shadow: [.10, .045, .10], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .86, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
-  captain('crabLane', 'Where he will roll', 'rollLane', { ...crabSand, color: [.66, .30, .08], edge: [1.4, .85, .28], hot: [1.5, .22, .07], duration: 1.15, length: 14, width: 5.3 }),
+  captain('crabLane', 'Where he will roll', 'rollLane', { ...crabSand, color: [.66, .30, .08], edge: [1.4, .85, .28], hot: [1.5, .22, .07], duration: 1.15, length: 14, width: 5.3, warn: 1.15, speed: 12.5 }),
+  captain('crabWave', 'The sand he throws up', 'rollWave', { ...crabSand, color: [.50, .35, .50], foam: [.84, .66, .64], shadow: [.17, .10, .30], duration: 2.4, length: 14, width: 5.3, speed: 12.5 }),
   captain('crabTrack', 'The groove he leaves', 'rollTrack', { ...crabSand, color: [.24, .16, .34], foam: [.72, .58, .62], duration: 4.2, length: 14, width: 5, speed: 12.5 }),
   captain('crabSweep', 'The claw sweeps', 'sweep', { ...crabSand, color: [.70, .44, .36], foam: [.92, .66, .42], duration: .48, radius: 4.9, span: 2.6, height: 1.7, side: 1 }),
   captain('crabCrash', 'The claw lands', 'clubFall', { ...crabSand, color: [.95, .50, .20], duration: 1.3, radius: 2.4, count: 9, splash: 1.2, spread: 2.2, lift: 2.4, shardSize: .10, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13 }),
   captain('crabPlume', 'Sand flies up', 'crown', { ...crabSand, color: [.50, .38, .46], duration: .85, radius: 1.5, height: 2, teeth: 11, count: 18, spread: 2.4, lift: 2.4, shardSize: .09 }),
   captain('crabDust', 'Sand beside the barrel', 'sandPuff', { ...crabSand, color: [.52, .40, .50], foam: [.90, .76, .74], shadow: [.22, .15, .30], duration: .85, radius: 1 }),
   captain('crabScorch', 'Caught by the light', 'scorch', { ...crabSand, color: [1.2, .62, .16], edge: [1.4, 1.0, .5], hot: [1.5, .30, .07], duration: .8, radius: 1.7, count: 14, spread: 1.7, lift: 2.2, shardSize: .08 }),
-  captain('crabGlint', 'The shell throws the light back', 'glint', { ...crabSand, color: [1.15, .72, .30], edge: [1.3, 1.12, .80], duration: .95, from: 1.25, flight: .28 }),
+  captain('crabGlint', 'The shell throws the light back', 'glint', { ...crabSand, color: [1.0, .55, .72], edge: [1.3, 1.14, .92], foam: [.50, 1.05, 1.0], duration: .75, radius: 3.4, count: 22, spread: 3.4, lift: 3.2, shardSize: .10 }),
 );

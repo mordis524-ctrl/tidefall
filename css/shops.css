@@ -64,6 +64,9 @@ html body:not(#_):not(#__) #gambler .luck{width:clamp(140px,15vw,190px);height:a
 @media (prefers-reduced-motion:reduce){:is(#smith,#gambler) *{animation:none!important;transition:none!important}}
 html body:has(#smith.on,#gambler.on) #toast{top:auto;bottom:1vh}
 
+/* the hover card of a weapon stands in front of the shop, not behind it */
+body:has(:is(#smith,#gambler,#stonecutter).on) #tip{z-index:21}
+
 /* the middle scrolls on its own when a weapon has a lot to say; the way back always stays in sight */
 :is(#smith,#gambler) .panel{overflow:hidden!important;grid-template-rows:auto auto minmax(0,1fr) auto}
 :is(#smithBody,#gamblerBody){min-height:0;max-height:calc(96vh - 168px);overflow-y:auto;scrollbar-width:thin;margin:0 -8px;padding:0 8px 16px;

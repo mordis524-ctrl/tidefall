@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { buildPiece, newZoneContext } from './kit.js';
 import { loadHero, saveHero } from './save.js';
 import { sfx } from './audio.js';
+import { leave } from './ui/loading.js';
 import { TIERS } from './data/scaling.js';   // SCALING: the Normal / Hard toggle
 import { DEFAULT_TIER } from './data/scaling.js';
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
@@ -46,13 +47,13 @@ export function routeHero(h,zoneId){
   if(dest===zoneId)return 'here';
   h.zone=dest;
   if(!saveHero(h))return 'failed';
-  location.assign(travelURL(dest,h.id));return 'leaving';
+  leave(destinationOf(dest)?.name);location.assign(travelURL(dest,h.id));return 'leaving';
 }
 
 const demo=()=>globalThis.tfDemo?.();   // DEMO: G.demo (js/demo/index.js)
 export function createTravel({zone,base,circles,walkable,collide,groundY,player,hero,quickHero,saveTo,pause,unpause,stop,toast}){
   const $=id=>document.getElementById(id);
-  const panel=$('travelPanel'),cards=$('travelCards'),fade=$('travelFade');
+  const panel=$('travelPanel'),cards=$('travelCards');
   let open=false,leaving=false,armed=true,arena=null,arenaCtx=null,arenaPiece=null;
   const portals=()=>[...zone.pieces.filter(p=>p.type==='zonePortal'),...(arenaPiece&&opened?[arenaPiece]:[])];
   function close(){
@@ -117,8 +118,8 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     // Save before starting the animation; a failed write leaves the player here.
     if(!quickHero()&&!saveTo(id)){toast('Could not save your hero. Travel cancelled.');return false;}
     leaving=true;stop();pause();panel.classList.remove('on');open=false;
-    {const t=id===TOWN_ID?DEFAULT_TIER:tierFor(hero(),id);$('travelArrivalName').textContent=destinationOf(id).name+(t!==DEFAULT_TIER?' · '+TIERS[t].name:'');}   // SCALING
-    fade.classList.add('on');sfx('pickup');dispatchEvent(new Event('tf-leave'));
+    {const t=id===TOWN_ID?DEFAULT_TIER:tierFor(hero(),id);leave(destinationOf(id).name+(t!==DEFAULT_TIER?', '+TIERS[t].name:''));}   // SCALING · LOADING SCREEN: comes back here and stays until the new place is ready
+    sfx('pickup');dispatchEvent(new Event('tf-leave'));
     const url=travelURL(id,quickHero()?null:hero().id);
     setTimeout(()=>location.assign(url),650);
     return true;
@@ -155,7 +156,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     if(arenaLight)arenaLight.intensity=0;
   }
   if(zone.bossSpawn&&zone.kind!=='town')prepareArena();
-  function addArena(x,z){
+  function addArena(x,z,quiet=false){   // quiet: DEMO, a portal that is simply there
     if(!arena)prepareArena();
     if(opened)return;
     // Offset from the boss's loot. Try several directions so columns/walls never
@@ -170,13 +171,13 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
       });
     };
     // If scenery blocks every offset, open it right where the boss fell: that spot is always reachable.
-    const [px,pz]=candidates.find(safe)||[x,z];
+    const [px,pz]=quiet?[x,z]:candidates.find(safe)||[x,z];
     arenaPiece.x=px;arenaPiece.z=pz;
     arenaRoot.position.set(px,groundY(px,pz)||0,pz);arenaRoot.scale.setScalar(1);
     // the plinth colliders were made at (0,0): move them to the portal
     for(const c of arenaCtx.circles){c.x0??=c.x;c.z0??=c.z;c.x=c.x0+px;c.z=c.z0+pz;if(!circles.includes(c))circles.push(c);}
     opened=true;
-    toast('A portal home to Applebell Green has opened.');
+    if(!quiet)toast('A portal home to Applebell Green has opened.');
   }
   function reset(){
     armed=true;open=false;panel.classList.remove('on');

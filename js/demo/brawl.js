@@ -22,5 +22,5 @@ export function createBrawls(env,quests){
       if(boss){boss.g.scale.setScalar(Math.max(boss.g.scale.x,.01)>.9*1?boss.big:boss.g.scale.x);K.bar?.(boss,S.boss.name);if(boss.given||boss.dead){K.bar?.(null);const at=[boss.g.position.x,boss.g.position.z];for(const e of mine)if(!e.dead){e.dead=.001;env.poof(e.g.position.x,e.g.position.z,1);}env.G.shake=Math.max(env.G.shake,.35);env.sfx('victory');over=.7;}}
       else if(w<0||alive<=W.next||since>W.wait)next();}};
   });}
-  return {get on(){return !!now;},start:(spec,who)=>spec.demo==='chairs'?chairs():spec.demo==='bosun'?party(BOSUN,who):Promise.resolve(true),update(dt){now?.update(dt);},get now(){return now;}};
+  return {get on(){return !!now;},get boss(){return now?.boss||null;},start:(spec,who)=>spec.demo==='chairs'?chairs():spec.demo==='bosun'?party(BOSUN,who):Promise.resolve(true),update(dt){now?.update(dt);},get now(){return now;}};
 }

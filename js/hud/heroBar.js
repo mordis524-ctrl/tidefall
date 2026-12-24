@@ -3,7 +3,7 @@
 import { HERO_BAR as B } from '../data/glassTide.js';
 import { icon } from '../ui/icons.js';
 import { tube, glassBack, glassFront, water } from './water.js';
-import { surface, pace, still, put, el } from './glassTide.js';
+import { surface, pace, still, put, el, unit } from './glassTide.js';
 
 const $ = id => document.getElementById(id);
 export function createHeroBar() {
@@ -14,7 +14,7 @@ export function createHeroBar() {
   const rest = {}; for (const k of ['Q', 'W', 'E', 'R', 'S', 'P']) { const b = $('a' + k), n = el('b', 'gtSec'); b.append(n); rest[k] = { b, n, on: false }; }
   let shown = null, lag = 1, hurt = 0, last = 0, t = 0, beads = '';
   function drawDew(share) {
-    const D = B.beads, n = Math.floor(share * D.n + 1e-6), key = n + '|' + Math.round((share * D.n - n) * 10) + '|' + innerWidth + 'x' + innerHeight; if (key === beads) return; beads = key;
+    const D = B.beads, n = Math.floor(share * D.n + 1e-6), key = n + '|' + Math.round((share * D.n - n) * 10) + '|' + innerWidth + 'x' + innerHeight + 'x' + unit(); if (key === beads) return; beads = key;
     const g = dew.begin(); g.lineWidth = 5; g.strokeStyle = B.colors.ink;
     for (let i = 0; i < D.n; i++) {
       const x = T.at(.045 + .91 * i / (D.n - 1)), y = T.mid(x) + T.r(x) + D.drop, part = i < n ? 1 : i === n ? share * D.n - n : 0;

@@ -7,6 +7,7 @@ import { listHeroes, newHero, saveHero, MAX_HEROES } from '../save.js';
 import { CLASSES } from '../data/classes.js';
 import { lineOf, formOf } from '../data/classLines.js';
 import { DYES, STARTING_DYES } from '../data/dyes.js';
+import { CLASS_WORDS } from '../data/demo/classes.js';
 import { icon } from '../ui/icons.js';
 import { coop } from './state.js';
 
@@ -38,7 +39,7 @@ export function heroPick(box, params, code) {
     if (!full && mine.length) who.append(card('star', 'New hero', 'Name and class', !own, () => { own = null; draw(); input.focus(); }));
     who.hidden = !mine.length; fresh.hidden = !!own;
     classes.replaceChildren(...Object.entries(CLASSES).map(([id, c]) => { const b = el('button', 'coClass' + (id === cls ? ' on' : '')), i = el('i'); i.innerHTML = icon(PICTURE[id]); b.append(i, el('b', '', c.name)); b.setAttribute('aria-pressed', id === cls); b.onclick = () => { cls = id; draw(); }; return b; }));
-    says.textContent = CLASSES[cls].identity;
+    says.textContent = CLASS_WORDS[cls][1];
     dyes.replaceChildren(...STARTING_DYES.map(id => { const b = el('button', id === dye ? 'on' : ''); if (id) b.style.background = DYES[id].hex; else b.innerHTML = icon('none'); b.setAttribute('aria-label', id ? 'Color: ' + DYES[id].name : 'The outfit’s own colors'); b.title = id ? DYES[id].name : 'Outfit colors'; b.setAttribute('aria-pressed', id === dye); b.onclick = () => { dye = id; draw(); }; return b; }));
   }
   draw();

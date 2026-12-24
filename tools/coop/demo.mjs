@@ -29,17 +29,17 @@ if (mode === 'looks') for (const pair of arg('pairs', ALL.join()).split(',')) {
       const r = await d.page.evaluate(async ([who, by, k]) => { const f = F[who], I = f.duo.I, h = F.host.duo.I, p = I.player.position, big = () => h.enemies.filter(e => e.max === 1e6 && !e.dead), sum = () => big().reduce((s, e) => s + e.hp, 0);
         const home = [p.x, p.z]; Object.assign(f.S, { fx: [], hits: 0, cast: [] }); Object.assign(F[by].S, { fx: [], hits: 0, cast: [] }); window.was = sum(); window.home = home;
         const near = I.enemies.filter(e => e.max === 1e6 && !e.dead).sort((x, y) => Math.hypot(x.g.position.x - p.x, x.g.position.z - p.z) - Math.hypot(y.g.position.x - p.x, y.g.position.z - p.z))[0];
-        if (k === 'basic') { I.st.atkCd = 0; I.st.target = near; } else { I.st.cd[k] = 0; I.cast(k, near.g.position); } await nap(k === 'R' ? .95 : .22); return true; }, [who, by, k]);
+        if (k === 'basic') { I.st.atkCd = 0; I.st.target = near; } else { I.st.cd[k] = 0; I.cast(k, near.g.position); } window.dbg = { t: near && +Math.hypot(near.g.position.x - p.x, near.g.position.z - p.z).toFixed(1), sp: near?.spawn, run: I.G.running, gather: I.st.gather, frozen: I.st.frozen, dead: I.st.dead }; await nap(k === 'R' ? .95 : .22); Object.assign(dbg, { cd: I.st.atkCd, tgt: !!I.st.target, moving: I.G.moving }); return true; }, [who, by, k]);
       await shot(`${pair}-${who}-${k}`);
       res[k] = await d.page.evaluate(async ([who, by, k]) => { await nap(k === 'basic' ? .5 : .4); F[who].duo.I.st.target = null; F[who].duo.I.G.moving = false; await nap(k === 'S' ? 1 : 4.5); const f = F[who], h = F.host.duo.I, g = F.guest.duo.I, big = h.enemies.filter(e => e.max === 1e6 && !e.dead), sum = big.reduce((s, e) => s + e.hp, 0);
-        const apart = Math.max(0, ...big.map(e => Math.abs(e.hp - (g.foeOf(e.nid)?.hp ?? 0)))), out = { lost: Math.round(was - sum), apart: +apart.toFixed(1), fx: [...new Set(f.S.fx)], cast: f.S.cast, other: F[by].S.hits };
+        const apart = Math.max(0, ...big.map(e => Math.abs(e.hp - (g.foeOf(e.nid)?.hp ?? 0)))), out = { lost: Math.round(was - sum), apart: +apart.toFixed(1), fx: [...new Set(f.S.fx)], cast: f.S.cast, other: F[by].S.hits, dbg };
         const p = f.duo.I.player.position; p.x = home[0]; p.z = home[1]; await nap(.5); return out; }, [who, by, k]);
     }
     const look = await d.page.evaluate(([who, by]) => { const m = F[by].duo.I.friendModel?.() || null, own = F[who].duo.I.heroModel; return { own: own.modelKey, weapon: own.weaponId, there: m?.modelKey, theirWeapon: m?.weaponId, friend: F[by].duo.coop.friend }; }, [who, by]);
     ok(`${cls} (${who}): the ${by} sees the right body and weapon`, look.own === look.there && look.weapon === look.theirWeapon, { ...look, friend: undefined });
     ok(`${cls} (${who}): every attack counts on the host and both screens agree`, ['basic', 'Q', 'W', 'E', 'R'].every(k => (res[k].lost > 0 || cls === 'ranger' && k === 'E') && res[k].apart < 1), Object.fromEntries(Object.entries(res).map(([k, v]) => [k, [v.lost, v.apart]])));
     ok(`${cls} (${who}): the ${by} is told what every spell looks like and hits nothing with it`, ['Q', 'W', 'E', 'R'].every(k => cls === 'warrior' ? res[k].cast.length : res[k].fx.some(x => x.startsWith('look:'))) && Object.values(res).every(v => !v.other), Object.fromEntries(Object.entries(res).map(([k, v]) => [k, [v.fx, v.cast, v.other]])));
-    console.log('      ' + Object.entries(res).map(([k, v]) => `${k} ${v.lost}`).join('  '), dir ? JSON.stringify(Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.fx]))) : '');
+    if (!res.basic.lost) console.log('      basic', JSON.stringify(res.basic)); console.log('      ' + Object.entries(res).map(([k, v]) => `${k} ${v.lost}`).join('  '), dir ? JSON.stringify(Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.fx]))) : '');
   }
   errors(d); await d.close();
 }

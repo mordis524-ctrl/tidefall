@@ -33,13 +33,16 @@ export const PEOPLE=[
       {id:'demo.knocker.over',once:true,weight:3,when:after,text:'It’s very quiet in there now. Somebody folded all the napkins. I didn’t see who. I’m a door.'},
       {id:'demo.knocker.in',when:{any:[{quest:['demo.table','keep']},{quest:['demo.table','home']},done]},text:'You’re on the list. Wipe your feet.'},
       {id:'demo.knocker.a',text:'Knock, knock. No, that’s your line. We’ll work on it.'}]},
-  {id:'demo.bosun',zone:V,name:'The Bosun',job:'Is having a party',at:[86,50],face:0,color:'#b0204f',
+  {id:'demo.bosun',zone:V,name:'The Bosun',job:'Is having a party',at:[86,46.9],face:0,color:'#b0204f',
     look:{model:'drownedSailor',scale:1.62},build:[1,1.14,1],
     voice:{pitch:88,sway:.24,pace:7.4,size:1.4,breath:.2,buzz:'reed',bounce:.16},
     lines:[
       {id:'demo.bosun.over',once:true,weight:3,when:{...after,...card('bosun')},text:'So he finally stopped ringing. Good. GOOD. ...I set my watch by that bell, you know.'},
       {id:'demo.bosun.a',when:card('bosun'),text:'Party’s over. You broke it. It was a good one, though. You were the best part.'},
       {id:'demo.bosun.b',text:'NO NAPKINS! That’s the only rule! We don’t have any OTHER rules!'}]},
+  // his guests, until the party turns into a fight
+  ...[['drownedGunner',[82.4,51.4],1.2,'Shh. He’s about to do the speech. There’s always a speech.'],['rattlingSkeleton',[90.8,49.6],-1.4,'I don’t know anybody here. I heard music.'],['drownedSailor',[87.7,53.6],2.6,'You can wipe your hands on ANYTHING! It’s wonderful! Then there’s nowhere left to wipe them.'],['drownedSailor',[80.6,47.4],.9,'I came for ten minutes. That was Tuesday.']]
+    .map(([model,at,face,text],i)=>({id:'demo.guest'+i,zone:V,name:'Party guest',job:'Supposed to be at supper',at,face,color:'#2c7f86',guest:true,when:{not:{quest:['demo.bosun']}},look:{model,scale:1},voice:{pitch:130+i*34,sway:.24,pace:7+i*.4,size:1.2-i*.06,breath:.2,buzz:'reed',bounce:.12},lines:[{id:'demo.guest'+i+'.a',text}]})),
   {id:'demo.cook',zone:V,name:'Dabney',job:'Ship’s cook, he says',at:COOK_SPOT.at,face:COOK_SPOT.face,color:'#2c7f86',
     look:{model:'drownedSailor',scale:1.02},wear:[['apron','#e9e2d2']],
     voice:{pitch:158,sway:.2,pace:6.8,size:1.08,breath:.34,buzz:'soft',bounce:.06},

@@ -3,6 +3,7 @@
 //   ice    the Frost Troll: letters carved from ice that split once
 //   glass  Vesperlock: stained glass in brass, one piece after another lights up; the O is his lock, and it opens like an eye
 //   bell   the Tollkeeper: cast bronze gone green with age; the bell in it is struck, the letters ring, and its crack lights up
+//   hush   The Hush: letters of black ice that are simply there, without a sound; frost grows up them, and one crack of light runs through
 //   forged The Unfinished: the heat runs from the left and finishes one letter after the other. It doesn't get to the end
 //   beacon the Lighthouse Crab: whitewashed letters with a sea green band, chipped to the brick; the I is his lighthouse, and its lamp lights them
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
@@ -122,6 +123,24 @@ export function createNameArt() {
         g.save(); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 4; i++) { const u = (t - .05 - i * .17) / 1.15; if (u <= 0 || u >= 1) continue; const e = ease(u); g.globalAlpha = (1 - u) ** 1.4 * .95; g.strokeStyle = i % 2 ? C.patina[0] : C.crack; g.lineWidth = 7 * (1 - u) + 2; g.beginPath(); g.ellipse(bx, by, r0 + 640 * e, (r0 + 640 * e) * .30, 0, 0, 7); g.stroke(); } g.restore(); g.globalAlpha = 1;
       };
     },
+    hush(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); }, { top, base, x0, x1 } = n.L;
+      // black ice: dark planes, a pale edge where the light falls on it
+      const body = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, C.ice); fat(q, p); q.fill(p); q.save(); q.clip(p); for (let i = 0; i < 9; i++) { const a = rnd() * 100, y = -rnd() * 105, r = 24 + rnd() * 42; q.globalAlpha = .16 + rnd() * .26; q.fillStyle = rnd() < .5 ? C.cold : C.ice[3]; q.beginPath(); q.moveTo(a, y); q.lineTo(a + r, y + r * (rnd() - .3)); q.lineTo(a + r * (rnd() - .4), y + r); q.closePath(); q.fill(); } q.restore(); bevel(q, p, C.cold, C.ice[3], 2.6); }));
+      // frost: ferns that climb from the foot of every letter, and icicles under it
+      const fern = (q, x, y, a, L, w, d) => { let px = x, py = y; for (let i = 1; i <= 6; i++) { a += (rnd() - .5) * .22; const X = px + Math.cos(a) * L / 6, Y = py + Math.sin(a) * L / 6; q.lineWidth = Math.max(.6, w * (1 - i / 8)); q.beginPath(); q.moveTo(px, py); q.lineTo(X, Y); q.stroke(); if (d) for (const s of [-1, 1]) fern(q, X, Y, a + s * .85, L * .42 * (1 - i / 8), w * .55, d - 1); px = X; py = Y; } };
+      const frost = layer(q => { each(q, (p, l) => { q.save(); q.clip(p); q.lineCap = 'round'; q.strokeStyle = C.frost; q.globalAlpha = .92; const w = l.w / l.s, m = l.big ? 5 : 2; for (let i = 0; i < m; i++) fern(q, w * (i + .2 + rnd() * .6) / m, 4, -1.571 + (rnd() - .5) * .6, l.big ? 46 + rnd() * 34 : 40, l.big ? 3.4 : 5, l.big ? 2 : 1); const g2 = q.createLinearGradient(0, -34, 0, 4); g2.addColorStop(0, 'rgba(238,250,255,0)'); g2.addColorStop(1, 'rgba(238,250,255,.85)'); q.globalAlpha = 1; q.fillStyle = g2; q.fillRect(-10, -36, w + 20, 44); q.restore(); });
+        q.strokeStyle = C.ink; q.lineJoin = 'round'; for (const l of n.L.letters) if (l.big) for (let i = 0; i < 4; i++) { const x = l.x + l.w * (.16 + .68 * (i + rnd() * .7) / 4), h = (12 + rnd() * 30) * l.s, w = (3 + rnd() * 2.6) * l.s; q.beginPath(); q.moveTo(x - w, base + 1); q.lineTo(x + w * .15, base + h); q.lineTo(x + w, base + 1); q.closePath(); q.lineWidth = 7; q.stroke(); const g3 = q.createLinearGradient(0, base, 0, base + h); g3.addColorStop(0, C.frost); g3.addColorStop(1, C.cold); q.fillStyle = g3; q.fill(); } });
+      // the crack in her mask goes through all four letters
+      const y0 = (top + base) / 2 + 6, jag = [[x0 - 70, y0 + 16]]; for (let x = x0 - 30, i = 0; x < x1 + 60; x += 30 + rnd() * 34, i++) jag.push([x, y0 + (i % 2 ? 1 : -1) * (6 + rnd() * 17) - (x - 750) * .03]); jag.push([x1 + 90, y0 - 26]);
+      const twigs = jag.slice(2, -2).filter((_, i) => i % 2).map(([x, y], i) => [[x, y], [x + 14 + rnd() * 16, y + (i % 2 ? 1 : -1) * (24 + rnd() * 26)], [x + 30 + rnd() * 24, y + (i % 2 ? 1 : -1) * (46 + rnd() * 34)]]);
+      return t => {
+        g.drawImage(body, 0, 0, W, H); const up = ease((t - .12) / 1.0), line = base + 46 * n.L.s - (base - top + 60 * n.L.s) * up; g.save(); g.beginPath(); g.moveTo(-10, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, line + 14 * Math.sin(x * .031 + 1) + 9 * Math.sin(x * .083)); g.lineTo(W + 10, H); g.closePath(); g.clip(); g.drawImage(frost, 0, 0, W, H); g.restore(); if (up > .02) { g.save(); g.beginPath(); g.rect(0, 0, W, n.L.small.y + 40); g.clip(); g.globalAlpha = up; g.drawImage(frost, 0, 0, W, H); g.restore(); }
+        const k = ease((t - .62) / .5); if (k <= 0) return; const end = jag[0][0] + (jag.at(-1)[0] - jag[0][0]) * k, lit = .75 + .25 * Math.sin(t * 5); g.save(); g.beginPath(); g.rect(0, 0, end, H); g.clip(); g.lineJoin = 'miter'; g.lineCap = 'round';
+        g.globalCompositeOperation = 'source-atop'; const trace = l => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); }; for (const [w, c, a] of [[13, C.ink, 1], [8, C.glow, lit], [3.6, C.crack, 1]]) { g.strokeStyle = c; g.globalAlpha = a; g.lineWidth = w; trace(jag); g.lineWidth = w * .55; for (const q of twigs) trace(q); } g.restore();
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 * k * lit; for (const [x, y] of jag) { if (x > end) break; const q = g.createRadialGradient(x, y, 0, x, y, 56); q.addColorStop(0, 'rgba(70,190,255,.34)'); q.addColorStop(1, 'rgba(70,190,255,0)'); g.fillStyle = q; g.fillRect(x - 56, y - 56, 112, 112); } g.restore();
+      };
+    },
     beacon(C) {
       const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); };
       const wall = dim => layer(q => each(q, (p, l) => {
@@ -143,7 +162,11 @@ export function createNameArt() {
         g.save(); g.globalCompositeOperation = 'source-atop'; const warm = g.createLinearGradient(front - 300, 0, front + 60, 0); warm.addColorStop(0, 'rgba(255,190,90,0)'); warm.addColorStop(.7, 'rgba(255,200,105,.62)'); warm.addColorStop(1, 'rgba(255,190,90,0)'); if (t > .2 && u < 1) { g.fillStyle = warm; g.fillRect(0, 0, W, H); } const rest = g.createRadialGradient(lx, ly, 8, lx, ly, 330); rest.addColorStop(0, 'rgba(255,205,110,.60)'); rest.addColorStop(1, 'rgba(255,170,80,0)'); g.globalAlpha = on; g.fillStyle = rest; g.fillRect(0, 0, W, H); g.restore();
         // the lamp itself, and two beams behind the name that keep turning
         g.save(); g.globalAlpha = on; const h = g.createRadialGradient(lx, ly, 1, lx, ly, 26 * I.s); h.addColorStop(0, C.heart); h.addColorStop(.3, C.lit); h.addColorStop(.62, C.hot + 'aa'); h.addColorStop(1, C.hot + '00'); g.fillStyle = h; g.beginPath(); g.arc(lx, ly, 26 * I.s, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-over';
-        const turn = still ? .1 : .16 * Math.sin((t - .3) * 1.1); for (const [a, w, len, al] of [[.10 + turn, .085, 1500, .50], [Math.PI - .12 + turn, .10, 700, .42]]) { const c = g.createRadialGradient(lx, ly, 10, lx, ly, len); c.addColorStop(0, C.lit); c.addColorStop(.25, C.lit + '99'); c.addColorStop(1, C.hot + '00'); g.globalAlpha = al * on * sat((t - .15) * 4); g.fillStyle = c; cone(g, a, w, len); g.fill(); g.globalAlpha *= .45; cone(g, a, w * 1.9, len); g.fill(); } g.restore(); g.globalAlpha = 1;
+        // they are painted apart and end softly before the edge of the canvas and above the black bar of the scene
+        const turn = still ? 0 : .10 * Math.sin((t - .3) * 1.1), low = H - 72; o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(k, 0, 0, k, 0, 0);
+        for (const [a, w, len, al] of [[.10 + turn, .115, W - lx - 40, .24], [Math.PI - .06 + turn, .16, lx - 30, .20]]) for (let i = 0; i < 6; i++) { const c = o.createRadialGradient(lx, ly, 10, lx, ly, len); c.addColorStop(0, C.lit); c.addColorStop(.3, C.lit + 'aa'); c.addColorStop(.7, C.hot + '44'); c.addColorStop(1, C.hot + '00'); o.globalAlpha = al; o.fillStyle = c; cone(o, a, w * (1 - i * .15), len); o.fill(); }
+        o.globalAlpha = 1; o.globalCompositeOperation = 'destination-in'; const m = o.createLinearGradient(0, low - 110, 0, low); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = m; o.fillRect(0, 0, W, H); o.globalCompositeOperation = 'source-over';
+        g.globalAlpha = on * sat((t - .15) * 4); g.drawImage(off, 0, 0, W, H); g.restore(); g.globalAlpha = 1;
       };
     },
     iron(C) {
