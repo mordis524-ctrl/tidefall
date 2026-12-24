@@ -39,13 +39,29 @@ def build():
         (-3.6,24.6,.8,-.85),(-5.1,25.4,.5,-1.0),(-31.8,2.2,1.2,-.4),(-33.2,3.6,.8,-.8),(28.6,-1.5,1.1,-.4),(29.8,.2,.7,-.85),(11.4,9.4,.62,.18),(12.5,10.2,.42,-.2),(-13.2,7.0,.6,.2),(-14.3,7.7,.4,-.2),(-1.2,8.1,.5,.1)]):
         one(x,z,s,h,900+i,3,.52,yaw=i*1.7)
     return p
+def block(c,d,pal,v,seed,yaw=0,r=.07,fine=.085,rough=.030):
+    """A cut stone with worn, round edges, chips and a crack or two. Fine enough that the painted grain survives the bake. No underside."""
+    h=np.array(d,float)/2; rr=min(r,*(h*.8)); off=np.array([seed*3.7%50,seed*1.9%50,seed*5.3%50]); g=np.random.default_rng(seed); tilt=(g.random(2)-.5)*.05; ca,cn=g.random()*pi,(g.random()-.5)*h[0]
+    with kit.at(*c,yaw):
+        for ax,sg in ((1,1),(0,1),(0,-1),(2,1),(2,-1)):
+            a,b=[k for k in (0,1,2) if k!=ax]; na,nb=[max(4,int(2*h[k]/fine)) for k in (a,b)]
+            def spread(n,H): t=np.linspace(-1,1,n); e=rr/H; return np.sort(np.r_[t*(1-e*.9),-1,1,-1+e*.45,1-e*.45])
+            A,B=np.meshgrid(spread(na,h[a]),spread(nb,h[b])); P=np.zeros(A.shape+(3,)); P[...,a]=A*h[a]; P[...,b]=B*h[b]; P[...,ax]=sg*h[ax]
+            inn=np.clip(P,-(h-rr),h-rr); n=P-inn; n/=np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-9); q=inn+n*rr; S=A.shape; N1=fbm((q.reshape(-1,3)+off)*2.3,3).reshape(S)-.5; N2=fbm((q.reshape(-1,3)+off)*7.,3).reshape(S)-.5
+            edge=np.clip(1-n.max(-1)*1.0,0,.3)/.3*(n.max(-1)<.985); line=abs((q[...,0]-cn)*cos(ca)+q[...,2]*sin(ca)+.18*N1+.05*N2); crack=np.exp(-(line/.022)**2)*(g.random()<.45 or ax!=1)*(ax==1)
+            q=q+n*(rough*2.0*N1+rough*1.6*N2-.03*edge*np.clip(N1*6,0,1)-.010*crack)[...,None]; q[...,1]+=q[...,0]*tilt[0]+q[...,2]*tilt[1]
+            val=v+.10*n[...,1]+.50*N1+.55*N2+.16*edge-.22*crack-.20*(q[...,1]<-h[1]*.4)*(ax!=1); val=np.clip(val,.30,.96)
+            grid(q,val,pal,False,True,0,(sg>0)==(ax!=1))
 def steps():
     K=PLAN['knoll']
     # steps: broad worn slabs between two rows of stones, with rope and posts
     yaw=atan2(su[0],su[1]); N=8
-    for i in range(N):
-        t=(i+.5)/N; x,z=S['from']+sv*t*1.04; y=K['top']*(i+1)/N
-        with kit.at(x,0,z,yaw): box((.04*sin(i*5),y-.14,0),(2*S['half']-.14+.1*sin(i*3),.3,sl/N+.16),'slab',.62+.09*sin(i*4),.05,.03*sin(i*7))
+    q=np.random.default_rng(12); deep=sl/N
+    for i in range(N):       # every step is a row of two or three cut stones that stand on the ground, so there is no gap to look through
+        t=(i+.5)/N; x,z=S['from']+sv*t*1.04; y=K['top']*(i+1)/N; W=2*S['half']-.04; m=2+(i%2); cut=np.sort(np.r_[0,(np.arange(1,m)+(q.random(m-1)-.5)*.35)/m,1])*W-W/2
+        with kit.at(x,0,z,yaw):
+            for k in range(m):
+                a_,b_=cut[k]+.018,cut[k+1]-.018; H=y+.34; lift=.018*(q.random()-.5); block(((a_+b_)/2,y+.012+lift-H/2,.02*(q.random()-.5)),(b_-a_,H,deep+.15),['slab','crag','slab'][(i*2+k)%3],.60+.13*(q.random()-.5),300+i*7+k)
     nx=np.array([su[1],-su[0]])
     for s in (-1,1):
         L=[]

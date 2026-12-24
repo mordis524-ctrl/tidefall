@@ -87,11 +87,15 @@ def build():
         b=hull(.52,.70)+[0,.08,-.55]
         with kit.at(*b): lathe([(0,.27,.35),(.2,.34,.55),(.42,.37,.62),(.64,.34,.6),(.84,.27,.5)],'wood',12); [lathe([(h-.04,.30+.05*(h>.2 and h<.7),.4),(h,.37-.05*abs(h-.42),.8),(h+.04,.30+.05*(h>.2 and h<.7),.5)],'gold',12) for h in (.16,.68)]; disc(.8,.26,'wood',.7,12)
         for q in range(4): tube([(2.3+(.34-.02*q)*cos(a),3.02+.07*q,.35+(.34-.02*q)*sin(a)) for a in np.linspace(0,tau,16)],'trim',.05,5,.62)
-        # bowsprit with a lantern still burning under it
-        tube([(3.9,3.95,0),(5.3,4.6,0),(7.4,5.45,.0)],'wood',[.19,.17,.10],8,.55); ball((7.46,5.48,0),.15,'gold',.8,9,6)
-        for x,y in ((5.8,4.8),(6.7,5.17)): tube([(x+.02*cos(a),y+.17*sin(a),.17*cos(a)) for a in np.linspace(0,tau,12)],'gold',.04,5,.7)
-        tube([(6.4,5.0,0),(6.4,4.5,0)],'iron',.03,5,.5); p.places['shiplamp']=list(world((6.4,3.95,0))); lantern((6.4,3.95,0),1.45,0)
-        tube([(7.2,5.35,0),(6.0,3.3,.0),(4.9,2.3,0)],'iron',.035,5,.55)
+        # bowsprit with a lantern still burning under it: one heavy spar, lashed to the stem, with two ropes that hold it
+        spar=[np.array([3.2,3.55,0.]),np.array([4.4,4.12,0]),np.array([5.6,4.68,0]),np.array([6.9,5.26,0]),np.array([7.9,5.70,0])]
+        tube(spar,'wood',[.23,.23,.21,.18,.14],10,.58); ball((7.95,5.72,0),.19,'gold',.8,10,7)
+        for x,y in ((5.75,4.74),(5.95,4.83),(7.15,5.36)): tube([(x-.10*sin(a),y+.225*sin(a)*.9,.225*cos(a)) for a in np.linspace(0,tau,14)],'gold',.05,5,.7)
+        for k in range(5): x=4.95+.09*k; y=4.38+.042*k; tube([(x-.11*sin(a),y+.26*sin(a)*.9,.26*cos(a)) for a in np.linspace(0,tau,14)],'trim',.045,5,.62)
+        tube([(6.55,4.95,0),(6.55,4.62,0),(6.55,4.42,0)],'iron',.045,6,.6); tube([(6.55+.11*sin(a),4.40+.11*cos(a),0) for a in np.linspace(0,tau,12)],'gold',.035,5,.7)
+        p.places['shiplamp']=list(world((6.55,3.80,0))); lantern((6.55,3.80,0),1.45,0)
+        for side in (1,-1):
+            e=hull(.90,.86)*[1,1,side]+[0,0,.06*side]; tube([np.array([7.15,5.30,.08*side])*(1-u)+e*u-[0,.12*sin(u*pi),0] for u in np.linspace(0,1,9)],'trim',.045,6,.64); ball(tuple(e+[0,0,.02*side]),(.13,.13,.08),'gold',.72,9,6)
         # a second rail on turned posts, gunports with their lids up, a rail across the raised deck
         for side in (1,-1):
             top=[hull(s,1)*[1,1,side]+[0,.62,.05*side] for s in np.linspace(.26,.97,20)]; tube(top,'gold',.085,7,.66)
@@ -100,7 +104,6 @@ def build():
                 a,b=hull(s-.030,.50),hull(s+.030,.50); c,d=hull(s-.030,.655),hull(s+.030,.655); o=np.array([0,-.03,.10]); f=[1,1,side]; Q=[(a+o)*f,(b+o)*f,(d+o)*f,(c+o)*f]; add(np.array(Q),[(0,1,2),(0,2,3)] if side>0 else [(0,2,1),(0,3,2)],.12,'iron')
                 for u,v in ((0,1),(1,2),(2,3),(3,0)): tube([Q[u],Q[v]],'gold',.05,5,.66)
                 l=[Q[3],Q[2],Q[2]+np.array([0,.12,.50*side]),Q[3]+np.array([0,.12,.50*side])]; add(np.array(l),[(0,1,2),(0,2,3)] if side>0 else [(0,2,1),(0,3,2)],.62,'coral'); add(np.array(l)-[0,.04,0],[(0,2,1),(0,3,2)] if side>0 else [(0,1,2),(0,2,3)],.35,'coral')
-        for i in range(13): a,b=hull(1-.0,.3),0; tube([hull(.97,1)+[.1,-.2-.28*i,0],hull(.97,1)+[.1,-.42-.28*i,0]],'iron',[.06,.03],5,.5) if i<9 else None
     # washed ashore round it: planks, moss and weed on the hull, sand banked against the planks
     G=lambda x,z:float(kit_h(x,z))
     for i,(x,z,l,w,a,tilt,up) in enumerate([(-22.0,15.9,2.5,.36,.42,.03,.03),(-21.1,16.7,1.5,.30,-.55,-.05,.10),(-22.9,13.2,1.3,.33,1.35,.10,.0),(-12.6,17.0,1.7,.38,.95,.06,.02),(-18.9,17.9,.8,.28,.1,-.04,.01),(-7.0,18.6,1.1,.30,-.75,.12,-.02),(-14.6,18.2,.55,.24,1.9,.0,.01),(9.9,16.2,1.4,.32,.25,.07,-.01)]): plank(x,G(x,z)+.05+up,z,l,w,a,tilt,40+i)

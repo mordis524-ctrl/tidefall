@@ -31,19 +31,22 @@ export function makeSea(ctx, { solids }) {
       vec2 w1=q*vec2(.050,.115)+vec2(now*.012,-now*.016),w2=q*vec2(.105,.235)+vec2(-now*.019,now*.021);
       float n1=texture2D(water,w1).r,n2=texture2D(water,w2).r,n3=texture2D(water,q*.16+vec2(now*.02,now*.013)).r;
       float dep=max(0.,-cs)+(n1-.5)*1.3+(n2-.5)*.6;
-      c=mix(wFilm,wShal,smoothstep(.2,1.9,dep));c=mix(c,wMid,smoothstep(1.4,4.6,dep));c=mix(c,wDeep,smoothstep(4.2,10.5,dep+(n3-.5)*1.5+smoothstep(20.,60.,length(q))*6.));c=mix(c,wFar,smoothstep(60.,240.,dist)*.65);
+      c=mix(wFilm,wShal,smoothstep(.1,1.5,dep));c=mix(c,wMid,smoothstep(1.4,4.6,dep));c=mix(c,wDeep,smoothstep(4.2,10.5,dep+(n3-.5)*1.5+smoothstep(20.,60.,length(q))*6.));c=mix(c,wFar,smoothstep(60.,240.,dist)*.65);
       // painted ripples: a lighter back, a deeper fold in front of it
       float rip=n1*.55+n2*.45;c+=vec3(.05,.10,.10)*smoothstep(.54,.66,rip)*(1.-.6*far);c*=1.-.15*smoothstep(.48,.34,rip);
       // a faint net of light over the shallow sand
       vec2 wob=vec2(n2-.5,n3-.5)*.10;float net=texture2D(water,q*.085+wob+vec2(now*.006,-now*.004)).g;c+=vec3(.12,.15,.11)*smoothstep(.25,.8,net)*smoothstep(4.4,1.2,dep)*smoothstep(.5,1.5,sd);
       // short glints lying along the ripples
       float gl=texture2D(water,q*vec2(.075,.12)+vec2(now*.012,-now*.018)).b*smoothstep(.50,.66,n2*.6+n1*.4)*smoothstep(2.,4.5,sd);c+=wGlint*gl*.21*(1.-far*.7);
-      a=mix(.16,.95,smoothstep(.0,3.0,dep));a=max(a,far);
+      a=mix(.34,.95,smoothstep(.0,2.5,dep));a=max(a,far);
       // foam. One soft running edge, broken into lace behind it; a second, thinner thread of lace farther out; rings round stones and posts
       float t1=texture2D(water,q*.17+wob*.6+vec2(now*.010,0.)).g,t2=texture2D(water,q*.31-wob*.5-vec2(0.,now*.012)).g,lace=max(t1,t2*.7);
       float rim=smoothstep(.17+.10*n3,.02,sd);float body=exp(-max(sd-.05,0.)*(1.9+1.3*n1));float edge=rim*.92+(1.-rim)*body*smoothstep(.22,.85,lace)*.85;
-      float r1=(sd-1.75-.45*sin(now*.55+q.x*.12+1.)-(n1-.5)*2.4)/.55;float roll=exp(-r1*r1)*smoothstep(.30,.85,lace)*.55;
-      float sr=G.g+(n3-.5)*.30;float ring=exp(-max(sr,0.)*7.)*(.45+.55*smoothstep(.2,.8,lace))+exp(-pow((sr-.62-.12*sin(now*.9))/.13,2.))*smoothstep(.35,.85,lace)*.45;
+      // two waves behind the first one: they come in, thin out and break into lace; each stretch of beach has its own beat
+      float r1=(sd-1.55-.55*sin(now*.55+q.x*.12+1.)-(n1-.5)*1.5)/.30,r2=(sd-3.35-.60*sin(now*.43+q.x*.09+3.4)-(n2-.5)*2.2)/.34;
+      float roll=max((exp(-r1*r1)*.95+exp(-max(r1,0.)*.62)*step(0.,r1)*.42*smoothstep(.45,.9,lace))*(.45+.55*smoothstep(.16,.62,lace)),exp(-r2*r2)*smoothstep(.22,.72,lace)*.62)*smoothstep(.25,.9,sd);
+      roll*=.55+.45*smoothstep(.30,.62,texture2D(water,q*.031+vec2(now*.004,0.)).r+.10);
+      float sr=G.g+(n3-.5)*.26;float ring=exp(-max(sr,0.)*5.2)*(.62+.38*smoothstep(.15,.7,lace))+exp(-pow((sr-.70-.16*sin(now*.9+q.x*.4))/.11,2.))*smoothstep(.22,.7,lace)*.62;ring*=smoothstep(.02,.35,sd);
       vec2 hr=(q-boatHull.xy)/max(boatHull.zw,vec2(.01));float hull=length(hr),bow=exp(-max(hull-1.02,0.)*13.)*step(.02,boatHull.z)*(.35+.65*smoothstep(.2,.8,lace));
       float foam=clamp(max(max(edge,roll),max(ring,bow)),0.,1.)*(1.-far);
       c=min(c,vec3(.93,.97,.96));c=mix(c,wFoam,foam*.94);a=max(a,foam*.95);a*=smoothstep(.0,.06,sd);

@@ -22,7 +22,7 @@ def forge_floor():      # dark, heat proof bricks laid in a herringbone, scorche
                     t=(i+j)%2; X,Z=(cx+k*A/4,cz) if t else (cx,cz+k*B/4); hot=np.exp(-(X**2/4+(Z+1.1)**2/1.8)); red=r.random()<.10+.55*hot
                     box((X,.06+.018*r.random(),Z),((A/2 if t else A)-.035,.11,(B if t else B/2)-.035),'coral' if red else 'ash',(.34 if red else .62)+.18*(r.random()-.5)-.12*hot,.035,.02*(r.random()-.5))
         border(w,d,'ash',2)
-def cutter_floor():     # big pale slabs of every shape, one corner still open sand with the next stones waiting
+def cutter_floor():     # big pale slabs of every shape, laid right to the border
     from scipy.spatial import Voronoi
     x,z=P['stonecutter']['at']; w,d=P['stonecutter']['size']; r=np.random.default_rng(6); w2,d2=w/2-.34,d/2-.34
     pts=np.array([[(-w2+(i+.5+(r.random()-.5)*.6)*2*w2/6),(-d2+(j+.5+(r.random()-.5)*.6)*2*d2/5)] for i in range(6) for j in range(5)]); al=np.vstack([pts]+[pts*[sx,1]+[tx,0] for sx,tx in ((-1,-2*w2),(-1,2*w2))]+[pts*[1,-1]+[0,tz] for tz in (-2*d2,2*d2)]); V=Voronoi(al)
@@ -30,7 +30,6 @@ def cutter_floor():     # big pale slabs of every shape, one corner still open s
         g=np.array([[(a,.03+.02*sin(a*5+b*3),b) for a in np.linspace(-w2,w2,40)] for b in np.linspace(-d2,d2,34)]); grid(g,.60+.5*(fbm(g.reshape(-1,3)*3,3).reshape(34,40)-.5),'drift')
         for i in range(len(pts)):
             c=pts[i]
-            if c[0]>w2-2.0 and c[1]>d2-1.7: continue
             q=V.vertices[V.regions[V.point_region[i]]]; m=q.mean(0); a=np.arctan2(q[:,1]-m[1],q[:,0]-m[0]); q=q[np.argsort(a)]; n=len(q); inn=lambda k,off:m+(q-m)*(1-off/np.maximum(np.linalg.norm(q-m,axis=1),.1))[:,None]
             v=.60+.24*(r.random()-.5); h=.12+.03*r.random(); R=[np.c_[inn(0,.03)[:,0],np.full(n,.0),inn(0,.03)[:,1]],np.c_[inn(0,.03)[:,0],np.full(n,h-.035),inn(0,.03)[:,1]],np.c_[inn(0,.09)[:,0],np.full(n,h),inn(0,.09)[:,1]]]; pal='slab' if r.random()<.6 else 'crag'
             grid(np.array(R),np.array([[v-.25],[v],[v+.18]]),pal,True,False); T=[(0,(k+2)%n if k+2<n else 0,k+1) for k in range(n-2)]; add(np.array(R[2]),[(0,k+2,k+1) for k in range(n-2)],v+.10,pal)

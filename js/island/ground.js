@@ -27,7 +27,7 @@ export function makeGround(ctx, { solids }) {
       // the tide line: dark damp sand, a mirror film where a wave has just run back, a thin line of weed and froth it left
       float line=tide(q),cc=F.r+(mid-.5)*.8;
       float wet=1.-smoothstep(line+.25,line+1.15+.5*mid,cc);float film=(1.-smoothstep(line-.1,line+.55,F.r))*smoothstep(-1.9,-.3,F.r);
-      vec3 damp=ramp3(sWet*.86,sWet,mix(sWet,sMid,.5),clamp(s,0.,1.));sand=mix(sand,damp,wet*.86);sand=mix(sand,sFilm,film*(.16+.16*d2.b));
+      vec3 damp=ramp3(sWet*.86,sWet,mix(sWet,sMid,.5),clamp(s,0.,1.));sand=mix(sand,damp,wet*.86);sand=mix(sand,sFilm,film*(.24+.18*d2.b));sand=mix(sand,sand*vec3(.62,.98,.96)+vec3(0.,.10,.10),smoothstep(line+.05,line-1.1,F.r)*.85);
       float wrack=smoothstep(.16,.0,abs(cc-2.25-.35*sin(q.x*.5)-(d3.b-.5)*.8))*smoothstep(.50,.70,d3.g);sand=mix(sand,vec3(.72,.50,.44),wrack*.42);
       // turf
       float t=.42+(d1.g-.42)*.95+(d3.g-.42)*.35+(big-.5)*.75+(mid-.5)*.45+(lit-.80)*.8;
@@ -46,7 +46,7 @@ export function makeGround(ctx, { solids }) {
       // rock under the knoll's face
       float face=smoothstep(-.75,-.45,F.a)*smoothstep(.12,-.05,F.a);c=mix(c,ramp3(kLow*.8,kLow,kMid,clamp(s,0.,1.)),face);
       c*=mix(.66,1.,smoothstep(-.15,.75,G.r+.25*(mid-.5)));          // where stones and props meet the ground
-      c=mix(c*shadeC*1.02,c,sunny);a=1.;` });
+      float onGreen=clamp(grass*(1.-path)*(1.-face),0.,1.);sunny=max(sunny,sunSpots(q,1.));c=mix(sandShade(c,shadeC,sunny),leafShade(c,sunny),onGreen);a=1.;` });
   const o = own(new T.Mesh(g, m)); o.name = 'islandGround'; ctx.scene.add(o); return o;
 }
 
