@@ -6,6 +6,11 @@ import { coop } from '../coop/state.js';
 import { createPlayback, mix, mixAngle } from '../coop/playback.js';
 import { createFriendView, createDownLook, LYING } from '../coop/friendView.js';
 import { createTurnMark } from '../coop/turnMark.js';
+import { createPings } from '../coop/pings.js';
+import { createTeamHelp } from '../coop/teamHelp.js';
+import { status, HERO } from '../status/store.js';
+import { bonus } from '../pets/petBonuses.js';
+import { SCHEMES } from '../data/controls.js';
 import { createPanel } from '../coop/panel.js';
 import { createGate } from '../coop/gate.js';   // TOGETHER IN TOWN
 import { endTrip, startTrip } from '../coop/trip.js';
@@ -36,7 +41,7 @@ import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
 import { BRAINS, G, STATUS_HEARS, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
-  forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, petFollow, player, recalcStats, saveNow, st, travel, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
+  forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, petFollow, player, recalcStats, saveNow, st, travel, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals, aim, hasAim, refreshAim, enemies, foeOf, num } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -44,6 +49,7 @@ const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x
 const rooms = dungeon || { info: () => ({ cur: 0, state: ['cleared'] }), start() { stand(...coop.place(...ZONE.playerStart, 0)); }, follow() {}, won() {} };
 const play = coop.on ? createPlayback() : null, view = coop.on ? createFriendView({ scene, glowTex, groundY, colors }) : null;
 const turn = coop.on && NEW.coopAggro ? createTurnMark({ scene, groundY }) : null;   // whose turn it is with the boss
+const pings = coop.on && NEW.coopTeam ? createPings({ scene, camera, groundY, sfx }) : null;
 const friendPet = coop.on && coop.demo ? createPetFollow({ scene, getPlayer: () => view.root, groundY }) : null;   // DEMO: the friend's pet walks beside them
 const mine = coop.on ? createDownLook({ scene, glowTex, groundY, colors }) : null, panel = coop.on ? createPanel({ sfx }) : null;
 // the friend's Awakenings, Tidestones and stoneword, drawn from what their browser says (looks only)
@@ -57,6 +63,7 @@ const gate = coop.on && coop.demo && NEW.coopTown ? createGate({ sfx, say: t => 
 coop.gate = gate;
 let out = [], n = 0, sendT = 0, readySaid = false, friendReady = null, heard = 0, ping = null, pingT = 0, lostT = -1, retryT = 0;
 let wish = null, lookKey = '', readyT = 0;   // DEMO: somebody wants to go again { mine, theirs, t, all }, what the friend was last told about our looks
+let tipped = false, tipT = 0;   // the one line about T
 let want = false, raiseT = 0, tellT = 0, raising = 0, safeT = 0, wipeT = 0, wonT = -1, waitT = 0, waited = 0, remindT = 0, keepT = 5, gear = null;
 
 // ================= messages =================
@@ -75,7 +82,7 @@ function hear(m) {
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
 // These the Warrior's own code draws; every other ability runs in the ability engine, which tells the friend what it drew and sounded like by itself.
 const BY_HAND = new Set(['arcDamage', 'movingPulseDamage', 'leapImpact', 'rallyImpact', 'dodge']);
-const NOW = new Set(['gate', 'go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
+const NOW = new Set(['ping', 'gate', 'go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
 const HEAR = {
   ready(f) { friendReady = f; readyT = 0; if (f.look) view.model.setLook(f.look); if (coop.host) freshHits(); },   // their body starts loading now
   go(o) { begin2(o); },
@@ -100,6 +107,8 @@ const HEAR = {
   fx(...a) { if (coop.friend) looks.hear(...a); },
   ...STATUS_HEARS,   // STATUS: what the friend's hero has, and what they did to an enemy (js/game/statuses.js)
   gear(w) { wear(w); },
+  aid(what, seconds, much, radius) { coop.team?.hear(what, seconds, much, radius, coop.friend?.name || 'Your friend'); },   // TOGETHER: what their ability does for us
+  ping(kind, x, z, nid) { if (coop.friend) pings?.add(kind, spotOf(kind, x, z, nid, false), false, coop.friend.name); },
   look(l, pet) { view.model.setLook(l); friendPet?.setPet(pet?.[0] || null, pet?.[1]); },   // DEMO: dyes from the Wardrobe, and the pet
   demo(...a) { G.demo?.hear?.(...a); },   // DEMO: js/demo/coop.js
   again() { wants('theirs'); },
@@ -114,6 +123,38 @@ const HEAR = {
 if(view)view.model.onLand=(at,color)=>heavyLanding(at,color);   // TWO HANDS
 function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: null }); looks.wear(w); }
 function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS : GUEST_HEARS)[what])?.(...a); }
+
+// ================= helping and pointing (switch coopTeam) =================
+if (pings) {
+  coop.team = createTeamHelp({ tell: (...a) => { if (coop.friend) coop.tell(...a); }, me: () => player.position, friendAt: () => coop.friend.at, dead: () => st.dead, say: t => panel.say(t),
+    tellStatus: o => status.set(HERO, 'warCry', o),
+    heal(v) { const h = Math.min(st.maxHp - st.hp, Math.round(v * (1 + bonus('healingReceived') + stones.stat('heal') + (st.healBonus || 0)))); if (h < 1) return 0; st.hp += h; num('+' + h, player.position); visuals.play('heal', { origin: player.position, actor: player, level: 1 }); sfx('potion'); return h; } });
+  for (const s of Object.values(SCHEMES)) s.help.push(['Show your friend something', `${COOP.ping.label} · hold for more`]);
+  const busy = e => e.repeat || e.ctrlKey || e.metaKey || e.altKey || !coop.live || !coop.friend || menuOpen() || inv.classList.contains('open') || $('treasure').open || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,[contenteditable]');
+  addEventListener('keydown', e => { if (e.code === COOP.ping.key && !busy(e)) { e.preventDefault(); pings.press(); } });
+  addEventListener('keyup', e => { if (e.code !== COOP.ping.key) return; const k = pings.release(); if (k === 'tap') coop.pointAt(); else if (k) point(k); });
+  addEventListener('blur', () => pings.cancel());
+  // the friend and the signs on the maps
+  coop.pins = () => { const f = coop.friend; return [...(f ? [{ at: [f.x, f.z], name: f.name, detail: f.dead ? 'Down' : '', icon: f.dead ? 'heart' : 'shield', color: f.dead ? '#ff9a88' : COOP.ping.colors.theirs }] : []),
+    ...pings.list.map(p => ({ at: [p.last.x, p.last.z], name: COOP.ping.words[p.kind].say, icon: COOP.ping.words[p.kind].icon || 'bell', color: COOP.ping.colors[p.mine ? 'mine' : 'theirs'], minor: true }))]; };
+  // a tap: the enemy under the cursor, else the ground there. Down on the floor it can only mean one thing.
+  coop.pointAt = () => {
+    if (!coop.live || !coop.friend) return; if (st.dead) { point('help'); return; }
+    refreshAim(); let best = null, d = Infinity; for (const e of enemies) { if (e.dead || !e.nid || e.entering) continue; const q = Math.hypot(e.g.position.x - aim.x, e.g.position.z - aim.z) - COOP.ping.reach * (e.def.size || 1); if (q < 0 && q < d) { d = q; best = e; } }
+    if (best) point('foe', best); else point('here');
+  };
+}
+let pointT = 0;
+function point(kind, e) {
+  if (!coop.live || !coop.friend || now() - pointT < COOP.ping.every) return; pointT = now();
+  const p = kind === 'help' || !hasAim ? player.position : aim; pings.add(kind, spotOf(kind, p.x, p.z, e?.nid, true), true, coop.name); coop.tell('ping', kind, r2(p.x), r2(p.z), e?.nid || 0);
+}
+// Where a sign stands: an enemy and a hero who calls for help walk, the rest stays put.
+function spotOf(kind, x, z, nid, own) {
+  if (kind === 'foe') return () => { const e = foeOf(nid); return e && !e.dead ? { x: e.g.position.x, z: e.g.position.z, up: 1.5 + 1.5 * (e.def.size || 1), size: .8 + .5 * (e.def.size || 1) } : null; };
+  if (kind === 'help') return () => { const q = own ? player.position : coop.friend || { x, z }; return { x: q.x, z: q.z, up: 2.9 }; };
+  return () => ({ x, z });
+}
 
 // ================= the two heroes =================
 // Our own hero, as the friend sees it: x, y, z, turn, flags, health, most health, swing, level, walking speed
@@ -157,7 +198,7 @@ coop.waiting = (inside, dt) => {   // the host's room director: someone is throu
 };
 
 // ================= going down and being raised =================
-coop.goDown = () => {
+coop.goDown = () => { coop.team?.clear();
   st.dead = true; st.target = st.pick = st.hit = null; st.spin = 0; st.jump = st.dodge = null; st.frozen = 0; G.moving = G.held = G.heroWalk = false; want = false; raiseT = raising = 0;
   resetStreak(st.streak); toggleInv(false); G.running = !menuOpen(); G.paused = !G.running;
   const p = player.position; p.y = groundY(p.x, p.z) + .22; player.rotation.set(...LYING.turn); heroModel.paused = true; mine.show(true); sfx('death'); coop.tell('down');
@@ -199,7 +240,7 @@ export function coopRestart(room) { coop.tell('restart', room); again(room); }  
 function again(room, back) {
   if (coop.demo && room === 0 && G.bossBeaten) keepTreasure(); G.demo?.fresh?.(); wish = null;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) { st.inv.push(gi.it); coop.found(gi.it); }   // nothing left on the ground is lost
-  engine.clear(); clearRun(); forgetFoes(); wonT = -1; panel.card(null); G.runFoe = null;
+  engine.clear(); clearRun(); forgetFoes(); coop.team?.clear(); pings?.clear(); wonT = -1; panel.card(null); G.runFoe = null;
   standUp(); st.hp = st.maxHp; st.pots = Math.max(st.pots, COOP.wipe.potions); updPots(); if (coop.friend) { coop.friend.dead = false; coop.friend.sure = now() + .7; } raiseT = raising = 0; want = false; waitT = 0;
   if (room === 0) G.run = { id: G.hero.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: G.quickHero, died: false };
   bossScene.clear(); rooms.start(room, { inside: back }); G.running = !menuOpen(); G.paused = !G.running;
@@ -342,6 +383,7 @@ coop.update = dt => {
     if ((keepT -= dt) <= 0) { keepT = 8; keepHero(); }
   }
   showFriend(dt);
+  if (pings) { coop.team.update(dt); pings.update(dt); pings.friend(f && coop.live && !bossScene.active && !menuOpen() ? f : null); if (coop.live && f && !tipped && (tipT += dt) > 6) { tipped = true; panel.say(COOP.ping.tip.replace('{name}', f.name)); } }
   if (turn) { const b = G.boss, on = !!(b && f && coop.live && !b.dead && !b.dying && !b.entering && !b.staged && !b.gone && b.spawn >= 1 && !f.dead && !st.dead), me = coop.host ? !b?.prey : !!b?.forMe, p = me || !f ? player.position : view.root.position; turn.update(dt, on, me, p.x, p.z); }
   panel.friend(coop.friend, ping);
   // send

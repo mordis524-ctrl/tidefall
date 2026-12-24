@@ -58,7 +58,7 @@ const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('t
 cv.addEventListener('wheel',e=>{e.preventDefault();if(EDITING)return;setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
 const touches=new Map();
 let pinchD=0;
-cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);G.held=false;G.moving=false;return;}if(st.dead||(isWasd()&&e.button))return;/* WASD: left button only */G.held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
+cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);G.held=false;G.moving=false;return;}if(e.button===1&&coop.pointAt){e.preventDefault();coop.pointAt();return;}/* CO-OP: the middle button points at something */if(st.dead||(isWasd()&&e.button))return;/* WASD: left button only */G.held=true;cv.setPointerCapture(e.pointerId);press(e,true);});
 cv.addEventListener('pointermove',e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD>0)setZoom(zoom*pinchD/d);pinchD=d;return;}const p=ground(e);if(p){aim.copy(p);hasAim=e.pointerType==='mouse'||G.held;}if(steer&&G.held)steer={clientX:e.clientX,clientY:e.clientY};if(G.held&&!st.target)press(e,false);});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,e=>{touches.delete(e.pointerId);if(touches.size<2)pinchD=0;G.held=false;});
 const keyMap=SCHEMES.click.abilities;

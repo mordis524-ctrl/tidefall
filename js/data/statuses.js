@@ -25,7 +25,7 @@ export const STATUSES = {
   chill: { name: 'Slowed', good: false, icon: 'snowflake', color: '#8fdcff', weight: 86, best: 'slow', body: 'chill', text: n => `You move ${pct(n.slow)} slower.`, foe: n => `Moves ${pct(n.slow)} slower.` },
   bleed: { name: 'Bleeding', good: false, icon: 'drop', color: '#ff6f7d', weight: 80, best: 'hurt', body: 'bleed', text: n => n.hurt ? `You lose ${num(n.hurt)} health ${every(n.every)}.` : 'You lose health.', foe: n => loses(n, 'Loses health.') },
   // ---------- good ones ----------
-  warCry: { name: 'War Cry', good: true, icon: 'horn', color: '#ffc457', weight: 95, body: 'strong', text: n => `You hit ${pct(n.mul - 1)} harder.`, foe: n => `Hits ${pct(n.mul - 1)} harder.` },
+  warCry: { name: 'War Cry', good: true, icon: 'horn', color: '#ffc457', weight: 95, best: 'mul', body: 'strong', text: n => `You hit ${pct(n.mul - 1)} harder.`, foe: n => `Hits ${pct(n.mul - 1)} harder.` },
   safe: { name: 'Untouchable', good: true, icon: 'star', color: '#fff0b0', weight: 94, body: 'shield', shell: [1.5, 1.05, .3], text: () => 'Nothing can hurt you.', foe: () => 'Nothing can hurt your friend.' },
   shield: { name: 'Shield', good: true, icon: 'shield', color: '#8ff5e6', weight: 88, sum: 'amount', body: 'shield', shell: [.25, 1.25, 1.1], text: n => `Soaks up the next ${num(n.amount)} damage.`, foe: n => `Soaks up the next ${num(n.amount)} damage.` },
   undertow: { name: 'Undertow', good: true, icon: 'wave', color: '#7cc8ff', weight: 87, body: 'shield', shell: [.15, .7, 1.5], text: n => `The water shield swallows the next big hit, ${num(n.big)} damage or more.`, foe: () => 'A water shield swallows the next big hit.' },

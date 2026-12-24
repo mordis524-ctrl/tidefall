@@ -3,6 +3,7 @@ import {startIsland, style, ink, world } from '../data/worldMap.js';
 import { survey, journal, localPins, knownLands } from './explore.js';
 import { painter, sizeOf } from './render.js';
 import { zoomOf } from '../ui/size.js';
+import { coop } from '../coop/state.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -38,6 +39,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     log.trace(at);
     pins=map.vale?.survey(owner,log)||localPins(map,log);
     {const next=globalThis.tfDemo?.().pin();if(next)pins=[...pins,next];}   // DEMO: a star on the next step
+    if(coop.pins)pins=[...pins,...coop.pins()];   // CO-OP: the friend, and what the two of you point at
   }
   function note(){
     if(map.vale)return map.vale.status();

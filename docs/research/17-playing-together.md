@@ -1,6 +1,6 @@
 # Playing together: what the big games do, and what fits Tidefall
 
-Dec 24 2026. Research only, nothing built. Scores are out of 10, for Tidefall. Who enemies go for is in [16](16-two-player-fights.md).
+Dec 24 2026. Built since (owner's go, 2:25 pm, switch `coopTeam`): War Cry and the bloom from idea 1, idea 4, and a sign and map mark for the friend. The rest is open. Scores are out of 10, for Tidefall. Who enemies go for is in [16](16-two-player-fights.md).
 
 ## In one line
 The base is right: own loot, full experience for both, levels evened out, a ready check, raising a friend. What is missing is **teamwork**. Today two heroes fight next to each other, not with each other.

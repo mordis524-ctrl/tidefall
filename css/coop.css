@@ -85,3 +85,23 @@ body.coop #treasure [data-town],body.coop #pEdit{display:none!important}
 #coop.demo .coCard.small p{font-size:15px;margin:0 0 6px}
 #coop.demo .coCard.small button{min-height:0;padding-block:9px}
 body.demoEnded #coop{opacity:0;pointer-events:none}
+/* PINGS (js/coop/pings.js): a sea glass sign over a spot, on the edge when the spot is off the picture, and the wheel of T */
+#coPings,#coWheel{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#coWheel{inset:auto;left:0;top:0;width:0;height:0;overflow:visible;z-index:30}
+#coWheel[hidden],.cping[hidden]{display:none}
+.cping{--c:#ffd98a;position:absolute;left:0;top:0;display:grid;justify-items:center;gap:3px;will-change:transform}
+.cping.theirs,.cping.pal{--c:#5fe6b4}.cping.pal.down,.cping.k-careful,.cping.k-help{--c:#ff9a88}
+.cpFace,#coWheel>div{box-sizing:border-box;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 36% 28%,#1f6076,#0a2740 72%);border:3px solid var(--c,#b9fff344);color:var(--c,#eafffb);box-shadow:0 0 0 3px #04162a,0 3px 10px #0008}
+.cpFace{width:46px;height:46px}.cpFace svg{width:28px;height:28px}.cpSign{font:800 30px/1 Fraunces,Georgia,serif}
+.cping em{font:800 14px/1 Nunito,Inter,sans-serif;font-style:normal;white-space:nowrap;padding:4px 9px;border-radius:9px;background:#04162acc;color:#fff}
+.cping.pal .cpFace{width:38px;height:38px}.cping.pal .cpFace svg{width:22px;height:22px}
+.cpHead{position:relative;display:block}.cping.low em{order:-1}.cping.low{gap:7px}
+.cpArrow{position:absolute;left:50%;top:50%;width:0;height:0;visibility:hidden}
+.cpArrow::after{content:'';position:absolute;left:25px;top:-12px;border:12px solid transparent;border-left:17px solid var(--c);filter:drop-shadow(0 0 2px #04162a)}
+.cping.pal .cpArrow::after{left:21px}.cping.edge .cpArrow{visibility:visible}
+#coWheel>div{position:absolute;width:82px;height:82px;margin:-41px;--c:#b9fff3;align-content:center;gap:2px;transition:transform .08s}
+#coWheel>div svg{width:28px;height:28px}#coWheel>div em{font:800 12px/1 Nunito,Inter,sans-serif;font-style:normal;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 3px #000}
+#coWheel [data-at="0"]{left:0;top:-80px}#coWheel [data-at="1"]{left:80px;top:0}#coWheel [data-at="2"]{left:0;top:80px}#coWheel [data-at="3"]{left:-80px;top:0}
+#coWheel>div.on{--c:#ffd98a;transform:scale(1.14)}
+#coWheel u{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 3px #04162a}
+body.demoEnded #coPings,html.petBattleOn #coPings{visibility:hidden}

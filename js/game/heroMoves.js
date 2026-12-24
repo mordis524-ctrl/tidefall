@@ -53,13 +53,13 @@ export function landAbility(k,a,fp,ang){const eff=a.effect;
   else if(eff==='leapImpact'){st.jumpA=a;const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}
     const p={x:to.x,z:to.z};collide(p,.45);if(!walkable(p.x,p.z)){p.x=from.x;p.z=from.z;}sfx('jump');player.rotation.y=ang;st.jump={from,to:new THREE.Vector3(p.x,0,p.z),t:0};}
   else if(eff==='rallyImpact'){st.buffA=a;const p=player.position;if(!a.quiet){sfx('warcry');visuals.cast('R',player,a);}
-    for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds,false,null,a.weight);st.buff=a.selfBuffSeconds;status.set(HERO,'warCry',{left:()=>st.buff,mul:a.selfDamageMultiplier??1,from:a.name});/* STATUS */if(!a.quiet)banner('War Cry!');}
+    for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds,false,null,a.weight);st.buff=a.selfBuffSeconds;status.set(HERO,'warCry',{left:()=>st.buff,mul:a.selfDamageMultiplier??1,from:a.name});/* STATUS */coop.team?.cast('cry',a,st.dmg);/* CO-OP */if(!a.quiet)banner('War Cry!');}
   else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);const keys=isWasd()&&moveDir();if(keys){dx=keys.x;dz=keys.z;}/* WASD: dodge the way the keys point */else if(G.moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
     sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};G.moving=false;}
   else if(minions.handles(eff)){if(!minions.cast(a,fp))return;player.rotation.y=ang;st.swing=.25;}   // MINIONS: Necromancer kit
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}
-  if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))afterBlow(a.delaySeconds,()=>ward(G.wards,eff==='blinkImpact'?'E':k,st,a));
+  if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))afterBlow(a.delaySeconds,()=>{ward(G.wards,eff==='blinkImpact'?'E':k,st,a);if(a.id==='wildheartBloom')coop.team?.cast('bloom',a,st.dmg);/* CO-OP */});
   if(coop.on)coop.cast(k,a,ang);   // CO-OP: the friend sees it
   if(!a.quiet)heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)

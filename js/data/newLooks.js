@@ -86,6 +86,7 @@ export const NEW = {
   autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
   readyCheck: false,    // "Are you ready?" before a dungeon, alone or for two (js/ui/ready.js, js/coop/gate.js, words in js/data/ready.js). On in the demo
   coopAggro: true,     // two players: packs split up, elites go for whoever hurt them most, bosses take turns, with a mark under the hero whose turn it is (js/coop/aggro.js, turnMark.js, numbers in js/data/coop.js)
+  coopTeam: true,       // two players: War Cry and Wildheart Bloom reach the friend too (js/coop/teamHelp.js), pings on T and a sign for a friend off the picture (js/coop/pings.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
   abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)

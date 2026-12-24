@@ -1,7 +1,7 @@
 // CO-OP TEST: every number, color and line of text for two players (rules in js/coop/ and js/game/coop*.js).
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
-  build: 22,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo; 22 = who enemies go for
+  build: 23,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo; 22 = who enemies go for; 23 = War Cry and the bloom help the friend, pings
   zone: 'drownedKeep', town: 'applebellGreen',   // town = where two friends meet first (coopTown)
   cls: 'warrior', level: 1, potions: 3,
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart
@@ -30,6 +30,20 @@ export const COOP = {
     boss: { strings: 2, patience: 4,                    // at most this many strings of attacks on one hero, then the other one; `patience` = seconds without a move before he takes the one he can reach
       near: 5,                                          // both of you this near: closer or not makes no difference
       shared: { captain: ['W', 'E', 'R'] } } },         // moves that are for both heroes don't count as a turn
+  // ---------- helping each other (switch `coopTeam`, owner's go Dec 24; js/coop/teamHelp.js) ----------
+  help: { near: 10,        // meters: only a friend this close gets it
+    cry: .5,               // War Cry: the share of the extra damage the friend gets (2x for the Warrior = 1.5x for the friend)
+    bloom: 1 },            // Wildheart Bloom: the share of the healing the friend gets
+
+  // ---------- pings (js/coop/pings.js) ----------
+  ping: { key: 'KeyT', label: 'T', hold: .22, dead: 26,   // held this long = the wheel; dead = pixels around its middle that mean "never mind"
+    seconds: 6, most: 2, every: .35,                      // how long one stays, how many of one hero's at a time, seconds between two
+    reach: 1.7,                                           // an enemy this near the cursor is what you mean
+    words: { here: { say: 'Here', icon: 'anchor', sound: 'starHit' }, foe: { say: 'This one', icon: 'sword', sound: 'starHit' }, careful: { say: 'Careful', sign: '!', sound: 'edgeWarn' },
+      help: { say: 'Help', icon: 'heart', sound: 'edgeWarn' }, way: { say: 'On my way', icon: 'wing', sound: 'starHit' } },
+    wheel: ['careful', 'way', 'help', 'here'],            // up, right, down, left
+    colors: { mine: '#ffd98a', theirs: '#5fe6b4' }, volume: { mine: .55, theirs: 1 },
+    tip: 'Press T to show {name} a spot or an enemy. Hold it for more.' },
   // the mark on the ground under the hero a boss goes for: red, because gold is you and green is your friend
   turnMark: { color: '#ff4d3d', r: 1.1, wide: .17, tooth: .36, opacity: .92, slide: .35, spin: .35 },
 
