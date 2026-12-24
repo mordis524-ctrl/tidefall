@@ -16,18 +16,25 @@ export function paintSky(){
   g.globalAlpha=1;
   // towers of cloud: a cool belly, a warm body, a rim of light on the side of the sun
   function bank(a,e,w,h,seed,far){
-    const puffs=[];for(let i=0;i<w*5;i++){const u=roll(seed,i,1)*2-1,env=Math.pow(1-Math.abs(u),.75)*(.45+.75*drift(u*5+seed*9,seed,1.1,3)),v=roll(seed,i,2);puffs.push([a+u*w,e+v*v*h*env+h*.05,(1.2+1.9*roll(seed,i,3))*(1.25-.55*v)*(far?.62:1)*Math.min(1,.45+env)]);}
+    const lit=a>sa?-1:1,C=far?['#d3a3d2','#e9b4d0','#fbccca','#ffe3cb']:['#a98ad0','#d59fcd','#fbbfc4','#ffe9cd'],puffs=[],cols=Math.round(w*2.2);
+    // side by side in columns, so nothing ever floats loose: tall in the middle, ragged on top
+    for(let i=0;i<=cols;i++){
+      const u=i/cols*2-1,top=h*Math.pow(Math.max(0,1-u*u),.8)*(.35+.9*drift(u*4+seed*7,seed,1,3));
+      for(let y=0,n=0;y<=top||n<1;n++){const k=top?y/top:0,r=(1.9-.95*k)*(.8+.45*roll(seed*31+i,n,3))*(far?.7:1);puffs.push([a+u*w*(1-.12*k)+(roll(seed*31+i,n,4)-.5)*.9,e+y,r,k]);y+=r*.62;}
+    }
     puffs.sort((p,q)=>q[1]-p[1]);
-    const side=a>sa?-1:1,C=far?['#c795cf','#eab3cf','#ffd3cb','#ffe8cc']:['#9d7cc6','#d999c9','#ffc6c2','#fff0d2'];
-    for(const [k,dx,dy,c,al] of [[1,0,.16,C[0],1],[.92,.1*side,-.06,C[1],.95],[.74,.24*side,-.2,C[2],.9],[.44,.42*side,-.4,C[3],.85]])
-      for(const [pa,pe,r] of puffs){if(k<.5&&pe<e+h*.22)continue;const x=X(pa)+dx*r*D,y=Y(pe)+dy*r*D,q=g.createRadialGradient(x,y,r*D*k*.62,x,y,r*D*k);q.addColorStop(0,c);q.addColorStop(1,c+'00');g.globalAlpha=al;g.fillStyle=q;g.beginPath();g.arc(x,y,r*D*k,0,7);g.fill();}
-    g.globalAlpha=1;
+    // painted on a sheet of its own, so the belly can melt into the haze
+    const sheet=document.createElement('canvas');sheet.width=W;sheet.height=HGT;const c2=sheet.getContext('2d');
+    const paint=(k,dx,dy,c,al,soft,from2,some=1)=>{for(const [i,[pa,pe,r,up]] of puffs.entries()){if(up<from2||roll(i,seed,77)>some)continue;const x=X(pa)+dx*r*D,y=Y(pe)+dy*r*D,R=r*D*k,q=c2.createRadialGradient(x,y,R*soft,x,y,R);q.addColorStop(0,c);q.addColorStop(1,c+'00');c2.globalAlpha=al;c2.fillStyle=q;c2.beginPath();c2.arc(x,y,R,0,7);c2.fill();}};
+    paint(1,0,.1,C[0],1,.74,0);paint(1,.1*lit,-.1,C[1],.6,.2,0,.8);paint(1,.25*lit,-.24,C[2],.55,.12,.1,.6);paint(.8,.4*lit,-.42,C[3],.75,.05,.42,.5);
+    c2.globalCompositeOperation='destination-out';c2.globalAlpha=1;const q=c2.createLinearGradient(0,Y(e+h*.42),0,Y(e-.6));q.addColorStop(0,'#00000000');q.addColorStop(1,'#000000');c2.fillStyle=q;c2.fillRect(0,Y(e+h*.42),W,HGT);
+    g.globalAlpha=far?.8:1;g.filter='blur(1.2px)';g.drawImage(sheet,0,0);g.filter='none';g.globalAlpha=1;
   }
-  bank(-74,1,15,12,3,true);bank(-30,.5,14,8,5,true);bank(10,.5,18,10,7,true);bank(40,1,13,13,8,true);
-  bank(-62,1,14,17,11);bank(-6,1.2,12,15,12);bank(27,.6,15,22,13);
+  bank(-74,2,17,9,3,true);bank(-29,1.5,17,6,5,true);bank(6,1.5,20,8,7,true);bank(38,2,15,10,8,true);
+  bank(-70,3,13,17,11);bank(-12,2.6,11,9,12);bank(20,2.4,16,16,13);
   // hills of other shores, so pale they are nearly air
   for(const [off,c,al,amp] of [[0,'#d9a4c4',.55,3.1],[40,'#e9b3bd',.6,1.9]]){g.globalAlpha=al;g.fillStyle=c;g.beginPath();g.moveTo(0,Y(-1));for(let x=0;x<=W;x+=6){const a=x/D+off;const k=Math.max(0,drift(a,off,13,2)-.42)*1.9;g.lineTo(x,Y(-.4+k*amp+.35*drift(a,off,2.6,4)*k));}g.lineTo(W,Y(-1));g.fill();}
-  const h=g.createLinearGradient(0,Y(9),0,Y(-1.2));h.addColorStop(0,HAZE+'00');h.addColorStop(.72,HAZE+'99');h.addColorStop(1,HAZE);g.globalAlpha=1;g.fillStyle=h;g.fillRect(0,Y(9),W,HGT);
+  const h=g.createLinearGradient(0,Y(9),0,Y(-1.2));h.addColorStop(0,HAZE+'00');h.addColorStop(.72,HAZE+'99');h.addColorStop(1,HAZE);g.globalAlpha=1;g.fillStyle=h;g.fillRect(0,Math.round(Y(9)),W,HGT);
   glow(17,'#fff3c4',.75);glow(3.4,'#ffffff',1);
   return cv;
 }

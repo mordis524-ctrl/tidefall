@@ -66,8 +66,8 @@ export function chart({atlas,player,hud,enemies},trip){
   let label;
   function place(){
     const [x,z]=location(),town=dist(x,z,square)<sites.villageRange;
-    const name=s.cave?sites.vault:dist(x,z,court)<sites.castleRange?sites.castle:town?sites.village:
-      s.near>=0?posts[s.near][2]:districts[region(x,z)];
+    const name=trip.demo?.name()||(s.cave?sites.vault:dist(x,z,court)<sites.castleRange?sites.castle:town?sites.village:
+      s.near>=0?posts[s.near][2]:districts[region(x,z)]);   // DEMO: its places have names
     return {town,name};
   }
   function status(){

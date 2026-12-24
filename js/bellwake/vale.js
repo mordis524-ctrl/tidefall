@@ -347,7 +347,7 @@ export function createVale(env){
     },
     update(dt,t,boss,won){
       vista.update(dt);palace(t,vista.watching()||!!demo?.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
-      quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
+      quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t,!!demo?.watching());
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       demo?.update(t,dt);   // DEMO
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);

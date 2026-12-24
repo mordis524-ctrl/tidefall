@@ -37,6 +37,21 @@ export function hillPaint(H,lights){
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=6;return map;
 }
 
+// Long slabs break in the middle, and the break steps out of line: ledges and cracks. Both sides of an edge break the same way.
+const broken=new Map();
+function middle(a,b,loose){
+  const m=a.clone().add(b).multiplyScalar(.5);if(!loose)return m;
+  const key=Math.round(m.x*40)+','+Math.round(m.y*40)+','+Math.round(m.z*40);let s=broken.get(key);
+  if(!s){const n=Math.round(m.x*40)*7+Math.round(m.z*40),k=Math.round(m.y*40);s=new T.Vector3((roll(n,k,1)-.5)*.95,(roll(n,k,2)-.5)*.5,(roll(n,k,3)-.5)*.95).add(m);broken.set(key,s);}
+  return s;
+}
+function split(a,b,c,[u,v,w],depth=5){
+  const ab=a.distanceToSquared(b),bc=b.distanceToSquared(c),ca=c.distanceToSquared(a),most=Math.max(ab,bc,ca);
+  if(most<3.4||!depth)return [[a,b,c]];
+  if(most===ab){const m=middle(a,b,u||v),k=u||v;return [...split(a,m,c,[u,k,w],depth-1),...split(m,b,c,[k,v,w],depth-1)];}
+  if(most===bc){const m=middle(b,c,v||w),k=v||w;return [...split(a,b,m,[u,v,k],depth-1),...split(a,m,c,[u,k,w],depth-1)];}
+  const m=middle(c,a,w||u),k=w||u;return [...split(a,b,m,[u,v,k],depth-1),...split(m,b,c,[k,v,w],depth-1)];
+}
 export function hillShape(H){
   const {nx,nz,raw}=H,N=nx*nz,at=(i,j)=>j*nx+i,steep=new Float32Array(N);
   const slope=(a,b,c)=>{const n=new T.Vector3().crossVectors(b.clone().sub(a),c.clone().sub(a)).normalize();return n.y;};
@@ -54,14 +69,14 @@ export function hillShape(H){
   // rock corners step out of line: ledges and cracks instead of a smooth curtain
   P.forEach((p,k)=>{if(!steep[k])return;const i=k%nx,j=k/nx|0;p.x+=(roll(i,j,1)-.5)*.75;p.z+=(roll(i,j,2)-.5)*.75;p.y+=(roll(i,j,3)-.5)*.9;});
   const grass={xyz:[],uv:[],idx:[]},id=new Map(),stone={xyz:[],rgb:[]},c=new T.Color(),d=new T.Color();
-  const LAYERS=['#8a6a86','#a5809a','#7a6790','#c59a94','#9b7f9c','#d9b295'].map(x=>new T.Color(x)),MOSS=new T.Color('#7da04a'),SUN=new T.Color('#ffd9a4');
+  const LAYERS=['#8a6a86','#a5809a','#7a6790','#c59a94','#9b7f9c','#d9b295'].map(x=>new T.Color(x)),MOSS=new T.Color('#8c9a63'),SUN=new T.Color('#ffd9a4');
   faces.forEach((f,n)=>{
     if(!rock[n]){for(const k of f){let m=id.get(k);if(m===undefined){m=id.size;id.set(k,m);const p=P[k];grass.xyz.push(p.x,p.y,p.z);grass.uv.push((p.x-X0)/(X1-X0),1-(p.z-Z0)/(Z1-Z0));}grass.idx.push(m);}return;}
-    const [p,q,r]=f.map(k=>P[k]),y=(p.y+q.y+r.y)/3,x=(p.x+q.x+r.x)/3,ny=slope(p,q,r),band=y*.62+drift(x,p.z,6,8)*2.4;
+    for(const [p,q,r] of split(...f.map(k=>P[k]),f.map(k=>steep[k]))){const y=(p.y+q.y+r.y)/3,x=(p.x+q.x+r.x)/3,ny=slope(p,q,r),band=y*.62+drift(x,p.z,6,8)*2.4;
     c.copy(LAYERS[((Math.floor(band)%6)+6)%6]).lerp(LAYERS[((Math.floor(band)+1)%6+6)%6],Math.min(1,Math.max(0,(band%1-.6)/.4)));
-    c.multiplyScalar(.82+.36*roll(f[0],f[1],7));if(ny>.42)c.lerp(MOSS,.55*(ny-.42)/.2);
+    c.multiplyScalar(.8+.36*roll(Math.round(x*9),Math.round(y*9),7));if(ny>.42)c.lerp(MOSS,.55*(ny-.42)/.2);
     c.lerp(SUN,.16*Math.max(0,Math.min(1,(y-8)/18)));
-    for(const v of [p,q,r]){stone.xyz.push(v.x,v.y,v.z);d.copy(c).multiplyScalar(.9+.14*Math.min(1,Math.max(0,(v.y-y)+.5)));stone.rgb.push(d.r,d.g,d.b);}
+    for(const v of [p,q,r]){stone.xyz.push(v.x,v.y,v.z);d.copy(c).multiplyScalar(.9+.14*Math.min(1,Math.max(0,(v.y-y)+.5)));stone.rgb.push(d.r,d.g,d.b);}}
   });
   const a=new T.BufferGeometry();a.setAttribute('position',new T.Float32BufferAttribute(grass.xyz,3));a.setAttribute('uv',new T.Float32BufferAttribute(grass.uv,2));a.setIndex(grass.idx);a.computeVertexNormals();
   const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(stone.xyz,3));b.setAttribute('color',new T.Float32BufferAttribute(stone.rgb,3));b.computeVertexNormals();

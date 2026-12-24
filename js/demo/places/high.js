@@ -14,7 +14,6 @@ const WHITE='#fff3d6',BRASS='#e8a13c';
 const SIGNS=[[43.8,96.6,.28,'LOOKOUT HILL','worth it'],[60.6,129.2,.1,'NEARLY THERE',''],[88.6,117.6,-.12,'THAT WAS A LIE','sorry'],[58.6,105.4,.2,'NEARLY THERE','honest']];
 const BOTTLES=Array.from({length:9},(_,i)=>{const k=way[Math.round(way.length*(.375+i*.0076))];return k;});
 const FLAGS={a:[50.4,120.2],b:[57.2,108.4]};
-const SWING=[101.3,103.6];
 
 export function createHigh(kit,hills){
   const {scene,player,st,enemies,toast}=kit,root=new T.Group(),far=createFarVale(root,hills);
@@ -29,9 +28,9 @@ export function createHigh(kit,hills){
     way.forEach(([x,z,h],i)=>{
       const [a,b]=way[Math.min(i+1,way.length-1)],[c,d]=way[Math.max(i-1,0)],l=Math.hypot(a-c,b-d)||1,ux=(a-c)/l,uz=(b-d)/l;
       if(i)run+=Math.hypot(x-way[i-1][0],z-way[i-1][1]);
-      if(run<1.35||i<8||Math.abs(x-TOP.x)<TOP.rx&&i>way.length-9)return;run=0;
+      if(run<1.95||i<8||Math.abs(x-TOP.x)<TOP.rx&&i>way.length-9)return;run=0;
       const wide=HALF*.86,yaw=Math.atan2(ux,uz);
-      o('box',i%3?p.wood:p.cut,x,h+.03,z,wide*2,.17,.26,0,yaw+(i%5-2)*.02);
+      o('box',i%3?'#a5694c':'#bd835a',x,h+.03,z,wide*2,.17,.26,0,yaw+(i%5-2)*.02);
       for(const s of [-1,1])o('rod',p.bark,x+uz*s*wide,h+.08,z-ux*s*wide,.13,.34,.13);
       // the rope
       const L=[x+uz*(HALF+.5),z-ux*(HALF+.5)],R=[x-uz*(HALF+.5),z+ux*(HALF+.5)],low=highAt(x+uz*4.4,z-ux*4.4)<highAt(x-uz*4.4,z+ux*4.4)?L:R,g=highAt(...low);
@@ -114,9 +113,11 @@ export function createHigh(kit,hills){
   function wave(t){for(const m of cloths)m.count=0;for(let i=0;i<line2.n;i++){const m=cloths[i===7?3:i%3],[a,b,c]=rope((i+.7)/(line2.n+.4));bend.set(.55+.3*Math.sin(t*2.6+i*.9)+.12*Math.sin(t*5.3+i),lineYaw+.12*Math.sin(t*1.7+i),.08*Math.sin(t*3+i*1.7));pose.compose(spot.set(a,b,c),turn.setFromEuler(bend),one);m.setMatrixAt(m.count++,pose);}for(const m of cloths)m.instanceMatrix.needsUpdate=true;}
 
   // ---- 3: a swing over the edge ----
-  const swing=new T.Mesh(carve((o,line)=>{for(const s of [-1,1])line(p.cut,[s*.5,0,0],[s*.5,-2.35,0],.035);o('box',p.wood,0,-2.38,0,1.3,.1,.42);o('bud',p.rose,.5,-2.2,0,.09);}),finish);
-  swing.position.set(SWING[0]-.3,y(97.5,105)+3.55,SWING[1]);swing.castShadow=true;root.add(swing);
-  solid((o,line)=>{const g=y(97.5,105);line(p.bark,[98.4,g-.4,106.3],[101.6,g+3.8,103.9],.3);line(p.bark,[101.6,g+3.8,103.9],[103.6,g+4.4,102.6],.2);line(p.bark,[100.2,g+2.2,105],[100,g+4.4,105.4],.18);line(p.bark,[99,g+3.7,103.5],[103,g+3.7,103.4],.12);});
+  const LIMB=[100.6,y(97.5,105)+3.7,107.4];
+  const swing=new T.Mesh(carve((o,line)=>{for(const s of [-1,1])line(p.cut,[0,0,s*.55],[0,-3.1,s*.55],.04);o('box',p.wood,0,-3.12,0,.5,.12,1.5);o('bud',p.rose,0,-2.9,.55,.1);o('bud',p.sun,0,-2.7,.55,.08);}),finish);
+  swing.position.set(...LIMB);swing.castShadow=true;root.add(swing);
+  solid((o,line)=>{const g=y(97.5,105);line(p.bark,[99,g-.8,102.4],[100.3,g+1.4,103],.36);line(p.bark,[100.3,g+1.4,103],[101.4,g+3.6,103.4],.28);line(p.bark,[100.9,g+2.7,103.2],[100.7,g+3.9,105.2],.17);line(p.bark,[100.7,g+3.9,105.2],[100.6,LIMB[1]+.05,108.3],.13);
+    for(let i=0;i<5;i++){const a=i*1.3+2;line(p.bark,[99.2,g-.3,102.4],[99.2+Math.sin(a)*1.2,g-.55,102.4+Math.cos(a)*1.1],.14);}});
 
   // ---- what grows here ----
   const honey=regions.honey,pink=regions.orchard,R=stream(4711),kinds=[[cushion(honey),petals],[cushion(pink),petals],[flowers(honey),null],[flowers(pink),null],[meadow(honey),petals],[crag,finish]].map(([geo,mat])=>({geo,mat:mat||paintFor(geo),list:[]}));
@@ -136,19 +137,21 @@ export function createHigh(kit,hills){
     const list=TREES.filter(q=>q[3]===n);
     for(const geo of orchard(pal,n?125:7)){const m=new T.InstancedMesh(geo,geo.userData.petals?petals:finish,list.length);list.forEach(([x,z,s],i)=>m.setMatrixAt(i,pose.makeRotationY(i*2.1).scale(spot.set(s,s,s)).setPosition(x,y(x,z)-.12,z)));m.computeBoundingSphere();m.castShadow=!geo.userData.petals;root.add(m);}
   }
-  {const [wood,bloom]=orchard(pink,125);void wood;const m=new T.Mesh(bloom,petals);m.position.set(102.4,y(97.5,105)+.9,103.6);m.scale.setScalar(.62);m.rotation.z=-.2;root.add(m);}
+  {const [wood,bloom]=orchard(pink,125);void wood;const m=new T.Mesh(bloom,petals);m.position.set(101.8,y(97.5,105)+.3,102.8);m.scale.setScalar(.86);m.rotation.z=-.16;root.add(m);}
   // glow
   const halo=(x,h,z,s,c=p.glow,a=.75)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};
   const beacon=halo(TOP.x+8.3,TOP.h+3.25,TOP.z-2.3,4.6);for(const [x,z] of gate)halo(x,3.5,z,2.6);
   root.traverse(o=>{o.userData.painted=true;});
 
   // ---- playing ----
+  // while you look, the numbers step aside. Any step brings them back
+  const quiet=document.createElement('style');quiet.textContent='#top,#bottom,#tfMini,#learn{transition:opacity .5s}body.lookingOut :is(#top,#bottom,#tfMini,#learn,#edgeMarks){opacity:0!important}';document.head.append(quiet);
   let blend=0,still=0,seen=false,told=false,air=0,px=0,pz=0,moving=false;const said=new Set();
   function update(t,dt){
     const {x,z}=player.position,near=hills.awake,h=hills.lift.heroY;
-    root.visible=near;if(!near){blend=still=0;far.show(0);return;}
+    root.visible=near;if(!near){if(blend)document.body.classList.remove('lookingOut');blend=still=0;far.show(0);return;}
     wave(t);beacon.scale.setScalar(4.5+.3*Math.sin(t*5.1)+.2*Math.sin(t*8.3));
-    swing.rotation.x=.42*Math.sin(t*1.15);if(Math.hypot(x-97,z-104)<6&&Math.sin(t*1.15)>.985)placeSfx('creak');
+    swing.rotation.z=.36*Math.sin(t*1.15);if(Math.hypot(x-97,z-106)<6&&Math.sin(t*1.15)>.985)placeSfx('creak');
     bottles.forEach((m,i)=>{const u=m.userData,d=Math.hypot(x-m.position.x,z-m.position.z);u.t+=dt;if(d<3&&!u.near){u.near=true;u.t=0;placeSfx('bottle',i);}else if(d>3.6)u.near=false;const k=Math.exp(-u.t*1.1);m.rotation.z=.6*k*Math.sin(u.t*7)+.04*Math.sin(t*1.3+i);m.rotation.x=.3*k*Math.cos(u.t*6)+.04*Math.cos(t*1.1+i*2);});
     SIGNS.forEach(([a,b,,big,small],i)=>{if(!said.has(i)&&Math.hypot(x-a,z-b)<4.2){said.add(i);toast('The sign says: '+big[0]+big.slice(1).toLowerCase()+(small?', '+small:'')+'.');}});
     air-=dt;if(h>9&&air<0){air=4.5+Math.random()*4;placeSfx('gust');}
@@ -160,12 +163,14 @@ export function createHigh(kit,hills){
     still=busy?0:still+dt;
     if(still>.4&&!seen){seen=true;placeSfx('vista');}if(!at)seen=false;
     blend=T.MathUtils.clamp(blend+(still>.4?dt/2.6:-dt/.8),0,1);
+    document.body.classList.toggle('lookingOut',still>.4&&blend>.12);
     far.show(h>17?1:0,blend);far.update(t,dt);
   }
   return {
     update,watching:()=>blend>0,
     frame:cam=>far.frame(cam,blend,player.position),restore:cam=>far.restore(cam),
-    reset(){blend=still=0;},
+    reset(){blend=still=0;document.body.classList.remove('lookingOut');},
+    name:()=>hills.lift.heroY>.8?'Lookout Hill':'',
     pins:()=>kit.has('high')?[{at:[TOP.x,TOP.z],name:'Lookout Hill',icon:'gem'}]:[]
   };
 }

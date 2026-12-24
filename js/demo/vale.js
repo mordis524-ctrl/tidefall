@@ -16,6 +16,7 @@ export function createDemoVale(env,trip,land){
     frame(cam){for(const p of parts)p.frame?.(cam);},restore(cam){for(const p of [...parts].reverse())p.restore?.(cam);},
     zoom(z){return parts.reduce((k,p)=>p.zoom?.(k)??k,z);},
     cull(cam,on){for(const p of parts)p.cull?.(cam,on);},watching:()=>parts.some(p=>p.watching?.()),
+    name(){return parts.map(p=>p.name?.()).find(Boolean);},   // where the hero is, when it is a place of the demo
     pins(){return parts.flatMap(p=>p.pins?.()||[]);}
   };
 }
