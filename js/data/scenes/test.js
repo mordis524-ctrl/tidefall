@@ -20,9 +20,15 @@ export const SCENES=[{id:'test.lamp',beats:[
 ]},
 // Every small move, one after the other, seen from the front: ?play&zone=redmoon&scene=moves
 {id:'test.moves',beats:[
-  {fade:1,seconds:.01},{who:'linnet',put:[x-1.6,z+2.2],face:'hero'},{who:'hero',put:[x+1.2,z+3.4],face:'linnet'},
-  {shot:{on:'linnet',with:'hero',size:'two',side:-1},cut:true},{fade:0,seconds:.5},{who:'linnet',look:'hero'},{who:'hero',look:'linnet'},
+  {fade:1,seconds:.01},{who:'linnet',put:[x-1.1,z+.7],face:.6},{who:'hero',put:[x-2.7,z+2.5],face:'linnet'},
+  {shot:{on:'linnet',size:'mid',back:1.45,angle:.75},cut:true},{fade:0,seconds:.5},{who:'linnet',look:'hero'},{who:'hero',look:'linnet'},
   {say:'linnet',text:'This is just a test. I’m going to move my hands around a little, and you tell me if it looks weird.'},
   ...['nod','shake','up','down','away','flinch','shrug','offer','wave','tired'].map(m=>({who:'linnet',do:m,hold:true})),
   {who:'linnet',do:'reach',at:'hero',hold:true},{who:'hero',do:'nod',hold:true},{who:'hero',do:'offer',hold:true}
+]},
+// A talk in the middle of a boss fight: he stands still while they talk, and goes on afterwards. From the console, near The Hitch:
+//   tfLand.story.duels.fight({body:'hitch'}); tfLand.story.playScene((await import('./js/data/scenes/test.js')).SCENES[2])
+{id:'test.fight',fight:0,beats:[
+  {shot:{on:'boss',size:'wide',back:2.2,low:.6},seconds:1.2},{wait:.8},{shot:{on:'hero',size:'mid'},cut:true},{who:'hero',look:[0,3,-41]},
+  {say:'hero',text:'Give me a second.'},{who:'hero',do:'tired',hold:true},{say:'hero',text:'Okay. Go.'}
 ]}];

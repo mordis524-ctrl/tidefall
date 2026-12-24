@@ -2,6 +2,7 @@
 // The faces have no mouths that move (no bones, no face shapes in the models), so the whole body has to do the talking.
 //   const g=createGestures()
 //   g.do(body, 'reach', {at:()=>Vector3|null, hold})    a move (MOVES below); hold:true = stays until the next one or g.drop(body)
+//                                                       a hand that is holding something (a pole, a sword) stays still and the other one moves
 //   g.look(body, ()=>Vector3|null)                      the head follows something; null = straight ahead again
 //   g.talk(body, on)                                    the little nods and hand moves of somebody who is speaking
 //   g.update(dt)                                        after the clips have moved the bodies
@@ -14,7 +15,7 @@ const wave=(t,n)=>Math.sin(t*Math.PI*2*n)*hump(t);
 export const MOVES={
   nod:{sec:.95,head:t=>[0,wave(t,2)*11+hump(t)*5,0]},
   shake:{sec:1.15,head:t=>[wave(t,2)*21,hump(t)*4,0]},
-  down:{sec:2.6,head:t=>[0,26*hold(t),0],back:t=>7*hold(t)},                     // looks at the ground
+  down:{sec:2.6,head:t=>[0,15*hold(t),0],back:t=>4*hold(t)},                     // looks at the ground
   up:{sec:2.6,head:t=>[0,-24*hold(t),0],back:t=>-4*hold(t)},                     // looks at the sky
   away:{sec:2.6,head:t=>[-46*hold(t),9*hold(t),0]},                              // can't look at you
   flinch:{sec:.8,head:t=>[14*snap(t),9*snap(t),6*snap(t)],back:t=>-13*snap(t),right:t=>[[.28,-.1,.3],snap(t)],left:t=>[[-.28,-.1,.3],snap(t)]},
@@ -23,13 +24,15 @@ export const MOVES={
   offer:{sec:2.2,back:t=>4*hold(t),right:t=>[[.05,-.42,.62],hold(t)],left:t=>[[-.05,-.42,.62],hold(t)]},   // holds something out with both hands
   shrug:{sec:1.1,head:t=>[0,-3*hump(t),9*hump(t)],right:t=>[[.42,-.62,.24],hump(t)],left:t=>[[-.42,-.62,.24],hump(t)]},
   wave:{sec:1.7,right:t=>[[.3+Math.sin(t*24)*.13,.5,.12],hold(t)]},
-  tired:{sec:3,head:t=>[0,30*hold(t),5*hold(t)],back:t=>15*hold(t)}
+  tired:{sec:3,head:t=>[0,17*hold(t),5*hold(t)],back:t=>12*hold(t)}
 };
 function hold(t){return Math.min(1,Math.max(0,t)/.22,Math.max(0,1-t)/.26)**1.2;}
 function snap(t){return t<.12?t/.12:Math.max(0,1-(t-.12)/.88)**1.7;}
 const NAMES={head:['Head','head'],neck:['Neck','neck'],chest:['Spine2','Spine02','chest'],rArm:['RightArm','armR','upperarmr'],rFore:['RightForeArm','foreR','lowerarmr'],rHand:['RightHand','handR'],lArm:['LeftArm','armL','upperarml'],lFore:['LeftForeArm','foreL','lowerarml'],lHand:['LeftHand','handL']};
 function bonesOf(body){const u=body.userData;if(u.sceneBones?.head?.parent)return u.sceneBones;const o={};for(const [k,l] of Object.entries(NAMES))for(const n of l)o[k]??=body.getObjectByName('mixamorig'+n)||body.getObjectByName('mixamorig:'+n)||body.getObjectByName(n);return u.sceneBones=o;}
 
+// Is there something in this hand? Things hang on the hand bone and are not bones themselves.
+const full=h=>{let f=false;for(const c of h?.children||[])c.traverseVisible(o=>{if(o.isMesh&&!o.isSkinnedMesh)f=true;});return f;};
 export function createGestures(){
   const all=new Map();
   const of=body=>{let s=all.get(body);if(!s)all.set(body,s={move:null,t:0,look:null,turn:0,tip:0,on:false,talk:0,beat:Math.random()*9,mine:new Map()});return s;};
@@ -49,8 +52,8 @@ export function createGestures(){
     lo.getWorldPosition(b);ha.getWorldPosition(c);turn(lo,q.setFromUnitVectors(V().copy(c).sub(b).normalize(),V().copy(hand).sub(b).normalize()).slerp(ONE,1-k));kept(s,lo);
   }
   const g={
-    do(body,name,o={}){const m=MOVES[name];if(!m||!body)return 0;const s=of(body);Object.assign(s,{move:m,t:0,at:o.at||null,stay:!!o.hold,sec:o.seconds||m.sec});return s.sec;},
-    drop(body){const s=all.get(body);if(s)s.stay=false;},look(body,at){of(body).look=at;},talk(body,on){if(body)of(body).on=on;},
+    do(body,name,o={}){const m=MOVES[name];if(!m||!body)return 0;const s=of(body);Object.assign(s,{move:m,t:0,at:o.at||null,other:full(bonesOf(body).rHand),stay:!!o.hold,sec:o.seconds||m.sec});return s.sec;},
+    drop(body){const s=all.get(body);if(s)s.stay=false;},look(body,at){of(body).look=at;},talk(body,on){if(body){const s=of(body);s.on=on;if(on)s.busy=full(bonesOf(body).rHand);}},
     update(dt){for(const [body,s] of all){
       if(!body.parent){all.delete(body);continue;}const B=bonesOf(body);if(!B.head)continue;
       let t=0,m=s.move;if(m){s.t+=dt/s.sec;if(s.stay&&s.t>.5)s.t=.5;t=s.t;if(t>=1)m=s.move=null;}
@@ -63,9 +66,9 @@ export function createGestures(){
       lean(s,B.chest,ax,(m?.back?.(t)||0)+k*Math.sin(n*1.3)*1.1);
       for(const [bone,part] of [[B.neck,.4],[B.head,B.neck?.6:1]])if(bone&&Math.abs(yaw)+Math.abs(tip)+Math.abs(tilt)>.05){fresh(s,bone);turn(bone,q.setFromAxisAngle(UP,yaw*part*Math.PI/180));turn(bone,q.setFromAxisAngle(ax,tip*part*Math.PI/180));turn(bone,q.setFromAxisAngle(fwd,tilt*part*Math.PI/180));kept(s,bone);}
       for(const [side,key] of [['r','right'],['l','left']]){
-        const want=m?.[key]?.(t),B1=B[side+'Arm'];if(!B1)continue;B1.getWorldPosition(a);const sh=V().copy(a);
+        let want=m?.[key]?.(t);if(m&&s.other){want=side==='r'?null:m.right?.(t);if(want?.[0])want=[[-want[0][0],want[0][1],want[0][2]],want[1]];}const B1=B[side+'Arm'];if(!B1)continue;B1.getWorldPosition(a);const sh=V().copy(a);
         if(want){const [o,kk]=want,to=o?V().copy(sh).addScaledVector(right,o[0]*size).addScaledVector(UP,o[1]*size).addScaledVector(fwd,o[2]*size):s.at?.();if(to)arm(s,B,side,to,kk,right,fwd);}
-        else if(k>.02&&side==='r'){const lift=Math.max(0,Math.sin(n*.9))**2*k;arm(s,B,'r',V().copy(sh).addScaledVector(right,(.2+Math.sin(n*2.1)*.07)*size).addScaledVector(UP,(-.36+Math.sin(n*3.3)*.05)*size).addScaledVector(fwd,.36*size),lift*.8,right,fwd);}
+        else if(k>.02&&side===(s.busy?'l':'r')){const lift=Math.max(0,Math.sin(n*.9))**2*k;arm(s,B,side,V().copy(sh).addScaledVector(right,(.2+Math.sin(n*2.1)*.07)*size*(side==='r'?1:-1)).addScaledVector(UP,(-.36+Math.sin(n*3.3)*.05)*size).addScaledVector(fwd,.36*size),lift*.8,right,fwd);}
       }
     }},
     clear(){for(const s of all.values())for(const [bone,m] of s.mine)if(bone.quaternion.equals(m.to))bone.quaternion.copy(m.from);all.clear();},

@@ -13,7 +13,7 @@ import { BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim,
   updAim } from './index.js';
 
 // One frame of every enemy: fade in and out, who it goes for, its brain, crowding, walls, facing, attack pose, health bar.
-export function updateEnemies(dt){const pp=player.position;
+export function updateEnemies(dt){dt*=st.pace??1;const pp=player.position;
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
     if(comeAndGo(e,i,dt))continue;
     if(e.staged||e.dying)continue;   // BOSS SCENES: js/boss/entrance.js moves him

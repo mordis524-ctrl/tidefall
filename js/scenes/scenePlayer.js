@@ -24,7 +24,9 @@ export function createScenePlayer(S){
   // ---- people ----
   const body=id=>id==='hero'?S.hero:S.folk.get(id)?.root||null;
   const tall=id=>id==='hero'?1:S.folk.get(id)?.person.look?.scale||1;
-  const find=id=>{const b=body(id);if(!b)return {x:S.hero.position.x,z:S.hero.position.z,y:S.ground(S.hero.position.x,S.hero.position.z),eyes:EYES,yaw:0};
+  const find=id=>{if(Array.isArray(id)){const [x,h,z]=id.length>2?id:[id[0],1,id[1]];return {x,z,y:S.ground(x,z),eyes:h,yaw:0};}   // a place, not a person
+    if(id==='boss'){const o=S.boss?.();if(o)return {...o,y:S.ground(o.x,o.z)};}   // whoever he is fighting
+    const b=body(id);if(!b)return {x:S.hero.position.x,z:S.hero.position.z,y:S.ground(S.hero.position.x,S.hero.position.z),eyes:EYES,yaw:0};
     return {x:b.position.x,z:b.position.z,y:S.ground(b.position.x,b.position.z),eyes:EYES*tall(id)*(S.folk.get(id)?.force?.67:1),yaw:b.rotation.y};};
   const spot=(to,me)=>{if(Array.isArray(to))return to;const t=body(to).position,m=body(me).position,dx=m.x-t.x,dz=m.z-t.z,l=Math.hypot(dx,dz)||1;return [t.x+dx/l*1.35,t.z+dz/l*1.35];};
   const keep=id=>{if(id!=='hero'&&!was.has(id)){const b=body(id);if(b)was.set(id,{visible:b.visible});}};
@@ -75,7 +77,7 @@ export function createScenePlayer(S){
     who.textContent=p.name||'';who.style.color=p.color||'#ffd98a';line.textContent=text;words.classList.add('in');
     const mumble=()=>{voice=speak(text,p.voice??'anyone',hooks);},least=text.length/READ+.6;let t=0;
     const file=recorded.find(S.land,scene.id,n);if(!file)mumble();else file.then(f=>{if(mine!==turns||!run)return;f?voice=recorded.play(f,text,hooks):mumble();});
-    return {tick(dt){t+=dt;if(ended)left-=dt;},done:()=>left<=0&&t>=least,cut(){left=0;t=1e9;quiet();}};
+    return {tick(dt){t+=dt;if(ended)left-=dt;if(left<=0&&t>=least&&mine===turns)words.classList.remove('in');},done:()=>left<=0&&t>=least,cut(){left=0;t=1e9;quiet();}};
   }
   let speaking=null;
   const stage={

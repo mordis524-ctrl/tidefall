@@ -133,7 +133,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   // ---- SCENES (js/scenes/) ----
   let act=null,asked=params.get('scene');
-  function acting(){return act??=createScenePlayer({folk,hero:player,talk:quests.talk,land:land.id,talkLook:told.look,sfx:env.sfx,look:(shot,opt)=>views.look(shot,opt),
+  function acting(){return act??=createScenePlayer({boss(){const e=enemies.filter(e=>!e.dead&&(e.def?.boss||e.def?.bar||e.story)).sort((a,b)=>a.g.position.distanceTo(player.position)-b.g.position.distanceTo(player.position))[0];return e?{x:e.g.position.x,z:e.g.position.z,eyes:e.def.eyes||4,yaw:e.g.rotation.y}:null;},folk,hero:player,talk:quests.talk,land:land.id,talkLook:told.look,sfx:env.sfx,look:(shot,opt)=>views.look(shot,opt),
     ground:(x,z)=>H.groundAt(x,z),clear:(a,b)=>clear([a[0],a[1]-views.lift.base,a[2]],[b[0],b[1]-views.lift.base,b[2]]),way:(a,b)=>ways.find(a,b,views.lift?.hero.under),
     name:id=>id==='hero'?{name:hero.name,color:'#8fd0ff',voice:hero.voice??'anyone'}:told.people.find(p=>p.id===id)||{name:id},words:t=>words(t,hero),world:what=>env.game.G.vale?.moon?.[what]?.(),
     pick:([id,a])=>{(storyState(hero).picks??={})[id]=a;env.save();},
@@ -151,9 +151,9 @@ export function createStory(env,land,H,views,told,rooms=null){
   return {
     knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!act?.playing||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},set guests(g){const a=guests;guests=!a||!g?g:{greet:(p,x)=>a.greet?.(p,x)||g.greet?.(p,x)||null,away:p=>!!(a.away?.(p)||g.away?.(p)),seat:()=>a.seat?.()||g.seat?.()||0,hear(e){a.hear?.(e);g.hear?.(e);},pose:()=>a.pose?.()||g.pose?.()||null};/* the Tower and the Big Ring, side by side */},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,inRoom,
-    playScene,get scene(){return act;},
+    playScene,get scene(){return act;},get duels(){return duels;},
     reset(){if(!G.hero)return;act?.stop();duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(act?dt*act.fight:dt);follow(dt);bump();crowd(dt);},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();st.pace=act?Math.max(.001,act.fight):1;/* a scene plays: the fight behind it stands still (js/game/enemyUpdate.js too) */duels.update(dt*st.pace);follow(dt);bump();crowd(dt);},
     // the camera while people talk (land.js puts it back after the picture)
     lens(cam){if(film||act?.playing||!quests||G.hero!==hero)return;quests.camera(cam);const f=quests.focus;if(f&&!views.far)seen.value.set(f.x,f.y-1.2,f.z);},
     // after the camera has its place, every drawn frame

@@ -4,6 +4,7 @@
 //   {on:'linnet', with:'hero', size:'two'}      both of them, from the side
 //   {from:[x,y,z], to:[x,y,z]}                  a fixed place, true heights
 //   angle: the side of the world the camera stands on, in radians (0 = south of them), for a place where only one side works
+//   Careful: the check for walls knows houses, but not towers, stairs or trees. Look at every shot once; if it is wrong, give it an angle.
 //   side: 1 or -1, low: lower than the eyes (big and strong) as a number of meters, back: how much farther away (1 = as usual)
 // framing(shot, find, clear) -> {from, to}      find(id) -> {x, z, y (the ground), eyes (how high), yaw}      clear(from, to) -> nothing in between
 const FAR = { close: 1.9, mid: 2.7, wide: 8.5, over: 2.1, two: 4.2 };
