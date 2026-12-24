@@ -31,7 +31,7 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
     sh.vertexShader = 'varying vec3 hmN,hmV;\n' + sh.vertexShader.replace('#include <project_vertex>', nearer(NEARER + .03) + '\nhmN=normalize(normalMatrix*objectNormal);hmV=normalize(-mvPosition.xyz);');
     // MeshBasicMaterial has the normal only when it needs it: ask for it
     sh.vertexShader = sh.vertexShader.replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)/, '#if 1');
-    sh.fragmentShader = 'varying vec3 hmN,hmV;uniform vec3 hmVeil;uniform float hmCover;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float hmE=pow(1.-abs(dot(normalize(hmN),normalize(hmV))),2.6);outgoingLight=hmVeil;diffuseColor.a=hmCover*(.02+.34*hmE);\n#include <opaque_fragment>').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);'); };
+    sh.fragmentShader = 'varying vec3 hmN,hmV;uniform vec3 hmVeil;uniform float hmCover;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float hmE=pow(1.-abs(dot(normalize(hmN),normalize(hmV))),2.6);outgoingLight=hmVeil;diffuseColor.a=hmCover*(.02+.22*hmE);\n#include <opaque_fragment>').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);'); };
   veil.customProgramCacheKey = () => 'heroMarkVeil';
   // 2. the two lines: only where his body is not, whatever stands there
   const line = (color, wide, a, marks) => {

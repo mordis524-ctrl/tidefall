@@ -37,7 +37,7 @@ import {ground} from './ground.js';
 import {span,near,corridor,lamps} from './brush.js';
 import {drift} from '../kit/groundStrokes.js';
 import {GROVES,PETALS,SHADE} from '../data/valeGround.js';
-import {finish,flowers,crag,torch,belfry,carve} from './carve.js';
+import {finish,paintFor,isFinish,flowers,crag,torch,belfry,carve} from './carve.js';
 
 import {orchard,petals,meadow,cushion} from './bloom.js';
 
@@ -146,11 +146,11 @@ function tile(i,j,clearings,bitmap){
     }
   }
   for(const [geo,list] of batches){
-    const batch=new T.InstancedMesh(geo,geo===shadow?shade:geo.userData.petals?petals:finish,list.length);
+    const batch=new T.InstancedMesh(geo,geo===shadow?shade:geo.userData.petals?petals:paintFor(geo),list.length);
     list.forEach((m,k)=>batch.setMatrixAt(k,m));
     batch.computeBoundingSphere();batch.frustumCulled=false;
     batch.userData={bounds:batch.boundingSphere,list,tree:crowns.has(geo)};
-    batch.receiveShadow=batch.material===finish;
+    batch.receiveShadow=isFinish(batch.material);
     group.add(batch);
   }
   return {group,duck,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){

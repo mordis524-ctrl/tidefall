@@ -6,6 +6,7 @@
 //   moving parts     -> their own copies (one per node), moved by the model's own clip only while the hero is near
 // Looks of the surfaces: js/land/dressPaint.js.
 import * as THREE from 'three';
+import { NEW } from '../data/newLooks.js';
 import { loadModel } from '../kit/stairwater.js';
 import { PIECES } from '../data/land/redmoonMade.js';
 import { MAKE, makePiece } from './made.js';
@@ -123,7 +124,7 @@ export function createDress({ land, H, root, renderer, small = false }) {
         const row = (slot, col) => { if (col) { c.set(col); const h = c.getHex(); pal.set([h >> 16 & 255, h >> 8 & 255, h & 255, 255], (i * ROW + slot) * 4); } }, P = PIECES[e.p.id]?.palettes || {}, C = e.p.c || {};
         for (const [name, slot] of Object.entries(SLOTS)) row(slot, P[name] ? P[name][C[name]] ?? Object.values(P[name])[0] : e.k.base[slot]);
         const ramp = P.flower?.[C.flower]; pal[(i * ROW + 5) * 4 + 3] = ramp ? 255 : 0; if (ramp) ramp.forEach((h, n) => row(5 + n, h));
-        pal[i * ROW * 4 + 3] = e.p.soft ? SOFT[e.p.soft] : e.p.base ? 200 : 255;                     // dot 0: 128 = belongs to a bridge that can turn to gauze, 200 = something you walk on
+        pal[i * ROW * 4 + 3] = e.p.soft ? SOFT[e.p.soft] : e.p.base || (NEW.heroMark && r < 1.6) ? 200 : 255;                     // dot 0: 128 = belongs to a bridge that can turn to gauze, 200 = something you walk on, or something small: those never open up for the hero
       });
       palTex.needsUpdate = true; B.sortObjects = false; B.perObjectFrustumCulled = false; B.frustumCulled = false; B.castShadow = B.receiveShadow = true; B.userData.painted = true; B.name = 'dress:' + kind;
       if (kind === 'leaf') B.receiveShadow = false; if (mat.userData.depth) B.customDepthMaterial = mat.userData.depth;

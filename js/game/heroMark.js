@@ -7,6 +7,7 @@ import { NEW } from '../data/newLooks.js';
 import { createHeroMark } from '../fx/heroMark.js';
 import { crowd as dimAt, heroLift } from '../graphics/actors.js';
 import { graphics } from '../graphics/preferences.js';
+import { overHero } from '../fx/giantFx.js';
 import { MODELS } from '../models.js';
 import { modelOf } from '../enemyPool.js';
 import { camera, scene } from '../core.js';
@@ -31,12 +32,13 @@ function behindSomething(p) {
 function look(at, S, dt) {
   let n = 0, cover = 0; const C = M.crowd;
   for (const e of enemies) {
-    if (e.dead || e.dying || e.calm || e.spawn < .5 || e.away || !e.g.visible) continue; const x = e.g.position.x - at.x, z = e.g.position.z - at.z, size = e.def.size || 1;
+    if (e.dead || e.dying || e.calm || e.spawn < .5 || e.away || e.giantPart || !e.g.visible) continue; const x = e.g.position.x - at.x, z = e.g.position.z - at.z, size = Math.max(.5, e.def.size || 1);
     if (Math.abs(x) > 9 || Math.abs(z) > 9) continue; const wide = .42 * size;
     n += Math.max(0, Math.min(1, C.near + wide - Math.hypot(x, z))) * Math.min(2, .5 + size * .5);
     if (z > .1 && z < heightOf(e) * M.cover.front + .35) cover = Math.max(cover, Math.min(1, (M.cover.side + wide - Math.abs(x)) / .3));
   }
   const go = 1 - Math.exp(-dt * M.ease), prop = cover < 1 && behindSomething(at) ? 1 : 0;
+  if (S === me) { if (overHero.v) cover = 1; overHero.v = 0; }   // a world boss says it himself: he is wide, and he moves in his own way
   S.pile += (soft((n - C.from) / (C.full - C.from)) - S.pile) * go; S.cover += (Math.max(cover, prop, S.pile > .3 ? 1 : 0) - S.cover) * go;
   S.k += (Math.max(S.pile, soft(cover) * .9) - S.k) * go;
 }
@@ -52,7 +54,7 @@ function quietBars(dt, off) {
   const p = player.position, k = off ? 0 : Math.max(me.pile, me.cover > .5 ? me.k * .6 : 0), busy = k > .12; list.length = 0;
   if (busy) whereIsHe(p);
   for (const e of enemies) {
-    if (e.dead || e.def.boss || e.valeThink) continue; const tag = e.elite?.tag || e.rare?.tag;
+    if (e.dead || e.def.boss || e.valeThink || !e.fg) continue; const tag = e.elite?.tag || e.rare?.tag;
     if (tag) { let o = 1; if (busy) { w.set(e.g.position.x, 0, e.g.position.z); headOf(w.x, e.g.position.y + tag.position.y, w.z); if (over(v.x, v.y, .16, .05)) o = .3; } const m = tag.material; if (m.opacity !== o) m.opacity += (o - m.opacity) * Math.min(1, dt * 8); if (Math.abs(m.opacity - o) < .02) m.opacity = o; continue; }
     if (e.hp < (e.barHp ?? e.hp) - .5) e.barHit = G.t; e.barHp = e.hp; e.barGoal = 1;
     if (!busy) continue; const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (d > M.bars.near) continue;
