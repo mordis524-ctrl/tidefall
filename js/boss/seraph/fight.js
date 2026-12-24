@@ -37,7 +37,7 @@ export function createSeraph(env, spec, e, mdl, info, b, night) {
       t += G.dt; if (!went && t >= lead) { went = true; clips.play(name, { rate: q, fade: .10 }); }
       C.blows.forEach((B, i) => {
         const T1 = at[i]; let o = live[i];
-        if (!o && t >= T1 - Math.max(.5, B.wind / (i || name === 'sweep' ? q : 1)) - .001) {
+        if (!o && t >= T1 - Math.max(.5, B.wind / (name === 'sweep' ? q : 1)) - .001) {
           const f = G.toHero(), far = G.far(), go = Math.min(B.step, Math.max(0, far - (B.circle ? .2 : 3.1))), x0 = G.pos.x, z0 = G.pos.z; o = live[i] = { f, go, wind: T1 - t };
           let x = x0 + Math.sin(f) * go, z = z0 + Math.cos(f) * go; if (!env.canStand(x, z)) { x = x0; z = z0; } Object.assign(o, { x, z }); const lx = B.circle ? x + Math.sin(f) * 1.4 : x, lz = B.circle ? z + Math.cos(f) * 1.4 : z; Object.assign(o, { lx, lz });
           G.warn(B.circle ? { shape: 'circle', x: lx, z: lz, r: B.r, wind: o.wind, share: B.share, push: 2, sound: 'none' } : { shape: 'cone', x, z, r: B.r, half: B.half, face: f, wind: o.wind, share: B.share, push: 1.2, sound: 'none' }); }
@@ -50,9 +50,9 @@ export function createSeraph(env, spec, e, mdl, info, b, night) {
   }
 
   // ---- Q: the dive
-  function* dive(last = true, from = .12) {
-    const D = S.dive, q = by(S.rate), hit = info.clips.slam.hit; let t = 0; const T1 = (hit - from) / q, lead = 0; const o = { x: hero.x, z: hero.z }; clips.play('slam', { rate: q, from, fade: .14 }); snd('diveUp'); b.hit = 0; Object.assign(want, { wings: 1.6, blades: 2.6, eyes: 2.4 });
-    G.warn({ shape: 'circle', x: o.x, z: o.z, r: D.r, wind: T1, share: D.share, push: 3.2, sound: 'giantWarn', move: () => [o.x, o.z] }); let sx = null, sz = 0, fell = false;
+  function* dive(last = true, nth = 0) {
+    const D = S.dive, from = nth ? .42 : .12, hit = info.clips.slam.hit, T1 = by(D.wind[nth]), q = (hit - from) / T1; let t = 0; const o = { x: hero.x, z: hero.z }; clips.play('slam', { rate: q, from, fade: .14 }); snd('diveUp'); b.hit = 0; Object.assign(want, { wings: 1.6, blades: 2.6, eyes: 2.4 });
+    G.warn({ shape: 'circle', x: o.x, z: o.z, r: D.r[nth], wind: T1, share: D.share, push: 3.2, sound: 'giantWarn', move: () => [o.x, o.z] }); let sx = null, sz = 0, fell = false;
     while (t < T1) { t += G.dt; const left = T1 - t; if (left > D.lock) { o.x = mix(o.x, hero.x, clamp(G.dt * 9)); o.z = mix(o.z, hero.z, clamp(G.dt * 9)); }
       G.turn(Math.atan2(o.x - G.pos.x, o.z - G.pos.z), S.turn); alt = 2.4 * ease(clamp(t / (.55 * T1))) * (1 - ease(clamp(1 - left / .20)));
       if (left < .24) { if (sx === null) { sx = G.pos.x; sz = G.pos.z; const d = Math.hypot(o.x - sx, o.z - sz), f = d > .3 ? Math.atan2(o.x - sx, o.z - sz) : G.face; o.tx = o.x - Math.sin(f) * 1.2; o.tz = o.z - Math.cos(f) * 1.2; G.face = f; if (!env.canStand(o.tx, o.tz)) { o.tx = o.x; o.tz = o.z; } } if (!fell) { fell = true; snd('diveFall'); } const k = clamp(1 - left / .24); G.pos.x = mix(sx, o.tx, k * k); G.pos.z = mix(sz, o.tz, k * k); swing('R', .1); swing('L', .1); } yield; }
@@ -63,7 +63,7 @@ export function createSeraph(env, spec, e, mdl, info, b, night) {
   // her swords are in the floor: the opening
   function* stuck(s, say) { clips.play('kneel', { fade: .28 }); Object.assign(want, { wings: .55, blades: .5, eyes: .8, light: 1 }); G.toast(say); G.open(s, S.dive.mul); let tug = 0; yield* G.wait(s, () => { const k = Math.floor(clips.time / 1.5); if (k !== tug && clips.time % 1.5 > .25) { tug = k; snd('tug'); const [x, z] = G.at(0, 1.15); chips(x, z, 4, { speed: 2, up: 4, size: .18 }); G.shake(.06); } });
     e.exposed = 0; usual(); clips.play('free', { fade: .10 }); yield* G.wait(info.clips.free.hit); snd('tearFree'); G.shake(.25); { const [x, z] = G.at(0, 1.15); chips(x, z, 12, { speed: 4, up: 7 }); dust(x, z, 8); glint(x, .4, z, 14); } yield* G.wait(.45); }
-  const dives = function* () { const n = by(S.dive.times); for (let i = 0; i < n; i++) yield* dive(i === n - 1, i ? .42 : .12); };
+  const dives = function* () { const n = by(S.dive.times); for (let i = 0; i < n; i++) yield* dive(i === n - 1, Math.min(i, 1)); };
 
   // ---- W: feather rain, and back again
   function* rain() {
@@ -77,7 +77,7 @@ export function createSeraph(env, spec, e, mdl, info, b, night) {
     // the rip: a line from every feather to her
     const tight = by(R.tight), late = G.phase > 2 ? R.halves : 0; const lines = dirs.map((a, i) => ({ a, i, late: i % 2 ? late : 0, long: Math.max(0, ...spots.filter(s => s.i === i).map(s => s.r)) })).filter(l => l.long); clips.play('rip', { rate: info.clips.rip.hit / tight, fade: .16 }); snd('pullTight'); want.blades = 2.6; want.wings = 1.8;
     for (const l of lines) fe.way(x0 + Math.sin(l.a) * .9, z0 + Math.cos(l.a) * .9, l.a, l.long - .5, R.width, tight + l.late); for (const [s, f] of fallen) fe.pull(f, x0, z0, tight + (s.i % 2 ? late : 0));
-    const pulled = half => { snd('featherFly'); G.shake(.35); const dx = hero.x - x0, dz = hero.z - z0; for (const l of lines) if (l.late === half) { const along = dx * Math.sin(l.a) + dz * Math.cos(l.a), side = Math.abs(dx * Math.cos(l.a) - dz * Math.sin(l.a)); if (along > .8 && along < l.long + .5 && side < R.width / 2 + .22) return G.hurt(R.rip, null); } return false; };
+    const pulled = half => { snd('featherFly'); G.shake(.35); const dx = hero.x - x0, dz = hero.z - z0; for (const l of lines) if (l.late === half) { const along = dx * Math.sin(l.a) + dz * Math.cos(l.a), side = Math.abs(dx * Math.cos(l.a) - dz * Math.sin(l.a)); if (along > .8 && along < l.long + .5 && side < R.width / 2 + .16) return G.hurt(R.rip, null); } return false; };
     let got = false; yield* G.wait(tight); got = pulled(0); let t = 0; while (t < .16) { t += G.dt; if (!got) got = pulled(0); yield; } if (late) { yield* G.wait(late - .16); if (!got) got = pulled(late); t = 0; while (t < .16) { t += G.dt; if (!got) got = pulled(late); yield; } }
     b.hit = .8; fe.burst(x0, 2.6, z0, 14, 6, 4); air.add(x0, z0, 4, .6, .3, '#ff9ac0', .7); yield* G.wait(.35); usual();
     yield* spent(by(R.winded));
@@ -93,7 +93,7 @@ export function createSeraph(env, spec, e, mdl, info, b, night) {
     const strikeNow = () => { snd('shadowFalls'); G.shake(.95); freeze = .06; sh.hit = 1; sh.warn = 0; if (sh.safe(hero.x, hero.z) < 0) G.hurt(R.share, null); let n = 0; for (let i = 0; i < 400 && n < 64; i++) { const x = hero.x + (Math.random() - .5) * 27, z = hero.z - 2 + (Math.random() - .5) * 21; if (sh.safe(x, z) < -.55) { fe.plunge(x, z, 2.6 + Math.random() * 1.6, Math.random() * .07); if (n % 4 === 0) { glint(x, .2, z, 3); } n++; } } };
     let sg = near; for (let i = 0; i < by(R.beats); i++) { if (i) { if (Math.random() < .35) sg = -sg; snd('slide'); sh.slide(sg * mix(...R.turn, Math.random()), R.slide); } const w = i ? by(R.wind) + R.slide : R.first - 1.0; yield* G.wait(w, k => { sh.warn = k; }); strikeNow(); yield* G.wait(.30); }
     // the shadow draws together into one spot, and she comes down on it
-    const o = { x: hero.x, z: hero.z }, T1 = R.fall / q ** .5; sh.want = 0; sh.speed = 1.5; want.light = .8; snd('slide'); G.warn({ shape: 'circle', x: o.x, z: o.z, r: S.dive.r, wind: T1, share: S.dive.share, push: 3.2, move: () => [o.x, o.z] }); t = 0; let down = false; Object.assign(want, { blades: 2.6, wings: 1.6, eyes: 2.4 });
+    const o = { x: hero.x, z: hero.z }, T1 = R.fall / q ** .5; sh.want = 0; sh.speed = 1.5; want.light = .8; snd('slide'); G.warn({ shape: 'circle', x: o.x, z: o.z, r: S.dive.r[0], wind: T1, share: S.dive.share, push: 3.2, move: () => [o.x, o.z] }); t = 0; let down = false; Object.assign(want, { blades: 2.6, wings: 1.6, eyes: 2.4 });
     while (t < T1) { t += G.dt; const left = T1 - t; if (left > S.dive.lock) { o.x = mix(o.x, hero.x, clamp(G.dt * 9)); o.z = mix(o.z, hero.z, clamp(G.dt * 9)); } pass.at(o.x, o.z - .5, clamp(t * 2) * (left > .1 ? .8 : 0), .3 + .3 * Math.sin(t * 5), 0); pass.m.scale.setScalar(mix(.75, .24, ease(clamp(t / T1))));
       if (left < .36) { if (!down) { down = true; away = false; fe.crown.on = G.phase > 1; b.root.visible = b.cape.mesh.visible = true; b.cape.cloth.fresh = true; snd('diveFall'); G.face = Math.atan2(hero.x - o.x, hero.z - o.z) || 0; if (Math.hypot(hero.x - o.x, hero.z - o.z) < 1) G.face = 0; clips.play('slam', { from: info.clips.slam.hit - .36, fade: .01 }); G.pos.x = o.x - Math.sin(G.face) * 1.2; G.pos.z = o.z - Math.cos(G.face) * 1.2; if (!env.canStand(G.pos.x, G.pos.z)) { G.pos.x = o.x; G.pos.z = o.z; } } alt = 26 * Math.pow(clamp(left / .36), 1.3); swing('R', .08); swing('L', .08); } yield; }
     pass.at(0, 0, 0); alt = 0; land(o.x, o.z, 1.25, G.face); usual(); yield* G.wait(.45); yield* stuck(by(R.hang), W.stuck);

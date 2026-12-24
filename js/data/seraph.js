@@ -11,8 +11,8 @@ export const SERAPH = {
   cut2: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }], rest: .35 },
   cut3: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }, { share: .22, wind: .84, r: 3.5, circle: true, step: 5.5 }], rest: .75 },
   sweep: { blows: [{ share: .24, wind: 1.18, r: 6.4, half: 1.9, step: 1.6 }], rest: .45 },
-  dive: { share: .30, r: 4.0, lock: .82, stuck: [3.0, 2.7, 2.4], mul: 1.5, times: [1, 2, 2] },        // lock: this long before she lands the mark stops following you
-  rain: { share: .12, r: .95, lines: [7, 9, 11], each: 2, first: .95, every: .055, near: 4.4, far: 13, wait: .55, rip: .20, tight: [1.05, .95, .90], width: 1.05, halves: .5, winded: [2.6, 2.3, 2.1] },   // halves: in the last phase every second line goes first, the others this much later
+  dive: { share: .30, r: [4.0, 3.3], wind: [[1.25, 1.2, 1.12], [1.05, 1.0, 1.0]], lock: .92, stuck: [3.0, 2.7, 2.4], mul: 1.5, times: [1, 2, 2] },        // lock: this long before she lands the mark stops following you. r, wind: the first dive, the second one right after it. A hero walks 6.5 m a second: every mark leaves a quarter second to react and the time to WALK out
+  rain: { share: .12, r: .95, lines: [7, 9, 11], each: 2, first: .95, every: .055, near: 4.4, far: 13, wait: .55, rip: .20, tight: [1.2, 1.1, 1.05], width: .95, halves: .5, winded: [2.6, 2.3, 2.1] },   // halves: in the last phase every second line goes first, the others this much later
   shadow: { share: .30, gaps: 5, wide: 1.45, bend: .045, body: 2.3, first: 2.3, beats: [3, 3, 4], wind: [1.35, 1.25, 1.15], slide: .5, turn: [.50, .62], fall: 1.35, hang: [4.2, 3.8, 3.4], every: 48 },   // wide: half the width of a gap
   cycles: [   // what she does, one row after another. The last word of a row ends in a real opening
     [['cut2', 'sweep', 'dive'], ['sweep', 'cut2', 'rain'], ['cut2', 'cut2', 'dive']],
