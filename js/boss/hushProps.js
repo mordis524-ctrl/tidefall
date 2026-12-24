@@ -87,6 +87,7 @@ function paintMirror() {
   const crack = (x, y, a, L, w, d) => { const pts = [[x, y]]; let X = x, Y = y; for (let i = 0; i < 9; i++) { a += (r() - .5) * .7; X += Math.cos(a) * L / 9; Y += Math.sin(a) * L / 9; pts.push([X, Y]); if (d && r() < .4) crack(X, Y, a + (r() < .5 ? -1 : 1) * (.5 + r() * .5), L * .35, w * .5, d - 1); } for (const [col, o, k] of [['#3c69b2', 3, 1.4], ['#060b32', 0, 1]]) { g.strokeStyle = col; for (let i = 1; i < pts.length; i++) { g.lineWidth = Math.max(1, w * k * (1 - i / 10)); g.beginPath(); g.moveTo(pts[i - 1][0] + o, pts[i - 1][1] + o); g.lineTo(pts[i][0] + o, pts[i][1] + o); g.stroke(); } } };
   for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + r() * .4; crack(Math.cos(a) * 150, Math.sin(a) * 150, a, 380 + r() * 220, 10, 2); }
   g.restore(); strokes(900);   // again over the edge, so nothing looks cut out
+  { const [tone, k] = LOOK.ice.frost; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = k; g.fillStyle = tone; g.fillRect(0, 0, S, S); }   // frosted and gray, so a black-blue huntress, the hero and the rose warnings stand out
   mirrorMap = new THREE.CanvasTexture(c); mirrorMap.colorSpace = THREE.SRGBColorSpace; mirrorMap.anisotropy = 8; return mirrorMap;
 }
 

@@ -59,7 +59,7 @@ export const HUSH_KIT = {
 };
 
 export const HUSH_LOOK = {
-  ice: { light: '#7ea2d2', mid: '#4a72b8', deep: '#28448e', dark: '#16245c', ink: '#141338' },
+  ice: { light: '#7ea2d2', mid: '#4a72b8', deep: '#28448e', dark: '#16245c', ink: '#141338', frost: ['#8d9db4', .58] },
   black: { root: '#0b0828', mid: '#1c2a86', tip: '#62d4ff', spine: '#c8f6ff' },
   light: { core: [.62, .94, 1.08], glow: [.10, .52, 1.05], vein: [.12, .72, 1.05], rim: [.16, .62, 1.10] },
 };
