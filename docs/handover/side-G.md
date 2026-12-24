@@ -24,6 +24,6 @@ Space = play or stop, arrows = one step, a click on the picture = play or stop. 
 ## Lines for the lead
 - AGENTS.md, after "Boss scenes: ...": `- Scene viewer (boss test links): js/boss/viewer.js, clock hook G.film in js/game/start.js. Time in steps of 1/120 s with fixed dice, back = the scene runs again silently. A room with its own clock needs keep() in remember(). Check: node /home/claude/work/viewer.mjs <repo> <boss> [first|later|die]. &viewer=0 = off, automatic browsers have it off.`
 - newLooks.js, index.html: nothing. COOP.build: stays.
-- Merging: js/game/start.js (first lines of `frame`, the fx loop is now `tickFx`) and js/boss/entrance.js (`start`, `finish`, `update`) may touch other branches.
+- Merging: main of 74f2f9b (FPS meter, new boss bars) is already merged in and tested. js/game/start.js (first lines of `frame`; the fx loop is now `tickFx`) and js/boss/entrance.js (`start`, `finish`, `update`) may touch other branches.
 
 Honest score: 8.8.
