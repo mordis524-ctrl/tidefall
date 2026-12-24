@@ -7,7 +7,7 @@ const his={pitch:128,sway:.12,pace:5.8,size:1.16,breath:.44,buzz:'soft',bounce:.
 const NIGHT='’Night, you old goat. Scoot over.';
 export const PEOPLE=[
   {id:H,zone:V,name:'Harlan',job:'Whispers',at:AT.harlan,face:.3,color:'#5a6f8f',
-    spots:[{when:{any:[step('both'),step('after')]},at:AT.harlanWindow,face:.6},{when:say,at:AT.harlanPorch,face:.35},{when:keep,at:AT.gate,face:.2}],
+    spots:[{when:step('both'),at:AT.harlanIn,face:1.2},{when:step('after'),at:AT.harlanWindow,face:-.5},{when:say,at:AT.harlanPorch,face:.35},{when:keep,at:AT.gate,face:.2}],
     look:{model:'heroMRobe',hair:'#b8b4ac',dye:{main:'royal',trim:'cream',metal:'slate'},scale:1.02},wear:[['knitCap','#8a4a3a'],['beard','#cfcabf'],['scarf','#d98f4a']],build:[.98,1.06,1],idle:.6,voice:his,
     lines:[
       {id:'demo.harlan.sayAfter',once:true,weight:5,when:{...say,...won},text:'She said “Good night” in MY voice last night. The rest was still June. So we’re about half and half now. That’s how it always was.'},
@@ -18,7 +18,7 @@ export const PEOPLE=[
       {id:'demo.harlan.keep1',once:true,weight:2,when:keep,text:'I put a rug down, for the boots. It’s nice and quiet in there. The good kind. Like when somebody’s reading in the same room.'},
       {id:'demo.harlan.keep2',when:keep,text:'I scoot over every night. She watches me do it. I think she approves.'},
       {id:'demo.harlan.a',text:'Not so loud. She’s got ears like a cat. Don’t tell her I said cat.'}]},
-  {id:B,zone:V,name:'Pickle',job:'A magpie',at:AT.pickle,face:.2,body:'magpie',still:true,head:1.35,reach:2.6,color:'#33405f',voice:june,
+  {id:B,zone:V,name:'Pickle',job:'A magpie',at:AT.pickle,face:-.25,spots:[{when:say,at:AT.pickleOut,face:-.2}],body:'magpie',still:true,head:1.35,reach:2.6,color:'#33405f',voice:june,
     lines:[
       {id:'demo.pickle.sayAfter',once:true,weight:5,when:{...say,...won},voice:his,text:'Boots, Pickle!'},
       {id:'demo.pickle.a',text:'Boots, Harlan!'},{id:'demo.pickle.b',text:'Did you eat?'},{id:'demo.pickle.c',text:'Who left this open?'},{id:'demo.pickle.d',text:'That’s my GOOD spoon.'}]}

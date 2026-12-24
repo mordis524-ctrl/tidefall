@@ -3,6 +3,7 @@
 import {CAVE_GROUND} from './cave.js';
 import {HIGH_GROUND} from './high.js';
 import {FINDS} from './finds.js';
+import {CLEAR} from './stories/spots.js';   // the three short stories
 export const clearings=[...FINDS.flatMap(f=>[f.at,...(f.clear||[])]),...(CAVE_GROUND.clear||[]),...(HIGH_GROUND.clear||[]),
-  [-5,83],[19,79],[86,52]];                                       // the thread: the first camp, the Knocker, the Bosun's party
+  [-5,83],[19,79],[86,52],...CLEAR];                                       // the thread: the first camp, the Knocker, the Bosun's party
 export const more=(x,z)=>CAVE_GROUND.inside(x,z)||HIGH_GROUND.inside(x,z);

@@ -6,10 +6,10 @@ export const AT={
   rozTown:[11.4,.35],rozTownBench:[12.75,.7],gert:[14.3,1.05],
   // She Won a Grandfather
   merry:[-25.2,38],merryTable:[-24.8,39.1],otis:[-22.9,38.7],nedAtTable:[-26.9,39.3],
-  ned:[-79.3,47.2],porch:[-80.6,46.2],otisHome:[-81.6,47.1],
+  ned:[-75.6,48.3],porch:[-74,45.9],otisHome:[-73.4,47.75],
   merryTown:[-4.1,4.4],merryTownTable:[-3.7,5.45],otisTown:[-6.2,5.35],
   // Indoor Voice
-  harlan:[-1.2,39.4],cabin:[12,35.4],door:[11.6,39.3],pickle:[13.35,38.15],harlanWindow:[9.4,39.2],harlanPorch:[9.6,38.6],gate:[4.2,39.8]
+  harlan:[-1.2,39.4],cabin:[12,35.2],door:[11.5,39.1],pickle:[13.45,37.5],pickleOut:[10.75,38.35],harlanIn:[9.7,38.9],harlanWindow:[14.9,39],harlanPorch:[9.2,38.75],gate:[3.6,39.9]
 };
 // No tree and no bush may stand here (js/data/demo/places.js hands them to the Vale).
-export const CLEAR=[AT.roz,[11,72],AT.mile,AT.merry,[-24,41],AT.otis,[-28,40],AT.ned,AT.porch,[-83,48],[-79,50],AT.harlan,AT.cabin,AT.door,[8.5,36],[15.5,36],[15,40],[8,40.5],AT.gate,[1.5,40]];
+export const CLEAR=[AT.roz,[11,72],AT.mile,AT.merry,[-24,41],AT.otis,[-28,40],AT.ned,AT.porch,[-71,46],[-78,49],[-73,50],[-74,43],AT.harlan,AT.cabin,AT.door,[8.5,36],[15.5,36],[15,40],[8,40.5],AT.gate,[1.5,40]];
