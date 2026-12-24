@@ -75,7 +75,8 @@ export function patrolBrain(env,e,spec,time){
   function leave(){state='home';seen=0;calm();env.toast(spec.name+' loses interest');}
   let stars=0;
   function strike(move,x,z){
-    const more=move.count?{from:[[-6,10.4,-3.6],[6.4,10.4,-2.6],[-3.2,10.8,-4.4],[4.4,10.6,-4]][stars++%4]}:null;   // GIANTS: from another side each time
+    // GIANTS: a star comes from the side the boss is not on, several of them from a new spot each time
+    const side=x>=e.g.position.x?1:-1,n=stars++%3,more=move.look==='moonStar'?{from:[side*[7.4,5.2,8.4][n],[9.4,9.8,9][n],[-1.6,-2.6,.4][n]]}:null;
     return warn.add(move,x,z,m=>{
       if(e.dead)return;
       const h=hero();if(!m.mark)env.sfx('reveal1');env.shake(m.mark?move.shake:.3);e.swing=.38;

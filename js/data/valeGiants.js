@@ -18,7 +18,7 @@ export const giants=[
       {name:'Burrow',shape:'circle',at:'hero',r:3.5,wind:1.15,hit:1.2,dive:true,
         look:'brassBreakout',after:1.9,shake:.72,hum:.11,sound:['digDown','digOut']},
       {name:'Aftershock',shape:'ring',at:'self',inner:3.4,r:9,wind:1.35,hit:1,
-        look:'brassPlates',after:1.4,shake:.78,hum:.07,sound:['','platesUp']},
+        look:'brassPlates',after:1.75,shake:.78,hum:.07,sound:['','platesUp']},
       {name:'Groundbreak',shape:'circle',at:'self',r:5.4,wind:1.1,hit:1.1,reach:6,
         look:'brassSpikes',after:1.75,shake:.62,hum:.05,sound:['','spikesUp']}]}},
   {id:'mistralune',name:'Mistralune',look:'mistralune',base:'frostColossus',color:'#cc98ff',at:[41,45],
