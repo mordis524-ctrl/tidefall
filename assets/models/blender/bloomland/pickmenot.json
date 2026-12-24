@@ -1,0 +1,92 @@
+{
+ "unit": 3.5,
+ "clips": {
+  "asleep": {
+   "seconds": 6.0,
+   "loop": true,
+   "note": "a black flower on a bare hill. It only stands there"
+  },
+  "wake": {
+   "seconds": 5.0,
+   "loop": false,
+   "hit": 3.47,
+   "note": "opens, bends down, sets its tips on the ground one after another, and tears its root out (3.47 s)"
+  },
+  "idle": {
+   "seconds": 3.6,
+   "loop": true,
+   "note": "waits, drumming its fingers"
+  },
+  "walk": {
+   "seconds": 1.6,
+   "loop": true,
+   "note": "walks on five fingers, one at a time, and drags its root. Covers 2 m a second"
+  },
+  "drum": {
+   "seconds": 2.87,
+   "loop": false,
+   "hit": 1.1,
+   "note": "three fingers up, then down one after another: 1.1, 1.47, 1.83 s"
+  },
+  "drum2": {
+   "seconds": 2.87,
+   "loop": false,
+   "hit": 1.1,
+   "note": "the same from the other side"
+  },
+  "grab": {
+   "seconds": 3.73,
+   "loop": false,
+   "hit": 1.6,
+   "note": "rises over you with every petal spread, and shuts them at 1.6 s"
+  },
+  "whip": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.2,
+   "note": "spins once round, the root stretched out behind it, from 1.0 to 1.7 s"
+  },
+  "sting": {
+   "seconds": 3.33,
+   "loop": false,
+   "hit": 1.23,
+   "note": "the root comes over the top like a scorpion and drives its thorn into the ground (1.23 s)"
+  },
+  "cough": {
+   "seconds": 2.6,
+   "loop": false,
+   "hit": 1.1,
+   "note": "lifts a finger out of the way and coughs (1.1 s)"
+  },
+  "shriek": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 0.8,
+   "note": "rears up on two fingers and shows the light"
+  },
+  "bloom": {
+   "seconds": 3.8,
+   "loop": false,
+   "hit": 3.07,
+   "note": "plants its root, stands up, shuts, and blooms wide open (3.07 s)"
+  },
+  "bloomed": {
+   "seconds": 3.0,
+   "loop": true,
+   "note": "wide open: the weak spot"
+  },
+  "fold": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.33,
+   "note": "comes down again and pulls the root out"
+  },
+  "death": {
+   "seconds": 5.0,
+   "loop": false,
+   "hit": 2.47,
+   "note": "its fingers give way one by one, it goes down (2.47 s) and curls up like a dead spider"
+  }
+ },
+ "rest": 2.6549
+}
