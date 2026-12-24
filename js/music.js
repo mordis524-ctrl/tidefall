@@ -5,7 +5,7 @@ import { DUCK } from './data/sounds.js';
 import { trackFor } from './data/music.js';
 
 const KEY_VOL = 'tf_music', KEY_ON = 'tf_music_on';
-let musicVol = .7, musicOn = true;
+let musicVol = .7, musicOn = true, held = false;   // held = THE HUSH: no music while she says so
 try {
   const v = parseFloat(localStorage.getItem(KEY_VOL)); if (!isNaN(v)) musicVol = Math.max(0, Math.min(1, v));
   if (localStorage.getItem(KEY_ON) === '0') musicOn = false;
@@ -15,7 +15,7 @@ let want = null, gain = null, dip = null, src = null, current = null, loading = 
 const buffers = new Map();
 
 function target() {
-  if (document.hidden || !musicOn || getVolume() <= 0) return 0;
+  if (document.hidden || held || !musicOn || getVolume() <= 0) return 0;
   return musicVol;
 }
 function apply(fast) {
@@ -51,6 +51,8 @@ async function begin() {
 }
 
 export function startMusic(zone) { want = trackFor(zone); if (musicOn) load(want).catch(() => {}); begin(); }
+// A fight without music: the track runs on unheard and swells up again when it is let go.
+export function holdMusic(on) { if (held === !!on) return; held = !!on; apply(false); }
 // Fade out quickly (used right before travelling to another zone).
 export function fadeMusic() {
   const ctx = audioContext(); if (!ctx || !gain) return;

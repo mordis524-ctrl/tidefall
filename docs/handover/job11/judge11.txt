@@ -1,0 +1,129 @@
+until tfScene.active
+until tfScene.scenes.time>.7
+shot h01
+until tfScene.scenes.time>2.02
+shot h02
+until tfScene.scenes.time>2.44
+shot h03
+until tfScene.scenes.time>4.35
+shot h04
+until tfScene.scenes.time>5.9
+shot h05
+until !tfScene.active
+ai off
+god
+run 20
+at 0 4 0 -2
+run 60
+shot h06
+hud off
+cam 2.4 4.4 6.4 0 3.5 0
+shot h07
+cam -2.6 5 -6.6 0 3.4 0
+shot h08
+cam off
+at 1.6 2.2 0 -2
+run 20
+fire melee
+act .45
+shot h09
+until tfBossTest.brain.boss.act?.kind==='melee3'
+act .6
+shot h10
+until tfBossTest.brain.hazards().drops.length===0
+run 3
+shot h11
+run 60
+at -1 4 1 -2.5
+run 10
+fire Q
+act 1.4
+js (()=>{tfBossTest.player.position.x-=3.4;})()
+run 4
+shot h12
+run 9
+shot h13
+run 60
+at 0 4 0 -2
+run 10
+fire W
+until tfBossTest.brain.boss.act?.stage==='walk'&&tfBossTest.brain.boss.act.t>1.6
+shot h14
+until tfBossTest.brain.boss.act?.stage==='strike'
+act 1.2
+js (()=>{const b=tfBossTest.brain.boss.g.position,p=tfBossTest.player.position;p.x=b.x+5.4;p.z=b.z+4.6;})()
+run 2
+shot h15
+act 1.42
+run 3
+shot h16
+run 90
+at 0 4 0 -2
+phase 2
+run 100
+at 0 4 0 -2
+run 20
+hud on
+shot h17
+hud off
+fire E
+act 2.0
+js (()=>{tfBossTest.player.position.x+=2.6;tfBossTest.player.position.z+=1.4;})()
+run 5
+shot h18
+run 22
+shot h19
+run 150
+at 0 4 0 -2
+fire kick
+run 62
+shot h20
+js tfBossTest.brain.test.kick()
+run 22
+shot h21
+run 130
+at 0 5 0 -2
+fire R
+act 1.35
+shot h22
+act 2.8
+js (()=>{tfBossTest.player.position.x-=4.2;tfBossTest.player.position.z+=2.6;})()
+run 2
+shot h23
+act 3.02
+run 3
+shot h24
+act 5.85
+shot h25
+until tfBossTest.brain.boss.act===null
+run 24
+shot h26
+run 90
+phase 3
+run 100
+at 0 4 0 -2
+run 30
+shot h27
+cam 2.4 4.4 6.4 0 3.7 0
+shot h28
+cam off
+at -2 4 1 -2
+fire Q
+act 1.4
+js (()=>{tfBossTest.player.position.x-=3.4;})()
+until tfBossTest.brain.boss.act===null||tfBossTest.brain.hazards().ice.length>0
+run 6
+shot h29
+calls 40
+run 90
+at 0 4 0 -2
+js tfScene.show('die')
+until tfScene.active
+until tfScene.scenes.time>1.1
+shot h30
+until tfScene.scenes.time>1.95
+shot h31
+until tfScene.scenes.time>4.3
+shot h32
+until tfScene.scenes.time>5.95
+shot h33

@@ -36,6 +36,7 @@ export const ACTS = {
   vesperlock:  { act: 'vesperlock', seconds: 5.7, from: 3.1, name: 3.95, die: 7.4 },
   captain:     { act: 'captain', seconds: 5.75, from: 3.05, again: 2.6, name: 2.72, die: 5.2, pace: [[0, .5], [.9, 1], [1.04, .4], [1.5, .5], [1.98, .34], [2.18, 1]] },   // the sea goes, one hand, he climbs and stands up there; then he drops like a stone
   iceTroll:    { act: 'iceGiant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5, pace: [[0, .5], [1.62, .33], [1.94, 1], [2.55, .5], [2.95, 1]] },   // three slow thuds, then nothing for a moment
+  hush:        { act: 'hush', seconds: 7.5, from: 3.8, again: 2.6, name: 4.7, die: 6.4, pace: [[0, .5], [.9, .75], [2.1, 1], [3.74, .58], [4.5, 1]] },   // a long quiet with her back to you, something charges, one swing at full speed; then she turns around slowly
   tollkeeper:  { act: 'tollkeeper', seconds: 6.4, from: 2.75, again: 2.8, name: 3.3, die: 6, pace: [[0, .72], [1.0, .68], [2.4, .8], [2.95, 1]] },   // was close to right (the owner): only a little slower
   emberTyrant: { act: 'forgeTyrant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5.2, forge: [0, -14.6], pace: [[0, .72], [1.76, .38], [2.66, .6], [3.02, 1]] },   // he stops hammering, and turns around slowly. forge = where the fire behind him is, in the zone
   unfinished:  { act: 'unfinished', seconds: 7.4, from: 3.75, again: 2.7, name: 4.45, die: 6.8, pace: [[0, .72], [1.94, .5], [2.72, .66], [3.2, .72], [4.1, 1]] },   // an empty suit of armor, for a long moment. Then a fire catches in it, and it reaches for its sword
@@ -54,6 +55,7 @@ export const NAME_LOOK = {
   captain: { style: 'brass', size: 1, ink: '#04161c', back: '#04222a', shade: ['f4', '98'], fat: 2.4, metal: ['#fff3c0', '#e0a83e', '#8a4f16'], edge: '#ffe9a6', dark: '#4a2408', water: ['#9cffe2', '#1fb99c', '#056058'], foam: '#eafff6', small: '#fff0c4' },
   lighthouseCrab: { style: 'beacon', size: .92, ink: '#120a26', back: '#241238', shade: ['f4', '9c'], fat: 1.6, wall: ['#fff3e2', '#f2dccb', '#b89ab0'], teal: ['#6fe0d6', '#2aa3ac', '#175c78'], brick: '#c5533c', edge: '#ffffff', dark: '#4a2c52', lit: '#ffd98a', heart: '#fff6dc', hot: '#ff9a3c', small: '#ffdca8' },
   tollkeeper: { style: 'bell', size: .92, ink: '#03131c', back: '#03202c', shade: ['f6', 'a0'], fat: 1.6, metal: ['#f4e3a8', '#b88a46', '#4d5a4c'], patina: ['#8fe0cc', '#3a9a8a', '#1b4e55'], edge: '#fff0bd', dark: '#182c33', crack: '#7ffff0', water: '#0d5f6b', foam: '#eafff8', small: '#e8dfb4' },
+  hush: { style: 'hush', size: 1.02, ink: '#070616', back: '#0c0f38', shade: ['f4', '9a'], fat: 1.2, ice: ['#7f9cf0', '#2c3a96', '#12123e', '#0b0a26'], frost: '#eefaff', cold: '#9fdcff', crack: '#dffcff', glow: '#58d2ff', small: '#d9efff' },
   iceTroll: { style: 'ice', size: 1, ink: '#0a1748', back: '#1a3a9a', ice: ['#ffffff', '#a9e2ff', '#4a86f0'], facet: '#dff6ff', dark: '#2a4fc0', crack: '#0d2a8a', glow: '#7fe0ff', small: '#dff4ff' },
   emberTyrant: { style: 'iron', size: 1, ink: '#160509', back: '#3a0d10', iron: ['#5a4654', '#2e2029', '#150c12'], hot: ['#fff6cf', '#ffc04a', '#ff5a14'], cool: ['#ffb45a', '#f0661c', '#8e1c0c'], edge: '#ffd98a', small: '#ffcf94' },
 };

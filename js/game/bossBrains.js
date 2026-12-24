@@ -20,6 +20,13 @@ import { CRAB_ROOM } from '../data/lighthouseCrab.js';
 import { tollSkin } from '../fx/tollSkin.js';
 import { tollWounds } from '../boss/tollWounds.js';
 import { TOLL_ROOM } from '../data/tollkeeper.js';
+import { createHush } from '../boss/hush.js';
+import { hushProps } from '../boss/hushProps.js';
+import { hushSkin } from '../fx/hushSkin.js';
+import { hushFrost } from '../fx/hushFrost.js';
+import { HUSH_ROOM } from '../data/hush.js';
+import { quietWorld } from '../audio.js';
+import { holdMusic } from '../music.js';
 import { createUnfinished } from '../boss/unfinished.js';
 import { unfinishedProps } from '../boss/unfinishedProps.js';
 import { unfinishedBlaze } from '../boss/unfinishedBlaze.js';
@@ -93,6 +100,19 @@ export const BRAINS = { iceTroll: createIceGiant({
     hold:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;st.frozen=Math.max(st.frozen||0,sec);G.moving=false;},
     burst:(x,y,z,n)=>{burst(x,y,z,new THREE.Color(1.1,.85,.4),n);burst(x,y,z,new THREE.Color(.45,1.4,1.3),n);},   // bronze and light fly off his bell
     coin:()=>!!G.run?.coin,   // a coin was left in the stone hand on the way here: he bows first
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  }),
+  hush: createHush({
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:hushSkin, glass:hushFrost,
+    looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.hush.colors,lights:{hemi,sun}}),
+    props:hushProps({scene,groundY,circles,burst,sfx,K:BOSS_KITS.hush,room:()=>ZONE.hushRoom||HUSH_ROOM}),
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},   // said once
+    quiet:quietWorld, music:on=>holdMusic(!on),   // no music in her fight until phase 3, and no sound at all in Silence
+    unseen:e=>{if(st.target===e)st.target=null;},
+    rolls:()=>coop.on&&coop.friend&&!coop.friend.dead&&coop.friend.dodge?[coop.friend.at]:[],   // CO-OP: the friend can send a feather back too
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
   emberTyrant: createForgeTyrant({

@@ -69,6 +69,7 @@ export const NEW = {
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
   if (P.get('bossTest') === 'vesperlock') NEW.vesperlock = true;
+  if (P.get('bossTest') === 'hush') NEW.bossDoor = NEW.glassTide = true;   // THE HUSH: her entrance, her death and her health bar
   if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (P.get('bossTest') === 'unfinished') NEW.bossDoor = NEW.glassTide = true;   // THE UNFINISHED: his entrance, his death and his health bar

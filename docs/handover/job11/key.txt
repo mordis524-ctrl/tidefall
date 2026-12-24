@@ -1,0 +1,9 @@
+h01 entrance, her back (close) | h02 entrance, the Ice Giant charges | h03 entrance, the cut | h04 entrance, she turns | h05 entrance with her name
+h06 game camera, phase 1, health bar | h07 body front (close) | h08 body back (close)
+h09 plain blow warning | h10 third blow warning | h11 third blow lands
+h34 Q Clean Cut warning | h12 Q impact | h13 Q just after, open for hits
+h14 W Footsteps, only the prints | h15 W strike warning | h16 W strike impact
+h17 phase 2 with health bar | h18 E Falling Feathers warning | h19 E feathers landing (phase 2) | h20 trick: the shining feather | h21 trick: she is stunned
+h22 R Silence begins | h23 R warning of the first cuts | h24 R impact | h25 R warning of the last cuts | h26 R over, she is open
+h27 phase 3 game camera | h28 phase 3 (close) | h29 phase 3, Q leaves a frozen lane
+h30 to h33 death, four moments
