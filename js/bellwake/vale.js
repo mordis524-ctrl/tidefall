@@ -187,7 +187,7 @@ function terrain({scene,circles,player,enemies},clearings){
     if(!done)return;
     laying=null;const m=Object.assign(value,e);
     renderer.initTexture(m.group.children[0].material.map);
-    live.set(e.id,m);scene.add(m.group);circles.push(...m.colliders);if(low)lay(m);
+    live.set(e.id,m);if(NEW.demo)m.group.userData={tfLand:true,flat:e.id};/* DEMO: it stays flat beside the hill */scene.add(m.group);circles.push(...m.colliders);if(low)lay(m);
   }
   function fallback(){
     worker?.terminate();worker=null;pending.clear();last='';
@@ -312,7 +312,8 @@ export function createVale(env){
     vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
     clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
     pollDoors:doors.poll,
-    cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up
+    cull(camera){demo?.cull(camera,true);land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null);demo?.cull(camera,false);},   // DEMO: the hill
+    covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up
     
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
@@ -345,7 +346,7 @@ export function createVale(env){
       if(review){env.travelTo(...review);review=null;}
     },
     update(dt,t,boss,won){
-      vista.update(dt);palace(t,vista.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
+      vista.update(dt);palace(t,vista.watching()||!!demo?.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
       quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       demo?.update(t,dt);   // DEMO

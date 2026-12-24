@@ -15,6 +15,7 @@ export function createDemoVale(env,trip,land){
     clickAt(p,e){return parts.some(x=>x.clickAt?.(p,e));},
     frame(cam){for(const p of parts)p.frame?.(cam);},restore(cam){for(const p of [...parts].reverse())p.restore?.(cam);},
     zoom(z){return parts.reduce((k,p)=>p.zoom?.(k)??k,z);},
+    cull(cam,on){for(const p of parts)p.cull?.(cam,on);},watching:()=>parts.some(p=>p.watching?.()),
     pins(){return parts.flatMap(p=>p.pins?.()||[]);}
   };
 }

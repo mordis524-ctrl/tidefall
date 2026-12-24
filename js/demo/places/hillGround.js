@@ -1,0 +1,74 @@
+// DEMO: the body of Lookout Hill: painted grass where it is gentle, flat-cut rock where it is steep. One picture, two meshes.
+import * as T from 'three';
+import {painter,roll,drift} from '../../kit/groundStrokes.js';
+import {MEADOWS,TRACK,ROUND,LAMP} from '../../data/valeGround.js';
+import {finish} from '../../bellwake/carve.js';
+import {HIGH_BOX,TOP,HALF,way,onHill} from '../../data/demo/high.js';
+
+const PX=15,[X0,Z0,X1,Z1]=HIGH_BOX;
+const mix=(a,b,k)=>'#'+new T.Color(a).lerp(new T.Color(b),k).getHexString();
+const blend=(p,q,k)=>({base:mix(p.base,q.base,k),deep:mix(p.deep,q.deep,k),mid:mix(p.mid,q.mid,k),light:mix(p.light,q.light,k),tip:mix(p.tip,q.tip,k),bloom:q.bloom});
+export function hillPaint(H,lights){
+  const cv=document.createElement('canvas');cv.width=(X1-X0)*PX;cv.height=(Z1-Z0)*PX;const g=cv.getContext('2d');
+  g.setTransform(PX,0,0,PX,-X0*PX,-Z0*PX);
+  // greener at the foot, golden above, so every turn of the way looks a little different
+  const mixes=Array.from({length:9},(_,i)=>blend(MEADOWS.orchard,MEADOWS.honey,i/8));
+  const pal=(x,z)=>mixes[Math.max(0,Math.min(8,Math.round(H.groundAt(x,z)/29*7+drift(x,z,7,5)*3-1)))];
+  const brush=painter(g,[X0,Z0,X1,Z1]);
+  g.fillStyle=MEADOWS.honey.base;g.fillRect(X0,Z0,X1-X0,Z1-Z0);brush.meadow(pal);
+  // cool shade at the foot of every bank, sun on every edge
+  for(let x=X0+1;x<X1-1;x+=1)for(let z=Z0+1;z<Z1-1;z+=1){
+    const h=H.groundAt(x,z),up=H.groundAt(x,z-2)-h,down=h-H.groundAt(x,z+2);if(!h)continue;
+    const k=up>1.2&&down<1.2?.34:down>1.2&&up<1.2?-.3:0;if(!k)continue;
+    const f=g.createRadialGradient(x,z,0,x,z,1.7),c=k>0?'#2b2560':'#ffe98a';f.addColorStop(0,c+'66');f.addColorStop(1,c+'00');g.globalAlpha=Math.abs(k)*1.6;g.fillStyle=f;g.fillRect(x-1.7,z-1.7,3.4,3.4);
+  }
+  g.globalAlpha=1;
+  brush.path(way.map(p=>[p[0],p[1]]),HALF*2+.2,TRACK,pal);
+  // the top: a round floor with a compass laid into it
+  const e=(k,c,a=1)=>{g.globalAlpha=a;brush.oval(TOP.x,TOP.z,(TOP.rx-.6)*k,(TOP.rz-.2)*k,c);};
+  e(1,ROUND.rim,.55);e(.96,ROUND.floor,.95);
+  for(let i=0;i<420;i++){const a=roll(i,1)*6.283,r=Math.sqrt(roll(i,2))*.93,u=TOP.x+Math.cos(a)*r*(TOP.rx-.8),v=TOP.z+Math.sin(a)*r*(TOP.rz-.4),s=.2+.34*roll(i,3);
+    g.globalAlpha=.35;brush.oval(u+.05,v+.08,s*1.05,s*.72,TRACK.shade,roll(i,4)-.5);g.globalAlpha=.8;brush.oval(u,v,s,s*.66,TRACK.stones[i%4],roll(i,4)-.5);g.globalAlpha=.5;brush.oval(u-.03,v-.05,s*.7,s*.4,TRACK.stoneLight,roll(i,4)-.5);}
+  g.save();g.translate(TOP.x+.5,TOP.z+.2);
+  for(const [r,w,c] of [[3.1,.16,'#fff0c2'],[2.75,.07,'#d9812f'],[1.1,.09,'#fff0c2']]){g.globalAlpha=.9;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,7);g.stroke();}
+  for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);const l=i%2?1.7:2.65;for(const s of [-1,1]){g.globalAlpha=.95;g.fillStyle=s<0?(i%2?'#ffd98c':'#e4553f'):(i%2?'#d99a4c':'#a52f4c');g.beginPath();g.moveTo(0,-l);g.lineTo(.36*s,-.5);g.lineTo(0,0);g.fill();}g.restore();}
+  g.restore();g.globalAlpha=1;
+  brush.lamps(lights,LAMP);
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=6;return map;
+}
+
+export function hillShape(H){
+  const {nx,nz,raw}=H,N=nx*nz,at=(i,j)=>j*nx+i,steep=new Float32Array(N);
+  const slope=(a,b,c)=>{const n=new T.Vector3().crossVectors(b.clone().sub(a),c.clone().sub(a)).normalize();return n.y;};
+  const P=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)P.push(new T.Vector3(X0+i,raw[at(i,j)],Z0+j));
+  const faces=[];
+  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){
+    const a=at(i,j),b=at(i+1,j),c=at(i,j+1),d=at(i+1,j+1);
+    if(![a,b,c,d].some(k=>onHill(P[k].x,P[k].z)||raw[k]>.05))continue;
+    // cut every square along its flatter side: no saw teeth along the edges
+    const f=Math.abs(raw[a]-raw[d])<Math.abs(raw[b]-raw[c])?[[a,c,d],[a,d,b]]:[[a,c,b],[b,c,d]];faces.push(...f);
+  }
+  const rock=faces.map(([a,b,c])=>slope(P[a],P[b],P[c])<.62),touch=Array.from({length:N},()=>[0,0]);
+  faces.forEach((f,n)=>{for(const k of f)touch[k][rock[n]?1:0]++;});
+  for(let k=0;k<N;k++)steep[k]=touch[k][1]&&!touch[k][0]?1:0;
+  // rock corners step out of line: ledges and cracks instead of a smooth curtain
+  P.forEach((p,k)=>{if(!steep[k])return;const i=k%nx,j=k/nx|0;p.x+=(roll(i,j,1)-.5)*.75;p.z+=(roll(i,j,2)-.5)*.75;p.y+=(roll(i,j,3)-.5)*.9;});
+  const grass={xyz:[],uv:[],idx:[]},id=new Map(),stone={xyz:[],rgb:[]},c=new T.Color(),d=new T.Color();
+  const LAYERS=['#8a6a86','#a5809a','#7a6790','#c59a94','#9b7f9c','#d9b295'].map(x=>new T.Color(x)),MOSS=new T.Color('#7da04a'),SUN=new T.Color('#ffd9a4');
+  faces.forEach((f,n)=>{
+    if(!rock[n]){for(const k of f){let m=id.get(k);if(m===undefined){m=id.size;id.set(k,m);const p=P[k];grass.xyz.push(p.x,p.y,p.z);grass.uv.push((p.x-X0)/(X1-X0),1-(p.z-Z0)/(Z1-Z0));}grass.idx.push(m);}return;}
+    const [p,q,r]=f.map(k=>P[k]),y=(p.y+q.y+r.y)/3,x=(p.x+q.x+r.x)/3,ny=slope(p,q,r),band=y*.62+drift(x,p.z,6,8)*2.4;
+    c.copy(LAYERS[((Math.floor(band)%6)+6)%6]).lerp(LAYERS[((Math.floor(band)+1)%6+6)%6],Math.min(1,Math.max(0,(band%1-.6)/.4)));
+    c.multiplyScalar(.82+.36*roll(f[0],f[1],7));if(ny>.42)c.lerp(MOSS,.55*(ny-.42)/.2);
+    c.lerp(SUN,.16*Math.max(0,Math.min(1,(y-8)/18)));
+    for(const v of [p,q,r]){stone.xyz.push(v.x,v.y,v.z);d.copy(c).multiplyScalar(.9+.14*Math.min(1,Math.max(0,(v.y-y)+.5)));stone.rgb.push(d.r,d.g,d.b);}
+  });
+  const a=new T.BufferGeometry();a.setAttribute('position',new T.Float32BufferAttribute(grass.xyz,3));a.setAttribute('uv',new T.Float32BufferAttribute(grass.uv,2));a.setIndex(grass.idx);a.computeVertexNormals();
+  const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(stone.xyz,3));b.setAttribute('color',new T.Float32BufferAttribute(stone.rgb,3));b.computeVertexNormals();
+  return {grass:a,stone:b};
+}
+export function hillBody(H,lights){
+  const {grass,stone}=hillShape(H),root=new T.Group();
+  const top=new T.Mesh(grass,new T.MeshLambertMaterial({map:hillPaint(H,lights)})),side=new T.Mesh(stone,finish);
+  top.receiveShadow=side.receiveShadow=side.castShadow=true;root.add(top,side);return root;
+}
