@@ -16,8 +16,9 @@ This is the open point of docs/side/H.md: "It has to run on a normal laptop" was
 ## Checked
 - Switches off, against `main`: the demo's two spots are identical, dot for dot. The Keep differs in 0.05% (moving things).
 - With all three on: hitches.mjs 0 programs (Bellwake, the Keep's enemies).
-- With switches off: tools/coop/rules.mjs all good, tools/coop/demo.mjs all good (that one before the last merge of main), tools/demo/thread.mjs plays the story up to going into the Keep.
-- Not checked: the whole demo story and co-op with the three switches ON.
+- With switches off: tools/coop/rules.mjs all good, tools/coop/demo.mjs all good (before the last merge of main; after it only with the switches on), tools/demo/thread.mjs plays the story up to going into the Keep.
+- With all three switches on (4:53 am): thread.mjs plays the story up to going into the Keep, tools/coop/demo.mjs all good, tools/coop/rules.mjs all good.
+- Not checked: the Keep's part of the demo for one player with the switches on (co-op does go through it).
 
 ## Weak
 - Nobody has seen it on a real laptop. The numbers for "late" (20 ms) and "how much a step must help" (6%) are careful guesses.
