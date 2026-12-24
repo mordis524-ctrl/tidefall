@@ -4,6 +4,7 @@
 //   3. a ring and a pool of light on the ground, which shows through the feet that stand on it
 // Nothing that covers him is made see-through or changed: he is drawn after it, with the stencil keeping track of where he is.
 //   const mark = createHeroMark({ scene, colors, bit });   mark.update({ body, x, y, z, k, cover }, t)   mark.hide()
+//   far = meters to the camera: from far away his lines get thinner
 // bit = 0 for your hero, 3 for a friend's (each needs three stencil bits of his own). Numbers: js/data/heroMark.js
 import * as T from 'three';
 import { HERO_MARK as M } from '../data/heroMark.js';
@@ -96,11 +97,11 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
   return {
     colors, ground,
     // k = how much of a mark he needs, cover = how much something stands in front of him (both 0 to 1), feet = height of the ground under him
-    update({ body: b, x, y, z, k, cover }, t, dt = 0) {
+    update({ body: b, x, y, z, k, cover, far = 16 }, t, dt = 0) {
       const on = !!b && (k > .02 || cover > .02); ground.visible = on && k > .02;
       if (!on) { if (extra.length) for (const o of extra) o.visible = false; if (own.length && !b) drop(); return; }
       if (b !== body || (wait -= dt) <= 0) { wait = .4; dress(b); }
-      u.hmK.value = k; u.hmCover.value = cover; u.hmW.value = Math.min(1, .35 + k); u.hmT.value = t;
+      u.hmK.value = k; u.hmCover.value = cover; u.hmW.value = Math.min(1, .35 + k) * Math.min(1, Math.max(.6, 18 / far)); u.hmT.value = t;
       for (const o of extra) o.visible = o.userData.heroMark === 'line' ? k > .02 : cover > .02;
       ground.position.set(x, y + .065, z);
     },

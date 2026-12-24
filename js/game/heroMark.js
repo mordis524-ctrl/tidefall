@@ -22,7 +22,7 @@ export const heroMark = { on, get k() { return me.k; }, get pile() { return me.p
 const soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 const tall = new Map();   // how tall each kind of enemy stands (meters)
-function heightOf(e) { const id = modelOf(e.type, e.def); let h = tall.get(id); if (!h) { h = MODELS[id]?.height || 0; if (h) tall.set(id, h); else h = 1.8 * (e.def.size || 1); } return h * (e.elite?.scale || 1); }
+function heightOf(e) { if (e.def.tall) return e.def.tall * (e.elite?.scale || 1); const id = modelOf(e.type, e.def); let h = tall.get(id); if (!h) { h = MODELS[id]?.height || 0; if (h) tall.set(id, h); else h = 1.8 * (e.def.size || 1); } return h * (e.elite?.scale || 1); }
 // Anything solid of the place close in front of him: then his shape may show through it (only where it really covers him)
 function behindSomething(p) {
   for (const c of circles) if (Math.abs(c.x - p.x) < c.r + .7 && c.z > p.z - .1 && c.z - c.r - p.z < 3.4) return true;
@@ -86,13 +86,13 @@ export function placeNumber(q, txt, pos, cls, style) {
 // ---------- once a frame, after the camera ----------
 const feet = p => st.jump ? groundY(p.x, p.z) : p.y - .02;
 export function updateHeroMark(dt) {
-  if (!on) return; const p = player.position, off = !warm && (bossScene.active || stage.on || st.dead || !!G.showcase || !G.hero || G.petBattle);
+  if (!on) return; const p = player.position, off = !warm && (bossScene.active || stage.on || st.dead || !!G.showcase || !G.hero);
   if (off) { me.k = me.pile = me.cover = 0; mine.hide(); } else {
-    look(p, me, dt); mine.update({ body: heroModel.body, x: p.x, y: feet(p), z: p.z, k: warm ? 1 : me.k, cover: warm ? 1 : me.cover }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
+    look(p, me, dt); mine.update({ body: heroModel.body, x: p.x, y: feet(p), z: p.z, k: warm ? 1 : me.k, cover: warm ? 1 : me.cover, far: camera.position.distanceTo(p) }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
   const ring = footAt(player); if (ring && ring.material.isMeshBasicMaterial) ring.material.opacity = .6 * (1 - Math.min(1, me.k * 1.6));
   camera.updateMatrixWorld(); v.set(p.x, p.y + .95, p.z).applyMatrix4(camera.matrixWorldInverse); dimAt.value.set(v.x, v.y, v.z, me.pile); heroLift.value = M.lift * me.k;
   if (coop.on) {   // CO-OP: the friend has the same, in the friend's own color
-    const b = coop.friendBody?.(), f = coop.friend; if (b?.parent && f && !f.dead && !off) { friends ??= createHeroMark({ scene, colors: M.friend, bit: 3, order: 880 }); const at = b.parent.position; look(at, him, dt); friends.update({ body: b, x: at.x, y: groundY(at.x, at.z), z: at.z, k: him.k, cover: him.cover }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
+    const b = coop.friendBody?.(), f = coop.friend; if (b?.parent && f && !f.dead && !off) { friends ??= createHeroMark({ scene, colors: M.friend, bit: 3, order: 880 }); const at = b.parent.position; look(at, him, dt); friends.update({ body: b, x: at.x, y: groundY(at.x, at.z), z: at.z, k: him.k, cover: him.cover, far: camera.position.distanceTo(at) }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
     else friends?.hide();
   }
   quietBars(dt, off);
