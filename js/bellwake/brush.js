@@ -1,7 +1,7 @@
 import {paint as P,regions,region,roads,brook,along,posts,den,grotto,radius,stream,dist} from '../zones/bellwake.js';
 
 import {avenue,court,lacquer as p} from '../data/larkglass.js';
-import {painter} from '../kit/groundStrokes.js';
+import {painter,drift} from '../kit/groundStrokes.js';
 import {MEADOWS,TRACK,LAMP,PX,ROUND,BROOK,PAVING as V} from '../data/valeGround.js';
 const [cx,cz]=court;
 // Keep the court painted on the streamed ground so there is no separate floor pass.
@@ -58,14 +58,19 @@ export const lamps=roads.flatMap(r=>[.2,.42,.62,.8].map((t,i)=>{
 }));
 const line=l=>{const n=Math.max(8,Math.ceil(Math.hypot(l[4]-l[0],l[5]-l[1])*2.6));return Array.from({length:n+1},(_,i)=>along(l,i/n));};
 const ways=trails.map(line),waters=[brook.flatMap((b,i)=>line(b).slice(i?1:0))];
+// CLOSE GROUND: a cushion of moss: many small leaves, dark below and light on top
+function moss(g,oval,R,x,z,wide,n){
+  for(let k=0;k<n;k++){const t=R()*6.28,r=Math.sqrt(R())*wide,q=k/n,s=.035+R()*.045;g.globalAlpha=.95;oval(x+Math.cos(t)*r,z+Math.sin(t)*r*.62,s*1.5,s*.8,q<.35?'#2f6f52':q<.72?V.moss[0]:V.moss[1],R()*3);}
+}
 // LOOKS: a paved round place, always the same one at the same spot, whichever tile paints it
-function plaza(g,oval,a,b){
+function plaza(g,oval,a,b,sharp=false){
   const R=stream(Math.round(a*31+b*17)+9001),arc=(r0,r1,t0,t1)=>{const e=.05;g.beginPath();g.arc(a,b,r1,t0+e/r1,t1-e/r1);g.arc(a,b,r0,t1-e/r0,t0+e/r0,true);g.closePath();};
   g.globalAlpha=.4;oval(a+.1,b+.2,5.05,5,V.rim);g.globalAlpha=1;oval(a,b,4.8,4.8,V.joint);
   for(const [r0,r1,n] of [[3.98,4.78,30],[3.2,3.94,23],[2.42,3.16,17],[1.66,2.38,12]]){
     const off=R()*6.28;
     for(let i=0;i<n;i++){
       const t0=off+(i+R()*.16)*6.2832/n,t1=off+(i+1-R()*.1)*6.2832/n,out=r1+(r0>3.9?R()*.34-.2:R()*.04),gone=r0>3.9&&R()<.13,m=(t0+t1)/2,x=a+Math.cos(m)*(r0+out)/2,z=b+Math.sin(m)*(r0+out)/2;
+      if(gone&&sharp){moss(g,oval,R,x,z,.5,34);continue;}
       if(gone){for(let k=0;k<7;k++){g.globalAlpha=.8;oval(x+(R()-.5)*.6,z+(R()-.5)*.6,.12+R()*.2,.08+R()*.12,V.moss[k%2],R()*3);}continue;}
       g.globalAlpha=1;arc(r0,out,t0,t1);g.fillStyle=V.stones[Math.floor(R()*V.stones.length)];g.fill();
       g.save();g.clip();g.globalAlpha=.55;oval(x-.08,z-.16,(out-r0)*.62,(out-r0)*.3,V.light,R()-.5);g.globalAlpha=.34;oval(x+.1,z+.34,(out-r0)*.8,.14,V.shade,R()*.4-.2);g.globalAlpha=.25;for(let k=0;k<3;k++)oval(x+(R()-.5)*.8,z+(R()-.5)*.6,.05+R()*.12,.03+R()*.04,V.shade,R()*3);g.restore();
@@ -76,9 +81,36 @@ function plaza(g,oval,a,b){
   for(let i=0;i<8;i++){const t=i*Math.PI/4;for(const [q,w,h,c] of [[.92,.34,.56,V.flower[1]],[.98,.2,.42,V.flower[3]]])oval(a+Math.sin(t)*q,b-Math.cos(t)*q,w,h,c,t);}
   oval(a,b,.46,.46,V.flower[2]);oval(a-.07,b-.09,.24,.2,V.flower[3]);
   // moss in the joints and petals the wind has swept to one side
-  for(let i=0;i<70;i++){const t=R()*6.28,r=4.82-R()**2*1.7;g.globalAlpha=.75;oval(a+Math.cos(t)*r,b+Math.sin(t)*r,.08+R()*.24,.05+R()*.1,V.moss[i%2],R()*3);}
+  if(sharp)for(let i=0;i<30;i++){const t=R()*6.28,r=4.85-R()**2*1.5;moss(g,oval,R,a+Math.cos(t)*r,b+Math.sin(t)*r,.12+R()*.24,12);}
+  else for(let i=0;i<70;i++){const t=R()*6.28,r=4.82-R()**2*1.7;g.globalAlpha=.75;oval(a+Math.cos(t)*r,b+Math.sin(t)*r,.08+R()*.24,.05+R()*.1,V.moss[i%2],R()*3);}
   for(let i=0;i<90;i++){const t=.9+(R()+R()-1)*1.5,r=2+R()*2.9;g.globalAlpha=.92;oval(a+Math.cos(t)*r,b+Math.sin(t)*r,.1+R()*.05,.055+R()*.03,V.petals[i%3],R()*3);}
   g.globalAlpha=1;
+}
+// CLOSE GROUND: one paved place as a sharp picture of its own, px dots per meter, `wide` meters across
+export function plazaPicture(px,wide){
+  const cv=document.createElement('canvas');cv.width=cv.height=Math.round(px*wide);const g=cv.getContext('2d');g.setTransform(px,0,0,px,cv.width/2,cv.width/2);
+  plaza(g,(a,b,w,h,col,rot=0)=>{g.fillStyle=col;g.beginPath();g.ellipse(a,b,w,h,rot,0,Math.PI*2);g.fill();},0,0,true);return cv;
+}
+// CLOSE GROUND: distance to the middle of the nearest road and brook, for a small square
+const wander=pts=>pts.map((p,i)=>{const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)],l=Math.hypot(q[0]-o[0],q[1]-o[1])||1,s=(drift(p[0],p[1],2.6,61)-.5)*.5;return [p[0]+(q[1]-o[1])/l*s,p[1]-(q[0]-o[0])/l*s];});
+const roadPoints=ways.flatMap(wander),brookPoints=waters.flat();
+export function roadside(x,z,size){
+  const here=([a,b])=>a>x-6&&a<x+size+6&&b>z-6&&b<z+size+6,far=l=>{const q=l.filter(here);return (u,v)=>{let d=99;for(const [a,b] of q){const e=Math.hypot(a-u,b-v);if(e<d)d=e;}return d;};};
+  return {path:far(roadPoints),wet:far(brookPoints)};
+}
+// CLOSE GROUND: what lies where on one tile, 8 dots per meter: red = road, green = water and its banks, blue = paving. Soft edges about a meter wide
+export function maskTile(x,z){
+  const n=256,k=n/span,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);
+  g.setTransform(k,0,0,k,-x*k,-z*k);g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='lighten';
+  const soft=(lists,w,rgb)=>{for(let i=0;i<9;i++){const v=Math.round(255*(i+1)/9);g.strokeStyle=`rgb(${rgb.map(c=>c*v)})`;g.lineWidth=w+1-i*.25;for(const l of lists){g.beginPath();l.forEach(([a,b],q)=>q?g.lineTo(a,b):g.moveTo(a,b));g.stroke();}}};
+  const round=(a,b,r)=>{for(let i=0;i<5;i++){g.fillStyle=`rgb(0,0,${51*(i+1)})`;g.beginPath();g.arc(a,b,r+.25-i*.12,0,7);g.fill();}};
+  const by=l=>l.some(([a,b])=>a>x-6&&a<x+span+6&&b>z-6&&b<z+span+6);
+  soft(ways.filter(by).map(wander),4.55,[1,0,0]);soft(waters.filter(by),9.1,[0,1,0]);
+  if(x<=4&&x+span>=-24&&z<=118&&z+span>=92){g.fillStyle='#0f0';g.beginPath();g.ellipse(-10,105,7.4,8.4,.47,0,7);g.fill();}
+  for(const [a,b] of posts)round(a,b,4.7);round(...den,14);round(...grotto,10);
+  g.fillStyle='#00f';g.fillRect(cx-15,cz-12,30,24);
+  g.fillStyle='#0f0';const ring=new Path2D();ring.rect(x-9,z-9,span+18,span+18);ring.addPath(x<-160?cave:boundary);g.fill(ring,'evenodd');
+  return cv;
 }
 // One painted ground texture per tile. Draw in world coordinates with a gutter for linear filtering. rich = the painted meadow (switch valeGround)
 export function paintTile(x,z,seed,rich=false){
@@ -98,7 +130,7 @@ export function paintTile(x,z,seed,rich=false){
   }
   g.save();g.clip(rim);
   const brush=rich&&painter(g,[x-2,z-2,x+span+2,z+span+2]),pal=(a,b)=>MEADOWS[region(a,b)];
-  if(rich){g.fillStyle=pal(x+span/2,z+span/2).base;g.fill(rim);brush.meadow((a,b)=>pal(a+(Math.sin(b*.31)+Math.sin(b*.13+2))*2.4,b+(Math.sin(a*.29)+Math.sin(a*.11+1))*2.4));}
+  if(rich){g.fillStyle=pal(x+span/2,z+span/2).base;g.fill(rim);brush.meadow((a,b)=>pal(a+(Math.sin(b*.31)+Math.sin(b*.13+2))*2.4,b+(Math.sin(a*.29)+Math.sin(a*.11+1))*2.4),undefined,rich!==3);}
   // Overlapping meadow colours feather across district lines.
   if(!rich){
   g.fillStyle=regions.orchard[0];g.fill(rim);
@@ -114,7 +146,7 @@ export function paintTile(x,z,seed,rich=false){
   g.globalAlpha=1;
   if(rich)for(const w of waters)brush.river(w,8,BROOK,pal);
   else for(const [w,c] of [[9,P.moss],[8.4,P.foam],[8,P.shallows],[6.4,P.pool],[3.9,P.sea]])banks(g,brook,c,w);
-  if(rich)for(const w of ways)brush.path(w,4.7,TRACK,pal);
+  if(rich)for(const w of ways)brush.path(w,4.7,TRACK,pal,rich!==3);
   else for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
     g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,trails,c,w);
   }
@@ -147,7 +179,7 @@ export function paintTile(x,z,seed,rich=false){
     }
   }
   g.globalAlpha=1;
-  const paved=rich===2;   // LOOKS
+  const paved=rich>=2;   // LOOKS
   if(paved)for(const [a,b] of posts){if(a<x-6||a>x+span+6||b<z-6||b>z+span+6)continue;plaza(g,oval,a,b);}
   else for(const [a,b] of posts){
     oval(a,b,5,5,rich?ROUND.rim:P.rut);oval(a,b,4.75,4.75,rich?ROUND.floor:P.road);

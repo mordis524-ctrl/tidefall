@@ -3,6 +3,8 @@ import * as T from 'three';
 import {painter,roll,drift} from '../../kit/groundStrokes.js';
 import {MEADOWS,TRACK,ROUND,LAMP} from '../../data/valeGround.js';
 import {EIGHT,rockStuff} from './rockPaint.js';
+import {CLOSE} from '../../bellwake/ground.js';
+import {maskFor,sharpen} from '../../bellwake/closeGround.js';
 import {HIGH_BOX,TOP,HALF,way,onHill,onWay,shape} from '../../data/demo/high.js';
 
 const PX=15,[X0,Z0,X1,Z1]=HIGH_BOX;
@@ -10,6 +12,24 @@ const mix=(a,b,k)=>'#'+new T.Color(a).lerp(new T.Color(b),k).getHexString();
 const blend=(p,q,k)=>({base:mix(p.base,q.base,k),deep:mix(p.deep,q.deep,k),mid:mix(p.mid,q.mid,k),light:mix(p.light,q.light,k),tip:mix(p.tip,q.tip,k),bloom:q.bloom});
 // where the logs of the way lie: [x, z, height, ux, uz], ux uz = uphill
 export const STEPS=[];{let run=0;way.forEach(([x,z,h],i)=>{const [a,b]=way[Math.min(i+1,way.length-1)],[c,d]=way[Math.max(i-1,0)],l=Math.hypot(a-c,b-d)||1;if(i)run+=Math.hypot(x-way[i-1][0],z-way[i-1][1]);if(run<1.95||i<8||Math.abs(x-TOP.x)<TOP.rx&&i>way.length-9)return;run=0;STEPS.push([x,z,h,(a-c)/l,(b-d)/l]);});}
+// the round floor on top. sharp = as a picture of its own (switch closeGround)
+function topFloor(g,oval,sharp=false){
+  const e=(k,c,a=1)=>{g.globalAlpha=a;oval(TOP.x,TOP.z,(TOP.rx-.6)*k,(TOP.rz-.2)*k,c);};
+  e(1,ROUND.rim,.55);e(.96,ROUND.floor,.95);
+  // CLOSE GROUND: here every stone lies beside the others, none on top of another
+  if(sharp){const laid=[];for(let i=0;i<2600;i++){const a=roll(i,1)*6.283,r=Math.sqrt(roll(i,2))*.94,u=TOP.x+Math.cos(a)*r*(TOP.rx-.8),v=TOP.z+Math.sin(a)*r*(TOP.rz-.4),s=(i<700?.26:.1)+.16*roll(i,3);
+    if(laid.some(([p,q,t])=>Math.hypot(p-u,(q-v)*1.35)<(t+s)*1.04))continue;laid.push([u,v,s]);const t=roll(i,4)*.7-.35,c=TRACK.stones[i%4];
+    g.globalAlpha=.55;oval(u+.03,v+.055,s*1.07,s*.79,TRACK.shade,t);g.globalAlpha=1;oval(u,v,s,s*.72,c,t);g.globalAlpha=.55;oval(u-s*.06,v-s*.1,s*.8,s*.5,TRACK.stoneLight,t);g.globalAlpha=.35;oval(u-s*.2,v-s*.2,s*.38,s*.18,'#ffffff',t);g.globalAlpha=.22;oval(u+s*.25,v+s*.18,s*.3,s*.1,TRACK.shade,t);}}
+  else for(let i=0;i<420;i++){const a=roll(i,1)*6.283,r=Math.sqrt(roll(i,2))*.93,u=TOP.x+Math.cos(a)*r*(TOP.rx-.8),v=TOP.z+Math.sin(a)*r*(TOP.rz-.4),s=.2+.34*roll(i,3);
+    g.globalAlpha=.35;oval(u+.05,v+.08,s*1.05,s*.72,TRACK.shade,roll(i,4)-.5);g.globalAlpha=.8;oval(u,v,s,s*.66,TRACK.stones[i%4],roll(i,4)-.5);g.globalAlpha=.5;oval(u-.03,v-.05,s*.7,s*.4,TRACK.stoneLight,roll(i,4)-.5);}
+  // CLOSE GROUND: small stones between the big ones, and grit
+  if(sharp)for(let i=0;i<700;i++){const a=roll(i,11)*6.283,r=Math.sqrt(roll(i,12))*.95,u=TOP.x+Math.cos(a)*r*(TOP.rx-.8),v=TOP.z+Math.sin(a)*r*(TOP.rz-.4),s=.02+.04*roll(i,13)**2,t=roll(i,14)*3;
+    g.globalAlpha=.4;oval(u+s*.25,v+s*.4,s*1.1,s*.8,TRACK.shade,t);g.globalAlpha=.9;oval(u,v,s,s*.72,TRACK.stones[i%4],t);g.globalAlpha=.6;oval(u-s*.2,v-s*.25,s*.5,s*.3,TRACK.stoneLight,t);}
+  g.save();g.translate(TOP.x+.5,TOP.z+.2);
+  for(const [r,w,c] of [[3.1,.16,'#fff0c2'],[2.75,.07,'#d9812f'],[1.1,.09,'#fff0c2']]){g.globalAlpha=.9;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,7);g.stroke();}
+  for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);const l=i%2?1.7:2.65;for(const s of [-1,1]){g.globalAlpha=.95;g.fillStyle=s<0?(i%2?'#ffd98c':'#e4553f'):(i%2?'#d99a4c':'#a52f4c');g.beginPath();g.moveTo(0,-l);g.lineTo(.36*s,-.5);g.lineTo(0,0);g.fill();}g.restore();}
+  g.restore();g.globalAlpha=1;
+}
 export function hillPaint(H,lights){
   const cv=document.createElement('canvas');cv.width=(X1-X0)*PX;cv.height=(Z1-Z0)*PX;const g=cv.getContext('2d');
   g.setTransform(PX,0,0,PX,-X0*PX,-Z0*PX);
@@ -17,7 +37,7 @@ export function hillPaint(H,lights){
   const mixes=Array.from({length:9},(_,i)=>blend(MEADOWS.orchard,MEADOWS.honey,i/8));
   const pal=(x,z)=>mixes[Math.max(0,Math.min(8,Math.round(8.6-Math.max(0,drift(x,z,8,5)-.42)*13)))];
   const brush=painter(g,[X0,Z0,X1,Z1]);
-  g.fillStyle=MEADOWS.honey.base;g.fillRect(X0,Z0,X1-X0,Z1-Z0);brush.meadow(pal);
+  g.fillStyle=MEADOWS.honey.base;g.fillRect(X0,Z0,X1-X0,Z1-Z0);brush.meadow(pal,undefined,!CLOSE);
   // cool shade at the foot of every bank, sun on every edge
   for(let x=X0+1;x<X1-1;x+=1)for(let z=Z0+1;z<Z1-1;z+=1){
     const h=H.groundAt(x,z),up=H.groundAt(x,z-2)-h,down=h-H.groundAt(x,z+2);if(!h)continue;
@@ -25,20 +45,16 @@ export function hillPaint(H,lights){
     const f=g.createRadialGradient(x,z,0,x,z,1.7),c=k>0?'#2b2560':'#ffe98a';f.addColorStop(0,c+'66');f.addColorStop(1,c+'00');g.globalAlpha=Math.abs(k)*1.6;g.fillStyle=f;g.fillRect(x-1.7,z-1.7,3.4,3.4);
   }
   g.globalAlpha=1;
-  brush.path(way.map(p=>[p[0],p[1]]),HALF*2+.2,TRACK,pal);
+  // where the way leaves the road there is no grass of the hill's own: earth up to the ragged edge
+  const start=way.slice(0,28).map(p=>[p[0],p[1]]),broad=(c,color,w)=>{c.lineCap=c.lineJoin='round';c.strokeStyle=color;c.lineWidth=w;c.beginPath();start.forEach(([x,z],k)=>k?c.lineTo(x,z):c.moveTo(x-1,z));c.stroke();};
+  if(CLOSE)broad(g,TRACK.edge,HALF*2+3.4);
+  brush.path(way.map(p=>[p[0],p[1]]),HALF*2+.2,TRACK,pal,!CLOSE);
   // every step throws its shade on the one below, and its own edge is worn pale
   g.lineCap='round';for(const [x,z,,ux,uz] of STEPS){const w=HALF*.82,bar=(o,l,c,a)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(x+ux*o+uz*w,z+uz*o-ux*w);g.lineTo(x+ux*o-uz*w,z+uz*o+ux*w);g.stroke();};
     bar(-.3,.95,'#4a2a48',.2);bar(-.24,.62,'#4a2a48',.3);bar(-.18,.36,'#38203f',.5);bar(.42,.4,'#ffe7bf',.42);bar(.3,.16,'#fff3d8',.55);}
   g.globalAlpha=1;
   // the top: a round floor with a compass laid into it
-  const e=(k,c,a=1)=>{g.globalAlpha=a;brush.oval(TOP.x,TOP.z,(TOP.rx-.6)*k,(TOP.rz-.2)*k,c);};
-  e(1,ROUND.rim,.55);e(.96,ROUND.floor,.95);
-  for(let i=0;i<420;i++){const a=roll(i,1)*6.283,r=Math.sqrt(roll(i,2))*.93,u=TOP.x+Math.cos(a)*r*(TOP.rx-.8),v=TOP.z+Math.sin(a)*r*(TOP.rz-.4),s=.2+.34*roll(i,3);
-    g.globalAlpha=.35;brush.oval(u+.05,v+.08,s*1.05,s*.72,TRACK.shade,roll(i,4)-.5);g.globalAlpha=.8;brush.oval(u,v,s,s*.66,TRACK.stones[i%4],roll(i,4)-.5);g.globalAlpha=.5;brush.oval(u-.03,v-.05,s*.7,s*.4,TRACK.stoneLight,roll(i,4)-.5);}
-  g.save();g.translate(TOP.x+.5,TOP.z+.2);
-  for(const [r,w,c] of [[3.1,.16,'#fff0c2'],[2.75,.07,'#d9812f'],[1.1,.09,'#fff0c2']]){g.globalAlpha=.9;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,7);g.stroke();}
-  for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);const l=i%2?1.7:2.65;for(const s of [-1,1]){g.globalAlpha=.95;g.fillStyle=s<0?(i%2?'#ffd98c':'#e4553f'):(i%2?'#d99a4c':'#a52f4c');g.beginPath();g.moveTo(0,-l);g.lineTo(.36*s,-.5);g.lineTo(0,0);g.fill();}g.restore();}
-  g.restore();g.globalAlpha=1;
+  topFloor(g,brush.oval);
   brush.lamps(lights,LAMP);
   // where the way leaves the road it lies on the Vale's own grass: a worn, uneven edge
   g.globalCompositeOperation='destination-in';g.fillStyle='#000';g.beginPath();shape.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();
@@ -115,6 +131,17 @@ export function hillBody(H,lights){
   const keep=(x,z)=>z<Z1&&(onHill(x,z)||onWay(x,z).d<HALF+1.4);
   const {flat,rock:[stone,north],brow}=cutGround(H,{keep,box:HIGH_BOX,tint:valeRock,parts:2,part:(x,y,z)=>z<100.6&&x>51?1:0}),root=new T.Group();
   const top=new T.Mesh(flat,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,rockStuff()),back=new T.Mesh(north,rockStuff());
+  if(CLOSE){   // the same fine grain as the Vale around it: red = the way, blue = the floor on top
+    const n=8,cv=document.createElement('canvas');cv.width=(X1-X0)*n;cv.height=(Z1-Z0)*n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);g.setTransform(n,0,0,n,-X0*n,-Z0*n);g.lineCap=g.lineJoin='round';g.globalCompositeOperation='lighten';
+    for(let i=0;i<9;i++){g.strokeStyle=`rgb(${Math.round(255*(i+1)/9)},0,0)`;g.lineWidth=HALF*2+1.05-i*.25;g.beginPath();way.forEach(([x,z],k)=>k?g.lineTo(x,z):g.moveTo(x,z));g.stroke();g.fillStyle=`rgb(0,0,${Math.round(255*(i+1)/9)})`;g.beginPath();g.ellipse(TOP.x,TOP.z,TOP.rx-.4-i*.05,TOP.rz-i*.05,0,0,7);g.fill();}
+    g.lineWidth=HALF*2+3.4;g.strokeStyle='#f00';g.beginPath();way.slice(0,28).forEach(([x,z],k)=>k?g.lineTo(x,z):g.moveTo(x-1,z));g.stroke();
+    sharpen(top.material,{mask:maskFor(0,0,cv),wide:[X1-X0,Z1-Z0]});top.renderOrder=side.renderOrder=back.renderOrder=-3.5;
+    const px=88,W=TOP.rx*2,D=TOP.rz*2,fv=document.createElement('canvas');fv.width=Math.round(W*px);fv.height=Math.round(D*px);const f=fv.getContext('2d');f.setTransform(px,0,0,px,(W/2-TOP.x)*px,(D/2-TOP.z)*px);
+    topFloor(f,(a,b,w,q,col,t=0)=>{f.fillStyle=col;f.beginPath();f.ellipse(a,b,w,q,t,0,7);f.fill();},true);
+    painter(f,[TOP.x-W/2,TOP.z-D/2,TOP.x+W/2,TOP.z+D/2]).lamps(lights,LAMP);f.globalCompositeOperation='destination-in';f.fillStyle='#000';f.beginPath();f.ellipse(TOP.x,TOP.z,TOP.rx-.62,TOP.rz-.22,0,0,7);f.fill();
+    const map=new T.CanvasTexture(fv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+    const floor=new T.Mesh(new T.PlaneGeometry(W,D).rotateX(-Math.PI/2),sharpen(new T.MeshLambertMaterial({map,transparent:true,depthWrite:false}),{all:[0,0,1],scale:0}));floor.position.set(TOP.x,TOP.h+.012,TOP.z);floor.receiveShadow=true;floor.renderOrder=-3;root.add(floor);
+  }
   // the treads: earth packed level behind each log, highest at its front edge
   {const xyz=[],uv=[],idx=[],w=HALF*.86;STEPS.forEach(([x,z,h,ux,uz],i)=>{const n=STEPS[i+1];if(!n)return;const [a,b,k,vx,vz]=n,l=Math.hypot(a-x,b-z);if(l>3.2)return;const o=xyz.length/3;
       for(const [px,pz,dx,dz,y] of [[x,z,ux,uz,h+.2],[x+(a-x)*.55,z+(b-z)*.55,(ux+vx)/2,(uz+vz)/2,h+(k-h)*.55+.1],[a,b,vx,vz,k+.01]])for(const s of [-1,1]){xyz.push(px+dz*s*w,y,pz-dx*s*w,px+dz*s*(w+.12),y-.45,pz-dx*s*(w+.12));}

@@ -36,7 +36,8 @@ import * as T from 'three';
 import {lightZone} from '../graphics/materials.js';
 import {lookFor} from '../data/zoneLooks.js';
 import {paint as P,regions,region,inside,posts,den,grotto,roads,along,stream,dist} from '../zones/bellwake.js';
-import {ground} from './ground.js';
+import {ground,RICH,CLOSE} from './ground.js';
+import {carpet,paving} from './closeGround.js';
 import {span,near,corridor,lamps} from './brush.js';
 import {drift} from '../kit/groundStrokes.js';
 import {GROVES,PETALS,SHADE} from '../data/valeGround.js';
@@ -101,7 +102,7 @@ function* tile(i,j,clearings,bitmap){
   }
   signs(insideTile,add);
   lanternTrees(insideTile,add,crowns);
-  for(const [a,b] of posts)if(insideTile(a,b))add(belfry,a,b-2,1,0,2);
+  for(const [a,b] of posts)if(insideTile(a,b)){add(belfry,a,b-2,1,0,2);if(CLOSE)group.add(paving(a,b));}
   for(const [a,b] of lamps)if(insideTile(a,b)&&dist(a,b,den)>16&&!byGate(a,b)&&!wet(a,b)&&!onBridge(a,b)&&!clearing(a,b,GATE.lamps))add(torch,a,b,1,a>0?Math.PI:0,.45);
   // TRIM (Dec 22): the wildflowers grow in drifts with clear grass between them, not one by one all over the field.
   const Q=stream(seed^0x5bd1e995),free=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
@@ -161,7 +162,7 @@ function* tile(i,j,clearings,bitmap){
     group.add(batch);
   }
   return {group,duck,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){
-    group.removeFromParent();bitmap?.close();floor.material.map.dispose();floor.material.dispose();
+    group.removeFromParent();bitmap?.close();floor.material.map.dispose();floor.userData.mask?.dispose();floor.material.dispose();
     for(const m of group.children)if(m.isInstancedMesh)m.dispose();
   }};
 }
@@ -245,7 +246,7 @@ function terrain({scene,circles,player,enemies},clearings){
       if(!worker){if(!installed)install(queue.shift(),undefined,rush);break;}
       if(pending.has(e.id)){queue.shift();continue;}
       if(pending.size>=3)break;
-      queue.shift();pending.set(e.id,e);worker.postMessage({...e,rich:NEW.valeGround&&(NEW.roundPaving?2:1)});
+      queue.shift();pending.set(e.id,e);worker.postMessage({...e,rich:RICH});
     }
     if(crossing&&covered(x,z)){
       const {arrive}=crossing;cancel();arrive();
@@ -271,6 +272,8 @@ export function createVale(env){
   sightline(player,petals);
   const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104],...(NEW.demo?demoSpots:[])]);
   const palace=castle(env);
+  // CLOSE GROUND: tufts, flowers and stones around the hero. Not on floors, in front of doors, in arenas or where the bell boat lies
+  const turf=CLOSE?carpet(scene,player,(a,b)=>!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=8.2&&!onBridge(a,b)&&!clearing(a,b,GATE.arena.r+.6)):null;land.turf=turf;
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land),doors=doorways(env);
   const hidden=discoveries(env,trip.state);
@@ -313,7 +316,7 @@ export function createVale(env){
     clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
     pollDoors:doors.poll,
     cull(camera){demo?.cull(camera,true);land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null);demo?.cull(camera,false);},   // DEMO: the hill
-    covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up
+    covered:land.covered,stream(){land.update();turf?.update();},   // ZONE TITLES: the ground keeps loading while the title is up
     
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
@@ -349,7 +352,7 @@ export function createVale(env){
     },
     update(dt,t,boss,won){
       vista.update(dt);palace(t,vista.watching()||!!demo?.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
-      quest.update();trip.update(dt,boss,won);if(!trip.state.away)land.update();/* DEMO: the Vale waits as it is while you are in the cave */hamlet(t,dt);doors.update(t,!!demo?.watching());
+      quest.update();trip.update(dt,boss,won);if(turf)turf.group.visible=!trip.state.away;if(!trip.state.away){land.update();turf?.update();}/* DEMO: the Vale waits as it is while you are in the cave */hamlet(t,dt);doors.update(t,!!demo?.watching());
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       demo?.update(t,dt);   // DEMO
       weather(t);music(t);wind(t,!!trip.state.away);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
