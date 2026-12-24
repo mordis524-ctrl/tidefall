@@ -6,7 +6,8 @@ import { SOULS, SOUL_RARITY, SOUL_RULES } from '../data/souls.js';
 import { soulState, addSoul, markSeen, killChance, rollBoss, refreshBonuses, altarHint } from './soulState.js';
 import { createSoulPowers } from './soulPowers.js';
 import { NEW } from '../data/newLooks.js';
-import { flamesFailed, flamesReady, loadFlames, makeFlame } from './soulFlame.js';   // SOUL FLAMES: the crystal flames made in Blender (switch soulFlames)
+import { FLAME } from '../data/soulFlames.js';
+import { flamesFailed, flamesReady, loadFlames, makeFlame } from './soulFlame.js';   // SOUL FLAMES: the glass flames made in Blender (switch soulFlames)
 
 export function createSouls(ctx) {
   const { scene, glowTex, groundY, player, sfx, burst, ringFx, rng } = ctx;
@@ -29,14 +30,14 @@ export function createSouls(ctx) {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col.clone().multiplyScalar(.7), transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending }));
     halo.scale.setScalar(3.2);
     const motes = [];
-    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(moteGeo, new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(.9) })); motes.push(m); g.add(m); }
-    const pool = new THREE.Mesh(new THREE.RingGeometry(.25, .55, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }));
     const flame = NEW.soulFlames ? makeFlame(id, col) : null;
-    if (flame) {   // the light stands behind the crystal, so it never washes over the mark; sparks instead of balls
-      core.visible = false; g.add(flame.g); const h = flame.half * 2; glow.scale.setScalar(h * 1.9); halo.scale.setScalar(h * 3.2);
+    for (let i = 0; i < (flame ? FLAME.sparks : 5); i++) { const m = new THREE.Mesh(moteGeo, new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(.9) })); motes.push(m); g.add(m); }
+    const pool = new THREE.Mesh(new THREE.RingGeometry(.25, .55, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }));
+    if (flame) {   // the light stands behind the glass, so it never washes over the mark; sparks instead of balls
+      g.add(flame.g); const h = flame.half * 2; glow.scale.setScalar(h * 1.9); halo.scale.setScalar(h * 3.2);
       for (const s of [glow, halo]) s.position.set(0, -.5, -.6); for (const m of motes) m.geometry = sparkGeo;
     }
-    g.add(core, glow, halo); g.position.set(x, groundY(x, z), z); scene.add(g, pool); pool.position.set(x, groundY(x, z) + .05, z);
+    if (!flame) g.add(core); g.add(glow, halo); g.position.set(x, groundY(x, z), z); scene.add(g, pool); pool.position.set(x, groundY(x, z) + .05, z);
     orbs.push({ id, g, core, glow, halo, motes, pool, flame, t: 0, ph: rng() * 6 });
     sfx('soulChime');
     burst(x, 1, z, col.clone().multiplyScalar(1.2), 14);

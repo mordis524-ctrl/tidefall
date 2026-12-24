@@ -8,7 +8,7 @@ import { sfx } from '../audio.js';
 import { icon } from '../ui/icons.js';   // ICONS: soul orb glyphs, essence and boss-token marks
 
 import { NEW } from '../data/newLooks.js';
-import { hasFlame, METAL } from './soulFlame.js';   // SOUL FLAMES: pictures of the crystal flames (tools/soul-pictures.mjs)
+import { hasFlame } from './soulFlame.js';   // SOUL FLAMES: still pictures of the glass flames, nothing moves or is drawn in 3D here (tools/soul-pictures.mjs)
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 const SAYINGS = [
@@ -26,7 +26,7 @@ export function createSoulUi(hooks) {
 
   function orb(id, { dark = false, big = false, unknown = false } = {}) {
     const d = SOULS[id], c = SOUL_RARITY[d.rarity].color;
-    if (NEW.soulFlames && hasFlame(id) && !unknown) return `<span class="soulFlame${dark ? ' dark' : ''}${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true"><img src="assets/art/souls/${id}-${METAL}.webp" alt="" draggable="false"></span>`;
+    if (NEW.soulFlames && hasFlame(id) && !unknown) return `<span class="soulFlame${dark ? ' dark' : ''}${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true"><img src="assets/art/souls/${id}.webp" alt="" draggable="false"></span>`;
     return `<span class="soulOrb${dark ? ' dark' : ''}${big ? ' big' : ''}" style="--c:${c}" aria-hidden="true"><i>${unknown ? '?' : icon(d.icon)}</i></span>`;
   }
   const nameOf = id => SOULS[id].name;

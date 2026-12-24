@@ -1,4 +1,4 @@
-// Draws the pictures of the souls (Altar, Codex, Trade) from their crystal flames into assets/art/souls/<soul>-<metal>.webp.
+// Draws the pictures of the souls (Altar, Codex, Trade) from their glass flames into assets/art/souls/<soul>.webp.
 //   THREE_DIR=<folder with three 0.170.0> node tools/soul-pictures.mjs [sailor crab ...]     (same setup as tools/speed; needs Python with Pillow)
 import { open } from './speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), out = process.env.OUT || root + '/assets/art/souls', only = process.argv.slice(2);
@@ -6,10 +6,10 @@ const g = await open(root, 'blender-weapon-test.html?raw=1', { w: 200, h: 200 })
 const pics = await g.p.evaluate(async only => {
   const at = f => import(location.origin + '/js/' + f), T = await import('three'), { SOUL_FLAMES, FLAME } = await at('data/soulFlames.js'), { SOULS, SOUL_RARITY } = await at('data/souls.js'), { loadFlames, makeFlame } = await at('souls/soulFlame.js');
   await loadFlames(); const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0); const res = {};
-  for (const id in SOUL_FLAMES) if (!only.length || only.includes(id)) for (const metal in FLAME.marks) {
-    const f = makeFlame(id, SOUL_RARITY[SOULS[id].rarity].color, metal), shape = SOUL_FLAMES[id].shape, H = FLAME.height[shape] * 1.02, fr = FLAME.frame[shape], W = H * fr.size[0] / fr.size[1];
+  for (const id in SOUL_FLAMES) if (!only.length || only.includes(id)) {
+    const f = makeFlame(id, SOUL_RARITY[SOULS[id].rarity].color), shape = SOUL_FLAMES[id].shape, H = FLAME.height[shape] * 1.02, fr = FLAME.frame[shape], W = FLAME.height[shape] / (fr.high - fr.low) * fr.size[0];
     r.setSize(Math.round(960 * W / H), 960); const s = new T.Scene(), c = new T.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, .1, 20); c.position.z = 5; f.g.rotation.set(0, 0, 0);
-    for (const m of f.mats) { m.uniforms.time.value = 2.16; m.uniforms.bright.value = 1; } s.add(f.g); r.render(s, c); res[id + '-' + metal] = r.domElement.toDataURL('image/png');
+    for (const m of f.mats) { m.uniforms.time.value = 2.16; m.uniforms.bright.value = 1; if (m.uniforms.solid) m.uniforms.solid.value = FLAME.solidPage; } s.add(f.g); r.render(s, c); res[id] = r.domElement.toDataURL('image/png');
   }
   return res;
 }, only);

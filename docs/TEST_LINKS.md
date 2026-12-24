@@ -27,14 +27,13 @@ Every link was opened on Dec 24, 10 am: no page errors.
 | 14 | Brasscap's and Mistralune's big blows (live) | Brasscap: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=20 Mistralune: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20 | Do the spikes, slabs and stars look like they really come out of the ground and the sky? | |
 | 15 | Houses in towns | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | Once the rule is built: walk behind a house. Does it feel right, or do you lose your hero? | Rule (the owner, Dec 24, 10:09 am): **going into a building, its roof may go away, like in Diablo.** Walking behind a house in a town, the house stays whole. "I just don't want it to feel bad." Not built yet |
 
-## Souls as crystal flames (Dec 24, noon)
-Live since Dec 24, 1 pm (switch `soulFlames`). Souls drop 50 times as often here.
+## Souls of frozen glass (Dec 24, 2 pm)
+Live (switch `soulFlames`). Souls drop 50 times as often here.
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| Souls in the Keep, silver marks | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky | Do they feel special when one drops? Right size? | |
-| The same with black marks | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky&marks=black | Is silver still the right pick? | |
-| The Altar and the Codex (press O) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&souls=all | Do they look right on the pages? The seven that are not made yet are still balls | |
+| Souls on the ground | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky | Do they feel special when one drops? Right size? Is the flicker enough, or too much? Does anything get slower? | |
+| The Altar and the Codex (press O) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&souls=all | Do all twelve look right? Can you tell the symbols apart when they are small? | |
 
 ## Everything else
 
