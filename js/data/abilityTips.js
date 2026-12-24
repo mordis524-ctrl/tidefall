@@ -40,6 +40,7 @@ export const ABILITY_TIPS = {
 
 // the small words around the numbers
 export const TIP_WORDS = {
+  blast: 'The blast', first: 'First hit', after: 'The cold around you', landing: 'Where you land', back: 'Jumping back', leap: 'Each leap of lightning',   // MAGE SPLITS
   potion: 'Health Potion',
   damage: 'Damage', perHit: 'Damage per hit', splash: 'To the ones around it', rising: 'When they rise',
   about: n => 'about ' + n, hits: (n, most) => `about ${n}, up to ${most} hits`,
