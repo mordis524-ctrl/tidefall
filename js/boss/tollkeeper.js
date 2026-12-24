@@ -49,9 +49,9 @@ export function createTollkeeper(env) {
     // the third blow: down on one spot
     drop(x, z, r, t, lvl, damage) { const m = K.melee.third; looks.warnCircle(m.look.warn, x, z, r, t, lvl); drops.push({ x, z, r, t, damage, land: m.look.land }); },
     expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
-    // reach = how far the ring of water runs. The sky darkens and the light runs into the club while it is up: get away from there
-    slam(x, z, lvl, reach) {
-      const q = K.Q, p = boss.g.position; looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); sfx('clubLift'); drops.push({ x, z, r: q.radiusM, t: q.windup, damage: q.damage, land: q.look.land, splash: q.look.splash, ring: true, reach, lvl });
+    // reach = how far the rings of water run, waves = how many. The sky darkens and the light runs into the club while it is up: get away from there
+    slam(x, z, lvl, reach, waves) {
+      const q = K.Q, p = boss.g.position; looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); sfx('clubLift'); drops.push({ x, z, r: q.radiusM, t: q.windup, damage: q.damage, land: q.look.land, splash: q.look.splash, ring: true, reach, waves, lvl });
       skin.flare(.8, q.windup); if (!tide.phase) looks.mood.play(q.look.mood, [.004, .03, .06], q.dread, .7, q.windup - .7, .35); const k = 1.6 / (Math.hypot(x - p.x, z - p.z) || 1); play(q.look.gather, p.x + (p.x - x) * k * .3, p.z + (p.z - z) * k * .3, { overrides: { duration: q.windup } });
     },
     // the crack always blazes before the bell rings: dim to full in the time of the wind-up
@@ -123,12 +123,12 @@ export function createTollkeeper(env) {
     } else if (kind === 'Q') {
       // he steps in while the club goes up, so the head of it comes down where you stood
       const q = K.Q, go = Math.max(0, d - q.reachM), step = Math.min(go, (away() ? K.far.slamRange : q.range) - q.reachM), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = ok ? sx : x, bz = ok ? sz : z, k = Math.min(q.reachM, Math.max(q.nearM, dist(bx, bz, p.x, p.z)));
-      const side = ang + beside(q.aside, k), tx = r2(bx + Math.sin(side) * k), tz = r2(bz + Math.cos(side) * k); share('cue', 'Q', q.windup); share('slam', tx, tz, lvl, away() ? K.far.ringRadius : q.ring.maxRadius);
+      const side = ang + beside(q.aside, k), tx = r2(bx + Math.sin(side) * k), tz = r2(bz + Math.cos(side) * k); share('cue', 'Q', q.windup); share('slam', tx, tz, lvl, away() ? K.far.ringRadius : q.ring.maxRadius, away() ? K.far.waves : 1);
       e.act = { kind, t: 0, x: bx, z: bz, pace: Math.max(6.5, dist(x, z, bx, bz) / (q.windup * .7)), tx, tz, r: q.radiusM, windup: q.windup, end: q.windup + q.stuckSeconds }; e.face = side; e.cds.Q = cd(q.cooldown);
     } else if (kind === 'W') {
       share('cue', 'W', K.W.windup); share('toll'); e.act = { kind, t: 0, windup: K.W.windup, end: K.W.windup + 1.3 }; e.cds.W = cd(K.W.cooldown);
     } else if (kind === 'E') {
-      const q = K.E; share('cue', 'E', q.windup); share('aimChain', r2(x), r2(z), r2(ang), q.lengthM, lvl); e.act = { kind, t: 0, x, z, ang: r2(ang), windup: q.windup, stage: 'windup' }; e.face = ang; e.cds.E = cd(q.cooldown);
+      const q = K.E; share('cue', 'E', q.windup); share('aimChain', r2(x), r2(z), r2(ang), q.lengthM, lvl); e.act = { kind, t: 0, x, z, ang: r2(ang), windup: q.windup, stage: 'windup', twice: away() && !again }; e.face = ang; e.cds.E = cd(q.cooldown);
     } else if (kind === 'R') {
       // three on the hero and eight around him; the eight first, in phase 3 the three first. Where the round starts is luck
       const r = K.R, lots = lvl >= 3 ? [[3, r.inner], [8, r.outer]] : [[8, r.outer], [3, r.inner]]; pendingR = false; share('cue', 'R', r.beatAt); share('gather');
@@ -164,7 +164,7 @@ export function createTollkeeper(env) {
       if (a.stage === 'windup' && a.t >= q.windup) {
         const ux = Math.sin(a.ang), uz = Math.cos(a.ang), c = columnOn(a.x, a.z, a.x + ux * q.lengthM, a.z + uz * q.lengthM, q.widthM * .32), len = c ? dist(a.x, a.z, c.x, c.z) : q.lengthM, first = c && heroes().every(h => { const s = (h.x - a.x) * ux + (h.z - a.z) * uz; return !(s > 0 && s < len && Math.abs((h.x - a.x) * uz - (h.z - a.z) * ux) < q.widthM / 2 + .35); });
         a.col = first ? c : null; a.stage = 'fly'; a.t = 0; share('hurl', r2(a.x), r2(a.z), a.ang, r2(len), a.col ? r2(c.x) : null, a.col ? r2(c.z) : null, a.col ? c.r : 0);
-      } else if (a.stage === 'fly' && a.t >= q.flight + (a.col ? .05 : q.pullSeconds + .1)) { if (a.col) { a.stage = 'held'; a.t = 0; share('cue', 'tug', 1.55); share('held'); } else { share('freed'); finish(e); e.gcd = Math.min(e.gcd, .2); } }
+      } else if (a.stage === 'fly' && a.t >= q.flight + (a.col ? .05 : q.pullSeconds + .1)) { if (a.col) { a.stage = 'held'; a.t = 0; share('cue', 'tug', 1.55); share('held'); } else { share('freed'); if (a.twice && env.seen?.(e) !== false && dist(p.x, p.z, prey().x, prey().z) > q.minRange) { begin('E', true); return false; } finish(e); e.gcd = Math.min(e.gcd, .2); } }   // it missed a hero far away: once more
       else if (a.stage === 'held' && a.t >= q.tugSeconds) { share('freed'); finish(e, true); }
       return false;
     }
@@ -210,7 +210,7 @@ export function createTollkeeper(env) {
     for (let i = drops.length - 1; i >= 0; i--) {   // the club comes down on a spot
       const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); if (!s.ring) { const h = K.melee.third.look; play(h.splash, s.x, s.z, { overrides: { radius: 1.55, height: 2.5 } }); play(h.ripple, s.x, s.z, { overrides: { from: .8, radius: 4.2, height: .55, duration: .5 } }); props.ringAt(s.x, s.z); } sfx(s.ring ? 'clubSlam' : 'slam'); env.shake(s.ring ? .8 : .28);
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !st.jump) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.6); }
-      if (s.ring) { const q = K.Q.ring; play(s.splash, s.x, s.z, { overrides: { radius: 1.9, height: 3 } }); play(K.Q.look.ring, s.x, s.z, { level: s.lvl, overrides: { from: q.from, radius: s.reach, duration: (s.reach - q.from) / q.speed } }); props.ringAt(s.x, s.z); sfx('wave'); rings.push({ x: s.x, z: s.z, r: q.from, max: s.reach, hit: false }); }
+      if (s.ring) { const q = K.Q.ring; play(s.splash, s.x, s.z, { overrides: { radius: 1.9, height: 3 } }); for (let n = 0; n < s.waves; n++) { const go = () => play(K.Q.look.ring, s.x, s.z, { level: s.lvl, overrides: { from: q.from, radius: s.reach, duration: (s.reach - q.from) / q.speed } }), wait = n * K.far.waveGap; if (n) looks.add(null, wait, null, go); else go(); rings.push({ x: s.x, z: s.z, r: q.from - q.speed * wait, max: s.reach, hit: false }); } props.ringAt(s.x, s.z); sfx('wave'); }
     }
     for (let i = rings.length - 1; i >= 0; i--) {   // the ring of water
       const s = rings[i], q = K.Q.ring; s.r += q.speed * dt; if (s.r > s.max) { rings.splice(i, 1); continue; }
@@ -245,7 +245,7 @@ export function createTollkeeper(env) {
 
   function constrain() {}
   // the ring of water can come from outside the picture (js/hud/edgeMarks.js)
-  const dangers = () => rings.filter(s => !s.hit && s.r < dist(P().x, P().z, s.x, s.z)).map(s => { const d = dist(P().x, P().z, s.x, s.z) || 1; return { key: s, x: s.x + (P().x - s.x) / d * s.r, z: s.z + (P().z - s.z) / d * s.r, sign: 'wave' }; });
+  const dangers = () => rings.filter(s => !s.hit && s.r > 0 && s.r < dist(P().x, P().z, s.x, s.z)).map(s => { const d = dist(P().x, P().z, s.x, s.z) || 1; return { key: s, x: s.x + (P().x - s.x) / d * s.r, z: s.z + (P().z - s.z) / d * s.r, sign: 'wave' }; });
 
   function calm() { rings.length = drops.length = bells.length = 0; hook = null; tide.phase = null; swings.clear(); S.clear(); }
   function clear() { const was = boss; calm(); looks.clear(); skin.clear(was?.dying); wounds.clear(); env.st.slowMul = 1; pendingR = false; if (was) { was.act = null; was.face = null; was.lift = 0; } if (!was?.dying) props.clear(); else { props.tide(.0, 2.4); props.stowChain(); } boss = null; }
