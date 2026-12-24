@@ -50,7 +50,7 @@ export const NEW = {
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
   // LOOKS (Dec 24)
   smoothEdges: true,    // High graphics: smooth edges on everything in the game picture, heroes and petals first (js/graphics/post.js)
-  softPetals: true,     // Bellwake's trees and bushes: whole flowers turned to the eye, calm colors, lit top and dark belly (js/bellwake/bloom.js, numbers in js/data/petalLooks.js)
+  softPetals: false,    // OFF until the owner has compared the trees (add &new=softPetals to a game link). Bellwake's trees and bushes: whole flowers turned to the eye, calm colors, lit top and dark belly (js/bellwake/bloom.js, numbers in js/data/petalLooks.js)
   fineInk: true,        // the ink line on weapons is never thicker than the hero's own, however close the camera is (js/weapons.js)
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
   // fighting
