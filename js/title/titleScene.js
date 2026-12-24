@@ -19,6 +19,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
 import { bake } from './mergeStill.js';
 import { NEW } from '../data/newLooks.js';
+import { up as coverUp } from '../ui/loading.js';
 import { buildNight } from './night/nightScene.js';   // NIGHT TITLE: the new title screen (?old=nightTitle brings this file's dusk back)
 import { restShot } from './night/shot.js';
 import { KIT } from '../kit.js';
@@ -36,12 +37,16 @@ if (NIGHT_TITLE) document.body.classList.add('nightTitle');   // css/titleScene.
 // Show or hide the backdrop. Building waits for the next frame (it needs the renderer).
 export function titleBackdrop(on) { want = !!on; document.body.classList.toggle('titleScene', want); }
 
+// LOADING SCREEN: true once the title is really on the canvas (or there is none to wait for)
+let drawn = false;
+export const titleShown = () => !want || drawn || document.body.classList.contains('titleLive');
+
 // Called by the game loop every frame. Returns true when it drew the title (the game should skip its own frame).
 export function titleFrame(renderer, dt) {
   if (!want) return false;
-  try { if (!S) S = (NIGHT_TITLE ? buildNight : build)(renderer); }
+  try { if (!S) { S = (NIGHT_TITLE ? buildNight : build)(renderer); if (coverUp()) S.showAtOnce?.(); } }   // behind the loading screen it needs no slow fade of its own
   catch (err) { console.error('Title scene failed to build', err); want = false; document.body.classList.remove('titleScene', 'titleLive'); return false; }
-  S.update(dt, renderer);
+  S.update(dt, renderer); drawn = !NIGHT_TITLE;
   return true;
 }
 

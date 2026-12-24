@@ -14,7 +14,7 @@
 }
 body,button,input{font-family:Nunito,Arial,sans-serif}
 body{font-size:var(--body)}
-body :is(#top,#bottom,#banner,#bossBar,#lootL,#dead,#win,#travelPanel,#travelFade,#dmg) :is(button,span,small,b,div,p,h1),#treasureBtn{
+body :is(#top,#bottom,#banner,#bossBar,#lootL,#dead,#win,#travelPanel,#dmg) :is(button,span,small,b,div,p,h1),#treasureBtn{
  font-family:Nunito,sans-serif;font-size:var(--body)
 }
 body #bottom .ab small,body #bottom .ab .cnt{font-size:var(--fine);line-height:1.1}
@@ -159,7 +159,7 @@ body #pets .petCard button[data-id]:not(#cHair button){font:700 20px/1.15 Nunito
 #bottom .ab small{left:50%;top:-4px;transform:translateX(-50%);background:#251b30ef;padding:1px 5px;border-radius:6px;color:#fff7db}
 
 /* Claude review fixes (pass 11) */
-body #load,body #bossBar .nm{font-family:Fraunces,Georgia,serif}
+body #bossBar .nm{font-family:Fraunces,Georgia,serif}
 body #treasureBtn{top:auto;bottom:24vh}   /* was on top of the Victory banner */
 #create .panel{width:clamp(520px,30vw,640px)}
 #inv .slot.empty{font-size:clamp(15px,1.05vw,20px)}

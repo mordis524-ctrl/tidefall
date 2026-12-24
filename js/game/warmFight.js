@@ -44,6 +44,8 @@ function warmWeapon() {
   for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
   blade = () => { pivot.visible = fx.world.visible = false; };
 }
+// How far it is (0 to 1), for the bar of the loading screen (js/ui/loading.js)
+export const warmShare = () => state === 'done' ? 1 : state === 'wait' ? 0 : !tried ? .45 : tried.length ? .7 : .9;
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
 export function warmFight() {
   if (state === 'done') return true;

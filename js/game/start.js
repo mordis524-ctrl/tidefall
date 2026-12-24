@@ -5,9 +5,10 @@ import { lookFor } from '../data/zoneLooks.js';
 import { actorLight } from '../graphics/actors.js';
 import { breeze } from '../graphics/materials.js';
 import { menuOpen } from '../menus.js';
-import { titleFrame } from '../title/titleScene.js';
+import { finish, step as loadStep, up as coverUp, waiting as coverWaits } from '../ui/loading.js';   // LOADING SCREEN
+import { titleFrame, titleShown } from '../title/titleScene.js';
 import { $, camera, renderer, rng, scene, sun, sunDir, toonOf } from '../core.js';
-import { sfx } from '../audio.js';
+import { fetchSounds, getVolume, sfx, soundAllowed } from '../audio.js';
 import { bonus } from '../pets/petBonuses.js';
 import { soulBonus } from '../souls/soulState.js';
 import * as THREE from 'three';
@@ -25,7 +26,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -62,14 +63,15 @@ if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
 function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+  if(coverWaits()){requestAnimationFrame(frame);return;}   // LOADING SCREEN: "Click to begin", the world stands still behind it
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
-  if(titleHolds()&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
+  if((titleHolds()||coverUp())&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.petBattle?.frame(dt)){heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});requestAnimationFrame(frame);return;}   // LAND: a pet battle has a stage of its own (js/battles/corner.js)
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
-  if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds())&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
+  if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds()&&!coverUp())&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js)
     for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
     if(!st.dead)st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
@@ -131,9 +133,15 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   G.vale?.restore(camera);
   if(!hidden)requestAnimationFrame(frame);}
 if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
-// Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
-{const l=$('load'),t0=performance.now();requestAnimationFrame(frame);
+// LOADING SCREEN (js/ui/loading.js): it leaves when the hero, the zone, its models and its effects are here and drawn (or the title is),
+// 10 s after the warm-up at most. Nothing in the world moves before that (coverUp above).
+{const t0=performance.now(),sound=soundAllowed();let calm=0;
+  const ask=!coop.on&&!EDIT&&getVolume()>0;fetchSounds();
+  loadStep('game');requestAnimationFrame(frame);let first=true;
   (function lift(){
-    if(G.vale&&!G.vale.covered()&&performance.now()-t0<(ZONE.land?30000:10000)/* LAND: a whole city to load */){requestAnimationFrame(lift);return;} // OPENWORLD: wait for the streamed landing
-    if(ZONE.ready&&!ZONE.ready()&&performance.now()-t0<15000){requestAnimationFrame(lift);return;} // ISLAND: its models first
-    if(heroModel.ready&&(G.warm||!G.hero)||(!G.hero&&!G.showcase)||EDIT||performance.now()-t0>(G.warm?10000:WAIT+1000)){l.style.opacity=0;setTimeout(()=>l.remove(),700);}else requestAnimationFrame(lift);})();}
+    const late=performance.now()-t0,share=G.hero?warmShare():0;if(!first)loadStep('warm',.35+.65*share);first=false;   // .35 = the first picture of the world is drawn, the longest single wait
+    const wait=G.vale&&!G.vale.covered()&&late<(ZONE.land?30000:10000)/* LAND: a whole city to load */ // OPENWORLD: wait for the streamed landing
+      ||ZONE.ready&&!ZONE.ready()&&late<15000 // ISLAND: its models first
+      ||!(EDIT||(G.hero?heroModel.ready&&G.warm:!G.showcase&&titleShown())||late>(G.warm||!G.hero?30000:WAIT+1000));
+    if(wait||++calm<2){requestAnimationFrame(lift);return;}   // one quiet picture more, so the last things are on the graphics card
+    sound.then(v=>finish({sound:v,ask}));})();}

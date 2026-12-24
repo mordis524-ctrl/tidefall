@@ -10,6 +10,7 @@ import { ZONE_TITLES, TITLE_TIME } from '../data/zoneTitles.js';
 import { NEW } from '../data/newLooks.js';
 import { graphics } from '../graphics/preferences.js';
 import { sfx } from '../audio.js';
+import { up as loadingUp } from '../ui/loading.js';
 import { hasSeen, markSeen } from './seen.js';
 
 const ART = new URL('../../assets/art/titles/', import.meta.url).href, P = new URLSearchParams(location.search);
@@ -44,7 +45,8 @@ function build(zone, kind) {
     const skip = make('zt-skip'); skip.textContent = 'Press any key';
     root.append(back, make('zt-view', first, light), bits(Z.bits), skip);
   } else { first = pick(picture(zone, '-small'), 'zt-name'); root.append(first); }
-  root.style.cssText += ';position:fixed;inset:0;z-index:40;overflow:hidden;background:var(--edge)'; const plain = styles().then(() => { root.style.position = root.style.inset = root.style.zIndex = root.style.overflow = root.style.background = ''; });   // covers the screen even before its styles are here
+  const over = kind === 'small' && loadingUp(); if (over) cover.style.background = 'none';   // the loading screen is there already: the letters stand on its picture
+  root.style.cssText += ';position:fixed;inset:0;z-index:40;overflow:hidden;background:' + (over ? 'none' : 'var(--edge)'); const plain = styles().then(() => { root.style.position = root.style.inset = root.style.zIndex = root.style.overflow = root.style.background = ''; });   // covers the screen even before its styles are here
   for (const c of root.children) c.hidden = true; plain.then(() => { for (const c of root.children) c.hidden = false; });
   document.body.append(root); document.body.classList.add('zoneTitleUp');
   const shown = Promise.all([plain, first.decode ? first.decode().catch(() => {}) : null]);
