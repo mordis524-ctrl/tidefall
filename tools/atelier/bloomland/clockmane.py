@@ -5,7 +5,7 @@ import sys,os
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../redmoon'))
 from stonekit import *
 g=np.random.default_rng(17)
-COAT=('#4a1c3c','#94432f','#d9803a','#f6b45a','#ffe2a0');CREAM=('#8a4a4c','#d99a72','#fbdcaa','#fff4d8','#fffdf0');GOLD=('#a83a0c','#f08a0c','#ffc414','#ffe432','#fffbb0');LEAF=('#0c3a2c','#1f7040','#55a83a','#a4d84a','#eefa9c');NOSE=('#4a1438','#a03050','#e8647a','#ffb0b0');CLAW=('#7a4a58','#e8c8a0','#fff8e4');SEED=('#5a2a20','#a05a30','#e0a050')
+COAT=('#4a1c3c','#94432f','#d9803a','#f6b45a','#ffe2a0');CREAM=('#8a4a4c','#d99a72','#fbdcaa','#fff4d8','#fffdf0');GOLD=('#a8340c','#f07c08','#ffac0c','#ffd21c','#fff59a');LEAF=('#0c3a2c','#1f7040','#55a83a','#a4d84a','#eefa9c');NOSE=('#4a1438','#a03050','#e8647a','#ffb0b0');CLAW=('#7a4a58','#e8c8a0','#fff8e4');SEED=('#5a2a20','#a05a30','#e0a050')
 glow('seed','#fffaf0',.55,1.,.62);glow('puff','#fff1c8',.62,1.,.50);glow('dew','#fff2a0',1.1,1.,.6)
 B=bone;B('root',None,(0,0,0));B('hips','root',(0,.95,1.60));B('chest','hips',(0,.10,1.64));B('neck','chest',(0,-.72,1.95));B('head','neck',(0,-1.05,2.34))
 SH=(.52,-.62,1.62);EL=(.64,-.34,.92);PW=(.62,-.62,.20);bones2('arm','chest',SH);bones2('fore','arm',EL,True);bones2('paw','fore',PW,True)
