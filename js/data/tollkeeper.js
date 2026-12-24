@@ -36,13 +36,14 @@ export const TOLL_KIT = {
   Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.5, reachM: 3.6, nearM: 2.9, radiusM: 3.2, aside: 1.05, damage: 42, stuckSeconds: 1.4, dread: .30,   // dread = how dark the sky gets while the club is up
     ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown', mood: 'arenaTint', gather: 'tollGather' } },
   // FAR: his answer to a hero who stays out of his way. After `after` seconds farther off than `metres` he comes faster, throws the chain sooner
-  // and a second time when it missed, and his slam starts from farther away and sends `waves` rings that run farther. It fades when the hero is near
-  far: { metres: 6.4, after: .8, fade: 1.6, stride: 1.8, chain: 4, slam: 1.35, slamRange: 12.5, ringRadius: 14, waves: 2, waveGap: .8 },
+  // and a second time when it missed, and his slam starts from farther away and sends `waves` rings that run farther. It fades when the hero is near.
+  // bite = the chain and the rings of water hurt that much more then; hurry = his rests are that much shorter meanwhile: an opening is for the one who stands beside him
+  far: { metres: 7.3, after: .3, fade: .35, stride: 1.9, hurry: 2.2, chain: 3, slam: 3.2, slamRange: 12.5, ringRadius: 14, waves: 2, waveGap: .8, bite: 1.3 },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
   W: { name: 'Toll', cooldown: 19, windup: 1.75, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 78, knockback: 4, hurry: 1.12,
     look: { blaze: 'tollBlaze', ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
   // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
-  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 46, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
+  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 50, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.
   // lightAt/lightEvery and beatAt/beatEvery are the times of the clip `bells` (tools/atelier/tollkeeper/moves.py): change both.
   R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 2.5, outer: 5.9, inner: 2.1, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 72, grace: .8, tiredSeconds: 3.2,
