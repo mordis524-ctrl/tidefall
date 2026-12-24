@@ -5,7 +5,7 @@
 // Nobody loses his place in his own story: the Keep counts for a hero whose story has reached it, for anybody else it is simply a run.
 import {coop} from '../coop/state.js';
 import {COOP} from '../data/coop.js';
-import {HELP_CLASS,HELP_HIT} from '../data/demo/fights.js';
+import {guardShare,hitShare} from '../data/demo/fights.js';
 import {book} from './book.js';
 import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
@@ -63,8 +63,8 @@ export function createDemo(g){
       if(G.bossBeaten&&!S.won)win();if(S.won)ending(dt);
     },
     frame(){},restore(){},clickAt:()=>false,room:()=>undefined,
-    help:()=>HELP_HIT[hero?.cls]||1,
-    guard(d){const k=HELP_CLASS[hero?.cls];return k?Math.max(1,Math.round(d*k)):d;},   // as in js/demo/index.js
+    help:e=>hitShare(hero?.cls,e),
+    guard(d){const k=guardShare(hero?.cls,!!G.boss);return k!==1?Math.max(1,Math.round(d*k)):d;},   // as in js/demo/index.js
     fall(){return keep.fall();},
     damage(d){if(hero&&d>book(hero).hit)hero.demo.hit=d;}
   };

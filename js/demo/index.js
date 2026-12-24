@@ -16,7 +16,7 @@ import {fighting} from '../bellwake/calm.js';
 import {STALLS} from '../data/stalls.js';
 import {BOOK,bookOf} from '../data/demo/index.js';
 import {createWays} from './ways.js';
-import {HELP_CLASS,HELP_HIT} from '../data/demo/fights.js';
+import {guardShare,hitShare} from '../data/demo/fights.js';
 import {createBrawls} from './brawl.js';
 import {book} from './book.js';
 import {CAVE_BACK,CAVE_OUT,FALL,SLIDE,inCave} from '../data/demo/cave.js';
@@ -51,11 +51,12 @@ export function createDemo(g){
   const live=()=>G.running&&!!G.hero&&!st.dead&&G.warm,near=(e,r)=>Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<r;
 
   // ---- on foot: around corners, up to somebody ----
-  function walkTo(x,z){const p=player.position,w=ways.find([p.x,p.z],[x,z]);steps=w.slice(1);st.target=null;tap=.35;next();}
+  let whither=null,again=0;   // caught on an edge on the way: look for the way again from here, three times at most
+  function walkTo(x,z,retry){if(!retry)again=0;whither=[x,z];const p=player.position,w=ways.find([p.x,p.z],[x,z]);steps=w.slice(1);st.target=null;tap=.35;next();}
   function next(){if(!steps?.length){steps=null;return;}moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}
   function follow(dt){if(!steps)return;if((tap-=dt)>0&&G.held){moveTo.set(steps[0][0],0,steps[0][1]);G.moving=true;}const p=player.position,[x,z]=steps[0];
     if(Math.hypot(moveTo.x-x,moveTo.z-z)>.05||st.target){steps=null;return;}
-    if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.4){steps=null;return;}steps.shift();next();}}
+    if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.4){steps=null;if(whither&&again++<3)walkTo(...whither,true);return;}steps.shift();next();}}
 
   // the cave behind the waterfall is a pocket of its own: its door on this side
   // (inside, the slide goes down only: above it the way out is back up, on the shore it is the quick one)
@@ -140,8 +141,8 @@ export function createDemo(g){
     pin(){const g=quests&&!quests.talking&&quests.goal();if(!g)return null;const P=player.position,at=through([P.x,P.z],g.at)||g.at;if(zone===VALE&&inCave(...at))return null;return {at:[...at],name:'Your next step',icon:'star',color:'#ffd25e',detail:document.querySelector('#qTrack b')?.textContent||''};},
     // the camera comes closer while there is nobody to fight (not in the Keep), and steps back before a camp is in reach
     closer(dt,wide){const want=zone===KEEP||wide>1.04||brawls?.on||enemies.some(e=>!e.dead&&near(e,24))?1:.84;calm+=(want-calm)*(1-Math.exp(-dt*(want>calm?2.6:.9)));return calm;},
-    help:()=>HELP_HIT[hero?.cls]||1,
-    guard(d){const k=(HELP_CLASS[hero?.cls]||1)*(keep?.ease()||1);return k<1?Math.max(1,Math.round(d*k)):d;},
+    help:e=>hitShare(hero?.cls,e),
+    guard(d){const k=guardShare(hero?.cls,!!G.boss)*(keep?.ease()||1);return k!==1?Math.max(1,Math.round(d*k)):d;},
     cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
     // the Keep opens for guests with a place card (js/travel.js asks; the door in the Vale too)
     allows(id){const m=hero?.quests['demo.table'];if(id===KEEP)return !!m&&(['keep','home'].includes(m.step)||!!m.out);return id===TOWN||id===VALE;},

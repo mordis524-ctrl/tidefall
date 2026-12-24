@@ -39,6 +39,7 @@ export function travelURL(id,heroId=null){
   if(NEW.opening&&!NEW.demo)p.set('opening','');   // OPENING
   if(NEW.demo&&NEW.opening)p.set('new','opening');
   if(NEW.demo&&new URLSearchParams(location.search).has('town'))p.set('town','');   // TOGETHER IN TOWN: the test link stays on
+  if(NEW.demo&&new URLSearchParams(location.search).has('captain'))p.set('captain',new URLSearchParams(location.search).get('captain'));   // DEMO: a harder Captain to try
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }

@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-24 (11:20 am) - Claude (Opus 5.6): the Keep in the demo
+- **Enemies walk around things** (js/game/enemyUpdate.js, `jammed`, `corner`, all zones): a crate right between an enemy and the hero held it there forever and the room never got clear. Test: `node tools/bots/corner.mjs <zone> <seed>`: in the Keep 15 of 80 stuck before, 3 now; Ember Depths still 19 of 64 in the worst spots.
+- **The Captain's slow entrance and his death scene are on in the demo** (`captainEnters`, without the boss door): about 8 s, nothing is built while it plays. Test: tools/demo/captain.mjs.
+- **The Warrior in the demo:** he needed 98 s and 4 potions for the champions' room, everybody else 30 s and none. Now 34 s and 1 (js/data/demo/fights.js, `HELP_CLASS`). No bonus on hits against the Captain. The champions hit a little softer in the demo.
+- **The owner, 10:57 am: not too easy. Bosses should feel like "Elden Ring light". He plays first, then we raise it.** Dial: `CAPTAIN` in js/data/demo/fights.js, to try on a link: `&captain=1.4`. Bots at level 4, careful and good players together: x1 wins 39 of 40, x1.4 32 of 40, x1.8 15 of 40.
+- **The quest guide** looks for its way again when it gets caught on an edge (Lookout Hill). The end of the demo, alone, with a refresh: tools/demo/keepsake.mjs.
+- **Not checked:** a person playing it, real speed, sound.
+
 ## 2026-12-24 (8 to 9 am) - Claude (Opus 5.6): the second looks pass, live
 - **The new Warrior is on** (owner, 7:50 am). The old one: `&old=newWarrior`.
 - **Live, each with a switch:** `fineGround` (finds, first camp, party; the Vale has `closeGround`), `softShade`, `closeTalks` (demo), `spreadOut` (Bellwake only), `bigHits`. Demo: a new first camp, new campfires, a clearer Lookout Hill.
@@ -1314,6 +1322,14 @@ Verification: isolated Node harness with simulated DOM, stubbed rendering, clock
 - Next ideas: put it on the travel map, make the outer ring path a second walkable loop, place lights on the big crystals, ice enemies here.
 - Chat's item art branch (chat-item-art-2) was not on GitHub at the time of this pass, so it is not reviewed yet.
 # Handoff
+
+## 2026-12-24 (11:20 am) - Claude (Opus 5.6): the Keep in the demo
+- **Enemies walk around things** (js/game/enemyUpdate.js, `jammed`, `corner`, all zones): a crate right between an enemy and the hero held it there forever and the room never got clear. Test: `node tools/bots/corner.mjs <zone> <seed>`: in the Keep 15 of 80 stuck before, 3 now; Ember Depths still 19 of 64 in the worst spots.
+- **The Captain's slow entrance and his death scene are on in the demo** (`captainEnters`, without the boss door): about 8 s, nothing is built while it plays. Test: tools/demo/captain.mjs.
+- **The Warrior in the demo:** he needed 98 s and 4 potions for the champions' room, everybody else 30 s and none. Now 34 s and 1 (js/data/demo/fights.js, `HELP_CLASS`). No bonus on hits against the Captain. The champions hit a little softer in the demo.
+- **The owner, 10:57 am: not too easy. Bosses should feel like "Elden Ring light". He plays first, then we raise it.** Dial: `CAPTAIN` in js/data/demo/fights.js, to try on a link: `&captain=1.4`. Bots at level 4, careful and good players together: x1 wins 39 of 40, x1.4 32 of 40, x1.8 15 of 40.
+- **The quest guide** looks for its way again when it gets caught on an edge (Lookout Hill). The end of the demo, alone, with a refresh: tools/demo/keepsake.mjs.
+- **Not checked:** a person playing it, real speed, sound.
 
 ## 2026-12-17 · ChatGPT (chat-walls)
 - Added `addWall`, `addBrokenWall` and `addTower` in `js/keepKit.js`. Each takes a parent and placement options and returns `{ boxes, circles }`. The courtyard registers those shapes and supplies seeded tower debris. The overhead gate lintel returns empty lists.

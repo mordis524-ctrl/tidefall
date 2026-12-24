@@ -14,7 +14,7 @@ export function note(zone, seed) {
 // The next page's address. What a test link asked for stays on.
 export function startTrip(zone, seed) {
   const was = new URLSearchParams(location.search), p = new URLSearchParams({ demo: '', coop: coop.host ? '' : coop.code, trip: '', zone, seed });
-  for (const k of ['town', 'new', 'old', 'coopLocal', 'lag', 'jitter', 'peer', 'wasd', 'fps', 'name']) if (was.has(k)) p.set(k, was.get(k));
+  for (const k of ['town', 'new', 'old', 'coopLocal', 'lag', 'jitter', 'peer', 'wasd', 'fps', 'name', 'captain']) if (was.has(k)) p.set(k, was.get(k));
   return note(zone, seed) ? location.pathname + '?' + p : null;
 }
 export const endTrip = () => { try { sessionStorage.removeItem(mine(coop.host)); sessionStorage.removeItem(BACK); } catch (e) { /* storage blocked */ } };
