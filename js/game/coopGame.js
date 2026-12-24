@@ -218,7 +218,7 @@ coop.begin = () => {
 };
 // DEMO: his own hero from the demo's drawer, saved like always. His place in his own story stays what it was: only the zone of this visit is the Keep.
 function beginDemo() {
-  const h = loadHero(coop.heroId), home = h.zone; G.quickHero = false; applyHero(h); h.zone = home; coop.lift = st.lvl;
+  document.getElementById('coop').classList.add('demo'); const h = loadHero(coop.heroId), home = h.zone; G.quickHero = false; applyHero(h); h.zone = home; coop.lift = st.lvl;
   st.pots = Math.max(st.pots, COOP.demo.potions); G.run = { id: h.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: false, died: false };
   clearRun(); rooms.start(0); st.hp = st.maxHp; updPots(); G.running = true; G.paused = false; saveNow(); listen();
 }
@@ -286,10 +286,10 @@ const wants = who => { wish ??= { t: 0, all: 0 }; wish[who] = true; };
 function endCard() {
   const f = coop.friend, busy = !G.demo?.after || G.demo.closing.on || menuOpen() || inv.classList.contains('open') || $('treasure').open || $('hatch').classList.contains('on');
   if (busy) { if (panel.cardId === 'end' || panel.cardId === 'wait2') panel.card(null); return; }
-  const home = { label: 'Go home for supper', go: coop.leave };
+  const home = { label: 'Go home', go: coop.leave };
   if (wish?.mine) panel.card('wait2', 'Once more', f ? `As soon as ${f.name} is ready.` : 'Here we go.', null, home);
   else if (coop.guest && !f) panel.card('end', 'You beat the Captain!', 'Look around as long as you like.', null, home);
-  else panel.card('end', 'You beat the Captain!', wish ? `${f.name} wants to go again. You too?` : G.demo.said || 'Everything you earned is saved.', { label: f ? 'Once more, together' : 'Once more', go() { wants('mine'); if (f) coop.tell('again'); } }, home);
+  else panel.card('end', 'You beat the Captain!', wish ? `${f.name} wants to go again. You too?` : G.demo.said || 'Everything you earned is saved.', { label: 'Once more', go() { wants('mine'); if (f) coop.tell('again'); } }, home);
 }
 
 // ================= every frame =================

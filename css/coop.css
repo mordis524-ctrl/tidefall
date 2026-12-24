@@ -79,3 +79,9 @@
 #coop .coCard.small .panel{padding:16px 22px}
 /* co-op has no town to go back to */
 body.coop #treasure [data-town],body.coop #pEdit{display:none!important}
+/* DEMO: the small card after the closing page stays low and flat, so both heroes can be seen; the closing page has the screen to itself */
+#coop.demo .coCard.small .panel{width:min(520px,calc(100vw - 24px));padding:12px 26px 10px}
+#coop.demo .coCard.small h2{font-size:26px;margin:0 0 4px;white-space:nowrap}
+#coop.demo .coCard.small p{font-size:15px;margin:0 0 6px}
+#coop.demo .coCard.small button{min-height:0;padding-block:9px}
+body.demoEnded #coop{opacity:0;pointer-events:none}
