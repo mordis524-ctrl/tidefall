@@ -363,8 +363,9 @@ const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, i
 const last = {};
 
 // more = changes for this one time, in the words of js/data/sounds.js: sfx('roar', { big: true, echo: .5, duck: 1.5 })
+let quiet = false; export const hush = on => { quiet = on; };   // SCENE VIEWER: silent while a scene is run up to a moment
 export function sfx(name, more) {
-  if (!ctx || vol <= 0 || (!SOUNDS[name] && !recorded.has(name))) return;
+  if (quiet || !ctx || vol <= 0 || (!SOUNDS[name] && !recorded.has(name))) return;
   const now = ctx.currentTime;
   if (now - (last[name] ?? -1) < (GAP[name] ?? .03)) return;
   last[name] = now;

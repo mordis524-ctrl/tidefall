@@ -31,7 +31,7 @@ export function impactCamera(scene,focus) {
     } else if(current) {
       age+=dt;
       // Hold only the presented image. Input, collision and timers still advance.
-      if(!graphics.reduceShake && age<current.hold) return;
+      if(!graphics.reduceShake && age<current.hold && !api.show) return;
     } else {draw();wash.visible=false;return;}
     const s=current, f=Math.max(0,1-age/.33)**2;
     const pulse=Math.max(0,1-age/.19)**2;
@@ -47,5 +47,7 @@ export function impactCamera(scene,focus) {
   }
   // under the loading screen: the warm-up's blows must not hold the picture, and the wash is drawn once, unseen
   const forget=()=>{pending=current=null;wash.material.uniforms.strength.value=0;wash.visible=true;};
-  return {impact,render,forget};
+  const drop=()=>{pending=current=null;lamp.intensity=0;wash.visible=false;};   // SCENE VIEWER: nothing left over from before
+  const api={impact,render,forget,drop,show:false};   // show = draw also while a blow holds the picture (SCENE VIEWER)
+  return api;
 }

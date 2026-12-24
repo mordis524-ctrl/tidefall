@@ -61,7 +61,16 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
-function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+// SCENE VIEWER (js/boss/viewer.js, test links only): one short step of only what a boss scene is made of, undrawn
+function sceneStep(dt){G.t+=dt;G.vale?.update(dt,G.t,G.boss,G.bossBeaten);updBossSys(dt);updateEnemies(dt);bossScene.update(dt);tickFx(dt);
+  heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});bossScene.hands();updateCamera(dt);lens.render(camera,dt,()=>visuals.render(camera,dt,()=>{}));}
+const tickFx=dt=>{for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0)dropFx(i);}};
+const dropFx=i=>{const f=fx[i];scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);};
+const picture=dt=>lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);lens.drop();visuals.calm();},lens,scenes:bossScene.scenes,door:bossScene.door,hero:heroModel,player,brains:BRAINS,canvas:renderer.domElement};
+function frame(_,hidden){
+  if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){picture(0);G.film.drawn();}clock.getDelta();requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
+  const dt=G.film?G.film.dt:Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if(titleHolds()&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
@@ -99,7 +108,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   atlas?.update(G.t); // MAP: sample after movement
   tickHits(dt);   // HITFEEL
   engine.update(dt);if(G.running&&!G.paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
-  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);}}
+  tickFx(dt);
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
@@ -126,7 +135,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   updateScenery();
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
-  if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+  if(!hidden){picture(dt);G.film?.drawn();}
   keepShaders();   // SPEED
   G.vale?.restore(camera);
   if(!hidden)requestAnimationFrame(frame);}
