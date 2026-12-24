@@ -8,3 +8,5 @@
 #demoLook{position:fixed;left:0;top:0;z-index:8;cursor:pointer;padding:calc(9*var(--u)) calc(24*var(--u));border-radius:calc(26*var(--u));border:max(1.5px,calc(2.5*var(--u))) solid #a8fff2;outline:calc(4*var(--u)) solid var(--ink);background:linear-gradient(#1f7688,#0a1a40);color:#f4fffd;font:800 max(14px,calc(25*var(--u)))/1.2 Nunito,sans-serif;white-space:nowrap}
 #demoLook[hidden]{display:none}#demoLook:hover{background:linear-gradient(#ff8f7a,#b0245a)}
 html.qTalking :is(#demoShout,#demoLook,#zoneTitle,#demoFound){opacity:0!important;pointer-events:none!important}
+/* The short stories: night falls while somebody talks (js/demo/storyProps.js) */
+#demoNight{position:fixed;inset:0;display:none;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 62% 45%,#1b2a6acc,#070b2cf5 78%)}

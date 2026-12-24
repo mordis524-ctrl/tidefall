@@ -15,9 +15,10 @@ export const PEOPLE=[
     shopHello:['Put them down here. Gently. The bench is level, and I’d like to keep it that way.','Three alike makes a better one. Two alike makes a sad face.','Let’s see what the grass gave you today.'],
     lines:[
       {id:'demo.roz.toldAfter',once:true,weight:4,when:{...told,...won},text:'Gert walked here. Eleven miles, at her age. She looked at the stone, and she looked at me, and she said, “Who told you?”'},
-      {id:'demo.roz.hintAfter',once:true,weight:4,when:{...hint,...won},text:'You KNEW! You stood there with a face like a shut door, and you KNEW! …I found it at four in the morning. All by myself. Thank you.'},
+      {id:'demo.roz.hintAfter',once:true,weight:4,when:{quest:[Q,'hint'],...won},text:'You KNEW! You stood there with a face like a shut door, and you KNEW! …I found it at four in the morning. All by myself. Thank you.'},
       {id:'demo.roz.told',when:told,text:'Some nights I lie there and wonder if I’d have seen it by myself. I’d have seen it. …I’d have seen it.'},
       {id:'demo.roz.hint',weight:1,when:{...hint,not:won},text:'I turned my stone around today. I think I like it better from this side. Did you just cough?'},
+      {id:'demo.roz.found',weight:1,when:{...hint,...won},text:'If you’d told me, I’d have been so mad at you. …I’m a little mad that you didn’t. Pass me that sandwich.'},
       {id:'demo.roz.b',text:'People ask me how I know where to hit it. I don’t. I ask the stone, and then I wait until it stops lying.'}]},
   {id:'demo.gert',zone:T,name:'Gert',job:'Taught Roz',when:{...won,quest:[Q,'done']},at:AT.gert,face:-.35,color:'#7a4a68',look:{model:'heroFRobe',hair:'#e9e4dc',dye:{main:'slate',trim:'cream',metal:'slate'},scale:.8},
     wear:[['bun','#e9e4dc'],['shawl','#7a4a68'],['glasses','#3a2a20']],build:[.94,1.04,1.1],idle:.5,voice:{pitch:228,sway:.08,pace:5.2,size:.92,breath:.3,buzz:'reed',bounce:0},
@@ -32,13 +33,14 @@ export const QUESTS=[{
   tale:'Twenty-two years, and not one scratch on it.',
   steps:{
     start:{note:'A woman by the road north of Petal Landing is about to cut a stone. She’s been about to for a while.',at:R,talk:'lunch.meet',next:'mile'},
-    mile:{note:'Look at Gert’s old milestone, by the bell at Threewinds. Roz says there’s a crack in it.',at:AT.mile,near:2.4,talk:'lunch.mile',next:'back',
+    mile:{note:'Look at Gert’s old milestone, by the bell at Threewinds. Roz says there’s a crack in it.',at:AT.mileSide,near:1.3,talk:'lunch.mile',next:'back',
       meanwhile:{[R]:'Is it a big crack? No, don’t tell me. Go and look first. Then don’t tell me.'}},
     back:{note:'Gert’s milestone has a lid. Tell Roz, on the road north of Petal Landing.',at:R,talk:'lunch.back',next:'town'},   // `next` and not `step` in the answer: a talk that goes on would otherwise finish the step after it, too
-    town:{note:'Roz has gone to cut stones by the forge in Applebell Green. Go and see her there.',zone:T,at:RT,talk:'lunch.town',next:[{when:told,to:'told'},{to:'hint'}]}
+    town:{note:'Roz has gone to cut stones by the forge in Applebell Green. Go and see her there.',zone:T,at:RT,talk:'lunch.town',next:[{when:told,to:'told'},{when:won,to:'hintLate'},{to:'hint'}]}   // hintLate: he only comes back after the Captain, and she tells him right away
   },
   end:{
     told:{memory:'You showed Roz the line around her stone. She’d been practicing for twenty-two years to break into a lunch box.',reward:{gold:60,xp:180}},
+    hintLate:{memory:'You saw the line around Roz’s stone, and you didn’t say a word. She found it by herself, at four in the morning.',reward:{gold:60,xp:180}},
     hint:{memory:'You saw the line around Roz’s stone, and you didn’t say a word. She’ll find it. Probably.',reward:{gold:60,xp:180}}
   },
   trace:'Vale: the lid of the milestone at Threewinds stays turned, with a loaf and an apple in it. Town: a workbench beside the forge. told: the stone stands open on it, with a sandwich inside. hint: it stands shut on a cushion, until the Captain has fallen; then it is open.'
@@ -102,7 +104,8 @@ export const SCENES=[
 
   {id:'lunch.town',lines:[
     {who:R+'Town',when:told,text:'There you are! I ate my lunch out of a stone today. Best sandwich of my life.'},
-    {who:R+'Town',when:hint,text:'There you are! I put my stone up where I can see it. I look at it every morning. It looks back.'},
+    {who:R+'Town',when:{...hint,...won},text:'You KNEW! You stood there with a face like a shut door, and you KNEW! I found it at four in the morning! All by MYSELF!'},
+    {who:R+'Town',when:{...hint,not:won},text:'There you are! I put my stone up where I can see it. I look at it every morning. It looks back.'},
     {who:R+'Town',text:'Set a Tidestone in your weapon, and whatever the stone does, your weapon does, too. Bring me three alike, and I’ll cut them into one better one.'}],
    choices:[{text:'I’ll bring you some.'},{text:'Where do I find them?',to:'lunch.find'}]},
   {id:'lunch.find',lines:[{who:R+'Town',text:'Big things drop them. So does anybody who thinks he’s big. The rest are just lying around in silly places. Stones have a lot of time.'}]}

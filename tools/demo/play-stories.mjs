@@ -4,8 +4,8 @@
 import { open } from '../speed/harness.mjs';
 const [, , story, side, out] = process.argv, k = +side, root = new URL('../..', import.meta.url).pathname, ALL = process.argv.includes('all');
 const WANT = {   // words to look for in the answers, tried in this order; else the first one not taken yet
-  goodEnough: ['What was Gert', 'Where did it come', 'Look at the line', 'Turn the top', 'Take the spoon', 'want to be told', k ? 'Say nothing' : 'Show her', 'Where do I find'],
-  grandfather: ['Deal me in', 'middle one', 'other two', 'under the table', 'old man', 'Pull it', 'like it out', 'What do YOU', k ? 'turned his chair' : 'packed a bag', 'Point at', 'And if I'],
+  goodEnough: ['What was Gert', 'Where did it come', 'Look at the line', 'Turn the top', 'Take the spoon', 'want to be told', k ? 'Say nothing' : 'Show her', 'Where do I find', 'Another time'],
+  grandfather: ['Deal me in', 'middle one', 'other two', 'under the table', 'old man', 'Pull it', 'like it out', 'What do YOU', k ? 'turned his chair' : 'packed a bag', 'Point at', 'And if I', 'Another time'],
   quiet: ['Not one word', 'boots', 'Look around', 'Blow out', 'Keep quiet', k ? 'Whisper' : 'Go and get', 'What would June', k ? 'Keep it safe' : 'Say good night']
 }[story], ID = { goodEnough: 'demo.goodEnough', grandfather: 'demo.grandfather', quiet: 'demo.quiet' }[story], FIRST = { goodEnough: 'demo.roz', grandfather: 'demo.merry', quiet: 'demo.harlan' }[story];
 let hero = { id: 'demo1', name: 'Robin', cls: 'ranger', created: 1, played: 1, lvl: 2, titles: { v: 1, seen: { applebellGreen: 1, bellwake: 1 } } };
@@ -28,7 +28,7 @@ async function visit(zone, work) {
         const j = [...WANT.map(w => s.answers.findIndex((a, m) => a.includes(w) && !used[sc + a])).filter(x => x >= 0), s.answers.findIndex(a => !used[sc + a]), 0].find(x => x >= 0);
         if (ALL || /meet|house|lid$|ned\.why|cards\.last|quiet\.do|town|look|mile$|won|lost|none/.test(sc)) await shot(`${name}_${String(++n).padStart(2, '0')}_${sc}`);
         console.log(`  ${sc}: ${s.answers.join(' | ')}  => ${s.answers[j]}`); used[sc + s.answers[j]] = 1; await g.p.evaluate(j => I.G.demo.quests.talk.pick(j), j); await g.step(30, false); seen = sc;
-      } else { if (s.line && s.line !== talk.last && (/said|both|say$|keep$|words|win|lost/.test(sc))) { talk.last = s.line; await g.step(50, false); await shot(`${name}_${String(++n).padStart(2, '0')}_${sc}`); console.log('  “' + s.line + '”'); } await g.p.evaluate(() => I.G.demo.quests.talk.next()); await g.step(4, false); }
+      } else { if (s.line && s.line !== talk.last && (/said|both|say$|keep$|night|words|win|lost/.test(sc))) { talk.last = s.line; await g.step(50, false); await shot(`${name}_${String(++n).padStart(2, '0')}_${sc}`); console.log('  “' + s.line + '”'); } await g.p.evaluate(() => I.G.demo.quests.talk.next()); await g.step(4, false); }
       await g.p.waitForTimeout(10);
     }
     await g.step(50, false);

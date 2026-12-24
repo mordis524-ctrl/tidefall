@@ -3,16 +3,18 @@
 import {AT} from './spots.js';
 const V='bellwake',Q='demo.quiet',J='demo.june',W='demo.hush',H='demo.harlan',B='demo.pickle';
 const say={picked:[J,'say']},keep={picked:[J,'keep']},won={beat:'drownedKeep'},step=s=>({quest:[Q,s]});
+// It takes a while: if the Captain fell before this story ended (the endings called Late), Harlan talks about other things first
+const later={any:[{quest:[Q,'say']},{quest:[Q,'keep']},{met:[H,2]}]};
 const his={pitch:128,sway:.12,pace:5.8,size:1.16,breath:.44,buzz:'soft',bounce:.03},june={pitch:246,sway:.28,pace:8,size:.96,breath:.16,buzz:'round',bounce:.14};
 const NIGHT='’Night, you old goat. Scoot over.';
 export const PEOPLE=[
   {id:H,zone:V,name:'Harlan',job:'Whispers',at:AT.harlan,face:.3,color:'#5a6f8f',
-    spots:[{when:step('both'),at:AT.harlanIn,face:1.2},{when:step('after'),at:AT.harlanWindow,face:-.5},{when:say,at:AT.harlanPorch,face:.35},{when:keep,at:AT.gate,face:.2}],
+    spots:[{when:{any:[step('both'),step('night')]},at:AT.harlanIn,face:.35},{when:step('after'),at:AT.harlanWindow,face:-.5},{when:say,at:AT.harlanPorch,face:.35},{when:keep,at:AT.gate,face:.2}],
     look:{model:'heroMRobe',hair:'#b8b4ac',dye:{main:'royal',trim:'cream',metal:'slate'},scale:1.02},wear:[['knitCap','#8a4a3a'],['beard','#cfcabf'],['scarf','#d98f4a']],build:[.98,1.06,1],idle:.6,voice:his,
     lines:[
-      {id:'demo.harlan.sayAfter',once:true,weight:5,when:{...say,...won},text:'She said “Good night” in MY voice last night. The rest was still June. So we’re about half and half now. That’s how it always was.'},
-      {id:'demo.harlan.keepYou',once:true,weight:5,when:{...won,picked:[W,'you'],any:[keep]},text:'She learned “Good night.” In your whisper, {name}. She says your part, and then June’s. I just lie there and listen.'},
-      {id:'demo.harlan.keepHim',once:true,weight:5,when:{...won,picked:[W,'him'],any:[keep]},text:'She learned “Good night,” from that one time. She does my part, and then June’s. Both of us. I just lie there and listen.'},
+      {id:'demo.harlan.sayAfter',once:true,weight:5,when:{...say,...won,...later},text:'She said “Good night” in MY voice last night. The rest was still June. So we’re about half and half now. That’s how it always was.'},
+      {id:'demo.harlan.keepYou',once:true,weight:5,when:{...won,picked:[W,'you'],any:[{...keep,...later}]},text:'She learned “Good night.” In your whisper, {name}. She says your part, and then June’s. I just lie there and listen.'},
+      {id:'demo.harlan.keepHim',once:true,weight:5,when:{...won,picked:[W,'him'],any:[{...keep,...later}]},text:'She learned “Good night,” from that one time. She does my part, and then June’s. Both of us. I just lie there and listen.'},
       {id:'demo.harlan.say1',once:true,weight:2,when:say,text:'I’ve been talking all morning. I’m hoarse! She told me to eat something. I couldn’t tell you which of them that was.'},
       {id:'demo.harlan.say2',when:say,text:'She does my cough now, in June’s voice. I laughed so hard that now she does that, too.'},
       {id:'demo.harlan.keep1',once:true,weight:2,when:keep,text:'I put a rug down, for the boots. It’s nice and quiet in there. The good kind. Like when somebody’s reading in the same room.'},
@@ -23,6 +25,8 @@ export const PEOPLE=[
       {id:'demo.pickle.sayAfter',once:true,weight:5,when:{...say,...won},voice:his,text:'Boots, Pickle!'},
       {id:'demo.pickle.a',text:'Boots, Harlan!'},{id:'demo.pickle.b',text:'Did you eat?'},{id:'demo.pickle.c',text:'Who left this open?'},{id:'demo.pickle.d',text:'That’s my GOOD spoon.'}]}
 ];
+const SAY={memory:'Harlan says good night to June’s bird, and June says good night back. It won’t always be her voice.',reward:{gold:60,xp:180}},
+  KEEP={memory:'Harlan knows what the bird is waiting for. He keeps it safe, and every night he scoots over.',reward:{gold:60,xp:180}};
 export const QUESTS=[{
   id:Q,name:'Indoor Voice',giver:H,land:V,kind:'side',level:1,needs:{},topic:'About the bird',
   tale:'He hasn’t said a word in his own house for two years.',
@@ -32,16 +36,16 @@ export const QUESTS=[{
       meanwhile:{[H]:'It’s open. Wipe your feet, or you’ll hear about it.'}},
     fetch:{note:'The bird is looking for Harlan to say something. Get him. He’s by the road.',at:H,talk:'quiet.fetch',
       meanwhile:{[B]:'…'}},
-    both:{note:'Go in with Harlan.',at:AT.door,near:1.8,talk:'quiet.both',next:'after'},
-    after:{note:'Harlan is standing outside in his socks. Talk to him.',at:H,talk:'quiet.after'}
+    both:{note:'Harlan has gone in. Go with him.',at:AT.door,near:1.8,talk:'quiet.both',next:'after'},
+    after:{note:'Harlan is standing out in the grass in his socks. Talk to him.',at:H,talk:'quiet.after',next:'night'},
+    night:{note:'Harlan has gone in to bed. Wait outside his window for a minute.',at:AT.watch,near:1.6,talk:'quiet.night',next:[{when:{...say,...won},to:'sayLate'},{when:say,to:'say'},{when:won,to:'keepLate'},{to:'keep'}]}
   },
   end:{
-    say:{memory:'Harlan says good night to June’s bird, and June says good night back. It won’t always be her voice.',reward:{gold:60,xp:180}},
-    keep:{memory:'Harlan knows what the bird is waiting for. He keeps it safe, and every night he scoots over.',reward:{gold:60,xp:180}}
+    sayLate:SAY,keepLate:KEEP,say:SAY,keep:KEEP
   },
   trace:'say: the door stands open, Harlan and the perch are out on the step, with two cups between them. keep: a long rug lies on the grass from the road to the door, so that no boots can be heard, and the door knocker wears a sock.'
 }];
-const talk={text:'Say good night to her, Harlan.',do:{pick:[J,'say'],end:'say'},to:'quiet.say'},safe={text:'Keep it safe. Now you know it’s in there.',do:{pick:[J,'keep'],end:'keep'},to:'quiet.keep'};
+const talk={text:'Say good night to her, Harlan.',do:{pick:[J,'say']},to:'quiet.say'},safe={text:'Keep it safe. Now you know it’s in there.',do:{pick:[J,'keep']},to:'quiet.keep'};
 const boots={text:'(Take off your boots.)',to:'quiet.boots'},look={text:'(Look around.)',to:'quiet.look'},lamp={text:'(Blow out the lamp.)',to:'quiet.lamp'};
 const whisper={text:'(Whisper.) “Good night.”',counts:true,do:{pick:[W,'you']},to:'quiet.said'},fetch={text:'(Go and get Harlan.)',counts:true,do:{pick:[W,'him'],step:'fetch'}};
 const scoot={who:null,text:'And the magpie shuffles over on her perch, one foot at a time, until there’s room for somebody beside her.'};
@@ -97,14 +101,17 @@ export const SCENES=[
     {who:H,text:'Or I never say it again. Then it stays in there, exactly the way she said it. …What would you do?'}],
    choices:[talk,safe,{text:'What would June say?',to:'quiet.june'}]},
   {id:'quiet.june',lines:[{who:H,text:'“Boots, Harlan.” That’s what June would say. She was never much help with the big things.'}],choices:[talk,safe]},
-  {id:'quiet.say',lines:[
-    {who:null,text:'You’re still by the road when the lamp goes out. Somebody clears his throat. It takes him three tries.'},
-    {who:H,off:true,text:'Good night, June.'},
-    {who:B,off:true,text:NIGHT},
-    {who:null,text:'A bed creaks. He scoots over.'}]},
-  {id:'quiet.keep',lines:[
-    {who:null,text:'You’re still by the road when the lamp goes out. Through the window you can see a man and a bird. They’re both waiting.'},
-    {who:null,text:'Nobody says a word. After a while, he scoots over.'}]}
+  {id:'quiet.say',lines:[{who:H,text:'All right. …All right. Would you wait out here a minute? In case I can’t do it.'}]},
+  {id:'quiet.keep',lines:[{who:H,text:'Yes. …Yes, I think so, too. Would you wait out here a minute? I don’t want to go in all by myself.'}]},
+
+  // ---- night (js/demo/storyProps.js makes it dark while they talk) ----
+  {id:'quiet.night',lines:[
+    {who:null,when:say,text:'It gets late. Harlan blows out the lamp. You hear him clear his throat. It takes him three tries.'},
+    {who:H,off:true,when:say,text:'Good night, June.'},
+    {who:B,off:true,when:say,text:NIGHT},
+    {who:null,when:say,text:'A bed creaks. He scoots over.'},
+    {who:null,when:keep,text:'It gets late. Harlan blows out the lamp. The bird tips her head and looks at him. He looks at the bird. They wait.'},
+    {who:null,when:keep,text:'Nobody says a word. After a while, he scoots over.'}]}
 ];
 export const CHOICES={[J]:{answers:['say','keep'],at:'quiet.do'},[W]:{answers:['you','him'],at:'quiet.lamp'}};
 export const LINES=[];

@@ -73,7 +73,7 @@ const house=({w=4.6,d=3.2,roof=['#3ca9a3','#256778'],edge='#e8c98c',open=false})
   if(!open)o('box','+'+p.paper,0,h/2+.2,0,w,h,d);
   else{                                                                 // left of the window, over it, under it, and the room behind it
     const a=w*.52-w/2;o('box','+'+p.paper,(a-w/2)/2,h/2+.2,0,a+w/2,h,d);o('box','+'+p.paper,(a+w/2)/2,h+.02,0,w/2-a,.36,d);o('box','+'+p.paper,(a+w/2)/2,.58,0,w/2-a,.76,d);o('box','+'+p.paper,w/2-.09,h/2+.2,0,.18,h,d);
-    o('box','#c98a55',(a+w/2)/2,1.4,-.25,w/2-a,1.3,d-1.1);for(const y of [1.32,1.72])o('box','#8a5230',(a+w/2)/2-.35,y,z-.62,1.1,.06,.3);for(let i=0;i<5;i++)o('rod',['#f2a7b5','#7fb4d8','#fff1d8','#e8b84a','#7fbf5a'][i],a+.22+i*.21,(i%2?1.42:1.82),z-.6,.075,.16,.075);o('box',p.wood,(a+w/2)/2,1.0,z+.06,w/2-a+.2,.1,.42);o('rod',p.bark,w/2-.5,1.98,z-.35,.02,.3,.02);o('cap',p.roof,w/2-.5,1.86,z-.35,.2,.14,.2);o('puff','+'+p.glow,w/2-.5,1.72,z-.35,.13,.15,.13);
+    o('box','#c98a55',(a+w/2)/2,1.4,-.25,w/2-a,1.3,d-1.7);for(const y of [1.32,1.72])o('box','#8a5230',(a+w/2)/2-.35,y+.12,z-.95,1.1,.06,.26);for(let i=0;i<5;i++)o('rod',['#f2a7b5','#7fb4d8','#fff1d8','#e8b84a','#7fbf5a'][i],a+.22+i*.21,(i%2?1.54:1.94),z-.93,.075,.16,.075);o('box',p.wood,(a+w/2)/2,1.0,z+.06,w/2-a+.2,.1,.42);o('rod',p.bark,w/2-.5,1.98,z-.35,.02,.3,.02);o('cap',p.roof,w/2-.5,1.86,z-.35,.2,.14,.2);o('puff','+'+p.glow,w/2-.5,1.72,z-.35,.13,.15,.13);
   }
   for(const x of [-w/2,w/2])for(const s of [-1,1])o('box',p.bark,x,h/2+.2,s*z,.2,h+.1,.2);o('box',p.bark,0,h+.22,z,w+.2,.18,.22);
   const door=open?-.95:-.9;o('box',p.bark,door,1.12,z+.05,1.16,1.95,.12);for(let i=-2;i<=2;i++)o('box',p.wood,door+.2*i,1.1,z+.12,.17,1.78,.08);o('bud','+'+p.sun,door+.38,1.05,z+.2,.07);
@@ -108,7 +108,10 @@ function magpie(){
 export const STORY_BODIES={magpie};
 
 export function createStoryProps(env,zone){
-  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,due=0;
+  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,due=0,dark=0;
+  // night, in a talk only: a blue veil over the world, under the words
+  const veil=document.createElement('div');veil.id='demoNight';veil.setAttribute('aria-hidden','true');document.body.append(veil);
+  const NIGHT={'quiet.lamp':.5,'quiet.wait':.5,'quiet.said':.42,'quiet.both':.42,'quiet.night':.62};
   const q=(id,s)=>({quest:[id,s]}),pick=(id,a)=>({picked:[id,a]}),won={beat:'drownedKeep'};
   // when = words of js/story/facts.js; r = nobody walks through it while it is there
   const put=(o,[x,z],{yaw=0,y=0,s=1,when=null,r=0,off=[0,0]}={})=>{const g=new THREE.Group();g.add(o);g.position.set(x,(groundY(x,z)||0)+y,z);g.rotation.y=yaw;g.scale.setScalar(s);all.add(g);
@@ -132,7 +135,7 @@ export function createStoryProps(env,zone){
     const [u,w]=AT.cabin,say=pick('demo.june','say'),keep=pick('demo.june','keep');put(house({w:4.8,d:3.4,open:true}),AT.cabin);for(const k of [-1.7,0,1.7])circles.push({x:u+k,z:w,r:1.55});
     put(boots(),[u-1.85,w+2.15],{yaw:.25,when:{any:[say,keep,q(Q,'after')]}});
     put(stand(),AT.pickleOut,{yaw:-.2,when:say,r:.3});put(cups(),[AT.harlanPorch[0]-.95,AT.harlanPorch[1]+.1],{when:say,r:.35});
-    put(rug(6.6),[(AT.gate[0]+AT.door[0])/2+.1,38.9],{yaw:.1,when:keep});put(sock(),[u-.95,w+1.98],{y:1.4,when:keep});
+    put(rug(6.6),[(AT.gate[0]+AT.door[0])/2+.35,38.85],{yaw:.1,when:keep});put(sock(),[u-.95,w+1.98],{y:1.4,when:keep});
   }
   if(zone==='applebellGreen'){
     const told=pick('demo.stone','told'),open={any:[{...told,...gone(A)},{...gone(A),...won}]};
@@ -145,5 +148,7 @@ export function createStoryProps(env,zone){
   }
   const look=()=>{for(const e of list){const on=!e.when||!!hero&&know(hero,e.when,{zone});e.g.visible=on;if(e.c)e.c.z=on?e.home:9999;}};
   look();
-  return {list,meet(h){hero=h;look();},update(dt){if((due-=dt)>0||!hero)return;due=.3;look();}};
+  return {list,meet(h,q){hero=h;quests=q;look();},update(dt){
+    const want=quests?.talking&&NIGHT[quests.talk.state?.scene]||0;if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
+    if((due-=dt)>0||!hero)return;due=.3;look();}};
 }

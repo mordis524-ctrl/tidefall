@@ -59,11 +59,11 @@ export function createDemo(g){
       shop,greet:()=>null,onEvent});
     brawls=createBrawls(env,quests);
     for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
-    extra.meet?.(hero,quests);tales.meet(hero);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
+    extra.meet?.(hero,quests);tales.meet(hero,quests);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
     invite();
   }
   // Somebody who keeps a shop: `opens` on the person (js/data/demo/stories/), the one shop window of the game
-  function shop(p){if(!p.opens||!know(hero,p.opensWhen,{zone}))return null;const s=STALLS[p.id]||{ask:p.ask||'Show me what you do.',opens:p.opens,hello:p.shopHello||['Take your time.','Look, touch, think about it.'],back:'Back to '+p.name};
+  function shop(p){if(!p.opens||!know(hero,p.opensWhen,{zone}))return null;const s=STALLS[p.id]||{ask:p.ask||'Show me what you do.',opens:p.opens,hello:p.shopHello||['Take your time.','Look, touch, think about it.'],back:p.back||'Back to '+p.name};
     return {ask:s.ask,sign:hero.shopSeen?.['demo.'+p.id]?null:p.opens==='stones'?'stones':p.opens,open:line=>{(hero.shopSeen??={})['demo.'+p.id]=1;import('../game/shops.js').then(m=>m.openStall(p,s,line));}};}
   // The three cards become three stories the moment the Knocker has told him about them.
   function invite(){const m=hero.quests['demo.table'];if(!m||m.out||m.step!=='cards')return;let k=3;for(const id of ['demo.bosun','demo.cook','demo.lookout'])if(!hero.quests[id]){quests.act({type:'start',quest:id});const r=hero.quests[id];if(r)r.t+=k--;}

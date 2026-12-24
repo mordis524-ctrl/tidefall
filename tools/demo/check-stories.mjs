@@ -51,7 +51,7 @@ for(const q of QUESTS){
     else{const g=clone(h),ev=act(book,g,{type:'over',scene,quest:q.id}),to=ev.findLast(e=>e.type==='scene')?.id||null;
       if(!to&&JSON.stringify(record(g,q.id))===JSON.stringify(record(h,q.id))&&!record(g,q.id)?.out){stuck++;fail(scene+' ends and nothing moves');return;}go(g,to,to?row:0,log);}
   };
-  const h={name:'Robin',lvl:2,cls:'mage'};questState(h);go(h,null,0,[]);
+  for(const won of [false,true]){const h={name:'Robin',lvl:2,cls:'mage',scaling:{beaten:won?{drownedKeep:['normal']}:{}}};questState(h);done.clear();go(h,null,0,[]);}   // before the Captain, and after him
   for(const e in q.end)if(!ends[e])fail(`${q.id}: nobody ever gets to the ending “${e}”`);
   for(const s in q.steps)if(s!=='start'&&!used.has(s))fail(`${q.id}: nobody ever gets to the step “${s}”`);
   const wordsIn=t=>t.split(/\s+/).length,mine=SCENES.filter(s=>seenScenes.has(s.id)&&s.id.startsWith(q.steps.start.talk.split('.')[0]+'.'));
