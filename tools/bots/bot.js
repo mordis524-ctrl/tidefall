@@ -87,7 +87,7 @@ function hazards() {
   } else if (b.type === 'unfinished') {
     for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
     const fan = (s, r0, r1, t, stay) => out.push({ key: s, t, stay, in: (px, pz) => { const d = hyp(px - s.x, pz - s.z); let q = Math.atan2(px - s.x, pz - s.z) - s.ang; q = Math.atan2(Math.sin(q), Math.cos(q)); return d > r0 && d < r1 && Math.abs(q) < s.half + .12; } });
-    for (const s of H.swipes) if (s.t < 1.15) fan(s, -1, K.Q.rangeM + .3, s.t);
+    for (const s of H.swipes) if (s.t < 1.6) fan(s, -1, K.Q.rangeM + .3, s.t);
     for (const f of H.fires) fan(f, f.r0 - .3, f.r1 + .2, 0, true);
     for (const c of H.cuts) if (c.t > -1) out.push({ key: c, t: Math.max(0, c.way.near(pp.x, pp.z)[0] / K.W.speed - c.t), stay: c.t > 0, in: (px, pz) => { const [m, off] = c.way.near(px, pz), ago = c.t - m / K.W.speed; return off < K.W.width + .35 && ago < K.W.burnSeconds; } });
     const w = H.throwing; if (w) { const near = (way, px, pz) => way.near(px, pz)[1] < K.E.widthM / 2 + .6; if (w.t < K.E.out) out.push({ key: w, t: Math.max(0, -w.t), in: (px, pz) => near(w.out, px, pz) || !w.stop && near(w.back, px, pz) }); else if (!w.stop) out.push({ key: w.back, t: Math.max(0, K.E.out + K.E.hang - w.t), in: (px, pz) => near(w.back, px, pz) }); }

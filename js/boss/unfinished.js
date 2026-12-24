@@ -1,5 +1,6 @@
 // THE UNFINISHED, final boss of the Ember Depths. Numbers: UNFIN_KIT in js/data/unfinished.js.
 //  He is learning. In phase 1 his blows are slow and he staggers after them; later they are clean and follow each other.
+//  Q, W and R are his huge ones: a long, heavy wind-up with fire drawn in to him (SHOW.heave), and a real opening after each.
 //  plain hits  a chain of three: from his right, back again, and down over his head
 //  Q Rough Cut       one huge swing around him (later two) that leaves half a ring of fire
 //  W Quench          the sword goes into the floor, and fire runs out between the tiles (later a second and a third time, between the first ways)
@@ -52,15 +53,17 @@ export function createUnfinished(env) {
     // the third blow: down on one spot. (bx, bz) = where he stands: the scar lies along the blade
     drop(x, z, r, t, lvl, damage, ang) { looks.warnCircle(K.melee.third.look.warn, x, z, r, t, lvl); sfx('unfinLift'); drops.push({ x, z, r, t, damage, ang }); skin.flare(.4, t); },
     expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
+    // a huge blow is coming: a ring of fire runs in to his feet and gets there with the blow
+    heave(t, wide) { const p = boss.g.position; looks.add(null, Math.max(.01, t - 1.5), null, () => { if (boss && !boss.dead) sfx('unfinHeave'); }); skin.flare(1.0, t); blaze.lay(s => { const a = rand(0, TAU), r = 1.1 + wide * Math.max(0, 1 - s / t) ** 1.4; return [p.x + Math.sin(a) * r, p.z + Math.cos(a) * r]; }, { rate: 95, size: .52, seconds: t * 1.2 }); },
     // one wide swing. n = the how-manieth of this move
     wide(x, z, ang, t, damage, side, lvl, n) {
-      const q = K.Q, span = q.arcDeg[lvl - 1] * Math.PI / 180; play(q.look.warn, x, z, { facing: ang, level: lvl, overrides: { shape: 'cone', length: q.rangeM, span, duration: t } }); if (!n) sfx('unfinDrag'); skin.flare(.55, t);
+      const q = K.Q, span = q.arcDeg[lvl - 1] * Math.PI / 180; play(q.look.warn, x, z, { facing: ang, level: lvl, overrides: { shape: 'cone', length: q.rangeM, span, duration: t } }); if (!n) { sfx('unfinDrag'); SHOW.heave(t, 3.4); }
       swipes.push({ x, z, ang, half: span / 2, t, damage, side, lvl }); looks.add(null, Math.max(.01, t - .08), null, () => { if (boss && !boss.dead) { sfx('unfinSwing', { volume: 1.2 }); play(q.look.sweep, x, z, { facing: ang, level: lvl, overrides: { side, radius: q.rangeM + .3, inner: 2.2, span, height: 1.9, duration: .74 } }); } });
     },
-    stagger() { toast('He stumbles after his own sword'); SHOW.expose(K.Q.staggerSeconds); },
+    stagger(seconds, rough) { if (rough) toast('He stumbles after his own sword'); SHOW.expose(seconds); },
     // Quench: the ways are the same in both browsers, because they are worked out from the same numbers
     quench(x, z, turn, lvl, sets) {
-      const q = K.W, n = q.lines[lvl - 1], o = { x: mid().x, z: mid().z }; sfx('unfinLift'); skin.flare(.6, q.windup); drops.push({ x, z, r: 1.6, t: q.windup, damage: q.damage, sword: true });
+      const q = K.W, n = q.lines[lvl - 1], o = { x: mid().x, z: mid().z }; sfx('unfinLift'); SHOW.heave(q.windup, 3.0); drops.push({ x, z, r: 1.6, t: q.windup, damage: q.damage, sword: true });
       for (let k = 0; k < sets; k++) { const wait = q.windup + k * q.gap, warn = k ? q.gap + .15 : q.windup, ways = Array.from({ length: n }, (_, i) => seamPath(o, TILE, x, z, turn + (i + (k % 2) * .5) / n * TAU, q.lengthM));
         const show = () => { if (!boss || boss.dead) return; if (k) sfx('unfinSeams'); play(q.look.path, x, z, { overrides: { ways: ways.map(w => w.map(([a, b]) => [a - x, b - z])), hit: warn, speed: q.speed, width: q.width, length: q.lengthM + 1, burn: q.burnSeconds, duration: warn + q.lengthM / q.speed + q.burnSeconds } }); };
         if (wait - warn > .02) looks.add(null, wait - warn, null, show); else show(); for (const w of ways) cuts.push({ way: along(w), t: -wait, hit: false, tick: 0, k }); }
@@ -72,7 +75,7 @@ export function createUnfinished(env) {
       play(q.look.warn, x, z, { ground: true, overrides: { out: rel(throwing.out.pts), back: rel(w.back), apart: stop < 0 && bulge > 0, hit: q.windup, outFor: q.out, hang: q.hang, backFor: q.back, width: q.widthM, duration: q.windup + q.out + q.hang + q.back } });
     },
     stuck(x, z) { sfx('unfinAnvil'); env.shake(.35); toast('His plate is stuck in the anvil. Hit him'); play(K.E.look.caught, x, z, {}); blaze.puff(x, env.groundY(x, z) + 1.5, z, 22, { kind: 1, size: .06, speed: 6, up: 4, sec: .9 }); SHOW.expose(K.E.stuckSeconds); },
-    caught() { throwing = null; props.stowPlate(); },
+    caught() { sfx('unfinCatch'); throwing = null; props.stowPlate(); },
     // The Last Blow. t = seconds until the blast
     open(x, z, t, lvl, first) {
       roar = { x, z, t: -t, for: t, from: first ? .5 : 0, front: -1, hit: false, lvl }; skin.charge(t); sfx('unfinDoors'); looks.add(null, first ? .9 : .05, null, () => { if (roar) sfx('unfinRoar'); }); looks.mood.play(K.R.look.mood, [.10, .015, .03], .46, .7, t - .4, .7);
@@ -117,7 +120,7 @@ export function createUnfinished(env) {
       // he steps in while the sword goes back
       const q = K.Q, rough = lvl === 1, w = rough ? q.windup : q.windup2, go = Math.max(0, d - q.reachM), step = Math.min(go, 3.6), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = r2(ok ? sx : x), bz = r2(ok ? sz : z), a = r2(Math.atan2(p.x - bx, p.z - bz));
       share('cue', rough ? 'Q' : 'Q2', w); share('wide', bx, bz, a, w, rough ? q.damage : q.damage2, 1, lvl, 0); if (!rough) share('wide', bx, bz, a, w + q.second, q.damage2, -1, lvl, 1);
-      e.act = { kind, t: 0, x: bx, z: bz, windup: w, end: rough ? w + q.staggerSeconds : w + q.second + .35, rough }; e.face = a; e.cds.Q = cd(q.cooldown);
+      e.act = { kind, t: 0, x: bx, z: bz, windup: w, land: rough ? w : w + q.second, end: (rough ? w : w + q.second) + .12 + q.recover[ph()], rough }; e.face = a; e.cds.Q = cd(q.cooldown);
     } else if (kind === 'W') {
       const q = K.W, sets = q.sets[ph()], wild = lvl === 1 ? rand(-.25, .25) : 0; share('cue', 'W', q.windup); share('quench', r2(x + Math.sin(ang) * 1.3), r2(z + Math.cos(ang) * 1.3), r2(ang + wild), lvl, sets);
       e.act = { kind, t: 0, windup: q.windup, end: q.windup + Math.max(q.stuckSeconds, (sets - 1) * q.gap + .4) }; e.face = ang; e.cds.W = cd(q.cooldown);
@@ -135,15 +138,15 @@ export function createUnfinished(env) {
     if (a.kind === 'melee' || a.kind === 'melee3') { if (a.kind === 'melee' && a.t < a.windup) swings.walk(a, p, dt); if (a.t >= a.end) finish(e); return false; }
     if (a.kind === 'Q') {
       if (a.t < a.windup * .8) { const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(1, 5 * dt / d); p.x += dx * k; p.z += dz * k; } }
-      if (a.rough && a.t >= a.windup + .12 && !a.open) { a.open = true; share('stagger'); } if (a.t >= a.end) finish(e, a.rough); return false;
+      if (a.t >= a.land + .12 && !a.open) { a.open = true; share('stagger', K.Q.recover[ph()], a.rough); } if (a.t >= a.end) finish(e, true); return false;
     }
-    if (a.kind === 'W') { if (a.t >= a.windup && !a.open) { a.open = true; share('expose', a.end - a.windup); } if (a.t >= a.end) finish(e); return false; }
+    if (a.kind === 'W') { if (a.t >= a.windup && !a.open) { a.open = true; share('expose', a.end - a.windup); } if (a.t >= a.end) finish(e, true); return false; }
     if (a.kind === 'E') {
       const q = K.E;
       if (a.stage === 'throw') {
         if (a.stop && a.t >= q.windup + q.out * a.stop[0] / 22) { a.stage = 'stuck'; a.t = 0; share('stuck', r2(a.stop[1].x), r2(a.stop[1].z)); }
         else if (!a.stop && a.t >= q.windup + q.out + q.hang + q.back - .10 && !a.grab) { a.grab = true; share('cue', 'catch', .1); }
-        else if (!a.stop && a.t >= q.windup + q.out + q.hang + q.back) { sfx('unfinCatch'); share('caught'); a.stage = 'end'; a.t = 0; }
+        else if (!a.stop && a.t >= q.windup + q.out + q.hang + q.back) { share('caught'); a.stage = 'end'; a.t = 0; }
       } else if (a.stage === 'stuck' && a.t >= q.stuckSeconds) { share('cue', 'catch', .1); share('caught'); finish(e, true); }
       else if (a.stage === 'end' && a.t >= .45) { finish(e); }
       return false;

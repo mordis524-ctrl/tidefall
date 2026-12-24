@@ -14,7 +14,7 @@ export function seamPath(o, s, x, z, ang, metres) {
   for (const k of [1, -1]) for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1]) { const ax = cx + (di + dj / 2) * 2 * Q * s, az = cz + dj * 1.5 * s + k * s, d = Math.hypot(ax - x - ux * .5, az - z - uz * .5); if (d < best) { best = d; px = ax; pz = az; top = k > 0; } }
   const pts = [[x, z], [px, pz]]; let lx = 0, lz = 0, run = Math.hypot(px - x, pz - z);
   while (run < metres) {
-    let score = -1e9, next = null; for (const [dx, dz] of UP) { const k = top ? 1 : -1, ex = dx * k, ez = dz * k; if (ex * lx + ez * lz < -.9) continue; const nx = px + ex * s, nz = pz + ez * s, on = (nx - x) * ux + (nz - z) * uz, off = Math.abs((nx - x) * uz - (nz - z) * ux), v = (ex * ux + ez * uz) * .55 * s - off + on * 0; if (v > score) { score = v; next = [nx, nz, ex, ez]; } }
+    let score = -1e9, next = null; for (const [dx, dz] of UP) { const k = top ? 1 : -1, ex = dx * k, ez = dz * k; if (ex * lx + ez * lz < -.9 || ex * ux + ez * uz < -.01) continue; const nx = px + ex * s, nz = pz + ez * s, off = Math.abs((nx - x) * uz - (nz - z) * ux), v = (ex * ux + ez * uz) * .55 * s - off; if (v > score) { score = v; next = [nx, nz, ex, ez]; } }
     [px, pz, lx, lz] = next; top = !top; pts.push([px, pz]); run += s;
   }
   return pts;

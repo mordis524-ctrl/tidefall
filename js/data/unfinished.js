@@ -11,8 +11,8 @@ export const UNFIN_MODEL = { url: B + 'unfinished.glb', height: 5.9, alias: { wa
 // He is learning: raw = phase 1, cut = later. stances = idle and walk per phase (js/boss/sculptMotion.js, e.stance)
 export const UNFIN_BODY = { model: 'bossUnfinished', rig: 'sculpt', ownMoves: true, sculpt: { roar: 2.0, stride: 2.2, stances: 3, melee: { reach: 3.6 }, head: 'sword', moves: {
   roar: ['raw3', .9], melee: ['raw1', .85], raw1: ['raw1', .85], raw2: ['raw2', .62], raw3: ['raw3', .9], cut1: ['cut1', .6], cut2: ['cut2', .5], cut3: ['cut3', .7],
-  Q: ['rough', 1.3], Q2: ['rough2', 1.05], W: ['quench', 1.15], E: ['throw', 1.05], catch: ['catch', .1, { rate: 1 }], R: ['blow', 3.2, { rate: 1 }], R2: ['blow', 3.2, { rate: 1, from: 1.15 }],
-  rise: ['rise', 4.36, { rate: 1 }], riseLate: ['rise', 4.36, { rate: 1, from: 3.3 }], fall: ['fall', 1.6, { rate: 1 }] } } };
+  Q: ['rough', 2.0], Q2: ['rough2', 1.5], W: ['quench', 1.9], E: ['throw', 1.05], catch: ['catch', .1, { rate: 1 }], R: ['blow', 3.2, { rate: 1 }], R2: ['blow', 3.2, { rate: 1, from: 1.15 }],
+  rise: ['rise', 4.36, { rate: 1 }], riseLate: ['rise', 4.36, { rate: 1, from: 3.75 }], fall: ['fall', 1.6, { rate: 1 }] } } };
 
 // ---------- his room ----------
 // anvils = the four great anvils to hide behind. floor = the round casting floor of dark tiles (r = its radius). A zone may bring its own places
@@ -30,16 +30,18 @@ export const UNFIN_KIT = {
   // the plain chain of three: right to left, back again, and down over his head. windup / again: seconds of warning
   melee: { reach: 3.6, damage: 52, cooldown: 1.2, windup: .85, again: .6, arcDeg: 150, range: 5.2, step: 1.6, look: 'unfinTelegraph', sweep: 'unfinSweep',
     third: { windup: .8, damage: 80, radiusM: 2.5, ahead: 4.1, near: 3.0, aside: 1.0, look: { warn: 'unfinTelegraph', land: 'unfinCleave', splash: 'unfinGush' } } },   // aside = metres beside the hero, so the sword never hides him
+  // his three huge attacks (Q, W, R) are never followed by another blow: whoever got out of the way has a real opening (recover, stuckSeconds, tiredSeconds)
   strings: [
-    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [[]], E: [['melee', 'melee3']], W: [['melee']] },
-    { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['melee3'], ['E']], E: [['melee', 'melee', 'melee3'], ['Q']], W: [['E'], ['melee', 'melee']] },
-    { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['melee3'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q'], ['E']] },
+    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], E: [['melee', 'melee3']] },
+    { melee: [['melee', 'melee3'], ['melee', 'Q']], E: [['melee', 'melee', 'melee3'], ['Q']] },
+    { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], E: [['Q'], ['melee', 'melee3']] },
   ],
-  // Q: wide swings that leave fire on the floor. Phase 1: one huge haul, and he staggers after it. Later: there and back, clean
-  Q: { name: 'Rough Cut', cooldown: 7.5, range: 7, reachM: 3.4, windup: 1.3, windup2: 1.05, second: .70, damage: 92, damage2: 72, arcDeg: [225, 190, 200], rangeM: 6.2, innerM: 2.1, staggerSeconds: 1.5,
-    fire: { seconds: [3.6, 4.2, 5], from: 3.5, tick: .5, damage: 18 }, look: { warn: 'unfinTelegraph', sweep: 'unfinSweep', burn: 'unfinScorch' } },
+  // Q: wide swings that leave fire on the floor. He hauls the sword back and hangs there: walk out of its reach, or around behind him.
+  // Phase 1: one huge haul. Later: there and back, clean. recover = how long he is open after it
+  Q: { name: 'Rough Cut', cooldown: 7.5, range: 7, reachM: 3.4, windup: 2.0, windup2: 1.5, second: .70, damage: 112, damage2: 86, arcDeg: [225, 200, 210], rangeM: 7.0, recover: [2.2, 1.5, 1.4],
+    fire: { seconds: [3.6, 4.2, 5], from: 4.1, tick: .5, damage: 18 }, look: { warn: 'unfinTelegraph', sweep: 'unfinSweep', burn: 'unfinScorch' } },
   // W: the sword goes into the floor, and fire runs out between the tiles. lines = how many ways, sets = one after another, the next between the last
-  W: { name: 'Quench', cooldown: 15, range: 12, windup: 1.15, lines: [5, 6, 6], sets: [1, 2, 3], gap: 1.0, lengthM: 15, speed: 13, width: .85, damage: 68, burnSeconds: 1.5, tick: .5, tickDamage: 15, stuckSeconds: 1.2, look: { path: 'unfinSeams', land: 'unfinCleave' } },
+  W: { name: 'Quench', cooldown: 15, range: 12, windup: 1.9, lines: [5, 6, 6], sets: [1, 2, 3], gap: 1.0, lengthM: 15, speed: 13, width: .85, damage: 74, burnSeconds: 1.5, tick: .5, tickDamage: 15, stuckSeconds: 2.0, look: { path: 'unfinSeams', land: 'unfinCleave' } },
   // E: he tears the rough plate off his shoulder and hurls it. It comes back to him. bulge = how far out the way back swings
   E: { name: 'Missing Piece', cooldown: 11, range: 13, minRange: 4, windup: 1.05, lengthM: 11.5, bulge: [0, 3.4, 5.2], widthM: 1.9, out: .72, hang: .22, back: .82, damage: 82, knockback: 1.6, stuckSeconds: 2.3, look: { warn: 'unfinPath', caught: 'unfinClang' } },
   // R: the furnace in his chest opens and fills the room with heat. Only the shadow of an anvil is cold. The clip `blow` has the same times.

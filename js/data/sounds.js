@@ -111,6 +111,7 @@ export const SOUNDS_DATA = {
   unfinSwing:  wish('unfin_swing', .8, .8, 'A burning greatsword as long as a wagon swung hard: a deep whoosh with fire roaring in its wake.', { echo: .2, big: true, code: 1.4, pitch: .06 }),
   unfinDrag:   wish('unfin_drag', 1.2, .6, 'The tip of a huge raw iron sword dragged over iron tiles, sparks, strain.', { echo: .25, big: true, code: 2 }),
   unfinLift:   wish('unfin_lift', .9, .6, 'A gigantic sword heaved overhead by an empty suit of armor: creaking plates, air, a low hum of fire.', { echo: .2, big: true, code: 3 }),
+  unfinHeave:  wish('unfin_heave', 1.5, .9, 'A furnace giant gathers himself for a huge blow: a rising groan of metal and fire with four heartbeats that come faster and faster, cut off at the top.', { echo: .3, big: true, code: 1.4 }),
   unfinSlam:   wish('unfin_slam', 1.6, 1, 'A gigantic glowing sword crashing onto iron tiles: a deep hit, a dull ring, fire bursting up.', { echo: .45, big: true, duck: .8, code: 1 }),
   unfinQuench: wish('unfin_quench', 2, 1, 'Red hot steel driven through an iron floor: a huge clang and a long violent hiss that runs away in all directions.', { echo: .5, big: true, duck: 1, code: 1 }),
   unfinSeams:  wish('unfin_seams', 1, .5, 'Heat gathering under iron plates: a rising metallic whine.', { echo: .3, code: 1.6 }),
