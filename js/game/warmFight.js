@@ -33,7 +33,7 @@ function wanted() {
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.openVale ? NAMED_MODELS : [];
-let calm = 0, zone = null, dressed = null, acts = null, room = null, left = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
+let calm = 0, both = null, zone = null, dressed = null, acts = null, room = null, left = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
 const t0 = performance.now();
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
 // The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
@@ -62,7 +62,7 @@ export function warmFight() {
       fireFx.attach({ def: ENEMIES[t], mdl, g: new THREE.Group() });   // FIRE: the lava glow picture is made here, not at the first spawn
       store(t, mdl);
     }
-    const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
+    const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); const one = oneOfEach()[0] || null; eachWaiting(m => { all.push(m.body); });
     // far under the floor: drawn, never seen
     const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]);
     if (ZONE.lastBoss && ZONE.lastBoss !== his) { let m2 = null; const id = ZONE.lastBoss; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(id, ENEMIES[id])) m2 ??= m; }); const a = acts, b = bossScene.warm(id, m2, ENEMIES[id]); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // DUNGEON MAPS: the one behind the last door too
@@ -83,6 +83,8 @@ export function warmFight() {
   if (tried?.length) { tryOn(tried, false); tried = []; }
   // RARES: and one frame in the pink of a rare
   if (warmed && !dressed) { dressed = rares.tryOn(oneOfEach()); return false; }
+  if (warmed && !both) { both = oneOfEach(); tryOn(both, true); return false; }   // and a rare that is chilled or burning
+  if (both?.length) { tryOn(both, false); both = []; }
   dressed?.(); dressed = () => {};
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
