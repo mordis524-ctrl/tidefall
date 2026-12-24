@@ -24,6 +24,8 @@ Recorded boss sounds (9.5) are not in the list because they were decided the sam
 
 **New, topic 14:** [tricks and free tools from GitHub](14-github-finds.md), best one: enemies that take turns and surround you (10).
 
+**New, Dec 23, topics 16 to 18:** [speed on a normal laptop](16-speed-and-sharpness.md), best ones: a speed meter for the worst moments (9.5) and real edge smoothing (9.5). [Using Opus 5.6 well, and the wildest browser work](17-opus-5-6-and-showcases.md). [Effects, buttons and boss fights, the next step](18-effects-buttons-boss-fights.md), best one: the air bends around the biggest hits (9).
+
 ## Do these five first
 All small, and you'd notice every one the same day: **2, 4, 7, 15, and the Venom part of 6.**
 

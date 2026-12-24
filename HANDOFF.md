@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-23 (evening) - Claude (Opus 5.6): speed research, documents only
+- New: docs/research/16 (speed), 17 (Opus 5.6 and showcases), 18 (effects, buttons, bosses). Branch `claude/research-speed`. No game code changed.
+- Found in our code: the in-game picture has no edge smoothing (js/graphics/post.js, the composer's pictures have no `samples`). 12 to 13 lamps are lit at once in the Keep and the town.
+- Not checked: real frame rate. Suggested first: a speed meter.
+
 ## 2026-12-23 (morning) - Claude (Opus 5.6): the big build, jobs 3 to 7, 15, 16, 20, 22, 24
 - The owner's new bar: aim for 9, over 8 from a blind scorer goes in the game, everything live under 9 is on `docs/POLISH_LIST.md`.
 - Live: title sky painted from his photos, Glass Tide bars and Bag, three new hero bodies (the Ranger's hands fixed: palm side in `fistOf`), six big ultimates, hit reaction, weapon glow, fair boss fights, 20 boss sounds, Tidemarks, oranges, loot tables, stoneword levels and second verses, place titles for Keep, Vale and Green.
