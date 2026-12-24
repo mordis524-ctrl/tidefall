@@ -13,11 +13,14 @@ export function createDemoVale(env,trip,land,told){
   return {
     kit,told,
     update(t,dt){for(const p of parts)p.update(t,dt);},
+    props:()=>parts.flatMap(p=>p.props?.()||[]),over:(x,z)=>parts.some(p=>p.over?.(x,z)),   // for bolts (js/game/systems.js)
+    warm:()=>parts.flatMap(p=>p.warm?.()||[]),
     reset(){for(const p of parts)p.reset?.();},
     clickAt(p,e){return parts.some(x=>x.clickAt?.(p,e));},
     frame(cam){for(const p of parts)p.frame?.(cam);},restore(cam){for(const p of [...parts].reverse())p.restore?.(cam);},
     zoom(z){return parts.reduce((k,p)=>p.zoom?.(k)??k,z);},
     cull(cam,on){for(const p of parts)p.cull?.(cam,on);},watching:()=>parts.some(p=>p.watching?.()),
+    sway(at){for(const p of parts)p.sway?.(at);},
     name(){return parts.map(p=>p.name?.()).find(Boolean);},   // where the hero is, when it is a place of the demo
     pins(){return parts.flatMap(p=>p.pins?.()||[]);}
   };

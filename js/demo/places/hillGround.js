@@ -2,12 +2,14 @@
 import * as T from 'three';
 import {painter,roll,drift} from '../../kit/groundStrokes.js';
 import {MEADOWS,TRACK,ROUND,LAMP} from '../../data/valeGround.js';
-import {finish} from '../../bellwake/carve.js';
+import {EIGHT,rockStuff} from './rockPaint.js';
 import {HIGH_BOX,TOP,HALF,way,onHill,onWay,shape} from '../../data/demo/high.js';
 
 const PX=15,[X0,Z0,X1,Z1]=HIGH_BOX;
 const mix=(a,b,k)=>'#'+new T.Color(a).lerp(new T.Color(b),k).getHexString();
 const blend=(p,q,k)=>({base:mix(p.base,q.base,k),deep:mix(p.deep,q.deep,k),mid:mix(p.mid,q.mid,k),light:mix(p.light,q.light,k),tip:mix(p.tip,q.tip,k),bloom:q.bloom});
+// where the logs of the way lie: [x, z, height, ux, uz], ux uz = uphill
+export const STEPS=[];{let run=0;way.forEach(([x,z,h],i)=>{const [a,b]=way[Math.min(i+1,way.length-1)],[c,d]=way[Math.max(i-1,0)],l=Math.hypot(a-c,b-d)||1;if(i)run+=Math.hypot(x-way[i-1][0],z-way[i-1][1]);if(run<1.95||i<8||Math.abs(x-TOP.x)<TOP.rx&&i>way.length-9)return;run=0;STEPS.push([x,z,h,(a-c)/l,(b-d)/l]);});}
 export function hillPaint(H,lights){
   const cv=document.createElement('canvas');cv.width=(X1-X0)*PX;cv.height=(Z1-Z0)*PX;const g=cv.getContext('2d');
   g.setTransform(PX,0,0,PX,-X0*PX,-Z0*PX);
@@ -24,6 +26,10 @@ export function hillPaint(H,lights){
   }
   g.globalAlpha=1;
   brush.path(way.map(p=>[p[0],p[1]]),HALF*2+.2,TRACK,pal);
+  // every step throws its shade on the one below, and its own edge is worn pale
+  g.lineCap='round';for(const [x,z,,ux,uz] of STEPS){const w=HALF*.82,bar=(o,l,c,a)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(x+ux*o+uz*w,z+uz*o-ux*w);g.lineTo(x+ux*o-uz*w,z+uz*o+ux*w);g.stroke();};
+    bar(-.3,.95,'#4a2a48',.2);bar(-.24,.62,'#4a2a48',.3);bar(-.18,.36,'#38203f',.5);bar(.42,.4,'#ffe7bf',.42);bar(.3,.16,'#fff3d8',.55);}
+  g.globalAlpha=1;
   // the top: a round floor with a compass laid into it
   const e=(k,c,a=1)=>{g.globalAlpha=a;brush.oval(TOP.x,TOP.z,(TOP.rx-.6)*k,(TOP.rz-.2)*k,c);};
   e(1,ROUND.rim,.55);e(.96,ROUND.floor,.95);
@@ -41,24 +47,21 @@ export function hillPaint(H,lights){
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=6;return map;
 }
 
-// Long slabs break in the middle, and the break steps out of line: ledges and cracks. Both sides of an edge break the same way.
-const broken=new Map();
-function middle(a,b,loose){
-  const m=a.clone().add(b).multiplyScalar(.5);if(!loose)return m;
-  const key=Math.round(m.x*40)+','+Math.round(m.y*40)+','+Math.round(m.z*40);let s=broken.get(key);
-  if(!s){const n=Math.round(m.x*40)*7+Math.round(m.z*40),k=Math.round(m.y*40);s=new T.Vector3((roll(n,k,1)-.5)*.95,(roll(n,k,2)-.5)*.5,(roll(n,k,3)-.5)*.95).add(m);broken.set(key,s);}
-  return s;
-}
-function split(a,b,c,[u,v,w],depth,fine){
+// Long slabs are cut in the middle until every piece is small. Both sides of an edge are cut at the same place.
+function split(a,b,c,[u,v,w],depth,fine,out){
   const ab=a.distanceToSquared(b),bc=b.distanceToSquared(c),ca=c.distanceToSquared(a),most=Math.max(ab,bc,ca);
-  if(most<fine||!depth)return [[a,b,c]];
-  if(most===ab){const m=middle(a,b,u||v),k=u||v;return [...split(a,m,c,[u,k,w],depth-1,fine),...split(m,b,c,[k,v,w],depth-1,fine)];}
-  if(most===bc){const m=middle(b,c,v||w),k=v||w;return [...split(a,b,m,[u,v,k],depth-1,fine),...split(a,m,c,[u,k,w],depth-1,fine)];}
-  const m=middle(c,a,w||u),k=w||u;return [...split(a,b,m,[u,v,k],depth-1,fine),...split(m,b,c,[k,v,w],depth-1,fine)];
+  if(most<fine||!depth){out.push([a,b,c,[u,v,w]]);return out;}
+  const mid=(p,q)=>p.clone().add(q).multiplyScalar(.5);
+  if(most===ab){const m=mid(a,b),k=u||v;split(a,m,c,[u,k,w],depth-1,fine,out);return split(m,b,c,[k,v,w],depth-1,fine,out);}
+  if(most===bc){const m=mid(b,c),k=v||w;split(a,b,m,[u,v,k],depth-1,fine,out);return split(a,m,c,[u,k,w],depth-1,fine,out);}
+  const m=mid(c,a),k=w||u;split(a,b,m,[u,v,k],depth-1,fine,out);return split(m,b,c,[k,v,w],depth-1,fine,out);
 }
-// A grid of heights, one meter apart, as flat-cut facets: gentle ones wear the painted picture, steep ones are bare rock.
-// grid {x0,z0,nx,nz,raw}  keep(x,z)=part of it  box=[x0,z0,x1,z1] of the picture  tint(color,x,y,z,ny,roll)=the rock  part(x,y,z)=which rock mesh
-export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.62,fine=3.4}){
+// how the rock swells and sinks: soft, so it looks worn, not broken
+const swell=(p,n,big)=>(drift(p.x+p.z*.6+n*9,p.y*1.25+(p.z-p.x)*.35,2.3,n)-.5)*big+(drift(p.x-p.z*.5,p.y*1.6+p.x*.3,.95,n+5)-.5)*big*.42;
+// A grid of heights, one meter apart: gentle ground wears the painted picture, steep ground is painted rock (rockPaint.js) with round edges.
+// grid {x0,z0,nx,nz,raw}  keep(x,z)=part of it  box=[x0,z0,x1,z1] of the picture  part(x,y,z)=which rock mesh
+// tint(color,x,y,z,ny,{lo,hi}) = the color of one corner; lo, hi = the lowest and highest ground close by, so feet are dark and brows are lit
+export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.56,fine=1.35,loose=1.25,single=true}){
   const {nx,nz,raw,x0,z0}=grid,N=nx*nz,at=(i,j)=>j*nx+i,steep=new Uint8Array(N),[X0,Z0,X1,Z1]=box;
   const u=new T.Vector3(),w=new T.Vector3(),slope=(a,b,c)=>u.subVectors(b,a).cross(w.subVectors(c,a)).normalize().y;
   const P=[],kept=new Uint8Array(N);for(let j=0,k=0;j<nz;j++)for(let i=0;i<nx;i++,k++){P.push(new T.Vector3(x0+i,raw[k],z0+j));kept[k]=keep(x0+i,z0+j)?1:0;}
@@ -68,34 +71,56 @@ export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.62,fin
     // cut every square along its flatter side: no saw teeth along the edges
     faces.push(...Math.abs(raw[a]-raw[d])<Math.abs(raw[b]-raw[c])?[[a,c,d],[a,d,b]]:[[a,c,b],[b,c,d]]);
   }
-  const rock=faces.map(([a,b,c])=>slope(P[a],P[b],P[c])<steepAt),touch=Array.from({length:N},()=>[0,0]);
-  faces.forEach((f,n)=>{for(const k of f)touch[k][rock[n]?1:0]++;});
-  for(let k=0;k<N;k++)steep[k]=touch[k][1]&&!touch[k][0]?1:0;
-  // rock corners step out of line: ledges and cracks instead of a smooth curtain
-  P.forEach((p,k)=>{if(!steep[k])return;const i=k%nx,j=k/nx|0;p.x+=(roll(i,j,1)-.5)*.75;p.z+=(roll(i,j,2)-.5)*.75;p.y+=(roll(i,j,3)-.5)*.9;});
-  const flat={xyz:[],uv:[],idx:[]},id=new Map(),stones=Array.from({length:parts},()=>({xyz:[],rgb:[]})),c=new T.Color(),d=new T.Color();
-  broken.clear();
+  const rock=faces.map(([a,b,c])=>slope(P[a],P[b],P[c])<steepAt),count=()=>{const t=Array.from({length:N},()=>[0,0]);faces.forEach((f,n)=>{for(const k of f)t[k][rock[n]?1:0]++;});return t;};
+  // a single steep piece in a meadow is a bump, not a rock
+  if(single){const t=count();faces.forEach((f,n)=>{if(rock[n]&&!f.some(k=>t[k][1]>=3))rock[n]=false;});}
+  const touch=count();for(let k=0;k<N;k++)steep[k]=touch[k][1]&&!touch[k][0]?1:0;
+  const flat={xyz:[],uv:[],idx:[]},id=new Map(),stones=Array.from({length:parts},()=>[]),c=new T.Color(),soft=new Map(),key=p=>Math.round(p.x*50)+','+Math.round(p.y*50)+','+Math.round(p.z*50);
+  const span=(x,z)=>{let lo=1e9,hi=-1e9;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const i=Math.round(x-x0)+a,j=Math.round(z-z0)+b;if(i<0||j<0||i>=nx||j>=nz)continue;const h=raw[at(i,j)];if(h<lo)lo=h;if(h>hi)hi=h;}return {lo,hi};};
+  const move=(p,l)=>{if(!l)return p;p=p.clone();const x=swell(p,1,loose),z=swell(p,2,loose),y=swell(p,3,loose*.45);p.x+=x;p.z+=z;p.y+=y;return p;};
   faces.forEach((f,n)=>{
     if(!rock[n]){for(const k of f){let m=id.get(k);if(m===undefined){m=id.size;id.set(k,m);const p=P[k];flat.xyz.push(p.x,p.y,p.z);flat.uv.push((p.x-X0)/(X1-X0),1-(p.z-Z0)/(Z1-Z0));}flat.idx.push(m);}return;}
-    for(const [p,q,r] of split(...f.map(k=>P[k]),f.map(k=>steep[k]),10,fine)){
-      const y=(p.y+q.y+r.y)/3,x=(p.x+q.x+r.x)/3,z=(p.z+q.z+r.z)/3,s=stones[part(x,y,z)];
-      tint(c,x,y,z,slope(p,q,r),roll(Math.round(x*9),Math.round(y*9),7));
-      for(const v of [p,q,r]){s.xyz.push(v.x,v.y,v.z);d.copy(c).multiplyScalar(.9+.14*Math.min(1,Math.max(0,(v.y-y)+.5)));s.rgb.push(d.r,d.g,d.b);}
+    for(const [a,b,d,l] of split(...f.map(k=>P[k]),f.map(k=>steep[k]),12,fine,[])){
+      const t=[move(a,l[0]),move(b,l[1]),move(d,l[2])],face=new T.Vector3().subVectors(t[1],t[0]).cross(w.subVectors(t[2],t[0]));
+      for(const p of t){const q=key(p),s=soft.get(q);if(s)s.add(face);else soft.set(q,face.clone());}
+      stones[part((t[0].x+t[1].x+t[2].x)/3,t[0].y,(t[0].z+t[1].z+t[2].z)/3)].push(t);
     }
   });
+  const tone=new Map();
+  const mesh=list=>{
+    const xyz=[],nor=[],uv=[],rgb=[];
+    for(const t of list){
+      const f=new T.Vector3().subVectors(t[1],t[0]).cross(w.subVectors(t[2],t[0])),side=Math.abs(f.x)>Math.abs(f.z);
+      for(const p of t){const q=key(p),s=soft.get(q).clone().normalize();let e=tone.get(q);if(!e){tint(c,p.x,p.y,p.z,s.y,span(p.x,p.z));e=[c.r,c.g,c.b];tone.set(q,e);}
+        xyz.push(p.x,p.y,p.z);nor.push(s.x,s.y,s.z);uv.push((side?p.z+3.1:p.x)/EIGHT,(p.y+(side?p.x:p.z)*.35)/EIGHT);rgb.push(...e);}
+    }
+    const b=new T.BufferGeometry();for(const [n,a,k] of [['position',xyz,3],['normal',nor,3],['uv',uv,2],['color',rgb,3]])b.setAttribute(n,new T.Float32BufferAttribute(a,k));return b;
+  };
   const a=new T.BufferGeometry();a.setAttribute('position',new T.Float32BufferAttribute(flat.xyz,3));a.setAttribute('uv',new T.Float32BufferAttribute(flat.uv,2));a.setIndex(flat.idx);a.computeVertexNormals();
-  return {flat:a,rock:stones.map(q=>{const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(q.xyz,3));b.setAttribute('color',new T.Float32BufferAttribute(q.rgb,3));b.computeVertexNormals();return b;})};
+  // the brow of every wall: the last step of gentle ground before it falls. Tufts hang there.
+  const brow=[];for(let k=0;k<N;k++)if(touch[k][0]&&touch[k][1]>=2&&kept[k]){const {lo,hi}=span(P[k].x,P[k].z);if(hi-P[k].y<1.1&&P[k].y-lo>1.6)brow.push(P[k]);}
+  return {flat:a,rock:stones.map(mesh),brow};
 }
-// The rock of the Vale's edge: layers of plum and rose, moss where it is nearly flat, sun on what is high
-const LAYERS=['#8a6a86','#a5809a','#7a6790','#c59a94','#9b7f9c','#d9b295'].map(x=>new T.Color(x)),MOSS=new T.Color('#8c9a63'),SUN=new T.Color('#ffd9a4');
-export function valeRock(c,x,y,z,ny,n){
-  const band=y*.62+drift(x,z,6,8)*2.4;
-  c.copy(LAYERS[((Math.floor(band)%6)+6)%6]).lerp(LAYERS[((Math.floor(band)+1)%6+6)%6],Math.min(1,Math.max(0,(band%1-.6)/.4)));
-  c.multiplyScalar(.8+.36*n);if(ny>.42)c.lerp(MOSS,.55*(ny-.42)/.2);c.lerp(SUN,.16*Math.max(0,Math.min(1,(y-8)/18)));
+// The rock of the Vale's edge: cool plum at the foot, rose in the middle, warm on the brow, moss where it is nearly flat
+const RAMP=['#6d5a78','#9a7890','#c89c9a','#f0c6a2','#ffe8c0'].map(x=>new T.Color(x)),MOSS=new T.Color('#9dbb58'),DEEPMOSS=new T.Color('#5f8f62');
+export function ramp(c,list,k){k=Math.max(0,Math.min(.999,k))*(list.length-1);const i=Math.floor(k);return c.copy(list[i]).lerp(list[i+1],k-i);}
+export function valeRock(c,x,y,z,ny,{lo,hi}){
+  const up=(y-lo)/Math.max(1.5,hi-lo),n=drift(x+z*.5,y*1.4,3.1,8);
+  ramp(c,RAMP,.12+.5*up+.26*Math.max(0,ny)+(n-.5)*.42);
+  const top=1-Math.min(1,Math.max(0,hi-y)/.75);c.lerp(MOSS,.75*top);                        // grass grows over the brow
+  if(ny>.3)c.lerp(MOSS,Math.min(.7,(ny-.3)*1.7));
+  const foot=1-Math.min(1,Math.max(0,y-lo)/.9);c.lerp(DEEPMOSS,.4*foot);
 }
 export function hillBody(H,lights){
   const keep=(x,z)=>z<Z1&&(onHill(x,z)||onWay(x,z).d<HALF+1.4);
-  const {flat,rock:[stone,north]}=cutGround(H,{keep,box:HIGH_BOX,tint:valeRock,parts:2,part:(x,y,z)=>z<100.6&&x>51?1:0}),root=new T.Group();
-  const top=new T.Mesh(flat,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,finish),back=new T.Mesh(north,finish);
-  top.receiveShadow=side.receiveShadow=side.castShadow=back.receiveShadow=true;root.add(top,side,back);root.userData.north=back;return root;
+  const {flat,rock:[stone,north],brow}=cutGround(H,{keep,box:HIGH_BOX,tint:valeRock,parts:2,part:(x,y,z)=>z<100.6&&x>51?1:0}),root=new T.Group();
+  const top=new T.Mesh(flat,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,rockStuff()),back=new T.Mesh(north,rockStuff());
+  // the treads: earth packed level behind each log, highest at its front edge
+  {const xyz=[],uv=[],idx=[],w=HALF*.86;STEPS.forEach(([x,z,h,ux,uz],i)=>{const n=STEPS[i+1];if(!n)return;const [a,b,k,vx,vz]=n,l=Math.hypot(a-x,b-z);if(l>3.2)return;const o=xyz.length/3;
+      for(const [px,pz,dx,dz,y] of [[x,z,ux,uz,h+.2],[x+(a-x)*.55,z+(b-z)*.55,(ux+vx)/2,(uz+vz)/2,h+(k-h)*.55+.1],[a,b,vx,vz,k+.01]])for(const s of [-1,1]){xyz.push(px+dz*s*w,y,pz-dx*s*w,px+dz*s*(w+.12),y-.45,pz-dx*s*(w+.12));}
+      for(const q of [0,4])idx.push(o+q,o+q+4,o+q+2,o+q+2,o+q+4,o+q+6,  o+q+1,o+q+5,o+q,o+q,o+q+5,o+q+4,  o+q+2,o+q+6,o+q+3,o+q+3,o+q+6,o+q+7);});
+    for(let i=0;i<xyz.length;i+=3)uv.push((xyz[i]-X0)/(X1-X0),1-(xyz[i+2]-Z0)/(Z1-Z0));
+    const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(xyz,3));q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.setIndex(idx);q.computeVertexNormals();
+    const m=new T.Mesh(q,top.material);m.material.side=T.DoubleSide;m.receiveShadow=m.castShadow=true;root.add(m);root.userData.treads=m;}
+  top.receiveShadow=side.receiveShadow=side.castShadow=back.receiveShadow=true;root.add(top,side,back);root.userData.north=back;root.userData.brow=brow;return root;
 }

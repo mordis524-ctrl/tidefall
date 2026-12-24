@@ -19,26 +19,31 @@ import {createWays} from './ways.js';
 import {HELP_CLASS} from '../data/demo/fights.js';
 import {createBrawls} from './brawl.js';
 import {book} from './book.js';
-import {CAVE_BACK,FALL,inCave} from '../data/demo/cave.js';
+import {CAVE_BACK,CAVE_OUT,FALL,SLIDE,inCave} from '../data/demo/cave.js';
 import {knocker} from './props.js';
 import {createValeTalk} from './valeTalk.js';
 import {createScenery} from './scenery.js';
 import {createStoryProps,STORY_BODIES} from './storyProps.js';
 import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
+import {createSpoils} from './spoils.js';
+import {createSky} from './sky.js';
+
+import {ELITE_TITLES} from '../data/elites.js';
+ELITE_TITLES.sailor='Quartermaster';   // there is only one Bosun in the demo
 
 const TOWN='applebellGreen',VALE='bellwake',KEEP='drownedKeep';
 // the way out of this land to that one
-const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[5.2,103.4],[KEEP]:[19,75]},[KEEP]:{}};
+const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[-9.5,95.6],[KEEP]:[19,75]},[KEEP]:{}};
 export function createDemo(g){
   const {scene,camera,player,G,st,enemies,circles,walkable,groundY,sfx,toast,banner,saveNow,moveTo,gainXp,ZONE}=g,zone=ZONE.id;
   if(![TOWN,VALE,KEEP].includes(zone))return null;
-  const shout=createShout(),env={...g,shout,menuOpen},data=bookOf(zone,EXITS[zone],keyLabel),ways=createWays({walkable,circles});
+  const shout=createShout(),env={...g,shout,menuOpen},data=bookOf(zone,EXITS[zone],k=>k==='P'?'2':keyLabel(k)),ways=createWays({walkable,circles});
   const dress=Object.fromEntries(data.people.map(p=>[p.id,{wear:p.wear||[],build:p.build,idle:p.idle,poses:p.poses,seat:p.seat}]));
   let hero=null,quests=null,brawls=null,steps=null,tap=0;
   const folk=createPeople({scene,people:data.people.filter(p=>!p.body),dress,know:w=>!!hero&&know(hero,w,{zone})});
   const made=new Map(data.people.filter(p=>p.body).map(p=>{const m={knocker,...STORY_BODIES}[p.body]();m.root.name='person:'+p.id;scene.add(m.root);return [p.id,m];}));
-  const extra=createScenery(env,zone),tales=createStoryProps(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),vale=zone===VALE?createValeTalk(env):null;
+  const extra=createScenery(env,zone),tales=createStoryProps(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),spoils=zone===VALE?createSpoils(env):null,vale=zone===VALE?createValeTalk(env):null;
   const live=()=>G.running&&!!G.hero&&!st.dead&&G.warm,near=(e,r)=>Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<r;
 
   // ---- on foot: around corners, up to somebody ----
@@ -49,7 +54,12 @@ export function createDemo(g){
     if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.4){steps=null;return;}steps.shift();next();}}
 
   // the cave behind the waterfall is a pocket of its own: its door on this side
-  const through=(a,b)=>zone!==VALE||inCave(...a)===inCave(...b)?null:inCave(...a)?CAVE_BACK:FALL.ledge[1];
+  // (inside, the slide goes down only: above it the way out is back up, on the shore it is the quick one)
+  const upper=a=>a[1]>=215;
+  function through(a,b){if(zone!==VALE)return null;const i=inCave(...a),o=inCave(...b);
+    if(i&&o)return upper(a)&&!upper(b)?SLIDE[0]:null;
+    if(i)return upper(a)?CAVE_BACK:CAVE_OUT;
+    return o?Math.hypot(a[0]-FALL.ledge[1][0],a[1]-FALL.ledge[1][1])<3?FALL.mouth:FALL.ledge[1]:null;}
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
@@ -63,6 +73,8 @@ export function createDemo(g){
       shop,greet:()=>null,away:p=>p.id==='demo.bosun'&&!!brawls?.boss||!!p.guest&&(!!brawls?.on||hero.quests['demo.bosun']?.step==='card'),   // he watches his party, until he steps in himself
       onEvent});
     brawls=createBrawls(env,quests);
+    // where a shouting person's head is: his body on the street, or the enemy he has become
+    shout.find=who=>{const p=data.people.find(x=>x.id===who);if(!p)return null;return ()=>{const b=brawls.boss,at=b?[b.g.position.x,b.g.position.z]:quests.where(who),v=new THREE.Vector3(at[0],1.95*(p.look?.scale||1)+(groundY(...at)||0),at[1]).project(camera);return v.z<1?[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]:null;};};
     for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
     extra.meet?.(hero,quests);tales.meet(hero,quests,folk);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
     invite();
@@ -88,30 +100,39 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
-  const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
+  const sky=zone===KEEP?null:createSky(scene);let skyWarm=30;sky?.show(camera);   // drawn behind the loading screen once, so that the first talk doesn't have to build it
+  
+  // Applebell: everything is drawn once behind the loading screen, also what stands out of the picture (8 programs less on the first walk to the gate)
+  let whole=[];if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;whole.push(o);}});
+  let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
   const api={
     zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
-      if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
+      if(skyWarm&&G.warm&&!--skyWarm){sky?.hide();for(const o of whole)o.frustumCulled=true;whole=[];}if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
+      if(zone===VALE&&!g.travel.arenaSpot())g.travel.addArena(-9.5,94,true);   // the way back to Applebell stands at the landing
       const on=G.running&&!G.paused;due=on?dt:0;
       if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
       if(on){follow(dt);brawls.update(dt);keep?.update(dt);bump();}
       if(closing.on||g.stage?.on){closing.update(dt);for(const m of folk.list)m.root.visible=false;return;}   // the hero alone on his stage (the Bag, the closing page)
-      extra.update?.(dt);tales.update(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
+      extra.update?.(dt);spoils?.update(on?dt:0);tales.update(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
       quests.update(on?dt:0);
       folk.update(on?dt:0,player.position.x,player.position.z);
       for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
     },
-    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);},
-    restore(cam){if(!keepCam.on)return;keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
+    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z)))sky.show(cam);},
+    restore(cam){if(!keepCam.on)return;sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
+    beaten(c){spoils?.drop(c);},   // js/bellwake/journey.js: a camp has fallen
+    walk(x,z){const p=player.position,at=through([p.x,p.z],[x,z])||[x,z];walkTo(...at);},   // tools/demo/clock.mjs
     fall:()=>!!keep?.fall(),room:()=>keep?.room(),
     damage(d){if(hero&&d>book(hero).hit)hero.demo.hit=d;},
     found:s=>import('./finds/index.js').then(m=>m.showFound?m.showFound(s):banner(s.name)),
     // the star on the map: where the next step is (the door of the cave while he is outside of it)
     pin(){const g=quests&&!quests.talking&&quests.goal();if(!g)return null;const P=player.position,at=through([P.x,P.z],g.at)||g.at;if(zone===VALE&&inCave(...at))return null;return {at:[...at],name:'Your next step',icon:'star',color:'#ffd25e',detail:document.querySelector('#qTrack b')?.textContent||''};},
-    guard(d){const k=HELP_CLASS[hero?.cls];return k?Math.max(1,Math.round(d*k)):d;},
+    // the camera comes closer while there is nobody to fight (not in the Keep), and steps back before a camp is in reach
+    closer(dt,wide){const want=zone===KEEP||wide>1.04||brawls?.on||enemies.some(e=>!e.dead&&near(e,24))?1:.84;calm+=(want-calm)*(1-Math.exp(-dt*(want>calm?2.6:.9)));return calm;},
+    guard(d){const k=(HELP_CLASS[hero?.cls]||1)*(keep?.ease()||1);return k<1?Math.max(1,Math.round(d*k)):d;},
     cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
     // the Keep opens for guests with a place card (js/travel.js asks; the door in the Vale too)
     allows(id){const m=hero?.quests['demo.table'];if(id===KEEP)return !!m&&(['keep','home'].includes(m.step)||!!m.out);return id===TOWN||id===VALE;},
@@ -119,9 +140,17 @@ export function createDemo(g){
   };
   return api;
 }
-// Words somebody shouts in the middle of a fight: high on the screen, long enough to read, never over the hero.
+// Words somebody shouts in the middle of a fight: a bubble over the head of the one who shouts, as long as he can be seen, else high on the screen.
+// Long enough to read, never over the hero or the one who speaks. at() = where his head is on the window, or null.
 function createShout(){
-  const box=document.createElement('div');box.id='demoShout';box.setAttribute('role','status');document.body.append(box);const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/demo.css',import.meta.url).href;document.head.append(css);let left=0;
-  const f=(who,text)=>{const n=BOOK.people.find(p=>p.id===who||p.name===who)?.name||who;box.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:text}));box.classList.remove('on');void box.offsetWidth;box.classList.add('on');left=2.6+text.length*.055;};
-  f.update=dt=>{if(left>0&&(left-=dt)<=0)box.classList.remove('on');};return f;
+  const box=document.createElement('div');box.id='demoShout';box.setAttribute('role','status');document.body.append(box);const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/demo.css',import.meta.url).href;document.head.append(css);let left=0,at=null;
+  const f=(who,text,where)=>{const n=BOOK.people.find(p=>p.id===who||p.name===who)?.name||who;at=where||f.find?.(who)||null;box.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:text}));box.classList.remove('on');place();void box.offsetWidth;box.classList.add('on');left=2.6+text.length*.055;};
+  function place(){
+    const p=at?.(),w=box.offsetWidth,h=box.offsetHeight,W=innerWidth,H=innerHeight;let x=W/2-w/2,y=H*.14,side='';
+    if(p&&p[0]>-w*.4&&p[0]<W+w*.4&&p[1]>-H*.25&&p[1]<H*.8){
+      const top=p[1]-h-H*.035;if(top>H*.145){x=p[0]-w/2;y=top;side='down';}else{const right=p[0]+H*.09,fits=right+w<W*.985;x=fits?right:p[0]-H*.09-w;y=Math.max(H*.145,Math.min(p[1]-h*.3,H*.6));side=fits?'left':'right';}
+      x=Math.max(W*.015,Math.min(W*.985-w,x));}
+    box.dataset.tail=side;box.style.translate=`${x.toFixed(0)}px ${y.toFixed(0)}px`;box.style.setProperty('--tail',p?Math.max(12,Math.min(88,(p[0]-x)/w*100)).toFixed(0)+'%':'50%');
+  }
+  f.update=dt=>{if(left>0){place();if((left-=dt)<=0)box.classList.remove('on');}};return f;
 }

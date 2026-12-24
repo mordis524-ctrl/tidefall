@@ -2,16 +2,22 @@
 import * as I from '/js/game/index.js';
 import { coop } from '/js/coop/state.js';
 import { createBot, makeHero } from '/tools/bots/bot.js';
+import { learn } from '/js/skillTree.js';
+import { slotsFor, syncSkills, loadout } from '/js/skills.js';
 
 const { G, st, player, enemies, moveTo } = I, hyp = Math.hypot;
 let bot = null, way = null, raiseWait = 0, lastRoom = -1;
 export const log = { hurt: {}, downs: 0, raised: 0, restarts: 0, rooms: [], boss: null, t: 0, feed: [] };
 globalThis.__hurt = (d, src) => { const k = src ? (src.elite ? 'elite ' : '') + src.type : G.boss?.act?.kind || 'other'; log.hurt[k] = Math.round((log.hurt[k] || 0) + d); };
 // lvl: a hero of that level with every point spent and a rare weapon, instead of the new hero of the test page
-export function start(skill = 'careful', lvl = 0) { if (lvl) { const h = makeHero('warrior', lvl); h.name = I.G.hero?.name || h.name; h.pots = 5; I.applyHero(h); I.recalc(); st.hp = st.maxHp; st.pots = 5; } bot = createBot('warrior', skill); way = { best: 1e9, t: 0, tries: 0, via: null }; }
+export function start(skill = 'careful', lvl = 0) { if (lvl) { const h = makeHero('warrior', lvl); h.name = I.G.hero?.name || h.name; h.pots = 5; I.applyHero(h); I.recalc(); st.hp = st.maxHp; st.pots = 5; } bot = createBot(I.G.hero?.cls || 'warrior', skill); way = { best: 1e9, t: 0, tries: 0, via: null }; }
+// a hero of the demo spends his points when he gets them: every ability once, then again
+export function spend() { const h = I.G.hero, s = slotsFor(h); h.lvl = st.lvl; syncSkills(h); let any = false; for (let r = 1; r < 4; r++) for (const k of ['Q', 'W', 'E', 'R']) if (h.classProgress.points > 0 && learn(h, s, { kind: 'rank', id: s[k], r }, true)) { syncSkills(h); any = true; } if (any) { G.kit = loadout(h); I.recalcStats(); } }
+let lastLvl = 0;
 let wasDead = false, idle = 0;
 export function tick(dt, { afk = false } = {}) {
   log.t += dt; if (!coop.live) return;
+  if (coop.demo && st.lvl !== lastLvl) { lastLvl = st.lvl; log.levels = [...(log.levels || []), [st.lvl, Math.round(log.t)]]; spend(); }
   const inf = globalThis.tfRun.info(), run = globalThis.tfRun, rooms = run.layout.rooms, gates = run.layout.gates, pp = player.position;
   if (inf.cur !== lastRoom) { if (inf.cur < lastRoom) log.restarts++; lastRoom = inf.cur; log.rooms.push([inf.cur, +log.t.toFixed(0)]); way = { best: 1e9, t: 0, tries: 0, via: null }; }
   if (st.dead !== wasDead) { wasDead = st.dead; if (st.dead) log.downs++; else log.raised++; }

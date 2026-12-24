@@ -52,7 +52,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 
 **Dec 24, 2 am: the list is done** except job 8 (on hold). Everything was tested once at the end (HANDOFF.md, top entry). Left for the lead: review and merge finished parts of `demo`, the 9 AM update.
 
-**The demo's first six parts are on `main`, behind `?demo`** (reviewed by the lead, Dec 24, 2 am): the thread, ten finds, Lookout Hill, waterfall and cave, fights that build up, three stories, the closing page. Still building: co-op, little things. The branch `claude/horde-speed` (lighter crowds, a horde test room) stays unmerged: the owner tries it first.
+**The whole demo is on `main`, behind `?demo`** (all eight parts, reviewed by the lead, Dec 24, 4:25 am; looks 6.4 of 10 from a blind and strict scorer, details in docs/handover/side-H.md): the story from Applebell to the Captain, ten finds, Lookout Hill, waterfall and cave, fights that build up, three stories, the closing page, the Keep for two (`COOP.build` 20). Bellwake is for one player. What an early release still needs: the last page of docs/design/first-hour.md, to go through with the owner. The branch `claude/horde-speed` (lighter crowds, a horde test room) stays unmerged: the owner tries it first.
 
 **Overnight, a second lead (0:35 am):** the demo of the first land, docs/side/H.md, branch `demo`, switch `demo`. We review and merge its finished parts. It leaves css/, menus, hud and our bosses alone.
 

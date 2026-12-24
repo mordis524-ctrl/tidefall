@@ -179,6 +179,7 @@ export function initMenus(h) {
   hooks = h;
   initTideGlass();   // TIDEGLASS
   initGraphicsRow();
+  if (NEW.demo) import('./demo/coopButtons.js').then(m => m.addFriendButtons(h));   // DEMO: "Play with a friend" on the title and in Applebell's pause menu
   initSizeRow();
   initFullScreen();
   initControls();   // WASD: Movement choice, controls list, ability bar key names

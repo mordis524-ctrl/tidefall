@@ -2,7 +2,7 @@
 // walkable and free of colliders, searched when asked, at most twice a second; the answer is kept in between.
 export function createWays({walkable,circles,step=1.5}){
   const free=(x,z,r=.55)=>{if(!walkable(x,z))return false;for(const c of circles)if((c.x-x)**2+(c.z-z)**2<(c.r+r)**2)return false;return true;};
-  const clear=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=.5;d<l-.4;d+=.5)if(!free(a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l,.35))return false;return true;};
+  const clear=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=.5;d<l-.4;d+=.5)if(!free(a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l,.47))return false;return true;};
   function find(a,b){
     if(clear(a,b))return [a,b];
     const K=(i,j)=>i*4096+j,o=[a[0],a[1]],I=(x,z)=>[Math.round((x-o[0])/step)+2048,Math.round((z-o[1])/step)+2048],P=(i,j)=>[(i-2048)*step+o[0],(j-2048)*step+o[1]];

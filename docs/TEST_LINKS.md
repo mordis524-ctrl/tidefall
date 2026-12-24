@@ -5,6 +5,8 @@ The live game asks for the password first.
 
 | What | Link | What to look at | Score |
 |---|---|---|---|
+| The demo, start to finish | https://mordis524-ctrl.github.io/tidefall/?demo | Is it fun, and how long does it take you? **Question:** the Captain has thirty places set for supper every night and nobody knows why. Does that fit your story? | 8.5 for the Keep for two, the rest is for you to say |
+| The demo with a friend | https://mordis524-ctrl.github.io/tidefall/?demo | Only the Keep is for two. Only bots have tried it, never over a real internet line | 8.5 |
 | Finding your hero in a big crowd | https://mordis524-ctrl.github.io/tidefall/?play&wave=8&lvl=30&zone=drownedKeep&new=heroMark | **Question:** turn it on for everybody? The same without `&new=heroMark` is the old way | 6.5 blind |
 | The Lighthouse Crab, secret boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=lighthouseCrab | His entrance: the lighthouse turns. The whole fight | 8.7 (lead) |
 | The Unfinished, final boss of the Ember Depths | https://mordis524-ctrl.github.io/tidefall/?bossTest=unfinished&cls=warrior&lvl=16 | The whole fight. Second round of looks running | 7.5 blind |

@@ -25,18 +25,18 @@ import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageE
 
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
 export const engine = createAbilityEngine({
-  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})),
-  alive:e=>!e.dead,
-  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{const T=TOUCH[id];if(T)status.set(e,T.id,{seconds:T.seconds,from:nameOf(id)});/* STATUS */const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
+  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})).concat(G.vale?.demo?.props?.()||[]),   // DEMO: things in the Vale that answer when a bolt or an ability reaches them (e.prop, js/demo/finds/index.js)
+  alive:e=>!e.dead&&!e.prop,
+  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{if(e.prop)return e.hit();/* DEMO */const T=TOUCH[id];if(T)status.set(e,T.id,{seconds:T.seconds,from:nameOf(id)});/* STATUS */const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
-  ended:(a,refs)=>lastCut(a,refs),   // ULTIMATES: Nightfall
-  solid:(x,z)=>{const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
+  ended:(a,refs)=>lastCut(a,refs.filter(e=>!e.prop)),   // ULTIMATES: Nightfall
+  solid:(x,z)=>{if(G.vale?.demo?.over?.(x,z))return false;/* DEMO: a shot may cross the brook to the bell */const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},
   look:(id,o)=>{if(!id)return;const pos=new THREE.Vector3(o.x,groundY(o.x,o.z),o.z),f=o.follow;
     const actor=f?{get position(){return pos.set(f.x,groundY(f.x,f.z),f.z);},get done(){return f.done;}}:null;
     visuals.play(id,{origin:pos.clone(),actor,level:o.level,overrides:o.overrides});share.look(id,o);},
   sound:n=>{if(!n)return;sfx(n);share.sound(n);},
   // SLOW: an enemy moves slower for a while (Frost Nova). The original speed comes back when the timer runs out.
-  slow:(e,f,sec,quiet,from)=>slowEnemy(e,f,sec,quiet,from),told:(e,id,o)=>status.set(e,id,o),   // STATUS
+  slow:(e,f,sec,quiet,from)=>e.prop||slowEnemy(e,f,sec,quiet,from),told:(e,id,o)=>e.prop||status.set(e,id,o),   // STATUS
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;G.moving=false;st.target=null;},
 });

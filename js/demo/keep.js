@@ -7,16 +7,18 @@ import {sculpt} from '../land/wear.js';
 import {book} from './book.js';
 export const CARDS={shield:.45,wakeAt:.6,safe:2.6};
 export function createKeep(env){
-  const {scene,player,st,G,enemies,sfx,banner,toast,dungeon,groundY,ringFx,num}=env;let hero=null,run=null,called=false,cup=null,drunk=false,nod=0,said=false,time=0,fellIn=null,used=null;
+  const {scene,player,st,G,enemies,sfx,banner,toast,dungeon,groundY,ringFx,num}=env;let hero=null,run=null,called=false,cup=null,drunk=false,nod=0,said=false,time=0,fellIn=null,used=null,hard={room:-1,n:0};
   const card=id=>hero?.quests['demo.'+id]?.out==='done';
   function mug(){const m=new THREE.Group();m.add(sculpt((put,line)=>{put('rod','#6b3b26',[0,.32,0],[.42,.64,.42]);put('box','#fff1d8',[0,.66,0],[.8,.05,.8]);put('box','#e2574c',[0,.6,.4],[.78,.16,.03]);put('rod','#2f8f96',[0,.84,0],[.17,.3,.17]);put('thin','#2f8f96',[.21,.84,0],[.1,.11,.4]);put('rod','#c98a3a',[0,.985,0],[.14,.02,.14]);put('ball','#7fbf5a',[.03,1.0,.02],[.07,.02,.03]);put('box','#fff8e8',[-.2,.78,.24],[.22,.17,.02],[-.3,.2,0]);line('#17233f',[[-.27,.8,.262],[-.13,.8,.245]],.008,false);},{ink:.014}));return m;}
   function place(){const r=dungeon?.rooms,i=r?.findIndex(x=>x.type==='treasure');if(!r||i<0)return;const R=r[i],x=R.c[0]-R.toNext[1]*2.4+R.toNext[0]*1.1,z=R.c[1]+R.toNext[0]*2.4+R.toNext[1]*1.1;cup=mug();cup.position.set(x,groundY(x,z),z);cup.scale.setScalar(1.25);scene.add(cup);}
   function fresh(){run=G.run;called=used?.called||false;drunk=used?.drunk||false;used=null;nod=0;said=false;if(cup){scene.remove(cup);cup=null;}if(card('cook')&&!drunk)place();}
   return {
-    meet(h){hero=h;run=null;},
+    // every fall in the same room makes that room hit 10% softer, three times at most; nobody says so
+    ease(){return hard.n&&dungeon?.info?.()?.cur===hard.room?1-.1*Math.min(3,hard.n):1;},
+    meet(h){hero=h;run=null;hard={room:-1,n:0};},
     room(){const r=fellIn;fellIn=null;if(r!=null)st.pots=Math.max(st.pots,3);return r;},
     update(dt){
-      if(st.dead&&fellIn==null){const i=dungeon?.info?.();if(i){fellIn=i.cur;used={called,drunk};}}
+      if(st.dead&&fellIn==null){const i=dungeon?.info?.();if(i){fellIn=i.cur;used={called,drunk};hard=hard.room===i.cur?{room:i.cur,n:hard.n+1}:{room:i.cur,n:1};}}
       if(!hero||!G.run)return;if(run!==G.run)fresh();time+=dt;const info=dungeon?.info?.();
       // the Bosun's men: they come out, see who it is, and lower their arms. Nobody has to fight; the gate opens
       if(card('bosun')&&info&&info.cur===0&&info.state[0]==='active'&&info.wave>=0){
