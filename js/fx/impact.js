@@ -12,17 +12,18 @@ function palette(ctx) {
 }
 
 // Danger covers the entire arena EXCEPT the actual shelters. No fake
-// local warning under the ice model. Shader loop size follows the cast.
+// local warning under the ice model. One program for up to eight shelters.
 function blanket({group,origin,s}) {
   const holes=(s.safe||[]).map(q=>new T.Vector2(q.x-origin.x,q.z-origin.z));
-  const uniforms={holes:{value:holes.length?holes:[new T.Vector2()]},safeR:{value:s.safeRadius??0},progress:{value:0},
+  const n=Math.min(8,holes.length);while(holes.length<8)holes.push(new T.Vector2());
+  const uniforms={holes:{value:holes.slice(0,8)},n:{value:n},safeR:{value:s.safeRadius??0},progress:{value:0},
     base:{value:tint(s.color)},edge:{value:tint(s.edge,s.glow)}};
   const mat=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,
     vertexShader:`varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec2 p;uniform float progress,safeR;uniform vec3 base,edge;
-      uniform vec2 holes[${Math.max(1,holes.length)}];
+      uniform vec2 holes[8]; uniform int n;
       void main(){
-        for(int i=0;i<${holes.length};i++) if(distance(p,holes[i])<safeR) discard;
+        for(int i=0;i<8;i++) if(i<n&&distance(p,holes[i])<safeR) discard;
         float wave=pow(.5+.5*cos(length(p)*2.8+progress*28.),8.);
         float frost=smoothstep(.78,1.,progress);
         gl_FragColor=vec4(mix(base,edge,.38*wave),.19+.18*progress+.15*wave+.1*frost);

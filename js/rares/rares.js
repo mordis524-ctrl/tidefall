@@ -98,5 +98,11 @@ export function createRares(ctx) {
     for (const d of drops) disposeDropMarker(d.mk); drops.length = 0;
   }
 
-  return { maybe, makeRare, onKill, update, clear, stats, live: () => live.length, drops: () => drops.length };
+  // SPEED: under the loading screen (js/game/warmFight.js): the light column once, and one frame with every kind of body in a rare's paint
+  const warm = () => [makeBeam(), makeGround(ctx.glowTex, 1), makeTag('Rare')];
+  function tryOn(bodies) {
+    const was = []; for (const b of bodies) b.traverse(o => { if (o.isMesh) was.push([o, o.material]); });
+    const done = bodies.map(b => tintBody({ g: b })); return () => { for (const [o, m] of was) o.material = m; for (const d of done) disposeBody(d); };
+  }
+  return { warm, tryOn, maybe, makeRare, onKill, update, clear, stats, live: () => live.length, drops: () => drops.length };
 }

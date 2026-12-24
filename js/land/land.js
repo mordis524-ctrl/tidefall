@@ -154,6 +154,7 @@ export function createLand(env) {
         b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value));
       }
     },
+    waiting: () => !!story?.folk?.waiting(), warm: () => story?.folk?.warm() || [],   // SPEED: js/game/warmFight.js
     restore(cam) { views.restore(cam); storyCam.restore(cam); }, cull() {}, pollDoors() {},
     frameScale: zoom => story?.duels.boss?.frameScale(zoom) ?? (rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1), lookout: () => story?.duels.boss?.lookout() ?? (rooms?.here ? 0 : giants?.lookout() ?? 0), sway: (p, off) => ring?.sway(p, off) || rooms?.sway(p),
     reset() { foes.clear(); camps.reset(); views.reset(); checkroom?.reset(); tower?.reset(); ring?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },

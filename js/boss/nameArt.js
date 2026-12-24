@@ -3,6 +3,7 @@
 //   ice    the Frost Troll: letters carved from ice that split once
 //   glass  Vesperlock: stained glass in brass, one piece after another lights up; the O is his lock, and it opens like an eye
 //   bell   the Tollkeeper: cast bronze gone green with age; the bell in it is struck, the letters ring, and its crack lights up
+//   forged The Unfinished: the heat runs from the left and finishes one letter after the other. It doesn't get to the end
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
 // Letters: js/data/bossNameLetters.js. Colors: NAME_LOOK in js/data/bossEntrances.js.
 //   const name = createNameArt();  name.show('captain');  name.update(dt);  name.hide()
@@ -131,6 +132,24 @@ export function createNameArt() {
         const run = img => { g.save(); g.beginPath(); g.moveTo(-10, -10); g.lineTo(front + 60, -10); g.lineTo(front - 60, H + 10); g.lineTo(-10, H + 10); g.closePath(); g.clip(); g.drawImage(img, 0, 0, W, H); g.restore(); };
         run(warm); if (h < 1) { g.globalAlpha = 1 - h; run(white); g.globalAlpha = 1; }
         for (const s of sparks) { const u = t - s.at; if (u <= 0 || u > .9) continue; g.globalAlpha = 1 - u / .9; g.fillStyle = u < .3 ? C.hot[0] : C.hot[1]; g.beginPath(); g.arc(s.x + s.vx * u, s.y + s.vy * u, s.r * (1 - u * .6), 0, 7); g.fill(); } g.globalAlpha = 1;
+      };
+    },
+    forged(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); }, { top, base, x0, x1 } = n.L, big = n.L.letters.filter(l => l.big), last = big.at(-1), stop = big.at(-3), end = stop.x + stop.w * .45, small = l => !l.big, whole = l => l !== last;
+      const dents = (q, c, k) => { for (let i = 0; i < k; i++) { q.globalAlpha = .16 + rnd() * .22; q.fillStyle = c[Math.floor(rnd() * c.length)]; q.beginPath(); q.ellipse(rnd() * 100, -rnd() * 104, 4 + rnd() * 9, 3 + rnd() * 7, rnd() * 3, 0, 7); q.fill(); } q.globalAlpha = 1; };
+      // rough iron, as it comes out of the mold: gray, pitted, seams of slag on its rim
+      const raw = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, C.raw); fat(q, p); q.fill(p); q.save(); q.clip(p); dents(q, [C.raw[0], C.raw[3], C.raw[2]], 16); q.restore(); bevel(q, p, C.raw[0], C.raw[3], 3); }, whole));
+      // finished: dark steel with an edge that still glows
+      const done = layer(q => each(q, p => { q.save(); q.shadowColor = C.glow; q.shadowBlur = 26 * k; q.fillStyle = C.edge; fat(q, p); q.fill(p); q.restore(); q.fillStyle = ramp(q, T(), B, C.steel); q.fill(p); q.save(); q.clip(p); q.globalAlpha = .5; q.strokeStyle = C.steel[0]; q.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const y = -rnd() * 100; q.beginPath(); q.moveTo(-5, y); q.lineTo(110, y - 16 + rnd() * 6); q.stroke(); } q.globalAlpha = 1; q.lineJoin = 'round'; q.strokeStyle = C.glow; q.lineWidth = 9; q.globalAlpha = .55; q.stroke(p); q.globalAlpha = 1; q.strokeStyle = C.edge; q.lineWidth = 4.6; q.stroke(p); q.strokeStyle = C.hot[0]; q.lineWidth = 1.5; q.stroke(p); q.restore(); }, whole));
+      const melt = layer(q => each(q, p => { q.fillStyle = ramp(q, T(), B, C.hot); fat(q, p); q.fill(p); bevel(q, p, '#ffffff', C.hot[2], 3); }, whole));
+      // the last letter is only a drawing yet
+      const plan = layer(q => each(q, (p, l) => { q.fillStyle = 'rgba(28,12,44,.55)'; q.fill(p); q.strokeStyle = C.chalk; q.lineWidth = 2.6; q.setLineDash([8, 5]); q.stroke(p); q.setLineDash([]); q.lineWidth = 1; q.globalAlpha = .75; q.beginPath(); q.moveTo(-10, 0); q.lineTo(l.w / l.s + 12, 0); q.moveTo(-10, -100); q.lineTo(l.w / l.s + 12, -100); q.moveTo(-8, 6); q.lineTo(-8, -108); q.stroke(); }, l => l === last));
+      const cut = (img, a, b) => { g.save(); g.beginPath(); g.moveTo(a + 34, -10); g.lineTo(b + 34, -10); g.lineTo(b - 34, H + 10); g.lineTo(a - 34, H + 10); g.closePath(); g.clip(); g.drawImage(img, 0, 0, W, H); g.restore(); };
+      const sparks = Array.from({ length: 46 }, () => ({ u: rnd(), at: rnd(), vx: (rnd() - .35) * 150, vy: -60 - rnd() * 170, r: 1.6 + rnd() * 3 }));
+      return t => {
+        const go = smooth((t - .10) / 1.15), front = x0 - 60 + (end - x0 + 60) * go, tail = front - 190 * (1 - .82 * smooth((t - 1.2) / .9)); g.globalAlpha = sat(t * 6); cut(raw, front, W + 60); g.drawImage(plan, 0, 0, W, H); g.globalAlpha = 1;
+        cut(done, -60, tail); const m = 12, w = (front - tail) / m; for (let i = 0; i < m; i++) { const u = (i + .5) / m; cut(done, tail + i * w, tail + (i + 1) * w + 1); g.globalAlpha = u ** .8 * (t > 1.3 ? .80 + .20 * Math.sin(t * 7) : 1); cut(melt, tail + i * w, tail + (i + 1) * w + 1); g.globalAlpha = 1; }
+        for (const s of sparks) { const at = .12 + s.at * 1.5, u = t - at; if (u <= 0 || u > .8) continue; const go2 = smooth((at - .10) / 1.15), x = x0 - 60 + (end - x0 + 60) * go2 + s.vx * u, y = top + (base - top) * s.u + s.vy * u + 210 * u * u; g.globalAlpha = 1 - u / .8; g.fillStyle = u < .3 ? C.hot[0] : C.hot[1]; g.beginPath(); g.ellipse(x, y, s.r, s.r * (1 + .4 * u), 0, 0, 7); g.fill(); } g.globalAlpha = 1;
       };
     },
   };

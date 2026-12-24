@@ -31,7 +31,13 @@ const EDIT=PARAMS.has('edit');
 // FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
 // One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
 const TEST_ROOMS={tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
-const testRoom=id=>{const [zone,...drop]=TEST_ROOMS[id],z=PRESETS[zone];return{...z,boss:id,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))};};
+// a round floor of its own, and nothing of the zone's inside of it
+const ROUND={unfinished:{r:16.2,keep:['caldera','motes','basaltRim','lavaFall']}};
+TEST_ROOMS.unfinished=['emberDepths','forgeArch','brassPipes','crucible'];
+const roundRoom=(id,z)=>{const R=ROUND[id];if(!R)return z;const alone=PARAMS.has('bossTest');   // alone = his test link: no way to other rooms
+  return{...z,walk:Array.from({length:28},(_,i)=>[+(Math.sin(i/28*6.2832)*R.r).toFixed(2),+(Math.cos(i/28*6.2832)*R.r).toFixed(2)]),...(alone?{walkMore:undefined}:{}),playerStart:[0,8],bossSpawn:[0,-7.5],
+    pieces:z.pieces.filter(p=>R.keep.includes(p.type)||(!/^run/i.test(p.type)||!alone)&&(p.x===undefined||Math.hypot(p.x,p.z)>R.r+1.5&&(!alone||Math.hypot(p.x,p.z)<34)))};};
+const testRoom=id=>{const [zone,...drop]=TEST_ROOMS[id],z=roundRoom(id,PRESETS[zone]);return{...z,boss:id,pieces:z.pieces.filter(p=>!drop.includes(p.type)&&!(drop.includes(p.type+'*')&&Math.hypot(p.x,p.z)<11))};};
 function pickZone(){
   const zp=PARAMS.get('zone')||'';
   if(EDIT){const id=PARAMS.get('edit');return (id&&loadZone(id))||copyOfPreset(PRESETS[zp]?zp:'drownedKeep');}
@@ -113,4 +119,4 @@ const lifted=(x,z)=>{let y=0;for(const s of raised){const d=s.r-Math.hypot(x-s.x
 const floorY=(x,z)=>onDock(x,z)?.4:Math.max(heightAt(x,z),WATER_Y-.05)+.02;   // the floor itself, under the raised stones
 const groundY=(x,z)=>floorY(x,z)+(raised.length?lifted(x,z):0);
 
-export {raised,ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,floorY,edgeDist};
+export {raised,lifted,ARENA,ZONE,EDIT,BASE,zoneTick,shoreZ,heightAt,WATER_Y,boxes,circles,boxUV,rubbleSpots,driftPetals,rune,runeLight,lanterns,torches,banners,DOCK,wreck,sail,waterGeo,wBase,water,MOTES,moteGeo,motePos,moteSeed,motes,onDock,walkable,collide,groundY,floorY,edgeDist};

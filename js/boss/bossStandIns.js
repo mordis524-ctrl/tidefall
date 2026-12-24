@@ -25,8 +25,9 @@ const basic = (c, opacity = 1, extra = {}) => new THREE.MeshBasicMaterial({ colo
 const ice = (opacity = .75) => new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: '#4fb6ff', emissiveIntensity: .55,
   roughness: .15, metalness: 0, transparent: true, opacity, flatShading: true });
 
+// lifted(x, z) = how high a raised stone stands there. SPEED: asked for up to 8,000 corners of a warning, and the floor itself is slow to ask
 // floorY = the floor under raised stones (js/world.js `raised`), for looks played with { ground: true }
-export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringFx, sfx, glowTex, colors, lights }) {
+export function bossLooks({ scene, groundY, floorY = groundY, lifted = null, play, burst, ringFx, sfx, glowTex, colors, lights }) {
   const items = [];
   const has = id => !!id && ANIMATIONS.some(a => a.id === id);
   // Play the library look if it exists. Returns true when it did.
@@ -59,7 +60,7 @@ export function bossLooks({ scene, groundY, floorY = groundY, play, burst, ringF
 
   // A warning that reaches over a raised stone (js/world.js `raised`) lies on top of it there. {} where the floor is flat.
   function draped(x, z, reach, ang = 0, mid = 0) {
-    if (floorY === groundY) return {}; const c = Math.cos(ang), s = Math.sin(ang), up = (lx, lz) => { const wx = x + lx * c + lz * s, wz = z - lx * s + lz * c; return groundY(wx, wz) - floorY(wx, wz); };
+    if (floorY === groundY) return {}; const c = Math.cos(ang), s = Math.sin(ang), up = (lx, lz) => { const wx = x + lx * c + lz * s, wz = z - lx * s + lz * c; return lifted ? lifted(wx, wz) : groundY(wx, wz) - floorY(wx, wz); };
     let any = false; for (let i = 0; i < 40 && !any; i++) { const a = i * 2.4, r = reach * Math.sqrt((i + .5) / 40); any = up(Math.sin(a) * r, mid + Math.cos(a) * r) > .03; }
     return any ? { ground: true, drape: up } : {};
   }

@@ -131,7 +131,13 @@ export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden
     }
   }
   const by=new Map(list.map(m=>[m.id,m]));
+  // SPEED: one body of every kind that lives here, for the loading screen (js/game/warmFight.js): their paints and pictures used to be
+  // built in the picture in which you first came near somebody.
+  const kinds=new Map();for(const p of people){const d=dress[p.id]||{},key=d.model||FOLK[p.look?.model]||p.look?.model;if(key&&!d.body&&MODELS[key]&&!kinds.has(key))kinds.set(key,p);}
+  const there=(key,p)=>{needModel(key);const m=MODELS[key];return m.failed||m.ready&&(!dyeLook(p.look)||dyeReady(key));};
   return {list,update,get:id=>by.get(id),props,
+    waiting:()=>[...kinds].filter(([k,p])=>!there(k,p)).length>0,
+    warm:()=>[...kinds].map(([key,p])=>{const human=!!dyeLook(p.look),mdl=spawnModel(key);if(!mdl)return null;if(human){markHead(MODELS[key]);const map=dyeMap(key),look=dyeLook(p.look,key);mdl.body.traverse(o=>{if(o.isMesh&&!o.userData.ol)o.castShadow=true;if(o.isSkinnedMesh&&!o.userData.ol)o.material=lookMaterial(o.material,look,map);});}return mdl.body;}).filter(Boolean),
     // The body as somebody to fight: it swings, and it can go down on one knee.
     fighter(id){const me=by.get(id);if(!me)return null;return {me,root:me.root,run(on,speed){me.on=on;me.speed=speed;},as:n=>me.as(n),
       swing(sec=.8){const a=me.mdl?.acts.slash||me.mdl?.acts.attack;if(!a)return;a.reset();a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;a.timeScale=a.getClip().duration/sec;a.setEffectiveWeight(1.6);a.play();me.swing={act:a,t:sec};}};},

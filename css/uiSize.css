@@ -3,6 +3,9 @@
    out in design units uses --u and needs nothing. */
 :root{--fs:.8;--bs:.94;--ws:.9;--wz:.87;--mz:.8}   /* Medium, until js/ui/size.js runs */
 
+/* the locked abilities and the words when one is learned (css/unlocks.css) */
+:is(#bottom,#learn){--lu:calc(min(calc(100vw/1920),calc(100vh/1080))*var(--fs))}
+
 /* ---- the boss bar keeps the little things in its frame ---- */
 html.glassTide:not(#_#__#___#____) #bossBar{--u:calc(var(--u0)*var(--bs))}
 

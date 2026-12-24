@@ -100,6 +100,13 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
     m.renderOrder = 1; m.position.set(0, -.2, 0); scene.add(m);
     flood = { m, mat, t: 0, rise, half };
   }
+  // SPEED: a column, the chain and the flood, drawn once under the loading screen (js/game/warmFight.js)
+  function warm() {
+    const n = columns.length, c = column(0, 0, .7, 1); columns.length = n; const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1);
+    c.g.position.set(0, -60, 0); throwAnchor(); thrown.a.position.set(0, -60, 0); const l = thrown.links; l.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, -60, 0)); l.instanceMatrix.needsUpdate = true;
+    startFlood(1, 1); flood.m.position.y = -60; for (const o of [c.g, thrown.a, flood.m]) o.traverse(m => { m.frustumCulled = false; });
+    return () => { scene.remove(c.g); stowAnchor(); thrown.a.traverse(m => { m.frustumCulled = true; }); stopFlood(); };
+  }
   function stopFlood() { if (!flood) return; scene.remove(flood.m); flood.m.geometry.dispose(); flood.mat.dispose(); flood = null; }
   const inFlood = (x, z) => !!flood && flood.t > flood.rise * .5 && Math.abs(x) < flood.half && Math.abs(z) < flood.half;
 
@@ -123,5 +130,5 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
     for (const c of columns) { const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1); scene.remove(c.g); }
     columns.length = 0; stowAnchor(); stopFlood();
   }
-  return { column, crumble, columns, placeAnchor, stowAnchor, startFlood, stopFlood, inFlood, update, clear };
+  return { column, crumble, columns, placeAnchor, stowAnchor, startFlood, stopFlood, inFlood, warm, update, clear };
 }

@@ -1,6 +1,7 @@
 // Builds the open world if this zone is one, starts the game (js/game/boot.js) and runs the frame loop.
 import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
+import { sendOne } from '../graphics/sendSoon.js';   // SPEED
 import { lookFor } from '../data/zoneLooks.js';
 import { actorLight } from '../graphics/actors.js';
 import { breeze } from '../graphics/materials.js';
@@ -128,7 +129,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}
-  const warm=warmFight();if(warm)G.warm=true;   // SPEED: one drawn frame of everything a fight needs
+  const warm=warmFight();if(warm){G.warm=true;sendOne();}   // SPEED: one drawn frame of everything a fight needs
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=G.t; actorLight(lookFor(ZONE),G.running);
   if(motes)motes.visible=graphics.high;

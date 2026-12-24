@@ -49,11 +49,11 @@ function vesperKey({ group, s }) {
 
 function vesperSweep({ group, s }) {
   const R = s.radius, A = s.turn, H = s.span / 2;
-  const m = flat(group, R, `float r=length(p)/${R.toFixed(2)}, g=atan(p.x,p.y)-(${A.toFixed(3)}); g=atan(sin(g),cos(g)); float run=1.-pow(1.-clamp(k*2.3,0.,1.),2.), front=${H.toFixed(3)}-run*${(H * 2).toFixed(3)}, behind=(g-front)/${(H * 2).toFixed(3)}; if(behind<0.||abs(g)>${H.toFixed(3)}||r>1.||r<.10) discard;
+  const m = flat(group, R, `float r=length(p)/${R.toFixed(2)}, g=atan(p.x,p.y)-(mid0); g=atan(sin(g),cos(g)); float run=1.-pow(1.-clamp(k*2.3,0.,1.),2.), front=half0-run*(half0*2.), behind=(g-front)/(half0*2.); if(behind<0.||abs(g)>half0||r>1.||r<.10) discard;
     float tail=exp(-behind*mix(2.6,.6,k)); a=0.; float grain=vn(vec2(g*11.,r*26.));
     // three talons, thick at the front and drawn out thin behind, each a blade of dark glass with a bright cutting edge
     for(int i=0;i<3;i++){ float f=float(i), at=.46+f*.225+.09*behind*(f-1.), w=(.075+.012*f)*pow(clamp(1.-behind*1.12,0.,1.),1.1)*smoothstep(0.,.10,behind)+.002, d=(r-at)/w; float on=smoothstep(1.,.86,abs(d)); vec3 q=mix(f==1.?g_rose:g_mint*.8,g_plum*.7,smoothstep(.35,-.7,d)); q=mix(q,g_light,smoothstep(.55,.95,d)); q*=.7+.6*grain; c=mix(c,q,on); a=max(a,on*.97); }
-    vec3 wash=mix(g_plum,g_teal,grain); float wa=(.50+.25*grain)*smoothstep(.10,.35,r)*smoothstep(1.,.93,r); wash*=.6; c=mix(wash,c,step(.5,a)); a=max(a,wa*.9); c=mix(c,g_light,smoothstep(.035,.0,behind)*.9); a*=tail*(1.-smoothstep(.5,1.,k));`, {}, 5, .30);
+    vec3 wash=mix(g_plum,g_teal,grain); float wa=(.50+.25*grain)*smoothstep(.10,.35,r)*smoothstep(1.,.93,r); wash*=.6; c=mix(wash,c,step(.5,a)); a=max(a,wa*.9); c=mix(c,g_light,smoothstep(.035,.0,behind)*.9); a*=tail*(1.-smoothstep(.5,1.,k));`, { mid0: { value: A }, half0: { value: H } }, 5, .30);
   const fly = shards(group, 40, .34, s.duration * .95, (i, rnd) => { const a = A + H - H * 2 * rnd(), r = R * (.35 + .6 * rnd()); return { at: [Math.sin(a) * r, .5, Math.cos(a) * r], v: [-Math.cos(a) * (4 + 5 * rnd()), 2 + 4 * rnd(), Math.sin(a) * (4 + 5 * rnd())] }; });
   return (k, t) => { set(m, k, t); fly(t - .04); };
 }
@@ -90,8 +90,8 @@ function vesperBars({ group, s }) {
   const lane = glassPlane(W * 2, L + 3.4, `float z=abs(p.y), far=z-abs(p.x)*.75; float row=fract((far-t*2.6)/1.25), ar=smoothstep(.10,.16,row)*smoothstep(.46,.40,row)*step(abs(p.x),1.15)*smoothstep(.5,1.3,z)*smoothstep(${(L / 2 + 1.6).toFixed(2)},${(L / 2).toFixed(2)},z); c=mix(g_gleam,g_light,.35); a=ar*(.62+.3*k)*smoothstep(0.,.10,k)*(1.-smoothstep(${(hit - .04).toFixed(3)},${(hit + .03).toFixed(3)},k));`, {}, { flat: true, order: 5 }); lane.position.y = .18; group.add(lane);
   for (const side of [-1, 1]) {
     // a leaf that stands along the lane. up = how far it has grown out of the floor
-    const lean = new T.Group(), m = glassPlane(L, H, `float up=smoothstep(0.,.18,k); vec2 q=vec2(p.x,p.y+(1.-up)*${H.toFixed(2)}); vec4 d=door(q,${(L / 2).toFixed(2)},${H.toFixed(2)},t); float hitk=${hit.toFixed(3)}, hot=smoothstep(hitk-.10,hitk,k)*(1.-smoothstep(hitk,hitk+.16,k)); c=d.rgb*(1.+.35*hot)+g_light*hot*.16; c+=g_light*.4*smoothstep(.3,0.,p.y)*(1.-smoothstep(hitk,1.,k)); a=d.a*(1.-smoothstep(.80,1.,k));`, {}, { order: 6, see: .93, shape: cutLeaf(L, H, 9, 4), move: `
-      { float s0=max(0.,(k-${hit.toFixed(3)})*${D.toFixed(3)}-.07-.05*rnd.y); if(s0>0.){ vec3 vel=vec3((rnd.x-.5)*3.2+mid.x*.35,1.2+3.4*rnd.y,${side.toFixed(1)}*(2.4+4.6*rnd.z)); float land=(vel.y+sqrt(vel.y*vel.y+26.*max(.05,mid.y)))/13., u=min(s0,land), an=(3.+7.*rnd.x)*u; vec3 ax=normalize(rnd-.5+vec3(.01)), o=v-mid; o=o*cos(an)+cross(ax,o)*sin(an)+ax*dot(ax,o)*(1.-cos(an)); if(s0>=land)o.y*=.15; v=mid+o*.96+vel*u-vec3(0.,6.5*u*u,0.); v.y=max(v.y,.05); } }` });
+    const lean = new T.Group(), m = glassPlane(L, H, `float up=smoothstep(0.,.18,k); vec2 q=vec2(p.x,p.y+(1.-up)*${H.toFixed(2)}); vec4 d=door(q,${(L / 2).toFixed(2)},${H.toFixed(2)},t); float hitk=${hit.toFixed(3)}, hot=smoothstep(hitk-.10,hitk,k)*(1.-smoothstep(hitk,hitk+.16,k)); c=d.rgb*(1.+.35*hot)+g_light*hot*.16; c+=g_light*.4*smoothstep(.3,0.,p.y)*(1.-smoothstep(hitk,1.,k)); a=d.a*(1.-smoothstep(.80,1.,k));`, { secs: { value: D } }, { order: 6, see: .93, shape: cutLeaf(L, H, 9, 4), move: `
+      { float s0=max(0.,(k-${hit.toFixed(3)})*secs-.07-.05*rnd.y); if(s0>0.){ vec3 vel=vec3((rnd.x-.5)*3.2+mid.x*.35,1.2+3.4*rnd.y,${side.toFixed(1)}*(2.4+4.6*rnd.z)); float land=(vel.y+sqrt(vel.y*vel.y+26.*max(.05,mid.y)))/13., u=min(s0,land), an=(3.+7.*rnd.x)*u; vec3 ax=normalize(rnd-.5+vec3(.01)), o=v-mid; o=o*cos(an)+cross(ax,o)*sin(an)+ax*dot(ax,o)*(1.-cos(an)); if(s0>=land)o.y*=.15; v=mid+o*.96+vel*u-vec3(0.,6.5*u*u,0.); v.y=max(v.y,.05); } }` });
     m.rotation.y = Math.PI / 2; lean.add(m); group.add(lean); parts.push([m, side, false, lean]);
     // its light on the floor, on the side it will come from
     const glow = glassPlane(1.7, L, `float x=(p.x*(${side}.)+.85)/1.7; c=mix(g_mint,g_light,x*x); a=.62*x*x*smoothstep(${(L / 2).toFixed(2)},${(L / 2 - .6).toFixed(2)},abs(p.y))*smoothstep(0.,.15,k)*(1.-smoothstep(${(hit + .02).toFixed(3)},${(hit + .2).toFixed(3)},k));`, {}, { flat: true, order: 5 }); glow.position.y = .16; group.add(glow); parts.push([glow, side, true]);
@@ -107,7 +107,7 @@ function vesperBars({ group, s }) {
 }
 
 // a ring of light that runs out: a band of glass pieces with a bright front, painted, not ruled
-const ringOf = (group, r) => flat(group, r, `float r=length(p)/${r.toFixed(2)}, g=atan(p.x,p.y), e=1.-pow(1.-k,2.2), wob=.025*(vn(vec2(g*4.+9.,2.))-.5)+.02*(vn(vec2(g*15.+40.,5.))-.5), d=r-e*.93+wob, w=.17*(1.-k)+.01; vec2 cell=pieces(vec2(g*2.6+20.,(r-e*.93)*9.)); float band=smoothstep(-w,-w*.55,d)*smoothstep(.012,-.004,d); c=mix(g_mint,g_teal*1.5,step(.5,cell.x)); c=mix(c,g_amber,step(.86,cell.x)); c*=.6+.7*vn(p*4.); c=mix(c,g_ink,smoothstep(.06,.02,cell.y)*.75); float lip=smoothstep(.030*(1.-k)+.006,.0,abs(d)); c=mix(c,g_light,lip); float veil=smoothstep(-.5,0.,d)*step(d,0.)*.30*vn(p*2.6); a=max(max(band*.9,lip),veil)*(1.-k*k); if(band<.02&&lip<.02)c=g_mint;`, {}, 4, .2);
+const ringOf = (group, r) => flat(group, r, `float r=length(p)/size, g=atan(p.x,p.y), e=1.-pow(1.-k,2.2), wob=.025*(vn(vec2(g*4.+9.,2.))-.5)+.02*(vn(vec2(g*15.+40.,5.))-.5), d=r-e*.93+wob, w=.17*(1.-k)+.01; vec2 cell=pieces(vec2(g*2.6+20.,(r-e*.93)*9.)); float band=smoothstep(-w,-w*.55,d)*smoothstep(.012,-.004,d); c=mix(g_mint,g_teal*1.5,step(.5,cell.x)); c=mix(c,g_amber,step(.86,cell.x)); c*=.6+.7*vn(p*4.); c=mix(c,g_ink,smoothstep(.06,.02,cell.y)*.75); float lip=smoothstep(.030*(1.-k)+.006,.0,abs(d)); c=mix(c,g_light,lip); float veil=smoothstep(-.5,0.,d)*step(d,0.)*.30*vn(p*2.6); a=max(max(band*.9,lip),veil)*(1.-k*k); if(band<.02&&lip<.02)c=g_mint;`, { size: { value: r } }, 4, .2);
 function vesperRing({ group, s }) { const m = ringOf(group, s.radius); return (k, t) => set(m, k, t); }
 // the way of the wall: a church window laid on the ground, red and plum, that fills with light from his lock. Painted edges, no ruler
 function vesperRoad({ group, s }) {
@@ -125,8 +125,8 @@ function vesperRoad({ group, s }) {
 // where he stamps down: the ground splits. Painted cracks: thick at the plate, torn, forked, thin at the ends, with light deep in them for a moment
 const KINK = `float kn(float x,float s){float i=floor(x);return mix(vh(vec2(i,s)),vh(vec2(i+1.,s)),fract(x));}`;
 function vesperCracks({ group, s }) {
-  const R = s.radius * 1.55, N = s.count, m = flat(group, R, `float r=length(p), g=atan(p.x,p.y)+3.14159, open=1.-pow(1.-clamp(k*9.,0.,1.),3.); a=0.; float n=${N.toFixed(1)}, best=9., lip=9., deep=0.;
-    for(int j=-1;j<=1;j++){ float i=mod(floor(g/6.28318*n)+float(j)+n,n), h1=vh(vec2(i,3.)), h2=vh(vec2(i,8.)), h3=vh(vec2(i,15.)), at=(i+.5+.55*(h1-.5))/n*6.28318, reach=${(R * .98).toFixed(2)}*(.52+.48*h2)*open;
+  const R = s.radius * 1.55, N = s.count, m = flat(group, R, `float r=length(p), g=atan(p.x,p.y)+3.14159, open=1.-pow(1.-clamp(k*9.,0.,1.),3.); a=0.; float n=forks, best=9., lip=9., deep=0.;
+    for(int j=-1;j<=1;j++){ float i=mod(floor(g/6.28318*n)+float(j)+n,n), h1=vh(vec2(i,3.)), h2=vh(vec2(i,8.)), h3=vh(vec2(i,15.)), at=(i+.5+.55*(h1-.5))/n*6.28318, reach=long0*(.52+.48*h2)*open;
       for(int b=0;b<2;b++){ float fork=float(b), r0=1.15+1.1*h3, turn=fork*(h1>.5?1.:-1.)*.34*max(0.,r-r0), jag=(kn(r*1.7+i*7.,i+fork*5.)-.5)*.72+(kn(r*5.3+i*3.,i*2.+fork)-.5)*.22; if(b==1&&r<r0) continue;
         float da=g-at-turn-jag/max(r,.8); da=atan(sin(da),cos(da)); float far=reach*(b==1?.80:1.), taper=clamp(1.-r/max(far,.01),0.,1.); if(taper<=0.) continue; float w=(b==1?.075:.155)*pow(taper,.85)*(.45+1.1*kn(r*4.+i,i*4.+fork)), x=da*r, d=abs(x)-w; if(d<best){best=d; lip=x+w; deep=taper;} } }
     float ink=smoothstep(.035,-.02,best), edge=smoothstep(.17,.02,best)*(1.-ink); vec3 lit=mix(g_brass*.9,g_gleam,.35+.4*vn(p*5.)); c=mix(g_ink*1.3,g_plum*.35,smoothstep(0.,-.12,best)*.6);
@@ -134,7 +134,7 @@ function vesperCracks({ group, s }) {
     float up=step(lip,0.); vec3 rimC=mix(g_ink,lit*.8,up); if(edge*.8>a){ c=rimC; a=edge*(up>.5?.75:.5); }
     // broken earth close to the plate
     float dirt=smoothstep(2.6,1.4,r)*smoothstep(.45,.75,vn(p*3.1+7.))*.55; if(dirt>a){ c=mix(g_ink,g_brass*.35,vn(p*8.)); a=dirt; }
-    a*=1.-smoothstep(.62,1.,k+.12*(vn(p*3.)-.5));`, {}, 2, .10); m.material.fragmentShader = m.material.fragmentShader.replace('void main(){', KINK + '\nvoid main(){');
+    a*=1.-smoothstep(.62,1.,k+.12*(vn(p*3.)-.5));`, { forks: { value: N }, long0: { value: R * .98 } }, 2, .10); m.material.fragmentShader = m.material.fragmentShader.replace('void main(){', KINK + '\nvoid main(){');
   return (k, t) => set(m, k, t);
 }
 

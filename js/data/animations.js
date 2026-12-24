@@ -449,3 +449,19 @@ export const FORGE_TILES = {
   safe:{main:[.04,.3,.5],accent:[.1,.52,.78],glow:[.85,1.2,1.35],intensity:1},
   idle:[.5,.3,.12], ink:[.025,.01,.006],
 };
+
+// THE UNFINISHED (js/fx/unfinishedFx.js). Fire in torn bands of dark red, orange and yellow; warnings in hot rose with a dark rim, never in orange.
+const slag = { color: [.40, .008, .030], edge: [1.12, .185, .085], shadow: [.040, .006, .035], foam: [1.1, .66, .36] };
+ANIMATIONS.push(
+  captain('unfinTelegraph', 'The Unfinished: a blow is coming', 'unfMark', { ...slag, shape: 'circle', duration: 1, radius: 3, length: 7, width: 2.2, span: 1.45 }),
+  captain('unfinShine', 'Free hits on him', 'freeHitShine', { color: [1.0, .42, .06], edge: [1.25, 1.0, .5], shadow: [.2, .06, .01], haloStrength: .16, duration: 3, radius: 2.3, height: 4.4, count: 26, size: .22, pulse: 4, speed: .54, thickness: .07, opacity: .30 }),
+  captain('unfinSeams', 'Quench: fire between the tiles', 'unfSeams', { ...slag, duration: 3.4, hit: 1.15, speed: 13, width: .85, length: 15, burn: 1.6 }),
+  captain('unfinPath', 'The way his plate will fly', 'unfFlight', { ...slag, duration: 3, hit: 1.05, outFor: .7, hang: .2, backFor: .8, width: 1.9 }),
+  captain('unfinSweep', 'Fire behind the blade', 'unfSweep', { ...slag, duration: .62, radius: 5.4, inner: 1.7, span: 2.7, height: 2.3, side: 1 }),
+  captain('unfinCleave', 'The sword in the floor', 'unfCleave', { ...slag, duration: 1.7, radius: 2.5, length: 4.6 }),
+  captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .75, radius: 1.7, height: 2.9 }),
+  captain('unfinScorch', 'What the wide swing leaves', 'unfScorch', { ...slag, duration: 4, radius: 6.2, inner: 3.5, span: 3.9 }),
+  captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 2.9 }),
+  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: 1.0, radius: 2.3, height: 4.1 }),
+  captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .5, radius: 2.4, height: 1.5, count: 17 }),
+);
