@@ -43,4 +43,31 @@ if (mode === 'looks') for (const pair of arg('pairs', ALL.join()).split(',')) {
   }
   errors(d); await d.close();
 }
+// opens the chest, turns the cards, puts them in the Bag
+const treasure = (d, who) => d.page.evaluate(async who => { const f = F[who], I = f.duo.I, T = f.document.getElementById('treasure'), p = I.player.position; const o = { waiting: I.bossChest.waiting };
+  if (I.bossChest.spot) { const s = I.bossChest.spot; p.x = s.x + 5; p.z = s.z; await run(.3, { bots: false }); p.x = s.x + 1.2; await run(2, { bots: false }); } o.open = T.open; o.other = F[who === 'host' ? 'guest' : 'host'].document.getElementById('treasure').open;
+  for (let i = 0; i < 8 && T.open; i++) { T.querySelector('[data-open]')?.click(); await run(1.5, { bots: false }); const all = T.querySelector('[data-all]'); if (all && !all.hidden) all.click(); await run(2, { bots: false }); const bag = T.querySelector('[data-bag]'); if (bag && !bag.hidden) { bag.click(); break; } }
+  await run(.3, { bots: false }); I.toggleInv(false); f.document.getElementById('hatch').classList.remove('on'); I.G.paused = false; I.G.running = true; o.cards = I.G.hero.treasure.items.map(i => i.name + ' (' + i.rar + ')'); o.gold = I.G.hero.treasure.gold; o.bag = I.st.inv.length; return o; }, who);
+const pages = d => d.page.evaluate(() => Object.fromEntries(Object.entries(F).map(([k, f]) => { const n = f.document.getElementById('demoEnd'); return [k, n && { guest: n.querySelector('.deCard small').textContent, name: n.querySelector('.deCard b').textContent, form: n.querySelector('.deCard span').textContent, rows: [...n.querySelectorAll('.deRows div')].map(r => r.textContent) }]; })));
+const saved = d => d.page.evaluate(() => { const db = JSON.parse(localStorage.getItem('tf_demo_v1')); return Object.fromEntries(Object.entries(F).map(([k, f]) => { const st = f.duo.I.st, h = f.duo.I.G.hero, q = db.heroes[h.id]; return [k, { now: [h.name, st.lvl, st.gold, st.inv.length, Math.round(st.xp)], kept: q && [q.name, q.lvl, q.gold, q.inv.length, Math.round(q.xp)], zone: q?.zone, stones: q && Object.values(q.stones || q.tidestones || {}).length, treasure: q?.treasure?.id, demo: q?.demo }]; })); });
+
+if (mode === 'run') for (const pair of arg('pairs', ALL.join()).split(',')) {
+  const lv = arg('lvl', ''), [la, lb] = lv.split(',').map(Number), [a, b] = pair.split('+'), d = await open(pair, { seed: +arg('seed', 123), heroes: lv ? { host: hero('host', 'Mara', a, la), guest: hero('guest', 'Finn', b, lb) } : null }), shot = shooter(d), t0 = Date.now(), [ha, ga] = arg('skills', 'careful,careful').split(',');
+  console.log('== ' + pair + (lv ? ' levels ' + lv : ' new heroes'));
+  const r = await d.page.evaluate(async ({ from, limit, ha, ga }) => { F.host.duo.start(ha); F.guest.duo.start(ga); if (from === 'boss') F.host.duo.I.coopRestart(5); else if (from) F.host.duo.I.coopRestart(+from); let boss = 0;
+    const t = await run(limit, { every: (x, y) => { if (x.I.G.boss) boss += 1 / 30; return x.I.G.bossBeaten && y.I.G.bossBeaten; } }); const show = f => { const s = f.duo.state(), l = f.duo.log; return { cls: f.duo.I.G.hero.cls, lvl: s.lvl, lift: f.duo.coop.lift, won: s.beaten, hp: s.hp + '/' + s.max, gold: s.gold, downs: l.downs, restarts: l.restarts, levels: l.levels, hurt: l.hurt, rooms: l.rooms }; }; return { t: Math.round(t), boss: Math.round(boss), host: show(F.host), guest: show(F.guest) }; }, { from: arg('from', ''), limit: +arg('limit', 900), ha, ga });
+  console.log(`      ${r.t} s, the Captain ${r.boss} s (${Math.round((Date.now() - t0) / 1000)} s real)\n      host  ${JSON.stringify(r.host)}\n      guest ${JSON.stringify(r.guest)}`);
+  ok('both beat the Captain', r.host.won && r.guest.won); if (!r.host.won) { errors(d); await d.close(); continue; }
+  await d.page.evaluate(() => run(3.5, { bots: false })); await shot(pair + '-chest');
+  const g = await treasure(d, 'guest'), early = await pages(d), h2 = await treasure(d, 'host'); console.log('      cards', JSON.stringify({ host: h2.cards, guest: g.cards, gold: [h2.gold, g.gold] }));
+  ok('each opens their own chest and gets their own cards', g.waiting && h2.waiting && g.open && h2.open && !g.other && g.cards.length && h2.cards.length, { g, h2 });
+  ok('the page waits for the other one’s cards', !early.guest && !early.host, early);
+  await d.page.evaluate(() => run(4, { bots: false })); const pg = await pages(d); ok('the closing page comes up for both', pg.host && pg.guest && pg.host.guest === 'Guest 28' && pg.guest.guest === 'Guest 29' && !pg.host.rows.some(x => /hit0$/.test(x)), pg); console.log('      ' + JSON.stringify(pg)); await shot(pair + '-page');
+  const s = await saved(d); ok('both heroes are in the drawer with everything they earned', ['host', 'guest'].every(k => s[k].kept && s[k].now.join() === s[k].kept.join() && s[k].zone === 'applebellGreen'), s); console.log('      ' + JSON.stringify(s));
+  const after = await d.page.evaluate(async () => { F.guest.document.querySelectorAll('#demoEnd .deBtns button')[1].click(); await run(1, { bots: false }); const c = F.guest.duo.state(), o = { card: c.card, on: c.cardOn, hostStill: !!F.host.document.getElementById('demoEnd'), runs: F.guest.duo.I.G.running, btns: [...F.guest.document.querySelectorAll('.coCard button')].map(b => b.textContent) }; F.host.document.querySelectorAll('#demoEnd .deBtns button')[1].click(); await run(1, { bots: false }); return o; });
+  ok('the friend can walk on while the other one still reads', after.on && after.hostStill && after.runs, after); await shot(pair + '-after');
+  const more = await d.page.evaluate(async () => { F.guest.document.querySelector('.coCard [data-a]').click(); await run(1, { bots: false }); const say = F.host.document.querySelector('.coCard p').textContent; F.host.document.querySelector('.coCard [data-a]').click(); await run(2, { bots: false }); return { say, room: [F.host.tfRun.info().cur, F.guest.tfRun.info().cur], beaten: [F.host.duo.I.G.bossBeaten, F.guest.duo.I.G.bossBeaten], card: F.host.duo.state().cardOn }; });
+  ok('once more, together: the Keep starts over for both', more.room.join() === '0,0' && !more.beaten.some(Boolean) && !more.card, more);
+  errors(d); await d.close();
+}
 console.log(bad ? bad + ' wrong' : 'all good'); server.close();
