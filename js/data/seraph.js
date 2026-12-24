@@ -4,13 +4,13 @@
 //   cap   = and whatever happens, no single hit takes more than this part of the hero's own full health
 //   wind  = how long the mark is on the floor before it lands. Later phases are faster, they never hit harder
 export const SERAPH = {
-  id: 'seraph', name: 'The Winged One', base: 'basaltBrute', level: 30, at: [0, 0], face: 0, hp: 30000, xp: 2400, tag: 6, size: 1.42, zoom: 1.68, north: 5.4,
+  id: 'seraph', name: 'The Winged One', base: 'basaltBrute', level: 30, at: [0, 0], face: 0, hp: 30000, xp: 2400, tag: 6, size: 1.42, zoom: 1.68, north: 6.1,
   phases: [.66, .33], leash: 60, wake: 13, mend: .10, pace: 6.4, turn: 7, unit: 1, mercy: .45, cap: .48, slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 1.7 },
   body: { size: 2.9, height: 3.5 },
   rate: [1, 1.1, 1.2], gap: [.42, .32, .24],                       // how fast her blades are, and the pause between two quick attacks
   cut2: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }], rest: .35 },
   cut3: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }, { share: .22, wind: .84, r: 3.5, circle: true, step: 5.5 }], rest: .75 },
-  sweep: { blows: [{ share: .24, wind: 1.18, r: 6.4, half: 1.9, step: 3.0 }], rest: .45 },
+  sweep: { blows: [{ share: .24, wind: 1.18, r: 5.8, half: 1.9, step: 3.6 }], rest: .45 },
   dive: { share: .30, r: [4.0, 3.3], wind: [[1.25, 1.2, 1.12], [1.05, 1.0, 1.0]], lock: .92, stuck: [3.0, 2.7, 2.4], mul: 1.5, times: [1, 2, 2] },        // lock: this long before she lands the mark stops following you. r, wind: the first dive, the second one right after it. A hero walks 6.5 m a second: every mark leaves a quarter second to react and the time to WALK out
   rain: { share: .12, r: .95, lines: [7, 9, 11], each: 2, first: .95, every: .055, near: 4.4, far: 13, wait: .55, rip: .20, tight: [1.2, 1.1, 1.05], width: .95, halves: .5, winded: [2.6, 2.3, 2.1] },   // halves: in the last phase every second line goes first, the others this much later
   shadow: { share: .30, gaps: 5, wide: 1.45, bend: .045, body: 2.3, first: 2.3, beats: [3, 3, 4], wind: [1.35, 1.25, 1.15], slide: .5, turn: [.50, .62], fall: 1.35, hang: [4.2, 3.8, 3.4], every: 48 },   // wide: half the width of a gap
