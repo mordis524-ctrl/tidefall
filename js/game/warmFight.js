@@ -45,8 +45,8 @@ function warmWeapon() {
   for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
   blade = () => { pivot.visible = fx.world.visible = false; };
 }
-// one waiting body per model: all of them wear the same paints
-const oneOfEach = () => { const by = new Map(); eachWaiting(m => { const k = m.body.userData.modelKey || m.body.uuid; if (!by.has(k)) by.set(k, m.body); }); return [...by.values()]; };
+// one waiting body per model: all of them wear the same paints. No bosses: they are never elite or rare
+const oneOfEach = () => { const by = new Map(); eachWaiting((m, type) => { if (ENEMIES[type]?.boss) return; const k = m.body.userData.modelKey || m.body.uuid; if (!by.has(k)) by.set(k, m.body); }); return [...by.values()]; };
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
 export function warmFight() {
   if (state === 'done') return true;
@@ -62,7 +62,7 @@ export function warmFight() {
       fireFx.attach({ def: ENEMIES[t], mdl, g: new THREE.Group() });   // FIRE: the lava glow picture is made here, not at the first spawn
       store(t, mdl);
     }
-    const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); const one = oneOfEach()[0] || null; eachWaiting(m => { all.push(m.body); });
+    const all = NAMED.map(k => spawnModel(k)?.body).filter(Boolean); let one = null; eachWaiting(m => { all.push(m.body); one ??= m.body; });
     // far under the floor: drawn, never seen
     const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]);
     if (ZONE.lastBoss && ZONE.lastBoss !== his) { let m2 = null; const id = ZONE.lastBoss; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(id, ENEMIES[id])) m2 ??= m; }); const a = acts, b = bossScene.warm(id, m2, ENEMIES[id]); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // DUNGEON MAPS: the one behind the last door too
