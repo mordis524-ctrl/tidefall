@@ -17,14 +17,14 @@ export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 const rows=NEW.statusRow?{hero:createStatusRow({className:'srOfHero',split:true,clearOf:'#abil small,#abil .ab'}),boss:createStatusRow({className:'srOfBoss',foe:true}),friend:createStatusRow({className:'srOfFriend',foe:true,most:6})}:null;
 if(rows){document.documentElement.classList.add('statusLooks');$('bottom').append(rows.hero.el);$('bossBar').append(rows.boss.el);document.querySelector('#coop .coFriend')?.append(rows.friend.el);}
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
+// SPEED: asking the page whether the bar shows makes it work out its whole layout, so it is asked eight times a second and not in every picture
+{const el=$('bottom'),ask=el.checkVisibility.bind(el);let at=-9,is=true;el.checkVisibility=o=>{if(Math.abs(G.t-at)>.12){at=G.t;is=ask(o);}return is;};}
 const potCdEl=$('aP').querySelector('.cd');
 const cdEls={};
 for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
-let seen=true,seeT=0;
 // Bars, cooldowns, damage numbers, loot labels, toast and banner fade.
 export function updateHud(dt){
-  // SPEED: asking the page whether the bar shows makes it work out its whole layout, so ask eight times a second, not in every picture
-  if(heroBar&&G.hero){if(!((seeT-=dt)>0)){seeT=.12;seen=$('bottom').checkVisibility({checkVisibilityCSS:true});}if(seen)heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
+  if(heroBar&&G.hero){if($('bottom').checkVisibility({checkVisibilityCSS:true}))heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
   if(rows){rows.hero.update(status.list(HERO),dt);const foe=G.boss||G.barFoe;rows.boss.update(foe?status.list(foe):[],dt);rows.friend.update(status.list(FRIEND),dt);}
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/G.kit[k].cooldownSeconds*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');
