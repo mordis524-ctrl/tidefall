@@ -119,7 +119,54 @@ def mage(b):
     return dict(Idle=idle, Cast=cast, Point=point, Ground=ground, Charge=charge, Step=step)
 
 
-BORROW = {h: dict(Running=('hero_summoner', 'Running', 0, 0)) for h in ('rogue', 'ranger', 'mage')}
+def dawnguard(b):
+    """the Warrior: wide and planted, everything comes from the hips. His spin is the old Warrior's own (BORROW), the owner likes it."""
+    z = -.060
+    ready = dict(hip=(0, -.045, 0), hipR=(-20, 3, 0), spine=(4, 5, 0), head=(0, 3, 0), Lsh=(0, 4), Rsh=(0, 0), frame=0, knee=8, bend=46,
+                 Rh=(.66, -.68, .30), Re=(1, -.35, -.8), Rb=(.10, .05, 1), Rf=FIST, Lh=(.80, -.66, .26), Le=(1, -.30, -.8), Lb=(-.30, .35, .9), Lf=FIST,
+                 Lt=(.165, 0, z + .13), Rt=(.185, 0, z - .15), Ly=(12, 0), Ry=(38, 0))
+    # steady as a wall: a deep breath lifts chest and sword, and once in a while his eyes sweep the field
+    def alive(t):
+        return dict(hip=(.010 * S(t, 5), -.004 + .008 * S(t, 2.5, .1), .006 * S(t, 5, .2)), hipR=(1.0 * S(t, 5, .1), 0, .8 * S(t, 5)), spine=(-.8 * S(t, 5, .1), 1.8 * S(t, 2.5, .2), -.8 * S(t, 5)), Lsh=(2.4 * S(t, 2.5, .2), 0), Rsh=(2.4 * S(t, 2.5, .2), 0),
+                    Rh=(.008 * S(t, 5), .020 * S(t, 2.5, .3), .012 * S(t, 5, .3)), Lh=(.008 * S(t, 5, .5), .020 * S(t, 2.5, .35), .014 * S(t, 5, .1)), Rb=(.03 * S(t, 5), .05 * S(t, 2.5, .35), 0))
+    idle = b.clip([(0, ready), (1.6, dict(head=(0, 3, 0))), (2.2, dict(head=(16, 2, 0))), (3.1, dict(head=(14, 2, 0))), (3.8, dict(head=(-8, 3, 0))), (5, dict(head=(0, 3, 0)))], 5, wave=alive)
+    # from over his right shoulder down across to the left; it lands at .1 s, when the game deals the hit
+    slash = b.clip(hit([
+        (0, dict(ready, frame=1, hip=(-.02, -.07, -.02), hipR=(-30, 2, 0), spine=(-28, 0, 4), Rh=(.72, .34, .06), Rb=(.10, .80, -.55), Lh=(.40, -.40, .56), Rsh=(12, -8), Lsh=(2, 8))),
+        (.055, dict(hipR=(-12, 6, 0), spine=(-6, 8, 0), Rh=(.44, .22, .66), Rb=(-.05, .95, .30))),
+        (.10, dict(hip=(.02, -.13, .10), hipR=(12, 10, 0), spine=(22, 17, -4), Rh=(.06, -.18, .92), Rb=(-.35, .05, .95), Lh=(.66, -.52, .02), Rsh=(4, 16), Lsh=(2, -8))),
+        (.17, dict(hip=(.03, -.14, .11), hipR=(20, 10, 0), spine=(30, 18, -4), Rh=(-.34, -.50, .62), Rb=(-.92, -.25, .35))),
+        (.30, dict(Rh=(-.34, -.54, .58), Rb=(-.95, -.10, .30))),
+        (.53, dict(ready, frame=1))]))
+    # one flat, wide sweep with the whole body behind it, right to left
+    cleave = b.clip([
+        (0, dict(ready, frame=1, hip=(-.03, -.11, 0), hipR=(-38, 5, 0), spine=(-34, 6, 0), Rh=(.92, -.10, .14), Rb=(.80, .25, -.45), Lh=(.30, -.34, .62), Rsh=(6, -12), Lsh=(2, 12), Lt=(.18, 0, z + .20), Rt=(.20, 0, z - .20))),
+        (.07, dict(hip=(0, -.16, .06), hipR=(-6, 8, 0), spine=(-4, 14, 0), Rh=(.58, -.20, .78), Rb=(.55, .05, .85), Rsh=(4, 6))),
+        (.13, dict(hip=(.03, -.18, .10), hipR=(22, 9, 0), spine=(26, 16, 0), Rh=(.02, -.24, .94), Rb=(-.60, .0, .80), Lh=(.78, -.40, -.10), Rsh=(4, 18), Lsh=(4, -12))),
+        (.20, dict(hip=(.04, -.18, .10), hipR=(36, 8, 0), spine=(40, 14, 0), Rh=(-.34, -.26, .66), Rb=(-.98, .05, -.10), Ry=(24, 22))),
+        (.34, dict(hipR=(38, 7, 0), spine=(42, 12, 0), Rh=(-.36, -.30, .62))),
+        (.60, dict(ready, frame=1))])
+    # the leap: the game carries him through the air for .45 s. Knees up and the blade high, then down with everything he has
+    jump = b.clip([
+        (0, dict(ready, frame=1, hip=(0, -.12, .02), hipR=(0, 12, 0), spine=(0, 14, 0), head=(0, 0, 0), Rh=(.62, -.30, .30), Rb=(.10, .75, .2), Lh=(.62, -.30, .30), Lt=(.13, .10, z + .10), Rt=(.15, .02, z - .22), Ry=(20, 34))),
+        (.18, dict(hip=(0, .02, 0), hipR=(-6, -4, 0), spine=(-10, -14, 0), head=(0, 8, 0), Rh=(.46, .78, .10), Rb=(.05, .55, -.85), Lh=(.34, .62, .42), Rsh=(20, -4), Lsh=(14, 4), Lt=(.13, .34, z + .20), Rt=(.14, .24, z - .18), Ly=(8, 18), Ry=(14, 40))),
+        (.34, dict(hip=(0, -.02, .02), spine=(0, 2, 0), Rh=(.34, .66, .52), Rb=(0, .95, .30), Lh=(.44, .10, .60), Lt=(.17, .16, z + .24), Rt=(.18, .10, z - .16), Ly=(10, 6))),
+        (.45, dict(hip=(0, -.30, .10), hipR=(6, 18, 0), spine=(8, 32, 0), head=(0, -4, 0), Rh=(.10, -.46, .84), Rb=(-.12, -.62, .78), Lh=(.74, -.30, .10), Rsh=(0, 14), Lsh=(6, -6), Lt=(.21, 0, z + .28), Rt=(.23, 0, z - .24), Ly=(14, 0), Ry=(40, 18))),
+        (.60, dict(hip=(0, -.27, .10))),
+        (.90, dict(ready, frame=1))])
+    # War Cry: he pulls it in (the wind-up lasts .35 s), then sword and head go up and it all comes out
+    cry = b.clip([
+        (0, dict(ready, frame=1, hip=(0, -.12, -.01), hipR=(-6, 8, 0), spine=(0, 18, 0), head=(0, 14, 0), Rh=(.44, -.34, .56), Rb=(-.20, .80, .45), Lh=(.42, -.36, .56), Lt=(.19, 0, z + .10), Rt=(.21, 0, z - .10), Ry=(30, 0))),
+        (.27, dict(hip=(0, -.17, -.01), spine=(0, 24, 0), Rh=(.40, -.40, .54), Lh=(.38, -.42, .54))),
+        (.39, dict(hip=(0, -.05, .04), hipR=(-4, -2, 0), spine=(0, -16, 0), head=(0, -20, 0), bend=70, Rh=(.52, .86, .18), Rb=(.05, 1, .05), Lh=(.92, -.28, .10), Lb=(-.15, .9, .3), Le=(.6, -.9, -.4), Rsh=(20, 0), Lsh=(8, -10))),
+        (.60, dict(Rh=(.50, .90, .16), Lh=(.94, -.24, .08))),
+        (.84, dict(spine=(0, -12, 0), head=(0, -14, 0))),
+        (1.15, dict(ready, frame=1, bend=46))])
+    return dict(Idle=idle, Slash=slash, Cleave=cleave, Jump=jump, Cry=cry)
+
+
+BORROW = {h: dict(Running=('hero_summoner', 'Running', 0, 0)) for h in ('rogue', 'ranger', 'mage', 'dawnguard')}
+BORROW['dawnguard']['Spin'] = ('hero_warrior', 'Double_Blade_Spin', .5, 1.8)
 def running(hero, b, clip):
     """the shared run, with the bow or the staff carried steadily instead of whirling around with the arm"""
     sw = lambda t, k: k * np.sin(2 * np.pi * (t + .12))
@@ -127,9 +174,12 @@ def running(hero, b, clip):
         for side, k in (('R', 1), ('L', -1)):
             c = lambda t, k=k: k * np.cos(2 * np.pi * (t - .06))
             clip = b.carry(clip, side, lambda t, a=side: {a + 'sh': (1, 7 * c(t)), a + 'h': (.54 - .10 * c(t), -.56 + .10 * c(t), .16 + .42 * c(t)), a + 'e': (.8, -.25, -1), a + 'b': (-.12, .28 + .1 * c(t), .95), a + 'f': FIST, 'bend': 50})
+    if hero == 'dawnguard':   # the sword low at his side, ahead of him; the left fist pumps
+        clip = b.carry(clip, 'R', lambda t: dict(Rsh=(1, 2 + sw(t, 5)), Rh=(.68, -.62 + sw(2 * t, .02), .20 + sw(t, .16)), Re=(1, -.2, -1), Rb=(.16, .34 + sw(t, .10), .92), Rf=FIST, bend=50))
+        c = lambda t: -np.cos(2 * np.pi * (t - .06)); return b.carry(clip, 'L', lambda t: dict(Lsh=(1, 7 * c(t)), Lh=(.70 - .10 * c(t), -.52 + .13 * c(t), .16 + .42 * c(t)), Le=(1, -.25, -1), Lb=(-.15, .45 + .15 * c(t), .9), Lf=FIST, bend=40))
     if hero == 'ranger': return b.carry(clip, 'R', lambda t: dict(Rsh=(0, 2 + sw(t, 4)), Rh=(.64, -.68 + sw(2 * t, .015), .16 + sw(t, .13)), Re=(.8, -.2, -1), Rb=(.05, .55, .85), Rf=FIST, bend=50))
     if hero == 'mage': return b.carry(clip, 'R', lambda t: dict(Rsh=(2, 2 + sw(t, 4)), Rh=(.72, -.44 + sw(2 * t, .02), .46 + sw(t, .08)), Re=(.9, -.7, -.7), Rb=(.24, 1, .34), Rf=FIST, bend=66))
     return clip
 
 
-MOVES = dict(rogue=rogue, ranger=ranger, mage=mage)
+MOVES = dict(rogue=rogue, ranger=ranger, mage=mage, dawnguard=dawnguard)

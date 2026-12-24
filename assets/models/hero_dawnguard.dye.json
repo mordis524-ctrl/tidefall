@@ -1,0 +1,22 @@
+{
+ "model": "hero_dawnguard.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.05139,
+   "share": 0.342,
+   "color": "#2a3d64"
+  },
+  "trim": {
+   "lum": 0.2883,
+   "share": 0.205,
+   "color": "#b38d5e"
+  },
+  "metal": {
+   "lum": 0.25698,
+   "share": 0.187,
+   "color": "#758b9f"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/maps.py; red = main, green = trim, blue = metal"
+}

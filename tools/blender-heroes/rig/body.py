@@ -83,6 +83,7 @@ class Body:
         if (now := np.arccos(np.clip(w @ d, -1, 1))) > (most := k.get('bend', 50) * RAD): w = unit(np.cos(most) * d + np.sin(most) * unit(w - (w @ d) * d))
         f0 = frame(along, across); f1 = frame(w, blade); rh = f1 @ f0.T @ self.R[H]
         q = (rh @ self.R[H].T) @ (rf @ self.R[F].T).T; tw = np.arctan2(np.array([q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]]) @ d / 2, (np.trace(q) - 1) / 2)
+        if getattr(self, 'flow', False) and self.twist[s]: tw += 2 * np.pi * np.round((self.twist[s][-1] * RAD - tw) / (2 * np.pi))      # past half a turn it goes on the same way, it doesn't snap around
         lim = 100 * RAD                                                       # nobody's forearm turns further: the blade gives way
         if abs(tw) > lim: rh = about(d, np.sign(tw) * lim - tw) @ rh
         self.twist[s].append(round(float(tw / RAD))); tw = np.clip(tw, -lim, lim)

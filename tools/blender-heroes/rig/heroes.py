@@ -92,8 +92,9 @@ def ranger(m, W, names, lab):
 
 
 biggest = lambda n: lambda lab: np.argsort(-np.bincount(lab))[:n]
-BODY = dict(rogue=biggest(2), ranger=biggest(1), mage=biggest(3))      # the pieces that are the body itself (the mage's hands are loose)
-SKIN = dict(rogue=rogue, ranger=ranger, mage=mage)
+BODY = dict(rogue=biggest(2), ranger=biggest(1), mage=biggest(3), dawnguard=biggest(1))      # the pieces that are the body itself (the mage's hands are loose)
+import dawnguard as _dawn
+SKIN = dict(rogue=rogue, ranger=ranger, mage=mage, dawnguard=_dawn.skin)
 
 
 def texels(m, tri, size):
@@ -127,6 +128,7 @@ def mend(hero, m, lab, skirt):
     """paint fixes on the texture, for places that were hidden while the model stood still"""
     from PIL import Image
     im = np.asarray(m['tex']).astype(float); r, g, b = np.moveaxis(im, -1, 0); lum = im @ [.3, .59, .11]
+    if hero == 'dawnguard': return _dawn.paint(m)
     if hero == 'rogue':       # the top of her trousers is painted like the vest above it; it shows under the hem when she runs
         legs = lab[m['T'][:, 0]] == np.argsort(-np.bincount(lab))[1]; top = texels(m, legs & (m['u'][m['T']][:, :, 1].min(1) > -.12), im.shape[0])
         bad = top & (((r > g * 1.22) & (r > b) & (r < 150) & (np.abs(r - b) < r * .45)) | (lum > 58)); im[bad] = np.clip(lum[bad], 18, 46)[:, None] * [.98, .98, 1.12]

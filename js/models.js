@@ -64,6 +64,11 @@ const MODELS={
   heroStarweaver:{url:'assets/models/hero_mage.glb',height:1.95,glow:0x2e2e2e,spellClips:1,ownHold:1,hair2:'Hair tips',
     alias:{run:'running',slash:'cast',ab_point:'point',ab_ground:'ground',ab_charge:'charge',ab_step:'step'},
     abilities:{firebolt:['ab_point',.62],frostNova:['ab_ground',.72],arcStep:['ab_step',.5],stormfall:['ab_charge',1.25]}},
+  // THE NEW WARRIOR (the owner's Meshy model, Dec 24), rigged like the three above. Switch `newWarrior` in js/data/newLooks.js. His spin is
+  // the old Warrior's own clip; the game turns his body.
+  heroDawnguard:{url:'assets/models/hero_dawnguard.glb',height:1.95,glow:0x2e2e2e,ownHold:1,hair2:'Streak',
+    alias:{run:'running',ab_cleave:'cleave',ab_spin:'spin',ab_jump:'jump',ab_shout:'cry'},
+    abilities:{cleave:['ab_cleave',.6],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',.9],warCry:['ab_shout',1.15]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
@@ -90,7 +95,7 @@ MODELS.bossLighthouseCrab=CRAB_MODEL;   // LIGHTHOUSE CRAB
 Object.assign(MODELS,{bossHush:HUSH_MODEL,bossUnfinished:UNFIN_MODEL});
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 ON_DEMAND.add('bossHush');ON_DEMAND.add('bossUnfinished');
 ON_DEMAND.add('bossLighthouseCrab');
 const gltfLoader=new GLTFLoader();

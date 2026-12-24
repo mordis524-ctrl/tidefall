@@ -1,4 +1,4 @@
-"""python3 tools/blender-heroes/rig/build.py <folder with the raw models> rogue|ranger|mage <out.glb> [-v]
+"""python3 tools/blender-heroes/rig/build.py <folder with the raw models> rogue|ranger|mage|dawnguard <out.glb> [-v]
 Raw models: branch `originals` (full quality) or claude/new-heroes. Needs bpy, numpy, scipy, Pillow."""
 import sys
 from pathlib import Path
@@ -24,6 +24,7 @@ def borrow(names, rest, wanted):
 
 def main(folder, hero, out):
     m = raw(folder, hero); names, parent, rest, P = rig.fit(hero); H = HEIGHT[hero]
+    if hero == 'dawnguard': import dawnguard; dawnguard.loosen(m)
     if hero in cloth.SKIRTS: cloth.close_seams(hero, m)
     u = m['u']; v = (u + [0, .5, 0]) * H; lab = heroes.pieces(m)
     skirt = cloth.Skirt(hero, m, H) if hero in cloth.SKIRTS else None
@@ -33,10 +34,12 @@ def main(folder, hero, out):
     W = np.zeros((len(v), len(names))); W[keep] = rig.heat(v[keep], new[F], names, P); lost = body & (W.sum(1) < .5); good = np.where(W.sum(1) > .5)[0]
     if lost.any(): heroes.ride(W, u, np.where(lost)[0], good)
     heroes.SKIN[hero](m, W, names, lab)
-    clips = borrow(names, rest, BORROW[hero]); B = Body(names, parent, rest, P); clips['Running'] = running(hero, B, clips['Running']); made = MOVES[hero](B); clips.update(made)
+    clips = borrow(names, rest, BORROW[hero]); B = Body(names, parent, rest, P); B.flow = hero == 'dawnguard'; clips['Running'] = running(hero, B, clips['Running'])
+    if 'Spin' in clips: c = clips['Spin']; c['rot']['Hips'][:] = rest['Hips'][:3, :3]; c['hips'][:] = c['hips'][:1]; c['flare'] = 26      # the game turns the hero itself
+    made = MOVES[hero](B); clips.update(made)
     if '-v' in sys.argv:
         for k, c in made.items(): print(k, c['n'], 'forearm turn', {s: (min(a), max(a)) for s, a in c['twist'].items()})
-    tail = cloth.Tail(hero, m, H, W, names) if hero in cloth.TAIL else None; base = W; bones = list(names); loops = ('Running', 'Idle')
+    tail = cloth.Tail(hero, m, H, W, names) if hero in cloth.TAIL else None; base = W; bones = list(names); loops = ('Running', 'Idle', 'Spin')
     if skirt: skirt.hips0 = rest['Hips']; skirt.bones(rest); W = skirt.weights(W, names)
     if tail: tail.head0 = rest['Head']; W = tail.weights(W)
     for k, c in clips.items():

@@ -9,7 +9,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from dyemap import read_glb, accessor, base_texture   # noqa: E402
 
-FILES = {'rogue': 'rogue_nightstride', 'mage': 'mage_starweaver', 'ranger': 'ranger_verdant'}
+FILES = {'rogue': 'rogue_nightstride', 'mage': 'mage_starweaver', 'ranger': 'ranger_verdant', 'dawnguard': 'warrior_dawnguard'}
+UNIT = {'dawnguard'}      # raw models that are not exactly one unit tall: scaled so the soles are at -.5 and the hair at .5
 MODELS = ROOT / 'assets/models'
 
 
@@ -22,6 +23,7 @@ def raw(folder, hero):
     p = j['meshes'][0]['primitives'][0]; at = p['attributes']
     v, uv, n = (accessor(j, b, s, at[k]) for k in ('POSITION', 'TEXCOORD_0', 'NORMAL'))
     t = accessor(j, b, s, p['indices']).astype(int).reshape(-1, 3)
+    if hero in UNIT: v = v / np.ptp(v[:, 1]); v[:, 1] -= v[:, 1].min() + .5
     u, inv = np.unique(np.round(v, 5), axis=0, return_inverse=True); inv = inv.ravel()
     tex = base_texture(j, b, s, p); im = np.asarray(tex)
     h, w = im.shape[:2]

@@ -10,7 +10,9 @@ from joints import HEIGHT
 
 def bake(hero, folder, clips):
     with contextlib.redirect_stdout(io.StringIO()):
-        m = read_raw(folder, hero); names, parent, rest, P = rig.fit(hero); H = HEIGHT[hero]; cloth.close_seams(hero, m); skirt = cloth.Skirt(hero, m, H); skirt.hips0 = rest['Hips']; skirt.bones(rest)
+        m = read_raw(folder, hero)
+        if hero == 'dawnguard': import dawnguard; dawnguard.loosen(m)
+        names, parent, rest, P = rig.fit(hero); H = HEIGHT[hero]; cloth.close_seams(hero, m); skirt = cloth.Skirt(hero, m, H); skirt.hips0 = rest['Hips']; skirt.bones(rest)
         tail = cloth.Tail(hero, m, H, np.ones((len(m['u']), len(names))), names) if hero in cloth.TAIL else None
         if tail: tail.head0 = rest['Head']
     for k, c in clips.items():

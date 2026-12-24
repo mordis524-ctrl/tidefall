@@ -1,4 +1,4 @@
-"""python3 tools/blender-heroes/rig/maps.py rogue|ranger|mage   (needs assets/models/hero_<name>.glb)
+"""python3 tools/blender-heroes/rig/maps.py rogue|ranger|mage|dawnguard   (needs assets/models/hero_<name>.glb)
 Writes the dye map (red main, green trim, blue metal) and the hair map (red hair, green second hair color) of the three
 heroes. Same files and numbers as tools/dyemap.py and tools/hairmap.py, but the zones are chosen by hand: by color and by
 where on the body a texel sits. (dyemap.py's color groups mixed her maroon vest with her brown belts.)"""
@@ -53,6 +53,12 @@ def main(hero):
         leather = body & warm & ~flesh & ~trousers & ~leaf & (((y > .05) & (L > 14)) | (y < -.215)); metal = (pale | (leaf & (L > 35))) * 1.
         main_, trim = clean(cloth) * (1 - metal), clean(leather) * (1 - metal); hd = ((y > .35) | (z < -.07) & (y > .31)) & (ax < .078) & (hue > 22) & (hue < 62) & (C > 25) & (L < 63) & ((ax > .036) | (y > .455) | (z < .02))
         lips = (y < .40) & (ax < .02) & (z > .05); hair = ndimage.binary_closing(hd & ~lips, iterations=1) * 1.
+    elif hero == 'dawnguard':       # main = his blue cloth, trim = the gold, metal = the steel
+        body = (y < .338) & ~((y > .312) & (ax < .034) & (z > .0) & (hue < 62) & (C < 45)); steel = (hue > 215) & (hue < 300) & (C < 25) & (L > 36); blue = (hue > 240) & (hue < 305) & (C > 15) & ~steel; gold = (hue > 55) & (hue < 92) & (C > 20) & (L > 20) & body & ~((ax > .19) & (y < .012)) & ~((ax < .066) & (y > .31) & (z < -.02) & (np.hypot(x, z + .01) < .066) & (y > .325))
+        flesh = body & (((ax > .19) & (y < .005) & (hue < 62) & (C > 12) & (L > 30)) | ((y > .30) & (ax < .036) & (z > .0) & (hue < 62) & (C > 12))); main_ = clean(body & blue & ~flesh & (y > -.474), 1) * 1.
+        trim = clean(gold & ~flesh & (main_ < .5), 1) * 1.; metal = clean(body & (steel | (C < 17) & (L > 38)) & ~flesh & (trim < .5) & (main_ < .5), 1) * 1.
+        eye = (np.abs(ax - .024) < .019) & (np.abs(y - .3895) < .017) & (z > .03); top = (y > .315) & (ax < .11) & ~((ax > .066) & (y < .345)); streak = top & (y > .36) & (hue > 235) & (hue < 300) & (C > 14) & ~eye & (x < .02)
+        hd = top & (hue > 62) & (hue < 95) & (C > 24) & ~eye & ((y > .338) | (z < -.02)) & (main_ < .5) & (trim < .5); face = (z > .018) & (ax < .047) & (y < np.where(ax < .03, .418, .405)) & (y > .325); lock = face & (y > .368) & ((hue > 65) & (C > 36) | (hue > 240) & (hue < 295) & (C > 20) & (x < -.034)) & ~((ax < .0405) & (y < .4) & (z < .068)); streak |= lock & (hue > 200); hd = (ndimage.binary_closing((hd & ~face) | streak, iterations=2) & ~face | ndimage.binary_closing(lock)) & ~(eye & ~lock) & ~((hue < 60) & (L > 62)); tips = ndimage.gaussian_filter(ndimage.binary_dilation(streak) * 1., .7) * hd; hair = hd * (1 - tips)
     else:
         gold = (hue > 62) & (hue < 98) & (C > 17) & (L > 36); body = y < .335; boots = y < -.31
         gold &= body & ~boots; star = gold & (y < -.05) & (y > -.232) & (ndimage.uniform_filter(gold * 1., 23) < .45); robe = body & (y > -.265) & ~gold & ~skin & ~((hue > 25) & (hue < 60) & (C > 14) & (L > 40))

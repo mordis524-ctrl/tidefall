@@ -11,6 +11,7 @@ from heroes import smooth, pieces
 SKIRTS = {
     'mage': dict(top=.022, cut=-.095, chains=[13], rows=3, stiff=.035, wind=4.0, even=6, back=.42),
     'ranger': dict(top=.055, cut=-.045, chains=[5, 4, 4, 3], rows=2, stiff=.05, wind=5.0, seams=[(1, 1, 3, 0), (3, 1, 2, 0)]),
+    'dawnguard': dict(top=.046, cut=.012, chains=[11], rows=2, stiff=.05, wind=4.0, even=5, back=.42),
 }
 TAIL = {'ranger': [(0, .452, -.072), (0, .408, -.090), (0, .362, -.092), (0, .322, -.084)]}     # the ponytail, from its tie to its tip
 
@@ -23,7 +24,7 @@ def find(hero, m):
     seedC, seedL, panels = [], [], []
     for k in np.unique(lab[low]):
         w = np.where((lab == k) & low)[0]
-        if len(w) < 8: continue
+        if len(w) < 8 or ('fill' in m and m['fill'][w].any()): continue        # (fill: thighs hidden under a skirt, dawnguard.py)
         if y[w].min() < -.45: seedL.append(w)
         elif np.abs(u[w, 0]).max() < .17 and y[w].max() > K['cut'] - .03: seedC.append(w); panels.append(w)
         # (hands and boot cuffs that hang this low are neither)
@@ -210,7 +211,9 @@ class Skirt:
         seq = list(range(n - 1)) * (5 if n < 60 else 2) if loop else [0] * 30 + list(range(n)); x = target[seq[0]].copy(); v = np.zeros_like(x); rec = []; prev = seq[0]
         for si, f in enumerate(seq):
             for q in range(1, sub + 1):
-                t = q / sub; goal = target[prev] * (1 - t) + target[f] * t; v = v * .965; v[:, 1] -= 9.8 * h * .8; v[:, 2] -= wind * h; old = x; x = x + v * h; x = x + (goal - x) * hold[:, None] * .35
+                t = q / sub; goal = target[prev] * (1 - t) + target[f] * t; v = v * .965; v[:, 1] -= 9.8 * h * .8; v[:, 2] -= wind * h
+                if clip.get('flare'): d = (x - hipsM[f][:3, 3]) * [1, 0, 1]; v += d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-9) * clip['flare'] * h      # a spin throws the cloth out
+                old = x; x = x + v * h; x = x + (goal - x) * hold[:, None] * .35
                 for it in range(7):
                     for a, b, k, l in self.L:
                         d = x[b] - x[a]; ln = np.linalg.norm(d, axis=1); c = d * (.5 * k * (ln - l) / (ln + 1e-9))[:, None]; wa, wb = 1 - pin[a], 1 - pin[b]; np.add.at(x, a, c * wa[:, None]); np.add.at(x, b, -c * wb[:, None])
@@ -285,7 +288,9 @@ class Tail:
         L = np.linalg.norm(np.diff(self.p, axis=0), axis=1); x = goal[0].copy(); v = np.zeros_like(x); rec = []; prev = seq[0]; sub = 6; h = 1 / 30 / sub
         for f in seq:
             for q in range(1, sub + 1):
-                g = goal[prev] * (1 - q / sub) + goal[f] * q / sub; v = v * .985; v[:, 1] -= 6 * h; v[:, 2] -= wind * h; old = x; x = x + v * h; x = x + (g - x) * np.array([1, .10, .06, .045])[:, None]
+                g = goal[prev] * (1 - q / sub) + goal[f] * q / sub; v = v * .985; v[:, 1] -= 6 * h; v[:, 2] -= wind * h
+                if clip.get('flare'): d = (x - hipsM[f][:3, 3]) * [1, 0, 1]; v += d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-9) * clip['flare'] * h      # a spin throws the cloth out
+                old = x; x = x + v * h; x = x + (g - x) * np.array([1, .10, .06, .045])[:, None]
                 for it in range(4):
                     x[0] = g[0]
                     for i in range(3): d = x[i + 1] - x[i]; x[i + 1] = x[i] + d / np.linalg.norm(d) * L[i]

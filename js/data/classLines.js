@@ -6,7 +6,7 @@
 // tools/dyemap.py on its file for the dye map).
 //
 //   gender    the line's fixed gender in the alpha ('m' | 'f'); hero creation has no separate pick
-//   model     MODELS key of that form's body (the owner's models: heroWarrior, heroSummoner, heroRogue, heroRanger, heroStarweaver)
+//   model     MODELS key of that form's body (the owner's models: heroWarrior, heroSummoner, heroRogue, heroRanger, heroStarweaver, heroDawnguard)
 //   title     shown on the class-up title card ("Warrior" -> "Gladiator" -> "Champion")
 //   ultimate  the form's new ultimate { id, name } once designed; null until then (the alpha keeps the class's current R,
 //             and the Class Master shows no ultimate line)
@@ -25,18 +25,19 @@ const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: nu
 
 // NEW LOOKS: switches in js/data/newLooks.js. The owner's Starweaver replaces the Comet Mage (`mage`) as soon as he is on.
 const MAGE_BODY = NEW.heroMage ? 'heroStarweaver' : NEW.mage ? 'heroMage' : 'heroMRobe';
+const WARRIOR_BODY = NEW.newWarrior ? 'heroDawnguard' : 'heroWarrior';
 const ROGUE_BODY = NEW.heroRogue ? 'heroRogue' : 'heroF', RANGER_BODY = NEW.heroRanger ? 'heroRanger' : 'heroF';
 export const CLASS_LINES = {
   warrior: {
     name: 'Warrior', gender: 'm',
-    start: form('warrior', 'Warrior', 'heroWarrior'),
+    start: form('warrior', 'Warrior', WARRIOR_BODY),
     branches: {
       gladiator: { name: 'Gladiator', blurb: `Arena fighter: wild sweeping blows and two weapons at once. ${comboText('gladiator')}`,
-        advanced: form('gladiator', 'Gladiator', 'heroWarrior', { powers: ['dualWield', 'titanGrip'] }),
-        evolved: form('champion', 'Champion', 'heroWarrior', { powers: ['dualWield', 'titanGrip'] }) },
+        advanced: form('gladiator', 'Gladiator', WARRIOR_BODY, { powers: ['dualWield', 'titanGrip'] }),
+        evolved: form('champion', 'Champion', WARRIOR_BODY, { powers: ['dualWield', 'titanGrip'] }) },
       emperor: { name: 'Emperor', blurb: 'Commander in plate: rallies, shields and holds the line.',
-        advanced: form('emperor', 'Emperor', 'heroWarrior'),
-        evolved: form('warlord', 'Warlord', 'heroWarrior') },
+        advanced: form('emperor', 'Emperor', WARRIOR_BODY),
+        evolved: form('warlord', 'Warlord', WARRIOR_BODY) },
     },
   },
   rogue: {
