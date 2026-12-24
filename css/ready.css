@@ -1,0 +1,21 @@
+/* "ARE YOU READY?" before a dungeon (js/ui/ready.js). Glass Tide, colors from tideglass.css. */
+#readyAsk{z-index:12;background:#04102299}
+#readyAsk .panel{width:min(480px,calc(100vw - 24px));text-align:center;display:grid;gap:12px}
+#readyAsk h2{margin:0}
+#readyAsk p{margin:0;font-size:17px;line-height:1.4;color:var(--tg-ink-2);text-wrap:balance}
+#readyAsk [hidden]{display:none!important}
+#readyAsk ul{list-style:none;margin:2px 0;padding:0;display:grid;gap:8px}
+#readyAsk li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;background:var(--tg-well);border:1.5px solid var(--tg-btn-edge);text-align:left}
+#readyAsk li i{width:26px;height:26px;border-radius:50%;border:2.5px solid #9fc4cc88;box-sizing:border-box;position:relative}
+#readyAsk li b{font:700 19px/1.2 Fraunces,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#readyAsk li span{font:700 15px Nunito,Inter,sans-serif;color:var(--tg-ink-2)}
+#readyAsk li.ok{border-color:var(--tg-gold);background:linear-gradient(#1d6f86,#17466f)}
+#readyAsk li.ok i{border-color:var(--tg-gold);background:var(--tg-gold)}
+#readyAsk li.ok i::after{content:'';position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #17304f;border-width:0 3.5px 3.5px 0;transform:rotate(42deg)}
+#readyAsk li.ok span{color:var(--tg-gold)}
+#readyAsk .rdCount{min-height:64px;display:grid;place-items:center;font:700 54px/1 Fraunces,Georgia,serif;color:var(--tg-gold);text-shadow:0 2px 0 #0b1c38,0 0 22px #ffd98a66}
+#readyAsk .rdCount.hit{animation:rdHit .38s cubic-bezier(.2,1.5,.4,1)}
+@keyframes rdHit{from{transform:scale(1.5);opacity:.2}}
+#readyAsk .row{display:flex;gap:10px;justify-content:center}
+#readyAsk .row button{margin:0;flex:1 1 0;max-width:220px}
+@media (prefers-reduced-motion:reduce){#readyAsk .rdCount.hit{animation:none}}

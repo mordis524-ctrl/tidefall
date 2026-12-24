@@ -14,6 +14,8 @@ import { open as landOpen } from './land/gate.js';   // LAND:
 import { boatHere, boatInLink } from './data/boat.js';   // ISLAND
 import { carryScheme } from './controls/scheme.js';   // WASD:
 import { NEW } from './data/newLooks.js';
+import { coop } from './coop/state.js';import { createReady, wordsFor } from './ui/ready.js';   // READY: "Are you ready?"
+import { COOP } from './data/coop.js';
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
 export const TOWN_ID='applebellGreen';
@@ -77,7 +79,8 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     return '';
   }
   function show(portal){
-    if(open||leaving)return;const h=hero();if(!h)return;
+    if(open||leaving||asking?.on)return;const h=hero();if(!h)return;
+    if(coop.gate){armed=false;coop.gate.ask(COOP.zone);return;}   // TOGETHER IN TOWN: both are asked, the Keep is the place for two
     stop();pause();open=true;armed=false;
     render(portal,h);
     panel.classList.add('on');(cards.querySelector('button:not(:disabled)')||$('travelCancel')).focus();
@@ -108,7 +111,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
       const line=document.createElement('small');line.textContent=dest.line;
       const state=document.createElement('span');state.className='travelState';state.textContent=reason||'Unlocked · Travel'+tierNote(dest.id,h);
       text.append(title,line,state);button.append(icon,text);
-      button.onclick=()=>go(dest.id);cards.append(button);
+      button.onclick=()=>enter(dest.id);cards.append(button);
     }
     tierRow(portal,h);
   }
@@ -118,6 +121,15 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     const want=h.scaling?.tier||DEFAULT_TIER,got=tierFor(h,id);
     if(got!==DEFAULT_TIER)return ' · '+TIERS[got].name;
     return want!==DEFAULT_TIER&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
+  }
+  // READY: alone, a dungeon asks once before he goes in. false = he is not on his way (yet)
+  let asking=null;
+  function enter(id){
+    if(!NEW.readyCheck||coop.on||!DOORS.some(d=>d.id===id)||leaving||!hero()||id===zone.id||!isUnlocked(id,hero())||NEW.demo&&demo()&&!demo().allows(id))return api.go(id);
+    asking??=createReady({sfx});if(asking.on)return false;const dest=destinationOf(id),W=wordsFor(id,dest.name),was=open;
+    stop();pause();if(was)panel.classList.remove('on');
+    asking.show({title:W.title,text:W.alone,yes(){asking.close();if(!api.go(id)){open=false;unpause();}},no(){asking.close();if(was)panel.classList.add('on');else unpause();}});
+    return false;
   }
   function go(id){
     if(leaving||!hero()||id===zone.id||!(destinationOf(id)?.boat?boatHere(zone.id):isUnlocked(id,hero())))return false;   // ISLAND
@@ -132,7 +144,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     return true;
   }
   function poll(){
-    if(open||leaving||!hero())return;
+    if(open||leaving||!hero()||asking?.on||coop.gate?.on)return;
     const p=player.position;
     const near=portals().find(q=>Math.hypot(p.x-q.x,p.z-q.z)<1.4*(q.scale||1)&&Math.abs(p.y-groundY(p.x,p.z))<1);
     if(!near){armed=true;return;}
@@ -195,5 +207,5 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function tick(t){if(arenaCtx&&opened)for(const f of Object.values(arenaCtx.handles))if(typeof f==='function')f(t);}
   // where the victory portal home stands (null until it opens): the boss chest keeps clear of it
   const arenaSpot=()=>opened&&arenaPiece?[arenaPiece.x,arenaPiece.z]:null;
-  return {poll,go,addArena,reset,tick,arenaSpot};
+  const api={poll,go,enter,addArena,reset,tick,arenaSpot,get asking(){return asking?.on?asking:null;}};return api;
 }

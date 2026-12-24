@@ -40,7 +40,7 @@ const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,p
 G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   bossScene,boss:()=>G.boss, // VESPERLOCK: the door scene and whether he is up (js/bellwake/shutGate.js)
   atlas, // MAP: give the chart access to this journey
-  hero:()=>G.hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
+  hero:()=>G.hero,save:saveNow,enter:travel.enter, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
   look:(id,o)=>visuals.play(id,o), // GIANTS: big looks of the world bosses (js/fx/valeGiantFx.js)
@@ -112,7 +112,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
     if(!st.dead)updatePickups(dt);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
     G.vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
-    if(!coop.on)travel.poll();
+    if(!coop.on||coop.gate&&IS_TOWN)travel.poll();   // TOGETHER IN TOWN: the portal asks both
   }
   if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
   bossScene.update(dt);updateOffScreen(dt);   // BOSS SCENES · FAIR FIGHTS: marks on the edge

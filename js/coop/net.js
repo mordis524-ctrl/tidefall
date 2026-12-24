@@ -58,18 +58,19 @@ const loadPeer = () => library ??= new Promise((ok, no) => {
   document.head.appendChild(s);
 });
 // ?peer=127.0.0.1:9000 uses your own matchmaking service instead of the free one (automated checks)
-function options() {
-  const own = Q.get('peer'); if (!own) return { debug: 0 };
-  const [host, port] = own.split(':'); return { debug: 0, host, port: +port, path: '/', config: { iceServers: [] } };
+// token: who opened a code may open it again on the next page (a trip together, a refresh)
+function options(token) {
+  const more = token ? { token } : {}, own = Q.get('peer'); if (!own) return { debug: 0, ...more };
+  const [host, port] = own.split(':'); return { debug: 0, host, port: +port, path: '/', config: { iceServers: [] }, ...more };
 }
 const WHY = {
   'unavailable-id': 'taken', 'peer-unavailable': 'nobody', 'browser-incompatible': 'browser',
   network: 'offline', 'server-error': 'offline', 'socket-error': 'offline', 'socket-closed': 'offline', 'ssl-unavailable': 'offline', library: 'offline',
 };
 
-async function peerLink(code, host) {
+async function peerLink(code, host, token) {
   const Peer = await loadPeer(), link = blank(), arrive = delayed(link), id = PREFIX + code;
-  const peer = host ? new Peer(id, options()) : new Peer(options());
+  const peer = host ? new Peer(id, options(token)) : new Peer(options());
   let main = null, fast = null;
   // Each side opens two channels: "main" keeps the order, "fast" doesn't wait for a lost packet.
   function wire(c) {
@@ -109,7 +110,25 @@ async function peerLink(code, host) {
   if (!host) dial();
   return link;
 }
-export async function openLink(code, host) {
+export async function openLink(code, host, token) {
   if (LOCAL) return localLink(code, host);
-  try { return await peerLink(code, host); } catch (e) { e.why ??= WHY[e.message] || 'offline'; throw e; }
+  try { return await peerLink(code, host, token); } catch (e) { e.why ??= WHY[e.message] || 'offline'; throw e; }
+}
+
+// A TRIP TOGETHER: both browsers load the next place and find each other again there, in whatever order they arrive. The link is here at once and
+// opens when it can; until then it keeps trying by itself.
+export function steadyLink(code, host, token) {
+  const link = blank(); let real = null, over = false, t = 0;
+  const later = (f, ms) => { clearTimeout(t); t = setTimeout(() => { if (!over) f(); }, ms); };
+  const again = () => { if (link.open) return; if (real && !host) { real.retry(); later(again, 6000); } };
+  async function dial() {
+    let r; try { r = await openLink(code, host, token); } catch (e) { later(dial, 1200); return; }
+    if (over) { r.close(); return; } real = r; r.onMessage = m => link.onMessage(m);
+    r.onOpen = () => { clearTimeout(t); link.open = true; link.onOpen(); };
+    r.onClose = why => { const was = link.open; link.open = false; if (was) link.onClose(why); else if (!host) later(again, 1200); };
+    if (r.open) r.onOpen(); else if (!host) later(again, 6000);
+  }
+  link.send = m => real?.send(m); link.quick = m => real?.quick(m); link.drop = () => { real?.drop?.(); link.open = !!real?.open; }; link.retry = () => real?.retry();
+  link.close = () => { over = true; clearTimeout(t); link.open = false; real?.close(); };
+  dial(); return link;
 }

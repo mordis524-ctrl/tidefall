@@ -10,6 +10,7 @@ import { DYES, STARTING_DYES } from '../data/dyes.js';
 import { CLASS_WORDS } from '../data/demo/classes.js';
 import { icon } from '../ui/icons.js';
 import { coop } from './state.js';
+import { NEW } from '../data/newLooks.js';
 
 const PICTURE = { warrior: 'sword', rogue: 'daggers', ranger: 'bow', mage: 'staff', summoner: 'orb' };
 const BACK = 'tf_coop_demo';   // sessionStorage { code, hero }: this tab's game, for a refresh
@@ -30,6 +31,7 @@ export function heroPick(box, params, code) {
   input.placeholder = 'Name your hero'; input.setAttribute('aria-label', 'Name your hero'); input.maxLength = 14; input.value = params.get('name') || '';
   const classes = el('div', 'coClasses'), says = el('p', 'coSays'), dyes = el('div', 'coDyes'); fresh.append(classes, says, input, dyes);
   const rule = el('p', 'coRule', 'Different levels? The lower one fights with the higher one’s strength. XP, gold and loot are everybody’s own, and they are kept.');
+  if (NEW.coopTown) $('.coSub').textContent = 'You meet in Applebell Green, and go into the Drowned Keep together. Bring one of your heroes, or make a new one.';
   const vale = el('p', 'coRule', 'Bellwake Vale only fits one of you for now. The Keep set the table for thirty.');
   $('.coSay').after(rule, vale);
 

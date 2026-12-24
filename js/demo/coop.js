@@ -10,8 +10,10 @@ import {book} from './book.js';
 import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
 import {menuOpen} from '../menus.js';
+import {createCoopTown} from './coopTown.js';
 
 export function createDemo(g){
+  if(g.ZONE.kind==='town')return createCoopTown(g);   // TOGETHER IN TOWN
   const {G,st,enemies,saveNow,bossChest,ZONE}=g,el=id=>document.getElementById(id);
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/demo.css',import.meta.url).href;document.head.append(css);
   const shout=createShout(),env={...g,shout,menuOpen},keep=createKeep(env),closing=createClosing(env);

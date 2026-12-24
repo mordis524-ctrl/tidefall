@@ -1,0 +1,28 @@
+// A TRIP TOGETHER (coopTown): two friends go from one place to the next. Every place is a page of its own, so both browsers write down who they are,
+// load the next page, and find each other again under the same code. A refresh works the same way.
+import { COOP } from '../data/coop.js';
+import { coop } from './state.js';
+import { loadHero } from '../save.js';
+
+const KEY = 'tf_coop_trip', BACK = 'tf_coop_demo';
+const get = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } };
+// The next page's address. What a test link asked for stays on.
+export function startTrip(zone, seed) {
+  const was = new URLSearchParams(location.search), p = new URLSearchParams({ demo: '', coop: coop.host ? '' : coop.code, trip: '', zone, seed });
+  for (const k of ['town', 'new', 'old', 'coopLocal', 'lag', 'jitter', 'peer', 'wasd', 'fps', 'name']) if (was.has(k)) p.set(k, was.get(k));
+  try { sessionStorage.setItem(KEY, JSON.stringify({ zone, seed, code: coop.code, host: coop.host, token: coop.token, hero: coop.heroId, friend: coop.friend?.name || coop.friendName, build: COOP.build })); } catch (e) { return null; }
+  return '?' + p;
+}
+export const endTrip = () => { try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(BACK); } catch (e) { /* storage blocked */ } };
+// The new page: true = this is such a trip, the connection is on its way, and the world can be built right now
+export function takeTrip(steadyLink) {
+  const p = new URLSearchParams(location.search), T = p.has('trip') && get(), h = T && loadHero(T.hero);
+  if (!T || !h || T.zone !== p.get('zone') || String(T.seed) !== p.get('seed') || T.build !== COOP.build) return false;
+  Object.assign(coop, { on: true, demo: true, host: T.host, guest: !T.host, code: T.code, token: T.token, heroId: T.hero, name: h.name, friendName: T.friend, seed: +T.seed, early: [] });
+  const link = coop.link = steadyLink(T.code, T.host, T.token);
+  const hello = () => link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, demo: true, id: coop.heroId });
+  // somebody who typed the code while this page was still loading gets his answer; everything else waits for the game (js/game/coopGame.js)
+  link.onMessage = m => { if (m.k !== 'hello') coop.early.push(m); else if (coop.host) hello(); };
+  if (coop.guest) try { sessionStorage.setItem(BACK, JSON.stringify({ code: coop.code, hero: coop.heroId })); } catch (e) { /* storage blocked */ }
+  document.body.classList.add('coop'); return true;
+}

@@ -2,7 +2,7 @@
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
   build: 20,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo
-  zone: 'drownedKeep',
+  zone: 'drownedKeep', town: 'applebellGreen',   // town = where two friends meet first (coopTown)
   cls: 'warrior', level: 1, potions: 3,
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart
 

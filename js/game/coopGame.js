@@ -6,6 +6,10 @@ import { coop } from '../coop/state.js';
 import { createPlayback, mix, mixAngle } from '../coop/playback.js';
 import { createFriendView, createDownLook, LYING } from '../coop/friendView.js';
 import { createPanel } from '../coop/panel.js';
+import { createGate } from '../coop/gate.js';   // TOGETHER IN TOWN
+import { endTrip, startTrip } from '../coop/trip.js';
+import { NEW } from '../data/newLooks.js';
+import { leave as cover } from '../ui/loading.js';
 import { createFriendLooks, gearOf, share } from '../coop/sharedLooks.js';
 import { strongHero } from '../coop/strongHero.js';
 import { createStoneFx } from '../fx/stoneFx.js';
@@ -14,7 +18,7 @@ import { createWeaponLooks } from '../stones/weaponLooks.js';
 import { COOP } from '../data/coop.js';
 import { ABILITIES } from '../data/abilityUpgrades.js';
 import { claimOverflow } from '../treasure.js';
-import { TOWN_ID } from '../travel.js';
+import { TOWN_ID, destinationOf, travelURL } from '../travel.js';
 import { createPetFollow } from '../pets/petFollow.js';
 import { activePet } from '../pets/petProgress.js';
 import { RAR } from '../data/items.js';
@@ -46,6 +50,9 @@ const spot = (x, z) => new THREE.Vector3(x, groundY(x, z), z), looks = coop.on ?
   stoneFx: createStoneFx({ play: (id, o) => visuals.play(id, o), addFx, groundY, player: view.root }),
   markFx: createMarkLooks({ scene, player: view.root, groundY, addFx, body: () => view.model.body, play: () => {} }),   // TIDEMARKS: the plain effects come as looks already
   power: friendWarWeapon, soundOf: friendSound, weaponLooks: createWeaponLooks({ scene, heroModel: view.model, player: view.root, sfx }) }) : null;
+// TOGETHER IN TOWN: "Are you ready?", and off they go, both of them
+const gate = coop.on && coop.demo && NEW.coopTown ? createGate({ sfx, say: t => panel.say(t), leave: goTogether, hold(on) { G.moving = G.held = false; st.target = st.pick = null; const stop = on && ZONE.kind === 'town' || menuOpen(); G.running = !stop; G.paused = stop; } }) : null;
+coop.gate = gate;
 let out = [], n = 0, sendT = 0, readySaid = false, friendReady = null, heard = 0, ping = null, pingT = 0, lostT = -1, retryT = 0;
 let wish = null, lookKey = '', readyT = 0;   // DEMO: somebody wants to go again { mine, theirs, t, all }, what the friend was last told about our looks
 let want = false, raiseT = 0, tellT = 0, raising = 0, safeT = 0, wipeT = 0, wonT = -1, waitT = 0, waited = 0, remindT = 0, keepT = 5, gear = null;
@@ -66,7 +73,7 @@ function hear(m) {
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
 // These the Warrior's own code draws; every other ability runs in the ability engine, which tells the friend what it drew and sounded like by itself.
 const BY_HAND = new Set(['arcDamage', 'movingPulseDamage', 'leapImpact', 'rallyImpact', 'dodge']);
-const NOW = new Set(['go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
+const NOW = new Set(['gate', 'go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
 const HEAR = {
   ready(f) { friendReady = f; readyT = 0; if (f.look) view.model.setLook(f.look); if (coop.host) freshHits(); },   // their body starts loading now
   go(o) { begin2(o); },
@@ -94,6 +101,7 @@ const HEAR = {
   look(l, pet) { view.model.setLook(l); friendPet?.setPet(pet?.[0] || null, pet?.[1]); },   // DEMO: dyes from the Wardrobe, and the pet
   demo(...a) { G.demo?.hear?.(...a); },   // DEMO: js/demo/coop.js
   again() { wants('theirs'); },
+  gate(...a) { gate?.hear(...a); },   // TOGETHER IN TOWN
   down() { const f = coop.friend; if (!f) return; f.dead = true; f.sure = now() + .7; f.raising = 0; sfx('death'); panel.say(f.name + ' is down! Click them to raise them.'); },
   raising(k) { raising = k; },
   raised() { if (st.dead) { getUp(R.health); panel.say(coop.friend.name + ' raised you.'); } },
@@ -108,7 +116,7 @@ function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS
 // ================= the two heroes =================
 // Our own hero, as the friend sees it: x, y, z, turn, flags, health, most health, swing, level, walking speed
 function picture() {
-  const p = player.position, busy = menuOpen() || inv.classList.contains('open') || $('treasure').open || !!G.demo?.closing?.on;
+  const p = player.position, busy = menuOpen() || inv.classList.contains('open') || $('treasure').open || !!G.demo?.closing?.on || !!G.demo?.talking;
   const f = (G.heroWalk && !st.dead && !busy ? 1 : 0) | (st.spin > 0 ? 2 : 0) | (st.jump ? 4 : 0) | (st.dodge ? 8 : 0) | (st.dead ? 16 : 0) | (busy ? 32 : 0);
   return [r2(p.x), r2(p.y), r2(p.z), r2(player.rotation.y % 6.2832), f, Math.ceil(st.hp), st.maxHp, r2(st.swing), st.lvl, r2(1.15 * (1 + st.ms))];
 }
@@ -225,7 +233,7 @@ function beginDemo() {
 function listen() {
   const L = coop.link; L.onMessage = hear; L.onClose = lose; L.onOpen = () => { readySaid = false; heard = now(); };
   for (const m of coop.early || []) hear(m); coop.early = null; if (coop.lostEarly) lose('left');
-  addEventListener('pagehide', () => { keepHero(); try { out.push(['bye']); flush(); } catch (e) { /* closing anyway */ } });
+  addEventListener('pagehide', () => { keepHero(); if (coop.moving) return; try { out.push(['bye']); flush(); } catch (e) { /* closing anyway */ } });
 };
 const keepHero = () => { if (coop.demo) { saveNow(); return; } if (!coop.guest || !G.hero) return; try { sessionStorage.setItem(KEEP, JSON.stringify({ code: coop.code, hero: heroSnapshot() })); } catch (e) { /* storage blocked */ } };
 function meet(f) {
@@ -238,7 +246,7 @@ function go() {
   if (!again1) { coop.live = true; coop.tell('go', { me: me(), room: 0, fresh: true }); again(0); return; }
   const I = rooms.info(), p = player.position;
   coop.tell('go', { me: me(), room: I.cur, cleared: I.state[I.cur] === 'cleared' && !G.bossBeaten, won: G.bossBeaten, at: [r2(p.x), r2(p.z)] });
-  dungeon.tellAll?.();   // DUNGEON MAPS: what is open, solved and flooded
+  dungeon?.tellAll?.();   // DUNGEON MAPS: what is open, solved and flooded
   tellAgain(); announceAll(); if (G.boss?.phase > 1) coop.tell('boss', 'phase', G.boss.phase);
   panel.say(coop.friend.name + ' is back.');
 }
@@ -249,8 +257,9 @@ function begin2(o) {
   if (o.at) stand(...o.at);
 }
 function lose(why) {
+  if (coop.moving) return;   // TOGETHER IN TOWN: both are on their way
   if (!coop.friend && !coop.lostEarly) { if (!coop.live && coop.host) panel.card('wait', 'Waiting for your friend', 'They left before the game started. They can join again with the code ' + coop.code + '.', null, { label: BYE, go: coop.leave }); if (coop.live || coop.host) return; }
-  coop.lostEarly = false; const name = coop.friend?.name || coop.friendName; coop.friend = null; view.show(false); looks.clear(); share.clear(); out = []; want = false; raiseT = 0; readySaid = false; ping = null;
+  coop.lostEarly = false; const name = coop.friend?.name || coop.friendName; coop.friend = null; gate?.lost(); view.show(false); looks.clear(); share.clear(); out = []; want = false; raiseT = 0; readySaid = false; ping = null;
   coop.link?.drop?.();
   if (coop.host) { panel.say(`${name} ${why === 'left' ? 'left' : 'lost the connection'}. You can keep playing. They can come back with the code ${coop.code}.`); return; }
   if (coop.demo) {
@@ -265,8 +274,15 @@ function lose(why) {
 function keepTreasure() { const t = G.hero?.treasure; if (!t) return; claimOverflow(G.hero, st.inv); t.seen = true; }
 // DEMO: each goes home to their own Applebell with everything they earned. title = to the title screen instead
 function goHome(title) {
-  try { out.push(['bye']); flush(); } catch (e) { /* gone */ } sessionStorage.removeItem('tf_coop_demo'); keepTreasure(); saveNow(); coop.left = true;
+  try { out.push(['bye']); flush(); } catch (e) { /* gone */ } endTrip(); keepTreasure(); saveNow(); coop.left = true;
+  if (title !== true && ZONE.id === TOWN_ID) { cover(ZONE.name); setTimeout(() => { coop.link?.close(); location.assign(travelURL(TOWN_ID, G.hero.id)); }, 400); return; }   // TOGETHER IN TOWN: the same town, on his own
   if (title !== true && travel.go(TOWN_ID)) return; setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?demo'; }, 150);
+}
+// TOGETHER IN TOWN: both save, both load the next place, both find each other again there (js/coop/trip.js)
+function goTogether(zone, seed) {
+  if (coop.moving) return; if (ZONE.id !== TOWN_ID) keepTreasure(); saveNow(); const url = startTrip(zone, seed); if (!url) { panel.say('This browser can’t save right now, so you can’t travel.'); return; }
+  flush(); coop.moving = true; G.running = false; G.paused = true; G.moving = false; cover(destinationOf(zone)?.name || ''); sfx('pickup'); dispatchEvent(new Event('tf-leave'));
+  setTimeout(() => { coop.link?.close(); location.assign(url); }, 700);
 }
 coop.leave = title => {
   if (coop.demo) { goHome(title); return; }
@@ -286,7 +302,8 @@ const wants = who => { wish ??= { t: 0, all: 0 }; wish[who] = true; };
 function endCard() {
   const f = coop.friend, busy = !G.demo?.after || G.demo.closing.on || menuOpen() || inv.classList.contains('open') || $('treasure').open || $('hatch').classList.contains('on');
   if (busy) { if (panel.cardId === 'end' || panel.cardId === 'wait2') panel.card(null); return; }
-  const home = { label: 'Go home', go: coop.leave };
+  if (gate?.on || coop.moving) { panel.card(null); return; }
+  const home = gate ? { label: f ? 'Back to Applebell' : 'Go home', go: () => f ? gate.ask(TOWN_ID) : coop.leave() } : { label: 'Go home', go: coop.leave };
   if (wish?.mine) panel.card('wait2', 'Once more', f ? `As soon as ${f.name} is ready.` : 'Here we go.', null, home);
   else if (coop.guest && !f) panel.card('end', 'You beat the Captain!', 'Look around as long as you like.', null, home);
   else panel.card('end', 'You beat the Captain!', wish ? `${f.name} wants to go again. You too?` : G.demo.said || 'Everything you earned is saved.', { label: 'Once more', go() { wants('mine'); if (f) coop.tell('again'); } }, home);
@@ -295,13 +312,14 @@ function endCard() {
 // ================= every frame =================
 coop.updateFoes = dt => moveFoes(play, dt);
 coop.update = dt => {
+  if (coop.moving) return;
   const t = now(), f = coop.friend, link = coop.link;
   play.tick(t); for (const e of play.due()) act(e);
   // both ready?
   if (link.open && !readySaid && G.warm && heroModel.ready && !titleHolds()) { readySaid = true; coop.tell('ready', me()); }
   if (friendReady && !f) view.model.update(dt, { walking: false });   // their body is built before the fight starts
   if (coop.host && friendReady && G.warm && heroModel.ready && !titleHolds() && (view.model.ready || (readyT += dt) > 6)) go();   // ZONE TITLES: nobody fights while a title is up
-  if (!coop.live && lostT < 0 && G.warm && !panel.cardId && !titleHolds()) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: BYE, go: coop.leave });
+  if (!coop.live && lostT < 0 && G.warm && !panel.cardId && !titleHolds()) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading ${ZONE.name}…`, null, { label: BYE, go: coop.leave });
   // lost?
   if (coop.live && f && t - heard > COOP.net.lostAfter) lose('lost');
   if (coop.guest && lostT >= 0 && !coop.left) {
@@ -309,7 +327,7 @@ coop.update = dt => {
     if (lostT > COOP.net.retryFor) panel.card('gone', 'Your friend is gone', 'The game could not reach them again.', null, { label: BYE, go: coop.leave });
   }
   if (coop.live) {
-    raiseFriend(dt); if (coop.host) wipe(dt); if (coop.demo) demoFrame(dt, f);
+    gate?.update(dt); raiseFriend(dt); if (coop.host) wipe(dt); if (coop.demo) demoFrame(dt, f);
     if (safeT > 0 && (safeT -= dt) <= 0) st.invuln = 0;
     if (waited > 0 && --waited === 0) { waitT = 0; remindT = 0; }
     if (st.dead) { mine.update(dt, player.position.x + LYING.x, player.position.z + LYING.z); mine.progress(raising);

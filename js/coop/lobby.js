@@ -3,7 +3,8 @@
 // A link with the code in it (?coop=ABCDE) opens straight on Join.
 import { COOP } from '../data/coop.js';
 import { coop } from './state.js';
-import { openLink, newCode, cleanCode, LOCAL } from './net.js';
+import { openLink, steadyLink, newCode, cleanCode, LOCAL } from './net.js';
+import { takeTrip } from './trip.js';
 import { NEW } from '../data/newLooks.js';
 
 const DEMO = NEW.demo;   // DEMO (?demo&coop): real heroes of any class (js/coop/heroPick.js) instead of two test Warriors
@@ -22,6 +23,7 @@ const SAY = {
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } } };
 
 export async function openLobby() {
+  if (takeTrip(steadyLink)) return;   // TOGETHER IN TOWN: they come from the last place, side by side. No lobby
   const params = new URLSearchParams(location.search), given = cleanCode(params.get('coop')), auto = params.get('auto');
   const box = document.createElement('div'); box.id = 'coopLobby'; box.className = 'screen on';
   box.innerHTML = `<div class="panel">
@@ -76,8 +78,8 @@ export async function openLobby() {
       coop.early = []; link.onMessage = m => { if (m.k !== 'hello') coop.early.push(m); }; link.onOpen = () => {}; link.onClose = () => { coop.lostEarly = true; };
       coop.on = true; pick?.keep();
       const p = new URLSearchParams(location.search);
-      p.set('coop', coop.host ? '' : coop.code); p.set('zone', COOP.zone); p.set('seed', coop.seed); if (coop.strong) p.set('strong', ''); else p.delete('strong'); if (coop.guest) { if (coop.map) p.set('map', coop.map); else p.delete('map'); }   // DUNGEON MAPS: the host picks the kind of Keep
-      for (const k of ['play', 'wave', 'boss', 'lab', 'edit', 'grip', 'pose', 'bossTest', 'travel', 'auto', ...(DEMO ? ['hero', 'from', 'cls', 'name'] : [])]) p.delete(k);
+      p.set('coop', coop.host ? '' : coop.code); p.set('zone', DEMO && NEW.coopTown ? COOP.town : COOP.zone); p.set('seed', coop.seed); if (coop.strong) p.set('strong', ''); else p.delete('strong'); if (coop.guest) { if (coop.map) p.set('map', coop.map); else p.delete('map'); }   // DUNGEON MAPS: the host picks the kind of Keep
+      for (const k of ['trip', 'play', 'wave', 'boss', 'lab', 'edit', 'grip', 'pose', 'bossTest', 'travel', 'auto', ...(DEMO ? ['hero', 'from', 'cls', 'name'] : [])]) p.delete(k);
       history.replaceState(null, '', '?' + p);
       document.body.classList.add('coop');
       box.remove(); done();
@@ -85,8 +87,8 @@ export async function openLobby() {
     async function host() {
       if (busy || pick && !pick.ready(say)) return; lock(true); coop.host = true; coop.guest = false; coop.name = name(); if (!pick) store.set('tf_coop_name', coop.name);
       coop.seed = params.has('seed') ? +params.get('seed') : Math.floor(Math.random() * 1e9);
-      coop.strong = params.has('strong'); coop.code = LOCAL && given ? given : newCode(); say('Making your code…');
-      try { coop.link = await openLink(coop.code, true); } catch (e) { if (e.why === 'taken' && ++tries < 3) { lock(false); host(); return; } fail(e.why); return; }
+      coop.strong = params.has('strong'); coop.code = LOCAL && given ? given : newCode(); coop.token = newCode() + newCode(); say('Making your code…');
+      try { coop.link = await openLink(coop.code, true, coop.token); } catch (e) { if (e.why === 'taken' && ++tries < 3) { lock(false); host(); return; } fail(e.why); return; }
       $('.coStart').hidden = true; $('.coWait').hidden = false; box.classList.add('waiting'); $('#coMine').textContent = coop.code;
       say('Give your friend this code. The game starts when they join. Keep this tab open.');
       shake(coop.link);
