@@ -63,7 +63,7 @@ export function makeTurf(ctx, { free, seed = 5 }) {
     code: `vec4 t=texture2D(art,vCell);if(t.a<.5)discard;
       if(vKind.x<3.5){ float big=texture2D(ground,at.xz*.021+.2).b;float k=clamp(t.r*(.32+.78*vT)+(vKind.y-.5)*.22+(vKind.z-.5)*.22+(big-.5)*.5,0.,1.);c=k<.45?mix(tLow,tMid,k/.45):mix(tMid,tSun,(k-.45)/.55);c=mix(c,tTip,smoothstep(.72,1.,k)*.8);c*=.80+.24*smoothstep(0.,.5,vT); }
       else c=t.rgb*(.94+.12*vKind.y);
-      c=mix(c*shadeC*1.04,c,sunny);a=1.;` });
+      {vec3 g1=texture2D(ground,at.xz*.19).rgb,g2=texture2D(ground,at.xz*.31+vec2(.13,.71)).rgb;sunny=leafyShadow(vec2(g1.g,g2.g)*1.1,vec2(g2.b,g1.b),.0165);}sunny=max(sunny,sunSpots(at.xz,1.));c=leafShade(c,sunny);a=1.;` });
   own(o); o.name = 'islandTurf'; ctx.scene.add(o);
 
   // the hanging edge: along the green, and round the top of the knoll
@@ -81,6 +81,6 @@ export function makeTurf(ctx, { free, seed = 5 }) {
   f.setAttribute('kind', new T.InstancedBufferAttribute(var_, 2));
   h.material = painted({ name: 'fringe', uniforms: { art: { value: hanging() }, lo: { value: shown(F[0]) }, mi: { value: shown(F[1]) }, hi: { value: shown(F[2]) }, shadeC: { value: shown(PAINT.shade) } }, vertexHead: 'attribute vec2 kind;varying vec2 vCell;varying float vK;\n',
     vertex: 'vCell=vec2((step(.5,kind.x)+uv.x*.99+.005)*.5,uv.y);vK=kind.y;{ float d=1.-uv.y;transformed.x+=d*d*.05*sin(now*1.3+instanceMatrix[3].x*.8+kind.y*5.);transformed.z+=(kind.y-.5)*.06; }', head: 'uniform sampler2D art;uniform vec3 lo,mi,hi,shadeC;varying vec2 vCell;varying float vK;\n',
-    code: 'vec4 t=texture2D(art,vCell);if(t.a<.5)discard;float k=t.r*(.86+.28*vK);c=mix(lo,mi,smoothstep(.12,.5,k));c=mix(c,hi,smoothstep(.45,.95,k));c=mix(c*shadeC*1.04,c,sunny);a=1.;' });
+    code: 'vec4 t=texture2D(art,vCell);if(t.a<.5)discard;float k=t.r*(.86+.28*vK);c=mix(lo,mi,smoothstep(.12,.5,k));c=mix(c,hi,smoothstep(.45,.95,k));sunny=max(sunny,sunSpots(at.xz,1.));c=leafShade(c,sunny);a=1.;' });
   own(h); h.name = 'islandFringe'; ctx.scene.add(h);
 }

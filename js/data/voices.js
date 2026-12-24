@@ -10,6 +10,7 @@ export const VOICES={
   master: {pitch:98,sway:.16,pace:5.6,size:1.24,breath:.2,buzz:'round',bounce:.04},    // the Class Master: slow and deep
   smith:  {pitch:92,sway:.1,pace:5.9,size:1.3,breath:.12,buzz:'reed',bounce:.05},     // the blacksmith: low, few words
   gambler:{pitch:268,sway:.4,pace:9.2,size:.94,breath:.1,buzz:'round',bounce:.24},   // Merry Copperluck: always about to laugh
+  wendell:{pitch:108,sway:.14,pace:5.8,size:1.2,breath:.2,buzz:'round',bounce:.04},  // the boatman: old, warm, in no hurry (the same numbers as in js/data/people/redmoon.js)
   letter: null,                                                                       // paper doesn't talk
   anyone: {pitch:190,sway:.2,pace:7.6,size:1,breath:.12,buzz:'round',bounce:.08}
 };

@@ -31,12 +31,14 @@ export const PLAN = {
 
 // Colors of the ground and the sea as they appear on screen (no tone mapping on these).
 export const PAINT = {
-  sand: { sun: '#ffe9bd', mid: '#f9cf97', low: '#dd9a86', wet: '#d2957e', film: '#a9ece0' },
+  sand: { sun: '#ffe9bd', mid: '#f9cf97', low: '#dd9a86', wet: '#d2957e', film: '#8ff0e2' },
   turf: { low: '#1f8a78', mid: '#4dbb6d', sun: '#a5dd66', tip: '#f0f3a0' },
   bank: { low: '#6d4a86', mid: '#b07a92' },
   path: { sun: '#ffdfae', mid: '#eeb78c', low: '#b5788a' },
   stone: { low: '#7d6aa6', mid: '#b9a0c6', sun: '#f6dfd0' },
   shade: '#8d86c9',                   // what the sun's shadows multiply by
-  sea: { film: '#9df0de', shallow: '#46d9cc', mid: '#1ba6c8', deep: '#206cbc', far: '#3a5fb8', foam: '#eefcf4', glint: '#e9fbff' },
+  leafShade: '#6f9cc4', leafLift: '#02101c',   // the same on grass and flowers: a cool sea green, never brown (multiplied by the first, plus the second)
+  crowns: [[-20.2,5.0,.78],[21.0,5.6,.66],[-21.6,-8.8,.76],[-8.0,-18.8,.74]],   // the blossom trees (x, z, scale): sun spots dance in their shade
+  sea: { film: '#8ff3e2', shallow: '#3fdccd', mid: '#1ba6c8', deep: '#206cbc', far: '#3a5fb8', foam: '#eefcf4', glint: '#e9fbff' },
   fringe: ['#135f63', '#2f9d70', '#a9e07a'],
 };

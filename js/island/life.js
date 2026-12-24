@@ -3,27 +3,35 @@
 import * as T from 'three';
 import { PLAN } from '../data/startIsland.js';
 import { SHORE_MODELS, SWIMMERS } from '../data/shoreModels.js';
-import { swell, boatHull } from './sea.js';
+import { swell, boatHull, hullTurn } from './sea.js';
 import { loadModel, play, baked, mixers } from './props.js';
 import { track, hero } from './paint.js';
 
-const FLOAT = .12, boat = { at: new T.Vector3(), root: null };
-export function makeBoat(ctx, { x, z, yaw = 0 }) {
-  const root = new T.Group(); root.rotation.order = 'YXZ'; root.rotation.y = yaw; root.position.set(x, PLAN.water, z); ctx.scene.add(root); boat.root = root; boat.at.set(x, PLAN.water, z);
-  boatHull.value.set(x + .0, z, .98, 2.42);
+const FLOAT = .12;
+// The boat, for js/island/boatTrip.js: root = its place, play(clip), move(dx, dz, turn) away from its berth, face(out) = Wendell's face, touches(ray)
+export const boat = { root: null, berth: null, rider: null, off: [0, 0, 0], mixer: null, clips: [],
+  play(name) { const c = boat.clips.find(k => k.name === name); if (!c || !boat.mixer || boat.now === name) return; const next = boat.mixer.clipAction(c).reset().play(); if (boat.act) next.crossFadeFrom(boat.act, .5); boat.act = next; boat.now = name; },
+  move(dx, dz, turn) { boat.off = [dx, dz, turn]; },
+  face(out) { if (!boat.rider?.children.length) return false; const q = boat.rider.children[0]; q.geometry.boundingBox || q.geometry.computeBoundingBox(); const B = q.geometry.boundingBox; out.set((B.min.x + B.max.x) / 2, B.max.y - (B.max.y - B.min.y) * .24, (B.min.z + B.max.z) / 2); q.updateWorldMatrix(true, false); out.applyMatrix4(q.matrixWorld); return true; },
+  // Is this click (a ray from the camera) on the boat?
+  touches(ray) {
+    if (!boat.root) return false; const { x, y, z } = boat.root.position, w = boat.root.rotation.y, c = Math.cos(w), s = Math.sin(w), to = (o, h, l) => o.set(x + l * s, y + h, z + l * c);
+    for (const [h, r, l] of [[.5, .85, 2.2], [1.6, .55, .7], [2.7, .8, .3]]) { const k = h > 2 ? -1.1 : 0; to(a, h, k - l); to(b, h, k + l); if (ray.distanceSqToSegment(a, b, p, q) < r * r) return true; }
+    return false;
+  } };
+const a = new T.Vector3(), b = new T.Vector3(), p = new T.Vector3(), q = new T.Vector3();
+export function makeBoat(ctx, { x, z, yaw = 0, water = PLAN.water, swell: much = 1 }) {
+  const root = new T.Group(); root.rotation.order = 'YXZ'; root.rotation.y = yaw; root.position.set(x, water, z); ctx.scene.add(root); boat.root = root; boat.berth = [x, z, yaw];
+  boatHull.value.set(x, z, .98, 2.42);
   track(loadModel(SHORE_MODELS.boat.file).then(({ root: m, clips }) => {
-    root.add(m); play(m, clips, SHORE_MODELS.boat.clip);
-    const rider = baked({ scene: root }, 'wendell'); let deck = null; m.traverse(o => { if (o.isBone && !deck) deck = o; });   // he sits on the deck, so he leans with it
+    root.add(m); boat.clips = clips; boat.mixer = play(m, [], '') || new T.AnimationMixer(m); mixers.push(boat.mixer); boat.play(SHORE_MODELS.boat.clip);
+    const rider = boat.rider = baked({ scene: root }, 'wendell'); let deck = null; m.traverse(o => { if (o.isBone && !deck) deck = o; });   // he sits on the deck, so he leans with it
     if (deck) { m.updateMatrixWorld(true); deck.attach(rider); }
   }));
-  return t => { const h = (a, b) => swell(x + a, z + b, t), mid = (h(0, 0) + h(0, 2) + h(0, -2)) / 3; root.position.y = PLAN.water + FLOAT + mid; root.rotation.x = -(h(0, 2) - h(0, -2)) / 4 * .8; root.rotation.z = (h(1, 0) - h(-1, 0)) / 2 * .8; };
-}
-// Is this click (a ray from the camera) on the boat?
-const a = new T.Vector3(), b = new T.Vector3(), p = new T.Vector3(), q = new T.Vector3();
-export function touchesBoat(ray) {
-  if (!boat.root) return false; const { x, y, z } = boat.at;
-  for (const [h, r, l] of [[.5, .85, 2.2], [1.6, .55, .7], [2.7, .8, .3]]) { a.set(x, y + h, z - l - (h > 2 ? 1.1 : 0)); b.set(x, y + h, z + l - (h > 2 ? 1.1 : 0)); if (ray.distanceSqToSegment(a, b, p, q) < r * r) return true; }
-  return false;
+  return t => {
+    const [dx, dz, turn] = boat.off, X = x + dx, Z = z + dz, h = (a, b) => swell(X + a, Z + b, t) * much, mid = (h(0, 0) + h(0, 2) + h(0, -2)) / 3; root.position.set(X, water + FLOAT + mid, Z);
+    root.rotation.set(-(h(0, 2) - h(0, -2)) / 4 * .8, yaw + turn, (h(1, 0) - h(-1, 0)) / 2 * .8); boatHull.value.set(X, Z, .98, 2.42); hullTurn.value.set(Math.cos(root.rotation.y), Math.sin(root.rotation.y));
+  };
 }
 
 // ---------- creatures ----------
