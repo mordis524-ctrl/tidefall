@@ -35,7 +35,7 @@ const LIGHTS=[
   [60,-7.4,223.4,'#58e8ff',6,1.5],[66,-7.4,230,'#58e8ff',6,1.3],[71,-7.4,223.4,'#7dffd0',6,1.5],[80.5,-6,220,'#ffb45e',5,1],[84.6,-8.4,214,'#58e8ff',7,1.4],[78,-11,205,'#7db4ff',8,1.2],
   [76,DEEP+9,181,'#ffb3e0',46,1.75],[76,DEEP+1,196,'#6f8cff',22,.8],[97.2,DEEP+1.1,204.4,'#ff9445',9.5,2.6],[105.6,DEEP+4,195.6,'#c6f0ff',10,2.2],[56,DEEP+2,199,'#7dffd0',11,1.1]];
 const dim=(x,y,z,c)=>{const deep=T.MathUtils.smoothstep(-y,8,14);c.setRGB(.20+.03*deep,.20+.06*deep,.36+.1*deep);};
-const ROCK=['#4a4688','#6a66b4','#8f8ad0','#b3a9e2','#dfd0f2'].map(x=>new T.Color(x)),NIGHT=new T.Color('#2a2860'),MOSS=new T.Color('#5fc7a6'),DEEPMOSS=new T.Color('#2f8f94');
+const ROCK=['#54609a','#7a78ba','#a394cf','#d0b4dc','#ffe6e6'].map(x=>new T.Color(x)),NIGHT=new T.Color('#2a2860'),MOSS=new T.Color('#5fc7a6'),DEEPMOSS=new T.Color('#2f8f94');
 function tint(c,x,y,z,ny,{lo,hi}){
   const up=(y-lo)/Math.max(1.5,hi-lo),n=drift(x+z*.5,y*1.4,3.1,8),h=open(x,z)[1];
   ramp(c,ROCK,.16+.42*up+.24*Math.max(0,ny)+(n-.5)*.5);
@@ -60,17 +60,25 @@ function floorPicture(){
   g.globalAlpha=1;const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
 }
 
+// the brook with the stones in it: deep in the middle, pale at the rim, with slow strokes of light
+function brookPicture(){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const g=cv.getContext('2d');const f=g.createRadialGradient(512,256,40,512,256,512);g.save();g.scale(1,.5);g.translate(0,256);for(const [t,c] of [[0,'#1c5fa8'],[.5,'#2583bd'],[.8,'#46b9cf'],[.95,'#5cc3cf'],[1,'#8fdcdc']])f.addColorStop(t,c);g.fillStyle=f;g.fillRect(0,-512,1024,1536);g.restore();g.lineCap='round';
+  for(let i=0;i<330;i++){const x=roll(i,1)*1024,y=roll(i,2)*512,l=30+roll(i,3)*150;g.globalAlpha=.08+.34*roll(i,4)**2;g.strokeStyle=['#d8fff6','#7fe6ea','#123f86','#ffc7ea'][i%4];g.lineWidth=1.5+roll(i,5)*(i%4===2?14:5);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-9+18*roll(i,6),x+l,y);g.stroke();}
+  g.globalAlpha=1;for(const [x,z] of C.STONES){const u=(x-64.7)/8.6*512+512,v=(z-226.4)/3.6*256+256;for(const [r,a,c] of [[92,.35,'#123f86'],[80,.7,'#c9fff4'],[72,.8,'#1f6fb0']]){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=c==='#c9fff4'?5:16;g.beginPath();g.ellipse(u,v,r,r*1.05,0,0,7);g.stroke();}}
+  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
+}
 export function createCave(kit,hills,fall){
   const {scene,player,st,enemies,toast}=kit,game=kit.game.G,root=new T.Group();root.visible=false;hills.lift.addLand(root);
   const y=(x,z)=>hills.H.groundAt(x,z),plain=deepPaint(),floorY=C.STONES.map(([x,z])=>y(x,z));
-  const add=(geo,mat=plain,shade=null)=>{const m=new T.Mesh(bake(geo,LIGHTS,dim,shade),mat);root.add(m);return m;};
+  const strong=LIGHTS.map(l=>[l[0],l[1],l[2],l[3],l[4]*1.2,(l[5]??1)*1.55]);
+  const add=(geo,mat=plain,shade=null,lights=LIGHTS)=>{const m=new T.Mesh(bake(geo,lights,dim,shade),mat);root.add(m);return m;};
   // ---- rock and floor ----
   {
     const grid={x0:X0,z0:Z0,nx:X1-X0+1,nz:Z1-Z0+1,raw:null};grid.raw=new Float32Array(grid.nx*grid.nz);for(let j=0,k=0;j<grid.nz;j++)for(let i=0;i<grid.nx;i++,k++)grid.raw[k]=rockAt(X0+i,Z0+j);
     const {flat,rock,brow}=cutGround(grid,{keep:(x,z)=>pit(x,z)<1.6||(open(x,z)[0]<14&&!(C.inLake(x,z,z<188?-.4:-2.4)))||inBrook(x,z),box:C.CAVE_BOX,tint,steepAt:.78,loose:1.1,single:false});
     // light stays in the way. A few steps into the rock it is dusk, never black
     const near=(x,yy,z)=>pit(x,z)<1.3||inBrook(x,z)?1:C.inLake(x,z)&&open(x,z)[0]===-.5?1-T.MathUtils.smoothstep(shoreIn(x,z),.1,1.9):1-.5*T.MathUtils.smoothstep(open(x,z)[0],2,8);
-    add(flat,deepPaint({map:floorPicture()}),near);add(rock[0],deepPaint({map:rockMap()},true));
+    add(flat,deepPaint({map:floorPicture()}),near);add(rock[0],deepPaint({map:rockMap()},true),null,strong);
     // moss gardens and small pale flowers hang over every brow
     const R=stream(626),pal=['#3f9c98','#2f6f9a','#7fd8c0','#27568b','#3fa7b8','#7fe6d0','#d6fbe8','#ffb3dc'],kinds=[[cushion(pal),[]],[meadow(pal),[]]],q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3();
     const put=(k,x,yy,z,s1)=>kinds[k][1].push(new T.Matrix4().compose(v.set(x,yy,z),q.setFromEuler(e.set(0,R()*6.28,0)),w.setScalar(s1)));
@@ -87,7 +95,7 @@ export function createCave(kit,hills,fall){
   // ---- roots that came through, with small lights on them; they show the way ----
   add(carve((o,line,lamp,r)=>{
     const root1=(x,z,h,a,l,c)=>{let q=[x,h,z],s=0;const n=9;for(let i=1;i<=n;i++){s=a+.5*Math.sin(i*.8+x*3);const u=i/n,w=.3*(1-u)**1.2+.05,e=[q[0]+Math.cos(s)*l/n,q[1]+.12*Math.sin(i*1.1+z)-.09*i*.6,q[2]+Math.sin(s)*l/n*.8];line(i%3?'#5d4a86':'#77609c',q,e,w);o('puff','#5d4a86',...e,w*1.05);if(i>3&&i%2){o('bud','+'+c,e[0]+.05,e[1]-w-.22,e[2]+.1,.07+.03*r());line('#77609c',[e[0],e[1]-w*.6,e[2]],[e[0]+.05,e[1]-w-.18,e[2]+.1],.018);}q=e;}};
-    for(const [x,yy,z,c] of LIGHTS.slice(1,16))for(const [u,v,a,l] of [[-1,-1.6,.25,2.4],[.6,-1.7,2.8,1.9]]){const d=open(x+u,z+v)[0],e=open(x+u+Math.cos(a)*l,z+v+Math.sin(a)*l)[0];if(yy>-9&&d>.45&&d<3&&e>.2)root1(x+u,z+v,yy+1.3,a,l,c);}
+    for(const [x,yy,z,c] of LIGHTS.slice(1,16))for(const [u,v,a,l] of [[-1,-1.6,.25,2.4],[.6,-1.7,2.8,1.9]]){const d=open(x+u,z+v)[0],e=open(x+u+Math.cos(a)*l,z+v+Math.sin(a)*l)[0];if(yy>-9&&!(yy<-7&&z>228)&&d>.45&&d<3&&e>.2)root1(x+u,z+v,yy+1.3,a,l,c);}
     // pebbles and caps along the walls
     for(let i=0;i<260;i++){const x=X0+4+r()*78,z=200+r()*78,[d,h]=C.caveFloor(x,z,false);if(d<-.25||d>.7||inBrook(x,z)||pit(x,z)<1.1||C.inLake(x,z,1))continue;const s=.16+r()*.3;if(i%6===0&&d>.1){o('rod','#d7cfee',x,h+.25,z,.05,.5,.05);o('cap',i%12?'+#ff8fd0':'+#7dffd0',x,h+.55,z,.2,.2,.2);}else o('puff',i%2?'#7f7cc0':'#6a78b0',x,h+s*.3,z,s,s*.7,s*.85,r(),r()*6);}
   },515));
@@ -105,7 +113,7 @@ export function createCave(kit,hills,fall){
   const halo=(x,h,z,s,c,a)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};
   const candle=halo(43.6,PIT.y+4.6,233.7,3.6,'#ffb45e',.7);halo(43.6,PIT.y+1,235,17,'#3fb4ff',.35);
   // ---- the stones that ring ----
-  const brook=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#2b8fc4',transparent:true,opacity:.8,depthWrite:false}));brook.scale.set(8.6,1,3.6);brook.position.set(64.7,-8.05,226.4);root.add(brook);
+  const brook=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:brookPicture(),transparent:true,opacity:.94,depthWrite:false}));brook.scale.set(8.6,1,3.6);brook.position.set(64.7,-8.05,226.4);root.add(brook);
   const HUES=['#ff8fd0','#ffb45e','#ffe07a','#9be27a','#5fe3d0','#6cc4ff','#b48bff'];
   add(together(C.STONES.map(([x,z],i)=>[slab(i*2.3+.7,1.12,1.1,'#9a93d6'),x,floorY[i]-.02,z,i*1.9,1])),deepPaint({map:rockMap()},true));
   // each stone carries a mark in the color of its note; the one whose turn it is breathes

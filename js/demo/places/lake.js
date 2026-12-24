@@ -85,7 +85,7 @@ export function createLake(kit,root,{add,halo}){
     void b;
   },88));
   // ---- the Cook's kitchen: a fire, a dented pot, and everything that went wrong so far ----
-  const SX=91,SZ=203.4,[cx,cz]=COOK_SPOT.at,fx=cx+1.9,fz=cz-1.1;
+  const SX=93,SZ=202.5,[cx,cz]=COOK_SPOT.at,fx=cx+1.9,fz=cz-1.1;
   add(carve((o,line,lamp,r)=>{
     const h=DEEP;
     for(let i=0;i<9;i++){const a=i*.698;o('puff',i%2?'#9aa0d6':'#7f7cc0',fx+Math.cos(a)*.78,h+.12,fz+Math.sin(a)*.72,.24,.2,.22,0,i);}for(let i=0;i<4;i++){const a=i*.785;line('#6b3a35',[fx+Math.cos(a)*.6,h+.1,fz+Math.sin(a)*.6],[fx-Math.cos(a)*.5,h+.28,fz-Math.sin(a)*.5],.09);}

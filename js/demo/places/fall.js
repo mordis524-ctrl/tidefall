@@ -149,7 +149,7 @@ export function createFall(kit,enter){
       clock.value=t;
       const near=T.MathUtils.smoothstep(17-d,0,9),want=T.MathUtils.smoothstep(3.4-d,0,2);part+=(want-part)*(1-Math.exp(-dt*7));gap.value=part;
       const flick=.72+.14*Math.sin(t*7.3)+.1*Math.sin(t*12.7+1)+.06*Math.sin(t*23);lamp.value=near*flick*(1-.5*part);          // like a fire far inside
-      inner.material.opacity=near*flick*.24;heart.material.opacity=near*flick*.24;
+      inner.material.opacity=near*flick*.2;heart.material.opacity=near*flick*.13;
       foams.forEach((m,i)=>{const u=(t*.16+i/7)%1,a=(i%3-1)*1.9;m.position.x=LX+a+.5*Math.sin(i*2+t*.2);m.position.z=LZ+2.7+u*1.9;m.scale.set(3.2+u*2.8,1,1.9+u*1.9);m.rotation.y=i*2.1+u*.5;m.material.opacity=.85*Math.sin(Math.min(1,u*1.25+.12)*Math.PI)*(1-part*(i%3===1?.7:0));});
       mist.forEach((m,i)=>{const u=(t*(.075+.02*(i%3))+i/9)%1,far=i>5;m.position.set(LX+(i%6-2.5)*1.35+(far?u*9:0),.5+u*(far?4.6:2.4),LZ+2.9+Math.sin(i*4)*.5);const s=(far?4.2:2.9)+u*(far?4.5:2.6);m.scale.set(s,s*.55,1);m.material.opacity=(far?.3:.5)*Math.sin(u*Math.PI)*(1-.6*part);});
       bow.material.opacity=(.17+.24*T.MathUtils.smoothstep(d,7,17))*(1+.15*Math.sin(t*.7));
