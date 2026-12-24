@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tidefall: every boss bar</title>
+<!-- Every skin of js/data/bossBars.js without a fight. Each one big (full, half, nearly gone) and once as small as in the game.
+     ?bar=hitch only one   ?hit  just been hit   ?still  reduced motion   Click a bar: hit it. -->
+<style>body{margin:0;padding:14px 20px 60px;background:linear-gradient(#4a5f8a,#8a5f70 40%,#5f7a50);color:#fff;font:700 15px Nunito,system-ui}canvas{display:block;cursor:pointer}h3{margin:14px 0 2px;font:700 20px Georgia,serif}</style>
+<body><script type="module">
+import {BOSS_BARS,BOSS_BAR as B} from './js/data/bossBars.js';import {tube} from './js/hud/water.js';
+const q=new URLSearchParams(location.search),T=tube(B.tube),all=[];
+for(const s of Object.values(BOSS_BARS)){if(q.get('bar')&&q.get('bar')!==s.id)continue;const h=document.createElement('h3');h.textContent=s.id+': '+s.name;document.body.append(h);
+  for(const [hp,k] of [[1,1.2],[.56,1.2],[.14,1.2],[.72,2/3]]){const c=document.createElement('canvas');c.width=B.w*k*devicePixelRatio;c.height=B.h*k*devicePixelRatio;c.style.width=B.w*k+'px';document.body.append(c);
+    const b={skin:s,T,C:{...s.colors},hp,to:hp,lag:Math.min(1,hp+.05),hit:q.has('hit')?.8:0,cuts:q.has('hit')?[{from:hp,to:Math.min(1,hp+.04),age:.18}]:[],marks:[.66,.33],phase:1,phaseTime:9,t:3.3,dt:0,still:q.has('still'),mem:{}};all.push([c,b]);
+    c.onclick=()=>{b.cuts.push({from:b.to-.06,to:b.to,age:0});b.lag=b.to;b.to=Math.max(0,b.to-.06);b.hit=1;};}}
+function draw(dt){for(const [c,b] of all){b.dt=dt;if(!b.still)b.t+=dt;if(dt){b.hit=Math.max(0,b.hit-dt*2);b.hp+=(b.to-b.hp)*Math.min(1,dt*14);b.lag=Math.max(b.hp,b.lag-dt*.2);for(const x of b.cuts)x.age+=dt;b.cuts=b.cuts.filter(x=>x.age<3);}
+  const g=c.getContext('2d');g.setTransform(c.width/B.w,0,0,c.height/B.h,0,0);g.clearRect(0,0,B.w,B.h);g.save();b.skin.draw(g,b);g.restore();
+  for(const m of b.marks){const x=T.at(m),y=T.mid(x),r=T.r(x)+5;g.lineCap='round';g.strokeStyle=b.C.ink;g.lineWidth=10;g.beginPath();g.moveTo(x,y-r);g.lineTo(x,y+r);g.stroke();g.strokeStyle=b.hp<m?B.markPast:B.mark;g.lineWidth=4.5;g.stroke();}}}
+let last=0;const loop=t=>{const dt=Math.min(.1,(t-last)/1000);last=t;draw(dt);requestAnimationFrame(loop);};draw(0);if(!q.has('hit')&&!q.has('stop'))requestAnimationFrame(loop);globalThis.READY=true;
+</script></body></html>

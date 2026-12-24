@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {LIGHTS,MARK,TRAIL} from '../data/questLook.js';
 import {seeded,stroke} from './paint.js';
+import {SIGNS,shopSign} from '../smith/sign.js';
 
 const INK='#07122e',tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;};
 const flat=(map,o)=>new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false,...o});
@@ -34,13 +35,15 @@ function bubbleArt(g,c){
   g.strokeStyle='#ffffffcc';g.lineWidth=6;g.stroke(new Path2D('M82 112Q88 84 116 78'));
 g.fillStyle=INK;for(const [x,y] of [[98,126],[128,120],[158,126]]){g.beginPath();g.arc(x,y,9.5,0,7);g.fill();}g.fillStyle='#fff';for(const [x,y] of [[98,126],[128,120],[158,126]]){g.beginPath();g.arc(x-2,y-3,3,0,7);g.fill();}
 }
-const ART={gold:starArt,step:starArt,done:lanternArt,blue:bubbleArt},kept={};
+// something new at this person's shop: the same round sign as over the blacksmith in town (js/smith/sign.js)
+const signArt=trade=>g=>{g.save();g.translate(128,132);g.scale(.84,.84);shopSign(g,SIGNS[trade]);g.restore();};
+const ART={gold:starArt,step:starArt,done:lanternArt,blue:bubbleArt,smith:signArt('smith'),gambler:signArt('gambler'),stones:signArt('stones'),wares:signArt('wares')},kept={};
 // The same drawing for the page (the big moments).
 export function lightPicture(kind){const c=document.createElement('canvas');c.width=c.height=256;ART[kind](c.getContext('2d'),LIGHTS[kind]);return c;}
 const mark=k=>kept[k]??=tex(256,256,g=>ART[k](g,LIGHTS[k]));
 const pool=k=>kept['pool'+k]??=tex(128,128,g=>{const q=g.createRadialGradient(64,64,6,64,64,62);q.addColorStop(0,LIGHTS[k].mid+'cc');q.addColorStop(.55,LIGHTS[k].mid+'55');q.addColorStop(1,LIGHTS[k].mid+'00');g.fillStyle=q;g.fillRect(0,0,128,128);});
 
-// The light of one person: show('gold'|'blue'|'step'|null), then update(dt, [x,y,z], share 0..1 by distance)
+// The light of one person: show('gold'|'blue'|'step'|a trade of js/smith/sign.js|null), then update(dt, [x,y,z], share 0..1 by distance)
 export function personLight(scene){
   const m=new THREE.SpriteMaterial({transparent:true,depthWrite:false,toneMapped:false,fog:false,opacity:0}),s=new THREE.Sprite(m);s.renderOrder=6;
   const f=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.9).rotateX(-Math.PI/2),flat(null,{opacity:0,blending:THREE.AdditiveBlending}));f.renderOrder=2;

@@ -1,7 +1,7 @@
 # Job 10, The Tollkeeper: handover (Dec 23, 1 pm)
 
 Branch `job10-tollkeeper`. The brief is in `docs/handover/job10/brief.md`.
-**State: on main behind his test link (c6d57469), blind score 8.2.** The second and last try is being done now on this branch, see "Second try". After c6d57469 his damage went down: that is not on main yet.
+**State: second and last try finished, waits for a blind score.** The first try (c6d57469, blind score 8.2) is on main behind his test link. New since then and not on main: everything under "Second try", and softer damage.
 
 **Test links:** `?bossTest=tollkeeper&cls=warrior&lvl=3` (also `cls=ranger`, `cls=mage`). Only his health bar on another boss: `?bossTest=captain&bar=toll`. He borrows the Keep's courtyard until his own room is there.
 
@@ -12,7 +12,8 @@ Branch `job10-tollkeeper`. The brief is in `docs/handover/job10/brief.md`.
 | Brain with share()/mirror() | `js/boss/tollkeeper.js` |
 | Toll stones, columns, tide, chain | `js/boss/tollProps.js`, drawn together with `js/boss/oneMesh.js` |
 | Effects | `js/fx/tollFx.js` on `js/fx/lookKit.js`, settings `toll...` in `js/data/animations.js` |
-| Light in his crack | `js/fx/tollSkin.js` (glow map: red = crack, green = seams, blue = bronze beside the crack) |
+| What the phases do to his body | `js/boss/tollWounds.js`, numbers `TOLL_WOUND` in the data file |
+| Light in his crack, wet armor, glow of the club | `js/fx/tollSkin.js` (glow map: red = crack, green = seams, blue = bronze beside the crack) |
 | Entrance and death | `js/boss/acts/tollkeeper.js`, times in `js/data/bossEntrances.js` |
 | Name lettering (style `bell`), health bar `toll` | `js/boss/nameArt.js`, `tools/boss-names.py`; `js/data/bossBars.js` |
 | Sounds in code, with `wish(...)` rows | `js/audio.js`, `js/data/sounds.js` |
@@ -25,7 +26,7 @@ Branch `job10-tollkeeper`. The brief is in `docs/handover/job10/brief.md`.
 | Q Clapper Slam | 40, warning 1.12 s, radius 2.9 m, then a ring of water (38) to 9.5 m. Open for 1.4 s |
 | W Toll | light gathers in the crack 1.34 s, he rings, the water is there 3 s later: 78, no roll helps, a toll stone is safe. High for 5 to 6 s |
 | E Chain Drag | warning .9 s, 14.5 m lane, 46 and a pull. A column in the way catches the chain: free hits for 2 s |
-| R Eleven Bells | eleven circles light from 1.1 s, ring from 4.55 s every .46 s, 72 each, at most one hit per .8 s. Tired for 3.2 s after |
+| R Eleven Bells | eleven circles of 2.5 m light from 1.1 s, ring from 4.55 s every .46 s, 72 each, at most one hit per .8 s. Tired for 3.2 s after |
 | Phases | 66% and 33%, each starts with R and brings broken columns back. Phase 3: inside out, and ankle-deep water stays |
 | Trick | his club hits a column while the water is high: stunned 3 s |
 | Coin | `G.run.coin` set = he bows once, nothing else |
@@ -33,10 +34,10 @@ Branch `job10-tollkeeper`. The brief is in `docs/handover/job10/brief.md`.
 A room brings its own places with `ZONE.tollRoom = { stones: [[x, z]], columns: [[x, z]] }` (4 and 4, a column on the inner side of each stone, never in front of it as the camera sees it).
 
 ## What was tested
-- **Bots, 16 fights per class, `good` player, level 3, rare weapon, 5 potions:** Warrior 4 of 16 won, wins take 153 to 198 s. Mage 6 of 16, 134 to 166 s. **Ranger 15 of 16, 110 to 130 s: too easy for a Ranger,** left as it is, because what still reaches a Ranger would kill the other two. Mage and Ranger were measured before the plain blows went from 20 and 33 to 16 and 28 (those hit almost only the Warrior).
-- **Co-op:** rules.mjs, looks.mjs and scenes.mjs with `--boss tollkeeper`: all good. A real fight at level 3 (`run.mjs --from boss --lvl 3`): 3 tries, won in 171 s and 188 s, once not beaten in 300 s. His body is 0.01 m apart on average, 1.2 m at worst.
+- **Bots, 16 fights per class on seeds that were never tuned on** (`good` player, level 3, rare weapon, 5 potions), final version: Warrior 5 of 16 won, wins take 150 to 181 s, about 3 tries. Mage 8 of 16, 140 to 160 s, about 2 tries: a little easy. **Ranger: too easy.** 15 of 16 in 110 to 130 s, measured before the second try and not again. Left as it is, because what still reaches a Ranger would kill the other two.
+- **Co-op:** scenes.mjs and rules.mjs with `--boss tollkeeper` on the final version: all good. looks.mjs: good on the first try, not run again. A real fight at level 3 (`run.mjs --from boss --lvl 3`): won in 171 s and 188 s, once not beaten in 300 s (first try), and won in 152 s (final version; a second one was cut off because the machine ran out of memory). His body is 0.01 m apart on average, 1.2 m at worst.
 - **Not proven in co-op:** that the friend is hurt by E in scenes.mjs (the check only asks that E is seen; in the real fight the friend was caught by it). The friend's bot can't see the lane of E, so bots undervalue the friend.
-- **Draw calls:** standing 406 to 412 in this courtyard, W 411 to 463 (the most is the moment the water lands). E adds 1. A camera that looks along the whole courtyard shows 512 without any move: that is the courtyard.
+- **Draw calls:** standing 406 to 412 in this courtyard, W 414 to 461 (the most is the moment the water lands), phase 3 standing 414. E adds 1. A camera that looks along the whole courtyard shows 512 without any move: that is the courtyard.
 - **Hitches:** no new shader is built in Q, W, E, R, the plain blows or the trick (checked by shader source, `w.txt`).
 - Loot check good, all sounds "ok" in sound-check.mjs, warm-up covers his room and effects.
 - **Not tested:** his real room (not built), a phone, WASD, Hard, a real recorded sound, a real graphics card.
@@ -48,13 +49,13 @@ A room brings its own places with `ZONE.tollRoom = { stones: [[x, z]], columns: 
 - W's wind-up could hardly be seen from the game camera: new look `tollBlaze`.
 - Shaders were built in the middle of the fight: sizes were written into the shader text.
 
-## Second try (from the blind score: 8.2 overall)
-Name 9.0, Toll with the tide 8.9, stones 8.8, Slam 8.6, entrance 8.5, bar 8.4, body 8.2, death 8.1, third blow 7.9, Chain Drag 7.8, Eleven Bells 7.6, phase 3 7.2. To do, most important first:
-1. Phase 3 looks like phase 1: crack split wide, strong teal light out of it, water running off him, the club glows. Phase 2 halfway.
-2. Eleven Bells: smaller marks, the later ones dim, only the next one or two strong. Columns hide some.
-3. Body: flat slabs at the elbows, blurry white smears on the armor, the club's outline is much thicker than his.
-4. Chain rusty like his own, its loop round. A bigger splash for the third blow.
-5. Death: last picture lower and closer, with something of him left. Slam: the club's head must not hide the hero.
+## Second try (after the blind score 8.2)
+First scores: name 9.0, Toll with the tide 8.9, stones 8.8, Slam 8.6, entrance 8.5, bar 8.4, body 8.2, death 8.1, third blow 7.9, Chain Drag 7.8, Eleven Bells 7.6, phase 3 7.2. What changed:
+1. **Phases on the body.** Phase 3: the halves of the bell stand apart, the inside is lit, light stands behind him, water runs off him, his armor has wet edges, the carving of his club glows. Phase 2 has two thirds of it.
+2. **Eleven Bells:** radius 2.5 instead of 3 m, later bells are dim and small, the one after next has an orange ring, the next one is full orange. Arrows of light run from bell to bell in their order. A bell moves aside when a column would stand on it or in front of it.
+3. **Body:** the flat slabs at the elbows were rims that hung on the spine instead of the arm (rig.py, `rim`). The white smears were the game's edge light on big plates: `edge: .22` on the model (js/graphics/actors.js), and the highlights in paint.py are darker. The club's outline is as thin as his (`ink`).
+4. **Chain** in the rusty iron of his own, the loop is round, no rings over it. **Third blow:** a crown of water and a ripple.
+5. **Death:** he goes down until only the broken bell looks out of the water, seen from close and low, like the first picture of his entrance. **Slam and third blow** land beside the hero (`aside`), so the club never hides him.
 
 ## Lines for the lead
 - js/data/newLooks.js, in the block that reads `?new=` (already there in the commit "LEAD: switches"): `if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;`
@@ -117,7 +118,7 @@ Change the paths, the worktree and the boss name at the top of those scripts.
 
 ## Commands
 ```
-bash shoot.sh judge.txt                          # many pictures in one page load, 1.5 minutes. --boss <id>. Steps are explained in tools/atelier/boss/shoot.mjs
+bash shoot.sh judge2.txt                         # many pictures in one page load, 1.5 minutes. --boss <id>. Steps are explained in tools/atelier/boss/shoot.mjs
 bash shoot.sh w.txt                              # prints every shader that is built during the fight. It must print [] each time
 bash sheet.sh out 3 a b c d e f                  # contact sheet
 bash bots.sh --classes warrior,ranger,mage --skills good --tries 4 --seeds 11,12 --out $PWD/b.json; python3 by.py b.json    # 24 fights, 5 to 7 minutes
@@ -164,11 +165,15 @@ status.set(HERO, 'chill', { seconds: 2.2, slow: .45, from: 'The Hush' });      /
 6. Bumpy parts get black specks from the ink line: `inkBack`.
 7. Warnings must lie on top of raised ground: `looks.draped` does it for circles, lanes and the plain blow. Your own ground looks need it too.
 8. Dark, wet or striped floors eat dark warnings. Check on his own floor.
-9. The entrance can't be skipped in its first half second: 20 frames before `skip`.
-10. `act 1.3` on a move whose wind-up is 1.34 s often shows the frame after. Ask for .1 s earlier.
-11. A pipe into `grep` or `tail` shows nothing until the end. Use `grep --line-buffered`, or write to a file, and run anything over 9 minutes in the background.
-12. The two slots are shared. A run can wait 5 minutes before it starts: one page load for everything.
-13. The entrance is longer than 4.6 s: co-op waits longer by itself (`ACTS.<id>.seconds`).
+9. **three.js writes a bone only when its clip changes it.** Whatever you add to a bone after the clip stays there and adds up every frame. Remember the base and what you made of it, see `pose` in js/boss/tollWounds.js.
+10. Painted floors cover the lowest 10 cm of anything that stands in them. Water in a scene goes to .16 m.
+11. The edge light of the game smears white over big flat plates: `edge` on the model.
+12. Long fins or slabs that change with the pose are not a modeling fault but corners that hang on the wrong bone. Print the bones of the longest triangles.
+13. The entrance can't be skipped in its first half second: 20 frames before `skip`.
+14. `act 1.3` on a move whose wind-up is 1.34 s often shows the frame after. Ask for .1 s earlier.
+15. A pipe into `grep` or `tail` shows nothing until the end. Use `grep --line-buffered`, or write to a file, and run anything over 9 minutes in the background.
+16. The two slots are shared. A run can wait 5 minutes before it starts: one page load for everything.
+17. The entrance is longer than 4.6 s: co-op waits longer by itself (`ACTS.<id>.seconds`).
 
 ## Times (from the commits of this branch)
 First fight, room, effects, scenes and sounds 9 minutes after the model was in, then 45 minutes of looks per round (two rounds), names and scenes 15 minutes, bots and co-op tools 35 minutes. The second day: 110 minutes for one hidden bug, tuning, co-op, warm-up, looks and pictures. The model's own time is not in the log. The next one has the tools ready, so expect the most work in the model, the clips and the looks.

@@ -1,0 +1,70 @@
+{
+ "size": [
+  5.28,
+  2.54,
+  5.83
+ ],
+ "min": [
+  -2.83,
+  -0.31,
+  -3.4
+ ],
+ "blocks": [
+  [
+   0,
+   0,
+   3.5,
+   3.5
+  ]
+ ],
+ "stand": [
+  0,
+  2.9
+ ],
+ "lights": [
+  [
+   1.09,
+   1.25,
+   1.59,
+   "#ffa23c",
+   5.5
+  ],
+  [
+   0.0,
+   1.2,
+   0.6,
+   "#ff4a38",
+   3.4
+  ]
+ ],
+ "palettes": {
+  "roof": {
+   "terracotta": "#ffffff",
+   "rosewine": "#c08a9c",
+   "honey": "#ffd98a"
+  },
+  "cloth": {
+   "wine": "#ffffff",
+   "bay": "#4fb0a8",
+   "saffron": "#ffb04a"
+  },
+  "stone": {
+   "honey": "#ffffff",
+   "rose": "#ffd6cc",
+   "cream": "#fff6e0"
+  }
+ },
+ "clips": {
+  "pat": {
+   "seconds": 4,
+   "loop": true
+  }
+ },
+ "triangles": 4013,
+ "hidden": [
+  "lid_off",
+  "deep",
+  "sash",
+  "claw"
+ ]
+}

@@ -50,6 +50,7 @@ export function createFavors(game) {
   const awake = () => enemies.some(e => !e.dead && !e.calm?.camp?.radius && (!e.calm || e.calm.favor) && Math.hypot(e.g.position.x - player.position.x, e.g.position.z - player.position.z) < RULES.near);
   function crowd(x, z, r) { const l = sway.near(x, z, 9); let best = null, most = 0; for (const e of l) { const c = l.filter(o => Math.hypot(o.g.position.x - e.g.position.x, o.g.position.z - e.g.position.z) < r * .8), k = c.length - Math.hypot(e.g.position.x - x, e.g.position.z - z) * .03; if (k > most) { most = k; best = c; } } if (!best) return { x: x + Math.sin(player.rotation.y) * 4, z: z + Math.cos(player.rotation.y) * 4 }; return { x: best.reduce((s, e) => s + e.g.position.x, 0) / best.length, z: best.reduce((s, e) => s + e.g.position.z, 0) / best.length }; }
   function call(n = 0) {
+    if (G.vale?.alone?.()) { toast('One name against one name. They’re all up on the benches'); return false; }   // LAND: the Big Ring
     const h = hero(); if (!h || st.dead) return false; const id = R.worn(h, now())[n]; if (!id) return false; const F = R.favorOf(h, id, now()), say = t => { toast(t); return false; };
     if (F.itself) return say(`${F.name} works by itself. Let’s hope you never see it.`); if (game.bossScene?.active) return false; if (IS_TOWN) return say('Not here. Everybody’s having a nice evening.');
     const left = clock.wait(h, id); if (left > 0) return say(`${F.name}: ${Math.ceil(left)} seconds. They have their own things to do, too.`); if (shows.get(id)?.state !== 'ready') return say('They’re on their way.'); if (runs.some(r => r.f.id === id && r.mine)) return false;
@@ -91,13 +92,14 @@ export function createFavors(game) {
   }
 
   // ---------- co-op: hear the friend ----------
-  if (coop.on) { const hear = m => { ready(m.id, true); begin(m, false); }, bring = l => { for (const id of l) if (FAVORS[id]) ready(id, true); }; for (const t of [game.HOST_HEARS, game.GUEST_HEARS]) if (t) { t.favor = hear; t.favors = bring; } }
+  if (coop.on) { // his favor is still being fetched here: it comes as soon as it is there, a little late rather than never
+    const hear = (m, tries = 60) => { const s = ready(m.id, true); if (s.state === 'ready' || s.state === 'broken' || tries <= 0) begin(m, false); else setTimeout(() => hear(m, tries - 1), 100); }, bring = l => { for (const id of l) if (FAVORS[id]) ready(id, true); }; for (const t of [game.HOST_HEARS, game.GUEST_HEARS]) if (t) { t.favor = m => hear(m); t.favors = bring; } }
 
   // ---------- the hero: what he has, what is new ----------
   function test(h) { const q = PARAMS?.get('favor'); if (!q || !G.quickHero || h.favors?.test) return; const s = R.favorState(h); s.test = {}; for (const one of q === 'all' ? R.IDS : q.split(',')) { const [id, a] = one.split(':'); if (FAVORS[id]) { s.test[id] = a || true; s.told[id] = 1; if (s.worn.length < 2) s.worn.push(id); } } }
   function check(h) {
     if (h !== who) { who = h; clock.clear(); while (runs.length) finish(runs[0]); sway.clear(); stage.clear(); if (h) test(h); sig = ''; }
-    if (!h) return; const n = now(), w = R.worn(h, n), s = w.join() + '|' + R.unlocked(h, n).length; if (s === sig) return; sig = s; for (const id of w) ready(id); if (coop.on && coop.friend) coop.tell('favors', w); slots.show(w.map(id => R.favorOf(h, id, n)), R.unlocked(h, n).length, R.places(h));
+    if (!h) return; const n = now(), w = R.worn(h, n), s = w.join() + '|' + R.unlocked(h, n).length + (coop.on && coop.friend ? '|friend' : ''); if (s === sig) return; sig = s; for (const id of w) ready(id); if (coop.on && coop.friend) coop.tell('favors', w); slots.show(w.map(id => R.favorOf(h, id, n)), R.unlocked(h, n).length, R.places(h));
   }
   function tellNews() { const h = hero(), l = R.news(h, now()); for (const id of l) slots.offer(R.favorOf(h, id, now()), R.offerOf(h, id, now())); if (l.length) { sig = ''; G.saveSoon = true; } }
 
@@ -115,7 +117,7 @@ export function createFavors(game) {
       if (safe > 0 && going) { safe -= dt; if (safe <= 0) { safe = 0; st.invuln = 0; } }
       // fell: does somebody say no?
       if (st.dead && !coop.on && !down && w.includes('notTonight') && clock.ready(h, 'notTonight') && shows.get('notTonight')?.state === 'ready') rescue('notTonight', false);
-      else if (st.dead && !down && runs.length) { while (runs.length) finish(runs[0]); sway.clear(); }
+      else if (st.dead && !coop.on /* the friend's favor may be what saves him */ && !down && runs.length) { while (runs.length) finish(runs[0]); sway.clear(); }
       if (coop.on && !caught && !st.dead && w.includes('notTonight') && clock.ready(h, 'notTonight') && shows.get('notTonight')?.state === 'ready') caught = { kind: 'save', id: 'notTonight' };
       if (caught?.kind === 'nine' && going && (caught.left -= dt) <= 0) caught = null; if (caught) { ward.time = 1; G.wards.favor = ward; } else if (G.wards.favor === ward) delete G.wards.favor;
       stage.before(); if (going || down) { if (!IS_TOWN && going) clock.tick(dt, awake()); sway.update(going ? dt : 0); for (const c of [...runs]) if (going || c.id === 'notTonight') run(c, dt); lying(dt); }

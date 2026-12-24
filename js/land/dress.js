@@ -19,12 +19,13 @@ export function createDress({ land, H, root, renderer, small = false }) {
   const S = small ? 512 : 1024, state = { ready: false, failed: null, bytes: 0, copies: 0 };
   const layers = [], layerOf = new Map();                          // picture -> layer
   const layer = tex => { if (!tex) return 0; const img = tex.image, k = tex.name || img?.src || tex.source.uuid, key = k + img.width; if (!layerOf.has(key)) { layerOf.set(key, layers.length); layers.push(img); } return layerOf.get(key); };
+  const toggled = new Map(); for (const c of land.changes || []) if (c.piece?.includes('/')) { const [id, node] = c.piece.split('/'); if (!toggled.has(id)) toggled.set(id, new Set()); toggled.get(id).add(node); }   // nodes that come and go: js/land/changes.js
   const M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), c = new THREE.Color();
 
   // ---------- one model file -> packed parts ----------
   function pack(id, gltf) {
     const scene = gltf.scene; scene.updateMatrixWorld(true);
-    const moving = new Set(); for (const clip of gltf.animations) for (const t of clip.tracks) moving.add(t.name.split('.')[0]);
+    const moving = new Set(toggled.get(id) || []); for (const clip of gltf.animations) for (const t of clip.tracks) moving.add(t.name.split('.')[0]);
     const base = {}, groups = new Map([['', { solid: [], leaf: [] }]]);
     scene.traverse(o => {
       if (!o.isMesh) return;
@@ -128,7 +129,7 @@ export function createDress({ land, H, root, renderer, small = false }) {
       if (kind === 'leaf') B.receiveShadow = false; if (mat.userData.depth) B.customDepthMaterial = mat.userData.depth;
       const starts = new Int32Array(L.length * 3), counts = new Int32Array(L.length * 3), wide = B.geometry.index.array.BYTES_PER_ELEMENT;
       L.forEach((e, i) => { const r = B.getGeometryRangeAt(e.part.gid); e.part.geo.userData.ranges.forEach(([a, n], q) => { starts[i * 3 + q] = (r.start + a) * wide; counts[i * 3 + q] = n; }); });
-      const gone = away[kind] = { of: L.map(e => e.p.id), now: Uint8Array.from(L, e => hidden.has(e.p.id) ? 1 : 0) };
+      const gone = away[kind] = { of: L.map(e => [e.p.id, e.p.id + '/' + e.part.node]), now: Uint8Array.from(L, e => hidden.has(e.p.id) || hidden.has(e.p.id + '/' + e.part.node) ? 1 : 0) };
       const casts = Uint8Array.from(L, e => kind === 'solid' ? !e.p.base : /tree|vineyard/.test(e.p.id)); B.onBeforeRender = cull(ball, starts, counts, L.length, casts, gone.now); B.onBeforeShadow = function (r, o, cam, shadowCam, g, dm) { this.onBeforeRender(r, null, shadowCam, g, dm); };
       batches[kind] = B; spheres[kind] = ball; root.add(B); state.copies += L.length;
     }
@@ -164,8 +165,8 @@ export function createDress({ land, H, root, renderer, small = false }) {
   }
   // play a clip by hand: play('monster_door', 'peek')
   function play(id, clip) { const m = movers.find(q => q.p.id === id), a = m?.k.clips.find(q => q.name === clip); if (!a) return false; if (!m.mixer) { m.body = m.k.scene.clone(true); m.mixer = new THREE.AnimationMixer(m.body); } const act = m.mixer.clipAction(a); act.reset().setLoop(THREE.LoopOnce); act.play(); return true; }
-  // take every copy of a piece away, or bring it back: hide('lamp_boat', true). Only the drawing: blocks and lanterns' light on the ground stay
-  function hide(name, on = true) { hidden[on ? 'add' : 'delete'](name); for (const { of, now } of Object.values(away)) of.forEach((id, i) => { if (id === name) now[i] = on ? 1 : 0; }); }
+  // take every copy of a piece away, or bring it back: hide('lamp_boat', true), or one node of it: hide('forge/chain'). Only the drawing: blocks and lanterns' light on the ground stay
+  function hide(name, on = true) { hidden[on ? 'add' : 'delete'](name); for (const { of, now } of Object.values(away)) of.forEach((id, i) => { if (id.includes(name)) now[i] = id.some(n => hidden.has(n)) ? 1 : 0; }); }
   const done = build().catch(e => { state.failed = e; console.error('land dress:', e); });
-  return { state, done, update, play, hide, soft, batches, movers };
+  return { state, done, update, play, hide, gone: id => hidden.has(id), soft, batches, movers };
 }

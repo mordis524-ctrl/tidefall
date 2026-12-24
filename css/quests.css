@@ -1,3 +1,4 @@
+@import url(windows.css);   /* titles, buttons, close bubble: the same in every window */
 @property --meet{syntax:'<percentage>';inherits:true;initial-value:50%}
 /* QUESTS: the conversation, the tracker, the big moments, the journal and the guild page (js/quests/). Loaded by js/quests/world.js.
    --u = one design unit of a 1920 x 1080 picture, as in css/glassTide.css. The panels themselves are painted in code (js/quests/paint.js). */
@@ -175,8 +176,7 @@ html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner){opacity:0!import
 #qBook .qWay :is(.now,.end){font-size:max(18px,calc(33*var(--u)));color:#fff;padding-bottom:0}
 #qBook .qWay :is(.now,.end)::before{left:calc(4*var(--u));top:calc(4*var(--u));width:calc(34*var(--u));height:calc(42*var(--u));background:radial-gradient(circle at 50% 62%,#fffbe0,#ffd15c 45%,#f0862c);box-shadow:0 0 0 calc(4*var(--u)) var(--ink),0 0 calc(34*var(--u)) #ffb648}
 #qBook .qWay .end.lost::before{background:#7c8bb8;box-shadow:0 0 0 calc(4*var(--u)) var(--ink)}
-#qBook .qFollow{margin:calc(34*var(--u)) 0 0 calc(62*var(--u));padding:calc(12*var(--u)) calc(34*var(--u));border-radius:calc(30*var(--u)) calc(38*var(--u)) calc(28*var(--u)) calc(40*var(--u));background:linear-gradient(170deg,#ff9a82,#e0486a 60%,#b0245a);box-shadow:0 0 0 calc(3*var(--u)) #fff3ee,0 0 0 calc(7*var(--u)) var(--ink);font-size:max(15.5px,calc(27*var(--u)));color:#fff}
-#qBook .qFollow:hover:not(:disabled){filter:brightness(1.12)}
+#qBook .qFollow{margin:calc(34*var(--u)) 0 0 calc(62*var(--u));padding:calc(12*var(--u)) calc(34*var(--u));font-size:max(15.5px,calc(27*var(--u)))}
 #qBook .qFollow:disabled{background:none;box-shadow:none;color:var(--gold);cursor:default;padding-left:0}
 
 /* ---------- guilds and factions ---------- */

@@ -3,6 +3,7 @@
 //   const house = createHouse({ rooms, hero: () => G.hero, save, sfx, toast, pause })      house.frame(dt) every drawn frame
 import { HOUSE, LAMPS, lampsGame, SNAILS, WORDS, DERBY, derbyOdds, derbyPays, derbyRace, LIE, lieRound, purse, addLeaves } from './chance.js';
 import { deck, claim, line } from './stories.js';
+import { icon } from '../ui/icons.js';
 
 const ROOM = 'fairChance', COLORS = ['#e0483c', '#3aa860', '#e8b23a', '#8b56c9', '#a8cf3e'], num = v => v.toLocaleString('en-US'), of100 = p => Math.round(p * 100);
 export const PRIZES = [
@@ -26,7 +27,8 @@ export function createHouse({ rooms, hero, save, sfx, toast, pause, won = () => 
   const pay = n => { addLeaves(H(), n); save(); const p = side.querySelector('.purse span'); if (p) p.textContent = num(P().leaves); };
   const seat = () => { const f = open?.at; rooms.focus = f ? { x: f[0], z: f[1], near: open.near || .62 } : null; };
   function show(title, odds, says, body) {
-    side.innerHTML = `<div class="purse"><i class="leaf"></i><span>${num(P().leaves)}</span></div><h2></h2><p class="odds"></p><div class="says"><b>Merry Copperluck</b><span></span></div><div class="body"></div>`;
+    side.innerHTML = `<button type="button" class="close" aria-label="Get up">${icon('close', { cls: 'inherit' })}</button><h2></h2><div class="purse"><i class="leaf"></i><span>${num(P().leaves)}</span></div><p class="odds"></p><div class="says"><b>Merry Copperluck</b><span></span></div><div class="body"></div>`;
+    side.querySelector('.close').onclick = () => { if (!open?.busy) { sfx('turn'); leave(); } };
     side.querySelector('h2').textContent = title; side.querySelector('.odds').textContent = odds; side.querySelector('.says span').textContent = says; const el = side.querySelector('.body'); body?.(el); return el;
   }
   const says = t => { const s = side.querySelector('.says span'); if (s) s.textContent = t; };
@@ -42,7 +44,7 @@ export function createHouse({ rooms, hero, save, sfx, toast, pause, won = () => 
 
   function sit(id, at, near) {
     const h = H(), p = P(); open = { id, at, near }; pause(true); box.hidden = false; document.documentElement.classList.add('seated'); seat(); rooms.hush?.(true);
-    if (!p.met) { p.met = true; addLeaves(h, HOUSE.gift); p.evenings++; save(); show('The Fair Chance', 'Play leaves only. They can’t be bought, and they buy nothing outside.', line('first'), el => button(row(el), 'Thank you, I think', () => GAMES[id]())); return; }
+    if (!p.met) { p.met = true; addLeaves(h, HOUSE.gift); p.evenings++; save(); show('The Fair Chance', 'Play leaves only. They can’t be bought, and they buy nothing outside.', line(H().story?.met?.gambler ? 'known' : 'first'), el => button(row(el), 'Thank you, I think', () => GAMES[id]())); return; }
     GAMES[id]();
   }
   function leave() { if (!open) return; tidy(); open = null; tasks = []; box.hidden = true; document.documentElement.classList.remove('seated'); rooms.focus = null; pause(false); }

@@ -38,13 +38,14 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   });
   g.globalAlpha = 1;
   // ---- dirt paths ----
-  for (const r of land.roads || []) if (near(boxOf(r.pts, r.w))) way(r);
+  for (const r of land.roads || []) if (!r.over && near(boxOf(r.pts, r.w))) way(r);
   // ---- terraces, lowest first; each one throws a soft shadow on what lies at its foot ----
-  for (const t of land.terraces || []) {
-    const b = boxOf(t.poly, 2); if (!near(b)) continue;
+  for (const q of land.terraces || []) {
+    if (q.show === false) continue; const t = q.show ? { ...q, poly: q.show } : q, b = boxOf(t.poly, 2); if (!near(b)) continue;
     shadow(() => trace(t.poly));
     g.save(); trace(t.poly); g.clip(); floor(t.skin, b, t); g.restore();
   }
+  for (const r of land.roads || []) if (r.over && near(boxOf(r.pts, r.w))) way(r);          // over = a path across a floor of the terraces
   for (const s of land.stairs || []) if (near(boxOf(s.pts, s.w))) { shadow(() => trace(s.pts, false), s.w); way(s); }
   function shadow(line, w0 = 0) {
     for (const [r, a] of [[3.2, .07], [2.1, .1], [1.1, .16], [.5, .2]]) { line(); g.strokeStyle = land.shade; g.globalAlpha = a; g.lineWidth = w0 + r * 2; g.lineCap = 'butt'; g.stroke(); }

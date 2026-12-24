@@ -1,7 +1,7 @@
 // THE PAINTED PIECES: small storybook shapes (star, sword, flame, bolt, leaf, cup...) drawn once in code on one picture.
 // Every shape is painted in shades of grey: dark = ink edge, middle = body, bright = rim and core. The colors come later, so one flame
 // can be fire or poison (js/fx/paintKit.js). Look at them all: globalThis.tfPaint?.canvas on a page that has drawn one.
-export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst', 'bell', 'lantern', 'hammer', 'dice', 'bubble', 'flake', 'frost', 'dizzy', 'up'];
+export const NAMES = ['glow', 'star', 'sword', 'shard', 'gem', 'flameA', 'flameB', 'flameC', 'leaf', 'cup', 'plate', 'boltA', 'boltB', 'boltC', 'drop', 'tail', 'ice', 'streak', 'puff', 'beam', 'ember', 'petal', 'crownBolt', 'burst', 'bell', 'lantern', 'hammer', 'dice', 'bubble', 'flake', 'frost', 'dizzy', 'up', 'blazeA', 'blazeB'];
 export const COLS = 6, ROWS = 6;
 const SIZE = 256;
 export const CELL = Object.fromEntries(NAMES.map((n, i) => [n, i]));
@@ -86,6 +86,9 @@ export function drawAtlas(canvas = document.createElement('canvas')) {
       for (let i = 0; i < 12; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 6 + .13); g.strokeStyle = grey(.88, .9); g.lineWidth = i % 2 ? 1.6 : 2.4; g.stroke(P('M0 -10 L0 -37 M-6 -32 L0 -25 L6 -32 M-5 -23 L0 -17 L5 -23')); g.restore(); } },
     dizzy() { let d = ''; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 21 : 45; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (53 - Math.cos(a) * r).toFixed(1); } solid(d + 'Z', { hi: .8, lo: .58, ink: 13, rim: .98, width: 6 }, () => { spot(43, 46, 20, 1, .95); }); },
     up() { solid('M50 8 L94 52 L94 78 L50 36 L6 78 L6 52Z', { hi: .84, lo: .5, ink: 12, width: 6 }, () => line('M14 55 L50 19 L86 55', 1, 6)); },   // a fat arrow head: stronger
+    // a whole fire with many uneven tongues on one bed of flame: it stands behind a burning body and licks around its feet
+    blazeA() { flame('M50 97 C22 98 4 92 6 72 C7 60 14 56 13 42 C22 48 25 57 24 63 C31 56 27 36 38 14 C38 32 47 38 48 52 C53 46 52 36 50 28 C58 32 60 40 61 46 C66 36 62 20 70 3 C71 22 84 34 82 56 C87 52 88 46 87 40 C97 54 97 72 94 80 C91 93 78 97 50 97Z', 'M50 96 C28 97 14 92 14 78 C15 70 19 68 20 60 C27 68 31 68 33 60 C34 48 35 42 39 34 C41 46 46 54 50 62 C56 60 58 54 59 50 C65 52 67 40 70 28 C72 42 78 50 77 64 C82 62 84 58 85 56 C90 70 90 82 84 89 C78 95 68 96 50 96Z', 'M50 95 C34 96 24 91 26 81 C28 76 31 78 35 74 C38 68 38 62 40 56 C43 66 47 72 52 74 C58 72 62 66 64 62 C67 58 69 52 70 48 C73 60 74 70 76 76 C80 84 74 94 50 95Z'); },
+    blazeB() { flame('M50 97 C20 98 5 90 8 70 C10 58 20 52 20 34 C29 42 31 52 31 58 C38 50 40 30 52 5 C52 24 63 32 62 52 C67 47 68 40 67 33 C76 40 77 50 76 57 C82 50 83 36 82 24 C93 38 97 58 94 76 C91 92 78 97 50 97Z', 'M50 96 C27 97 15 90 17 76 C19 66 24 62 25 52 C31 62 34 66 38 64 C44 56 46 42 52 28 C53 42 58 50 57 62 C62 62 66 58 68 52 C72 58 72 64 75 68 C80 62 83 56 84 46 C90 60 90 78 84 88 C78 95 68 96 50 96Z', 'M50 95 C34 96 25 90 28 80 C30 74 36 76 40 72 C46 64 48 56 52 48 C53 60 58 66 60 74 C65 74 68 72 71 68 C76 76 78 84 72 90 C67 94 60 95 50 95Z'); },
     burst() { let d = ''; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 20 : [47, 32, 40, 30][(i >> 1) % 4]; d += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (50 - Math.cos(a) * r).toFixed(1); } solid(d + 'Z', { hi: .6, lo: .45, ink: 6, rim: .6, width: 3 }, () => { spot(50, 50, 38, .8, .9); spot(50, 50, 24, 1); }); },
   };
   NAMES.forEach((n, i) => {

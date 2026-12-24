@@ -5,7 +5,7 @@ import { updLowHealth } from '../lowHealth.js';
 import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the new look (switch in js/data/newLooks.js)
 import { createHeroBar } from '../hud/heroBar.js';
 import { createBossBar } from '../hud/bossBar.js';
-import { createStatusRow } from '../hud/statusRow.js';   // STATUS: buffs and status effects (switch statusLooks)
+import { createStatusRow } from '../hud/statusRow.js';   // STATUS: buffs and status effects (switch statusRow)
 import { status, HERO, FRIEND } from '../status/store.js';
 import { NEW } from '../data/newLooks.js';
 import { G, gLoot, nums, st, tmpV } from './index.js';
@@ -14,7 +14,7 @@ const heroBar=GLASS&&createHeroBar();
 export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 
 // STATUS: the same row three times: over the hero's bar, under the boss bar, under the friend's bar
-const rows=NEW.statusLooks?{hero:createStatusRow({className:'srOfHero',split:true}),boss:createStatusRow({className:'srOfBoss',foe:true}),friend:createStatusRow({className:'srOfFriend',foe:true,most:6})}:null;
+const rows=NEW.statusRow?{hero:createStatusRow({className:'srOfHero',split:true,clearOf:'#abil small,#abil .ab'}),boss:createStatusRow({className:'srOfBoss',foe:true}),friend:createStatusRow({className:'srOfFriend',foe:true,most:6})}:null;
 if(rows){document.documentElement.classList.add('statusLooks');$('bottom').append(rows.hero.el);$('bossBar').append(rows.boss.el);document.querySelector('#coop .coFriend')?.append(rows.friend.el);}
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 const potCdEl=$('aP').querySelector('.cd');

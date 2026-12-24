@@ -29,7 +29,7 @@ export const RETRY = { seconds: 2, potions: 2 };
 // act = js/boss/acts/<act>.js. seconds = the whole act the first time. from = where it starts every time after (its last beat and the
 // name). name = when his name lands, die = seconds of his death scene.
 export const ACTS = {
-  vesperlock:  { act: 'vesperlock', seconds: 5.7, from: 3.1, name: 3.95, die: 6.2 },
+  vesperlock:  { act: 'vesperlock', seconds: 5.7, from: 3.1, name: 3.95, die: 7.4 },
   captain:     { act: 'captain', seconds: 4.6, from: 3.05, name: 3.25, die: 5.2 },
   iceTroll:    { act: 'iceGiant', seconds: 4.6, from: 3, name: 3.4, die: 5 },
   hush:        { act: 'hush', seconds: 6.7, from: 3.8, name: 5.0, die: 6.4 },

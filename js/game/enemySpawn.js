@@ -16,6 +16,7 @@ import { G, PARAMS, TIER, banner, bowM, buildCrab, buildSailorShape, enemies, fi
 export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn(type,ZONE.id,rng());/* NEW LOOKS: Ice Caverns has its own small enemies */const df=local??spawnStats(type,G.wave,coop.on?coop.levels():[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(ZONE.openVale&&type==='orison')g=new THREE.Group();else // OPENWORLD: the brain attaches the articulated whale
   if(type==='crab'){const c=buildCrab(takeBody(type,df)||undefined,df.flipY);g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
+  else if(df.puppet&&G.vale?.foes){mdl=G.vale.foes.body(type);g=new THREE.Group();g.add(mdl.body);barY=df.tall+.35;}   // LAND: a body of its own (js/land/foes/)
   else{mdl=local?buildBody(type,df,bowM):takeBody(type,df,bowM);if(mdl){g=new THREE.Group();g.add(mdl.body);   // SPEED: a ready body (js/enemyPool.js); named foes get their own
     // health bar above tall models' heads
     if(!df.boss)barY=Math.max(barY,(MODELS[df.model||'sailor']?.height||1.8)+.4+(df.hover||0));}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}   // FIRE: floaters (df.hover) get their bar higher
@@ -23,7 +24,7 @@ export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn
   const bg=new THREE.Sprite(hpBg);bg.scale.set(bw,.12,1);bg.position.set(0,barY,0);bg.renderOrder=10;g.add(bg);
   const fg=new THREE.Sprite(hpFgM);fg.scale.set(bw,.1,1);fg.position.set(0,barY,0);fg.renderOrder=11;g.add(fg);
   g.position.set(x,groundY(x,z),z);g.scale.setScalar(.01);scene.add(g);const hp=coop.on?coop.health(df):df.hp;/* CO-OP: more health for two */
-  enemies.push({type,soulOf:slot!==type?slot:df.soulOf||type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0,pooled:!local});
+  enemies.push({type,soulOf:slot!==type?slot:df.soulOf||type,def:df,g,arm,mdl,crabMdl,crab,legs,claws,fg,bw,hp,max:hp,spd:R(df.spd[0],df.spd[1]),atk:R(0,df.atkCd*.5),stun:0,kb:new THREE.Vector3(),dead:0,spawn:0,ph:R(0,6),aim:0,flip:0,pooled:!local&&!df.puppet/* LAND: */});
   fireFx.attach(enemies[enemies.length-1]);   // FIRE
   souls.seen(enemies[enemies.length-1].soulOf);}   // SOULS: the Codex learns this enemy's name
 export function pickType(){const r=rng();

@@ -9,7 +9,7 @@ export function createSway(env) {
   const { enemies, st, damageEnemy, clearAim = () => {} } = env, host = () => !env.guest?.();
   const list = [];                // running effects: { e, kind, t, end, ... }
   const more = [];                // extra damage: { on: e | null (all), mul, hits, t, who: 'me' }
-  const alive = e => e && !e.dead && enemies.includes(e), big = e => !!(e.def?.boss || e.valeThink), at = e => e.g.position;
+  const alive = e => e && !e.dead && enemies.includes(e), big = e => !!(e.def?.boss || e.valeThink)/* nobody else walks it */, firm = e => big(e) && !e.def.light/* and it shakes everything off */, at = e => e.g.position;
   function lead(e, step) { if (!host() || big(e)) return null; if (e.calm && !e.calm.favor) e.calm = null; e.aim = 0; clearAim(e); e.engaged = true; e.hold = 0; e.swing = 0; const mine = { favor: true, step, camp: {}, group: [] }; e.calm = mine; return mine; }
   function let_(x) { if (x.led && x.e.calm === x.led) { x.e.calm = null; x.e.atk = Math.max(x.e.atk || 0, .7); } }
   const face = (e, a, dt) => { const g = e.g, d = a - g.rotation.y; g.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 12); e.face = g.rotation.y; };
@@ -22,14 +22,14 @@ export function createSway(env) {
     // enemies a favor can find: awake or asleep, not dead, not still growing in, nearest first
     near(x, z, r, n = 99) { return enemies.filter(e => !e.dead && e.spawn >= 1 && Math.hypot(at(e).x - x, at(e).z - z) <= r).sort((a, b) => Math.hypot(at(a).x - x, at(a).z - z) - Math.hypot(at(b).x - x, at(b).z - z)).slice(0, n); },
     strongest(l) { const w = e => (big(e) ? 1e7 : 0) + (e.rare ? 2e6 : 0) + (e.elite ? 1e6 : 0) + e.max; return [...l].sort((a, b) => w(b) - w(a))[0] || null; },
-    hurt(e, amount, from, push = 0, stun = 0, weight = 'medium', style = null) { if (!alive(e) || !host() || amount <= 0 && !stun && !push) return; if (e.elite?.shield > 0) e.elite.shield = 0; damageEnemy(e, Math.max(1, amount / (st.petMul || 1)), from, push, big(e) ? stun * RULES.boss : stun, true, style, weight); },
-    stun(e, s) { if (!alive(e) || !host()) return; e.stun = Math.max(e.stun, big(e) ? Math.min(.35, s * RULES.boss) : s); e.aim = 0; clearAim(e); },
+    hurt(e, amount, from, push = 0, stun = 0, weight = 'medium', style = null) { if (!alive(e) || !host() || amount <= 0 && !stun && !push) return; if (e.elite?.shield > 0) e.elite.shield = 0; damageEnemy(e, Math.max(1, amount / (st.petMul || 1)), from, push, firm(e) ? stun * RULES.boss : stun, true, style, weight); },
+    stun(e, s) { if (!alive(e) || !host()) return; e.stun = Math.max(e.stun, firm(e) ? Math.min(.35, s * RULES.boss) : s); e.aim = 0; clearAim(e); },
     // takes extra damage. hits = how many hits use it up (0 = as long as it lasts)
     mark(e, mul, seconds, hits = 0, key = 'mark') { const o = more.find(m => m.on === e && m.key === key); if (o) Object.assign(o, { mul, t: seconds, hits }); else more.push({ on: e, key, mul, t: seconds, hits, hp: e?.hp }); },
     boost(mul, seconds, hits = 0, key = 'boost') { api.mark(null, mul, seconds, hits, key); }, unmark(key) { for (let i = more.length - 1; i >= 0; i--) if (more[i].key === key) more.splice(i, 1); }, marked: key => more.find(m => m.key === key),
     // runs away from a point, looking back once
     scare(e, from, seconds) {
-      if (!alive(e)) return; if (big(e)) { api.stun(e, .7); return; } const x = add({ e, kind: 'run', end: seconds, jump: .22 }), sp = Math.max(3.4, (e.baseSpd ?? e.spd) * 1.5); let way = Math.atan2(at(e).x - from.x, at(e).z - from.z) + (Math.random() - .5) * .7, was = { x: 0, z: 0 }, stuck = 0;
+      if (!alive(e)) return; if (big(e)) { api.stun(e, firm(e) ? .7 : seconds * .5); return; } const x = add({ e, kind: 'run', end: seconds, jump: .22 }), sp = Math.max(3.4, (e.baseSpd ?? e.spd) * 1.5); let way = Math.atan2(at(e).x - from.x, at(e).z - from.z) + (Math.random() - .5) * .7, was = { x: 0, z: 0 }, stuck = 0;
       x.led = lead(e, (e2, p, dt) => { if (x.t < x.jump) { return false; } const a = way + Math.sin(x.t * 5 + e.ph) * .28; p.x += Math.sin(a) * sp * dt; p.z += Math.cos(a) * sp * dt; if (Math.hypot(at(e).x - was.x, at(e).z - was.z) < sp * dt * .3) { stuck += dt; if (stuck > .08) { way += 1.1 + Math.random(); stuck = 0; } } else stuck = 0; was = { x: at(e).x, z: at(e).z }; face(e, a, dt); return true; });
       x.each = () => { e.lift = x.t < x.jump ? Math.sin(x.t / x.jump * Math.PI) * .7 : 0; }; x.off = () => { e.lift = 0; e.face = null; };
     },
@@ -72,8 +72,9 @@ export function createSway(env) {
       const all = more.filter(m => !m.on); for (let i = more.length - 1; i >= 0; i--) { const m = more[i]; m.t -= dt; if (m.t <= 0 || m.on && !alive(m.on)) { more.splice(i, 1); continue; } if (m.hits && m.on) { if (m.on.hp < m.hp - .5 && --m.hits <= 0) { m.used?.(); more.splice(i, 1); } m.hp = m.on.hp; } }
       for (const e of enemies) {
         let mul = 1; for (const m of all) if (more.includes(m)) mul = Math.max(mul, m.mul); for (const m of more) if (m.on === e) mul = Math.max(mul, m.mul);
-        if (mul > 1) { if (e.favorMul === undefined) e.favorMul = e.exposedMul ?? 0; const own = e.exposed > 0 && !e.favorOn ? e.favorMul || 1.5 : 1; e.favorOn = true; e.exposed = Math.max(e.exposed || 0, .1); e.exposedMul = Math.max(mul, own); }
-        else if (e.favorMul !== undefined) { if (e.favorMul) e.exposedMul = e.favorMul; else delete e.exposedMul; if (!big(e)) e.exposed = 0; delete e.favorMul; delete e.favorOn; }
+        if (mul > 1) { // its own weak moment (a boss out of breath, an armor on its back) may begin while a favor runs: the bigger number counts, never the smaller one
+          if (!e.favorOn || e.exposedMul !== e.favorSet) e.favorMul = e.exposedMul ?? 0; const own = e.exposed > .1 ? e.favorMul || 1.5 : 1; e.favorOn = true; e.exposed = Math.max(e.exposed || 0, .1); e.exposedMul = e.favorSet = Math.max(mul, own); }
+        else if (e.favorMul !== undefined) { if (e.favorMul) e.exposedMul = e.favorMul; else delete e.exposedMul; if (!big(e) && e.exposed <= .1) e.exposed = 0; delete e.favorMul; delete e.favorOn; delete e.favorSet; }
         for (const m of all) if (m.hits) { m.seen ??= new Map(); const was = m.seen.get(e); if (was !== undefined && e.hp < was - .5 && (m.stamp ?? -9) !== api.time) { m.stamp = api.time; if (--m.hits <= 0) { m.used?.(); const i = more.indexOf(m); if (i >= 0) more.splice(i, 1); } else m.used?.(); } m.seen.set(e, e.hp); }
       }
       api.time = (api.time || 0) + dt;

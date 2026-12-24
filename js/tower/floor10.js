@@ -14,7 +14,7 @@ export default async T => {
   for (const s of ['pushed', 'minded', 'stayed', 'picked']) T.on(s, () => { through(s); if (s === 'minded') shiver = 1.6; T.then(opened); });
 
   // hitting it: it has a great deal of patience
-  function stand() { foe = T.foe({ name: 'No', hp: NO.hp, body: null, x: DOOR[0], z: DOOR[1] + .25, size: 2.6, firm: 0, bar: false, always: true, gone() { through('broke'); T.say('tower.no.broke', opened); }, think(f, p) { p.x = T.w(...DOOR)[0]; p.z = T.w(0, DOOR[1] + .25)[1]; f.e.stun = 0; f.e.kb.set(0, 0, 0); f.face = 0; return false; } }); foe.last = foe.e.hp; foe.e.calm = true; }
+  function stand() { foe = T.foe({ name: 'No', hits: NO.hits, body: null, x: DOOR[0], z: DOOR[1] + .25, size: 2.6, firm: 0, bar: false, always: true, gone() { through('broke'); T.say('tower.no.broke', opened); }, think(f, p) { p.x = T.w(...DOOR)[0]; p.z = T.w(0, DOOR[1] + .25)[1]; f.e.stun = 0; f.e.kb.set(0, 0, 0); f.face = 0; return false; } }); foe.last = foe.e.hp; foe.e.calm = true; }
   if (T.again) { how = T.mine.no || 'pushed'; T.unblock(shut); if (how === 'broke') fall = 1; else open = want = .85; T.open(true); if (how === 'broke') plate.rotation.z = -.16; } else stand();
   return {
     greet: (p, asking) => how || asking ? null : T.mine.was.no ? 'tower.no.ask' : (T.mine.was.no = 1, 'tower.no'),

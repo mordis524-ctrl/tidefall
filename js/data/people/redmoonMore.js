@@ -14,14 +14,14 @@ export const MORE=[...GUILDFOLK,
       {id:'hazel.a',when:end(LIGHTS),text:'Soap, string, and one left boot, two coppers. Don’t ask me who wants one left boot. Someone will.'},
       {id:'hazel.b',when:{quest:[LIGHTS,'new']},text:'We’re closed. …I’m closed. I’m just out here.'}]},
   {id:'marl',name:'Marl Dunnock',job:'Stonecutter',at:AT.yard,face:.4,look:{model:'heroWarrior',hair:'#3d3530',dye:{main:'slate',trim:'bark',metal:'slate'},scale:1.32,prop:'hammer'},
-    spots:[{when:end(KNOT,'holding'),at:[-5,60.6]},{when:end(KNOT,'tap'),at:by(AT.bell,3,1)},{when:end(KNOT,'shaft'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'foreman'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'tell'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'wedge'),at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','start']},at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','well']},at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','loop']},at:by(AT.courtRing,-2,1.4)},{when:{quest:['redmoon.sayWhen','ask']},at:by(AT.bell,-3,1)},{when:{quest:['redmoon.sayWhen','hold']},at:by(AT.bell,-3,1)}],
+    spots:[{when:end(KNOT,'holding'),at:[-5,60.6]},{when:end(KNOT,'tap'),at:by(AT.bell,3,1)},{when:end(KNOT,'shaft'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'foreman'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'tell'),at:by(AT.shaft,2.4,-.6)},{when:end(KNOT,'wedge'),at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','start']},at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','well']},at:by(AT.shaft,2.4,-.6)},{when:{quest:['redmoon.sayWhen','loop']},at:by(AT.courtRing,-2,1.4)},{when:{quest:['redmoon.sayWhen','ask']},at:by(AT.bell,-3,1)},{when:{quest:['redmoon.sayWhen','hold']},at:by(AT.bell,-3,1)},{when:end(KNOT),at:AT.marlStall}],
     voice:{pitch:128,sway:.06,pace:5.2,size:1.26,breath:.12,buzz:'reed',bounce:.02},lines:[
       {id:'marl.no',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','no')},text:'You told me the word wasn’t in there. You could have made it easy on yourself. I liked that. Don’t let it go to your head, it echoes.'},
       {id:'marl.yes',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','yes')},text:'I still have the letter. I wrote “sorry” in it myself, at the end. It reads better.'},
       {id:'marl.tried',once:true,weight:2,when:{...end(KNOT),...pick('redmoon.letter','tried')},text:'I held that letter up to the light. The word she crossed out was “sorry.” She’d spelled it right and everything.'},
       {id:'marl.a',when:end(KNOT),text:'Hear that? No, you wouldn’t. That gray one’s lying. Leave it where it is.'},
       {id:'marl.b',when:{quest:[KNOT,'new']},text:'I don’t do towers. I do troughs. Nobody laughs at a trough.'}]},
-  {id:'josiah',name:'Josiah',job:'First shift',at:by(AT.shaft,-1.4,-1.4),face:.6,when:{any:[end(KNOT,'foreman'),{quest:[KNOT,'hold']}]},look:{model:'sailor',scale:1.08,prop:'redSash'},
+  {id:'josiah',name:'Josiah',job:'First shift',reach:3.1,at:by(AT.shaft,-1.4,-1.4),face:.6,when:{any:[end(KNOT,'foreman'),{quest:[KNOT,'hold']}]},look:{model:'sailor',scale:1.08,prop:'redSash'},
     voice:{pitch:120,sway:.12,pace:5.6,size:1.2,breath:.34,buzz:'soft',bounce:.04},lines:[
       {id:'josiah.a',when:{quest:[KNOT,'hold']},text:'Evening. Not yet, is it? No, no. I’m fine. I was only asking.'}]},
   // ---- the Evening Class ----
@@ -45,6 +45,7 @@ export const MORE=[...GUILDFOLK,
     voice:{pitch:150,sway:.26,pace:7.8,size:1.08,breath:.14,buzz:'round',bounce:.12},lines:[
       {id:'merry.went',once:true,weight:2,when:end('redmoon.absent','went'),text:'I bet on rain, and it didn’t rain! I bet on heads, and it was tails! I had NO idea! How do you people stand it? It’s marvelous!'},
       {id:'merry.luck',once:true,weight:2,when:{...end('redmoon.absent'),not:pick('redmoon.merry','went')},text:'I rolled a twelve just now, and I thanked the Professor for it, out loud. A gull looked at me. I don’t care. You should always say thank you.'},
+      {id:'merry.known',once:true,weight:1,when:{met:['gambler',1]},text:'It’s you! Don’t worry about my table in Applebell Green. I left a sign on it. It says, “Back soon.” That’s even money, at best.'},
       {id:'merry.a',text:'Three to one you walk away. Two to one you come back.'}]},
   // ---- the Ninth Count ----
   {id:'constance',name:'Big Constance',job:'The Ninth Count. Also cooks',at:AT.countHouse,face:.2,look:{model:'heroWarrior',hair:'#8a5a3a',dye:{main:'ember',trim:'snow',metal:'bark'},scale:1.42,prop:'ladle'},
@@ -155,7 +156,7 @@ export const MORE=[...GUILDFOLK,
       {id:'ewan.a',text:'That one’s Margaret. She’d like to eat your sleeve. It isn’t personal.'}]},
   {id:'shepherd',name:'The Shepherd of No Sheep',job:'Counting',at:[-70,-146],face:0,head:6,when:{quest:['redmoon.moor','pasture']},look:{model:null,body:'shepherdOfNoSheep'},
     voice:{pitch:58,sway:.1,pace:3.8,size:2.2,breath:.36,buzz:'round',bounce:0},lines:[{id:'shepherd.a',text:'One. Two.'}]},
-  {id:'jo',name:'Jo Tarrow',job:'Blacksmith',at:AT.forge,face:-.4,spots:[{when:{quest:['redmoon.sayWhen','start']},at:by(AT.shaft,-2,1)},{when:{quest:['redmoon.sayWhen','well']},at:by(AT.shaft,-2,1)},{when:{quest:['redmoon.sayWhen','loop']},at:by(AT.courtRing,-4,-.6)}],look:{model:'heroWarrior',hair:'#a3401f',dye:{main:'ember',trim:'ink',metal:'slate'},scale:1.3,prop:'hammer'},
+  {id:'jo',name:'Jo Tarrow',job:'Blacksmith',at:AT.forge,face:-.4,spots:[{when:{quest:['redmoon.sayWhen','start']},at:by(AT.shaft,-2,1)},{when:{quest:['redmoon.sayWhen','well']},at:by(AT.shaft,-2,1)},{when:{quest:['redmoon.sayWhen','loop']},at:by(AT.courtRing,-4,-.6)},{when:end('redmoon.holdUntil'),at:AT.joStall}],look:{model:'heroWarrior',hair:'#a3401f',dye:{main:'ember',trim:'ink',metal:'slate'},scale:1.3,prop:'hammer'},
     voice:{pitch:178,sway:.3,pace:8.2,size:1.2,breath:.12,buzz:'round',bounce:.16},lines:[
       {id:'jo.done',once:true,weight:2,when:{quest:['redmoon.holdUntil','done']},text:'I’ve made four hundred hooks! I put one up at the tower for Ottavia Crane. She said, “I don’t take my coat off.” I said, “I know. That’s why.”'},
       {id:'jo.a',when:{quest:['redmoon.holdUntil','done']},text:'Winifred says hello. Little Paul doesn’t say anything, he’s shy, he’s an anvil.'},

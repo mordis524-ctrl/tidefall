@@ -27,6 +27,7 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
   if(e.elite&&elites.blocks(e)){if(coop.on)coop.blocked(e);return;}if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Warded blocks the first hits · SOULS: Forge Heat counts hero hits
   const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
+  if(e.takes)d=Math.max(1,Math.round(d*e.takes));   // LAND: somebody wears the Good Coat
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   if(!petHit)d=Math.round(d*treeCombat.hitMul(e)*marks.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
@@ -47,6 +48,7 @@ function eggsFromMob(e){if(!G.hero)return;const got=rollEggs(G.hero,{kind:'mob',
 export function killEnemy(e){
   if(e.def?.yields?.(e))return;   // LAND: somebody with a name gives up instead
   if(e.def?.boss)bareBody(e);
+  if(e.def?.boss&&!coop.guest&&dungeon?.spared?.(e))return;   // DUNGEON MAPS: the Ice Giant goes under the ice instead
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
   bareBody(e);   // STATUS: over at once, and his own paint back before a death scene copies it

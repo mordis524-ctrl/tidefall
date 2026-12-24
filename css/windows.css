@@ -1,0 +1,17 @@
+/* ONE WORLD (docs/ONE_WORLD.md): titles, buttons and the close bubble of the windows a land brings along (journal, guild page, favors, the Fair
+   Chance) are the ones of the Bag and the shops. Colors come from css/tideglass.css, the bubble from css/glassTide-bag.css. A new window adds
+   its own selector here instead of painting buttons of its own. */
+/* titles: gold Fraunces */
+html body :is(#fair h2,#favorPage h2,.ringWin h2){font-family:Fraunces,Georgia,serif;background:var(--tg-title);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 4px #000a)}
+html body #qBook .qStory h2{color:#ffe08a}
+/* buttons: pearly glass, the main one teal with a gold rim */
+html body :is(#fair button:not(.close),#favorPage .fvCard button,#qBook .qFollow:enabled,.ringWin button:not(.close)){position:relative;overflow:hidden;border:1px solid var(--tg-btn-edge);border-radius:var(--tg-r-s);background:var(--tg-btn);box-shadow:var(--tg-btn-shadow);color:var(--tg-ink);text-shadow:0 1px 3px #003344;font-family:Nunito,system-ui,sans-serif;font-weight:700;cursor:pointer;filter:none;transition:transform .15s,box-shadow .2s}
+html body :is(#fair button:not(.close,.soft,.lit,.dark),#favorPage .fvCard button,#qBook .qFollow:enabled,.ringWin button.main){background:var(--tg-primary);border-color:#ffe3a0aa;color:#fffdf2;text-shadow:0 1px 3px #064050}
+html body :is(#fair button:not(.close),#favorPage .fvCard button,#qBook .qFollow,.ringWin button:not(.close)):enabled:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:var(--tg-btn-hover);filter:none}
+html body :is(#fair button:not(.close),#favorPage .fvCard button,#qBook .qFollow,.ringWin button:not(.close)):enabled:active{transform:translateY(1px)}
+html body :is(#fair button.on:not(.close),#favorPage .fvCard.on button,.ringWin button.on){background:linear-gradient(180deg,#7ff3ff66,#1b9aa899);border-color:#ffe3a0;color:#fffdf2;box-shadow:inset 0 1px 0 #ffffff88,0 0 14px #61f0ff66}
+/* the way out: a glass bubble in the top right corner */
+html body :is(#fair,#favorPage,.ringWin) .close{position:absolute;right:12px;top:12px;width:max(44px,calc(100vh*70/1080));height:max(44px,calc(100vh*70/1080));min-width:0;min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:none;cursor:pointer;z-index:3;background:url(../assets/art/glassTide/bubble.webp) center/100% 100% no-repeat,radial-gradient(circle,#08234d 0 60%,#0000 62%)}
+html body :is(#fair,#favorPage,.ringWin) .close .ic{width:46%;height:46%;color:#fff}
+html body :is(#fair,#favorPage,.ringWin) .close:hover:enabled{filter:brightness(1.3)}
+html body :is(#fair,#favorPage,.ringWin) .close:focus-visible{outline:3px solid #fff;outline-offset:1px}

@@ -43,7 +43,7 @@ export const SCENES=[
   {id:'when.well',lines:[
     {who:'marl',text:'I got one loop loose. And it looked at me.'},
     {who:'jo',text:'It doesn’t have eyes! It LOOKED at her!'},
-    {who:'josiah',when:down,text:'Evening! Don’t be too hard on it! It’s only been doing what it was told, same as me!'},
+    {who:'josiah',off:true,when:down,text:'Evening! Don’t be too hard on it! It’s only been doing what it was told, same as me!'},
     {who:null,text:'Something heaves in the well. A loop as thick as a tree comes up over the edge, and pats around on the stones, like somebody looking for their glasses.'}],
    choices:[
     {text:'(Draw your weapon.)',to:'when.well.up'},

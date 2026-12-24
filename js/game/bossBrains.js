@@ -13,6 +13,7 @@ import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createTollkeeper } from '../boss/tollkeeper.js';
 import { tollProps } from '../boss/tollProps.js';
 import { tollSkin } from '../fx/tollSkin.js';
+import { tollWounds } from '../boss/tollWounds.js';
 import { TOLL_ROOM } from '../data/tollkeeper.js';
 import { createHush } from '../boss/hush.js';
 import { hushProps } from '../boss/hushProps.js';
@@ -24,10 +25,11 @@ import { holdMusic } from '../music.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { ZONE, circles, collide, edgeDist, floorY, groundY, raised, walkable } from '../world.js';
+import { createShine } from '../status/shineThrough.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { NEW } from '../data/newLooks.js';
-import { G, seenBy, banner, buildAnchor, burst, enemies, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
+import { G, seenBy, banner, buildAnchor, burst, enemies, heroModel, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
 
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
 // `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
@@ -35,6 +37,8 @@ const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),bur
 // NEW LOOKS: he throws the anchor he holds (a copy of it, at the same size); the old model throws the old one
 function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held)return buildAnchor();
   const g=new THREE.Group(),m=held.children[0].clone(true);m.position.set(0,0,0);m.scale.setScalar(held.getWorldScale(new THREE.Vector3()).x/1.6);g.add(m);return g;}   // 1.6 = the size js/boss/captainProps.js gives it
+// VESPERLOCK: your shape shines through his body when he stands in front of you
+const HIS_SHINE=createShine([.35,1.25,1.3]),unveil=k=>{if(k>.02||HIS_SHINE.parts)HIS_SHINE.show(heroModel.body,k);};
 // for every brain: CO-OP (both players see it, who he goes for) and whether the hero he is after can see him (js/game/inView.js)
 const CO={...(NEW.fairFights?{seen:e=>seenBy(e)}:{}),...(coop.on?{share:(name,a)=>coop.tell('boss',name,...a),prey:e=>coop.prey(e),heroes:()=>coop.heroes(),strike:(e,d)=>coop.strike(e,d)}:{})};
 export const BRAINS = { iceTroll: createIceGiant({
@@ -51,8 +55,9 @@ export const BRAINS = { iceTroll: createIceGiant({
 }),
   vesperlock: createVesperlock({
     player, st, sfx, banner, toast, groundY, rand:R, ...CO,
+    unveil,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.vesperlock.colors,lights:{hemi,sun}}),
-    props:vesperProps({scene,groundY,K:BOSS_KITS.vesperlock}),
+    props:vesperProps({scene,groundY,K:BOSS_KITS.vesperlock,unveil}),
     arena:()=>ZONE.id==='bellwake'?VESPER_PLACE.arena:{x:0,z:0,r:16},
     hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
@@ -74,7 +79,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
   }),
   tollkeeper: createTollkeeper({
-    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin,
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin, wounds:tollWounds({scene,groundY}),
     looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
     props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
     hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
@@ -110,5 +115,5 @@ export const BRAINS = { iceTroll: createIceGiant({
   }),
 };
 // push the player away from (x,z) by `force` metres, stopping at walls
-function BRAIN_KNOCK(x,z,force){if(st.dead)return;const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
+export function BRAIN_KNOCK(x,z,force){if(st.dead)return;const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
   for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}

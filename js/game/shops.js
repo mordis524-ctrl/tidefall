@@ -7,15 +7,22 @@ import { CLASSES } from '../data/classes.js';
 import { openShop } from '../menus.js';
 import { circles, groundY } from '../world.js';
 import { createTownFolk } from '../smith/townFolk.js';
-import { renderGambler, renderSmith } from '../smith/shopUi.js';
+import { renderGambler, renderSmith, renderStall } from '../smith/shopUi.js';
+import { sawStall } from '../smith/stallRules.js';   // LAND
+import { storyState } from '../story/facts.js';
 import { deedDone, hasNews, sawNews } from '../smith/smithRules.js';
 import { stoneTipHtml } from '../stones/stoneUi.js';
 import { speak } from '../talk/mumble.js';
+import { VOICES } from '../data/voices.js';
 import { G, IS_TOWN, PARAMS, hideTip, player, renderInv, recalc, saveNow, showTip, st, toast } from './index.js';
 
 // The screens change the hero's own lists, the same ones the game plays with.
 const hero = () => { const h = G.hero; if (!h) return null; h.inv = st.inv; h.eq = st.eq; h.gold = st.gold; h.lvl = st.lvl; return h; };
-export const folk = NEW.shops && IS_TOWN ? createTownFolk({ scene, player, groundY, circles, glowTex, news: id => G.hero && hasNews(hero(), id) ? 'shop' : '', open: id => openShop(id) }) : null;
+export const folk = NEW.shops && IS_TOWN ? createTownFolk({ scene, player, groundY, circles, glowTex, news: id => G.hero && hasNews(hero(), id) ? 'shop' : '', open: id => { keeper = null; openShop(id); } }) : null;
+// LAND: somebody in another land keeps the same shop (js/data/stalls.js): their name, voice and greeting, the same window.
+// person = js/data/people/, line = what they say anyway right now (js/quests/world.js), or null
+let keeper = null;
+export function openStall(person, stall, line) { keeper = { ...person, stall, hello: [...stall.hello, ...(line ? [line, line] : [])] }; openShop({ smith: 'smith', wares: 'smith', gambler: 'gambler', stones: 'stonecutter' }[stall.opens]); }
 let last = -1;
 // what just happened takes the place of the shopkeeper's line for a while: never over a name, a card or a button
 function note(id, text) {
@@ -23,7 +30,8 @@ function note(id, text) {
 }
 let talk = null;
 export function showShop(id) {
-  const h = hero(), box = $(id + 'Body'), who = FOLK.find(f => f.id === id), ctx = {
+  if (keeper) { const s = $(id === 'stonecutter' ? 'stoneBack' : id + 'Back'); s.textContent = keeper.stall.back; $(id).querySelector('h2').textContent = keeper.name; if (id === 'stonecutter') return; }   // LAND
+  const h = hero(), box = $(id + 'Body'), who = keeper || FOLK.find(f => f.id === id), ctx = {
     hero, kinds: CLASSES[h.cls]?.weapons, rng, sfx, toast: t => note(id, t),
     changed() { st.inv = h.inv; st.eq = h.eq; st.gold = h.gold; $('gold').textContent = st.gold + ' gold'; recalc(); renderInv(); saveNow(); },
     // a won weapon goes to the Bag, or waits with the treasure when the Bag is full
@@ -34,7 +42,9 @@ export function showShop(id) {
   const line = $(id + 'Line'); last = (last + 1 + Math.floor(Math.random() * (who.hello.length - 1))) % who.hello.length; const words = who.hello[last], said = document.createElement('span'), rest = document.createElement('span');
   // the whole line can be read from the start; it lights up as it is spoken
   rest.className = 'unsaid'; rest.textContent = words; line.replaceChildren(said, rest);
-  talk = speak(words, id, { onLetters: n => { said.textContent = words.slice(0, n); rest.textContent = words.slice(n); } });
+  let voice = id; if (keeper) { voice = 'person:' + keeper.id; if (keeper.voice) VOICES[voice] = keeper.voice; else voice = 'anyone'; } else { const met = storyState(h).met; met[id] = (met[id] || 0) + 1; }   // LAND: people remember him in other lands
+  talk = speak(words, voice, { onLetters: n => { said.textContent = words.slice(0, n); rest.textContent = words.slice(n); } });
+  if (keeper?.stall.opens === 'wares') { renderStall(box, ctx, keeper.id); sawStall(h, keeper.id); return; }   // LAND
   (id === 'smith' ? renderSmith : renderGambler)(box, ctx); sawNews(h, id);
 }
 // THE SLEEPING ORANGE: what this run looked like when the boss fell (js/data/smith.js DEEDS)

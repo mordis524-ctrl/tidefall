@@ -42,9 +42,12 @@ const NEAR_EYE=11;   // meters from the camera
 const V=new THREE.Vector3(),W=new THREE.Vector3(),Q=new THREE.Quaternion(),PQ=new THREE.Quaternion(),AX=new THREE.Vector3();
 
 // ---- poses, laid over a clip: legs bent, seat lowered ----
-function bend(b,deg){if(!b)return;b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));b.updateMatrixWorld(true);}
+// The mixer leaves a bone alone when its value hasn't changed since the last frame. Such a bone still has our bend in it, and bending it
+// again and again tears a sitting person apart. So: still exactly as we left it = start again from how it was before.
+function bend(b,deg){if(!b)return;const u=b.userData.bend??={from:new THREE.Quaternion(),to:new THREE.Quaternion(9,9,9,9)};if(b.quaternion.equals(u.to))b.quaternion.copy(u.from);u.from.copy(b.quaternion);
+  b.parent.getWorldQuaternion(PQ);Q.setFromAxisAngle(AX,deg*Math.PI/180);b.quaternion.premultiply(PQ.clone().invert().multiply(Q).multiply(PQ));u.to.copy(b.quaternion);b.updateMatrixWorld(true);}
 // b = the body, up = the thing whose height the seat is measured in, k = 0 (as it was) to 1, y = height of the seat
-function settle(b,root,n,k,y,s){
+export function settle(b,root,n,k,y,s){
   const L=['Left','Right'].map(x=>['UpLeg','Leg','Foot'].map(z=>bone(b,x+z)));
   root.updateMatrixWorld(true);AX.set(1,0,0).applyQuaternion(root.getWorldQuaternion(Q));
   const hip=bone(b,'Hips'),high=hip?(hip.getWorldPosition(V).y-b.getWorldPosition(W).y)/s:.95;
@@ -55,9 +58,9 @@ function settle(b,root,n,k,y,s){
 }
 // The hero himself on one knee or on the floor, after his own model has moved this frame. pose = null: he gets up.
 const heroPose={k:0,n:null};
-export function posed(player,pose,dt){
-  if(pose)heroPose.n=pose;heroPose.k+=((pose?1:0)-heroPose.k)*(1-Math.exp(-dt*(pose?9:5)));if(heroPose.k<.01){if(heroPose.b){heroPose.b.position.y=heroPose.b.position.z=0;heroPose.b=null;}return;}
-  let b=null;player.traverse(o=>{if(!b&&o.userData?.modelKey&&o.visible)b=o;});if(!b)return;heroPose.b=b;settle(b,player,heroPose.n,heroPose.k,0,1);
+export function posed(player,pose,dt,y=0){
+  if(pose){heroPose.n=pose;heroPose.y=y;}heroPose.k+=((pose?1:0)-heroPose.k)*(1-Math.exp(-dt*(pose?9:5)));if(heroPose.k<.01){if(heroPose.b){heroPose.b.position.y=heroPose.b.position.z=0;heroPose.b=null;}return;}
+  let b=null;player.traverse(o=>{if(!b&&o.userData?.modelKey&&o.visible)b=o;});if(!b)return;heroPose.b=b;settle(b,player,heroPose.n,heroPose.k,heroPose.y||0,1);
 }
 export function createPeople({scene,people,dress={},know=()=>true,near=45,hidden=()=>false}){
   const list=[],props=new THREE.Group();props.name='seats';scene.add(props);

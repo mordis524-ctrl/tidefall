@@ -1,6 +1,6 @@
 # The new land: Redmoon Coast and the city of Stairwater
 
-Branch `claude/new-land`. Nothing here is live: it is played from a test link until the owner says yes.
+Branch `claude/new-land`. **On `main` since Dec 23, noon, behind a secret key** (owner, 10:54 am): `js/land/gate.js`. Nothing in the normal game leads there. The whole live game also asks for a password (`js/lock.js`, owner, 11:05 am). Neither word is in this repo: the owner has them.
 The owner's go: Dec 23 2026, 12:36 am, on Opus 5.6 high, up to 6 helpers, up to 200 Meshy credits (Blender first), up to 10,000 ElevenLabs credits.
 **A new chat picking this up:** read `docs/ONE_WORLD.md` on `main` first (the shared page of all chats: check it about once an hour and before every merge), then this page, then carry on with "Next, in this order".
 
@@ -70,48 +70,57 @@ Four strengths. A level shows over each one, and the land itself warns you first
 | **The Shepherd of No Sheep** | 40 | Redmoon Moor | Nine meters of quiet in a felt coat, with a lantern crook and hundreds of small bells on empty collars. The flock can't be seen, only heard, and the grass bends where it runs. Run from him at first |
 | **What the Bay Is For** | none shown | Out past the boats | Nobody fights it yet. A light under the water as wide as the harbor that turns when you stand on the breakwater too long |
 
-## Status (Dec 23, 8:40 am)
-Test link for the owner once it is up: `?play&zone=redmoon`. Everything below is on this branch unless it says otherwise.
+## Status (Dec 23, evening)
+**Everything on this branch is live** (behind the password and the key) by the owner's word, 7:53 pm: the six creatures, the Big Ring, the story fixes. Checked after the merge: all check scripts, six places opened, main quest 7 played to its end, two players through the Keep. **The owner now plays Redmoon for the first time, as a new player: don't tell him the story before he has.**
+
+On a machine of your own: `?play&zone=redmoon&lvl=20`, or `?zone=redmoon&tester` for a level 20 hero that is saved.
 | # | Job | State | Score | Where |
 |---|---|---|---|---|
 | 1 | Writing: main quests 1 to 8, guilds, side quests | done | 9.5 | js/data/quests/redmoon, docs/design/redmoon-stories.md |
-| 2 | Quest engine, journal, guilds, faction bars, films, bystanders | done | 9 | js/quests, js/land/story.js, tools/quests/check.mjs |
-| 3 | Heights, city, sky, bay, squares, gorge with water, 17 small scenes | done, second pass in | 8.3 to 9.5 | js/land (made.js, brook.js, cover.js), js/data/land/redmoon*. After moving people: `node tools/land/keep.mjs` |
-| 4 | Six rooms to walk into | done | 9.4 | js/land/rooms.js, `&room=countHouse, lateRoom, snug, fairChance, local13, mendery` |
-| 5 | The Fair Chance: Nine Lamps, Snail Derby, Tell Me a Lie | done | 9.3 | js/games. Play leaves only. Check the rules on gambling looks for young players before going live |
-| 6 | World bosses: Longlegs Arch, Old Vinegar, the Shepherd; the Hitch in main quest 7 | done | 9 to 9.5 | js/boss/redmoonGiants.js, hitch.js, `redmoon-giants-test.html?boss=arch` (vinegar, shepherd, hitch) |
-| 7 | Dungeon "Just for Now" | all ten rooms and six creatures done, needs one full play-through | 8.8 to 9.5 | js/dungeons, docs/design/redmoon-dungeon.md, docs/design/checkroom-models-status.md |
-| 8 | Favors: ten people you helped show up in a fight (C, V, Shift+C) | done, heavy ones are slow here | 8.8 to 9.4 | js/favors, docs/design/favors.md |
-| 9 | The Tower Nobody Finished | foot and floors 1, 4, 10, 12 can be played; 3, 6, 7, 9 not built | see page | js/tower, js/data/tower, docs/design/tower.md and tower-status.md, `&room=tower` |
-| 10 | Four weapons: Loose End, Nine Lamps, Just for Now, Say When | done, with borrowed models | 9 | js/items/coastLooks.js, `?play&gear=Loose End` |
-| 11 | The moon let go or held: sky, bay, rope, boats, one minute of sunrise | done | 9 | js/land/moonState.js, `redmoon-sky-test.html?after=free` (hold) |
-| 12 | Voices: the whole main story, 321 lines, 29 minutes | recorded, nobody has listened yet | ? | assets/audio/voices/redmoon/README.md |
-| 13 | Places for main 3 to 7: knot cave, forge, house on its side, long table, carving, Marl's yard | begun on `land/palace` | | not merged |
-| 14 | Candlewhile, the Halloween land | building kit half done on `land/palace` | | docs/ideas/next-lands.md part 3, not merged |
-| 15 | Pet battles, turn-based, and the Paper Crown (owner, Dec 23, 7:26 and 7:43 am) | plan written, wants his answers | 9 as a plan | docs/design/pet-battles.md |
-| 16 | Stone bag, more weapons, stones and words | not started | | plan first, the build chat owns the Bag |
+| 2 | Main story and guilds played with the real mouse | done: main 1 to 8, both endings, the dungeon's story, all six guilds to their top rank. Mostly with a hero who can't die, so fight difficulty is not proven | 8 to 9 | tools/dev/quests |
+| 3 | City, sky, bay, gorge, moor; second pass on the weak spots | done | 8.8 to 9.5 | js/land, js/data/land |
+| 4 | Places for main 3 to 7 | done | 9 to 9.3 | js/data/land/redmoonChanges.js = what comes and goes with the story |
+| 5 | People drawn with a third of the triangles | done: 1.05 to 0.5 million on a full square | | js/kit/lightBody.js |
+| 6 | One World: stalls, windows, four boss bars, favors in dungeons and co-op | done | 9 to 9.3 | js/smith, css/windows.css, js/data/bossBarsRedmoon.js |
+| 7 | World bosses | done; the camera steps back further | 9 to 9.5 | nobody has fought them by hand |
+| 8 | Dungeon Just for Now | done, played through with a stepped clock | 8.8 to 9.5 | docs/design/checkroom-models-status.md |
+| 9 | Tower: floors 1, 3, 4, 6, 7, 9, 10, 12 | done | 9.2 to 9.5 | docs/design/tower-status.md |
+| 10 | Pet battle: rules and one battle with Winnie on the quay | done. **Paused by the owner (Dec 23, 7:33 pm).** He found it too complicated and three on three too slow: later one on one, plain words, numbers on the buttons | 9 to 9.5 | docs/design/pet-battles.md, `&battle=winnie` |
+| 11 | Six creatures of the land's own, in all 20 camps | done, live. A hero with every ability still clears many camps in 2 to 5 seconds | 8.8 to 9.2 | docs/design/redmoon-creatures.md, `redmoon-creatures-test.html` |
+| 12 | The Long Arm: is Blender good enough for a menacing boss? | done, live on his test page. **The owner really likes him** (3:12 pm) | 8.5 to 9 | docs/design/long-arm.md, `long-arm-test.html`, `?look` |
+| 13 | The Count's Big Ring, an arena: seven opponents, twelve rules | done, live | 8 to 9.3 | docs/design/big-ring.md, `&room=ring` |
+| 14 | Redmoon for two players | unfinished, branch land/coop: camps, the three giants and story fights hold; rooms, windows and leaving are not finished. `COOP.build` is 11 on main: take 12 | | tools/coop/redmoon.mjs |
+| 15 | Candlewhile, the Halloween land | building kit has every piece of the list; no land yet | 8.7 to 9.3 | candlewhile-kit-test.html |
+| 16 | Gods, shrines, a dark zone | private plan, waits for the owner. Nothing about it in this repo | | |
+| 17 | Voices of the main story | recorded, nobody has listened. The owner: voices can wait | ? | assets/audio/voices/redmoon |
+
+## Decided by the owner today
+- Creatures: no reusing the ones from earlier zones. Every land its own, plus a small family of minions that turns up everywhere in other colors. Cute in friendly places, **menacing and scary in dangerous ones**. Bosses should feel like Souls bosses.
+- Blender for regular creatures, Meshy for the biggest bosses, unless The Long Arm shows that Blender is enough.
+- Epics don't have to be the only amazing weapons.
 
 ## Next, in this order
-1. **The owner plays the city.** GitHub Pages only shows `main`, so he needs a way in: ask him whether the land may go to `main` behind its test link (`?play&zone=redmoon`), nothing in the normal game leads there. After his yes, in small pieces, in the order on the ONE_WORLD board: (a) quests and talk window, (b) favors, (c) lift and rooms, (d) the land and its bosses, (e) dungeon and tower, (f) voices.
-2. **One World, the new land's points:** 3 market stalls open the shop window of js/smith/; 4 Fair Chance and the door sign get Glass Tide buttons; 7 a bar skin each for the Longlegs Arch, Old Vinegar, the Shepherd and the Hitch (js/data/bossBars.js); 8 favors (C and V) in dungeons and co-op.
-3. **Lighter people.** Each person is 23,000 to 33,000 triangles, so a full square reaches 1.5 million. Make a light far version, or lower `near` in js/land/people.js (45 now). This matters most for a smooth game. Nobody has tried the land on a real graphics card yet.
-4. **Play the main story with the real mouse from start to end.** Main quest 1 was played to step `knife`. Use tools/dev/walk.mjs and tools/dev/quests. Two click bugs were fixed on Dec 23 at 8:30 am. Never seen running: the end of main quest 7 (the Hitch comes undone), the sunrise at `when.boats.dawn`, the dungeon's own story `redmoon.justForNow`.
-5. **The places for main quests 3 to 7** (land/palace). The blackboard sentence in the Late Room is "The one thing you must always remember is" (no period): it replaces `SENTENCE` in room_paint.py.
-6. **Pet battles**, steps 1 and 2 only (docs/design/pet-battles.md): the rules, then one field, four pets, one handler. He plays it before more is built.
-7. The dungeon's last nodes that wait for code (list in checkroom-models-status.md).
-8. The tower's floors 6, 3, 7 and 9 (tower-status.md), 6 first.
-9. Candlewhile.
+Nothing starts before the owner says go in the new chat.
+1. Go over the rundown and what he tested. Find out for each point whether it is ours or the build chat's (docs/ONE_WORLD.md, docs/TONIGHT.md). Look first whether it is already fixed here and only not live.
+2. Done Dec 23, evening: merged and live.
+3. Finish land/coop (two players) and land/play2 (the eight short stories, the difficulty of the story fights, the rumor's body, Thole in his boat). Both stopped in the middle: their last commit is unchecked.
+4. The Long Arm's three minions (docs/design/long-arm.md, second half): the owner's yes is there, nothing is built. Branch land/family is empty.
+5. The Long Arm, from the owner: the thumb of his shorter hand is on the wrong side, he clips through himself, he goes see-through in the fight (he shouldn't), and one can stand still and hit him.
+6. Speed on a real graphics card, and somebody has to listen to the sounds.
+
+## Meshy or Blender for bosses (compared side by side in the same light, Dec 23)
+Meshy is better at human bodies and rich surfaces. Blender is better at outlines and moving parts, which count most from our camera. Advice given to the owner, not decided: human-shaped bosses from Meshy, monsters and anything with chains or cages from Blender, also for the biggest ones, and Blender parts that move on Meshy bodies. The Hush nearly disappears from the game's camera and needs it most.
 
 ## Known gaps
-- From the build chat: the moor repeats one purple flower, the aqueduct path is plain.
+- Hearing: nobody has listened to any sound of this land.
 - Tower: floor 12 froze once when loaded a second time in one visit, cause unknown.
 - A warning at load: `THREE.Material: parameter 'color' has value of undefined`, source not found.
 - Favors: Good Evening, Lights On, Not Tonight and The Haul cost the most to draw. Measure on a real graphics card first. Not tried: Glass Tide look, V with two favors, boss fights. A journal link to `G.favors.openPage()` is missing. Test scripts: tools/dev/favors.
 - The owner, Dec 23, 7:51 am: the sea is the beginning area, not the whole story. New lands and systems shouldn't all be about the tide.
-- Co-op in this land: written for it, never tested. `tools/coop/rules.mjs` needs the full `playwright` package.
+- Co-op in this land: see job 14. `tools/coop/rules.mjs` needs the full `playwright` package.
 - The snail that retires to you after the Derby was not seen on screen.
 - Merry Copperluck is a woman, in every land (decided Dec 23).
-- Bell Court has some empty corners, the gorge cliffs look a little like paving, the east rim is plain between lanterns.
+- The far north corners of Bell Court are still thin.
 - Story questions for the owner are in the private notes page (link in the owner's chat), never in this repo.
 
 ## Working with helpers
