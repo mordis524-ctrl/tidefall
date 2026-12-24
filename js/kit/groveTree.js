@@ -13,6 +13,7 @@ import {makeTex, mulberry32, toonOf, sunDir} from '../core.js';
 import {put, shapes, paints} from './pieces.js';
 import {prepareGardenCards} from './townLook.js';   // the painted 5-petal flower cards
 import {GROVE_TREE as LOOK} from '../data/treeLooks.js';
+import {leafEdge} from '../graphics/leafEdge.js';   // LOOKS
 
 const tau=Math.PI*2;
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -109,7 +110,7 @@ function prepare(){
   const trunk=barkGeometry(),hull=trunk.clone(),hp=hull.attributes.position,hn=hull.attributes.normal,v=new T.Vector3(),n=new T.Vector3();
   for(let i=0;i<hp.count;i++){v.fromBufferAttribute(hp,i).addScaledVector(n.fromBufferAttribute(hn,i),.022);hp.setXYZ(i,v.x,v.y,v.z);}
   Object.assign(shapes,{groveTrunk:trunk,groveTrunkHull:hull,groveSpray:new T.PlaneGeometry(),groveApple:appleGeometry()});
-  const leaves=new T.MeshBasicMaterial({map:makeTex(256,paintRosette),alphaTest:.5,side:T.DoubleSide,color:new T.Color(1,1,1).multiplyScalar(LOOK.glow)});
+  const leaves=leafEdge(new T.MeshBasicMaterial({map:makeTex(256,paintRosette),alphaTest:.5,side:T.DoubleSide,color:new T.Color(1,1,1).multiplyScalar(LOOK.glow)}));
   leaves.userData.castShadow=true;
   const bark=toonOf(new T.MeshStandardMaterial({vertexColors:true,roughness:.92}));
   bark.userData.castShadow=true;

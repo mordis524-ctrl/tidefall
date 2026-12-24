@@ -10,6 +10,7 @@ import {glowTex} from '../../core.js';
 import {deepPaint} from './deepPaint.js';
 import {rockMap} from './rockPaint.js';
 import {DEEP,LAKE,JETTY,COOK_SPOT,CAVE_OUT} from '../../data/demo/cave.js';
+import {leafEdge} from '../../graphics/leafEdge.js';   // LOOKS
 
 const WL=DEEP-.16,TREE=[77.5,DEEP+15.4,178.5],SIZE=2.12;
 const VIEW={eye:[78.2,DEEP+8.7,219.6],to:[77.8,DEEP-.1,178],fog:.0045,sway:.6};
@@ -23,7 +24,7 @@ export function createLake(kit,root,{add,halo}){
     const geo=orchard(PALE,57,230)[1],a=geo.attributes.position,b=geo.attributes.mid;for(let i=0;i<a.array.length;i++)a.array[i]=b.array[i]+(a.array[i]-b.array[i])*.62;
     // the flowers that lay on the ground of an ordinary tree have no ground here
     const keep=geo.index.count-124*6;geo.setDrawRange(0,keep);
-    const glow=new T.MeshBasicMaterial({map:petals.map,alphaTest:.44,side:T.DoubleSide,vertexColors:true,toneMapped:false,color:new T.Color(1.28,1.2,1.3)});
+    const glow=leafEdge(new T.MeshBasicMaterial({map:petals.map,alphaTest:.44,side:T.DoubleSide,vertexColors:true,toneMapped:false,color:new T.Color(1.28,1.2,1.3)}));
     both(()=>{const m=new T.Mesh(geo,glow);m.position.set(...TREE);m.scale.set(SIZE,-SIZE,SIZE);return m;});
   }
   const wood=carve((o,line,lamp,r)=>{

@@ -245,7 +245,7 @@ function terrain({scene,circles,player,enemies},clearings){
       if(!worker){if(!installed)install(queue.shift(),undefined,rush);break;}
       if(pending.has(e.id)){queue.shift();continue;}
       if(pending.size>=3)break;
-      queue.shift();pending.set(e.id,e);worker.postMessage({...e,rich:NEW.valeGround});
+      queue.shift();pending.set(e.id,e);worker.postMessage({...e,rich:NEW.valeGround&&(NEW.roundPaving?2:1)});
     }
     if(crossing&&covered(x,z)){
       const {arrive}=crossing;cancel();arrive();

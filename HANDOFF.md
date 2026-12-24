@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-24 (morning) - Claude (Opus 5.6): the looks pass, live
+- **Live, each with a switch:** smooth edges on High (`smoothEdges`), Bellwake's calmer trees and bushes (`softPetals`), fine ink on weapons close up (`fineInk`), stone paving where Bellwake's roads meet (`roundPaving`). In the demo: real candles at the wedding, a dance floor at the Bosun's party, the sky on Lookout Hill.
+- **Scores:** old against new, blind, 8 scenes: 5.6 -> 7.0, the new one won all 8. A stricter judge: 6.6. The goal of 8 is not reached; what is left is in docs/POLISH_LIST.md (first: the ground is soft up close).
+- **Rules from it:** new petals, leaves or grass go through `leafEdge()`; painted ground gets a `renderOrder` below 0, or it hides rings and warnings.
+- **Not checked:** real frame rate, motion by eye, two players. Details: docs/handover/looks.md.
+
 ## 2026-12-23 to 24 (night) - Claude (Opus 5.6): screens, boss scenes, three new bosses, speed
 - **Live:** interface size (Small, Medium, Large), full screen, loading screen with "Click to begin", settings that fit; health bars of their own for the Captain, the Frost Troll and the Forge Tyrant; Brasscap's and Mistralune's big blows; no more shaders built in fights; FPS meter (F8); the Warrior's body turns while he spins; the small map no longer measures the page every frame. Redmoon came in from the other chat.
 - **On test links:** slower boss entrances (each its own speed, names about 3 s) with a viewer (play, stop, slide, slow motion), The Tollkeeper's last pass, The Unfinished (blind 7.1), The Hush (7.2), the Lighthouse Crab (7.8). All links: the document in docs/TONIGHT.md.

@@ -7,10 +7,11 @@
 // A weapon can override the automatic grip with grip: [x, y, z] and dir: [x, y, z] in its own units.
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
-import { toonOf, outline } from './core.js';
+import { toonOf, outline, outlineFine } from './core.js';
 import { GRIPS, rad, placementFor } from './data/grips.js';
 import { ARMOR } from './data/armor.js';
-import { ARMS } from './data/newLooks.js';
+import { ARMS, NEW } from './data/newLooks.js';
+const ink = (o, th) => (NEW.fineInk ? outlineFine : outline)(o, th);   // LOOKS: a line that stays fine close up
 
 export const WEAPONS = {
   oathblade: { name: 'Emerald Oathblade', url: 'assets/models/oathblade.glb', length: 1.2, glow: 0x262626 },
@@ -91,7 +92,7 @@ function loadProto(id) {
     inner.quaternion.setFromUnitVectors(dir, new THREE.Vector3(0, 1, 0));
     norm.scale.setScalar(1 / G.length);
     if (def.slim) { norm.scale.x *= def.slim; norm.scale.z *= def.slim; }   // thinner shaft so it doesn't poke through the fingers
-    outline(norm, .012);
+    ink(norm, .012);
     return { obj: norm, length: def.length };
   });
   return protos[id];
@@ -234,7 +235,7 @@ function loadOff(id) {
     const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
     const inner = new THREE.Group(); inner.add(m); m.position.sub(box.getCenter(new THREE.Vector3()));
     const norm = new THREE.Group(); norm.add(inner); norm.scale.setScalar(1 / Math.max(size.x, size.y, size.z));
-    outline(norm, .012);
+    ink(norm, .012);
     return norm;
   });
   return offProtos[id];

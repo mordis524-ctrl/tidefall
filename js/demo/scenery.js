@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import {chair,dragMarks,longTable,party as bosunParty,stewPot} from './props.js';
 import {createTableParty} from './supper.js';
+import {bed,flora,ringOf} from './finds/beds.js';
+import {MEADOWS} from '../data/valeGround.js';
 import {onTable,spoilsOf} from './spoils.js';
 export function createScenery(env,zone){
   const {scene,groundY,circles,G}=env,all=new THREE.Group();all.name='demo thread';scene.add(all);
@@ -22,6 +24,11 @@ export function createScenery(env,zone){
     const colors=['#e2574c','#2f8f96','#e8b84a'];[[-7.4,81.2,1],[-3,81,-1],[-5.4,86.2,3],[-8.2,84.6,2],[-1.9,84.4,-2.2]].forEach(([x,z,a],i)=>{const m=put(chair(colors[i%3]),x,z,a,1.12);if(i===3){m.rotation.z=1.45;m.position.y=.3;}});put(stewPot(),-4.2,82.6,.4,1.15);
     const marks=dragMarks([[-3.4,83.8],[1.5,86.2],[7,86],[11.5,82],[14.4,79.4],[17.6,76.6]]);all.add(marks);put(chair('#e8b84a'),7.9,87.6,1.9,1.1).rotation.x=-1.35;
     // Saffron Mill: the Bosun's party
+    // LOOKS: the ground they have danced on since spring, the light of the fire on it, confetti, and flowers around the edge. Painted flat: it hides no warning
+    {const H={...MEADOWS.honey},floor=bed([0,5.4],[12.2,8.4],H,({sand,light,petals})=>{sand(0,5.2,9,5.6);light(3.6,3,4.6,'#ffb45a');light(-4.5,7,4,'#ffd98a');light(0,-1,5,'#ffcf7a');
+        petals(0,5.2,9.2,5.8,230,['#ff6f5a','#fff1d6','#4fc0b8','#ffd05a','#ff9ac0']);},null);
+      const edge=flora([...ringOf(0,5.6,13.4,8.9,.5,1.35,9,['honey','sun'],.3),...ringOf(0,5.6,13.4,8.9,-1.35,-.5,9,['honey','sun'],.3),...ringOf(0,5.6,13.6,8.6,1.45,2.3,7,['honey','sun','rose'],.6),...ringOf(0,5.6,13.6,8.6,-2.3,-1.45,7,['honey','sun','rose'],.6)]);
+      const g=new THREE.Group();g.add(floor,edge);put(g,86,48.6);}
     put(bosunParty(),86,48.6);for(const [x,z,r] of [[-8,0,.5],[-1.9,-4.2,.6],[1.9,-4.2,.6],[0,-4.2,.7],[-5.8,-2.2,.8],[6.3,-2,.8],[3.6,2.6,1],[-9.6,-2.9,.35],[-7.4,-3.4,.25],[7.4,-3.4,.25]])circles.push({x:86+x,z:48.6+z,r});
   }
   // THE KEEP: when the Captain has fallen, the table he sent for stands in his yard, and his crew sits down. One chair is empty

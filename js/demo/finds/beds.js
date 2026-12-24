@@ -39,7 +39,7 @@ export function bed(at,r,pal,paint,site){
   if(site){m.globalCompositeOperation='destination-out';m.globalAlpha=1;const W=(x,z)=>wet(site.at[0]+x,site.at[1]+z);for(let x=X;x<X+w;x+=.22)for(let z=Z;z<Z+h;z+=.22)if(W(x,z)||W(x,z-.5)||W(x,z+.5)){m.beginPath();m.arc(x,z,.24,0,6.2832);m.fill();}}
   g.globalCompositeOperation='destination-in';g.setTransform(1,0,0,1,0,0);g.drawImage(m.canvas,0,0);
   const map=new T.CanvasTexture(g.canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=6;
-  const o=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map,transparent:true,depthWrite:false}));o.position.set(cx,.012,cz);o.receiveShadow=true;return o;
+  const o=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map,transparent:true,depthWrite:false}));o.position.set(cx,.012,cz);o.receiveShadow=true;o.renderOrder=-2;return o;   // it is ground: rings, warnings and shade are always drawn on top of it
 }
 // ---- flowers: pal = the flower colors; bush = a flowering cushion, tuft = a handful of blossoms ----
 const pal=(turf,a,b)=>{const p=[...turf];p[5]=a;p[7]=b;return p;},kept={};

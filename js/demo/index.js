@@ -28,6 +28,7 @@ import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
 import {createSpoils} from './spoils.js';
 import {createSky} from './sky.js';
+import {highAt} from '../data/demo/high.js';
 
 import {ELITE_TITLES} from '../data/elites.js';
 ELITE_TITLES.sailor='Quartermaster';   // there is only one Bosun in the demo
@@ -120,7 +121,7 @@ export function createDemo(g){
       folk.update(on?dt:0,player.position.x,player.position.z);
       for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
     },
-    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z)))sky.show(cam);},
+    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z)))sky.show(cam,zone===VALE?highAt(player.position.x,player.position.z):0);},
     restore(cam){if(!keepCam.on)return;sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
     beaten(c){spoils?.drop(c);},   // js/bellwake/journey.js: a camp has fallen

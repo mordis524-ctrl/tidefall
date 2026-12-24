@@ -11,7 +11,7 @@ export function make(env,site){
   const way=k=>[5.6*(1-k),k>0?-1.1*k*k:0],head=k=>{const [a,b]=way(k-.01),[c,d]=way(k+.01);return Math.atan2(c-a,d-b);};
   all_.add(root,bed([.6,-.3],[7,4.1],MOSS,({light,petals,path})=>{path([[9,.2],[5,-.1],[2,-.9],[0,-2]],1.3);light(0,-.6,5,'#ffd9a0');petals(0,-.2,3.4,2.4,150,['#ff9ab8','#fff3dc','#ffc3d3']);petals(5,0,3.4,.7,50,['#ff9ab8','#fff3dc']);}),
     flora([...ringOf(.4,-.6,6.3,3.6,1.75,5.3,24,['rose','sun','rose'],.45),['rose','bush',-2.6,-3.1,.8],['rose','bush',2.6,-3.3,.85],['sun','tuft',-5.6,1.3,1.2],['rose','tuft',-4.9,2.1,1.1]]));
-  const [ex,ez]=way(1);
+  const [ex,ez]=way(1),CANDLES=[];for(let i=0;i<4;i++)for(const k of [-1,1])CANDLES.push([ex+k*(1.42+.03*i),ez+.35+i*.5,.2+.09*(i%2)]);
   const stage=mold(({put,limb,tube,lathe,r})=>{
     // the arch: two reeds bent together, full of flowers
     tube(['#2f7a5b','#a8dc62'],[[ex-1.05,0,ez-.5],[ex-1.0,1.0,ez-.55],[ex,1.75,ez-.6],[ex+1.0,1.0,ez-.55],[ex+1.05,0,ez-.5]],.06,24,8);
@@ -23,8 +23,9 @@ export function make(env,site){
     const tx=ex+2.25,tz=ez-.35;for(const [u,v] of [[-.5,-.25],[.5,-.25],[-.5,.25],[.5,.25]])put('ball',['#6f6b8c','#c2bbd2'],tx+u,.1,tz+v,.11,.12,.11);put('ball',['#2f7a5b','#a8dc62'],tx,.24,tz,.86,.045,.5);
     lathe(['#ff9ab0','#fff6ea'],[[.3,0],[.3,.16],[.21,.17],[.21,.31],[.12,.32],[.12,.44],[0,.46]],tx,.28,tz,1,18);for(let i=0;i<9;i++){const a=i*.698;put('bead','#e0506f',tx+Math.sin(a)*.27,.46,tz+Math.cos(a)*.27,.032);}put('ball','#ffd56e',tx,.77,tz,.05);
     for(const [u,c] of [[-.6,'#5fc9e8'],[-.45,'#ff8fa4'],[.55,'#ffd56e'],[.66,'#5fc9e8']])lathe([c,'#ffffff'],[[.05,0],[.015,.03],[.015,.08],[.055,.15],[.05,.15]],tx+u,.27,tz+.1,1,10);
-  },{line:.01}),flames=mold(({put})=>{for(let i=0;i<4;i++)for(const k of [-1,1]){const x=ex+k*1.42,z=ez+.35+i*.5,h=.16+.08*(i%2);put('rod','#fff1d8',x,h/2,z,.045,h,.045);put('ball',['+#ff8a3a','+#ffe08a'],x,h+.05,z,.04,.07,.04);}},{glow:true});
-  root.add(shadeUnder(3.4,2.4,ex,ez-.4),stage,flames,pool('#ffb060',4.4,3.6,ex,ez+.4,.34));
+    for(const [x,z,h] of CANDLES){lathe(['#b8762a','#ffd978'],[[0,0],[.13,.005],[.145,.035],[.1,.03],[.07,.05],[0,.05]],x,0,z,1,14);lathe(['#d98f62','#ffeccb'],[[.062,.04],[.056,h*.55],[.066,h*.7],[.054,h*.9],[.05,h],[0,h-.015]],x,0,z,1,12);}   // wax on a little gold dish
+  },{line:.01}),flames=mold(({put})=>{for(const [x,z,h] of CANDLES){put('ball','#ff8420',x,h+.075,z,.042,.085,.042);put('cone','#ff9a2c',x,h+.16,z,.03,.11,.03);put('ball','#ffe48c',x,h+.055,z+.02,.026,.048,.03);}},{glow:true});
+  root.add(shadeUnder(3.4,2.4,ex,ez-.4),stage,flames,pool('#ffb060',4.4,3.6,ex,ez+.4,.34),...[-1,1].map(k=>pool('#ffa040',1.1,2.5,ex+k*1.45,ez+1.1,.5)));   // two soft pools under the two rows
   // one guest: round, flat, on eight feet, with claws held up
   const crab=(c,extra)=>shape(k=>{const {put,limb}=k;put('ball',c,0,.13,0,.2,.115,.15);put('ball',['#ffd9b8','#fff3e0'],0,.09,.05,.15,.07,.12);
     for(const s of [-1,1]){for(let i=0;i<3;i++){limb(c[0],[s*.14,.11,-.07+i*.07],[s*.27,.13,-.1+i*.09],.018);limb(c[0],[s*.27,.13,-.1+i*.09],[s*.33,.0,-.12+i*.1],.016,.01);}limb(c[0],[s*.15,.14,.1],[s*.25,.2,.17],.026);put('ball',c,s*.27,.25,.19,.07,.085,.055,0,0,-s*.3);put('box','#5a1c34',s*.285,.31,.2,.014,.07,.03,0,0,-s*.3);

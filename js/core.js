@@ -88,6 +88,13 @@ function outlineMat(th,back=0){const id=th+'|'+back;if(olCache.has(id))return ol
   fragmentShader:`uniform vec3 col;void main(){gl_FragColor=vec4(col,1.0);}`});olCache.set(id,m);return m;}
 function outline(root,th=.035,back=0){const list=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.ol&&!(o.material&&o.material.isMeshBasicMaterial)&&!(o.material&&o.material.isShaderMaterial))list.push(o);});
   for(const o of list){const s=new THREE.Mesh(o.geometry,outlineMat(th,back));s.userData.ol=true;s.castShadow=false;s.raycast=()=>{};o.add(s);}}
+// LOOKS: the same line, but never thicker on the screen than the ink of a hero (OL_WIDTH). From the game camera it is as before, close up it stays fine.
+const fineCache=new Map();
+function fineMat(th){if(fineCache.has(th))return fineCache.get(th);const m=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{th:{value:th},olW:OL_WIDTH,col:{value:OUTLINE_COL}},
+  vertexShader:`uniform float th,olW;void main(){vec4 v=projectionMatrix*modelViewMatrix*vec4(position,1.0),w=projectionMatrix*modelViewMatrix*vec4(position+normalize(normal)*th,1.0);
+    vec2 k=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.0),d=(w.xy/w.w-v.xy/v.w)*k;float l=length(d);gl_Position=l>olW?vec4(v.xy+d/l/k*olW*v.w,w.zw*(v.w/w.w)):w;}`,
+  fragmentShader:`uniform vec3 col;void main(){gl_FragColor=vec4(col,1.0);}`});fineCache.set(th,m);return m;}
+function outlineFine(root,th){outline(root,th);root.traverse(o=>{if(o.userData.ol&&o.material===outlineMat(th))o.material=fineMat(th);});}
 // skinned (animated) models: screen-space outline that follows the skeleton
 // OL_WIDTH = outline thickness as a share of half the screen height; js/game/view.js thins it when the camera is close
 // (character screens), so faces stay clean. Even on every side: OL_GLSL measures it in pixels, so a wide screen no longer
@@ -103,4 +110,4 @@ const skinOlMat=skinOl(0),inkBack=new Map();
 function outlineSkinned(root,back=0){if(back&&!inkBack.has(back))inkBack.set(back,skinOl(back));const ink=back?inkBack.get(back):skinOlMat;const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol&&!o.userData.noOutline)list.push(o);});
   for(const m of list){const o=m.clone();o.material=ink;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
 
-export {isTouch,mulberry32,swapDice,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH,OL_FULL,OL_GLSL};
+export {isTouch,mulberry32,swapDice,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,outlineFine,skinOlMat,outlineSkinned,OL_WIDTH,OL_FULL,OL_GLSL};

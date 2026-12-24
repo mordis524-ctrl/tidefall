@@ -6,6 +6,7 @@ import {put, shapes, paints} from './pieces.js';
 
 const tau = Math.PI * 2;
 import { ORCHARD_LEAVES as palettes } from '../data/zoneLooks.js';   // GRAPHICS
+import {leafEdge} from '../graphics/leafEdge.js';   // LOOKS
 // One crooked main trunk, spreading roots and ascending boughs. Points are
 // local to the tree so yaws, scales and builder transforms remain independent.
 const boughs = [
@@ -96,7 +97,7 @@ Object.assign(shapes,{greenTrunk:trunk,greenTrunkHull:hull,greenCrown:crown,gree
 Object.assign(paints,{
   greenBark:toonOf(new T.MeshStandardMaterial({vertexColors:true,roughness:.94})),
   greenMass:toonOf(new T.MeshStandardMaterial({roughness:1})),
-  greenLeaves:new T.MeshBasicMaterial({map:leafTexture,alphaTest:.48,side:T.DoubleSide}),
+  greenLeaves:leafEdge(new T.MeshBasicMaterial({map:leafTexture,alphaTest:.48,side:T.DoubleSide})),
 });
 
 export function addGreenTree(ctx,{x,z,y,yaw=0,seed}) {

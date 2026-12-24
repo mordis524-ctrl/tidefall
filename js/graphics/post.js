@@ -26,9 +26,18 @@ float contact(vec2 p,float z,vec2 stepUV) {
   vec2 w=1.-smoothstep(vec2(.45),vec2(1.35),abs(dz));
   return clamp(dot(clamp(dz*4.,-1.,1.),w)-.045,0.,1.);
 }
+bool broken(vec3 c){float s=c.r+c.g+c.b;return !(s<1e4&&s>-1e4);}
 void main(){
   vec3 c=texture2D(tDiffuse,vUv).rgb;
-  if(!(c.r+c.g+c.b<1e4&&c.r+c.g+c.b>-1e4))c=shade;   // one broken pixel stays one pixel
+  // One broken pixel stays one pixel, and takes the color beside it. With smooth edges the rim of a ring or a glow can break single ones.
+  if(broken(c)){
+    vec3 n=vec3(0.);float k=0.;
+    for(int i=0;i<8;i++){
+      vec2 o=i<4?vec2(i<2?1.:-1.,mod(float(i),2.)*2.-1.):i<6?vec2(i==4?1.5:-1.5,0.):vec2(0.,i==6?1.5:-1.5);
+      vec3 q=texture2D(tDiffuse,vUv+pixel*o).rgb;if(!broken(q)){n+=q;k+=1.;}
+    }
+    c=k>0.?n/k:shade;
+  }
   float z=metres(vUv);
   if(ao>0.){
     vec2 tap=pixel*clamp(90./z,2.,10.);
@@ -87,8 +96,10 @@ export function gamePost(renderer,scene,camera,look) {
     composer.addPass(grade);
   } else composer.addPass(new OutputPass());
   let high, share=1;   // share: SHARPNESS (js/game/sharpen.js), 1 = every dot
+  // LOOKS: smooth edges. The canvas has its own, but the picture is drawn into these buffers first, and they had none.
+  const smooth=()=>{const n=NEW.smoothEdges&&graphics.high&&grade?4:0;for(const rt of [composer.renderTarget1,composer.renderTarget2])if(rt.samples!==n){rt.samples=n;rt.dispose();}};
   function resize() {
-    high=graphics.high;
+    high=graphics.high;smooth();
     const full=Math.min(renderer.getPixelRatio(),high?1.5:1);
     composer.setPixelRatio((NEW.autoSharp?Math.min(full,Math.sqrt(SHARP.most/(innerWidth*innerHeight))):full)*share);
     composer.setSize(innerWidth,innerHeight);

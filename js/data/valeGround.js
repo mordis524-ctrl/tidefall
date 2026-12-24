@@ -17,4 +17,7 @@ export const PETALS=[1.2,1.2,1.3];
 export const SHADE={color:'#1b2a5c',strength:.62};
 // the round places where the roads meet: rim and floor
 export const ROUND={rim:'#a3685a',floor:'#e2b08a'};
+// LOOKS (switch roundPaving): the same places paved: rings of worn stones around a flower of glass, moss in the gaps, petals blown together
+export const PAVING={joint:'#855a62',stones:['#dcb592','#cfa38d','#e6c5a0','#c59a94','#d6b3a6','#e0bb8e'],light:'#ffe9c6',shade:'#8f6270',
+  moss:['#4f9a5c','#7fbf5e'],petals:['#ff9ec4','#ffd9e2','#fff1d6'],flower:['#2f9d98','#66d0c0','#ffd978','#fff3cf'],rim:'#6d4a5a'};
 export const BROOK={damp:'#2a4a5a',sand:'#cda884',foam:'#e9fff4',edge:'#7fe6d6',shallow:'#46cbc9',mid:'#26a5b8',deep:'#1f7fa6',light:'#a6f4ea',stones:['#8a86a8','#a99ab0','#c4ab9c']};
