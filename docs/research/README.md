@@ -52,4 +52,4 @@ Each topic file has its own list. These decide the most work, so start here:
 - Only `docs/research/` was changed. Not one line of the game.
 
 ## Added later
-- [16](16-two-player-fights.md): who enemies go for with two heroes, and how pets stay alive (Dec 24). Nothing built yet: waits for the owner's go.
+- [16](16-two-player-fights.md): who enemies go for with two heroes, and how minions stay alive (Dec 24). Nothing built yet: waits for the owner's go.
