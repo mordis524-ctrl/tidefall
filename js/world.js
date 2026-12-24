@@ -31,6 +31,7 @@ const EDIT=PARAMS.has('edit');
 // FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
 // One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
 const TEST_ROOMS={tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
+TEST_ROOMS.lighthouseCrab=['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*'];   // LIGHTHOUSE CRAB: with ?zone= and for the bots
 // a round floor of its own, and nothing of the zone's inside of it
 const ROUND={unfinished:{r:16.2,keep:['caldera','motes','basaltRim','lavaFall']}};
 TEST_ROOMS.unfinished=['emberDepths','forgeArch','brassPipes','crucible'];
@@ -48,7 +49,8 @@ function pickZone(){
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
 const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
-let ZONE=VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+const CRAB=!EDIT&&PARAMS.get('bossTest')==='lighthouseCrab'&&!PARAMS.get('zone');   // LIGHTHOUSE CRAB: his test link opens a beach at night
+let ZONE=CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
 if(!EDIT&&PARAMS.has('map')&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,PARAMS.get('map'))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built

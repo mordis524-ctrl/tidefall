@@ -8,6 +8,7 @@ import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {TOLL_MODEL} from './data/tollkeeper.js';
+import {CRAB_MODEL} from './data/lighthouseCrab.js';import {dressCrab} from './fx/crabSkin.js';   // LIGHTHOUSE CRAB
 import {dressToll,dressClub,dressInk} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {UNFIN_MODEL} from './data/unfinished.js';
 import {dressUnfin} from './fx/unfinishedSkin.js';   // THE UNFINISHED: the heat in his armor, his cape and his sword
@@ -83,11 +84,13 @@ const MODELS={
     recolor:[{from:'#33363f',to:'#46296f',range:.3}],glow:{color:'#4fa8ff',strength:.4,pulse:.6,lo:.55,hi:.85,rim:.45},sparkles:{count:16,color:'#d4c4ff',size:.26,spread:.32}}};
 // NEW LOOKS: the Blender models and their on/off switches are in js/data/newLooks.js.
 Object.assign(MODELS,NEW_MODELS,{bossTollkeeper:TOLL_MODEL,bossVesperlock:VESPER_MODEL});
+MODELS.bossLighthouseCrab=CRAB_MODEL;   // LIGHTHOUSE CRAB
 Object.assign(MODELS,{bossUnfinished:UNFIN_MODEL});
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
 const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 ON_DEMAND.add('bossUnfinished');
+ON_DEMAND.add('bossLighthouseCrab');
 const gltfLoader=new GLTFLoader();
 const asked=new Set();
 function needModel(key){const def=MODELS[key];if(!def||asked.has(key))return;asked.add(key);loadModel(key,def);}
@@ -104,7 +107,7 @@ async function mountProps(def,sceneM){
     sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012,def.inkBack);if(def.dress==='unfin')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressUnfin(o,def,true);});if(def.dress==='toll')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressClub(o.material);});});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
-    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.edge!=null)o.material.userData.edge=def.edge;if(def.dress==='toll')dressToll(o.material,def);if(def.dress==='unfin')dressUnfin(o,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
+    sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.edge!=null)o.material.userData.edge=def.edge;if(def.dress==='toll')dressToll(o.material,def);if(def.dress==='unfin')dressUnfin(o,def);if(def.dress==='crab')dressCrab(o.material,own.name);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
     const clips={};for(const c of g.animations){
       for(const tr of c.tracks){if(/hips\.position$/i.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2];}}}
       clips[c.name.toLowerCase()]=c;}

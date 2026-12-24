@@ -21,21 +21,21 @@ import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
-const ON = HIS || (NEW.bossDoor || !!ZONE.map?.last?.boss) /* DUNGEON MAPS: somebody lives behind the last door */ && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && !!RUNS[ZONE.run] && typeof document !== 'undefined';
+const ON = HIS || (NEW.bossDoor || !!ZONE.map?.last?.boss) /* DUNGEON MAPS: somebody lives behind the last door */ && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && (!!RUNS[ZONE.run] || ZONE.scenes/* a beach has no door: the Lighthouse Crab */) && typeof document !== 'undefined';
 const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
   door: () => door,
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
-const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
+const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON && !ZONE.scenes ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
 const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 if (HIS) { door.his = HIS_DOOR; door.show(true); }
 const who = () => HIS ? 'vesperlock' : ZONE.boss || 'captain';
 
-const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
+const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : ZONE.bossSpawn ? [ZONE.bossSpawn[0], ZONE.bossSpawn[1] + 8] : [0, 8];   // where you stand when the door is behind you (the boss test)
 let free = true, friendDone = false, over = 0, queued = null, late = null, sheathed = false;   // free = our own scene is over
 const met = type => (G.hero?.metBosses?.[type] || 0) > 0;
-const heroYaw = () => Math.atan2(gate.ux, gate.uz);
+const heroYaw = () => gate ? Math.atan2(gate.ux, gate.uz) : Math.PI;   // a beach has no door: he looks north, where the boss stands
 function standAt(x, z, yaw) { const p = player.position, ox = camera.position.x - p.x, oz = camera.position.z - p.z; p.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = G.held = false; st.target = st.pick = null; st.jump = st.dodge = null; st.spin = 0; st.gather = 0; }
 // CO-OP: both stand at the door, side by side
 function atDoor(out) { const s = coop.on ? (coop.host ? -.95 : .95) : 0, [x, , z] = door.spot(s, out); return [x, z]; }

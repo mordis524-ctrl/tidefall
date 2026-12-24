@@ -101,6 +101,19 @@ function hazards() {
     if (H.tide.phase === 'rise' || a?.kind === 'W' && a.t > .5) out.push({ key: 'tide', t: H.tide.phase === 'rise' ? K.W.rise - H.tide.t : K.W.windup - a.t + K.W.rise, goto: H.props.stones, in: (px, pz) => !dry(px, pz) });
     for (const s of H.bells) if (s.lit && s.burst - s.t < 1.15) circle(s, s.x, s.z, K.R.radiusM, s.burst - s.t);
     if (a?.kind === 'E' && a.stage === 'windup') { const col = H.props.columns.filter(c => !c.gone).map(c => { const d = hyp(c.x - x, c.z - z) || 1; return { x: c.x + (c.x - x) / d * 1.9, z: c.z + (c.z - z) / d * 1.9 }; }); line(a, x, z, a.ang, 0, K.E.lengthM, K.E.widthM / 2 + .35, K.E.windup - a.t); out.at(-1).goto = col.filter(c => hyp(c.x - pp.x, c.z - pp.z) < 3); }
+  } else if (b.type === 'lighthouseCrab') {
+    for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
+    if (a?.kind === 'Q' && !a.shut) circle(a, a.tx, a.tz, K.Q.radiusM, a.windup - a.t);
+    const r = H.barrel; if (r) { const ux = Math.sin(r.ang), uz = Math.cos(r.ang), al = (pp.x - r.x) * ux + (pp.z - r.z) * uz, t = r.t < r.warn ? r.warn - r.t + Math.max(0, al - 1.4) / K.E.speed : Math.max(0, (al - 1.4) / K.E.speed - (r.t - r.warn));
+      if (r.t < r.warn || al > (r.t - r.warn) * K.E.speed - 1.4) line(r, r.x, r.z, r.ang, 0, r.len, K.E.halfM + .3, t); }
+    // the light: walk on in front of it, roll through it at the last moment, or stand behind a shell
+    const l = H.beam; if (l) {
+      const on = l.t >= l.warn, w = l.kind === 'hunt' ? Math.max(.25, Math.abs(l.vel)) : K.R.speed[l.lvl - 1], way = l.kind === 'hunt' ? Math.sign(l.vel || Math.atan2(Math.sin(l.goal - l.ang), Math.cos(l.goal - l.ang))) || 1 : l.turn, wrap = q => Math.atan2(Math.sin(q), Math.cos(q));
+      const ahead = (px, pz, i) => wrap(Math.atan2(px - l.x, pz - l.z) - H.beamAt(i)) * way, half = (px, pz) => Math.atan2(K.W.near + .25 + K.W.widen * 5, Math.max(1.2, hyp(px - l.x, pz - l.z)));
+      const lit = (px, pz, soon) => { if (H.props.covers(l.x, l.z, px, pz)) return false; for (let i = 0; i < l.n; i++) { const q = ahead(px, pz, i), h = half(px, pz); if (q > -h && q < h + w * soon) return true; } return false; };
+      let t = 9; for (let i = 0; i < l.n; i++) { const q = ahead(pp.x, pp.z, i), h = half(pp.x, pp.z); if (q > -h) t = Math.min(t, Math.max(0, q - h) / w); } if (!on) t += l.warn - l.t;
+      const d = Math.max(2.4, hyp(pp.x - l.x, pp.z - l.z)), me = Math.atan2(pp.x - l.x, pp.z - l.z), go = [.35, .6, .9].map(q => ({ x: l.x + Math.sin(me + q * way) * d, z: l.z + Math.cos(me + q * way) * d })).filter(p => canStand(p.x, p.z));
+      if (t < 1.6) out.push({ key: l, t, goto: go, in: (px, pz) => lit(px, pz, .7) }); }
   } else {
     for (const s of H.blobs) circle(s, s.x, s.z, K.Q.radiusM, s.t);
     for (const s of H.puddles) circle(s, s.x, s.z, K.Q.puddleRadiusM, 0, true);

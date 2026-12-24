@@ -4,6 +4,7 @@
 //   glass  Vesperlock: stained glass in brass, one piece after another lights up; the O is his lock, and it opens like an eye
 //   bell   the Tollkeeper: cast bronze gone green with age; the bell in it is struck, the letters ring, and its crack lights up
 //   forged The Unfinished: the heat runs from the left and finishes one letter after the other. It doesn't get to the end
+//   beacon the Lighthouse Crab: whitewashed letters with a sea green band, chipped to the brick; the I is his lighthouse, and its lamp lights them
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
 // Letters: js/data/bossNameLetters.js. Colors: NAME_LOOK in js/data/bossEntrances.js.
 //   const name = createNameArt();  name.show('captain');  name.update(dt);  name.hide()
@@ -119,6 +120,30 @@ export function createNameArt() {
         const c = Math.min(1, t / .12) * (1 - .35 * sat((t - .4) / 1.4)) + (still ? 0 : .12 * Math.sin(t * 40) * shake); g.lineJoin = 'miter'; for (const [w, col, a] of [[10 * O.s, C.ink, 1], [6.5 * O.s, C.patina[1], c], [3.4 * O.s, C.crack, c]]) { g.globalAlpha = Math.max(0, a); g.strokeStyle = col; g.lineWidth = w * .55; g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke(); } g.globalAlpha = 1;
         // rings run out of the bell, behind the letters
         g.save(); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 4; i++) { const u = (t - .05 - i * .17) / 1.15; if (u <= 0 || u >= 1) continue; const e = ease(u); g.globalAlpha = (1 - u) ** 1.4 * .95; g.strokeStyle = i % 2 ? C.patina[0] : C.crack; g.lineWidth = 7 * (1 - u) + 2; g.beginPath(); g.ellipse(bx, by, r0 + 640 * e, (r0 + 640 * e) * .30, 0, 0, 7); g.stroke(); } g.restore(); g.globalAlpha = 1;
+      };
+    },
+    beacon(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); };
+      const wall = dim => layer(q => each(q, (p, l) => {
+        seed = 91 + Math.round(l.x); q.fillStyle = ramp(q, T(), B, C.wall); fat(q, p); q.fill(p); q.save(); q.clip(p);
+        if (l.big) {   // the band, courses of bricks, places where the plaster came off
+          q.fillStyle = ramp(q, -66, -34, C.teal); q.fillRect(-20, -66, 190, 32); q.fillStyle = C.edge; q.globalAlpha = .55; q.fillRect(-20, -67.5, 190, 2.4); q.globalAlpha = .28; q.strokeStyle = C.dark; q.lineWidth = 1.3; for (let y = -132; y < 6; y += 11) { q.beginPath(); q.moveTo(-10, y); q.lineTo(160, y); for (let x = (y / 11 % 2 ? 0 : 9); x < 150; x += 18) { q.moveTo(x, y); q.lineTo(x, y + 11); } q.stroke(); } q.globalAlpha = 1;
+          for (let i = 0; i < 4; i++) { const x = rnd() * 100, y = -rnd() * 100, r = 6 + rnd() * 11; q.fillStyle = C.brick; q.beginPath(); for (let j = 0; j < 9; j++) { const a = j * .7, d = r * (.6 + rnd() * .55); q[j ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d * 1.3, y + Math.sin(a) * d * .8); } q.closePath(); q.fill(); q.strokeStyle = C.edge; q.globalAlpha = .7; q.lineWidth = 1.4; q.stroke(); q.globalAlpha = 1; }
+          if (l === n.L.letters.filter(o => o.big)[1]) { q.fillStyle = ramp(q, -134, -106, ['#ff9a6a', '#d8492f', '#8a2436']); q.fillRect(0, -140, 70, 34); q.fillStyle = ramp(q, -88, -74, [C.teal[0], C.teal[2]]); q.fillRect(0, -88, 70, 14); }
+        }
+        q.restore(); bevel(q, p, C.edge, C.dark, 3); if (dim) { q.save(); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = .74; q.fillStyle = '#251c4e'; q.fillRect(-20, -150, 200, 180); q.restore(); }
+      })), day = wall(false), night = wall(true);
+      const I = n.L.letters.filter(l => l.big)[1], lx = I.x + 31 * I.s, ly = I.y - 97 * I.s, off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const o = off.getContext('2d');
+      const cone = (q, a, w, len) => { q.beginPath(); q.moveTo(lx, ly); q.lineTo(lx + Math.cos(a - w) * len, ly + Math.sin(a - w) * len); q.lineTo(lx + Math.cos(a + w) * len, ly + Math.sin(a + w) * len); q.closePath(); };
+      return t => {
+        const still = graphics.reduceFlash, on = t < .05 ? 0 : t < .12 ? .7 : t < .2 && !still ? .15 : 1; g.drawImage(night, 0, 0, W, H);
+        // the lamp turns once, and what the light has touched stays lit
+        const u = smooth((t - .22) / .85), front = lx - 260 + (W + 420 - lx) * u; o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); if (t > .2) { o.drawImage(day, 0, 0); o.setTransform(k, 0, 0, k, 0, 0); o.globalCompositeOperation = 'destination-in'; const r = o.createLinearGradient(front - 200, 0, front, 0); r.addColorStop(0, '#000'); r.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = r; o.fillRect(0, 0, W, H); o.globalCompositeOperation = 'source-over'; g.drawImage(off, 0, 0, W, H); }
+        // warm light on the letters where the beam is just now, and a rest of it that stays around the lamp
+        g.save(); g.globalCompositeOperation = 'source-atop'; const warm = g.createLinearGradient(front - 300, 0, front + 60, 0); warm.addColorStop(0, 'rgba(255,190,90,0)'); warm.addColorStop(.7, 'rgba(255,200,105,.62)'); warm.addColorStop(1, 'rgba(255,190,90,0)'); if (t > .2 && u < 1) { g.fillStyle = warm; g.fillRect(0, 0, W, H); } const rest = g.createRadialGradient(lx, ly, 8, lx, ly, 330); rest.addColorStop(0, 'rgba(255,205,110,.60)'); rest.addColorStop(1, 'rgba(255,170,80,0)'); g.globalAlpha = on; g.fillStyle = rest; g.fillRect(0, 0, W, H); g.restore();
+        // the lamp itself, and two beams behind the name that keep turning
+        g.save(); g.globalAlpha = on; const h = g.createRadialGradient(lx, ly, 1, lx, ly, 26 * I.s); h.addColorStop(0, C.heart); h.addColorStop(.3, C.lit); h.addColorStop(.62, C.hot + 'aa'); h.addColorStop(1, C.hot + '00'); g.fillStyle = h; g.beginPath(); g.arc(lx, ly, 26 * I.s, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-over';
+        const turn = still ? .1 : .16 * Math.sin((t - .3) * 1.1); for (const [a, w, len, al] of [[.10 + turn, .085, 1500, .50], [Math.PI - .12 + turn, .10, 700, .42]]) { const c = g.createRadialGradient(lx, ly, 10, lx, ly, len); c.addColorStop(0, C.lit); c.addColorStop(.25, C.lit + '99'); c.addColorStop(1, C.hot + '00'); g.globalAlpha = al * on * sat((t - .15) * 4); g.fillStyle = c; cone(g, a, w, len); g.fill(); g.globalAlpha *= .45; cone(g, a, w * 1.9, len); g.fill(); } g.restore(); g.globalAlpha = 1;
       };
     },
     iron(C) {
