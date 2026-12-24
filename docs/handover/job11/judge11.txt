@@ -12,10 +12,14 @@ shot h05
 until !tfScene.active
 ai off
 god
-run 20
+run 60
+at 0 -4 0 -12
+run 60
+shot h00
 at 0 4 0 -2
 run 60
 shot h06
+js (()=>{window.__seen=new Set(C.renderer.info.programs.map(p=>p.id));window.__new=()=>{const o=[];for(const p of C.renderer.info.programs)if(!__seen.has(p.id)){__seen.add(p.id);const u=[];tfWorld.scene.traverse(m=>{for(const x of [].concat(m.material||[])){const pr=C.renderer.properties.get(x).currentProgram;if(pr===p&&u.length<3)u.push(m.type+'/'+x.type+'/'+(m.geometry?.type||'')+'/'+(m.name||m.parent?.name||'')+' map'+!!x.map+' tr'+x.transparent+' b'+x.blending+' s'+x.side+' f'+(x.fragmentShader||x.map?.name||'').slice(-0,200)+' ud'+Object.keys(m.userData)+' par '+(m.parent?.parent?.name||'')+' col'+(x.color?.getHexString?.()||''));}});o.push([p.name,p.type,u]);}return o;};})()
 hud off
 cam 2.4 4.4 6.4 0 3.5 0
 shot h07
@@ -33,6 +37,7 @@ shot h10
 until tfBossTest.brain.hazards().drops.length===0
 run 3
 shot h11
+js ['h11',__new()]
 run 60
 at -1 4 1 -2.5
 run 10
@@ -43,7 +48,14 @@ run 4
 shot h12
 run 9
 shot h13
+js ['h13',__new()]
 run 60
+at 1.5 4 -1 -2.5
+run 40
+fire Q
+act 1.42
+shot h34
+run 120
 at 0 4 0 -2
 run 10
 fire W
@@ -57,6 +69,7 @@ shot h15
 act 1.42
 run 3
 shot h16
+js ['h16',__new()]
 run 90
 at 0 4 0 -2
 phase 2
@@ -67,12 +80,13 @@ hud on
 shot h17
 hud off
 fire E
-act 2.0
+act 1.9
 js (()=>{tfBossTest.player.position.x+=2.6;tfBossTest.player.position.z+=1.4;})()
 run 5
 shot h18
 run 22
 shot h19
+js ['h19',__new()]
 run 150
 at 0 4 0 -2
 fire kick
@@ -81,6 +95,7 @@ shot h20
 js tfBossTest.brain.test.kick()
 run 22
 shot h21
+js ['h21',__new()]
 run 130
 at 0 5 0 -2
 fire R
@@ -98,9 +113,10 @@ shot h25
 until tfBossTest.brain.boss.act===null
 run 24
 shot h26
-run 90
+js ['h26',__new()]
+run 200
 phase 3
-run 100
+run 150
 at 0 4 0 -2
 run 30
 shot h27
@@ -114,6 +130,7 @@ js (()=>{tfBossTest.player.position.x-=3.4;})()
 until tfBossTest.brain.boss.act===null||tfBossTest.brain.hazards().ice.length>0
 run 6
 shot h29
+js ['h29',__new()]
 calls 40
 run 90
 at 0 4 0 -2
@@ -123,7 +140,9 @@ until tfScene.scenes.time>1.1
 shot h30
 until tfScene.scenes.time>1.95
 shot h31
-until tfScene.scenes.time>4.3
+until tfScene.scenes.time>4.45
 shot h32
-until tfScene.scenes.time>5.95
+until tfScene.scenes.time>4.75
+shot h35
+until tfScene.scenes.time>6.2
 shot h33
