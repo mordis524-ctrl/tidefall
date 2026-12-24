@@ -17,7 +17,7 @@ import { tollWounds } from '../boss/tollWounds.js';
 import { TOLL_ROOM } from '../data/tollkeeper.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
-import { ZONE, circles, collide, edgeDist, floorY, groundY, raised, walkable } from '../world.js';
+import { ZONE, circles, collide, edgeDist, floorY, groundY, lifted, raised, walkable } from '../world.js';
 import { createShine } from '../status/shineThrough.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
@@ -73,7 +73,7 @@ export const BRAINS = { iceTroll: createIceGiant({
   }),
   tollkeeper: createTollkeeper({
     player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin, wounds:tollWounds({scene,groundY}),
-    looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
+    looks:bossLooks({scene,groundY,floorY,lifted,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
     props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
     hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
