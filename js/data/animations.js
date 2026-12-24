@@ -333,6 +333,23 @@ ANIMATIONS.push(
   })
 );
 
+// THE WORLD BOSSES OF BELLWAKE (js/fx/valeGiantFx.js + the shared warning). hit = seconds of warning before the blow, stand = how long it stays afterwards.
+// Which move plays which look, and its size: `look` in js/data/valeGiants.js. dust = [dark side, middle, lit side].
+// Brasscap: plum basalt, old brass, one glow (molten amber). turf = the grass that is torn up with it.
+const brass = { color: [.135, .060, .165], edge: [.46, .25, .37], shadow: [.030, .010, .055], foam: [1.45, .52, .07], metal: [.78, .33, .045], shine: [1.2, .84, .32], turf: [.115, .34, .115], dust: [[.27, .115, .10], [.62, .36, .22], [1.0, .74, .47]] };
+// Mistralune: lilac night, ivory light, one glow (moonlight). rock = the ground her stars dig up.
+const moon = { color: [.33, .17, .92], edge: [1.15, .92, .72], shadow: [.045, .018, .17], foam: [1.38, 1.24, .92], turf: [.13, .33, .16], rock: [[.035, .014, .10], [.17, .095, .33], [.52, .38, .76]], dust: [[.15, .075, .38], [.42, .27, .80], [.86, .72, 1.12]] };
+ANIMATIONS.push(
+  captain('brassTelegraph', 'Brasscap ground warning', 'bossTelegraph', { color: [.62, .22, .04], edge: [1.35, .92, .30], shadow: [.05, .012, .03], hot: [1.5, .13, .05], shape: 'circle', duration: 1.3, radius: 4.6, innerRadius: 3.4, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 12 }),
+  captain('moonTelegraph', 'Mistralune ground warning', 'bossTelegraph', { color: [.42, .16, .85], edge: [1.3, 1.12, .82], shadow: [.04, .012, .13], hot: [1.5, .10, .32], shape: 'circle', duration: 1.1, radius: 3.7, innerRadius: 3.2, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 14 }),
+  captain('brassSpikes', 'Spikes burst out of the floor', 'giantSpikes', { ...brass, duration: 3.2, hit: 1.3, radius: 4.6, stand: .85 }),
+  captain('brassMound', 'He digs toward you', 'giantMound', { ...brass, duration: 2.7, hit: 1.45, dive: .5, from: .6, to: 1.25, radius: 1.75, height: 1.35 }),
+  captain('brassBreakout', 'He bursts out of the ground', 'giantBreakout', { ...brass, duration: 3.4, hit: 1.45, radius: 3.5, height: 1.7, stand: 1.1 }),
+  captain('brassPlates', 'The floor lifts in a ring', 'giantPlates', { ...brass, duration: 3, hit: 1.35, inner: 3.4, radius: 9, height: 1.5, stand: .55 }),
+  captain('moonStar', 'A star falls', 'giantStar', { ...moon, duration: 3, hit: 1.1, lit: .32, radius: 3.7, size: 1.6, stand: 1.1, from: [-6.2, 10.6, -3.8] }),
+  captain('moonHalo', 'A ring of moonlight closes', 'giantHalo', { ...moon, edge: [.86, .66, 1.25], foam: [1.3, 1.22, 1.1], duration: 2.9, hit: 1.4, inner: 3.2, radius: 9, height: 8.5, stand: .6 }),
+);
+
 // VESPERLOCK (js/fx/vesperFx.js + the shared warnings). Mint light, stained glass, old brass; plum ink under the warnings.
 const dusk = { color: [.02, .50, .47], edge: [.62, 1.42, 1.22], shadow: [.05, .008, .11] };
 ANIMATIONS.push(

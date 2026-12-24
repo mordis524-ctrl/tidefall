@@ -8,6 +8,7 @@ import {square} from '../bellwake/story.js';
 import {named,retire} from '../bellwake/foes.js';
 import {memorial} from '../bellwake/memorial.js';
 import {cue,enter} from './sculptMotion.js';   // NEW LOOKS
+import {NEW} from '../data/newLooks.js';
 
 const havens=[landing,...posts,...DOORS.map(d=>d.at)];
 export function safe(x,z){
@@ -26,8 +27,16 @@ export const caught=(m,dx,dz)=>{const d=Math.hypot(dx,dz);return d<=m.r&&d>=(m.i
 
 // Painted warnings on the ground. Each one fills up over its wind-up, then lands once.
 function marks(env){
-  const live=[];
-  function add(move,x,z,land){
+  const live=[],big=NEW.giantBlows&&env.look;   // GIANTS: the shared boss warning, and what comes out of the ground or the sky
+  // t = seconds since the move began (a dive has started already) · more = settings for this one time
+  function grand(spec,move,x,z,land,more){
+    const at=new T.Vector3(x,0,z),mark={position:at,done:false},blow={position:at,done:false},w=move.wind;
+    env.look(spec.warn,{origin:at,actor:mark,overrides:{shape:move.inner?'ring':'circle',radius:move.r,innerRadius:move.inner||0,duration:w+.05}});
+    env.look(move.look,{origin:at,actor:blow,overrides:{radius:move.r,inner:move.inner||0,hit:w,duration:w+move.after,...move.size,...more}});
+    live.push({move,x,z,land,age:0,mark,blow,also:[]});return live.at(-1);
+  }
+  function add(move,x,z,land,spec,more){
+    if(big&&move.look)return grand(spec,move,x,z,land,more);
     const root=new T.Group();root.position.set(x,.15,z);env.scene.add(root);
     const film=(geo,color,opacity)=>{
       const m=new T.Mesh(geo.rotateX(-Math.PI/2),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false}));
@@ -38,20 +47,22 @@ function marks(env){
     if(move.inner)film(new T.RingGeometry(move.inner,move.inner+.14,48),p.edge,.95);
     live.push({move,x,z,root,fill,land,age:0});
   }
-  function drop(m){
+  function drop(m,called){
+    if(m.mark){m.mark.done=true;if(called)for(const b of [m.blow,...m.also])b.done=true;return;}   // a blow that never lands is gone, one that landed plays out
     m.root.removeFromParent();
     for(const c of m.root.children){c.geometry.dispose();c.material.dispose();}
   }
-  function clear(){while(live.length)drop(live.pop());}
+  function clear(){while(live.length)drop(live.pop(),true);}
   function update(dt){
     for(let i=live.length-1;i>=0;i--){
       const m=live[i];m.age+=dt;
-      m.fill.material.opacity=.2+.45*Math.min(1,m.age/m.move.wind);
+      if(m.fill)m.fill.material.opacity=.2+.45*Math.min(1,m.age/m.move.wind);else if(m.move.hum&&m.age>m.move.wind*.45)env.shake(m.move.hum);
+      if(m.mark&&!m.rung&&m.age>=m.move.wind-(m.move.sound[2]||0)){m.rung=true;env.sfx(m.move.sound[1]);}
       if(m.age<m.move.wind)continue;
       live.splice(i,1);drop(m);m.land(m);
     }
   }
-  return {add,update,clear,count:()=>live.length};
+  return {add,update,clear,big,count:()=>live.length};
 }
 
 // Three states. roam: walks its patrol. fight: until the hero really leaves. home: walks back and mends.
@@ -62,21 +73,29 @@ export function patrolBrain(env,e,spec,time){
   const hero=()=>env.player.position;
   function calm(){cue(e,null);e.roar=0;warn.clear();queue=[];busy=0;dive=null;e.lift=0;env.bar(null);}
   function leave(){state='home';seen=0;calm();env.toast(spec.name+' loses interest');}
+  let stars=0;
   function strike(move,x,z){
-    warn.add(move,x,z,m=>{
+    const more=move.count?{from:[[-6,10.4,-3.6],[6.4,10.4,-2.6],[-3.2,10.8,-4.4],[4.4,10.6,-4]][stars++%4]}:null;   // GIANTS: from another side each time
+    return warn.add(move,x,z,m=>{
       if(e.dead)return;
-      const h=hero();env.sfx('reveal1');env.shake(.3);e.swing=.38;
+      const h=hero();if(!m.mark)env.sfx('reveal1');env.shake(m.mark?move.shake:.3);e.swing=.38;
       if(move.dive){dive=null;e.lift=0;}
       if(caught(move,h.x-m.x,h.z-m.z)&&!env.st.jump&&!env.st.dodge)env.hurt(Math.round(e.def.dmg*move.hit));
-    });
+    },spec,more);
   }
   function start(move,pos){
     const h=hero();
-    env.sfx('telegraph');env.toast(move.name);
+    env.sfx('telegraph');env.toast(move.name);if(warn.big&&move.sound?.[0])env.sfx(move.sound[0]);
     cue(e,move.name,move.wind);
     const n=move.count||1;busy=move.wind+(n-1)*(move.gap||0)+.25;
     if(move.dive){
-      const [x,z]=firm(h.x,h.z,pos.x,pos.z);dive={x,z,t:0,wind:move.wind};strike(move,x,z);return;
+      const [x,z]=firm(h.x,h.z,pos.x,pos.z);dive={x,z,t:0,wind:move.wind,from:warn.big&&[pos.x,pos.z]};
+      const m=strike(move,x,z);
+      if(m?.mark){   // GIANTS: the hump of earth that runs from here to there
+        const w=move.wind,at=new T.Vector3(pos.x,0,pos.z),blow={position:at,done:false};m.also.push(blow);
+        env.look('brassMound',{origin:at,actor:blow,overrides:{path:[x-pos.x,z-pos.z],hit:w,dive:w*G.dig.dive,from:w*G.dig.from,to:w*G.dig.to,duration:w+1.1}});
+      }
+      return;
     }
     if(move.at==='self'){strike(move,pos.x,pos.z);return;}
     strike(move,h.x,h.z);
@@ -94,7 +113,10 @@ export function patrolBrain(env,e,spec,time){
       if(dive){   // down, across, and up under the mark
         const u=Math.min(1,(dive.t+=dt)/dive.wind);
         e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));
-        if(u>(e.def.sculpt?.under??.35)){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
+        if(dive.from&&u<G.dig.to){   // GIANTS: he is where the hump is (same pace as giantMound in js/fx/valeGiantFx.js)
+          const k=Math.max(0,(u-G.dig.from)/(G.dig.to-G.dig.from)),s=k*k*(3-2*k)*.6+k*.4;
+          pos.x=dive.from[0]+(dive.x-dive.from[0])*s;pos.z=dive.from[1]+(dive.z-dive.from[1])*s;
+        }else if(u>(e.def.sculpt?.under??.35)){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
         busy-=dt;return true;
       }
       if(busy>0){busy-=dt;return false;}
