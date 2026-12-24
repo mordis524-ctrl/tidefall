@@ -26,4 +26,4 @@ The live game asks for the password first.
 | The start island | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | The first place a player ever sees. Click Wendell's boat to sail to Bellwake Vale and back | 8 |
 
 ## Live already, worth a look
-Buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
+The new trees, stone paving and smooth edges in Bellwake Vale (Dec 24: does it still run smoothly on High?), buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
