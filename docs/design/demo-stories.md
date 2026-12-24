@@ -64,7 +64,7 @@ The Class Master's lines are in `js/data/lines/index.js` (they come from the sto
 
 ## Spots used
 Vale: Roz 10,70; her bench 11.4,70.4; the milestone 6.6,-4.6; Merry's table -23,36.6; Otis -21.1,36.2; the Fenns' house and porch -74,45; Harlan .6,45.6; his house 15.5,46.8; his gate 7.1,51.5.
-Applebell: Roz 11.4,.35; her bench 12.75,.7; Gert 14.3,1.05; Merry -6.2,-.2; Otis -8,.55 (not at -4.1,4.4: the long table of the supper stands there after the Captain).
+Applebell: Roz 11.4,.35; her bench 12.75,.7; Gert 14.3,1.05; Merry -5.3,-1.1; Otis -7.1,-.35 (not at -4.1,4.4: the long table of the supper stands there after the Captain).
 
 ## Thirteen ideas, ten thrown away
 Kept: A, B, C.
@@ -93,3 +93,10 @@ Kept: A, B, C.
 | Neither answer pays better | checked | checked | checked |
 | Something looks different from the game camera | yes | yes | yes |
 | Would I tell a friend | yes | yes, this one first | yes |
+
+## Good to know
+- Length is a guess from the word count (700, 930 and 610 words) and the walking: about 5, 7 and 5 minutes. Nobody has played them by hand yet.
+- Endings called `...Late` are the same endings for somebody who finishes after the Captain has fallen, so nobody says "last night" about something that hasn't happened yet.
+- In a scene that goes on after the big answer, the answer only has `pick`, and the step's own `next` moves the story. With `step` in the answer, the rules would finish the step after it, too.
+- A shop opens when its story is done: `opens`, `opensWhen`, `ask`, `back`, `shopHello` on the person.
+- Night falls while people talk at Harlan's window: `#demoNight` in css/demo.css, a veil over the picture. No light changes.
