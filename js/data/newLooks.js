@@ -36,7 +36,7 @@ export const NEW = {
   // places
   livingCamps: true,    // Bellwake: camps are already there, doing something, and notice you (js/bellwake/calm.js)
   valeGround: true,     // Bellwake (on by the owner's word, Dec 23, 10:47 am): painted meadow and paths, its own light, groves with clearings (js/kit/groundStrokes.js, colors in js/data/valeGround.js)
-  giantBlows: false,     // Bellwake's two world bosses: spikes, slabs and stars that really come out of the ground and the sky (js/fx/valeGiantFx.js; what plays when: js/data/valeGiants.js)
+  giantBlows: true,     // Bellwake's two world bosses: spikes, slabs and stars that really come out of the ground and the sky (js/fx/valeGiantFx.js; what plays when: js/data/valeGiants.js)
   strangeThings: false,  // Bellwake: rare events and their big shout (js/strange/, odds in js/data/strangeThings.js)
   petalWindow: true,     // on by the owner's word (Dec 23). Bellwake: trees keep their size and open a soft window in their petals (numbers in js/data/petalWindow.js)
   groveTree: true,      // Applebell Green: the painted leafy trees (colors in js/data/treeLooks.js). Scored 8.7; the owner looked and said yes (Dec 22)
