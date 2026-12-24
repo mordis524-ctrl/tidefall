@@ -7,6 +7,7 @@ import * as I from '/js/game/index.js';
 import { newHero } from '/js/save.js';
 import { learn } from '/js/skillTree.js';
 import { slotsFor, syncSkills, loadout } from '/js/skills.js';
+import { isOpen } from '/js/abilityUnlocks.js';
 import { PASSIVES, AWAKENINGS } from '/js/data/skillTree.js';
 import { makeWeapon } from '/js/stones/weaponDrops.js';
 import { CLASSES } from '/js/data/classes.js';
@@ -166,7 +167,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
     // abilities
     hold -= S.think;
     if (hold <= 0 && !st.spin && !st.jump) {
-      const use = (k, to) => { if (st.cd[k] > 0) return false; I.cast(k, to); hold = S.hold * (1 + Math.random()); return true; };
+      const use = (k, to) => { if (st.cd[k] > 0 || !isOpen(G.hero, k)) return false; I.cast(k, to); hold = S.hold * (1 + Math.random()); return true; };
       if (cls === 'warrior') {
         if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
         if (S.kite && !G.boss && D <= 3 && (near(4) >= 2 || foe.elite) && use('E', at)) return;

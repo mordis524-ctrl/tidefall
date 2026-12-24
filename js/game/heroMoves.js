@@ -9,7 +9,7 @@ import { moveDir } from '../controls/moveKeys.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, marks, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
-  toast, treeCombat, ultimateOf, visuals } from './index.js';
+  toast, treeCombat, ultimateOf, visuals, learning } from './index.js';
 
 function facePoint(){if(hasAim&&!isTouch){if(isWasd())refreshAim();return aim;}let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
@@ -38,6 +38,7 @@ let heroSafe=null;
 export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
 export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND: hands full, so this throws it or puts it down */if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
+  if(!learning.allows(k))return;   // UNLOCK: not remembered yet
   if(st.dead||st.cd[k]>0||st.jump||st.frozen>0||st.gather>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const U=ultimateOf(a);
   if(U&&beginUltimate(k,a,U,fp,ang))return;   // ULTIMATES: the wind-up first; js/game/ultimates.js calls landAbility after it
   landAbility(k,a,fp,ang);}
