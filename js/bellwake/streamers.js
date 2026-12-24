@@ -29,6 +29,12 @@ function crossing(){
       }
       // Little lit paper boats moored along the edge.
       for(let i=0;i<3;i++){
+        if(NEW.demo){   // DEMO: folded boats with a side, a bow and a sail, each on its own course
+          const a=x+u*(1.1+i*1.15),b=-u*(1+i*.9),q=.5+i*1.9,S=Math.sin(q),C=Math.cos(q);
+          for(const s of [-1,1])o('box',s<0?p.paper:'#f2cfa4',a+s*C*.13,.17,b-s*S*.13,.05,.24,.78,0,q,s*-.42);
+          for(const s of [-1,1])o('gem',p.paper,a+s*S*.43,.24,b+s*C*.43,.13,.17,.2,0,q);
+          o('gem',i%2?p.rose:p.light,a,.36,b,.05,.44,.3,0,q);o('bud','+'+p.glow,a-S*.24,.3,b-C*.24,.07);continue;
+        }
         const a=x+u*(1+i*.92),b=-u*(1+i*.65);
         o('gem',p.paper,a,.12,b,.71,.24,.35,0,.45);
         o('gem','+'+p.glow,a,.32,b,.21,.28,.21);

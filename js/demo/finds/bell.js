@@ -30,7 +30,8 @@ export function make(env,site){
   const water=new T.Mesh(new T.CircleGeometry(1.75,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#8ff0e4',transparent:true,opacity:.34,depthWrite:false}));water.position.y=.05;
   const fish=crowd(shape(({put})=>{put('ball',['#ff7a4a','#ffe08a'],0,0,0,.12,.17,.34);put('cone',['#ff9a5a','#ffd0a0'],0,0,-.42,.2,.26,.05,-Math.PI/2);put('gem','#ffd0a0',0,.18,-.02,.03,.1,.16);for(const k of [-1,1]){put('bead','#fffbe8',k*.1,.04,.19,.045);put('bead','#22143a',k*.125,.045,.205,.025);}}),14);
   const glow=halo('#ffe0a0',7,.55);glow.position.y=1.6;
-  root.add(frame,shore,water,bell,...rings,fish,glow);
+  const glint=mold(({put})=>{put('gem','+#ffe9a8',0,0,0,.04,.5,.04);put('gem','+#ffe9a8',0,0,0,.36,.04,.04);put('gem','+#ffffff',0,0,0,.09,.09,.09);},{glow:true}),spark=halo('#ffe0a0',1.5,.8);{const [u,v]=site.bank;glint.position.set(u+.72,.5,v+1.05);spark.position.copy(glint.position);}
+  root.add(glint,spark,frame,shore,water,bell,...rings,fish,glow);
   const o=new T.Object3D(),leaps=[];
   let hits=0,ang=0,vel=.25,rise=0,goal=0,at=0,step='sunk',chime=0,last=-9,now=0,ripple=[],nap=0,far=99,bounce=0;
   const ringOut=(s=1)=>{ripple.push({t:0,s});if(ripple.length>4)ripple.shift();};
@@ -61,6 +62,7 @@ export function make(env,site){
         if(at>1.9&&chime<2){chime=2;env.sound('bellBig');ringOut(2.6);jumpFish(8,1.2);}
         if(at>2.9){step='up';at=0;if(!found)won=true;}
       }
+      {const k=(t*.55)%1,s=k<.35?Math.sin(k/.35*3.14):0;glint.visible=spark.visible=step==='sunk'&&s>.02;glint.scale.setScalar(.35+1.1*s);glint.rotation.set(-.6,0,k*2);spark.scale.setScalar(1.5*s);}   // take the hint: a mallet, a bell
       bounce=Math.max(0,bounce-dt*2);
       bell.position.set(0,2.4-1.62+rise*2.18,-.2+.2*(1-rise));hang.rotation.z=ang*(.55+.45*rise);hang.rotation.x=(1-rise)*.32;clap.rotation.z=-ang*1.4;
       frame.rotation.z=.01*Math.sin(t*20)*Math.min(1,Math.abs(vel));

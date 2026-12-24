@@ -1,7 +1,7 @@
 // DEMO: an old mossy frog as big as a cart. It does everything you do: strike and its tongue shoots out, jump aside and it hops, stand still and
 // it closes its eyes. Then it wants to go first. Three right answers, and it yawns: somebody left something in there.
 import * as T from 'three';
-import {mold,shadeUnder,pool,smooth,ease} from './tools.js';
+import {mold,shadeUnder,pool,halo,smooth,ease} from './tools.js';
 
 const CUES=['tongue','hop','doze'];
 export function make(env,site){
@@ -26,10 +26,12 @@ export function make(env,site){
   const tongue=mold(({put,limb})=>{limb(['#c8416a','#ff9ab0'],[0,0,0],[0,0,1],.16,.12);put('ball',['#c8416a','#ff9ab0'],0,0,1,.22,.13,.18);});tongue.position.set(0,1.02,.95);
   body.add(trunk,mouth,head,tongue);
   // three lily buds in the grass before it: one opens for every right answer
-  const pads=mold(({put})=>{for(let i=-1;i<=1;i++){put('disc',['#1f6f63','#2f8a5b'],i*1.35,.03,2.35+Math.abs(i)*-.35,.52);put('disc',['#3aa06a','#8fce62'],i*1.35,.04,2.35+Math.abs(i)*-.35,.46);}});
-  const buds=[-1,0,1].map(i=>{const g=new T.Group(),shut=mold(({put})=>{put('cone',['#b8325c','#ffb4c6'],0,.2,0,.17,.4,.17);for(let k=0;k<4;k++)put('ball',['#2f8a5b','#a8dc62'],Math.sin(k*1.57)*.11,.1,Math.cos(k*1.57)*.11,.08,.12,.05,0,k*1.57);},{line:.014}),open=mold(({put})=>{for(let k=0;k<8;k++)put('ball',['#ff6f96','#fff0f4'],Math.sin(k*.785)*.25,.13,Math.cos(k*.785)*.25,.1,.05,.2,-.55,k*.785);for(let k=0;k<6;k++)put('ball',['#ff8fae','#ffffff'],Math.sin(k*1.047+.4)*.13,.2,Math.cos(k*1.047+.4)*.13,.075,.05,.14,-.9,k*1.047+.4);put('ball',['+#ffb03a','+#fff0a8'],0,.22,0,.1);},{line:.012});g.add(shut,open);g.position.set(i*1.35,.04,2.35+Math.abs(i)*-.35);return {g,shut,open,k:0};});
+  // one to its left, one to its right, and the last one right on top of its head
+  const SPOT=[[-2.45,.04,2.05],[2.45,.04,2.05],[0,.62,.5]],pads=mold(({put})=>{for(const [x,,z] of SPOT.slice(0,2)){put('rod',['#1f6f63','#2f8a5b'],x,.03,z,.72,.04,.72);put('rod',['#2f8a5b','#8fce62'],x,.05,z,.63,.04,.63);}});
+  const buds=SPOT.map(at=>{const g=new T.Group(),shut=mold(({put})=>{put('cone',['#b8325c','#ffb4c6'],0,.2,0,.17,.4,.17);for(let k=0;k<4;k++)put('ball',['#2f8a5b','#a8dc62'],Math.sin(k*1.57)*.11,.1,Math.cos(k*1.57)*.11,.08,.12,.05,0,k*1.57);},{line:.014}),open=mold(({put})=>{for(let k=0;k<8;k++)put('ball',['#ff6f96','#fff0f4'],Math.sin(k*.785)*.25,.13,Math.cos(k*.785)*.25,.1,.05,.2,-.55,k*.785);for(let k=0;k<6;k++)put('ball',['#ff8fae','#ffffff'],Math.sin(k*1.047+.4)*.13,.2,Math.cos(k*1.047+.4)*.13,.075,.05,.14,-.9,k*1.047+.4);put('ball',['+#ffb03a','+#fff0a8'],0,.22,0,.1);},{line:.012});g.add(shut,open);g.position.set(...at);return {g,shut,open,k:0};});
+  const next=halo('#ff9ab8',2.4,.9),ring=pool('#ff8fae',2.9,2.9,0,0,.9,.07);
   const shine=pool('#ffd08a',3.6,3,0,1.3,.5);
-  root.add(shadeUnder(6.2,5,0,-.1),body,pads,...buds.map(b=>b.g),shine);
+  head.add(buds[2].g);root.add(shadeUnder(6.2,5,0,-.1),body,pads,buds[0].g,buds[1].g,shine,next,ring);const spot=new T.Vector3();
   let step='nap',at=0,tong=0,hop=0,shut=1,open=0,right=0,seen=new Set(),cue=0,wait=0,no=0,dodged=false,doze=0,swell=0,won=false,wake=0,count=0,flash=0;
   const over=()=>[ax,2.35,az+.6];
   const act=k=>{if(k==='tongue'){tong=.42;env.sound('tongue');}else if(k==='hop'){hop=.62;env.sound('boing');}else{doze=1.25;env.sound('hum');}};
@@ -37,7 +39,7 @@ export function make(env,site){
     if(!root.visible||won)return;const p=env.player.position;if(!far&&Math.hypot(p.x-ax,p.z-az)>8.5)return;
     if(step==='copy'){wait=Math.max(wait,.35);later.push([.28,k]);if(k!=='doze'){seen.add(k);count++;}else seen.add(k);}
     else if(step==='lead'&&at>.35){
-      if(k===CUES[right]){const b=buds[right];right++;b.k=.001;flash=1;env.sound('right',right);env.bits.add(ax+b.g.position.x,.35,az+b.g.position.z,{n:12,colors:['#ffb4c6','#fff0f4','#ffe08a'],up:2.2,out:1.1,g:4,life:.9,size:.07,glow:1.4});at=0;wait=1.15;if(right===3){step='yawn';at=0;}}
+      if(k===CUES[right]){const b=buds[right];right++;b.k=.001;flash=1;env.sound('right',right);b.g.getWorldPosition(spot);env.bits.add(spot.x,spot.y+.3,spot.z,{n:12,colors:['#ffb4c6','#fff0f4','#ffe08a'],up:2.2,out:1.1,g:4,life:.9,size:.07,glow:1.4});at=0;wait=1.15;if(right===3){step='yawn';at=0;}}
       else if(k!=='doze'){no=.7;env.sound('wrong');wait=1.1;}
     }else if(step==='done'){later.push([.28,k]);}
   }
@@ -76,7 +78,8 @@ export function make(env,site){
       const reach=tong>0?Math.sin((1-tong/.42)*3.14):0;tongue.visible=reach>.02||open>.3;tongue.scale.set(1,1,.35+reach*2.6);tongue.rotation.x=.1-.16*reach;
       const talk=Math.max(open,reach*.3,swell*.12*Math.abs(Math.sin(t*14)));head.rotation.x=-1.0*talk+(doze>.1?.06:0);mouth.scale.y=1;
       shine.visible=open>.3||flash>0;
-      buds.forEach((b,i)=>{if(b.k>0)b.k=Math.min(1,b.k+dt*2.2);b.shut.visible=b.k<.35;b.open.visible=!b.shut.visible;const s=b.k<.35?1+.05*Math.sin(t*2+i)+(step==='lead'&&i===right?.18*Math.abs(Math.sin(t*4)):0):.75+.5*smooth(.35,1,b.k)-.12*smooth(.8,1,b.k);b.g.scale.setScalar(s*1.15);b.g.rotation.z=.06*Math.sin(t*1.3+i*2);});
+      buds.forEach((b,i)=>{if(b.k>0)b.k=Math.min(1,b.k+dt*2.2);b.shut.visible=b.k<.35;b.open.visible=!b.shut.visible;const s=b.k<.35?1+.05*Math.sin(t*2+i)+(step==='lead'&&i===right?.18*Math.abs(Math.sin(t*4)):0):.75+.5*smooth(.35,1,b.k)-.12*smooth(.8,1,b.k);b.g.scale.setScalar(s*1.6);b.g.rotation.z=.06*Math.sin(t*1.3+i*2);});
+      {const b=(step==='copy'||step==='lead')&&buds[right];next.visible=!!b;ring.visible=!!b&&right<2;if(b){b.g.getWorldPosition(spot);next.position.set(spot.x-ax,spot.y+.35,spot.z-az);next.scale.setScalar(2.1+.7*Math.sin(t*4));ring.position.set(spot.x-ax,.09,spot.z-az);}}
       return win;
     }};
 }
