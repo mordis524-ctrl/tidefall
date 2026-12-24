@@ -50,13 +50,15 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 
 **Side chats (10:25 pm):** the owner may open extra chats, one job each, briefs in docs/side/. Branches: A n6-toll, B job19-crab, C n9-bars, D n10-speed, E n11-unlock, F n12-giants, G n13-viewer. **Lead: before you start one of these jobs, look whether its branch has fresh pushes. If it has, it is taken.** They push only their own branch, the lead reviews and merges.
 
+**Overnight, a second lead (0:35 am):** the demo of the first land, docs/side/H.md, branch `demo`, switch `demo`. We review and merge its finished parts. It leaves css/, menus, hud and our bosses alone.
+
 **Decided by the owner tonight:**
 - "Slower" bosses means the ENTRANCE: he wants the "what the heck is that?" moment. Slow the scenes we have, build no longer ones now. The Captain's was far too quick, The Tollkeeper's is close. Each boss may differ. The name must come sooner and stay long enough to read.
 - The fight itself keeps its speed. Each boss's few huge attacks get a big, heavy wind-up and a clear warning. Less standing still and trading hits.
 - A document lists every boss entrance with a link. Keep it true whenever one is added: https://claude.ai/artifact/PbK3nC2HCmXenM8sWKo7fV
 - New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
 - Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
-- **After the list, only once he says so in this chat:** the Warrior's body should turn while he spins (the other chat passed that on, 9:02 pm). Until then nothing about the spin changes.
+- **When the list is done:** the Warrior's body turns while he spins (he said so in the other chat, 9:02 pm: wanted, but after the unfinished work). The look of the spin stays.
 - **New, 9:06 pm:** music has to start right away on the title and on direct links (it waited for a click and only then loaded the file), and no blue or empty screen at the first load. Both belong to job 1: one beautiful loading screen that covers everything and ends in "Click to begin" when the browser still blocks sound.
 - **Done, live (11:15 pm):** health bars of their own for the Captain (ship in a bottle), the Frost Troll (his hammer) and the Forge Tyrant (furnace doors). Side chat C, reviewed by the lead: 9, 8.5, 9.
 - **Every boss, mini-bosses too, gets a health bar of his own** (owner, 10:22 pm). Replaces "mini-bosses have the normal bar" further down. He calls Vesperlock one of the coolest bosses in the game (looks, scene, feel): that is the level for the others.
