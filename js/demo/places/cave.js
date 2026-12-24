@@ -150,7 +150,7 @@ export function createCave(kit,hills,fall){
       fog.color.set('#0c0a2a');fog.density=.0135;sun.color.set('#ffe9cf');sun.intensity=2.7;hemi.color.set('#cfd6ff');hemi.groundColor.set('#8a6a8a');hemi.intensity=1.5;scene.environmentIntensity=.45;   // only the living take this light: they stand out from the painted dark
       sky.visible=false;
     }else if(was){fog.color.copy(was.fog);fog.density=was.dense;sun.color.copy(was.sun);sun.intensity=was.si;hemi.color.copy(was.hs);hemi.groundColor.copy(was.hg);hemi.intensity=was.hi;scene.environmentIntensity=was.env;sky.visible=was.sky;was=null;}
-    if(on){away=scene.children.filter(o=>o.userData.flat&&o.visible);for(const o of away)o.visible=false;}else{for(const o of away)o.visible=true;away=[];}   // nobody sees the Vale from in here
+    if(on){const box=new T.Box3(),lamp=o=>o.isLight||o.children.some(lamp);away=scene.children.filter(o=>o.visible&&o!==root&&o!==player&&!o.userData.tfSky&&(o.userData.flat||o.isGroup&&o.children.length&&!lamp(o)&&!box.setFromObject(o).isEmpty()&&box.max.z<150));for(const o of away)o.visible=false;}else{for(const o of away)o.visible=true;away=[];}   // nobody sees the Vale from in here. Anything with a lamp stays: another number of lamps would rebuild every paint
     if(!on)clearFight();
     kit.trip.state.away=on?C.FALL.mouth:null;
   }

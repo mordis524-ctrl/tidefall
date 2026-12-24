@@ -84,7 +84,7 @@ export function createFall(kit,enter){
         // the sides are torn: strands leave the fall, close again, and let the rock through between them
         float s1=sign(vU.x-.5),tear=texture2D(streaks,vec2(vO.x*.23+s1*.31+vX*.02,vU.y*.38-t*.05)).r,rip=texture2D(streaks,vec2(vX*.42+vO.x*.17,vU.y*.22-t*.12)).r;
         float edge=1.-smoothstep(.30,.86,side+(tear-.45)*1.15+(a.g-.5)*.4);
-        edge*=1.-smoothstep(.50,.72,rip+.24*side)*smoothstep(.18,.6,vU.y)*.75;
+        edge*=1.-smoothstep(.50,.72,rip+.24*side)*smoothstep(.18,.6,vU.y)*.6;
         foam=max(foam,(1.-smoothstep(.0,.35,edge))*.55*smoothstep(.15,.5,edge+.4));
         float open=smoothstep(gap*1.55-.02,gap*1.55+.5,abs(vX)+(a.g-.5)*.5*step(.01,gap));
         float al=edge*mix(1.,open,step(.01,gap)*smoothstep(.12,.4,vU.y))*(vO.z*(.8+.4*body)+foam*.5);
@@ -126,7 +126,7 @@ export function createFall(kit,enter){
   const mist=Array.from({length:9},(_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:cloud,color:'#dff6ff',transparent:true,opacity:0,depthWrite:false,rotation:(roll(i,20)-.5)*.6}));m.renderOrder=3;root.add(m);return m;});
   // ---- a small rainbow in the spray, from one side of the pool to the other ----
   const bow=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const g=cv.getContext('2d'),f=g.createLinearGradient(0,0,0,64);[[0,'#000'],[.12,'#5a2bb0'],[.28,'#2f6fe0'],[.42,'#27c08a'],[.56,'#e8dd4a'],[.72,'#ff9440'],[.86,'#ff4b6a'],[1,'#000']].forEach(([t,c])=>f.addColorStop(t,c));g.fillStyle=f;g.fillRect(0,0,8,64);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;
-    const xyz=[],uv=[],rgb=[],idx=[],n=60;for(let i=0;i<=n;i++){const a=Math.PI*i/n,fade=Math.pow(Math.sin(a),.8);for(const r of [0,1]){const q=3+r*.75;xyz.push(-Math.cos(a)*q,Math.sin(a)*q*.82,0);uv.push(.5,r);rgb.push(fade,fade,fade);}if(i<n){const o=i*2;idx.push(o,o+1,o+2,o+1,o+3,o+2);}}
+    const xyz=[],uv=[],rgb=[],idx=[],n=60;for(let i=0;i<=n;i++){const a=Math.PI*i/n,fade=Math.pow(Math.sin(a),.8);for(const r of [0,1]){const q=3+r*.75;xyz.push(-Math.cos(a)*q,Math.sin(a)*q*1.3,0);uv.push(.5,r);rgb.push(fade,fade,fade);}if(i<n){const o=i*2;idx.push(o,o+1,o+2,o+1,o+3,o+2);}}
     const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(xyz,3));b.setAttribute('uv',new T.Float32BufferAttribute(uv,2));b.setAttribute('color',new T.Float32BufferAttribute(rgb,3));b.setIndex(idx);
     const m=new T.Mesh(b,new T.MeshBasicMaterial({map:t,vertexColors:true,transparent:true,opacity:.4,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,fog:false}));m.position.set(LX+.1,-.1,LZ+4);m.rotation.x=-.12;m.renderOrder=4;root.add(m);return m;})();
   // spray, and a few warm sparks that drift out from behind the water
