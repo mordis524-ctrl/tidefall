@@ -27,7 +27,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, weaponLooks, keepShaders, PARAMS } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import { boatHere } from '../data/boat.js';   // ISLAND
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
@@ -96,6 +96,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
     const alive=enemies.filter(e=>!e.dead).length;
     if(G.vale)G.vale.update(dt,G.t,G.boss,G.bossBeaten);else // OPENWORLD: camps instead of waves
     if(dungeon){if(!coop.guest)dungeon.update(dt);dungeon.looks.update(dt,G.t);}   // RUNS: rooms instead of the wave loop
+    else if(horde)horde.update(dt);   // HORDES: the test room instead of the endless waves
     else if(!LAB&&G.toSpawn===0&&alive===0&&!G.boss&&!G.bossBeaten){G.waveTimer-=dt;if(G.waveTimer<=0){if(G.wave===BOSS_WAVE&&!G.bossBeaten)spawnBoss();else startWave();G.waveTimer=3;}}
     updBossSys(dt);
     elites.update(dt,G.t);rares.update(dt,G.t);/* RARES: glow pulse, drop beams */souls.update(dt,G.t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
@@ -135,6 +136,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}
+  updateSharpness();updateCrowd(dt);   // SPEED: lighter bodies and the lamps that matter, after the camera
   const warm=warmFight();if(warm){G.warm=true;sendOne();}   // SPEED: one drawn frame of everything a fight needs
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=G.t; actorLight(lookFor(ZONE),G.running);

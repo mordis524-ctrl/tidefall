@@ -14,7 +14,7 @@ import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
 import { stillLoading, wholeZone } from '../graphics/warmZone.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, visuals, warmSplash } from './index.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -26,6 +26,7 @@ function wanted() {
   } else if (ZONE.openVale) Object.assign(n, NEW.livingCamps ? { sailor: 8, archer: 6, skeleton: 5, crab: 5, frostTitan: 2 } : { sailor: 5, archer: 4, skeleton: 3, crab: 3, frostTitan: 1 });   // its biggest camps (js/zones/bellwake.js)
   else for (const t of ZONE.id === 'emberDepths' ? ['lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute'] : ['sailor', 'archer', 'skeleton', ...(ZONE.id === 'iceCaverns' ? ['frostTitan', 'frostColossus'] : ['crab'])]) more(t, 3);
   if (bossScene.his) more('vesperlock', 1);   // VESPERLOCK
+  if (horde) { const c = horde.counts(); for (const t in c) more(t, Math.min(12, c[t] + 2)); }   // HORDES
   if (PARAMS.get('enemy')) more(PARAMS.get('enemy'), 3);
   if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); if (ZONE.lastBoss) more(ZONE.lastBoss, 1); }
   return n;

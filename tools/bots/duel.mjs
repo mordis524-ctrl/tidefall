@@ -1,4 +1,5 @@
 // BALANCE BOTS, one boss of the open world: node tools/bots/duel.mjs [--boss vesperlock] [--classes warrior,ranger,mage] [--skills careful,clumsy]
+//        --horde iceCaverns = the horde test room of that zone instead (?horde), one line per level: --lvls 10,40
 //        [--tries 3] [--lvl 35] [--weapon epic] [--pots 5]        Same bots and the same needs as tools/bots/run.mjs (BOT_MODULES, BOT_CHROME; THREE_DIR = another place of three@0.170).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
@@ -30,8 +31,11 @@ const clock = () => { const raf = requestAnimationFrame.bind(window), pn = perfo
   window.__v = { go() { now = pn(); on = true; }, clearTimers() { timers = []; }, step(dt) { now += dt * 1000; const due = timers.filter(t => t.at <= now); timers = timers.filter(t => t.at > now); for (const t of due) t.f(); const f = q; q = []; for (const x of f) x(now); } }; };
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'], executablePath: process.env.BOT_CHROME || undefined });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.on('pageerror', e => console.error('PAGE ERROR', e.message)); page.on('response', r => { if (r.status() >= 400) console.error(r.status(), r.url()); }); await page.addInitScript(clock);
-await page.goto(`${base}/index.html?bossTest=${arg('boss', 'vesperlock')}`); await page.waitForFunction(() => globalThis.tfBossTest && !document.getElementById('load'), null, { timeout: 60000 });
+const hz = arg('horde', '');
+await page.goto(`${base}/index.html?${hz ? 'play&horde&zone=' + hz : 'bossTest=' + arg('boss', 'vesperlock')}`); await page.waitForFunction(() => (globalThis.tfBossTest || globalThis.tfHorde) && !document.getElementById('load'), null, { timeout: 240000 });
 await page.evaluate(() => { __v.go(); return new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); }); await new Promise(r => setTimeout(r, 300));
-for (const cls of arg('classes', 'warrior,ranger,mage').split(',')) for (const skill of arg('skills', 'careful').split(',')) for (let k = 0; k < +arg('tries', 3); k++)
+if (hz) for (const lvl of arg('lvls', '10').split(',')) for (const cls of arg('classes', 'warrior,ranger,mage').split(',')) for (const skill of arg('skills', 'careful').split(',')) for (let k = 0; k < +arg('tries', 3); k++)
+  console.log(hz, JSON.stringify(await page.evaluate(async o => (await import('/tools/bots/bot.js')).hordeRun(o), { cls, skill, lvl: +lvl, weapon: arg('weapon', 'rare'), pots: +arg('pots', 3), seed: 100 + k })));
+else for (const cls of arg('classes', 'warrior,ranger,mage').split(',')) for (const skill of arg('skills', 'careful').split(',')) for (let k = 0; k < +arg('tries', 3); k++)
   console.log(JSON.stringify(await page.evaluate(async o => (await import('/tools/bots/bot.js')).duel(o), { cls, skill, lvl: +arg('lvl', 35), weapon: arg('weapon', 'epic'), pots: +arg('pots', 5), seed: 100 + k })));
 await browser.close(); server.close();

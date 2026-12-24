@@ -271,6 +271,16 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
 }
+// ---------- the horde test room (?horde, js/game/hordeTest.js; node tools/bots/duel.mjs --horde <zone>) ----------
+export async function hordeRun({ cls, skill, lvl = 10, weapon = 'rare', pots = 3, seed = 1, limit = 240 }) {
+  let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < seed * 13; i++) rng();
+  V.clearTimers(); G.quickHero = true; const h = makeHero(cls, lvl, weapon); h.pots = pots; I.applyHero(h); I.recalc(); I.restartRun(); I.settleGear?.(); st.hp = st.maxHp; st.pots = pots;
+  const bot = createBot(cls, skill), H = globalThis.tfHorde, by = {}, xp0 = st.xp; let t = 0, top = 0, sum = 0, n = 0, low = 1, next = st.next, was = st.lvl; const from = [];
+  globalThis.__hurt = (d, src) => { const k = src ? (src.elite ? 'elite ' : '') + src.type : 'other'; by[k] = +((by[k] || 0) + d / st.maxHp).toFixed(2); };
+  while (t < limit && !st.dead && !H.at.over) { bot(DT, { x: 0, z: 0 }); V.step(DT); t += DT; const a = H.at.alive; if (a) { sum += a; n++; } top = Math.max(top, a); low = Math.min(low, st.hp / st.maxHp); if (H.at.surge >= from.length) from.push(+t.toFixed(0)); }
+  return { cls, skill, lvl, won: H.at.over, surge: H.at.surge + 1, t: +t.toFixed(0), from, top, mean: +(sum / Math.max(1, n)).toFixed(1), low: +low.toFixed(2), pots: pots - st.pots, xp: +((st.lvl > was ? next - xp0 + st.xp : st.xp - xp0) / next).toFixed(2), by };
+}
 // ---------- a duel in the open world: one hero against the boss of ?bossTest=vesperlock (tools/bots/duel.mjs) ----------
 export async function duel({ cls, skill, lvl = 35, weapon = 'epic', pots = 5, seed = 1, limit = 420 }) {
   let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

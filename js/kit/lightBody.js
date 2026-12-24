@@ -2,6 +2,7 @@
 // skin, picture and bones are the ones of the full body, only the list of triangles is shorter, so nothing pops and nothing is stored
 // twice. Up close (the talk camera) he gets all of them back. The lists are made by tools/speed/lighter-bodies.mjs.
 //   const light=lightBody(body,key)      body = what spawnModel(key) gave as .body, dressed or not
+//                                         any = true: bodies without bones too (js/foeBodies.js)
 //   light(true|false)                    true = the lighter one, as soon as its list has arrived
 import * as THREE from 'three';
 const lists=new Map(),made=new WeakMap();
@@ -13,10 +14,10 @@ function lighter(full,part){   // one per model: every copy shares it
     g.setIndex(new THREE.BufferAttribute(part.index,1));made.set(full,g);}
   return made.get(full);
 }
-export function lightBody(body,key){
+export function lightBody(body,key,any){
   const pairs=[];let on=null;const set=()=>{for(const [m,full,less] of pairs)m.geometry=on?less:full;};
   fetchList(key).then(parts=>{if(!parts)return;let i=0;const met=new Map();
     // a body's own skins come in the same order as when the lists were made; their outlines share the geometry
-    body.traverse(m=>{if(!m.isSkinnedMesh)return;const full=m.geometry;if(!met.has(full)){const p=parts[i++];met.set(full,p&&p.corners===full.attributes.position.count&&p.index.length<(full.index?.count||p.corners)*.8?lighter(full,p):null);}if(met.get(full))pairs.push([m,full,met.get(full)]);});set();});
+    body.traverse(m=>{if(!(m.isSkinnedMesh||any&&m.isMesh))return;const full=m.geometry;if(!met.has(full)){const p=parts[i++];met.set(full,p&&p.corners===full.attributes.position.count&&p.index.length<(full.index?.count||p.corners)*.8?lighter(full,p):null);}if(met.get(full))pairs.push([m,full,met.get(full)]);});set();});
   return v=>{if(v===on)return;on=v;set();};
 }

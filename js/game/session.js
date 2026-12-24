@@ -17,7 +17,7 @@ import { loadout } from '../skills.js';
 import { resetStreak } from '../comboRules.js';
 import { MAX_LEVEL, convertXp } from '../scaling.js';
 import { skillIconUrl } from '../data/skillTree.js';
-import { bossChest, G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, elites, enemies, engine, 
+import { bossChest, G, IS_TOWN, P, PARAMS, START_ROOM, START_WAVE, arrows, clearAim, coins, companion, dungeon, horde, elites, enemies, engine, 
   gLoot, looks, marks, minions, player, pots, rares, removeGround, renderInv, resetBoss, settleGear, souls, st, stones, 
   toast, toggleInv, treeCombat, clearUltimate, clearStatuses, clearStatusLooks, updPots, learning } from './index.js';
 
@@ -50,7 +50,7 @@ export function clearRun(){clearStatuses();clearStatusLooks();/* STATUS: before 
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   G.vale?.reset(); // OPENWORLD: new expedition
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);G.moving=false;$('dead').style.display='none';}
-export function restartRun(){engine.clear();G.run={id:G.hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:G.quickHero,died:false};G.runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(G.demo?.room()??START_ROOM);/* DEMO: you stand up at the door of the room you fell in *//* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();G.running=true;G.paused=false;saveNow();}
+export function restartRun(){engine.clear();G.run={id:G.hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:G.quickHero,died:false};G.runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(G.demo?.room()??START_ROOM);horde?.start();/* HORDES *//* DEMO: you stand up at the door of the room you fell in *//* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();G.running=true;G.paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);
 $('winAgain').addEventListener('click',restartRun);
 
