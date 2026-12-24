@@ -67,21 +67,21 @@ const boots=()=>sculpt(put=>{for(const x of [-.13,.13]){put('rod','#6b3b26',[x,.
 const sock=()=>sculpt(put=>{put('ball','#e2574c',[0,0,0],[.12,.14,.09]);put('rod','#fff1d8',[0,.13,0],[.1,.08,.08]);put('ball','#e2574c',[.07,-.13,.02],[.1,.07,.07],[0,0,-.5]);},{ink:.01});
 
 // A house for one family: plank walls that glow like the village's, a steep roof with scallops. open: a wide window without glass, on the right
-const house=({w=4.6,d=3.2,color=p.violet,open=false})=>sculpture((o,line,lamp)=>{
+const house=({w=4.6,d=3.2,roof=['#3ca9a3','#256778'],edge='#e8c98c',open=false})=>sculpture((o,line,lamp)=>{
   const h=2.35,z=d/2;
   o('box',p.stone,0,.11,0,w+.5,.24,d+.4);o('box',p.chalk,0,.22,0,w+.3,.08,d+.2);
   if(!open)o('box','+'+p.paper,0,h/2+.2,0,w,h,d);
   else{                                                                 // left of the window, over it, under it, and the room behind it
     const a=w*.52-w/2;o('box','+'+p.paper,(a-w/2)/2,h/2+.2,0,a+w/2,h,d);o('box','+'+p.paper,(a+w/2)/2,h+.02,0,w/2-a,.36,d);o('box','+'+p.paper,(a+w/2)/2,.58,0,w/2-a,.76,d);o('box','+'+p.paper,w/2-.09,h/2+.2,0,.18,h,d);
-    o('box','#8a5a3c',(a+w/2)/2,1.4,-.25,w/2-a,1.3,d-.9);o('box',p.wood,(a+w/2)/2,1.0,z+.06,w/2-a+.2,.1,.42);o('puff','+'+p.glow,w/2-.6,1.55,z-.42,.13,.17,.13);
+    o('box','#c98a55',(a+w/2)/2,1.4,-.25,w/2-a,1.3,d-1.1);for(const y of [1.32,1.72])o('box','#8a5230',(a+w/2)/2-.35,y,z-.62,1.1,.06,.3);for(let i=0;i<5;i++)o('rod',['#f2a7b5','#7fb4d8','#fff1d8','#e8b84a','#7fbf5a'][i],a+.22+i*.21,(i%2?1.42:1.82),z-.6,.075,.16,.075);o('box',p.wood,(a+w/2)/2,1.0,z+.06,w/2-a+.2,.1,.42);o('rod',p.bark,w/2-.5,1.98,z-.35,.02,.3,.02);o('cap',p.roof,w/2-.5,1.86,z-.35,.2,.14,.2);o('puff','+'+p.glow,w/2-.5,1.72,z-.35,.13,.15,.13);
   }
   for(const x of [-w/2,w/2])for(const s of [-1,1])o('box',p.bark,x,h/2+.2,s*z,.2,h+.1,.2);o('box',p.bark,0,h+.22,z,w+.2,.18,.22);
   const door=open?-.95:-.9;o('box',p.bark,door,1.12,z+.05,1.16,1.95,.12);for(let i=-2;i<=2;i++)o('box',p.wood,door+.2*i,1.1,z+.12,.17,1.78,.08);o('bud','+'+p.sun,door+.38,1.05,z+.2,.07);
   if(!open){o('puff','+'+p.glow,1.1,1.5,z,.5,.5,.12);o('hoop',p.bark,1.1,1.5,z+.07,.5,.5,.5);line(p.bark,[1.1,1,z+.1],[1.1,2,z+.1],.04);line(p.bark,[.6,1.5,z+.1],[1.6,1.5,z+.1],.04);for(let i=0;i<7;i++)o('bud',i%2?p.rose:p.reed,.72+i*.13,.92,z+.16,.13);}
   // the roof: two sides of four rows, scallops at the lower edge of each
   const up=1.75,run=z+.55,ang=Math.atan2(up,run),len=Math.hypot(up,run);
-  for(const s of [-1,1]){for(let j=0;j<4;j++){const t=(j+.5)/4;o('box',j%2?p.gold:'+'+color,0,h+.2+up*t,s*run*(1-t),w+.7-j*.02,.12,len/4+.13,s*ang);
-      const n=9,ty=h+.2+up*(j/4)+.05,tz=s*(run*(1-j/4)+.02);for(let i=0;i<n;i++)o('puff',(i+j)%2?p.sun:p.chalk,(i+.5)/n*(w+.6)-(w+.6)/2,ty,tz,.2,.1,.13);}}
+  for(const s of [-1,1]){for(let j=0;j<4;j++){const t=(j+.5)/4;o('box',roof[j%2],0,h+.2+up*t,s*run*(1-t),w+.7-j*.02,.12,len/4+.13,s*ang);
+      const n=9,ty=h+.2+up*(j/4)+.05,tz=s*(run*(1-j/4)+.02);for(let i=0;i<n;i++)o('puff',(i+j)%2?roof[0]:edge,(i+.5)/n*(w+.6)-(w+.6)/2,ty,tz,.27,.09,.14);}}
   for(const x of [-w/2,w/2])for(let j=0;j<4;j++)o('box','+'+p.paper,x*.985,h+.2+up*(j+.4)/4,0,.14,up/4+.02,2*z*(1-(j+.4)/4));
   o('box',p.bark,0,h+.25+up,0,w+.8,.16,.2);o('rod',p.grain,w*.28,h+1.55,-.6,.26,1.5,.26);o('rod',p.cut,w*.28,h+2.3,-.6,.36,.22,.36);
   lamp(-w/2-.05,1.95,z+.35,.85);line(p.bark,[-w/2,2.3,z],[-w/2-.05,2.35,z+.38],.05);
@@ -125,11 +125,11 @@ export function createStoryProps(env,zone){
     const here={not:gone(G)},late={any:[q(G,'ned'),q(G,'table')]},[a,b]=[-.3,-1.15];put(createCardTable(),AT.merryTable,{yaw:.2,when:here,r:.75});
     for(const [f,when] of [[a,{not:{any:[late,gone(G)]}}],[b,late]])put(armchair(false),behind(AT.otis,f),{yaw:f,when});
     put(bag(),beside(AT.otis,a,.85,.35),{yaw:.3,when:here});
-    const [x,z]=AT.porch;put(house({w:4.4,d:2.9,color:p.rose}),[x,z-1.7],{r:0});for(const u of [-1.5,0,1.5])circles.push({x:x+u,z:z-1.8,r:1.35});
+    const [x,z]=AT.porch;put(house({w:4.4,d:2.9,roof:['#d9566c','#a8344e'],edge:'#ffd9b0'}),[x,z-1.7],{r:0});for(const u of [-1.5,0,1.5])circles.push({x:x+u,z:z-1.8,r:1.35});
     put(deck(),[x,z+.55]);const home={...pick('demo.grandpa','home'),...gone(G)},road={...pick('demo.grandpa','road'),...gone(G)};
     put(armchair(true),behind(AT.otisHome,.3),{yaw:.3,when:home});put(bag(),beside(AT.otisHome,.3,.95,.1),{yaw:-.3,when:home});put(bowls(),[x+.75,z+1.75],{when:road,r:.45});
     // Indoor Voice
-    const [u,w]=AT.cabin,say=pick('demo.june','say'),keep=pick('demo.june','keep');put(house({w:4.8,d:3.4,color:p.violet,open:true}),AT.cabin);for(const k of [-1.7,0,1.7])circles.push({x:u+k,z:w,r:1.55});
+    const [u,w]=AT.cabin,say=pick('demo.june','say'),keep=pick('demo.june','keep');put(house({w:4.8,d:3.4,open:true}),AT.cabin);for(const k of [-1.7,0,1.7])circles.push({x:u+k,z:w,r:1.55});
     put(boots(),[u-1.85,w+2.15],{yaw:.25,when:{any:[say,keep,q(Q,'after')]}});
     put(stand(),AT.pickleOut,{yaw:-.2,when:say,r:.3});put(cups(),[AT.harlanPorch[0]-.95,AT.harlanPorch[1]+.1],{when:say,r:.35});
     put(rug(6.6),[(AT.gate[0]+AT.door[0])/2+.1,38.9],{yaw:.1,when:keep});put(sock(),[u-.95,w+1.98],{y:1.4,when:keep});

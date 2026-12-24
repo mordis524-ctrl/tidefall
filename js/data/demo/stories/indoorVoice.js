@@ -18,7 +18,7 @@ export const PEOPLE=[
       {id:'demo.harlan.keep1',once:true,weight:2,when:keep,text:'I put a rug down, for the boots. It’s nice and quiet in there. The good kind. Like when somebody’s reading in the same room.'},
       {id:'demo.harlan.keep2',when:keep,text:'I scoot over every night. She watches me do it. I think she approves.'},
       {id:'demo.harlan.a',text:'Not so loud. She’s got ears like a cat. Don’t tell her I said cat.'}]},
-  {id:B,zone:V,name:'Pickle',job:'A magpie',at:AT.pickle,face:-.25,spots:[{when:say,at:AT.pickleOut,face:-.2}],body:'magpie',still:true,head:1.35,reach:2.6,color:'#33405f',voice:june,
+  {id:B,zone:V,name:'Pickle',job:'A magpie',at:AT.pickle,face:-.25,spots:[{when:say,at:AT.pickleOut,face:-.2}],body:'magpie',still:true,head:1.35,reach:2.9,color:'#33405f',voice:june,
     lines:[
       {id:'demo.pickle.sayAfter',once:true,weight:5,when:{...say,...won},voice:his,text:'Boots, Pickle!'},
       {id:'demo.pickle.a',text:'Boots, Harlan!'},{id:'demo.pickle.b',text:'Did you eat?'},{id:'demo.pickle.c',text:'Who left this open?'},{id:'demo.pickle.d',text:'That’s my GOOD spoon.'}]}
