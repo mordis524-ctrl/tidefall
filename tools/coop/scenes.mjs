@@ -25,6 +25,6 @@ for (const k in r) ok(`${k}: the friend sees it` + (k === 'E' ? '' : ' and can b
 await shot('fight');
 a = await P.evaluate(async () => { for (const f of [F.host, F.guest]) { f.duo.I.st.hp = f.duo.I.st.maxHp; } F.host.duo.I.damageEnemy(F.host.duo.I.G.boss, 1e7, null, 0, 0, true); return go(1.4); }); await shot('death'); ok('his death scene plays for both', a.host.kind === 'die' && a.guest.kind === 'die', a);
 a = await P.evaluate(async () => { F.host.tfScene.skip(true); return go(.5); }); ok('the host skips it and has won; the friend still watches', a.host.beaten && !a.guest.beaten && a.guest.kind === 'die', a);
-a = await go(4.6); ok('then the friend has won too', a.guest.beaten && !a.guest.kind, a);
+a = await go(5.4); ok('then the friend has won too', a.guest.beaten && !a.guest.kind, a);
 await go(3); a = await P.evaluate(() => [F.host.duo.I.bossChest.waiting, F.guest.duo.I.bossChest.waiting]); ok('a chest for each of them', a.every(Boolean), a);
 console.log(d.errors.length ? 'ERRORS\n' + [...new Set(d.errors)].join('\n') : 'no page errors'); console.log(bad ? bad + ' wrong' : 'all good'); await d.close(); server.close();

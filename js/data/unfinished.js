@@ -24,7 +24,7 @@ export const UNFIN_KIT = {
   name: 'The Unfinished',
   colors: { danger: [.62, .03, .10], edge: [1.35, .30, .38], safe: [.45, .95, 1.4] },
   phases: { at: [.66, .33], banners: ['', 'He has watched you long enough', 'Every piece is where it belongs'] },
-  speed: [1, 1.12, 1.25], cooldownScale: [1, .88, .76], pause: [.85, .62, .45], rest: [1.5, 1.2, 1.0],
+  speed: [1, 1.12, 1.25], cooldownScale: [.94, .82, .70], pause: [.7, .5, .36], rest: [1.5, 1.2, 1.0],
   firstUse: { Q: 2.5, W: 6, E: 8 },
   arena: { half: 14 },
   // the plain chain of three: right to left, back again, and down over his head. windup / again: seconds of warning
@@ -33,7 +33,7 @@ export const UNFIN_KIT = {
   // nobody shoots at him from the far side of the room: he comes running and brings the third blow down where you stand
   rush: { from: 5.6, windup: [1.25, 1.1, 1.0], cooldown: [5, 3.8, 3], damage: 74, stop: 3.4, far: 9 },
   // black iron: an arrow does only this much of its damage, until he is open (free hits). Everything else goes through
-  arrows: .5,
+  arrows: .45,
   // his three huge attacks (Q, W, R) are never followed by another blow: whoever got out of the way has a real opening (recover, stuckSeconds, tiredSeconds)
   strings: [
     { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], E: [['melee', 'melee3']], rush: [[], ['melee']] },
@@ -43,14 +43,14 @@ export const UNFIN_KIT = {
   // Q: wide swings that leave fire on the floor. He hauls the sword back and hangs there: walk out of its reach, or around behind him.
   // Phase 1: one huge haul. Later: there and back, clean. recover = how long he is open after it
   Q: { name: 'Rough Cut', cooldown: 7.5, range: 7, reachM: 3.4, windup: 2.0, windup2: 1.5, second: .70, damage: 86, damage2: 66, arcDeg: [225, 200, 210], rangeM: 6.6, recover: [2.2, 1.5, 1.4],
-    fire: { seconds: [3.6, 4.2, 5], from: 3.8, tick: .5, damage: 24 }, look: { warn: 'unfinTelegraph', sweep: 'unfinSweep', burn: 'unfinScorch' } },
+    fire: { seconds: [3.6, 4.2, 5], from: 3.8, tick: .5, damage: 20 }, look: { warn: 'unfinTelegraph', sweep: 'unfinSweep', burn: 'unfinScorch' } },
   // W: the sword goes into the floor, and fire runs out between the tiles. lines = how many ways, sets = one after another, the next between the last
-  W: { name: 'Quench', cooldown: 15, range: 12, windup: 1.9, lines: [5, 6, 6], sets: [1, 2, 3], gap: 1.0, lengthM: 15, speed: 13, width: .85, damage: 78, burnSeconds: 1.5, tick: .5, tickDamage: 16, stuckSeconds: 2.0, look: { path: 'unfinSeams', land: 'unfinCleave' } },
+  W: { name: 'Quench', cooldown: 15, range: 12, windup: 1.9, lines: [5, 6, 6], sets: [1, 2, 3], gap: 1.0, lengthM: 15, speed: 13, width: .85, damage: 76, burnSeconds: 1.5, tick: .5, tickDamage: 14, stuckSeconds: 2.0, look: { path: 'unfinSeams', land: 'unfinCleave' } },
   // E: he tears the rough plate off his shoulder and hurls it. It comes back to him. bulge = how far out the way back swings
   E: { name: 'Missing Piece', cooldown: 11, range: 13, minRange: 4, windup: 1.05, lengthM: 11.5, bulge: [0, 3.4, 5.2], widthM: 1.9, out: .72, hang: .22, back: .82, damage: 78, knockback: 1.6, stuckSeconds: 2.3, look: { warn: 'unfinPath', caught: 'unfinClang' } },
   // R: the furnace in his chest opens and fills the room with heat. Only the shadow of an anvil is cold. The clip `blow` has the same times.
   // choke = hit him from the front that often while the doors stand open, and he swallows his own fire
-  R: { name: 'The Last Blow', castAtPhase: [2, 3], cooldown: 36, open: 1.0, blast: 3.2, speed: 30, damage: 74, coverM: 1.45, burnSeconds: 2, tickDamage: 9, again: { fromPhase: 3, stride: .85, metres: 5.5, blast: 2.05 }, tiredSeconds: 2.8,
+  R: { name: 'The Last Blow', castAtPhase: [2, 3], cooldown: 36, open: 1.0, blast: 3.2, speed: 30, damage: 78, coverM: 1.45, burnSeconds: 2, tickDamage: 9, again: { fromPhase: 3, stride: .85, metres: 5.5, blast: 2.05 }, tiredSeconds: 2.8,
     choke: { hits: 5, frontDeg: 170, seconds: 3.6 }, look: { mood: 'arenaTint', wave: 'unfinBlast', cough: 'unfinCough' } },
   freeHits: { damageTaken: 1.5, look: 'unfinShine' },
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'choke', name: 'He chokes' }, { key: 'stuck', name: 'Plate in the anvil' }],
