@@ -6,7 +6,7 @@ export const SHORE_MODELS = {
   beachFire: { file: I + 'beach_fire.glb', clip: 'idle', hide: /tongue/i, fire: [0,.22,.05,1.95], blocks: [[0,0,1.55,1.55],[-1.456,0,.65,2.2],[1.456,0,.65,2.2]] },
   pavilion: { file: I + 'class_master_pavilion.glb', clip: 'idle', fade: [4.4,7.5], stand: [0,.34,.166], blocks: [[-2.108,-.409,.53,.53],[2.108,-.409,.53,.53],[-1.278,-1.747,.5,.5],[1.278,-1.747,.5,.5]] },
   forge: { file: I + 'island_forge.glb', clip: 'idle', fade: [4.4,8], fire: [-.05,.95,-.18,.95], stand: [.42,.1,1.374], blocks: [[0,-1.11,5.18,2.47],[-1.5,1.28,1.66,1.04],[2.01,1.145,1.05,1.03],[.866,.338,.87,.61]] },
-  stonecutter: { file: I + 'stonecutter_hut.glb', clip: 'idle', fade: [4.4,8.5], stand: [-.392,0,1.43], blocks: [[0,-.926,4.04,2.32],[-1.708,1.251,1.2,.86],[1.36,1.383,2.33,1.03],[-2.3,.095,.68,.9],[2.3,.095,.68,.9]] },
+  stonecutter: { file: I + 'stonecutter_hut.glb', clip: 'idle', fade: [4.4,8.5], stand: [-.392,0,1.43], blocks: [[0,-.926,4.04,2.32],[-1.708,1.251,1.2,.86],[1.36,1.383,2.33,1.03],[-2.3,.095,.68,.9],[2.3,.095,.68,.9],[.4,.55,.8,.8]/* a gap a leap could end in */] },
   dockBoard: { file: I + 'dock_board.glb', base: -.65, blocks: [] },          // open toward +x
   dockStraight: { file: S + 'dock_straight.glb', blocks: [] },
   dockEnd: { file: S + 'dock_end.glb', blocks: [] },

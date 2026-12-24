@@ -4,6 +4,7 @@ import { PLAN } from '../data/startIsland.js';
 import { stand, floorAt } from '../island/shape.js';
 import { chart } from '../island/chart.js';
 import { ready } from '../island/paint.js';
+import { BOAT, byBoat } from '../data/boat.js';
 
 const full = typeof location !== 'undefined' && new URLSearchParams(location.search).get('island') === 'all';
 const at = (model, x, z, yaw = 0, more = {}) => ({ type: 'shoreModel', model, x, z, yaw, ...more });
@@ -19,7 +20,8 @@ const props = [
 ];
 export const START_ISLAND = {
   id: 'startIsland', name: 'The Island', kind: 'town', size: 32, depth: 30, shape: 'island', chart,
-  playerStart: PLAN.wake, bossSpawn: [0, -2], enemySpawns: [],
+  playerStart: byBoat ? BOAT.startIsland.arrive : PLAN.wake,   // back by boat: on the dock
+  bossSpawn: [0, -2], enemySpawns: [],
   waterY: PLAN.water, stand, floorAt, relief: true, ready,   // js/world.js, js/game/input.js, js/game/start.js
   pieces: [{ type: 'islandLand', props, buildings: full }, { type: 'islandSky' }, ...props, { type: 'shoreDock' }, { type: 'islandLife' }],
 };

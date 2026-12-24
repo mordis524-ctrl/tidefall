@@ -29,6 +29,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
   gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, weaponLooks, keepShaders, PARAMS } from './index.js';
 
+import { boatHere } from '../data/boat.js';   // ISLAND
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
@@ -55,6 +56,7 @@ G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* 
   spawn(type,x,z,tier,elite,tune){G.wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);tune?.(e);/* LAND: its region's level */if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
   reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
 G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, once in a fight (js/favors/)
+if(boatHere(ZONE.id)&&!EDIT)G.boatTrip=(await import('../island/boatTrip.js')).createBoatTrip({zone:ZONE.id,scene,player,camera,G,st,moveTo,travel,sfx,coop,groundY:WORLD.groundY});   // ISLAND: Wendell and his boat, where he is
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
@@ -124,6 +126,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
+  G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
   updateHeroMark(G.running&&!G.paused?dt:0);   // HERO MARK: after the camera
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
@@ -158,7 +161,7 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
   (function lift(){
     const late=performance.now()-t0,share=G.hero?warmShare():0;if(!first)loadStep('warm',.35+.65*share);first=false;   // .35 = the first picture of the world is drawn, the longest single wait
     const wait=G.vale&&!G.vale.covered()&&late<(ZONE.land?30000:10000)/* LAND: a whole city to load */ // OPENWORLD: wait for the streamed landing
-      ||ZONE.ready&&!ZONE.ready()&&late<15000 // ISLAND: its models first
+      ||(ZONE.ready||G.boatTrip)&&!(ZONE.ready||G.boatTrip.ready)()&&late<15000 // ISLAND: its models first
       ||!(EDIT||(G.hero?heroModel.ready&&G.warm:!G.showcase&&titleShown())||late>(G.warm||!G.hero?30000:WAIT+1000));
     if(wait||++calm<2){requestAnimationFrame(lift);return;}   // one quiet picture more, so the last things are on the graphics card
     sound.then(v=>finish({sound:v,ask}));})();}

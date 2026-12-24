@@ -117,6 +117,7 @@ function standard(cloth,trim){
   });
 }
 const ward=standard(p.rose,p.paper),won=standard(p.roof,p.sun);
+import {boatHere} from '../data/boat.js'; // ISLAND: Wendell's boat lies there instead, for whoever came with it
 const wake=sculpture(o=>{
   for(let i=0;i<14;i++){
     const a=i*Math.PI/7;
@@ -130,7 +131,7 @@ export function landmarks({scene,player}){
     list.push({x,z,m,animate});return m;
   }
   add(mill(),94,37,(m,t)=>{m.children[0].rotation.z=t*.34;});
-  add(vessel,-8.21,104,(m,t)=>{m.position.y=.4+Math.sin(t*1.5)*.23;m.rotation.z=Math.sin(t)*.06;},.74);
+  if(!boatHere('bellwake'))add(vessel,-8.21,104,(m,t)=>{m.position.y=.4+Math.sin(t*1.5)*.23;m.rotation.z=Math.sin(t)*.06;},.74);
   add(portal,...mouth);add(portal,...exit,null,Math.PI);
   for(let i=0;i<10;i++)add(float,79+R()*17,-59+R()*13,(m,t)=>{
     m.position.y=3+Math.sin(t+i)*.72;m.rotation.y=t*.38;

@@ -11,23 +11,27 @@ import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from '
 import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
 import { open as landOpen } from './land/gate.js';   // LAND:
+import { boatHere, boatInLink } from './data/boat.js';   // ISLAND
 import { carryScheme } from './controls/scheme.js';   // WASD:
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
 export const TOWN_ID='applebellGreen';
 export const DESTINATIONS=[
   {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'bell'},
-  VALE_ROUTE,...DOORS // OPENWORLD: lamps replace the old Captain gate
+  VALE_ROUTE,...DOORS, // OPENWORLD: lamps replace the old Captain gate
+  {id:'startIsland',name:'The Island',line:'Home.',icon:'wheel',boat:true} // ISLAND: only Wendell's boat goes there, no portal shows it
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
 export const zoneForHero=h=>landOpen?'redmoon'/* LAND: only the test link leads there for now */:destinationOf(h?.zone)?.id||TOWN_ID;
 export function isUnlocked(id,h){
+  if(destinationOf(id)?.boat)return boatHere(h?.zone)||h?.zone===id;   // ISLAND
   return id===TOWN_ID||id===VALE_ROUTE.id||reachable(h,id); // OPENWORLD: hero-specific
 }
 export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
   if(heroId)p.set('travel',heroId);else p.set('play','');
   {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
+  if(boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }
@@ -88,7 +92,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function render(portal,h){
     cards.replaceChildren();
     for(const dest of DESTINATIONS){
-      if(!isUnlocked(dest.id,h)||dest.id===zone.id)continue; // OPENWORLD: list only discovered routes
+      if(dest.boat/* ISLAND */||!isUnlocked(dest.id,h)||dest.id===zone.id)continue; // OPENWORLD: list only discovered routes
       const reason=status(dest,portal),button=document.createElement('button');
       button.type='button';button.className='travelCard '+dest.id;
       button.disabled=!!reason;
@@ -110,11 +114,11 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     return want!==DEFAULT_TIER&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
   }
   function go(id){
-    if(leaving||!hero()||id===zone.id||!isUnlocked(id,hero()))return false;
+    if(leaving||!hero()||id===zone.id||!(destinationOf(id)?.boat?boatHere(zone.id):isUnlocked(id,hero())))return false;
     // Save before starting the animation; a failed write leaves the player here.
     if(!quickHero()&&!saveTo(id)){toast('Could not save your hero. Travel cancelled.');return false;}
     leaving=true;stop();pause();panel.classList.remove('on');open=false;
-    {const t=id===TOWN_ID?DEFAULT_TIER:tierFor(hero(),id);leave(destinationOf(id).name+(t!==DEFAULT_TIER?', '+TIERS[t].name:''));}   // SCALING · LOADING SCREEN: comes back here and stays until the new place is ready
+    {const t=id===TOWN_ID||destinationOf(id).boat?DEFAULT_TIER:tierFor(hero(),id);leave(destinationOf(id).name+(t!==DEFAULT_TIER?', '+TIERS[t].name:''));}   // SCALING · LOADING SCREEN: comes back here and stays until the new place is ready
     sfx('pickup');dispatchEvent(new Event('tf-leave'));
     const url=travelURL(id,quickHero()?null:hero().id);
     setTimeout(()=>location.assign(url),650);
