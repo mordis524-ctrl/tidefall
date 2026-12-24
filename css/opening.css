@@ -9,7 +9,7 @@ body.opening.opFight #abil>.ab:not(#aS,#aQ){opacity:.25}
 body.opening .abLock b{display:none}
 body.opening .ab.opGlow{z-index:3}body.opening .ab.opGlow>img{animation:opCall .6s ease-in-out infinite alternate}
 @keyframes opCall{from{box-shadow:0 0 0 3px #ffd98a,0 0 8px 2px #ffd98a}to{box-shadow:0 0 0 5px #fff,0 0 26px 11px #ffd98a}}
-body.opFight .opHint{bottom:auto;top:calc(236*var(--u))}
+body.opFight .opHint{bottom:auto;top:calc(140*var(--u) + 1.1*max(14px,27*var(--u)) + 1.16*max(20px,44*var(--u)))}
 .opDark{position:absolute;inset:0;background:#020812;overflow:hidden;opacity:1;transition:opacity 1.6s}
 .opDark.off{opacity:0}
 .opDark::before,.opDark::after{content:'';position:absolute;inset:-30%;background:radial-gradient(42% 30% at 50% 8%,#2f8fb455,#0000 70%),radial-gradient(18% 60% at 38% 20%,#58c8d822,#0000 70%),radial-gradient(14% 70% at 62% 16%,#58c8d81c,#0000 70%);animation:opSway 11s ease-in-out infinite alternate}
@@ -21,7 +21,7 @@ body.opFight .opHint{bottom:auto;top:calc(236*var(--u))}
 .opLid.up{top:-2%;border-radius:0 0 50% 50%/0 0 34% 34%}.opLid.low{bottom:-2%;border-radius:50% 50% 0 0/34% 34% 0 0}
 .opLid.up.open{transform:translateY(-112%)}.opLid.low.open{transform:translateY(112%)}
 .opLid.up.half{transform:translateY(-34%)}.opLid.low.half{transform:translateY(34%)}
-.opSay{position:absolute;left:50%;top:calc(120*var(--u));transform:translate(-50%,calc(-14*var(--u)));opacity:0;transition:opacity .25s,transform .25s;text-align:center;width:min(92vw,calc(1180*var(--u)))}
+.opSay{position:absolute;left:50%;top:calc(120*var(--u));transform:translate(-50%,calc(-14*var(--u)));opacity:0;transition:opacity .25s,transform .25s;text-align:center;width:min(92vw,max(560px,calc(1180*var(--u))))}
 .opSay.on{opacity:1;transform:translate(-50%,0)}
 .opSay b{display:block;font:700 max(14px,calc(27*var(--u)))/1.1 Fraunces,Georgia,serif;color:#9ff0df}
 .opSay span{display:block;font:700 max(20px,calc(44*var(--u)))/1.16 Fraunces,Georgia,serif;text-wrap:balance}

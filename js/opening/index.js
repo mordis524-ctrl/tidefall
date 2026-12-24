@@ -141,7 +141,7 @@ export function createOpening(g) {
   }
   async function slam(n) {
     call(n ? WORDS.fight.again : WORDS.fight.claw); S.hint(HINTS.dodge(keyLabel('S'))); crab.play('idle'); crab.claw(1, 5); sfx('clawLift'); const at = V(0, 0, 0), R = 1.75; let t = 0, rolled = false; const LONG = n ? 3.4 : 5.5;
-    tick = dt => { t += dt; crab.face(player.position, 1 - Math.exp(-dt * 6)); if (!rolled) { const p = player.position; if (st.dodge) { rolled = true; at.set(p.x, 0, p.z); } else at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
+    tick = dt => { t += dt; if (!rolled) crab.face(player.position, 1 - Math.exp(-dt * 6)); if (!rolled) { const p = player.position; if (st.dodge) { rolled = true; at.set(p.x, 0, p.z); } else at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
     await until(() => rolled || t >= LONG); tick = dt => { crab.mark(at.x, at.z, R, 1); }; await wait(rolled ? .30 : .12); crab.claw(-1, 26); await wait(.14); tick = null; crab.mark(0, 0, 0, null); S.hint('');
     sfx('crabThud'); sfx('slam'); G.shake = .5; poof(at.x, at.z, 2.2); ringFx(at.x, at.z, .4, 3.4, new T.Color(2.2, 1.7, 1.1), .5); const p = player.position, d = Math.hypot(p.x - at.x, p.z - at.z);
     if (rolled) { await wait(.35); return true; }
