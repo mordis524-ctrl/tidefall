@@ -31,7 +31,7 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
     sh.vertexShader = 'varying vec3 hmN,hmV;\n' + sh.vertexShader.replace('#include <project_vertex>', nearer(NEARER + .03) + '\nhmN=normalize(normalMatrix*objectNormal);hmV=normalize(-mvPosition.xyz);');
     // MeshBasicMaterial has the normal only when it needs it: ask for it
     sh.vertexShader = sh.vertexShader.replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)/, '#if 1');
-    sh.fragmentShader = 'varying vec3 hmN,hmV;uniform vec3 hmVeil;uniform float hmCover;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float hmE=pow(1.-abs(dot(normalize(hmN),normalize(hmV))),1.8);outgoingLight=hmVeil;diffuseColor.a=hmCover*(.10+.62*hmE);\n#include <opaque_fragment>').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);'); };
+    sh.fragmentShader = 'varying vec3 hmN,hmV;uniform vec3 hmVeil;uniform float hmCover;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float hmE=pow(1.-abs(dot(normalize(hmN),normalize(hmV))),2.6);outgoingLight=hmVeil;diffuseColor.a=hmCover*(.03+.50*hmE);\n#include <opaque_fragment>').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);'); };
   veil.customProgramCacheKey = () => 'heroMarkVeil';
   // 2. the two lines: only where his body is not, whatever stands there
   const line = (color, wide, a, marks) => {
@@ -54,17 +54,17 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
       void main(){
         float R=${R.toFixed(2)}*(.80+.20*k),r=length(p),a=atan(p.x,p.y);vec2 way=p/max(r,.001);
         float brush=n(way*2.3+vec2(t*.10,3.))*.6+n(way*7.)*.4;                      // a line drawn with a wet brush: here thicker, there thinner
-        float w=.034+.040*brush,d=abs(r-R-(brush-.5)*.035);
-        float core=1.-smoothstep(w*.55,w,d),glow=1.-smoothstep(0.,.24,d),edge=1.-smoothstep(w+.02,w+.085,d);
+        float w=.050+.045*brush,d=abs(r-R-(brush-.5)*.035);
+        float core=1.-smoothstep(w*.55,w,d),glow=1.-smoothstep(0.,.30,d),edge=1.-smoothstep(w+.02,w+.085,d);
         // eight petals of light round it, turning slowly
         float s=a*8./6.28318+t*.16,c=fract(s)-.5,big=mod(floor(s),2.),far=R+.27+.07*big,len=.115+.075*big;
         float pet=1.-smoothstep(.55,1.,length(vec2(c*6.28318/8.*r/(.055+.035*big)*(1.+1.1*(r-far)/len),(r-far)/len)));
         float petInk=1.-smoothstep(.9,1.5,length(vec2(c*6.28318/8.*r/(.055+.035*big),(r-far)/len)));
-        float light=(1.-smoothstep(.0,R*1.25,r))*.40+(1.-smoothstep(R*.2,R*1.7,r))*.16;
+        float light=(1.-smoothstep(.0,R*1.25,r))*.34+(1.-smoothstep(R*.2,R*1.7,r))*.20;
         vec3 col=pool;float al=light;
         float dk=max(edge*.72,petInk*.5);col=mix(col,ink,dk/max(.001,dk+al*(1.-dk)));al=dk+al*(1.-dk);
-        col=mix(col,ring,glow*.55*(1.-dk));al=max(al,glow*.42);
-        float li=max(core,pet*.92);col=mix(col,mix(ring,hot,core*.75+pet*.3)*1.12,li);al=max(al,li);
+        col=mix(col,ring,glow*.8*(1.-dk));al=max(al,glow*.55);
+        float li=max(core,pet*.92);col=mix(col,mix(ring,hot,smoothstep(.55,1.,core)*.7+pet*.25)*1.15,li);al=max(al,li);
         gl_FragColor=vec4(col,al*amount*min(1.,k*1.5));
         #include <colorspace_fragment>
       }` });
@@ -89,8 +89,8 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
   function dress(b) {
     const all = [], ink = []; b.traverse(o => { if (o.userData.heroMark) return; if (solid(o)) all.push(o); else if (o.isMesh && o.userData.ol && !o.userData.shine && o.visible) ink.push(o); });
     const now = all.map(o => o.uuid).join() + '|' + ink.length; if (b === body && now === key && extra.every(o => o.parent)) return;
-    drop(); body = b; key = now;
-    for (const o of all) { twin(o, open, order + 2, 'cover'); twin(o, veil, order + 5, 'cover'); if (o.isSkinnedMesh) { twin(o, bright, order + 6, 'line'); twin(o, dark, order + 7, 'line'); } }
+    drop(); body = b; key = now; let held = null, most = 200; for (const o of all) { const n = o.geometry.index?.count || o.geometry.attributes.position.count; if (!o.isSkinnedMesh && n > most) { most = n; held = o; } }   // the weapon: its biggest piece gets the line too
+    for (const o of all) { twin(o, open, order + 2, 'cover'); twin(o, veil, order + 5, 'cover'); if (o.isSkinnedMesh || o === held) { twin(o, bright, order + 6, 'line'); twin(o, dark, order + 7, 'line'); } }
     for (const o of [...all, ...ink]) { o.userData.hmWas = o.renderOrder; o.renderOrder = order + (all.includes(o) ? 3 : 4); o.onBeforeRender = before; o.onAfterRender = after; own.push(o); }
   }
   return {
