@@ -8,7 +8,8 @@
 import * as THREE from 'three';
 
 const LOOK_T = { value: 0 };   // shared clock for every look shader
-const tick = () => { LOOK_T.value = performance.now() / 1000; };
+const held = { at: null };   // SCENE VIEWER: a time of its own while a boss scene is stopped or played again (null = the real clock)
+const tick = () => { LOOK_T.value = held.at ?? performance.now() / 1000; };
 
 const lin = c => new THREE.Color(c);   // THREE.Color stores linear values
 
@@ -102,4 +103,4 @@ function addSparkles(body, key, def) {
 // meshes with a glow pulse need the clock even when no sparkles are on screen
 function keepTime(root) { root.traverse(o => { if (o.isMesh && !o.userData.ol) o.onBeforeRender = tick; }); }
 
-export { applyLook, addSparkles, keepTime, LOOK_T };
+export { applyLook, addSparkles, keepTime, LOOK_T, held };

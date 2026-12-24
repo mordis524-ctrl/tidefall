@@ -34,9 +34,10 @@ else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAM
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}
   if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];if(!bossScene.stand())player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
     globalThis.tfBossTest={brain,st,player};   // for automated checks
-    if(brain)openBossTestPanel({name:BOSS_KITS[type].name,kit:BOSS_KITS[type],test:()=>brain.test,god:on=>{G.godMode=on;},
+    if(brain){openBossTestPanel({name:BOSS_KITS[type].name,kit:BOSS_KITS[type],test:()=>brain.test,god:on=>{G.godMode=on;},
       scene:bossScene.on?what=>bossScene.show(what):null,   // BOSS SCENES
       respawn:()=>{resetBoss();if(!bossScene.stand())player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;spawnBoss();}});
+      if(bossScene.on&&PARAMS.get('viewer')!=='0'&&(PARAMS.has('viewer')||!navigator.webdriver))import('../boss/viewer.js').then(m=>m.openViewer(G,BOSS_KITS[type].name)).catch(err=>console.error(err));}   // SCENE VIEWER: play, stop and slide through his scenes. Off for the automatic checks, which play on their own
     else toast('No boss test panel for '+type+' yet (only the Ice Giant has one)');}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
 else {const arriving=arrivingHero(PARAMS,ZONE.id)||(wantsTester?tester({listHeroes,newHero,saveHero}):null)/* LAND: ?zone=redmoon&tester */;if(arriving){playSaved(arriving);}else{dropTitle();toTitle();}}

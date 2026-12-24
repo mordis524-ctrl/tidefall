@@ -161,3 +161,4 @@ function bell(g, x, y, r, a, C) {
   g.save(); g.translate(x, y); g.rotate(a); g.lineJoin = 'round'; blob(g, Math.sin(a) * r * .5, r * 1.72, r * .27, r * .27, C.bell[2], C.ink, 1.8);
   g.beginPath(); g.moveTo(-r * .95, r * 1.5); g.quadraticCurveTo(-r * .55, r * 1.05, -r * .55, r * .55); g.quadraticCurveTo(-r * .5, 0, 0, 0); g.quadraticCurveTo(r * .5, 0, r * .55, r * .55); g.quadraticCurveTo(r * .55, r * 1.05, r * .95, r * 1.5); g.closePath(); g.fillStyle = stop(g, -r, 0, r, r * 1.3, C.bell); g.strokeStyle = C.ink; g.lineWidth = 2.2; g.fill(); g.stroke(); line(g, '#fffbe0', 1.5, [-r * .25, r * .4], [-r * .3, r * .95]); g.restore();
 }
+export { kept, rim, inside, blob, line, stop, rnd };   // the same drawing helpers for js/data/bossBarsMini.js
