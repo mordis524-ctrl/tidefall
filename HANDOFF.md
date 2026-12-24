@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-24 (1:30 pm) - Claude (Opus 5.6): souls of frozen glass, a trial on branch claude/soul-glass, NOT live
+- The owner's idea (1:04 pm): the soul flames as glass or a frozen flame with the mark etched into it, and black next to silver. `look: 'ice'` in js/data/soulFlames.js, or `&glass` on a link (`&marks=black`). `look` is still 'crystal' until he picks.
+- If he picks the glass: set `look` and `metal`, run `GLASS=1 node tools/soul-pictures.mjs` so the pages match, then make the other seven.
+- Fixed on the way, also not live: the Captain's old picture had the small flame standing inside it (flame_boss.webp is new).
+
 ## 2026-12-24 (noon) - Claude (Opus 5.6): souls as crystal flames, live
 - **`soulFlames` (on by the owner's word, 12:52 pm):** a soul is a crystal flame made in Blender with a new mark scratched into it, on the ground and on the Altar, Ranks, Trade and Codex pages. The old balls: `&old=soulFlames`, black marks: `&marks=black`. Drop chances, powers and saves are untouched.
 - **The owner decided (Dec 24):** the color stays the rarity; every mark is new, none of the old menu icons. The marks are silver (Claude recommended it over black, the owner said put them in).

@@ -12,6 +12,8 @@ export const SOUL_FLAMES = {
 };
 export const FLAME = {
   metal: 'silver',            // the marks: 'silver' or 'black'. Compare with &marks=black on a game link
+  look: 'crystal',            // 'crystal' (solid) or 'ice' (clear frozen glass, the ground shows through). Compare with &glass on a game link
+  ice: { body: .8, page: .5, fire: 1.55 },   // how solid the clear parts are on the ground (clearer gets lost among the stones) and in the pictures of the pages, how bright the frozen fire is
   height: { small: 1.3, boss: 1.9 },    // meters, from the lowest to the highest point
   float: { small: .42, boss: .5 },       // meters between the ground and the flame's lowest point
   // the middle of the picture (x 0, y cy) and its size, as printed by flame.py
@@ -23,7 +25,7 @@ export const FLAME = {
   flicker: .3,                // how much the fire inside moves
   glint: 3.4,                 // seconds between two flashes of light across the crystal
   marks: {                    // [darkest wall of the cut, brightest wall, bed under it: a color, or how far the rarity goes to white (+) or dark (-)], well = darker (-) or lighter (+) crystal behind it
-    silver: { low: '#4a5270', high: '#ffffff', bed: -.95, well: -.38, glint: .5 },
-    black: { low: '#020106', high: '#4b4560', bed: .8, well: .08, glint: .25 },
+    silver: { low: '#4a5270', high: '#ffffff', bed: -.95, well: -.38, wellIce: -.42, glint: .5 },
+    black: { low: '#020106', high: '#4b4560', bed: .8, well: .08, wellIce: .3, glint: .25 },
   },
 };

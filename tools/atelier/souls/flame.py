@@ -55,7 +55,9 @@ def mesh(name, faces, scale=1):
     pts = []; fs = []
     for f in faces: fs.append(tuple(range(len(pts), len(pts)+len(f)))); pts += [(x*scale, -z*scale, y*scale) for x, y, z in f]
     m = bpy.data.meshes.new(name); m.from_pydata(pts, [], fs); o = bpy.data.objects.new(name, m); bpy.context.collection.objects.link(o)
-    b = bmesh.new(); b.from_mesh(m); bmesh.ops.remove_doubles(b, verts=list(b.verts), dist=1e-5); bmesh.ops.recalc_face_normals(b, faces=list(b.faces)); b.to_mesh(m); b.free(); return o
+    b = bmesh.new(); b.from_mesh(m); bmesh.ops.remove_doubles(b, verts=list(b.verts), dist=1e-5); bmesh.ops.recalc_face_normals(b, faces=list(b.faces))
+    if b.calc_volume(signed=True) < 0: print(name, 'was inside out'); bmesh.ops.reverse_faces(b, faces=list(b.faces))   # glass that is inside out goes grey
+    b.to_mesh(m); b.free(); return o
 
 def node_mat(name, build):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); out = t.nodes.new('ShaderNodeOutputMaterial'); build(t, out); return m
@@ -96,6 +98,18 @@ def bake(shape, S, objs):
     f = f'/tmp/soul_{shape}.png'; sc.render.filepath = f; sc.render.image_settings.color_mode = 'RGBA'; bpy.ops.render.render(write_still=True)
     for o in extra: bpy.data.objects.remove(o)
     return f
+def frozen(shape, S, f):
+    """one picture for the glass: red = light on the glass, green = the fire frozen inside it, alpha = how solid the glass is there"""
+    from PIL import Image, ImageFilter
+    a = np.array(Image.open(f)).astype(float)/255; h, w = a.shape[:2]; W, H = S['size']; A = a[..., 3]; V = a[..., :3].mean(-1)
+    x = (np.arange(w)+.5)/w*W-W/2; y = S['cy']+H/2-(np.arange(h)+.5)/h*H; X, Y = np.meshgrid(x, y); k = S['fire']/.27
+    P = S['tongues'][0]['p']; ys = [p[1] for p in P]; mid = np.interp(Y, ys, [p[0] for p in P]); hw = np.interp(Y, ys, [p[2] for p in P])
+    y0, y1 = ys[0]*.86, ys[-1]*.72; u = np.clip((Y-y0)/(y1-y0), 0, 1); wob = .1*k*u*np.sin(Y/k*8+.6)*u
+    half = np.maximum(hw*.86*(1-u**1.7)+.004, .004); d = np.abs(X-mid-wob)/half; body = np.clip(1.15-d, 0, 1)**.9*np.clip(u*7, 0, 1)*np.clip((1-u)*2.4, 0, 1)
+    lick = .5+.5*np.sin((X-mid-wob)/k*24+3*np.sin(Y/k*5.5)+1.2*np.sin(Y/k*13)); fire = body*(.55+.45*lick)*(1.05-.55*u)
+    fire = np.array(Image.fromarray((np.clip(fire, 0, 1)*255).astype('uint8')).filter(ImageFilter.GaussianBlur(3)))/255
+    o = np.stack([V, fire, np.zeros_like(V), A], -1)
+    Image.fromarray((np.clip(o, 0, 1)*255).astype('uint8')).save(ART/f'flame_{shape}_ice.webp', quality=88, exact=True)
 def lay(o, S):
     """drop what the camera never sees (a soul always faces it) and lay the picture straight onto the front"""
     b = bmesh.new(); b.from_mesh(o.data); b.normal_update(); W, H = S['size']
@@ -114,6 +128,43 @@ def cutting(name, mark, S, grow, z):
     for f in b.faces: f.smooth = True   # its light is in u: smooth faces share their corners, so the file stays small
     b.to_mesh(m); b.free()
     o = bpy.data.objects.new(name, m); bpy.context.collection.objects.link(o); return o
+# ---- frozen glass: the same flames as clear ice. The picture keeps how see-through it is as well (alpha).
+def ice(t, out):
+    N = t.nodes.new; L = t.links.new
+    g = N('ShaderNodeBsdfGlass'); g.inputs['IOR'].default_value = 1.33; g.inputs['Roughness'].default_value = .015
+    gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .06; fr = N('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.5
+    # the surface is a little wavy, like ice that froze while it moved
+    c = N('ShaderNodeTexCoord'); m = N('ShaderNodeMapping'); m.inputs['Scale'].default_value = (1, 1, .38); nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5.5; nz.inputs['Detail'].default_value = 2.5; nz.inputs['Distortion'].default_value = .6
+    bp = N('ShaderNodeBump'); bp.inputs['Strength'].default_value = .22; bp.inputs['Distance'].default_value = .05
+    L(c.outputs['Object'], m.inputs[0]); L(m.outputs[0], nz.inputs[0]); L(nz.outputs[0], bp.inputs['Height'])
+    for n in (g, gl): L(bp.outputs[0], n.inputs['Normal'])
+    mx = N('ShaderNodeMixShader'); L(fr.outputs[0], mx.inputs[0]); L(g.outputs[0], mx.inputs[1]); L(gl.outputs[0], mx.inputs[2])
+    # frost: a white skin that gathers at the root and in patches
+    d = N('ShaderNodeBsdfDiffuse'); sp = N('ShaderNodeSeparateXYZ'); L(c.outputs['Object'], sp.inputs[0]); lo = N('ShaderNodeMapRange'); lo.inputs[1].default_value = -.12; lo.inputs[2].default_value = -.62; L(sp.outputs[2], lo.inputs[0])
+    f2 = N('ShaderNodeTexNoise'); f2.inputs['Scale'].default_value = 13; f2.inputs['Detail'].default_value = 6; L(c.outputs['Object'], f2.inputs[0]); fr2 = N('ShaderNodeMapRange'); fr2.inputs[1].default_value = .42; fr2.inputs[2].default_value = .68; L(f2.outputs[0], fr2.inputs[0])
+    mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L(lo.outputs[0], mu.inputs[0]); L(fr2.outputs[0], mu.inputs[1]); k = N('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = .6; L(mu.outputs[0], k.inputs[0])
+    m2 = N('ShaderNodeMixShader'); L(k.outputs[0], m2.inputs[0]); L(mx.outputs[0], m2.inputs[1]); L(d.outputs[0], m2.inputs[2]); L(m2.outputs[0], out.inputs[0])
+def bake_ice(shape, S, objs):
+    sc = bpy.context.scene; W, H = S['size']; px = 384
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 64 if DRAFT else 420; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 18; sc.cycles.transmission_bounces = 16; sc.cycles.sample_clamp_indirect = 5
+    sc.render.resolution_x = px; sc.render.resolution_y = round(px*H/W); sc.render.film_transparent = True; sc.cycles.film_transparent_glass = True; sc.cycles.film_transparent_roughness = .1; sc.view_settings.view_transform = 'Standard'
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); bpy.context.collection.objects.link(cam); sc.camera = cam
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = max(W, H); cam.location = (0, -6, S['cy']); cam.rotation_euler = (math.pi/2, 0, 0)
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.16, .16, .16, 1); extra = [cam]
+    def card(loc, size, v):   # long white cards all around: they draw the bright lines along every edge of the glass
+        bpy.ops.mesh.primitive_plane_add(size=1, location=loc); o = bpy.context.object; o.scale = (*size, 1); o.rotation_euler = (Vector((0, 0, 0))-Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+        o.data.materials.append(node_mat('card', emit(v))); o.visible_camera = False; extra.append(o)
+    card((-3.2, -1.2, 1.2), (1., 5), 5.5); card((3.3, -.6, .3), (.7, 5), 4.2); card((-.8, -3.2, 3.6), (2.8, .8), 4.5); card((0, 1.5, -3.6), (3, 1.6), 3.4); card((2.4, 3, 2), (.8, 3), 2.8); card((-2.4, 3, .5), (.8, 3), 2.8)
+    # caught inside: bubbles and a few cracks, and a small glow low in the middle where the soul sits
+    r = random.Random(4); k = S['fire']/.27; e = node_mat('bubble', emit(.55)); M = S['tongues'][0]['p']
+    for i in range(15 if shape == 'small' else 24):
+        y = r.uniform(-.42, .62)*k; hw = np.interp(y, [p[1] for p in M], [p[2] for p in M])*.72; q = r.uniform(.004, .011)*k
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=q, location=(r.uniform(-hw, hw), r.uniform(-.03, .06)*k, y)); o = bpy.context.object; o.data.materials.append(e); extra.append(o)
+    gm = node_mat('ice', ice)
+    for o in objs: o.data.materials.clear(); o.data.materials.append(gm)
+    f = f'/tmp/soul_{shape}_ice.png'; sc.render.filepath = f; sc.render.image_settings.color_mode = 'RGBA'; bpy.ops.render.render(write_still=True)
+    for o in extra: bpy.data.objects.remove(o)
+    return f
 if __name__ == '__main__':
     from PIL import Image
     only = [a for a in sys.argv[1:] if a in SHAPES] or list(SHAPES)
@@ -128,10 +179,11 @@ if __name__ == '__main__':
             for _ in range(24):
                 for ax, d in ((0, 1), (0, -1), (1, 1), (1, -1)): c2, w2 = np.roll(c, d, ax), np.roll(w, d, ax); e = w < .02; c = np.where(e, c2, c); w = np.where(e, w2, w)
             Image.fromarray(np.clip(c/np.maximum(w, .02), 0, 255).astype('uint8')).convert('L').convert('RGB').save(ART/f'flame_{shape}.webp', quality=86)
+        if '--ice' in sys.argv: frozen(shape, S, bake_ice(shape, S, objs))
         for o in objs: o.data.materials.clear(); lay(o, S)
         bpy.ops.object.select_all(action='DESELECT')
         for o in objs: o.select_set(True)
-        bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); objs[0].name = objs[0].data.name = 'flame_'+shape; keep.append(objs[0])
+        bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); objs[0].name = objs[0].data.name = 'flame_'+shape; keep.append(objs[0]); objs[0].hide_render = True   # or it stands inside the next flame's picture
     for name, m in MARKS.items():
         S = SHAPES[BIG.get(name, 'small')]; keep += [cutting('seat_'+name, m, S, .055, .008), cutting('mark_'+name, m, S, 0, .014)]
     out = ROOT/'assets/models/blender/souls.glb'
