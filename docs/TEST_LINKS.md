@@ -21,7 +21,7 @@ The live game asks for the password first.
 | What the Tidemarks draw | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet | Flashes when a mark goes off | 7 to 8 |
 | Gems you can see on weapons | https://mordis524-ctrl.github.io/tidefall/?play&stones&new=weaponGems | Bag, then the weapon in the hand | 7 |
 | Rare events in Bellwake | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=strangeThings&strange=lanternWalk | Also strange=rainUp, honestThief, everyoneStops | 6.5 to 8 |
-| The start island | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | The first place a player ever sees | 8.2 to 8.8 |
+| The start island | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | The first place a player ever sees. Click Wendell's boat to sail to Bellwake Vale and back | 8 |
 
 ## Live already, worth a look
 Buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
