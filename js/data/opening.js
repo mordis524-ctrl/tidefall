@@ -3,9 +3,9 @@
 // Test: &at=wreck, pool, crab or butterfly starts later, with &cls=mage and so on.
 export const PLACES = {
   wake: [-7.0, 16.9], fire: [-3.4, 14.6], minnow: [-5.35, 15.55], minnowFace: -1.05,
-  rack: { x: [-18.7, -13.3], z: 16.7, eye: [-16, 20.0] },
+  rack: { x: [-18.4, -13.6], z: 16.9, eye: [-16, 21.0] },
   pool: { at: [-8.4, 18.0], r: 1.12, stand: [-8.4, 19.35] },
-  crab: { sea: [-8.4, 26.2], rise: [-8.4, 23.3], fight: [-8.6, 18.9], hero: [-8.0, 14.9], scale: 1.55, solid: 1.15 },
+  crab: { sea: [-6.0, 26.2], rise: [-6.7, 21.9], fight: [-8.6, 18.9], hero: [-8.0, 14.9], scale: 1.55, solid: 1.15 },
   trail: [[-5.75, 7.4], [-.2, .6], [12.4, 4.4], [16.6, 14.8], [17.4, 22.4]],
 };
 export const MINNOW = {

@@ -47,11 +47,15 @@ export function createOpening(g) {
   const cam = { own: false, pos: V(0, 0, 0), look: V(0, 0, 0), roll: 0, fov: 50, base: camera.fov, from: null, to: null, t: 1, d: 1 };
   const shot = (pos, look, { seconds = 0, roll = 0, fov = 50 } = {}) => { cam.own = true; cam.to = { pos: V(...pos), look: V(...look), roll, fov }; if (!seconds) { cam.pos.copy(cam.to.pos); cam.look.copy(cam.to.look); cam.roll = roll; cam.fov = fov; cam.from = null; return Promise.resolve(); } cam.from = { pos: cam.pos.clone(), look: cam.look.clone(), roll: cam.roll, fov: cam.fov }; cam.t = 0; cam.d = seconds; return until(() => cam.t >= 1); };
   function release(seconds) { const f = { pos: cam.pos.clone(), look: cam.look.clone(), roll: cam.roll, fov: cam.fov }; cam.from = f; cam.to = null; cam.t = 0; cam.d = seconds; return until(() => !cam.own); }
+  // in the fight the picture leans toward the crab, so both of them are in it
+  let lean = 0, leanGoal = 0; const leanBy = V(0, 0, 0);
+  function fightCam() { const c = gameCam(); if (crab?.on) leanBy.copy(crab.g.position).sub(player.position).setY(0).multiplyScalar(.46).clampLength(0, 2.4); return { pos: c.pos.addScaledVector(leanBy, lean), look: c.look.addScaledVector(leanBy, lean) }; }
   function camera_(dt) {
-    if (!cam.own) return false;
-    if (cam.from) { cam.t = Math.min(1, cam.t + dt / cam.d); const k = ease(cam.t), game = cam.to ? null : gameCam(), to = cam.to || { pos: game.pos, look: game.look, roll: 0, fov: cam.base }; cam.pos.lerpVectors(cam.from.pos, to.pos, k); cam.look.lerpVectors(cam.from.look, to.look, k); cam.roll = cam.from.roll + (to.roll - cam.from.roll) * k; cam.fov = cam.from.fov + (to.fov - cam.from.fov) * k; if (cam.t >= 1) { if (!cam.to) { cam.own = false; camera.fov = cam.base; camera.updateProjectionMatrix(); } cam.from = null; } }
+    lean += (leanGoal - lean) * (1 - Math.exp(-dt * 3)); if (!cam.own) { if (lean < .01) return false; const c = fightCam(); camera.position.copy(c.pos); camera.up.set(0, 1, 0); camera.lookAt(c.look); return true; }
+    if (cam.from) { cam.t = Math.min(1, cam.t + dt / cam.d); const k = ease(cam.t), game = cam.to ? null : fightCam(), to = cam.to || { pos: game.pos, look: game.look, roll: 0, fov: cam.base }; cam.pos.lerpVectors(cam.from.pos, to.pos, k); cam.look.lerpVectors(cam.from.look, to.look, k); cam.roll = cam.from.roll + (to.roll - cam.from.roll) * k; cam.fov = cam.from.fov + (to.fov - cam.from.fov) * k; if (cam.t >= 1) { if (!cam.to) { cam.own = false; camera.fov = cam.base; camera.updateProjectionMatrix(); } cam.from = null; } }
     bob += dt * (walkOn ? 9.2 : 1.1); const b = walkOn ? .055 : .012; camera.position.copy(cam.pos); camera.position.y += Math.abs(Math.sin(bob)) * b * (walkOn || 1); camera.position.x += Math.sin(bob * (walkOn ? 1 : .7)) * b * .5; camera.up.set(0, 1, 0); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll);
-    if (Math.abs(camera.fov - cam.fov) > .01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } return true;
+    const wide = camera.aspect >= 1.6 ? cam.fov : Math.min(100, 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * 1.6 / camera.aspect) * 180 / Math.PI);   // a narrow window sees just as much from side to side
+    if (Math.abs(camera.fov - wide) > .01) { camera.fov = wide; camera.updateProjectionMatrix(); } return true;
   }
   // a walk through his own eyes, with steps
   async function walk(pos, look, seconds) { walkOn = 1; let n = 0; const every = .34, t0 = clock; const step = () => { if (clock - t0 > n * every) { n++; sfx('step'); } }; tick = step; await shot(pos, look, { seconds, fov: 54 }); tick = null; walkOn = 0; }
@@ -90,7 +94,7 @@ export function createOpening(g) {
       const w = { cls: c, root, light, lift: 0, body: null, mid: V(x, y + .75, z), y }; weapons.push(w);
       loadWeaponModel(CLASSES[c].heldWeapon || (c === 'summoner' ? 'owltotem' : 'oathblade')).then(p => {
         const blade = c === 'warrior' || c === 'rogue', all = new T.Group(), one = () => { const o = p.obj.clone(true), h = new T.Group(); h.add(o); if (blade) h.rotation.x = Math.PI; return h; }; const a = one(); all.add(a); if (c === 'rogue') { a.rotation.z = .24; a.position.x = -.16; const b = one(); b.rotation.z = -.24; b.position.x = .16; all.add(b); }
-        const size = c === 'rogue' ? 1.7 : c === 'warrior' ? 1.25 : 1.1; all.scale.setScalar(size); all.rotation.set(-.10, (i - 2) * -.16, (i - 2) * -.05); const box = new T.Box3().setFromObject(all); all.position.y = -box.min.y - .24; all.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(all); w.body = all; w.base = all.position.y; w.mid.y = y + (box.max.y - box.min.y) * .5; light.position.y = (box.max.y - box.min.y) * .45;
+        all.rotation.set(-.10, (i - 2) * -.16, (i - 2) * -.05); const tall = new T.Box3().setFromObject(all); all.scale.setScalar(({ rogue: 1.0, warrior: 1.5, ranger: 1.45 }[c] || 1.4) / (tall.max.y - tall.min.y)); const box = new T.Box3().setFromObject(all); all.position.y = -box.min.y - .24; all.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(all); w.body = all; w.base = all.position.y; w.mid.y = y + (box.max.y - box.min.y) * .5; light.position.y = (box.max.y - box.min.y) * .45;
       }).catch(err => console.warn('opening: no weapon for ' + c, err));
     });
   }
@@ -107,15 +111,16 @@ export function createOpening(g) {
     await shot(pool.eye, pool.aim, { seconds: 1.5, fov: 60 }); goalGray = .25;
     await new Promise(done => S.look(formOf({ cls: draft.cls, lvl: 1 }).model, draft, () => { wear(); pool.splash.value = .5; sfx('cardTick'); }, done)); S.close(); goalGray = 0; call(WORDS.face); await wait(3.6);
     // something comes up out of the sea behind him: seen only in the water
-    const C = PLACES.crab; crab.make(...C.sea, groundY(...C.sea) - 1.4); crab.face({ x: C.sea[0], z: 0 }); const g0 = crab.g.position, a = V(g0.x, g0.y, g0.z), b = V(C.rise[0], Math.max(groundY(...C.rise), -1.25), C.rise[1]); crab.play('walking', .7); let k = 0; tick = dt => { k = Math.min(1, k + dt / 3.4); crab.g.position.lerpVectors(a, b, ease(k)); };
+    const C = PLACES.crab; await crabReady(); crab.make(...C.sea, groundY(...C.sea) - 1.4); crab.face({ x: C.sea[0], z: 0 }); const g0 = crab.g.position, a = V(g0.x, g0.y, g0.z), b = V(C.rise[0], Math.max(groundY(...C.rise), -1.25), C.rise[1]); crab.play('walking', .7); let k = 0; tick = dt => { k = Math.min(1, k + dt / 3.4); crab.g.position.lerpVectors(a, b, ease(k)); };
     sfx('crabHeave'); await wait(1.5); pool.splash.value = .7; call(WORDS.rock[0]); await wait(3.2); pool.splash.value = 1; G.shake = .12; sfx('giantStep'); call(WORDS.rock[1]); await wait(2.6); tick = null;
   }
+  const crabReady = () => { const t0 = clock; return until(() => crab.ready() || clock - t0 > 15); };   // his real body first, never the simple stand-in
   async function fight() {
-    const C = PLACES.crab, P = PLACES.pool; if (!crab.on) crab.make(...C.rise); stand(); kid.to = [PLACES.fire[0] - 1.9, PLACES.fire[1] - 1.6]; girl.play('run');
+    const C = PLACES.crab, P = PLACES.pool; await crabReady(); if (!crab.on) crab.make(...C.rise); stand(); kid.to = [PLACES.fire[0] - 1.9, PLACES.fire[1] - 1.6]; girl.play('run');
     // he jumps back over the pool, and we see him for the first time
     pool.on(false); player.visible = true; const a = V(...E(P.stand[0], P.stand[1], 0)), b = V(...E(C.hero[0], C.hero[1], 0)), ca = crab.g.position.clone(), cb = V(...E(C.fight[0], C.fight[1], 0)); let t = 0; crab.play('walking', 1.5); sfx('jump'); sfx('crabRoar');
     tick = dt => { t += dt; const k = Math.min(1, t / .75), m = ease(Math.min(1, t / 2.3)); player.position.lerpVectors(a, b, ease(k)); player.position.y += Math.sin(k * Math.PI) * 1.1; player.rotation.y = 0; crab.g.position.lerpVectors(ca, cb, m); crab.g.position.y = Math.max(groundY(crab.g.position.x, crab.g.position.z), ca.y * (1 - m)); crab.face(player.position, .2); if (k >= 1 && !tick.landed) { tick.landed = 1; sfx('land'); poof(b.x, b.z, .8); } };
-    await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.bars(true); S.fight(true); put(C.hero[0], C.hero[1], 0); hold(false); await wait(.35);
+    leanGoal = 1; await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.bars(true); S.fight(true); put(C.hero[0], C.hero[1], 0); hold(false); await wait(.35);
     // 1. attack
     call(WORDS.fight.swing[draft.cls]); S.hint(HINTS.crab); let poke = 2.2; tick = dt => { crab.face(player.position, 1 - Math.exp(-dt * 3)); poke -= dt; if (poke < 0) { poke = 2.8; crab.play('attack'); setTimeout(() => crab.on && crab.play('idle'), 700); } crab.health(1 - Math.min(.35, crab.hits * .08)); };
     await until(() => crab.hits >= 4); S.hint(''); crab.flinch(1.4); sfx('crabRoar'); G.shake = .2; tick = null; await wait(.7);
@@ -126,8 +131,8 @@ export function createOpening(g) {
     tick = dt => { crab.tilt(.05 * Math.sin(G.t * 17)); crab.health(.45); if (st.cd.Q > was + .05) { armed = 1.8; hitsAt = crab.hits; } was = st.cd.Q; if (armed > 0) armed -= dt; else if (st.cd.Q > .6) st.cd.Q = .6; nag -= dt; if (nag < 0) { nag = 9; call(WORDS.fight.remind); } };
     await until(() => armed > 0 && crab.hits > hitsAt); tick = null; btn?.classList.remove('opGlow'); S.hint(''); crab.tilt(0);
     // 4. the shell cracks, the sea takes it back
-    const p = crab.g.position; sfx('shatter'); sfx('crabRoar'); G.shake = .55; crab.health(0); burst(p.x, 1.6, p.z, new T.Color(2.6, 2, .8), 46); burst(p.x, 1.2, p.z, new T.Color(2.2, .8, .5), 30); ringFx(p.x, p.z, .6, 6, new T.Color(2.6, 2, .7), .8); crab.leave(); crab.claw(0, 14); crab.flinch(1.5); crab.play('flipped', .8);
-    await wait(.8); hold(true); const f = p.clone(), to = V(...PLACES.crab.sea); to.set(PLACES.crab.sea[0], -3.2, PLACES.crab.sea[1]); let k = 0; sfx('seaTake'); crab.bars(false); tick = dt => { k = Math.min(1, k + dt / 2.8); const m = k * k; crab.g.position.lerpVectors(f, to, m); crab.g.position.y = Math.min(f.y, groundY(crab.g.position.x, crab.g.position.z)) - (k > .7 ? (k - .7) * 5 : 0); crab.g.rotation.y += dt * .7; }; await wait(2.8); tick = null; ringFx(to.x, to.z - 2.2, .5, 4, new T.Color(1.2, 1.8, 1.9), 1); crab.remove(); S.fight(false);
+    const p = crab.g.position; sfx('shatter'); sfx('crabRoar'); G.shake = .55; crab.health(0); burst(p.x, 1.6, p.z, new T.Color(2.6, 2, .8), 46); burst(p.x, 1.2, p.z, new T.Color(2.2, .8, .5), 30); ringFx(p.x, p.z, .6, 6, new T.Color(2.6, 2, .7), .8); crab.crack(); crab.leave(); crab.claw(0, 14); crab.flinch(1.5); crab.play('flipped', .8);
+    await wait(.8); hold(true); const f = p.clone(), to = V(...PLACES.crab.sea); to.set(PLACES.crab.sea[0], -3.2, PLACES.crab.sea[1]); let k = 0; sfx('seaTake'); crab.bars(false); tick = dt => { k = Math.min(1, k + dt / 2.8); const m = k * k; crab.g.position.lerpVectors(f, to, m); crab.g.position.y = Math.min(f.y, groundY(crab.g.position.x, crab.g.position.z)) - (k > .7 ? (k - .7) * 5 : 0); crab.g.rotation.y += dt * .7; }; await wait(2.8); tick = null; ringFx(to.x, to.z - 2.2, .5, 4, new T.Color(1.2, 1.8, 1.9), 1); crab.remove(); S.fight(false); leanGoal = 0;
   }
   async function slam(n) {
     call(n ? WORDS.fight.again : WORDS.fight.claw); S.hint(HINTS.dodge(keyLabel('S'))); crab.play('idle'); crab.claw(1, 5); sfx('clawLift'); const at = V(0, 0, 0), R = 1.75; let t = 0, rolled = false; const LONG = n ? 3.4 : 5.5;
@@ -143,7 +148,7 @@ export function createOpening(g) {
     crab?.on && crab.remove(); hold(true); stand(); const p = player.position, sx = p.x + 1.5, sz = p.z - .5; kid.to = [sx, sz]; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
     const mid = [(p.x + kid.x) / 2, groundY(p.x, p.z) + 1.15, (p.z + kid.z) / 2]; cam.pos.copy(camera.position); cam.look.set(p.x, 1, p.z); cam.fov = camera.fov; cam.roll = 0; await shot([mid[0] - .3, mid[1] + 1.5, mid[2] + 5.2], mid, { seconds: 1.5, fov: 42 });
     await speakAll(WORDS.won, null, 'right');
-    fly = { b: makeButterfly({ size: .72 }), pos: V(p.x - 5, 3.4, p.z + 9), goal: null, mode: 'come', a: 0, i: 0 }; scene.add(fly.b.root); fly.b.root.position.copy(fly.pos); sfx('sparkles'); await until(() => fly.mode === 'round'); await wait(2.4); fly.mode = 'trail'; kid.face = Math.atan2(PLACES.trail[0][0] - kid.x, PLACES.trail[0][1] - kid.z); await wait(1.3); faceTo(p.x, p.z);
+    fly = { b: makeButterfly({ size: .72, glow: .35 }), pos: V(p.x - 5, 3.4, p.z + 9), goal: null, mode: 'come', a: 0, i: 0 }; scene.add(fly.b.root); fly.b.root.position.copy(fly.pos); sfx('sparkles'); await until(() => fly.mode === 'round'); await wait(2.4); fly.mode = 'trail'; kid.face = Math.atan2(PLACES.trail[0][0] - kid.x, PLACES.trail[0][1] - kid.z); await wait(1.3); faceTo(p.x, p.z);
     await speakAll(WORDS.butterfly, null, 'right');
     keep(); release(1.6); hold(false); S.hint(HINTS.follow); S.done(); kid.mode = 'wave'; const t0 = clock; tick = () => { faceTo(player.position.x, player.position.z); }; await until(() => player.position.z < 6.2 || clock - t0 > 26); S.hint(''); kid.mode = 'stand'; kid.to = [PLACES.minnow[0], PLACES.minnow[1]]; girl.play('run'); tick = null; await until(() => !kid.to); kid.mode = 'sit'; kid.face = PLACES.minnowFace; over = true;
   }

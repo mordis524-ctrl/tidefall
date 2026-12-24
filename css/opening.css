@@ -5,6 +5,10 @@ body.opening :is(#top,#bottom,#lootL,#bossBar,#banner,#lowhp,#tfMini,#toast,#lea
 body.opening #qTalk{z-index:40}
 body.opening.opFight #bottom{visibility:visible!important}
 body.opening.opFight #abil>.ab:not(#aS,#aQ){opacity:.25}
+body.opening .abLock b{display:none}
+body.opening .ab.opGlow{z-index:3}body.opening .ab.opGlow>img{animation:opCall .6s ease-in-out infinite alternate}
+@keyframes opCall{from{box-shadow:0 0 0 3px #ffd98a,0 0 8px 2px #ffd98a}to{box-shadow:0 0 0 5px #fff,0 0 26px 11px #ffd98a}}
+body.opFight .opHint{bottom:auto;top:calc(236*var(--u))}
 .opDark{position:absolute;inset:0;background:#020812;overflow:hidden;opacity:1;transition:opacity 1.6s}
 .opDark.off{opacity:0}
 .opDark::before,.opDark::after{content:'';position:absolute;inset:-30%;background:radial-gradient(42% 30% at 50% 8%,#2f8fb455,#0000 70%),radial-gradient(18% 60% at 38% 20%,#58c8d822,#0000 70%),radial-gradient(14% 70% at 62% 16%,#58c8d81c,#0000 70%);animation:opSway 11s ease-in-out infinite alternate}

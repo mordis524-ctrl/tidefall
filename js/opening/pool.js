@@ -6,7 +6,7 @@ import { PLACES } from '../data/opening.js';
 
 export function createPool({ scene, renderer, groundY, player }) {
   const P = PLACES.pool, [x, z] = P.at, y = groundY(x, z), root = new T.Group(); root.position.set(x, y, z); scene.add(root);
-  const rt = new T.WebGLRenderTarget(896, 896, { type: T.HalfFloatType, samples: 4 }), cam = new T.PerspectiveCamera(46, 1, .1, 400), time = { value: 0 }, live = { value: 0 }, splash = { value: 0 };
+  const rt = new T.WebGLRenderTarget(896, 896, { type: T.HalfFloatType, samples: 4 }), cam = new T.PerspectiveCamera(46, 1, .1, 3000), time = { value: 0 }, live = { value: 0 }, splash = { value: 0 };
   const water = new T.Mesh(new T.CircleGeometry(P.r, 48).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { pic: { value: rt.texture }, time, live, splash, r: { value: P.r } },
     vertexShader: 'varying vec2 p;uniform float r;void main(){p=vec2(position.x,-position.z)/r;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 p;uniform sampler2D pic;uniform float time,live,splash;
@@ -27,7 +27,8 @@ export function createPool({ scene, renderer, groundY, player }) {
     update(dt) {
       time.value += dt; splash.value = Math.max(0, splash.value - dt * .5); if (!on) return; live.value = Math.min(1, live.value + dt * .9);
       const hy = groundY(...P.stand); cam.position.set(x, hy + .86, P.stand[1] - 1.72); cam.lookAt(x, hy + 1.34, P.stand[1]);
+      const held = []; player.traverse(o => { if (o.userData.weapon && o.visible) { held.push(o); o.visible = false; } });   // the weapon would hide the clothes he is choosing
       const ring = player.getObjectByName('footRing'), was = player.visible, r0 = ring?.visible, old = renderer.getRenderTarget(); root.visible = false; player.visible = true; if (ring) ring.visible = false;
-      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(old); root.visible = true; player.visible = was; if (ring) ring.visible = r0;
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(old); root.visible = true; player.visible = was; for (const o of held) o.visible = true; if (ring) ring.visible = r0;
     } };
 }
