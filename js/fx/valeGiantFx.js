@@ -31,7 +31,7 @@ const PLACE = `
     float up=max(e*step(b,t),poke); p=roll(p,axis,at.w*(.6+.4*up)+c*.35*(Z-.3)); p.y+=-(1.-up)*H*1.08-c*c*H*1.15; p.xz+=at.xy+way.xz*(.05*sin(t*95.+Z*9.)*step(.001,c)*(1.-c)); near=1.-smoothstep(0.,.5,t-b); }
   else if(kind<1.5){ float u=t-hit-D*wave, on=step(0.,u), vy=up_*(.45+.75*Z), fall=2.*vy/g_, fly=min(u,fall), late=clamp((u-fall)/.16,0.,1.), far=out_*(.35+.8*fract(Z*7.3)); vec3 ax=normalize(vec3(sin(Z*50.),.4,cos(Z*31.)));
     p=roll(p,ax,(7.+9.*Z)*fly+late*.5); p*=on*(1.-smoothstep(stand,stand+.45,u-fall*.6)); float y=vy*fly-.5*g_*fly*fly; p.y+=max(y,0.)+rnd.w*.35; p.xz+=at.xy+way.xz*far*(fly+.10*late); near=1.-smoothstep(0.,.7,u); shown=on; }
-  else { float b=hit-lead+D*wave, u=t-b, rise_=back(u/rise), down=smoothstep(stand,stand+.20,u), k=rise_*step(0.,u)*(1.-down*(.80+.16*Z)), rest=smoothstep(stand+.75,stand+1.15,u), hum=.5+.5*sin(t*40.+Z*30.); p=roll(p,axis,at.w*(k+.10*down)); p.y+=mix(-H-.02,up_*(.55+.75*Z),k)-rest*(H*.6+.5)+.05*sin(t*52.+Z*20.)*k*(1.-down); p.xz+=at.xy+way.xz*k*.25; near=1.-smoothstep(0.,1.1,u); shown=step(-.02,u)*step(u,stand+1.15); }
+  else { float b=hit-lead+D*wave, u=t-b, rise_=back(u/rise), down=smoothstep(stand,stand+.20,u), k=rise_*step(0.,u)*(1.-down*(.80+.16*Z)), rest=smoothstep(stand+.50,stand+.85,u), hum=.5+.5*sin(t*40.+Z*30.); p=roll(p,axis,at.w*(k+.10*down)); p.y+=mix(-H-.02,up_*(.55+.75*Z),k)-rest*(H*.6+.5)+.05*sin(t*52.+Z*20.)*k*(1.-down); p.xz+=at.xy+way.xz*k*.25; near=1.-smoothstep(0.,1.1,u); shown=step(-.02,u)*step(u,stand+.85); }
   if(shown<.5)p=vec3(0.,-9.,0.);`;
 const PAINT = `
   vec3 nn=normalize(cross(dFdx(W),dFdy(W))); float g=n(W.xz*2.3+W.y*1.7), f=n(vec2(q.x*9.+Z_*31.,q.y*13.)), s=dot(nn,normalize(vec3(-.62,.70,.22)))*.5+.5, v=smoothstep(.22,.98,s+.20*(g-.5));
@@ -47,7 +47,7 @@ function solid(group, geo, s, o) {
   U.kind ??= 0; const cols = { deep: s.shadow, body: s.color, lit: s.edge, glow: s.foam, metal: s.metal || s.color, shine: s.shine || s.edge, turf: s.turf || s.color, line: s.ink || [.055, .018, .085], shade: s.shade || [.028, .30, .22], ...(o.colors || {}) }; delete U.colors; delete U.outline; delete U.shadow;
   const uniforms = {}; for (const n in U) uniforms[n] = { value: U[n] }; for (const n in cols) uniforms[n] = { value: V3(cols[n]) }; uniforms.you = { value: s.focus || new T.Vector3(0, -99, 0) };   // the hero: whatever stands in front of him breaks up into dots
   const head = Object.keys(U).map(n => `uniform float ${n};`).join('') + Object.keys(cols).map(n => `uniform vec3 ${n};`).join('') + 'uniform vec3 you;uniform float ink;varying vec2 q;varying vec3 W,off;varying float Z_,near_;';
-  const make = (ink, side) => {
+  let made = 0; const make = (ink, side) => { made++;
     const m = new T.Mesh(geo, new T.ShaderMaterial({ side, toneMapped: false, uniforms: { ...uniforms, ink: { value: ink } },
       vertexShader: head + 'attribute vec4 at,rnd;' + NOISE + MOVE + `void main(){ float shown,near; ${PLACE} q=uv; Z_=rnd.z; near_=near; vec4 w=modelMatrix*vec4(p,1.); W=w.xyz; vec4 mv=viewMatrix*w,hv=viewMatrix*vec4(you+vec3(0.,.9,0.),1.); off=vec3(mv.xy/mv.z*hv.z-hv.xy,mv.z-hv.z); gl_Position=projectionMatrix*mv; }`,
       fragmentShader: head + NOISE + `void main(){ if(off.z>.2){ vec2 z=mod(floor(gl_FragCoord.xy),4.); float d4=fract((z.x*5.+z.y*11.+mod(z.x*z.y,3.)*3.)/16.); if(smoothstep(.95,1.7,length(off.xy))<.18+.8*d4)discard; } vec3 c; ${PAINT} gl_FragColor=vec4(c,1.);
@@ -58,10 +58,12 @@ function solid(group, geo, s, o) {
   if (o.shadow ?? (U.kind !== 1 || U.mat_ === 1)) {   // the shadow on the floor: the same pieces laid flat, away from the sun. The darker of two colors wins, so pieces never add up
     const m = new T.Mesh(geo, new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendEquation: T.MinEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, uniforms: { ...uniforms, ink: { value: 0 } },
       vertexShader: head + 'attribute vec4 at,rnd;varying float high;' + NOISE + MOVE + `void main(){ float shown,near; ${PLACE} vec4 w=modelMatrix*vec4(p,1.); high=w.y; w.xz+=max(w.y,0.)*vec2(${SUN}); w.y=.13; gl_Position=projectionMatrix*viewMatrix*w; }`,
-      fragmentShader: head + 'varying float high;void main(){ if(high<0.)discard; gl_FragColor=vec4(mix(shade,vec3(.6),smoothstep(3.,8.,high)),1.); }' })); m.frustumCulled = false; m.userData.shared = m.userData.painted = true; m.renderOrder = 4; group.add(m);
+      fragmentShader: head + 'varying float high;void main(){ if(high<0.)discard; gl_FragColor=vec4(mix(shade,vec3(.6),smoothstep(3.,8.,high)),1.); }' })); m.frustumCulled = false; m.userData.shared = m.userData.painted = true; m.renderOrder = 4; group.add(m); made++;
   }
-  make(0, T.DoubleSide); if (o.outline !== 0) make(o.outline || .055, T.BackSide);
-  return (k, t) => { uniforms.k.value = k; uniforms.t.value = t; };
+  make(0, T.DoubleSide); if (o.outline ?? (U.kind !== 1 || U.mat_ === 1)) make(o.outline || .055, T.BackSide);   // small stones go without the ink line
+  // drawn only while there is something to see
+  const from = U.kind === 1 ? U.hit : U.hit - U.lead - (U.kind ? .05 : .45), till = U.hit + U.wave + U.stand + (U.kind === 1 ? .5 + 2.4 * U.up_ / U.g_ : 1.2), all = group.children.slice(-made);
+  return (k, t) => { uniforms.k.value = k; uniforms.t.value = t; const on = t >= from && t <= till; for (const m of all) m.visible = on; };
 }
 // list of { x, z, way, lean, delay, h, r, sides, rings: [[height 0..1, radius 0..1], ...] } -> geometry
 function shapes(list, seed = 5) {
@@ -89,7 +91,7 @@ function dust(group, s, { n = 18, radius = 2, out = 2, up = 1.2, size = 1.5, at 
       float lite=q.y*.75-q.x*.50+1.1*(w-.5); vec3 c=mix(body,lit,smoothstep(-.35,.40,lite)); c=mix(mix(deep,body,.45),c,smoothstep(-.85,-.25,lite)); c=mix(c,lit*1.12,smoothstep(.40,.75,lite)*.6); a*=mix(.16,1.,smoothstep(.75,1.9,length(off))); gl_FragColor=vec4(c,a*.80);
       #include <colorspace_fragment>
     }` })); m.frustumCulled = false; m.renderOrder = order; m.userData.shared = true; group.add(m);
-  return (k, t) => { uniforms.t.value = t; };
+  const till = at + .12 + wave * 1.05 + life * 1.2; return (k, t) => { uniforms.t.value = t; m.visible = t >= at && t <= till; };
 }
 
 // ---------- on the floor ----------
@@ -191,7 +193,7 @@ function giantPlates({ group, s, focus }) {
   const U = { hot: { value: 0 }, bed: { value: 0 }, heat_: { value: 1 }, r0: { value: R0 }, r1: { value: R1 } }, seams = shader(group, f, s, `float r=length(P.xz), front=mix(r0-.8,r1+.6,hot), on=smoothstep(front,front-1.2,r+.5*(n(P.xz*1.4)-.5)), e=q.x+.05*(n(P.xz*5.)-.5); float ln=smoothstep(.80,.95,e), wide=smoothstep(.45,1.,e); c=mix(deep*.5,foam,ln); a=on*max(ln*.95,wide*.42); float grain=n(P.xz*1.7)*.6+n(P.xz*6.)*.4; vec3 bedc=mix(deep*.7,body*.8,grain); bedc=mix(bedc,foam,smoothstep(.45,1.,e+.35*(grain-.5))*heat_); c=mix(c,bedc,bed); a=mix(a,.97*smoothstep(0.,.35,bed*1.6-.35*n(P.xz*3.)),step(.001,bed)); if(a<.01)discard;`, { order: 3, more: U }); seams.position.y = .165; seams.userData.shared = true;
   const mid = (R0 + R1) / 2, stones = solid(group, keep('ringrub' + mid, () => { const Q = dice(97); return shapes(Array.from({ length: 46 }, (_, i) => { const a = i * 2.399, d = R0 + (R1 - R0) * Q(), z = .1 + .24 * Q(); return { x: Math.sin(a) * d, zz: Math.cos(a) * d, way: Q() * TAU, h: z * 1.3, r: z, sides: 5, delay: (d - R0) / (R1 - R0), rings: LUMP }; }), 4); }), s, { kind: 1, mat_: 2, up_: 8, out_: 1.4, stand: .4, wave: .24 });
   const cloud = dust(group, s, { n: 34, radius: R1 * .94, out: .9, up: .7, size: 1.05, life: .7, wave: .22, at: s.hit - .14 }), late = dust(group, s, { n: 34, radius: R1 * .97, out: .8, up: .4, size: 1.15, life: .75, wave: .25, at: s.hit + s.stand + .02 }), ring = shock(group, s, R1 * 1.05, { thick: .12 });
-  return (k, t) => { const u = t / s.hit, a = t - s.hit, end = sat((a - s.stand - .95) / .45); up(k, t); stones(k, t); cloud(k, t); late(k, t); U.hot.value = ease(sat(u * 1.1)); U.bed.value = a > -.1 ? 1 - end : 0; U.heat_.value = Math.max(.25, 1 - sat((a - .4) / .9)); seams.material.uniforms.t.value = t; seams.visible = end < 1; ring((a + .1) / .5); };
+  return (k, t) => { const u = t / s.hit, a = t - s.hit, end = sat((a - s.stand - .60) / .40); up(k, t); stones(k, t); cloud(k, t); late(k, t); U.hot.value = ease(sat(u * 1.1)); U.bed.value = a > -.1 ? 1 - end : 0; U.heat_.value = Math.max(.25, 1 - sat((a - .4) / .9)); seams.material.uniforms.t.value = t; seams.visible = end < 1; ring((a + .1) / .5); };
 }
 
 // ====================================================== MISTRALUNE ======================================================
@@ -244,4 +246,9 @@ function giantHalo({ group, s, focus }) {
     M.at.value = R1 - (R1 - R0) * e; M.line_.value = (a < -.14 ? .15 + .85 * drop : 1) * (1 - sat((a - .12) / .25)); M.fill.value = a > -.14 ? 1 - end : 0; floor.material.uniforms.t.value = t; blades(k, t); cloud(k, t); glow([0, .5, 0], R1 * 1.5, .10 * Math.max(0, 1 - Math.abs(a - .04) / .28));
   };
 }
-export const valeGiantFx = { giantSpikes, giantMound, giantBreakout, giantPlates, giantStar, giantHalo };
+// What is painted on the floor slips under the next warning as soon as its own blow has landed: a warning is always on top.
+const tidy = draw => ctx => {
+  const update = draw(ctx), low = []; ctx.group.traverse(o => { if (o.isMesh && o.material.transparent && o.renderOrder > 0 && o.renderOrder < 5) low.push(o); }); let done = false;
+  return (k, t) => { update(k, t); if (!done && t > ctx.s.hit + .06) { done = true; for (const o of low) o.renderOrder = .5 + o.renderOrder / 10; } };
+};
+export const valeGiantFx = Object.fromEntries(Object.entries({ giantSpikes, giantMound, giantBreakout, giantPlates, giantStar, giantHalo }).map(([n, f]) => [n, tidy(f)]));

@@ -4,7 +4,7 @@ Branch `n12-giants` (newest `main` merged in on Dec 23, late). Switch: `giantBlo
 ## Done
 | Move | What you see now | My score |
 |---|---|---|
-| Groundbreak | Cracks with molten light run out from his claws, tips poke out, then about 60 basalt spikes with brass tips burst up in a wave, stand 0.85 s, crumble into dust | 8.8 |
+| Groundbreak | Cracks with molten light run out from his claws, tips poke out, then about 80 basalt spikes with brass tips burst up in a wave, stand 0.85 s, crumble into dust | 8.8 |
 | Burrow | He digs himself in (hole with a torn rim), a cracked hump of earth races to you and leaves a furrow, the floor swells under you, he bursts out between flying slabs | 8.7 |
 | Aftershock | The seams between the plates light up, then the floor heaves in a ripple from the inside out, slams down and lies broken for a moment | 8.3 |
 | Starfall | A star lights up in the sky, falls with a tail, its star-shaped shadow grows, it sticks in a crater and cools down | 8.9 |
@@ -21,8 +21,9 @@ js/fx/valeGiantFx.js (new, all drawing), js/boss/valeGiants.js, js/data/valeGian
 **The brief asked for js/fx/giantFx.js. That name was already taken** by the Redmoon giants and the tower, so mine is called valeGiantFx.js. giantFx.js is untouched.
 
 ## Tested
-- One minute of each fight, both phases, drawn frame by frame: no page errors, no new shader program from these looks (two appear in the first seconds, the same two with the switch off).
-- Draw calls in the fight: 102 to 155 (up to 23 more than between blows). Game code per frame: about 1 to 2 ms, never above 3 ms in the frame a blow starts.
+- Half a minute of each fight, both phases, drawn frame by frame: no page errors, no new shader program from these looks (two appear in the first seconds, the same two with the switch off).
+- Draw calls in the fight, new against old (middle / busiest frame): Brasscap 107 / 131 against 98 / 111, Mistralune 112 / 156 against 104 / 124. So 8 to 9% more on average, but **18 to 26% more in the busiest frames** (four stars at once). Outside these two fights nothing is drawn.
+- Game code per frame: about 1 to 2 ms, under 3 ms in the frame a blow starts.
 - Leaving in the middle of a blow, killing the giant in the middle of a blow, memorial, rematch: fine for both.
 - tools/coop/rules.mjs and looks.mjs: all good. Sounds: none clip.
 - **Not tested:** a real graphics card (this machine has none) and how the sounds feel. Nobody but me has scored it.
@@ -30,7 +31,8 @@ js/fx/valeGiantFx.js (new, all drawing), js/boss/valeGiants.js, js/data/valeGian
 ## Weak
 - Aftershock: at its highest the plates hide much of the ring for about a quarter of a second.
 - Moon halo is the calmest of the six; the landing could hit harder.
-- Falling stars: if you stand still, the next warning lies partly under the last crater. The rim stays readable.
+- Falling stars: if you stand still, broken rock of the last crater lies on the next warning. The warning itself is always drawn on top of old marks.
+- The busiest frames are over the 10% rule for draw calls (see above).
 - The new looks are also warmed up in zones without these giants, like all looks in the library (a few small programs behind the loading screen).
 
 ## How to test
