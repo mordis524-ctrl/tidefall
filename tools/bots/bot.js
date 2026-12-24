@@ -190,7 +190,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
     if (hold <= 0 && !st.spin && !st.jump) {
       const use = (k, to) => { if (st.cd[k] > 0 || !isOpen(G.hero, k)) return false; I.cast(k, to); hold = S.hold * (1 + Math.random()); return true; };
       if (cls === 'warrior') {
-        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
+        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun?.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
         if (S.kite && !G.boss && D <= 3 && (near(4) >= 2 || foe.elite) && use('E', at)) return;
         if (D > 3 && D < 8 && (S.kite || Math.random() < .5) && !noted.some(h => !h.arrow && h.in(at.x, at.z)) && use('E', at)) return;
         if ((near(3) >= 2 || (big && D < 2.8)) && use('W', at)) return;

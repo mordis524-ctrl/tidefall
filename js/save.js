@@ -3,7 +3,8 @@
 // Backups: exportSaves() downloads every hero as a file; importSaves(file) loads one back (merging by hero id).
 
 import {CURRENCIES} from './data/treasure.js';
-const KEY = 'tf_save_v1';
+import { NEW } from './data/newLooks.js';
+const KEY = NEW.demo ? 'tf_demo_v1' : 'tf_save_v1';   // DEMO: its heroes have a drawer of their own
 const VERSION = 1;
 export const MAX_HEROES = 8;
 

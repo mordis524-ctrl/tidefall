@@ -11,6 +11,7 @@ import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's
 
 import { open as landOpen } from './land/gate.js';   // LAND:
 import { carryScheme } from './controls/scheme.js';   // WASD:
+import { NEW } from './data/newLooks.js';
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
 export const TOWN_ID='applebellGreen';
@@ -27,6 +28,7 @@ export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
   if(heroId)p.set('travel',heroId);else p.set('play','');
   {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
+  if(NEW.demo)p.set('demo','');   // DEMO
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }
