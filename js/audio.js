@@ -233,6 +233,9 @@ const SOUNDS = {
   // FAIR FIGHTS: danger from outside the picture (played from that side)
   edgeWarn: () => { tone({ type: 'triangle', f: 620, f2: 880, dur: .13, a: .01, peak: .16 }); tone({ type: 'triangle', f: 620, f2: 940, dur: .16, a: .01, peak: .18, delay: .12 }); noise({ dur: .2, a: .05, peak: .07, f: 1800, f2: 3200, q: 2 }); },
   // BOSS SCENES (js/boss/entrance.js, js/boss/acts/)
+  // MARKS: a boss is no longer too strong for you: two halves of glass click together, then two warm bells, the second one higher
+  markHeals: () => { crack(.16, 3400); noise({ dur: .05, a: .001, peak: .12, f: 1900, q: 2.5, delay: .05 }); boom(150, 92, .16, .16, .05);
+    for (const [f, d, p] of [[523.25, .3, .2], [783.99, .62, .22]]) { tone({ f, dur: 1.7, a: .006, peak: p, delay: d }); tone({ type: 'triangle', f: f * 2, dur: 1.05, a: .004, peak: p * .3, delay: d, detune: 4 }); tone({ f: f * 2.76, dur: .5, a: .003, peak: p * .16, delay: d }); tone({ f: f * 5.4, dur: .16, a: .002, peak: p * .07, delay: d }); } tone({ type: 'triangle', f: 261.63, dur: 1.6, a: .05, peak: .07, delay: .62 }); },
   doorReady: () => { [294, 440, 587].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.1, a: .04, peak: .07, delay: i * .12 })); boom(70, 48, .7, .3); },
   doorHands: () => { boom(96, 52, .3, .4); boom(90, 50, .3, .35, .09); noise({ dur: .25, peak: .12, type: 'lowpass', f: 800, f2: 200 }); },
   doorOpen: () => { boom(52, 34, 1.5, .6); noise({ long: true, dur: 1.5, a: .12, peak: .3, type: 'lowpass', f: 420, f2: 140 }); for (let i = 0; i < 7; i++) tone({ type: 'sawtooth', f: vary(118 + i * 9, .1), f2: 150 + i * 14, dur: .17, a: .05, peak: .035, delay: .1 + i * .13 }); noise({ long: true, dur: 1.2, a: .6, peak: .08, f: 500, f2: 1600, delay: .4 }); },

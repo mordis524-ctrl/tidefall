@@ -1,0 +1,68 @@
+// DANGER MARKS (switch `dangerMarks`): the tide seal by the names of elites, rares and bosses. It says how dangerous he is FOR YOU.
+// A NEW LAND ADDS ITS BOSSES LIKE THIS (nothing else to do: marks, map, "come back later" and the healing moment then work by themselves):
+//   1. One row in PLACES: { id, zone, name, at: [x, z], level: 34 }. Import positions and levels from your own data file, don't copy them.
+//   2. He grows with the hero? `rises: true` instead of `level` (never below the zone's floor), and `min: 30` if he never stands lower than that.
+//   3. In the fight he is found by his name (def.name), so it must be the same as in the row. Or put `markId: '<id>'` in his def.
+//   4. e.def.level is the level that counts. Still asleep, or looks like a rock? e.awake = false until he gets up: no mark, and nobody has seen him.
+//   5. Secret boss: NO row here. `secret: true` in his def, or his type in SECRET. He gets nothing at all until he is awake.
+//   6. Elites and rares need nothing. Somebody with a name of his own: e.nameTag = his name sprite. Check: node tools/check-marks.mjs
+import { giants } from './valeGiants.js';
+import { redmoonGiants } from './land/redmoonGiants.js';
+
+// ---------- how dangerous: his level minus the hero's ----------
+export const GAPS = { fair: 2, risky: 5 };   // up to 2 above you = a fair fight, 3 to 5 = risky, 6 and more = he crushes you
+
+// ---------- colors: light, body, dark, and the wave inside. The shape says it too (js/marks/markArt.js) ----------
+export const SEAL = {
+  ink: '#0a1030',
+  fair: { light: '#ffffff', body: '#e2f4f7', dark: '#8fc3d4', wave: '#1d5c7a' },
+  risky: { light: '#ffd89a', body: '#ff9a2b', dark: '#c4530d', wave: '#5a1c06' },
+  crushing: { light: '#ffb3a6', body: '#ff3046', dark: '#980a2c', wave: '#3b0418' },
+  ready: { light: '#fff3b8', body: '#ffc832', dark: '#c27a10', wave: '#7a4206', seam: '#fffdf0' },
+};
+
+// ---------- sizes ----------
+// meters: near the camera. least: never smaller than this share of the picture's height, however far he is. quiet: while he fights you.
+export const SIZES = {
+  elite: { meters: .64, least: .036, quiet: .46, quietLeast: .03 },
+  boss: { meters: 1.06, least: .058, quiet: .62, quietLeast: .04 },
+  quietAlpha: .85, near: 9,        // hero this close (meters), or he attacks = quiet
+  gap: .1, ease: 6,                // meters between the mark and the name, how fast it changes size
+  seen: 40,                        // on your screen and this close (meters) = you have seen him
+  edge: .74,                       // a name above the picture: the seal stays this high (0 = middle, 1 = top edge)
+  most: 48,                        // marks at the same time
+};
+
+// ---------- words: plain, warm, no numbers a child has to work out ----------
+export const WORDS = {
+  level: 'Lv {n}',
+  fair: 'A fair fight', risky: 'Risky', crushing: 'Far too strong for now', ready: 'You are ready',
+  beaten: ['Beaten once', 'Beaten {n} times'],
+  healed: 'You are ready for', more: 'and {n} more',
+};
+
+// ---------- the moment the crack heals (seconds) ----------
+export const MOMENT = {
+  in: .32, shut: [.42, .8], gold: [.78, 1.2], turn: [1.12, 1.42], out: [2.85, 3.2], next: .25,   // slides in, the halves close, gold runs down the crack, he turns gold, he leaves
+  sound: .72,                      // the sound starts here: its little crack is the halves closing
+  most: 3,                         // one after another, then "and N more"
+  flakes: 11, wait: 1,             // gold flakes, seconds after a level up before the first one starts
+};
+
+// ---------- secrets ----------
+export const SECRET = ['lighthouseCrab', 'vesperlock'];
+
+// ---------- who stands where. at left out = the boss place of that dungeon (it moves with the floor) ----------
+// ownStone: once beaten his land shows a memorial of its own on the map. on: only while this switch is on.
+export const PLACES = [
+  ...giants.map(g => ({ id: g.id, zone: 'bellwake', name: g.name, at: g.at, level: g.level, ownStone: true })),
+  { id: 'orison', zone: 'bellwake', name: 'Orison, the Bellwhale', short: 'Orison', rises: true },
+  { id: 'orren', zone: 'bellwake', name: 'Orren, Keeper of Dusk', at: [49, -97], rises: true, min: 30, on: 'duskGuardian' },
+  ...redmoonGiants.map(g => ({ id: g.id, zone: 'redmoon', name: g.name, at: g.at, level: g.level })),
+  { id: 'captain', zone: 'drownedKeep', name: 'The Drowned Captain', rises: true },
+  { id: 'tollkeeper', zone: 'drownedKeep', name: 'The Tollkeeper', rises: true },
+  { id: 'iceTroll', zone: 'iceCaverns', name: 'The Frost Troll', rises: true },
+  { id: 'hush', zone: 'iceCaverns', name: 'The Hush', rises: true },
+  { id: 'emberTyrant', zone: 'emberDepths', name: 'The Forge Tyrant', rises: true },
+  { id: 'unfinished', zone: 'emberDepths', name: 'The Unfinished', rises: true },
+];
