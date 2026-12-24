@@ -81,7 +81,7 @@ export function createMageTree({ world, live, bolt, burst, nova, blink }) {
   function ember(ref, p, seconds, look, then) {
     const e = rider(p.x, p.z), t0 = ref && at(ref); if (t0) { e.x = t0.x; e.z = t0.z; }
     let left = seconds;
-    world.look(look, { x: e.x, z: e.z, follow: e, overrides: { duration: seconds + .1, up: ref ? 1.35 : .3 } });
+    world.look(look, { x: e.x, z: e.z, follow: e, overrides: { duration: seconds + .1, ...(ref ? {} : { up: .35 }) } });
     add(dt => {
       const t = ref && at(ref); if (t) { e.x = t.x; e.z = t.z; }
       if ((left -= dt) > 0) return false;
