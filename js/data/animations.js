@@ -333,6 +333,23 @@ ANIMATIONS.push(
   })
 );
 
+// THE WORLD BOSSES OF BELLWAKE (js/fx/valeGiantFx.js + the shared warning). hit = seconds of warning before the blow, stand = how long it stays afterwards.
+// Which move plays which look, and its size: `look` in js/data/valeGiants.js. dust = [dark side, middle, lit side].
+// Brasscap: plum basalt, old brass, one glow (molten amber). turf = the grass that is torn up with it.
+const brass = { color: [.135, .060, .165], edge: [.46, .25, .37], shadow: [.030, .010, .055], foam: [1.45, .52, .07], metal: [.78, .33, .045], shine: [1.2, .84, .32], turf: [.15, .52, .15], dust: [[.27, .115, .10], [.62, .36, .22], [1.0, .74, .47]] };
+// Mistralune: lilac night, ivory light, one glow (moonlight). rock = the ground her stars dig up.
+const moon = { color: [.33, .17, .92], edge: [.98, .74, .42], shadow: [.045, .018, .17], foam: [1.10, 1.0, .74], turf: [.40, .40, .09], shade: [.25, .205, .06], rock: [[.035, .014, .10], [.17, .095, .33], [.52, .38, .76]], dust: [[.15, .075, .38], [.42, .27, .80], [.86, .72, 1.12]] };
+ANIMATIONS.push(
+  captain('brassTelegraph', 'Brasscap ground warning', 'bossTelegraph', { color: [.62, .22, .04], edge: [1.35, .92, .30], shadow: [.05, .012, .03], hot: [1.5, .13, .05], shape: 'circle', duration: 1.3, radius: 4.6, innerRadius: 3.4, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 12 }),
+  captain('moonTelegraph', 'Mistralune ground warning', 'bossTelegraph', { color: [.42, .16, .85], edge: [1.3, 1.12, .82], shadow: [.04, .012, .13], hot: [1.5, .10, .32], shape: 'circle', duration: 1.1, radius: 3.7, innerRadius: 3.2, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 14 }),
+  captain('brassSpikes', 'Spikes burst out of the floor', 'giantSpikes', { ...brass, duration: 3.2, hit: 1.3, radius: 4.6, stand: .85 }),
+  captain('brassMound', 'He digs toward you', 'giantMound', { ...brass, duration: 2.7, hit: 1.45, dive: .5, from: .6, to: 1.25, radius: 1.75, height: 1.35 }),
+  captain('brassBreakout', 'He bursts out of the ground', 'giantBreakout', { ...brass, duration: 3.4, hit: 1.45, radius: 3.5, height: 1.7, stand: 1.1 }),
+  captain('brassPlates', 'The floor lifts in a ring', 'giantPlates', { ...brass, duration: 3, hit: 1.35, inner: 3.4, radius: 9, height: 1.7, stand: .26 }),
+  captain('moonStar', 'A star falls', 'giantStar', { ...moon, duration: 3, hit: 1.1, lit: .32, radius: 3.7, size: 1.6, stand: 1.1, from: [-7.4, 9.4, -1.6] }),
+  captain('moonHalo', 'A ring of moonlight closes', 'giantHalo', { ...moon, edge: [.66, .48, 1.05], foam: [1.16, 1.06, .92], duration: 2.9, hit: 1.4, inner: 3.2, radius: 9, height: 8.5, stand: .6 }),
+);
+
 // VESPERLOCK (js/fx/vesperFx.js + the shared warnings). Mint light, stained glass, old brass; plum ink under the warnings.
 const dusk = { color: [.02, .50, .47], edge: [.62, 1.42, 1.22], shadow: [.05, .008, .11] };
 ANIMATIONS.push(
@@ -432,3 +449,19 @@ export const FORGE_TILES = {
   safe:{main:[.04,.3,.5],accent:[.1,.52,.78],glow:[.85,1.2,1.35],intensity:1},
   idle:[.5,.3,.12], ink:[.025,.01,.006],
 };
+
+// THE UNFINISHED (js/fx/unfinishedFx.js). Fire in torn bands of dark red, orange and yellow; warnings in hot rose with a dark rim, never in orange.
+const slag = { color: [.40, .008, .030], edge: [1.12, .185, .085], shadow: [.040, .006, .035], foam: [1.1, .66, .36] };
+ANIMATIONS.push(
+  captain('unfinTelegraph', 'The Unfinished: a blow is coming', 'unfMark', { ...slag, shape: 'circle', duration: 1, radius: 3, length: 7, width: 2.2, span: 1.45 }),
+  captain('unfinShine', 'Free hits on him', 'freeHitShine', { color: [1.0, .42, .06], edge: [1.25, 1.0, .5], shadow: [.2, .06, .01], haloStrength: .16, duration: 3, radius: 2.3, height: 4.4, count: 26, size: .22, pulse: 4, speed: .54, thickness: .07, opacity: .30 }),
+  captain('unfinSeams', 'Quench: fire between the tiles', 'unfSeams', { ...slag, duration: 3.4, hit: 1.15, speed: 13, width: .85, length: 15, burn: 1.6 }),
+  captain('unfinPath', 'The way his plate will fly', 'unfFlight', { ...slag, duration: 3, hit: 1.05, outFor: .7, hang: .2, backFor: .8, width: 1.9 }),
+  captain('unfinSweep', 'Fire behind the blade', 'unfSweep', { ...slag, duration: .62, radius: 5.4, inner: 1.7, span: 2.7, height: 2.3, side: 1 }),
+  captain('unfinCleave', 'The sword in the floor', 'unfCleave', { ...slag, duration: 1.7, radius: 2.5, length: 4.6 }),
+  captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .75, radius: 1.7, height: 2.9 }),
+  captain('unfinScorch', 'What the wide swing leaves', 'unfScorch', { ...slag, duration: 4, radius: 6.2, inner: 3.5, span: 3.9 }),
+  captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 2.9 }),
+  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: 1.0, radius: 2.3, height: 4.1 }),
+  captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .5, radius: 2.4, height: 1.5, count: 17 }),
+);

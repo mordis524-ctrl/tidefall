@@ -15,6 +15,11 @@ import { tollProps } from '../boss/tollProps.js';
 import { tollSkin } from '../fx/tollSkin.js';
 import { tollWounds } from '../boss/tollWounds.js';
 import { TOLL_ROOM } from '../data/tollkeeper.js';
+import { createUnfinished } from '../boss/unfinished.js';
+import { unfinishedProps } from '../boss/unfinishedProps.js';
+import { unfinishedBlaze } from '../boss/unfinishedBlaze.js';
+import { unfinSkin } from '../fx/unfinishedSkin.js';
+import { UNFIN_ROOM } from '../data/unfinished.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { ZONE, circles, collide, edgeDist, floorY, groundY, lifted, raised, walkable } from '../world.js';
@@ -72,6 +77,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     tidePools:()=>(ZONE.pieces||[]).filter(p=>p.type==='tidePool').map(p=>({x:p.x,z:p.z})),
   }),
   tollkeeper: createTollkeeper({
+    hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},   // said once
     player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin, wounds:tollWounds({scene,groundY}),
     looks:bossLooks({scene,groundY,floorY,lifted,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
     props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
@@ -95,6 +101,20 @@ export const BRAINS = { iceTroll: createIceGiant({
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
 };
+// THE UNFINISHED (js/data/unfinished.js)
+const told=new Set();
+BRAINS.unfinished = createUnfinished({
+  archer:()=>G.hero?.cls==='ranger',
+  hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},
+  player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:unfinSkin, blaze:unfinishedBlaze({scene,groundY}),
+  looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.unfinished.colors,lights:{hemi,sun}}),
+  props:unfinishedProps({scene,groundY,circles,burst,sfx,K:BOSS_KITS.unfinished,room:()=>ZONE.forgeRoom||UNFIN_ROOM}),
+  hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+  shake:v=>{G.shake=Math.max(G.shake,v);},
+  knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+  burn:(hurt,left)=>status.set(HERO,'burn',{...(left>0?{seconds:left}:{hold:true}),hurt:Math.round(hurt),every:.5,from:left>0?'The Unfinished':'Fire on the floor'}),   // STATUS
+  canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+});
 // push the player away from (x,z) by `force` metres, stopping at walls
 export function BRAIN_KNOCK(x,z,force){if(st.dead)return;const pp=player.position;let ux=pp.x-x,uz=pp.z-z;const d=Math.hypot(ux,uz)||1;ux/=d;uz/=d;
   for(let i=0;i<6;i++){const q={x:pp.x+ux*force/6,z:pp.z+uz*force/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}}

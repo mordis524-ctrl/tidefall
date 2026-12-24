@@ -16,6 +16,7 @@ export function animateSculpt(e, distance, dt) {
   if (!s.ready) {
     mixer.stopAllAction();
     for (const k of ['idle', 'walk', 'stunned']) { acts[k].reset().play(); acts[k].setEffectiveWeight(k === 'idle' ? 1 : 0); }
+    for (let i = 2; i <= (S.stances || 1); i++) for (const k of ['idle' + i, 'walk' + i]) { acts[k].reset().play(); acts[k].setEffectiveWeight(0); }   // STANCES: he stands and walks another way in another phase
     s.ready = true;
   }
   const play = (name, hitIn, at) => {
@@ -63,9 +64,9 @@ export function animateSculpt(e, distance, dt) {
   s.dizzy = clamp(s.dizzy + dt * (e.stun > 0 ? 4 : -4), 0, 1);
   s.walk = clamp(s.walk + dt * (e.mv ? 6 : -6), 0, 1);
   acts.stunned.setEffectiveWeight(rest * s.dizzy);
-  acts.walk.setEffectiveWeight(rest * (1 - s.dizzy) * s.walk);
-  acts.idle.setEffectiveWeight(rest * (1 - s.dizzy) * (1 - s.walk));
-  acts.walk.setEffectiveTimeScale(clamp((S.pace ?? e.spd) / S.stride, .8, 1.9));
+  // STANCES: sculpt.stances = how many he has (idle, idle2, idle3...), e.stance = the one he is in
+  const many = S.stances || 1, at = many > 1 ? e.stance || 1 : 1; s.in ??= [1]; for (let i = 0; i < many; i++) s.in[i] = clamp((s.in[i] || 0) + dt * (i + 1 === at ? 2.5 : -2.5), 0, 1); const sum = s.in.reduce((n, v) => n + v, 0) || 1;
+  for (let i = 0; i < many; i++) { const n = i ? i + 1 : '', w = rest * (1 - s.dizzy) * s.in[i] / sum; acts['walk' + n].setEffectiveWeight(w * s.walk); acts['idle' + n].setEffectiveWeight(w * (1 - s.walk)); acts['walk' + n].setEffectiveTimeScale(clamp((S.pace ?? e.spd) / S.stride, .8, 1.9)); }
   mixer.update(dt);
   e.afterPose?.(e);   // a brain may bend a bone on top of the clip (the Tollkeeper's bell stands open)
 }

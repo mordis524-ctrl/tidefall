@@ -38,7 +38,8 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
     name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, hair2, created: now, played: now, playTime: 0, titles: noTitles(),
   });
 }
-import {syncSkills} from './skills.js';
+import {syncSkills,slotsFor} from './skills.js';
+import {keepLearned} from './abilityUnlocks.js';   // UNLOCK: hero.learned
 import {petState} from './pets/eggs.js';
 import {migrateStones,migrateMarks} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
@@ -69,7 +70,7 @@ function fillDefaults(h, bosses = []) {
   h.currency??={};
   for(const id of Object.keys(CURRENCIES))h.currency[id]??=0;
   h.overflow??=[];
-  migrateLooks(h);petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
+  migrateLooks(h);keepLearned(h,slotsFor(h));/* UNLOCK: before the ranks are tidied */petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
   migrateStones(h);   // STONES
   migrateMarks(h);h.loot??={};   // TIDEMARKS: old weapons once; hero.loot[boss] = {wins, dry} (js/stones/weaponDrops.js bossLoot)
   soulState(h);   // SOULS: adds hero.souls to old and new heroes

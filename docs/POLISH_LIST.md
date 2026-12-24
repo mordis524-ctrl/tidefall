@@ -25,6 +25,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Row of buffs and status effects | 8.6 | Icons touch, the time rings are thin, the megaphone doesn't say "hit harder" | A little air between them, thicker rings, a sword for War Cry | statusRow |
 | Status looks on the body (two tries, two scorers) | poison 8.1, burning 8, cold 7.8 to 8.3, stunned 7.6 to 8.4, stronger 7.8, frozen 7.2 to 8.4, shield 7.6 to 8.6 | Solid painted ice with an edge (the first version scored better), fire without a flat base, stars that never cross the face, frost flower less like paper | statusLooks |
 | Ember Depths title (second try) | 7.8 | Golem fully in the picture, feet on the ground, light on his edge; lavafalls need a source and a rougher shape; no dark chips in "Depths", drips of different sizes | zoneTitles |
+| Brasscap and Mistralune's blows (lead's look at the pictures): Groundbreak, Burrow, Starfall 9, Aftershock 8.5, Falling stars 8.3, Moon halo 8.2 | 8.2 to 9 | The halo lands softly; at its highest the plates of Aftershock hide the ring; the next star's warning lies under the last crater | A harder landing for the halo | giantBlows |
 | Tidemark effects at 8: Bright Spoils, Not Yet, Bad Idea, Cometwick, Bellringer, Pocket Parade | 8 | small flaws each | See the scorer's notes: smaller star and bell, rounder glow, bigger lanterns | OVER8 in js/items/markLooks.js |
 | Weapon glow by rarity | 8.4 | A line 1 or 2 pixels wide from the game camera; common and uncommon look alike | Halo 1.5 times wider from rare up, a little ground light on orange and purple | weaponGlow |
 | New Rogue and Ranger bodies | 8.3 | See job 4 in HANDOFF.md. The Ranger's hands have been fixed since | | heroRogue, heroRanger |
@@ -43,7 +44,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | What | Score | First fix | Link |
 |---|---|---|---|
 | Finding your hero in a big crowd (with or without statuses) | 5.7 to 6.8 | A strong ring or outline for the hero while enemies cover him; fewer bars and names in a pile | any big fight |
-| **The Tollkeeper** (a main thing, needs one more pass before he goes live) | 8.0 | Phases 2 and 3: keep the clean bell of phase 1, widen the crack, remove a chunk or two, pour light out; today it warps into a snout with eyes. Eleven Bells: waiting marks brighter, whole over stones and columns. Water: less pure white, softer foam, real drops. Smeared shoulder and hands. Name off the screen's edge | bossTest=tollkeeper |
+| **The Tollkeeper** (side chat A's pass is in) | bell 9, Eleven Bells 8.3, slam 8.5 (lead, not blind) | Water foam less pure white, smeared shoulder and hands; the bell is dark inside in his death scene | bossTest=tollkeeper |
 | Vesperlock | 8.2 | The player's trick (7.5): one clear wall into the small door, one bright door out behind him. Bar the Way (7.6): two solid doors meet before they shatter. Death (7.8): head always in sight, the eye sits in the keyhole | bossTest=vesperlock |
 | Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |
 | Blacksmith and Gambler | 7 to 8 | Repaint the card backs, line up the buttons, move the Gambler away from the Class Master | new=shops |

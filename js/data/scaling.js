@@ -10,7 +10,10 @@
 //   level 2 in ~3 minutes, level 10 in ~1.6 hours, level 20 in ~6 hours and level 40 in ~30 hours on Normal
 //   (Drowned Keep at your level; the higher floors of Ice Caverns and Ember Depths pay more early on).
 // cap: the hero stops gaining levels here (the evolution happens at 40).
-export const XP_CURVE = { base: 400, perLevel2: 44, cap: 40 };
+// first (UNLOCK, Dec 23, only with the switch `abilityUnlocks`): XP for the first three levels, so a new hero has all four
+//   abilities before the Captain: level 2 in the first room, 3 in the second, 4 by the elite room (checked over 3,000 shuffled runs
+//   with tools/check-unlocks.mjs). From level 4 on every level costs what it always did.
+export const XP_CURVE = { base: 400, perLevel2: 44, cap: 40, first: { 1: 130, 2: 220, 3: 300 } };
 
 // ---------- enemy level ----------
 // An enemy is the hero's level, never below its zone's floor. Bosses have their own floor (zone floor + boss).

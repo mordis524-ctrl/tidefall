@@ -41,6 +41,7 @@ G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* 
   hero:()=>G.hero,save:saveNow,enter:travel.go, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
+  look:(id,o)=>visuals.play(id,o), // GIANTS: big looks of the world bosses (js/fx/valeGiantFx.js)
   shake(v){G.shake=Math.max(G.shake,v);},puff:(x,z)=>poof(x,z,1),clearAim, // STRANGE:
   gold(n=0){if(n){st.gold=Math.max(0,st.gold+n);$('gold').textContent=st.gold+' gold';G.saveSoon=true;}return st.gold;}, // STRANGE: the honest thief
   game:{G,moveTo,xp:v=>gainXp(v)}, // LAND: the stories pause, walk and reward (js/land/story.js)

@@ -8,7 +8,7 @@ import { createBossBar } from '../hud/bossBar.js';
 import { createStatusRow } from '../hud/statusRow.js';   // STATUS: buffs and status effects (switch statusRow)
 import { status, HERO, FRIEND } from '../status/store.js';
 import { NEW } from '../data/newLooks.js';
-import { G, gLoot, nums, st, tmpV } from './index.js';
+import { G, gLoot, nums, st, tmpV, learning } from './index.js';
 
 const heroBar=GLASS&&createHeroBar();
 export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
@@ -23,7 +23,7 @@ const potCdEl=$('aP').querySelector('.cd');
 const cdEls={};
 for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 // Bars, cooldowns, damage numbers, loot labels, toast and banner fade.
-export function updateHud(dt){
+export function updateHud(dt){learning.update(dt);   // UNLOCK
   if(heroBar&&G.hero){if($('bottom').checkVisibility({checkVisibilityCSS:true}))heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
   if(rows){rows.hero.update(status.list(HERO),dt);const foe=G.boss||G.barFoe;rows.boss.update(foe?status.list(foe):[],dt);rows.friend.update(status.list(FRIEND),dt);}
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
