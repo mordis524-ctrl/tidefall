@@ -57,7 +57,6 @@ export const NEW = {
   weaponGems: false,    // your Tidestones are real gems on the weapon in your hand (js/fx/weaponGems.js)
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
-  heroMark: true,       // finding your hero in a big crowd: his line, his ring, quieter enemies, bars and numbers around him (js/game/heroMark.js, numbers in js/data/heroMark.js)
   statusRow: true,      // buffs and status effects: the row of pearls over the health bar and what each one does (js/hud/statusRow.js). Blind 8.3 and 8.6
   statusLooks: true,    // the same on the body: flames, bubbles, frost, stars, ice, glass (js/data/statuses.js). On by the owner's word (Dec 23, 2:08 pm)
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
