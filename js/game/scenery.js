@@ -1,14 +1,14 @@
 // Moving scenery: sea, petals, torches, banners, motes.
 import { lookFor } from '../data/zoneLooks.js';
 import { R } from '../core.js';
+import { seaTime } from '../graphics/seaWaves.js';   // SPEED
 import { MOTES, WATER_Y, ZONE, banners, driftPetals, lanterns, moteGeo, motePos, moteSeed, rune, runeLight, sail, torches, 
-  wBase, waterGeo, wreck, zoneTick } from '../world.js';
+  wreck, zoneTick } from '../world.js';
 import { G, player } from './index.js';
 
 // Rolling sea and the wreck.
 export function updateWater(){
-  if(waterGeo){const wp=waterGeo.attributes.position;for(let i=0;i<wp.count;i++){const x=wBase[i*3],z=wBase[i*3+2];wp.array[i*3+1]=.12*Math.sin(x*.16+G.t*1.1)+.09*Math.sin(z*.22+G.t*1.4+x*.05);}
-  wp.needsUpdate=true;waterGeo.computeVertexNormals();}wreck.position.y=WATER_Y+Math.sin(G.t*.7)*.08;zoneTick(G.t);
+  seaTime.value=G.t;wreck.position.y=WATER_Y+Math.sin(G.t*.7)*.08;zoneTick(G.t);
 }
 // Petals, rune, torches, lanterns, banners, sail and motes.
 export function updateScenery(){

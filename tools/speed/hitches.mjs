@@ -1,15 +1,16 @@
 // Hiccup finder. Plays things in the real game, one frame at a time, and writes down what each frame had to build:
 // new programs (shaders), new pictures, new shapes, uploads in MB, and the time of the game code alone.
-//   node tools/speed/hitches.mjs <repo> <scene> [<scene> ...] [--json out.json] [--reps 3] [--show 12]
+//   node tools/speed/hitches.mjs <repo> <scene> [<scene> ...] [--json out.json] [--reps 3] [--show 12] [--profile 60]
 // Scenes:  boss:captain  boss:iceTroll  boss:emberTyrant  boss:tollkeeper  boss:vesperlock   every move in every phase
 //          hero:warrior  hero:necromancer ...   the basic attack and every key, on a crowd
 //          foes:drownedKeep ...                 every enemy, elite, rare, soul and drop of a zone, in and out
 //          bellwake  redmoon                    a walk past groves, camps and world bosses (tools/speed/walks.mjs)
+// --profile 60 also lists what the frames whose game code took longer than 60 ms were doing.
 // A program costs 50 to 300 ms on Windows, so that column matters most. Milliseconds here are from a slow machine: only compare them with each other.
 import fs from 'fs';
 import { open } from './harness.mjs';
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1]; };
-const out = opt('json'), REPS = +opt('reps', 3), SHOW = +opt('show', 12), EXTRA = opt('extra', ''), [dir, ...scenes] = args;
+const out = opt('json'), REPS = +opt('reps', 3), SHOW = +opt('show', 12), EXTRA = opt('extra', ''), PROF = +opt('profile', 0), [dir, ...scenes] = args;
 
 const hooks = () => {
   const N = window.__n = { prog: 0, tex: 0, texMB: 0, buf: 0, bufMB: 0, why: [] }, P = WebGL2RenderingContext.prototype;
@@ -90,14 +91,26 @@ const plays = {
     return rows;
   },
 };
+// the browser's own profiler: which functions the slow frames spent their time in (with everything they called), and overall
+async function profile(p) {
+  const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 400 }); await c.send('Profiler.start');
+  return async () => {
+    const { profile: P } = await c.send('Profiler.stop'), N = new Map(P.nodes.map(n => [n.id, n])); for (const n of P.nodes) for (const k of n.children || []) N.get(k).up = n;
+    const nm = n => n.callFrame.functionName + ' ' + n.callFrame.url.split('/').slice(-2).join('/') + ':' + (n.callFrame.lineNumber + 1), total = {}, self = {}; let frames = [], cur = null, last = null;
+    P.samples.forEach((id, i) => { const dt = P.timeDeltas[i] / 1000, n = N.get(id), path = []; let f = null; for (let q = n; q; q = q.up) { path.push(nm(q)); if (q.callFrame.functionName === '__pump' || q.callFrame.functionName === 'window.__pump') f = q; }
+      const gc = n.callFrame.functionName === '(garbage collector)'; if (f || gc && cur) { if (!last) { cur = { ms: 0, in: {} }; frames.push(cur); } last = 1; cur.ms += dt; for (const k of new Set(path)) { cur.in[k] = (cur.in[k] || 0) + dt; total[k] = (total[k] || 0) + dt; } self[path[0]] = (self[path[0]] || 0) + dt; } else last = null; });
+    frames = frames.filter(f => f.ms > PROF).sort((a, b) => b.ms - a.ms).slice(0, 6); const top = (o, k, min) => Object.entries(o).filter(e => !/pump|root|anonymous\)/.test(e[0])).sort((a, b) => b[1] - a[1]).filter(e => e[1] > min).slice(0, k).map(e => '      ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0]).join('\n');
+    for (const f of frames) console.log('   slow stretch, ' + f.ms.toFixed(0) + ' ms\n' + top(f.in, 14, 5)); console.log('   all together, by itself\n' + top(self, 22, 20)); console.log('   all together, with what it called\n' + top(total, 40, 60));
+  };
+}
 const all = {}, t0 = Date.now();
 for (const s of scenes) {
   const [kind, id] = s.split(':');
   const q = kind === 'boss' ? `?bossTest=${id}&lvl=35&new=${id === 'vesperlock' ? 'vesperlock' : 'none'}` : kind === 'hero' ? `?play&zone=drownedKeep&cls=${id}&lvl=40&seed=5` : kind === 'foes' ? `?play&zone=${id}&lvl=20&seed=5` : `?play&zone=${kind}&lvl=20`;
   const g = await open(dir, q + EXTRA, { w: 480, h: 270, init: hooks }); let rows = [];
-  try { const sec = await g.load(400); await g.p.evaluate(inPage);
+  try { const sec = await g.load(400); await g.p.evaluate(inPage); const stop = PROF && await profile(g.p);
     rows = kind === 'boss' ? await plays.boss(g, id) : plays[kind] ? await plays[kind](g) : await plays.walk(g, (await import('./walks.mjs')).WALKS[kind]);
-    print(s, rows, sec); } catch (e) { console.log(s, 'FAILED', e.message.slice(0, 400)); rows = await rowsOf(g.p).catch(() => []); }
+    print(s, rows, sec); if (stop) await stop(); } catch (e) { console.log(s, 'FAILED', e.message.slice(0, 400)); rows = await rowsOf(g.p).catch(() => []); }
   for (const e of [...new Set(g.errs)].filter(e => !/value of undefined/.test(e)).slice(0, 5)) console.log('  !', e.slice(0, 260));
   all[s] = rows; await g.close(); if (out) fs.writeFileSync(out, JSON.stringify(all));
 }

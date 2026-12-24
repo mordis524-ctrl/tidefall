@@ -1,6 +1,7 @@
 // GRAPHICS: use shared palettes on every builder, including Creator placements.
 import { lookFor } from './data/zoneLooks.js';
 import { paintGroup, lightZone } from './graphics/materials.js';
+import { rollingSea } from './graphics/seaWaves.js';   // SPEED
 import { FORGE_KIT } from './kit/forgeKit.js';
 import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
@@ -225,7 +226,7 @@ export const KIT = {
   sea(ctx, { z = 60, color = '#1aa0a6', glow = '#0a3c4a', rough = .1 }) {   // RUNS: rough = less sun glare (the keep's causeway run looks across open water)
     const waterGeo = new THREE.PlaneGeometry(300, 300, 110, 110); waterGeo.rotateX(-Math.PI / 2);
     const wBase = Float32Array.from(waterGeo.attributes.position.array);
-    const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: rough, metalness: .25, transparent: true, opacity: .86 }));
+    const water = new THREE.Mesh(waterGeo, rollingSea(new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: rough, metalness: .25, transparent: true, opacity: .86 }), 300 / 110, 300 / 110));   // SPEED: js/graphics/seaWaves.js moves it
     water.position.set(0, ctx.waterY, z); ctx.scene.add(water);
     Object.assign(ctx.handles, { water, waterGeo, wBase });
   },
