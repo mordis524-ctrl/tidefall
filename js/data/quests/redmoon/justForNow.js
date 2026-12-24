@@ -3,7 +3,7 @@
 // The turn is in the drawer. The door isn't opened by pulling.
 import {AT} from './places.js';
 const T='redmoon.ticket',you={picked:[T,'you']},self={picked:[T,'self']},free={picked:['redmoon.moon','free']};
-const inside=(note,fact,next)=>({note,when:{done:'redmoon.checkroom.'+fact},next});
+const inside=(note,fact,next)=>({note,lead:AT.checkroom,when:{done:'redmoon.checkroom.'+fact},next});
 export const QUEST={
   id:'redmoon.justForNow',name:'Just for Now',giver:'latch',land:'redmoon',kind:'side',level:24,
   topic:'About the checkroom',

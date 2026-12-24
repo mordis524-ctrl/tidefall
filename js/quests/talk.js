@@ -157,7 +157,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
 
   const api={
     get on(){return !!o;},
-    get state(){return o?{scene:scene.id,line:at,speaking:busy,answers:[...list.children].map(b=>b.querySelector('.qWords').textContent),side:o.side}:null;},
+    get state(){return o?{scene:scene.id,line:at,n:scene.lines[at]?.n??at,speaking:busy,answers:[...list.children].map(b=>b.querySelector('.qWords').textContent),side:o.side}:null;},
     open(opts){o=opts;later=null;out=0;box.hidden=false;document.documentElement.classList.add('qTalking');requestAnimationFrame(()=>box.classList.add('on'));api.show(opts.scene);},
     show(s){scene=s;at=0;out=0;later=null;list.classList.remove('picked');lift_(0);say();
       if(s.id&&o)recorded.prepare(o.land,[s.id]).then(()=>o&&recorded.prepare(o.land,o.ahead?.(s.id)||[]));},

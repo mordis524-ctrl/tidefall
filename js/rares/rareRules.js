@@ -14,7 +14,7 @@ export const canBeRare = e => !!e && !e.def?.boss && !e.lab && !e.elite && !e.ra
 // Turn an enemy's numbers into a rare's (mutates e: e.max, e.hp, e.def.dmg, e.def.xp, e.def.name).
 export function applyRareStats(e) {
   e.def.name = `Rare ${RARE_TITLES[e.type] || e.def.name}`;
-  e.max = e.hp = Math.round(e.max * K.hp);
+  e.max = e.hp = Math.round(e.max * K.hp * (e.def.eliteHp || 1)/* LAND: already tough */);
   e.def.dmg = Math.round(e.def.dmg * K.dmg);
   e.def.xp = Math.round((e.def.xp ?? 12) * K.xp);
   return e;

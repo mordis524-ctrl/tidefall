@@ -13,4 +13,5 @@ export const REDMOON_AFTER={
     rope:{colors:['#e01f3d','#ffb23a','#3ab8a8','#f0e2c8','#7a5ad0','#e87aa8'],slack:1.8,swing:.16,bow:true},tide:null,lamps:true,redRope:true}
 };
 // The one minute of real sunrise, right after she turns around. Pink, not gold. seconds in, and out
-export const SUNRISE={low:'#ff8fb2',high:'#ffd2dc',rise:22,stay:20,fade:18,sun:'#ffc2cf',strength:2.1};
+// at = where it comes up (x, z): left of the moon, low over the open sea, between the unfinished tower and the gate
+export const SUNRISE={at:[.407,.914],low:'#ff8fb2',high:'#ffd2dc',rise:13,stay:28,fade:19,sun:'#ffc2cf',strength:2.1};
