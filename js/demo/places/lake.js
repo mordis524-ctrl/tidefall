@@ -8,6 +8,7 @@ import {orchard,petals} from '../../bellwake/bloom.js';
 import {roll,drift} from '../../kit/groundStrokes.js';
 import {glowTex} from '../../core.js';
 import {deepPaint} from './deepPaint.js';
+import {rockMap} from './rockPaint.js';
 import {DEEP,LAKE,JETTY,COOK_SPOT,CAVE_OUT} from '../../data/demo/cave.js';
 
 const WL=DEEP-.16,TREE=[77.5,DEEP+15.4,178.5],SIZE=2.12;
@@ -39,16 +40,15 @@ export function createLake(kit,root,{add,halo}){
   {const m=add(wood);all.add(m);const b=m.clone();low.add(b);}
   // ---- the wall far behind, and the ceiling: dark, with veins of faint light ----
   {
-    const n=56,k=12,xyz=[],rgb=[],lit=[],idx=[],c=new T.Color(),d=new T.Color();
+    const n=96,k=24,xyz=[],rgb=[],lit=[],idx=[],c=new T.Color(),d=new T.Color(),RAMP=['#3d4f8c','#5f6cab','#8a86c4','#b8a4d6'].map(x=>new T.Color(x));
     for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){
-      const a=(i/n*1.24-.12)*Math.PI,v=j/k,bend=1+.1*drift(i*.5,j*.6,1.4,3)-.22*v*v,x=LAKE.at[0]-Math.cos(a)*(LAKE.rx+2.5)*bend,z=LAKE.at[1]-Math.sin(a)*(LAKE.rz+3)*bend+1,y=DEEP-.8+v*27+(drift(i,j,1.3,5)-.5)*1.5;
-      xyz.push(x,y,z);c.set(['#6d6bad','#5a78b0','#7f76b9','#4f72a8'][(i*7+j*3)%4]);rgb.push(c.r,c.g,c.b);
-      d.set('#2f9fc0').multiplyScalar(.6*Math.exp(-v*4)).add(c.set('#c06ad0').multiplyScalar(.36*Math.exp(-((v-.42)**2)*9)*Math.max(.25,Math.sin(a))));d.r+=.03;d.g+=.035;d.b+=.08;lit.push(d.r,d.g,d.b);
-      if(i<n&&j<k){const q=j*(n+1)+i;idx.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1);}
+      const a=(i/n*1.24-.12)*Math.PI,v=j/k,lump=(drift(i*.28,j*.42,1.5,3)-.5)*.17+(drift(i*.7,j*.9,1.3,5)-.5)*.07,bend=1+lump-.2*v*v,x=LAKE.at[0]-Math.cos(a)*(LAKE.rx+2.5)*bend,z=LAKE.at[1]-Math.sin(a)*(LAKE.rz+3)*bend+1,y=DEEP-.8+v*27;
+      xyz.push(x,y,z);const q=Math.max(0,Math.min(2.999,1.35-lump*9+(drift(i*.5,j*.5,2.2,8)-.5)*1.6)),m=Math.floor(q);c.copy(RAMP[m]).lerp(RAMP[m+1]||RAMP[3],q-m);rgb.push(c.r,c.g,c.b);   // what steps forward is lit
+      d.set('#3fc0d8').multiplyScalar(1.15*Math.exp(-v*4.2)).add(c.set('#d884e0').multiplyScalar(.95*Math.exp(-((v-.4)**2)*9)*Math.max(.3,Math.sin(a))));d.r+=.10;d.g+=.11;d.b+=.24;lit.push(d.r,d.g,d.b);
+      if(i<n&&j<k){const o=j*(n+1)+i;idx.push(o,o+1,o+n+1,o+1,o+n+2,o+n+1);}
     }
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
-    const f=g.toNonIndexed(),L=new T.Float32BufferAttribute(idx.flatMap(q=>[lit[q*3],lit[q*3+1],lit[q*3+2]]).map((v,i)=>v*(.62+.76*roll(Math.floor(i/9),5))),3);f.computeVertexNormals();
-    const m=add(f);f.setAttribute('lit',L);m.material=deepPaint({side:T.DoubleSide});all.add(m);const b=m.clone();low.add(b);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();
+    const m=add(g);g.setAttribute('lit',new T.Float32BufferAttribute(lit,3));m.material=deepPaint({map:rockMap(),side:T.DoubleSide},true);all.add(m);const b=m.clone();low.add(b);
   }
   // ---- the water ----
   const disc=new T.CircleGeometry(1,72).rotateX(-Math.PI/2);

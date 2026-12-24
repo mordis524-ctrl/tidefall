@@ -28,6 +28,9 @@ import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
 import {createSpoils} from './spoils.js';
 
+import {ELITE_TITLES} from '../data/elites.js';
+ELITE_TITLES.sailor='Quartermaster';   // there is only one Bosun in the demo
+
 const TOWN='applebellGreen',VALE='bellwake',KEEP='drownedKeep';
 // the way out of this land to that one
 const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[-9.5,95.6],[KEEP]:[19,75]},[KEEP]:{}};

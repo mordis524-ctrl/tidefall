@@ -31,7 +31,7 @@ Start it: add `?demo` to the game's link (localhost: `index.html?demo`). Its her
 2. **The Mage can be picked in the demo.** He is still hidden in the normal game.
 3. **A place card opens the Keep.** One is enough, three make it easier. So nobody walks into the Keep at level 1 by accident.
 4. **When you fall in the Keep you stand up in the room you fell in** (your rule for all dungeons), not at the start.
-5. **The Warrior takes 18% less damage in the demo.** The bots said he is the weakest of the five in the first hour.
+5. **The Warrior takes 26% less damage in the demo.** The bots said he is the weakest of the five in the first hour.
 6. The sky ray, the bell squall and the kites are off in the demo: they are the small events that meant nothing.
 7. **The Keep forgives.** Every time you fall in the same room it hits you 10% softer, three times at most. The game never says so.
 8. **For two players of different levels** both fight with the higher one’s strength. Otherwise a new friend dies in the first room.

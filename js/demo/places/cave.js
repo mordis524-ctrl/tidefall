@@ -9,7 +9,7 @@ import {glowTex,sun,hemi,sky} from '../../core.js';
 import {placeSfx} from '../../audio/demoPlaces.js';
 import * as C from '../../data/demo/cave.js';
 import {cutGround,ramp} from './hillGround.js';
-import {rockMap,slab,together} from './rockPaint.js';
+import {rockMap,slab,boulder,together} from './rockPaint.js';
 import {petals,cushion,meadow} from '../../bellwake/bloom.js';
 import {deepPaint,bake,hero} from './deepPaint.js';
 import {spotView} from './spotView.js';
@@ -25,6 +25,7 @@ function rockAt(x,z){
   if(inBrook(x,z)&&C.caveFloor(x,z)[0]>-3)return -8.75+.3*drift(x,z,2,4);
   const [d,h]=open(x,z);if(d<0)return h+(d>-.5?0:(drift(x,z,2.2,6)-.5)*.12);
   if(z<189)return h+Math.min(2.2+1.6*drift(x,z,2.4,8),d*2.2);   // behind the lake the rock stays low, the great wall stands there (lake.js)
+  if(x>55&&x<77&&z>228.6&&z<239&&open(x,z)[0]>0)return Math.min(-7.35,h+.12);        // the near bank of the brook is low and round
   const gx=open(x+.8,z)[0]-open(x-.8,z)[0],gz=open(x,z+.8)[0]-open(x,z-.8)[0],k=.5-.5*gz/(Math.hypot(gx,gz)||1),most=k<.32?.55:.55+(k-.32)**1.2*10.5,rise=k<.32?.35:.35+(k-.32)*7.5;   // k = 1: the floor lies south of here
   const cap=z<222&&z>200&&Math.abs(x-78)<16?DEEP+Math.max(.5,(z-205.5)*.45):99;   // nothing stands between the lake's own camera and the lake
   return Math.min(Math.max(cap,h),h+Math.min(most+(drift(x,z,3,8)-.5)*1.8*k,d*rise+(drift(x,z,1.7,9)-.5)*Math.min(1,d)*(.2+k)));
@@ -44,16 +45,19 @@ function tint(c,x,y,z,ny,{lo,hi}){
 }
 function floorPicture(){
   const S=12,cv=document.createElement('canvas');cv.width=(X1-X0)*S;cv.height=(Z1-Z0)*S;const g=cv.getContext('2d');g.setTransform(S,0,0,S,-X0*S,-Z0*S);
-  const moss={base:'#4f86a8',deep:'#37568f',mid:'#467aa6',light:'#69b8b0',tip:'#b6f0d8',bloom:['#ff9fd6','#9ff2ff','#ffd9a0']},b=painter(g,C.CAVE_BOX);
+  const moss={base:'#3b6485',deep:'#2b4470',mid:'#355b80',light:'#46808a',tip:'#6faea6',bloom:['#8a6f9a','#5f9aa8']},b=painter(g,C.CAVE_BOX);
   g.fillStyle='#5a78a8';g.fillRect(X0,Z0,X1-X0,Z1-Z0);b.meadow(()=>moss,(x,z)=>open(x,z)[0]<.4);
   // beside the way: a shelf of old dark rock, its edge worn and lit, moss in the cracks
   for(let i=0;i<9000;i++){const x=X0+roll(i,21)*(X1-X0),z=Z0+roll(i,22)*(Z1-Z0),d=open(x,z)[0];if(d<.25)continue;const r=.35+.95*roll(i,23)**2,t=(roll(i,24)-.5)*.9,rim=d<1.5,f=roll(i,25);
-    g.globalAlpha=.5;b.oval(x+.05,z+.13,r*1.06,r*.72,'#1f1d52',t);g.globalAlpha=.92;b.oval(x,z,r,r*.64,rim?['#8a83cc','#a297dc','#7473bd'][i%3]:['#4a4890','#565399','#3f4288','#5d57a6'][i%4],t);g.globalAlpha=.55;b.oval(x-r*.1,z-r*.17,r*.72,r*.34,rim?'#d9ceff':'#7a76c4',t);
+    g.globalAlpha=.5;b.oval(x+.05,z+.13,r*1.06,r*.72,'#1f1d52',t);g.globalAlpha=.92;b.oval(x,z,r,r*.64,rim?['#5c5a98','#676299','#50528c'][i%3]:['#3a3a74','#42417a','#33366e','#474480'][i%4],t);g.globalAlpha=.55;b.oval(x-r*.1,z-r*.17,r*.72,r*.34,rim?'#8f88bd':'#55549a',t);
     if(f<.3){g.globalAlpha=.6;b.oval(x+r*.3,z+r*.1,r*.6,r*.3,f<.15?'#3d9c98':'#58b89c',t);}}
   // where feet and water went: pale stone slabs, and wet sand by the lake
-  for(let i=0;i<3600;i++){const x=X0+roll(i,1)*(X1-X0),z=Z0+roll(i,2)*(Z1-Z0),[d]=C.caveFloor(x,z);if(d>-.55-.6*roll(i,3))continue;const r=.28+.5*roll(i,4),shore=z<211,c=shore?['#cdb7c9','#b9a7cf','#e0c9c6','#a99ac6']:['#a7a3cf','#8f8fc4','#b9b0d6','#8398c4'];
-    g.globalAlpha=.4;b.oval(x+.05,z+.1,r*1.08,r*.75,'#231f4c',roll(i,5)-.5);g.globalAlpha=.88;b.oval(x,z,r,r*.68,c[i%4],roll(i,5)-.5);g.globalAlpha=.4;b.oval(x-r*.1,z-r*.14,r*.7,r*.38,'#e9e4ff',roll(i,5)-.5);}
+  for(let i=0;i<1500;i++){const x=X0+roll(i,1)*(X1-X0),z=Z0+roll(i,2)*(Z1-Z0),[d]=C.caveFloor(x,z);if(d>-.55-.6*roll(i,3))continue;const r=.28+.5*roll(i,4),shore=z<211,c=shore?['#466d8c','#3f6282','#4c7490','#435f88']:['#5a7299','#4f668f','#647ba0','#4c6c92'];
+    g.globalAlpha=.28;b.oval(x+.05,z+.1,r*1.08,r*.75,'#231f4c',roll(i,5)-.5);g.globalAlpha=.88;b.oval(x,z,r,r*.68,c[i%4],roll(i,5)-.5);g.globalAlpha=.13;b.oval(x-r*.1,z-r*.14,r*.7,r*.38,'#d6e6ff',roll(i,5)-.5);}
   for(let i=0;i<600;i++){const a=roll(i,6)*6.283,k=.985+.05*roll(i,7),x=C.LAKE.at[0]+Math.cos(a)*C.LAKE.rx*k,z=C.LAKE.at[1]+Math.sin(a)*C.LAKE.rz*k;g.globalAlpha=.3;b.oval(x,z,.5+roll(i,8),.14,'#d9f6ff',roll(i,9)-.5);}
+  // the Cook's floor: swept, trodden dark earth, so the fire and whoever stands at it are the brightest things there
+  {const [cx,cz]=[C.COOK_SPOT.at[0]+.6,C.COOK_SPOT.at[1]-.2];for(const [q,al] of [[7.2,.55],[5.6,.6],[4.2,.6]]){const f=g.createRadialGradient(cx,cz,q*.25,cx,cz,q);f.addColorStop(0,'#2c2742');f.addColorStop(.6,'#2c2742cc');f.addColorStop(1,'#2c274200');g.globalAlpha=al;g.fillStyle=f;g.fillRect(cx-q,cz-q,q*2,q*2);}
+    for(let i=0;i<150;i++){const a=roll(i,71)*6.283,q=Math.sqrt(roll(i,72))*4.4;g.globalAlpha=.2;b.oval(cx+Math.cos(a)*q,cz+Math.sin(a)*q*.8,.3+.5*roll(i,73),.08+.1*roll(i,74),i%2?'#4b3f58':'#1f1b34',roll(i,75)-.5);}}
   // the slide: worn smooth, with a thread of water down the middle
   g.lineCap='round';g.lineJoin='round';const line=(w,c,a)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();C.SLIDE.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();};
   line(3.9,'#3f4f93',1);line(3.1,'#5f86c4',.9);line(2,'#57c4dc',.8);line(1,'#aef2f4',.6);
@@ -114,6 +118,13 @@ export function createCave(kit,hills,fall){
   const candle=halo(43.6,PIT.y+4.6,233.7,3.6,'#ffb45e',.7);halo(43.6,PIT.y+1,235,17,'#3fb4ff',.35);
   // ---- the stones that ring ----
   const brook=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:brookPicture(),transparent:true,opacity:.94,depthWrite:false}));brook.scale.set(8.6,1,3.6);brook.position.set(64.7,-8.05,226.4);root.add(brook);
+  // boulders and flat stones lie close together around the pool: nothing of its edge is straight
+  {
+    const list=[],B=stream(733);for(let i=0;i<46;i++){const a=i/46*6.283+(B()-.5)*.08,front=Math.sin(a)>.1,x=64.7+Math.cos(a)*(8.75+B()*.35),z=226.4+Math.sin(a)*(3.75+B()*.3);if(x<57.6&&z>226&&z<229.4||x>72.2&&z<227.6&&z>223.4)continue;
+      const q=(front?.62:.8)+B()*.5;list.push(front&&i%3?[slab(i*1.3+3,q*1.05,.5,'#7f7cb4'),x,-7.62-B()*.12,z,B()*6]:[boulder(i,q),x,-7.95,z,B()*6]);if(i%2)list.push([boulder(i+60,.3+B()*.25),x+Math.cos(a)*.9,-7.6,z+Math.sin(a)*.7,B()*6]);}
+    for(const [x,z,q] of [[57.4,231.2,1],[58.8,232,.8],[56.9,232.6,.6],[73.6,229.6,.95],[75,228.9,.7],[55,226.4,.8]])list.push([boulder(x|0,q),x,y(x,z)+.05>-7?-7.4:-7.6,z,x]);
+    add(together(list),deepPaint({map:rockMap()},true),null,strong);
+  }
   const HUES=['#ff8fd0','#ffb45e','#ffe07a','#9be27a','#5fe3d0','#6cc4ff','#b48bff'];
   add(together(C.STONES.map(([x,z],i)=>[slab(i*2.3+.7,1.12,1.1,'#9a93d6'),x,floorY[i]-.02,z,i*1.9,1])),deepPaint({map:rockMap()},true));
   // each stone carries a mark in the color of its note; the one whose turn it is breathes
@@ -127,7 +138,7 @@ export function createCave(kit,hills,fall){
 
   // ---- through the water ----
   const veil=document.createElement('div');veil.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#f4fffd 0%,#9fe6ea 38%,#2f8fb8 78%,#1b3f78 100%)';document.body.append(veil);
-  let pass=null,inside=false,shade=0,was=null;
+  let away=[],pass=null,inside=false,shade=0,was=null;
   function through(to,then){if(pass||st.dead)return;pass={t:0,to,then};placeSfx('through');game.moving=game.held=false;st.target=null;}
   const enter=()=>through(C.CAVE_START,()=>{come(true);});
   const leave=quick=>through(C.FALL.out,()=>{come(false);placeSfx('splash');kit.puff(C.FALL.out[0]-2,C.FALL.out[1]+1.4);if(quick)toast('Back where you started, and very wet');});
@@ -136,8 +147,10 @@ export function createCave(kit,hills,fall){
     if(on===inside)return;inside=on;root.visible=on;fall.hold(1.5);
     const fog=scene.fog;
     if(on){was={fog:fog.color.clone(),dense:fog.density,sun:sun.color.clone(),si:sun.intensity,hs:hemi.color.clone(),hg:hemi.groundColor.clone(),hi:hemi.intensity,env:scene.environmentIntensity,sky:sky.visible};
-      fog.color.set('#0c0a2a');fog.density=.0135;sun.color.set('#c9c2ff');sun.intensity=1.15;hemi.color.set('#93a4ff');hemi.groundColor.set('#4a2f6a');hemi.intensity=1;scene.environmentIntensity=.3;sky.visible=false;
+      fog.color.set('#0c0a2a');fog.density=.0135;sun.color.set('#ffe9cf');sun.intensity=2.7;hemi.color.set('#cfd6ff');hemi.groundColor.set('#8a6a8a');hemi.intensity=1.5;scene.environmentIntensity=.45;   // only the living take this light: they stand out from the painted dark
+      sky.visible=false;
     }else if(was){fog.color.copy(was.fog);fog.density=was.dense;sun.color.copy(was.sun);sun.intensity=was.si;hemi.color.copy(was.hs);hemi.groundColor.copy(was.hg);hemi.intensity=was.hi;scene.environmentIntensity=was.env;sky.visible=was.sky;was=null;}
+    if(on){const box=new T.Box3(),lamp=o=>o.isLight||o.children.some(lamp);away=scene.children.filter(o=>o.visible&&o!==root&&o!==player&&!o.userData.tfSky&&(o.userData.flat||o.isGroup&&o.children.length&&!lamp(o)&&!box.setFromObject(o).isEmpty()&&box.max.z<150));for(const o of away)o.visible=false;}else{for(const o of away)o.visible=true;away=[];}   // nobody sees the Vale from in here. Anything with a lamp stays: another number of lamps would rebuild every paint
     if(!on)clearFight();
     kit.trip.state.away=on?C.FALL.mouth:null;
   }
@@ -202,7 +215,7 @@ export function createCave(kit,hills,fall){
     enter,update,
     frame(cam){lake.frame?.(cam);if(inside)view.frame(cam,blend,what||GAPVIEW,clock);},restore(cam){view.restore(cam);},
     reset(){pass=null;veil.style.opacity=0;ride=null;C.play.sliding=false;come(false);clearFight();won=false;blend=still=0;saw=false;document.body.classList.remove('lookingOut');},
-    name:()=>inside?(player.position.z<212?'The Tree in the Lake':'Behind the Water'):'',
+    name:()=>inside?(player.position.z<212?'Lantern Lake':'Behind the Water'):'',
     pins:()=>[...kit.has('fall')?[{at:C.FALL.mouth,name:C.FALL_SITE.name,icon:'echo'}]:[]],
     zoom:k=>inside&&player.position.z<212?Math.max(k,1.3):0
   };
