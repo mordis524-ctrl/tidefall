@@ -701,5 +701,6 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
   const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
   const feel = (settings, at) => { if (shakeTime <= 0 || settings.shake >= amplitude * (shakeTime / shakeLife) ** 2) shake(settings.shake, settings.shakeDuration); impact(settings, at); };   // HITFEEL: camera and light only
-  return {cast,strike,play,render,samples,impact:feel};
+  const calm = () => { shakeTime = 0; };   // SCENE VIEWER
+  return {cast,strike,play,render,samples,impact:feel,calm};
 }

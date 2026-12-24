@@ -3,6 +3,7 @@
 export const HERO_MARK = {
   openInTowns: true,   // may big things (houses, roofs, bridges, tall trees) open or fade in front of the hero in towns? false = they stay whole there and he shows as a shape through them.
                        // Towns = zones of kind 'town' and Redmoon's city. Fighting areas always keep theirs. (js/land/land.js, js/island/paint.js, js/kit/shoreKit.js)
+  shapeInTowns: false, // may his shape show through a roof or a wall in towns? false = he is simply hidden there for a moment, as always
   me:     { line: '#d8f3fb', ring: '#5fe9ff', pool: '#59d8ff', veil: '#7deeff' },   // your own hero: moonlit water. Just under the brightness that glows (js/graphics/post.js), or the glow would wash out his dark line
   friend: { line: '#ffecd2', ring: '#ffc48a', pool: '#ff9a4d', veil: '#ffb877' },   // CO-OP: your friend: lantern light
   ink: '#120a26',                       // the dark line round the bright one, so it shows on snow and on lava

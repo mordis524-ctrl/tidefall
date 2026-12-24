@@ -11,7 +11,7 @@ import { overHero } from '../fx/giantFx.js';
 import { MODELS } from '../models.js';
 import { modelOf } from '../enemyPool.js';
 import { camera, scene } from '../core.js';
-import { collide, groundY } from '../world.js';
+import { ZONE, collide, groundY } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import * as THREE from 'three';
 import { G, bossScene, enemies, heroModel, hpBg, nums, player, st, stage } from './index.js';
@@ -27,6 +27,7 @@ function heightOf(e) { if (e.def.tall) return e.def.tall * (e.elite?.scale || 1)
 const probe = { x: 0, z: 0 };
 function behindSomething(p, S, dt) {
   if ((S.ask -= dt) > 0) return S.wall; S.ask = .12; S.wall = false;
+  if (!M.shapeInTowns && (ZONE.kind === 'town' || ZONE.land?.regionAt?.(p.x, p.z)?.city)) return false;
   for (let d = .5; d < 6.6 && !S.wall; d += .55) { probe.x = p.x; probe.z = p.z + d; collide(probe, .3); S.wall = Math.abs(probe.x - p.x) + Math.abs(probe.z - p.z - d) > .01; }
   return S.wall;
 }
