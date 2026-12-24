@@ -9,6 +9,8 @@ import { menuOpen } from '../menus.js';
 import { finish, step as loadStep, up as coverUp, waiting as coverWaits } from '../ui/loading.js';   // LOADING SCREEN
 import { titleFrame, titleShown } from '../title/titleScene.js';
 import { $, camera, renderer, rng, scene, sun, sunDir, toonOf } from '../core.js';
+import { bossMusic } from '../music.js';
+import { reportFacts } from '../ui/report.js';   // REPORT
 import { fetchSounds, getVolume, sfx, soundAllowed } from '../audio.js';
 import { bonus } from '../pets/petBonuses.js';
 import { soulBonus } from '../souls/soulState.js';
@@ -59,6 +61,7 @@ G.demo=NEW.demo&&!EDIT?(await import(coop.on?'../demo/coop.js':'../demo/index.js
 G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, once in a fight (js/favors/)
 if(boatHere(ZONE.id)&&!EDIT)G.boatTrip=(await import('../island/boatTrip.js')).createBoatTrip({zone:ZONE.id,scene,player,camera,G,st,moveTo,travel,sfx,coop,groundY:WORLD.groundY});   // ISLAND: Wendell and his boat, where he is
 if(NEW.opening&&ZONE.id==='startIsland'&&!coop.on&&!EDIT)G.opening=(await import('../opening/index.js')).createOpening({...GAME,...WORLD,scene,camera,renderer,sfx});   // OPENING: waking on the beach
+G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
@@ -68,6 +71,12 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
+// REPORT ("Report a problem", js/ui/report.js): what only the game knows. No hero name, no address of the page (a password can be in it).
+if(globalThis.tfErrors)tfErrors.canvas=renderer.domElement;   // the one picture whose end is the end (small stages let go of theirs on purpose)
+reportFacts(()=>{const P=player.position,n=enemies.filter(e=>!e.dead).length,gl=renderer.getContext(),card=gl.getExtension('WEBGL_debug_renderer_info');return [
+  ['Where',G.hero?`${ZONE.name}${NEW.demo?', demo':''} (${Math.round(P.x)}, ${Math.round(P.z)})`:'the title screen'],
+  ...(G.hero?[['Hero',`${CLASSES[G.hero.cls||'warrior']?.name}, level ${st.lvl}, health ${Math.round(st.hp)} of ${Math.round(st.maxHp)}${st.dead?', down':''}`],['Enemies nearby',n+(G.boss?', fighting '+G.boss.def.name:'')]]:[]),
+  ['Two players',coop.on?(coop.host?'yes, hosting':'yes, joined'):'no'],['Graphics',`${graphics.high?'High':'Low'}, ${card?gl.getParameter(card.UNMASKED_RENDERER_WEBGL):'unknown card'}`]];});
 // FPS METER: F8 or ?fps (js/graphics/fpsMeter.js)
 let meter=null;const meterOn=yes=>{try{localStorage.setItem('tf_fps',yes?'1':'0');}catch{/* storage blocked */}if(meter)meter.show(yes);else if(yes)import('../graphics/fpsMeter.js').then(m=>{meter=m.fpsMeter;meter.show(true);});};
 addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();meterOn(!meter?.on);}});
@@ -86,6 +95,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   G.t+=dt;
   if((titleHolds()||coverUp())&&G.hero)G.vale?.stream?.();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
+  G.ambience?.update(dt);bossMusic(G.hero&&G.boss?.type||null);   // VALE SOUNDS · MUSIC: a boss with a song of his own (js/data/music.js)
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.petBattle?.frame(dt)){heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});requestAnimationFrame(frame);return;}   // LAND: a pet battle has a stage of its own (js/battles/corner.js)
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}

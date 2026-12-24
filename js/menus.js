@@ -25,6 +25,7 @@ import {CLASSES} from './data/classes.js';
 import {NEW} from './data/newLooks.js';
 import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
 import {leave} from './ui/loading.js';import {carryScheme} from './controls/scheme.js';const withScheme=p=>{carryScheme(p);return p;};   // DEMO: off to the beach
+import {openReport} from './ui/report.js';   // REPORT: "Report a problem"
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
 // Each class card's drawn glyph (js/ui/icons.js).
 const CLASS_ICON = { warrior: 'sword', rogue: 'daggers', ranger: 'bow', mage: 'staff', summoner: 'orb' };
@@ -231,6 +232,7 @@ export function initMenus(h) {
   click('pSouls', () => { resume(); hooks.openHub('souls'); });   // SOULS: Soul Altar / Spirit Medium / Codex
   click('soulsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));
+  click('pReport', () => openReport()); click('setReport', () => openReport());   // REPORT
   click('pQuit', () => { hooks.quit(); openTitle(); });
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coin'));

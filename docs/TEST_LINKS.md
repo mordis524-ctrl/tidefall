@@ -28,18 +28,20 @@ Every link was opened on Dec 24, 10 am: no page errors.
 | 15 | Houses in towns | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | Once the rule is built: walk behind a house. Does it feel right, or do you lose your hero? | Rule (the owner, Dec 24, 10:09 am): **going into a building, its roof may go away, like in Diablo.** Walking behind a house in a town, the house stays whole. "I just don't want it to feel bad." Not built yet |
 
 ## Souls as crystal flames (Dec 24, noon)
-**These links work once branch claude/soul-flames is on main.** Souls drop 50 times as often here.
+Live since Dec 24, 1 pm (switch `soulFlames`). Souls drop 50 times as often here.
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| Souls in the Keep, silver marks | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky&new=soulFlames | Do they feel special when one drops? Right size? Turn them on for everybody? (switch `soulFlames`) | |
-| The same with black marks | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky&new=soulFlames&marks=black | Silver or black? | |
-| The Altar and the Codex (press O) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&souls=all&new=soulFlames | Do they look right on the pages? The seven that are not made yet are still balls | |
+| Souls in the Keep, silver marks | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky | Do they feel special when one drops? Right size? | |
+| The same with black marks | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&souls=lucky&marks=black | Is silver still the right pick? | |
+| The Altar and the Codex (press O) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&souls=all | Do they look right on the pages? The seven that are not made yet are still balls | |
 
 ## Everything else
 
 | What | Link | What to look at | Score |
 |---|---|---|---|
+| **Birds, wind and water in Bellwake (live)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=6 | Too loud, too quiet, does anything sound fake or get on your nerves? Walk to the brook and to the shore. Without them: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=6&old=valeSounds | nobody has heard it yet |
+| **"Report a problem" (live)** | https://mordis524-ctrl.github.io/tidefall/?demo | Esc, Report a problem, Copy report, then paste it in a text to yourself | |
 | **The new Warrior** (on for everybody since Dec 24, 7:50 am) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8 | Every move in a fight, and how he looks next to the other heroes. In town: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=warrior . Greatsword in both hands: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8&gear=Greatsword&new=twoHands . | 8.5 (Claude, from pictures and a video) |
 | **Sharp ground in Bellwake (live)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=6 | Does it run smoothly on High (F8 shows the frame rate)? Does the grass flicker while you walk? In talks and on Lookout Hill: https://mordis524-ctrl.github.io/tidefall/?demo . The old ground, to compare: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=6&old=closeGround | 7.4 blind (old ground 4.5) |
 | **How hard should the Captain be?** After he has played the demo's Captain as he is | as he is: https://mordis524-ctrl.github.io/tidefall/?demo&play&zone=drownedKeep&room=boss&lvl=4 harder: https://mordis524-ctrl.github.io/tidefall/?demo&play&zone=drownedKeep&room=boss&lvl=4&captain=1.4 hard: https://mordis524-ctrl.github.io/tidefall/?demo&play&zone=drownedKeep&room=boss&lvl=4&captain=1.7 | Which one feels like "Elden Ring light"? (his words, Dec 24, 10:57 am: not too easy) Then set `CAPTAIN` in js/data/demo/fights.js | bots win 39, 32 of 40; not measured at 1.7 (15 of 40 at 1.8) |

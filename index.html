@@ -80,6 +80,7 @@ body:has(#coopLobby) #load{z-index:20}   /* the co-op lobby stands in front of i
 <link rel="stylesheet" href="css/skillTree.css"><!-- SKILLTREE: the Crystal Tree Skills tab -->
 <link rel="stylesheet" href="css/coop.css"><!-- CO-OP: the lobby and the friend's health, messages, cards -->
 <link rel="stylesheet" href="css/ready.css"><!-- "Are you ready?" before a dungeon (js/ui/ready.js) -->
+<link rel="stylesheet" href="css/report.css"><!-- "Report a problem" (js/ui/report.js) -->
 <link rel="stylesheet" href="css/icons.css"><!-- ICONS: the drawn icon set (js/ui/icons.js) -->
 <link rel="stylesheet" href="css/glassTide.css"><!-- GLASS TIDE: health bar, boss bar (switch glassTide in js/data/newLooks.js); after the others -->
 <link rel="stylesheet" href="css/glassTide-bag.css"><!-- GLASS TIDE: the Bag and its tabs -->
@@ -91,6 +92,7 @@ body:has(#coopLobby) #load{z-index:20}   /* the co-op lobby stands in front of i
 globalThis.tfStyles=Promise.all(links.map(l=>new Promise(done=>{l.onload=l.onerror=done;})));document.head.append(all);}</script>
 </head>
 <body>
+<script src="js/report/errorLog.js"></script><!-- REPORT: remembers errors from the very start, sends nothing -->
 <div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
   <div class="ldArt"><img src="assets/art/loading.webp" alt="" fetchpriority="high" onload="this.parentNode.classList.add('on')"><div class="ldLamp"></div></div>
   <div class="ldShade"></div><img class="ldLogo" src="assets/art/logo-night.webp" alt="Tidefall" fetchpriority="high">
@@ -219,6 +221,7 @@ try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.
     <button id="pSettings" type="button" class="alt">Settings</button>
     <button id="pFull" type="button" class="alt" data-full></button><!-- FULL SCREEN: js/ui/fullScreen.js -->
     <button id="pEdit" type="button" class="alt">Creator</button>
+    <button id="pReport" type="button" class="alt">Report a problem</button><!-- REPORT: js/ui/report.js -->
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
   </div>
 </div>
@@ -265,7 +268,7 @@ try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.
     </div>
     <div class="lbl">Controls</div>
     <div class="keys" id="keyList"></div>
-    <p class="credit">Music made with Suno</p>
+    <div class="setLast"><button id="setReport" type="button" class="link">Report a problem</button><p class="credit">Music made with Suno</p></div>
     <button id="setBack" type="button">Back</button>
   </div>
 </div>
