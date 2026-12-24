@@ -64,3 +64,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - Many thin orange edges turn to noise from above: a few broad, bright furnace areas (chest, visor, sword) would read better.
 - The third blow (u05): a yellow scribble, the cape stands straight up. The thrown plate looks like a bowl of fire. In The Last Blow the fire washes over the blue safe places.
 - Entrance: the half-forged name is excellent (u25), but at first it is gray and see-through over the flames (u24). Death: flames swallow the head, the last pose is a dark tangle. Stars on the stunned boss look like a cartoon.
+
+## The Lighthouse Crab (blind judge, second try, Dec 24: 7.8)
+- The Barrel Roll is the weakest: a jumble of parts, the tower sticks out of its lane. Wish: one tight ball with the tower inside the lane, a heavy wave of sand in front, a deep furrow behind.
+- The shell that glows gold doesn't say whether it is danger, cover or a reward. Phase 2 and 3 look nearly the same. The mound at the start is a smooth lump, the falling rocks are gray blobs.
