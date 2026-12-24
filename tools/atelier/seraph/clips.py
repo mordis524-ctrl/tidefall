@@ -17,6 +17,11 @@ for k,s in(('R',1),('L',-1)):
     bk.HOLD['hand'+k]=('sword'+k,at['hand'+k]);ik('up'+k,'fore'+k,'hand'+k,(-.75*s,.55,-.35))
     bk.FOLLOW['foot'+k]='hips';bk.STICK.add('foot'+k);ik('thigh'+k,'shin'+k,'foot'+k,(-.10*s,-1,.1))
     for w,tip,fr,dm,li in(('f1',(-.17,-.03,-.02),2.3,.42,13),('f2',(-.44,.05,-.13),2.0,.40,14),('f3',(-.72,.20,-.17),1.8,.38,15),('f4',(-.90,.36,-.19),1.7,.38,15)): t=B.to_b(B.wing((tip[0],tip[1],tip[2]))*[s,1,1]);spring(w+k,t,fr,dm,li)
+for n_,(ax_,_) in B.HA.OPENS.items():      # the joints of her fingers: + opens them
+    for k,s in(('R',1),('L',-1)):
+        x=np.array([ax_[0]*s,-ax_[2],ax_[1]])*s;x=x/np.linalg.norm(x);y=np.cross((0,0,1.) if abs(x[2])<.9 else (1.,0,0),x);y/=np.linalg.norm(y);bk.AXIS[n_+k]=np.stack([x,y,np.cross(x,y)],1)
+def fingers(s,k,more=0.): return {n+s:(a*k+more*(1 if n[2]!='3' else .5),0,0) for n,(_,a) in B.HA.OPENS.items()}      # 0 = around the handle, 1 = limp and half open
+def lay(s,p,a,n): return {'hand%s.w'%s:tuple(np.array(p,float)-at['hand'+s]),'hand%s.a'%s:a,'hand%s.n'%s:n}      # a hand that has let go: where the wrist is, where the fingers point, where the back of the hand looks (the world, not her body)
 def P(*a):
     o={}
     for x in a: o.update(x)
@@ -129,7 +134,38 @@ RC=P(ST,body(0,34,.02,nod=10),LEGS,grip('R',0,(.36,-.55,-.35),(.15,-.25,.95)),gr
 RO=P(ST,body(0,-24,.50,nod=26),LEGB,grip('R',0,(-.85,.20,-.35),(-.35,-.55,-.76)),grip('L',0,(-.85,.20,-.35),(-.35,-.55,-.76)),wing1('R',22,-12,-28,-8),wing1('L',22,-12,-28,-8),{'capR':(0,30,0),'capL':(0,-30,0)})
 RO2=P(ST,body(0,30,.30,nod=-10),LEGB,grip('R',0,(-.90,-.10,-.15),(-.35,-.70,-.62)),grip('L',0,(-.90,-.10,-.15),(-.35,-.70,-.62)),wing1('R',26,-26,-26,-6),wing1('L',26,-26,-26,-6))
 clip('roar',84,keysof((0,ST),(12,RC),(19,RC),(24,RO),(34,RO),(42,RO2),(62,RO2),(84,ST)),fn=lambda f:{'head':(1.6*S_(f*2.7)*bump(f,24,64),2.2*S_(f*2.1)*bump(f,24,64),0),'chest':(1.1*S_(f*2.5)*bump(f,24,64),0,0),'w3R':(0,4*S_(f*1.9)*bump(f,24,64),0),'w3L':(0,-4*S_(f*1.9)*bump(f,24,64),0)},hit=24,note='folds up small, then everything at once')
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'death_draft.py')).read())
+# DEATH: thrown up, the left sword is gone, both knees hit the floor. She holds herself up on the other sword, tries to rise, can't. Her fingers open, the last sword slips away, she sinks onto her side, the open hand lands on the stone and her wing settles over her
+def feet(t,rot,L,R):      # both feet given as places in the world
+    M=bk.eul(rot)[:3,:3];return {'foot%s.w'%s:tuple(np.array(p,float)-(M@(at['foot'+s]-at['hips'])+at['hips']+np.array(t,float))) for s,p in(('L',L),('R',R))}
+def kneeling(x,y,z,rot):      # both knees on the floor: the lower she sits, the closer her feet
+    h=2.54+z;best=min(np.linspace(.05,1.1,60),key=lambda f:abs((h+.16)/2-np.sqrt(max(.81-((f*f+(h-.16)**2)/4),0))*f/np.hypot(f,h-.16)-.17));return feet((x,y,z),rot,(x+.26,y+best,.16),(x-.26,y+best,.16))
+def knees(z=-1.52,y=.25,x=0,lean=0,bow=0,neck=0,head=0,roll=0,turn=0): return {**kneeling(x,y,z,(lean,roll,0)),'hips.t':(x,y,z),'hips':(lean,roll,0),'spine':(bow*.45,roll*.5,0),'chest':(bow*.55,roll*.4,0),'neck':(neck,0,turn*.4),'head':(head,0,turn*.6)}
+def wingR(a,b=(0,0,0),c=(0,0,0)): return {'w1R':a,'w2R':b,'w3R':c}
+def wingL(a,b=(0,0,0),c=(0,0,0)): return {'w1L':a,'w2L':b,'w3L':c}
+OUT_L=lay('L',(1.35,-.10,3.9),(.75,-.15,.65),(.2,.95,-.1));HANG_L=lay('L',(.78,-.42,.95),(.12,-.25,-.96),(.85,-.45,.1));FLOOR_L=lay('L',(.72,-.62,.17),(.25,-.95,-.12),(.15,.1,.98));LAND_L=lay('L',(1.40,-.46,.15),(.78,-.62,.02),(.1,0,-1))
+HANG_R=lay('R',(-.55,-.80,.95),(.05,-.55,-.83),(-.75,-.5,.2));FALL_R=lay('R',(.10,-1.02,.75),(.0,-.75,-.60),(-.3,.4,.8));LAND_R=lay('R',(.30,-.98,.16),(-.34,-.94,.04),(0,.05,-1));LAND_R2=lay('R',(.32,-.98,.25),(-.32,-.92,.18),(-.12,.18,-.97))
+CRUTCH=lambda o=(.12,-.86,-.02):grip('R',0,o,(.05,-.20,-.98),EL)
+OL=grip('L',10,(-.65,.05,.65),(-.10,.92,.38))
+SL=dict(fingers('L',1))
+def dead(*a): return P(ST,OL,OUT_L,HANG_R,*a)
+E1=dead(body(12,-36,.30,y=.25,nod=-20),{'footL.w':(-.05,-.10,.45),'footR.w':(.04,-.35,.30)},grip('R',10,(-.80,-.20,.40),(-.25,.70,.67)),wing1('R',30,-30,-8,6),wing1('L',38,-20,-14,6),fingers('L',1.2))
+E2=dead(body(-6,8,-.45),{'footL.w':(.05,.50,.75),'footR.w':(-.05,.45,.75)},grip('R',0,(-.10,-.85,-.10),(.04,-.40,-.92),EL),wing1('R',50,20,14),wing1('L',-40,30,60),SL)
+E3=dead(HANG_L,knees(z=-1.60,lean=14,bow=40,neck=6,head=14),CRUTCH((.10,-.80,.05)),wing1('R',-30,-14,14,8),wing1('L',-44,10,58,8),SL)
+E4=dead(HANG_L,knees(z=-1.72,lean=10,bow=30,neck=4,head=16),CRUTCH(),wing1('R',-16,14,24),wing1('L',-38,20,60),SL)
+E5=dead(HANG_L,knees(z=-1.46,lean=2,bow=6,neck=-8,head=-16,turn=-10),CRUTCH((.10,-.84,-.28)),wing1('R',34,8,-4),wing1('L',-8,22,44),SL)
+E6=dead(HANG_L,knees(z=-1.74,lean=8,bow=24,neck=10,head=20,roll=2),CRUTCH((.10,-.86,-.02)),wing1('R',-18,20,26),wing1('L',-36,30,60),SL)
+E7=dead(FLOOR_L,HANG_R,knees(z=-1.80,x=-.10,lean=10,bow=30,neck=14,head=24,roll=14),CRUTCH((.10,-.86,-.02)),wing1('R',-8,30,30),wingL((-12,18,56),(0,0,30),(0,0,20)),SL,fingers('R',1.1))
+SIDE_={'hips.t':(-.62,.25,-2.26),'hips':(0,86,0),'spine':(13,-7,12),'chest':(18,-6,16),'neck':(8,8,-4),'head':(10,10,-8),**feet((-.62,.25,-2.26),(0,86,0),(-1.76,.42,.20),(-1.50,.02,.48))}
+MIDWAY={'hips.t':(-.40,.25,-1.97),'hips':(4,50,0),'spine':(14,4,-3),'chest':(18,4,-4),'neck':(12,4,0),'head':(18,6,0),**feet((-.40,.25,-1.97),(4,50,0),(-1.10,.72,.18),(-1.02,.86,.34))}
+OVER=wingR((-40,-24,69),(0,-41,28),(0,-51,-15));FLAT_L=wingL((-32,9,3),(0,-2,28),(0,-5,9))
+E8=dead(LAND_L,FALL_R,MIDWAY,CRUTCH((.10,-.86,-.02)),wingR((-22,14,58),(0,-14,26),(0,-28,0)),wingL((-22,2,30),(0,0,28),(0,-2,12)),fingers('L',1),fingers('R',1.15))
+E9=dead(LAND_L,LAND_R,SIDE_,CRUTCH((.10,-.86,-.02)),wingR((-38,18,58),(0,-14,18),(0,-26,-10)),FLAT_L,fingers('L',1),fingers('R',1.25))
+E9b=P(E9,LAND_R2,{'chest':(15,-6,16)},wingR((-39,14,60),(0,-18,21),(0,-32,-12)),fingers('R',.8))
+E10=P(E9,LAND_R,wingR((-40,-16,67),(0,-36,26),(0,-46,-14)),fingers('R',.95));E11=P(E9,LAND_R,OVER,fingers('R',.82),{'chest':(19,-6,16)})
+def dying(f): h=1-ss1(6,13,f);r=1-ss1(103,112,f);b=S_((f-150)*.105)*bump(f,150,196);return {'handL.h':(h,h,h),'handR.h':(r,r,r),'chest':(1.4*b,0,0),**fingers('R',.55*ss1(92,104,f)*(1-ss1(104,112,f)))}
+clip('death',228,keysof((0,ST),(6,E1),(12,E1),(26,E2),(33,E3),(48,E4),(60,E4),(76,E5),(84,E5),(98,E6),(112,E7),(126,E8),(136,E9),(140,E9b),(146,P(E9,wingR((-39,14,60),(0,-18,21),(0,-32,-12)))),(170,E10),(192,E11),(228,E11)),fn=dying,hit=33,note='both knees, the last sword slips out of her hand, she sinks onto her side, her open hand lands on the stone, her wing settles over her')
+bk.CLIPS['death']['loose']={'L':(10,[(30,(1.75,-.35,.12),(.75,-.65,0),(.6,.7,.1),'fall'),(35,(1.95,-.42,.22),(.80,-.58,-.05),(.55,.75,.2),'roll'),(40,(2.10,-.48,.10),(.86,-.50,0),(.5,.86,0),'fall'),(54,(2.30,-.55,.10),(.92,-.38,0),(.38,.92,0),'roll')]),
+ 'R':(104,[(109,(-.42,-1.12,1.50),(-.05,-.28,-.95),(.3,-.9,.2),'fall'),(121,(-.78,-1.42,.13),(-.72,-.69,.0),(.65,-.75,.1),'fall'),(125,(-.80,-1.46,.22),(-.75,-.66,-.06),(.62,-.76,.15),'roll'),(129,(-.82,-1.48,.10),(-.77,-.63,0),(.63,-.77,0),'fall'),(142,(-.86,-1.52,.10),(-.80,-.60,0),(.6,-.8,0),'roll')])}
 # where a blade may point along her arm for a moment, where it is stuck in the floor (it stays there, whatever she does), where the written direction counts more
-HOLDS=dict(slam=dict(stab=[(36,41)],stuck=[(40,78)],keep={40:3.,46:3.}),kneel=dict(stuck=[(0,90)],keep={0:3.}),free=dict(stuck=[(0,12)],keep={0:3.,10:3.}),cut2=dict(keep={22:2.,33:2.}),cut3=dict(keep={22:2.,33:2.,58:2.}),sweep=dict(keep={29:2.,31:2.}),death=dict(stuck=[]))
+HOLDS=dict(slam=dict(stab=[(36,41)],stuck=[(40,78)],keep={40:3.,46:3.}),kneel=dict(stuck=[(0,90)],keep={0:3.}),free=dict(stuck=[(0,12)],keep={0:3.,10:3.}),cut2=dict(keep={22:2.,33:2.}),cut3=dict(keep={22:2.,33:2.,58:2.}),sweep=dict(keep={29:2.,31:2.}),death=dict(stuck=[(35,103)],keep={33:3.,48:3.,60:3.,76:3.,84:3.,98:3.}))
 for k,v in HOLDS.items(): bk.CLIPS[k].update(v)

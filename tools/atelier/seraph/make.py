@@ -5,6 +5,8 @@ import os,sys,pickle,time,numpy as np,cv2,xatlas
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt,gaussian_filter,map_coordinates
 import meshoptimizer as mo
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from bones import *
 import helm as H
 import hands as HA
@@ -21,7 +23,9 @@ def soft(V,Fc,k=6):   # rounds off the torn rim a cut leaves, nothing else moves
 norm=lambda a,lo,hi:np.clip((a-np.percentile(a,lo))/(np.percentile(a,hi)-np.percentile(a,lo)+1e-9),0,1)
 HANDS=('s_hand','s_fa','s_fb','s_th1','s_th2','s_th3','s_sword_grip')
 def trim(Q):   # the empty end of her sleeve and the rod in it: her new hands start there (hands.py)
-    q=Q['arm'];r=q['V']-HA.ELBOW;t=r@HA.ARM;pa=-HA.R[:,2];a0=HA.ELBOW+HA.ARM*.070+pa*.0345;a1=HA.ELBOW+HA.ARM*.140+pa*.0125;ax=a1-a0;h=np.clip((q['V']-a0)@ax/(ax@ax),0,1);rod=np.linalg.norm(q['V']-a0-h[:,None]*ax,axis=1)<.0125;gone=(t>.1115)|((t>.066)&rod&((r@pa)>.0165));f=q['F'][~gone[q['F']].any(1)];u,i=np.unique(f,return_inverse=True)
+    q=Q['arm'];r=q['V']-HA.ELBOW;t=r@HA.ARM;p=r@-HA.R[:,2];gone=(t>.1115)|((t>.062)&(p>.0188+.05*np.maximum(.078-t,0)))|((t>.069)&(p>.0095)&(np.abs(r@HA.R[:,1])<.0118));f=q['F'][~gone[q['F']].any(1)];u,i=np.unique(f,return_inverse=True)
+    for k in('V','N','C','cv','cw'): q[k]=q[k][u]
+    f=i.reshape(-1,3);n=len(u);g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(n,n));_,l=connected_components(g,directed=False);keep=(np.bincount(l)>900)[l];f=f[keep[f].all(1)];u,i=np.unique(f,return_inverse=True)      # and the crumbs
     for k in('V','N','C','cv','cw'): q[k]=q[k][u]
     q['F']=i.reshape(-1,3)
 src={};low={}         # src: detail to bake from (V,N,A = light, second, glow)   low: V,F
@@ -35,7 +39,7 @@ def main():
         elif k=='sword':
             d=np.array([-.709,-.652,.271]);d/=np.linalg.norm(d);g=np.array([-.246,-.020,.160]);t=(V-g)@d;blade=step(.075,.100,t);sh=.34+.34*L*.7+.2*cv*.5;ac=np.abs((V-g-t[:,None]*d)@np.array([.415,-.695,-.586]));hw=np.interp(t,[.05,.10,.30,.40,.4275],[.0165,.0155,.0125,.0075,.0010]);ed=step(.60,.90,ac/hw)*blade;fu=step(.20,.06,ac/hw)*blade*step(.38,.30,t);A=np.stack([np.where(blade>.5,.22+.35*ac/hw+.1*cv,sh),(1-blade)*(.55+.45*step(.2,.9,cw)),np.clip(ed+fu*.28,0,1)],1);N=q['N']
             r=V-g-t[:,None]*d;V=g+d*(t*np.where(t>0,1.25,1.))[:,None]+r*(1+.62*step(.02,.09,t))[:,None]        # a longer, broader blade than she came with
-            q0=V-g;old=np.stack([d,np.array([.415,-.695,-.586])],1);old[:,1]/=np.linalg.norm(old[:,1]);old=np.c_[old,np.cross(old[:,0],old[:,1])];new=np.c_[HA.BLADE,HA.FLAT,np.cross(HA.BLADE,HA.FLAT)];q0=q0@old+[.0265,0,0];V=HA.GRIP+q0@new.T;N=N@old@new.T        # across her fist
+            q0=V-g;old=np.stack([d,np.array([.415,-.695,-.586])],1);old[:,1]/=np.linalg.norm(old[:,1]);old=np.c_[old,np.cross(old[:,0],old[:,1])];new=np.c_[HA.BLADE,HA.FLAT,np.cross(HA.BLADE,HA.FLAT)];q0=q0@old+[.0325,0,0];V=HA.GRIP+q0@new.T;N=N@old@new.T        # across her fist
         else:
             T_=cKDTree(V);dn,jn=T_.query(V,40,workers=-1);cs=(cw[jn]*1.).mean(1);gold=step(.50,.92,cs+.12*cv);dn,jn=T_.query(V,14,workers=-1);gold=gold[jn].mean(1)*(step(.165,.185,V[:,2]) if k=='thigh' else 1);gem=violet&(k=='torso')&(np.abs(V[:,0])<.022);sh=.20+.36*L+.13*cv+.15*cw;A=np.stack([sh,gold*~gem,gem*step(.1,.6,L)],1);N=q['N']
         A=np.clip(A,0,1);src[k]=(V,N,A);low[k]=less(V,Fc,budget[k]);log(k,len(Fc),'->',len(low[k][1]))

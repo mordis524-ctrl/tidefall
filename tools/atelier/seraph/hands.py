@@ -7,8 +7,8 @@ from sdf import *
 n_=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 ELBOW=np.array([-.160,.086,.147]);ARM=n_((-.062,-.072,.003));WRIST=ELBOW+ARM*.113
 R=np.stack([ARM,np.zeros(3),n_((-.757,.652,0))],1);R[:,2]=n_(R[:,2]-ARM*(R[:,2]@ARM));R[:,1]=np.cross(R[:,2],R[:,0])      # columns: x, y, z of the hand
-out=lambda p:WRIST+np.asarray(p,float)@R.T
-into=lambda p:((np.asarray(p,float)-WRIST)@R).astype(F)
+BIG=1.13      # armored hands: a little bigger than life, so that they read from the game's camera
+out=lambda p:WRIST+BIG*np.asarray(p,float)@R.T
 TILT=20.;HOLD=np.array([.0400,.0010,-.0175]);SHAFT=np.array([np.sin(np.radians(TILT)),np.cos(np.radians(TILT)),0]);EDGE=np.array([np.cos(np.radians(TILT)),-np.sin(np.radians(TILT)),0])     # the middle of her grip, where the blade points, where its edge looks
 GRIP=out(HOLD);BLADE=R@SHAFT;FLAT=R@EDGE
 # fingers: all knuckles of a row turn around one line (KN)
@@ -67,3 +67,8 @@ def pieces(mesh):      # -> [(name, V, F, N, A, triangles)] in the sculpture's s
     def hp(p,N): t=(p-HOLD.astype(F))@SHAFT.astype(F);g=((t<-.0325)|(np.abs(t-.0345)<.0026))*1.;w=np.sin(t*1500);return .20+.10*w*(1-g)+.20*N[:,2]*g+.18*g,g
     add('s_sword_grip',handle,hp,np.minimum(a,b)-.016,np.maximum(a,b)+.016,.0008,330)
     return o
+
+# how her hand opens: for every joint the line it turns around (sculpture axes) and how far it goes for a limp, half open hand
+_d=[np.array(THUMB[k+1])-np.array(THUMB[k]) for k in range(3)]
+_a2=n_(np.cross(_d[1],_d[0]));_t2=np.degrees(np.arccos(n_(_d[1])@n_(_d[0])));_a3=n_(np.cross(_d[2],_d[1]));_t3=np.degrees(np.arccos(n_(_d[2])@n_(_d[1])))
+OPENS={'fa1':(-AXIS,38),'fa2':(-AXIS,30),'fa3':(-AXIS,56),'fb1':(-AXIS,27),'fb2':(-AXIS,24),'fb3':(-AXIS,46),'th1':(R@n_((-.35,-.55,.35)),14),'th2':(R@_a2,_t2*.62),'th3':(R@_a3,_t3*.72)}

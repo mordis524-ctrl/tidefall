@@ -3,7 +3,7 @@
 # Channels of a clip it reads: handR.h (1 = holds the sword, 0 = let go), handR.w + handR.a + handR.n (a hand that has let go: where, where its fingers point, where its back looks), swordR.f (a loose sword: where its edge looks), foreR.p (moves the elbow)
 import numpy as np,bk,bones as B,hands as HA
 PIV={n:np.array(v) for n,_,v in B.bones()};TB=np.array([[1,0,0],[0,0,-1],[0,1,0.]])           # the sculpture's axes to Blender's
-S5=B.S;C=HA.HOLD*S5;th=np.radians(90-HA.TILT);ct,st=np.cos(th),np.sin(th);MIR=np.diag([-1.,1,1]);unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
+S5=B.S;C=HA.HOLD*HA.BIG*S5;th=np.radians(90-HA.TILT);ct,st=np.cos(th),np.sin(th);MIR=np.diag([-1.,1,1]);unit=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
 H0=TB@HA.R;SW0=np.c_[TB@HA.BLADE,TB@HA.FLAT,np.cross(TB@HA.BLADE,TB@HA.FLAT)]                        # hand and sword (blade, edge, flat) at rest, right side
 S0,K0,W0,G0=[PIV[n+'R'] for n in('up','fore','hand','sword')];L1,L2=np.linalg.norm(K0-S0),np.linalg.norm(W0-K0);POLE=np.array([-.75,.55,-.35])
 FULL=.975
@@ -66,6 +66,14 @@ def track(S,G,d,pole,loop):      # the smoothest row of comfortable ways to hold
             if loop: ra=np.arange(n)/(n-1)*end;phi=smooth(phi-ra,True,1.3)+ra;psi=smooth(psi,True,1.6)
             else: phi,psi=smooth(phi,False,1.2),smooth(psi,False,1.5)
     r=arm(S,G,d,e1,e2,pole,phi,psi);return e1,e2,phi,psi,r,price(r,psi)
+def falling(f,loose,kept,M):      # a sword nobody holds. loose = (last frame in her hand, [(frame, place of the grip, blade, edge, how), ...]) in the world; how: 'fall' speeds up, 'roll' slows down
+    from scipy.spatial.transform import Rotation as Ro,Slerp
+    f0,(p0,R0)=loose[0],kept
+    for f1,p,d,e,how in loose[1]:
+        d=unit(M@np.array(d,float));e=M@np.array(e,float);e=unit(e-d*(e@d));R1=np.stack([d,e,np.cross(d,e)],1);p1=M@np.array(p,float)
+        if f<=f1: q=(f-f0)/(f1-f0);u=q*q if how=='fall' else 1-(1-q)**2;pos=p0+(p1-p0)*(q if how=='fall' else u);pos[2]=p0[2]+(p1[2]-p0[2])*u;return pos,Slerp([0,1],Ro.from_matrix([R0,R1]))(u if how!='fall' else q**1.5).as_matrix()
+        f0,p0,R0=f1,p1,R1
+    return p0,R0
 def solve(name,fr,quiet=False):
     clip=bk.CLIPS[name];clip['name']=name;clip['_k']={k:bk.keyed(v) for k,v in clip['keys'].items() if '*' not in k};n=len(fr);loop=clip['loop'];rep={};stab=np.zeros(n,bool)
     for a,b in clip.get('stab') or []: stab[a:b+1]=True
@@ -88,19 +96,28 @@ def solve(name,fr,quiet=False):
                 for f in add: keep[f]=.25
                 fs=sorted(set(fs)|set(add))
             _,d,e1,e2,phi,psi,r=best
-        al=[];rb=[];R_=r
+        # what is left (a frame or two in the fastest turns): push the blade away from the arm there, softly
+        want_=np.where(stab,36.,48.)
+        for turn in range(6):
+            dot=np.clip((r['f']*d).sum(1),-1,1);al=np.degrees(np.arccos(dot));need=np.where(h>.98,np.maximum(want_-al,0),0)
+            if need.max()<1.5: break
+            ax=unit(np.cross(r['f'],d));v=ax*np.radians(need*1.25)[:,None];w=smooth(np.ones(n),loop,1.8)
+            v=np.stack([smooth(v[:,q],loop,1.8) for q in range(3)],1);peak=np.linalg.norm(v,axis=1).max()+1e-9;v*=min(3.,np.radians(need.max()*1.1)/peak);an=np.linalg.norm(v,axis=1);k=unit(v);d=unit(d*np.cos(an)[:,None]+np.cross(k,d)*np.sin(an)[:,None]+k*((k*d).sum(1)*(1-np.cos(an)))[:,None]);e1,e2,phi,psi,r,c=track(S,G,d,pole,loop)
+        al=[];rb=[];R_=r;loose=(clip.get('loose') or {}).get(s);kept=None
         for f,D in enumerate(fr):
             r={k:v[f] for k,v in R_.items()};sword=G[f]+r['shift'];Hm=np.stack([r['a'],r['y'],r['z']],1);W,K,fd,pl=r['W'],r['K'],r['f'],r['pl'];Rs=np.stack([d[f],unit(r['a']-d[f]*(r['a']@d[f])),np.zeros(3)],1);Rs[:,2]=np.cross(Rs[:,0],Rs[:,1])      # the edge looks where her knuckles look
             if h[f]<1:
                 k=h[f]*h[f]*(3-2*h[f]);wa=chan(clip,'hand%s.a'%s,f,(-.6*(1 if s=='R' else -1),-.3,-.7));wn=chan(clip,'hand%s.n'%s,f,(-.7*(1 if s=='R' else -1),0,.7));wa=unit(M@wa);wn=M@wn;wn=unit(wn-wa*(wn@wa));Hf=np.stack([wa,np.cross(wn,wa),wn],1);Wf=M@(PIV['hand'+s]+chan(clip,'hand%s.w'%s,f,(0,0,0)));from scipy.spatial.transform import Rotation as Ro,Slerp
                 Hm=Slerp([0,1],Ro.from_matrix([Hf,Hm]))(k).as_matrix();r=reach(S[f],Wf*(1-k)+W*k,Hm[:,0],Hm[:,1],Hm[:,2],pole[f],psi[f]*k);W,K,fd,pl=r['W'],r['K'],r['f'],r['pl'];ed=chan(clip,'sword%s.f'%s,f,M@Rs[:,1]);ed=M@ed;ed=unit(ed-d[f]*(ed@d[f]));Rf=np.stack([d[f],ed,np.cross(d[f],ed)],1);Rs=Slerp([0,1],Ro.from_matrix([Rf,Rs]))(k).as_matrix();sword=G[f]+k*(sword-G[f])
-            up=unit(K-S[f]);F1=frame(up,pl)@frame(unit(K0-S0),unit(PL0)).T;F2=frame(fd,pl)@frame(unit(W0-K0),unit(PL0)).T;t=np.radians(r['twist']-TW0);t=(t+np.pi)%(2*np.pi)-np.pi;q=bk.raa(fd,t*.62)[:3,:3]
+            if loose and f==loose[0]: kept=(sword.copy(),Rs.copy())
+            if loose and f>loose[0]: sword,Rs=falling(f,loose,kept,M)
+            up=unit(K-S[f]);F1=frame(up,pl)@frame(unit(K0-S0),unit(PL0)).T;F2=frame(fd,pl)@frame(unit(W0-K0),unit(PL0)).T;t=np.radians(r['twist']-TW0);t=(t+np.pi)%(2*np.pi)-np.pi;q=bk.raa(fd,float(np.clip(t*.62,-1.05,1.05)))[:3,:3]
             put={'up':(F1,S[f],S0),'fore':(F2,K,K0),'tw':(q@F2,K+F2@(PIV['twR']-K0),PIV['twR']),'hand':(Hm@H0.T,W,W0),'sword':(Rs@SW0.T,sword,G0)};old=D['hand'+s].copy()
             for b,(Rm,p,p0) in put.items(): m4=np.eye(4);m4[:3,:3]=M@Rm@M;m4[:3,3]=M@p-m4[:3,:3]@(M@p0);D[b+s]=m4
             rel=D['hand'+s]@np.linalg.inv(old)
             for b in D:
                 if b[-1]==s and b[:-1] in FINGERS: D[b]=rel@D[b]
-            al.append(np.degrees(np.arccos(np.clip(fd@d[f],-1,1))) if h[f]>.6 else 90.);rb.append((r['side'],r['flex'],r['twist'],np.linalg.norm(r['shift'])))
+            al.append(np.degrees(np.arccos(np.clip(fd@d[f],-1,1))) if h[f]>.98 and not(loose and f>loose[0]) else 90.);rb.append((r['side'],r['flex'],r['twist'],np.linalg.norm(r['shift'])))
         rep[s]=(np.array(al),np.array(rb))
         if not quiet: a_,b_=rep[s];i=int(a_.argmin());clip['least']=min(a_.min(),clip.get('least',999));print(f"{name:9s}{s} blade/arm least {a_.min():5.1f} at {i:3d}, under 45: {int((a_<45).sum()):3d} of {n:3d} | wrist to {np.abs(b_[:,0]).max():3.0f}/{np.abs(b_[:,1]).max():3.0f}, twist {np.abs(b_[:,2]).max():3.0f}, moved {b_[:,3].max():.2f} m, poses {len(fs)}")
     return rep

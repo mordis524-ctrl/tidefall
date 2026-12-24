@@ -3,7 +3,7 @@ import bpy,sys,os,pickle,json,cv2,time,numpy as np
 import clips,bk,bones as B
 import scene as S
 WK=os.environ.get('WK','/tmp/sw/');OUT=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../assets/models/seraph'))+'/';os.makedirs(OUT,exist_ok=True)
-FLIP=np.array([-1.,1,1]);TIP=5*(.4275*1.25+.0265)-.02      # from the middle of her grip to the point, metres
+FLIP=np.array([-1.,1,1]);TIP=5*(.4275*1.25+.0325)-.02      # from the middle of her grip to the point, metres
 def gather():
     D=pickle.load(open(WK+'low.pkl','rb'));V=[];N=[];Fc=[];U=[];M=[];W={};o=0;order=['body','wing']
     for name,q in D.items():
