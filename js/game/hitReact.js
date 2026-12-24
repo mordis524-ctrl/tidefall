@@ -53,7 +53,7 @@ export function reactTo(e, weight, dx = 0, dz = 0) {
   flashBody(e.g, again * F.flash * (tough ? HIT_LOOK.bossFlash : 1) * (graphics.reduceFlash ? HIT_LOOK.reducedFlash : 1));
   const d = Math.hypot(dx, dz), sz = e.def?.size || 1, p = e.g.position; if (d < 1e-3) return;
   if (weight !== 'ultimate' && G.t - (e.splashed ?? -9) > .12) {   // ultimates draw their own marks on everyone they hit
-    e.splashed = G.t; const back = .42 * sz, up = (big ? 1.6 : 1.05) * sz; splash.pop(p.x - dx / d * back, p.y + up, p.z - dz / d * back + .35, HIT_LOOK.splash[weight] * Math.min(1.6, .6 + .4 * sz), HIT_LOOK.splashColor[G.hero?.cls] || '#ffd05a', (p.x * 7.3 + G.t * 11) % 6.28); }
+    e.splashed = G.t; const back = .42 * sz, up = (big ? 1.6 : 1.05) * sz; splash.pop(p.x - dx / d * back, p.y + up, p.z - dz / d * back + .35, (NEW.bigHits ? HIT_LOOK.bigSplash : HIT_LOOK.splash)[weight] * Math.min(1.6, .6 + .4 * sz), HIT_LOOK.splashColor[G.hero?.cls] || '#ffd05a', (p.x * 7.3 + G.t * 11) % 6.28); }
   if (big) return;
   const a = F.lean / 1.7 * Math.min(1, .45 + .55 * (e.def?.kbMul ?? 1));   // heavy enemies lean less, the same way they are pushed less
   if (e.lean && e.lean.a * (1 - e.lean.t / HIT_LOOK.leanSeconds) > a) return;

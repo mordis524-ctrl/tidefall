@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {NEW} from '../data/newLooks.js';
 import {paint as p,camps,posts,den,mouth,exit,trail,stream} from '../zones/bellwake.js';
 import {sculpture} from './carve.js';
 
@@ -139,6 +140,7 @@ export function landmarks({scene,player}){
   for(const [x,z] of trail)add(pearl,x,z,(m,t,s)=>{m.visible=!s.found;m.position.y=.39+.18*Math.sin(t*3+x);},0,.29);
   for(const [i,[x,z]] of posts.entries())add(marker,x,z,(m,t,s)=>{m.visible=s.known.has(i);m.rotation.y=t*.26;});
   for(const c of camps){
+    if(NEW.demo&&c.id===0)continue;   // DEMO: this camp has a fire of its own (js/demo/scenery.js)
     if(!c.title){add(flag,c.x,c.z,(m,t,s)=>{m.visible=!s.won;});continue;}
     add(ward,c.x,c.z,(m,t,s)=>{
       const lit=s.claimed.has(c.id);

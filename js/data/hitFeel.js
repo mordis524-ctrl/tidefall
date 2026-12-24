@@ -20,6 +20,7 @@ export const HIT_LOOK = {
   leanSeconds: .42, wobble: 13,     // one lean back, then a small sway to rest
   squash: .75,                      // how much it is pressed together, as a share of the lean (.44 m lean = 19% shorter)
   splash: { light: .3, medium: .38, heavy: .52 },   // size of the painted burst at the contact point, in meters
+  bigSplash: { light: .4, medium: .54, heavy: .74 },   // the same with the switch `bigHits`
   holdEvery: .25,                   // at most one freeze this often, so a spin in a crowd never stutters
   splashColor: { warrior: '#ffb52e', rogue: '#ff4f78', ranger: '#ffd23e', mage: '#a77bff', summoner: '#7be08a' },
   color: { warrior: '#bfe9ff', rogue: '#ff8aa8', ranger: '#ffe08a', mage: '#c9a8ff', summoner: '#b8ffc4' },
