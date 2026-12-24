@@ -53,3 +53,5 @@ html body:not(#_) #settings #sizeMode button[aria-pressed=false]{background:var(
 #settings #keyList b{white-space:nowrap}
 #settings .credit{font:600 13px/1.3 Nunito,sans-serif;color:#b9d9e4;text-align:center;margin:4px 0}
 @media(min-height:860px){#settings .panel{gap:7px}#settings .panel>:is(.lbl,.setPair){margin-top:8px}}
+html:not(#_#__#___#____) #tfMini .chartNote :is(b,span){position:relative;z-index:1}
+html:not(#_#__#___#____) #tfMini .chartNote b{color:#ffe08a}

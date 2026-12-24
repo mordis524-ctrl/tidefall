@@ -46,7 +46,7 @@ html.glassTide:not(#_#__#___#____){
 @media (prefers-reduced-motion:reduce){& #bottom .ab .cd::after{animation:none!important}}
 
 /* ---------- boss bar: high in the window, clear of the boss ---------- */
-& #bossBar{top:calc(3*var(--u));width:calc(1000*var(--u));z-index:1}
+& #bossBar{top:calc(13*var(--u));width:calc(1000*var(--u));z-index:1}
 & #bossBar .nm{font:700 calc(33*var(--u))/1.05 Fraunces,Georgia,serif;color:#efe2ff;margin:0;white-space:nowrap}
 & #bossBar .bb{display:none}
 & .gtBoss{display:block;width:100%;height:calc(50*var(--u));margin-top:calc(-3*var(--u))}
