@@ -1,6 +1,6 @@
 # Two-player fights: who enemies go for, and how minions stay alive
 
-Dec 24 2026. Research only, nothing built. Scores are out of 10, for Tidefall.
+Dec 24 2026. The three changes at the end are built and on (switch `coopAggro`, owner's go Dec 24, 1:07 pm). The minion part is not. Scores are out of 10, for Tidefall.
 
 **Words (owner, Dec 24):** **minions** are everything that fights for you and can die: the Necromancer's skeletons now, other kinds later. **Pets** are only the small cute ones. When the owner says "pets" about fighting or dying, he usually means minions. Everything about dodging and staying alive below is for minions.
 
@@ -82,4 +82,4 @@ Then, for later: **heals when nobody has hit it for a few seconds (8/10)**, and 
 2. Packs split
 3. Elites hold a grudge
 
-All behind one switch, tested with two bots before it goes on.
+Built. Measured with one hero in front of the Captain and one hitting him harder from behind: before, 16 of 16 moves went at the one in front. Now 5 at him and 10 at the other.
