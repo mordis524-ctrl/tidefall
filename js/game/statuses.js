@@ -23,7 +23,7 @@ function readHero() {
     tell('shield', from, o);
   }
   if (companion.shield > 0) tell('shield', PETS[G.hero?.pets?.active]?.name || 'Your pet', { on: () => companion.shield > 0, amount: () => companion.shield || 0 });
-  if (st.invuln > 0 && st.invuln < 10) tell('safe', '', { left: () => st.invuln });
+  if (st.invuln > 0 && st.invuln < 10 && !st.telling)   /* telling: people talk or a scene plays (js/land/story.js), no glass around him then */ tell('safe', '', { left: () => st.invuln });
   // the Captain's flood and whatever else slows the hero through st.slowMul; a Frostbound elite tells it by itself (js/elites.js)
   if ((st.slowMul ?? 1) < .999 && !elites.slowed()) status.set(HERO, 'chill', { hold: true, slow: () => 1 - (st.slowMul ?? 1), from: 'Deep water' });
   const S = stones.now, N = S.N;

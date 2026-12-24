@@ -146,7 +146,7 @@ export function createLand(env) {
         lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots.filter(l => !l.of.late || !dress.gone(l.of.id)), player.position.x, player.position.z); }
         const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far && !whole ? 1 : 0) - v.y));      // under the gate and just behind it
       }
-      storyCam.save(cam); story?.lens(cam); if (whole) seen.value.y = -1e5; views.frame(cam); story?.frame(cam, dt); tower?.frame(cam, dt); ring?.frame(cam, dt);      // the talk's camera first: a look at something far away starts and ends there
+      storyCam.save(cam); story?.lens(cam); if (whole || story?.scene?.playing) seen.value.y = -1e5; views.frame(cam); story?.frame(cam, dt); tower?.frame(cam, dt); ring?.frame(cam, dt);      // the talk's camera first: a look at something far away starts and ends there
       moon?.update(dt, cam, inside); if (inside) return;
       if (sky) { cam.getWorldDirection(gaze); sky.root.visible = Math.asin(gaze.y) + cam.fov * .0088 > -.16; sky.update(clock.value, cam); }      // looking down at the hero, nobody sees it
       rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);

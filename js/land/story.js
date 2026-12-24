@@ -9,9 +9,11 @@ import {createPeople,posed} from './people.js';
 import {createDuels} from './duels.js';
 import {HITCH,HITCH_COURT} from '../data/land/hitch.js';
 import {createFilm} from './film.js';
+import {createScenePlayer} from '../scenes/scenePlayer.js';   // SCENES: people act a story out in the game's own picture
 import {createQuests} from '../quests/world.js';
 import {addLeaves} from '../games/chance.js';
 import {know,storyState} from '../story/facts.js';
+import {words} from '../quests/rules.js';
 import {fighting} from '../bellwake/calm.js';
 import {menuOpen} from '../menus.js';
 import {isWasd} from '../controls/scheme.js';
@@ -129,31 +131,44 @@ export function createStory(env,land,H,views,told,rooms=null){
     film=createFilm({film:told.film,drive:views.drive,volume:getVolume,hold(on){document.documentElement.classList.toggle('landFilmOn',on);G.paused=on;G.running=!on&&!!G.hero&&!st.dead;},onEnd(){film=null;}});waits=true;
   }
 
+  // ---- SCENES (js/scenes/) ----
+  let act=null,asked=params.get('scene');
+  function acting(){return act??=createScenePlayer({folk,hero:player,talk:quests.talk,land:land.id,talkLook:told.look,sfx:env.sfx,look:(shot,opt)=>views.look(shot,opt),
+    ground:(x,z)=>H.groundAt(x,z),clear:(a,b)=>clear([a[0],a[1]-views.lift.base,a[2]],[b[0],b[1]-views.lift.base,b[2]]),way:(a,b)=>ways.find(a,b,views.lift?.hero.under),
+    name:id=>id==='hero'?{name:hero.name,color:'#8fd0ff',voice:hero.voice??'anyone'}:told.people.find(p=>p.id===id)||{name:id},words:t=>words(t,hero),world:what=>env.game.G.vale?.moon?.[what]?.(),
+    pick:([id,a])=>{(storyState(hero).picks??={})[id]=a;env.save();},
+    hold(on){document.documentElement.classList.toggle('landFilmOn',on);G.moving=G.held=false;steps=null;st.target=null;}});}
+  // play(scene, then): from a quest, or from a link
+  function playScene(scene,then){return !!quests&&!film&&!quests.talking&&acting().play(scene,then);}
+  if(asked)import('../data/scenes/test.js').then(m=>{asked=m.SCENES.find(s=>s.id==='test.'+asked)||null;});
+
   // ---- keys and the pause menu ----
   addHelp();
-  function open(page){if(!quests||quests.talking||film)return;quests.openJournal(page);}
+  function open(page){if(!quests||quests.talking||film||act?.playing)return;quests.openJournal(page);}
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!live()||menuOpen()||e.target.closest?.('input,textarea,[contenteditable]')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();open(page);});
   {const after=document.getElementById('pSkills');if(after){button=document.createElement('button');button.type='button';button.id='pJournal';button.className='alt';button.textContent='Journal';button.onclick=()=>{document.getElementById('pResume').click();open('stories');};after.after(button);}}
 
   return {
-    knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!quests?.talking||duels.on||duels.kneeling,
+    knows:w=>!!hero&&know(hero,w,{zone:land.id}),busy:()=>!live()||!!film||!!act?.playing||!!quests?.talking||duels.on||duels.kneeling,
     get quests(){return quests;},set guests(g){const a=guests;guests=!a||!g?g:{greet:(p,x)=>a.greet?.(p,x)||g.greet?.(p,x)||null,away:p=>!!(a.away?.(p)||g.away?.(p)),seat:()=>a.seat?.()||g.seat?.()||0,hear(e){a.hear?.(e);g.hear?.(e);},pose:()=>a.pose?.()||g.pose?.()||null};/* the Tower and the Big Ring, side by side */},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,inRoom,
-    reset(){if(!G.hero)return;duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
+    playScene,get scene(){return act;},
+    reset(){if(!G.hero)return;act?.stop();duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
     update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(dt);follow(dt);bump();crowd(dt);},
     // the camera while people talk (land.js puts it back after the picture)
-    lens(cam){if(film||!quests||G.hero!==hero)return;quests.camera(cam);const f=quests.focus;if(f&&!views.far)seen.value.set(f.x,f.y-1.2,f.z);},
+    lens(cam){if(film||act?.playing||!quests||G.hero!==hero)return;quests.camera(cam);const f=quests.focus;if(f&&!views.far)seen.value.set(f.x,f.y-1.2,f.z);},
     // after the camera has its place, every drawn frame
     frame(cam,dt){
       if(G.hero&&G.hero!==hero)meet(G.hero);if(!quests)return;
       if(film&&waits&&!document.getElementById('load')){waits=false;film.start();}                  // not under the loading screen
       film?.update(dt);ways.update();
-      tell();if(quests.talking){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;}
+      if(typeof asked==='object'&&asked&&!film&&!document.getElementById('load')&&live()){const s=asked;asked=null;playScene(s);}
+      act?.update(Math.min(.1,dt));if(!act?.playing)tell();st.telling=quests.talking||!!act?.playing;if(st.telling){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;}
       cam.updateMatrixWorld();
-      quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
+      if(act?.playing)quests.talk.update(dt);else quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
       const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':guests?.pose?.()||(seat?'sit':quests.talking&&/^down\.(count|six|legs|ceiling|nine)$/.test(quests.talk.state?.scene||'')?'floor':null),dt,seat);
     },
-    clickAt(p,e){return !!quests&&!film&&(quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
+    clickAt(p,e){return !!quests&&!film&&(!!act?.playing||quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),
     asleep
   };
