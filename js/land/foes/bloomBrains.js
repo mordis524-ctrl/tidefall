@@ -11,7 +11,7 @@ const touch = (m, W) => W.minions().some(o => W.inside(m, o.x, o.z, .2));
 const BB = BLOOM_MOVES.blowball;
 const blowball = {
   breaks: ['wind', 'bump'],
-  birth(f) { f.next = rnd(1, 3.5); f.side = Math.random() * 6.28; },
+  birth(f) { f.next = rnd(.3, 2.2); f.side = Math.random() * 6.28; },
   think(f, p, dt, T, d, W) {
     f.next -= dt; const B = BB.breath;
     if (f.state === 'walk') {

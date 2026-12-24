@@ -13,9 +13,10 @@ def many(im,n,ang,L,W,cols,al,blur=.8,bend=.12,x=None):
     w,h=im.size
     return layer(im,lambda d:[stroke(d,r.random()*w,r.random()*h,r.gauss(*ang),r.uniform(*L),r.uniform(*W),(*r.choice(cols),r.randint(*al)),r.uniform(-bend,bend)) for _ in range(n)],blur)
 def straw(w,h):                                                        # stalks lying down the slope, some crossing, dark gaps between them
-    im=sheet(w,h,(236,214,184));im=many(im,120,(up,.10),(200,520),(30,80),[(255,236,190),(170,116,110),(255,250,220)],(30,80),5)
-    im=many(im,520,(up,.13),(90,330),(5,15),[(255,250,224),(255,240,196),(140,84,92),(190,136,110),(255,255,244)],(60,170),.7)
-    im=many(im,70,(up,.7),(80,240),(5,11),[(255,252,232),(128,72,88)],(80,180),.5);return im
+    im=sheet(w,h,(238,214,176));im=many(im,120,(up,.2),(120,360),(20,60),[(255,236,190),(170,116,110),(255,250,220)],(40,90),5)
+    im=many(im,900,(up,.22),(60,230),(6,13),[(150,84,84),(176,112,92),(206,150,112)],(80,170),.4,.04)
+    im=many(im,1100,(up,.24),(60,250),(6,12),[(255,244,196),(255,234,170),(255,248,214),(248,220,160)],(110,210),.3,.04)
+    im=many(im,120,(up,.8),(70,190),(6,10),[(255,248,214),(255,238,180)],(150,220),.3,.04);return im
 def petal(w,h):                                                        # veins that run up and fan out, a pale rim of light
     im=sheet(w,h,(240,222,214));W,H=im.size;im=many(im,60,(up,.10),(220,600),(30,90),[(255,246,226),(190,120,140),(255,232,204)],(30,80),6)
     im=layer(im,lambda d:[d.line([(W/2+(x-W/2)*(.35+.65*math.sin(math.pi*min(1,t/9*.8+.1))),H-H*t/9) for t in range(10)],fill=(*r.choice([(150,70,104),(255,250,236)]),r.randint(50,110)),width=r.randint(3,8),joint='curve') for x in (W*i/22 for i in range(23))],1.6)

@@ -4,7 +4,7 @@
 import * as T from 'three';
 const MOST = 170, S = Math.sin, C = Math.cos;
 function seedShape() {                                                       // a stalk and an umbrella of seven rays, in its own colors
-  const pos = [], col = [], put = (p, c) => { pos.push(...p); col.push(...c); }, GOLD = [.95, .55, .16], WHITE = [1, .96, .84], SHADE = [.80, .72, .92], N = 7;
+  const pos = [], col = [], put = (p, c) => { pos.push(...p); col.push(...c); }, GOLD = [.95, .55, .16], WHITE = [1, .93, .74], SHADE = [.80, .72, .92], N = 7;
   for (const [a, b] of [[.014, 0], [0, .014]]) { put([-a, 0, -b], GOLD); put([a, 0, b], GOLD); put([0, .30, 0], WHITE); }
   for (let i = 0; i < N; i++) { const a = i / N * 6.283, d = 3.1416 / N; put([0, .28, 0], WHITE); put([S(a - d) * .07, .31, C(a - d) * .07], SHADE); put([S(a) * .20, .36, C(a) * .20], WHITE); put([0, .28, 0], WHITE); put([S(a) * .20, .36, C(a) * .20], WHITE); put([S(a + d) * .07, .31, C(a + d) * .07], SHADE); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
@@ -32,7 +32,7 @@ export function bloomTools(W) {
         const s = list[i]; s.t += dt; if (s.t > s.life) { list[i] = list.at(-1); list.pop(); continue; }
         if (s.ring) { const k = s.t / s.sec, r = k < 1 ? .5 + (s.R - .5) * k : s.R + (1 - Math.exp(-(k - 1) * .7)) * 1.6, up = Math.max(0, s.t - s.sec); o.position.set(s.x + S(s.a) * r, s.y + S(k * 5 + s.a * 3) * .08 + up * up * 1.1 - Math.min(1, k) * .25, s.z + C(s.a) * r); o.rotation.set(k < 1 ? 1.25 : 1.25 * Math.exp(-up * 3), s.a, 0); }
         else { s.x += (s.vx + .5) * dt; s.z += s.vz * dt; s.y += s.vy * dt; o.position.set(s.x, s.y, s.z); o.rotation.set(S(s.t * 3 + s.a) * .3, s.turn + s.t * s.spin * .4, S(s.t * 2.3) * .3); }
-        o.scale.setScalar(s.size * Math.min(1, s.t * 14, (s.life - s.t) * 2.5) * 1.25); o.updateMatrix(); mesh.setMatrixAt(n++, o.matrix);
+        o.scale.setScalar(s.size * Math.min(1, s.t * 14, (s.life - s.t) * 2.5) * 1.1); o.updateMatrix(); mesh.setMatrixAt(n++, o.matrix);
       }
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
     },

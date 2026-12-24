@@ -13,7 +13,7 @@ from bloom_paint import REG as MYREG, OUT as MYOUT
 K.OUT=MYOUT;K.REG.clear();K.REG.update(MYREG);FACTOR['ember']='#ffffff'
 def pal(**kw):
     for k,v in kw.items():TINT[k]=np.array([list(bytes.fromhex(c)) for c in v.split()])/255
-pal(poppy='4a0c3a 98194a e2343c ff6238 ff9e46 ffe08c',gold='5a2440 a4513a dd8a2e f9bf45 ffe27c fff7cc',hay='4c1f3e 94503c cf8c38 efbe4e ffe07e fff6c4',stem='143a44 1f6a52 4aa04e 93cc52 d4ec7a fbffc0',
+pal(poppy='4a0c3a 98194a e2343c ff6238 ff9e46 ffe08c',gold='5a2440 a4513a dd8a2e f9bf45 ffe27c fff7cc',hay='4e1640 9e4032 da8226 f3b536 fcd65c ffee9c',stem='143a44 1f6a52 4aa04e 93cc52 d4ec7a fbffc0',
     corn='1e1a5a 2c3f9e 3f78ee 6aa8ff aed6ff f2fbff',tang='5a1a3a a83a3a ee6e2e ff9a3c ffc870 fff0c0',mag='4a0a4a 98186e e83a90 ff6cae ffb0cc fff0f0',cream2='5a3a60 a07a90 dcbca4 f8e6c0 fffae0 ffffff',butter='6a3440 b0703c e2b03e f8d85a fff09a fffbe0',dark='140614 2a0c26 4a1636 6e2648 9a4058 d08070')
 C=lambda h:np.array(list(bytes.fromhex(h)))/255
 ease=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
@@ -25,7 +25,15 @@ def face(P,tints,out,mat='paint',**k):
     for a,b in zip(P,P[1:]+P[:1]):N+=a.cross(b)
     t=tints if isinstance(tints,list) else [tints]*len(P)
     if N.dot(Vector(out))<0:P=P[::-1];t=t[::-1]
+    if k.get('reg')=='straw':k.setdefault('ppm',250)
     add(P,mat,t,**k)
+def hloft(rows,caps=(False,False)):
+    """Hay from rings: every face with its own bit of the picture, so the stalks stay thin."""
+    for A,B in zip(rows,rows[1:]):
+        ca=sum((p for p,_ in A),Vector((0,0,0)))/len(A);cb=sum((p for p,_ in B),Vector((0,0,0)))/len(B)
+        for i in range(len(A)):j=(i+1)%len(A);q=[A[i],A[j],B[j],B[i]];m=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4;face([p for p,_ in q],[c for _,c in q],m-(ca+cb)/2,reg='straw',along=cb-ca,ppm=230)
+    for on,R,s in((caps[0],rows[0],-1),(caps[1],rows[-1],1)):
+        if on:face([p for p,_ in R],[c for _,c in R],(rows[-1][0][0]-rows[0][0][0])*s,reg='straw')
 def out(name,height):
     LAMPS.clear();K.finish(name,ground=True,floor=False,reach=.35,rig=True,extra=dict(rig=True,creature=True,height=height))
     p=MYOUT/f'{name}.glb';b=p.read_bytes();n=struct.unpack('<I',b[12:16])[0];J_=json.loads(b[20:20+n]);rest=b[20+n:]       # its own picture instead of the city's three
@@ -75,31 +83,31 @@ if 'blowball' in TODO:
     for nm,sd in(('L',1),('R',-1)):
         with node('cheek'+nm):ball((sd*.185,.895,.325),(.125,.105,.10),pal='poppy',v=.66,n=9,m=5)
     with node('fluff'):                                                 # the clock: every seed has its own small umbrella
-        N=60;F=Vector((0,.16,1)).normalized();k0=len(faces)
+        N=66;F=Vector((0,-.05,1)).normalized();k0=len(faces)
         for i in range(N):
             y=1-2*(i+.5)/N;a=i*2.39996;o=Vector((cos(a)*sqrt(1-y*y),y,sin(a)*sqrt(1-y*y)))
-            if o.dot(F)>.60 or y<-.86:continue
-            R=.64+J(.03);T=BC+o*R;s=o.orthogonal().normalized();u=o.cross(s);w=(s*.5+u*.8).normalized()*.012;q=.21+J(.025)
-            add([BC+o*.30-w,BC+o*.30+w,T],'paint',tint('gold',.8),reg='plain');n=7;tw=J(1)
-            tip=[T+(s*cos(tau*j/n+tw)+u*sin(tau*j/n+tw))*q+o*.055 for j in range(n)];mid_=[T+(s*cos(tau*(j+.5)/n+tw)+u*sin(tau*(j+.5)/n+tw))*q*.44+o*.012 for j in range(n)]
+            if o.dot(F)>.70 or y<-.84:continue
+            R=.70+J(.035);T=BC+o*R;s=o.orthogonal().normalized();u=o.cross(s);w=(s*.5+u*.8).normalized()*.012;q=.225+J(.03)
+            add([BC+o*.30-w,BC+o*.30+w,T],'paint',tint('gold',.8),reg='plain');n=8;tw=J(1)
+            tip=[T+(s*cos(tau*j/n+tw)+u*sin(tau*j/n+tw))*q+o*.055 for j in range(n)];mid_=[T+(s*cos(tau*(j+.5)/n+tw)+u*sin(tau*(j+.5)/n+tw))*q*.36+o*.012 for j in range(n)]
             for j in range(n):face([T,mid_[j-1],tip[j],mid_[j]],tint('cream2',.9),o,reg='plain')
         def col(p):
-            d=(p-BC);l=d.length;h=d.normalized();sky=.5+.5*h.y;c=C('9c7ec4')*(1-sky)+C('fff4d8')*sky;c=c*(.80+.22*max(0,h.dot(Vector((-.4,.75,.5)))));g=1-ease(.50,.68,l);return c*(1-g*.75)+C('ffb83c')*g*.75*(.55+.45*sky)
-        shine(k0,'ember',lambda p:col(p)*.78)
+            d=(p-BC);l=d.length;h=d.normalized();sky=.5+.5*h.y;c=C('d79ac8')*(1-ease(.12,.62,sky))+C('fff8e2')*ease(.12,.62,sky);c=c*(.90+.14*max(0,h.dot(Vector((-.4,.75,.5)))));g=1-ease(.56,.74,l);return c*(1-g)+C('ffc24a')*g*(.62+.38*sky)
+        shine(k0,'ember',lambda p:col(p)*.86)
     out('bloom_blowball',1.75)
 
 # ================================================================ TWO-LIPS: a tulip that never opens. Well, it opens once
 if 'twolip' in TODO:
-    fresh();seed(52);HY=.98;bones({'root':((0,0,0),None),'coil':((0,.24,0),'root'),'head':((0,HY,0),'root'),'up':((0,HY+.02,.02),'head'),'low':((0,HY+.02,.02),'head'),'tongue':((0,HY,.08),'head'),'leafL':((.10,.26,0),'root'),'leafR':((-.10,.26,0),'root')})
+    fresh();seed(52);HY=1.20;bones({'root':((0,0,0),None),'coil':((0,.24,0),'root'),'head':((0,HY,0),'root'),'up':((0,HY+.02,.02),'head'),'low':((0,HY+.02,.02),'head'),'tongue':((0,HY,.08),'head'),'leafL':((.10,.26,0),'root'),'leafR':((-.10,.26,0),'root')})
     with node('root'):                                                  # a bulb that pulled itself out
         turn([(.0,.10,.25),(.05,.25,.40),(.15,.30,.56),(.26,.20,.70),(.34,.09,.84)],pal='tang',n=11,reg='leaf',caps=(True,False),v=-.02)
         for i in range(7):a=tau*i/7+.3;s,c=sin(a),cos(a);tube([(s*.17,.06,c*.17,.035),(s*.32,.045,c*.32,.028),(s*.42+J(.04),.015,c*.42+J(.04),.006)],.03,pal='cream2',v=.55,n=4,reg='wood')
     with node('coil'):                                                  # the spring
-        n=34;P=[(sin(t*tau*3.2)*(.175-.05*t),.25+t*.72,cos(t*tau*3.2)*(.175-.05*t),.066-.014*t) for t in np.linspace(0,1,n)];tube(P,.06,pal='stem',v=.52,n=6,reg='leaf',caps=True)
+        n=36;P=[(sin(t*tau*3.6)*(.19-.06*t),.25+t*.94,cos(t*tau*3.6)*(.19-.06*t),.064-.012*t) for t in np.linspace(0,1,n)];tube(P,.06,pal='stem',v=.52,n=6,reg='leaf',caps=True)
     for nm,sd in(('L',1),('R',-1)):
-        with node('leaf'+nm):blade([(sd*.10,.26,0),(sd*.30,.62,.03),(sd*.52,.80,.08),(sd*.74,.74,.13),(sd*.90,.50,.17)],[.09,.15,.16,.11,.004],'stem',.40,upv=(-sd*.4,.9,0),fold=.3,dv=.3)
+        with node('leaf'+nm):blade([(sd*.10,.26,0),(sd*.34,.66,.04),(sd*.62,.90,.10),(sd*.92,.86,.17),(sd*1.12,.60,.22)],[.10,.18,.20,.14,.004],'stem',.40,upv=(-sd*.4,.9,0),fold=.3,dv=.3)
     # the bud lies along +z. Six petals: three above, three below. L = along, a = around
-    LEN=1.02;prof=lambda t:.085+.335*sin(pi*min(1,t*1.18))**.72*(1-.30*ease(.62,1,t))
+    LEN=1.10;prof=lambda t:.085+.325*sin(pi*min(1,t*1.18))**.72*(1-.30*ease(.62,1,t))
     def petalp(a,t,o=0):
         point=abs(((a/(pi/3))%1)-.5)*2;end=LEN*(1-.17*point**1.6);bulge=1+.10*(1-point)*sin(pi*t);r_=(prof(t)*bulge+o);return Vector((cos(a)*r_*1.04,HY+sin(a)*r_*.96,end*t+.02))
     for nm,a0,a1 in(('up',0,pi),('low',pi,tau)):
@@ -131,7 +139,7 @@ if 'twolip' in TODO:
     with node('tongue'):
         for x,y,l in((0,-.05,.44),(-.09,.02,.34),(.09,.02,.34)):
             k0=len(faces);tube([(x*.4,HY+y*.4,.20,.020),(x,HY+y,.20+l*.6,.020),(x*1.4,HY+y*1.5,.20+l,.022)],.02,pal='gold',v=.8,n=4);ball((x*1.4,HY+y*1.5,.22+l),.050,pal='gold',v=.9,n=6,m=4);shine(k0,'ember',lambda p:C('ffe27a') if p.z>.45 else C('ff8a2a')*.8)
-    out('bloom_twolip',1.6)
+    out('bloom_twolip',2.1)
 
 # ================================================================ LOOSE KITE: somebody let go of him. He hasn't
 if 'kite' in TODO:
@@ -141,7 +149,7 @@ if 'kite' in TODO:
     bones(B);top,bot,lf,rt=(0,.86),(0,-1.02),(.74,.22),(-.74,.22)
     def sail(x,y):                                                      # full of wind: the middle hangs back, the corners pull forward
         u=abs(x)/.74;w=(y-.22)/(.64 if y>.22 else 1.24);return Vector((x*S_,KY+y*S_,.15*(u**1.5)+.12*w*w-.10*(1-u)*(1-abs(w))))
-    PN=[('poppy',.56,top,lf),('butter',.62,top,rt),('corn',.52,bot,lf),('tang',.60,bot,rt)]
+    PN=[('poppy',.54,top,lf),('butter',.80,top,rt),('corn',.54,bot,lf),('mag',.56,bot,rt)]
     with node('kite'):
         n=5
         for pl,v,a,b in PN:
@@ -166,7 +174,7 @@ if 'kite' in TODO:
             for i in range(4):
                 a,b=Vector(q[i]),Vector(q[(i+1)%4])
                 for k in(.22,.5,.78):m=a.lerp(b,k);d=(b-a).normalized();nn=Vector((-d.y,d.x))*.035;p0,p1=sail(*(m-nn))+Vector((0,0,.03)),sail(*(m+nn))+Vector((0,0,.03));e=Vector((d.x,d.y,0))*.010;face([p0-e,p0+e,p1+e,p1-e],tint('cream2',.9),(0,0,1),reg='plain',ao=0)
-        patch(.40,.36,.12,.11,.3,'mag',.58);patch(-.27,-.40,.11,.13,-.25,'stem',.56);patch(-.20,.55,.09,.08,.5,'corn',.5)
+        patch(.40,.36,.12,.11,.3,'tang',.66);patch(-.27,-.40,.11,.13,-.25,'stem',.56);patch(-.20,.55,.09,.08,.5,'corn',.5)
         for sd in(-1,1):                                                # two buttons that don't match, and the stitches over them
             c=sail(sd*.23,.12)+Vector((0,0,.05));r_=.125 if sd>0 else .105;turn_=[(sin(tau*i/10)*r_,cos(tau*i/10)*r_) for i in range(10)]
             face([c+Vector((x,y,-.02)) for x,y in((x*1.28,y*1.28) for x,y in turn_)],tint('dark',.12),(0,0,1),reg='plain',ao=0);k0=len(faces);P=[c+Vector((x,y,.012)) for x,y in turn_]
@@ -204,8 +212,9 @@ def tuftring(y,R,l,n,pal_,v,at=(0,0),flare=.35,sq=1,w=1.1,skip=None,ph=0):
         h=tau/n*w/2;ll=l*rng.uniform(.75,1.3);o=lambda b:Vector((sin(b),0,cos(b)*sq));c=Vector((at[0],y,at[1]))
         P0,P1=c+o(a-h)*R*.90,c+o(a+h)*R*.90;M0,M1,M=c+o(a-h*.85)*(R+ll*flare*.55)-UP*ll*.5,c+o(a+h*.85)*(R+ll*flare*.55)-UP*ll*.5,c+o(a)*(R+ll*flare*.75+.05)-UP*ll*.45;T=c+o(a+J(.05))*(R+ll*flare)-UP*ll;q=v+J(.07)+.10*cos(a-.5)*0+.08*sin(-a)
         top=c+o(a)*R*.97+UP*.03
-        face([P0,M0,M,top],[tint(pal_,q-.02),tint(pal_,q+.05),tint(pal_,q+.22),tint(pal_,q+.14)],o(a),reg='straw',along=(0,1,0),ao=.7);face([top,M,M1,P1],[tint(pal_,q+.14),tint(pal_,q+.22),tint(pal_,q+.0),tint(pal_,q-.06)],o(a),reg='straw',along=(0,1,0),ao=.7)
-        face([M0,T,M],[tint(pal_,q+.05),tint(pal_,q+.16),tint(pal_,q+.22)],o(a),reg='straw',along=(0,1,0),ao=.4);face([M,T,M1],[tint(pal_,q+.22),tint(pal_,q+.12),tint(pal_,q)],o(a),reg='straw',along=(0,1,0),ao=.4)
+        T0,T1=T.lerp(M0,.30)-UP*ll*rng.uniform(-.05,.22),T.lerp(M1,.45)-UP*ll*rng.uniform(-.1,.12);K_=M.lerp(T,.12);h_=UP*.0+o(a)*.0
+        face([P0,M0,M,top],[tint(pal_,q-.06),tint(pal_,q+.02),tint(pal_,q+.24),tint(pal_,q+.16)],o(a),reg='straw',along=T-top,ao=.7);face([top,M,M1,P1],[tint(pal_,q+.16),tint(pal_,q+.24),tint(pal_,q-.02),tint(pal_,q-.10)],o(a),reg='straw',along=T-top,ao=.7)
+        face([M0,T0,K_],[tint(pal_,q+.02),tint(pal_,q+.30),tint(pal_,q+.06)],o(a),reg='straw',along=T-top,ao=.3);face([K_,T1,M1],[tint(pal_,q+.10),tint(pal_,q+.34),tint(pal_,q-.04)],o(a),reg='straw',along=T-top,ao=.3);face([M0.lerp(M,.5),K_,M],[tint(pal_,q+.1),tint(pal_,q+.06),tint(pal_,q+.24)],o(a),reg='straw',along=T-top,ao=.3);face([M,K_,M1.lerp(M,.5)],[tint(pal_,q+.24),tint(pal_,q+.1),tint(pal_,q+.1)],o(a),reg='straw',along=T-top,ao=.3)
 def straws(at,d,n=6,l=.3,r=.08,v=.66):
     d=Vector(d).normalized();s=d.orthogonal().normalized();u=d.cross(s);at=Vector(at)
     for i in range(n):a=tau*i/n+J(.4);o=s*cos(a)+u*sin(a);p=at+o*r*.4;e=at+d*l*rng.uniform(.7,1.2)+o*r*rng.uniform(1.2,2.4);w=d.cross(o).normalized()*.026;add([p-w,p+w,e],'paint',[tint('hay',v-.1)]*2+[tint('hay',v+.24)],reg='straw',ao=.2)
@@ -217,48 +226,48 @@ if 'haymaker' in TODO:
     for nm,sd in(('L',1),('R',-1)):                                     # two sheaves to stand on, tied hard
         with node('leg'+nm):
             turn([(0,.36,.18),(.10,.33,.36),(.32,.22,.46),(.46,.27,.44),(.72,.34,.40)],pal='hay',n=9,at=(sd*.38,0,.02),reg='straw',caps=(True,False),wob=.07);tube([(sd*.38+sin(a)*.235,.34,.02+cos(a)*.235) for a in np.linspace(0,tau,9)],.040,pal='poppy',v=.42,n=4,caps=False,reg='weave')
-            tuftring(.17,.28,.18,7,'hay',.44,(sd*.38,.02),flare=.9)
+            tuftring(.17,.28,.18,6,'hay',.44,(sd*.38,.02),flare=.9)
     def rows_(R,at=(0,0),n=14,wob=.05):
         out_=[]
         for y,rx,rz,z,v in R:out_.append([(Vector((at[0]+sin(tau*k/n)*rx*(1+J(wob)),y,z+cos(tau*k/n)*rz*(1+J(wob)))),tint('hay',v+.08*sin(-tau*k/n)+J(.03))) for k in range(n)])
         return out_
     with node('body'):
-        loft(rows_([(.46,.55,.50,0,.20),(.62,.86,.76,0,.30),(.92,.95,.84,.0,.42),(1.30,.88,.78,.02,.46)]),'paint','straw',(True,False));tuftring(.86,.88,.52,13,'hay',.46,sq=.88,flare=.30);tuftring(1.24,.88,.44,12,'hay',.52,sq=.88,flare=.30,ph=.24)
+        hloft(rows_([(.46,.55,.50,0,.14),(.62,.86,.76,0,.24),(.92,.95,.84,.0,.36),(1.30,.88,.78,.02,.42),(1.42,.40,.36,.02,.30)]),(True,True));tuftring(.86,.88,.52,11,'hay',.36,sq=.88,flare=.30);tuftring(1.24,.88,.44,10,'hay',.48,sq=.88,flare=.30,ph=.24)
         tube([(sin(a)*.99,1.00+.03*sin(3*a),cos(a)*.90) for a in np.linspace(0,tau,15)],.050,pal='poppy',v=.44,n=5,caps=False,reg='weave')                      # the band he was tied with
     with node('chest'):
         gap=lambda a:abs(((a+pi)%tau)-pi)<.62
-        loft(rows_([(1.18,.86,.74,.03,.40),(1.45,.90,.74,.05,.50),(1.74,.82,.68,.08,.56),(1.98,.60,.52,.10,.62),(2.12,.36,.34,.10,.68)]),'paint','straw',(False,True))
-        tuftring(1.66,.84,.46,13,'hay',.58,(0,.05),sq=.84,flare=.34,skip=lambda a:abs(((a+pi)%tau)-pi)<.40);tuftring(1.96,.64,.40,11,'hay',.66,(0,.10),sq=.88,flare=.42,ph=.2,skip=gap)
+        hloft(rows_([(1.10,.45,.40,.03,.22),(1.18,.86,.74,.03,.40),(1.45,.90,.74,.05,.48),(1.74,.82,.68,.08,.60),(1.98,.60,.52,.10,.72),(2.12,.36,.34,.10,.78)]),(True,True))
+        tuftring(1.66,.84,.46,11,'hay',.60,(0,.05),sq=.84,flare=.34,skip=lambda a:abs(((a+pi)%tau)-pi)<.40);tuftring(1.96,.64,.40,9,'hay',.72,(0,.10),sq=.88,flare=.42,ph=.2,skip=gap)
         for sd in(-1,1):straws((sd*.62,1.92,.05),(sd*.8,1,.1),7,.34,.12)
         flower((.56,1.93,.34),(.35,.85,.5),.15,'poppy',.58,'dark');flower((.72,1.76,.44),(.6,.6,.6),.11,'corn',.62);flower((-.66,1.90,.18),(-.5,.9,.3),.13,'corn',.60)
     with node('head'):                                                  # no neck, no face: a hole in the straw, and something in there is awake
-        loft(rows_([(1.80,.42,.40,.30,.42),(2.02,.50,.46,.26,.58),(2.26,.44,.42,.22,.66),(2.46,.26,.26,.18,.74),(2.56,.08,.08,.16,.86)],n=11),'paint','straw',(True,True))
-        tuftring(2.44,.24,.46,9,'hay',.76,(0,.18),flare=.55,skip=lambda a:abs(((a+pi)%tau)-pi)<.32);straws((0,2.52,.14),(.1,1,-.25),9,.40,.10,.74)
-        ci=Vector((0,2.06,.665));hole_=[(sin(tau*i/11)*.335,cos(tau*i/11)*.215-.02*abs(sin(tau*i/11))) for i in range(11)]
+        hloft(rows_([(1.80,.42,.40,.30,.42),(2.02,.50,.46,.26,.58),(2.26,.44,.42,.22,.66),(2.46,.26,.26,.18,.74),(2.56,.08,.08,.16,.86)],n=11),(True,True))
+        tuftring(2.44,.24,.46,8,'hay',.80,(0,.18),flare=.55,skip=lambda a:abs(((a+pi)%tau)-pi)<.32);straws((0,2.52,.14),(.1,1,-.25),9,.40,.10,.74)
+        ci=Vector((0,2.06,.665));hole_=[(sin(tau*i/11)*.37,cos(tau*i/11)*.25-.02*abs(sin(tau*i/11))) for i in range(11)]
         for i in range(11):
             a,b=hole_[i],hole_[(i+1)%11];face([ci+Vector((a[0],a[1],.10-.42*abs(a[0]))),ci+Vector((b[0],b[1],.10-.42*abs(b[0]))),ci+Vector((0,0,.075))],[tint('dark',.16),tint('dark',.16),tint('dark',.0)],(0,0,1),reg='plain',ao=0)
         for i in range(11):                                             # the straw around it, pulled together over the eyes like a brow
-            a=tau*i/11;x,y=sin(a),cos(a);p=ci+Vector((x*.335,y*.215,.10-.14*abs(x)));e=ci+Vector((x*.62,y*.44,-.10-.12*abs(x)));t=Vector((-0,0,.12));w=Vector((y,-x,0))*.125;ins=p-Vector((x*.10,y*.07+(.05 if y>.3 else 0),-.07))
+            a=tau*i/11;x,y=sin(a),cos(a);p=ci+Vector((x*.37,y*.25,.10-.14*abs(x)));e=ci+Vector((x*.62,y*.44,-.10-.12*abs(x)));t=Vector((-0,0,.12));w=Vector((y,-x,0))*.125;ins=p-Vector((x*.10,y*.07+(.05 if y>.3 else 0),-.07))
             face([e-w,ins,p-w*.8],[tint('hay',.40),tint('hay',.80),tint('hay',.5)],(x,y,1),reg='straw',ao=.2);face([e-w,e+w,ins],[tint('hay',.46+.12*y)]*2+[tint('hay',.86+.1*y)],(x,y,1),reg='straw',ao=.2);face([e+w,p+w*.8,ins],[tint('hay',.40),tint('hay',.5),tint('hay',.80)],(x,y,1),reg='straw',ao=.2)
         for sd in(-1,1):                                                # ember eyes, slanted
-            k0=len(faces);c=ci+Vector((sd*.135,-.02,.125));P=[c+Vector(z) for z in((-sd*.085,-.035,0),(0,-.058,.0),(sd*.075,.0,-.02),(sd*.095,.068,-.03),(0,.028,.0))];m=c+Vector((0,-.01,.02))
+            k0=len(faces);c=ci+Vector((sd*.16,-.02,.15));P=[c+Vector(z)*1.18 for z in((-sd*.115,-.050,0),(0,-.082,.0),(sd*.105,.0,-.02),(sd*.13,.098,-.03),(0,.040,.0))];m=c+Vector((0,-.01,.02))
             for i in range(5):face([P[i],P[(i+1)%5],m],tint('gold',.8),(0,0,1),reg='plain',ao=0)
-            shine(k0,'ember',lambda p,m=m:C('ffe07a') if (p-m).length<.01 else C('ff5a1c'))
+            shine(k0,'ember',lambda p,m=m:C('ffd65a') if (p-m).length<.01 else C('ff3c10'))
             k0=len(faces)
-            for i in range(9):a,b=tau*i/9,tau*(i+1)/9;q=c+Vector((0,0,.03));add([q,q+Vector((cos(a)*.20,sin(a)*.15,0)),q+Vector((cos(b)*.20,sin(b)*.15,0))],'ray',[C('ff6a1e')*.55,C('000000'),C('000000')],reg='plain',ao=0)
+            for i in range(9):a,b=tau*i/9,tau*(i+1)/9;q=c+Vector((0,0,.03));add([q,q+Vector((cos(a)*.27,sin(a)*.20,0)),q+Vector((cos(b)*.27,sin(b)*.20,0))],'ray',[C('ff6a1e')*.55,C('000000'),C('000000')],reg='plain',ao=0)
     with node('fork'):                                                  # it went in years ago. He keeps it, for the day he meets the farmer
         d=Vector((.30,.86,-.62)).normalized();o=Vector((.12,1.72,-.60));tube([o-d*.10,o+d*.55,o+d*1.12],.042,pal='gold',v=.36,n=6,reg='wood');tube([o+d*1.02,o+d*1.16],.054,pal='poppy',v=.52,n=6)
         s=d.cross(Vector((0,0,1))).normalized();tube([o+d*.06-s*.26,o+d*.09,o+d*.06+s*.26],.030,pal='corn',v=.22,n=5)
         for k in(-.26,-.09,.09,.26):tube([o+d*.07+s*k,o-d*.14+s*k*1.05,o-d*.40+s*k*.95],.022,pal='corn',v=.34,n=4)
     for nm,sd in(('L',1),('R',-1)):
         with node('arm'+nm):                                            # arms of twisted straw
-            tube([(sd*.60,1.76,.04,.24),(sd*.86,1.66,.08,.235),(sd*1.06,1.44,.12,.20),(sd*1.18,1.24,.16,.18)],.2,pal='hay',v=.50,n=8,reg='straw')
+            tube([(sd*.60,1.76,.04,.24),(sd*.86,1.66,.08,.235),(sd*1.06,1.44,.12,.20),(sd*1.18,1.24,.16,.18)],.2,pal='hay',v=.50,n=7,reg='straw')
             for t in(.34,.70):p=Vector((sd*.66,1.74,.05)).lerp(Vector((sd*1.17,1.28,.16)),t);ax=Vector((sd*.55,-.6,.12)).normalized();s=ax.orthogonal().normalized();u=ax.cross(s);tube([p+(s*cos(a)+u*sin(a))*(.245-.03*t) for a in np.linspace(0,tau,8)],.030,pal='hay',v=.22,n=4,caps=False,reg='weave')
-            tuftring(1.86,.20,.34,7,'hay',.66,(sd*.72,.05),flare=.8)
+            tuftring(1.86,.20,.34,6,'hay',.66,(sd*.72,.05),flare=.8)
         with node('fore'+nm):tube([(sd*1.17,1.30,.15,.18),(sd*1.26,1.04,.24,.165),(sd*FX,.80,FZ,.16)],.17,pal='hay',v=.46,n=8,reg='straw');straws((sd*1.24,1.22,.10),(sd*.8,.2,-.6),5,.22,.08)
         with node('fist'+nm):                                           # a round bale for each fist: rolled up, you can count the turns
-            R,W=.44,.60;n=14;rim=lambda x,r_,v:[(Vector((sd*FX+x,FY+cos(tau*k/n)*r_,FZ+sin(tau*k/n)*r_)),tint('hay',v+.20*cos(tau*k/n)+.05*(k%2))) for k in range(n)]
-            loft([rim(-W/2,R*.90,.44),rim(-W/2+.06,R,.56),rim(0,R*1.02,.52),rim(W/2-.06,R,.56),rim(W/2,R*.90,.44)],'paint','straw',(False,False))
+            R,W=.47,.62;n=12;rim=lambda x,r_,v:[(Vector((sd*FX+x,FY+cos(tau*k/n)*r_,FZ+sin(tau*k/n)*r_)),tint('hay',v+.20*cos(tau*k/n)+.05*(k%2))) for k in range(n)]
+            hloft([rim(-W/2,R*.90,.44),rim(-W/2+.06,R,.56),rim(0,R*1.02,.52),rim(W/2-.06,R,.56),rim(W/2,R*.90,.44)])
             for e in(-1,1):
                 for j,(r0,r1,v) in enumerate(((.90,.70,.68),(.70,.50,.34),(.50,.30,.72),(.30,.0,.36))):
                     for k in range(n):
@@ -266,11 +275,11 @@ if 'haymaker' in TODO:
                         if j==3 and k%2:continue
                         if j==3:P=[q(r0,a),q(r0,b),q(r0,tau*(k+2)/n),q(0,0)]
                         face(P,tint('hay',v+.12*cos(a)),(e,0,0),reg='straw',ao=0)
-            for x in(-.15,.15):tube([(sd*FX+x,FY+cos(a)*R*1.03,FZ+sin(a)*R*1.03) for a in np.linspace(0,tau,n+1)],.028,pal='poppy',v=.42,n=4,caps=False,reg='weave')
+            for x in(-.15,.15):tube([(sd*FX+x,FY+cos(a)*R*1.03,FZ+sin(a)*R*1.03) for a in np.linspace(0,tau,n+1)],.030,pal='poppy',v=.42,n=3,caps=False,reg='weave')
         with node('hot'+nm):                                            # when he burns: flames out of the bale (scaled to nothing until then)
             k0=len(faces)
-            for i in range(9):
-                a=tau*i/9;x=(-.2,.02,.22)[i%3];c=Vector((sd*FX+x,FY+cos(a)*R*.86,FZ+sin(a)*R*.86));o=Vector((0,cos(a),sin(a)));l=.34+.16*(i%2)+.18*max(0,cos(a));t=Vector((0,-sin(a),cos(a)));T=c+(o*.7+UP*.6).normalized()*l;s=Vector((1,0,0))*.13;b=[c-s,c+t*.13,c+s,c-t*.13]
+            for i in range(6):
+                a=tau*i/6;x=(-.2,.02,.22)[i%3];c=Vector((sd*FX+x,FY+cos(a)*R*.86,FZ+sin(a)*R*.86));o=Vector((0,cos(a),sin(a)));l=.34+.16*(i%2)+.18*max(0,cos(a));t=Vector((0,-sin(a),cos(a)));T=c+(o*.7+UP*.6).normalized()*l;s=Vector((1,0,0))*.13;b=[c-s,c+t*.13,c+s,c-t*.13]
                 for j in range(4):p,q=b[j],b[(j+1)%4];m_=(p+q)/2+(T-c)*.45+((p+q)/2-c)*.7;face([p,q,m_],[C('ffd84a')]*3,(p+q)/2-c,reg='plain',ao=0);face([p,m_,T],[C('ffd84a')]*3,(p+q)/2-c,reg='plain',ao=0);face([m_,q,T],[C('ffd84a')]*3,(p+q)/2-c,reg='plain',ao=0)
-            cc=Vector((sd*FX,FY,FZ));shine(k0,'ember',lambda p,cc=cc:C('ffe886') if (p-cc).length<.42 else C('ff9a2a') if (p-cc).length<.64 else C('ff3f1c'))
+            cc=Vector((sd*FX,FY,FZ));shine(k0,'ember',lambda p,cc=cc:C('ffc23a') if (p-cc).length<.53 else C('ff7a1c') if (p-cc).length<.70 else C('dc220e'))
     out('bloom_haymaker',2.7)

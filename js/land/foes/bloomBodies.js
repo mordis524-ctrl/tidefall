@@ -19,7 +19,7 @@ export const bloomBodies = creature => ({
       for (const [n, d] of SIDES) { b.size('cheek' + n, Math.max(.45, .62 + hold * 1.15 - puff * .1)); b.move('cheek' + n, d * hold * .06, hold * .01, hold * .04); }
       b.move('brow', 0, -.028 * hit + .055 * sad - .02 * hold, .015 * hold); b.turn('brow', 0, 0, 0); b.size('brow', 1, 1 - 1.7 * sad); b.size('lip', 1 - hold * .5 + puff * .3, 1 - hold * .2 + puff * 1.6); b.move('lip', 0, 0, puff * .05 + hold * .03);
       for (let i = 0; i < 4; i++) { const sx = i < 2 ? 1 : -1, sz = i % 2 ? -1 : 1, st = S(w + (sx * sz > 0 ? 0 : Math.PI)); b.turn('leg' + i, -st * .42 * v, 0, sx * (Math.max(0, st) * .26 * v - hold * .05)); }
-      b.glow(.86 + hold * .32 + .04 * S(t * 2.2)); return b;
+      b.glow(.84 + hold * .10 + .04 * S(t * 2.2)); return b;
     };
     return { ...b, pose, fall(t) {                                          // plop, on his back, and all four roots in the air
       if (!t) b.tick(0); const a = step(0, .28, t), e = step(1.3, 1.7, t); b.size('fluff', Math.max(.001, 1 - t * 7)); b.man.rotation.set(-a * 1.5, 0, 0); b.man.position.set(0, a * .36 + S(clamp((t - .26) / .2) * Math.PI) * .09, 0); b.size('brow', 1, -.7);
@@ -29,26 +29,26 @@ export const bloomBodies = creature => ({
     const b = creature('twolip');
     const pose = (s, k, v, t) => {
       b.tick(t); const wind = b.ease('wind', s === 'wind' ? step(0, .7, k) : 0, 16), snap = b.ease('snap', s === 'snap' ? 1 : 0, 34), stuck = b.ease('stuck', s === 'stuck' ? 1 : 0, 26), back = b.ease('back', s === 'back' ? 1 : 0, 14);
-      const w = t * 8.4, hop = Math.abs(S(w)) * v, land = Math.pow(Math.max(0, C(w * 2)), 2) * v, tug = stuck * Math.max(0, S(t * 5.2)) * S(t * 34), sc = 1 - wind * .46 + snap * .55 - land * .26 + hop * .14 + S(t * 2.1) * .035 * (1 - v) + stuck * (.10 * S(t * 5.2) - .05) + back * .1, H = (sc - 1) * .74;
+      const w = t * 8.4, hop = Math.abs(S(w)) * v, land = Math.pow(Math.max(0, C(w * 2)), 2) * v, tug = stuck * Math.max(0, S(t * 5.2)) * S(t * 34), sc = 1 - wind * .46 + snap * .55 - land * .26 + hop * .14 + S(t * 2.1) * .035 * (1 - v) + stuck * (.10 * S(t * 5.2) - .05) + back * .1, H = (sc - 1) * .96;
       b.man.position.set(tug * .03, hop * .26 * (1 - stuck) + stuck * 1.02 + snap * .12, -wind * .16 - stuck * .78); b.man.rotation.set(.10 * v - wind * .22 + snap * .95 + stuck * 2.25, 0, S(w * .5) * .10 * v + tug * .10);
       b.size('coil', 1, Math.max(.2, sc)); b.turn('coil', 0, 0, 0); b.move('head', 0, H, 0);
-      b.turn('head', -.42 + S(t * 1.3) * .06 - wind * .10 + snap * -.45 - stuck * .62 + land * .10, S(t * .8) * .22 * (1 - v) * (1 - wind) * (1 - stuck), S(w * .5) * .12 * v); b.size('head', 1 + wind * .10);
+      b.turn('head', -1.0 + S(t * 1.3) * .07 + wind * .46 + .10 * v + snap * .13 - stuck * .04 + land * .10, S(t * .8) * .22 * (1 - v) * (1 - wind) * (1 - stuck), S(w * .5) * .12 * v); b.size('head', 1 + wind * .10);
       const gape = wind * .74 + (s === 'snap' ? .85 * (1 - step(.55, 1, k)) : 0) + stuck * .16 + Math.max(0, S(t * 1.7) - .86) * .7 * (1 - v), open = b.ease('open', gape, s === 'snap' ? 40 : 18); b.turn('up', -open * .82, 0, 0); b.turn('low', open * .62, 0, 0); b.move('tongue', 0, 0, wind * .08 + snap * .1); b.turn('tongue', S(t * 9) * .10 * open, S(t * 7) * .12 * open, 0);
       for (const [n, d] of SIDES) b.turn('leaf' + n, -.1 * v, d * (wind * .5 - snap * .5), d * (.10 * S(t * 1.9 + d) + hop * .55 - land * .3 + wind * .42 - snap * .7 + stuck * (.5 + .35 * S(t * 12 + d))));
       b.glow(.55 + open * .75 + .08 * S(t * 2.6)); return b;
     };
     return { ...b, pose, fall(t) {                                          // the spring goes slack, and the bud opens at last. It would have been pretty
-      if (!t) b.tick(0); const a = step(0, .45, t), o = step(.35, .95, t), e = step(2, 2.5, t); b.size('coil', 1, 1 - a * .72 + S(t * 26) * .05 * (1 - a)); b.move('head', 0, -a * .66, a * .16); b.turn('head', -.42 - a * .95, 0, a * .15); b.turn('up', -o * .95); b.turn('low', o * .95); for (const [n, d] of SIDES) b.turn('leaf' + n, 0, 0, -d * a * .5); b.glow(Math.max(0, 1.1 - t * .5)); b.man.position.y = 0; b.man.scale.setScalar(Math.max(.01, 1 - e)); return t < 2.5; } };
+      if (!t) b.tick(0); const a = step(0, .45, t), o = step(.35, .95, t), e = step(2, 2.5, t); b.size('coil', 1, 1 - a * .72 + S(t * 26) * .05 * (1 - a)); b.move('head', 0, -a * .84, a * .16); b.turn('head', -1.0 - a * .35, 0, a * .15); b.turn('up', -o * .95); b.turn('low', o * .95); for (const [n, d] of SIDES) b.turn('leaf' + n, 0, 0, -d * a * .5); b.glow(Math.max(0, 1.1 - t * .5)); b.man.position.y = 0; b.man.scale.setScalar(Math.max(.01, 1 - e)); return t < 2.5; } };
   },
   // ---------- farther up ----------
   looseKite() {
     const b = creature('looseKite'), N = 8;
-    const tail = (t, hang, curl, whip) => { for (let i = 0; i < N; i++) b.turn('tail' + i, (i ? -.05 : hang) + S(t * 2.6 - i * .75) * .09 * whip, curl * (i % 2 ? .3 : -.2), S(t * 3.4 - i * .85) * (.10 + .035 * i) * whip + curl * (i % 3 ? .85 : -.5)); };
+    const tail = (t, hang, curl, whip, side = 0) => { for (let i = 0; i < N; i++) b.turn('tail' + i, (i ? -.04 : hang) + S(t * 2.6 - i * .75) * .09 * whip, curl * (i % 2 ? .3 : -.2), (i ? 0 : side) + S(t * 3.4 - i * .85) * (.12 + .04 * i) * whip + curl * (i % 3 ? .85 : -.5)); };
     const pose = (s, k, v, t) => {
       b.tick(t); const rear = b.ease('rear', s === 'wind' ? step(0, .5, k) : 0, 12), dive = b.ease('dive', s === 'dive' || (s === 'wind' && k > .78) ? 1 : 0, 13), down = b.ease('down', s === 'tangled' ? 1 : 0, 14), fly = 1 - down, B = b.bones.kite, tug = down * Math.max(0, S(t * 4.6)) * S(t * 30);
       q0.copy(HANG).slerp(REAR, rear * (1 - dive)).slerp(q1.copy(NOSE), dive); q0.slerp(LIE, down); if (B) B.o.quaternion.copy(q0).multiply(q1.setFromAxisAngle(Z, (S(t * 1.5) * .16 + S(t * 2.7) * .06) * (1 - dive) * fly + tug * .10));
       b.man.position.set(S(t * 1.1) * .10 * fly * (1 - dive), (S(t * 1.9) * .13 + rear * .45) * fly - dive * .95 * fly - down * 1.62 + tug * .06, -rear * .5 * (1 - dive)); b.man.rotation.set(0, 0, -S(t * .9) * .08 * fly + .14 * v * (1 - dive));
-      tail(t, 1.55 * (1 - dive) * fly + down * .1, down, (1 + rear * 1.3) * (1 - down * .75)); b.move('jaw', 0, S(t * 2.3) * .01 - .05 * dive - rear * .03, 0); b.turn('line', .3 * S(t * 2.1) - dive * .8, 0, .4 * S(t * 1.6));
+      tail(t, 1.15 * (1 - dive) * fly + down * .1, down + .10 * fly * (1 - dive), (1 + rear * 1.3) * (1 - down * .75), .95 * fly * (1 - dive)); b.move('jaw', 0, S(t * 2.3) * .01 - .05 * dive - rear * .03, 0); b.turn('line', .3 * S(t * 2.1) - dive * .8, 0, .4 * S(t * 1.6));
       b.glow(.72 + rear * .75 + dive * .35 - down * .35 * (.5 + .5 * S(t * 11)) + .06 * S(t * 2)); return b;
     };
     return { ...b, pose, fall(t) {                                          // nobody holds him, nobody hunts him: the wind takes him up and away
@@ -62,7 +62,7 @@ export const bloomBodies = creature => ({
       const w = t * 4.4, sw = S(w) * v, br = S(t * 1.5) * (1 - v), tw = -.42 * one + .50 * h1 + .42 * two - .50 * h2 - 1.05 * wind + 1.45 * swing, heave = spent * S(t * 7);
       b.man.position.set(0, Math.abs(C(w)) * .07 * v - .10 * wind - .08 * (h1 + h2) - .10 * spent, .22 * (h1 + h2) - .20 * wind + .25 * swing); b.man.rotation.set(0, 0, sw * .06 + heave * .015);
       b.turn('body', .05 * v + .10 * spent, tw * .30, sw * .05); b.size('body', 1 + br * .012 + .02 * wind, 1 - br * .012 + heave * .02 - .05 * wind);
-      b.turn('chest', .10 + .06 * v + .26 * (h1 + h2) - .16 * (one + two) - .12 * wind + .22 * swing + .30 * spent, tw * .72, sw * .07 - .12 * wind + .10 * swing); b.turn('head', -.06 - .10 * (h1 + h2) + .28 * spent + br * .03, -tw * .72 + S(t * .6) * .22 * (1 - v) * (1 - wind) * (1 - spent), S(t * .9) * .04); b.turn('fork', S(t * 2.3) * .02 + sw * .05 + heave * .05, 0, S(t * 1.7) * .02 - tw * .08);
+      b.turn('chest', .10 + .06 * v + .26 * (h1 + h2) - .16 * (one + two) - .12 * wind + .14 * swing + .20 * spent, tw * .72, sw * .07 - .12 * wind + .10 * swing); b.turn('head', -.52 - .10 * (h1 + h2) + .28 * spent + br * .03, -tw * .72 + S(t * .6) * .22 * (1 - v) * (1 - wind) * (1 - spent), S(t * .9) * .04); b.turn('fork', S(t * 2.3) * .02 + sw * .05 + heave * .05, 0, S(t * 1.7) * .02 - tw * .08);
       for (const [n, d] of SIDES) {
         const mine = d > 0 ? [one, h1] : [two, h2], up = mine[0], hit = mine[1], right = d < 0 ? 1 : 0, arc = right * wind, sl = right * swing;
         b.turn('leg' + n, -d * sw * .42, 0, 0); b.move('leg' + n, 0, Math.max(0, d * C(w)) * .12 * v, 0);
