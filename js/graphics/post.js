@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { graphics } from './preferences.js';
 import { NEW } from '../data/newLooks.js';
+import { SHARP } from '../data/sharpness.js';
 
 const fragmentShader=`
 uniform sampler2D tDiffuse, zMap;
@@ -85,15 +86,16 @@ export function gamePost(renderer,scene,camera,look) {
     grade.uniforms.zMap.value=rt.depthTexture;
     composer.addPass(grade);
   } else composer.addPass(new OutputPass());
-  let high;
+  let high, share=1;   // share: SHARPNESS (js/game/sharpen.js), 1 = every dot
   function resize() {
     high=graphics.high;
-    composer.setPixelRatio(Math.min(renderer.getPixelRatio(),high?1.5:1));
+    const full=Math.min(renderer.getPixelRatio(),high?1.5:1);
+    composer.setPixelRatio((NEW.autoSharp?Math.min(full,Math.sqrt(SHARP.most/(innerWidth*innerHeight))):full)*share);
     composer.setSize(innerWidth,innerHeight);
     if(grade) grade.uniforms.pixel.value.set(1/composer.readBuffer.width,1/composer.readBuffer.height);
     bloom.enabled=high;
   }
-  return {setSize:resize,render(){
+  return {setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
     if(high!==graphics.high) resize();
     if(grade) {
       grade.uniforms.planes.value.set(camera.near,camera.far);

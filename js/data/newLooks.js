@@ -67,6 +67,7 @@ export const NEW = {
   demo: false,          // DEMO (?demo): the first hour for new players, js/demo/. Turns on abilityUnlocks and heroMark too. Without it the game stays as it is
   lightFoes: false,      // SPEED: enemies are drawn with a third to a half of their triangles from the game's camera (js/game/foeBodies.js)
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
+  autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
   abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)
 };
 {
