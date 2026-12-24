@@ -22,16 +22,17 @@ export const HUSH_KIT = {
   name: 'The Hush',
   colors: { danger: [.05, .05, .22], edge: [.75, 1.25, 1.5], safe: [1.45, 1.1, .35] },
   phases: { at: [.66, .33], banners: ['', 'Her mask is breaking', 'Nothing holds the light back now'] },
-  speed: [1.12, 1.26, 1.4], cooldownScale: [1, .85, .72], pause: [.52, .40, .30], rest: [1.2, 1.05, .9],
+  speed: [1.12, 1.26, 1.4], cooldownScale: [.95, .78, .64], pause: [.52, .40, .30], rest: [1.2, 1.05, .9],
   firstUse: { Q: 1.6, W: 9, E: 4.5 },
   arena: { x: 0, z: 0, half: 15.6 },
   // the plain chain: a flat cut, a full turn, and one straight down. windup / again: seconds of warning
-  melee: { reach: 3.5, damage: 43, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
-    third: { windup: .75, damage: 72, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
+  melee: { reach: 3.5, damage: 47, cooldown: 1.2, windup: .7, again: .55, arcDeg: 150, range: 5, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
+    third: { windup: .75, damage: 78, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
+  // farQ = a Clean Cut at somebody who keeps away: she comes back through
   strings: [
-    { melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
-    { melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [['Q'], ['Q', 'melee3']], W: [[], ['melee']] },
-    { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
+    { farQ: [['Q'], []], hears: [['melee', 'melee3']], melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
+    { farQ: [['Q'], ['Q', 'Q']], hears: [['melee', 'melee3'], ['melee', 'Q']], melee: [['melee', 'melee3'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [['Q'], ['Q', 'melee3']], W: [[], ['melee']] },
+    { farQ: [['Q', 'Q']], hears: [['melee', 'melee3', 'Q'], ['melee', 'Q']], melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['Q', 'melee3']], E: [['Q', 'Q'], ['melee', 'melee3']], W: [['Q'], ['melee', 'melee3']] },
   ],
   // Q: she draws the blade back, and then she is on the other side of you and the cut is through the whole room
   Q: { name: 'Clean Cut', cooldown: 4.6, range: 13, windup: 1.55, again: 1.15, lengthM: 27, widthM: 3.4, damage: 88, past: 3.7, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 3, seconds: 5, slow: .32 },
@@ -44,12 +45,12 @@ export const HUSH_KIT = {
     kick: { near: 8.5, reachM: 1.15, flight: .30, stun: 3 }, look: { warn: 'hushMark', land: 'hushShatter', mask: 'hushMaskHit' } },
   // again = from phase 2 on she sends a few more after you, aimed at where you are by then
   // R: a hand before the mask, and there is no sound left. Three cuts as wide as the room. blows = the times of the clip `silence`: change both
-  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 27, blows: [3, 4.5, 6], warn: 1.5, widthM: 5.4, lengthM: 34, damage: 90, loom: 5, crossFromPhase: 2, quiet: .75, tiredSeconds: 3.2,
+  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 23, blows: [3, 4.5, 6], warn: 1.5, widthM: 5.4, lengthM: 34, damage: 90, loom: 5, crossFromPhase: 2, quiet: .75, tiredSeconds: 3.2,
     look: { warn: 'hushTelegraph', cut: 'hushGreat', mood: 'arenaTint' } },
   // she hears whoever hurts her from far away: when that has cost her this share of her health, she is gone and stands beside them, blade drawn
-  hears: { fromM: 6, share: [.05, .045, .04], vanish: .4, near: 2.7, windup: .95 },
+  hears: { fromM: 6, share: [.035, .03, .025], again: 3.5, vanish: .4, near: 2.7, windup: .8 },
   // her feathers turn aside a part of what comes from farther away than this (each hero's own distance)
-  train: { fromM: 7.1, takes: .55 },
+  train: { fromM: 6, takes: .52 },
   // light = the pale light that stands behind her, so that black ice never drowns in the picture (strength per phase, size in metres)
   back: { light: [.55, .66, .80], sizeM: [4.4, 4.8, 5.6] },
   freeHits: { damageTaken: 1.5, look: 'hushOpen' },

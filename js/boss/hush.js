@@ -125,7 +125,7 @@ export function createHush(env) {
       share('cue', 'W', K.W.windup); share('vanish'); e.act = { kind, t: 0, stage: 'go', round: 1, step: 0, side: 1, way: rand(0, 1) < .5 ? 1 : -1 }; e.cds.W = cd(K.W.cooldown);
     } else if (kind === 'E') {
       const f = K.E, n = f.count[ph()], every = f.every[ph()], list = pattern(p, n).map(([a, b], i) => [a, b, r2(f.first + i * every)]); share('cue', 'E', f.windup); warnSoon(f.windup); e.act = { kind, t: 0, windup: f.windup, list, end: f.windup + (lvl >= f.again.fromPhase ? f.again.at + .15 : 1) }; e.face = ang; e.cds.E = cd(f.cooldown);
-    } else if (kind === 'hears') { loud = 0; share('cue', 'W', K.hears.vanish); share('vanish', K.hears.vanish); e.act = { kind, t: 0, way: rand(0, 1) < .5 ? 1 : -1 }; e.cds.hears = 4;
+    } else if (kind === 'hears') { loud = 0; share('cue', 'W', K.hears.vanish); share('vanish', K.hears.vanish); e.act = { kind, t: 0, way: rand(0, 1) < .5 ? 1 : -1 }; e.cds.hears = K.hears.again;
     } else if (kind === 'R') { pendingR = false; share('cue', 'R', K.R.blows[0]); share('silence'); e.act = { kind, t: 0, i: 0, end: K.R.blows[2] + .55 }; e.face = ang; e.cds.R = K.R.cooldown; }
   }
   const warnSoon = s => skin.wake(s, .8);
@@ -144,7 +144,7 @@ export function createHush(env) {
     if (a.kind === 'hears') {   // gone, and beside the one who hurt her. The plain blow that follows has its own warning
       if (a.t < K.hears.vanish + .28) return false; const q = prey(), g = Math.atan2(q.x - p.x, q.z - p.z); let to = null;
       for (const o of [a.way * 1.3, -a.way * 1.3, a.way * 2.2, -a.way * 2.2, 0, 3.14]) { const x = q.x - Math.sin(g + o) * K.hears.near, z = q.z - Math.cos(g + o) * K.hears.near, [cx, cz] = inside(x, z, .6); if (cx === x && cz === z && env.canStand(x, z)) { to = [r2(x), r2(z)]; break; } }
-      to ??= [r2(p.x), r2(p.z)]; share('beside', ...to, r2(Math.atan2(q.x - to[0], q.z - to[1]))); e.act = null; S.lead('melee', ph()); begin('melee', false, K.hears.windup); return false;
+      to ??= [r2(p.x), r2(p.z)]; share('beside', ...to, r2(Math.atan2(q.x - to[0], q.z - to[1]))); e.act = null; S.lead('hears', ph()); begin('melee', false, K.hears.windup); return false;
     }
     if (a.kind === 'W') {
       const w = K.W, q = prey();
@@ -194,7 +194,7 @@ export function createHush(env) {
     if ((e.roar -= dt) > 0 || (e.rest -= dt) > 0) return false;
     if (e.gcd <= 0) {
       if (S.busy) { const m = S.next(d < K.melee.reach + FAIR.chase); if (m === 'melee3' && d > K.melee.reach + FAIR.chase + .8) S.rest(e, ph()); else if (m) begin(m, true); else S.rest(e, ph()); return false; }
-      if (env.seen?.(e) ?? true) { const m = choose(e, d); if (m) { S.lead(m, ph()); begin(m); return false; } }
+      if (env.seen?.(e) ?? true) { const m = choose(e, d); if (m) { S.lead(m === 'Q' && d > K.train.fromM ? 'farQ' : m, ph()); begin(m); return false; } }
     }
     if (prey().jump || S.busy) return false;
     if (d < K.melee.reach && e.melee <= 0 && e.gcd <= 0) { S.lead('melee', ph()); begin('melee'); return false; }
