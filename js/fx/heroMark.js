@@ -57,8 +57,8 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
         vec2 s=stroke(a,r,.55,1.12,1.,.125);vec2 q=stroke(a,r,2.62,.80,1.05,.100);s=max(s,q);q=stroke(a,r,-1.72,.98,.97,.115);s=max(s,q);
         q=stroke(a,r,-.32,.30,1.21,.046);s=max(s,q);q=stroke(a,r,1.95,.24,1.23,.040);s=max(s,q);q=stroke(a,r,-2.75,.34,1.21,.046);s=max(s,q);
         float grain=n(p*4.+7.)*.6+n(p*11.)*.4,light=(1.-smoothstep(.15,1.05+.25*(grain-.5),r))*(.20+.22*grain);
-        float streak=n(vec2(r*46.,a*3.));vec3 paint=mix(ring,hot,smoothstep(.45,.85,streak)*.75);
-        ${through < 1 ? 'float dk=s.y*.42*(1.-s.x);float al=max(dk,s.x*(.7+.3*streak));vec3 col=mix(ink,paint,s.x);' : 'float dk=s.y*.55*(1.-s.x);vec3 col=mix(pool,ink,dk/max(.001,dk+light*(1.-dk)));float al=dk+light*(1.-dk);col=mix(col,paint,s.x);al=max(al,s.x);'}
+        float streak=n(vec2(r*46.,a*3.));vec3 paint=mix(ring,hot,smoothstep(.3,.75,streak)*.85);
+        ${through < 1 ? 'float dk=s.y*.6*(1.-s.x);float al=max(dk,s.x*(.7+.3*streak));vec3 col=mix(ink,paint,s.x);' : 'float dk=s.y*.55*(1.-s.x);vec3 col=mix(pool,ink,dk/max(.001,dk+light*(1.-dk)));float al=dk+light*(1.-dk);col=mix(col,paint,s.x);al=max(al,s.x);'}
         gl_FragColor=vec4(col,al*amount*min(1.,k*1.5));
         #include <colorspace_fragment>
       }` });

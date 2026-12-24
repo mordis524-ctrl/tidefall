@@ -25,7 +25,7 @@ export function actorMaterial(m,who='') {
       .replace('#include <opaque_fragment>',`
         float edgeLight=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.45);
         outgoingLight+=actorPower*(actorRim*edgeLight*${who==='hero'?'(1.-.75*actorLift)*':''}${edge}*(.7+.3*normal.y)+.38*diffuseColor.rgb);
-        ${who==='boss'?'':who==='hero'?`if(actorLift>.01){float hl=max(.001,dot(outgoingLight,vec3(.2126,.7152,.0722))),up=mix(1.,clamp(pow(hl/.10,.16),.92,1.22),actorLift);
+        ${who==='boss'?'':who==='hero'?`if(actorLift>.01){float hl=max(.001,dot(outgoingLight,vec3(.2126,.7152,.0722))),up=mix(1.,clamp(pow(hl/.10,.16),.98,1.3),actorLift);
           outgoingLight=max(vec3(0.),mix(vec3(hl),outgoingLight,1.+.55*actorLift))*up;outgoingLight+=diffuseColor.rgb*actorLift*.55*(1.-smoothstep(.0,.13,hl));}   // color and contrast, and a little of his own paint where he is nearly black`
         :`if(actorCrowd.w>.01){float gone=actorCrowd.w*(1.-smoothstep(.6,${HERO_MARK.dim.reach.toFixed(2)},length((-vViewPosition-actorCrowd.xyz)*vec3(1.,1.,.6))));
           outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.2126,.7152,.0722))),gone*${HERO_MARK.dim.gray.toFixed(2)})*mix(vec3(1.),actorCool*${(1-HERO_MARK.dim.by).toFixed(2)},gone);}`}

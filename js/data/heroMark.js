@@ -9,15 +9,15 @@ export const HERO_MARK = {
   // (all just under the brightness that glows, js/graphics/post.js, or the glow would wash his dark line out)
   ink: '#140a22',                       // the dark brush line outside the bright one: it shows on snow and on lava
   // how far each line reaches out from the body (x the normal ink line, OL_FULL) and how solid it is, from the inside out
-  lines: [['cream', 1.0, 1], ['line', 2.7, 1], ['ink', 5.8, .92], ['ink', 9.0, .36]],
-  far: { from: 17, thin: .5, body: 1.32, ring: 1.4 },   // the camera further away than `from` meters: lines get thinner (down to `thin`), he is drawn up to `body` times as big, his ring up to `ring` times
-  ring: { r: 1.0, edge: .7, through: .7 },       // meters; its size in the middle of a pile, `edge` times that at the rim of one; how much of the ring shows through what stands on it
+  lines: [['cream', 1.7, 1], ['line', 3.4, 1], ['ink', 6.8, .94], ['ink', 10.5, .4]],
+  far: { from: 17, thin: .66, body: 1.4, ring: 1.4 },   // the camera further away than `from` meters: lines get thinner (down to `thin`), he is drawn up to `body` times as big, his ring up to `ring` times
+  ring: { r: 1.0, edge: .7, through: .9 },       // meters; its size in the middle of a pile, `edge` times that at the rim of one; how much of the ring shows through what stands on it
   // who counts: enemies this near (meters), from how many on it starts, and how many make it full
   crowd: { near: 3.3, from: 2, full: 8 },
   cover: { side: .55, front: .78 },     // covered = this near the line from him to the camera (meters, plus their size), and nearer than their height times this
   ease: 5,                              // how fast k follows (per second)
   // enemies around him step back a little: how dark (0 to 1) right beside him, to what color, and how far it reaches
-  dim: { by: .46, tint: [.84, .90, 1.08], gray: .28, reach: 3 },
+  dim: { by: .6, tint: [.86, .92, 1.10], gray: .3, reach: 3 },
   lift: 1,                            // how much richer his own colors get (color and contrast, never white light)
   // the small things over the heads
   bars: { most: 3, near: 4.5, hurt: 1.4 },     // in a pile: at most this many health bars of plain enemies near him (your target first, then who was just hit)
