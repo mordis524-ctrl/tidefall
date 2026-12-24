@@ -1,0 +1,8 @@
+# G. The entrance viewer: play, stop, slide
+Branch `n13-viewer` (new, from main). The owner wants to look at boss entrances like a video: a play and stop button and a slider he can drag back and forth, so he can stop where something looks off, take a picture and tell us "at 3.2 seconds his arm looks wrong".
+How it works today: every scene runs on one clock (`cur.t` in js/boss/entrance.js, speed per boss `pace` in js/data/bossEntrances.js, acts in js/boss/acts/). The test panel is js/boss/bossTestPanel.js, `bossScene.show('first')` plays one again.
+1. A bar at the bottom of the screen on the boss test links only (`?bossTest=...`), in Glass Tide style: play/stop, slider, the time in real seconds with one decimal, one step back and forth (0.1 s), speed 1x, 0.5x, 0.25x, and a camera button that saves the picture (without the bar) with boss and time in its name.
+2. Going forward: step the clock. Going back: start the act again silently (no sounds, no shaking, no bursts left over) and run it quickly to that moment. The body's own animation, cloth and splashes must land in the same place as when it is played through. Random numbers in an act: use the same seed each time.
+3. While it is stopped the scene stands still: camera, body, water, name. At the end it stops on the last picture instead of starting the fight, with a "Start the fight" button.
+4. Death scenes the same way, if the first three work.
+Keys and buttons must not skip the scene by accident ("any key skips" is off while the viewer is open). Nothing changes in the normal game: load the viewer's file only on test links. Test with all five: captain and iceTroll and emberTyrant (`&new=bossDoor`), tollkeeper, vesperlock.

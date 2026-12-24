@@ -83,6 +83,7 @@ export function forgeFloor({ scene, groundY, walkable, edgeDist, floor }) {
     if (rim.instanceColor) rim.instanceColor.needsUpdate = true;
   }
   function clear() { for (const k of tiles) k.until = k.safeUntil = k.glowUntil = 0; }
+  const keep = () => { const was = [t, shown]; return () => { clear(); [t, shown] = was; }; };   // SCENE VIEWER: its clock back to this moment
   function dispose() { scene.remove(fill, ink, rim); fill.dispose(); ink.dispose(); rim.dispose(); }
-  return { tiles, glow, schedule, markSafe, tileAt, isLava, update, clear, dispose, now, radius: r };
+  return { tiles, glow, schedule, markSafe, tileAt, isLava, update, clear, dispose, now, keep, radius: r };
 }

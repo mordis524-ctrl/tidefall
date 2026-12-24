@@ -3,27 +3,49 @@
 //   dressToll(material, def)   once, when the model is loaded (js/models.js)      tollSkin   what the fight and the scenes turn up and down
 import * as THREE from 'three';
 import { graphics } from '../graphics/preferences.js';
-import { TOLL_LOOK } from '../data/tollkeeper.js';
+import { TOLL_LOOK, TOLL_BITES } from '../data/tollkeeper.js';
 
+// THE BROKEN BELL. The bell itself never bends: pieces of it are missing. BREAK gives how deep a spot (in the model's own space, before any
+// bone moves it) lies inside a missing piece: over 0 = gone, just under 0 = the broken edge. Everything grows with tollWound (0, .66, 1).
+//   the crack   cx = where its middle runs, hw = half its width, both by height; in phase 3 it climbs over the shoulder of the bell
+//   two bites out of the rim: the first in phase 2 beside the crack, the second in phase 3 on the other side. Numbers: TOLL_BITES
+const line = (pts, v) => pts.slice(1).reduce((s, [y, x], i) => `mix(${s},${x.toFixed(4)},clamp((${v}-${pts[i][0].toFixed(3)})/${(y - pts[i][0]).toFixed(3)},0.,1.))`, pts[0][1].toFixed(4));
+const f3 = v => v.toFixed(3), bite = ([a, wide, tall, from, to]) => `k=smoothstep(${f3(from)},${f3(to)},tollWound); d=max(d,k*${f3(tall)}*(1.-abs(g-(${f3(a)})+.10*(tooth(p.y*31.+${f3(a)})-.5))/${f3(wide)})-(p.y-.552)+.018*(tooth(g*9.)-.5)-(1.-k)*.03);`;
+const BREAK = `float tooth(float v){ return abs(fract(v)*2.-1.); }
+  float tollBreak(vec3 p){ if(p.y>.93||tollWound<.01) return -1.; float g=atan(p.x,p.z), d=-1., k=tollWound;
+    float cx=${line(TOLL_BITES.crack.map(([y, x]) => [y, x]), 'p.y')}, hw=${line(TOLL_BITES.crack.map(([y, , w]) => [y, w]), 'p.y')};
+    if(p.z>0.) d=hw*(.55+.45*k)*smoothstep(0.,.4,k)+.022*smoothstep(.7,1.,k)*smoothstep(.90,.84,p.y)-abs(p.x-cx+.011*(tooth(p.y*17.+.2)-.5)+.006*(tooth(p.y*43.)-.5))-.004;
+    ${TOLL_BITES.rim.map(bite).join('\n    ')} return d; }`;
 const C = TOLL_LOOK.crack, V = a => new THREE.Vector3(...a);
 const U = { tollWound: { value: 0 }, tollTime: { value: 0 }, tollMap: { value: null }, tollCrack: { value: .3 }, tollSeam: { value: .4 }, tollCore: { value: V(C.core) }, tollLight: { value: V(C.light) }, tollRim: { value: V(C.seam) } };
 export function dressToll(m, def) {
   if (!U.tollMap.value) { const t = new THREE.TextureLoader().load(def.glowMap); t.flipY = false; t.colorSpace = THREE.NoColorSpace; U.tollMap.value = t; }
   m.customProgramCacheKey = () => 'tollkeeper';
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = 'varying float vInside,vBell;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = 'varying float vInside,vBell; varying vec3 vBind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     // the inside of the bell: his bell bones (numbers 4 and 5), and the surface looks toward the middle
-    vBell=(skinIndex.x>3.5&&skinIndex.x<5.5)?1.:0.; vInside=dot(normal.xz,position.xz)<0.?vBell:0.;`);
-    sh.fragmentShader = 'varying float vInside,vBell; uniform sampler2D tollMap; uniform float tollCrack,tollSeam,tollWound,tollTime; uniform vec3 tollCore,tollLight,tollRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+    vBind=position; vBell=(skinIndex.x>3.5&&skinIndex.x<5.5)?1.:0.; vInside=(dot(normal.xz,position.xz)<0.&&position.y<.84)||(position.y<.625&&length(position.xz+vec2(0.,.025))<.15)?vBell:0.;`);
+    sh.fragmentShader = 'varying float vInside,vBell; varying vec3 vBind; uniform sampler2D tollMap; uniform float tollCrack,tollSeam,tollWound,tollTime; uniform vec3 tollCore,tollLight,tollRim;\n' + BREAK + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `float gone=vBell>.5?tollBreak(vBind):-1.; if(gone>0.) discard;
+    // scraps of a neck stand inside the bell: with the bell open the light stands there instead (see heart in js/boss/tollWounds.js)
+    if(tollWound>.05&&vBell>.5&&vBind.y<.665&&length(vBind.xz+vec2(0.,.025))<.128) discard;
+    #include <map_fragment>`).replace('#include <opaque_fragment>', `
     vec3 tg=texture2D(tollMap,vMapUv).rgb; float tc=min(tollCrack,1.35);
-    // the wound (0, .66, 1 in the three phases): the crack eats its way into the bronze beside it in splinters
-    float tn=fract(sin(dot(floor(vMapUv*340.),vec2(41.3,289.1)))*43758.5), tw=smoothstep(.62-.34*tollWound,.70-.30*tollWound,tg.b+.16*(tn-.5))*tollWound; tg.r=max(tg.r,tw);
     outgoingLight=mix(outgoingLight,mix(tollLight*.30,tollCore,clamp(tc,0.,1.))*(.35+.75*tc),smoothstep(.12,.6,tg.r)); outgoingLight+=tollLight*tg.b*tc*.42; outgoingLight=mix(outgoingLight,tollRim*(.35+.95*tollSeam),smoothstep(.15,.7,tg.g)*.85);
-    // with the bell open one looks into the light that lives in it
-    outgoingLight=mix(outgoingLight,mix(tollLight*.22,mix(tollLight,tollCore,.22)*.95,clamp(tc,0.,1.)),smoothstep(.3,.8,gl_FrontFacing?vInside:vBell)*smoothstep(0.,.5,tollWound));
+    // the broken edge: a dark line, bright raw bronze behind it, and sea light that spills over the metal around it
+    float tw=smoothstep(0.,.3,tollWound)*step(-.5,gone), ton=gl_FrontFacing?1.-vInside:0.;
+    outgoingLight+=tollLight*(.08+.16*tc)*smoothstep(-.050,-.012,gone)*tw*ton; outgoingLight=mix(outgoingLight,vec3(1.02,.70,.30)*(.62+.38*max(0.,normal.y+.4)),smoothstep(-.0150,-.0115,gone)*tw*ton); outgoingLight=mix(outgoingLight,vec3(.020,.045,.075),smoothstep(-.0052,-.0036,gone)*tw);
+    // through the holes one looks at the far wall, lit by what lives inside: brightest in the middle, dark toward the rim and the crown
+    float tin=vBell*(gl_FrontFacing?smoothstep(.3,.8,vInside):1.)*smoothstep(0.,.25,tollWound), tm=1.-length(vec2(abs(vBind.y-.71)/.19,vBind.x/.17)); tm=smoothstep(-.15,.75,tm)*(.86+.14*sin(vBind.y*60.-tollTime*3.+sin(atan(vBind.x,vBind.z)*5.)*2.));
+    vec3 tdeep=vec3(.004,.045,.085); outgoingLight=mix(outgoingLight,mix(tdeep,mix(tollLight,tollCore,.45*tm),clamp(tm*tm*(.40+.30*tc),0.,1.)),tin);
     // he is soaked: sea light along every edge, and bands of water that run down him
     float te=pow(1.-clamp(abs(normal.z),0.,1.),2.2), tb=smoothstep(.55,.95,sin(vViewPosition.y*5.+tollTime*5.+vViewPosition.x*2.6+sin(vViewPosition.x*9.)));
-    outgoingLight+=tollLight*tollWound*(te*(.30+.45*tb)+tb*.07*(1.-tg.b));
+    outgoingLight+=tollLight*tollWound*(te*(.30+.45*tb)+tb*.07*(1.-tg.b))*(1.-.72*vBell);
     #include <opaque_fragment>`); };
+}
+// the ink line around him stops where a piece of the bell is missing. The same ink as js/core.js, with a program of its own
+export function dressInk(root) {
+  root.traverse(o => { if (!o.isSkinnedMesh || !o.userData.ol || o.material.userData.toll) return; const old = o.material, m = old.clone(), was = old.onBeforeCompile; m.userData.toll = true; m.customProgramCacheKey = () => 'tollink' + (old.customProgramCacheKey?.() || '');
+    m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.tollWound = U.tollWound; sh.vertexShader = 'varying float vBell; varying vec3 vBind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vBind=position; vBell=(skinIndex.x>3.5&&skinIndex.x<5.5)?1.:0.;`); sh.fragmentShader = 'varying float vBell; varying vec3 vBind; uniform float tollWound;\n' + BREAK + '\n' + sh.fragmentShader.replace('#include <map_fragment>', 'if(vBell>.5&&(tollBreak(vBind)>-.004||(tollWound>.05&&vBind.y<.665&&length(vBind.xz+vec2(0.,.025))<.128))) discard;\n#include <map_fragment>'); }; o.material = m; });
 }
 // his club: the sea green in its carving lights up with the wound
 const CLUB = { tollWound: U.tollWound, tollCrack: U.tollCrack, tollLight: U.tollLight, tollCore: U.tollCore };

@@ -59,6 +59,7 @@ export function createBossDoor({ scene, gate, groundY, zone }) {
     sink(k) { holder.position.y = groundY(gate.x, gate.z) - 6.4 * DOOR.scale * k; holder.visible = shown && k < .999; },
     // a spot in front of the door: side = along it, out = toward the hero who comes
     spot(side, out, y = 0) { const c = Math.cos(yaw), s = Math.sin(yaw); return [gate.x + side * c + out * s, holder.position.y + y, gate.z - side * s + out * c]; },
+    keep() { const was = [t, lit, want]; return () => { [t, lit, want] = was; }; },   // SCENE VIEWER: puts its lamps back to this moment
     update(dt) {
       t += dt; lit += (want - lit) * Math.min(1, dt * 2.5); if (!parts || !shown) return;
       const v = DOOR.lamps.asleep + (DOOR.lamps.ready - DOOR.lamps.asleep) * lit * (.9 + .1 * Math.sin(t * 3.1));

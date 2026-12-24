@@ -7,7 +7,7 @@ import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {TOLL_MODEL} from './data/tollkeeper.js';
-import {dressToll,dressClub} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
+import {dressToll,dressClub,dressInk} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {UNFIN_MODEL} from './data/unfinished.js';
 import {dressUnfin} from './fx/unfinishedSkin.js';   // THE UNFINISHED: the heat in his armor, his cape and his sword
 import {applyLook,addSparkles,keepTime} from './fx/enemyGlow.js';   // LOOK: recolor / glow / sparkles fields
@@ -155,7 +155,7 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needMod
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
   inst.traverse(o=>{if(o.isSkinnedMesh)actorMaterial(o.material);});  // GRAPHICS
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
-  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst,def.inkBack);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
+  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst,def.inkBack);if(def.dress==='toll')dressInk(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}

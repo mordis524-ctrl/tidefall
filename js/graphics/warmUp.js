@@ -7,9 +7,17 @@ import * as T from 'three';
 import { keepHeroVisible } from '../fx/impact.js';
 
 // three.js drops a program when the last material using it is disposed. Holding one extra use keeps it.
-// Hand-written shaders are the exception: three.js finds those by a live material with the same code, so the warm-up keeps
-// one of each alive instead (js/game/warmFight.js).
+// Hand-written shaders are the exception: three.js finds those by a live material with the same code. So the first material of
+// each code is never really thrown away. Without this the same effect was built anew every time it was played (found Dec 23 in
+// Vesperlock's closing doors: two programs, a hiccup each time).
 const held = new WeakSet();
+const kept = new Map(), MOST = 500;   // MOST = a stop, in case a code ever holds a number that keeps changing
+T.ShaderMaterial.prototype.dispose = function () {
+  const code = this.vertexShader + '\n//\n' + this.fragmentShader + JSON.stringify(this.defines || null);
+  if (kept.get(code) === this) return; if (!kept.has(code) && kept.size < MOST) { kept.set(code, this); return; }
+  T.Material.prototype.dispose.call(this);
+};
+export const keptShaders = kept;   // for automated checks
 export function keepPrograms(renderer) {
   const list = renderer.info.programs; if (!list) return;
   for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; if (held.has(p) || p.type === 'ShaderMaterial') continue; held.add(p); p.usedTimes++; }

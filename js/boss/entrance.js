@@ -29,7 +29,7 @@ export function createScenes(world) {
   const { scene, camera } = world, name = createNameArt();
   const box = document.createElement('div'); box.id = 'bossScene'; box.innerHTML = '<i></i><i></i><div class="black"></div><div class="skip">Press any key to skip</div>'; document.body.append(box);
   const black = box.querySelector('.black'); let dark = 0, darkTo = 0, darkFast = 8;
-  let cur = null, back = null, door = null, shook = 0;
+  let cur = null, back = null, door = null, shook = 0, film = null;   // film = SCENE VIEWER (js/boss/viewer.js, test links only): { before(kind, e, first), roll(), aside(f), after(), wait }
   const pos = V(), look = V(), focus = V();
 
   // ---------- what an act may use ----------
@@ -40,7 +40,7 @@ export function createScenes(world) {
     const S = {
       door: world.door?.(),   // VESPERLOCK: his arch
       THREE, e, at, y0, first, sat, smooth, ease, hero: world.player.position, groundY: world.groundY, low: !graphics.high, still: () => graphics.reduceFlash,
-      floor: world.floor, glow: glowTex, sfx: world.sfx, burst: world.burst, ring: world.ringFx, bone, held: n => bone('prop_' + n),
+      floor: world.floor, glow: glowTex, sfx: film ? (...a) => film.aside(() => world.sfx(...a)) : world.sfx, burst: world.burst, ring: world.ringFx, bone, held: n => bone('prop_' + n),
       shake: v => { shook = Math.max(shook, v); },
       play: (id, dx, dz, o) => world.play(id, at.x + dx, at.z + dz, o),
       cue: (move, hitIn) => world.cue(e, move, hitIn),
@@ -91,18 +91,23 @@ export function createScenes(world) {
   function hold(first) { on(true); dark = darkTo = 1; back = null; cur = { kind: 'wait', t: 0, first, skipped: !!cur?.skipped }; }
   const spec = e => ACTS[e?.type];
   const can = e => !!(spec(e) && FILES[spec(e).act] && e.mdl && e.def.sculpt);
-  function start(kind, e, first, then) {
-    const A = spec(e), S = stageFor(e, first), act = FILES[A.act][kind](S), wasDark = cur?.kind === 'wait' && !cur.open, skipped = cur?.skipped;
+  function start(kind, e, first, then, again = null) {   // again = SCENE VIEWER: { dark } = the same scene from its first moment
+    if (!again && !cur?.skipped) film?.before(kind, e, first); film?.roll();
+    const A = spec(e), S = stageFor(e, first), act = FILES[A.act][kind](S), wasDark = again ? again.dark : cur?.kind === 'wait' && !cur.open, skipped = cur?.skipped;
     const t0 = kind === 'enter' && !first ? A.from : 0; on(true); back = null; e.staged = true; e.spawn = 1; e.g.scale.setScalar(1); for (const c of e.g.children) if (c.isSprite) c.visible = false;
-    cur = { kind, e, S, act, then, first, t: t0, t0, end: kind === 'die' ? A.die : endOf(e.type, first), name: kind === 'enter' ? A.name : 1e9, i: 0, skipped };
+    cur = { kind, e, S, act, then, first, t: t0, t0, end: kind === 'die' ? A.die : endOf(e.type, first), name: kind === 'enter' ? A.name : 1e9, i: 0, skipped, dark: wasDark };
     if (kind === 'enter') { const last = act.camera.at(-1); last[0] = Math.max(last[0], cur.end); }   // he may stay longer than the act was made for: the camera drifts on
     while (act.events?.[cur.i]?.[0] < t0) cur.i++;
     if (wasDark) { dark = 1; darkTo = 0; darkFast = 5; } else darkTo = 0;
     act.update?.(t0, 0); cameraAt(t0);
     if (skipped) finish(true);
   }
+  // SCENE VIEWER: back to the first moment of the scene that runs, without a sound or a trace. put() = everything else goes back too
+  function again(put) {
+    const c = cur; if (!c?.act) return; c.act.end?.(); c.S.clean(); name.clear(); back = null; shook = 0; dark = 0; put(); start(c.kind, c.e, c.first, c.then, { dark: c.dark });
+  }
   function finish(cut) {
-    const c = cur; if (!c) return;
+    const c = cur; if (!c) return; if (c.act) film?.after();
     if (c.kind === 'enter' || c.kind === 'die') {
       if (c.kind === 'enter') while (c.act.events?.[c.i]) { const ev = c.act.events[c.i++]; if (ev[2] === 'must') ev[1](); }
       c.act.end?.(); c.S.clean(); c.e.staged = false;
@@ -145,6 +150,7 @@ export function createScenes(world) {
   }
 
   function update(dt) {
+    if (film?.wait) return; film?.roll();
     name.update(dt); (door ?? world.door?.())?.update(dt);   // before the first scene too: its lamps wake when you may come in
     dark += Math.max(-dt * darkFast, Math.min(dt * darkFast, darkTo - dark)); black.style.opacity = dark.toFixed(3);
     const c = cur; if (!c) return; c.real = (c.real || 0) + dt; if (c.kind === 'enter') dt *= paceAt(c.e.type, c.t); c.t += dt;   // dt from here on = his own time
@@ -164,9 +170,9 @@ export function createScenes(world) {
   return {
     playDoor, hold, warm, skip, update, camera: cameraFrame, can,
     enter: (e, first, then) => start('enter', e, first, then), die: (e, then) => start('die', e, false, then),
-    clear() { if (cur?.act) { cur.act.end?.(); cur.S.clean(); cur.e.staged = false; } cur = back = null; name.clear(); on(false); darkTo = 0; },
+    clear() { if (cur?.act) { film?.after(); cur.act.end?.(); cur.S.clean(); cur.e.staged = false; } cur = back = null; name.clear(); on(false); darkTo = 0; },
     fade(to, speed = 3) { darkTo = to; darkFast = speed; },
     get active() { return !!cur; }, get kind() { return cur?.kind || null; }, get focus() { return cur ? focus : null; }, get time() { return cur?.t; },
-    get cur() { return cur; }, name,
+    get cur() { return cur; }, name, again, black, set film(f) { film = f; }, get film() { return film; },
   };
 }

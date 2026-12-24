@@ -206,6 +206,7 @@ export function createFireLooks(scene) {
       geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = geo.attributes.size.needsUpdate = geo.attributes.alpha.needsUpdate = true;
       mat.uniforms.uScale.value = (window.innerHeight || 800) * 1.2;   // about the game camera's pixels per metre at 1 m
     },
+    clear() { for (const p of P) p.on = false; head = 0; for (const e of live) for (const em of e.fire.emit) em.acc = .5; },   // SCENE VIEWER: no flame left over
     dispose() { scene.remove(cloud); geo.dispose(); mat.dispose(); },
   };
 }

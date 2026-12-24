@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 const isTouch = matchMedia('(pointer:coarse)').matches;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const rng = mulberry32(21);
+let dice = mulberry32(21); const rng = () => dice();
+const swapDice = f => { const was = dice; if (f) dice = f; return was; };   // SCENE VIEWER (js/boss/viewer.js): the same throws every time a scene is played again
 const R=(a,b)=>a+(b-a)*rng();
 const H=18;
 const $=id=>document.getElementById(id);
@@ -102,4 +103,4 @@ const skinOlMat=skinOl(0),inkBack=new Map();
 function outlineSkinned(root,back=0){if(back&&!inkBack.has(back))inkBack.set(back,skinOl(back));const ink=back?inkBack.get(back):skinOlMat;const list=[];root.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.ol&&!o.userData.noOutline)list.push(o);});
   for(const m of list){const o=m.clone();o.material=ink;o.userData.ol=true;o.castShadow=false;o.raycast=()=>{};o.bind(m.skeleton,m.bindMatrix);m.parent.add(o);}}
 
-export {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH,OL_FULL,OL_GLSL};
+export {isTouch,mulberry32,swapDice,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned,OL_WIDTH,OL_FULL,OL_GLSL};

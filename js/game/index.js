@@ -28,6 +28,7 @@ export * from './session.js';         // Heroes and runs
 export * from './coopFoes.js';        // CO-OP: the same enemies on both screens
 export * from './coopGame.js';        // CO-OP: the friend, going down and raising, restarts, messages
 export * from './hubScreens.js';      // The inventory hub tabs
+export * from './unlocks.js';         // UNLOCK: learning your abilities, level by level
 export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do
 export * from './shops.js';            // The blacksmith and the Gambler in town
 export * from './boot.js';            // Starting up
