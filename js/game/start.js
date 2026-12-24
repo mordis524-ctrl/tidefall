@@ -138,7 +138,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
-  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
+  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,left:st.two&&!bossScene.sheathed?st.eq.left:null/* DUAL */,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   G.opening?.update(dt);   // OPENING
   G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
   bossScene.hands();updateCamera(dt);   // BOSS SCENES

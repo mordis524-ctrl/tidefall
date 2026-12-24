@@ -66,7 +66,7 @@ export const KILL_REWARDS = {
 //   Always open. A boss beaten on Story counts like any other win, so nothing stays locked behind it. How it was tuned, with bots:
 //   docs/handover/tonight-play.md. Order in this list = order on screen, and Hard falls back to the row before it where it is locked.
 export const TIERS = {
-  ...(NEW.storyMode ? { story: { name: 'Story', hp: .8, dmg: .42, bossHp: .95, bossDmg: .95, xp: .85, gold: .85, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' } } : {}),
+  ...(NEW.storyMode ? { story: { name: 'Story', hp: .8, dmg: .38, bossHp: .95, bossDmg: .95, xp: .85, gold: .85, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' } } : {}),
   normal: { name: 'Normal', hp: 1, dmg: 1, xp: 1, gold: 1, unlock: 'always' },
   hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, xp: 1.4, gold: 1.4, unlock: 'zoneBoss' },
 };

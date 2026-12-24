@@ -6,6 +6,7 @@
 //   panel.totals(el)        the compact totals box (#stats) at the top of the Bag page
 //   panel.table(el)         the Stats tab: every stat with its sources
 //   panel.preview(item)     show what equipping `item` would change (null = clear)
+import { DUAL } from '../data/dualWield.js';   // DUAL
 import { gearStats } from '../equip.js';
 import { stoneStats } from '../stones/stoneRules.js';
 import { GLASS } from '../hud/glassTide.js';
@@ -39,7 +40,7 @@ function breakdown(info, g = null) {
   const fromSouls = k => r3((gb[k] || 0) - (cur[k] || 0));
   const leech = stoneStats(w).leech || 0, dr = st.dr || 0, critMul = st.critMul || CRIT_MULT, petMul = st.petMul || 1;
   const rows = [
-    { key: 'dmg', label: 'Damage', kind: 'num', parts: { cls: b.dmg, weapon: g.dmg, souls: fromSouls('dmg') }, total: st.dmg + diff('dmg') },
+    { key: 'dmg', label: 'Damage', kind: 'num', parts: { cls: b.dmg, weapon: g.dmg, souls: fromSouls('dmg') }, total: Math.round(st.dmg * (st.basicMul || 1)) + diff('dmg'), note: st.two ? DUAL.words.trade.replace('{ability}', Math.round((1 - DUAL.ability) * 100)) : '' },   // DUAL
     { key: 'hp', label: 'Health', kind: 'num', parts: { cls: b.maxHp, stones: g.hp, souls: fromSouls('hp') }, total: st.maxHp + diff('hp') },
     { key: 'as', label: 'Attack speed', kind: 'pct', sign: true, parts: { cls: b.as, weapon: g.as }, total: (st.as ?? gb.as ?? 0) + diff('as'), note: 'Faster basic attacks' },
     { key: 'def', label: 'Defense', kind: 'pct', parts: { cls: dr, stones: g.def }, total: 1 - (1 - dr) * (1 - (g.def || 0)),
@@ -70,7 +71,7 @@ export function createStatsPanel(info) {
 
   function totals(el) {
     box = el; const i = info(); if (!i.hero) { el.innerHTML = ''; return; }
-    const now = breakdown(i), next = previewing && previewing !== i.st.eq.weapon ? breakdown(i, { weapon: previewing, stats: gearStats(i.hero, { weapon: previewing }) }) : null;
+    const now = breakdown(i), next = previewing && previewing !== i.st.eq.weapon ? breakdown(i, { weapon: previewing, stats: gearStats(i.hero, { ...i.st.eq, weapon: previewing }) }) : null;
     let html = '';
     now.forEach((r, n) => {
       if (r.extra && !(Math.abs(r.total) > 1e-6)) return;   // the Stats tab always lists these; the box only when you have them

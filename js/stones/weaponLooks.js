@@ -13,7 +13,8 @@ import { createWeaponGems } from '../fx/weaponGems.js';
 import { NEW } from '../data/newLooks.js';
 
 // The loaded weapon pivot in a model's right hand (js/weapons.js equipWeapon), or null while it loads.
-export function heldPivot(body) {
+export function heldPivot(body, side = 'Right') {
+  if (side === 'Left') { const p = body?.getObjectByName('mixamorigLeftHand')?.children.find(c => c.userData.weapon && !c.userData.armor); return p && p.children.length ? p : null; }   // DUAL
   const hand = body?.userData.wlHand?.parent ? body.userData.wlHand : body?.getObjectByName('mixamorigRightHand');
   if (!hand) return null; body.userData.wlHand = hand;
   const p = hand.children.find(c => c.userData.weapon && !c.userData.armor);
@@ -31,12 +32,19 @@ export function createWeaponLooks({ scene, heroModel, player, sfx }) {
     gems?.dispose(); gems = null; gemPivot = pivot; gemKey = key;
     if (pivot) { const W = WEAPONS[pivot.userData.weapon]; gems = createWeaponGems({ pivot, weapon, middle: W?.hold === 'middle', gems: W?.gems }); }
   }
+  // DUAL: the left weapon has the glow of its own rarity (stonewords live in the right hand)
+  let fxL = null, fxLPivot = null, fxLLook = null;
+  function leftGlow(dt, left, boost) {
+    const look = left && glowOf(left), pivot = look ? heldPivot(heroModel.body, 'Left') : null;
+    if (pivot !== fxLPivot || look !== fxLLook) { fxL?.dispose(); fxL = pivot ? createWeaponLook({ pivot, look, scene, from: WEAPONS[pivot.userData.weapon]?.fxStart }) : null; fxLPivot = pivot; fxLLook = look; }
+    fxL?.update(dt, { root: player, boost });
+  }
   function clear() { fx?.dispose(); fx = null; fxPivot = null; fxWord = null; }
   return {
     state: S,
     get fx() { return fx; },
-    update(dt, { weapon, boost = false, power = null } = {}) {   // power = a look that wins over all others for a while (War Cry)
-      setGems(weapon);
+    update(dt, { weapon, left = null, boost = false, power = null } = {}) {   // power = a look that wins over all others for a while (War Cry)
+      setGems(weapon); if (left || fxL) leftGlow(dt, left, boost);
       const word = activeStoneword(weapon), look = power || (word && STONEWORDS[word]?.weaponLook) || glowOf(weapon);
       const pivot = look ? heldPivot(heroModel.body) : null;
       if (!look || !pivot) { if (fx && (!look || fxPivot?.parent == null)) clear(); }
@@ -56,6 +64,6 @@ export function createWeaponLooks({ scene, heroModel, player, sfx }) {
       S.word = fx ? word || null : null; S.look = fx ? look.name : null;
       fx?.update(dt, { root: player, boost });
     },
-    dispose() { clear(); gems?.dispose(); gems = null; gemPivot = null; gemKey = ''; },
+    dispose() { clear(); fxL?.dispose(); fxL = fxLPivot = fxLLook = null; gems?.dispose(); gems = null; gemPivot = null; gemKey = ''; },
   };
 }

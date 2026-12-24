@@ -6,10 +6,12 @@ import { heldPivot } from '../stones/weaponLooks.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
 import { groundY } from '../world.js';
+import { strikes } from '../dualRules.js';   // DUAL
 import { G, burst, damageEnemy, heroModel, marks, player, ringFx, st, visuals, warSwing } from './index.js';
 
 // COMBO: rules in js/comboRules.js, numbers and colors in js/data/combos.js, drawing in js/fx/comboFx.js.
 const heroCombo=()=>comboFor(formOf(G.hero).id);
+export const hasCombo=()=>!!heroCombo();
 export const bigNext=()=>!!nextHit(st.streak,heroCombo()).big;   // TWO HANDS: the big hit of a combo is always the overhead swing
 export const tickCombo=dt=>tickStreak(st.streak,heroCombo(),dt);
 
@@ -21,10 +23,13 @@ export function heavyLanding(at,color){const y=groundY(at.x,at.z);ringFx(at.x,at
 heroModel.onLand=heavyLanding;
 
 // One basic attack reaches enemy e. A hit that does no damage (a Warded elite's shield) neither counts nor uses up the big one.
-export function basicHit(e){
+// hand (DUAL) = 'right', 'left' or 'both': the first blow counts as the basic strike for Tidemarks, a second blade only cuts.
+export function basicHit(e,hand){
   const combo=heroCombo(),hit=nextHit(st.streak,combo),pp=player.position,at=e.g.position;
   if(!hit.big)slash(pp,at);
-  const did=marks.strike(()=>damageEnemy(e,st.dmg*attackScale('basic')*hit.multiplier,pp,1.5,0,false,hit.big?combo.number:null,hit.big?'heavy':'light'));   // TIDEMARKS: a basic strike
+  const blows=st.two&&hand?strikes(hand,st,hit.big):[{damage:st.dmg*(st.basicMul||1)}];
+  const did=marks.strike(()=>damageEnemy(e,blows[0].damage*attackScale('basic')*hit.multiplier,pp,1.5,0,false,hit.big?combo.number:null,hit.big||hand==='both'?'heavy':'light'));   // TIDEMARKS: a basic strike
+  if(blows[1]&&!e.dead)damageEnemy(e,blows[1].damage*attackScale('basic')*hit.multiplier,pp,.4,0,false,null,'light');   // DUAL: the left blade, at the same moment
   burst(at.x,1,at.z,new THREE.Color(1.6,2,2.6),5);
   if(did&&landed(st.streak,combo).ready){visuals.play('comboGlint',{origin:pp,actor:weaponTip,overrides:combo.glint});sfx('comboReady');}
   if(!hit.big)return;

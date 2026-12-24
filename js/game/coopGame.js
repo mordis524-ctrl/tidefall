@@ -17,6 +17,7 @@ import { endTrip, startTrip } from '../coop/trip.js';
 import { NEW } from '../data/tonight.js';
 import { TIERS } from '../data/scaling.js';   // STORY
 import { difficulty } from '../menus.js';
+import { canDual } from '../dualRules.js';
 import { leave as cover } from '../ui/loading.js';
 import { createFriendLooks, gearOf, share } from '../coop/sharedLooks.js';
 import { strongHero } from '../coop/strongHero.js';
@@ -126,7 +127,8 @@ const HEAR = {
   bye() { lose('left'); },
 };
 if(view)view.model.onLand=(at,color)=>heavyLanding(at,color);   // TWO HANDS
-function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: null }); looks.wear(w); }
+const worn = () => gearOf(st.eq.weapon, st.two ? st.eq.left : null, canDual(G.hero));   // DUAL
+function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: w?.left ? modelFor(w.left.name, w.left.shape) : null, ...(w?.dual && { dual: true, offRar: w.left?.rar }) }); looks.wear(w); }
 function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS : GUEST_HEARS)[what])?.(...a); }
 
 // ================= helping and pointing (switch coopTeam) =================
@@ -261,7 +263,7 @@ coop.found = it => {
 
 // ================= starting, losing and finding each other =================
 const petOf = () => { const id = petFollow.current(); return id ? [id, activePet(G.hero)?.form] : null; };
-const BYE = coop.demo ? 'Go home' : 'Leave', KEEP = 'tf_coop_hero', me = () => ({ name: G.hero.name, lvl: st.lvl, look: lookOf(G.hero), gear: gearOf(st.eq.weapon), shield: stones.shieldUp, pet: coop.demo ? petOf() : undefined });
+const BYE = coop.demo ? 'Go home' : 'Leave', KEEP = 'tf_coop_hero', me = () => ({ name: G.hero.name, lvl: st.lvl, look: lookOf(G.hero), gear: worn(), shield: stones.shieldUp, pet: coop.demo ? petOf() : undefined });
 coop.begin = () => {
   document.querySelector('#pause h2').textContent = 'The fight goes on';   // the menu doesn't pause a co-op game
   if (coop.demo) { beginDemo(); return; }
@@ -385,7 +387,7 @@ coop.update = dt => {
     if (wonT >= 0 && coop.demo) endCard(); else if (wonT >= 0) { wonT += dt; if (wonT > 4 && !bossChest.waiting && !menuOpen() && !inv.classList.contains('open') && !$('treasure').open && !$('hatch').classList.contains('on') && !panel.cardId)
       panel.card('end', 'You beat the Captain!', coop.host ? 'Play the Keep again? You both keep your levels and loot.' : 'Your friend can start the Keep again.', coop.host ? { label: 'Play again', go() { coopRestart(0); } } : null, { label: BYE, go: coop.leave });
       else if (panel.cardId === 'end' && (menuOpen() || inv.classList.contains('open') || $('treasure').open)) panel.card(null); }
-    const w = gearOf(st.eq.weapon), g = JSON.stringify(w); if (g !== gear) { gear = g; coop.tell('gear', w); }
+    const w = worn(), g = JSON.stringify(w); if (g !== gear) { gear = g; coop.tell('gear', w); }
     if ((keepT -= dt) <= 0) { keepT = 8; keepHero(); }
   }
   showFriend(dt);

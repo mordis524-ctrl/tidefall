@@ -11,7 +11,9 @@ import { fitSockets } from '../stones/stoneRules.js';
 import { stoneTestKit } from '../stones/testKit.js';
 import { heroBase } from '../heroStats.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { G, GRIP, PARAMS, enemies, heroModel, marks, player, renderInv, st, stones, treeCombat } from './index.js';
+import { canDual, holdsTwo, leftShare } from '../dualRules.js';   // DUAL
+import { DUAL } from '../data/dualWield.js';
+import { G, GRIP, PARAMS, enemies, heroModel, marks, player, renderInv, st, stones, toast, treeCombat } from './index.js';
 
 // ================= items (one definition each, data-driven) =================
 // STONES: weapons are made in js/stones/weaponDrops.js (one weapon slot, sockets by rarity).
@@ -26,7 +28,9 @@ const farther=new Map();
 export const basicAttack=()=>{const B=CLASSES[G.hero?.cls||'warrior']?.basicAttack||CLASSES.warrior.basicAttack;if(!marks.has('longReach'))return B;   // TIDEMARKS: Long Reach
   if(!farther.has(B))farther.set(B,{...B,rangeM:B.rangeM*marks.reach(),hitRangeM:B.hitRangeM*marks.reach()});return farther.get(B);};
 // STONES: the weapon is the only gear (no armor look); gearStats adds the socketed Tidestones (js/equip.js).
-export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name,st.eq.weapon?.shape),rar:st.eq.weapon?.rar,off:modelFor(st.eq.off?.name)});recalcStats();}
+// DUAL: a form that learns it (Gladiator) hears about it once
+function twoHere(){const can=canDual(G.hero);if(can&&!G.hero.twoWeapons&&!CLASSES[G.hero.cls]?.powers?.includes('dualWield')){G.hero.twoWeapons=1;toast(DUAL.words.learn);}return can;}
+export function recalc(){if(!GRIP)heroModel.setGear({weapon:modelFor(st.eq.weapon?.name,st.eq.weapon?.shape),rar:st.eq.weapon?.rar,off:holdsTwo(G.hero,st.eq)?modelFor(st.eq.left.name,st.eq.left.shape):modelFor(st.eq.off?.name),...(twoHere()&&{dual:true,offRar:st.eq.left?.rar})/* DUAL */});recalcStats();}
 // BALANCE: the hero's own stats come from class + level + form (js/data/classStats.js via js/heroStats.js), worked out
 // fresh every time (old saves' stored dmg/maxHp are replaced). Gear, Tidestones and souls go on top (st.gb).
 // Extra fields: st.base (class part), st.critMul, st.as (class + weapon attack speed), st.dr (class armor), st.healBonus, st.petMul.
@@ -36,4 +40,6 @@ export function recalcStats(){const b=heroBase(coop.lift>G.hero?.lvl?{...G.hero,
   st.dmg=b.dmg+g.dmg;st.maxHp=b.maxHp+g.hp;st.crit=r3(b.crit+g.crit);st.ms=r3(b.ms+g.ms);st.regen=Math.round((b.regen+g.regen)*10)/10;st.gb=g;
   st.critMul=b.critMul;st.as=r3(b.as+(g.as||0));st.dr=b.dr;st.healBonus=b.heal;st.petMul=b.pet;
   st.maxHp=Math.round(st.maxHp*treeCombat.statMul('hpPct'));st.dmg=Math.round(st.dmg*treeCombat.statMul('dmgPct'));   // SKILLTREE: Thick Hide, Heavy Hands
+  // DUAL: abilities are softer, basic strikes are not; how hard the left hand hits next to the right one
+  if(holdsTwo(G.hero,st.eq)){st.two=true;st.leftK=leftShare(b.dmg,st.eq);st.dmg=Math.round(st.dmg*DUAL.ability);st.basicMul=1/DUAL.ability;}else{st.two=false;st.leftK=st.basicMul=1;}
   st.hp=Math.min(st.hp,st.maxHp);}

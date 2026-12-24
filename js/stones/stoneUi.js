@@ -41,7 +41,7 @@ export function checkStoneword(ctx, root) {
 }
 
 // The weapon card: picture, name, line, and its sockets. Drag a set stone to the pouch (or double-click it) to take it out.
-export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
+export function renderWeapon(box, ctx, { onWeapon, onTip, second } = {}) {   // second (DUAL) = adds the left hand (js/stones/leftHand.js)
   box.replaceChildren();
   const w = ctx.weapon(); box.className = 'weaponCard' + (w ? '' : ' none');
   const slot = el('button', 'slot wSlot'); slot.type = 'button';
@@ -51,7 +51,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
     slot.setAttribute('aria-label', w.name);
     slot.onpointerenter = e => onTip?.(w, e); slot.onpointerleave = () => ctx.tip?.hide();
     slot.onclick = e => onTip?.(w, e);   // DRAG: a click only shows the weapon; it never takes it off
-    if (onWeapon) draggable(slot, { kind: 'worn', picture: () => picture(w), onStart: () => ctx.tip?.hide(), onDrop: spot => { if (spot) onWeapon(); } });
+    if (onWeapon) draggable(slot, { kind: 'worn', picture: () => picture(w), onStart: () => ctx.tip?.hide(), onDrop: spot => { if (spot?.classList.contains('lhand')) second?.swap(); else if (spot) onWeapon(); } });
     else slot.classList.add('still');
   } else { slot.innerHTML = `<span class="ghost">${icon('sword')}</span>`; slot.classList.add('empty'); }
   const info = el('div', 'wInfo');
@@ -79,7 +79,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip } = {}) {
   if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name + ', level ' + spell.level); info.append(ww); }
   if (w?.marks?.length) { const m = el('div', 'wMarks'); for (const x of w.marks) if (TIDEMARKS[x.id]) { const s = el('span', x.deep ? 'deep' : '', markName(x, keyLabel)); s.style.setProperty('--mark', GROUPS[TIDEMARKS[x.id].group].color); m.append(s); } info.append(m); }   // TIDEMARKS
   if (w?.powerName) info.append(el('div', 'wPower', w.powerName + ': ' + w.powerText));
-  box.append(slot, info);
+  box.append(slot, info); second?.draw(box, slot);
   dropSpot(box, ['stone', 'bagWeapon']);   // DRAG: a stone dropped on the card goes in the first empty socket (or the socket under it)
 }
 

@@ -12,7 +12,7 @@ import { NEW } from './tonight.js';
 export const DUAL = {
   on: NEW.dualWield,
   // ---- damage, as a share of one normal strike with that hand's weapon ----
-  strike: { right: 1, left: 1, both: .7 },   // both = each of the two blades
+  strike: { right: 1, left: 1, both: .7, bigBoth: .6 },   // both = each of the two blades; bigBoth = the same on the big hit of a combo (Gladiator), which is already x1.6
   ability: .9,             // everything that is not a basic attack: abilities, ultimates, their burns
   order: ['right', 'left', 'both'], pause: 1.6,   // pause = this many seconds without a strike and it starts with the right hand again
   // ---- the moves ---- (BEAT and HIT in tools/blender-heroes/rig/dualwield_moves.py)
@@ -29,7 +29,7 @@ export const DUAL = {
     rule: 'Right hand: damage, stones and magic. Left hand: its own strikes.',
     two: 'That one needs both hands.', twoOut: '{name} needs both hands, so {left} went to your Bag.',
     swap: 'Swap hands', off: 'Take off', needRight: 'Put a weapon in your right hand first.',
-    trade: 'Two weapons: strikes come right, left, then both at once. Abilities hit {ability}% softer.',
+    trade: 'Strikes: right, left, then both at once. Abilities hit {ability}% softer.',
     learn: 'You can hold a second weapon now. Open your Bag and click the left hand.',
   },
 };
