@@ -25,7 +25,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -61,7 +61,19 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
-function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+// FPS METER: F8 or ?fps (js/graphics/fpsMeter.js)
+let meter=null;const meterOn=yes=>{try{localStorage.setItem('tf_fps',yes?'1':'0');}catch{/* storage blocked */}if(meter)meter.show(yes);else if(yes)import('../graphics/fpsMeter.js').then(m=>{meter=m.fpsMeter;meter.show(true);});};
+addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();meterOn(!meter?.on);}});
+{let was='0';try{was=localStorage.getItem('tf_fps');}catch{/* storage blocked */}if(PARAMS.has('fps')||was==='1')meterOn(true);}
+// SCENE VIEWER (js/boss/viewer.js, test links only): one short step of only what a boss scene is made of, undrawn
+function sceneStep(dt){G.t+=dt;G.vale?.update(dt,G.t,G.boss,G.bossBeaten);updBossSys(dt);updateEnemies(dt);fireFx.update(dt,G.t,enemies);bossScene.update(dt);tickFx(dt);
+  heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});bossScene.hands();updateCamera(dt);lens.render(camera,dt,()=>visuals.render(camera,dt,()=>{}));driftMotes(dt*60);}
+const tickFx=dt=>{for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0)dropFx(i);}};
+const dropFx=i=>{const f=fx[i];scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);};
+G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);fireFx.clear();lens.drop();visuals.calm();},lens,scenes:bossScene.scenes,door:bossScene.door,hero:heroModel,player,brains:BRAINS,canvas:renderer.domElement,keepMotes};
+function frame(_,hidden){meter?.begin();   // FPS METER
+  if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));G.film.drawn();}clock.getDelta();requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
+  const dt=G.film?G.film.dt:Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if(titleHolds()&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
@@ -99,7 +111,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   atlas?.update(G.t); // MAP: sample after movement
   tickHits(dt);   // HITFEEL
   engine.update(dt);if(G.running&&!G.paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
-  for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0){scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);}}
+  tickFx(dt);
   if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
   // camera
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
@@ -127,8 +139,10 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
   if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
+  if(!hidden)G.film?.drawn();   // SCENE VIEWER
   keepShaders();   // SPEED
   G.vale?.restore(camera);
+  meter?.end();
   if(!hidden)requestAnimationFrame(frame);}
 if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.

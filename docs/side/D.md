@@ -6,3 +6,9 @@ Known since tonight: some looks build new shader programs every time they are pl
 3. Bellwake: what happens in the frame when a grove, a camp, a world boss or an event loads in? Decode pictures and models before they are shown, upload a little per frame, never a whole camp in one frame.
 4. Game code peaks (path finding, spawns, many hits at once).
 Never make the look poorer. Report before and after numbers. Not yours: js/map/, js/hud/, css/, the hero outline (js/game/heroBody.js, js/game/view.js, branch n2-hero).
+
+## From the owner while playing Vesperlock (10:51 pm, after the lead's fix)
+"Still had a little bit of slowdown during the fight, and the first door opening itself, but it was definitely better." So, first of all now:
+- **The first use of each of his looks.** They are warmed up with the sample's numbers, but the fight plays them with others, and the numbers are written INTO the shader code (`toFixed` in js/fx/vesperFx.js: hit, duration, length, height, side). So the warmed program is the wrong one. Two ways: hand those numbers over as uniforms, so there is one program per look (best), or warm the versions the fight really plays (SHOW in js/boss/vesperlock.js: windup and `again` of Q, W, R; js/boss/vesperProps.js). Look for the same thing in js/fx/tollFx.js, captainFx, fireFx, hushFx, unfinishedFx, crab.
+- **The rest of the fight:** what is slow all the time there, not only in one frame? The meadow of the Vale is drawn behind him.
+- F8 shows the lead's FPS meter (js/graphics/fpsMeter.js, on main).
