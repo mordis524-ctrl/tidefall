@@ -41,10 +41,12 @@ body.opFight .opHint{bottom:auto;top:calc(236*var(--u))}
 .opSw button{width:max(34px,calc(56*var(--u)));height:max(34px,calc(56*var(--u)));border-radius:50%;border:max(2px,calc(3*var(--u))) solid #ffffff55;cursor:pointer;padding:0;transition:transform .12s}
 .opSw button:hover{transform:scale(1.1)}.opSw button.on{border-color:#ffe08a;box-shadow:0 0 0 calc(4*var(--u)) #ffe08a66;transform:scale(1.1)}
 .opSw button.own{background:repeating-linear-gradient(45deg,#e9dcc0 0 7px,#b99f78 7px 14px)}
-.opWeapon{right:calc(80*var(--u));top:50%;margin-top:calc(-190*var(--u));width:min(86vw,calc(520*var(--u)))}
-.opName{left:50%;top:50%;margin:calc(-130*var(--u)) 0 0 calc(-330*var(--u));width:calc(660*var(--u));min-width:300px;text-align:center}
+.opCard{max-height:94vh;overflow:auto;translate:0 -50%}
+.opWeapon{right:calc(80*var(--u));top:50%;width:min(86vw,calc(520*var(--u)))}
+.opName{left:50%;top:50%;translate:-50% -50%;width:max(300px,calc(660*var(--u)));text-align:center}
 .opName input{box-sizing:border-box;width:100%;margin:calc(20*var(--u)) 0;padding:calc(16*var(--u));font:700 max(20px,calc(42*var(--u)))/1 Fraunces,Georgia,serif;text-align:center;color:#fff;background:#04102699;border:max(2px,calc(3*var(--u))) solid #5fd6d0;border-radius:calc(18*var(--u))}
-.opLook{right:calc(70*var(--u));top:50%;transform:translateY(-50%);width:min(88vw,calc(470*var(--u)));animation:none}
+.opLook{right:calc(70*var(--u));top:50%;width:max(236px,min(88vw,calc(470*var(--u))));animation:none}
 .opLook .opGo{margin-top:calc(28*var(--u));width:100%}
-@media(max-aspect-ratio:1/1){.opWeapon,.opLook{right:4vw;left:4vw;width:auto;top:auto;bottom:3vh;margin:0;transform:none}.opName{left:6vw;right:6vw;width:auto;margin-left:0}}
+@media(max-aspect-ratio:1/1){.opWeapon,.opLook{right:4vw;left:4vw;width:auto;top:auto;bottom:3vh;translate:none}.opName{width:88vw}}
+@media(max-height:480px){.opCard{padding:10px 16px}.opCard h2{font-size:20px}.opCard .lbl{margin:5px 0 3px;font-size:12px}.opSw{gap:5px}.opSw button{width:26px;height:26px}.opCard p{margin:6px 0 10px;font-size:14px;line-height:1.25}.opCard small{margin:3px 0;font-size:13px}.opGo{padding:9px 20px;font-size:15px}.opLook .opGo{margin-top:9px}}
 @media(prefers-reduced-motion:reduce){.opDark::before,.opDark::after,.opDark i,.opHint{animation:none}}
