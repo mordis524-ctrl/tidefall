@@ -85,6 +85,8 @@ export const bossScene = {
   // CO-OP, the friend's browser: "he is dead" came while his last scene still plays here. true = it waits for the end.
   hold(e, f) { if (!e?.dying || e.buried || !scenes?.active) return false; queued = f; return true; },
   hear(what) { if (what === 'done') { friendDone = true; if (free && G.boss?.entering) release(G.boss); } else if (what === 'free' && G.boss) { G.boss.entering = false; G.boss.roar = 0; } },
+  // the boss test: the hero waits just inside the door, behind the camera of the entrance and with his face to the boss. false = no scenes here
+  stand() { if (!scenes || HIS) return false; standAt(ARENA_IN[0], ARENA_IN[1], heroYaw()); return true; },
   // the boss test panel: play one of them again
   show(what) {
     const type = who(), again = () => { if (!(HIS && what === 'door')) resetBoss(); for (const e of enemies) { clearAim(e); scene.remove(e.g); } enemies.length = 0; if (HIS) { if (what !== 'door') standAt(...atDoor(DOOR.stand), heroYaw()); return this.wake(); } const c = [ARENA_IN[0], ARENA_IN[1]]; standAt(...c, heroYaw()); late = null; spawnBoss(); };

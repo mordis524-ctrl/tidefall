@@ -32,11 +32,11 @@ else if(['wave','boss','bossTest','hp','play','lab','grip','pose'].some(k=>PARAM
   if(PARAMS.has('reveal'))import('../revealTest.js').then(m=>{m.testTreasure(G.hero,CLASSES[G.hero.cls]?.weapons,PARAMS.get('reveal'),PARAMS.get('gear'));setTimeout(revealTreasure,900);}).catch(err=>console.error(err));   // 3D CARDS: ?play&reveal opens a treasure straight away
   if(LAB){labDummies(1);openAbilityLab({hero:()=>G.hero,kit:()=>G.kit,refresh:()=>{G.kit=loadout(G.hero);setBarIcons();},cast:k=>{st.cd[k]=0;const d=enemies.find(e=>e.lab&&!e.dead);cast(k,d?d.g.position:null);},dummies:labDummies,toast});}
   {const hp=parseFloat(PARAMS.get('hp'));if(hp>0&&hp<=100)st.hp=Math.round(st.maxHp*hp/100);}
-  if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
+  if(BOSS_TEST){const type=bossType(),brain=BRAINS[type];if(!bossScene.stand())player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);   // start close enough to see him
     globalThis.tfBossTest={brain,st,player};   // for automated checks
     if(brain)openBossTestPanel({name:BOSS_KITS[type].name,kit:BOSS_KITS[type],test:()=>brain.test,god:on=>{G.godMode=on;},
       scene:bossScene.on?what=>bossScene.show(what):null,   // BOSS SCENES
-      respawn:()=>{resetBoss();player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;spawnBoss();}});
+      respawn:()=>{resetBoss();if(!bossScene.stand())player.position.set(ZONE.bossSpawn[0],0,ZONE.bossSpawn[1]+8);for(const e of enemies){clearAim(e);scene.remove(e.g);}enemies.length=0;spawnBoss();}});
     else toast('No boss test panel for '+type+' yet (only the Ice Giant has one)');}}
 // TRAVEL: consume the arrival flag and load that exact saved hero.
 else {const arriving=arrivingHero(PARAMS,ZONE.id)||(wantsTester?tester({listHeroes,newHero,saveHero}):null)/* LAND: ?zone=redmoon&tester */;if(arriving){playSaved(arriving);}else{dropTitle();toTitle();}}
