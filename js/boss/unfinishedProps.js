@@ -52,7 +52,7 @@ function anvilShape() {
 }
 
 export function unfinishedProps({ scene, groundY, circles, burst, sfx, room, K }) {
-  const spots = room(), anvils = [], F = spots.floor, cover = K.R.coverM; let floor = null, built = false, herdA = null, plate = null, y0 = 0, seam = 0, seamTo = 0, t = 0, cool = 0;
+  const spots = room(), anvils = [], F = spots.floor, cover = K.R.coverM; let floor = null, built = false, herdA = null, plate = null, y0 = 0, seam = 0, seamTo = 0, hush = 1, hushTo = 1, t = 0, cool = 0;
   const U = { ufT: { value: 0 }, ufSrc: { value: new THREE.Vector3() }, ufHeat: { value: 0 }, ufFront: { value: -9 }, ufSeam: { value: 0 }, ufAnvil: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, -1)) }, ufMid: { value: new THREE.Vector2(F.x, F.z) }, ufA: { value: V(LOOK.fire.low) }, ufB: { value: V(LOOK.fire.mid) }, ufC: { value: V(LOOK.fire.hot) } };
   function build() {
     if (built) return; built = true; y0 = groundY(F.x, F.z); FLOOR.at.value.set(F.x, y0, F.z); FLOOR.tile.value = TILE;
@@ -92,19 +92,21 @@ export function unfinishedProps({ scene, groundY, circles, burst, sfx, room, K }
     const idx = skin.skeleton.bones.findIndex(o => o.name === 'plate'), g = skin.geometry, si = g.attributes.skinIndex, I = g.index.array, keep = []; for (let i = 0; i < I.length; i += 3) if (si.getX(I[i]) === idx && si.getX(I[i + 1]) === idx && si.getX(I[i + 2]) === idx) keep.push(I[i], I[i + 1], I[i + 2]);
     const o = new THREE.BufferGeometry(), map = new Map(), out = { p: [], n: [], u: [] }, ids = keep.map(v => { if (!map.has(v)) { map.set(v, map.size); out.p.push(g.attributes.position.getX(v), g.attributes.position.getY(v), g.attributes.position.getZ(v)); out.n.push(g.attributes.normal.getX(v), g.attributes.normal.getY(v), g.attributes.normal.getZ(v)); out.u.push(g.attributes.uv.getX(v), g.attributes.uv.getY(v)); } return map.get(v); });
     o.setAttribute('position', new THREE.Float32BufferAttribute(out.p, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(out.n, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(out.u, 2)); o.setIndex(ids); o.computeBoundingBox(); const c = o.boundingBox.getCenter(new THREE.Vector3()); o.translate(-c.x, -c.y, -c.z);
-    const inner = new THREE.Group(), mesh = new THREE.Mesh(o, new THREE.MeshToonMaterial({ map: skin.material.map, gradientMap: skin.material.gradientMap, emissive: '#5a5a5a', emissiveMap: skin.material.map, side: THREE.DoubleSide })); mesh.castShadow = true; mesh.scale.setScalar(scale * 1.25); const ink = new THREE.Mesh(o, new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normalize(normal)*.011,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(.006,.003,.012,1.); }' })); ink.scale.copy(mesh.scale); inner.add(mesh, ink); inner.rotation.z = .9; mesh.frustumCulled = ink.frustumCulled = false;
+    const inner = new THREE.Group(), mesh = new THREE.Mesh(o, new THREE.MeshToonMaterial({ map: skin.material.map, gradientMap: skin.material.gradientMap, emissive: '#ff8a3a', emissiveMap: skin.material.map, emissiveIntensity: 1.15, side: THREE.DoubleSide })); mesh.castShadow = true; mesh.scale.setScalar(scale * 1.75); const ink = new THREE.Mesh(o, new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normalize(normal)*.010,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(.006,.003,.012,1.); }' })); ink.scale.copy(mesh.scale); inner.add(mesh, ink); inner.rotation.z = .9; mesh.frustumCulled = ink.frustumCulled = false;
     const wrap = new THREE.Group(); wrap.add(inner); wrap.position.y = -60; scene.add(wrap); plate = { g: wrap, inner, mesh, first: 4 }; return plate;   // drawn a few times far below the floor while he walks in: nothing is built when he throws it
   }
   function placePlate(x, y, z, spin) { if (!plate) return; plate.first = 0; plate.g.visible = true; plate.g.position.set(x, y, z); plate.g.rotation.y = spin; }
   function stowPlate() { if (plate) plate.g.visible = false; }
 
   function update(dt) {
-    if (!built) return; if (plate?.first && !--plate.first) stowPlate(); t += dt; U.ufT.value = t; seam += Math.sign(seamTo - seam) * Math.min(Math.abs(seamTo - seam), dt * .6); U.ufSeam.value = seam; if (cool > 0 && U.ufHeat.value > 0) { U.ufHeat.value = Math.max(0, U.ufHeat.value - cool * dt); }
+    if (!built) return; if (plate?.first && !--plate.first) stowPlate(); t += dt; U.ufT.value = t; seam += Math.sign(seamTo - seam) * Math.min(Math.abs(seamTo - seam), dt * .6); hush += Math.sign(hushTo - hush) * Math.min(Math.abs(hushTo - hush), dt * 5); U.ufSeam.value = seam * hush; if (cool > 0 && U.ufHeat.value > 0) { U.ufHeat.value = Math.max(0, U.ufHeat.value - cool * dt); }
   }
   // the light of the furnace on the floor: from where, how strong (0 to 1). null = it goes out within `seconds`
   function heat(x, z, k) { cool = 0; U.ufSrc.value.set(x, 0, z); U.ufHeat.value = k; }
   function coolDown(seconds) { cool = 1 / Math.max(.05, seconds); }
   function warm() { build(); U.ufHeat.value = .01; return () => { U.ufHeat.value = 0; }; }
   function clear() { U.ufHeat.value = 0; seam = seamTo = 0; stowPlate(); }
-  return { build, warm, makeWay, anvils, cold, inTheWay, inRoom, makePlate, placePlate, stowPlate, heat, coolDown, seams(v) { seamTo = v; }, update, clear, get floor() { return F; }, get mesh() { return floor; }, get y() { return y0; } };
+  return { build, warm, makeWay, anvils, cold, inTheWay, inRoom, makePlate, placePlate, stowPlate, heat, coolDown, seams(v) { seamTo = v; },
+    quiet(on) { hushTo = on ? .30 : 1; },   // while a warning is out the seams of the floor step back: only one thing glows in the color of danger
+    get plate() { return plate; }, update, clear, get floor() { return F; }, get mesh() { return floor; }, get y() { return y0; } };
 }

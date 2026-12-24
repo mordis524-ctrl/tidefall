@@ -79,18 +79,18 @@ export function createUnfinished(env) {
     caught() { sfx('unfinCatch'); throwing = null; props.stowPlate(); },
     // The Last Blow. t = seconds until the blast
     open(x, z, t, lvl, first) {
-      roar = { x, z, t: -t, for: t, from: first ? .5 : 0, front: -1, hit: false, lvl }; skin.charge(t); sfx('unfinDoors'); looks.add(null, first ? .9 : .05, null, () => { if (roar) sfx('unfinRoar'); }); looks.mood.play(K.R.look.mood, [.10, .015, .03], .46, .7, t - .4, .7);
+      roar = { x, z, t: -t, for: t, from: first ? .5 : 0, front: -1, hit: false, lvl }; skin.charge(t); sfx('unfinDoors'); looks.add(null, first ? .9 : .05, null, () => { if (roar) sfx('unfinRoar'); }); { const mine = roar; looks.play(K.R.look.mood, 0, 0, { actor: { position: { x: 0, y: 0, z: 0 }, get done() { return roar !== mine; } }, overrides: { color: [.10, .015, .03], strength: .46, fadeIn: .7, hold: t - .4, fadeOut: .7, duration: t + 1 } }); }   // gone at once when he chokes
       if (first) banner('The furnace opens. Get behind an anvil'); env.hint?.('unfinChoke', 'Hit the open furnace from the front, and he chokes on it');
     },
     blast(x, z) {
       sfx('unfinBlast'); env.shake(.7); if (roar) { roar.front = 0; roar.x = x; roar.z = z; } skin.rest(); skin.flare(.9, .05); play(K.R.look.wave, x, z, { overrides: { anvils: props.anvils.map(a => [a.x - x, a.z - z, a.cover]) } }); const c = chestAt(); blaze.puff(c.x, c.y, c.z, 34, { size: .7, speed: 7, up: 1.5, wide: .5 }); props.coolDown(1.3);
     },
     choke() {
-      const e = boss, c = chestAt(); roar = null; skin.rest(); skin.flare(.1, .02); props.coolDown(.6); sfx('unfinChoke'); env.shake(.4); play(K.R.look.cough, e.g.position.x, e.g.position.z, { overrides: { height: c.y - env.groundY(e.g.position.x, e.g.position.z) } }); blaze.puff(c.x, c.y, c.z, 26, { kind: 2, size: .9, speed: 2.4, up: 1.6, sec: 1.8 }); blaze.puff(c.x, c.y, c.z, 18, { size: .4, speed: 3, up: 1 });
+      const e = boss, c = chestAt(); roar = null; skin.rest(); skin.gape(K.R.choke.seconds); props.coolDown(.35); sfx('unfinChoke'); env.shake(.4); play(K.R.look.cough, e.g.position.x, e.g.position.z, { overrides: { height: c.y - env.groundY(e.g.position.x, e.g.position.z) } }); blaze.puff(c.x, c.y, c.z, 26, { kind: 2, size: .55, speed: 3.4, up: 2.6, sec: .9 }); blaze.puff(c.x, c.y, c.z, 30, { kind: 1, size: .06, speed: 6, up: 4, sec: 1 });
       e.act = null; e.face = null; cue(e, null); e.stun = Math.max(e.stun, K.R.choke.seconds); looks.dizzy('bossDizzy', actorOf(e), K.R.choke.seconds); SHOW.expose(K.R.choke.seconds); banner('He chokes on his own fire!');
     },
     hitChest(n) { const c = chestAt(), f = boss.g.rotation.y; sfx('unfinCough', { volume: .6 + n * .1 }); blaze.puff(c.x + Math.sin(f) * .9, c.y, c.z + Math.cos(f) * .9, 5, { kind: 2, size: .5, speed: 1.4, up: 1.4, sec: 1 }); blaze.puff(c.x + Math.sin(f) * .9, c.y, c.z + Math.cos(f) * .9, 8, { kind: 1, size: .055, speed: 4, up: 2.5, sec: .7 }); },
-    tired() { const e = boss; cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('He has burned himself out. Now'); },
+    tired() { const e = boss; skin.gape(K.R.tiredSeconds); cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('He has burned himself out. Now'); },
   };
   const share = (name, ...a) => { env.share?.(name, a); return SHOW[name](...a); };
   function mirror(name, a) { if (!boss) return; mirrored = true; SHOW[name]?.(...a); }
@@ -212,6 +212,7 @@ export function createUnfinished(env) {
     if (mirrored && boss) boss.exposed = Math.max(0, boss.exposed - dt);
     if (!boss) return;
     { const glance = env.archer?.() && !(boss.exposed > 0); boss.takes = glance ? K.arrows : 1; if (glance && !boss.entering && (glanced += dt) > 4) env.hint?.('unfinArrows', 'Arrows glance off his iron. Save your best for when he is open'); }   // every browser its own hero
+    props.quiet(swings.list.length || drops.length || swipes.length || throwing || cuts.some(c => c.t < .3));
     const safe = () => st.jump, on = boss.g.position; let floor = false;
     swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // the sword comes down on a spot
@@ -250,7 +251,7 @@ export function createUnfinished(env) {
     else if (w.stop) { [x, z] = w.out.at(w.out.length); y = 1.55; w.spin = 1.2 + .06 * Math.sin(w.t * 30) * Math.max(0, 1 - (w.t - full) * 2); }
     else if (w.t < q.out + q.hang) { [x, z] = w.out.at(w.out.length); }
     else { back = true; const u = Math.min(1, (w.t - q.out - q.hang) / q.back); [x, z] = w.back.at(w.back.length * u ** 1.35); y = lift + 1.4 * Math.max(0, u - .7) / .3; }
-    props.placePlate(x, env.groundY(x, z) + y, z, w.spin); if (!w.stop || w.t < full) blaze.puff(x, env.groundY(x, z) + y, z, Math.random() < dt * 60 ? 1 : 0, { size: .34, speed: .6, up: 1, wide: .5 });
+    props.placePlate(x, env.groundY(x, z) + y, z, w.spin); { const g = props.plate?.g, fly = !w.stop || w.t < full, ox = w.px ?? x, oz = w.pz ?? z, dx = (x - ox) / Math.max(dt, .004), dz = (z - oz) / Math.max(dt, .004); w.px = x; w.pz = z; w.owe = (w.owe || 0) + dt * (fly ? 60 : 34); if (g) { const n = Math.floor(w.owe); w.owe -= n; blaze.cling(n, fly ? .42 : .34, .32, () => { const a = rand(0, TAU), r = rand(.1, .55); return (p, d) => { p.set(g.position.x + Math.sin(a) * r, g.position.y + .1, g.position.z + Math.cos(a) * r); d.set(-dx * .10, 1, -dz * .10); return 1; }; }); } }
     const live = w.stop ? w.t < full : w.t < q.out + q.hang + q.back - .06, key = back ? 'hitBack' : 'hitOut'; if (!live || w[key] || st.jump || st.dodge) return;
     if (dist(pp.x, pp.z, x, z) < q.widthM * .5 + .35) { w[key] = true; env.hurt(dmg(q.damage)); env.knock(x, z, q.knockback); env.shake(.25); sfx('unfinAnvil', { volume: .6 }); }
   }
