@@ -146,7 +146,7 @@ export function hillBody(H,lights){
     const n=8,cv=document.createElement('canvas');cv.width=(X1-X0)*n;cv.height=(Z1-Z0)*n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);g.setTransform(n,0,0,n,-X0*n,-Z0*n);g.lineCap=g.lineJoin='round';g.globalCompositeOperation='lighten';
     for(let i=0;i<9;i++){g.strokeStyle=`rgb(${Math.round(255*(i+1)/9)},0,0)`;g.lineWidth=HALF*2+1.05-i*.25;g.beginPath();way.forEach(([x,z],k)=>k?g.lineTo(x,z):g.moveTo(x,z));g.stroke();g.fillStyle=`rgb(0,0,${Math.round(255*(i+1)/9)})`;g.beginPath();g.ellipse(TOP.x,TOP.z,TOP.rx-.4-i*.05,TOP.rz-i*.05,0,0,7);g.fill();}
     g.lineWidth=HALF*2+7;g.strokeStyle='#f00';g.beginPath();way.slice(0,28).forEach(([x,z],k)=>k?g.lineTo(x,z):g.moveTo(x-1,z));g.stroke();
-    sharpen(top.material,{mask:maskFor(0,0,cv),wide:[X1-X0,Z1-Z0]});top.renderOrder=side.renderOrder=back.renderOrder=-3.5;
+    sharpen(top.material,{mask:maskFor(0,0,cv),wide:[X1-X0,Z1-Z0],cut:true});top.material.alphaTest=.7;top.renderOrder=side.renderOrder=back.renderOrder=-3.5;
     const px=88,W=TOP.rx*2,D=TOP.rz*2,fv=document.createElement('canvas');fv.width=Math.round(W*px);fv.height=Math.round(D*px);const f=fv.getContext('2d');f.setTransform(px,0,0,px,(W/2-TOP.x)*px,(D/2-TOP.z)*px);
     topFloor(f,(a,b,w,q,col,t=0)=>{f.fillStyle=col;f.beginPath();f.ellipse(a,b,w,q,t,0,7);f.fill();},true);
     painter(f,[TOP.x-W/2,TOP.z-D/2,TOP.x+W/2,TOP.z+D/2]).lamps(lights,LAMP);f.globalCompositeOperation='destination-in';f.fillStyle='#000';f.beginPath();f.ellipse(TOP.x,TOP.z,TOP.rx-.62,TOP.rz-.22,0,0,7);f.fill();

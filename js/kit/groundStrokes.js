@@ -80,7 +80,7 @@ export function painter(g,[X0,Z0,X1,Z1]){
       const L=[],R=[];pts.forEach((p,i)=>{const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)],l=Math.hypot(q[0]-o[0],q[1]-o[1])||1,nx=(q[1]-o[1])/l,nz=-(q[0]-o[0])/l;
         const a=k/2+add+(drift(p[0],p[1],3.4,91)-.5)*.75+(drift(p[0],p[1],1.1,92)-.5)*.28,b=k/2+add+(drift(p[0],p[1],3.1,93)-.5)*.75+(drift(p[0],p[1],1.2,94)-.5)*.28;L.push([p[0]+nx*a,p[1]+nz*a]);R.push([p[0]-nx*b,p[1]-nz*b]);});
       g.beginPath();[...L,...R.reverse()].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();};
-    for(const [k,add,c,a] of [[w,1.15,s.damp,.3],[w,.75,s.damp,.55],[w,.35,s.sand,1],[w,.02,s.foam,.85],[w,-.13,s.edge,1],[w*.8,0,s.shallow,.9],[w*.58,0,s.mid,.9],[w*.34,0,s.deep,.75]]){wide(k,add);g.globalAlpha=a;g.fillStyle=c;g.fill();}
+    for(const [k,add,c,a] of [...(fine?[[w,1.15,s.damp,.3],[w,.75,s.damp,.55]]:[]),[w,.35,s.sand,1],[w,.02,s.foam,.85],[w,-.13,s.edge,1],[w*.8,0,s.shallow,.9],[w*.58,0,s.mid,.9],[w*.34,0,s.deep,.75]]){wide(k,add);g.globalAlpha=a;g.fillStyle=c;g.fill();}
     for(let k=1;k<pts.length;k++){
       const [a,b]=pts[k],[c,d]=pts[k-1],l=Math.hypot(a-c,b-d)||1,tx=(a-c)/l,tz=(b-d)/l,id=Math.round(a*31)*7+Math.round(b*53);if(a<X0-w||a>X1+w||b<Z0-w||b>Z1+w)continue;
       for(let q=0;q<4;q++){const o=(roll(id,q,101)-.5)*w*.8,u=a-tz*o,v=b+tx*o;g.globalAlpha=.16+.3*roll(id,q,102);oval(u,v,.2+.8*roll(id,q,103),.03+.035*roll(id,q,104),q%2?s.foam:s.light,Math.atan2(tz,tx));}

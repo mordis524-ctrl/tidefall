@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-24 (late morning) - Claude (Opus 5.6): sharp ground up close, on a test link
+- **`closeGround` (off):** Bellwake and Lookout Hill have a sharp painted grain, real tufts, flowers and stones near the hero, foam at the brook, fitted flagstones on the hilltop. Test: `?play&zone=bellwake&new=closeGround` or `?demo&new=closeGround`.
+- **Scores:** two blind judges, 11 scenes: 7.0 and 7.4, the old ground 4.4 and 4.5. It won every scene, but the owner's bar for going live by itself is over 8, so he decides.
+- **Rule from it:** things that lie on the ground write no depth and get a `renderOrder` below 0.
+- **Not checked:** real frame rate, flicker in motion, two players. Details: docs/handover/ground.md.
+
 ## 2026-12-24 (morning) - Claude (Opus 5.6): the new Warrior, on main, switched off
 - **Built, off:** the owner's new Meshy Warrior (blue, steel and gold, no sea theme) as `heroDawnguard`, switch `newWarrior` in js/data/newLooks.js. Try him: `?play&zone=applebellGreen&cls=warrior&new=newWarrior` (add `,twoHands&gear=Greatsword` for both hands). The old Warrior stays for everybody until the owner says yes, and for the Redmoon people who wear his body.
 - **How he is made:** `tools/blender-heroes/rig/build.py <folder with warrior_dawnguard.glb> dawnguard <out>`, then `maps.py dawnguard` (outfit: main = blue cloth, trim = gold, metal = steel; hair and blue streak apart), then `twohands.py heroDawnguard --raw <folder>`. The raw model and the picture are on the branch `claude/warrior-remake`. Meshy made him as one closed skin: dawnguard.py cuts the skirt loose and puts thighs under it.

@@ -12,7 +12,7 @@ import {drift,roll} from '../kit/groundStrokes.js';
 import {breeze} from '../graphics/materials.js';
 import {graphics} from '../graphics/preferences.js';
 import {region,posts,den,grotto,inside} from '../zones/bellwake.js';
-import {maskTile,plazaPicture,span,roadside} from './brush.js';
+import {maskTile,plazaPicture,span,roadside,MASK} from './brush.js';
 
 const mix=(a,b,t)=>a+(b-a)*t;
 // ---------- the fine picture ----------
@@ -54,27 +54,29 @@ export function grain(){
 }
 // ---------- the ground's material: `mask` = red road, green water, blue paving; without it `all` is used everywhere ----------
 // wide = meters across the picture, one number or [x, z]
-export function sharpen(mat,{mask,scale=1,all=[0,0,0],wide=[span,span]}){
-  const {map,mid}=grain(),u={cgGrain:{value:map},cgMid:{value:mid},cgMask:{value:mask||null},cgAll:{value:new T.Vector3(...all)},cgHow:{value:new T.Vector4(GRAIN.grass,GRAIN.dirt,GRAIN.stone,GRAIN.push*scale)},cgTip:{value:new T.Color(GRAIN.tip)},cgSize:{value:1/GRAIN.meters},cgMeter:{value:new T.Vector2(1/wide[0],1/wide[1])}};
+// pad = [how much of the mask the picture covers, where it starts], within = how much of its own picture it shows, cut = its edge is cut out of the picture
+export const MASK_PAD=[span*MASK.px/(span*MASK.px+MASK.rim*2),MASK.rim/(span*MASK.px+MASK.rim*2)];
+export function sharpen(mat,{mask,scale=1,all=[0,0,0],wide=[span,span],pad=[1,0],within=1,cut=false}){
+  const {map,mid}=grain(),u={cgGrain:{value:map},cgMid:{value:mid},cgMask:{value:mask||null},cgAll:{value:new T.Vector3(...all)},cgHow:{value:new T.Vector4(GRAIN.grass,GRAIN.dirt,GRAIN.stone,GRAIN.push*scale)},cgTip:{value:new T.Color(GRAIN.tip)},cgSize:{value:1/GRAIN.meters},cgMeter:{value:new T.Vector2(1/wide[0],1/wide[1])},cgPad:{value:new T.Vector3(pad[0],pad[1],within)}};
   mat.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
     s.vertexShader='varying vec2 cgAt,cgUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncgAt=(modelMatrix*vec4(position,1.)).xz;cgUv=uv;');
-    s.fragmentShader=`varying vec2 cgAt,cgUv;uniform sampler2D cgGrain,cgMask;uniform vec3 cgMid,cgAll,cgTip;uniform vec4 cgHow;uniform float cgSize;uniform vec2 cgMeter;\nfloat cgWave(vec2 p){return .5*sin(p.x+1.7*sin(p.y*1.3))+.5*sin(p.y*1.1+1.9*sin(p.x*.9+2.));}   // a soft wandering line, -1 .. 1\n`+s.fragmentShader.replace('#include <map_fragment>',`
-      vec2 cgP=cgAt*cgSize;
+    s.fragmentShader=`varying vec2 cgAt,cgUv;uniform sampler2D cgGrain,cgMask;uniform vec3 cgMid,cgAll,cgTip;uniform vec4 cgHow;uniform float cgSize;uniform vec2 cgMeter;uniform vec3 cgPad;\nfloat cgWave(vec2 p){return .5*sin(p.x+1.7*sin(p.y*1.3))+.5*sin(p.y*1.1+1.9*sin(p.x*.9+2.));}   // a soft wandering line, -1 .. 1\n`+s.fragmentShader.replace('#include <map_fragment>',`
+      vec2 cgP=cgAt*cgSize,cgAtM=cgUv*cgPad.x+cgPad.y;
       vec3 cgA=texture2D(cgGrain,cgP).rgb-cgMid,cgB=texture2D(cgGrain,vec2(-cgP.x,cgP.y)*.73+vec2(.31,.57)).rgb-cgMid;
       float cgPick=smoothstep(-.35,.35,sin(cgAt.x*.61+sin(cgAt.y*.37)*2.)+sin(cgAt.y*.53+1.7+sin(cgAt.x*.29)*2.));
       vec3 cgG=mix(cgA,cgB,cgPick)*2.;                             // -1 dark .. 0 .. 1 light
-      vec3 cgM=${mask?'texture2D(cgMask,cgUv).rgb':'cgAll'};
+      vec3 cgM=${mask?'texture2D(cgMask,cgAtM).rgb':'cgAll'};
       vec2 cgOut=${mask?'vec2(0.)':'vec2(0.)'},cgSea=vec2(0.);   // toward the road, toward the water
-      ${mask?'vec2 cgE=texture2D(cgMask,cgUv+vec2(cgMeter.x*.4,0.)).rg-texture2D(cgMask,cgUv-vec2(cgMeter.x*.4,0.)).rg,cgN=texture2D(cgMask,cgUv+vec2(0.,cgMeter.y*.4)).rg-texture2D(cgMask,cgUv-vec2(0.,cgMeter.y*.4)).rg;cgOut=vec2(cgE.x,cgN.x);cgSea=vec2(cgE.y,cgN.y);':''}
+      ${mask?'vec2 cgE=texture2D(cgMask,cgAtM+vec2(cgMeter.x*.4*cgPad.x,0.)).rg-texture2D(cgMask,cgAtM-vec2(cgMeter.x*.4*cgPad.x,0.)).rg,cgN=texture2D(cgMask,cgAtM+vec2(0.,cgMeter.y*.4*cgPad.x)).rg-texture2D(cgMask,cgAtM-vec2(0.,cgMeter.y*.4*cgPad.x)).rg;cgOut=vec2(cgE.x,cgN.x);cgSea=vec2(cgE.y,cgN.y);':''}
       float cgBite=cgM.r+cgG.r*.11+cgWave(cgAt*1.3)*.1+cgWave(cgAt*4.1+3.)*.06+cgWave(cgAt*11.+1.)*.025,cgRoad=smoothstep(.45,.55,cgBite),cgPave=smoothstep(.4,.6,cgM.b),cgShore=cgM.g+cgWave(cgAt*1.1+5.)*.1+cgWave(cgAt*3.3)*.05+cgWave(cgAt*8.+2.)*.018,cgDry=1.-smoothstep(.47,.53,cgShore),cgSand=smoothstep(.09,.13,cgShore)*cgDry;
       // near the edge each side takes its color from further in, so the soft painted border between them is gone
       vec2 cgIn=cgOut/max(length(cgOut),.05)*(cgRoad>.5?.5:-.62)*(1.-smoothstep(.3,.5,abs(cgM.r-.5)))*(1.-smoothstep(.02,.1,cgM.g));
       cgIn+=cgSea/max(length(cgSea),.05)*(cgDry>.5?(cgSand>.5?.12:-.55):.5)*(1.-smoothstep(.36,.5,abs(cgM.g-.5)));
       vec2 cgBend=mix(vec2(cgG.r*.4,cgG.r),vec2(cgG.g*.6,cgG.g)*.6,cgRoad);
       vec3 cgW=texture2D(cgGrain,cgP*vec2(.22,.8)).rgb-cgMid;                  // water: long flat strokes
-      vec4 sampledDiffuseColor=texture2D(map,vMapUv+(cgIn+mix(vec2(cgW.g*.8,cgW.g*1.2),cgBend,cgDry)*cgHow.w)*cgMeter*(1.-cgPave));
-      vec3 cgC=sampledDiffuseColor.rgb;
+      vec4 sampledDiffuseColor=texture2D(map,vMapUv+(cgIn+mix(vec2(cgW.g*.8,cgW.g*1.2),cgBend,cgDry)*cgHow.w)*cgMeter*cgPad.z*(1.-cgPave));
+      vec3 cgC=sampledDiffuseColor.rgb${cut?'/mix(1.,sampledDiffuseColor.a,.55)':''};
       float cgEarth=max(cgRoad*cgDry,cgSand),cgGrassy=(1.-cgEarth)*(1.-cgPave)*cgDry,cgK=cgG.r*cgHow.x*cgGrassy+cgG.g*cgHow.y*cgEarth*(1.-cgPave)+cgG.b*cgHow.z*cgPave;
       cgC*=1.+cgK*(cgK>0.?1.05:.95);
       cgC=mix(cgC,cgC*.55+cgTip*.4,clamp(cgG.r-.22,0.,1.)*cgGrassy*.6);   // sun on the tips
@@ -85,7 +87,7 @@ export function sharpen(mat,{mask,scale=1,all=[0,0,0],wide=[span,span]}){
       sampledDiffuseColor.rgb=cgC;
       diffuseColor*=sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey=()=>'closeGround'+(mask?1:0);return mat;
+  mat.customProgramCacheKey=()=>'closeGround'+(mask?1:0)+(cut?'c':'');return mat;
 }
 export function maskFor(x,z,cv=maskTile(x,z)){
   const m=new T.CanvasTexture(cv);m.colorSpace=T.NoColorSpace;m.generateMipmaps=false;m.minFilter=T.LinearFilter;
@@ -123,15 +125,15 @@ function stoneShape(){
   for(let j=0;j<n;j++){const a=ring(1,.04,j),b=ring(1,.04,j+1),c=ring(.8,.3,j),d=ring(.8,.3,j+1),m=(j+.5)/n*6.2832,o=[Math.cos(m)*.75,.55,Math.sin(m)*.75];tri(.5,o,a,c,b);tri(.5,o,b,c,d);tri(1,[0,1,0],[0,.35,0],d,c);}
   return shape(P,C,N);
 }
-const U={cgHero:{value:new T.Vector3()},cgRim:{value:new T.Vector2(CARPET.reach-CARPET.fade,CARPET.reach)},cgWind:breeze,cgView:{value:new T.Vector2(...CARPET.view)},cgLean:{value:new T.Vector2(CARPET.sway,CARPET.part)}};
+const U={cgHero:{value:new T.Vector3()},cgRim:{value:new T.Vector2(CARPET.reach-CARPET.fade,CARPET.reach)},cgWind:breeze,cgView:{value:new T.Vector4(...CARPET.view)},cgLean:{value:new T.Vector2(CARPET.sway,CARPET.part)}};
 function stuff(kind){
   const m=new T.MeshLambertMaterial({color:'#fff',side:T.DoubleSide,depthWrite:false});
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,U);
-    s.vertexShader=`attribute vec4 at;attribute float up;attribute vec3 ca,cb;attribute vec2 part;varying vec3 cgC;uniform vec3 cgHero;uniform vec2 cgRim,cgLean,cgView;uniform float cgWind;\n`+s.vertexShader
+    s.vertexShader=`attribute vec4 at;attribute float up;attribute vec3 ca,cb;attribute vec2 part;varying vec3 cgC;uniform vec3 cgHero;uniform vec2 cgRim,cgLean;uniform vec4 cgView;uniform float cgWind;\n`+s.vertexShader
       .replace('#include <beginnormal_vertex>',`float cgS=sin(at.w),cgO=cos(at.w);vec3 objectNormal=${kind==='stone'?'vec3(normal.x*cgO+normal.z*cgS,normal.y,normal.z*cgO-normal.x*cgS)':'vec3(0.,1.,0.)'};`)
       .replace('#include <begin_vertex>',`
-        float cgFar=distance(at.xy,cgHero.xz),cgGrow=at.z*(1.-smoothstep(cgRim.x,cgRim.y,cgFar+sin(at.w*7.)*.8))*(1.-smoothstep(cgView.x,cgView.y,distance(cameraPosition.xz,cgHero.xz)));
+        float cgFar=distance(at.xy,cgHero.xz),cgGrow=at.z*(1.-smoothstep(cgRim.x,cgRim.y,cgFar+sin(at.w*7.)*.8))*(1.-smoothstep(cgView.${kind==='flower'?'x':'z'},cgView.${kind==='flower'?'y':'w'},distance(cameraPosition.xz,cgHero.xz)));
         vec3 transformed=position*cgGrow;transformed.xz=${kind==='stone'?'mat2(cgO,-cgS,cgS,cgO)*transformed.xz':'transformed.xz*vec2(sign(cgS+.0001)*(.85+.75*fract(at.w*5.3)),1.)+transformed.y*vec2(sin(at.w*3.)*.18,0.)'};
         ${kind==='stone'?'':`float cgUp=${kind==='tuft'?'part.x*part.x':'position.y'};
         transformed.x+=cgUp*cgLean.x*(sin(cgWind*1.7+at.x*.45+at.y*.3)+.5*sin(cgWind*3.1+at.w*4.+part.y*5.));
@@ -171,8 +173,8 @@ export function carpet(scene,player,open){
       out.tuft.push([u,v,mix(...CARPET.height,roll(i,j,id+5))*(edge?.8+.35*roll(i,j,id+8):.72+.62*heap),roll(i,j,id+6)*6.28,L.foot,edge&&k%3===0?L.dark:sun>.55?L.pale:sun>.42?L.tip:L.dark,k]);
     }
     for(let k=0;k<CARPET.flowers;k++){
-      const id=k*7+401,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S;if(drift(u,v,4.2,9)<.6||roll(i,j,id+2)>.7||path(u,v)<2.7||bare(u,v)||!open(u,v))continue;
-      const L=looks[region(u,v)],b=L.bloom[roll(Math.floor(u/5),Math.floor(v/5),54)*L.bloom.length|0];out.flower.push([u,v,.16+.09*roll(i,j,id+3),roll(i,j,id+4)*6.28,L.foot,b,k]);
+      const id=k*7+401,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S;const lot=drift(u,v,4.2,9)*.55+drift(u,v,1.2,10)*.45;if(lot<.6||roll(i,j,id+2)>.2+(lot-.6)*6||path(u,v)<2.7||bare(u,v)||!open(u,v))continue;
+      const L=looks[region(u,v)],b=L.bloom[roll(Math.floor(u/5),Math.floor(v/5),54)*L.bloom.length|0];out.flower.push([u,v,.13+.15*roll(i,j,id+3)**2,roll(i,j,id+4)*6.28,L.foot,b,k]);
     }
     for(let k=0;k<CARPET.stones;k++){
       const id=k*7+601,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S,way=path(u,v),shore=wet(u,v);

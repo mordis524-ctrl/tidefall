@@ -102,10 +102,11 @@ export function roadside(x,z,size){
     return q.length?(u,v)=>{let d=1e4;for(const p of q){const a=p[0]-u,b=p[1]-v,e=a*a+b*b;if(e<d)d=e;}return Math.sqrt(d);}:()=>99;};
   return {path:far(roadPoints),wet:far(brookPoints)};
 }
+export const RIM=14,MASK={px:8,rim:8};   // CLOSE GROUND: the border around a painted square and around its mask, in dots
 // CLOSE GROUND: what lies where on one tile, 8 dots per meter: red = road, green = water and its banks, blue = paving. Soft edges about a meter wide
 export function maskTile(x,z){
-  const n=256,k=n/span,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n,n):document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);
-  g.setTransform(k,0,0,k,-x*k,-z*k);g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='lighten';
+  const k=MASK.px,n=span*k+MASK.rim*2,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n,n):document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);
+  g.setTransform(k,0,0,k,MASK.rim-x*k,MASK.rim-z*k);g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='lighten';
   const soft=(lists,w,rgb)=>{for(let i=0;i<9;i++){const v=Math.round(255*(i+1)/9);g.strokeStyle=`rgb(${rgb.map(c=>c*v)})`;g.lineWidth=w+1-i*.25;for(const l of lists){g.beginPath();l.forEach(([a,b],q)=>q?g.lineTo(a,b):g.moveTo(a,b));g.stroke();}}};
   const round=(a,b,r)=>{for(let i=0;i<5;i++){g.fillStyle=`rgb(0,0,${51*(i+1)})`;g.beginPath();g.arc(a,b,r+.25-i*.12,0,7);g.fill();}};
   const by=l=>l.some(([a,b])=>a>x-6&&a<x+span+6&&b>z-6&&b<z+span+6);
@@ -118,11 +119,11 @@ export function maskTile(x,z){
 }
 // One painted ground texture per tile. Draw in world coordinates with a gutter for linear filtering. rich = the painted meadow (switch valeGround)
 export function paintTile(x,z,seed,rich=false){
-  const px=rich?PX:12,n=span*px,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n+8,n+8):document.createElement('canvas');
-  cv.width=cv.height=n+8;
+  const px=rich?PX:12,n=span*px,side=rich===3?RIM:4,cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(n+side*2,n+side*2):document.createElement('canvas');
+  cv.width=cv.height=n+side*2;
   const local=paths.filter(([u,v])=>u>=x-4&&u<=x+span+4&&v>=z-4&&v<=z+span+4);
   const g=cv.getContext('2d'),R=stream(seed);
-  g.setTransform(px,0,0,px,4-x*px,4-z*px);
+  g.setTransform(px,0,0,px,side-x*px,side-z*px);
   g.lineCap='round';g.lineJoin='round';
   function oval(a,b,w,h,col,rot=0){
     g.fillStyle=col;g.beginPath();g.ellipse(a,b,w,h,rot,0,Math.PI*2);g.fill();
