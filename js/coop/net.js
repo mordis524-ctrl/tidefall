@@ -45,7 +45,7 @@ function localLink(code, host) {
   const post = (m, o) => bus.postMessage({ from: me, m: JSON.stringify(m), o });
   link.send = m => post(m, true); link.quick = m => post(m, false);
   link.retry = () => bus.postMessage({ from: me, sys: 'hello' });
-  link.close = () => { bus.postMessage({ from: me, sys: 'bye' }); link.open = false; };
+  link.close = () => { bus.postMessage({ from: me, sys: 'bye' }); link.open = false; bus.onmessage = null; setTimeout(() => bus.close(), 50); };
   if (!host) { link.retry(); const t = setInterval(() => { if (link.open) clearInterval(t); else link.retry(); }, 400); }
   return link;
 }

@@ -50,7 +50,7 @@ export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 40
     window.F = {};
     for (const role of ['host', 'guest']) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:0`; f.src = `/index.html?coop=ABCDE&coopLocal&auto=${role}&name=${role === 'host' ? 'Mara' : 'Finn'}&seed=${seed}&lag=${lag}&jitter=${jitter}${extra}${role === 'host' ? hostExtra : guestExtra}`; document.body.append(f); F[role] = f.contentWindow; }
     const wait = c => new Promise((ok, no) => { const t0 = Date.now(), i = setInterval(() => { if (c()) { clearInterval(i); ok(); } else if (Date.now() - t0 > 240000) { clearInterval(i); no(new Error('loading took too long: ' + [F.host, F.guest].map(f => f.document.body?.innerText.slice(0, 200)).join(' | '))); } }, 200); });
-    await wait(() => [F.host, F.guest].every(f => f.tfCoop?.on && f.tfRun && !f.document.getElementById('load')));
+    await wait(() => [F.host, F.guest].every(f => f.tfCoop?.on && (f.tfRun || f.tfCoop.gate) && !f.document.getElementById('load')));
     for (const f of [F.host, F.guest]) f.eval("import('/tools/coop/duo.js').then(m=>window.duo=m)");
     await wait(() => F.host.duo && F.guest.duo);
     F.host.__v.go(); F.guest.__v.go(); await new Promise(r => setTimeout(r, 400));

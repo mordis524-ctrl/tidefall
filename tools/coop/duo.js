@@ -41,7 +41,7 @@ export function tick(dt, { afk = false } = {}) {
   bot(dt, goal);
 }
 export function state() {
-  const f = coop.friend, inf = globalThis.tfRun.info();
+  const f = coop.friend, inf = globalThis.tfRun?.info() || { cur: 0, state: ['cleared'] };
   return { live: coop.live, room: inf.cur, st: inf.state[inf.cur], hp: Math.round(st.hp), max: st.maxHp, lvl: st.lvl, dead: st.dead, pots: st.pots, x: +player.position.x.toFixed(2), z: +player.position.z.toFixed(2),
     foes: enemies.filter(e => !e.dead).map(e => ({ n: e.nid, type: e.type, hp: Math.round(e.hp), max: e.max, x: +e.g.position.x.toFixed(1), z: +e.g.position.z.toFixed(1), el: !!e.elite, prey: !!e.prey })), boss: G.boss ? { hp: Math.round(G.boss.hp), max: G.boss.max, phase: G.boss.phase, act: G.boss.act?.kind, stage: G.boss.act?.stage } : null,
     beaten: G.bossBeaten, friend: f && { x: +f.x.toFixed(2), z: +f.z.toFixed(2), hp: f.hp, dead: !!f.dead, name: f.name }, card: document.querySelector('.coCard h2')?.textContent, cardOn: !document.querySelector('.coCard')?.hidden, xp: Math.round(st.xp), gold: st.gold, inv: st.inv.length, treasure: G.hero.treasure ? { gold: G.hero.treasure.gold, items: G.hero.treasure.items?.map(i => i.name) } : null };
