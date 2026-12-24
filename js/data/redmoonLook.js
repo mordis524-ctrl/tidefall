@@ -37,6 +37,10 @@ export const ROOM_LOOKS = {
     grade:{ shadows:'#1c4a86', highlights:'#ffd8a0', saturation:1.08, contrast:1.05 },
     surface:{ main:'#4a7a92', accent:'#ffd29a', glow:'#7ff0dc', intensity:.12 } }),
 };
+ROOM_LOOKS.big_ring = room({ from:[-.3,.88,.38], lamp:1.45,                                  // RING: an amber pit in a plum dark
+    sky:{ top:'#120a2c', mid:'#241344', horizon:'#4a1f48', bottom:'#120a2c', sunCol:'#ff7a5a' }, fog:{ color:'#1a0f36', density:.006 },
+    sun:{ color:'#ffe0b4', strength:1.95, softness:3 }, fill:{ sky:'#b9a8ec', ground:'#7a4a70', strength:1.15, bounce:'#ffb070', intensity:.9 },
+    grade:{ shadows:'#34206e', highlights:'#ffd9a0', saturation:1.08, contrast:1.06 }, surface:{ main:'#7a5078', accent:'#ffd29a', glow:'#ffb45a', intensity:.12 } });
 ROOM_LOOKS.tower_b = ROOM_LOOKS.tower_a;
 ROOM_LOOKS.tower_c = room({ ...ROOM_LOOKS.tower_a, lamp:1.9, sun:{ color:'#c8d0ff', strength:1.5, softness:3 }, fill:{ sky:'#a8b4ff', ground:'#5a4a8a', strength:1.35, bounce:'#ffb880', intensity:.8 }, surface:{ main:'#5a5a9a', accent:'#c8d0ff', glow:'#8ad0ff', intensity:.16 } });
 // CHECKROOM: gold lamps in a big dusty dark that goes blue. The lamps do most of the work (`lamp`), so keep the sun low.

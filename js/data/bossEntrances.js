@@ -26,15 +26,26 @@ export const SCENE = {
 // back at the door after a death: seconds until you stand there, and the fewest potions you come back with
 export const RETRY = { seconds: 2, potions: 2 };
 
-// act = js/boss/acts/<act>.js. seconds = the whole act the first time. from = where it starts every time after (its last beat and the
-// name). name = when his name lands, die = seconds of his death scene.
+// act = js/boss/acts/<act>.js. seconds = where the act ends the first time. from = where it starts every time after (its last beat and the
+// name), again = how long that short one lasts. name = when his name lands, die = seconds of his death scene.
+// pace = the speed of the entrance, each boss his own (the owner, Dec 23: they came out far too quickly, he wants time to wonder what that
+// is, and time to read the name). [[from this moment of the act on, speed], ...]: 1 = as the act was made, .5 = half as fast. The build-up
+// is slow; keep every blow and landing at 1, or it floats. All other times here and in the act files are moments of the act, not of the clock:
+// how long it really takes says lasts().
 export const ACTS = {
   vesperlock:  { act: 'vesperlock', seconds: 5.7, from: 3.1, name: 3.95, die: 7.4 },
-  captain:     { act: 'captain', seconds: 4.6, from: 3.05, name: 3.25, die: 5.2 },
-  iceTroll:    { act: 'iceGiant', seconds: 4.6, from: 3, name: 3.4, die: 5 },
-  tollkeeper:  { act: 'tollkeeper', seconds: 5.4, from: 2.75, name: 3.36, die: 6 },
-  emberTyrant: { act: 'forgeTyrant', seconds: 4.6, from: 3, name: 3.4, die: 5.2, forge: [0, -14.6] },   // forge = where the fire behind him is, in the zone
+  captain:     { act: 'captain', seconds: 5.75, from: 3.05, again: 2.6, name: 2.72, die: 5.2, pace: [[0, .5], [.9, 1], [1.04, .4], [1.5, .5], [1.98, .34], [2.18, 1]] },   // the sea goes, one hand, he climbs and stands up there; then he drops like a stone
+  iceTroll:    { act: 'iceGiant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5, pace: [[0, .5], [1.62, .33], [1.94, 1], [2.55, .5], [2.95, 1]] },   // three slow thuds, then nothing for a moment
+  tollkeeper:  { act: 'tollkeeper', seconds: 6.4, from: 2.75, again: 2.8, name: 3.3, die: 6, pace: [[0, .72], [1.0, .68], [2.4, .8], [2.95, 1]] },   // was close to right (the owner): only a little slower
+  emberTyrant: { act: 'forgeTyrant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5.2, forge: [0, -14.6], pace: [[0, .72], [1.76, .38], [2.66, .6], [3.02, 1]] },   // he stops hammering, and turns around slowly. forge = where the fire behind him is, in the zone
 };
+// how fast his act runs at the moment t (a short blend, so nobody sees the gear change), and how many real seconds it lasts
+export function paceAt(type, t) {
+  const P = ACTS[type]?.pace; if (!P) return 1; let i = P.length - 1; while (i > 0 && P[i][0] > t) i--;
+  const k = Math.min(1, Math.max(0, (t - P[i][0]) / .08)), was = i ? P[i - 1][1] : P[i][1]; return was + (P[i][1] - was) * k;
+}
+export function lasts(type, first = true) { const A = ACTS[type]; if (!A) return 0; let n = 0; for (let t = first ? 0 : A.from; t < endOf(type, first); t += .01) n += .01 / paceAt(type, t); return n; }
+export const endOf = (type, first) => { const A = ACTS[type]; return first || !A.again ? A.seconds : A.from + A.again; };
 // The names. Colors only; the letters are baked by tools/boss-names.py. style picks how js/boss/nameArt.js paints them.
 export const NAME_LOOK = {
   vesperlock: { style: 'glass', size: .96, ink: '#0b0418', back: '#1a0834', shade: ['f4', '9c'], fat: 1.2, brass: ['#ffe9ae', '#f0a548', '#8a4a20'], lead: '#16082c', glass: ['#ff5a78', '#d81e4e', '#7a2ba6', '#2fe0c4', '#12a5a0', '#3a1c86', '#ffb04a'], edge: '#fff2c4', dark: '#4a2210', mint: '#7dffe8', small: '#ffdf9c' },
