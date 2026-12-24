@@ -27,7 +27,9 @@ All five classes win, missing the dodge several times is fine, start to goodbye 
 First 5.5, second 5.5 (weapons 6.5, goodbye 6.5, follow the butterfly 7.5, the reveal 4.5, the fight 5). After the second: cracks, stars, a stronger danger ring, both eyes and the claw in the reflection. **Those are not scored.** Under 8, so by the owner's rule it does not go live yet.
 
 ## Open
-- Minnow is a stand-in (the woman hero, smaller). She needs her own model.
+- **Minnow's own model is ready, not wired in yet:** `assets/models/minnow.glb` (1 MB, 15,723 triangles, 2048 webp, Mixamo bones, clips `idle`, `walk`, `run`). Picture: `docs/concept/minnow.png`. She is a grown woman of about the hero's age (the owner, Dec 24), so she is close to the hero's height: change `scale: .74` and the build in `MINNOW` (js/data/opening.js), and the camera heights that aim at the child-sized stand-in.
+  - Her eyes, freckles and the skin round the eyes were redone by hand after Meshy. Do not replace the file with a fresh Meshy download, or they are smudged again. Meshy rig task: 01a2a7f6-95ab-703b-89ac-a5812cf7bc58.
+  - `idle` is lively: a wide stance, a turn, open hands. For the quiet scenes it needs calming in code. Sitting and waving are poses in js/opening/index.js; check the long skirt when she sits.
 - Lines are drafts. The owner reads each scene aloud before it is locked; no voices are recorded.
 - Waking: the fire is the flat play fire, it needs a better one up close.
 - "New Hero" on the title still makes a hero the old way. Joining it to the opening is the last step, after his yes.
