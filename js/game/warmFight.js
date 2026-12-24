@@ -14,7 +14,7 @@ import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
 import { stillLoading, wholeZone } from '../graphics/warmZone.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, visuals, warmSplash } from './index.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, souls, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -57,7 +57,7 @@ export function warmFight() {
     // start the downloads right away, also while a hero is still being picked
     if (!list) { list = wanted(); for (const t in list) bodyReady(t, ENEMIES[t]); for (const k of NAMED) needModel(k); }
     if (!G.hero) return false;
-    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting || !heroModel.ready || minions.waiting() || G.vale?.waiting?.()) && performance.now() - t0 < WAIT) return false;
+    if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting || souls.waiting() || !heroModel.ready || minions.waiting() || G.vale?.waiting?.()) && performance.now() - t0 < WAIT) return false;
     // the last pictures and people of the zone: a little patience (4 s at most), so they are drawn now and not when you meet them
     calm ||= performance.now(); if (stillLoading() && performance.now() - calm < 4000) return false;
     for (const t in list) for (let i = 0; i < list[t]; i++) {
@@ -70,7 +70,7 @@ export function warmFight() {
     const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]);
     if (ZONE.lastBoss && ZONE.lastBoss !== his) { let m2 = null; const id = ZONE.lastBoss; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(id, ENEMIES[id])) m2 ??= m; }); const a = acts, b = bossScene.warm(id, m2, ENEMIES[id]); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // DUNGEON MAPS: the one behind the last door too
     left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(oneOfEach()), ...rares.warm(), ...minions.warm(), ...(G.vale?.warm?.() || []), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(oneOfEach()), ...rares.warm(), ...souls.warm(), ...minions.warm(), ...(G.vale?.warm?.() || []), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples()) visuals.play(id, { origin: at });

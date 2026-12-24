@@ -31,6 +31,7 @@ export const NEW = {
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
+  soulFlames: false,    // SOULS: crystal flames with a scratched mark instead of glowing balls, the five of the Keep so far. &new=soulFlames, &marks=black (js/data/soulFlames.js)
   tidestones: true,     // the five gem pictures, one per rank
   // extras
   bossClips: false,     // after a boss falls: a button that saves the fight as a video (js/share/clip.js)

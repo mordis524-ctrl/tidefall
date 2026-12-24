@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { SOULS, SOUL_RARITY, SOUL_RULES } from '../data/souls.js';
 import { soulState, addSoul, markSeen, killChance, rollBoss, refreshBonuses, altarHint } from './soulState.js';
 import { createSoulPowers } from './soulPowers.js';
+import { NEW } from '../data/newLooks.js';
+import { flamesFailed, flamesReady, loadFlames, makeFlame } from './soulFlame.js';   // SOUL FLAMES: the crystal flames made in Blender (switch soulFlames)
 
 export function createSouls(ctx) {
   const { scene, glowTex, groundY, player, sfx, burst, ringFx, rng } = ctx;
@@ -15,6 +17,8 @@ export function createSouls(ctx) {
 
   // ---------- orbs ----------
   const coreGeo = new THREE.SphereGeometry(.26, 18, 14), moteGeo = new THREE.SphereGeometry(.05, 6, 5);
+  if (NEW.soulFlames) loadFlames().catch(() => {});   // SOUL FLAMES: without its files a soul is the old glowing ball
+  const sparkGeo = new THREE.OctahedronGeometry(.06, 0).scale(.6, 1.5, .6);
   function dropOrb(id, x, z) {
     const col = new THREE.Color(SOUL_RARITY[SOULS[id].rarity].color), g = new THREE.Group();
     // Colors stay under ~0.8 brightness so bloom keeps the rarity color (a bright core would wash to white).
@@ -27,8 +31,13 @@ export function createSouls(ctx) {
     const motes = [];
     for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(moteGeo, new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(.9) })); motes.push(m); g.add(m); }
     const pool = new THREE.Mesh(new THREE.RingGeometry(.25, .55, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const flame = NEW.soulFlames ? makeFlame(id, col) : null;
+    if (flame) {   // the light stands behind the crystal, so it never washes over the mark; sparks instead of balls
+      core.visible = false; g.add(flame.g); const h = flame.half * 2; glow.scale.setScalar(h * 1.9); halo.scale.setScalar(h * 3.2);
+      for (const s of [glow, halo]) s.position.set(0, -.5, -.6); for (const m of motes) m.geometry = sparkGeo;
+    }
     g.add(core, glow, halo); g.position.set(x, groundY(x, z), z); scene.add(g, pool); pool.position.set(x, groundY(x, z) + .05, z);
-    orbs.push({ id, g, core, glow, halo, motes, pool, t: 0, ph: rng() * 6 });
+    orbs.push({ id, g, core, glow, halo, motes, pool, flame, t: 0, ph: rng() * 6 });
     sfx('soulChime');
     burst(x, 1, z, col.clone().multiplyScalar(1.2), 14);
   }
@@ -45,7 +54,7 @@ export function createSouls(ctx) {
     if (got.aura && ctx.unlockAura?.(h, got.aura)) { setTimeout(() => ctx.toast?.('A new aura stirs around you'), 1700); }
     refreshBonuses(h); ctx.changed?.();
   }
-  function removeOrb(o) { scene.remove(o.g, o.pool); o.g.traverse(m => m.material?.dispose()); o.pool.material.dispose(); o.pool.geometry.dispose(); }
+  function removeOrb(o) { scene.remove(o.g, o.pool); o.flame?.dispose(); o.g.traverse(m => m.material?.dispose()); o.pool.material.dispose(); o.pool.geometry.dispose(); }
 
   // ---------- hooks ----------
   function setHero(h) { if (h) soulState(h); refreshBonuses(h); }
@@ -72,10 +81,13 @@ export function createSouls(ctx) {
     for (let i = orbs.length - 1; i >= 0; i--) {
       const o = orbs[i]; o.t += dt;
       const rise = Math.min(1, o.t * 2.5), y = groundY(o.g.position.x, o.g.position.z);
-      o.g.position.y = y + .15 + rise * (.85 + Math.sin(t * 2.2 + o.ph) * .12);
+      o.g.position.y = y + .15 + rise * ((o.flame ? o.flame.float + o.flame.half - .15 : .85) + Math.sin(t * 2.2 + o.ph) * .12);
+      if (o.flame) { o.flame.update(t); o.flame.g.scale.setScalar(.35 + .65 * rise); }
       const p = .5 + .5 * Math.sin(t * 3 + o.ph);
       o.glow.material.opacity = .35 + .2 * p; o.halo.material.opacity = .12 + .1 * p; o.pool.material.opacity = .14 + .12 * p;
-      o.motes.forEach((m, k) => { const a = t * 1.8 + k * 1.2566 + o.ph; m.position.set(Math.cos(a) * .55, Math.sin(t * 2 + k) * .25, Math.sin(a) * .55); });
+      o.motes.forEach((m, k) => { const a = t * 1.8 + k * 1.2566 + o.ph;
+        if (o.flame) { const u = (t * .45 + k * .2 + o.ph) % 1, H = o.flame.half; m.position.set(Math.cos(a) * H * (.95 - .35 * u), -H * .8 + u * H * 2.1, Math.sin(a) * H * .5); m.scale.setScalar(Math.sin(u * Math.PI)); }   // sparks rising off the fire
+        else m.position.set(Math.cos(a) * .55, Math.sin(t * 2 + k) * .25, Math.sin(a) * .55); });
       const d = Math.hypot(o.g.position.x - pp.x, o.g.position.z - pp.z);
       if (o.t > .7 && d < 3) { const k = Math.min(1, dt * 5); o.g.position.x += (pp.x - o.g.position.x) * k; o.g.position.z += (pp.z - o.g.position.z) * k; o.pool.visible = false; }
       if (o.t > .7 && d < 1) collect(o, i);
@@ -83,6 +95,10 @@ export function createSouls(ctx) {
   }
   function clear() { while (orbs.length) removeOrb(orbs.pop()); powers.clear(); }
 
-  return { setHero, seen, onKill, onBossKill, update, clear, dropOrb,
+  // SPEED: drawn once under the loading screen (js/game/warmFight.js), so the first soul doesn't stutter
+  const warm = () => { const f = NEW.soulFlames && flamesReady() && [makeFlame('sailor', '#3fc6f0'), makeFlame('captain', '#a855f0')].filter(Boolean); return f ? f.map(x => { x.update(0); return x.g; }) : []; };
+  const waiting = () => NEW.soulFlames && !flamesReady() && !flamesFailed();
+
+  return { warm, waiting, setHero, seen, onKill, onBossKill, update, clear, dropOrb,
     onCast: powers.onCast, onHit: powers.onHit, onHurt: powers.onHurt, powers, orbs: () => orbs.length };
 }

@@ -42,8 +42,17 @@ body #souls #soulsBack{justify-self:center;min-width:280px;font-size:var(--actio
 .soulOrb.dark i{color:#05030a;text-shadow:0 0 1px #6c6177}
 .soulOrb.hollow{background:#2a183a55;box-shadow:inset 0 0 0 3px #e8c67a88;animation:none}
 .soulOrb.hollow i{color:#f0d79a;text-shadow:none}
+/* SOUL FLAMES: the crystal flames made in Blender (switch soulFlames) */
+.soulFlame{--c:#9fe6ff;--s:58px;position:relative;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s);animation:orbBob 3s ease-in-out infinite}
+.soulFlame.big{--s:84px}
+.soulFlame:before{content:'';position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 55%,transparent),transparent)}
+.soulFlame img{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);height:calc(var(--s)*1.22);width:auto;max-width:none;filter:drop-shadow(0 2px 2px #12061f99)}
+#souls.screen .altarSlot .soulFlame img{bottom:9%;height:calc(var(--s)*1.16)}
+.soulFlame.dark{animation:none}
+.soulFlame.dark:before{display:none}
+.soulFlame.dark img{filter:grayscale(1) brightness(.3)}
 @keyframes orbBob{50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.soulOrb,#souls .ball b,#souls .ball b:after{animation:none}}
+@media (prefers-reduced-motion:reduce){.soulOrb,.soulFlame,#souls .ball b,#souls .ball b:after{animation:none}}
 
 /* ---------- altar: a velvet table, boss soul in the middle, five minion souls in a ring ---------- */
 #souls .altarWrap{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;margin-top:8px}

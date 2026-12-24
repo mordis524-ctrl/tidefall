@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-24 (noon) - Claude (Opus 5.6): souls as crystal flames, on branch claude/soul-flames, switched off
+- **`soulFlames` (off until the owner says yes):** a soul is a crystal flame made in Blender with a new mark scratched into it, on the ground and on the Altar, Ranks, Trade and Codex pages. Try: `&new=soulFlames`, black marks with `&marks=black`. Drop chances, powers and saves are untouched.
+- **The owner decided (Dec 24):** the color stays the rarity; every mark is new, none of the old menu icons. **Open:** silver or black marks.
+- **Done:** the five of the Keep (Sailor, Puffer Gunner, Rattling, Plunder Crab, Captain). The other seven keep the glowing ball. Their marks as told to the owner: Frost Titan a frozen fist split down the middle, Frostshard three shards bursting apart, Ice Giant a hammer hung with icicles, Forge Tyrant a horned helm with fire for a face, Brasscap a shell breaking up through the ground, Mistralune a crescent with a star falling through it, Heart of the Tide a heart of two crashing waves (in a third, wild flame).
+- **How to add one:** the top of js/data/soulFlames.js. Shapes and light: tools/atelier/souls/flame.py (Blender as `pip install bpy`), marks: marks.py, menu pictures: tools/soul-pictures.mjs.
+- **Checked:** headless Chrome, Keep and Applebell, switch on and off, silver and black: no page errors, 0 new programs when the first soul drops. 900 to 1,100 triangles and 3 draws per flame.
+- **Not checked:** real speed, a person playing it, two players, Low graphics, bright sand and snow floors. Own scores: silver 9 up close and 8.3 on the ground, black 8.5 and 8.8.
+
 ## 2026-12-24 (11:20 am) - Claude (Opus 5.6): the Keep in the demo
 - **Enemies walk around things** (js/game/enemyUpdate.js, `jammed`, `corner`, all zones): a crate right between an enemy and the hero held it there forever and the room never got clear. Test: `node tools/bots/corner.mjs <zone> <seed>`: in the Keep 15 of 80 stuck before, 3 now; Ember Depths still 19 of 64 in the worst spots.
 - **The Captain's slow entrance and his death scene are on in the demo** (`captainEnters`, without the boss door): about 8 s, nothing is built while it plays. Test: tools/demo/captain.mjs.
