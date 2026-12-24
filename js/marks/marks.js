@@ -5,6 +5,7 @@
 // SPEED: all marks are one instanced picture (one draw), one texture made at the start, no new objects per frame.
 import * as THREE from 'three';
 import { SIZES as Z } from '../data/bossMarks.js';
+import { graphics } from '../graphics/preferences.js';
 import { raise } from '../land/lift.js';
 import { CELL, sealSheet } from './markArt.js';
 import { awake, bossId, heal, isSecret, openBook, pin, placeOf, placesIn, see, stateOf, winsOver } from './markRules.js';
@@ -76,7 +77,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
     spots[i * 3] = x; spots[i * 3 + 1] = y; spots[i * 3 + 2] = z;
     // left of the name while the name is there, else over the head, or beside him if his head is above the picture
     o[i * 4] = left; o[i * 4 + 1] = words ? (u.line || 0) * k - drop * Math.max(0, high - Z.edge) * deep * tall : 0; o[i * 4 + 2] = size * hop * 1.1; o[i * 4 + 3] = (1 - (1 - Z.quietAlpha) * m.quiet) * m.shown * sats(k * 1.4 - .3);
-    const cells = CELL[boss ? 'boss' : 'elite']; c[i * 4] = cells[m.was]; c[i * 4 + 1] = cells[state]; c[i * 4 + 2] = m.t < .7 ? sats((m.t - .15) / .25) : 1; c[i * 4 + 3] = m.t < .7 ? .8 * Math.sin(Math.PI * sats(m.t / .7)) : state === 'ready' ? .1 + .1 * Math.sin(G.t * 2.4) : 0;
+    const cells = CELL[boss ? 'boss' : 'elite']; c[i * 4] = cells[m.was]; c[i * 4 + 1] = cells[state]; c[i * 4 + 2] = m.t < .7 ? sats((m.t - .15) / .25) : 1; c[i * 4 + 3] = m.t < .7 ? (graphics.reduceFlash ? .15 : .7) * Math.sin(Math.PI * sats(m.t / .7)) : state === 'ready' ? .1 + .1 * Math.sin(G.t * 2.4) : 0;
   }
   // On your screen and close enough: now you have seen him
   function notice(e, id) {
