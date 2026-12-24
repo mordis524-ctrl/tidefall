@@ -21,16 +21,16 @@ norm=lambda a,lo,hi:np.clip((a-np.percentile(a,lo))/(np.percentile(a,hi)-np.perc
 src={};low={}         # src: detail to bake from (V,N,A = light, second, glow)   low: V,F
 def main():
     Q=pickle.load(open(WK+'parts.pkl','rb'));names=['arm','torso','leg','tas','thigh'];every=np.concatenate([Q[k]['C'].mean(1) for k in names]);lo,hi=np.percentile(every,(8,96));scv=np.percentile(np.abs(np.concatenate([Q[k]['cv'] for k in names])),85);scw=np.percentile(np.abs(np.concatenate([Q[k]['cw'] for k in names])),85)
-    budget=dict(arm=3300,torso=1000,leg=2500,tas=1250,thigh=520,sword=900,wing=7000)
+    budget=dict(arm=3300,torso=1000,leg=2500,tas=1250,thigh=520,sword=900,wing=6500)
     for k,q in Q.items():
         V,Fc,C=soft(q['V'],q['F']),q['F'],q['C'];L=np.clip((C.mean(1)-lo)/(hi-lo),0,1.4);cv=np.clip(q['cv']/scv,-1.5,1.5);cw=np.clip(q['cw']/scw,-1.5,1.5);sat=(C.max(1)-C.min(1))/(C.max(1)+.02);violet=(C[:,2]>C[:,1]*1.35)&(sat>.38)
         if k=='wing':
             u,s=fan(V*[-1,1,1]*[-1,1,1]);sh=.16+.44*norm(C.mean(1)-.55*step(.0,1.,s)*0,3,97)+.17*np.clip(q['cv']/np.percentile(np.abs(q['cv']),85),-1,1)+.16*np.clip(q['cw']/np.percentile(np.abs(q['cw']),85),-1.2,1);A=np.stack([sh,s,np.clip(cw*.3,0,1)*step(.55,1,s)],1);N=q['N'];V=wing(V)
         elif k=='sword':
-            d=np.array([-.709,-.652,.271]);d/=np.linalg.norm(d);g=np.array([-.246,-.020,.160]);t=(V-g)@d;blade=step(.075,.100,t);sh=.34+.34*L*.7+.2*cv*.5;ac=np.abs((V-g-t[:,None]*d)@np.array([.415,-.695,-.586]));hw=np.interp(t,[.05,.10,.30,.40,.4275],[.0165,.0155,.0125,.0075,.0010]);ed=step(.52,.86,ac/hw)*blade;fu=step(.20,.06,ac/hw)*blade*step(.38,.30,t);A=np.stack([np.where(blade>.5,.22+.35*ac/hw+.1*cv,sh),(1-blade)*(.55+.45*step(.2,.9,cw)),np.clip(ed+fu*.55,0,1)],1);N=q['N']
+            d=np.array([-.709,-.652,.271]);d/=np.linalg.norm(d);g=np.array([-.246,-.020,.160]);t=(V-g)@d;blade=step(.075,.100,t);sh=.34+.34*L*.7+.2*cv*.5;ac=np.abs((V-g-t[:,None]*d)@np.array([.415,-.695,-.586]));hw=np.interp(t,[.05,.10,.30,.40,.4275],[.0165,.0155,.0125,.0075,.0010]);ed=step(.60,.90,ac/hw)*blade;fu=step(.20,.06,ac/hw)*blade*step(.38,.30,t);A=np.stack([np.where(blade>.5,.22+.35*ac/hw+.1*cv,sh),(1-blade)*(.55+.45*step(.2,.9,cw)),np.clip(ed+fu*.28,0,1)],1);N=q['N']
             r=V-g-t[:,None]*d;V=g+d*(t*np.where(t>0,1.25,1.))[:,None]+r*(1+.62*step(.02,.09,t))[:,None]        # a longer, broader blade than she came with
         else:
-            tan=step(.0,.05,C[:,0]-C[:,2]);gold=step(.62,1.12,cw+.45*cv+.22*tan+.18*(L-.5))*(L>.18);gem=violet&(k=='torso')&(np.abs(V[:,0])<.022);sh=.20+.36*L+.13*cv+.15*cw;A=np.stack([sh,gold*~gem,gem*step(.1,.6,L)],1);N=q['N']
+            T_=cKDTree(V);dn,jn=T_.query(V,40,workers=-1);cs=(cw[jn]*1.).mean(1);gold=step(.50,.92,cs+.12*cv);dn,jn=T_.query(V,14,workers=-1);gold=gold[jn].mean(1)*(step(.165,.185,V[:,2]) if k=='thigh' else 1);gem=violet&(k=='torso')&(np.abs(V[:,0])<.022);sh=.20+.36*L+.13*cv+.15*cw;A=np.stack([sh,gold*~gem,gem*step(.1,.6,L)],1);N=q['N']
         A=np.clip(A,0,1);src[k]=(V,N,A);low[k]=less(V,Fc,budget[k]);log(k,len(Fc),'->',len(low[k][1]))
     # the back of her breastplate: the front again, turned around (the wings and the cloak cover most of it)
     V,N,A=src['torso'];m=(V[:,2]>.172);W=V.copy();W[:,2]=.316-V[:,2]*.98;NN=N*[1,1,-1];AA=A.copy();AA[:,2]=0;src['back']=(W[m],NN[m],AA[m]);v,f=low['torso'];keep=(v[f][:,:,2]>.176).all(1);u,j=np.unique(f[keep],return_inverse=True);b=v[u].copy();b[:,2]=.316-b[:,2]*.98;low['back']=(b,j.reshape(-1,3)[:,::-1])
@@ -40,6 +40,7 @@ def main():
         V,Fc,A,s=H.feather(*p);src['plume%d'%i]=(V,vnorm(V,Fc),A);a=H.feather(*p,rows=4) if 0 else less(V,Fc,34);low['plume%d'%i]=a
     for k,fn,lo_,hi_,tr_ in[('suit',H.suit,(-.095,-.06,.09),(.0012,.215,.225),620)]+[('s_'+k,H.limb(*a),np.minimum(a[0],a[1])-.04,np.maximum(a[0],a[1])+.04,130) for k,a in H.LIMBS.items()]:
         v,f,n=H.mesh(fn,lo_,hi_,.0028);sh=.13+.10*n[:,1];src[k]=(v,n,np.stack([np.clip(sh,0,1),sh*0,sh*0],1));low[k]=less(v,f,tr_)
+    d=np.array([-.709,-.652,.271]);d/=np.linalg.norm(d);g=np.array([-.246,-.020,.160]);v,f,n=H.mesh(H.limb(tuple(g-d*.030),tuple(g+d*.040),.0088,.0105),g-.06,g+.06,.0016);src['s_sword']=(v,n,np.stack([.30+.2*n[:,1]+.12*np.sin((v-g)@d*900),step(.4,.6,np.sin((v-g)@d*300))*.8,v[:,0]*0],1));low['s_sword']=less(v,f,70)      # what her hand closes around
     for k in('torso','tas','helm','suit','back','thigh'):      # the middle seam: exactly on the middle
         if k in low: v,f=low[k];v=v.copy();m=np.abs(v[:,0])<.0032;v[m,0]=0;low[k]=(v,f)
     # corner shadow: how crowded it is around a point

@@ -23,7 +23,7 @@ def run():
     for _ in range(24): wide=.35*wide+.65*np.stack([(A@wide[:,k])/dg for k in range(3)],1)
     cw=((V-wide)*N).sum(1);cw=sm(cw,2)
     hsv=cv2.cvtColor(C.reshape(-1,1,3),cv2.COLOR_RGB2HSV)[:,0];met=sm(np.clip(M[:,2]*1.6,0,1),14);sat=sm(hsv[:,1],14)
-    arm=met>.20
+    np.savez(WK+'attr.npz',met=met,sat=sat);arm=met>.20
     def big(mask,least,grow=0):
         mask=mask.copy()
         for g in range(grow): mask|=(A@mask.astype(np.float32))>dg*.5

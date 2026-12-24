@@ -5,7 +5,7 @@ export const SERAPH = {
   colors: {
     armor: ['#0a0d2c', '#14285c', '#2a5f98', '#a9e2ee'],
     gold: ['#3a1624', '#8a4a24', '#e0a848', '#fff0b8'],
-    feather: [['#0a0a30', '#1c1c66', '#4a4ab8'], ['#1a1050', '#3b2496', '#7f62e0'], ['#4c1470', '#a832a4', '#f084cc'], ['#a02a70', '#ff6a9c', '#ffd2c0']],   // from the arm out to the tips: dark, middle, light
+    feather: [['#0a0a30', '#1c1c66', '#4a4ab8'], ['#1a1050', '#3b2496', '#7f62e0'], ['#430f66', '#9c2496', '#e25cb0'], ['#74123f', '#dd2c60', '#ff8f7e']],   // from the arm out to the tips: dark, middle, light
     cloth: ['#0d0826', '#2a1656', '#5c3a9c', '#c05aa8'], hem: '#ff6a9c',
     glow: '#ff4f94', white: '#ffe6d8', rim: '#86a8ff', sky: ['#1a1c52', '#5a62c0', '#5a1f58'],
   },
