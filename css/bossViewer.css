@@ -23,5 +23,6 @@
 #bossViewer input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-7.5px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#bff6ff 26%,#4cc9f0 60%,#1d4e89);border:2px solid #ffe3a0}
 #bossViewer input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#bff6ff 26%,#4cc9f0 60%,#1d4e89);border:2px solid #ffe3a0}
 body.bossViewer #bossScene .skip{display:none}
-/* a narrow window: the bar in two rows, the slider on top */
-@media (max-width:760px){#bossViewer .bvBar{height:auto;flex-wrap:wrap;justify-content:center;border-radius:24px;padding:4px 12px 8px;gap:6px}#bossViewer input{order:-1;flex:1 0 96%;height:30px}#bossViewer output{min-width:0}}
+/* a narrow window: the slider on top, two rows of buttons under it, the name above them */
+@media (max-width:760px){#bossViewer{--h:40px;font-size:14px}#bossViewer .bvBar{height:auto;flex-wrap:wrap;justify-content:center;border-radius:24px;padding:2px 10px 8px;gap:6px}#bossViewer input{order:-1;flex:1 0 94%;height:30px}#bossViewer output{min-width:7em}#bossViewer .bvSpeeds{order:1}#bossViewer .bvGo{order:2}
+ body.bossViewer #bossName{bottom:120px}}
