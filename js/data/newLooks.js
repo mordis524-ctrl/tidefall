@@ -76,6 +76,7 @@ export const NEW = {
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
+  captainEnters: false, // the Drowned Captain's slow entrance and his death scene in the Keep, without the boss door (js/game/bossScene.js). On in the demo (owner, Dec 24)
   demo: false,          // DEMO (?demo): the first hour for new players, js/demo/. Turns on abilityUnlocks and heroMark too. Without it the game stays as it is
   lightFoes: false,      // SPEED: enemies are drawn with a third to a half of their triangles from the game's camera (js/game/foeBodies.js)
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
@@ -92,7 +93,7 @@ export const NEW = {
   if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (P.get('bossTest') === 'unfinished') NEW.bossDoor = NEW.glassTide = true;   // THE UNFINISHED: his entrance, his death and his health bar
-  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = NEW.readyCheck = true;   // DEMO. New Hero = the class cards; ?demo&new=opening = the beach first (the owner, Dec 24: not needed for the demo)
+  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = NEW.readyCheck = NEW.captainEnters = true;   // DEMO. New Hero = the class cards; ?demo&new=opening = the beach first (the owner, Dec 24: not needed for the demo)
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;

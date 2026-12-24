@@ -45,7 +45,7 @@ export const dungeon=ZONE.map?ZONE.playMap(game):RUN_DEF?(()=>{const layout=layo
     banner:(t,c,dur)=>banner(t,c,dur),toast:t=>toast(t),sfx:n=>sfx(n),hud:t=>{$('wave').textContent=t;},
     bossName:()=>ENEMIES[bossType()]?.name,spawnBoss:()=>{if(!G.boss&&!G.bossBeaten)spawnBoss();},
     ...(coop.on?{party:()=>coop.heroes(),tell:(...a)=>coop.tell('room',...a),waiting:(...a)=>coop.waiting(...a),hold:()=>coop.hold()}:{}),   // CO-OP
-    ...(bossScene.on?{door:{near:h=>bossScene.near(h),outside:()=>bossScene.outside(),yaw:()=>bossScene.yaw(),ready:on=>bossScene.ready(on),hide:()=>bossScene.hide(),open:f=>bossScene.openDoor(f)}}:{}),follows:coop.guest,   // BOSS DOOR
+    ...(bossScene.door?{door:{near:h=>bossScene.near(h),outside:()=>bossScene.outside(),yaw:()=>bossScene.yaw(),ready:on=>bossScene.ready(on),hide:()=>bossScene.hide(),open:f=>bossScene.openDoor(f)}}:{}),follows:coop.guest,   // BOSS DOOR
     treasure:(Rm,x,z)=>runTreasure(Rm.def.loot||{},x,z)}});
   d.looks=looks;
   globalThis.tfRun={info:()=>({...d.info(),seed:RUN_DEF.seed,rooms:RUN_DEF.rooms.map(r=>r.name||r.type)}),/* SHUFFLE: + seed and room names */layout,player,enemies,start:i=>d.start(i),   // for automated checks

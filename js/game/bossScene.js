@@ -21,14 +21,15 @@ import * as THREE from 'three';
 import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
-const ON = HIS || (NEW.bossDoor || !!ZONE.map?.last?.boss) /* DUNGEON MAPS: somebody lives behind the last door */ && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && (!!RUNS[ZONE.run] || ZONE.scenes/* a beach has no door: the Lighthouse Crab */) && typeof document !== 'undefined';
+const PLAIN = NEW.captainEnters && !NEW.bossDoor && ZONE.id === 'drownedKeep' && !ZONE.map;   // THE CAPTAIN COMES: his entrance and his death scene, without the boss door
+const ON = HIS || (NEW.bossDoor || PLAIN || !!ZONE.map?.last?.boss) /* DUNGEON MAPS: somebody lives behind the last door */ && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && (!!RUNS[ZONE.run] || ZONE.scenes/* a beach has no door: the Lighthouse Crab */) && typeof document !== 'undefined';
 const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
   door: () => door,
   play: (id, x, z, o = {}) => visuals.play(id, { origin: new THREE.Vector3(x, groundY(x, z), z), facing: o.facing || 0, level: o.level || 1, actor: o.actor, overrides: o.overrides || {} }),
   floor: () => BRAINS.emberTyrant.getFloor(),
   pose: (e, dt) => poseEnemy(e, e.def, 9, null, null, false, dt) }) : null;
 const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : ON && !ZONE.scenes ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
-const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
+const door = ON && gate && !PLAIN ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 if (HIS) { door.his = HIS_DOOR; door.show(true); }
 const who = () => HIS ? 'vesperlock' : ZONE.boss || 'captain';
 
@@ -113,7 +114,7 @@ export const bossScene = {
   get sheathed() { return sheathed; },
   // ---------- a hero who falls at a boss stands at his door again a moment later ----------
   fell() {
-    if (!scenes || coop.on || !(dungeon || HIS && G.boss?.type === 'vesperlock') || !G.boss || G.boss.dying) return false;
+    if (!scenes || PLAIN || coop.on || !(dungeon || HIS && G.boss?.type === 'vesperlock') || !G.boss || G.boss.dying) return false;
     const box = $('dead'); box.classList.add('atDoor'); box.querySelector('p').textContent = 'Back to the door. The fight starts over.';
     scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(backToDoor, RETRY.seconds * 1000); return true;
   },
