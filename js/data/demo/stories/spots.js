@@ -5,7 +5,7 @@ export const AT={
   roz:[10,70],rozBench:[11.35,70.35],mile:[6.6,-4.6],mileSide:[8,-4],
   rozTown:[11.4,.35],rozTownBench:[12.75,.7],gert:[14.3,1.05],
   // She Won a Grandfather
-  merry:[-23.4,35.5],merryTable:[-23,36.6],otis:[-21.1,36.2],nedAtTable:[-24.9,37],
+  merry:[-24.3,36.35],merryTable:[-23,36.6],otis:[-21.1,36.2],nedAtTable:[-25.2,37.95],
   ned:[-75.6,48.3],porch:[-74,45.9],otisHome:[-73.4,47.75],
   merryTown:[-5.3,-1.1],merryTownTable:[-4.9,0],otisTown:[-7.1,-.35],
   // Indoor Voice
