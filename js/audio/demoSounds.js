@@ -29,5 +29,10 @@ const table=({tone,noise,boom,crack,vary})=>({
   reel(){for(let i=0;i<3;i++)noise({dur:.018,peak:.12,f:vary(2400,.1),q:6,delay:i*.035});},
   bigSplash(){noise({long:true,dur:1.1,a:.02,peak:.42,type:'lowpass',f:2600,f2:300});noise({long:true,dur:.8,a:.06,peak:.18,f:1600,f2:3600,q:.7});boom(90,46,.5,.5);for(let i=0;i<9;i++){const f=vary(700,.4);tone({f,f2:f*1.9,dur:.07,peak:.05,delay:.25+i*.06});}},
   flop(){boom(120,58,.25,.5);noise({dur:.14,peak:.3,f:900,f2:400,q:1});noise({dur:.1,peak:.16,f:1500,q:1.5,delay:.13});},
+  // under water: dull, a little higher each time. Then the real one
+  bellWet(n=1){boom(105+n*14,80,.5,.5);tone({type:'triangle',f:196*(1+n*.12),dur:1.1,a:.004,peak:.14});tone({f:392*(1+n*.12),dur:.7,a:.004,peak:.05*n});noise({dur:.5,a:.02,peak:.14,type:'lowpass',f:900,f2:200});for(let i=0;i<5;i++){const f=vary(480,.4);tone({f,f2:f*1.8,dur:.08,peak:.05,delay:.12+i*.07});}},
+  bellBig(){crack(.25,2600);for(const [r,p,d] of [[.5,.16,3.6],[1,.2,3.2],[1.2,.11,2.6],[1.5,.09,2.2],[2,.10,2],[2.74,.05,1.4],[4.1,.025,.9]])for(const w of [1,1.003])tone({f:262*r*w,dur:d,a:.003,peak:p*.6});},
+  pant(){for(const d of [0,.28,.56])noise({dur:.16,a:.05,peak:.08,f:1500,f2:900,q:1.5,delay:.15+d});},
+  meep(){tone({f:900,f2:1300,dur:.14,a:.01,peak:.1});tone({f:1300,f2:1000,dur:.18,a:.01,peak:.08,delay:.14});},
 });
 export const demoSfx=soundTable(table,{tip:.05,purr:.8,reel:.1,scatter:.5,tune:.1});

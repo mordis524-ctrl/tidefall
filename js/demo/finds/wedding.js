@@ -27,7 +27,7 @@ export function make(env,site){
       limb(c[0],[s*.06,.2,.09],[s*.075,.3,.11],.012);put('bead','#fffbe8',s*.075,.315,.115,.035);put('bead','#22143a',s*.076,.32,.142,.02);}extra?.(k);});
   const RED=['#b8325c','#ff7a6a'],BLUE=['#2a5fb0','#6fc3f2'],GOLD=['#d9812f','#ffd870'];
   const guests=crowd(crab(RED,({put,limb})=>{limb('#8d5a48',[.27,.28,.2],[.27,.56,.2],.01);put('ball',['+#ff9a3a','+#ffe08a'],.27,.6,.2,.045,.055,.045);put('cone',['#2a9a94','#8ff0dc'],0,.29,-.02,.07,.13,.07);}),GUESTS);
-  const bride=mold(({put,limb,geo,lathe})=>{},{}),veil=new T.Mesh(crab(['#e58fb0','#fff0f4'],({put,lathe,limb})=>{lathe(['#ffe1ee','#ffffff'],[[.27,-.02],[.24,.06],[.16,.18],[.06,.25],[0,.26]],0,.12,-.13,1,16,-.5);for(let i=0;i<7;i++){const a=i*.9;put('ball',i%2?'#ff7fa6':'#fff3b0',Math.sin(a)*.1,.3,-.04+Math.cos(a)*.07,.035);}}),bride.material);
+  const bride=mold(({put})=>put('bead','#fff',0,0,0,.001)),veil=new T.Mesh(crab(['#e58fb0','#fff0f4'],({put,lathe,limb})=>{lathe(['#ffd3e4','#ffffff'],[[.15,-.02],[.14,.05],[.09,.13],[0,.16]],0,.16,-.09,1,16,-.3);put('ball',['#ffd3e4','#ffffff'],0,.05,-.33,.15,.05,.27);put('ball',['#ffd3e4','#ffffff'],0,.03,-.58,.2,.035,.2);for(let i=0;i<7;i++){const a=i*.9;put('ball',i%2?'#ff7fa6':'#fff3b0',Math.sin(a)*.1,.3,-.04+Math.cos(a)*.07,.035);}}),bride.material);
   const groom=new T.Mesh(crab(BLUE,({put})=>{put('rod',['#1d1533','#3b2f5c'],0,.25,-.01,.15,.022,.15);put('rod',['#1d1533','#4a3f70'],0,.34,-.01,.095,.18,.095);put('rod','#ff5c86',0,.275,-.01,.1,.035,.1);put('gem','#ff5c86',0,.13,.17,.06,.035,.02);}),bride.material);
   const vicar=new T.Mesh(crab(GOLD,({lathe,put,limb})=>{lathe(['#7a3fb0','#e0b0ff'],[[.2,0],[.22,.1],[.15,.24],[.09,.33],[.03,.42],[0,.44]],0,.12,-.1,1,14,-.35);put('box','#fff8e8',0,.17,.26,.15,.02,.1,.5);}),bride.material);
   vicar.position.set(ex,.14,ez-.42);vicar.scale.setScalar(1.25);
@@ -39,7 +39,7 @@ export function make(env,site){
   let k=0,step='march',at=0,calm=0,ran=0,note=0,beat=0,px=0,pz=0,heard=0;
   // where number i stands: 0 the bride, 1 the groom, then the guests two by two
   function place(i,t){
-    if(step==='party'){const n=GUESTS+2,a=i/n*6.283+t*.55*(1),q=1.18+.1*Math.sin(t*3+i);return [ex+.1+Math.sin(a)*q*1.15,ez+1.6+Math.cos(a)*q,a+Math.PI];}
+    if(step==='party'){const n=GUESTS+2,a=i/n*6.283+t*.55*(1),q=1.5+.12*Math.sin(t*3+i);return [ex-.1+Math.sin(a)*q*1.15,ez+1.95+Math.cos(a)*q,a+Math.PI];}
     if(i<2){const u=Math.min(1,k),[x,z]=way(u);return [x+(i?.27:-.27),z-(u>=1?.0:0),Math.PI+(u>=1?(i?-.9:.9):0)];}
     const row=Math.floor((i-2)/2),u=Math.max(-.6,Math.min(.93-row*.045,k-.1-row*.075)),[x,z]=way(u),w=k>=1?.95:.34;return [x+(i%2?w:-w),z+(k>=1?.25:0),Math.PI];
   }

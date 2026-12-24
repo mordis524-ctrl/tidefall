@@ -26,8 +26,15 @@ export const FINDS=[
     line:'You stood still, so you were a guest. From now on you are invited to every birthday.',
     again:'They had to begin again, and the cake is flatter than planned. You are invited all the same.',
     gift:{gold:[10,16],coins:4,potions:2},got:'Two potions, from the good punch',clear:[...open(-32,-1,1,2),[-30,9],[-28,-3],[-36,-5],[-32,-5]]},
-  {id:'rod',at:[34,-1.4],name:'The other fisherman',
+  {id:'rod',at:[39.5,-4],out:[-.376,-.927],name:'The other fisherman',
     line:'He had you on his line, too. He was hoping for something with fins.',
     says:['Shh. You’ll scare the people.','They bite best at this hour. People, I mean.','I threw you back. You’re welcome.'],
-    dye:'auroraTide',clear:[...open(33,0,2,2)]}
+    dye:'auroraTide',clear:[...open(39.5,-3,2,2)]},
+  {id:'bell',at:[84.8,-16.1],bank:[-.3,4.7],name:'The bell in the brook',
+    line:'It fell in on a Sunday. The fish have been late for everything since.',
+    gift:{gold:[20,30],coins:5,stones:2},got:'Two Tidestones that lay under it',clear:[...open(84.5,-10,2,2),[80,-22],[84,-22],[88,-22]]},
+  {id:'hat',at:[-88,65],seat:[-3.1,-2.4],name:'The hat that ran',
+    line:'A crab, running from a hat. He had it on.',
+    says:['I wear it now. It stopped chasing me at once.','Keep your friends close, and your hat closer.','You look fast. Has anything ever sat on you?'],
+    gift:{gold:[40,55],coins:8,potions:1},got:'Everything he had hidden in the hay',clear:[...open(-88,62,1,3),[-92,58],[-88,58],[-84,58]]}
 ];

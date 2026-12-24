@@ -124,9 +124,9 @@ export function voices(){
 export function board(text,w,h,{bg='#fff3d6',fg='#4a2446',edge='#c0567a',check=false,wear=false}={}){
   const cv=document.createElement('canvas');cv.width=Math.round(w*128);cv.height=Math.round(h*128);const g=cv.getContext('2d'),W=cv.width,H=cv.height;
   g.fillStyle=edge;g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(H*.07,H*.07,W-H*.14,H-H*.14);
-  if(check){const s=H*.16;for(let i=0;i*s<W;i++)for(const [y,o] of [[0,0],[s,1],[H-2*s,0],[H-s,1]]){g.fillStyle=(i+o)%2?'#2b1738':'#fff8e8';g.fillRect(i*s,y,s,s);}}
+  if(check){const s=H*.15;for(let i=0;i*s<W;i++)for(const [y,o] of [[0,0],[H-s,1]]){g.fillStyle=(i+o)%2?'#2b1738':'#fff8e8';g.fillRect(i*s,y,s,s);}}
   if(wear){g.fillStyle='#7fae5a88';for(let i=0;i<14;i++){g.beginPath();g.arc((i*37%100)/100*W,i%2?H:0,H*(.1+(i%4)*.05),0,7);g.fill();}}
-  const lines=[].concat(text),size=Math.min(H*(check?.5:.72)/lines.length,W*1.45/Math.max(...lines.map(l=>l.length)));g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+  const lines=[].concat(text),size=Math.min(H*(check?.68:.72)/lines.length,W*1.45/Math.max(...lines.map(l=>l.length)));g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const write=()=>{g.font=`700 ${size}px Fraunces, Georgia, serif`;lines.forEach((l,i)=>g.fillText(l,W/2,H*.52+(i-(lines.length-1)/2)*size*1.02));map.needsUpdate=true;};
   if(document.fonts?.load)document.fonts.load('700 40px Fraunces').then(write,write);else write();
@@ -138,7 +138,7 @@ export function ribbon(pts,wide,color,strength=.8){
   const P=c.getSpacedPoints(n);
   P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n,i+1)],d=Math.hypot(b.x-a.x,b.z-a.z)||1,s=wide*(.8+.25*Math.sin(i*.9))*Math.min(1,i/5,(n-i)/3+.3);for(const k of [-1,1]){xyz.push(p.x-(b.z-a.z)/d*k*s,.035,p.z+(b.x-a.x)/d*k*s);uv.push(k*.5+.5,.5);}if(i<n){const q=i*2;idx.push(q,q+1,q+2,q+1,q+3,q+2);}});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();
-  const m=new T.Mesh(g,new T.MeshBasicMaterial({map:glowTex,color:new T.Color(color).multiplyScalar(strength),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false}));m.renderOrder=2;
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({map:glowTex,color,opacity:strength,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));m.renderOrder=2;
   return {mesh:m,curve:c,length:c.getLength()};
 }
 // a line that hangs between two points and can be pulled tight

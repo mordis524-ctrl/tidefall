@@ -3,9 +3,9 @@
 import * as T from 'three';
 import {mold,shadeUnder,board,string,sheet,smooth,ease,turn} from './tools.js';
 
-const OUT=[-.41,-.912],DEEP=4.6;                                    // toward the middle of the brook; how far out he sits
+const DEEP=4.6;                                                    // how far out he sits
 export function make(env,site){
-  const root=new T.Group(),[ax,az]=site.at;root.position.set(ax,0,az);
+  const root=new T.Group(),[ax,az]=site.at,OUT=site.out;root.position.set(ax,0,az);       // out = toward the middle of the brook
   const camp=mold(({put,limb,lathe,tube,r})=>{
     // two stools, a bucket with somebody in it, a lunch box, the fork the rod leans on
     for(const [x,z,c] of [[1.05,.5,['#c23a62','#ff8fa4']],[2.5,.2,['#2784a3','#8fe6e0']]]){for(let i=0;i<4;i++){const a=i*1.57+.78;limb(['#7a4250','#d39a62'],[x+Math.sin(a)*.34,0,z+Math.cos(a)*.34],[x+Math.sin(a)*.2,.46,z+Math.cos(a)*.2],.04);}put('rod',c,x,.5,z,.36,.09,.36);}

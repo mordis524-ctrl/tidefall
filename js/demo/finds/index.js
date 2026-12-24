@@ -20,8 +20,10 @@ import {make as egg} from './egg.js';
 import {make as race} from './race.js';
 import {make as wedding} from './wedding.js';
 import {make as rod} from './rod.js';
+import {make as bell} from './bell.js';
+import {make as hat} from './hat.js';
 
-const MAKERS={door,cat,egg,race,wedding,rod};
+const MAKERS={door,cat,egg,race,wedding,rod,bell,hat};
 const NEAR=45,card=findCard();
 // The one moment for everything that is found in the demo. site = {name, line, got?, letter?}
 export function showFound(site){card.show(site);}
