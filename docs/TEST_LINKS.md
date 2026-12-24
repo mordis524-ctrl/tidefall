@@ -5,6 +5,7 @@ The live game asks for the password first.
 
 | What | Link | What to look at | Score |
 |---|---|---|---|
+| Learning abilities at levels 1 to 4 | https://mordis524-ctrl.github.io/tidefall/?play&lvl=1&zone=drownedKeep&new=abilityUnlocks | **Question:** turn it on for everybody? Is the first room too hard with one ability? | 8.7 |
 | Fire and poison that last on the hero | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&lvl=15&new=heroAilments | **Question:** should some enemies be able to set you on fire or poison you for a while? | |
 | Vesperlock, the hidden boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=vesperlock&lvl=35 | The whole fight and his entrance. His door in the meadow: ?play&zone=bellwake&valeSpot=vesper&new=vesperlock&lvl=35 | 8.2 |
 | The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight, the entrance, the water rising when he strikes his bell. The panel on the left fires single moves | 8.0 |

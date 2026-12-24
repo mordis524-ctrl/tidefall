@@ -40,11 +40,11 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | 3 | Redmoon to main | claude/new-land | **done by the other chat**, 9 pm. COOP.build 11 |
 | 4 | The Hush: bots, sound check, blind score | job11-hush | started |
 | 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | started |
-| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | waiting |
+| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | **done** (side chat A): the bell is a real bell, wide open, 9 (lead). Eleven Bells comes to the hero. Bots of 16: Warrior 8, Ranger 9, Mage 10, so about 2 tries, the goal is 3 to 6: Q.damage and melee.damage up a little if he finds him easy |
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
 | 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
 
-**Side chats: C and G are finished and merged. A, B, D, E, F are working.** Another chat of his builds a sixth boss, the Winged One (branch test/meshy-boss), leave it alone.
+**Side chats: A, C, E, F and G are finished and merged (C, F, G live; A behind his test link; E off until the owner has tried it: `abilityUnlocks`). B and D are working.** Job 2 (finding the hero): first blind score 6 (finding 6.6, looks 5.6), second try running, not live. Another chat of his builds a sixth boss, the Winged One (branch test/meshy-boss), leave it alone.
 
 **Side chats (10:25 pm):** the owner may open extra chats, one job each, briefs in docs/side/. Branches: A n6-toll, B job19-crab, C n9-bars, D n10-speed, E n11-unlock, F n12-giants, G n13-viewer. **Lead: before you start one of these jobs, look whether its branch has fresh pushes. If it has, it is taken.** They push only their own branch, the lead reviews and merges.
 
