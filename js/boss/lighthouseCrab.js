@@ -19,7 +19,7 @@ export function createLighthouseCrab(env) {
   const { looks, props, light, skin, sfx, banner, toast, rand } = env, room = env.room(), A = { x: room.at[0], z: room.at[1], half: room.half };
   let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, burnt = 0;
   // beam = the light that is out: { kind: 'hunt'|'spokes', t, warn, for, ang, vel, goal, n, lvl, x, z }     barrel = his roll: { x, z, ang, len, t, warn, hit }
-  let beam = null, barrel = null, held = null, darkness = 0; const drops = [], later = [];
+  let beam = null, barrel = null, held = null, last = null, darkness = 0; const drops = [], later = [];
   const P = () => env.player.position, me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
   const prey = () => env.prey?.(boss) || me, heroes = () => env.heroes?.() || [me];
   const dist = (a, b, c, d) => Math.hypot(a - c, b - d), scale = () => boss?.def?.specialScale ?? 1, dmg = v => Math.round(v * scale()), ph = () => (boss ? boss.phase - 1 : 0), r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
@@ -182,7 +182,7 @@ export function createLighthouseCrab(env) {
   function update(dt) {
     looks.update(dt); skin.update(dt); props.update(dt); const pp = P(), st = env.st;
     for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) later.splice(i, 1)[0].f();
-    light.update(dt, boss, props, heroes()); if (!boss) return;
+    if (last && (boss || !last.staged || !last.g.visible)) last = null; light.update(dt, boss || last, props, heroes()); if (!boss) return;   // last = he is dying in his scene: his lamp still burns
     skin.hero(pp, env.groundY(pp.x, pp.z), env.st.dead || boss.staged ? 0 : 1);
     if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt);
     burnt = Math.max(0, burnt - dt); swings.update(dt, () => dmg(K.melee.damage));
@@ -229,7 +229,7 @@ export function createLighthouseCrab(env) {
   function constrain(pp) { if (held && high > .02) pp.y = env.groundY(pp.x, pp.z) + high; }
   const dangers = () => [];
   function calm() { drops.length = later.length = 0; beam = barrel = held = null; swings.clear(); S.clear(); light.off(); high = 0; }
-  function clear() { const was = boss; calm(); looks.clear(); skin.clear(was?.dying); light.clear(was?.dying); env.st.slowMul = 1; pendingR = false; darkness = 0; if (was) { was.act = null; was.face = null; was.lift = 0; } if (!was?.dying) props.clear(); else { skin.out(false); } boss = null; }
+  function clear() { const was = boss; calm(); looks.clear(); skin.clear(was?.dying); light.clear(was?.dying); env.st.slowMul = 1; pendingR = false; darkness = 0; if (was) { was.act = null; was.face = null; was.lift = 0; } if (!was?.dying) props.clear(); else { skin.out(false); last = was; } boss = null; }
 
   const test = {
     setPhase(n) { if (!boss) return; const e = boss; e.hp = Math.max(1, Math.round(e.max * (n === 1 ? 1 : K.phases.at[n - 2] - .01))); if (n === 1) { e.phase = 2; share('phase', 1); pendingR = false; } else { if (e.phase >= n) e.phase = n - 1; enterPhase(n); pendingR = false; } },

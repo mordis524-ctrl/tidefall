@@ -26,7 +26,7 @@ export function enter(S) {
       // it stands well to one side: the hero looks at him from the front, and must not stand in the picture
       [0, ...cam(7.4, .75, 6.6, -.4, 2.6, 0)], [1.25, ...cam(6.0, .95, 5.4, -.2, 2.9, 0)],
       [1.8, ...cam(5.9, 1.0, 5.4, -.1, 2.7, 0)], [2.8, ...cam(8.0, 1.2, 6.6, 0, 2.4, 0)], [3.5, ...cam(8.4, 1.2, 6.9, 0, 2.3, 0)],
-      [4.2, ...cam(10.2, 1.1, 8.2, 0, 1.75, 0)], [4.45, ...cam(10.7, 1.0, 8.6, 0, 1.45, 0)], [6, ...cam(11.2, 1.1, 8.9, 0, 1.45, 0)],   // far enough that he stands over his name
+      [4.2, ...cam(10.2, 1.1, 8.2, .9, 1.75, -1.2)], [4.45, ...cam(10.7, 1.0, 8.6, 1.0, 1.45, -1.4)], [6, ...cam(11.2, 1.1, 8.9, 1.0, 1.45, -1.4)],   // far enough that he stands over his name
     ],
     events: [
       [.34, () => S.sfx('lampFlick')], [.80, () => S.sfx('lampFlick')], [1.22, () => { S.sfx('lampOn'); }], [1.3, () => S.sfx('sandRun')], [1.6, () => { S.shake(.16); puff(20); }],

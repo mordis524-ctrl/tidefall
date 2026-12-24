@@ -443,7 +443,6 @@ ANIMATIONS.push(
   captain('crabCrash', 'The claw lands', 'clubFall', { ...crabSand, color: [.95, .50, .20], duration: 1.3, radius: 2.4, count: 9, splash: 1.2, spread: 2.2, lift: 2.4, shardSize: .10, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13 }),
   captain('crabPlume', 'Sand flies up', 'crown', { ...crabSand, color: [.50, .38, .46], duration: .85, radius: 1.5, height: 2, teeth: 11, count: 18, spread: 2.4, lift: 2.4, shardSize: .09 }),
   captain('crabDust', 'Sand beside the barrel', 'crown', { ...crabSand, color: [.50, .38, .46], duration: .55, radius: .7, height: .9, teeth: 7, drops: false }),
-  captain('crabSnap', 'The claw shuts', 'snap', { ...crabSand, hot: [1.5, .30, .08], duration: .75, radius: 1.85, count: 16, spread: 2.1, lift: 2.0, shardSize: .10 }),
   captain('crabScorch', 'Caught by the light', 'scorch', { ...crabSand, color: [1.2, .62, .16], edge: [1.4, 1.0, .5], hot: [1.5, .30, .07], duration: .8, radius: 1.7, count: 14, spread: 1.7, lift: 2.2, shardSize: .08 }),
   captain('crabGlint', 'The shell throws the light back', 'glint', { ...crabSand, color: [1.15, .72, .30], edge: [1.3, 1.12, .80], duration: .95, from: 1.25, flight: .28 }),
 );

@@ -2,7 +2,6 @@
 //   sandWarn   the ground warning of his blows
 //   rollLane   where he will roll: the sand trembles in furrows, the danger runs out from him between two hot edges
 //   rollTrack  the groove he leaves behind him, with the marks of his railing in it
-//   snap       the big claw shuts: two curved jaws of light close, sand jumps
 //   scorch     the light has caught somebody: a flare around them, sparks, smoke off the sand
 //   glint      the pearl shell throws the light back: a ray from the shell to his eyes, and a flash where it hits
 // The plain blow, the third blow and the sand that flies are the shared drawings of js/fx/tollFx.js (sweep, clubFall, crown) in sand colors.
@@ -36,15 +35,6 @@ function rollTrack({ group, s }) {
     c=mix(deep,body,.30+.35*dust); a=.34; c=mix(c,deep*.8,clamp(ring+bars*.7,0.,1.)*.8); a=max(a,clamp(ring+bars*.6,0.,1.)*.52); c=mix(c,foam,bank*(.55+.45*dust)); a=max(a,bank*.62); a*=1.-old*old; a*=smoothstep(go,go-.8,z)*smoothstep(0.,1.2,z)*smoothstep(len+.2,len-1.,z);`, { order: 1, more: { Rz: { value: s.width / 2 }, len: { value: s.length }, vel: { value: s.speed }, life: { value: s.duration } } }); m.position.y = .07;
   return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; };
 }
-function snap(ctx) {
-  const { group, s } = ctx, R = s.radius, U = { Rz: { value: R }, hot: { value: new T.Vector3(...s.hot) } };
-  const m = shader(group, floor(R * 1.5), s, `vec2 p=P.xz/Rz; float r=length(p), shut=1.-pow(1.-min(1.,k*4.5),3.), away=smoothstep(.45,1.,k); float side=sign(p.x), g=atan(p.y,abs(p.x));
-    // two curved furrows where the tips of the claw tore the sand together, a pit between them, sand that runs outward
-    vec2 qv=vec2(abs(p.x)-.10,p.y+.16*n(p*3.)); float arc=length(qv+vec2(.40,0.))-.62, w=.15*smoothstep(1.02,.0,abs(p.y))*shut, cut=smoothstep(w,w*.35,abs(arc)), lip=smoothstep(.09,.0,abs(abs(arc)-w-.035))*step(.02,w)*smoothstep(1.,.6,abs(p.y));
-    float e=1.-pow(1.-min(1.,k*1.6),2.6), wave=smoothstep(.16*(1.-k)+.02,.0,abs(r-e*1.42+.10*(n(p*7.)-.5)))*(1.-away)*smoothstep(.3,.6,n(vec2(g*7.,r*4.))); float pit=smoothstep(.70,.25,r+.18*(n(p*6.)-.5));
-    c=deep; a=pit*.50*(1.-away); c=mix(c,foam,wave*.8); a=max(a,wave*.7); c=mix(c,foam,lip*.8); a=max(a,lip*.8*(1.-away)); c=mix(c,mix(deep*.35,hot,.75*(1.-smoothstep(.0,.35,k))),cut); a=max(a,cut*.88*(1.-away));`, { order: 4, more: U }); m.position.y = .13; const bits = spray(ctx);
-  return (k, t) => { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; bits(k); };
-}
 const face = (m, group) => { const q = new T.Quaternion(); m.onBeforeRender = (r, sc, cam) => { m.quaternion.copy(group.getWorldQuaternion(q).invert().multiply(cam.quaternion)); m.updateMatrixWorld(); m.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld); }; };
 function scorch(ctx) {
   const { group, s } = ctx, R = s.radius, burn = shader(group, floor(R), s, `vec2 p=P.xz/Rz; float r=length(p)+.22*(n(p*4.)-.5), cool=smoothstep(.1,.8,k); c=mix(deep,hot*.8,smoothstep(.75,.2,r)*(1.-cool)); float vein=smoothstep(.10,.02,abs(n(p*5.+2.)-n(p*5.+9.))); c=mix(c,lit,vein*(1.-cool)*smoothstep(.9,.4,r)); a=smoothstep(.95,.55,r)*.62*(1.-smoothstep(.6,1.,k));`, { order: 3, more: { Rz: { value: R }, hot: { value: new T.Vector3(...s.hot) } } }); burn.position.y = .12;
@@ -60,4 +50,4 @@ function glint({ group, s }) {
   const mirror = star(1.5, A, 6), eyes = star(2.3, B, 7);
   return (k, t) => { const w = .34 * Math.min(1, k * 14) * (1 + .12 * Math.sin(t * 40)); ray.scale.set(w, len, w); for (const m of [ray, mirror, eyes]) { m.material.uniforms.k.value = k; m.material.uniforms.t.value = t; } mirror.material.uniforms.grow.value = sat(k * 10); eyes.material.uniforms.grow.value = ease((k - hit) * 9); };
 }
-export const crabFx = { sandWarn, rollLane, rollTrack, snap, scorch, glint };
+export const crabFx = { sandWarn, rollLane, rollTrack, scorch, glint };

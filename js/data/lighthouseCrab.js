@@ -35,7 +35,7 @@ export const CRAB_KIT = {
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [[]], W: [['Q'], ['melee', 'melee3']] },
   ],
   // Q: the claw goes up, open, and snaps shut where you stood. Caught: he lifts you, squeezes and throws. Missed: it is stuck in the sand
-  Q: { name: 'Claw Grab', cooldown: 7.5, range: 9, windup: 1.12, clawM: 4.6, turn: .065, radiusM: 1.85, damage: 18, stuckSeconds: 1.45, hold: 1.05, squeeze: 34, throwM: 5, look: { warn: 'crabTelegraph', land: 'crabSnap', splash: 'crabPlume' } },
+  Q: { name: 'Claw Grab', cooldown: 7.5, range: 9, windup: 1.12, clawM: 4.6, turn: .065, radiusM: 1.85, damage: 18, stuckSeconds: 1.45, hold: 1.05, squeeze: 34, throwM: 5, look: { warn: 'crabTelegraph', land: 'crabCrash', splash: 'crabPlume' } },
   // W: the lamp looks for you. The beam starts beside you, turns after you and overshoots. Run on, roll through it, or let something take the light
   W: { name: 'The Lamp', cooldown: 17, windup: 1.2, seconds: [3.6, 4.2, 4.8], beams: [1, 2, 2], turn: [.60, .70, .80], accel: 1.5, start: 1.15, lengthM: 18, near: .55, widen: .055, damage: 44, grace: .95, look: { hit: 'crabScorch', mood: 'arenaTint' } },
   // E: everything goes into the shell, he tips over and rolls like a barrel. Later he comes back, once and twice. speed / metres belong to boss_moves.py (ROLL)
