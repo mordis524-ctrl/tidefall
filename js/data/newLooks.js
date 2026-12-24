@@ -63,6 +63,7 @@ export const NEW = {
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
+  abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');

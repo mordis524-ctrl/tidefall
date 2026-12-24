@@ -4,6 +4,7 @@ import {CLASSES} from './data/classes.js';
 import {LINE_RULES,formOf} from './data/classLines.js';
 import {chooseBranch} from './looks/heroLooks.js';
 import {treePoints,treeSpent,clampTree,trimTree,abilityMods} from './skillTree.js';   // SKILLTREE: Awakenings, Apex, passives
+import {isOpen} from './abilityUnlocks.js';   // UNLOCK
 import {SKILL_ICONS} from './data/skillTree.js';
 
 export const slots={...CLASSES.warrior.loadout,S:'dodge'};
@@ -53,7 +54,7 @@ export function loadout(h){
 }
 export function rankUp(h,id){
   const p=syncSkills(h),rank=p.ranks[id];
-  if(!Object.values(slotsFor(h)).includes(id)||rank>=ranks.maxRank||h.lvl<ranks.rankLevels[rank]||p.points<ranks.pointPerRank)return false;
+  const slot=Object.entries(slotsFor(h)).find(([,v])=>v===id)?.[0];if(!slot||!isOpen(h,slot)||/* UNLOCK */rank>=ranks.maxRank||h.lvl<ranks.rankLevels[rank]||p.points<ranks.pointPerRank)return false;
   p.ranks[id]++;syncSkills(h);return true;
 }
 export function refund(h,town){

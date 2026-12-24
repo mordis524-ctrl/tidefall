@@ -9,6 +9,7 @@
 //   petKillXp(xp, level, tier, room)     a pet's XP from one kill (the hero's kill XP without the level bonus)
 //   tierFor / tierUnlocked / markBossBeaten / scalingState   the hero's difficulty tier and what it has unlocked
 import { XP_CURVE, ENEMY_LEVEL, ZONE_BOSSES, ENEMY_GROWTH, KILL_REWARDS, TIERS, DEFAULT_TIER, CHEST_GOLD, PET_XP } from './data/scaling.js';
+import { NEW } from './data/newLooks.js';   // UNLOCK
 import { BOSS_GROWTH } from './data/bossRules.js';
 
 export const MAX_LEVEL = XP_CURVE.cap;
@@ -17,6 +18,7 @@ export const tierOf = id => TIERS[id] || TIERS[DEFAULT_TIER];
 // ---------- XP ----------
 export function xpToNext(level) {
   const L = Math.max(1, Math.min(level || 1, XP_CURVE.cap));
+  if (NEW.abilityUnlocks && XP_CURVE.first[L]) return XP_CURVE.first[L];   // UNLOCK
   return Math.round(XP_CURVE.base + XP_CURVE.perLevel2 * L * L);
 }
 // Old saves kept xp against the old x1.35 curve: keep the same share of the bar, measured on the new curve.
