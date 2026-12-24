@@ -9,3 +9,4 @@ Point at a button on the ability bar and a bubble says what it does: name, key, 
 - **Awakenings** are read from `AWAKENINGS`, so new entries (Mage and others) show up by themselves.
 - **Checks:** `node tools/check-ability-tips.mjs` (a sentence for every ability of every form); `node tools/hover-shots.mjs` (real mouse and finger, needs a server on port 8791).
 
+**Not checked:** a real phone (only a pretend finger in Chrome), in the middle of a fight, Rogue and Summoner buttons on the screen (their sentences and numbers pass the script), WASD mode, the interface sizes Small and Large, Safari and Firefox. At 1280 x 720 the tallest bubbles (an ability with its numbers and an Awakening) cover the hero's feet or the lower half of him while they are open.

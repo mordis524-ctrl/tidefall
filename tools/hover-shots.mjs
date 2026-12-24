@@ -22,7 +22,8 @@ if (!touch) {
   await p.mouse.move(x, y); await p.waitForTimeout(500); await p.keyboard.press('k'); await p.waitForTimeout(900); console.log('gone when a menu opens:', !(await read()));
 } else {
   const cdp = await c.newCDPSession(p), [x, y] = await mid('Q'), ev = (type, on) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: on ? [{ x, y }] : [] });
-  await p.evaluate(() => { S.st.cd.Q = 0; }); await ev('touchStart', 1); await p.waitForTimeout(900); console.log('held:', JSON.stringify(await read())); await ev('touchEnd', 0); await p.waitForTimeout(400); console.log('held finger casts:', await p.evaluate(() => S.st.cd.Q > 0), 'still readable:', !!(await read()));
+  await p.evaluate(() => { S.st.cd.Q = 0; }); await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); await p.waitForTimeout(1500);   // the game stands still, so a slow computer's long pictures don't get in the way of the finger
+  await ev('touchStart', 1); await p.waitForTimeout(900); console.log('held:', JSON.stringify(await read())); await ev('touchEnd', 0); await p.waitForTimeout(400); console.log('held finger casts:', await p.evaluate(() => S.st.cd.Q > 0), 'still readable:', !!(await read()));
   await p.screenshot({ path: `${out}/${name}_touch.png` });
   await ev('touchStart', 1); await p.waitForTimeout(60); await ev('touchEnd', 0); await p.waitForTimeout(500); console.log('tap casts:', await p.evaluate(() => S.st.cd.Q > 0), 'bubble:', !!(await read()));
 }
