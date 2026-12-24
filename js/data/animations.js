@@ -445,6 +445,6 @@ ANIMATIONS.push(
   captain('unfinGush', 'Fire thrown up', 'unfGush', { ...slag, duration: .75, radius: 1.7, height: 2.9 }),
   captain('unfinScorch', 'What the wide swing leaves', 'unfScorch', { ...slag, duration: 4, radius: 6.2, inner: 3.5, span: 3.9 }),
   captain('unfinBlast', 'The Last Blow', 'unfBlast', { ...slag, duration: .95, from: 1.2, radius: 25, height: 2.9 }),
-  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: 1.5, radius: 3.4, height: 4.1 }),
+  captain('unfinCough', 'He chokes on his own fire', 'unfCough', { ...slag, duration: 1.0, radius: 2.3, height: 4.1 }),
   captain('unfinClang', 'The plate bites into an anvil', 'unfClang', { ...slag, duration: .5, radius: 2.4, height: 1.5, count: 17 }),
 );

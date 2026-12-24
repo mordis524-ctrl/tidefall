@@ -61,6 +61,7 @@ function seams({ group, s }) {
 }
 // The way of his plate: out and back. s.out, s.back = points; s.hit = when it leaves his hand; s.outFor, s.hang, s.backFor = seconds
 function flight({ group, s }) {
+  if (!s.out) s = { ...s, out: [[0, 0], [0, 6]], back: [[0, 6], [1, 3], [0, 0]], apart: true };   // the warm-up behind the loading screen draws it without a way
   const one = (pts, at, dur, order) => { const L = pts.reduce((n, p, i) => i ? n + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0), m = shader(group, band([pts], s.width / 2 + .22), s, `float w=(wid+.22)/wid, v=abs(q.y)*w, x=q.x; v+=.05*(n(vec2(x*2.,q.y*2.))-.5); float d=(1.-v)*wid, gone=(t-at)/dur*len-x; if(gone>.4) discard;
       float near=smoothstep(at-1.1,at,t), arrow=smoothstep(.60,.46,abs(fract((x+v*wid*.9)*.42-t*1.5)-.5)*2.), br=n(vec2(x*1.4,q.y*3.)); vec3 ground=mix(deep,body*.62,.25+.45*br); c=mix(ground,mix(body,lit*.7,.4),arrow*(.35+.65*near)); a=(.42+.26*near+.16*arrow)*smoothstep(-.02,.05,d);
       float rimm=smoothstep(.13,.09,d)*smoothstep(-.01,.02,d), ink=smoothstep(-.16,-.09,d)*smoothstep(.02,-.02,d); c=mix(c,lit*(.6+.4*near),rimm); a=max(a,rimm); c=mix(c,deep*.5,ink); a=max(a,ink*.85); float ends=smoothstep(0.,.35,x)*smoothstep(0.,.35,len-x); a*=ends*smoothstep(0.,.10,t)*smoothstep(.4,-.3,gone)*soft;`,

@@ -17,7 +17,7 @@ export function dressUnfin(o, def, sword) {
   m.customProgramCacheKey = () => sword ? 'unfinsword' : 'unfinished';
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, { ufMap: sword ? blade : body });
     sh.fragmentShader = 'uniform sampler2D ufMap;\n' + HEAD + sh.fragmentShader.replace('#include <opaque_fragment>', `
-    { vec3 ug=texture2D(ufMap,vMapUv).rgb; float fl=n(vec2(vViewPosition.x*3.1,vViewPosition.y*3.1+ufTime*2.6)), hotness=${sword ? 'ufBlade' : 'ufHeat'}, cold=${sword ? 'ufColdB' : 'ufCold'}, live=1.-cold, src=${sword ? '.35+.75*ufBlade' : 'ufChest'};
+    { vec3 ug=texture2D(ufMap,vMapUv).rgb; ${sword ? 'outgoingLight*=mix(vec3(.60,.54,.72),vec3(1.),ug.r);' : ''} float fl=n(vec2(vViewPosition.x*3.1,vViewPosition.y*3.1+ufTime*2.6)), hotness=${sword ? 'ufBlade' : 'ufHeat'}, cold=${sword ? 'ufColdB' : 'ufCold'}, live=1.-cold, src=${sword ? '.35+.75*ufBlade' : 'ufChest'};
       // rough iron: gray, then it takes on the heat from its edges inward
       float iron=ug.b*ufRaw, bite=smoothstep(.95-.75*iron,1.25-.75*iron,fl*.55+.45*n(vMapUv*46.)+ug.g*.5); outgoingLight=mix(outgoingLight,ufFire(.18+.5*bite*iron)*(.55+.5*bite),ug.b*smoothstep(0.,.35,iron)*(.30+.62*bite));
       // the edges of the plates glow, wider and hotter with every phase
