@@ -4,13 +4,15 @@
 import fs from 'fs';
 import { createRun, faults } from '../../js/scenes/run.js';
 import { framing } from '../../js/scenes/camera.js';
+// the moves by name, read from the file (it needs three.js, this check doesn't)
+const moves = new Set([...fs.readFileSync(new URL('../../js/scenes/gestures.js', import.meta.url), 'utf8').split('export const MOVES={')[1].split('\n};')[0].matchAll(/^  (\w+):\{/gm)].map(m => m[1]));
 const dir = new URL('../../js/data/scenes/', import.meta.url); let bad = 0, n = 0; const no = t => { bad++; console.log('  ' + t); };
 function play(scene, first, skip) {
   let over = false, lines = 0, time = 0; const run = createRun(scene, { begin(b, k) { if (k === 'say') { lines++; if (b.choices) return null; } let t = 0; const j = { done: () => (t += 1) > 3, cut() { t = 9; } }; return ['world', 'sfx'].includes(k) ? null : j; }, pick() {} }, () => { over = true; });
   run.start(); while (!over && time++ < 5000) { if (run.asking) run.answer(first); else if (skip) run.skip(); else run.update(.1); } return { over, lines };
 }
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) for (const s of (await import(new URL(f, dir))).SCENES || []) {
-  n++; for (const x of faults(s)) no(x);
+  n++; for (const x of faults(s, null, moves)) no(x);
   const most = Math.max(1, ...s.beats.map(b => b.choices?.length || 0));
   for (let a = 0; a < most; a++) for (const skip of [false, true]) { if (s.beats.some(b => b.choices && !b.choices[a])) continue; if (!play(s, a, skip).over) no(`${s.id}: never ends with answer ${a + 1}${skip ? ', skipped' : ''}`); }
 }

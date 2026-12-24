@@ -153,7 +153,7 @@ export function createStory(env,land,H,views,told,rooms=null){
     get quests(){return quests;},set guests(g){const a=guests;guests=!a||!g?g:{greet:(p,x)=>a.greet?.(p,x)||g.greet?.(p,x)||null,away:p=>!!(a.away?.(p)||g.away?.(p)),seat:()=>a.seat?.()||g.seat?.()||0,hear(e){a.hear?.(e);g.hear?.(e);},pose:()=>a.pose?.()||g.pose?.()||null};/* the Tower and the Big Ring, side by side */},set pets(g){pets=g;},folk,ways,duels,get film(){return film;},people:folk.list,walkTo,inRoom,
     playScene,get scene(){return act;},
     reset(){if(!G.hero)return;act?.stop();duels.stop();steps=null;away=false;line=telling='';if(G.hero!==hero)meet(G.hero);else quests.refresh();arrive();},
-    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(dt);follow(dt);bump();crowd(dt);},
+    update(dt){due+=dt;hero&&(hero.gold=st.gold,hero.lvl=st.lvl);if(!duels.boss&&hero?.quests?.['redmoon.sayWhen']?.step==='loop'&&!hero.quests['redmoon.sayWhen'].out&&Math.hypot(player.position.x-HITCH_COURT.at[0],player.position.z-HITCH_COURT.at[1])<30)duels.lay();duels.update(act?dt*act.fight:dt);follow(dt);bump();crowd(dt);},
     // the camera while people talk (land.js puts it back after the picture)
     lens(cam){if(film||act?.playing||!quests||G.hero!==hero)return;quests.camera(cam);const f=quests.focus;if(f&&!views.far)seen.value.set(f.x,f.y-1.2,f.z);},
     // after the camera has its place, every drawn frame
@@ -167,6 +167,7 @@ export function createStory(env,land,H,views,told,rooms=null){
       if(act?.playing)quests.talk.update(dt);else quests.update(film?0:due);const step=Math.min(.1,due||(G.paused?0:dt));due=0;
       folk.update(film?dt:step,player.position.x,player.position.z);
       const seat=guests?.seat?.()||0;posed(player,duels.kneeling?'kneel':guests?.pose?.()||(seat?'sit':quests.talking&&/^down\.(count|six|legs|ceiling|nine)$/.test(quests.talk.state?.scene||'')?'floor':null),dt,seat);
+      act?.after(Math.min(.1,dt));   // SCENES: heads and hands, after the clips
     },
     clickAt(p,e){return !!quests&&!film&&(!!act?.playing||quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!e&&goTo(p));},
     fall:()=>duels.fall(),

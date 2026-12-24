@@ -1,12 +1,15 @@
 // A STORY SCENE, BEAT BY BEAT. Pure rules: no picture, no sound, so it can be checked without a browser (tools/scenes/check.mjs).
 //
-// A scene (js/data/scenes/) = { id, beats: [...] }. One beat, one thing. What a beat may hold:
+// A scene (js/data/scenes/) = { id, beats: [...] }. fight: how fast a fight behind it goes on (0 = stands still, the usual). One beat, one thing. What a beat may hold:
 //   {say:'linnet', text}             somebody speaks. The next beat waits until the line is over. {off:true} = not in the picture
 //   {say:..., text, choices:[{text, go, pick:[id, answer]}]}   his answer: the conversation window opens for this line only
 //   {shot:{on:'linnet', with:'hero', size:'close'}, seconds, cut}   the camera (js/scenes/camera.js)
 //   {who:'linnet', walk:[x,z]}       walks there; {speed}. A place, or a person's id: up to them
 //   {who:'linnet', face:'hero'}      turns to a person, a place [x,z], or a direction in radians
 //   {who:'linnet', pose:'kneel'}     sit, floor, kneel, lie; null = gets up
+//   {who:'linnet', do:'nod'}         a small move: nod, shake, down, up, away, flinch, reach, point, offer, shrug, wave, tired
+//                                    {at:'hero'} = where the hand goes, {stay:true} = keeps it, {who, drop:true} = lets it go
+//   {who:'linnet', look:'hero'}      only the head follows somebody or a place; null = straight ahead
 //   {who:'linnet', put:[x,z]}        stands there at once (behind a cut or in the black)
 //   {who:'linnet', show:false}       leaves the picture, or comes into it
 //   {wait:1.2}                       silence. The most useful beat there is
@@ -18,13 +21,15 @@ const WAITS = new Set(['say', 'wait', 'fade']);
 export const kindOf = b => ['say', 'shot', 'wait', 'fade', 'sfx', 'world', 'mark', 'go'].find(k => k in b) || (b.who ? 'act' : null);
 
 // What is wrong with a scene, in plain words. [] = fine.
-export function faults(scene, people = null) {
+export function faults(scene, people = null, moves = null) {
   const bad = [], marks = new Set(scene.beats.filter(b => 'mark' in b).map(b => b.mark)), known = id => id === 'hero' || !people || people.has(id);
   const say = (i, t) => bad.push(`${scene.id} beat ${i}: ${t}`);
   scene.beats.forEach((b, i) => {
     const k = kindOf(b); if (!k) return say(i, 'does nothing');
     if (k === 'say') { if (!b.text) say(i, 'has no words'); if (!known(b.say)) say(i, `nobody is called ${b.say}`); for (const c of b.choices || []) if (c.go && !marks.has(c.go)) say(i, `the answer "${c.text}" leads to ${c.go}, which is not there`); }
     if (k === 'act' && !known(b.who)) say(i, `nobody is called ${b.who}`);
+    if (k === 'act' && b.do && moves && !moves.has(b.do)) say(i, `there is no move called ${b.do}`);
+    if (k === 'act' && ['reach', 'point'].includes(b.do) && !b.at) say(i, `${b.do}: at what?`);
     if (k === 'go' && !marks.has(b.go) && b.go !== 'end') say(i, `jumps to ${b.go}, which is not there`);
     if (k === 'shot') for (const id of [b.shot.on, b.shot.with]) if (typeof id === 'string' && !known(id)) say(i, `the camera looks for ${id}`);
   });
