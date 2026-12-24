@@ -59,3 +59,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - The map: the side panel is mostly empty, the land is a blocky shape.
 - The potion shows "2" twice (its key and how many are left). The "I" next to the Bag button reads as a stray mark.
 - The loading screen shows the castle for every place. A picture per place would be nicer.
+
+## The Unfinished (blind judge, second try, Dec 24: 7.1)
+- Many thin orange edges turn to noise from above: a few broad, bright furnace areas (chest, visor, sword) would read better.
+- The third blow (u05): a yellow scribble, the cape stands straight up. The thrown plate looks like a bowl of fire. In The Last Blow the fire washes over the blue safe places.
+- Entrance: the half-forged name is excellent (u25), but at first it is gray and see-through over the flames (u24). Death: flames swallow the head, the last pose is a dark tangle. Stars on the stunned boss look like a cartoon.
