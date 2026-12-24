@@ -42,7 +42,7 @@ export function tollWounds({ scene, groundY }) {
       vertexShader: `attribute vec3 out_; attribute vec4 q2; uniform float t,w,lit,reach; varying float u,v,s; void main(){ u=q2.y; v=sign(q2.x); s=q2.w; float on=smoothstep(q2.z,q2.z+.3,w), wave=.72+.28*sin(t*(1.1+s)+s*40.);
         vec4 a=modelViewMatrix*vec4(position,1.), b=modelViewMatrix*vec4(position+out_*reach*(.55+.45*w)*wave*on*(1.+.35*lit),1.); vec2 d=b.xy-a.xy; float l=length(d); vec2 n=l>1e-4?vec2(-d.y,d.x)/l:vec2(1.,0.); float size=length(modelViewMatrix[0].xyz);
         vec4 p=mix(a,b,u); p.xy+=n*q2.x*size*(1.+1.9*u)*on; gl_Position=projectionMatrix*p; }`,
-      fragmentShader: `uniform float t,w,lit; uniform vec3 light,core; varying float u,v,s; void main(){ float e=1.-abs(v); float a=smoothstep(0.,.75,e)*pow(1.-u,1.2)*smoothstep(0.,.30,u)*1.5*(.46+.18*sin(t*(2.+3.*s)+s*50.))*(1.+.4*lit); vec3 c=mix(light,core,clamp((1.-u)*e*1.1,0.,1.)*.75); gl_FragColor=vec4(c,clamp(a,0.,.9)*min(1.,w*1.6));
+      fragmentShader: `uniform float t,w,lit; uniform vec3 light,core; varying float u,v,s; void main(){ float e=1.-abs(v); float a=smoothstep(0.,.75,e)*pow(1.-u,1.2)*smoothstep(0.,.30,u)*1.5*(.34+.14*sin(t*(2.+3.*s)+s*50.))*(1.+.4*lit); vec3 c=mix(light,core,clamp((1.-u)*e*1.1,0.,1.)*.75); gl_FragColor=vec4(c,clamp(a,0.,.9)*min(1.,w*1.6));
       #include <colorspace_fragment>
       }` }));
     m.frustumCulled = false; m.renderOrder = 6; m.visible = false; scene.add(m); return m;
