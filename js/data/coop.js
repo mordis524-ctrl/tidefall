@@ -1,7 +1,7 @@
 // CO-OP TEST: every number, color and line of text for two players (rules in js/coop/ and js/game/coop*.js).
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
-  build: 21,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo
+  build: 22,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo; 22 = who enemies go for
   zone: 'drownedKeep', town: 'applebellGreen',   // town = where two friends meet first (coopTown)
   cls: 'warrior', level: 1, potions: 3,
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart
@@ -23,7 +23,15 @@ export const COOP = {
   health: { normal: 1.4, elite: 1.2, boss: 1.8 },   // elite = elites and rares, on top of their own multipliers
 
   // ---------- who an enemy goes for: the closest hero, but it only changes its mind for one clearly closer ----------
-  aggro: { every: .5, closer: .7 },
+  // With the switch `coopAggro` (owner's go, Dec 24): packs split up, elites hold a grudge, bosses take turns (rules: js/coop/aggro.js).
+  aggro: { every: .5, closer: .7,
+    pack: { from: 3, share: 2 / 3, near: 12 },          // from this many enemies on, at most this share of them goes for one hero while both are within `near` meters
+    grudge: { more: 1.3, fades: 6, from: .01, hold: 2.5, reach: 10 },   // an elite goes for whoever hurt it `more` times as much lately (seconds until most is forgotten); `from` = share of its health before it cares; `hold` = seconds it stays with one hero; not further away than `reach`
+    boss: { strings: 2, patience: 4,                    // at most this many strings of attacks on one hero, then the other one; `patience` = seconds without a move before he takes the one he can reach
+      near: 5,                                          // both of you this near: closer or not makes no difference
+      shared: { captain: ['W', 'E', 'R'] } } },         // moves that are for both heroes don't count as a turn
+  // the mark on the ground under the hero a boss goes for: red, because gold is you and green is your friend
+  turnMark: { color: '#ff4d3d', r: 1.1, wide: .17, tooth: .36, opacity: .92, slide: .35, spin: .35 },
 
   // ---------- going down ----------
   raise: { seconds: 3, reach: 1.9, stopAt: 1.35, click: 1.7, health: .5, safeSeconds: 2 },

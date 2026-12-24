@@ -14,12 +14,12 @@ export function createStrings(K, rand) {
     // a plain hit follows only while the hero is still close: a miss by him is your turn
     next(near) { const m = queue[0]; if (!m || (m === 'melee' && !near)) { queue = []; return null; } queue.shift(); ran++; return m; },
     over(e, ph, open) {
-      e.gcd = K.pause[ph]; if (!on) return;
+      e.gcd = K.pause[ph]; e.more = false; if (!on) return;   // e.more: this string goes on (CO-OP: he only turns to the other hero between two strings, js/coop/aggro.js)
       if (open) { queue = []; return; }
-      if (queue.length) { e.gcd = FAIR.gap; return; }
+      if (queue.length) { e.gcd = FAIR.gap; e.more = true; return; }
       if (ran > 1) this.rest(e, ph);
     },
-    rest(e, ph) { ran = 0; e.gcd = e.rest = K.rest[ph]; },
+    rest(e, ph) { ran = 0; e.more = false; e.gcd = e.rest = K.rest[ph]; },
     clear() { queue = []; ran = 0; },
   };
 }

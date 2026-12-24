@@ -2,6 +2,8 @@
 // second; the guest's browser moves its copies along those pictures and sends back every hit it lands.
 import { coop } from '../coop/state.js';
 import { mix, mixAngle } from '../coop/playback.js';
+import { createAggro } from '../coop/aggro.js';
+import { NEW } from '../data/newLooks.js';
 import { COOP } from '../data/coop.js';
 import { WEIGHTS } from '../data/hitFeel.js';
 import { status } from '../status/store.js';   // STATUS
@@ -37,10 +39,13 @@ export function foePicture() {
 }
 export const ackHits = () => hits, freshHits = () => { hits = 0; };   // freshHits: a friend who (re)joined counts from one again
 
+const aggro = NEW.coopAggro ? createAggro(COOP.aggro) : null;
+coop.blame = (e, d, friend) => aggro?.blame(e, d, friend);   // host: whose hit it was
 // Who an enemy goes for: null = this browser's own hero, else the friend ({ friend, x, z, jump }).
 coop.prey = (e, dt = 0) => {
   const f = coop.friend; if (!coop.host || !f) { if (e) e.prey = false; return null; }
   if (f.dead || st.dead) e.prey = !f.dead;
+  else if (aggro) aggro.think(e, [player.position, f.at], enemies, dt);
   else if (!e.act && (e.preyT = (e.preyT || 0) - dt) <= 0) {
     const x = e.g.position.x, z = e.g.position.z, mine = dist(x, z, player.position.x, player.position.z), theirs = dist(x, z, f.at.x, f.at.z);
     if (e.prey === undefined) e.prey = theirs < mine; else if (e.prey ? mine < theirs * COOP.aggro.closer : theirs < mine * COOP.aggro.closer) e.prey = !e.prey;
@@ -64,7 +69,7 @@ coop.fell = e => {
 export const HOST_HEARS = {
   hit(n, d, kx, kz, stun, seq, w) {
     hits = Math.max(hits, seq); const e = known.get(n); if (!e || e.dead || e.entering || e.dying || !(d >= 0)) return;
-    e.hp -= d; e.kb.x += kx; e.kb.z += kz; if (stun) e.stun = Math.max(e.stun, e.def.boss ? Math.min(stun, .35) : stun);
+    e.hp -= d; coop.blame(e, d, true); e.kb.x += kx; e.kb.z += kz; if (stun) e.stun = Math.max(e.stun, e.def.boss ? Math.min(stun, .35) : stun);
     if (e.elite) elites.afterHit(e);
     const f = coop.friend?.at, how = weightAt(w); if (f) reactTo(e, how, e.g.position.x - f.x, e.g.position.z - f.z);   // HITFEEL
     if (e.hp <= 0) killEnemy(e); else interrupt(e, how);
@@ -134,7 +139,7 @@ export function moveFoes(play, dt) {
     e.lost = 0;
     const p = a || b, q = b || a, k = S.k;
     g.position.x = mix(p[1], q[1], k); g.position.z = mix(p[2], q[2], k); g.rotation.y = mixAngle(p[3], q[3], Math.min(1, k));
-    const F = now[5]; e.mv = !!(F & 1);
+    const F = now[5]; e.mv = !!(F & 1); e.forMe = !!(F & 4);
     if (now !== e.pic) {
       e.pic = now; e.stun = now[6]; e.flip = now[7]; if (e.def.boss) e.melee = now[8]; e.atk = now[8];
       if (now[9] > (e.swing || 0) + .05) e.swing = now[9];

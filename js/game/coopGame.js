@@ -5,6 +5,7 @@
 import { coop } from '../coop/state.js';
 import { createPlayback, mix, mixAngle } from '../coop/playback.js';
 import { createFriendView, createDownLook, LYING } from '../coop/friendView.js';
+import { createTurnMark } from '../coop/turnMark.js';
 import { createPanel } from '../coop/panel.js';
 import { createGate } from '../coop/gate.js';   // TOGETHER IN TOWN
 import { endTrip, startTrip } from '../coop/trip.js';
@@ -42,6 +43,7 @@ const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x
 // A place without dungeon rooms (a town, the start island): nothing to start, clear or win there, the two just stand side by side.
 const rooms = dungeon || { info: () => ({ cur: 0, state: ['cleared'] }), start() { stand(...coop.place(...ZONE.playerStart, 0)); }, follow() {}, won() {} };
 const play = coop.on ? createPlayback() : null, view = coop.on ? createFriendView({ scene, glowTex, groundY, colors }) : null;
+const turn = coop.on && NEW.coopAggro ? createTurnMark({ scene, groundY }) : null;   // whose turn it is with the boss
 const friendPet = coop.on && coop.demo ? createPetFollow({ scene, getPlayer: () => view.root, groundY }) : null;   // DEMO: the friend's pet walks beside them
 const mine = coop.on ? createDownLook({ scene, glowTex, groundY, colors }) : null, panel = coop.on ? createPanel({ sfx }) : null;
 // the friend's Awakenings, Tidestones and stoneword, drawn from what their browser says (looks only)
@@ -339,7 +341,9 @@ coop.update = dt => {
     const w = gearOf(st.eq.weapon), g = JSON.stringify(w); if (g !== gear) { gear = g; coop.tell('gear', w); }
     if ((keepT -= dt) <= 0) { keepT = 8; keepHero(); }
   }
-  showFriend(dt); panel.friend(coop.friend, ping);
+  showFriend(dt);
+  if (turn) { const b = G.boss, on = !!(b && f && coop.live && !b.dead && !b.dying && !b.entering && !b.staged && !b.gone && b.spawn >= 1 && !f.dead && !st.dead), me = coop.host ? !b?.prey : !!b?.forMe, p = me || !f ? player.position : view.root.position; turn.update(dt, on, me, p.x, p.z); }
+  panel.friend(coop.friend, ping);
   // send
   if (coop.host && coop.live && coop.friend) { dragFoes(dt); announceAll(); }
   share.update();
