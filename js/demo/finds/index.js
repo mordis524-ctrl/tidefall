@@ -17,8 +17,11 @@ import {findCard} from './card.js';
 import {make as door} from './door.js';
 import {make as cat} from './cat.js';
 import {make as egg} from './egg.js';
+import {make as race} from './race.js';
+import {make as wedding} from './wedding.js';
+import {make as rod} from './rod.js';
 
-const MAKERS={door,cat,egg};
+const MAKERS={door,cat,egg,race,wedding,rod};
 const NEAR=45,card=findCard();
 // The one moment for everything that is found in the demo. site = {name, line, got?, letter?}
 export function showFound(site){card.show(site);}
@@ -64,8 +67,9 @@ export function createFinds(kit){
       const found=has(site);
       if(found&&!l.known){l.known=true;part.settle?.();}
       if(!found&&l.known){l.known=false;}
-      if(part.update(t,dt,{found,d,x:dx,z:dz})&&!found){
-        l.known=true;const got=give(site);kit.found(site);showFound({...site,got});demoSfx('found');
+      const won=part.update(t,dt,{found,d,x:dx,z:dz});   // true, or {line} when it went differently
+      if(won&&!found){
+        l.known=true;const got=give(site);kit.found(site);showFound({...site,...(won===true?{}:won),got});demoSfx('found');
       }
     }
     bits.update(dt);talk.update(dt);card.update(dt);

@@ -15,5 +15,19 @@ export const FINDS=[
     dye:'moonsilver',clear:[...open(6,94,2,2),...open(15,92,1,2)]},
   {id:'egg',at:[-37,63],name:'An egg with a plan',
     line:'It has been waiting for somebody who can sit still. It has decided that you are home.',
-    egg:'pip',got:'A pet egg. It hatches in Pets',gotElse:'A Tidestone. It kept one for you',clear:open(-37,61,1,3)}
+    egg:'pip',got:'A pet egg. It hatches in Pets',gotElse:'A Tidestone. It kept one for you',clear:open(-37,61,1,3)},
+  {id:'race',at:[95,75],near:78,name:'The great race',
+    way:[[54,87.6],[57.5,92.5],[63.5,92],[67,96.5],[73.5,97],[78,91.5],[84,91.5],[88.5,86],[92,80.5],[93.4,76.6]],
+    days:[['DAY 9',61,89.9],['DAY 88',70.4,94.8],['DAY 214',81,88.8],['DAY 303',91.6,84.6]],
+    line:'He set off on a Tuesday, before there was a road here. Nobody else turned up.',
+    gift:{gold:[24,34],coins:6,stones:1},got:'The cup, with a Tidestone in it',
+    clear:[[54,88],[54,92],[58,92],[62,92],[62,88],[66,95],[70,95],[70,99],[74,97],[78,93],[82,91],[82,87],[86,89],[88,86],[92,84],[92,80],...open(94,74,1,2)]},
+  {id:'wedding',at:[-32,4.7],name:'A small wedding',
+    line:'You stood still, so you were a guest. From now on you are invited to every birthday.',
+    again:'They had to begin again, and the cake is flatter than planned. You are invited all the same.',
+    gift:{gold:[10,16],coins:4,potions:2},got:'Two potions, from the good punch',clear:[...open(-32,-1,1,2),[-30,9],[-28,-3],[-36,-5],[-32,-5]]},
+  {id:'rod',at:[34,-1.4],name:'The other fisherman',
+    line:'He had you on his line, too. He was hoping for something with fins.',
+    says:['Shh. You’ll scare the people.','They bite best at this hour. People, I mean.','I threw you back. You’re welcome.'],
+    dye:'auroraTide',clear:[...open(33,0,2,2)]}
 ];

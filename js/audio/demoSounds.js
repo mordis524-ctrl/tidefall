@@ -17,5 +17,17 @@ const table=({tone,noise,boom,crack,vary})=>({
   eep(){tone({f:2100,f2:2900,dur:.10,a:.006,peak:.13});},
   tip(){tone({type:'triangle',f:vary(820,.12),f2:600,dur:.05,peak:.08});noise({dur:.02,peak:.05,f:2600,q:3});},
   bonk(){tone({type:'triangle',f:520,f2:240,dur:.13,peak:.25});noise({dur:.03,peak:.14,f:1700,q:2});},
+  gasp(){for(let i=0;i<7;i++){const f=vary(900,.35);tone({type:'triangle',f,f2:f*1.5,dur:.18,a:.05,peak:.035,delay:i*.03});}noise({dur:.25,a:.1,peak:.08,f:1800,f2:3200});},
+  hurray(){for(let j=0;j<4;j++)for(let i=0;i<6;i++){const f=vary(980,.4);tone({type:'triangle',f,f2:f*1.3,dur:.22,a:.05,peak:.022,delay:j*.28+i*.03});}noise({long:true,dur:1.4,a:.2,peak:.08,f:2300,f2:3400,q:.7});[0,4,7,12].forEach((n,i)=>tone({type:'sawtooth',f:hz(n),dur:i===3?.7:.12,a:.01,peak:.05,delay:.1+i*.12}));},
+  hop(){tone({f:380,f2:900,dur:.14,a:.01,peak:.16});},
+  scatter(){for(let i=0;i<16;i++)noise({dur:.03,peak:.09,f:vary(2600,.4),q:4,delay:i*.028});},
+  kiss(){tone({f:900,f2:1700,dur:.07,a:.02,peak:.16});noise({dur:.05,peak:.10,f:2600,q:3,delay:.05});[1047,1319,1568].forEach((f,i)=>tone({type:'triangle',f,dur:.7,peak:.05,delay:.15+i*.07}));},
+  cheers(){for(let i=0;i<12;i++){const f=vary(1300,.4);tone({type:'triangle',f,f2:f*1.4,dur:.2,a:.05,peak:.02,delay:.2+i*.07});}},
+  // the crabs' wedding march: n = which eighth, fast = the party, wrong = how often they had to begin again (one player never found back)
+  tune([n,fast,wrong]){const M=[[0,4,7,4,5,9,7,null],[5,9,12,9,7,4,0,null],[2,5,9,5,7,11,14,null],[12,11,9,7,5,2,0,null]],m=M[Math.floor(n/8)%4][n%8];if(n%2===0)tone({type:'triangle',f:hz([0,5,7,0][Math.floor(n/8)%4]-(n%4?5:12)),dur:.16,a:.006,peak:.07});if(m==null)return;tone({type:'triangle',f:hz(m+(wrong&&n%8===4?1:0)),dur:fast?.18:.26,a:.01,peak:.085});tone({type:'square',f:hz(m+12),dur:.1,a:.01,peak:.010});if(fast&&n%2)noise({dur:.03,peak:.05,f:5200,q:2});},
+  rodBell(){for(const d of [0,.11,.2,.3])tone({type:'triangle',f:vary(2300,.02),dur:.16,peak:.055,delay:d});},
+  reel(){for(let i=0;i<3;i++)noise({dur:.018,peak:.12,f:vary(2400,.1),q:6,delay:i*.035});},
+  bigSplash(){noise({long:true,dur:1.1,a:.02,peak:.42,type:'lowpass',f:2600,f2:300});noise({long:true,dur:.8,a:.06,peak:.18,f:1600,f2:3600,q:.7});boom(90,46,.5,.5);for(let i=0;i<9;i++){const f=vary(700,.4);tone({f,f2:f*1.9,dur:.07,peak:.05,delay:.25+i*.06});}},
+  flop(){boom(120,58,.25,.5);noise({dur:.14,peak:.3,f:900,f2:400,q:1});noise({dur:.1,peak:.16,f:1500,q:1.5,delay:.13});},
 });
-export const demoSfx=soundTable(table,{tip:.05,purr:.8});
+export const demoSfx=soundTable(table,{tip:.05,purr:.8,reel:.1,scatter:.5,tune:.1});
