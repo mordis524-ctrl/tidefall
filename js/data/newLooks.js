@@ -67,6 +67,7 @@ export const NEW = {
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
   heroMark: false,      // finding your hero in a big crowd: his line, his ring, quieter enemies, bars and numbers around him (js/game/heroMark.js, numbers in js/data/heroMark.js)
   statusRow: true,      // buffs and status effects: the row of pearls over the health bar and what each one does (js/hud/statusRow.js). Blind 8.3 and 8.6
+  abilityTips: false,   // ABILITY TIP: point at an ability button (or hold a finger on it) and a bubble says what it does, with your own numbers (js/hud/abilityTip.js, words in js/data/abilityTips.js). OFF until the owner says yes; try it with &new=abilityTips
   statusLooks: true,    // the same on the body: flames, bubbles, frost, stars, ice, glass (js/data/statuses.js). On by the owner's word (Dec 23, 2:08 pm)
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
