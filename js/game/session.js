@@ -50,7 +50,7 @@ export function clearRun(){clearStatuses();clearStatusLooks();/* STATUS: before 
   player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);// TRAVEL: face north towards the expedition gate on arrival.
   G.vale?.reset(); // OPENWORLD: new expedition
   player.rotation.set(0,IS_TOWN?Math.PI:0,0);G.moving=false;$('dead').style.display='none';}
-export function restartRun(){engine.clear();G.run={id:G.hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:G.quickHero,died:false};G.runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(START_ROOM);/* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();G.running=true;G.paused=false;saveNow();}
+export function restartRun(){engine.clear();G.run={id:G.hero.id+'-'+Date.now(),gold:0,items:[],kills:0,test:G.quickHero,died:false};G.runFoe=null;/* SCALING */clearRun();if(dungeon)dungeon.start(G.demo?.room()??START_ROOM);/* DEMO: you stand up at the door of the room you fell in *//* RUNS: back to the first room (or ?room=) */st.hp=st.maxHp;updPots();G.running=true;G.paused=false;saveNow();}
 $('again').addEventListener('click',restartRun);
 $('winAgain').addEventListener('click',restartRun);
 
