@@ -48,14 +48,14 @@ export function createLighthouseCrab(env) {
     drop(x, z, r, t, lvl, damage) { const m = K.melee.third; sfx('clawLift'); looks.warnCircle(m.look.warn, x, z, r, t, lvl); drops.push({ x, z, r, t, damage, land: m.look.land, splash: m.look.splash }); },
     expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
     // the grab: a circle, the claw, and what is in it. caught = the host saw somebody there
-    reach(x, z, lvl) { const q = K.Q; sfx('clawOpen'); looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); },
+    reach(x, z, lvl) { const q = K.Q; sfx('clawOpen'); sfx('crabHeave'); after(q.windup - .5, () => env.shake(.10)); looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); },
     snap(x, z, caught) {
       const q = K.Q, pp = P(), on = dist(pp.x, pp.z, x, z) < q.radiusM && !env.st.jump && !env.st.dead; play(q.look.land, x, z, { overrides: { radius: q.radiusM } }); play(q.look.splash, x, z, { overrides: { radius: 1.5, height: 1.5 } }); sfx('clawSnap'); env.shake(.3);
       if (on) { env.hurt(dmg(q.damage)); if (caught && !env.st.dead && !env.st.dodge) { held = { t: 0, thrown: false }; } }
       if (caught) { cue(boss, 'squeeze', 1.05); sfx('clawSqueeze'); } else SHOW.expose(q.stuckSeconds);
     },
     // the lamp. side = where it starts, seen from the hero
-    lamp(x, z, ang, n, lvl) { const w = K.W; sfx('lampDraw'); skin.charge(w.windup); beam = { kind: 'hunt', x, z, ang, vel: 0, goal: ang, n, lvl, t: 0, warn: w.windup, for: w.seconds[lvl - 1] }; looks.mood.play(w.look.mood, [.012, .014, .06], .40, .6, w.windup + beam.for - .5, .8); },
+    lamp(x, z, ang, n, lvl) { const w = K.W; sfx('lampDraw'); sfx('crabHeave'); skin.charge(w.windup); beam = { kind: 'hunt', x, z, ang, vel: 0, goal: ang, n, lvl, t: 0, warn: w.windup, for: w.seconds[lvl - 1] }; looks.mood.play(w.look.mood, [.012, .014, .06], .40, .6, w.windup + beam.for - .5, .8); },
     steer(ang, vel, goal) { if (beam?.kind === 'hunt') { if (mirrored) { beam.ang += wrap(ang - beam.ang) * .5; beam.vel = vel; } beam.goal = goal; } },
     lampOff() { beam = null; light.off(); sfx('beamOff'); },
     // the shell is full: back it goes
@@ -69,7 +69,7 @@ export function createLighthouseCrab(env) {
     },
     // the roll. A lane per roll, the same numbers for both
     tuck(x, z, ang, len, warn, again) {
-      const q = K.E; sfx(again ? 'rollAgain' : 'crabTuck'); barrel = { x, z, ang, len, t: 0, warn, hit: false, puff: 0 }; const on = looks.draped(x, z, len / 2, ang, len / 2);
+      const q = K.E; sfx(again ? 'rollAgain' : 'crabTuck'); if (!again) { sfx('crabHeave'); after(warn - .20, () => { sfx('crabThud'); env.shake(.3); env.burst?.(x, env.groundY(x, z) + .3, z, 20); }); } barrel = { x, z, ang, len, t: 0, warn, hit: false, puff: 0 }; const on = looks.draped(x, z, len / 2, ang, len / 2);
       play(q.look.warn, r2(x - Math.sin(ang) * 1.2), r2(z - Math.cos(ang) * 1.2), { facing: ang, ground: on.ground, overrides: { length: len + 2.6, width: q.halfM * 2, duration: warn, ...(on.drape && { drape: on.drape }) } });
     },
     rolls() { const q = K.E, b = barrel; if (!b) return; sfx('crabRoll'); env.shake(.25); play('crabTrack', b.x, b.z, { facing: b.ang, overrides: { length: b.len, width: q.halfM * 1.9, speed: q.speed } }); },

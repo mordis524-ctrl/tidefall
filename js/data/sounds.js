@@ -90,6 +90,8 @@ export const SOUNDS_DATA = {
   blinded: wish('crab_blinded', 1.1, 1, 'A giant crab blinded by its own light: a startled clicking screech, stumbling legs.', { echo: .45, big: true, code: 2 }),
   lightsOut: wish('lights_out', 2.6, 1.1, 'All light going out on a night beach: a power hum falling into the deep, then silence and a low boom.', { echo: .45, big: true, code: 1.3 }),
   sandRun: wish('sand_run', 2, 0.6, 'Lots of dry sand running off old stone.', { echo: .3, code: 3 }),
+  towerTurn: wish('tower_turn', 0.9, 0.9, 'A whole stone lighthouse turning a little on its own, one slow grinding jolt.', { echo: .45, big: true, code: 2 }),
+  crabHeave: wish('crab_heave', 1.6, 1, 'Something huge gathering its strength: a growl and creaking shell that climb for a second and a half and stop dead.', { echo: .45, big: true, code: 1.6 }),
   crabRise: wish('crab_rise', 1.8, 1.1, 'A lighthouse breaking out of the sand and standing up on giant legs, stone grinding, sand pouring.', { echo: .45, big: true, code: 1.5 }),
   crabRoar: wish('crab_roar', 1.2, 1.1, 'The war cry of a giant crab: a fast hard clatter of shell over a deep growl.', { echo: .45, big: true, code: 1.3 }),
   crabHurt: wish('crab_hurt', 1.1, 1, 'A giant crab badly hurt: a cracking blow, a pained clicking cry.', { echo: .45, big: true, code: 1.8 }),

@@ -7,10 +7,11 @@ export const CRAB_LEVEL = 30;   // he is never below this level
 // ---------- model (body: tools/blender-kit, never changed; clips: tools/blender-kit/boss_moves.py) ----------
 export const CRAB_MODEL = { url: 'assets/models/blender/lighthouse_crab.glb', height: 6, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'crab', edge: .5, inkBack: .10 };
 export const CRAB_UNIT = 6 / 4.15;   // metres for one unit of boss_moves.py
-// moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. The seconds come from boss_moves.py: change both
+// moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js. hold = the part of the clip in which he stands there with the blow
+// ready: when the kit warns longer than the clip was made for, only that part gets longer (the owner: the few huge attacks need a heavy wind-up). The seconds come from boss_moves.py: change both
 export const CRAB_BODY = { model: 'bossLighthouseCrab', rig: 'sculpt', ownMoves: true, sculpt: { roar: 1.6, stride: 2.2, melee: { reach: 3.6 }, moves: {
-  roar: ['rage', .72, { rate: 1 }], melee: ['strike1', .6], melee2: ['strike2', .5], melee3: ['slam', .733], Q: ['grab', 1.05], squeeze: ['squeeze', 1.05, { rate: 1 }], W: ['beam', 1.2, { rate: 1 }],
-  E: ['roll', 1.15, { rate: 1 }], again: ['reroll', .8, { rate: 1 }], getUp: ['unroll', 1.7, { rate: 1 }], R: ['spokes', .95, { rate: 1 }], blind: ['blind', 1.0, { rate: 1 }], rage: ['rage', 1.5, { rate: 1 }],
+  roar: ['rage', .72, { rate: 1 }], melee: ['strike1', .6], melee2: ['strike2', .5], melee3: ['slam', .733], Q: ['grab', 1.05, { rate: 1, hold: [.5, .9] }], squeeze: ['squeeze', 1.05, { rate: 1 }], W: ['beam', 1.2, { rate: 1, hold: [.55, 1.0] }],
+  E: ['roll', 1.15, { rate: 1, hold: [.60, .84] }], again: ['reroll', .8, { rate: 1, hold: [.2, .6] }], getUp: ['unroll', 1.7, { rate: 1 }], R: ['spokes', .95, { rate: 1 }], blind: ['blind', 1.0, { rate: 1 }], rage: ['rage', 1.5, { rate: 1 }],
   rise: ['rise', 4.3, { rate: 1 }], riseLate: ['rise', 0, { rate: 1, from: 3.2 }], fall: ['fall', 7, { rate: 1 }] } } };
 
 // ---------- his room ----------
@@ -35,11 +36,11 @@ export const CRAB_KIT = {
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['melee', 'melee3']], E: [[]], W: [['Q'], ['melee', 'melee3']] },
   ],
   // Q: the claw goes up, open, and snaps shut where you stood. Caught: he lifts you, squeezes and throws. Missed: it is stuck in the sand
-  Q: { name: 'Claw Grab', cooldown: 7.5, range: 9, windup: 1.12, clawM: 4.6, turn: .065, radiusM: 1.85, damage: 18, stuckSeconds: 1.45, hold: 1.05, squeeze: 34, throwM: 5, look: { warn: 'crabTelegraph', land: 'crabCrash', splash: 'crabPlume' } },
+  Q: { name: 'Claw Grab', cooldown: 7.5, range: 9, windup: 1.45, clawM: 4.6, turn: .065, radiusM: 1.85, damage: 18, stuckSeconds: 1.45, hold: 1.05, squeeze: 34, throwM: 5, look: { warn: 'crabTelegraph', land: 'crabCrash', splash: 'crabPlume' } },
   // W: the lamp looks for you. The beam starts beside you, turns after you and overshoots. Run on, roll through it, or let something take the light
-  W: { name: 'The Lamp', cooldown: 17, windup: 1.2, seconds: [3.6, 4.2, 4.8], beams: [1, 2, 2], turn: [.60, .70, .80], accel: 1.5, start: 1.15, lengthM: 18, near: .55, widen: .055, damage: 44, grace: .95, look: { hit: 'crabScorch', mood: 'arenaTint' } },
+  W: { name: 'The Lamp', cooldown: 17, windup: 1.5, seconds: [3.6, 4.2, 4.8], beams: [1, 2, 2], turn: [.60, .70, .80], accel: 1.5, start: 1.15, lengthM: 18, near: .55, widen: .055, damage: 44, grace: .95, look: { hit: 'crabScorch', mood: 'arenaTint' } },
   // E: everything goes into the shell, he tips over and rolls like a barrel. Later he comes back, once and twice. speed / metres belong to boss_moves.py (ROLL)
-  E: { name: 'Barrel Roll', cooldown: 14, windup: 1.15, again: .8, rolls: [1, 2, 3], speed: 12.5, beyond: 4.5, minM: 8, maxM: 15, halfM: 2.65, deepM: 1.35, damage: 50, knockback: 3.5, dizzySeconds: 2.1, look: { warn: 'crabLane', dust: 'crabDust', land: 'crabPlume' } },
+  E: { name: 'Barrel Roll', cooldown: 14, windup: 1.7, again: .95, rolls: [1, 2, 3], speed: 12.5, beyond: 4.5, minM: 8, maxM: 15, halfM: 2.65, deepM: 1.35, damage: 50, knockback: 3.5, dizzySeconds: 2.1, look: { warn: 'crabLane', dust: 'crabDust', land: 'crabPlume' } },
   // R: dark. Only the lamp is there: spokes of light turn, stop, and turn the other way. Walk with the gap
   R: { name: 'Lights Out', castAtPhase: [2, 3], cooldown: 40, dim: 1.25, rounds: [3, 3, 4], spokes: [4, 4, 5], warn: .95, turnFor: 1.75, gap: .75, speed: [.56, .56, .60], damage: 62, grace: 1.1, dark: .80, tiredSeconds: 3.2 },
   // the pearl shells: solid, they throw a shadow no light gets through, and light that stays on one gathers in it

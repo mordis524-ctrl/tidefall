@@ -29,17 +29,19 @@ export function enter(S) {
       [4.2, ...cam(10.2, 1.1, 8.2, .9, 1.75, -1.2)], [4.45, ...cam(10.7, 1.0, 8.6, 1.0, 1.45, -1.4)], [6, ...cam(11.2, 1.1, 8.9, 1.0, 1.45, -1.4)],   // far enough that he stands over his name
     ],
     events: [
-      [.34, () => S.sfx('lampFlick')], [.80, () => S.sfx('lampFlick')], [1.22, () => { S.sfx('lampOn'); }], [1.3, () => S.sfx('sandRun')], [1.6, () => { S.shake(.16); puff(20); }],
+      [.34, () => S.sfx('lampFlick')], [.80, () => S.sfx('lampFlick')], [1.22, () => { S.sfx('lampOn'); }], [1.34, () => { S.sfx('towerTurn'); S.shake(.10); puff(8); }], [1.50, () => S.sfx('sandRun')], [1.62, () => { S.sfx('towerTurn'); S.shake(.16); puff(20); }],
       [2.02, () => { S.sfx('crabRise'); S.shake(.34); puff(40, .5); }], [2.35, () => puff(30, 1.2)], [2.72, () => { S.sfx('crabThud'); S.shake(.3); puff(26); }], [3.3, () => { S.sfx('sandRun'); puff(24, 2.6); }], [3.62, () => { S.sfx('sandRun'); puff(18, 3); }],
       [4.24, () => { S.sfx('crabRoar'); S.shake(.4); skin.flash(1); }],
     ],
     update(t) {
+      // wait, is that lighthouse moving? It looks out to sea, and turns to you: a jolt, nothing, another jolt
+      const turn = -.95 * (1 - .40 * smooth((t - 1.34) / .11) - .60 * smooth((t - 1.62) / .20));
       const up = smooth((t - 1.98) / .72), open = smooth((t - 1.95) / 1.0); S.light(.60 + .40 * smooth((t - 3.6) / 1.4));
-      S.put(0, 0, -DEEP * (1 - up) + (t > 1.5 && t < 2.6 ? .025 * Math.sin(t * 47) : 0), yaw);
+      S.put(0, 0, -DEEP * (1 - up) + (t > 1.5 && t < 2.6 ? .025 * Math.sin(t * 47) : 0), yaw + turn);
       // out, a spark, out, a spark, and then it holds
       const blip = (a, l, k) => t > a && t < a + l ? k * (S.still() ? .7 : .65 + .35 * Math.sin(t * 60)) : 0; skin.force(t < 1.2 ? Math.max(blip(.34, .13, .55), blip(.52, .06, .3), blip(.80, .22, .75)) : t < 4.2 ? .25 + .65 * ease((t - 1.2) / .5) : 1.25 - .4 * smooth((t - 4.4) / 1));
       mound.position.set(S.at.x, S.y0 - .06 - .75 * open, S.at.z); const w = 2.5 + 1.5 * open; mound.scale.set(w, 1.05 * (1 - .55 * open), w); mound.material.opacity = 1 - smooth((t - 2.7) / 1.0); mound.visible = t < 3.75; mound.rotation.y = .02 * Math.sin(t * 50) * sat((t - 1.3) * 3) * (1 - open);
-      sand(t, 1.55, 3.95, 3.4 + 2.2 * up);
+      sand(t, 1.36, 3.95, 3.4 + 2.2 * up);
     },
     end() { skin.force(null); S.put(0, 0, 0, yaw); S.cue(null); },
   };
