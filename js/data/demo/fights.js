@@ -24,13 +24,13 @@ export const CAMP_XP=.8;            // each enemy of a camp pays this share (the
 export const HELP={from:[11,14],hold:.35};   // meters: where help comes running from, always out of the picture's far side
 
 // THE BOSUN'S PARTY at Saffron Mill. A wave comes when `next` or fewer still stand, or after `wait` seconds.
-export const BOSUN={at:[86,52],r:15,xp:.4,
+export const BOSUN={at:[86,52],r:15,xp:.4,soft:{hp:.6,dmg:.5},   // soft: guests of a long party. There are many, and they fall like it
   waves:[
     {foes:{sailor:6},next:2,wait:14,say:'You’re not on MY list either!'},
     {foes:{sailor:6,archer:2},next:3,wait:15,say:'Hold my cup! No, YOU hold my cup!'},
     {foes:{skeleton:8,crab:2},next:4,wait:16,say:'Who invited the skeletons? Never mind! GET ’EM!'},
     {foes:{sailor:12,archer:3},next:6,wait:18,say:'EVERYBODY! Off your chairs! Bring the chairs!'},
     {foes:{skeleton:10,sailor:8,crab:2},next:6,wait:22,say:'That’s it. NOBODY goes to supper!'}],
-  boss:{type:'sailor',name:'The Bosun',scale:1.62,hp:16,dmg:1.7,speed:.92,say:'Fine! I’ll do it MYSELF!',with:{sailor:5}}};
+  boss:{type:'sailor',name:'The Bosun',scale:1.62,hp:15,dmg:1.5,speed:.92,say:'Fine! I’ll do it MYSELF!',with:{sailor:5}}};
 // THE KEEP: the champions' room on somebody's first evening. Bots of all classes at level 4: a careful Warrior lost 3.7 of his own health there.
 export const DEMO_ELITES={elite:{hp:.72,dmg:.8},normal:{hp:.85,dmg:.75}};

@@ -4,6 +4,7 @@ import { encounters } from '../bellwake/events.js';
 import { court, avenue } from '../data/larkglass.js';
 import { finds } from '../data/valeFinds.js';
 import { giants, giantRules } from '../data/valeGiants.js';
+import { NEW } from '../data/newLooks.js';
 import { DOORS, lit } from '../data/bellwakeDoors.js';
 import { districts, ink, valeSites as sites } from '../data/worldMap.js';
 
@@ -81,7 +82,8 @@ export function chart({atlas,player,hud,enemies},trip){
     const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.away?'Something glows further in':s.cave?'South arch to return':
       town&&!s.won?(q.pack?'Defeat the bailiffs':q.ending?'Else is free':q.free?'Return to Else':
         q.read.size>=2&&q.met.size===3?'Ring with Nim':'Talk '+q.met.size+'/3 · Clues '+Math.min(q.read.size,2)+'/2'):
-      s.near>=0&&s.known.size>1?'Click a lit bell to travel':s.won?'The Vale sings again':
+      s.near>=0&&s.known.size>1?'Click a lit bell to travel':NEW.demo&&!s.won?(s.bells===guards.length?'Something sings in the north':''):   // DEMO: no numbers before anybody told him what a guard bell is
+      s.won?'The Vale sings again':
       s.bells===guards.length?'Orison waits north':'Guard bells · '+s.bells+' / '+guards.length;
     return [name,hint];
   }
