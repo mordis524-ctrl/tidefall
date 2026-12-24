@@ -2,7 +2,7 @@
 Branch `test/meshy-boss`, only her own files, nothing in the game uses them. Working title only: no name, no story, no place until the owner decides. No Meshy credits were spent.
 
 ## State, Dec 24, part 3: hands, wrists, a new death, cleaner paint
-- `seraph-test.html` = the fight (options `&god`, `&hp=40`, `&phase=2` or `3`, `&cls=mage`). The box on the left has three buttons: **Entrance** (9.2 s), **Short** (3.1 s, what you get when you meet her again), **Death** (7.6 s). A press also turns the sound on. `seraph-test.html?look` = only her, with a button for every move.
+- `seraph-test.html` = the fight (options `&god`, `&hp=40`, `&phase=2` or `3`, `&cls=mage`). The box on the left has three buttons: **Entrance** (9.5 s), **Short** (3.1 s, what you get when you meet her again), **Death** (7.6 s). A press also turns the sound on. `seraph-test.html?look` = only her, with a button for every move.
 - **Hands:** armored fists with joints at the wrist and in every finger. The fingers are closed around a handle that lies across her palm, some of it shows on both sides. They can open, both do in the death.
 - **Wrists:** `tools/atelier/seraph/arms.py` works out both arms for every frame: how the hand holds the sword, where the elbow is, how far the wrist bends. In all 15 moves the blade never comes closer than 46 degrees to the line of her forearm (measured in every frame, stabs too). In a few very fast frames (1 to 3 at a time) a wrist bends further than a real one could.
 - **Death:** the left sword is knocked away, both knees, she holds herself up on the last sword and tries to rise, her fingers open, it slips away, she sinks onto her side, the open hand lies on the stone, one wing settles over her, the other lies flat behind her.
