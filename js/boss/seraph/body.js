@@ -76,6 +76,8 @@ export async function seraphBody(scene, renderer, size = 1) {
   // hang the cloak where it would rest, without swinging
   B.settle = () => { hang(); cape.cloth.fresh = true; for (let i = 0; i < 220; i++) cape.cloth.step(1 / 120, B.wind, bars, .03); cape.draw(); };
   B.update = dt => { B.time += dt; root.updateMatrixWorld(true); carry(dt); hang(); cape.cloth.update(dt, B.wind, bars); cape.draw(); const g = B.glow, p = 1 + .07 * Math.sin(B.time * 2.1); u.uHeat.value.set(g.eyes * p, g.gem * p, g.blades, g.wings); u.uHit.value = B.hit; B.hit = Math.max(0, B.hit - dt * 5); u.uTime.value = B.time; };
+  const FEATHER = [SERAPH.colors.feather, SERAPH.colors.fury].map(f => [0, 1, 2].map(k => f.map(c => new T.Color(c[k])))), slots = [u.uDark, u.uMid, u.uPale]; B.fury = 0; let shown = 0;   // fury: 0 = blue and rose, 1 = black and blood
+  B.burn = dt => { shown += (B.fury - shown) * Math.min(1, dt * 2.5); slots.forEach((s, k) => s.value.forEach((c, i) => c.lerpColors(FEATHER[0][k][i], FEATHER[1][k][i], shown))); };
   B.triangles = () => { let n = 0; for (const o of [...Object.values(meshes), cape.mesh]) n += o.geometry.index.count / 3; return n; };
   B.dispose = () => { root.removeFromParent(); cape.dispose(); cape.mesh.material.dispose(); mats.body.dispose(); mats.wing.dispose(); };
   return B;

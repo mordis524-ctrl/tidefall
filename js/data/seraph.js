@@ -8,10 +8,10 @@ export const SERAPH = {
   phases: [.66, .33], leash: 60, wake: 13, mend: .10, pace: 6.4, turn: 7, unit: 1, mercy: .45, cap: .48, slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 1.7 },
   body: { size: 2.7, height: 3.2 },
   rate: [1, 1.1, 1.2], gap: [.42, .32, .24],                       // how fast her blades are, and the pause between two quick attacks
-  cut2: { blows: [{ share: .12, wind: .62, r: 5.8, half: .72, step: 2.6 }, { share: .12, wind: .60, r: 5.8, half: .95, step: 2.0 }], rest: .35 },
-  cut3: { blows: [{ share: .12, wind: .62, r: 5.8, half: .72, step: 2.6 }, { share: .12, wind: .60, r: 5.8, half: .95, step: 2.0 }, { share: .22, wind: .70, r: 4.0, circle: true, step: 5.5 }], rest: .75 },
-  sweep: { blows: [{ share: .24, wind: 1.0, r: 6.9, half: 1.95, step: 1.6 }], rest: .45 },
-  dive: { share: .30, r: 4.4, lock: .62, stuck: [3.0, 2.7, 2.4], mul: 1.5, times: [1, 2, 2] },        // lock: this long before she lands the mark stops following you
+  cut2: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }], rest: .35 },
+  cut3: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }, { share: .22, wind: .84, r: 3.5, circle: true, step: 5.5 }], rest: .75 },
+  sweep: { blows: [{ share: .24, wind: 1.18, r: 6.4, half: 1.9, step: 1.6 }], rest: .45 },
+  dive: { share: .30, r: 4.0, lock: .82, stuck: [3.0, 2.7, 2.4], mul: 1.5, times: [1, 2, 2] },        // lock: this long before she lands the mark stops following you
   rain: { share: .12, r: .95, lines: [7, 9, 11], each: 2, first: .95, every: .055, near: 4.4, far: 13, wait: .55, rip: .20, tight: [1.05, .95, .90], width: 1.05, halves: .5, winded: [2.6, 2.3, 2.1] },   // halves: in the last phase every second line goes first, the others this much later
   shadow: { share: .30, gaps: 5, wide: 1.45, bend: .045, body: 2.3, first: 2.3, beats: [3, 3, 4], wind: [1.35, 1.25, 1.15], slide: .5, turn: [.50, .62], fall: 1.35, hang: [4.2, 3.8, 3.4], every: 48 },   // wide: half the width of a gap
   cycles: [   // what she does, one row after another. The last word of a row ends in a real opening
@@ -24,6 +24,7 @@ export const SERAPH = {
     armor: ['#0a0d2c', '#14285c', '#2a5f98', '#a9e2ee'],
     gold: ['#3a1624', '#8a4a24', '#e0a848', '#fff0b8'],
     feather: [['#0a0a30', '#1c1c66', '#4a4ab8'], ['#1a1050', '#3b2496', '#7f62e0'], ['#430f66', '#9c2496', '#e25cb0'], ['#74123f', '#dd2c60', '#ff8f7e']],   // from the arm out to the tips: dark, middle, light
+    fury: [['#0c0312', '#2c0a34', '#74204e'], ['#1e0420', '#6a0e3c', '#cc2e58'], ['#4a0626', '#b81640', '#ff5a54'], ['#8a0a24', '#ff3a3c', '#ffb488']],   // the same wings in the last phase
     cloth: ['#0d0826', '#2a1656', '#5c3a9c', '#c05aa8'], hem: '#ff6a9c',
     glow: '#ff4f94', white: '#ffe6d8', rim: '#86a8ff', sky: ['#1a1c52', '#5a62c0', '#5a1f58'],
   },
@@ -32,7 +33,8 @@ export const SERAPH = {
     marks: { ink: '#0a0524', danger: '#c8123e', edge: '#ffb4c4', safe: '#d69a1e', safeEdge: '#fff0b0' }, pools: { deep: '#0a0524', body: '#2a1050', foam: '#ff7aa8' },
     dust: ['#3f4066', '#2e2d52', '#565a86'], stone: ['#6a6f9a', '#4a4a78', '#383560', '#8088b0'], wisp: ['#ff5f9c', '#ffc2d0', '#b04cff'],
     trail: { edge: '#ffe9ea', body: '#ff3f86', tail: '#5a2ad0' }, wingTrail: { edge: '#ff9ac0', body: '#7a3ae0', tail: '#1c1060' },
-    floor: [.86, 1.02, .66],                                          // the stone of the test field: grayer than her wings, so that she stands out
+    floor: [1.04, 1.20, .84],                                          // the stone of the test field: grayer than her wings, so that she stands out
+    moon: { disc: '#e9ecff', shade: '#aab0dc', glow: '#6f7ce0' },
     stones: ['#7280b4', '#59639a', '#444c80', '#8c9ac8'],                  // the old stone feathers around the field
     shadow: { ink: '#04030f', vein: '#e01a5c', edge: '#ff7aa8', moon: '#5c9cff' }, scar: { hot: '#ff3f7a', deep: '#0a0620' },
   },
