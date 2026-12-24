@@ -33,13 +33,17 @@ export const TOLL_KIT = {
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q', 'melee'], ['E']] },
   ],
   // Q: the club comes down on the spot, a ring of water runs out from it (outrun it, roll through it, jump it or stand high)
-  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, aside: 1.05, damage: 40, stuckSeconds: 1.4,
-    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
+  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.5, reachM: 3.6, nearM: 2.9, radiusM: 3.2, aside: 1.05, damage: 46, stuckSeconds: 1.4, dread: .30,   // dread = how dark the sky gets while the club is up
+    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 40 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown', mood: 'arenaTint' } },
+  // FAR: his answer to a hero who stays out of his way. After `after` seconds farther off than `metres` he comes faster, throws the chain sooner
+  // and a second time when it missed, and his slam starts from farther away and sends `waves` rings that run farther. It fades when the hero is near.
+  // bite = the chain and the rings of water hurt that much more then; hurry = his rests are that much shorter meanwhile: an opening is for the one who stands beside him
+  far: { metres: 7.3, after: .3, fade: .35, stride: 1.9, hurry: 2.2, chain: 3, slam: 3.2, slamRange: 12.5, ringRadius: 14, waves: 2, waveGap: .8, bite: 1.1 },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
-  W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 78, knockback: 4, hurry: 1.12,
+  W: { name: 'Toll', cooldown: 19, windup: 1.75, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 78, knockback: 4, hurry: 1.12,
     look: { blaze: 'tollBlaze', ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
   // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
-  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 46, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
+  E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 50, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },
   // R: eleven circles light up in order and ring in the same order. Stand where it has already rung.
   // lightAt/lightEvery and beatAt/beatEvery are the times of the clip `bells` (tools/atelier/tollkeeper/moves.py): change both.
   R: { name: 'Eleven Bells', castAtPhase: [2, 3], cooldown: 38, count: 11, radiusM: 2.5, outer: 5.9, inner: 2.1, lightAt: 1.1, lightEvery: .27, beatAt: 4.55, beatEvery: .46, damage: 72, grace: .8, tiredSeconds: 3.2,
@@ -52,8 +56,15 @@ export const TOLL_KIT = {
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'clang', name: 'Hits a column' }, { key: 'tug', name: 'Chain caught' }, { key: 'bow', name: 'Bow' }],
 };
 
-// what the phases do to his body (js/boss/tollWounds.js): metres, radians, drops of water in phase 3 (two thirds of all this in phase 2)
-export const TOLL_WOUND = { gap: .20, up: .75, shine: 3.0, clubGlow: 1.15, drops: 150 };
+// what the phases do to his body (js/boss/tollWounds.js): size of the light behind him and around his club, metres above the head bone,
+// drops of water in phase 3 (two thirds of all this in phase 2), clubLift = how much bigger the light at the club gets before a slam, and how far the light reaches out of the holes in his bell
+export const TOLL_WOUND = { shine: 3.0, up: .75, clubGlow: 1.15, clubLift: 1.0, drops: 150, beam: .52 };
+// what is missing from his bell (js/fx/tollSkin.js), in the model's own space: heights .55 (rim) to .93 (crown).
+// crack = [height, where its middle runs (x), half its width in phase 3]; rim = [angle from the front, half width in radians, height, from, to (of the wound)]
+export const TOLL_BITES = {
+  crack: [[.55, 0, .046], [.60, .002, .034], [.655, .004, .026], [.70, .009, .030], [.745, -.001, .046], [.775, -.003, .048], [.81, -.004, .028], [.86, 0, .014], [.92, 0, -.004]],
+  rim: [[.62, .36, .135, .10, .60], [-1.02, .46, .175, .70, 1.0]],
+};
 
 export const TOLL_LOOK = {
   stone: { light: '#b9b3c9', mid: '#7f7a9c', dark: '#4d4a70', ink: '#201f3c', wet: '#2c3a5c', brass: '#c9934a', gleam: '#ffe3a0', old: '#7c4f2c', verdigris: '#3f9c8c', moss: '#2f7d63', mossLight: '#63b487', shell: '#e9e2cf' },
