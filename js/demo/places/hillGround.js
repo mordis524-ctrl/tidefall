@@ -8,6 +8,8 @@ import {HIGH_BOX,TOP,HALF,way,onHill,onWay,shape} from '../../data/demo/high.js'
 const PX=15,[X0,Z0,X1,Z1]=HIGH_BOX;
 const mix=(a,b,k)=>'#'+new T.Color(a).lerp(new T.Color(b),k).getHexString();
 const blend=(p,q,k)=>({base:mix(p.base,q.base,k),deep:mix(p.deep,q.deep,k),mid:mix(p.mid,q.mid,k),light:mix(p.light,q.light,k),tip:mix(p.tip,q.tip,k),bloom:q.bloom});
+// where the logs of the way lie: [x, z, height, ux, uz], ux uz = uphill
+export const STEPS=[];{let run=0;way.forEach(([x,z,h],i)=>{const [a,b]=way[Math.min(i+1,way.length-1)],[c,d]=way[Math.max(i-1,0)],l=Math.hypot(a-c,b-d)||1;if(i)run+=Math.hypot(x-way[i-1][0],z-way[i-1][1]);if(run<1.95||i<8||Math.abs(x-TOP.x)<TOP.rx&&i>way.length-9)return;run=0;STEPS.push([x,z,h,(a-c)/l,(b-d)/l]);});}
 export function hillPaint(H,lights){
   const cv=document.createElement('canvas');cv.width=(X1-X0)*PX;cv.height=(Z1-Z0)*PX;const g=cv.getContext('2d');
   g.setTransform(PX,0,0,PX,-X0*PX,-Z0*PX);
@@ -24,6 +26,10 @@ export function hillPaint(H,lights){
   }
   g.globalAlpha=1;
   brush.path(way.map(p=>[p[0],p[1]]),HALF*2+.2,TRACK,pal);
+  // every step throws its shade on the one below, and its own edge is worn pale
+  g.lineCap='round';for(const [x,z,,ux,uz] of STEPS){const w=HALF*.82,bar=(o,l,c,a)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(x+ux*o+uz*w,z+uz*o-ux*w);g.lineTo(x+ux*o-uz*w,z+uz*o+ux*w);g.stroke();};
+    bar(-.3,.95,'#4a2a48',.2);bar(-.24,.62,'#4a2a48',.3);bar(-.18,.36,'#38203f',.5);bar(.42,.4,'#ffe7bf',.42);bar(.3,.16,'#fff3d8',.55);}
+  g.globalAlpha=1;
   // the top: a round floor with a compass laid into it
   const e=(k,c,a=1)=>{g.globalAlpha=a;brush.oval(TOP.x,TOP.z,(TOP.rx-.6)*k,(TOP.rz-.2)*k,c);};
   e(1,ROUND.rim,.55);e(.96,ROUND.floor,.95);
@@ -109,5 +115,12 @@ export function hillBody(H,lights){
   const keep=(x,z)=>z<Z1&&(onHill(x,z)||onWay(x,z).d<HALF+1.4);
   const {flat,rock:[stone,north],brow}=cutGround(H,{keep,box:HIGH_BOX,tint:valeRock,parts:2,part:(x,y,z)=>z<100.6&&x>51?1:0}),root=new T.Group();
   const top=new T.Mesh(flat,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,rockStuff()),back=new T.Mesh(north,rockStuff());
+  // the treads: earth packed level behind each log, highest at its front edge
+  {const xyz=[],uv=[],idx=[],w=HALF*.86;STEPS.forEach(([x,z,h,ux,uz],i)=>{const n=STEPS[i+1];if(!n)return;const [a,b,k,vx,vz]=n,l=Math.hypot(a-x,b-z);if(l>3.2)return;const o=xyz.length/3;
+      for(const [px,pz,dx,dz,y] of [[x,z,ux,uz,h+.2],[x+(a-x)*.55,z+(b-z)*.55,(ux+vx)/2,(uz+vz)/2,h+(k-h)*.55+.1],[a,b,vx,vz,k+.01]])for(const s of [-1,1]){xyz.push(px+dz*s*w,y,pz-dx*s*w,px+dz*s*(w+.12),y-.45,pz-dx*s*(w+.12));}
+      for(const q of [0,4])idx.push(o+q,o+q+4,o+q+2,o+q+2,o+q+4,o+q+6,  o+q+1,o+q+5,o+q,o+q,o+q+5,o+q+4,  o+q+2,o+q+6,o+q+3,o+q+3,o+q+6,o+q+7);});
+    for(let i=0;i<xyz.length;i+=3)uv.push((xyz[i]-X0)/(X1-X0),1-(xyz[i+2]-Z0)/(Z1-Z0));
+    const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(xyz,3));q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.setIndex(idx);q.computeVertexNormals();
+    const m=new T.Mesh(q,top.material);m.material.side=T.DoubleSide;m.receiveShadow=m.castShadow=true;root.add(m);root.userData.treads=m;}
   top.receiveShadow=side.receiveShadow=side.castShadow=back.receiveShadow=true;root.add(top,side,back);root.userData.north=back;root.userData.brow=brow;return root;
 }
