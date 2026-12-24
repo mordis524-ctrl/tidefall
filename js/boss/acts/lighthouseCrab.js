@@ -3,7 +3,7 @@
 // hold him, one last time up toward his own light, then his legs slide apart and the tower leans. The lamp goes around once more, over
 // you and out to sea, and is dark.
 // Everything seen is his real body.   Tools: `S` in js/boss/entrance.js. Times in seconds (clips `rise` and `fall` in tools/blender-kit/boss_moves.py), metres.
-import { crabSkin as skin } from '../../fx/crabSkin.js';
+import { crabInk, crabSkin as skin } from '../../fx/crabSkin.js';
 import { NOISE } from '../../fx/lookKit.js';
 import { CRAB_LOOK, CRAB_UNIT } from '../../data/lighthouseCrab.js';
 
@@ -45,6 +45,7 @@ function bent(S) {
 
 export function enter(S) {
   const { THREE, sat, smooth, ease } = S, yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c], cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; };
+  crabInk(S.e.mdl?.body);   // here, so that his ink line with the window in it is drawn once under the loading screen too
   const mound = hill(S), sand = runs(S), pose = bent(S), puff = (n, y = .3) => S.burst(S.at.x, S.y0 + y, S.at.z, new THREE.Color(...SAND), n); if (S.first) S.cue('rise', 4.3); else S.cue('riseLate');
   return {
     camera: [
@@ -80,7 +81,7 @@ export function enter(S) {
 
 // the last light of the lamp: one long beam that goes around, over whoever looks and out to sea. (from, direction, how bright)
 function sweep(S) {
-  const T = S.THREE, L = CRAB_LOOK.beam, pos = [], idx = []; for (let i = 0; i <= 48; i++) for (const w of [0, 1]) pos.push(i / 48, w, 0); for (let i = 0; i < 48; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) pos.push(x, y, 1); idx.push(98, 99, 100, 99, 101, 100);
+  const T = S.THREE, L = CRAB_LOOK.beam, pos = [], idx = []; for (let i = 0; i <= 32; i++) for (let w = 0; w <= 8; w++) pos.push(i / 32, w / 8, 0); for (let i = 0; i < 32; i++) for (let w = 0; w < 8; w++) { const a = i * 9 + w; idx.push(a, a + 1, a + 9, a + 1, a + 10, a + 9); } for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) pos.push(x, y, 1); idx.push(297, 298, 299, 298, 300, 299);
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const U = { t: { value: 0 }, on: { value: 0 }, A: { value: new T.Vector3() }, D: { value: new T.Vector3(0, 0, 1) }, body: { value: new T.Color(...L.body) }, core: { value: new T.Color(...L.core) } };
   const m = S.add(new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, blending: T.AdditiveBlending, uniforms: U,
     vertexShader: `uniform vec3 A,D; varying vec2 q; varying float id,face; void main(){ q=position.xy; id=position.z; vec3 to=normalize(cameraPosition-A); face=max(0.,dot(normalize(D),to)); if(id<.5){ float u=q.x*q.x*.9+q.x*.1; vec3 p=A+D*34.*u, s=cross(D,cameraPosition-p); p+=normalize(s+vec3(0.,.001,0.))*(q.y*2.-1.)*mix(.22,6.2,u); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }

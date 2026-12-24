@@ -107,7 +107,7 @@ export function crabLight({ scene, camera, groundY }) {
   function update(dt, e, props, heroes = []) {
     t += dt; dark += Math.sign(darkTo - dark) * Math.min(Math.abs(darkTo - dark), darkSpeed * dt); const on = !!e && e.g.visible !== false; if (!on && !built) return; const B = build(), { floor, air, night, halo, pour, embers, U, A, D } = B; U.t.value = t % 600;
     if (!on) { for (const m of B.all) m.visible = false; const k = Math.max(dark, crabSkin.gloom); if (k > .003) { night.visible = true; D.k.value = k; } return; }
-    const p = e.g.position, y = groundY(p.x, p.z), lit = beams.some(b => b.lit > .004), warn = beams.some(b => b.aim > .004); lampPos(e);
+    const p = e.g.position, y = groundY(p.x, p.z), lit = !e.staged && beams.some(b => b.lit > .004), warn = !e.staged && beams.some(b => b.aim > .004); lampPos(e);
     const pw = crabSkin.level, w = crabSkin.open; U.power.value = Math.min(1.1, pw); U.turn.value += (spin - U.turn.value) * Math.min(1, dt * 9); U.tired.value = e.dying || e.staged ? 0 : crabSkin.tired; floor.visible = lit || warn || U.tired.value > .01 || w > .02 && pw > .05; air.visible = lit; floor.position.set(p.x, y + .11, p.z); beams.forEach((b, i) => { U.b.value[i].set(Math.sin(b.ang), Math.cos(b.ang), b.lit, b.aim); A.reach.value[i] = b.reach; }); A.lamp.value.copy(lampAt); A.mid.value.set(p.x, y, p.z); A.base.value = y;
     // the light that gathers in a shell is seen from the lamp to the shell already, and when it comes back it is the same light
     const { ray, K } = B, full = lit && !trick ? props.list.reduce((a, s) => !s.gone && s.charge > (a?.charge || .02) ? s : a, null) : null; if (trick && (trick.t += dt) > 1) trick = null; ray.visible = !!(trick || full);
