@@ -10,6 +10,9 @@ html.glassTide:not(#_#__#___#____) #bossBar{--u:calc(var(--u0)*var(--bs))}
 html.glassTide:not(#_#__#___#____) :is(#inv.open,.dragGhost,body:has(#inv.open) #toast){--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px))}
 html.glassTide:not(#_#__#___#____) body #tip{--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px));--body:calc(clamp(20px,1.46vw,25px)*var(--ws))}
 
+/* the small names in the skill tree shrink less */
+html.glassTide:not(#_#__#___#____) .stLbl.small{font-size:calc(21px + (1 - var(--ws))*12px)}
+
 /* ---- windows made in pixels ---- */
 .screen:not(#title)>.panel,#win>div,#dead>div,#coop .coCard .panel,#classMaster :is(.cmTalk,.cmCard,.cmClose),#tfAtlas,#treasureBtn,#bookAsk .panel{zoom:var(--wz)}
 #inv .hubPage.hubPage>.panel{zoom:1}   /* the Bag's own pages are in design units */
@@ -24,7 +27,8 @@ html.glassTide:not(#_#__#___#____) body #tip{--u:max(calc(var(--u0)*var(--ws)),m
 /* ---- the small map; its words stay readable ---- */
 #tfMini{zoom:var(--mz)}
 #tfMini button{font-size:max(13px,calc(12.5px/var(--mz)))}
-#tfMini .chartNote b{font-size:max(16px,calc(12.5px/var(--mz)))}
+#tfMini .chartNote{padding-inline:0}
+#tfMini .chartNote b{white-space:nowrap;font-size:max(16px,calc(12.5px/var(--mz)))}
 #tfMini .chartNote span{font-size:max(13px,calc(12.5px/var(--mz)))}
 
 /* ---- words on the fight screen that would get too small in a small window ---- */
