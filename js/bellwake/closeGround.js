@@ -7,7 +7,7 @@
 //   paving     the round places where the roads meet, one sharp picture for all of them
 import * as T from 'three';
 import {GRAIN,CARPET,PEBBLES} from '../data/closeGround.js';
-import {MEADOWS,TRACK} from '../data/valeGround.js';
+import {MEADOWS,TRACK,BROOK} from '../data/valeGround.js';
 import {drift,roll} from '../kit/groundStrokes.js';
 import {breeze} from '../graphics/materials.js';
 import {graphics} from '../graphics/preferences.js';
@@ -59,24 +59,29 @@ export function sharpen(mat,{mask,scale=1,all=[0,0,0],wide=[span,span]}){
   mat.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
     s.vertexShader='varying vec2 cgAt,cgUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncgAt=(modelMatrix*vec4(position,1.)).xz;cgUv=uv;');
-    s.fragmentShader=`varying vec2 cgAt,cgUv;uniform sampler2D cgGrain,cgMask;uniform vec3 cgMid,cgAll,cgTip;uniform vec4 cgHow;uniform float cgSize;uniform vec2 cgMeter;\n`+s.fragmentShader.replace('#include <map_fragment>',`
+    s.fragmentShader=`varying vec2 cgAt,cgUv;uniform sampler2D cgGrain,cgMask;uniform vec3 cgMid,cgAll,cgTip;uniform vec4 cgHow;uniform float cgSize;uniform vec2 cgMeter;\nfloat cgWave(vec2 p){return .5*sin(p.x+1.7*sin(p.y*1.3))+.5*sin(p.y*1.1+1.9*sin(p.x*.9+2.));}   // a soft wandering line, -1 .. 1\n`+s.fragmentShader.replace('#include <map_fragment>',`
       vec2 cgP=cgAt*cgSize;
       vec3 cgA=texture2D(cgGrain,cgP).rgb-cgMid,cgB=texture2D(cgGrain,vec2(-cgP.x,cgP.y)*.73+vec2(.31,.57)).rgb-cgMid;
       float cgPick=smoothstep(-.35,.35,sin(cgAt.x*.61+sin(cgAt.y*.37)*2.)+sin(cgAt.y*.53+1.7+sin(cgAt.x*.29)*2.));
       vec3 cgG=mix(cgA,cgB,cgPick)*2.;                             // -1 dark .. 0 .. 1 light
       vec3 cgM=${mask?'texture2D(cgMask,cgUv).rgb':'cgAll'};
-      vec2 cgOut=${mask?'vec2(texture2D(cgMask,cgUv+vec2(cgMeter.x*.4,0.)).r-texture2D(cgMask,cgUv-vec2(cgMeter.x*.4,0.)).r,texture2D(cgMask,cgUv+vec2(0.,cgMeter.y*.4)).r-texture2D(cgMask,cgUv-vec2(0.,cgMeter.y*.4)).r)':'vec2(0.)'};   // toward the road
-      float cgBite=cgM.r+cgG.r*.2+(texture2D(cgGrain,cgP*.21+.3).g-cgMid.g)*1.6+(sin(cgAt.x*2.3+sin(cgAt.y*1.1)*2.)+sin(cgAt.y*2.9+cgAt.x*.7))*.055,cgRoad=smoothstep(.45,.55,cgBite),cgPave=smoothstep(.4,.6,cgM.b),cgDry=1.-smoothstep(.35,.65,cgM.g+cgG.r*.2);
+      vec2 cgOut=${mask?'vec2(0.)':'vec2(0.)'},cgSea=vec2(0.);   // toward the road, toward the water
+      ${mask?'vec2 cgE=texture2D(cgMask,cgUv+vec2(cgMeter.x*.4,0.)).rg-texture2D(cgMask,cgUv-vec2(cgMeter.x*.4,0.)).rg,cgN=texture2D(cgMask,cgUv+vec2(0.,cgMeter.y*.4)).rg-texture2D(cgMask,cgUv-vec2(0.,cgMeter.y*.4)).rg;cgOut=vec2(cgE.x,cgN.x);cgSea=vec2(cgE.y,cgN.y);':''}
+      float cgBite=cgM.r+cgG.r*.11+cgWave(cgAt*1.3)*.1+cgWave(cgAt*4.1+3.)*.06+cgWave(cgAt*11.+1.)*.025,cgRoad=smoothstep(.45,.55,cgBite),cgPave=smoothstep(.4,.6,cgM.b),cgShore=cgM.g+cgWave(cgAt*1.1+5.)*.1+cgWave(cgAt*3.3)*.05+cgWave(cgAt*8.+2.)*.018,cgDry=1.-smoothstep(.47,.53,cgShore),cgSand=smoothstep(.09,.13,cgShore)*cgDry;
       // near the edge each side takes its color from further in, so the soft painted border between them is gone
-      vec2 cgIn=cgOut/max(length(cgOut),.05)*(cgRoad>.5?.5:-.62)*(1.-smoothstep(.3,.5,abs(cgM.r-.5)));
+      vec2 cgIn=cgOut/max(length(cgOut),.05)*(cgRoad>.5?.5:-.62)*(1.-smoothstep(.3,.5,abs(cgM.r-.5)))*(1.-smoothstep(.02,.1,cgM.g));
+      cgIn+=cgSea/max(length(cgSea),.05)*(cgDry>.5?(cgSand>.5?.12:-.55):.5)*(1.-smoothstep(.36,.5,abs(cgM.g-.5)));
       vec2 cgBend=mix(vec2(cgG.r*.4,cgG.r),vec2(cgG.g*.6,cgG.g)*.6,cgRoad);
       vec3 cgW=texture2D(cgGrain,cgP*vec2(.22,.8)).rgb-cgMid;                  // water: long flat strokes
-      vec4 sampledDiffuseColor=texture2D(map,vMapUv+(cgIn*cgDry+mix(vec2(cgW.g*.8,cgW.g*1.2),cgBend,cgDry)*cgHow.w)*cgMeter*(1.-cgPave));
+      vec4 sampledDiffuseColor=texture2D(map,vMapUv+(cgIn+mix(vec2(cgW.g*.8,cgW.g*1.2),cgBend,cgDry)*cgHow.w)*cgMeter*(1.-cgPave));
       vec3 cgC=sampledDiffuseColor.rgb;
-      float cgGrassy=(1.-cgRoad)*(1.-cgPave)*cgDry,cgK=cgG.r*cgHow.x*cgGrassy+cgG.g*cgHow.y*cgRoad*(1.-cgPave)*cgDry+cgG.b*cgHow.z*cgPave;
+      float cgEarth=max(cgRoad*cgDry,cgSand),cgGrassy=(1.-cgEarth)*(1.-cgPave)*cgDry,cgK=cgG.r*cgHow.x*cgGrassy+cgG.g*cgHow.y*cgEarth*(1.-cgPave)+cgG.b*cgHow.z*cgPave;
       cgC*=1.+cgK*(cgK>0.?1.05:.95);
       cgC=mix(cgC,cgC*.55+cgTip*.4,clamp(cgG.r-.22,0.,1.)*cgGrassy*.6);   // sun on the tips
-      cgC*=1.-.22*(1.-smoothstep(.0,.1,abs(cgBite-.52)))*cgDry*(1.-cgPave);   // a thin shade where the grass hangs over the road
+      cgC*=1.-.22*(1.-smoothstep(.0,.1,abs(cgBite-.52)))*(1.-cgSand)*cgDry*(1.-cgPave);   // a thin shade where the grass hangs over the road
+      ${mask?`float cgFoam=(1.-smoothstep(.02,.045,abs(cgShore-.55-cgWave(cgAt*6.)*.012)))+.6*(1.-smoothstep(.01,.03,abs(cgShore-.73-cgWave(cgAt*2.7+9.)*.05)))*smoothstep(-.25,.15,cgWave(cgAt*1.9+4.));
+      cgC=mix(cgC,vec3(.86,1.,.95),min(cgFoam,1.)*.85*(1.-cgPave)*step(.001,cgM.g));                  // foam where the water meets the sand, and a second, broken line
+      cgC*=1.-.3*cgSand*smoothstep(.3,.47,cgShore)*(1.-cgPave);`:''}                                      // the wet edge of the sand
       sampledDiffuseColor.rgb=cgC;
       diffuseColor*=sampledDiffuseColor;`);
   };
@@ -89,7 +94,7 @@ export function maskFor(x,z,cv=maskTile(x,z)){
 
 // ---------- the carpet ----------
 const tint=(m,...h)=>new T.Color(h[0]).lerp(new T.Color(h[1]),m);
-const looks={};for(const k in MEADOWS){const p=MEADOWS[k];looks[k]={foot:tint(.35,p.deep,p.base),tip:tint(.45,p.light,p.tip),pale:tint(.8,p.light,p.tip),bloom:p.bloom.map(c=>new T.Color(c))};}
+const looks={};for(const k in MEADOWS){const p=MEADOWS[k];looks[k]={foot:tint(.3,p.deep,p.base),tip:tint(.12,p.light,p.tip),pale:tint(.42,p.light,p.tip),dark:tint(.5,p.mid,p.light),bloom:p.bloom.map(c=>new T.Color(c))};}
 const stones=TRACK.stones.map(c=>new T.Color(c));
 function shape(pos,col,nor){const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('part',new T.Float32BufferAttribute(col,2));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));return g;}
 // a tuft: seven bent blades out of one foot. part = [0 foot .. 1 tip, which blade]
@@ -127,7 +132,7 @@ function stuff(kind){
       .replace('#include <beginnormal_vertex>',`float cgS=sin(at.w),cgO=cos(at.w);vec3 objectNormal=${kind==='stone'?'vec3(normal.x*cgO+normal.z*cgS,normal.y,normal.z*cgO-normal.x*cgS)':'vec3(0.,1.,0.)'};`)
       .replace('#include <begin_vertex>',`
         float cgFar=distance(at.xy,cgHero.xz),cgGrow=at.z*(1.-smoothstep(cgRim.x,cgRim.y,cgFar+sin(at.w*7.)*.8))*(1.-smoothstep(cgView.x,cgView.y,distance(cameraPosition.xz,cgHero.xz)));
-        vec3 transformed=position*cgGrow;transformed.xz=${kind==='stone'?'mat2(cgO,-cgS,cgS,cgO)*transformed.xz':'transformed.xz*vec2(sign(cgS+.0001),1.)+transformed.y*vec2(sin(at.w*3.)*.18,0.)'};
+        vec3 transformed=position*cgGrow;transformed.xz=${kind==='stone'?'mat2(cgO,-cgS,cgS,cgO)*transformed.xz':'transformed.xz*vec2(sign(cgS+.0001)*(.85+.75*fract(at.w*5.3)),1.)+transformed.y*vec2(sin(at.w*3.)*.18,0.)'};
         ${kind==='stone'?'':`float cgUp=${kind==='tuft'?'part.x*part.x':'position.y'};
         transformed.x+=cgUp*cgLean.x*(sin(cgWind*1.7+at.x*.45+at.y*.3)+.5*sin(cgWind*3.1+at.w*4.+part.y*5.));
         vec2 cgAway=at.xy-cgHero.xz;float cgStep=1.-smoothstep(.15,cgLean.y,cgFar);transformed.xz+=cgAway/max(cgFar,.05)*cgStep*cgUp*.14;transformed.y*=1.-cgStep*.55;`}
@@ -139,7 +144,7 @@ function stuff(kind){
   };
   m.customProgramCacheKey=()=>'closeCarpet-'+kind;return m;
 }
-const ROOM=2600;
+const ROOM=3400;
 function layer(geo,kind,most){
   const at=new T.InstancedBufferAttribute(new Float32Array(most*4),4),ca=new T.InstancedBufferAttribute(new Float32Array(most*3),3),cb=new T.InstancedBufferAttribute(new Float32Array(most*3),3);
   const up=new T.InstancedBufferAttribute(new Float32Array(most),1);
@@ -157,20 +162,22 @@ export function carpet(scene,player,open){
   function grow(i,j){
     const x=i*S,z=j*S,out={tuft:[],flower:[],stone:[]},{path:road,wet}=roadside(x-1,z-1,S+2);
     // on a hill its own way counts, and nothing grows where it is steep
-    const on=hill&&hill.near(x+S/2,z+S/2),path=on?(u,v)=>hill.on(u,v)?hill.way(u,v):road(u,v):road,steep=(u,v)=>on&&hill.on(u,v)&&(hill.top(u,v)||Math.abs(hill.y(u+.4,v)-hill.y(u-.4,v))+Math.abs(hill.y(u,v+.4)-hill.y(u,v-.4))>.75);
+    const on=hill&&hill.near(x+S/2,z+S/2),path=on?(u,v)=>Math.min(road(u,v),hill.way(u,v)):road,steep=(u,v)=>on&&hill.on(u,v)&&(hill.top(u,v)||Math.abs(hill.y(u+.4,v)-hill.y(u-.4,v))+Math.abs(hill.y(u,v+.4)-hill.y(u,v-.4))>.75);
     const bare=(u,v)=>!inside(u,v)||Math.hypot(u-den[0],v-den[1])<14.6||Math.hypot(u-grotto[0],v-grotto[1])<11||posts.some(p=>Math.hypot(p[0]-u,p[1]-v)<5)||wet(u,v)<4.9||steep(u,v);
     for(let k=0;k<CARPET.tufts+CARPET.rim;k++){
-      const id=k*7+1001,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S,way=path(u,v);if(way<2.2+.25*drift(u,v,1.1,33)||bare(u,v)||!open(u,v))continue;
-      const edge=way<2.75,thick=drift(u,v,2.4,7)*.7+drift(u,v,.9,8)*.3;if(k>=CARPET.tufts&&!edge)continue;if(roll(i,j,id+2)>(edge?.85:thick>.56?.8:thick>.44?.2:.05))continue;
+      const id=k*9+1001,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S,way=path(u,v);if(way<1.98+.3*drift(u,v,1.1,33)||bare(u,v)||!open(u,v))continue;
+      const edge=way<2.55,thick=drift(u,v,2.6,7)*.6+drift(u,v,1.05,8)*.4,heap=Math.max(0,Math.min(1,(thick-.5)*5)),full=drift(u,v,1.6,44)>.3;if(k>=CARPET.tufts&&!edge)continue;if(roll(i,j,id+2)>(edge?(full?.95:.3):heap>0?.25+.75*heap:.012))continue;
       const L=looks[region(u+(roll(i,j,id+3)-.5)*3,v+(roll(i,j,id+4)-.5)*3)],sun=drift(u,v,9,3)*.65+drift(u,v,3.6,4)*.35;
-      out.tuft.push([u,v,mix(...CARPET.height,roll(i,j,id+5))*(edge?.82:1)*(.8+.4*thick),roll(i,j,id+6)*6.28,L.foot,sun>.55?L.pale:L.tip,k]);
+      out.tuft.push([u,v,mix(...CARPET.height,roll(i,j,id+5))*(edge?.8+.35*roll(i,j,id+8):.72+.62*heap),roll(i,j,id+6)*6.28,L.foot,edge&&k%3===0?L.dark:sun>.55?L.pale:sun>.42?L.tip:L.dark,k]);
     }
     for(let k=0;k<CARPET.flowers;k++){
       const id=k*7+401,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S;if(drift(u,v,4.2,9)<.6||roll(i,j,id+2)>.7||path(u,v)<2.7||bare(u,v)||!open(u,v))continue;
       const L=looks[region(u,v)],b=L.bloom[roll(Math.floor(u/5),Math.floor(v/5),54)*L.bloom.length|0];out.flower.push([u,v,.16+.09*roll(i,j,id+3),roll(i,j,id+4)*6.28,L.foot,b,k]);
     }
     for(let k=0;k<CARPET.stones;k++){
-      const id=k*7+601,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S,way=path(u,v);if(way>2.75||bare(u,v)||!open(u,v))continue;
+      const id=k*7+601,u=x+roll(i,j,id)*S,v=z+roll(i,j,id+1)*S,way=path(u,v),shore=wet(u,v);
+      if(shore>4&&shore<4.75&&way>2.4&&inside(u,v)&&open(u,v)&&!posts.some(p=>Math.hypot(p[0]-u,p[1]-v)<5)&&roll(i,j,id+6)<.6){out.stone.push([u,v,mix(.06,.24,roll(i,j,id+3)**1.5),roll(i,j,id+4)*6.28,WET_SHADE,wetStones[roll(i,j,id+5)*wetStones.length|0],k]);continue;}
+      if(way>2.75||bare(u,v)||!open(u,v))continue;
       const side=way>1.45,q=roll(i,j,id+2),[a,lo,hi]=q<PEBBLES.flat[0]&&way<2?PEBBLES.flat:PEBBLES.small;if(a===PEBBLES.small[0]&&q>(side?.9:.42))continue;
       out.stone.push([u,v,mix(lo,hi,roll(i,j,id+3)**1.6),roll(i,j,id+4)*6.28,STONE_SHADE,stones[roll(i,j,id+5)*stones.length|0],k]);
     }
@@ -196,6 +203,7 @@ export function carpet(scene,player,open){
   }
   return {set hill(h){hill=h;cells.clear();last='';},cells,update(){U.cgHero.value.copy(player.position);lay();},group,kinds};
 }
+const WET_SHADE=new T.Color('#8a6d62'),wetStones=BROOK.stones.map(c=>new T.Color(c));
 const STONE_SHADE=new T.Color('#a06a58');
 // ---------- the paved round places ----------
 let paved=null;

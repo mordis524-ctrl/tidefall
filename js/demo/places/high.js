@@ -22,7 +22,7 @@ export function createHigh(kit,hills){
   hills.lift.addLand(root);
   const y=(x,z)=>hills.H.groundAt(x,z),lights=[[...HIGH_START,2.6],[LAMP_AT[0],LAMP_AT[1],5.5],[103.6,129.5,4],[53.2,117.4,4],[97.6,104.4,4],[60,128,4],[86,119,4],[62,107,4]];
   const body=hillBody(hills.H,lights);root.add(body);
-  if(kit.land.turf)kit.land.turf.hill={near:(x,z)=>x>30&&x<122&&z>82&&z<150,on:(x,z)=>onHill(x,z)||onWay(x,z).d<HALF+1.4,y,way:(x,z)=>onWay(x,z).d-.05,top:(x,z)=>((x-TOP.x)/(TOP.rx+.2))**2+((z-TOP.z)/(TOP.rz+.2))**2<1};   // CLOSE GROUND
+  if(kit.land.turf)kit.land.turf.hill={near:(x,z)=>x>30&&x<122&&z>82&&z<150,on:(x,z)=>onHill(x,z)||onWay(x,z).d<HALF+1.4,y,way:(x,z)=>Math.min(onWay(x,z).d-.05,...way.slice(0,28).map(p=>Math.hypot(p[0]-x,p[1]-z)-1.5)),top:(x,z)=>((x-TOP.x)/(TOP.rx+.2))**2+((z-TOP.z)/(TOP.rz+.2))**2<1};   // CLOSE GROUND
   for(const [x,z,r] of SOLID)kit.circles.push({x,z,r});
   // thin things never open up for the hero (js/bellwake/carve.js): half a post is worse than a post in the way
   const thin=paintFor(flowers(regions.honey));

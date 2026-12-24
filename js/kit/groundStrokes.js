@@ -49,11 +49,12 @@ export function painter(g,[X0,Z0,X1,Z1]){
     g.globalAlpha=1;
   }
   // a trodden path: pts = [x, z] every half meter or less. Uneven edges, wheel ruts, dust, stones set into it, grass that creeps in
-  function path(pts,w,s,pal,fine=true){
+  function path(pts,w,s,pal,fine=true,pass=0){   // pass 1 = only its rim, 2 = all but the rim (roads that meet: all rims first)
     const at=(k)=>{const [a,b]=pts[k],[c,d]=pts[Math.min(k+1,pts.length-1)],[e,f]=pts[Math.max(k-1,0)],l=Math.hypot(c-e,d-f)||1;return [a,b,(d-f)/l,-(c-e)/l];};
     const near=(u,v,r=1.5)=>u>X0-r&&u<X1+r&&v>Z0-r&&v<Z1+r;
     const line=(width,col,al,side=0)=>{g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=width;g.beginPath();pts.forEach((p,k)=>{const [a,b,nx,nz]=at(k),o=side+(drift(a,b,2.6,61)-.5)*.5;k?g.lineTo(a+nx*o,b+nz*o):g.moveTo(a+nx*o,b+nz*o);});g.stroke();};
-    if(fine){line(w*1.2,s.shade,.2);line(w*1.06,s.edge,.55);}else line(w*.99,s.edge,1);
+    if(fine){line(w*1.2,s.shade,.2);line(w*1.06,s.edge,.55);}else if(pass!==2)line(w*.99,s.edge,1);
+    if(pass===1){g.globalAlpha=1;return;}
     line(w*.94,s.base,1);line(w*.5,s.light,.4);
     for(let k=0;k<pts.length;k++){
       const [a,b,nx,nz]=at(k);if(!near(a,b,w))continue;const id=Math.round(a*31)*7+Math.round(b*53);
@@ -63,7 +64,7 @@ export function painter(g,[X0,Z0,X1,Z1]){
         if(q>3&&fine){g.globalAlpha=.85;g.strokeStyle=q&1?p.light:p.tip;g.lineWidth=.05;g.beginPath();g.moveTo(u,v);g.lineTo(u+(roll(id,q,68)-.5)*.16,v-.2);g.stroke();}
       }
       for(let q=0;q<5;q++){                                                       // grit and dust in the middle
-        const o=(roll(id,q,71)+roll(id,q,72)-1)*w*.8,u=a+nx*o+roll(id,q,73)*.4,v=b+nz*o+roll(id,q,74)*.4;
+        const o=(roll(id,q,71)+roll(id,q,72)-1)*w*(fine?.8:.4),u=a+nx*o+roll(id,q,73)*.4,v=b+nz*o+roll(id,q,74)*.4;
         g.globalAlpha=.34;oval(u,v,.1+.36*roll(id,q,75),.05+.13*roll(id,q,76),q%2?s.light:s.edge,roll(id,q,77)*1.2-.6);
       }
       if(fine&&roll(id,3,81)<.2){                                                        // a flat stone, lit from above, sitting in its own shade
@@ -74,7 +75,7 @@ export function painter(g,[X0,Z0,X1,Z1]){
     g.globalAlpha=1;
   }
   // a brook: soft uneven banks, damp earth, foam in pieces, long strokes of current. pts as in path
-  function river(pts,w,s,pal){
+  function river(pts,w,s,pal,fine=true){
     const wide=(k,add)=>{                                                          // one closed shape whose two banks wander on their own
       const L=[],R=[];pts.forEach((p,i)=>{const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)],l=Math.hypot(q[0]-o[0],q[1]-o[1])||1,nx=(q[1]-o[1])/l,nz=-(q[0]-o[0])/l;
         const a=k/2+add+(drift(p[0],p[1],3.4,91)-.5)*.75+(drift(p[0],p[1],1.1,92)-.5)*.28,b=k/2+add+(drift(p[0],p[1],3.1,93)-.5)*.75+(drift(p[0],p[1],1.2,94)-.5)*.28;L.push([p[0]+nx*a,p[1]+nz*a]);R.push([p[0]-nx*b,p[1]-nz*b]);});
@@ -83,7 +84,7 @@ export function painter(g,[X0,Z0,X1,Z1]){
     for(let k=1;k<pts.length;k++){
       const [a,b]=pts[k],[c,d]=pts[k-1],l=Math.hypot(a-c,b-d)||1,tx=(a-c)/l,tz=(b-d)/l,id=Math.round(a*31)*7+Math.round(b*53);if(a<X0-w||a>X1+w||b<Z0-w||b>Z1+w)continue;
       for(let q=0;q<4;q++){const o=(roll(id,q,101)-.5)*w*.8,u=a-tz*o,v=b+tx*o;g.globalAlpha=.16+.3*roll(id,q,102);oval(u,v,.2+.8*roll(id,q,103),.03+.035*roll(id,q,104),q%2?s.foam:s.light,Math.atan2(tz,tx));}
-      if(roll(id,1,105)<.4)for(let q=0;q<2;q++){const e=roll(id,q,106)<.5?1:-1,o=e*(w/2+.1+.35*roll(id,q,107)),u=a-tz*o,v=b+tx*o,r=.13+.24*roll(id,q,108);   // wet stones on the bank
+      if(fine&&roll(id,1,105)<.4)for(let q=0;q<2;q++){const e=roll(id,q,106)<.5?1:-1,o=e*(w/2+.1+.35*roll(id,q,107)),u=a-tz*o,v=b+tx*o,r=.13+.24*roll(id,q,108);   // wet stones on the bank
         g.globalAlpha=.5;oval(u+.03,v+.07,r*1.1,r*.76,s.damp);g.globalAlpha=1;oval(u,v,r,r*.68,s.stones[roll(id,q,109)*s.stones.length|0]);g.globalAlpha=.5;oval(u-r*.15,v-r*.15,r*.6,r*.3,s.foam);}
     }
     g.globalAlpha=1;

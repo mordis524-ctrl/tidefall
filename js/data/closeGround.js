@@ -8,11 +8,11 @@ export const GRAIN={
 };
 export const CARPET={
   cell:2,reach:13.5,fade:3,  // squares of 2 m, laid out to 13.5 m around the hero; over the last 3 m they grow smaller
-  tufts:30,flowers:7,stones:5,   // tries in every square (most are thrown out again: groups with clear ground between them)
-  rim:44,                    // more tries that only count right beside a road, where the grass hangs over it
+  tufts:44,flowers:7,stones:7,   // tries in every square (most are thrown out again: groups with clear ground between them)
+  rim:56,                    // more tries that only count right beside a road, where the grass hangs over it
   view:[11.5,15],            // the camera's distance along the ground (9.5 normally): when it draws back for a giant, the carpet sinks away
   low:.4,                    // Low graphics: this share of them
-  height:[.17,.34],          // meters
+  height:[.16,.32],          // meters
   sway:.05,part:.75,         // the wind; how far from the hero's feet the blades lean away
 };
 // the little stones on and beside the roads: [chance, smallest, biggest] in meters

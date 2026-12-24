@@ -65,7 +65,7 @@ function moss(g,oval,R,x,z,wide,n){
 // LOOKS: a paved round place, always the same one at the same spot, whichever tile paints it
 function plaza(g,oval,a,b,sharp=false){
   const R=stream(Math.round(a*31+b*17)+9001),arc=(r0,r1,t0,t1)=>{const e=.05;g.beginPath();g.arc(a,b,r1,t0+e/r1,t1-e/r1);g.arc(a,b,r0,t1-e/r0,t0+e/r0,true);g.closePath();};
-  g.globalAlpha=.4;oval(a+.1,b+.2,5.05,5,V.rim);g.globalAlpha=1;oval(a,b,4.8,4.8,V.joint);
+  if(sharp){g.globalAlpha=.22;oval(a+.03,b+.12,4.98,4.96,V.rim);g.globalAlpha=1;oval(a,b,4.9,4.9,V.rim);oval(a,b,4.84,4.84,V.shade);}else{g.globalAlpha=.4;oval(a+.1,b+.2,5.05,5,V.rim);}g.globalAlpha=1;oval(a,b,4.8,4.8,V.joint);
   for(const [r0,r1,n] of [[3.98,4.78,30],[3.2,3.94,23],[2.42,3.16,17],[1.66,2.38,12]]){
     const off=R()*6.28;
     for(let i=0;i<n;i++){
@@ -109,8 +109,8 @@ export function maskTile(x,z){
   const soft=(lists,w,rgb)=>{for(let i=0;i<9;i++){const v=Math.round(255*(i+1)/9);g.strokeStyle=`rgb(${rgb.map(c=>c*v)})`;g.lineWidth=w+1-i*.25;for(const l of lists){g.beginPath();l.forEach(([a,b],q)=>q?g.lineTo(a,b):g.moveTo(a,b));g.stroke();}}};
   const round=(a,b,r)=>{for(let i=0;i<5;i++){g.fillStyle=`rgb(0,0,${51*(i+1)})`;g.beginPath();g.arc(a,b,r+.25-i*.12,0,7);g.fill();}};
   const by=l=>l.some(([a,b])=>a>x-6&&a<x+span+6&&b>z-6&&b<z+span+6);
-  soft(ways.filter(by).map(wander),4.55,[1,0,0]);soft(waters.filter(by),9.1,[0,1,0]);
-  if(x<=4&&x+span>=-24&&z<=118&&z+span>=92){g.fillStyle='#0f0';g.beginPath();g.ellipse(-10,105,7.4,8.4,.47,0,7);g.fill();}
+  soft(ways.filter(by).map(wander),4.55,[1,0,0]);soft(waters.filter(by),8.05,[0,1,0]);
+  if(x<=4&&x+span>=-24&&z<=118&&z+span>=92){for(let i=0;i<9;i++){g.fillStyle=`rgb(0,${Math.round(255*(i+1)/9)},0)`;g.beginPath();g.ellipse(-10,105,7.45*.87+.5-i*.125,7.45+.5-i*.125,.47,0,7);g.fill();}}
   for(const [a,b] of posts)round(a,b,4.7);round(...den,14);round(...grotto,10);
   g.fillStyle='#00f';g.fillRect(cx-15,cz-12,30,24);
   g.fillStyle='#0f0';const ring=new Path2D();ring.rect(x-9,z-9,span+18,span+18);ring.addPath(x<-160?cave:boundary);g.fill(ring,'evenodd');
@@ -148,9 +148,12 @@ export function paintTile(x,z,seed,rich=false){
   }
   }
   g.globalAlpha=1;
-  if(rich)for(const w of waters)brush.river(w,8,BROOK,pal);
+  // CLOSE GROUND: the roads end at the water, the bridges carry them over it
+  if(rich===3){for(const p of [1,2])for(const w of ways)brush.path(w,4.7,TRACK,pal,false,p);}
+  if(rich)for(const w of waters)brush.river(w,8,BROOK,pal,rich!==3);
   else for(const [w,c] of [[9,P.moss],[8.4,P.foam],[8,P.shallows],[6.4,P.pool],[3.9,P.sea]])banks(g,brook,c,w);
-  if(rich)for(const w of ways)brush.path(w,4.7,TRACK,pal,rich!==3);
+  if(rich===3);
+  else if(rich)for(const w of ways)brush.path(w,4.7,TRACK,pal);
   else for(const [w,c] of [[5.1,P.rut],[4.7,P.road],[2.9,P.dust]]){
     g.globalAlpha=w===5.1?.65:w===2.9?.44:1;banks(g,trails,c,w);
   }
