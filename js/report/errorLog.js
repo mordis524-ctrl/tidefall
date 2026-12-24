@@ -14,7 +14,7 @@
   const say = console.error; console.error = function (...a) { try { const er = a.find(x => x instanceof Error); add('game', a.map(x => x instanceof Error ? x.message : typeof x === 'object' ? '' : x).join(' '), spot(er?.stack)); } catch { /* never in the way */ } return say.apply(this, a); };
   const open = why => import(new URL('js/ui/report.js', document.baseURI)).then(m => m.openReport({ why })).catch(() => {});
   // the graphics card gave up: the picture stands still for good, so say it
-  document.addEventListener('webglcontextlost', e => { if (e.target.isConnected && e.target.width > 300) { add('error', 'The graphics card stopped (webglcontextlost)'); setTimeout(() => open('picture'), 600); } }, true);
+  document.addEventListener('webglcontextlost', e => { if (e.target === tfErrors.canvas) { add('error', 'The graphics card stopped (webglcontextlost)'); setTimeout(() => open('picture'), 600); } }, true);
   // stuck on the loading screen: a small button on it
   function offer() {
     const l = document.getElementById('load'); if (!l || l.style.opacity === '0' || l.matches('.go,.door') || document.getElementById('door') || document.getElementById('coopLobby') || l.querySelector('.ldStuck')) return;

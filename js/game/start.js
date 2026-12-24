@@ -72,9 +72,10 @@ if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
 // REPORT ("Report a problem", js/ui/report.js): what only the game knows. No hero name, no address of the page (a password can be in it).
+if(globalThis.tfErrors)tfErrors.canvas=renderer.domElement;   // the one picture whose end is the end (small stages let go of theirs on purpose)
 reportFacts(()=>{const P=player.position,n=enemies.filter(e=>!e.dead).length,gl=renderer.getContext(),card=gl.getExtension('WEBGL_debug_renderer_info');return [
   ['Where',G.hero?`${ZONE.name}${NEW.demo?', demo':''} (${Math.round(P.x)}, ${Math.round(P.z)})`:'the title screen'],
-  ...(G.hero?[['Hero',`${CLASSES[G.hero.cls||'warrior']?.name}, level ${st.lvl}, health ${Math.round(st.hp)} of ${Math.round(st.maxHp)}${st.dead?', down':''}`],['Around',`${n} enemies${G.boss?', fighting '+G.boss.def.name:''}`]]:[]),
+  ...(G.hero?[['Hero',`${CLASSES[G.hero.cls||'warrior']?.name}, level ${st.lvl}, health ${Math.round(st.hp)} of ${Math.round(st.maxHp)}${st.dead?', down':''}`],['Enemies nearby',n+(G.boss?', fighting '+G.boss.def.name:'')]]:[]),
   ['Two players',coop.on?(coop.host?'yes, hosting':'yes, joined'):'no'],['Graphics',`${graphics.high?'High':'Low'}, ${card?gl.getParameter(card.UNMASKED_RENDERER_WEBGL):'unknown card'}`]];});
 // FPS METER: F8 or ?fps (js/graphics/fpsMeter.js)
 let meter=null;const meterOn=yes=>{try{localStorage.setItem('tf_fps',yes?'1':'0');}catch{/* storage blocked */}if(meter)meter.show(yes);else if(yes)import('../graphics/fpsMeter.js').then(m=>{meter=m.fpsMeter;meter.show(true);});};
