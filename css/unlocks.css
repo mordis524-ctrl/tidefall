@@ -10,7 +10,7 @@
 .abLock .ic{position:relative;width:50%;height:50%;color:#d8fff8;--ic-halo:#07122e;transform-origin:50% 22%;filter:drop-shadow(0 0 5px #7fe9e088)}
 .abLock b{position:absolute;left:50%;top:calc(-25*var(--lu));translate:-50% 0;white-space:nowrap;font:800 max(11px,calc(28*var(--lu)))/1 Nunito,Inter,sans-serif;color:#eafffb;-webkit-text-stroke:max(3px,calc(6*var(--lu))) #07122e;paint-order:stroke fill;stroke-linejoin:round}
 .abLock u{text-decoration:none}
-@media (max-width:1700px){.abLock u{display:none}}   /* anything but a big screen: only the number, or the words run into each other */
+@media (max-width:1700px){.abLock u{display:none}.abLock b::before{content:'Lv '}}   /* anything but a big screen: "Lv 2", or the words run into each other */
 /* ---------- just learned: it calls until it is used ---------- */
 .ab.fresh{z-index:3}
 .ab.fresh>img{animation:lnGlow 1.15s ease-in-out infinite alternate}

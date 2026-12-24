@@ -115,7 +115,7 @@ export function createOpening(g) {
     await new Promise(done => S.look(formOf({ cls: draft.cls, lvl: 1 }).model, draft, () => { wear(); pool.splash.value = .5; sfx('cardTick'); }, done)); S.close(); goalGray = 0; shot(pool.eye, pool.aim, { seconds: .9, fov: 60 }); call(WORDS.face); await wait(3.6);
     // something comes up out of the sea behind him: seen only in the water
     const C = PLACES.crab; await crabReady(); crab.make(...C.sea, groundY(...C.sea) - 1.4); crab.face({ x: C.sea[0], z: 0 }); const g0 = crab.g.position, a = V(g0.x, g0.y, g0.z), b = V(C.rise[0], Math.max(groundY(...C.rise), -1.25), C.rise[1]); crab.play('walking', .7); let k = 0; tick = dt => { k = Math.min(1, k + dt / 3.4); crab.g.position.lerpVectors(a, b, ease(k)); };
-    sfx('crabHeave'); await wait(1.5); pool.splash.value = .7; call(WORDS.rock[0]); await wait(3.2); pool.splash.value = 1; G.shake = .12; sfx('giantStep'); crab.claw(1, 3.2); sfx('clawLift'); call(WORDS.rock[1]); await wait(2.6); tick = null;
+    sfx('crabHeave'); await wait(1.5); pool.splash.value = .7; call(WORDS.rock[0]); pool.peek(1); await wait(3.2); pool.splash.value = 1; G.shake = .12; sfx('giantStep'); crab.claw(1, 3.2); sfx('clawLift'); call(WORDS.rock[1]); await wait(2.6); tick = null;
   }
   // the pool is solid, except in the fight: the crab stands on it, and it would stop arrows and spells from being aimed at him
   const edge = { x: PLACES.pool.at[0], z: PLACES.pool.at[1], r: .95 };
@@ -137,7 +137,7 @@ export function createOpening(g) {
     tick = dt => { crab.tilt(.05 * Math.sin(G.t * 17)); crab.health(.45); if (st.cd.Q > was + .05) { armed = 1.8; hitsAt = crab.hits; } was = st.cd.Q; if (armed > 0) armed -= dt; else if (st.cd.Q > .6) st.cd.Q = .6; nag -= dt; if (nag < 0) { nag = 9; call(WORDS.fight.remind); } };
     await until(() => armed > 0 && crab.hits > hitsAt); tick = null; btn?.classList.remove('opGlow'); S.hint(''); crab.tilt(0);
     // 4. the shell cracks, the sea takes it back
-    const p = crab.g.position; sfx('shatter'); sfx('crabRoar'); G.shake = .55; crab.health(0); burst(p.x, 1.6, p.z, new T.Color(2.6, 2, .8), 46); burst(p.x, 1.2, p.z, new T.Color(2.2, .8, .5), 30); ringFx(p.x, p.z, .6, 6, new T.Color(2.6, 2, .7), .8); crab.crack(); crab.leave(); crab.claw(0, 14); crab.flinch(1.5); crab.play('flipped', .8);
+    const p = crab.g.position; sfx('shatter'); sfx('crabRoar'); G.shake = .55; crab.health(0); burst(p.x, 1.6, p.z, new T.Color(2.6, 2, .8), 46); burst(p.x, 1.2, p.z, new T.Color(2.2, .8, .5), 30); ringFx(p.x, p.z, .6, 6, new T.Color(2.6, 2, .7), .8); crab.stuck(false); crab.crack(); crab.leave(); crab.claw(0, 14); crab.flinch(1.5); crab.play('flipped', .8);
     await wait(.8); hold(true); const f = p.clone(), to = V(...PLACES.crab.sea); to.set(PLACES.crab.sea[0], -3.2, PLACES.crab.sea[1]); let k = 0; sfx('seaTake'); crab.bars(false); tick = dt => { k = Math.min(1, k + dt / 2.8); const m = k * k; crab.g.position.lerpVectors(f, to, m); crab.g.position.y = Math.min(f.y, groundY(crab.g.position.x, crab.g.position.z)) - (k > .7 ? (k - .7) * 5 : 0); crab.g.rotation.y += dt * .7; }; await wait(2.8); tick = null; ringFx(to.x, to.z - 2.2, .5, 4, new T.Color(1.2, 1.8, 1.9), 1); crab.remove(); S.fight(false); leanGoal = 0;
   }
   async function slam(n) {
@@ -145,7 +145,7 @@ export function createOpening(g) {
     tick = dt => { t += dt; if (!rolled) crab.face(player.position, 1 - Math.exp(-dt * 6)); if (!rolled) { const p = player.position; if (st.dodge) { rolled = true; at.set(p.x, 0, p.z); } else at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
     await until(() => rolled || t >= LONG); tick = dt => { crab.mark(at.x, at.z, R, 1); }; await wait(rolled ? .30 : .12); crab.claw(-1, 26); await wait(.14); tick = null; crab.mark(0, 0, 0, null); S.hint('');
     sfx('crabThud'); sfx('slam'); G.shake = .5; poof(at.x, at.z, 2.2); ringFx(at.x, at.z, .4, 3.4, new T.Color(2.2, 1.7, 1.1), .5); const p = player.position, d = Math.hypot(p.x - at.x, p.z - at.z);
-    if (rolled) { await wait(.35); return true; }
+    if (rolled) { crab.stuck(true, at.x, at.z); burst(at.x, .4, at.z, new T.Color(1.7, 1.25, .8), 34); await wait(.35); return true; }
     // not in time: it shoves him over, nothing worse
     if (d < R + .4) { sfx('hurt'); burst(p.x, 1, p.z, new T.Color(2, 1.6, 1.1), 12); hold(true); const g0 = crab.g.position, ux = (p.x - g0.x) || .01, uz = p.z - g0.z, l = Math.hypot(ux, uz) || 1, a = p.clone(); let k = 0; tick = dt => { k = Math.min(1, k + dt / .4); const x = a.x + ux / l * 1.6 * ease(k), z = a.z + uz / l * 1.6 * ease(k); if (g.walkable(x, z)) { p.x = x; p.z = z; p.y = groundY(x, z) + Math.sin(k * Math.PI) * .5; } }; await wait(.45); tick = null; hold(false); }
     crab.claw(0, 6); await wait(.8); return false;

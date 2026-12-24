@@ -75,3 +75,6 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - Death: the mask halves look like gray paper, her face turns into a flat black oval for a moment.
 - Too easy for the Summoner (1.2 tries); the Rogue wins in 105 s, 2 to 3 minutes is the goal.
 - **Start island, batch 1 (Dec 24, behind its link, whole 8 in the second blind round, small changes after it not scored):** stone steps 6.5, look a little flat from high up; water 7 and tree shade 7, both changed again since; empty plots 7.5, look bare (idea: half-built frames); flowers spread too evenly; Wendell's boat does nothing yet with two players. Notes: docs/handover/island.md
+
+## The opening on the beach (blind, Dec 24: 5.5, branch island/batch2)
+Minnow's own model. A fire that holds up close. The first Cleave needs a bigger arc. More in docs/handover/opening.md.

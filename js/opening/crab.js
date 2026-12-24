@@ -7,11 +7,17 @@ import { toonOf } from '../core.js';
 import { PLACES } from '../data/opening.js';
 
 const X = new T.Vector3(), q = new T.Quaternion(), pq = new T.Quaternion(), wq = new T.Quaternion();
+function starTex() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * .6283 - 1.571, r = i % 2 ? 11 : 26; x[i ? 'lineTo' : 'moveTo'](32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } x.closePath(); x.lineJoin = 'round'; x.strokeStyle = '#3a1c3c'; x.lineWidth = 9; x.stroke(); x.fillStyle = '#fff'; x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 export function createCrab({ scene, enemies, makeEnemy, player, walkable, groundY, sfx, burst, ringFx, poof, G, st }) {
   const C = PLACES.crab, HP = 1000; needModel('barrelCrab');
-  const mark = new T.Group(), ringM = new T.MeshBasicMaterial({ color: '#ff5b3c', transparent: true, opacity: .95, depthWrite: false, toneMapped: false }), fillM = new T.MeshBasicMaterial({ color: '#ff5b3c', transparent: true, opacity: .34, depthWrite: false, toneMapped: false });
-  const ring = new T.Mesh(new T.RingGeometry(.93, 1, 56).rotateX(-Math.PI / 2), ringM), fill = new T.Mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), fillM); mark.add(ring, fill); mark.visible = false; mark.renderOrder = 4; for (const m of [ring, fill]) m.userData.painted = true; scene.add(mark);
-  let e = null, solid = false, now = '', arm = 0, want = 0, armEase = 9, big = 1, last = HP, shown = 1, mood = 0, tilt = 0, bones = null, gone = false;
+  const mark = new T.Group(), ringM = new T.MeshBasicMaterial({ color: '#ff5b3c', transparent: true, opacity: .95, depthWrite: false, toneMapped: false }), fillM = new T.MeshBasicMaterial({ color: '#ff5b3c', transparent: true, opacity: .46, depthWrite: false, toneMapped: false });
+  const ring = new T.Mesh(new T.RingGeometry(.88, 1, 56).rotateX(-Math.PI / 2), ringM), fill = new T.Mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), fillM); mark.add(ring, fill); mark.visible = false; mark.renderOrder = 4; for (const m of [ring, fill]) m.userData.painted = true; scene.add(mark);
+  // where the claw went in: cracks in the sand and a heap round it, and stars over his head while he pulls
+  const hole = new T.Group(), starMat = new T.SpriteMaterial({ map: starTex(), color: new T.Color(1.6, 1.35, .5), transparent: true, depthWrite: false, toneMapped: false }), stars = [0, 1, 2, 3].map(() => { const s = new T.Sprite(starMat); s.scale.setScalar(.55); s.visible = false; s.renderOrder = 12; scene.add(s); return s; }); hole.visible = false; scene.add(hole);
+  { const crackM = new T.MeshBasicMaterial({ color: '#7a4a4e', transparent: true, opacity: .8, depthWrite: false }), pos = []; for (let i = 0; i < 9; i++) { let a = i / 9 * 6.283 + .3 * Math.sin(i * 5), x = Math.sin(a) * .3, z = Math.cos(a) * .3, w = .13; const L = 3 + i % 2; for (let k = 0; k < L; k++) { const b = a + .5 * Math.sin(i * 3 + k * 2.4), l = .42 + .12 * (i % 3), nx = x + Math.sin(b) * l, nz = z + Math.cos(b) * l, w2 = k === L - 1 ? 0 : w * .62, px = Math.cos(b), pz = -Math.sin(b); pos.push(x - px * w, 0, z - pz * w, nx + px * w2, 0, nz + pz * w2, x + px * w, 0, z + pz * w, x - px * w, 0, z - pz * w, nx - px * w2, 0, nz - pz * w2, nx + px * w2, 0, nz + pz * w2); x = nx; z = nz; w = w2; } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); crackM.side = T.DoubleSide; const m = new T.Mesh(g, crackM); m.position.y = .06; m.userData.painted = true; hole.add(m);
+    const heapM = toonOf(new T.MeshStandardMaterial({ color: '#e9bd8c', roughness: 1 })), hg = new T.IcosahedronGeometry(1, 1); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, r = .72 + .16 * Math.sin(i * 4), b = new T.Mesh(hg, heapM); b.position.set(Math.sin(a) * r, .02, Math.cos(a) * r); b.scale.set(.30 + .08 * (i % 3), .17 + .07 * (i % 2), .27); b.rotation.y = a; b.castShadow = b.receiveShadow = true; hole.add(b); } }
+  let dizzy = false, e = null, solid = false, now = '', arm = 0, want = 0, armEase = 9, big = 1, last = HP, shown = 1, mood = 0, tilt = 0, bones = null, gone = false;
   // the rock on his back: to anybody watching he is one, until it breaks and the gold shows
   let rock = null; const bits = [], inkMat = new T.MeshBasicMaterial({ color: '#1a0f33', side: T.BackSide }), stoneMat = toonOf(new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   const stone = (r, seed, n0 = 1) => { let geo = new T.IcosahedronGeometry(1, n0 === 1 ? 1 : 5); const a = geo.attributes.position, col = new Float32Array(a.count * 3), c = new T.Color(), n = new T.Vector3(), cut = [];
@@ -36,15 +42,18 @@ export function createCrab({ scene, enemies, makeEnemy, player, walkable, ground
     claw(v, speed = 9) { want = v; armEase = speed; }, flinch(k = 1) { mood = k; }, tilt(v) { tilt = v; },
     face(p, k = 1) { const w = Math.atan2(p.x - e.g.position.x, p.z - e.g.position.z); let d = w - e.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); e.g.rotation.y += d * k; },
     mark(x, z, r, k) { mark.visible = k != null; if (k == null) return; mark.position.set(x, groundY(x, z) + .07, z); ring.scale.setScalar(r); fill.scale.setScalar(Math.max(.02, r * k)); ringM.opacity = .7 + .3 * Math.sin(G.t * 14); },
+    stuck(on, x = 0, z = 0) { dizzy = on; for (const s of stars) s.visible = on; if (on) { hole.position.set(x, groundY(x, z), z); hole.scale.setScalar(.2); } hole.visible = on || hole.visible; if (!on) hole.userData.left = 2.5; },
     crack() { if (!rock) return; const at = rock.getWorldPosition(new T.Vector3()); rock.removeFromParent(); rock.geometry.dispose(); rock = null;
       for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283, m = stone([.20 + .12 * (i % 3), .16 + .08 * (i % 2), .2], i); m.position.set(at.x + Math.sin(a) * .5, at.y + .3 * Math.cos(i * 2), at.z + Math.cos(a) * .5); scene.add(m); bits.push({ m, v: new T.Vector3(Math.sin(a) * (2.6 + i % 3), 4.5 + i % 4, Math.cos(a) * (2.6 + i % 2)), t: 0 }); } },
     health(v) { shown = v; },
     // where the big claw is, on the ground
     tip(out = new T.Vector3()) { (bones?.clawR || e.g).getWorldPosition(out); return out; },
     leave() { gone = true; solid = false; e.staged = true; const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); if (st.target === e) st.target = null; },
-    remove() { if (e) { if (!gone) api.leave(); scene.remove(e.g); } scene.remove(mark); mark.visible = false; e = null; },
+    remove() { api.stuck(false); if (e) { if (!gone) api.leave(); scene.remove(e.g); } scene.remove(mark); mark.visible = false; e = null; },
     update(dt) {
       for (let i = bits.length; i--;) { const b = bits[i], p = b.m.position; b.t += dt; b.v.y -= 15 * dt; p.addScaledVector(b.v, dt); const y = groundY(p.x, p.z) + .12; if (p.y < y) { p.y = y; b.v.y *= -.3; b.v.x *= .6; b.v.z *= .6; } else { b.m.rotation.x += dt * 6; b.m.rotation.z += dt * 4; } if (b.t > 2.2) b.m.scale.setScalar(Math.max(.001, 1 - (b.t - 2.2) / .5)); if (b.t > 2.7) { b.m.removeFromParent(); b.m.geometry.dispose(); bits.splice(i, 1); } }
+      if (hole.visible) { const h = hole.scale.x; if (dizzy) hole.scale.setScalar(h + (1 - h) * (1 - Math.exp(-dt * 16))); else if ((hole.userData.left -= dt) < 0) { hole.scale.setScalar(h - dt * 2); if (h < .1) hole.visible = false; } }
+      if (dizzy && e) stars.forEach((s, i) => { const a = G.t * 3.4 + i * 1.571, p = e.g.position; s.position.set(p.x + Math.cos(a) * 1.15, p.y + 3.55 + .12 * Math.sin(a * 2), p.z + Math.sin(a) * .7); });
       if (!e) return; const M = e.crabMdl; M?.mixer.update(dt); e.stun = 0; e.flip = 0; e.kb.set(0, 0, 0);
       if (e.hp < last) { api.hits++; api.taken += last - e.hp; mood = Math.max(mood, .7); } e.hp = last = HP; if (e.fg) { e.fg.scale.x += (Math.max(.02, shown) * e.bw - e.fg.scale.x) * (1 - Math.exp(-dt * 8)); }
       arm += (want - arm) * (1 - Math.exp(-dt * armEase)); mood = Math.max(0, mood - dt * 2.6); 
