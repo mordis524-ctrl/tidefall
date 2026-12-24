@@ -1,0 +1,52 @@
+/* CONTROLLER (switch `controller`): the ring around the chosen thing, the line of buttons, the letter board, the pictures on the ability bar.
+   js/controls/padRun.js loads this file itself, only with the switch on. Later: a line in <template id="styles"> in index.html, after css/uiSize.css. */
+#padLayer{--ink:#07122e;--u:min(calc(100vw/1920),calc(100vh/1080));position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;z-index:200;color:#f4fffd;font:700 max(15px,calc(24*var(--u)))/1.25 Nunito,system-ui,sans-serif}
+html:not(.padOn) :is(#padRing,#padLegend){display:none}
+#padRing[hidden],#padLegend[hidden],#padNote[hidden]{display:none}
+html.padOn,html.padOn *{cursor:none!important}
+html.padOn :is(button,input,select,[tabindex]):focus{outline:none!important}
+
+/* the ring: gold between two dark lines, so it stands on glass, paper and pictures alike */
+#padRing{position:absolute;left:0;top:0;box-sizing:border-box;border:max(3px,calc(5*var(--u))) solid #ffe08a;box-shadow:0 0 0 max(2px,calc(3*var(--u))) var(--ink),inset 0 0 0 max(1.5px,calc(2.5*var(--u))) var(--ink),0 0 calc(34*var(--u)) calc(8*var(--u)) #ffcf6a88;transition:transform .09s ease-out,width .09s ease-out,height .09s ease-out;animation:padBreath 1.5s ease-in-out infinite alternate}
+@keyframes padBreath{from{border-color:#ffd56a}to{border-color:#fff3c8}}
+
+/* what the buttons do right now */
+#padLegend{position:absolute;left:50%;bottom:max(6px,calc(10*var(--u)));transform:translateX(-50%);display:flex;align-items:center;gap:max(14px,calc(28*var(--u)));padding:max(3px,calc(5*var(--u))) max(14px,calc(26*var(--u)));border-radius:99px;background:#07122ed9;box-shadow:0 0 0 max(1.5px,calc(2.5*var(--u))) #a8fff266;white-space:nowrap}
+#padLegend.high{bottom:auto;top:max(10px,calc(18*var(--u)))}
+#padLegend span{display:flex;align-items:center;gap:max(6px,calc(10*var(--u)))}#padLegend .tight{margin-right:calc(-20*var(--u))}
+#padLegend i{display:flex}#padLegend .pad-ic{width:max(24px,calc(38*var(--u)));height:max(24px,calc(38*var(--u)))}
+.pad-ic{display:block;overflow:visible}
+
+/* a word to the player */
+#padNote{position:absolute;left:50%;top:max(16px,calc(30*var(--u)));transform:translateX(-50%);max-width:80vw;padding:max(9px,calc(14*var(--u))) max(20px,calc(34*var(--u)));border-radius:99px;background:linear-gradient(#15477aee,#0b2442f2);box-shadow:0 0 0 max(2px,calc(3*var(--u))) #a8fff2,0 0 0 max(5px,calc(7*var(--u))) var(--ink);font-size:max(16px,calc(28*var(--u)));text-align:center}
+
+/* ability bar: the pictures sit where the letters sat, a little bigger */
+html.padOn #abil .ab small:has(.pad-ic){line-height:0;background:none;padding:0}
+html.padOn #abil .ab small .pad-ic{width:30px;height:30px}
+html.padOn.glassTide #bottom #abil .ab small:has(.pad-ic){top:calc(-27*var(--u))}
+html.padOn.glassTide #bottom #abil .ab small .pad-ic{width:calc(56*var(--u));height:calc(56*var(--u))}
+html.padOn.glassTide #bottom #abil :is(#aS,#aP) small .pad-ic{width:calc(50*var(--u));height:calc(50*var(--u))}
+
+/* something to use: over the thing itself */
+#padUse{--ink:#07122e;--u:min(calc(100vw/1920),calc(100vh/1080));position:fixed;left:0;top:0;z-index:8;display:flex;align-items:center;gap:max(7px,calc(11*var(--u)));padding:max(4px,calc(7*var(--u))) max(14px,calc(24*var(--u))) max(4px,calc(7*var(--u))) max(8px,calc(13*var(--u)));border-radius:99px;pointer-events:none;color:#fff8df;background:linear-gradient(#15477aee,#0b2442f2);box-shadow:0 0 0 max(2px,calc(3*var(--u))) #ffe08a,0 0 0 max(4px,calc(6*var(--u))) var(--ink);font:700 max(16px,calc(27*var(--u)))/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;will-change:transform}
+#padUse[hidden]{display:none}#padUse .pad-ic{width:max(26px,calc(42*var(--u)));height:max(26px,calc(42*var(--u)))}
+html:not(.padOn) #padUse{display:none}
+html.padOn .loot.padNear{visibility:hidden}   /* its name stands in the line above */
+html.padOn #demoLook{border-color:#ffe08a}
+
+/* the letter board */
+#padBoard{--ink:#07122e;--u:min(calc(100vw/1920),calc(100vh/1080));--k:max(42px,calc(82*var(--u)));position:fixed;inset:0;z-index:130;display:grid;place-items:center;background:#041022b8;color:#f4fffd;font:700 max(17px,calc(30*var(--u)))/1.2 Nunito,system-ui,sans-serif}
+#padBoard section{display:grid;justify-items:center;gap:max(10px,calc(20*var(--u)));padding:max(18px,calc(36*var(--u))) max(22px,calc(48*var(--u)));border-radius:calc(54*var(--u));background:linear-gradient(165deg,#1c6b7ef5,#0d2a4ffa 55%,#0a1d3d);box-shadow:0 0 0 max(2.5px,calc(4*var(--u))) #a8fff2,0 0 0 max(6px,calc(9*var(--u))) var(--ink),0 calc(26*var(--u)) calc(70*var(--u)) #0009}
+#padBoard h2{margin:0;font:700 max(24px,calc(50*var(--u)))/1.1 Fraunces,Georgia,serif;color:#ffe08a;-webkit-text-stroke:max(4px,calc(8*var(--u))) var(--ink);paint-order:stroke fill}
+#padBoard .pbLine{display:flex;align-items:center;justify-content:center;min-width:min(74vw,calc(720*var(--u)));height:max(44px,calc(80*var(--u)));border-radius:calc(28*var(--u));background:#061a34;box-shadow:inset 0 0 0 max(2px,calc(3*var(--u))) #4d9fb0;font-size:max(24px,calc(46*var(--u)));white-space:pre}
+#padBoard .pbLine i{width:max(3px,calc(4*var(--u)));height:62%;margin-left:.08em;border-radius:3px;background:#ffe08a;animation:padBlink 1.05s steps(2,jump-none) infinite}
+@keyframes padBlink{from{opacity:1}to{opacity:0}}
+#padBoard .pbKeys{display:grid;grid-template-columns:repeat(10,var(--k));gap:max(6px,calc(11*var(--u)))}
+#padBoard button{appearance:none;margin:0;min-width:0;min-height:0;border:0;color:#f4fffd;font:inherit;border-radius:max(12px,calc(22*var(--u)));background:linear-gradient(#2c86a2,#1a4a7c);box-shadow:0 0 0 max(1.5px,calc(2.5*var(--u))) var(--ink),inset 0 max(2px,calc(3*var(--u))) 0 #ffffff40;text-transform:none;letter-spacing:0;padding:0}
+#padBoard .pbKeys button{width:var(--k);height:calc(var(--k)*.86);font-size:max(20px,calc(39*var(--u)));display:grid;place-items:center}
+#padBoard .pbBlank u{display:block;width:46%;height:26%;border:solid #f4fffd;border-width:0 max(2px,calc(4*var(--u))) max(2px,calc(4*var(--u)));border-radius:0 0 4px 4px;text-decoration:none}
+#padBoard .pbActs{display:flex;gap:max(10px,calc(18*var(--u)));flex-wrap:wrap;justify-content:center}
+#padBoard .pbActs button{display:flex;align-items:center;gap:.4em;padding:max(9px,calc(15*var(--u))) max(16px,calc(30*var(--u)))}#padBoard em{font-style:normal}
+#padBoard .pbActs .pbDone{color:#2a1a06;background:linear-gradient(#ffe9a8,#f0b445)}
+@media(prefers-reduced-motion:reduce){#padRing,#padBoard .pbLine i{animation:none}#padRing{transition:none}}
+html.padOn #demoLook::before{content:var(--pad-use)}

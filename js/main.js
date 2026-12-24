@@ -4,6 +4,7 @@
 import { models, place, step } from './ui/loading.js';   // the loading screen: first, and small
 await (await import('./lock.js')).door();   // LOCK: the password, before anything loads (js/lock.js, LOCKED)
 await globalThis.tfStyles;   // index.html: every css file is here
+if((await import('./data/tonight.js')).NEW.controller)await import('./controls/padRun.js');   // CONTROLLER: before the lobby, so that has it too
 // CO-OP (?coop): the lobby comes first, because the friend's browser has to build the host's rooms (js/coop/lobby.js).
 if(new URLSearchParams(location.search).has('coop'))await (await import('./coop/lobby.js')).openLobby();
 // ZONE TITLES: the name of the place goes up before the world is built (js/zoneTitle/zoneTitle.js).
