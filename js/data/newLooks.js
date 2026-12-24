@@ -31,7 +31,7 @@ export const NEW = {
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
-  soulFlames: true,     // on by the owner's word (Dec 24, 12:52 pm). SOULS: crystal flames with a scratched mark instead of glowing balls, the five of the Keep so far. The balls: &old=soulFlames, black marks: &marks=black (js/data/soulFlames.js)
+  soulFlames: true,     // on by the owner's word (Dec 24; frozen glass with black marks, 1:28 pm). SOULS: all twelve are flames of glass with their own mark cut in. The old balls: &old=soulFlames (js/data/soulFlames.js)
   tidestones: true,     // the five gem pictures, one per rank
   // extras
   bossClips: false,     // after a boss falls: a button that saves the fight as a video (js/share/clip.js)
