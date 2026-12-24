@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-24 (12:50 pm) - Claude (Opus 5.6): sounds of Bellwake, "Report a problem", two music spots, live
+- **Birds, wind and water in Bellwake** (`valeSounds`, on by the owner's word, 12:24 pm): js/audio/ambience.js, every number in js/data/ambience.js. Made in code, nothing to download. They follow the player (brook, shore, the demo's waterfall), the birds stop while enemies are awake near you, all of it follows the Volume slider. Off: `&old=valeSounds`. Hear and measure it: `node tools/ambience-check.mjs out.wav` (4 to 18 dB under the music).
+- **"Report a problem"** in the pause menu and in Settings: js/ui/report.js, words js/data/report.js, css/report.css. js/report/errorLog.js is a plain script before everything else and keeps the last 10 errors. It copies a text, sends nothing, and never holds the hero's name, an address or a password. It opens by itself when the graphics card gives up; a stuck loading screen gets a small button after 90 s, or 6 s after an error.
+- **Music spots, waiting for the owner's Suno songs:** `vale` and `captain` in js/data/music.js with `here: false`, so nothing is asked for and the music is what it was. How to put a song in is written there. A boss's song starts with his entrance and ends with him (`bossMusic`, js/music.js).
+- **Checked:** `node tools/report/check.mjs` (21 points, all good), the co-op rules, the demo's story up to the Keep, seven places and the title load without new errors. **Not checked:** by ear, on a real phone, in Firefox or Safari. Nobody has scored the sounds.
+
 ## 2026-12-24 (11:20 am) - Claude (Opus 5.6): the Keep in the demo
 - **Enemies walk around things** (js/game/enemyUpdate.js, `jammed`, `corner`, all zones): a crate right between an enemy and the hero held it there forever and the room never got clear. Test: `node tools/bots/corner.mjs <zone> <seed>`: in the Keep 15 of 80 stuck before, 3 now; Ember Depths still 19 of 64 in the worst spots.
 - **The Captain's slow entrance and his death scene are on in the demo** (`captainEnters`, without the boss door): about 8 s, nothing is built while it plays. Test: tools/demo/captain.mjs.
