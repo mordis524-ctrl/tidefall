@@ -4,6 +4,7 @@
 //  shoreDock     the dock, its lanterns, the boat beside it
 //  islandSky     clouds and far islands (seen from the knoll)
 //  islandLife    sea creatures, petals; also opens the view on the hero (keep it last)
+import { HERO_MARK } from '../data/heroMark.js';
 import * as T from 'three';
 import { PLAN } from '../data/startIsland.js';
 import { SOLID, PLACES } from '../data/startIslandSolid.js';
@@ -67,7 +68,7 @@ export const SHORE_KIT = {
     let first = true;
     ctx.handles.islandLife = t => {
       const dt = Math.min(.1, Math.max(0, t - then)); then = t; time.value = t; for (const m of mixers) m.update(dt); swim.tick(t);
-      const p = heroOnIsland.at; if (p) hero.value.set(p.x, p.y + .95, p.z, 1);
+      const p = heroOnIsland.at; if (p) hero.value.set(p.x, p.y + .95, p.z, HERO_MARK.openInTowns ? 1 : 0);
       tickFaders(dt);
       if (first) { first = false; heroRing(ctx.scene); ctx.scene.traverse(q => { if (q.isMesh && !Array.isArray(q.material) && ['leaves', 'trunk', 'lanterns'].includes(q.userData.part)) seeThrough(q.material, q.isInstancedMesh && q.userData.part === 'leaves'); }); }   // the blossom trees
     };

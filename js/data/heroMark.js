@@ -1,6 +1,8 @@
 // FINDING YOUR HERO IN A BIG CROWD (switch `heroMark`): every number and color. Code: js/fx/heroMark.js (what is drawn), js/game/heroMark.js (when).
 // Everything grows with one number, k: 0 = he stands alone and nothing is drawn, 1 = he is covered or in the middle of a pile.
 export const HERO_MARK = {
+  openInTowns: true,   // may big things (houses, roofs, bridges, tall trees) open or fade in front of the hero in towns? false = they stay whole there and he shows as a shape through them.
+                       // Towns = zones of kind 'town' and Redmoon's city. Fighting areas always keep theirs. (js/land/land.js, js/island/paint.js, js/kit/shoreKit.js)
   me:     { line: '#d8f3fb', ring: '#5fe9ff', pool: '#59d8ff', veil: '#7deeff' },   // your own hero: moonlit water. Just under the brightness that glows (js/graphics/post.js), or the glow would wash out his dark line
   friend: { line: '#ffecd2', ring: '#ffc48a', pool: '#ff9a4d', veil: '#ffb877' },   // CO-OP: your friend: lantern light
   ink: '#120a26',                       // the dark line round the bright one, so it shows on snow and on lava
