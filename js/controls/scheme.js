@@ -34,5 +34,6 @@ export function setScheme(next) {
 export function carryScheme(params) {
   const v = new URLSearchParams(location.search).get('wasd');
   if (v !== null) params.set('wasd', v);
+  if (/\bcontroller\b/.test(new URLSearchParams(location.search).get('new') || '')) params.set('new', [params.get('new'), 'controller'].filter(Boolean).join());   // CONTROLLER: so does its test link
   return params;
 }

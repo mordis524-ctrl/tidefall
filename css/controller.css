@@ -20,12 +20,19 @@ html.padOn :is(button,input,select,[tabindex]):focus{outline:none!important}
 /* a word to the player */
 #padNote{position:absolute;left:50%;top:max(16px,calc(30*var(--u)));transform:translateX(-50%);max-width:80vw;padding:max(9px,calc(14*var(--u))) max(20px,calc(34*var(--u)));border-radius:99px;background:linear-gradient(#15477aee,#0b2442f2);box-shadow:0 0 0 max(2px,calc(3*var(--u))) #a8fff2,0 0 0 max(5px,calc(7*var(--u))) var(--ink);font-size:max(16px,calc(28*var(--u)));text-align:center}
 
+/* the line at the bottom says what the mouse's hint says */
+html.padOn #inv #invHint{visibility:hidden}
+html.padOn #inv .stFoot .stHint{visibility:hidden}
+/* its part of Settings */
+#padBox{display:grid;gap:6px}#padBox [hidden]{display:none!important}
+#settings #padList{grid-template-columns:1fr 1fr;column-gap:36px}#settings #padList div{display:flex;justify-content:space-between;gap:12px}#settings #padList b{white-space:nowrap}
+
 /* ability bar: the pictures sit where the letters sat, a little bigger */
 html.padOn #abil .ab small:has(.pad-ic){line-height:0;background:none;padding:0}
 html.padOn #abil .ab small .pad-ic{width:30px;height:30px}
-html.padOn.glassTide #bottom #abil .ab small:has(.pad-ic){top:calc(-27*var(--u))}
-html.padOn.glassTide #bottom #abil .ab small .pad-ic{width:calc(56*var(--u));height:calc(56*var(--u))}
-html.padOn.glassTide #bottom #abil :is(#aS,#aP) small .pad-ic{width:calc(50*var(--u));height:calc(50*var(--u))}
+html.padOn.glassTide #bottom #abil .ab small:has(.pad-ic){top:calc(-62*var(--u))}
+html.padOn.glassTide #bottom #abil .ab small .pad-ic{width:calc(70*var(--u));height:calc(70*var(--u))}
+html.padOn.glassTide #bottom #abil :is(#aS,#aP) small .pad-ic{width:calc(64*var(--u));height:calc(64*var(--u))}
 
 /* something to use: over the thing itself */
 #padUse{--ink:#07122e;--u:min(calc(100vw/1920),calc(100vh/1080));position:fixed;left:0;top:0;z-index:8;display:flex;align-items:center;gap:max(7px,calc(11*var(--u)));padding:max(4px,calc(7*var(--u))) max(14px,calc(24*var(--u))) max(4px,calc(7*var(--u))) max(8px,calc(13*var(--u)));border-radius:99px;pointer-events:none;color:#fff8df;background:linear-gradient(#15477aee,#0b2442f2);box-shadow:0 0 0 max(2px,calc(3*var(--u))) #ffe08a,0 0 0 max(4px,calc(6*var(--u))) var(--ink);font:700 max(16px,calc(27*var(--u)))/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;will-change:transform}

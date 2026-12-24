@@ -52,7 +52,7 @@ export const RUMBLE = {                                // strong = the heavy mot
 };
 
 // The mark under the chosen enemy
-export const MARK = { color: '#ffe08a', locked: '#a8fff2', opacity: .62, height: .07, turn: .5 };
+export const MARK = { color: '#ffe08a', locked: '#a8fff2', opacity: .95, height: .07, turn: .5 };
 
 // ---------- in menus ----------
 // Every window a controller can walk through. The one lying on top is used. at = where it starts, back = what the back button clicks
@@ -62,7 +62,7 @@ export const WINDOWS = [
   { root: '#load.go', gate: true },
   { root: '#report.on', at: '.rpAsk, textarea, button' },
   { root: '#evoScreen.on' },
-  { root: '#tfAtlas[open]', map: true, tabs: 'nav button' },
+  { root: '#tfAtlas[open]', map: true, at: '.chartList button:not(:disabled), .chartHere', tabs: 'nav button' },
   { root: '#treasure[open]', at: '.relic, footer button:not([hidden])', back: '[data-bag]' },
   { root: '#qBook[open]', at: '.qList button', tabs: '.qTabs button' },
   { root: 'dialog[open]', at: 'input, button' },
@@ -126,7 +126,7 @@ export const BOARD = {
 // ---------- words ----------
 // {name} = a button's picture
 export const WORDS = {
-  legend: { go: 'Choose', back: 'Back', tabs: 'Next page', scroll: 'Scroll', done: 'Done', space: 'Space', erase: 'Erase', here: 'Put it here', cancel: 'Never mind', next: 'Go on', zoom: 'Closer', move: 'Look around' },
+  legend: { go: 'Choose', back: 'Back', tabs: 'Page', tabs2: 'List', scroll: 'Scroll', done: 'Done', space: 'Space', erase: 'Erase', here: 'Put it here', cancel: 'Never mind', next: 'Go on', zoom: 'Closer', move: 'Look around' },
   use: { loot: 'Pick up {what}', talk: 'Talk to {what}', chest: 'Open the chest', boat: 'Talk to {what}', find: 'Try it', raise: 'Help {what} up', treasure: 'Open your treasure' },
   lost: 'Your controller went quiet. The game waits for you.',
   lostTogether: 'Your controller went quiet. Mouse and keyboard still work.',
@@ -143,7 +143,7 @@ export const HELP = [
   ['Dodge', '{east} or {l2}'], ['Potion', '{l1}'], ['Bag and gear', '{up}'], ['Map', '{select}'], ['Pause', '{start}'], ['Closer or farther', '{l3}'],
   ['Journal', '{down}', 'Journal'], ['Call someone who owes you one', '{left} {right}', 'Call someone who owes you one'],
   ['Point at something', '{r3}', 'coop'], ['Let go of an enemy', '{r3}', 'alone'],
-  ['In menus: choose, back', '{south} {east}'], ['In menus: change the page', '{l1} {r1}'],
+  ['In menus: choose, back', '{south} {east}'], ['In menus: change the page', '{l1} {r1} {l2} {r2}'],
 ];
 
 // Words on the screen that name a key, and what stands there while a controller is in use. find = the part that changes (missing = all of it)
@@ -159,9 +159,6 @@ export const SWAPS = [
   { on: '#tfAtlas footer span:last-child', to: '{select} or {east} Close map', whole: true },
   { on: '#bossScene .skip', to: 'Press any button to skip' }, { on: '.ldGo', to: 'Press a button to begin' },
   { on: '#aFavor small', to: '{left}' }, { on: '#aFavor2 small', to: '{right}' },
-  { on: '#invHint', find: /Drag a weapon or a stone onto your weapon, or double-click it\. Right-click drops a weapon\./, to: '{south} equips a weapon or sets a stone. {north} carries a stone to a socket of your choice.' },
-  { on: '#invHint', find: /Click a weapon to see it\..*$/, to: '{south} equips a weapon; your stones move with you. {west} drops it.' },
-  { on: '#invHint', find: /Drag a stone onto a socket.*$/, to: '{south} sets a stone in your weapon, or takes a set one out. {north} carries it to a socket of your choice.' },
   { on: '#tip .t', find: /Drag it onto a socket, or double-click, to set it in your weapon/, to: '{south} sets it in your weapon, {north} carries it to a socket' },
   { on: '#tip .t', find: /Drag it to your pouch, or double-click, to take it out/, to: '{south} takes it out' },
   { on: '.stBubble .stHow', find: /Double-click to/, to: '{south} to' }, { on: '.stBubble .stHow', find: /Right-click to/, to: '{west} to' },

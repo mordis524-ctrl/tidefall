@@ -35,7 +35,7 @@ export function createPad(list = all) {
   return {
     get raw() { return mine; },
     read(now) {
-      const pads = list(); mine = pads.find(p => p.index === mine?.index && touched(p)) || pads.find(touched) || pads.find(p => p.index === mine?.index) || pads[0] || null;
+      const pads = list().filter(Boolean); mine = pads.find(p => p.index === mine?.index && touched(p)) || pads.find(touched) || pads.find(p => p.index === mine?.index) || pads[0] || null;
       if (!mine) { was = {}; return null; }
       const s = { down: {}, hit: {}, up: {}, left: stick(mine.axes[0], mine.axes[1]), right: stick(mine.axes[2], mine.axes[3]), busy: touched(mine), any: null };
       for (const n of NAMES) {

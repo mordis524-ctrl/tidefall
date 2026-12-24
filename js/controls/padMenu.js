@@ -30,6 +30,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     if (carry) { const all = [...doc.querySelectorAll('.dropCan')].filter(e => e !== carry.el && seen(e)); const small = all.filter(e => e.matches('.socket')); return (small.length ? small : all); }
     return [...root.querySelectorAll(REACHABLE)].filter(e => { if (e.disabled || e.type === 'hidden' || e.type === 'file' || e.closest('[inert]') || !seen(e)) return false; const r = boxOf(e); return r.width > 3 && r.height > 3 && !clipped(e, r); });
   }
+  const isOn = b => b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on');
   const rule = el => el && ITEMS.find(i => el.matches(i.on)) || null;
 
   // ---------- choosing ----------
@@ -45,7 +46,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   }
   function into(el) {   // only the boxes that are meant to be scrolled, never the page itself
     for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) {
-      const s = getComputedStyle(p), b = p.getBoundingClientRect(), r = boxOf(el), k = p.currentCSSZoom || 1, m = 14;
+      const s = getComputedStyle(p), b = p.getBoundingClientRect(), r = boxOf(el), k = p.currentCSSZoom || 1, m = p.clientHeight > 320 ? 58 : 14;   // room for a button that sticks to the bottom
       if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 2) { if (r.top < b.top + m) p.scrollTop -= (b.top + m - r.top) / k; else if (r.bottom > b.bottom - m) p.scrollTop += (r.bottom - b.bottom + m) / k; }
       if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 2) { if (r.left < b.left + m) p.scrollLeft -= (b.left + m - r.left) / k; else if (r.right > b.right - m) p.scrollLeft += (r.right - b.right + m) / k; }
     }
@@ -53,7 +54,8 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   function first(list) {
     const a = doc.activeElement; if (a && a !== doc.body && list.includes(a) && !a.matches('.close,[aria-label=Close]')) return a;
     for (const q of (win.at || '').split(/,(?![^(]*\))/).filter(Boolean)) { const hit = list.find(e => e.matches(q.trim())); if (hit) return hit; }
-    return list.find(e => !e.matches('.close,[aria-label=Close],[aria-label=Resume]')) || list[0] || null;
+    const tabs = win.tabs ? list.filter(e => e.matches(win.tabs)) : [];   // nothing but the tabs: the open one
+    return list.find(e => !e.matches('.close,[aria-label=Close],[aria-label=Resume]') && !tabs.includes(e)) || tabs.find(isOn) || list[0] || null;
   }
   // The window drew itself again: the same thing if it is still there, else whatever stands where it stood
   const nameOf = el => el.id || el.dataset?.id || '';
@@ -98,7 +100,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true;
   }
   function turnPage(q, by) {
-    const all = [...root.querySelectorAll(q)].filter(seen), on = all.findIndex(b => b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on')); if (all.length < 2) return false;
+    const all = [...root.querySelectorAll(q)].filter(seen), on = all.findIndex(isOn); if (all.length < 2) return false;
     const next = all[(Math.max(0, on) + by + all.length) % all.length]; if (cur) hover(cur, false); cur = null; last = null; again.id = ''; click(next); sfx('cardTick'); choose(first(things().filter(e => !e.matches(q))), { quiet: true }); return true;
   }
   let scroller = null, scrollAt = -9;
@@ -123,6 +125,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     else {
       if (say.go && cur) rows.push(['south', say.go]); if (say.side) rows.push(['left', ''], ['right', say.side]); if (say.other) rows.push(['west', say.other]); if (say.lift) rows.push(['north', say.lift]);
       if (win.tabs && [...root.querySelectorAll(win.tabs)].filter(seen).length > 1) rows.push(['l1', ''], ['r1', L.tabs]);
+      if (win.tabs2 && [...root.querySelectorAll(win.tabs2)].filter(seen).length > 1) rows.push(['l2', ''], ['r2', L.tabs2]);
       if (win.map) rows.push(['stickL', L.move], ['r2', L.zoom]);
       if (!win.root.includes('#title') && !win.shown && !win.root.includes('#hatch')) rows.push(['east', L.back]);
     }
