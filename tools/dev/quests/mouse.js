@@ -17,7 +17,7 @@ globalThis.mouseAim=async(giver,want=null,near=11)=>{
  if(foe&&(T.fighting||S.duels.on||foe.d<5)&&foe.d<26){const e=foe.e.g.position,[x,y]=scr(e.x,e.z,.05);if(free(x,y))return {do:'fight',x,y,why:'foe '+(foe.e.def.name)+' '+foe.e.hp+' at '+foe.d.toFixed(1),...info};}
  if(S.duels.on)return {do:'wait',why:'duel',...info};
  if(tfLand.checkroom?.on&&!tfLand.rooms.moving){const g=q.goal(),same=g&&tfLand.rooms.spaces.at(...g.at)?.id===tfLand.rooms.here?.id;if(!same){const a=await dungeonAim({P,scr,free,foes,mid,info});if(a)return a;}}
- let to=giver?null:q.goal(),who=to?.person;if(giver){const w=T.tracked||!q.goal()?q.where(giver):q.goal().at;if(!w)return {do:'done',why:'nobody: '+giver,...info};to={at:[w[0],w[2]??w[1]],person:giver};who=giver;if(w.length===2)to.at=[w[0],w[1]];}
+ let to=giver?null:q.goal()||(k=>k&&{at:k})(globalThis.seek?.[T.tracked&&T.tracked.id.split('.')[1]+'/'+T.tracked.step]),who=to?.person;if(giver){const w=T.tracked||!q.goal()?q.where(giver):q.goal().at;if(!w)return {do:'done',why:'nobody: '+giver,...info};to={at:[w[0],w[2]??w[1]],person:giver};who=giver;if(w.length===2)to.at=[w[0],w[1]];}
  if(!to)return {do:'done',...info};
  const here=tfLand.rooms.here?.id||null,there=tfLand.rooms.spaces.at(...to.at)?.id||null,button=document.getElementById('doorAsk');
  let goal=to.at;if(!here&&!button.hidden&&/Go in/.test(button.textContent)&&!q.goal()?.person&&Math.hypot(to.at[0]-P.x,to.at[1]-P.z)<2){const [x,y]=mid(button);return {do:'click',x,y,why:'door: '+button.textContent,...info};}
