@@ -14,6 +14,7 @@ import {petals,cushion,meadow} from '../../bellwake/bloom.js';
 import {deepPaint,bake,hero} from './deepPaint.js';
 import {spotView} from './spotView.js';
 import {createLake} from './lake.js';
+import {leafEdge} from '../../graphics/leafEdge.js';   // LOOKS
 
 const [X0,Z0,X1,Z1]=C.CAVE_BOX,DEEP=C.DEEP,PIT={x:43.4,z:236.8,rx:6.7,rz:9.6,y:-20};
 const inBrook=(x,z)=>((x-64.7)/8.7)**2+((z-226.4)/3.7)**2<1,pit=(x,z)=>((x-PIT.x)/PIT.rx)**2+((z-PIT.z)/PIT.rz)**2;
@@ -89,7 +90,7 @@ export function createCave(kit,hills,fall){
     for(const b of brow)if(R()<.5&&open(b.x,b.z)[0]<7)put(R()<.45?0:1,b.x+(R()-.5)*.6,b.y-.05,b.z+(R()-.5)*.6,.28+R()*.35);
     for(let i=0;i<900;i++){const x=X0+R()*88,z=196+R()*88,[d,h]=open(x,z);if(d<.5||d>6||pit(x,z)<1.15||inBrook(x,z))continue;const h1=rockAt(x,z);if(h1-h>1.3)continue;put(R()<.3?0:1,x,h1-.05,z,.3+R()*.4);}
     for(const [geo,list] of kinds){                                                 // each garden gets the light of the place it stands in, once, over all of it
-      const m=new T.InstancedMesh(geo,new T.MeshBasicMaterial({map:petals.map,alphaTest:.44,side:T.DoubleSide,vertexColors:true}),list.length),c=new T.Color();
+      const m=new T.InstancedMesh(geo,leafEdge(new T.MeshBasicMaterial({map:petals.map,alphaTest:.44,side:T.DoubleSide,vertexColors:true})),list.length),c=new T.Color();
       list.forEach((mat,i)=>{m.setMatrixAt(i,mat);const [x,yy,z]=[mat.elements[12],mat.elements[13]+.5,mat.elements[14]];dim(x,yy,z,c);for(const l of LIGHTS){const d=Math.hypot(l[0]-x,l[1]-yy,l[2]-z);if(d<l[4]){const k=(1-d/l[4])**2*(l[5]||1)*.75;c.add(new T.Color(l[3]).multiplyScalar(k));}}m.setColorAt(i,c.multiplyScalar(1.15));});
       m.computeBoundingSphere();root.add(m);
     }

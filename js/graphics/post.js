@@ -86,8 +86,10 @@ export function gamePost(renderer,scene,camera,look) {
     composer.addPass(grade);
   } else composer.addPass(new OutputPass());
   let high;
+  // LOOKS: smooth edges. The canvas has its own, but the picture is drawn into these buffers first, and they had none.
+  const smooth=()=>{const n=NEW.smoothEdges&&graphics.high?4:0;for(const rt of [composer.renderTarget1,composer.renderTarget2])if(rt.samples!==n){rt.samples=n;rt.dispose();}};
   function resize() {
-    high=graphics.high;
+    high=graphics.high;smooth();
     composer.setPixelRatio(Math.min(renderer.getPixelRatio(),high?1.5:1));
     composer.setSize(innerWidth,innerHeight);
     if(grade) grade.uniforms.pixel.value.set(1/composer.readBuffer.width,1/composer.readBuffer.height);

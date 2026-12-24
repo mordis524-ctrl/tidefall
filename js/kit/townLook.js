@@ -15,6 +15,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {put, shapes, paints} from './pieces.js';
 import {fireflies} from './townKit.js';
 import {BLOOMS, FLOWER_EYE, BED_LEAVES, LANTERN_POST as LP, FLOWER_PLANTER as FP, MEADOW, MEADOW_CLUMPS as MC} from '../data/townLooks.js';
+import {leafEdge} from '../graphics/leafEdge.js';   // LOOKS
 
 const tau=Math.PI*2;
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -161,7 +162,7 @@ function prepare(){
   Object.assign(shapes,{lsPost:post,lsPostHull:hullOf(post,.022),lsRoof:roof,lsRoofHull:hullOf(roof,.02),lsPaper:paper,
     lsArm:arm,lsArmHull:hullOf(arm,.016),lsScroll:scroll,lsLink:new T.TorusGeometry(1,.24,5,10),lsCard:new T.PlaneGeometry()});
   const flowers=flowerMaterial(makeTex(256,paintFlowers));
-  const leaves=new T.MeshBasicMaterial({map:makeTex(256,paintLeaves),alphaTest:.5,side:T.DoubleSide});
+  const leaves=leafEdge(new T.MeshBasicMaterial({map:makeTex(256,paintLeaves),alphaTest:.5,side:T.DoubleSide}));
   leaves.userData.castShadow=true;
   const silk=makeTex(256,paintPaper);silk.repeat.x=2;
   Object.assign(paints,{
@@ -169,7 +170,7 @@ function prepare(){
     lsPaper:new T.MeshBasicMaterial({map:silk,toneMapped:false,side:T.DoubleSide}),
     lsPlank:toonOf(new T.MeshStandardMaterial({map:makeTex(256,paintGrain),roughness:.92})),
     lsFlowers:flowers,lsLeaves:leaves,
-    lsGrass:new T.MeshBasicMaterial({map:makeTex(256,paintBlades),alphaTest:.5,side:T.DoubleSide}),
+    lsGrass:leafEdge(new T.MeshBasicMaterial({map:makeTex(256,paintBlades),alphaTest:.5,side:T.DoubleSide})),
     lsFan:shadedCards(makeTex(256,paintFan)),
     lsShade:new T.MeshBasicMaterial({map:paints.halo.map,transparent:true,depthWrite:false,opacity:.55}),
   });
@@ -177,7 +178,7 @@ function prepare(){
 }
 // Unlit foliage cards that still go cooler and darker inside a tree's or building's shadow.
 function shadedCards(map){
-  const m=new T.MeshLambertMaterial({map,alphaTest:.5,side:T.DoubleSide});
+  const m=leafEdge(new T.MeshLambertMaterial({map,alphaTest:.5,side:T.DoubleSide}));
   m.userData.unlit=true;   // js/graphics/materials.js: treat like an unlit leaf (wind only, no paint wash)
   m.onBeforeCompile=sh=>{
     sh.uniforms.leafShade={value:new T.Color(MC.inShade)};
@@ -189,7 +190,7 @@ function shadedCards(map){
 }
 // Flower cards: the painted petals take the instance color; the centers (painted r=255,g=0) stay gold.
 export function flowerMaterial(map){
-  const m=new T.MeshBasicMaterial({map,alphaTest:.5,side:T.DoubleSide});
+  const m=leafEdge(new T.MeshBasicMaterial({map,alphaTest:.5,side:T.DoubleSide}));
   m.onBeforeCompile=sh=>{
     sh.uniforms.flowerEye={value:new T.Color(FLOWER_EYE)};
     sh.fragmentShader='uniform vec3 flowerEye;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

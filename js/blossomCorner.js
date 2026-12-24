@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {leafEdge} from './graphics/leafEdge.js';   // LOOKS
 
 const tau = Math.PI * 2;
 
@@ -97,9 +98,9 @@ export function addBlossomCorner(scene,x,z,makeTex,random,lanterns,opts={}) {
     limb(tree,[[.14,1.4,0],root(.72,.53,.25),root(1.28,.18,0),root(1.7+random(),-.07,-.24)],.34,.018,bark);
   }
   const boughs=[[-3.6,4.3,1],[-3.9,5,-1.5],[-2,5.7,-3],[.3,5.9,-3],[2.6,5,-2.3],[3.5,4.6,-.65],[-1.3,6.1,-.8],[-1.9,5,.25],[1.1,5.2,-.35]];
-  const flowers=new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({
+  const flowers=new THREE.InstancedMesh(new THREE.PlaneGeometry(),leafEdge(new THREE.MeshBasicMaterial({
     map:makeTex(256,paintBlossoms),alphaTest:.48,side:THREE.DoubleSide
-  }),2200);
+  })),2200);
   const pose=new THREE.Object3D();
   let count=0;
   function cluster(px,py,pz,size,color) {
