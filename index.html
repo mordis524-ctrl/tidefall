@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="css/glassTide.css"><!-- GLASS TIDE: health bar, boss bar (switch glassTide in js/data/newLooks.js); after the others -->
 <link rel="stylesheet" href="css/glassTide-bag.css"><!-- GLASS TIDE: the Bag and its tabs -->
 <link rel="stylesheet" href="css/statusRow.css"><!-- STATUS: the row of buffs and status effects (switch statusRow) -->
+<link rel="stylesheet" href="css/uiSize.css"><!-- INTERFACE SIZE: Small, Medium, Large (js/ui/size.js); after the others -->
 <link rel="stylesheet" href="css/bossScene.css"><!-- BOSS SCENES: the door, entrances, names, deaths, marks on the edge of the picture -->
 </head>
 <body>
@@ -154,6 +155,7 @@
     <button id="pWardrobe" type="button" class="alt">Wardrobe</button>
     <button id="pMaster" type="button" class="alt" hidden>Class Master</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
+    <button id="pFull" type="button" class="alt" data-full></button><!-- FULL SCREEN: js/ui/fullScreen.js -->
     <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
   </div>
@@ -194,6 +196,12 @@
     <!-- GRAPHICS: js/graphics/settingsRow.js -->
     <div class="lbl">Graphics</div>
     <div class="row" id="gfxMode" role="group" aria-label="Graphics"></div>
+    <!-- INTERFACE SIZE: js/ui/size.js -->
+    <div class="setPair">
+      <div><div class="lbl">Interface size</div><div class="row" id="sizeMode" role="group" aria-label="Interface size"></div></div>
+      <!-- FULL SCREEN: js/ui/fullScreen.js; hidden where the browser can't -->
+      <div data-full><div class="lbl">Screen</div><div class="row" id="screenMode"><button id="setFull" type="button"></button></div></div>
+    </div>
     <div class="lbl">Controls</div>
     <div class="keys" id="keyList"></div>
     <button id="setBack" type="button">Back</button>

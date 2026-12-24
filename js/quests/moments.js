@@ -1,6 +1,7 @@
 // THE BIG MOMENTS AND THE SMALL REMINDER: "a new story", "the end of a story", a new guild, a new rank; the tracker on the right (under the
 // map); the name of the person he stands next to. Looks only. Colors and seconds: js/data/questLook.js, layout: css/quests.css.
 import {MOMENTS} from '../data/questLook.js';
+import {fightUnit} from '../ui/size.js';
 import {FACTIONS} from '../data/factions.js';
 import {GUILDS} from '../data/guilds.js';
 import {crest} from './crests.js';
@@ -27,7 +28,7 @@ export function createMoments({sfx=()=>{},openJournal=()=>{},root=document.body}
 
   function show(m){
     left=MOMENTS[m.kind==='failed'?'end':m.kind];box.className=m.kind;box.replaceChildren();box.style.setProperty('--t',left+'s');
-    const row=el('div','qTitle'),u=Math.min(innerWidth/1920,innerHeight/1080),head=el('h2','',m.title);
+    const row=el('div','qTitle'),u=fightUnit(),head=el('h2','',m.title);
     const s=el('span','qSeal'+(m.crest?'':' lamp'));if(m.crest)s.innerHTML=m.crest;else if(m.kind!=='foe')s.append(lightPicture(m.kind==='failed'?'blue':m.kind==='end'?'gold':'step'));row.append(s);
     row.append(el('small','',m.small),head);box.append(row);
     const w=Math.max(520*u,row.offsetWidth+190*u),c=sweep(w,150*u,MOMENTS.colors[m.kind],m.title);c.className='qSweep';row.prepend(c);

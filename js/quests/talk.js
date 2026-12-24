@@ -12,6 +12,7 @@
 //   talk.close(), talk.update(dt), talk.on
 // A recorded line (js/quests/recorded.js, or a file in `sound`) plays instead of the mumble (js/talk/mumble.js); its words appear along with it.
 import {TALK} from '../data/questLook.js';
+import {windowUnit} from '../ui/size.js';
 import {VOICES} from '../data/voices.js';
 import {hush,speak} from '../talk/mumble.js';
 import {lantern} from '../talk/lantern.js';
@@ -42,7 +43,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
   const MARGIN=300;                                                     // room around the panel for its tail
 
   // ---- painting ----
-  const unit=()=>Math.min(innerWidth/1920,innerHeight/1080);
+  const unit=windowUnit;
   function measure(){W=panel.offsetWidth;H=panel.offsetHeight;}
   function paint(){
     if(!look||!W)return;

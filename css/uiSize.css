@@ -1,0 +1,38 @@
+/* INTERFACE SIZE (Settings: Small, Medium, Large). js/ui/size.js sets the four numbers on <html> from js/data/uiSize.js; with 1 everywhere
+   (Large) nothing here changes anything. Loaded last. A new window made in pixels gets its selector in the zoom list below; a new piece laid
+   out in design units uses --u and needs nothing. */
+:root{--fs:.8;--ws:.9;--wz:.87;--mz:.8}   /* Medium, until js/ui/size.js runs */
+
+/* ---- windows laid out in design units: they shrink less, and never so far that small words get hard to read ---- */
+html.glassTide:not(#_#__#___#____) :is(#inv.open,.dragGhost,body:has(#inv.open) #toast){--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px))}
+html.glassTide:not(#_#__#___#____) body #tip{--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px))}
+
+/* ---- windows made in pixels ---- */
+.screen:not(#title)>.panel,#win>div,#dead>div,#coop .coCard .panel,#classMaster :is(.cmTalk,.cmCard,.cmClose),#tfAtlas,#treasureBtn,#bookAsk .panel{zoom:var(--wz)}
+#inv .hubPage.hubPage>.panel{zoom:1}   /* the Bag's own pages are in design units */
+.screen:not(#title)>.panel{max-height:calc(94vh/var(--wz))}
+:is(#smith,#gambler).screen>.panel{max-height:calc(96vh/var(--wz))}
+:is(#smithBody,#gamblerBody){max-height:calc(96vh/var(--wz) - 168px)}
+#inv .hubPage.hubPage>.panel{max-height:none}
+/* small words in the map window shrink less: (1 - zoom) is 0 at Large */
+#tfAtlas aside small{font-size:calc(12px + (1 - var(--wz))*15px)}
+#tfAtlas :is(p,footer,em){font-size:calc(14px + (1 - var(--wz))*10px)}
+
+/* ---- the small map; its words stay readable ---- */
+#tfMini{zoom:var(--mz)}
+#tfMini button{font-size:max(13px,calc(12.5px/var(--mz)))}
+#tfMini .chartNote b{font-size:max(16px,calc(14px/var(--mz)))}
+#tfMini .chartNote span{font-size:max(13px,calc(12.5px/var(--mz)))}
+
+/* ---- words on the fight screen that would get too small in a small window ---- */
+html.glassTide:not(#_#__#___#____) :is(.coFriend small,.coFriend .coWho span){font-size:max(12px,calc(22*var(--u)))}
+html.glassTide:not(#_#__#___#____) :is(#top #wave){font-size:max(13px,calc(28*var(--u)))}
+
+/* ---- the choice itself, in Settings, next to full screen ---- */
+#settings .setPair{display:grid;grid-template-columns:3fr 2fr;gap:0 24px}
+#settings .setPair>div:not([hidden]):only-child,#settings .setPair>div:has(+[hidden]){grid-column:1/-1}
+@media(max-width:760px){#settings .setPair{grid-template-columns:1fr}}
+#settings .setPair button{padding-inline:8px;white-space:nowrap}
+#settings :is(#sizeMode,#screenMode){margin:0;gap:12px}
+html body:not(#_) #settings #sizeMode button[aria-pressed=true]{background:var(--tg-primary);border-color:var(--tg-gold);color:#fff}
+html body:not(#_) #settings #sizeMode button[aria-pressed=false]{background:var(--tg-well);opacity:.8}

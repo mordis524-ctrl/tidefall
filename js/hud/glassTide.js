@@ -5,11 +5,12 @@
 import { NEW } from '../data/newLooks.js';
 import { FPS } from '../data/glassTide.js';
 import { graphics } from '../graphics/preferences.js';
+import { fightUnit } from '../ui/size.js';
 
 export const GLASS = !!NEW.glassTide;
 if (GLASS) document.documentElement.classList.add('glassTide');
-/** Screen pixels per design unit (the layout is 1920 x 1080). css/glassTide.css has the same as --u. */
-export const unit = () => Math.min(innerWidth / 1920, innerHeight / 1080);
+/** Screen pixels per design unit (the layout is 1920 x 1080), with the Interface size in it. css/glassTide.css has the same as --u. */
+export const unit = fightUnit;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const still = () => graphics.reduceFlash || calm.matches;
 
@@ -27,7 +28,7 @@ export function pace() {
   let wait = 0, last = '', size = '';
   return (dt, key, forced) => {
     wait += dt; if (wait < 1 / FPS - .002) return 0;
-    const now = innerWidth + 'x' + innerHeight; if (still() && !forced && key === last && now === size) { wait = Math.min(wait, .1); return 0; }
+    const now = innerWidth + 'x' + innerHeight + 'x' + unit(); if (still() && !forced && key === last && now === size) { wait = Math.min(wait, .1); return 0; }
     const d = Math.min(.1, wait); wait = 0; last = key; size = now; return d;
   };
 }
